@@ -27,6 +27,15 @@ await diagramTest(async({open,p,fit,press})=>{
     await press(f.locator("[data-v="+view+"]"));
     assert.equal(await f.locator(".corner.tr").textContent(),value+" ft");
     assert.equal(await f.locator("[aria-pressed=true]").getAttribute("data-v"),view);
+    const axis=f.locator("svg text");
+    assert.ok((await axis.allTextContents()).includes(value),"read the distance at the gold dot");
+    if(view==="all"){
+      const [oat,pa,lb,v]=await input.evaluateAll(els=>els.map(e=>+e.value));
+      const captions=await axis.allTextContents();
+      const n=x=>x.toLocaleString("en-US");
+      for(const t of [oat+" °C",n(pa)+" ft",n(lb)+" lb",v?Math.abs(v)+(v<0?" tail":" head"):"Calm"])
+        assert.ok(captions.includes(t),t+" missing from the overview");
+    }
     const dot=await f.locator("svg circle").last().evaluate(e=>+e.getAttribute("cy"));
     assert.ok(Math.abs(+(value.replace(",",""))-(194-dot)*5500/165)<=5);
     await fit(f);
@@ -34,6 +43,9 @@ await diagramTest(async({open,p,fit,press})=>{
   await check("all","1,550");
   await check("air","2,000");
   await check("weight","1,740");
+  await input.nth(3).fill("0");
+  await check("all","1,740");
+  await input.nth(3).fill("10");
   await check("wind","1,550");
   await input.nth(3).fill("-4");
   await check("wind","2,090");

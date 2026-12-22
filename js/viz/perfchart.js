@@ -25,7 +25,8 @@ const curve=(a,b,x,F,n=24,c=guide,w=1.2)=>
     const t=a+(b-a)*i/n;
     return [x(t),y(Math.min(5500,F(t)))];
   })),c,w);
-const vertical=(x,d)=>line(x,y(d),x,floor,gold,1.5,"3 3");
+const vertical=(x,d)=>line(x,y(d),x,floor,gold,1.5,"3 3")+
+  path(`M${x} ${floor-4}l-3 5h6z`,gold,1,gold);
 const carry=(a,b,d)=>line(a,y(d),b,y(d),gold,2.6);
 const ref=x=>line(x,ceiling,x,floor,blue,1.6,"4 3");
 const text=(x,y,t,c=dim,anchor="middle")=>label(x,y,t,c,anchor,13.5);
@@ -33,7 +34,7 @@ const text=(x,y,t,c=dim,anchor="middle")=>label(x,y,t,c,anchor,13.5);
 function draw({pa,oat,w,v},p,view){
   const all=view==="all";
   const L=15,R=301;
-  const spans=all?[[L,115],[129,207],[221,R]]:[[L,R],[L,R],[L,R]];
+  const spans=all?[[L,108],[129,204],[228,R]]:[[L,R],[L,R],[L,R]];
   const scale=(j,u)=>spans[j][0]+u*(spans[j][1]-spans[j][0]);
   const A=t=>scale(0,(t+20)/60),W=b=>scale(1,(2550-b)/650),V=n=>scale(2,(n+6)/26);
   const props=[
@@ -41,26 +42,45 @@ function draw({pa,oat,w,v},p,view){
     ["weight",all?"Wt · lb":"Weight · lb",all?[2550,1900]:[2550,2400,2300,2200,2100,2000,1900],W],
     ["wind",all?"Wind · kt":"Tailwind ←  Calm  → Headwind · kt",all?[-6,0,20]:[-6,-4,-2,0,2,4,6,8,10,12,14,16,18,20],V],
   ];
+  const end=view==="air"?p.air:view==="weight"?p.weight:p.total;
+  const values=[`${oat} °C`,`${num(w)} lb`,all?wind(v).replace(" kt",""):wind(v)];
   let base="",trace="",marks="";
   for(const [index,[key,name,ticks,x]] of props.entries()){
     if(!all&&view!==key) continue;
-    const [left,right]=spans[index];
+    const [left,right]=spans[index],mid=(left+right)/2;
+    const selected=key==="air"?oat:key==="weight"?w:v;
+    const width=all?right-left:126;
+    const center=all?mid:Math.max(left+width/2,Math.min(right-width/2,x(selected)));
     base+=box(left,ceiling,right-left,floor-ceiling,"#0b1828",guide,0)+
-      text((left+right)/2,18,name,ink);
+      text(mid,18,name,ink)+box(center-width/2,223,width,24,"#302515","#80582a",5)+
+      label(center,240,values[index],gold,"middle",14);
     const count=[12,13,13][index];
     base+=many(count-1,k=>line(scale(index,(k+1)/count),ceiling,scale(index,(k+1)/count),floor,grid,.65));
     base+=ticks.map((t,i)=>{
-      const anchor=(all||key==="weight")&&i===0?"start":all&&i===ticks.length-1?"end":"middle";
-      return text(x(t),213,key==="wind"?Math.abs(t):t,dim,anchor);
+      // Keep the numerals centered on their ticks. At overview scale a
+      // full tailwind legend would crowd the calm reference.
+      const anchor=key==="weight"&&(all||i===0)?i===0?"start":"end":"middle";
+      const caption=key==="wind"?(all&&t?Math.abs(t)+(t<0?"T":"H"):Math.abs(t)):t;
+      return line(x(t),floor,x(t),floor+4,t===selected?gold:guide,1.1)+
+        text(x(t),214,caption,t===selected?gold:dim,anchor);
     }).join("");
   }
-  base+=text(337,18,"FT")+many(11,k=>{
+  base+=text(331,18,"FT")+many(11,k=>{
     const d=k*500;
     return line(L,y(d),R,y(d),d%1000?grid:guide,d%1000 ? .6 : .85)+
-      (d%1000?"":text(352,y(d)+4,d?num(d):"0",dim,"end"));
+      (d%1000||Math.abs(y(d)-y(end))<20?"":text(354,y(d)+4,num(d),dim,"end"));
   });
+  // Match the line and result on the right axis. Keep its reading separate
+  // from the FT heading even in the maximum-temperature tailwind example.
+  const readY=Math.max(36,y(end));
+  marks+=box(306,readY-10,51,20,"#3a2a13","#916628",4)+
+    label(331.5,readY+4.5,num(Math.round(end/10)*10),gold,"middle",14);
   if(all||view==="air"){
     base+=many(9,k=>curve(-20,40,A,t=>byAir(k*1000,t),24,k%2?"#354b62":guide));
+    const badge=all?`${num(pa)} ft`:`${num(pa)} ft pressure altitude`;
+    const width=all?84:228;
+    marks+=box(L+5,ceiling+6,width,23,"#122739","#345676",4)+
+      label(L+5+width/2,ceiling+22,badge,blue,"middle",14);
     trace+=curve(-20,40,A,t=>byAir(pa,t),24,blue,2.2)+vertical(A(oat),p.air)+carry(A(oat),all?W(2550):R,p.air);
     marks+=mark(A(oat),p.air,gold);
   }
@@ -78,15 +98,14 @@ function draw({pa,oat,w,v},p,view){
     trace+=curve(0,v,V,n=>byWind(p.weight,n),1,gold,2.6)+vertical(V(v),p.total)+carry(V(v),R,p.total);
     marks+=mark(V(0),p.weight,blue)+mark(V(v),p.total,gold);
   }
-  const end=view==="air"?p.air:view==="weight"?p.weight:p.total;
   return base+trace+marks+dot(R,y(end),3.7,gold);
 }
 
 export function mount(host){
   const st={...START};
   const F=frame(host,{cls:"takeoff-graph",heading:true,corners:{tl:"Sample · over 50 ft",tr:"Total"}});
-  const art=svg(F.stage,"0 0 360 224");
-  F.stage.style.aspectRatio="360/224";
+  const art=svg(F.stage,"0 0 360 254");
+  F.stage.style.aspectRatio="360/254";
   const keys=h("div",{class:"viz-key trace-tabs"});
   F.stage.after(keys);
   const tabs=chips(keys,[["all","All"],["air","Air"],["weight","Weight"],["wind","Wind"]],"all",update,{label:"Enlarge a chart panel"});
@@ -111,7 +130,7 @@ export function mount(host){
     const view=tabs.value,p=traceTakeoff(st);
     const {oat,pa,w,v}=st;
     const cues={
-      all:"Trace the gold line from the temperature scale to the right edge. Choose a panel to enlarge it.",
+      all:"Follow gold from the blue pressure altitude curve. T means tailwind and H means headwind. Choose a panel to zoom in.",
       air:`Go up from ${oat} °C to the blue ${altitude(pa).toLowerCase()} curve. Carry that height across to the weight panel.`,
       weight:`Enter at the blue reference line, about ${feet(p.air)}. ${w===2550?"At the reference weight, go straight across.": "Follow the guides to "+num(w)+" lb, then read across."}`,
       wind:`Start at calm, about ${feet(p.weight)}. ${v<0?"Follow the guide up to the left for tailwind.":v>0?"Follow the guide down to the right for headwind.":"Stay level for calm wind."} Read across to feet.`
