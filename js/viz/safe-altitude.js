@@ -3,7 +3,7 @@
 import {chips,slider} from "./base.js?v=c7741bf882";
 import {weatherWindow} from "./weather-window.js?v=c7741bf882";
 import {label,box,group,many,path,line,dot,grid,dim,ink,blue,gold,red,bg} from "./plot.js?v=c7741bf882";
-import {aircraft,halo,hangar,pine,shadow,edge,steel} from "./drafting.js?v=c7741bf882";
+import {aircraft,halo,hangar,pine,shadow,edge,steel,ridges} from "./drafting.js?v=c7741bf882";
 
 const feet=x=>Math.round(x).toLocaleString("en-US")+" ft";
 const examples={
@@ -12,15 +12,19 @@ const examples={
   land:{name:"Other land",lo:2050,hi:2850,start:2300,datum:"MSL",step:50,
     ref:"Here the area is neither congested nor sparsely populated. The surface is at 1,850 ft MSL. Add 500 ft for a floor of 2,350 ft MSL."},
   boat:{name:"Open water",lo:200,hi:700,start:300,datum:"above boat",step:25,
-    ref:"Over open water keep at least 500 ft from each person, vessel, vehicle or structure. Here you’re 300 ft to the side. At 400 ft above the nearest point the straight-line distance is exactly 500 ft."}
+    ref:"Over open water the 500 ft limit applies in every direction from each person, vessel, vehicle or structure. Measure from the dot to the nearest point on the boat."}
 };
-export function altitudeCheck(key,h){
+export function altitudeCheck(key,h,across=300){
   const water=key==="boat",town=key==="town";
-  const separation=water?Math.hypot(300,h):h-(town?2650:1850);
-  const delta=separation-(town?1000:500);
-  // Round toward the limit conservatively if an input falls between feet.
-  return {separation,delta,verdict:delta===0?"Exactly at this limit":delta>0?
-    feet(Math.floor(delta))+" above this minimum":feet(Math.ceil(-delta))+" short of this minimum"};
+  const separation=water?Math.hypot(across,h):h-(town?2650:1850);
+  const minimum=town?1000:500;
+  // Compare squared distances for the exact boundary. Do not turn an
+  // actual shortfall into a pass by rounding feet on the face of the plot.
+  const equal=water?across*across+h*h===minimum*minimum:separation===minimum;
+  const delta=equal?0:separation-minimum;
+  const excess=delta<1?"Less than 1 ft":feet(Math.floor(delta));
+  return {separation,delta,verdict:equal?"Exactly at this limit":delta>0?
+    excess+(water?" beyond this limit":" above this minimum"):feet(Math.ceil(-delta))+" short of this minimum"};
 }
 function buildings(){
   return many(17,i=>{
@@ -33,34 +37,48 @@ function buildings(){
 }
 function landScene(town,h){
   const y=192-(h-1850)*(town ? .07 : .15), y0=town?136:192, floor=town?66:117;
-  return (town?buildings():
+  return `<g opacity=".64">${ridges(192,town?35:43)}</g>`+(town?buildings():
     many(11,j=>pine(6+j*8,192,.5+(j*19%7)*.07))+hangar(107,192,1.18)+
-    hangar(274,192,1.22)+many(5,j=>pine(323+8*j,192,.8)))+
+    hangar(152,192,1.08)+many(5,j=>pine(323+8*j,192,.8)))+
     line(0,192,360,192,dim,1.3)+
     (town?path("M40 14H320M40 9V20M320 9V20M180 8V20",steel,1)+
-      box(197,3,105,22,shadow)+label(249,19,"2,000 ft",ink)+
+      many(2,i=>box(65+i*140,3,90,20,shadow)+label(110+i*140,18,"2,000 ft",ink))+
+      path("M46 11L40 14L46 17M314 11L320 14L314 17",dim,1.4)+line(180,20,180,y,steel,1,"3 4")+
       line(224,136,280,136,dim,1,"4 2")+
-      box(15,120,177,23,shadow)+label(103,136,"Top 2,650 ft MSL",ink):
-      box(11,16,209,23,shadow)+label(115,32,"Surface 1,850 ft MSL",ink))+
+      box(8,125,173,23,shadow)+label(94,141,"Top 2,650 ft MSL",ink):
+      box(8,9,124,50,shadow)+label(70,27,"Surface",dim)+label(70,50,"1,850 ft MSL",ink))+
     box(0,floor,360,y0-floor,"#c7635516","none",0)+
     line(0,floor,360,floor,gold,1.5,"6 4")+
     box(10,floor-11,94,22,bg)+label(57,floor+5,town?"3,650 ft":"2,350 ft",gold)+
     line(224,y,224,y0,blue,1.4)+line(217,y,231,y,blue,1.6)+line(217,y0,231,y0,blue,1.6)+
-    box(232,(y+y0)/2-11,88,22,shadow)+label(276,(y+y0)/2+5,feet(h-(town?2650:1850)),blue)+
+    box(235,(y+y0)/2-13,88,21,shadow)+label(279,(y+y0)/2+3,feet(h-(town?2650:1850)),blue)+
     aircraft(180,y,87)+dot(180,y,3,gold,bg);
 }
-function waterScene(h){
-  const x=232,y=169,py=y-h*.19;
-  return box(0,190,360,11,"#163851","none",0)+many(18,i=>line(i*21,193+i*7%5,i*21+11,193+i*7%5,steel))+
-    dot(x,y,95,"#bf7b4224",gold,1.25)+
-    path("M232 169H263L268 179H290L284 190H235L230 183H232Z",ink,1.3,"#334d68")+
-    line(238,174,254,174,shadow,4)+line(234,184,282,184,blue,1.4)+
-    box(254,54,84,22,shadow)+label(296,70,"500 ft",gold)+line(274,77,271,82,gold,1.4)+
-    line(175,y,x,y,dim,1.25,"3 3")+line(175,y,175,py,blue,1.3,"4 3")+
-    line(175,py,x,y,blue,2)+dot(x,y,3,blue,bg)+
-    box(162,173,65,21,shadow)+label(194,188,"300 ft",ink)+
-    box(38,(y+py)/2-12,125,24,shadow)+label(101,(y+py)/2+5,feet(h)+" up",blue)+
-    aircraft(175,py,82)+dot(175,py,3,gold,bg);
+function waterScene(h,across){
+  // No deck, rail or antenna may project past this cabin corner
+  // toward the aircraft. The two axes use the same footprint in feet.
+  const x=248,y=169,px=x-across*.19,py=y-h*.19;
+  const circle=dot(x,y,500*.19,"#bf7b4217",gold,1.25);
+  return box(0,190,360,11,"#163851","none",0)+many(42,i=>{
+      const u=(i*37)%349,v=192+(i*53)%9;
+      return line(u,v,u+(i%4)*3+2,v,i%3?edge:steel,.8);
+    })+circle+
+    path("M248 169H276L282 179H308Q304 186 299 190H252L248 180Z",ink,1.2,"#314964")+
+    path("M251 171H262V177H251ZM265 171H275L279 177H265Z",steel,.65,shadow)+
+    path("M248 180L283 181L308 179M251 186H300",blue,1.25)+
+    many(4,i=>dot(255+i*9,183,1.45,shadow,steel,.55))+
+    line(289,179,289,174,steel,.8)+path("M287 178V174H302V179M295 174V179",dim,.78)+
+    path("M250 191H300L287 194H255Z","#446784",.55,"#344b60")+
+    box(289,50,68,22,shadow)+label(323,66,"500 ft",gold)+line(314,72,300,90,gold,1.4)+
+    line(px,y,x,y,dim,1.25,"3 3")+line(px,y,px,py,blue,1.3,"4 3")+
+    (across>=75?path(`M${px} 161h8v8`,steel,1):"")+
+    line(px,py,x,y,blue,2)+dot(x,y,3,blue,bg)+
+    line(126,183,px,183,edge,1,"2 3")+
+    (across?path(`M${px} 180v6m0 -3H${x}m0 -3v6`,steel,1):"")+
+    box(8,170,122,22,shadow)+label(69,186,across?feet(across)+" across":"Overhead",ink,"middle",14)+
+    line(116,(y+py)/2,px-4,(y+py)/2,edge,1,"2 3")+
+    box(14,(y+py)/2-11,104,22,shadow)+label(66,(y+py)/2+5,feet(h)+" up",blue)+
+    aircraft(px,py,80)+dot(px,py,3,gold,bg);
 }
 export function mount(host,{draft={}}={}){
   let key=draft.area??"town";
@@ -74,17 +92,23 @@ export function mount(host,{draft={}}={}){
   const {lo,hi,start,step}=examples[key];
   const height=slider(F.ctrl,{label:"Height",min:lo,max:hi,value:draft.height??start,step,
     fmt:v=>feet(v),oninput:render});
+  const lateral=slider(F.ctrl,{label:"Side distance",min:0,max:600,value:draft.across??300,step:25,
+    fmt:feet,oninput:render});
   function render(){
     const h=height.value, {name,datum,ref}=examples[key];
-    draft.area=key;draft.height=h;
-    const {separation,verdict}=altitudeCheck(key,h);
+    const water=key==="boat",across=lateral.value;
+    lateral.el.hidden=!water;
+    draft.area=key;draft.height=h;draft.across=across;
+    const {separation,verdict}=altitudeCheck(key,h,across);
     const reading=feet(h)+" "+datum;
-    const kind=key==="boat"?"To vessel":key==="town"?"Clearance":"AGL";
-    const art=grid(0,0,360,196,12,7)+(key==="boat"?waterScene(h):landScene(key==="town",h))+
+    const kind=water?"To boat":key==="town"?"Clearance":"AGL";
+    const art=grid(0,0,360,196,12,7)+(water?waterScene(h,across):landScene(key==="town",h))+
       box(0,201,360,36,bg,"none",0)+label(12,224,reading,ink,"start",14)+
       label(348,224,kind+" "+feet(separation),blue,"end",14);
-    draw(art,name+". "+reading+". "+kind+" "+feet(separation)+". "+verdict+". "+ref,
-      verdict,ref,"Illustrative distances in cruise. These figures check just one limit. Leave room for an engine failure and respect obstacles, people, airspace and other rules.");
+    const aside=water?feet(across)+" to the side. ":"";
+    const explain=water?ref+" Set 300 ft to the side and 400 ft up. Now set side distance to zero. What changed?":ref;
+    draw(art,name+". "+reading+". "+aside+kind+" "+feet(separation)+". "+verdict+". "+ref,
+      verdict,explain,"The airplane is enlarged. This cruise example checks one limit. Leave room for engine failure, obstacles, people, airspace and other rules.");
   }
   render();
   return F;

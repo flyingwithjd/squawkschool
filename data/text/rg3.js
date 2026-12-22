@@ -30,7 +30,8 @@ export default {
 <li><strong>Elsewhere.</strong> Normally stay at least 500 ft above the surface.</li>
 <li><strong>Open water or sparsely populated areas.</strong> Stay at least 500 ft from any person, vessel, vehicle or structure in any direction.</li></ul>`,
       viz: {type:"safe-altitude"},
-      body2: `<p>On the chart, look for what might be <em>beside</em> your track. A tall tower offset from the course can set the [[minimum safe altitude]]. Plan extra room for errors, changing terrain and a safe way out. <span class="src">14 CFR 91.13, 91.119</span></p>`,
+      body2: `<p><strong>Why does flying beside the boat change the answer?</strong> The distance from the boat is the long side of a right triangle. At 300 ft to the side and 400 ft above the nearest point, the straight line is 500 ft. Directly overhead those same 400 ft leave you 100 ft short. Meeting that one limit still leaves the engine-failure rule and other hazards to consider.</p>
+<p>On the chart, look for what might be <em>beside</em> your track. A tall tower offset from the course can set the [[minimum safe altitude]]. Plan extra room for errors, changing terrain and a safe way out. <span class="src">14 CFR 91.13, 91.119</span></p>`,
       kdr: { k: "Minimum safe altitudes.", d: "Plan altitudes that leave a place to land.", r: "Low-altitude maneuvering.", codes: ["PA.IX.B.R1", "PA.IX.B.R5"] } },
     { id: "scn", label: "Flight decisions", title: "Check the clock and the records",
       body: `<p>Decide whether the fuel plan and maintenance records support the trip.</p>`,
