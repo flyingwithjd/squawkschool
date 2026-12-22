@@ -1,12 +1,19 @@
 import assert from "node:assert/strict";
 import {budget} from "../js/viz/turn-cost.js";
-import {stopExample} from "../js/viz/crashenergy.js";
+import {stopExample,travel} from "../js/viz/crashenergy.js";
 import {diagramTest} from "./viz-driver.mjs";
 
 assert.deepEqual(budget(4),{left:233,used:67,flown:0,arc:0});
 assert.deepEqual(budget(18),{left:0,used:300,flown:42,arc:42});
 assert.deepEqual(budget(64),{left:0,used:1067,flown:42,arc:180});
 assert.deepEqual(budget(79),{left:0,used:1317,flown:42,arc:225});
+for (let v=30;v<=100;v+=5) {
+  const {scale,start,stop,ground,width,x,y}=travel(v);
+  assert.ok(y+.15*width===ground);
+  assert.ok(Math.abs(x+.139*width-stop)<1e-7);
+  assert.ok(x-width/2>0&&x+width/2<360);
+  assert.ok(Math.abs(stop-start-scale*stopExample(v).feet)<1e-7);
+}
 assert.deepEqual(stopExample(100),{energy:4,feet:37.6});
 for(let v=30;v<=50;v+=5)assert.ok(Math.abs(stopExample(2*v).feet-4*stopExample(v).feet)<.001);
 if(process.env.BROWSER)await diagramTest(async({open,press,fit})=>{

@@ -2,42 +2,55 @@
 // throughout so the comparison uses the same rounding as the handbook.
 import {slider} from "./base.js?v=c7741bf882";
 import {weatherWindow} from "./weather-window.js?v=c7741bf882";
-import {box,group,label,line,many,path,dim,ink,gold,blue,bg} from "./plot.js?v=c7741bf882";
-import {aircraft,edge,steel,ridges,pine} from "./drafting.js?v=c7741bf882";
+import {box,dot,group,label,line,many,path,dim,ink,gold,blue,bg} from "./plot.js?v=c7741bf882";
+import {aircraft,edge,steel,ridges,pine,hangar,shadow} from "./drafting.js?v=c7741bf882";
 
 export function stopExample(v){
   const energy=(v/50)**2;
   return {energy,feet:9.4*energy};
 }
+// Measure the same point on the airplane from impact to rest. The Skyhawk
+// side drawing faces right here. Its main axle is 13.9% ahead of center and
+// the tread ends 15% of a drawing width below the center.
+export function travel(v){
+  const scale=5.2, start=100, ground=76, width=146;
+  const stop=start+scale*stopExample(v).feet;
+  return {scale,start,stop,ground,width,x:stop-.139*width,y:ground-.15*width};
+}
 function track(y,v,c){
   const {feet}=stopExample(v);
-  const start=68, x=start+5.9*feet;
+  const {scale,start,stop,ground,width,x,y:mid}=travel(v);
   return group(
-    box(0,0,360,98,bg,"none",0)+ridges(70,19)+
-    many(11,i=>pine(6+i*34,71,.43+i%4*.085))+
-    line(0,71,360,71,steel)+
-    path(`M${start} 71H${x}V96H${start}Z`,"none",0,c+"1b")+
-    many(21,i=>line(start+i*11.8,72,start+i*11.8,i%5?76:81,edge))+
-    aircraft(x,52,118)+
-    line(start,28,start,96,dim,1.35,"3 4")+
-    path(`M${start} 82v10M${start} 87H${x}M${x} 71V93`,c,2)+
-    label(12,22,v+" mph",c,"start",17)+label(344,22,feet.toFixed(1)+" ft",ink,"end",17),
+    box(0,0,360,105,bg,"none",0)+ridges(73,22)+
+    many(17,i=>pine(4+i*22,74,.3+((i*5)%13)/25))+
+    hangar(14,75,.68)+hangar(36,75,.52)+
+    line(0,ground,360,ground,steel)+
+    box(start,ground,stop-start,25,c+"20","none",0)+
+    many(21,i=>line(start+i*scale*2,77,start+i*scale*2,i%5?81:85,edge))+
+    `<ellipse cx="${stop+12}" cy="76" rx="43" ry="1.5" fill="${shadow}"/>`+
+    line(start,31,start,99,dim,1.2,"3 4")+
+    aircraft(x,mid,width).repeat(2)+
+    dot(stop,ground-4,3.1,shadow,c,1.8)+
+    path(`M${start} 88v10M${start} 93H${stop}M${stop} 77V98`,c,2)+
+    path(`M${stop-7} 89l6 4-6 4Z`,c,1,c)+
+    label(12,21,v+" mph",c,"start",17)+label(344,21,feet.toFixed(1)+" ft",ink,"end",17)+
+    label(start-9,98,"Impact",dim,"end",14),
     0,y);
 }
 export function mount(host,{draft={}}={}){
-  const {F,draw}=weatherWindow(host,"impact-energy","Same mass · Same 9 g","237","AFH 18");
+  const {F,draw}=weatherWindow(host,"impact-energy","Same mass · Same 9 g","249","AFH 18");
   function render(v){
     draft.impact=v;
     const {energy,feet}=stopExample(v);
     const k=Number(energy.toFixed(2))+"×";
-    draw(track(0,50,blue)+line(0,99,360,99,edge)+track(100,v,gold)+
-      box(0,199,360,38,"#142537","none",0)+label(12,224,"Energy vs 50 mph",dim,"start")+
-      label(344,225,k,gold,"end",21),
+    draw(track(0,50,blue)+line(0,105,360,105,edge)+track(106,v,gold)+
+      box(0,211,360,38,"#142537","none",0)+label(12,236,"Energy vs 50 mph",dim,"start")+
+      label(344,237,k,gold,"end",21),
       `From the same starting line, 50 mph takes about 9.4 ft to stop. ${v} mph takes ${feet.toFixed(1)} ft with ${k} the starting energy.`,
       v===50?"Now double the speed":v===100?"Twice as fast, four times as far":"Follow the gold line",
       v===50?"Both airplanes stop after 9.4 ft. If the second one hits at 100 mph, will twice the distance be enough?":
       `Speed enters the energy equation twice. (${v} ÷ 50) squared gives ${k} the energy. With the same deceleration you need ${k} the stopping distance.`,
-      "Assume a constant 9 g forward deceleration. The marks measure impact travel, not normal braking. Real loads vary. The numbers cannot predict survival.");
+      "Follow the main wheel from impact to rest. The example assumes a constant 9 g deceleration. Normal braking is far gentler. Actual impact loads vary and these distances cannot predict survival.");
   }
   slider(F.ctrl,{label:"Groundspeed at impact",min:30,max:100,step:5,value:draft.impact??50,fmt:v=>v+" mph",oninput:render});
   render(draft.impact??50);

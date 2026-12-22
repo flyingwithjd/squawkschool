@@ -35,11 +35,12 @@ function chart({used,left,flown,arc},i){
     (geometry?`<path d="M${x} ${y}A64 64 0 ${arc-flown>180?1:0} 1 ${u} ${v}" stroke="${blue}" stroke-width="2" fill="none" stroke-dasharray="5 5"/>`+
       line(43,106,171,106,blue,1.4)+path("M43 101v10M171 101v10",blue,1.4)+
       box(64,80,87,20,shadow)+label(107,95,"4,200 ft",ink)+
-      dot(u,v,5,shadow,blue,2)+
-      (i===3?line(u-5,v+5,126,177,blue,1.3,"2 4"):""):"")+
+      (i===3?line(u,v,121,177,blue,1.3,"2 4"):line(u,v,u,161,blue,1.3,"2 4"))+
+      dot(u,v,13,shadow,blue,1)+plane(u,v,arc,.62,blue)+
+      label(i===3?176:174,i===3?174:136,arc+"°",blue,"middle",14):"")+
     halo(x,y,21)+plane(x,y,flown,.82,gold)+
-    (turn?path("M69 42L79 24H89",gold,1.3)+label(94,26,"Ground",gold,"start"):"")+
-    box(55,122,101,23,shadow)+label(105,138,"Power loss",gold)+
+    (turn?path("M69 52L86 22H90",gold,1.3)+label(94,26,"Ground",gold,"start"):"")+
+    path("M43 119L54 129",gold,1)+box(53,121,94,23,shadow)+label(100,137,"Power loss",gold,"middle",14)+
     label(67,192,"Departure",dim,"start",14)+label(67,216,"runway",dim,"start",14);
   const col=left?gold:red;
   return map+box(201,0,159,228,bg,"none",0)+line(201,0,201,228,edge,1)+
@@ -61,7 +62,7 @@ export function mount(host,{draft={}}={}){
     const [,seconds,title,detail]=stages[i], b=budget(seconds);
     const desc=`${seconds} seconds would cost ${b.used} ft. The airplane has turned ${b.flown}° with ${b.left} ft left. `;
     draw(chart(b,i),desc+detail,title,detail,
-      "FAA example over level ground. Assume 65 kt, 1,000 ft/min and no wind. Dashed blue shows only the geometry beyond ground contact. Never use this to set a turnback altitude.");
+      "FAA example over level ground. Assume 65 kt, 1,000 ft/min and no wind. Gold stops at the ground. Blue shows where a turn with more height would lead. Never use this to set a turnback altitude.");
   }
   render();
   return F;

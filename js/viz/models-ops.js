@@ -195,17 +195,37 @@ export const chain = {
 
 function fall(start,time,rate,show) {
   const remaining=start-time*rate/60;
-  const y=h=>168-h*125/650, x=56+time*24;
-  return {art:ridges(169,44)+label(13,22,num(start)+" ft AGL",ink,"start")+label(347,22,`${rate} ft/min down`,dim,"end")+
-    line(55,y(start),338,y(start),muted,1,"4 3")+
-    many(11,i=>line(56+i*24,163,56+i*24,i%2?171:174,steel,.85))+
-    hangar(8,168,.85)+pine(282,168,.72)+pine(291,168,1.04)+pine(300,168,.74)+pine(344,168,.9)+
-    line(4,169,356,169,metal,1.2)+
-    (show?line(56,y(start),x,y(remaining),gold,2,"6 4")+line(x,y(remaining),x,164,steel,1,"3 5")+
-       aircraft(x,y(remaining),95,-7):aircraft(56,y(start),95,-7)+arrow(141,y(start),247,y(start)+33,gold,2)+
-       badge(289,108,"?",gold,42))+
-    label(180,192,`Elapsed  ${time} seconds`,gold),
-    desc:`At ${start} ft AGL, descending ${rate} feet per minute for ${time} seconds.`};
+  const ground=164,x0=59,dx=15,x=x0+time*dx;
+  // Time runs left to right. The vertical scale stays fixed while either
+  // glide control moves. Test questions give only the entry height.
+  const px=Math.min(.258,102/start), y0=ground-start*px,y=ground-remaining*px;
+  const last=show?x:x0, ht=show?y:y0;
+  const slope=Math.atan2(rate*px/60,dx)*180/Math.PI;
+  const terrain=ridges(ground,36)+
+    many(23,i=>pine(5+i*16,ground,.25+(i*5%11)/22))+
+    hangar(8,ground,.87)+hangar(35,ground,.63)+
+    pine(135,ground,1.1)+pine(144,ground,.84)+pine(284,ground,.67)+
+    line(0,ground,360,ground,metal,1.2);
+  const axis=many(11,i=>line(x0+i*dx,ground,x0+i*dx,ground+(i%5?4:8),i<=time?gold:steel,1.4))+
+    line(x0,ground,x,ground,gold,2.3)+dot(x,ground,3.7,gold,shadow,1.1)+
+    label(x0,190,"0 s",dim)+label(x0+5*dx,190,"5 s",dim)+label(x0+10*dx,190,"10 s",dim)+
+    label(348,190,"Time "+time+" s",gold,"end");
+  const measure=show?
+    line(x0,y0,335,y0,muted,1,"4 4")+
+    line(last,ht,329,ht,steel,1.15,"4 4")+
+    line(last,ht,last,ground-5,gold,1,"2 4")+
+    line(x0,y0,x,y,gold,2.2,"7 3")+
+    (time?dot(x0,y0,3.6,shadow,gold,1.8):"")+
+    path(`M326 ${ht}h12m-6 0V${ground}m-6 0h12`,gold,1.55)+
+    badge(311,(ht+ground)/2+5,remaining+" ft",gold,79):
+    line(x0,y0,x0,ground-4,steel,1,"3 5")+
+    arrow(130,y0,212,y0+82*rate*px/(60*dx),gold,1.8)+badge(294,104,"? ft",gold,62);
+  return {art:terrain+axis+measure+
+    aircraft(last,ht,116,-slope*.45).repeat(2)+
+    label(12,21,num(start)+" ft AGL",ink,"start")+
+    label(348,21,`${num(rate)} ft/min down`,dim,"end"),
+    desc:`Starting at ${start} ft AGL, descending ${rate} feet per minute for ${time} seconds.`+
+      (show?` ${start-remaining} ft used. ${remaining} ft left above the ground.`:"")};
 }
 export const escape = {
   source:"Airplane Flying Handbook 18 · Illustrative steady descent only. No turnback height can be inferred.",
@@ -213,7 +233,7 @@ export const escape = {
   scene({time,rate}) {
     const loss=time*rate/60;
     return {...fall(400,time,rate,true),title:`${loss} ft lost · ${400-loss} ft left`,
-      why:"After a power loss on climbout, promptly lower the nose as needed to protect airspeed and choose a reachable landing area. Use the aircraft procedure. Troubleshoot only as time permits."};
+      why:`${num(rate)} ft/min costs ${rate/60} ft each second. ${time===0?"Try six seconds. How much height would you spend looking inside?":time+" × "+rate/60+" = "+loss+" ft used."} After a power loss on climbout, lower the nose promptly as needed to protect airspeed and choose a reachable area. Troubleshoot only as time permits.`};
   },
   check(n) {
     const start=[420,570,480,360][n%4], rate=[900,1200,600][n%3], time=4+n%6, loss=rate*time/60;
