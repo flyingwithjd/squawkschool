@@ -13,7 +13,7 @@ The first comparison started with 527 definitions and 1,992 questions. The first
 | Main course | 334 reading pages. 307 include recall prompts. The remaining 27 have two-decision scenarios. |
 | Decisions | 66 scenarios with 132 decisions, feedback on each choice and a reading to revisit. |
 | Practice | 2,186 questions, including 2,174 with choices and 12 ordering exercises. The guided sequence still uses 360 questions, each with a separate unscored follow-up. |
-| Illustrations | 442 visual panels across 208 types. The 415 instructional panels include 69 additional focused selections, for 484 teaching views. The other 27 panels are scenario sets. |
+| Illustrations | 444 visual panels across 210 types. The 417 instructional panels include 69 additional focused selections, for 486 teaching views. The other 27 panels are scenario sets. |
 | Lookup | 1,438 local definitions. 889 are available to the reader immediately. The other 549 load with the glossary or a search. 1,321 definitions have a specific course reading. |
 | Flight Lab | 28 interactive investigations and 12 branching trips. The 12 starting itineraries contain 88 steps in total. Decisions can change later evidence and route options. |
 | Standards | 391 knowledge and risk elements mapped across 45 tasks in the [Private Pilot Airplane ACS, FAA-S-ACS-6C](https://www.faa.gov/training_testing/testing/acs). |
@@ -35,8 +35,10 @@ Keel effect, weight distribution and cloud cover originally gave no results. Mom
 - `#/teach/gl3/stab/2` connects side area above the CG to roll and side area behind it to yaw.
 - `#/lesson/gl5/terms` shows what changes when a bag moves farther from the datum. Check the units before doing the division.
 - `#/teach/gl8/metar` changes coverage at a fixed cloud base. Ask which layer sets the ceiling.
-- `#/lesson/fl1/pre/view/1/gear` opens the brake inspection. Follow the hose and describe what might explain the wet spot. Then try `#/lesson/gl1/walk/view/2/cords` for a different defect.
+- `#/lesson/fl1/pre/view/1/gear` opens the brake inspection. Follow the hose and describe what might explain the wet spot. Then try `#/lesson/gl1/walk/view/2/cords` for a different defect. Rotate the wheel in `#/teach/gl1/subs/1/wheel` to find the brake line on the inboard side.
 - `#/lesson/gl2/airframe/view/2` compares a bump, a steering input and a shimmy. Ask which motion a damper should resist.
+- In `#/teach/gl1/build/3`, ask which clues warrant a closer look at a rivet. Check the explanation, then switch examples to see if the student can recognize the evidence without the overlay.
+- At `#/teach/gl9/terrain/2`, ask the student to find a wire hazard before the drawing highlights it. In `#/teach/gl13/vsi/2`, have them trace the source of a suspect indication and decide what else to cross-check.
 - Search for **rotation**. The preview starts where the nosewheel lifts. Compare that with a soft-field takeoff, then switch to landing. Ask which wheels should be touching in each frame. The lesson and question links follow the selected technique.
 - Search for **displaced threshold**. Point out the yellow and white markings before revealing their meanings. Switch to **Precision** to compare the first part of the landing area.
 
@@ -44,8 +46,9 @@ Course search also recognizes words from practice questions, recall prompts and 
 
 ## Checks and limits
 
-- The browser sweep opened 334 pages, 442 visual panels and 484 teaching views in 320 px WebKit and 1,366 px Chrome. It checked rendering, bounds and navigation. The full answer layout check visited 2,186 items at four Chrome widths and three WebKit widths. These runs do not cover every combination of input, browser and assistive technology.
-- The source check resolves 4,698 labels from the questions, scenarios, teaching prompts, lesson references, reading text and guided follow-ups. It checks that the software can identify a source. Aircraft handbook references can point to a section or front matter in the applicable manual. A successful lookup cannot establish that every claim is current or that the example matches a particular airplane.
+- The browser sweep opened 334 pages, 444 visual panels and 486 teaching views in 320 px WebKit and 1,366 px Chrome. It checked rendering, bounds and navigation. The full answer layout check visited 2,186 items at four Chrome widths and three WebKit widths. These runs do not cover every combination of input, browser and assistive technology.
+- The 74 worked comparisons cover 200 situations. Each has a picture and text description for the prediction and another pair for the explanation. `tests/worked-examples.mjs` checks both states, switching cases and hiding the answer again. `tests/answer-position.mjs` checks whether the feedback stays visible around fixed phone controls.
+- The source check resolves 4,701 labels from the questions, scenarios, teaching prompts, lesson references, reading text and guided follow-ups. It checks that the software can identify a source. Aircraft handbook references can point to a section or front matter in the applicable manual. A successful lookup cannot establish that every claim is current or that the example matches a particular airplane.
 - The wording review checks for unintentional clues. For instance, the taxi control question gives four yoke positions and saves the explanation about the aileron for feedback. The equipment requirement and the night flight decision now test different skills. `node tests/answer-bias.mjs` also flags choices that deserve another look. Answer length alone says little about whether a student can apply a concept.
 - Coverage counts establish where to study. They cannot establish recall, flight proficiency or checkride readiness. Have an instructor review procedures and aircraft-specific examples. The course has no automated oral assessment.
 

@@ -197,6 +197,10 @@ for (const [key, item] of Object.entries(CASES)) {
     const art = picture(item.art,i,s);
     assert.match(art,/<svg role="img" aria-label="[^"]+"/);
     assert.doesNotMatch(art,/NaN|undefined|Infinity/);
+    const after = picture(item.art,i,s,true);
+    assert.ok(s.afterAlt && s.afterAlt !== s.alt, key+" needs a description of the revealed evidence");
+    assert.doesNotMatch(after,/NaN|undefined|Infinity/,key);
+    assert.notEqual(after.slice(after.indexOf(">")),art.slice(art.indexOf(">")),key+" missing visual change");
     states.add(art);
     drawings++;
   });
@@ -274,4 +278,4 @@ reset();
 assert.equal(ktHistory().length,0);
 importJSON(backup);
 assert.deepEqual(ktHistory()[0].missed,[choices[0].id]);
-console.log(SKILLS.length,"subject routes,",drawings,"illustrations,",choices.length,"questions with choices, 250 practice tests. Minimum distinct pages",minPages,"and figures",minFigures);
+console.log(SKILLS.length,"subject routes,",cited.length,"source labels,",Object.keys(CASES).length,"worked comparisons,",drawings,"illustrations with reveals,",choices.length,"questions with choices, 250 practice tests. Minimum distinct pages",minPages,"and figures",minFigures);
