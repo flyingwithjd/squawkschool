@@ -47,9 +47,13 @@ export function fuelShutoff(out) {
     box(259,165,92,35,shadow,gold,6)+tag(305,189,out?"OFF":"ON",gold,20);
 }
 
-export function ventFace(state) {
+function ventState(state) {
   const open=state===true||state==="needed", bypass=state==="except";
-  const c=bypass?steel:open?blue:gold;
+  return {open,bypass,c:bypass?steel:open?blue:gold,
+    label:bypass?"Separate":state==="needed"?"As needed":open?"Open":"Closed"};
+}
+export function ventFace(state) {
+  const {open,bypass,c}=ventState(state);
   return path("M-65 0L-55 -39L-31 -53H31L55 -39L65 0V55H-65Z",edge,1.3,shade)+
     dot(0,0,48,bg,edge,2)+dot(0,0,40,face,metal,1.5)+
     path("M-37 -29Q-11 -54 20 -41M39 24Q15 52 -17 42",steel,1.8)+
@@ -61,8 +65,9 @@ export function ventFace(state) {
     screw(-53,39)+screw(53,39);
 }
 function eyeVent(state,alone) {
+  const {label,c}=ventState(state);
   return group(ventFace(state),alone?210:88,102,0,alone?1.16:1)+tag(alone?210:88,28,"Cabin vents",metal)+
-    tag(alone?210:88,197,bypass?"Separate":state==="needed"?"As needed":open?"Open":"Closed",c,18);
+    tag(alone?210:88,197,label,c,18);
 }
 
 export function ventilation(vent,heat,air) {

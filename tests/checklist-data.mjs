@@ -9,6 +9,17 @@ globalThis.window=new EventTarget();
 globalThis.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
 const {checklistState,readPhase,writePhase,clearPhase,clearRehearsal,hasFlightProgress,lastPhase,selectedScenario,walkExample,nextWalk}=await import("../js/core/checklists.js");
 const {illustration,plan}=await import("../js/viz/checklist-art.js");
+const {ventilation}=await import("../js/viz/cockpit-details.js");
+for(const [state,caption] of [[true,"Open"],[false,"Closed"],["needed","As needed"],["except","Separate"]]){
+  const art=ventilation(state);
+  assert.ok(art.includes(">"+caption+"</text>"));
+  assert.ok(art.includes("Cabin vents"));
+}
+for(const [id,part] of [["ltire","tire"],["nosewheel","strut"]]){
+  const draw=(sampled,fault)=>illustration({id,part},{sampled,fault});
+  assert.equal(draw(false,false),draw(false,true),"Give no answer before inspecting "+id);
+  assert.notEqual(draw(true,false),draw(true,true),"Show the actual discrepancy for "+id);
+}
 const all=[...normalPath,...alternatives.flatMap(([,ids])=>ids),...emergencies];
 assert.deepEqual([...all].sort(),Object.keys(book).sort());
 assert.equal(normalPath.length,13);

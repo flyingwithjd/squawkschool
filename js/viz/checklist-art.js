@@ -3,6 +3,7 @@
 import {pitot, fitting} from "./pressure-openings.js?v=c7741bf882";
 import {fuelSelector,fuelShutoff,ventilation,windshield,restraints,seatBack,toeBrakes,cabinAccess,extinguisher} from "./cockpit-details.js?v=c7741bf882";
 import { sampleCup as cup } from "./sample-cup.js?v=c7741bf882";
+import {mainWheel,noseWheel,rearTire} from "./wheel-detail.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 const planePath=new URL("../../assets/skyhawk-plan.png",import.meta.url).href;
 const rampPath=new URL("../../assets/skyhawk-ramp.webp",import.meta.url).href;
@@ -80,17 +81,6 @@ export function samples(line,fault,zoom){
       ${repeat(5,j=>path(`M${43-j*.6} ${24+j*10}h${j%2?3:5}`,metal,1))}
       </svg><span>${i+1}</span></button>`)}
     </div>`;
-}
-function tire(nose,bad,looking){
-  const target=looking?gold:metal;
-  return (nose?path("M123 2H158V49L184 74M138 3V52L112 74M124 25H158M124 32H158M122 19H159",metal,2)+path("M160 37L191 67 189 107H160",faint,6):
-    path("M41 9L60 4 132 81 115 98Z",metal,1.8,"#16263a") + path("M51 8L126 86M69 41L44 46 35 98H118",faint))+
-    path("M119 39H157C215 40 216 144 157 145H119",metal,1.7,dark)+
-    repeat(3,i=>path(`M${133+12*i} 39c56 0 57 105 0 106`,faint,1.3))+
-    `<ellipse cx="120" cy="92" rx="42" ry="53" stroke="${target}" stroke-width="1.8" fill="${dark}"/><ellipse cx="120" cy="92" rx="32" ry="41" fill="none" stroke="${faint}"/><ellipse cx="120" cy="92" rx="23" ry="29" stroke="${metal}" fill="#1a2b3d" stroke-width="1.5"/>`+
-    circle(120,92,9)+repeat(6,i=>circle(120+16*Math.cos(i*Math.PI/3),92+20*Math.sin(i*Math.PI/3),2,faint))+
-    (bad?(nose?path("M169 47q-10 12 0 16q10-4 0-16",warn,2,warn+"50"):poly("M159 67l20 5 10 11-21 8-7-7Z",warn)+repeat(4,i=>path(`M${162+i*5} ${71+i}l5 12`,warn,2))):"")+
-    path("M52 146H236",dim);
 }
 function surface(which,position,bad){
   const ail=which==="aileron", tab=which==="tab";
@@ -450,12 +440,12 @@ function detail(line,view){
       poly(`M156 23L${seen?179:166} 29V112H155Z`,fault?warn:gold);
     case "aileron": case "flap": case "tab":return surface(part,id==="flaps"?checked:sampled,fault);
     case "tire": case "strut":
-      if(id==="good")return ["Left","Right"].map((s,i)=>group(`translate(${i?70:-70} 0)`,
-        box(118,19,44,70,dim)+path("M140 27V63",metal,5)+
-        path(i?"M126 57Q140 53 154 57L157 109Q140 116 123 109Z":"M126 67Q140 62 154 67L156 98Q184 115 140 113Q96 115 124 98Z",metal,1.8,dark)+
-        path("M132 69V104M140 68V104M148 69V104",faint)+
-        path("M83 114H197",faint)+txt(140,138,s.toUpperCase(),value===s?gold:metal,14))).join("");
-      return tire(part==="strut",fault,sampled);
+      if(id==="good")return ["Left","Right"].map((s,i)=>rearTire(i===1,value===s)+
+        txt(i?210:70,140,s.toUpperCase(),value===s?gold:metal,14)).join("")+
+        path("M95 -2L101 18Q107 42 138 33L163 25Q181 20 181 -2",metal,1.5,"#182c41")+
+        path("M102 15Q141 25 179 0M133 1L137 19M153 15L157 25",faint,1);
+      if(part==="strut")return noseWheel(sampled&&fault);
+      return group("translate(-9 19) scale(1.15)",mainWheel(sampled&&fault?"wear":"clear"));
     case "sample":return cup(sampled,fault,id==="drains");
     case "dipstick":return dipstick(sampled,fault);
     case "nose": case "prop":return front(part==="prop",fault);

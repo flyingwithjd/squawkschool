@@ -3,6 +3,7 @@
 // The walkaround uses exactly the same artwork before and after a decision.
 import { box,dot,group,path,line,label,many,grid,bg,ink,blue,dim,gold } from "./plot.js?v=c7741bf882";
 import { edge,shadow,metal,steel } from "./drafting.js?v=c7741bf882";
+import { mainWheel } from "./wheel-detail.js?v=c7741bf882";
 import { sampleCup } from "./sample-cup.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 
@@ -115,30 +116,6 @@ function tail(locked){
       skin("M16 3L28 2 42 40 38 36 32 41Z","#c25143",amber),147,44,-9):
       skin("M139 89H159V100H139Z",dark)+dot(149,95,3,shadow,metal)+
       path("M150 97l-2 7q-9 1 -3 -6M149 102L178 121",gold,2.4));
-}
-
-function wheel(kind) {
-  const leak=kind==="leak",wear=kind==="wear";
-  const rimFace=dot(0,0,47,shadow,metal,1.5)+dot(0,0,40,dark,edge,1)+
-    dot(0,0,28,alloy,metal,1.4)+dot(0,0,24,light,shadow,1.3)+
-    many(8,i=>group(dot(0,-18,2,shadow,metal,.9),0,0,i*45))+
-    dot(0,0,12,dark,metal,1.2)+screw(0,0,6);
-  const tread=skin("M102 15H138C187 15 187 109 138 109H102Z",shadow)+
-    many(3,i=>path(`M${111+9*i} 15c49 0 49 94 0 94`,steel,1.2))+
-    `<g transform="translate(102 62) scale(.75 1)">${rimFace}</g>`;
-  const leg=skin("M40 -2H69L113 55Q119 71 99 74L84 68Z",alloy)+
-    seam("M52 0L100 61M58 0L104 61",steel)+dot(102,62,8,light,metal)+screw(102,62);
-  const caliper=skin("M66 42L82 40 92 51V77L86 84H66L60 77V50Z",light)+
-    box(62,48,17,33,alloy,metal,4)+screw(84,49,3)+screw(84,76,3)+
-    path("M32 0Q58 18 48 46T63 65",shadow,6)+
-    path("M32 0Q58 18 48 46T63 65",metal,2)+
-    box(56,60,13,10,dark,rim,1)+seam("M59 61V70M63 61V70",dim);
-  return oval(121,109,78,6,shadow)+line(13,110,243,110,edge,1.1)+tread+leg+caliper+
-    (leak?cast("M56 68L65 69 63 76 65 84 59 91 57 81Z","#ae4f42")+
-      drop(60,91,"#e66d56",.9)+oval(60,111,13,2,"#994437",amber,.6):"")+
-    (wear?group(skin("M162 54Q174 40 192 44L202 56 198 75 175 80 164 71Z","#7c684f",amber)+
-      many(9,i=>line(164+i*3.3,56-i*.9,169+i*3.4,69-i*.9,"#f2d6a8",1.5))+
-      many(4,i=>line(167+i,55+i*4,191+i,48+i*4,"#f1c38e",.9)),39,18,0,.66):"");
 }
 
 // Panels and fittings use light from the upper left.
@@ -264,7 +241,7 @@ const clues={
   rudder: [()=>tail(true),148,44,25,"A clamp bridges the fixed fin and the rudder."],
   elevator: [()=>hinge("pin"),127,49,16,"The hinge has an open hole where a fastener should be."],
   trimtab: [()=>hinge("tab"),150,41,29,"The rod end is hanging beside its attachment."],
-  gear: [()=>wheel("leak"),60,82,20,"Reddish fluid hangs from a fitting on the inboard side of the wheel."],
+  gear: [()=>mainWheel("leak"),80,75,19,"Reddish fluid hangs from a fitting on the inboard side of the wheel."],
   powerplant: [()=>leak(false),45,53,23,"An amber drip hangs from the lower cowling."],
   engine: [oilCap,142,42,33,"The dipstick cap is resting at an angle above the filler neck."],
   propeller: [prop,150,36,16,"A small V-shaped nick interrupts the edge of a propeller blade."],
@@ -277,8 +254,8 @@ const clues={
   stain: [()=>rivets("stain"),139,69,22,"A blue stain follows a line of rivets."],
   vent: [()=>cap(true),83,43,25,"Air rushes into a tank as the filler cap lifts."],
   secured: [()=>cap(false),127,61,30,"The filler cap is seated and latched."],
-  cords: [()=>wheel("wear"),160,59,18,"Parallel cords show through a worn patch of tire tread."],
-  even: [()=>wheel("clear"),155,60,21,"The tire grooves are even across the tread."],
+  cords: [()=>mainWheel("wear"),165,59,17,"Parallel cords show through a worn patch of tire tread."],
+  even: [()=>mainWheel("clear"),168,60,17,"The tire grooves are even across the tread."],
   twigs: [()=>cowl(false),198,48,28,"Twigs and dry grass lie behind a cooling inlet."],
   spinner: [spinner,157,50,30,"A fine crack radiates from a spinner screw."],
   oil: [dipstick,148,61,16,"The cold oil level reaches the six quart mark."],
