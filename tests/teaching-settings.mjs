@@ -109,6 +109,17 @@ await diagramTest(async({p,press,fit})=>{
   await check(wind,/Heading 076°, track 090°/);
   await visit("gl14/calc",".e6b-face",/24 NM in 16 min.*90 kt/);
   await visit("gl14/gps/3",".dme-triangle",/Constant range.*at 0 kt/);
+  const valley=await visit("gl7/local",".local-wind",/Mountain breeze.*downslope/);
+  await button(valley,"Ridge");
+  await check(valley,/West wind.*danger to the east/);
+  await visit("gl7/cloud/2",".cloud-field",/Towering cumulus/);
+  const fog=await visit("gl7/fog",".fogt",/Advection fog/);
+  await button(fog,"Radiation");
+  await check(fog,/Radiation fog/);
+  await visit("gl7/ts",".tsl",/Dissipating/);
+  const ice=await visit("gl7/ts/2",".ice-shapes",/Clear ice/);
+  await button(ice,"Rime");
+  await check(ice,/Rime ice/);
   const front=await visit("gl7/front/2",".front-chart",/15Z. Warm front west.*OVC025/);
   await button(front,"18Z");
   await check(front,/18Z. Warm front west.*OVC006/);

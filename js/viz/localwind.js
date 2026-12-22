@@ -68,10 +68,10 @@ function ridge(east) {
     badge(east?280:80,205,"Windward",blue,110)+badge(east?80:280,205,"Leeward",gold,110);
 }
 
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"local-wind","Local winds",220,"Side view");
-  const place=chips(F.ctrl,[["coast","Coast"],["valley","Valley"],["ridge","Ridge"]],"coast",update,{label:"Terrain"});
-  const day=chips(F.ctrl,[["day","Day"],["night","Night"]],"day",update,{label:"Time of day"});
+  const place=chips(F.ctrl,[["coast","Coast"],["valley","Valley"],["ridge","Ridge"]],initial?.place??"coast",update,{label:"Terrain"});
+  const day=chips(F.ctrl,[["day","Day"],["night","Night"]],initial?.time??"day",update,{label:"Time of day"});
   const direction=chips(F.ctrl,[["west","From west"],["east","From east"]],"west",update,{label:"Wind direction"});
   function update(){
     const mountains=place.value==="ridge",basin=place.value==="valley",night=day.value==="night";

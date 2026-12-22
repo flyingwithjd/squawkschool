@@ -105,13 +105,14 @@ const types={
     "Ice fog holds tiny ice crystals in extremely cold air. Freezing fog holds liquid droplets that can freeze on contact with the aircraft.",
     "Watch for FZFG on the METAR. Check for ice on the airplane even if the ramp looks clear."]
 };
-export function mount(host) {
+export function mount(host,{initial}={}){
+  const selection=initial?.mode??"rad";
   const {F,draw}=weatherWindow(host,"fogt","Fog at the field",220,"AWH 18");
   function show(key) {
     const [,make,title,detail,tip]=types[key];
     draw(make(),title+". "+detail,title,detail,tip);
   }
-  chips(F.ctrl,Object.entries(types).map(([key,[name]])=>[key,name]),"rad",show,{label:"Fog type"});
-  show("rad");
+  chips(F.ctrl,Object.entries(types).map(([key,[name]])=>[key,name]),selection,show,{label:"Fog type"});
+  show(selection);
   return F;
 }

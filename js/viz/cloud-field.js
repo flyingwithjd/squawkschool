@@ -93,7 +93,8 @@ const views={
     "A few wisps tell you little about the rest of the flight. A spreading, thickening veil deserves another look at the larger weather pattern."]
 };
 
-export function mount(host){
+export function mount(host,{initial}={}){
+  const selection=initial?.mode??"fair";
   const {F,draw}=weatherWindow(host,"cloud-field","From the field",220,"AWH App A");
   function show(key){
     const [,name,hint,x,y,tx,ty,shape,detail,tip]=views[key];
@@ -102,7 +103,7 @@ export function mount(host){
       box(tx-w/2,ty-13,w,26,shadow,gold+"aa",6)+label(tx,ty+5,hint,gold,"middle",14.2);
     draw(field()+shape()+leader,`${name}. ${hint}. ${detail}`,name,detail,tip);
   }
-  chips(F.ctrl,Object.entries(views).map(([v,[t]])=>[v,t]),"fair",show,{label:"Cloud shape"});
-  show("fair");
+  chips(F.ctrl,Object.entries(views).map(([v,[t]])=>[v,t]),selection,show,{label:"Cloud shape"});
+  show(selection);
   return F;
 }

@@ -48,13 +48,14 @@ function scene(k){
     (k==="clean"?label(345,201,"Section view",dim,"end",14):
       line(191,196,219,196,gold,1.8,"4 3")+label(345,201,"Clean contour",ink,"end",14));
 }
-export function mount(host){
+export function mount(host,{initial}={}){
+  const selection=initial?.mode??"clean";
   const {F,draw}=weatherWindow(host,"ice-shapes","Ice on a wing",220,"AWH 20");
   function show(k){
     const [type,name,hint,,,why,tip]=shapes[k];
     draw(scene(k),(k==="clean"?"Clean wing":type+" ice on the wing")+". "+hint+". "+why,name,why,tip);
   }
-  chips(F.ctrl,Object.entries(shapes).map(([k,[name]])=>[k,name]),"clean",show,{label:"Ice shape"});
-  show("clean");
+  chips(F.ctrl,Object.entries(shapes).map(([k,[name]])=>[k,name]),selection,show,{label:"Ice shape"});
+  show(selection);
   return F;
 }

@@ -100,6 +100,7 @@ export default {
 
 export const reasoning = {
   "ts": {
+    initial: {mode:"di"},
     question: "The rain is retreating. Why did the windsock just swing around?",
     why: "Evaporation helps cool the descending air. When that dense air hits the ground, it spreads sideways. Its leading edge can reach the airport while the rain is still miles away.",
     change: "You can see the field through a bright gap under the anvil. What could still cross your route?",
@@ -108,6 +109,7 @@ export const reasoning = {
     source: "AWH 22 · AIM 7-1-27 · AC 91-92 §8.2",
   },
   "ts/2": {
+    initial: {mode:"clear"},
     question: "Why can a glossy film be as urgent as a rough white ridge?",
     why: "Water that stays liquid after impact can spread before it freezes. Clear ice can be difficult to see and can change the wing’s shape far back from the leading edge.",
     change: "The cloud base is above the route, but freezing drizzle falls below it. Does flying beneath the cloud solve the problem?",
@@ -149,6 +151,7 @@ export const reasoning = {
     source: "AWH 11, 25",
   },
   "fog": {
+    initial: {mode:"adv"},
     question: "The coast is still foggy at noon with wind blowing in from the ocean. Did the forecast have to be wrong?",
     why: "Moist air moving over a colder surface can keep reaching saturation even in daylight. Ask what the wind is delivering before counting on sunshine to clear advection fog.",
     change: "At an inland field the wind is light and the ground has been losing heat under clear skies all night. Where would you check for the first fog?",
@@ -189,6 +192,7 @@ export const reasoning = {
     source: "AWH 24 · AIM 7-1",
   },
   "cloud/2": {
+    initial: {mode:"tcu"},
     question: "What would make you change your route even if the ceiling report stayed the same?",
     why: "A growing tower can signal strong lift and turbulence. A low layer sliding over a pass can hide terrain. Both can happen beyond the airport sensor’s view. Compare what you see with current reports and trends.",
     change: "The cloud over the ridge appears motionless. Is the air still?",
@@ -221,6 +225,7 @@ export const reasoning = {
     source: "PHAK 12 · AWH 6, 12, 24",
   },
   "local": {
+    initial: {place:"valley",time:"night"},
     question: "Why could the valley floor be foggy at dawn while the slopes above it are clear?",
     why: "After sunset, denser air can drain off the cooled slopes. It pools near the valley floor. If that air cools to saturation, fog may cover the runway first. A report from a higher airport could miss it.",
     change: "After sunrise a strong wind develops from the west across the ridge. Is the eastern slope a good place to count on upslope lift?",
