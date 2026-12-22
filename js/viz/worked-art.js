@@ -11,7 +11,7 @@ import { doorNoise } from "./flight-window.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 import {aircraft,yoke,hangar,pine,ridges,overhead,halo,tailView,compass,bearing} from "./drafting.js?v=c7741bf882";
 import {river,road,town,hills,lake,runwayIcon} from "./map-ink.js?v=c7741bf882";
-import {alphaSign,holdLines,taxiTrainer,bravoCrossing} from "./runway-boundary.js?v=c7741bf882";
+import {alphaSign,holdLines,taxiTrainer,bravoCrossing,runwayStatus} from "./runway-boundary.js?v=c7741bf882";
 import {cumulus,layer} from "./weather-art.js?v=c7741bf882";
 const ink="#e2ebf6", soft="#abc0d7", dim="#4a627d", bg="#0c1724", navy="#17283b",
   gold="#ffc15f", pale="#ffe9b1", cyan="#76d1e6", risk="#ff9780";
@@ -437,18 +437,7 @@ const charts = {
        leaving||!reveal?label(222,67,leaving?"Leaving":"Approaching",soft,13)+label(222,84,"the runway",soft,13):"");
   },
   ramp(i,v,show) { return this.taxi(i,"ramp",show); },
-  rwsl(i) {
-    const light=(x,y)=>dot(x,y,5,i===1?"none":"#fb545444")+dot(x,y,2.6,i===1?bg:"#ff7064",i===1?dim:"#ffb29d",.6);
-    if(i===2) return rect(7,42,286,62,navy)+line("M7 45H293M7 101H293",ink)+
-      line("M14 73H292",ink,1.3,"14 10")+plane(48,73,90,1)+
-      times(10,j=>light(97+20*j,67)+light(97+20*j,79))+
-      label(150,23,"Takeoff hold lights",ink,13)+label(150,128,"Two rows ahead",risk);
-    return rect(9,47,205,58,navy)+rect(211,5,76,138,navy)+
-      line("M214 6V45M214 107V142M284 6V142",ink)+line("M249 7V139",ink,1.4,"12 8")+
-      line("M12 76H213M103 48V104M107 48V104",gold,1.7)+line("M112 48V104M116 48V104",gold,1.7,"5 4")+
-      plane(64,76,90,1)+times(6,j=>light(109+20*j,81))+light(249,81)+
-      label(105,25,"Runway entrance lights",ink,13)+label(105,127,i?"Lights out":"Red warning",i?soft:risk);
-  },
+  rwsl: runwayStatus,
   conflict(i) {
     // Threshold faces the arriving aircraft. On the crossing runway the
     // solid lines face the landing roll, with dashes toward the intersection.

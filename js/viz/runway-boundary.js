@@ -1,7 +1,7 @@
 // Mid-runway access to 9–27. Enlarge sign faces
 // for legibility. AIM 2-3-5, 2-3-8 and 2-3-9. AC 150/5340-18H 1.13.4.
 import {group,box,line,path,many,dot,label,ink,dim} from "./plot.js?v=c7741bf882";
-import {overhead,shadow,halo,ridges,pine,hangar,steel,metal,edge} from "./drafting.js?v=c7741bf882";
+import {aircraft,overhead,shadow,halo,ridges,pine,hangar,steel,metal,edge} from "./drafting.js?v=c7741bf882";
 
 const yellow="#ffdc51",black="#080d16";
 const face=(x,s,c)=>`<text x="${x}" y="5" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="${c}">${s}</text>`;
@@ -36,7 +36,7 @@ export function taxiTrainer(x,y,w,heading=0){
 
 // Taxiway B at the same crossing in two visibilities. Project the edge
 // lights and stripes from the taxiway center so they converge together.
-export function bravoCrossing(mist,state,reveal){
+function crossingScene(){
   const edgeX=y=>(y-32)*1.26;
   const edgeLamp=(sign,distance)=>{
     const s=1/(1+distance*.82),y=32+94*s,x=150+sign*(edgeX(y)+12*s);
@@ -64,12 +64,67 @@ export function bravoCrossing(mist,state,reveal){
     [-1,1].map(s=>many(5,k=>edgeLamp(s,k))).join("")+
     line(24,73,24,82,metal,2)+line(70,73,70,82,metal,2)+line(8,82,75,82,edge,2)+
     boundarySign(47,61,"B",false,1.14);
-  const fog=mist?many(26,n=>box(0,0,300,62+n*3.1,"#748b9f31","none",0)):"";
-  const callout=(x,y,w,text,c)=>box(x-w/2,y-12,w,23,shadow,edge)+label(x,y+4,text,c,"middle",13);
-  const answer=mist?callout(150,98,220,"Stop · Ask for guidance",yellow):
-    path("M190 87L210 106H218",yellow,1.5)+dot(190,87,3,yellow,black)+callout(253,106,83,"Solid pair",yellow);
-  const cowl=path("M0 149V142Q150 110 300 142V149",steel,1.3,shadow)+
+  return environment+tarmac;
+}
+const callout=(x,y,w,text,c)=>box(x-w/2,y-12,w,23,shadow,edge)+label(x,y+4,text,c,"middle",13);
+const cowl=path("M0 149V142Q150 110 300 142V149",steel,1.3,shadow)+
     path("M107 129Q150 111 193 129",edge,1.3,"#17283c")+
     path("M14 145Q150 120 286 145",edge,1.1)+many(7,i=>dot(30+i*40,132+(3-i)**2*.97,1.15,steel));
-  return environment+tarmac+fog+callout(150,19,145,mist?"Position unclear":"Hold short 9",ink)+(reveal?answer:"")+cowl;
+export function bravoCrossing(mist,state,reveal){
+  const fog=mist?many(26,n=>box(0,0,300,62+n*3.1,"#748b9f31","none",0)):"";
+  const answer=mist?callout(150,98,220,"Stop · Ask for guidance",yellow):
+    path("M190 87L210 106H218",yellow,1.5)+dot(190,87,3,yellow,black)+callout(253,106,83,"Solid pair",yellow);
+  return crossingScene()+fog+callout(150,19,145,mist?"Position unclear":"Hold short 9",ink)+(reveal?answer:"")+cowl;
+}
+
+// The lights are enlarged and the distance compressed for recognition.
+// At B a single row runs alongside the yellow stripe. On the runway two
+// rows straddle the centerline ahead of the airplane (AIM 2-1-6).
+function insetLight(x,y,r,on){
+  const lens=on?"#ff514f":"#314153";
+  return `<g class="status-lamp" data-lit="${on}">`+
+    dot(x,y,r+1,black,on?"#751b29":steel,.6)+
+    (on?halo(x,y,4*r,"#ff433c"):"")+dot(x,y,r,lens)+
+    (on?line(x-r*.55,y,x+r*.55,y,"#ffddc2",r*.58):"")+"</g>";
+}
+function takeoffLights(){
+  const depth=z=>34+107/(1+.61*z),half=y=>(y-34)*1.48;
+  const mark=(a,b)=>path(`M${150-(a-34)*.038} ${a}L${150-(b-34)*.038} ${b}H${150+(b-34)*.038}L${150+(a-34)*.038} ${a}Z`,"none",0,metal);
+  const shoulder=side=>path(`M${150+side*half(44)} 44L${150+side*half(148)} 148`,steel,.88)+
+    path(`M${150+side*half(44)*.9} 44L${150+side*half(148)*.9} 148`,metal,1.3)+
+    many(15,j=>{
+      const y=depth(j+.5),r=.35+.018*(y-34),x=150+side*(half(y)+r*3);
+      return halo(x,y,r*4,"#fff5d1")+dot(x,y,r,ink);
+    });
+  return box(0,0,300,148,"#162e46","none",0)+ridges(42,28)+
+    box(0,40,300,108,"#0c202b","none",0)+
+    many(31,n=>pine(n*10,41,.19+.075*(n*3%5),edge,"#132638"))+
+    hangar(249,42,1.21)+hangar(274,42,1.1)+
+    path("M68 46H171V51H66Z",edge,.6,"#21364c")+
+    line(72,48,144,48,"#bd9f56",.6)+
+    path("M135 44H165L320 149H-20Z","#14202b",.8,"#243347")+
+    shoulder(-1)+shoulder(1)+
+    many(14,j=>mark(depth(j+.6),depth(j)))+
+    many(12,j=>{
+      const y=depth(j+.38);
+      return dot(150,y,.5+(y-34)*.013,"#fffee9");
+    })+
+    many(11,j=>{
+      const y=depth(j+.85),dx=(y-34)*.257,r=.86+(y-34)*.038;
+      return insetLight(150-dx,y,r,true)+insetLight(150+dx,y,r,true);
+    })+
+    aircraft(122,43,38,0).repeat(2)+halo(135,43,6,"#ffe7ac");
+}
+export function runwayStatus(i,state,reveal){
+  const departure=i===2,lit=i!==1;
+  // First entrance light at the line, last on the crossing runway centerline.
+  const approach=()=>crossingScene()+box(0,0,300,148,"#000c224d","none",0)+many(7,j=>{
+    const y=j===6?49:32+54/(1+j*.25);
+    return insetLight(150+(y-32)*.16,y,(y-32)*.047+.57,lit);
+  });
+  const name=departure?"Takeoff hold lights":"Runway entrance lights";
+  const reminder=departure?"Stay stopped":lit?"Stop and call ATC":"Check with ATC";
+  const color=lit?"#ffab9b":yellow;
+  const cue=reveal?callout(150,18,169,reminder,color):callout(150,18,departure?168:194,name,ink);
+  return (departure?takeoffLights():approach())+cue+cowl;
 }
