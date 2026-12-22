@@ -179,9 +179,11 @@
 .cl-brief>span { color:var(--gold); font:500 clamp(15px,1.6cqw,18px)/1.2 var(--sans); text-align:right }
 .cl-art { display:flex; align-items:center; justify-content:center; isolation:isolate; position:relative; overflow:hidden; border:1px solid #293a4e; border-radius:12px; background:radial-gradient(ellipse at 50% 95%,#16283c,transparent 90%),#0b1420; height:clamp(206px,22cqw,265px); gap:6px }
 .cl-art::before { mask-image:linear-gradient(120deg,#0005,#000,#0004); background-size:26px 26px }
-.cl-plan { width:min(50%,var(--map-max,326px)); aspect-ratio:360/276; flex:none; position:relative }
+/* Keep every station and its touch target inside the diagram in both layouts. */
+.cl-art.has-map { container-type:size }
+.cl-plan { width:min(50%,var(--map-max,326px),126cqh); aspect-ratio:360/276; flex:none; position:relative }
 .cl-art .cl-plan-svg { width:100%; height:100%; display:block; position:absolute; inset:0; pointer-events:none; user-select:none }
-.cl-plan .cl-stop { position:absolute; transform:translate(-50%,-50%); min-height:0; width:14%; aspect-ratio:1; border:0; padding:0; border-radius:50% }
+.cl-plan .cl-stop { position:absolute; transform:translate(-50%,-50%); min-height:0; width:max(40px,14%); aspect-ratio:1; border:0; padding:0; border-radius:50% }
 .cl-stop span { display:grid; place-items:center; width:clamp(23px,2.55cqw,31px); height:auto; aspect-ratio:1; border-radius:50%; font:500 clamp(12px,1.3cqw,15px)/1 var(--mono); background:#0c1929; color:var(--cl-blue); border:1.5px solid #7495b6 }
 .cl-stop.is-held span { color:var(--review); border-color:var(--review) }
 .cl-stop.is-done span { color:var(--ok); border-color:var(--ok) }
@@ -195,7 +197,7 @@
 .cl-book .cl-tray svg { width:100%; height:0; flex:1 1 auto; display:block; min-height:0; fill:none; stroke:none }
 .cl-tray button:is(:hover,:focus-visible) { background:#25394f55 }
 .cl-magnify { color:var(--cl-blue) }
-.cl-art.map-only .cl-plan { width:min(99%,var(--map-max,332px)); height:auto }
+.cl-art.map-only .cl-plan { width:min(99%,var(--map-max,332px),126cqh); height:auto }
 .cl-art.map-only .cl-part { display:none }
 .cl-instruction { margin:15px 0 17px; min-height:4.55em; font-size:16px; color:#e1e8ef; line-height:1.52; flex:auto }
 .cl-instruction .cl-verdict+p:not(.cl-warning) { display:inline }

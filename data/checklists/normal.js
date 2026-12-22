@@ -311,8 +311,8 @@ function cruise(g){
       r("review","gauges","Fuel & position","Compare to plan",
         "Read elapsed time and compare estimated fuel used with the tank indications. Check position and time to the next point, destination weather and options.",
         "An unexpected trend is a cue to reassess early. This is an instructor prompt to repeat throughout cruise.",
-        inspect("Compare fuel","Planned and indicated fuel agree. The updated estimate still meets your planned reserve.",
-          "The gauges are much lower than planned and the gap keeps growing.","Resolve the discrepancy and reassess landing options promptly with your instructor. Don’t assume the gauges are wrong.",
+        inspect("Compare fuel","The plan calls for 14 usable gallons per side at this point. Both gauges read about 14. The updated estimate still meets your planned reserve.",
+          "You expected 14 usable gallons per side. Both gauges read about 8 and the gap keeps growing.","Resolve the discrepancy and reassess landing options promptly with your instructor. Don’t assume the gauges are wrong.",
           false,["As planned","Reassess"]))));
 }
 function descent(g){

@@ -5,6 +5,7 @@ import {controlLock,fuelSelector,fuelShutoff,ventilation,windshield,restraints,s
 import { sampleCup as cup } from "./sample-cup.js?v=c7741bf882";
 import {alphaSign,holdLines,taxiTrainer} from "./runway-boundary.js?v=c7741bf882";
 import {mainWheel,noseWheel,rearTire} from "./wheel-detail.js?v=c7741bf882";
+import {tankCheck,fuelIndications} from "./fuel-check.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 const planePath=new URL("../../assets/skyhawk-plan.png",import.meta.url).href;
 const rampPath=new URL("../../assets/skyhawk-ramp.webp",import.meta.url).href;
@@ -20,7 +21,7 @@ const poly=(d,c=gold)=>path(d,c,1.7,c+"20");
 const dot=(x,y,c=gold)=>circle(x,y,2.5,c,c,1);
 const dash=(d,c=faint)=>path(d,c,1.2,"none",'stroke-dasharray="4 5"');
 const body=(x=24,y=42,w=232,h=78)=>`<image href="${sidePath}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-const positions=[[134,139,179,115],[217,223,180,211],[285,137,283,100],[245,42,222,82],[180,9,180,44],[120,43,137,82],[48,43,82,74],[72,137,74,99]];
+const positions=[[134,139,179,115],[217,223,180,211],[285,137,283,100],[245,42,222,82],[180,14,180,44],[116,43,137,82],[48,43,82,74],[63,137,74,99]];
 const hotspot=[
   "M166 70H194L192 116Q180 130 168 116Z",
   "M136 200L180 192 224 200V220L180 224 136 220Z",
@@ -33,7 +34,7 @@ const hotspot=[
 ];
 export function plan(groups,state){
   const line=state.item(), n=line.station, [x,y,px,py]=positions[n], [a,b]=line.at||[px,py];
-  const route="M134 139Q112 151 119 175L125 219Q128 239 162 239L197 236Q235 232 239 193L240 165Q240 144 267 141L285 137Q341 132 341 97V76Q341 46 302 44L245 42Q217 41 208 24Q198 9 180 9Q159 9 149 27Q142 43 120 43H48Q19 43 19 72V106Q19 134 72 137";
+  const route="M134 139Q112 151 119 175L125 219Q128 239 162 239L197 236Q235 232 239 193L240 165Q240 144 267 141L285 137Q341 132 341 97V76Q341 46 302 44L245 42Q217 41 208 24Q198 14 180 14Q159 14 149 27Q142 43 116 43H48Q19 43 19 72V106Q19 134 63 137";
   return `<div class="cl-plan" role="group" aria-label="Preflight route. Choose a station.">
     <svg viewBox="0 -15 360 276" class="cl-plan-svg" aria-hidden="true">
       <image href="${planePath}" width="360" height="252"/>
@@ -400,11 +401,7 @@ function detail(line,view){
     case "trim":return box(83,12,55,136,faint)+repeat(14,i=>path(`M88 ${18+9.5*i}h44`,metal,2))+
       path("M153 17V143M145 80H166M149 30H160M149 130H160",metal)+txt(199,84,id==="trim"?"TAKEOFF":"TRIM",metal)+
       group(`translate(0 ${value==="Nose up"?50:value==="Nose down"?-50:checked?0:-30})`,poly("M138 80l11-5v10Z"));
-    case "gauges":return [0,1].map(i=>group(`translate(${i*128-64} 0)`,
-      circle(140,75,55,faint)+circle(140,75,50)+path("M101 80A39 39 0 0 1 179 80",faint,2)+
-      repeat(9,j=>group(`rotate(${-90+j*22.5} 140 80)`,path("M140 40V46",!j?warn:metal,2)))+
-      path(fault&&!i?"M140 80L108 75":"M140 80L159 53",gold,2.8)+dot(140,80)+txt(105,94,"E",metal)+txt(175,94,"F",metal)+
-      txt(140,111,fault&&!i?"LOW":"FUEL",fault&&!i?warn:metal,11)+txt(140,146,i?"RIGHT":"LEFT",metal))).join("");
+    case "gauges":return fuelIndications(id,panel,sampled,fault);
     case "alerts":{
       if(panel==="g"){
         const labels=id==="alerts"?["OIL PRESSURE","LOW VACUUM"]:
@@ -458,10 +455,7 @@ function detail(line,view){
     case "door":return detailArt(cabinAccess(id,sampled));
     case "antenna":return path("M22 124Q150 74 258 123M22 135Q150 87 258 134",metal)+
       poly("M123 99L152 29 162 28 155 98Z")+box(110,97,60,11,metal)+circle(116,102,2,faint)+circle(162,102,2,faint);
-    case "tank":return box(52,24,176,111,metal,dark,13)+
-      path(`M58 ${fault?86:62}H222V127H58Z`,blue,1,"#295681")+
-      repeat(6,i=>path(`M66 ${38+15*i}h17`,metal))+
-      dash("M51 71H255",gold)+txt(249,64,"16",gold)+txt(147,113,fault?"12 GAL":"18 GAL",metal,14);
+    case "tank":return tankCheck(sampled,fault,view.lowLeft);
     default:return body();
   }
 }

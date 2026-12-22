@@ -225,6 +225,9 @@ export async function mount(host,opts={}){
     if(task.kind==="set")return task.positions.map((name,i)=>action("set",esc(name),"cl-choice",`data-index="${i}"`)).join("");
     return action("do",esc(task.actions[seen]),"cl-primary");
   }
+  // The two comparisons share the same indicated quantity. If the
+  // left indication is still low, "agrees" is wrong even with ample fuel.
+  const lowLeft=key=>key==="llevel"&&!!state.samples.gauges;
   function focusCard(){
     if(summary)return overview();
     const line=state.item(), {id:key,task,area,station,name,response,how,why}=line;
@@ -235,12 +238,15 @@ export async function mount(host,opts={}){
     const status=checked?"Checked":issue?"Needs attention":held?"Flagged":"";
     const step=state.list.indexOf(line);
     const last=task?.kind==="do" && seen && !checked ? task.actions[seen-1] : "";
-    const desc=observed?(defect?task.bad:task.good):how;
+    const desc=observed&&lowLeft(key)?
+      "Visual check "+(defect?12:18)+" usable gal. The left gauge reads nearly empty. Plan calls for 16 gal on this side.":
+      observed?(defect?task.bad:task.good):how;
     const count=walk?`Station ${station+1} of ${groups.length}`:`Item ${step+1} of ${state.list.length}`;
     const stage=observed?trials(task):checked && task?.kind==="do"?task.actions.length:seen;
     const tray=line.part==="sample" && observed;
     const diagram=tray?samples(line,defect,zoom):illustration(line,{
-      seen:stage,checked,sampled,fault:(sampled||seen>0)&&defect,answer,panel,flow:id,variant
+      seen:stage,checked,sampled,fault:(sampled||seen>0||line.part==="gauges")&&defect,
+      lowLeft:lowLeft(key),answer,panel,flow:id,variant
     });
     return `<div class="cl-detail">
       <div class="cl-kicker"><span class="label">${count} · ${esc(area)}</span>
@@ -306,6 +312,14 @@ export async function mount(host,opts={}){
         break;
       case "answer":{
         if(seen<trials(task))break;
+        if(lowLeft(key)){
+          if(b.dataset.answer==="1"){
+            state.mark("held");
+            choose("gauges");
+            seen=trials(state.item().task);
+          }else error="The left gauge still reads nearly empty. Resolve the disagreement before accepting this tank.";
+          break;
+        }
         const bad=!!state.samples[key];
         if((b.dataset.answer==="1")!==bad){
           error=bad ? task.reason+" Identify the finding to flag it." : "Look again. "+task.good+" Compare it with the expected result above.";
@@ -320,6 +334,8 @@ export async function mount(host,opts={}){
         break;
       case "fresh":
       case "fault":
+        // Comparing a low indication invalidates an earlier agreement.
+        if(act==="fault"&&key==="gauges"&&state.done.delete("llevel"))state.held.add("llevel");
         state.sample(act==="fault");
         seen=0;zoom=-1;break;
       case "undo": state.mark("open");seen=0;answer="";break;
