@@ -64,6 +64,28 @@ await diagramTest(async({p,press,fit,width})=>{
     assert.ok(await show.evaluate(el=>el===document.activeElement));
   }
   assert.ok(!requested.some(s=>/\/(three|c172-model|systems3d)\b/.test(s)));
+  assert.ok(!requested.some(s=>s.endsWith("/nose-gear.js")));
+  const nose=dialog.locator(".viz.nose-gear");
+  for(const [term,mode,caption] of [
+    ["oleo strut","bump",/links fold/],
+    ["nose wheel steering","steer",/Right pedal/],
+    ["nose gear shimmy","shimmy",/side to side/]
+  ]){
+    await input.fill(term);
+    await press(show);
+    await nose.waitFor();
+    await p.evaluate(()=>document.fonts.ready);
+    assert.equal(await nose.locator('.chip[aria-pressed="true"]').getAttribute("data-v"),mode);
+    assert.match(await nose.locator("svg.full").getAttribute("aria-label"),caption);
+    assert.equal(await dialog.locator('a[href^="#/lesson"]').getAttribute("href"),"#/lesson/gl2/airframe/view/2");
+    assert.equal(await dialog.locator('a[href^="#/teach"]').getAttribute("href"),"#/teach/gl2/airframe/2");
+    await fit(dialog,44);
+    if(width>=768)assert.ok(await dialog.evaluate(el=>el.scrollHeight<=el.clientHeight+1));
+    await press(nose.locator(".motion-play button"));
+    await p.keyboard.press("Escape");
+    await dialog.waitFor({state:"detached"});
+    assert.ok(await show.evaluate(el=>el===document.activeElement));
+  }
   for(const [term,id] of [["Caliper","disc"],["Tire","tread"],["Brake%20line","leak"]]){
     await p.goto(base+"#/glossary/"+term);
     const btn=p.locator(".grow.hit .concept-show");
@@ -76,4 +98,4 @@ await diagramTest(async({p,press,fit,width})=>{
   }
   assert.equal(await record(),before);
 });
-console.log("Tread, brake disc, leak and glossary close-ups passed");
+console.log("Tread, brake disc, leak, nose gear and glossary close-ups passed");

@@ -163,10 +163,10 @@ export function mount(host,{draft={}}={}){
     draw(box(5,5,198,240,"#0c1725",edge,5)+bracket(5,5,198,240,9,steel)+
       (side?bump():overhead(shake))+trace(mode),"",
       side?"Which part gets shorter?":shake?"A shake reverses direction":"Follow the right pedal",
-      side?"The air/oil strut absorbs the bump. The links fold like scissors, keeping the fork lined up with the steering collar as the wheel moves up and down.":
+      side?"Air in the strut acts like a spring. Oil slows the motion. The links fold like scissors so the wheel can rise and still point where you steer it.":
       shake?"Even with steady pedals, the wheel can shake left and right. The shimmy damper resists that rapid motion. Report shaking and have the gear checked. Several faults can cause it.":
         "The pedal moves a spring-loaded bungee. It turns the steering collar and the links turn the fork. The wheel can turn about 10° either way on pedals alone in this 172S.",
-      side?"Play the bump. Watch the shiny tube and the three gold pivots.":"Seen from above, nose up the page. Follow the gold trace as you play or drag.");
+      side?"Drag to the peak. Watch the shiny tube and the three gold pivots.":"Seen from above, nose up the page. Follow the gold trace as you play or drag.");
     parts=Object.fromEntries(Array.from(svg.querySelectorAll("[data-part]"),el=>[el.dataset.part,el]));
     if(side)parts.sleeve=svg.querySelector("[data-sleeve]");
     render();

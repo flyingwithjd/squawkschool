@@ -42,6 +42,12 @@ group("gl1/poh", "PHAK Ch 9", [
 
 group("gl1/walk", "PHAK Ch 9", [
   ["Checklist", "A written sequence of actions or verifications for a phase of operation. Use the version for this airplane and recover deliberately after an interruption."],
+  ["Flat spot|tire flat spot|tyre flat spot|flat spotted tire", "One area of tire tread worn flatter than the rest. A locked wheel can rub the same patch along the pavement. That patch may be hidden underneath a parked airplane.", "AFH Ch 2 · AC 43.13-1B Ch 9"],
+]);
+
+group("gl1/subs", "PHAK Ch 7 · C172S POH Sec 7", [
+  ["Disc brake|disk brake|wheel disc brake", "The disc turns with the wheel. Pressing the brake squeezes pads against both sides of the disc. That friction slows the wheel and heats the brake."],
+  ["Hydraulic fluid|brake fluid|hydraulic brake fluid", "Liquid that carries pressure through a hydraulic system. In the 172S, pressure from a toe brake travels through a line to the caliper at that main wheel."],
 ]);
 
 group("gl3/forces", "PHAK Ch 4–5", [
@@ -124,13 +130,19 @@ export const alternateNames = [
   "Pilot category|aircraft category rating|category rating",
   "Tactical air navigation|TACAN",
   "Tire|tyre|tyres|main tire|main tyre|aircraft tire|airplane tire",
-  "Tread|tire tread|tyre tread|tire wear|worn tire|worn tyre|tire flat spot",
-  "Tire cords|cords|exposed cords|cords showing|tyre cords|fabric cords",
+  "Tread|tire tread|tyre tread|tire wear|worn tire|worn tyre",
+  "Tire cords|cord|cords|tire cord|exposed cords|cords showing|tyre cords|fabric cords",
+  "Wheel pants|wheel fairing|wheel fairings|wheel pant",
+  "Landing gear|gear|undercarriage",
+  "Nosewheel|nose wheel",
+  "Shimmy damper|shimmy dampener|nosewheel damper|nosewheel shimmy damper",
+  "Torque link|torque links|scissors|scissor links|scissors linkage",
+  "Bungee|steering bungee|nosewheel steering bungee",
   "Rotor|brake rotor|brake disk|brake disc",
   "Caliper|brake caliper|brake calliper|calliper",
   "Brake pads|brake pad|brake linings",
   "Brake line|brake lines|brake hose|brake line fitting",
-  "Toe brakes|toe brake|wheel brakes|brakes|wheel brake",
+  "Toe brakes|toe brake|wheel brakes|brake|brakes|wheel brake",
   "Float-type carburetor|float carburetor|float type carb|float carb",
   "Flow divider|fuel flow divider|fuel manifold|fuel distributor",
   "Injector nozzle|injector nozzles|injectors|fuel injector nozzle|air bleed nozzle|fuel injection nozzle",
@@ -874,6 +886,11 @@ group("gl9/terrain", "PHAK Ch 17, FAA Pilot/Controller Glossary", [
 
 group("gl2/airframe", "PHAK Ch 7", [
   ["Pneumatic", "Using pressurized air or a pressure difference to do work, as in some deicing boots."],
+  ["Main gear|main landing gear|main wheels|main wheel|mains", "The landing gear that carries most of the airplane’s weight on the ground. In the 172S, two spring steel legs support the main wheels just behind the center of gravity.", "PHAK Ch 7 · C172S POH Sec 7"],
+  ["Nose gear|nose landing gear|nosegear", "The forward gear assembly on a tricycle airplane. The 172S nosewheel can turn for steering while its strut moves up and down over a bump.", "C172S POH Sec 7"],
+  ["Nosewheel steering|nose gear steering", "Turning the nosewheel to guide the airplane on the ground. In the 172S a spring connects the pedals to the steering mechanism. Pressing the right pedal turns the wheel right.", "C172S POH Sec 7"],
+  ["Shock strut|oleo|oleo strut|nose strut|nose gear strut|landing gear strut|air oil strut|oleo pneumatic strut", "An air/oil strut cushions a landing or bump. Compressed gas acts like a spring. Oil passing through a small opening slows the motion. The 172S uses one at the nose.", "C172S POH Sec 7 · FAA Safety Briefing Jan/Feb 2020"],
+  ["Shimmy|nosewheel shimmy|nose wheel shimmy|nose gear shimmy|nosewheel vibration", "A rapid side-to-side oscillation of the wheel as the airplane rolls. The nosewheel can shake even with steady pedals. The damper resists this motion.", "AFH Ch 2"],
 ]);
 
 group("gl16/why", "PHAK Ch 2", [

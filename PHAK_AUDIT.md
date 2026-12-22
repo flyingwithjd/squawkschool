@@ -14,7 +14,7 @@ The first comparison started with 527 definitions and 1,992 questions. The first
 | Decisions | 66 scenarios with 132 decisions, feedback on each choice and a reading to revisit. |
 | Practice | 2,186 questions, including 2,174 with choices and 12 ordering exercises. The guided sequence still uses 360 questions, each with a separate unscored follow-up. |
 | Illustrations | 441 visual panels across 207 types. The 414 instructional panels include 69 additional focused selections, for 483 teaching views. The other 27 panels are scenario sets. |
-| Lookup | 1,381 local definitions. 889 are available to the reader immediately. The other 492 load with the glossary or a search. 1,264 definitions have a specific course reading. |
+| Lookup | 1,389 local definitions. 889 are available to the reader immediately. The other 500 load with the glossary or a search. 1,272 definitions have a specific course reading. |
 | Flight Lab | 28 interactive investigations and 12 branching trips. The 12 starting itineraries contain 88 steps in total. Decisions can change later evidence and route options. |
 | Standards | 391 knowledge and risk elements mapped across 45 tasks in the [Private Pilot Airplane ACS, FAA-S-ACS-6C](https://www.faa.gov/training_testing/testing/acs). |
 

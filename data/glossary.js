@@ -611,7 +611,7 @@ export const GLOSSARY = {
   "Crazing": { def: "A network of fine cracks in a plastic windshield or window. It reduces visibility and weakens the plastic.", src: "AFH Ch 2", page: "gl1/walk" },
   "Fuel sump": { def: "A low point in a fuel tank or system with a drain, where water and sediment collect. Sample each sump drain before flight.", src: "PHAK Ch 7 · AFH Ch 2", page: "gl2/refuel" },
   "100LL": { def: "100-octane low-lead aviation gasoline (avgas), dyed blue. The common fuel for piston training airplanes.", src: "PHAK Ch 7", page: "gl2/fuel" },
-  "Shimmy damper": { def: "A small hydraulic damper on the nose gear that stops the nosewheel from shaking rapidly side to side during takeoff and landing.", src: "AFH Ch 2 · PHAK Ch 7", page: "gl1/walk" },
+  "Shimmy damper": { def: "A device on the nose gear that resists rapid side-to-side motion while allowing normal steering. Check that it’s secure and free of leaks on the 172S walkaround.", src: "AFH Ch 2", page: "gl1/walk" },
   "Cowling": { def: "The removable metal or composite covers around the engine. They streamline the airplane and guide cooling air over the engine.", src: "PHAK Ch 3", page: "gl1/walk" },
   "Strut": { def: "A structural support, such as a wing strut or the shock-absorbing landing gear leg (oleo strut), which should be properly extended and free of leaks.", src: "PHAK Ch 3 · AFH Ch 2", page: "gl1/walk" },
   // Subcomponents, forces and ground operations (GL1)

@@ -22,12 +22,16 @@ const lessonDemos={
   arm:{kind:"arm",page:"gl5/terms",lesson:"gl5/terms",name:"Weight, arm and moment",group:"air"},
   tread:{kind:"wheel",page:"gl1/walk",lesson:"gl1/walk/view/2/cords",teach:"gl1/walk/2",name:"Checking the whole tire"},
   disc:{kind:"wheel",page:"gl1/subs",lesson:"gl1/subs",teach:"gl1/subs/1/wheel",name:"Inside the main wheel"},
-  leak:{kind:"wheel",page:"fl1/pre",lesson:"fl1/pre/view/1/gear",teach:"fl1/pre",name:"Checking the brake line"}
+  leak:{kind:"wheel",page:"fl1/pre",lesson:"fl1/pre/view/1/gear",teach:"fl1/pre",name:"Checking the brake line"},
+  nose:{kind:"nose",page:"gl2/airframe",lesson:"gl2/airframe/view/2",teach:"gl2/airframe/2",name:"172S nose gear"}
 };
 const entries=[
   ["tread","Turn the tire to see what the pavement hides","tire|tires|tyre|tyres|tread|tire cords|cords|tire inspection|inspect the tires|tread inspection|tire wear|tire damage|hidden tread|contact patch|flat spot|wheel pants"],
-  ["disc","Turn the wheel and follow the brake disc","wheel|wheels|main wheel|main wheels|landing gear|brakes|brake|toe brakes|disc brake|disk brake|hydraulic brakes|rotor|caliper|brake pads|brake disc|brake disk"],
-  ["leak","Compare a dry fitting with a leaking one","brake line|brake fluid|brake fluid leak|wet caliper|brake leak|leaking brake|brake leaks|leaking brake line"],
+  ["disc","Turn the wheel and follow the brake disc","wheel|wheels|main gear|main wheel|main wheels|landing gear|brakes|brake|toe brakes|disc brake|disk brake|hydraulic brakes|rotor|caliper|brake pads|brake disc|brake disk"],
+  ["leak","Compare a dry fitting with a leaking one","brake line|hydraulic fluid|brake fluid|brake fluid leak|wet caliper|brake leak|leaking brake|brake leaks|leaking brake line"],
+  ["nose","See why the links fold over a bump","nose gear|nosewheel|shock strut|torque link|oleo strut|nosewheel motion","bump"],
+  ["nose","Follow a pedal input to the nosewheel","nosewheel steering|nose wheel steering|steering bungee|nose gear steering|bungee","steer"],
+  ["nose","See how the damper resists a shaking nosewheel","shimmy|shimmy damper|nosewheel shaking|nosewheel shake|nose wheel shake","shimmy"],
   ["arm","Move a bag and watch the moment change","moment|moments|moment arm|weight times arm|weight and balance|w and b|weight balance|weight distribution|balance arm|datum|arm|reference datum|weight and balance moment|moment in weight and balance|cg shift|weight shift|moving baggage|shift weight|center of gravity|cg"],
   ["moment","Burn fuel and follow the center of gravity","fuel burn|cg limits|aft cg|forward cg|cg envelope|center of gravity limits|aft center of gravity|forward center of gravity|cg calculation"],
   ["aileron","Turn the yoke and check both ailerons","aileron|ailerons|flight control check|free and correct|reversed controls|control check"],
@@ -59,9 +63,11 @@ const entries=[
   ["fuel","Work out what fuel will be left","fuel reserve|fuel reserves|vfr fuel reserves|fuel endurance|fuel planning|fuel remaining|diversion fuel|recalculate fuel"]
 ];
 const topics=new Map();
-for(const [id,prompt,names] of entries) {
-  const entry={...(lessonDemos[id]||investigations[id]),id,prompt};
-  for (const name of [entry.name,...names.split("|")]) topics.set(normalizeQuery(name),entry);
+for(const [id,prompt,names,mode] of entries) {
+  const entry={...(lessonDemos[id]||investigations[id]),id,prompt,mode};
+  const title=normalizeQuery(entry.name);
+  if(!topics.has(title))topics.set(title,entry);
+  for (const name of names.split("|")) topics.set(normalizeQuery(name),entry);
 }
 export function illustration(raw,allowed) {
   const q=normalizeQuery(raw);
@@ -108,10 +114,11 @@ export function showExample(host,trigger,match,existing) {
     try{
       const mod=match.kind==="arm"?await import("../viz/arm.js?v=c7741bf882"):
         match.kind==="wheel"?await import("../viz/wheel-probe.js?v=c7741bf882"):
+        match.kind==="nose"?await import("../viz/nose-gear.js?v=c7741bf882"):
         await import("../viz/experiment.js?v=c7741bf882");
       if(!dialog.isConnected||!dialog.open)return;
       demo.replaceChildren();
-      view=await mod.mount(demo,{id:match.id,exploreOnly:true});
+      view=await mod.mount(demo,{id:match.id,exploreOnly:true,draft:{mode:match.mode}});
       onLeave();
     }catch{
       if(!dialog.isConnected)return;
