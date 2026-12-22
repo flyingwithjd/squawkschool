@@ -2,6 +2,8 @@
 // use one scale. The wake is illustrative. Figures from PHAK ch. 5, p. 5-11.
 import { h, s } from "../core/util.js?v=c7741bf882";
 import { chips } from "./base.js?v=c7741bf882";
+import { ridges, pine, hangar, halo } from "./drafting.js?v=c7741bf882";
+import { many, group } from "./plot.js?v=c7741bf882";
 import { pxScene, T, L, P, C, INK, GRAY, DIM } from "./kit.js?v=c7741bf882";
 
 const GOLD = "#ffda72", AIR = "#8fc5ff";
@@ -21,6 +23,13 @@ const heights = {
 function airframe(g,x,y,span) {
   const plane=s("g",{transform:`translate(${x} ${y}) scale(${span/400})`, fill:"#16283b", stroke:"#e1efff","stroke-width":1.9,"stroke-linejoin":"round"},g);
   const path=(d,attrs)=>s("path",{d,...attrs},plane);
+  for(const side of [-1,1]){
+    const leg=s("g",{transform:`scale(${side} 1)`},plane);
+    P(leg,"M20 1L43 23 48 23 28 1Z",{fill:"#213547",stroke:"#bfdaef",w:1.65});
+    P(leg,"M39 23C39 17 51 17 51 23L51 32C51 37 39 37 39 32Z",{fill:"#0a1420",stroke:"#bfd5ec",w:1.8});
+    L(leg,44,21,44,33,{stroke:"#8aa9bd",w:1});
+    L(leg,47,21,47,33,{stroke:"#8aa9bd",w:1});
+  }
   path("M-200 -9 Q-202 -6 -197 -4 L-24 4 H24 L197 -4 Q202 -6 200 -9 L22 -5 H-22 Z");
   path("M-198 -6 L-19 0 H19 L198 -6 M-121 -6 V0 M121 -6 V0 M-181 -8 V-4 M181 -8 V-4",{fill:"none",stroke:"#91a9c0","stroke-width":1.2});
   path("M-21 -7 Q-20 -28 -12 -32 Q0 -36 12 -32 Q20 -28 21 -7 Q25 13 0 15 Q-25 13 -21 -7Z");
@@ -42,28 +51,59 @@ function wake(g,x,y,span,ratio) {
       const r = radius*(1-.96*n/52);
       d.push((n ? "L" : "M")+(cx-side*r*Math.cos(theta)).toFixed(1)+" "+(cy+sy*r*Math.sin(theta)).toFixed(1));
     }
-    P(g,d.join(" "), {stroke:AIR,w:1.55,op:.95});
-    const lead = cx - side*radius;
-    P(g,`M${lead-3.1} ${cy-3.2}l3.1 5 3.1 -5`,{stroke:AIR,w:1.4});
+    P(g,d.join(" "), {stroke:AIR,w:radius<10?1.05:1.55,op:.95});
+    const lead=cx-side*radius, r=Math.min(3.1,radius*.3);
+    P(g,`M${lead-r} ${cy-r}l${r} ${1.5*r} ${r} ${-1.5*r}`,{stroke:AIR,w:1.35});
   }
-  const dy = Math.min(.24,ratio*.58)*span;
-  if(dy>13) for(const dx of [-.29,-.18,.18,.29]){
+  const dy=Math.min(.24,ratio*.64)*span;
+  for(const dx of [-.29,-.18,.18,.29]){
     const ax = x+dx*span;
-    L(g, ax, y+5, ax,y+dy,{stroke:AIR,w:1.3,op:.85});
+    L(g, ax,y+3,ax,y+dy,{stroke:AIR,w:1.3,op:.85});
     P(g,`M${ax-3} ${y+dy-4}l3 4 3 -4`,{stroke:AIR,w:1.3});
   }
 }
 
-function runway(g, W, gy) {
-  const x = W*.53;
-  P(g,`M0 ${gy}H${W}v50H0Z`, {fill:"#12202e",stroke:"none"});
-  for(const sign of [-1,1]){
-    L(g,x+sign*W*.23,gy,x+sign*W*.46,gy+39,{stroke:DIM,w:1});
-    for(let i=1;i<=2;i++) L(g,x+sign*W*.23*i,gy,x+sign*W*.53*i,gy+39,{stroke:"#2b3c4d",w:.8});
+// The wing ruler ends at the airplane's station, in front of the
+// distant runway. Project both ends of each marking with the same camera.
+function runway(g,W,gy,x,span,ratio) {
+  const depthToFloor=72,horizon=gy-depthToFloor;
+  const cameraDistance=248;
+  const field=s("g",{"aria-hidden":"true"},g);
+  const point=(dx,z)=>{
+    const k=cameraDistance/(cameraDistance+z);
+    return [x+dx*span/36*k,horizon+depthToFloor*k];
+  };
+  const patch=(a,b,z1,z2,fill)=>P(field,
+    `M${point(a,z1)}L${point(b,z1)} ${point(b,z2)} ${point(a,z2)}Z`,{fill,stroke:"none"});
+  const terrain=s("g",{opacity:".49"},field);
+  terrain.innerHTML=`<g transform="translate(0 ${horizon}) scale(${W/360} 1)">${ridges(0,22)}</g>`+
+    many(Math.ceil(W/9),i=>pine(5+9*i,horizon+2,.2+(i*29%11)*.022,"#36505c","#172c3c"))+
+    hangar(x+W*.26,horizon+3,.53)+hangar(x+W*.26+16,horizon+3,.69);
+  P(field,`M0 ${horizon+2}h${W}v106H0Z`,{fill:"#162e35",stroke:"none"});
+  for(const side of [-1,1]){
+    for(let i=0;i<4;i++){
+      const [a,b]=point(side*(52+i*12),-80);
+      L(field,x,horizon,a,b,{stroke:"#213e45",w:.8});
+    }
   }
-  for(const dy of [4,10,20,36])L(g,0,gy+dy,W,gy+dy,{stroke:"#223547",w:1});
-  P(g,`M${x-1} ${gy+1}h2l1 5h-4Z M${x-3} ${gy+11}h6l3 14h-12Z`,{fill:"#7992ab",stroke:"none"});
-  L(g,0,gy,W,gy,{stroke:"#7d95ac",w:1.3});
+  patch(-37.5,37.5,2550,-80,"#1b293a");
+  for(const side of [-1,1]){
+    patch(36*side,36.8*side,2550,-80,"#586b82");
+    const [u,v]=point(16*side,-80);
+    L(field,x,horizon+3,u,v,{stroke:"#2d3b4a",w:.9});
+    const lights=s("g",{opacity:".68"},field);
+    lights.innerHTML=many(10,i=>{
+      const [a,b]=point(side*38,70+i*200);
+      return group(halo(0,0,Math.max(3,8/(1+i*.4)),"#d6edff"),a,b);
+    });
+  }
+  for(let z=1840;z>=-160;z-=200){
+    const stripe=patch(-.65,.65,Math.max(z,-80),z+120,"#8197aa");
+    stripe.setAttribute("class","ge-dash");
+  }
+  const depth=Math.min(ratio,1);
+  s("ellipse",{cx:x,cy:gy,rx:span*(.5+depth*.1),ry:3+depth*5,fill:"#020c17",opacity:.61-depth*.54},field);
+  L(field,11,gy,x+span*.56,gy,{stroke:"#7890a6",op:.78,dash:"3 5",w:1});
 }
 
 export function mount(host) {
@@ -79,7 +119,7 @@ export function mount(host) {
     const chosen = heights[k], gy=H-33;
     const span=Math.min((W-66)/1.26,(gy-top+8)/1.43);
     const x=W*.53, y=gy-span*chosen.f;
-    runway(g,W,gy);
+    runway(g,W,gy,x,span,chosen.f);
     // The horizontal guide is precisely one wingspan wide. Showing both
     // heights together makes the relationship readable before the first click.
     const reference=k==="qtr"||k==="tenth"?"one":"qtr";
@@ -87,7 +127,11 @@ export function mount(host) {
     for(const [level,active] of [[ref,false],[chosen,true]]) {
       const ay=gy-span*level.f;
       const color=active?GOLD:GRAY;
-      T(g,11,ay-5,level.name,{size:11,fill:color,weight:active?600:500,ls:0});
+      // Leave the taller measurement line outside the lower label.
+      const tx=active||level.f>chosen.f?11:23;
+      const labelY=ay-(x-.62*span<73 && level.f>=1?17:5);
+      const t=T(g,tx,labelY,level.name,{size:11,fill:color,weight:active?600:500,ls:0});
+      t.setAttribute("stroke","#101b28"); t.setAttribute("stroke-width","3"); t.setAttribute("paint-order","stroke");
       L(g,12,ay,x-.5*span,ay,{stroke:color,w:1,op:.5,dash:"3 4"});
       if(active) {
         L(g,15,ay,15,gy,{stroke:GOLD,w:1.35});
@@ -95,12 +139,12 @@ export function mount(host) {
         C(g,15,ay,2.6,{fill:GOLD});
       }
     }
-    const ghost=s("g",{opacity:".32","aria-hidden":"true"},g);
+    const ghost=s("g",{opacity:".44","aria-hidden":"true"},g);
     airframe(ghost,x,ry,span);
     wake(ghost,x,ry,span,ref.f);
     airframe(g,x,y,span);
     wake(g,x,y,span,chosen.f);
-    const my=(ry+y)/2+3;
+    const my=Math.min((ry+y)/2+3,gy-100);
     const left=x-span*.5,right=x+span*.5;
     L(g,left,my,x-46,my,{stroke:DIM,w:1});
     L(g,x+46,my,right,my,{stroke:DIM,w:1});

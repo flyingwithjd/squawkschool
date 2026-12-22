@@ -95,6 +95,12 @@ await diagramTest(async({open,press,fit})=>{
   assert.deepEqual(await lamps(".lt-guide"),["white","white","white","white"]);
 
   const ge=await open("gl3/ge",".viz.ge-height");
+  const marks=await ge.locator(".ge-dash").evaluateAll(items=>items.map(el=>{
+    const b=el.getBBox();return [b.width,b.height];
+  }));
+  // The ground-effect view draws from the horizon towards the camera.
+  assert.ok(marks.length>5);
+  marks.slice(1).forEach(([w,h],i)=>assert.ok(w>marks[i][0]&&h>marks[i][1],"ground-effect perspective "+i));
   for(const [id,reduction] of [["out",0],["one",1.4],["qtr",23.5],["tenth",47.6]]){
     await press(ge.locator('[data-v="'+id+'"]'));
     await fit(ge,44);
