@@ -54,7 +54,7 @@ function observer(hdg,lights,outline){
     group((outline?trafficProfile(hdg):"")+
       pts.map(([x,y,key])=>halo(x,y,22,colors[key])+dot(x,y,3.2,colors[key])).join(""),180,269)+
     pts.map(([x,y,key])=>
-      line(180+x,Math.max(279,269+y+9),180+x,300,colors[key],1.1)+
+      line(180+x,outline?293:Math.max(279,269+y+9),180+x,300,colors[key],1.1)+
       label(180+x,318,key.toUpperCase(),colors[key],"middle",14)).join("");
 }
 export function mount(host){

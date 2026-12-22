@@ -730,7 +730,7 @@ const charts = {
       times(4,j=>line(`M${256+7*j} 128v-${4+j*4}`,cyan,3.8));
   },
   dial(i) { return pressurePanel(i); },
-  night(i) {
+  night(i,state,reveal) {
     if(i===0){
       // The same pigments and routes under two different map lights.
       const chart=red=>rect(0,0,138,106,red?"#bc6149":"#e2d8b2",5,red?"#ed9981":"#f2e7c3")+
@@ -741,7 +741,7 @@ const charts = {
         solid("M82 101L74 88 85 83 87 70 103 66 106 82 119 90 108 99Z",red?"#bf6646":"#e8ba60")+
         times(5,k=>line(`M${81+k*6} 87l4 -9M${81+k*6} 89l8 7`,red?"#924632":"#ba8f51",1.1))+
         times(4,k=>line(`M${21+k*32} 1V105 M1 ${16+k*24}H137`,"#231d182d",.7))+
-        line("M15 84L62 50","#13181d",2.85)+line("M62 50L121 28",red?"#b65d47":"#d33835",2.85)+
+        line("M15 84L62 50","#13181d",2.85)+line("M62 50L121 28",reveal?"#13181d":red?"#b65d47":"#d33835",2.85)+
         [[15,84],[62,50],[121,28]].map(([x,y])=>dot(x,y,4,"none","#1c222c",1.7)).join("")+
         arrow(119,64,119,52,"#332529",1.3)+label(119,49,"N","#332529",12);
       return at(7,7,0,1,chart(false))+at(155,7,0,1,chart(true))+
@@ -770,9 +770,11 @@ const charts = {
         road(-1,pale)+road(1,"#ff836a")+
         line(junction,"#364757",6.1)+line(junction,"#152535",4.3)+
         [[14,67],[24,69],[48,69],[81,73],[117,81],[142,86],[168,89],[182,89],[196,92],[245,95],[269,94],[282,94]].map(([x,y],j)=>halo(x,y,2+j*.35,j%3?pale:"#ff9d80")).join("")+
-        line("M56 94L39 94V112M179 91L216 109H284",soft)+
-        dot(56,94,3,gold)+dot(179,91,3,gold)+
-        rect(7,115,101,24,bg,4)+label(13,132,"River bend",ink,13,"start")+label(292,129,"Junction",gold,13,"end");
+        (reveal?dot(179,91,15,"#ffc15f15",gold,1.4)+
+          line("M56 94L39 94V112M194 100L216 111H284",soft)+
+          dot(56,94,3,soft)+
+          rect(7,115,101,24,bg,4)+label(13,132,"River bend",soft,13,"start")+
+          label(292,130,"Junction",gold,13,"end"):"");
     }
     // Nose toward us, the airplane’s left wing is on the viewer’s right.
     const steps=line("M-16 0L-4 -42H6L17 0M-11 0L-1 -40M7 -36L12 0",soft,2)+
@@ -784,11 +786,16 @@ const charts = {
       line("M0 99H300M0 122H300",dim,.68)+
       solid("M6 149L184 56 264 77 124 149Z","#ffd08113")+
       `<ellipse cx="209" cy="93" rx="55" ry="21" fill="#ffcb6723" transform="rotate(-13 209 93)"/>`+
+      '<ellipse cx="134" cy="100.5" rx="47" ry="3.7" fill="#081321"/>'+
+      '<ellipse cx="221" cy="108.5" rx="19" ry="2.1" fill="#081321"/>'+
       at(134,76,0,1.19,trafficProfile(180))+
       halo(15,55,12,"#79ecab")+halo(253,55,10,"#ff8561")+
-      solid("M164 100L169 93 175 100Z",gold)+at(221,108,0,.94,steps)+
-      line("M254 43V22H189",soft)+label(184,26,"Left wing",ink,14,"end")+
-      line("M169 104V122H116",soft)+label(111,127,"Chock",gold,13,"end");
+      solid("M164 101L168 94H171L176 101Z","#885a38",gold)+
+      line("M168 94L171 101",pale,.8)+at(221,108,0,.94,steps)+
+      (reveal?dot(253,55,10,"none",risk,1.4)+line("M253 45V22H191",soft)+
+        label(185,26,"Left wing",ink,13.4,"end")+
+        line("M169 105V125H114M241 104L249 118H292",soft)+
+        label(108,130,"Chock",gold,13,"end")+label(293,135,"Ladder",gold,13,"end"):"");
   },
   altitude(i) {
     // 4.4 pixels per minute *inside the band*, including both ramps.
