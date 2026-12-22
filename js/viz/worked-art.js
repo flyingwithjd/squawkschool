@@ -798,9 +798,15 @@ const charts = {
       (event?dot(x,86,4.3,cyan,bg,1.3):arrow(x,74,x,96,gold))+
       label(150,136,["Departure · 16Z","Planned return · 18Z","Observed · 17Z"][i],event?cyan:ink,14);
   },
-  entry(i) {
+  entry(i,_,reveal) {
     const d=i<2, charlie=i===2, color=charlie?"#ed91d2":"#7fbfff";
     const edge="M178 -4Q127 67 159 153";
+    // A transmission to an unidentified aircraft and an acknowledgement
+    // without a Bravo clearance both leave this route outside the boundary.
+    const outside=i===0||i===3, id=d?"N831FW":"N172SP";
+    const course=outside?line("M87 77H93Q119 77 119 98",risk,2.1)+arrow(119,98,119,114,risk):
+      line("M87 77H183",cyan,2.2)+dot(149,77,4,cyan,bg)+arrow(179,77,191,77,cyan);
+    const status=["Stay outside","Two-way contact","Two-way contact","Need clearance"][i];
     return solid(edge+"H302V-4Z",charlie?"#341e39":"#122746")+
       line(edge,color,2.1,d?"6 5":"")+
       at(237,75,-32,1,rect(-52,-5,104,10,"#385069",.3,soft)+
@@ -810,10 +816,11 @@ const charts = {
         times(11,j=>halo(-50+j*10,-5,2)))+
       label(231,24,"CLASS "+(d?"D":charlie?"C":"B"),color,14)+
       label(226,137,d?"Liberty":"2,000 ft MSL",soft,12.4)+
-      line("M5 77H39",dim,1.2,"4 4")+arrow(87,77,130,77,gold,1.7)+
-      overhead(57,77,75,90)+label(57,21,d?"N831FW":"N172SP",gold,15)+
+      line("M5 77H39",dim,1.2,"4 4")+(reveal?course:arrow(87,77,130,77,gold,1.7))+
+      (reveal?rect(7,5,100,23,bg,4,i?cyan:risk):"")+
+      overhead(57,77,75,90)+label(57,21,reveal&&!i?"No callsign":id,reveal?(i?cyan:risk):gold,14)+
       times(3,j=>line(`M${89+j*7} ${55-j*3}q${4+j*3} -8 0 ${-16-j*4}`,cyan,1.35))+
-      label(65,137,d?"Tower":"Approach",soft,12.4);
+      (reveal?label(73,137,status,outside?risk:cyan,13):label(65,137,d?"Tower":"Approach",soft,12.4));
   },
   threshold(i,state,reveal) {
     // One piece of pavement, seen from above. Only the aircraft reverses.
@@ -1257,7 +1264,7 @@ const charts = {
       line("M229 107H205",bg,7)+arrow(226,107,208,107,cyan,3)+
       label(150,139,"Surface wind",cyan);
   },
-  reverse(i) {
+  reverse(i,_,reveal) {
     // Compare the same pavement in the same orientation. Only the departure
     // direction changes. Both runway numbers face the approaching aircraft.
     const marks=(x,y,r,n)=>at(x,y,r,1,
@@ -1272,9 +1279,11 @@ const charts = {
       +label(150,34,"270° at 10 kt",cyan,13)
       +taxiTrainer(i?71:229,67,70,i?90:-90)
       +arrow(i?105:195,67,i?204:96,67,gold,3)
-      +ruler(9,291,103,"4,100 ft")+label(150,141,i?"Runway 9":"Runway 27",gold,14);
+      +ruler(9,291,103,"4,100 ft")+(reveal?arrow(96,55,204,55,cyan,2.2)+
+        label(150,141,i?"9 · 10 kt tailwind":"27 · 10 kt headwind",i?risk:cyan,14):
+        label(150,141,i?"Runway 9":"Runway 27",gold,14));
   },
-  pause(i) {
+  pause(i,_,reveal) {
     const spruce=(x,y,z)=>at(x,y,0,z,solid("M-1 0V-4H-6L-3 -10H-5L-2 -16H-4L0 -25L4 -16H2L5 -10H3L6 -4H1V0Z","#19333f","#477078",.65));
     const sky=solid("M1 7H299V86H1Z","#112235")+solid("M1 60L24 52L31 54L55 41L82 56L99 49L129 60L140 52L163 57L195 47L216 52L253 41L299 63V82H1Z","#233d55",dim)
       +times(32,j=>spruce(2+j*9.6,74-(j%3),.4+(j*7%11)*.05))
@@ -1293,18 +1302,27 @@ const charts = {
       +rect(0,0,300,8,navy,1);
     const phone=at(242,98,12,.88,rect(-20,-37,40,74,"#02080e",6,soft)+rect(-16,-31,32,60,"#193249",4,dim)
       +solid("M-12 -12H-6L-4 -16H4L6 -12H12V6H-12Z",dim,ink,1.4)+dot(0,-3,6,bg,ink,1.3)+dot(0,21,4,ink)+line("M-4 -28H4",soft,2));
-    return sky+dash+pillar+(i?aircraft(202,37,85,-4,false).repeat(2)+line("M165 45L130 51L99 61",gold,1.3,"4 4"):phone);
+    const scan=i?
+      line("M153 33V18H173M231 18H251V33M251 44V57H231M173 57H153V44",gold,2)+
+      rect(52,12,90,21,bg,4,gold)+label(97,27,"On final",gold,13):
+      rect(163,113,47,26,"none",4,gold)+
+      rect(84,24,134,24,bg,4,gold)+label(151,41,"Listen to tower",gold,13);
+    return sky+dash+pillar+(i?aircraft(202,37,85,-4,false)+line("M165 45L130 51L99 61",gold,1.3,"4 4"):reveal?"":phone)+
+      (reveal?scan:"");
   },
-  handoff(i,v) {
+  handoff(i,v,reveal) {
+    const change=reveal&&!i, active=change?1:0, color=i?gold:cyan;
     const knob=x=>dot(x,66,16,bg,soft,1)+dot(x,66,10,navy,dim)+times(10,j=>at(x,66,j*36,1,line("M0 -11V-15",soft)))+line(`M${x} 58V64`,ink,2);
     return rect(6,7,288,92,navy,6,dim)+
       times(4,j=>dot(j%2?284:16,j>1?90:16,2.5,dim,bg))+knob(30)+knob(270)+
       rect(53,16,194,73,"#03090e",2,dim)+label(30,38,"VOL",soft,11)+label(270,38,"TUNE",soft,11)+
       label(100,34,"ACTIVE",soft,12)+label(199,34,"STANDBY",soft,12)+
-      label(100,60,v.lines[0][1],ink,20)+label(199,60,v.lines[1][1],cyan,20)+
+      (reveal?rect(58,40,84,26,"#101e2c",3,color):"")+
+      label(100,60,v.lines[active][1],reveal?color:ink,20)+label(199,60,v.lines[1-active][1],reveal?soft:cyan,20)+
       line("M150 22V66",dim)+rect(60,67,81,16,"#112b32",3)+label(100,79,"COM 1 TX","#9ae8bd",11)+
       line("M185 73H212L206 69M212 78H185L191 82",cyan,1.4)+
-      line("M8 109H292",dim)+label(13,131,"ATC assigned",soft,14,"start")+label(282,132,v.lines[2][1],i?risk:gold,19,"end");
+      line("M8 109H292",dim)+label(13,131,reveal?(i?"Say again":"Now active"):"ATC assigned",soft,14,"start")+
+      label(282,132,reveal?v.lines[active][1]:v.lines[2][1],reveal?color:i?risk:gold,19,"end");
   },
   slipPlan(i){
     const x=i?167:48;
@@ -1660,7 +1678,7 @@ const charts = {
     }
     return at(0,4,0,300/360,doorNoise(i));
   },
-  emergencyRadio(i) {
+  emergencyRadio(i,_,reveal) {
     const isolated=i===1, c=isolated?risk:cyan;
     const knob=(x,y)=>at(x,y,0,1,dot(0,0,14,bg,dim,.9)+
       times(12,j=>at(0,0,j*30,1,line("M0 -13V-10",soft,.9)))+
@@ -1668,10 +1686,14 @@ const charts = {
     const face=y=>rect(7,y,286,56,"#1c3045",5,dim)+
       rect(17,y+7,202,42,"#08141e",4,"#091019")+knob(266,y+28)+
       times(2,j=>line(`M229 ${y+21+j*13}h11`,soft,2));
-    return label(150,19,i===2?"Position uncertain":isolated?"ATC unreachable":"Talking to Approach",c,13.6)+
+    const call=i===2?"Pan-Pan":"Mayday";
+    const code=isolated?(reveal?"7700":"1200"):"4312";
+    return label(150,19,reveal?call+" · "+(isolated?"Set 7700":"Keep 4312"):
+      i===2?"Position uncertain":isolated?"ATC unreachable":"Talking to Approach",c,13.6)+
       face(26)+label(25,58,"COM",soft,12.5,"start")+label(78,60,isolated?"121.500":"124.600",ink,19,"start")+
-      label(194,59,isolated?"TX":"RX",c,13)+face(86)+
-      label(25,118,"XPDR",soft,12.5,"start")+label(110,120,isolated?"1200":"4312",gold,20)+
+      label(194,59,reveal||isolated?"TX":"RX",c,13)+face(86)+
+      (reveal?rect(71,97,77,34,"none",4,c)+rect(64,38,115,32,"none",4,c):"")+
+      label(25,118,"XPDR",soft,12.5,"start")+label(110,120,code,gold,20)+
       rect(166,104,44,20,"#133733",3,"#3a726c")+label(188,119,"ALT","#98e7ca",13);
   },
   interceptSignal(i,state,reveal){
