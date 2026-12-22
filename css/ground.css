@@ -1099,6 +1099,8 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .wb-points>div+div i{color:#9ad8ff}
 .wb-points b{font-weight:600;font-size:clamp(14px,1.36vw,17px);font-variant-numeric:tabular-nums;line-height:1.25}
 .viz.wb-lab .ctrl{border-top:none;border-left:1px solid var(--line);padding:14px var(--wp);display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.wb-lab .wb-cabin{display:block;width:100%;max-width:346px;height:auto;justify-self:center;margin:0 auto 5px;border-bottom:1px solid var(--line);font:500 14px var(--mono)}
+.viz.wb-lab .slider.active-load label{color:var(--gold)}
 .viz.wb-lab .ctrl .slider{min-width:0;display:grid;grid-template-columns:86px minmax(0,1fr) 57px;gap:9px}
 .viz.wb-lab .ctrl .slider label{font:500 14px/1.2 var(--sans);letter-spacing:0;text-transform:none;white-space:normal}
 .viz.wb-lab .slider output{min-width:0;white-space:nowrap;font-size:14px;grid-column:3;grid-row:1}

@@ -15,10 +15,37 @@ const { ACTIVITIES } = await import("../data/activities.js");
 const inspected = new Set();
 const plain = s => s.replace(/<[^>]+>/g,"").replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g,"$1")
   .replace(/&amp;/g,"&").replace(/&nbsp;/g," ").replace(/[’‘]/g,"'").replace(/\s+/g," ").toLowerCase();
+// Check the small set of tags used in the lesson text before the browser
+// repairs them. An unclosed heading can silently turn into two headings.
+function checkProse(section,key) {
+  const blocks=[section.first&&`<p>${section.first.text}</p>`,section.body,section.body2];
+  const headings=new Set();
+  for (const html of blocks.filter(Boolean)) {
+    const stack=[];
+    for(const [tag,end,name] of html.matchAll(/<(\/?)([a-z][a-z0-9]*)\b[^>]*>/gi)) {
+      if(["br","hr","img","source","wbr"].includes(name)||tag.endsWith("/>")) continue;
+      if(end){
+        if(stack.pop()!==name){ console.log("MISMATCHED TAG",key,tag);bad++; }
+      } else {
+        if((name==="p"||/^h[1-6]$/.test(name))&&stack.some(s=>s==="p"||/^h[1-6]$/.test(s))){
+          console.log("NESTED TEXT BLOCK",key,tag);bad++;
+        }
+        stack.push(name);
+      }
+    }
+    if(stack.length){console.log("UNCLOSED TAG",key,stack);bad++;}
+    for(const [,header] of html.matchAll(/<h[2-5]\b[^>]*>(.*?)<\/h[2-5]>/gs)){
+      const name=plain(header).trim();
+      if(!name||headings.has(name)){console.log("EMPTY OR DUPLICATE HEADING",key,name);bad++;}
+      headings.add(name);
+    }
+  }
+}
 // Catch stale recall links as soon as a paragraph is edited. Browser checks
 // also exercise the actual focus target, active tab and return button.
 function checkLessonLinks(section,key) {
   inspected.add(key);
+  checkProse(section,key);
   const viz = [].concat(section.viz||[]);
   if(viz.some(v=>v.type==="scenario"))return;
   const [,phrase,tab=0] = PROMPTS[key] || [];

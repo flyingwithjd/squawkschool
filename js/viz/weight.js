@@ -22,6 +22,18 @@ export function outside(p,rule) {
   return "";
 }
 
+// Use one set of stations for the diagram, moment table and CG envelope.
+export function stationLoads({front,rear,bagA,bagB,fuel,burn,frontArm=ARM.front,taxiLb=TAXI}) {
+  const item=(name,w,arm)=>({name,w,cg:arm,m:w*arm});
+  return {
+    front:item("Front",front,frontArm),rear:item("Rear",rear,ARM.rear),
+    bagA:item("Bag A",bagA,ARM.bagA),bagB:item("Bag B",bagB,ARM.bagB),
+    fuel:item("Fuel",fuel*LB_PER_GAL,ARM.fuel),
+    taxiLb:item("Start + taxi",taxiLb?-taxiLb:0,ARM.fuel),
+    burn:item("In flight",burn?-burn*LB_PER_GAL:0,ARM.fuel)
+  };
+}
+
 export function loading(v) {
   const {empty,index,front,rear,bagA,bagB,fuel,burn,frontArm=ARM.front,taxiLb=TAXI}=v;
   // The editable sample has an explicit exercise range. Blank input during
@@ -39,13 +51,10 @@ export function loading(v) {
   if (fuel*LB_PER_GAL<=taxiLb) return {error:`Add fuel. You need usable fuel left after the ${taxiLb} lb allowance for start, taxi and runup.`};
   if (burn>maxBurn(fuel,taxiLb)) return {error:"The planned fuel burn exceeds the usable fuel after taxi."};
 
-  const item=(name,w,arm)=>({name,w,cg:arm,m:w*arm});
-  const parts=[phase("Empty",empty,index*1000),item("Front",front,frontArm),
-    item("Rear",rear,ARM.rear),item("Bag A",bagA,ARM.bagA),item("Bag B",bagB,ARM.bagB),
-    item("Fuel",fuel*LB_PER_GAL,ARM.fuel)];
+  const {taxiLb:taxi,burn:flight,...cabin}=stationLoads(v);
+  const parts=[phase("Empty",empty,index*1000),...Object.values(cabin)];
   const total=k=>parts.reduce((n,x)=>n+x[k],0);
   const ramp=phase("Ramp",total("w"),total("m"));
-  const taxi=item("Start + taxi",taxiLb ? -taxiLb : 0,ARM.fuel), flight=item("In flight",burn ? -burn*LB_PER_GAL : 0,ARM.fuel);
   const takeoff=phase("Takeoff",ramp.w+taxi.w,ramp.m+taxi.m);
   const landing=phase("Landing",takeoff.w+flight.w,takeoff.m+flight.m);
   const issues=[];

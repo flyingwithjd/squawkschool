@@ -1,6 +1,7 @@
 import { frame, slider, chips } from "./base.js?v=c7741bf882";
 import { s, h } from "../core/util.js?v=c7741bf882";
 
+import { loadSketch } from "./cabin-load.js?v=c7741bf882";
 import { loads, loading, limits, fwd, digits, maxBurn, ARM, TAXI } from "./weight.js?v=c7741bf882";
 
 const amber="#ffb445", sky="#9ad8ff", pale="#bed1e6", warn="#ff9d83";
@@ -124,7 +125,7 @@ export function mount(host,{draft={}}={}){
   function input(label,min,max,step){
     const el=h("input",{type:"number",inputmode:"decimal",min,max,step,"aria-label":label});
     settings.append(h("label",{},h("span",{class:"label"},label),el));
-    el.addEventListener("input",update);
+    el.addEventListener("input",()=>update());
     return el;
   }
   const empty=input("Empty weight (lb)",1500,2200,1),index=input("Moment ÷ 1,000",45,110,.001);
@@ -135,22 +136,35 @@ export function mount(host,{draft={}}={}){
   feedback.after(sheet);
   F.explain('Practice loading only. For a flight, use the airplane’s current records, actual arms and approved limits. <span class="src">C172S POH 2, 6</span>');
 
+  const sketch=s("svg",{viewBox:"0 0 320 100",class:"wb-cabin",role:"img"},F.ctrl);
+  let station;
   const controls={};
   for(const [key,label,max,unit="lb"] of [
     ["front","Front seats",440],["rear","Rear seats",400],["bagA","Bag A",120],["bagB","Bag B",50],
     ["fuel","Ramp fuel",53,"gal"],["burn","Fuel burned",51,"gal"]
-  ]) controls[key]=slider(F.ctrl,{label,min:0,max,value:loads.sample[key],fmt:n=>n+" "+unit,oninput:update});
-  controls.frontArm=slider(detail,{label:"Front arm",min:34,max:46,value:ARM.front,fmt:v=>v+" in",oninput:update});
-  controls.taxiLb=slider(detail,{label:"Start + taxi",min:0,max:12,value:TAXI,fmt:v=>v+" lb",oninput:update});
+  ]) controls[key]=slider(F.ctrl,{label,min:0,max,value:loads.sample[key],fmt:n=>n+" "+unit,oninput:()=>update(key)});
+  controls.frontArm=slider(detail,{label:"Front arm",min:34,max:46,value:ARM.front,fmt:v=>v+" in",oninput:()=>update("front")});
+  controls.taxiLb=slider(detail,{label:"Start + taxi",min:0,max:12,value:TAXI,fmt:v=>v+" lb",oninput:()=>update("taxiLb")});
+  for(const [key,c] of Object.entries(controls)){
+    c.input.addEventListener("focus",()=>refreshStation(key==="frontArm"?"front":key));
+  }
+  const values=()=>Object.fromEntries(Object.entries(controls).map(([key,c])=>[key,c.value]));
+  function refreshStation(key){
+    station=key;
+    const {art,alt}=loadSketch(values(),key);
+    sketch.innerHTML=art;
+    sketch.setAttribute("aria-label",alt);
+    for(const [id,c] of Object.entries(controls))c.el.classList.toggle("active-load",id===key);
+  }
   let current;
   function reset(id,state){
     const v={frontArm:ARM.front,taxiLb:TAXI,...loads[id],...state};
     empty.value=v.empty;index.value=v.index;
     controls.burn.input.max=maxBurn(v.fuel,v.taxiLb);
     for(const [key,control] of Object.entries(controls))control.set(v[key],false);
-    update();
+    update((state&&draft.station)||({sample:"front",heavy:"bagA",utility:"bagA",trip:"burn"})[id]);
   }
-  function update(){
+  function update(key){
     const cap=maxBurn(controls.fuel.value,controls.taxiLb.value);
     if (+controls.burn.input.max!==cap){
       const burn=Math.min(cap,controls.burn.value);
@@ -160,8 +174,8 @@ export function mount(host,{draft={}}={}){
     // Restoring a preset can also re-enable a previously empty slider.
     controls.burn.input.disabled=cap===0;
     controls.burn.input.setAttribute("aria-valuetext",`${controls.burn.value} gallons in flight, up to ${cap} whole gallons after taxi`);
-    const v={empty:empty.valueAsNumber,index:index.valueAsNumber};
-    for(const [key,c] of Object.entries(controls))v[key]=c.value;
+    const v={empty:empty.valueAsNumber,index:index.valueAsNumber,...values()};
+    if(key)refreshStation(key);
     current=loading(v);
     plot(current);
     const {error,rows,takeoff,landing}=current;
@@ -179,8 +193,8 @@ export function mount(host,{draft={}}={}){
   sheet.open=!!draft.sheet;
   reset(select.value,draft.values);
   F.on(()=>{
-    draft.values={empty:empty.value,index:index.value};
-    for(const [key,c] of Object.entries(controls))draft.values[key]=c.value;
+    draft.station=station;
+    draft.values={empty:empty.value,index:index.value,...values()};
     draft.problem=select.value;
     draft.sheet=sheet.open;
   });

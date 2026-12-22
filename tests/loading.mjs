@@ -100,16 +100,27 @@ if (process.env.BROWSER) {
       const panel=p.locator(".viz.wb-lab");
       const press=selector=>touch?panel.locator(selector).tap():panel.locator(selector).click();
       await panel.waitFor();await p.evaluate(()=>document.fonts.ready);
+      const sketch=panel.locator(".wb-cabin");
+      const active=()=>sketch.getAttribute("aria-label");
+      assert.match(await active(),/Front.*340 pounds at 37 inches.*12580/);
+      await panel.getByRole("slider",{name:"Rear seats"}).focus();
+      assert.match(await active(),/Rear.*310 pounds at 73 inches.*22630/);
+      await panel.getByRole("slider",{name:"Bag B"}).focus();
+      assert.match(await active(),/Bag B.*0 pounds at 123 inches.*0/);
       await press("summary");
       await panel.getByRole("slider",{name:"Start + taxi"}).fill("4");
+      assert.match(await active(),/taxi.*-4 pounds at 48 inches.*-192/);
       assert.match(await panel.locator(".wb-result p").innerText(),/Takeoff weight is 4 lb/);
       assert.match(await panel.locator(".wb-points b").first().innerText(),/2,554 lb/);
       await panel.getByRole("slider",{name:"Front arm"}).fill("46");
       assert.match(await panel.locator(".wb-points b").first().innerText(),/45.45 in/);
+      assert.match(await active(),/Front.*340 pounds at 46 inches.*15640/);
       await press('[data-v="heavy"]');
+      assert.match(await active(),/Bag A.*76 pounds at 95 inches.*7220/);
       assert.equal(await panel.getByRole("slider",{name:"Front arm"}).inputValue(),"37");
       assert.match(await panel.locator(".wb-result p").innerText(),/20 lb/);
       await press('[data-v="trip"]');
+      assert.match(await active(),/In flight|Fuel burned.*-144 pounds at 48 inches.*-6912/);
       assert.match(await panel.locator(".wb-result h3").innerText(),/forward/);
       const range=panel.locator('input[type="range"]');
       await range.nth(4).fill("5");
@@ -129,11 +140,12 @@ if (process.env.BROWSER) {
           for(const x of [el,...el.querySelectorAll("*")]){
             if (x.clientWidth && (x.scrollWidth>x.clientWidth+2 || x.tagName==="BUTTON"&&(x.scrollHeight>x.clientHeight+1||x.clientHeight<42))) issues.push([x.tagName,x.className,x.clientWidth,x.scrollWidth]);
           }
-          const svg=el.querySelector("svg");
-          const wrap=svg.getBoundingClientRect();
-          for(const t of svg.querySelectorAll("text,circle")){
-            const box=t.getBoundingClientRect();
-            if (box.right>wrap.right+1||box.left<wrap.left-1||box.bottom>wrap.bottom+1||box.top<wrap.top-1) issues.push(["clip",t.textContent]);
+          for(const svg of el.querySelectorAll("svg")){
+            const wrap=svg.getBoundingClientRect();
+            for(const t of svg.querySelectorAll("text,circle")){
+              const box=t.getBoundingClientRect();
+              if (box.right>wrap.right+1||box.left<wrap.left-1||box.bottom>wrap.bottom+1||box.top<wrap.top-1) issues.push(["clip",t.textContent]);
+            }
           }
           if (el.textContent.match(/Infinity|NaN/))issues.push("invalid");
         }
