@@ -293,6 +293,14 @@ export const reasoning = {
     find: "solo endorsement,student pilot,90 days,pre solo knowledge test,Part 141",
     source: "14 CFR 61.87, 61.89, 61.103",
   },
+  "certs/2": {
+    question: "Which changes affect your pilot rating? Start with a switch from nosewheel to tailwheel.",
+    why: "Both examples are single-engine land airplanes. A new private pilot still needs tailwheel training and a logbook endorsement before acting as pilot in command. The small wheel changes the ground handling.",
+    change: "Now replace the wheels with straight floats. Would a tailwheel endorsement cover the flight?",
+    answer: "No. The category is still airplane, but the class changes to single-engine sea. A tailwheel endorsement does not grant that rating.",
+    find: "category and class,aircraft ratings,airplane single engine land,ASEL,ASES,tailwheel endorsement,floatplane,rotorcraft,glider,helicopter,gyroplane,powered lift,lighter than air aircraft,airship,balloon,powered parachute,weight shift control",
+    source: "14 CFR 1.1, 61.5, 61.31, 61.63",
+  },
   "certs": {
     question: "Four seats, two friends. Why could one pilot take them and another have to say no?",
     why: "Count passengers separately from seats. Sport and recreational privileges allow one passenger at most. A qualified and current private pilot can consider taking both, subject to airplane limits and the other flight requirements.",

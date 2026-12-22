@@ -120,6 +120,8 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Pilot class|aircraft class rating|class rating",
+  "Pilot category|aircraft category rating|category rating",
   "Tactical air navigation|TACAN",
   "Tire|tyre|tyres|main tire|main tyre|aircraft tire|airplane tire",
   "Tread|tire tread|tyre tread|tire wear|worn tire|worn tyre|tire flat spot",
@@ -1052,7 +1054,15 @@ group("", "AIM 1-1 and 5-4, FAA Pilot/Controller Glossary", [
   ["Runway visibility value|RVV", "A legacy runway-specific visibility measurement from a transmissometer. Distinguish it from runway visual range and prevailing visibility."],
 ]);
 
-group("gl1/certs", "PHAK Ch 1, 3 and MOSAIC addendum · 14 CFR 1.1", [
+group("gl1/certs", "PHAK Ch 1, 3 and MOSAIC addendum · 14 CFR 1.1, 61.5", [
+  ["Airplane single-engine land|ASEL|single engine land", "The airplane category with a class rating for one engine and land operation. Both nosewheel and tailwheel airplanes can fit this rating."],
+  ["Airplane single-engine sea|ASES|single engine sea", "The airplane category with a class rating for single-engine seaplanes. A single-engine airplane on straight floats is one example."],
+  ["Tailwheel endorsement|taildragger endorsement", "An instructor’s logbook sign-off following flight training and demonstrated proficiency in a tailwheel airplane. Moving from a nosewheel to a tailwheel does not create a new class rating. See § 61.31(i) for the prior PIC exception.", "14 CFR 61.31(i)"],
+  ["Glider|sailplane", "A heavier-than-air aircraft supported by air moving over its lifting surfaces. In free flight it does not depend primarily on an engine. Glider is a pilot category."],
+  ["Helicopter", "A rotorcraft that relies mainly on its engine-driven rotors for horizontal movement. Helicopter is a class within the rotorcraft category."],
+  ["Powered-lift|powered lift aircraft|tiltrotor", "An aircraft that relies primarily on engine-driven lift devices or thrust to take off and land vertically and fly slowly, then on fixed lifting surfaces in horizontal flight. A tiltrotor is one example."],
+  ["Lighter-than-air aircraft|lighter than air", "Aircraft supported mainly by buoyancy from a lifting gas or heated air. The two pilot classes in this category are balloon and airship."],
+  ["Balloon|hot air balloon", "An unpowered lighter-than-air aircraft kept aloft by a lifting gas or an onboard heater. A hot-air balloon drifts with the surrounding air."],
   ["Airship", "A powered, steerable, lighter-than-air aircraft. A lifting gas supplies buoyancy, while engines provide thrust."],
   ["Rotorcraft", "A heavier-than-air aircraft supported mainly by one or more rotating wings. Helicopters and gyroplanes are different classes within this category."],
   ["Gyroplane", "A rotorcraft whose rotor normally turns from airflow in forward flight. A separate source of thrust, often a propeller, drives it forward."],

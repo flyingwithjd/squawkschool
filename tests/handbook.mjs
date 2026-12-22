@@ -51,6 +51,7 @@ for(const [page,names] of Object.entries({
   "gl10/other":["unmanned free balloons","terminal radar service area (TRSA)"],
   "gl8/atcwx":["airborne radar"],
   "gl8/obs":["WSR-88D NEXRAD radar"],
+  "gl1/certs":["Lighter-than-air aircraft","aircraft category rating","ASEL","ASES","tailwheel endorsement"],
   "gl2/induct":["Float-type carburetor","Pressure-type carburetor"],
   "gl7/front":["fast-moving cold front"],
   "gl15/apt":["dual lighting","high intensity white obstruction lights"],

@@ -164,8 +164,10 @@ export default {
 <p>A U.S. driver’s license may qualify for daytime flying if all the conditions in § 61.23(c) are met. Check any prior medical denial, suspension or revocation. Night privileges require additional training, an endorsement and a medical certificate or [[BasicMed]]. <span class="src">14 CFR 61.23, 61.329</span></p>
 <h4>Which medical certificate?</h4>
 <p>Common examples are third class for private flying, second class for commercial privileges and first class for airline captains. Check the particular operation and any exceptions, including BasicMed eligibility. <span class="src">14 CFR 61.23</span></p>
-<p><strong>Read the noun after “category.”</strong> Airplane is a pilot rating category, single-engine land is a class within it, and normal can be an aircraft certification category. An airplane eligible for a sport pilot to fly can have a standard airworthiness certificate. Check the pilot’s privileges, the airplane’s eligibility and its own operating limitations separately. <span class="src">PHAK 1, 3 · MOSAIC addendum · 14 CFR 1.1, 61.5, 61.316</span></p>`,
-      viz: { type: "certladder" },
+<h4>Which aircraft can you fly?</h4>
+<p>Read a private pilot certificate from the outside in. <strong>Airplane</strong> tells you the broad family, or [[category|Pilot category]]. <strong>Single-engine land</strong> tells you the [[class|Pilot class]] within it. Trade an airplane’s wheels for straight floats and you need single-engine sea privileges. Moving the small wheel to the tail keeps you in single-engine land, but a new pilot needs tailwheel training and an endorsement to act as PIC. <span class="src">14 CFR 61.5, 61.31(i), 61.63</span></p>
+<p><strong>Change the paperwork and the meaning changes.</strong> On the aircraft’s airworthiness certificate, normal can be a certification category. An airplane eligible for a sport pilot to fly can have a standard airworthiness certificate. Check the pilot’s privileges, the airplane’s eligibility and its own operating limitations separately. <span class="src">PHAK 1, 3 · MOSAIC addendum · 14 CFR 1.1, 61.5, 61.316</span></p>`,
+      viz: [{type:"certladder"},{type:"pilot-ratings"}],
       kdr: { k: "Pilot certificates and their privileges and limits.", d: "Say what each certificate allows and why you're training for a private certificate.", r: "Assuming a sport or recreational limit applies to you, or the reverse.", codes: ["PA.I.A.K1", "PA.I.A.K2", "PA.I.A.K3"] } },
   ],
 };

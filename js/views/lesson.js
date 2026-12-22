@@ -120,6 +120,7 @@ const views = {
   "ap2/elem": ["Runway plan", "On final"],
   "ap2/disp": ["Runway view", "Reverse direction"],
   "fw1/start": ["Checklist", "Interruption"],
+  "gl1/certs": ["Passengers", "Aircraft ratings"],
   "gl1/engine": ["Four strokes", "Combustion"],
   "gl3/atmo": ["Standard day", "Hot day"],
   "gl1/build": ["Cutaway", "Structure", "Rivet check"],

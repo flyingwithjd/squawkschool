@@ -1,6 +1,8 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Pilot class": { def: "A subdivision of a pilot category for aircraft with similar operating characteristics. Single-engine land and single-engine sea are both airplane classes.", src: "14 CFR 1.1, 61.5", page: "gl1/certs" },
+  "Pilot category": { def: "A broad family of aircraft on a pilot certificate, such as airplane, rotorcraft or glider. Aircraft airworthiness certificates use a different set of categories.", src: "14 CFR 1.1, 61.5", page: "gl1/certs" },
   "Float-type carburetor": { def: "A float controls the fuel level in a bowl. Pressure in the bowl pushes fuel toward the lower pressure in the venturi throat. Fuel evaporating there cools the air before it reaches the throttle plate.", src: "PHAK Ch 7", page: "gl2/induct" },
   "Flow divider": { def: "The fuel manifold that distributes metered fuel to individual injector lines. In the 172S, four lines leave the divider, one for each cylinder.", src: "C172S POH Sec 7", page: "gl2/induct" },
   "Injector nozzle": { def: "The point where fuel sprays into the air. In the 172S, each cylinder has a nozzle at its intake port. A restriction there can affect one cylinder even if the others receive fuel.", src: "C172S POH Sec 7", page: "gl2/induct" },

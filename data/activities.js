@@ -33,7 +33,7 @@ export const ACTIVITIES = {
   "gl1/papers": ["Select each letter in ARROW to see the document it represents.", "Switch between the school trainer and your airplane. Which record matters now?"],
   "gl1/poh": ["Browse the sections, then choose Find it to practice locating information."],
   "gl1/cert": ["Compare First solo and FAA knowledge test. What does each one check?"],
-  "gl1/certs": ["Keep two friends on board. Switch between Sport and Private, then try Student."],
+  "gl1/certs": ["Keep two friends on board. Switch between Sport and Private, then try Student.", "Move the small wheel to the tail, then try floats. Which change affects your rating?"],
   // FW1 · Checklists and Flows
   "fw1/start": ["Trace the before-start checks on the panel. Identify the fuel selector and the separate shutoff.", "Compare the two interruptions. Find the item you would verify before continuing."],
   "fw1/sec": ["Follow the shutdown steps. Find the ignition, master and control lock."],

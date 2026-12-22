@@ -4156,3 +4156,16 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 @media(max-width:640px) {
   .switch-lesson-view:has(> .btn:nth-child(4)) { display:grid; grid-template-columns:1fr 1fr; }
 }
+
+.viz.pilot-ratings .ctrl { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+.pilot-ratings .pair-nav { display:flex; justify-content:space-between; gap:6px; align-items:center; }
+.pilot-ratings .pair-count { font:600 13px var(--mono); color:var(--ink2); }
+.pilot-ratings .pair-prompt { font-size:16px; font-weight:650; line-height:1.4; }
+.pilot-ratings .pair-prompt.matched { color:#8fe3bf; }
+.pilot-ratings .pair-prompt.retry { color:var(--acc); }
+.pilot-ratings .ctrl .chips { display:grid; grid-template-columns:repeat(3,1fr); }
+.viz.pilot-ratings .ctrl .chip { padding-inline:7px; }
+@media(max-width:440px) {
+  .viz.pilot-ratings .ctrl .chip { padding-inline:4px; font-size:14px; }
+  .viz.pilot-ratings .pair-nav .chip { padding-inline:8px; }
+}
