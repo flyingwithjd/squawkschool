@@ -97,13 +97,23 @@ const charts = {
       (show?label(150,132,cross?steady+" kt already exceeds 12 kt":"65 + 5 = 70 KIAS",cross?risk:gold,14):
         label(21,132,"Steady "+steady,cyan,13,"start")+label(277,132,"Gust "+peak,gold,13,"end"));
   },
-  rivet(i) {
+  rivet(i,_,reveal) {
     // Stitched lap joint, same lighting and fastener in both views.
     const head = (x,y) => at(x,y,0,1,
       dot(.6,.9,7.8,"#34465c")+dot(0,0,7.5,"url(#fastener)",bg,.8)+
       line("M-6 0Q-5 -6 1 -6","#f1f7ff",.92)+line("M-1 6Q4 6 6 1","#1e344a",.7)+
       dot(-1.5,-2.5,1.65,"#dceaf8"));
     const seam=y=>at(0,y,0,1,line("M7 1H293",bg,2)+line("M7 -1H293","#d0e0f1",.72));
+    const trail=i ? solid("M-10 0Q-12 -14 8 -9Q19 -6 56 -9L72 -6L65 5Q21 4 6 9Q-10 14 -10 0Z","url(#rivet-trail)")+
+      times(14,n=>{
+        const y=Math.sin(n*1.61)*6, x=13+(n*19)%48;
+        return solid(`M3 ${y-1}Q12 ${y*1.27} ${x} ${y*.8-.3}Q13 ${y*.84} 6 ${y+.3}Z`,n%3?"#07111c55":"#a1b8d224");
+      }) : "";
+    const lens=reveal?
+      `<clipPath id="head-close"><circle cx="71" cy="73" r="54"/></clipPath>`+
+      line("M95 25L178 55M96 121L178 85",bg,3)+line("M95 25L178 55M96 121L178 85",gold,1.1)+
+      dot(71,73,57,bg,gold,1.7)+dot(71,73,54,"url(#rivet-skin)")+
+      '<g clip-path="url(#head-close)">'+at(54,73,0,3.3,trail+head(0,0))+"</g>" : "";
     return `<defs>
       <linearGradient id="rivet-skin" x2=".17" y2=".93">
         <stop stop-color="#4d6984"/><stop offset=".29" stop-color="#afc9dd"/>
@@ -113,21 +123,19 @@ const charts = {
         <stop stop-color="#cfe4fa"/><stop offset=".57" stop-color="#819dbb"/>
         <stop offset="1" stop-color="#2e4762"/>
       </radialGradient>
-      <linearGradient id="rivet-trail" x2="1" y2=".1">
+      <linearGradient id="rivet-trail" x2=".86" y2=".1">
         <stop stop-color="#091524"/><stop offset="1" stop-color="#142332" stop-opacity="0"/>
       </linearGradient>
     </defs>`+
     rect(7,9,286,129,"url(#rivet-skin)",7,"#9bb9d6")+seam(48)+seam(92)+
     line("M53 9V48M241 92V138",bg,1.45)+line("M54 9V47M242 94V137",soft,.7)+
     times(6,n=>head(n*46+35,29)+head(n*46+35,114))+
-    (i ? at(173,70,0,1,solid("M-10 0Q-12 -14 8 -9Q20 -5 91 -11L91 10Q24 5 6 9Q-10 14 -10 0Z","url(#rivet-trail)")+
-      times(11,n=>line(`M5 ${n-5}L${34+(n*19)%62} ${(n-5)*1.25}`,"url(#rivet-trail)",.63))):"")+
-    times(6,n=>head(n*46+35,70))+
+    at(173,70,0,1,trail)+times(6,n=>head(n*46+35,70))+lens+
     dot(173,70,15,"none",bg,3.6)+dot(173,70,15,"none",gold,1.65)+
     line("M184 60L208 35H270",bg,3.7)+line("M184 60L208 35H270",gold,1.75)+
     rect(204,15,79,28,bg,5)+label(243,34,i?"Residue":"Clean",pale);
   },
-  flow(i) {
+  flow(i,_,reveal) {
     // A passenger's lap, then the footwell. The evidence lives in the
     // hardware, so there is no checklist checkmark to give away the answer.
     if (!i) {
@@ -142,6 +150,12 @@ const charts = {
         +line("M71 121Q90 115 97 91M224 119Q204 105 204 92M142 92L147 113M159 92L158 108L149 112",dim,1.1)
         +times(2,j=>at(j?229:68,35,j?-8:8,1,solid("M-11 -23Q-22 -21 -20 15L-11 37L15 27L12 -10Q7 -29 -11 -23Z","#517795","#96b9d0")+line("M-13 32L13 21",soft,1)));
       const web=(d)=>line(d,"#090f18",16)+line(d,"#995b24",13)+line(d,gold,10)+line(d,"#855126",.9,"2 2");
+      if(reveal) return seat+person+web("M214 7L128 94")+web("M39 114Q71 102 133 94")+web("M259 113Q207 97 168 94")
+        +rect(118,84,34,20,"#455873",4,ink)+rect(122,89,10,10,bg,1,soft)
+        +rect(138,81,39,26,bg,5,ink)+rect(142,85,30,18,"#546c85",2,ink)
+        +rect(148,89,18,10,"#ba5241",2,risk)+line("M143 87V101",ink,2)
+        +line("M135 102V122H162",cyan,1.6)+dot(135,102,2.2,cyan)
+        +rect(159,111,121,25,bg,4,dim)+label(219,128,"Check latch",cyan);
       return seat+person+web("M214 7L112 96")+web("M39 114Q71 102 107 94")+web("M259 113L192 96")
         +at(111,94,-8,1,rect(-15,-10,26,21,"#455873",4,ink)+rect(-11,-5,12,11,bg,1,soft)
           +solid("M8 -7H26L29 -5V5L26 7H8Z",ink,soft)+rect(17,-3,7,6,bg,1))
@@ -166,10 +180,12 @@ const charts = {
       +rect(21,4,258,19,navy,5,dim)+rect(44,28,211,7,navy,2,dim)
       +times(5,n=>dot(47+n*51,13,2,soft))
       +at(101,57,-3,1,pedal)+at(199,57,3,1,pedal)
-      +at(186,90,16,1,rect(-39,0,82,18,"#070e19",9)+bottle)
+      +(reveal?times(2,n=>at(99+n*102,89,0,1,arrow(0,23,0,5,cyan,1.7)))
+        +rect(87,114,126,23,bg,4,dim)+label(150,130,"Check travel",cyan):
+        at(186,90,16,1,rect(-39,0,82,18,"#070e19",9)+bottle))
       +line("M21 141L44 58M280 141L256 58",soft,1.2);
   },
-  fire(i) {
+  fire(i,_,reveal) {
     // All three views share the spark marker and time base. The curves
     // isolate combustion from compression. They are not pressure data.
     const early=i===1,shock=i===2,c=i?risk:gold;
@@ -197,11 +213,15 @@ const charts = {
     const d=early?"M143 107C155 107 160 41 192 41S245 99 287 103":shock?
       "M173 107Q184 106 191 78L197 62L200 31L204 58L209 39L213 58L218 48L223 57L227 53Q254 96 287 103":normal;
     const onset=early?143:173;
-    return engine+label(201,18,"Burn pressure",ink,12.6)+
+    const focus=shock?[192,227,200,31]:early?[143,168,143,107]:[168,206,173,107];
+    return engine+label(201,18,reveal?["Smooth rise","Before spark","Sudden spike"][i]:"Burn pressure",reveal?c:ink,12.6)+
       line("M121 31V108H289M121 49H289M121 79H289",dim,.8)+
       solid(`${d}V107Z`,early||shock?"#472d2b":"#3c3224")+
       (i?line(normal,soft,1.4,"4 3"):"")+line("M121 107H"+onset+d,c,2.2)+
       line("M168 29V114",cyan,1.6,"3 2")+dot(onset,107,3.8,c,bg)+
+      (reveal?rect(focus[0],26,focus[1]-focus[0],82,c+"20",2)+
+        dot(focus[2],focus[3],7.5,"none",c,1.45)+
+        (early?line("M143 115H168M143 112v6M168 112v6",c,1.35):""):"")+
       label(168,131,"Spark",cyan)+label(245,131,"Time →",soft);
   },
   fifty(i,_,reveal) {
@@ -1338,13 +1358,19 @@ const charts = {
       label(13,140,i?"Traffic lost from view":"Runway clear",i?risk:ink,13,"start")+
       label(230,140,i?"Close in":"Long final",soft,13);
   },
-  fireCheck(i) {
+  fireCheck(i,_,reveal) {
     const c=i?risk:gold;
     // The airframe locates the inspection. Magnify the cabin roof junction
     // to compare a marked lining with heat damage to a load-bearing part.
     return label(14,19,"FIRE IN FLIGHT",soft,12.5,"start")+label(286,19,"No injuries",ink,12.5,"end")+
-      line("M13 28H287",navy)+line("M9 109H165")+aircraft(86,85,156)+
-      line("M95 72L139 42H180M100 84L146 103H180",c,1.1,"3 3")+dot(94,76,8,"#09111e88",c,1.5)+dot(94,76,2,c)+
+      line("M13 28H287",navy)+
+      (reveal?
+        line("M13 47V87",dim,1.4)+dot(13,48,3,cyan)+dot(13,83,3,gold)+
+        label(24,52,"Notify NTSB now",cyan,13.1,"start")+
+        label(24,87,"Written report",soft,12.2,"start")+
+        label(24,105,i?"Within 10 days":"On request",gold,13.4,"start"):
+        line("M9 109H165")+aircraft(86,85,156)+
+        line("M95 72L139 42H180M100 84L146 103H180",c,1.1,"3 3")+dot(94,76,8,"#09111e88",c,1.5)+dot(94,76,2,c))+
       rect(175,36,115,75,bg,5,dim)+rect(183,49,99,21,navy,1,soft)+
       line("M183 53H282M183 66H282M186 87H282M186 91H282",soft,1.1)+
       times(9,j=>dot(188+j*11,59.5,1.3,dim))+
