@@ -19,7 +19,7 @@ function check(group, page, question) {
   counts.count++;
   if (position===0) counts.first++;
   if (position>=0 && position<3) counts.firstThree++;
-  if (position<0 || position>=5) missing.push({page, question, hits:hits.slice(0,5)});
+  if (position<0 || position>=3) missing.push({page, question, hits:hits.slice(0,5)});
 }
 for (const item of Object.values(QUESTIONS)) check("practice",secKey(item),item.q);
 for (const [page,[question]] of Object.entries(PROMPTS)) check("recall",page,question);
@@ -32,4 +32,4 @@ for (const id of ORDER) {
   }
 }
 console.table(totals);
-assert.deepEqual(missing,[], "Expected the question's lesson in the first five links");
+assert.deepEqual(missing,[], "Expected the question's lesson in the first three links");
