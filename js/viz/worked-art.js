@@ -9,7 +9,7 @@ import {trafficProfile} from "./traffic-profile.js?v=c7741bf882";
 import {pressurePanel} from "./case-instruments.js?v=c7741bf882";
 import { doorNoise } from "./flight-window.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
-import {aircraft,yoke,hangar,pine,ridges,overhead,halo,tailView,mainTireOffset,compass,bearing} from "./drafting.js?v=c7741bf882";
+import {aircraft,yoke,hangar,pine,ridges,controlTower,overhead,halo,tailView,mainTireOffset,compass,bearing} from "./drafting.js?v=c7741bf882";
 import {river,road,town,hills,lake,runwayIcon} from "./map-ink.js?v=c7741bf882";
 import {alphaSign,holdLines,taxiTrainer,bravoCrossing,runwayStatus} from "./runway-boundary.js?v=c7741bf882";
 import {cumulus,layer} from "./weather-art.js?v=c7741bf882";
@@ -1303,39 +1303,72 @@ const charts = {
       label(36,43,i===1?"14 kt":"Wind",c,13)+arrow(11,51,55,51,c,1.9)+
       (i===0&&!reveal?arrow(151,97,179,97,gold):"");
   },
-  release(i) {
+  release(i,v,show) {
     if(i===0)return rect(18,14,266,128,navy,7,dim)+rect(22,6,255,128,bg,6,soft)+
       line("M38 10V132M42 42H267M42 73H267M42 93H267M42 122H267",dim)+
       times(7,k=>line(`M16 ${20+17*k}h14`,ink,1.7))+
       label(48,30,"ANNUAL",cyan,14,"start")+label(262,30,"Yesterday",soft,13,"end")+
-      label(48,63,"Discrepancies listed",gold,14,"start")+
+      (show?rect(43,45,206,25,risk+"12",3,risk):"")+
+      label(48,63,"Discrepancies listed",show?risk:gold,14,"start")+
       label(48,87,"Copy given to owner",ink,13,"start")+
       line("M49 118Q80 84 72 108T93 103Q95 115 114 105T151 106M68 118L139 102",ink,1.2)+
-      label(259,114,"Signed",soft,13,"end");
+      label(259,114,show?"No approval":"Signed",show?risk:soft,13,"end");
     if(i===1)return rect(11,11,278,126,bg,10,dim)+
       line("M30 73H274M30 85H274",dim,1.3)+
-      times(3,j=>dot(59+j*64,43,22,navy,dim)+dot(59+j*64,43,17,bg,dim)+
-        line(`M${59+j*64} 43l${j*8-6} -13`,soft,1.6))+
-      label(248,47,"172S",dim,13)+
+      times(3,j=>at(59+j*64,43,0,1,dot(0,0,22,navy,dim)+dot(0,0,17,bg,dim)+
+        times(10,k=>at(0,0,40+k*31,1,line("M0 -16v2.5",soft,1.1)))+
+        line(`M0 0l${j*8-6} -13`,soft,1.6)+dot(0,0,2,ink)))+
+      label(247,47,"172S",soft,13)+
       line("M58 109Q84 85 94 74M181 83Q199 91 210 109",gold,1.3,"3 4")+
       yoke(130,110,11,1.36)+
-      line("M202 98l10 -11M204 104l13 -3M199 92l4 -13",risk,2.2)+label(249,110,"Binds",risk,13.3);
-    if(i===2)return rect(13,12,274,123,bg,8,dim)+
-      line("M28 36H263",cyan,1.5,"6 4")+arrow(239,36,272,36,cyan)+
-      label(197,27,"Assigned",cyan,13)+
-      line("M35 36H70Q96 36 107 58L151 112H172",gold,2)+arrow(148,110,177,110,gold)+
-      label(73,106,"Diversion",gold,13.5)+overhead(100,53,53,140)+
-      rect(182,102,93,16,navy,1,soft)+line("M189 110H269",ink,1.3,"5 4");
-    return rect(18,10,264,128,bg,7,dim)+
-      rect(29,99,109,18,navy,2,dim)+
-      line("M52 99L49 60H82L77 99M45 99H84M54 34V16M68 33V25",soft,1.6)+
-      solid("M38 37H92L84 61H46Z","#234b6b",cyan)+line("M55 38L57 61M74 38L73 61M34 34H96",soft,1.7)+
-      times(3,k=>at(97,42,0,1+k*.55,line("M0 -10Q12 0 0 10",gold,1.6)))+
-      label(152,45,"ATC priority",gold,15,"start")+
-      label(152,72,"No deviation",ink,13,"start")+
-      label(152,106,"Report?",soft,14,"start");
+      (show?line("M191 110Q176 133 157 129",dim,1.5,"3 3")+
+        line("M189 102L206 108M186 108L201 114",risk,2.4)+label(236,112,"Stop",risk,15):
+        line("M202 98l10 -11M204 104l13 -3M199 92l4 -13",risk,2.2)+label(249,110,"Binds",risk,13.3));
+    if(i===2){
+      const grounds=hills(32,120,.64,-25)+river("M-8 70Q74 46 108 85T196 66Q208 55 229 89T310 56",3.8)+
+        road("M82 153L107 120L197 115L262 81L275 7")+town(263,81,.45,-21);
+      return `<g opacity=".47">${grounds}</g>`+
+        line("M14 36H260",cyan,1.6,"6 4")+arrow(247,36,275,36,cyan)+label(201,25,"Assigned",cyan,13)+
+        line("M15 36H65Q92 36 109 62L124 86Q140 110 163 110H187",gold,2.2)+
+        arrow(152,110,187,110,gold)+rect(193,102,90,16,navy,1,soft)+line("M207 110H269",ink,1.3,"5 4")+
+        times(4,j=>line(`M196 ${104+j*4}h6M274 ${104+j*4}h6`,ink,1.6))+
+        (show?rect(10,110,104,29,bg,5,dim)+label(62,130,"Notify ATC",gold,14)+
+          times(3,j=>at(147,69,-14,1+j*.38,line("M0 -10Q12 0 0 10",gold,1.5)))+
+          overhead(127,90,52,143).repeat(2):
+          rect(11,92,97,24,bg,4)+label(60,109,"Diversion",gold,13.5)+overhead(101,52,57,130).repeat(2));
+    }
+    return rect(8,9,284,130,bg,7,dim)+
+      line("M19 122H129M139 20V128",dim,1)+hangar(33,121,.8)+hangar(106,121,1.04)+
+      controlTower(65,122,.84)+halo(63,23,9,risk)+
+      times(3,k=>at(93,52,0,1+k*.55,line("M0 -10Q12 0 0 10",gold,1.5)))+
+      label(154,42,"ATC priority",gold,15,"start")+
+      label(154,66,"No deviation",ink,13,"start")+
+      line("M154 77H276",dim)+
+      (show?label(154,99,"If requested",soft,13,"start")+label(154,123,"Within 48 h",gold,15,"start"):
+        label(154,109,"Report?",soft,14,"start"));
   },
-  inspection(i) {
+  inspection(i,v,show) {
+    if(show&&i<2){
+      // Zoom the page edge where the calendar month actually changes.
+      return label(150,21,"Annual approved 12 Apr 2025",soft,14)+
+        times(3,j=>{
+          const x=14+94*j,c=j===2?risk:cyan, selected=j===i+1;
+          return rect(x,36,84,70,selected?c+"1e":navy,5,selected?c:dim)+
+            line(`M${x+3} 64h78 M${x+17} 32v8 M${x+67} 32v8`,selected?c:soft,1.6)+
+            label(x+42,57,j===2?"May":"Apr",soft,13.8)+
+            label(x+42,94,[29,30,1][j],selected?c:ink,22)+
+            (selected?line(`M${x+15} 99h54`,c,2.2):"");
+        })+line("M197 34V108",risk,1.5,"3 3")+
+        label(150,132,i?"May 1, 2026 · Overdue":"Apr 30, 2026 · Last day",i?risk:cyan,14);
+    }
+    if(show&&i===3){
+      // The shop visit does not restart the clock at a new zero.
+      return label(150,23,"Next 100 h in service",ink,14.4)+
+        rect(25,63,250,20,navy,2,dim)+rect(25,63,7.5,20,gold,1)+rect(32.5,63,242.5,20,cyan+"66",1)+
+        line("M32.5 85V51H43",gold,1.6)+label(49,52,"103 h · inspected",gold,13.4,"start")+
+        line("M25 83V89M275 83V89",ink)+label(25,104,"100",soft)+label(275,104,"200",soft)+
+        label(150,132,"3 h used  +  97 h left",cyan,15);
+    }
     if(i<2){
       const start=i?5:3, days=i?31:30;
       return rect(9,10,138,131,bg,7,dim)+rect(157,10,134,131,navy,7,dim)+
@@ -1349,10 +1382,13 @@ const charts = {
     return label(150,22,i===2?"Local school lesson":"To inspection shop",ink,14)+
       rect(x(90),63,260,12,navy,3,dim)+rect(x(90),63,x(h)-20,12,cyan+"85",2)+
       times(21,k=>line(`M${x(90+k)} 76v${k%5?4:8}`,soft))+
+      (show?rect(x(99),60,13,18,cyan,0)+rect(x(100),60,13,18,risk,0)+
+        line("M137 52V47H163V52",gold,1.6):"")+
       line("M150 46V86",ink,1.6,"3 2")+
       label(20,100,"90",soft)+label(150,100,"100",ink)+label(278,100,"110",soft)+
-      dot(x(h),69,5,gold,bg,1)+line(`M${x(h)} 62V49`,gold,1.5)+label(x(h),43,h+" h",gold,14)+
-      label(150,129,i===2?"Planned time    +2 h":"Inspection completed",gold,14);
+      (show?label(150,41,"99 → 101 h",gold,14)+label(150,129,"1 h fits · 1 h over",risk,13.7):
+        dot(x(h),69,5,gold,bg,1)+line(`M${x(h)} 62V49`,gold,1.5)+label(x(h),43,h+" h",gold,14)+
+        label(150,129,i===2?"Planned time    +2 h":"Inspection completed",gold,14));
   },
   soloEntry(i,state,show) {
     const age=i===2?95:35, x=22+age*2.56, end=22+90*2.56;

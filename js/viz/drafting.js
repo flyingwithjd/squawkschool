@@ -6,6 +6,18 @@ const plan = new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;
 const side = new URL("../../assets/skyhawk-side.png",import.meta.url).href;
 export const metal="#bfd4eb", steel="#7797b7", edge="#405e7e", shadow="#09111d", ice="#d4eaff";
 export const halo=(x,y,r,c=gold)=>dot(x,y,r,c+"0a")+dot(x,y,r*.64,c+"20")+dot(x,y,r*.31,c+"38")+dot(x,y,r*.15,c);
+// Front elevation. Locate by the center of the base, with the signal
+// window 83 drawing units above it before scaling.
+export const controlTower=(x,y,z=1)=>group(
+  path("M284 145L290 77H310L318 145Z",dim,1,"#162739")+
+  path("M285 144L290 82H295L293 144Z",edge,.55,"#284261")+
+  path("M288 108H313M286 135H315M293 143L296 81M305 81L309 143",edge,.8)+
+  many(4,i=>box(299,91+i*12,4,7,shadow,steel,.6))+
+  path("M274 72H326L311 83H289Z M273 48H327L323 53H277Z",dim,.9,"#33465e")+
+  path("M276 54H324L319 71H281Z","#84add0",1,"#0c1a27")+
+  path("M294 54H324L319 66Z","none",0,"#1f3a57")+
+  path("M289 54L291 70 M301 54V70M313 54L311 70M271 72H329M298 48V27M307 48V39M292 33H305",dim,.9)+
+  dot(298,27,1.3,"#728daa"),x-300*z,y-145*z,0,z);
 export const flip = art=>`<g transform="scale(-1 1)">${art}</g>`;
 export const aircraft=(x,y,w=72,pitch=0,right=true)=>group(
   `<image href="${w>120?side:small}" x="${-w*.5}" y="${-w/6}" width="${w}" height="${w/3}" transform="scale(${right?-1:1} 1)"/>`,x,y,-pitch);

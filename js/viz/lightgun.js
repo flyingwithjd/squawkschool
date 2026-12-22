@@ -2,7 +2,7 @@
 // from departures when acknowledging the tower in daylight.
 import { frame, chips, svg } from "./base.js?v=c7741bf882";
 import { h, s, shuffle } from "../core/util.js?v=c7741bf882";
-import { aircraft, halo, shadow, steel, edge, pine, hangar } from "./drafting.js?v=c7741bf882";
+import { aircraft, halo, controlTower, shadow, steel, edge, pine, hangar } from "./drafting.js?v=c7741bf882";
 import { path, line, box, dot, many, dim, ink, group } from "./plot.js?v=c7741bf882";
 import { responsive } from "./phone.js?v=c7741bf882";
 
@@ -29,20 +29,11 @@ const caution={
 };
 // In this side view the tower is on grass beyond the lights. The gear
 // touches the illuminated pavement, with the cab and signal clear above it.
-const tower=path("M284 145L290 77H310L318 145Z",dim,1,"#162739")+
-  path("M285 144L290 82H295L293 144Z",edge,.55,"#284261")+
-  path("M288 108H313M286 135H315M293 143L296 81M305 81L309 143",edge,.8)+
-  many(4,i=>box(299,91+i*12,4,7,shadow,steel,.6))+
-  path("M274 72H326L311 83H289Z M273 48H327L323 53H277Z",dim,.9,"#33465e")+
-  path("M276 54H324L319 71H281Z","#84add0",1,"#0c1a27")+
-  path("M294 54H324L319 66Z","none",0,"#1f3a57")+
-  path("M289 54L291 70 M301 54V70M313 54L311 70M271 72H329M298 48V27M307 48V39M292 33H305",dim,.9)+
-  dot(298,27,1.3,"#728daa");
 const field=path("M0 133L18 122 45 133 95 113 136 133 187 116 202 120 236 102 282 122 296 114 337 123 360 108V150H0Z","#2d415a",.9,"#122338")+
   path("M0 140L45 135 81 137 124 131 162 123 217 138 252 126 304 138 360 126V150H0Z","#374d68",.8,"#172737")+
   many(42,j=>pine(8.8*j,141,.33+(j*5%7)*.08,edge,"#122538"))+
   hangar(213,140,1.18)+hangar(254,140,.87)+
-  box(0,140,360,52,"#0e202b","none",0)+line(0,140,360,140,edge,.9)+tower;
+  box(0,140,360,52,"#0e202b","none",0)+line(0,140,360,140,edge,.9)+controlTower(300,145);
 
 // The image is a 1260 × 420 orthographic profile. Both tire contact
 // patches land on row 400. Place the shadows at their two axle stations.
