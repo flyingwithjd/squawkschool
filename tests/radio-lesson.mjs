@@ -96,6 +96,23 @@ try {
     for(const [key] of examples) {
       await select.selectOption(key);
       assert.deepEqual(await v.locator(".rd-t").allTextContents(),callParts(key));
+      const map=v.locator(".rd-map svg");
+      const position=await map.locator(".calling-plane").evaluate(el=>{
+        const matrix=el.transform.baseVal.consolidate().matrix;
+        const {x,y,width,height}=el.getBBox();
+        const corners=[[x,y],[x+width,y],[x+width,y+height],[x,y+height]].map(([u,v])=>new DOMPoint(u,v).matrixTransform(matrix));
+        const view=el.ownerSVGElement.viewBox.baseVal;
+        const inside=corners.every(p=>p.x>=view.x&&p.x<=view.x+view.width&&p.y>=view.y&&p.y<=view.y+view.height);
+        return {inside,X:matrix.e,Y:matrix.f,hdg:(Math.round(Math.atan2(matrix.b,matrix.a)*180/Math.PI)+360)%360,
+          bottom:Math.max(...corners.map(p=>p.y))};
+      });
+      assert.ok(position.inside,"caller cut off on "+key);
+      assert.equal(position.hdg,({in:0,dw:90,base:45,fin:270,clr:0,dep:180})[key]);
+      if(key==="dep"||key==="clr"){
+        assert.ok(position.bottom<110,"airplane must remain north of both solid lines");
+        assert.equal(position.X,key==="clr"?196:251);
+        assert.match(await map.getAttribute("aria-label"),key==="clr"?/tail/:/Stopped/);
+      }
       await check();
       await tap(v.locator("button.rd-seg").nth(2));
       await btn("Stop audio").waitFor();

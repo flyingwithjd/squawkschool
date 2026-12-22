@@ -1,39 +1,73 @@
 // Unscored pronunciation and CTAF listening practice. Share the same local
 // clips and spelling table as Radio. Free typing stays in this lesson only.
 import { chips } from "./base.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
+import { h, s } from "../core/util.js?v=c7741bf882";
 import { PHONETIC, DIGITS_WORD, validTail } from "../../radio/js/callsign.js?v=c7741bf882";
 import { lessonVoice } from "./lesson-voice.js?v=c7741bf882";
 import { examples, callParts } from "./radio-examples.js?v=c7741bf882";
 
-import { grid,plane,path,box,line,many,dot,label,ink,gold,dim } from "./plot.js?v=c7741bf882";
-import { paintNumber } from "./number-paint.js?v=c7741bf882";
+import { grid,path,box,line,dot,label,ink,gold,dim } from "./plot.js?v=c7741bf882";
+import { compassNorth,hills,river,road,town } from "./map-ink.js?v=c7741bf882";
+import { caller,circuit,fieldBase } from "./traffic-map.js?v=c7741bf882";
 
 const positions={
-  in:[180,136,0,"10 miles south","3,500 feet · Inbound to land"],
-  dw:[172,139,90,"Left downwind","Full stop"],
-  base:[298,115,0,"Turning left base","Full stop"],
-  fin:[319,72,270,"Final","Full stop"],
-  clr:[182,18,0,"Past the hold line","On Alfa"],
-  dep:[29,72,270,"Departing","Straight out"]
+  in:["10 miles south","3,500 feet · Inbound to land","Flying north toward the field from ten miles south. The range line measures distance."],
+  dw:["Entering left downwind","Full stop","Joining the south side of the pattern and flying east, opposite the direction of landing."],
+  base:["Turning left base","Full stop","Turning from eastbound downwind to northbound base, east of the runway."],
+  fin:["Final","Full stop","Westbound on final, approaching Runway 27 from the east."],
+  clr:["Past the hold line","On Alfa","The entire airplane, including the tail, is beyond the holding position marking on Alfa."],
+  dep:["Before entering","Straight out","Stopped behind the solid lines. The dashed route shows the planned departure to the west."]
 };
 function legMap(leg){
-  const [x,y,a]=positions[leg];
-  const taxi="M95 70V36Q95 23 108 23H236Q250 23 250 37V72M182 69V20";
-  const base='<g opacity=".48">'+grid(0,0,360,172,18,9)+'</g>'+
-    box(107,9,103,16,"#1e354e")+path(taxi,"#294157",9)+path(taxi,"#c8964d",1)+
-    box(79,61,184,22,"#354e68","#7f9ab6",1)+line(105,72,234,72,ink,1.15,"9 6")+
-    many(7,j=>line(81,64+2.6*j,85,64+2.6*j,ink,1.6)+line(257,64+2.6*j,261,64+2.6*j,ink,1.6))+
-    paintNumber("9",89,72,90,.2,ink)+paintNumber("27",254,72,-90,.2,ink)+
-    label(332,19,"N",dim)+path("M332 42V26M327 32L332 25 337 32",dim,1.6);
-  const route=leg==="clr"?line(173,42,191,42,gold,1.2)+line(173,45,191,45,gold,1.2)+
-    line(173,49,191,49,gold,1.2,"4 2")+line(173,52,191,52,gold,1.2,"4 2")+
-    box(151,29,20,20,"#0a141f",gold,2)+label(161,44,"A",gold):
-    leg==="dep"?path("M79 72H0",gold,1.6,"none","6 4"):
-    leg==="in"?label(180,105,"10 MI",dim):
-    path("M60 139H265Q298 139 298 106V105Q298 72 265 72H263","#7896b6",1.5,"none","5 4")+
-    path(leg==="dw"?"M60 139H266":leg==="base"?"M265 139Q298 139 298 106V105Q298 72 265 72":"M264 72H355",gold,2);
-  return `<svg viewBox="0 0 360 172" aria-hidden="true">${base+route+dot(x,y,17,"#152131",gold)+plane(x,y,a,.78,gold)}</svg>`;
+  const ground=leg==="clr"||leg==="dep";
+  const map=s("svg",{viewBox:ground?"80 46 200 117":"0 52 360 210",role:"img",
+    "aria-label":"North up. "+positions[leg][2]});
+  // Change scales for a distant inbound report. Show range without
+  // suggesting a straight flight through the pattern.
+  if(leg==="in"){
+    map.innerHTML=box(0,52,360,210,"#0c1522")+
+      `<g opacity=".55">${grid(0,52,360,210,15,9)+hills(18,54,.74,6)+hills(303,227,.91,-8)+
+      river("M-9 187Q51 180 68 147T101 126C149 173 131 81 195 104S272 78 370 154",3)+
+      road("M74 251L91 177L137 165L223 76L251 48")+road("M219 75L325 170")+town(222,78,.45,14)+town(91,177,.59,8)}</g>`+
+      compassNorth(333,75,.87)+
+      dot(180,84,15,"#101d29","#99bad5",1.2)+box(168,82,24,4,ink,"none",.5)+
+      label(152,89,"Squawk Field",ink,"end",15)+
+      path("M175 106H185M180 106V183M175 183H185",dim,1.2)+
+      label(192,150,"10 mi",ink,"start",15);
+    caller(map,180,218,0);
+    return map;
+  }
+  fieldBase(map,74);
+  const route=s("g",{},map);
+  if(ground){
+    const departing=leg==="dep",x=departing?251:196;
+    // At this zoom the airplane, the marking and its two solid lines
+    // fit separately. Call before entry, or after the tail clears.
+    route.innerHTML=dot(265,60,11,"#0c1522")+compassNorth(265,58,.52)+
+      (departing?
+        line(236,134,119,134,"#09121f",2.4)+line(236,134,119,134,gold,1.3,"4 2")+
+        path("M125 131L119 134L125 137",gold,1.45)+
+        box(160,149,40,12,"#0c1522")+line(162,154,175,154,gold,1.2,"4 2")+label(178,157,"Plan",gold,"start",8):
+        box(x-23,97,11,10,"#09121f",gold,.9)+label(x-17.5,104.9,"A",gold,"middle",8.4)+
+        path("M233 134H208Q196 134 196 122V119","#09121f",2.6)+
+        path("M233 134H208Q196 134 196 122V119M193 122L196 119L199 122",gold,1.35))+
+      box(x-47,109,37,9.5,"#0c1522","none",1)+
+      label(x-28.5,116.2,"Hold line",ink,"middle",7)+
+      line(x-10,113.5,x-5,113.5,ink,.75);
+    caller(map,x,99,departing?180:0,.38);
+    return map;
+  }
+  // The same left circuit as the traffic-location exercise for Runway 27.
+  s("path",{d:circuit,transform:"translate(360 268) scale(-1 -1)",fill:"none",
+    stroke:"#90aecd","stroke-width":1.6,"stroke-dasharray":"5 4"},route);
+  const [x,y,heading,segment]={
+    dw:[180,222,90,"M126 265L161 230Q169 222 180 222H294M253 218l7 4-7 4"],
+    base:[312,216,45,"M270 222H294Q318 222 318 198V158M314 173l4-7 4 7"],
+    fin:[294,134,270,"M318 158Q318 134 294 134H266"]
+  }[leg];
+  s("path",{d:segment,fill:"none",stroke:gold,"stroke-width":2.2,"stroke-linejoin":"round"},route);
+  caller(map,x,y,heading,.84);
+  return map;
 }
 
 const SAY = { A: "AL-FAH", B: "BRAH-VOH", C: "CHAR-LEE", D: "DELL-TAH", E: "ECK-OH", F: "FOKS-TROT", G: "GOLF", H: "HOH-TEL", I: "IN-DEE-AH", J: "JEW-LEE-ETT", K: "KEY-LOH", L: "LEE-MAH", M: "MIKE", N: "NO-VEM-BER", O: "OSS-CAH", P: "PAH-PAH", Q: "KEH-BECK", R: "ROW-ME-OH", S: "SEE-AIR-RAH", T: "TANG-GO", U: "YOU-NEE-FORM", V: "VIK-TAH", W: "WISS-KEY", X: "ECKS-RAY", Y: "YANG-KEY", Z: "ZOO-LOO",
@@ -120,8 +154,8 @@ export function mount(host, opts = {}) {
     const strip = h("div",{class:"rd-strip"},field,plan);
     function draw() {
       voice.stop();
-      field.innerHTML=legMap(leg);
-      plan.replaceChildren(h("b",{},positions[leg][3]),h("span",{},positions[leg][4]));
+      field.replaceChildren(legMap(leg));
+      plan.replaceChildren(h("b",{},positions[leg][0]),h("span",{},positions[leg][1]));
       const parts = callParts(leg,name);
       line = parts.join(", ");
       hide.textContent = cover ? "Show words" : "Hide words";
