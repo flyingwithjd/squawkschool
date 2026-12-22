@@ -1,6 +1,7 @@
 // FL8 · AFH 6 & 9, private pilot ACS IV.A–F. Illustrative profiles.
 // Coordinates are normalized to make the changes in slope easy to compare.
 // No distances, obstacle margins or airspeeds are derived from this drawing.
+import { wheelProfile } from "./wheel-profile.js?v=c7741bf882";
 import { frame, chips } from "./base.js?v=c7741bf882";
 import {hangar, pine, ridges, halo} from "./drafting.js?v=c7741bf882";
 import {many, path, group, line as stroke, dot, box, blue, green, label as lettering} from "./plot.js?v=c7741bf882";
@@ -21,7 +22,7 @@ const steps={
     ["Accelerate","Once clear, lower the pitch smoothly to accelerate to best rate. Retract flaps as the handbook directs."]
   ],
   "to-soft":[
-    ["Protect the nosewheel","Use the recommended configuration. Keep the weight off the nosewheel as power increases."],
+    ["Protect the nosewheel","With the recommended configuration set, keep rolling as you apply power. Use back pressure to take weight off the nosewheel."],
     ["Lift off early","The wings can carry the airplane before it has enough speed to climb safely away from the surface."],
     ["Stay in ground effect","Lower the nose enough to accelerate just above the surface. Trying to climb too early can make the airplane settle."],
     ["Climb out","Once you have the appropriate climb speed, climb out of ground effect. Use the handbook for configuration changes."]
@@ -86,11 +87,14 @@ export function profile(phase,tech,x) {
   return {height,pitch,part:x<off-.085 ? 0 : x<off+.065 ? 1 : x<(short ? .565 : .64) ? 2 : 3};
 }
 
-// Start a takeoff at rest and decelerate on the landing roll. The slider
-// tracks elapsed time so a pause and resume always preserve velocity.
-export function progress(phase,t){
+// The soft-field example enters rolling. The other takeoff passes start
+// at rest. Time and distances are illustrative, with no step in velocity.
+export function progress(phase,t,tech="normal"){
   if(t<=0 || t>=1)return t<=0 ? 0 : 1;
-  if(phase==="to")return t<.46 ? t*t/(2*.46*.77) : (t-.23)/.77;
+  if(phase==="to"){
+    const distance=t<.46 ? t*t/(2*.46*.77) : (t-.23)/.77;
+    return tech==="soft"?.16*t+.84*distance:distance;
+  }
   return t<.8 ? t/.94 : (t-1.5*(t-.8)**2)/.94;
 }
 const amber="#ffb443", white="#f0f3f8", cool="#b7cbe3";
@@ -129,9 +133,9 @@ function annotation(W,ground,phase,tech,X,Y){
   const caption=ld?(soft?"Gentle contact":short?"Limit float":"Round out"):
     soft?"Build speed":short?"Until clear":"Rotate";
   const accent=soft?green:short?amber:blue;
-  const x=ld?W*.74:W*.26, y=27;
-  const route=`M${x} ${y+10}V${y+23}L${X(m)} ${py(m)-8}`;
-  const w=caption.length*(W<420?7.5:8.6)+18;
+  const x=ld?W*.27:W*.73, y=22;
+  const route=`M${x+(ld?1:-1)*W*.068} ${y+12}L${X(m)} ${py(m)-8}`;
+  const w=caption.length*(W<420?7.5:8.6)+14;
   const dash=many(15,k=>{
     const u=start+(stop-start)*k/14;
     return (k?"L":"M")+X(u)+" "+py(u);
@@ -147,6 +151,7 @@ export function mount(host,opts={}){
   const F=frame(host,{cls:"fprof",heading:true,corners:{tl:"Flight path",tr:"Not to scale"}});
   const chart=s("svg",{role:"img",class:"full"},F.stage);
   const field=s("g",{},chart);
+  const wheels=wheelProfile(chart);
   const flown=s("path",{fill:"none",stroke:amber,"stroke-width":2.4,"stroke-linecap":"round",pathLength:1},chart);
   const shadow=s("ellipse",{fill:"#030709a8"},chart);
   const gear=s("circle",{r:3,fill:amber,stroke:"#ffce8166","stroke-width":5},chart);
@@ -173,9 +178,11 @@ export function mount(host,opts={}){
 
   let X,Y,scale,travel, key, stamp,raf=0,t=0, part=-1;
   const timeAtStep=[];
+  let captionStep="",lastCue="";
   function place(){
-    const x=progress(phase,t);
+    const x=progress(phase,t,tech);
     const {height,pitch,part:index}=profile(phase,tech,x);
+    const cue=wheels.update(height,pitch);
     // The main tire contact point is fixed to the path during rotation.
     set(craft,{transform:`translate(${X(x)} ${Y(height)})rotate(${-pitch})scale(${-scale} ${scale})`});
     set(shadow,{cx:X(x)-17*scale,cy:Y(0)+1.6,rx:126*scale,ry:2.45,opacity:Math.max(0,1-height*2.5)});
@@ -187,13 +194,18 @@ export function mount(host,opts={}){
       part=index;
       const [label,text]=steps[key][part];
       lead.textContent=label;msg.textContent=text;
-      const cue=part<3?"Next step":"Back to start";
+      const action=part<3?"Next step":"Back to start";
       count.textContent=(part+1)+"/4 "+(part<3?"›":"↺");
-      count.setAttribute("aria-label",`Step ${part+1} of 4. ${cue}`);
-      count.title=cue;
-      chart.setAttribute("aria-label",`${pass[tech]} ${phase==="ld"?"landing":"takeoff"}. ${label}. ${text} Heights exaggerated.`);
-      seek.setAttribute("aria-valuetext",`Step ${part+1} of 4. ${label}`);
+      count.setAttribute("aria-label",`Step ${part+1} of 4. ${action}`);
+      count.title=action;
+      captionStep=`Step ${part+1} of 4. ${label}. `;
+      lastCue="";
       buttonLabel();
+    }
+    if(cue!==lastCue){
+      lastCue=cue;
+      seek.setAttribute("aria-valuetext",captionStep+cue);
+      chart.setAttribute("aria-label",`${pass[tech]} ${phase==="ld"?"landing":"takeoff"}. ${captionStep}${cue}. ${msg.textContent} Heights exaggerated.`);
     }
   }
   function draw(){
@@ -224,6 +236,7 @@ export function mount(host,opts={}){
     // Ground reference, runway markings, and a schematic obstacle.
     const begin=ld?X(short ? .475 : .435):7, end=ld?W-7:X(short ? .42 : .59);
     field.innerHTML=setting(W,ground,begin,end,soft,ld);
+    wheels.layout(W,H,ld,soft);
     if(short){
       const x=X(ld ? .29 : .53), y=Y(.255);
       const trees=group(pine(-7,0,.62,"#447474","#183333")+pine(6,0,.81,"#518580","#193a39")+pine(0,0,1,"#74a8a3","#173539"),
@@ -261,7 +274,7 @@ export function mount(host,opts={}){
     flown.setAttribute("d",path);
     timeAtStep.length=0;
     for(let n=0;n<=100;n++){
-      const p=profile(phase,tech,progress(phase,n/100)).part;
+      const p=profile(phase,tech,progress(phase,n/100,tech)).part;
       if(timeAtStep[p]==null)timeAtStep[p]=n/100;
     }
     // Step through the middle of each action in reduced motion. In

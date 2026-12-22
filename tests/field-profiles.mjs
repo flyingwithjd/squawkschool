@@ -1,15 +1,21 @@
 // Field profile geometry and optional live browser checks. See README.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { gearGaps } from "../js/viz/wheel-profile.js";
 import { progress, profile } from "../js/viz/fieldprof.js";
 
 const phases=["to","ld"], techniques=["normal","short","soft"];
 for(const phase of phases) for(const tech of techniques){
-  const dep=phase==="to", seen=new Set();
+  const dep=phase==="to", seen=new Set(),contacts=new Set();
   let x=0, y=profile(phase,tech,0).height, angle=0, dx=0;
   for(let i=0;i<=1000;i++){
-    const u=progress(phase,i/1000);
+    const u=progress(phase,i/1000,tech);
     const {height,pitch,part}=profile(phase,tech,u);
+    const {main,nose,cue}=gearGaps(height,pitch);
+    assert(main>=0 && nose>=0,"a tire cannot penetrate the field");
+    if(!height && pitch>1)assert.ok(nose>0 && !main);
+    if(main>.01)assert.equal(cue,"Airborne");
+    contacts.add(cue);
     assert(u>=x && u<=1);
     assert(height>=0 && height<=1);
     assert(dep?height>=y:height<=y);
@@ -20,6 +26,8 @@ for(const phase of phases) for(const tech of techniques){
     if(height===0)assert(pitch>=-1e-10,"protect nose wheel");
     seen.add(part);dx=u-x;x=u;y=height;angle=pitch;
   }
+  const steps=tech==="soft"?["Mains only","Airborne"]:["All wheels","Mains only","Airborne"];
+  assert.deepEqual([...contacts],dep?steps:steps.reverse());
   assert.deepEqual([...seen],[0,1,2,3]);
   assert.equal(x,1);
   if(!dep){
@@ -30,6 +38,7 @@ for(const phase of phases) for(const tech of techniques){
     assert(profile(phase,tech,touch).pitch>0);
   }
 }
+assert(progress("to",.001,"soft")>.00015);
 assert(profile("to","soft",.32).height>profile("to","normal",.32).height);
 assert.equal(profile("to","soft",.35).height,profile("to","soft",.54).height);
 assert(profile("to","short",.53).height>.155);
@@ -64,7 +73,7 @@ if(process.env.BROWSER){
         const h=(await f.boundingBox()).height;
         for(let i=1;i<=4;i++){
           assert.equal(await f.locator(".fp-count").innerText(),i+"/4 "+(i===4?"↺":"›"));
-          const {x,y,bad}=await f.locator("svg").evaluate(svg=>{
+          const {x,y,bad}=await f.locator("svg.full").evaluate(svg=>{
             const b=svg.getBoundingClientRect(), a=svg.querySelector("image").getBoundingClientRect();
             const bad=[...svg.querySelectorAll("text,image")].filter(el=>{
               const r=el.getBoundingClientRect();
@@ -75,6 +84,10 @@ if(process.env.BROWSER){
           assert.deepEqual(bad,[],JSON.stringify({width,phase,tech,i,x,y,bad}));
           assert.equal((await f.boundingBox()).height,h);
           assert.match(await seek.getAttribute("aria-valuetext"),new RegExp("Step "+i+" of 4"));
+          const contact=await f.locator("svg text").allTextContents();
+          const cue=contact.find(t=>["Airborne","All wheels","Mains only"].includes(t));
+          assert.ok(cue);
+          assert.ok((await seek.getAttribute("aria-valuetext")).includes(cue));
           await click(play);
         }
         assert.equal(await play.innerText(),"Replay");
