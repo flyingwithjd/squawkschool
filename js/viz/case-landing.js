@@ -1,8 +1,8 @@
 // Keep the aircraft, pavement and wind in the same frame of reference
 // across a comparison. Position and attitude are illustrative only.
-import {path,many,group,line,label,dot,box,arrow,ink,dim,green,gold,red,blue} from "./plot.js?v=c7741bf882";
-import {shadow,edge,metal,steel,ridges,pine,hangar,halo,aircraft,overhead,bracket} from "./drafting.js?v=c7741bf882";
-import {caption,wingSection} from "./case-field.js?v=c7741bf882";
+import {path,many,group,line,label,dot,box,arrow,ink,dim,green,gold,red,blue} from "./plot.js?v=d1044e3f4b";
+import {shadow,edge,metal,steel,ridges,pine,hangar,halo,aircraft,overhead,bracket} from "./drafting.js?v=d1044e3f4b";
+import {caption,wingSection} from "./case-field.js?v=d1044e3f4b";
 
 const trainer=(...args)=>aircraft(...args).repeat(3);
 function airport(){

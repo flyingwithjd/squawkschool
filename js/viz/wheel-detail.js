@@ -1,7 +1,7 @@
 // One SVG detail for the walkaround, the first flight
 // lesson and the checklist. Dimensions are schematic, not service limits.
-import {path,line,dot,box,many,group} from "./plot.js?v=c7741bf882";
-import {edge,shadow,metal,steel} from "./drafting.js?v=c7741bf882";
+import {path,line,dot,box,many,group} from "./plot.js?v=d1044e3f4b";
+import {edge,shadow,metal,steel} from "./drafting.js?v=d1044e3f4b";
 
 const iron="#2d435a",slate="#526b87",black="#080f19",blue="#172638",steelBlue="#7692af";
 const shape=(d,fill=iron,outline=metal,width=1.15)=>path(d,outline,width,fill);

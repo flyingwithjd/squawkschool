@@ -1,11 +1,11 @@
-import { SCEN } from "../../data/scenarios.js?v=c7741bf882";
-import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
-import { reachedSet } from "../core/progress.js?v=c7741bf882";
-import { pagesOf } from "../core/flow.js?v=c7741bf882";
-import { h, esc } from "../core/util.js?v=c7741bf882";
-import { T5 } from "../core/today.js?v=c7741bf882";
-import { mountViz } from "../viz/index.js?v=c7741bf882";
-import { page } from "./layout.js?v=c7741bf882";
+import { SCEN } from "../../data/scenarios.js?v=d1044e3f4b";
+import { LESSONS } from "../../data/catalog.js?v=d1044e3f4b";
+import { reachedSet } from "../core/progress.js?v=d1044e3f4b";
+import { pagesOf } from "../core/flow.js?v=d1044e3f4b";
+import { h, esc } from "../core/util.js?v=d1044e3f4b";
+import { T5 } from "../core/today.js?v=d1044e3f4b";
+import { mountViz } from "../viz/index.js?v=d1044e3f4b";
+import { page } from "./layout.js?v=d1044e3f4b";
 
 // Offer situations tied to a specific page the student has actually seen.
 // Before the first relevant page, they can preview a GL1 case with a reading link.

@@ -1,8 +1,8 @@
 // Same viewed-from-the-seat geometry for a flight decision and its debrief.
 // Project horizontal widths and equal ground lengths through one vanishing
 // point. Keep the cockpit fixed when the outside reference starts to tilt.
-import {path,box,line,dot,label,group,many,poly,ink,dim,blue,green,red,bg,gold} from "./plot.js?v=c7741bf882";
-import {tailView,halo,hangar,pine,ridges,shadow,metal,edge,steel} from "./drafting.js?v=c7741bf882";
+import {path,box,line,dot,label,group,many,poly,ink,dim,blue,green,red,bg,gold} from "./plot.js?v=d1044e3f4b";
+import {tailView,halo,hangar,pine,ridges,shadow,metal,edge,steel} from "./drafting.js?v=d1044e3f4b";
 
 export function fields(vx,vy,strip=false){
   const p=(depth,x)=>[vx+depth*x,vy+depth];

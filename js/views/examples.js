@@ -1,10 +1,10 @@
 // Exact, curated connections between the words a student looks up and a
 // diagram they can manipulate. Nothing here opens a lesson or starts a check.
-import { investigations } from "../../data/investigations.js?v=c7741bf882";
-import { dictionary, findDefinition, spellingSuggestion } from "../core/dictionary.js?v=c7741bf882";
-import { normalizeQuery } from "../core/course-search.js?v=c7741bf882";
-import { openStudyDialog } from "./studyhelp.js?v=c7741bf882";
-import { esc, h } from "../core/util.js?v=c7741bf882";
+import { investigations } from "../../data/investigations.js?v=d1044e3f4b";
+import { dictionary, findDefinition, spellingSuggestion } from "../core/dictionary.js?v=d1044e3f4b";
+import { normalizeQuery } from "../core/course-search.js?v=d1044e3f4b";
+import { openStudyDialog } from "./studyhelp.js?v=d1044e3f4b";
+import { esc, h } from "../core/util.js?v=d1044e3f4b";
 
 // A suggestion never changes the student's words without an explicit click.
 export function spellingButton(input) {
@@ -149,7 +149,7 @@ export function showExample(host,trigger,match,existing) {
       const type=match.kind==="lesson"?match.viz:
         match.kind==="arm"?"arm":match.kind==="wheel"?"wheel-probe":
         match.kind==="nose"?"nose-gear":"experiment";
-      const mod=await import(`../viz/${type}.js?v=c7741bf882`);
+      const mod=await import(`../viz/${type}.js?v=d1044e3f4b`);
       if(!dialog.isConnected||!dialog.open)return;
       demo.replaceChildren();
       if(match.kind==="lesson"){

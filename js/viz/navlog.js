@@ -1,11 +1,11 @@
 // Plan the same fictional Riverton and Cedar Flat area the student just
 // learned to read. One map unit is half a nautical mile (nav-map.js).
-import {frame,chips,slider} from "./base.js?v=c7741bf882";
-import {s} from "../core/util.js?v=c7741bf882";
-import {land,AP,LAKE,hwyY,riverY,airport,strokeLabel,BLUE,MAG,obstruction,TALL,OBS} from "./nav-map.js?v=c7741bf882";
-import {line,dot,path,group,label,box,arrow,ink,dim,blue,gold} from "./plot.js?v=c7741bf882";
-import {edge,shadow,bracket,overhead,bearing as xy} from "./drafting.js?v=c7741bf882";
-import {windTriangle,bearing,circle} from "./wind-math.js?v=c7741bf882";
+import {frame,chips,slider} from "./base.js?v=d1044e3f4b";
+import {s} from "../core/util.js?v=d1044e3f4b";
+import {land,AP,LAKE,hwyY,riverY,airport,strokeLabel,BLUE,MAG,obstruction,TALL,OBS} from "./nav-map.js?v=d1044e3f4b";
+import {line,dot,path,group,label,box,arrow,ink,dim,blue,gold} from "./plot.js?v=d1044e3f4b";
+import {edge,shadow,bracket,overhead,bearing as xy} from "./drafting.js?v=d1044e3f4b";
+import {windTriangle,bearing,circle} from "./wind-math.js?v=d1044e3f4b";
 const TAS=110,FLOW=8.5,VAR=6;
 // Intersection of the highway and the winding river.
 const bridge=(()=>{

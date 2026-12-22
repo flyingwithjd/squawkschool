@@ -1,10 +1,10 @@
 // Two independent questions in AFH 18. These are classifications of completed
 // landings, not advice on which surface to choose or when to ditch.
-import {chips} from "./base.js?v=c7741bf882";
-import {weatherWindow} from "./weather-window.js?v=c7741bf882";
-import {box,dot,label,line,many,path,dim,ink,gold,red,blue,bg} from "./plot.js?v=c7741bf882";
-import {aircraft,controlTower,edge,halo,steel,ridges,hangar,pine} from "./drafting.js?v=c7741bf882";
-import {sea} from "./weather-art.js?v=c7741bf882";
+import {chips} from "./base.js?v=d1044e3f4b";
+import {weatherWindow} from "./weather-window.js?v=d1044e3f4b";
+import {box,dot,label,line,many,path,dim,ink,gold,red,blue,bg} from "./plot.js?v=d1044e3f4b";
+import {aircraft,controlTower,edge,halo,steel,ridges,hangar,pine} from "./drafting.js?v=d1044e3f4b";
+import {sea} from "./weather-art.js?v=d1044e3f4b";
 
 function runway(){
   // Foreshorten the threshold bars across the strip. Land on the

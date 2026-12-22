@@ -2,8 +2,8 @@
 // Plane coordinates in half nautical miles, east and south. 50 by 40 NM near
 // 34° N, so 30' of longitude spans about 25 NM. FAA Chart User's Guide 10–15,
 // 23–27, 32–33. This is a training diagram, never current aeronautical data.
-import {path,box,dot,line,group,many,poly,label,rad,ink,dim,gold} from "./plot.js?v=c7741bf882";
-import {bracket,shadow,edge,metal} from "./drafting.js?v=c7741bf882";
+import {path,box,dot,line,group,many,poly,label,rad,ink,dim,gold} from "./plot.js?v=d1044e3f4b";
+import {bracket,shadow,edge,metal} from "./drafting.js?v=d1044e3f4b";
 
 export const BLUE="#72c2ff",MAG="#fa89e4";
 export const AP={twr:[34,44],soft:[12,14],pine:[14,62],cedar:[84,62],pvt:[88,10]};

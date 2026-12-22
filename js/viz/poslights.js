@@ -1,12 +1,12 @@
 // Relative bearing and the three nominal visibility sectors. AFH 11,
 // Fig 11-4 and 14 CFR 91.113. A teaching model of level flight. Real
 // installations have overlap, masking and additional kinds of lights.
-import {frame,slider,chips} from "./base.js?v=c7741bf882";
-import {s} from "../core/util.js?v=c7741bf882";
-import {ink,gold,dim,box,dot,grid,line,group,label,many,path,plane} from "./plot.js?v=c7741bf882";
-import {overhead,bearing,halo,edge,metal,shadow,steel} from "./drafting.js?v=c7741bf882";
-import {lamps,profileProject,trafficProfile} from "./traffic-profile.js?v=c7741bf882";
-import {bearing as headingText} from "./wind-math.js?v=c7741bf882";
+import {frame,slider,chips} from "./base.js?v=d1044e3f4b";
+import {s} from "../core/util.js?v=d1044e3f4b";
+import {ink,gold,dim,box,dot,grid,line,group,label,many,path,plane} from "./plot.js?v=d1044e3f4b";
+import {overhead,bearing,halo,edge,metal,shadow,steel} from "./drafting.js?v=d1044e3f4b";
+import {lamps,profileProject,trafficProfile} from "./traffic-profile.js?v=d1044e3f4b";
+import {bearing as headingText} from "./wind-math.js?v=d1044e3f4b";
 
 const colors={red:"#ff7779",green:"#72e4ab",white:ink};
 const sector=(start,end,c,on)=>{

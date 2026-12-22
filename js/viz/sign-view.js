@@ -1,10 +1,10 @@
 // Perspective context for AIM 2-3-8 through 2-3-13. Faces are deliberately
 // enlarged. The same artwork is used on the specimen wall and in the drill.
-import {s} from "../core/util.js?v=c7741bf882";
-import {box,path,group,dot,line,many,ink,gold} from "./plot.js?v=c7741bf882";
-import {steel,shadow,edge,halo,aircraft} from "./drafting.js?v=c7741bf882";
-import {paintNumber} from "./number-paint.js?v=c7741bf882";
-import {fieldSkyline} from "./airport-art.js?v=c7741bf882";
+import {s} from "../core/util.js?v=d1044e3f4b";
+import {box,path,group,dot,line,many,ink,gold} from "./plot.js?v=d1044e3f4b";
+import {steel,shadow,edge,halo,aircraft} from "./drafting.js?v=d1044e3f4b";
+import {paintNumber} from "./number-paint.js?v=d1044e3f4b";
+import {fieldSkyline} from "./airport-art.js?v=d1044e3f4b";
 const black="#090d11",white="#fffdf7",red="#c7192c",yellow="#ffd434",taxi="#f3c34d";
 const text=(x,v,c=black,size=28)=>`<text x="${x}" y="${.35*size}" text-anchor="middle" fill="${c}" font-family="Arial, sans-serif" font-size="${size}" font-weight="700">${v}</text>`;
 const turn=(x,angle)=>group(path("M-10 -2H2L-3 -8H2L10 0 2 8H-3L2 2H-10Z",black,.4,black),x,0,angle);

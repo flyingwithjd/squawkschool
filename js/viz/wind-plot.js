@@ -1,11 +1,11 @@
 // PHAK ch 16, figure 16-21. An hour of travel at 1.5 drawing units per
 // nautical mile. Fix the scale before placing a line, including a wrong one.
-import {h,clamp} from "../core/util.js?v=c7741bf882";
-import {chips,slider} from "./base.js?v=c7741bf882";
-import {weatherWindow} from "./weather-window.js?v=c7741bf882";
-import {line,dot,path,poly,label,group,many,ink,blue,gold,dim,green,red,arrow,box} from "./plot.js?v=c7741bf882";
-import {bearing as point,bracket,edge,steel,shadow} from "./drafting.js?v=c7741bf882";
-import {windTriangle,bearing,circle} from "./wind-math.js?v=c7741bf882";
+import {h,clamp} from "../core/util.js?v=d1044e3f4b";
+import {chips,slider} from "./base.js?v=d1044e3f4b";
+import {weatherWindow} from "./weather-window.js?v=d1044e3f4b";
+import {line,dot,path,poly,label,group,many,ink,blue,gold,dim,green,red,arrow,box} from "./plot.js?v=d1044e3f4b";
+import {bearing as point,bracket,edge,steel,shadow} from "./drafting.js?v=d1044e3f4b";
+import {windTriangle,bearing,circle} from "./wind-math.js?v=d1044e3f4b";
 
 const E=[76,142],unit=1.5,wind=40,tas=120,course=90,length=unit*tas;
 const low=70,high=110;

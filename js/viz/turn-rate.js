@@ -1,5 +1,5 @@
 // Coordinated level turn at constant true airspeed (knots). Seconds for 90°.
-import {rad} from "./plot.js?v=c7741bf882";
+import {rad} from "./plot.js?v=d1044e3f4b";
 export function levelTurn(kt,bank){
   const v=kt*1852/3600;
   const rate=9.80665*Math.tan(rad(bank))/v;

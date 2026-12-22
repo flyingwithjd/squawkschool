@@ -1,21 +1,21 @@
-import { readingBookmark } from "../core/navigation.js?v=c7741bf882";
-import { upcoming, entryTarget } from "../core/study.js?v=c7741bf882";
-import { icon } from "./study-tools.js?v=c7741bf882";
-import { PATH } from "../../data/path.js?v=c7741bf882";
-import { studyInfo, openStudyDialog } from "./studyhelp.js?v=c7741bf882";
-import { h, esc, pct, reviewTime } from "../core/util.js?v=c7741bf882";
-import { S } from "../core/store.js?v=c7741bf882";
-import { nextReviewAt } from "../core/srs.js?v=c7741bf882";
-import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=c7741bf882";
-import { LESSONS, ORDER } from "../../data/catalog.js?v=c7741bf882";
-import { readingProgress, stageProgress, dueIds, nextDue, lessonDone, blindList } from "../core/progress.js?v=c7741bf882";
-import { nextStep, readingLink, pagesOf } from "../core/flow.js?v=c7741bf882";
-import { searchCourse, loadSearchText, handbookPage } from "../core/course-search.js?v=c7741bf882";
-import { dictionary } from "../core/dictionary.js?v=c7741bf882";
-import { ktHistory, ktDay } from "../core/kthist.js?v=c7741bf882";
-import { REVIEW_SIZE } from "../core/progress.js?v=c7741bf882";
-import { page, meter, foot } from "./layout.js?v=c7741bf882";
-import { startHero, finishHome } from "./welcome.js?v=c7741bf882";
+import { readingBookmark } from "../core/navigation.js?v=d1044e3f4b";
+import { upcoming, entryTarget } from "../core/study.js?v=d1044e3f4b";
+import { icon } from "./study-tools.js?v=d1044e3f4b";
+import { PATH } from "../../data/path.js?v=d1044e3f4b";
+import { studyInfo, openStudyDialog } from "./studyhelp.js?v=d1044e3f4b";
+import { h, esc, pct, reviewTime } from "../core/util.js?v=d1044e3f4b";
+import { S } from "../core/store.js?v=d1044e3f4b";
+import { nextReviewAt } from "../core/srs.js?v=d1044e3f4b";
+import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=d1044e3f4b";
+import { LESSONS, ORDER } from "../../data/catalog.js?v=d1044e3f4b";
+import { readingProgress, stageProgress, dueIds, nextDue, lessonDone, blindList } from "../core/progress.js?v=d1044e3f4b";
+import { nextStep, readingLink, pagesOf } from "../core/flow.js?v=d1044e3f4b";
+import { searchCourse, loadSearchText, handbookPage } from "../core/course-search.js?v=d1044e3f4b";
+import { dictionary } from "../core/dictionary.js?v=d1044e3f4b";
+import { ktHistory, ktDay } from "../core/kthist.js?v=d1044e3f4b";
+import { REVIEW_SIZE } from "../core/progress.js?v=d1044e3f4b";
+import { page, meter, foot } from "./layout.js?v=d1044e3f4b";
+import { startHero, finishHome } from "./welcome.js?v=d1044e3f4b";
 
 const curStage = (lesson = nextStep().lid) => STAGES.find(s => s.n === (LESSONS[lesson]?.stage || 4)) || STAGES[0];
 
@@ -242,7 +242,7 @@ export function course(host) {
   let text, loading, examples;
   function expandSearch() {
     if (text || loading) return;
-    loading = Promise.all([loadSearchText(),import("./examples.js?v=c7741bf882").catch(()=>null)]).then(([data,library]) => {
+    loading = Promise.all([loadSearchText(),import("./examples.js?v=d1044e3f4b").catch(()=>null)]).then(([data,library]) => {
       examples = library;
       loading = null;
       text = data;

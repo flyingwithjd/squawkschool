@@ -1,11 +1,11 @@
-import { previousPage, goBack, visitState } from "../core/navigation.js?v=c7741bf882";
+import { previousPage, goBack, visitState } from "../core/navigation.js?v=d1044e3f4b";
 // A fresh visit starts in a parked airplane, Back resumes the same one. The
 // course, radio flights and the decisions in Flight Lab have separate state.
-import {preferredPanel,rememberPanel,parked,fields,change,readings,frequency,pressure,heading,drills} from "../core/skyhawk.js?v=c7741bf882";
-import {station,stations,bays} from "../viz/flightdeck.js?v=c7741bf882";
-import {glassBays,glassStation,glassStations} from "../viz/glass-deck.js?v=c7741bf882";
-import {createDeck} from "../viz/cockpit-scene.js?v=c7741bf882";
-import {sanitizeTail} from "../../radio/js/callsign.js?v=c7741bf882";
+import {preferredPanel,rememberPanel,parked,fields,change,readings,frequency,pressure,heading,drills} from "../core/skyhawk.js?v=d1044e3f4b";
+import {station,stations,bays} from "../viz/flightdeck.js?v=d1044e3f4b";
+import {glassBays,glassStation,glassStations} from "../viz/glass-deck.js?v=d1044e3f4b";
+import {createDeck} from "../viz/cockpit-scene.js?v=d1044e3f4b";
+import {sanitizeTail} from "../../radio/js/callsign.js?v=d1044e3f4b";
 
 const explanations={
   asi:"The airspeed needle stays at zero while parked. The white arc shows the flap operating range.",

@@ -1,9 +1,9 @@
 // A deliberately unusual Day 1 example that includes all six legend colors.
 // The same forecast stays behind an observation, so students can compare
 // the type of information each source contributes. NWSI 10-512 §§2–3.
-import {chips,row} from "./base.js?v=c7741bf882";
-import {pxScene,T,L,C,P,R,INK} from "./kit.js?v=c7741bf882";
-import {h} from "../core/util.js?v=c7741bf882";
+import {chips,row} from "./base.js?v=d1044e3f4b";
+import {pxScene,T,L,C,P,R,INK} from "./kit.js?v=d1044e3f4b";
+import {h} from "../core/util.js?v=d1044e3f4b";
 
 const ink="#0b1522",amber="#ffca5b";
 // Unit square, north up. Label positions are checked against the polygons.

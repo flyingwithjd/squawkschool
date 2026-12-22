@@ -1,8 +1,8 @@
 // Page names and definitions work offline even when the optional lesson
 // text has not arrived. Student vocabulary can point to more than one page.
-import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=c7741bf882";
-import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
-import index from "../../data/pageindex.js?v=c7741bf882";
+import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=d1044e3f4b";
+import { LESSONS } from "../../data/catalog.js?v=d1044e3f4b";
+import index from "../../data/pageindex.js?v=d1044e3f4b";
 
 export { normalizeQuery };
 // Use the learner's words locally. A reference click sends only the FAA
@@ -117,11 +117,11 @@ const headings = Object.fromEntries(Object.entries(index.lessons).map(([id,secti
 let ready, pending, discussions;
 export function loadSearchText() {
   if (!pending) pending = Promise.all([
-    import("../../data/searchpages.js?v=c7741bf882").then(m => pageText(m.default)).catch(() => null),
-    import("../../data/phak-pages.js?v=c7741bf882").then(m => indexHandbook(m.default)).catch(() => null),
-    import("../../data/handbook-topics.js?v=c7741bf882").then(m => indexTopics(m.default)).catch(() => null),
-    import("../../data/teaching-index.js?v=c7741bf882").catch(()=>null),
-    import("./study-search.js?v=c7741bf882").catch(()=>null),
+    import("../../data/searchpages.js?v=d1044e3f4b").then(m => pageText(m.default)).catch(() => null),
+    import("../../data/phak-pages.js?v=d1044e3f4b").then(m => indexHandbook(m.default)).catch(() => null),
+    import("../../data/handbook-topics.js?v=d1044e3f4b").then(m => indexTopics(m.default)).catch(() => null),
+    import("../../data/teaching-index.js?v=d1044e3f4b").catch(()=>null),
+    import("./study-search.js?v=d1044e3f4b").catch(()=>null),
     loadDictionary().then(() => { definitions = getDefinitions(); })
   ]).then(([text,,,prompts,search]) => {
     if (prompts && search) discussions=search.compileDiscussions(prompts.default,text,headings,destinations,normalizeQuery,prompts.cues);

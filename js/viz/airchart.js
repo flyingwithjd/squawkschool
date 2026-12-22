@@ -1,12 +1,12 @@
 // Plan view of the same sea-level airports used in airspace and shelf-flight.
 // Read one sector at a time. The class is determined by the center of the
 // airplane, independently of where the selected area's label fits.
-import {h} from "../core/util.js?v=c7741bf882";
-import {frame,chips} from "./base.js?v=c7741bf882";
-import {sample,layers} from "./airspace-data.js?v=c7741bf882";
-import {label,line,dot,box,group,arrow,many,grid,gold} from "./plot.js?v=c7741bf882";
-import {river,road,town,lake,runwayIcon} from "./map-ink.js?v=c7741bf882";
-import {overhead} from "./drafting.js?v=c7741bf882";
+import {h} from "../core/util.js?v=d1044e3f4b";
+import {frame,chips} from "./base.js?v=d1044e3f4b";
+import {sample,layers} from "./airspace-data.js?v=d1044e3f4b";
+import {label,line,dot,box,group,arrow,many,grid,gold} from "./plot.js?v=d1044e3f4b";
+import {river,road,town,lake,runwayIcon} from "./map-ink.js?v=d1044e3f4b";
+import {overhead} from "./drafting.js?v=d1044e3f4b";
 
 const blue="#81c2ff",pink="#f296c7",dark="#0c1722";
 const fmt=n=>n.toLocaleString("en-US");

@@ -1,10 +1,10 @@
 // PHAK 8. Each snapshot is relative to the same blockage point. Selecting
 // another failure never moves the aircraft or traps a new reference pressure.
-import { frame, chips, row } from "./base.js?v=c7741bf882";
-import { h, s } from "../core/util.js?v=c7741bf882";
-import { asi, alt, vsi } from "./round-gauges.js?v=c7741bf882";
-import { ink, blue, gold, dim, green, bg, box, dot, line, path, label, grid, arrow, side } from "./plot.js?v=c7741bf882";
-import { metal, steel } from "./drafting.js?v=c7741bf882";
+import { frame, chips, row } from "./base.js?v=d1044e3f4b";
+import { h, s } from "../core/util.js?v=d1044e3f4b";
+import { asi, alt, vsi } from "./round-gauges.js?v=d1044e3f4b";
+import { ink, blue, gold, dim, green, bg, box, dot, line, path, label, grid, arrow, side } from "./plot.js?v=d1044e3f4b";
+import { metal, steel } from "./drafting.js?v=d1044e3f4b";
 
 const faults=[
   ["ok","Normal"],["static","Static blocked"],["pitot","Inlet blocked"],
@@ -21,7 +21,7 @@ const fmt=(n,unit)=>(unit==="fpm"&&n>0?"+":"")+n.toLocaleString("en-US")+" "+uni
 // Standard troposphere, pressure in inHg. Low-speed, incompressible ASI
 // calibrated at sea-level density. Cabin offset is illustrative only.
 // VSI readings are steady segment rates, after instrument lag has settled.
-import { pressure, height } from "./isa.js?v=c7741bf882";
+import { pressure, height } from "./isa.js?v=d1044e3f4b";
 const impact=kt=>.5*1.225*(kt*1852/3600)**2/3386.39;
 const start=pressure(4500);
 export function readings(fault,position){

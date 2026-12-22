@@ -1,11 +1,11 @@
 // Illustrative attention patterns rather than a score for stress. Keep
 // traffic fixed against the terrain even when the pilot overlooks it.
-import {chips} from "./base.js?v=c7741bf882";
-import {weatherWindow} from "./weather-window.js?v=c7741bf882";
-import {cockpitView} from "./sight-picture.js?v=c7741bf882";
-import {attitude,screw} from "./instrument-art.js?v=c7741bf882";
-import {edge,steel,metal,shadow,bracket} from "./drafting.js?v=c7741bf882";
-import {path,line,group,many,dot,box,label,ink,gold,red,dim,blue} from "./plot.js?v=c7741bf882";
+import {chips} from "./base.js?v=d1044e3f4b";
+import {weatherWindow} from "./weather-window.js?v=d1044e3f4b";
+import {cockpitView} from "./sight-picture.js?v=d1044e3f4b";
+import {attitude,screw} from "./instrument-art.js?v=d1044e3f4b";
+import {edge,steel,metal,shadow,bracket} from "./drafting.js?v=d1044e3f4b";
+import {path,line,group,many,dot,box,label,ink,gold,red,dim,blue} from "./plot.js?v=d1044e3f4b";
 
 const states={
   cruise:["Cruise","Eyes outside","A quiet stretch","You’re looking straight ahead. There’s also an airplane to your right. A quiet radio and a stable horizon make it easy to miss traffic at the edge of your scan.",

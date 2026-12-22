@@ -1,8 +1,8 @@
 // Optional, unscored practice after a miss or an uncertain answer. Load only
 // on request. Closing the sheet returns to the same explanation and scroll.
-import { h, shuffle } from "../core/util.js?v=c7741bf882";
-import { parseSrc, pohLocator } from "../core/reading.js?v=c7741bf882";
-import { transfers } from "../../data/transfer.js?v=c7741bf882";
+import { h, shuffle } from "../core/util.js?v=d1044e3f4b";
+import { parseSrc, pohLocator } from "../core/reading.js?v=d1044e3f4b";
+import { transfers } from "../../data/transfer.js?v=d1044e3f4b";
 
 function citations(value) {
   const list=h("div",{class:"lesson-refs"});
@@ -65,7 +65,7 @@ export async function workThrough(dialog,key,item) {
   const challenge=transfers[item.id];
   if(challenge)body.replaceChildren(comparison(challenge,item.src));
   const [unit,sid]=key.split("/");
-  const {loadLesson}=await import("./lesson.js?v=c7741bf882");
+  const {loadLesson}=await import("./lesson.js?v=d1044e3f4b");
   const lesson=await loadLesson(unit);
   if(!dialog.isConnected || !dialog.open)return;
   const page=lesson.sections.find(x=>x.id===sid);

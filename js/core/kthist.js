@@ -1,5 +1,5 @@
 // Keep timed practice in the same progress export as lessons and notes.
-import { S, save } from "./store.js?v=c7741bf882";
+import { S, save } from "./store.js?v=d1044e3f4b";
 export const PAR_TITLE = "FAA-style knowledge test";
 export const SOLO_TITLE = "Pre-solo written";
 export const ktDay = t => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });

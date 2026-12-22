@@ -2,7 +2,7 @@
 // ch. 1. Illustrative sections and spacing, not a parts drawing of a 172.
 // Same aircraft axes as the structure viewer (+x forward, +z starboard).
 import * as THREE from "three";
-import { GOLD, IVORY } from "./wire-palette.js?v=c7741bf882";
+import { GOLD, IVORY } from "./wire-palette.js?v=d1044e3f4b";
 
 export const members = new Set(["spar","rib","wstr"]);
 export const labels = [

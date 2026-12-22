@@ -1,7 +1,7 @@
 // Both views concern one preflight on an eligible trainer in the lower 48.
 // Civil twilight ends after the §91.209 switch-on time. All times local.
-import {box,path,label,dot,grid,ink,gold,green,red} from "./plot.js?v=c7741bf882";
-import {halo,overhead,shadow} from "./drafting.js?v=c7741bf882";
+import {box,path,label,dot,grid,ink,gold,green,red} from "./plot.js?v=d1044e3f4b";
+import {halo,overhead,shadow} from "./drafting.js?v=d1044e3f4b";
 
 export const sunset=19*60+30, dusk=20*60, ends=[18*60+45,19*60+45,20*60+15];
 export const fmt=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");

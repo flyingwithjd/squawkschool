@@ -1,5 +1,5 @@
-import {onStrip} from "./pavement.js?v=c7741bf882";
-import {FEET_PER_UNIT} from "../data/airports.js?v=c7741bf882";
+import {onStrip} from "./pavement.js?v=d1044e3f4b";
+import {FEET_PER_UNIT} from "../data/airports.js?v=d1044e3f4b";
 
 // Directional lights are one set of GPU points. The front and back beams are
 // independent. E.g. one physical fixture can show green on final and red

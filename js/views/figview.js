@@ -1,15 +1,15 @@
-import { findInGroups } from "./find.js?v=c7741bf882";
+import { findInGroups } from "./find.js?v=d1044e3f4b";
 // FAA figure viewer and the Figure practice pages (#/figures, #/figures/<n>).
 // The viewer is a native scroll box: at Fit the figure fills the box exactly, so a one-finger swipe scrolls the page; zoomed
 // in, the box scrolls in both directions and hands the swipe back to the page at its edges (no scroll trap). Two-finger pinch,
 // Ctrl+wheel, double-click/double-tap and the − / + / Fit buttons zoom about a point. Nothing animates: 0 frames when idle.
-import { buildQueue, onlyReached } from "../core/progress.js?v=c7741bf882";
-import { nextReviewAt } from "../core/srs.js?v=c7741bf882";
-import { h, esc, reviewTime, shuffle } from "../core/util.js?v=c7741bf882";
-import { FIGS, GROUPS, SUPP, credit, figLink, figureName } from "../../data/figures.js?v=c7741bf882";
-import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
-import { FIGURE_ITEMS } from "../../data/references.js?v=c7741bf882";
-import { withQuiz } from "./practice.js?v=c7741bf882";
+import { buildQueue, onlyReached } from "../core/progress.js?v=d1044e3f4b";
+import { nextReviewAt } from "../core/srs.js?v=d1044e3f4b";
+import { h, esc, reviewTime, shuffle } from "../core/util.js?v=d1044e3f4b";
+import { FIGS, GROUPS, SUPP, credit, figLink, figureName } from "../../data/figures.js?v=d1044e3f4b";
+import { LESSONS } from "../../data/catalog.js?v=d1044e3f4b";
+import { FIGURE_ITEMS } from "../../data/references.js?v=d1044e3f4b";
+import { withQuiz } from "./practice.js?v=d1044e3f4b";
 const STEPS = [1, 1.5, 2, 3, 4, 6];
 export function figViewer(nums, { compact = false, guided = false, finish = null } = {}) {
   nums = [].concat(nums).filter((n) => FIGS[n]); const wrap = h("div", { class: "figv" + (compact ? " compact" : "") });
@@ -178,7 +178,7 @@ function makeGuide(n, locate, wrap, finish) {
       if (next.hasAttribute("aria-busy")) return;
       next.setAttribute("aria-busy","true");
       try {
-        const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=c7741bf882");
+        const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=d1044e3f4b");
         steps = FIGURE_GUIDES[n];
       } catch {
         story.textContent = "The walkthrough couldn’t load. You can still use the figure or try again.";

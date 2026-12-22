@@ -1,8 +1,8 @@
-import { revealInPlace } from "./reveal-in-place.js?v=c7741bf882";
-import { frame, chips } from "./base.js?v=c7741bf882";
-import { h, esc, shuffle } from "../core/util.js?v=c7741bf882";
-import { addMemoryScene } from "./memory-scenes.js?v=c7741bf882";
-import { openingScene } from "./memory-cases.js?v=c7741bf882";
+import { revealInPlace } from "./reveal-in-place.js?v=d1044e3f4b";
+import { frame, chips } from "./base.js?v=d1044e3f4b";
+import { h, esc, shuffle } from "../core/util.js?v=d1044e3f4b";
+import { addMemoryScene } from "./memory-scenes.js?v=d1044e3f4b";
+import { openingScene } from "./memory-cases.js?v=d1044e3f4b";
 // Each item pairs its letter or index, meaning and explanation with a practice situation.
 export const SETS = {
   handprop: { list: true, name: "Propeller safety", what: "A starter won’t turn. What now?", src: "AFH 2", items: [

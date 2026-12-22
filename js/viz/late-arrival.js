@@ -1,9 +1,9 @@
 // GL18. Reuse the map landmarks, runway designators and scale of the
 // approach scene. The unlit example loses the lights but keeps its pavement.
-import {path,line,many,box,label,dot,group,poly,ink,dim,gold,blue,green,red} from "./plot.js?v=c7741bf882";
-import {edge,steel,shadow,overhead,halo,ridges,hangar,pine} from "./drafting.js?v=c7741bf882";
-import {town,river,road,runwayIcon,lake,hills} from "./map-ink.js?v=c7741bf882";
-import {approachPaint} from "./approach-paint.js?v=c7741bf882";
+import {path,line,many,box,label,dot,group,poly,ink,dim,gold,blue,green,red} from "./plot.js?v=d1044e3f4b";
+import {edge,steel,shadow,overhead,halo,ridges,hangar,pine} from "./drafting.js?v=d1044e3f4b";
+import {town,river,road,runwayIcon,lake,hills} from "./map-ink.js?v=d1044e3f4b";
+import {approachPaint} from "./approach-paint.js?v=d1044e3f4b";
 
 export function lateLeg(i,state,reveal){
   // The map shows the same 30-minute interval in both debriefs. The

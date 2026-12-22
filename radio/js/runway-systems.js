@@ -1,7 +1,7 @@
 import * as T from "three";
-import {runwaySections} from "./pavement.js?v=c7741bf882";
-import {designator,runwayPlan,runwayPaint,lahsoPaint,taxiPaint} from "./runway-markings.js?v=c7741bf882";
-import {airportLights,taxiEdgeLights} from "./runway-lights.js?v=c7741bf882";
+import {runwaySections} from "./pavement.js?v=d1044e3f4b";
+import {designator,runwayPlan,runwayPaint,lahsoPaint,taxiPaint} from "./runway-markings.js?v=d1044e3f4b";
+import {airportLights,taxiEdgeLights} from "./runway-lights.js?v=d1044e3f4b";
 
 // Batch all opaque markings, sign frames, blue light posts and guard heads.
 // The trainer expands pavement widths for readability. Stations along the

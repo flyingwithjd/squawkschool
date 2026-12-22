@@ -1,9 +1,9 @@
 // Quick inspections from search. Use the same geometry and wheel motion
 // as the walkaround, without loading the checklist or 3D renderer.
-import { h,s } from "../core/util.js?v=c7741bf882";
-import { chips,slider } from "./base.js?v=c7741bf882";
-import { bg,blue,gold,red,green,grid,path,dot,label,group,box } from "./plot.js?v=c7741bf882";
-import { mainWheel,tirePosition } from "./wheel-detail.js?v=c7741bf882";
+import { h,s } from "../core/util.js?v=d1044e3f4b";
+import { chips,slider } from "./base.js?v=d1044e3f4b";
+import { bg,blue,gold,red,green,grid,path,dot,label,group,box } from "./plot.js?v=d1044e3f4b";
+import { mainWheel,tirePosition } from "./wheel-detail.js?v=d1044e3f4b";
 
 const x=u=>u*1.55-13,y=v=>v*1.55+1;
 function pin(left,txt,c,u,v,base){

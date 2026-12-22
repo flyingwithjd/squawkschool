@@ -2,12 +2,12 @@
 // Use pressure altitude for station pressure. Vapor pressure and the
 // virtual-temperature correction follow NWS El Paso weather calculators
 // https://www.weather.gov/epz/wxcalc_densityaltitude
-import {dryAir,relativePressure} from "./isa.js?v=c7741bf882";
-import {frame,loop,slider,svg} from "./base.js?v=c7741bf882";
-import {h,s} from "../core/util.js?v=c7741bf882";
-import {river,road} from "./map-ink.js?v=c7741bf882";
-import {overhead} from "./drafting.js?v=c7741bf882";
-import {box,dim,gold,blue,line,label,many,path,dot,group,ink} from "./plot.js?v=c7741bf882";
+import {dryAir,relativePressure} from "./isa.js?v=d1044e3f4b";
+import {frame,loop,slider,svg} from "./base.js?v=d1044e3f4b";
+import {h,s} from "../core/util.js?v=d1044e3f4b";
+import {river,road} from "./map-ink.js?v=d1044e3f4b";
+import {overhead} from "./drafting.js?v=d1044e3f4b";
+import {box,dim,gold,blue,line,label,many,path,dot,group,ink} from "./plot.js?v=d1044e3f4b";
 
 const speed=65;
 const ftPerSec=1852/.3048/3600;

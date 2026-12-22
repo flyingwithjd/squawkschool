@@ -1,8 +1,8 @@
-import { validCircuit, decisionCount } from "../core/circuit.js?v=c7741bf882";
-import { drawing, horizon, rose } from "./illustrations.js?v=c7741bf882";
-import { esc } from "../core/util.js?v=c7741bf882";
-import { S } from "../core/store.js?v=c7741bf882";
-import { page, foot } from "./layout.js?v=c7741bf882";
+import { validCircuit, decisionCount } from "../core/circuit.js?v=d1044e3f4b";
+import { drawing, horizon, rose } from "./illustrations.js?v=d1044e3f4b";
+import { esc } from "../core/util.js?v=d1044e3f4b";
+import { S } from "../core/store.js?v=d1044e3f4b";
+import { page, foot } from "./layout.js?v=d1044e3f4b";
 
 // A first visit needs the real home actions, not the question bank.
 export function welcome(host) {
@@ -27,11 +27,11 @@ export function finishHome(p) {
     <div class="hero172-opening"></div>
   </div>`);
   const slot=display.querySelector(".hero172-opening");
-  import("./hero172.js?v=c7741bf882").then(m=>{if(slot.isConnected)return m.mountHero172(slot)})
+  import("./hero172.js?v=d1044e3f4b").then(m=>{if(slot.isConnected)return m.mountHero172(slot)})
     .catch(() => { if (slot.isConnected) slot.style.background = 'url("assets/skyhawk-home.webp") center / contain no-repeat'; });
   // A Flight Lab visit can precede the student's first textbook page.
   // Keep the first-visit path free of study data.
-  if (S().skillChecks || S().fieldTrips) import("../core/lab-reviews.js?v=c7741bf882").then(({labReviews})=>{
+  if (S().skillChecks || S().fieldTrips) import("../core/lab-reviews.js?v=d1044e3f4b").then(({labReviews})=>{
     if (!display.isConnected) return;
     const {checks,trips,active,gaps}=labReviews();
     const n=checks.length, m=trips.length;

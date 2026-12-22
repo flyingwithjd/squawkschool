@@ -1,4 +1,4 @@
-import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=12f176a547'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=d1044e3f4b'
 
 whenUnlocked(() => {
   const $ = id => document.getElementById(id)
@@ -68,10 +68,10 @@ whenUnlocked(() => {
   const sessionBests=new Map()
   let history = [], previousTime, carry = 0, frame, drag
   let tape, shared
-  const recording=()=>import('./recording.js?v=12f176a547')
+  const recording=()=>import('./recording.js?v=d1044e3f4b')
   let book
   async function records(){
-    const {createRecords}=await import('./records.js?v=12f176a547')
+    const {createRecords}=await import('./records.js?v=d1044e3f4b')
     return book??=createRecords(recordsUrl,fields,storage,watchReplay,()=>disposeReplay?.pause())
   }
   let sound, assisted = false

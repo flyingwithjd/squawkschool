@@ -1,10 +1,10 @@
 // Compare only the airspace carriage rules for a conventional powered
 // trainer. Assumptions and location are fixed. This isn't a route checker.
-import {chips} from "./base.js?v=c7741bf882";
-import {weatherWindow} from "./weather-window.js?v=c7741bf882";
-import {aircraft,steel,edge,metal,shadow,hangar,halo} from "./drafting.js?v=c7741bf882";
-import {path,line,arrow,label,many,dot,num,ink,blue,gold,dim} from "./plot.js?v=c7741bf882";
-import {layers,sample} from "./airspace-data.js?v=c7741bf882";
+import {chips} from "./base.js?v=d1044e3f4b";
+import {weatherWindow} from "./weather-window.js?v=d1044e3f4b";
+import {aircraft,steel,edge,metal,shadow,hangar,halo} from "./drafting.js?v=d1044e3f4b";
+import {path,line,arrow,label,many,dot,num,ink,blue,gold,dim} from "./plot.js?v=d1044e3f4b";
+import {layers,sample} from "./airspace-data.js?v=d1044e3f4b";
 
 const examples={
   B:[

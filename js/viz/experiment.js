@@ -1,11 +1,11 @@
-import { h, shuffle, fmtDue } from "../core/util.js?v=c7741bf882";
-import { lookup, abilities } from "../../data/investigations.js?v=c7741bf882";
-import { history, nextCase, recordCheck } from "../core/transfer.js?v=c7741bf882";
+import { h, shuffle, fmtDue } from "../core/util.js?v=d1044e3f4b";
+import { lookup, abilities } from "../../data/investigations.js?v=d1044e3f4b";
+import { history, nextCase, recordCheck } from "../core/transfer.js?v=d1044e3f4b";
 
 export async function loadModel(id) {
   const info = lookup(id);
   if (!info) throw new Error("Unknown illustration");
-  const models = await import(`./models-${info.group}.js?v=c7741bf882`);
+  const models = await import(`./models-${info.group}.js?v=d1044e3f4b`);
   return models[id];
 }
 const button = (text, onclick, cls="")=>h("button",{type:"button",class:cls,onclick},text);

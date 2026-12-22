@@ -3,10 +3,10 @@
 // auxiliary pump, the fuel shutoff valve, the fuel strainer, the engine-driven pump, the fuel/air control unit, the
 // distribution valve (manifold) and the injector nozzles. Locations are approximate; routing is schematic.
 // Quantity and flight limitations are explored separately in fuellim.js.
-import { frame, chips, row } from "./base.js?v=c7741bf882";
-import { h, reduced } from "../core/util.js?v=c7741bf882";
-import { planeStage } from "./planestage.js?v=c7741bf882";
-import { tags3d, reserveTitle } from "./tags3d.js?v=c7741bf882";
+import { frame, chips, row } from "./base.js?v=d1044e3f4b";
+import { h, reduced } from "../core/util.js?v=d1044e3f4b";
+import { planeStage } from "./planestage.js?v=d1044e3f4b";
+import { tags3d, reserveTitle } from "./tags3d.js?v=d1044e3f4b";
 const ACC = 0x428cff, OFF = 0x4b5160, RED = 0xff6354, GOLD = 0xffd459;
 const NODES = [
   ["tank", "Wing tanks", "Gravity carries fuel down from two vented tanks. Each holds 28 gallons, of which 26.5 are usable.", { tg: [0.2, 5.6, 0], az: -32, el: 30, d: 36, fitAll: true }],

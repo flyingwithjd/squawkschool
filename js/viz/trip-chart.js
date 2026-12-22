@@ -1,6 +1,6 @@
-import { ink, dim, gold, blue, green, red, bg, rad, line, box, path, dot, group, plane, many, label, grid } from "./plot.js?v=c7741bf882";
-import { steel, metal, edge, shadow, halo } from "./drafting.js?v=c7741bf882";
-import { mapBackground, runwayIcon, compassNorth, road, river, town, hills, lake } from "./map-ink.js?v=c7741bf882";
+import { ink, dim, gold, blue, green, red, bg, rad, line, box, path, dot, group, plane, many, label, grid } from "./plot.js?v=d1044e3f4b";
+import { steel, metal, edge, shadow, halo } from "./drafting.js?v=d1044e3f4b";
+import { mapBackground, runwayIcon, compassNorth, road, river, town, hills, lake } from "./map-ink.js?v=d1044e3f4b";
 
 // A local tangent plane in nautical miles. The display and problem use
 // the same distances, so a pilotage estimate works on every new layout.

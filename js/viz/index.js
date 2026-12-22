@@ -2,7 +2,7 @@
 const live = new Set();
 export async function mountViz(host, spec) {
   const ph = document.createElement("div"); ph.dataset.viz = spec.type; host.append(ph);
-  try { const mod = await import(`./${spec.type}.js?v=c7741bf882`); if (!ph.isConnected) return; const v = await mod.mount(ph, spec.opts || {});
+  try { const mod = await import(`./${spec.type}.js?v=d1044e3f4b`); if (!ph.isConnected) return; const v = await mod.mount(ph, spec.opts || {});
     if (!ph.isConnected) { v?.destroy?.(); return; }
     const leave = spec.onMount?.(ph);
     if (leave) live.add({destroy:leave});
@@ -13,7 +13,7 @@ export async function mountViz(host, spec) {
     if (spec.opts?.ramp) {
       // A lost connection can interrupt both the model and its fallback.
       try {
-        const { staticRamp } = await import("./ramp.js?v=c7741bf882");
+        const { staticRamp } = await import("./ramp.js?v=d1044e3f4b");
         if (!ph.isConnected) return;
         const v = staticRamp(ph, spec.opts);
         live.add(v);

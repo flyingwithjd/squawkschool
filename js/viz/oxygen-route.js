@@ -1,7 +1,7 @@
 // Four separate views along the oxygen pathway. Gold pairs represent
 // oxygen, as in the cabin-pressure diagram. Icons are qualitative.
-import {path,group,line,many,dot,arrow,ink,gold,red,dim,bg} from "./plot.js?v=c7741bf882";
-import {steel,edge,shadow,flip} from "./drafting.js?v=c7741bf882";
+import {path,group,line,many,dot,arrow,ink,gold,red,dim,bg} from "./plot.js?v=d1044e3f4b";
+import {steel,edge,shadow,flip} from "./drafting.js?v=d1044e3f4b";
 
 const wall="#8c554f",plasma="#422431",rim="#f19180",oxygen="#ffb345";
 const pair=(x,y,a=30)=>group(dot(-1.5,0,2.7,gold)+dot(1.7,0,2.35,oxygen)+dot(-2,-.9,.9,ink),x,y,a);

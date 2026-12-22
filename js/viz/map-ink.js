@@ -1,7 +1,7 @@
 // Original, fictional features used as pilotage cues. The lines depict
 // relative positions for the exercise. No chart tiles or online map service.
-import { ink, dim, line, path, group, dot, label, many } from "./plot.js?v=c7741bf882";
-import { metal, steel, shadow } from "./drafting.js?v=c7741bf882";
+import { ink, dim, line, path, group, dot, label, many } from "./plot.js?v=d1044e3f4b";
+import { metal, steel, shadow } from "./drafting.js?v=d1044e3f4b";
 
 export const river = (d,w=5)=>path(d,"#4b789a",w+1.6)+path(d,"#1b4160",w);
 export const road = (d,w=1.4)=>path(d,"#526477",w+1.4)+path(d,"#142639",w);

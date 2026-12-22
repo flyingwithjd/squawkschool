@@ -1,12 +1,12 @@
 // Standard third-class duration for private privileges, 14 CFR 61.23(d).
 // Count civil months. The last day includes the entire day, even in the
 // last minute before midnight. A limitation on a certificate can be earlier.
-import {chips} from "./base.js?v=c7741bf882";
-import {inputField} from "./input-state.js?v=c7741bf882";
-import {weatherWindow} from "./weather-window.js?v=c7741bf882";
-import {h} from "../core/util.js?v=c7741bf882";
-import {box,path,line,label,many,dot,dim,ink,blue,gold} from "./plot.js?v=c7741bf882";
-import {edge,metal,steel,shadow} from "./drafting.js?v=c7741bf882";
+import {chips} from "./base.js?v=d1044e3f4b";
+import {inputField} from "./input-state.js?v=d1044e3f4b";
+import {weatherWindow} from "./weather-window.js?v=d1044e3f4b";
+import {h} from "../core/util.js?v=d1044e3f4b";
+import {box,path,line,label,many,dot,dim,ink,blue,gold} from "./plot.js?v=d1044e3f4b";
+import {edge,metal,steel,shadow} from "./drafting.js?v=d1044e3f4b";
 
 const months="January February March April May June July August September October November December".split(" ");
 export function duration(year,month,older,now=new Date()){

@@ -1,16 +1,16 @@
-import { parseSrc } from "../core/reading.js?v=c7741bf882";
-import { allLabel } from "./practice.js?v=c7741bf882";
+import { parseSrc } from "../core/reading.js?v=d1044e3f4b";
+import { allLabel } from "./practice.js?v=d1044e3f4b";
 export { allLabel };
-import { studyInfo, openStudyDialog } from "./studyhelp.js?v=c7741bf882";
+import { studyInfo, openStudyDialog } from "./studyhelp.js?v=d1044e3f4b";
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=c7741bf882";
-import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=c7741bf882";
-import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=c7741bf882";
-import { S, save } from "../core/store.js?v=c7741bf882";
-import { item } from "../../data/index.js?v=c7741bf882";
-import { TOPICS, LESSONS, secKey } from "../../data/index.js?v=c7741bf882";
-import { rich, autoTerms } from "../core/rich.js?v=c7741bf882";
-import { figViewer, walkButton } from "./figview.js?v=c7741bf882";
+import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=d1044e3f4b";
+import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=d1044e3f4b";
+import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=d1044e3f4b";
+import { S, save } from "../core/store.js?v=d1044e3f4b";
+import { item } from "../../data/index.js?v=d1044e3f4b";
+import { TOPICS, LESSONS, secKey } from "../../data/index.js?v=d1044e3f4b";
+import { rich, autoTerms } from "../core/rich.js?v=d1044e3f4b";
+import { figViewer, walkButton } from "./figview.js?v=d1044e3f4b";
 // Leave the quiz open when students check a book or a regulation.
 function sources(tag) {
   if (!tag) return "";
@@ -178,7 +178,7 @@ export function session(host, opts) {
         dialog.classList.add("quiz-work");
         async function draw() {
           try {
-            const {workThrough}=await import("./work-through.js?v=c7741bf882");
+            const {workThrough}=await import("./work-through.js?v=d1044e3f4b");
             if(dialog.open && dialog.isConnected)await workThrough(dialog,key,it);
           } catch {
             if(!dialog.open || !dialog.isConnected)return;

@@ -1,11 +1,11 @@
 // A level, pinhole view of a 3° straight path. Distances are feet from
 // the landing threshold. Use the radio trainer's full-size runway paint.
 // Aim point motion is a change in perspective, never a screen translation.
-import {frame,slider,chips} from "./base.js?v=c7741bf882";
-import {s} from "../core/util.js?v=c7741bf882";
-import {runwayView} from "./runway-view.js?v=c7741bf882";
-import {box,line,path,poly,label,rad,many,dot,ink,dim,gold,blue} from "./plot.js?v=c7741bf882";
-import {ridges,hangar,edge,steel,shadow} from "./drafting.js?v=c7741bf882";
+import {frame,slider,chips} from "./base.js?v=d1044e3f4b";
+import {s} from "../core/util.js?v=d1044e3f4b";
+import {runwayView} from "./runway-view.js?v=d1044e3f4b";
+import {box,line,path,poly,label,rad,many,dot,ink,dim,gold,blue} from "./plot.js?v=d1044e3f4b";
+import {ridges,hangar,edge,steel,shadow} from "./drafting.js?v=d1044e3f4b";
 const rwy={footWidth:150,footLength:9000,approach:"precision",ends:[9,27]};
 const surface=runwayView(rwy);
 const A=1095,dist=990,horizon=40,glide=Math.tan(rad(3)),fixed=horizon+dist*glide;

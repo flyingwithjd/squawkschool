@@ -1,14 +1,14 @@
-import { abilities, subjects, investigations, lookup } from "../../data/investigations.js?v=c7741bf882";
-import { visitState } from "../core/navigation.js?v=c7741bf882";
-import { fmtDue } from "../core/util.js?v=c7741bf882";
-import { history, ready } from "../core/transfer.js?v=c7741bf882";
-import { mountViz } from "../viz/index.js?v=c7741bf882";
-import { labNav, countBadge } from "./lab-nav.js?v=c7741bf882";
-import { tailView, compass, halo } from "../viz/drafting.js?v=c7741bf882";
-import { mapBackground, runwayIcon } from "../viz/map-ink.js?v=c7741bf882";
-import { nightTaxi } from "../viz/airport-art.js?v=c7741bf882";
-import { cumulus, strip } from "../viz/weather-art.js?v=c7741bf882";
-import { plane, gold, blue, line, many, group } from "../viz/plot.js?v=c7741bf882";
+import { abilities, subjects, investigations, lookup } from "../../data/investigations.js?v=d1044e3f4b";
+import { visitState } from "../core/navigation.js?v=d1044e3f4b";
+import { fmtDue } from "../core/util.js?v=d1044e3f4b";
+import { history, ready } from "../core/transfer.js?v=d1044e3f4b";
+import { mountViz } from "../viz/index.js?v=d1044e3f4b";
+import { labNav, countBadge } from "./lab-nav.js?v=d1044e3f4b";
+import { tailView, compass, halo } from "../viz/drafting.js?v=d1044e3f4b";
+import { mapBackground, runwayIcon } from "../viz/map-ink.js?v=d1044e3f4b";
+import { nightTaxi } from "../viz/airport-art.js?v=d1044e3f4b";
+import { cumulus, strip } from "../viz/weather-art.js?v=d1044e3f4b";
+import { plane, gold, blue, line, many, group } from "../viz/plot.js?v=d1044e3f4b";
 
 const url = "#/flight/checks";
 const all = Object.values(investigations);

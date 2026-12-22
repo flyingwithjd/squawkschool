@@ -1,9 +1,9 @@
 // Training exercise only. All area names, limits, times and replies
 // are invented. A schedule is a clue to investigate, never a live feed.
-import {h} from "../core/util.js?v=c7741bf882";
-import {chips, frame} from "./base.js?v=c7741bf882";
-import {line,box,label,many,path,ink,gold,blue,red,dim} from "./plot.js?v=c7741bf882";
-import {aircraft,edge,steel,ridges,pine,hangar} from "./drafting.js?v=c7741bf882";
+import {h} from "../core/util.js?v=d1044e3f4b";
+import {chips, frame} from "./base.js?v=d1044e3f4b";
+import {line,box,label,many,path,ink,gold,blue,red,dim} from "./plot.js?v=d1044e3f4b";
+import {aircraft,edge,steel,ridges,pine,hangar} from "./drafting.js?v=d1044e3f4b";
 
 const times={
   "1330":["Active until 1500Z. Unable transit through R-9901.","The crossing is inside the published hours and the agency confirms the restriction."],

@@ -1,9 +1,9 @@
-import { labNav } from "./lab-nav.js?v=c7741bf882";
-import { S, save } from "../core/store.js?v=c7741bf882";
-import { flightModes, newLabFlight, resumeCircuit, validCircuit, circuitStops } from "../core/circuit.js?v=c7741bf882";
-import { planFlight } from "../core/flight-plan.js?v=c7741bf882";
-import { circuitMap, movePlane } from "./circuit-map.js?v=c7741bf882";
-import { mountViz, destroyAll } from "../viz/index.js?v=c7741bf882";
+import { labNav } from "./lab-nav.js?v=d1044e3f4b";
+import { S, save } from "../core/store.js?v=d1044e3f4b";
+import { flightModes, newLabFlight, resumeCircuit, validCircuit, circuitStops } from "../core/circuit.js?v=d1044e3f4b";
+import { planFlight } from "../core/flight-plan.js?v=d1044e3f4b";
+import { circuitMap, movePlane } from "./circuit-map.js?v=d1044e3f4b";
+import { mountViz, destroyAll } from "../viz/index.js?v=d1044e3f4b";
 
 const letters = "ABC";
 const sections = [["Brief",0],["Preflight",3],["Taxi",5],["Run-up",6],["Departure",7],["Pattern",8],["Final",9],["Park",10]];

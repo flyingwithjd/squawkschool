@@ -1,8 +1,8 @@
 // Share the seated view between Taxi wind and the hands-on control lesson.
 // The travel is exaggerated so forward/back remains legible in a phone inset.
-import {box,dot,group,line,path,many,gold} from "./plot.js?v=c7741bf882";
-import {steel,edge,shadow,metal,flip,yoke} from "./drafting.js?v=c7741bf882";
-import {s} from "../core/util.js?v=c7741bf882";
+import {box,dot,group,line,path,many,gold} from "./plot.js?v=d1044e3f4b";
+import {steel,edge,shadow,metal,flip,yoke} from "./drafting.js?v=d1044e3f4b";
+import {s} from "../core/util.js?v=d1044e3f4b";
 
 const screw=(x,y)=>dot(x,y,3.3,shadow,steel)+line(x-2,y+1,x+2,y-1,steel);
 export function drawYoke(parent){

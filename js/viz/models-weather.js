@@ -1,6 +1,6 @@
-import { ink, dim, gold, blue, green, red, bg, rad, num, digits, deg, many, poly, line, path, box, dot, group, label, arrow, tick, choice, range, trial } from "./plot.js?v=c7741bf882";
-import { metal, steel, edge, shadow, aircraft, ridges, hangar, pine, compass, badge } from "./drafting.js?v=c7741bf882";
-import { cumulus,layer,strip,mist,sea,drop,snow } from "./weather-art.js?v=c7741bf882";
+import { ink, dim, gold, blue, green, red, bg, rad, num, digits, deg, many, poly, line, path, box, dot, group, label, arrow, tick, choice, range, trial } from "./plot.js?v=d1044e3f4b";
+import { metal, steel, edge, shadow, aircraft, ridges, hangar, pine, compass, badge } from "./drafting.js?v=d1044e3f4b";
+import { cumulus,layer,strip,mist,sea,drop,snow } from "./weather-art.js?v=d1044e3f4b";
 
 // Wind blows toward the station, i.e. opposite the direction of the shaft.
 function staff(dir,kt) {

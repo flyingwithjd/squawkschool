@@ -1,9 +1,9 @@
 // Project actual paint stations in feet, including both runway numbers.
 // Every mark and edge light uses the same vanishing point. Fold subpixel
 // strokes into one path to keep the small lesson diagrams inexpensive.
-import {designator,runwayPaint,runwayPlan} from "../../radio/js/runway-markings.js?v=c7741bf882";
-import {poly,path,dot,many,ink} from "./plot.js?v=c7741bf882";
-import {halo} from "./drafting.js?v=c7741bf882";
+import {designator,runwayPaint,runwayPlan} from "../../radio/js/runway-markings.js?v=d1044e3f4b";
+import {poly,path,dot,many,ink} from "./plot.js?v=d1044e3f4b";
+import {halo} from "./drafting.js?v=d1044e3f4b";
 
 export function runwayView(rwy){
   const plan=runwayPlan(rwy),{width,length,designationStart}=plan;
