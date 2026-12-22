@@ -62,11 +62,11 @@ function graph(bank,{n,limit,over},hold) {
     tick(X(bank),Y(n),4.7,active);
 }
 
-export function mount(host) {
+export function mount(host,{initial}={}) {
   const F=frame(host,{heading:true,cls:"load-factors",corners:{tl:"Bank and lift",tr:"172S · POH 5"}});
   F.stage.style.aspectRatio="360 / 270";
   const svg=s("svg",{viewBox:"0 0 360 270",class:"full",role:"img"},F.stage);
-  let bank=45, flaps="up", hold=true, cg="aft";
+  let bank=initial?.bank??45, flaps="up", hold=true, cg="aft";
   const angle=slider(F.ctrl,{label:"Bank angle",min:0,max:80,step:1,value:bank,fmt:v=>v+"°",
     oninput:v=>{bank=v;presets.set(String(v));draw();}});
   const presets=chips(F.ctrl,[["0","0°"],["30","30°"],["45","45°"],["60","60°"]],String(bank),

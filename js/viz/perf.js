@@ -130,8 +130,10 @@ function explain(st,c){
     <p class="pf-source">Cessna 172S Nav III · 2,550 lb · Short field · ${assume} Distances are scaled. The profile and height are schematic. Practice only. Use your airplane’s current handbook, procedures and a suitable margin.</p>`;
 }
 
-export function mount(host,{draft={}}={}){
-  const state=draft.field??={...starts};
+export function mount(host,{draft={},initial={}}={}){
+  const {runways,...settings}=initial;
+  const baseline={...starts,...settings,...runways?.[0]};
+  const state=draft.field??={...baseline};
   const F=frame(host,{cls:"capin field-distance",heading:true,corners:{tl:"Short field · 2,550 lb",tr:"172S"}});
   F.stage.style.aspectRatio="360/202";
   const art=svg(F.stage,"0 0 360 202");
@@ -154,6 +156,14 @@ export function mount(host,{draft={}}={}){
   detail.open=!!state.open;
   detail.ontoggle=()=>{state.open=detail.open; if(state.open) math.innerHTML=explain(state,shortField(state));};
   controls.append(save,reset);
+  // Keep field conditions fixed while comparing the available runway and
+  // wind together. The student can still change any one slider independently.
+  const options=runways&&chips(F.ctrl,runways.map(({rwy,wind},i)=>[String(i),
+    feet(rwy)+" · "+windName(wind)]),"0",i=>{
+      Object.assign(state,runways[i]);
+      for(const [key,control] of ranges)if(key in runways[i])control.set(state[key],false);
+      update();
+    },{label:"Compare runways"});
   const modes=chips(F.ctrl,[["to","Takeoff"],["ld","Landing"]],state.mode,v=>{state.mode=v;update();},{label:"Mode"});
   const surfaces=chips(F.ctrl,[["paved","Paved, dry"],["grass","Dry grass"]],state.grass?"grass":"paved",v=>{state.grass=v==="grass";update();},{label:"Surface"});
   const flaps=chips(F.ctrl,[["full","Full flaps"],["up","Flaps up"]],state.flapsUp?"up":"full",v=>{state.flapsUp=v==="up";update();},{label:"Landing configuration"});
@@ -167,6 +177,7 @@ export function mount(host,{draft={}}={}){
   F.explainEl.style.display="";
   F.explainEl.append(compare,note,detail);
   function update(){
+    if(options)options.set(runways.findIndex(r=>state.wind===r.wind&&state.rwy===r.rwy));
     const c=shortField(state),held=draft.held;
     live.innerHTML=profile(state,c,held);
     const {roll,total,margin}=c;
@@ -191,11 +202,11 @@ export function mount(host,{draft={}}={}){
     update();
   };
   reset.onclick=()=>{
-    Object.assign(state,starts);
+    Object.assign(state,baseline);
     draft.held=null;
     modes.set(state.mode);
-    surfaces.set("paved");
-    flaps.set("full");
+    surfaces.set(state.grass?"grass":"paved");
+    flaps.set(state.flapsUp?"up":"full");
     for(const [key,control] of ranges)control.set(state[key],false);
     update();
   };

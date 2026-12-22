@@ -195,6 +195,7 @@ export const reasoning = {
     source: "PHAK 7",
   },
   "mixture": {
+    initial: {panel:"g1000",setting:"rec"},
     question: "Does −50 °F on Lean Assist tell you which side of peak you’re on?",
     why: "Both adding and removing fuel from peak can lower EGT by 50 °F. Hold the other conditions steady and compare fuel flow with the value at the first cylinder’s peak. The recommended cruise setting in this example is on the higher fuel flow side.",
     change: "In this 172S at 65% power, the engine runs rough at best economy. Which way do you move from peak?",
@@ -235,6 +236,7 @@ export const reasoning = {
     source: "POH 7 · PHAK 7",
   },
   "fuellim": {
+    initial: {level:"limit"},
     question: "Both gauges are at their upper stops. Can you plan on 53 usable gallons?",
     why: "Only after verifying what is in each tank. On this installation the float reaches its limit at about 24 indicated. Full means 26.5 usable per wing. The last few gallons can change without moving the gauge.",
     change: "What if one tank is full and the other is at its tab?",
@@ -387,6 +389,7 @@ export const reasoning = {
     source: "C172S POH 2 · PHAK 5",
   },
   "catlim": {
+    initial: {weight:2200},
     question: "At 2,200 lb, why does changing category move the top of the diagram but leave the stall curve in place?",
     why: "The category changes the permitted load. At the same weight, wing and flap setting the simplified wing model reaches its critical angle at the same speed for a given load.",
     change: "With the back empty, weight is 2,200 lb and CG is 41 inches aft of datum. Can you assume utility limits?",

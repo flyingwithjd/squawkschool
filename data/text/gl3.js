@@ -153,6 +153,7 @@ export const reasoning = {
     source: "PHAK 5 · AIM 7-4",
   },
   "load": {
+    initial: {bank:60},
     question: "Why could a wing that stalls at 48 knots stall near 68 knots in a turn?",
     why: "In a steady coordinated 60° bank at constant altitude, the vertical component is half the total lift. The wing must produce twice the lift of level flight with wings level. At the same critical angle it needs twice the dynamic pressure. Pressure varies with speed squared, so speed rises by the square root of two.",
     change: "Keep the 60° bank but unload to 1 G. Is the stall speed still 68 knots in this example?",
@@ -201,6 +202,7 @@ export const reasoning = {
     source: "PHAK 4, 11",
   },
   "lift/2": {
+    initial: {path:-6},
     question: "The wing chord points 4° up. What angle does it make with the air in a 6° descent?",
     why: "The relative wind comes from the direction the airplane is moving through the air. The wing chord sits 4° above the horizon and the flight path sits 6° below it. The separation is 10°. Both lines matter.",
     change: "Keep that chord angle and change to a 2° climb. What happens?",

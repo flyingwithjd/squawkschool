@@ -140,6 +140,7 @@ export const reasoning = {
     source: "AWH 11 · PHAK 12",
   },
   "front/2": {
+    initial: {boundary:"warm"},
     question: "At 15Z your field is east of a warm front. Can low ceilings arrive before the surface front crosses the airport?",
     why: "Yes. The warm air can rise over colder air well ahead of the line. Watch the ceiling fall between 15Z and 18Z while the warm front stays west of the airport.",
     change: "Now the analysis shows alternating triangles and semicircles. Does that always mean slow movement?",

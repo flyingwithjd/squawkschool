@@ -173,6 +173,7 @@ export const reasoning = {
     source: "AIM 1-2-4, 1-1-13",
   },
   "gps/3": {
+    initial: {leg:"arc"},
     question: "How can DME show zero speed during a 100 kt turn?",
     why: "It times the change in distance to the antenna. Fly a level circle centered on the antenna and that distance stays constant.",
     change: "You fly straight overhead 3,038 ft above the antenna. What distance should you expect?",
@@ -189,6 +190,7 @@ export const reasoning = {
     source: "PHAK 16 · IFH 9 · AIM 1-1-3",
   },
   "vor/2": {
+    initial: {to:1},
     question: "The OBS reads 240° with a centered TO. Why are you on the 060° radial?",
     why: "The radial starts at the station. A centered TO gives the course back to the station. Reverse that course to name your position.",
     change: "The airplane is still here but now points west. The OBS is still 240°. Which radial is it on?",
@@ -229,6 +231,7 @@ export const reasoning = {
     source: "PHAK 16 · 14 CFR 91.151",
   },
   "calc": {
+    initial: {mode:"speed"},
     question: "You cover 24 NM in 16 minutes instead of 12. Why check more than the arrival time?",
     why: "You made 90 kt instead of 120. At the same hourly fuel flow every remaining mile now takes more fuel. Recalculate before you lose diversion options.",
     change: "Assume that speed holds for 90 NM. At 8 gal/h how much more fuel does that cost?",
@@ -237,6 +240,7 @@ export const reasoning = {
     source: "PHAK 16 · 14 CFR 91.151",
   },
   "wind": {
+    initial: {crab:false},
     question: "A pilot points due east but the ground track is 107°. How can both be true?",
     why: "The nose shows motion through the air. That air is moving too. Wind from the northeast carries the airplane south of the desired eastbound line and slows its progress east.",
     change: "Keep 120 kt true airspeed and change the wind to a direct crosswind from 360° at 40 kt. Can groundspeed still equal 120 kt while tracking east?",

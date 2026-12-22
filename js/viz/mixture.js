@@ -48,19 +48,21 @@ const SAY = {
   toolean: ["Too lean", "There is too little fuel to sustain smooth power. This part of the curve is for comparison only."],
   quit: ["No sustained power", "This model has run out of usable mixture. In flight follow the applicable power-loss procedure."]
 };
-export function mount(host) {
-  let panel="round",alt=5000,m=100,peaked=false;
+export function mount(host,{initial}={}) {
+  const preset=initial?.setting??"rich";
+  const mixture=(k,alt)=>k==="rich"?100:mFor({peak:0,rec:.2,lean:-Math.sqrt(.02)}[k],alt);
+  let panel=initial?.panel??"round",alt=5000,m=mixture(preset,alt),peaked=preset!=="rich";
   const S=pxScene(host,{cls:"xtall mixture", corners:{tl:"Cruise · ≤75%",tr:"Rich side"}},draw);
   const r0 = row(S.F.ctrl, "Panel"); chips(r0, [["round", "Round dials"], ["g1000", "G1000"]], panel, (v) => { panel = v || "round"; S.redraw(); }, { label: "Panel" });
   const r1 = row(S.F.ctrl, "Altitude"); chips(r1, [["0", "Sea level"], ["5000", "5,000 ft"], ["10000", "10,000 ft"]], String(alt), (v) => { alt = +(v || 0); peaked = false; pre.set(null); S.redraw(); }, { label: "Altitude" });
   const r2 = row(S.F.ctrl, "Mixture");
-  const sm = slider(r2,{label:"Pull to lean",min:0,max:100,value:0,
+  const sm = slider(r2,{label:"Pull to lean",min:0,max:100,value:100-m,
     fmt:x=>x===0?"Full rich":x===100?"Cutoff":x+"% out",
     oninput:x=>{m=100-x;pre.set(null);S.redraw();}});
   const pre=chips(row(S.F.ctrl,"Try"),[
     ["rich","Full rich"],["peak","Peak EGT"],["rec","50° rich"],["lean","50° lean"]
-  ],"rich",k=>{
-    m=k==="rich"?100:mFor({peak:0,rec:.2,lean:-Math.sqrt(.02)}[k],alt);
+  ],preset,k=>{
+    m=mixture(k,alt);
     peaked=k!=="rich";
     sm.set(100-m,false);
     S.redraw();

@@ -27,13 +27,13 @@ function station(){
 function meter(x,name,v,c){
   return box(x-55,219,110,49,shadow,edge,6)+label(x,236,name,dim,"middle",13)+label(x,258,v,c,"middle",17);
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const F=frame(host,{cls:"wx-view dme-triangle capin",heading:true,corners:{tl:"Distance to the antenna",tr:"100 kt GS"}});
   F.stage.style.aspectRatio="360 / 272";
   const svg=s("svg",{class:"full",viewBox:"0 0 360 272",role:"img"},F.stage);
   svg.innerHTML=station();
   const g=s("g",{},svg);
-  const legs=chips(F.ctrl,[["in","Toward"],["arc","Circle"],["out","Away"]],"in",v=>{
+  const legs=chips(F.ctrl,[["in","Toward"],["arc","Circle"],["out","Away"]],initial?.leg??"in",v=>{
     if(v==="arc"&&!distance.value)distance.set(1,false);
     draw();
   },{label:"Level flight path"});

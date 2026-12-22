@@ -79,6 +79,7 @@ export const reasoning = {
     source: "PHAK 11 · FAA-CT-8080-2H Fig 40",
   },
   "runway": {
+    initial: 2,
     question: "A runway rises 60 ft in 2,000 ft. Does that let you shorten the landing figure by 3%?",
     why: "The gradient describes the land. It tells you which way gravity acts along the runway. It cannot tell you how much braking, tire grip or aerodynamic drag the airplane will have.",
     change: "The direction that runs uphill also has a tailwind. Which effect wins?",
@@ -87,6 +88,7 @@ export const reasoning = {
     source: "PHAK 11 · 14 CFR 91.103",
   },
   "perf": {
+    initial: {pa:2000,runways:[{rwy:2300,wind:-4},{rwy:2100,wind:9}]},
     question: "Could a longer runway be the worse choice for takeoff?",
     why: "Consider 2,300 ft to a 50 ft obstacle with 4 kt of tailwind, or 2,100 ft with a 9 kt headwind and the same obstacle. For the 2,035 ft calm-wind example, the handbook gives 2,442 ft with the tailwind and 1,832 ft with the headwind. Only the shorter runway clears that first check. Compare the margins and every other condition before deciding.",
     change: "Your personal rule calls for at least 20% more distance available than the calculated requirement. Can you count on either option?",
@@ -111,6 +113,7 @@ export const reasoning = {
     source: "C172S POH 4, 5 · Fig 5-8",
   },
   "stallchart": {
+    initial: {bank:60},
     question: "At 60° bank with flaps up, why does the chart show 68 KIAS when the wings-level figure is only 48?",
     why: "Holding altitude in a coordinated 60° turn requires twice as much lift. You reach the critical angle of attack at a higher speed. At that load the calibrated stall speed rises from 53 to about 75 KCAS. Read the indicated value from the corresponding column.",
     change: "Keep the bank and ease to 1 G. Does the airplane hold altitude? Is 68 KIAS still the reference for that load?",
@@ -143,6 +146,7 @@ export const reasoning = {
     source: "C172S POH 5 · Fig 5-7",
   },
   "terms": {
+    initial: {arm:100},
     question: "Why does moving a 15 lb bag 60 inches only move the CG 0.45 inch in the example?",
     why: "The bag accounts for 15 of the 2,000 pounds. The shift is that same fraction of the distance the bag travels. The bag adds 900 lb-in of moment without adding any weight.",
     change: "Different load. You move 15 lb from station 37 to 95 in an airplane already weighing 2,175 lb with the bag. How far does the CG move?",

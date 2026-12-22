@@ -62,12 +62,12 @@ function plot(course,from,speed,tas,v){
     line(175,252,175+20*k,252,dim,1.5)+line(175,246,175,258,dim,1.5)+
     line(175+20*k,246,175+20*k,258,dim,1.5)+label(343,258,"20 NM · 1 hr",dim,"end",14);
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const F=frame(host,{cls:"wx-view wind-diagram capin",heading:true,corners:{tl:"Wind triangle",tr:"True north up"}});
   F.stage.style.aspectRatio="360 / 273";
   const svg=s("svg",{class:"full",viewBox:"0 0 360 273",role:"img"},F.stage);
-  let crab=true;
-  chips(F.ctrl,[["straight","Aim along course"],["crab","Correct for wind"]],"crab",v=>{crab=v==="crab";draw();},{label:"Where to point the nose"});
+  let crab=initial?.crab??true;
+  chips(F.ctrl,[["straight","Aim along course"],["crab","Correct for wind"]],crab?"crab":"straight",v=>{crab=v==="crab";draw();},{label:"Where to point the nose"});
   const knobs=(label,min,max,step,value,fmt=bearing)=>slider(F.ctrl,{label,min,max,step,value,fmt,oninput:draw}).input;
   const kt=v=>v+" kt";
   const source=knobs("Wind from",0,355,5,45);

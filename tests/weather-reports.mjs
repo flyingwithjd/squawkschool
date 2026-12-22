@@ -61,7 +61,13 @@ if(process.env.BROWSER){
       const act=async node=>touch?node.tap():node.click();
       const root=p.locator(".viz.metar");
       for(const [kind,set] of Object.entries(searches)){
-        if(kind!=="metar2"){
+        if(kind.startsWith("metar-")){
+          await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/teach/gl8/metar");
+          await act(root.locator('[data-v="'+kind+'"]'));
+          await act(root.locator('[data-v="read"]'));
+          const ceiling=kind==="metar-13"?"1,200":"4,000";
+          assert.match(await root.locator(".mt-art svg").getAttribute("aria-label"),new RegExp("1,200 and 4,000 .*Ceiling "+ceiling+" feet"));
+        }else if(kind!=="metar2"){
           await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/gl8/"+kind);
           await root.getByRole("button",{name:groupsFor(kind)[0],exact:true}).first().waitFor();
           await p.evaluate(()=>document.fonts.ready);
@@ -135,7 +141,7 @@ if(process.env.BROWSER){
       }
       await p.close();
       assert.deepEqual(errors,[]);
-      console.log(width,"five reports, retries, next, preserving progress and returning to reading");
+      console.log(width,"eight reports, retries, next, preserving progress and returning to reading");
     }
   }finally{await browser.close()}
 }

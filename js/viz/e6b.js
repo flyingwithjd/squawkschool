@@ -44,14 +44,14 @@ const readDigit=v=>{
   const d=10**(dialAngle(v)/360+1);
   return one(d)===100?10:one(d);
 };
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const F=frame(host,{cls:"wx-view e6b-face capin",heading:true,corners:{tl:"E6B · computer side",tr:"Practice dial"}});
   F.stage.style.aspectRatio="360 / 334";
   const svg=s("svg",{class:"full",viewBox:"0 0 360 334",role:"img"},F.stage);
   svg.innerHTML=instrument();
   const inner=s("g",{},svg);inner.innerHTML=ring(true);
   const glass=s("g",{transform:"translate(180 166)"},svg);
-  let {mode="time",night=false}=draft;
+  let {mode="time",night=false}={...initial,...draft};
   chips(F.ctrl,[["time","Time"],["speed","Groundspeed"],["fuel","Fuel needed"]],mode,v=>{mode=v;draw();},{label:"Solve for"});
   const knob=(key,label,min,max,step,initial,unit)=>slider(F.ctrl,{label,min,max,step,value:draft[key]??initial,fmt:n=>n+" "+unit,oninput:draw});
   const speedKnob=knob("gs","Groundspeed",60,160,5,100,"kt"),distance=knob("dist","Distance",20,200,5,120,"NM");

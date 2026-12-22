@@ -152,6 +152,27 @@ export const searches={
   ]
 };
 
+// Compare reports from one field without changing either cloud base.
+// In the third hour the ceiling recovers, but visibility deteriorates.
+const ceilingSeries={
+  "metar-12":["1253","10SM","SCT012","18/16","Which layer sets the ceiling even though another is lower?"],
+  "metar-13":["1353","10SM","BKN012","18/16","Which group has changed enough to lower the ceiling?"],
+  "metar-14":["1453","2SM","SCT012","17/16","Which group sets the ceiling now that the lower layer has thinned?"]
+};
+for(const [kind,[time,vis,low,temp,question]] of Object.entries(ceilingSeries)){
+  const mist=vis==="2SM"?" BR":"";
+  EX[kind]={...EX.metar,text:`METAR KDSM 12${time}Z 14008KT ${vis}${mist} ${low} BKN040 ${temp} A2988 RMK AO2`};
+  firstHint[kind]="Step through the hours. Each band shows sky cover through that height in eighths. What changed at 1,200 ft? Check visibility too.";
+  searches[kind]=[
+    [low==="BKN012"?low:"BKN040",question,"Read upward to the first broken or overcast layer."],
+    [vis,"Which group gives the prevailing visibility?","Find the distance in statute miles."],
+    [low==="BKN012"?"BKN040":low,low==="BKN012"?"Which broken layer is above the ceiling?":"Which clouds are below the ceiling?","Compare the coverage code and height of each layer."],
+    ["12"+time+"Z","Which group tells you when this observation was made?","Look for the day and time in UTC."],
+    [temp,"Where can you compare temperature with dew point?","Find the pair of Celsius readings."],
+    ["14008KT","Which group would you use to check surface wind direction?","Look for the wind speed in knots with its direction first."]
+  ];
+}
+
 export const groupsFor=kind=>tokenize(EX[kind].text);
 export const groupInfo=(kind,i)=>{
   const tokens=groupsFor(kind);
@@ -160,10 +181,12 @@ export const groupInfo=(kind,i)=>{
 export function mount(host,opts={}){
   const F=frame(host,{cls:"metar capin ctrl-top"});
   F.root.insertBefore(F.ctrl,F.stage);
-  const keys=opts.kinds||["metar","metar2","taf","fb"];
+  const series=opts.initial?.series==="ceiling";
+  const keys=series?Object.keys(ceilingSeries):opts.kinds||["metar","metar2","taf","fb"];
   const names={metar:"METAR 1",metar2:"METAR 2",taf:"TAF",fb:"Winds aloft",pirep:"PIREP"};
+  if(series)for(const k of keys)names[k]=ceilingSeries[k][0]+"Z";
   const draft=opts.draft || {};
-  let kind=draft.kind||opts.kind||keys[0],finding=draft.finding || false;
+  let kind=draft.kind||(series?keys[0]:opts.kind)||keys[0],finding=draft.finding || false;
   const wrap=h("div",{class:"mt-wrap"});
   const tag=h("div",{class:"mt-tag"},"Training sample · For practice only");
   const line=h("div",{class:"mt-line",role:"group","aria-label":"Weather report groups"});

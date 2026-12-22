@@ -178,6 +178,7 @@ export const reasoning = {
     source: "AIM 7-1-5 · AC 91-92 · 14 CFR 91.103",
   },
   "metar": {
+    initial: {series:"ceiling"},
     question: "A new report keeps the cloud bases at 1,200 and 4,000 ft. How could your ceiling drop by 2,800 ft?",
     why: "The lower layer went from scattered to broken. At first only the 4,000 ft layer covered enough sky to count. Once the lower one covered at least five eighths, it set the ceiling. Read both the letters and the number.",
     change: "The lower layer breaks up to SCT012, the upper one stays BKN040 and visibility falls to 2 SM. Has the whole picture improved?",

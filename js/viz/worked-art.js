@@ -77,7 +77,7 @@ function farmland(){
 }
 const charts = {
   gusts(i,v,show) {
-    const cross=i===2,steady=i?15:10,peak=steady+10,dx=7.2;
+    const cross=i===2,steady=i?16:8,peak=steady+10,dx=7.2;
     const pos=kt=>36+kt*dx,lo=pos(steady),hi=pos(peak),limit=pos(12);
     const scale=times(7,k=>line(`M${pos(5*k)} 39V90`,dim,.7)+label(pos(5*k),103,String(5*k),soft,12));
     const bars=rect(36,55,lo-36,20,cyan,2)+rect(lo,55,hi-lo,20,gold,2)+
@@ -92,7 +92,7 @@ const charts = {
     return label(20,18,"WIND · KT",soft,12,"start")+
       label(280,18,cross?"CROSSWIND":"HEADWIND",cross?risk:cyan,12,"end")+
       scale+bars+(show?mark:"")+
-      (show?label(150,132,cross?"15 kt already exceeds 12 kt":"65 + 5 = 70 KIAS",cross?risk:gold,14):
+      (show?label(150,132,cross?steady+" kt already exceeds 12 kt":"65 + 5 = 70 KIAS",cross?risk:gold,14):
         label(21,132,"Steady "+steady,cyan,13,"start")+label(277,132,"Gust "+peak,gold,13,"end"));
   },
   rivet(i) {

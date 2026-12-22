@@ -39,6 +39,7 @@ export const reasoning = {
     source: "PHAK 4, 8, 11",
   },
   "eff": {
+    initial: {pa:5000,t:30},
     question: "The 172S short-field chart says 2,975 ft total to clear 50 feet. You have 3,000 ft. What has the calculation left out?",
     why: "Only 25 ft remains on paper. Differences in technique, actual wind, the surface and airplane condition can consume that margin. Reconsider the plan and calculate again with more room.",
     change: "It cools from 30 to 10 °C at 5,000 ft pressure altitude with the same weight and calm wind. How much has the total changed?",

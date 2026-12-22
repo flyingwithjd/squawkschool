@@ -1,0 +1,83 @@
+// A classroom question and its first picture should describe the same case.
+// Check the rendered instruments, including two lessons that share a model.
+import assert from "node:assert/strict";
+import {diagramTest} from "./viz-driver.mjs";
+
+const url=process.env.BASE||"http://127.0.0.1:8765/";
+await diagramTest(async({p,press,fit})=>{
+  const visit=async(key,selector,expected)=>{
+    await p.goto(url+"#/teach/"+key);
+    const page=key.split("/").slice(0,2).join("/");
+    await p.locator(`.teaching .teach-links a[href^="#/lesson/${page}"]`).waitFor();
+    const f=p.locator(".teaching "+selector+":visible").first();
+    await f.waitFor();
+    await p.evaluate(()=>document.fonts.ready);
+    if(expected)await check(f,expected);
+    return f;
+  };
+  const check=async(f,pattern)=>{
+    await f.locator("svg[aria-label]").first().waitFor();
+    const labels=await f.locator("svg[aria-label]").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("aria-label")).join(" "));
+    assert.match(labels,pattern,p.url()+" · "+labels);
+  };
+  const button=(f,name)=>press(f.getByRole("button",{name,exact:true}));
+
+  const field=await visit("gl5/perf",".field-distance",/4 kt tailwind.*2,442 ft total.*2,300 ft available/);
+  await button(field,"Hold this case");
+  await button(field,"2,100 ft · 9 kt head");
+  await check(field,/9 kt headwind.*1,832 ft total.*268 ft margin/);
+  assert.match(await field.locator(".pf-compare").textContent(),/610 ft shorter/);
+  await fit(field);
+  await button(field,"Reset");
+  await check(field,/4 kt tailwind.*2,442 ft total/);
+  assert.ok(await field.locator(".pf-compare").isHidden());
+  await visit("wx4/eff",".field-distance",/2,975 ft total.*25 ft margin/);
+  const plain=await visit("wx1/perf",".field-distance",/2,240 ft total.*760 ft margin/);
+  assert.equal(await plain.locator('[aria-label="Compare runways"]').count(),0);
+
+  const turns=/60° bank.*2\.00 G.*68 knots indicated/;
+  const bank=await visit("gl3/load",".load-factors",turns);
+  await button(bank,"0°");
+  await check(bank,/0° bank.*48 knots indicated/);
+  await visit("gl5/stallchart",".load-factors",turns);
+  await visit("fl3/stall",".load-factors",/45° bank/);
+  await visit("gl3/lift/2",".expt",/chord \+4°.*flight path -6°/);
+  const bearing=await visit("gl14/vor/2",".expt",/radial 060°.*240° TO/);
+  await button(bearing,"Outbound");
+  await check(bearing,/radial 060°.*060° FROM/);
+  const wind=await visit("gl14/wind",".wind-diagram",/Heading 090°, track 107°/);
+  await button(wind,"Correct for wind");
+  await check(wind,/Heading 076°, track 090°/);
+  await visit("gl14/calc",".e6b-face",/24 NM in 16 min.*90 kt/);
+  await visit("gl14/gps/3",".dme-triangle",/Constant range.*at 0 kt/);
+  const front=await visit("gl7/front/2",".front-chart",/15Z. Warm front west.*OVC025/);
+  await button(front,"18Z");
+  await check(front,/18Z. Warm front west.*OVC006/);
+
+  const arm=await visit("gl5/terms",".bag-arm",/15 pound bag is 100 inches/);
+  assert.match(await arm.innerText(),/0\.45 in/);
+  const gauges=await visit("gl2/fuellim",".fuel-tab",/24 usable.*Float at the stop/);
+  await button(gauges,"Full");
+  await check(gauges,/26\.5 usable.*about 24 gallons/);
+  const fuel=await visit("gl2/mixture",".mixture",/50 degrees Fahrenheit below peak. Rich/i);
+  await button(fuel,"50° lean");
+  await check(fuel,/50 degrees Fahrenheit below peak. Lean/i);
+  const envelope=await visit("gl2/catlim",".vg");
+  assert.equal(await envelope.locator('[aria-label="Weight"] .on').textContent(),"2,200 lb");
+  await button(envelope,"Utility");
+  assert.equal(await envelope.locator('[aria-label="Weight"] .on').textContent(),"2,200 lb");
+
+  await visit("vs1/dial",".vspd",/40 KIAS.*Stall speed/);
+  const dial=await visit("vs1/marked",".vspd",/95 KIAS.*85 KIAS/);
+  const margin=dial.locator(".vs-margin");
+  assert.match(await margin.innerText(),/10 kt over/);
+  await button(dial,"10°");
+  await check(dial,/95 KIAS.*110 KIAS/);
+  assert.match(await margin.innerText(),/15 kt below/);
+  await button(dial,"83 kt");
+  await button(dial,"Past 10° to full");
+  await check(dial,/83 KIAS.*85 KIAS/);
+  assert.match(await margin.innerText(),/2 kt below/);
+  await button(dial,"Limit");
+  assert.ok(await margin.isHidden());
+});

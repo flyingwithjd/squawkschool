@@ -62,9 +62,9 @@ function station(time,wind,vis,sky,temp){
       label(x,184,t,dim,"start",13.5)+label(x,207,v,ink,"start",15)).join("")+
     box(139,13,82,25,shadow,edge,5)+label(180,31,temp,ink);
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"front-chart","Practice analysis",230,"AWH 11, 25");
-  let key="cold", time="15Z";
+  let key=initial?.boundary??"cold", time="15Z";
   function show(){
     const {name,side,data}=cases[key], [x,wind,vis,sky,temp,title,why]=data[time==="15Z"?0:1];
     const position=x<180?"west":"east";

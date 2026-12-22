@@ -29,9 +29,9 @@ const SAY = {
   over: ["Beyond the load limit", "The load exceeds the structural limit shown. Damage is possible."],
   vne: ["Above VNE", "Airspeed exceeds the red line. Flutter or structural failure is possible."],
 };
-export function mount(host, {draft = {}} = {}) {
+export function mount(host, {draft = {}, initial} = {}) {
   let cat = draft.cat === "utility" ? "utility" : "normal";
-  let wt = +draft.wt || 2550, v = draft.v ?? 110, n = draft.n ?? 1;
+  let wt = +draft.wt || initial?.weight || 2550, v = draft.v ?? 110, n = draft.n ?? 1;
   let explanationFor = "", release = null;
   const S = pxScene(host, { cls: "xtall vg", corners: { tl: "V-g diagram · flaps up", tr: "POH 2 · PHAK 5" } }, draw);
   const status = h("output", {class:"viz-key vg-status","aria-live":"polite"});

@@ -30,11 +30,11 @@ export async function prepareTeaching(id,sid,tab,focus) {
     if (page.viz) {
       root.append(view);
       const panels=[].concat(page.viz).map((spec,i)=>{
-        const cue=cases[i].cue;
-        if(spec.type!=="mnemo"||!cue)return spec;
-        // Match the sketch and the list to the question, even when the first
-        // memory aid on this page covers a different part of the flight.
-        return {...spec,opts:{...spec.opts,cue}};
+        // Open on the example in the question. Keep these settings out of
+        // lesson drafts, shuffled practice and the learner’s saved progress.
+        const {cue,initial}=cases[i];
+        if(spec.type==="mnemo"&&cue)return {...spec,opts:{...spec.opts,cue}};
+        return initial===undefined?spec:{...spec,opts:{...spec.opts,initial}};
       });
       lessonVisual(view,panels,key,{pane:index,focus,letter:cases[index].letter},true);
     }

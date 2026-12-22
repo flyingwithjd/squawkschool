@@ -12,7 +12,7 @@ export function balanceChange(arm, weight) {
     before:(rest*restArm+start*weight)/total, cg:(rest*restArm+moment)/total};
 }
 
-export function mount(host) {
+export function mount(host,{initial}={}) {
   const F=frame(host,{cls:"bag-arm",heading:true,corners:{tl:"Move one bag",tr:"Example load"}});
   const diagram=s("svg",{class:"full",role:"img"},F.stage);
   // A 0.45 inch shift would move less than a screen pixel at aircraft scale.
@@ -32,7 +32,7 @@ export function mount(host) {
   const old=s("circle",{cy:8,r:4,stroke:"#9fbbd6","stroke-width":1.7,fill:"#0d1824"},gauge);
   const mark=s("path",{d:"M0 1L7 8L0 15L-7 8Z",fill:"#ffca6a",stroke:"#0a1521","stroke-width":1.5},gauge);
   bar.prepend(note,value);
-  const arm=slider(F.ctrl,{label:"Arm",min:start,max:100,step:5,value:start,fmt:v=>v+" in",oninput:update});
+  const arm=slider(F.ctrl,{label:"Arm",min:start,max:100,step:5,value:initial?.arm??start,fmt:v=>v+" in",oninput:update});
   const weight=slider(F.ctrl,{label:"Bag",min:5,max:45,step:5,value:15,fmt:v=>v+" lb",oninput:update});
   const result=h("h3"), effect=h("p"), shift=h("p",{class:"cg-change"});
   const compare=h("div",{"aria-live":"polite","aria-atomic":"true"},result,effect,shift);

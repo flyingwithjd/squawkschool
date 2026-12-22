@@ -1,7 +1,7 @@
 // V-speeds on the C172S airspeed indicator. Tap a speed (or the dial) and only that arc or line lights up;
 // speeds that are not painted on the dial get an accent tick. Every number is from the C172S POH (NAV III, 172SPHBUS),
 // which matches the 1998 C172S Information Manual. Arc colors are the real instrument colors, muted (the color is the message).
-import { frame, ACC, svg, drawOn, tween } from "./base.js?v=c7741bf882";
+import { frame, ACC, svg, drawOn, tween, chips } from "./base.js?v=c7741bf882";
 import {wingSection} from "./wing-section.js?v=c7741bf882";
 import { s, h, esc } from "../core/util.js?v=c7741bf882";
 const MIN = 30, MAX = 180, A0 = -150, A1 = 150;
@@ -14,7 +14,7 @@ const roughAir = [["2550","2,550 lb",105],["2200","2,200 lb",98],["1900","1,900 
 const SRC2 = "C172S POH Fig 2-1, 2-2 · 14 CFR 1.2 · PHAK Ch 8";
 export const VS = {
   vs0: { sub: "S0", name: "Stall speed, landing configuration", v: 40, arc: "white", where: "White arc · bottom end",
-    means: "The bottom of the white arc marks the landing-configuration stall speed at maximum weight.",
+    means: "The white arc starts at the landing-configuration stall speed at maximum weight. In the wings-level, power-off example, 40 KIAS on the dial corresponds to 48 KCAS after calibration.",
     why: "Use the published approach speeds for the airplane. The white arc shows the flap operating range.",
     vary: "The marking stays fixed. Lower weight reduces stall speed. A higher load factor, as in a level turn, raises it.", src: "C172S POH Fig 2-2; Sec 5 Stall Speeds · 14 CFR 1.2 · AFH Ch 9" },
   vs1: { sub: "S1", name: "Stall speed, flaps up", v: 48, arc: "green", where: "Green arc · bottom end",
@@ -101,20 +101,36 @@ export function mount(host, opts = {}) {
   const card = h("div", { class: "vs-card", "aria-live": "polite" }); panel.append(card);
   const draft = opts.draft || {};
   let cur_k = null; const varSel = draft.variants || {};
+  // Keep the pointer on the pilot's indicated speed when comparing two
+  // flap configurations. Only the gold reference moves with the setting.
+  const compare=h("div",{class:"vs-compare"});
+  const margin=h("div",{class:"vs-margin",role:"status"});
+  const speeds=chips(compare,[["0","Limit"],["95","95 kt"],["83","83 kt"]],
+    String(draft.speed??opts.initial?.speed??0),()=>pick("vfe"),{label:"Airspeed to compare with the flap limit"});
+  compare.append(margin);
+  panel.append(compare);
   function paint(focusArc, hiArc, any) { for (const [k, m] of Object.entries(marks)) { const on = k === focusArc || k === hiArc; m.style.opacity = !focusArc && !hiArc ? (any ? 0.75 : 1) : on ? 1 : 0.43; m.setAttribute("stroke-width", k === "red" ? (on ? 20 : 10) : on ? 24 : 16); } }
   function showTick(v) { if (v == null) { tick.setAttribute("opacity", 0); return; } const [x1, y1] = pt(v, 280), [x2, y2] = pt(v, 412); Object.entries({ x1, y1, x2, y2 }).forEach(([a, b]) => tick.setAttribute(a, b)); tick.setAttribute("opacity", 1); drawOn(tick, { dur: 600, light: false }); }
   function pick(k) {
     bug.setAttribute("visibility","hidden");
+    compare.hidden=k!=="vfe";
     cur_k = k; Object.entries(btn).forEach(([kk, b]) => { b.classList.toggle("on", kk === k); b.setAttribute("aria-pressed", kk === k); });
     notes.hidden = !k;
-    if (!k) { paint(null); showTick(null); setNeedle(30); val.textContent = ""; unit.textContent = "";
+    if (!k) { el.setAttribute("aria-label","Airspeed indicator with the 172S markings"); paint(null); showTick(null); setNeedle(30); val.textContent = ""; unit.textContent = "";
       card.innerHTML = `<span class="label">Tap a speed</span><p class="vs-lead">Try the end of the white arc. Then select 10° of flap. Is the second number marked on this dial?</p><p class="src">C172S POH Sec 2, Sec 4</p>`; return; }
     const d = VS[k]; let v = d.v, where = d.where, vh = "";
     if (d.variants) { const sel = varSel[k] || d.variants.def; const o = d.variants.opts.find((x) => x[0] === sel); v = o[2]; if (o[3]) where = o[3];
       vh = `<div class="vs-var"><span class="label">${esc(d.variants.label)}</span><div class="chips" role="group" aria-label="${esc(d.variants.label)}">${d.variants.opts.map((x) => `<button type="button" class="chip${x[0] === sel ? " on" : ""}" aria-pressed="${x[0] === sel}" data-var="${esc(x[0])}">${esc(x[1])}</button>`).join("")}</div></div>`; }
     const range = Array.isArray(v); const arcOn = d.arc && !(k === "vfe" && v === 110) ? d.arc : null;
     paint(arcOn, d.hi, true); showTick(range || k==="vne" ? null : v);
-    const indicate = range ? (v[0] + v[1]) / 2 : v;
+    const sample=k==="vfe"&&Number(speeds.value);
+    const indicate = sample || (range ? (v[0] + v[1]) / 2 : v);
+    margin.hidden=!sample;
+    if(sample) {
+      margin.classList.toggle("over",sample>v);
+      margin.textContent=`${Math.abs(sample-v)} kt ${sample>v?"over":"below"} the ${v} kt limit`;
+    }
+    el.setAttribute("aria-label",`172S airspeed indicator, ${indicate} KIAS. ${sample?"Gold line at "+v+" KIAS.":d.name+"."}`);
     setNeedle(indicate); val.textContent = indicate; unit.textContent = "KIAS";
     if(k==="yel" || k==="vno"){
       const [weight,,limit]=roughAir.find(([w])=>w===varSel.va)||roughAir[0];
@@ -151,7 +167,8 @@ export function mount(host, opts = {}) {
     else if (rad<316 && v>=44 && v<=89) k=v<62?"vs0":"vfe";
     else if (v>=44 && v<=129) k=v<88?"vs1":"vno";
     if (k) { if (k === "vfe") varSel.vfe = "full"; pick(k); } });
-  pick(draft.selected !== undefined ? draft.selected : Object.hasOwn(VS,opts.focus) ? opts.focus : null);
-  F.on(()=>Object.assign(draft,{selected:cur_k,variants:varSel}));
+  const focus=opts.initial?.focus??opts.focus;
+  pick(draft.selected !== undefined ? draft.selected : Object.hasOwn(VS,focus) ? focus : null);
+  F.on(()=>Object.assign(draft,{selected:cur_k,variants:varSel,speed:speeds.value}));
   return { destroy() { stopTw(); F.destroy(); } };
 }

@@ -119,8 +119,9 @@ export default {
 
 export const reasoning = {
   "asi/2": {
+    initial: 2,
     question: "What changes on the tape if you fly the same indicated speed into a 20 kt headwind?",
-    why: "Pick 6,000 ft, then Headwind. Both passes show 90 KIAS. In this 172S example that converts to 87 knots calibrated and about 95 knots through the air. Each hour, the wind takes 20 NM off your progress. You cover about 75 NM each hour over the ground.",
+    why: "Switch between Headwind and 6,000 ft. Both passes show 90 KIAS. In this 172S example that converts to 87 knots calibrated and about 95 knots through the air. Each hour, the wind takes 20 NM off your progress. You cover about 75 NM each hour over the ground.",
     change: "Reverse the wind. How long does a 115 NM leg take at the same power, airspeed and altitude with a direct 20 kt tailwind?",
     answer: "About an hour. Now the air carries you along at 20 kt, so 95 kt through the air becomes about 115 kt over the ground. The airspeed indicator still shows 90 kt.",
     find: "same indicated speed,indicated calibrated true ground speed,airspeed calibration,wind and groundspeed,airspeed trend vector",

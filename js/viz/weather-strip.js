@@ -12,8 +12,8 @@ const selectedColor=active=>active?accent:blue;
 
 // Draw eight sky sectors in plan order. The amount through each higher
 // level includes the sectors already obscured. Positions are illustrative.
-function cloudStrip(x,y,right,code,color) {
-  const width=(right-x)/8, count={SCT:3,BKN:6,OVC:8}[code];
+function cloudStrip(x,y,right,code,color,count={SCT:3,BKN:6,OVC:8}[code]) {
+  const width=(right-x)/8;
   return many(8,i=>{
     const X=x+width*i, filled=[6,1,4,0,2,7,3,5][i]<count;
     const tick=line(X,y+1,X+width-2,y+1,filled?color:muted,filled?1.5:1,filled?"":"3 3");
@@ -100,7 +100,7 @@ export function weatherStrip(host){
       label(x,cy,variable?"Variable":direction+"°",accent,"start",w<300?16:20);
       label(x,cy+23,variable?"< 5 kt":knots+" kt",ink);
       if(range||gust||temp!=null)label(x,cy+44,range?range.replace("V","°–")+"°":gust?"Gust "+gust+" kt":temp+" °C",range?"#87d7ef":ink);
-    }else if(kind==="metar"||kind==="metar2"){
+    }else if(kind.startsWith("metar")){
       const layers=tokens.filter(x=>/^(BKN|SCT|OVC)\d{3}$/.test(x));
       const [low,high]=layers, alt=x=>Number(x.slice(3))*100;
       const ceiling=layers.find(x=>!x.startsWith("SCT"));
@@ -115,7 +115,9 @@ export function weatherStrip(host){
         const code=x.slice(0,3);
         const name=code==="OVC"?"Overcast":code==="SCT"?"Scattered":"Broken";
         label(12,y-19,!challenge&&x===ceiling?name+" · ceiling":name,color);
-        paint(cloudStrip(12,y,w-57,code,color));
+        // Two broken groups can still have different cumulative coverage.
+        const lowerBroken=x===low&&code==="BKN"&&high.startsWith("BKN");
+        paint(cloudStrip(12,y,w-57,code,color,lowerBroken?5:undefined));
         label(w-10,y+4,feet(alt(x)),color,"end");
       }
       label(12,base+22,"Field",blue);

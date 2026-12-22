@@ -58,7 +58,8 @@ function cutaway(q,indicated,clip){
 }
 
 let sequence=0;
-export function mount(host){
+export function mount(host,{initial}={}){
+  const amountAtStart=options.find(([key])=>key===initial?.level)?.[2]??TAB;
   const f=frame(host,{cls:"capin fuel-tab",heading:true,corners:{tl:"One wing · 172S",tr:"POH 7"}});
   const art=s("svg",{viewBox:"0 0 360 290",role:"img"},f.stage);
   // A unique clip lets two lesson panels coexist during a transition.
@@ -69,7 +70,7 @@ export function mount(host){
     const q=options.find(o=>o[0]===v)?.[2];
     if(q!=null){amount.set(q,false);draw(q);}
   },{label:"Fuel level"});
-  const amount=slider(row(f.ctrl),{label:"In tank",min:0,max:CAP,step:.5,value:TAB,fmt:q=>q.toFixed(1)+" gal",oninput:draw});
+  const amount=slider(row(f.ctrl),{label:"In tank",min:0,max:CAP,step:.5,value:amountAtStart,fmt:q=>q.toFixed(1)+" gal",oninput:draw});
   function draw(q){
     presets.set(options.find(o=>o[2]===q)?.[0]??null);
     const usable=usableFuel(q),indicated=Math.min(MAX,usable);
@@ -81,6 +82,6 @@ export function mount(host){
       q>=STOP?"Compare <strong>Float limit</strong> and <strong>Full</strong>. The gauge stops moving at about 24 gallons. A full tank holds 26.5 usable. Check both wings visually before flight.":
       "Compare the fuel surface with the bottom edge of the tab. The shape and travel are schematic. Use the calibrated references for the airplane you fly.");
   }
-  draw(TAB);
+  draw(amountAtStart);
   return {destroy:()=>f.destroy()};
 }

@@ -9,11 +9,11 @@ export async function loadModel(id) {
   return models[id];
 }
 const button = (text, onclick, cls="")=>h("button",{type:"button",class:cls,onclick},text);
-export async function mount(host,{id, draft={}, test=false, exploreOnly=false, onAnswer, onNext, nextLabel}={}) {
+export async function mount(host,{id, draft={}, initial, test=false, exploreOnly=false, onAnswer, onNext, nextLabel}={}) {
   const m = await loadModel(id);
   if (!host.isConnected) return;
   const {name, ability} = lookup(id);
-  const values = draft.values ||= Object.fromEntries(m.controls.map(c=>[c.key,c.start]));
+  const values = draft.values ||= Object.fromEntries(m.controls.map(c=>[c.key,initial?.[c.key]??c.start]));
   const panel = h("section",{class:"expt","aria-label":name,"data-subject":id});
   const art = h("div",{class:"expt-chart"});
   const left = h("div",{class:"expt-left"},art);

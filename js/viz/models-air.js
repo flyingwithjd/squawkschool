@@ -50,7 +50,7 @@ function flightPath(p,g) {
         path("M-119 0L-66 -8 -63 2Z",steel,1,"#253e55")+
         line(-138,0,138,0,gold,2),0,0,-p)+
       arrow(-x,-y,x,y,blue,2)+path(poly(Array.from({length:31},(_,i)=>ray(g+(p-g)*i/30,95))),ink,3)+
-      tick(0,0,5,ink),180,100)+arrow(91,181,55,181,blue,1.5)+label(188,186,"Relative wind",dim),
+      tick(0,0,5,ink),180,100)+group(arrow(21,0,-21,0,blue,1.65),73,181,-g)+label(188,186,"Relative wind",dim),
     desc:`Horizontal reference. Wing chord ${signed(p)}°, flight path ${signed(g)}°.`};
 }
 export const angle = {

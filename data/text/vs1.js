@@ -90,6 +90,7 @@ export default {
 // Questions for discussion, a causal explanation and a second case with one change.
 export const reasoning = {
   "dial": {
+    initial: {focus:"vs0"},
     question: "How can 40 and 48 knots describe the same wings-level stall?",
     why: "The example 172S stall chart gives both indicated and calibrated speed. Full flaps at maximum weight gives about 40 KIAS or 48 KCAS. Instrument and position errors account for the difference. The dial reads indicated speed.",
     change: "Now someone points to 48 on the green arc. Is that the same 48?",
@@ -190,6 +191,7 @@ export const reasoning = {
     },
   },
   "marked": {
+    initial: {speed:95},
     question: "At 95 KIAS, why can one flap setting be within limits while another is too fast?",
     why: "Extending the flap changes how the air loads it. The 172S maximum with 10° is 110 KIAS. Beyond 10° it is 85 KIAS. The white arc shows the full-flap limit.",
     change: "At 83 KIAS, do the numbers alone tell you to select full flaps?",

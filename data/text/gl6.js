@@ -29,6 +29,7 @@ export const reasoning = {
     source: "PHAK 10 · PHAK 11",
   },
   "how": {
+    initial: 1,
     question: "How can you lift off with 740 ft of runway left and still be short of the trees?",
     why: "With the tailwind, you lift off at 1,260 ft and need 2,160 ft to reach tree height. The climb alone takes 900 ft along the runway. You only have 740 ft available.",
     change: "The windsock goes limp again. Is 200 ft of horizontal distance the same as 200 ft above the trees?",
