@@ -771,6 +771,14 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .inop-check .hv-row:not(:has(button:not([hidden]))) { display:none; }
 .koel .hv-body { max-width:800px; margin-inline:auto; container-type:inline-size; }
 .koel .hv-tag,.inop-check .hv-tag { color:var(--acc); }
+.ko-observe { display:grid; gap:10px; align-items:center; }
+.ko-pick { display:grid; min-width:0; gap:13px; }
+.ko-observe .ko-handbook { display:inline-flex; align-items:center; min-height:44px; margin:-10px 0; width:fit-content; gap:10px; flex-wrap:wrap; font:500 13px/1.3 var(--mono); letter-spacing:.04em; text-underline-offset:4px; }
+.ko-handbook small { color:var(--ink2); font-size:11px; white-space:nowrap; }
+.ko-sketch { display:block; width:100%; max-width:376px; margin:auto; font-family:var(--mono); }
+@container(min-width:600px) {
+  .ko-observe { grid-template-columns:minmax(230px,1fr) 1.16fr; gap:24px; }
+}
 .ko-fault { display:grid; gap:6px; font-size:15px; color:var(--ink2); }
 .ko-fault select { width:100%; min-width:0; min-height:46px; background-color:var(--surface); color:var(--ink); padding:9px 30px 9px 10px; border-radius:10px; border:1px solid var(--line2); font-size:16px; }
 .ko-options { display:flex; flex-wrap:wrap; gap:0 22px; margin:-8px 0; }
@@ -792,10 +800,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .inop-nav .hv-tag { margin-right:auto; letter-spacing:.04em; }
 .inop-nav .hv-btn { border:0; font:500 14px var(--sans); padding-inline:8px; letter-spacing:0; text-transform:none; color:var(--gold); }
 .inop-nav .hv-btn[disabled] { color:var(--ink2); opacity:.6; }
-.inop-meter { margin-top:-12px; display:flex; gap:5px; }
-.inop-meter i { flex:1; height:3px; border-radius:3px; background:var(--line2); }
-.inop-meter .active { background:var(--gold); }
-.inop-meter .done { background:#9de3c7; }
+.inop-check .inop-meter { margin:-6px auto 0; width:100%; max-width:404px; }
+.inop-meter svg { display:block; font-family:var(--mono); width:100%; }
 .inop-check .hv-step.on { padding:4px 0 0; border:0; outline:0; }
 .inop-check .hv-step.on::before { content:none; }
 .inop-check .hv-step.on b { font-size:20px; }

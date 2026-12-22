@@ -2,7 +2,8 @@
 // A missing fact is a reason to pause and find the source.
 import { revealInPlace } from "./reveal-in-place.js?v=c7741bf882";
 import { htmlScene } from "./kit.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
+import { h, s } from "../core/util.js?v=c7741bf882";
+import { evidencePath } from "./equipment-art.js?v=c7741bf882";
 import { equipmentCase } from "./koel.js?v=c7741bf882";
 
 const checks = [
@@ -24,8 +25,8 @@ export function mount(host, {equipment, resume, onProgress} = {}) {
   const reset = action("Start over",()=>go(0));
   const back = action("Back",()=>go(Math.max(0,step-1)));
   const position = h("span",{class:"hv-tag"});
-  const bars = checks.map(()=>h("i"));
-  const meter = h("div",{class:"inop-meter","aria-hidden":"true"},bars);
+  const route=s("svg",{viewBox:"0 0 360 82","aria-hidden":"true"});
+  const meter=h("div",{class:"inop-meter"},route);
   const nav = h("div",{class:"hv-row inop-nav"},position,back,reset);
   let step=0;
   const intro = h("p",{class:"inop-intro"});
@@ -47,7 +48,7 @@ export function mount(host, {equipment, resume, onProgress} = {}) {
     back.disabled = !i;
     reset.disabled = !i && !answer;
     position.textContent = i===checks.length ? "Next" : "Check "+(i+1)+" / "+checks.length;
-    bars.forEach((el,j)=>el.className=j<i?"done":j===i?"active":"");
+    route.innerHTML=evidencePath(i,!!answer && answer!=="unsure");
     nav.hidden = meter.hidden = list.hidden = !!scenario?.prohibited;
     if (!initial) onProgress?.({name,step,answer});
     let active;

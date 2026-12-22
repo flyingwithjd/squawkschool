@@ -1,14 +1,16 @@
 // Original comparison exercise. These are selected conditions from the
-// 172S Nav III (GFC 700, vacuum standby) example, POH 2, pp. 2-13, 2-15 and 2-16.
-// https://storage.googleapis.com/bravosite-assets/POH/Cessna-172S-G1000-POH.pdf#page=65
+// 172SPHBUS-04 GFC 700 example, POH 2, pp. 2-13, 2-15 and 2-16.
 // A zero in a single column never decides whether an airplane may depart.
 import { htmlScene } from "./kit.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
+import { h, s } from "../core/util.js?v=c7741bf882";
+import { discrepancy } from "./equipment-art.js?v=c7741bf882";
+
+const manual="https://www.mfu-pilotenclub.at/wp-content/uploads/2026/01/dcl-poh.pdf";
 
 const flights = { day:"Day VFR", night:"Night VFR", ifr:"Day IFR", ifrNight:"Night IFR" };
 const equipment = {
   pos: "Position lights", land: "Landing light", ai: "Standby attitude indicator",
-  strobe: "Strobe system", taxi: "Taxi light", main: "Primary airspeed display", comm: "VHF radio",
+  strobe: "Strobe system", taxi: "Taxi light", main: "Primary airspeed display", comm: "Last VHF radio",
 };
 
 function required(flight, item, hire) {
@@ -30,7 +32,7 @@ export function verdict(flight, item, hire = false, ice = false) {
   if (needed) {
     const reason = {
       pos:"Both night columns require position lights. Here the operating rule in §91.209 already requires their use at sunset.",
-      comm:"Both IFR columns require a working VHF radio. A day VFR zero cannot carry over to an IFR flight.",
+      comm:"This IFR flight needs one working VHF radio. The last one has failed. Compare the zero in the day VFR column.",
       land:"For hire at night, the landing light is required by both the equipment list note and §91.205(c)(4).",
       ai:"The example requires both attitude indicators for IFR. A working primary display cannot stand in for a required standby instrument.",
       strobe:"This airplane requires the strobe system in every column. Working position lights cannot substitute for that system.",
@@ -40,7 +42,7 @@ export function verdict(flight, item, hire = false, ice = false) {
   }
   const reason = {
     pos:"Both day columns read zero. Check the planned return time. In the lower 48, §91.209 requires position lights from sunset, even during twilight.",
-    comm:"The day and night VFR columns read zero. Now plan a normal arrival at an open Class D tower. Can you establish the required two-way communication?",
+    comm:"The VFR columns read zero. With no working radio, how would you establish two-way communication for an ordinary arrival in Class D?",
     land:"The landing light note applies to operations for hire at night. Check the other requirements and consider how a failed light would affect a landing.",
     ai:"This example lists no standby attitude requirement for VFR. Find out what failed and whether it affected other instruments.",
     taxi:"This row has zeros in all four columns. Consider whether you could safely see obstructions or follow the taxi route without the light.",
@@ -64,7 +66,8 @@ export function equipmentCase(v) {
 export function mount(host, {equipment: link, resume, onProgress} = {}) {
   const {F,body}=htmlScene(host,{cls:"koel"});
   let flight=Object.hasOwn(flights,resume?.flight)?resume.flight:"day";
-  const source=h("div",{class:"hv-tag"});
+  const source=h("a",{class:"hv-tag ko-handbook",target:"_blank",rel:"noreferrer"});
+  const art=s("svg",{class:"ko-sketch",role:"img",viewBox:"0 0 360 152"});
   const choice=h("select",{"aria-label":"Inoperative item"},Object.entries(equipment).map(([value,t])=>h("option",{value},t)));
   const hire=h("input",{type:"checkbox"}), ice=h("input",{type:"checkbox"});
   if (Object.hasOwn(equipment,resume?.item)) choice.value=resume.item;
@@ -82,9 +85,9 @@ export function mount(host, {equipment: link, resume, onProgress} = {}) {
     return {key,name,button,value};
   });
   body.append(
-    source,
-    h("label",{class:"ko-fault"},"Inoperative item",choice),
-    row,
+    h("div",{class:"ko-observe"},
+      h("div",{class:"ko-pick"},source,h("label",{class:"ko-fault"},"Inoperative item",choice),row),
+      art),
     h("p",{class:"ko-legend"},"Minimum working units · Select your flight"),
     profile,output,
     h("details",{class:"ko-notes"},
@@ -96,7 +99,12 @@ export function mount(host, {equipment: link, resume, onProgress} = {}) {
   function draw(initial=false) {
     const item=choice.value;
     const page=item==="comm"?13:["ai","main"].includes(item)?16:15;
-    source.textContent="172S Nav III · KOEL · 2-"+page+(item==="land"?" · Note 4":"");
+    source.href=manual+"#page="+(52+page);
+    source.replaceChildren(h("span",{},"KOEL 2-"+page+(item==="land"?" · Note 4":"")+" ↗"),h("small",{},"PDF · 20 MB"));
+    source.setAttribute("aria-label","172SPHBUS equipment list, page 2-"+page+" (PDF, 20 MB, opens in new tab)");
+    const {markup,alt}=discrepancy(item,flight==="night"||flight==="ifrNight");
+    art.innerHTML=markup;
+    art.setAttribute("aria-label",alt);
     hireLabel.hidden=item!=="land";
     const forHire=item==="land" && hire.checked;
     for (const {key,name,button,value} of cells) {
@@ -109,7 +117,7 @@ export function mount(host, {equipment: link, resume, onProgress} = {}) {
     const stop=ice.checked || required(flight,item,forHire);
     output.classList.toggle("ko-stop",stop);
     output.replaceChildren(h("strong",{},title),h("p",{},why));
-    if (item==="land" && !ice.checked) output.append(h("p",{},"Note 4 applies here. Check the installed light configuration, including whether the airplane has a single or dual landing/taxi light assembly."));
+    if (item==="land" && !ice.checked) output.append(h("p",{},"This example has one landing/taxi assembly on the left wing. Note 4 has a separate test for airplanes with dual LED assemblies."));
     const selection={item,flight,hire:hire.checked,ice:ice.checked};
     if (!initial) onProgress?.(selection);
     if (link) {
@@ -119,7 +127,7 @@ export function mount(host, {equipment: link, resume, onProgress} = {}) {
     }
   }
   for (const input of [choice,hire,ice]) input.onchange=()=>draw();
-  F.explain('Selected entries for a GFC 700 airplane with a vacuum standby instrument. Use the actual aircraft’s approved limitations and supplements. <span class="src">C172S POH 2 · 14 CFR 91.129, 91.205, 91.209, 91.213</span>');
+  F.explain('These entries are from a 172S Nav III with a GFC 700 and a vacuum standby attitude indicator. Use the actual aircraft’s approved limitations and supplements. <span class="src">C172S POH 2 · 14 CFR 91.129, 91.205, 91.209, 91.213</span>');
   draw(true);
   return { destroy:()=>F.destroy() };
 }

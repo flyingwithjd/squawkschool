@@ -104,6 +104,20 @@ if (process.env.BROWSER) {
       const out=page.locator(".inop-check .hv-out");
       await page.goto(home+"#/lesson/gl2/koel");
       await page.locator(".ko-flights").waitFor();
+      const art=page.locator(".ko-sketch");
+      const ids=new Set();
+      for(const [item,ref] of Object.entries({land:67,ai:68,comm:65,taxi:67,strobe:67,main:68,pos:67})){
+        await page.locator(".ko-fault select").selectOption(item);
+        ids.add(await art.getAttribute("aria-label"));
+        const link=await page.locator(".ko-handbook").getAttribute("href");
+        assert.equal(new URL(link).hash,"#page="+ref,item);
+        assert.ok(link.includes("dcl-poh.pdf"));
+        assert.ok(await art.evaluate(svg=>[...svg.querySelectorAll("text")].every(t=>{
+          const b=t.getBoundingClientRect();
+          return b.left>=svg.getBoundingClientRect().left-1&&b.right<=svg.getBoundingClientRect().right+1;
+        })),item+" diagram");
+      }
+      assert.equal(ids.size,7);
       await use(".ko-flights [data-v=ifr]");
       assert.match(await page.locator(".ko-result").innerText(),/day columns read zero/);
       assert.deepEqual(await page.locator(".ko-flights b").allTextContents(),["0","1","0","1"]);
@@ -113,6 +127,7 @@ if (process.env.BROWSER) {
       assert.ok(await page.locator(".koel .btn").isHidden());
       await use(".switch-lesson-view button:nth-child(2)");
       await choose("No"); await choose("No");
+      assert.deepEqual(await page.locator(".inop-meter text").allTextContents().then(a=>a.filter(t=>["Design","List","Rules","ADs"].includes(t))),["Design","List","Rules","ADs"]);
       assert.match(await out.innerText(),/requires one/);
       await use(".switch-lesson-view button:first-child");
       await page.locator(".ko-fault select").selectOption("land");
