@@ -24,7 +24,7 @@ const INFO = {
   chev: ["Chevrons", "Unusable pavement", "Yellow chevrons mark pavement aligned with the runway that is unusable for landing, takeoff and taxiing, such as a blast pad or stopway. <span class=\"src\">AIM 2-3-3</span>"],
 };
 // The same eight stripes can mean two different things (AIM 2-3-3).
-const layouts = [["4", "60 ft"], ["6", "75 ft"], ["8", "100 ft"], ["12", "150 ft"], ["16", "200 ft"], ["fixed", "Check chart"]];
+const layouts = [["4",60],["6",75],["8",100],["12",150],["16",200],["fixed",null]];
 const ORDER = ["desig", "center", "thresh", "aim", "tdz", "side", "disp", "bar", "demarc", "chev"];
 const HAS = { visual: ["desig", "center"], nonprec: ["desig", "center", "thresh", "aim"], prec: ["desig", "center", "thresh", "aim", "tdz", "side"], disp: ["chev", "demarc", "disp", "bar", "desig", "center", "thresh", "aim"] };
 import { responsive } from "./phone.js?v=c7741bf882";
@@ -47,10 +47,11 @@ function build(host, opts, PH, saved) {
     trigger?.focus({preventScroll:true});
   });
   F.root.querySelector(".viz-heading").append(back);
-  const Z = PH ? zoomer(el, box, { dur: 330, onchange: zoom => {
+  const Z = zoomer(el, box, { dur: 330, onchange: zoom => {
     el.classList.toggle("mark-zoom", zoom);
     back.hidden = !zoom;
-  } }) : null;
+  } });
+  let pavement, measure;
   let type = saved.type ?? opts.type ?? "prec", sel = null, groups = {}, elChips;
   const pattern = row(F.ctrl, "Threshold stripes");
   const count = document.createElement("select");
@@ -60,14 +61,29 @@ function build(host, opts, PH, saved) {
   pattern.append(count);
   count.addEventListener("change", () => {
     if (sel !== "thresh") return;
-    stripes(groups.thresh);
+    compareWidth(true);
     highlight(sel);
     describe();
   });
-  // Preserve the scale of the drawing and the focus position while comparing.
-  function stripes(group) {
+  // Compare the five widths from one fixed viewpoint. The distance
+  // scale belongs to the 150 ft example, restored on leaving this view.
+  function compareWidth(active) {
+    measure.replaceChildren();
+    const feet=active?layouts.find(([id])=>id===count.value)[1]:150;
+    const scale=(feet??150)/150;
+    pavement.setAttribute("transform",`translate(0 ${CY}) scale(1 ${scale}) translate(0 -${CY})`);
+    if(groups.thresh)stripes(groups.thresh,active?count.value:"12");
+    if(!active)return;
+    const h=HW*scale;
+    const lines=`M276 ${CY-h}H352M276 ${CY+h}H352M296 ${CY-h}v${h*2}`;
+    s("path",{d:lines,stroke:"#08121b","stroke-width":10,fill:"none"},measure);
+    s("path",{d:lines,stroke:ACC,"stroke-width":4,fill:"none"},measure);
+    s("rect",{x:40,y:CY-40,width:220,height:80,rx:10,fill:"#091423",stroke:ACC,"stroke-width":3},measure);
+    T(measure,150,CY+15,feet?feet+" ft":"? ft",{size:48,anchor:"middle",op:1,weight:600,sans:true,fill:ACC});
+  }
+  function stripes(group,id="12") {
     group.replaceChildren();
-    const n = count.value === "fixed" ? 4 : Number(count.value) / 2;
+    const n = id === "fixed" ? 4 : Number(id) / 2;
     const step = (HW - 20) / n, width = step * .56;
     for (const dir of [-1, 1]) for (let i=0; i<n; i++) {
       rect(group, fx(20), CY + dir * (14 + width / 2 + i * step) - width / 2, 150 * K, width);
@@ -78,17 +94,19 @@ function build(host, opts, PH, saved) {
     root.innerHTML = ""; groups = {}; const has = HAS[type], D = type === "disp" ? 420 : 0; // displaced: threshold moved D ft
     const start = type === "disp" ? fx(-D) : X0;
     const key = s("g", { class: "plan-key", "pointer-events": "none" }, root);
-    s("rect", { x: start, y: CY - HW, width: 1590 - start, height: HW * 2, fill: "#344459", stroke: FAINT2, "stroke-width": 2 }, root);
+    pavement=s("g",{class:"paint-pavement"},root);
+    s("rect", { x: start, y: CY - HW, width: 1590 - start, height: HW * 2, fill: "#344459", stroke: FAINT2, "stroke-width": 2 }, pavement);
+    measure=s("g",{class:"paint-measure","pointer-events":"none"},root);
     // Keep the trainer, pavement and station marks in a single coordinate
     // system. No bitmap background or animation loop.
     if (type !== "disp") {
       const guide = s("g", { "pointer-events": "none" }, key);
       s("path", {d:"M22 360H61 M235 360H319m-20 -14 20 14 -20 14",stroke:ACC,fill:"none","stroke-width":PH?7:4,"stroke-dasharray":"30 8"}, guide);
-      guide.insertAdjacentHTML("beforeend",overhead(145,360,224,90));
+      guide.insertAdjacentHTML("beforeend",overhead(145,360,224,90).repeat(3));
     }
     T(key, 42, 183, "Approach →", { size: PH ? 50 : 25, op: .95, fill:ACC });
     T(key, 1552, 183, PH?"Runway 9":"Runway 9 continues →", { size: PH ? 50 : 23, anchor: "end", op: .8 });
-    const G = (k) => (groups[k] = s("g", { class: "tap", role: "button", tabindex: 0, "aria-label": INFO[k][0] }, root));
+    const G = (k) => (groups[k] = s("g", { class: "tap", role: "button", tabindex: 0, "aria-label": INFO[k][0] }, pavement));
     const thrX = X0; // landing threshold x (displaced or not, landing starts at X0)
     if (has.includes("chev")) { const g = G("chev"); s("rect", { x: 10, y: CY - HW, width: start - 10, height: HW * 2, fill: "#223143", stroke: FAINT, "stroke-width": 1.5 }, g);
       for (let i = 0; i < 3; i++) { const x = start - 182 + i * 60; s("path", { d: `M${x},${CY - HW + 10} L${x + 50},${CY} L${x},${CY + HW - 10}`, fill: "none", stroke: Y, "stroke-width": 9, "data-ink": Y }, g); }
@@ -127,7 +145,7 @@ function build(host, opts, PH, saved) {
     }
     elChips.set(null);
     for (const b of elChips.el.querySelectorAll("button")) b.hidden = !has.includes(b.dataset.v);
-    sel = null; highlight(null); if (PH) Z.reset();
+    sel = null; highlight(null); Z.reset();
     intro();
   }
   function intro() {
@@ -165,7 +183,10 @@ function build(host, opts, PH, saved) {
   }
   function pick(k) {
     sel = k === sel ? null : k;
-    if (PH) sel ? zoomTo(sel) : Z.reset();
+    compareWidth(sel==="thresh");
+    if(sel==="thresh") Z.to([540,CY,1080]);
+    else if(PH&&sel) zoomTo(sel);
+    else if(Z.zoomed) Z.reset();
     elChips.set(sel);
     highlight(sel);
     if (sel) describe();
@@ -175,9 +196,10 @@ function build(host, opts, PH, saved) {
     pattern.hidden = sel !== "thresh";
     if (sel === "thresh") {
       const [id, meaning] = layouts.find(([n]) => n === count.value);
-      F.caption("Threshold · start of landing distance", id === "fixed" ? "8 stripes · width unknown" : `${id} stripes · ${meaning}`);
+      F.caption("Threshold · start of landing distance", id === "fixed" ? "8 stripes · width unknown" : `${id} stripes · ${meaning} ft`);
     } else F.caption(INFO[sel][0], INFO[sel][1]);
-    F.explain(INFO[sel][2]);
+    F.explain(sel==="thresh"&&count.value==="fixed"?
+      'Count four stripes per side. On a fixed pattern, eight stripes can appear on a wider runway too. Compare it with <b>8 · Width coded</b>, then confirm the width in the airport data. <span class="src">AIM 2-3-3</span>':INFO[sel][2]);
   }
   const types = row(F.ctrl);
   types.classList.add("plan-types");

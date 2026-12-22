@@ -1,5 +1,6 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
+import {paintNumber} from "./number-paint.js?v=c7741bf882";
 import {flatDetail} from "./wheel-detail.js?v=c7741bf882";
 import {shortFinal} from "./runway-view.js?v=c7741bf882";
 import {routeOptions} from "./route-options.js?v=c7741bf882";
@@ -680,13 +681,25 @@ const charts = {
       times(3,j=>line(`M${89+j*7} ${55-j*3}q${4+j*3} -8 0 ${-16-j*4}`,cyan,1.35))+
       label(65,137,d?"Tower":"Approach",soft,12.4);
   },
-  threshold(i) {
-    return rect(12,51,276,50,"#344458",3)+line("M12 55H288M12 97H288",ink,1.8)+
-      times(4,k=>line(`M${18+21*k} 76h16m-7-5l7 5l-7 5`,ink,1.45))+
-      line("M107 53V99",ink,4)+times(6,k=>rect(114,58+6*k,22,4,ink,0))+
-      line("M156 77H281",ink,2,"12 10")+line("M144 75v5",ink,2)+
-      ruler(12,107,15,"Displaced")+ruler(107,288,15,"Beyond threshold")+
-      arrow(i?259:33,124,i?44:266,124)+label(150,143,i?"Landing from right":"Landing from left",pale,12);
+  threshold(i,state,reveal) {
+    // One piece of pavement, seen from above. Only the aircraft reverses.
+    // The arrowheads at the white bar have no shafts (AIM Fig 2-3-4).
+    const color=i?cyan:risk;
+    const paint=rect(12,53,276,48,"#344458",0)+
+      line("M12 55H288M12 99H288",ink,1.5)+
+      times(2,k=>line(`M${19+34*k} 77h23m-9-5l9 5l-9 5`,ink,1.65))+
+      times(3,k=>line(`M88 ${59+14*k}l9 4l-9 4`,ink,1.65))+
+      line("M107 53V101",ink,4)+
+      times(8,k=>rect(114,58+k*4.65+(k>=4?2.7:0),25,2.6,ink,0))+
+      paintNumber(9,144,77,90,.32,ink)+line("M174 77H284",ink,1.65,"16 10");
+    const guide=reveal?
+      line("M12 49H105",color,3)+line("M12 45V51M105 45V51",color,1.4)+
+      rect(13,11,127,25,bg,4,color)+label(76,28,i?"Rollout OK":"No touchdown",color,13)+
+      line("M59 36V47",color,1.25)+line("M107 53L131 43H168",ink,1.1)+
+      label(208,38,"Threshold bar",ink,13):ruler(12,107,15,"Displaced")+ruler(107,288,15,"Beyond threshold");
+    const course=i?arrow(235,115,22,115):arrow(65,115,279,115);
+    return paint+guide+course+taxiTrainer(i?263:37,124,48,i?-90:90)+
+      label(150,138,i?"Landing on 27":"Landing on 9",pale,13.2);
   },
   battery(i,v) {
     const {rpm,volts,amps,alternator:source}=v, low=volts<24.5;

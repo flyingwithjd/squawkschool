@@ -46,6 +46,18 @@ await diagramTest(async({open,press,p,fit})=>{
     const color=["chev","demarc"].includes(id)?"#f2cf60":"#e2ebf5";
     assert.ok(await active.locator(`[stroke="${color}"],[fill="${color}"]`).count()>0);
     assert.equal(await panel.locator(".paint-box").count(),1);
+    if(id==="thresh"){
+      let unit;
+      for(const [n,width] of [["4",60],["6",75],["8",100],["12",150],["16",200],["fixed",null]]){
+        await panel.locator("select").selectOption(n);
+        assert.equal(await active.locator("rect").count(),width?Number(n):8);
+        assert.equal(await panel.locator(".paint-measure").textContent(),(width??"?")+" ft");
+        const runway=await panel.locator(".paint-pavement > rect").first().boundingBox();
+        unit??=runway.height/width;
+        assert.ok(Math.abs(runway.height-unit*(width??150))<1,n+" changed scale");
+        await fit(panel);
+      }
+    }else assert.equal(await panel.locator(".paint-measure text").count(),0);
   }
   await press(p.locator(".switch-lesson-view button").nth(1));
   const f=p.locator("figure.final-view");
