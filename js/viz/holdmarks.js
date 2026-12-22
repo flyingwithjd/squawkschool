@@ -20,7 +20,7 @@ const INFO = {
   road: ["Vehicle road","Look for service vehicles","White edges or a zipper pattern outline vehicle routes across the apron. A dashed white line can separate lanes. Check for vehicles on both sides."],
 };
 // Zoom boxes [centerX, centerY, width] (16:9): each fills the picture with that marking and its nearby labels.
-const BOX = {center:[752,698,540],enh:[TX,376,344],hold:[TX,313,416],ils:[TX,607,350],twy:[633,700,370],edge:[TX+10,414,355],edged:[TX-42,495,340],nmb:[850,730,414],sps:[TX,413,238],road:[1324,743,480]};
+const BOX = {center:[752,698,540],enh:[TX-30,376,344],hold:[TX-43,318,453],ils:[TX,607,350],twy:[633,700,370],edge:[TX+26,450,351],edged:[TX-58,485,357],nmb:[850,730,414],sps:[TX,418,207],road:[1324,743,480]};
 const WALK = [TX,HOLD+11,462];
 export function mount(host,opts={}) {
   const edges=opts.start==="edged";
@@ -44,15 +44,20 @@ export function mount(host,opts={}) {
   s("rect", { x: 560, y: 440, width: TX - TW - 560, height: 110, ...pavement }, g);
   s("rect", { x: 100, y: 660, width: TX - TW - 100, height: 80, ...pavement }, g);
   s("rect", { x: TX + TW, y: 560, width: 700, height: 340, ...pavement }, g);
+  // A paved shoulder on the east side contrasts with the opening on the west.
+  const shoulder=s("g",{"pointer-events":"none"},g);
+  shoulder.innerHTML=box(846,250,180,310,"#1c2b39",FAINT)+
+    many(5,i=>line(847,300+i*57,1026,300+i*57,FAINT,1));
   const details=s("g",{"pointer-events":"none"},g);
   details.innerHTML=path("M688 250Q754 250 754 310V250H688 M910 250Q846 250 846 310V250H910","none",0,pavement.fill)+
     path("M706 660Q754 660 754 617V790Q754 740 706 740H754V660Z","none",0,pavement.fill)+
     path("M20 98H1580M20 242H697M904 242H1580",INK,3)+line(697,242,904,242,INK,3,"18 13")+
     path("M800 268Q800 170 705 170M800 268Q800 170 895 170M630 700H715Q800 700 800 623M715 700Q800 700 800 798",Y,4)+
     line(100,660,581,660,Y,2.6)+line(100,666,581,666,Y,2.6)+
-    group(box(-71,-16,141,32,"#181d21",steel,2)+box(-70,-15,31,30,shadow,Y,2)+tag(-55,10,"A",Y,"middle",27)+
-      box(-38,-15,107,30,"#ad352f",INK,1)+tag(15,9,"9–27",ink,"middle",27),665,315)+
+    '<g class="hold-sign">'+group(box(-71,-16,141,32,"#181d21",steel,2)+box(-70,-15,31,30,shadow,Y,2)+tag(-55,10,"A",Y,"middle",27)+
+      box(-38,-15,107,30,"#ad352f",INK,1)+tag(15,9,"9–27",ink,"middle",27),665,315)+'</g>'+
     many(3,i=>group(box(-59,-27,118,54,"#112738",edge,1)+path("M-59 0H59",steel,2),313+i*131,838));
+  const sign=details.querySelector('.hold-sign');
   g.append(key);
   label(44, 64, "Runway 9–27");
   label(560, 336, "Hold short", "end");
@@ -71,8 +76,8 @@ export function mount(host,opts={}) {
   p = mk("edge"); for (const dx of [0, 7]) { L(p, TX + TW - dx, RY + RH, TX + TW - dx, 560, null, 2.5); L(p, TX - TW + dx, RY + RH, TX - TW + dx, 440, null, 2.5); L(p, TX - TW + dx, 550, TX - TW + dx, 660, null, 2.5); } hit(p, TX + TW - 16, 300, 26, 250);
   p = mk("edged"); for (const dx of [0, 7]) L(p, TX - TW + dx, 440, TX - TW + dx, 550, "10 8", 2.5); hit(p, TX - TW - 12, 440, 26, 110);
   p = mk("nmb"); L(p, TX + TW + 12, 560, TX + TW + 12, 900, null, 3); L(p, TX + TW + 4, 560, TX + TW + 4, 900, "10 8", 3); hit(p, TX + TW - 4, 600, 30, 300);
-  p = mk("sps"); s("rect", { x: TX - 44, y: HOLD + 62, width: 27, height: 46, fill: "#b53435", stroke: "none" }, p); s("rect", { x: TX + 17, y: HOLD + 62, width: 27, height: 46, fill: "rgba(20,20,20,1)", stroke: Y, "stroke-width": 2 }, p);
-  T(p, TX - 30, HOLD + 89, "9-27", { anchor: "middle", size: 10, op: 1, sans: true, weight: 700 }); T(p, TX + 30, HOLD + 92, "A", { anchor: "middle", size: 20, op: 0.9, fill: "#e8c547", sans: true, weight: 700 });
+  p = mk("sps"); s("rect", { x: TX - 37, y: HOLD + 64, width: 22, height: 40, fill: "#b53435", stroke: "none" }, p); s("rect", { x: TX + 15, y: HOLD + 64, width: 22, height: 40, fill: "rgba(20,20,20,1)", stroke: Y, "stroke-width": 2 }, p);
+  T(p, TX - 26, HOLD + 87, "9-27", { anchor: "middle", size: 8.5, op: 1, sans: true, weight: 700 }); T(p, TX + 26, HOLD + 91, "A", { anchor: "middle", size: 20, op: 0.9, fill: "#e8c547", sans: true, weight: 700 });
   p=mk("road");
   p.innerHTML=many(2,i=>line(1233+i*9,560+18*i,1233+i*9,900,INK,6,"18 18"))+line(1291,560,1291,900,INK,4,"18 12")+
     many(2,i=>line(1340+i*9,560+18*i,1340+i*9,900,INK,6,"18 18"))+
@@ -86,6 +91,8 @@ export function mount(host,opts={}) {
     el.classList.toggle("mark-zoom",z);
     back.classList.toggle("show",z);
     back.tabIndex=z?0:-1;
+    // Offscreen markings must not intercept keyboard focus during a close-up.
+    for(const [k,gg] of Object.entries(G))gg.setAttribute("tabindex",!z||k===focus?"0":"-1");
   }});
   for(const [k,gg] of Object.entries(G)){
     gg.addEventListener("click",()=>pick(k));
@@ -110,7 +117,10 @@ export function mount(host,opts={}) {
       gg.classList.toggle("hl",k===(W[focus]?"hold":focus));
     }
     plane.style.display=focus&&!W[focus]?"none":"";
-    G.sps.style.display=W[focus]?"none":"";
+    // Crop on whole signs. An orphaned runway number beside a detail
+    // of a different marking is easy to mistake for its label.
+    sign.style.display=!focus||W[focus]||focus==="hold"?"":"none";
+    G.sps.style.display=!focus||["enh","edge","edged","sps"].includes(focus)?"":"none";
   }
   function full(){
     mark(null);
@@ -127,7 +137,10 @@ export function mount(host,opts={}) {
     Z.to(BOX[k]);
     const [name,headline,why]=INFO[k];
     const [x,y,w]=BOX[k],z=w/360;
-    cue.innerHTML=group(box(0,0,139,24,shadow,gold,3)+tag(69,17,name,gold,"middle",14),x-w*.476,y-w*.26,0,z);
+    const badge=(a,b,text,c=gold)=>group(box(-68,-12,136,24,shadow,c,3)+tag(0,5,text,c,"middle",14),a,b,0,z);
+    cue.innerHTML=badge(x-w*.284,y-w*.222,name);
+    if(k==="edged")cue.innerHTML+=badge(657,496,"Run-up area",ink);
+    if(k==="edge")cue.innerHTML+=badge(924,414,"Shoulder",ink);
     F.caption(name,headline);
     F.explain(why);
   }

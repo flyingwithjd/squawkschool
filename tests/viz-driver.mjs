@@ -66,7 +66,7 @@ export async function diagramTest(fn,{widths="320,390,768,1366",prepare}={}){
           };
           for(const svg of r.querySelectorAll("svg")){
             const plot=rect(svg);
-            const texts=[...svg.querySelectorAll("text")].filter(t=>t.textContent.trim()&&rect(t).width&&getComputedStyle(t).opacity!=="0");
+            const texts=[...svg.querySelectorAll("text")].filter(t=>t.textContent.trim()&&rect(t).width&&getComputedStyle(t).opacity!=="0"&&getComputedStyle(t).visibility!=="hidden");
             for(const [i,el] of texts.entries()){
               const b=rect(el);
               if(b.top<plot.top-1||b.bottom>plot.bottom+1||b.left<plot.left-1||b.right>plot.right+1)err.push("clipped "+el.textContent);

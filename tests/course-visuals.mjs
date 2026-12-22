@@ -1,6 +1,8 @@
 // Serve the site, then run with NODE_PATH pointing to playwright-core.
 // SHOTS=/tmp/course captures one stage per visualization family. ALL_SHOTS=1
 // captures every occurrence. Set WIDTH to audit another responsive layout.
+// FULL_SHOTS includes the controls and explanation. REPORT links each
+// photo to a reading and pane, even if an earlier mount failed.
 import {createRequire} from "node:module";
 import {mkdirSync,appendFileSync,writeFileSync} from "node:fs";
 import {LESSONS} from "../data/index.js";
@@ -64,7 +66,7 @@ try{
     // Bound the history rate per tab on WebKit. Trail tests keep one tab.
     if(process.env.WEBKIT && n && n%40===0){await page.close();page=await fresh();}
     ++n;messages.length=0;
-    const problems=[];
+    const problems=[], pictures=[];
     try{
       await page.evaluate(hash=>{location.hash=hash},entry.route);
       await page.waitForFunction(({title,viz})=>{
@@ -77,6 +79,11 @@ try{
       problems.push(...await page.evaluate(({viz,cue,answer})=>{
         const issues=[], sec=document.querySelector(".sec");
         const ask=sec.querySelector(".study-ask"), pager=sec.querySelector(".secnav");
+        if(viz.length>1){
+          const names=[...sec.querySelectorAll(".switch-lesson-view button")].map(b=>b.textContent.trim());
+          if(new Set(names).size!==viz.length||names.some(name=>!name||/^View \d+$/.test(name)))
+            issues.push("give each illustration a distinct name");
+        }
         const flow=sec.querySelector(".study-flow");
         if (!flow || !pager || !flow.querySelector(".prose")) issues.push("missing reading or pager");
         if (viz.includes("scenario")) {
@@ -135,8 +142,13 @@ try{
           if(out&&(first||process.env.ALL_SHOTS)){
             const stage=viz.locator(".stage").first();
             await page.waitForTimeout(155);
-            const target=await stage.count()?stage:viz;
-            await target.screenshot({path:out+"/"+String(count).padStart(3,"0")+"-"+type+".jpg",quality:80,timeout:4000});
+            const target=!process.env.FULL_SHOTS&&await stage.count()?stage:viz;
+            const file=String(count).padStart(3,"0")+"-"+type+".jpg";
+            // The reader toolbar can float over an element while Playwright
+            // scrolls to a tall figure. Suppress it only for this capture.
+            await target.screenshot({path:out+"/"+file,quality:88,timeout:5100,
+              style:".reader > .prog { visibility:hidden !important }"});
+            pictures.push({file,pane:i+1});
           }
         }
         problems.push(...await page.evaluate(()=>{
@@ -224,7 +236,7 @@ try{
       }
     }catch(e){messages.push(e.message.split("\n")[0])}
     if(messages.length||problems.length)console.log(entry.name,...messages,...problems);
-    if(report)appendFileSync(report,JSON.stringify({...entry,problems,errors:messages})+"\n");
+    if(report)appendFileSync(report,JSON.stringify({...entry,pictures,problems,errors:messages})+"\n");
     if(messages.length)errors++;
     if(problems.length)flags++;
     if(n%50===0)console.log(n,"sections",count,"visuals");
