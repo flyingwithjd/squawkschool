@@ -35,6 +35,19 @@ try {
       const issues=[];
       let total=0;
       const $=s=>host.querySelector(s), $$=s=>[...host.querySelectorAll(s)];
+      function checkLabels(svg,issue){
+        if (/NaN|Infinity|undefined/.test(svg.innerHTML)) issue("invalid drawing value");
+        const r=svg.getBoundingClientRect(), boxes=[];
+        for(const t of $$("svg text")) {
+          const label=t.textContent, a=t.getBoundingClientRect();
+          if(a.left<r.left-1||a.top<r.top-1||a.right>r.right+1||a.bottom>r.bottom+1) issue("outside",label);
+          for (const [other,b] of boxes) {
+            const dx=Math.min(a.right,b.right)-Math.max(a.left,b.left), dy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+            if (dx>1.6 && dy>1.6) issue("overlap",label,other);
+          }
+          boxes.push([label,a]);
+        }
+      }
       for (const [key,v] of Object.entries(CASES)) {
         host.replaceChildren();
         const view=mount(host,{example:key});
@@ -48,6 +61,7 @@ try {
           const why=$(".worked-reason"), toggle=$(".worked-toggle");
           if(why.getBoundingClientRect().height>0) issue("answer visible before toggle");
           const preview=$(".worked-art svg");
+          checkLabels(preview,issue);
           if(preview.getAttribute("aria-label")!==s.alt)issue("wrong prompt image");
           const before=preview.innerHTML;
           if(key==="ap5/rwy"){
@@ -60,24 +74,15 @@ try {
               }else if(x<=150||j&&centers[j-1][1]<=y)issue("entrance lights must lie along the centerline");
             }
           }
-          if(["gl8/atcwx","gl9/gear","gl9/systems","gl11/course","gl11/presolo","gl14/fp","gl14/gps","gl14/lost","gl15/prep","gl18/what","gl18/how","ap1/prep","ap2/disp","ap3/hs","fl1/taxi","gl4/incursion","ap5/rwy","ap7/twr","wx3/mech","wx3/shear","rc1/tech","rg1/solo","rg2/pic","rg2/insp","rg3/fuel","rg3/alc","em2/chg"].includes(key)&&!s.afterAlt)issue("missing comparison after reveal");
+          if(!s.afterAlt || s.afterAlt===s.alt) issue("missing comparison after reveal");
           toggle.click();
           if(!why.getBoundingClientRect().height || $(".worked-reason p").textContent!==s.why || toggle.getAttribute("aria-expanded")!=="true") issue("wrong reasoning");
           if($(".worked-ref").href!==new URL((s.source||v.source)[1]).href) issue("source");
           const svg=$("svg");
           if(getComputedStyle(svg).overflow==="visible") issue("illustration can obscure the controls");
-          if(svg.getAttribute("aria-label")!==(s.afterAlt||s.alt)) issue("missing alt");
-          if(s.afterAlt&&svg.innerHTML===before)issue("missing change in illustration");
-          const r=svg.getBoundingClientRect(), boxes=[];
-          for(const t of $$("svg text")) {
-            const label=t.textContent, a=t.getBoundingClientRect();
-            if(a.left<r.left-1||a.top<r.top-1||a.right>r.right+1||a.bottom>r.bottom+1) issue("outside",label);
-            for (const [other,b] of boxes) {
-              const dx=Math.min(a.right,b.right)-Math.max(a.left,b.left), dy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
-              if (dx>1.6 && dy>1.6) issue("overlap",label,other);
-            }
-            boxes.push([label,a]);
-          }
+          if(svg.getAttribute("aria-label")!==s.afterAlt) issue("missing alt");
+          if(svg.innerHTML===before)issue("missing change in illustration");
+          checkLabels(svg,issue);
           for(const e of [host,...$$("button,.worked-example,.worked-actions,.worked-ref")]) {
             if(e.scrollWidth>e.clientWidth+1) issue("overflow",e.className,e.scrollWidth-e.clientWidth);
           }

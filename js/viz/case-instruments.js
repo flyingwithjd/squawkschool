@@ -145,13 +145,19 @@ function verticalDial(fpm){
   })+label(-4,-21,"UP",dim,"middle",9)+label(-9,23,"DOWN",dim,"middle",9)+
     label(18,17,"×100",dim,"middle",9);
 }
-export function pressurePanel(index,diagnose=false){
+export function pressurePanel(index,diagnose=false,trace=false){
   const k=index===2?72:85,h=index===1?3100:3000,v=index===1?500:0;
   const title=diagnose?"Climb · field at 3,000 ft":["Level · clear","Climb · clear","Climb · static blocked"][index];
-  return label(150,14,title,ink,"middle",13)+
+  const pipe=index===2?red:blue;
+  return (trace?
+    label(28,14,"Pitot",gold,"middle",12.8)+path("M28 18V37",gold,1.65)+
+    label(150,14,["Static pressure","Static falling","Static blocked"][index],pipe,"middle",12.8)+
+    path("M52 36V25H248V36M150 17V36",pipe,1.6)+
+    (index===2?dot(150,23,6,shadow,red,1.5)+path("M147 20L153 26M153 20L147 26",red,1.75):dot(150,25,2.7,pipe)):
+    label(150,14,title,ink,"middle",13))+
     [speedDial(false,k),altitudeDial(h),verticalDial(v)].map((face,i)=>{
       const x=52+i*98;
-      return group(bezel+face,x,67,0,.61)+label(x,120,["ASI","ALT","VSI"][i],dim,"middle",12)+
+      return group(bezel+face,x,trace?71:67,0,trace?.52:.61)+label(x,120,["ASI","ALT","VSI"][i],trace?pipe:dim,"middle",12)+
         label(x,141,[k+" kt",h.toLocaleString("en-US")+" ft",(v?"+500":"0")+" fpm"][i],gold,"middle",14);
     }).join("");
 }

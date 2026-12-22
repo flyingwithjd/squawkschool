@@ -961,7 +961,7 @@ const charts = {
       rect(179,110,69,24,"#10292e",3,dim)+label(213,127,"COM 1",cyan,13)+
       times(4,j=>line(`M${256+7*j} 128v-${4+j*4}`,cyan,3.8));
   },
-  dial(i) { return pressurePanel(i); },
+  dial(i,_,reveal) { return pressurePanel(i,false,reveal); },
   night(i,state,reveal) {
     if(i===0){
       // The same pigments and routes under two different map lights.
@@ -1330,7 +1330,7 @@ const charts = {
         rect(i?38:93,122,144,23,bg,4,dim)+label(i?110:165,138,i?"200 ft AGL":"2,000 ft AGL",i?risk:gold,13.6):
         label(291,141,"ft MSL",soft,11.8,"end"));
   },
-  airVsGround(i,{cas,tas,gs,pa,oat,slowing,headwind}) {
+  airVsGround(i,{cas,tas,gs,pa,oat,slowing,headwind},reveal) {
     // 3 units per kt on the tape. The TAS and GS arrows use a separate
     // common scale so the headwind removes exactly its length from GS.
     const y=k=>73+(90-k)*3, x=k=>182+k*1.08;
@@ -1345,8 +1345,15 @@ const charts = {
       (slowing?line(`M56 73H66V${y(84)}H59`,"#141926",5)+line(`M56 73H66V${y(84)}H59`,"#ff7afb",3):"");
     return tape+
       label(88,17,pa?"Pressure alt 6,000 ft":"Pressure alt 0 ft",soft,12.2,"start")+label(292,17,"+"+oat+" °C",soft,12.5,"end")+
-      rect(86,27,210,41,"#15273a",5)+aircraft(134,47,86)+
-      (headwind?arrow(280,48,200,48,cyan,1.75)+label(240,41,"20 kt",cyan,13):label(237,52,"Calm",soft,13))+
+      rect(86,27,210,41,"#15273a",5)+
+      (reveal?
+        label(191,53,slowing?"Now 90 · in 6 s, 84":headwind?"25 NM in 20 min":pa?"Thinner air · TAS ↑":"POH · 90 IAS → 87 CAS",pale,13.2)+
+        (slowing?line("M68 91L78 91V50H86","#ff7afb",1.45)+dot(66,91,3,"#ff7afb",bg):
+          headwind?line(`M${x(gs)} 117v7m0 -4H${x(tas)}m0 -4v7`,risk,1.6)+label(234,124,"−20",risk,12.5):
+          pa?line(`M${x(cas)} 95V141`,soft,1.5,"2 2")+rect(x(cas),95,x(tas)-x(cas),46,gold+"33",1):
+          line("M56 73H80V47H88",pale,1.3)):
+        aircraft(134,47,86)+
+        (headwind?arrow(280,48,200,48,cyan,1.75)+label(240,41,"20 kt",cyan,13):label(237,52,"Calm",soft,13)))+
       label(88,87,"CAS",soft,13,"start")+label(166,87,cas+" kt",ink,14,"end")+
       label(182,87,"POH · flaps up",soft,12,"start")+
       line(`M${x(tas)} 101V138`,dim,1,"3 3")+
@@ -1358,7 +1365,7 @@ const charts = {
   },
   lighting: runwayOutage,
   windLayer(i,_,reveal) {
-    // Both arrows are drawn on the right. Their lengths use 3 SVG
+    // Both wind arrows start at the same x and use 3 SVG
     // units per knot. Only the two endpoint winds are known from the TAF.
     const airport=at(0,0,0,5/6,ridges(143,19))+
       hangar(261,119,.68)+pine(288,119,.62)+pine(294,119,.45)+
@@ -1492,13 +1499,16 @@ const charts = {
       line(i?"M228 61L262 43H279":"M228 88L262 103H279",c,1.2)+dot(228,i?61:88,2.4,c)+
       label(150,134,i?"Spar needs replacement":"Scorched lining only",c,14);
   },
-  ruleSource(i) {
+  ruleSource(i,_,reveal) {
     if(i===0)return ridges(145,30)+
       times(13,n=>pine(6+n*6,145,.42+n%4*.11))+
       line("M10 33H295",soft,1.1,"5 4")+label(12,23,"10,000 ft MSL",soft,13,"start")+
       label(288,23,"Class E",cyan,14,"end")+cumulus(250,64,.71)+
       aircraft(78,77,116)+line("M141 77H261M141 71V83M261 71V83",gold,1.5)+
-      label(201,95,"4 SM visibility",gold,13)+label(78,112,"8,500 ft MSL",ink,13.5);
+      label(201,95,"4 SM visibility",gold,13)+label(78,112,"8,500 ft MSL",ink,13.5)+
+      (reveal?line("M141 68H231M141 64V72M231 64V72",cyan,1.6)+
+        rect(96,38,132,24,bg,4,dim)+label(162,54,"3 SM minimum",cyan,13):
+        "");
     if(i===1)return rect(11,19,99,110,navy,8,dim)+rect(211,3,46,143,"#263a50",0,soft)+
       line("M234 40V144",ink,1.55,"9 7")+label(234,30,"18",ink,20)+
       line("M76 38H210M76 113H210","#263a50",19)+
@@ -1507,11 +1517,14 @@ const charts = {
       label(139,21,"Alpha",gold,14)+label(139,139,"Bravo",gold,14)+
       times(2,j=>at(17,24+j*78,0,.85,hangar(0,16)))+overhead(65,76,59,90)+
       rect(107,58,90,34,bg,6,dim)+
-      times(22,j=>{const y=j>7&&j<14?1:Math.abs(Math.sin(j*2.3)*10)+1;return line(`M${114+3.6*j} ${75-y}v${2*y}`,j>7&&j<14?risk:cyan,1.7);});
+      (reveal?dot(65,76,34,"none",gold,1.6)+line("M99 76H107",gold,1.6)+label(152,80,"Say again",gold,13.4):
+        times(22,j=>{const y=j>7&&j<14?1:Math.abs(Math.sin(j*2.3)*10)+1;return line(`M${114+3.6*j} ${75-y}v${2*y}`,j>7&&j<14?risk:cyan,1.7);}));
     const now=36+228*17/31;
     return times(19,j=>rect(0,j*3.5,300,3.6,`rgba(255,157,93,${j*j/870})`,0))+
       halo(36,60,36)+dot(36,60,11,pale)+ridges(78,18)+aircraft(now,39,96,3)+
       line("M36 87H264",soft,1.5)+times(32,j=>line(`M${36+j*228/31} 84v6`,dim,.8))+
+      (reveal?line(`M${now} 80V73H264V80`,cyan,1.75)+
+        rect(193,42,97,23,bg,4,dim)+label(241,58,"14 min left",cyan,12.5):"")+
       line(`M${now} 56V110`,gold,1.3,"3 2")+dot(now,87,4,gold)+
       dot(36,87,3,ink)+dot(264,87,3,ink)+
       label(36,111,"20:12")+label(36,130,"Sunset",soft)+label(now,125,"20:29",gold,16)+

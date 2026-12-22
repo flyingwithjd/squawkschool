@@ -28,7 +28,11 @@ function compareSpeed(name,pa,headwind,slowing,cue,ask,why) {
   const tas=Math.round(cas/Math.pow(1-6.87535e-6*pa,2.12794)); // low-speed ISA
   const gs=tas-headwind;
   const alt=`90 knots indicated, ${cas} calibrated. Pressure altitude ${pa} ft at ${oat} degrees Celsius. About ${tas} knots true. A ${headwind}-knot headwind component gives ${gs} knots over the ground.${slowing?" The magenta trend ends at 84 knots.":""}`;
-  return {...scene(name,alt,cue,ask,why),cas,tas,gs,pa,oat,headwind,slowing};
+  const detail=slowing?"The tape still reads 90 knots now, above the white arc. The six-second projection is 84 knots.":
+    headwind?`At ${tas} knots true, a ${headwind}-knot headwind leaves ${gs} knots over the ground. Travel time for 25 nautical miles is 20 minutes.`:
+    pa?`The calibrated speed stays at ${cas} knots. In the thinner air both true and ground speed increase to ${tas} knots.`:
+    `The handbook correction takes 90 knots indicated to ${cas} knots calibrated. True and ground speed also read ${gs} knots in this example.`;
+  return {...scene(name,alt,cue,ask,why,detail),cas,tas,gs,pa,oat,headwind,slowing};
 }
 
 // Both directions use the same magnetic reference. Headings here are exact.
@@ -443,13 +447,16 @@ export const CASES = {
   "gl13/vsi": example("What do three instruments share?", "dial", phak(8),
     scene("Level", "In level flight with clear pressure sources, airspeed 85 knots, altitude 3,000 feet, vertical speed zero.", "These are simplified indications. Hold a steady airspeed and compare what each one measures.",
       "Which of these instruments uses static pressure?",
-      "All three. The altimeter and vertical speed indicator use static pressure. The airspeed indicator compares total pressure from the pitot tube with static pressure."),
+      "All three. The altimeter and vertical speed indicator use static pressure. The airspeed indicator compares total pressure from the pitot tube with static pressure.",
+      "The blue static line feeds airspeed, altitude and vertical speed. Only airspeed has a second line from the pitot tube."),
     scene("Climb", "In a steady climb with both sources clear, airspeed 85 knots, altitude 3,100 feet, vertical speed plus 500 feet per minute.", "A steady climb takes you 100 feet higher. Give the instruments time to settle.",
       "Why can the airspeed stay the same while the other two readings change?",
-      "The airspeed indicator measures a difference. At this speed total pressure and static pressure fall together, so that difference holds steady. The other two instruments respond to the fall in static pressure."),
+      "The airspeed indicator measures a difference. At this speed total pressure and static pressure fall together, so that difference holds steady. The other two instruments respond to the fall in static pressure.",
+      "Static pressure drops during the climb. The panel indicates 3,100 feet and plus 500 feet per minute. The total and static pressures drop together so the airspeed remains at 85 knots."),
     scene("Blocked", "Same climb with a blocked static source. The panel reads 72 knots, 3,000 feet and zero vertical speed.", "Repeat the climb to 3,100 feet. The static line blocks at 3,000 feet. The pitot tube stays clear and a working airspeed indicator would still show 85 knots. Readings are illustrative.",
       "Could ordinary VSI lag explain this whole panel?",
-      "No. Lag can delay the VSI, but the altimeter should have moved. The trapped static pressure keeps the altimeter at 3,000 feet. It also leaves too little pressure difference across the airspeed diaphragm. Fly by reliable cues and use the aircraft checklist.")),
+      "No. Lag can delay the VSI, but the altimeter should have moved. The trapped static pressure keeps the altimeter at 3,000 feet. It also leaves too little pressure difference across the airspeed diaphragm. Fly by reliable cues and use the aircraft checklist.",
+      "A blockage traps pressure in the shared static line. Above that altitude the airspeed reads low, the altimeter is stuck at 3,000 feet and the vertical speed shows zero.")),
   "gl14/fp": example("Follow a VFR flight plan", "vfrStatus", aim(5,1),
     record("Departing", "VFR · Filed", [["Airborne","15:40Z"],["Radar","Identified"],["Plan","Proposed"]], "You filed for a domestic flight without automatic activation. Departure has you on radar and provides flight following.",
       "Has the search and rescue clock started?",
@@ -657,13 +664,16 @@ export const CASES = {
   "gl19/what": example("Over the river crossing", "route", phak(16),
     scene("Airport A", "The airplane is over the river and road crossing. The shortest line from here goes northwest across a ridge to A. The destination to the east is closed.", "A is closest. The ridge on the way has no elevation on this sketch.",
       "What do you need before turning toward A?",
-      "Verify terrain and obstacles on a current chart. Check cloud bases, visibility, airspace, climb capability and room to turn away. Keep a clear exit while you work. Proximity alone gives you no clearance over the ridge."),
+      "Verify terrain and obstacles on a current chart. Check cloud bases, visibility, airspace, climb capability and room to turn away. Keep a clear exit while you work. Proximity alone gives you no clearance over the ridge.",
+      "The highlighted section of the shortest path crosses the ridge. Verify the required terrain clearance and available climb performance."),
     scene("Airport B", "B lies northeast by the lake, on this side of the ridge. Its runway runs north and south.", "A lake and the north–south runway would help identify B. You haven’t checked conditions there yet.",
       "What could make B a poor choice despite the open route?",
-      "A closed runway, excessive crosswind, poor visibility or too little landing distance could rule it out. Verify the route too. A sketch can’t tell you about every obstacle, restriction or cloud."),
+      "A closed runway, excessive crosswind, poor visibility or too little landing distance could rule it out. Verify the route too. A sketch can’t tell you about every obstacle, restriction or cloud.",
+      "Runway B is highlighted. Recheck the wind, runway condition and landing distance before choosing it."),
     scene("Home", "The track back home runs west along the road, south of the ridge. Home has an east–west runway.", "You flew this way earlier. The runway at home runs east–west.",
       "Which facts from the outbound leg could already be stale?",
-      "Recheck weather, airport status, traffic and fuel. Reversing course can turn a tailwind into a headwind. Time the return using the new groundspeed, then compare what’s left on landing.")),
+      "Recheck weather, airport status, traffic and fuel. Reversing course can turn a tailwind into a headwind. Time the return using the new groundspeed, then compare what’s left on landing.",
+      "The highlighted westbound course returns to Home. Recalculate the flight time and fuel with current winds.")),
 
   "gl4/radar": example("Stay with the right controller", "handoff", aim(4,2),
     record("Handoff", "PRACTICE · COM 1", [["Active","124.60"],["Standby","125.20"],["Assigned","125.20"]], "Approach tells you to contact Center on one two five point two. You have the number in standby.",
@@ -882,16 +892,19 @@ export const CASES = {
     scene("Weather", "Cruise in Class E at 8,500 ft MSL. Flight visibility is four statute miles.",
       "Your friend remembers a five-mile visibility rule.",
       "Which row of the regulation applies here?",
-      "In §91.155, find Class E, then the row below 10,000 ft MSL. It requires 3 SM of flight visibility. Four miles meets that one test. Check cloud clearances, your own limits and the trend before deciding."),
+      "In §91.155, find Class E, then the row below 10,000 ft MSL. It requires 3 SM of flight visibility. Four miles meets that one test. Check cloud clearances, your own limits and the trend before deciding.",
+      "At 8,500 feet MSL in Class E, 4 statute miles of flight visibility is above the 3-mile requirement. Cloud clearance is a separate check."),
     { ...scene("Radio", "Parked at the ramp. Ground’s taxi route to Runway 18 breaks up. Both Alpha and Bravo lead out of parking.",
       "Static covered the taxi route. Your passenger thinks they heard Bravo.",
       "Do you roll, look it up or call Ground?",
-      "Stay put. “Ground, Skyhawk Three One Six Mike Foxtrot, say again taxi route.” Ask for immediate clarification. Look up “say again” in the Pilot/Controller Glossary later."),
+      "Stay put. “Ground, Skyhawk Three One Six Mike Foxtrot, say again taxi route.” Ask for immediate clarification. Look up “say again” in the Pilot/Controller Glossary later.",
+      "The airplane remains at the ramp. Neither Alpha nor Bravo is confirmed. Ask Ground to repeat the taxi route."),
       source:cfr("91.123") },
     { ...scene("Night", "Local sunset 20:12, end of evening civil twilight 20:43. The time is now 20:29.",
       "You want to log night time on a flight that crosses sunset.",
       "Is it night yet under the general definition?",
-      "No. Under §1.1, night begins at the end of evening civil twilight, here 20:43. Check the separate times for position lights and recent experience to carry passengers."),
+      "No. Under §1.1, night begins at the end of evening civil twilight, here 20:43. Check the separate times for position lights and recent experience to carry passengers.",
+      "The remaining span from 20:29 to 20:43 is 14 minutes. Night under the general definition begins at the end of evening civil twilight."),
       source:cfr("1.1") }),
   "gl11/course": example("One landing, three different questions", "landingTask",
     ["Airplane ACS · IV.B", FAA+"training_testing/testing/acs/private_airplane_acs_6.pdf#page=27"],
