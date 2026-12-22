@@ -121,6 +121,14 @@ group("gl3/stab", "PHAK Ch 5", [
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
   "Tactical air navigation|TACAN",
+  "Tire|tyre|tyres|main tire|main tyre|aircraft tire|airplane tire",
+  "Tread|tire tread|tyre tread|tire wear|worn tire|worn tyre|tire flat spot",
+  "Tire cords|cords|exposed cords|cords showing|tyre cords|fabric cords",
+  "Rotor|brake rotor|brake disk|brake disc",
+  "Caliper|brake caliper|brake calliper|calliper",
+  "Brake pads|brake pad|brake linings",
+  "Brake line|brake lines|brake hose|brake line fitting",
+  "Toe brakes|toe brake|wheel brakes|brakes|wheel brake",
   "Float-type carburetor|float carburetor|float type carb|float carb",
   "Pressure-type carburetor|pressure carburetor|pressure type carb",
   "Fast-moving cold front|fast cold front",

@@ -152,7 +152,7 @@ export const reasoning = {
         why: "The brake is on the inboard face, toward the cabin. Trace the amber hydraulic line to the blue caliper. The disc turns with the wheel. The caliper stays put and squeezes the pads against the disc when you press the toe brake.",
         change: "There’s a fresh wet streak at the left caliper. Could a firm right brake pedal rule out a leak on the left?",
         answer: "No. Choose Brake lines and trace the two paths. Each main brake has its own line and master cylinder. A leak on one side can leave the other working and make the airplane pull to one side. Get the leak checked before taxi.",
-        find: "main wheel brake,wheel brake location,inboard brake,brake disc,disc and caliper,brake pads,brake rotor,where are the brakes",
+        find: "main wheel brake,wheel brake location,inboard brake,brake disc,brake disk,disc and caliper,brake caliper,brake pads,brake rotor,brake line,where are the brakes",
         source: "POH 7 · AFH 2",
       },
     },
@@ -218,7 +218,7 @@ export const reasoning = {
     why: "A cut, flat spot or worn patch can sit against the pavement even if the rest of the tire looks good. Exposed fabric cords mean the tire needs attention before flight. Inspect the remaining tread using the approved procedure with your instructor.",
     change: "The tread is sound but there is a wet line near a brake fitting. Ready to taxi?",
     answer: "Stop and identify the leak. If a brake loses hydraulic pressure the airplane could pull to one side or fail to stop.",
-    find: "tire,tire tread,tire inspection,tire flat spot,exposed cords,hidden tread,contact patch,main wheel,wheel pants",
+    find: "tire,tyre,tire tread,tread inspection,tire inspection,tire flat spot,exposed cords,tire cords,hidden tread,contact patch,main wheel,wheel pants",
     source: "AFH 2",
   },
   "ground": {
