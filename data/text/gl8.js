@@ -104,8 +104,16 @@ export const reasoning = {
     find: "METAR color code, flight category chart, green VFR, marginal VFR, IFR LIFR, BKN, FEW SCT, weather minimums",
     source: "AWH 3.4.2.14 · 14 CFR 91.155",
   },
+  "atcwx/2": {
+    question: "With heavy rain nearby, switch the far storm off and on. What changes on radar?",
+    why: "The near downpour absorbs and scatters energy. Too little gets through to the far storm and back to the receiver. Two very different skies can produce one radar picture.",
+    change: "Put the far storm back and change the near rain to light. What would make the second echo appear without a new storm forming?",
+    answer: "Light rain lets more energy pass each way. The second storm was there the whole time. Keep a wide margin around storms even when a display looks blank behind them.",
+    find: "attenuation, radar shadow, blocked radar beam, radar blind spot, airborne weather radar, storms hidden by heavy rain",
+    source: "AWH 15.2.5, 22.8.1",
+  },
   "atcwx": {
-    question: "A controller sees no heavy precipitation. Can a heading still take a VFR pilot into cloud?",
+    question: "Can a gap between radar echoes or an ATC vector still lead a VFR pilot into cloud?",
     why: "A precipitation echo tells you what reflected radar energy. You still need outside references and cloud clearance. A controller can miss the cloud that blocks your view.",
     change: "An assigned vector is taking you toward a lowering cloud deck. What can you do while the way back is clear?",
     answer: "Tell ATC you’re unable to accept the heading due to weather and request a change or a return. Act early enough to stay in visual conditions. Use emergency authority if necessary.",

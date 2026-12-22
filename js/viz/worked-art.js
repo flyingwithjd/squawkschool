@@ -256,7 +256,7 @@ const charts = {
       +label(70,113,i?"Source":"Primary",soft,12)+label(70,129,i?"invalid":"dark",risk,12)
       +label(230,113,"Independent",ink,12)+label(230,129,"standby",gold,12);
   },
-  returns(i) {
+  returns(i,_state,reveal) {
     const cloud=(x,y,r,k=1)=>at(x,y,r,k,
       solid("M-31 7L-32 0 -38-4 -34-13 -27-14 -25-25 -16-31 -7-28 -2-24 6-28 13-23 23-24 24-16 30-12 30-4 36 0 28 14 18 13 9 22 6 21 1 27 -7 22 -18 22 -21 13Z","#225c4d","#458b6c")+
       solid("M-26 3L-23-7 -26-12 -11-23 -3-18 5-22 11-16 19-17 24-8 21-3 28 3 21 8 14 6 9 14 -2 15 -9 11 -17 12 -20 5Z","#4c9b56")+
@@ -268,18 +268,28 @@ const charts = {
     const start=plane(150,123,0,.9)+line("M150 140v7",gold,2);
     const tag=(text,right,c=cyan)=>rect(10,110,91,26,bg,5)+label(18,128,text,ink,13,"start")+
       rect(197,110,93,26,bg,5)+label(282,128,right,c,13,"end");
+    // Dashed outlines are possible echoes, kept distinct from the actual scan.
+    const possible=(x,y,scale)=>at(x,y,0,scale,
+      line("M-28 -4L-23 -12 -13 -10 -7 -17 6 -14 14 -10 21 -12 29 -3 22 7 15 6 8 14 -3 12 -11 16 -15 9 -27 7Z",gold,1.9,"4 3")+
+      line("M-14 -3L-4 -7 5 -3 13 -5 11 4 1 7 -12 4Z",gold,1.4,"3 3"));
     if(i===2) return rings+track+cloud(111,44,24,.77)+cloud(150,42,17,.97)+cloud(187,40,-12,.68)+
       line("M186 63l12 14h8",soft,1.25)+label(210,82,"Heavy",risk,13.5,"start")+
-      label(17,96,"Vector",soft,13,"start")+line("M71 92h59l19-10",soft,1)+start+tag("ATC call","12 o’clock",gold);
+      (reveal ? line("M143 74l14 14m0-14-14 14",risk,2.8)+
+        rect(9,71,105,27,bg,5,gold)+label(62,89,"“Unable”",gold,14)+line("M105 98l22 15",gold,1.25) :
+        label(17,96,"Vector",soft,13,"start")+line("M71 92h59l19-10",soft,1))+start+tag("ATC call","12 o’clock",gold);
     if(i===1) return solid("M150 123L8 8Q150-56 292 8Z","#132c39")+
       solid("M150 123L84 0H218Z","#07111c")+rings+
       line("M150 123L8 8M150 123L292 8","#467086",1.2)+
       line("M150 123L84 0M150 123L218 0",dim,1,"4 3")+
-      cloud(150,73,5,1.07)+rect(119,6,62,20,bg,4)+label(150,21,"Clear?",soft,13)+line("M150 26v10",soft,1.3)+
+      cloud(150,73,5,1.07)+(reveal?
+        possible(151,21,.95)+line("M181 19h11",gold,1.25)+rect(193,6,101,25,bg,4)+label(244,23,"Hidden cell?",gold,13):
+        rect(119,6,62,20,bg,4)+label(150,21,"Clear?",soft,13)+line("M150 26v10",soft,1.3))+
       start+tag("On board","Radar");
     return line("M0 29L63 34 89 46 87 114 109 148 M197 0L191 61 219 105 204 148 M0 88L93 97 110 83 267 89 300 81","#263e58")+
       rings+track+cloud(93,62,28,1.14)+cloud(192,48,19,.72)+cloud(224,65,-23,.84)+
-      rect(126,7,48,21,bg,4)+label(150,22,"Gap?",ink,13)+
+      (reveal?possible(150,57,1.15)+line("M149 35V28",gold,1.4)+
+        rect(95,5,110,23,bg,4)+label(150,21,"Possible now",gold,13):
+        rect(126,7,48,21,bg,4)+label(150,22,"Gap?",ink,13))+
       start+tag("Mosaic","3 min");
   },
   stallCues(i) {

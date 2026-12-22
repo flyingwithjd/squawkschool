@@ -4139,3 +4139,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .bounce .explain .bounce-read { font-size:clamp(16px,1.65vw,18px); color:var(--ink); margin:0 0 7px; }
 .teaching:not(.revealed) .bounce .bounce-read { display:none; }
 .bounce .explain .bounce-hint { margin:0; font-size:14px; }
+
+.viz.wx-view.radar-shadow .ctrl { display:grid; gap:8px; width:100%; grid-template-columns:minmax(0,1fr); }
+.radar-choice { display:grid; grid-template-columns:3em minmax(0,1fr); align-items:center; gap:4px; color:var(--ink2); font-size:15px; }
+.viz.radar-shadow .radar-choice .chips { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.viz.radar-shadow .radar-choice .chip { padding:4px 1px; font-size:clamp(13px,4.8cqi,15px); line-height:1.15; white-space:normal; justify-content:center; min-width:0; }

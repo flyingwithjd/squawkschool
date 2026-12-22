@@ -204,7 +204,7 @@ export const ACTIVITIES = {
   "gl8/adv": ["Compare the route at 15Z and 18Z. Decide whether the advisory covers the time you plan to cross."],
   "gl8/pirep": ["Find the location, time and altitude groups. Compare /FL with the layer in /TB."],
   "gl8/charts": ["Find the cold front at 12Z. Will your return from B to A at 00Z cross it? Check the 12-hour prog."],
-  "gl8/atcwx": ["Compare the gaps on Datalink and On board. Switch to ATC and say what you’d ask for."],
+  "gl8/atcwx": ["Compare the gaps on Datalink and On board. Switch to ATC and say what you’d ask for.", "Switch the far storm off and on. Change the near rain and try again. Which setting can hide the second storm?"],
   "gl8/catgame": ["Identify the ceiling and visibility before picking a category. Try a forecast next."],
   "gl8/fbcalc": ["Compare the 60 NM trip each way. Then fly north and watch the nose turn into the wind."],
   "gl8/gfa": ["Both fields are green at 18Z. Check the pass on Clouds. Then move to 20Z and midnight."],

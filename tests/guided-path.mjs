@@ -24,7 +24,7 @@ for(const [home, ids] of Object.entries(REVISIT))for(const id of ids) {
 }
 const stages = [1,2,3,4];
 const freshStageOne = stageQIds(1).length;
-assert.deepEqual(stages.map(n=>stageQIds(n).length),[906,680,570,18]);
+assert.deepEqual(stages.map(n=>stageQIds(n).length),[906,681,570,18]);
 assert.equal(new Set(stages.flatMap(stageQIds)).size,Object.keys(QUESTIONS).length);
 // A fresh student takes each teaching step once. Make a deliberate error
 // on each stop so any early blind-spot repeat is caught across unit boundaries.
