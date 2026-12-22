@@ -36,6 +36,21 @@ await diagramTest(async({open,p,press,fit})=>{
     const alt=await scene.getAttribute("aria-label");
     assert.equal(alt,await btn.getAttribute("aria-label"));
     if(k==="rbound")assert.match(alt,/solid black lines above two dashed/);
+    if(["rloc","dist","noent"].includes(k)){
+      const paint=await scene.locator(".sg-dashes path").evaluateAll(nodes=>nodes.map(n=>{
+        const {x,y,width,height}=n.getBBox();
+        return {x,y,width,height};
+      }));
+      assert.ok(paint.length>=5);
+      for(const [i,dash] of paint.entries()){
+        assert.ok(dash.height>0&&dash.y>50&&dash.y+dash.height<144);
+        if(!i)continue;
+        const next=paint[i-1];
+        assert.ok(dash.height<next.height&&dash.width<next.width);
+        assert.ok(dash.y+dash.height<next.y);
+        assert.ok(dash.x<next.x);
+      }
+    }
     await fit(fig);
   }
   assert.equal(await p.locator(".sg-wall .sg-btn").count(),ids.length);

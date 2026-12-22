@@ -39,11 +39,14 @@ export function cutback(full,offset,closed,reveal=true) {
     (closed?label(347,190,"Closed end",red,"end"):"");
 }
 
-export function fieldSkyline(){
+export function fieldSkyline(towerX=248){
   return path("M8 63L111 56 143 60 183 61 254 56 271 60 327 54 354 57V98H8Z","#263d55",1,"#111e31")+
     many(13,i=>dot(15+i*27,55+(i*17)%6,.9,i%2?steel:dim))+
     hangar(40,59,.72)+hangar(63,59,.84)+hangar(278,58,.68)+
-    path("M242 57V38L238 32H257L253 38V57ZM239 31H256M244 27H252",steel,.9,"#15273a")+halo(248,25,8,"#ff6f52");
+    group(path("M-6 57V38L-10 32H9L5 38V57Z",steel,.9,"#15273a")+
+      path("M-9 33H8L5 37H-5Z",edge,.6,"#326181")+
+      path("M-10 31H9M-9 38H8M-6 29H5M-3 32V37M2 32V37M0 28V25",steel,.83)+
+      path("M-5 39V56H-1V39Z","none",0,"#1e3551")+halo(0,25,8,"#ff6f52"),towerX,0);
 }
 
 export function nightTaxi(number=9,legend=true) {
