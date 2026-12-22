@@ -34,7 +34,7 @@ export function yoke(x,y,tilt=0,z=1,outline=metal,handle="#182c42") {
 }
 // Viewed from the tail. Separate aileron hinge, spar, strut, elevator and tire
 // lines keep the movement visible without downloading a mesh or running WebGL.
-export function tailView(x,y,bank=0,z=1,left=null,right=null) {
+export function tailView(x,y,bank=0,z=1,left=null,right=null,yaw=0) {
   const half=(ail,nav)=>{
     const a=ail==null?0:ail, c=ail==null?metal:gold, lift=a*12;
     return path("M-10 -14L-79 -16 -149 -20Q-160 -20 -162 -17L-160 -10 -106 -6 -65 -5 -12 -5Z",metal,1.15,"#1e344c")+
@@ -56,7 +56,21 @@ export function tailView(x,y,bank=0,z=1,left=null,right=null) {
     path("M-48 6H48M-18 6V9M18 6V9M-34 6V8M34 6V8",steel,.8)+
     path("M-3 7L-2 -37Q0 -39 2 -37L3 7 0 11Z",metal,1.2,"#14263a")+
     path("M0 -36V6M-2 -28H2 M-2 -9H2M-2 3H2",steel,.8)+halo(0,-38,10,"#ff8056");
-  return group(half(left,"#ff8a6c")+flip(half(right,"#83e6b3"))+cabin+tail,x,y,bank,z);
+  const wings=half(left,"#ff8a6c")+flip(half(right,"#83e6b3"));
+  if(!yaw)return group(wings+cabin+tail,x,y,bank,z);
+  // Looking along the ground track, the tail moves opposite the nose.
+  // Project the front and rear stations separately in this oblique view.
+  const side=Math.sin(rad(yaw)),scale=Math.cos(rad(yaw));
+  const nose=side*71,fin=-side*124;
+  const airframe=path(`M-13 -10L${nose-10} -7h20L13 12H-13Z`,steel,1,"#263e55")+
+    line(nose,-17,nose,20,steel,1.5)+
+    path(`M-13 0L${nose-10} -2l4 11L-11 13Z`,steel,.86,"#28445a")+
+    path(`M13 0L${nose+10} -2l-4 11L11 13Z`,steel,.86,"#28445a")+
+    `<g transform="scale(${scale} 1)">${wings}</g>`+cabin+
+    path(`M-15 6L${fin-4} 1h8L15 6 12 15 ${fin+3} 10h-6L-11 15Z`,metal,1.1,"#223a54")+
+    line(0,11,fin,6,steel,1)+
+    `<g transform="translate(${fin} 0) scale(${scale} 1)">${tail}</g>`;
+  return group(airframe,x,y,bank,z);
 }
 
 // Original skyline layers in the same blue-gray ink. Stable geometry as the

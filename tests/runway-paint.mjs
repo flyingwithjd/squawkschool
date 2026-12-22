@@ -1,7 +1,23 @@
 import assert from "node:assert/strict";
 import {sightLine} from "../js/viz/final-view.js";
+import {shortFinal} from "../js/viz/runway-view.js";
 import {diagramTest} from "./viz-driver.mjs";
 
+// A fixed-length dash and a pair of lights 200 ft apart must shrink
+// toward the same vanishing point, even in the small approach diagrams.
+for(const [x,h,y,w,d,end] of [[150,48,116,69,900,36],[150,48,136,69,900,36],[180,88,172,163,880,"09"],[150,71,140,49,900,36]]){
+  const {surface,project}=shortFinal(x,h,y,w,d,end);
+  assert.doesNotMatch(surface,/NaN|undefined|Infinity|stroke-dasharray/);
+  assert.deepEqual(project(50,0),[x+w,y]);
+  let lastDash=Infinity,lastSpace=Infinity;
+  for(let z=310;z<4310;z+=200){
+    const [px,py]=project(50,z);
+    const dash=py-project(0,z+120)[1],space=py-project(0,z+200)[1];
+    assert.ok(dash>0 && dash<space && dash<lastDash && space<lastSpace);
+    assert.ok(Math.abs((px-x)/w-(py-h)/(y-h))<1e-6);
+    lastDash=dash;lastSpace=space;
+  }
+}
 const center=sightLine(1800,1095).blocks;
 for(const target of [520,1095,1800]){
   for(let feet=1800;feet>=650;feet-=25){

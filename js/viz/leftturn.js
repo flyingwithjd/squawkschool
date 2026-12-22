@@ -27,6 +27,8 @@ function topView(slip,power,angle){
   const ratio=slip?power/100:angle/15;
   const yaw=-13*ratio;
   const length=24*ratio;
+  const c=Math.cos(rad(yaw)), sYaw=Math.sin(rad(yaw));
+  const tip=[180+c*(31+length)-sYaw*60,132+sYaw*(31+length)+c*60];
   // A top view with a separate cue for each force. Propeller spin is
   // defined from the cockpit, so the right blade is the descending one.
   let airplane=overhead(0,0,232)+line(-22,-66,22,-66,ink,2.3);
@@ -40,11 +42,11 @@ function topView(slip,power,angle){
       dot(length*.47,-66,3.7,gold,bg,1.1);
   }
   return line(180,15,180,216,steel,1,"4 6")+
-    (ratio?rotorTurns(180,132,96,-30,-30-24*ratio,gold):"")+
+    (ratio?rotorTurns(180,132,96,-30,-40-21*ratio,gold):"")+
     group(airplane,180,132,yaw)+
     (slip?label(17,24,"Nose left",gold,"start",15)+
       label(344,210,"Tail right",gold,"end",15)+
-      line(244,182,271,192,steel)+label(180,235,"Slipstream pushes the fin",ink,"middle",14):
+      line(...tip,271,194,steel)+label(180,235,"Slipstream pushes the fin",ink,"middle",14):
       label(18,24,"Rising",blue,"start",14)+label(342,24,"Descending",gold,"end",14)+
       label(180,233,angle?"More thrust on the right":"Thrust balanced",gold,"middle",14));
 }

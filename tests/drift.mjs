@@ -57,6 +57,21 @@ await diagramTest(async({p,open,fit,press})=>{
   }
   await tab(slip,"fwd");await fit(slip);
   assert.deepEqual(await read(slip),["Right low","Left","Left"]);
+  // The rear view tracks the runway, so the tail shifts left for a
+  // right crab, right for a left crab, and centers with the nose aligned.
+  const fin=()=>slip.locator('svg circle[fill="#ff8056"]').first().evaluate(c=>{
+    const center=c.ownerSVGElement.getBoundingClientRect();
+    const light=c.getBoundingClientRect();
+    return (light.left+light.right-center.left-center.right)/2;
+  });
+  assert.ok(await fin()>0);
+  await tab(slip,"crab");
+  assert.ok(await fin()<0);
+  await slip.locator("input").fill("-15");
+  assert.ok(await fin()>0);
+  await tab(slip,"side");
+  await slip.locator("input").fill("0");
+  assert.ok(Math.abs(await fin())<1);
   const f=await open("fl6/rect",".track-scene");
   await fit(f);
   const go=()=>press(f.getByRole("button",{name:"Step"}));

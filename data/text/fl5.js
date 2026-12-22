@@ -3,7 +3,7 @@ export default {
     { id: "what", label: "Slips · AFH 9", title: "What a slip is",
       body: `<p>Look down the fuselage, then follow the path over the ground. In an intentional <strong>slip</strong> you use opposite aileron and rudder inputs. Air strikes the airplane at an angle. The fuselage presents more area to the airflow, which increases drag.</p>
 <p>A [[sideslip]] on landing lets you move through the air toward the low wing just enough to cancel drift. The nose stays aligned with the runway. In a <strong>forward slip</strong> you yaw the nose away from the ground track to steepen the descent. In a <strong>crab</strong> the nose also points away from the track, but the wings are level and the airplane flies coordinated. <span class="src">AFH 9</span></p>`,
-      viz: { type: "slip", opts: { mode: "side" } },
+      viz: { type: "slip", opts: { mode: "crab" } },
       body2: `<p><strong>Where do the wheels meet the ground?</strong> For the private pilot forward slip task, touch down on the specified point or up to 400 ft beyond it. Use the proper pitch attitude, over and aligned with the centerline or landing path, with no sideways drift. A landing 50 ft short still misses that window. Go around if the landing is unsafe. <span class="src">ACS PA.IV.M.S8</span></p>`,
       kdr: { k: "When and why to slip; wind correction.", d: "Correlate crosswind with slip direction.", r: "Touchdown with the axis misaligned.", codes: ["PA.IV.M.K3", "PA.IV.M.K4", "PA.IV.M.S7", "PA.IV.M.R8"] } },
     { id: "fwd", label: "Forward slip · AFH 9", title: "Managing height in a forward slip",

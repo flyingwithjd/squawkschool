@@ -1,5 +1,6 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
+import {shortFinal} from "./runway-view.js?v=c7741bf882";
 import {routeOptions} from "./route-options.js?v=c7741bf882";
 import {lateLeg,runwayOutage} from "./late-arrival.js?v=c7741bf882";
 import {trafficProfile} from "./traffic-profile.js?v=c7741bf882";
@@ -297,10 +298,7 @@ const charts = {
       label(258,66,"Path",cyan,13)+line("M215 60h19",cyan)+
       rect(6,6,93,23,bg,4,dim)+label(52,22,"Left turn",ink,13)+arrow(21,130,54,130,cyan);
     return at(0,0,0,5/6,ridges(85,27))+rect(0,71,300,73,"#172b35",0)+
-      solid("M143 72H157L192 144H108Z","#273648",soft)+
-      line("M150 74V144",ink,1.65,"8 5")+
-      times(8,j=>line(`M${123+j*7.4} 114l${j-3.5} 8`,ink,2.8))+
-      times(6,j=>dot(140-j*6,79+j*11,1.4,ink)+dot(160+j*6,79+j*11,1.4,ink))+
+      shortFinal(150,71,140,49).surface+
       tailView(150,67,-8,.63)+label(55,21,"Wind",cyan,14)+arrow(19,31,93,31,cyan)+
       label(281,24,"Right rudder",ink,13,"end")+label(11,113,"Left wing",gold,13,"start")+
       label(11,130,"low",gold,13,"start")+line("M42 98V83L48 77",gold);
@@ -502,27 +500,24 @@ const charts = {
   },
   approach(i) {
     // Small perspective runway with the same horizon in both states.
-    const far=i?55:57, near=i?115:131, width=i?67:59, edge=t=>11+(width-11)*t, y=t=>far+(near-far)*t;
-    const stripe=(a,b,c,d,color=ink)=>solid(`M${150+edge(a)*c} ${y(a)}L${150+edge(b)*c} ${y(b)}H${150+edge(b)*d}L${150+edge(a)*d} ${y(a)}Z`,color);
+    const {project,surface}=shortFinal(150,48,i?116:136,69);
+    const lane=(x0,z0,x1,z1,c)=>solid(`M${project(x0,z0)}L${project(x1,z0)} ${project(x1,z1)} ${project(x0,z1)}Z`,c);
+    const [bx,by]=project(177,1970);
+    const [tx,ty]=project(15,500);
     return rect(0,2,300,52,"#172c43",3)+at(0,5,0,.834,ridges(54,27))+
       rect(0,48,300,99,"#142d37",1)+
       times(29,k=>pine(5+k*10.4,50+(k%5),.25+.1*(k%4)))+
-      times(13,j=>line(`M${44+18*j} 53 L${-240+66*j} 146`,"#203e49",.85))+
-      times(5,k=>line(`M0 ${57+k*k*5}H300`,"#304652",.76))+
-      hangar(218,64,.92)+hangar(248,64,1.25)+
-      solid("M200 73H300V82H210L185 102H161Z","#334152")+
-      line("M295 78H222Q206 78 193 89L164 110",gold,1)+
-      stripe(0,1,-1,1,"#344355")+
-      line(`M139 ${far}H161L${150+width} ${near}H${150-width}Z`,soft,1.25)+
-      times(4,k=>stripe(k*k*.06+.03,k*k*.06+.06+.033*k,-.028,.028))+
-      [-1,1].map(side=>stripe(.44,.55,side*.42,side*.68)+
-        times(4,k=>stripe(.81,.969,side*(.11+k*.195),side*(.22+k*.195)))+
-        times(7,k=>halo(150+side*(edge(k*k/36)+4),y(k*k/36),4+k*.62,ink))+
-        times(6,k=>halo(150+width*side*(k+.5)/6,near+1,7,"#7bedb4"))).join("")+
+      times(13,j=>line(`M${project((j-6)*86,8500)}L${project((j-6)*86,-310)}`,"#203e49",.85))+
+      times(9,k=>line(`M${project(-1000,k*410-100)}L${project(1000,k*410-100)}`,"#304652",.76))+
+      lane(151,340,186,4900,"#334152")+lane(30,465,166,535,"#334152")+
+      lane(171,1000,283,2100,"#2e4453")+
+      line(`M${project(168,4300)}L${project(168,595)}Q${project(168,500)} ${project(138,500)}L${project(50,500)}`,gold,1)+
+      hangar(bx+14,by,.8)+hangar(bx+39,by,.9)+
+      surface+
       rect(10,7,280,24,bg,4)+label(19,23,"Plan 60–70",soft,12,"start")+
       label(280,23,i?"65 KIAS · on path":"80 KIAS · high",i?cyan:risk,12.7,"end")+
-      (i?`<ellipse cx="172" cy="92" rx="37" ry="3" fill="#07111f99"/>`+aircraft(169,81,77,0,false)+
-        halo(136,82,13,risk)+line("M130 81H91L72 91",risk,1.4)+rect(6,88,78,23,bg,4)+label(45,104,"Traffic",risk,13):"");
+      (i?`<ellipse cx="${tx+2}" cy="${ty}" rx="29" ry="2.6" fill="#07111fbb"/>`+aircraft(tx,ty-8,61,0,false).repeat(2)+
+        halo(tx-26,ty-8,11,risk)+line(`M${tx-31} ${ty-8}H91L72 91`,risk,1.4)+rect(6,88,78,23,bg,4)+label(45,104,"Traffic",risk,13):"");
   },
   fitness(i) {
     if(i===2)return rect(15,12,270,124,bg,10,dim)+

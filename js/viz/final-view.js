@@ -3,11 +3,11 @@
 // Aim point motion is a change in perspective, never a screen translation.
 import {frame,slider,chips} from "./base.js?v=c7741bf882";
 import {s} from "../core/util.js?v=c7741bf882";
-import {designator,runwayPaint,runwayPlan} from "../../radio/js/runway-markings.js?v=c7741bf882";
+import {runwayView} from "./runway-view.js?v=c7741bf882";
 import {box,line,path,poly,label,rad,many,dot,ink,dim,gold,blue} from "./plot.js?v=c7741bf882";
 import {ridges,hangar,edge,steel,shadow} from "./drafting.js?v=c7741bf882";
 const rwy={footWidth:150,footLength:9000,approach:"precision",ends:[9,27]};
-const marks=runwayPlan(rwy),paint=[...runwayPaint(rwy,marks,{length:9000,crossings:[]})];
+const surface=runwayView(rwy);
 const A=1095,dist=990,horizon=40,glide=Math.tan(rad(3)),fixed=horizon+dist*glide;
 const paths={
   near:[520,"The blocks rise","The projected path meets the ground before the painted blocks. The blocks move toward the horizon as you close."],
@@ -19,15 +19,9 @@ export function sightLine(feet,target){
   const project=(x,z,above=0)=>[180+x*dist/(feet+z),horizon+(height-above)*dist/(feet+z)];
   return {project,blocks:project(0,A)[1],height};
 }
-const runwayNumber=designator(9).shapes[0];
 function landscape(project){
   const trace=points=>poly(points.map(([x,z])=>project(x,z)));
   const plot=(x,z,w,d,color)=>path(trace([[x-w/2,z],[x+w/2,z],[x+w/2,z+d],[x-w/2,z+d]])+"Z","none",0,color);
-  const digit=runwayNumber.map(contour=>{
-    const points=[];
-    for(let i=0;i<contour.length;i+=2)points.push([contour[i],contour[i+1]+marks.designationStart]);
-    return trace(points)+"Z";
-  }).join("");
   const buildings=many(5,i=>{
     const z=4700-i*600;
     const [x,y]=project(-423,z);
@@ -40,11 +34,7 @@ function landscape(project){
     plot(-390,1500,260,3500,"#192736")+buildings+
     plot(285,0,60,9000,"#24354a")+path(trace([[285,0],[285,9000]]),"#baa16c",.9)+
     [0,1950,4100,7500].map(z=>plot(180,z,210,60,"#24354a")+path(trace([[75,z+30],[285,z+30]]),"#baa16c",.85)).join("")+
-    plot(0,0,marks.width+30,marks.length,"#1a2b3b")+
-    plot(0,0,marks.width,marks.length,"#324358")+
-    many(16,i=>path(trace([[-73,i*260],[73,i*260]]),"#2c3c4f",.7))+
-    paint.map(p=>plot(...p,ink)).join("")+
-    `<path d="${digit}" fill-rule="evenodd" fill="${ink}"/>`+
+    surface(project)+
     many(2,i=>many(19,j=>{
       const [x,y]=project(i?79:-79,200*j);
       return dot(x,y,Math.max(.55,(y-horizon)/110),j?"#b6c2cd":"#93efc6");
