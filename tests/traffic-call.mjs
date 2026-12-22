@@ -66,10 +66,11 @@ try {
         for(const b of v.querySelectorAll("button:not([hidden])")){
           if(b.scrollWidth>b.clientWidth+1)issues.push(b.innerText);
         }
-        const svg=v.querySelector("svg"),box=svg.viewBox.baseVal;
+        const svg=v.querySelector("svg"),box=svg.getBoundingClientRect();
         for(const n of svg.querySelectorAll("text")){
-          const {x,y,width,height}=n.getBBox();
-          if(x<0||x+width>box.width+1||y<0||y+height>box.height+1)issues.push(n.textContent);
+          // Include group transforms, including the north arrow.
+          const {left,top,bottom,right}=n.getBoundingClientRect();
+          if(left<box.left-1||top<box.top-1||right>box.right+1||bottom>box.bottom+1)issues.push(n.textContent);
         }
         return issues;
       });
