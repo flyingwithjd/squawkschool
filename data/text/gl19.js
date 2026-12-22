@@ -28,7 +28,7 @@ export const reasoning = {
     source: "PHAK 2, 16",
   },
   "how": {
-    question: "Why does the same 16 kt gust rule B out in one report and leave B available in another?",
+    question: "How could the same 16 kt gust change your choice of airport?",
     why: "The angle changes. At 60° off Runway 18 the gust puts about 13.9 kt across it. At 30° the sideways component falls to 8 kt. The exercise limit is 12 kt.",
     change: "Now suppose you have only 66 minutes of fuel at the same burn. Can you still plan on getting home with 45 minutes left?",
     answer: "Home takes 24 minutes, leaving 42. B takes 16, leaving 50. If B’s crosswind also exceeds your limit, look for another suitable option and seek help early. A fuel target never makes an unsafe landing safe.",

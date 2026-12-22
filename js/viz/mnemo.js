@@ -497,7 +497,17 @@ export function isList(S) {
 export function mount(host, opts = {}) {
   const keys = opts.sets || [opts.set || "imsafe"];
   const draft = opts.draft || {};
-  let {key = keys[0], practice = false, remaining, round, missed, at, retry} = draft;
+  let {key = keys[0], practice = false} = draft;
+  // A student can consult the list or switch aids midway through a round.
+  // Remember each aid independently for this visit, including option order.
+  const sessions = draft.bySet ||= {};
+  let session, remaining, round, missed, at, retry;
+  function restore(k) {
+    key = k;
+    session = sessions[key] ||= {open:[]};
+    ({remaining, round, missed, at, retry} = session);
+  }
+  restore(key);
   const F = frame(host, { cls: "capin ctrl-top mnemo" });
   F.root.insertBefore(F.ctrl, F.stage);
   const wrap = h("div", { class: "mn-wrap" });
@@ -516,31 +526,39 @@ export function mount(host, opts = {}) {
         h("span", {class:"mn-k"}, letter),
         h("span", {class:"mn-t"}, item));
       const details=h("details", {class:"mn-item"}, summary, h("p", {class:"mn-w"}, why));
-      const active=key;
-      details.addEventListener("toggle",()=>{if(details.open)addMemoryScene(details,active,index);});
+      const active=key, opened=session.open;
+      if (opened[index]) {
+        details.open=true;
+        addMemoryScene(details,active,index);
+      }
+      details.addEventListener("toggle",()=>{
+        opened[index]=details.open;
+        if(details.open)addMemoryScene(details,active,index);
+      });
       ol.append(h("li", {}, details));
     }
     wrap.append(ol);
-    wrap.append(button("Try 3 situations", () => {
+    const action = !round ? "Try 3 situations" : at < round.length ? "Resume practice" : "Review results";
+    wrap.append(button(action, () => {
       mode.set("practice");
-      start(true, true);
+      start(true);
       revealInPlace(wrap.querySelector(".mn-ask"));
     }));
   }
   function batch(again = false) {
-    draft.choices = null;
-    draft.pick = null;
+    session.choices = null;
+    session.pick = null;
     retry = again;
     round = retry ? missed : remaining.splice(0, 3);
-    missed = [];
+    if (retry) missed = [];
     at = 0;
     draw();
   }
-  function start(on, force = false) {
-    if (on === practice && !force) return;
+  function start(on) {
     practice = on;
-    if (!practice) return draw();
+    if (!practice || round) return draw();
     remaining = shuffle(all());
+    missed = [];
     batch();
   }
   function another(fn) {
@@ -553,7 +571,7 @@ export function mount(host, opts = {}) {
     const ask = h("p", {class:"mn-ask", tabindex:"-1"}, cue);
     const choices = h("div", {class:"mn-pool", role:"group", "aria-label":cue});
     const feedback = h("div", {class:"mn-feedback", tabindex:"-1", role:"status"});
-    const options = draft.choices ||= shuffle([...shuffle(all().filter(i => i !== answer)).slice(0, 2), answer]);
+    const options = session.choices ||= shuffle([...shuffle(all().filter(i => i !== answer)).slice(0, 2), answer]);
     function show(i) {
       const ok = i === answer;
       [...choices.children].forEach((b,j) => {
@@ -565,21 +583,21 @@ export function mount(host, opts = {}) {
       addMemoryScene(feedback,key,answer);
       const last = at === round.length-1;
       wrap.append(button(last ? "Finish" : "Next", another(() => {
-        draft.choices = null;
-        draft.pick = null;
+        session.choices = null;
+        session.pick = null;
         at++;
         draw();
       }), "btn pri arrow"));
     }
     for (const i of options) choices.append(button(s.items[i][1], () => {
-      if (draft.pick != null) return;
-      draft.pick = i;
+      if (session.pick != null) return;
+      session.pick = i;
       if (i !== answer) missed.push(answer);
       show(i);
       revealInPlace(feedback, { preview:true });
     }, "mn-pick"));
     wrap.append(eyebrow(status + " · Unscored"), ask, choices, feedback);
-    if (draft.pick != null) show(draft.pick);
+    if (session.pick != null) show(session.pick);
   }
   function recap() {
     const n = missed.length;
@@ -593,7 +611,11 @@ export function mount(host, opts = {}) {
     }
     const count = Math.min(3, remaining.length);
     wrap.append(button(count ? "Try "+count+" more" : "Practice again",
-      another(() => count ? batch() : start(true, true)), n ? "btn" : "btn pri"));
+      another(() => {
+        if (count) return batch();
+        round = null;
+        start(true);
+      }), n ? "btn" : "btn pri"));
     wrap.append(button("Review the list", () => {
       mode.set("learn");
       start(false);
@@ -601,7 +623,8 @@ export function mount(host, opts = {}) {
     }, "btn ghost"));
   }
   function draw() {
-    Object.assign(draft,{key,practice,remaining,round,missed,at,retry});
+    Object.assign(draft,{key,practice});
+    Object.assign(session,{remaining,round,missed,at,retry});
     const s = SETS[key];
     wrap.replaceChildren();
     wrap.classList.toggle("practicing", practice);
@@ -617,8 +640,8 @@ export function mount(host, opts = {}) {
       keys.map(k => h("option", {value:k}, SETS[k].name)));
     select.value = key;
     select.onchange = () => {
-      key = select.value;
-      start(practice, true);
+      restore(select.value);
+      start(practice);
     };
     F.ctrl.append(select);
   }

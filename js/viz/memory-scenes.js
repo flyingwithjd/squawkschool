@@ -6,6 +6,7 @@ import {oxygenStage} from "./oxygen-route.js?v=c7741bf882";
 import {h} from "../core/util.js?v=c7741bf882";
 import {path,box,group,dot,label,line,many,ink,gold,blue,red,green,dim,bg,arrow} from "./plot.js?v=c7741bf882";
 import {aircraft,overhead,halo,shadow,edge,steel,pine,hangar,bearing} from "./drafting.js?v=c7741bf882";
+import {tachAngle} from "./dial-scales.js?v=c7741bf882";
 import {magneticCard} from "./magnetic-card.js?v=c7741bf882";
 const navy="#182c43";
 const pair=(a,b,c=gold)=>label(203,43,a,ink,"middle",14)+label(203,65,b,c,"middle",14);
@@ -105,43 +106,58 @@ function inspections(i,caption){
       (caption??pair("ELT inspection","Check battery too"));
   }
 }
-function dial(id,angle){
-  if(id==="KTS")return speedFace(84);
-  return dot(59,50,44,shadow,edge)+dot(59,50,40,navy,steel)+dot(59,50,35,bg,edge)+
-    many(21,i=>group(line(0,-34,0,i%5?-30:-26,ink,i%5?1:1.8),59,50,i*13-130))+
-    label(59,75,id,dim,"middle",12)+
-    group(path("M-2 9L0 -30 2 9Z",gold,.85,gold),59,50,angle)+dot(59,50,4,navy,ink,1.4);
+// Illustrative round-gauge 172S markings (POH fig 2-3, sea level).
+// Manifold and coolant are separate examples, with no borrowed 172 limits.
+function engineFace(unit,ang,ticks,legend,range,marks=[]){
+  const at=(v,r)=>bearing(59,50,ang(v),r);
+  const d=(a,b,r)=>`M${at(a,r)}A${r} ${r} 0 ${ang(b)-ang(a)>180?1:0} 1 ${at(b,r)}`;
+  const [min,max,step,reading]=ticks;
+  return dot(59,50,46,navy,edge)+dot(59,50,42,shadow,steel,1.6)+
+    path(d(min,max,39),steel,.9)+
+    many(1+Math.round((max-min)/step),i=>{
+      const v=min+i*step,major=legend.includes(v);
+      return line(...at(v,major?32:35),...at(v,39),major?ink:steel,major?1.65:1);
+    })+(range?path(d(...range,31),green,2.6):"")+
+    marks.map(v=>line(...at(v,29),...at(v,40),red,2.25)).join("")+
+    legend.map(v=>{
+      const [x,y]=at(v,22);
+      return label(x,y+3.6,v,ink,"middle",10);
+    }).join("")+
+    label(59,unit==="RPM ×100"?79:76,unit,dim,"middle",unit==="RPM ×100"?9:10.8)+
+    group(path("M-2 7V-27L0 -37 2 -27V7Z",shadow,1.5,gold),59,50,ang(reading))+
+    dot(59,50,4.4,navy,ink,1.3)+dot(59,50,1.8,steel);
 }
-const gaugeData=[
-  ["KTS",47,"Airspeed","Flap limits"],
-  ["RPM",25,"Revolutions","Per minute"],
-  ["PSI",-29,"Oil pressure","After start"],
-  ["inHg",15,"Manifold","Altitude engine"],
-  [],
-  ["TEMP",-43,"Coolant","Liquid cooling"],
-  ["OIL",24,"Oil temperature","Air cooling"]
-];
+function coolant(){
+  return box(10,11,99,78,navy,steel,7)+box(16,17,87,66,shadow,edge)+
+    path("M25 48Q59 13 93 48",steel,1.2)+
+    many(13,j=>group(line(0,-49,0,j%3?-44:-40,j%3?steel:ink,1.35),59,79,j*7.5-45))+
+    label(29,61,"C",blue,"middle",13)+label(88,61,"H",red,"middle",13)+
+    group(path("M-2 0L0 -46 2 0Z",gold,1,gold),59,79,-12)+dot(59,79,5,navy,steel)+
+    path("M42 72q4 -4 8 0t8 0t8 0t8 0M42 66q4 -4 8 0t8 0t8 0t8 0",blue,1.1);
+}
 function day(i){
-  if(i===4)return inspections(3,pair("Set pressure","Read altitude"));
-  if(i<7){
-    const [key,angle,top,bottom]=gaugeData[i];
-    return dial(key,angle)+pair(top,bottom);
-  }
   switch(i){
-    case 7:return box(8,15,105,71,navy,edge)+
-      many(2,j=>label(37+j*47,35,j?"R":"L",ink)+
-        box(19+j*47,42,36,33,bg,steel,2)+box(23+j*47,j?59:50,28,j?12:21,blue,"none",1))+
+    case 0:return speedFace(84)+pair("Airspeed","Flap limits");
+    case 1:return engineFace("RPM ×100",v=>tachAngle(v*100),[0,35,1,23],[5,10,15,20,25,30],[21,25],[27])+pair("Revolutions","Per minute");
+    case 2:return engineFace("PSI",v=>-120+2*v,[0,120,5,78],[0,60,120],[50,90],[20,115])+pair("Oil pressure","After start");
+    case 3:return engineFace("inHg",v=>-120+6*(v-10),[10,50,2,25],[10,20,30,40,50])+pair("Manifold","Altitude engine");
+    case 4:return inspections(3,pair("Set pressure","Read altitude"));
+    case 5:return coolant()+pair("Coolant","Liquid cooling");
+    case 6:return engineFace("°F",v=>(v-180)*1.2,[80,280,10,212],[100,180,260],[100,245],[245])+pair("Oil temperature","Air cooling");
+    case 7:return box(8,10,105,80,navy,steel,6)+
+      many(2,j=>group(box(-17,0,34,52,bg,steel,2)+
+        box(-14,j?29:14,28,j?20:35,"#255077","none",1)+line(-14,j?29:14,14,j?29:14,blue,1.5)+
+        many(5,k=>line(-14,5+k*10,k%2?-10:-5,5+k*10,k===4?red:ink,1.4))+
+        label(1,-5,j?"R":"L",ink,"middle",13),36+49*j,31))+
       pair("Fuel quantity","Each tank");
-    case 8:return box(17,16,87,67,navy,edge)+
-      label(61,35,"GEAR",dim)+
-      many(3,j=>dot(60+(j===2?19:j?-19:0),j?69:49,7,green,shadow,2))+
+    case 8:return box(12,8,96,84,navy,steel,8)+
+      label(60,26,"GEAR",dim,"middle",13)+
+      path("M60 41V57M29 56L60 54 91 56M35 55V69M85 55V69",steel,1.4)+
+      [[60,41],[35,70],[85,70]].map(([x,y])=>dot(x,y,12,shadow,edge)+halo(x,y,15,green)+dot(x,y,7,"#317256",green,1.5)+path(`M${x-4} ${y}l3 3 5 -6`,ink,1.8)).join("")+
       pair("Retractable gear","Check indication");
-    case 9:return aircraft(61,60,119)+halo(14,44,25,red)+dot(14,44,3,red)+
+    case 9:return aircraft(60,59,114).repeat(2)+halo(14,43,22,red)+dot(14,43,3,red)+
       path("M14 27V17M6 30L2 24M25 31L32 24",red,1.9)+pair("Beacon or strobe","Anticollision");
-    case 10:return box(14,17,95,66,navy,steel)+box(21,26,81,45,shadow,edge)+
-      many(3,j=>label(32+j*30,49,["3","N","33"][j],ink))+
-      many(11,j=>line(24+j*7.5,64,24+j*7.5,j%2?55:60,dim,1.3))+
-      path("M57 27H66L61.5 34Z",gold,1,gold)+pair("Magnetic north","Heading check");
+    case 10:return magneticCard(59,50,0,.68)+pair("Magnetic north","Heading check");
     case 11:return inspections(5,pair("Distress beacon","Check §91.207"));
     case 12:return box(25,10,70,82,navy,steel,14)+box(38,6,44,18,bg,edge,7)+
       person(60,43,dim,1.5)+
@@ -157,7 +173,10 @@ function night(i){
       pair("Spare fuses","Within reach");
     case 1:return ramp+path("M74 50L123 73H81Z","none",0,"#fbd67f40")+
       aircraft(41,51,76,4)+halo(76,50,21)+pair("Landing light","For hire");
-    case 2:return day(9);
+    case 2:return many(12,k=>dot(9+9*k,12+(k*37)%78,.9,steel))+
+      overhead(60,53,99).repeat(2)+[20,100].map(x=>halo(x,42,21,ink)+
+        group(path("M-10 0H10M0 -10V10M-5 -5L5 5M5 -5L-5 5",ink,1.5),x,42)).join("")+
+      pair("Beacon or strobe","Anticollision");
     case 3:return overhead(61,47,105)+halo(18,35,24,red)+halo(104,35,24,green)+
       halo(61,78,15,ink)+dot(18,35,3,red)+dot(104,35,3,green)+dot(61,78,2,ink)+
       pair("Left red","Right green");
@@ -215,14 +234,23 @@ function powerLoss(i) {
 }
 // Carry a single planned leg through each step of the heading conversion.
 function headingSteps(i){
-  const rose=(a,b,c)=>dot(57,51,43,shadow,edge)+many(36,j=>group(line(0,-42,0,j%3?-38:-34,steel,1),57,51,j*10))+
-      arrow(57,51,...bearing(57,51,a,38),blue,1.8,5)+arrow(57,51,...bearing(57,51,b,41),c,2.1,6)+dot(57,51,3,ink);
+  const rose=(magnetic)=>{
+    const north=magnetic?-8:0;
+    return dot(57,51,43,shadow,edge)+many(36,j=>group(line(0,-42,0,j%3?-38:-34,steel,1),57,51,j*10+north))+
+      line(...bearing(57,51,0,41),57,51,dim,1,"3 3")+
+      path(`M${bearing(57,51,north,28)}A28 28 0 0 1 ${bearing(57,51,76,28)}`,gold,1.35)+
+      (magnetic?arrow(57,51,...bearing(57,51,-8,41),blue,1.8,5):arrow(57,51,57,10,ink,1.8,5))+
+      label(36,35,magnetic?"M":"T",magnetic?blue:ink,"middle",12)+
+      arrow(57,51,...bearing(57,51,76,41),gold,2,6)+
+      overhead(57,51,54,76).repeat(2)+dot(57,51,2,ink);
+  };
   switch(i){
-    case 0:return path("M5 38Q34 7 63 26T108 15M31 13L22 86M85 12L76 89",edge,1.2)+
-      line(36,57,100,57,gold,2,"5 3")+arrow(36,57,16,77,blue,2,5)+
-      arrow(16,77,100,57,ink,2,6)+overhead(36,57,43,76)+pair("090° course","14° left → 076° T");
-    case 1:return rose(0,-8,gold)+pair("076° true","Add 8° west");
-    case 2:return rose(-8,76,gold)+overhead(57,51,55,76)+pair("084° magnetic","Same nose direction");
+    case 0:return path("M5 29Q34 7 63 23T108 15M35 13L22 86M85 12L76 89",edge,1.1)+
+      line(31,61,108,61,gold,1.9,"5 3")+arrow(31,61,...bearing(31,61,76,78),ink,2,6)+
+      arrow(...bearing(31,61,76,78),106.68,61,blue,2.1,5)+dot(106.68,61,2.3,gold)+
+      overhead(31,61,57,76).repeat(2)+pair("090° course","14° left → 076° T");
+    case 1:return rose(false)+pair("076° true","Add 8° west");
+    case 2:return rose(true)+pair("084° magnetic","Same nose direction");
     case 3:return box(5,17,108,67,shadow,steel,5)+
       label(59,35,"COMPASS",dim,"middle",13)+line(6,42,112,42,edge)+
       label(13,58,"FOR",dim,"start",13)+label(104,58,"084",ink,"end",14)+

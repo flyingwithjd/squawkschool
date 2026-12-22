@@ -155,6 +155,22 @@ export default {
 };
 
 export const reasoning = {
+  "sa/2": {
+    question: "Your passenger spots another airplane while you’re on final. What did your briefing tell them to do?",
+    why: "Tell you right away. A short call such as “Airplane, two o’clock, low” helps you look in the right place. The point of keeping the cabin quiet is to leave attention for exactly that kind of message.",
+    change: "The passenger wants to know which lake you just passed. How would you handle that?",
+    answer: "Ask them to save it for the ground. Brief both kinds of example before taxi so they know when to interrupt.",
+    find: "SAFETY briefing,passenger briefing,sterile cockpit,sterile flight deck,traffic spotting,when to speak up",
+    source: "PHAK 2",
+  },
+  "work/2": {
+    question: "ATC calls as you look up a frequency. You glance up and the nose is dropping. What gets your attention first?",
+    why: "Fly the airplane. Correct the attitude, check the airspeed and keep a safe flight path. Ask ATC to repeat the call as soon as you can give it attention.",
+    change: "You have control and a clear path, but you still need help finding the airport. Do you wait until you’ve tried every display?",
+    answer: "Ask for help early. You can tell ATC where you are and what you need while continuing to fly. The priorities tell you which task gets interrupted when the workload rises.",
+    find: "aviate navigate communicate,ANC,task saturation,stand by,managing distractions,task priorities",
+    source: "PHAK 2",
+  },
   "auto": {
     question: "The airplane flies straight past the turn. How could both screens still show the right route?",
     why: "The navigator can display a route while the autopilot holds a selected heading. Compare the active and armed modes with the actual turn or track, especially after a source change.",

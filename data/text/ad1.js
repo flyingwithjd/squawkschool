@@ -34,6 +34,14 @@ export default {
 };
 
 export const reasoning = {
+  "pave/2": {
+    question: "A gusty crosswind is below your usual limit, but you haven’t flown in two months. Where does that show up in PAVE?",
+    why: "The wind belongs under environment. The gap in practice belongs under pilot. A limit you set when you were flying every week can leave too little margin today.",
+    change: "You switch to a runway more closely aligned with the wind. What still needs a second look?",
+    answer: "You reduced the crosswind. Check the new runway’s length, surface, obstacles and aircraft performance, then reconsider your own proficiency. A dual flight or a calmer day may still be the better choice.",
+    find: "PAVE checklist,combined risks,crosswind proficiency,recency,personal minimums,runway change",
+    source: "PHAK 2",
+  },
   "fit": {
     question: "You keep restarting the same part of a weather briefing. Why might that matter more than how awake you feel?",
     why: "Repeated slips give you evidence about your attention. Fatigue and stress can both disrupt concentration, and fatigue can make your own assessment less reliable.",

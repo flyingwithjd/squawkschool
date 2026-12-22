@@ -35,8 +35,40 @@ try {
     await click(card.locator(".mn-pick").nth(wrong));
     assert.ok(await card.locator(".mn-feedback p").isVisible());
     assert.equal(await card.locator(".mn-pick:disabled").count(),3);
+    const originalCue = await card.locator(".mn-ask").textContent();
+    const answered = await card.locator(".mn-wrap").innerText();
+    await click(card.locator("[data-v=learn]"));
+    await click(card.locator("summary").nth(2));
+    await card.locator("details[open] .mn-scene").waitFor();
+    await click(card.getByRole("button",{name:"Resume practice"}));
+    assert.equal(await card.locator(".mn-wrap").innerText(),answered);
+    await card.locator("select").selectOption("flaps");
+    assert.equal(await card.locator(".mn-pick:disabled").count(),0);
+    await card.locator("select").selectOption("arrow");
+    assert.equal(await card.locator(".mn-wrap").innerText(),answered);
+    await click(card.locator("[data-v=learn]"));
+    assert.equal(await card.locator("details").nth(2).getAttribute("open"),"");
+    await click(card.locator("[data-v=practice]"));
     await click(card.getByRole("button",{name:/^Next/}));
     assert.ok((await card.locator(".mn-ask").boundingBox()).y > 38);
+
+    // Finish the other situations before revisiting the first mistake.
+    const count = await card.evaluate(async root=>{
+      const {SETS}=await import("./js/viz/mnemo.js");
+      const next=()=>{
+        const q=root.querySelector(".mn-ask").textContent;
+        const title=SETS.arrow.items.find(t=>t[3]===q)[1];
+        [...root.querySelectorAll(".mn-pick")].find(b=>b.textContent===title).click();
+        root.querySelector(".mn-wrap .btn.pri").click();
+      };
+      next(); next();
+      root.querySelector(".mn-wrap .btn:not(.pri)").click();
+      next(); next();
+      return root.querySelectorAll(".mn-review li").length;
+    });
+    assert.equal(count,1);
+    await click(card.getByRole("button",{name:"Retry missed"}));
+    assert.equal(await card.locator(".mn-ask").textContent(),originalCue);
 
     const stats=await card.evaluate(async root=>{
       const {SETS,mount}=await import("./js/viz/mnemo.js");
