@@ -15,7 +15,7 @@ const topics = {
   "gl1/build": {structure:"How the skin carries a load"},
   "gl1/insts": {perf:"Performance instruments show", ctl:"Control instruments show", nav:"Navigation instruments"},
   "gl1/walk": {cabin:"Cabin.", tail:"Follow the structure", surface:"Moving surfaces.", fuel:"Check the fuel and oil", gear:"Inspect the gear and nose", nose:"Engine and propeller."},
-  "gl1/ground": {start:"Engine start", after:"After start, set", oil:"Watch oil pressure", taxi:"Before you release the brakes"},
+  "gl1/ground": {start:"Engine start", after:"After start, set", oil:"Watch oil pressure", taxi:"Before you release the brakes", "taxi-turn":"Which wing needs more room?"},
   "gl1/wind": {headwind:"Quartering headwind", tailwind:"Quartering tailwind"},
   "gl1/runup": {mnemo:"A mental backup."},
   "gl1/papers": {certs:"Which documents travel", registration:"Check the registration", airworthy:"What do the maintenance logs show?"},

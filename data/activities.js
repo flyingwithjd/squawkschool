@@ -26,7 +26,7 @@ export const ACTIVITIES = {
   "gl1/build": ["Switch between the shells. Which one has stiffeners running nose to tail?", "Select Semimonocoque. Find a spar and a rib on the airplane.", "Switch to A week later. What changed around the rivet?"],
   "gl1/insts": ["Choose Nose up, then compare the Control and Performance groups."],
   "gl1/walk": ["Open a checklist line, inspect the part and flag anything that needs attention.", "Would you stop or keep checking?"],
-  "gl1/ground": ["Follow the highlighted controls through a cold start. Then try a warm start."],
+  "gl1/ground": ["Follow the highlighted controls through a cold start. Then try a warm start.", "Trace the turn to 45°. Compare the nosewheel and the outside wing. Then add inside brake."],
   "gl1/handprop": ["Which two clues could give you false confidence about touching the propeller?"],
   "gl1/wind": ["Keep the wind on the left. Switch from a headwind to a tailwind and watch the yoke."],
   "gl1/runup": ["Find Run-up and follow the checks on the panel.", "Find the trim pointer, then open the A in CIGARS. What would you verify?"],

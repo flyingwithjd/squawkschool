@@ -384,6 +384,14 @@ export const reasoning = {
     find: "oil pressure after start,oil pump,dipstick,engine start",
     source: "POH 4 · AFH 2",
   },
+  "ground/2": {
+    question: "Your nosewheel clears a post in a right turn. What else could reach it?",
+    why: "The left wingtip is farther from the center of the turn. It sweeps a wider arc than the wheels. Trace the gold path over the proposed light pole site.",
+    change: "Now turn left. Can a tighter turn guarantee clearance?",
+    answer: "The right wingtip is now on the outside. Inside braking can tighten the turn, but only a clearance check can tell you there’s room for the whole airplane. Stop if unsure.",
+    find: "steering,steerable nosewheel,nose wheel steering,turning radius,steering bungee,inside brake,differential braking,wingtip clearance,wingtip sweep,taxi turn",
+    source: "C172S POH 1, 7 · AFH 2",
+  },
   "handprop": {
     question: "The key is out and the battery is flat. Could the engine still fire?",
     why: "A magneto generates its own electricity as the engine turns. OFF normally grounds it. A broken ground wire can leave it live, so even a small movement of the propeller may produce a spark. Keep everyone clear.",
