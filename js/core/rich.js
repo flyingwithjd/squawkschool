@@ -23,8 +23,12 @@ export const ABBR = ["NOTAM-D", "STC", "ALTS", "RWSL", "GAMA", "MCP", "WPC", "NW
   "VASI", "PAPI", "REIL", "CTAF", "UNICOM", "METAR", "TAF", "PIREP", "AIRMET", "SIGMET", "G-AIRMET", "TRSA", "AHRS", "IMSAFE", "NEXRAD", "ATCRBS", "LAHSO", "ALD", "NASA", "ASRS", "WINGS", "ATP", "RVR", "SPECI", "KOEL", "SUA", "SFC", "RP", "PARE"];
 for (const a of ABBR) PLAIN[a] = a.toLowerCase();
 export { PLAIN };
-// A token: not glued to a word or hyphen in front; an optional plural "s"; not followed by a letter/digit or a hyphenated code (IO-360).
-const RX = "(?<![\\w-])(" + Object.keys(PLAIN).sort((a, b) => b.length - a.length).join("|") + ")(s?)(?![\\w]|-[A-Z0-9])"; const RE = new RegExp(RX, "g"), RE1 = new RegExp(RX);
+// Include any leading separator in the match so engines without RegExp
+// lookbehind can still load lessons. Only the token becomes a button.
+// A plural s is fine. Keep codes like IO-360 intact.
+const tokens = Object.keys(PLAIN).sort((a, b) => b.length - a.length).join("|");
+const RX = "(?:^|[^\\w-])((" + tokens + ")s?)(?!\\w|-[A-Z0-9])";
+const RE = new RegExp(RX, "g"), RE1 = new RegExp(RX);
 const SKIP = ".gl,a,button,.src,code,svg,h1,h2,h3,h4,.label,.qtext,.choice,.viz,input,textarea,[data-noterms]";
 const BLOCK = "p,li,td,th,dd,dt,figcaption,.note";
 const mk = (k, html) => { const b = document.createElement("button"); b.type = "button"; b.className = "gl auto"; b.dataset.term = k; b.setAttribute("aria-controls", "pop"); b.setAttribute("aria-expanded", "false"); b.innerHTML = html; return b; };
@@ -44,7 +48,13 @@ export function autoTerms(root) {
   const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
   for (const n of nodes) {
     const txt = n.nodeValue; RE.lastIndex = 0; let m, last = 0; const frag = document.createDocumentFragment(); let hit = false;
-    while ((m = RE.exec(txt))) { const k = PLAIN[m[1]]; if (!G[k] || !once(n, k)) continue; frag.append(txt.slice(last, m.index), mk(k, m[0])); last = m.index + m[0].length; hit = true; }
+    while ((m = RE.exec(txt))) {
+      const [, word, base] = m, k = PLAIN[base];
+      if (!G[k] || !once(n, k)) continue;
+      frag.append(txt.slice(last, RE.lastIndex - word.length), mk(k, word));
+      last = RE.lastIndex;
+      hit = true;
+    }
     if (hit) { frag.append(txt.slice(last)); n.replaceWith(frag); }
   }
   return root;

@@ -12,6 +12,18 @@ await diagramTest(async ({ p, press, fit, width }) => {
   await p.goto(course);
   const input = p.locator("#cq"), results = p.locator("#clist"), dialog = p.locator("dialog.study-help");
   await input.waitFor();
+  // Preserve the spaces and punctuation around adjacent terms. Only
+  // the first occurrence of each distinct term per paragraph is tappable.
+  const words = "CTAF, (METARs) and VFR/IFR. —G-AIRMET. Non-VFR XIFR IO-360 CFI-X CTAF";
+  const sample = await p.evaluate(async text => {
+    const library=performance.getEntriesByType("resource").find(r=>r.name.includes("/js/core/rich.js"));
+    const {autoTerms}=await import(library.name);
+    const paragraph=document.createElement("p");
+    paragraph.textContent=text;
+    autoTerms(paragraph);
+    return [paragraph.textContent,...Array.from(paragraph.querySelectorAll(".gl"),el=>el.textContent)];
+  },words);
+  assert.deepEqual(sample,[words,"CTAF","METARs","VFR","IFR","G-AIRMET"]);
   assert.equal(downloads, 0, "browsing the course doesn't download all readings");
   assert.equal(referenceRequests, 0);
   await input.fill("hangar door");

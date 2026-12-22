@@ -81,9 +81,15 @@ function preview(text) {
   // Prefer a complete thought. A period in “U.S. airspace” or 29.92
   // is part of the term. Keep units with their values when space allows.
   const lead = text.slice(0, 109);
-  const sentence = lead.match(/^.{18,}(?<!\b[A-Za-z])[.!?](?=\s)/u) ||
-    text.match(/^.{18,146}?(?<!\b[A-Za-z])[.!?](?=\s|$)/u);
-  if (sentence) return sentence[0];
+  let complete = "";
+  for (const {index} of text.matchAll(/[.!?](?=\s|$)/gu)) {
+    if (index > 146) break;
+    if (index < 18 || /\b[A-Za-z]$/.test(text.slice(0, index))) continue;
+    const sentence = text.slice(0, index + 1);
+    if (index >= 108) return complete || sentence;
+    complete = sentence;
+  }
+  if (complete) return complete;
   const cut = lead.lastIndexOf(" ");
   if (cut < 1) return text.split(" ", 1)[0] + "…";
   return lead.slice(0, cut).replace(/\s+\d+(?:[.,]\d+)*$/u, "").replace(/[,;:–—\s]+$/u, "") + "…";

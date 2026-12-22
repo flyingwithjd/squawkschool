@@ -1,12 +1,20 @@
 // Check both metadata-only and full-text search. The browser test also
 // simulates a failed download of the optional indexes.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { searchCourse, loadSearchText, handbookPage } from "../js/core/course-search.js";
 import { ORDER, QUESTIONS, secKey } from "../data/catalog.js";
 import index from "../data/pageindex.js";
 import { buildIndex } from "../tools/build-pageindex.mjs";
 import groups from "../data/phak-pages.js";
 import pages from "../data/searchpages.js";
+
+// A syntax error here prevents the course from opening on older iPads.
+// Check both regex literals and patterns passed to the RegExp constructor.
+for (const module of ["rich","course-search","dictionary"]) {
+  const file = new URL(`../js/core/${module}.js`,import.meta.url);
+  assert.doesNotMatch(readFileSync(file,"utf8"),/\(\?<[=!]/,module+" needs a lookbehind-free expression");
+}
 
 const expected = {};
 await buildIndex(expected);
