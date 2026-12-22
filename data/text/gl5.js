@@ -27,11 +27,12 @@ export default {
       kdr: { k: "How to compute weight, moment and CG and read the envelope.", d: "Compute W&B before every flight, including the landing CG.", r: "Mental math and 'it's always fine' with full seats and baggage.", codes: ["PA.I.F.S1"] } },
     { id: "shift", label: "Moving weight · PHAK 10", title: "Move weight, move CG",
       body: `<p><strong>Moving a load?</strong> Multiply the weight you move by the distance it travels. Divide by the airplane’s loaded weight, which already includes that load. The CG moves in the same direction. Moving 100 lb back 120 in in an 8,000 lb airplane shifts its CG 1.5 in aft. <span class="src">PHAK 10</span></p>
-<details class="worked"><summary>Two passengers swap the front and back seats before takeoff. Does the CG move?</summary><p>Equal weights? Each seat still carries the same load, so the moments stay the same. Now put a 180 lb passenger in front and a 140 lb passenger 36 in farther aft. Predict the direction before you swap them.</p><p>After the swap, the back seat carries 40 lb more and the front seat 40 lb less. That’s like moving 40 lb aft by 36 in. The moment increases by 1,440 lb-in. In a 2,000 lb airplane that moves the CG <strong>0.72 in aft</strong>. Check the new loading against the limits. <span class="src">PHAK 10</span></p></details>
+<h4>What if two passengers swap seats?</h4>
+<details class="worked"><summary>Compare the front and back seats</summary><p>Equal weights? Each seat still carries the same load, so the moments stay the same. Now put a 180 lb passenger in front and a 140 lb passenger 36 in farther aft. Predict the direction before you swap them.</p><p>After the swap, the back seat carries 40 lb more and the front seat 40 lb less. That’s like moving 40 lb aft by 36 in. The moment increases by 1,440 lb-in. In a 2,000 lb airplane that moves the CG <strong>0.72 in aft</strong>. Check the new loading against the limits. <span class="src">PHAK 10</span></p></details>
 <p><strong>Adding or removing a load?</strong> Add or subtract both its weight and its moment. Divide the new total moment by the <strong>new</strong> total weight. For example, a 2,000 lb airplane balances at 42 in. Adding 50 lb at station 100 gives (84,000 + 5,000) ÷ 2,050 = 43.41 in. Removing the bag would bring the CG back to 42 in.</p>
 <p>Secure each load and check station limits, total weight and the CG envelope at takeoff and landing. Check intermediate fuel states when the fuel sequence matters. Keep the fuel you need for the flight and reserves.</p>
 <p><strong>Maximum zero fuel weight</strong> is a separate limit on some airplanes. Subtract usable fuel from loaded weight and compare with that limit if published. Suppose the limit is 2,100 lb. At 2,310 lb with 180 lb usable fuel you’re 30 lb over. Leave 30 lb of fuel behind and 2,280 − 150 still gives 2,130 lb. Reduce payload and recheck. <span class="src">PHAK 10</span></p>`,
-      viz: { type: "worked", opts: { example: "gl5/shift" } },
+      viz: [{ type: "worked", opts: { example: "gl5/shift" } }, { type: "seat-swap" }],
       kdr: { k: "Weight-shift and weight-change formulas.", d: "Correct an out-of-CG loading.", r: "Fixing weight by burning fuel you will need.", codes: ["PA.I.F.S1"] } },
     { id: "effects", label: "Effects of loading · PHAK 10", title: "Effects of weight and CG on performance",
       body: `<p>An overweight airplane needs more runway, climbs less steeply and stalls at a higher speed. Its range, ceiling and maneuverability can all suffer. Even below maximum weight, <strong>where you put the load</strong> matters. <span class="src">PHAK 10</span></p>
@@ -171,6 +172,14 @@ export const reasoning = {
     change: "What if a mechanic removes a 15 lb item at a negative arm of −8 in?",
     answer: "Weight drops 15 lb. Subtracting a negative moment increases total moment by 120 lb-in. On an airplane with the CG behind the datum, this removal shifts the CG aft. Update the records and check loading.",
     find: "adding weight,removing weight,shifting weight,weight shift,negative arm,new total weight",
+    source: "PHAK 10",
+  },
+  "shift/2": {
+    question: "Two passengers trade seats before the flight. Why could the CG stay exactly where it was?",
+    why: "At equal weights each station carries the same load as before. A heavier passenger moving aft adds more moment than the lighter one moving forward removes. Total weight stays the same.",
+    change: "In the 2,000 lb example, what if the heavier passenger moved forward 36 in and the two weights differed by just 20 lb?",
+    answer: "That removes 20 × 36 = 720 lb-in. Divide by the unchanged 2,000 lb and the CG moves 0.36 in forward. Check the new point against the limits.",
+    find: "swap seats,passenger seating,front and rear seats,back seat,move passengers,swap passengers,seat change and CG",
     source: "PHAK 10",
   },
   "effects": {

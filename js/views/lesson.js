@@ -90,6 +90,7 @@ const views = {
   "gl10/wx": ["VFR minimums", "Below the clouds"],
   "gl10/rules": ["Cruise altitude","Equipment"],
   "gl14/gps": ["Navigation sources", "Position check", "DME distance"],
+  "gl5/shift": ["Baggage", "Passengers"],
   "gl5/speeds": ["Climb speeds", "Climb plan"],
   "gl5/cruise": ["Power and drag", "Cruise range"],
   "gl13/asi": ["Dial limits", "Compare speeds"],

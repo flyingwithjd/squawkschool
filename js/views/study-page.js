@@ -28,6 +28,7 @@ const topics = {
   "ap3/hs": {"hot-spots":"Collision on the ground.",worked:"Before you move."},
   "rc1/tech": {worked:"Listen first.",handoff:"Try a handoff."},
   "fl4/exec": {leftturn:"Watch the nose", startflow:"Start from full flaps."},
+  "gl5/shift": {worked:"Moving a load?", "seat-swap":"What if two passengers swap seats?"},
   "gl5/cruise": {powercurve:"In a propeller airplane", "cruise-table":"Choosing a cruise setting"},
   "gl5/da": {chart:"Then use the temperature.",bars:"Start with pressure."},
   "gl5/speeds": {climbcompare:"Watch what stays fixed.", "climb-plan":"Time, fuel and distance to climb"},
