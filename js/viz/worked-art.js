@@ -462,21 +462,36 @@ const charts = {
   },
   clear(i,v,show) { return this.taxi(i,"clear",show); },
   hot(i,v,show) { return this.taxi(i,"hot",show); },
-  radio(i) {
+  radio(i,v,show) {
     const glass=i?"#15283c":"#83532c",rim=i?"#4c6983":pale;
-    return at(0,0,0,.833,ridges(140,26))+ground()+
-      times(9,j=>pine(16+j*11,112,(j%3)*.19+.36))+
-      hangar(112,113,.89)+hangar(149,113,.73)+
+    const tower=
       solid("M52 54H78L83 119H47Z",navy,soft)+solid("M70 54H78L83 119H72Z",bg,dim)+
       line("M48 110H82M49 95H81M50 80H80M51 65H79M66 56V119",dim,.7)+
       rect(53,103,10,15,bg,1,dim)+line("M52 35V16M58 34V23M76 34V9M79 34V19M43 50V44H87V50",soft)+
       dot(76,9,2,risk)+solid("M35 32L46 27H84L95 32L87 52H43Z",navy,ink)+
       solid("M38 35H92L86 49H44Z",glass,rim)+line("M48 35L52 49M58 35L59 49M71 35L70 49M82 35L78 49",rim)+
       rect(38,51,54,5,navy,1,soft)+line("M43 52V56M59 52V56M76 52V56M86 52V56",soft)+
-      aircraft(215,97,131,0,false)+
-      (i?label(205,36,"Tower closed",soft,14):
-        label(205,36,"Tower open",pale,14)+times(3,j=>line(`M${102+9*j} ${34-4*j}q${6+4*j} ${6+4*j} 0 ${12+8*j}`,gold,1.6)))+
-      label(150,138,"Squawk Field · practice airport",soft,12);
+      dot(41,55,1,dim);
+    // Same ramp and traffic on either frequency. Only the recipient and
+    // purpose of the call change when the part-time tower closes.
+    const apron=rect(0,89,300,55,"#101f30",0)+
+      line("M0 89H300 M0 93H300 M0 114H300","#344b63",.9)+
+      times(7,j=>line(`M${35*j+49} 93 L${68*j-39} 146`,"#263c53",.75))+
+      line("M0 124H214M172 121V127M211 121V127","#93784a",1.2)+
+      times(6,j=>dot(18+j*54,91,1,"#85bce8"));
+    const trainer=solid("M146 122L197 119L268 124L222 129L169 127Z","#08121c")+
+      solid("M154 104L176 101L184 97H199L210 103L244 102L260 85H266L268 103L252 107L208 112L167 113L154 110Z","#0a1421")+
+      aircraft(209,104,132,0,false).repeat(2);
+    const traffic=aircraft(254,51,74,3);
+    const air=show?at(202,91,i?-34:-154,1,times(3,j=>{
+      const d=16+10*j,r=6+j*4;
+      return line(`M${d} ${-r}q${r*.82} ${r} 0 ${2*r}`,gold,1.85);
+    })):"";
+    return ridges(89,24)+times(13,j=>pine(9+j*23,89,(j%3)*.12+.29))+
+      hangar(118,89,.88)+hangar(146,89,.62)+apron+
+      at(-5,3,0,.84,tower)+trainer+traffic+air+
+      label(192,22,i?"Tower closed":"Tower open",i?soft:pale,14)+
+      (show?label(150,140,i?"CTAF · announce intentions":"Ground · request taxi",gold,13):label(150,140,"Squawk Field · on the ramp",soft,12));
   },
   signal(i) {
     // Leave a visibly quiet beat for the readback. A pause by itself
