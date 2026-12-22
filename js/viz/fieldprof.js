@@ -295,7 +295,7 @@ export function mount(host,opts={}){
     if(t>=1)pause();
     else raf=requestAnimationFrame(frameAt);
   }
-  function reset(){pause();t=0;part=-1;draw();}
+  function reset(){pause();t=0;part=-1;draw();opts.onConfig?.(phase,tech);}
   play.onclick=()=>{
     if(raf)return pause();
     if(t>=1){t=0;place();if(reduced())return;}
@@ -313,5 +313,11 @@ export function mount(host,opts={}){
   const resize=new ResizeObserver(draw);
   resize.observe(F.stage);
   F.on(()=>{document.removeEventListener("visibilitychange",playback);pause();visibility.disconnect();resize.disconnect();});
-  draw();return F;
+  draw();
+  if(timeAtStep[opts.startStep] > 0){
+    t=timeAtStep[opts.startStep];
+    place();
+    buttonLabel();
+  }
+  return F;
 }

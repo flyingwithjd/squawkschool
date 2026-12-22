@@ -37,6 +37,8 @@ Keel effect, weight distribution and cloud cover originally gave no results. Mom
 - `#/teach/gl8/metar` changes coverage at a fixed cloud base. Ask which layer sets the ceiling.
 - `#/lesson/fl1/pre/view/1/gear` opens the brake inspection. Follow the hose and describe what might explain the wet spot. Then try `#/lesson/gl1/walk/view/2/cords` for a different defect.
 - `#/lesson/gl2/airframe/view/2` compares a bump, a steering input and a shimmy. Ask which motion a damper should resist.
+- Search for **rotation**. The preview starts where the nosewheel lifts. Compare that with a soft-field takeoff, then switch to landing. Ask which wheels should be touching in each frame. The lesson and question links follow the selected technique.
+- Search for **displaced threshold**. Point out the yellow and white markings before revealing their meanings. Switch to **Precision** to compare the first part of the landing area.
 
 Course search also recognizes words from practice questions, recall prompts and teaching follow-ups. The optional search index contains at most four unordered topic words per question. It omits the answer key. A local check found the matching reading within five lesson or teaching links for every practice question and within three for all recall prompts and teaching follow-ups. The questions helped build the index, so this is a navigation check. A separate development set of 120 student-style phrasings went from 85 to 120 matching the expected reading within three links during tuning. Test new wording with students before drawing conclusions about everyday use.
 

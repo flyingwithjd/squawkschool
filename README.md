@@ -17,7 +17,7 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 - A fresh guided pass selects 120 questions per teaching stage. GL1 introduces four sets of three questions. A return visit can select different eligible questions. Finishing a reading and knowing all its answers are separate milestones.
 - The 2,186-item bank supports additional practice. The home screen offers the next step. The subject guide provides another way in. The practice test is a separate activity with its own history. Its question selection is an editorial mix and does not predict an FAA score.
 - A correct, eligible answer marked **Certain** can count toward readiness. A miss opens a blind spot. Rereading is always available. A missed item waits 12 hours before scheduled practice. Clearing it takes two consecutive correct, Certain answers at scheduled reviews, or three if the miss was marked Certain. Review sets contain at most five items.
-- In Course search, try **keel effect**, **what units are moments measured in** or **cloud cover**. A diagram result opens a teaching view with a question and a follow-up. A reading returns to the lesson. The [ground school audit](PHAK_AUDIT.md) includes the scope, search checks and an instructor exercise for each handbook chapter and appendix.
+- In Course search, try **keel effect**, **what units are moments measured in** or **cloud cover**. Try **nose gear**, **rotation** or **displaced threshold** to open an interactive example without leaving search. A diagram result opens a teaching view with a question and a follow-up. A reading returns to the lesson. The [ground school audit](PHAK_AUDIT.md) includes the scope, search checks and an instructor exercise for each handbook chapter and appendix.
 - Flight Lab includes **Trips** for linked decisions and **Skill checks** for additional practice. Students can return to the related lesson from an exercise.
 - The Activities menu opens Flight Lab, Landing Challenge, Radio Trainer and Checklists. Landing Challenge runs as a separate activity at [landing/](landing/). Speech recognition can mishear a call. Check the transcript before relying on the feedback.
 - Checklists at `#/procedures` is a ground-study activity for two 172S panels. It shares progress with the GL1 walk-around and relevant Flight Lab exercises. Learners can consult the list throughout, flag a discrepancy and review it later. **Reset** beside a progress count clears only the displayed checklist, panel and scenario. **Reset flight progress** clears all normal phases for that panel. Completing a rehearsal gives no lesson credit or aircraft clearance.
@@ -105,6 +105,7 @@ WIDTH=1366 node tests/teaching-views.mjs
 BROWSER=1 node tests/seat-swap.mjs
 BROWSER=1 node tests/nose-gear.mjs
 BROWSER=1 node tests/wheel-probe.mjs
+BROWSER=1 node tests/search-figures.mjs
 FULL=1 node tests/quiz-layout.mjs
 FULL=1 WEBKIT=1 WIDTHS=320,390,1024 node tests/quiz-layout.mjs
 ```

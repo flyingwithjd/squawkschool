@@ -2555,7 +2555,34 @@ a.tool-row > span:first-child { min-width: 0; }
   .concept-demo .nose-gear > :is(.ctrl,.explain) { grid-column:2; min-width:0; }
   .concept-demo .nose-gear > .explain { padding-top:0; }
 }
-.concept-foot { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding-top:var(--gutter); }
+/* Keep both exits accessible on compact laptops and phones. In short
+   landscape windows, give the figure the extra space as you scroll. */
+.concept-foot { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:0 var(--gutter) var(--gutter); }
+@media (min-height:520px) {
+  .concept-dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; overflow:hidden; }
+  .concept-dialog .study-body {
+    overflow:auto; overscroll-behavior:contain; padding-bottom:0;
+    /* Fade only the edge with more content to scroll into view. */
+    background:
+      linear-gradient(#0d131c 40%,transparent) top / 100% 12px local,
+      linear-gradient(transparent,#0d131c 60%) bottom / 100% 12px local,
+      linear-gradient(#5069839e,transparent) top / 100% 6px scroll,
+      linear-gradient(transparent,#5069839e) bottom / 100% 6px scroll;
+    background-repeat:no-repeat;
+  }
+  .concept-foot { padding-top:var(--gutter); }
+}
+@media (max-height:830px) {
+  .concept-dialog.study-help { --gutter:12px; }
+  .concept-dialog .study-head { padding-block:5px; }
+}
+@media (min-width:800px) and (max-height:865px) {
+  .concept-demo .viz.bag-arm .stage { max-height:clamp(222px,100dvh - 490px,330px); }
+  .concept-demo .viz.rwy-plan .stage { max-height:clamp(212px,100dvh - 493px,316px); }
+  .concept-demo .viz.rwy-plan :is(.plan-types,.ctrl:has(.ctrl-row)) { padding-block:8px; }
+  .concept-demo .viz.rwy-plan .caption { padding-top:10px; }
+  .concept-demo .viz:is(.rwy-plan,.bag-arm) .explain { padding-bottom:12px; }
+}
 .concept-foot .btn { min-height:44px; font-size:15px; padding:10px 15px; }
 .wheel-probe { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(260px,1fr); gap:var(--gutter); align-items:center; }
 .wheel-probe svg { display:block; width:100%; border:1px solid var(--line); border-radius:11px; font-family:var(--mono); }

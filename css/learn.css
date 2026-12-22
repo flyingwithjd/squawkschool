@@ -932,7 +932,10 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .reader .viz.fprof.paired .ctrl .fp-choices .chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
   .reader .viz.fprof.paired .ctrl .fp-choices .chips:nth-child(2) button:first-child { grid-column:1/-1; }
   .reader .viz.fprof.paired .ctrl .fp-choices .chips button { padding-inline:2px; font-size:14px; min-width:0; }
-  .reader .viz.fprof.paired .ctrl .path-time { gap:6px; }
+  :is(.reader,.lab-practice) .viz.fprof.paired .ctrl .path-time { gap:6px; width:100%; }
+  .lab-practice .viz.fprof .ctrl .fp-choices,
+  .lab-practice .viz.fprof .ctrl .fp-choices .chips { width:100%; gap:6px; flex-wrap:wrap; }
+  .lab-practice .viz.fprof .ctrl .fp-choices .chips button { flex:1; min-width:0; padding-inline:3px; font-size:14px; }
 }
 .fprof .fp-choices { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 15px; }
 .fprof .fp-choices .chips { display:flex; flex-wrap:nowrap; min-width:0; }
@@ -2591,8 +2594,16 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.rwy-plan .ctrl-row .chip { min-height:44px; padding:7px 10px; font-size:14px; line-height:1.25; justify-content:center; text-align:center; }
 .viz.rwy-plan .caption,.viz.rwy-plan .explain { padding-inline:16px; }
 .viz.rwy-plan .caption { padding-top:14px; }
-.viz.rwy-plan .caption .big { padding-bottom:0; }
+.viz.rwy-plan .caption .big {
+  padding-bottom:0; font:650 clamp(18px,2.4cqi,22px)/1.22 var(--sans);
+  color:var(--ink); letter-spacing:-.02em; text-wrap:pretty;
+}
+.viz.rwy-plan .caption .big::after { content:none; }
 .viz.rwy-plan .ctrl select { min-height:44px; flex:0 1 205px; }
+@container lesson-visual (min-width:680px) {
+  .viz.rwy-plan .ctrl .chips { display:grid; grid-template-columns:1.45fr 1.05fr 1.1fr 1fr; }
+  .viz.rwy-plan .ctrl .chips .chip { white-space:normal; padding-inline:4px; }
+}
 @media(max-width:730px){
   .viz.rwy-plan .plan-types,.viz.rwy-plan .ctrl:has(> .ctrl-row) { padding:9px 10px; }
   .viz.rwy-plan .plan-types .chips,.viz.rwy-plan .ctrl .chips { display:grid; grid-template-columns:1fr 1.35fr; }

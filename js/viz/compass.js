@@ -38,7 +38,9 @@ function build(host,opts,ph,saved){
   const F=frame(host,{heading:true,cls:"capin principle runway-ends",corners:{tl:"Magnetic north up",tr:"AIM 4-3-6"}});
   const svg=s("svg",{class:"full",viewBox:"0 0 360 254",role:"img"},F.stage);
   const sliderH=slider(F.ctrl,{label:"Magnetic heading",min:1,max:360,value:hdg,fmt,oninput:v=>{hdg=v;reset();}});
-  const sets=chips(F.ctrl,[["1","Single"],["2","L / R"],["3","L / C / R"]],saved.par??(opts.map==="lr"?"2":"1"),()=>{updateSides();reset();},{label:"Parallel runways"});
+  const sets=chips(F.ctrl,[["1","Single"],["2","L / R"],["3","L / C / R"]],saved.par??(opts.map==="lr"?"2":"1"),v=>{
+    updateSides();reset();opts.onConfig?.(v);
+  },{label:"Parallel runways"});
   const side=chips(F.ctrl,[["L","Left"],["C","Center"],["R","Right"]],saved.side??"L",reset,{label:"Follow one strip"});
   function updateSides(){
     const options=letters[sets.value];

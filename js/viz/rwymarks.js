@@ -204,7 +204,7 @@ function build(host, opts, PH, saved) {
   const types = row(F.ctrl);
   types.classList.add("plan-types");
   F.stage.before(types);
-  chips(types, [["visual", "Visual"], ["nonprec", "Nonprecision"], ["prec", "Precision"], ["disp", "Displaced threshold"]], type, (v) => { type = v; build(); }, { label: "Runway type" });
+  chips(types, [["visual", "Visual"], ["nonprec", "Nonprecision"], ["prec", "Precision"], ["disp", "Displaced threshold"]], type, (v) => { type = v; build(); opts.onConfig?.(v); }, { label: "Runway type" });
   elChips = chips(row(F.ctrl, "Markings"), ORDER.map((k) => [k, INFO[k][0]]), null, (k) => pick(k), { label: "Markings", toggle: true });
   // Appearance of the threshold comparison must never move a trigger.
   F.ctrl.append(pattern);

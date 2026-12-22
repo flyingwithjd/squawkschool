@@ -18,20 +18,51 @@ export function spellingButton(input) {
 }
 
 // A few diagrams belong directly to a lesson, without a Flight Lab test.
+const lessonFigure=(page,viz,name)=>({kind:"lesson",page,lesson:page,teach:page,viz,name});
 const lessonDemos={
   arm:{kind:"arm",page:"gl5/terms",lesson:"gl5/terms",name:"Weight, arm and moment",group:"air"},
   tread:{kind:"wheel",page:"gl1/walk",lesson:"gl1/walk/view/2/cords",teach:"gl1/walk/2",name:"Checking the whole tire"},
   disc:{kind:"wheel",page:"gl1/subs",lesson:"gl1/subs",teach:"gl1/subs/1/wheel",name:"Inside the main wheel"},
   leak:{kind:"wheel",page:"fl1/pre",lesson:"fl1/pre/view/1/gear",teach:"fl1/pre",name:"Checking the brake line"},
-  nose:{kind:"nose",page:"gl2/airframe",lesson:"gl2/airframe/view/2",teach:"gl2/airframe/2",name:"172S nose gear"}
+  nose:{kind:"nose",page:"gl2/airframe",lesson:"gl2/airframe/view/2",teach:"gl2/airframe/2",name:"172S nose gear"},
+  runway:lessonFigure("ap1/num","compass","Runway numbers"),
+  parallels:lessonFigure("ap1/par","compass","Parallel runways"),
+  paint:lessonFigure("ap2/types","rwymarks","Reading the pavement"),
+  threshold:lessonFigure("ap2/disp","rwymarks","Displaced threshold"),
+  taxiway:lessonFigure("ap3/twy","holdmarks","Where can you turn?"),
+  departure:lessonFigure("fl8/normal","fieldprof","Takeoff and climb"),
+  arrival:lessonFigure("fl8/stab","fieldprof","Aiming point and touchdown"),
+  short:lessonFigure("fl8/short","fieldprof","Short-field technique"),
+  soft:lessonFigure("fl8/soft","fieldprof","Soft-field technique")
 };
+function selectedFigure(viz,mode,technique){
+  if(viz==="compass")return mode==="1"?lessonDemos.runway:lessonDemos.parallels;
+  if(viz==="rwymarks")return mode==="disp"?lessonDemos.threshold:lessonDemos.paint;
+  if(viz==="fieldprof"){
+    if(technique==="short"||technique==="soft")return lessonDemos[technique];
+    return mode==="ld"?lessonDemos.arrival:lessonDemos.departure;
+  }
+}
 const entries=[
   ["tread","Turn the tire to see what the pavement hides","tire|tires|tyre|tyres|tread|tire cords|cords|tire inspection|inspect the tires|tread inspection|tire wear|tire damage|hidden tread|contact patch|flat spot|wheel pants"],
   ["disc","Turn the wheel and follow the brake disc","wheel|wheels|main gear|main wheel|main wheels|landing gear|brakes|brake|toe brakes|disc brake|disk brake|hydraulic brakes|rotor|caliper|brake pads|brake disc|brake disk"],
   ["leak","Compare a dry fitting with a leaking one","brake line|hydraulic fluid|brake fluid|brake fluid leak|wet caliper|brake leak|leaking brake|brake leaks|leaking brake line"],
-  ["nose","See why the links fold over a bump","nose gear|nosewheel|shock strut|torque link|oleo strut|nosewheel motion","bump"],
-  ["nose","Follow a pedal input to the nosewheel","nosewheel steering|nose wheel steering|steering bungee|nose gear steering|bungee","steer"],
-  ["nose","See how the damper resists a shaking nosewheel","shimmy|shimmy damper|nosewheel shaking|nosewheel shake|nose wheel shake","shimmy"],
+  ["nose","See why the links fold over a bump","nose gear|nosewheel|shock strut|torque link|oleo strut|nosewheel motion",{mode:"bump"}],
+  ["nose","Follow a pedal input to the nosewheel","nosewheel steering|nose wheel steering|steering bungee|nose gear steering|bungee",{mode:"steer"}],
+  ["nose","See how the damper resists a shaking nosewheel","shimmy|shimmy damper|nosewheel shaking|nosewheel shake|nose wheel shake",{mode:"shimmy"}],
+  ["runway","Turn the runway and read both ends","runway|runways|runway heading|runway number|runway numbers|runway ends|reciprocal runway|reciprocal runway number",{hdg:273}],
+  ["parallels","See which runway becomes the left one","parallel runways|parallel runway|runway letters|parallel runway numbers|runway left and right",{hdg:360,map:"lr"}],
+  ["paint","Compare visual and instrument runway markings","runway markings|runway centerline|runway painting|runway stripes|runway types",{type:"visual"}],
+  ["threshold","Find where the landing area begins","threshold|displaced threshold|runway threshold|runway arrows",{type:"disp"}],
+  ["taxiway","Compare solid and dashed taxiway edges","taxiway|taxiways|taxiway edge|taxiway edge markings|taxiway lines|taxiway markings",{start:"edged"}],
+  ["departure","Watch the nosewheel lift before the mains","takeoff|take off|normal takeoff|takeoff roll|liftoff",{phase:"to"}],
+  ["departure","See what changes before liftoff","rotation|takeoff rotation|rotate",{phase:"to",startStep:1}],
+  ["arrival","Compare the aiming point with touchdown","landing|normal landing|stabilized approach|normal approach|landing profile|aiming point",{phase:"ld"}],
+  ["arrival","Watch the wheels through the roundout","roundout|flare|landing flare|touchdown",{phase:"ld",startStep:2}],
+  ["short","Compare obstacle clearance and climb","short field|short field technique|short field takeoff",{phase:"to",tech:"short"}],
+  ["short","Follow the path over the obstacle","short field landing|short field approach",{phase:"ld",tech:"short"}],
+  ["soft","Watch the wheels leave the surface","soft field|soft field technique|soft field takeoff",{phase:"to",tech:"soft"}],
+  ["soft","Follow the nosewheel through touchdown","soft field landing|soft field approach",{phase:"ld",tech:"soft"}],
   ["arm","Move a bag and watch the moment change","moment|moments|moment arm|weight times arm|weight and balance|w and b|weight balance|weight distribution|balance arm|datum|arm|reference datum|weight and balance moment|moment in weight and balance|cg shift|weight shift|moving baggage|shift weight|center of gravity|cg"],
   ["moment","Burn fuel and follow the center of gravity","fuel burn|cg limits|aft cg|forward cg|cg envelope|center of gravity limits|aft center of gravity|forward center of gravity|cg calculation"],
   ["aileron","Turn the yoke and check both ailerons","aileron|ailerons|flight control check|free and correct|reversed controls|control check"],
@@ -63,8 +94,8 @@ const entries=[
   ["fuel","Work out what fuel will be left","fuel reserve|fuel reserves|vfr fuel reserves|fuel endurance|fuel planning|fuel remaining|diversion fuel|recalculate fuel"]
 ];
 const topics=new Map();
-for(const [id,prompt,names,mode] of entries) {
-  const entry={...(lessonDemos[id]||investigations[id]),id,prompt,mode};
+for(const [id,prompt,names,opts] of entries) {
+  const entry={...(lessonDemos[id]||investigations[id]),id,prompt,opts};
   const title=normalizeQuery(entry.name);
   if(!topics.has(title))topics.set(title,entry);
   for (const name of names.split("|")) topics.set(normalizeQuery(name),entry);
@@ -95,9 +126,10 @@ export function showExample(host,trigger,match,existing) {
   const next=match.teach?`<a class="btn pri" href="#/teach/${match.teach}">Check yourself</a>`:
     match.kind?"":`<a class="btn pri" href="#/flight/checks/${match.id}">Try a question</a>`;
   body.innerHTML=`<div class="concept-demo" aria-busy="true" data-viz="${match.kind||"experiment"}">
-    <p role="status">Opening diagram…</p></div>
-    <div class="concept-foot"><a class="btn arrow" href="#/lesson/${match.lesson}">Open lesson</a>
-    ${next}</div>`;
+    <p role="status">Opening diagram…</p></div>`;
+  const foot=h("div",{class:"concept-foot"});
+  foot.innerHTML=`<a class="btn arrow" href="#/lesson/${match.lesson}">Open lesson</a>${next}`;
+  dialog.append(foot);
   dialog.querySelector("h2").textContent=match.name;
   dialog.querySelector(".study-head button").focus({preventScroll:true});
   dialog.scrollTop=0;
@@ -112,13 +144,29 @@ export function showExample(host,trigger,match,existing) {
   dialog.addEventListener("close",()=>watch.disconnect(),{once:true});
   async function draw(){
     try{
-      const mod=match.kind==="arm"?await import("../viz/arm.js?v=c7741bf882"):
-        match.kind==="wheel"?await import("../viz/wheel-probe.js?v=c7741bf882"):
-        match.kind==="nose"?await import("../viz/nose-gear.js?v=c7741bf882"):
-        await import("../viz/experiment.js?v=c7741bf882");
+      // Only local, curated records supply a module name. Match the
+      // lesson's layout and discard its state when the example closes.
+      const type=match.kind==="lesson"?match.viz:
+        match.kind==="arm"?"arm":match.kind==="wheel"?"wheel-probe":
+        match.kind==="nose"?"nose-gear":"experiment";
+      const mod=await import(`../viz/${type}.js?v=c7741bf882`);
       if(!dialog.isConnected||!dialog.open)return;
       demo.replaceChildren();
-      view=await mod.mount(demo,{id:match.id,exploreOnly:true,draft:{mode:match.mode}});
+      if(match.kind==="lesson"){
+        demo.classList.add("lab-practice");
+        const panel=h("div",{class:"page-visual","data-viz":type});
+        demo.append(panel);
+        // The student may go from a normal landing to a soft-field
+        // takeoff. Both exits should follow the operation now in view.
+        const onConfig=(mode,tech)=>{
+          const active=selectedFigure(match.viz,mode,tech);
+          if(!active)return;
+          dialog.querySelector("h2").textContent=active.name;
+          foot.querySelector("a").href="#/lesson/"+active.lesson;
+          foot.querySelector(".pri").href="#/teach/"+active.teach;
+        };
+        view=await mod.mount(panel,{...match.opts,onConfig});
+      }else view=await mod.mount(demo,{id:match.id,exploreOnly:true,draft:{...match.opts}});
       onLeave();
     }catch{
       if(!dialog.isConnected)return;
