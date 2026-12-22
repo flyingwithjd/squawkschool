@@ -29,9 +29,9 @@ function route(failed){
     group(dot(-2,0,3,gold)+dot(2,0,3,"#ffaf39"),77,198,19)+label(90,203,"Oxygen",dim,"start",14)+
     dot(201,198,6,shadow,red,1.3)+path("M198 195L204 201M204 195L198 201",ink,1.3)+label(213,203,"Blocked",dim,"start",14);
 }
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const {F,draw}=weatherWindow(host,"oxygen-types","Follow the oxygen",217,"PHAK 17");
-  const mode=chips(F.ctrl,cases.map(([title],i)=>[i,title]),draft.mode??0,update,{label:"Change the cause"});
+  const mode=chips(F.ctrl,cases.map(([title],i)=>[i,title]),draft.mode??initial?.mode??0,update,{label:"Change the cause"});
   function update(){
     const index=mode.value, [name,title,detail,what,effect]=cases[index];
     draw(route(index-1),name+". From the lungs, through blood and circulation to cells. "+what+". "+effect,title,detail,

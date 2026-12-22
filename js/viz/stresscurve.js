@@ -38,9 +38,9 @@ function scene(k){
   return cockpitView(1,bank)+group(traffic,180,84,-bank)+panel+gaze;
 }
 
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"attention","Attention",248,"PHAK 2, 17");
-  const phase=chips(F.ctrl,Object.entries(states).map(([key,[name]])=>[key,name]),"cruise",render,{label:"Workload"});
+  const phase=chips(F.ctrl,Object.entries(states).map(([key,[name]])=>[key,name]),initial?.phase??"cruise",render,{label:"Workload"});
   function render(){
     const k=phase.value,[,focus,title,why,action]=states[k];
     draw(scene(k),focus+". "+why,title,why,action);

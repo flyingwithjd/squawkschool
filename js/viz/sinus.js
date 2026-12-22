@@ -41,9 +41,9 @@ const situations={
   brow:["Brow pain","Frontal sinus","Pain above an eyebrow","Swelling can seal the small opening. The pressure inside the frontal sinus lags behind the cabin, causing intense pain over the brow."],
   cheek:["Toothache","Maxillary sinus","Pain in the cheek or upper teeth","The maxillary sinus sits above the upper teeth. A pressure difference here during descent can feel like a toothache."],
 };
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"sinus","Sinus block",226,"AIM 8-1-2");
-  const where=chips(F.ctrl,Object.entries(situations).map(([k,[n]])=>[k,n]),"open",render,{label:"Symptom"});
+  const where=chips(F.ctrl,Object.entries(situations).map(([k,[n]])=>[k,n]),initial?.where??"open",render,{label:"Symptom"});
   function render(){
     const k=where.value,blocked=k!=="open",brow=k==="brow",cheek=k==="cheek";
     const [name,loc,title,why]=situations[k];

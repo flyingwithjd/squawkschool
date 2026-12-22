@@ -276,6 +276,7 @@ export const reasoning = {
     source: "PHAK 2",
   },
   "risk": {
+    initial: {index:2},
     question: "Why does a backup chart change the rating if the tablet can still overheat?",
     why: "The tablet is still sitting in the sun. The chance of shutdown stays the same. A current chart you can read and reach reduces the harm from losing the screen.",
     change: "What if the backup chart is packed under the baggage?",

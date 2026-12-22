@@ -74,9 +74,9 @@ function trends({kt,alt,vsi,heading}){
     return box(x,y,171,51,shadow,edge,5)+label(x+85,y+17,name,dim,"middle",13)+label(x+85,y+40,value,i<2?gold:blue,"middle",17);
   }).join("");
 }
-function unusual(host,draft){
+function unusual(host,draft,initial){
   const {F,draw,svg}=weatherWindow(host,"unusual-lab","Read the panel",290,"IFH 7");
-  let index=draft.panel??0,guess=draft.guess??"";
+  let index=draft.panel??initial?.panel??0,guess=draft.guess??"";
   chips(F.ctrl,["1","2","3"].map(n=>[n,"Panel "+n]),String(index+1),v=>{
     if(index===+v-1)return;
     index=+v-1;
@@ -107,5 +107,5 @@ function unusual(host,draft){
   return F;
 }
 export function mount(host,{mode,draft={},initial}={}){
-  return mode==="unusual"?unusual(host,draft):attitude(host,draft,initial);
+  return mode==="unusual"?unusual(host,draft,initial):attitude(host,draft,initial);
 }

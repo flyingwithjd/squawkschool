@@ -72,14 +72,14 @@ function legView(rows,leg,from,speed){
     label(15,341,Math.round(cur.gs)+" kt GS",blue,"start",15)+label(180,341,cur.mins.toFixed(1)+" min",ink)+
     label(345,341,cur.gal.toFixed(2)+" gal",ink,"end",15);
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const F=frame(host,{cls:"wx-view chart-log capin",heading:true,corners:{tl:"Fictional route",tr:"North up"}});
   F.stage.style.aspectRatio="360 / 355";
   const svg=s("svg",{class:"full",viewBox:"0 0 360 355",role:"img"},F.stage);
   svg.innerHTML=`<svg width="360" height="231" overflow="hidden">${landscape()}</svg>`;
   const layer=s("g",{},svg);
-  let leg=0;
-  chips(F.ctrl,[["0","1 · Lake"],["1","2 · Bridge"],["2","3 · Airport"]],"0",v=>{leg=Number(v);draw();},{label:"Next checkpoint"});
+  let leg=initial?.leg??0;
+  chips(F.ctrl,[["0","1 · Lake"],["1","2 · Bridge"],["2","3 · Airport"]],String(leg),v=>{leg=Number(v);draw();},{label:"Next checkpoint"});
   const from=slider(F.ctrl,{label:"Wind from",min:0,max:350,step:10,value:300,fmt:bearing,oninput:draw});
   const speed=slider(F.ctrl,{label:"Wind speed",min:0,max:40,step:5,value:20,fmt:v=>v+" kt",oninput:draw});
   function draw(){

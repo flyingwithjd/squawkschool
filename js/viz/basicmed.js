@@ -45,11 +45,11 @@ function scene(seats,mtow,pax){
       return (i?line(x-60,232,x-60,270,edge,1):"")+label(x,244,labelText,dim,"middle",14)+label(x,266,value,bad?red:ink,"middle",15);
     }).join("");
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"basicmed","BasicMed limits",279,"§ 61.113(i)");
-  const seats=chips(F.ctrl,[["7","7 authorized"],["8","8 authorized"]],"7",render,{label:"Number of occupants the airplane is authorized to carry"});
+  const seats=chips(F.ctrl,[["7","7 authorized"],["8","8 authorized"]],String(initial?.seats??7),render,{label:"Number of occupants the airplane is authorized to carry"});
   const mtow=chips(F.ctrl,[["12500","12,500 lb max"],["12600","12,600 lb max"]],"12500",render,{label:"Maximum takeoff weight"});
-  const pax=slider(F.ctrl,{label:"Passengers",min:0,max:6,step:1,value:2,oninput:render});
+  const pax=slider(F.ctrl,{label:"Passengers",min:0,max:6,step:1,value:initial?.pax??2,oninput:render});
   function render(){
     const n=+seats.value,w=+mtow.value,p=pax.value,extra=n>7,heavy=w>12500;
     const limits=[];

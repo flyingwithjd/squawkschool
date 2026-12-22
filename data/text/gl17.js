@@ -227,6 +227,7 @@ export const reasoning = {
     source: "14 CFR 91.17(a) · AIM 8-1-1",
   },
   "stress": {
+    initial: {phase:"busy"},
     question: "You have the new frequency dialed in. What did you stop noticing while you got it right?",
     why: "Compare Cruise with Overload. Attention narrows to the radio. The bank changes and traffic is still outside. A correct number on the display can hide a much bigger error.",
     change: "A passenger asks a question just as you notice the bank. What can wait?",
@@ -243,6 +244,7 @@ export const reasoning = {
     source: "PHAK 17 · FAA Carbon Monoxide Safety",
   },
   "ears/2": {
+    initial: {where:"cheek"},
     question: "On descent your ears clear, but your upper teeth start to ache. How could cabin pressure be involved?",
     why: "The cheek sinus sits above the upper teeth. If swelling blocks its opening, increasing cabin pressure can cause pain there or in the teeth, even when the middle ears equalize.",
     change: "Move the pain to just above an eyebrow. Does that rule out a sinus block?",
@@ -251,6 +253,7 @@ export const reasoning = {
     source: "AIM 8-1-2 · PHAK 17",
   },
   "sd/2": {
+    initial: {phase:"stop"},
     question: "Why can rolling out of a steady right turn feel like starting a left turn?",
     why: "The fluid has caught up with the canal in the turn. As you roll out, the canal slows first. The moving fluid bends the sensor in the opposite direction. Compare Enter with Roll out.",
     change: "The sensation says left, but the attitude indicator shows level wings and the heading is steady. Should you bank right to cancel the feeling?",
@@ -275,6 +278,7 @@ export const reasoning = {
     source: "AIM 8-1-8 · AC 90-48E §8.1.8",
   },
   "med/2": {
+    initial: {seats:8,pax:1},
     question: "An airplane is authorized for eight occupants. Could you bring it within the BasicMed aircraft limits by taking just one passenger?",
     why: "Two numbers serve different purposes. The authorization describes what the airplane can carry. The passenger count describes this trip. The airplane itself must qualify before the load matters.",
     change: "Now use an airplane authorized for seven. Its maximum takeoff weight is 12,600 lb and today you’re at 10,800 lb. What changes?",
@@ -299,6 +303,7 @@ export const reasoning = {
     source: "14 CFR 61.53 and 91.17 · AIM 8-1-1 · FAA OTC Medications Reference Guide",
   },
   "dehyd": {
+    initial: {case:"cold"},
     question: "Why pack for the wait outside when the airplane has cabin heat?",
     why: "A delay on a hot ramp can deplete fluids before taxi. An unplanned landing in the cold can leave you waiting in wind or rain without cabin heat. Either can erode judgment before you notice it.",
     change: "Your passenger is sweating heavily on a hot ramp and suddenly seems confused. Is a longer water break enough?",
@@ -324,6 +329,7 @@ export const reasoning = {
     source: "PHAK 17 · FAA Carbon Monoxide Safety",
   },
   "eyes": {
+    initial: {block:6},
     question: "Why does leaning a few inches reveal an airplane that you couldn’t see by moving your eyes alone?",
     why: "Try block 6 and lean to one side. The nearby post moves across your view much more than the distant airplane. The new line of sight opens a patch of sky that the post covered.",
     change: "Your passenger can see a dot right of the nose. A post blocks the view from your seat. Does a radar advisory mean you can simply wait for the next call?",
@@ -356,6 +362,7 @@ export const reasoning = {
     source: "AIM 8-1-2 · PHAK 17",
   },
   "hv": {
+    initial: {scenario:"high"},
     question: "If someone is breathing quickly, how could they still be short of oxygen?",
     why: "Fast breathing can be a response to low oxygen. Breathing more than the body needs also removes too much carbon dioxide. Both processes can produce tingling and lightheadedness.",
     change: "Your passenger is wearing an oxygen mask. Can you assume this is just anxiety?",
@@ -364,6 +371,7 @@ export const reasoning = {
     source: "AIM 8-1-3 · PHAK 17 · AC 61-107B",
   },
   "types": {
+    initial: {mode:3},
     question: "How could a pilot breathing normal air still be short of oxygen?",
     why: "Getting oxygen into the lungs is one step. Blood must carry it and reach the tissue. Then cells must use it. A problem at any step can impair performance.",
     change: "During a sustained high-G maneuver, blood still carries oxygen but less of it reaches the brain. Which step has changed?",

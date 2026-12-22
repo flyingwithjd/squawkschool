@@ -22,6 +22,30 @@ await diagramTest(async({p,press,fit})=>{
   };
   const button=(f,name)=>press(f.getByRole("button",{name,exact:true}));
 
+  await visit("fl11/ua",".unusual-lab",/40° left bank, pitch 15° down/);
+  await visit("fl11/t180",".lost-horizon",/090°.*heading 270°/);
+  const tac=await visit("gl14/charts",".sectional",/terminal area chart at 1:250,000/);
+  await press(tac.locator('[data-v="sec"]'));
+  await check(tac,/sectional at 1:500,000/);
+  await visit("gl14/plan",".chart-log",/Leg 2 from Lake to Bridge/);
+  const lost=await visit("gl14/lost",".chartrd",/Estimate position/);
+  assert.match(await lost.innerText(),/railroad and highway crossing/);
+  await visit("gl15/poslights",".aspect-lights",/180°.*green.*red/);
+  await visit("gl17/types",".oxygen-types",/High G.*Reduced circulation/);
+  await visit("gl17/hv",".hvx",/High cabin at 13,000 ft/);
+  await visit("gl17/ears/2",".sinus",/Toothache.*Maxillary sinus/);
+  await visit("gl17/sd/2",".turn-sense",/Straight.*Left turn.*turn ends/);
+  const eye=await visit("gl17/eyes",".scanb",/Block 6.*behind the post/);
+  await button(eye,"Lean left");
+  await check(eye,/Traffic ahead and to the right/);
+  await visit("gl17/stress",".attention",/Radio fixation/);
+  await visit("gl17/dehyd",".crew-choice",/cold field.*wet passenger/);
+  await visit("gl17/med/2",".basicmed",/1 passenger.*Authorized for 8/);
+  const tablet=await visit("gl16/risk",".risk-lab");
+  assert.equal(await tablet.locator("h3").innerText(),"Tablet shuts down");
+  await button(tablet,"Add current paper charts");
+  assert.equal(await tablet.locator(".rm-action").innerText(),"Show original plan");
+
   const head=await visit("gl4/row",".rowv");
   assert.equal(await head.locator('[data-v="head"]').getAttribute("aria-pressed"),"true");
   await visit("gl3/vortex",".wake-flow",/3 kt from left/);

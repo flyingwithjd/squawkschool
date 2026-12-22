@@ -60,6 +60,7 @@ function art(k){
     line(200,47,344,47,edge)+label(272,78,line1,ink,"middle",16)+label(272,107,line2,ink,"middle",16)+
     box(194,129,156,44,"#1b293a",steel,5)+label(272,156,detail,ink,"middle",16);
 }
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
+  if(initial?.case)draft.case??=initial.case;
   return crewChoice(host,draft,{topic:"Exposure",source:"PHAK 17 · CDC",cases,paint:art});
 }

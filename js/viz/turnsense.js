@@ -48,9 +48,9 @@ function canal(k){
   return group(rim+fluid+membrane+label(0,-8,"Turn",dim,"middle",14)+label(0,14,"sensor",dim,"middle",14)+
     label(0,101,steps[k][2],c,"middle",16),270,90);
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"turn-sense","Inner ear",210,"PHAK 17-7");
-  const choice=chips(F.ctrl,Object.entries(steps).map(([k,[n]])=>[k,n]),"straight",render,{label:"Turn phase"});
+  const choice=chips(F.ctrl,Object.entries(steps).map(([k,[n]])=>[k,n]),initial?.phase??"straight",render,{label:"Turn phase"});
   function render(){
     const k=choice.value,[,real,felt,title,why]=steps[k];
     draw(track(k)+line(179,0,179,210,edge)+canal(k),

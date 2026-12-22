@@ -106,9 +106,9 @@ function charts(backup){
 }
 const sketch=(key,after)=>key==="Runway"?strip(after):key==="Weather"?valley(after):charts(after);
 
-export function mount(host){
+export function mount(host,{initial:scenario}={}){
   const {F,body}=htmlScene(host,{cls:"risk-lab"});
-  let index=0,after=false,custom=null;
+  let index=scenario?.index??0,after=false,custom=null;
   const button = (name,onclick) => h("button",{type:"button",onclick},name);
   const tabs=examples.map(({key},i)=>button(key,()=>{
     index=i; after=false; custom=null; update();

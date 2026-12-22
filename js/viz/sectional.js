@@ -146,11 +146,11 @@ export function chart(key,tac,{training=false,track=""}={}){
     strip,targets,rings:[["clsd",a,b,rD],["vig",x,y,rE]]};
 }
 const edgeColor="#42566a";
-export function mount(host,{draft={}}={}){
-  let key=draft.key??"twr",tac=draft.tac??false;
+export function mount(host,{draft={},initial}={}){
+  let key=draft.key??"twr",tac=draft.tac??initial?.tac??false;
   const F=frame(host,{cls:"wx-view sectional capin",heading:true,corners:{tl:"Practice chart",tr:"Fictional"}});
   F.stage.style.aspectRatio="360 / 325";
-  const svg=s("svg",{class:"full",viewBox:"0 0 360 325",role:"group","aria-label":"Fictional chart. Pick a feature to inspect."},F.stage);
+  const svg=s("svg",{class:"full",viewBox:"0 0 360 325",role:"group"},F.stage);
   chips(F.ctrl,[["sec","Sectional 1:500,000"],["tac","Terminal area 1:250,000"]],tac?"tac":"sec",v=>{tac=v==="tac";render();},{label:"Chart scale"});
   const select=h("select",{"aria-label":"Inspect chart feature"},Object.entries(features).map(([k,[name]])=>h("option",{value:k},name)));
   const prev=h("button",{class:"chip",type:"button","aria-label":"Previous feature"},"←");
@@ -171,6 +171,7 @@ export function mount(host,{draft={}}={}){
     Object.assign(draft,{key,tac});
     select.value=key;
     const {image,targets,rings}=chart(key,tac);
+    svg.setAttribute("aria-label",`Fictional ${tac?"terminal area chart at 1:250,000":"sectional at 1:500,000"}. Pick a feature to inspect.`);
     svg.innerHTML=image;
     const touch=s("svg",{width:360,height:288,overflow:"hidden"},svg);
     for(const [k,x,y,r] of rings){

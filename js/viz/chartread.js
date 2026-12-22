@@ -94,9 +94,9 @@ const xy=p=>p.map(v=>v*3.6);
 const leg=(a,b,c,w,d)=>line(...xy(a),...xy(b),c,w,d);
 const cross=(x,y,c)=>group(path("M-6 -6L6 6M-6 6L6 -6",shadow,5)+path("M-6 -6L6 6M-6 6L6 -6",c,2),x,y);
 
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const F=frame(host,{cls:"wx-view chartrd capin",heading:true,corners:{tl:"Practice chart",tr:"Fictional"}});
-  const state=draft.chart??={mode:"find",fi:0,miss:null,found:null,reveal:false,score:0,di:0,dest:null,li:0,tap:null,show:false,radial:false};
+  const state=draft.chart??={mode:initial?.mode??"find",fi:0,miss:null,found:null,reveal:false,score:0,di:0,dest:null,li:0,tap:null,show:false,radial:false};
   const prompt=h("p",{class:"chart-task","aria-live":"polite"});
   F.stage.before(prompt);
   F.stage.style.aspectRatio="360 / 325";

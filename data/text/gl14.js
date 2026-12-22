@@ -133,8 +133,9 @@ export const reasoning = {
     source: "PHAK 16 · 14 CFR 91.103, 91.151",
   },
   "lost": {
+    initial: {mode:"lost"},
     question: "Why compare two landmarks before committing to a turn?",
-    why: "One stretch of road resembles another. A railroad crossing the road at the right angle and a town in the expected direction narrow the possibilities.",
+    why: "One stretch of road resembles another. A railroad crossing the road and a towered airport in the expected direction narrow the possibilities.",
     change: "The crossing fits but the centered FROM reading doesn’t. Can you treat the crossing as a fix?",
     answer: "Hold off on the assumption. Protect clearance, verify the station ID and radial and ask ATC for assistance early. Use another independent feature.",
     find: "lost procedures,lost,get lost,unsure of position,pilotage,divert in flight,choose a diversion airport,position fix,request vectors",
@@ -215,6 +216,7 @@ export const reasoning = {
     source: "AIM 5-1-5, 5-1-14 and 6-2-6",
   },
   "plan": {
+    initial: {leg:1},
     question: "You can see three roads. Why did you choose the bridge as your checkpoint?",
     why: "A bend or crossing confirms the positions of two features together. The road, the river and the expected crossing time give you independent checks that a single stretch of pavement can’t.",
     change: "The lake is hard to pick out and the expected bridge time passes with no crossing. Keep going?",
@@ -281,6 +283,7 @@ export const reasoning = {
     source: "PHAK 16",
   },
   "charts": {
+    initial: {tac:true},
     question: "Your route looks twice as long on the TAC. Should you double the fuel for this leg?",
     why: "At 1:250,000, the same ground takes twice the paper length as at 1:500,000. Check the route against each scale bar. The airplane covers the same distance.",
     change: "You enlarge a screenshot until the airport names are easy to read. Is an inch still 6.86 NM?",

@@ -49,10 +49,10 @@ function map(bank,wind,deg,p){
     (wind?many(3,i=>arrow(184+i*7,wind>0?194:222,184+i*7,wind>0?222:194,blue,1.4,5)):"")+
     airplane(cx,cy,p.heading);
 }
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const {F,draw,svg}=weatherWindow(host,"lost-horizon","Track in a turn",308,"AFH 18");
   let bank=draft.bank??10,wind=draft.wind??16;
-  const progress=slider(F.ctrl,{label:"Heading change",min:0,max:180,step:5,value:draft.degrees??90,fmt:v=>v+"°",oninput:render});
+  const progress=slider(F.ctrl,{label:"Heading change",min:0,max:180,step:5,value:draft.degrees??initial?.degrees??90,fmt:v=>v+"°",oninput:render});
   chips(F.ctrl,[[5,"5° bank"],[10,"10° bank"]],bank,v=>{bank=v;render();},{label:"Established right bank"});
   chips(F.ctrl,[16,0,-16].map(w=>[w,windText(w)]),wind,v=>{wind=v;render();},{label:"Wind blowing from"});
   function render(){

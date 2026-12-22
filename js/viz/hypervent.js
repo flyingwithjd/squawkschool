@@ -40,9 +40,9 @@ function view(mode){
     label(261,187,"Lightheaded",ink,"middle",16)+label(261,208,"Tingling hands",ink,"middle",16);
   return window+pilot+line(163,0,163,234,edge)+overlap;
 }
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const {F,draw}=weatherWindow(host,"hvx","Symptoms overlap",234,"AIM 8-1-3");
-  const scenario=chips(F.ctrl,Object.entries(situations).map(([k,[n]])=>[k,n]),draft.scenario??"calm",render,{label:"Situation"});
+  const scenario=chips(F.ctrl,Object.entries(situations).map(([k,[n]])=>[k,n]),draft.scenario??initial?.scenario??"calm",render,{label:"Situation"});
   function render(){
     const k=scenario.value,[name,alt,state,title,details]=situations[k];
     draw(view(k),name+" at "+alt+". "+state+". Lightheadedness and tingling can accompany both low oxygen and excess carbon dioxide loss.",title,details,

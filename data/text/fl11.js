@@ -65,6 +65,7 @@ export const reasoning = {
     source: "IFH 7 · PHAK 5",
   },
   "t180": {
+    initial: {degrees:180},
     question: "You reversed heading exactly. Why aren’t you back on your inbound track?",
     why: "A turn takes space. In still air a level half-circle puts you two turn radii to one side. Wind keeps shifting the entire path as you turn.",
     change: "You can’t verify terrain clearance or better weather along a return path. Should you start a 180° turn just because the horizon vanished?",
@@ -73,6 +74,7 @@ export const reasoning = {
     source: "AFH 18 · AIM 6-2 · AIM 6-3",
   },
   "ua": {
+    initial: {panel:2},
     question: "Why can pulling harder in a steep nose-low turn make the recovery more difficult?",
     why: "With the lift vector tilted, part of the extra lift tightens the turn. Pulling hard also increases load while the airspeed is building. Manage power and bank before smoothly easing out of the dive.",
     change: "The wings are level now, but altitude keeps falling rapidly and airspeed is increasing. Is the recovery complete?",

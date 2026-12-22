@@ -39,9 +39,9 @@ function cabin(offset){
       many(9,i=>line(-17+4.25*i,146,-17+4.25*i,149+i%2*2,metal,1))+
       path("M-2 162L0 157L2 162Z",gold,1,gold),180+offset*.6,0);
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"scanb","Daylight scan",177,"AIM 8-1-6");
-  const scan=chips(F.ctrl,Array.from({length:7},(_,i)=>String(i+1)),"1",render,{label:"Scan sector"});
+  const scan=chips(F.ctrl,Array.from({length:7},(_,i)=>String(i+1)),String(initial?.block??1),render,{label:"Scan sector"});
   const head=chips(F.ctrl,[["left","Lean left"],["center","Centered"],["right","Lean right"]],"center",render,{label:"Head position"});
   function render(){
     const n=+scan.value,x=center(n);
@@ -55,7 +55,7 @@ export function mount(host){
       found?"The distant airplane stayed in the same spot. Moving your head shifted the nearby post far enough to uncover it. Switch back to Centered to see why.":
       "Scan adjacent areas above and below the horizon. A steady sweep can slide right past a target. Check around the posts, too.";
     draw(valley+cross+`<g class="right-traffic">${approaching}</g>`+holes+focus+cabin(offset)+mark,
-      "Block "+n+" of seven. "+title+". "+why,title,why,
+      "Block "+n+" of seven. "+title+(hidden?" ":". ")+why,title,why,
       "These seven blocks cover only part of the sky. Use steps no larger than 10° and pause for at least one second in each. Traffic is enlarged.");
   }
   render();

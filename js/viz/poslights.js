@@ -57,11 +57,11 @@ function observer(hdg,lights,outline){
       line(180+x,outline?293:Math.max(279,269+y+9),180+x,300,colors[key],1.1)+
       label(180+x,318,key.toUpperCase(),colors[key],"middle",14)).join("");
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const F=frame(host,{cls:"wx-view aspect-lights capin",heading:true,corners:{tl:"Position lights",tr:"Wings level"}});
   F.stage.style.aspectRatio="360 / 328";
   const svg=s("svg",{class:"full",viewBox:"0 0 360 328",role:"img"},F.stage);
-  const heading=slider(F.ctrl,{label:"Traffic heading",min:0,max:345,step:15,value:270,fmt:headingText,oninput:draw});
+  const heading=slider(F.ctrl,{label:"Traffic heading",min:0,max:345,step:15,value:initial?.heading??270,fmt:headingText,oninput:draw});
   const mode=chips(F.ctrl,[["frame","With outline"],["lamps","Lights only"]],"frame",draw,{label:"Windshield view"});
   function draw(){
     const h=heading.value,{lights,title,why}=positionView(h),t=lights.join(" · ");
