@@ -1,9 +1,9 @@
 // Four separate causes, four controlled comparisons (PHAK 5). Positions
 // and angles are exaggerated. No summing forces or prescribing a rudder input.
 import {s} from "../core/util.js?v=c7741bf882";
-import {frame,chips,slider} from "./base.js?v=c7741bf882";
-import {gold,ink,dim,blue,bg,dot,path,poly,group,line,label,arrow,many,tick,rad} from "./plot.js?v=c7741bf882";
-import {tailView,overhead,edge,steel,metal,ridges} from "./drafting.js?v=c7741bf882";
+import {frame,chips,slider,tween} from "./base.js?v=c7741bf882";
+import {gold,ink,dim,blue,bg,red,box,dot,path,poly,group,line,label,arrow,many,tick,rad} from "./plot.js?v=c7741bf882";
+import {tailView,overhead,edge,steel,metal,ridges,aircraft,hangar,pine,halo} from "./drafting.js?v=c7741bf882";
 
 const rotorTurns=(x,y,r,a,b,c)=>{
   const at=k=>[x+r*Math.sin(rad(k)),y-r*Math.cos(rad(k))];
@@ -71,22 +71,82 @@ function precession(pitch){
 }
 
 
-export function mount(host,{initial}={}){
+// AFH 9. Compare the same instant in two responses to adding power.
+// The flight path cannot rotate as quickly as the fuselage. These
+// angles are deliberately exaggerated, not attitude targets.
+function trimComparison(chart){
+  const x=158,y=98,end=300,pathY=t=>y+(t-x)*.079;
+  chart.innerHTML=ridges(184,39)+
+    many(28,i=>pine(13*i,183,.38+.16*Math.cos(i),edge,"#152938"))+
+    hangar(305,183,.84)+hangar(277,183,.54)+
+    box(0,183,360,12,"#273952","none",0)+
+    many(10,i=>line(11+36*i,188,27+36*i,188,metal,1))+
+    many(14,i=>halo(8+i*27,183,4,"#ffecbe"))+
+    line(8,pathY(8),350,pathY(350),blue,1.7,"7 4")+
+    path("M306 116L322 129",blue,1.3)+label(345,144,"Initial path",blue,"end",14)+
+    label(16,24,"Power added",ink,"start",14);
+  const marks=s("g",{},chart),plane=s("g",{},chart);
+  plane.innerHTML=aircraft(x,y,192);
+  return pressure=>{
+    const angle=22-16*pressure,top=y-(end-x)*Math.tan(rad(angle));
+    const color=pressure<.5?red:gold;
+    plane.setAttribute("transform",`rotate(${-angle} ${x} ${y})`);
+    marks.innerHTML=path(poly([[x,y],[end,top],[end,pathY(end)]])+"Z","none",0,color+"16")+
+      line(x,y,end,top,color,1.9,"5 3")+line(end,top,end,pathY(end),color,1.3)+
+      tick(end,top,3,color)+tick(end,pathY(end),3,blue)+
+      label(345,24,"Nose",color,"end",14)+path(`M310 26L300 ${top-6}`,color,1.2)+
+      label(180,225,pressure<.5?"Landing trim · nose rises":"Forward pressure limits the rise",color,"middle",15);
+  };
+}
+export function mount(host,{initial,goAround=false}={}){
   const F=frame(host,{cls:"prop-effects principle capin",heading:true,corners:{tl:"Overhead",tr:"PHAK 5"}});
   const chart=s("svg",{viewBox:"0 0 360 245",class:"full",role:"img"},F.stage);
   let mode=initial?.mode??"slip";
-  chips(F.ctrl,[["torque","Torque"],["slip","Slipstream"],["pf","P-factor"],["gyro","Precession"]],mode,v=>{mode=v;draw();},{label:"Propeller effect"});
+  const modes=[["torque","Torque"],["slip","Slipstream"],["pf","P-factor"],["gyro","Precession"]];
+  if(goAround)modes.unshift(["trim","Landing trim"]);
+  const effects=chips(F.ctrl,modes,mode,v=>{mode=v;draw();},{label:"Power effects"});
+  if(goAround)effects.el.classList.add("go-around");
   const power=slider(F.ctrl,{label:"Power",min:10,max:100,step:5,value:80,fmt:n=>n+"%",oninput:draw});
   const angle=slider(F.ctrl,{label:"Axis above airflow",min:0,max:15,value:12,fmt:n=>n+"°",oninput:draw});
   const pitch=slider(F.ctrl,{label:"Tail motion",min:-10,max:10,value:6,
     fmt:n=>!n?"Steady":(n>0?"Rise":"Fall")+" · "+Math.abs(n)+"°/s",oninput:draw});
+  let pressure=0,stop,showPitch;
+  const compare=goAround?chips(F.ctrl,[["free","Pitch tendency"],["hold","Pilot input"]],"free",v=>{
+    stop?.();
+    const next=v==="hold"?1:0;
+    explainTrim(next);
+    stop=tween({p:pressure},{p:next},320,({p})=>{pressure=p;showPitch(p);});
+  },{label:"Response to power"}):null;
+  F.on(()=>stop?.());
+  function explainTrim(held){
+    const title=held?"Keep the pitch change under control":"The nose can rise too far";
+    const why=held?
+      "In this trainer the pilot applies enough forward pressure as power comes in to set the climb attitude. Check airspeed and the climb, then trim to relieve the pressure. Select Slipstream to investigate the yaw.":
+      "The airplane is trimmed for a slow approach. Added power can raise the nose before the flight path follows. The angle of attack can increase quickly. Choose Pilot input to compare.";
+    chart.setAttribute("aria-label",title+". Same power change and initial flight path. "+
+      (held?"Forward pressure keeps the nose closer to the flight path.":"The nose swings far above the initial path."));
+    F.explain(`<div aria-live="polite"><b>${title}</b><p>${why}</p></div><p class="assumptions">Two responses at the same instant. Pitch changes are exaggerated. Use your airplane’s go-around procedure.</p>`);
+  }
   function draw(){
+    stop?.();
+    const trim=mode==="trim";
+    if(compare)compare.el.style.display=trim?"":"none";
     const gyro=mode==="gyro", pf=mode==="pf", roll=mode==="torque";
-    const active=gyro?pitch:pf?angle:power;
+    const active=trim?null:gyro?pitch:pf?angle:power;
     for(const input of [power,angle,pitch]) {
       input.el.hidden=input!==active;
       input.el.style.display=input===active?"":"none";
       input.input.setAttribute("aria-valuetext",input.el.querySelector("output").textContent);
+    }
+    showPitch=null;
+    F.corner("tr",trim?"AFH 9":"PHAK 5");
+    if(trim){
+      F.corner("tl","Go-around");
+      pressure=compare.value==="hold"?1:0;
+      showPitch=trimComparison(chart);
+      showPitch(pressure);
+      explainTrim(pressure);
+      return;
     }
     const p=power.value, a=angle.value, v=pitch.value;
     const view=gyro?"Propeller from cockpit":roll?"From behind":"Overhead";

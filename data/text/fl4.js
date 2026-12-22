@@ -12,8 +12,8 @@ export default {
       kdr: { k: "Stabilized approach; reasons to go around.", d: "Make a timely decision.", r: "Delayed recognition; landing expectancy.", codes: ["PA.IV.N.K1", "PA.IV.N.S3", "PA.IV.N.R1"] } },
     { id: "exec", label: "Execution · AFH 9, POH 4", title: "Flying the go-around",
       body: `<p><strong>Power, attitude, configuration.</strong> Apply takeoff power smoothly and promptly. Manage pitch and direction as power increases. With landing trim in this 172 the nose tends to pitch up, and propeller effects tend to yaw it left. Use the forward pressure and right rudder needed to control it. Keep flying while you change configuration.</p>
-<p>Watch the nose in the overhead view. Follow the slipstream to the left side of the tail. It pushes the tail to the right, so the nose swings left. With the airplane slow and power high, be ready for a bigger correction. Trim to relieve pressure once the attitude is under control. <span class="src">AFH 9 · PHAK 5</span></p>`,
-      viz: [{type:"leftturn"},{type:"startflow",opts:{flow:"goaround"}}],
+<p>Choose <strong>Landing trim</strong>. Compare the natural pitch change with the pilot holding the climb attitude. Then choose <strong>Slipstream</strong> to see a second effect from above. Follow the airflow to the left side of the tail. It pushes the tail to the right, so the nose swings left. With the airplane slow and power high, be ready for a bigger correction. Trim to relieve pressure once the attitude is under control. <span class="src">AFH 9 · PHAK 5</span></p>`,
+      viz: [{type:"leftturn",opts:{goAround:true}},{type:"startflow",opts:{flow:"goaround"}}],
       body2: `<p><strong>Start from full flaps.</strong> In this Nav III 172S example (172SIMAUS-03), reduce to 20° immediately after applying full power and establish a 60 KIAS climb. Too much flap drags on the climb. Retracting everything at once can cost lift close to the ground.</p>
 <p>For obstacle clearance, use 10° and maintain safe airspeed until clear. Wait for both a safe altitude and 65 KIAS before raising the last 10°. Cross-check the climb and retrim. Follow the checklist and amplified procedure in the handbook for the airplane you fly. <a href="#/procedures/goaround">Compare the panel checklists →</a></p>
 <p><strong>Brief a high airport.</strong> Thinner air means full rich can be too rich for best power. Above 3,000 ft pressure altitude the amplified go-around procedure for this example calls for leaning for maximum RPM. Brief the actual setting with your instructor. <span class="src">C172S POH 4</span></p>`,
@@ -56,6 +56,7 @@ export const reasoning = {
     source: "AFH 9",
   },
   "exec": {
+    initial: {mode:"trim"},
     question: "Why might you need forward pressure just when you want to climb?",
     why: "The airplane was trimmed for a slow descent. Power can lift the nose so rapidly that the angle of attack gets too high. Controlling that rise lets the airplane gain or keep the speed for climb.",
     change: "The nose stays under control but starts to swing left. Would more forward pressure solve it?",

@@ -141,7 +141,7 @@ export const PROMPTS = {
   "wx3/wake": ["Where would the preceding airplane’s wake be along your intended flight path?", "Pick a situation"],
 
   "fl4/dec": ["Which clue in this approach would first make you reconsider continuing the landing?", "Anything that makes"],
-  "fl4/exec": ["What happens to the nose as you add power, and what control input would you expect?", "Watch the nose"],
+  "fl4/exec": ["What happens to the nose as you add power, and what control input would you expect?", "With landing trim"],
   "fl4/after": ["Where would you look for traffic that might be climbing into your path?", "Watch for another"],
 
   "fl5/what": ["What changes between a forward slip and a sideslip when you compare the nose and ground track?", "A sideslip"],
