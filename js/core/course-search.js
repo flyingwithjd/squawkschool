@@ -140,8 +140,10 @@ export function searchCourse(q, ids, texts = ready) {
     words.includes(" "+t+" ") || (t.length >= 4 && i === tokens.length-1 && words.includes(" "+t)));
   const has = s => inText(" "+s+" ");
   const out = [], figures = [];
+  const nearby = topic.length||named ? null : [];
   const canonical=entry?normalizeQuery(entry.term):"";
   const rank=discussions?.(query,canonical);
+  if(rank===null&&!named&&!topic.length&&tokens.length>1)return [];
   for (const id of ids) {
     const L = LESSONS[id];
     const {title, words, sections} = headings[id];
@@ -151,7 +153,7 @@ export function searchCourse(q, ids, texts = ready) {
     }
     sections.forEach(({page,title,heading,words,line}) => {
       const intended = topic.indexOf(page);
-      const related=rank?.(page,figures);
+      const related=rank?.(page,figures,nearby);
       const titleHit = has(heading);
       const meta = titleHit || has(words);
       const body = texts?.[page];
@@ -176,5 +178,20 @@ export function searchCourse(q, ids, texts = ready) {
   }
   // Keep precise teaching hits without crowding out definitions and reading.
   out.push(...figures.sort((a,b)=>a.w-b.w).slice(0,3));
+  // A question often includes details that don't occur verbatim. Offer a
+  // few close readings, without competing with a precise term or subject.
+  if(nearby?.length){
+    const known=new Map(out.map(r=>[r.href,r]));
+    nearby.sort((a,b)=>b.score-a.score);
+    for(const {page,title,line,score} of nearby.slice(0,5)){
+      const href="#/lesson/"+page;
+      const relative=score/nearby[0].score;
+      if(relative<.5)break;
+      const w=2.25+5*(1-relative);
+      const hit=known.get(href);
+      if(hit){hit.w=Math.min(hit.w,w);continue}
+      out.push({k:"Related",href,t:title,s:line,w});
+    }
+  }
   return out.sort((a,b) => a.w-b.w).slice(0,30);
 }

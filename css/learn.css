@@ -267,6 +267,7 @@
 #clist .srow :is(.chev,.term-icon) { color:var(--acc); }
 #clist .term-icon { display:grid; place-items:center; width:18px; height:18px; border:1.5px solid; border-radius:50%; font:500 12px/1 var(--mono); }
 #clist .list-head.section-gap { margin-top:22px; overflow-wrap:anywhere; }
+#clist .list-head .pct { flex:none; white-space:nowrap; }
 @media(max-width:620px) {
   #clist .srow { grid-template-columns:minmax(0,1fr) 20px; gap:5px 10px; padding:14px 6px; }
   #clist .srow .code { grid-column:1; text-transform:uppercase; }

@@ -17,6 +17,15 @@ await diagramTest(async ({ p, press, fit, width }) => {
   await input.fill("hangar door");
   await results.locator('a[href="#/lesson/gl1/build"]').waitFor();
   assert.equal(downloads, 1);
+  await input.fill("how do I check the fuel in my tanks");
+  await fit(results);
+  const count = results.locator(".list-head .pct").first();
+  assert.ok(Number(await count.textContent()) >= 10);
+  assert.equal(await count.evaluate(el => {
+    const range=document.createRange();
+    range.selectNodeContents(el);
+    return new Set(Array.from(range.getClientRects(),r=>r.top)).size;
+  }),1,"keep multi-digit counts together beside a long question");
   await input.fill("asymmetric thrust");
   const source = results.locator("a[target=_blank]");
   await source.waitFor();

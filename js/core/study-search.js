@@ -5,25 +5,55 @@ const filler = new Set(("a an the i my we you your our me in of to on at for thi
   "with and or by as if when can should could would will do does did has had have is are be am was "+
   "what why how who where which it vs versus about between difference compare mean means happen happens "+
   "get gets many much must concern concerns very please some anyone often "+
-  "work works use need want tell know find explain define called stand stands").split(" "));
+  "whos whats youre they their them him its theres were might may just then also any those these "+
+  "really someone another got lot most such both while still like supposed "+
+  "im ive wont cant didnt dont doesnt not something than there same within again "+
+  "affect affects getting seems seem even having during so "+
+  "work works use need want tell know find explain define called using stand stands").split(" "));
 const forms = new Map();
 for (const group of [
-  "airplane airplanes aircraft plane planes", "altitude altitudes", "airspeed airspeeds",
-  "turn turns turning", "climb climbing climbs", "approach approaches", "regarding concerning",
-  "fail failing failure failed failures fails", "lost losing lose loses loss",
+  "airplane airplanes aircraft plane planes", "altitude altitudes",
+  "bank banks banked banking", "climb climbing climbs", "approach approaches", "regarding concerning",
+  "fail failing failure failed failures fails quit quits quitting", "lost losing lose loses loss",
   "block blocked blocking blockage plugged", "ice iced icing ices", "freeze frozen freezes freezing",
   "pitch pitched pitches pitching", "coordinate coordination coordinated", "crab crabbing",
   "move moved moving moves", "roll rolling rolls", "slip slipping slips",
-  "overfly overflying overflight", "overshoot overshooting overshot", "carry carrying",
-  "stall stalls stalling stalled", "calculate calculating calculation compute computing",
+  "overfly overflying overflight", "overshoot overshooting overshot",
+  "stall stalls stalling stalled", "calculate calculating calculation compute",
   "carb carburetor carburettor", "wet moist damp", "airfoil airfoils aerofoil aerofoils",
-  "activate activated activating", "avoid avoiding avoidance", "decline reject refuse",
-  "cross crossing crosses", "aim aiming", "click clicks clicking", "come comes coming",
+  "activate activated activating", "avoid avoiding avoidance",
+  "aim aiming", "click clicks clicking", "come comes coming",
   "drink drinks drinking alcohol", "reserve reserves", "current currency", "light lights",
-  "check checking checks checked", "inspect inspection inspecting inspections",
+  "check checking checks checked", "inspect inspected inspection inspecting inspections", "rent rental renting rented",
   "touch touchdown touches touching", "mark marking marks markings",
   "number numbered numbers numbering", "clear clearing cleared", "weight weights",
   "show showing shows", "change changes changing", "lower lowers lowering",
+  "prop propeller propellers props", "engine engines motor motors", "shutdown shutting",
+  "start starts starting started crank cranking", "end ends ending", "wing wings", "tip tips",
+  "land lands landed landing landings", "lift lifting lifts", "fly flies flying flown flew",
+  "glide gliding glides", "maneuver manoeuvre maneuvering maneuvers", "drop drops dropped dropping",
+  "increase increases increasing rise rising rises", "decrease decreases decreasing", "skid skids skidding skidded",
+  "extend extended extension extends extending", "descend descends descending descent descents", "taxi taxiing taxied taxis",
+  "align aligned aligning alignment", "retract retraction retracted retracting", "rotate rotation rotating",
+  "read reads reading readings", "keep keeps keeping kept", "depart departure departing departs",
+  "decline reject rejected rejecting rejection refuse", "run running runs",
+  "load loads loading loaded", "take taking took taken takes", "balance balancing balanced",
+  "reach reachable reaches reaching", "issue issued issues", "deviate deviating deviation", "bounce bounced bounces bouncing",
+  "accelerate acceleration accelerating accelerates", "point pointing points", "instructor cfi instructors",
+  "feet foot ft", "knot knots kt kts", "baggage bags bag luggage", "gas fuel gasoline",
+  "toward towards", "grey gray", "center centre", "expire expires expiration expired",
+  "disengage disengages disengaged disengaging", "open opening opened opens", "power powered",
+  "glider sailplane gliders sailplanes", "circuit pattern patterns", "runway runways strip",
+  "headwind headwinds", "airspeed airspeeds speed speeds", "slow slower slowdown slowing",
+  "hot hotter", "medication medicine medicines medications meds",
+  "autopilot ap", "transmit transmitter transmission transmitting", "restart restarting restarted",
+  "alternate diversion divert diverted diverting", "nosewheel nosewheels",
+  "pick picking choose choosing choice selection select selecting", "say saying announce announcing",
+  "close closes closed closure closing closures", "higher high", "longer long", "carry carries carrying",
+  "letter letters", "appear appears appearing", "practice practise practicing",
+  "improve improvement improving", "gain gaining gains", "dial gauge gauges",
+  "cross crossed crossing crosses", "1000 thousand",
+  "memorize mnemonic mnemonics", "signal signals", "class classes", "turn corner turns turning",
   "1 one", "2 two", "3 three", "4 four", "5 five", "6 six", "7 seven", "8 eight", "9 nine"
 ]) {
   const words=group.split(" ");
@@ -33,8 +63,30 @@ function concepts(text) {
   // Keep meaningful pairs intact before trimming filler. In particular,
   // “Class A”, “go around” and “right of way” each mean one thing.
   const clean=text.replace(/\bclass ([a-g])\b/g,"class$1")
+    .replace(/\b(airport|field|runway) shut down\b/g,"$1 closed")
+    .replace(/\b(?:tighter|sharper|wider) turns?\b/g,"turn radius")
+    .replace(/\b(?:make it |go )?around (?:a |the )?corner\b/g,"turn radius")
+    .replace(/\baround (?:a |the )?(?:landmark|silo|water tower|barn|point)\b/g,"around point")
+    .replace(/\b(?:multiple|repeated|second) bounces?\b|\bbounc(?:e|ed|ing) (?:twice|again)\b/g,"second bounce")
+    .replace(/\bletter [a-z]\b/g,"phonetic letter")
+    .replace(/\b(?:which|what) way (?:i |you )?(?:point|face)\b/g,"heading")
+    .replace(/\b(?:wont|doesnt|fails to) disengage\b/g,"stuck")
+    .replace(/\bmemory aids?\b/g,"mnemonic")
+    .replace(/\b(?:you have|i have|got|has) (?:the )?(?:airplane|aircraft|controls)\b/g,"transfer control")
+    .replace(/\b(?:my|your|both) feet crossed\b/g,"cross control")
+    .replace(/\b(?:after dark|at night)\b/g,"night")
+    .replace(/\b(?:en route|on the way)\b/g,"enroute")
     .replace(/\b(roll|take) (out|off)\b/g,"$1$2")
+    .replace(/\b(nose|tail) wheels?\b/g,"$1wheel")
+    .replace(/\bwing ?tips?\b/g,"wing tip").replace(/\bshut (down|off)\b/g,"shut$1")
+    .replace(/\b(air|ground) speed\b/g,"$1speed").replace(/\b(cross|tail|head) winds?\b/g,"$1wind")
+    .replace(/\b(?:balked|rejected|aborted) landings?\b/g,"goaround")
+    .replace(/\b(?:uncontrolled|non ?towered) (?:airports?|fields?|aerodromes?)\b/g,"nontowered airport")
+    .replace(/\bnon towered\b/g,"nontowered").replace(/\b(?:a )?tomato flames?\b/g,"atomatoflames")
+    .replace(/\bby (?:myself|yourself)\b/g,"solo").replace(/\b(?:farther|further|in the|at the|toward the) back\b/g,"aft")
     .replace(/\bgo around\b/g,"goaround").replace(/\bright of way\b/g,"rightofway")
+    .replace(/\b1 000\b/g,"1000")
+    .replace(/\bcowl flaps?\b/g,"cowlflap")
     .replace(/\bsemi monocoque\b/g,"semimonocoque").replace(/\bv ?speeds?\b/g,"vspeed")
     .replace(/\bon ?board\b/g,"onboard").replace(/\bhow long\b/g,"duration")
     .replace(/\bgood for\b/g,"").replace(/\bhow many (?:minutes|hours|days)\b/g,"duration")
@@ -44,11 +96,39 @@ function concepts(text) {
     (t.length>4&&/[^sui]s$/.test(t)?t.slice(0,-1):t));
 }
 const distinct = a=>[...new Set(a)];
+
+// A question can mention an environment, an action and a result. Reward
+// nearby word pairs as well as an exact topic, so e.g. "landing light"
+// outranks two independent mentions of "landing" and "light". Saturate
+// counts so longer pages cannot win just by repeating the same word.
+function readingMatch(doc,tokens,total){
+  let weight=0,score=0,hits=0,topic=false,previous="",paired=false;
+  for(const [word,w] of tokens){
+    const n=doc.body.get(word)||0;
+    const label=doc.head.has(word)?1.7:doc.names.has(word) ? .7 : 0;
+    const prompt=doc.hints.has(word);
+    if(n||label||prompt){
+      const frequency=n?2*n/(n+.5+.005*doc.length):0;
+      const pair=previous+" "+word;
+      const bonus=doc.pairs.has(pair)?2.3:previous&&doc.reading.includes(" "+pair+" ")?1.25:0;
+      if(bonus)paired=true;
+      weight+=w;
+      hits++;
+      score+=w*(frequency+label+(prompt ? .65 : 0)+bonus);
+      if(label||prompt||bonus||w>3.1)topic=true;
+    }
+    previous=word;
+  }
+  // Context may be absent, but a single incidental word cannot be a match.
+  const coverage=weight/total;
+  if(hits===2&&tokens.length===3&&!paired&&coverage<.74)return 0;
+  return hits>=2&&topic&&coverage>=.37?score*Math.sqrt(coverage):0;
+}
 export function compileDiscussions(rows,pages,lessons,topics,normalize) {
   const byPage=new Map(),terms=new Map(),population=new Map();
   function add(page,phrase) {
     if(!terms.has(page))terms.set(page,[]);
-    terms.get(page).push(...concepts(phrase));
+    terms.get(page).push(concepts(phrase));
   }
   for(const [phrase,keys] of topics)for(const key of keys)add(key,phrase);
   for(const [path,[question,aliases]] of Object.entries(rows)){
@@ -61,25 +141,37 @@ export function compileDiscussions(rows,pages,lessons,topics,normalize) {
     byPage.get(page).push({path,question,text,tags,keys,words,focused:path.split("/").length===4,prompt:new Set(concepts(text))});
   }
   const documents=new Map();
-  for(const {sections} of Object.values(lessons))for(const {page,words,description} of sections) {
+  for(const {sections} of Object.values(lessons))for(const {page,words,description,title,line} of sections) {
     const head=new Set(concepts(words));
-    const names=new Set(terms.get(page));
+    const phrases=terms.get(page)||[];
+    const names=new Set(phrases.flat());
     const diagrams=byPage.get(page)||[];
-    const body=new Set(concepts(pages?.[page]?.words||""));
-    for(const token of new Set([...head,...names,...body,...diagrams.flatMap(d=>[...d.words,...d.prompt])]))
+    const prose=concepts(pages?.[page]?.words||"");
+    const body=new Map();
+    for(const t of prose)body.set(t,(body.get(t)||0)+1);
+    const hints=new Set(diagrams.flatMap(d=>[...d.words,...d.prompt]));
+    for(const token of new Set([...head,...names,...body.keys(),...hints]))
       population.set(token,(population.get(token)||0)+1);
-    documents.set(page,{head,names,body,diagrams,description});
+    const pairs=new Set();
+    for(const words of phrases)for(let i=1;i<words.length;i++)pairs.add(words[i-1]+" "+words[i]);
+    documents.set(page,{head,names,body,hints,pairs,diagrams,description,title,line,reading:" "+prose.join(" ")+" ",length:prose.length});
   }
   // Rarer words (“pitot”) carry more weight than terms on nearly every
   // page (“flight”). Scores affect ordering only, never a student’s record.
   const importance=new Map([...population].map(([k,n])=>[k,1+Math.log((documents.size+1)/(n+1))]));
   return (query,canonical)=>{
     const phrase=concepts(query), normalized=phrase.join(" "), words=distinct(phrase);
+    if(!words.length)return null;
     const tokens=words.map(word=>[word,importance.get(word)||4]);
     const total=tokens.reduce((sum,[,w])=>sum+w,0)||1;
-    return (page,figures)=>{
+    const suggest=words.length>=2 && query.includes(" ") && query.length<500;
+    return (page,figures,nearby)=>{
       const doc=documents.get(page);
       if(!doc)return;
+      if(suggest&&nearby){
+        const score=readingMatch(doc,tokens,total);
+        if(score)nearby.push({page,title:doc.title,line:doc.line,score});
+      }
       let hit=0,points=0,heading=0;
       for(const [word,w] of tokens){
         if(doc.head.has(word)||doc.names.has(word)){hit++;points+=w;heading+=w}
