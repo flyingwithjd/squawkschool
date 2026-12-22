@@ -8,7 +8,7 @@ const cfr = (section, title=14) => [title+" CFR "+section, `https://www.law.corn
 const weather = ["FAA Weather Handbook", FAA + "regulationspolicies/handbooksmanuals/aviation/faa-h-8083-28b-aviation-weather-handbook"];
 const awc = ["Aviation Weather Center", "https://aviationweather.gov/help/data/"];
 const example = (name,art,source,...states) => ({name,art,source,states});
-const scene = (label,alt,cue,ask,why) => ({label,alt,cue,ask,why});
+const scene = (label,alt,cue,ask,why,afterAlt) => ({label,alt,cue,ask,why,afterAlt});
 const record = (label,head,lines,cue,ask,why) =>
   ({...scene(label, head+". "+lines.map(([k,n])=>k+" "+n).join(". "),cue,ask,why), head,lines});
 
@@ -645,13 +645,16 @@ export const CASES = {
   "gl9/gear": example("Which wheel takes the load?", "tireLoad", ["172SIM · §3","https://www.flykentucky.com/wp-content/uploads/2023/10/Cessna-172S-POH.pdf#page=62"],
     scene("Left main", "Rear view of a 172S. The left main tire is marked flat. The right main is good.", "A ground observer reports a flat left main tire. You have confirmed the side and reviewed the procedure.",
       "Which wheel touches first and why?",
-      "Right main first. Use aileron to keep the flat left tire off as long as possible. Its drag can pull the airplane left. Use the brake on the good wheel as needed for directional control."),
+      "Right main first. Use aileron to keep the flat left tire off as long as possible. Its drag can pull the airplane left. Use the brake on the good wheel as needed for directional control.",
+      "From behind, the right wing is low. Gold marks the good right main touching first. The flat left tire remains above the runway."),
     scene("Right main", "Rear view. The flat is on the right this time. The left main is good.", "The report changes to a flat right main tire.",
       "Which side do you want to keep light?",
-      "Keep weight off the right side. In this example, touch down on the left main first. Maintain directional control and expect a pull toward the flat when it contacts the surface."),
+      "Keep weight off the right side. In this example, touch down on the left main first. Maintain directional control and expect a pull toward the flat when it contacts the surface.",
+      "From behind, the left wing is low. Gold marks the good left main touching first. The flat right tire remains above the runway."),
     scene("Nose", "Side view of a 172S. The nose tire is flat, with both main tires serviceable.", "Both main tires are good. The nose tire is flat.",
       "Which control now helps keep the load off the flat?",
-      "Elevator. Touch down on the mains and hold the nosewheel off as long as possible. Once it touches, the 172S procedure calls for full up elevator as the airplane slows. A retracted nose gear is a different emergency.")),
+      "Elevator. Touch down on the mains and hold the nosewheel off as long as possible. Once it touches, the 172S procedure calls for full up elevator as the airplane slows. A retracted nose gear is a different emergency.",
+      "Side view. Gold marks the main wheels touching the runway with the nose raised. The flat nose tire is clear of the surface.")),
   "gl9/help": example("Who can hear you?", "emergencyRadio", aim(6,3),
     scene("In contact", "Talking with Approach on 124.600. Assigned code 4312, altitude reporting active.", "Your engine has quit. You’ve established the glide and selected a field. Approach is already talking to you.",
       "Change frequency or code before declaring?",

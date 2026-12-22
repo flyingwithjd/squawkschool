@@ -47,12 +47,17 @@ try {
           if (tabs[i].getAttribute("aria-pressed")!=="true" || $(".worked-ask").textContent!==s.ask) issue("wrong prompt");
           const why=$(".worked-reason"), toggle=$(".worked-toggle");
           if(why.getBoundingClientRect().height>0) issue("answer visible before toggle");
+          const preview=$(".worked-art svg");
+          if(preview.getAttribute("aria-label")!==s.alt)issue("wrong prompt image");
+          const before=preview.innerHTML;
+          if(key==="gl9/gear"&&!s.afterAlt)issue("missing flat tire comparison");
           toggle.click();
           if(!why.getBoundingClientRect().height || $(".worked-reason p").textContent!==s.why || toggle.getAttribute("aria-expanded")!=="true") issue("wrong reasoning");
           if($(".worked-ref").href!==new URL((s.source||v.source)[1]).href) issue("source");
           const svg=$("svg");
           if(getComputedStyle(svg).overflow==="visible") issue("illustration can obscure the controls");
-          if(svg.getAttribute("aria-label")!==s.alt) issue("missing alt");
+          if(svg.getAttribute("aria-label")!==(s.afterAlt||s.alt)) issue("missing alt");
+          if(s.afterAlt&&svg.innerHTML===before)issue("missing change in illustration");
           const r=svg.getBoundingClientRect(), boxes=[];
           for(const t of $$("svg text")) {
             const label=t.textContent, a=t.getBoundingClientRect();
@@ -69,6 +74,7 @@ try {
           if($$(".worked-choice button").some(btn=>btn.getBoundingClientRect().height<43.5)) issue("small control");
           toggle.click();
           if(why.getBoundingClientRect().height) issue("unable to hide answer");
+          if($(".worked-art svg").innerHTML!==before)issue("answer drawing did not reset");
         }
         view.destroy();
       }

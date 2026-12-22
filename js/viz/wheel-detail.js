@@ -92,25 +92,48 @@ export function noseWheel(leaking) {
 
 // From behind, so the student's left and right also match the gear.
 // The load on the flat tire lowers that axle and folds its sidewall out.
-export function rearTire(right,selected){
-  const y=right?76:93;
-  const casing=right?
+function rearAssembly(right,inflated,selected,close=false){
+  const casing=inflated?
     "M-12 -32Q-10 -36 0 -36Q10 -36 12 -32Q17 -4 14 27Q14 36 9 37H-9Q-14 36 -14 27Q-17 -4 -12 -32Z":
     "M-11 -33Q-8 -36 0 -36T11 -33Q15 -22 14 3C12 11 24 7 24 16Q24 20 19 20H-19Q-25 20 -24 16Q-23 12 -16 9C-10 7 -19 -8 -11 -33Z";
-  const metalwork=shape("M15 -6L48 -78L59 -72L21 9L11 6Z",iron,steel,1.2)+
+  const leg=close?shape("M15 -6L26 -30L35 -22L21 9L11 6Z",iron,steel,1.2)+
+    path("M17 -6L27 -28",slate,2.2)+path("M36 -18L31 -9Q28 -4 23 -4",metal,1.15):
+    shape("M15 -6L48 -78L59 -72L21 9L11 6Z",iron,steel,1.2)+
     path("M17 -6L52 -76",slate,2.2)+
-    path("M60 -65L31 -9Q28 -4 23 -4",metal,1.15)+
-    box(11,-13,6,26,slate,metal,1)+box(16,-8,7,16,iron,steel,2)+
+    path("M60 -65L31 -9Q28 -4 23 -4",metal,1.15);
+  const metalwork=leg+box(11,-13,6,26,slate,metal,1)+box(16,-8,7,16,iron,steel,2)+
     box(21,-5,6,10,slate,metal,1.5)+bolt(20,0,1.6);
-  return group(line(-56,114,56,114,edge)+oval(0,113,29,3.3,black)+
-    group(`<g transform="scale(${right?-1:1} 1)">${metalwork}</g>`+
+  return `<g transform="scale(${right?-1:1} 1)">${metalwork}</g>`+
       shape(casing,blue,selected?"#ffd066":metal,1.5)+
-      (right?coat("M-10 -30Q0 -36 10 -30L11 18Q-3 28 -12 19Z","#23364a"):
+      (inflated?coat("M-10 -30Q0 -36 10 -30L11 18Q-3 28 -12 19Z","#23364a"):
         path("M-14 7L-8 12L8 11L14 7M-17 14Q0 17 18 14",steel,1.2))+
       many(3,j=>{
-        const x=(j-1)*6.1,d=`M${x*.82} -33Q${x*1.2} -13 ${x} ${right?32:9}`;
+        const x=(j-1)*6.1,d=`M${x*.82} -33Q${x*1.2} -13 ${x} ${inflated?32:9}`;
         return path(d,black,2.3)+path(d,"#5e7996",.78);
       })+
-      path("M-9 -31Q0 -36 9 -31",steel,1.1),
-    0,y),right?210:70,0);
+      path("M-9 -31Q0 -36 9 -31",steel,1.1);
+}
+export function rearTire(right,selected){
+  return group(line(-56,114,56,114,edge)+oval(0,113,29,3.3,black)+
+    group(rearAssembly(right,right,selected),0,right?76:93),right?210:70,0);
+}
+
+// The ground observer sees the mains from aft and the nose tire in profile.
+// Keep the flat, folded contact patch in the same place in each inset.
+export function flatDetail(wheel){
+  const red="#ff9980";
+  const surface=oval(0,17,21,2.5,black)+line(-25,17,25,17,steel,.98);
+  if(wheel!==2)return surface+group(rearAssembly(wheel===1,false,false,true),0,2,0,.72)+
+    path("M-14 10Q-19 13 -15 16H15Q19 13 14 10",red,1.4,"#943b282b")+
+    path("M-11 12Q0 15 11 12",red,1);
+  return surface+
+    shape("M-9 -28H-4L-3 -17C10 -19 15 -12 14 -1L10 7H4V-9L-8 -14Z",iron,steel)+
+    shape("M-17 0C-17 -22 16 -23 18 -1C19 7 13 9 19 12Q22 16 16 16H-16Q-21 16 -18 12C-14 8 -17 6 -17 0Z",blue,metal,1.25)+
+    path("M-17 9Q0 14 17 9L20 14 17 16H-16Q-20 15 -17 9Z",red,1.35,"#522d31")+
+    path("M-12 -5Q-7 -18 7 -11M10 -12Q20 -2 12 8",steel,1.05)+
+    dot(0,0,9.6,slate,metal,1.1)+dot(0,0,7,iron,metal,.9)+
+    many(6,i=>bolt(5.7*Math.cos(i*Math.PI/3),5.7*Math.sin(i*Math.PI/3),1.17))+
+    shape("M-11 -27L-10 -14 -4 2Q0 8 4 1L-4 -15 -5 -29Z",iron,metal)+
+    box(-12,-21,9,4,slate,metal,1)+bolt(0,0,2.4);
+
 }

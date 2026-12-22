@@ -58,8 +58,10 @@ export function mount(host, { example, initial = null, resume, onProgress, teach
     record.textContent = has ? "✓ Saved to notes" : "Save to notes";
     record.title = has ? "Remove from my study notes" : "Save this example in my study notes";
   }
-  function explain() {
+  function explain(changed=false) {
     const open = shown.has(current);
+    const state=item.states[current];
+    if(changed||state.afterAlt) figure.innerHTML = picture(item.art, current, state, open);
     why.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
     toggle.textContent = open ? "Hide reasoning" : "Show reasoning";
@@ -72,13 +74,12 @@ export function mount(host, { example, initial = null, resume, onProgress, teach
     if (listen) listen.hidden=!item.states[i].clip;
     const v = item.states[i];
     [...tabs.children].forEach((child,j) => child.setAttribute("aria-pressed", String(i === j)));
-    figure.innerHTML = picture(item.art, i, v);
     const [name, href] = v.source || item.source;
     source.href = href;
     source.textContent = name + " ↗";
     caption.textContent = v.cue;
     prompt.textContent = v.ask;
-    explain();
+    explain(true);
   }
   toggle.onclick = () => { if (shown.has(current)) shown.delete(current); else shown.add(current); explain(); remember(); };
   record.onclick = () => {

@@ -1,5 +1,6 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
+import {flatDetail} from "./wheel-detail.js?v=c7741bf882";
 import {shortFinal} from "./runway-view.js?v=c7741bf882";
 import {routeOptions} from "./route-options.js?v=c7741bf882";
 import {lateLeg,runwayOutage} from "./late-arrival.js?v=c7741bf882";
@@ -1392,21 +1393,27 @@ const charts = {
       label(90,124,i?"Control linkage":"Broken linkage",i?soft:risk,13)+
       label(69,47,"Stabilizer",soft,12.4)+label(i?195:190,i?96:89,"Elevator",gold,12);
   },
-  tireLoad(i) {
-    const nose=i===2, x=nose?211:i?176:124, y=nose?76:78,
-      detail=nose||i?255:45, dir=detail>150?-1:1;
-    return line("M0 82H300M5 91H295M10 110H290",navy)+
-      solid("M143 85H157L162 102H138ZM133 116H167L175 148H125Z","#1b3145")+
-      label(nose?150:69,18,nose?"Side view":"Rear view",soft,12.7)+
-      (nose?aircraft(142,51,212):tailView(150,50,0,.84))+
-      dot(x,y,8,"#ff97801a",risk,1.3)+line(`M${x+dir*-8} ${y}H${detail+dir*37}L${detail} 106`,risk,1.25)+
-      dot(detail,108,32,bg,dim,1.15)+
-      at(detail,108,0,1,line("M-24 16H24",dim,1)+
-        solid("M-3 -30H3L7 -9L-7 -9Z",dim,soft)+
-        solid("M-10 -4Q-9 -14 0 -13Q9 -14 10 -4L10 4Q10 10 16 11L17 16H-17L-16 11Q-10 10 -10 4Z","#452d31",risk,1.5)+
-        times(3,j=>line(`M${-4+4*j} -8V5L${-7+7*j} 13`,"#ac685d",.95))+
-        solid("M-14 -5Q-11 -18 0 -18Q11 -18 14 -5Z","#314962",soft,1.4)+line("M-9 -11H9",soft))+
-      rect(81,112,138,25,bg,5,dim)+label(150,129,["Flat left main","Flat right main","Flat nose tire"][i],risk,13);
+  tireLoad(i,state,reveal) {
+    const nose=i===2,side=i?1:-1,detail=150+side*105;
+    const g=84;
+    // Main tire bottoms in tailView sit at ±30.5, 37. Pivot the side
+    // drawing about the main contact patch, not the center of the image.
+    const bank=reveal?-side*8:0,pitch=reveal?9:0;
+    const a=bank*Math.PI/180,b=pitch*Math.PI/180;
+    const cy=g-.84*(37*Math.cos(a)+30.5*Math.abs(Math.sin(a)));
+    const contact=nose?171.5:150+.84*(-side*30.5*Math.cos(a)-37*Math.sin(a));
+    const x=nose?171.5+38.3*Math.cos(b)-5*Math.sin(b):150+.84*(side*30.5*Math.cos(a)-33.5*Math.sin(a));
+    const y=nose?g-38.3*Math.sin(b)-5*Math.cos(b):cy+.84*(side*30.5*Math.sin(a)+33.5*Math.cos(a));
+    const name=reveal?["Right main first","Left main first","Mains first"]:["Flat left main","Flat right main","Flat nose tire"];
+    return line("M0 84H300M5 92H295M10 110H290",navy)+
+      solid("M143 86H157L162 102H138ZM133 116H167L175 148H125Z","#1b3145")+
+      label(nose?150:150-side*88,17,nose?"Side view":"Rear view",soft,12.7)+
+      (nose?at(171.5,g,-pitch,1,aircraft(-29.5,-31.8,212)):tailView(150,cy,bank,.84))+
+      dot(x,y,8,"#ff97801a",risk,1.3)+line(`M${x+side*8} ${y}H${detail-side*35}L${detail} 106`,risk,1.25)+
+      dot(detail,108,32,bg,dim,1.15)+at(detail,108,0,1,flatDetail(i))+
+      (reveal?line(`M${contact-9} ${g+1}h18`,gold,2.6)+dot(contact,g,2.6,gold)+
+        line(`M${contact} ${g+4}V110`,gold,1.3,"3 2"):"")+
+      rect(80,111,140,26,bg,5,reveal?gold:dim)+label(150,129,name[i],reveal?gold:risk,13);
   },
   doorCheck(i) {
     if(i===2) {
@@ -1539,9 +1546,10 @@ const charts = {
       strip+label(230,99,brg,ink,16)+line("M179 107H282",dim)+label(230,127,dist,ink,16);
   },
 };
-export function picture(kind, n, state) {
+export function picture(kind, n, state, revealed=false) {
   const draw = charts[kind];
   if (!draw) throw new Error("Unknown worked illustration " + kind);
-  return `<svg role="img" aria-label="${esc(state.alt)}" viewBox="0 0 300 148" xmlns="http://www.w3.org/2000/svg" font-family="var(--mono, monospace)">
-    ${grid()}${draw.call(charts,n,state)}</svg>`;
+  const show=!!(revealed&&state.afterAlt);
+  return `<svg role="img" aria-label="${esc(show?state.afterAlt:state.alt)}" viewBox="0 0 300 148" xmlns="http://www.w3.org/2000/svg" font-family="var(--mono, monospace)">
+    ${grid()}${draw.call(charts,n,state,show)}</svg>`;
 }
