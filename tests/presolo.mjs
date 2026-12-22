@@ -4,6 +4,8 @@ import {ranges} from "../data/presolo.js";
 const base=process.env.BASE||"http://127.0.0.1:8765/";
 const seed={v:1,created:56,items:{},presolo:{airport:"KOLD",ans:{0:"Old Field",2:"27 right",7:"Wait at the hold line",11:"Check wind"}}};
 await diagramTest(async({p,press,fit,width})=>{
+  const downloads = new Set();
+  p.on("request",r=>downloads.add(new URL(r.url()).pathname));
   await p.goto(base+"#/presolo");
   const sheet=p.locator(".solo-sheet");
   const field=p.getByLabel("Solo airport",{exact:true});
@@ -12,6 +14,8 @@ await diagramTest(async({p,press,fit,width})=>{
   const text=i=>p.locator("#solo-"+i);
   await sheet.waitFor();
   await p.evaluate(()=>document.fonts.ready);
+  for(const url of ["/js/views/quiz.js","/js/views/checks.js","/data/index.js"])
+    assert.ok(!downloads.has(url),"Opening the worksheet fetched "+url);
   assert.equal(await text(0).inputValue(),"Old Field");
   assert.equal(await text(7).inputValue(),"Wait at the hold line");
   assert.equal(await text(11).inputValue(),"Check wind");

@@ -81,7 +81,7 @@ QA_DIR="$(mktemp -d)"
 npm install --prefix "$QA_DIR" playwright-core
 export NODE_PATH="$QA_DIR/node_modules"
 "$QA_DIR/node_modules/.bin/playwright-core" install webkit
-for test in primary-nav activities preflight-map checklists checklist-navigation landing-mobile-audio learning-journey ground-layout part-preview ramp-feedback flight-principles lesson-instruments lesson-previews figure-walks review-sets
+for test in primary-nav activities preflight-map presolo worksheet-load checklists checklist-navigation landing-mobile-audio learning-journey ground-layout part-preview ramp-feedback flight-principles lesson-instruments lesson-previews figure-walks review-sets
 do
   node "tests/$test.mjs" || exit 1
   WEBKIT=1 node "tests/$test.mjs" || exit 1

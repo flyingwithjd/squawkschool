@@ -7,7 +7,7 @@ export function allLabel(ids, setSize) {
 
 // Leave the reading and navigation intact until the question bank is ready.
 // A student can skip a check or leave while the download is in progress.
-export function withQuiz(begin) {
+export function withQuiz(begin, loadExtras) {
   return async event => {
     const button = event.currentTarget, url = location.href;
     if (button.disabled) return;
@@ -26,8 +26,10 @@ export function withQuiz(begin) {
     };
     const slow = setTimeout(retry, 6000);
     try {
-      const quiz = await import("./quiz.js?v=c7741bf882");
-      if (current()) begin(quiz);
+      const [quiz, extras] = await Promise.all([
+        import("./quiz.js?v=c7741bf882"), loadExtras?.()
+      ]);
+      if (current()) begin(quiz, extras);
     } catch (error) {
       console.error("Practice unavailable", error);
       retry();

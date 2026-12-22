@@ -4,10 +4,9 @@ import { visitState } from "../core/navigation.js?v=c7741bf882";
 import { canAsk } from "../core/srs.js?v=c7741bf882";
 import { SOLO_TITLE } from "../core/kthist.js?v=c7741bf882";
 import { reachedSet, isReached } from "../core/progress.js?v=c7741bf882";
-import { QUESTIONS } from "../../data/index.js?v=c7741bf882";
+import { QUESTIONS } from "../../data/catalog.js?v=c7741bf882";
 import { ranges, groups, references } from "../../data/presolo.js?v=c7741bf882";
-import { session } from "./quiz.js?v=c7741bf882";
-import { savePractice } from "./checks.js?v=c7741bf882";
+import { withQuiz } from "./practice.js?v=c7741bf882";
 
 // Prefer fresh/due items. Sample one from each topic before repeating one,
 // so having just read a single section can't turn this into a one-topic test.
@@ -186,14 +185,18 @@ export function presolo(host) {
     <h2>Practice the written test</h2>
     <p>Practice rules, airport operations and handling a 172S. Includes unread material and scheduled reviews. Early correct answers don’t raise readiness.</p></div>
     <button type="button" class="btn pri arrow">Start the practice test</button></section>`;
-  p.querySelector(".solo-test button").onclick=()=>{
-    p.replaceChildren();
-    p.classList.remove("solo-page");
-    window.scrollTo({top:0,behavior:"instant"});
-    session(p,{queue:drawSolo(),mode:"exam",passMark:.8,title:"Pre-solo written (practice)",label:"Pre-solo written · practice",
+  // Reading and printing the worksheet need no question text. Keep it
+  // mounted until both the quiz and its results view are ready.
+  let active;
+  p.querySelector(".solo-test button").onclick=withQuiz(({session},{savePractice})=>{
+    const paper=h("div",{class:"page"});
+    active=session(paper,{queue:drawSolo(),mode:"exam",passMark:.8,title:"Pre-solo written (practice)",label:"Pre-solo written · practice",
       onExit:()=>goHash("#/presolo"),onFinish:r=>savePractice(r,SOLO_TITLE,"presolo")});
-  };
+    p.replaceWith(paper);
+    window.scrollTo({top:0,behavior:"instant"});
+  },()=>import("./checks.js?v=c7741bf882"));
   worksheet(p);
   p.append(h("p",{class:"footer"},"These are study notes and practice questions. Your authorized instructor administers the required test and reviews each missed answer before solo. ",
     h("a",{href:"#/lesson/gl11/presolo"},"Review the requirements →")));
+  return ()=>active?.destroy();
 }
