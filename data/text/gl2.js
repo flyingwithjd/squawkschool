@@ -258,8 +258,8 @@ export const reasoning = {
     source: "PHAK 8",
   },
   "gyro": {
-    question: "Which instruments could still help you recognize a turn after a vacuum failure?",
-    why: "The electric turn coordinator has its own source of power. With electricity available it can show a turn even as the two vacuum gyros wind down. It gives no pitch information. Cross-check with the outside view when available and other independent instruments.",
+    question: "If you lose suction, which instrument can still show a turn?",
+    why: "With Vacuum failure selected, the electric turn coordinator shows a right turn even though the attitude indicator looks level. The two vacuum gyros can drift as they slow down. Cross-check the outside horizon when visible and other independent instruments. The turn coordinator cannot show pitch.",
     change: "Now the alternator fails but the battery is still supplying power. Is the turn coordinator already lost?",
     answer: "It can still run from the energized circuit. Check the electrical indications and follow the checklist. If its electrical supply is lost, the turn gyro winds down. The slip and skid ball still moves independently.",
     find: "attitude heading vacuum failure,which gyros,turn and slip,dead gyro",
@@ -282,8 +282,8 @@ export const reasoning = {
     source: "PHAK 7 · AFH 2, 14 · POH 7",
   },
   "gyro/2": {
-    question: "The 172’s screen and standby altimeter agree. How could you still be climbing while both show 4,500 feet?",
-    why: "The instruments are separate but both sample the same static source. A blockage at 4,500 feet can trap the old pressure at both instruments. As the airplane climbs the two readings can stay stuck together.",
+    question: "You’re climbing through 4,700 ft. Why do both altimeters still read 4,500?",
+    why: "Both instruments sample the same static source. A blockage at 4,500 feet can trap that pressure even as the airplane climbs. Compare both airspeeds too. With the pitot opening clear, both read low above the blockage altitude.",
     change: "Instead, only the air data computer fails. Will the round altimeter stop working too?",
     answer: "With clear lines the mechanical altimeter still senses outside pressure directly. The computer can fail without taking that path away. Trace each instrument back past its face to its source.",
     find: "primary screen dark,glass panel standby cluster,shared static port,reversionary mode,air data computer failure,standby attitude",

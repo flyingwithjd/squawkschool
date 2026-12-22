@@ -25,9 +25,9 @@ const GNAME = { perf: ["Performance", "These instruments show how the airplane i
 // keep showing a plausible attitude after its source has failed.
 const SRCOF = { asi: "ps", alt: "ps", vsi: "ps", ai: "vac", hi: "vac", tc: "elec" }, SRCN = { ps: "Pitot-static", vac: "Vacuum", elec: "Electrical" };
 export const FAIL = {
-  none: ["Three sources", "All working", "Trace the source behind each instrument. Then choose a failure. The colored labels are study aids. Actual instruments can look convincing while they fail."],
-  vac: ["Loss of suction", "Attitude and heading suspect", "As the rotors slow, two indications can drift together. Check suction and cross-check independent sources. The electric turn coordinator still gives turn information, but cannot show pitch."],
-  elec: ["Total loss of electrical power", "Turn gyro winds down", "The gyro needs electricity. Its slip and skid ball still moves under gravity and acceleration. With the engine and vacuum system working, attitude and heading remain available. Alternator loss alone need not remove battery power."],
+  none: ["Three sources", "All working", "The turn coordinator shows a steady right turn. The attitude indicator shows a right bank. Select a failure and look for disagreement. The flags here are study aids. A failing gyro can still look convincing."],
+  vac: ["Loss of suction", "Attitude and heading suspect", "The electric turn coordinator shows a right turn. The attitude indicator looks level. In this example the two vacuum gyros have drifted as they slowed. Check suction and independent references. The turn coordinator cannot show pitch."],
+  elec: ["Total loss of electrical power", "Turn gyro winds down", "The turn coordinator has wound down and looks level even in the turn. Its ball still moves independently. The vacuum gyros can keep running with engine suction. With only an alternator failure, the battery may still power the turn gyro."],
   ps: ["Blocked static source", "Old altitude · VSI settles at zero", "With the pitot clear, airspeed reads low above the blockage altitude and high below it. One trapped pressure affects all three instruments. Use the airplane’s alternate static procedure."]
 };
 // Each instrument is its own zoom control. Keep the original space in
@@ -89,16 +89,29 @@ function zoomUI(F, grid, cells, draft) {
   show(Object.hasOwn(cells,draft.zoom) ? draft.zoom : null);
   F.on(() => { draft.zoom = current; });
 }
-function powerMode(host,draft) {
+function powerMode(host,draft,teaching) {
   const F = frame(host, { cls: "instp ipx ippow capin", corners: { tl: "Instrument power", tr: "PHAK 8" } }); F.root.insertBefore(F.ctrl, F.stage);
   const v = { kt: 100, pitch: 0, ft: 4500, fpm: 0 }; const grid = h("div", { class: "ip-grid" }); F.stage.append(grid); const cells = {};
   for (const [k, name, , fn] of CELLS.slice(0, 6)) {
     cells[k] = instrument(grid,k,name,{"data-s":SRCOF[k]},SRCN[SRCOF[k]],fn(v));
   }
-  let {src = null, fail = "none"} = draft;
-  const paint = () => { for (const k in cells) { const c = cells[k], dead = fail !== "none" && SRCOF[k] === fail; c.classList.toggle("on", !!src && SRCOF[k] === src); c.classList.toggle("off", !!src && SRCOF[k] !== src);
+  let {src = null, fail = teaching ? "vac" : "none"} = draft;
+  // Compare the same instant in a steady standard-rate right turn. These
+  // are examples after spin-down. A given faulty gyro can drift either way.
+  const paint = () => {
+    const instruments={ai:ai(0,fail==="vac"?0:16),hi:hi(fail==="vac"?105:120),tc:tc(fail==="elec"?0:3)};
+    for (const k in cells) {
+      const c = cells[k], dead = fail !== "none" && SRCOF[k] === fail;
+      if(instruments[k]) c.querySelector(".ip-face").replaceChildren(instruments[k]);
+      c.classList.toggle("on", !!src && SRCOF[k] === src);
+      c.classList.toggle("off", !!src && SRCOF[k] !== src);
       c.classList.toggle("dead", dead); c.classList.toggle("frz", dead && fail === "ps"); const flags = {asi:"CHECK",vsi:"ZERO",alt:"STUCK",ai:"CHECK",hi:"CHECK",tc:"GYRO"};
       c.querySelector(".ip-flag").textContent = dead ? flags[k] : "";
+      // The face is decorative in group mode. In this comparison its
+      // reading is also evidence a screen reader user needs.
+      const name=c.querySelector(".ip-name").textContent;
+      const reading=c.querySelector("svg").getAttribute("aria-label")||"";
+      c.setAttribute("aria-label",[name,SRCN[SRCOF[k]],reading,!teaching && dead?"Check indication":""].filter(Boolean).join(". "));
     }
   };
   const source = k => {
@@ -173,7 +186,7 @@ function scanPanel(host,draft){
 }
 export function mount(host, opts = {}) {
   const draft=opts.draft || {};
-  if (opts.power) return powerMode(host,draft);
+  if (opts.power) return powerMode(host,draft,opts.teaching);
   if (opts.scan) return scanPanel(host,draft);
   const F = frame(host, { cls: "instp ipx capin", corners: { tl: "Round gauges", tr: "Example readings" } }); F.root.insertBefore(F.ctrl, F.stage);
   let {grp=null,sit="level"}=draft;

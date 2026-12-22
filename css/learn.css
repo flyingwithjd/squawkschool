@@ -2408,7 +2408,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.instp.ipx .zsel .ip-face svg { margin:auto; width:100%; height:100%; max-width:none; }
 .viz.instp.ipx .zsel .ip-name { font-size:13px; }
 .viz.instp.ipx .zsel .ip-read { color:var(--gold); font-size:16px; }
-.viz.instp.ipx .zsel .ip-flag { font-size:15px; top:39%; }
+.viz.instp.ipx .zsel .ip-flag { font-size:16px; }
 .viz.instp.ipx .ctrl { display:grid; grid-template-columns:minmax(0,1fr); padding:14px 16px; gap:6px; min-width:0; }
 .viz.instp.ipx .ip-group-name { font-size:11px; line-height:1.3; color:var(--ink2); }
 .viz.instp.ipx .ip-group-name:not(:first-child) { margin-top:7px; }
@@ -2440,7 +2440,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 }
 @container lesson-visual (max-width:810px) {
   .viz.instp.ipx .ip-grid { gap:5px; padding:7px; }
-  .viz.instp.ipx .ip-name,.viz.instp.ipx .ip-read { font-size:11px; letter-spacing:0; }
+  .viz.instp.ipx .ip-name,.viz.instp.ipx .ip-read,.viz.instp.ipx .ip-flag { font-size:11px; letter-spacing:0; }
   .viz.instp.ipx .ctrl { padding-inline:10px; }
   .viz.instp.ipx .ctrl .chip { font-size:13px; }
 }
@@ -2914,7 +2914,10 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .teach-title { margin:22px 0 6px; color:var(--ink2); font-size:16px; }
 .teaching h1 span { grid-area:1/1; }
 .teaching .page-visual > [data-viz] > :first-child, .teaching .switch-lesson-view { margin-top:0; }
-.teaching:not(.revealed) :is(.vs-notes, .pitot-lesson .explain) { display:none; }
+.teaching:not(.revealed) :is(.vs-notes, .pitot-lesson .explain, .viz.ippow > .explain, .viz.ippow > .caption) { display:none; }
+@container lesson-visual (max-width:674px) {
+  .teaching .viz.instp.ippow .stage { order:-1; border:0; border-bottom:1px solid var(--line); }
+}
 .teaching h1 { display:grid; margin:0 0 18px; font:740 clamp(24px,3vw,38px)/1.2 var(--sans); text-wrap:pretty; letter-spacing:-.03em; max-width:45ch; }
 .teaching .mn-cue { padding:clamp(6px,2vw,18px); background:#0b131f; }
 .teaching .mn-cue .mn-scene { width:min(100%,470px); margin:0 auto; border:0; border-radius:0; }
@@ -3154,6 +3157,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.px.pitot-lesson .ctrl .ctrl-row > .chips { min-width:0; width:100%; flex:1 0 100%; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; }
 .viz.px.pitot-lesson .ctrl .chips > .chip { grid-column:span 2; min-width:0; text-align:center; justify-content:center; padding:6px 3px; line-height:1.2; white-space:normal; font-size:14px; min-height:44px; height:100%; }
 .viz.px.pitot-lesson .ctrl .chips > .chip:nth-child(n+4) { grid-column:span 3; }
+.viz.px.pitot-lesson.standby .ctrl .chips > .chip { grid-column:span 2; }
 .viz.pitot-lesson .caption .big { font-size:clamp(16px,1.8vw,21px); }
 
 .viz.elec3d .electric-lines { width:min(100%,440px); height:auto; display:block; margin-inline:auto; }

@@ -45,7 +45,7 @@ function source(x,y,color,text){
 function schematic(mode,kt,ft){
   const bad=mode==="static",lost=mode==="adc",dark=mode==="screen",vac=mode==="vac";
   const pressure=bad?gold:green;
-  const a=box(0,0,360,31,"#183046",fine,0)+label(180,21,"Climbing · 100 KIAS · 4,700 ft",ink,"middle",16);
+  const a=box(0,0,360,31,"#183046",fine,0)+label(180,21,"Climb · expect 100 kt / 4,700 ft",ink,"middle",16);
   let b=box(5,39,350,138,"#0e1925",fine,8)+label(18,57,"Primary",ink,"start",15)+label(18,80,"display",ink,"start",15);
   b+=group(display({mode,kt,ft}),130,44);
   b+=label(17,105,"Air data",lost?red:dim,"start",14)+label(17,126,lost?"offline":"computer",lost?red:dim,"start",14);
@@ -63,11 +63,16 @@ export function mount(host,{draft={}}={}){
   const panel=h("div",{class:"ps-gauges"});
   const output=h("output",{class:"sr-only"});
   f.stage.append(panel,output);
-  let mode=draft.mode||"normal";
-  chips(row(f.ctrl,"Compare"),cases.map(([key,name])=>[key,name]),mode,v=>{mode=v;update();},{label:"Compare a single failure"});
+  // Start with the readings from the question in both views. The source
+  // of the discrepancy appears when the student selects a comparison.
+  const options=cases.map(([key,name])=>[key,name]);
+  options.unshift(["case","First look"]);
+  let mode=draft.mode||"case";
+  chips(row(f.ctrl,"Compare"),options,mode,v=>{mode=v;update();},{label:"Compare a single failure"});
   function update(){
-    const [,name,title,body]=cases.find(row=>row[0]===mode),vac=mode==="vac";
-    const {shown:[kt,ft]}=readings(mode==="static"?"static":"ok","climb");
+    const initial=mode==="case",fault=initial?"static":mode;
+    const [,name,title,body]=cases.find(row=>row[0]===fault),vac=mode==="vac";
+    const {shown:[kt,ft]}=readings(fault==="static"?"static":"ok","climb");
     picture.innerHTML=schematic(mode,kt,ft);
     const values=[kt+" kt",vac?"Check flag":"4° up",ft.toLocaleString("en-US")+" ft"];
     const titles=["Airspeed","Attitude","Altitude"];
@@ -77,9 +82,11 @@ export function mount(host,{draft={}}={}){
       flag.innerHTML=box(-39,-66,78,29,"#8d3029",ink,2)+label(0,-45,"VAC",ink,"middle",23);
     }
     panel.replaceChildren(...gauges.map((dial,i)=>h("div",{class:"ps-gauge"+((i===1?vac:mode==="static")?" ps-error":"")},h("span",{},titles[i]),dial,h("strong",{},values[i]))));
-    f.caption(name,title);
-    f.explain(body);
-    output.textContent="Climbing at 100 KIAS through 4,700 ft. "+title+". Standby readings. "+values.join(", ")+".";
+    f.caption(initial?"Compare the readings":name,initial?"Both altimeters agree":title);
+    f.explain(initial?"Compare the screen and the round gauges with the climb at the top. Look for a second reading that differs from what you expect, then try each failure.":body);
+    const main=mode==="screen"?"Screen dark":mode==="adc"?"No air data":"Screen shows "+kt+" kt and "+values[2];
+    output.textContent="Climbing through 4,700 ft. Expected airspeed 100 KIAS. "+main+
+      ". Standby readings. "+values.join(", ")+". "+(initial?"":title+".");
   }
   update();
   f.on(()=>draft.mode=mode);

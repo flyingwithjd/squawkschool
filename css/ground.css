@@ -1026,10 +1026,14 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .viz.ippow .ip-cell { position: relative; }
 .viz.ippow .ip-src { font-size: 11px; opacity: .7; }
 .viz.ippow .ip-cell.on .ip-src { color: var(--acc); opacity: 1; }
-.viz.ippow .ip-flag { position: absolute; left: 50%; top: 34%; transform: translateX(-50%) rotate(-12deg); font: 700 12px/1 "IBM Plex Mono", monospace; letter-spacing: .08em; padding: 3px 6px; border-radius: 4px; background: #D9493E; color: #fff; display: none; }
+/* Mark the suspect reading under its face so the student can still
+   compare the pointer and the horizon with an independent instrument. */
+.viz.ippow .ip-flag { display:none; padding-inline:6px; border-radius:4px; background:#442129; color:#ffb6a1; font:600 12px/1.4 var(--mono); letter-spacing:.05em; }
 .viz.ippow .ip-cell.dead .ip-flag { display: block; }
-.viz.ippow .ip-cell.frz .ip-flag { background: #D9B23A; color: #111; }
-.viz.ippow .ip-cell.dead .ip-face { opacity: .45; filter: grayscale(.6); }
+.viz.ippow .ip-cell.dead .ip-src { display:none; }
+.viz.ippow .ip-cell.frz .ip-flag { background:#392b16; color:var(--gold); }
+.teaching:not(.revealed) .ippow .ip-cell.dead .ip-flag { display:none; }
+.teaching:not(.revealed) .ippow .ip-cell.dead .ip-src { display:block; }
 .viz.fuel3d .stage { aspect-ratio: 4/3.2; }
 .fu-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .fu-step { font-size: 12px; color: var(--muted, #9aa0a6); font-variant-numeric: tabular-nums; }

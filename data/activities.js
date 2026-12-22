@@ -59,7 +59,7 @@ export const ACTIVITIES = {
   "gl2/refuel": ["Check the receipt and hold the white card behind each sample. Decide before revealing the clue."],
   "gl2/elec": ["Select Alternator failed and switch the landing light on and off. Watch the battery reading."],
   "gl2/pitot": ["Select Static blocked. Compare Back down with Below. In both you’re descending. Why does the airspeed error reverse?"],
-  "gl2/gyro": ["Trace the vacuum source, then try Vacuum failure. Which instruments can still help?", "Compare a dark screen with a blocked static port. Which backup can make the same mistake?"],
+  "gl2/gyro": ["Compare All working and Vacuum failure. Does the turn coordinator agree with the horizon bar?", "Use First look to compare both readings with the climb. Try each fault. Which one reproduces the same errors?"],
   "gl2/airframe": ["Start a swerve with Tricycle, then try Tailwheel. Watch the center of gravity relative to the wheels."],
   "gl2/heat": ["Simulate a leak. Trace the path into the cabin, then try Ventilate and watch the detector.", "Follow the cabin heat valve to the outlets. Compare the fresh-air path with the heat on and off."],
   "gl2/icing": ["Compare None and Pitot heat in the same icing conditions. What changes under the wing?", "Select Pitot heat, then Enter icing. Compare the probe and wing. Exit icing and check what remains."],
