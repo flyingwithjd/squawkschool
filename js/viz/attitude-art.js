@@ -1,7 +1,7 @@
 // Each thought gets its own setting. The picture illustrates the choice
 // without identifying the hazardous attitude before the student answers.
 import {path,line,box,dot,group,many,arrow,ink,dim,blue,red,gold,label,bg} from "./plot.js?v=c7741bf882";
-import {aircraft as side,overhead,ridges,mast,hangar,pine,bearing,halo,edge,steel,shadow,metal,flip} from "./drafting.js?v=c7741bf882";
+import {aircraft as side,onRamp,overhead,ridges,mast,hangar,pine,bearing,halo,edge,steel,shadow,metal,flip} from "./drafting.js?v=c7741bf882";
 import {hills,town,road,river,runwayIcon} from "./map-ink.js?v=c7741bf882";
 import {profile} from "./pilot-profile.js?v=c7741bf882";
 import {cumulus} from "./weather-art.js?v=c7741bf882";
@@ -22,7 +22,7 @@ const list=()=>group(
     (j<3?path(`M-22 ${-21+12*j}l3 4 6 -8`,gold,1.65):"")),59,53,-8);
 function checklist(){
   return ramp(64)+hangar(282,64,1.17)+mast(270,64,1.05)+
-    line(144,76,237,76,shadow,2.5)+aircraft(180,48,171)+list();
+    onRamp(180,81,171,true,true)+list();
 }
 function departure(windy){
   const mark=(from,to)=>{
@@ -55,7 +55,7 @@ function departure(windy){
 function gauge(){
   return group(dot(0,0,46,navy,steel,2)+dot(0,0,42,shadow,edge,1.3)+
     many(17,j=>line(...bearing(0,0,243+j*14.625,j%4?34:30),...bearing(0,0,243+j*14.625,38),j<3?red:metal,j%4?1:2.4))+
-    label(-24,20,"E",red,"middle",14)+label(24,20,"F",ink,"middle",14)+
+    label(-18,23,"E",red,"middle",14)+label(18,23,"F",ink,"middle",14)+
     label(0,-12,"FUEL",dim,"middle",13)+
     path("M-32 9L1 -3 4 1Z",gold,1,gold)+dot(0,0,5,navy,metal,1.2),63,52);
 }
@@ -64,7 +64,7 @@ function fuel(){
     path("M18 -23Q27 -23 27 -10V10C26 25 38 25 38 11V-21L25 -34",steel,2.8)+
     path("M38 -21V-8L30 -14V-25Z",gold,1.5,bg)+
     path("M0 -5C-12 10 -10 15 0 15S12 10 0 -5Z",gold,1.2)+line(-22,25,22,25,dim,2),264,56);
-  return ramp(47)+hangar(169,47,1.4)+aircraft(177,70,124)+pump+gauge();
+  return ramp(47)+hangar(169,47,1.4)+onRamp(177,89,124)+pump+gauge();
 }
 function audience(){
   const person=(x,y,z,shirt,wave=false)=>group(
@@ -99,7 +99,7 @@ function route(restricted){
 }
 function rough(){
   return ramp(65)+hangar(273,65,1.35)+
-    aircraft(129,44,203)+
+    onRamp(129,74,203)+
     path("M232 26Q241 44 232 62M240 30Q246 44 240 58M248 34Q253 44 248 54",gold,1.6)+
     path("M166 87H192L198 82L204 95L210 79L215 89L224 82L230 85L239 79L247 95L254 83L259 87H305",gold,1.5);
 }
@@ -115,8 +115,8 @@ function passenger(){
     box(0,73,320,31,"#172b38","none",0)+path("M7 93L135 76H156L77 105H-5Z",edge,1,"#243847")+
     path("M33 0Q4 12 2 101M287 0Q316 12 318 101M0 7H320",metal,4)+
     path("M188 5L154 104",edge,5)+
-    profile(57,64,.8,{headset:true})+group(flip(profile(0,62,.75,{headset:true,tied:true})),235,0)+
-    path("M188 59q-7 7 0 13M181 54Q168 66 181 78",gold,1.6);
+    profile(57,68,.75,{headset:true})+group(flip(profile(0,66,.71,{headset:true,tied:true})),235,0)+
+    path("M194 60q-7 7 0 13M187 55Q174 67 187 79",gold,1.6);
 }
 const pictures={checklist,rush:()=>departure(false),fuel,audience,weather:()=>route(false),
   tfr:()=>route(true),rough,wind:()=>departure(true),valley,passenger};

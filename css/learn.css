@@ -4030,6 +4030,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.wx-view.diversion .ctrl {display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:6px}
 .viz.diversion .ctrl>.chips,.viz.diversion .updates {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .viz.diversion .updates .chips {display:block}
+.viz.wx-view.diversion .ctrl .slider {width:100%}
 .viz.diversion .chip {width:100%;white-space:normal;min-height:44px;padding:7px 3px;font-size:14px}
 
 /* Group the full case index without turning each link into a button. */

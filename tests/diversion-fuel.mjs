@@ -33,6 +33,26 @@ await diagramTest(async ({open,press,fit})=>{
     await click("closed");
   }
   assert.equal(unique.size,12);
+  // Walk through the cushion one minute at a time on either route.
+  const delay=el.locator("input[type=range]");
+  assert.equal(await delay.inputValue(),"10");
+  await click("wait");
+  assert.equal(await delay.inputValue(),"0");
+  for(const [route,limit] of [["alder",14],["mill",4]]){
+    await click(route);
+    for(let n=0;n<=20;n++){
+      await delay.fill(String(n));
+      const left=45+limit-n;
+      const info=await svg.getAttribute("aria-label");
+      assert.ok(info.includes("Delay "+n+" min. ")&&info.includes("leaves "+left+" min."),info);
+      assert.equal(info.includes("short of"),n>limit);
+      assert.equal(info.includes("Exactly"),n===limit);
+      assert.equal(info.includes("above your goal"),n<limit);
+      if([1,limit,limit+1,20].includes(n))await fit(el);
+    }
+    await click("wait");
+    assert.equal(await delay.inputValue(),"0");
+  }
   const shelves=el.page().locator("details.scenario-shelf");
   const links=await shelves.locator("a").evaluateAll(all=>all.map(a=>a.getAttribute("href")));
   assert.deepEqual(links.sort(),Object.keys(SCEN).map(k=>"#/lesson/"+k+"/scn").sort());

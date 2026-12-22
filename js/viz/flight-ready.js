@@ -3,7 +3,7 @@
 import {chips} from "./base.js?v=c7741bf882";
 import {h} from "../core/util.js?v=c7741bf882";
 import {weatherWindow} from "./weather-window.js?v=c7741bf882";
-import {aircraft,edge,metal,steel,shadow,ridges,pine,hangar,mast,halo,bearing} from "./drafting.js?v=c7741bf882";
+import {onRamp,edge,metal,steel,shadow,ridges,pine,hangar,mast,halo,bearing} from "./drafting.js?v=c7741bf882";
 import {path,box,group,many,dot,label,line,ink,dim,gold,blue,green} from "./plot.js?v=c7741bf882";
 
 const choices=[
@@ -26,9 +26,7 @@ function apron(clear){
     many(4,i=>line(0,67+3*i*i,360,67+3*i*i,edge,.6))+
     path("M0 88H133Q143 88 154 91L246 121",gold,1.35)+
     (clear?"":mist(57,-11,.55)+mist(74,18,.22))+
-    '<ellipse cx="183" cy="109" rx="88" ry="5.7" fill="#080f1b" opacity=".7"/>'+
-    aircraft(182,82,199,0,false).repeat(2)+
-    path("M148 109h-6l4 -4ZM160 109h6l-4 -4Z",gold,.75,"#986738")+
+    onRamp(182,111,199,false,true)+
     box(9,7,116,25,shadow,edge)+label(67,24,clear?"Clear skies":"Morning fog",ink,"middle",15);
 }
 

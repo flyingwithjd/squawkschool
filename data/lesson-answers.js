@@ -347,7 +347,7 @@ export const ANSWERS = {
 
   "ad2/p3": "If a solo endorsement is in question, refer the authorization decision to your instructor. To reduce the risk from challenging winds, you might reschedule for calmer conditions. You still own your decision to fly.",
   "ad2/dec": "The final E is Evaluate. Check what changed after your action, compare it with the outcome you wanted and repeat the process if the risk remains.",
-  "ad2/sbt": "For example, a diversion may depend on the alternate runway being open. A closure notice changes that option. Check weather, terrain, fuel and another suitable airport before committing.",
+  "ad2/sbt": "The 45 minutes is a personal goal. Check how much delay you can actually accept. If you can’t accept undue delay at destination, advise ATC of minimum fuel. If you need priority to land safely due to low fuel, declare an emergency and give fuel remaining in minutes.",
 
   "mn1/reg": "Check day or night and whether the flight is for hire. Section 91.205(c) requires an electric landing light for night operations for hire. Also check the airplane’s requirements, applicable directives and the inoperative equipment rules.",
   "mn1/adm": "IMSAFE checks your personal readiness. PAVE includes external pressures, such as a passenger with an appointment, along with the pilot, aircraft and environment.",

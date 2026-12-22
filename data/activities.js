@@ -346,7 +346,7 @@ export const ACTIVITIES = {
   "ad1/att": ["Name the attitude first. Pick its antidote and decide what to do in this airplane."],
   // AD2 · Decision Models
   "ad2/p3": ["Apply all three steps to the same hazard. Open Practice to try another situation."],
-  "ad2/sbt": ["Compare both airports. Add ten minutes of delay, then take Alder out of the picture."],
+  "ad2/sbt": ["Try a ten-minute delay and close Alder. How much sooner would you need to leave for Mill?"],
   "ad2/dec": ["Trace the change in visibility through six steps. Then use them on a runway closure."],
   // MN1 · Mnemonics
   "mn1/reg": ["Select FLAPS and find the landing light. Then compare the equipment list with the aircraft documents."],

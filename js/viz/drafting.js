@@ -21,6 +21,16 @@ export const controlTower=(x,y,z=1)=>group(
 export const flip = art=>`<g transform="scale(-1 1)">${art}</g>`;
 export const aircraft=(x,y,w=72,pitch=0,right=true)=>group(
   `<image href="${w>120?side:small}" x="${-w*.5}" y="${-w/6}" width="${w}" height="${w/3}" transform="scale(${right?-1:1} 1)"/>`,x,y,-pitch);
+// Place by pavement height. In both side views the two contact points
+// sit 0.15 widths below center, 0.139 and 0.32 widths toward the nose.
+export function onRamp(x,ground,w,right=true,chocks=false){
+  const base=group(
+    '<ellipse cx="7" cy=".3" rx="43" ry="2.35" fill="#080f1b" opacity=".64"/>'+
+    '<ellipse cx="13.9" cy="0" rx="7" ry="1.35" fill="#040911"/>'+
+    '<ellipse cx="32" cy="0" rx="5.4" ry="1" fill="#040911"/>'+
+    (chocks?path("M7.3 0h4l-2.4 -2.2ZM20.5 0h-4l2.4 -2.2Z",gold,.45,"#986738"):""),0,0,0,w/100);
+  return group(right?base:flip(base),x,ground)+aircraft(x,ground-.15*w,w,0,right).repeat(2);
+}
 export const overhead=(x,y,w=96,hdg=0)=>group(
   `<image href="${plan}" x="${-w*.5}" y="${-w*.35}" width="${w}" height="${w*.7}"/>`,x,y,hdg);
 export const crosshair=(x,y,r=6,c=steel)=>line(x-r,y,x+r,y,c,1)+line(x,y-r,x,y+r,c,1);

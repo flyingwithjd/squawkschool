@@ -348,7 +348,7 @@ export const PROMPTS = {
 
   "ad2/p3": ["Choose one risk. How would transferring it differ from reducing it?", "choose a response for each risk"],
   "ad2/dec": ["Which step asks you to look back and see whether your action solved the problem?", "Evaluate."],
-  "ad2/sbt": ["Choose a scenario. What new information would change your decision?", "Recheck the plan"],
+  "ad2/sbt": ["Mill would leave 39 minutes. When would you advise ATC of minimum fuel, and when would you declare an emergency?", "If you can’t accept"],
 
   "mn1/reg": ["What do you need to know about the flight before deciding whether that landing light must work?", "The landing light failed."],
   "mn1/adm": ["Which memory aid would you use to check your own fitness, and which would include pressure from a passenger?", "Start with IMSAFE"],
