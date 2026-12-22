@@ -88,12 +88,21 @@ if(process.env.BROWSER){
           };
           for(const node of items){
             node.click();bounds(node.textContent);
+            const art=$(".mt-art svg"),code=node.textContent;
+            if(kind==="pirep"){
+              const expected={"/OV":"090° radial20 NM","/WV":"MAGNETIC","/TM":"30 min old",
+                "/FL":"/FL065","/TB":"Your plan · 5,000 ft","/SK":"Your plan · 5,000 ft"}[code.slice(0,3)];
+              if(expected&&!art.textContent.includes(expected))throw Error("wrong pilot report view "+code);
+              if(code.startsWith("/WV")&&!art.getAttribute("aria-label").includes("270 degrees magnetic at 25 knots"))throw Error("wrong PIREP wind");
+            }
+            if(kind.startsWith("metar")&&code.endsWith("KT")&&!art.textContent.includes("TRUE"))throw Error("wrong surface wind");
             if(node.getAttribute("aria-pressed")!=="true"||$(".mt-det h4").textContent!==node.textContent)throw Error("bad selection");
           }
           $('[data-v="find"]').click();
           for(const [i,[correct,q,hint]] of set.entries()){
             if($(".mt-prompt p").textContent!==q)throw Error([kind,q,"prompt"]);
             const art=$(".mt-art svg");
+            if(kind==="pirep"&&/radial|MAGNETIC|Your plan|\/FL|30 min old/.test(art.textContent))throw Error("pilot report still highlighted");
             if(kind==="fb"&&(!art.textContent.includes("Choose")||/\d+°|wind from \d/i.test(art.getAttribute("aria-label"))))throw Error([kind,q,"answer visible"]);
             items[0].click();
             if(!$(".mt-tok.incorrect")||!$(".mt-det").textContent.includes(hint))throw Error([kind,correct,"feedback"]);

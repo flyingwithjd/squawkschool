@@ -1,10 +1,11 @@
 // Small, report-specific sketches. Heights come from the practice tokens.
 // A surface report supplies cloud bases, not the vertical depth of clouds.
+import {mapBackground} from "./map-ink.js?v=c7741bf882";
 import {valleyStrip} from "./weather-art.js?v=c7741bf882";
 import {windGroup} from "./wind-math.js?v=c7741bf882";
 import { s } from "../core/util.js?v=c7741bf882";
 import {many,group,line,dot,path as stroke,box,poly} from "./plot.js?v=c7741bf882";
-import {aircraft,compass,ridges,pine,hangar,bearing} from "./drafting.js?v=c7741bf882";
+import {aircraft,compass,halo,ridges,pine,hangar,bearing} from "./drafting.js?v=c7741bf882";
 const ink="#ebf4fc", blue="#a7c6e6", accent="#ffbf59", muted="#49637d";
 const feet=n=>n.toLocaleString("en-US");
 const selectedColor=active=>active?accent:blue;
@@ -49,6 +50,7 @@ export function weatherStrip(host){
     const t=tokens[index]||"";
     lastWidth=w;
     const forecast=kind==="fb";
+    const pilotWind=!challenge&&kind==="pirep"&&t.startsWith("/WV ");
     const wind=!challenge&&kind.startsWith("metar")&&/^(?:\d{5}(?:G\d+)?KT|\d{3}V\d{3})$/.test(t);
     const H=kind==="pirep"?213:kind.startsWith("metar")?208:184;
     svg.replaceChildren();
@@ -65,18 +67,18 @@ export function weatherStrip(host){
     function paint(markup) { s("g",{},g).innerHTML=markup; }
     // Show the data attached to a tap. In Find it, never plot the target
     // before the student has identified it, even in the accessible name.
-    if(forecast||wind){
+    if(forecast||wind||pilotWind){
       // Each station is followed by its level and code. Keep those three
       // selections together, including the two special coding examples.
       const end=index>0?3*Math.ceil(index/3):tokens.indexOf("2321-04");
-      const tok=forecast?tokens[end]:tokens.find(x=>/^\d{5}(?:G\d+)?KT$/.test(x));
+      const tok=forecast?tokens[end]:pilotWind?t.slice(4):tokens.find(x=>/^\d{5}(?:G\d+)?KT$/.test(x));
       const range=tokens.find(x=>/^\d{3}V\d{3}$/.test(x));
       const gust=+(tok.match(/G(\d+)KT/)?.[1]||0);
       const {direction,knots,variable,temp}=forecast?windGroup(tok):{direction:+tok.slice(0,3),knots:+tok.slice(3,5)};
       const cx=Math.min(w*.31,106), cy=H*.54, radius=Math.min(w*.206,58);
-      label(12,18,"WIND FROM");label(w-14,18,"TRUE",blue,"end");
+      label(12,18,"WIND FROM");label(w-14,18,pilotWind?"MAGNETIC":"TRUE",blue,"end");
       const masked=challenge&&(!forecast||tok!==t);
-      svg.setAttribute("aria-label",masked?"Compass referenced to true north. Select a code to check the wind.":variable?"Light and variable.":`Wind from ${direction} degrees true at ${knots} knots.${range?" Direction varies from 190 to 270 degrees.":gust?" Gusts to "+gust+" knots.":""}`);
+      svg.setAttribute("aria-label",masked?"Compass referenced to true north. Select a code to check the wind.":variable?"Light and variable.":`Wind from ${direction} degrees ${pilotWind?"magnetic":"true"} at ${knots} knots.${range?" Direction varies from 190 to 270 degrees.":gust?" Gusts to "+gust+" knots.":""}`);
       paint(compass(cx,cy,radius)+stroke(`M${cx} ${cy-radius+15}V${cy+radius-15}M${cx-radius+15} ${cy}H${cx+radius-15}`,"#243b52",1));
       label(cx,cy-radius-6,"N",ink,"middle",11);
       label(cx+radius+10,cy+4,"E",ink,"middle",11);
@@ -144,34 +146,75 @@ export function weatherStrip(host){
       bar(0,2,116,"",a);bar(14,17,116,"",b);
       label(x(0),163,"TEMPO",selectedColor(a));
       label(x(14),163,"PROB30",selectedColor(b));
+    }else if(kind==="pirep"&&!challenge&&/^\/(OV|TM) /.test(t)){
+      // This sample gives a position, not a course or a current aircraft track.
+      // Keep the two parts of ABC090020 on the line they actually describe.
+      const timed=t.startsWith("/TM");
+      const point=tokens.find(x=>x.startsWith("/OV ")).slice(4);
+      const id=point.slice(0,3),radial=point.slice(3,6),nm=Number(point.slice(6));
+      const when=tokens.find(x=>x.startsWith("/TM ")).slice(4);
+      const clock=+when.slice(0,2)*60+Number(when.slice(2));
+      const elapsed=17*60+15-clock;
+      const left=w*.245,right=w-left,cy=102,r=Math.min(left-9,55);
+      const main=selectedColor(!timed),time=selectedColor(timed);
+      svg.setAttribute("aria-label",`At ${when} UTC, the observation was ${nm} nautical miles from the ${id} VOR on the ${radial}° radial. ${timed?`At 1715 UTC it would be ${elapsed} minutes old.`:""}`);
+      paint(`<g opacity=".45" transform="scale(${w/360} 1)">${mapBackground()}</g>`+
+        box(0,0,w,29,"#0b1623")+box(0,174,w,39,"#0b1623")+
+        compass(left,cy,r,10)+
+        stroke(`M${left} ${cy-r+12}V${cy+r-11}M${left-r+11} ${cy}H${left}`,muted,1)+
+        line(left,cy,right,cy,main,2.4)+
+        group(stroke("M-9 0L-4.5 -8H4.5L9 0 4.5 8H-4.5Z",ink,1.5,"#13273c")+dot(0,0,2.1,ink),left,cy)+
+        dot(right,cy,12,"#0c1b2d",main,1.6)+halo(right,cy,21,accent)+
+        box(w/2-43,cy-26,86,21,"#091522ec")+box(w/2-25,cy+6,50,20,"#091522ec")+
+        box(right-31,cy+17,62,22,"#0a1423f7"));
+      label(12,19,"PILOT REPORT");label(w-12,19,when+"Z",time,"end",14);
+      label(left,cy-r-5,"N",ink,"middle",11);
+      label(left,cy+29,id,ink,"middle",14);
+      label(w/2,cy-11,radial+"° radial",main,"middle",12);
+      label(w/2,cy+20,nm+" NM",main,"middle",12);
+      label(right,cy+32,"Report",ink,"middle",13);
+      label(12,198,timed?"At 1715Z":id+" VOR",ink);
+      label(w-12,198,timed?elapsed+" min old":point,accent,"end",14);
     }else if(kind==="pirep"){
-      const sky=t.startsWith("/SK"),ride=t.startsWith("/TB");
-      const x=w-20;
-      svg.setAttribute("aria-label","Altitude in feet MSL. Reported encounter at 6,500. Broken layer 3,500 to 5,500. Light to moderate turbulence from 4,000 to 6,000.");
-      label(12,18,"PILOT REPORT");label(x,18,"FT MSL",blue,"end");
-      const y=h=>187-(h-3500)*.041;
-      const Y=y(6500);
-      const color=selectedColor(!t||t.startsWith("/FL")||t.startsWith("/TP"));
-      for(const alt of [3500,5500,6500]){
-        path(`M12 ${y(alt)}H${x-41}`,muted,1,"4 4");
-        label(x,y(alt)+4,feet(alt),alt===6500?color:selectedColor(sky),"end");
+      // Keep one MSL scale for the flight and both reported layers.
+      // The proposed crossing belongs to the lesson, not the reporting pilot.
+      const key=challenge?"":t.slice(0,3);
+      const crossing=["/TB","/SK","/FL"].includes(key);
+      const sky=selectedColor(key==="/SK"),ride=selectedColor(key==="/TB");
+      const encounter=selectedColor(["/FL","/TP"].includes(key));
+      const detail={
+        "/IC":"No icing on this descent","/TA":"Outside air · 8 °C",
+        "/WX":"In haze · 5 SM in flight","/TP":"Cessna 172",
+        "/RM":"Smooth above 7,000 ft"
+      }[key];
+      const y=alt=>47+(6500-alt)*.042;
+      const right=w-58,mid=(right+12)/2;
+      svg.setAttribute("aria-label","Initial encounter at 6,500 ft MSL. Broken layer from 3,500 to 5,500. Light to moderate turbulence from 4,000 to 6,000."+
+        (crossing?" The proposed 5,000 ft crossing is within both altitude ranges.":detail?" "+detail+".":""));
+      label(12,18,"PILOT REPORT");label(w-12,18,"FT MSL",blue,"end");
+      paint(aircraft(60,42,98,1));
+      path(`M111 47H${right}`,encounter,1.4);
+      if(key==="/FL")label(113,40,t,encounter);
+      for(const ft of [6500,6000,5500,5000,4000,3500]){
+        if(ft===5000&&!crossing)continue;
+        const color=ft===6500?encounter:ft===5000?ink:ft%1000?sky:ride;
+        label(w-12,y(ft)+4,feet(ft),color,"end");
+        if(ft!==5000&&ft!==6500)path(`M12 ${y(ft)}H${right}`,muted,.92,"3 4");
       }
-      const edge=w*.4, cover=selectedColor(sky);
-      // Pilot observations include both base and top, unlike a METAR.
-      paint(box(13,y(5500),edge,y(3500)-y(5500),"#243b51",cover,3)+
-        cloudStrip(15,y(5500)+13,edge+11,"BKN",cover)+
-        many(6,i=>line(18+(i%3)*9,y(5000)+i*8,edge+5-i*2,y(5000)+i*8,"#507394",.75,"3 4")));
-      paint(box(16,y(4500)-11,edge-6,22,"#132436"));
-      label(13+edge*.5,y(4500)+4,"Broken",cover,"middle");
-      const X=w*.5, turbulence=selectedColor(ride);
-      path(`M${X} ${y(6000)}H${X-5}V${y(4000)}h5`,turbulence,1.8);
-      label(X+3,y(6000)+10,"6,000",turbulence,"start",11);
-      label(X+3,y(4000),"4,000",turbulence,"start",11);
-      label(X+3,y(4800),"LGT–MOD",turbulence,"start",11);
-      const j=Math.min(74,w*.26);
-      paint(stroke(`M${X+2} ${y(4800)+14}l${j*.2} 1 ${j*.18} -5 ${j*.12} 9 ${j*.13} -11 ${j*.13} 6 h${j*.21}`,turbulence,1.65));
-      paint(aircraft(64,Y-5,105,1));
-      path(`M117 ${Y}H${x-43}`,color,1.4);
+      block(12,y(5500),mid-16,y(3500)-y(5500),sky,key==="/SK");
+      block(mid+4,y(6000),right-mid-4,y(4000)-y(6000),ride,key==="/TB");
+      paint(cloudStrip(14,y(5500)+15,mid-6,"BKN",sky));
+      label((mid+right)/2,y(6000)+21,"LGT–MOD",ride,"middle");
+      label((mid+12)/2,144,"Broken",sky,"middle");
+      const x=(mid+right)/2;
+      path(`M${x-28} 134l9 -1 8 -5 6 10 7 -12 6 7h19`,ride,1.8);
+      if(crossing){
+        paint(line(12,y(5000),right,y(5000),ink,1.8,"6 3")+dot(mid,y(5000),4.1,ink,"#0a1727",1.5));
+        paint(box(9,182,w-18,25,"#152338","#637f9a"));
+        label(w/2,199,"Your plan · 5,000 ft",ink,"middle",13);
+      }else{
+        label(w/2,199,detail||"Compare the two layers",detail?accent:blue,"middle",13);
+      }
     }
   }
   const ro=new ResizeObserver(()=>{if(host.clientWidth!==lastWidth)redraw()});
