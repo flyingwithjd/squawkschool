@@ -5,7 +5,8 @@ import { frame, chips, row } from "./base.js?v=c7741bf882";
 import { planeStage } from "./planestage.js?v=c7741bf882";
 import { rich } from "../core/rich.js?v=c7741bf882";
 import { h, s, reduced, clamp } from "../core/util.js?v=c7741bf882";
-const D = Math.PI / 180, INKC = "rgba(242,241,236,", ACCC = "#ffad42";
+import { drawYoke } from "./cockpit-inputs.js?v=c7741bf882";
+const D = Math.PI / 180;
 const AIL = 20, ELEV = 16;   // degrees shown, exaggerated for clarity. Model signs: ail>0 rolls right (left aileron down); elev>0 = trailing edge down.
 // a = where the wind comes FROM, degrees clockwise from the nose. ail/elev = -1, 0, 1 (unit input), side = upwind wing.
 const SRC = "AFH Ch 2, pp 2-19–2-20, Fig 2-15 (nosewheel airplane)";
@@ -28,22 +29,14 @@ export const CASES = {
 };
 // A 172 yoke seen from the left seat, for display only: turn = aileron input, smaller and higher = pushed forward.
 function yokeView(parent) {
-  const W = 220, H = 170, cx = 110, cy = 92;
-  const box = h("div", { class: "pf-yoke tw-yoke", role: "img", "aria-label": "Yoke position" });
-  const sv = s("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", height: "100%" }, box);
-  s("rect", { x: 0, y: 0, width: W, height: 26, fill: INKC + ".05)" }, sv); s("line", { x1: 0, y1: 26, x2: W, y2: 26, stroke: INKC + ".18)" }, sv);
-  const shaft = s("rect", { x: cx - 9, y: 26, width: 18, height: cy - 26, rx: 3, fill: INKC + ".14)", stroke: INKC + ".3)" }, sv);
-  const g = s("g", {}, sv);
-  const horns = s("path", { d: "M-78,-36 Q-86,4 -58,10 L58,10 Q86,4 78,-36", fill: "none", stroke: INKC + ".82)", "stroke-width": 15, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
-  s("rect", { x: -24, y: -6, width: 48, height: 26, rx: 8, fill: "#16171a", stroke: INKC + ".55)", "stroke-width": 1.5 }, g);
-  s("circle", { cx: 0, cy: 7, r: 4.5, fill: ACCC }, g);
+  const box=h("div",{class:"pf-yoke tw-yoke",role:"img","aria-label":"Yoke position"});
+  const set=drawYoke(box);
   const lab = h("span", { class: "pf-lab" }, "Yoke"), txt = h("span", { class: "tw-ytxt", "aria-live": "polite" }), sh = h("span", { class: "tw-yshort", "aria-hidden": "true" });
   const item = h("div", { class: "pf-item" }, box, h("span", { class: "tw-ycol" }, lab, txt, sh));
   parent.append(item);
   // x: -1 left .. 1 right; y: -1 pushed forward .. 1 pulled back
-  return { set(x, y) { const sc = 1 + 0.16 * y, hy = cy + 16 * y; g.setAttribute("transform", `translate(${cx},${hy}) rotate(${x * 40}) scale(${sc})`); shaft.setAttribute("height", Math.max(4, hy - 26)); shaft.setAttribute("width", 18 * sc); shaft.setAttribute("x", cx - 9 * sc);
-      horns.setAttribute("stroke", Math.abs(x) > 0.05 || Math.abs(y) > 0.05 ? ACCC : INKC + ".82)"); },
-    item, text(t, short) { txt.textContent = t; sh.textContent = short || t; } };
+  return { set,
+    item, text(t, short) { box.setAttribute("aria-label","Yoke "+t); txt.textContent = t; sh.textContent = short || t; } };
 }
 export function mount(host, { start = "hl", draft = {} } = {}) {
   const F = frame(host, { cls: "tall tf pf tw" });

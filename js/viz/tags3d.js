@@ -82,3 +82,14 @@ export function tags3d(stage) {
   }
   return { add, place };
 }
+
+// Capture a point on a neutral surface in the hinge's local frame. On
+// subsequent frames the very same point follows deflection and attitude.
+// Call while the model is neutral, before restoring any saved inputs.
+export function surfaceLabel(scene,tag,at){
+  const mesh=scene.P.meshes.find(m=>m.userData.tag===tag);
+  const v=new scene.THREE.Vector3(...at);
+  const local=mesh.worldToLocal(v.clone());
+  const xyz=[];
+  return ()=>scene.project(mesh.localToWorld(v.copy(local)).toArray(xyz),false);
+}

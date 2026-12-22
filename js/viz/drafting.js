@@ -23,12 +23,12 @@ export function compass(cx,cy,r,spacing=5,labels=false) {
     })+(labels?["N","E","S","W"].map((l,i)=>{const [x,y]=bearing(cx,cy,i*90,r-18);
       return label(x,y+5,l,i?dim:ink,"middle",14);}).join(""):"");
 }
-export function yoke(x,y,tilt=0,z=1) {
-  const grip=path("M-6 -3L-29 -9 -34 -15 -32 -31Q-31 -36 -36 -37L-43 -38Q-47 -38 -47 -34L-50 -11Q-50 -5 -39 2L-13 10Z",metal,1.6,"#182c42")+
+export function yoke(x,y,tilt=0,z=1,outline=metal,handle="#182c42") {
+  const grip=path("M-6 -3L-29 -9 -34 -15 -32 -31Q-31 -36 -36 -37L-43 -38Q-47 -38 -47 -34L-50 -11Q-50 -5 -39 2L-13 10Z",outline,1.6,handle)+
     path("M-42 -35L-45 -13Q-46 -6 -37 -3L-12 4M-46 -10L-50 -10M-37 -3L-40 1M-42 -35L-33 -34",steel,1)+
     many(4,i=>line(-34,-27+i*3,-38,-28+i*3,edge,1.4))+
     path("M-33 -32L-29 -30 -30 -24 -33 -25Z",gold,1.2,"#805625");
-  return group(grip+flip(grip)+path("M-15 -10L15 -10 13 11 0 17 -13 11Z",metal,1.5,"#0a1727")+
+  return group(grip+flip(grip)+path("M-15 -10L15 -10 13 11 0 17 -13 11Z",outline,1.5,"#0a1727")+
       path("M-12 -7H12M-10 10L0 14 10 10",steel,1)+
       path("M-8 4L-2 1 0 -2 2 1 8 4 1 3 0 6 -1 3Z",gold,1,gold),x,y,tilt,z);
 }
