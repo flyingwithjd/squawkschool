@@ -1,0 +1,36 @@
+// The flight is still over the same river crossing while we compare paths.
+// Schematic landmarks only. The ridge symbol supplies no usable elevation.
+import {box,dot,group,path,label,line,ink,gold,blue,dim,red} from "./plot.js?v=c7741bf882";
+import {shadow,edge,steel,overhead} from "./drafting.js?v=c7741bf882";
+import {hills,road,lake,river,town,runwayIcon,compassNorth} from "./map-ink.js?v=c7741bf882";
+
+const airports=[
+  {x:99,y:32,angle:36,name:"A",tx:74,ty:26,width:23},
+  {x:222,y:36,angle:0,name:"B",tx:249,ty:23,width:23},
+  {x:30,y:110,angle:90,name:"Home",tx:34,ty:134,width:55},
+];
+function tag(x,y,w,t,c){
+  return box(x-w/2,y-10,w,20,shadow,edge)+label(x,y+4.5,t,c,"middle",13);
+}
+
+export function routeOptions(i){
+  const here=[151,97];
+  const terrain=box(0,0,300,148,"#122431","none",0)+hills(49,54,.63,13)+
+    hills(99,61,.48,-15,"#77765e")+hills(133,43,.52,-25,"#77765e")+
+    hills(294,139,.58,29)+compassNorth(24,25,.91)+
+    river("M156 -9C143 24 182 42 163 62S158 87 151 97Q127 133 159 156",5)+
+    river("M152 98Q167 78 195 79T230 45L268 9L305 1",2)+lake(246,51,.69,-9)+
+    road("M-4 109L76 94 107 97H188L229 85 272 37 309 32")+
+    road("M115 154L107 97 183 98 207 115 279 109 303 95")+
+    town(66,97,.49,-6)+town(225,86,.52,-12)+town(206,23,.39)+
+    tag(90,66,52,"Ridge",ink);
+  const route=line(30,110,274,84,shadow,3)+line(30,110,274,84,dim,1.4,"4 4")+
+    airports.map(({x,y,angle,name,tx,ty,width},j)=>{
+      const on=i===j, c=on?gold:blue;
+      return (on?line(...here,x,y,shadow,4)+line(...here,x,y,gold,2.2,"6 3"):"")+
+        runwayIcon(x,y,angle,c,10)+tag(tx,ty,width,name,c);
+    }).join("");
+  return terrain+route+dot(274,84,10,shadow,red,1.4)+path("M267 77L281 91M267 91L281 77",red,2)+
+    tag(261,108,65,"Closed",red)+dot(...here,18,shadow,steel)+overhead(...here,30,84).repeat(2)+
+    tag(151,130,48,"You",ink);
+}

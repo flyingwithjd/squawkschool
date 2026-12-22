@@ -359,5 +359,5 @@ export const PROMPTS = {
   "gl18/how": ["What would you verify about the alternate before committing to the diversion?", "Before you commit"],
 
   "gl19/what": ["How would you explain your new destination choice to the passenger using the facts you have?", "How would you explain"],
-  "gl19/how": ["If one condition changed, could you explain why you would keep or revise your decision?", "Try the same decision"],
+  "gl19/how": ["A passenger says both reports have the same peak gust. Why would you change airports?", "Try all three reports"],
 };

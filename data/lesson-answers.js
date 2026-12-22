@@ -358,5 +358,5 @@ export const ANSWERS = {
   "gl18/how": "In the example, the notice says the runway edge lights are out at arrival. A longer runway doesn’t solve that problem. Verify a suitable lighted alternative, route, weather, fuel and any applicable restrictions.",
 
   "gl19/what": "“Our destination is closed. The closer airport takes us over a ridge we haven’t verified we can cross. I’m comparing the route to B with a return home, including weather, runway status and the fuel we’ll have left.” Don’t invent a fuel figure the sketch doesn’t give you.",
-  "gl19/how": "For example, a stronger headwind lowers groundspeed. Recalculate the arrival time and fuel remaining, then compare them with the daylight and reserve you need. If either margin disappears, choose a suitable alternative earlier.",
+  "gl19/how": "“Both gusts reach 16 knots, but the wind shifted. It pushed us sideways at almost 14 knots before and only 8 now. That puts B back inside my 12-knot limit. We can get there sooner and still land with an hour of fuel.”",
 };

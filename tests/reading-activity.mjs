@@ -108,14 +108,19 @@ await diagramTest(async ({p,press,width})=>{
   await p.waitForFunction(()=>scrollY===0);
   assert.deepEqual(await path(),paperwork);
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem("ppg.v1")).lessons.gl1.read),[]);
-  await goto("gl19/how",".study-ask");
-  assert.equal(await p.locator(".page-visual").count(),0);
+  // The last reading now has an exercise too. Going to its explanation
+  // and back should keep the wind and the student's runway choice.
+  await goto("gl19/how",".runway-choice");
+  assert.equal(await p.locator(".page-visual").count(),1);
   assert(await get(".study-jump").isHidden());
-  const plain = await aim(get(find));
+  await tap(".runway-choice [data-v=gusts]");
+  await tap(".runway-choice [data-v=home]");
+  const decision = await aim(get(find));
   await tap(find);
   await get(".study-focus").waitFor();
-  await back(find,plain);
+  await back(find,decision);
   assert(await get(".study-jump").isHidden());
+  assert.match(await get(".runway-choice .explain").textContent(),/Home keeps both margins/);
   await goto("gl1/scn",".study-flow [data-viz=scenario]");
   assert.equal(await p.locator(".study-ask").count(),0,"Scenario already asks for a decision");
 });

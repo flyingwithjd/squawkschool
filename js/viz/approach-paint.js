@@ -1,10 +1,10 @@
 import {designator,runwayPaint,runwayPlan} from "../../radio/js/runway-markings.js?v=c7741bf882";
 
-// Fictional nonprecision Runway 9. Both ends of the same strip are
+// Fictional nonprecision runways. Both ends of the same strip are
 // projected from feet, including the reciprocal numbers. AIM 2-1, 2-3.
 export const end=5000;
-export function approachPaint(width,length=end){
-  const rwy={footWidth:width,footLength:length,approach:"nonprecision",ends:[9,27]};
+export function approachPaint(width,length=end,firstEnd=9){
+  const rwy={footWidth:width,footLength:length,approach:"nonprecision",ends:[firstEnd,firstEnd>18?firstEnd-18:firstEnd+18]};
   const profile=runwayPlan(rwy);
   const marks=[...runwayPaint(rwy,profile,{length,crossings:[]})];
   const numbers=rwy.ends.flatMap((dir,side)=>designator(dir).shapes.map(glyph=>

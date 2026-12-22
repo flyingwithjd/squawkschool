@@ -4006,3 +4006,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .reader .study-flow .scenario-shelf li {margin:0}
 .scenario-shelf a {display:flex;align-items:center;gap:9px;padding:7px 0;line-height:1.4;min-height:44px}
 .scenario-shelf a::before {content:"→";color:var(--gold)}
+
+.viz.wx-view.runway-choice .ctrl {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-content:center}
+.viz.runway-choice .ctrl .chips {display:grid;width:100%;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.viz.runway-choice .ctrl .chips:last-child {grid-template-columns:repeat(2,minmax(0,1fr))}
+.viz.runway-choice .ctrl .chip {width:100%;min-height:44px;white-space:normal;font-size:14px;padding:7px 2px}

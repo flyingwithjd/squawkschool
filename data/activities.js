@@ -357,7 +357,8 @@ export const ACTIVITIES = {
   "gl18/what": ["Compare the two positions after 30 minutes. How does the slower speed change your arrival?"],
   "gl18/how": ["Read the airport entry, then open Notice. What changed for the arrival after dark?"],
   // GL19 · Course Review
-  "gl19/what": ["Compare both routes. Decide what to check about the terrain and each airport before diverting."],
+  "gl19/what": ["Trace each option from the river crossing. What would you verify before turning?"],
+  "gl19/how": ["Choose the quickest airport that fits both limits. Try Gusts, then Shift. Which choice changes?"],
 };
 
 // Short openings for diagrams with longer readings. The full passage
@@ -607,5 +608,6 @@ export const OPENERS = {
   "mn1/nav": "You expected to see your next checkpoint by now. What comes to mind first?",
   "gl18/what": "It’s 19:27 at checkpoint A. Will you reach Birch (B) before evening civil twilight ends at 20:00?",
   "gl18/how": "Birch has no runway lights. Cedar has a longer runway with lights listed in the directory. Will they work tonight?",
-  "gl19/what": "You’re halfway there when the destination closes. Which airport is your best alternative?",
+  "gl19/what": "You’ve confirmed your position over the river. Your passenger is in a hurry. Is the nearest airport a good choice?",
+  "gl19/how": "The route across the ridge is out. Which of the other two airports gets you down sooner within your limits?",
 };

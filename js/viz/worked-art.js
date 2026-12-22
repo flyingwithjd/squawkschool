@@ -1,5 +1,6 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
+import {routeOptions} from "./route-options.js?v=c7741bf882";
 import {lateLeg,runwayOutage} from "./late-arrival.js?v=c7741bf882";
 import {trafficProfile} from "./traffic-profile.js?v=c7741bf882";
 import {pressurePanel} from "./case-instruments.js?v=c7741bf882";
@@ -38,7 +39,6 @@ const profile=(x,y,angle=0,size=1,c=gold)=>at(x,y,angle,size,
   solid("M-22-9H-19L-14-3L-1-5L1-8H7L12-4L19-3Q24 0 19 2L5 3L-2 2L-18 0H-22L-20-2Z",navy,c,1.15)
   +line("M-2-9H11M21-6V6M0-7H7L10-4H0ZM4-7V-4M6 2L4 6M15 2V6M-23-2H-13",c,.9)
   +dot(4,6,1.7,bg,c)+dot(15,6,1.25,bg,c));
-const field=(x,y,id,c=cyan)=>dot(x,y,9,bg,c,1.5)+line(`M${x-5} ${y+5}l10-10`,c,2.8)+label(x,y+26,id,c);
 const horizon=()=>solid("M0 105L35 91L60 98L95 84L165 104L208 89L235 99L261 90L300 104V144H0Z","#142436")+line("M0 105L35 91L60 98L95 84L165 104L208 89L235 99L261 90L300 104",dim);
 const ground=()=>rect(0,119,300,25,"#101a26",0)+line("M0 119H300",dim);
 const grid=()=>`<g opacity=".29">${times(11,i=>line(`M${i*30} 6V144`,"#39516b",.75))}${times(5,i=>line(`M0 ${i*30+14}H300`,"#39516b",.75))}</g>`;
@@ -536,14 +536,7 @@ const charts = {
       label(282,131,reserve+" min reserve",pale,13.5,"end");
   },
   leg: lateLeg,
-  route(i) {
-    return solid("M1 122L56 48L90 54L135 11L162 52L137 99L56 144Z","#1b3042")+
-      times(4,n=>line(`M${6+7*n} 126L${55+5*n} ${59+9*n}L91 ${60+n*8}L132 ${20+n*7}L${158-n*6} 58L${128-n*3} 96L${59+10*n} 140`,dim,.85))+
-      line("M26 104L152 88L273 74",soft,1.5,"5 5")+field(24,104,"Home")+field(271,74,"Field",risk)+line("M263 66l16 16M279 66l-16 16",risk,2)+
-      field(80,34,"A",ink)+field(226,28,"B",ink)+
-      line(i?"M152 88L226 28":"M152 88L80 34",gold,2.1,"6 3")+
-      plane(152,88,i?53:-53,1.1)+label(192,132,"Training route",soft,12);
-  },
+  route: routeOptions,
 
   ceiling(i) {
     // Each visible eighth occupies the same position in both observations.
