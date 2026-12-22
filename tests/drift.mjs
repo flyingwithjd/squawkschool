@@ -71,6 +71,19 @@ for(let from=0;from<360;from+=10) for(let kt=0;kt<=25;kt++){
 console.log(count,"maneuver, position and wind cases");
 await diagramTest(async({p,open,fit,press})=>{
   const slip=await open("wx2/crab",".slip-scene");
+  const wheels=()=>slip.evaluate(el=>{
+    const svg=el.querySelector("svg.full");
+    return [...svg.querySelectorAll(".rear-tire")].map(tire=>{
+      const bounds=tire.getBBox();
+      const pt=new DOMPoint(bounds.x+bounds.width/2,bounds.y+bounds.height);
+      const {x,y}=pt.matrixTransform(svg.getCTM().inverse().multiply(tire.getCTM()));
+      return {x,y};
+    });
+  });
+  const [nose,lmain,rmain]=await wheels();
+  assert.equal((await wheels()).length,3);
+  assert.ok(nose.x>180&&lmain.x<180&&rmain.x>180);
+  near(lmain.y,rmain.y,.01);
   const tab=(f,m)=>press(f.locator(`button[data-v=${m}]`));
   const read=f=>f.locator(".axes-strip b").allTextContents();
   assert.deepEqual(await read(slip),["Level","Coordinated","Right 9°"]);
@@ -79,6 +92,8 @@ await diagramTest(async({p,open,fit,press})=>{
   assert.deepEqual(await read(slip),["Right low","Left","Aligned"]);
   for(const w of ["-15","0","15"]){
     await slip.locator("input").fill(w);
+    const [,left,right]=await wheels();
+    near(right.y-left.y,2*.94*31*Math.sin(rad(+w*.77)),.001);
     if(w==="0")assert.deepEqual(await read(slip),["Level","Coordinated","Aligned"]);
     await fit(slip);
   }
@@ -92,8 +107,10 @@ await diagramTest(async({p,open,fit,press})=>{
     return (light.left+light.right-center.left-center.right)/2;
   });
   assert.ok(await fin()>0);
+  assert.ok((await wheels())[0].x<180);
   await tab(slip,"crab");
   assert.ok(await fin()<0);
+  assert.ok((await wheels())[0].x>180);
   await slip.locator("input").fill("-15");
   assert.ok(await fin()>0);
   await tab(slip,"side");

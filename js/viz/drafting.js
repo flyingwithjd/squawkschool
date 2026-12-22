@@ -32,9 +32,25 @@ export function yoke(x,y,tilt=0,z=1,outline=metal,handle="#182c42") {
       path("M-12 -7H12M-10 10L0 14 10 10",steel,1)+
       path("M-8 4L-2 1 0 -2 2 1 8 4 1 3 0 6 -1 3Z",gold,1,gold),x,y,tilt,z);
 }
+// Project the same main tire used in the drawing onto an exercise's
+// ground line. Lift the target a few units to point at the tread instead.
+const mainOffset=31, tireBase=37;
+export function mainTireOffset(side,bank,z=1,lift=0){
+  const a=rad(bank),dx=mainOffset*side,dy=tireBase-lift;
+  return [z*(dx*Math.cos(a)-dy*Math.sin(a)),z*(dx*Math.sin(a)+dy*Math.cos(a))];
+}
+
 // Viewed from the tail. Separate aileron hinge, spar, strut, elevator and tire
 // lines keep the movement visible without downloading a mesh or running WebGL.
 export function tailView(x,y,bank=0,z=1,left=null,right=null,yaw=0) {
+  // Rear projection. Contact locations at (±31, 37) are also used by
+  // the upwind-wheel and flat-tire exercises. The forward wheel appears
+  // a little higher and shifts sideways with the nose in a crab.
+  const side=Math.sin(rad(yaw)),scale=Math.cos(rad(yaw));
+  const tire='<g class="rear-tire">'+path("M-3.45 30Q-3.5 27 0 27Q3.5 27 3.45 30L3.3 34.5Q3.15 37 1 37H-1Q-3.15 37 -3.3 34.5Z",dim,1,shadow)+
+    path("M-1.2 31L-1.05 35.8M1.2 31L1.05 35.8",muted,.65)+'</g>';
+  const noseGear=group(path("M-1.4 7H1.4V26H-1.4Z",steel,.82,"#405975")+
+    path("M-3 22H3M-2.3 24H2.3M2 25L3.6 27V31",metal,.95)+tire,52*side,3,0,.83);
   const half=(ail,nav)=>{
     const a=ail==null?0:ail, c=ail==null?metal:gold, lift=a*12;
     return path("M-10 -14L-79 -16 -149 -20Q-160 -20 -162 -17L-160 -10 -106 -6 -65 -5 -12 -5Z",metal,1.15,"#1e344c")+
@@ -44,9 +60,10 @@ export function tailView(x,y,bank=0,z=1,left=null,right=null,yaw=0) {
       many(6,i=>line(-80-i*13,-11.5-i*.6,-80-i*13,-6-lift-i*.6,c,.62))+
       path("M-70 -11L-26 -9 -24 -4 -67 -5Z",metal,.8,"#2b425a")+
       path("M-67 -5L-16 16 -15 14 -63 -5Z",metal,.94,"#334d69")+
-      path("M-12 14L-30 28 -31 26 -14 10Z",metal,1,"#283b51")+
-      path("M-36 32Q-38 23 -31 23Q-24 23 -25 32Z",metal,1,"#16304b")+
-      box(-34,30,7,7,shadow,dim,2)+line(-31,31,-31,37,muted,.8)+
+      path("M-11 13L-30 29L-32 26L-14 10Z",metal,1,"#283b51")+
+      line(-15,13,-30,26,steel,.74)+group(tire,-mainOffset,0)+
+      path("M-36 30Q-36.2 23 -31 23Q-25.8 23 -26 30L-31 31Z",metal,.96,"#1c354e")+
+      path("M-35 28Q-31 26 -27 28M-31 24V29",steel,.76)+
       halo(-160,-14,11,nav)+
       (a?path(`M-117 ${-13-lift}v${-a*12}m-4 ${a*4}l4 ${-a*4} 4 ${a*4}`,gold,1.9):"");
   };
@@ -57,12 +74,11 @@ export function tailView(x,y,bank=0,z=1,left=null,right=null,yaw=0) {
     path("M-3 7L-2 -37Q0 -39 2 -37L3 7 0 11Z",metal,1.2,"#14263a")+
     path("M0 -36V6M-2 -28H2 M-2 -9H2M-2 3H2",steel,.8)+halo(0,-38,10,"#ff8056");
   const wings=half(left,"#ff8a6c")+flip(half(right,"#83e6b3"));
-  if(!yaw)return group(wings+cabin+tail,x,y,bank,z);
+  if(!yaw)return group(noseGear+wings+cabin+tail,x,y,bank,z);
   // Looking along the ground track, the tail moves opposite the nose.
   // Project the front and rear stations separately in this oblique view.
-  const side=Math.sin(rad(yaw)),scale=Math.cos(rad(yaw));
   const nose=side*71,fin=-side*124;
-  const airframe=path(`M-13 -10L${nose-10} -7h20L13 12H-13Z`,steel,1,"#263e55")+
+  const airframe=noseGear+path(`M-13 -10L${nose-10} -7h20L13 12H-13Z`,steel,1,"#263e55")+
     line(nose,-17,nose,20,steel,1.5)+
     path(`M-13 0L${nose-10} -2l4 11L-11 13Z`,steel,.86,"#28445a")+
     path(`M13 0L${nose+10} -2l-4 11L11 13Z`,steel,.86,"#28445a")+

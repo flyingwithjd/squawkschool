@@ -9,7 +9,7 @@ import {trafficProfile} from "./traffic-profile.js?v=c7741bf882";
 import {pressurePanel} from "./case-instruments.js?v=c7741bf882";
 import { doorNoise } from "./flight-window.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
-import {aircraft,yoke,hangar,pine,ridges,overhead,halo,tailView,compass,bearing} from "./drafting.js?v=c7741bf882";
+import {aircraft,yoke,hangar,pine,ridges,overhead,halo,tailView,mainTireOffset,compass,bearing} from "./drafting.js?v=c7741bf882";
 import {river,road,town,hills,lake,runwayIcon} from "./map-ink.js?v=c7741bf882";
 import {alphaSign,holdLines,taxiTrainer,bravoCrossing,runwayStatus} from "./runway-boundary.js?v=c7741bf882";
 import {cumulus,layer} from "./weather-art.js?v=c7741bf882";
@@ -1246,9 +1246,8 @@ const charts = {
         line("M15 148L120 86M285 148L180 86M0 103H300M0 136H300",dim,.8):
         runway);
     const which=reveal?["Crab into wind","Go around","Left main first"]:["Drifting right","Limit 10 kt","On center"];
-    const angle=tilt*Math.PI/180, z=.80;
-    const touchX=150-z*(31*Math.cos(angle)+37*Math.sin(angle));
-    const groundY=119, cy=groundY-z*(37*Math.cos(angle)-31*Math.sin(angle));
+    const z=.80,[dx,dy]=mainTireOffset(-1,tilt,z);
+    const touchX=150+dx,groundY=119,cy=groundY-dy;
     const body=touching?
       line("M113 119H188","#112437",2)+tailView(150,cy,tilt,z)+
         dot(touchX,groundY,11,gold+"29")+line(`M${touchX-12} ${groundY}h24`,gold,1.5)+dot(touchX,groundY,3.4,gold,bg,1.2):
@@ -1462,14 +1461,14 @@ const charts = {
   tireLoad(i,state,reveal) {
     const nose=i===2,side=i?1:-1,detail=150+side*105;
     const g=84;
-    // Main tire bottoms in tailView sit at ±30.5, 37. Pivot the side
-    // drawing about the main contact patch, not the center of the image.
-    const bank=reveal?-side*8:0,pitch=reveal?9:0;
-    const a=bank*Math.PI/180,b=pitch*Math.PI/180;
-    const cy=g-.84*(37*Math.cos(a)+30.5*Math.abs(Math.sin(a)));
-    const contact=nose?171.5:150+.84*(-side*30.5*Math.cos(a)-37*Math.sin(a));
-    const x=nose?171.5+38.3*Math.cos(b)-5*Math.sin(b):150+.84*(side*30.5*Math.cos(a)-33.5*Math.sin(a));
-    const y=nose?g-38.3*Math.sin(b)-5*Math.cos(b):cy+.84*(side*30.5*Math.sin(a)+33.5*Math.cos(a));
+    // Rotate around the usable main. For a nose flat the side-view
+    // artwork pivots about its main axle station instead.
+    const bank=reveal?-side*8:0,pitch=reveal?9:0,b=pitch*Math.PI/180;
+    const [dx,dy]=mainTireOffset(-side,bank,.84);
+    const [tx,ty]=mainTireOffset(side,bank,.84,3.5);
+    const cy=g-dy,contact=nose?171.5:150+dx;
+    const x=nose?171.5+38.3*Math.cos(b)-5*Math.sin(b):150+tx;
+    const y=nose?g-38.3*Math.sin(b)-5*Math.cos(b):cy+ty;
     const name=reveal?["Right main first","Left main first","Mains first"]:["Flat left main","Flat right main","Flat nose tire"];
     return line("M0 84H300M5 92H295M10 110H290",navy)+
       solid("M143 86H157L162 102H138ZM133 116H167L175 148H125Z","#1b3145")+

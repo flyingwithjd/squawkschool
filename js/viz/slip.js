@@ -2,7 +2,7 @@
 // crosswind. Slip and glide angles illustrate direction, never target values.
 import {frame,chips,slider,svg} from "./base.js?v=c7741bf882";
 import {s,h} from "../core/util.js?v=c7741bf882";
-import {tailView,aircraft,overhead,hangar,ridges,pine,halo,metal,steel,edge,shadow} from "./drafting.js?v=c7741bf882";
+import {tailView,mainTireOffset,aircraft,overhead,hangar,ridges,pine,halo,metal,steel,edge,shadow} from "./drafting.js?v=c7741bf882";
 import {arrow,path,line,blue,gold,dim,dot,group,label,ink,many,green,box,rad} from "./plot.js?v=c7741bf882";
 import {windField} from "./windfield.js?v=c7741bf882";
 import {shortFinal} from "./runway-view.js?v=c7741bf882";
@@ -126,10 +126,11 @@ export function mount(host,{mode="side",draft={},conditions}={}){
     const up=offset(wing),nose=heading?offset(heading)+(crab?" "+Math.round(Math.abs(heading))+"°":""):"Aligned";
     F.corner("tr",wind);
     const thumb=kt?arrow(180+Math.sign(kt)*45,16,180-Math.sign(kt)*45,16,gold,2.5,8):"";
-    const trail=heading?arrow(89,258,89+Math.sin(rad(heading))*55,258-Math.cos(rad(heading))*55,gold,1.9,6):
-      arrow(89,259,89,202,green,2.4,7);
+    const trail=heading?arrow(89,258,89+Math.sin(rad(heading))*51,258-Math.cos(rad(heading))*51,gold,1.9,6):
+      arrow(89,259,89,208,green,2.4,7);
+    const [wx,wy]=mainTireOffset(wing,bank,.94,3.5);
     live.innerHTML=thumb+tailView(180,74,bank,.94,null,null,heading)+
-      (wing&&!fwd?group(halo(31*wing,37,12,gold)+dot(31*wing,34,7,"none",gold,1.3),180,74,bank,.94):"")+
+      (wing&&!fwd?group(halo(0,3,11,gold)+dot(0,0,6.5,"none",gold,1.3),180+wx,74+wy):"")+
       trail+overhead(89,259,142,heading)+
       (fwd?path("M222 206L254 239Q266 254 285 263",gold,2.2)+
         path("M285 263L325 281",blue,2)+dot(267,253,2.7,gold)+
