@@ -80,4 +80,31 @@ if(process.env.BROWSER)await diagramTest(async({open,press,fit})=>{
   await check(/105°.*090°/);
   await gyro.fill("90");
   await check(/Headings agree/);
+  await pick("swing");
+  await check(/347°.*355°/);
+  if(process.env.MOTION)await f.evaluate(root=>{
+    const node=root.querySelector(".stage");
+    root.readings=[];
+    root.watch=new MutationObserver(()=>root.readings.push(parseInt(node.querySelector("[data-float-value] text").textContent)));
+    root.watch.observe(node,{childList:true,subtree:true});
+  });
+  await pick("last");
+  await check(/347°.*015°/);
+  await f.locator("[data-float-value]").getByText("015°",{exact:true}).waitFor();
+  if(process.env.MOTION){
+    const readings=await f.evaluate(root=>{root.watch.disconnect();return root.readings;});
+    assert.ok(readings.some(h=>h>355||h<15),"see intermediate headings");
+    assert.ok(readings.every(h=>h>=355||h<=15),"travel through north by the short arc");
+  }
+  await gyro.fill("360");
+  await check(/360°.*015°/);
+  await gyro.fill("365");
+  assert.equal(await gyro.getAttribute("aria-valuetext"),"005°");
+  await check(/005°.*015°.*midpoint/);
+  await pick("first");
+  await check(/005°.*355°.*midpoint/);
+  await pick("steady");
+  await check(/090°.*090°.*Headings agree/);
+  await pick("swing");
+  await check(/005°.*355°.*midpoint/);
 });

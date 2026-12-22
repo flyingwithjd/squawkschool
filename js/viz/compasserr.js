@@ -2,10 +2,10 @@
 // For the turn, project a dipped magnetic field into a tilted card.
 // This is a schematic, without the float's mass, friction or damping.
 // The PHAK rollout estimate is deliberately separate from this geometry.
-import {slider,chips} from "./base.js?v=c7741bf882";
+import {slider,chips,tween} from "./base.js?v=c7741bf882";
 import {weatherWindow} from "./weather-window.js?v=c7741bf882";
 import {headingGauge} from "./round-gauges.js?v=c7741bf882";
-import {wrap,headingText,magneticCard} from "./magnetic-card.js?v=c7741bf882";
+import {wrap,headingText,magneticCard,compassScale} from "./magnetic-card.js?v=c7741bf882";
 import {box,line,label,gold,ink,dim,blue,rad} from "./plot.js?v=c7741bf882";
 import {edge,shadow} from "./drafting.js?v=c7741bf882";
 
@@ -30,7 +30,7 @@ function panel(view,reading,summary,title,why,note,card=false){
   const key=card?"Vertical card":"Heading gyro";
   draw(label(88,20,key,ink,"middle",15)+label(270,20,"Float compass",ink,"middle",15)+
     line(179,6,179,221,edge)+magneticCard(270,107,compass,1.03)+
-    label(88,215,headingText(actual),blue,"middle",21)+label(270,215,headingText(compass),gold,"middle",21)+
+    label(88,215,headingText(actual),blue,"middle",21)+'<g data-float-value="">'+label(270,215,headingText(compass),gold,"middle",21)+'</g>'+
     box(6,229,348,33,shadow,edge,4)+label(180,251,summary,dim,"middle",15),
     `${key} ${headingText(actual)}. Float compass ${headingText(compass)}. ${summary}.`,title,why,note);
   const face=headingGauge(actual,card).el;
@@ -41,13 +41,58 @@ function alignment(host,draft){
   const view=weatherWindow(host,"direction-lab gyro-align","Set a free gyro",269,"IFH 5");
   const {F}=view;
   let state=draft.phase??"acc";
-  chips(F.ctrl,[["acc","Accelerating"],["steady","Steady speed"]],state,k=>{state=k;render();},{label:"Straight and level flight"});
-  const gyro=slider(F.ctrl,{label:"Heading gyro",min:60,max:120,step:1,value:draft.indicated??105,fmt:headingText,oninput:render});
+  chips(F.ctrl,[["acc","Accelerating"],["steady","Steady"],["swing","Swing"]],state,k=>{
+    state=k;
+    setRange();
+    render();
+  },{label:"Heading check"});
+  const end=chips(F.ctrl,[["first","First limit"],["last","Other limit"]],draft.end??"first",sweep,{label:"Compare the ends of the compass swing"});
+  const gyro=slider(F.ctrl,{label:"Heading gyro",min:60,max:120,step:1,value:105,fmt:headingText,oninput:render});
+  // Use a continuous scale through north. Only the indicated heading wraps.
+  const setting=()=>state==="swing"?"northSetting":"indicated";
+  function setRange(){
+    const north=state==="swing";
+    end.el.hidden=!north;
+    gyro.input.max=north?390:120;
+    gyro.input.min=north?330:60;
+    gyro.set(draft[setting()]??(north?347:105),false);
+  }
+  let shown,stop;
+  function sweep(){
+    const from=shown;
+    render();
+    const to=shown;
+    if(from===to||state!=="swing")return;
+    // Animate only the moving scale and readout, never the case, gyro,
+    // accessible description or the buttons that hold the student's answer.
+    const ticks=view.svg.querySelector("[data-float-scale]");
+    const reading=view.svg.querySelector("[data-float-value] text");
+    const paint=hdg=>{
+      shown=hdg;
+      ticks.innerHTML=compassScale(hdg);
+      reading.textContent=headingText(hdg);
+    };
+    paint(from);
+    stop=tween({hdg:from},{hdg:to},940,v=>paint(v.hdg));
+  }
   function render(){
+    stop?.();
     const indicated=gyro.value;
-    Object.assign(draft,{phase:state,indicated});
+    Object.assign(draft,{phase:state,[setting()]:indicated,end:end.value});
     const acc=state==="acc",diff=indicated-90;
     gyro.input.disabled=acc;
+    gyro.input.setAttribute("aria-valuetext",headingText(indicated));
+    if(state==="swing"){
+      shown=end.value==="first"?355:375;
+      const aligned=indicated===365;
+      panel(view,{actual:wrap(indicated),compass:wrap(shown)},
+        aligned?"On the midpoint · 005°":"Steady flight · 355° to 015°",
+        aligned?"The short arc crosses north":"Would you follow every swing?",
+        aligned?"From 355° it’s 5° to north and another 15° to 015°. Halfway along that 20° swing is 005°. That’s your reference here.":
+        "You’re straight and level at steady speed. Compare both ends of the swing. Set the gyro to the middle of the short arc. Don’t chase the moving card.",
+        "This exercise assumes zero deviation and a small, even swing. Check the compass correction card in the airplane.");
+      return;
+    }
     const condition=acc?"Speed increasing":diff?"Gyro "+Math.abs(diff)+"° "+(diff>0?"high":"low"):"Headings agree";
     panel(view,{actual:indicated,compass:acc?70:90},condition,
       acc?"Wait for steady flight":diff?"Set the heading indicator":"Aligned on east",
@@ -56,6 +101,8 @@ function alignment(host,draft){
       "The free gyro holds its reference in a turn but can drift over time. Compare again about every 15 minutes in straight, level, unaccelerated flight.",
       "Northern Hemisphere. Zero deviation here. In the airplane, account for the compass correction card. A slaved system can correct itself.");
   }
+  F.on(()=>stop?.());
+  setRange();
   render();
   return F;
 }

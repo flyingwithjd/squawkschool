@@ -155,7 +155,7 @@ export const reasoning = {
     why: "Neither. A temporary compass error during acceleration can disappear at steady speed. Resetting a free heading gyro to a swinging compass can leave a lasting error.",
     change: "What if the disagreement persists when straight, level and at constant speed?",
     answer: "Use a reliable magnetic reference, account for deviation and correct a free gyro as needed. If disagreement keeps growing, cross-check other independent references and follow the failure procedure.",
-    find: "set heading gyro,adjust heading indicator,gyro alignment,compass check,gyro drift",
+    find: "set heading gyro,adjust heading indicator,gyro alignment,compass check,gyro drift,compass swings across north,oscillation error,heading indicator alignment",
     source: "IFH 5 · PHAK 8",
   },
   "compass": {

@@ -286,7 +286,7 @@ export const ACTIVITIES = {
   "gl13/block": ["Select Climb. Compare Inlet blocked with Inlet + drain. Then try Slow down at the starting altitude.", "Block the shared static line and compare the two panels in a climb."],
   "gl13/gyro": ["Press 12, then reverse the spin. In Rigidity, bank the airplane. Which part stays upright?"],
   "gl13/turn": ["Keep the bank fixed and compare Slip, Coordinated and Skid. Then switch to Taxi. Where does the ball go?"],
-  "gl13/aihi": ["Bank 20° right, then pitch 10° up. Which way did the horizon move? Compare the rear and side views.","Let the speed settle. Use the float compass to reset the heading gyro."],
+  "gl13/aihi": ["Bank 20° right, then pitch 10° up. Which way did the horizon move? Compare the rear and side views.","Select Steady and reset the gyro. Then try Swing. Find the middle heading without chasing either end."],
   "gl13/compass": ["Turn right from north, then from south. Compare the two readings. Try Read cards to see why the numbers run opposite ways."],
   "gl13/oat": ["Pick a stage and an observation. Decide whether the indication makes sense before you check the explanation."],
   // FL11 · Basic Attitude Instrument Flying
