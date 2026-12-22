@@ -13,7 +13,7 @@ export function rich(html) { return String(html || "").replace(/\[\[([^\]|]+)(?:
 // Auto-terms: abbreviations in lesson prose get a subtle dotted underline that opens the same popover.
 // Only the first use per paragraph, never inside links, buttons, sources, headings, visuals or question text.
 // Plain "VR" and "VMC" are skipped (VR routes, visual meteorological conditions); the V<sub>R</sub> form is unambiguous.
-const PLAIN = { FDC:"fdc notam", SIGWX:"significant weather prognostic", VSO: "vs0", VS0: "vs0", VS1: "vs1", VFE: "vfe", VNO: "vno", VNE: "vne", VA: "va", VX: "vx", VY: "vy", VG: "vg", VREF: "vref", VYSE: "vyse", VLE: "vle", VLO: "vlo", KIAS: "kias", KCAS: "kcas", KTAS: "ktas", POH: "poh", AFM: "afm", ACS: "airman certification standards", MSL: "msl", AGL: "agl",
+const PLAIN = { TACAN:"tactical air navigation", FDC:"fdc notam", SIGWX:"significant weather prognostic", VSO: "vs0", VS0: "vs0", VS1: "vs1", VFE: "vfe", VNO: "vno", VNE: "vne", VA: "va", VX: "vx", VY: "vy", VG: "vg", VREF: "vref", VYSE: "vyse", VLE: "vle", VLO: "vlo", KIAS: "kias", KCAS: "kcas", KTAS: "ktas", POH: "poh", AFM: "afm", ACS: "airman certification standards", MSL: "msl", AGL: "agl",
   TPA: "traffic pattern altitude", SLD:"supercooled large drops", HSI: "horizontal situation indicator", AVIATES: "av1ate", CIGAR: "cigars", LAA: "local airport advisory", HS: "hot spot", ADC: "air data computer" };
 // V<sub>XX</sub>: the subscript letters name the speed
 const SUB = { SO: "vs0", S0: "vs0", "S1": "vs1", S: "vs", FE: "vfe", NO: "vno", NE: "vne", A: "va", X: "vx", Y: "vy", R: "vr", G: "vg", REF: "vref", YSE: "vyse", MC: "vmc (speed)", LE: "vle", LO: "vlo" };
@@ -75,7 +75,10 @@ export function initPopovers() {
   const show = (b, pin) => {
     const k = b.dataset.term, g = G[k]; if (!g) return; clearTimeout(tOpen); clearTimeout(tClose);
     if (open && open !== b) open.setAttribute("aria-expanded", "false");
-    pop.innerHTML = `<span class="label">${esc(g.term)}</span><div class="pdef">${g.def}</div>${g.src ? `<span class="src">${esc(g.src)}</span>` : ""}<span class="plinks"><a href="${glossaryHref(k)}">Full glossary entry</a>${g.more ? `<a href="${esc(g.more[0])}">${esc(g.more[1])}</a>` : ""}</span>`;
+    const current = b.closest("[data-reading-page]")?.dataset.readingPage;
+    const lesson = current && g.page && current !== g.page
+      ? ["#/lesson/"+g.page, "Open lesson"] : !current ? g.more : null;
+    pop.innerHTML = `<span class="label">${esc(g.term)}</span><div class="pdef">${g.def}</div>${g.src ? `<span class="src">${esc(g.src)}</span>` : ""}<span class="plinks"><a href="${glossaryHref(k)}">Full glossary entry</a>${lesson ? `<a href="${esc(lesson[0])}">${esc(lesson[1])} →</a>` : ""}</span>`;
     const diagram = illustrations.get(b.closest(".sec"));
     const part = diagram?.names.get(k);
     if (part && diagram.figure.isConnected) {
@@ -122,19 +125,26 @@ export function initPopovers() {
     if (!open) return;
     if (e.key === "Escape") return close(true);
     if (e.key !== "Tab") return;
-    const action = pop.querySelector(".plinks button");
+    // Enter pins a definition so Tab reaches its links. Passing through
+    // the paragraph with Tab alone should not add two stops per term.
+    const action = pop.querySelector(pinned ? ".plinks :first-child" : ".plinks button");
     if (!action) return;
     if (e.target === open && !e.shiftKey) {
       e.preventDefault();
       clearTimeout(tClose);
       pinned = true;
-      action.focus({preventScroll:true});
-    } else if (e.target === action && e.shiftKey) {
-      e.preventDefault();
-      close(true);
-    } else if (e.target === pop.querySelector(".plinks :last-child") && !e.shiftKey) {
-      // Let Tab continue after the word in the paragraph.
-      close(true);
+      action.focus();
+    } else if (e.target.closest?.("#pop .plinks")) {
+      // Safari can skip ordinary links between focusable controls. Step
+      // through the visible actions in both directions, without trapping Tab.
+      const next = e.shiftKey ? e.target.previousElementSibling : e.target.nextElementSibling;
+      if (next) {
+        e.preventDefault();
+        next.focus();
+      } else {
+        if (e.shiftKey) e.preventDefault();
+        close(true);
+      }
     }
   });
   // A queued scroll from “Back to reading” can arrive after a student

@@ -1,0 +1,103 @@
+// Verify navigation in the large local dictionary, including direct URLs,
+// repeated destinations and loading beyond the initial batch.
+import assert from "node:assert/strict";
+import { diagramTest } from "./viz-driver.mjs";
+import { loadDictionary } from "../js/core/dictionary.js";
+
+const base = process.env.BASE || "http://127.0.0.1:8765/";
+const dictionary = await loadDictionary();
+const lessons = [...dictionary.values()].filter(entry=>entry.page).length;
+await diagramTest(async ({p, width, press, fit})=>{
+  await p.goto(base+"#/glossary");
+  const input = p.getByRole("searchbox");
+  const entries = p.locator(".glossary-entries");
+  const rows = entries.locator("article");
+  const first = rows.first();
+  const next = p.locator(".glossary-entries + button");
+  const expand = p.locator(".glossary-all");
+  await first.waitFor();
+  const batch = await rows.count();
+  assert.ok(batch>10 && batch<80);
+  await press(next);
+  assert.equal(await rows.count(),2*batch);
+  assert.ok(await rows.nth(batch).evaluate(e=>document.activeElement===e));
+  // Choose the second link with the same target to catch restores by URL alone.
+  const id=await entries.evaluate((root,n)=>{
+    const seen=new Set();
+    for (const [i,a] of [...root.querySelectorAll("a.glossary-lesson")].entries()) {
+      if (i>=n && seen.has(a.href)) return a.id;
+      seen.add(a.href);
+    }
+  },batch);
+  assert.ok(id);
+  const origin=entries.locator(`a[id="${id}"]`);
+  await origin.evaluate(a=>{a.scrollIntoView({block:"center",behavior:"instant"});a.focus({preventScroll:true});});
+  const y = await p.evaluate(()=>scrollY);
+  await p.keyboard.press("Enter");
+  await p.locator(".prog-trig").waitFor();
+  await p.goBack();
+  await origin.waitFor();
+  await p.waitForFunction(([id,y])=>Math.abs(scrollY-y)<3&&document.activeElement?.id===id,[id,y]);
+  assert.equal(await rows.count(),batch*2);
+  await input.fill("mo");
+  assert.match(await expand.textContent(),/Show all/);
+  await input.fill("TACAN");
+  assert.equal(await first.locator("h2").textContent(),"Tactical air navigation");
+  assert.ok(await next.isHidden());
+  await fit(entries);
+  await input.fill("Keel effect");
+  assert.equal(await first.locator("a.glossary-lesson").getAttribute("href"),"#/lesson/gl3/stab");
+  assert.ok(await first.locator(".concept-show").isVisible());
+  await input.fill("nonsense 7834");
+  assert.equal(await rows.count(),0);
+  assert.ok(await next.isHidden());
+  assert.equal(await expand.textContent(),"Clear search");
+  await press(expand);
+  assert.equal(await input.inputValue(),"");
+  assert.equal(await rows.count(),batch);
+  await press(expand);
+  assert.ok(await expand.isHidden());
+  assert.ok(await next.isHidden());
+  assert.equal(await rows.count(),dictionary.size);
+  assert.equal(await entries.locator("a.glossary-lesson").count(),lessons);
+  assert.deepEqual(await entries.evaluate(root=>{
+    const ids=new Set();
+    const bad=[];
+    for(const item of root.querySelectorAll("article")) {
+      if(ids.has(item.id)||item.scrollWidth>item.clientWidth+1)bad.push(item.id);
+      ids.add(item.id);
+      const a=item.querySelector("a");
+      if(a&&(a.offsetHeight<44||a.scrollWidth>a.offsetWidth+1))bad.push(a.id);
+    }
+    return bad;
+  }),[]);
+  await p.goto(base+"#/glossary/hot-spot");
+  await entries.locator("#g-hot-spot.hit").waitFor();
+  assert.equal(await input.inputValue(),"Hot spot");
+  assert.equal(await first.locator("a").getAttribute("href"),"#/lesson/ap3/hs");
+  await fit(entries);
+  await press(first.locator("a"));
+  await p.locator('[data-reading-page="ap3/hs"]').waitFor();
+  await p.goBack();
+  await entries.locator("#g-hot-spot.hit").waitFor();
+  assert.equal(await input.inputValue(),"Hot spot");
+  await p.goto(base+"#/lesson/gl1/parts");
+  const term = p.locator('.sec .gl[data-term="rudder"]').first();
+  await p.locator(".ramp-figure").waitFor();
+  await p.evaluate(()=>document.fonts.ready);
+  await term.waitFor();
+  await term.evaluate(el=>{el.scrollIntoView({block:"center",behavior:"instant"});el.focus();});
+  await p.keyboard.press("Enter");
+  const pop=p.locator("#pop");
+  await pop.waitFor();
+  const link=pop.locator('a[href="#/lesson/gl2/primary"]');
+  assert.ok(await link.isVisible());
+  for(let i=0;i<3&&!await link.evaluate(a=>document.activeElement===a);i++)await p.keyboard.press("Tab");
+  assert.ok(await link.evaluate(a=>document.activeElement===a),await p.evaluate(()=>[document.activeElement?.outerHTML.slice(0,130), document.querySelector("#pop").hidden].join(" ")));
+  await p.keyboard.press("Shift+Tab");
+  assert.ok(await pop.locator('a[href^="#/glossary/"]').evaluate(a=>document.activeElement===a));
+  await p.keyboard.press("Escape");
+  assert.ok(await term.evaluate(e=>document.activeElement===e));
+  assert.ok(await pop.isHidden());
+  console.log(width,dictionary.size,"definitions,",lessons,"lesson links and Back navigation passed");
+});

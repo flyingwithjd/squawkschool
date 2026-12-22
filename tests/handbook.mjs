@@ -21,6 +21,17 @@ for (const entry of entries) {
   }
 }
 assert.ok(await loadSearchText());
+// A term's first mention in course order may have another meaning (e.g.
+// engine hot spots, FAA WINGS). A lookup and the glossary link should
+// lead to the same explanation, even when a topic guide also matches.
+for (const entry of dictionary.values()) {
+  if (!entry.page) {
+    assert.ok(!Object.hasOwn(G, entry.term.toLowerCase()), "missing core reading for "+entry.term);
+    continue;
+  }
+  const page=searchCourse(entry.term, ORDER).find(r=>r.k==="Page");
+  assert.equal(page?.href, "#/lesson/"+entry.page, entry.term);
+}
 for (const [page, names] of topics) {
   for (const q of names.split("|")) {
     assert.ok(searchCourse(q, ORDER).some(hit => hit.href === "#/lesson/" + page), q + " → " + page);
@@ -29,12 +40,17 @@ for (const [page, names] of topics) {
 // A generic match to "pilot", "action" or "weather" can bury the part
 // a student was actually looking up. Check the first reading as well.
 for(const [page,names] of Object.entries({
+  "ap3/hs":["Hot spot"],
+  "gl11/current":["WINGS"],
+  "gl5/terms":["Moment","Arm","Weight distribution"],
+  "gl8/metar":["present weather","Cloud cover","AWOS","ASOS"],
+  "gl14/vor":["TACAN","VORTAC"],
+  "vs1/approach":["VYSE","VLO"],
   "gl16/pave":["A = Aircraft","V = EnVironment","E = External Pressures"],
   "gl16/decide":["Estimate (the need to react)","Do (the necessary actions)","Evaluate (the effect of the action)"],
   "gl10/other":["unmanned free balloons","terminal radar service area (TRSA)"],
   "gl8/atcwx":["airborne radar"],
   "gl8/obs":["WSR-88D NEXRAD radar"],
-  "gl8/metar":["present weather"],
   "gl2/induct":["Float-type carburetor","Pressure-type carburetor"],
   "gl7/front":["fast-moving cold front"],
   "gl15/apt":["dual lighting","high intensity white obstruction lights"],

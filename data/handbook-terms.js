@@ -120,6 +120,7 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Tactical air navigation|TACAN",
   "Float-type carburetor|float carburetor|float type carb|float carb",
   "Pressure-type carburetor|pressure carburetor|pressure type carb",
   "Fast-moving cold front|fast cold front",
@@ -790,7 +791,6 @@ group("gl14/vor", "PHAK Ch 16, AIM 1-1", [
   ["Zone of confusion|cone of confusion", "Near station passage the VOR indication becomes very sensitive and can be unreliable. Maintain a sensible heading and confirm passage before correcting."],
   ["Standard service volume|SSV", "A published range and altitude region for expected navigation signal service. Terrain, outages and the type of facility affect usability."],
   ["Propeller/rotor modulation error", "Certain blade speeds can disturb a received VOR signal, making the needle tremble. Cross-check before acting on an erratic indication."],
-  ["Tactical air navigation|TACAN", "A military navigation system providing bearing and distance. Compatible civilian DME may use its distance component."],
   ["Magnetic bearing|MB", "Direction of a line to or from a point measured clockwise from magnetic north. Specify which way along the line."],
   ["Relative bearing|RB", "Direction to a target measured clockwise from the nose. An object directly off the right wing is at 090° relative, whatever the aircraft heading."],
   ["Relative bearing indicator|RBI", "A fixed-card display showing direction to a station relative to the nose. Add relative bearing to magnetic heading and wrap through 360° for magnetic bearing to the station."],

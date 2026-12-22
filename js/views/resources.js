@@ -1,3 +1,4 @@
+import pageIndex from "../../data/pageindex.js?v=c7741bf882";
 import { visitState } from "../core/navigation.js?v=c7741bf882";
 import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=c7741bf882";
 import { drawing } from "./illustrations.js?v=c7741bf882";
@@ -58,36 +59,108 @@ export async function prepareGlossary(focus) {
 }
 function glossary(host, focus, examples) {
   const p = page(host);
-  const G = Object.fromEntries(dictionary);
-  const keys = Object.keys(G).sort(); const slug = (k) => k.replace(/\s+/g, "-");
-  p.innerHTML = `<section class="hero"><span class="label">Glossary</span><h1>Terms, plainly</h1><p>Every underlined term in a lesson opens its definition. Airspeed symbols like V<sub>FE</sub> are explained with the dial in <a href="#/lesson/vs1">V-speeds</a>.</p></section>`;
-  const inp = h("input", { type: "search", autocomplete:"off", placeholder: "Search terms and definitions", "aria-label": "Search terms and definitions" }); p.append(h("div", { class: "field", style: "max-width:28rem" }, inp)); const list = h("div", { class: "mt" }); p.append(list);
-  const draw = () => {
-    const q = inp.value.trim().toLowerCase(), exact = q && findDefinition(q);
-    const matches = keys.filter(k => k !== exact && (!q || k.includes(q) || G[k].def.toLowerCase().includes(q) ||
-      (q.length > 2 && G[k].also?.some(a => a.toLowerCase().includes(q)))));
-    if (exact && dictionary.has(exact)) matches.unshift(exact);
-    list.innerHTML = matches.map((k) => `<div class="row grow" id="g-${esc(slug(k))}" style="grid-template-columns:1fr;gap:6px"><div class="t">${esc(G[k].term)}</div><div class="s" style="font-size:16px">${G[k].def}${G[k].src ? ` <span class="src">${esc(G[k].src)}</span>` : ""}${G[k].page ? ` <a class="src" href="#/lesson/${esc(G[k].page)}">See lesson →</a>` : ""}${G[k].more ? ` <a class="src" href="${esc(G[k].more[0])}">${esc(G[k].more[1])}</a>` : ""}</div></div>`).join("") || `<p class="dim">No match.</p>`;
-    const term=q||focus;
-    const match=term&&examples?.illustration(term);
-    if(match){
-      const entry=list.querySelector("#g-"+CSS.escape(slug(exact||term.toLowerCase())));
-      if(!entry&&!matches.length)list.replaceChildren();
-      (entry||list).insertAdjacentHTML(entry?"beforeend":"afterbegin",examples.exampleButton(match));
-      const show=list.querySelector(".concept-show");
-      show.onclick=()=>examples.showExample(host,show,match);
-    }
-  };
   const visit = visitState();
-  const saved=history.state?.glossaryFilter;
-  inp.value=visit.filter??(typeof saved==="string"?saved:"");
-  inp.oninput=()=>{
-    visit.filter=inp.value;
-    try{history.replaceState({...history.state,glossaryFilter:visit.filter},"");}catch{}
-    draw();
+  const slug = k => k.replace(/\s+/g, "-");
+  const keys = [...dictionary.keys()].sort();
+  const target = focus && (keys.find(k => slug(k) === focus.toLowerCase()) || findDefinition(focus));
+  const titles = new Map();
+  for (const [lesson, pages] of Object.entries(pageIndex.lessons)) {
+    for (const [id,,title] of pages) titles.set(lesson+"/"+id, title);
+  }
+  p.innerHTML = '<section class="hero"><span class="label">Glossary</span><h1>Terms, plainly</h1><p>Look up a term or abbreviation. Open the lesson to see how it works in flight.</p></section>';
+  const inp = h("input", { type:"search", autocomplete:"off", placeholder:"Search terms and definitions", "aria-label":"Search terms and definitions" });
+  const results = h("span", { role:"status" });
+  const all = h("button", { type:"button", class:"glossary-all" }, "Show all");
+  const list = h("div", { class:"glossary-entries" });
+  const more = h("button", { type:"button", class:"btn" });
+  const field = h("div", { class:"field glossary-lookup" }, inp, h("div",{},results,all));
+  p.append(h("div", { class:"glossary-results" }, field, list, more));
+  // Search the entire dictionary, but keep a broad query (or clearing the
+  // field) from laying out over a thousand definitions on every keystroke.
+  const batch = 32;
+  let matches, exact, shown;
+  const saved = history.state;
+  inp.value = visit.filter ?? (typeof saved?.glossaryFilter === "string" ? saved.glossaryFilter : dictionary.get(target)?.term || "");
+  function remember() {
+    visit.filter = inp.value;
+    visit.shown = shown;
+    try { history.replaceState({...history.state,glossaryFilter:inp.value,glossaryShown:shown},""); } catch {}
+  }
+  function row(key) {
+    const {term, def, src, page} = dictionary.get(key);
+    const lesson = titles.get(page);
+    const link = lesson ? `<a class="glossary-lesson" id="read-g-${esc(slug(key))}" href="#/lesson/${esc(page)}" aria-label="${esc(lesson)}. Read about ${esc(term)}"><span>${esc(lesson)}</span><span aria-hidden="true">→</span></a>` : "";
+    return `<article class="row grow${key===exact?" hit":""}" id="g-${esc(slug(key))}">
+      <h2 class="t">${esc(term)}</h2><div class="s">${def}</div>
+      <div class="glossary-detail">${src?`<span class="src">${esc(src)}</span>`:""}${link}</div>
+    </article>`;
+  }
+  function append(n) {
+    const next = matches.slice(shown, shown+n);
+    list.insertAdjacentHTML("beforeend",next.map(row).join(""));
+    shown += next.length;
+    const count = matches.length;
+    const left = count - shown;
+    results.textContent = left ? `${shown} of ${count.toLocaleString("en-US")} terms` :
+      count ? `${count.toLocaleString("en-US")} ${count===1?"term":"terms"}` : "No matching terms";
+    all.hidden = !left && !inp.value;
+    all.textContent = left ? "Show all" : "Clear search";
+    more.hidden = !left;
+    more.textContent = "Show "+Math.min(batch,left)+" more";
+  }
+  function draw(n = batch) {
+    const q = inp.value.trim().toLowerCase();
+    exact = q && findDefinition(q);
+    const start = [], partial = [], related = [];
+    for (const k of keys) {
+      if (k === exact) continue;
+      if (k.startsWith(q)) start.push(k);
+      else if (k.includes(q)) partial.push(k);
+      else {
+        const entry = dictionary.get(k);
+        if (q.length > 2 && entry.also?.some(a => a.toLowerCase().includes(q))) partial.push(k);
+        else if (entry.def.toLowerCase().includes(q)) related.push(k);
+      }
+    }
+    matches = start.concat(partial,related);
+    if (exact) matches.unshift(exact);
+    list.replaceChildren();
+    shown = 0;
+    append(n);
+    const match = q && examples?.illustration(q);
+    if (match) {
+      const area = exact ? list.firstElementChild : list;
+      area.insertAdjacentHTML(exact?"beforeend":"afterbegin",examples.exampleButton(match));
+      const show = area.querySelector(".concept-show");
+      show.onclick = () => examples.showExample(host,show,match);
+      if (!matches.length) results.textContent = "1 interactive example";
+    }
+  }
+  inp.oninput = () => { draw(); remember(); };
+  more.onclick = () => {
+    const last = list.lastElementChild;
+    append(batch);
+    remember();
+    const first = last.nextElementSibling;
+    first.tabIndex = -1;
+    first.focus({preventScroll:true});
+    first.scrollIntoView({block:"start"});
   };
-  draw();
-  if (focus && !inp.value) { const row = list.querySelector(`#g-${CSS.escape(slug(focus.toLowerCase()))}`); if (row) { row.classList.add("hit"); setTimeout(() => row.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 60); } } }
+  all.onclick = () => {
+    if (shown < matches.length) append(matches.length);
+    else { inp.value = ""; draw(); }
+    remember();
+    inp.focus({preventScroll:true});
+  };
+  const previous = visit.shown ?? saved?.glossaryShown;
+  draw(Number.isInteger(previous) && previous>batch ? previous : batch);
+  // An explicit glossary URL should also leave the filter within reach.
+  // On history traversal let navigation restore the reader's previous place.
+  if (target && previous == null && !visit.opened) requestAnimationFrame(() => {
+    if (field.isConnected && document.activeElement !== inp) field.scrollIntoView({block:"start",behavior:"instant"});
+  });
+  visit.opened = true;
+}
 export function settings(host) { const p = page(host); const st = S();
   p.innerHTML = `<section class="hero"><span class="label">Progress and settings</span><h1>Your study progress</h1><p>Course and Flight Lab progress save in this browser. Export a backup before clearing site data or changing devices. Radio keeps a separate history.</p></section>`;
   const c2 = h("div", { class: "card" }); c2.innerHTML = `<span class="label">New questions per session</span><p class="dim mt" style="font-size:16px">How many new questions each practice session adds, after the ones that are ready to review.</p>`;

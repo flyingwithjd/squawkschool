@@ -62,7 +62,7 @@ function remember(startAtTop = false) {
   const anchor = startAtTop ? undefined : readingPlace();
   keepReading(anchor);
   positions.delete(current.id);
-  positions.set(current.id, { y: startAtTop ? 0 : scrollY, details, link: startAtTop ? null : link?.getAttribute("href"),
+  positions.set(current.id, { y: startAtTop ? 0 : scrollY, details, link: startAtTop ? null : link?.getAttribute("href"), linkId: link?.id || undefined,
     lesson:current.url && current.url.split("/")[2] + "/" + current.step,
     created:S().created, anchor, view });
   if (positions.size > 48) positions.delete(positions.keys().next().value);
@@ -271,7 +271,11 @@ export function beginVisit(event) {
       seen.add(d);
     });
     if (!focused && place.link) {
-      const link = [...main.querySelectorAll("a[href]")].find(a => a.getAttribute("href") === place.link);
+      // Several glossary terms can open the same reading. Restore the exact
+      // term when it is present, even if a link above it shares its URL.
+      const named = place.linkId && document.getElementById(place.linkId);
+      const link = named && main.contains(named) && named.getAttribute("href") === place.link ? named :
+        [...main.querySelectorAll("a[href]")].find(a => a.getAttribute("href") === place.link);
       if (link) { link.focus({preventScroll:true}); focused = true; }
     }
     const passage = place.anchor && main.querySelectorAll(readingAnchors)[place.anchor.index];

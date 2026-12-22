@@ -449,6 +449,7 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
       renderPage(sec, spec, terms, id, {...target,focus,letter:selected?.letter}, reasons);
       sec.classList.toggle("lead", !!(spec.viz && [].concat(spec.viz)[0].before));
       const key = id + "/" + spec.id;
+      sec.dataset.readingPage = key;
       study = studyPage(sec, {key, spec, reasons, cue:prompts[key], answer:answers[key], actions:ACTIVITIES[key], opener:OPENERS[key], progress:prog});
     }
     else if (s.kind === "prep") { briefing(sec); terms(sec); }

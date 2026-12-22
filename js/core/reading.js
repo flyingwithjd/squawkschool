@@ -18,6 +18,8 @@ const ORDER = ["PHAK", "AFH", "IFH", "AWH", "RMH", "AIM", "CFR","FAA", "ACS", "P
 const afhUrl = (n) => `${FAA}/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/${String(n + 1).padStart(2, "0")}_afh_ch${n}.pdf`;
 
 const references = [
+  [/\bAC 150\/5220-16E\b/i, "awos-types", "AC 150/5220-16E", "AWOS sensor types", "documentLibrary/media/Advisory_Circular/AC_150_5220-16E.pdf#page=8"],
+  [/\bMOSAIC\b/, "mosaic", "MOSAIC", "Sport pilot privileges and light-sport certification", "aircraft/MOSAIC"],
   [/\bAC 91-92\b/i, "ac9192", "AC 91-92", "Pilot’s Guide to a Preflight Briefing", "1036892"],
   [/FAA Carbon Monoxide Safety/i, "cami-co", "FAA CAMI", "Carbon monoxide in the cockpit", "pilots/safety/pilotsafetybrochures/CarbonMonoxide.pdf"],
   [/Best Glide Speed and Distance/i, "glide", "FAA", "Best glide speed and distance", "sites/faa.gov/files/2022-01/Best%20Glide%20Speed%20and%20Distance.pdf"],
