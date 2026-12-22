@@ -2,7 +2,7 @@
 export default {
   id: "fl7", code: "FL7", stage: 1, kind: "flight", title: "Stage 1 Flight Review", short: "Use one flight with your instructor to plan the next.",
   intro: "Pick one maneuver to revisit with your instructor, then try a change in the plan.",
-  refs: ["FAA-S-ACS-6C", "AFH", "C172S POH"],
+  refs: ["FAA-S-ACS-6C", "AFH", "C172S POH 3, 4"],
   topics: { "fl7.scn": "Scenario judgment" },
   questions: [
     { id: "fl7-01", t: "fl7.scn", q: "The left magneto check still shows a 250 RPM drop after the approved recheck, beyond the limit. What now?", c: ["Stop the departure and have the fault checked", "Depart if BOTH gives normal power", "Repeat at lower RPM to obtain a smaller drop"], a: 0, why: "That exceeds the POH limit. A failed runup is a no-go decision.", src: "C172S POH Sec 4; ACS PA.II.F" },

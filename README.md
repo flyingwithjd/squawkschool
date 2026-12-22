@@ -15,8 +15,10 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 - Three teaching stages each contain six missions. A final mission brings the decisions together. Across all 19 missions, 52 units contain 334 reading pages.
 - Students mark a page as read with **Finish page**. Opening the lesson or jumping through its contents leaves unread pages available for later. The ramp warm-up is unscored. A correct identification appears in gold, while a preview or missed choice stays ivory.
 - A fresh guided pass selects 120 questions per teaching stage. GL1 introduces four sets of three questions. A return visit can select different eligible questions. Finishing a reading and knowing all its answers are separate milestones.
-- The 2,170-item bank supports additional practice. The home screen offers the next step. The subject guide provides another way in. The practice test is a separate activity with its own history. Its question selection is an editorial mix and does not predict an FAA score.
+- The 2,186-item bank supports additional practice. The home screen offers the next step. The subject guide provides another way in. The practice test is a separate activity with its own history. Its question selection is an editorial mix and does not predict an FAA score.
 - A correct, eligible answer marked **Certain** can count toward readiness. A miss opens a blind spot. Rereading is always available. A missed item waits 12 hours before scheduled practice. Clearing it takes two consecutive correct, Certain answers at scheduled reviews, or three if the miss was marked Certain. Review sets contain at most five items.
+- In Course search, try **keel effect**, **what units are moments measured in** or **cloud cover**. A diagram result opens a teaching view with a question and a follow-up. A reading returns to the lesson. The [ground school audit](PHAK_AUDIT.md) includes the scope, search checks and an instructor exercise for each handbook chapter and appendix.
+- Flight Lab includes **Trips** for linked decisions and **Skill checks** for additional practice. Students can return to the related lesson from an exercise.
 - The Activities menu opens Flight Lab, Landing Challenge, Radio Trainer and Checklists. Landing Challenge runs as a separate activity at [landing/](landing/). Speech recognition can mishear a call. Check the transcript before relying on the feedback.
 - Checklists at `#/procedures` is a ground-study activity for two 172S panels. It shares progress with the GL1 walk-around and relevant Flight Lab exercises. Learners can consult the list throughout, flag a discrepancy and review it later. **Reset** beside a progress count clears only the displayed checklist, panel and scenario. **Reset flight progress** clears all normal phases for that panel. Completing a rehearsal gives no lesson credit or aircraft clearance.
 
@@ -30,7 +32,10 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 | `data/qsec.js`, `data/skills.js`, `data/acs-focus.js` | Teaching page for each question, subject routes and ACS subtopics |
 | `js/viz/`, `data/worked.js`, `data/figure-guides.js` | Interactive visuals, worked decisions and guided figure reading |
 | `data/checklists/`, `js/core/checklists.js`, `js/views/procedures.js`, `js/viz/checklist*.js`, `css/checklists.css` | Procedure index, 172S examples, local progress, training illustrations and controls |
-| `js/core/reading.js`, `data/glossary.js` | Reading links and in-page definitions |
+| `js/core/reading.js`, `data/glossary.js`, `data/handbook-terms.js` | Reading links and definitions |
+| `js/core/course-search.js`, `js/core/study-search.js`, `data/handbook-topics.js` | Search, student vocabulary and links to teaching examples |
+| `data/lesson-prompts.js`, `data/lesson-answers.js`, `data/transfer.js`, `data/scenarios*.js` | Recall prompts, explanations, follow-ups and linked decisions |
+| `data/investigations.js`, `js/core/trips/`, `js/views/lab-trips.js` | Flight Lab skill checks, linked decisions and saved trip progress |
 | `js/core/store.js`, `js/core/srs.js`, `js/core/progress.js` | Student data, review schedule, eligibility and progress |
 | `js/activities.js`, `css/activities.css`, `landing/` | Activities menu and the standalone landing simulator |
 | `LICENSES/`, `radio/audio/README.md`, `radio/asr/p1/` | Asset notices and model credits |
@@ -55,9 +60,15 @@ node tests/guided-path.mjs
 node tests/knowledge-areas.mjs
 node tests/answer-bias.mjs
 node tests/ground-search.mjs
+node tests/student-questions.mjs
+node tests/handbook.mjs
+node tests/teaching-search.mjs
+node tests/question-readings.mjs
+node tests/trips.mjs
+node tests/investigations.mjs
 ```
 
-The page-index build also generates the optional lesson-text search file. Course search loads it on demand. Run `node tools/build-pageindex.mjs --check` to verify both files after changing a reading or glossary entry.
+The page-index build writes `data/pageindex.js`, `data/searchpages.js` and `data/teaching-index.js`. The latter two are loaded on demand. Rebuild after editing a reading, glossary entry, teaching example, question, recall prompt or search normalization rule. Run `node tools/build-pageindex.mjs --check` to verify the files. Keep chapter examples in `PHAK_AUDIT.md` in sync with the question bank.
 
 The validator uses `tests/fixtures/acs-6c.json`. Optionally supply an independent code map with `ACS_FILE`. Updating the ACS requires checking the fixture, links, codes, question mapping and instructional content together.
 
@@ -89,7 +100,13 @@ BROWSER=1 node tests/lesson-decisions.mjs
 BROWSER=1 node tests/night-approach.mjs
 BROWSER=1 node tests/field-profiles.mjs
 BROWSER=1 node tests/route-geometry.mjs
+WIDTH=320 WEBKIT=1 node tests/teaching-views.mjs
+WIDTH=1366 node tests/teaching-views.mjs
+BROWSER=1 node tests/seat-swap.mjs
+BROWSER=1 node tests/nose-gear.mjs
+BROWSER=1 node tests/wheel-probe.mjs
 FULL=1 node tests/quiz-layout.mjs
+FULL=1 WEBKIT=1 WIDTHS=320,390,1024 node tests/quiz-layout.mjs
 ```
 
 Use `node tools/render-skyhawk.mjs` to regenerate the lightweight aircraft views after changing the shared model. Check the images on a small screen. Emulation cannot certify touch, sound, memory consumption or real-device performance.

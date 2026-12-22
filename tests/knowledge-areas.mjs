@@ -25,7 +25,11 @@ const { recordAttempt, PAR_TITLE, ktHistory } = await load("js/core/kthist");
 const all = new Set(ORDER.flatMap(id => pagesOf(id).map(page => id+"/"+page.id)));
 const { parseSrc, lessonReading, pohLocator } = await load("js/core/reading");
 const { transfers } = await load("data/transfer");
+const { SCEN } = await load("data/scenarios");
 const cited = Object.values(QUESTIONS);
+for (const [unit,items] of Object.entries(SCEN)) for (const item of items) {
+  cited.push({ id:unit+"/"+item.id, src:item.src });
+}
 for (const id of ORDER) {
   const { reasoning } = await load("data/text/"+id);
   for (const src of LESSONS[id].refs||[]) cited.push({id,src});
@@ -57,6 +61,19 @@ for (const it of cited) {
     } else assert.match(r.url,/^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather|ntsb)|www\.wpc\.ncep\.noaa|aviationweather|asrs\.arc\.nasa|www1\.grc\.nasa|www\.noaa|drs\.faa)\.gov\//,it.src);
   }
   assert.equal(new Set(refs.map(r=>r.id)).size,refs.length);
+}
+// Keep the instructor's chapter examples aligned with what a learner sees.
+const audit=readFileSync(new URL("../PHAK_AUDIT.md",import.meta.url),"utf8");
+const chapters=audit.split(/^### (?:Chapter \d+|Appendix [ABC]) · /m).slice(1);
+assert.equal(chapters.length,20,"17 PHAK chapters and three appendices");
+for (const chapter of chapters) {
+  const entry=chapter.match(/^\*\*Practice\*\* · \x60([^\x60]+)\x60 · (.+)$/m);
+  assert.ok(entry,"Missing practice example in "+chapter.split("\n")[0]);
+  const [,id,text]=entry;
+  assert.equal(QUESTIONS[id]?.q,text,"Refresh "+id+" in PHAK_AUDIT.md");
+  assert.ok(chapter.includes("`"+secKey(QUESTIONS[id])+"`"),"Include the page for "+id);
+  for (const [,page] of chapter.matchAll(/\x60([a-z]+\d+\/[a-z0-9-]+)\x60/g))
+    assert.ok(all.has(page),"Update the reading "+page+" in PHAK_AUDIT.md");
 }
 const sourceIDs = tag => parseSrc(tag).map(r=>r.id);
 assert.deepEqual(sourceIDs("§§91.205, 91.213"),["cfr91.205","cfr91.213"]);

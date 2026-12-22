@@ -1,37 +1,57 @@
 # Squawk School ground school audit
 
-A student could find the formula for moment and still have trouble explaining what happens when a bag moves. The same gap appeared in stability, weather, instrument failures and runway decisions. The priority was to let a student find the instructor’s words, see the mechanism and explain a new case.
+## What changed
 
-The comparison uses the U.S. private pilot airplane course, with a Cessna 172S as the main example. It covers all 17 chapters, Appendices A–C, glossary, index and MOSAIC changes in the 2023 handbook and 2025 addendum. The review used the front matter for scope and the contents for topic mapping. It combined an automated inventory of 334 reading pages, 527 original definitions and 1,992 question stems and explanations with targeted reading of lessons, diagrams and sources. It did not independently verify every sentence, figure or answer choice.
+A student can know that weight times arm gives a moment and still be surprised that swapping two passengers might leave the balance point in the same place. Start at `#/lesson/gl5/shift/view/2`. Ask for a prediction, swap equally heavy passengers, then change just the weight difference. The enlarged CG scale lets a student see a fraction of an inch. Ask which weight actually shifted and why the divisor stayed the same.
 
-The revision changes 72 pages across 21 units. It adds 123 definitions, revises Moment, Ceiling and Frost, and brings the practice bank to 2,012 questions. The 20 new questions are available through practice. The 360-question guided sequence and existing question IDs stay intact. Each chapter below has a new question and a separate suggestion for an instructor-led exercise.
+This is a U.S. private pilot airplane course. The review covers all 17 chapters, Appendices A–C, the glossary and index of the [Pilot’s Handbook of Aeronautical Knowledge, FAA-H-8083-25C](https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak), including the [MOSAIC addendum](https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/PHAK_Addendum_%28MOSAIC%29.pdf). The 172S NAV III is a worked example. Students need the approved, current documentation for their own aircraft, including installed equipment and supplements.
 
-## What a search finds
+The first comparison started with 527 definitions and 1,992 questions. The first revision covered 72 pages in 21 units. The subsequent review went through all 52 units, including the questions, answer choices, explanations, visual examples and the order in which the student encounters them. Existing page and question IDs carry earlier progress forward.
 
-Set | Queries | Empty before | Empty after, local only
---- | ---: | ---: | ---:
-Glossary labels | 885 | 602 | 330
-Chapter and topic headings | 796 | 590 | 287
-Index labels | 887 | 622 | 242
+| Area | Local review build |
+| --- | --- |
+| Main course | 334 reading pages. 307 include recall prompts. The remaining 27 have two-decision scenarios. |
+| Decisions | 66 scenarios with 132 decisions, feedback on each choice and a reading to revisit. |
+| Practice | 2,186 questions, including 2,174 with choices and 12 ordering exercises. The guided sequence still uses 360 questions, each with a separate unscored follow-up. |
+| Illustrations | 441 visual panels across 207 types. The 414 instructional panels include 69 additional focused selections, for 483 teaching views. The other 27 panels are scenario sets. |
+| Lookup | 1,381 local definitions. 889 are available to the reader immediately. The other 492 load with the glossary or a search. 1,264 definitions have a specific course reading. |
+| Flight Lab | 28 interactive investigations and 12 branching trips. The 12 starting itineraries contain 88 steps in total. Decisions can change later evidence and route options. |
+| Standards | 391 knowledge and risk elements mapped across 45 tasks in the [Private Pilot Airplane ACS, FAA-S-ACS-6C](https://www.faa.gov/training_testing/testing/acs). |
 
-I ran the same extracted phrases through both versions of Course search with all subjects selected. The comparison used the previous build at 3152ffd4 and the revised search with lesson text available. Repeated labels within each set were counted once. The headings exclude generic introductions and chapter summaries. PDF extraction can combine or split some labels. The three sets overlap.
+## Finding an explanation
 
-Keel effect, weight distribution and cloud cover gave zero results before. Moment gave two, but its short definition offered no example. All four searches now return a definition and a relevant lesson near the top. Broader results count even if they mention a term only briefly. Empty searches can also reflect alternate wording. These numbers measure retrieval, not mastery.
+With all subjects selected, the local search returned content for every extracted phrase in the test sets. A definition can be the best answer for specialty terms outside private pilot scope.
 
-The revised search also provides an FAA page link for each of the 885 glossary labels tested, including the 330 without a local match. The links were checked against the 36-page FAA file. They open the PDF only on request. The table excludes those links so a reference cannot inflate local coverage.
+| Phrase set | Tested | Empty at `3152ffd4` | Empty at `0bcb26e0` | Empty now | With a lesson page now |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Handbook glossary labels | 885 | 602 | 330 | 0 | 769 |
+| Chapter and topic headings | 796 | 590 | 287 | 0 | 796 |
+| Index labels | 887 | 622 | 242 | 0 | 887 |
 
-## Next teaching priorities
+The sets overlap. Phrases repeat only across sets. Headings exclude generic introductions and chapter summaries. PDF extraction can join or split labels. The counts exclude external links. All 885 glossary labels match a local definition and offer an optional FAA glossary page link. For 116 glossary lookups the student gets a definition without a matching lesson page. A page appearing in results does not establish that it covers the topic in depth.
 
-**First · One flight, several decisions**
-Use the same aircraft record, weather, passenger load and chart throughout a mock flight. Change a passenger, then the wind or ceiling. Ask for a new loading, performance calculation and go, delay or divert decision. Require the student to identify each source and state what would change the decision.
+Keel effect, weight distribution and cloud cover originally gave no results. Moment gave two and lacked a worked example. Try these paths in the local build.
 
-**Second · Make independent checks visible**
-Give the student an airport closure, a clearance that conflicts with a light, or a position error shared across two screens. Ask what they would do first, what evidence is independent and what they would say. Have an instructor evaluate the reasoning before revealing a model answer.
+- `#/teach/gl3/stab/2` connects side area above the CG to roll and side area behind it to yaw.
+- `#/lesson/gl5/terms` shows what changes when a bag moves farther from the datum. Check the units before doing the division.
+- `#/teach/gl8/metar` changes coverage at a fixed cloud base. Ask which layer sets the ceiling.
+- `#/lesson/fl1/pre/view/1/gear` opens the brake inspection. Follow the hose and describe what might explain the wet spot. Then try `#/lesson/gl1/walk/view/2/cords` for a different defect.
+- `#/lesson/gl2/airframe/view/2` compares a bump, a steering input and a shimmy. Ask which motion a damper should resist.
 
-**Third · Check transfer after a delay**
-Repeat the weakest tasks a week later with fresh numbers and an unfamiliar chart. Record whether the student recognized the hazard, chose the correct source, explained the calculation and made a defensible decision without a hint. Keep the four observations separate from a quiz score.
+Course search also recognizes words from practice questions, recall prompts and teaching follow-ups. The optional search index contains at most four unordered topic words per question. It omits the answer key. A local check found the matching reading within five lesson or teaching links for every practice question and within three for all recall prompts and teaching follow-ups. The questions helped build the index, so this is a navigation check. A separate development set of 120 student-style phrasings went from 85 to 120 matching the expected reading within three links during tuning. Test new wording with students before drawing conclusions about everyday use.
 
-The existing study map links 391 knowledge and risk elements across 45 tasks. A link confirms a mapping only. The written material cannot establish flight proficiency or authorize solo or checkride endorsement. Aircraft records, current weather, NOTAMs, regulations and practical demonstrations still require current sources and instructor review. Detailed transport, advanced instrument procedures and aviation history have lower priority here. Historical references to retired weather services are not a basis for teaching current U.S. briefing procedures.
+## Checks and limits
+
+- The browser sweep opened 334 pages, 441 visual panels and 483 teaching views in 320 px WebKit and 1,366 px Chrome. It checked rendering, bounds and navigation. The full answer layout check visited 2,186 items at four Chrome widths and three WebKit widths. These runs do not cover every combination of input, browser and assistive technology.
+- The source check resolves 4,697 labels from the questions, scenarios, teaching prompts, lesson references, reading text and guided follow-ups. It checks that the software can identify a source. Aircraft handbook references can point to a section or front matter in the applicable manual. A successful lookup cannot establish that every claim is current or that the example matches a particular airplane.
+- Coverage counts establish where to study. They cannot establish recall, flight proficiency or checkride readiness. Have an instructor review procedures and aircraft-specific examples. The course has no automated oral assessment.
+
+## Instructor checks
+
+1. **One flight, several decisions.** Try `#/flight/trips`. Keep the aircraft record, planned route and chart together. Change a passenger, then the wind or ceiling. Ask for a new loading, performance calculation and go, delay or divert decision. Ask what would change the answer.
+2. **Independent evidence.** Give the student an airport closure, a clearance that conflicts with a light, or a position error shared across two displays. Ask what they would do first, which source is independent and what they would say. Ask for the reasoning before showing the explanation.
+3. **A week later.** Use `#/flight/checks` and a fresh example with different numbers and an unfamiliar chart. Record separately whether the student recognized the hazard, chose the correct source, explained the calculation and made a defensible decision without a hint.
+
 
 ## Chapter review
 
@@ -41,7 +61,7 @@ Page IDs use the course route `#/lesson/<unit>/<section>`. Practice IDs link the
 
 The school compared Parts 61 and 141, but it was hard to tell who answers a question, signs an endorsement or conducts a test. The training pages now distinguish instructor, school, FAA field office, FAA Safety Team and examiner. Students compare scheduling, cost and completion standards before choosing a program.
 
-**Practice** · `gl11m-01` · A school offers to show you exactly how a private pilot examiner will assess a diversion. Which document sets out the knowledge, risk management and flight skills for the test?
+**Practice** · `gl11m-01` · You passed the private airplane knowledge test on May 5, 2026. In the usual Part 61 case, by what date must you complete the practical test using that result?
 
 **Next instructor exercise** · Bring a real knowledge test report or sample ACS code to a lesson. Have the student locate the task, identify the weakness and plan a demonstration.
 
@@ -195,7 +215,7 @@ The incursion definition suggested another aircraft had to be in conflict. Tempo
 
 Class rules were easier to find than practical decisions near special-use airspace, jump activity or an unbroken cloud deck. New comparisons separate warning areas, controlled firing areas and national security areas. Students distinguish VFR over the top from an IFR VFR-on-top authorization and consider student pilot limits.
 
-**Practice** · `gl10m-01` · Your planned VFR route crosses a military operations area during scheduled activity. What would help you assess the risk?
+**Practice** · `gl10m-01` · You plan to cross R-9901 at 1630Z. The schedule reads “1300–1500Z and by NOTAM.” Can you assume the restriction ended at 1500Z?
 
 **Next instructor exercise** · Give a time, route, chart and notices. Require a status check, a contact plan and a route around the activity. Change a voluntary avoidance request into a restriction and ask what changes.
 
@@ -217,7 +237,7 @@ The calculation tools were strong. A student could still confuse heading, course
 
 Diving dominated the decompression example. The medical and illusion material needed greater precision about eligibility, acceleration and misleading lights. The revision adds altitude exposure, Coriolis and elevator illusions, night traffic ambiguity, fixation and the difference between synthetic imagery and sensor imagery. It distinguishes medical options and sport pilot conditions.
 
-**Practice** · `gl15m-01` · You stare at an isolated light against a dark sky and it seems to wander. What should you suspect before interpreting the movement as traffic?
+**Practice** · `gl15m-01` · A road beside the airport and the runway both appear as straight rows of lights. You can’t yet confirm which is which. What should guide your next move?
 
 **Next instructor exercise** · Use a passenger history and a night approach illustration. Ask which questions remain unanswered, which cues are unreliable and when qualified medical input is needed.
 
@@ -259,4 +279,4 @@ The sign drill covered recognition. Holding clear of an approach path away from 
 
 ## Maintenance
 
-After editing a lesson, regenerate the catalog, page and coverage indexes. Run `node tests/ground-search.mjs`, `node tests/validate.mjs` and the browser checks for course search and stability. On a new handbook edition, verify the printed glossary page numbers in `data/phak-pages.js` and recheck addenda, changed rules and weather products before reusing the chapter links.
+After editing a lesson, regenerate the catalog, page and coverage indexes. Follow the [maintenance and browser checks](README.md#edit-the-course). `node tests/knowledge-areas.mjs` also checks every chapter example against its question and reading. On a new handbook edition, verify the printed glossary page numbers in `data/phak-pages.js` and recheck addenda, changed rules and weather products before reusing the chapter links.

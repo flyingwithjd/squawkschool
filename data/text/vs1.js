@@ -79,7 +79,7 @@ export default {
 <p>The blue line on a conventional light twin marks [[VYSE]], best rate with one engine inoperative. Even the best rate can be a descent. A lower red radial marks [[VMC|VMC (speed)]], minimum control speed with the critical engine inoperative under specified conditions.</p>
 <p>[[VLE]] limits speed with the gear extended. [[VLO]] limits speed while operating the gear. Check for separate extension and retraction values. <span class="src">14 CFR 1.2 · AFH 13 · PHAK 7, 8</span></p></details>`,
       kdr: { k: "Match final approach speed to the published procedure and flap setting.", d: "Compare a normal full-flap landing and a short-field landing at 69 KIAS.", r: "Counting on book landing distance with extra speed at 50 ft.", codes: ["PA.IV.B.S7", "PA.IV.D.S7"] } },
-    { id: "table", label: "Reference · C172S POH", title: "V-speed reference table",
+    { id: "table", label: "Reference · C172S POH 2, 3, 4, 5", title: "V-speed reference table",
       body: `<p>Start with the job, then read the conditions. These examples use the 172S NAV III at 2,550 lb unless another weight is given. Climb speeds are for flaps up.</p>${TABLE}`,
       body2: `${NOTE}`,
       viz: { type: "worked", opts: { example: "vs1/table" } },
