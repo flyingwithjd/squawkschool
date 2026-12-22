@@ -135,19 +135,16 @@ export default {
       viz: [{ type: "workload" }, { type: "mnemo", opts: { set: "anc" } }],
       kdr: { k: "Workload management; task saturation.", d: "Front-load tasks and shed load when saturated.", r: "Task saturation in the terminal area.", codes: ["PA.I.H.R3", "PA.VI.A.R2"] } },
     { id: "auto", label: "Automation management · PHAK 2", title: "Automation management",
-      body: `<p>Automation (PFD, MFD, GPS and autopilot) is a huge safety advance, but it can hide errors, and it can lull pilots into complacency. Humans are poor passive monitors: the more reliable the system, the worse we watch it. Don't become the "passenger in command". <span class="src">PHAK 2</span></p>
-<p><strong>Habits that work</strong>: <span class="src">PHAK 2</span></p>
-<ul><li>Before departure, compare the loaded route with an independently prepared log or chart. Check identifiers, distances and courses leg by leg. Two linked displays can repeat the same mistake.</li>
-<li>Always know which autopilot modes are engaged and which are armed, and use callouts even when solo.</li>
-<li>Use the VOR to back up GPS and vice versa.</li>
-<li>Stop, look and read before pushing buttons.</li>
-<li>Match automation use to your proficiency.</li></ul>
-<p><strong>A known trap</strong>: on some systems, switching the navigation source while the autopilot is tracking in NAV mode drops it to wings-level (ROL) until you re-engage NAV. <span class="src">PHAK 2</span></p>
-<p>Keep your stick-and-rudder skills sharp. Automation doesn't replace basic airmanship, and the PHAK says risk rises when pilots believe gadgets make up for skill. <span class="src">PHAK 2</span></p>`,
-      body2: `<p><strong>Try it aloud.</strong> Your course line bends at a waypoint. The airplane keeps flying straight. The display shows <code>HDG</code> active and <code>NAV</code> armed. What is actually steering?</p>
-<details class="worked"><summary>Check the modes</summary><p>Heading mode is still steering. Armed means ready to engage when its conditions are met. Check the flight path first. If necessary, take control using the airplane’s disconnect procedure. When workload permits, verify the selected navigation source, active leg and capture conditions. That’s [[mode awareness]]. Trusting the line over the airplane’s actual path is [[automation bias]]. <span class="src">PHAK 2 · Aircraft flight manual and avionics supplement</span></p></details>
-<p>Before borrowing a familiar model with an unfamiliar panel, practice a frequency change, navigation source change and automation disconnect on the ground. Get an instructor checkout if any step takes all your attention. <span class="src">PHAK 2</span></p>
-<details class="worked"><summary>Does a familiar display make you better at hand-flying?</summary><p>A study described in the handbook found some loss of manual precision among experienced electronic-display users asked to fly manually. Treat the finding as a reason to practice, rather than a verdict about every glass-panel pilot. With an instructor, repeat an ordinary heading change with guidance removed. Compare the actual rollout heading, altitude and airspeed. Then repeat after an interruption. <span class="src">PHAK 2</span></p></details>`,
+      body: `<p>The route is correct on both screens. How could the airplane still miss the turn? The primary flight display ([[PFD]]) and multifunction display ([[MFD]]) can share one source. The autopilot may still be following a separate heading command. [[Automation bias|Automation bias]] can make a convincing display outweigh what you see the airplane doing. <span class="src">PHAK 2</span></p>
+<p><strong>Read the active mode first.</strong> On this panel, green <code>HDG</code> holds the selected heading. White <code>GPS</code> to its left means armed. At capture GPS moves into the green active field. The nose takes time to follow. Always know what’s steering, what could engage next and whether the airplane responds. That’s [[mode awareness|Mode awareness]]. <span class="src">Garmin Nav III CRG §6</span></p>
+<p><strong>Try it aloud.</strong> You’re established on the 120° track in calm air. The blue heading bug is still at 090°. What would happen if you selected [[heading mode|Heading mode]] now?</p>
+<details class="worked"><summary>Predict the turn</summary><p>The autopilot would command a left turn toward 090°. Say the expected change before you press a button. Read the new active and armed modes, then check the actual flight path. If the response is wrong, keep control and use the airplane’s disconnect procedure as needed. <span class="src">Garmin Nav III CRG §6</span></p></details>`,
+      body2: `<p><strong>Three places to catch an error</strong></p>
+<ul><li>Before departure, check waypoint identifiers, leg distances and courses against an independently prepared log or chart.</li>
+<li>After changing a navigation source, check for a mode change. On some systems a change from GPS to VOR can drop [[navigation mode|Nav mode]] into [[roll mode|Roll mode]] (<code>ROL</code>). Verify the flight path before working on setup.</li>
+<li>In flight, compare actual position with an independent source, such as identifiable landmarks or a suitable VOR. Reliable automation makes it easy to stop checking. <span class="src">PHAK 2</span></li></ul>
+<p><strong>New panel?</strong> Learn the controls and disconnect procedure on the ground with the applicable manuals. Work with an instructor before relying on unfamiliar modes. <span class="src">PHAK 2</span></p>
+<details class="worked"><summary>How can you keep your hand-flying precise?</summary><p>In a simulator study described in the handbook, experienced pilots of electronic-display airliners showed some loss of precision when asked to fly manually. Try a heading change with your instructor without command bars or autopilot. Check your rollout heading, altitude and airspeed. Repeat after an interruption and compare. <span class="src">PHAK 2</span></p></details>`,
       viz: { type: "experiment", opts: { id: "modes" } },
       kdr: { k: "Automation management; complacency; programming and mode awareness.", d: "Verify programming and call out mode changes.", r: "Complacency and mode confusion.", codes: ["PA.II.B.R1", "PA.II.B.S3", "PA.I.A.R2"] } },
     { id: "scn", label: "Flight decisions", title: "When plans get in the way",
@@ -158,6 +155,14 @@ export default {
 };
 
 export const reasoning = {
+  "auto": {
+    question: "The airplane flies straight past the turn. How could both screens still show the right route?",
+    why: "The navigator can display a route while the autopilot holds a selected heading. Compare the active and armed modes with the actual turn or track, especially after a source change.",
+    change: "You see white GPS beside green HDG. ATC wants you to stay on this heading. Could the airplane turn without another button press?",
+    answer: "Yes. HDG is steering now, but armed GPS can capture when conditions are met. Maintain the assigned heading and use your system’s procedure to remove unwanted capture. Verify the result.",
+    find: "autopilot, automation bias, mode awareness, active versus armed, flight mode annunciator, ROL, GFC 700, heading bug, GPS capture",
+    source: "PHAK 2 · Garmin Nav III CRG §6",
+  },
   "work": {
     question: "Why move work earlier if the same jobs still need doing?",
     why: "A frequency can be staged while workload is low. A traffic call needs attention when it comes. Moving the flexible tasks frees attention for events you cannot schedule.",

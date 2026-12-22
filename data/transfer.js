@@ -2,6 +2,11 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "gl16-41": [
+    "Both panel displays agree on a 75-mile leg. Your independently plotted log shows 25 miles. Which evidence needs checking?",
+    "The destination identifier and each leg against the chart", "Whether the two displays match when you change their scale",
+    "The displays may share one wrong entry. Resolve the discrepancy before departure by comparing identifiers, positions, courses and distances with an independent reference.", "PHAK 2"
+  ],
   "gl16-42": [
     "You’re overloaded approaching a busy towered airport. You don’t have time to set up a requested runway change safely. What helps?",
     "Tell tower you’re unable and request more time or another option", "Accept the change and sort out the new approach while turning",

@@ -82,26 +82,30 @@ const blocked = {
 };
 export {blocked as static};
 
-const texts=["Heading hold","GPS armed","GPS active"];
+const texts=["Heading hold","GPS armed","GPS capture","Tracking in calm air"];
 function annunciator(h,d,k) {
-  return {art:modesDisplay(h,d,k===2,k===1),desc:`Autopilot engaged. Green ${k===2?"GPS":"HDG"}, ${k===1?"white GPS, ":""}heading bug ${deg(h)}, desired track ${deg(d)}, ALT hold active.`};
+  const nav=k>=2,hdg=k===3?d:h;
+  return {art:modesDisplay(hdg,d,nav,k===1,h),
+    desc:`Autopilot engaged. ${k===1?"GPS in white to the left of ":""}${nav?"GPS":"HDG"} in green. Heading ${deg(hdg)}, heading bug ${deg(h)}, desired track ${deg(d)}. ALT hold active.`};
 }
 export const modes = {
-  source:"PHAK 2 & 8 · Illustrative flight mode annunciator. Green means active, white means armed on this unit.",
-  controls:[choice("k","Lateral mode",["HDG","Arm GPS","Capture"])],
+  source:"PHAK 2 · Nav III §6. Green is active. White is armed. BUG is the selected heading. DTK is the desired track.",
+  controls:[choice("k","Lateral guidance",["HDG","Arm GPS","Capture","Track"])],
   scene({k}){
     return {...annunciator(90,120,k),title:texts[k],
-      why:["The autopilot is steering heading 090°. The magenta desired track is 120°. Loading a route does not engage navigation.",
-        "White GPS is waiting for capture. Green HDG is still flying the heading. Verify the intercept and watch for the mode change.",
-        "Green GPS now commands lateral guidance. Monitor actual track and altitude, and be ready to take control if the response is wrong."][k]};
+      why:["Green HDG holds the blue heading bug at 090°. The magenta arrow shows the desired track of 120°. Loading a route leaves HDG in control.",
+        "White GPS waits to the left of green HDG. The heading is still 090°. Check the intercept and watch for the mode change.",
+        "GPS has moved into the green active field. This is the moment of capture. The nose is still at 090°. Look for the turn toward 120°.",
+        "The airplane has turned to 120° in calm air. The blue bug is still at 090°. Selecting HDG now would command a turn back to the left."][k]};
   },
   check(n) {
-    const h=30+30*(n%10),d=h+(n%2?30:-30),k=[1,2,0][n%3];
+    const h=30+30*(n%10),d=h+(n%2?30:-30),k=[1,2,0,3][n%4];
     const {art,desc}=annunciator(h,d,k);
     const options=[[`Heading ${deg(h)}, GPS not armed`,"Check the white armed field too."],[`Heading ${deg(h)}, GPS waiting`,"Check which lateral label is white."],
       [`GPS course guidance, DTK ${deg(d)}`,"The magenta course alone doesn’t confirm capture."]];
-    return trial(art,desc,"The route is loaded. Which statement describes lateral guidance right now?",options[k][0],
-      `The active lateral mode is green. ${k===2?"Desired track and heading can differ in wind.":k===1?"White GPS is armed but not steering.":"There is no armed GPS indication."}`,...options.filter((_,i)=>i!==k));
+    const mode=Math.min(k,2);
+    return trial(art,desc,"The route is loaded. Which statement describes lateral guidance right now?",options[mode][0],
+      `The active lateral mode is green. ${k===3?"GPS is tracking the route in calm air. The blue bug still marks the old heading.":k===2?"GPS has just captured. Watch for the commanded turn.":k===1?"White GPS is armed but not steering.":"There is no armed GPS indication."}`,...options.filter((_,i)=>i!==mode));
   }
 };
 

@@ -15,6 +15,19 @@ const { history, assess, ready, nextCase, recordCheck }=await import("../js/core
 const { loadModel }=await import("../js/viz/experiment.js");
 const { rayHeight }=await import("../js/viz/models-weather.js");
 
+// Nav III CRG Fig 6-23 places white armed GPS to the left of
+// green active HDG. Heading, bug and desired track are distinct.
+const modes=await loadModel("modes");
+const [hold,armed,capture,track]=[0,1,2,3].map(k=>modes.scene({k}));
+assert.ok(!hold.art.includes(">GPS<"));
+assert.ok(armed.art.includes(">GPS<")&&armed.art.indexOf(">GPS<")<armed.art.indexOf(">HDG<"));
+assert.match(armed.art,/fill="#eef2f5"[^>]*>GPS</);
+assert.match(armed.art,/fill="#8fe3bf"[^>]*>HDG</);
+assert.match(capture.art,/fill="#8fe3bf"[^>]*>GPS</);
+assert.ok(!capture.art.includes(">HDG<"));
+assert.match(capture.desc,/Heading 090°, heading bug 090°/);
+assert.match(track.desc,/Heading 120°, heading bug 090°/);
+assert.ok(track.art.includes("rotate(-30)"));
 const day=86400000,start=Date.UTC(2026,9,4);
 const first=assess(null,1,true,start);
 assert.equal(first.due,start+7*day);

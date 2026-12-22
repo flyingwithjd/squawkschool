@@ -78,26 +78,36 @@ export function vorFace(angle,obs,hdg,show=true) {
 }
 const planeNeedle=path("M0 -17Q3 -16 2 -8L3 -4 16 -2 16 2 2 1 1 10 6 12 6 14 0 13 -6 14 -6 12 -1 10 -2 1 -16 2 -16 -2 -3 -4 -2 -8Q-3 -16 0 -17Z",metal,1,shadow)+
   path("M-15 0H15M-2 -5H2M0 -10V12M-5 13H5M-4 -14H4",gold,1);
-export function modesDisplay(hdg,desired,nav,armed) {
-  const a=(desired-hdg+360)%360;
+// Simplified Nav III status box and heading-up arc. The armed roll mode
+// sits to the LEFT of the active one (CRG §6, Fig 6-23). All bearings share
+// the airplane as their origin, even as it turns away from the cyan bug.
+export function modesDisplay(hdg,desired,nav,armed,bug=hdg) {
+  const magenta="#f0a4fb";
+  const cx=180,cy=172;
+  const marks=many(72,i=>{
+    const h=i*5,da=(h-hdg+540)%360-180;
+    if(Math.abs(da)>90)return "";
+    const major=h%30===0,mid=h%10===0,sz=major?10:mid?7:4;
+    const tick=line(...bearing(cx,cy,da,74),...bearing(cx,cy,da,74-sz),mid?ink:steel,mid?1.45:.98);
+    if(!major||Math.abs(da)<26)return tick;
+    const [x,y]=bearing(cx,cy,da,89);
+    const n=h%90===0?"NESW"[h/90]:String(h/10).padStart(2,"0");
+    return tick+label(x,y+4,n,metal,"middle",13);
+  });
   return box(14,6,332,188,"#152435",steel,8)+
     many(4,i=>screw(i%2?338:22,i>1?186:14))+
-    box(30,12,300,176,"#0a131e",shadow,2)+box(35,16,290,40,"#101822",muted,1)+
-    label(67,40,nav?"GPS":"HDG",green)+label(129,40,armed?"GPS":"—",ink)+
-    line(165,17,165,55,muted)+label(190,40,"AP",green)+line(217,17,217,55,muted)+label(270,40,"ALT",green)+
-    path("M35 178Q180 31 325 178V185H35Z",edge,.9,"#10253b")+
-    many(19,i=>{
-      const angle=-45+5*i;
-      return group(line(0,-187,0,i%3===0?-177:-182,metal,i%3===0?1.7:.8),180,292,angle);
-    })+
-    path("M54 158A181 181 0 0 1 306 158",steel,.9)+
-    badgeTop(hdg)+
-    group(path("M0 -13V-49M-4 -43L0 -50 4 -43", "#f0a4fb",2.25),180,167,a)+
-    group(planeNeedle,180,167,0,1.05)+
-    label(54,82,deg(hdg),blue,"start")+label(306,82,deg(desired),"#f0a4fb","end")+
-    label(54,101,"BUG",dim,"start",13)+label(306,101,"DTK",dim,"end",13);
+    box(30,12,300,176,"#0a131e",shadow,2)+box(35,16,290,37,"#101822",muted,1)+
+    (armed?label(65,40,"GPS",ink,"middle",16):"")+
+    label(124,40,nav?"GPS":"HDG",green,"middle",16)+
+    line(153,17,153,52,muted)+label(180,40,"AP",green,"middle",16)+line(207,17,207,52,muted)+label(235,40,"ALT",green,"middle",16)+
+    path("M106 172A74 74 0 0 1 254 172",steel,1,"#10253b")+marks+
+    group(path("M-11 -78H-5L0 -73 5 -78H11V-70H-11Z",blue,.9,"#5aafd7"),cx,cy,bug-hdg)+
+    box(148,60,64,25,shadow,steel,2)+label(180,78,deg(hdg),ink)+path("M176 87L180 94 184 87Z",ink,1,ink)+
+    group(path("M0 -22V-60M-5 -51L0 -60 5 -51",magenta,2.4),cx,cy,desired-hdg)+
+    group(planeNeedle,cx,cy,0,.93)+
+    label(48,79,deg(bug),blue,"start",16)+label(312,79,deg(desired),magenta,"end",16)+
+    label(48,98,"BUG",dim,"start",14)+label(312,98,"DTK",dim,"end",14);
 }
-const badgeTop=hdg=>box(148,69,64,25,shadow,steel,2)+label(180,87,deg(hdg),ink)+path("M176 96L180 103 184 96Z",ink,1,ink);
 
 function miniAlt(x,y,alt) {
   return group(bezel(0,0,45)+compass(0,0,38,12)+

@@ -30,7 +30,7 @@ const rows = [
   ["directive","ops","gl11/ad","The next inspection","compute",1],
   ["logbook","ops","gl11/maint","Read a logbook entry","verify",1],
   ["taxi","ops","gl15/ground","A runway in the dark","decide"],
-  ["chain","ops","gl16/hf","Break the accident chain","decide"],
+  ["chain","ops","gl16/hf","Break the accident chain","decide",1],
   ["escape","ops","gl9/eft","After a power loss","notice",1],
 
   ["fix","nav","gl14/gps","One fix, two screens","verify",2],
