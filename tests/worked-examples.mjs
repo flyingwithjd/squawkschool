@@ -60,7 +60,7 @@ try {
               }else if(x<=150||j&&centers[j-1][1]<=y)issue("entrance lights must lie along the centerline");
             }
           }
-          if(["gl9/gear","gl11/course","gl11/presolo","gl14/fp","gl14/gps","gl14/lost","gl15/prep","gl18/what","gl18/how","ap1/prep","ap2/disp","ap3/hs","fl1/taxi","gl4/incursion","ap5/rwy","ap7/twr"].includes(key)&&!s.afterAlt)issue("missing comparison after reveal");
+          if(["gl9/gear","gl11/course","gl11/presolo","gl14/fp","gl14/gps","gl14/lost","gl15/prep","gl18/what","gl18/how","ap1/prep","ap2/disp","ap3/hs","fl1/taxi","gl4/incursion","ap5/rwy","ap7/twr","wx3/mech","wx3/shear"].includes(key)&&!s.afterAlt)issue("missing comparison after reveal");
           toggle.click();
           if(!why.getBoundingClientRect().height || $(".worked-reason p").textContent!==s.why || toggle.getAttribute("aria-expanded")!=="true") issue("wrong reasoning");
           if($(".worked-ref").href!==new URL((s.source||v.source)[1]).href) issue("source");

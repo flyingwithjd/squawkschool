@@ -76,15 +76,24 @@ function farmland(){
     times(9,j=>dot(237+j*6,119+Math.sin(j*2)*2,1.5+j%3,"#28484d"));
 }
 const charts = {
-  gusts(i) {
-    const from=i?15:10, peak=from+10, dx=7.2;
-    const lo=36+from*dx, hi=36+peak*dx;
-    return label(21,21,"WIND · KT",soft,12,"start")+
-      label(277,21,i===2?"CROSSWIND":"HEADWIND",i===2?risk:cyan,12,"end")+
-      times(7,k=>line(`M${36+5*k*dx} 35V88`,dim,.7)+label(36+5*k*dx,104,String(k*5),soft,12))+
-      rect(36,49,lo-36,20,cyan,2)+rect(lo,49,hi-lo,20,gold,2)+
-      line(`M${lo} 42v34M${hi} 42v34`,ink,1.3)+
-      label(21,132,"Steady  "+from,cyan,13,"start")+label(277,132,"Gust  "+peak,gold,13,"end");
+  gusts(i,v,show) {
+    const cross=i===2,steady=i?15:10,peak=steady+10,dx=7.2;
+    const pos=kt=>36+kt*dx,lo=pos(steady),hi=pos(peak),limit=pos(12);
+    const scale=times(7,k=>line(`M${pos(5*k)} 39V90`,dim,.7)+label(pos(5*k),103,String(5*k),soft,12));
+    const bars=rect(36,55,lo-36,20,cyan,2)+rect(lo,55,hi-lo,20,gold,2)+
+      line(`M${lo} 50v30M${hi} 50v30`,ink,1.3);
+    const mark=cross?
+      line(`M${limit} 42V86`,bg,4)+line(`M${limit} 42V86`,risk,2.2)+
+      rect(limit-44,26,88,21,bg,4,dim)+label(limit,41,"Limit 12",risk,13):
+      line(`M${lo} 51v-7H${hi}v7M${(lo+hi)/2} 45V75`,bg,2)+
+      line(`M${lo} 50v-6H${hi}v6M${(lo+hi)/2} 44V76`,ink,1.3)+
+      label((lo+hi)/2,37,"10 kt",gold,14)+
+      times(2,j=>label(lo+(j+.5)*(hi-lo)/2,70,"5",bg,13));
+    return label(20,18,"WIND · KT",soft,12,"start")+
+      label(280,18,cross?"CROSSWIND":"HEADWIND",cross?risk:cyan,12,"end")+
+      scale+bars+(show?mark:"")+
+      (show?label(150,132,cross?"15 kt already exceeds 12 kt":"65 + 5 = 70 KIAS",cross?risk:gold,14):
+        label(21,132,"Steady "+steady,cyan,13,"start")+label(277,132,"Gust "+peak,gold,13,"end"));
   },
   rivet(i) {
     // Stitched lap joint, same lighting and fastener in both views.
@@ -509,7 +518,33 @@ const charts = {
       solid(`M${now-16} 111h10l-5 -7Z`,gold)+
       label(150,134,i?"After the exchange":"Pause before the readback",ink,13);
   },
-  shear(i) {
+  shear(i,v,show) {
+    if(show&&i===1){
+      // At a common scale, the upward air-relative vector starts at
+      // the end of the downdraft. The result is a loss of altitude.
+      const y=43,drop=74,climb=drop/3;
+      return label(150,16,"VERTICAL SPEED · FT/MIN",soft,12)+
+        line(`M17 ${y}H284M44 ${y+drop}H150M150 ${y+drop-climb}H280`,dim,1,"4 4")+
+        arrow(44,y,44,y+drop,gold,2.9)+arrow(150,y+drop,150,y+drop-climb,cyan,2.9)+
+        arrow(250,y,250,y+drop-climb,risk,3.3)+
+        label(44,36,"Air sinks",gold,12)+label(150,36,"Climb in air",cyan,12)+label(250,36,"Net",risk,12)+
+        aircraft(150,72,80,9).repeat(2)+
+        label(44,138,"−1,500",gold,14)+label(150,138,"+500",cyan,14)+label(250,138,"−1,000",risk,14);
+    }
+    if(show){
+      // Compare the horizontal velocities at the same instant, before
+      // the airplane can accelerate. These speeds are illustrative.
+      const head=i===0,groundSpeed=65,wind=head?-10:10;
+      const airSpeed=groundSpeed-wind,x=n=>21+n*3.18;
+      const bar=(y,name,speed,color)=>label(21,y,name,color,13,"start")+
+        label(279,y,speed+" kt",ink,14,"end")+arrow(21,y+12,x(speed),y+12,color,2.6);
+      return aircraft(54,15,74,0).repeat(2)+
+        arrow(head?270:221,16,head?221:270,16,gold,2.5)+
+        label(153,21,head?"10 kt headwind":"10 kt tailwind",gold,13)+
+        line(`M${x(groundSpeed)} 65V114`,soft,1.2,"4 3")+
+        bar(52,"Over the ground",groundSpeed,cyan)+bar(97,"Through the air",airSpeed,head?gold:risk)+
+        label(150,137,"Horizontal motion · one instant",soft,12.4);
+    }
     const x=[55,140,211][i],y=47+.027*x+.0008*x*x;
     const color=j=>i===j?gold:"#6694ae",w=j=>i===j?2.5:1.45;
     return ridges(119,33)+ground()+
