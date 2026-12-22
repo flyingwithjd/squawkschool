@@ -322,14 +322,14 @@ export const SETS = {
   ] },
   p3: { name: "3P", what: "How to manage risk", src: "PHAK Ch 2", items: [
     ["P", "Perceive",
-      "The hazards: use PAVE (Pilot, Aircraft, enVironment, External pressures).",
-      "You spot a line of building clouds, a short runway and pressure to arrive on time. Which step is noticing those hazards?"],
+      "Your crosswind limit is 10 knots. For Runway 9 the wind has shifted to 180° at 12 knots. PAVE helps you spot the new conditions.",
+      "You notice the windsock now points straight across Runway 9. Which step starts when you recognize the wind shift?"],
     ["P", "Process",
-      "Their impact: use CARE (Consequences, Alternatives, Reality, External factors).",
-      "You consider what happens if the wind shifts toward a tailwind on that short runway. Which step assesses the impact?"],
+      "The entire 12 knots is across Runway 9. Use CARE to consider the consequence, other options, the facts and any pressure to take off.",
+      "You compare the new crosswind with your personal limit and check a longer runway into the wind. Which step weighs the alternatives?"],
     ["P", "Perform",
-      "The best course of action: use TEAM (Transfer, Eliminate, Accept, Mitigate). Then evaluate and repeat.",
-      "You arrange to use the longer runway with the better headwind. Which step puts the risk control into effect?"]
+      "Use TEAM to act. After checking Runway 18 is suitable, obtain the new clearance and use it. Recheck the wind and traffic.",
+      "You obtain a new clearance and use the suitable runway with a headwind. Which step puts the decision into action?"]
   ] },
   attitudes: { list: true, name: "Five attitudes", what: "Spot the attitude and learn the antidote", src: "PHAK Ch 2, Fig 2-4", items: [
     ["A", "Anti-authority",

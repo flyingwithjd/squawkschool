@@ -346,9 +346,9 @@ export const PROMPTS = {
   "ad1/pave": ["Place one concern from this flight in each of the four PAVE categories. Which could you change?", "look for connections", 0],
   "ad1/att": ["A pilot says, “Nothing I do will help.” What attitude is that, and how could you respond?", "If you’ve given up"],
 
-  "ad2/p3": ["Choose one risk. How would transferring it differ from reducing it?", "In TEAM"],
-  "ad2/dec": ["Which step asks you to look back and see whether your action solved the problem?", "The six steps"],
-  "ad2/sbt": ["Choose a scenario. What new information would change your decision?", "Run each scenario"],
+  "ad2/p3": ["Choose one risk. How would transferring it differ from reducing it?", "choose a response for each risk"],
+  "ad2/dec": ["Which step asks you to look back and see whether your action solved the problem?", "Evaluate."],
+  "ad2/sbt": ["Choose a scenario. What new information would change your decision?", "Recheck the plan"],
 
   "mn1/reg": ["What do you need to know about the flight before deciding whether that landing light must work?", "working landing"],
   "mn1/adm": ["Which memory aid would you use to check your own fitness, and which would include pressure from a passenger?", "Start with IMSAFE"],

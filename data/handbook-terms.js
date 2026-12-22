@@ -119,6 +119,7 @@ group("gl3/stab", "PHAK Ch 5", [
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
 export const alternateNames = [
+  "Minimum fuel|minimum fuel advisory|minimum fuel call",
   "Workload management|task management",
   "Task saturation|work overload|task saturated",
   "Situational awareness|SA",

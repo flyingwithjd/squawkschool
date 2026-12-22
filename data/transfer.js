@@ -2,6 +2,26 @@
 // read only on request. Both options rotate. Keep the sound choice first.
 // [question, sound choice, competing choice, feedback, optional source]
 export const transfers = {
+  "ad2-14": [
+    "You switch to an into-wind runway and receive new taxi instructions. What should happen next in 3P?",
+    "Look for new hazards, including any runway crossing and the usable length", "Finish taxiing before evaluating the decision because the wind is favorable",
+    "The old crosswind concern is smaller, but the pavement, traffic and route may all have changed. Check the new risks before proceeding.", "PHAK 2"
+  ],
+  "ad2-08": [
+    "After a diversion you expected a strong tailwind. The groundspeed stays much lower than planned. How do you evaluate the outcome?",
+    "Recalculate arrival fuel and check whether the new route still works", "Keep the planned arrival fuel because the flight has already diverted",
+    "The chosen solution depends on the flight time. Check actual progress now and look for another safe option if the margin is disappearing.", "PHAK 2 Fig 2-14"
+  ],
+  "ad2-11": [
+    "Replacing a fouled plug is taking time and your passenger must reach a meeting. What would address both the defect and the deadline?",
+    "Arrange ground travel and resolve the maintenance issue before flight", "Offer a shorter flight once the run-up sounds better than before",
+    "A time limit doesn’t establish airworthiness. Resolve the defect, confirm any required maintenance release and check the airplane meets its operating criteria.", "§91.7 · PHAK 2"
+  ],
+  "ad2-20": [
+    "You’re tired after work and worried your friends will miss a concert if you cancel. Which part is the external pressure?",
+    "The expectation that you’ll get them to the concert on time", "The fatigue that might impair your decisions on the way home",
+    "Fatigue belongs under Pilot. The deadline is a separate pressure. Arrange a backup ride and deal with your rest separately.", "PHAK 2"
+  ],
   "ad1-02": [
     "You keep thinking about an argument and miss the same item twice on the ramp. What would help most?",
     "Stop the preflight and reassess whether you can focus on flying", "Restart the checklist more slowly to make up for lost attention",

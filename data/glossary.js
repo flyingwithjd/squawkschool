@@ -1,6 +1,7 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Minimum fuel": { def: "An advisory to ATC that you cannot accept undue delay on arrival. It gives no priority. If fuel remaining means you need priority to land safely, declare an emergency and state fuel remaining in minutes.", src: "AIM 5-5-15", page: "ad2/sbt" },
   "Workload management": { def: "Planning and sequencing tasks so attention is available when a task becomes urgent. Use quieter phases to prepare for a busy arrival and drop optional work if demands pile up.", src: "PHAK 2", page: "gl16/work" },
   "Task saturation": { def: "A state in which the demands of the moment exceed your ability to keep up. A common warning is working harder but accomplishing less. Fly first, put optional work aside and ask for help early.", src: "PHAK 2", page: "gl16/work" },
   "Situational awareness": { def: "Noticing the right cues, understanding what they mean together and anticipating what will happen next. A tailwind puts you closer to the next turn than the same airspeed in still air.", src: "PHAK 2", page: "gl16/sa" },
