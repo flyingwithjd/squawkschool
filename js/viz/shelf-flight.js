@@ -4,6 +4,8 @@ import {layers,sample} from "./airspace-data.js?v=c7741bf882";
 import {chips,row,slider} from "./base.js?v=c7741bf882";
 import {pxScene,T,L,C,P,R,INK} from "./kit.js?v=c7741bf882";
 import {sidePlane} from "./shapes.js?v=c7741bf882";
+import {hangar,halo,pine} from "./drafting.js?v=c7741bf882";
+import {group,many,path} from "./plot.js?v=c7741bf882";
 
 const fm=n=>n.toLocaleString("en-US");
 const gold="#ffcc68",sky="#101f31",muted="#b5ccdf",violet="#e0b8f8";
@@ -60,7 +62,7 @@ export function mount(host,{draft={}}={}){
     const title=echo?"Class E floor":"Class "+area+" to "+fm(rings[0][3]);
     R(g,0,0,W,H,{fill:sky});
     label(10,15,title,color,small?11:12,600,"start");
-    label(W-10,15,"ft MSL",muted,11,500,"end");
+    label(W-10,15,fm(ft)+" ft MSL",gold,small?11:13,600,"end");
     // Fill the lower layer up to the local E floor. The surface
     // areas are drawn on top, so G stops at each surface boundary.
     const gPath=echo?
@@ -83,7 +85,18 @@ export function mount(host,{draft={}}={}){
       L(g,x(outer),y(f),x(outer),bottom+5,{stroke:color,op:.58,dash:"3 4",w:1});
       if(inner)L(g,x(inner),y(f),x(outer),y(f),{stroke:color,w:2.4});
     }
-    // Ground and a runway end. Neither passes through the profile labels.
+    // The same flat, sea-level reference for all four airports. At 500 ft
+    // over Bravo we have only nine pixels between the track and the ground.
+    // Fade local landmarks near the airplane so it remains distinct.
+    const px=x(nm),py=y(ft);
+    const opacity=cx=>.18+.82*Math.min(1,Math.hypot((cx-px)/54,(bottom-py-8)/20));
+    const forest=many(Math.floor(W/29),i=>{
+      const cx=i*27+6;
+      return cx>end-54?"":`<g opacity="${opacity(cx)}">${pine(cx,0,.20+(i*3%7)*.041,"#537987","#123444")}</g>`;
+    });
+    const tower=echo?"":path("M-3 0V-10L-5 -14H5L3 -10V0M-3 -10H3M0 -14V-17","#97b9d6",.9,"#182735")+halo(0,-17,5);
+    g.insertAdjacentHTML("beforeend",group(forest+`<g opacity="${opacity(end-35)}">${hangar(end-43,0,.48)}</g>`+
+      `<g opacity="${opacity(end+22)}">${group(tower,end+22,0)}</g>`,0,bottom));
     R(g,0,bottom,W,15,{fill:"#1b343a"});
     L(g,0,bottom,W,bottom,{stroke:"#91b8ae"});
     for(let i=0;i<W+12;i+=11)L(g,i,bottom+1,i-8,bottom+12,{stroke:"#32535a",w:.95});
@@ -106,19 +119,17 @@ export function mount(host,{draft={}}={}){
       label((left+right)/2,bottom+57,f?fm(f):"SFC",active?gold:color,small?12:13);
     }
     if(!echo)label(x(rings.at(-1)[1])/2,bottom+57,"Floor",muted,11);
-    const px=x(nm),py=y(ft);
     L(g,px,py+3,px,bottom+9,{stroke:gold,op:.74,dash:"2 4",w:1.25});
-    L(g,0,py,px,py,{stroke:gold,dash:"6 5",w:1.6,op:.75});
+    L(g,0,py,px,py,{stroke:gold,dash:"3 4",w:1.35,op:.65});
     if(next){
       const limit=x(next.at);
-      L(g,px,py,limit,py,{stroke:gold,w:1.6,dash:"6 5"});
-      C(g,limit,py,5,{sw:1.5,stroke:gold,fill:"#422c1e"});
+      L(g,px,py,limit,py,{stroke:gold,w:2.2});
     }
     // Keep class letters away from the aircraft, even at the turn points.
     const at=(from,to,base,cap,code,ink)=>{
       const left=x(to),right=x(from),ty=(y(base)+y(cap))/2;
       const tx=Math.abs(ty-py)>23?(left+right)/2:px-left>right-px?left+12:right-12;
-      if(Math.abs(tx-px)<36&&Math.abs(ty-py)<17)return;
+      if(Math.abs(ty-py)<19&&(Math.abs(tx-px)<39||next&&Math.abs(tx-x(next.at))<18))return;
       R(g,tx-9,ty-8,18,16,{rx:3,fill:sky});
       label(tx,ty,code,ink,13,700);
     };
@@ -129,7 +140,13 @@ export function mount(host,{draft={}}={}){
     const scale=small ? .08 : .092;
     const plane=sidePlane(g,{stroke:gold,w:12,fill:"#161c24"});
     plane.setAttribute("transform",`translate(${px} ${py}) scale(-${scale} ${scale})`);
-    C(g,px,py,2.8,{stroke:gold,sw:1.4,fill:"#121924"});
+    if(next){
+      // When the symbol straddles a boundary, mark the exact crossing
+      // over the symbol so a close arrival still has a visible target.
+      const limit=x(next.at);
+      C(g,limit,py,5,{sw:1.5,stroke:gold,fill:"#211c12"});
+    }
+    C(g,px,py,3.3,{stroke:"#121924",sw:1.45,fill:gold});
     P(g,`M${px} ${bottom+16}l-5 -7h10Z`,{fill:gold,stroke:gold});
     const position=nm+" NM out · "+fm(ft)+" ft MSL";
     let detail;

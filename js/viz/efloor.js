@@ -2,7 +2,7 @@
 // The boundary exception in §91.155(e) is for weather minima only.
 import { h, s } from "../core/util.js?v=c7741bf882";
 import { frame, chips, slider } from "./base.js?v=c7741bf882";
-import { aircraft, overhead } from "./drafting.js?v=c7741bf882";
+import { aircraft, overhead, pine, hangar, halo } from "./drafting.js?v=c7741bf882";
 import { river, road, town } from "./map-ink.js?v=c7741bf882";
 import { group, line, many } from "./plot.js?v=c7741bf882";
 
@@ -46,7 +46,7 @@ export function mount(host) {
     const x=east?W*.70:W*.30, py=y(agl);
     chart.replaceChildren();
     chart.setAttribute("viewBox",`0 0 ${W} ${H}`);
-    chart.setAttribute("aria-label",position+" The chart band fades east. Class E starts at 5,200 ft MSL in the west and 4,700 ft MSL in the east. Flat terrain at 4,000 ft MSL.");
+    chart.setAttribute("aria-label",position+" The hollow ring marks the other side at the same altitude."+" The chart band fades east. Class E starts at 5,200 ft MSL in the west and 4,700 ft MSL in the east. Flat terrain at 4,000 ft MSL.");
     const path=(d,stroke,fill="none",w=1,dash="")=>s("path",{d,stroke,fill,"stroke-width":w,"stroke-dasharray":dash},chart);
     const label=(xx,yy,text,color,anchor="middle",size=13) => {
       s("text",{x:xx,y:yy,fill:color,"text-anchor":anchor,"font-size":size,
@@ -70,20 +70,29 @@ export function mount(host) {
     s("rect",{y:base,width:W,height:30,fill:"#243232"},chart);
     for(let i=0;i<=W+30;i+=16) path(`M${i} ${base}l-25 30`,"#a0c7ab1c");
     path(`M0 ${base}H${W}`,"#9eac9e");
-    label(mid,base+20,"Ground 4,000 ft MSL",light);
+    label(mid,base+20,"Ground 4,000 ft MSL",light,"middle",14);
     const span=Math.min(127,W*.21), back=x-span*.53,front=x+span*.53;
-    path(`M${Math.max(back-28,east?mid+3:W*.18)} ${py}H${back}M${front} ${py}H${Math.min(front+28,east?W*.82:mid-3)}`,amber,"none",1.5,"4 3");
+    // The hollow ring marks the other side at the same altitude. The
+    // vertical bracket measures to the local floor on the active side.
+    const other=W-x, measure=east?mid+12:mid-12, floorY=y(east?700:1200);
+    path(`M${east?other:front} ${py}H${east?back:other}`,amber,"none",1.5,"4 3");
+    path(`M${measure-4} ${floorY}h8M${measure} ${floorY}V${py}m-4 0h8`,amber,"none",1.75);
+    s("circle",{cx:other,cy:py,r:5,fill:"#122131",stroke:amber,"stroke-width":1.7},chart);
     path(`M${x} ${strip}V${py-span/6-3}`,"#ffc45b80","none",1.25,"3 4");
     // One position in both views. The crisp edge is at the step. The soft
     // side of the band faces the lower Class E floor.
     s("rect",{width:W,height:strip,fill:"#101f2a"},chart);
     chart.insertAdjacentHTML("beforeend",aircraft(x,py,span)+
+      many(Math.floor(W/23),j=>pine(26+j*21,base,.3+(13*j%8)/19,"#4e6d78","#0e2833"))+
+      hangar(mid+21,base,.64)+hangar(mid+43,base,.42)+
+      (night?many(6,j=>halo(mid+21+j*6,base-1,4,"#ffc569")):"")+
       group(road("M-208 61L-125 27 -65 27 -2 51 92 40 168 -4",1)+
         river("M-65 0Q-71 22 -48 31T-35 52Q-52 65 -29 71",3)+
         town(-124,28,.53,-4)+town(117,29,.52,-12)+town(198,32,.48),mid,0)+
       many(20,j=>line(mid+1+j*1.55,0,mid+1+j*1.55,strip,`rgba(230,83,159,${.83*(1-j/20)**1.5})`,1.9))+
       line(0,strip,W,strip,"#738498",1.2)+
       line(W*.09,43,W*.91,43,"#0a1727",3.8)+line(W*.09,43,W*.91,43,amber,1.6)+
+      `<circle cx="${other}" cy="43" r="5" stroke="${amber}" fill="#122131" stroke-width="1.7"/>`+
       overhead(x,43,47,90));
     path(`M${W*.91-7} 38l7 5 -7 5`,amber,"none",2);
     for(const [xx,word,c] of [[.25,"WEST",east?blue:amber],[.75,"EAST",east?amber:blue]]){
