@@ -744,7 +744,7 @@ const charts = {
   leg: lateLeg,
   route: routeOptions,
 
-  ceiling(i) {
+  ceiling(i,_,reveal) {
     // Each visible eighth occupies the same position in both observations.
     const vv=i===2,k=i===0?4:5;
     const pane=at(0,10,0,.84,ridges(126,51))+line("M0 116H300",dim)+
@@ -760,9 +760,15 @@ const charts = {
       line("M8 70H292",cyan,1.2,"4 3")+
       times(8,j=>rect(26+j*14,14,11,10,[0,2,5,7,4].slice(0,k).includes(j)?cyan:navy,2,soft))+
       label(151,25,k+"/8",soft,13,"start")+label(258,26,i?"BKN018":"SCT018",gold,15);
-    return pane+sky+ground()+label(150,138,vv?"Vertical view · 300 ft":(i?"Broken":"Scattered")+" · 1,800 ft AGL",pale);
+    const detail=vv?
+      line("M150 56V26",bg,1.45,"3 3")+rect(86,6,128,24,bg,4,dim)+label(150,23,"Top unknown",ink,13):
+      line("M79 10H96V28H79Z",gold,1.7)+
+      (i?line("M87 29L165 50",gold,1.25)+line("M150 71H187",gold,2.2):"");
+    return pane+sky+(reveal?detail:"")+ground()+
+      label(150,138,reveal?(vv?"Ceiling · 300 ft":i?"Ceiling · 1,800 ft":"No ceiling reported"):
+        vv?"Vertical view · 300 ft":(i?"Broken":"Scattered")+" · 1,800 ft AGL",pale);
   },
-  visibility(i) {
+  visibility(i,_,reveal) {
     if(!i){
       const sector=(j,long)=>{
         const r=long?53:26.5,a=Math.PI/4;
@@ -772,7 +778,9 @@ const charts = {
       return grid()+dot(74,72,53,"none",dim,1)+times(8,j=>sector(j,![0,3,4].includes(j)))+
         dot(74,72,26.5,"none",soft,.75)+dot(74,72,4,ink,bg)+
         rect(149,23,143,39,bg,5,dim)+label(220,48,"1 SM · 5 sectors",cyan,13)+
-        rect(149,74,143,39,bg,5,dim)+label(220,99,"½ SM · 3 sectors",gold,13);
+        rect(149,74,143,39,bg,5,dim)+label(220,99,"½ SM · 3 sectors",gold,13)+
+        (reveal?[1,2,5,6,7].map(n=>at(74,72,n*45,1,line("M2 -59A59 59 0 0 1 40 -43.4",cyan,3.4))).join("")+
+          label(220,137,"Prevailing 1 SM",cyan,13.7):"");
     }
     if(i===1){
       const fog=`<defs><linearGradient id="rvr-fog" x2="0" y2="1">
@@ -792,21 +800,26 @@ const charts = {
         })+
         rect(0,0,300,148,"url(#rvr-fog)",0)+
         line("M76 138L136 93M72 133L80 143M132 88L140 98",gold,1.8)+
-        rect(67,10,166,30,bg,6,dim)+label(150,31,"R27/2400FT",pale,16);
+        rect(67,10,166,30,bg,6,dim)+label(150,31,"R27/2400FT",pale,16)+
+        (reveal?line("M102 118L79 99V82",gold,1.5)+dot(102,118,3,gold,bg)+
+          rect(16,56,126,26,bg,4,dim)+label(79,74,"RVR 2,400 ft",gold,13.2):"");
     }
     return horizon()+at(0,14,0,.84,ridges(132,31))+
       solid("M2 110L41 104 69 109 143 102 202 112 249 95 299 109V144H0Z","#1d3744")+
       line("M5 138L107 115 189 110 299 131M28 108L155 142M90 111L193 142M26 126L133 109",dim,.85)+
       pathOfRain()+
-      aircraft(62,67,68,0,true)+arrow(99,66,219,66,gold,1.9)+
-      line("M57 82V120",soft,1,"4 3")+dot(57,119,3,ink)+label(132,43,"Forward",pale,13);
+      aircraft(62,67,68,0,true)+arrow(99,64,219,64,gold,1.9)+
+      line("M57 82V120",soft,1,"4 3")+dot(57,119,3,ink)+
+      (reveal?line("M71 64H218",gold,1.2)+dot(71,64,3,gold,bg)+
+        line("M71 58V50M218 58V50M71 54H218",pale,1.5)+
+        rect(63,22,170,24,bg,4,dim)+label(148,39,"Flight visibility",pale,13):label(132,43,"Forward",pale,13));
     function pathOfRain(){
       return solid("M183 0H300V122L154 121Z","#6482a044")+
         times(25,j=>line(`M${200+j*5} 27l-30 ${69+j%7*5}`,"#b7d9fe4b",1.5,"5 3"))+
         solid("M179 0H301V39Q277 48 239 38Q190 41 179 27Q173 18 179 0Z","#324963",soft,.9);
     }
   },
-  advisory(i) {
+  advisory(i,_,reveal) {
     // Identical geography and waypoint in every view. Do not invent
     // an intermediate outline for the proposed crossing time.
     const east="M88 67L130 30L194 33L224 52L204 98L157 113L106 94Z";
@@ -831,10 +844,16 @@ const charts = {
       rect(i?106:40,48,38,21,bg,4,risk)+label(i?125:59,63,i?"18Z":"15Z",risk,13)+
       rect(0,0,300,23,bg,0)+label(9,16,"TANGO",risk,13,"start")+
       label(292,16,"5,000–12,000 ft MSL",ink,13,"end")+
-      rect(0,122,300,26,bg,0)+label(8,139,"MOD TURB",risk,13,"start")+
-      label(292,139,"Route · 6,500 ft",gold,13,"end");
+      rect(0,122,300,26,bg,0)+
+      (reveal?
+        dot(162,74,15,"none",i?risk:cyan,1.8)+
+        rect(208,90,86,23,bg,4,dim)+label(251,106,"6,500 ft",gold,12.6)+
+        line("M43 124H253",soft,1.3)+dot(43,124,2.5,i===0?risk:soft)+dot(253,124,2.5,i?risk:soft)+
+        dot(183,124,3.5,gold,bg)+label(43,142,"15Z",i===0?risk:soft,13.4)+
+        label(253,142,"18Z",i?risk:soft,13.4)+label(183,142,"17Z",gold,13.4):
+        label(8,139,"MOD TURB",risk,13,"start")+label(292,139,"Route · 6,500 ft",gold,13,"end"));
   },
-  forecast(i) {
+  forecast(i,_,reveal) {
     // One field, one time axis. A point observation gets its own mark so
     // the student can tell it apart from the two-hour forecast interval.
     const event=i===2, x=[61,150,105][i];
@@ -851,7 +870,12 @@ const charts = {
       rect(16,81,268,10,navy,2,dim)+rect(105,81,89,10,"#5e3827",1,risk)+
       times(7,n=>line(`M${16+44.5*n} 78v16`,soft,1.2)+label(16+n*44.5,112,(15+n)+"Z",soft,12))+
       (event?dot(x,86,4.3,cyan,bg,1.3):arrow(x,74,x,96,gold))+
-      label(150,136,["Departure · 16Z","Planned return · 18Z","Observed · 17Z"][i],event?cyan:ink,14);
+      (reveal?
+        (i===1?rect(27,35,246,23,bg,4,dim)+label(150,51,"Limits · 5 SM and 3,000 ft",soft,12.6):
+          line("M150 56V79",risk,1.8)+rect(105,34,89,23,bg,4,dim)+label(150,50,"Return",risk,13))+
+        rect(134.5,98,31,19,"none",4,risk)+
+        label(150,136,["18Z inside TEMPO","2 SM and 800 ft possible","17Z observed at home"][i],event?cyan:risk,13.5):
+        label(150,136,["Departure · 16Z","Planned return · 18Z","Observed · 17Z"][i],event?cyan:ink,14));
   },
   entry(i,_,reveal) {
     const d=i<2, charlie=i===2, color=charlie?"#ed91d2":"#7fbfff";
@@ -1245,30 +1269,34 @@ const charts = {
           dot(start,y,8,"none",gold,1.5)):
         overhead(78,114,60,90));
   },
-  tempo(i) {
+  tempo(i,_,reveal) {
     // UTC, one continuous scale across midnight. Hatching denotes a
     // fluctuation window. Solid fill denotes the new prevailing forecast.
     const updated=i===2, eta=i?235:150;
     return rect(5,5,290,35,bg,5,dim)+
       (updated?label(150,27,"FM130200 12006KT 2SM BR OVC014",ink,13.4):
         label(150,27,"TEMPO 1223/1302 3SM BR BKN009",ink,13.4))+
+      (reveal?line(updated?"M166 32H191":i?"M32 32H155":"M218 32H267",i===1?gold:risk,2.1):"")+
       rect(22.5,70,255,25,"#213953",1)+
       rect(65,70,127.5,25,updated?"#383440":"#4d302d",0)+
       times(13,k=>line(`M${65+9.5*k} 95l13 -25`,updated?dim:"#a3654f",1.1))+
       line("M65 64V96M192.5 64V96",updated?soft:risk,1.5)+
       (updated?rect(193,70,84.5,25,"#82402f",0)+line("M192.5 62V96",risk,1.8)+
-        label(198,59,"FM",risk,12.5,"start"):label(73,59,"TEMPO",risk,12.5,"start"))+
+        label(190,59,"FM",risk,12.5,"end"):label(73,59,"TEMPO",risk,12.5,"start"))+
       line("M107.5 64V99",cyan,1.4,"3 2")+
+      (reveal?rect(eta-18,63,36,34,"none",4,i===1?gold:risk):"")+
       overhead(eta,82,44,90)+
       times(7,n=>{
         const x=22.5+42.5*n,c=n===2?cyan:x===eta?gold:soft;
         return line(`M${x} 97v6`,c,1.4)+label(x,117,["22","23","00","01","02","03","04"][n]+"Z",c,13);
       })+
       label(eta,59,i?"0300Z":"0100Z",gold,13.5)+
-      line("M22.5 125V130H40M90 130H105V125M110 125V130H165M220 130H277.5V125",dim)+
-      label(64,136,"12th",ink,12.5)+label(192.5,136,"13th",ink,12.5);
+      (reveal?
+        label(150,140,updated?"13th · 2 SM vs 3 SM minimum":i?"13th · Need prevailing group":"13th · 900 ft vs 1,000 ft minimum",i===1?gold:risk,12.9):
+        line("M22.5 125V130H40M90 130H105V125M110 125V130H165M220 130H277.5V125",dim)+
+        label(64,136,"12th",ink,12.5)+label(192.5,136,"13th",ink,12.5));
   },
-  valley(i) {
+  valley(i,_,reveal) {
     // One profile for both stops. A vertical unit represents 1/.034 ft.
     const base=39, y=ft=>base+(4500-ft)*.034, pathY=y(3800);
     const mark=i?218:65, groundY=y(i?3600:1800), post=mark+30;
@@ -1282,7 +1310,8 @@ const charts = {
       times(6,n=>pine(268+5*n,85+n*2,.25+(n%3)*.1))+
       line(crest,"#88bdbc",1.3)+
       layer(0,base,300,34)+
-      rect(64,8,172,22,bg,5)+label(150,23.5,"Cloud base 4,500 ft",ink,13)+
+      (reveal?rect(88,8,124,23,bg,4)+label(150,24,"Base 4,500 ft",ink,13):
+        rect(64,8,172,22,bg,5)+label(150,23.5,"Cloud base 4,500 ft",ink,13))+
       rect(mark-23,base,46,groundY-base,"#ffbb4d17",0)+
       line(`M0 ${pathY}H300`,gold,1.25,"5 4")+
       rect(97,pathY-10,90,20,bg,4,"#745f41")+label(142,pathY+4.5,"3,800 ft",gold,13.5)+
@@ -1294,7 +1323,12 @@ const charts = {
         const c=i===j?gold:soft, y=j?103:111;
         return rect(x-42,y-15,84,21,bg,5,i===j?c:dim)+label(x,y, j?"3,600 ft":"1,800 ft",c,13);
       }).join("")+
-      label(291,141,"ft MSL",soft,11.8,"end");
+      (reveal?
+        line(`M${post} 48H${i?270:31}`,cyan,.9)+
+        rect(i?217:3,9,80,23,bg,4,dim)+label(i?257:43,25,"700 ft",cyan,13)+
+        line(i?"M269 48V33":"M31 48V33",cyan,.9)+
+        rect(i?38:93,122,144,23,bg,4,dim)+label(i?110:165,138,i?"200 ft AGL":"2,000 ft AGL",i?risk:gold,13.6):
+        label(291,141,"ft MSL",soft,11.8,"end"));
   },
   airVsGround(i,{cas,tas,gs,pa,oat,slowing,headwind}) {
     // 3 units per kt on the tape. The TAS and GS arrows use a separate
@@ -1323,7 +1357,7 @@ const charts = {
       (headwind?line(`M${x(gs)+2} 132H${x(tas)}`,soft,1.3,"2 2"):"");
   },
   lighting: runwayOutage,
-  windLayer(i) {
+  windLayer(i,_,reveal) {
     // Both arrows are drawn on the right. Their lengths use 3 SVG
     // units per knot. Only the two endpoint winds are known from the TAF.
     const airport=at(0,0,0,5/6,ridges(143,19))+
@@ -1342,7 +1376,8 @@ const charts = {
       line("M132 58C132 95 125 100 100 102M168 58C168 95 175 100 200 102",gold,2.4)+
       arrow(102,102,45,102,gold,2.4)+arrow(198,102,255,102,gold,2.4)+
       line("M150 46V113",bg,7)+arrow(150,46,150,112,risk,3.5)+
-      label(150,139,"Spreading outflow",gold);
+      (reveal?line("M48 96V79H86M252 96V79H214",gold,1.3)+
+        label(150,139,"Shear without a WS group",risk):label(150,139,"Spreading outflow",gold));
     return airport+label(150,16,"FLIGHT TOWARD 090° TRUE",ink,13)+
       rect(6,25,288,29,"#362b1d88",5,"#554433")+
       label(13,45,i?"WS010/27035KT":"WS015/09040KT",gold,14,"start")+
@@ -1350,8 +1385,10 @@ const charts = {
       line(i?"M98 91.2L151 83M254 68L285 61":"M14 64L39 67M139 80L284 99",soft,1.4,"5 4")+
       aircraft(i?202:88,76,91,i?9:1)+
       rect(6,94,92,22,bg,4)+label(13,110,"09006KT",cyan,14,"start")+
-      line("M229 107H205",bg,7)+arrow(226,107,208,107,cyan,3)+
-      label(150,139,"Surface wind",cyan);
+      at(i?162:277,107,0,1,line("M3 0H-21",bg,7)+arrow(0,0,-18,0,cyan,3))+
+      (reveal?line(i?"M144 111v6m0 -3H267v-6M267 117v-8":"M157 111v6m0 -3H259v-6M259 117v-8",gold,1.65)+
+        line(i?"M267 44V108":"M157 44V108",gold,1,"3 3")+
+        label(150,139,i?"41 kt · wind reverses":"34 kt less headwind",gold,13):label(150,139,"Surface wind",cyan));
   },
   reverse(i,_,reveal) {
     // Compare the same pavement in the same orientation. Only the departure
