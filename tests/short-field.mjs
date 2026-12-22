@@ -58,6 +58,12 @@ await diagramTest(async({p,width,open,press,fit})=>{
     await fit(f);
     assert.ok(await f.evaluate(e=>e.querySelector(".pf-math").scrollWidth<=e.clientWidth));
     assert.ok(await f.locator("svg.full").evaluate(svg=>{
+      const plane=svg.querySelector("image");
+      const {x,y,width,height}=plane.getBBox();
+      const tire=new DOMPoint(x+width*.361,y+height*.95).matrixTransform(plane.getScreenCTM());
+      const mark=plane.parentElement.parentElement.previousElementSibling;
+      const ref=new DOMPoint(mark.cx.baseVal.value,mark.cy.baseVal.value).matrixTransform(mark.getScreenCTM());
+      if(Math.hypot(tire.x-ref.x,tire.y-ref.y)>1)return false;
       const b=svg.lastElementChild.getBBox();
       return b.x>=0&&b.x+b.width<=360&&b.y>=0&&b.y+b.height<=202;
     }),"distance profile fits at "+width);

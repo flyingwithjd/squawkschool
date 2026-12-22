@@ -1,6 +1,7 @@
 // Shared drawing vocabulary for ground school and the flight exhibits.
-// The still Skyhawk views are the same transparent linework as the checklists.
+// The Skyhawk drawings share proportions and wheel locations with the checklists.
 import { dim,ink,blue,gold,bg,muted,line,path,dot,group,box,rad,label,many,poly } from "./plot.js?v=c7741bf882";
+const profile = new URL("../../assets/skyhawk-profile.svg",import.meta.url).href;
 const small = new URL("../../assets/skyhawk-small.png",import.meta.url).href;
 const plan = new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;
 const side = new URL("../../assets/skyhawk-side.png",import.meta.url).href;
@@ -19,10 +20,10 @@ export const controlTower=(x,y,z=1)=>group(
   path("M289 54L291 70 M301 54V70M313 54L311 70M271 72H329M298 48V27M307 48V39M292 33H305",dim,.9)+
   dot(298,27,1.3,"#728daa"),x-300*z,y-145*z,0,z);
 export const flip = art=>`<g transform="scale(-1 1)">${art}</g>`;
-// The compact side drawing has the same contact points and heavier lines.
-// At diagram scale the fine full-size strokes can vanish on resampling.
+// Keep the same tire contact points at every scale. At thumbnail size switch
+// to a solid cabin and simplify the wireframe so the airplane stays legible.
 export const aircraft=(x,y,w=72,pitch=0,right=true)=>group(
-  `<image href="${w>240?side:small}" x="${-w*.5}" y="${-w/6}" width="${w}" height="${w/3}" transform="scale(${right?-1:1} 1)"/>`,x,y,-pitch);
+  `<image href="${w<=95?profile:w>240?side:small}" x="${-w*.5}" y="${-w/6}" width="${w}" height="${w/3}" transform="scale(${right?-1:1} 1)"/>`,x,y,-pitch);
 // Place by pavement height. In both side views the two contact points
 // sit 0.15 widths below center, 0.139 and 0.32 widths toward the nose.
 export function onRamp(x,ground,w,right=true,chocks=false){

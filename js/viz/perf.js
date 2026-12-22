@@ -82,6 +82,8 @@ function profile({mode,wind,rwy,grass,flapsUp},{roll,total,margin},held){
   const x=ft=>zero+280*ft/scale;
   const end=x(total),limit=x(rwy),a=take?zero:x(total-roll),b=take?x(roll):end;
   const marker=take?end:zero;
+  // Rotate the profile about the main tire at the 50 ft reference point.
+  const span=take?66:60, plane=aircraft(-.139*span,-.15*span,span);
   const color=margin<0?red:blue;
   const ruler=scale===5000?5:4;
   const arrowHalf=wind?(12+Math.min(30,Math.abs(wind))*.97)*Math.sign(wind):0;
@@ -102,7 +104,7 @@ function profile({mode,wind,rwy,grass,flapsUp},{roll,total,margin},held){
     (b>limit?line(Math.max(a,limit),y,b,y,red,4,"5 3"):"")+
     dot(a,y,3.4,a>limit?red:gold)+dot(b,y,3.4,b>limit?red:gold)+
     (end>limit?line(limit,y+12,end,y+12,red,3,"4 3"):"")+
-    aircraft(marker,top-11,66,take?9:-2,true)+dot(marker,top,3,blue)+
+    dot(marker,top,2.8,blue)+group(plane,marker,top,take?-9:2)+
     label(marker+(marker>180?-42:42),top-7,take?"50 ft":flapsUp?"50 ft · 70 KIAS":"50 ft · 61 KIAS",blue,marker>180?"end":"start",14)+
     line(zero,160,end,160,color,2)+
     path(`M${zero} 155v10M${end} 155v10`,color,1.5)+

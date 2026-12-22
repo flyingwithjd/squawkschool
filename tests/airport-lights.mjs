@@ -18,6 +18,14 @@ await diagramTest(async({open,press,fit})=>{
   for(const [a,count] of [[2,0],[2.65,1],[3,2],[3.25,3],[4.2,4],[3.05,2]]){
     await angle.fill(String(a));
     await stable();
+    assert.ok(await fig.locator(".lt-section-plane").evaluate(side=>{
+      const image=side.querySelector("image"),eye=side.querySelector("circle");
+      const point=(node,x,y)=>new DOMPoint(x,y).matrixTransform(node.getScreenCTM());
+      const {x,y,width,height}=image.getBBox();
+      const seat=point(image,x+width/3,y+.4*height);
+      const light=point(eye,eye.cx.baseVal.value,eye.cy.baseVal.value);
+      return Math.hypot(light.x-seat.x,light.y-seat.y)<1;
+    }),"The gold eye follows the front window");
     assert.deepEqual(await lamps(".lt-guide"),Array.from({length:4},(_,i)=>i<count?"white":"red"));
     assert.equal(await fig.locator(".lt-key b").textContent(),count+" white · "+(4-count)+" red");
   }

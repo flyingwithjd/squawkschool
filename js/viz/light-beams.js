@@ -24,10 +24,12 @@ export function beamSection(papi,units){
     from.map(([x,h],i)=>line(48,h,x,108,i===0?"#e9908a":i===from.length-1?pale:dim,1.15)).join("")+
     line(48,12,48,107,dim,1,"2 5")+
     label(345,18,"Side view · height expanded",ink,"end",13)+
-    label(13,125,"Eye height",dim,"start",14)+
+    box(4,111,111,21,"#0b1522","none",3)+dot(14,121,3.2,"#ffca55")+
+    label(24,126,"Eye height",ink,"start",14)+
     (papi?label(286,126,"PAPI",ink,"middle",13):
       label(249,126,"Near",ink,"middle",13)+label(318,126,"Far",ink,"middle",13));
-  return baseline+`<g class="lt-section-plane">${aircraft(42,0,76,0)+dot(48,0,3,"#ffca55","#0a101b",1.2)}</g><g class="lt-section-units"/>`;
+  // Put the beam reference at the front window of the side profile.
+  return baseline+`<g class="lt-section-plane">${aircraft(36,2.4,72)+dot(48,0,3.5,"#ffca55","#0a101b",1.1)}</g><g class="lt-section-units"/>`;
 }
 
 export function placeEye(panel,papi,value,colors){

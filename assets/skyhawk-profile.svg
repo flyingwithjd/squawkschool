@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" width="300" height="100" fill="#324e69" stroke="#c5daed" stroke-width="4" stroke-linejoin="round">
+  <!-- Same wheel stations as the larger side drawing. Ground is y=95. -->
+  <path d="M54 86V63M108 86l13-20" stroke-width="5"/>
+  <path d="M22 25v57" stroke-width="5" stroke-linecap="round"/>
+  <path d="M226 44l45-37h12l4 37" fill="#355879"/>
+  <path d="M253 22h32" stroke="#ffc15f" stroke-width="6"/>
+  <path d="M24 49q4-6 33-6l25-13 49-1 24 13 132 2v5L151 68q-14 5-34 5H65L34 65q-10-3-10-9Z"/>
+  <path d="M67 48l17-14h27l-1 16H68ZM117 34h11l17 12-28 4Z" fill="#0a1727" stroke="#8eaece" stroke-width="2"/>
+  <path d="M30 54l116 1 102-8-97 14H76Z" fill="#93b3ce" stroke="none"/>
+  <path d="M80 70l13-41" stroke-width="4.5"/>
+  <path d="M79 28q1-6 12-6l31-1 17 6L81 31Z" fill="#9ebfda" stroke="#e1edf9" stroke-width="3"/>
+  <path d="M242 42l47-4v5l-47 2Z" fill="#91b2cc" stroke-width="3"/>
+  <path d="M11 54l12-6v11Z" fill="#ffc15f" stroke="#ffc15f" stroke-width="3"/>
+  <g fill="#081422" stroke-width="3.8">
+    <circle cx="54" cy="85" r="8.1"/>
+    <circle cx="108.3" cy="83" r="10.1"/>
+  </g>
+  <path d="M54 85h.01M108.3 83h.01" stroke-linecap="round" stroke="#a1b8ce" stroke-width="6"/>
+</svg>
