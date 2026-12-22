@@ -7,6 +7,7 @@ import { planeStage } from "./planestage.js?v=c7741bf882";
 import { rich } from "../core/rich.js?v=c7741bf882";
 import { h, reduced } from "../core/util.js?v=c7741bf882";
 import { closeUp } from "./inspection-art.js?v=c7741bf882";
+import { wheelInspection, XM, WZ } from "./main-wheel.js?v=c7741bf882";
 import { tirePosition } from "./wheel-detail.js?v=c7741bf882";
 const A = "AFH 2";
 export const STATIONS = [
@@ -43,12 +44,12 @@ export const STATIONS = [
       { art: "secured", t: "Filler cap and vent",
         d: "The tank holds the planned quantity, the cap locks and seals, and the vent is clear.", bad: false,
         why: "These checks look good. They cannot rule out water or sediment. Sample every drain the checklist specifies.", p: [-.069,7.14,4.72] } ] },
-  { k: "gear", t: "Main gear", view: {tg:[-.9,1.88,-3.02], az:-46, el:7, d:14}, hl: ["gear"], check: "Check the whole tire, the brake disc, pads, lines and gear attachment. Use a light inside the wheel fairing. Ask your instructor how to reposition the airplane safely to inspect the hidden tread.",
+  { k: "gear", t: "Main gear", view: {tg:[XM,.925,WZ], az:-121, el:6, d:4.45}, hl: [], check: "Check the whole tire, the brake disc, pads, lines and gear attachment. Use a light inside the wheel fairing. Ask your instructor how to reposition the airplane safely to inspect the hidden tread.",
     f: [
       { art: "cords", t: "Tire tread",
         d: "A patch of rubber has worn through to the fabric cords.", bad: true,
         why: "Exposed cords mean the tire is damaged. Get maintenance help before moving the airplane.", p: [-1.21, 0.70, -4.1] },
-      { art: "gear", t: "Behind the wheel",
+      { art: "gear", view:{tg:[XM,.92,WZ],az:124,el:4,d:3.88}, t: "Behind the wheel",
         d: "A drop of red fluid hangs from the brake line fitting.", bad: true,
         why: "A leak can reduce braking on one side. That can cost you directional control as well as stopping distance. Resolve it before taxi.", p: [-1.26, 0.95, -3.87] },
       { art: "even", t: "The hidden patch",
@@ -107,13 +108,23 @@ export function mount(host, {resume, onProgress, teaching, focus, onFinding} = {
   }
   else F.ctrl.append(card);
   // Keep the location on the aircraft as the camera moves between stations.
-  const place = () => { const f = STATIONS[si].f[fi]; const q = S.project(f.p); mark.style.transform = `translate(${q.x - 14}px, ${q.y - 14}px)`; mark.style.opacity = q.z < 1 && q.y>Number(F.stage.dataset.band)+14 ? 1 : 0; };
+  let wheel;
+  const place = () => {
+    const s=STATIONS[si];
+    const q=S.project(s.k==="gear" ? wheel.point() : s.f[fi].p);
+    mark.style.transform=`translate(${q.x-14}px, ${q.y-14}px)`;
+    mark.style.opacity=q.z<1 && q.y>Number(F.stage.dataset.band)+14 ? 1 : 0;
+  };
   S.animate(place, { idle: true });
   let view;
   function show(restoring = false) {
     cancelAnimationFrame(frameId);
     const s = STATIONS[si], f = s.f[fi];
     onFinding?.(f.art);
+    if(s.k==="gear"){
+      wheel??=wheelInspection(S);
+      wheel.show(f.art);
+    }else wheel?.show(null);
     const target=f.view || s.view;
     if(target!==view) S.setView(target,restoring ? 1 : 900);
     view=target;
@@ -132,7 +143,8 @@ export function mount(host, {resume, onProgress, teaching, focus, onFinding} = {
     bGround.hidden=bOk.hidden=hidden;
     if(tire){
       const svg=ft.querySelector("svg");
-      const position=tirePosition(svg);
+      const rotate=tirePosition(svg);
+      const position=t=>{rotate(t);wheel.turn(t);};
       position(hidden?0:1);
       if(hidden){
         const alt=svg.getAttribute("aria-label");
@@ -189,7 +201,7 @@ export function mount(host, {resume, onProgress, teaching, focus, onFinding} = {
     const s = STATIONS[i];
     F.root.dataset.reading = ["rwing","lwing"].includes(s.k) ? "fuel" : s.k;
     S.highlight(s.hl);
-    F.caption(`Station ${i + 1} of 6`, s.t);
+    F.caption(`Station ${i + 1} of 6`, s.k==="gear" ? "Left main · Fairing hidden" : s.t);
     F.explain(`${rich(s.check)} <span class="src">AFH 2 · your POH</span>`);
     show(restoring);
     if (!restoring) remember();

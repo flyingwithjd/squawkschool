@@ -117,10 +117,22 @@ await diagramTest(async ({p, width, open, press, fit})=>{
     if(width<690)assert.ok(bottom<=(await root.locator(".stage").boundingBox()).y);
   }
   await firstScreen(walk);
+  // Check the tracked point on the aircraft as well as the SVG above.
+  const point=async()=>{
+    await stage.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+    await p.waitForTimeout(process.env.MOTION?1050:160);
+    return stage.evaluate(el=>{
+      const b=el.querySelector(".wk-mark").getBoundingClientRect(),a=el.getBoundingClientRect();
+      return {x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2};
+    });
+  };
+  const start=await point();
   const before=await stored();
   await walk.locator(".wk-roll").press("Enter");
   await buttons.first().waitFor();
   assert.ok(await buttons.first().evaluate(el=>el===document.activeElement));
+  const finish=await point();
+  assert.ok(finish.x>start.x+12&&finish.y<start.y-12,"Aircraft tread did not follow the quarter turn at "+width);
   await press(buttons.first());
   await press(buttons.last());
   assert.match(await walk.locator(".inspection-art").getAttribute("aria-label"),/fluid/);
