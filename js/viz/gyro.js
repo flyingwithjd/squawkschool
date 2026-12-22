@@ -74,9 +74,9 @@ function rigidity(bank){
     tailView(294,131,bank,.34)+
     tile(294,208,"BANK",bank?Math.abs(bank)+"° "+(bank>0?"right":"left"):"Level",gold);
 }
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const {F,draw}=weatherWindow(host,"gyro-lab","Gyroscope",250,"PHAK 8");
-  let mode=draft.mode??"pre", index=draft.index??0,cw=draft.cw??true;
+  let mode=draft.mode??initial?.mode??"pre", index=draft.index??0,cw=draft.cw??true;
   const ring=chips(F.stage,hours,hours[index],k=>{index=hours.indexOf(k);render();},{label:"Push the rim into the page"});
   ring.el.classList.add("rim-points");
   [...ring.el.children].forEach((btn,i)=>{

@@ -50,10 +50,10 @@ function view(t,fast,down,{real,reading,altitude}){
     aircraft(px(t),py(altitude),65,real*.009)+dot(px(t),py(altitude),2.7,gold,shadow)+
     box(101,257,121,20,shadow,edge,4)+label(161,271,`${Math.round(Math.abs(altitude))} ft ${down?"lost":"gained"}`,ink,"middle",13);
 }
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const {F,draw,svg}=weatherWindow(host,"rate-lag","Vertical speed",285,"PHAK 8");
   let fast=draft.fast??false, down=draft.down??false;
-  const seconds=slider(F.ctrl,{label:"Seconds",min:0,max:finish,step:1,value:draft.seconds??2,fmt:v=>v+" s",oninput:render});
+  const seconds=slider(F.ctrl,{label:"Seconds",min:0,max:finish,step:1,value:draft.seconds??initial?.seconds??2,fmt:v=>v+" s",oninput:render});
   chips(F.ctrl,[["up","Climb"],["down","Descent"]],down?"down":"up",k=>{down=k==="down";render();},{label:"Before leveling off"});
   chips(F.ctrl,[["vsi","VSI"],["ivsi","Instantaneous VSI"]],fast?"ivsi":"vsi",v=>{fast=v==="ivsi";render();},{label:"Instrument"});
   function render(){

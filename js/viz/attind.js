@@ -30,9 +30,9 @@ function compare(pitch,bank){
     line(0,243,360,243,edge)+label(10,267,"BANK",dim,"start",14)+label(165,268,roll(bank),ink,"end",18)+
     line(180,250,180,272,edge)+label(194,267,"PITCH",dim,"start",14)+label(348,268,nose(pitch),ink,"end",18);
 }
-function attitude(host,draft){
+function attitude(host,draft,initial){
   const {F,draw,svg}=weatherWindow(host,"attitude-lab","Attitude indicator",282,"PHAK 8");
-  const b=slider(F.ctrl,{label:"Bank",min:-60,max:60,step:5,value:draft.bank??0,fmt:roll,oninput:render});
+  const b=slider(F.ctrl,{label:"Bank",min:-60,max:60,step:5,value:draft.bank??initial?.bank??0,fmt:roll,oninput:render});
   const p=slider(F.ctrl,{label:"Pitch",min:-15,max:15,step:5,value:draft.pitch??0,fmt:nose,oninput:render});
   const level=h("button",{class:"chip level",type:"button",onclick(){b.set(0,false);p.set(0,false);render();}},"Reset to level");
   F.ctrl.append(level);
@@ -106,6 +106,6 @@ function unusual(host,draft){
   render();
   return F;
 }
-export function mount(host,{mode,draft={}}={}){
-  return mode==="unusual"?unusual(host,draft):attitude(host,draft);
+export function mount(host,{mode,draft={},initial}={}){
+  return mode==="unusual"?unusual(host,draft):attitude(host,draft,initial);
 }

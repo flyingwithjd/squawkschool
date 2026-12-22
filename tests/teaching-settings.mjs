@@ -143,6 +143,17 @@ await diagramTest(async({p,press,fit})=>{
   assert.match(await stat.locator(".ps-gauges").innerText(),/90 kt/);
   await button(stat,"Below");
   assert.match(await stat.locator(".ps-profile").textContent(),/4,300 ft/);
+  const passenger=await visit("gl11/current",".currency",/Passengers/);
+  assert.match(await passenger.locator("h3").innerText(),/Still need night/);
+  await button(passenger,"Day trip");
+  assert.match(await passenger.locator("h3").innerText(),/Day requirement met/);
+  await visit("rg1/solo/2",".solo-route",/32 NM.*beyond 25/);
+  await visit("gl9/kinds",".landing-choice",/Forced landing on a runway/);
+  await visit("gl9/safety",".impact-energy",/75 mph.*2\.25/);
+  await visit("gl9/eft/2",".turn-cost",/64 seconds.*half circle/);
+  await visit("gl13/vsi",".rate-lag",/12 seconds. Actual \+10 fpm, VSI \+260 fpm/);
+  await visit("gl13/gyro",".gyro-lab",/20° right.*rotor axis stays vertical/);
+  await visit("gl13/aihi",".attitude-lab",/Bank 20° right/);
   const climb=await visit("gl13/block",".pitot-lesson");
   assert.equal(await climb.locator('[aria-label="Flight point"] .on').textContent(),"Climb");
   assert.equal(await climb.locator('[aria-label="Source"] .on').textContent(),"Static blocked");

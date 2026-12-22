@@ -18,11 +18,12 @@ assert.deepEqual(stopExample(100),{energy:4,feet:37.6});
 for(let v=30;v<=50;v+=5)assert.ok(Math.abs(stopExample(2*v).feet-4*stopExample(v).feet)<.001);
 if(process.env.BROWSER)await diagramTest(async({open,press,fit})=>{
   const c=await open("gl9/kinds",".landing-choice");
-  for(let i=0;i<4;i++){
+  for(const power of [0,1])for(const [surface,suffix] of [""," on water"," on a runway"].entries()){
     const a=c.locator(".chips");
-    await press(a.first().locator(".chip").nth(i>>1));
-    await press(a.last().locator(".chip").nth(i%2));
-    assert.equal(await c.locator("h3").textContent(),(i>=2?"Forced":"Precautionary")+" landing"+(i%2?" on water":""));
+    await press(a.first().locator(".chip").nth(power));
+    await press(a.last().locator(".chip").nth(surface));
+    assert.equal(await c.locator("h3").textContent(),(power?"Forced":"Precautionary")+" landing"+suffix);
+    assert.equal((await c.locator("svg.full").textContent()).includes("A runway"),surface===2);
     await fit(c);
   }
   const s=await open("gl9/safety",".impact-energy");

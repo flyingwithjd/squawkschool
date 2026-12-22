@@ -70,12 +70,12 @@ function illustration(result,mode,age,night){
     (result.qualifies?"":label(118,202,"Need night stops",red,"middle",14));
 }
 
-export function mount(host){
-  let mode="fr",night=false,entry="day";
+export function mount(host,{initial}={}){
+  let mode=initial?.mode??"fr",night=initial?.night??false,entry="day";
   const {F,draw}=weatherWindow(host,"currency","Read the logbook",216,"One rule at a time");
   const today=new Date();
   chips(F.ctrl,Object.entries(modeNames),mode,k=>{mode=k;render();},{label:"Rule"});
-  const trip=chips(F.ctrl,[["day","Day trip"],["night","Night trip"]],"day",v=>{night=v==="night";render();},{label:"Passenger flight"});
+  const trip=chips(F.ctrl,[["day","Day trip"],["night","Night trip"]],night?"night":"day",v=>{night=v==="night";render();},{label:"Passenger flight"});
   const log=chips(F.ctrl,entries.map(([k,t])=>[k,t]),entry,v=>{entry=v;render();},{label:"Practice in your logbook"});
   const controls=Object.fromEntries([["fr","Last review",30,24],["pax","Practice",120,85],["addr","Moved",40,28]].map(([key,label,max,value])=>
     [key,slider(F.ctrl,{label,min:0,max,value,oninput:render,fmt:v=>!v?(key==="fr"?"This month":"Today"):v+" "+(key==="fr"?"month":"day")+(v===1?"":"s")+" ago"})]));

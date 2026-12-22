@@ -53,9 +53,9 @@ function chart({used,left,flown,arc},i){
     many(15,j=>box(215+8.8*j,187,6.4,10,j<Math.round(left/20)?col:edge,"none",1))+
     label(215,218,geometry?"*If completed":"Start 300 ft",dim,"start",14);
 }
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const {F,draw}=weatherWindow(host,"turn-cost","The turn back",228,"AFH 18-5");
-  let i=draft.turnStage??1;
+  let i=draft.turnStage??initial?.turnStage??1;
   chips(F.ctrl,stages.map(([t],n)=>[n,t]),i,v=>{i=v;render();},{label:"Time or heading change"});
   function render(){
     draft.turnStage=i;

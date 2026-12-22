@@ -37,7 +37,7 @@ function track(y,v,c){
     label(start-9,98,"Impact",dim,"end",14),
     0,y);
 }
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const {F,draw}=weatherWindow(host,"impact-energy","Same mass · Same 9 g","249","AFH 18");
   function render(v){
     draft.impact=v;
@@ -52,7 +52,7 @@ export function mount(host,{draft={}}={}){
       `Speed enters the energy equation twice. (${v} ÷ 50) squared gives ${k} the energy. With the same deceleration you need ${k} the stopping distance.`,
       "Follow the main wheel from impact to rest. The example assumes a constant 9 g deceleration. Normal braking is far gentler. Actual impact loads vary and these distances cannot predict survival.");
   }
-  slider(F.ctrl,{label:"Groundspeed at impact",min:30,max:100,step:5,value:draft.impact??50,fmt:v=>v+" mph",oninput:render});
-  render(draft.impact??50);
+  const speed=slider(F.ctrl,{label:"Groundspeed at impact",min:30,max:100,step:5,value:draft.impact??initial?.impact??50,fmt:v=>v+" mph",oninput:render});
+  render(speed.value);
   return F;
 }

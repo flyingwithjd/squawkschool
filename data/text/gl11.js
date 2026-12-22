@@ -182,6 +182,7 @@ export const reasoning = {
     source: "14 CFR 61.113(c) · AC 61-142",
   },
   "current": {
+    initial: {mode:"pax",night:true},
     question: "Why could a delay make a passenger flight a problem even after three recent daytime landings?",
     why: "The one-hour-after-sunset threshold applies while carrying passengers. It can arrive in the middle of a flight. Daytime experience alone won’t meet the separate night rule.",
     change: "Sunset is 18:10. You logged three takeoffs and full stops at 18:45 yesterday with the same sunset. Can those alone cover a passenger arrival at 19:25 tonight?",

@@ -47,6 +47,7 @@ export const reasoning = {
     source: "14 CFR 61.87, 61.89",
   },
   "solo/2": {
+    initial: {route:2},
     question: "A friend tells you a flight under 50 NM is local. Would that settle a student solo decision?",
     why: "A flight beyond 25 NM from the departure airport or a landing elsewhere brings §61.93 into the decision. The distances used to count cross-country time toward a certificate answer a different question.",
     change: "Your instructor authorized takeoff and landing practice at Mill Field under §61.93(b)(1). Can you use that permission to fly there for lunch?",

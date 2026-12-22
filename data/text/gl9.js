@@ -196,6 +196,7 @@ export const reasoning = {
     source: "Instrument Flying Handbook Ch 11 · PHAK Ch 8",
   },
   "kinds": {
+    initial: {failure:1,surface:"airport"},
     question: "Can a landing on a runway still be forced?",
     why: "Yes. The reason for landing decides the urgency. If an engine failure makes continued flight impossible, reaching pavement does not make the landing precautionary.",
     change: "A pilot with ample fuel and power lands early at the same airport because the ceiling ahead is falling. Which kind is that?",
@@ -212,6 +213,7 @@ export const reasoning = {
     source: "ACS PA.IX.D",
   },
   "safety": {
+    initial: {impact:75},
     question: "Why can the same indicated airspeed give two different impact energies?",
     why: "In the same air density, a tailwind increases groundspeed for the same true airspeed. The horizontal energy to lose on the ground grows with groundspeed squared.",
     change: "One airplane touches down at 60 kt groundspeed. Another of equal mass touches down at 90 kt. How much more horizontal energy does it carry?",
@@ -244,6 +246,7 @@ export const reasoning = {
     source: "AFH 18",
   },
   "eft/2": {
+    initial: {turnStage:2},
     question: "Why doesn’t reversing heading put you on the runway centerline?",
     why: "A half circle changes direction and shifts the airplane sideways by two radii in still air. You need more maneuvering and enough glide range after the turn.",
     change: "Imagine a 1,500 ft radius turn in still air with ample height. Where is the airplane after half a circle?",

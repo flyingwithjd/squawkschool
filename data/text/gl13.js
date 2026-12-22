@@ -169,14 +169,16 @@ export const reasoning = {
     source: "PHAK 8 · IFH 5",
   },
   "aihi": {
+    initial: {bank:20},
     question: "You start a right turn. Why does the horizon bar tilt left while the miniature airplane stays put?",
     why: "The instrument case and miniature airplane move with you. The gyro provides a stable horizon. The wing that sits below that horizon tells you which way you are banked.",
-    change: "You change to the standby display. It shows exactly the same bank because it uses the same AHRS. What have you verified?",
+    change: "The wiring diagram shows that two displays share one AHRS. Both screens show 20° of right bank. What have you verified?",
     answer: "Only that both displays show the same data. Find an independent attitude source and cross-check it against the turn, heading and other performance indications.",
     find: "attitude indicator,artificial horizon,gyro drift,AHRS failure,magnetometer,unslaved heading indicator,bank pointer",
     source: "PHAK 8 · IFH 5",
   },
   "gyro": {
+    initial: {mode:"rig"},
     question: "What keeps the reference steady when the instrument case banks?",
     why: "The gimbals pivot around the spinning rotor. The rotor resists changes to its orientation. The more slowly it spins, the easier it is to disturb that reference.",
     change: "In the round-gauge 172S here, one vacuum pump warning comes on. Why might the suction gauge still look normal?",
@@ -193,6 +195,7 @@ export const reasoning = {
     source: "PHAK 8 · AFH 4",
   },
   "vsi": {
+    initial: {seconds:12},
     question: "Two seconds after starting to level off, the nose is steady and the altimeter has almost stopped moving. Why might the VSI still show a climb?",
     why: "The diaphragm feels the present pressure. Air passes slowly through the restriction into or out of the case. The needle can still be responding to the last part of the climb.",
     change: "You push the nose lower until the VSI reaches zero. What could the altimeter show next?",

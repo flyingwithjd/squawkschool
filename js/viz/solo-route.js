@@ -44,9 +44,9 @@ function chart(i){
     box(0,160,360,38,bg,"none",0)+label(13,185,["Home airport","Practice landings","Out and back","Repeat trip"][i],ink,"start",16)+
     label(347,185,["Pattern","18 NM away","32 NM away","45 NM away"][i],gold,"end",16);
 }
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const {F,draw}=weatherWindow(host,"solo-route","From your home field",198,"§61.93");
-  let n=draft.route??0;
+  let n=draft.route??initial?.route??0;
   chips(F.ctrl,routes.map(([t],i)=>[i,t]),n,v=>{n=v;render();},{label:"Solo plan"});
   function render(){
     draft.route=n;
