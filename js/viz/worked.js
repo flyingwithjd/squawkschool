@@ -4,6 +4,7 @@ import { h } from "../core/util.js?v=c7741bf882";
 import { S, save } from "../core/store.js?v=c7741bf882";
 import { CASES } from "../../data/worked.js?v=c7741bf882";
 import { picture } from "./worked-art.js?v=c7741bf882";
+import { revealInPlace } from "./reveal-in-place.js?v=c7741bf882";
 
 export function mount(host, { example, initial = null, resume, onProgress, teaching }) {
   const item = CASES[example];
@@ -83,7 +84,12 @@ export function mount(host, { example, initial = null, resume, onProgress, teach
     prompt.textContent = v.ask;
     explain(true);
   }
-  toggle.onclick = () => { if (shown.has(current)) shown.delete(current); else shown.add(current); explain(); remember(); };
+  toggle.onclick = () => {
+    if (shown.has(current)) shown.delete(current); else shown.add(current);
+    explain();
+    remember();
+    if (!why.hidden) revealInPlace(result, {focus:null, preview:true, keep:figure});
+  };
   record.onclick = () => {
     const notes = S().fieldwork ||= {};
     const v = item.states[current];

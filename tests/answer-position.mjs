@@ -47,6 +47,25 @@ await diagramTest(async ({p, open, press}) => {
   await stays(toggle, toggle, "Show reasoning");
   assert.ok(Math.abs((await top(graphic))-artTop) < 2, "Worked example moved");
 
+  // A button barely above the navigation used to leave the answer behind
+  // that bar. Keep the changed picture and the opening explanation together.
+  const original = p.viewportSize();
+  if (original.width === 320) await p.setViewportSize({width:320,height:568});
+  const road = await open("gl9/terrain/view/2", "[data-viz=worked]");
+  const show = road.locator(".worked-toggle");
+  await place(show, 120);
+  await press(show);
+  await p.waitForTimeout(100);
+  const visible = await road.evaluate(el => {
+    const nav = document.querySelector("nav.nav");
+    const top = Math.max(...[".top",".reader > .prog"].map(s=>document.querySelector(s)?.getBoundingClientRect().bottom||0));
+    const bottom = nav && getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().top : innerHeight;
+    const art = el.querySelector(".worked-art").getBoundingClientRect();
+    const why = el.querySelector(".worked-reason p").getBoundingClientRect();
+    return [art.top - top, bottom - Math.min(why.bottom, why.top + 96)];
+  });
+  assert.ok(visible.every(v => v >= 0), "Diagram or feedback clipped by sticky controls: "+visible);
+  await p.setViewportSize(original);
   const scenario = await open("gl1/scn", ".sc-decision");
   await place(scenario, 315);
   await stays(scenario, scenario.locator(".sc-opt").first(), "Scenario");

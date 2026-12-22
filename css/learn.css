@@ -424,6 +424,18 @@
   .worked-choice button { font-size:14px; }
 }
 @media(max-width:760px) { .worked-example {grid-template-columns:minmax(0,1fr);} }
+/* Put the question before the picture on short phones. The changed picture
+   then stays immediately above the answer, without covering the controls. */
+@media(max-width:480px) and (max-height:760px) and (orientation:portrait) {
+  [data-viz="worked"] :is(.worked-illustration,.worked-body) { display:contents; }
+  [data-viz="worked"] .worked-choice { margin:10px 7px 0; }
+  [data-viz="worked"] .worked-listen { justify-self:start; margin:10px 12px 0; }
+  [data-viz="worked"] .worked-body > [aria-live] { padding:10px 12px; }
+  [data-viz="worked"] .worked-ask { margin:8px 0 0; font-size:17px; }
+  [data-viz="worked"] .worked-art { order:1; padding:0 6px; background:#0b131d; }
+  [data-viz="worked"] .worked-toggle { order:2; justify-self:start; margin:12px; }
+  [data-viz="worked"] .worked-reason { order:3; margin:0 12px 10px; }
+}
 
 
 /* Pick one short study route without opening the full reading list. */
