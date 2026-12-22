@@ -130,6 +130,8 @@ export const alternateNames = [
   "Brake line|brake lines|brake hose|brake line fitting",
   "Toe brakes|toe brake|wheel brakes|brakes|wheel brake",
   "Float-type carburetor|float carburetor|float type carb|float carb",
+  "Flow divider|fuel flow divider|fuel manifold|fuel distributor",
+  "Injector nozzle|injector nozzles|injectors|fuel injector nozzle|air bleed nozzle|fuel injection nozzle",
   "Pressure-type carburetor|pressure carburetor|pressure type carb",
   "Fast-moving cold front|fast cold front",
   "Airborne radar|airborne weather radar|onboard weather radar",

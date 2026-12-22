@@ -34,7 +34,7 @@ export const PROMPTS = {
   "gl2/engine": ["Follow one piston through a full cycle. Which stroke delivers power to the crankshaft?", "Each cylinder"],
   "gl2/ignition": ["Why would an unchanged RPM during a magneto check deserve attention?", "No drop"],
   "gl2/starting": ["What turns the crankshaft at the start, and what changes when you release the key?", "large gear"],
-  "gl2/induct": ["Where does fuel meet air in each of the two induction systems?", "Fuel injection sprays"],
+  "gl2/induct": ["Where does fuel meet air in a float carburetor, in the pressure carburetor shown and in a 172S?", "The float keeps the fuel level"],
   "gl2/mixture": ["Why does the high-field takeoff example use the tachometer?", "Leaning by RPM"],
   "gl2/combust": ["How does the timing of the abnormal burn distinguish preignition from detonation?", "Preignition is"],
   "gl2/oilcool": ["How does the temperature reading change your interpretation of an oil pressure loss?", "Zero pressure"],

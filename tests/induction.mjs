@@ -37,4 +37,28 @@ await diagramTest(async({p,open,press,fit})=>{
   await key("blk");await check("filter");
   await key("fp");await check("carburetor");
   assert.equal(await f.locator("input[type=range]:visible").count(),2);
+
+  const tabs=p.locator(".switch-lesson-view button");
+  await press(tabs.last());
+  const plate=p.locator("figure.fuel-entry");
+  const stage=plate.locator(".stage svg");
+  const click=k=>press(plate.locator(`[data-v="${k}"]`));
+  const drawings=new Set();
+  for(const [k,desc] of [["bowl","before the throttle"],["pressure","past the throttle"],["ports","each intake port"]]){
+    await click(k);
+    for(const power of ["low","open"]){
+      await click(power);
+      const alt=await stage.getAttribute("aria-label");
+      assert.ok(alt.includes(desc),alt);
+      assert.ok(alt.includes(power==="open"?"wide open":"partly closed"),alt);
+      drawings.add(await stage.innerHTML());
+      await fit(plate);
+    }
+  }
+  assert.equal(drawings.size,6);
+  await press(tabs.first());
+  await f.waitFor();
+  await press(tabs.last());
+  await stage.waitFor();
+  assert.match(await stage.getAttribute("aria-label"),/wide open.*each intake port/);
 });

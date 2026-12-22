@@ -177,6 +177,14 @@ export const reasoning = {
     find: "starter contactor,starter motor stuck,ammeter after start,discharge,cranking current,duty cycle",
     source: "PHAK 7 · AFH 2 · POH 3, 4",
   },
+  "induct/2": {
+    question: "Which system sends evaporating fuel past the throttle plate, and why does that matter on a humid descent?",
+    why: "Follow the gold line in the float carburetor. The fuel starts evaporating before the plate. That cooling and the pressure drop can let ice form where the opening is already small.",
+    change: "A mechanic shows you one nozzle after the throttle, before the intake pipes split. Is that the 172S layout?",
+    answer: "That matches the pressure carburetor shown here. The 172S uses a separate nozzle at each intake port. It can still pick up impact ice at the air inlet.",
+    find: "pressure carburetor, pressure type carb, float type carburetor, venturi, fuel nozzle location, flow divider, intake ports, port injection, how fuel mixes with air",
+    source: "PHAK 7 · C172S POH 7",
+  },
   "induct": {
     question: "Why might carburetor ice be hard to catch on descent?",
     why: "With the throttle already partly closed, a little ice takes up a large share of the remaining opening. The pilot already expects low power, so the loss can go unnoticed until the next power change.",

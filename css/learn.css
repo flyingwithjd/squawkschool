@@ -4144,3 +4144,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .radar-choice { display:grid; grid-template-columns:3em minmax(0,1fr); align-items:center; gap:4px; color:var(--ink2); font-size:15px; }
 .viz.radar-shadow .radar-choice .chips { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
 .viz.radar-shadow .radar-choice .chip { padding:4px 1px; font-size:clamp(13px,4.8cqi,15px); line-height:1.15; white-space:normal; justify-content:center; min-width:0; }
+
+.viz.fuel-entry.wx-view .ctrl { display:grid; gap:7px; width:100%; grid-template-columns:minmax(0,1fr); }
+.viz.fuel-entry.wx-view .ctrl .chips { display:grid; gap:5px; grid-template-columns:1fr 1.27fr .7fr; }
+.viz.fuel-entry.wx-view .ctrl .chips + .chips { grid-template-columns:1fr 1fr; }
+.viz.fuel-entry.wx-view .ctrl .chip { min-width:0; padding:4px 2px; justify-content:center; line-height:1.15; font-size:clamp(13px,4.8cqi,15px); white-space:normal; }

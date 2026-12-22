@@ -33,7 +33,7 @@ export const ANSWERS = {
   "gl2/engine": "During the power stroke, expanding gases drive the piston down. The connecting rod turns that push into rotation of the crankshaft.",
   "gl2/ignition": "Both magnetos could still be firing on a single-magneto setting. A grounding fault can leave one live even with the switch off. Treat an unchanged RPM as an abnormal check.",
   "gl2/starting": "An electric starter turns the crankshaft through the ring gear. Releasing the key returns it to BOTH and normally disengages the starter. The running engine now turns the crankshaft.",
-  "gl2/induct": "A carburetor mixes fuel and air before the mixture travels to the cylinders. In this fuel-injected 172S, each nozzle delivers fuel at its cylinder’s intake port.",
+  "gl2/induct": "In the float carburetor, fuel enters at the venturi before the throttle. In the pressure carburetor shown, the nozzle is past the plate. Both feed a common passage. The 172S has a nozzle at each cylinder’s intake port.",
   "gl2/mixture": "With a fixed-pitch propeller at full throttle on the ground, an increase in available power shows up as more RPM. This handbook uses maximum RPM for takeoff above 3,000 ft pressure altitude.",
   "gl2/combust": "Preignition starts the burn before the spark. Detonation is the abrupt combustion of the remaining unburned mixture after normal ignition has begun.",
   "gl2/oilcool": "Falling pressure with rising temperature suggests a real lubrication problem and possible engine failure. Normal temperature alone doesn’t rule out trouble. Follow the airplane’s low oil pressure checklist.",

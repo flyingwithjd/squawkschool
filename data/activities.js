@@ -49,7 +49,7 @@ export const ACTIVITIES = {
   "gl2/engine": ["Move Crank slowly through Compression and Power. When does the spark appear?"],
   "gl2/ignition": ["Select R, BOTH, L and BOTH in Normal. Repeat with Check A and Check B. Which result stops the departure?"],
   "gl2/starting": ["Switch the master on and hold START. Compare which gears keep turning in Normal and Stuck starter."],
-  "gl2/induct": ["Select Descent, low power. Compare the two carbureted engines at the same temperature and humidity."],
+  "gl2/induct": ["Select Descent, low power. Compare the two carbureted engines at the same temperature and humidity.", "Follow the gold fuel line. Compare where the spray starts in each system, then open the throttle."],
   "gl2/mixture": ["In the G1000 view, compare 50° rich and 50° lean. Which reading is the same? Which tells you the difference?"],
   "gl2/combust": ["Compare Hot spot and Abrupt. In which case does the burn begin before the scheduled spark?"],
   "gl2/oilcool": ["Compare Oil warning A and Oil warning B. Which second gauge changes the picture?"],

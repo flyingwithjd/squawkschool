@@ -2,6 +2,8 @@
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
   "Float-type carburetor": { def: "A float controls the fuel level in a bowl. Pressure in the bowl pushes fuel toward the lower pressure in the venturi throat. Fuel evaporating there cools the air before it reaches the throttle plate.", src: "PHAK Ch 7", page: "gl2/induct" },
+  "Flow divider": { def: "The fuel manifold that distributes metered fuel to individual injector lines. In the 172S, four lines leave the divider, one for each cylinder.", src: "C172S POH Sec 7", page: "gl2/induct" },
+  "Injector nozzle": { def: "The point where fuel sprays into the air. In the 172S, each cylinder has a nozzle at its intake port. A restriction there can affect one cylinder even if the others receive fuel.", src: "C172S POH Sec 7", page: "gl2/induct" },
   "Pressure-type carburetor": { def: "A pump supplies fuel under pressure. The nozzle can deliver fuel on the engine side of the throttle plate, reducing the risk of fuel evaporation icing at the plate.", src: "PHAK Ch 7", page: "gl2/induct" },
   "Fast-moving cold front": { def: "Rapidly advancing cold air can force warm, moist air up quickly. Watch for intense weather on or ahead of the front and gusty winds even after the sky clears.", src: "PHAK Ch 12", page: "gl7/front" },
   "Airborne radar": { def: "Radar carried aboard an aircraft. A weather set samples precipitation along its beam. Rain can weaken the signal enough to hide another cell behind the first.", src: "PHAK Ch 13 · AWH 22.8", page: "gl8/atcwx" },

@@ -17,7 +17,7 @@ import { s, h, reduced } from "../core/util.js?v=c7741bf882";
 const ICE = "#CFE6FF", WARM = "#E0894A", D = Math.PI / 180;
 export function risk(oat, rh) { if (oat < 70 && rh > 80) return 2; if (oat <= 100 && rh >= 50) return 1; return 0; }
 // ---------- 3D model (arbitrary units, about inches/2): flow along +x, the cut plane is z = 0 and the back half (z < 0) is kept ----------
-const FUEL_T = "#8fb3f0", X0 = -3.2, X1 = 3.4, R0 = 1.0, THR = 0.52, WV = 1.7, WT = 0.24, TVX = 2.35, BOWL = { x0: -1.5, x1: 1.0, y0: -1.3, y1: -3.2, z: 1.05 }, LEVEL = -2.35, NZX = 0.15;
+const FUEL_T = "#ffcd69", X0 = -3.2, X1 = 3.4, R0 = 1.0, THR = 0.52, WV = 1.7, WT = 0.24, TVX = 2.35, BOWL = { x0: -1.5, x1: 1.0, y0: -1.3, y1: -3.2, z: 1.05 }, LEVEL = -2.35, NZX = 0.15;
 export const hw = (x) => { const u = x / WV; return Math.abs(u) >= 1 ? R0 : R0 - (R0 - THR) * 0.5 * (1 + Math.cos(Math.PI * u)); };
 function ring(x, r, n = 24) { return Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI / 2 + (Math.PI * i) / n; return [x, r * Math.sin(a), r * Math.cos(a)]; }); }   // back half: z <= 0
 const polySegs = (pts) => { const sg = []; for (let i = 0; i + 1 < pts.length; i++) sg.push(...pts[i], ...pts[i + 1]); return sg; };
@@ -118,10 +118,22 @@ export function mount(host) {
       text.setAttribute("stroke-width", "3");
       text.setAttribute("paint-order", "stroke");
     };
-    if (!fi) { at([0, R0 + WT, 0], heat ? "Warm air through venturi" : "Venturi · cooling", { dy: -12, fill: rk ? COL.cyan : GRAY });
+    if (!fi) {
+      at([0, R0 + WT, 0], heat ? "Warm air through venturi" : "Venturi · cooling", { dy: -12, fill: rk ? COL.cyan : GRAY });
       at([X0, 0, 0], heat ? "Heat" : `${oat} °F`, { dy: -10, anchor: "start", dx: -4, fill: heat ? WARM : INK });
-      at([(BOWL.x0 + BOWL.x1) / 2, BOWL.y1, 0], "float bowl", { dy: 16 }); if (ph) at([NZX, LEVEL + 0.45, 0], "nozzle", { anchor: W<335 ? "end" : "start", dx: W<335 ? -5 : 5, dy: 4, fill: FUEL_T }); else at([NZX + 0.14, (BOWL.y0 + LEVEL) / 2 + 0.05, 0], "fuel nozzle", { anchor: "start", dx: 8, dy: 4, fill: FUEL_T });
-      at([TVX, -(R0 + WT), 0], "throttle valve", ph ? { dy: W<335 ? 21 : 16, anchor: "start", dx: -14 } : { dy: 18 }); }
+      at([(BOWL.x0 + BOWL.x1) / 2, BOWL.y1, 0], "Float bowl", { dy: 16 });
+      // Project the nozzle, then put its label outside the bowl on the
+      // inlet side. Reserve the engine side of the cutaway for the valve.
+      const point=S.project([NZX,-1.12,.04]);
+      const left=S.project([BOWL.x0,LEVEL,0]);
+      const end=Math.max(62,left.x-9), y=Math.min(H-26,left.y+3);
+      const d=`M${end+4} ${y-4}H${left.x+8}L${point.x} ${point.y}`;
+      s("path",{d,fill:"none",stroke:"#0d1521","stroke-width":3},lg);
+      s("path",{d,fill:"none",stroke:FUEL_T,"stroke-width":1.1},lg);
+      s("circle",{cx:point.x,cy:point.y,r:2.4,fill:FUEL_T,stroke:"#0d1521"},lg);
+      T(lg,end,y,end<102?"Nozzle":"Fuel nozzle",{size:12,anchor:"end",fill:FUEL_T});
+      at([TVX,-(R0+WT),0], W<350?"Throttle":"Throttle valve", {dy:18,anchor:"start",dx:-19});
+    }
     else { at([-2.2, -(R0 + WT), 0], filt ? (W<343?"Iced":"Iced filter") : (W<343?"Filter":"Air filter"), { dy: 16, dx:-7, fill: filt ? ICE : GRAY }); at([.65,R0+WT+.25,0],filt?(ph?"Door open":"Alternate air door open"):(ph?"Air door":"Alternate air door"),{anchor:"start",dx:8,dy:0,fill:filt?ACC:GRAY});
       at([2.0, -(R0 + WT) - 0.85, 0], W<392?"Fuel control":"Fuel/air control unit", { dy: 21 }); at([X0,0,0],filt?"":"Air",{dy:-10,anchor:"start",dx:-4,fill:filt?ICE:INK}); } }
   // ---------- 3D cues: streamlines, frost layers, inlet and outlet arrows ----------
@@ -130,7 +142,7 @@ export function mount(host) {
   const frost = Array.from({ length: 10 }, () => S.cueLine(26, { width: 2.2, opacity: 0, color: 0xcfe6ff })), frostV = [0, 1].map(() => S.cueLine(2, { width: 3, opacity: 0, color: 0xcfe6ff })), frostR = [0, 1].map(() => S.cueLine(25, { width: 1.6, opacity: 0, color: 0xcfe6ff }));
   const inA = S.cueArrow({ color: 0xf2f1ec, width: 2.6, head: 0.36 }), outA = S.cueArrow({ color: 0xf2f1ec, width: 2.2, head: 0.3 });
   // fuel: up the nozzle from below the float-bowl level into the throat, where the low pressure draws it out as spray
-  const fuelL = S.cueLine(3, { width: 3, opacity: 0.95, color: 0x5b8fe8 }), spray = [0, 1, 2].map(() => S.cueLine(2, { dash: [0.12, 0.1], width: 1.6, opacity: 0.8, color: 0x8fb3f0 }));
+  const fuelL = S.cueLine(3, { width: 3, opacity: 0.95, color: 0xffbe58 }), spray = [0, 1, 2].map(() => S.cueLine(2, { dash: [0.12, 0.1], width: 1.6, opacity: 0.8, color: 0xffdb8c }));
   fuelL.set([[NZX, LEVEL - 0.25, 0.04], [NZX, -0.12, 0.04], [0.02, 0.0, 0.04]]);
   const blockedFilter=Array.from({length:5},()=>S.cueLine(18,{width:2.6,opacity:0,color:0xabddff}));
   const valveAng = () => (pwr === "cruise" ? 62 : 14);   // degrees open from closed: cruise well open, low power nearly closed
@@ -294,6 +306,9 @@ export function mount(host) {
       " Try full carb heat."+(pwr==="desc"?" A nearly closed throttle makes a small buildup important.":"")];
     else cap=[rk===2?"Higher potential":rk?"Ice possible":"Outside shaded bands",rk?
       "Watch the throat and throttle. Which instrument moves first?":"These bands are approximate. Ice can form in other conditions too."];
+    const description=fi?(filt?"Ice blocks the filter. Air enters through the open alternate air door.":"Air passes through the filter. The alternate air door is shut."):
+      "Fuel rises from the float bowl through a nozzle into the venturi. The throttle is "+(pwr==="desc"?"nearly closed.":"mostly open.")+" "+cap[0]+".";
+    if(lab.getAttribute("aria-label")!==description)lab.setAttribute("aria-label",description);
     F.root.dataset.airPath=fi?(filt?"alternate":"filter"):(heat?"heated":"carburetor");
     F.caption(...cap);
   }
