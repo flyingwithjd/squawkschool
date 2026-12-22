@@ -64,7 +64,7 @@ export function panelSmoke(isolated) {
     (isolated?caption("Smoke stopped","Runway in sight",green):caption("4,500 ft","Hot insulation",red));
 }
 
-export function doorNoise(changed){
+export function doorNoise(changed,reveal=false){
   const scenery=ridges(84,27)+fields(147,81);
   return (changed?group(group(scenery,-180,-80),180,80,-12,1.22):scenery)+
     path("M205 0L257 101L271 104L219 0Z",steel,1.2,"#132333")+
@@ -73,5 +73,6 @@ export function doorNoise(changed){
     (!changed?path("M351 28V97L333 95V33Z",gold,1.6,"#51402c")+
       many(3,j=>path(`M348 ${49+j*15}Q329 ${34+j*16} 295 ${54+j*13}L303 ${47+j*13}`,blue,1.7))+
       dot(324,95,4,shadow,metal)+line(311,95,324,95,metal,3):"")+
-    dash()+caption(changed?"Uncommanded bank":"Climb normal",changed?"Source unknown":"Door ajar",changed?red:gold);
+    dash()+(reveal?caption(changed?"Unexpected roll":"Hold the climb",changed?"Fly first":"Check speed",changed?red:blue):
+      caption(changed?"Uncommanded bank":"Climb normal",changed?"Source unknown":"Door ajar",changed?red:gold));
 }
