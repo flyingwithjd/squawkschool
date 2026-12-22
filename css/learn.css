@@ -2417,6 +2417,9 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.instp.ipx .ip-group-name:not(:first-child) { margin-top:7px; }
 .viz.instp.ipx .ctrl .chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
 .viz.instp.ipx .ctrl .chips:last-child { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.viz.instp.ipx .ctrl .chips.ip-situations { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.viz.instp.ipx .ip-situations .chip { grid-column:span 2; }
+.viz.instp.ipx .ip-situations .chip:nth-child(n+4) { grid-column:span 3; }
 .viz.instp.ipx .ctrl .chip {
   justify-content:center; min-height:44px; white-space:normal; min-width:0; padding:5px 3px; font-size:14px; line-height:1.25;
 }
@@ -2457,7 +2460,6 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .viz.instp.ipx .ip-top { gap:4px; padding-inline:10px; }
   .viz.instp.ipx .ctrl { padding-block:10px; }
   .viz.instp.ipx .ip-group-name { position:absolute; clip-path:inset(50%); height:1px; width:1px; overflow:hidden; }
-  .viz.instp.ipx:not(.ippow) .ctrl .chips:last-child { grid-template-columns:.7fr .95fr 1.2fr 1.2fr; }
   .viz.instp.ipx .ctrl .chips:first-of-type { grid-template-columns:1.2fr .85fr 1fr; }
   .viz.instp.ipx:not(.ippow) .ip-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
   .viz.instp.ipx:not(.ippow) .ip-slot { grid-column:span 2; }

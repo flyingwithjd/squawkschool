@@ -45,9 +45,10 @@ function trend(parent,key,label,unit,min,max,limit){
   return {reset,set};
 }
 
-export function mount(host){
-  let panel="round",key="cruise",alt="sl",after=false,focus=null,t=1;
-  let val=scenes.cruise.end,G={};
+export function mount(host,{initial}={}){
+  let key=Object.hasOwn(scenes,initial?.situation)?initial.situation:"cruise";
+  let panel="round",alt="sl",after=false,focus=null,t=1;
+  let val=scenes[key].end,G={};
   const S=pxScene(host,{cls:"enggauges",heading:true,corners:{tl:"Engine scan · 172S",tr:"POH 2, 3, 7"}},draw);
   const {root,ctrl,stage}=S.F;
   S.el.setAttribute("role","group");
@@ -56,6 +57,7 @@ export function mount(host){
   tools.classList.add("oil-tools");
   const selector=h("select",{"aria-label":"Engine situation"},
     Object.entries(scenes).map(([v,sc])=>h("option",{value:v},sc.name)));
+  selector.value=key;
   const replay=h("button",{class:"chip",type:"button"});
   const situation=h("div",{class:"oil-situation"},selector,replay);
   tools.append(situation);

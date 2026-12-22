@@ -29,7 +29,7 @@ export default {
       <p>In a true <strong>[[monocoque|Monocoque]]</strong> fuselage the shell carries nearly all the main loads. Rings called [[formers|Former]] maintain the shape. Stronger frames or <strong>[[bulkheads|bulkheads]]</strong> can distribute concentrated loads.</p>
       <p>A <strong>[[semimonocoque|Semimonocoque]]</strong> fuselage adds lengthwise members, including light <strong>[[stringers|stringers]]</strong> and heavier longerons. These stiffen the skin between frames and share loads with it. A dent or a loose fastener can still weaken the structure. Have new damage evaluated before flight. <span class="src">PHAK 3</span></p>
       <h4>Inside and underneath the wing</h4>
-<p>Trace a <strong>[[spar|spars]]</strong> from the wing root toward the tip. Like a beam, it resists the bending that lift produces. <strong>[[Ribs|Rib]]</strong> run from front to back and define the [[airfoil|Airfoil]] shape. Lighter <strong>[[stringers|Stringers]]</strong> support the skin between ribs. The spaces inside can house fuel tanks. <span class="src">PHAK 3</span></p>
+<p>In <strong>Structure</strong>, choose <strong>Semimonocoque</strong> and then <strong>Wing spars</strong>. Trace a <strong>[[spar|spars]]</strong> from the wing root toward the tip. Like a beam, it resists the bending that lift produces. <strong>[[Ribs|Rib]]</strong> run from front to back and define the [[airfoil|Airfoil]] shape. Lighter <strong>[[stringers|Stringers]]</strong> support the skin between ribs. The spaces inside can house fuel tanks. <span class="src">PHAK 3</span></p>
       <p>On the Skyhawk, a <strong>[[lift strut]]</strong> runs diagonally from the lower [[fuselage]] to the underside of each wing. These external braces help carry the loads between the wing and the fuselage. This arrangement is called a <strong>[[semi-cantilever|Semi-cantilever]]</strong> wing. A full <strong>[[cantilever|Cantilever]]</strong> wing carries its loads internally with no external bracing. Wings attach high, midway up or low on the fuselage. An airplane with one set of wings is a monoplane. A biplane has two sets. <span class="src">PHAK 3</span></p>
       <h4>Damage you might miss</h4>
 <p><strong>[[Composite]] construction.</strong> Fiberglass or carbon fibers in resin can form a strong, light skin over a honeycomb core. The skin resists corrosion, but metal fittings still need inspection. Some designs use metal mesh in the skin to carry lightning current. Heat can weaken some resins, one reason you see light paint on composite airplanes. <span class="src">PHAK 3-9–3-12</span></p>
@@ -190,19 +190,21 @@ export const reasoning = {
     source: "PHAK 3",
   },
   "insts": {
+    initial: {sit:"nose"},
     question: "The nose rises. How can you tell whether the airplane is actually climbing?",
     why: "Pitch tells you where the nose points. Inertia keeps the flight path from changing instantly. Compare the attitude indication with the altimeter trend and vertical speed as they settle. Watch airspeed to see what energy the change costs.",
-    change: "If the nose is high but altitude is falling and airspeed is low, which indication must be wrong?",
+    change: "Choose Slow flight. The nose is high but altitude is falling and airspeed is low. Which indication must be wrong?",
     answer: "They can all agree. A large angle between the wing and the flight path can coexist with a descent. Cross-check the outside picture and instruments and recognize the risk of a stall.",
     find: "pitch vs flight path,control performance instruments,nose up descending,vertical speed lag",
     source: "PHAK 3, 8 · AFH 5",
   },
   "build/2": {
+    initial: {type:"semi",sel:"spar"},
     question: "Why does a wing need both spars and ribs?",
     why: "Lift tries to bend the wing upward. A spar acts like a beam from the root toward the tip. Ribs keep the curved airfoil shape across the chord and pass loads into the spars.",
     change: "A different airplane has no external lift struts. Where does the bending load go?",
     answer: "A cantilever wing uses its internal structure and root attachments to transfer the loads into the fuselage. Removing the outside brace changes how the wing carries the load.",
-    find: "wing spar,rib,chord,wing structure,cantilever",
+    find: "wing spar,wing ribs,wing stringers,metal wing,wing skeleton,chord,wing structure,cantilever",
     source: "PHAK 3",
   },
   "walk": {

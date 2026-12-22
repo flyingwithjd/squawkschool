@@ -22,6 +22,30 @@ await diagramTest(async({p,press,fit})=>{
   };
   const button=(f,name)=>press(f.getByRole("button",{name,exact:true}));
 
+  const attitude=await visit("gl1/insts",".instp");
+  const gauge=id=>attitude.locator('[data-v="'+id+'"] .ip-read');
+  await gauge("vsi").getByText("+500 fpm").waitFor();
+  assert.equal(await gauge("ai").innerText(),"5° up");
+  await button(attitude,"Slow flight");
+  await gauge("vsi").getByText("-400 fpm").waitFor();
+  assert.equal(await gauge("ai").innerText(),"5° up");
+  assert.equal(await gauge("asi").innerText(),"60 KIAS");
+  assert.equal(await gauge("tach").innerText(),"1,600 RPM");
+  await fit(attitude);
+  const oil=await visit("gl2/oilcool",".enggauges");
+  assert.equal(await oil.getByRole("combobox",{name:"Engine situation"}).inputValue(),"sender");
+  assert.equal(await oil.getAttribute("data-reading"),"sender");
+  const review=await visit("gl2/koel/2",".inop-check");
+  assert.match(await review.innerText(),/Standby attitude indicator · Day VFR/);
+  await button(p.locator(".switch-lesson-view"),"Equipment list");
+  const choice=p.locator(".teaching .koel");
+  assert.equal(await choice.locator("select").inputValue(),"ai");
+  await press(choice.locator('[data-v="ifr"]'));
+  assert.match(await choice.locator(".ko-result").innerText(),/Required for this flight/);
+  await choice.locator("select").selectOption("pos");
+  await button(p.locator(".switch-lesson-view"),"If it fails");
+  assert.match(await review.innerText(),/Position lights · Day IFR/);
+
   const field=await visit("gl5/perf",".field-distance",/4 kt tailwind.*2,442 ft total.*2,300 ft available/);
   await button(field,"Hold this case");
   await button(field,"2,100 ft · 9 kt head");

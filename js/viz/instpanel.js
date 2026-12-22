@@ -8,10 +8,16 @@ import { rich } from "../core/rich.js?v=c7741bf882";
 
 // Situations: control instruments change first, performance instruments follow (example readings).
 const SIT = {
-  level: { chip: "Level", cap: "Level cruise", ctl: { pitch: 0, rpm: 2300 }, perf: { kt: 100, ft: 4500, fpm: 0 }, t: "Level cruise: set the attitude and power, then the performance instruments settle and confirm it." },
-  nose: { chip: "Nose up", cap: "Raise the nose", ctl: { pitch: 5, rpm: 2300 }, perf: { kt: 85, ft: 4560, fpm: 500 }, t: "Nose up, same power: the attitude indicator shows it at once; then airspeed bleeds off, the VSI shows a climb and the altimeter starts to wind up." },
-  power: { chip: "Add power", cap: "Add power, hold altitude", ctl: { pitch: -1, rpm: 2500 }, perf: { kt: 110, ft: 4500, fpm: 0 }, t: "More power on the tachometer, with the nose eased down a touch to stay level: the airspeed rises; altitude and VSI stay put." },
-  less: { chip: "Less power", cap: "Less power, descend", ctl: { pitch: -3, rpm: 1900 }, perf: { kt: 100, ft: 4440, fpm: -500 }, t: "Power back and nose down a little to keep 100 knots: the VSI shows a descent and the altimeter unwinds, airspeed holds." },
+  level: { chip: "Level", cap: "Level cruise", ctl: { pitch: 0, rpm: 2300 }, perf: { kt: 100, ft: 4500, fpm: 0 },
+    t: "The altimeter holds at 4,500 ft and the vertical speed indicator (VSI) reads zero. Try Nose up. Which gauges change first?" },
+  nose: { chip: "Nose up", cap: "Raise the nose", ctl: { pitch: 5, rpm: 2300 }, perf: { kt: 85, ft: 4560, fpm: 500 },
+    t: "The attitude indicator shows 5° up. At cruise power, some airspeed trades for altitude. The altimeter and VSI confirm the climb. Try Slow flight with the same pitch." },
+  slow: { chip: "Slow flight", cap: "Same pitch, descending", ctl: { pitch: 5, rpm: 1600 }, perf: { kt: 60, ft: 4460, fpm: -400 },
+    t: "The nose still points 5° up. Look at airspeed and RPM. In this slower, lower-power example the path slopes down, so the wing meets the air at a higher angle. Pulling harder could stall it." },
+  power: { chip: "Add power", cap: "Add power, hold altitude", ctl: { pitch: -1, rpm: 2500 }, perf: { kt: 110, ft: 4500, fpm: 0 },
+    t: "Compare Level. Here the pilot adds power and eases the nose down a little. The airplane flies faster while altitude holds steady." },
+  less: { chip: "Less power", cap: "Less power, descend", ctl: { pitch: -3, rpm: 1900 }, perf: { kt: 100, ft: 4440, fpm: -500 },
+    t: "The pilot reduces power and lowers the nose to keep 100 knots. The VSI shows a descent and the altimeter unwinds. Compare Level at the same airspeed." },
 };
 const CELLS = [
   ["asi", "Airspeed", "perf", (v) => asi(v.kt), (v) => `${v.kt} KIAS`], ["ai", "Attitude", "ctl", (v) => ai(v.pitch), (v) => v.pitch ? `${Math.abs(v.pitch)}° ${v.pitch > 0 ? "up" : "down"}` : "Level"],
@@ -194,7 +200,7 @@ export function mount(host, opts = {}) {
   if (opts.power) return powerMode(host,draft,opts.teaching);
   if (opts.scan) return scanPanel(host,draft,opts.initial);
   const F = frame(host, { cls: "instp ipx capin", corners: { tl: "Round gauges", tr: "Example readings" } }); F.root.insertBefore(F.ctrl, F.stage);
-  let {grp=null,sit="level"}=draft;
+  let {grp=null,sit=opts.initial?.sit||"level"}=draft;
   let v = { ...SIT[sit].ctl, ...SIT[sit].perf }, tmr = 0;
   const grid = h("div", { class: "ip-grid" }); F.stage.append(grid); const cells = {};
   for (const [k, name, g] of CELLS) cells[k] = instrument(grid,k,name,{"data-g":g});
@@ -214,7 +220,7 @@ export function mount(host, opts = {}) {
     }
   };
   const groups = chips(F.ctrl, [["perf", "Performance"], ["ctl", "Control"], ["nav", "Navigation"]], grp, (g) => { grp = g; light(); }, { label: "Instrument group", toggle: true });
-  chips(F.ctrl, Object.entries(SIT).map(([k, o]) => [k, o.chip]), sit, (k) => { if (!k) return; sit = k; clearTimeout(tmr); const S = SIT[k];
+  const situations = chips(F.ctrl, Object.entries(SIT).map(([k, o]) => [k, o.chip]), sit, (k) => { if (!k) return; sit = k; clearTimeout(tmr); const S = SIT[k];
     Object.assign(v, S.ctl);
     paint(["ai", "tach"]);
     grp = null;
@@ -227,6 +233,7 @@ export function mount(host, opts = {}) {
     }, reduced() ? 0 : 1100);
     light();
   }, { label: "Situation" });
+  situations.el.classList.add("ip-situations");
   F.root.insertBefore(F.root.querySelector(".caption"), F.stage);
   if (opts.note) {
     const info = h("details",{class:"ip-notes"},h("summary",{},"Panel notes and references"));

@@ -212,6 +212,7 @@ export const reasoning = {
     source: "PHAK 7",
   },
   "oilcool": {
+    initial: {situation:"sender"},
     question: "What does normal oil temperature prove when pressure falls?",
     why: "Very little about the immediate supply of oil. The oil already in the engine takes time to heat up. A sender fault is possible, but the example 172SPHBUS-04 checklist still calls for landing at the nearest airport when pressure is low and temperature remains normal.",
     change: "Pressure is now zero and oil temperature is rising. How does that change the plan in this example?",
@@ -401,6 +402,7 @@ export const reasoning = {
     source: "C172S POH 2 · PHAK 5",
   },
   "koel": {
+    initial: {item:"ai",flight:"day"},
     question: "How can changing to IFR at noon change the decision on a failed instrument?",
     why: "Read across the installed standby attitude indicator row in this 172S example. Both IFR columns require it. Bright sunlight can’t substitute for the backup if the primary display fails in cloud.",
     change: "Try position lights instead. Does day IFR change the zero in the day VFR column?",

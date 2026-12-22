@@ -105,6 +105,7 @@ WIDTH=1366 node tests/teaching-views.mjs
 node tests/teaching-openers.mjs
 node tests/teaching-settings.mjs
 node tests/wing-stall.mjs
+node tests/wing-bay.mjs
 BROWSER=1 node tests/seat-swap.mjs
 BROWSER=1 node tests/nose-gear.mjs
 BROWSER=1 node tests/wheel-probe.mjs

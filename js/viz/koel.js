@@ -63,7 +63,7 @@ export function equipmentCase(v) {
   };
 }
 
-export function mount(host, {equipment: link, resume, onProgress} = {}) {
+export function mount(host, {equipment: link, resume=link?.selection, onProgress} = {}) {
   const {F,body}=htmlScene(host,{cls:"koel"});
   let flight=Object.hasOwn(flights,resume?.flight)?resume.flight:"day";
   const source=h("a",{class:"hv-tag ko-handbook",target:"_blank",rel:"noreferrer"});

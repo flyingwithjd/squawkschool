@@ -255,7 +255,8 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter}
     });
   }
   if (key === "gl2/koel") {
-    const equipment = { get selection() { return saved.koel; }, open() {
+    const opening = specs.find(v=>v.type==="koel").opts?.initial;
+    const equipment = { get selection() { return saved.koel || opening; }, open() {
       const i = specs.findIndex(v => v.type === "inopflow");
       choose(i);
       group.children[i].focus({preventScroll:true});

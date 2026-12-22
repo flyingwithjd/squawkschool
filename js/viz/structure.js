@@ -1,3 +1,4 @@
+import {wingBay, members, labels as wingLabels, view as wingView} from "./wing-bay.js?v=c7741bf882";
 import {contextWire} from "./airframe-wire.js?v=c7741bf882";
 import { partButtons } from "./part-preview.js?v=c7741bf882";
 import { GOLD, IVORY } from "./wire-palette.js?v=c7741bf882";
@@ -53,7 +54,10 @@ const ALL_DESC = "Amber highlights the main load path. Choose a part to isolate 
 const DENT_LABEL = ["DENT", "shell can buckle", true, "dent", "t"];
 const VIEW = { az: -72, el: 10, tg: [-5.2, 4.3, 0] };
 
-export function mount(host, {draft = {}} = {}) {
+export function mount(host, {draft = {}, initial} = {}) {
+  const view = draft.type ? draft : initial || {};
+  let bay,closeup=false,aircraftTurn=0,wingTurn=0;
+  const preset=()=>closeup?wingView:VIEW;
   const F = frame(host, { cls: "tall capin fus3d" });
   const stage = F.stage;
   const renderer = lessonRenderer({ antialias: true, alpha: false, powerPreference: "low-power" });
@@ -234,7 +238,8 @@ export function mount(host, {draft = {}} = {}) {
   let rowT = [], rowB = [];
   function setLabels(list) {
     ov.textContent = ""; cur.forEach((c) => c.e.remove());
-    cur = list.map((L) => { const an = L[3] && anchors[L[3]] ? anchors[L[3]] : null, key = L[3] && parts[L[3]] ? L[3] : null;
+    const targets=closeup?bay.anchors:anchors;
+    cur = list.map((L) => { const an = targets[L[3]] || null, key = L[3] && parts[L[3]] ? L[3] : null;
       const e = h(key ? "button" : "div", { class: "fus-lab" + (L[2] ? "" : " dim") + (key ? " pick" : "") }); if (key) { e.type = "button"; e.dataset.k = key; e.setAttribute("aria-pressed", "false"); e.addEventListener("click", () => isolate(sel === key ? null : key)); }
       e.innerHTML = `<b>${L[0]}</b><span>${L[1]}</span>`; stage.insertBefore(e, stage.querySelector(".fus-dentbox"));   /* labels before the dent button in DOM order */
       let line = null, dot = null; if (an) { line = s("line", { class: L[2] ? "on" : "" }, ov); dot = s("circle", { r: 3.6, class: L[2] ? "on" : "" }, ov); }
@@ -266,12 +271,12 @@ export function mount(host, {draft = {}} = {}) {
   }
   // test hook: on-screen bounds of the current airplane's extreme points [left, top, right, bottom] (never called per frame)
   // test hook: lowest point of the model's convex hull (stage px) over the x-range [x0,x1], so a control can be checked against the airplane's outline, not its bounding box
-  stage.__under = (x0, x1) => { const P = (MB[type] || BOX).map((p) => { const o = [0, 0]; proj(p, o); return o; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]); const H = [];
+  stage.__under = (x0, x1) => { const P = (closeup?bay.bounds:MB[type] || BOX).map((p) => { const o = [0, 0]; proj(p, o); return o; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]); const H = [];
     for (const p of P) { while (H.length > 1 && (H[H.length - 1][0] - H[H.length - 2][0]) * (p[1] - H[H.length - 2][1]) - (H[H.length - 1][1] - H[H.length - 2][1]) * (p[0] - H[H.length - 2][0]) >= 0) H.pop(); H.push(p); }
     let y = -1e9; for (let i = 0; i + 1 < H.length; i++) { const [ax, ay] = H[i], [bx, by] = H[i + 1]; const l = Math.max(ax, x0), r = Math.min(bx, x1); if (l > r) continue; for (const x of [l, r]) y = Math.max(y, bx === ax ? Math.max(ay, by) : ay + (by - ay) * (x - ax) / (bx - ax)); } return y; };
-  stage.__mbox = () => { let t = 1e9, b = -1e9, l = 1e9, r = -1e9; const o = [0, 0]; (MB[type] || BOX).forEach((p) => { proj(p, o); t = Math.min(t, o[1]); b = Math.max(b, o[1]); l = Math.min(l, o[0]); r = Math.max(r, o[0]); }); return [l, t, r, b]; };
+  stage.__mbox = () => { let t = 1e9, b = -1e9, l = 1e9, r = -1e9; const o = [0, 0]; (closeup?bay.bounds:MB[type] || BOX).forEach((p) => { proj(p, o); t = Math.min(t, o[1]); b = Math.max(b, o[1]); l = Math.min(l, o[0]); r = Math.max(r, o[0]); }); return [l, t, r, b]; };
 
-  // ---------- camera: orbit around the fuselage, distance fitted so the whole airplane is always in frame ----------
+  // Fit the airplane or the wing section at every rotation.
   // OrbitControls only does the camera math here: it listens to a detached element, so the picture never takes a swipe. The View slider turns it.
   stage.classList.add("has3d"); const controls = new OrbitControls(camera, document.createElement("div")); controls.enabled = false; controls.enableDamping = !reduced(); controls.dampingFactor = 0.08; controls.enablePan = false; controls.enableZoom = false; controls.rotateSpeed = 0.7;
   controls.minPolarAngle = 20 * D; controls.maxPolarAngle = 150 * D; controls.target.set(...VIEW.tg);
@@ -282,13 +287,18 @@ export function mount(host, {draft = {}} = {}) {
   const MB = { semi: BOX.slice(), truss: CUB.ext.map((p) => p.clone().applyMatrix4(CUB.root.matrixWorld)), mono: VEGA.ext.map((p) => p.clone().applyMatrix4(VEGA.root.matrixWorld)) };
   BOX.push(...MB.truss, ...MB.mono);
   let FX = 0.9, FY = 0.72;
-  function fit(az, el) { FY = 1 - 2 * Math.min(0.2, (SW < 500 ? 46 : 56) / Math.max(1, SH)); FX = SW < 500 ? 0.96 : 0.9; const dir = V(Math.cos(el * D) * Math.cos(az * D), Math.sin(el * D), Math.cos(el * D) * Math.sin(az * D)); let lo = 8, hi = 200;
+  function fit(az, el) {
+    const bounds=closeup?bay.bounds:BOX;
+    const pad=closeup ? (SW<500?57:62) : (SW<500?46:56);
+    FY=1-2*Math.min(closeup ? .31 : .2,pad/Math.max(1,SH));
+    FX=SW<500 ? .96 : .9;
+    const dir = V(Math.cos(el * D) * Math.cos(az * D), Math.sin(el * D), Math.cos(el * D) * Math.sin(az * D)); let lo = 8, hi = 200;
     // the bottom band (labels + the dent button) has to stay clear at every azimuth the user can drag to, so the distance is the worst case over a full turn
     const fy = FY, d2 = V();
     const clearAt = (d, a) => { d2.set(Math.cos(el * D) * Math.cos(a * D), Math.sin(el * D), Math.cos(el * D) * Math.sin(a * D)); camera.position.copy(controls.target).addScaledVector(d2, d); camera.lookAt(controls.target); camera.updateMatrixWorld();
-      return BOX.every((p) => { tmp.copy(p).project(camera); return tmp.y > -fy && tmp.z < 1; }); };
+      return bounds.every((p) => { tmp.copy(p).project(camera); return tmp.y > -fy && tmp.z < 1 && (!closeup || (tmp.y < fy && Math.abs(tmp.x) < FX)); }); };
     for (let k = 0; k < 26; k++) { const d = (lo + hi) / 2; camera.position.copy(controls.target).addScaledVector(dir, d); camera.lookAt(controls.target); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
-      let ok = BOX.every((p) => { tmp.copy(p).project(camera); return Math.abs(tmp.x) < FX && tmp.y < FY && tmp.y > -FY && tmp.z < 1; });
+      let ok = bounds.every((p) => { tmp.copy(p).project(camera); return Math.abs(tmp.x) < FX && tmp.y < FY && tmp.y > -FY && tmp.z < 1; });
       for (let a = 0; ok && a < 360; a += 15) ok = clearAt(d, a); if (ok) hi = d; else lo = d; }
     camera.position.copy(controls.target).addScaledVector(dir, hi); camera.lookAt(controls.target); }
   const curAngles = () => { const o = camera.position.clone().sub(controls.target); const d = o.length(); return [Math.atan2(o.z, o.x) / D, Math.asin(clamp(o.y / d, -1, 1)) / D]; };
@@ -302,7 +312,7 @@ export function mount(host, {draft = {}} = {}) {
       if(t===1)fadeStart=null;
       dirty=true;
     }
-    if (moved || dirty) { renderer.render(scene, camera); stage.dataset.calls = renderer.info.render.calls; stage.dataset.tris = renderer.info.render.triangles; place(); dirty = false;
+    if (moved || dirty) { renderer.render(closeup?bay.scene:scene, camera); stage.dataset.calls = renderer.info.render.calls; stage.dataset.tris = renderer.info.render.triangles; place(); dirty = false;
       if (memDirty) { memDirty = false; stage.dataset.mem = renderer.info.memory.geometries + "," + renderer.info.memory.textures + "," + mats.length; } }
     if (visible && (now < until || fadeStart!==null)) raf = requestAnimationFrame(frameFn); }
   function kick(ms = 300) { dirty = true; until = Math.max(until, performance.now() + ms); if (!raf && alive && visible) raf = requestAnimationFrame(frameFn); }
@@ -310,23 +320,27 @@ export function mount(host, {draft = {}} = {}) {
   let lastW = 0;
   function resize() { const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return; const c = canvas.getBoundingClientRect(); SW = c.width; SH = c.height; ox = c.left - r.left; oy = c.top - r.top; renderer.setSize(SW, SH, false); camera.aspect = SW / SH; camera.updateProjectionMatrix();
     const [az, el] = lastW ? curAngles() : [VIEW.az, VIEW.el]; fit(az, el); if (!dentBtn.hidden) dentW = dentBtn.offsetWidth; const first = !lastW; lastW = SW; if (first) {
-      draw(!draft.type);
-      if (draft.sel) isolate(draft.sel);
-      if (draft.turn != null) vctl.set(draft.turn, true);
+      draw(!view.type);
+      if (view.sel) isolate(view.sel);
+      if (view.turn != null) vctl.set(view.turn, true);
     } else relabel(); kick(); }
-  const vctl = viewControl(stage, { name: (v) => sideName(VIEW.az + v), oninput: (v) => { const el = curAngles()[1] * D, d = camera.position.distanceTo(controls.target), a = (VIEW.az + v) * D, T = controls.target;
+  const vctl = viewControl(stage, { name: (v) => sideName(preset().az + v), oninput: (v) => { const el = curAngles()[1] * D, d = camera.position.distanceTo(controls.target), a = (preset().az + v) * D, T = controls.target;
     camera.position.set(T.x + d * Math.cos(el) * Math.cos(a), T.y + d * Math.sin(el), T.z + d * Math.cos(el) * Math.sin(a)); camera.lookAt(T); stage.dataset.camd = d.toFixed(2); controls.update(); kick(60); } });
   stage.__turn = (v) => vctl.set(v, true);   // test hook
   const ro = new ResizeObserver(resize); ro.observe(stage);
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting && !document.hidden; if (visible) kick(); else { cancelAnimationFrame(raf); raf = 0; } }); io.observe(stage);
   const onVis = () => { visible = !document.hidden; if (visible) kick(); }; document.addEventListener("visibilitychange", onVis);
 
-  let {type = "truss", dent = false} = draft;
+  let {type = "truss", dent = false} = view;
   let sel = null, dentW = 0; const dentOn = () => type === "mono" && dentW > 0;
-  function relabel() { const L = LABELS[type].slice(); if (type === "mono" && dent) L[1] = DENT_LABEL; /* the dent takes the place of "no stringers" (same top row) */ setLabels(L); }
+  function relabel() { if(closeup)return setLabels(wingLabels); const L = LABELS[type].slice(); if (type === "mono" && dent) L[1] = DENT_LABEL; /* the dent takes the place of "no stringers" (same top row) */ setLabels(L); }
   function clear() { grp.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); mats.forEach((m) => m.dispose()); mats.length = 0; grp.clear(); Object.keys(anchors).forEach((k) => delete anchors[k]); Object.keys(parts).forEach((k) => delete parts[k]); }
   let preview=null;
   function paint(amount=1){
+    if(closeup){
+      bay.paint(sel,members.has(preview)?preview:null);
+      return;
+    }
     for(const [k,p] of Object.entries(parts)){
       const state=preview===k?"hover":sel===k?"on":sel||preview?"off":"def";
       for(const set of p.sets)set(state,amount);
@@ -358,13 +372,37 @@ export function mount(host, {draft = {}} = {}) {
       return parts[key]?[key]:null;
     },keys=>showPreview(keys[0]||null),previews.signal);
   }
+  // Use the same view control for a cut section of the wing. Keep
+  // separate angles so returning to the fuselage preserves its pose.
+  function showWing(on){
+    if(on===closeup)return;
+    if(on){
+      bay ||= wingBay(merge);
+      aircraftTurn=vctl.value;
+    }else wingTurn=vctl.value;
+    const restoreFocus=cur.some(c=>c.e===document.activeElement);
+    closeup=on;
+    const {az,el,tg}=preset(), turn=on?wingTurn:aircraftTurn;
+    controls.target.set(...tg);
+    fit(az+turn,el);
+    controls.update();
+    vctl.set(turn);
+    stage.dataset.detail=on?"wing":"airplane";
+    relabel();
+    if(restoreFocus)partsWrap.querySelector('[data-v="'+(sel||"all")+'"]')?.focus({preventScroll:true});
+    exEl.textContent=on?"Wing section · skin removed":"Example: "+TYPES[type].ex;
+    F.explain("<p>"+(on?
+      "Follow a rib from the rounded leading edge toward the thin trailing edge. It crosses both spars. Choose <b>All</b> to see where this structure fits in the wing.":
+      TYPES[type].text)+"</p>");
+  }
   function isolate(key) {
     sel=key&&parts[key]?key:null;
+    showWing(members.has(sel));
     preview=null;
     renderFocus();
     partChips && partChips.set(sel || "all"); markLabels();
     const P = sel && PARTS[type].find((x) => x[0] === sel); const T = TYPES[type];
-    F.caption(P ? T.big + " · part" : T.load, P ? P[1] : T.big); desc.textContent = P ? P[2] : ALL_DESC; stage.dataset.sel = sel || "all"; kick(); }
+    F.caption(closeup?"Wing structure":P ? T.big + " · part" : T.load, P ? P[1] : T.big); desc.textContent = P ? P[2] : ALL_DESC; stage.dataset.sel = sel || "all"; kick(); }
   // switch the context airplane + the frame the structure is built in (local coords of that model)
   function useModel() { const Mo = MODELS[type]; ({ surf, sec, XF, XT } = Mo); for (const k in MODELS) MODELS[k].root.visible = k === type;
     grp.position.copy(Mo.root.position); grp.rotation.copy(Mo.root.rotation); grp.updateMatrixWorld(true);
@@ -392,7 +430,7 @@ export function mount(host, {draft = {}} = {}) {
   const exEl = h("p", { class: "fus-ex" }); exEl.textContent = "Example: " + TYPES.truss.ex; F.root.insertBefore(exEl, desc);
   makePartChips();
   F.on(() => { if (lastW) Object.assign(draft,{type,dent,sel,turn:vctl.value}); });
-  F.on(() => { alive = false; previews.abort(); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); controls.dispose(); clear(); CUB.dispose(); VEGA.dispose();
+  F.on(() => { alive = false; previews.abort(); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); controls.dispose(); bay?.dispose(); clear(); CUB.dispose(); VEGA.dispose();
     const materials=new Set();
     P.root.traverse(o=>{
       o.geometry?.dispose();
