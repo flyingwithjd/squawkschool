@@ -933,29 +933,45 @@ const charts = {
       ruler(16,256,124,"2,000 ft to trees");
   },
   track(i) {
+    // The crosswind is one quarter of TAS. In the final picture
+    // cancel it with the lateral component of the new heading.
+    const wind=.25, crabbing=i===2, head=crabbing?-Math.asin(wind)*180/Math.PI:0;
+    const x=133+(i===1?56*wind:0);
     return farmland()+
-      line("M133 130V18",ink,1.8,"5 4")+
-      (i ? arrow(133,130,206,18,gold,2.1)+
-        times(3,n=>arrow(24,47+n*12,99,47+n*12,cyan,1.45))+
+      line("M133 130V18",soft,1.6,"4 4")+
+      (i ? times(3,n=>arrow(20,48+n*12,90,48+n*12,cyan,1.45))+
         label(48,33,"Wind",cyan,13) : label(45,64,"No wind",soft,12))+
+      (i?arrow(133,130,i===1?133+112*wind:133,18,gold,2.2):"")+
       [18,130].map(y=>dot(133,y,7,bg,ink,1.3)+dot(133,y,2.3,ink)).join("")+
-      overhead(i?169:133,74,71)+
-      rect(188,111,98,25,bg,5)+label(237,128,i?"Drift →":"On line",pale,13);
+      dot(x,74,22,"#0a1624e8")+
+      (i?arrow(x,74,x-50*Math.sin(-head*Math.PI/180),25,ink,1.25):"")+
+      overhead(x,74,71,head).repeat(2)+
+      rect(188,111,98,25,bg,5)+label(237,128,i===1?"Drift →":"On line",pale,13);
   },
   base(i) {
-    const x=136, y=114, final=184;
+    // The air-relative arc and the wind translation use the same clock.
+    // Finish the turn when the ground track points straight up the page.
+    const x=136, y=114, final=184, r=final-x, wind=i?.25:0;
+    const sweep=Math.acos(-wind);
+    const east=t=>r*(Math.sin(t)+wind*t);
+    const late=x+east(sweep);
+    const start=i===2?final-east(sweep):x;
+    const curve=begin=>times(23,j=>{
+      const a=sweep*j/22;
+      return (j?"L":"M")+(begin+east(a)).toFixed(2)+" "+(y-r*(1-Math.cos(a))).toFixed(2);
+    });
+    const end=i===1?late:final, color=i===1?risk:gold;
     return farmland()+rect(172,4,24,39,"#34485b",0,soft)+
       line("M184 7V32",ink,1.4,"5 3")+times(6,j=>rect(174+j*3.5,35,2.2,6,ink,0))+
       line(`M${final} 44V145`,soft,1.2,"4 4")+
-      line(`M${x} ${y}a48 48 0 0 0 48-48V46`,i?soft:gold,i?1.3:2.3,i?"5 3":"")+
-      line(`M8 ${y}H${x}`,gold,2.3)+
+      (i?line(curve(i===1?final-east(sweep):x),i===1?soft:risk,1.4,"4 3")+
+        arrow(22,68,94,68,cyan,1.7)+label(55,56,"Wind",cyan,13):"")+
+      line(`M8 ${y}H${start}`,gold,2.3)+line(curve(start),color,2.4)+
+      dot(start,y,3.5,bg,color,1.4)+arrow(end,y-r*(1+wind)+5,end,44,color,1.9)+
       label(42,136,"Base →",pale,13)+
-      label(123,56,"Final",ink,13)+arrow(149,52,174,52,soft,1.4)+
-      (i?arrow(22,74,94,74,cyan,1.7)+label(55,62,"Wind",cyan,13)+
-        line("M136 114C182 114 229 101 246 65",risk,2.4,"6 3")+
-        arrow(246,65,251,49,risk)+label(248,32,"Overshoot",risk,12.7):
-        arrow(184,62,184,45,gold,2))+
-      overhead(130,114,60,90);
+      label(123,31,"Final",ink,13)+arrow(149,27,166,27,soft,1.4)+
+      (i?label(248,32,i===1?"Overshoot":"On line",color,12.7):"")+
+      overhead(78,114,60,90).repeat(2);
   },
   tempo(i) {
     // UTC, one continuous scale across midnight. Hatching denotes a

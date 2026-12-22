@@ -183,8 +183,8 @@ export const ACTIVITIES = {
   "gl6/what": ["Compare No bag, 15 lb and 30 lb. Decide what you still need to check at the limit."],
   "gl6/how": ["Switch to Tailwind. Compare the distance to clear the trees with the available runway."],
   // FL7 · Stage 1 Flight Review
-  "fl7/what": ["Switch from Still air to From left. Pick one cue you’d want your instructor to watch with you."],
-  "fl7/talk": ["Compare Spacing and Drifting. Find the first sign that the turn will feel rushed."],
+  "fl7/what": ["Compare From left and New heading. Watch the distance from the tree line."],
+  "fl7/talk": ["Compare Spacing and Drifting. On Retry, find where the turn begins."],
   // GL7 · Weather Theory
   "gl7/circ": ["Compare Surface and Aloft. For a flight east, predict which side of the high would help you, then try Fly east."],
   "gl7/local": ["Switch Coast and Valley from day to night. At Ridge, reverse the wind and find the sinking air."],

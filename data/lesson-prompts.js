@@ -172,7 +172,7 @@ export const PROMPTS = {
   "gl6/how": ["After the wind shifts, which part of your runway margin changes?", "wind shifts"],
 
   "fl7/what": ["What one cue would you agree to watch for with your instructor on the next attempt?", "Brief the task"],
-  "fl7/talk": ["Trace both paths. Where could you make more room before the turn to final?", "last trip"],
+  "fl7/talk": ["Where could you make more room before the turn to final?", "last trip"],
 
   "gl7/circ": ["How does friction near the surface change the way air moves around a pressure system?", "Within about"],
   "gl7/press": ["Why does air curve instead of traveling directly from high pressure to low?", "Uneven heating"],
