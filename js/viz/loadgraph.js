@@ -6,8 +6,9 @@ import { h } from "../core/util.js?v=c7741bf882";
 import { ARM, LB_PER_GAL, loads, limits, fwd, digits, outside } from "./weight.js?v=c7741bf882";
 
 const initial={front:340,rear:170,fuel:40,bagA:60};
+const fullFuel=53;
 const stations=[
-  ["front","Front",100,400], ["rear","Rear",0,400], ["fuel","Fuel",0,53], ["bagA","Bag",0,120]
+  ["front","Front",100,400], ["rear","Rear",0,400], ["fuel","Fuel",0,fullFuel], ["bagA","Bag",0,120]
 ];
 const rule=limits.normal;
 const number=v=>Number(v.toFixed(3)).toString();
@@ -64,7 +65,7 @@ export function mount(host) {
       values[k].textContent=load[k]+(k==="fuel"?" gal":" lb");
       ranges[k].el.hidden=k!==active;
     }
-    const fs=width<394?11:12;
+    const fs=width<335?12:13;
     const label=(x,y,v,anchor="middle",fill=GRAY)=>T(g,x,y,v,{size:fs,anchor,fill,ls:.2});
     const grid={stroke:"#324253",w:.85};
     function axis(x0,x1,y0,y1,X,Y,xTicks,yTicks,tag){
@@ -86,21 +87,30 @@ export function mount(host) {
       C(g,x,y,11,{fill:color,op:.14});
       C(g,x,y,5,{fill:color,stroke:"#0b1726",sw:1.4});
     }
-    const y0=H-43,y1=50;
+    const y0=H-49,y1=50;
     if(!single||graph.value==="load"){
       const x0=42,x1=width-23,X=m=>x0+m/30*(x1-x0),Y=w=>y0-w/400*(y0-y1);
       axis(x0,x1,y0,y1,X,Y,[0,5,10,15,20,25,30],[0,100,200,300,400],"1 · LOAD (LB)");
       // End each line at the largest load available for this station.
       // A continues to 120 lb and tanks hold 318 lb of usable fuel.
+      const keys=[];
       for(const [k,name,,max] of stations){
         const weight=k==="fuel"?max*LB_PER_GAL:max;
         const x=X(weight*ARM[k]/1000),y=Y(weight);
         const color=k===active?ACC:GRAY;
         L(g,x0,y0,x,y,{stroke:k===active?ACC:"#8199b1",w:k===active?2.3:1.3});
-        if(k==="bagA"||k==="fuel")label(x+11,y+4,name.toUpperCase(),"start",color);
-        else label(x,y-11,name.toUpperCase(),k==="front"?"middle":"end",color);
+        if(k==="bagA"||k==="fuel"){
+          // Both labels sit past the full-fuel and front-seat traces.
+          // Lift FUEL away from the 73-inch rear-seat line on small screens.
+          const left=X(fullFuel*LB_PER_GAL*ARM.fuel/1000)+10, center=k==="fuel"?y-9:y;
+          L(g,x+4,y,left-3,center,{stroke:color,w:.85});
+          keys.push([left,center+4,name.toUpperCase(),"start",color]);
+        } else keys.push([x,y-11,name.toUpperCase(),k==="front"?"middle":"end",color]);
       }
       mark(x0,y0,X(row.index),Y(row.w),ACC);
+      // A rear-seat reading can traverse either annotation. Knock out
+      // only the background behind each glyph, keeping both axes readable.
+      for(const key of keys)label(...key).setAttribute("style","paint-order:stroke;stroke:#101b28;stroke-width:3;stroke-linejoin:round");
     }
     if(!single)L(g,width,10,width,H-10,grid);
     if(!single||graph.value==="env"){
