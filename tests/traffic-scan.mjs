@@ -1,7 +1,26 @@
 import assert from "node:assert/strict";
+import {relative} from "../js/viz/bearing.js";
 import {diagramTest} from "./viz-driver.mjs";
 
 await diagramTest(async({open,press,fit})=>{
+  const exercise=await open("gl4/see",".viz.lookout");
+  const seconds=exercise.locator('input[type="range"]');
+  const extent=()=>exercise.locator(".sight-target").evaluateAll(nodes=>nodes.map(el=>el.getBBox().width));
+  const ranges=()=>exercise.locator(".sight-range").allTextContents();
+  for(let i=0;i<4;i++){
+    const start=await extent();
+    assert.deepEqual(await ranges(),["",""]);
+    const steady=Math.abs(relative(i,-1,20).bearing-relative(i,-1,0).bearing)<.01?0:1;
+    await press(exercise.locator(".chip").nth(steady));
+    const end=await extent();
+    assert.ok(end[steady]>2.5*start[steady]);
+    for(const t of [20,15,10,5,0]) {
+      await seconds.fill(String(t));
+      assert.deepEqual(await ranges(),[-1,1].map(side=>(side<0?"L ":"R ")+relative(i,side,t).distance.toFixed(2)+" NM"));
+      await fit(exercise,40);
+    }
+    await press(exercise.getByText("New view"));
+  }
   const tabs=await open("gl17/eyes",".switch-lesson-view");
   const root=tabs.locator("..");
   const view=root.locator(".scanb");

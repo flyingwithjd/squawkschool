@@ -3,6 +3,8 @@
 // are deliberately magnified so a closing target is visible on a phone.
 import { h, s, reduced } from "../core/util.js?v=c7741bf882";
 import { frame, slider } from "./base.js?v=c7741bf882";
+import { ridges, flip, steel, edge, shadow } from "./drafting.js?v=c7741bf882";
+import { dot, path, line, group, many } from "./plot.js?v=c7741bf882";
 const own = 96, end = 20, focal = 383;
 const face = "#0a1422", ice = "#daebfa", gold = "#ffbb49";
 const cases = [
@@ -23,42 +25,61 @@ export function relative(i, side, seconds) {
 
 // Planes in local coordinates (m). Project the wings, high cabin, fuselage,
 // struts, tail and wheels separately so aspect changes with the sight line.
-const paths = [
-  [[-5.5,1,1],[-5.5,1,-.3],[-3,.96,-.6],[3,.96,-.6],[5.5,1,-.3],[5.5,1,1],[3,1,1.2],[-3,1,1.2]],
-  [[0,.2,2.65],[-.5,.42,1.85],[-.59,1,.74],[-.57,.9,-.83],[-.14,.55,-5.6],[.15,.25,-5.6],[.62,-.35,.9],[.34,-.24,2.1]],
-  [[0,.2,2.65],[.5,.42,1.85],[.59,1,.74],[.57,.9,-.83],[.14,.55,-5.6],[-.15,.25,-5.6],[-.62,-.35,.9],[-.34,-.24,2.1]],
-  [[0,.45,-3.45],[0,1.85,-5.1],[0,1.9,-5.64],[0,.36,-5.7]],
-  [[-1.7,.4,-5.45],[-1.62,.4,-4.8],[0,.4,-4.4],[1.62,.4,-4.8],[1.7,.4,-5.45]],
-  ...[-1,1].flatMap(d=>[[[.42*d,-.19,.5],[3.3*d,1,.15]],[[.28*d,-.27,.4],[1.1*d,-1,.32],[1.1*d,-1.42,.32]]]),
-  [[0,0,2],[0,-1.4,2]],
+const tail=[
+  [[0,.38,-3.6],[0,1.82,-5],[0,1.92,-5.58],[0,.3,-5.65]],
+  [[-1.85,.46,-5.5],[-1.7,.45,-4.8],[0,.45,-4.38],[1.7,.45,-4.8],[1.85,.46,-5.5]]
+];
+const cabin=[
+  [[-.58,.91,1],[.58,.91,1],[.6,.24,1.86],[.48,-.31,1.65],[0,-.48,1.8],[-.5,-.29,1.65],[-.6,.24,1.86]],
+  ...[-1,1].map(d=>[[.56*d,.96,1.05],[.56*d,.96,-1],[.09*d,.52,-5.55],[.1*d,.24,-5.58],
+    [.63*d,-.42,-.6],[.6*d,-.33,2.19],[.42*d,.08,2.6],[.57*d,.25,1.77]])
+];
+const details=[
+  [[-5.5,.99,1],[-3,1,1.18],[3,1,1.18],[5.5,.99,1],[5.42,.85,-.45],[-5.42,.85,-.45]],
+  ...[-1,1].flatMap(d=>[[[.46*d,-.23,.46],[3.33*d,1,.15]],[[.34*d,-.35,-.29],[1.21*d,-1.29,-.5]],
+    [[1.21*d,-1.16,-.5],[1.21*d,-1.49,-.5]],[[0,.24,1.85],[.6*d,.24,1.85],[.6*d,.21,.24]]]),
+  [[0,-.31,1.98],[0,-1.44,1.98]],
 ];
 function aircraft(q) {
   const v = Math.hypot(q.vx,q.vz), sn = q.vx / v, cs = q.vz / v;
-  const m = 10/1852; // ten times life size
+  // Project in real coordinates first. Enlarge the projected image around
+  // the airplane reference point so apparent motion stays true, including
+  // the stationary bearing as range decreases.
+  const m=1/1852, zoom=17;
   const pt = ([right,up,nose]) => {
     const d = focal / (q.z + m*(cs*nose-sn*right));
-    return [(300 + d*(q.x+m*(cs*right+sn*nose))).toFixed(2),(132-d*up*m).toFixed(2)].join(",");
+    const u=300+d*(q.x+m*(cs*right+sn*nose));
+    return [(q.cx+zoom*(u-q.cx)).toFixed(2),(132-zoom*d*up*m).toFixed(2)].join(",");
   };
-  return paths.map((points,i)=>"M"+points.map(pt).join("L")+(i<5?"Z":"")).join("");
+  const layer=(parts,closed=true)=>parts.map((points,i)=>"M"+points.map(pt).join("L")+(closed||!i?"Z":"")).join("");
+  const approaching=q.vz*q.z+q.vx*q.x<0;
+  return approaching?[layer(tail),layer(cabin),layer(details,false)]:[layer(cabin),layer(details,false),layer(tail)];
 }
 
 function background(g) {
-  // Angular marks give a fixed reference. Leave the horizon clear for the planes.
-  s("rect",{width:600,height:300,fill:"#16293f"},g);
+  // The eye stays fixed. Deliberately keep the skyline below the traffic.
+  const pillar=path("M-300 -5H-276L-294 183Q-296 194 -277 201L-162 247L-300 245Z",steel,1,"#0a121e")+
+    path("M-281 0L-298 184Q-300 198 -281 205L-201 239",edge,3)+
+    path("M-300 226L-265 231 -182 268H-300Z",edge,2,"#1b3045");
+  const dash=path("M-300 236Q-264 237 -218 247Q-99 234 0 236",steel,2)+
+    path("M-216 249Q-120 239 0 241",edge,1)+
+    path("M-285 242L-227 254 -201 252 -187 259Q-176 270 -185 303H-300Z",edge,1,shadow)+
+    many(7,i=>line(-286+10*i,252+2*i,-290+10*i,273+1.3*i,"#24374c",3))+
+    dot(-275,290,3,edge)+dot(-201,272,2.5,steel);
+  g.innerHTML=path("M0 0H600V300H0Z","none",0,"#15273c")+
+    `<g transform="translate(0 28) scale(1.6666667 1.2)">${ridges(187,65)}</g>`+
+    group(pillar+flip(pillar),300,0)+
+    path("M0 236Q36 237 82 247Q300 225 518 247Q564 237 600 236V300H0Z","none",0,face)+
+    group(dash+flip(dash),300,0)+
+    path("M248 300V255Q248 246 257 246H343Q352 246 352 255V300",steel,1.5,"#0b1522")+
+    many(13,i=>line(258+7*i,258,258+7*i,258+(i%3?6:11),i===6?gold:steel,1.5))+
+    path("M300 267L294 278H306Z",gold,1,gold)+line(300,269,300,295,gold,2);
   for (let i=-3;i<=3;i++) {
     const x=300+focal*Math.tan(i*Math.PI/18);
-    s("path",{d:`M${x} 44v66m0 45v70`,stroke:"#7aa5c8","stroke-dasharray":"3 6",opacity:.47},g);
-    s("text",{x,y:32,"font-size":20,"text-anchor":"middle",fill:"#becfe2"},g).textContent=i ? Math.abs(i*10)+"°" : "0°";
+    s("path",{d:`M${x} 40v65m0 55v40`,stroke:"#7aa5c8","stroke-dasharray":"3 6",opacity:.4},g);
+    s("text",{x,y:29,"font-size":20,"text-anchor":"middle",fill:"#aec5dc"},g).textContent=Math.abs(i*10)+"°";
   }
-  for (let j=0;j<3;j++){
-    const ridge = Array.from({length:49},(_,i)=>[i*12.5,179+j*30+9*Math.sin(.25*i+2*j)+4*Math.cos(i+3*j)+2*Math.sin(i*3+j)]);
-    s("path",{d:"M"+ridge.join("L")+"V300H0Z",fill:["#182638","#121d2c",face][j],stroke:"#344d64"},g);
-    ridge.filter((_,i)=>i%2===0).forEach(([x,y])=>s("path",{d:`M${x} ${y}L${300+(x-300)*1.8} 300`,stroke:"#263d52"},g));
-  }
-  s("path",{d:"M0 300V223L85 261Q300 242 515 261L600 223V300Z",fill:"#09111d",stroke:"#506780","stroke-width":2},g);
-  s("path",{d:"M258 285h84m-42-7v14",stroke:gold,"stroke-width":2},g);
 }
-
 
 export function mount(host,{initial=0,draft={}}={}) {
   const F = frame(host, {cls:"capin lookout",heading:true,corners:{tl:"Windshield view",tr:"Traffic enlarged"}});
@@ -71,9 +92,11 @@ export function mount(host,{initial=0,draft={}}={}) {
   const name = side => side === -1 ? "Left" : "Right";
   const markers = sides.map(()=>{
     const trail = s("path",{stroke:"#94c2eb","stroke-width":2,"stroke-dasharray":"5 6"},g);
-    const plane = s("path",{fill:face,stroke:ice,"stroke-width":1.9,"stroke-linejoin":"round"},g);
-    const label = s("text",{y:83,"text-anchor":"middle","font-size":23,fill:ice},g);
-    return {trail,plane,label};
+    const plane = s("g",{class:"sight-target",fill:face,stroke:ice,"stroke-width":1.54,"stroke-linejoin":"round","stroke-linecap":"round"},g);
+    for(let i=0;i<3;i++)s("path",{},plane);
+    const label = s("text",{y:81,"text-anchor":"middle","font-size":23,fill:ice,stroke:"#15273c","stroke-width":6,"paint-order":"stroke"},g);
+    const range=s("text",{class:"sight-range",y:283,"text-anchor":"middle","font-size":21,fill:ice},g);
+    return {trail,plane,label,range};
   });
   let scene=draft.scene??initial, t=draft.t??0, raf=0, pick=draft.pick??null;
   const controls = h("div",{class:"lookout-time"});
@@ -97,12 +120,17 @@ export function mount(host,{initial=0,draft={}}={}) {
     bar.set(t,false);
     const lines = sides.map((side,i)=>{
       const q=relative(scene,side,t), x0=relative(scene,side,0).cx;
-      const {plane, trail, label} = markers[i];
+      const {plane, trail, label, range} = markers[i];
       const color = pick && side===cases[scene][0] ? gold : ice;
       const deg = Math.abs(q.bearing).toFixed(1);
-      plane.setAttribute("d",aircraft(q));
+      aircraft(q).forEach((d,index)=>plane.children[index].setAttribute("d",d));
       plane.setAttribute("stroke",color);
-      trail.setAttribute("d", `M${x0} 108v43M${x0} 130H${q.cx}`);
+      trail.setAttribute("d", `M${x0} 94v75M${x0} 132H${q.cx}`);
+      // Keep the first scan unassisted. Once the pilot answers, connect
+      // the change in size to actual remaining range on either side.
+      range.setAttribute("x",300+side*118);
+      range.setAttribute("fill",color);
+      range.textContent=pick?`${side<0?"L":"R"} ${q.distance.toFixed(2)} NM`:"";
       label.setAttribute("x",q.cx);
       label.setAttribute("fill",color);
       label.textContent = (side===-1?"L ":"R ")+deg+"°";
@@ -121,11 +149,11 @@ export function mount(host,{initial=0,draft={}}={}) {
     const steady = cases[scene][0];
     choices.forEach((b,i)=>b.setAttribute("aria-pressed",String(sides[i]===pick)));
     if (!pick) {
-      F.explain((reduced() ? "Use +5 s or drag through 20 seconds." : "Drag through 20 seconds or play the 5× replay.")+" The dashed marks show where each airplane started. Both are level at your altitude. Try either side without affecting your score.");
+      F.explain((reduced() ? "Use +5 s or drag through 20 seconds." : "Drag through 20 seconds or play the 5× replay.")+" The dashed marks show where each airplane started. Both are level at your altitude. Pick a side to reveal the distances.");
       return;
     }
     const first = relative(scene,steady,0), last = relative(scene,steady,end);
-    F.explain(`<strong>${pick===steady ? "Yes. " : "Look again. "}Watch the ${name(steady).toLowerCase()} airplane.</strong> Its bearing stays ${Math.abs(first.bearing).toFixed(0)}° off the nose while range drops from ${first.distance.toFixed(1)} to ${last.distance.toFixed(1)} NM. That’s an urgent collision warning. Take prompt action to stay well clear and keep scanning. A changing bearing alone never guarantees clearance. <span class="src">AIM 8-1-8 · AC 90-48E</span>`);
+    F.explain(`<strong>${pick===steady ? "Yes. " : "Look again. "}Watch the ${name(steady).toLowerCase()} airplane.</strong> Its bearing stays ${Math.abs(first.bearing).toFixed(0)}° off the nose while range drops from ${first.distance.toFixed(1)} to ${last.distance.toFixed(1)} NM. That’s an urgent collision warning. Replay and compare the distances below the windshield. In flight, take prompt action to stay well clear and keep scanning. A changing bearing alone never guarantees clearance. <span class="src">AIM 8-1-8 · AC 90-48E</span>`);
   }
   watch.onclick = () => {
     if (raf) { pause(); return; }
