@@ -41,6 +41,15 @@ await diagramTest(async ({p, width, press, fit})=>{
   assert.equal(await rows.count(),batch*2);
   await input.fill("mo");
   assert.match(await expand.textContent(),/Show all/);
+  for(const [q,term,page] of [
+    ["CO₂","Carbon dioxide","gl17/types"],["CO","CO","gl2/heat"],
+    ["A.C.","Alternating current","gl2/elec"],["AC","AC","gl11/system"],
+    ["Δ","Delta","gl5/terms"],["ΔPEAK","Lean Assist","gl2/mixture"]
+  ]){
+    await input.fill(q);
+    assert.equal(await first.locator("h2").textContent(),term,q);
+    assert.equal(await first.locator(".glossary-lesson").getAttribute("href"),"#/lesson/"+page,q);
+  }
   await input.fill("TACAN");
   assert.equal(await first.locator("h2").textContent(),"Tactical air navigation");
   assert.ok(await next.isHidden());

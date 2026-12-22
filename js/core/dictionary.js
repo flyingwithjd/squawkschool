@@ -4,7 +4,10 @@ import { G, term } from "./rich.js?v=c7741bf882";
 
 export const dictionary = new Map(Object.entries(G));
 const names = new Map();
-const normalize = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+// Fold subscripts before stripping punctuation. Pasting CO₂ from a definition
+// must still mean carbon dioxide, and Δ needs to survive the ASCII word index.
+export const foldSymbols = s => s.normalize("NFKC").replace(/[Δδ]/g," delta ");
+const normalize = s => foldSymbols(s).toLowerCase().replace(/[^a-z0-9]/g, "");
 function index(name, key) {
   const token = normalize(name);
   if (token && !names.has(token)) names.set(token, key);

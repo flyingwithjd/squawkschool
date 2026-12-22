@@ -1,10 +1,10 @@
 // Page names and definitions work offline even when the optional lesson
 // text has not arrived. Student vocabulary can point to more than one page.
-import { dictionary, findDefinition, loadDictionary } from "./dictionary.js?v=c7741bf882";
+import { dictionary, findDefinition, foldSymbols, loadDictionary } from "./dictionary.js?v=c7741bf882";
 import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
 import index from "../../data/pageindex.js?v=c7741bf882";
 
-const normalize = s => s.toLowerCase()
+const normalize = s => foldSymbols(s).toLowerCase()
   .replace(/\b(?:[a-z]\.)+[a-z]\b\.?/g, m => m.replace(/\./g, ""))
   .replace(/[’']/g, "").replace(/&/g, " and ")
   .replace(/[^a-z0-9]+/g, " ").trim();
@@ -16,12 +16,13 @@ function indexHandbook(groups) {
     for (const key of group.split("|")) if (key) handbook.set(key, i + 1);
   });
 }
-export const normalizeQuery = q => normalize(q)
+// Punctuation distinguishes electrical A.C. from an advisory circular (AC).
+export const normalizeQuery = q => normalize(q.replace(/\ba\.c\b\.?/gi,"alternating current"))
   .replace(/^(?:what (?:is|are|does)|how (?:do i|to)|explain|define) (?:a |an |the )?/, "")
   .replace(/\s+mean$/, "");
 export function handbookPage(q) {
   const query = normalizeQuery(q);
-  return handbook.get(query) || handbook.get(query.replace(/s$/, ""));
+  return handbook.get(query) || handbook.get(query.replace(/s$/, "")) || handbook.get(normalize(q));
 }
 
 const guides = [

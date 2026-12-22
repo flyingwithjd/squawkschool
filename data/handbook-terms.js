@@ -425,8 +425,6 @@ group("gl2/elec", "PHAK Ch 7", [
   ["Inverter", "Converts DC power into AC for equipment that needs it. A working battery alone cannot prove that an AC instrument has power."],
   ["Current induction|electromagnetic induction", "Changing magnetic flux induces a voltage in a conductor. A closed circuit can then carry current, as in an alternator."],
   ["Lines of flux|magnetic flux lines", "A way to draw a magnetic field. The direction of a line shows the field direction. Closer lines indicate a stronger field."],
-  ["Eddy currents", "Loops of current induced in a conductor by a changing magnetic field. Their magnetic effects oppose the change."],
-  ["Eddy current damping", "Motion of a conductor through a magnetic field creates currents whose opposing force settles an oscillating pointer."],
   ["Ground power unit|GPU", "An external electrical source. Verify the correct voltage, polarity and approved connection procedure for this aircraft before use."],
 ]);
 
@@ -513,6 +511,9 @@ group("gl2/gyro", "PHAK Ch 8", [
 ]);
 
 group("gl13/compass", "PHAK Ch 8", [
+  ["Eddy currents", "Loops of current induced in a conductor by a changing magnetic field. Their magnetic effects oppose the change."],
+  ["Eddy current damping", "Motion of a conductor through a magnetic field creates currents whose opposing force settles an oscillating pointer."],
+  ["Oscillation error|compass oscillation", "The float compass swings back and forth about the heading. In straight, level flight at constant speed, use the middle of the small swings when checking a free gyro."],
   ["Acceleration error", "On east or west headings in the Northern Hemisphere a conventional magnetic compass can indicate a turn north while speeding up. The effect reverses in the Southern Hemisphere."],
   ["Deceleration error", "Slowing on an east or west heading in the Northern Hemisphere makes a conventional compass tend to show a turn south. The effect reverses south of the magnetic equator."],
   ["Slaved compass|remote indicating compass", "Uses a remote magnetic sensor to correct a stabilized heading display. A magnetic disturbance can still affect it."],

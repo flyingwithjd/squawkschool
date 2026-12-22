@@ -51,6 +51,14 @@ for(const [page,names] of Object.entries({
   "gl10/other":["unmanned free balloons","terminal radar service area (TRSA)"],
   "gl8/atcwx":["airborne radar"],
   "gl8/obs":["WSR-88D NEXRAD radar"],
+  "gl3/newton":["airfoil design","air is a fluid"],
+  "gl7/stab":["weather theory"],
+  "gl17/hyp":["aeromedical factors"],
+  "gl2/elec":["A.C.","what is A.C.?","generator","alternator vs generator"],
+  "gl2/ignition":["ignition system"],
+  "gl13/gyro":["sources of power"],
+  "gl13/turn":["turn indicators"],
+  "gl13/alt":["altimeter operation"],
   "gl1/certs":["Lighter-than-air aircraft","aircraft category rating","ASEL","ASES","tailwheel endorsement"],
   "gl2/induct":["Float-type carburetor","Pressure-type carburetor"],
   "gl7/front":["fast-moving cold front"],
@@ -69,6 +77,8 @@ for (const q of queries) {
   assert.equal(first?.term, term, q);
 }
 for (const [q,expected] of [
+  ["CO₂","Carbon dioxide"], ["CO2","Carbon dioxide"], ["CO","CO"],
+  ["Δ","Delta"], ["ΔPEAK","Lean Assist"], ["what is A.C.?","Alternating current"],
   ["A.C.", "Alternating current"], ["AC","AC"], ["V MC","VMC (speed)"],
   ["Visual meteorological conditions (VMC)","VMC (weather)"], ["Glideslope (GS)", "Glideslope"], ["GS","GS"],
   ["International standard atmosphere (IAS)","ISA"], ["IAS","IAS"], ["Density altitude (DA)","Density altitude"],

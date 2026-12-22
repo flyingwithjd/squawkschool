@@ -1,6 +1,7 @@
 // Global glossary. Every [[term]] in lesson text opens one of these. Definitions are plain-language
 // paraphrases of the cited FAA source (mostly the PHAK glossary). Keys are case-insensitive.
 export const GLOSSARY = {
+  "Generator": { def: "In the electrical system, an engine-driven source of power. A conventional DC generator may supply too little at idle, leaving the battery to make up the difference. An alternator makes AC internally and converts it for the DC bus.", src: "PHAK Ch 7, p. 7-30", page: "gl2/elec" },
   "Pilot class": { def: "A subdivision of a pilot category for aircraft with similar operating characteristics. Single-engine land and single-engine sea are both airplane classes.", src: "14 CFR 1.1, 61.5", page: "gl1/certs" },
   "Pilot category": { def: "A broad family of aircraft on a pilot certificate, such as airplane, rotorcraft or glider. Aircraft airworthiness certificates use a different set of categories.", src: "14 CFR 1.1, 61.5", page: "gl1/certs" },
   "Float-type carburetor": { def: "A float controls the fuel level in a bowl. Pressure in the bowl pushes fuel toward the lower pressure in the venturi throat. Fuel evaporating there cools the air before it reaches the throttle plate.", src: "PHAK Ch 7", page: "gl2/induct" },
