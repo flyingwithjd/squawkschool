@@ -488,20 +488,36 @@ html:has(.study-help[open]) { overflow: hidden; }
   #page-back { gap:4px; font-size:13px; padding-inline:8px; min-height:39px; }
   .site-start { gap:9px; }
 }
-@media(max-width:448px), (min-width:761px) and (max-width:960px) {
+@media(max-width:468px), (min-width:761px) and (max-width:960px) {
   #top:has(#page-back:not([hidden])) #activities svg:first-child {display:none}
   #top:has(#page-back:not([hidden])) #activities {gap:4px;padding-inline:7px}
   .site-start:has(#page-back:not([hidden])) .brand {gap:5px}
 }
 #page-back { white-space:nowrap; }
-@media(max-width:389px), (min-width:761px) and (max-width:829px) {
+/* The return destination may say “Teaching view” even on a narrow phone. */
+@media(max-width:428px), (min-width:761px) and (max-width:829px) {
   #top:has(#page-back:not([hidden])) #activities { width:43px; padding:0; font-size:0; gap:0; }
   #top:has(#page-back:not([hidden])) #activities svg:first-child { display:block; }
   #top:has(#page-back:not([hidden])) #activities svg:last-child { display:none; }
 }
-@media(max-width:359px) {
+/* Keep the written label when a shorter destination leaves room. */
+@media(min-width:390px) and (max-width:428px) {
+  #top:has(#page-back:not([hidden])) .train-nav:has(#activities) {
+    container:launch / inline-size; min-width:43px; flex:1; justify-content:flex-end;
+  }
+  @container launch (min-width:98px) {
+    #top:has(#page-back:not([hidden])) #activities { width:auto; padding-inline:7px; font-size:13px; gap:4px; }
+    #top:has(#page-back:not([hidden])) #activities svg:first-child { display:none; }
+    #top:has(#page-back:not([hidden])) #activities svg:last-child { display:block; }
+  }
+}
+@media(max-width:379px) {
   #page-back { padding-inline:6px; font-size:12px; }
   .site-start { gap:6px; }
+}
+@media(max-width:340px) {
+  .site-start:has(#page-back:not([hidden])) .brand .brand-n { font-size:12.5px; }
+  .site-start:has(#page-back:not([hidden])) .brand { gap:3px; }
 }
 
 .home-flight .hero-start .start-preview { color:var(--gold); font:500 14px/1.6 var(--mono); margin:14px 0 0; text-wrap:balance; }

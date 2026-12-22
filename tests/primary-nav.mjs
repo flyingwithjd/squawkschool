@@ -46,14 +46,16 @@ await diagramTest(async({p,width,touch,press})=>{
   }
   await p.goto(base+"#/course");
   await p.locator('#nav [data-nav=course][aria-current=page]').waitFor();
-  const sizes=width===320?[320,339,340,350,365,366,390,409,420,448,449,600,760]:[761,768,804,805,829,830,880,881,1024,1080,1081,1366,1600];
+  const sizes=width===320?[320,339,340,341,350,365,366,379,380,390,409,420,428,429,448,449,468,469,600,760]:[761,768,804,805,829,830,880,881,960,961,1024,1080,1081,1366,1600];
   for(const w of sizes){
     await p.setViewportSize({width:w,height:844});
     await fits();
     const label=p.locator("#page-back span");
     const original=await label.textContent();
-    await label.evaluate(n=>n.textContent="Blind spots");
-    await fits();
+    for(const text of ["Blind spots","Teaching view","Checklists"]){
+      await label.evaluate((n,text)=>n.textContent=text,text);
+      await fits();
+    }
     await label.evaluate((n,s)=>n.textContent=s,original);
   }
   await p.setViewportSize({width,height:844});
