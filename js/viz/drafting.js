@@ -23,7 +23,7 @@ export const flip = art=>`<g transform="scale(-1 1)">${art}</g>`;
 // Keep the same tire contact points at every scale. At thumbnail size switch
 // to a solid cabin and simplify the wireframe so the airplane stays legible.
 export const aircraft=(x,y,w=72,pitch=0,right=true)=>group(
-  `<image href="${w<=95?profile:w>240?side:small}" x="${-w*.5}" y="${-w/6}" width="${w}" height="${w/3}" transform="scale(${right?-1:1} 1)"/>`,x,y,-pitch);
+  `<image href="${w<=95?profile:w>240?side:small}"${w<=95?' style="filter:none"':""} x="${-w*.5}" y="${-w/6}" width="${w}" height="${w/3}" transform="scale(${right?-1:1} 1)"/>`,x,y,-pitch);
 // Place by pavement height. In both side views the two contact points
 // sit 0.15 widths below center, 0.139 and 0.32 widths toward the nose.
 export function onRamp(x,ground,w,right=true,chocks=false){

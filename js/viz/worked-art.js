@@ -75,6 +75,8 @@ function farmland(){
     rect(252,99,22,14,"#263d4d",1,dim)+line("M252 106H274M264 99V84H297",dim)+
     times(9,j=>dot(237+j*6,119+Math.sin(j*2)*2,1.5+j%3,"#28484d"));
 }
+// Place the tires on the distance marker even when the nose is up.
+const atMain=(x,y,span,pitch=0)=>at(x,y,-pitch,1,aircraft(-.139*span,-.15*span,span));
 const charts = {
   gusts(i,v,show) {
     const cross=i===2,steady=i?16:8,peak=steady+10,dx=7.2;
@@ -202,7 +204,7 @@ const charts = {
       line("M168 29V114",cyan,1.6,"3 2")+dot(onset,107,3.8,c,bg)+
       label(168,131,"Spark",cyan)+label(245,131,"Time →",soft);
   },
-  fifty(i) {
+  fifty(i,_,reveal) {
     const x=i?105:195;
     return label(14,21,i?"Full flaps":"Flaps 10°",ink,14,"start")+label(286,21,"2,550 lb",soft,14,"end")+
       times(21,n=>pine(14*n+8,113,.42+.23*Math.sin(n*2)))+
@@ -215,7 +217,9 @@ const charts = {
       label(x+(i?-36:36),96,"50 ft",gold,14)+
       arrow(...(i?[17,29,49,39]:[247,42,285,27]),cyan,1.7)+
       line(i?"M161 78Q238 109 278 112":"M22 112Q84 108 142 75",cyan,1.9,"5 3")+
-      aircraft(x,54,105,i?1:10)+line(`M${x-29} 139h56`,dim,2);
+      atMain(x,70,98,i?1:10)+line(`M${x-29} 139h56`,dim,2)+
+      (reveal?line(`M${x} 70h${i?54:-78}`,gold,1.5)+dot(x,70,2.4,gold)+
+        rect(i?159:17,55,100,29,bg,5,gold)+label(i?209:67,75,i?"61 KIAS":"56 KIAS",gold,16):"");
   },
   rollLead(i) {
     const a=i?112:68, x=81, y=72, sign=i?-1:1;
@@ -376,23 +380,34 @@ const charts = {
       (i?line(`M236 70V${y(236)}`,soft,1.3)+
         label(251,i===1?44:104,i===1?"Gain":"Loss",ink,13):"");
   },
-  balance(i) {
+  balance(i,_,reveal) {
     const forward=i===0, add=i===2, a=116, b=167;
     const bag=(x,on)=>at(x,64,0,1,
       (on?rect(-11,-8,22,16,"#553b20",2,gold):line("M-11 -8H11V8H-11Z",soft,1.4,"3 2"))+
       line("M-4 -8v-4h8v4M-6 -8V8M6 -8V8",on?gold:soft,1.15));
-    return label(12,18,add?"Add 50 lb":"Move 50 lb",gold,13,"start")+
-      label(288,18,"Start at 2,000 lb",soft,12,"end")+
+    // Keep a real station-scale pointer, then enlarge only the short section
+    // of arm containing the three possible CGs. The datum is at x=82.
+    const cg=add?89000/2050:forward?40.5:43.5;
+    const station=82+cg*.85,mark=150+(cg-42)*54;
+    const close=solid("M116 86H120L274 112H26Z","#34527377")+
+      dot(station,86,2.1,cyan)+rect(5,98,290,49,bg,4,dim)+
+      line("M42 123H258",ink,1.3)+
+      times(9,n=>line(`M${42+n*27} 123v${n%2?3:6}`,soft,1))+
+      times(5,n=>label(42+n*54,141,40+n,n===2?ink:soft,12.6))+
+      arrow(150,115,mark,115,gold,1.7)+dot(150,115,2.9,ink)+line(`M${mark} 107v17`,gold,2)+
+      label(150,110,add?"2,050 lb":"2,000 lb",soft,11.7)+label(279,142,"in",soft,11);
+    return label(12,18,reveal?(add?"+5,000":forward?"−3,000":"+3,000")+" lb·in":add?"Add 50 lb":"Move 50 lb",gold,13,"start")+
+      label(288,18,reveal?"CG "+cg.toFixed(2)+" in":"2,000 lb · CG 42 in",reveal?cyan:soft,12.6,"end")+
       `<g opacity=".73">${aircraft(149,65,285,0,false)}</g>`+
       (add?arrow(b,29,b,48):bag(a,forward)+arrow(forward?b-14:a+14,64,forward?a+14:b-14,64))+
       bag(b,!forward)+
-      line("M82 30V110M116 74V110M167 74V110",soft,1,"3 3")+
+      (reveal?close:line("M82 30V110M116 74V110M167 74V110",soft,1,"3 3")+
       line("M12 108H277M82 104v9M116 104v9M167 104v9",ink,1.4)+
       times(20,j=>line(`M${82+(j+1)*8.5} 108v4`,dim))+
       label(82,130,"0",soft,12.5)+label(116,130,"40",forward?gold:soft,12.5)+
-      label(167,130,"100",forward?soft:gold,12.5)+label(281,130,"Arm (in)",soft,12,"end");
+      label(167,130,"100",forward?soft:gold,12.5)+label(281,130,"Arm (in)",soft,12,"end"));
   },
-  landing(i) {
+  landing(i,_,reveal) {
     if(i>=2) {
       const up=i===2, a=up?115:73, b=up?73:115, angle=up?-9.5:9.5;
       const edge=(x,y,n)=>line(`M${x} ${y}v-21`,dim,1.2)+dot(x,y,2.5,cyan)+
@@ -404,9 +419,11 @@ const charts = {
         line(`M25 ${a}H275V${b}`,dim,1,"4 4")+
         at(150,94,angle,1,rect(-127,0,254,7,"#3c5168",0)+line("M-127 0H127",ink,1.3)+
           times(12,n=>line(`M${-118+n*21} 3.5h10`,soft,1.25))+
-          arrow(52,-7,97,-7,cyan,2)+aircraft(0,-16,99))+
+          arrow(52,-7,97,-7,cyan,2)+aircraft(0,-14.85,99)+
+          (reveal?arrow(0,16,up?-82:82,16,gold,2.5):""))+
         edge(25,a,up?440:500)+edge(275,b,up?500:440)+
-        label(150,21,up?"Toward high end":"Toward low end",gold,14)+
+        label(150,21,reveal?(up?"3% uphill":"3% downhill"):up?"Toward high end":"Toward low end",gold,14)+
+        (reveal?label(150,39,up?"Gravity opposes roll":"Gravity aids roll",ink,12):"")+
         ruler(25,275,126,"2,000 ft");
     }
     const start=i?37:137, stop=262;
@@ -415,15 +432,16 @@ const charts = {
       rect(0,110,300,38,"#101f31",0)+rect(18,114,268,8,"#3c5168",0)+
       line("M18 114H286",ink,1.2)+times(10,n=>line(`M${50+n*24} 118h11`,soft,1.6))+
       times(5,n=>line(`M${34+n*2.5} 115v6`,ink,1.3))+
-      line("M37 50Q111 114 137 114",i?gold:dim,2.1,"5 3")+
+      line("M37 50Q111 114 137 114",reveal?cyan:i?gold:dim,2.1,"5 3")+
       line("M37 50V114",cyan,1.3,"3 3")+label(8,21,"50 ft",cyan,13,"start")+
       line("M137 114H262",gold,3.2)+
-      aircraft(37,40,69,0)+
-      `<g opacity="${i ? .62 : 1}">${aircraft(137,102,76,3)}</g>`+aircraft(262,103,69)+
       dot(37,50,2.7,cyan)+dot(137,114,3,gold)+dot(262,114,3,gold)+
+      atMain(37,50,57)+atMain(137,114,76,3)+atMain(262,114,69)+
       label(143,48,"Touchdown",ink,12.8)+line("M143 55V83",soft,1.25,"3 2")+
       label(262,48,"Stop",ink,12.8)+line("M262 55V83",soft,1.25,"3 2")+
-      ruler(start,stop,127,i?"1,460 ft total":"810 ft roll");
+      (reveal?line("M37 124V131M37 127H137M137 124V131",cyan,1.5)+
+        label(87,142,i?"650 ft air":"In the air",cyan,12.4)+ruler(137,262,127,"810 ft roll"):
+        ruler(start,stop,127,i?"1,460 ft total":"810 ft roll"));
   },
 
   taxi(i, kind, reveal){
@@ -1051,7 +1069,7 @@ const charts = {
       label(eta,136,"ETA 17:"+String(minutes).padStart(2,"0"),gold,14);
   },
 
-  bags(i) {
+  bags(i,_,reveal) {
     // Five evenly spaced ticks keep the 15 lb changes legible near the limit.
     const x=86+i*64, color=i===2?risk:gold;
     const bag=at(169,38,-4,1,
@@ -1063,10 +1081,12 @@ const charts = {
       rect(22,91,256,10,"#244057",2)+rect(150,91,128,10,"#663727",2)+
       times(5,n=>line(`M${22+n*64} 101v6`,soft))+
       line("M150 90V110",ink,1.6)+arrow(x,69,x,90,color,2)+
+      (reveal?line(`M150 89V76H${x}M150 76H${i?116:182}`,color,1.6)+
+        rect(i?8:176,67,116,20,bg,4,color)+label(i?66:234,81,["15 lb left","At limit","15 lb over"][i],color,12.3):"")+
       label(22,122,"2,520",soft,13,"middle")+label(150,122,"2,550",ink,14)+
       label(278,122,"2,580",soft,13)+label(150,140,"Limit · lb",ink,13);
   },
-  trees(i) {
+  trees(i,_,reveal) {
     // The horizontal scale is 240 px / 2,000 ft. The height is exaggerated.
     const x=ft=>16+.12*ft;
     const lift=x(i?1260:1050), clear=x(i?2160:1800);
@@ -1079,10 +1099,13 @@ const charts = {
       line(`M16 110H${lift}L${clear} 57`,gold,2.3)+
       (i?line(`M${end} ${h}L${clear} 57`,risk,2.4,"3 3"):line(`M${clear} 57L${end} ${h}`,gold,2,"3 2"))+
       line(`M${clear} 57V111`,gold,1,"3 3")+line("M256 57V121",cyan,1.1,"3 3")+
-      aircraft(lift-20,100,69,4)+dot(lift,110,3.3,gold)+dot(clear,57,3.5,gold)+
+      dot(lift,110,3.3,gold)+atMain(lift,110,69,4)+dot(clear,57,3.5,gold)+
       dot(256,57,2.7,cyan)+
-      label(15,20,"Roll",soft,13,"start")+label(15,39,i?"1,260 ft":"1,050 ft",ink,15,"start")+
-      label(161,20,"To 50 ft",soft,13,"start")+label(161,39,i?"2,160 ft":"1,800 ft",gold,15,"start")+
+      (reveal?label(15,20,"At 50 ft",soft,13,"start")+label(15,40,i?"160 ft short":"200 ft left",i?risk:cyan,15,"start")+
+        line(`M${clear} 53V23H256V53M200 23H${Math.min(clear,256)}`,i?risk:cyan,1.5)+
+        label(195,27,i?"2,160 ft":"1,800 ft",ink,13,"end"):
+        label(15,20,"Roll",soft,13,"start")+label(15,39,i?"1,260 ft":"1,050 ft",ink,15,"start")+
+        label(161,20,"To 50 ft",soft,13,"start")+label(161,39,i?"2,160 ft":"1,800 ft",gold,15,"start"))+
       ruler(16,256,124,"2,000 ft to trees");
   },
   track(i) {
