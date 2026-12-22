@@ -2,9 +2,9 @@
 // easiest to get wrong from prose alone. Values are teaching examples.
 // PHAK 4–5 and NASA Glenn, Forces in a Climb / Wing Geometry / Bernoulli.
 import { h, s } from "../core/util.js?v=c7741bf882";
-import { frame, chips, slider } from "./base.js?v=c7741bf882";
+import { frame, chips, slider, sceneClock } from "./base.js?v=c7741bf882";
 import { box,path as shape,group,many,dot,line as mark } from "./plot.js?v=c7741bf882";
-import { metal,steel,shadow,flip,halo } from "./drafting.js?v=c7741bf882";
+import { metal,steel,shadow,flip,halo,edge } from "./drafting.js?v=c7741bf882";
 const sideSmall=new URL("../../assets/skyhawk-small.png",import.meta.url).href;
 const sideLarge=new URL("../../assets/skyhawk-side.png",import.meta.url).href;
 import { selectedInk as gold, previewInk as ink } from "./wire-palette.js?v=c7741bf882";
@@ -140,36 +140,115 @@ const plan={
   }
 };
 
+// Side section through a passage of constant depth. The same profile
+// drives the walls, streamlines and the speed of the tracer streaks.
+export function areaFraction(x,ratio){
+  const t=Math.max(0,Math.min(1,(Math.min(x,1-x)-.18)/.24));
+  return 1-(1-ratio)*t*t*(3-2*t);
+}
+
+// Integrate dt = dx / v, v / v_in = inlet area / local area. Sample the
+// resulting clock backwards, so equal time steps cover more of the throat.
+export function travelMap(ratio){
+  const times=[0],n=200;
+  for(let i=0;i<n;i++)times.push(times[i]+areaFraction((i+.5)/n,ratio)/n);
+  return {duration:times[n],position(t){
+    if(t<=0)return 0;
+    if(t>=times[n])return 1;
+    let lo=0,hi=n;
+    while(hi-lo>1){
+      const mid=(hi+lo)>>1;
+      if(times[mid]<t)lo=mid;
+      else hi=mid;
+    }
+    return (lo+(t-times[lo])/(times[hi]-times[lo]))/n;
+  }};
+}
+
+function venturiMotion(g,w,y,h,ratio,clock){
+  const {duration,position}=travelMap(ratio);
+  const trail=s("path",{class:"tracers",stroke:"#abdafa","stroke-width":2.6,
+    fill:"none","stroke-linecap":"round"},g);
+  const step=.092;
+  clock.update=seconds=>{
+    let d="";
+    for(const row of [-.59,.59]){
+      for(let t=(seconds*.30+(row<0?0:.043))%step;t<duration+.014;t+=step){
+        const a=position(t-.014),b=position(t);
+        const point=x=>(w*x).toFixed(1)+" "+(y+row*h*areaFraction(x,ratio)).toFixed(1);
+        d+="M"+point(a)+"L"+point(b);
+      }
+    }
+    trail.setAttribute("d",d);
+  };
+  clock.update(clock.seconds);
+}
+
+// Both legs are connected. The higher static pressure pushes the inlet
+// column DOWN and the throat column UP. Use one scale for all settings.
+function manometer(g,w,h,start,end,drop,size){
+  const left=w*.15,right=w*.5,bottom=h-13;
+  const mid=(bottom+start)/2,depth=(bottom-start)*.54*drop/735;
+  const a=mid+depth/2,b=mid-depth/2,corner=10;
+  const tube=(p,q)=>`M${left} ${p}V${bottom-corner}q0 ${corner} ${corner} ${corner}H${right-corner}q${corner} 0 ${corner} -${corner}V${q}`;
+  const layer=s("g",{class:"manometer"},g);
+  layer.innerHTML=shape(tube(start+5,end+5),steel,13)+shape(tube(start+4,end+4),shadow,10)+
+    shape(tube(a,b),"#458abb",8)+shape(tube(a,b),"#87d6ef",2)+
+    many(2,i=>{
+      const x=i?right:left,y=i?end:start;
+      return box(x-9,y-1,18,8,"#284158",steel,1)+mark(x-7,y+2,x+7,y+2,metal,1.5)+
+        mark(x-7,y+5,x+7,y+5,edge,1)+box(x-4,y-2,8,12,shadow,"none",0);
+    });
+  for(const p of [layer.children[2],layer.children[3]])p.setAttribute("stroke-linecap","butt");
+  for(const [x,y,c] of [[left,a,ink],[right,b,gold]]){
+    line(layer,x-4,y,x+4,y,c,"",2.4);
+    line(layer,x+(x===left?7:-7),y,w*.325,y,c,"3 4",1.2);
+    s("circle",{cx:x,cy:y,r:2.5,fill:c,class:"liquid"},layer);
+  }
+  line(layer,w*.325,b,w*.325,a,gold,"",1.7);
+  text(g,w*.756,mid-15,"THROAT",ink,size);
+  text(g,w*.756,mid+1,"STATIC PRESSURE",muted,size);
+  text(g,w*.756,mid+21,drop?whole(drop)+" Pa lower":"Same as inlet",gold,size+2,650);
+}
+
 const flow={
   title:"Venturi", source:"PHAK 4", control:"Throat area",
   min:50,max:100,step:5,initial:75,format:n=>n+"%",options:[[100,"Straight"],[75,"Narrow"],[50,"Half area"]],
-  note:"An ideal horizontal passage with a fixed inlet speed, constant air density and no losses. Pressure is compared with the inlet.",
-  draw(g,w,h,n) {
+  note:"Ideal horizontal flow at constant density, with no losses. The liquid in the U-tube compares throat pressure with inlet pressure.",
+  draw(g,w,h,n,clock) {
     const {inlet,speed,drop}=venturi(n);
     const size=w<380?11:13;
-    const center=h/2, height=Math.min(70,h*.255), fraction=n/100;
-    const pathAt=i=>{
-      const a=center+i*height, b=center+i*height*fraction;
-      return `M0 ${a} H${w*.2} C${w*.31} ${a} ${w*.32} ${b} ${w*.42} ${b} H${w*.58} C${w*.68} ${b} ${w*.69} ${a} ${w*.8} ${a} H${w}`;
+    const base=h*.60, height=Math.min(64,(base-59)/2),center=base-height,fraction=n/100;
+    const pathAt=(f,offset=0)=>{
+      const a=center+f*height+offset, b=center+f*height*fraction+offset;
+      return `M0 ${a} H${w*.18} C${w*.26} ${a} ${w*.34} ${b} ${w*.42} ${b} H${w*.58} C${w*.66} ${b} ${w*.74} ${a} ${w*.82} ${a} H${w}`;
     };
-    for(const f of [-1,-.5,0,.5,1]){
-      const shell=Math.abs(f)===1;
-      s("path",{d:pathAt(f),fill:"none",stroke:shell?ink:rule,"stroke-width":shell?2:1},g);
-      if(!shell)for(const [cx,ratio] of [[.11,1],[.5,fraction],[.89,1]]){
-        const len=Math.min(w*.086,44)/ratio;
-        arrow(g,cx*w-len/2,center+height*f*ratio,len,0,cx===.5?gold:blue,2);
+    const wall=s("g",{},g);
+    wall.innerHTML=shape(pathAt(-1)+`V${base}H${w*.82} C${w*.74} ${base} ${w*.66} ${center+height*fraction} ${w*.58} ${center+height*fraction} H${w*.42} C${w*.34} ${center+height*fraction} ${w*.26} ${base} ${w*.18} ${base} H0Z`,"none",0,"#0d2134");
+    for(const f of [-1,1]){
+      s("path",{d:pathAt(f,f*4),fill:"none",stroke:"#314963","stroke-width":8},g);
+      s("path",{d:pathAt(f,f*8),fill:"none",stroke:steel,"stroke-width":1.2},g);
+      s("path",{d:pathAt(f),fill:"none",stroke:metal,"stroke-width":2},g);
+      for(const x of [13,w-13]){
+        const y=center+f*height;
+        s("rect",{x:x-4,y:f<0?y-14:y,width:8,height:14,rx:1,stroke:steel,fill:"#23394d"},g);
+        line(g,x-4,y+f*10,x+4,y+f*10,metal);
       }
+      s("path",{d:pathAt(.59*f),fill:"none",stroke:"#385775","stroke-width":1.15},g);
     }
-    for(const [cx,label,value] of [[.15,"INLET",inlet],[.5,"THROAT",speed],[.85,"OUTLET",inlet]]){
+    line(g,0,center,w,center,rule,"3 5");
+    for(const [cx,name,value] of [[.15,"INLET",inlet],[.5,"THROAT",speed],[.85,"OUTLET",inlet]]){
       const color=cx===.5?gold:ink;
-      text(g,w*cx,22,label,color,size);
-      text(g,w*cx,40,Number(value.toFixed(1))+" m/s",color,size+1,650);
+      const length=Math.min(w*.111,51)*value/inlet;
+      arrow(g,cx*w-length/2,center,length,0,cx===.5?gold:blue,2.35);
+      text(g,w*cx,20,name,color,size);
+      text(g,w*cx,39,Number(value.toFixed(1))+" m/s",color,size+1,650);
     }
-    text(g,w/2,h-25,"THROAT STATIC PRESSURE",muted,size);
-    text(g,w/2,h-8,drop?whole(drop)+" Pa lower":"Same as inlet",gold,size+1,650);
+    venturiMotion(g,w,center,height,fraction,clock);
+    manometer(g,w,h,base,center+height*fraction,drop,size);
     return [drop?"Faster air, lower static pressure":"Same area, same speed",
-      !drop?"Nothing squeezes the stream. Narrow the passage and watch the middle arrows.":`The same amount of air passes each point every second. ${n===50?"Half the area requires twice the speed.":"A smaller opening means faster flow."} Static pressure in the throat falls by ${whole(drop)} pascals.`,
-      `Air speed at inlet, throat and outlet in meters per second: ${inlet}, ${Number(speed.toFixed(1))}, ${inlet}. Static pressure in the throat is ${drop?whole(drop)+" pascals lower than at the inlet":"unchanged"}.`];
+      !drop?"The liquid is level. Narrow the passage and watch the right column.":(n===50?"Half the area requires twice the speed.":"The same mass of air passes each section every second. Less area means faster flow.")+" Higher inlet pressure pushes the liquid down on the left and up under the throat.",
+      `Inlet ${inlet}, throat ${Number(speed.toFixed(1))}, outlet ${inlet} meters per second. ${drop?"Throat pressure is "+whole(drop)+" pascals lower. The liquid rises on the throat side.":"Pressures and liquid heights are equal."}`];
   }
 };
 
@@ -177,6 +256,7 @@ const experiments={path,plan,flow};
 export function mount(host,{topic}={}) {
   const ex=experiments[topic];
   const F=frame(host,{cls:"principle capin",heading:true,corners:{tl:ex.title,tr:ex.source}});
+  const clock=ex===flow?sceneClock(F):null;
   const svg=s("svg",{class:"full",role:"img"},F.stage);
   const heading=h("b"),detail=h("p");
   F.explainEl.replaceChildren(h("div",{"aria-live":"polite","aria-atomic":"true"},heading,detail),h("p",{class:"assumptions"},ex.note));
@@ -192,7 +272,7 @@ export function mount(host,{topic}={}) {
     const w=F.stage.clientWidth,h=F.stage.clientHeight;
     if(!w||!h)return;
     const g=s("g");
-    const [title,body,alt]=ex.draw(g,w,h,range.value);
+    const [title,body,alt]=ex.draw(g,w,h,range.value,clock);
     svg.setAttribute("viewBox",`0 0 ${w} ${h}`);
     svg.setAttribute("aria-label",alt);
     svg.replaceChildren(g);

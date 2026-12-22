@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { balance, rectangle, venturi } from "../js/viz/flightprinciples.js";
+import { balance, rectangle, venturi, areaFraction, travelMap } from "../js/viz/flightprinciples.js";
 import { diagramTest } from "./viz-driver.mjs";
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} vs ${b}`);
@@ -20,6 +20,16 @@ for(let span=24;span<=54;span++){
 for(let pct=50;pct<=100;pct+=5){
   const {inlet,speed,drop}=venturi(pct);
   close(speed*pct,inlet*100);
+  const {duration,position}=travelMap(pct/100);
+  close(duration,.6+.4*pct/100);
+  close(position(duration*.5),.5);
+  close(position(.15),.15);
+  close(position(duration*.5+.01)-position(duration*.5),.01*100/pct);
+  for(let k=0;k<100;k++){
+    const x=position(duration*k/100);
+    assert.ok(x<position(duration*(k+1)/100));
+    close(areaFraction(x,pct/100),areaFraction(1-x,pct/100));
+  }
   close(.5*1.225*speed**2,drop+.5*1.225*inlet**2);
 }
 close(venturi(50).drop,735);
@@ -43,6 +53,22 @@ await diagramTest(async({open,press,fit})=>{
       assert.ok((await img.textContent()).includes(value),value);
       assert.ok(before && before!==await img.getAttribute("aria-label"));
       await fit(root,44);
+    }
+    if(id==="newton"){
+      const trail=img.locator(".tracers");
+      const a=await trail.getAttribute("d");
+      await trail.evaluate(el=>new Promise(r=>setTimeout(r,260)));
+      const b=await trail.getAttribute("d");
+      assert.equal(a===b,!process.env.MOTION,"Tracer motion preference");
+      const heights=[];
+      for(let j=50;j<=100;j+=5){
+        await range.fill(String(j));
+        const [inlet,throat]=await img.locator("circle.liquid").evaluateAll(nodes=>nodes.map(n=>+n.getAttribute("cy")));
+        heights.push(inlet-throat);
+        if(j>50)assert.ok(heights.at(-1)<heights.at(-2));
+      }
+      close(heights.at(-1),0);
+      await range.fill("75");
     }
     await range.press("ArrowRight");
     assert.equal(await range.getAttribute("aria-valuetext"),step);
