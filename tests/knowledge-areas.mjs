@@ -24,7 +24,15 @@ const { recordAttempt, PAR_TITLE, ktHistory } = await load("js/core/kthist");
 
 const all = new Set(ORDER.flatMap(id => pagesOf(id).map(page => id+"/"+page.id)));
 const { parseSrc, lessonReading } = await load("js/core/reading");
-for (const it of [...Object.values(QUESTIONS),...ORDER.flatMap(key=>(LESSONS[key].refs||[]).map(src=>({src})))]) {
+const { transfers } = await load("data/transfer");
+const cited = Object.values(QUESTIONS);
+for (const id of ORDER) {
+  const { reasoning } = await load("data/text/"+id);
+  for (const src of LESSONS[id].refs||[]) cited.push({id,src});
+  for (const [key,row] of Object.entries(reasoning||{})) cited.push({id:id+"/"+key,src:row.source});
+}
+for (const [id,row] of Object.entries(transfers)) cited.push({id:"transfer/"+id,src:row[4]||QUESTIONS[id]?.src});
+for (const it of cited) {
   const refs = parseSrc(it.src);
   assert.ok(refs.length,it.id+" missing source "+it.src);
   for (const r of refs) {
@@ -33,10 +41,21 @@ for (const it of [...Object.values(QUESTIONS),...ORDER.flatMap(key=>(LESSONS[key
     if (r.book==="Garmin") {
       assert.equal(r.id,"garmin-nav-iii");
       assert.match(r.url,/^https:\/\/static\.garmincdn\.com\/pumac\/G1000%3ACessnaNavIII_CockpitReferenceGuide_.*\.pdf#page=68$/);
-    } else assert.match(r.url,/^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather|ntsb)|www\.wpc\.ncep\.noaa|aviationweather|asrs\.arc\.nasa)\.gov\//,it.src);
+    } else assert.match(r.url,/^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather|ntsb)|www\.wpc\.ncep\.noaa|aviationweather|asrs\.arc\.nasa|www1\.grc\.nasa|www\.noaa|drs\.faa)\.gov\//,it.src);
   }
   assert.equal(new Set(refs.map(r=>r.id)).size,refs.length);
 }
+const sourceIDs = tag => parseSrc(tag).map(r=>r.id);
+assert.deepEqual(sourceIDs("§§91.205, 91.213"),["cfr91.205","cfr91.213"]);
+assert.deepEqual(sourceIDs("14 CFR 61.23(c)(3) · 61.89(d) · Part 68"),["cfr61.23","cfr61.89","cfr68"]);
+assert.deepEqual(sourceIDs("14 CFR 43.3, 43.7 · Part 43 App. A(c)"),["cfr43.3","cfr43.7","cfr43"]);
+assert.deepEqual(sourceIDs("47 CFR 87.18(b), 87.89(d)(4) · FCC, Aircraft Stations"),["cfr47-87.18","cfr47-87.89"]);
+assert.deepEqual(sourceIDs("AIM 2-3-5 · 4-3-18"),["aim2-3","aim4-3"]);
+assert.deepEqual(sourceIDs("PHAK Ch 11 · Appendix A · POH 5"),["phak11","phak-app-A","poh"]);
+assert.deepEqual(sourceIDs("PHAK Ch 1, 3; Glossary"),["phak1","phak3","phak-glossary"]);
+assert.deepEqual(sourceIDs("PHAK Appendix C · AIM 2-3"),["phak-app-C","aim2-3"]);
+assert.deepEqual(parseSrc("C172S POH Fig 2-1, 2-2; Sec 4")[0].secs,[2,4]);
+assert.deepEqual(sourceIDs("C172S POH § 7"),["poh"]);
 assert.deepEqual(parseSrc("C172S 172SIMAUS-03 §4")[0].secs,[4]);
 assert.deepEqual(parseSrc("AWH 10, 19, 22").map(r=>r.url.split("#")[1]),["page=116","page=233","page=256"]);
 assert.equal(parseSrc("AWH 20")[0].title,"Icing");

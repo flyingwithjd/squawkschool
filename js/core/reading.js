@@ -13,7 +13,7 @@ const PHAK_S = ["", "chapter-1-introduction-flying", "chapter-2-aeronautical-dec
 const AFH_T = ["", "Introduction to Flight Training", "Ground Operations", "Basic Flight Maneuvers", "Energy Management: Mastering Altitude and Airspeed Control", "Maintaining Aircraft Control: Upset Prevention and Recovery Training", "Takeoffs and Departure Climbs", "Ground Reference Maneuvers", "Airport Traffic Patterns", "Approaches and Landings", "Performance Maneuvers", "Night Operations", "Transition to Complex Airplanes", "Transition to Multiengine Airplanes", "Transition to Tailwheel Airplanes", "Transition to Turbopropeller-Powered Airplanes", "Transition to Jet-Powered Airplanes", "Transition to Light Sport Airplanes (LSA)", "Emergency Procedures"];
 const AIM_T = ["", "Air Navigation", "Aeronautical Lighting and Other Airport Visual Aids", "Airspace", "Air Traffic Control", "Air Traffic Procedures", "Emergency Procedures", "Safety of Flight", "Medical Facts for Pilots"];
 const POH_T = { 1: "General", 2: "Limitations", 3: "Emergency Procedures", 4: "Normal Procedures", 5: "Performance", 6: "Weight and Balance", 7: "Systems Description", 8: "Handling and Service" };
-export const BOOKS = { PHAK: "Pilot's Handbook of Aeronautical Knowledge", AFH: "Airplane Flying Handbook", AWH: "Aviation Weather Handbook", AIM: "Aeronautical Information Manual", CFR: "Code of Federal Regulations", IFH:"Instrument Flying Handbook", RMH:"Risk Management Handbook", FAA:"FAA guides and circulars", ACS: "Private Pilot ACS", POH: "Your airplane's POH", Health: "Health and first aid", Weather: "National Weather Service", NASA: "NASA safety reports", Garmin: "Garmin flight deck guides" };
+export const BOOKS = { PHAK: "Pilot's Handbook of Aeronautical Knowledge", AFH: "Airplane Flying Handbook", AWH: "Aviation Weather Handbook", AIM: "Aeronautical Information Manual", CFR: "Code of Federal Regulations", IFH:"Instrument Flying Handbook", RMH:"Risk Management Handbook", FAA:"FAA guides and circulars", ACS: "Private Pilot ACS", POH: "Your airplane's POH", Health: "Health and first aid", Weather: "Weather services and research", NASA: "NASA aeronautics and safety reports", Garmin: "Garmin flight deck guides" };
 const ORDER = ["PHAK", "AFH", "IFH", "AWH", "RMH", "AIM", "CFR","FAA", "ACS", "POH", "Health", "Weather", "NASA", "Garmin"];
 const afhUrl = (n) => `${FAA}/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/${String(n + 1).padStart(2, "0")}_afh_ch${n}.pdf`;
 
@@ -29,7 +29,15 @@ const references = [
   [/\bAC 61-91(?:K)?\b/i, "ac6191", "AC 61-91", "WINGS pilot proficiency program", "regulations_policies/advisory_circulars/index.cfm/go/document.current/documentNumber/61-91"],
   [/\bAC 61-98(?:E)?\b/i, "ac6198", "AC 61-98", "Currency and flight reviews", "regulations_policies/advisory_circulars/index.cfm/go/document.current/documentNumber/61-98"],
   [/Mangiamele/i, "mangiamele", "FAA interpretation", "Mangiamele · Business expense reimbursement", "media/14631"],
-  [/PHAK Glossary/i, "phak-glossary", "PHAK", "Handbook glossary", "regulations_policies/handbooks_manuals/aviation/phak"],
+  [/\bAC 20-105C\b/i, "ac20105", "AC 20-105C", "Preventing fuel mix-ups", "documentLibrary/media/Advisory_Circular/AC_20-105C_Ed_Upd_%287-2-24%29.pdf#page=4"],
+  [/\bAC 91-67A\b/i, "ac9167", "AC 91-67A", "Minimum equipment requirements under Part 91", "documentLibrary/media/Advisory_Circular/AC_91-67A.pdf"],
+  [/\bAC 150\/5345-27F\b/i, "wind-cone", "AC 150/5345-27F", "Wind cone specifications", "documentLibrary/media/Advisory_Circular/150-5345-27F-Wind-Cone.pdf#page=9"],
+  [/\bAC 150\/5340-30J\b/i, "papi-aim", "AC 150/5340-30J", "Aiming angles for two-light and four-light PAPIs", "documentLibrary/media/Advisory_Circular/150-5340-30j.pdf#page=108"],
+  [/FAA Order 7930\.2U/i, "notam-order", "FAA Order 7930.2U", "Notice to Airmen", "air_traffic/publications/atpubs/notam_html/index.html"],
+  [/FAA Safety Briefing Mar\/Apr 2024/i, "brief2403", "FAA Safety Briefing", "True and magnetic wind directions", "sites/faa.gov/files/Safety_Briefing_MarApr2024.pdf#page=24"],
+  [/FAA AME Guide/i, "ame", "FAA AME Guide", "Guide for Aviation Medical Examiners · Motion sickness medication", "ame_guide/media/ame_guide.pdf#page=627"],
+  [/FAA OTC Medications Reference Guide/i, "otc-pilots", "FAA OTC guide", "Over-the-counter medicines and pilot waiting times", "pilots/medical_certification/media/OTCMedicationsforPilots.pdf#page=2"],
+  [/FAA CAMI cold survival/i, "cami-cold", "FAA CAMI", "Basic Survival Skills for Aviation · Coldland survival", "pilots/training/airman_education/media/CAMISurvivalManual.pdf#page=50"],
   [/FAA CAMI, Introduction/i, "cami-phys", "FAA CAMI", "Introduction to Aviation Physiology", "sites/faa.gov/files/2022-11/Intro_Aviation_Physiology.pdf"],
   [/^FAA Runway Safety$/i, "runways", "Runway safety", "Avoiding runway incursions", "airports/runway_safety"],
   [/\b(?:Chart User|Charting Notice|Chart Guide)/i, "charts", "Chart guide", "Aeronautical Chart Users’ Guide", "air_traffic/flight_info/aeronav/Digital_Products/aero_guide/"],
@@ -70,7 +78,12 @@ const ecfr = "https://www.ecfr.gov/current/title-";
 export function parseSrc(str) {
   const out = new Map();
   const add = (id,book,ord,chapter,title,url,secs) => out.set(id,{id,book,ord,chapter,title,url,secs});
-  const s = String(str || "").replace(/^(61|91)\./,"14 CFR $1.").replace(/Aviation Weather Handbook/gi,"AWH").replace(/Risk Management Handbook/gi,"RMH").replace(/Instrument Flying Handbook/gi,"IFH")
+  // A stand-alone aviation regulation tag can begin with §§. Leave
+  // numbered sections within the POH, advisory circulars and orders alone.
+  const s = String(str || "").trim()
+    .replace(/(^|[·;]\s*)(?=(?:61|91)\.|Part (?:43|68|141)\b)/gi,(_,prefix)=>prefix+"14 CFR ")
+    .replace(/(^|[·;]\s*)§{1,2}\s*(?=(?:1|61|91)\.)/g,(_,prefix)=>prefix+"14 CFR ")
+    .replace(/Aviation Weather Handbook/gi,"AWH").replace(/Risk Management Handbook/gi,"RMH").replace(/Instrument Flying Handbook/gi,"IFH")
     .replace(/\b(PHAK|IFH|AWH|AFH|RMH)\s*\(FAA-H-[^)]+\)/gi,"$1")
     .replace(/\b172S(?:IM(?:AUS)?|PH(?:AUS|BUS))(?:-\d\d)?\b/g,"POH")
     .replace(/FAA-H-8083-15B\b/gi,"IFH").replace(/FAA-H-8083-28B\b/gi,"AWH");
@@ -86,6 +99,14 @@ export function parseSrc(str) {
       add(book.toLowerCase()+n,book,n,book+" Ch "+n,titles?.[n] || BOOKS[book],url);
     }
   }
+  if (/\bPHAK\b/i.test(s)) {
+    const appendix = s.match(/(?:\bPHAK\s+|[·;]\s*)Appendix ([ABC])\b/i)?.[1]?.toUpperCase();
+    if (appendix) {
+      const [page,title] = {A:[1,"Sample aircraft performance data"], B:[9,"Aviation abbreviations"], C:[21,"Airport signs and markings"]}[appendix];
+      add("phak-app-"+appendix,"PHAK",17+page,"PHAK Appendix "+appendix,title,FAA+"/sites/faa.gov/files/20_phak_appendices.pdf#page="+page);
+    }
+    if (/\bGlossary\b/i.test(s) && !/Controller Glossary/i.test(s)) add("phak-glossary","PHAK",40,"PHAK","Handbook glossary",FAA+"/regulationspolicies/handbooksmanuals/aviation/phak/glossary");
+  }
   if (/\bAWH\s+App(?:endix)?\.?\s+A\b/i.test(s))
     add("awha","AWH",29,"AWH App A","Cloud types",weatherPDF+"#page=473");
   for (const m of s.matchAll(/\bFAA(?:-CT-8080-2H)?[ ,]+Fig(?:ure)?\.?\s*(\d+)/gi)) {
@@ -96,7 +117,9 @@ export function parseSrc(str) {
   for (const [book,url] of [["IFH",ifhURL],["RMH",riskURL],["AWH",weatherURL],["AFH",FAA+"/regulations_policies/handbooks_manuals/aviation/airplane_handbook"]]) {
     if (new RegExp("\\b"+book+"\\b","i").test(s) && ![...out.values()].some(r=>r.book===book)) add(book.toLowerCase(),book,0,book,BOOKS[book],url);
   }
-  for (const m of s.matchAll(/\bAIM\s*(\d)-(\d+)/gi)) {
+  // A second paragraph may be abbreviated in the same citation, e.g. AIM 2-3-5 · 4-3-18.
+  const aim = s.replace(/\b(AIM\s*\d-\d+(?:-\d+)?\s*[·;]\s*)(?=\d-\d+-\d+)/gi,"$1AIM ");
+  for (const m of aim.matchAll(/\bAIM\s*(\d)-(\d+)/gi)) {
     const c = +m[1], sc = +m[2];
     if (c<1 || c>8) continue;
     add(`aim${c}-${sc}`,"AIM",c*100+sc,`AIM ${c}-${sc}`,`Chapter ${c}, ${AIM_T[c]} · Section ${sc}`,`${FAA}/air_traffic/publications/aim_html/chap${c}_section_${sc}.html`);
@@ -127,7 +150,14 @@ export function parseSrc(str) {
   if (/NTSB SA-017/i.test(s)) add("sa017","Weather",4,"NTSB SA-017","In-cockpit NEXRAD mosaic imagery","https://www.ntsb.gov/Advocacy/safety-alerts/Documents/SA-017.pdf");
   if (/\bNWSI 10-512\b/.test(s)) add("nws-spc","Weather",2,"NWSI 10-512","Severe thunderstorm forecast products","https://www.weather.gov/media/directives/010_pdfs/pd01005012curr.pdf"+(/10-512 §3/.test(s)?"#page=12":"#page=9"));
   if (/NWS SPC Convective Outlook/i.test(s)) add("spc","Weather",2,"SPC","Convective outlook categories","https://www.weather.gov/media/cae/SPCProductReferenceSheet.pdf");
+  if (/FAA risk management\b/i.test(s) && !out.has("rmh")) add("rmh","RMH",0,"RMH",BOOKS.RMH,riskURL);
+  if (/NOAA JetStream/i.test(s)) add("hail","Weather",8,"NOAA JetStream","Hail formation and growth","https://www.noaa.gov/jetstream/hail");
+  if (/FAA SAIB CE-11-17/i.test(s)) add("saib-1117","FAA",70,"SAIB CE-11-17","Maneuvering speed and flight control inputs","https://drs.faa.gov/browse/excelExternalWindow/3C00E5AA64A2827E8625781C00744393.0001%3FmodalOpened%3Dtrue");
+  for (const [title,slug] of [["Wing Geometry","wing-geometry"],["Bernoulli and Newton","bernoulli-and-newton"]]) {
+    if (s.includes("NASA Glenn, "+title)) add("glenn-"+slug,"NASA",2,"NASA Glenn",title,"https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/"+slug+"/");
+  }
   if (/NASA ASRS/i.test(s)) add("asrs","NASA",1,"ASRS","Reporting protections and waiver policy","https://asrs.arc.nasa.gov/overview/immunity.html");
+  if (/CDC hypothermia/i.test(s)) add("cold","Health",5,"CDC","Recognizing and responding to hypothermia","https://www.cdc.gov/winter-weather/prevention/");
   if (/CDC heat stroke/i.test(s)) add("heat","Health",3,"CDC","Heat-related illnesses and first aid","https://www.cdc.gov/niosh/heat-stress/about/illnesses.html");
   if (/FAA Fatigue in Aviation/i.test(s)) add("tired","Health",4,"FAA","Fatigue in Aviation","https://www.faa.gov/pilots/safety/pilotsafetybrochures/media/fatigue_aviation.pdf");
   if (/Garmin (?:Cessna )?Nav III (?:CRG|Cockpit Reference Guide)/i.test(s)) add("garmin-nav-iii","Garmin",6,"Cessna Nav III §6","Automatic flight control system","https://static.garmincdn.com/pumac/G1000%3ACessnaNavIII_CockpitReferenceGuide_SystemSoftwareVersion0563.11orlater_.pdf#page=68");
@@ -141,7 +171,12 @@ export function parseSrc(str) {
   }
   if (/\bACS\b|FAA-S-ACS/.test(s)) add("acs","ACS",0,"Private Pilot ACS","Airman Certification Standards (FAA-S-ACS-6C)",FAA+"/training_testing/testing/acs/private_airplane_acs_6.pdf");
   const poh = s.match(/POH\s*§*\s*(?:Sec(?:tion)?s?\.?\s*)?(\d+(?:\s*(?:,|&|and)\s*\d+)*)/i);
-  if (/\bPOH\b/.test(s)) add("poh","POH",0,"Your airplane's POH","Check the applicable handbook",null,poh ? nums(poh[1]) : []);
+  if (/\bPOH\b/.test(s)) {
+    const secs = new Set(poh ? nums(poh[1]) : []);
+    for (const m of s.matchAll(/\bFig(?:ure)?\.?\s*(\d)-\d+|[;·]\s*Sec(?:tion)?\.?\s*(\d)\b/gi))
+      secs.add(+(m[1]||m[2]));
+    add("poh","POH",0,"Your airplane's POH","Check the applicable handbook",null,[...secs]);
+  }
   return [...out.values()];
 }
 
