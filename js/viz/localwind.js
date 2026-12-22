@@ -3,7 +3,7 @@ import { chips } from "./base.js?v=c7741bf882";
 import { weatherWindow, stream, shore, nightSky, sunshine } from "./weather-window.js?v=c7741bf882";
 import { label, path, line, group, many, gold, blue, ink } from "./plot.js?v=c7741bf882";
 import { pine, hangar, steel, edge, ridges, flip, badge } from "./drafting.js?v=c7741bf882";
-import { cumulus } from "./weather-art.js?v=c7741bf882";
+import { cumulus, valleyStrip } from "./weather-art.js?v=c7741bf882";
 
 export const flows={
   day:["Sea breeze · onshore","Land warms faster than water. Air rises over the warmer land. Cooler air moves inland at the surface and a return flow develops aloft."],
@@ -41,9 +41,8 @@ function valley(night){
     many(14,i=>pine(3+i*8,162+i*.95,.55+.18*(i%3)))+
     many(17,i=>pine(235+i*8,170-i*1.1,.81+.12*(i%4)))+
     hangar(125,178,.76)+hangar(106,178,.54)+hangar(220,178,.62)+
-    path("M175 177H185L210 222H150Z",steel,.95,"#1e3249")+
-    line(180,180,180,221,ink,1.5,"5 5")+
-    many(9,i=>line(172-i*2,180+3.5*i,173-i*2,180+3.5*i,night?gold:steel,1.6)+line(187+i*2,180+3.5*i,188+i*2,180+3.5*i,night?gold:steel,1.6));
+    path("M128 179L139 182Q143 184 151 184H180M180 183H220L237 180",edge,1.4)+
+    valleyStrip(180,177,222,night);
   const flow=stream(night?"M32 40C80 54 100 142 166 146":"M166 146C100 142 80 54 32 40",[.2,.5,.82],color)+
     stream(night?"M323 48C282 53 264 137 198 146":"M198 146C264 137 282 53 323 48",[.21,.54,.85],color);
   return (night?nightSky(180,36):sunshine(180,36))+ridges(179,65)+

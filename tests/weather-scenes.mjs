@@ -2,6 +2,24 @@
 // Fog mechanisms and wind direction remain distinguishable without animation.
 import assert from "node:assert/strict";
 import {estimate} from "../js/viz/cloudbase.js";
+import {valleyStrip} from "../js/viz/weather-art.js";
+
+// The first projected dash is nearest. Pavement references shrink together,
+// and the end facing the pilot across the pavement is red when lit.
+for(const [x,top,end,width] of [[180,177,222,58],[185,185,225,58],[162,176,208,106]]){
+  const drawing=valleyStrip(x,top,end,true,width);
+  const dashes=drawing.match(/d="([^"]*ZM[^"]*)"/)[1].split("Z").filter(Boolean);
+  assert.equal(dashes.length,12);
+  let lastLength=Infinity, lastWidth=Infinity;
+  for(const dash of dashes){
+    const [a,b,c]=dash.slice(1).split("L").map(pair=>pair.split(" ").map(Number));
+    const h=b[1]-c[1],w=b[0]-a[0];
+    assert.ok(h>0&&h<lastLength&&w>0&&w<lastWidth);
+    assert.equal((a[0]+b[0])/2,x);
+    lastLength=h;lastWidth=w;
+  }
+  assert.equal((drawing.match(/fill="#ff9382"/g)||[]).length,6);
+}
 
 // Verify every reachable pair, including off-scale convergence. Check
 // the two slopes against each other rather than trusting the readout.

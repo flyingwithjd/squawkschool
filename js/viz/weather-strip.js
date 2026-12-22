@@ -1,9 +1,10 @@
 // Small, report-specific sketches. Heights come from the practice tokens.
 // A surface report supplies cloud bases, not the vertical depth of clouds.
+import {valleyStrip} from "./weather-art.js?v=c7741bf882";
 import {windGroup} from "./wind-math.js?v=c7741bf882";
 import { s } from "../core/util.js?v=c7741bf882";
 import {many,group,line,dot,path as stroke,box,poly} from "./plot.js?v=c7741bf882";
-import {aircraft,compass,halo,ridges,pine,hangar,bearing} from "./drafting.js?v=c7741bf882";
+import {aircraft,compass,ridges,pine,hangar,bearing} from "./drafting.js?v=c7741bf882";
 const ink="#ebf4fc", blue="#a7c6e6", accent="#ffbf59", muted="#49637d";
 const feet=n=>n.toLocaleString("en-US");
 const selectedColor=active=>active?accent:blue;
@@ -31,9 +32,7 @@ function field(w,y){
     many(4,i=>pine(12+9*i,y,.38+.26*Math.sin(i*2.4)**2))+
     hangar(w-48,y,.84)+pine(w-12,y,.6)+
     stroke(`M0 ${y}H${w}v32H0Z`,"none",0,"#152638")+
-    group(stroke("M-54 32L-9 0H9L54 32Z","#7996b2",1.2,"#101b2b")+
-      many(4,i=>line(0,1+i*i*2.2,0,2+i*i*2.2+i,ink,.85+i*.45))+
-      many(5,i=>[-1,1].map(side=>halo(side*(12+i*i*2.55),i*i*1.83,3+.95*i,i?accent:"#8feab9")).join("")),x,y);
+    valleyStrip(x,y,y+32,true,106);
 }
 
 export function weatherStrip(host){

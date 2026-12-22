@@ -1,8 +1,9 @@
 // Field recognition, based on FAA-H-8083-28B Appendix A. Keep the
 // same horizon for comparison. These are sketches, not height scales.
+import {valleyStrip} from "./weather-art.js?v=c7741bf882";
 import {chips} from "./base.js?v=c7741bf882";
 import {weatherWindow} from "./weather-window.js?v=c7741bf882";
-import {path,line,label,group,box,dot,many,blue,gold,ink} from "./plot.js?v=c7741bf882";
+import {path,line,label,group,box,dot,many,gold} from "./plot.js?v=c7741bf882";
 import {pine,hangar,ridges,halo,edge,shadow,metal,steel} from "./drafting.js?v=c7741bf882";
 
 // Look across the field toward a pass. An unchanging beacon, runway
@@ -15,11 +16,13 @@ function field(){
     path("M1 143L42 137 66 146 75 144 142 163 209 170 242 165 259 167 272 156 308 156 325 139 360 135V187H1Z",edge,.8,"#152940")+
     many(50,i=>pine(i*7.4,184, .43+(i*7%13)*.048,edge))+
     path("M0 182H360V224H0Z",edge,.75,"#101c2a")+
-    path("M0 219L128 186H360V195H133L95 219M195 186L270 224H224L185 186",edge,.8,"#162b3e")+
-    path("M35 221L132 190H351 M187 187L247 222",steel,.85)+
+    path("M19 225L136 188H156L66 225ZM87 185H144V195H68Z",edge,.8,"#1e3349")+
+    path("M41 225L125 194Q136 190 146 190H185M107 189H129",steel,.85)+
+    path("M229 224L201 185M234 224L202 185M292 224L222 185M332 224L235 185M358 210L249 185","#1f354c",1.2)+
+    valleyStrip(185,185,225)+
     hangar(96,185,.76)+hangar(73,185,.57)+
     path("M129 184V169L127 164H138L136 169V184Z M128 169H137M132 164V159",metal,.9,shadow)+
-    halo(132,159,6,gold)+many(13,i=>dot(143+i*17,188,1,metal))+
+    halo(132,159,6,gold)+
     many(4,i=>pine(2+i*14,204+4*i,.92+i%3*.47,steel));
 }
 const shade="#29445f",rim="#c3def4",base="#1e344d";

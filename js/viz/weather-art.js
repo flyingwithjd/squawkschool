@@ -1,6 +1,6 @@
 // Weather cross sections. All distances in these figures are schematic.
 // Layer outlines stay fixed as the controls move to make comparisons easy.
-import { dim, blue, green, line, path, dot, group, box, many, poly } from "./plot.js?v=c7741bf882";
+import { dim, ink, blue, green, line, path, dot, group, box, many, poly } from "./plot.js?v=c7741bf882";
 import { steel,metal,edge,shadow,halo,pine,hangar,ridges } from "./drafting.js?v=c7741bf882";
 
 export function cumulus(x,y,z=1,storm=false) {
@@ -27,6 +27,28 @@ export function strip(y=165) {
     path(`M0 ${y}H360V${y+6}H0Z`,edge,.8,"#182638")+line(126,y,294,y,steel,2)+
     many(16,i=>dot(132+10.4*i,y,1.05,(i===0||i===15)?green:dim));
 }
+// A distant view along the pavement, cropped just short of the near end.
+// Project light stations, paint and both shoulders with the same depth.
+export function valleyStrip(x,top,bottom,night=false,width=58){
+  const height=(bottom-top)*1.25;
+  const at=(i,f=0)=>{
+    const z=1/(1+4*i/12);
+    return [x+width/2*f*z,top+height*(z-.2)];
+  };
+  const band=(i,j,s,w)=>poly([at(i,s-w),at(i,s+w),at(j,s+w),at(j,s-w)])+"Z";
+  const sides=[-1,1].map(s=>path(band(0,12,s*.94,.017),"none",0,steel)+
+    many(10,j=>{
+      const i=(j+.4)*1.18,r=1/(1+i/3);
+      const [a,b]=at(i,s*1.06);
+      return (night?halo(a,b,4.7*r,ink):"")+dot(a,b,.37+.79*r,night?ink:steel);
+    })).join("");
+  // Seen from above the pavement, the far end shows red toward us.
+  const stop=night?many(6,i=>dot(...at(12,(i-2.5)*.39),.78,"#ff9382")):"";
+  return path(band(0,12,0,1.35),"none",0,"#152637")+
+    path(band(0,12,0,1),edge,.8,"#26394e")+
+    path(many(12,i=>band(i+.1,i+.69,0,.046)),"none",0,ink)+sides+stop;
+}
+
 export function snow(x,y,z=1) {
   return group(many(3,i=>group(path("M-4 0H4M-3 -1L-2 0 -3 1M3 -1L2 0 3 1",metal,.8),0,0,i*60)),x,y,0,z);
 }
