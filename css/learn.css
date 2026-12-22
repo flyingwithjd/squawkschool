@@ -4149,3 +4149,10 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.fuel-entry.wx-view .ctrl .chips { display:grid; gap:5px; grid-template-columns:1fr 1.27fr .7fr; }
 .viz.fuel-entry.wx-view .ctrl .chips + .chips { grid-template-columns:1fr 1fr; }
 .viz.fuel-entry.wx-view .ctrl .chip { min-width:0; padding:4px 2px; justify-content:center; line-height:1.15; font-size:clamp(13px,4.8cqi,15px); white-space:normal; }
+
+.viz.wx-view.sky-scan .ctrl { display:grid; width:100%; grid-template-columns:minmax(0,1fr); gap:7px; }
+.viz.wx-view.sky-scan .ctrl .chips { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.viz.wx-view.sky-scan .chip { padding-inline:3px; justify-content:center; }
+@media(max-width:640px) {
+  .switch-lesson-view:has(> .btn:nth-child(4)) { display:grid; grid-template-columns:1fr 1fr; }
+}

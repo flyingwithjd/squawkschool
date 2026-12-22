@@ -15,7 +15,7 @@ export const ACTIVITIES = {
   "gl16/hf": ["Try waiting an hour, shortening the route and stopping for the day. Which option addresses the cause?", "Read both runway ends aloud. Switch to Today and then No X. Which source tells you the runway is closed?"],
   "gl9/eft": ["Change the time and rate in a steady glide. Predict how much height you have left.", "Start with four seconds, then select 18 seconds. Where is the runway when the height runs out?"],
   "gl16/auto": ["Compare Arm GPS, Capture and Track. Which indication changes first, the mode or the heading?"],
-  "gl10/other": ["Two miles short of the line, could you already meet military traffic? Add the briefing.", "Try each route. Which puts you inside Bravo, and what would you need before entering?", "Slide the departure time. Compare the entire time inside the circle with the active period."],
+  "gl10/other": ["Two miles short of the line, could you already meet military traffic? Add the briefing.", "Try each route. Which puts you inside Bravo, and what would you need before entering?", "Slide the departure time. Compare the entire time inside the circle with the active period.", "Scan below the balloon. Switch to Jump area and count the people you see. Then trace each hazard."],
   "gl15/climb": ["Change the line of lights while holding the wings level. Which indication should guide your bank?"],
   // GL1 · Introduction to the Airplane
   "gl1/c172": ["Turn the model with View. Find the wing struts and the three wheels."],

@@ -82,7 +82,7 @@ const views = {
   "gl14/charts": ["Compare scales", "FAA chart hunt"],
   "gl10/chart": ["Read a boundary", "FAA chart hunt"],
   "gl10/sua": ["Symbols", "Check a crossing"],
-  "gl10/other": ["Fast traffic", "VFR routes", "TFR"],
+  "gl10/other": ["Fast traffic", "VFR routes", "TFR", "Sky scan"],
   "gl8/obs": ["Satellite", "Radar beam"],
   "gl10/wx": ["VFR minimums", "Below the clouds"],
   "gl10/rules": ["Cruise altitude","Equipment"],

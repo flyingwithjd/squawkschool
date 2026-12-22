@@ -99,10 +99,10 @@ export default {
 <li><strong>Alaska.</strong> An on-field Flight Service station may offer [[Local Airport Advisory]] within 10 statute miles when there’s no operating tower. You make the landing decision. <span class="src">AIM 3-5-1, 3-5-6 · AIM 4-1-9</span></li>
 <li><strong>Special flight rules.</strong> Check Part 93 and current notices for any [[SFRA]]. Near Washington, DC, the inner [[flight restricted zone]] adds tighter restrictions. A separate rule generally requires VFR pilots serving as PIC or second in command within 60 NM of the Washington, DC VOR/DME (<code>DCA</code>) to complete special awareness training and hold the certificate. The training itself gives no entry permission. <span class="src">AIM 3-5-7, 3-5-8 · 14 CFR 91.161 · 93.339</span></li></ul>
 <h3>“Jumpers away” near your checkpoint</h3>
-<p>For a [[parachute jump area]], check the Chart Supplement, notices and listed contact. Ask for an update early. Look above and ahead for the jump airplane, freefalling jumpers and drifting canopies. Allow room downwind and choose another checkpoint. Silence on frequency proves little.</p>
+<p>For a [[parachute jump area]], check the Chart Supplement, notices and listed contact. Ask for an update early. Look above and ahead for the jump airplane, freefalling jumpers and drifting canopies. Allow room downwind and choose another checkpoint. Silence on frequency proves little. <span class="src">AIM 3-5-4</span></p>
 <p><strong>There’s a balloon above the route. Is there room underneath?</strong> An [[unmanned free balloon]] can trail a payload or long antenna that you won’t see until you’re close. Stay well clear, avoid flying beneath it and report the sighting to the nearest FAA ground facility you’re in contact with. <span class="src">AIM 7-6-5</span></p>
 <p>Keep looking outside for small targets too. A Part 103 [[ultralight vehicle]] is for one person’s sport or recreation and must meet specific limits. An unmanned aircraft system ([[UAS]]) can be hard to see near a launch or recovery site. Neither a quiet radio nor a blank traffic display guarantees an empty sky. <span class="src">PHAK 15 · AIM 3-5-4 · 14 CFR 103.1 · 105.13</span></p>`,
-      viz: [{type:"mtr"}, {type:"vfr-routes"}, {type:"experiment", opts:{id:"avoid"}}],
+      viz: [{type:"mtr"}, {type:"vfr-routes"}, {type:"experiment", opts:{id:"avoid"}}, {type:"sky-scan"}],
       kdr: { k: "TFRs, MTRs, published VFR routes, TRSAs, SFRAs.", d: "Check NOTAMs for TFRs; identify MTRs on the route.", r: "TFR violations; low-level military traffic.", codes: ["PA.I.E.K3"] } },
     { id: "rules", label: "Operating rules and equipment · 14 CFR 91", title: "Airspace rules: speed, transponders, altitudes",
       first: { more: "Equipment, speeds and flight following", text: `Your nose points 174° but your <strong>magnetic course</strong> is 182°. Which one counts? In level VFR cruise more than 3,000 ft above the surface, use the course. Below 18,000 ft MSL, that puts you in the even thousands plus 500 ft group. Step back across 180° and see what changes.</p><p>Now put your route just under a Bravo shelf. You might be clear of Class B and still need an altitude-reporting [[transponder|Transponder]] and [[ADS-B Out]]. Look for the [[Mode C veil]]. <span class="src">14 CFR 91.159, 91.215, 91.225</span>` },
@@ -158,6 +158,14 @@ export const reasoning = {
     answer: "No. They have heard you, but you still need explicit authorization to enter Class B. Continue on a path outside until cleared.",
     find: "Class B transition, corridor vs flyway, Bravo clearance, stand by, TAC",
     source: "AIM 3-5-5 · 14 CFR 91.131",
+  },
+  "other/4": {
+    question: "The balloon appears well above your path. What could still cross your windshield?",
+    why: "An unmanned balloon can trail instruments and a wire. A pilot might see the balloon long before the line becomes visible. Stay well clear, avoid passing underneath and report the sighting.",
+    change: "Switch to Jump area. You see one open canopy after a jump call. What would you miss if you watched only that parachute?",
+    answer: "Other jumpers may still be in freefall. The open canopy can turn or drift, and the jump airplane may descend. Keep scanning and plan to stay clear of the activity.",
+    find: "unmanned free balloons, weather balloon, suspension line, trailing wire antenna, jumpers away, parachute drop zone, skydivers, freefall",
+    source: "AIM 7-6-5 · AIM 3-5-4",
   },
   "other/3": {
     question: "Why can an earlier departure still put you inside an active TFR?",
