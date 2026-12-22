@@ -4,8 +4,8 @@
 import { relativePressure, pressure } from "./isa.js?v=c7741bf882";
 import { frame, slider } from "./base.js?v=c7741bf882";
 import { h, s } from "../core/util.js?v=c7741bf882";
-import { ink,dim,bg,blue,gold,fine,muted,line,box,dot,path,label,many,grid,group } from "./plot.js?v=c7741bf882";
-import { steel,metal,edge,bracket } from "./drafting.js?v=c7741bf882";
+import { ink,dim,bg,blue,gold,green,fine,muted,line,box,dot,path,label,many,grid,group } from "./plot.js?v=c7741bf882";
+import { steel,metal,edge,bracket,aircraft } from "./drafting.js?v=c7741bf882";
 
 // Ordinary exposure only. Never apply these estimates to rapid decompression
 // or round a higher altitude down to a more optimistic row.
@@ -88,9 +88,10 @@ function delivery(type,altitude) {
   const plate=bracket(5,5,350,128,8,edge);
   if(type==="air"){
     const rel=pressureRatio(altitude);
-    const bar=(y,t,f,c)=>label(18,y+5,t,dim,"start",14)+box(125,y-6,150,12,fine)+box(125,y-6,150*f,12,c)+label(340,y+5,Math.round(100*f)+"%",c,"end");
-    return plate+label(18,28,"Oxygen pressure in dry air",ink,"start",16)+bar(53,"Sea level",1,steel)+
-      bar(82,"This cabin",rel,blue)+label(18,118,"Same fraction · ≈21% of the air",gold,"start",14);
+    const bar=(y,t,f,c)=>label(16,y+5,t,dim,"start",15)+box(124,y-6,150,12,fine)+box(124,y-6,150*f,12,c)+
+      label(342,y+5,(airSample(0).inHg*f).toFixed(2),c,"end",16);
+    return plate+label(16,28,"O₂ partial pressure · inHg",ink,"start",16)+bar(53,"Sea level",1,metal)+
+      bar(82,"This cabin",rel,blue)+label(16,118,"Same fraction · ≈21% of dry air",gold,"start",15);
   }
   const nasal=type==="cannula"||type==="pulse";
   const steady=type==="flow"||type==="cannula";
@@ -103,12 +104,20 @@ function delivery(type,altitude) {
     (nasal?path("M88 67Q88 78 75 83V96Q75 106 86 106H94Q106 106 106 96V83Q88 78 88 67M87 106V98M94 106V98",blue,2):
       path("M88 66L75 93Q72 106 89 106Q107 106 103 93Z",metal,1.5,"#29435e")+dot(89,95,5,bg,blue)+
       (type==="flow"?box(82,106,14,18,"#26405c",metal,6):""));
+  // Distinguish a battery-operated pulse unit, a mixing port and a
+  // sealed regulator even where two devices share the same timing.
+  const regulator=type==="pulse"?box(77,44,23,18,"#18314a",metal,3)+
+    path("M80 53H84V48H87V58H90V53H96",green,1.7):
+    type==="diluter"?dot(88,55,8,bg,steel)+path("M88 48V54M97 55H88V62",blue,1.7)+
+      path("M113 55H98M102 51L98 55 102 59",metal,1.4):
+    type==="pressure"?dot(88,55,10,bg,metal)+path("M83 51L88 55 93 51M83 56L88 60 93 56",gold,1.8)+
+      path("M88 70L78 94Q75 103 89 103Q103 103 100 94Z",blue,1.2):"";
   const d=steady?"M125 71H342":type==="pulse"?"M125 95V50H139V95H342":
     "M125 95C139 48 163 45 180 50Q209 56 234 95H342";
-  return plate+fig+grid(125,43,217,52,6,3)+box(125,43,109,52,blue+"13","none",0)+
+  return plate+fig+regulator+grid(125,43,217,52,6,3)+box(125,43,109,52,blue+"13","none",0)+
     label(178,30,"Inhale",ink,"middle",14)+label(289,30,"Exhale",dim,"middle",14)+
     line(234,36,234,100,muted,1.3,"4 3")+path(d,gold,3)+
-    label(234,119,steady?"Steady flow":type==="pulse"?"Dose at onset":"Flow on demand",gold,"middle",15);
+    label(234,119,steady?"Steady flow":type==="pulse"?"Dose at onset":type==="pressure"?"Pressure assist":"Air + oxygen",gold,"middle",15);
 }
 
 export function mount(host, opts={}) {
@@ -117,13 +126,17 @@ export function mount(host, opts={}) {
   const F = frame(host, {cls:"cabin-oxygen",heading:true,
     corners:{tl:"One level segment",tr:"14 CFR 91.211(a)"}});
   const lane = h("div",{class:"oxygen-span"});
-  const track = h("div",{class:"oxygen-track","aria-hidden":"true"},lane);
-  const since = h("span"), until = h("span");
-  const legend = h("div",{class:"oxygen-labels","aria-hidden":"true"},since,until);
+  // A fixed scale makes the same 30 minutes line up before and after
+  // changing the flight duration. The gold interval is a subset of the leg.
+  const leg = h("div",{class:"oxygen-leg"},lane);
+  const ticks = [0,15,30,45,60].map(t=>h("span",{style:"left:"+100*t/60+"%"},t===60?"60 min":t));
+  const airplane=s("svg",{viewBox:"0 0 72 24",class:"oxygen-plane"});
+  airplane.innerHTML=aircraft(36,12,72).repeat(2);
+  const scale=h("div",{class:"oxygen-track","aria-hidden":"true"},leg,...ticks,airplane);
   const decision = h("strong",{class:"oxygen-time"});
   const why = h("p",{class:"oxygen-why"});
   const prompt = h("div", {role:"status","aria-atomic":"true"},decision);
-  F.stage.append(h("div",{class:"label"},"Required flight crew · oxygen use"),prompt,track,legend);
+  F.stage.append(h("div",{class:"label"},"Required flight crew · oxygen use"),prompt,scale);
   const study=opts.systems?null:s("svg",{class:"oxygen-samples",viewBox:"0 0 360 180",role:"img"});
   if(study)F.stage.prepend(study);
   const controls=h("div",{class:"oxygen-sliders"});
@@ -142,8 +155,8 @@ export function mount(host, opts={}) {
   }
   F.ctrl.append(hint,caution);
   F.explain(opts.systems
-    ? 'The timing plots show when added oxygen flows. Only the cabin-air example estimates blood oxygen saturation. Your reading can differ. <span class="src">FAA CAMI · PHAK 7 · FDA pulse oximeters</span>'
-    : 'Time of useful consciousness is the estimated time a person can still act effectively without added oxygen. It can be much shorter than the examples. Respond to suspected hypoxia immediately. <span class="src">PHAK 17 · AIM 8-1-2</span>');
+    ? 'Gold marks required use on the timeline. The breathing diagrams show timing only. Blood oxygen estimates use an FAA example for cabin air. Individual responses vary. <span class="src">FAA CAMI · PHAK 7 · FDA pulse oximeters</span>'
+    : 'Gold on the timeline marks required use. Time of useful consciousness is the estimated time a person can still act effectively without added oxygen. It can be much shorter than the examples. Respond to suspected hypoxia immediately. <span class="src">PHAK 17 · AIM 8-1-2</span>');
   let shown;
   function update() {
     if(study&&shown!==altitude){
@@ -161,19 +174,25 @@ export function mount(host, opts={}) {
       band===2 ? "Above 14,000 ft, required crew must use oxygen the entire time. The rule for all occupants starts above 15,000 ft." :
       band===1 ? "Above 12,500 ft through 14,000 ft, required crew must use oxygen for time beyond 30 min in this band." :
       "At or below 12,500 ft, this rule sets no crew-use minimum. Impairment can start lower.";
+    scale.classList.toggle("timed",band===1);
+    scale.style.setProperty("--leg",(100*minutes/60)+"%");
     lane.style.width=(100*use/minutes)+"%";
-    since.textContent=use && use!==minutes ? "First 30 min" : "0 min";
-    until.textContent=use===0 ? minutes+" min" : "Oxygen · "+use+" min";
     if (opts.systems) {
       const [name,description]=systems[picker.value];
       const v=spo2(altitude);
       const trace=hint.querySelector("svg");
       trace.innerHTML=delivery(picker.value,altitude);
-      trace.setAttribute("aria-label",picker.value==="air"?"Oxygen pressure in dry cabin air relative to sea level. The fraction stays near 21%.":description);
+      trace.setAttribute("aria-label",picker.value==="air"?"Dry air oxygen pressure decreases with altitude. Sea level "+airSample(0).inHg.toFixed(2)+", selected cabin "+airSample(altitude).inHg.toFixed(2)+" inches of mercury. The fraction stays near 21%.":description);
       heading.textContent=picker.value==="air"
         ? (v==null ? "Beyond the blood oxygen table" : "Blood oxygen saturation ≈ "+v+"%")
         : name+(picker.value==="cannula"?" · steady-flow example":" · example");
-      detail.textContent=description;
+      const aboveLimit=altitude>18000 && ["cannula","pulse"].includes(picker.value);
+      if(aboveLimit) heading.textContent="Above the cannula limit";
+      detail.textContent=aboveLimit
+        ? "At "+ft(altitude)+", this nasal setup is unsuitable. Use an approved mask system rated for the altitude. The trace only shows flow timing."
+        : description;
+      if(aboveLimit) trace.setAttribute("aria-label",detail.textContent);
+      heading.classList.toggle("oxygen-limit",aboveLimit);
       caution.textContent=advice(altitude);
     } else {
       const sample=TUC.get(altitude);

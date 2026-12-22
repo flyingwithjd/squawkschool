@@ -1032,11 +1032,18 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 }
 .oxygen-time { display:block; font-size:clamp(19px,3.1vw,27px); line-height:1.23; color:var(--gold); margin:8px 0; }
 .oxygen-why, .oxygen-hint p, .oxygen-caution { margin:0; font-size:16px; line-height:1.5; max-width:68ch; }
-.oxygen-track { display:flex; justify-content:flex-end; height:16px; border-radius:3px; background:#334758; margin-top:18px; overflow:hidden; }
+.oxygen-track { position:relative; height:13px; margin:42px 32px 41px; background:#253547; border-radius:3px; box-shadow:inset 0 0 0 1px #506477; }
+.oxygen-leg { width:var(--leg); height:100%; display:flex; justify-content:flex-end; background:#83bddb; border-radius:3px; overflow:hidden; }
 .oxygen-span { background:repeating-linear-gradient(120deg,#ffd266,#ffd266 7px,#ffad42 7px,#ffad42 10px); }
-.oxygen-labels { display:flex; justify-content:space-between; color:var(--ink2); font:500 13px/1.4 var(--mono); margin:6px 0 21px; }
+.oxygen-track span { position:absolute; top:21px; transform:translateX(-50%); color:var(--ink2); font:500 13px/1.4 var(--mono); white-space:nowrap; }
+.oxygen-track span::before { content:""; position:absolute; left:50%; top:-25px; height:21px; width:1px; background:#92b4dd; }
+.oxygen-track.timed span:nth-of-type(3) { color:var(--gold); }
+.oxygen-track.timed span:nth-of-type(3)::before { background:#ffce63; width:2px; top:-30px; height:26px; }
+.oxygen-plane { position:absolute; left:var(--leg); bottom:calc(100% + 8px); transform:translateX(-50%); width:64px; height:auto; }
+.oxygen-track::after { content:""; position:absolute; left:var(--leg); top:-8px; transform:translateX(-50%); border-top:6px solid var(--ink); border-inline:5px solid transparent; }
+.oxygen-hint strong.oxygen-limit { color:#ff9c80; }
 .oxygen-sliders { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:12px 32px; }
-.oxygen-sliders .slider { grid-template-columns:minmax(0,1fr) auto; min-width:0; gap:0 8px; }
+.oxygen-sliders .slider { grid-template-columns:minmax(0,1fr) auto; min-width:0; gap:6px 8px; }
 .oxygen-sliders .slider label { font:500 15px/1.3 var(--sans); text-transform:none; white-space:normal; letter-spacing:0; }
 .oxygen-sliders .slider input { grid-column:1/-1; grid-row:2; }
 .oxygen-sliders .slider output { grid-column:2; grid-row:1; }

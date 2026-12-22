@@ -43,17 +43,27 @@ if (!process.env.BROWSER) {
             set(height,a); set(duration,time);
             const width=parseFloat(one(".oxygen-span").style.width);
             if(Math.abs(width-100*needed/time)>.01) return "duration";
+            const scale=one(".oxygen-track").getBoundingClientRect();
+            const gold=one(".oxygen-span").getBoundingClientRect();
+            if(Math.abs(gold.right-scale.left-scale.width*time/60)>1||
+               Math.abs(gold.width-scale.width*needed/60)>1)return "fixed hour scale";
+            if(one(".oxygen-track").classList.contains("timed")!==(a>12500&&a<=14000))return "30-minute mark";
             if(one(".oxygen-why").textContent.includes("every occupant")!==(a>15000))return "occupants";
             if(Math.abs(height.getBoundingClientRect().top+scrollY-pos)>1)return "slider moved";
+            const traces=new Set();
             for(const choice of picker?.options||[null]) {
               if(choice){
                 picker.value=choice.value;
                 picker.dispatchEvent(new Event("change",{bubbles:true}));
-                if(choice.value!=="air"&&one(".oxygen-hint strong").textContent.includes("%"))return "predicted saturation";
+                const heading=one(".oxygen-hint strong").textContent;
+                traces.add(one(".oxygen-trace").innerHTML);
+                if(choice.value!=="air"&&heading.includes("%"))return "predicted saturation";
+                if(heading.includes("cannula limit")!==(a>18000&&["pulse","cannula"].includes(choice.value)))return "cannula";
               }
               if(el.scrollWidth>el.clientWidth+1||document.documentElement.scrollWidth>innerWidth)return "width";
               if(one(".stage").scrollHeight>one(".stage").clientHeight+1)return "height";
             }
+            if(picker&&traces.size!==picker.options.length)return "duplicate devices";
           }
           return null;
         });
