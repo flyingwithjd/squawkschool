@@ -241,31 +241,39 @@ const charts = {
       (reveal?line(`M${x} 70h${i?54:-78}`,gold,1.5)+dot(x,70,2.4,gold)+
         rect(i?159:17,55,100,29,bg,5,gold)+label(i?209:67,75,i?"61 KIAS":"56 KIAS",gold,16):"");
   },
-  rollLead(i) {
+  rollLead(i,_,reveal) {
     const a=i?112:68, x=81, y=72, sign=i?-1:1;
     const ray=(d,r)=>bearing(x,y,d,r).join(" ");
     return compass(x,y,67,5)+
       solid(`M81 72 L${ray(a,55)} A55 55 0 0 ${+!i} ${ray(90,55)}Z`, "#483828")+
       line(`M81 72L${ray(a,65)}`,gold,2.5)+line("M81 72H238",cyan,1.6,"4 3")+
       arrow(...bearing(x,y,90-sign*5,64),145,72,cyan,1.7)+
-      overhead(x,y,58,a)+label(x,29,"N",soft,12)+
+      (reveal?line(`M${ray(a,54)}A54 54 0 0 ${+!i} ${ray(90,54)}`,gold,2.6)+
+        '<g opacity=".35">'+overhead(x,y,58,a)+'</g>':"")+
+      overhead(x,y,58,reveal?90:a)+label(x,29,"N",soft,12)+
       label(x,122,i?"LEFT":"RIGHT",soft,12)+label(36,y+5,"W",soft,12)+
-      rect(158,7,132,48,bg,6,dim)+label(224,22,"HEADING",soft,12)+label(224,47,i?"112°":"068°",gold,19)+
+      rect(158,7,132,48,bg,6,dim)+label(224,22,reveal?"START":"HEADING",soft,12)+label(224,47,i?"112°":"068°",gold,19)+
       at(223,70,0,.85,line("M-10 10H10M-7 10L-2-4H2L7 10M-5 3H5 M0-4V-9",ink,1.5)+halo(0,-9,10,cyan))+
-      label(223,104,"Landmark",soft,13)+label(223,126,"090°",cyan,18);
+      label(223,104,reveal?(i?"−22° left":"+22° right"):"Landmark",soft,13)+label(223,126,"090°",cyan,18);
   },
-  turnTrend(i) {
+  turnTrend(i,_,reveal) {
     const speed=i?123:82, c=i?gold:risk;
+    // The same vertical scale in both traces puts the 95 kt start at the same height.
+    const plot=n=>[[162,219,282][n],78-([95,i?105:90,speed][n]-95)*1.5];
+    const endY=plot(2)[1];
+    const path=`M${plot(0)}L${plot(1)} ${plot(2)}`;
     return rect(0,0,300,144,bg)+
       rect(0,82,145,65,"#1c3145",0)+line("M0 82H145",soft,1,"4 4")+
       tailView(73,i?68:64,i?61:48,i?.315:.39)+
       rect(7,118,130,21,bg,4,c)+label(72,133,i?"NOSE LOW":"STALL HORN",c,12)+
-      line("M145 0V144",dim)+label(222,21,"AIRSPEED · KT",soft,13)+
+      line("M145 0V144",dim)+label(222,21,reveal?i?"Spiral dive":"Stall cues":"AIRSPEED · KT",reveal?c:soft,13)+
       times(4,n=>line(`M157 ${38+n*21}H290`,dim,.8,"2 3"))+
-      solid(i?"M162 90L219 72 282 34V108H162Z":"M162 76L219 86 282 103V108H162Z",c+"16")+
-      line(i?"M162 90L219 72 282 34":"M162 76L219 86 282 103",c,2.6)+
-      times(3,n=>dot([162,219,282][n],(i?[90,72,34]:[76,86,103])[n],4,c,bg))+
-      label(173,132,95,ink,15)+arrow(195,127,242,127,soft,1.6)+label(269,132,speed,c,17);
+      solid(path+"V108H162Z",c+"16")+line(path,c,2.6)+
+      times(3,n=>dot(...plot(n),4,c,bg))+
+      (reveal?
+        line("M162 78H282",soft,1.25,"3 3")+dot(282,endY,7,"none",c,1.65)+
+        arrow(282,78,282,i?46:89,c,1.7):"")+
+      label(173,132,95,ink,15)+arrow(195,127,222,127,soft,1.6)+label(259,132,speed+" kt",c,15);
   },
   mist: bravoCrossing,
   // A trainer with separate attitude and air data sources. The tapes survive
@@ -338,7 +346,7 @@ const charts = {
         rect(126,7,48,21,bg,4)+label(150,22,"Gap?",ink,13))+
       start+tag("Mosaic","3 min");
   },
-  stallCues(i) {
+  stallCues(i,_,reveal) {
     const sky=at(0,0,0,5/6,ridges(155,29))+
       rect(0,129,300,15,"#142333",0)+line("M0 129H300",dim);
     const horn=rect(9,9,124,22,bg,4,risk)+label(79,25,"STALL HORN",risk,12.8)+
@@ -349,31 +357,42 @@ const charts = {
       solid("M219 124H281L300 133H221Z","#43546c",soft)+times(4,n=>line(`M${229+n*16} 128h6`,ink,1.2))+
       line("M222 124L226 133",ink,1.5)+
       line("M20 45L221 125",soft,1.4,"4 4")+aircraft(86,67,109,4)+
-      arrow(144,86,192,105,cyan)+label(231,52,"On final",ink,15);
+      arrow(144,86,192,105,cyan)+(reveal?
+        rect(167,8,127,80,bg,4,dim)+label(230,26,"Reduce AOA",gold,13)+
+        solid("M195 50L264 45Q265 63 259 75Z",gold+"30")+
+        solid("M177 51Q199 44 215 46Q223 49 215 51L177 51Z",navy,ink)+
+        line("M195 50L281 44",gold,1.7)+arrow(195,50,277,82,cyan,1.7)+
+        arrow(253,50,250,63,gold,1.85):label(231,52,"On final",ink,15));
     return sky+horn+aircraft(85,56,105,6)+
-      line("M15 94H287",gold,1.5,"5 4")+label(286,86,"Finish ≥ ?",gold,13,"end")+
+      (reveal?rect(15,94,272,35,risk+"25",0):"")+
+      line("M15 94H287",gold,1.5,"5 4")+label(286,86,reveal?"Finish ≥ 2,800 ft MSL":"Finish ≥ ?",gold,13,"end")+
       line("M189 98V126M183 98H195M183 126H195",ink,1.25)+
       label(178,116,"1,500 ft AGL",ink,12,"end")+label(286,140,"1,300 ft MSL",ink,12,"end")+
       label(286,24,"DEMO",cyan,13,"end")+label(286,46,"At altitude",ink,14,"end");
   },
-  crossControls(i) {
+  crossControls(i,_,reveal) {
     if(!i)return farmland()+
       rect(119,2,32,67,"#253647",0,ink)+
       times(6,j=>line(`M${122+j*5} 57v9`,ink,2))+
       line("M135 6V142",ink,1.5,"7 4")+
+      (reveal?solid("M166 98V43A55 55 0 0 1 205 59Z",risk+"44")+line("M166 43A55 55 0 0 1 205 59",risk,2.2):"")+
       line("M12 130H93Q136 130 164 101",cyan,2.3)+
       arrow(167,98,205,60,cyan)+line("M166 98V42",gold,2,"4 3")+
       overhead(166,98,71,0)+
       label(232,30,"Nose",gold,13)+line("M175 44L197 26H209",gold)+
       label(258,66,"Path",cyan,13)+line("M215 60h19",cyan)+
-      rect(6,6,93,23,bg,4,dim)+label(52,22,"Left turn",ink,13)+arrow(21,130,54,130,cyan);
+      rect(6,6,93,23,bg,4,dim)+label(52,22,reveal?"Skid":"Left turn",reveal?risk:ink,13)+arrow(21,130,54,130,cyan)+
+      (reveal?rect(205,109,89,24,bg,4,dim)+label(249,125,"Go around",gold,13):"");
     return at(0,0,0,5/6,ridges(85,27))+rect(0,71,300,73,"#172b35",0)+
       shortFinal(150,71,140,49).surface+
+      (reveal?line("M150 8V144",cyan,1.8,"5 4")+dot(150,68,11,"none",cyan,1.45):"")+
       tailView(150,67,-8,.63)+label(55,21,"Wind",cyan,14)+arrow(19,31,93,31,cyan)+
       label(281,24,"Right rudder",ink,13,"end")+label(11,113,"Left wing",gold,13,"start")+
-      label(11,130,"low",gold,13,"start")+line("M42 98V83L48 77",gold);
+      label(11,130,"low",gold,13,"start")+line("M42 98V83L48 77",gold)+
+      (reveal?line("M153 105H213",cyan,1.4)+dot(150,105,2.7,cyan)+
+        rect(211,93,84,25,bg,4,dim)+label(253,110,"Aligned",cyan,13):"");
   },
-  chord(i) {
+  chord(i,_,reveal) {
     const path=i?-4:8, reach=(a,d)=>[81+d*Math.cos(a*Math.PI/180),84-d*Math.sin(a*Math.PI/180)];
     const [x,y]=reach(12,198), [xx,yy]=reach(path,198);
     const g=reach(12,134), p=reach(path,134);
@@ -384,7 +403,11 @@ const charts = {
       line(`M${reach(12,-66).join(" ")}L${x} ${y}`,gold,2)+arrow(81,84,xx,yy,cyan,2)+dot(81,84,2.5,ink)+
       label(212,24,"Chord +12°",gold,13)+label(206,130,i?"Air path −4°":"Air path +8°",cyan,13)+
       line(`M228 114V${reach(path,147)[1]+6}`,cyan,1,"3 2")+
-      aircraft(54,38,86,12)+line("M57 56V67L65 72",soft,1,"3 2");
+      aircraft(54,38,86,12)+line("M57 56V67L65 72",soft,1,"3 2")+
+      (reveal?
+        line(`M${g}A134 134 0 0 1 ${p}`,pale,2.3)+
+        line(`M${reach((12+path)/2,134)}L131 120H99`,pale,1.15)+
+        rect(8,108,93,25,bg,4,dim)+label(54,125,`AOA ${12-path}°`,pale,14):"");
   },
   climb(i,_,reveal) {
     // Keep speed, the reference altitude and the terrain fixed. A five
@@ -1168,7 +1191,7 @@ const charts = {
         label(161,20,"To 50 ft",soft,13,"start")+label(161,39,i?"2,160 ft":"1,800 ft",gold,15,"start"))+
       ruler(16,256,124,"2,000 ft to trees");
   },
-  track(i) {
+  track(i,_,reveal) {
     // The crosswind is one quarter of TAS. In the final picture
     // cancel it with the lateral component of the new heading.
     const wind=.25, crabbing=i===2, head=crabbing?-Math.asin(wind)*180/Math.PI:0;
@@ -1177,17 +1200,24 @@ const charts = {
       line("M133 130V18",soft,1.6,"4 4")+
       (i ? times(3,n=>arrow(20,48+n*12,90,48+n*12,cyan,1.45))+
         label(48,33,"Wind",cyan,13) : label(45,64,"No wind",soft,12))+
-      (i?arrow(133,130,i===1?133+112*wind:133,18,gold,2.2):"")+
+      (i||reveal?arrow(133,130,i===1?133+112*wind:133,18,gold,2.2):"")+
+      (reveal?[18,130].map(y=>{
+        const end=133+(i===1?(130-y)*wind:0);
+        return line(`M85 ${y-5}v10m0 -5H${end}m0 -5v10`,pale,1.65);
+      }).join("")+
+      rect(186,14,103,46,bg,4,dim)+label(237,32,"Spacing",soft,13)+
+      label(237,50,i===1?"Widening":"Steady",i===1?risk:cyan,13)+
+      (i===1?dot(161,18,4,bg,risk,2):""):"")+
       [18,130].map(y=>dot(133,y,7,bg,ink,1.3)+dot(133,y,2.3,ink)).join("")+
       dot(x,74,22,"#0a1624e8")+
       (i?arrow(x,74,x-50*Math.sin(-head*Math.PI/180),25,ink,1.25):"")+
       overhead(x,74,71,head)+
       rect(188,111,98,25,bg,5)+label(237,128,i===1?"Drift →":"On line",pale,13);
   },
-  base(i) {
+  base(i,_,reveal) {
     // The air-relative arc and the wind translation use the same clock.
     // Finish the turn when the ground track points straight up the page.
-    const x=136, y=114, final=184, r=final-x, wind=i?.25:0;
+    const x=145, y=114, final=184, r=final-x, wind=i?.25:0;
     const sweep=Math.acos(-wind);
     const east=t=>r*(Math.sin(t)+wind*t);
     const late=x+east(sweep);
@@ -1203,11 +1233,17 @@ const charts = {
       (i?line(curve(i===1?final-east(sweep):x),i===1?soft:risk,1.4,"4 3")+
         arrow(22,68,94,68,cyan,1.7)+label(55,56,"Wind",cyan,13):"")+
       line(`M8 ${y}H${start}`,gold,2.3)+line(curve(start),color,2.4)+
-      dot(start,y,3.5,bg,color,1.4)+arrow(end,y-r*(1+wind)+5,end,44,color,1.9)+
+      dot(start,y,3.5,bg,color,1.4)+(reveal?"":arrow(end,y-r*(1+wind)+5,end,44,color,1.9))+
       label(42,136,"Base →",pale,13)+
       label(123,31,"Final",ink,13)+arrow(149,27,166,27,soft,1.4)+
       (i?label(248,32,i===1?"Overshoot":"On line",color,12.7):"")+
-      overhead(78,114,60,90);
+      (reveal?
+        overhead(end,y-r*(1+wind),46,-Math.asin(wind)*180/Math.PI)+
+        (i?line(`M${final-east(sweep)} 120v12m0 -6H${x}m0 -6v12`,pale,1.5)+
+          line(`M${x} 126H204`,pale,1,"2 3")+
+          rect(204,113,88,25,bg,4,dim)+label(248,130,i===1?"Go around":"Earlier",color,13):
+          dot(start,y,8,"none",gold,1.5)):
+        overhead(78,114,60,90));
   },
   tempo(i) {
     // UTC, one continuous scale across midnight. Hatching denotes a
