@@ -51,6 +51,8 @@ await diagramTest(async({p,width,open,press,fit})=>{
   const f=await open("wx1/perf",".field-distance");
   const values=()=>f.locator(".pf-stats b").allTextContents();
   const wind=v=>f.locator("input[type=range]").nth(2).fill(String(v));
+  const cone=()=>f.locator(".wind-cone g").first().evaluate(g=>g.transform.baseVal.getItem(1).angle);
+  const obstacle=()=>f.locator(".field-obstacle>g").evaluate(g=>g.transform.baseVal.getItem(0).matrix.e);
   const sel=v=>press(f.locator('[data-v="'+v+'"]'));
   const check=async()=>{
     await fit(f);
@@ -61,11 +63,22 @@ await diagramTest(async({p,width,open,press,fit})=>{
     }),"distance profile fits at "+width);
   };
   assert.deepEqual(await values(),["1,310 ft","2,240 ft","760 ft"]);
+  near(await cone(),90);
+  near(await obstacle(),40+280*3000/5000);
+  await wind(2);
+  near(await cone(),90);
+  await wind(15);
+  near(await cone(),180);
+  await wind(30);
+  near(await cone(),180);
   await press(f.locator("summary"));
   await wind(9);
+  near(await cone(),144);
+  near(await obstacle(),208);
   assert.deepEqual(await values(),["1,179 ft","2,016 ft","984 ft"]);
   await press(f.locator(".pf-save"));
   await wind(-9);
+  near(await cone(),36);
   assert.deepEqual(await values(),["1,900 ft","3,248 ft","-248 ft"]);
   assert.match(await f.locator(".pf-compare").textContent(),/1,232 ft farther/);
   assert.ok(await f.locator(".pf-short").count());
@@ -75,7 +88,9 @@ await diagramTest(async({p,width,open,press,fit})=>{
   assert.deepEqual(await values(),["4,227 ft","7,474 ft","-5,974 ft"]);
   assert.match(await f.locator(".pf-note").textContent(),/ground roll exceeds/);
   await check();
+  near(await obstacle(),40+280*1500/8000);
   await sel("ld");
+  assert.equal(await f.locator(".field-obstacle").count(),0);
   assert.deepEqual(await values(),["1,827 ft","3,200 ft","-1,700 ft"]);
   await check();
   await f.locator("input[type=range]").first().fill("3500");

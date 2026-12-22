@@ -3,7 +3,7 @@
 import { frame, slider, chips, svg } from "./base.js?v=c7741bf882";
 import { s,h } from "../core/util.js?v=c7741bf882";
 import { aircraft,ridges,hangar,pine } from "./drafting.js?v=c7741bf882";
-import { path,line,box,dot,label,arrow,many,ink,dim,blue,green,gold,red } from "./plot.js?v=c7741bf882";
+import { path,line,box,dot,label,arrow,many,group,ink,dim,blue,green,gold,red,bg } from "./plot.js?v=c7741bf882";
 const TO = [[860, 1465, 925, 1575, 995, 1690, 1070, 1810, 1150, 1945], [940, 1600, 1010, 1720, 1090, 1850, 1170, 1990, 1260, 2135], [1025, 1755, 1110, 1890, 1195, 2035, 1285, 2190, 1380, 2355], [1125, 1925, 1215, 2080, 1310, 2240, 1410, 2420, 1515, 2605], [1235, 2120, 1335, 2295, 1440, 2480, 1550, 2685, 1660, 2880], [1355, 2345, 1465, 2545, 1585, 2755, 1705, 2975, 1825, 3205], [1495, 2605, 1615, 2830, 1745, 3075, 1875, 3320, 2010, 3585], [1645, 2910, 1785, 3170, 1920, 3440, 2065, 3730, 2215, 4045], [1820, 3265, 1970, 3575, 2120, 3880, 2280, 4225, 2450, 4615]];
 const LD = [[545, 1290, 565, 1320, 585, 1350, 605, 1380, 625, 1415], [565, 1320, 585, 1350, 605, 1385, 625, 1420, 650, 1450], [585, 1355, 610, 1385, 630, 1420, 650, 1455, 670, 1490], [610, 1385, 630, 1425, 655, 1460, 675, 1495, 695, 1530], [630, 1425, 655, 1460, 675, 1495, 700, 1535, 725, 1570], [655, 1460, 680, 1500, 705, 1535, 725, 1575, 750, 1615], [680, 1500, 705, 1540, 730, 1580, 755, 1620, 780, 1660], [705, 1545, 730, 1585, 760, 1625, 785, 1665, 810, 1705], [735, 1585, 760, 1630, 790, 1670, 815, 1715, 840, 1755]];
 
@@ -48,6 +48,34 @@ function backdrop(){
     many(15,i=>line(24*i,147,24*i+5,136,"#2a414f"));
 }
 
+// Side view. The airplane flies right in both modes. Show the fabric
+// trailing downwind, with no directional cue below 3 kt. AC 150/5345-27F.
+function windsock(wind) {
+  const speed=Math.abs(wind);
+  const x=26, y=98;
+  const pole=line(x,131,x,y-2,"#a4bcd4",1.6)+line(x-4,131,x+4,131,dim,2);
+  const direction=Math.sign(wind);
+  const extension=speed<3?0:Math.min(1,speed/15);
+  const cloth=path("M2 -4.4L23 -2V2L2 4.4Z","#fcad62",.8,"#ee7d38")+
+    path("M6 -3.9L10 -3.5V3.5L6 3.9Z M14 -3L18 -2.55V2.55L14 3Z","none",0,ink)+
+    path("M2 -4.4Q-1 0 2 4.4Q5 0 2 -4.4Z",ink,.65,"#8f4018");
+  const angle=90+direction*90*extension;
+  return pole+`<g class="wind-cone">${group(cloth,x,y,angle)}</g>`;
+}
+
+function runwayEnd(x,take,short){
+  const color=short?red:ink;
+  const lineEnd=line(x,129,x,151,color,2);
+  if(!take)return lineEnd+box(x-6,123,12,6,"#612e30",red,1)+
+    line(x-4,126,x+4,126,ink,1.4);
+  // Mark the example obstacle, not a clearance prediction beyond the
+  // handbook's 50 ft point. Its top is exactly on the 50 ft reference.
+  return `<g class="field-obstacle">${group(pine(-7,0,1.48,"#568a8d","#142d36")+
+    pine(5,0,2,"#619790","#13303c")+
+    `<g transform="scale(.68 1)">${pine(0,0,62/19,short?"#cf8468":"#73b3a9","#163346")}</g>`+
+    line(-6,-62,6,-62,color,1.6),x,132)}</g>`+lineEnd;
+}
+
 function profile({mode,wind,rwy,grass,flapsUp},{roll,total,margin},held){
   const take=mode==="to",zero=40,top=70,y=132;
   const scale=Math.max(total,held?.total||0)>5000?8000:5000;
@@ -56,19 +84,23 @@ function profile({mode,wind,rwy,grass,flapsUp},{roll,total,margin},held){
   const marker=take?end:zero;
   const color=margin<0?red:blue;
   const ruler=scale===5000?5:4;
+  const arrowHalf=wind?(12+Math.min(30,Math.abs(wind))*.97)*Math.sign(wind):0;
   const track=take?`M${b} ${y}Q${b+(end-b)*.2} ${y} ${end} ${top}`:
     `M${zero} ${top}Q${a-(a-zero)*.27} ${y} ${a} ${y}`;
   return label(13,23,take?"TAKEOFF":flapsUp?"FLAPS UP":"LANDING",ink,"start",14)+
     label(347,23,windName(wind),gold,"end",14)+
-    (wind?arrow(wind>0?227:156,18,wind>0?156:227,18,gold,2.4,9):"")+
+    (wind?arrow(180+arrowHalf,18,180-arrowHalf,18,gold,2.4,9):"")+
+    windsock(wind)+
     line(zero,top,327,top,"#536f8a",.85,"3 5")+
     line(marker,top,marker,y,dim,1,"3 5")+
     box(zero,y+1,limit-zero,12,grass?"#285143":"#394c62",grass?green:"#98acc1",0)+
     (grass?many(Math.floor((limit-zero)/9),i=>path(`M${zero+3+i*9} 137l2 4 2 -4`,"#8bc4a1",1)):
       line(zero+3,y+8,limit-3,y+8,ink,1.3,"8 6"))+
-    line(limit,y-11,limit,151,ink,1.5)+path(`M${limit} 121h11l-4 -4 4 -4h-11Z`,ink,1,ink)+
-    path(track,blue,2.5,"none","5 3")+
-    line(a,y,b,y,gold,5)+dot(a,y,3.4,gold)+dot(b,y,3.4,gold)+
+    runwayEnd(limit,take,margin<0)+
+    path(track,bg,4.5)+path(track,blue,2.5)+
+    (a<limit?line(a,y,Math.min(b,limit),y,gold,5):"")+
+    (b>limit?line(Math.max(a,limit),y,b,y,red,4,"5 3"):"")+
+    dot(a,y,3.4,a>limit?red:gold)+dot(b,y,3.4,b>limit?red:gold)+
     (end>limit?line(limit,y+12,end,y+12,red,3,"4 3"):"")+
     aircraft(marker,top-11,66,take?9:-2,true)+dot(marker,top,3,blue)+
     label(marker+(marker>180?-42:42),top-7,take?"50 ft":flapsUp?"50 ft · 70 KIAS":"50 ft · 61 KIAS",blue,marker>180?"end":"start",14)+
@@ -142,7 +174,7 @@ export function mount(host,{draft={}}={}){
     const name=modeName(state);
     meters.forEach((v,i)=>v.textContent=feet([roll,total,state.rwy-whole(total)][i]));
     stats.classList.toggle("pf-short",margin<0);
-    art.setAttribute("aria-label",`${name}. ${feet(roll)} ground roll. ${feet(total)} total over 50 feet. ${feet(state.rwy)} available. ${feet(state.rwy-whole(total))} margin.`);
+    art.setAttribute("aria-label",`${name}. ${windName(state.wind)}${state.wind?"wind":""}. ${state.mode==="to"?"50 ft obstacle at the runway end.":"50 ft at the threshold."} ${feet(roll)} ground roll. ${feet(total)} total over 50 feet. ${feet(state.rwy)} available. ${feet(state.rwy-whole(total))} margin.`);
     save.textContent=held?"Clear comparison":"Hold this case";
     compare.hidden=!held;
     if(held){
