@@ -19,7 +19,7 @@ const fields=[
   {id:"home",name:"Home",runway:27,time:24},
 ];
 function strip(number){
-  const scale=.345, top=29, base=138;
+  const scale=.228, top=29, base=138, half=50*scale;
   const {marks,numbers}=approachPaint(100,4800,number);
   const plates=marks.filter(([,z])=>base-z*scale>top).map(([x,z,w,len])=>{
     const start=base-z*scale, end=Math.max(top,start-len*scale);
@@ -27,28 +27,46 @@ function strip(number){
   }).join("");
   const id=numbers.filter(r=>r[0][0][1]<500).map(r=>
     `<path d="${r.map(q=>poly(q.map(([x,z])=>[x*scale,base-z*scale]))+"Z").join("")}" fill="${ink}" fill-rule="evenodd"/>`).join("");
-  const side=number===18?-1:1;
-  return box(-89,top,178,155,"#112632","none",0)+
-    `<g transform="scale(${side} 1)">`+
-    box(40,top,8,93,"#2b4253","none",0)+box(50,46,33,37,"#263b4c","none",1)+
-    path("M44 30V117H13M44 67H68M44 54H14","#273f50",8)+
-    path("M44 30V110Q44 117 37 117H14M44 67H63M44 54H15","#ceae6f",.87)+
-    many(3,k=>box(64,50+11*k,14,8,edge,metal,1))+many(2,k=>line(29,50+k*63,29,58+k*63,gold,1.15)+line(27,50+k*63,27,58+k*63,gold,.9,"1 2"))+"</g>"+
-    many(8,k=>dot(19.5,36+k*14,.91,metal)+dot(-19.5,36+k*14,.91,metal))+
-    box(-17.25,top,34.5,base-top,"#334457",edge,0)+plates+id+
-    line(-17,30,-17,base,dim,.8)+line(17,30,17,base,dim,.8)+
+  // Show the first 480 feet. Both diagrams keep the landing direction
+  // straight up, so gusts and changes of wind angle stay comparable.
+  const lake=number===18,side=lake?-1:1;
+  const surroundings=lake?
+    path("M82 29H89V184H47Q53 157 72 153T68 121Q49 110 59 82T82 29",edge,.85,"#183651")+
+    path("M83 66L77 78M69 95L77 90M64 112L76 117M70 176L84 168","#38566f",1):
+    path("M-89 29H-30L-43 106L-84 173H-89Z",edge,.7,"#23373f")+
+    many(10,i=>line(-88,42+8*i,-47,46+8*i,"#30494f",1))+
+    path("M-70 29L-80 113 -52 139 -60 181",steel,.8);
+  const ramp=
+    line(45,29,45,123,"#2a3d53",8)+
+    path("M45 46H10M45 119H8M45 83H68","#2a3d53",8)+
+    box(46,44,36,61,"#233545",edge,1)+
+    many(3,k=>group(
+      box(0,0,14,12,"#1c2635",steel,1)+
+      path("M0 6V0H14V6Z",edge,.6,"#3b5974")+
+      line(0,6,14,6,steel,1)+line(0,8,0,11,dim,1)+
+      path("M-11 3V9M-14 6H-8",steel,.8)+dot(-11,6,1.3,dim),65,50+18*k))+
+    path("M45 29V112Q45 119 38 119H10M45 83H59M45 46H10","#cca963",.87)+
+    many(2,k=>group(line(0,-4,0,4,gold,1.15)+line(1.6,-4,1.6,4,gold,.94)+
+      many(2,t=>line(-2-t*1.6,-4,-2-t*1.6,4,gold,.9,"1.5 1")),31,46+73*k));
+  return box(-89,top,178,155,"#112632","none",0)+surroundings+
+    `<g transform="scale(${side} 1)">${ramp}</g>`+
+    many(4,k=>dot(half+1.8,42+k*31,.9,metal)+dot(-half-1.8,42+k*31,.9,metal))+
+    box(-half,top,2*half,base-top,"#334457",edge,0)+plates+id+
+    line(-half,top,-half,base,dim,.8)+line(half,top,half,base,dim,.8)+
     line(0,base,0,183,dim,1.25,"3 3");
 }
 const pavement=fields.map(f=>strip(f.runway));
 function option(f,wind,index,picked){
   const {from,speed,gust}=wind,peak=gust||speed, heading=10*f.runway;
   const offset=from-heading, across=peak*Math.sin(rad(offset));
-  const x=4.3*across, y=142-4.3*peak*Math.cos(rad(offset));
+  const scale=4.3,x=scale*across,y=142-scale*peak*Math.cos(rad(offset));
   const report=from+"° · "+speed+(gust?" G"+gust:"")+" kt";
-  const shown=picked!==null, fits=across<=limit&&fuel-f.time>=goal;
+  const shown=picked!==null, fits=Math.abs(across)<=limit&&fuel-f.time>=goal;
   const accent=shown?(fits?green:red):ink;
   const vector=path(poly([[0,142],[x,y],[x,142]])+"Z",steel,.9,"#499dee27")+
-    (shown&&x>0?line(x,142,0,142,accent,2.6):"")+
+    (shown&&x!==0?line(x,142,0,142,accent,3)+
+      group(line(0,-6,0,8,shadow,3.8)+line(0,-6,0,8,gold,1.45)+
+        box(-28,10,56,19,shadow,edge,3)+label(0,24,"12 kt",gold,"middle",13),Math.sign(x)*scale*limit,142):"")+
     line(x,y,0,142,shadow,5)+arrow(x,y,0,142,blue,2.4,8)+dot(x,y,2.5,blue,shadow);
   const title=f.name+" · "+f.runway;
   return {
@@ -57,10 +75,10 @@ function option(f,wind,index,picked){
       label(0,20,title,f.id===picked?gold:ink,"middle",16)+
       dot(0,164,19,shadow,edge)+overhead(0,164,43,0).repeat(2)+vector+
       box(-89,184,178,69,shadow,"none",0)+label(0,202,report,blue,"middle",15)+
-      label(0,224,shown?across.toFixed(1)+" kt across":f.time+" min away",accent,"middle",15)+
+      label(0,224,shown?Math.abs(across).toFixed(1)+" kt across":f.time+" min away",accent,"middle",15)+
       label(0,246,shown?(fuel-f.time)+" min left":heading+"° magnetic",dim,"middle",14),index?270:90,0),
     alt:`${title}, landing on ${heading}° magnetic, ${f.time} min away. Wind from ${from}° magnetic at ${speed} kt${gust?" gusting to "+gust:""}.`+
-      (shown?` ${across.toFixed(1)} kt across, ${fuel-f.time} min left.`:""),
+      (shown?` ${Math.abs(across).toFixed(1)} kt across, ${fuel-f.time} min left.`:""),
     fits,offset,across,peak,
   };
 }
@@ -80,7 +98,7 @@ export function mount(host){
       best==="home"?(choice===best?"Home keeps both margins":"B exceeds your crosswind limit"):
       choice===best?"B works and saves eight minutes":"Home works too, eight minutes later";
     const info=!choice?"You’re facing down each runway. The arrows show how the wind blows. Keep the crosswind at or below 12 kt and land with at least 45 of your 76 minutes of fuel left.":
-      `At B the wind is ${lake.offset}° off your right. ${lake.peak} × sin ${lake.offset}° gives ${lake.across.toFixed(1)} kt across. ${lake.fits?"That fits your 12 kt limit.":"Even though 10 kt steady would work, the gust takes you past 12 kt."} Home has a straight headwind. Both leave at least 45 minutes of fuel.`;
+      `At B the wind is ${lake.offset}° off your right. The horizontal line shows the crosswind, ${lake.peak} × sin ${lake.offset}° = ${Math.abs(lake.across).toFixed(1)} kt. ${lake.fits?"That fits your 12 kt limit.":"Even though 10 kt steady would work, the gust takes you past 12 kt."} Home has a straight headwind. Both leave at least 45 minutes of fuel.`;
     const tip=!choice?"Use the peak speed in gusts. G16 means a peak of 16 kt.":
       trial.value==="steady"?"Try Gusts. Would your decision survive the strongest wind?":
       trial.value==="gusts"?"Try Shift. Keep the same gust and change only its direction.":
