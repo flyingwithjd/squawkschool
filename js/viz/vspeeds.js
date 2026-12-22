@@ -102,18 +102,22 @@ export function mount(host, opts = {}) {
   const draft = opts.draft || {};
   let cur_k = null; const varSel = draft.variants || {};
   // Keep the pointer on the pilot's indicated speed when comparing two
-  // flap configurations. Only the gold reference moves with the setting.
+  // flap settings or weights. Only the gold reference moves with the setting.
   const compare=h("div",{class:"vs-compare"});
   const margin=h("div",{class:"vs-margin",role:"status"});
   const speeds=chips(compare,[["0","Limit"],["95","95 kt"],["83","83 kt"]],
     String(draft.speed??opts.initial?.speed??0),()=>pick("vfe"),{label:"Airspeed to compare with the flap limit"});
+  const maneuver=chips(compare,[["0","Show VA"],["100","Hold 100 kt"]],
+    String(draft.compareVA??opts.initial?.compareVA??0),()=>pick("va"),{label:"Airspeed to compare with maneuvering speed"});
   compare.append(margin);
   panel.append(compare);
   function paint(focusArc, hiArc, any) { for (const [k, m] of Object.entries(marks)) { const on = k === focusArc || k === hiArc; m.style.opacity = !focusArc && !hiArc ? (any ? 0.75 : 1) : on ? 1 : 0.43; m.setAttribute("stroke-width", k === "red" ? (on ? 20 : 10) : on ? 24 : 16); } }
   function showTick(v) { if (v == null) { tick.setAttribute("opacity", 0); return; } const [x1, y1] = pt(v, 280), [x2, y2] = pt(v, 412); Object.entries({ x1, y1, x2, y2 }).forEach(([a, b]) => tick.setAttribute(a, b)); tick.setAttribute("opacity", 1); drawOn(tick, { dur: 600, light: false }); }
   function pick(k) {
     bug.setAttribute("visibility","hidden");
-    compare.hidden=k!=="vfe";
+    compare.hidden=k!=="vfe"&&k!=="va";
+    speeds.el.hidden=k!=="vfe";
+    maneuver.el.hidden=k!=="va";
     cur_k = k; Object.entries(btn).forEach(([kk, b]) => { b.classList.toggle("on", kk === k); b.setAttribute("aria-pressed", kk === k); });
     notes.hidden = !k;
     if (!k) { el.setAttribute("aria-label","Airspeed indicator with the 172S markings"); paint(null); showTick(null); setNeedle(30); val.textContent = ""; unit.textContent = "";
@@ -123,12 +127,13 @@ export function mount(host, opts = {}) {
       vh = `<div class="vs-var"><span class="label">${esc(d.variants.label)}</span><div class="chips" role="group" aria-label="${esc(d.variants.label)}">${d.variants.opts.map((x) => `<button type="button" class="chip${x[0] === sel ? " on" : ""}" aria-pressed="${x[0] === sel}" data-var="${esc(x[0])}">${esc(x[1])}</button>`).join("")}</div></div>`; }
     const range = Array.isArray(v); const arcOn = d.arc && !(k === "vfe" && v === 110) ? d.arc : null;
     paint(arcOn, d.hi, true); showTick(range || k==="vne" ? null : v);
-    const sample=k==="vfe"&&Number(speeds.value);
+    const sample=k==="vfe"?Number(speeds.value):k==="va"?Number(maneuver.value):0;
     const indicate = sample || (range ? (v[0] + v[1]) / 2 : v);
     margin.hidden=!sample;
     if(sample) {
       margin.classList.toggle("over",sample>v);
-      margin.textContent=`${Math.abs(sample-v)} kt ${sample>v?"over":"below"} the ${v} kt limit`;
+      const delta=`${Math.abs(sample-v)} kt ${sample>v?"over":"below"}`;
+      margin.textContent=k==="va"?delta+" VA at this weight":delta+" the "+v+" kt limit";
     }
     el.setAttribute("aria-label",`172S airspeed indicator, ${indicate} KIAS. ${sample?"Gold line at "+v+" KIAS.":d.name+"."}`);
     setNeedle(indicate); val.textContent = indicate; unit.textContent = "KIAS";
@@ -169,6 +174,6 @@ export function mount(host, opts = {}) {
     if (k) { if (k === "vfe") varSel.vfe = "full"; pick(k); } });
   const focus=opts.initial?.focus??opts.focus;
   pick(draft.selected !== undefined ? draft.selected : Object.hasOwn(VS,focus) ? focus : null);
-  F.on(()=>Object.assign(draft,{selected:cur_k,variants:varSel,speed:speeds.value}));
+  F.on(()=>Object.assign(draft,{selected:cur_k,variants:varSel,speed:speeds.value,compareVA:maneuver.value}));
   return { destroy() { stopTw(); F.destroy(); } };
 }

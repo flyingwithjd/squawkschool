@@ -47,11 +47,18 @@ function cutaway({crack,air,heat,vents}){
     box(267,145,78,32,bg,vents?blue:steel)+label(306,166,"Cabin",ink,"middle",15)+
     (vents?many(2,i=>arrow(342,154+i*13,356,154+i*13,blue,1.5,5)):"");
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const f=frame(host,{cls:"capin cabinheat sys-section",heading:true,corners:{tl:"Heat exchanger",tr:"172S · POH 7"}});
   const art=s("svg",{viewBox:"0 0 360 306",role:"img"},f.stage);
   const diagram=s("g",{},art), gauge=s("g",{},art);
-  const m=cleanCabin(), tell=airControls(f,m,draw);
+  const m=cleanCabin();
+  if(initial?.cabin==="leak") {
+    m.crack=true;
+    airStep(m,0,true);
+  }
+  if(initial?.cabin==="ventilated")
+    Object.assign(m,{heat:false,air:true,vents:true,crack:true,exposed:true});
+  const tell=airControls(f,m,draw);
   let last=-1;
   const animate=loop(f,(_,dt)=>{
     const more=airStep(m,dt/1000,reduced());

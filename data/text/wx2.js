@@ -25,6 +25,7 @@ export default {
 
 export const reasoning = {
   "wca": {
+    initial: {from:90},
     question: "Why can a direct crosswind make the trip take a little longer even after you cancel all the drift?",
     why: "Some of your motion through the air has to carry you upwind. That leaves a little less forward speed along the course. Check the blue side of the wind triangle against the white one.",
     change: "At 100 kt TAS, how fast are you tracking directly across a 20 kt wind?",

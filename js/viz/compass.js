@@ -34,7 +34,7 @@ function readout(name,hdg,y,top,c){
 }
 export const mount=responsive(build);
 function build(host,opts,ph,saved){
-  let hdg=saved.hdg??opts.hdg??274;
+  let hdg=saved.hdg??opts.initial?.heading??opts.hdg??274;
   const F=frame(host,{heading:true,cls:"capin principle runway-ends",corners:{tl:"Magnetic north up",tr:"AIM 4-3-6"}});
   const svg=s("svg",{class:"full",viewBox:"0 0 360 254",role:"img"},F.stage);
   const sliderH=slider(F.ctrl,{label:"Magnetic heading",min:1,max:360,value:hdg,fmt,oninput:v=>{hdg=v;reset();}});

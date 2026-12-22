@@ -67,6 +67,37 @@ await diagramTest(async({p,press,fit})=>{
   await button(envelope,"Utility");
   assert.equal(await envelope.locator('[aria-label="Weight"] .on').textContent(),"2,200 lb");
 
+  const stat=await visit("gl2/pitot",".pitot-lesson");
+  assert.equal(await stat.locator('[aria-label="Flight point"] .on').textContent(),"Back down");
+  assert.equal(await stat.locator('[aria-label="Source"] .on').textContent(),"Static blocked");
+  assert.match(await stat.locator(".ps-gauges").innerText(),/90 kt/);
+  await button(stat,"Below");
+  assert.match(await stat.locator(".ps-profile").textContent(),/4,300 ft/);
+  const climb=await visit("gl13/block",".pitot-lesson");
+  assert.equal(await climb.locator('[aria-label="Flight point"] .on').textContent(),"Climb");
+  assert.equal(await climb.locator('[aria-label="Source"] .on').textContent(),"Static blocked");
+  await visit("gl9/fire",".em-flow",/scorched smell.*panel/);
+  await visit("gl9/ctrl",".em-flow",/right flap is down.*rolls left/);
+  await visit("gl9/systems",".em-flow",/descent.*altimeter reads too high/);
+  const heat=await visit("gl2/heat",".cabinheat",/Heat valve shut.*Vents and windows open.*Exposure suspected/);
+  assert.equal(await heat.locator('[aria-label="Cabin heat"] .on').textContent(),"Off");
+  await button(heat,"Reset example");
+  await check(heat,/Intact muffler/);
+  await visit("gl17/mot/2",".cabinheat",/Crack in muffler.*Exhaust entering/);
+  await visit("ap1/num",".runway-ends",/Runway 36 on 003° magnetic/);
+  await visit("ap5/bcn",".airport-lighting",/Medium intensity/);
+  await visit("gl15/land/2",".airport-lighting",/1 white.*3 red/);
+  await visit("gl15/def",".nightclock",/19:45.*19:30.*20:00/);
+
+  const stripes=await visit("ap2/elem",".rwy-plan");
+  assert.equal(await stripes.locator("select").inputValue(),"8");
+  assert.equal(await stripes.locator('[aria-label="Markings"] .on').getAttribute("data-v"),"thresh");
+  const arrows=await visit("ap2/disp",".rwy-plan");
+  assert.equal(await arrows.locator('[aria-label="Markings"] .on').getAttribute("data-v"),"disp");
+  await visit("wx2/wca",".wind-lab",/Course 360°.*Wind 090°/);
+  await visit("fl6/rect",".track-scene",/S-turns/);
+  await visit("fl3/slow",".foil-lab",/14 degrees.*Near the peak/);
+
   const scan=await visit("fl11/cp",".scan-panel");
   for(const [name,read] of [["alt","4,700 ft"],["hi","120°"],["tc","No turn"],["vsi","+200 fpm"]])
     assert.equal(await scan.locator(`[data-v="${name}"] .ip-read`).textContent(),read);
@@ -94,4 +125,14 @@ await diagramTest(async({p,press,fit})=>{
   assert.match(await margin.innerText(),/2 kt below/);
   await button(dial,"Limit");
   assert.ok(await margin.isHidden());
+  const weight=await visit("vs1/dial/1/va",".vspd",/100 KIAS.*105 KIAS/);
+  assert.match(await weight.locator(".vs-margin").innerText(),/5 kt below VA/);
+  await button(weight,"2,200 lb");
+  await check(weight,/100 KIAS.*98 KIAS/);
+  assert.match(await weight.locator(".vs-margin").innerText(),/2 kt over VA/);
+  await button(weight,"1,900 lb");
+  await check(weight,/100 KIAS.*90 KIAS/);
+  await button(weight,"Show VA");
+  await check(weight,/90 KIAS.*maneuvering/);
+  await visit("gl2/limits",".vspd",/105 KIAS.*maneuvering/);
 });

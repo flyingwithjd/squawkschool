@@ -35,11 +35,11 @@ export function airAdvice(m){
 }
 
 export function airControls(F,m,refresh){
-  const hc=chips(row(F.ctrl,"Cabin heat"),[["on","On"],["off","Off"]],"on",key=>{
+  const hc=chips(row(F.ctrl,"Cabin heat"),[["on","On"],["off","Off"]],m.heat?"on":"off",key=>{
     m.heat=key==="on";
     update();
   },{label:"Cabin heat"});
-  const ac=chips(row(F.ctrl,"Fresh air"),[["off","Closed"],["on","Air only"],["all","All open"]],"off",key=>{
+  const ac=chips(row(F.ctrl,"Fresh air"),[["off","Closed"],["on","Air only"],["all","All open"]],m.vents?"all":m.air?"on":"off",key=>{
     m.air=key!=="off";
     m.vents=key==="all";
     update();
@@ -62,7 +62,7 @@ export function airControls(F,m,refresh){
     ac.set("all");
     update();
   };
-  F.caption("Cabin heat on",airAdvice(m)[1]);
+  F.caption(...airAdvice(m));
   const cap=F.root.querySelector(".caption");
   cap.setAttribute("role","status");
   let last="";
@@ -73,12 +73,16 @@ export function airControls(F,m,refresh){
     F.caption(...message);
   }
   function update(){
-    leak.textContent=m.crack?"Reset example":"Simulate leak";
     airStep(m,0,reduced());
-    vent.classList.toggle("priority",m.exposed&&(m.heat||!m.air||!m.vents));
+    syncLeak();
     tell();
     refresh();
   }
+  function syncLeak(){
+    leak.textContent=m.crack?"Reset example":"Simulate leak";
+    vent.classList.toggle("priority",m.exposed&&(m.heat||!m.air||!m.vents));
+  }
+  syncLeak();
   return tell;
 }
 export const coNote="“Ventilate” shuts off heat and opens cabin air, vents and windows. Follow the full checklist in flight. These simulated readings show a trend. The 50 ppm alarm and 163 KIAS maximum with windows open apply to this example. The detector measures the air. It cannot tell whether a person is still affected.";

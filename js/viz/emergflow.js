@@ -44,7 +44,7 @@ const SETS = {
 export function mount(host, opts = {}) {
   const set = SETS[opts.set] || SETS.fire;
   const draft = opts.draft || {};
-  let {si=0, n=0, picked=null, order=shuffle([0,1,2])} = draft;
+  let {si=Math.max(0,set.findIndex(([name])=>name===opts.initial?.case)), n=0, picked=null, order=shuffle([0,1,2])} = draft;
   const { F, body } = htmlScene(host,{cls:"em-flow ctrl-top"});
   if (set.length > 1) {
     F.root.insertBefore(F.ctrl, F.stage);

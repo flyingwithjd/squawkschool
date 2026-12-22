@@ -67,11 +67,11 @@ function chart(state) {
 }
 
 let uid=0;
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw,svg}=weatherWindow(host,"nightclock","Three time windows",316,"Local time");
   const id="night-sky-"+(++uid);
   const period=chips(F.ctrl,[["pm","Evening"],["am","Morning"]],"pm",render,{label:"Part of day"});
-  const time=slider(F.ctrl,{label:"Local time",min:0,max:180,step:1,value:105,
+  const time=slider(F.ctrl,{label:"Local time",min:0,max:180,step:1,value:initial?.time??105,
     fmt:m=>clock(range(period.value)+m),oninput:render});
   const length=slider(F.ctrl,{label:"Civil twilight",min:20,max:50,step:5,value:30,
     fmt:v=>v+" min",oninput:render});

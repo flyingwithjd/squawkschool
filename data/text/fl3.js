@@ -41,6 +41,7 @@ export default {
 // Questions for discussion, a causal explanation and a second case with one change.
 export const reasoning = {
   "slow": {
+    initial: {angle:14},
     question: "You’re slow, sinking and already close to a warning. Why can pulling to hold altitude make the sink worse?",
     why: "Pulling for more lift raises angle of attack and induced drag. With no extra power you may slow down, lose even more stall margin and sink faster. Manage power, pitch and yaw together. Reduce angle of attack promptly if a warning starts.",
     change: "The nose starts to swing left as you add power. What else changes?",

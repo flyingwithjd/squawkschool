@@ -181,6 +181,7 @@ export const reasoning = {
         source: "C172S POH 3 · PHAK 5 · AFH 3",
       },
       va: {
+        initial: {compareVA:100},
         question: "Why is 100 KIAS below maneuvering speed on one flight and above it on another?",
         why: "At 2,550 lb the normal-category value is 105 KIAS. At 1,900 lb it’s 90. The lighter airplane needs less lift to reach the same load factor. Check the weight before choosing the number.",
         change: "At 2,200 lb, does flying below 98 KIAS protect you during rapid full control reversals?",

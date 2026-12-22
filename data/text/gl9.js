@@ -145,6 +145,7 @@ export const reasoning = {
     source: "AFH Ch 18",
   },
   "fire": {
+    initial: {case:"Panel"},
     question: "Why might switching off the master leave an electrical fire energized?",
     why: "A second battery may still be connected to essential circuits. The power sources and switch sequence depend on the installation.",
     change: "You smell burning insulation. The airplane has the example Nav III panel. Which electrical sources does the checklist isolate first?",
@@ -153,6 +154,7 @@ export const reasoning = {
     source: "C172S POH §3 · AFH Ch 18",
   },
   "ctrl": {
+    initial: {case:"Uneven flaps"},
     question: "Why can the nose turn one way while a wing drops the other way?",
     why: "A flap changes both lift and drag. The extra lift raises the wing with more flap. The drag pulls the nose toward that wing.",
     change: "Only the left flap extends. Which wing can drop, and which way can the nose swing?",
@@ -177,6 +179,7 @@ export const reasoning = {
     source: "C172S POH §3 · AFH Ch 18",
   },
   "systems": {
+    initial: {case:"Static source"},
     question: "Why would a restricted static line make you appear high and fast in a descent?",
     why: "Outside pressure rises as you descend. Pressure in a restricted line can lag low. That means too much indicated altitude and too large a difference between pitot and static pressure.",
     change: "The same line now lags during a climb. How do the errors change?",

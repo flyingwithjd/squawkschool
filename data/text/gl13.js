@@ -201,6 +201,7 @@ export const reasoning = {
     source: "PHAK 8",
   },
   "block": {
+    initial: {fault:"static",position:"climb"},
     question: "Your altimeter freezes and the VSI settles at zero during a climb. What makes the falling airspeed suspect too?",
     why: "All three gauges share static pressure. Above the blockage altitude, the trapped pressure is too high. The airspeed gauge subtracts that high value from total pressure, leaving a smaller difference.",
     change: "Later, you descend through the altitude where the static port plugged. Can a normal airspeed reading at that point prove that the blockage cleared?",

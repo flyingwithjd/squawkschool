@@ -172,6 +172,7 @@ export const reasoning = {
     source: "AFH 11 · AIM 2-1",
   },
   "land/2": {
+    initial: {papi:2.7},
     question: "Why can an approach feel too high over dark terrain even as you slip below the glidepath?",
     why: "With landmarks and texture missing, your eyes have little to compare against the runway. Lowering the nose to fix that impression can eat into obstacle clearance.",
     change: "You’re aligned and see three red PAPI lights and one white. The sight picture still feels high. What does the light pattern tell you?",
@@ -212,6 +213,7 @@ export const reasoning = {
     source: "PHAK 17 · AIM 5-4-22 · 14 CFR 91.155",
   },
   "def": {
+    initial: {time:75},
     question: "Why can a flight logged entirely as day still require position lights?",
     why: "In the contiguous US the lights rule starts at sunset. There is still civil twilight left, and that time counts as day for logging.",
     change: "Sunset is 19:30 and you intend to be parked by 20:20 with a passenger. You have day currency only. What could a 15-minute delay change?",

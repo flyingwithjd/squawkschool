@@ -315,6 +315,7 @@ export const reasoning = {
     source: "PHAK 17 · AIM 8-1-1",
   },
   "mot/2": {
+    initial: {cabin:"leak"},
     question: "Why suspect a heater leak if the cabin smells normal?",
     why: "You may smell other exhaust products, but carbon monoxide itself has no odor. A cracked exhaust can let CO into heated air. Once in the blood it reduces the oxygen hemoglobin can carry.",
     change: "Only one occupant feels dizzy and the detector is quiet. Does that rule out carbon monoxide?",

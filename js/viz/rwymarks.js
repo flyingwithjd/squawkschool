@@ -57,7 +57,7 @@ function build(host, opts, PH, saved) {
   const count = document.createElement("select");
   count.setAttribute("aria-label", "Threshold stripes");
   for (const [id] of layouts) count.add(new Option(id === "fixed" ? "8 · Fixed pattern" : id + " · Width coded", id));
-  count.value = saved.count ?? "12";
+  count.value = saved.count ?? opts.initial?.count ?? "12";
   pattern.append(count);
   count.addEventListener("change", () => {
     if (sel !== "thresh") return;
@@ -210,6 +210,7 @@ function build(host, opts, PH, saved) {
   F.ctrl.append(pattern);
   F.ctrl.after(F.root.querySelector(".caption"));
   build();
-  if (saved.sel && groups[saved.sel]) pick(saved.sel);
+  const mark=saved.sel===undefined?opts.initial?.mark:saved.sel;
+  if(mark && groups[mark]) pick(mark);
   return { snapshot: () => ({ type, sel, count: count.value }), destroy: () => F.destroy() };
 }

@@ -32,6 +32,7 @@ export const reasoning = {
     source: "AIM 2-3-3 · 14 CFR 91.103",
   },
   "elem": {
+    initial: {count:"8",mark:"thresh"},
     question: "Why do two pilots count eight stripes and disagree about runway width?",
     why: "In a width-coded pattern, eight stripes stand for 100 ft. A fixed eight-stripe pattern also exists. Both can look identical from the air.",
     change: "You count six on each side. How wide is that in the width-coded system?",
@@ -48,6 +49,7 @@ export const reasoning = {
     source: "AFH 9 · AIM 2-3-3",
   },
   "disp": {
+    initial: {mark:"disp"},
     question: "Why can the same pavement support a takeoff but be unavailable for touchdown?",
     why: "A displaced threshold can protect the approach path over an obstacle. The white arrows lead to the start of the available landing area from that direction. The pavement behind it may still support ground operations.",
     change: "Instead you see yellow chevrons. Can you start the takeoff there?",

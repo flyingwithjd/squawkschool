@@ -25,6 +25,7 @@ export default {
 
 export const reasoning = {
   "num": {
+    initial: {heading:3},
     question: "Why would an airport use 36 for a runway that points almost exactly north?",
     why: "North can be written as 360°. Runway numbers use 1 through 36, so 360° becomes Runway 36. The southbound end is half a turn away, Runway 18.",
     change: "The airport diagram shows 18/36. You are flying north toward the airport from the south. Which marking will you reach first on a straight-in approach?",

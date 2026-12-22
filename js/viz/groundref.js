@@ -41,7 +41,8 @@ function terrain(mode){
     line(180,0,180,299,dim,1,"7 4")+many(3,i=>line(164,44+i*104,196,44+i*104,blue,2))+
     structure(62,116)+structure(308,218)+label(83,59,"Road",ink)+path("M108 54H145L174 66",dim,1);
 }
-export function mount(host,{mode="point",draft={}}={}){
+export function mount(host,{mode="point",draft={},initial}={}){
+  mode=initial?.mode??mode;
   const st=draft.track??={mode,from:270,kt:15,u:mode==="rect"?stepPosition(mode,0):0,fly:false};
   const F=frame(host,{cls:"track-scene",heading:true,corners:{tl:names[mode],tr:"90 KTAS"}});
   F.stage.style.aspectRatio="360/297";

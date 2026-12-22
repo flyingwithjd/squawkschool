@@ -2655,8 +2655,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.vspd .vs-var .label { margin:0; }
 .viz.vspd .vs-var .chips { gap:5px; }
 .viz.vspd .vs-var .chip { padding-inline:9px; font-size:14px; }
-.viz.vspd .vs-compare[hidden],.viz.vspd .vs-margin[hidden] { display:none; }
-.viz.vspd .vs-compare .chips { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px; }
+.viz.vspd .vs-compare[hidden],.viz.vspd .vs-compare .chips[hidden],.viz.vspd .vs-margin[hidden] { display:none; }
+.viz.vspd .vs-compare .chips { display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px; }
 .viz.vspd .vs-compare .chip { padding-inline:4px;min-height:44px;justify-content:center; }
 .viz.vspd .vs-margin { margin-top:9px;text-align:center;font:550 14px/1.4 var(--mono);color:var(--ink2); }
 .viz.vspd .vs-margin.over { color:#ffae94; }

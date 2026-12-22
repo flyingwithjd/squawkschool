@@ -261,6 +261,7 @@ export const reasoning = {
     source: "AFH 2 · POH 4",
   },
   "pitot": {
+    initial: {fault:"static",position:"return"},
     question: "Why can a blocked static port make airspeed read low even in a descent?",
     why: "Where the blockage happened matters. If you descend from 4,700 to 4,600 ft after the port blocked at 4,500, the trapped pressure is still higher than outside. The diaphragm sees too little pressure difference. The needle reads low.",
     change: "What changes when you continue down through 4,500 ft?",
@@ -309,6 +310,7 @@ export const reasoning = {
     source: "POH 7 · PHAK 8",
   },
   "heat": {
+    initial: {cabin:"ventilated"},
     question: "The CO alert clears after you open the vents. Why might the pilot still be in danger?",
     why: "The sensor samples the cabin air. Carbon monoxide already in the bloodstream binds to hemoglobin and can keep impairing judgment even as the air clears. Treat suspected exposure urgently, follow the checklist, use oxygen if available and safe, land as soon as possible and get medical help.",
     change: "What if someone has a headache with the heater on but the detector is quiet?",
@@ -381,6 +383,7 @@ export const reasoning = {
     source: "PHAK 7",
   },
   "limits": {
+    initial: {focus:"va"},
     question: "Why does a fixed marking work for the red line but fail for maneuvering speed?",
     why: "This handbook gives one never-exceed speed. Maneuvering speed falls as the airplane gets lighter because the same lift produces a higher load factor.",
     change: "After unloading, weight drops from 2,550 lb to 2,200 lb. Which speeds change?",

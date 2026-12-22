@@ -67,6 +67,7 @@ export const reasoning = {
     source: "AIM 2-1-4, 2-1-5",
   },
   "bcn": {
+    initial: {inUse:true},
     question: "You see the runway lights on. Why still key the mic before final?",
     why: "The first pilot may have activated the lights almost 15 minutes ago. Keying as published near the airport starts a fresh period when you need it most. Use the frequency listed for the installation.",
     change: "You see a bright white and green beacon but no runway lights. Does the beacon mean you keyed the right frequency?",

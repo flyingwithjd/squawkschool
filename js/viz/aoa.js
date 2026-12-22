@@ -122,12 +122,12 @@ function anatomy(curved){
     label(344,256,curved?"Lines bow apart":"Lines coincide",dim,"end",14);
 }
 
-export function mount(host,{anatomy:parts=false,draft={}}={}){
+export function mount(host,{anatomy:parts=false,draft={},initial}={}){
   const f=frame(host,{cls:"capin foil-lab"+(parts?" foil-parts":""),heading:true,corners:{
     tl:parts?"Airfoil section":"Angle of attack",tr:parts?"PHAK 4":"Speed fixed"}});
   const plot=s("svg",{role:"img",viewBox:parts?"0 0 360 280":"0 0 360 311"},f.stage);
   const clock=parts?null:sceneClock(f);
-  const angle=!parts&&slider(row(f.ctrl),{label:"Angle of attack",value:draft.angle??4,min:MIN,max:MAX,fmt:n=>n+"°",oninput:draw});
+  const angle=!parts&&slider(row(f.ctrl),{label:"Angle of attack",value:draft.angle??initial?.angle??4,min:MIN,max:MAX,fmt:n=>n+"°",oninput:draw});
   const camber=chips(row(f.ctrl),[["curved","Cambered"],["symmetric","Symmetric"]],draft.camber||"curved",draw,{label:"Airfoil shape"});
   function draw(){
     const curved=camber.value==="curved";

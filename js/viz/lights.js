@@ -19,11 +19,12 @@ const levels = { 7:[1,"High"], 5:[.58,"Medium"], 3:[.27,"Low"] };
 
 export const mount = responsive(build);
 function build(host, opts, _phone, saved) {
-  const values = {papi:3,units:"4",vasi:"on",runway:"1",taxi:"stop",beacon:"land",...saved.values};
+  const values = {papi:opts.initial?.papi??3,units:"4",vasi:"on",runway:"1",taxi:"stop",beacon:"land",...saved.values};
   // On the night arrival another pilot activated the lamps. A late
   // arrival can see their intensity but has no countdown in the cockpit.
-  const pcl = saved.pcl ?? { start:0, count:0, level:opts.inUse?5:0,
-    until:opts.inUse?performance.now()+64000:0, inherited:!!opts.inUse };
+  const inUse=opts.initial?.inUse??opts.inUse;
+  const pcl = saved.pcl ?? { start:0, count:0, level:inUse?5:0,
+    until:inUse?performance.now()+64000:0, inherited:!!inUse };
   let mode = saved.mode ?? opts.mode ?? "papi";
   let lights, timer, count, white, guide;
   const scene = pxScene(host, { cls:"airport-lighting", corners:{tl:"Airport lighting",tr:"AIM 2-1"} }, paint);

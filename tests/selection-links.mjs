@@ -59,7 +59,9 @@ await diagramTest(async({p,press,width,fit})=>{
   await p.waitForURL("**/#/teach/gl13/block/1/pitot");
   await p.goto(base+"#/teach/vs1/dial/1/missing");
   await p.locator(".vs-chip").first().waitFor();
-  assert.equal(await p.locator(".vs-chip.on").count(),0);
+  // An unknown focus returns to the base question and its dial reading.
+  assert.equal(await p.locator(".vs-chip.on").count(),1);
+  assert.match(await p.locator(".vs-val").textContent(),/^40/);
   assert.equal((await p.locator(".teaching h1").innerText()).trim(),speeds.dial.question);
   console.log(width,"all airspeed and pitot selections passed");
 });

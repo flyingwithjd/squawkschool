@@ -42,6 +42,7 @@ export const reasoning = {
     source: "AFH 7 · ACS PA.V.B",
   },
   "rect": {
+    initial: {mode:"s"},
     question: "How can you cross the road at right angles twice and still draw a lopsided S?",
     why: "The crossing direction only tells you what happened at the road. If the bank stays fixed while groundspeed changes, one part of the path can grow much wider than the other. Watch the distance from the road as well as the crossing.",
     change: "Wind from the west, first crossing to the east. What happens to bank after the second crossing?",
