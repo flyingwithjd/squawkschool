@@ -1,9 +1,10 @@
 // ARROW is a memory aid. The examples deliberately omit official forms,
 // seals, real registrations and owner data. The pilot inspects each field.
 import { htmlScene } from "./kit.js?v=c7741bf882";
-import { h } from "../core/util.js?v=c7741bf882";
+import { h, s } from "../core/util.js?v=c7741bf882";
+import { revealInPlace } from "./reveal-in-place.js?v=c7741bf882";
+import { recordArt } from "./record-art.js?v=c7741bf882";
 
-const plane = new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;
 const papers = [
   ["A","Airworthiness","standard"],
   ["R","Registration","registration"],
@@ -57,7 +58,7 @@ const docs = {
     name:"Operating limitations", tag:"O · Limits", focus:0,
     rows:[
       ["Flight manual","Section 2","Use the right handbook","For this trainer, open the approved flight manual to section 2. Check the airplane’s serial number, current revisions and supplements for installed equipment.","14 CFR 91.9 · PHAK 9"],
-      ["Markings","Airspeed arcs","Read the dial","On the round airspeed indicator, the top of the white arc shows the limit for full flaps. Look up limits for other settings in this airplane’s manual.","C172S POH Sec 2 · PHAK 8"],
+      ["Markings","Airspeed arcs","Read the dial","On this round airspeed indicator the white arc ends at 85 KIAS, the full-flap limit. Look up limits for other settings in this airplane’s manual.","C172S POH Sec 2 · PHAK 8"],
       ["Placards","Fuel grade","Look at the filler","Compare the grade at the filler with the fuel being delivered. The placards and markings are part of the operating limits.","14 CFR 91.9 · PHAK 9"]
     ]
   },
@@ -78,6 +79,7 @@ export function mount(host, {draft = {}} = {}) {
   const fields=h("div",{class:"cp-fields",role:"group","aria-label":"Fields on the example"});
   const note=h("div",{class:"cp-note","aria-live":"polite","aria-atomic":"true"});
   const label=text=>h("span",{class:"cp-tag"},text);
+  const detail=s("svg",{viewBox:"0 0 344 125",role:"img"});
   const title=h("h3",{});
   const kind=label("");
   const tabs=papers.map(([letter,name],i)=>h("button",{type:"button","aria-label":letter+" · "+name,onclick(){
@@ -97,23 +99,31 @@ export function mount(host, {draft = {}} = {}) {
     h("div",{class:"cp-heading"},title,types),
     h("div",{class:"cp-columns"},
       h("section",{class:"cp-sample"},h("div",{class:"cp-line"},kind,label("Sample")),fields),
-      h("div",{class:"cp-aside"},h("div",{class:"cp-outline","aria-hidden":"true"},h("img",{src:plane,alt:""})),note)));
+      h("div",{class:"cp-aside"},h("div",{class:"cp-outline"},detail),note)));
   function draw(){
     body.dataset.reading = papers[paper][2];
     tabs.forEach((tab,i)=>tab.setAttribute("aria-pressed",String(i===paper)));
     types.hidden=paper!==0;
     styles.forEach((btn,i)=>btn.setAttribute("aria-pressed",String(special===!!i)));
-    const doc=docs[paper===0&&special?"special":papers[paper][2]];
+    const key=paper===0&&special?"special":papers[paper][2];
+    const doc=docs[key];
     body.classList.toggle("cp-pink",paper===0&&special);
     title.textContent=doc.name;
     kind.textContent=doc.tag;
     function pick(i){
       Object.assign(draft,{paper,special,field:i});
-      const [name,,head,ex,ref]=doc.rows[i];
+      const [name,value,head,ex,ref]=doc.rows[i];
+      detail.innerHTML=recordArt(key,i,value);
+      const readings=Array.from(detail.querySelectorAll("text"),el=>el.textContent);
+      detail.setAttribute("aria-label",key==="limits"&&i===1?"White arc to 85 KIAS":
+        Array.from(new Set([name,value,...readings])).join(" · "));
       Array.from(fields.children).forEach((btn,j)=>btn.setAttribute("aria-pressed",String(j===i)));
       note.replaceChildren(label(name),h("h4",{},head),h("p",{},ex),h("span",{class:"src"},ref));
     }
-    fields.replaceChildren(...doc.rows.map(([key,value],i)=>h("button",{type:"button",onclick:()=>pick(i)},h("span",{},key),h("b",{},value))));
+    fields.replaceChildren(...doc.rows.map(([key,value],i)=>h("button",{type:"button",onclick:()=>{
+      pick(i);
+      if(body.clientWidth<=650)revealInPlace(detail.parentElement.parentElement,{focus:null});
+    }},h("span",{},key),h("b",{},value))));
     pick(draft.field ?? doc.focus);
   }
   draw();

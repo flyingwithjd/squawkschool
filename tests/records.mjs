@@ -47,10 +47,23 @@ if (process.env.BROWSER) {
             for(const row of el.querySelectorAll(".cp-fields button")){
               row.click();
               const note=el.querySelector(".cp-note");
+              const picture=el.querySelector(".cp-outline svg");
+              const frame=picture.getBoundingClientRect();
+              if(frame.height<90||!picture.getAttribute("aria-label")||!picture.querySelector("path"))
+                throw Error("missing paper detail "+row.textContent);
+              if(row.textContent.includes("N•••")&&!picture.textContent.includes(row.lastElementChild.textContent))
+                throw Error("registration mismatch");
+              for(const t of picture.querySelectorAll("text")){
+                const b=t.getBoundingClientRect();
+                if(b.top<frame.top-1||b.left<frame.left-1||b.bottom>frame.bottom+1||b.right>frame.right+1)
+                  throw Error("clipped "+t.textContent);
+              }
               if(!note.querySelector(".src")?.textContent||row.getAttribute("aria-pressed")!=="true"||
                 note.querySelector(".cp-tag").textContent!==row.firstElementChild.textContent)throw Error("missing "+row.textContent);
               if(row.getBoundingClientRect().height<43)throw Error("small row");
-              const wide=Array.from(el.querySelectorAll("*")).filter(x=>x.clientWidth&&x.scrollWidth>x.clientWidth+2);
+              // SVG text uses dial coordinates (including negative x). Check
+              // its screen bounds above, and horizontal scrolling on HTML.
+              const wide=Array.from(el.querySelectorAll("*")).filter(x=>x instanceof HTMLElement&&x.clientWidth&&x.scrollWidth>x.clientWidth+2);
               if(wide.length)throw Error("overflow "+wide[0].className+" at "+row.textContent);
               count++;
             }

@@ -766,8 +766,8 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .cp-fields [aria-pressed=true] { background:var(--acc2); color:var(--ink); box-shadow:inset 3px 0 var(--acc); padding-left:10px; }
 .cp-fields [aria-pressed=true] b { color:var(--gold); }
 .cp-aside { display:flex; flex-direction:column; background:#0d151f; }
-.cp-outline { position:relative; display:grid; place-items:center; height:clamp(86px,14cqi,155px); background:linear-gradient(#9fc7ee09 1px,transparent 1px),linear-gradient(to right,#9fc7ee09 1px,transparent 1px), radial-gradient(ellipse,#25364d,#0d151f); background-size:22px 22px,22px 22px,auto; overflow:hidden; }
-.cp-outline img { position:absolute; width:100%; height:86%; object-fit:contain; }
+.cp-outline { position:relative; display:grid; place-items:center; height:clamp(103px,16.6cqi,172px); background:linear-gradient(#9fc7ee09 1px,transparent 1px),linear-gradient(to right,#9fc7ee09 1px,transparent 1px), radial-gradient(ellipse,#25364d,#0d151f); background-size:22px 22px,22px 22px,auto; overflow:hidden; }
+.cp-outline svg { display:block; width:100%; height:100%; position:absolute; inset:0; font-family:var(--mono); }
 .cp-note { padding:clamp(14px,2.6cqi,24px); }
 .cp-note .cp-tag { color:var(--acc); }
 .cp-note h4 { font:600 clamp(17px,2.8cqi,21px)/1.25 var(--sans); color:var(--ink); margin:5px 0; }
@@ -783,7 +783,8 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 }
 @container papers (max-width:650px) {
   .cp-tabs { padding:6px 9px; }
-  .cp-tabs button span, .cp-outline { display:none; }
+  .cp-tabs button span { display:none; }
+  .cp-outline { height:clamp(92px,36cqi,145px); }
   .cp-columns { grid-template-columns:minmax(0,1fr); }
   .cp-heading { min-height:0; padding:10px 12px; }
   .cp-heading h3 { font-size:18px; }
