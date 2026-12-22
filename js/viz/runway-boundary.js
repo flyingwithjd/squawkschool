@@ -1,12 +1,12 @@
-// North-up exercises at a mid-runway access to 9–27. Enlarge sign faces
+// Mid-runway access to 9–27. Enlarge sign faces
 // for legibility. AIM 2-3-5, 2-3-8 and 2-3-9. AC 150/5340-18H 1.13.4.
-import {group,box,line,path,many} from "./plot.js?v=c7741bf882";
-import {overhead,shadow} from "./drafting.js?v=c7741bf882";
+import {group,box,line,path,many,dot,label,ink,dim} from "./plot.js?v=c7741bf882";
+import {overhead,shadow,halo,ridges,pine,hangar,steel,metal,edge} from "./drafting.js?v=c7741bf882";
 
 const yellow="#ffdc51",black="#080d16";
 const face=(x,s,c)=>`<text x="${x}" y="5" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="${c}">${s}</text>`;
 
-export function alphaSign(x,y,leaving=false,scale=1){
+export function boundarySign(x,y,letter,leaving=false,scale=1){
   // Face the leaving pilot with the optional yellow runway boundary sign.
   // On the way in, the black location panel is outboard (here, on the left).
   const sign=leaving ?
@@ -14,9 +14,11 @@ export function alphaSign(x,y,leaving=false,scale=1){
     many(2,i=>line(-35,-5.3+3.5*i,35,-5.3+3.5*i,black,1.8)+
       many(4,j=>line(-32+j*17,1.8+i*3.5,-19+j*17,1.8+i*3.5,black,1.8))):
     box(-36,-11,72,22,black,black,1)+box(-35,-10,20,20,black,yellow,1)+
-    face(-25,"A",yellow)+box(-14,-10,49,20,"#b7262c","none",0)+face(10.5,"9–27","#fffaf4");
+    face(-25,letter,yellow)+box(-14,-10,49,20,"#b7262c","none",0)+face(10.5,"9–27","#fffaf4");
   return group(sign,x,y,0,scale);
 }
+
+export const alphaSign=(x,y,leaving,scale)=>boundarySign(x,y,"A",leaving,scale);
 
 export function holdLines(cx,first,width,step){
   // In both north-up views the dashed pair stays nearest the runway.
@@ -30,4 +32,44 @@ export function taxiTrainer(x,y,w,heading=0){
   const mask="M0 -29Q3 -29 3.7 -24L4.5 -14L39 -11.5V-6L4.5 -4.5L1.5 20.5L12 21V26H1L0 29L-1 26H-12V21L-1.5 20.5L-4.5 -4.5L-39 -6V-11.5L-4.5 -14L-3.7 -24Q-3 -29 0 -29Z";
   return group(group(path(mask,shadow,3,shadow),.9,2.3)+
     path(mask,"#14243b",1,"#14243b")+overhead(0,0,100).repeat(3),x,y,heading,w/100);
+}
+
+// Taxiway B at the same crossing in two visibilities. Project the edge
+// lights and stripes from the taxiway center so they converge together.
+export function bravoCrossing(mist,state,reveal){
+  const edgeX=y=>(y-32)*1.26;
+  const edgeLamp=(sign,distance)=>{
+    const s=1/(1+distance*.82),y=32+94*s,x=150+sign*(edgeX(y)+12*s);
+    return path(`M${x-4*s} ${y}h${8*s}M${x} ${y}v${-7*s}`,metal,s*1.7)+
+      halo(x,y-8*s,s*13,"#76baff")+dot(x,y-8*s,s*2.6,"#93caff");
+  };
+  const bars=many(4,k=>{
+    const y=32+54/(1+(3-k)*.1),half=edgeX(y),d=half/7;
+    const dash=k<2?`${d*1.25} ${d*.75}`:"";
+    return line(150-half,y,150+half,y,yellow,(y-32)*.054,dash);
+  });
+  const environment=box(0,0,300,148,"#253c55","none",0)+ridges(40,28)+
+    box(0,37,300,111,"#11272e","none",0)+
+    many(31,n=>pine(n*10,38+n%3,.22+.09*(n*7%5),edge,"#162638"))+
+    hangar(241,41,1.41)+hangar(270,41,1.08)+
+    path("M46 40L47 22H55L56 40M47 22L43 16H59L55 22M51 16V8",steel,1,"#163247")+halo(51,9,9,"#ff8e69")+
+    box(0,43,300,13,"#344859","none",0)+line(0,43.5,300,43.5,steel,.7)+line(0,56,300,56,dim,1.2)+
+    line(5,49,300,49,ink,1,"28 19")+
+    many(8,i=>dot(19+i*38,42,1,ink)+dot(19+i*38,58,1.3,ink));
+  const tarmac=path("M144 37H156L164 43H136Z M120 56H180L296 148H4Z",edge,.85,"#203248")+
+    many(4,i=>line(150-edgeX(60+i*i*8),60+i*i*8,150+edgeX(60+i*i*8),60+i*i*8,"#314256",.75))+
+    path("M120 148L143 56M180 148L157 56","#142339",1)+
+    path("M149.8 37L148.1 148H151.9L150.2 37Z",yellow,.3,yellow)+
+    path("M101 71H199L222 89H78Z",black,.75,black)+bars+
+    [-1,1].map(s=>many(5,k=>edgeLamp(s,k))).join("")+
+    line(24,73,24,82,metal,2)+line(70,73,70,82,metal,2)+line(8,82,75,82,edge,2)+
+    boundarySign(47,61,"B",false,1.14);
+  const fog=mist?many(26,n=>box(0,0,300,62+n*3.1,"#748b9f31","none",0)):"";
+  const callout=(x,y,w,text,c)=>box(x-w/2,y-12,w,23,shadow,edge)+label(x,y+4,text,c,"middle",13);
+  const answer=mist?callout(150,98,220,"Stop · Ask for guidance",yellow):
+    path("M190 87L210 106H218",yellow,1.5)+dot(190,87,3,yellow,black)+callout(253,106,83,"Solid pair",yellow);
+  const cowl=path("M0 149V142Q150 110 300 142V149",steel,1.3,shadow)+
+    path("M107 129Q150 111 193 129",edge,1.3,"#17283c")+
+    path("M14 145Q150 120 286 145",edge,1.1)+many(7,i=>dot(30+i*40,132+(3-i)**2*.97,1.15,steel));
+  return environment+tarmac+fog+callout(150,19,145,mist?"Position unclear":"Hold short 9",ink)+(reveal?answer:"")+cowl;
 }

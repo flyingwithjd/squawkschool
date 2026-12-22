@@ -10,7 +10,7 @@ import { doorNoise } from "./flight-window.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 import {aircraft,yoke,hangar,pine,ridges,overhead,halo,tailView,compass,bearing} from "./drafting.js?v=c7741bf882";
 import {river,road,town,hills,lake,runwayIcon} from "./map-ink.js?v=c7741bf882";
-import {alphaSign,holdLines,taxiTrainer} from "./runway-boundary.js?v=c7741bf882";
+import {alphaSign,holdLines,taxiTrainer,bravoCrossing} from "./runway-boundary.js?v=c7741bf882";
 import {cumulus,layer} from "./weather-art.js?v=c7741bf882";
 const ink="#e2ebf6", soft="#abc0d7", dim="#4a627d", bg="#0c1724", navy="#17283b",
   gold="#ffc15f", pale="#ffe9b1", cyan="#76d1e6", risk="#ff9780";
@@ -233,21 +233,7 @@ const charts = {
       times(3,n=>dot([162,219,282][n],(i?[90,72,34]:[76,86,103])[n],4,c,bg))+
       label(173,132,95,ink,15)+arrow(195,127,242,127,soft,1.6)+label(269,132,speed,c,17);
   },
-  mist(i) {
-    const sign = rect(21,57,28,9,dim)+rect(49,49,4,17,dim)
-      +rect(14,38,24,20,"#0a0d12",1,gold)+rect(39,38,63,20,"#912f2c",1,ink)
-      +label(26,53,"B",gold,14)+label(70,53,"9–27",ink,14);
-    const bars = [61,65,69,73].map((y,n)=>line(`M${126-1.03*(y-44)} ${y}H${174+1.03*(y-44)}`,gold,2,n<2?"6 4":"")).join("");
-    return rect(0,0,300,144,"#233446",0)+horizon()
-      +rect(0,40,300,104,"#101927",0)+rect(0,40,300,12,"#334459",0)
-      +line("M0 46H280",ink,1,"14 12")+solid("M133 40H167L280 144H20Z","#1d2c3c")
-      +line("M149 41L148 144",gold,2.4)+bars+sign
-      +times(4,n=>dot(101-n*24,61+n*22,1.6+n*.45,"#87bdea")+dot(199+n*24,61+n*22,1.6+n*.45,"#87bdea"))
-      +(i ? times(34,n=>rect(0,0,300,76+n*1.85,"rgba(116,139,159,.135)",0)):"")
-      +rect(80,6,140,24,bg,4)
-      +label(150,23,i?"Position unclear":"Hold short 9",ink,13)
-      +solid("M0 144V140Q150 110 300 140V144Z",bg,dim);
-  },
+  mist: bravoCrossing,
   dual(i) {
     const dial = (x,y) => dot(x,y,25,bg,dim,1.5)+dot(x,y,21,"#68442b")
       +solid(`M${x-21} ${y}a21 21 0 1 1 42 0Z`,"#35698f")
