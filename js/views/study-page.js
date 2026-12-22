@@ -20,6 +20,7 @@ const topics = {
   "gl1/runup": {mnemo:"A mental backup."},
   "gl1/papers": {certs:"Which documents travel", registration:"Check the registration", airworthy:"What do the maintenance logs show?"},
   "gl1/cert": {stu:"Student pilot certificate.", solo:"Pre-solo knowledge test", know:"The milestones", ppl:"Private pilot certificate."},
+  "gl2/airframe": {"nose-gear":"How the 172S steers"},
   "gl2/elec": {altfail:"Tracing a charging failure", reserve:"Which instruments can you still use?", lowrpm:"Read the sign"},
   "gl2/oilcool": {climb:"Cooling air and exhaust", cooler:"Cooling air and exhaust", lowoil:"Oil limits and servicing", static:"Reading the panel"},
   "gl2/other": {turbines:"Following power through a turbine"},

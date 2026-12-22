@@ -59,6 +59,7 @@ const views = {
   "gl4/radar": ["Radar & ADS-B", "Handoff"],
   "gl4/see": ["Traffic scan", "Clear a turn"],
   "fl2/att": ["Controls", "Sight picture"],
+  "gl2/airframe": ["Gear types", "Nosewheel"],
   "gl2/induct": ["Induction ice","Fuel entry"],
   "gl2/heat": ["Muffler cutaway", "Cabin ducts"],
   "gl2/icing": ["Wing section", "Aircraft view"],

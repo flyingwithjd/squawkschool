@@ -287,8 +287,16 @@ export const reasoning = {
     why: "The tires resist sideways motion. On the tailwheel airplane the main tires push ahead of the center of gravity, turning the nose farther into the swerve. On the tricycle airplane that force acts behind the center of gravity and tends to oppose the swerve. Both need active steering.",
     change: "Now you’re taxiing slowly in the 172. Which brake helps tighten a left turn?",
     answer: "A little braking on the left main wheel slows that side and turns the nose left. The pedals also steer the nosewheel through a spring. Keep the speed low and follow the airplane procedure.",
-    find: "tailwheel ground loop,swerve,steering bungee,scissors torque links,shimmy damper,tricycle gear",
+    find: "tailwheel ground loop,swerve,conventional gear,tricycle gear",
     source: "PHAK 7 · AFH 2, 14 · POH 7",
+  },
+  "airframe/2": {
+    question: "The 172 rolls over a pavement joint. How can the wheel move up and still point where you steer it?",
+    why: "The air/oil strut shortens to absorb the bump. The torque links fold while keeping the fork aligned with the steering collar. A spring-loaded bungee connects the pedals to that collar.",
+    change: "The pedals are steady on smooth pavement. Now the nosewheel shakes rapidly left and right. Which part resists that motion?",
+    answer: "The shimmy damper resists rapid steering oscillations. Report the shaking and have it checked. The symptom alone doesn’t tell you which part needs attention.",
+    find: "nose gear,nosewheel steering,steering bungee,scissors torque links,shimmy damper,oleo strut,shock strut",
+    source: "AFH 2 · C172S POH 7",
   },
   "gyro/2": {
     question: "You’re climbing through 4,700 ft. Why do both altimeters still read 4,500?",

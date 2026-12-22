@@ -100,15 +100,19 @@ export function tirePosition(svg){
 
 // The nose fork straddles a smaller, unbraked wheel. A collapsed strut
 // brings its outer cylinder down to the fork and hides the chrome piston.
-export function noseWheel(leaking) {
+// In the nose-gear lesson the drawing origin follows the fork. The upper
+// sleeve stays with the airplane while the wheel rides over a bump.
+export function noseWheel(leaking,moving=false) {
   const end=leaking?47:24;
-  return oval(143,145,61,5,shadow)+line(41,145,239,145,edge,1.2)+
+  return oval(143,145,61,5,shadow)+(moving?"":line(41,145,239,145,edge,1.2))+
     shape("M132 44Q171 41 182 78L172 103H156L158 66L128 52Z",iron)+
     group(rubber(false)+hub(),24,48,0,.88)+
     shape("M117 0H135V52H117Z","#9db4c9",steel)+
     path("M121 3V49","#f5faff",2.6)+line(132,1,132,50,iron,3)+
+    (moving?'<g data-sleeve>':"")+
     shape(`M110 -1H142V${end}H110Z`,iron)+path(`M116 1V${end}`,slate,4)+
     box(107,end-6,38,9,slate,metal,2)+line(111,end,142,end,shadow,1)+
+    (moving?"</g>":"")+
     shape("M111 52Q107 60 107 68L111 88 119 105Q130 122 136 104L125 77 124 64 143 58 142 50Z",iron)+
     coat("M112 59L116 61 114 73 121 98 116 95 110 72Z",slate)+
     path("M116 51L142 50L141 57L113 59",metal)+
