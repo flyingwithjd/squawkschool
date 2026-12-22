@@ -3215,7 +3215,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.principle:is(.standard-air,.turn-space,.turn-load,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view,.hot-spots,.lahso) .slider { grid-template-columns:1fr auto; gap:4px; }
 .viz.principle:is(.standard-air,.turn-space,.turn-load,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view,.hot-spots,.lahso) .slider input { grid-column:1/-1; grid-row:2; width:100%; }
 .viz.principle:is(.standard-air,.turn-space,.turn-load,.sight-picture,.spin-path,.rowv,.clear-turn,.surveillance,.runway-ends,.final-view,.hot-spots,.lahso) .slider output { grid-column:2; grid-row:1; }
-.viz.principle.turn-load .stage { aspect-ratio:360/310; overflow:hidden; }
+.viz.principle.turn-load .stage { aspect-ratio:360/368; overflow:hidden; }
 .viz.sight-picture .crosscheck { width:100%; min-height:44px; justify-content:center; }
 .worked-art image,.viz.turn-space image,.viz.wx-view.alc image,.viz.wx-view.dive image { filter:brightness(1.75) contrast(1.06) drop-shadow(0 0 .35px #d8eaff); }
 .viz.principle.spin-path .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
