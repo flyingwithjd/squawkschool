@@ -2,10 +2,11 @@
 // climbing on departure, level at pattern altitude on downwind, descending from abeam the approach end to a touch-and-go. The
 // leg it is on (or the leg you pick) is drawn in the accent, the rest of the track in dim ink; corner drop lines show height.
 import { frame, chips, row } from "./base.js?v=c7741bf882";
+import { countryside } from "./pattern-ground.js?v=c7741bf882";
 import { field, altitudeProfile } from "./pattern-field.js?v=c7741bf882";
 import { planeStage } from "./planestage.js?v=c7741bf882";
 import { groundGrid } from "./ground-grid.js?v=c7741bf882";
-import { PATHS, RWL, OFF, XX, BX, PA, build } from "./pattern-path.js?v=c7741bf882";
+import { PATHS, RWL, OFF, XX, BX, PA, outerLimit, build } from "./pattern-path.js?v=c7741bf882";
 import { reduced, h } from "../core/util.js?v=c7741bf882";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
@@ -19,13 +20,13 @@ const LEGS = {
 };
 const ENTRY = {
   e45: ["45° entry to downwind", "The standard entry", "Arrive at pattern altitude, well clear, and enter the downwind at a 45° angle abeam the midpoint of the runway. A level entry helps you avoid descending onto traffic hidden below you. <span class=\"src\">AC 90-66C 11.3</span>"],
-  high: ["Overfly and return", "Descend well clear", "This example crosses at 1,500 ft AGL, 500 ft above the light airplane pattern. Scan for higher traffic. Well clear, descend and return level on the 45°. Yield to aircraft already established. <span class=\"src\">AFH 8</span>"],
+  high: ["Overfly and return", "Descend well clear", "Cross at 1,500 ft AGL in this example. Scan for higher traffic. Descend well clear of the pattern, then turn at 1,000 ft to return on the 45°. Yield to established traffic. <span class=\"src\">AFH 8</span>"],
   mid: ["Direct midfield crossing", "An alternate entry", "From the upwind side, cross over midfield at pattern altitude and enter the downwind directly. Do not use it when the pattern is congested. <span class=\"src\">AC 90-66C App A</span>"],
   out: ["Departing the pattern", "Straight out or 45°", "Continue straight out, or exit with a 45° turn in the pattern direction, beyond the departure end and after reaching pattern altitude. <span class=\"src\">AC 90-66C 11.8</span>"],
   si: ["Straight-in", "Discouraged", "The FAA discourages VFR straight-in approaches because your path can converge with traffic turning final. Announce 8 to 10 miles out if flying one. Coordinate with other traffic and follow the right-of-way rules. <span class=\"src\">AC 90-66C 9.11.1</span>"],
 };
 LEGS.roll = ["Touch and go", "On the runway", "In this example the airplane lands, then takes off again. Brief the sequence, the runway remaining and who will handle each control with your instructor."];
-const NAME = { roll:"Runway", dep:"Departure", xw:"Crosswind", dw:"Downwind", base:"Base", final:"Final", cross:"Cross above", descend:"Descend clear", join:"Join level" };
+const NAME = { roll:"Runway", dep:"Departure", xw:"Crosswind", dw:"Downwind", base:"Base", final:"Final", cross:"Cross above", descend:"Descend clear", turn:"Level return", join:"Join level" };
 // Direction stays visible even while the airplane is paused on a different
 // leg. Keep arrowheads on the straights and out of the runway markings.
 function directionArrows(samples) {
@@ -60,7 +61,7 @@ export function mount(host, opts = {}) {
   const grid = groundGrid(1750, 70, INK, .05);
   grid.position.set(RWL / 2, 0, 0);
   world.add(grid);
-  world.add(field(T,runway));
+  world.add(countryside(T,RWL),field(T,runway));
   let windL = null; const mWind = lm(INK, 1.6, 0.7);
   const windArrow = () => { kill(windL); if (mode === "high" || mode === "mid") return; const z = side<0?52:-97, x0 = RWL * 0.62, x1 = RWL * 0.38; windL = segs([[[x0, 0, z], [x1, 0, z]], [[x1, 0, z], [x1 + 9, 0, z - 5]], [[x1, 0, z], [x1 + 9, 0, z + 5]]], mWind); };
   // the path: solid, dim white; the current (or picked) leg in the accent; corner drop lines show height; an amber line under the airplane
@@ -71,7 +72,11 @@ export function mount(host, opts = {}) {
   function kill(l) { if (l) { world.remove(l); l.geometry.dispose(); } }
   const mFaint = lm(INK, 1.6, 0.42), mGhost = lm(INK, 1.2, 0.16), mDrop = lm(INK, 1, 0.16), mAcc = lm(ACC, 3.4, 1), mEntry = lm(ACC, 2, 0.5), mShadow = lm(ACC, 1.4, 0.7);
   const shadow = segs([[[0, 0, 0], [0, 1, 0]]], mShadow); const shArr = shadow.geometry.attributes.instanceStart.data;
-  function rebuild() { P = build(PATHS[mode], side); profile.path(P,mode); [ghost, faint, drops, accent, entryL].forEach(kill); accent = null; entryL = null; ghost = null;
+  function rebuild() {
+    P = build(PATHS[mode], side);
+    grid.scale.setScalar(mode==="high"?2.6:1);
+    grid.position.z=mode==="high"?side*outerLimit/2:0;
+    profile.path(P,mode); [ghost, faint, drops, accent, entryL].forEach(kill); accent = null; entryL = null; ghost = null;
     if (mode !== "circuit") ghost = segs(pairsOf(build(PATHS.circuit, side).S), mGhost);
     faint = segs(pairsOf(P.S).concat(directionArrows(P.S)), mFaint); windArrow();
 
@@ -89,7 +94,7 @@ export function mount(host, opts = {}) {
     if (pr.length) accent = segs(pr, mAcc);
     for (const e of tagEls) {
       e.classList.toggle("on", e.dataset.k === tag);
-      if (e.tagName === "BUTTON") e.setAttribute("aria-pressed", e.dataset.k === pick);
+      if (e.tagName === "BUTTON" && !opts.entries) e.setAttribute("aria-pressed", e.dataset.k === pick);
     }
   }
   // On the circuit, the labels double as shortcuts to freeze a leg. On
@@ -106,20 +111,43 @@ export function mount(host, opts = {}) {
     F.stage.append(e);
     tagEls.push(e);
   }
+  // The overflight shortcuts use the same stations as the height cursor.
+  const crossing={cross:"1,500 ft",descend:"Descend",turn:"1,000 ft",join:"Join 45°"};
+  if(opts.entries)for(const [key,value] of Object.entries(crossing)){
+    const right=key==="turn"||key==="join";
+    const el=h("button",{type:"button",class:"pt3-tag overfly-tag "+(right?"right":"left"),
+      "data-k":key, "aria-label":"Inspect "+NAME[key].toLowerCase()+" · "+value,
+      onclick:()=>goToLeg(key)},value);
+    el.style.display="none";
+    F.stage.append(el);
+    tagEls.push(el);
+  }
   let tagPos = {};
   function placeTags() { const z = side, has = (k) => P.S.some((o) => o.tag === k);
-    tagPos = { dw: [RWL / 2, PA, z * (OFF + 75)], xw: [XX - 60, PA * 0.9, z * OFF * 0.5, "in"], base: [BX + 58, 40, z * OFF * 0.5, "in"], final: [BX * 0.5, 0, -z * 62], dep: [(RWL + XX) / 2 + 6, 0, -z * 68], wind: [RWL / 2, 0, side<0?86:-128] };
+    if(mode==="high"){
+      tagPos={};
+      for(const k of Object.keys(crossing))tagPos[k]=station(k).p;
+      return;
+    }
+    tagPos = { dw: [RWL / 2, PA, z * (OFF + 86)], xw: [XX - 60, PA * 0.9, z * OFF * 0.5, "in"], base: [BX + 58, 40, z * OFF * 0.5, "in"], final: [BX * 0.5, 0, -z * (z>0?91:62)], dep: [(RWL + XX) / 2 + 6, 0, -z * (z>0?92:68)], wind: [RWL / 2, 0, side<0?86:-128] };
     if (mode !== "circuit") for (const k of ["dep", "xw", "dw", "base", "final"]) if (!has(k)) delete tagPos[k];
-    if (mode === "out") tagPos.dep = [XX, 0, -z * 62];
-    if (mode === "mid" || mode === "high") delete tagPos.wind;
-    if (mode === "e45" || mode === "mid" || mode === "high") tagPos.dw = [RWL * 0.2, PA, z * (OFF + 75)]; }   // keep the label off the entry line, which joins at midfield
+    if (mode === "out") tagPos.dep = [XX, 0, -z * (z>0?91:62)];
+    if (mode === "mid") delete tagPos.wind;
+    if (mode === "e45" || mode === "mid") tagPos.dw = [RWL * 0.2, PA, z * (OFF + 86)]; }   // keep the label off the entry line, which joins at midfield
   function drawTags() {
     const center = S.project([(BX + XX) / 2, PA, side * OFF * .5], false);
     for (const e of tagEls) {
-      const p = mode === "high" ? null : tagPos[e.dataset.k];
+      const p = tagPos[e.dataset.k];
       e.style.display = p ? "" : "none";
       if (!p) continue;
       const q = S.project(p, false);
+      if(mode==="high"){
+        const right=e.classList.contains("right");
+        const anchor=e.dataset.k==="cross"?Math.max(79,S.project([BX,18,0],false).x-10):q.x+(right?26:-26);
+        if(e.dataset.k==="cross")e.style.setProperty("--lead",Math.max(0,q.x-anchor-18).toFixed(1)+"px");
+        e.style.transform=`translate3d(${anchor.toFixed(2)}px,${q.y.toFixed(2)}px,0) translate(${right?0:-100}%,-50%)`;
+        continue;
+      }
       // Grow toward the inside of the pattern. Blend across the center
       // during a camera change instead of flipping by the entire tag width.
       const shift = p[3] === "in" ? 50 + 50 * Math.tanh((q.x - center.x) / 36) : 50;
@@ -130,7 +158,7 @@ export function mount(host, opts = {}) {
   // Leave room for the wind on the far side of the field and for phone-sized labels.
   const BOX = {
     circuit:[BX-18, XX+18, -84, OFF+58], e45:[BX-18, RWL/2+130, -84, OFF+130],
-    mid:[BX-18, RWL+12, -126, OFF+58], high:[BX-8, XX+12, -120, 658],
+    mid:[BX-18, RWL+12, -126, OFF+58], high:[BX-16, XX+185, -146, outerLimit+18],
     out:[-12, XX+130, -84, 140], si:[-252, RWL+10, -84, 40]
   };
   const cam = new T.PerspectiveCamera(34, 1, 0.1, 4000), EL = 69;
@@ -191,7 +219,13 @@ export function mount(host, opts = {}) {
   F.ctrl.append(h("div", { class:"path-time" }, play, seek, phase));
   const SPEED = 36, bufferSize = new T.Vector2();
   function frameAt(now) { const r = S.renderer.getDrawingBufferSize(bufferSize); if (r.x !== res.x || r.y !== res.y) { res.copy(r); mats.forEach((m) => m.resolution.copy(res)); }
-    if (!paused && then != null) elapsed += Math.min(.15, Math.max(0, (now - then)/1000)) * SPEED;
+    if (!paused && then != null) {
+      // Compress the long excursion beyond the pattern. Keep the geometry,
+      // scrubbing distance and speed near the field the same on all routes.
+      const z=Math.abs(S.pivot.position.z);
+      const away=mode==="high"?Math.min(1,Math.max(0,(z-OFF)/300)):0;
+      elapsed+=Math.min(.15,Math.max(0,(now-then)/1000))*SPEED*(1+3.7*away);
+    }
     then = now;
     if (!paused && elapsed > P.len + (P.loop ? 0 : 45)) elapsed = 0;
     positionAt(Math.min(P.len, elapsed));
@@ -219,7 +253,7 @@ export function mount(host, opts = {}) {
       F.corner("tr", alt.toLocaleString("en-US") + " ft AGL");
     }
   }
-  function goToLeg(tag) {
+  function station(tag) {
     const samples = P.S.filter(o => o.tag === tag);
     if (!samples.length) return;
     // Freeze on the named straight, clear of the adjacent turns. Dense
@@ -227,10 +261,15 @@ export function mount(host, opts = {}) {
     const leg = {dep:[0,(RWL+XX-37)/2], xw:[2,side*OFF/2], dw:[0,RWL/2],
       base:[2,side*OFF/2], final:[0,BX*.41], cross:[2,0]};
     if(mode==="mid")leg.join=[2,0];
-    if(!leg[tag]||mode==="out")return pauseAt((samples[0].s+samples.at(-1).s)/2);
+    if(mode==="high"&&tag==="turn")leg.turn=[2,side*1010];
+    if(!leg[tag]||mode==="out")return samples[Math.floor(samples.length/2)];
     const [axis,goal]=leg[tag];
     const error=o=>Math.abs(o.p[axis]-goal);
-    pauseAt(samples.reduce((best,o)=>error(o)<error(best)?o:best).s);
+    return samples.reduce((best,o)=>error(o)<error(best)?o:best);
+  }
+  function goToLeg(tag){
+    const stop=station(tag);
+    if(stop)pauseAt(stop.s);
   }
   function say(k) { const L = LEGS[k] || ENTRY[k]; if (!L) return; F.caption(L[0], L[1]); F.explain(L[2]); }
   // controls: direction, then legs (legs page) or entries (entries page)

@@ -2,6 +2,7 @@ import { revealInPlace } from "./reveal-in-place.js?v=c7741bf882";
 import { h, s, shuffle } from "../core/util.js?v=c7741bf882";
 import {paintNumber} from "./number-paint.js?v=c7741bf882";
 import { hills,road,river,town,compassNorth } from "./map-ink.js?v=c7741bf882";
+import { creek,townRoad,accessRoad } from "./pattern-ground.js?v=c7741bf882";
 import { topPlane } from "./shapes.js?v=c7741bf882";
 import { traffic, reports, positions } from "./call-map.js?v=c7741bf882";
 import { lessonVoice } from "./lesson-voice.js?v=c7741bf882";
@@ -27,8 +28,8 @@ function draw(map,t,hidden,options,choose) {
   // Static landmarks keep their compass positions when runway or pattern
   // direction changes. Keep the approach ends clear of ground detail.
   s("g",{opacity:.43},map).innerHTML=hills(10,37,.68,28)+hills(325,227,.88,-30)+
-    river("M5 278C-10 211 47 254 55 206S100 186 157 164Q196 145 236 173T310 169L367 155",2.6)+
-    road("M198 -10L217 8H280L369 85",2)+road("M228 8L260 16 263 68H201V75",1.4)+town(281,10,.62,4);
+    river(creek,2.6)+
+    road(townRoad,2)+road(accessRoad,1.4)+town(281,10,.62,4);
   s("g",{},map).innerHTML=compassNorth(333,22,.87);
   // A parallel taxiway, apron and three small hangars on the north side.
   rect(147,73,70,26,blue,2);

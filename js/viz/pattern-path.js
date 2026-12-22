@@ -8,20 +8,19 @@ const join = [[middle, PA, OFF, "dw"], ...landing, [40, 0, 0, "roll"], [150, 0, 
 const departure = [[40, 0, 0, "roll"], [95, 0, 0, "dep"]];
 const circuit = [...departure, [XX, 42, 0, "xw"], [XX, PA, OFF-74, "xw"], [XX, PA, OFF, "dw"], ...landing];
 
-// Crossing from the opposite side. Continue well past the traffic, descend
-// outside the pattern and come back on a 45, already level. The endpoint
-// and tangent of the arc both meet the 45. Mirror once for the other runway
-// circuit, including the sense of the turn outside it.
+// AFH 8, Fig 8-3A. Cross level, continue well past the downwind, descend
+// outside the pattern, then turn at pattern height. The first bend begins
+// after leveling off. Mirror the flight path once for right traffic.
+const returnRadius=175, far=1160;
+export const outerLimit=far+returnRadius;
 function teardrop() {
-  const r = 151, start = OFF + r * (1 + Math.SQRT2);
   const turn = Array.from({length:31}, (_,i) => {
-    const t = i / 30, angle = t * 5 * Math.PI / 4;
-    const u = Math.min(1, Math.max(0, (t - .26) / .60));
-    const y = PA + 25 * (1 - u * u * (3 - 2 * u));
-    return [middle + r * (1 - Math.cos(angle)), y, start + r * Math.sin(angle), t >= .9 ? "join" : u > 0 ? "descend" : "cross"];
+    const angle = i/30*Math.PI;
+    return [middle+returnRadius*(1-Math.cos(angle)),PA,far+returnRadius*Math.sin(angle),"turn"];
   });
-  const outer = [[middle, PA+25, -107, "cross"], ...turn];
-  return { pts: [...outer, ...join], entry:[0, outer.length], drops:[0,9,18,27,outer.length] };
+  const outer = [[middle,PA+25,-107,"cross"],[middle,PA+25,783,"descend"],
+    [middle,PA,1110,"descend"],...turn,[middle+2*returnRadius,PA,OFF+2*returnRadius,"join"]];
+  return { pts:[...outer,...join], entry:[0,outer.length], drops:[0,1,2,18,33,34,outer.length] };
 }
 export const PATHS = {
   circuit: { loop:true, pts:circuit },

@@ -28,7 +28,7 @@ export function field(T,runway){
   }
   for(const x of [12,139,208]){
     for(let i=0;i<2;i++)rect(x-4,-29+i*1.7,8,.8,"#edc470");
-    for(let i=0;i<3;i++)rect(x-4+i*3,-25,2,.8,"#edc470");
+    for(const z of [-25,-23.3])for(let i=0;i<3;i++)rect(x-4+i*3,z,2,.8,"#edc470");
   }
   const white="#deeaf6";
   rect(0,-16,RWL,32,"#293e54");
@@ -90,7 +90,8 @@ export function altitudeProfile(stage){
         const station=P.S.find(q=>Math.abs(q.p[2])<.8);
         if(station){
           const x=X(station.s/P.len),y=Y(station.p[1]);
-          trace.innerHTML+=line(x,y,x,45,dim,1,"2 3")+dot(x,y,3,ink)+box(x-25,39,50,18,"#17273b","none",2)+label(x,52,"RWY 9",ink,"middle",12);
+          const tag=Math.max(92,x);
+          trace.innerHTML+=line(x,y,x,45,dim,1,"2 3")+dot(x,y,3,ink)+box(tag-25,39,50,18,"#17273b","none",2)+label(tag,52,"RWY 9",ink,"middle",12);
         }
       }
       const desc=mode==="high"?"Cross Runway 9 at 1,500 ft. Descend clear of the pattern to join level at 1,000 ft.":mode==="mid"?"Cross Runway 9 at 1,000 ft and turn onto downwind at that height.":mode==="si"?"Descend on final.":mode==="out"?"Climb through pattern altitude.":mode==="e45"?"Join at pattern altitude, descend after the approach end.":"Climb to pattern altitude and hold it until abeam the approach end.";

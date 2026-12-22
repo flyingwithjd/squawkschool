@@ -44,7 +44,17 @@ for (const [name, path] of Object.entries(PATHS)) {
     const cross = right.find(q => q.p[2]>=0);
     assert.equal(cross.p[0], RWL/2);
     assert.equal(cross.p[1], name==="high" ? PA+25 : PA);
-    if (name==="high") assert.ok(first("descend").p[2]>600);
+    if (name==="high") {
+      // Cross high, clear downwind by about 2 NM, descend wings level,
+      // then make the return turn and enter level (AFH Fig 8-3A).
+      assert.ok((first("descend").p[2]-OFF)*20>=2*6076);
+      const returning=right.filter(q=>q.tag==="turn");
+      assert.ok(returning.length>1);
+      for(const q of returning)assert.equal(q.p[1],PA);
+      for(const q of right.filter(q=>q.tag==="descend"&&q.p[1]>PA+.01))
+        assert.ok(Math.abs(q.yaw-90)<1e-6&&Math.abs(q.bank)<.01);
+      assert.ok(returning.some(q=>Math.abs(q.bank)>3));
+    }
   }
 }
 console.log("Passed power and drag minima and six flight paths in both directions.");
@@ -86,6 +96,23 @@ if (process.env.BROWSER) {
           const mark=await profile.locator("circle").evaluateAll(els=>els.map(c=>c.getBoundingClientRect()));
           assert.equal(mark.length,2);
           assert.ok(Math.abs(mark[0].x-mark[1].x)<4&&Math.abs(mark[0].y-mark[1].y)<4);
+        }
+        if(mode==="high"){
+          for(const dir of ["1","-1","1"]){
+            if((await page.locator(".pt3 [data-v='1']").getAttribute("aria-pressed"))!==String(dir==="1")){
+              await act(page.locator(`.pt3 [data-v="${dir}"]`));
+              await fit();
+            }
+            const stops=stage.locator(".overfly-tag");
+            assert.ok(await stops.evaluateAll(nodes=>nodes.length===4&&nodes.every(n=>{
+              const b=n.getBoundingClientRect(), f=n.parentElement.getBoundingClientRect();
+              return b.left>=f.left-1&&b.right<=f.right+1&&b.top>=f.top&&b.bottom<=f.bottom;
+            })),width+" entry label outside diagram");
+            for(const [tag,test] of [["descend",/Descend clear, about 12\d0 feet/],["turn",/Level return, about 1000 feet/],["join",/Join level, about 1000 feet/],["cross",/Cross above, about 1500 feet/]]){
+              await act(stage.locator(`.overfly-tag[data-k="${tag}"]`));
+              assert.match(await seek.getAttribute("aria-valuetext"),test);
+            }
+          }
         }
         // Loading the canvas and projecting labels alone cannot prove that the
         // camera still sees the flight path. Count actual amber track pixels.
