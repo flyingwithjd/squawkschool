@@ -8,6 +8,9 @@ const MIN = 30, MAX = 180, A0 = -150, A1 = 150;
 const ang = (v) => A0 + ((Math.max(MIN, Math.min(MAX, v)) - MIN) / (MAX - MIN)) * (A1 - A0);
 const COL = { white: "#F2F1EC", green: "#60d892", yellow: "#f2ce62", red: "#ff6259" };
 const ARC = { white: { r: 300, from: 40, to: 85 }, green: { r: 332, from: 48, to: 129 }, yellow: { r: 332, from: 129, to: 163 } };
+// Section 4. These happen to agree with normal-category VA for this
+// specific airplane. Never derive a turbulence speed from the green arc.
+const roughAir = [["2550","2,550 lb",105],["2200","2,200 lb",98],["1900","1,900 lb",90]];
 const SRC2 = "C172S POH Fig 2-1, 2-2 · 14 CFR 1.2 · PHAK Ch 8";
 export const VS = {
   vs0: { sub: "S0", name: "Stall speed, landing configuration", v: 40, arc: "white", where: "White arc · bottom end",
@@ -24,12 +27,12 @@ export const VS = {
     vary: "The 172S limit is 110 KIAS at 10° and 85 KIAS beyond 10°. Only the 85 KIAS limit appears on the white arc.", src: SRC2 + ", 11" },
   vno: { sub: "NO", name: "Maximum structural cruising speed", v: 129, arc: "green", hi: "yellow", where: "Green arc top · yellow arc start",
     means: "The top of the normal operating range. Above it you are in the caution range.",
-    why: "Above this limit, a gust can overload the airframe. Use that range only in smooth air and with caution. Even in the green arc, check the lower turbulence speeds for this airplane.",
-    vary: "One number, any weight: 129 KIAS (126 KCAS).", src: SRC2 },
+    why: "A gust could overload the airframe above this speed. Use the yellow arc only in smooth air and with caution.",
+    vary: "The green arc ends at 129 KIAS at every weight. Change the weight and watch the blue marker move inside the green arc.", src: "C172S POH Fig 2-1, 2-2, Sec 4 · PHAK Ch 8" },
   yel: { label: "Yellow arc", name: "Caution range", v: [129, 163], arc: "yellow", where: "Yellow arc · 129 to 163",
     means: "Between V<sub>NO</sub> and V<sub>NE</sub>. Smooth air only, and then with caution.",
-    why: "There is less margin against gust loads here. If you hit turbulence in the yellow arc, slow down.",
-    vary: "", src: "C172S POH Fig 2-2 · PHAK Ch 8" },
+    why: "A gust can raise the load on a wing very quickly. At higher speeds there’s less margin before that load could damage the airplane.",
+    vary: "Change weight. The blue marker shows the maximum recommended speed in turbulence for this 172S. The yellow arc stays put.", src: "C172S POH Fig 2-2, Sec 4 · PHAK Ch 8" },
   vne: { sub: "NE", name: "Never-exceed speed", v: 163, arc: "red", where: "Red line · 163",
     means: "The upper limit for every operation, including descents.",
     why: "Faster than V<sub>NE</sub>, structural damage or failure is possible. Allow room for speed to build during a descent.",
@@ -74,12 +77,13 @@ export function mount(host, opts = {}) {
   { const [x1, y1] = pt(163, 290), [x2, y2] = pt(163, 400); marks.red = s("line", { x1, y1, x2, y2, stroke: COL.red, "stroke-width": 8 }, g); }
   const kn = s("text", { class: "vs-s", x: 0, y: -118, "text-anchor": "middle", fill: "#afc3d7", "font-size": 22, "font-family": "IBM Plex Mono", "letter-spacing": 4 }, g); kn.textContent = "KNOTS";
   const tick = s("line", { stroke: ACC, "stroke-width": 7, "stroke-linecap": "round", opacity: 0 }, g);
+  const bug = s("path",{ d:"M-22 -410 H22 L0 -350Z", fill:"#7cdaff", stroke:"#081423", "stroke-width":6, visibility:"hidden" },g);
   const needle = s("g", {}, g);
   s("path",{d:"M-11 79L-9 -303L0 -347L9 -303L11 79Z",fill:"#f7f5ea",stroke:"#0a1521","stroke-width":3},needle);
   s("circle",{r:31,fill:"#24394e",stroke:"#ccdceb","stroke-width":4},g);
   s("circle",{r:13,fill:"#0a111a",stroke:"#56728b","stroke-width":4},g);
-  const val = s("text", { x: 0, y: 156, "text-anchor": "middle", fill: "#F2F1EC", "font-size": 88, "font-family": "Inter", "font-weight": 800 }, g);
-  const unit = s("text", { class: "vs-s", x: 0, y: 232, "text-anchor": "middle", fill: "#deebf6", "font-size": 22, "font-family": "IBM Plex Mono", "letter-spacing": 4 }, g);
+  const val = s("text", { x: 0, y: 149, "text-anchor": "middle", fill: "#F2F1EC", "font-size": 88, "font-family": "Inter", "font-weight": 800 }, g);
+  const unit = s("text", { class: "vs-s", x: 0, y: 231, "text-anchor": "middle", fill: "#deebf6", "font-size": 22, "font-family": "IBM Plex Mono", "letter-spacing": 4 }, g);
   let cur = 30, stopTw = () => {};
   const setNeedle = (v) => {
     stopTw(); stopTw = tween({ v: cur }, { v }, 460, (o) => {
@@ -100,6 +104,7 @@ export function mount(host, opts = {}) {
   function paint(focusArc, hiArc, any) { for (const [k, m] of Object.entries(marks)) { const on = k === focusArc || k === hiArc; m.style.opacity = !focusArc && !hiArc ? (any ? 0.75 : 1) : on ? 1 : 0.43; m.setAttribute("stroke-width", k === "red" ? (on ? 20 : 10) : on ? 24 : 16); } }
   function showTick(v) { if (v == null) { tick.setAttribute("opacity", 0); return; } const [x1, y1] = pt(v, 280), [x2, y2] = pt(v, 412); Object.entries({ x1, y1, x2, y2 }).forEach(([a, b]) => tick.setAttribute(a, b)); tick.setAttribute("opacity", 1); drawOn(tick, { dur: 600, light: false }); }
   function pick(k) {
+    bug.setAttribute("visibility","hidden");
     cur_k = k; Object.entries(btn).forEach(([kk, b]) => { b.classList.toggle("on", kk === k); b.setAttribute("aria-pressed", kk === k); });
     notes.hidden = !k;
     if (!k) { paint(null); showTick(null); setNeedle(30); val.textContent = ""; unit.textContent = "";
@@ -108,14 +113,29 @@ export function mount(host, opts = {}) {
     if (d.variants) { const sel = varSel[k] || d.variants.def; const o = d.variants.opts.find((x) => x[0] === sel); v = o[2]; if (o[3]) where = o[3];
       vh = `<div class="vs-var"><span class="label">${esc(d.variants.label)}</span><div class="chips" role="group" aria-label="${esc(d.variants.label)}">${d.variants.opts.map((x) => `<button type="button" class="chip${x[0] === sel ? " on" : ""}" aria-pressed="${x[0] === sel}" data-var="${esc(x[0])}">${esc(x[1])}</button>`).join("")}</div></div>`; }
     const range = Array.isArray(v); const arcOn = d.arc && !(k === "vfe" && v === 110) ? d.arc : null;
-    paint(arcOn, d.hi, true); showTick(range || k==="vne" ? null : v); setNeedle(range ? (v[0] + v[1]) / 2 : v);
-    val.textContent = range ? `${v[0]}–${v[1]}` : v; val.setAttribute("font-size", range ? 64 : 88); unit.textContent = "KIAS";
+    paint(arcOn, d.hi, true); showTick(range || k==="vne" ? null : v);
+    const indicate = range ? (v[0] + v[1]) / 2 : v;
+    setNeedle(indicate); val.textContent = indicate; unit.textContent = "KIAS";
+    if(k==="yel" || k==="vno"){
+      const [weight,,limit]=roughAir.find(([w])=>w===varSel.va)||roughAir[0];
+      bug.setAttribute("visibility","visible");
+      bug.setAttribute("transform",`rotate(${ang(limit)})`);
+      vh=`<div class="vs-var vs-turb"><div class="vs-rough"><span>Recommended max in turbulence</span>
+            <strong>${limit} KIAS</strong></div>
+          <div class="chips" role="group" aria-label="Airplane weight">${roughAir.map(([w,label])=>
+          `<button type="button" class="chip" aria-pressed="${w===weight}" data-weight="${w}">${label}</button>`).join("")}</div></div>`;
+    }
     if (arcOn && marks[arcOn].tagName === "path") drawOn(marks[arcOn], { dur: 800, light: false });
     // Beyond 10° shares one limit. Show full extension as one example.
     const angle=k==="vfe"?(v===110?10:30):k==="vs0"?30:k==="vs1"?0:null;
     const wing=angle===null?"":`<svg class="vs-wing" viewBox="0 0 130 43" role="img" aria-label="Example with ${angle}° of flap">${wingSection(angle)}</svg>`;
-    card.innerHTML = `<span class="label">${esc(where)}</span><div class="vs-head"><span class="vs-sym">${symHtml(k)}</span>${wing}<span class="vs-val">${range ? `${v[0]}–${v[1]}` : v}<small>KIAS</small></span></div><div class="vs-name">${esc(d.name)}</div>${vh}`;
+    card.innerHTML = `${range?"":`<span class="label">${esc(where)}</span>`}<div class="vs-head"><span class="vs-sym">${symHtml(k)}</span>${wing}<span class="vs-val">${range ? `${v[0]}–${v[1]}` : v}<small>KIAS</small></span></div><div class="vs-name">${esc(d.name)}</div>${vh}`;
     notes.innerHTML = `<dl class="vs-dl"><dt>Means</dt><dd>${d.means}</dd><dt>Why</dt><dd>${d.why}</dd>${d.vary ? `<dt>Varies</dt><dd>${d.vary}</dd>` : ""}</dl><p class="src">${esc(d.src)}</p>`;
+    card.querySelectorAll("[data-weight]").forEach(b=>b.onclick=()=>{
+      varSel.va=b.dataset.weight;
+      pick(k);
+      card.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    });
     card.querySelectorAll("[data-var]").forEach((b) => (b.onclick = () => { varSel[k] = b.dataset.var; pick(k); card.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true}); }));
   }
   // tap the dial itself: the nearest marked speed in that band

@@ -27,9 +27,27 @@ await diagramTest(async({open,press,fit,touch})=>{
   assert.match(await val(),/^40/);
   await touchMark(129);
   assert.match(await val(),/^129/);
+  const reference=dial.locator(".vs-rough strong");
+  const triangle=()=>face.locator('path[fill="#7cdaff"]');
+  const selectWeight=async (weight,knots)=>{
+    await press(dial.locator('[data-weight="'+weight+'"]'));
+    assert.equal(await reference.innerText(),knots+" KIAS");
+    const angle=await triangle().evaluate(el=>el.transform.baseVal.getItem(0).angle);
+    assert.equal(angle,2*(knots-105));
+    await fit(dial);
+  };
+  await selectWeight(2550,105);
+  await selectWeight(2200,98);
+  await selectWeight(1900,90);
+  assert.match(await val(),/^129/);
   await touchMark(143);
   assert.match(await val(),/^129–163/);
+  assert.equal(await reference.innerText(),"90 KIAS");
+  await selectWeight(2200,98);
+  assert.match(await val(),/^129–163/);
   await touchMark(163);
+  assert.equal(await reference.count(),0);
+  assert.equal(await triangle().getAttribute("visibility"),"hidden");
   assert.match(await val(),/^163/);
   await touchMark(174);
   assert.match(await val(),/^163/);

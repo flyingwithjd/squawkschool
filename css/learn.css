@@ -2643,6 +2643,13 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.vspd .vs-var .label { margin:0; }
 .viz.vspd .vs-var .chips { gap:5px; }
 .viz.vspd .vs-var .chip { padding-inline:9px; font-size:14px; }
+.viz.vspd .vs-var.vs-turb { flex-direction:column; align-items:stretch; gap:8px; }
+.viz.vspd .vs-rough { display:flex; align-items:center; gap:7px; font:550 14px/1.3 var(--sans); color:var(--ink2); }
+.viz.vspd .vs-rough::before { content:""; border:6px solid transparent; border-top:10px solid #7cdaff; margin-top:6px; }
+.viz.vspd .vs-rough strong { white-space:nowrap; margin-left:auto; color:#7cdaff; font:650 15px var(--mono); }
+.viz.vspd .vs-turb .chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.viz.vspd .vs-var.vs-turb .chip { justify-content:center; padding:4px 0; min-width:0; font-size:clamp(12px,4.25cqi,14px); }
+.viz.vspd .vs-turb .chip[aria-pressed="true"] { color:#b2e9ff; background:#112d3e; border-color:#7cdaff; }
 .viz.vspd.pfit .vs-card { padding-top:10px; }
 .viz.vspd.pfit :is(.vs-val,.vs-sym) { font-size:clamp(21px,3.4cqi,30px); }
 .viz.vspd.pfit .vs-head { gap:4px 10px; margin-top:4px; }
