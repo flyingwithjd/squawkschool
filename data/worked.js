@@ -9,8 +9,8 @@ const weather = ["FAA Weather Handbook", FAA + "regulationspolicies/handbooksman
 const awc = ["Aviation Weather Center", "https://aviationweather.gov/help/data/"];
 const example = (name,art,source,...states) => ({name,art,source,states});
 const scene = (label,alt,cue,ask,why,afterAlt) => ({label,alt,cue,ask,why,afterAlt});
-const record = (label,head,lines,cue,ask,why) =>
-  ({...scene(label, head+". "+lines.map(([k,n])=>k+" "+n).join(". "),cue,ask,why), head,lines});
+const record = (label,head,lines,cue,ask,why,afterAlt) =>
+  ({...scene(label, head+". "+lines.map(([k,n])=>k+" "+n).join(". "),cue,ask,why,afterAlt), head,lines});
 
 // One set of readings drives both the illustration and its text alternative.
 // Main bus and main battery only. Currents and voltages are examples.
@@ -367,13 +367,16 @@ export const CASES = {
   "gl14/fp": example("Follow a VFR flight plan", "vfrStatus", aim(5,1),
     record("Departing", "VFR · Filed", [["Airborne","15:40Z"],["Radar","Identified"],["Plan","Proposed"]], "You filed for a domestic flight without automatic activation. Departure has you on radar and provides flight following.",
       "Has the search and rescue clock started?",
-      "No. The plan still says proposed. Activate it through Flight Service or your filing service when safely away, then check that it shows active. Radar identification starts a different service."),
+      "No. The plan still says proposed. Activate it through Flight Service or your filing service when safely away, then check that it shows active. Radar identification starts a different service.",
+      "After the pilot confirms activation with Flight Service, the plan changes from proposed to active. Radar identification stays the same."),
     {...record("Detour", "VFR · Diversion around rain", [["ETA on file","16:10Z"],["New ETA","16:45Z"],["Plan","Active"]], "You’ve opened the plan. You have plenty of fuel and a clear way around the rain, but the detour adds 35 minutes.",
       "Who needs the new time and route? What could happen before you arrive?",
-      "Update Flight Service now. Include the original destination, revised route and new ETA. With no word from you, the old time could start a search at 16:40Z, five minutes before your new ETA."), source:aim(6,2)},
-    record("Parked", "VFR · Parked at a towered field", [["On ground","16:38Z"],["ETA on file","16:45Z"],["Plan","Active"]], "You updated your ETA. The tower watched you land and you’re parked seven minutes early.",
+      "Update Flight Service now. Include the original destination, revised route and new ETA. With no word from you, the old time could start a search at 16:40Z, five minutes before your new ETA.",
+      "With the update confirmed, the ETA on file moves from 16:10 to 16:45 UTC. The plan stays active."), source:aim(6,2)},
+    {...record("Parked", "VFR · Parked at a towered field", [["On ground","16:38Z"],["ETA on file","16:45Z"],["Plan","Active"]], "You updated your ETA. The tower watched you land and you’re parked seven minutes early.",
       "What’s still running?",
-      "The plan is active. Close it promptly with Flight Service or your filing service and confirm closure. Tower doesn’t automatically close it. With no other word, the revised ETA would put the search clock at 17:15Z.")),
+      "The plan is active. Close it promptly with Flight Service or your filing service and confirm closure. Tower doesn’t automatically close it. With no other word, the revised ETA would put the search clock at 17:15Z.",
+      "After the pilot confirms closure, the flight plan changes from active to closed."),source:aim(6,2)}),
   "gl15/prep": example("Will you still see it after dark?", "night", afh(11),
     scene("Chart", "The same practice map under white and red light. A red route fades into the paper under red light. A black route remains distinct.",
       "You drew one leg in black and the next in red. Before leaving, you test the chart under the lamp you’ll use in the cockpit.",
@@ -558,15 +561,18 @@ export const CASES = {
     scene("Wings","Day. A jet slightly ahead, above and to your left rocks its wings. A slow level turn follows acknowledgment.",
       "In daylight, a jet slightly above, ahead and to your left rocks its wings. You’re flying a fixed-wing airplane.",
       "What is the jet asking you to do? How do you acknowledge?",
-      "You’ve been intercepted. Rock your wings and follow the interceptor’s instructions. After acknowledgment, expect a slow level turn onto the desired heading. Try guard, give identity, position and nature of flight, and squawk 7700 if equipped unless ATC directs otherwise."),
+      "You’ve been intercepted. Rock your wings and follow the interceptor’s instructions. After acknowledgment, expect a slow level turn onto the desired heading. Try 121.5, give identity, position and nature of flight, and squawk 7700 if equipped unless ATC directs otherwise.",
+      "The pilot rocks the wings in acknowledgment and follows the interceptor’s instructions through the slow level turn."),
     scene("Break","Day. A jet abruptly climbs and turns away through at least 90° without crossing your flight path.",
       "The jet breaks away abruptly in a climbing turn of at least 90° without crossing your flight path.",
       "Do you turn after it?",
-      "This signal releases you to proceed. Rock your wings to acknowledge. A slow level turn after the initial wing rock would mean follow. Until positively released, keep complying and clarify any conflict immediately."),
+      "This signal releases you to proceed. Rock your wings to acknowledge. A slow level turn after the initial wing rock would mean follow. Until positively released, keep complying and clarify any conflict immediately.",
+      "The pilot rocks the wings to acknowledge the release and proceeds without following the climbing turn."),
     scene("Runway","Day. A jet circles the field, lowers its landing gear and flies along the runway in the landing direction.",
       "The interceptor circles an airport, lowers its landing gear and overflies the runway in the landing direction.",
       "Are you being released to continue?",
-      "The signal means land here. Lower retractable gear, follow and overfly the runway. If you judge landing safe, proceed to land. If you can’t comply, communicate that promptly and use the applicable AIM signals.")),
+      "The signal means land here. Lower retractable gear, follow and overfly the runway. If you judge landing safe, proceed to land. If you can’t comply, communicate that promptly and use the applicable AIM signals.",
+      "The pilot follows the interceptor and overflies the runway with gear down, landing if safe.")),
   "gl14/gps": example("Check the next waypoint", "waypoint", aim(1,1),
     ...[
       ["A","VPMIL","091°","15.2","Does that leg make sense? What else should you verify?",
@@ -577,9 +583,17 @@ export const CASES = {
         "The direction looks right but the GPS distance is a tenth of the estimate. A mill 15 NM away at 90 kt should take about ten minutes. Verify your fix, selected leg and coordinates before trusting the guidance."],
       ["D","VPMIT","091°","15.3","Time and direction look good. Which detail still needs your attention?",
         "The last letter is T on the receiver and L on the chart. Two nearby fixes can share nearly the same bearing and distance. Confirm the intended identifier, position and path before following the leg."]
-    ].map(([letter,id,brg,nm,ask,why])=>record("Leg "+letter,"Practice chart. Old Mill VPMIL, about 15 NM east of the bridge",
-      [["GPS fix",id],["Bearing",brg],["Distance",nm+" NM"]],
-      "You’re over the bridge. Your next checkpoint is Old Mill. The chart and GPS use the same north reference.",ask,why))),
+    ].map(([letter,id,brg,nm,ask,why],i)=>{
+      const check=[
+        "The identifier, direction and distance match. About ten minutes at 90 kt.",
+        "The receiver points west, opposite the chart, and shows 115 NM instead of about 15.",
+        "The receiver points east but shows just one minute to the fix at 90 kt. The chart suggests about ten.",
+        "The final letters differ. The chart ends in L and the receiver ends in T."
+      ][i];
+      return record("Leg "+letter,"Practice chart. Old Mill VPMIL, about 15 NM east of the bridge",
+        [["GPS fix",id],["Bearing",brg],["Distance",nm+" NM"]],
+        "You’re over the bridge at 90 kt groundspeed. Your next checkpoint is Old Mill. The chart and GPS use the same north reference.",ask,why,check);
+    })),
   "fl1/crm": example("When should a passenger speak up?", "pause", afh(2),
     record("Sightseeing", "AT THE HOLD LINE", [["Runway","27"],["ATC","Stand by"],["Passenger","Photo request"]], "Your passenger wants help opening a camera app. The tower has just told you to stand by.",
       "What would you say?",

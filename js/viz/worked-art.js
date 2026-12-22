@@ -24,9 +24,9 @@ const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
 const ruler=(x1,x2,y,t)=>line(`M${x1} ${y-4}v8m0-4H${x2}m0-4v8`,soft)+label((x1+x2)/2,y+15,t);
 const arrow=(x,y,X,Y,c=gold,w=2)=>line(`M${x} ${y}L${X} ${Y}`,c,w)+at(X,Y,Math.atan2(Y-y,X-x)*180/Math.PI,1,solid("M0 0L-8 -4L-6 0L-8 4Z",c));
 function manyDays(start,days,selected){
-  return times(7,j=>label(171+17.5*j,49,"SMTWTFS"[j],soft,11.5))+
+  return times(7,j=>label(171+17.5*j,48,"SMTWTFS"[j],soft,11.5))+
     times(days,j=>{
-      const p=start+j,x=171+17.5*(p%7),y=63+14.2*Math.floor(p/7);
+      const p=start+j,x=171+17.5*(p%7),y=65+14.35*Math.floor(p/7);
       return (selected===j+1?rect(x-8,y-10,16,13,gold,3):"")+label(x,y,j+1,selected===j+1?bg:ink,11.2);
     });
 }
@@ -1343,7 +1343,7 @@ const charts = {
       times(4,j=>line(`M216 ${56+j*4}h10m54 0h10`,ink))+
       at(47,119,98,1,plane(0,0))+
       rect(203,9,95,25,bg,4,dim)+label(250,26,"Pavement",ink)+line("M251 34V51",ink)+
-      rect(142,94,104,41,bg,3,dim)+label(194,111,"Suitable",gold)+label(194,127,"approach",gold);
+      rect(142,91,104,47,bg,3,dim)+label(194,109,"Suitable",gold)+label(194,130,"approach",gold);
   },
   fieldHazard(i) {
     if(i===2)return horizon()+ground()+aircraft(48,34,88,-6)+
@@ -1487,7 +1487,7 @@ const charts = {
       label(25,118,"XPDR",soft,12.5,"start")+label(110,120,isolated?"1200":"4312",gold,20)+
       rect(166,104,44,20,"#133733",3,"#3a726c")+label(188,119,"ALT","#98e7ca",13);
   },
-  interceptSignal(i){
+  interceptSignal(i,state,reveal){
     // Two views of the same daytime signal. Seen from behind, then above.
     const aft=(x,y,bank,gear=false)=>{
       const half=solid("M0 -5L12 -4 21 -27 27 -28 23 -4 56 0 62 4 31 2 17 4 23 11 10 8 0 8Z","#223852",cyan)+
@@ -1500,32 +1500,45 @@ const charts = {
       solid("M0 -24Q4 -17 4 -8L22 8 21 11 6 7 6 14 12 20 2 18H-2L-12 20 -6 14 -6 7 -21 11 -22 8 -4 -8Q-4 -17 0 -24Z","#1a3747",cyan,1.5)+
       line("M-4 17L-2 5H2L4 17M-16 6H-5M16 6H5M-8 4L-8 -3M8 4V-3",soft,1)+
       solid("M-1 -15Q0 -19 1 -15L2 -8H-2Z",cyan));
-    const right=rect(153,4,144,139,bg,5,"#33495c")+
-      times(6,j=>line(`M158 ${18+j*22}h134M${170+j*22} 9v128`,"#183248",.75))+
-      line("M268 133V11",gold,1.5,"4 4")+overhead(268,111,52,0);
-    const view=at(2,70,0,.41,ridges(118,42))+cumulus(106,47,.53)+
-      label(75,20,"Ahead",ink,13);
-    if(i===2)return view+solid("M13 143L64 98H84L135 143Z","#1a2938",dim)+
-      line("M35 139L67 101M112 139L81 101",ink,1.1)+
-      times(4,j=>line(`M74 ${142-18*(1-.54**j)/.46}v-${10*.54**j}`,ink,1.7-.25*j))+
-      aft(76,65,0,true)+right+
-      rect(206,18,23,112,navy,1,soft)+line("M217 19V125",ink,1.2,"7 5")+
-      line("M252 114C233 132 217 123 217 91V39",cyan,1.9)+plan(217,52,0)+arrow(217,30,217,10,cyan,1.8,6);
+    const chart=rect(153,4,144,139,bg,5,"#33495c")+
+      times(6,j=>line(`M158 ${18+j*22}h134M${170+j*22} 9v128`,"#183248",.75));
+    const view=at(2,70,0,.41,ridges(118,42))+cumulus(103,40,.5)+
+      label(75,20,reveal?"Your response":"Ahead",ink,13);
+    if(i===2){
+      const runway=shortFinal(74,93,143,58,700).surface;
+      const follow=line("M217 130V8",cyan,1.55,"4 3")+plan(217,39,0)+arrow(217,20,217,9,cyan,1.6);
+      const overfly=overhead(217,102,54,0).repeat(2)+arrow(217,81,217,67,gold,1.85);
+      const atSide=line("M268 133V11",gold,1.5,"4 4")+overhead(268,108,52,0).repeat(2);
+      return view+runway+(reveal?tailView(75,66,0,.42):aft(75,64,0,true))+
+        chart+rect(206,19,22,110,navy,1,soft)+line("M217 19V126",ink,1.2,"7 5")+follow+
+        (reveal?overfly+label(260,99,"Check",gold,12)+label(260,114,"runway",gold,12):atSide);
+    }
+    const course=i?arrow(268,100,268,16,gold,1.65):
+      line("M268 104Q268 75 245 52L218 25",gold,1.75)+arrow(234,41,215,22,gold,1.75);
+    const right=chart+(reveal?course:line("M268 133V11",gold,1.5,"4 4"))+
+      overhead(268,111,52,0).repeat(2);
     const signal=i?line("M223 130V79Q223 34 180 34H164",cyan,2)+
       plan(211,47,-48)+arrow(190,34,163,34,cyan,2,6):
       line("M223 130V94Q223 54 179 18",cyan,2)+plan(221,75,-8)+arrow(198,37,179,18,cyan,2,6);
-    return view+(i?arrow(122,103,107,82,cyan,2.2)+aft(69,65,-36):
-      '<g opacity=".3">'+aft(74,68,15)+'</g>'+aft(74,68,-15)+
-      arrow(16,71,16,92,cyan,1.8,4)+arrow(132,68,132,45,cyan,1.8,4))+
-      label(74,136,i?"Climbing turn":"Wing rock",cyan,13)+right+signal;
+    const rock=`<g opacity=".34">${reveal?tailView(74,68,15,.39):aft(74,68,15)}</g>`+
+      (reveal?tailView(74,68,-15,.39):aft(74,68,-15))+
+      arrow(12,70,12,94,cyan,1.8)+arrow(137,68,137,43,cyan,1.8);
+    const climb=arrow(122,103,107,82,cyan,2.2)+aft(69,65,-36);
+    const action=reveal?(i?"Rock & proceed":"Rock & follow"):(i?"Climbing turn":"Wing rock");
+    return view+(!reveal&&i?climb:rock)+label(74,136,action,reveal?gold:cyan,13)+right+signal;
   },
-  vfrStatus(i,v){
+  vfrStatus(i,v,reveal){
     // All three views belong to the same flight. Treat radar service, the
     // flight plan and the aircraft’s actual position as separate evidence.
     const status=rect(149,7,147,134,bg,7,dim)+
       v.lines.map(([key,value],j)=>{
         const y=22+43*j;
-        return label(162,y,key,soft,12.2,"start")+label(283,y+20,value,j===2?gold:ink,14.5,"end")+
+        const change=reveal&&j===(i===1?0:2);
+        const updated=["Active","16:45Z","Closed"][i];
+        return label(162,y,key,soft,12.2,"start")+(change?
+          label(157,y+20,value,soft,11.6,"start")+arrow(218,y+15,228,y+15,cyan,1.4)+
+          label(287,y+20,updated,cyan,13.6,"end"):
+          label(283,y+20,value,j===2?gold:ink,14.5,"end"))+
           (j<2?line(`M158 ${y+26}H287`,navy):"");
       }).join("");
     if(i===1) return rect(4,7,139,134,"#112735",6,"#25475b")+
@@ -1558,11 +1571,17 @@ const charts = {
         line("M18 81L113 52",gold,1.5,"4 3")+aircraft(86,51,107,12))+
       status;
   },
-  waypoint(i,v) {
+  waypoint(i,v,reveal) {
     const [[,id],[,brg],[,dist]]=v.lines;
     const track=parseInt(brg);
     const violet="#ed9be9";
-    const strip=at(232,65,track-90,1,line("M-33 0H31",violet,2)+solid("M25 -5L33 0 25 5Z",violet));
+    const emphasis=(j,normal)=>reveal&&(i===j||!i)?(i?risk:cyan):normal;
+    const arrowColor=emphasis(1,violet);
+    const strip=at(232,63,track-90,1,arrow(-32,0,31,0,arrowColor,2));
+    const compare=i===3?
+      rect(122.5,24,10,17,risk+"36",2,risk)+rect(245,31,13,21,risk+"36",2,risk):
+      i===1?arrow(73,64,111,64,cyan,1.9)+arrow(111,89,73,89,risk,1.9):
+      rect(62,91,77,22,bg,4,dim)+label(100,107,"≈10 min",cyan,13);
     const river="M22 6Q18 33 37 63C62 98 85 106 13 142";
     return rect(3,5,157,138,"#112735",5,"#25475b")+
       times(5,j=>line(`M7 ${14+j*28}H156 M${18+j*30} 8V139`,"#223c4c",.7))+
@@ -1578,7 +1597,9 @@ const charts = {
       label(91,137,"≈15 NM",gold,13)+
       rect(164,5,133,138,navy,7,dim)+rect(170,11,121,126,"#080f18",4)+
       label(230,26,"GPS · BRG",soft,12)+label(230,48,id,violet,18)+
-      strip+label(230,99,brg,ink,16)+line("M179 107H282",dim)+label(230,127,dist,ink,16);
+      strip+label(230,87,brg,emphasis(1,ink),16)+line("M179 94H282",dim)+
+      label(230,reveal&&(i===2||!i)?111:122,dist,emphasis(i===1?1:2,ink),15)+
+      (reveal?compare+((i===2||!i)?label(230,132,i?"1 min":"≈10 min",i?risk:cyan,12.8):""):"");
   },
 };
 export function picture(kind, n, state, revealed=false) {

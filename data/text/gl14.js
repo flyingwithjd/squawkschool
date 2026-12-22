@@ -148,7 +148,7 @@ export const reasoning = {
   "lost/3": {
     question: "Does every turn by an interceptor mean follow?",
     why: "A slow level turn after wing rocking leads you onto the requested heading. An abrupt climbing break away from your flight path can release you.",
-    change: "A controller’s instruction appears to conflict with the interceptor’s signal. Which one do you guess they meant?",
+    change: "ATC gives you a heading that conflicts with the interceptor’s signal. What do you do while you clarify the instruction?",
     answer: "Seek immediate clarification and comply with the interceptor until positively released. Don’t guess at a conflict.",
     find: "interception signals,intercepted by military aircraft,rock wings,breakaway,7700,guard frequency",
     source: "AIM 5-6-13, 5-6-14",
