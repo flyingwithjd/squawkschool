@@ -386,19 +386,22 @@ const charts = {
       line(`M228 114V${reach(path,147)[1]+6}`,cyan,1,"3 2")+
       aircraft(54,38,86,12)+line("M57 56V67L65 72",soft,1,"3 2");
   },
-  climb(i) {
+  climb(i,_,reveal) {
     // Keep speed, the reference altitude and the terrain fixed. A five
     // degree pitch above the track is a schematic attitude in each case.
     const angle=[0,4,-4][i], y=x=>70-(x-6)*Math.tan(angle*Math.PI/180);
     return `<g transform="scale(.83333 1)">${ridges(137,24)}</g>`+times(18,j=>pine(11+j*16,137,.33+(j%4)*.1))+
       hangar(237,137,.75)+line("M0 137H300",soft)+
+      (reveal&&i?solid(`M6 70H289V${y(289)}Z`,cyan+"42"):"")+
       (i?line("M6 70H288",dim,1,"3 5"):"")+
       line(`M6 70L71 ${y(71)}M195 ${y(195)}L283 ${y(283)}`,cyan,1.8,"5 4")+
-      arrow(276,y(276),291,y(291),cyan,1.7)+aircraft(133,y(133),129,angle+5).repeat(2)+
+      arrow(276,y(276),291,y(291),cyan,1.7)+aircraft(133,y(133),129,angle+5)+
       line("M14 15H45",cyan,1.9,"5 4")+label(53,20,"Flight path",cyan,13,"start")+
       label(287,20,"78 KIAS",ink,13,"end")+
-      (i?line(`M236 70V${y(236)}`,soft,1.3)+
-        label(251,i===1?44:104,i===1?"Gain":"Loss",ink,13):"");
+      (reveal?
+        line(`M267 70V${y(267)}M261 70H273M261 ${y(267)}H273`,gold,1.75)+
+        rect(65,99,171,23,bg,4,dim)+label(150,115,["Altitude steady","Gaining height","Losing height"][i],gold,13.1):
+        i?line(`M236 70V${y(236)}`,soft,1.3)+label(251,i===1?44:104,i===1?"Gain":"Loss",ink,13):"");
   },
   balance(i,_,reveal) {
     const forward=i===0, add=i===2, a=116, b=167;
@@ -517,7 +520,7 @@ const charts = {
   },
   ramp(i,v,show) { return this.taxi(i,"ramp",show); },
   rwsl: runwayStatus,
-  conflict(i) {
+  conflict(i,_,reveal) {
     // Threshold faces the arriving aircraft. On the crossing runway the
     // solid lines face the landing roll, with dashes toward the intersection.
     const x=i?218:188;
@@ -535,7 +538,12 @@ const charts = {
         line("M188 143V94Q188 73 209 73M188 94Q188 73 167 73",gold,1.35)+
         line("M179 121H197M179 125H197",gold,1.5)+line("M179 113H197M179 117H197",gold,1.5,"3 2")+
         arrow(x,66,x,41,cyan,1.7)+label(x,28,"Entering",cyan,13))+
-      overhead(28,73,56,90)+arrow(52,73,78,73,gold,1.9)+label(28,116,"You",gold,13)+
+      (reveal?
+        rect(x-17,54,34,39,risk+"38",3,risk)+line(`M79 73H${x+15}`,risk,2.2,"4 4")+
+        line(`M${x} 73L${x-33} 117H111`,risk,1.65)+
+        rect(7,102,i?147:106,30,bg,4,dim)+label(i?80:60,122,i?"Reject landing":"Go around",gold,13):
+        label(28,116,"You",gold,13))+
+      overhead(28,73,56,90)+arrow(52,73,78,73,gold,1.9)+
       (i?arrow(x,95,x,69,cyan,1.7):"")+overhead(x,i?119:86,52)+
       label(i?267:249,134,"Traffic",cyan,12);
   },
@@ -642,7 +650,7 @@ const charts = {
       label(49,139,"Headwind",i===0?gold:soft,13)+
       label(145,139,"Downdraft",i===1?gold:soft,13)+label(246,139,"Tailwind",i===2?gold:soft,13);
   },
-  approach(i) {
+  approach(i,_,reveal) {
     // Small perspective runway with the same horizon in both states.
     const {project,surface}=shortFinal(150,48,i?116:136,69);
     const lane=(x0,z0,x1,z1,c)=>solid(`M${project(x0,z0)}L${project(x1,z0)} ${project(x1,z1)} ${project(x0,z1)}Z`,c);
@@ -658,9 +666,13 @@ const charts = {
       line(`M${project(168,4300)}L${project(168,595)}Q${project(168,500)} ${project(138,500)}L${project(50,500)}`,gold,1)+
       hangar(bx+14,by,.8)+hangar(bx+39,by,.9)+
       surface+
-      rect(10,7,280,24,bg,4)+label(19,23,"Plan 60–70",soft,12,"start")+
-      label(280,23,i?"65 KIAS · on path":"80 KIAS · high",i?cyan:risk,12.7,"end")+
-      (i?`<ellipse cx="${tx+2}" cy="${ty}" rx="29" ry="2.6" fill="#07111fbb"/>`+aircraft(tx,ty-8,61,0,false).repeat(2)+
+      rect(10,7,280,24,bg,4)+label(19,23,reveal?"Go around":"Plan 60–70",reveal?gold:soft,12.6,"start")+
+      label(280,23,reveal?i?"Runway occupied":"High · 10 kt over":i?"65 KIAS · on path":"80 KIAS · high",reveal||!i?risk:cyan,12.7,"end")+
+      (reveal&&i?`<ellipse cx="${tx}" cy="${ty-8}" rx="35" ry="15" fill="#ff97801a" stroke="${risk}" stroke-width="1.6"/>`:"")+
+      (reveal&&!i?rect(7,52,85,83,bg,5,dim)+label(50,69,"KIAS",soft,12.1)+
+        line("M18 85H36M28 85V123",dim,1.6)+line("M28 104V123",cyan,4)+dot(28,85,4,risk,bg)+
+        times(3,n=>label(57,90+n*19,80-10*n,n?cyan:risk,12.7)):"")+
+      (i?`<ellipse cx="${tx+2}" cy="${ty}" rx="29" ry="2.6" fill="#07111fbb"/>`+aircraft(tx,ty-9.1,61,0,false)+
         halo(tx-26,ty-8,11,risk)+line(`M${tx-31} ${ty-8}H91L72 91`,risk,1.4)+rect(6,88,78,23,bg,4)+label(45,104,"Traffic",risk,13):"");
   },
   fitness(i,state,show) {
@@ -1365,14 +1377,20 @@ const charts = {
       line("M8 109H292",dim)+label(13,131,reveal?(i?"Say again":"Now active"):"ATC assigned",soft,14,"start")+
       label(282,132,reveal?v.lines[active][1]:v.lines[2][1],reveal?color:i?risk:gold,19,"end");
   },
-  slipPlan(i){
+  slipPlan(i,_,reveal){
     const x=i?167:48;
     return at(0,31,0,.84,ridges(93,25))+ground()+
       times(7,j=>pine(60+j*11,118,.49+.25*Math.cos(j)))+
       hangar(266,115,.83)+rect(197,117,103,5,ink,0)+
       line("M197 109v16",cyan,1.4)+line("M12 62L220 116",cyan,1.5,"5 4")+
-      (i?line("M167 62L209 116",risk,2,"3 3"):
-        line("M49 61L142 96L220 116",gold,2))+
+      (i?(reveal?
+          line("M167 62Q215 81 254 58L276 45",gold,2.25)+arrow(264,52,276,45)+
+          rect(190,79,100,24,bg,4,dim)+label(240,95,"Go around",gold):
+          line("M167 62L209 116",risk,2,"3 3")):
+        line("M49 61L142 96L220 116",gold,2)+(reveal?
+          line("M142 96L168 59H182",cyan,1.3)+dot(142,96,3.6,cyan,bg)+
+          rect(180,47,107,24,bg,4,dim)+label(233,63,"End slip",cyan,13)+
+          line("M148 113V106M148 110H191M191 106V113",cyan,1.3):""))+
       aircraft(x,50,80,i?-3:-6)+
       rect(7,4,286,24,bg,4)+label(13,21,i?"Gusts":"Steady",soft,13,"start")+
       label(286,21,i?"Above target speed":"At target speed",i?risk:ink,13,"end")+
