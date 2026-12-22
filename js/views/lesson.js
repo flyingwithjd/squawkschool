@@ -31,16 +31,20 @@ export { mergeSections };
 const KIND = { ground: "Ground lesson", flight: "Flight lesson briefing", module: "Short lesson" };
 // The reading and its references load separately from the practice questions.
 // Supplement sections (data/text/x/<id>.js) slot in after the section named by `at` ("^" = first), else at the end.
-export function loadLesson(id) { const L0 = LESSONS[id]; if (!L0) return Promise.reject(new Error("Lesson not found."));
-  return Promise.all([import(`../../data/text/${id}.js?v=c7741bf882`), LESSON_INFO[id].textx ? import(`../../data/text/x/${id}.js?v=c7741bf882`) : null])
-    .then(([m, x]) => ({ ...L0, ...LESSON_INFO[id], ...m.default, reasoning:m.reasoning, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
+export function loadLesson(id, focus) { const L0 = LESSONS[id]; if (!L0) return Promise.reject(new Error("Lesson not found."));
+  return Promise.all([import(`../../data/text/${id}.js?v=c7741bf882`), LESSON_INFO[id].textx ? import(`../../data/text/x/${id}.js?v=c7741bf882`) : null,
+    id==="mn1"&&focus?.includes("-")?import("../viz/mnemo.js?v=c7741bf882"):null])
+    .then(([m, x, memory]) => ({ ...L0, memory, ...LESSON_INFO[id], ...m.default, reasoning:m.reasoning, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
 // Discussion follows the selected illustration, including a direct teaching link.
 export function pageCases(lesson, page, target) {
   return [].concat(page.viz||null).map((_,i)=>{
     const base=lesson.reasoning?.[page.id+(i?"/"+(i+1):"")];
-    const focus=target?.focus;
-    if (!focus || target.pane!==i || !Object.hasOwn(base?.topics||{},focus)) return base;
-    return {...base.topics[focus],focus};
+    if (!target?.focus || target.pane!==i) return base;
+    const letter=page.viz?.type==="mnemo" && /^([a-z0-9]+)-([a-z1][1-5]?)$/.exec(target.focus);
+    const focus=letter?letter[1]:target.focus;
+    if (!Object.hasOwn(base?.topics||{},focus)) return base;
+    const reason={...base.topics[focus],focus};
+    return letter&&lesson.memory ? lesson.memory.letterCase(reason,letter[2]) : reason;
   });
 }
 // Keep one instrument or aircraft on screen at a time. A second view
@@ -136,7 +140,7 @@ const views = {
   "gl16/sa": ["Next turn", "Passenger briefing"],
   "gl16/work": ["Workload", "Memory aid"]
 };
-export function lessonVisual(el, specs, key, {exampleIndex, pane, focus}={}, teaching=false) {
+export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter}={}, teaching=false) {
   // Only persist deliberate interactions. Never count previewing a diagram as reading.
   const [id, page] = key.split("/");
   const progress = !teaching && LESSONS[id] ? lessonState(id) : null;
@@ -147,8 +151,8 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus}={}, tea
     save();
   }
   specs = specs.map((spec,i) => {
-    if (focus && i===pane && ["airspace","vspeeds","pitotstatic"].includes(spec.type))
-      spec={...spec,opts:{...spec.opts,focus}};
+    if (focus && i===pane && ["airspace","vspeeds","pitotstatic","mnemo"].includes(spec.type))
+      spec={...spec,opts:{...spec.opts,focus,letter}};
     const name = spec.opts?.ramp ? "ramp" :
       spec.type === "plane3d" && spec.opts?.mode === "walk" ? "walk" : spec.type;
     if (teaching) return {...spec, opts:{...spec.opts, teaching:true, exploreOnly:true,
@@ -165,7 +169,7 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus}={}, tea
       // A detour to a source should preserve even an unscored attempt,
       // including shuffled answers. These drafts exist only in this visit.
       const drafts = visitState().drafts ||= {};
-      const draft = drafts[key + "/" + spec.type] ||= {};
+      const draft = drafts[key + "/" + spec.type + (spec.opts?.focus ? "/" + spec.opts.focus+(letter||"") : "")] ||= {};
       return {...spec, opts:{...spec.opts,draft}, onMount:root=>keepInputs(root,draft)};
     }
     return {...spec, opts:{...spec.opts, resume:saved[name], onProgress:value => update({[name]:value})}};
@@ -338,7 +342,7 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, re
 export async function prepareLesson(id, step, example, view, focus) {
   if (!LESSONS[id]) return host => host.append(h("h2", {}, "Lesson not found."));
   const [text, {PROMPTS}, guide, {ANSWERS}] = await Promise.all([
-    loadLesson(id),
+    loadLesson(id,focus),
     import("../../data/lesson-prompts.js?v=c7741bf882"),
     import("../../data/activities.js?v=c7741bf882"),
     import("../../data/lesson-answers.js?v=c7741bf882")
@@ -439,8 +443,9 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
     if (s.kind === "sec") {
       const spec = sections[s.si];
       const reasons=pageCases(L,spec,target);
-      const focus=reasons[target?.pane]?.focus || (/^[A-G]$/.test(target?.focus)?target.focus:null);
-      renderPage(sec, spec, terms, id, {...target,focus}, reasons);
+      const selected=reasons[target?.pane];
+      const focus=selected?.letter ? selected.cue[0] : selected?.focus || (/^[A-G]$/.test(target?.focus)?target.focus:null);
+      renderPage(sec, spec, terms, id, {...target,focus,letter:selected?.letter}, reasons);
       sec.classList.toggle("lead", !!(spec.viz && [].concat(spec.viz)[0].before));
       const key = id + "/" + spec.id;
       study = studyPage(sec, {key, spec, reasons, cue:prompts[key], answer:answers[key], actions:ACTIVITIES[key], opener:OPENERS[key], progress:prog});

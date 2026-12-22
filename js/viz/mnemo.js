@@ -492,12 +492,36 @@ export function isList(S) {
   return !/^[A-Z0-9][A-Z0-9 ]{1,16}$/.test(S.name);
 }
 
+const indexes=(key,token)=>{
+  const [letter,order]=token;
+  const hits=SETS[key].items.flatMap(([code],i)=>code.toLowerCase()===letter?[i]:[]);
+  return order?hits.slice(+order-1,+order):hits;
+};
+
+// Link a letter to its actual explanation and practice situation. Use the
+// same content as the list, including both meanings when a letter repeats.
+export function letterCase(reason,token) {
+  const key=reason.focus;
+  const hits=indexes(key,token);
+  if(!hits.length)return reason;
+  const {name,items}=SETS[key];
+  const ordinal=["","first ","second ","third ","fourth ","fifth "][Number(token[1]||0)];
+  const letter=items[hits[0]][0];
+  const meaning=hits.map(i=>items[i][2]).join(" ");
+  const [,answer,,change]=items[hits.at(-1)];
+  return {...reason,letter:token,focus:key+"-"+token,cue:[key,hits[0]],
+    question:hits.length>1?"What does each "+letter+" in "+name+" remind you to check?":
+      "What does the "+ordinal+letter+" in "+name+" remind you to check?",
+    why:meaning, change, answer};
+}
+
 // Practice is deliberately local. Recognizing a cue with a short list of options
 // should never advance an independently scheduled knowledge question.
 export function mount(host, opts = {}) {
-  const keys = opts.sets || [opts.set || "imsafe"];
+  const cue = opts.teaching && opts.cue;
+  const keys = cue ? [cue[0]] : opts.sets || [opts.set || "imsafe"];
   const draft = opts.draft || {};
-  let {key = keys[0], practice = false} = draft;
+  let {key = keys.includes(opts.focus) ? opts.focus : keys[0], practice = false} = draft;
   // A student can consult the list or switch aids midway through a round.
   // Remember each aid independently for this visit, including option order.
   const sessions = draft.bySet ||= {};
@@ -508,10 +532,33 @@ export function mount(host, opts = {}) {
     ({remaining, round, missed, at, retry} = session);
   }
   restore(key);
+  // A letter link can name an occurrence (“second R”) or ask about
+  // both at once. Keep each item's position in the original sequence.
+  if (opts.letter && key===opts.focus && !("lookup" in session)) {
+    const hits=indexes(key,opts.letter);
+    if(hits.length){
+      session.lookup=hits;
+      hits.forEach(i=>session.open[i]=true);
+    }
+  }
   const F = frame(host, { cls: "capin ctrl-top mnemo" });
   F.root.insertBefore(F.ctrl, F.stage);
   const wrap = h("div", { class: "mn-wrap" });
   F.stage.append(wrap);
+  if (cue) {
+    // Keep an illustrated clue beside the decision. A long list of
+    // definitions can distract from it and give away the follow-up.
+    const name=SETS[key].name;
+    const sketch=h("div",{class:"mn-cue"});
+    if(opts.letter) {
+      const hits=indexes(key,opts.letter);
+      sketch.append(h("div",{class:"mn-sequence", "aria-label":name},
+        SETS[key].items.map(([code],i)=>h(hits.includes(i)?"mark":"span",{},code))));
+    } else addMemoryScene(sketch,key,cue[1]);
+    const list=h("details",{class:"mn-shelf"},
+      h("summary",{},"Review "+name),F.ctrl,F.stage,F.explainEl);
+    F.root.prepend(sketch,list);
+  }
   const all = () => SETS[key].items.map((_, i) => i);
   const button = (label, onclick, cls = "btn") => h("button", {type:"button", class:cls, onclick}, label);
   const eyebrow = text => h("span", {class:"mn-stat"}, text);
@@ -519,13 +566,17 @@ export function mount(host, opts = {}) {
     if (keys.length === 1 && !isList(s) && s.name.length >= 4) {
       wrap.append(h("div", {class:"mn-word", "aria-hidden":"true"}, s.name));
     }
-    wrap.append(h("p", {class:"mn-ask"}, s.what + (/[.?!]$/.test(s.what) ? " " : ". ") + "Open an item to see why it matters."));
+    const match=session.lookup;
+    wrap.append(h("p", {class:"mn-ask"}, match?s.what:
+      s.what + (/[.?!]$/.test(s.what) ? " " : ". ") + "Open an item to see why it matters."));
     const ol = h("ol", {class:"mn-list"});
     for (const [index, [letter, item, why]] of s.items.entries()) {
+      if(match&&!match.includes(index))continue;
       const summary = h("summary", {},
         h("span", {class:"mn-k"}, letter),
         h("span", {class:"mn-t"}, item));
       const details=h("details", {class:"mn-item"}, summary, h("p", {class:"mn-w"}, why));
+      if(match)details.querySelector(".mn-t").prepend(eyebrow("Item "+(index+1)+" of "+s.items.length));
       const active=key, opened=session.open;
       if (opened[index]) {
         details.open=true;
@@ -538,6 +589,14 @@ export function mount(host, opts = {}) {
       ol.append(h("li", {}, details));
     }
     wrap.append(ol);
+    if(match){
+      wrap.append(button("Show all "+s.items.length+" items",()=>{
+        session.lookup=null;
+        draw();
+        revealInPlace(wrap.querySelectorAll("summary")[match[0]]);
+      }));
+      return;
+    }
     const action = !round ? "Try 3 situations" : at < round.length ? "Resume practice" : "Review results";
     wrap.append(button(action, () => {
       mode.set("practice");

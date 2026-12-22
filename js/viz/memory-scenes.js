@@ -294,5 +294,12 @@ export function addMemoryScene(host,key,index){
   if(!scene||host.querySelector(".mn-scene"))return;
   const wrap=h("div",{class:"mn-scene","aria-hidden":"true"});
   wrap.innerHTML=`<svg viewBox="0 0 300 100" focusable="false">${scene}</svg>`;
-  host.querySelector("p").before(wrap);
+  const copy=host.querySelector("p");
+  if(copy)copy.before(wrap);
+  else {
+    wrap.removeAttribute("aria-hidden");
+    wrap.setAttribute("role","img");
+    wrap.setAttribute("aria-label",Array.from(wrap.querySelectorAll("text"),el=>el.textContent).join(" · "));
+    host.append(wrap);
+  }
 }

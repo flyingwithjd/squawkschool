@@ -7,7 +7,7 @@ import { h } from "../core/util.js?v=c7741bf882";
 import { LESSONS } from "../../data/catalog.js?v=c7741bf882";
 
 export async function prepareTeaching(id,sid,tab,focus) {
-  const lesson=Object.hasOwn(LESSONS,id)?await loadLesson(id):null;
+  const lesson=Object.hasOwn(LESSONS,id)?await loadLesson(id,focus):null;
   const page=lesson?.sections.find(s=>s.id===sid);
   const index=Number(tab||1)-1;
   const cases=page && pageCases(lesson,page,{pane:index,focus});
@@ -29,7 +29,14 @@ export async function prepareTeaching(id,sid,tab,focus) {
     host.append(root);
     if (page.viz) {
       root.append(view);
-      lessonVisual(view,[].concat(page.viz),key,{pane:index,focus},true);
+      const panels=[].concat(page.viz).map((spec,i)=>{
+        const cue=cases[i].cue;
+        if(spec.type!=="mnemo"||!cue)return spec;
+        // Match the sketch and the list to the question, even when the first
+        // memory aid on this page covers a different part of the flight.
+        return {...spec,opts:{...spec.opts,cue}};
+      });
+      lessonVisual(view,panels,key,{pane:index,focus,letter:cases[index].letter},true);
     }
     const point=(title,answer)=>h("details",{class:"teach-reveal"},h("summary",{},title),h("p",{},answer));
     const prompts=h("section",{class:"teach-prompts","aria-label":"Discussion"});

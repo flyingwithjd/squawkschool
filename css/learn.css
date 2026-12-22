@@ -2916,6 +2916,17 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .teaching .page-visual > [data-viz] > :first-child, .teaching .switch-lesson-view { margin-top:0; }
 .teaching:not(.revealed) :is(.vs-notes, .pitot-lesson .explain) { display:none; }
 .teaching h1 { display:grid; margin:0 0 18px; font:740 clamp(24px,3vw,38px)/1.2 var(--sans); text-wrap:pretty; letter-spacing:-.03em; max-width:45ch; }
+.teaching .mn-cue { padding:clamp(6px,2vw,18px); background:#0b131f; }
+.teaching .mn-cue .mn-scene { width:min(100%,470px); margin:0 auto; border:0; border-radius:0; }
+.mn-list .mn-t .mn-stat { display:block; margin-bottom:4px; }
+.mn-sequence { display:flex; align-items:center; justify-content:center; padding:20px 0; font:650 clamp(16px,4.8vw,34px)/1.5 var(--mono); color:var(--ink2); }
+.mn-sequence > * { display:inline-block; text-align:center; width:1.35em; }
+.mn-sequence mark { border-radius:4px; background:var(--gold); color:#171009; }
+@media (max-width:380px) { .mn-sequence > * { width:1.12em; } }
+.mn-shelf { border-top:1px solid var(--line); }
+.mn-shelf > summary { cursor:pointer; color:var(--ink2); font:550 16px/1.45 var(--sans); padding:13px 16px; }
+.mn-shelf > summary::marker { color:var(--acc); }
+.mn-shelf > summary:hover { color:var(--ink); }
 .teach-prompts { margin:16px 0 12px; }
 .teach-reveal summary { font:600 17px/1.4 var(--sans); cursor:pointer; color:var(--gold); padding:14px 0; }
 .teach-reveal summary::marker { color:var(--acc); }

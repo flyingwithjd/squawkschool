@@ -273,7 +273,12 @@ function p3(i){
   const strip=c=>box(-7,-39,14,78,navy,c,1)+
     many(6,n=>line(0,-32+n*11,0,-26+n*11,c,1.2))+
     many(4,j=>[-1,1].map(k=>line(-4.5+3*j,34*k,-4.5+3*j,37*k,c,.9)).join(""));
-  return group(strip(a),54,45,90)+group(strip(b),61,49)+
+  // The sock trails north from its wide end. The arrows use the same
+  // wind and runway orientation in both steps of the exercise.
+  const wind=dot(91,88,5,navy,steel,1)+dot(91,88,1.7,gold)+
+    path("M91 88L86 82H96ZM86 82L89 59H93L96 82Z",gold,1.1,"#c16e2f")+
+    path("M86.4 78L87 73H95L95.6 78ZM88 68L88.5 63H93.5L94 68Z",ink,.6,ink);
+  return wind+group(strip(a),54,45,90)+group(strip(b),61,49)+
     many(3,k=>arrow(13+k*10,86,13+k*10,62,blue,1.5,6))+
     (i?arrow(61,4,61,25,gold,2,6)+arrow(61,60,61,82,gold,2,6)+note("Runway 18","Wind on the nose"):
       arrow(10,45,41,45,gold,2,6)+arrow(68,45,101,45,gold,2,6)+note("Runway 9","Wind from right"));

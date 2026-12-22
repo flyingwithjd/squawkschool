@@ -169,6 +169,8 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
   // A short lead makes the exercise intelligible at a glance. Retain the
   // complete original passage in the reading, including worked examples.
   const [reason]=reasons;
+  if(reason?.letter)actions=null;
+  else if(reason?.task)actions=[reason.task];
   const questions=[];
   // The first activity already leads with a hands-on question. Let the
   // load-path question introduce the reading that follows it.

@@ -142,7 +142,7 @@ export function searchCourse(q, ids, texts = ready) {
   const out = [], figures = [];
   const nearby = topic.length||named ? null : [];
   const canonical=entry?normalizeQuery(entry.term):"";
-  const rank=discussions?.(query,canonical);
+  const rank=discussions?.(query,canonical,normalize(q));
   if(rank===null&&!named&&!topic.length&&tokens.length>1)return [];
   for (const id of ids) {
     const L = LESSONS[id];

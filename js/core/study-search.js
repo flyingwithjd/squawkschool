@@ -97,6 +97,39 @@ function concepts(text) {
 }
 const distinct = a=>[...new Set(a)];
 
+// Preserve individual letters before the ordinary word matching strips out
+// articles such as the A in PAVE. Repeated letters are distinct checks.
+const ordinals = ["first","second","third","fourth","fifth","last"];
+function memoryWords(raw) {
+  return raw.replace(/\b(?:a )?tomato flames?\b/g,"atomatoflames")
+    .replace(/\b(?:five|5) cs\b/g,"5cs").replace(/\bthree ps\b/g,"3p")
+    .replace(/\b(?:the mnemonic|letter|the|reminder)\b/g,"").trim().split(/\s+/);
+}
+function letterLookup(words,aid) {
+  const at=words.indexOf(aid);
+  if(at<0)return;
+  // “second R in ARROW”, “ARROW second R”, “in ARROW, what does the O mean?”
+  let pos,order="";
+  if(at>=2&&["in","of","from"].includes(words[at-1])&&/^[a-z1]$/.test(words[at-2])){
+    pos=at-2;
+    if(ordinals.includes(words[pos-1]))order=words[pos-1];
+  } else {
+    pos=at+1;
+    if(words[pos]==="what")pos++;
+    if(words[pos]==="does"||words[pos]==="is")pos++;
+    if(ordinals.includes(words[pos]))order=words[pos++];
+    if(words[pos+1]&&!/^(?:stand|stands|mean|means|reminds|remind|represent|represents|for|ask|asks)$/.test(words[pos+1]))return;
+  }
+  const letter=words[pos];
+  if(!/^[a-z1]$/.test(letter))return;
+  const letters=aid==="3p"?"ppp":aid==="5cs"?"ccccc":aid;
+  const count=letters.split(letter).length-1;
+  const num=order==="last"?count:ordinals.indexOf(order)+1;
+  if(!count||num>count)return;
+  return {suffix:letter+(num||""),title:(order?order[0].toUpperCase()+order.slice(1)+" ":"")+
+    letter.toUpperCase()+" in "+(aid==="5cs"?"5 Cs":aid.toUpperCase())};
+}
+
 // A question can mention an environment, an action and a result. Reward
 // nearby word pairs as well as an exact topic, so e.g. "landing light"
 // outranks two independent mentions of "landing" and "light". Saturate
@@ -138,7 +171,11 @@ export function compileDiscussions(rows,pages,lessons,topics,normalize) {
     const words=new Set(tokens.flat());
     const keys=tokens.map(tokens=>tokens.join(" ")).filter(Boolean);
     if(!byPage.has(page))byPage.set(page,[]);
-    byPage.get(page).push({path,question,text,tags,keys,words,focused:path.split("/").length===4,prompt:new Set(concepts(text))});
+    const focused=path.split("/").length===4;
+    // A focused MN1 topic lists its name first. Plain words such as
+    // “flaps” need a letter question before we can infer a memory aid.
+    const aid=id==="mn1"&&focused?tags[0].replace(/ /g,""):"";
+    byPage.get(page).push({path,question,text,tags,keys,words,focused,aid,prompt:new Set(concepts(text))});
   }
   const documents=new Map();
   for(const {sections} of Object.values(lessons))for(const {page,words,description,title,line} of sections) {
@@ -159,11 +196,12 @@ export function compileDiscussions(rows,pages,lessons,topics,normalize) {
   // Rarer words (“pitot”) carry more weight than terms on nearly every
   // page (“flight”). Scores affect ordering only, never a student’s record.
   const importance=new Map([...population].map(([k,n])=>[k,1+Math.log((documents.size+1)/(n+1))]));
-  return (query,canonical)=>{
+  return (query,canonical,raw=query)=>{
     const phrase=concepts(query), normalized=phrase.join(" "), words=distinct(phrase);
     if(!words.length)return null;
     const tokens=words.map(word=>[word,importance.get(word)||4]);
     const total=tokens.reduce((sum,[,w])=>sum+w,0)||1;
+    const memory=raw.length<500&&/\b[a-z1]\b/.test(raw)?memoryWords(raw):null;
     const suggest=words.length>=2 && query.includes(" ") && query.length<500;
     return (page,figures,nearby)=>{
       const doc=documents.get(page);
@@ -181,8 +219,19 @@ export function compileDiscussions(rows,pages,lessons,topics,normalize) {
       let related;
       for(const d of doc.diagrams){
         let rank;
+        if(d.aid&&memory){
+          const item=letterLookup(memory,d.aid);
+          if(item){
+            const [, ,tab,set]=d.path.split("/");
+            figures.push({k:"Letter",href:"#/lesson/"+page+"/view/"+tab+"/"+set+"-"+item.suffix,
+              t:item.title,s:doc.line,w:.12});
+            rank=1.6;
+          }
+        }
         if(d.text===query)rank=.65;
         else if(d.tags.includes(query))rank=d.focused ? .75 : .85;
+        else if(d.aid && /^(atomatoflames|nwkraft|av1ate|cigars|gumps|tvmdc|imsafe|abcde|5cs|3p)$/.test(d.aid) &&
+          words.includes(d.aid))rank=1.6;
         else if(normalized&&d.keys.includes(normalized))rank=1.1;
         else if(canonical&&d.tags.includes(canonical))rank=1.5;
         else if(words.length>=2) {
