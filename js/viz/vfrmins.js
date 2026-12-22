@@ -44,8 +44,8 @@ export function mount(host){
     const clear=k==="B" || low&&!night;
     const vis=high?5:k==="G"&&!night?1:3;
     const visibility=label(13,248,"Flight visibility",ink,"start",16)+
-      many(5,i=>box(193+i*18,237,14,11,i<vis?gold:"#223449",i<vis?gold:edge,2))+
-      label(346,249,vis+" SM",gold,"end",19);
+      many(5,i=>box(190+i*12,237,9,11,i<vis?gold:"#223449",i<vis?gold:edge,2))+
+      label(348,249,"Min "+vis+" SM",gold,"end",17);
     const lower=high?"1,000":"500", horiz=high?"1 SM":"2,000 ft";
     const title=`Class ${k} · ${vis} SM${clear?" and clear of clouds":""}`;
     let text=clear?"Keep the airplane clear of every cloud. No fixed distance is specified in this row.":

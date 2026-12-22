@@ -218,7 +218,7 @@ export const ACTIVITIES = {
   "gl10/sua": ["Compare R and A. Which has blue hatching? Find another area with that same color.", "Plan to cross at 1630Z. Check with Center, then try a different altitude or time."],
   "gl10/rules": ["Step the course across 180°. Choose a cruising altitude and compare the heading with the course.", "Compare flying under Bravo with flying under Charlie. Then hold 10,000 ft and raise the terrain."],
   // GL11 · Regulations
-  "gl11/pic": ["Compare ATC priority with a rule deviation. Change the request. Which report has a 48-hour clock?"],
+  "gl11/pic": ["The annual is current. Compare the control check with a binding elevator and with free travel. Then change the AD status. Which concerns remain?", "Compare ATC priority with a rule deviation. Change the request. Which report has a 48-hour clock?"],
   "gl11/inop": ["Pick a failed item and a flight. Choose Unsure when the evidence runs out.", "The left position light has failed. Change when the airplane will be parked. What changes at 19:30?"],
   "gl11/ntsb": ["Compare the two fire reports. Which duty stays the same when the damage changes?", "Set the hangar repair to exactly $25,000. What happens if the wing spar needs replacement?"],
   "gl11/asrs": ["Move the filing date past day ten. Would a prompt report fix a deliberate violation?", "Compare the reports after a near miss. What changes if the wingtips touched?"],
@@ -504,7 +504,7 @@ export const OPENERS = {
   "gl10/wx": "Look at how the requirements for visibility and cloud clearance vary with altitude.",
   "gl10/sua": "Two chart boundaries look similar. How would you check which restrictions apply?",
   "gl10/rules": "The nose points one way, your course runs another. Which one sets the cruising altitude?",
-  "gl11/pic": "The flight ended safely. Does using emergency authority automatically start a 48-hour clock?",
+  "gl11/pic": "Yesterday the annual was signed off. What can you learn only by checking the airplane today?",
   "gl11/inop": "Something on the airplane doesn’t work. Can this particular flight still go ahead?",
   "gl11/ntsb": "Which facts about an event determine who must be notified and when?",
   "gl11/asrs": "Consider a voluntary safety report. What difference do timing and circumstances make?",

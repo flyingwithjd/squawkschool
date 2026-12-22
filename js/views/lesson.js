@@ -75,6 +75,7 @@ const views = {
   "fl4/exec": ["Power effects", "Fly the flow"],
   "wx4/da": ["Three heights", "Same airspeed"],
   "wx4/eff": ["Takeoff", "Ridge clearance"],
+  "gl11/pic": ["Before flight", "After an emergency"],
   "gl7/circ": ["Wind flow", "Pressure"],
   "gl7/press": ["Station plot", "Wind barb"],
   "gl7/ts": ["Life cycle", "Wing icing"],

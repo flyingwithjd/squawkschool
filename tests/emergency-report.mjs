@@ -13,7 +13,7 @@ for(const pr of [true,false]){
   }
 }
 if(process.env.BROWSER)await diagramTest(async({open,fit,press})=>{
-  const host=await open("gl11/pic",".pic-report");
+  const host=await open("gl11/pic/view/2",".pic-report");
   const choice=(n,key)=>host.locator(".chips").nth(n).locator('[data-v="'+key+'"]');
   for(const pr of [1,0])for(const req of [0,1]){
     await press(choice(0,pr));

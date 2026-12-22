@@ -26,7 +26,7 @@ await diagramTest(async({open,p,press,fit})=>{
     for(const v of options)await set(v);
     for(const [t,vis,rule] of [["d",day,a],["n",night,b]]){
       await set(t);
-      assert.deepEqual(await f.locator("svg text").allTextContents(),[...marks[rule],"Flight visibility",vis+" SM"]);
+      assert.deepEqual(await f.locator("svg text").allTextContents(),[...marks[rule],"Flight visibility","Min "+vis+" SM"]);
       assert.equal(await f.locator('[data-v="up"]').isVisible(),k==="G");
       assert.equal(await f.locator('[data-v="upper"]').isVisible(),k==="E"||options.includes("up"));
       assert.match(await f.locator(".assumptions").innerText(),t==="n"?/5 SM at night/:/3 SM by day/);

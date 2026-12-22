@@ -28,12 +28,12 @@ export default {
       kdr: { k: "Rules, operating guidance and testing standards answer different questions.", d: "Find the weather minima for your airspace in §91.155. Read the headings above the row.", r: "An old text or a paragraph read in isolation can change the answer.", codes: ["PA.I.A.K1", "PA.I.A.K2"] } },
     { id: "pic", label: "PIC and the airplane · 14 CFR 91.3, 91.7, 91.9", title: "Pilot in command responsibilities",
       first: {more:"Responsibility before and during flight",text:`The annual was signed off yesterday. Today the elevator sticks during your control check. Would you take off?</p><p><strong>Stop and get the problem evaluated.</strong> The inspection tells you about the airplane then. The [[pilot in command|PIC]] has to decide whether it’s safe now. That responsibility continues in the air, including when you need to act immediately in an emergency. <span class="src">14 CFR 91.3, 91.7</span>`},
-      body: `<p><strong>Airworthy has two parts.</strong> Does this aircraft conform to its approved type design, including approved changes? Is it in condition for safe operation? A current inspection record cannot cancel out a fresh fuel leak. A smooth engine run cannot tell you that a required inspection is current. <span class="src">14 CFR 3.5, 91.7</span></p>
+      body: `<p><strong>Airworthy has two parts.</strong> Does this aircraft conform to its approved type design, including approved changes? Is it in condition for safe operation? The annual inspection can be current and the elevator can still bind. Check the records for each applicable [[airworthiness directive|AD]] too. A smooth engine run cannot tell you that a required inspection is current. <span class="src">14 CFR 3.5, 91.7</span></p>
 <p>The owner or operator is responsible for maintaining airworthiness. As [[PIC]], you have final authority and responsibility for the operation. Check the airplane and its records. Follow the applicable approved flight manual, supplements, markings and placards. If a mechanical, electrical or structural problem makes the aircraft unairworthy in flight, discontinue the flight safely. <span class="src">14 CFR 91.3, 91.7, 91.9, 91.403</span></p>
 <h3>Emergency authority</h3>
 <p><strong>In the air.</strong> If an in-flight emergency requires immediate action, the PIC can deviate from a Part 91 rule only as far as the emergency requires. If you depart from an ATC clearance or instruction, tell ATC as soon as possible and obtain an amended clearance as appropriate. <span class="src">14 CFR 91.3(b), 91.123(c) · AIM 4-4-10</span></p>
 <p><strong>Afterward.</strong> Match the event to the request. A deviation from a Part 91 rule calls for a written report if the FAA requests it. If ATC gave emergency priority without a rule deviation, the 48-hour report to that facility’s manager is due only if ATC requests it. A separate <a href="#/lesson/gl11/ntsb">NTSB notification</a> may be required immediately. <span class="src">14 CFR 91.3(c), 91.123(d) · 49 CFR 830.5</span></p>`,
-      viz: {type:"emergency-report"},
+      viz: [{type:"pic-condition"},{type:"emergency-report"}],
       kdr: { k: "PIC authority and responsibility; airworthiness.", d: "Decide go/no-go on the airplane's condition.", r: "Assuming the maintenance shop has made the decision for you.", codes: ["PA.I.B.K1e", "PA.II.A.K2"] } },
     { id: "inop", label: "Inoperative equipment · 14 CFR 91.213", title: "Flying with inoperative equipment",
       first: { more:"Equipment lists and deferred repairs", text:`You find a failed position light before a day VFR trip. Does daylight settle it? You need the exact airplane, the planned operation and the time you’ll finish.</p><p>An approved minimum equipment list ([[MEL]]) with its authorization gives aircraft-specific conditions. Our small piston trainer has no approved MEL. Use §91.213(d) and stop at any requirement you cannot rule out. <span class="src">14 CFR 91.213</span>` },
@@ -282,8 +282,16 @@ export const reasoning = {
     why: "The signature records what was found during the inspection. It can’t tell you about damage since then. The owner or operator maintains the airplane. The pilot in command has to judge its condition for this flight.",
     change: "The airplane flies normally. There is no evidence of compliance with an applicable directive that was due yesterday. Does normal handling settle it?",
     answer: "No. Check the actual directive and compliance records before flight. Normal handling alone cannot establish conformity or satisfy a required action.",
-    find: "PIC responsibility, emergency authority, written report, 48 hours, airworthiness, current annual",
-    source: "14 CFR 3.5, 91.3, 91.7, 91.403",
+    find: "PIC responsibility, airworthy,airworthiness,current annual,stuck elevator,binding controls,control check,AD overdue",
+    source: "14 CFR 3.5, 39.7, 91.3, 91.7, 91.403 · AFH 2",
+  },
+  "pic/2": {
+    question: "The tower moved other traffic so you could land first. Does that automatically start a 48-hour reporting clock?",
+    why: "For emergency priority without a rule deviation, a detailed report is due if ATC requests it. Send it to the manager of the facility that gave you priority. The 48 hours run from the emergency, even if the request comes later.",
+    change: "This time immediate action required an emergency deviation from a Part 91 rule. What if the FAA asks for a written report?",
+    answer: "Provide the written report under §91.3(c). That rule has no automatic 48-hour deadline. If you deviate from an ATC clearance or instruction, you also need to tell ATC as soon as possible.",
+    find: "emergency authority,ATC emergency priority,emergency deviation,written report,48 hours,deviation from a clearance,91.123",
+    source: "14 CFR 91.3, 91.123",
   },
   "inop": {
     question: "Why can a broken item matter even when the day VFR rule says nothing about it?",
