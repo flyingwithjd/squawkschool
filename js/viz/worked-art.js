@@ -785,19 +785,32 @@ const charts = {
     return paint+guide+course+taxiTrainer(i?263:37,124,48,i?-90:90)+
       label(150,138,i?"Landing on 27":"Landing on 9",pale,13.2);
   },
-  battery(i,v) {
+  battery(i,v,show) {
     const {rpm,volts,amps,alternator:source}=v, low=volts<24.5;
     const panel="#080f17", supply=source?cyan:dim, wire=amps<0?gold:cyan;
     const reading=(y,t,n,c)=>label(16,y,t,soft,12,"start")+label(125,y,n,c,14,"end");
-    // Main battery polarity and the direction on its branch must agree.
-    // This is a functional diagram, without the separate standby circuit.
-    return rect(7,7,127,134,navy,7,dim)+rect(10,10,121,99,panel,5)+
+    // Keep the observed readings fixed when the student reveals the cause.
+    const meters=rect(7,7,127,134,navy,7,dim)+rect(10,10,121,99,panel,5)+
       reading(30,"RPM",rpm.toLocaleString("en-US"),ink)+
       line("M16 41H126M16 75H126",dim,.8)+
       reading(63,"M BUS",volts.toFixed(1)+" V",low?risk:ink)+
       reading(96,"M BATT",(amps>0?"+":"−")+Math.abs(amps)+" A",amps<0?gold:ink)+
       rect(13,114,115,21,low?"#622d29":bg,3,low?risk:dim)+
-      label(70,129,low?"LOW VOLTS":"",ink,13)+
+      label(70,129,low?"LOW VOLTS":"",ink,13);
+    if(!show){
+      const signal=times(36,j=>{
+        const h=1+Math.abs(Math.sin(j*.8)*Math.cos(j*.29))*9;
+        return line(`M${167+3*j} ${89-h}v${h*2}`,cyan,1.35);
+      });
+      return meters+rect(149,7,144,134,"#182636",7,dim)+rect(157,15,128,92,panel,3,dim)+
+        label(169,35,"COM 1",soft,13,"start")+rect(244,19,32,21,"#122c30",3)+label(260,34,"RX",cyan,13)+
+        label(221,65,"124.600",ink,22)+line("M166 89H276",dim)+signal+
+        times(2,j=>at(168+108*j,124,0,1,dot(0,0,11,panel,dim)+dot(0,0,7,navy,soft)+line("M0 1V-7",ink,1.2)))+
+        label(222,129,"Audio",soft,12.8);
+    }
+    // Main battery polarity and the direction on its branch must agree.
+    // This schematic omits the separate standby circuit.
+    return meters+rect(13,79,115,26,wire+"12",3,wire)+
       at(179,35,0,1,dot(0,0,27,panel,supply)+dot(0,0,23,navy,supply)+
         times(12,j=>at(0,0,j*30,1,line("M0 -21V-17",supply,2.4)))+
         rect(-18,-10,36,20,panel,3)+label(0,5,"ALT",source?ink:soft,13))+

@@ -14,10 +14,12 @@ const record = (label,head,lines,cue,ask,why,afterAlt) =>
 
 // One set of readings drives both the illustration and its text alternative.
 // Main bus and main battery only. Currents and voltages are examples.
-const chargeCase=(name,rpm,volts,amps,alternator,cue,ask,why)=>({
-  ...scene(name, `${rpm} RPM. Main bus ${volts.toFixed(1)} volts. ${volts<24.5?"LOW VOLTS. ":""}Main battery ${amps<0?"discharging":"charging"} at ${Math.abs(amps)} amps. ${alternator?(amps<0?"Alternator and battery share the load":"Alternator powering the radio and charging the battery"):"Alternator offline"}. COM 1 is powered.`,cue,ask,why),
-  rpm,volts,amps,alternator
-});
+const chargeCase=(name,rpm,volts,amps,alternator,cue,ask,why)=>{
+  const shown=`${rpm} RPM. Main bus ${volts.toFixed(1)} volts. ${volts<24.5?"LOW VOLTS. ":""}Main battery ${amps<0?"minus":"plus"} ${Math.abs(amps)} amps. COM 1 is receiving.`;
+  const flow=alternator?(amps<0?"The alternator and battery share the load.":"The alternator supplies the radio and recharges the battery."):"The alternator is offline in this example.";
+  const detail=`${shown} The main battery is ${amps<0?"discharging":"charging"}. ${flow}`;
+  return {...scene(name,shown,cue,ask,why,detail),rpm,volts,amps,alternator};
+};
 
 // The 172S normal-static example uses Figure 5-1, flaps up. Hold
 // indicated speed fixed so the effects of density and wind stay separate.
@@ -356,9 +358,9 @@ export const CASES = {
       source:["172SIM · §7","https://www.flykentucky.com/wp-content/uploads/2023/10/Cessna-172S-POH.pdf#page=180"]}),
   "em2/chg": example("What is powering the radio?", "battery", ["172SPHBUS · §3","https://www.mfu-pilotenclub.at/wp-content/uploads/2026/01/dcl-poh.pdf#page=99"],
     chargeCase("Cruise",2350,24.1,-14,false,
-      "In cruise the radio still works. In this example the alternator has stopped supplying power. Compare the main bus voltage with the direction of battery current.",
-      "What shows the battery is carrying the load?",
-      "The minus sign means current is leaving the battery. LOW VOLTS at cruise power and a continuing discharge need attention now. Keep flying, use the correct checklist, communicate and plan a landing while you still have power."),
+      "In cruise you hear ATC clearly, but LOW VOLTS has come on. Check the main bus voltage and battery current.",
+      "Which reading tells you the battery is supplying power?",
+      "The minus sign means current is leaving the battery. In this example the alternator has stopped supplying power. A discharge alone can’t tell you why. LOW VOLTS and continuing discharge in cruise need attention now. Keep flying, use the correct checklist, communicate and plan a landing while you still have power."),
     chargeCase("Later",2350,24.3,-8,false,
       "Same flight. You have reduced electrical load as directed. The voltage came up a little. The radio is still working.",
       "Did the charging system recover? How much radio time is left?",
