@@ -95,7 +95,7 @@ function route(restricted){
       many(20,j=>line(177+6*j,46+j%4*4,172+6*j,61+j%4*4,"#99bbd177"));
   }
   return art+line(80,49,286,49,shadow,4)+line(80,49,286,49,gold,1.8,"5 4")+
-    runwayIcon(285,49,25,ink,10)+runwayIcon(24,49,86,blue,9)+overhead(57,49,59,90).repeat(3);
+    runwayIcon(285,49,25,ink,10)+runwayIcon(24,49,86,blue,9)+overhead(57,49,59,90);
 }
 function rough(){
   return ramp(65)+hangar(273,65,1.35)+

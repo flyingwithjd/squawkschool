@@ -31,6 +31,6 @@ export function routeOptions(i){
         runwayIcon(x,y,angle,c,10)+tag(tx,ty,width,name,c);
     }).join("");
   return terrain+route+dot(274,84,10,shadow,red,1.4)+path("M267 77L281 91M267 91L281 77",red,2)+
-    tag(261,108,65,"Closed",red)+dot(...here,18,shadow,steel)+overhead(...here,30,84).repeat(2)+
+    tag(261,108,65,"Closed",red)+dot(...here,18,shadow,steel)+overhead(...here,30,84)+
     tag(151,130,48,"You",ink);
 }

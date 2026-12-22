@@ -86,7 +86,7 @@ function distracted(next){
     many(4,j=>path(`M59 ${33+j*3}h5M230 ${33+j*3}h5`,ink,1))+
     path("M81 30V18H197V30M126 18V30",steel,2.25)+
     path("M44 51Q33 51 33 71T55 91H207",edge,1.6)+
-    line(52,91,246,91,gold,1.55,"5 5")+overhead(136,90,73,90).repeat(2)+
+    line(52,91,246,91,gold,1.55,"5 5")+overhead(136,90,73,90)+
     checklist(301,62,.93)+ribbon("Now on downwind","Next approach");
 }
 
@@ -99,7 +99,7 @@ function escape(next){
     (next?path("M190 53C202 3 104 17 66 51",blue,1.7)+path("M70 42L65 52 76 51",blue,1.6)+
       line(202,62,252,29,steel,1.4,"3 5")+line(202,62,252,95,steel,1.4,"3 5"):
       label(18,24,"Clear",blue,"start",15))+
-    overhead(178,63,65,90).repeat(2)+
+    overhead(178,63,65,90)+
     ribbon(next?"Still in clear air":"Alternate behind",next?"Time to choose":"Closing in");
 }
 

@@ -56,7 +56,7 @@ function crosswind(aligned){
     many(2,j=>line(110+j*4,42,110+j*4,58,gold,1.5)+
       line(118+j*4,42,118+j*4,58,gold,1.5,"2 2"));
   const wind=group(arrow(0,-75,0,-25,blue,2.65)+line(-7,-76,-7,-51,blue,1.6)+line(7,-76,7,-51,blue,1.6),x,81,hdg);
-  return map+dot(x,81,37,"#0e1a2ccc",edge)+overhead(x,81,92).repeat(2)+wind+
+  return map+dot(x,81,37,"#0e1a2ccc",edge)+overhead(x,81,92)+wind+
     label(280,28,aligned?"Headwind":"60° off",ink,"middle",15)+
     label(280,55,aligned?"10 G20 kt":"15 G25 kt",blue,"middle",16)+
     caption(aligned?"New runway":"Limit · 10 kt",aligned?"Half the spread":"Demo · 15 kt");
@@ -66,7 +66,7 @@ export function hover(){
   return box(0,0,360,156,"#122a35")+
     box(0,105,360,31,"#1b3044",edge,0)+
     line(0,120,360,120,gold,1.4)+many(11,k=>dot(8+k*34,139,1.2,blue)+dot(8+k*34,102,1.2,blue))+
-    overhead(70,120,68,90).repeat(2)+label(15,28,"Low hover",ink,"start",16)+
+    overhead(70,120,68,90)+label(15,28,"Low hover",ink,"start",16)+
     group(path("M-60 -6V6L-45 3 -21 1Q-3 13 12 10C27 7 27 -7 12 -10Q-6 -14 -21 -1L-45 -3Z",metal,1.5,"#1f3a50")+
       path("M11 -10Q3 0 11 10M11 0H22M-14 -16H16M-14 16H16M-10 -15V15M6 -15V15",metal,1.2)+
       dot(0,0,42,"#82b4d81a",steel)+dot(0,0,37,"none",edge)+

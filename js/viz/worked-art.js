@@ -933,7 +933,7 @@ const charts = {
       label(58,20,gs+" kt GS",ink,14)+
       line(`M${x} 74H${ahead}`,gold,2.1)+
       times(2*projected-1,k=>line(`M${x+40*(k+1)} 70v8`,gold,1.4))+
-      overhead(x,74,60,90).repeat(2)+
+      overhead(x,74,60,90)+
       dot(ahead,74,7,bg,gold,2)+dot(ahead,74,2.2,gold)+
       rect(ahead-45,35,58,23,bg,4,dim)+label(ahead-16,51,"+1 min",gold,13)+
       line(`M${ahead} 58V66`,gold,1.4)+
@@ -1076,7 +1076,7 @@ const charts = {
       [18,130].map(y=>dot(133,y,7,bg,ink,1.3)+dot(133,y,2.3,ink)).join("")+
       dot(x,74,22,"#0a1624e8")+
       (i?arrow(x,74,x-50*Math.sin(-head*Math.PI/180),25,ink,1.25):"")+
-      overhead(x,74,71,head).repeat(2)+
+      overhead(x,74,71,head)+
       rect(188,111,98,25,bg,5)+label(237,128,i===1?"Drift →":"On line",pale,13);
   },
   base(i) {
@@ -1102,7 +1102,7 @@ const charts = {
       label(42,136,"Base →",pale,13)+
       label(123,31,"Final",ink,13)+arrow(149,27,166,27,soft,1.4)+
       (i?label(248,32,i===1?"Overshoot":"On line",color,12.7):"")+
-      overhead(78,114,60,90).repeat(2);
+      overhead(78,114,60,90);
   },
   tempo(i) {
     // UTC, one continuous scale across midnight. Hatching denotes a
@@ -1372,8 +1372,8 @@ const charts = {
         times(4,j=>line(`M196 ${104+j*4}h6M274 ${104+j*4}h6`,ink,1.6))+
         (show?rect(10,110,104,29,bg,5,dim)+label(62,130,"Notify ATC",gold,14)+
           times(3,j=>at(147,69,-14,1+j*.38,line("M0 -10Q12 0 0 10",gold,1.5)))+
-          overhead(127,90,52,143).repeat(2):
-          rect(11,92,97,24,bg,4)+label(60,109,"Diversion",gold,13.5)+overhead(101,52,57,130).repeat(2));
+          overhead(127,90,52,143):
+          rect(11,92,97,24,bg,4)+label(60,109,"Diversion",gold,13.5)+overhead(101,52,57,130));
     }
     return rect(8,9,284,130,bg,7,dim)+
       line("M19 122H129M139 20V128",dim,1)+hangar(33,121,.8)+hangar(106,121,1.04)+
@@ -1457,7 +1457,7 @@ const charts = {
       return rect(X,5,131,138,bg,6,dim)+label(X+65,24,j?"Mill Field":"Lake Field",ink,13)+
         rect(X+14,y-9,103,18,"#2b4056",1,soft)+
         line(`M${X+38} ${y}h67`,ink,1.2,"5 3")+label(X+26,y+4,"9",ink,12)+
-        line(circuit,c,1.5)+arrow(X+100,Y,X+78,Y,c)+overhead(X+47,Y,32,-90).repeat(2)+
+        line(circuit,c,1.5)+arrow(X+100,Y,X+78,Y,c)+overhead(X+47,Y,32,-90)+
         (reveal?arrow(X+60,y,X+90,y,c)+label(X+65,Y+d*18+4,j?"South":"North",c,12.7):"")+
         label(X+65,135,j?"Right traffic":"Left traffic",c,12.8);
     });
@@ -1649,8 +1649,8 @@ const charts = {
     if(i===2){
       const runway=shortFinal(74,93,143,58,700).surface;
       const follow=line("M217 130V8",cyan,1.55,"4 3")+plan(217,39,0)+arrow(217,20,217,9,cyan,1.6);
-      const overfly=overhead(217,102,54,0).repeat(2)+arrow(217,81,217,67,gold,1.85);
-      const atSide=line("M268 133V11",gold,1.5,"4 4")+overhead(268,108,52,0).repeat(2);
+      const overfly=overhead(217,102,54,0)+arrow(217,81,217,67,gold,1.85);
+      const atSide=line("M268 133V11",gold,1.5,"4 4")+overhead(268,108,52,0);
       return view+runway+(reveal?tailView(75,66,0,.42):aft(75,64,0,true))+
         chart+rect(206,19,22,110,navy,1,soft)+line("M217 19V126",ink,1.2,"7 5")+follow+
         (reveal?overfly+label(260,99,"Check",gold,12)+label(260,114,"runway",gold,12):atSide);
@@ -1658,7 +1658,7 @@ const charts = {
     const course=i?arrow(268,100,268,16,gold,1.65):
       line("M268 104Q268 75 245 52L218 25",gold,1.75)+arrow(234,41,215,22,gold,1.75);
     const right=chart+(reveal?course:line("M268 133V11",gold,1.5,"4 4"))+
-      overhead(268,111,52,0).repeat(2);
+      overhead(268,111,52,0);
     const signal=i?line("M223 130V79Q223 34 180 34H164",cyan,2)+
       plan(211,47,-48)+arrow(190,34,163,34,cyan,2,6):
       line("M223 130V94Q223 54 179 18",cyan,2)+plan(221,75,-8)+arrow(198,37,179,18,cyan,2,6);

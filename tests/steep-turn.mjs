@@ -34,9 +34,9 @@ await diagramTest(async({open,fit})=>{
     assert.doesNotMatch(desc,/NaN|Infinity/);
     if(a===60)assert.match(desc,/4,000 lb.*2.00 g.*41%/);
     assert.match(desc,a?/In 5 seconds you turn/:/Both tracks go straight/);
-    const gold=await svg.locator("image").last().evaluate(n=>n.parentElement.getAttribute("transform"));
+    const gold=await svg.locator(".map-plane").last().evaluate(n=>n.parentElement.getAttribute("transform"));
     await el.locator("input").last().fill("80");
-    assert.notEqual(gold,await svg.locator("image").last().evaluate(n=>n.parentElement.getAttribute("transform")));
+    assert.notEqual(gold,await svg.locator(".map-plane").last().evaluate(n=>n.parentElement.getAttribute("transform")));
     if(a)assert.match(await svg.getAttribute("aria-label"),/Both tracks match at 80 kt/);
     await fit(el);
   }

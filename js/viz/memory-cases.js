@@ -196,7 +196,7 @@ function detour(){
     road("M-10 103Q70 132 164 120T262 104L362 111",2)+town(201,112,.55,15)+
     line(27,99,291,39,dim,1.5,"6 4")+runwayIcon(291,39,33,metal)+
     path("M29 99L111 77Q131 73 153 87L296 111",gold,2)+
-    overhead(128,78,58,105).repeat(2)+runwayIcon(297,111,54,gold)+
+    overhead(128,78,58,105)+runwayIcon(297,111,54,gold)+
     txt(229,30,"Ridge",metal)+txt(257,140,"14 min more",gold)+
     txt(68,29,"Divert",ink);
 }
@@ -219,7 +219,7 @@ function options(closed){
   return land+
     line(85,68,x,50,metal,1.6,"5 4")+
     line(85,68,248,112,blue,1.6,"5 4")+
-    overhead(75,70,54,92).repeat(2)+
+    overhead(75,70,54,92)+
     (closed?"":cloud(268,51,1.29)+cloud(322,52,1.28))+
     runwayIcon(x,50,70,closed?red:metal,12)+
     (closed?path("M191 39L213 61M191 61L213 39",red,2.4):"")+

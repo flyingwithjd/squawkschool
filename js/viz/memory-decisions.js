@@ -134,7 +134,7 @@ function choices(stage){
     line(28,84,14,49,chosen?edge:blue,1.25,"4 3")+
     line(28,84,74,32,steel,1.3,"4 3")+
     line(28,84,102,87,chosen?gold:blue,1.55,chosen?"":"4 3")+
-    overhead(later?71:29,stage===0?77:82,34,chosen?92:41).repeat(2);
+    overhead(later?71:29,stage===0?77:82,34,chosen?92:41);
 }
 function decide(i){
   switch(i){

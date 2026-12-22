@@ -19,8 +19,10 @@ export const controlTower=(x,y,z=1)=>group(
   path("M289 54L291 70 M301 54V70M313 54L311 70M271 72H329M298 48V27M307 48V39M292 33H305",dim,.9)+
   dot(298,27,1.3,"#728daa"),x-300*z,y-145*z,0,z);
 export const flip = art=>`<g transform="scale(-1 1)">${art}</g>`;
+// The compact side drawing has the same contact points and heavier lines.
+// At diagram scale the fine full-size strokes can vanish on resampling.
 export const aircraft=(x,y,w=72,pitch=0,right=true)=>group(
-  `<image href="${w>120?side:small}" x="${-w*.5}" y="${-w/6}" width="${w}" height="${w/3}" transform="scale(${right?-1:1} 1)"/>`,x,y,-pitch);
+  `<image href="${w>240?side:small}" x="${-w*.5}" y="${-w/6}" width="${w}" height="${w/3}" transform="scale(${right?-1:1} 1)"/>`,x,y,-pitch);
 // Place by pavement height. In both side views the two contact points
 // sit 0.15 widths below center, 0.139 and 0.32 widths toward the nose.
 export function onRamp(x,ground,w,right=true,chocks=false){
@@ -31,8 +33,23 @@ export function onRamp(x,ground,w,right=true,chocks=false){
     (chocks?path("M7.3 0h4l-2.4 -2.2ZM20.5 0h-4l2.4 -2.2Z",gold,.45,"#986738"):""),0,0,0,w/100);
   return group(right?base:flip(base),x,ground)+aircraft(x,ground-.15*w,w,0,right).repeat(2);
 }
-export const overhead=(x,y,w=96,hdg=0)=>group(
-  `<image href="${plan}" x="${-w*.5}" y="${-w*.35}" width="${w}" height="${w*.7}"/>`,x,y,hdg);
+// Keep the same prop, wing and empennage stations as the checklist plan.
+// At map scale a closed silhouette lets you follow the heading even over a
+// course line. Leave out the ribs when they'd be closer than two pixels.
+function smallPlan(tiny){
+  const stroke=tiny?2.65:1.85;
+  return path("M-6.5 -28H6.5",metal,stroke)+
+    path("M0 -29Q3.8 -29 4 -23L4.7 -13V-5L1.4 20L12 21V26H1L0 29L-1 26H-12V21L-1.4 20L-4.7 -5V-13L-4 -23Q-3.8 -29 0 -29Z",ice,stroke,"#3b5977")+
+    path("M-4 -19Q0 -22 4 -19L4 -12H-4Z",steel,1,shadow)+
+    path("M-39 -14L-12 -16H12L39 -14V-8L22 -5H-22L-39 -8Z",ice,stroke,"#375774")+
+    (tiny?"":path("M-33 -14V-7M-27 -15V-6M-21 -15V-5M-14 -16V-5M-5 -16V-5M5 -16V-5M14 -16V-5M21 -15V-5M27 -15V-6M33 -14V-7M-37 -10H37M0 16V28",metal,1))+
+    path("M-4 -14H4V-6H-4Z",metal,1,"#7294b6")+
+    path("M-3 -25H3L3.5 -21H-3.5Z",gold,1,gold);
+}
+const mapPlan=smallPlan(false),pinPlan=smallPlan(true);
+export const overhead=(x,y,w=96,hdg=0)=>w<=92
+  ?group(`<g class="map-plane">${w<=53?pinPlan:mapPlan}</g>`,x,y,hdg,w/100)
+  :group(`<image href="${plan}" x="${-w*.5}" y="${-w*.35}" width="${w}" height="${w*.7}"/>`,x,y,hdg);
 export const crosshair=(x,y,r=6,c=steel)=>line(x-r,y,x+r,y,c,1)+line(x,y-r,x,y+r,c,1);
 export const bracket=(x,y,w,h,r,c=steel)=>path(`M${x+r} ${y}h-${r}v${r}M${x+w-r} ${y}h${r}v${r}M${x} ${y+h-r}v${r}h${r}M${x+w} ${y+h-r}v${r}h-${r}`,c,1.2);
 export const badge=(x,y,t,c=gold,w=t.length*9+20)=>box(x-w/2,y-15,w,23,shadow,c+"80",5)+label(x,y+1,t,c,"middle",14);
@@ -69,31 +86,34 @@ export function tailView(x,y,bank=0,z=1,left=null,right=null,yaw=0) {
   // the upwind-wheel and flat-tire exercises. The forward wheel appears
   // a little higher and shifts sideways with the nose in a crab.
   const side=Math.sin(rad(yaw)),scale=Math.cos(rad(yaw));
-  const tire='<g class="rear-tire">'+path("M-3.45 30Q-3.5 27 0 27Q3.5 27 3.45 30L3.3 34.5Q3.15 37 1 37H-1Q-3.15 37 -3.3 34.5Z",dim,1,shadow)+
-    path("M-1.2 31L-1.05 35.8M1.2 31L1.05 35.8",muted,.65)+'</g>';
-  const noseGear=group(path("M-1.4 7H1.4V26H-1.4Z",steel,.82,"#405975")+
-    path("M-3 22H3M-2.3 24H2.3M2 25L3.6 27V31",metal,.95)+tire,52*side,3,0,.83);
+  // Keep a crisp silhouette at thumbnail size, where a full spar or a
+  // tire groove can be less than a quarter of a CSS pixel wide.
+  const miniature=z<.49,fine=z>=.65,weight=n=>Math.max(n,1.02/z);
+  const tire='<g class="rear-tire">'+path("M-3.45 30Q-3.5 27 0 27Q3.5 27 3.45 30L3.3 34.5Q3.15 37 1 37H-1Q-3.15 37 -3.3 34.5Z",dim,weight(1),shadow)+
+    (fine?path("M-1.2 31L-1.05 35.8M1.2 31L1.05 35.8",muted,.65):"")+'</g>';
+  const noseGear=group(path("M-1.4 7H1.4V26H-1.4Z",steel,weight(.82),"#405975")+
+    (miniature?"":path("M-3 22H3M-2.3 24H2.3M2 25L3.6 27V31",metal,.95))+tire,52*side,3,0,.83);
   const half=(ail,nav)=>{
     const a=ail==null?0:ail, c=ail==null?metal:gold, lift=a*12;
-    return path("M-10 -14L-79 -16 -149 -20Q-160 -20 -162 -17L-160 -10 -106 -6 -65 -5 -12 -5Z",metal,1.15,"#1e344c")+
-      path("M-13 -10L-68 -11 -160 -15 M-16 -13L-145 -18 -159 -17M-85 -16L-81 -6 M-147 -19L-147 -14",steel,.8)+
-      many(13,i=>line(-26-i*10,-14.5-i*.36,-26-i*10,-6-i*.25,edge,.7))+
-      path(`M-71 -11L-156 -15 -155 ${-10-lift} -72 ${-6-lift}Z`,c,1.35,ail==null?"#263e53":"#5b4825")+
-      many(6,i=>line(-80-i*13,-11.5-i*.6,-80-i*13,-6-lift-i*.6,c,.62))+
-      path("M-70 -11L-26 -9 -24 -4 -67 -5Z",metal,.8,"#2b425a")+
-      path("M-67 -5L-16 16 -15 14 -63 -5Z",metal,.94,"#334d69")+
-      path("M-11 13L-30 29L-32 26L-14 10Z",metal,1,"#283b51")+
+    return path("M-10 -14L-79 -16 -149 -20Q-160 -20 -162 -17L-160 -10 -106 -6 -65 -5 -12 -5Z",metal,weight(1.15),"#1e344c")+
+      (fine?path("M-13 -10L-68 -11 -160 -15 M-16 -13L-145 -18 -159 -17M-85 -16L-81 -6 M-147 -19L-147 -14",steel,.8)+
+        many(13,i=>line(-26-i*10,-14.5-i*.36,-26-i*10,-6-i*.25,edge,.7)):"")+
+      path(`M-71 -11L-156 -15 -155 ${-10-lift} -72 ${-6-lift}Z`,c,weight(1.35),ail==null?"#263e53":"#5b4825")+
+      (miniature?"":many(6,i=>line(-80-i*13,-11.5-i*.6,-80-i*13,-6-lift-i*.6,c,.62))+
+        path("M-70 -11L-26 -9 -24 -4 -67 -5Z",metal,.8,"#2b425a"))+
+      path("M-67 -5L-16 16 -15 14 -63 -5Z",metal,weight(.94),"#334d69")+
+      path("M-11 13L-30 29L-32 26L-14 10Z",metal,weight(1),"#283b51")+
       line(-15,13,-30,26,steel,.74)+group(tire,-mainOffset,0)+
-      path("M-36 30Q-36.2 23 -31 23Q-25.8 23 -26 30L-31 31Z",metal,.96,"#1c354e")+
-      path("M-35 28Q-31 26 -27 28M-31 24V29",steel,.76)+
+      (miniature?"":path("M-36 30Q-36.2 23 -31 23Q-25.8 23 -26 30L-31 31Z",metal,.96,"#1c354e")+
+        path("M-35 28Q-31 26 -27 28M-31 24V29",steel,.76))+
       halo(-160,-14,11,nav)+
       (a?path(`M-117 ${-13-lift}v${-a*12}m-4 ${a*4}l4 ${-a*4} 4 ${a*4}`,gold,1.9):"");
   };
-  const cabin = path("M-15 -12Q0 -17 15 -12L18 2 14 13Q0 24 -14 13L-18 2Z",metal,1.3,"#1a2c41")+
+  const cabin = path("M-15 -12Q0 -17 15 -12L18 2 14 13Q0 24 -14 13L-18 2Z",metal,weight(1.3),"#1a2c41")+
     path("M-12 -8Q0 -11 12 -8L14 1Q0 4 -14 1Z",steel,1,bg)+path("M0 -9V4M-15 5Q0 10 15 5M-15 11Q0 16 15 11",steel,.9);
-  const tail=path("M-49 4L-6 3H6L49 4 48 8 3 10H-3L-48 8Z",metal,1.2,"#1e324a")+
+  const tail=path("M-49 4L-6 3H6L49 4 48 8 3 10H-3L-48 8Z",metal,weight(1.2),"#1e324a")+
     path("M-48 6H48M-18 6V9M18 6V9M-34 6V8M34 6V8",steel,.8)+
-    path("M-3 7L-2 -37Q0 -39 2 -37L3 7 0 11Z",metal,1.2,"#14263a")+
+    path("M-3 7L-2 -37Q0 -39 2 -37L3 7 0 11Z",metal,weight(1.2),"#14263a")+
     path("M0 -36V6M-2 -28H2 M-2 -9H2M-2 3H2",steel,.8)+halo(0,-38,10,"#ff8056");
   const wings=half(left,"#ff8a6c")+flip(half(right,"#83e6b3"));
   if(!yaw)return group(noseGear+wings+cabin+tail,x,y,bank,z);

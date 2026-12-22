@@ -242,13 +242,13 @@ function headingSteps(i){
       (magnetic?arrow(57,51,...bearing(57,51,-8,41),blue,1.8,5):arrow(57,51,57,10,ink,1.8,5))+
       label(36,35,magnetic?"M":"T",magnetic?blue:ink,"middle",12)+
       arrow(57,51,...bearing(57,51,76,41),gold,2,6)+
-      overhead(57,51,54,76).repeat(2)+dot(57,51,2,ink);
+      overhead(57,51,54,76)+dot(57,51,2,ink);
   };
   switch(i){
     case 0:return path("M5 29Q34 7 63 23T108 15M35 13L22 86M85 12L76 89",edge,1.1)+
       line(31,61,108,61,gold,1.9,"5 3")+arrow(31,61,...bearing(31,61,76,78),ink,2,6)+
       arrow(...bearing(31,61,76,78),106.68,61,blue,2.1,5)+dot(106.68,61,2.3,gold)+
-      overhead(31,61,57,76).repeat(2)+pair("090° course","14° left → 076° T");
+      overhead(31,61,57,76)+pair("090° course","14° left → 076° T");
     case 1:return rose(false)+pair("076° true","Add 8° west");
     case 2:return rose(true)+pair("084° magnetic","Same nose direction");
     case 3:return box(5,17,108,67,shadow,steel,5)+

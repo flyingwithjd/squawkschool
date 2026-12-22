@@ -20,7 +20,7 @@ export function lateLeg(i,state,reveal){
     dot(left,56,4,ink,shadow)+
     label(27,89,"A",ink,"middle",14)+label(right,89,"B",ink,"middle",14)+
     box(72,6,156,25,shadow,edge,4)+label(150,23,"A to B · 45 NM",ink,"middle",14);
-  const spot=dot(x,56,17,shadow,gold,1.2)+overhead(x,56,34,90).repeat(2);
+  const spot=dot(x,56,17,shadow,gold,1.2)+overhead(x,56,34,90);
   const marker=reveal&&i?
     path(`M${x} 37V29H273V44M${x} 32V26M273 32V26`,gold,1.15)+
     box(231,4,54,20,shadow,edge)+label(258,18,"7.5 NM",gold,"middle",12):"";

@@ -25,7 +25,7 @@ await diagramTest(async({open,fit,press})=>{
     assert.ok((await sky.textContent()).includes(t));
     if(k==="east"||k==="west"){
       assert.ok((await sky.textContent()).includes(k==="east"?"South of low":"North of low"));
-      assert.equal(await sky.locator("image").count(),2);
+      assert.equal(await sky.locator(".map-plane").count(),2);
       assert.match(await sky.getAttribute("aria-label"),k==="east"?/east across/:/west across/);
     }
   }

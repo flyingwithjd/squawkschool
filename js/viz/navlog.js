@@ -57,7 +57,7 @@ function legView(rows,leg,from,speed){
     return line(...start,...end,shadow,4)+line(...start,...end,c,i===leg?2.3:1.7,i===leg?"":"5 3");
   }).join("");
   const map=legs+dot(x,y,17,shadow+"c8")+
-    '<g style="filter:brightness(1.5)">'+overhead(x,y,58,cur.th)+'</g>'+bracket(b[0]-16,b[1]-16,32,32,5,gold)+
+    overhead(x,y,58,cur.th)+bracket(b[0]-16,b[1]-16,32,32,5,gold)+
     (speed?group(arrow(0,-16,0,16,blue,2,6),49,51,from):dot(49,51,3,blue))+
     label(49,89,speed?"FROM "+bearing(from):"CALM",blue,"middle",13);
   const line1=label(15,254,names[leg]+" → "+names[leg+1],ink,"start",16)+

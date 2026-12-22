@@ -73,7 +73,7 @@ function option(f,wind,index,picked){
     art:group(pavement[index]+
       box(-88,.5,176,28,shadow,f.id===picked?gold:edge,3)+
       label(0,20,title,f.id===picked?gold:ink,"middle",16)+
-      dot(0,164,19,shadow,edge)+overhead(0,164,43,0).repeat(2)+vector+
+      dot(0,164,19,shadow,edge)+overhead(0,164,43,0)+vector+
       box(-89,184,178,69,shadow,"none",0)+label(0,202,report,blue,"middle",15)+
       label(0,224,shown?Math.abs(across).toFixed(1)+" kt across":f.time+" min away",accent,"middle",15)+
       label(0,246,shown?(fuel-f.time)+" min left":heading+"° magnetic",dim,"middle",14),index?270:90,0),

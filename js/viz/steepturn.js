@@ -49,7 +49,7 @@ function tracks(a,v){
     `<g stroke-dasharray="4 4">${path(trace(80),blue,1.9)}</g>`+
     dot(...at(80,5),3.4,shadow,blue,1.7)+dot(...at(v,0),3.4,ink)+
     dot(x,y,15,shadow+"cf",gold+"a5")+
-    overhead(x,y,34,turnPoint(a,v,5).heading).repeat(2);
+    overhead(x,y,34,turnPoint(a,v,5).heading);
 }
 
 export function mount(host) {

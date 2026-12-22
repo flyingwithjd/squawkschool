@@ -68,7 +68,7 @@ function symbol(i,c){
   switch(i){
     case 0:
       return path("M-25 -15H25 M-25 -19V-11M25 -19V-11 M-21 -17L-25 -15 -21 -13M21 -17L25 -15 21 -13",c,1.2)+
-        bracket(-27,-10,54,29,4,steel)+overhead(0,4,54).repeat(2);
+        bracket(-27,-10,54,29,4,steel)+overhead(0,4,54);
     case 1:
       return path("M-19 -18H13L19 -12V18H-19ZM13 -18V-12H19",c,1.4,"#1b3046")+
         box(-14,-10,21,2,c)+box(-14,0,28,6,c+"55","none",0)+
