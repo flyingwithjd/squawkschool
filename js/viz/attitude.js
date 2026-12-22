@@ -37,29 +37,41 @@ const reasons = {
   res:"The pilot acts as if the outcome is out of their hands."
 };
 
-export function mount(host, {draft={},counter=false}={}) {
+// Keep the setting and the proposed action fixed for the two pilots.
+// Their reason for taking the risk determines which antidote fits.
+function sameDecision(counter) {
+  const scene=counter?"wind":"audience";
+  const challenge=THOUGHTS.find(t=>t[2]===scene);
+  const other=counter
+    ?"That crosswind is over my limit, but losing control could never happen to me."
+    :"I’ll make the first turnoff. Other pilots run off the end, but I never will.";
+  return [challenge,[other,"inv",scene,challenge[3]]];
+}
+
+export function mount(host, {draft={},counter=false,teaching=false}={}) {
   const F=frame(host,{cls:"capin mnemo attitude"+(counter?" counter":""),heading:true,
     corners:{tl:counter?"Pick the antidote":"Name the attitude",tr:"PHAK Fig 2-4"}});
   const wrapper=h("div",{class:"mn-wrap"});
   F.stage.append(wrapper);
 
-  let deck=draft.deck || shuffle(THOUGHTS);
+  let pair=draft.pair ?? teaching;
+  let deck=draft.deck || (pair?sameDecision(counter):shuffle(THOUGHTS));
   let i=draft.i || 0, right=draft.right || 0, choice=draft.choice;
   function draw(focus=false) {
     const [text,correct,picture,act]=deck[i], end=i===deck.length-1;
     const scene=h("div",{class:"att-picture"});
     scene.innerHTML=thoughtArt(picture);
     const question=h("div",{class:"mn-det att-thought",tabindex:"-1"},scene,
-      h("div",{},h("span",{class:"label"},"Thought "+(i+1)+" / "+deck.length),
+      h("div",{},h("span",{class:"label"},(pair?"Pilot ":"Thought ")+(i+1)+" / "+deck.length),
         h("h4",{},"“"+text+"”")));
     const row=h("div",{class:"mn-row",role:"group","aria-label":counter?"Select the antidote":"Name the attitude"});
     const out=h("div",{class:"mn-det",role:"status"});
     const next=h("button",{type:"button",class:"btn",onclick:()=>{
-      if (end) { i=0; right=0; deck=shuffle(THOUGHTS); }
+      if (end) { i=0; right=0; pair=false; deck=shuffle(THOUGHTS); }
       else i++;
       choice=null; draft.options=null;
       draw(true);
-    }},end?"Try another round":"Next thought →");
+    }},pair?(end?"Practice more":"Compare pilots →"):end?"Try another round":"Next thought →");
     function explain() {
       row.dataset.done="1";
       const ok=choice===correct;
@@ -76,7 +88,9 @@ export function mount(host, {draft={},counter=false}={}) {
     }
     const options=Object.keys(ATT);
     if(counter&&!draft.options){
-      draft.options=shuffle([correct,...shuffle(options.filter(k=>k!==correct)).slice(0,2)]);
+      // Offer both plausible responses in the comparison. Keep the same
+      // options in view so students listen for the pilot's reasoning.
+      draft.options=pair?["inv","anti","macho"]:shuffle([correct,...shuffle(options.filter(k=>k!==correct)).slice(0,2)]);
     }
     for(const id of counter?draft.options:options) {
       const name=ATT[id][counter?1:0];
@@ -94,5 +108,5 @@ export function mount(host, {draft={},counter=false}={}) {
   }
   F.explain(counter?"Pick the thought that directly counters the pilot’s reasoning. Then name one action you would take.":"Identify the thought, say the antidote and decide what you’d do next.");
   draw();
-  return {destroy(){ Object.assign(draft,{deck,i,right,choice}); F.destroy(); }};
+  return {destroy(){ Object.assign(draft,{deck,i,right,choice,pair}); F.destroy(); }};
 }

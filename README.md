@@ -102,6 +102,7 @@ BROWSER=1 node tests/field-profiles.mjs
 BROWSER=1 node tests/route-geometry.mjs
 WIDTH=320 WEBKIT=1 node tests/teaching-views.mjs
 WIDTH=1366 node tests/teaching-views.mjs
+node tests/teaching-openers.mjs
 BROWSER=1 node tests/seat-swap.mjs
 BROWSER=1 node tests/nose-gear.mjs
 BROWSER=1 node tests/wheel-probe.mjs

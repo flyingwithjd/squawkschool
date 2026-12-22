@@ -244,6 +244,15 @@
   .sg-drill .sg-wall {align-content:start;padding-top:46px}
   .sg-btn {padding:10px; min-height:64px}
   .sg-wall {gap:12px;align-content:start}
+  /* A single sign family needs just one row above the scene and key. */
+  .sg-filtered .stage {row-gap:20px}
+  .sg-filtered .sg-wall {grid-column:1/-1}
+  .sg-filtered .sg-btn {flex:1 1 0}
+  .sg-filtered .sg-details {display:contents}
+  .sg-filtered .sg-feedback {border:0;padding:0;margin:0}
+  .sg-filtered .sg-btn svg {width:auto;height:40px}
+  .sg-runway .sg-btn {padding:14px}
+  .sg-runway .sg-btn svg {height:54px}
 }
 @container signs (max-width:460px) {
   .signs .ctrl .chips {display:grid;grid-template-columns:1fr 1fr; width:100%}

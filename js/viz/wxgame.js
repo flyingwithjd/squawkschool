@@ -123,7 +123,18 @@ function categoryTable(result){
   return table;
 }
 
-export function mount(host,{draft={}}={}){
+// Swap only the coverage code in a single fictional observation. This is
+// a comparison of two possible reports for the same time, not a forecast.
+function cloudExample(broken){
+  return {
+    heading:"METAR KXQA 141853Z", active:0,
+    lines:[{start:"",groups:["20006KT","10SM",broken?"BKN008":"SCT008"],rest:["18/15","A2992"]}],
+    question:broken?"Only SCT changed to BKN. Which category now?":"What’s the flight category?",
+    cloud:broken?"broken":"scattered"
+  };
+}
+
+export function mount(host,{draft={},teaching=false}={}){
   const F=frame(host,{cls:"metar wxg ctrl-top"});
   F.root.insertBefore(F.ctrl,F.stage);
   let {mode="metar",deck=[],current,choice=null,right=0,total=0}=draft;
@@ -135,7 +146,11 @@ export function mount(host,{draft={}}={}){
   const group=h("div",{class:"wg-choices",role:"group","aria-labelledby":"wg-question"});
   const out=h("div",{class:"wg-out",role:"status"});
   const next=h("button",{class:"btn",type:"button",onclick:()=>{
-    deal();
+    if (current.cloud==="scattered") {
+      current=cloudExample(true);
+      choice=null;
+      draw();
+    } else deal();
     revealInPlace(rep);
   }},"Next report →");
   chips(F.ctrl,[["metar","METAR"],["taf","TAF"]],mode,v=>{
@@ -201,7 +216,7 @@ export function mount(host,{draft={}}={}){
       button.classList.toggle("correct",answered&&i===category);
     });
     showGuide(answered,lines[active].groups);
-    next.textContent=answered?"Next report →":"Skip report →";
+    next.textContent=current.cloud==="scattered"?"Change to BKN →":answered?"Next report →":"Skip report →";
     if(!answered) {
       out.replaceChildren(h("p",{},mode==="taf"?"Find the forecast period first. Each FM group starts new conditions.":"Find the ceiling and visibility. Which one limits the category?"));
       return;
@@ -214,6 +229,7 @@ export function mount(host,{draft={}}={}){
       categoryTable(result),
       h("p",{},timing+cue+explain));
   }
+  if(teaching && !current && mode==="metar") current=cloudExample(false);
   if(current) draw(); else deal();
   F.on(()=>Object.assign(draft,{mode,deck,current,choice,right,total}));
   return F;

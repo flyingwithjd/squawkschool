@@ -12,7 +12,7 @@ const panel=(w,c,f,h=44)=>({width:w,height:h,art:box(-w/2,-h/2,w,h,c,black,1)+f}
 const stop=(w,t)=>panel(w,red,text(0,t,white,27));
 const loc=(w,t)=>panel(w,black,box(3-w/2,-19,w-6,38,"none",yellow,0)+text(0,t,yellow));
 export const plates={
-  hold:stop(112,"15-33"),toff:stop(62,"33"),apch:stop(146,"15-APCH"),ils:stop(66,"ILS"),
+  hold:stop(112,"15-33"),toff:stop(62,"22"),apch:stop(146,"15-APCH"),ils:stop(66,"ILS"),
   noent:panel(45,red,dot(0,0,16,"none",white,3)+line(-12,0,12,0,white,4)),
   tloc:loc(46,"B"),rloc:loc(56,"22"),
   // AC 150/5340-18H fig 1-11. The exit side faces the protected area.
@@ -75,7 +75,7 @@ function pavement(id){
   const enter=id==="hold"||id==="toff";
   const strip=id==="toff"
     ?box(209,51,160,20,"#203046",edge,0)+line(211,54,360,54,steel)+many(8,i=>line(213,55+i*1.9,225,55+i*1.9,ink,1.1))+
-      paintNumber(33,229,61,90,.192,ink)+line(278,61,360,61,ink,1.6,"17 10")+many(6,i=>halo(216+i*27,53,4,ink))
+      paintNumber(22,229,61,90,.192,ink)+line(278,61,360,61,ink,1.6,"17 10")+many(6,i=>halo(216+i*27,53,4,ink))
     :path("M0 51H360V71H0Z",edge,.7,"#203046")+line(0,54,360,54,steel)+line(0,61,360,61,ink,1.6,"17 10")+
       line(0,70,224,70,ink)+line(272,70,360,70,ink)+many(13,i=>halo(8+i*27,53,4,ink));
   const join=id==="dir"?"M90 52H157L246 69V87Z":id==="dest2"?"M0 68H244V87H0Z":"";

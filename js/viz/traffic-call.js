@@ -46,7 +46,7 @@ function draw(map,t,hidden,options,choose) {
   map.setAttribute("aria-label", `North up. ${t.hand} traffic, Runway ${t.rwy}. ${title(t.leg)}, flying ${t.along} on the ${t.where} side.`);
 }
 
-export function mount(host,{find=false,draft={}}={}) {
+export function mount(host,{find=false,draft={},teaching=false}={}) {
   const panel=h("figure",{class:"call-exercise"});
   const heading=h("h3",{},find?"Where is the caller?":"Which side of the runway?");
   const header=h("div",{class:"call-head"},h("span",{class:"label"},find?"CTAF · position report":"Traffic pattern"),heading);
@@ -58,7 +58,10 @@ export function mount(host,{find=false,draft={}}={}) {
   const spoken=h("p",{class:"call-script"});
   const feedback=h("div",{class:"call-response",role:"status"});
   const right=h("div",{class:"call-info"});
-  let index=draft.index ?? 0, t=find ? reports[index] : draft.t ?? reports[0];
+  let index=draft.index ?? 0;
+  // The shared example names right downwind. Derive the map, transcript
+  // and voice from that same report before the first paint.
+  let t=find ? reports[index] : draft.t ?? (teaching ? traffic(27,"right","downwind") : reports[0]);
   let options=[], order=[], choice=null;
   const audio=lessonVoice(()=>t.text);
   const next=h("button",{type:"button",class:"btn call-next"},"Next call →");

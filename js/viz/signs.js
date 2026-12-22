@@ -6,7 +6,7 @@ import { h, s, shuffle } from "../core/util.js?v=c7741bf882";
 import { plates, signScene } from "./sign-view.js?v=c7741bf882";
 export const SIGNS = [
   { id: "hold", kind: "Mandatory · runway holding position", mean: "Hold point for Runway 15-33. The threshold for 15 is to the left, 33 to the right.", act: "With a tower operating, hold short until ATC clears you to cross or enter. Without a tower, check the runway and both approaches before entering.", src: "AIM 2-3-8" },
-  { id: "toff", kind: "Mandatory · holding position at the runway's beginning", mean: "Holding position at the beginning of Runway 33.", act: "Hold short until cleared onto the runway by the tower. At a nontowered airport, check the runway and approaches and announce your intentions on CTAF.", src: "AIM 2-3-8" },
+  { id: "toff", kind: "Mandatory · holding position at the runway's beginning", mean: "Holding position at the beginning of Runway 22.", act: "Hold short until cleared onto the runway by the tower. At a nontowered airport, check the runway and approaches and announce your intentions on CTAF.", src: "AIM 2-3-8" },
   { id: "apch", kind: "Mandatory · approach area holding position", mean: "This is the holding position for the Runway 15 approach area.", act: "When ATC says to hold short of the runway 15 approach area, stop so no part of the airplane extends past the marking.", src: "AIM 2-3-8" },
   { id: "ils", kind: "Mandatory · ILS critical area holding position", mean: "Holding position for the ILS critical area.", act: "If ATC instructs you to hold short of the ILS critical area, stop here and wait for clearance.", src: "AIM 2-3-5, 2-3-8" },
   { id: "noent", kind: "Mandatory · no entry", mean: "Aircraft must not enter this area.", act: "Do not enter. Stop and get directions.", src: "AIM 2-3-8" },
@@ -24,6 +24,7 @@ export const SIGNS = [
 ];
 const GROUPS = [
   ["all","All signs",SIGNS.map(s=>s.id)],
+  ["same","Compare Runway 22",["toff","rloc","to22"]],
   ["mand","Mandatory",["hold","toff","apch","ils","noent"]],
   ["loc","Location & boundaries",["tloc","rloc","rbound","ibound"]],
   ["dir","Direction & destination",["dir","taxiB","dest","dest2","to22"]],
@@ -32,7 +33,7 @@ const GROUPS = [
 // Describe what is visible even when a learner cannot see the graphic.
 // The drill needs to leave the interpretation to the student.
 const appearance = {
-  hold:"White 15-33 on red",toff:"White 33 on red",apch:"White 15-APCH on red",ils:"White ILS on red",
+  hold:"White 15-33 on red",toff:"White 22 on red",apch:"White 15-APCH on red",ils:"White ILS on red",
   noent:"White circle with a horizontal bar on red",tloc:"Yellow B on black",rloc:"Yellow 22 on black",
   rbound:"Two solid black lines above two dashed rows on yellow",ibound:"A black ladder pattern on yellow",
   dir:"Yellow panel with up-left arrow and A, black panel with yellow B, yellow panel with C and right arrow",dest:"FUEL and a right arrow on yellow",
@@ -63,7 +64,10 @@ function foils(id){
 
 export function mount(host,opts={}) {
   const draft=opts.draft||{};
-  let {mode=opts.mode||"learn", group="all", current="hold", deck=[], choices=[], picked=null, right=0, count=0}=draft;
+  // In the teaching example the colors change while the runway stays the same.
+  const compare=opts.teaching && opts.mode==="learn";
+  let {mode=opts.mode||"learn", group=compare?"same":"all", current=compare?"toff":"hold",
+    deck=[], choices=[], picked=null, right=0, count=0}=draft;
   const F=frame(host,{cls:"capin ctrl-top signs"});
   F.root.insertBefore(F.ctrl,F.stage);
   const select=h("select",{class:"hv-sel","aria-label":"Filter airport signs"},GROUPS.map(([v,label])=>h("option",{value:v},label)));
@@ -147,6 +151,8 @@ export function mount(host,opts={}) {
   }
   function draw(){
     F.root.classList.toggle("sg-drill",mode==="drill");
+    F.root.classList.toggle("sg-filtered",mode==="learn"&&group!=="all");
+    F.root.classList.toggle("sg-runway",mode==="learn"&&group==="same");
     if(mode==="drill") { drill(); return; }
     wall.replaceChildren(...pool().map(id=>h("button",{type:"button",class:"sg-btn","data-sign":id,
       "aria-label":appearance[id],onclick:()=>{
@@ -157,7 +163,15 @@ export function mount(host,opts={}) {
     content.replaceChildren(display,status);
     preview();
   }
-  if(mode==="drill"&&!choices.length) deal(); else draw();
+  if(mode==="drill"&&!choices.length) {
+    // The instructor asks about the black B flanked by two arrows. Deal
+    // that junction once, then use the rest of the mixed deck as usual.
+    if(opts.teaching && group==="all" && !deck.length) {
+      deck=shuffle(pool().filter(k=>k!=="dir"));
+      deck.push("dir");
+    }
+    deal();
+  } else draw();
   F.on(()=>Object.assign(draft,{mode,group,current,deck,choices,picked,right,count}));
   return F;
 }
