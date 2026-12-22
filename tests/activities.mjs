@@ -79,9 +79,16 @@ await diagramTest(async({p,press})=>{
     assert.ok(await p.evaluate(()=>{
       const [logo,back,pause,restart]=[".brand","#landing-home",".rail #pause",".rail #restart"]
         .map(s=>document.querySelector(s).getBoundingClientRect());
+      const compact=matchMedia("(orientation:landscape) and (max-height:570px), (orientation:landscape) and (pointer:coarse) and (max-height:850px)").matches;
+      const railFits=compact
+        ? back.right<=restart.left && restart.top>=back.top && pause.bottom<=back.bottom &&
+          pause.right<=document.querySelector("#flight-tools").getBoundingClientRect().left
+        : back.bottom<pause.top;
+      const minSize=compact?38:44;
       return logo.right<=back.left && back.height>=44 && Math.abs(logo.y-back.y)<1 &&
-        back.bottom<pause.top && restart.right<=pause.left && pause.right<=innerWidth &&
-        Math.abs(restart.y-pause.y)<1 && restart.height>=44 && restart.bottom<=innerHeight;
+        railFits && restart.right<=pause.left && pause.right<=innerWidth &&
+        Math.abs(restart.y-pause.y)<1 && Math.min(restart.height,pause.height)>=minSize &&
+        Math.max(restart.bottom,pause.bottom)<=innerHeight;
     }),"Courses stays beside the logo, Restart stays beside Pause");
   }
   await checkFlightActions();
@@ -138,4 +145,4 @@ await diagramTest(async({p,press})=>{
   await press(p.getByRole("link",{name:"Squawk School home"}));
   await p.waitForURL(new URL("#/",root).href);
   await p.locator("#activities").waitFor();
-},{widths:"320,768,1366"});
+},{widths:"320,768,1024,1366"});
