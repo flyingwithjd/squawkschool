@@ -7,7 +7,7 @@ export const FAINT = "rgba(184,207,230,.29)", FAINT2 = "rgba(201,220,241,.57)";
 
 // These captions range from a single label to several lines of feedback.
 // Keep the controls above them, including when text wraps on a phone.
-const CONTROLS_FIRST = new Set(["shelf-flight","convoutlook","gfa","fbcalc","aoa","speeds","pressurization","cabinheat","icing","standby","pitotstatic","fueltab","fuel-entry","slip","wake","rightofway","circulation","station","cloud-field","fogtypes","fog-sight","front-chart","ice-shapes",
+const CONTROLS_FIRST = new Set(["shelf-flight","convoutlook","gfa","fbcalc","aoa","speeds","pressurization","cabinheat","icing","standby","pitotstatic","fueltab","fuel-entry","slip","wake","rightofway","circulation","pressure-compare","station","cloud-field","fogtypes","fog-sight","front-chart","ice-shapes",
   "tslife","airspace","airchart","asi","sectional","lights","chartread","earth-grid","latlong","windtri","wind-plot","taxi-turn","nose-gear","e6b","navlog","vor","bearing-card","dme","nightvision","poslights","nightclock","vision-systems","night-field","pilot-ratings","radar-shadow","sky-scan","obstruction","oxygen-types","hypervent","earblock","sinus","spatialdis","turnsense","scanblock","blindspot","cabin-clues","stresscurve","sleep-log","ramp-health","alcohol","medicine","divewait","medexpiry","basicmed","workload","flight-ready","diversion","runway-choice"]);
 
 // On wider lesson pages, put a diagram and its controls in one working area.
@@ -19,7 +19,7 @@ const PAIRED = new Set(`
   elecsys standby pitotstatic gear3d heat3d icing3d cabinheat icing ap3d pressurization aoa flightprinciples wing-stall
   dragcurve wake loadfactor leftturn turn-space clear-turn surveillance sight-picture stability groundeffect lapse densalt
   pattern readback wind-chart lee air-mile bounce rightofway compass final-view hot-spots holdmarks lahso lights segcircle lightgun perf slip
-  groundref gliderange arm climbcompare climb-plan cruise-table perfchart circulation station cloud-field localwind parcel
+  groundref gliderange arm climbcompare climb-plan cruise-table perfchart circulation pressure-compare station cloud-field localwind parcel
   cloudbase fogtypes fog-sight front front-chart tslife ice-shapes radarage satellite fbcalc gfa efloor vfrmins cruisealt equipment emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage
   asrsgate near-pass seat-swap costshare currency fieldprof steepturn spin altimeter
   vsilag turncoord attind compasserr oatcheck turn180 earth-grid latlong windtri wind-plot taxi-turn nose-gear e6b navlog

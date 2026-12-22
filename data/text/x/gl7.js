@@ -4,7 +4,7 @@ export default {
     { id: "circ", at: "^", label: "Circulation and pressure · PHAK 12", title: "Atmospheric circulation and pressure",
       body: `<p>The windsock points one way. The forecast a few thousand feet up shows faster wind at a different angle. Both can be right. <strong>Follow one arrow.</strong> Does it stay on a ring of equal pressure, or cross it?</p>
 <p>Within about 2,000 ft of the ground, friction often slows the wind. That weakens the sideways deflection from Earth’s rotation. Air angles across the rings, called <strong>isobars</strong>, toward lower pressure. Rough terrain and strong winds can deepen this friction layer. Higher up, large-scale winds tend to follow the rings more closely. <span class="src">PHAK 12 · AWH 10</span></p>`,
-      viz: { type: "circulation" },
+      viz: [{type:"circulation"},{type:"pressure-compare"}],
       body2: `<h3>What starts the circulation?</h3>
 <p>The equator gets more solar heating than the poles. Differences in heating create density and pressure differences. Air moves, carrying heat. Earth’s rotation deflects the flow. The simplified global picture has three cells per hemisphere, spanning roughly 0–30°, 30–60° and 60–90° of latitude.</p>
 <p>In the Northern Hemisphere, the trade winds near the equator blow from the northeast. The middle latitudes, including much of the contiguous United States ([[CONUS]]), typically see <strong>westerlies</strong> aloft. Those blow from the west. Check the actual winds forecast for your flight. <span class="src">PHAK 12 · AWH 9</span></p>

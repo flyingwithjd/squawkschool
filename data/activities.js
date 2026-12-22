@@ -186,7 +186,7 @@ export const ACTIVITIES = {
   "fl7/what": ["Compare From left and New heading. Watch the distance from the tree line."],
   "fl7/talk": ["Compare Spacing and Drifting. On Retry, find where the turn begins."],
   // GL7 · Weather Theory
-  "gl7/circ": ["Compare Surface and Aloft. For a flight east, predict which side of the high would help you, then try Fly east."],
+  "gl7/circ": ["Compare Surface and Aloft. For a flight east, predict which side of the high would help you, then try Fly east.", "Raise the high field. Compare the two barometers, then select Sea level. What happened to the pressure difference?"],
   "gl7/local": ["Switch Coast and Valley from day to night. At Ridge, reverse the wind and find the sinking air."],
   "gl7/stab": ["Keep the outside air cooling at 2 °C per 1,000 ft. Compare both parcels at 3,000 ft, then follow the gold arrow."],
   "gl7/moist": ["Bring the two temperatures closer together. Now raise just the field elevation. Which height changes?"],

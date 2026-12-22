@@ -242,11 +242,19 @@ export const reasoning = {
     source: "AWH 25",
   },
   "circ": {
+    question: "The windsock and the forecast aloft point in different directions. Could both be right?",
+    why: "Compare Surface and Aloft. Friction near the ground slows the wind and weakens the sideways deflection due to Earth’s rotation. The pressure gradient still pushes the air across the isobars toward lower pressure. Higher up, wind tends to follow them more closely.",
+    change: "In this Northern Hemisphere example, which side of a high would you check first for a tailwind flying east above the friction layer?",
+    answer: "The north side. Trace the clockwise flow there. It’s moving east. Try Fly east, then reverse the flight. Use actual winds aloft and check for hazards before selecting a route.",
+    find: "three cell circulation,wind around high and low,Coriolis effect,friction layer,winds aloft,wind direction,tailwinds around a high",
+    source: "PHAK 12 · AWH 9, 10",
+  },
+  "circ/2": {
     question: "A mountain airport has a lower station pressure than a nearby coastal airport. Is the mountain airport inside a weather low?",
     why: "Pressure falls with elevation. A mountain station has less air above it even in the same weather system. Compare pressures adjusted to sea level, then look at the pattern around the airports.",
-    change: "At the same time, the same change in pressure happens over 40 miles west of the coast and 160 miles inland. Where would you look for the stronger winds first?",
-    answer: "Check the coastal side. The pressure changes four times as fast with distance there. Use observed winds and forecasts because terrain and friction also matter.",
-    find: "station pressure,sea level pressure,altimeter setting,pressure gradient,three cell circulation,wind around high and low",
+    change: "Choose Isobars. Pressure changes by 4 mb over 40 NM in the west and by 4 mb over 160 NM in the east. Where would you look for stronger winds first?",
+    answer: "Check the west side. The gradient is four times as steep there. Use observed winds and forecasts because terrain and friction also matter.",
+    find: "station pressure,sea level pressure,altimeter setting,pressure gradient,isobar spacing,reduced pressure,barometer,mean sea level,MSLP",
     source: "PHAK 12 · AWH 8, 10",
   },
   "press/2": {
