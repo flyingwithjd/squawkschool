@@ -34,21 +34,26 @@ function compareSpeed(name,pa,headwind,slowing,cue,ask,why) {
 // Both directions use the same magnetic reference. Headings here are exact.
 function riverTime(name,gs,nm,cue,ask,why){
   const seconds=nm*3600/gs, projected=gs/60;
-  return {...scene(name,`Eastbound at ${gs} knots groundspeed, ${nm} nautical mile${nm===1?"":"s"} to a river crossing. A one-minute projection extends ${projected} nautical miles along track.`,cue,ask,why),
+  const margin=seconds-60;
+  const detail=`The turn is ${seconds} seconds away. In one minute ${margin<0?"you would travel a mile past it":margin?"you would be "+margin+" seconds short of the turn":"you would reach it"}.`;
+  return {...scene(name,`Eastbound at ${gs} knots groundspeed, ${nm} nautical mile${nm===1?"":"s"} to a river crossing. A one-minute projection extends ${projected} nautical miles along track.`,cue,ask,why,detail),
     gs,nm,seconds,projected};
 }
 function crosswindChoice(name,runway,wind,cue,ask,why){
   const personal=10,angle=Math.abs(runway*10-270);
   const across=Math.round(wind*Math.sin(angle*Math.PI/180));
   const head=Math.round(wind*Math.cos(angle*Math.PI/180));
-  return {...scene(name,`Runway ${runway}, heading ${runway*10} degrees. Wind from 270 degrees at ${wind} knots. Left crosswind ${across} knots. Headwind ${head} knots. Personal crosswind limit ${personal} knots.`,cue,ask,why),runway,wind,across,head,personal};
+  const detail=`The ${across} knot crosswind on Runway ${runway} is ${Math.abs(across-personal)} ${Math.abs(across-personal)===1?"knot":"knots"} ${across>personal?"above":"below"} your ${personal} knot limit.`;
+  return {...scene(name,`Runway ${runway}, heading ${runway*10} degrees. Wind from 270 degrees at ${wind} knots. Left crosswind ${across} knots. Headwind ${head} knots. Personal crosswind limit ${personal} knots.`,cue,ask,why,detail),runway,wind,across,head,personal};
 }
 
 // Ninety minutes at 90 kt. The other field stays 75 NM east and 20 NM
 // south of departure. The cyan line measures distance, not a safe route.
 function courseCheck(name,minutes,cue,ask,why){
   const east=minutes*1.5,other=[75,20],distance=Math.round(Math.hypot(other[0]-east,other[1]));
-  return {...scene(name,`${minutes} minutes into a 90-minute flight. ${east} nautical miles east of departure. The other airport is ${distance} nautical miles away, ${east>other[0]?"behind you":"ahead and to your right"}.`,cue,ask,why),minutes,east,other,distance};
+  const halfway=Math.round(Math.hypot(other[0]-45*1.5,other[1]));
+  const detail=`At ${minutes} minutes the other airport is ${distance} NM ${east>other[0]?"behind and to the right":"ahead and to the right"}.`+ (minutes===45?" This is the review point.":` At the 45-minute review point it is ${halfway} NM away.`);
+  return {...scene(name,`${minutes} minutes into a 90-minute flight. ${east} nautical miles east of departure. The other airport is ${distance} nautical miles away, ${east>other[0]?"behind you":"ahead and to your right"}.`,cue,ask,why,detail),minutes,east,other,distance,halfway};
 }
 
 export const CASES = {
@@ -474,15 +479,18 @@ export const CASES = {
     scene("Last visit", "Approaching southbound from the top of the diagram. Runway 19 Right, also called 1 Left from the other end, is closed. Both ends have a yellow X.",
       "On your last three visits you landed on 19 Left. The other runway was closed for construction.",
       "From the pilot’s seat, which strip is 19 Left?",
-      "Follow the landing direction down the diagram. The pilot’s left is on the right side of this page. Call out both runway ends, 19 Left and 1 Right. They share a strip of pavement."),
+      "Follow the landing direction down the diagram. The pilot’s left is on the right side of this page. Call out both runway ends, 19 Left and 1 Right. They share a strip of pavement.",
+      "Facing down the page, the pilot’s left wing points to 19 Left. The opposite end of this strip is 1 Right. On the previous visit the other strip was closed."),
     scene("Today", "The current notice closes 19 Left and 1 Right. The X marks have moved to the runway on the right side of the diagram.",
       "You usually land on 19 Left. This morning the work changed sides. Read today’s notice aloud. Which runway are you picturing?",
       "Which runway would you have to rule out?",
-      "The closure now applies to 19 Left, the one you’re used to. Reading it as 19 Right from habit is expectation bias. Verify the current NOTAM, ATIS and assignment before committing."),
+      "The closure now applies to 19 Left, the one you’re used to. Reading it as 19 Right from habit is expectation bias. Verify the current NOTAM, ATIS and assignment before committing.",
+      "The strip on the right side of the map is 19 Left in the landing direction. The new notice closes both 19 Left and 1 Right."),
     scene("No X", "Neither runway shows an X. The current notice still closes 19 Left and 1 Right.",
       "Same current notice. You see no X on the familiar runway. Another pilot suggests the work must be over.",
       "Does the missing X change the runway’s status?",
-      "No. A temporary closure can lack visible markings. Dismissing a current notice because it conflicts with what you want is confirmation bias. Keep clear, clarify any conflict with ATC and go around if necessary.")),
+      "No. A temporary closure can lack visible markings. Dismissing a current notice because it conflicts with what you want is confirmation bias. Keep clear, clarify any conflict with ATC and go around if necessary.",
+      "The same strip, 19 Left and 1 Right, is highlighted as closed by notice. The absence of a visible X changes nothing.")),
   "gl16/p5": example("How far back is your backup?", "routeCheck", phak(2),
     courseCheck("15 min",15,"The trip takes 90 minutes at a steady 90 kt over the ground. You’ve checked another airport south of your route. The cyan line shows distance only.",
       "When will you ask for a fresh weather report?",
@@ -496,20 +504,25 @@ export const CASES = {
   "gl16/why": example("Will you make your cutoff?", "time", phak(2),
     scene("On time", "Arrival at 17:15 local. Your personal cutoff is 17:30.", "You set 17:30 local as the latest arrival at either field so you have ample daylight. You’ll check the time at the river.",
       "What could use up the 15 minutes you have to spare?",
-      "An unexpected headwind, traffic or a go-around could take part of that margin. Before departure, pick a suitable stop you can reach from the river if the estimate slips."),
+      "An unexpected headwind, traffic or a go-around could take part of that margin. Before departure, pick a suitable stop you can reach from the river if the estimate slips.",
+      "Arrival at 17:15 leaves a 15-minute margin before the personal cutoff at 17:30."),
     scene("Delayed", "At the river. Estimated arrival 17:45, fifteen minutes beyond your cutoff.", "You reach the river. A stronger headwind has pushed your arrival back. Your friend is already waiting at the destination.",
       "Which part of the plan changes now?",
-      "Use the alternative you briefed. A friend waiting on the ramp adds pressure to continue without adding any daylight. Keeping the cutoff means changing the destination."),
+      "Use the alternative you briefed. A friend waiting on the ramp adds pressure to continue without adding any daylight. Keeping the cutoff means changing the destination.",
+      "Arrival at 17:45 is 15 minutes past the cutoff. The red interval shows the shortfall."),
     scene("Stop short", "Arrival at the alternate at 17:05 local. The same cutoff is 17:30.", "There’s a suitable field closer by with a ride available. With the current wind you could be there by 17:05.",
       "How much time would that buy you? What still needs checking?",
-      "It puts you 25 minutes ahead of the cutoff. Verify the weather, fuel margin, route, runway and traffic before relying on the stop. Call your friend once you’re safely on the ground.")),
+      "It puts you 25 minutes ahead of the cutoff. Verify the weather, fuel margin, route, runway and traffic before relying on the stop. Call your friend once you’re safely on the ground.",
+      "An arrival at 17:05 at the nearer airport would give 25 minutes of margin.")),
   "gl17/hyp": example("Follow the cabin altitude", "altitude", cfr("91.211"),
     scene("20 minutes", "Cabin pressure altitude of 13,000 feet for 20 minutes in the regulatory band.", "Count all time above 12,500 through 14,000 feet cabin pressure altitude. Here the total in that band is 20 minutes.",
       "Does the 30-minute rule require crew use yet?",
-      "No. Under 91.211(a) the time threshold in this band has not been reached. Hypoxia can affect you sooner. Plan oxygen use conservatively, especially at night."),
+      "No. Under 91.211(a) the time threshold in this band has not been reached. Hypoxia can affect you sooner. Plan oxygen use conservatively, especially at night.",
+      "The 20-minute profile descends out of the band ten minutes before the 30-minute mark. No crew use is required under this time rule."),
     scene("40 minutes", "Cabin pressure altitude of 13,000 feet with 40 minutes total in the band.", "An extended leg brings the total time in that same band to 40 minutes.",
       "For how long must the required flight crew use oxygen under this rule?",
-      "For at least the last 10 minutes, the time beyond 30. Above 14,000 feet cabin pressure altitude, required crew use starts immediately. Above 15,000 feet each occupant must also be provided with oxygen.")),
+      "For at least the last 10 minutes, the time beyond 30. Above 14,000 feet cabin pressure altitude, required crew use starts immediately. Above 15,000 feet each occupant must also be provided with oxygen.",
+      "The 40-minute profile stays in the band 10 minutes past the 30-minute mark. The last 10 minutes are highlighted for required crew use.")),
   "gl6/what": example("Fit the last bag", "bags", phak(10),
     scene("No bag", "Takeoff weight 2,535 pounds. Maximum 2,550 pounds.", "The two pilots and planned takeoff fuel are already on the load sheet.",
       "How much weight is left before you reach the takeoff limit?",

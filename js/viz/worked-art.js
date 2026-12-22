@@ -970,25 +970,28 @@ const charts = {
         line("M169 105V125H114M241 104L249 118H292",soft)+
         label(108,130,"Chock",gold,13,"end")+label(293,135,"Ladder",gold,13,"end"):"");
   },
-  altitude(i) {
+  altitude(i,_,reveal) {
     // 4.4 pixels per minute *inside the band*, including both ramps.
     // A 500 ft climb from the lower boundary takes 5.5 horizontal units.
-    const start=39, stop=start+(i?40:20)*4.4;
+    const start=39, stop=start+(i?40:20)*4.4, threshold=start+30*4.4;
     return rect(0,0,300,150,bg,0)+rect(8,35,284,33,"#233348",2)+
       line("M8 68H292M8 35H292",dim,1.2,"4 3")+
       label(290,30,"14,000",soft,12,"end")+label(290,81,"12,500",soft,12,"end")+
       rect(start,35,stop-start,33,"#deaf5421",0)+
+      (reveal&&i?rect(threshold,35,stop-threshold,33,risk+"4d",0):"")+
       line(`M${start} 11V68M${stop} 11V68`,soft,.9,"2 3")+
       line(`M${start-24} 116L${start+5.5} 57H${stop-5.5}L${stop+24} 116`,soft,2)+
       line(`M${start} 68L${start+5.5} 57H${stop-5.5}L${stop} 68`,gold,2.3)+
       dot(start,68,3,gold,bg)+dot(stop,68,3,gold,bg)+
       ruler(start,stop,11,i?"40 min":"20 min")+
       label(87,91,"13,000 ft",ink,13)+line("M61 79V57",dim,.8)+
-      at(i?167:83,47,0,1,aircraft(0,0,58))+
+      at(i?reveal?125:167:83,47,0,1,aircraft(0,0,58))+
+      (reveal?line(`M${threshold} 33V114`,cyan,1.5,"3 2")+line(`M${threshold} 97H${stop}`,i?risk:cyan,2)+
+        dot(threshold,97,3,cyan,bg)+dot(stop,97,3,i?risk:cyan,bg)+line(`M${stop} 72V94`,soft,.9,"2 2"):"")+
       line("M10 116H278",dim,1.3)+Array.from({length:11},(_,j)=>line(`M${start+j*22} 116v${j%2?4:7}`,soft,1)).join("")+
-      label(146,142,"Cabin pressure altitude",soft,13);
+      (reveal?label(threshold,140,"30 min",cyan,12.8)+label(67,140,i?"Crew O₂ 10 min":"Crew O₂ 0 min",i?risk:ink,12.8):label(146,142,"Cabin pressure altitude",soft,13));
   },
-  riverTime(i,{gs,nm,projected}){
+  riverTime(i,{gs,nm,projected,seconds},reveal){
     // A fixed river crossing and 80 drawing units per NM. Advance the
     // aircraft on the third view, keeping the same one-minute horizon.
     const riverX=202, x=riverX-nm*80, ahead=x+projected*80;
@@ -1006,9 +1009,15 @@ const charts = {
       line(`M${ahead} 58V66`,gold,1.4)+
       line(`M${x} 98v16m0 -5H202m0 -11v16`,soft,1.3)+
       rect((x+202)/2-27,114,54,22,bg,3)+label((x+202)/2,130,nm+" NM",ink,14)+
-      rect(227,113,66,23,bg,4)+label(260,129,"River",cyan,14)+line("M227 125L211 119",cyan,1.4);
+      rect(227,113,66,23,bg,4)+label(260,129,"River",cyan,14)+line("M227 125L211 119",cyan,1.4)+
+      (reveal?
+        line(`M202 28V64M202 82V99`,cyan,1.5,"4 2")+
+        rect(149,4,106,23,bg,4,dim)+label(202,20,"Turn in "+seconds+"s",cyan,13)+
+        (seconds===60?dot(202,74,11,"none",cyan,1.6):
+          line(`M${ahead} 83v11M${ahead} 90H202m0 -4v8`,seconds<60?risk:cyan,2.4))
+        :"");
   },
-  closureSwap(i) {
+  closureSwap(i,_,reveal) {
     // In the direction of landing on 19 the pilot faces down the page.
     // The reciprocal number AND the suffix change at the other end.
     const runway=(x,left)=>{
@@ -1023,12 +1032,14 @@ const charts = {
     const taxi="M40 35H59V113H40M108 35H89V113H108M59 71H89";
     return rect(3,2,141,144,"#112336",5,dim)+line(taxi,"#31475b",6)+line(taxi,gold,.8)+
       rect(63,49,22,25,"#31475b",2)+rect(66,52,16,8,bg,1,soft)+
-      runway(30,false)+runway(118,true)+arrow(74,12,74,41,cyan,2.2)+
+      runway(30,false)+runway(118,true)+(reveal?
+        rect(100,4,36,140,i?risk+"1d":cyan+"1d",5,i?risk:cyan)+
+        overhead(73,29,45,180)+arrow(92,29,106,29,i?risk:cyan):arrow(74,12,74,41,cyan,2.2))+
       rect(153,17,140,114,"#101f30",6,dim)+label(223,37,i?"Current notice":"Old notice",soft,13)+
       line("M163 48H283",dim)+label(223,72,i?"19L / 1R":"19R / 1L",ink,19)+label(223,94,"CLOSED",risk,15)+
-      label(223,118,"Landing ↓",cyan,13.5);
+      label(223,118,reveal?i?"19L closed":"Pilot’s left":"Landing ↓",reveal&&i?risk:cyan,13.5);
   },
-  routeCheck(i,{minutes,east,other,distance}){
+  routeCheck(i,{minutes,east,other,distance,halfway},reveal){
     const scale=260/135,x=20+scale*east,field=20+other[0]*scale,y=57+other[1]*scale;
     const link=`M${x} 57L${field} ${y}`;
     return rect(0,0,300,116,"#18334466",0)+
@@ -1038,10 +1049,15 @@ const charts = {
       road("M0 111L50 88L101 93L156 79L192 89L226 75L249 78L272 68L305 67",1)+
       (i?cumulus(265,i===2?36:30,i===2?.74:.56)+times(i+1,j=>line(`M${250+j%2*8} ${i*6+28+j*4}h32`,soft,.8)):"")+
       rect(5,6,55,21,bg,3)+label(32,21,"Start",soft,13)+
-      rect(166,6,71,21,bg,3)+label(201,21,"Arrival",i===2?risk:ink,13)+
+      rect(186,6,71,21,bg,3)+label(221,21,"Arrival",i===2?risk:ink,13)+
       line("M222 27L242 37 260 46 271 52",dim,1.2)+
       line("M20 57H280",bg,5)+line("M20 57H280",soft,1.4,"5 4")+
       line(`M20 57H${x}`,gold,2)+line(link,bg,5)+line(link,cyan,1.9,"5 3")+
+      (reveal?
+        line("M150 26V57",soft,1.25,"3 2")+
+        (i===1?"":line(`M150 57L${field} ${y}`,soft,1.5,"2 2")+dot(150,57,3,soft,bg))+
+        rect(65,6,116,21,bg,4,dim)+label(123,21,`45 min · ${halfway} NM`,i===1?gold:soft,12.6)
+        :"")+
       runwayIcon(20,57,42,soft,9)+runwayIcon(280,57,65,i===2?risk:ink,9)+
       runwayIcon(field,y,132,cyan,9)+
       dot(x,57,20,"#0a1320ca",gold,1)+overhead(x,57,39,90)+
@@ -1049,7 +1065,7 @@ const charts = {
       label(12,137,`${minutes} min`,gold,14,"start")+
       label(288,137,`Other field  ${distance} NM`,cyan,14,"end");
   },
-  windLimit(i,{runway,wind,across,head,personal}){
+  windLimit(i,{runway,wind,across,head,personal},reveal){
     const angle=runway*10-360,scale=8,x=159,limit=x+personal*scale;
     const strip=rect(-10,-51,20,102,"#263b52",1,soft)+
       times(2,j=>at(0,0,j*180,1,
@@ -1070,9 +1086,12 @@ const charts = {
       rect(x,91,128,12,"#1d3247",2)+rect(limit,91,128-personal*scale,12,"#593539",1)+
       rect(x,94,across*scale,6,bar,1)+
       times(9,j=>line(`M${x+16*j} 104v${j%2?4:6}`,soft,1))+
-      line(`M${limit} 86V116`,ink,1.8)+label(222,133,`Limit ${personal} kt`,ink,13.5);
+      line(`M${limit} 86V116`,ink,1.8)+
+      (reveal?line(`M${x+scale*across} 105V115H${limit}`,bar,2.5)+
+        label(222,136,`${Math.abs(across-personal)} kt ${across>personal?"over":"under"} ${personal}`,bar,13.2):
+        label(222,133,`Limit ${personal} kt`,ink,13.5));
   },
-  time(i) {
+  time(i,_,reveal) {
     // Same one-hour scale and fixed decision point. Sunset itself is
     // intentionally unmarked. The cutoff belongs to this pilot.
     const minutes=[15,45,5][i],eta=24+minutes*4.2;
@@ -1093,7 +1112,9 @@ const charts = {
       rect(24,96,252,12,navy,2)+rect(150,96,126,12,"#60362f",0)+
       times(13,j=>line(`M${24+j*21} 108v-${j%3?5:10}`,soft,1))+
       line("M150 92V116",risk,2)+line(`M${eta} 102V121`,gold,1.6)+dot(eta,102,4.4,gold,bg)+
-      label(eta,136,"ETA 17:"+String(minutes).padStart(2,"0"),gold,14);
+      label(eta,136,"ETA 17:"+String(minutes).padStart(2,"0"),gold,14)+
+      (reveal?line(`M${eta} 116H150v-4`,low?risk:cyan,2.1)+
+        label(low?80:216,136,Math.abs(30-minutes)+(low?" min late":" min left"),low?risk:cyan,13.4):"");
   },
 
   bags(i,_,reveal) {
