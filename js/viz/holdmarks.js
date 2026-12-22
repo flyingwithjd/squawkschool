@@ -99,6 +99,7 @@ export function mount(host,opts={}) {
   hit(p,1212,560,156,340);
   const plane=s("g",{class:"taxi-plane","pointer-events":"none"},g);
   plane.innerHTML=taxiTrainer(0,0,100);
+  const extremity=s("circle",{r:10,fill:"none","stroke-width":2.8,class:"taxi-tip",visibility:"hidden"},plane);
   const cue=s("g",{class:"taxi-cue","pointer-events":"none"},g);
   let focus=null,stopPlane=null;
   const Z=zoomer(el,"0 0 1600 900",{onchange:z=>{
@@ -130,6 +131,7 @@ export function mount(host,opts={}) {
   else F.ctrl.prepend(wr);
   function clear(){
     stopPlane?.();
+    extremity.setAttribute("visibility","hidden");
     cue.replaceChildren();
     for(const [k,gg] of Object.entries(G)){
       gg.style.opacity=focus&&k!==focus&&!(W[focus]&&k==="hold") ? .54 : 1;
@@ -192,6 +194,9 @@ export function mount(host,opts={}) {
       if(next===state)return;
       state=next;
       const c=clear?green:gold;
+      extremity.setAttribute("visibility","visible");
+      extremity.setAttribute("cy",exit?29:-29);
+      extremity.setAttribute("stroke",c);
       cue.innerHTML=group(box(-78,-19,156,38,shadow,c,5)+tag(0,6,state,c,"middle",20),664,409)+
         line(740,HOLD+4,750,HOLD+4,c,2)+line(850,HOLD+4,860,HOLD+4,c,2);
       F.caption(exit?"Exiting the runway":"Taxiing out",state);

@@ -385,13 +385,13 @@ const charts = {
       ruler(start,stop,127,i?"1,460 ft total":"810 ft roll");
   },
 
-  taxi(i, kind){
+  taxi(i, kind, reveal){
     const leaving=kind==="clear",hot=kind==="hot",parked=kind==="ramp"&&!i;
     // The horizontal branch meets the nose in the hot-spot view. On the
     // exit, the tail straddles the solid lines until the airplane moves on.
     const x=119,turn=hot?94:120,cy=leaving?(i?115:85):hot?125:98;
     const paint="#ffda5f",asphalt="#213247";
-    const threshold=(a,b,r,t)=>at(a,b,r,1,times(6,n=>line(`M${-10+n*4} -15v11`,soft,2.35))+label(0,-20,t,ink,12.5));
+    const threshold=(a,b,r,t)=>at(a,b,r,1,times(6,n=>line(`M${-10+n*4} -15v11`,ink,2.35))+paintNumber(t,0,-18,0,.27,ink));
     const lights=(x,y)=>dot(x,y,2.45,"#319af52e")+dot(x,y,1,"#69b6ff");
     const runway=rect(4,5,292,37,"#34475b",1)+
       line("M5 8H295 M5 39H80 M158 39H295",ink,1.16)+
@@ -411,11 +411,32 @@ const charts = {
       line("M210 120H145Q119 120 119 97V80",cyan,2,"5 4")+arrow(119,90,119,78,cyan,1.7):
       taxiTrainer(x,cy,65,leaving?180:0);
     const merge=hot&&i?taxiTrainer(218,94,58,-90)+arrow(191,94,163,94,cyan,1.8):"";
-    return runway+junction+traffic+merge+
+    // The same end of the silhouette is the nose going up and tail going down.
+    const tip=cy-65*.29;
+    let clue="";
+    if(hot){
+      const cross=dot(x,turn,20,"#ffc15f17",gold,1.6);
+      const scan=line("M140 94H160",cyan,1.4,"4 3");
+      if(reveal)clue=cross+(i?scan+label(220,137,"Scan right",cyan,13.7):
+        line("M92 68H89V91H99",gold,1.4,"4 3")+label(230,136,"Brief the turn",pale,13));
+    }else if(leaving){
+      if(reveal){
+        const marker=i?cyan:risk;
+        clue=dot(x,tip,7,"none",marker,1.8)+
+          line(`M127 ${tip}L159 111H174`,marker,1.3)+
+          label(228,116,i?"Tail clear":"Tail overlaps",marker,13.5);
+      }
+    }else if(reveal){
+      const stop=i?tip-4:73;
+      clue=line(`M91 ${stop}H147L173 63`,i?risk:gold,1.8)+
+        label(230,67,i?"Stop here":"Limit",i?risk:pale,14.4)+
+        label(230,84,i?"Ask Ground":"Solid pair",ink,13);
+    }
+    return runway+junction+traffic+merge+clue+
       (hot?label(214,63,"Junction on A",soft,13):
-        label(222,67,leaving?"Leaving":"Approaching",soft,13)+label(222,84,"the runway",soft,13));
+       leaving||!reveal?label(222,67,leaving?"Leaving":"Approaching",soft,13)+label(222,84,"the runway",soft,13):"");
   },
-  ramp(i) { return this.taxi(i,"ramp"); },
+  ramp(i,v,show) { return this.taxi(i,"ramp",show); },
   rwsl(i) {
     const light=(x,y)=>dot(x,y,5,i===1?"none":"#fb545444")+dot(x,y,2.6,i===1?bg:"#ff7064",i===1?dim:"#ffb29d",.6);
     if(i===2) return rect(7,42,286,62,navy)+line("M7 45H293M7 101H293",ink)+
@@ -450,8 +471,8 @@ const charts = {
       (i?arrow(x,95,x,69,cyan,1.7):"")+overhead(x,i?119:86,52)+
       label(i?267:249,134,"Traffic",cyan,12);
   },
-  clear(i) { return this.taxi(i,"clear"); },
-  hot(i) { return this.taxi(i,"hot"); },
+  clear(i,v,show) { return this.taxi(i,"clear",show); },
+  hot(i,v,show) { return this.taxi(i,"hot",show); },
   radio(i) {
     const glass=i?"#15283c":"#83532c",rim=i?"#4c6983":pale;
     return at(0,0,0,.833,ridges(140,26))+ground()+
