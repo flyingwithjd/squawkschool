@@ -204,6 +204,7 @@ export const reasoning = {
     source: "POH 4",
   },
   "combust": {
+    initial: 1,
     question: "What makes an early burn particularly hard on the piston?",
     why: "The hot gas expands while the piston is still coming up. The connecting rod must push against that extra pressure, and the gas heats up further as it is compressed. A hot spot can start the burn before the scheduled spark.",
     change: "The spark fires on time but the last pocket of mixture ignites abruptly. Is that still preignition?",

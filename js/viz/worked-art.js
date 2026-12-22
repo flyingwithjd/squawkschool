@@ -244,17 +244,39 @@ const charts = {
       label(173,132,95,ink,15)+arrow(195,127,242,127,soft,1.6)+label(269,132,speed,c,17);
   },
   mist: bravoCrossing,
-  dual(i) {
-    const dial = (x,y) => dot(x,y,25,bg,dim,1.5)+dot(x,y,21,"#68442b")
-      +solid(`M${x-21} ${y}a21 21 0 1 1 42 0Z`,"#35698f")
-      +line(`M${x-21} ${y}h42`,ink)+line(`M${x-15} ${y}h8l2 3m10 0l2-3h8`,gold,2)+dot(x,y,1.6,gold);
-    const screen = (x,black) => rect(x-54,10,108,74,"#213247",5,dim)
-      +rect(x-48,16,96,62,"#040a10",2)+(!black? (i ?
-        line(`M${x-21} 25l42 43m0-43l-42 43`,risk,3.5)
-        : dial(x,47)+line(`M${x-39} 26v40M${x+39} 26v40`,soft,2.6,"2 3")):"");
-    return screen(86,!i)+screen(214,false)+dial(150,114)
-      +label(70,113,i?"Source":"Primary",soft,12)+label(70,129,i?"invalid":"dark",risk,12)
-      +label(230,113,"Independent",ink,12)+label(230,129,"standby",gold,12);
+  // A trainer with separate attitude and air data sources. The tapes survive
+  // an isolated attitude failure. Trace only the shared attitude feed on reveal.
+  dual(i,_state,reveal) {
+    const horizon=line("M-26 0H26",ink,1.35)+
+      line("M-9 -11H9M-5 -5.5H5M-5 5.5H5M-9 11H9",ink,.82)+
+      line("M-20 0H-9L-6 4M6 4L9 0H20","#202430",3.5)+
+      line("M-20 0H-9L-6 4M6 4L9 0H20",gold,2.3)+dot(0,0,1.9,gold,bg,.6);
+    const roll=times(7,n=>at(0,0,20*n-60,1,line(n%3?"M0 -24v3":"M0 -25v5",ink,1)))+
+      solid("M-3 -16L0 -21L3 -16Z",gold);
+    const tape=(x,right)=>at(x,0,0,1,
+      rect(-13,-26,26,52,"#18293c",1)+
+      times(9,n=>line(`M${right?-12:12} ${(n-4)*5.7}h${(right?1:-1)*(n%2?4:7)}`,soft,1))+
+      rect(-15,-7.5,30,15,"#050a12",1,soft)+label(0,3.7,right?"3000":"90",ink,11.2));
+    const face=i?
+      rect(-24,-26,48,52,"#0c1421",2)+line("M-18 -19L18 19M18 -19L-18 19",risk,3.4):
+      rect(-26,-26,52,26,"#326e9b",0)+rect(-26,0,52,26,"#805135",0)+roll+horizon;
+    const display=(x,dark)=>at(x,44,0,1,
+      rect(-70,-39,140,78,"#203147",6,dark&&reveal?risk:dim)+
+      rect(-64,-33,128,66,"#030812",3,"#142132")+
+      times(4,n=>dot(n%2?65:-65,n<2?-34:34,1.35,"#0a121d",dim,.6))+
+      (dark ? solid("M-62 -31H28L-31 31H-62Z","#111d2c66"):
+        rect(-58,-28,116,56,"#0b1724",2)+face+tape(-42,false)+tape(42,true))+
+      times(6,n=>rect(-27+n*9.5,34,6.6,2.6,bg,.8)));
+    const standby=at(267,117,0,1,dot(0,0,28,bg,dim,1.6)+dot(0,0,24,"#734630")+
+      solid("M-24 0A24 24 0 0 1 24 0Z","#326e9b")+at(0,0,0,.88,roll+horizon));
+    const feed=i?risk:cyan;
+    const source=reveal?line("M101 105V94H76V86M101 94H224V86",feed,1.65,i?"3 2":"")+
+      dot(101,94,2.6,feed)+times(2,n=>at(n?224:76,86,0,1,solid("M0 -2L-4 4H4Z",feed)))+
+      rect(36,105,130,36,navy,5,feed)+label(101,119,"Attitude source",ink,12)+
+      label(101,134,i?"Failed":"Working",feed,12):
+      label(101,116,i?"Both horizons out":"One display dark",ink,13)+
+      label(101,133,"90 kt · 3,000 ft",soft,12);
+    return display(76,!i)+display(224,false)+standby+label(211,122,"Standby",gold,11.9)+source;
   },
   returns(i,_state,reveal) {
     const cloud=(x,y,r,k=1)=>at(x,y,r,k,

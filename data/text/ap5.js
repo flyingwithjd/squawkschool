@@ -51,6 +51,7 @@ export const reasoning = {
     source: "AIM 2-1-2 · AFH 9",
   },
   "rwy": {
+    initial: 1,
     question: "Why stay stopped when the red entrance lights go out?",
     why: "The lights warn of a conflict. When they extinguish they tell you only that the warning has ended. ATC still controls entry here. Resolve the conflict with ATC and check for traffic before moving.",
     change: "You resolve the warning with tower, but a red stop bar remains lit across your taxiway. Now what?",

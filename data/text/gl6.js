@@ -21,6 +21,7 @@ export default {
 
 export const reasoning = {
   "what": {
+    initial: 2,
     question: "Why does moving a bag forward help with balance but leave an overweight airplane overweight?",
     why: "Moving the same bag reduces its arm and moment. The scale would still show exactly the same number of pounds.",
     change: "At 2,565 lb your instructor suggests taking out 2.5 gallons of avgas at 6 lb per gallon. Which check did that solve?",

@@ -208,6 +208,7 @@ export const reasoning = {
     source: "PHAK 16 · IFH 9 · AIM 1-1-2",
   },
   "fp": {
+    initial: 2,
     question: "You land seven minutes early. Why would anyone start looking for you?",
     why: "The destination tower saw the airplane. The service tracking your active flight plan still has an ETA and needs your arrival report.",
     change: "You stop at an earlier field for fuel. The flight plan is still open. What should you report?",

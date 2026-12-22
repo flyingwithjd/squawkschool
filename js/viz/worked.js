@@ -64,7 +64,9 @@ export function mount(host, { example, initial = null, resume, onProgress, teach
     if(changed||state.afterAlt) figure.innerHTML = picture(item.art, current, state, open);
     why.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.textContent = open ? "Hide reasoning" : "Show reasoning";
+    // The teaching page also has an overall discussion prompt below this case.
+    toggle.textContent = teaching ? (open ? "Hide case answer" : "Check this case")
+      : (open ? "Hide reasoning" : "Show reasoning");
     result.textContent = item.states[current].why;
     saved();
   }

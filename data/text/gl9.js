@@ -188,11 +188,12 @@ export const reasoning = {
     source: "PHAK Ch 8 · AFH Ch 18",
   },
   "systems/2": {
-    question: "Why might two displays agree on the wrong airspeed?",
-    why: "Changing where information appears doesn’t necessarily change the source. Two screens can show one air data computer’s error.",
+    initial: 1,
+    question: "Both screens are lit. Why are both artificial horizons missing?",
+    why: "If just one screen goes dark, the other may still show usable data. Here both screens work, but both lost the same attitude source. Moving that display won’t bring the horizon back. Compare the view outside with an independent standby instrument.",
     change: "A standby airspeed indicator has its own dial but shares a blocked pitot inlet with the primary system. Is it independent for this fault?",
     answer: "No. A second instrument may share the same pressure source. Check the actual system diagram and compare independent attitude and power information.",
-    find: "reversionary mode, shared pitot, display failure, redundant instruments, air data computer",
+    find: "reversionary mode, shared pitot, display failure, redundant instruments, air data computer, both attitude displays red X, shared AHRS, wrong airspeed",
     source: "Instrument Flying Handbook Ch 11 · PHAK Ch 8",
   },
   "kinds": {
@@ -205,6 +206,7 @@ export const reasoning = {
     source: "AFH 18",
   },
   "kinds/2": {
+    initial: 1,
     question: "Why does a passenger need a briefing if the system can land the airplane?",
     why: "A passenger may have to recognize incapacitation, find the right control, follow prompts and leave safely. Each installation has its own procedure.",
     change: "A passenger expects the ordinary autopilot in the training Skyhawk to pick an airport and land. What would you explain?",

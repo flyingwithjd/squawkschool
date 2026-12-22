@@ -62,6 +62,7 @@ export const reasoning = {
     source: "ACS PA.VII.B · AFH 5",
   },
   "poweron": {
+    initial: 1,
     question: "Why can the wing stall in a go-around with full power and the nose only slightly high?",
     why: "Angle of attack depends on the angle between the wing chord and the relative wind. A sinking flight path can make that angle large even with a modest nose-up attitude. Raising the nose while still sinking can drive the wing past its critical angle of attack.",
     change: "As the path starts to climb, the chord stays at the same angle to the horizon. What changes?",

@@ -34,6 +34,7 @@ export const reasoning = {
     source: "PHAK 16 · §91.151",
   },
   "how": {
+    initial: 1,
     question: "Why could the airport with the longer runway be the worse choice after dark?",
     why: "You need to identify and use the landing surface. An outage can remove the visual cues you counted on, and the lighted taxiway may be easier to see than the runway.",
     change: "Another pilot says the lights worked yesterday. An active notice lists them out during your arrival. Which changes your plan?",

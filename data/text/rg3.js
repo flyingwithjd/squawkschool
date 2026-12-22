@@ -58,6 +58,7 @@ export const reasoning = {
     source: "14 CFR 91.103 · AIM 5-1-3",
   },
   "fuel": {
+    initial: 3,
     question: "Why can a headwind use up the margin while the engine burns exactly the same gallons per hour?",
     why: "The aircraft covers fewer miles over the ground each hour. More time at the same fuel flow uses more gallons before the first landing. Recheck reserve and alternatives as the trip unfolds.",
     change: "The wind adds 15 minutes at 8 gallons per hour. What happens to a two-gallon cushion above the legal minimum?",

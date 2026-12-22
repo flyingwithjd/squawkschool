@@ -27,6 +27,7 @@ export default {
 
 export const reasoning = {
   "what": {
+    initial: 1,
     question: "How could a steady heading hide a mistake on a rectangular course?",
     why: "Your nose can stay parallel to the road as the wind moves the whole airplane sideways. Watch the spacing change against a second landmark. A heading into the wind can keep the track parallel.",
     change: "You hold the spacing on the first leg, then turn onto a leg with a direct tailwind. Keep the same crab?",
@@ -35,6 +36,7 @@ export const reasoning = {
     source: "AFH 7",
   },
   "talk": {
+    initial: 1,
     question: "Which cue could have warned you before the overshoot?",
     why: "A tailwind on base increases groundspeed. Watch how quickly the extended centerline closes. Discuss turn timing before you reach it.",
     change: "You notice the problem late. Should you add inside rudder to hurry the nose around?",

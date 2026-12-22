@@ -154,6 +154,7 @@ export const reasoning = {
     source: "AWH 15, 24.6",
   },
   "adv": {
+    initial: 1,
     question: "The nearest forecast time is after you cross. Why look at it now?",
     why: "Wind and air can change between forecast times. Compare the region, height band and times on both sides of your crossing. Unless timing is specified, allow for the hazard in between.",
     change: "A turbulence advisory covers 5,000 to 12,000 ft MSL. Would simply descending to 4,500 ft solve the problem over a ridge?",

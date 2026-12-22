@@ -14,6 +14,41 @@ await diagramTest(async({p,press,fit})=>{
     await fit(f);
     return f;
   };
+  // Start where the question is happening. The inner case and the broader
+  // discussion must have distinct controls and reveal independently.
+  for(const [key,selection] of [
+    ["fl1/crm","Traffic"],
+    ["gl2/combust","Hot spot"],
+    ["ap5/rwy","Lights out"],
+    ["wx3/mech","More wind"],
+    ["gl6/what","30 lb"],
+    ["fl7/what","From left"],
+    ["fl7/talk","Drifting"],
+    ["gl8/adv","18Z"],
+    ["rg3/fuel","Wind"],
+    ["gl9/kinds/2","Autoland"],
+    ["gl9/systems/2","Shared fault"],
+    ["fl10/poweron","Sinking"],
+    ["gl14/fp","Parked"],
+    ["gl15/prep","Route"],
+    ["gl16/sa","30 s later"],
+    ["gl16/hf/2","Today"],
+    ["gl18/how","Notice"]
+  ]){
+    const link=key.split("/").slice(0,2).join("/");
+    await p.goto(base+"#/teach/"+key);
+    await p.locator('.teaching .teach-links a[href^="#/lesson/'+link+'"]').waitFor();
+    const example=p.locator(".teaching .worked-example:visible").first();
+    await example.waitFor();
+    assert.equal(await example.locator('.worked-choice button[aria-pressed="true"]').innerText(),selection,key);
+    await press(example.getByRole("button",{name:"Check this case",exact:true}));
+    assert.ok(await example.locator(".worked-reason").isVisible(),key);
+    assert.equal(await p.locator(".teach-reveal[open]").count(),0,key);
+    if(key==="gl9/systems/2")assert.match(await example.locator("svg").first().getAttribute("aria-label"),/failed attitude source/);
+    await fit(example);
+    await press(example.getByRole("button",{name:"Hide case answer",exact:true}));
+    assert.ok(await example.locator(".worked-reason").isHidden(),key);
+  }
   const calls=await teach("gl4/dir",".call-exercise");
   assert.match(await calls.locator(".call-field svg").getAttribute("aria-label"),/right traffic, Runway 27.*on the north side/i);
   assert.match(await calls.locator(".call-script").textContent(),/right downwind Runway Two Seven/i);

@@ -197,6 +197,7 @@ export const reasoning = {
     source: "AFH 11 · PHAK 17",
   },
   "prep": {
+    initial: 1,
     question: "Why can a well-chosen daytime checkpoint fail at night?",
     why: "A river, field or rail line may have no lights of its own. Its contrast against the ground can disappear, while lights from towns miles away remain conspicuous.",
     change: "Two towns look alike and the one you expect on the right appears ahead of you instead. Is the brighter one the best choice?",

@@ -208,6 +208,7 @@ export const reasoning = {
     source: "AFH 2 · POH 4 · 14 CFR 91.7",
   },
   "crm": {
+    initial: 1,
     question: "If everyone agrees to a quiet cockpit, why might you want a passenger to interrupt?",
     why: "Reducing conversation leaves room to hear a clearance or spot traffic. A safety call helps you do that job. Brief passengers on what to speak up about and give them a simple way to point out traffic.",
     change: "You hear “plane on the right” just as Ground calls. What if you miss part of the taxi route?",

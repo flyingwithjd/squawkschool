@@ -188,6 +188,7 @@ export const reasoning = {
     source: "PHAK 2",
   },
   "sa": {
+    initial: 2,
     question: "Why can you be behind the airplane while looking at an accurate moving map?",
     why: "The position symbol shows the present. A change in groundspeed changes how soon you’ll reach the next turn. Unless you look ahead you can be exactly on course and still be surprised.",
     change: "A checkpoint is 3 NM ahead. The GPS shows 90 kt over the ground and the airspeed reads 110 kt. How long do you have at this rate?",
@@ -220,6 +221,7 @@ export const reasoning = {
     source: "PHAK 2, 17 · RMH 6",
   },
   "hf/2": {
+    initial: 1,
     question: "Why could a pilot read a runway closure correctly and still line up for that runway?",
     why: "The pilot may give more weight to a familiar appearance than to the notice. A temporary closure can have no visible X. Verify the runway identifier and status with current information.",
     change: "You read today’s closure as the one from last week without noticing. Which bias fits?",

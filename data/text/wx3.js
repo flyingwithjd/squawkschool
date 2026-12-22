@@ -41,6 +41,7 @@ export const reasoning = {
     source: "AIM 7-1-22, 7-1-24 · PHAK 12",
   },
   "mech": {
+    initial: 1,
     question: "The headwind increases from 8 gusting 18 to 16 gusting 26. Does the half-gust addition double?",
     why: "Both winds have a 10 kt spread. If the airplane’s guidance supports the technique, the addition remains 5 kt. The stronger steady headwind changes your groundspeed.",
     change: "What if the wind instead becomes 16 gusting 30?",
