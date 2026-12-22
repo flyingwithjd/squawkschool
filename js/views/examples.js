@@ -1,10 +1,21 @@
 // Exact, curated connections between the words a student looks up and a
 // diagram they can manipulate. Nothing here opens a lesson or starts a check.
 import { investigations } from "../../data/investigations.js?v=c7741bf882";
-import { dictionary, findDefinition } from "../core/dictionary.js?v=c7741bf882";
+import { dictionary, findDefinition, spellingSuggestion } from "../core/dictionary.js?v=c7741bf882";
 import { normalizeQuery } from "../core/course-search.js?v=c7741bf882";
 import { openStudyDialog } from "./studyhelp.js?v=c7741bf882";
-import { esc } from "../core/util.js?v=c7741bf882";
+import { esc, h } from "../core/util.js?v=c7741bf882";
+
+// A suggestion never changes the student's words without an explicit click.
+export function spellingButton(input) {
+  const term=spellingSuggestion(input.value.trim());
+  if(!term)return;
+  return h("button",{type:"button",class:"search-spelling",onclick(){
+    input.value=term;
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    input.focus({preventScroll:true});
+  }}, "Search for ",h("strong",{},"“"+term+"”"));
+}
 
 // A few diagrams belong directly to a lesson, without a Flight Lab test.
 const lessonDemos={

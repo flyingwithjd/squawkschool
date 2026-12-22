@@ -1,6 +1,6 @@
 // A lookup must work locally. The PDF link alone does not count.
 import assert from "node:assert/strict";
-import { dictionary, findDefinition, loadDictionary } from "../js/core/dictionary.js";
+import { dictionary, findDefinition, loadDictionary, spellingSuggestion } from "../js/core/dictionary.js";
 import { G } from "../js/core/rich.js";
 import { loadSearchText, searchCourse } from "../js/core/course-search.js";
 import { ORDER } from "../data/catalog.js";
@@ -12,6 +12,16 @@ import labels from "../data/phak-pages.js";
 assert.equal(dictionary.size, Object.keys(G).length, "defer reference articles on ordinary pages");
 assert.ok(await loadDictionary());
 assert.equal(dictionary.size, Object.keys(G).length + entries.length);
+for (const [input, correction] of [
+  ["keel efect", "Keel effect"], ["momment", "Moment"],
+  ["what is monocoqeu?", "Monocoque"], ["wind sheer", "Wind shear"],
+  ["Airpseed indicator", "Airspeed indicator"]
+]) assert.equal(spellingSuggestion(input), correction, input);
+// “atitude” could mean attitude or latitude. Never guess in that case,
+// rewrite an acronym or number, or offer a correction for an exact match.
+for (const input of ["atitude", "METR weather codes", "AIRMAT Tango", "Domestic NOTM",
+  "C172S", "moment", "C.G.", "AIRMET", "KEL", "keal efect", "unrelated search phrase"])
+  assert.equal(spellingSuggestion(input), undefined, input);
 for (const names of alternateNames) assert.ok(dictionary.has(names.split("|")[0].toLowerCase()), names);
 for (const entry of entries) {
   assert.ok(entry.def.length > 30 && entry.src && !/[<>]/.test(entry.def), entry.term);

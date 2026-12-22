@@ -134,6 +134,9 @@ function glossary(host, focus, examples) {
       const show = area.querySelector(".concept-show");
       show.onclick = () => examples.showExample(host,show,match);
       if (!matches.length) results.textContent = "1 interactive example";
+    } else if (!matches.length) {
+      const spelling=examples?.spellingButton(inp);
+      if(spelling) list.append(spelling);
     }
   }
   inp.oninput = () => { draw(); remember(); };

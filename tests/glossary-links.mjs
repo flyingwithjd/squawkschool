@@ -18,6 +18,17 @@ await diagramTest(async ({p, width, press, fit})=>{
   await first.waitFor();
   const batch = await rows.count();
   assert.ok(batch>10 && batch<80);
+  await input.fill("momment");
+  const offer=entries.locator(".search-spelling");
+  await offer.waitFor();
+  assert.equal(await input.inputValue(),"momment");
+  await press(offer);
+  assert.equal(await input.inputValue(),"Moment");
+  assert.equal(await offer.count(),0);
+  await first.locator('a[href="#/lesson/gl5/terms"]').waitFor();
+  await press(expand);
+  assert.equal(await input.inputValue(),"");
+  assert.equal(await rows.count(),batch);
   await press(next);
   assert.equal(await rows.count(),2*batch);
   assert.ok(await rows.nth(batch).evaluate(e=>document.activeElement===e));

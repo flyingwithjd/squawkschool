@@ -285,11 +285,13 @@ export function course(host) {
       if (text === undefined) expandSearch();
       const ref = handbookPage(q);
       const source = ref ? `<a class="row srow" href="https://www.faa.gov/sites/faa.gov/files/21_phak_glossary.pdf#page=${ref}" target="_blank" rel="noopener noreferrer"><span class="code">FAA</span><span><span class="t">Pilot’s Handbook glossary</span><span class="s">Page G-${ref} · PDF · Opens in a new tab</span></span><span class="chev" aria-hidden="true">↗</span></a>` : "";
+      const spelling = text && !r.length && !source && !example && !f.subj && examples?.spellingButton(inp);
       const empty = loading ? "Searching lesson text…" : !text ? "Lesson text is unavailable. Search a title or term, or try again when connected."
         : f.subj ? "No match in this subject. Clear the filter to search the full course."
         : "No match. Try fewer words or a different spelling.";
       list.innerHTML = `<div class="list-head section-gap"><span class="label">Results for “${esc(q)}”</span><span class="pct">${r.length + Number(!!ref) + Number(!!example)}</span></div>` +
-        (r.length || source ? r.map(resultRow).join("") + source : example?"":`<p class="dim mt">${empty}</p>`);
+        (r.length || source ? r.map(resultRow).join("") + source : example||spelling?"":`<p class="dim mt">${empty}</p>`);
+      if(spelling) list.append(spelling);
       if(example){
         const first=list.querySelector(".srow");
         const start=first?.dataset.term&&r[0]?.w===-1?first:list.querySelector(".list-head");
@@ -310,7 +312,7 @@ export function course(host) {
       if (first?.dataset.term) definition(first, inp);
       else if (first) first.click();
       else if (list.querySelector(".concept-show")) list.querySelector(".concept-show").click();
-      else list.querySelector("a[target]")?.focus();
+      else list.querySelector(".search-spelling,a[target]")?.focus();
     };
     e.preventDefault();
     if (!loading || list.querySelector(".srow:not([target])")) return openFirst();
