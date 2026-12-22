@@ -995,10 +995,11 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .climb-pair .profile:first-child { color:#ffc25e; border-right:1px solid var(--line2); }
 .climb-row,.climb-metric { display:flex; align-items:baseline; gap:9px; font-size:16px; color:var(--ink2); }
 .climb-row strong { color:#b8dcff; }
+.climb-row span { margin-left:auto; font:500 14px/1.4 var(--mono); white-space:nowrap; color:var(--ink2); }
 .profile:first-child .climb-row strong { color:#ffc25e; }
 .climb-pair .profile svg { display:block; width:100%; height:clamp(156px,19vw,205px); }
 .climb-pair .climb-metric { justify-content:space-between; color:inherit; font:500 14px/1.4 var(--mono); }
-.climb-metric b { font:600 19px/1.25 var(--sans); }
+.climb-metric .fixed {color:var(--ink2)}
 .climb-pair .profile.leading { background:#91bce10c; }
 .viz.climb-compare .ctrl { justify-content:center; gap:6px; padding:12px; }
 .viz.climb-compare .ctrl .chip { padding:7px 10px; min-height:44px; }
@@ -1009,8 +1010,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .climb-pair { grid-template-columns:minmax(0,1fr); }
   .climb-pair .profile:first-child { border-right:none; border-bottom:1px solid var(--line2); }
   .climb-pair .profile { padding:10px 12px; }
-  .climb-pair .profile svg { height:120px; }
-  .climb-metric b { font-size:17px; }
+  .climb-pair .profile svg { height:142px; }
   .viz.climb-compare .ctrl .chip { font-size:15px; padding-inline:8px; }
 }
 

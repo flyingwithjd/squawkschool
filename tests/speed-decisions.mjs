@@ -17,8 +17,22 @@ await diagramTest(async({open,press,fit})=>{
   }
   const climb=await open("vs1/unmarked",".climb-compare");
   assert.match(await climb.locator("h3").textContent(),/VX gains 75 ft/);
+  const crossing=()=>climb.locator(".profile svg").evaluateAll(plots=>plots.map(svg=>{
+    const fence=svg.querySelector("circle:last-of-type");
+    const plane=svg.querySelector("image").parentNode.transform.baseVal.getItem(0).matrix;
+    return {fence:+fence.getAttribute("cx"),height:+fence.getAttribute("cy"),x:plane.e,y:plane.f};
+  }));
+  const first=await crossing();
+  for(const a of first)assert.ok(Math.abs(a.x-a.fence)<.1&&Math.abs(a.y-a.height)<.1);
+  assert.ok(first[0].y<first[1].y);
+  assert.deepEqual(await climb.locator(".profile svg text").allTextContents(),["1 NM","+600 ft","1 NM","+525 ft"]);
+  await fit(climb);
   await press(climb.locator('[data-v="time"]'));
   assert.match(await climb.locator("h3").textContent(),/VY gains 100 ft/);
+  const later=await crossing();
+  assert.ok(later[1].x>later[1].fence&&later[1].y<later[0].y);
+  assert.deepEqual(later.map(o=>o.height),first.map(o=>o.height));
+  assert.deepEqual(await climb.locator(".profile svg text").allTextContents(),["1 NM","+600 ft","1 NM","+700 ft"]);
   await fit(climb);
   const load=await open("vs1/va",".speed-check");
   const change=(root,v)=>root.locator("input[type=range]").evaluate((el,n)=>{
