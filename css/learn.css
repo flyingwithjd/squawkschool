@@ -2637,6 +2637,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.vspd .vs-grp .chips { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) 1.7fr 1fr; gap:5px; }
 .viz.vspd .vs-grp+.vs-grp .chips { grid-template-columns:repeat(3,minmax(0,1fr)) 1.9fr 1fr; }
 .viz.vspd .vs-grp .label { margin-bottom:5px; }
+.viz.vspd .vs-head:has(.vs-wing) {align-items:center;flex-wrap:nowrap;gap:8px}
+.viz.vspd .vs-wing {flex:0 1 132px;width:0;min-width:0}
 .viz.vspd .vs-var { display:flex; gap:4px 9px; align-items:center; flex-wrap:wrap; }
 .viz.vspd .vs-var .label { margin:0; }
 .viz.vspd .vs-var .chips { gap:5px; }

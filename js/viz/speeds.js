@@ -2,8 +2,9 @@
 // discrete weight/VA pairs from the illustrative lift/weight experiment.
 // The final-approach check compares conditions. It never predicts distance.
 import {frame,row,chips,slider} from "./base.js?v=c7741bf882";
+import {wingSection} from "./wing-section.js?v=c7741bf882";
 import {s} from "../core/util.js?v=c7741bf882";
-import {ink,dim,blue,gold,green,red,bg,muted,grid,line,path,label,box,many,arrow,dot,num} from "./plot.js?v=c7741bf882";
+import {ink,dim,blue,gold,green,red,bg,muted,grid,group,line,path,label,box,many,arrow,dot,num} from "./plot.js?v=c7741bf882";
 import {edge,steel,metal,halo,tailView,ridges,pine,hangar,aircraft} from "./drafting.js?v=c7741bf882";
 
 const loads=[[2550,105],[2200,98],[1900,90]];
@@ -47,10 +48,12 @@ const scene=back+grid(0,0,360,141,18,7)+ridges(140,39)+
   many(6,i=>path(`M139 ${144.5+i*2}h12`,ink,1.24))+
   many(7,i=>line(160+i*30,150,171+i*30,150,dim,1.7))+
   many(6,i=>halo(150+i*39,142,6,i?metal:green))+
-  path("M0 36L71 57M197 99L280 146",blue,1.5)+
+  path("M0 29L55 50M199 104L311 146",blue,1.5)+
   line(134,89,134,143,dim,1.4,"4 3")+line(127,89,140,89,dim,1.4)+
   box(140,102,53,23,bg,"none",4)+label(145,119,"50 ft",ink,"start",15)+
-  aircraft(134,74,119,2)+aircraft(134,74,119,2)+
+  aircraft(117,73,119,2).repeat(2)+
+  path("M128 65L153 46H210",steel,1.1)+dot(128,65,2.2,gold)+
+  box(209,36,134,58,"#101f30",edge,6)+
   line(0,161,360,161,edge)+
   box(0,162,360,106,"#101f30","none",0)+label(17,186,"POH",dim,"start",15);
 const at=speed=>28+(speed-50)*304/35;
@@ -61,7 +64,9 @@ function finalView([id,,lo,hi,title],speed){
   const a=at(lo),b=at(hi),x=at(speed);
   const target=lo===hi?lo:lo+"–"+hi;
   const check=delta?Math.abs(delta)+" kt "+(delta>0?"high":"low"):id==="short"?"At chart speed":"In range";
-  return {delta,check,target,art:scene+label(17,24,title,ink,"start",15)+
+  const angle=id==="up"?0:30;
+  return {delta,check,target,angle,art:scene+label(17,24,title,ink,"start",15)+
+    group(wingSection(angle),213,42)+label(330,83,angle+"°",gold,"end",15)+
     label(343,24,check,c,"end",15)+
     label(343,186,target+" KIAS",green,"end",16)+
     line(28,226,332,226,steel,1.5)+
@@ -95,10 +100,10 @@ export function mount(host,{mode="load",draft={}}={}){
       f.explain("Keep lift fixed and switch weights. The lighter airplane sees more g from the same pull-up lift. Move only the lift slider and watch which number stays put. The handbook sets VA by weight.");
     }else{
       const selected=finals.find(([id])=>id===select.value);
-      const {delta,art:picture,target,check}=finalView(selected,v);
+      const {delta,art:picture,target,check,angle}=finalView(selected,v);
       const short=select.value==="short";
       art.innerHTML=picture;
-      art.setAttribute("aria-label",`${selected[4]} at ${v} KIAS. Handbook ${target} KIAS. ${check}.`);
+      art.setAttribute("aria-label",`${selected[4]} (${angle}°) at ${v} KIAS. Handbook ${target} KIAS. ${check}.`);
       f.caption(short?"Short-field chart · 50 ft":"Published normal range",v+" KIAS · "+check);
       f.explain(delta>0?"Extra speed can add float and eat into braking room. "+(short?"The chart assumes 61 KIAS at 50 ft. A different speed changes that assumption.":"If the approach is unstable, go around."):
         delta<0?"Below the reference speed you have less margin against an increase in angle of attack. A runway that looks short is no reason to fly below the published target.":

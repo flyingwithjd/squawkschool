@@ -1,14 +1,39 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
-await diagramTest(async({open,press,fit})=>{
+await diagramTest(async({open,press,fit,touch})=>{
   const dial=await open("vs1/marked",".viz.vspd");
   const val=()=>dial.locator(".vs-val").textContent();
   const select=async key=>press(dial.locator('[data-var="'+key+'"]'));
+  const flap=()=>dial.locator("[data-flap]").getAttribute("data-flap");
   assert.match(await val(),/^85/);
+  assert.equal(await flap(),"30");
   await select("10");
+  assert.equal(await flap(),"10");
   assert.match(await val(),/^110/);
   await fit(dial);
+  // Press the physical arc at 85 after comparing the off-dial 10° limit.
+  const face=dial.locator(".vs-svg");
+  const touchMark=async(speed,r=332)=>{
+    await face.evaluate(el=>el.scrollIntoView({block:"center"}));
+    const {width,height}=await face.boundingBox(),a=(speed-105)*Math.PI/90;
+    const position={x:width*(.5+r*Math.sin(a)/900),y:height*(.5-r*Math.cos(a)/900)};
+    if(touch)await face.tap({position});else await face.click({position});
+  };
+  await touchMark(85,300);
+  assert.match(await val(),/^85/);
+  assert.equal(await flap(),"30");
+  await touchMark(40,383);
+  assert.match(await val(),/^40/);
+  await touchMark(129);
+  assert.match(await val(),/^129/);
+  await touchMark(143);
+  assert.match(await val(),/^129–163/);
+  await touchMark(163);
+  assert.match(await val(),/^163/);
+  await touchMark(174);
+  assert.match(await val(),/^163/);
+  await press(dial.locator("button.vs-chip").nth(2));
   await select("full");
   assert.match(await val(),/^85/);
   for(const i of [0,1,3,4,5,6,7,8,9,10]){
@@ -51,6 +76,7 @@ await diagramTest(async({open,press,fit})=>{
   const final=await open("vs1/approach",".speed-check");
   for(const [k,lo,hi] of [["full",60,70],["up",65,75],["short",61,61]]){
     await press(final.locator('[data-v="'+k+'"]'));
+    assert.equal(await final.locator("[data-flap]").getAttribute("data-flap"),k==="up"?"0":"30");
     for(const v of [50,lo-1,lo,69,hi,hi+1,85]){
       await change(final,v);
       const check=v<lo?(lo-v)+" kt low":v>hi?(v-hi)+" kt high":lo===hi?"At chart speed":"In range";

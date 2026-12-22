@@ -2,6 +2,7 @@
 // speeds that are not painted on the dial get an accent tick. Every number is from the C172S POH (NAV III, 172SPHBUS),
 // which matches the 1998 C172S Information Manual. Arc colors are the real instrument colors, muted (the color is the message).
 import { frame, ACC, svg, drawOn, tween } from "./base.js?v=c7741bf882";
+import {wingSection} from "./wing-section.js?v=c7741bf882";
 import { s, h, esc } from "../core/util.js?v=c7741bf882";
 const MIN = 30, MAX = 180, A0 = -150, A1 = 150;
 const ang = (v) => A0 + ((Math.max(MIN, Math.min(MAX, v)) - MIN) / (MAX - MIN)) * (A1 - A0);
@@ -96,7 +97,7 @@ export function mount(host, opts = {}) {
   const card = h("div", { class: "vs-card", "aria-live": "polite" }); panel.append(card);
   const draft = opts.draft || {};
   let cur_k = null; const varSel = draft.variants || {};
-  function paint(focusArc, hiArc, any) { for (const [k, m] of Object.entries(marks)) { const on = k === focusArc || k === hiArc; m.style.opacity = !focusArc && !hiArc ? (any ? 0.75 : 1) : on ? 1 : 0.43; m.setAttribute("stroke-width", k === "red" ? (on ? 12 : 8) : on ? 24 : 16); } }
+  function paint(focusArc, hiArc, any) { for (const [k, m] of Object.entries(marks)) { const on = k === focusArc || k === hiArc; m.style.opacity = !focusArc && !hiArc ? (any ? 0.75 : 1) : on ? 1 : 0.43; m.setAttribute("stroke-width", k === "red" ? (on ? 20 : 10) : on ? 24 : 16); } }
   function showTick(v) { if (v == null) { tick.setAttribute("opacity", 0); return; } const [x1, y1] = pt(v, 280), [x2, y2] = pt(v, 412); Object.entries({ x1, y1, x2, y2 }).forEach(([a, b]) => tick.setAttribute(a, b)); tick.setAttribute("opacity", 1); drawOn(tick, { dur: 600, light: false }); }
   function pick(k) {
     cur_k = k; Object.entries(btn).forEach(([kk, b]) => { b.classList.toggle("on", kk === k); b.setAttribute("aria-pressed", kk === k); });
@@ -107,17 +108,28 @@ export function mount(host, opts = {}) {
     if (d.variants) { const sel = varSel[k] || d.variants.def; const o = d.variants.opts.find((x) => x[0] === sel); v = o[2]; if (o[3]) where = o[3];
       vh = `<div class="vs-var"><span class="label">${esc(d.variants.label)}</span><div class="chips" role="group" aria-label="${esc(d.variants.label)}">${d.variants.opts.map((x) => `<button type="button" class="chip${x[0] === sel ? " on" : ""}" aria-pressed="${x[0] === sel}" data-var="${esc(x[0])}">${esc(x[1])}</button>`).join("")}</div></div>`; }
     const range = Array.isArray(v); const arcOn = d.arc && !(k === "vfe" && v === 110) ? d.arc : null;
-    paint(arcOn, d.hi, true); showTick(range ? null : v); setNeedle(range ? (v[0] + v[1]) / 2 : v);
+    paint(arcOn, d.hi, true); showTick(range || k==="vne" ? null : v); setNeedle(range ? (v[0] + v[1]) / 2 : v);
     val.textContent = range ? `${v[0]}–${v[1]}` : v; val.setAttribute("font-size", range ? 64 : 88); unit.textContent = "KIAS";
     if (arcOn && marks[arcOn].tagName === "path") drawOn(marks[arcOn], { dur: 800, light: false });
-    card.innerHTML = `<span class="label">${esc(where)}</span><div class="vs-head"><span class="vs-sym">${symHtml(k)}</span><span class="vs-val">${range ? `${v[0]}–${v[1]}` : v}<small>KIAS</small></span></div><div class="vs-name">${esc(d.name)}</div>${vh}`;
+    // Beyond 10° shares one limit. Show full extension as one example.
+    const angle=k==="vfe"?(v===110?10:30):k==="vs0"?30:k==="vs1"?0:null;
+    const wing=angle===null?"":`<svg class="vs-wing" viewBox="0 0 130 43" role="img" aria-label="Example with ${angle}° of flap">${wingSection(angle)}</svg>`;
+    card.innerHTML = `<span class="label">${esc(where)}</span><div class="vs-head"><span class="vs-sym">${symHtml(k)}</span>${wing}<span class="vs-val">${range ? `${v[0]}–${v[1]}` : v}<small>KIAS</small></span></div><div class="vs-name">${esc(d.name)}</div>${vh}`;
     notes.innerHTML = `<dl class="vs-dl"><dt>Means</dt><dd>${d.means}</dd><dt>Why</dt><dd>${d.why}</dd>${d.vary ? `<dt>Varies</dt><dd>${d.vary}</dd>` : ""}</dl><p class="src">${esc(d.src)}</p>`;
     card.querySelectorAll("[data-var]").forEach((b) => (b.onclick = () => { varSel[k] = b.dataset.var; pick(k); card.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true}); }));
   }
   // tap the dial itself: the nearest marked speed in that band
   el.addEventListener("click", (e) => { const r = el.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width) * 900 - 450, y = ((e.clientY - r.top) / r.height) * 900 - 450; const rad = Math.hypot(x, y); if (rad < 270 || rad > 430) return;
     const a = (Math.atan2(x, -y) * 180) / Math.PI; if (a < A0 - 4 || a > A1 + 4) return; const v = MIN + ((a - A0) / (A1 - A0)) * (MAX - MIN);
-    let k = null; if (Math.abs(v - 163) < 5) k = "vne"; else if (v > 129) k = "yel"; else if (rad < 316 && v >= 36 && v <= 89) k = v < 62 ? "vs0" : "vfe"; else if (v >= 44) k = v < 88 ? "vs1" : "vno";
+    // A touch near a boundary means the boundary itself. Empty dial
+    // beyond the red line is never a way to select the yellow arc.
+    let k = null;
+    if (Math.abs(v-163)<5) k="vne";
+    else if (Math.abs(v-129)<3) k="vno";
+    else if (v>129 && v<163) k="yel";
+    else if (v>=36 && v<44) k="vs0";
+    else if (rad<316 && v>=44 && v<=89) k=v<62?"vs0":"vfe";
+    else if (v>=44 && v<=129) k=v<88?"vs1":"vno";
     if (k) { if (k === "vfe") varSel.vfe = "full"; pick(k); } });
   pick(draft.selected !== undefined ? draft.selected : opts.focus || null);
   F.on(()=>Object.assign(draft,{selected:cur_k,variants:varSel}));
