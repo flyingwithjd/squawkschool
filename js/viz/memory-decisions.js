@@ -10,7 +10,7 @@ import {river,town,hills,runwayIcon} from "./map-ink.js?v=c7741bf882";
 
 const navy="#182c43";
 const note=(a,b,c=gold)=>label(203,43,a,ink,"middle",14)+label(203,65,b,c,"middle",14);
-const clock=(x,y,z=1,h=10,m=10,c=gold)=>group(
+export const clock=(x,y,z=1,h=10,m=10,c=gold)=>group(
   dot(0,0,31,shadow,edge,3)+dot(0,0,27,navy,metal,1.2)+
   many(12,j=>line(...bearing(0,0,j*30,j%3?20:17),...bearing(0,0,j*30,24),dim,j%3?1.3:2))+
   line(0,0,...bearing(0,0,h*30+m*.5,13),ink,3.3)+line(0,0,...bearing(0,0,m*6,21),c,2.3)+dot(0,0,3,c,shadow),x,y,0,z);
@@ -21,7 +21,7 @@ const phone=(x,y,z=1)=>group(
   line(-11,-15,6,-15,ink,1.5)+line(-11,-10,1,-10,dim,1.5)+
   path("M-9 6H16V18H14V22L9 18H-9Z",gold,.8,"#3d3223")+
   many(3,j=>dot(-3+j*6,12,1.5,gold)),x,y,0,z);
-const sock=(x,y,z=1)=>group(
+export const sock=(x,y,z=1)=>group(
   line(0,-39,0,0,dim,1.75)+line(-5,0,5,0,steel,2)+dot(0,-41,2,gold)+
   path("M0 -35L10 -42V-29Z",steel,.9)+path("M10 -42L42 -34V-29H10Z",gold,1.1,"#bc6c32")+
   path("M16 -40L22 -39V-29H16ZM29 -37L35 -36V-29H29Z",ink,.65,ink)+line(10,-42,10,-29,metal,1.5),x,y,0,z);
@@ -102,7 +102,7 @@ function team(i){
     case 3:return diversion()+gas(54,25,.68)+path("M54 45V55L65 67",blue,1.2)+note("Extra fuel stop","More reserve");
   }
 }
-const avionics=(mode,x=60,y=49,z=1)=>group(
+export const avionics=(mode,x=60,y=49,z=1)=>group(
   box(-53,-34,106,68,navy,steel,6)+box(-49,-29,78,58,shadow,edge)+
   many(4,i=>box(33,8*i-28,14,5,i?edge:"#52738f",steel,1))+
   dot(40,16,9,shadow,metal,1.1)+dot(40,16,5,navy,steel)+line(40,10,40,15,ink,1.4)+mode,x,y,0,z);

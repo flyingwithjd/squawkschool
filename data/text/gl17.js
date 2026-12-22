@@ -371,7 +371,7 @@ export const reasoning = {
   },
   "types/2": {
     question: "Why can a heater leak and a cooler of dry ice both present a hazard even near sea level?",
-    why: "Exhaust can introduce carbon monoxide, which reduces oxygen transport in the blood. Dry ice releases carbon dioxide, which can build up inside a small cabin and displace air.",
+    why: "A cracked exhaust inside a heater shroud can introduce carbon monoxide, which reduces oxygen transport in the blood. Dry ice releases carbon dioxide, which can build up to harmful levels in a small cabin and displace air. Both gases are invisible.",
     change: "A passenger offers to tape the cooler airtight to keep the gas inside. Does that solve the problem?",
     answer: "No. Gas released by the dry ice can raise pressure enough to burst the package. Resolve the packaging, ventilation and carriage requirements on the ground or leave it behind.",
     find: "carbon monoxide,carbon dioxide,CO,CO2,dry ice,cabin heater,sublimation",

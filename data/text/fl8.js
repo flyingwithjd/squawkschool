@@ -93,11 +93,11 @@ export const reasoning = {
   },
   "stab/2": {
     question: "Why use the actual landing checklist even when you remember GUMPS?",
-    why: "The memory aid reminds you where to look. The checklist tells you exactly which items, settings and indications apply to this airplane.",
-    change: "Could the gear handle be down and the airplane still be unsafe to land?",
+    why: "This 172S has fixed gear and a fixed-pitch propeller. There’s no gear lever or propeller control to set. GUMPS prompts a check. The airplane’s own checklist gives the actual items, settings and indications.",
+    change: "Now switch to a retractable. Could the gear handle be down and the airplane still be unsafe to land?",
     answer: "A selector movement sends a command. Verify the correct indications for down and locked. If the gear position is uncertain, maintain control and use the airplane’s abnormal procedure.",
     find: "GUMPS,undercarriage,gear unsafe,down and locked,landing checks",
-    source: "AFH 9, 18 · Aircraft POH",
+    source: "AFH 9, 18 · C172S POH Sec 4, 7",
   },
   "short": {
     question: "Why can a faster climb leave you closer to the trees?",

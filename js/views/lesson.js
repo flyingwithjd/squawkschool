@@ -152,6 +152,8 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter}
     save();
   }
   specs = specs.map((spec,i) => {
+    if (spec.type==="mnemo" && id!=="mn1")
+      spec={...spec,opts:{...spec.opts,brief:key}};
     if (focus && i===pane && ["airspace","vspeeds","pitotstatic","mnemo","plane3d"].includes(spec.type))
       spec={...spec,opts:{...spec.opts,focus,letter}};
     const name = spec.opts?.ramp ? "ramp" :

@@ -41,7 +41,7 @@ export default {
 export const reasoning = {
   "p3": {
     question: "How can a runway change solve a crosswind problem and create a new hazard?",
-    why: "Turning into the wind can reduce the sideways component, but the other runway may be shorter, require a different taxi route or have obstacles. Perceive, process and perform again.",
+    why: "Runway 36 points into the north wind. Switching from 9 to 36 costs you 1,600 feet of pavement. Run the 3Ps again. Check takeoff distance, obstacles and margins before you commit.",
     change: "The into-wind runway has just reopened after work but is shorter than your takeoff distance with a safety margin. What now?",
     answer: "Stop and review performance with the current conditions and usable length. Keep the margin. Wait for a suitable runway or change the plan.",
     find: "3P, PAVE CARE TEAM, mitigate, eliminate, risk management, runway change",
@@ -49,7 +49,7 @@ export const reasoning = {
   },
   "dec": {
     question: "Why choose an outcome before identifying a route?",
-    why: "The outcome tells you what each route has to deliver. Without it, you might choose the closest airport and overlook a closure or an unsuitable runway.",
+    why: "The closest field is closed. If your goal is to land in clear weather with fuel to spare, an open runway is only the first test. Check the route, weather, performance and fuel before you choose it.",
     change: "Your new route avoids the weather, but the next fuel check predicts less than your planned landing reserve. Which step catches that?",
     answer: "Evaluate the result against the whole goal. Reassess the time and remaining fuel, verify a suitable closer field and act while you have options.",
     find: "DECIDE steps, diversion, verification, time pressure, plan continuation, safe outcome",

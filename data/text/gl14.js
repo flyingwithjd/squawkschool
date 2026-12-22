@@ -244,7 +244,7 @@ export const reasoning = {
   },
   "wind/2": {
     question: "Two aircraft need the same magnetic heading. Why might their compass readings differ?",
-    why: "Each airplane has its own magnetic influences. Apply the correction card for that airplane after converting the planned true heading to magnetic.",
+    why: "Metal and electrical equipment can deflect each compass differently. To fly 090° magnetic, these cards say to steer 087° on compass A and 094° on compass B. Use the card in the airplane you’re flying.",
     change: "You change airports and the variation goes from 8° west to 8° east. What happens to a heading of 076° true?",
     answer: "084° magnetic becomes 068° magnetic. Now check the airplane’s deviation card for that new heading.",
     find: "TVMDC,true to magnetic,compass correction card,magnetic deviation,isogonic line,agonic line,east is least west is best",

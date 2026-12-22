@@ -34,3 +34,19 @@ export function mapBackground(variant=0) {
     town(63,49,.62,9)+town(222,155,.65,-18)+lake(88+dx,171,.68,7)+mastIcon(313,112,.75);
   return variant%2?`<g transform="translate(360 0) scale(-1 1)">${backdrop}</g>`:backdrop;
 }
+
+// Equal dashes in depth project to progressively shorter and narrower
+// marks toward the crest. Use the same projection for the field rows.
+export function roadView(crest,bottom,cx,offset,far=6,near=109) {
+  const vanish=crest-(bottom-crest)*far/(near-far);
+  const depth=d=>vanish+(bottom-4-vanish)/(1+.43*d);
+  const point=(y,f)=>{
+    const t=(y-crest)/(bottom-crest);
+    return `${cx+offset*t+(far+(near-far)*t)*f} ${y}`;
+  };
+  const paint=(a,b,left,right,c)=>path(`M${point(a,left)}L${point(a,right)} ${point(b,right)} ${point(b,left)}Z`,"none",0,c);
+  return many(11,j=>[-1,1].map(s=>path(`M${point(crest,s*(1.18+j*.16))}L${point(bottom,s*(1.18+j*.16))}`,"#2b4c50",.95)).join(""))+
+    paint(crest,bottom,-1.06,1.06,"#232f3c")+paint(crest,bottom,-1,1,"#39485a")+
+    [-1,1].map(s=>paint(crest,bottom,s*.951,s*.97,"#abc0d7")).join("")+
+    many(14,j=>paint(depth(j+.37),depth(j),-.019,.019,"#e2ebf6"));
+}

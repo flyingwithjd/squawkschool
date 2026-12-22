@@ -32,7 +32,7 @@ export default {
 export const reasoning = {
   "elig": {
     question: "Your student pilot certificate has no expiration date. What could still time out before tomorrow’s solo?",
-    why: "The certificate records your status. A solo endorsement and a medical each have their own clock. Check the entry, training, exam date and limitations separately.",
+    why: "The certificate records your status. An endorsement dated 94 days ago is outside the 90-day solo window. Check for a current endorsement for this make and model. Your medical has its own clock.",
     change: "You turned 40 yesterday. You were 39 when you passed your third-class exam. Which clock changes today?",
     answer: "The birthday doesn’t shorten that medical. Age at the examination controls its normal duration. For this student solo, the under-40 period runs through the end of the 60th calendar month after the exam month.",
     find: "third class medical eligibility, student pilot certificate expiration, first solo papers, turning forty, pilot ID",

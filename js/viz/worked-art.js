@@ -10,7 +10,7 @@ import {pressurePanel} from "./case-instruments.js?v=c7741bf882";
 import { doorNoise } from "./flight-window.js?v=c7741bf882";
 import { esc } from "../core/util.js?v=c7741bf882";
 import {aircraft,yoke,hangar,pine,ridges,controlTower,overhead,halo,tailView,mainTireOffset,compass,bearing} from "./drafting.js?v=c7741bf882";
-import {river,road,town,hills,lake,runwayIcon} from "./map-ink.js?v=c7741bf882";
+import {river,road,roadView,town,hills,lake,runwayIcon} from "./map-ink.js?v=c7741bf882";
 import {alphaSign,holdLines,taxiTrainer,bravoCrossing,runwayStatus} from "./runway-boundary.js?v=c7741bf882";
 import {cumulus,layer} from "./weather-art.js?v=c7741bf882";
 const ink="#e2ebf6", soft="#abc0d7", dim="#4a627d", bg="#0c1724", navy="#17283b",
@@ -1499,21 +1499,8 @@ const charts = {
       line("M89 47L108 115",risk,1.65,"4 3")+line("M89 43Q190 84 210 115",gold,1.7,"6 4")+
       label(159,29,"Room to flare?",ink,13.3,"start")+
       label(97,138,"Short",soft)+label(221,138,"Open field",cyan);
-    // Both road edges meet just beyond the visible crest. Project equal
-    // lengths in depth so the dash widths, lengths AND gaps taper together.
-    const crest=52, bottom=148, far=6, near=109;
-    const vanish=crest-(bottom-crest)*far/(near-far);
-    const depth=d=>vanish+(bottom-4-vanish)/(1+.43*d);
-    function roadPoint(y,f){
-      const t=(y-crest)/(bottom-crest);
-      return `${123+29*t+(far+(near-far)*t)*f} ${y}`;
-    }
-    const paint=(a,b,left,right,c)=>solid(`M${roadPoint(a,left)}L${roadPoint(a,right)} ${roadPoint(b,right)} ${roadPoint(b,left)}Z`,c);
     return at(0,3,0,.84,ridges(59,21))+rect(0,52,300,96,"#17323a",0)+
-      times(11,j=>[-1,1].map(s=>line(`M${roadPoint(crest,s*(1.18+j*.16))}L${roadPoint(bottom,s*(1.18+j*.16))}`,"#2b4c50",.95)).join(""))+
-      paint(crest,bottom,-1.06,1.06,"#232f3c")+paint(crest,bottom,-1,1,"#39485a")+
-      [-1,1].map(s=>paint(crest,bottom,s*.951,s*.97,soft)).join("")+
-      times(14,j=>paint(depth(j+.37),depth(j),-.019,.019,ink))+
+      roadView(52,148,123,29)+
       solid("M155 76H291V81H160Z","#364957",dim)+
       times(13,j=>pine(164+j*11,56,.5+j%3*.16))+
       hangar(239,75,1.21)+hangar(213,73,.8)+

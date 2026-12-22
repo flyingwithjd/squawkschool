@@ -1,6 +1,6 @@
 export default {
   sections: [
-    { id: "eq", label: "Equipment · 14 CFR 91.205", title: "What changes after dark?",
+    { id: "eq", label: "Equipment · 14 CFR 91.205", title: "Which VFR equipment is required by day and at night?",
       body: `<p>For day VFR in a standard-category trainer, start with §91.205(b). Check the conditions beside each item. A retractable needs a gear position indicator. The fixed-gear 172S doesn’t. The manifold pressure gauge requirement applies to an [[altitude engine]].</p>
 <p>Start with [[ATOMATOFLAMES]] for day. Add [[FLAPS for night|Night VFR equipment]]. The position light operating rule can start at sunset, before the night equipment period. Check the special provision for Alaska. <span class="src">14 CFR 1.1, 91.205, 91.209</span></p>`,
       viz: { type: "mnemo", opts: { sets: ["atomato", "flaps"] } },
@@ -51,7 +51,7 @@ export const reasoning = {
   },
   "pre": {
     question: "You know the home runway by heart. Why check its length again before pattern work?",
-    why: "A temporary closure could shorten the usable distance. Your weight, weather and surface conditions may also have changed. Compare what is available now with what you need now.",
+    why: "In this example, the last 750 ft are closed. That leaves 2,250 ft of the original 3,000 ft. Check today’s notice and compare the distances available with what you need for the weight, weather and surface.",
     change: "Only the first part of the runway is closed. Does the old full length still work for your calculation?",
     answer: "Use the lengths available for the operation today. Read the notice, check takeoff and landing performance separately and confirm the plan leaves margin. If the situation is unclear, resolve it before flight.",
     find: "NWKRAFT, NOTAM closure, runway shortened, local flight planning, preflight action",

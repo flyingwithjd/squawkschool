@@ -2,6 +2,7 @@ import { revealInPlace } from "./reveal-in-place.js?v=c7741bf882";
 import { frame, chips } from "./base.js?v=c7741bf882";
 import { h, esc, shuffle } from "../core/util.js?v=c7741bf882";
 import { addMemoryScene } from "./memory-scenes.js?v=c7741bf882";
+import { openingScene } from "./memory-cases.js?v=c7741bf882";
 // Each item pairs its letter or index, meaning and explanation with a practice situation.
 export const SETS = {
   handprop: { list: true, name: "Propeller safety", what: "A starter won’t turn. What now?", src: "AFH 2", items: [
@@ -545,12 +546,14 @@ export function mount(host, opts = {}) {
   F.root.insertBefore(F.ctrl, F.stage);
   const wrap = h("div", { class: "mn-wrap" });
   F.stage.append(wrap);
-  if (cue) {
+  const brief=opts.brief && openingScene(opts.brief);
+  if (cue || (opts.teaching && brief)) {
     // Keep an illustrated clue beside the decision. A long list of
     // definitions can distract from it and give away the follow-up.
-    const name=SETS[key].name;
+    const name=keys.map(k=>SETS[k].name).join(" and ");
     const sketch=h("div",{class:"mn-cue"});
-    if(opts.letter) {
+    if(brief) sketch.append(brief);
+    else if(opts.letter) {
       const hits=indexes(key,opts.letter);
       sketch.append(h("div",{class:"mn-sequence", "aria-label":name},
         SETS[key].items.map(([code],i)=>h(hits.includes(i)?"mark":"span",{},code))));
@@ -563,11 +566,16 @@ export function mount(host, opts = {}) {
   const button = (label, onclick, cls = "btn") => h("button", {type:"button", class:cls, onclick}, label);
   const eyebrow = text => h("span", {class:"mn-stat"}, text);
   function reference(s) {
+    // In the course, put the situation in view before the answers. Keep
+    // the practice round independent, with only its own question visible.
+    const heading=brief && !opts.teaching ? h("div",{class:"mn-case-start"}) : wrap;
+    if (heading!==wrap) wrap.append(h("div",{class:"mn-case-head"},brief,heading));
+    if (keys.length===1 && (isList(s) || s.name.length < 4)) heading.append(eyebrow(s.name));
     if (keys.length === 1 && !isList(s) && s.name.length >= 4) {
-      wrap.append(h("div", {class:"mn-word", "aria-hidden":"true"}, s.name));
+      heading.append(h("div", {class:"mn-word", "aria-hidden":"true"}, s.name));
     }
     const match=session.lookup;
-    wrap.append(h("p", {class:"mn-ask"}, match?s.what:
+    heading.append(h("p", {class:"mn-ask"}, match?s.what:
       s.what + (/[.?!]$/.test(s.what) ? " " : ". ") + "Open an item to see why it matters."));
     const ol = h("ol", {class:"mn-list"});
     for (const [index, [letter, item, why]] of s.items.entries()) {
@@ -687,8 +695,8 @@ export function mount(host, opts = {}) {
     const s = SETS[key];
     wrap.replaceChildren();
     wrap.classList.toggle("practicing", practice);
-    if (keys.length === 1 && (practice || isList(s) || s.name.length < 4)) wrap.append(eyebrow(s.name));
     if (practice) {
+      if (keys.length===1) wrap.append(eyebrow(s.name));
       if (at < round.length) situation(s);
       else recap();
     } else reference(s);

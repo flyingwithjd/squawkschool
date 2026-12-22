@@ -9,7 +9,7 @@ const note=(a,b,c=gold)=>label(203,43,a,ink,"middle",14)+label(203,65,b,c,"middl
 const screw=(x,y)=>dot(x,y,2.2,shadow,steel,.8)+line(x-1.25,y+1,x+1.25,y-1,steel,.85);
 const panel=(x,y,w,h)=>box(x,y,w,h,navy,edge,5)+
   [y+6,y+h-6].map(c=>screw(x+6,c)+screw(x+w-6,c)).join("");
-const prop=(x,y,angle=25,z=1)=>{
+export const prop=(x,y,angle=25,z=1)=>{
   const blade=path("M-3 -3L-6 -20Q-8 -32 -1 -44Q2 -45 5 -43L4 -22 3 -3Z",metal,1.1,"#26405c")+
     path("M-4 -39L-1 -44Q2 -45 5 -43L4 -38Z",ink,.7,ink)+path("M-4 -18L-2 -30 1 -38",steel,.8);
   return group(blade+group(blade,0,0,180)+dot(0,0,9,navy,metal)+dot(0,0,5,edge,steel)+dot(-2,-2,2,metal),x,y,angle,z);

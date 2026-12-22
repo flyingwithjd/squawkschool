@@ -157,7 +157,7 @@ export default {
 export const reasoning = {
   "sa/2": {
     question: "Your passenger spots another airplane while you’re on final. What did your briefing tell them to do?",
-    why: "Tell you right away. A short call such as “Airplane, two o’clock, low” helps you look in the right place. The point of keeping the cabin quiet is to leave attention for exactly that kind of message.",
+    why: "Tell you right away. A short call such as “Airplane on the right, coming across” helps you look in the right place. The point of keeping the cabin quiet is to leave attention for exactly that kind of message.",
     change: "The passenger wants to know which lake you just passed. How would you handle that?",
     answer: "Ask them to save it for the ground. Brief both kinds of example before taxi so they know when to interrupt.",
     find: "SAFETY briefing,passenger briefing,sterile cockpit,sterile flight deck,traffic spotting,when to speak up",
@@ -165,7 +165,7 @@ export const reasoning = {
   },
   "work/2": {
     question: "ATC calls as you look up a frequency. You glance up and the nose is dropping. What gets your attention first?",
-    why: "Fly the airplane. Correct the attitude, check the airspeed and keep a safe flight path. Ask ATC to repeat the call as soon as you can give it attention.",
+    why: "Fly the airplane. The horizon bar above the little airplane shows a nose-low attitude. Correct the attitude, check the airspeed and keep a safe flight path. Ask ATC to repeat the call as soon as you can give it attention.",
     change: "You have control and a clear path, but you still need help finding the airport. Do you wait until you’ve tried every display?",
     answer: "Ask for help early. You can tell ATC where you are and what you need while continuing to fly. The priorities tell you which task gets interrupted when the workload rises.",
     find: "aviate navigate communicate,ANC,task saturation,stand by,managing distractions,task priorities",
@@ -245,7 +245,7 @@ export const reasoning = {
   },
   "p5/2": {
     question: "How can changing the plan increase risk even if the other airport has good weather?",
-    why: "Programming a new route takes time and attention. You need both for flying, watching for traffic and keeping track of terrain and airspace. Make the change when you can manage those tasks.",
+    why: "Changing the plan creates a programming task. While you look down to enter the new destination, you could miss the airplane coming from the right. Keep flying and scanning. Enter the change when you have time.",
     change: "ATC offers a shortcut as you approach busy airspace. Can you ask for time?",
     answer: "Yes. Keep flying, communicate what you need and ask for time or decline the shortcut if you can’t manage it safely. Include the passengers in your new plan when workload allows.",
     find: "single pilot resource management,passenger tasks,navigation programming,task saturation,5 Ps",
@@ -253,7 +253,7 @@ export const reasoning = {
   },
   "three": {
     question: "Why start the 3P loop again as soon as you turn away from the ridge?",
-    why: "You solved one problem but changed your distance, time and fuel needs. The new route may have hazards of its own. Confirm that it still leaves a way out.",
+    why: "You avoided the ridge. The extra 14 minutes will use fuel you might have counted on for a second diversion. Recheck your fuel margin and the conditions along the new route.",
     change: "You divert, then discover the headwind is stronger on the new route. What now?",
     answer: "Check the latest groundspeed and usable fuel against a nearer suitable option. Decide while you can still reach it. Monitoring revealed a new hazard and restarted the loop.",
     find: "3P model,CARE vs TEAM,changing weather,flight diversion,strategic deliberate time critical,perceive process perform",
@@ -269,7 +269,7 @@ export const reasoning = {
   },
   "pave/2": {
     question: "How can a passenger change the risk when the weather stays the same?",
-    why: "A promise to arrive leaves you looking for reasons to go. You may overlook how little you have flown lately or treat the minimum legal visibility as a target.",
+    why: "Watching the clock tick toward four can have you looking for reasons to go. You may overlook how little you have flown lately or treat the minimum legal visibility as a target.",
     change: "Before the trip you agree to drive if the weather is marginal. Which risk changed?",
     answer: "You reduced external pressure by giving your passenger a way to arrive. Check pilot fitness, aircraft and actual weather again before you fly.",
     find: "external pressure,passenger schedule,personal SOP,PAVE risk categories,backup plan",
