@@ -37,7 +37,7 @@ const WHY = {
   cb: "A tripped [[circuit breaker]] may have isolated a fault. Stop and investigate. Don’t push it in just to complete the checklist.",
   elec: "Check the lights and [[pitot heat]] switches are off before engine start.",
   avoff: "POH caution: the avionics stay off during start to prevent possible damage.",
-  fsel: "BOTH feeds the engine from both tanks ([[fuel selector]]).",
+  fsel: "Find the [[fuel selector]] at the base of the center pedestal. BOTH feeds the engine from both tanks.",
   fsh: "Pushed full in, the [[fuel shutoff valve]] is ON. Pulled out, the engine gets no fuel.",
   acb: "The avionics breakers are separate from the others; check them in too.",
 };
@@ -108,7 +108,7 @@ const FLOWS = {
       ST("thr", 2, "Throttle friction lock: ADJUST", "Snug enough that the throttle stays put on takeoff, loose enough to move."),
       ST(["inst", "mfd"], 3, "COM, NAV, flight plan, XPDR and CDI source: SET", "Frequencies, flight plan and [[transponder]] set, and the [[CDI]] on the right source so the needle means what you think.", "the PFD and MFD"),
       adjust("takeoffFlaps", "flp", 3, "Wing flaps: UP to 10° (10° preferred)", "Up to 10° for a normal takeoff; the POH prefers 10°."),
-      ST("door", 3, "Cabin windows: CLOSED and LOCKED", "Windows shut before the takeoff roll."),
+      {...ST("door", 3, "Cabin windows: CLOSED and LOCKED", "Windows shut before the takeoff roll."),detail:"windows"},
       adjust("strb", "strb", 3, "STROBE lights: ON", "[[Strobes|strobe lights]] make you easier to see on the runway and in the air."),
       adjust("release", "brk", 3, "Brakes: RELEASE", "Ready to taxi to the runway. Brief the takeoff out loud first (AFH 2)."),
     ] : [
@@ -144,7 +144,7 @@ const FLOWS = {
       adjust("keyOff", "key", 1, "[[Ignition switch]]: OFF", "OFF normally grounds both [[magnetos]]. A broken ground lead can leave one live. Treat the propeller as live even with the key out."),
       adjust("masterOff", MASTER, 1, "MASTER (ALT and BAT): OFF", "The [[master switch]] off saves the main battery."),
       adjust("standbyOff", "stby", 1, "STBY BATT: OFF", "The [[standby battery]] has its own switch. Left on, it drains."),
-      ST("yoke", 2, "Control lock: INSTALL", "Locks the [[ailerons|Ailerons]] and [[elevator|Elevator]] so wind can't slam them against their stops ([[control lock]])."),
+      ST("yoke", 2, "Control lock: INSTALL", "The [[control lock]] goes through the pilot’s control wheel shaft and collar, with the flag covering the ignition. It protects the [[ailerons|Ailerons]] and [[elevator|Elevator]] from gusts."),
       adjust("parkTank", "fsel", 2, "Fuel selector: LEFT or RIGHT", "Prevents fuel crossfeeding between the tanks while parked (POH)."),
     ] : [
       adjust("brk", "brk", 0, "Parking brake: SET", "Holds the airplane while you shut down and get out."),
@@ -153,7 +153,7 @@ const FLOWS = {
       adjust("cut", "mix", 0, "Mixture: IDLE CUTOFF", "Idle cutoff stops the metered fuel flow. Keep everyone clear and wait for the engine and propeller to stop."),
       adjust("keyOff", "key", 1, "[[Ignition switch]]: OFF", "OFF normally grounds both [[magnetos]]. A broken ground lead can leave one live. Treat the propeller as live even with the key out."),
       adjust("masterOff", MASTER, 1, "Master switch: OFF", "The [[master switch]] off saves the battery."),
-      ST("yoke", 2, "Control lock: INSTALL", "Locks the [[ailerons|Ailerons]] and [[elevator|Elevator]] so wind can't slam them against their stops ([[control lock]])."),
+      ST("yoke", 2, "Control lock: INSTALL", "The [[control lock]] goes through the pilot’s control wheel shaft and collar, with the flag covering the ignition. It protects the [[ailerons|Ailerons]] and [[elevator|Elevator]] from gusts."),
       adjust("parkTank", "fsel", 2, "Fuel selector: LEFT or RIGHT", "Prevents fuel crossfeeding between the tanks while parked (POH)."),
     ]),
     text: (pn) => `Then outside: [[tiedowns|tiedown]] (chains snug but not taut, ropes cinched), pitot cover, cowl plugs and gust locks ([[AFH]] 2). ` + (pn === "g" ? "Items are from the Cessna 172S NAV III (G1000) POH, which adds throttle idle and the standby battery." : "Items are from the round-gauge Cessna 172S POH: an ignition switch and one avionics master, no standby battery."),
@@ -302,7 +302,7 @@ export function mount(host, opts = {}) {
   const note=h("p",{class:"sf-why sf-note",hidden:true});
   wrap.append(note);
   const G = {};
-  const deck = procedureDeck(sw,svg,flow,hook,CT,gradeSetting,followStep);
+  const deck = procedureDeck(sw,svg,flow,hook,CT,gradeSetting,followStep,tap);
   F.on(deck.destroy);
   phases.addEventListener("click",e=>{if(e.target.closest("button"))followStep()});
   const list = (p = pn(), skipPrime = warm) => allSteps(p).filter(x => !(skipPrime && x.prime));
@@ -368,7 +368,7 @@ export function mount(host, opts = {}) {
   }
   function focusStep(){
     const input=sw.querySelector('.sf-operate:not([hidden]) :is(input,button[aria-pressed="true"])');
-    const control=wrap.querySelector('.sf-c.on:not([aria-hidden="true"])');
+    const control=!wrap.querySelector('[data-view=detail]')&&wrap.querySelector('.sf-c.on:not([aria-hidden="true"])');
     (input||control||btns.querySelector(".pri"))?.focus({preventScroll:true});
   }
   function perform(step,source){
@@ -423,6 +423,7 @@ export function mount(host, opts = {}) {
     followStep();
   }
   function showHint(it){
+    if(wrap.querySelector('[data-view=detail]'))return "";
     const verb=matchMedia("(pointer: coarse)").matches?"Tap":"Click";
     const ids=expand(it.c);
     if(ids.length>1)return verb+" a gold control";

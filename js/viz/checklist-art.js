@@ -1,7 +1,7 @@
 // Lightweight line drawings. All motion follows input, with no render loop.
 // Text equivalents of instrument readings and discrepancies are in the card.
 import {pitot, fitting} from "./pressure-openings.js?v=c7741bf882";
-import {fuelSelector,fuelShutoff,ventilation,windshield,restraints,seatBack,toeBrakes,cabinAccess,extinguisher} from "./cockpit-details.js?v=c7741bf882";
+import {controlLock,fuelSelector,fuelShutoff,ventilation,windshield,restraints,seatBack,toeBrakes,cabinAccess,extinguisher} from "./cockpit-details.js?v=c7741bf882";
 import { sampleCup as cup } from "./sample-cup.js?v=c7741bf882";
 import {alphaSign,holdLines,taxiTrainer} from "./runway-boundary.js?v=c7741bf882";
 import {mainWheel,noseWheel,rearTire} from "./wheel-detail.js?v=c7741bf882";
@@ -134,12 +134,11 @@ function keySwitch(pos,compact=false){
    label(224,98,"START",angle===95?gold:metal)+
    group(`rotate(${angle} 140 85)`,box(130,55,20,61,gold,"#253347")+path("M140 60V44l-4 6m4-6 4 6",gold,2));
 }
-function yoke(pin,move){
+function yoke(move){
   return group(`rotate(${move===true?12:(move||0)} 140 96)`,
     path("M116 92L76 85 64 73 71 23 47 17 36 83 55 104 115 119 140 132 165 119 225 104 244 83 233 17 209 23 216 73 204 85 164 92Z",metal,2,"#142439")+
     path("M51 23L43 83 59 97 117 112M229 23L237 83 221 97 163 112M43 83H36M237 83H244M55 104L59 97M225 104L221 97",faint)+
-    path("M113 82H167L164 121 140 132 116 121Z",metal,1.8,dark)+path("M128 103H153",faint)+
-    (pin?poly("M136 55H144V98H136Z")+poly("M142 40L194 34V56L142 63Z")+txt(168,51,"LOCK",gold,11):""));
+    path("M113 82H167L164 121 140 132 116 121Z",metal,1.8,dark)+path("M128 103H153",faint));
 }
 // Looking forward from the tail. On a reversed installation the wheel
 // still turns the requested way. Only the actual surface motion changes.
@@ -157,12 +156,12 @@ function travel(moved,bad){
   return wing(false)+wing(true)+
     path("M124 50Q140 45 156 50L150 77Q140 84 130 77ZM136 73L137 21H143L144 73Z",metal,1.6,dark)+
     path("M133 76L119 82M147 76L161 82",metal)+
-    group("translate(63 75) scale(.55)",yoke(false,moved?14:0))+
+    group("translate(63 75) scale(.55)",yoke(moved?14:0))+
     txt(42,94,"LEFT",metal,11)+txt(238,94,"RIGHT",metal,11);
 }
 function pitchInput(pull){
   const dy=pull?33:-33, y=pull?61:99;
-  return group(`translate(0 ${pull?9:-9})`,yoke(false,0))+
+  return group(`translate(0 ${pull?9:-9})`,yoke(0))+
     path(`M140 ${y}v${dy}m-7 ${-Math.sign(dy)*8}l7 ${Math.sign(dy)*8} 7 ${-Math.sign(dy)*8}`,gold,3.5);
 }
 function switchBank(labels,seen){
@@ -391,13 +390,13 @@ function detail(line,view){
       path("M45 135L110 19L165 15L178 126Z",metal,1.8,"#192638")+
       path("M145 21L151 129M88 62L168 58M68 97L173 94",faint)+
       (!checked?box(116,66,71,14,gold,"#523e27")+path("M154 80V106L226 99V79Z",gold,1.6,dark)+txt(187,96,"LOCK",gold,11):""):
-      yoke(line.response==="Install"?checked:!checked,false);
+      detailArt(controlLock(line.response==="Install"?checked:!checked));
     case "yoke":
       if(id==="controls")return travel(sampled,fault);
-      if(id==="disconnect")return yoke(false,0)+box(48,13,20,7,warn,warn,2)+circle(57,19,16,gold,"none");
+      if(id==="disconnect")return yoke(0)+box(48,13,20,7,warn,warn,2)+circle(57,19,16,gold,"none");
       if(id==="wind"&&seen>1)return pitchInput(false);
       if(id==="rotate"||id==="elevator"||id==="override"&&seen===1)return pitchInput(true);
-      return yoke(false,id==="wind"?(value==="Left"||seen||checked?-12:value==="Right"?12:0):sampled);
+      return yoke(id==="wind"?(value==="Left"||seen||checked?-12:value==="Right"?12:0):sampled);
     case "trim":return box(83,12,55,136,faint)+repeat(14,i=>path(`M88 ${18+9.5*i}h44`,metal,2))+
       path("M153 17V143M145 80H166M149 30H160M149 130H160",metal)+txt(199,84,id==="trim"?"TAKEOFF":"TRIM",metal)+
       group(`translate(0 ${value==="Nose up"?50:value==="Nose down"?-50:checked?0:-30})`,poly("M138 80l11-5v10Z"));

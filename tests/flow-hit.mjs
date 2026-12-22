@@ -120,7 +120,8 @@ for (const [w, h, vname] of VIEWS) {
       for (const mode of ["learn", "practice"]) {
         const tag = `${name} ${pn} ${mode} ${vname}`;
         await p.goto(BASE + route, { waitUntil: "domcontentloaded", timeout: 30000 });
-        await p.waitForSelector(".viz.startflow svg.sf-panel", { timeout: 8000 });
+        // Learn can open on a cabin detail with the full panel behind it.
+        await p.waitForSelector(".viz.startflow .sf-tools select", {state:"attached",timeout:8000});
         // A tap uses absolute coordinates. Wait for the incoming page and
         // its fonts to settle before measuring touch targets.
         await p.evaluate(async () => {
@@ -136,6 +137,7 @@ for (const [w, h, vname] of VIEWS) {
         // intersection, so let the camera and its hit plane settle together.
         await p.locator(".sf-viewport").evaluate(el=>el.scrollIntoView({block:"center"}));
         await fullPanel(p);
+        await p.waitForSelector(".viz.startflow svg.sf-panel", {timeout:8000});
         await p.waitForFunction(()=> {
           const box=document.querySelector(".sf-panel").viewBox.baseVal;
           return box.width>=1559 && !document.querySelector(".sf-panel g[aria-hidden=true]:not([data-id=yoke])");

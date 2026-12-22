@@ -1,6 +1,7 @@
 // Reuse Flight Lab's renderer. The target layer lives on the panel plane,
 // with native keyboard and touch controls for checks away from the panel.
 import {createDeck} from "./cockpit-scene.js?v=c7741bf882";
+import {closeupKey,closeupTitle,drawCloseup} from "./flow-details.js?v=c7741bf882";
 import {panelState,panelTargets,practiceState} from "./flow-panel.js?v=c7741bf882";
 import {practiceControls} from "./practice-controls.js?v=c7741bf882";
 import {readings} from "../core/skyhawk.js?v=c7741bf882";
@@ -43,7 +44,7 @@ const zone=id=>{
   if(["thr","mix","trim","flp"].includes(id))return "power";
   return id==="ap"?"ap":id==="yoke"?"controls":id in cabin?"all":"switches";
 };
-export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
+export function procedureDeck(sw,svg,flow,hook,meta,grade,follow,tap){
   const viewport=h("div",{class:"sf-viewport"},svg);
   const bar=h("div",{class:"sf-tools"}),extras=h("div",{class:"sf-extras"}),demo=h("div",{class:"sf-demo"});
   const view=h("select",{"aria-label":"Cockpit view"});
@@ -53,7 +54,11 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
   const hint=h("span",{class:"sf-zoom-hint",role:"status"});
   const shortcuts=h("div",{class:"sf-areas",role:"group","aria-label":"Panel areas",hidden:true});
   const moving=h("output",{class:"sf-drag-value",hidden:true});
-  viewport.append(moving);
+  // An off-panel observation occupies the same space. The labelled
+  // controls still work, including with the keyboard and screen readers.
+  const detail=s("svg",{viewBox:"0 0 420 220",class:"sf-closeup",role:"img"});
+  viewport.append(moving,detail);
+  let item=null;
   bar.append(h("label",{},view),focus,label,hint,shortcuts);
   sw.replaceChildren(editor,viewport,bar,extras,demo);
   let state,bay="all",targets={},glass=false,active=[],mode,views;
@@ -195,14 +200,25 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
   sizeObserver.observe(viewport);
   coarse.addEventListener("change",resize);
   function refresh(){
-    const outside=bay==="outside",r=readings(state);
+    const outside=bay==="outside",close=bay==="detail",r=readings(state);
+    if(close){
+      const {art,alt}=drawCloseup(item,state);
+      detail.setAttribute("aria-label",alt);
+      detail.dataset.item=item;
+      detail.innerHTML=art;
+    }else if(detail.hasChildNodes()){
+      detail.replaceChildren();
+      detail.removeAttribute("data-item");
+      detail.removeAttribute("aria-label");
+    }
     view.value=bay;
     viewport.dataset.view=bay;
+    extras.hidden=close||![...extras.children].some(node=>!node.hidden);
     const toggle=demo.querySelector(".sf-outside");
     if(toggle)toggle.textContent=outside?"Inside":"Outside";
     label.textContent=outside?"Drag to rotate":state.batteryMode==="Test"?"TEST":glass&&!state.master?
       (state.standbyOn?"STBY BATT":"PFD off"):r.rpm.toLocaleString("en-US")+" RPM";
-    focus.textContent=picking?"Cancel":bay!=="all"?"Full panel":"Zoom in";
+    focus.textContent=picking?"Cancel":bay!=="all"?"Full panel":item?"Close-up":"Zoom in";
     focus.title=focus.textContent;
     focus.setAttribute("aria-pressed",String(picking));
     viewport.classList.toggle("sf-picking",picking);
@@ -213,7 +229,7 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
       const pressed=String(b.dataset.area===bay);
       if(b.getAttribute("aria-pressed")!==pressed)b.setAttribute("aria-pressed",pressed);
     }
-    renderer.update(state,null,bay);
+    renderer.update(state,null,close?"all":bay);
   }
   function choose(b){
     picking=false;
@@ -227,6 +243,7 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
   view.onchange=()=>manual(view.value);
   focus.onclick=()=>{
     if(bay!=="all"){manual("all");return}
+    if(item){manual("detail");return}
     const target=practice.ids()[0]||active[0];
     if(!nodes[target]){
       picking=!picking;
@@ -235,6 +252,22 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
     }
     manual(bank(target));
   };
+  detail.addEventListener("click",e=>{
+    if(bay!=="detail"||!item)return;
+    if(item==="fsel"||item==="fsh"){
+      const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(detail.getScreenCTM().inverse());
+      // Match the three detents or the sliding knob. A tap to the side of
+      // the drawing, or on its state caption, must not change the setting.
+      if(item==="fsh"){
+        if(pos.x>=99&&pos.x<=(state.fuelOn?240:343)&&pos.y>=53&&pos.y<=159)
+          practice.selectPosition(item,!state.fuelOn);
+      }else if(pos.x>=158&&pos.x<=262&&pos.y>=7&&pos.y<100){
+        practice.selectPosition(item,"Both");
+      }else if(pos.x>=37&&pos.x<=383&&pos.y>=66&&pos.y<=168&&Math.abs(pos.x-210)>41){
+        practice.selectPosition(item,pos.x<210?"Left":"Right");
+      }
+    }else tap(active[0]);
+  });
   // Inspection consumes the gesture, including the browser's synthesized click.
   // A short tap selects a control or confirms an observation in either mode.
   function inspect(e){
@@ -344,6 +377,9 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
     picking=false;
     if(index===-1)setupCamera();
     view.querySelector('[value="outside"]')?.remove();
+    view.querySelector('[value="detail"]')?.remove();
+    item=mode==="learn"&&show.length?closeupKey(show[0],steps[nextIndex],flow):null;
+    if(item)view.add(new Option(closeupTitle(item),"detail"));
     const prior=steps.slice(0,nextIndex);
     completed=new Set(prior.map(item=>item.action));
     snapshot=panelState(flow,glass,prior);
@@ -363,12 +399,12 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow){
     }
     syncTargets();
     for(const node of extras.children)node.hidden=mode==="learn"&&!show.includes(node.dataset.id);
-    extras.hidden=![...extras.children].some(node=>!node.hidden);
     runupTools(show[0]);
     // Confirming a setting returns to the overview. Do not immediately
     // zoom to the next highlighted control, even if it is in the same area.
     if(justDone||revisit||bay==="outside"&&demo.hidden)bay="all";
-    if(!justDone&&touchZoom&&bay==="all"&&nodes[show[0]])bay=bank(show[0]);
+    if(item)bay="detail";
+    else if(!justDone&&touchZoom&&bay==="all"&&nodes[show[0]])bay=bank(show[0]);
     refresh();
   }
   return {build,update,operate:practice.open,adjustable:practice.adjustable,

@@ -116,7 +116,7 @@
 .cl-book .cl-v { width:14px; height:14px }
 .cl-book [aria-expanded=true]>.cl-v, :is(.cl-source,.cl-discuss)[open] .cl-v { transform:rotate(180deg) }
 .cl-bar,.cl-tools,.cl-count,.cl-bottom,.cl-list-top,.cl-reset,.cl-brief,.cl-kicker,.cl-actions,.cl-finish { display:flex; align-items:center; gap:12px }
-.cl-bar { padding:9px var(--edge); background:#0b131d; min-height:64px }
+.cl-bar { padding:9px var(--edge); background:#0b131d; min-height:64px; flex-wrap:wrap }
 .cl-book .cl-list-btn { display:none; border:1px solid var(--line2); color:var(--gold) }
 .cl-count { color:var(--ink2); font:500 14px/1.35 var(--mono); gap:14px; white-space:nowrap }
 .cl-count b { font-weight:500; color:var(--gold); font-size:17px }
@@ -274,6 +274,12 @@
   .cl-section .cl-group-toggle { font-size:16px; padding-inline:14px }
   .cl-bar .cl-list-btn[aria-expanded=true] { background:#35291c; border-color:var(--acc) }
 }
+/* Leave room for a flagged check without displacing either selector. */
+@container checklist (max-width:670px) {
+  .cl-bar .cl-held span { display:none }
+  .cl-bar .cl-count { gap:6px }
+  .cl-bar { gap:7px }
+}
 @container checklist (max-width:570px) {
   .cl-art { height:clamp(148px,46cqw,196px) }
   .cl-art.has-map .cl-plan { display:none }
@@ -281,12 +287,11 @@
   .cl-art.has-map.map-only { height:clamp(212px,73cqw,270px); --map-max:345px }
   .cl-art.has-map.map-only .cl-plan { display:block }
   .cl-stop span { width:29px; font-size:14px }
-  .cl-bar { gap:5px; padding-inline:9px; flex-wrap:wrap }
+  .cl-bar { gap:5px; padding-inline:9px }
   .cl-book .cl-list-btn { font-size:14px; gap:6px; padding-inline:9px; min-height:40px }
   .cl-list-btn svg:first-child { display:none }
   .cl-bar .cl-count { padding-left:3px; gap:3px; font-size:12px; letter-spacing:-.04em }
   .cl-count b { font-size:14px }
-  .cl-bar .cl-held span { display:none }
   .cl-bar .cl-held { padding-inline:3px; gap:1px }
   .cl-bar .cl-restart { min-width:38px; min-height:40px; padding:3px }
   .cl-tools { gap:3px }

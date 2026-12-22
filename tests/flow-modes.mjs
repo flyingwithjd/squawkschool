@@ -12,7 +12,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? "   ok   " : "   FAIL ") + 
 
 async function open(hash) {
   await pg.goto(BASE + hash, { waitUntil: "networkidle", timeout: 30000 });
-  await pg.waitForSelector(".viz.startflow, .viz.mnemo, .cl-walk .cl-brief", { timeout: 8000 });
+  await pg.waitForSelector(".viz.startflow .ctrl .chip, .viz.mnemo .ctrl .chip, .cl-walk .cl-brief", { timeout: 8000 });
   await pg.waitForTimeout(300);
 }
 

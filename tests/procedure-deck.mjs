@@ -26,7 +26,8 @@ try{
     const deck=p.locator(".sf-deck").first();
     async function open(hash){
       await p.goto(base+"#/"+hash+(hash.startsWith("procedures/")?"/drill":""));
-      await deck.locator("canvas").waitFor();
+      await deck.locator("canvas").waitFor({state:"attached"});
+      await deck.locator(".sf-viewport :is(canvas,.sf-closeup):visible").first().waitFor();
       await deck.locator(".sf-viewport").evaluate(el=>el.scrollIntoView({block:"center"}));
       await p.waitForFunction(()=>document.querySelector(".sf-panel").viewBox.baseVal.width!==1500);
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),hash+" overflow");
@@ -154,7 +155,8 @@ try{
                 }
                 stage.querySelector(".sf-check").click();
                 expect(!stillHere()||stage.querySelector(".sf-setting-error").hidden,"correct setting rejected");
-                expect(get(".sf-viewport").dataset.view==="all","check did not restore the full panel");
+                const offPanel=learn&&(get(".sf-extras .sf-c.on")||flow==="secure"&&get(".sf-c.on[data-id=yoke]"));
+                expect(get(".sf-viewport").dataset.view===(offPanel?"detail":"all"),"check did not show the next area");
               }
             }
             const answers=[];

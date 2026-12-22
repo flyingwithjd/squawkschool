@@ -301,6 +301,10 @@ export function practiceControls(host,{read,preview,grade,selectControl,partPass
       if(selected)render();
     },
     open,startDrag,
+    selectPosition(id,value){
+      const c=find(id);
+      if(selected&&c?.values?.includes(value))change(c,value);
+    },
     adjustable:()=>stages.length>0,
     ids:()=>selected?stage().controls.map(c=>c.id):[]
   };

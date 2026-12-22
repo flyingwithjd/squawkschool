@@ -2086,6 +2086,9 @@ a.tool-row > span:first-child { min-width: 0; }
 .sf-viewport[data-view=outside] .sf-panel,.viz.sf-deck .sf-sw [hidden]{display:none}
 .sf-viewport[data-view=outside] canvas{touch-action:none;cursor:grab}
 .sf-viewport[data-view=outside] canvas:active{cursor:grabbing}
+.sf-deck .sf-closeup{display:none}
+.sf-deck .sf-viewport[data-view=detail] :is(canvas,.sf-panel){visibility:hidden;pointer-events:none}
+.sf-deck .sf-viewport[data-view=detail] .sf-closeup{display:block;position:absolute;inset:0;z-index:2;width:100%;height:100%;background:#0b1421;cursor:pointer;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}
 .sf-tools,.sf-extras,.sf-demo{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-inline:14px}
 .sf-deck .sf-sw :is(button,select){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:6px 12px;white-space:nowrap;border:1px solid var(--line2,#3c4d5f);border-radius:9px;color:var(--ink);font:550 14px/1.2 var(--sans);background:#101c29;cursor:pointer}
 .sf-deck .sf-sw select{min-width:125px;color-scheme:dark}

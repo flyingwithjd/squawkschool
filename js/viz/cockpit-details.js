@@ -11,6 +11,43 @@ const plate=(x,y,w,h)=>box(x,y,w,h,face,edge,9)+
   line(x+9,y+2,x+w-9,y+2,"#4b6580",1)+
   [x+12,x+w-12].map(u=>screw(u,y+12)+screw(u,y+h-12)).join("");
 
+// The rod enters the top of the pilot's control shaft and collar. The
+// warning flag hangs over the ignition, left of the yoke (172S POH 7).
+export function controlLock(installed){
+  const ring=(cx,cy,r)=>`<ellipse cx="${cx}" cy="${cy}" rx="${r*.84}" ry="${r}" fill="${shade}" stroke="${steel}" stroke-width="1.6"/>`;
+  return plate(10,15,395,153)+
+    // Ignition and master switches behind the flag.
+    dot(74,103,39,shadow,steel,1.6)+dot(74,103,27,shade,edge)+
+    dot(74,103,16,bg,metal,2)+path("M67 110L81 96",metal,4)+
+    many(5,i=>group(line(0,-29,0,-36,metal,2.4),74,103,i*52-104))+
+    tag(74,53,"IGNITION",metal,15)+
+    box(128,89,49,52,bg,steel,3)+
+    many(2,i=>box(132+i*21,92,19,46,"#973f3e",shadow,3)+box(132+i*21,111,19,27,"#6a2830",red,2))+
+    tag(152,81,"MASTER",metal,14)+
+    // Offset the rim so the shaft is visible behind it.
+    ring(237,75,45)+
+    path("M225 47L317 125L283 161L217 99Q202 77 225 47Z",steel,2,"#304c64")+
+    path("M239 42L321 112Q331 122 322 132L304 149L220 78Q214 61 239 42Z",metal,1.6,"#3c5671")+
+    path("M229 65L306 130M224 81L296 141",steel,2)+
+    path("M258 48Q210 39 214 79Q215 110 251 110",steel,2)+
+    path("M261 57C231 46 217 87 237 101",metal,1.5)+
+    dot(246,57,5,shadow,metal,1.6)+
+    (installed?path("M246 64V30Q246 22 236 22H66V41",shadow,10)+
+      path("M246 64V30Q246 22 236 22H66V41",gold,6)+
+      line(70,20,235,20,ink,1)+
+      path("M18 36H120L116 151L67 145L22 151Z",red,1.4,"#842f32")+
+      path("M23 44H114M26 139L68 134L110 139",red,1.1)+
+      tag(69,76,"REMOVE",ink,18)+tag(69,99,"BEFORE",ink,18)+tag(69,122,"FLIGHT",ink,18)+
+      dot(67,42,4,bg,metal,2):
+      dot(246,57,11,"none",gold,2)+line(225,21,239,46,gold,1.5))+
+    // Pilot's control wheel in the foreground.
+    group(path("M-27 0L-65 -6L-73 -12L-69 -49L-86 -53L-93 -7L-78 11L-21 26L0 37L21 26L78 11L93 -7L86 -53L69 -49L73 -12L65 -6L27 0Z",metal,2,shade)+
+      path("M-77 -46L-83 -10L-71 4L-24 17M77 -46L83 -10L71 4L24 17",steel,1.5)+
+      path("M-26 -12H26L23 26L0 37L-23 26Z",metal,2,bg)+
+      path("M-14 7H14L0 14Z",gold,1,amber),302,144)+
+    tag(113,202,installed?"Flag over ignition":"Lock removed",installed?gold:metal,17);
+}
+
 export function fuelSelector(pos="Both") {
   const a=pos==="Right"?90:pos==="Left"?-90:0;
   return plate(32,8,356,204)+box(49,81,322,73,bg,edge,8)+
@@ -42,7 +79,7 @@ export function fuelShutoff(out) {
   return plate(19,10,146,200)+box(46,18,93,184,bg,edge,10)+
     tag(92,53,"FUEL",metal)+tag(92,174,"SHUTOFF",metal)+
     knob(129,106,1.54,out?66:0,"#ffb197","#8e3936")+
-    tag(305,41,out?"Pull out":"Push in",gold,20)+
+    tag(305,41,out?"Pulled out":"Pushed in",gold,20)+
     (out?arrow(268,54,342,54,gold,2.4,10):arrow(342,54,268,54,gold,2.4,10))+
     box(259,165,92,35,shadow,gold,6)+tag(305,189,out?"OFF":"ON",gold,20);
 }

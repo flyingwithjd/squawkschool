@@ -74,7 +74,7 @@ try{
     await drag("mix",-165,0);
     assert.equal(await input.inputValue(),"0");
     await check();await step(3);
-    await use(get(".sf-extras [data-id=prop]"));
+    await use(get('.sf-closeup[data-item="prop"]'));
     await click("mbat");await check();await step(4);
     assert.equal(await camera(),touch?"switches":"all");
     assert.match(await get(".sf-setting-error").textContent(),/ALT/);

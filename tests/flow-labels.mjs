@@ -80,11 +80,14 @@ for (const [route, name] of jobs) {
       const p = await ctx.newPage();
       await p.addInitScript((pn) => { localStorage.setItem("sqs.access", "1"); localStorage.setItem("sqs.panel", pn); }, pn);
       await p.goto(BASE + route, { waitUntil: "domcontentloaded" });
-      await p.waitForSelector(".viz.startflow svg");
+      await p.waitForSelector(".viz.startflow .sf-tools select", {state:"attached"});
       await p.waitForTimeout(250);
       for (const mode of ["learn", "practice"]) {
         const chip = p.locator(`.viz.startflow .chip[data-v="${mode}"]`);
         if (await chip.count()) { await chip.first().click(); await p.waitForTimeout(150); }
+        if(await p.locator('.sf-viewport[data-view="detail"]').count())
+          await p.locator(".sf-focus").click();
+        await p.locator(".viz.startflow svg.sf-panel").waitFor();
         const m = await measure(p);
         const bad = [...(m.labLab||[]), ...(m.labShape||[]), ...(m.ticks||[])];
         const tag = `${name} ${pn} ${mode} ${w}`;
