@@ -2937,11 +2937,33 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .teach-sources { color:var(--ink2); }
 .teach-sources a { color:#b1cfed; }
 @media(max-width:620px) {
-  .teaching header .label { flex-basis:100%; }
-  .teach-links { width:100%; gap:5px; justify-content:space-between; }
+  #main .page.reader.teaching { padding-top:6px; }
+  .teaching header { gap:6px; padding-bottom:6px; }
+  .teaching header .label { font-size:11px; letter-spacing:.04em; }
+  .teach-links { gap:9px; flex:1; justify-content:flex-end; }
   .teach-links .btn,.teach-links a { font-size:14px; }
-  .teach-links .btn { padding:6px; gap:4px; }
-  .teach-title { margin-top:14px; }
+  .teach-links .btn { padding:6px 8px; gap:5px; min-width:44px; justify-content:center; }
+  .teach-title { margin:12px 0 4px; font-size:15px; }
+  .teaching h1 { margin-bottom:14px; text-wrap:balance; font-size:clamp(21px,6.1vw,26px); }
+  .teaching .switch-lesson-view { gap:5px; }
+  .teaching .switch-lesson-view > .btn {
+    min-width:0; flex:1 1 0; white-space:normal; line-height:1.3; padding:5px; font-size:14px;
+  }
+}
+@media(max-width:399px) {
+  .teach-links .btn span { display:none; }
+}
+
+@container lesson-visual (max-width:674px) {
+  /* In a presentation, put the evidence directly below the question.
+     The aircraft and station selector remain available for orientation. */
+  .teaching .viz.paired.p3cap:is(.walk,:has(.inspection-detail)) {
+    display:flex; flex-direction:column;
+  }
+  .teaching .viz.paired.walk > .ctrl { order:-1; width:100%; }
+  .teaching .viz.paired.walk .wk-card { padding:6px 9px; }
+  .teaching .viz.paired.p3cap:has(.inspection-detail) > .caption { order:-2; }
+  .teaching .viz.paired.p3cap:has(.inspection-detail) > .explain { order:-1; }
 }
 
 .reader .study-intro .opening-case { display:grid; }

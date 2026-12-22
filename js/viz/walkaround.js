@@ -93,13 +93,16 @@ export function mount(host, {resume, onProgress, teaching} = {}) {
   const remember = (choice = null) => onProgress?.({si, fi, choice, right, tries, inspected});
   const st = chips(F.ctrl, STATIONS.map((s, i) => [String(i), `${i + 1} ${s.t}`]), "0", (v) => go(+v), { label: "Stations" });
   const card = h("div", { class: "wk-card" });
-  const bGround = h("button", { type:"button", class:"btn ghost wk-no" }, "Stop for help");
-  const bOk = h("button", { type:"button", class:"btn ghost" }, "Keep checking");
+  const bGround = h("button", { type:"button", class:"btn wk-no" }, "Stop for help");
+  const bOk = h("button", { type:"button", class:"btn" }, "Keep checking");
   const bNext = h("button", { type:"button", class:"btn ghost arrow" });
   const inspect = h("button", {type:"button",class:"btn wk-roll"}, "View hidden tread");
   const ft = h("div", {class:"wk-f","aria-live":"polite"});
   card.append(ft,inspect,h("div",{class:"wk-btns"},bGround,bOk,bNext));
-  F.ctrl.append(card);
+  // A direct teaching link opens on the tread. Keep the matching
+  // observation first in keyboard order as well as on a narrow screen.
+  if(teaching)F.ctrl.prepend(card);
+  else F.ctrl.append(card);
   // Keep the location on the aircraft as the camera moves between stations.
   const place = () => { const f = STATIONS[si].f[fi]; const q = S.project(f.p); mark.style.transform = `translate(${q.x - 14}px, ${q.y - 14}px)`; mark.style.opacity = q.z < 1 && q.y>Number(F.stage.dataset.band)+14 ? 1 : 0; };
   S.animate(place, { idle: true });
@@ -131,7 +134,7 @@ export function mount(host, {resume, onProgress, teaching} = {}) {
         const alt=svg.getAttribute("aria-label");
         svg.setAttribute("aria-label","An amber mark on the tire sidewall points to the pavement. The visible grooves look even.");
         const note=ft.querySelector(".wk-detail"),question=ft.querySelector(".wk-v");
-        note.textContent="The grooves look even. Follow the amber mark to see what the pavement hides.";
+        note.textContent="The grooves look even. Track the amber mark as the tire rolls.";
         question.hidden=true;
         inspect.onclick=()=>{
           const keyboard=inspect.matches(":focus-visible");

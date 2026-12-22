@@ -120,7 +120,7 @@ const views = {
   "gl1/engine": ["Four strokes", "Combustion"],
   "gl3/atmo": ["Standard day", "Hot day"],
   "gl1/build": ["Cutaway", "Structure", "Rivet check"],
-  "gl1/walk": ["Walkaround", "View aircraft"],
+  "gl1/walk": ["Checklist", "Inspect parts"],
   "gl1/runup": ["Cockpit", "Memory aids"],
   "gl1/papers": ["Aircraft papers", "Check records"],
   "gl11/maint": ["Records", "Who signs?"],

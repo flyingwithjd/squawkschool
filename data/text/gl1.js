@@ -204,8 +204,8 @@ export const reasoning = {
     source: "AFH 2 · PHAK 7",
   },
   "walk/2": {
-    question: "What could a walkaround miss on a tire that looks perfect?",
-    why: "The contact patch is hidden. A flat spot or a cut can be right against the pavement. Inspect the remaining tread using the approved procedure with your instructor.",
+    question: "What can the pavement hide on a tire?",
+    why: "A cut, flat spot or worn patch can sit against the pavement even if the rest of the tire looks good. Exposed fabric cords mean the tire needs attention before flight. Inspect the remaining tread using the approved procedure with your instructor.",
     change: "The tread is sound but there is a wet line near a brake fitting. Ready to taxi?",
     answer: "Stop and identify the leak. If a brake loses hydraulic pressure the airplane could pull to one side or fail to stop.",
     find: "tire,tire tread,tire inspection,tire flat spot,exposed cords,hidden tread,contact patch,main wheel,wheel pants",

@@ -17,8 +17,8 @@ export async function prepareTeaching(id,sid,tab,focus) {
   return host=>{
     const key=id+"/"+sid;
     const root=h("article",{class:"page reader teaching","data-title":page.title+" · Teaching view"});
-    const copy=h("button",{type:"button",class:"btn"});
-    copy.innerHTML=icon("link")+"Copy link";
+    const copy=h("button",{type:"button",class:"btn","aria-label":"Copy link",title:"Copy link"});
+    copy.innerHTML=icon("link")+"<span>Copy link</span>";
     const links=h("div",{class:"teach-links"},h("a",{href:"#/lesson/"+key},"Open lesson"),copy);
     const top=h("header",{},h("span",{class:"label"},lesson.code+" · Teaching view"),links);
     const view=h("div",{class:page.viz?.opts?.ramp?"page-visual ramp-host":"page-visual"});

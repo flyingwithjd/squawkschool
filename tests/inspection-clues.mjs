@@ -92,6 +92,17 @@ await diagramTest(async ({p, width, open, press, fit})=>{
   await p.goto(base+"#/teach/gl1/walk/2");
   await walk.locator(".wk-roll").waitFor();
   assert.equal(await walk.locator(".wk-f > b").innerText(),"Tire tread");
+  // The first screen should include the clue, even with the phone
+  // navigation present. The full aircraft is still available below it.
+  async function firstScreen(root){
+    await p.evaluate(async()=>{await document.fonts.ready;scrollTo({top:0,behavior:"instant"});});
+    const box=await root.locator(".inspection-art").boundingBox();
+    assert.ok(box.width>170 && box.height>75,"inspection size at "+width);
+    const bottom=box.y+box.height;
+    assert.ok(bottom<=p.viewportSize().height-(width<=620?55:0),"inspection below the fold at "+width+" · "+bottom);
+    if(width<690)assert.ok(bottom<=(await root.locator(".stage").boundingBox()).y);
+  }
+  await firstScreen(walk);
   const before=await stored();
   await walk.locator(".wk-roll").press("Enter");
   await buttons.first().waitFor();
@@ -102,5 +113,6 @@ await diagramTest(async ({p, width, open, press, fit})=>{
   await p.goto(base+"#/teach/fl1/pre");
   await pre.locator(".inspection-detail").waitFor();
   assert.match(await pre.locator(".inspection-art").getAttribute("aria-label"),/fluid/);
+  await firstScreen(pre);
   assert.equal(await stored(),before,"teach views must not affect a student’s record");
 });
