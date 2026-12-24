@@ -2,7 +2,10 @@
 // smoke test for inert controls. The individual diagram tests still check
 // the actual values, gestures, timing, and consequences of student choices.
 export async function exerciseControls(root) {
-  const visible = el => el.isConnected && el.getClientRects().length && !el.closest("[hidden],[inert]");
+  // Some views keep the space occupied by unavailable controls to avoid
+  // shifting the panel when the student switches modes (e.g. gear types).
+  const visible = el => el.isConnected && el.getClientRects().length &&
+    !el.closest("[hidden],[inert]") && getComputedStyle(el).visibility === "visible";
   const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
   const canvas = document.createElement("canvas");
   canvas.width = 100;
