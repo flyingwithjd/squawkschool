@@ -1,7 +1,7 @@
 // Kit for the newer visuals: SVG drawn in real screen pixels, so every label is a true 11–14 px on any device,
 // plus small HTML building blocks (step lists, decision cards). Each scene redraws itself when the stage resizes.
 import { topPlane } from "./shapes.js?v=d1044e3f4b";
-import { frame, ACC, INK, FAINT, FAINT2 } from "./base.js?v=d1044e3f4b";
+import { frame, scopeDefs, defUrl, ACC, INK, FAINT, FAINT2 } from "./base.js?v=d1044e3f4b";
 import { s, h } from "../core/util.js?v=d1044e3f4b";
 export { ACC, INK, FAINT, FAINT2 };
 export const GRAY = "rgba(196,215,236,.82)", DIM = "rgba(183,207,234,.39)", ACCF = "rgba(255,173,66,.16)", ACCM = "rgba(255,173,66,.45)";
@@ -15,6 +15,7 @@ export function pxScene(host, { corners = {}, cls = "", explain = "", caption = 
   defs.innerHTML = `<marker id="kah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${ACC}"/></marker>
   <marker id="kahw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker>
   <marker id="kahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${GRAY}"/></marker>`;
+  scopeDefs(el, defs);
   let g = s("g", {}, el), W = 0, H = 0;
   const api = { F, el, get W() { return W; }, get H() { return H; },
     redraw() { W = F.stage.clientWidth || 640; H = F.stage.clientHeight || 400; el.setAttribute("viewBox", `0 0 ${W} ${H}`); g.remove(); g = s("g", {}, el);
@@ -37,8 +38,8 @@ export function T(g, x, y, str, { size = 12, anchor = "start", fill = INK, weigh
 export function TL(g, x, y, lines, o = {}) { const size = Math.max(11, o.size || 12), lh = o.lh || size * 1.3; lines.forEach((t, i) => T(g, x, y + i * lh, t, { ...o, fill: i ? (o.sub || GRAY) : (o.fill || INK), size })); return lines.length * lh; }
 export const tw = (str, size = 12, mono = true) => String(str).length * size * (mono ? 0.62 : 0.55);
 export const r1 = (n) => Math.round(n * 10) / 10;
-export const L = (g, x1, y1, x2, y2, { stroke = GRAY, w = 1.5, dash, arrow, op } = {}) => { const e = s("line", { x1: r1(x1), y1: r1(y1), x2: r1(x2), y2: r1(y2), stroke, "stroke-width": w, "stroke-linecap": "round" }, g); if (dash) e.setAttribute("stroke-dasharray", dash); if (arrow) e.setAttribute("marker-end", `url(#${arrow === true ? "kah" : arrow})`); if (op != null) e.setAttribute("opacity", op); return e; };
-export const P = (g, d, { stroke = GRAY, w = 1.5, fill = "none", dash, arrow, op } = {}) => { const e = s("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); if (dash) e.setAttribute("stroke-dasharray", dash); if (arrow) e.setAttribute("marker-end", `url(#${arrow === true ? "kah" : arrow})`); if (op != null) e.setAttribute("opacity", op); return e; };
+export const L = (g, x1, y1, x2, y2, { stroke = GRAY, w = 1.5, dash, arrow, op } = {}) => { const e = s("line", { x1: r1(x1), y1: r1(y1), x2: r1(x2), y2: r1(y2), stroke, "stroke-width": w, "stroke-linecap": "round" }, g); if (dash) e.setAttribute("stroke-dasharray", dash); if (arrow) e.setAttribute("marker-end", arrow === true ? defUrl(g,"kah") : `url(#${arrow})`); if (op != null) e.setAttribute("opacity", op); return e; };
+export const P = (g, d, { stroke = GRAY, w = 1.5, fill = "none", dash, arrow, op } = {}) => { const e = s("path", { d, stroke, "stroke-width": w, fill, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); if (dash) e.setAttribute("stroke-dasharray", dash); if (arrow) e.setAttribute("marker-end", arrow === true ? defUrl(g,"kah") : `url(#${arrow})`); if (op != null) e.setAttribute("opacity", op); return e; };
 export const R = (g, x, y, w, hh, { stroke = "none", sw = 1.5, fill = "none", rx = 0, dash, op } = {}) => { const e = s("rect", { x: r1(x), y: r1(y), width: r1(Math.max(0, w)), height: r1(Math.max(0, hh)), rx, fill, stroke, "stroke-width": sw }, g); if (dash) e.setAttribute("stroke-dasharray", dash); if (op != null) e.setAttribute("opacity", op); return e; };
 export const C = (g, cx, cy, r, { stroke = "none", sw = 1.5, fill = "none", dash, op } = {}) => { const e = s("circle", { cx: r1(cx), cy: r1(cy), r: r1(Math.max(0, r)), fill, stroke, "stroke-width": sw }, g); if (dash) e.setAttribute("stroke-dasharray", dash); if (op != null) e.setAttribute("opacity", op); return e; };
 // Tappable SVG hit area with keyboard support.

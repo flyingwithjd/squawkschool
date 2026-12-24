@@ -52,7 +52,7 @@ function tracks(a,v){
     overhead(x,y,34,turnPoint(a,v,5).heading);
 }
 
-export function mount(host) {
+export function mount(host, {initial}={}) {
   const F=frame(host,{cls:"principle turn-load capin",heading:true,corners:{tl:"Hold altitude",tr:"AFH 10 · PHAK 5"}});
   const svg=s("svg",{class:"full",role:"img",viewBox:"0 0 360 368"},F.stage);
   svg.innerHTML=box(0,119,360,110,"#122337","none",0)+ridges(119,29)+
@@ -63,7 +63,7 @@ export function mount(host) {
     line(10,247,27,247,gold,2.6)+
     line(87,247,106,247,blue,2,"4 3")+label(111,252,"80 kt",blue,"start",14);
   const layer=s("g",{},svg);
-  const bank=slider(F.ctrl,{label:"Bank",min:0,max:60,step:5,value:45,fmt:v=>v+"°",oninput:draw});
+  const bank=slider(F.ctrl,{label:"Bank",min:0,max:60,step:5,value:initial?.bank??45,fmt:v=>v+"°",oninput:draw});
   const speed=slider(F.ctrl,{label:"True airspeed",min:80,max:120,step:5,value:100,fmt:v=>v+" kt",oninput:draw});
   F.explainEl.setAttribute("aria-live","polite");
   function draw(){

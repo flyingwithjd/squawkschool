@@ -38,6 +38,18 @@ await diagramTest(async({p,open,press,fit})=>{
   await flow(true);
   const sec=await open("gl2/secctl","figure.sec3d");
   const out=sec.locator(".slider output");
+  const deflection=sec.getByRole("slider",{name:"Deflection"});
+  await deflection.fill("0");
+  for(const [dev,cue] of [["plain","trailing edge"],["split","lower panel"],["slotted","through the gap"],["fowler","slide aft"]]){
+    const choice=sec.locator('[data-v="'+dev+'"]');
+    await press(choice);
+    await sec.locator(".caption").getByText(new RegExp("zero deflection.*"+cue)).waitFor();
+    assert.equal(await sec.locator(".corner.tr").innerText().then(t=>t.toLowerCase()),(await choice.textContent()).toLowerCase());
+    assert.equal(await deflection.inputValue(),"0");
+  }
+  await deflection.fill("70");
+  await sec.locator(".caption").getByText(/adds wing area/).waitFor();
+  await fit(sec);
   await press(sec.locator('[data-v=slot]'));
   assert.equal(await out.nth(0).textContent(),"Fixed");
   await fit(sec);

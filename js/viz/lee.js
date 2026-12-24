@@ -40,8 +40,8 @@ function flow(ridge){
     group(pulse("M0 18C11 0 33 1 33 16C33 29 12 34 15 20Q17 14 22 17C25 24 5 25 -6 29",warm),ridge?299:309,ridge?144:171);
 }
 
-export function mount(host,{draft={}}={}){
-  const state=draft.lee??={kind:"hangar",from:"west"};
+export function mount(host,{draft={},initial}={}){
+  const state=draft.lee??={kind:initial?.kind??"hangar",from:"west"};
   const F=frame(host,{cls:"lee",heading:true,corners:{tl:"Across the runway",tr:"Facing north"}});
   const art=svg(F.stage,"0 0 360 246");
   art.setAttribute("role","img");

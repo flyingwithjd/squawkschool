@@ -8,7 +8,10 @@ const find = (k) => { k = norm(k); if (Object.hasOwn(ALIAS, k)) k = ALIAS[k]; if
 export function term(key) { const k = find(key); return k ? G[k] : null; }
 export const glossaryHref = (k) => "#/glossary/" + encodeURIComponent(norm(k).replace(/\s+/g, "-"));
 // [[term]] or [[shown text|glossary key]] -> tappable popover term
-export function rich(html) { return String(html || "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, a, b) => { const k = find(b || a); if (!k) { console.warn("glossary missing:", norm(b || a)); return a; } return `<button type="button" class="gl" data-term="${esc(k)}" aria-controls="pop" aria-expanded="false">${a}</button>`; }); }
+const TERMS = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+// A self-contained diagram keeps the term label without opening the page's glossary.
+export function plainTerms(html) { return String(html || "").replace(TERMS, "$1"); }
+export function rich(html) { return String(html || "").replace(TERMS, (m, a, b) => { const k = find(b || a); if (!k) { console.warn("glossary missing:", norm(b || a)); return a; } return `<button type="button" class="gl" data-term="${esc(k)}" aria-controls="pop" aria-expanded="false">${a}</button>`; }); }
 
 // Auto-terms: abbreviations in lesson prose get a subtle dotted underline that opens the same popover.
 // Only the first use per paragraph, never inside links, buttons, sources, headings, visuals or question text.

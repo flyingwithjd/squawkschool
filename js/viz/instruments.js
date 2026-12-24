@@ -1,5 +1,5 @@
 // The six basic flight instruments grouped by power source. Fail a source and see what you lose.
-import { frame, chips, svg, ACC, FAINT, FAINT2 } from "./base.js?v=d1044e3f4b";
+import { frame, chips, svg, defUrl, ACC, FAINT, FAINT2 } from "./base.js?v=d1044e3f4b";
 import { FAIL } from "./instpanel.js?v=d1044e3f4b";
 import { s } from "../core/util.js?v=d1044e3f4b";
 const INST = [
@@ -28,7 +28,7 @@ export function mount(host) {
     els[I.k] = { c, f, x, grp }; });
   let fail = "none";
   function paint(focus) { INST.forEach((I) => { const E = els[I.k]; const dead = fail !== "none" && I.src === fail; const on = focus ? I.k === focus : fail === "none" ? false : false;
-      E.c.setAttribute("stroke", on ? ACC : dead ? "rgba(242,241,236,.12)" : FAINT2); E.c.setAttribute("filter", on ? "url(#gw)" : ""); E.f.setAttribute("stroke", on ? ACC : FAINT2); E.f.setAttribute("opacity", dead ? 0.2 : 1); E.x.setAttribute("opacity", dead ? 1 : 0); }); }
+      E.c.setAttribute("stroke", on ? ACC : dead ? "rgba(242,241,236,.12)" : FAINT2); E.c.setAttribute("filter", on ? defUrl(E.c,"gw") : ""); E.f.setAttribute("stroke", on ? ACC : FAINT2); E.f.setAttribute("opacity", dead ? 0.2 : 1); E.x.setAttribute("opacity", dead ? 1 : 0); }); }
   function pick(k) { const I = INST.find((x) => x.k === k); paint(k); F.caption(SRC[I.src], I.name); F.explain(I.t); }
   chips(F.ctrl, [["none", "All working"], ["vac", "Vacuum failure"], ["elec", "Electrical failure"], ["ps", "Static blocked"]], "none", (v) => { fail = v; paint(null);
     const msg = FAIL[v];

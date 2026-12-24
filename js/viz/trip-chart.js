@@ -1,3 +1,4 @@
+import { chartTilt } from "../core/trips/brief.js?v=d1044e3f4b";
 import { ink, dim, gold, blue, green, red, bg, rad, line, box, path, dot, group, plane, many, label, grid } from "./plot.js?v=d1044e3f4b";
 import { steel, metal, edge, shadow, halo } from "./drafting.js?v=d1044e3f4b";
 import { mapBackground, runwayIcon, compassNorth, road, river, town, hills, lake } from "./map-ink.js?v=d1044e3f4b";
@@ -7,7 +8,7 @@ import { mapBackground, runwayIcon, compassNorth, road, river, town, hills, lake
 export function geometry(r) {
   const {layout:n,first,second,alternate}=r;
   const east=n%2?-1:1, across=n%3===1?-1:1;
-  const degree=[-9,8,3,-6,-4,10][n], a=rad(degree);
+  const degree=chartTilt(n), a=rad(degree);
   const scale=Math.min(260/(first+second),94/alternate);
   const mid=across===1?77:150;
   const point=(along,out=0)=>{

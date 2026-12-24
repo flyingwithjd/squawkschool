@@ -53,7 +53,7 @@ export function mount(host,{draft={},initial}={}){
   const glass=s("g",{transform:"translate(180 166)"},svg);
   let {mode="time",night=false}={...initial,...draft};
   chips(F.ctrl,[["time","Time"],["speed","Groundspeed"],["fuel","Fuel needed"]],mode,v=>{mode=v;draw();},{label:"Solve for"});
-  const knob=(key,label,min,max,step,initial,unit)=>slider(F.ctrl,{label,min,max,step,value:draft[key]??initial,fmt:n=>n+" "+unit,oninput:draw});
+  const knob=(key,label,min,max,step,fallback,unit)=>slider(F.ctrl,{label,min,max,step,value:draft[key]??initial?.[key]??fallback,fmt:n=>n+" "+unit,oninput:draw});
   const speedKnob=knob("gs","Groundspeed",60,160,5,100,"kt"),distance=knob("dist","Distance",20,200,5,120,"NM");
   const observedKnob=knob("observed","Checkpoints",10,40,1,24,"NM"),elapsedKnob=knob("elapsed","Elapsed",10,30,1,16,"min");
   const flow=knob("gph","Fuel flow",6,12,.5,8.5,"gal/h");

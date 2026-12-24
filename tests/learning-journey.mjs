@@ -44,14 +44,14 @@ try {
       await shot("ramp");
       await click(".prog-trig");
       if(compact) {
-        assert.equal(await one(".prog-group:visible").count(),4);
+        assert.equal(await one(".prog-group:visible").count(),6);
         assert.equal(await one(".prog-topic").innerText(),"Find your airplane");
       }
       await click(".prog-trig");
       let pages=0;
       const done=new Set();
       // Use the actual Next buttons, including the stop after the last page.
-      for(let i=0;i<23;i++){
+      for(let i=0;i<24;i++){
         await one(".secnav .pg.next, .cp-btns .btn.pri").first().waitFor();
         const key=new URL(page.url()).hash.split("/").at(-1);
         if (/^\d+$/.test(key)){
@@ -84,7 +84,7 @@ try {
             await start();
             await one("#next-go").waitFor();
             assert.equal(await one("#next-go").getAttribute("href"),"#/lesson/gl1/"+key);
-            assert.match(await one("#next-step").innerText(),/2 questions left/i);
+            assert.match(await one("#next-step").innerText(),new RegExp((ids.length-1)+" questions? left","i"));
             await shot("resume-"+key);
             await click("#next-go");
             await one(".cp-btns .btn.pri").waitFor();
@@ -95,7 +95,7 @@ try {
           }
         }
         await one(".next-btns .pri").waitFor();
-        assert.match(await one(".quiz h2").first().innerText(),/of 3 correct/i);
+        assert.match(await one(".quiz h2").first().innerText(),new RegExp("of "+ids.length+" correct","i"));
         assert(!(await read()).lessons.gl1.checksInProgress?.[key]);
         const shown=await one(".quiz-results").evaluate(el=>{
           const heading=el.querySelector("h2");
@@ -117,7 +117,7 @@ try {
         await click(".next-btns .pri");
       }
       assert.equal(pages,18);
-      assert.equal(done.size,4);
+      assert.equal(done.size,6);
       assert.equal(n,12);
       await page.waitForURL(/#\/lesson\/fw1(?:\/0)?$/);
       await one(".secnav .pg.next").waitFor();

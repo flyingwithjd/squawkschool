@@ -1,0 +1,88 @@
+// Build a route through the existing course, never a second progress ledger.
+// Store stable references only after Start. Completion comes from real work.
+import { S } from "./store.js?v=d1044e3f4b";
+import { today } from "./util.js?v=d1044e3f4b";
+import { LESSONS, ORDER, QUESTIONS } from "../../data/catalog.js?v=d1044e3f4b";
+import { reviewSet, onlyReached, readingProgress } from "./progress.js?v=d1044e3f4b";
+import { get, canAsk } from "./srs.js?v=d1044e3f4b";
+import { studyMinutes, nextStep, pagesOf, plan, cpState, guidedSet, pageIds, wrapPool } from "./flow.js?v=d1044e3f4b";
+
+function stopsFor(lid) {
+  const pages = pagesOf(lid);
+  return plan(lid, pages, !!LESSONS[lid].prep).filter(s=>s.kind==="cp" || s.kind==="wrap");
+}
+function questions(lid,step) {
+  const pool = step.kind === "cp" ? step.pages.flatMap(s=>pageIds(lid,s))
+    : wrapPool(lid,pagesOf(lid),!LESSONS[lid].includes);
+  return guidedSet(lid,step,pool);
+}
+
+export function buildSession() {
+  const next = nextStep();
+  const busy = next.step ? questions(next.lid,next.step) : [];
+  const review = reviewSet({seen:new Set(busy)}).map(id=>[id,get(id)?.n || 0]);
+  const stops = [];
+  let minutes = review.length + 3; // Leave room to explain one idea at the end.
+  const start = ORDER.indexOf(next.lid);
+  if(start >= 0) outer: for(const lid of ORDER.slice(start)) {
+    const {gap, pages} = readingProgress(lid);
+    const focus = lid === next.lid && next.step;
+    if (gap < 0 && !focus) continue;
+    const steps = stopsFor(lid);
+    for(const step of steps) {
+      const current = focus && focus.key === step.key;
+      if(!current && (gap < 0 || step.to < gap)) continue;
+      const unread = step.pages.filter(k=>!S().lessons[lid]?.read.includes(k));
+      if (!unread.length && !current) continue;
+      const check = current ? next.left : step.size || 0;
+      const cost = studyMinutes(lid,unread.length,pages,check);
+      // Prefer the closest whole topic. Mid-check is never a stopping point.
+      if(stops.length && minutes >= 18 && Math.abs(30-minutes) <= Math.abs(30-minutes-cost)) break outer;
+      stops.push({lid,key:step.key,end:step.pages.at(-1),minutes:cost});
+      minutes+=cost;
+      if (minutes >= 30 || lid==="gl19" || (current && next.kind==="resume" && gap>=0 && step.from>gap)) break outer;
+    }
+  }
+  return {day:today(),review,stops,resume:next.kind==="resume"};
+}
+
+export function currentSession() {
+  const saved = S().studySession;
+  if (saved?.day!==today() || !Array.isArray(saved.review) || !Array.isArray(saved.stops) ||
+      saved.review.length>5 || saved.stops.length>30) return null;
+  if(!saved.review.every(r=>Array.isArray(r) && typeof r[0]==="string" && Object.hasOwn(QUESTIONS,r[0]) && Number.isSafeInteger(r[1]))) return null;
+  if(!saved.stops.every(s=>s && ORDER.includes(s.lid) && Number.isInteger(s.minutes) && s.minutes>0 &&
+    stopsFor(s.lid).some(t=>t.key===s.key && t.pages.at(-1)===s.end))) return null;
+  return saved;
+}
+
+export function reviewLeft(saved) {
+  if(!saved) return [];
+  return onlyReached(saved.review.filter(([id,n])=>get(id)?.n === n && canAsk(id)).map(([id])=>id));
+}
+
+export function sessionRows(saved) {
+  const rows = [];
+  if(saved.review.length) {
+    const left = reviewLeft(saved).length;
+    rows.push({label:"Recall",title:"Revisit due questions",minutes:saved.review.length,
+      detail:left ? left + (left===1?" question":" questions")+" due · Blind spots first" : "Review caught up",
+      href:"#/session/review",done:!left});
+  }
+  for(const {lid,key,minutes} of saved.stops) {
+    const step = stopsFor(lid).find(s=>s.key===key);
+    const ls = S().lessons[lid];
+    const unread = step.pages.filter(k=>!ls?.read.includes(k));
+    const page = pagesOf(lid).find(p=>p.id===unread[0]);
+    const checked = step.kind === "cp" ? cpState(lid,key) : ls?.fin;
+    const pending = !page && !checked && step.size && questions(lid,step).length;
+    const done = !page && !pending;
+    const status = checked?.skip ? "Check skipped" : checked ? "Finished" : "Reading complete";
+    const detail = page ? (page.title || page.label) : pending ? step.label+" · "+pending+(pending===1?" question":" questions") : status;
+    rows.push({label:LESSONS[lid].code, title:step.title || LESSONS[lid].title, detail, minutes,
+      lid,key,done,href:"#/lesson/"+lid+"/"+(page?.id || key)});
+  }
+  // Return to an interrupted quiz before starting a fresh review set.
+  if (saved.resume && saved.review.length && saved.stops.length) rows.splice(1,0,rows.shift());
+  return rows;
+}

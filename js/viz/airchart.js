@@ -77,13 +77,15 @@ function describe(key,nm) {
     "The "+r.name+" sector runs from "+(floor?fmt(floor)+" ft":"the surface")+" to "+fmt(section[3])+" ft MSL.";
   return ["Class "+current+" at "+fmt(r.ft)+" ft MSL",where];
 }
-export function mount(host,{draft={},teaching}={}){
-  let key=draft.key??"B",point=draft.point??1;
+export function mount(host,{draft={},teaching,embedded,initial}={}){
+  let key=draft.key??initial?.key??"B",point=draft.point??initial?.point??1;
   const F=frame(host,{cls:"achart",heading:true,corners:{tl:"Practice sector",tr:"Sea level"}});
   const field=chips(F.ctrl,Object.keys(routes),key,next=>{ if(next===key)return; key=next; update(); },{label:"Boundary to explore"});
   const places=chips(F.ctrl,["0","1","2"],String(point),v=>{point=Number(v);update();},{label:"Distance to the airport"});
-  const title=h("h3"), detail=h("p"), text=h("p"), link=h("a"),source=h("span",{class:"src"});
-  F.explainEl.append(h("div",{"aria-live":"polite","aria-atomic":"true"},title,detail),text,link,source);
+  const title=h("h3"), detail=h("p"), text=h("p"), link=embedded?null:h("a"),source=h("span",{class:"src"});
+  F.explainEl.append(h("div",{"aria-live":"polite","aria-atomic":"true"},title,detail),text);
+  if(link) F.explainEl.append(link);
+  F.explainEl.append(source);
   F.explainEl.style.display="block";
   function update(){
     const r=routes[key],nm=r.points[point];
@@ -94,8 +96,10 @@ export function mount(host,{draft={},teaching}={}){
     [title.textContent,detail.textContent]=describe(key,nm);
     text.textContent=r.rule;
     source.textContent=r.src+" · Training only";
-    link.href="#/"+(teaching?"teach":"lesson")+"/gl10/overview/"+(teaching?"":"view/")+"1/"+key;
-    link.textContent="See "+r.name+" in 3D ↗";
+    if(link){
+      link.href="#/"+(teaching?"teach":"lesson")+"/gl10/overview/"+(teaching?"":"view/")+"1/"+key;
+      link.textContent="See "+r.name+" in 3D ↗";
+    }
     Object.assign(draft,{key,point});
   }
   for(const b of field.el.children)b.setAttribute("aria-label","Class "+b.dataset.v);

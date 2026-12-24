@@ -442,16 +442,15 @@ const charts = {
       times(5,n=>label(42+n*54,141,40+n,n===2?ink:soft,12.6))+
       arrow(150,115,mark,115,gold,1.7)+dot(150,115,2.9,ink)+line(`M${mark} 107v17`,gold,2)+
       label(150,110,add?"2,050 lb":"2,000 lb",soft,11.7)+label(279,142,"in",soft,11);
-    return label(12,18,reveal?(add?"+5,000":forward?"−3,000":"+3,000")+" lb·in":add?"Add 50 lb":"Move 50 lb",gold,13,"start")+
-      label(288,18,reveal?"CG "+cg.toFixed(2)+" in":"2,000 lb · CG 42 in",reveal?cyan:soft,12.6,"end")+
+    // Show the result on every choice. The reasoning adds the change in
+    // moment without hiding the new balance point behind a second click.
+    const change=reveal?(add?"+5,000":forward?"−3,000":"+3,000")+" lb·in":
+      add?"Add 50 lb":forward?"50 lb forward":"50 lb aft";
+    return label(12,18,change,gold,13,"start")+
+      label(288,18,"CG 42 → "+cg.toFixed(2)+" in",cyan,12.6,"end")+
       `<g opacity=".73">${aircraft(149,65,285,0,false)}</g>`+
       (add?arrow(b,29,b,48):bag(a,forward)+arrow(forward?b-14:a+14,64,forward?a+14:b-14,64))+
-      bag(b,!forward)+
-      (reveal?close:line("M82 30V110M116 74V110M167 74V110",soft,1,"3 3")+
-      line("M12 108H277M82 104v9M116 104v9M167 104v9",ink,1.4)+
-      times(20,j=>line(`M${82+(j+1)*8.5} 108v4`,dim))+
-      label(82,130,"0",soft,12.5)+label(116,130,"40",forward?gold:soft,12.5)+
-      label(167,130,"100",forward?soft:gold,12.5)+label(281,130,"Arm (in)",soft,12,"end"));
+      bag(b,!forward)+close;
   },
   landing(i,_,reveal) {
     if(i>=2) {

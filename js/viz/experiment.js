@@ -9,11 +9,12 @@ export async function loadModel(id) {
   return models[id];
 }
 const button = (text, onclick, cls="")=>h("button",{type:"button",class:cls,onclick},text);
-export async function mount(host,{id, draft={}, initial, test=false, exploreOnly=false, onAnswer, onNext, nextLabel}={}) {
+export async function mount(host,{id, logLink, draft={}, initial, test=false, exploreOnly=false, onAnswer, onNext, nextLabel}={}) {
   const m = await loadModel(id);
+  const linked = logLink && (await import("./navlog.js?v=d1044e3f4b")).routeFuel;
   if (!host.isConnected) return;
   const {name, ability} = lookup(id);
-  const values = draft.values ||= Object.fromEntries(m.controls.map(c=>[c.key,initial?.[c.key]??c.start]));
+  const baseValues = draft.values ||= Object.fromEntries(m.controls.map(c=>[c.key,initial?.[c.key]??c.start]));
   const panel = h("section",{class:"expt","aria-label":name,"data-subject":id});
   const art = h("div",{class:"expt-chart"});
   const left = h("div",{class:"expt-left"},art);
@@ -35,17 +36,24 @@ export async function mount(host,{id, draft={}, initial, test=false, exploreOnly
     const r = panel.getBoundingClientRect();
     if (r.top < 70 || r.top > innerHeight*.4) panel.scrollIntoView({block:"start"});
   }
+  // Only a paired navigation log adds a second model. Practice checks
+  // continue to use the independent exhibit with its own locked inputs.
+  if (linked) logLink.refresh=()=>{ if (!draft.testing && !draft.independent) explore(); };
   function explore() {
+    const useLog=linked && !draft.independent;
+    const model=useLog ? linked(logLink) : m;
+    const values=useLog ? (draft.routeValues ||= Object.fromEntries(model.controls.map(c=>[c.key,c.start]))) : baseValues;
+    source.textContent=model.source;
     const head = h("strong",{}), why = h("p",{});
     const feedback = h("div",{class:"expt-result","aria-live":"polite","aria-atomic":"true"},head,why);
     function draw() {
-      const state = m.scene(values);
-      m.controls.forEach((c,i)=>{ controls[i].hidden=!!c.hide?.(values); });
+      const state = model.scene(values);
+      model.controls.forEach((c,i)=>{ controls[i].hidden=!!c.hide?.(values); });
       show(state);
       head.textContent = state.title;
       why.textContent = state.why;
     }
-    const controls = m.controls.map(c=>{
+    const controls = model.controls.map(c=>{
       if (c.values) {
         const group = h("div",{class:"expt-choices",role:"group","aria-label":c.title});
         const set = i=>{
@@ -67,10 +75,26 @@ export async function mount(host,{id, draft={}, initial, test=false, exploreOnly
       return h("label",{class:"expt-input"},h("div",{},c.title,out),input);
     });
     body.replaceChildren(...controls,feedback);
+    if(linked){
+      const examples=h("div",{class:"expt-choices",role:"group","aria-label":"Fuel example"});
+      ["My route","30 NM example"].forEach((name,i)=>{
+        const selected=Boolean(i)===!!draft.independent;
+        const b=button(name,()=>{
+          if (selected) return;
+          draft.independent=Boolean(i);
+          explore();
+          body.firstChild.children[i].focus({preventScroll:true});
+        });
+        b.setAttribute("aria-pressed",String(selected));
+        examples.append(b);
+      });
+      body.prepend(examples);
+    }
     left.replaceChildren(art,source);
     draw();
   }
   function check() {
+    source.textContent=m.source;
     let a = draft.attempt;
     if (!a) {
       const variant = nextCase(id);

@@ -94,7 +94,11 @@ await diagramTest(async ({ p, press, fit, width }) => {
   assert.equal(await dialog.locator("h2").textContent(), G[key].term);
   assert.equal(await dialog.locator(".study-body p").first().innerHTML(), G[key].def);
   assert.equal(await dialog.locator(".src").textContent(), G[key].src);
-  assert.equal(await dialog.locator("a").count(), 0, "no detour to a lesson");
+  // Lesson shortcuts are optional. Opening the definition alone must keep
+  // the original results, progress and scroll position intact.
+  const jump=dialog.locator("a.lookup-link");
+  if (G[key].page) assert.equal(await jump.getAttribute("href"),"#/lesson/"+G[key].page);
+  else assert.equal(await jump.count(),0);
   await press(dialog.getByRole("button", { name: "Close" }));
   await dialog.waitFor({ state: "detached" });
   assert.equal(await input.inputValue(), "wind");

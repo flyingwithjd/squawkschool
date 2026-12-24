@@ -3,7 +3,7 @@
 import {frame,chips,slider} from "./base.js?v=d1044e3f4b";
 import {s} from "../core/util.js?v=d1044e3f4b";
 import {land,AP,LAKE,hwyY,riverY,airport,strokeLabel,BLUE,MAG,obstruction,TALL,OBS} from "./nav-map.js?v=d1044e3f4b";
-import {line,dot,path,group,label,box,arrow,ink,dim,blue,gold} from "./plot.js?v=d1044e3f4b";
+import {line,dot,path,group,label,box,arrow,ink,dim,blue,gold,range,red,green,plane} from "./plot.js?v=d1044e3f4b";
 import {edge,shadow,bracket,overhead,bearing as xy} from "./drafting.js?v=d1044e3f4b";
 import {windTriangle,bearing,circle} from "./wind-math.js?v=d1044e3f4b";
 const TAS=110,FLOW=8.5,VAR=6;
@@ -72,17 +72,59 @@ function legView(rows,leg,from,speed){
     label(15,341,Math.round(cur.gs)+" kt GS",blue,"start",15)+label(180,341,cur.mins.toFixed(1)+" min",ink)+
     label(345,341,cur.gal.toFixed(2)+" gal",ink,"end",15);
 }
-export function mount(host,{initial}={}){
+// Model the cost of a delay on ONE leg. Keep the other legs' original
+// groundspeeds. The separate 30 NM problem extrapolates a measured speed.
+export function routeFuel({leg=0,from=300,speed=20}={}){
+  const rows=logEntries(from,speed),v=rows[leg];
+  const planned=rows.reduce((sum,r)=>sum+r.mins,0),reserve=FLOW/2;
+  const gal=value=>value.toFixed(2)+" gal";
+  const to=names[leg+1],where=names[leg]+" → "+to;
+  const stops=[48,135,222,309];
+  const routeArt=names.map((name,i)=>{
+    const x=stops[i],active=i===leg||i===leg+1;
+    return (i===0?"":line(stops[i-1]+6,44,x-6,44,i===leg+1?gold:dim,2,i===leg+1?"":"4 4"))+
+      dot(x,44,4,shadow,active?gold:dim,2)+label(x,22,name,active?ink:dim,"middle",14);
+  }).join("")+plane(stops[leg]+43,44,90,.74);
+  const wind=speed?bearing(from)+" / "+speed+" kt":"Calm";
+  return {
+    source:"PHAK 16 · Cruise only at 8.5 gal/h. Other legs stay on plan. Budget separately for start, taxi, climb and contingencies.",
+    controls:[range("extra","Delay on leg "+(leg+1),0,12,1,0,n=>"+"+n+" min"),
+      range("start","Usable at cruise start",7,13,.25,8.5,gal)],
+    scene({extra,start}){
+      const burn=(planned+extra)*FLOW/60,left=start-burn,margin=left-reserve;
+      const tint=margin<0?red:green;
+      const x=18+324*reserve/start;
+      const title=gal(left)+" at Cedar Flat";
+      const time=v.mins.toFixed(1)+(extra?" → "+(v.mins+extra).toFixed(1):"")+" min";
+      const art=routeArt+
+        label(18,79,"Leg "+(leg+1)+" · "+v.dist.toFixed(1)+" NM",ink,"start",15)+
+        label(342,79,"Wind "+wind,blue,"end",14)+
+        label(18,104,extra?"Leg time":"Planned time",dim,"start")+label(342,104,time,gold,"end")+
+        box(18,125,324,19,edge)+box(18,125,324*left/start,19,tint)+
+        line(x,117,x,151,ink,2)+label(x,169,"4.25 gal reserve",ink,"middle",14)+
+        label(18,192,gal(left)+" left",tint,"start",14)+label(342,192,gal(burn)+" used",dim,"end",14);
+      const why=(extra?"The delay costs "+gal(extra*FLOW/60)+". ":"All three legs take "+planned.toFixed(1)+" min. ")+
+        "You arrive "+gal(Math.abs(margin))+(margin<0?" below":" above")+" the 30-minute reserve.";
+      return {art,title,why,desc:where+", wind "+wind+". Leg time "+time+". "+title+". "+why};
+    }
+  };
+}
+export function mount(host,{initial,logLink,draft}={}){
   const F=frame(host,{cls:"wx-view chart-log capin",heading:true,corners:{tl:"Fictional route",tr:"North up"}});
   F.stage.style.aspectRatio="360 / 355";
   const svg=s("svg",{class:"full",viewBox:"0 0 360 355",role:"img"},F.stage);
   svg.innerHTML=`<svg width="360" height="231" overflow="hidden">${landscape()}</svg>`;
   const layer=s("g",{},svg);
-  let leg=initial?.leg??0;
+  let leg=logLink?.leg??initial?.leg??0;
   chips(F.ctrl,[["0","1 · Lake"],["1","2 · Bridge"],["2","3 · Airport"]],String(leg),v=>{leg=Number(v);draw();},{label:"Next checkpoint"});
-  const from=slider(F.ctrl,{label:"Wind from",min:0,max:350,step:10,value:300,fmt:bearing,oninput:draw});
-  const speed=slider(F.ctrl,{label:"Wind speed",min:0,max:40,step:5,value:20,fmt:v=>v+" kt",oninput:draw});
+  const from=slider(F.ctrl,{label:"Wind from",min:0,max:350,step:10,value:logLink?.from??300,fmt:bearing,oninput:draw});
+  const speed=slider(F.ctrl,{label:"Wind speed",min:0,max:40,step:5,value:logLink?.speed??20,fmt:v=>v+" kt",oninput:draw});
   function draw(){
+    if(logLink){
+      const route={leg,from:from.value,speed:speed.value};
+      Object.assign(logLink,route);
+      if (draft) draft.route=route;
+    }
     const rows=logEntries(from.value,speed.value),v=rows[leg];
     const sum=key=>rows.reduce((t,r)=>t+r[key],0);
     const goal=names[leg+1],time=v.mins.toFixed(1);

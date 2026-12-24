@@ -80,12 +80,13 @@ export function mount(host,{draft={}}={}){
     Object.assign(draft,{job,student});
     const [,task,art]=projects[job];
     const {allowed,approve,why,next}=authority(job,student);
+    F.corner("tl",student?"Student pilot":"Private pilot");
     const card=(x,t,v)=>box(x,150,165,56,shadow,edge,6)+label(x+82,171,t,dim,"middle",15)+
       label(x+82,195,v?"Yes":"No",v?green:gold,"middle",18);
     draw(grid(0,31,360,111,12,4)+label(180,22,task,ink,"middle",16)+art()+
       card(11,"Do the work?",allowed)+card(184,"Sign it off?",approve),
       task+". Do the work? "+(allowed?"Yes.":"No.")+" Sign it off? "+(approve?"Yes.":"No."),
-      !allowed?"Beyond pilot privileges":student?"Arrange the sign-off first":"Record your own work",
+      !allowed?"Neither certificate covers this job":student?"Arrange the sign-off first":"Record your own work",
       why+" "+next,"Assume a privately operated, standard-category trainer, only the selected certificate and a pilot competent for the task. 14 CFR 43.3, 43.7, 43.9, 91.407.");
   }
   render();

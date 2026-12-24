@@ -26,6 +26,46 @@ export function choiceOrder(it, limit = it.c.length) {
   const others = shuffle(it.c.map((_,k) => k).filter(k => k !== it.a));
   return shuffle([it.a, ...others.slice(0, Math.max(1,limit-1))]);
 }
+// Keep the answer itself, never its shuffled A/B/C label. In an ordered
+// sequence, just the first divergence is useful for the next comparison.
+function mistakeFor(it, pick) {
+  if (it.type !== "order") return it.c[pick];
+  const step = pick.findIndex((value,index) => value !== index);
+  return { step, choice: it.items[pick[step]] };
+}
+function priorChoice(it, mistake) {
+  if (it.type === "order") {
+    const {step,choice} = mistake || {};
+    if (Number.isInteger(step) && step>=0 && step<it.items.length &&
+        it.items.includes(choice) && it.items[step] !== choice) return `Step ${step+1} · ${choice}`;
+  } else if (it.c.includes(mistake) && mistake !== it.c[it.a]) return mistake;
+  // Never quote stale choices after an edit or unverified text from an import.
+  return "";
+}
+
+function practiceButton(it, title = "Work it out", repeat = false) {
+  const key=secKey(it);
+  if (!key) return null;
+  const trigger=h("button",{type:"button",class:"btn quiz-compare","aria-haspopup":"dialog"},title);
+  trigger.onclick=()=>{
+    const dialog=openStudyDialog(document.querySelector("main") || trigger.parentElement,trigger,title,"<p role='status'>Opening the lesson…</p>");
+    dialog.classList.add("quiz-work");
+    async function draw() {
+      try {
+        const {workThrough}=await import("./work-through.js?v=d1044e3f4b");
+        if(dialog.open && dialog.isConnected)await workThrough(dialog,key,it,repeat);
+      } catch {
+        if(!dialog.open || !dialog.isConnected)return;
+        const body=dialog.querySelector(".study-body");
+        if(!body.querySelector(".compare-task"))body.replaceChildren();
+        const message=h("p",{}, "The reading couldn’t open. Your quiz is still here.");
+        body.append(message,h("button",{type:"button",class:"btn",onclick:draw},"Retry"));
+      }
+    }
+    draw();
+  };
+  return trigger;
+}
 // Tapping a choice or rating shouldn't move the page. Only follow explicit
 // navigation and keyboard focus that would be covered by a fixed header/nav.
 function clearBand() {
@@ -56,9 +96,8 @@ export function session(host, opts) {
   const { queue, extra = [], mode = "review", title = "Review", label = "", onExit, onFinish, minutes = 0, passMark = 0.7, intro = "", all = null, onAnswer = null, inLesson = false } = opts;
   const seen = opts.seen || new Set(); const more = opts.more || (extra.length ? (ex) => extra.filter((id) => !ex.has(id)).slice(0, 10) : null);
   const exam = mode === "exam"; let i = 0; const q = [...new Set(queue)].filter((id) => !seen.has(id) && (exam || canAsk(id))); const results = !exam && inLesson && opts.previous ? opts.previous.slice() : [];
-  const earlier = results.length;
   let t0 = Date.now(), timerI = null;
-  const total = earlier + q.length;
+  let total = results.length + q.length;
   const wrap = h("div", { class: "quiz" }); host.append(wrap);
   const top = h("div", { class: "qhead" }); const lab = h("span", { class: "label" }, label || title); const right = h("span", { class: "label" });
   // "End session" lives in the top corner, far from Next, and asks for a second tap, so it can't end a session by accident.
@@ -129,7 +168,11 @@ export function session(host, opts) {
     document.removeEventListener("keydown", keyH);
     continuation?.destroy();
   };
-  function progress() { const done = Math.min(total, earlier + i); bar.firstChild.style.width = `${(done / Math.max(1, total)) * 100}%`; right.textContent = exam ? `${i + 1} / ${total}` : `Answered ${done} / ${total}`; }
+  function progress() {
+    const done = results.length;
+    bar.firstChild.style.width = `${(done / Math.max(1, total)) * 100}%`;
+    right.textContent = exam ? `${i + 1} / ${total}` : `Answered ${done} / ${total}`;
+  }
   function next() { i++; if (i >= q.length) return finish(); show(); }
   function show() {
     progress();
@@ -137,7 +180,11 @@ export function session(host, opts) {
     const keyboard = fresh && body.contains(document.activeElement) && document.activeElement.matches(":focus-visible");
     body.innerHTML = "";
     const it = item(q[i]);
-    if (!it || (!exam && !canAsk(it.id))) return next();
+    if (!it || (!exam && !canAsk(it.id))) {
+      // A second tab may have answered this one. Remove it from this set.
+      total--;
+      return next();
+    }
     const topic = TOPICS[it.t];
     const lb = h("div", { class: "label mb qlab" }, h("span", {}, [topic ? topic.title : "", it.lesson && LESSONS[it.lesson] && !inLesson ? " · " + LESSONS[it.lesson].code : ""].join("")));
     if (!exam && isBlind(it.id)) lb.append(h("span", { class: "tag acc blind-tag" }, "Blind spot")); if (!exam) body.append(lb);
@@ -150,8 +197,22 @@ export function session(host, opts) {
     }
   }
   // An answer to a question that is not due yet counts as practice ahead: it never stretches the schedule (misses always count).
-  function record(it, ok, conf, quality, pick) { const before = get(it.id); const now = Date.now(); const src = !exam && before && before.n && before.due > now ? "ahead" : mode;
-    const r = review(it.id, { ok, conf, q: quality, source: src, now }); seen.add(it.id); results.push({ id: it.id, ok, conf, q: quality, t: it.t, pick }); onAnswer && onAnswer(it.id, ok); opts.onRecord?.(results); return { r, before }; }
+  function record(it, ok, conf, quality, pick) {
+    const before = get(it.id);
+    const now = Date.now();
+    const src = !exam && before?.n && before.due > now ? "ahead" : mode;
+    // Capture the old choice before review updates or clears the blind spot.
+    // Never hint at the answer until the student has committed.
+    const follow = !exam && before?.due <= now && !isKnown(it.id);
+    const prior = follow ? priorChoice(it, S().blind[it.id]?.mistake) : "";
+    const r = review(it.id, { ok, conf, q: quality, source: src, now, mistake:ok ? undefined : mistakeFor(it,pick) });
+    seen.add(it.id);
+    results.push({ id: it.id, ok, conf, q: quality, t: it.t, pick });
+    if (!exam) progress();
+    onAnswer && onAnswer(it.id, ok);
+    opts.onRecord?.(results);
+    return { r, prior, follow };
+  }
   function scheduleNote(id, r) {
     const e = r.h[r.h.length - 1], b = S().blind[id];
     const target = b && blindTarget(b);
@@ -163,34 +224,21 @@ export function session(host, opts) {
     else text = b?.done === e.t ? "Blind spot cleared. Counts toward readiness." : "Counts toward readiness.";
     return `<p class="review-note">${esc(text)}${b && !b.done ? studyInfo("blind", b) : studyInfo()}<span>Next review ${esc(reviewTime(r.due, e.t))}</span></p>`;
   }
-  function verdict(it, ok, r, extraHtml = "") { if (exam) return next();
+  function verdict(it, ok, {r,prior,follow}, extraHtml = "") { if (exam) return next();
     const v = h("div", { class: "verdict", "aria-live": "polite" }); v.innerHTML = `<div class="big">${ok ? "Correct." : "Not quite."}</div>${extraHtml}<div class="prose"><p>${rich(it.why || "")}</p>${sources(it.src)}</div>${scheduleNote(it.id, r)}`; autoTerms(v.querySelector(".prose"));
+    if (prior) {
+      const previous=h("p",{class:"earlier-pick"});
+      previous.innerHTML=`<strong>Earlier miss</strong> ${rich(prior)}`;
+      v.querySelector(".big").after(previous);
+    }
     if (it.fig?.length) v.querySelector(".review-note").before(
       h("div", {class:"answer-figures"}, it.fig.map(n => walkButton(n))));
     const nb = h("button", { class: "btn pri arrow", "data-primary": "", type: "button" }, i + 1 >= q.length ? "Finish" : "Next");
     nb.onclick = next;
     const actions=h("div", { class:"btns mt" }, nb);
-    const key=secKey(it);
-    if (key && (!ok || r.h.at(-1)?.c!=="sure")) {
-      const trigger=h("button",{type:"button",class:"btn quiz-compare","aria-haspopup":"dialog"},"Work it out");
-      trigger.onclick=()=>{
-        const dialog=openStudyDialog(document.querySelector("main") || v,trigger,"Work it out","<p role='status'>Opening the lesson…</p>");
-        dialog.classList.add("quiz-work");
-        async function draw() {
-          try {
-            const {workThrough}=await import("./work-through.js?v=d1044e3f4b");
-            if(dialog.open && dialog.isConnected)await workThrough(dialog,key,it);
-          } catch {
-            if(!dialog.open || !dialog.isConnected)return;
-            const body=dialog.querySelector(".study-body");
-            if(!body.querySelector(".compare-task"))body.replaceChildren();
-            const message=h("p",{}, "The reading couldn’t open. Your quiz is still here.");
-            body.append(message,h("button",{type:"button",class:"btn",onclick:draw},"Retry"));
-          }
-        }
-        draw();
-      };
-      actions.append(trigger);
+    if (follow || !ok || r.h.at(-1)?.c!=="sure") {
+      const practice=practiceButton(it,follow?"Try a different situation":"Work it out",follow);
+      if (practice) actions.append(practice);
     }
     v.append(actions);
     body.append(v);
@@ -253,7 +301,7 @@ export function session(host, opts) {
       if (sel == null || graded || finished || expired()) return;
       graded = true;
       const ok = sel === it.a;
-      const { r } = record(it, ok, conf, null, sel);
+      const recorded = record(it, ok, conf, null, sel);
       if (exam) return next();
       confBox.remove();
       btns.forEach((b, n) => {
@@ -261,7 +309,7 @@ export function session(host, opts) {
         const k = order[n];
         b.classList.add(k === it.a ? "right" : k === sel ? "wrong" : "mute");
       });
-      verdict(it, ok, r);
+      verdict(it, ok, recorded);
     }
   }
   function order(it) {
@@ -354,7 +402,7 @@ export function session(host, opts) {
       if(graded||finished||expired()||picked.length!==count)return;
       graded=true;
       const ok=picked.every((k,i)=>k===i);
-      const {r}=record(it,ok,conf,null,picked.slice());
+      const recorded=record(it,ok,conf,null,picked.slice());
       if(exam)return next();
       ctl.remove();
       reset.remove();
@@ -364,7 +412,7 @@ export function session(host, opts) {
         row.querySelector(".mv").replaceWith(h("span",{class:"order-result","aria-label":correct?"Right position":"Out of order"},correct?"✓":"×"));
       });
       const correctOrder=ok?"":'<p class="label mt">Correct order</p><ol class="prose">'+it.items.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ol>";
-      verdict(it,ok,r,correctOrder);
+      verdict(it,ok,recorded,correctOrder);
     }
   }
 
@@ -414,51 +462,63 @@ export function session(host, opts) {
       .map(([k,v])=>`<tr><td>${esc(TOPICS[k]?.title || k)}</td><td>${v.ok}/${v.n}</td></tr>`).join("");
     el.insertAdjacentHTML("beforeend", `<details class="check-pages"><summary>Score by topic</summary>
       <div class="tablewrap prose"><table><tr><th>Topic</th><th>Score</th></tr>${rows}</table></div></details>`);
-    function answers(label, group) {
-      if (!group.length) return;
-      const box = h("details",{class:"check-pages missed"},h("summary",{},label+" · "+group.length));
-      // Long forms may contain dozens of charts. Build only what is opened.
-      box.addEventListener("toggle", () => {
-        if (!box.open || box.children.length > 1) return;
-        for (const r of group) {
-          const it = item(r.id);
-          const line = h("details",{class:"exam-question"});
-          line.innerHTML = `<summary>${rich(it.q)}</summary>`;
-          line.addEventListener("toggle", () => {
-            if (!line.open || line.children.length > 1) return;
-            if (it.fig) line.append(figViewer(it.fig, {compact:true}));
-            if (it.img) line.insertAdjacentHTML("beforeend",it.img);
-            line.insertAdjacentHTML("beforeend",missCard(r, false));
-            autoTerms(line);
-          });
-          box.append(line);
-        }
-      });
-      el.append(box);
-    }
-    answers("Review missed answers",missed);
-    answers("Questions left to try",unanswered.map(id=>({id})));
+    answers(el,"Review missed answers",missed);
+    answers(el,"Right but unsure",uncertain(fr));
+    answers(el,"Questions left to try",unanswered.map(id=>({id})));
     const btns = h("div", { class: "btns mt2" }); const back = h("button", { class: "btn pri", type: "button" }, "Done"); back.onclick = () => onExit && onExit(); btns.append(back);
     el.append(btns); showResults(); }
+  // A correct guess still earns quiz points. Keep it separate from misses and
+  // let the learner reopen the exact explanation without taking the quiz again.
+  function uncertain(rows) {
+    return rows.filter(r=>r.ok && (r.conf==="guess" || r.conf==="unsure"));
+  }
+  function answers(el, label, group) {
+    if (!group.length) return;
+    const box = h("details",{class:"check-pages "+(group[0].ok ? "quiz-unsure" : "missed")},h("summary",{},label+" · "+group.length));
+    // Long forms may contain dozens of charts. Build only what is opened.
+    box.addEventListener("toggle", () => {
+      if (!box.open || box.children.length > 1) return;
+      for (const r of group) {
+        const it = item(r.id);
+        const line = h("details",{class:"exam-question"});
+        const hint = r.ok ? `<span class="rating">${CONF[r.conf].label}</span> ` : "";
+        line.innerHTML = `<summary>${hint}${rich(it.q)}</summary>`;
+        line.addEventListener("toggle", () => {
+          if (!line.open || line.children.length > 1) return;
+          if (it.fig) line.append(figViewer(it.fig, {compact:true}));
+          if (it.img) line.insertAdjacentHTML("beforeend",it.img);
+          line.insertAdjacentHTML("beforeend",missCard(r, false));
+          autoTerms(line);
+          const practice=practiceButton(it);
+          if (practice) line.append(practice);
+        });
+        box.append(line);
+      }
+    });
+    el.append(box);
+  }
   // The end of a practice session: score, a one-line confidence check, what to do next, then every miss with the answer and why.
   function summary(el, fr, correct) {
     const cal = Object.entries(CONF).map(([k, v]) => { const a = fr.filter((r) => r.conf === k); return a.length ? `${v.label} ${a.filter((r) => r.ok).length}/${a.length}` : ""; }).filter(Boolean);
     const ids = fr.map((r) => r.id), nd = nextReviewAt(ids);
     el.innerHTML = `<span class="label">${esc(opts.doneLabel || "Session complete")}</span><h2 class="mt">${fr.length ? `${correct} of ${fr.length} correct` : "Nothing answered"}</h2>
       ${cal.length ? `<p class="label mt cal" title="How many answers you got right at each confidence level">Correct by confidence · ${esc(cal.join(" · "))}</p>` : ""}
-      ${isFinite(nd) ? `<p class="dim mt score-known">${ids.filter(isKnown).length} of ${ids.length} known for sure${studyInfo()}<span>Next review from this set ${esc(reviewTime(nd))}.</span></p>` : ""}`;
+      ${isFinite(nd) ? `<p class="dim mt score-known">${ids.filter(isKnown).length} of ${ids.length} correct and certain${studyInfo()}<span>Next review from this set ${esc(reviewTime(nd))}.</span></p>` : ""}`;
     if (opts.finishedAll && opts.finishedAll()) el.insertAdjacentHTML("beforeend", `<p class="dim mt" style="font-size:17px">You’ve finished all available questions in this set.</p>`);
     el.append(opts.endButtons ? opts.endButtons({ correct, total: fr.length, results: fr }) : nextButtons(true));
+    const recap = el.querySelector(".lesson-recap");
+    const reviewRows = document.createDocumentFragment();
     const missed = fr.filter(r => !r.ok);
     if (missed.length) {
       const box = h("details", { class:"missed check-pages" },
         h("summary", {}, `Review ${missed.length} missed ${missed.length===1 ? "answer" : "answers"} from this set`));
       box.insertAdjacentHTML("beforeend", missed.map(r => missCard(r)).join(""));
       autoTerms(box);
-      const recap = el.querySelector(".lesson-recap");
-      if (recap) recap.prepend(box);
-      else el.append(box);
+      reviewRows.append(box);
     }
+    answers(reviewRows,"Right but unsure",uncertain(fr));
+    if (recap) recap.prepend(reviewRows);
+    else el.append(reviewRows);
   }
   function missCard(r, card = true) { const it = item(r.id); let mine = "", right = "";
     if (it.type === "order") { right = `<p class="lab2">Correct order</p><ol class="prose" style="font-size:16px;margin:0">${it.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`; if (Array.isArray(r.pick)) mine = `<p class="lab2">Your order</p><ol class="prose dim" style="font-size:16px;margin:0 0 10px">${r.pick.map((k) => `<li>${esc(it.items[k])}</li>`).join("")}</ol>`; }
@@ -466,7 +526,7 @@ export function session(host, opts) {
     const key = secKey(it);
     const page = key ? `<a class="revisit-page" href="#/lesson/${esc(key)}">Review the lesson page →</a>` : "";
     const diagrams = (it.fig || []).map(n => `<a class="revisit-page" href="#/figures/${n}">Walk through Figure ${n} →</a>`).join("");
-    return `<div class="${card ? "card mt miss" : "exam-explanation"}">${card ? `<p class="mq">${rich(it.q)}</p>` : ""}${mine}${right}${it.why ? `<p class="dim" style="margin:10px 0 0;font-size:16px">${rich(it.why)}</p>` : ""}${sources(it.src)}${page}${diagrams}</div>`; }
+    return `<div class="${card ? "card mt miss" : "exam-explanation"}">${card ? `<p class="mq">${rich(it.q)}</p>` : ""}${r.ok?"":mine}${right}${it.why ? `<p class="dim" style="margin:10px 0 0;font-size:16px">${rich(it.why)}</p>` : ""}${sources(it.src)}${page}${diagrams}</div>`; }
   // One stable button group: Keep going (primary while there is more), All N, Done.
   function nextButtons(afterSession) { const b = h("div", { class: "btns mt2 next-btns" }); const nx = more ? more(seen).filter((id) => !seen.has(id) && canAsk(id)) : [];
     const allText = all?.label(nx.length);

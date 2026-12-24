@@ -17,10 +17,13 @@ const routes = [
   [/^#\/flight(?:\/([0-5]))?$/, "flight", "flightLab", "flight"],
   [/^#?\/?$/, "overview", "home", "home"],
   [/^#\/notebook$/, "notebook", "notebook", "course"],
+  [/^#\/session\/(PA\.[IVX]+\.[A-Z])(?:\/(questions))?$/, "task-session", "prepareTask", "course"],
+  [/^#\/session\/review$/, "pages", "sessionReview", "home"],
+  [/^#\/session$/, "study-session", "studySession", "home"],
   [/^#\/course$/, "overview", "course", "course"],
   [/^#\/teach\/([\w-]+)\/([\w-]+)(?:\/(\d+)(?:\/([A-G]|[a-z][a-z0-9-]*))?)?$/, "teach", "prepareTeaching", "course"],
   [/^#\/module\/([\w-]+)$/, "overview", "moduleView", "course"],
-  [/^#\/lesson\/([\w-]+)(?:\/([\w-]+)(?:\/example\/(\d+)|\/view\/(\d+)(?:\/([A-G]|[a-z][a-z0-9-]*))?)?)?$/, "lesson", "prepareLesson", "course"],
+  [/^#\/lesson\/([\w-]+)(?:\/([\w-]+)(?:\/example\/(\d+)|\/view\/(\d+)(?:\/([A-G]|[a-z][a-z0-9-]*))?|\/task\/(PA\.[IVX]+\.[A-Z]))?)?$/, "lesson", "prepareLesson", "course"],
   [/^#\/coverage$/, "checks", "prepareCoverage", "course"],
   [/^#\/presolo$/, "presolo", "presolo", "tools"],
   [/^#\/check\/(s[1-4])(?:\/(written))?$/, "checks", "check", "tools"],
@@ -78,7 +81,7 @@ async function resolvePage(hash) {
       import(`./views/${file}.js?v=d1044e3f4b`),
       nav === "flight" || file === "procedures" ? null : studyControls()
     ]);
-    const mount = name === "prepareTeaching" || name === "prepareLesson" || name === "prepareReview" || name === "prepareTrips" || name === "prepareCoverage" || name === "prepareGlossary"
+    const mount = name === "prepareTask" || name === "prepareTeaching" || name === "prepareLesson" || name === "prepareReview" || name === "prepareTrips" || name === "prepareCoverage" || name === "prepareGlossary"
       ? await view[name](...args) : host => view[name](host, ...args);
     return {nav, mount};
   }
@@ -99,6 +102,8 @@ async function route(event) {
   // Legacy oral-exam bookmarks now point at the topic map.
   if (/^#\/(?:check\/s[1-4]\/)?oral(?:\/[\w.-]+)?$/.test(location.hash))
     history.replaceState(history.state, "", "#/acs");
+  if (/^#\/concepts(?:\/[\w-]+)?$/.test(location.hash))
+    history.replaceState(history.state, "", "#/course");
   const hash = location.hash || "#/";
   const superseded = () => id !== visit || hash !== (location.hash || "#/");
   try {

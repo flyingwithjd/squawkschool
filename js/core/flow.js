@@ -1,6 +1,6 @@
 // The unit plan is shared by Now, Contents, lessons and lesson review.
 // Keys of teaching pages stay numeric so saved links survive a new route.
-import { PATH, FIRST_LOOK, REVISIT } from "../../data/path.js?v=d1044e3f4b";
+import { PATH, FIRST_LOOK, REVISIT, PRIOR_BLOCKS } from "../../data/path.js?v=d1044e3f4b";
 import { get, canAsk, isBlind } from "./srs.js?v=d1044e3f4b";
 import { LESSONS, QUESTIONS, secKey, lessonItems } from "../../data/catalog.js?v=d1044e3f4b";
 import { practiceHome, reachedSet, isReached, stats } from "./progress.js?v=d1044e3f4b";
@@ -11,16 +11,39 @@ export const pageIds = (lid, sid) => byPage()[lid + "/" + sid] || [];
 export const pageStats = (lid, sid) => stats(pageIds(lid, sid));
 export const pageBlind = (lid, sid) => pageIds(lid, sid).filter((id) => isBlind(id)).length;
 export const KC_SET = 15;
+// Reuse the original pacing only for a student who already started a
+// changed checkpoint. No rewriting answers, old links, or local progress.
+function blocksFor(lid) {
+  const prior = PRIOR_BLOCKS[lid], current = PATH[lid]?.blocks;
+  if (!prior) return current;
+  const state = S().lessons[lid];
+  const legacy = prior.some(([end,n],i) => {
+    const key = end === "*" ? "wrap" : "check"+(i+1);
+    const draft = state?.checksInProgress?.[key];
+    const changed = end !== current[i]?.[0] || n !== current[i]?.[1];
+    return changed && ((state?.cp?.[key]?.end === end) ||
+      (draft?.size === n && (end === "*" || draft?.end === end)));
+  });
+  return legacy ? prior : current;
+}
+// Reserve roughly one minute per guided question and share the rest of
+// the lesson estimate across the reading. This is only for planning.
+export function studyMinutes(lid, count, total, questions) {
+  const path = PATH[lid];
+  const reading = Math.max(total, (path?.minutes || 15) - (path?.count || 0));
+  return Math.max(1, Math.round(reading * count / total) + (questions || 0));
+}
 export function plan(lid, sections, hasPrep) {
   const path = PATH[lid] || { count: KC_SET };
-  const blocks = path.blocks || [["*", path.count, ""]];
+  const blocks = blocksFor(lid) || [["*", path.count, ""]];
   const steps = [];
   let from = 0;
   blocks.forEach(([end, size, title], block) => {
     const last = block === blocks.length - 1;
     const to = last ? sections.length - 1 : sections.findIndex(s => s.id === end);
     const pages = sections.slice(from, to + 1).map(s => s.id);
-    const common = { from, to, block, title, pages };
+    const minutes = studyMinutes(lid, pages.length, sections.length, size);
+    const common = { from, to, block, title, pages, minutes, questions:size };
     for (let si = from; si <= to; si++) {
       steps.push({ ...common, kind: "sec", si, key: String(si), label: sections[si].label });
     }
@@ -117,14 +140,16 @@ export function pick(pool, n, { wrap = false, now = Date.now() } = {}) {
   return sorted.filter((id) => canAsk(id, now)).slice(0, n); }
 export function cpState(lid, key) {
   const result = S().lessons[lid]?.cp?.[key];
-  return result?.end === PATH[lid]?.blocks?.[Number(key.slice(5)) - 1]?.[0] ? result || null : null;
+  return result?.end === blocksFor(lid)?.[Number(key.slice(5)) - 1]?.[0] ? result || null : null;
 }
 export function cpMark(lid, key, v) {
   const ls = (S().lessons[lid] ||= { visited: 0, sec: 0, read: [] });
+  // A legacy draft can be the only record of its original boundary.
+  const end = blocksFor(lid)[Number(key.slice(5)) - 1][0];
   if (ls.checksInProgress) delete ls.checksInProgress[key];
   const cp = (ls.cp ||= {});
   if (cp[key] && !cp[key].end) (ls.priorChecks ||= {})[key] = cp[key];
-  cp[key] = { ...v, end: PATH[lid].blocks[Number(key.slice(5)) - 1][0], t: Date.now() };
+  cp[key] = { ...v, end, t: Date.now() };
   save();
 }
 export function finish(lid) {

@@ -19,6 +19,10 @@ console.log("VS to capture to hold, 5–120 Hz passed");
 if(process.env.BROWSER)await diagramTest(async({open,press,p,width})=>{
   const root=await open("gl2/ap",".viz.ap3d");
   const click=t=>press(root.getByRole("button",{name:t,exact:true}));
+  await click("Single-axis");
+  await root.locator(".caption").getByText(/AP, then HDG/).waitFor();
+  await click("Two-axis");
+  await root.locator(".caption").getByText(/AP, then VS/).waitFor();
   for(const action of ["AP","HDG","VS"])await click(action);
   const active=root.locator(".ap-ann span");
   await active.nth(2).getByText("VS",{exact:true}).waitFor();

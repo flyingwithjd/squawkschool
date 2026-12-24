@@ -5,6 +5,12 @@ import {starterModel,starterMessage} from "./starter-logic.js?v=d1044e3f4b";
 import {circuit,lightCircuit} from "./starter-art.js?v=d1044e3f4b";
 
 const cases=[["normal","Normal"],["nostart","No start"],["stuck","Stuck starter"]];
+// Choosing a fault sets up the next attempt. Keep the circuit cold until
+// the student powers it and point out the evidence to look for in each case.
+const watch={
+  nostart:"The engine will crank without firing. Watch the cooling timer after you release START.",
+  stuck:"Watch the starter draw and the small gear after the key springs back to BOTH."
+};
 const btn=(text,fn,style="")=>h("button",{type:"button",class:"btn "+style,onclick:fn},text);
 const whole=n=>n>=60?Math.floor(n/60)+":"+String(n%60).padStart(2,"0"):n+" s";
 
@@ -153,7 +159,9 @@ export function mount(host){
     const [a,b]=starterMessage(m);
     const count=m.tries&&m.kind==="nostart"?" · "+(m.tries>3?"Series 2":"Series 1")+", try "+((m.tries-1)%3+1):"";
     title.textContent=a+count;
-    description.textContent=b;
+    description.textContent=!m.tries&&watch[m.kind]
+      ? (m.master?"Tap START in this example. ":"Switch the master on. ")+watch[m.kind]
+      : b;
     status.classList.toggle("fault",stuck);
     lightCircuit(svg,m);
     showTime();

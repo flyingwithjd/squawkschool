@@ -1,3 +1,4 @@
+import { currentSession, reviewLeft } from "../core/study-session.js?v=d1044e3f4b";
 import { labReviews } from "../core/lab-reviews.js?v=d1044e3f4b";
 import { goBack } from "../core/navigation.js?v=d1044e3f4b";
 import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=d1044e3f4b";
@@ -27,6 +28,12 @@ export function today(host) { const q = todayQueue();
     p.innerHTML = `<section class="hero"><span class="label">Today's 5</span><h1>${Number.isFinite(due) ? "You’re caught up" : "Nothing to ask yet"}</h1><p>${Number.isFinite(due) ? `Next review ${reviewTime(due)}. Open another lesson page to unlock new questions.` : "Read a lesson page first. Today’s 5 only asks about pages you’ve opened."}</p><div class="btns mt"><a class="btn pri arrow" href="#/">Back to home</a></div></section>`; return; }
   return runSession(host, { queue: q, mode: "learn", title: "Today's 5", label: "Today's 5", onAnswer: () => T5.answered(), onExit: () => (location.hash = "#/") }); }
 function runSession(host, opts) { const p = page(host); const s = session(p, { ...opts, onExit: opts.onExit || goBack }); return s; }
+export function sessionReview(host) {
+  const queue = reviewLeft(currentSession());
+  const onExit = () => { location.hash = "#/session"; };
+  if (!queue.length) { onExit(); return; }
+  return runSession(host, { queue, mode:"review", title:"Today’s review", onExit });
+}
 export function review(host) { const due = dueIds(); const pool = onlyReached(allCourseIds());
   const seen = pool.filter((id) => get(id) && get(id).n).sort((a, b) => (get(a).ivl - get(b).ivl));
   if(!seen.length && !due.length){
@@ -82,7 +89,7 @@ export function map(host) {
   const {gaps}=labReviews();
   const p = page(host); const tl = topicList().filter((t) => LESSONS[t.lesson]); const rows = tl.map((t) => { const st = stats(t.ids); return { t, st, c: classify(t, st) }; }).filter((r) => r.st.seen);
   const by = (...cs) => rows.filter((r) => cs.includes(r.c));
-  const tag = { over: "sure, but wrong", weak: "needs a look", fading: "refresh", strong: "strong", building: "building" };
+  const tag = { over: "check first", weak: "revisit", fading: "refresh", strong: "strong", building: "building" };
   // A topic can span several pages, even in another lesson. Keep every
   // missed page reachable during the retry wait, with Certain misses first.
   const misses = new Map();
@@ -94,16 +101,13 @@ export function map(host) {
   }
   function readings(t, category) {
     let ids = misses.get(t.id);
-    // A topic can still be weak after a blind spot clears, or be overdue
-    // without a miss. Pick a studied page that explains the flag.
+    // Overdue topics can need a refresher without having an open miss.
     if (!ids) {
       const seen = t.ids.filter(id => get(id)?.n);
       if (category === "fading") {
         ids = seen.filter(id => get(id).reps >= 2).sort((a,b) => get(a).due - get(b).due).slice(0,1);
-      } else {
-        ids = seen.filter(id => get(id).lapses).sort((a,b) => get(b).lapses - get(a).lapses);
       }
-      if (!ids.length) ids = seen.slice(0,1);
+      if (!ids?.length) ids = seen.slice(0,1);
     }
     const pages = [];
     for (const key of new Set(ids.map(id => secKey(QUESTIONS[id])))) {
@@ -123,6 +127,7 @@ export function map(host) {
     const content = `<span class="label">${code}${reread ? ' <span class="tile-read">Reread →</span>' : ""}</span>
       <span class="t">${esc(t.title)}</span>
       ${primary?.title && primary.title !== t.title ? `<span class="tile-section">${esc(primary.title)}</span>` : ""}
+      ${st.over ? '<span class="tile-section">A miss you marked Certain.</span>' : ""}
       <span class="f"><span class="pct">${pct(st.readiness)}</span><span class="tag ${c === "over" ? "acc" : ""}">${tag[c]}</span></span>${meter(st.readiness)}`;
     if (!more.length) return `<a class="${cls}" href="${esc(href)}">${content}</a>`;
     return `<div class="${cls} tile-pages"><a class="tile-main" href="${esc(href)}">${content}</a>
@@ -134,8 +139,8 @@ export function map(host) {
   p.innerHTML = `<section class="hero review-new">${drawing("radar")}<span class="label">Blind spots${studyInfo("blind")}</span><h1>${need.length || open.length || gaps.length ? "A few things to revisit" : "How it's going"}</h1><p>${rows.length ? "This page shows the topics you've studied. Anything you missed shows up here, so you can go back to it before it fades." : gaps.length ? "Review the ideas behind these Flight Lab decisions before your next check." : "As you answer questions, this page shows what’s solid and what’s worth another look."}</p></section>
   ${open.length ? `<div class="card" id="blind-open"><div class="list-head" style="margin:0"><span class="label">Missed questions</span><span class="pct">${open.length}</span></div><p class="dim mt" style="font-size:16px">Reread the page anytime. The first retry opens 12 hours after a miss.</p><div class="btns mt"><a class="btn pri arrow" href="#/blindspots">Review blind spots</a><a class="btn ghost arrow" id="bs-guide" href="#/guide">Study guide</a></div></div>` : ""}
   ${practicalReview(gaps)}
-  ${need.length ? `<section class="section-gap"><div class="list-head"><span class="label">Worth another look</span><span class="pct">${need.length}</span></div><div class="heat mt">${need.slice(0, 6).map(tile).join("")}</div>${need.length > 6 ? `<details class="more mt"><summary>${need.length - 6} more</summary><div class="heat mt">${need.slice(6).map(tile).join("")}</div></details>` : ""}</section>` : (rows.length && !gaps.length && !open.length ? `<div class="card"><h3>Nothing needs a second look.</h3><p class="dim mt">Everything you've studied is holding up. Keep going.</p></div>` : "")}
-  ${good.length ? `<section class="section-gap"><details class="more"><summary>Going well · ${good.length} topic${good.length === 1 ? "" : "s"}</summary><div class="heat mt">${good.map(tile).join("")}</div></details></section>` : ""}
+  ${need.length ? `<section class="section-gap"><div class="list-head"><span class="label">Worth another look</span><span class="pct">${need.length}</span></div><div class="heat mt">${need.slice(0, 6).map(tile).join("")}</div>${need.length > 6 ? `<details class="more mt"><summary>${need.length - 6} more</summary><div class="heat mt">${need.slice(6).map(tile).join("")}</div></details>` : ""}</section>` : (rows.length && !gaps.length && !open.length ? `<div class="card"><h3>No open blind spots.</h3><p class="dim mt">Keep studying. Review will bring back questions as they come due.</p></div>` : "")}
+  ${good.length ? `<section class="section-gap"><details class="more"><summary>Other topics studied · ${good.length} topic${good.length === 1 ? "" : "s"}</summary><div class="heat mt">${good.map(tile).join("")}</div></details></section>` : ""}
   ${up}${foot()}`;
 }
 // ---- Study guide (#/guide): what to read, from the FAA chapters behind the questions you missed, then a reading list for every stage ----

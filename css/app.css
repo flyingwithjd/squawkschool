@@ -579,3 +579,7 @@ html:has(.study-help[open]) { overflow: hidden; }
   .save-warning { flex-wrap:wrap; gap:2px; justify-content:space-between; }
   .save-warning span { width:100%; }
 }
+
+.home-page .session-link {display:flex;align-items:center;gap:8px;min-height:46px;width:fit-content;color:var(--ink2);font:500 15px/1.4 var(--sans);text-decoration:none}
+.home-page .session-link :is(svg,span),.home-page .session-link:hover {color:var(--gold)}
+@media(max-width:359px){.home-page .session-link {font-size:14px;gap:6px}}

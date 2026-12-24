@@ -41,6 +41,11 @@ const prompts={
     clock:"Use the distance to the buffer along the current vector. At 120 kt you cover two miles each minute."}
 };
 export function retryHint(id,q,pick) {
+  if (id==="capstone") {
+    if(q.key==="heading")return "Start with true course. Add a right correction or subtract a left one. Stay in true degrees.";
+    if(q.key==="tripfuel")return "Use both planned legs. Divide by groundspeed before multiplying by hourly burn. Start with the fuel at takeoff.";
+    id="payload";
+  }
   if(q.options) return q.options[pick].why;
   if(q.answer>0&&Math.abs(pick*60-q.answer)<.001&&q.unit==="min")
     return "That looks like the travel time in hours. Convert it to minutes.";

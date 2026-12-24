@@ -168,7 +168,9 @@
   .ramp-answers button { font-size:13px; padding-inline:3px; }
 }
 
-.reader [hidden],.ramp-figure [hidden] { display:none !important; }
+/* Study dialogs are mounted outside the reader. A slider's flex layout
+   must never override the active example's choice of controls. */
+:is(.reader,.ramp-figure,.page-visual,.concept-demo) [hidden] { display:none !important; }
 
 .manual-axis .axis-mode,.manual-axis .axis-tools { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .manual-axis .axis-mode,.manual-axis .axis-mode .chips,.manual-axis .axis-tools { width:100%; }
@@ -342,12 +344,12 @@
 .sec :is(.lesson-reading,.prose) h3 { margin:1.4em 0 .55em; font-size:clamp(21px,2.15vw,26px); line-height:1.26; letter-spacing:-.02em; text-wrap:balance; }
 .sec .lesson-reading > h3 { margin-top:0; }
 .sec .lesson-reading .prose > :first-child { margin-top:0; }
-.lesson-key,.prose .worked { max-width:var(--read); margin:20px 0 0; line-height:1.6; border-block:1px solid var(--line); }
-.lesson-key > summary,.prose .worked > summary { display:list-item; list-style:revert; min-height:44px; padding:14px 0; cursor:pointer; font:600 16px/1.5 var(--sans); color:var(--ink2); }
+:is(.lesson-key,.lesson-extras),.prose .worked { max-width:var(--read); margin:20px 0 0; line-height:1.6; border-block:1px solid var(--line); }
+:is(.lesson-key,.lesson-extras) > summary,.prose .worked > summary { display:list-item; list-style:revert; min-height:44px; padding:14px 0; cursor:pointer; font:600 16px/1.5 var(--sans); color:var(--ink2); }
 .prose .worked summary { color:var(--ink); }
-.lesson-key[open],.prose .worked[open] { padding-bottom:16px; }
-:is(.lesson-key,.prose .worked) > summary::marker { color:var(--acc); }
-:is(.lesson-key,.prose .worked) > summary:hover { color:var(--gold); }
+:is(.lesson-key,.lesson-extras)[open],.prose .worked[open] { padding-bottom:16px; }
+:is(.lesson-key,.lesson-extras,.prose .worked) > summary::marker { color:var(--acc); }
+:is(.lesson-key,.lesson-extras,.prose .worked) > summary:hover { color:var(--gold); }
 .lesson-key .kdr { margin:4px 0 14px; }
 .lesson-key .src { line-height:1.6; white-space:normal; }
 .lesson-key > a,.worked > a { display:inline-flex; align-items:center; min-height:44px; }
@@ -1905,7 +1907,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .reader .secnav .pg { min-height:76px; border-radius:12px; }
 .reader .secnav .pg.next { color:#1b1307; box-shadow:none; }
 .reader .secnav .pg.next .pg-l { color:inherit; }
-.reader .lesson-key {max-width:none; margin-top:24px;}
+.reader :is(.lesson-key,.lesson-extras) {max-width:none; margin-top:24px;}
+.lesson-key + .lesson-extras {margin-top:0; border-top:0;}
 .reader .lesson-key .kdr {max-width:var(--read);}
 .page-notes {
   background:#101923; color:var(--ink); padding:22px 24px 24px; border:1px solid var(--line2); border-radius:18px;
@@ -3649,6 +3652,8 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   aspect-ratio:1; border:2px solid #fff; box-shadow:0 0 0 2px #0b1622, inset 0 0 0 1px #0b1622;
   border-radius:50%; pointer-events:none;
 }
+.sat-pin.selected { border-color:var(--gold); box-shadow:0 0 0 2px #0b1622, 0 0 0 5px var(--gold), inset 0 0 0 1px #0b1622; }
+.sat-pin.selected b { color:#101824; background:var(--gold); }
 .sat-B { left:12.7%; top:55.6%; }
 .sat-pin b {
   position:absolute; left:100%; top:95%; display:grid; place-items:center;

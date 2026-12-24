@@ -2,7 +2,7 @@ import { readingBookmark } from "../core/navigation.js?v=d1044e3f4b";
 import { upcoming, entryTarget } from "../core/study.js?v=d1044e3f4b";
 import { icon } from "./study-tools.js?v=d1044e3f4b";
 import { PATH } from "../../data/path.js?v=d1044e3f4b";
-import { studyInfo, openStudyDialog } from "./studyhelp.js?v=d1044e3f4b";
+import { studyInfo } from "./studyhelp.js?v=d1044e3f4b";
 import { h, esc, pct, reviewTime } from "../core/util.js?v=d1044e3f4b";
 import { S } from "../core/store.js?v=d1044e3f4b";
 import { nextReviewAt } from "../core/srs.js?v=d1044e3f4b";
@@ -10,8 +10,6 @@ import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=d104
 import { LESSONS, ORDER } from "../../data/catalog.js?v=d1044e3f4b";
 import { readingProgress, stageProgress, dueIds, nextDue, lessonDone, blindList } from "../core/progress.js?v=d1044e3f4b";
 import { nextStep, readingLink, pagesOf } from "../core/flow.js?v=d1044e3f4b";
-import { searchCourse, loadSearchText, handbookPage } from "../core/course-search.js?v=d1044e3f4b";
-import { dictionary } from "../core/dictionary.js?v=d1044e3f4b";
 import { ktHistory, ktDay } from "../core/kthist.js?v=d1044e3f4b";
 import { REVIEW_SIZE } from "../core/progress.js?v=d1044e3f4b";
 import { page, meter, foot } from "./layout.js?v=d1044e3f4b";
@@ -101,9 +99,9 @@ export function home(host) {
   const g = h("div", { class: "grid g2 now-cards" });
   const studied = { known: sp.mastered, total: sp.total };
   const blindLabel = `<span class="label">Blind spots${studyInfo("blind")}</span>`;
-  g.innerHTML = `<div class="cell" id="ready-card"><span class="label">${recap ? "Full course" : esc(CS.title)} · Known for sure${studyInfo(recap ? "course" : "stage", studied)}</span><div class="num">${sp.mastered}</div>
+  g.innerHTML = `<div class="cell" id="ready-card"><span class="label">${recap ? "Full course" : esc(CS.title)} · Correct and certain${studyInfo(recap ? "course" : "stage", studied)}</span><div class="num">${sp.mastered}</div>
     <p>${sp.answered ? `From ${sp.answered} question${sp.answered === 1 ? "" : "s"} you’ve tried ${recap ? "across the course" : "in this stage"}.` : "Your first practice answer here starts this count."}${last ? ` Last practice test · ${Math.round(last.score * 100)}% on ${ktDay(last.t)}.` : ""}</p>
-    <div class="stage-prog"><span class="label">Lessons</span><p><b>${sp.lessonsDone} / ${sp.lessonsTotal}</b> read</p><details class="stage-bank"><summary>Full practice bank · readiness</summary><p><b>${pct(sp.readiness)}</b> · ${sp.mastered} of ${sp.total} known for sure. ${sp.answered} tried. You can continue at any time.</p>${meter(sp.readiness)}<a class="btn ghost arrow" href="#/map" style="padding:0">Readiness by topic</a></details></div></div>`
+    <div class="stage-prog"><span class="label">Lessons</span><p><b>${sp.lessonsDone} / ${sp.lessonsTotal}</b> read</p><details class="stage-bank"><summary>Full practice bank · readiness</summary><p><b>${pct(sp.readiness)}</b> · ${sp.mastered} of ${sp.total} correct and certain. ${sp.answered} tried. You can continue at any time.</p>${meter(sp.readiness)}<a class="btn ghost arrow" href="#/map" style="padding:0">Readiness by topic</a></details></div></div>`
     + (open.length ? `<div class="cell" id="blind-card">${blindLabel}<div class="num">${open.length}<small>${open.length === 1 ? "question" : "questions"}</small></div><p>${blindList({ready: true}).length ? "Reread the pages and practice the questions that are due." : `Reread the pages now. Your next retry is ${reviewTime(nextReviewAt(open))}.`}</p><a class="go btn arrow" href="#/blindspots">Review blind spots</a><a class="btn ghost arrow go-sg" href="#/guide" style="padding:0">Study guide</a></div>`
       : `<div class="cell" id="blind-none">${blindLabel}<div class="num">0</div><p>Missed lesson questions will show up here.</p></div>`);
   p.append(g);
@@ -197,7 +195,7 @@ export function course(host) {
     }).join("")}</nav>
     <button class="course-top" type="button">${icon("up")}Back to search</button></aside>
     <div id="clist"></div></div>
-    <details class="study-options check-pages"><summary>More ways to study</summary><a href="#/today">Quick practice</a><a href="#/map">Readiness by topic</a><a href="#/coverage">Skills checklist</a><a href="#/guide">Study guide</a><a href="#/sim">Optional timed practice</a><a href="#/presolo">Pre-solo review</a></details>${foot()}`;
+    <details class="study-options check-pages"><summary>More ways to study</summary><a href="#/session">Plan a study session</a><a href="#/flight/trips/capstone">Course flight · One flight, start to finish</a><a href="#/today">Quick practice</a><a href="#/map">Readiness by topic</a><a href="#/coverage">Skills checklist</a><a href="#/guide">Study guide</a><a href="#/sim">Optional timed practice</a><a href="#/presolo">Pre-solo review</a></details>${foot()}`;
   next.resume?.(p.querySelector(".study-next a"));
   lastOpened(p.querySelector(".study-find"),ns);
   const inp = p.querySelector("#cq"), sub = p.querySelector("#cf-subj"), list = p.querySelector("#clist");
@@ -237,35 +235,29 @@ export function course(host) {
   reset.onclick = () => { f.q = inp.value = f.subj = sub.value = ""; keep(); draw(); inp.focus(); };
   const allLessons = () => ORDER;
   function filtered() { const sub = f.subj && SUBJECTS.find((s) => s.id === f.subj); return [...new Set(allLessons())].filter((id) => !sub || sub.lessons.includes(id)); }
-  // Keep the picker independent of the optional lesson text. If a request
-  // fails, title and term results still work and the next search can retry.
-  let text, loading, examples;
-  function expandSearch() {
-    if (text || loading) return;
-    loading = Promise.all([loadSearchText(),import("./examples.js?v=d1044e3f4b").catch(()=>null)]).then(([data,library]) => {
-      examples = library;
-      loading = null;
-      text = data;
-      if (f.q.trim() && list.isConnected && !list.contains(document.activeElement)) draw();
+  // Home and Course share this module. Keep the search engine and its
+  // term index out of the initial reading path until someone looks up a word.
+  let results, preparing;
+  const prepareSearch = () => {
+    if (!preparing) preparing = import("./lookup.js?v=d1044e3f4b").then(({bindLookup}) => {
+      if (!inp.isConnected) return;
+      results = bindLookup(host, inp, list, {allowed:filtered, refresh:draw});
+      if (inp === document.activeElement) inp.onfocus();
+      if (f.q.trim()) draw();
+    }).catch(() => {
+      preparing = null;
+      if (f.q.trim()) list.innerHTML = '<p class="dim mt">Search is unavailable. Try again or clear the search to browse lessons.</p>';
     });
-  }
-  inp.onfocus = expandSearch;
-  function resultRow(x) {
-    const contents = `<span class="code">${x.k}</span><span><span class="t">${esc(x.t)}</span><span class="s">${esc(x.s)}</span></span>`;
-    return x.term
-      ? `<button class="row srow" type="button" data-term="${esc(x.term)}" aria-haspopup="dialog">${contents}<span class="term-icon" aria-hidden="true">i</span></button>`
-      : `<a class="row srow" href="${esc(x.href)}">${contents}<span class="chev" aria-hidden="true">→</span></a>`;
-  }
-  function definition(button, trigger) {
-    const entry = dictionary.get(button.dataset.term);
-    const src = entry.src ? `<p class="src">${esc(entry.src)}</p>` : "";
-    const match=examples?.illustration(entry.term,filtered());
-    const dialog=openStudyDialog(host, trigger, entry.term, `<p>${entry.def}</p>${src}${match?examples.exampleButton(match):""}`);
-    if(match)dialog.querySelector(".concept-show").onclick=()=>examples.showExample(host,trigger,match,dialog);
-  }
-  list.onclick = e => {
-    const button = e.target.closest("button[data-term]");
-    if (button) definition(button, button);
+    return preparing;
+  };
+  inp.onfocus = prepareSearch;
+  inp.onkeydown = e => {
+    if (e.key !== "Enter" || e.isComposing || !inp.value.trim()) return;
+    e.preventDefault();
+    const query = inp.value;
+    prepareSearch().then(() => {
+      if (results && inp.value === query && inp === document.activeElement) inp.onkeydown(e);
+    });
   };
   // Lessons for a subject, grouped under Stage 1 to 4 headers (stage order is the course order)
   const byStage = (ids) => STAGES.map((S0) => { const L = ids.filter((id) => (LESSONS[id].stage || 1) === S0.n); return L.length ? `<div class="list-head section-gap"><span class="label">${esc(S0.title)}</span></div>${L.map((id) => row(LESSONS[id])).join("")}` : ""; }).join("");
@@ -279,48 +271,15 @@ export function course(host) {
     reset.hidden = !tabs.hidden;
     for (const b of tabs.querySelectorAll("button")) b.setAttribute("aria-pressed", String(f.stage === +b.dataset.stage));
     if (q) {
-      const allowed=filtered();
-      const r = searchCourse(q, allowed, text);
-      const example=examples?.illustration(q,allowed);
-      if (text === undefined) expandSearch();
-      const ref = handbookPage(q);
-      const source = ref ? `<a class="row srow" href="https://www.faa.gov/sites/faa.gov/files/21_phak_glossary.pdf#page=${ref}" target="_blank" rel="noopener noreferrer"><span class="code">FAA</span><span><span class="t">Pilot’s Handbook glossary</span><span class="s">Page G-${ref} · PDF · Opens in a new tab</span></span><span class="chev" aria-hidden="true">↗</span></a>` : "";
-      const spelling = text && !r.length && !source && !example && !f.subj && examples?.spellingButton(inp);
-      const empty = loading ? "Searching lesson text…" : !text ? "Lesson text is unavailable. Search a title or term, or try again when connected."
-        : f.subj ? "No match in this subject. Clear the filter to search the full course."
-        : "No match. Try fewer words or a different spelling.";
-      list.innerHTML = `<div class="list-head section-gap"><span class="label">Results for “${esc(q)}”</span><span class="pct">${r.length + Number(!!ref) + Number(!!example)}</span></div>` +
-        (r.length || source ? r.map(resultRow).join("") + source : example||spelling?"":`<p class="dim mt">${empty}</p>`);
-      if(spelling) list.append(spelling);
-      if(example){
-        const first=list.querySelector(".srow");
-        const start=first?.dataset.term&&r[0]?.w===-1?first:list.querySelector(".list-head");
-        start.insertAdjacentHTML("afterend",examples.exampleButton(example));
-        const show=list.querySelector(".concept-show");
-        show.onclick=()=>examples.showExample(host,show,example);
-      }
+      if (results) return results(q, !!f.subj);
+      list.innerHTML = '<p class="dim mt">Searching…</p>';
+      prepareSearch();
       return;
     }
     if (f.subj) { const ids = filtered(); list.innerHTML = ids.length ? byStage(ids) : `<p class="dim mt">Nothing matches.</p>`; return; }
     list.innerHTML = full();
   }
-  inp.oninput = () => { f.q = inp.value; if (f.q.trim()) expandSearch(); keep(); draw(); };
-  inp.onkeydown = e => {
-    if (e.key !== "Enter" || e.isComposing) return;
-    const openFirst = () => {
-      const first = list.querySelector(".srow:not([target])");
-      if (first?.dataset.term) definition(first, inp);
-      else if (first) first.click();
-      else if (list.querySelector(".concept-show")) list.querySelector(".concept-show").click();
-      else list.querySelector(".search-spelling,a[target]")?.focus();
-    };
-    e.preventDefault();
-    if (!loading || list.querySelector(".srow:not([target])")) return openFirst();
-    const requested = inp.value;
-    loading.then(() => {
-      if (inp.value === requested && inp === document.activeElement) openFirst();
-    });
-  };
+  inp.oninput = () => { f.q = inp.value; keep(); draw(); };
   draw();
 }
 export function moduleView(host, id) { const m = MODULES.find((x) => x.id === id); const p = page(host); if (!m) { p.innerHTML = "<h2>Module not found.</h2>"; return; }

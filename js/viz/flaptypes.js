@@ -27,6 +27,14 @@ export const WING = {
   slat: { name: "Slat", dl: 0.15, dd: 0.1, crit: 22, say: ["Slat", "The leading edge moves forward to open a slot, delaying the stall to a higher angle of attack."] },
   spoiler: { name: "Spoiler", dl: -0.6, dd: 0.8, crit: 16, say: ["Spoiler", "A panel on top spoils the airflow: less lift, more drag. Descend without speeding up."] },
 };
+const extend = {
+  plain:"the whole trailing edge hinge down",
+  split:"the lower panel swing down while the top stays in place",
+  slotted:"air flow through the gap over the flap",
+  fowler:"the flap slide aft before it turns down",
+  slat:"the leading edge slide forward and open a slot",
+  spoiler:"the upper panel rise into the airflow"
+};
 export const TAIL = {
   trim: { name: "Trim tab", say: ["Trim tab", "The wheel moves the tab. Air on the tab helps hold the elevator and relieves pressure at the yoke."] },
   balance: { name: "Balance tab", say: ["Balance tab", "Linked to move opposite the elevator, so air on the tab helps move it. Lighter control forces."] },
@@ -233,8 +241,8 @@ export function mount(host) {
     setR(0,delta(st.liftV,clean.liftV),"lift");
     setR(1,delta(st.dragV,clean.dragV),"drag");
     setR(2, st.regime, "top flow");
-    const say = dev!=="slot" && k<.025 && !st.stalled && !st.nearStall
-      ? [Wd.name+" · retracted","Add deflection and watch how the outline and the airflow change."]
+    const say = dev!=="slot" && k===0 && tgt===0 && !st.stalled && !st.nearStall
+      ? [Wd.name+" · retracted","At zero deflection the wing keeps its clean shape. Move the Deflection slider to see "+extend[dev]+"."]
       : st.stalled ? ["Stalled", dev === "slot" || dev === "slat" ? "Even with the leading-edge device, past the critical angle of attack it stalls." : "Past the critical angle of attack. Try a slot or slat: they delay the stall."]
       : st.nearStall && dev !== "spoiler" ? ["Close to the stall", (dev === "slot" || dev === "slat" ? "The slot is holding the flow on, but it is starting to separate near the trailing edge." : "The flow is starting to separate near the trailing edge.") + " A little more angle of attack and the wing stalls."] : Wd.say;
     F.root.dataset.flowText = st.regime;
@@ -247,6 +255,7 @@ export function mount(host) {
   function pick(d, t) { dev = d; tail = t;
     rb.classList.toggle("tail",!!t);
     F.corner("tl",t ? "Control feel" : "Vs clean wing");
+    F.corner("tr",t ? TAIL[t].name : WING[d].name);
     F.explain(t
       ? "Compare a balance tab with an antiservo tab. Watch the motion relative to the trailing edge. The white arrow shows the air force on the tab. Gold shows the change in tail force. <span class=\"src\">PHAK 6 · Illustrative movement</span>"
       : "Compare the gold lift arrow and white drag arrow with the clean wing at the same angle and speed. Try 18° in this model, then switch from a plain flap to a fixed slot. <span class=\"src\">PHAK 6 · Illustrative trends. Actual stall angles depend on the wing.</span>");

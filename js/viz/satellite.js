@@ -65,6 +65,9 @@ export function mount(host,{draft={}}={}) {
       button.setAttribute("aria-pressed",String(i===chosen));
       button.classList.toggle("on",i===chosen);
     });
+    // Keep the markers on the original pixels. Highlight the selected
+    // cloud even if two guesses lead to the same explanation.
+    pins.forEach((pin,i)=>pin.classList.toggle("selected",i===chosen));
     if(chosen===undefined)feedback.textContent="A is over the northern Plains. B is off the California coast.";
     else feedback.replaceChildren(h("strong",{},chosen===c.right?"Right. ":"Look again. "),c.reason);
   }

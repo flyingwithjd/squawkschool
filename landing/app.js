@@ -30,7 +30,11 @@ whenUnlocked(() => {
     }
     return id
   }
-  let course=null, picking=true
+  let course=null, picking=true, fromLesson=null
+  const lessonKey=new URLSearchParams(location.search).get('lesson')
+  const lessonTarget=lessonKey ? import('../js/core/lesson-return.js?v=d1044e3f4b')
+    .then(m=>m.lessonReturn(lessonKey)).catch(()=>null) : null
+  const returnToLesson=()=>{location.href=fromLesson.href}
   const conditions=e=>e.engineOut?'Calm winds':e.riverBend?'8 kt crosswind':
     e.night?'Dense fog':e.grass?'Thunderstorms':e.mesa?'Gusty crosswind':'Lakeside sunset'
   const dimensions=e=>e.length.toLocaleString('en-US')+' × '+(e.cliff?'?':e.width+' ft')
@@ -101,8 +105,15 @@ whenUnlocked(() => {
     log=flightLog(storage,Landing.recordGeneration)
     scene=airport($('view'))
   }
-  function showCourse(id,focus=true){
+  function showCourse(id,focus=true,lesson=null){
     const previous=course
+    if(fromLesson!==lesson){
+      fromLesson=lesson
+      const back=$('landing-home')
+      back.lastChild.textContent=fromLesson?'Lesson':'Courses'
+      back.title=fromLesson?'Return to '+fromLesson.title:'Back to courses'
+      back.setAttribute('aria-label',back.title)
+    }
     shared=null
     course=id
     picking=!course
@@ -125,8 +136,9 @@ whenUnlocked(() => {
     }
     const id=readCourse()
     const replay=location.hash.startsWith('#replay=')
-    if(!id || (scene && !replay)){
-      if(initial || id!==course || shared)showCourse(id,!initial)
+    const lessonLaunch=id && !replay && lessonTarget && new URLSearchParams(location.search).get('lesson')===lessonKey
+    if(!id || (scene && !replay && !lessonLaunch)){
+      if(initial || id!==course || shared || fromLesson)showCourse(id,!initial)
       return
     }
     const card=courses.querySelector('[data-field="'+id+'"]')
@@ -135,6 +147,7 @@ whenUnlocked(() => {
     try{
       preparing??=prepareFlight()
       await preparing
+      const lesson=lessonLaunch ? await lessonTarget : null
       if(pending!==request)return
       if(replay){
         const record=window.history.state?.replayRecord
@@ -157,7 +170,7 @@ whenUnlocked(() => {
           showCourse(id,false)
           replayError(error)
         }
-      }else showCourse(id,!initial)
+      }else showCourse(id,!initial,lesson)
       request.done?.()
     }catch(error){
       if(pending!==request)return
@@ -206,6 +219,7 @@ whenUnlocked(() => {
   }
   $('landing-home').onclick=()=>{
     if(!course)return
+    if(fromLesson)return returnToLesson()
     if(window.history.state?.fromPicker)return window.history.back()
     window.history.replaceState(null,'',hub)
     showCourse(null)
@@ -869,7 +883,10 @@ whenUnlocked(() => {
       example?'Demo':assisted?'Assisted flight':eligible?'Combined · '+distance(approach.points+points)+' / 2,000':'Flight review')
     const again=example||shared?'Fly it yourself':'Try again'
     setControls()
-    sheet('result',f.env.name,label,body,[['Share replay',shareReplay],[again,restart,true]])
+    const actions=[['Share replay',shareReplay]]
+    if(fromLesson)actions.push(['Back to lesson',returnToLesson])
+    actions.push([again,restart,true])
+    sheet('result',f.env.name,label,body,actions)
     $('options').firstChild.id='share-replay'
     if(failure){
       const grade=failure.letter==='—'?'<span class="phase-score">Unscored</span>':

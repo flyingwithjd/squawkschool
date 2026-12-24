@@ -1,5 +1,5 @@
 // Mastery, readiness and blind-spot analytics, all derived from per-item SRS state.
-import { get, isBlind, nextReviewAt, level, isDue, recentAcc, readyW, blindIds, DAY } from "./srs.js?v=d1044e3f4b";
+import { get, isBlind, nextReviewAt, level, isDue, readyW, blindIds, DAY } from "./srs.js?v=d1044e3f4b";
 import { LESSONS, QUESTIONS, TOPICS, ORDER, item, lessonItems, secKey } from "../../data/catalog.js?v=d1044e3f4b";
 import { REVISIT, PREVIOUS_PAGES } from "../../data/path.js?v=d1044e3f4b";
 import PI from "../../data/pageindex.js?v=d1044e3f4b";
@@ -65,15 +65,18 @@ export function stats(ids, now = Date.now()) {
 export function topicIds(tid) { return Object.values(QUESTIONS).filter((q) => q.t === tid).map((q) => q.id); }
 export function topicList() { return Object.values(TOPICS).map((t) => ({ ...t, ids: topicIds(t.id) })).filter((t) => t.ids.length); }
 export const lessonStats = (id) => stats(lessonItems(id));
-// A topic is weak when recent accuracy is low after real attempts, or when items keep lapsing.
+// Blind spots already require spaced successes to clear. Once cleared, historical
+// misses are useful for the record but must not keep sending someone to reread.
 export function classify(t, st = stats(t.ids)) {
   if (!st.seen) return "unseen";
   if (st.over) return "over";
-  const recent = t.ids.map((id) => recentAcc(get(id))).filter((x) => x != null); const ra = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : 1;
-  if ((st.attempts >= 3 && ra < 0.7) || st.lapses >= 2 + Math.floor(st.total / 6)) return "weak";
+  if (st.blind) return "weak";
   const fading = t.ids.some((id) => { const it = get(id); return it && it.reps >= 2 && Date.now() - it.due > 2 * DAY; });
   if (fading) return "fading";
-  if (st.readiness >= 0.8 && st.coverage >= 0.9) return "strong";
+  // A first Certain answer can earn readiness. A strong topic also needs recall
+  // on a later review (reps excludes early successes).
+  if (st.readiness >= 0.8 && st.coverage >= 0.9 &&
+      t.ids.filter(id => get(id)?.reps >= 2 && isKnown(id)).length >= st.total * 0.8) return "strong";
   return "building";
 }
 export function dueIds(now = Date.now()) { const R = reachedSet(); return allIds().filter((id) => isDue(get(id), now) && isReached(id, R)).sort((a, b) => get(a).due - get(b).due); }

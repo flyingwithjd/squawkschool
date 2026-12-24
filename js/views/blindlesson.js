@@ -89,13 +89,13 @@ export function blindLesson(host, at) {
 
   function overview(sec, due) {
     const ids = blindList(), first = pages.slice(0,MAXP);
-    const note = due.length ? `${questions(due.length)} ready. Start with the lesson or try a short review.` :
+    const note = due.length ? `${questions(due.length)} ready. Try answering from memory first. The lesson pages are here if you need them.` :
       `Reread these pages now. Your next question comes back ${reviewTime(nextReviewAt(ids))}.`;
     sec.append(h("p",{class:"dim bl-summary"},note));
-    const buttons = h("div",{class:"btns mt cp-btns"},
-      h("button",{class:"btn pri arrow",type:"button",id:"bl-read",onclick:()=>go(1)},"Start reading"));
-    if (due.length) buttons.append(h("button",{class:"btn",type:"button",id:"bl-skip",
+    const buttons = h("div",{class:"btns mt cp-btns"});
+    if (due.length) buttons.append(h("button",{class:"btn pri arrow",type:"button",id:"bl-skip",
       onclick:()=>go(last,true)},reviewLabel(due.length)));
+    buttons.append(h("button",{class:due.length?"btn":"btn pri arrow",type:"button",id:"bl-read",onclick:()=>go(1)},"Start reading"));
     sec.append(buttons);
     const list = (slice,offset) => h("div",{class:"plist"},slice.map((x,i) => {
       const open = x.ids.filter(isBlind), n = open.filter(id=>canAsk(id)).length;

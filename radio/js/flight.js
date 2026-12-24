@@ -46,7 +46,7 @@ function startRandomSituation(session,scope="any") {
   startMission(session,{...meta,practiceTail:tail});
 }
 
-function startMission(session, meta, resume=null, single=null, carry=null, restart=null) {
+function startMission(session, meta, resume=null, single=null, carry=null, restart=null, fromLesson=null) {
   const {main,store,saveStore,checkpoint,clips,audio,recognizer,clearActive,renderHub,showToast,createAirportScene}=session;
   const live=store.mode==="checkride",guided=store.mode==="learn";
   const skipLabel='Skip animation <svg aria-hidden="true" viewBox="0 0 18 16" width="16" height="16" fill="currentColor"><path d="M1 2v12l9-6zM10 2v12l8-6z"/></svg>';
@@ -500,13 +500,14 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
 
   // Top bar actions
   const exitFlight = main.querySelector("#fs-exit");
-  const returnToLab = () => { location.href = "../#/flight"; };
-  if (meta.fromLab) {
-    exitFlight.querySelector("span").textContent = "Lab";
-    exitFlight.title = "Return to Flight Lab";
+  const origin = meta.fromLab ? {href:"../#/flight",title:"Flight Lab"} : fromLesson;
+  const exit = origin ? () => { location.href = origin.href; } : () => renderHub();
+  if (origin) {
+    exitFlight.querySelector("span").textContent = meta.fromLab ? "Lab" : "Lesson";
+    exitFlight.title = "Return to " + origin.title;
     exitFlight.setAttribute("aria-label", exitFlight.title);
   }
-  exitFlight.onclick = meta.fromLab ? returnToLab : () => renderHub();
+  exitFlight.onclick = exit;
   fsMuteBtn.addEventListener("click", () => {
     audio.unlock();
     audio.setMuted(!audio.isMuted());
@@ -585,7 +586,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   function restartLesson() {
     const firstLeg=meta===secondLeg && !single;
     const settings=firstLeg ? {runways} : {runways,weather,seed:runSeed};
-    startMission(session,firstLeg?course.find(m=>m.id===journey.id):meta,null,single,null,{...settings,aircraft,trafficSeed,controllers:state.controllers});
+    startMission(session,firstLeg?course.find(m=>m.id===journey.id):meta,null,single,null,{...settings,aircraft,trafficSeed,controllers:state.controllers},fromLesson);
   }
   main.querySelector("#fs-reset").onclick=()=>openModal("reset");
   panel.querySelector(".fs-map-preview").onclick=()=>openModal("diagram");
@@ -2053,7 +2054,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       actions.querySelector("#skip-last").onclick=()=>audio.stop();
       if (!await waitForRadio()) return;
     }
-    if (!failure && meta.id===journey.id && !meta.arrival && !single) return startMission(session,secondLeg,null,null,state);
+    if (!failure && meta.id===journey.id && !meta.arrival && !single) return startMission(session,secondLeg,null,null,state,null,fromLesson);
     clearActive();
     audio.playAlert(failure?"warn":"ok");
 
@@ -2134,7 +2135,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
             ? `<button type="button" class="btn pri arrow" id="rd-next-rand">Next random situation</button>`
             : !nextMeta ? "" : `<button type="button" class="btn pri arrow" id="rd-next-m">Next · ${esc(nextField+runwayPlan(nextMeta.airportId).text(nextMeta.title))}</button>`}
           <button class="btn${single || failure || (!meta.isRandom && !nextMeta)?" pri":""}" id="restart-top">${single?"Repeat call":"Restart lesson"}</button>
-          <button class="btn ghost" id="rd-back-hub">${meta.fromLab?"Back to Flight Lab":"Flight library"}</button>
+          <button class="btn ghost" id="rd-back-hub">${meta.fromLab?"Back to Flight Lab":fromLesson?"Back to lesson":"Flight library"}</button>
         </div>
         <div class="rd-card">
           <span class="label">Coaching notes</span>
@@ -2168,11 +2169,11 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       detail.querySelector("summary").focus({preventScroll:true});
       detail.scrollIntoView({block:"start"});
     };
-    main.querySelector("#rd-back-hub").onclick=meta.fromLab?returnToLab:renderHub;
+    main.querySelector("#rd-back-hub").onclick=exit;
     main.querySelectorAll("[data-clip]").forEach(player=>clips.attach(player,+player.dataset.clip));
     main.querySelectorAll("[data-repeat]").forEach(btn=>btn.onclick=()=>{
       const a=state.attempts[+btn.dataset.repeat];
-      startMission(session,meta===secondLeg && !a.arrival?course.find(m=>m.id===journey.id):meta,null,a.step);
+      startMission(session,meta===secondLeg && !a.arrival?course.find(m=>m.id===journey.id):meta,null,a.step,null,null,fromLesson);
     });
     const nextRandBtn = main.querySelector("#rd-next-rand");
     if (nextRandBtn) {
@@ -2232,7 +2233,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
 }
 
 // Resolve the lightweight menu entry against the full definition only on launch.
-export function launch(session, {id,resume,single,random,link}) {
+export function launch(session, {id,resume,single,random,link,fromLesson}) {
   if (random) return startRandomSituation(session,random);
   if (!link) {
     const flight=resume ? nextFlight(session.store) :
@@ -2244,7 +2245,7 @@ export function launch(session, {id,resume,single,random,link}) {
   if (flight) {
     const lab = Number(url.searchParams.get("lab"));
     const dir = Number(url.searchParams.get("dir")), speed = Number(url.searchParams.get("kt"));
-    for (const key of ["flight","lab","dir","kt"]) url.searchParams.delete(key);
+    for (const key of ["flight","lab","dir","kt","lesson"]) url.searchParams.delete(key);
     history.replaceState(null,"",url);
     if (flight.situation && flight.airportId === "KSQF" && Number.isInteger(lab) && lab >= 1 && lab <= 36) {
       const runways = {field:lab};
@@ -2255,7 +2256,7 @@ export function launch(session, {id,resume,single,random,link}) {
       }
       return startMission(session,{...flight,fromLab:true},null,null,null,{runways,weather});
     }
-    return startMission(session,flight);
+    return startMission(session,flight,null,null,null,null,fromLesson);
   }
   session.renderHub();
 }

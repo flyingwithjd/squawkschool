@@ -6,7 +6,7 @@ Use the current [FAA standards](https://www.faa.gov/training_testing/testing/acs
 
 ## Run locally
 
-From this directory, run `python3 -m http.server 8765 --bind 127.0.0.1` and open [the home page](http://127.0.0.1:8765/). ES modules require HTTP or HTTPS. Serve from a secure origin for microphone access outside localhost. The existing preview gate is client-side. Use server-side access controls before putting paid or private content on a public host.
+From this directory, run `python3 tools/preview.py 8765` and open [the home page](http://127.0.0.1:8765/). The preview gives scripts and styles fresh URLs on startup and disables caching for local code. Refresh after editing. ES modules require HTTP or HTTPS. Serve from a secure origin for microphone access outside localhost. The existing preview gate is client-side. Use server-side access controls before putting paid or private content on a public host.
 
 The site is static. The browser fetches lesson modules, illustrations, aircraft, radio clips and the optional speech recognition assets as needed. Following an external reference opens its publisher’s website. Progress and notes live in this browser at this origin. Export progress in Settings before moving devices, changing origins or clearing site data. Import the file on the destination.
 
@@ -14,11 +14,14 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 
 - Three teaching stages each contain six missions. A final mission brings the decisions together. Across all 19 missions, 52 units contain 334 reading pages.
 - Students mark a page as read with **Finish page**. Opening the lesson or jumping through its contents leaves unread pages available for later. The ramp warm-up is unscored. A correct identification appears in gold, while a preview or missed choice stays ivory.
-- A fresh guided pass selects 120 questions per teaching stage. GL1 introduces four sets of three questions. A return visit can select different eligible questions. Finishing a reading and knowing all its answers are separate milestones.
+- A fresh guided pass selects 120 questions per teaching stage. GL1 distributes the same 12 questions across six stops. In GL1, GL2 and GL3, saved attempts keep their original section boundaries. A return visit can select different eligible questions. Finishing a reading and knowing all its answers are separate milestones.
+- **Today’s study session** at `#/session` follows the next unread topics and any interrupted check, with up to five due questions. It targets roughly 30 minutes and finishes at a natural break. Times are planning estimates. A preview gives no credit. Progress and practice schedules stay on the device.
+- **Study by ACS task** at `#/acs` covers 45 single-engine land tasks from [FAA-S-ACS-6C](https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf). Each task has a short sequence, a question to discuss, and optional practice from the related pages. For example, `#/session/PA.I.F` covers performance and limitations. Reading counts describe these pages only. Assessment of flight proficiency belongs with an instructor.
+- **Related questions** follow each teaching page. Answers open in place with an ungraded interactive illustration. Closing the example restores focus to the question. Optional activities are grouped under **Explore beyond this lesson**. Lesson search opens over the current activity. Students can return to the same diagram and inputs after checking a definition.
 - The 2,186-item bank supports additional practice. The home screen offers the next step. The subject guide provides another way in. The practice test is a separate activity with its own history. Its question selection is an editorial mix and does not predict an FAA score.
 - A correct, eligible answer marked **Certain** can count toward readiness. A miss opens a blind spot. Rereading is always available. A missed item waits 12 hours before scheduled practice. Clearing it takes two consecutive correct, Certain answers at scheduled reviews, or three if the miss was marked Certain. Review sets contain at most five items.
 - In Course search, try **keel effect**, **what units are moments measured in** or **cloud cover**. Try **nose gear**, **rotation** or **displaced threshold** to open an interactive example without leaving search. A diagram result opens a teaching view with a question and a follow-up. A reading returns to the lesson. The [ground school audit](PHAK_AUDIT.md) includes the scope, search checks and an instructor exercise for each handbook chapter and appendix.
-- Flight Lab includes **Trips** for linked decisions and **Skill checks** for additional practice. Students can return to the related lesson from an exercise.
+- Flight Lab includes **Trips** for linked decisions and **Skill checks** for additional practice. Students can return to the related lesson from an exercise. The course flight at `#/flight/trips/capstone` carries one load, weather briefing and fuel plan through a diversion. Selected lessons also link directly to matching Radio Trainer flights and Landing Challenge courses.
 - The Activities menu opens Flight Lab, Landing Challenge, Radio Trainer and Checklists. Landing Challenge runs as a separate activity at [landing/](landing/). Speech recognition can mishear a call. Check the transcript before relying on the feedback.
 - Checklists at `#/procedures` is a ground-study activity for two 172S panels. It shares progress with the GL1 walk-around and relevant Flight Lab exercises. Learners can consult the list throughout, flag a discrepancy and review it later. **Reset** beside a progress count clears only the displayed checklist, panel and scenario. **Reset flight progress** clears all normal phases for that panel. Completing a rehearsal gives no lesson credit or aircraft clearance.
 
@@ -34,6 +37,7 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 | `data/checklists/`, `js/core/checklists.js`, `js/views/procedures.js`, `js/viz/checklist*.js`, `css/checklists.css` | Procedure index, 172S examples, local progress, training illustrations and controls |
 | `js/core/reading.js`, `data/glossary.js`, `data/handbook-terms.js` | Reading links and definitions |
 | `js/core/course-search.js`, `js/core/study-search.js`, `data/handbook-topics.js` | Search, student vocabulary and links to teaching examples |
+| `data/related/*.js` | Optional questions keyed by lesson and page. Each row contains a target page, question, explanation and optionally a one-based illustration number and initial settings. |
 | `data/lesson-prompts.js`, `data/lesson-answers.js`, `data/transfer.js`, `data/scenarios*.js` | Recall prompts, explanations, follow-ups and linked decisions |
 | `data/investigations.js`, `js/core/trips/`, `js/views/lab-trips.js` | Flight Lab skill checks, linked decisions and saved trip progress |
 | `js/core/store.js`, `js/core/srs.js`, `js/core/progress.js` | Student data, review schedule, eligibility and progress |
@@ -57,6 +61,8 @@ node tests/checklist-data.mjs
 node tests/brake-tire.mjs
 node tests/acronyms.mjs --static
 node tests/mission-path.mjs
+node tests/session-path.mjs
+node tests/topic-recovery.mjs
 node tests/guided-path.mjs
 node tests/knowledge-areas.mjs
 node tests/answer-bias.mjs
@@ -82,11 +88,13 @@ QA_DIR="$(mktemp -d)"
 npm install --prefix "$QA_DIR" playwright-core
 export NODE_PATH="$QA_DIR/node_modules"
 "$QA_DIR/node_modules/.bin/playwright-core" install webkit
-for test in primary-nav activities preflight-map presolo worksheet-load checklists checklist-navigation landing-mobile-audio learning-journey ground-layout part-preview ramp-feedback flight-principles lesson-instruments lesson-previews figure-walks review-sets worked-examples answer-position short-field airport-lights airspace-contact
+for test in study-session task-study related-questions student-lookup lesson-returns review-recovery illustration-checks primary-nav activities preflight-map presolo worksheet-load checklists checklist-navigation landing-mobile-audio learning-journey ground-layout part-preview ramp-feedback flight-principles lesson-instruments lesson-previews figure-walks review-sets worked-examples answer-position short-field airport-lights airspace-contact
 do
   node "tests/$test.mjs" || exit 1
   WEBKIT=1 node "tests/$test.mjs" || exit 1
 done
+ALL_QUESTIONS=1 WIDTHS=390 node tests/related-questions.mjs
+CONTROLS=1 WIDTH=1024 HEIGHT=900 node tests/course-visuals.mjs
 WIDTH=320 HEIGHT=700 node tests/course-visuals.mjs
 WIDTH=390 HEIGHT=844 WEBKIT=1 node tests/course-visuals.mjs
 WIDTH=768 HEIGHT=1024 WEBKIT=1 node tests/course-visuals.mjs

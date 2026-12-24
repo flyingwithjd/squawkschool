@@ -1,3 +1,4 @@
+import { illustrationCheck } from "../../data/illustration-checks.js?v=d1044e3f4b";
 import { pageTools, icon, followInspection } from "./study-tools.js?v=d1044e3f4b";
 import { h } from "../core/util.js?v=d1044e3f4b";
 import { showPart } from "../core/rich.js?v=d1044e3f4b";
@@ -343,57 +344,71 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     });
   }
 
-  let ask;
+  let ask, updateCheck;
   if (cue) {
-    const [question,phrase,pane = types.length > 1 ? 0 : undefined] = cue;
-    const passage = find(phrase);
+    // Keep these DOM nodes in place. The jump bookmark holds a reference
+    // to its button, even if the student tries a different tab mid-detour.
+    const title=label("check","Check yourself");
+    const subject=h("span",{class:"check-subject"});
+    const question=h("p",{});
+    const choices=illustration?.querySelectorAll(".switch-lesson-view button");
     ask = h("aside",{class:"study-ask","aria-label":"Check yourself"},
-      h("div",{}, label("check","Check yourself"), h("p",{},question)));
-    const actions = h("div",{class:"study-links"});
-    const add = (text,target,index) => {
-      const short = target === illustration ? "Try it" : "Find in text";
-      const button = h("button",{type:"button",onclick:()=>jump(target,button,index)});
-      if (text === short) button.textContent = text;
-      else {
-        button.setAttribute("aria-label",short + " · " + text);
-        button.append(h("span",{class:"link-full"},text),h("span",{class:"link-short"},short));
+      h("div",{}, title,subject,question));
+    const links=h("div",{class:"study-links"});
+    const findButton=h("button",{type:"button"},"Find in text");
+    const viewButton=h("button",{type:"button",onclick:()=>jump(illustration,viewButton)});
+    links.append(findButton);
+    if (illustration) links.append(viewButton);
+    const panel=h("p",{class:"study-answer",id:"study-answer",hidden:true});
+    const reveal=h("button",{type:"button",class:"answer-toggle","aria-expanded":"false",
+      "aria-controls":panel.id},"Show answer");
+    // This is unscored reflection. Show the related application only after
+    // the model answer, and let the student reason it out independently.
+    const follow=reason && h("section",{class:"why-change",hidden:true},
+      h("span",{class:"label"},"Change one thing"),
+      h("p",{}),
+      h("details",{},h("summary",{},"Check reasoning"),h("p",{})));
+    function expand(open) {
+      panel.hidden=!open;
+      reveal.setAttribute("aria-expanded",String(open));
+      reveal.textContent=open?"Hide answer":"Show answer";
+      if (follow) {
+        follow.hidden=!open;
+        if (!open) follow.querySelector("details").open=false;
       }
-      actions.append(button);
-    };
-    if (passage) add("Find in text",passage);
-    if (illustration) {
-      const choice = illustration.querySelectorAll(".switch-lesson-view button")[pane];
-      add(choice?.textContent || "Try it",illustration,pane);
     }
-    if (answer) {
-      // This is optional retrieval practice. It never marks the page read,
-      // changes a score or discards an answer in the exercise above.
-      const panel = h("p",{class:"study-answer",id:"study-answer",hidden:true},answer);
-      const reveal = h("button",{type:"button",class:"answer-toggle","aria-expanded":"false",
-        "aria-controls":panel.id},"Show answer");
-      reveal.onclick = () => {
-        panel.hidden = !panel.hidden;
-        reveal.setAttribute("aria-expanded",String(!panel.hidden));
-        reveal.textContent = panel.hidden ? "Show answer" : "Hide answer";
-        if (follow) {
-          follow.hidden=panel.hidden;
-          if(panel.hidden) follow.querySelector("details").open=false;
-        }
-      };
-      // The second case exposes a boundary of the first explanation.
-      // Keep its answer hidden even after the first model answer is visible.
-      const follow = reason && h("section",{class:"why-change",hidden:true},
-        h("span",{class:"label"},"Change one thing"),
-        h("p",{},reason.change),
-        h("details",{},h("summary",{},"Check reasoning"),h("p",{},reason.answer)));
-      ask.append(h("div",{class:"recall-actions"},reveal,actions),panel);
-      if(follow)ask.append(follow);
-    } else ask.append(actions);
+    reveal.onclick=()=>expand(panel.hidden);
+    ask.append(h("div",{class:"recall-actions"},reveal,links),panel);
+    if (follow) ask.append(follow);
+    let last;
+    updateCheck=(pane,item)=>{
+      if (last===item && item) return;
+      last=item;
+      const check=illustrationCheck(key,types,pane,cue,answer,item);
+      const target=(check.phrase && find(check.phrase)) ||
+        (!item?.focus && partReadings.get(types[pane])) || explain || reading;
+      findButton.onclick=()=>jump(target,findButton);
+      question.textContent=check.question;
+      panel.textContent=check.answer;
+      const name=choices?.[pane]?.textContent;
+      subject.hidden=!name;
+      subject.textContent=name||"";
+      viewButton.textContent="Try it";
+      if(name){
+        viewButton.setAttribute("aria-label","Try it · "+name);
+        viewButton.replaceChildren(h("span",{class:"link-full"},name), h("span",{class:"link-short"},"Try it"));
+      }
+      if(follow){
+        follow.querySelector("p").textContent=item.change;
+        follow.querySelector("details p").textContent=item.answer;
+      }
+      expand(false);
+    };
+    if(!reason)updateCheck(0);
     flow.after(ask);
   }
 
   if(reason) {
-    const follow=ask?.querySelector(".why-change");
     const sync=()=>{
       const pane=Number(illustration?.dataset.pane||1);
       const item=reasons[pane-1]||reason;
@@ -401,11 +416,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
       explain.querySelector("p").textContent=item.why;
       explain.querySelector(".src").textContent=item.source;
       explain.querySelector(".teach-link").href="#/teach/"+key+(item.focus?"/"+pane+"/"+item.focus:pane>1?"/"+pane:"");
-      if(follow) {
-        follow.querySelector("p").textContent=item.change;
-        follow.querySelector("details").open=false;
-        follow.querySelector("details p").textContent=item.answer;
-      }
+      updateCheck?.(pane-1,item);
     };
     sync();
     illustration?.addEventListener("lesson-pane",sync);
@@ -472,7 +483,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
   }
   if (ask) point("Check yourself",ask);
   const stopFollowing = followReading(flow,ask ? [...passages,ask] : passages, schedule);
-  return {outline, destroy() {
+  return {outline, point, destroy() {
     stopFollowing();
     watcher.disconnect();
     cancelAnimationFrame(frame);

@@ -106,7 +106,7 @@ try {
   const buttons = page.locator(".cp-btns button");
   assert.equal(await page.locator(".secnav").count(), 0);
   assert.equal(await page.locator(".prog-lab").textContent(), "1 / 18");
-  assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Practice 3 questions"]);
+  assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Practice 2 questions"]);
   await page.evaluate(async () => {
     const v = document.querySelector('meta[name="build"]').content;
     const {review} = await import("/js/core/srs.js?v=" + v);
@@ -117,10 +117,10 @@ try {
   await page.waitForSelector(".cp-intro");
   assert.deepEqual(await buttons.allTextContents(), ["Continue reading"]);
   await page.locator(".kc-detail > summary").click();
-  assert.match(await page.locator(".kc-stat").textContent(), /12 of 130 tried.*6 known for sure.*5%/);
-  await checkHelp(".kc-stat", /5%\s+6 of 130 known for sure/, "outside");
+  assert.match(await page.locator(".kc-stat").textContent(), /12 of 132 tried.*6 correct and certain.*5%/);
+  await checkHelp(".kc-stat", /5%\s+6 of 132 correct and certain/, "outside");
   await page.locator(".prog-trig").click();
-  await checkHelp("#lready", /6 of 130/);
+  await checkHelp("#lready", /6 of 132/);
   assert.ok(await page.locator(".prog-menu").isVisible(), "Escape only closes the dialog");
   await page.locator(".prog-trig").click();
   await go("");
@@ -133,12 +133,12 @@ try {
   await setTime(due + 24 * 3600000);
   await page.reload();
   await page.waitForSelector(".cp-intro");
-  assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Review 3 questions"]);
+  assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Review 2 questions"]);
   await page.getByRole("button", {name:"Continue reading"}).click();
   await page.waitForURL("**/#/lesson/gl1/1");
   await page.locator(".pg.next").click();
   await go("lesson/gl1/wrap");
-  assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Review 3 questions"]);
+  assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Review 2 questions"]);
   await page.locator(".kc-detail > summary").click();
   await page.getByRole("button", {name:"All 19 in order"}).click();
   assert.match(await page.locator(".qhead").textContent(), /Answered 0 \/ 19/);

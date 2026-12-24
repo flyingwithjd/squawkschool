@@ -46,6 +46,35 @@ function fuelDiagram() {
   }};
 }
 
+// Flight and pump selections can matter even if the line diagram is
+// unchanged. Keep the primary warning and explain what still limits flow.
+function supplyDetail(st,state,detail) {
+  const {flight,edp,aux}=state;
+  const warning=st.warn?.[0];
+  const feeding=st.wet.length;
+  let phase="", pump="";
+  if (flight==="to" && warning!=="both")
+    phase="This 172S requires BOTH for takeoff and landing.";
+  if (flight==="slip" && warning!=="level" && warning!=="dry") {
+    if (!feeding) phase="A slip or skid cannot restore the fuel supply.";
+    else if (state.sel!=="BOTH") phase="A single tank selection is for level flight only.";
+    else phase=feeding===2?"Set one tank to 0 gal to see the slip or skid time limit.":
+      "With one tank dry, this 172S limits slips or skids to 30 seconds.";
+  }
+  if (!feeding) {
+    if (!st.remaining.L && !st.remaining.R) detail="Neither tank has usable fuel left.";
+    if (!edp) pump="The engine pump has failed.";
+    if (aux) pump+=(pump?" ":"")+"The auxiliary pump has no usable fuel to draw.";
+  } else if (aux) {
+    if (edp) pump="The engine pump already supplies fuel. The same tanks feed the auxiliary pump.";
+    else if (warning) pump="The auxiliary pump is supplying fuel.";
+  }
+  // The default reminder about reading the diagram gives way to the
+  // active comparison. Do not replace a warning or a pump-failure note.
+  if (!warning && edp && feeding===2 && (phase||pump)) detail="";
+  return [detail,phase,pump].filter(Boolean).join(" ");
+}
+
 export function mount(host,{usable=37, draft={}}={}) {
   const initial = {qL:usable/2+UNUSE,qR:usable/2+UNUSE,sel:"BOTH",flight:"level",edp:true,aux:false,t:0};
   const state = {...initial,...draft};
@@ -106,7 +135,8 @@ export function mount(host,{usable=37, draft={}}={}) {
     total.textContent=sum.toFixed(1);
     unusable.textContent=(sum-available).toFixed(1);
     count.textContent=available.toFixed(1);
-    const [title,detail] = fuelFeedback(st,state);
+    const [title,base] = fuelFeedback(st,state);
+    const detail=supplyDetail(st,state,base);
     if (label.textContent!==title) label.textContent=title;
     if (text.textContent!==detail) text.textContent=detail;
     fig.dataset.supply = st.run ? st.wet.join("") : "off";

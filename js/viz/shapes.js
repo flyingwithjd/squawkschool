@@ -1,7 +1,7 @@
 // Shared trainer symbols. Keep silhouettes recognizable at map scale. At
 // larger scales show the cabin and control surfaces in a second line weight.
 import { s } from "../core/util.js?v=d1044e3f4b";
-import { FAINT2 } from "./base.js?v=d1044e3f4b";
+import { FAINT2, defUrl } from "./base.js?v=d1044e3f4b";
 function outline(parent,{stroke=FAINT2,w=2,fill="#182a3e"}){
   const g=s("g",{fill,stroke,"stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round"},parent);
   const path=(d,attrs={})=>s("path",{d,"data-ink":stroke,...attrs},g);
@@ -59,7 +59,7 @@ export function T(parent, x, y, str, { anchor = "start", size = 18, op = 0.6, fi
 }
 // Arrow (line with marker). accent=true uses accent + glow.
 export function arrow(parent, x1, y1, x2, y2, { accent = false, w = 4 } = {}) {
-  return s("line", { x1, y1, x2, y2, stroke: accent ? "#ffad42" : "rgba(242,241,236,.55)", "stroke-width": w, "stroke-linecap": "round", "marker-end": accent ? "url(#ah)" : "url(#ahw)", ...(accent ? { filter: "url(#gw)" } : {}) }, parent);
+  return s("line", { x1, y1, x2, y2, stroke: accent ? "#ffad42" : "rgba(242,241,236,.55)", "stroke-width": w, "stroke-linecap": "round", "marker-end": defUrl(parent,accent?"ah":"ahw"), ...(accent ? { filter: defUrl(parent,"gw") } : {}) }, parent);
 }
 export function setArrow(a, x1, y1, x2, y2) { a.setAttribute("x1", x1); a.setAttribute("y1", y1); a.setAttribute("x2", x2); a.setAttribute("y2", y2); }
-export function accentize(a, on) { a.setAttribute("stroke", on ? "#ffad42" : "rgba(242,241,236,.55)"); a.setAttribute("marker-end", on ? "url(#ah)" : "url(#ahw)"); on ? a.setAttribute("filter", "url(#gw)") : a.removeAttribute("filter"); }
+export function accentize(a, on) { a.setAttribute("stroke", on ? "#ffad42" : "rgba(242,241,236,.55)"); a.setAttribute("marker-end", defUrl(a,on?"ah":"ahw")); on ? a.setAttribute("filter", defUrl(a,"gw")) : a.removeAttribute("filter"); }

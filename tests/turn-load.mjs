@@ -39,11 +39,30 @@ await diagramTest(async({open,press,fit})=>{
   await check(/45°.*1.41 G.*57 knots/);
   await set("60");await check(/60°.*2.00 G.*68 knots/);
   await set("unload");await check(/60°.*1.00 G.*50%.*48 knots/);
-  await set("10");await check(/42 knots/);
-  await set("level");await check(/59 knots/);
-  await set("forward");await check(/forward CG.*61 knots/);
-  await set("45");await check(/forward CG.*51 knots/);
-  await set("aft");await check(/aft CG.*50 knots/);
-  await fig.locator("[type=range]").fill("80");
+  // No CG button to press when the two handbook rows are identical.
+  assert.equal(await fig.locator('[data-v="aft"], [data-v="forward"]').count(),0);
+  const shown=()=>fig.locator(".stage svg").textContent();
+  const both=async(aft,fwd,units="KIAS")=>{
+    assert.match(await shown(),new RegExp(units+"Aft CG"+aft+"Fwd CG"+fwd));
+    const type=units==="KIAS"?"indicated":"calibrated";
+    await check(new RegExp(aft+" knots "+type+" at the aft.*"+fwd+" knots "+type+" at the forward"));
+  };
+  await set("10");await both(42,43);
+  await set("level");await both(59,61);
+  await set("45");await both(50,51);
+  await set("full");await check(/48 knots indicated at both/);
+  assert.doesNotMatch(await shown(),/Aft CG/);
+
+  // Flap effects remain visible between handbook columns and never
+  // interpolate an indicated speed or extrapolate above the table.
+  const range=fig.locator("[type=range]");
+  await range.fill("51");
+  await check(/Estimated stall speed 61 knots calibrated/);
+  await set("10");await both(63,64,"KCAS");
+  await set("up");await check(/Estimated stall speed 67 knots calibrated/);
+  await range.fill("80");
   await check(/5.76 G.*Above/);
+  assert.equal(await fig.locator('[aria-label="Flaps"] button:disabled').count(),3);
+  await set("60");
+  await set("10");await both(59,61);
 });

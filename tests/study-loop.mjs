@@ -31,7 +31,7 @@ for (const [w, h, name] of [[390, 844, "iphone"], [744, 1133, "ipad"]]) {
   const go = async (r) => { await pg.goto(BASE + r); await pg.waitForTimeout(1000); };
   await go("#/"); const rc = await pg.locator("#ready-card").textContent();
   pg.setDefaultTimeout(8500);
-  ok(/Known for sure/i.test(rc) && /51 questions you’ve tried/.test(rc) && /\d+ \/ 27\s*read/.test(rc), "Now: known, attempted and lessons read");
+  ok(/Correct and certain/i.test(rc) && /51 questions you’ve tried/.test(rc) && /\d+ \/ 27\s*read/.test(rc), "Now: known, attempted and lessons read");
   ok(await pg.locator("#ready-card .num").innerText() === "51", "51 certain correct answers");
   ok(!(await pg.locator("#ready-card .stage-bank p").isVisible()), "full-bank numbers stay optional");
   await pg.locator(".stage-bank summary").click();
@@ -56,15 +56,15 @@ for (const [w, h, name] of [[390, 844, "iphone"], [744, 1133, "ipad"]]) {
   await go("#/lesson/gl1");
   ok(await pg.locator(".prog").isVisible(), "reopening a finished unit works");
   await go("#/lesson/gl2/27");
-  ok(await pg.locator(".prog-row.chk").count() === 4, "GL2 offers three short stops and one wrap-up");
+  ok(await pg.locator(".prog-row.chk").count() === 8, "GL2 offers seven short stops and one wrap-up");
   await go("#/lesson/gl2/wrap");
   const sb = pg.locator(".cp-btns button.pri");
-  ok(await sb.innerText() === "Practice 4 questions", "GL2 first pass ends with four questions");
+  ok(await sb.innerText() === "Practice 2 questions", "GL2 first pass ends with two questions");
   await pg.locator(".kc-detail summary").click();
   ok(/31 of \d+ tried/.test(await pg.locator(".kc-detail").innerText()), "all prior attempts appear in progress");
   await pg.locator(".kc-detail summary").click();
   await layout(pg, "KC intro"); await pg.screenshot({ path: OUT + `kc-intro-${name}.png` });
-  await sb.click(); await pg.waitForTimeout(700); ok(/Answered 0 \/ 4/.test(await pg.locator(".qhead").textContent()), "Start launches 4 questions");
+  await sb.click(); await pg.waitForTimeout(700); ok(/Answered 0 \/ 2/.test(await pg.locator(".qhead").textContent()), "Start launches 2 questions");
   await pg.locator(".choice:not([disabled])").first().click(); await pg.waitForTimeout(300); await pg.locator(".conf .chip").last().click(); await pg.waitForTimeout(400);
   await pg.locator(".qend").click(); await pg.locator(".qend").click(); await pg.waitForTimeout(900);
   const kg = pg.locator("#kc-more"); ok(await kg.count() === 1 && /Practice 15 more/.test(await kg.textContent()), "results offer extra practice · next 15");

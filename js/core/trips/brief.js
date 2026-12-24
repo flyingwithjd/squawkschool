@@ -54,6 +54,8 @@ const fields=[
   ["Maple","Park","Dune","Cove"],
   ["Aspen","Dam","Flint","Bay"]
 ];
+export const chartTilt = n => [-9,8,3,-6,-4,10][n];
+export const courseOf = r => r.layout%2 ? 270-chartTilt(r.layout) : 90+chartTilt(r.layout);
 export function chart(seed,first,second,alternate,opts={}) {
   const layout=seed%6;
   const [home,gate,dest,alt]=opts.labels||fields[layout];

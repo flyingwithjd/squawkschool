@@ -3,11 +3,13 @@
 // captures every occurrence. Set WIDTH to audit another responsive layout.
 // FULL_SHOTS includes the controls and explanation. REPORT links each
 // photo to a reading and pane, even if an earlier mount failed.
+import {exerciseControls} from "./visual-response.mjs";
 import {createRequire} from "node:module";
 import {mkdirSync,appendFileSync,writeFileSync} from "node:fs";
 import {LESSONS} from "../data/index.js";
 import {ACTIVITIES, OPENERS} from "../data/activities.js";
 import {PROMPTS} from "../data/lesson-prompts.js";
+import {illustrationCheck} from "../data/illustration-checks.js";
 import {ANSWERS} from "../data/lesson-answers.js";
 import assert from "node:assert/strict";
 import {mergeSections} from "../js/views/merge-sections.js";
@@ -30,7 +32,8 @@ for(const [id,l] of Object.entries(LESSONS)){
       if (!s.viz?.opts?.ramp && viz.length)
         assert(tips?.length===viz.length && tips.every(t=>t.trim()),name+" needs a cue for each view");
     }
-    all.push({name,route:"#/lesson/"+id+"/"+i,title:s.title,viz,cue,tips,answer});
+    const first=cue && illustrationCheck(name,viz,0,cue,answer,a.reasoning?.[s.id]);
+    all.push({name,route:"#/lesson/"+id+"/"+i,title:s.title,viz,cue:first&&[first.question,first.phrase],tips,answer:first?.answer});
   });
 }
 const ids = new Set(all.map(e=>e.name));
@@ -44,13 +47,22 @@ const b=process.env.WEBKIT?await webkit.launch():await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]
 });
-let count=0,n=0,errors=0,flags=0;
+let count=0,n=0,errors=0,flags=0,actions=0;
 try{
   const messages=[];
   async function fresh(){
     const page=await b.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:"reduce"});
     page.setDefaultTimeout(6000);
     await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
+    // Let the control audit read the last rendered WebGL frame, even
+    // when a paused illustration has already been composited by Chrome.
+    if(process.env.CONTROLS)await page.addInitScript(()=>{
+      const native=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(type,options,...args){
+        if(/^webgl2?$/.test(type))options={...options,preserveDrawingBuffer:true};
+        return native.call(this,type,options,...args);
+      };
+    });
     page.on("pageerror",e=>messages.push(e.message));
     page.on("console",m=>{if(m.type()==="error"&&m.text().includes("viz failed"))messages.push(m.text())});
     await page.goto(base+"#/course");
@@ -79,6 +91,11 @@ try{
       problems.push(...await page.evaluate(({viz,cue,answer})=>{
         const issues=[], sec=document.querySelector(".sec");
         const ask=sec.querySelector(".study-ask"), pager=sec.querySelector(".secnav");
+        const extras=sec.querySelector(".lesson-extras");
+        if (extras && (extras.open || !extras.querySelector("summary") || !extras.querySelector("a")))
+          issues.push("optional activities should start collapsed and have a destination");
+        if (sec.querySelector(":scope > :is(.cockpit-trip,.flight-link,.figlinks,.course-practice)"))
+          issues.push("optional activity outside Explore beyond this lesson");
         if(viz.length>1){
           const names=[...sec.querySelectorAll(".switch-lesson-view button")].map(b=>b.textContent.trim());
           if(new Set(names).size!==viz.length||names.some(name=>!name||/^View \d+$/.test(name)))
@@ -92,7 +109,7 @@ try{
           const buttons=ask?.querySelectorAll(".study-links button");
           if(!buttons || buttons.length!==1+Number(viz.length>0) || buttons[0].textContent!=="Find in text")
             issues.push("missing passage or activity link");
-          if(ask?.nextElementSibling!==pager) issues.push("detour between question and pager");
+          if(ask?.nextElementSibling!==pager && !(ask?.nextElementSibling?.matches(".section-pace") && ask.nextElementSibling.nextElementSibling===pager)) issues.push("detour between question and pager");
           const check=sec.closest(".reader").querySelector(".study-nav [aria-label='Check yourself']");
           const toggle=ask?.querySelector(".answer-toggle"), panel=ask?.querySelector(".study-answer");
           if(!toggle || !panel?.hidden || !check || panel.textContent!==answer || ask.querySelector("p")?.textContent!==cue[0]){
@@ -108,7 +125,7 @@ try{
             buttons[0].click();
             const match=document.activeElement;
             const clean=s=>s.replace(/[’‘]/g,"'").replace(/\s+/g," ").toLowerCase();
-            if(!match?.matches(".study-focus") || !clean(match.textContent).includes(clean(cue[1])))
+            if(!match?.matches(".study-focus") || cue[1] && !clean(match.textContent).includes(clean(cue[1])))
               issues.push("Find in text missed its passage");
             const bar=document.querySelector(".prog");
             if(match?.getBoundingClientRect().bottom<bar.getBoundingClientRect().bottom-2 ||
@@ -154,7 +171,7 @@ try{
         problems.push(...await page.evaluate(()=>{
           // Check the current view before switching. Also lay out optional
           // lesson text, including the full reference tables and notes.
-          for (const el of document.querySelectorAll(".sec .lesson-depth, .sec .lesson-key, .sec .worked")) el.open = true;
+          for (const el of document.querySelectorAll(".sec .lesson-depth, .sec .lesson-key, .sec .lesson-extras, .sec .worked")) el.open = true;
           const issues=[];
           if(document.documentElement.scrollWidth>innerWidth+2)issues.push("page overflow");
           // Navigation can wrap between words, including at 320px. A split
@@ -218,6 +235,11 @@ try{
           }
           return issues;
         }));
+        if(type && process.env.CONTROLS) {
+          const result=await page.locator(".sec [data-viz]").nth(i).evaluate(exerciseControls);
+          actions+=result.actions;
+          problems.push(...result.issues);
+        }
       }
       if(entry.cue && entry.viz.length) {
         problems.push(...await page.evaluate(({viz,cue})=>{
@@ -226,7 +248,7 @@ try{
           document.querySelector(".study-links button:last-child").click();
           const chosen=document.querySelector(".lesson-pane:not([hidden]) [data-viz],.page-visual > [data-viz]");
           const activity=document.querySelector(".page-visual");
-          if(document.activeElement!==activity || (chosen || activity.querySelector("[data-viz]"))?.dataset.viz!==viz[cue[2]??0])
+          if(document.activeElement!==activity || (chosen || activity.querySelector("[data-viz]"))?.dataset.viz!==viz.at(-1))
             issues.push("question missed its activity");
           document.querySelector(".study-dismiss").click();
           if(document.querySelector(".study-nav").hidden || !document.querySelector(".study-jump").hidden)
@@ -243,4 +265,5 @@ try{
   }
 }finally{await b.close()}
 console.log({width,sections:n,visuals:count,types:seen.size,errors,flags});
+if(process.env.CONTROLS) console.log(actions,"controls exercised");
 if(errors||flags)process.exitCode=1;

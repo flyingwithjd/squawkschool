@@ -10,7 +10,7 @@
 import { frame, chips } from "./base.js?v=d1044e3f4b";
 import { planeStage } from "./planestage.js?v=d1044e3f4b";
 import { buildGearModel } from "./gearparts.js?v=d1044e3f4b";
-import { rich } from "../core/rich.js?v=d1044e3f4b";
+import { rich as linkedTerms, plainTerms } from "../core/rich.js?v=d1044e3f4b";
 import { h, reduced } from "../core/util.js?v=d1044e3f4b";
 import { tags3d } from "./tags3d.js?v=d1044e3f4b";
 import { buildRunway } from "./runwayscene.js?v=d1044e3f4b";
@@ -48,6 +48,7 @@ function retractAt(now, t0) {
 const RET_CAP = { down: ["Gear down", "Extended for takeoff, landing"], in: ["Gear retracting", "Folding into the wells"],
   up: ["Gear up", "Stowed to cut drag in cruise"], out: ["Gear extending", "Coming down before landing"] };
 export function mount(host, opts = {}) {
+  const rich = opts.embedded ? plainTerms : linkedTerms;
   const TYPES = !!opts.types;   // gear-type chips (tricycle, tailwheel, retractable, floats, skis); otherwise just the two CG chips
   const F = frame(host, { cls: "gear3d capin", corners: { tl: TYPES ? "Landing gear" : "Landing gear · CG", tr: "" } });
   F.root.insertBefore(F.root.querySelector(":scope > .caption"), F.explainEl);   // caption under the controls: never over the model, never moves the chips

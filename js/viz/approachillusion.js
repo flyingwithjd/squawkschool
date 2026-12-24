@@ -267,7 +267,7 @@ export function mount(host,{initial="black",draft={}}={}){
   F.stage.append(canvas);
   const select=h("select",{"aria-label":"Approach condition"},
     ...Object.entries(illusions).map(([key,v])=>h("option",{value:key},v.label)));
-  select.value=draft.condition??initial;
+  select.value=draft.condition??initial?.condition??initial;
   const compare=h("button",{type:"button",class:"chip"});
   F.ctrl.append(select,compare);
   const cue=h("p",{class:"scene-cue","aria-live":"polite"}),ask=h("p",{class:"predict"});

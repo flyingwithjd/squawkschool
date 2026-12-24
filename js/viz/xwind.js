@@ -169,7 +169,7 @@ export const mount=responsive(build);
 function build(host,opts,phone,saved) {
   const wca=opts.mode==="wca";
   let course=opts.conditions?.course??saved.course??opts.rwy??270, from=opts.conditions?.from??saved.from??opts.initial?.from??opts.wind??310;
-  let kt=opts.conditions?.kt??saved.kt??opts.kt??15,tas=saved.tas??110,view=saved.view||"plan";
+  let kt=opts.conditions?.kt??saved.kt??opts.initial?.kt??opts.kt??15,tas=saved.tas??110,view=saved.view||"plan";
   const F=frame(host,{cls:"wind-lab",heading:true,corners:{tl:"Plan view",tr:"Wind"}});
   const el=svg(F.stage,phone?"0 0 400 400":"0 0 848 400");
   el.setAttribute("role","img");

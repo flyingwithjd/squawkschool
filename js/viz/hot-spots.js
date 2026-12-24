@@ -63,7 +63,7 @@ function diagram(selected){
 export function mount(host,opts={}){
   const F=frame(host,{heading:true,cls:"capin principle hot-spots",corners:{tl:"Hot spots",tr:"Practice diagram"}});
   const svg=s("svg",{viewBox:"0 0 360 254",class:"full",role:"img"},F.stage);
-  const choice=chips(F.ctrl,spots.map(([id],i)=>[id,"HS "+(i+1)]),opts.draft?.state?.spot||"circle",draw,{label:"Read the hot spot note"});
+  const choice=chips(F.ctrl,spots.map(([id],i)=>[id,"HS "+(i+1)]),opts.draft?.state?.spot||opts.initial?.spot||"circle",draw,{label:"Read the hot spot note"});
   F.explainEl.setAttribute("aria-live","polite");
   // Direct taps on the chart mirror the labeled keyboard buttons.
   svg.addEventListener("click",event=>{

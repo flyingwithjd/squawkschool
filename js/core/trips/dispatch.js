@@ -2,7 +2,7 @@ import { fmt, lb, feet, gal, zulu, sheet, yes, no, calc, chart, legs, at, step, 
 
 // One aircraft record through loading, a change in wind, the takeoff check,
 // an in-flight weather update and the landing at the student's chosen field.
-export function payload(seed,paths={}) {
+export function payload(seed,paths={},takeoff=840) {
   const k=seed%3, r=chart(seed,40+k*4,52+4*k,20+4*k);
   const {home,gate,dest,alt}=r;
   const guest=175+5*k, empty=1600+10*k, tag="N731SQ";
@@ -26,7 +26,7 @@ export function payload(seed,paths={}) {
   const light=1480+20*k, full=1760+20*k, temp=20+5*k, avail=2380+40*k;
   const distance=w<=2450?light:full;
   const needed=distance*1.2*1.25, fits=needed<=avail;
-  const wait=!fits||paths.wind==="wait", depart=840+(wait?30:0);
+  const wait=!fits||paths.wind==="wait", depart=takeoff+(wait?30:0);
   const perf=sheet("Takeoff","Sparrow 180 • "+temp+"°C",[
     ["2,300",fmt(light-670),fmt(light-180)],["2,450",fmt(light-560),fmt(light)],["2,550",fmt(full-640),fmt(full)]
   ],"PA 1,000 ft. Dry, level pavement. Specified short-field technique. Use the next higher weight. At 4 kt direct tailwind multiply still-air distances by 1.20. Tailwind limit 5 kt.",

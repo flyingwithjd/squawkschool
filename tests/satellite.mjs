@@ -28,6 +28,7 @@ await diagramTest(async({p,width,open,press,fit})=>{
       await press(response.nth(i));
       assert.equal((await root.locator(".sat-reason strong").textContent()).trim(),i===answer?"Right.":"Look again.");
       assert.equal(await response.nth(i).getAttribute("aria-pressed"),"true");
+      assert.equal(await panel.locator(".sat-pin.selected").allTextContents().then(a=>a.join("")),["A","B",""][i]);
       await fit(root,44);
     }
   }

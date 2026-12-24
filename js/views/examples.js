@@ -119,7 +119,7 @@ export function exampleButton(match) {
 
 // Reuse the lesson figure, but never overwrite a reading bookmark, test a
 // skill, or keep a resize observer alive when a student closes the dialog.
-export function showExample(host,trigger,match,existing) {
+export function showExample(host,trigger,match,existing,embedded=false) {
   const dialog=existing||openStudyDialog(host,trigger,match.name,"");
   dialog.classList.add("concept-dialog");
   const body=dialog.querySelector(".study-body");
@@ -128,7 +128,8 @@ export function showExample(host,trigger,match,existing) {
   body.innerHTML=`<div class="concept-demo" aria-busy="true" data-viz="${match.kind||"experiment"}">
     <p role="status">Opening diagram…</p></div>`;
   const foot=h("div",{class:"concept-foot"});
-  foot.innerHTML=`<a class="btn arrow" href="#/lesson/${match.lesson}">Open lesson</a>${next}`;
+  if(embedded) foot.append(h("button",{type:"button",class:"btn",onclick:()=>dialog.close()},"Back to search"));
+  else foot.innerHTML=`<a class="btn arrow" href="#/lesson/${match.lesson}">Open lesson</a>${next}`;
   dialog.append(foot);
   dialog.querySelector("h2").textContent=match.name;
   dialog.querySelector(".study-head button").focus({preventScroll:true});
@@ -162,10 +163,11 @@ export function showExample(host,trigger,match,existing) {
           const active=selectedFigure(match.viz,mode,tech);
           if(!active)return;
           dialog.querySelector("h2").textContent=active.name;
+          if(embedded)return;
           foot.querySelector("a").href="#/lesson/"+active.lesson;
           foot.querySelector(".pri").href="#/teach/"+active.teach;
         };
-        view=await mod.mount(panel,{...match.opts,onConfig});
+        view=await mod.mount(panel,{...match.opts,onConfig,embedded});
       }else view=await mod.mount(demo,{id:match.id,exploreOnly:true,draft:{...match.opts}});
       onLeave();
     }catch{

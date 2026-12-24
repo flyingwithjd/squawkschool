@@ -39,6 +39,14 @@ function inspect(p,id){
   }
   safe(routeImage(r,p.end),id);
   if(p.end.picture)safe(picture(p.end.picture),id);
+  if(id==="capstone") {
+    const times = [...p.steps.map(s=>s.where.time),p.end.time];
+    assert.ok(times.every((t,i)=>!i || times[i-1]<=t),"Course flight clock moved backwards");
+    assert.equal(p.steps.length,14);
+    const [ground,tower] = p.steps.filter(q=>q.key.endsWith("call"));
+    assert.ok(ground.where.time<tower.where.time && tower.where.time<p.end.time);
+    assert.equal(tower.where.fuel,ground.where.fuel-1);
+  }
   for(const q of p.steps) {
     const which=id+"/"+q.key;
     assert.ok(q.title&&q.story&&q.ask?.length>10,which);

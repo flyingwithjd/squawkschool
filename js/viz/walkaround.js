@@ -4,7 +4,7 @@
 // Sources: FAA-H-8083-3C AFH Ch 2 (preflight assessment); C172S POH Sec 4 (oil 5 qt minimum, 8 qt capacity).
 import { frame, chips } from "./base.js?v=d1044e3f4b";
 import { planeStage } from "./planestage.js?v=d1044e3f4b";
-import { rich } from "../core/rich.js?v=d1044e3f4b";
+import { rich as linkedTerms, plainTerms } from "../core/rich.js?v=d1044e3f4b";
 import { h, reduced } from "../core/util.js?v=d1044e3f4b";
 import { closeUp } from "./inspection-art.js?v=d1044e3f4b";
 import { wheelInspection, XM, WZ } from "./main-wheel.js?v=d1044e3f4b";
@@ -84,7 +84,8 @@ export const STATIONS = [
         d: "The leading edge is smooth and the warning opening is clear.", bad: false,
         why: "Good visual check. Verify stall warning operation as the handbook requires and finish the rest of the checklist.", p: [1.6,6.73,-5.5] } ] },
 ];
-export function mount(host, {resume, onProgress, teaching, focus, onFinding} = {}) {
+export function mount(host, {resume, onProgress, teaching, embedded, initial, focus=initial?.focus, onFinding} = {}) {
+  const rich = embedded ? plainTerms : linkedTerms;
   const F = frame(host, { cls: "walk capin p3cap", corners: { tl: "Walkaround", tr: "0 answered" } });
   const S = planeStage(F.stage, { view: "iso", orbit: false, maxFps: 30 });   // Stations and findings choose the view.
   const band = () => { const c = F.stage.querySelector(".corner.tl"); if (c) S.setTopBand(c.offsetTop + c.offsetHeight + 6); }; band(); requestAnimationFrame(band);   // corner labels never sit over the model

@@ -23,7 +23,9 @@ await diagramTest(async ({p,press}) => {
   await click('.tour-nav [data-v=wing]');
   await click('.tour-detail [data-v=ailerons]');
   if (!flat) await turn(58);
-  const trip = one(".cockpit-trip a");
+  const trip = one(".lesson-extras .cockpit-trip a");
+  assert.equal(await trip.isVisible(),false);
+  await click(".lesson-extras > summary");
   const position = async () => {
     await trip.evaluate(el => el.scrollIntoView({block:"center",behavior:"instant"}));
     return p.evaluate(() => scrollY);
@@ -33,6 +35,7 @@ await diagramTest(async ({p,press}) => {
   await press(trip);
   const restore = async () => {
     await inLesson();
+    await trip.waitFor();
     await p.waitForFunction(y => Math.abs(scrollY - y) < 3, y);
     assert.equal(await one(".tour-text h3").textContent(),"Ailerons");
     if (!flat) assert.equal(await one(".viewctl input").inputValue(),"58");

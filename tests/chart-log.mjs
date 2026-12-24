@@ -31,7 +31,7 @@ for(let t=15;t<=30;t++)for(let f=12;f<=24;f++){
   else assert.equal(parseFloat(title),available);
   assert.equal(why.includes("miss your"),available<10);
 }
-await diagramTest(async({open,fit,press})=>{
+await diagramTest(async({open,fit,press,p})=>{
   const f=await open("gl14/plan",".chart-log");
   for(let i=0;i<3;i++){
     await press(f.locator(".chips button").nth(i));
@@ -43,4 +43,31 @@ await diagramTest(async({open,fit,press})=>{
       await fit(f);
     }
   }
+  const tab=name=>press(p.locator(".switch-lesson-view").getByText(name));
+  await tab("Fuel remaining");
+  const fuelView=p.locator(".expt[data-subject=fuel]");
+  const chart=()=>fuelView.locator("svg[role=img]").getAttribute("aria-label");
+  assert.match(await chart(),/Bridge → Cedar Flat, wind 090° \/ 20 kt/);
+  const delay=fuelView.locator("input").first();
+  await delay.fill("6");
+  const left=(from,kt)=>(8.5-logEntries(from,kt).reduce((s,r)=>s+r.gal,0)-.85).toFixed(2);
+  assert((await chart()).includes(left(90,20)+" gal at Cedar Flat"));
+  await fit(fuelView);
+  await tab("Navigation log");
+  await press(f.locator(".chips button").nth(1));
+  await f.locator("input").first().fill("350");
+  await tab("Fuel remaining");
+  assert.match(await chart(),/Lake → Bridge, wind 350° \/ 20 kt/);
+  assert((await chart()).includes(left(350,20)+" gal at Cedar Flat"));
+  await press(fuelView.getByText("30 NM example"));
+  assert.match(await chart(),/Last 30 NM in 20 minutes/);
+  await delay.fill("23");
+  await press(fuelView.getByText("My route"));
+  assert.equal(await delay.inputValue(),"6");
+  await press(fuelView.locator(".expt-toggle"));
+  assert.match(await chart(),/Last 30 NM/);
+  await press(fuelView.locator(".expt-toggle"));
+  assert.match(await chart(),/Lake → Bridge/);
+  await press(fuelView.getByText("30 NM example"));
+  assert.equal(await delay.inputValue(),"23");
 });

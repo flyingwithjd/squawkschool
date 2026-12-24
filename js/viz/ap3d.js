@@ -144,7 +144,9 @@ export function mount(host) {
     tA.set(feet(Math.round(alt/10)*10));
     tTr.set(trimRun?"Running":!cb?"Isolated":run&&step===2?"Held":"Normal");
     tTr.el.classList.toggle("bad",trimRun);
-    const cap=msg||(!ap?["Autopilot off","Select AP, then VS. Watch the active pitch mode and the armed mode as you climb."]
+    const cap=msg||(!cb?["Power isolated","Reset the demo before starting another flight."]
+      :!ap&&axes===1?["Single-axis · AP off","Select AP, then HDG to turn. You control pitch and altitude."]
+      :!ap?["Autopilot off","Select AP, then VS. Watch the active pitch mode and the armed mode as you climb."]
       :focus==="HDG"?["Heading mode","HDG follows the 120° heading bug. Watch the heading change. Read the pitch mode separately."]
       :focus==="NAV"?["Navigation mode","Here the course is already captured. With no wind, the target heading is 060°. In flight, check the source, course and tracking."]
       :axes===1?["Roll only","This wing leveler has no pitch servo. You still manage pitch, power and airspeed."]

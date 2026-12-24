@@ -9,6 +9,7 @@ const paths = {
   note:"M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M10 11l8.5-8.5a2.12 2.12 0 0 1 3 3L13 14l-4 1 1-4ZM17 4l3 3",
   bookmark:"M5.5 21V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v16L12 16.5 5.5 21Z",
   link:"M10 13a5 5 0 0 0 7.6.4l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.6-.4l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+  plus:"M5 12h14M12 5v14",
   close:"M6 6l12 12M18 6 6 18",
   list:"M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1",
   return:"M4 9h11a6 6 0 0 1 0 12h-4M9 4 4 9l5 5",
@@ -45,7 +46,19 @@ export function pageTools(key, currentPane) {
   const notes = h("button",{type:"button",class:"page-note",title:"Page notes and link",
     "aria-label":"Page notes and link","aria-haspopup":"dialog"});
   notes.innerHTML = icon("note") + "<span>Notes</span>";
-  const el = h("div",{class:"page-tools"}, mark, notes);
+  const lookup = h("button",{type:"button",class:"lesson-lookup", title:"Search the course",
+    "aria-label":"Search the course","aria-haspopup":"dialog"});
+  lookup.innerHTML = icon("search");
+  lookup.onclick = async () => {
+    if (lookup.disabled) return;
+    lookup.disabled = true;
+    try {
+      const {openLookup} = await import("./lookup.js?v=d1044e3f4b");
+      if (lookup.isConnected) openLookup(el.closest(".reader") || el,lookup);
+    } catch { toast("Search didn’t open. Try again or use Course."); }
+    finally { lookup.disabled=false; }
+  };
+  const el = h("div",{class:"page-tools"}, lookup, mark, notes);
   function show() {
     const data = S().savedPages?.[key];
     const saved = !!data?.saved;

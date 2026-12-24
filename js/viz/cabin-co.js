@@ -29,6 +29,10 @@ export function airAdvice(m){
     return ["Cabin ventilated","Use oxygen if available and safe. Land as soon as possible and get medical help, even if the reading falls."];
   }
   if(m.crack)return ["Leak behind a closed valve","Heat is off. This diagram shows only one possible path. A suspected exhaust leak needs inspection."];
+  if(m.vents)return m.heat
+    ? ["Heat on · vents open","Opening the vents and windows leaves the heat valve open. Trace the heated air to the cabin."]
+    : ["Heat off · vents open","The heat valve is shut. Cabin air, vents and windows are all open."];
+  if(m.heat&&m.air)return ["Heat and air on","Fresh air enters through its own inlet. Heated air still arrives from the shroud."];
   if(m.heat)return ["Cabin heat on","Outside air picks up heat around the muffler. Trace its path to the floor outlets and defroster."];
   return m.air?["Fresh air on","Cabin air enters through a separate inlet. The heat valve is closed."]:
     ["Heat and air off","The heat valve and cabin air control are both closed."];
@@ -80,7 +84,10 @@ export function airControls(F,m,refresh){
   }
   function syncLeak(){
     leak.textContent=m.crack?"Reset example":"Simulate leak";
-    vent.classList.toggle("priority",m.exposed&&(m.heat||!m.air||!m.vents));
+    // Ventilate combines the two manual controls. Once the student has
+    // reached the same state by hand, there is no further action to take.
+    vent.disabled=!m.heat&&m.air&&m.vents;
+    vent.classList.toggle("priority",m.exposed&&!vent.disabled);
   }
   syncLeak();
   return tell;

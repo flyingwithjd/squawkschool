@@ -71,7 +71,12 @@ export function mount(host,{draft={}}={}) {
     Object.assign(draft,{index,pick});
     count.textContent=`${index+1} of ${pairs.length}`;
     const answer={same:"Same category and class.",class:"Only the class changes.",category:"The category changes."}[key];
-    result.textContent=pick?(pick===key?"Correct. ":"")+answer:"How do the pilot ratings differ?";
+    const feedback=pick===key?"Correct. ":{
+      category:"Check the aircraft family. ",
+      class:"Check whether the category stays the same. ",
+      same:"Look again at what supports each aircraft. "
+    }[pick];
+    result.textContent=pick?feedback+answer:"How do the pilot ratings differ?";
     result.classList.toggle("matched",pick===key);
     result.classList.toggle("retry",!!pick&&pick!==key);
     const alt=[a,b].map(k=>names[k].join(" ")+". "+description[k]).join(" ");

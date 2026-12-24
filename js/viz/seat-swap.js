@@ -83,9 +83,9 @@ function diagram(s,swapped){
     group(path("M-7 -15H7L0 -2Z",gold,1,gold),mark,246);
 }
 
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const {F,draw}=weatherWindow(host,"seat-swap","Practice cabin",288,"2,000 lb");
-  const pair=chips(F.ctrl,[["same","Equal"],["a","A heavier"],["b","B heavier"]],draft.pair||"same",()=>{
+  const pair=chips(F.ctrl,[["same","Equal"],["a","A heavier"],["b","B heavier"]],draft.pair||initial?.pair||"same",()=>{
     position.set("before");
     render();
   },{label:"Passenger weights"});

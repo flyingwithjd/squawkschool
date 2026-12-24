@@ -4,7 +4,9 @@ import { dictionary, findDefinition, searchText as normalize, normalizeQuery, lo
 import { LESSONS } from "../../data/catalog.js?v=d1044e3f4b";
 import index from "../../data/pageindex.js?v=d1044e3f4b";
 
-export { normalizeQuery };
+import { lookupTarget } from "./lookup-targets.js?v=d1044e3f4b";
+
+export { normalizeQuery, lookupTarget };
 // Use the learner's words locally. A reference click sends only the FAA
 // document URL to the publisher. The page fragment stays in the browser.
 const handbook = new Map();
@@ -114,6 +116,10 @@ const headings = Object.fromEntries(Object.entries(index.lessons).map(([id,secti
     }))
   }];
 }));
+const lessonCount = Object.keys(headings).length;
+export function readingResult(page) {
+  return headings[page?.split("/")[0]]?.sections.find(item=>item.page===page);
+}
 let ready, pending, discussions;
 export function loadSearchText() {
   if (!pending) pending = Promise.all([
@@ -143,14 +149,14 @@ function excerpt(raw, tokens) {
     (right >= 0 && right < raw.length ? "…" : "");
 }
 
-export function searchCourse(q, ids, texts = ready) {
+export function searchCourse(q, ids, texts = ready, target = lookupTarget(normalizeQuery(q))) {
   const query = normalizeQuery(q).replace(/\bdistr[ui]b[ui]tion\b/g, "distribution");
   if (!query) return [];
   const tokens = query.split(" ").filter(t => !["a","an","the","of","in","and","for","on","to","regarding"].includes(t));
   if (!tokens.length) return [];
   const named = findDefinition(q) || findDefinition(query);
   const entry = dictionary.get(named);
-  const topic = destinations.get(query.replace(/^the /, "")) || (entry && destinations.get(normalize(entry.term))) || (entry?.page ? [entry.page] : []);
+  const topic = target.pages || destinations.get(query.replace(/^the /, "")) || (entry && destinations.get(normalize(entry.term))) || (entry?.page ? [entry.page] : []);
   // Short codes and interior words must match whole words. Permit a final
   // unfinished word while typing, without conflating "cover" and "recovery".
   const inText = words => tokens.every((t, i) =>
@@ -158,9 +164,14 @@ export function searchCourse(q, ids, texts = ready) {
   const has = s => inText(" "+s+" ");
   const out = [], figures = [];
   const nearby = topic.length||named ? null : [];
+  // Direct activity shortcuts are for an unrestricted course search only.
+  if (target.tool && ids.length===lessonCount) {
+    const [t,href]=target.tool;
+    out.push({k:"Tool",href,t,s:"Open activity",w:-.5});
+  }
   const canonical=entry?normalizeQuery(entry.term):"";
   const rank=discussions?.(query,canonical,normalize(q));
-  if(rank===null&&!named&&!topic.length&&tokens.length>1)return [];
+  if(rank===null&&!named&&!topic.length&&tokens.length>1)return out;
   for (const id of ids) {
     const L = LESSONS[id];
     const {title, words, sections} = headings[id];
@@ -182,7 +193,7 @@ export function searchCourse(q, ids, texts = ready) {
       else if (body && query.length >= 4 && inText(body.words)) w = 9;
       else if (related == null) return;
       if(related!=null) w=Math.min(w??Infinity,related);
-      const s = intended >= 0 || meta || w===related ? line : L.code+" · "+excerpt(body.raw,tokens);
+      const s = intended === 0 && target.preview ? target.preview : intended >= 0 || meta || w===related ? line : L.code+" · "+excerpt(body.raw,tokens);
       out.push({ k:"Page", href:"#/lesson/"+page, t:title, s, w });
     });
   }

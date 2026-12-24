@@ -158,6 +158,18 @@ export function readout(parent, items) { const w = h("div", { class: "readout" }
 }
 
 // ---------- SVG helpers ----------
+// Fragment references resolve across the whole document. Give each mounted
+// SVG its own filters and arrowheads, even in a second view of a lesson.
+let sceneId = 0;
+export function scopeDefs(svg, defs) {
+  const prefix = "scene-" + (++sceneId) + "-";
+  svg.dataset.defs = prefix;
+  for (const def of defs.children) if (def.id) def.id = prefix + def.id;
+}
+export function defUrl(node, id) {
+  const owner = node.ownerSVGElement || node;
+  return "url(#" + (owner.dataset.defs || "") + id + ")";
+}
 export function svg(stage, vb, { cls = "full" } = {}) {
   const el = s("svg", { viewBox: vb, class: cls, preserveAspectRatio: "xMidYMid meet", role: "img" }); stage.prepend(el);
   const defs = s("defs", {}, el);
@@ -168,6 +180,7 @@ export function svg(stage, vb, { cls = "full" } = {}) {
   <radialGradient id="dotg"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${ACC}"/><stop offset="1" stop-color="${ACC}" stop-opacity="0"/></radialGradient>
   <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${ACC}"/></marker>
   <marker id="ahw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker>`;
+  scopeDefs(el, defs);
   return el;
 }
 // Draw a path on with a moving point of light + glowing tail. Returns a cancel fn. Works for <path>, <line>, <polyline>, <circle>.
@@ -179,9 +192,9 @@ export function drawOn(el, { dur = 1300, delay = 0, tail = 0.12, light = true, d
   el.style.strokeDasharray = `${L} ${L}`; el.style.strokeDashoffset = L;
   const parent = el.parentNode; let tailEl = null, dot = null;
   if (light) {
-    tailEl = el.cloneNode(); tailEl.removeAttribute("id"); tailEl.removeAttribute("marker-end"); tailEl.removeAttribute("marker-start"); tailEl.setAttribute("stroke", "#cfe0ff"); tailEl.setAttribute("filter", "url(#gw)");
+    tailEl = el.cloneNode(); tailEl.removeAttribute("id"); tailEl.removeAttribute("marker-end"); tailEl.removeAttribute("marker-start"); tailEl.setAttribute("stroke", "#cfe0ff"); tailEl.setAttribute("filter", defUrl(el,"gw"));
     tailEl.setAttribute("stroke-width", (parseFloat(el.getAttribute("stroke-width")) || 1.5) * 1.6); tailEl.style.opacity = 1; tailEl.setAttribute("fill", "none"); parent.appendChild(tailEl);
-    dot = s("circle", { r: 7, fill: "url(#dotg)" }, parent);
+    dot = s("circle", { r: 7, fill: defUrl(el,"dotg") }, parent);
   }
   let raf, t0 = null, stopped = false;
   const tl = Math.max(8, L * tail);
@@ -197,7 +210,7 @@ export function drawOn(el, { dur = 1300, delay = 0, tail = 0.12, light = true, d
 // Highlight one group in an SVG scene: everything else drops to faint wireframe; the chosen element is redrawn in the accent.
 export function isolate(groups, key, { draw = true } = {}) {
   for (const [k, g] of Object.entries(groups)) { const on = k === key; g.classList.toggle("hl", on); g.style.opacity = key && !on ? 0.55 : 1;
-    g.querySelectorAll("[data-ink]").forEach((p) => { p.setAttribute("stroke", on ? ACC : p.dataset.ink); if (p.dataset.fillink) p.setAttribute("fill", on ? ACC : p.dataset.fillink); p.setAttribute("filter", on ? "url(#gw)" : ""); });
+    g.querySelectorAll("[data-ink]").forEach((p) => { p.setAttribute("stroke", on ? ACC : p.dataset.ink); if (p.dataset.fillink) p.setAttribute("fill", on ? ACC : p.dataset.fillink); p.setAttribute("filter", on ? defUrl(p,"gw") : ""); });
     if (on && draw) g.querySelectorAll("[data-ink]").forEach((p, i) => drawOn(p, { dur: 1100, delay: i * 60, light: i < 3 })); }
 }
 // tween helper (rAF, eased). Uses GSAP when present for the ease curve.

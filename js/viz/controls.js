@@ -14,7 +14,18 @@ function springy(box, { get, set, fromDown, fromMove, keys }) {
   box.addEventListener("pointermove", (e) => { if (drag===e.pointerId) set(...fromMove(e, st0)); });
   const release = e => { if (drag!==e.pointerId) return; drag = null; if (reduced()) return set(0, 0); const v0 = get(), t0 = performance.now(); const step = (now) => { const k = Math.min(1, (now - t0) / 700), e = 1 - (1 - k) ** 3; set(v0[0] * (1 - e), v0[1] * (1 - e)); if (k < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
   box.addEventListener("pointerup", release); box.addEventListener("pointercancel", release); box.addEventListener("lostpointercapture", release);
-  box.addEventListener("keydown", (e) => { const m = keys[e.key]; const v = get(); if (m || ["0"," ","Escape"].includes(e.key)) cancelAnimationFrame(raf); if (m) { e.preventDefault(); set(v[0] + m[0], v[1] + m[1]); } if (e.key === "0" || e.key === " " || e.key === "Escape") { e.preventDefault(); set(0, 0); } });
+  box.addEventListener("keydown", e=>{
+    // Escape belongs to the enclosing question. Zero or space still centers
+    // the control in both the lesson and the preview.
+    if(e.key==="Escape" && box.closest("dialog")) return;
+    const delta=keys[e.key];
+    if(!delta && !["0"," ","Escape"].includes(e.key)) return;
+    e.preventDefault();
+    cancelAnimationFrame(raf);
+    const v=get();
+    if(delta) set(v[0]+delta[0],v[1]+delta[1]);
+    else set(0,0);
+  });
   return () => cancelAnimationFrame(raf);
 }
 const direction=(x,l,r)=>Math.abs(x)<.01?"centered":(x<0?l:r)+" "+Math.round(100*Math.abs(x))+"%";

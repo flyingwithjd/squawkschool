@@ -2637,7 +2637,7 @@ a.tool-row > span:first-child { min-width: 0; }
 .hf-screen div:last-child{color:#a6dbfa}
 .hf-screen div>span{display:block;font:600 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .hf-screen b{font:540 clamp(17px,6.5cqi,30px)/1.32 var(--mono);letter-spacing:-.018em}
-.hf-screen b i{font-style:normal;opacity:.65}
+.hf-screen b i{font-style:normal;opacity:.65;text-decoration:underline dotted;text-underline-offset:.18em}
 .hf-swap{font:500 22px/1 var(--mono);color:#91a6bf}
 .hf-pad{margin-top:12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
 .hf-pad button{color:#f2f4f5;border:1px solid #46586d;border-radius:7px;font:600 19px/1 var(--mono);min-height:44px;background:linear-gradient(#253344,#151f2c);box-shadow:0 2px 1px #07101a,inset 0 1px #ffffff0f;cursor:pointer;touch-action:manipulation}

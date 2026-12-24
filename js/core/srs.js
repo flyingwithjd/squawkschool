@@ -29,7 +29,7 @@ export function nextReviewAt(ids) {
   for (const id of ids) { const it = get(id); if (it?.n && it.due < next) next = it.due; }
   return next;
 }
-export function review(id, { ok, conf = null, q = null, now = Date.now(), source = "quiz" }) {
+export function review(id, { ok, conf = null, q = null, now = Date.now(), source = "quiz", mistake }) {
   const it = { ...fresh(), ...get(id) };
   const early = it.n > 0 && it.due > now;
   if (q == null) q = ok ? (conf ? CONF[conf].q : 4) : (conf === "sure" ? 0 : 1);
@@ -40,7 +40,7 @@ export function review(id, { ok, conf = null, q = null, now = Date.now(), source
   // but never promote it or postpone an existing review on an early success.
   if (early && ok && q >= 5) { setItem(id, it); return it; }
 
-  blindUpdate(id, e);
+  blindUpdate(id, e, mistake);
   it.rw = ok && !isBlind(id) ? READY_W[conf ?? (q === 5 ? "sure" : "unsure")] : 0;
   it.ef = Math.max(1.3, it.ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
   if (!ok || q <= 3) {
@@ -95,7 +95,17 @@ function applyBlind(B, id, e) {
   b.counted = e.t;
   if (++b.k >= blindTarget(b)) b.done = e.t;
 }
-function blindUpdate(id, e) { const s = S(); s.blind ||= {}; applyBlind(s.blind, id, e); }
+function blindUpdate(id, e, mistake) {
+  const s = S();
+  s.blind ||= {};
+  applyBlind(s.blind, id, e);
+  // Keep only the latest missed selection while the blind spot is open.
+  // Existing histories can still be reviewed without a recorded selection.
+  const b = s.blind[id];
+  if (!b) return;
+  if (!e.ok && mistake) b.mistake = mistake;
+  else if (!e.ok || b.done) delete b.mistake;
+}
 // Rebuild blind spots from answer history (old saves). Pure: reads items, returns a new map; never touches items.
 export function blindFromHistory(items) { const B = {};
   for (const [id, it] of Object.entries(items || {})) for (const e of (it && it.h) || []) applyBlind(B, id, e);

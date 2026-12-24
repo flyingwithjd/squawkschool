@@ -318,5 +318,5 @@ export function cover(id) {
   if(id==="modes") return exhibit(group(modesDisplay(240,260,false,true),52,0,0,.71));
   if(id==="lights") return exhibit(group(entrance(),0,-27));
   if(id==="records") return picture(["record","N731SQ"]);
-  return picture([{night:"papi",weather:"anvil",forecast:"ice",bridge:"crossing",airspace:"boundary",payload:"balance",headwind:"tanks",ridge:"high"}[id]]);
+  return picture([{night:"papi",weather:"anvil",forecast:"ice",bridge:"crossing",airspace:"boundary",capstone:"radio",payload:"balance",headwind:"tanks",ridge:"high"}[id]]);
 }

@@ -146,9 +146,9 @@ function steeringPose(parts,{angle,pedal}){
   point(parts.spring,...at(107+55*c,98+55*s,169,200-7*pedal,.31));
 }
 
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const {F,svg,draw}=weatherWindow(host,"nose-gear","Nosewheel motion",250,"172S");
-  let mode=draft.mode||"bump",t=draft.t??27,first=draft.t==null,active=false,parts;
+  let mode=draft.mode??initial?.mode??"bump",t=draft.t??27,first=draft.t==null,active=false,parts;
   chips(F.ctrl,[["bump","Bump"],["steer","Right pedal"],["shimmy","Shimmy"]],mode,value=>{
     pause();
     first=true;

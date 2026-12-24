@@ -5,7 +5,7 @@ import { equipmentIds } from "./practice-controls.js?v=d1044e3f4b";
 import { procedureDeck } from "./procedure-deck.js?v=d1044e3f4b";
 import { frame, chips, row } from "./base.js?v=d1044e3f4b";
 import { h, s, esc, reduced } from "../core/util.js?v=d1044e3f4b";
-import { rich } from "../core/rich.js?v=d1044e3f4b";
+import { rich as linkedTerms, plainTerms } from "../core/rich.js?v=d1044e3f4b";
 import { DRILLS } from "./normal-drills.js?v=d1044e3f4b";
 const MASTER = ["malt", "mbat"];
 const AVN = (pn) => (pn === "g" ? ["bus1", "bus2"] : "avn");
@@ -288,6 +288,7 @@ const plain = (s) => String(s || "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g
 const INST_PARTS = { r: ["asi", "att", "alt", "tc", "hdg", "vsi"], g: ["asi", "att", "alt", "hdg", "vsi"] };
 const ENG_PARTS = ["tach", "oil", "fuelq", "amm"];
 export function mount(host, opts = {}) {
+  const rich = opts.embedded ? plainTerms : linkedTerms;
   const flow = Object.hasOwn(FLOWS, opts.flow) ? opts.flow : "start";
   const FL = FLOWS[flow], PH = FL.ph, PHF = FL.phFull || FL.ph;
   let panel = preferredPanel(), mode = "learn", warm = false, i = 0, tries = 0, missed = [], done = false;

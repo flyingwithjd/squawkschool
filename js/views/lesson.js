@@ -1,5 +1,7 @@
 import { lessonPlan, practiceGoals } from "./study-plan.js?v=d1044e3f4b";
+import { practiceLink } from "../core/practice-links.js?v=d1044e3f4b";
 import { savedPages } from "../core/study.js?v=d1044e3f4b";
+import { relatedQuestions } from "./related-questions.js?v=d1044e3f4b";
 import { studyPage } from "./study-page.js?v=d1044e3f4b";
 import { lessonOutline, icon } from "./study-tools.js?v=d1044e3f4b";
 import { lessonStep, pinLesson, moveLesson, visitState } from "../core/navigation.js?v=d1044e3f4b";
@@ -7,10 +9,9 @@ import { taskKeys } from "../core/acs-index.js?v=d1044e3f4b";
 import { book as checklists } from "../../data/checklists/catalog.js?v=d1044e3f4b";
 import { ACS_TASKS } from "../../data/acs.js?v=d1044e3f4b";
 import { debrief, noteField } from "./notebook.js?v=d1044e3f4b";
-import { PATH } from "../../data/path.js?v=d1044e3f4b";
 import { studyInfo } from "./studyhelp.js?v=d1044e3f4b";
 import { lessons as labLessons, phases } from "../core/circuit.js?v=d1044e3f4b";
-import { h, esc, pct, reviewTime } from "../core/util.js?v=d1044e3f4b";
+import { h, esc, pct, reviewTime, today } from "../core/util.js?v=d1044e3f4b";
 import { S, save, lessonState } from "../core/store.js?v=d1044e3f4b";
 import { LESSONS } from "../../data/catalog.js?v=d1044e3f4b";
 import { LESSON_INFO } from "../../data/references.js?v=d1044e3f4b";
@@ -207,7 +208,7 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter}
     const spec = specs[selected];
     specs[selected] = { ...spec, opts: { ...spec.opts, initial: exampleIndex } };
   }
-  if (specs.length === 1) return void mountViz(el, specs[0]);
+  if (specs.length === 1) return mountViz(el, specs[0]);
   const group = h("div", { class:"switch-lesson-view", role:"group", "aria-label":"Choose illustration" });
   const panes = specs.map(() => h("div", { class:"lesson-pane" }));
   const choose = index => {
@@ -237,6 +238,16 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter}
     specs = specs.map(spec => ({...spec, opts:{...spec.opts, conditions}}));
     el.addEventListener("lesson-pane",()=>{
       if (!panes[1].hidden) conditions.render?.();
+    });
+  }
+  if (key === "gl14/plan" && !teaching) {
+    // Carry the log's current leg and winds into Fuel. Only plain inputs
+    // survive a detour to a source. The listener belongs to this page.
+    const {draft,initial}=specs[0].opts;
+    const logLink={leg:initial?.leg??0,...draft?.route};
+    specs=specs.map(spec=>({...spec,opts:{...spec.opts,logLink}}));
+    el.addEventListener("lesson-pane",()=>{
+      if (!panes[1].hidden) logLink.refresh?.();
     });
   }
   if (key === "gl11/inop") {
@@ -282,7 +293,7 @@ const written = new Map(["bstart","start","taxi","runup","preland","secure","efr
   .map(id=>[checklists[id].lesson,["/"+id,checklists[id].title+" checklist"]]));
 for(const key of ["em1/to","em2/eng"])written.set(key,["/emergencies","Emergency checklists"]);
 written.set("mn1/chk",["","172S checklists"]);
-export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, reasons = []) {
+export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, reasons = [], activity) {
   const key = lesson + "/" + S0.id;
   const intro = S0.first;
   const full = prose(S0.body);
@@ -352,38 +363,44 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, re
     sec.append(k);
   }
   terms(sec);
-  if (onRamp) sec.append(h("div", {class:"cockpit-trip"},
+  // Keep side trips together and out of the path to the next page.
+  const extras = h("details", {class:"lesson-extras"}, h("summary", {}, "Explore beyond this lesson"));
+  if (activity) extras.append(h("a", {class:"course-practice",href:activity.href},
+    h("span", {class:"label"},activity.type), h("strong", {}, activity.title+"\u00a0→")));
+  if (onRamp) extras.append(h("div", {class:"cockpit-trip"},
     h("a", {class:"flight-link", href:"#/flight/cockpit"}, "Explore the cockpit →"),
     h("small", {}, "Optional · Your place is saved")));
   if(written.has(key)){
     const [path,title]=written.get(key);
-    sec.append(h("div",{class:"cockpit-trip"},
-      h("a",{class:"flight-link",href:"#/procedures"+path},title+" →"),
+    extras.append(h("div",{class:"cockpit-trip"},
+      h("a",{class:"flight-link",href:"#/procedures"+path},title+"\u00a0→"),
       h("small",{},"Optional · Your place is saved")));
   }
   const phase = labLessons.indexOf(key);
-  if (phase >= 0) sec.append(h("a", { class:"flight-link", href:"#/flight/" + phase }, "Flight Lab · " + phases[phase] + " decision →"));
+  if (phase >= 0) extras.append(h("a", { class:"flight-link", href:"#/flight/" + phase }, "Flight Lab · " + phases[phase] + " decision →"));
   const fl = lesson && figLinks(lesson, S0.id);
-  if (fl) sec.append(fl);
+  if (fl) extras.append(fl);
   const al = lesson && accLinks(lesson, S0.id);
-  if (al) sec.append(al);
+  if (al) extras.append(al);
+  if (extras.childElementCount > 1) sec.append(extras);
 }
 // Fetch the reading before unmounting the previous view. A failed import
 // goes through the same recovery path as a failed route module.
-export async function prepareLesson(id, step, example, view, focus) {
+export async function prepareLesson(id, step, example, view, focus, task) {
   if (!LESSONS[id]) return host => host.append(h("h2", {}, "Lesson not found."));
-  const [text, {PROMPTS}, guide, {ANSWERS}] = await Promise.all([
+  const [text, {PROMPTS}, guide, {ANSWERS}, tasks] = await Promise.all([
     loadLesson(id,focus),
     import("../../data/lesson-prompts.js?v=d1044e3f4b"),
     import("../../data/activities.js?v=d1044e3f4b"),
-    import("../../data/lesson-answers.js?v=d1044e3f4b")
+    import("../../data/lesson-answers.js?v=d1044e3f4b"),
+    task ? import("../core/task-study.js?v=d1044e3f4b") : null
   ]);
   return host => {
     const p = h("div", {class:"page reader"});
     host.append(p);
     const index = step != null && /^\d+$/.test(step) ? +step : step;
     const target={exampleIndex:example ? Number(example)-1 : null, pane:view ? Number(view)-1 : null, focus};
-    return build(p, text, id, index, target, PROMPTS, guide, ANSWERS);
+    return build(p, text, id, index, target, PROMPTS, guide, ANSWERS, tasks?.taskPage(task,id+"/"+step));
   };
 }
 // Old links and saved places: a number is a page index (one past the pages = briefing card if any, else the end of the
@@ -392,7 +409,17 @@ function resolve(steps, sections, hasPrep, v) { const at = (key) => steps.findIn
   if (typeof v === "number") return v < sections.length ? at(String(v)) : hasPrep && v === sections.length ? at("brief") : at("wrap");
   if (typeof v === "string") { const k = sections.findIndex((s) => s.id === v); if (k >= 0) return at(String(k)); if (v === "check" || v === "checkyourself") return at("wrap"); const i = at(v); return i >= 0 ? i : /^check\d+$/.test(v) ? at("wrap") : null; }
   return null; }
-function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}}, answers) {
+function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}}, answers, focused) {
+  function sessionLink(step, finished=false) {
+    const saved = S().studySession;
+    if (saved?.day!==today() || !Array.isArray(saved.stops)) return null;
+    const end = step.pages?.at(-1);
+    const stop = saved.stops.find(s=>s?.lid===id && s.end===end);
+    if (!stop) return null;
+    const last = stop===saved.stops.at(-1);
+    return h("a", {class:finished ? "btn"+(last?" pri arrow":" ghost") : "session-return", href:"#/session"},
+      finished && last ? "Finish with a recap" : "Today’s study session");
+  }
   const ls = lessonState(id); ls.visited = Date.now(); ls.total = L.sections.length;
   const sections = L.sections.slice(); const hasPrep = !!L.prep; const steps = plan(id, sections, hasPrep);
   let cur = resolve(steps, sections, hasPrep, secIdx ?? lessonStep());
@@ -408,7 +435,6 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
   top.title = `${L.stage === 4 ? "Review" : "Stage " + (L.stage || 1)} · ${KIND[L.kind] || ""}`;
   const terms = id === "vs1" ? () => {} : autoTerms;
   p.append(top);
-  const path = PATH[id];
   // Included units: a collapsed list on the first page and the wrap-up only, so it never pushes every page's content down.
   let inc = null; if (L.includes) { inc = h("details", { class: "mt units-inc" }); inc.innerHTML = `<summary class="list-head mt2"><span class="label"><span class="intro">This lesson includes </span>${L.includes.length} units ▾</span><span class="label">Readiness</span></summary>${L.includes.map((u) => { const U = LESSONS[u]; const s = stats(wrapPool(u, pagesOf(u), !U.includes)); return `<a class="row" href="#/lesson/${u}"><span class="code">${U.code}</span><span><div class="t">${esc(U.title)}</div><div class="s">${esc(U.short || "")}</div></span><span><div class="meter"><i style="width:${s.readiness * 100}%"></i></div></span></a>`; }).join("")}`; }
   // One progress header: thin bar, "12 / 28 | page title", and a list of every page, quick check and the wrap-up (with the readiness and references).
@@ -423,10 +449,10 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
   function mark() { const nPages = sections.length; const s0 = steps[cur]; const nRead = sections.filter((x) => ls.read.includes(x.id)).length;
     const pos = s0.kind === "sec" ? s0.si + 1 : s0.kind === "cp" ? s0.to + 1 : s0.kind === "wrap" ? nRead : nPages;
     const title = s0.kind === "sec" ? sections[s0.si].title : s0.label;
-    const topic = s0.kind === "sec" && (path.blocks?.[s0.block]?.[2] || KIND[L.kind]);
+    const topic = s0.kind === "sec" && (s0.title || KIND[L.kind]);
     const rows = steps.map((s, i) => { const on = i === cur;
       if (s.kind === "sec") { const S0 = sections[s.si]; const read = ls.read.includes(S0.id); const bl = pageBlind(id, S0.id);
-        const group = steps[i-1]?.block !== s.block && path.blocks?.[s.block]?.[2];
+        const group = steps[i-1]?.block !== s.block && s.title && `${s.title} · ~${s.minutes} min`;
         return { i, on, group, unread: !read, cls: read && !on ? "done" : "", ic: read && !on ? "✓" : String(s.si + 1).padStart(2, "0"), t: S0.title || S0.label, tag: bl ? "Blind spot" : "", st: on ? "Now" : read ? "Read" : "" }; }
       const c = s.kind === "cp" ? cpState(id, s.key) : null; const done = (s.kind === "cp" && !!c) || (s.kind === "wrap" && !!ls.fin && nRead === nPages);
       const st = s.kind === "cp" ? (c ? (c.skip ? "Skipped" : `${c.ok} of ${c.n} right`) : `${s.size} question${s.size === 1 ? "" : "s"}`) : s.kind === "wrap" ? kcLine() : "";
@@ -476,9 +502,9 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
       const reasons=pageCases(L,spec,target);
       const selected=reasons[target?.pane];
       const focus=selected?.letter ? selected.cue[0] : selected?.focus || (/^[A-G]$/.test(target?.focus)?target.focus:null);
-      renderPage(sec, spec, terms, id, {...target,focus,letter:selected?.letter}, reasons);
-      sec.classList.toggle("lead", !!(spec.viz && [].concat(spec.viz)[0].before));
       const key = id + "/" + spec.id;
+      renderPage(sec, spec, terms, id, {...target,focus,letter:selected?.letter}, reasons, practiceLink(key));
+      sec.classList.toggle("lead", !!(spec.viz && [].concat(spec.viz)[0].before));
       sec.dataset.readingPage = key;
       study = studyPage(sec, {key, spec, reasons, cue:prompts[key], answer:answers[key], actions:ACTIVITIES[key], opener:OPENERS[key], progress:prog});
     }
@@ -499,7 +525,8 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
     // Following a reference, peeking at Contents or backing up is not completion.
     const pageId = s.kind === "sec" ? sections[s.si].id : null;
     const finishPage = pageId && !ls.read.includes(pageId);
-    const nx = cell("next", finishPage ? "Finish page →" : last ? "Done →" : "Next →",
+    const task = focused && pageId===secIdx && location.hash.includes("/task/") ? focused : null;
+    const nx = task ? cell("next",finishPage ? "Finish page →" : "Continue →", task.next) : cell("next", finishPage ? "Finish page →" : last ? "Done →" : "Next →",
       last ? "Back to course" : stepTitle(steps[cur+1]));
     nx.onclick = () => {
       if (!nx.isConnected || steps[cur] !== s) return;
@@ -507,15 +534,28 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
         ls.read.push(pageId);
         if (last) save(true);
       }
+      if (task) return task.advance();
       if (last) backTo();
       else go(cur + 1,"next");
     };
     if (!body.querySelector(".quiz")) {
-      nav.append(prev, nx);
+      if (task) {
+        const session = cell("prev","← Session · "+task.position,task.title);
+        session.onclick=()=>{location.hash=task.home;};
+        nav.append(session,nx);
+      } else nav.append(prev,nx);
       // Keep the onward step next to the reading. References and optional
       // side trips are still available after it.
       const end = sec.querySelector(":scope > .study-ask") || sec.querySelector(":scope > .study-flow");
       if (end) end.after(nav); else body.append(nav);
+      if (pageId) relatedQuestions(id+"/"+pageId, nav, study.point);
+      const sessionBack = !task && pageId && sessionLink(s);
+      if (sessionBack) nav.after(sessionBack);
+      if (!task && s.kind === "sec" && s.title) {
+        const count = s.to - s.si;
+        const label = count === 0 ? "Next" : count === 1 ? "1 more page" : count+" more pages";
+        nav.before(h("p", {class:"section-pace"}, label+" · "+s.questions+(s.questions===1?" question":" questions")+" at this stop"));
+      }
     }
   }
   // Hide the pager while questions are on screen; the session's own buttons lead on.
@@ -565,7 +605,15 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
     startB.onclick = withQuiz(({session}) => { const box = startSession(sec);
       sess = session(box, { ...trackCheck(id, s, ids, resume), queue: ids, mode: "learn", title: `${L.code} · Quick Check ${s.n}`, label: `${L.code} · Quick Check ${s.n}`, inLesson: true, doneLabel: "Quick Check done", onExit: () => go(cur + 1,"next"),
         endButtons: ({ correct, total }) => { if (total) cpMark(id, s.key, { done: 1, ok: correct, n: total }); mark(); const nx = steps[cur + 1]; const b = h("div", { class: "btns mt2 next-btns" });
-          const c = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, `Continue · ${stepTitle(nx)}`); c.onclick = () => go(cur + 1,"next"); b.append(c); return b; } }); });
+          const link = sessionLink(s,true);
+          const last = link?.classList.contains("pri");
+          const c = h("button", { class: "btn " + (last ? "ghost" : "pri arrow"), type: "button", "data-primary": !last }, "Continue · "+stepTitle(nx));
+          c.onclick = () => go(cur + 1,"next");
+          if (last) { link.dataset.primary=""; b.append(link,c); }
+          else { b.append(c); if(link) b.append(link); }
+          return b;
+        } });
+    });
     const bt = h("div", {class:"btns mt cp-btns"});
     if (ids.length) {
       bt.append(startB,skipBtn(() => { cpMark(id, s.key, {skip:1}); go(cur + 1,"next"); }));
@@ -578,6 +626,8 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
     if (ids.length || missing < 0)
       bt.append(h("button",{type:"button",class:"btn ghost",onclick:()=>go(cur-1,"previous")}, "Previous page"));
     intro.append(bt,pageList);
+    const link = sessionLink(s);
+    if (link) intro.append(link);
   }
   function kcLine() {
     return id === "gl19" ? "" : ls.fin && lessonDone(id) ? "Visited" : "Optional";
@@ -616,7 +666,7 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
       }
       const extra = h("details", { class: "check-pages kc-detail" }, h("summary", {}, "More practice and progress"));
       const st = stats(bank);
-      extra.insertAdjacentHTML("beforeend", `<p class="kc-stat"><span>Full practice bank · <b>${st.seen} of ${st.total}</b> tried</span> <span><b>${st.known}</b> known for sure</span> <span>Readiness <b>${pct(st.readiness)}</b>${lessonInfo(st)}</span></p>`);
+      extra.insertAdjacentHTML("beforeend", `<p class="kc-stat"><span>Full practice bank · <b>${st.seen} of ${st.total}</b> tried</span> <span><b>${st.known}</b> correct and certain</span> <span>Readiness <b>${pct(st.readiness)}</b>${lessonInfo(st)}</span></p>`);
       const ordered = allLabel(reached, seen.size ? 0 : ids.length);
       if (ordered) extra.append(h("button", { class: "btn", type: "button", onclick: withQuiz(({practiceSet}) => {
         sess?.destroy?.();
@@ -625,8 +675,8 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
         sess = practiceSet(box, { ids: bank, key: id, all: true, title: L.code, label: L.code, onExit: backTo, inLesson: true });
       })}, ordered));
       if (["gl6", "fl7", "gl12", "gl18"].includes(id)) extra.append(h("a", { href: "#/sim" }, "Timed practice →"));
-      const flight = id === "rc1" ? "sqf-pattern-first" : /airspace/i.test(L.title) ? "municipal-arrival" : /airport operations|runway incursion/i.test(L.title) ? "sqr-holdshort-hs1" : /traffic pattern/i.test(L.title) ? "sqf-inbound" : null;
-      if (flight) extra.append(h("a", { href: "./radio/?flight=" + flight }, "Practice on the radio →"));
+      const activity = practiceLink(({rc1:"rc1/call",gl10:"gl10/classes",gl4:"gl4/entry",ap3:"ap3/hold",ap7:"ap7/ctaf"})[id]);
+      if (activity) extra.append(h("a", { href:activity.href }, "Practice on the radio →"));
       el.append(extra);
       const saved = savedPages().filter(p=>p.key.startsWith(id+"/"));
       const notes = h("details",{class:"check-pages", open:!!S().questionsForCFI?.[id]},
@@ -664,6 +714,8 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
           done();
           const nx = pickDrill(bank, KC_SET, seen);
           const buttons = h("div", { class: "btns mt2 next-btns" }, forward(true));
+          const link = sessionLink(stop,true);
+          if(link) buttons.append(link);
           if (nx.length) buttons.append(h("button", { class: "btn", type: "button", id: "kc-more", onclick: () => {
             sess?.destroy?.(); runKC(session, box, nx); box.scrollIntoView({block:"start"});
           }}, `Practice ${nx.length} more`));

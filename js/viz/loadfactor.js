@@ -27,7 +27,43 @@ export function turnLoad(bank, flaps, hold, cg="aft") {
 const X=b=>41+b*3.78, Y=n=>244-n*12;
 const trace=poly(Array.from({length:81},(_,i)=>[X(i),Y(level(i))]));
 const terrain=ridges(132,25)+line(0,109,360,109,muted,1,"5 4");
-function forces(bank,{n,vertical,over,kias}) {
+// Compare both CG limits in the one flap row where the handbook values
+// differ. Between printed banks, only estimate calibrated speed.
+function stallPanel(bank,flaps,hold,aft) {
+  if (hold && bank>60) return {
+    art:label(341,111,"Table ends",dim,"end",14)+label(341,145,"at 60°",aft.over?red:ink,"end",16),
+    heading:aft.over?"Above the load limit":"Beyond the stall table",
+    description:aft.over?"Above the load limit.":"No handbook stall speed above 60° of bank.",
+    note:"The handbook table ends at 60°. Reduce bank to compare flap settings. Check maneuver and load limits in the airplane’s handbook."
+  };
+  const forward=flaps==="10"?turnLoad(bank,flaps,hold,"forward"):null;
+  const printed=aft.kias!=null;
+  const speed=row=>row.kias??Math.round(row.kcas);
+  const units=printed?"KIAS":"KCAS";
+  const title=label(341,111,printed?"Stall · KIAS":"Est. KCAS",dim,"end",14);
+  const art=forward?
+    label(245,132,"Aft CG",dim,"start",14)+label(341,132,speed(aft),ink,"end",17)+
+    label(245,154,"Fwd CG",dim,"start",14)+label(341,154,speed(forward),ink,"end",17):
+    label(341,145,speed(aft),ink,"end",21);
+  const unitsSpoken=printed?"knots indicated":"knots calibrated";
+  const source=printed?(hold?"POH at "+bank+"°":"POH at 1 G"):"Estimated stall speed";
+  const contrast=forward?
+    "At 10° flaps, the forward CG limit gives a higher stall speed at the same load.":
+    "The rounded values match at both CG limits. Select 10° flaps to compare them.";
+  const calibration=forward?
+    Math.round(aft.kcas)+" KCAS aft and "+Math.round(forward.kcas)+" KCAS forward.":
+    Math.round(aft.kcas)+" KCAS.";
+  return {
+    art:title+art,
+    heading:forward?
+      `${printed?"":"Estimated · "}Aft CG ${speed(aft)} ${units} · Forward CG ${speed(forward)} ${units}`:
+      `${source} · ${speed(aft)} ${units}`,
+    description:(printed?"Handbook stall speed ":"Estimated stall speed ")+speed(aft)+" "+unitsSpoken+
+      (forward?" at the aft CG limit and "+speed(forward)+" "+unitsSpoken+" at the forward CG limit.":" at both CG limits."),
+    note:contrast+" "+(printed?"Figure 5-3 gives "+calibration:"Choose a preset bank for the handbook’s indicated speed.")
+  };
+}
+function forces(bank,{n,vertical,over},panel) {
   const x=100, y=87, scale=Math.min(56,122/n), top=y-scale*vertical, right=x+scale*n*Math.sin(rad(bank));
   const lift=over?red:gold;
   return terrain+
@@ -40,13 +76,12 @@ function forces(bank,{n,vertical,over,kias}) {
     label(14,21,"Lift",lift,"start",15)+
     label(14,158,"Weight",blue,"start",15)+
     box(234,8,118,151,shadow,edge,7)+
-    label(341,25,"Load factor",dim,"end",14)+
-    label(341,48,n.toFixed(2)+" G",lift,"end",18)+
-    label(341,70,"Lift up",dim,"end",14)+
-    label(341,93,Math.round(vertical*100)+"% of W",blue,"end",18)+
-    line(246,101,340,101,fine)+
-    label(341,118,kias==null?"Stall speed":"Stall · KIAS",dim,"end",14)+
-    label(341,145,over?"—":kias??("× "+Math.sqrt(n).toFixed(2)),over?red:ink,"end",18);
+    label(341,24,"Load factor",dim,"end",14)+
+    label(341,46,n.toFixed(2)+" G",lift,"end",18)+
+    label(341,66,"Lift up",dim,"end",14)+
+    label(341,88,Math.round(vertical*100)+"% of W",blue,"end",18)+
+    line(246,95,340,95,fine)+
+    panel.art;
 }
 function graph(bank,{n,limit,over},hold) {
   const active=over?red:gold;
@@ -66,33 +101,35 @@ export function mount(host,{initial}={}) {
   const F=frame(host,{heading:true,cls:"load-factors",corners:{tl:"Bank and lift",tr:"172S · POH 5"}});
   F.stage.style.aspectRatio="360 / 270";
   const svg=s("svg",{viewBox:"0 0 360 270",class:"full",role:"img"},F.stage);
-  let bank=initial?.bank??45, flaps="up", hold=true, cg="aft";
+  let bank=initial?.bank??45, flaps="up", hold=true;
   const angle=slider(F.ctrl,{label:"Bank angle",min:0,max:80,step:1,value:bank,fmt:v=>v+"°",
     oninput:v=>{bank=v;presets.set(String(v));draw();}});
   const presets=chips(F.ctrl,[["0","0°"],["30","30°"],["45","45°"],["60","60°"]],String(bank),
     v=>angle.set(+v),{label:"Tabulated banks"});
   chips(F.ctrl,[["level","Hold altitude"],["unload","Ease to 1 G"]],"level",
     v=>{hold=v==="level";draw();},{label:"Pilot response"});
-  chips(F.ctrl,[["up","Flaps up"],["10","10°"],["full","30°"]],flaps,v=>{flaps=v==="full"?"30":v;draw();},{label:"Flaps"});
-  chips(F.ctrl,[["aft","Aft CG"],["forward","Forward CG"]],cg,v=>{cg=v;draw();},{label:"Center of gravity limit"});
+  const flapSetting=chips(F.ctrl,[["up","Flaps up"],["10","10°"],["full","30°"]],flaps,v=>{flaps=v==="full"?"30":v;draw();},{label:"Flaps"});
   const headline=h("h3"), reason=h("p"), note=h("p",{class:"assumptions"});
   F.explainEl.style.display="block";
   F.explainEl.append(h("div",{"aria-live":"polite","aria-atomic":"true"},headline,reason),note);
   function draw() {
-    const data=turnLoad(bank,flaps,hold,cg);
-    const {n,vertical,kcas,kias,over,limit}=data, up=Math.round(vertical*100);
-    svg.innerHTML=forces(bank,data)+graph(bank,data,hold);
-    const table=kias!=null?(hold?"POH at "+bank+"°":"POH at 1 G")+" · "+kias+" KIAS":"Stall speed · × "+Math.sqrt(n).toFixed(2);
-    headline.textContent=over?"Above the load limit":table;
+    const data=turnLoad(bank,flaps,hold);
+    const {n,vertical,over,limit}=data, up=Math.round(vertical*100);
+    const panel=stallPanel(bank,flaps,hold,data);
+    const gain=100*(Math.sqrt(n)-1);
+    flapSetting.enable(hold&&bank>60?[]:["up","10","full"]);
+    svg.innerHTML=forces(bank,data,panel)+graph(bank,data,hold);
+    headline.textContent=panel.heading;
     reason.textContent=over?
       `At ${bank}°, holding altitude takes ${n.toFixed(2)} G. That exceeds the +${limit.toFixed(1)} G limit here. The upper curve shows the demand, even when the airplane cannot safely meet it.`:
-      bank===0?"With wings level, all the lift acts upward. Set 60° and compare the two ways of handling the same bank.":
-      hold?`The upward component equals ${Math.round(100/n)}% of total lift. Holding altitude takes ${n.toFixed(2)} G, so stall speed rises by a factor of √${n.toFixed(2)}.`:
+      bank===0?(hold?
+        "With wings level, holding altitude takes 1 G. Set 60° and watch how much lift it takes to stay level.":
+        "Already at 1 G. With wings level, the two choices give the same result. Set 60° to see how much lift still points up."):
+      hold&&bank>60?`Holding altitude at ${bank}° would take ${n.toFixed(2)} G. The graph shows how quickly the demand rises as the lift tilts toward the horizon.`:
+      hold?`${Math.round(100/n)}% of lift points up. Holding altitude takes ${n.toFixed(2)} G. Calibrated stall speed rises with the square root of that load factor, ${gain<1?"less than 1":"about "+Math.round(gain)}% above wings level.`:
       `At 1 G, the upward part of lift supports ${up}% of the weight. The airplane starts accelerating downward. The curved line shows the load it would take to stay level.`;
-    note.textContent=`Power off · 2,550 lb · ${cg} CG limit. W = weight. `+
-      (over||bank>60?"The graph shows load demand only. Check maneuver and load limits in the airplane’s handbook.":
-        `About ${Math.round(kcas)} knots calibrated at this load. ${kias==null?"Choose a preset bank for the handbook’s indicated speed.":flaps==="10"?"Compare the indicated speeds for the two CG limits at this flap setting.":"Figure 5-3 gives the same rounded speeds at both CG limits here. Try 10° flaps."}`);
-    svg.setAttribute("aria-label",`${bank}° bank. ${cg} CG. ${n.toFixed(2)} G. Vertical lift ${up}% of weight. ${over?"Above the load limit.":kias!=null?"Handbook stall speed "+kias+" knots indicated.":"Stall speed times "+Math.sqrt(n).toFixed(2)+"."}`);
+    note.textContent="Power off · 2,550 lb · W = weight. "+panel.note;
+    svg.setAttribute("aria-label",`${bank}° bank. Flaps ${flaps==="up"?"up":flaps+"°"}. ${n.toFixed(2)} G. Vertical lift ${up}% of weight. ${panel.description}`);
   }
   draw();
   return F;

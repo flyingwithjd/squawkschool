@@ -113,9 +113,11 @@ function fallback(hash) {
   if (["lesson","teach","module","notebook","coverage"].includes(section)) return "#/course";
   if (["acs","procedures","accidents","glossary","guide","figures"].includes(section) && sub) return "#/" + section;
   if (["drill","blindspots"].includes(section)) return "#/map";
+  if (section === "session" && sub?.startsWith("PA.")) return detail ? "#/session/"+sub : "#/acs/"+sub;
+  if (section === "session" && sub) return "#/session";
   if (section === "practice") return "#/review";
   if (section === "check" || section === "ktest" || section === "sim" && sub) return "#/sim";
-  if (["course","flight","review","map","tools","today","scenario"].includes(section)) return "#/";
+  if (["course","flight","review","map","tools","today","scenario","session"].includes(section)) return "#/";
   return "#/tools";
 }
 export function previousPage() { return current?.from || ""; }
@@ -130,7 +132,7 @@ export function goBack() {
 // A bare lesson URL can mean any saved page. Describe the actual entry
 // we're returning to, even after a jump from Contents or a named link.
 const destinations = {
-  course:"Course", teach:"Teaching view", flight:"Flight Lab", map:"Blind spots", tools:"Tools", review:"Review",
+  session:"Session", course:"Course", teach:"Teaching view", flight:"Flight Lab", map:"Blind spots", tools:"Tools", review:"Review",
   guide:"Guide", glossary:"Glossary", notebook:"Notes", figures:"Figures", procedures:"Checklists",
   accidents:"Cases", acs:"ACS", practice:"Practice", today:"Today", drill:"Practice",
   blindspots:"Blind spots", ktest:"Test", check:"Practice", sim:"Practice", module:"Module",

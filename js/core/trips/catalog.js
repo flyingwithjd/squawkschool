@@ -12,7 +12,8 @@ const rows = [
   ["panel","navigation","Stuck at thirty-five","The airplane climbs. Two altitude displays stay put. Which indications can you trust?","Systems & control","static"],
   ["night","weather","Lights across the lake","A sloping shoreline, a dark approach and a passenger with a deadline.","Night & illusions","horizon"],
   ["forecast","weather","A thin layer of ice","Use cloud bases, pilot reports and a freezing level to decide when to stay put.","Weather & icing","freezing"],
-  ["modes","ground","Where’s the turn?","An amended route, a busy frequency and an autopilot that keeps flying straight.","Automation & workload","modes"]
+  ["modes","ground","Where’s the turn?","An amended route, a busy frequency and an autopilot that keeps flying straight.","Automation & workload","modes"],
+  ["capstone","continuity","One flight, start to finish","Carry your load, departure time and fuel plan through two radio calls and a change in weather.","Course flight","fuel"]
 ];
 export const trips=rows.map(([id,group,title,summary,topic,practice],n)=>({id,group,title,summary,topic,practice,n:n+1}));
 export const tripInfo=id=>trips.find(t=>t.id===id);

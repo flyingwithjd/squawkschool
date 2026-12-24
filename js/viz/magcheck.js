@@ -272,7 +272,7 @@ export function mount(host, {draft = {}} = {}) {
     }
     if(pos==="BOTH"){
       const next = log.R===undefined ? "Select R and watch the left leads." : log.L===undefined ? "Select L, then return to BOTH." : "";
-      const label = fault==="dead" ? "Only right is firing" : "BOTH selected";
+      const label = fault==="dead" ? "Only right is firing" : Fa.name+" · BOTH selected";
       if(next && [log.R,log.L].some(v=>v===0||v>150)){
         F.caption(label,"Abnormal check. Stop here and resolve the fault before flight.");
         return;

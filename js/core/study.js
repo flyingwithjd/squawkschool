@@ -30,10 +30,7 @@ export function editPage(key, change) {
 
 // Session notes and work for next time are independent of reading and
 // assessment data. A completed task never grants credit or changes a review.
-export function today() {
-  const d = new Date(), pad = n => String(n).padStart(2,"0");
-  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
-}
+export { today } from "./util.js?v=d1044e3f4b";
 export function entryTarget(key) {
   if (!key || typeof key !== "string") return;
   if (key.includes("/")) return pageInfo(key);

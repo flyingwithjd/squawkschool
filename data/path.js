@@ -2,12 +2,12 @@
 // never a clock or a log of instruction. Timed checks and extra practice
 // have their own queues. Editing the path does not renumber teaching pages.
 export const PATH = {
-  gl1: { minutes: 50, count: 12, blocks: [["c172", 3, "Find your airplane"], ["aero", 3, "Predict what moves"], ["ground", 3, "Spot a discrepancy"], ["*", 3, "Make the call"]] },
+  gl1: { minutes: 50, count: 12, blocks: [["c172", 3, "Find your airplane"], ["aero", 3, "Predict what moves"], ["build", 1, "Look inside the airframe"], ["ground", 2, "Spot a discrepancy"], ["papers", 1, "Prepare to depart"], ["*", 2, "Make the call"]] },
   fw1: { minutes: 10, count: 4 },
   fl1: { minutes: 15, count: 4 },
-  gl2: { minutes: 65, count: 15, blocks: [["secctl", 3, "Trace the controls"], ["refuel", 4, "Follow the power and fuel"], ["icing", 4, "Cross-check the indications"], ["*", 4, "Check the equipment and limits"]] },
+  gl2: { minutes: 65, count: 15, blocks: [["secctl", 3, "Trace the controls"], ["starting", 1, "Get the engine running"], ["oilcool", 2, "Keep it running smoothly"], ["refuel", 2, "Follow the propeller and fuel"], ["gyro", 3, "Cross-check the instruments"], ["icing", 1, "Check the airframe"], ["other", 1, "Know the equipment"], ["*", 2, "Check the limits"]] },
   vs1: { minutes: 15, count: 5 },
-  gl3: { minutes: 40, count: 9, blocks: [["newton", 3, "Predict the forces"], ["load", 3, "Follow a turn"], ["*", 3, "Explain what changed"]] },
+  gl3: { minutes: 40, count: 9, blocks: [["newton", 3, "Predict the forces"], ["load", 3, "Follow a turn"], ["plan", 2, "Explore stability"], ["*", 1, "Explain what changed"]] },
   fl2: { minutes: 15, count: 5 },
   fl3: { minutes: 15, count: 6 },
   gl4: { minutes: 35, count: 4, blocks: [["row", 2, "Join the traffic flow"], ["*", 2, "Work the airport"]] },
@@ -56,6 +56,13 @@ export const PATH = {
   gl19: { minutes: 25, count: 0 },
 };
 
+// Earlier in-flight checkpoints keep their original question groups.
+export const PRIOR_BLOCKS = {
+  gl1: [["c172", 3, "Find your airplane"], ["aero", 3, "Predict what moves"], ["ground", 3, "Spot a discrepancy"], ["*", 3, "Make the call"]],
+  gl2: [["secctl", 3, "Trace the controls"], ["refuel", 4, "Follow the power and fuel"], ["icing", 4, "Cross-check the indications"], ["*", 4, "Check the equipment and limits"]],
+  gl3: [["newton", 3, "Predict the forces"], ["load", 3, "Follow a turn"], ["*", 3, "Explain what changed"]],
+};
+
 // A first trip through the guided checks. Include each of the 21 figures
 // where the skill is taught. Students can skip ahead or arrive with review
 // history. The scheduler still handles those cases, the saved attempt,
@@ -64,22 +71,29 @@ export const FIRST_LOOK = {
   gl1: {
     check1: ["gl1-02", "gl1t-01", "gl1-16"],
     check2: ["gl1-21", "gl1-22", "gl1x-19"],
-    check3: ["gl1x-61", "gl1x-13", "gl1c-15"],
-    wrap: ["gl1t-04", "gl1t-05", "gl1x-69"]
+    check3: ["gl1x-61"],
+    check4: ["gl1x-13", "gl1c-15"],
+    check5: ["gl1x-69"],
+    wrap: ["gl1t-04", "gl1t-05"]
   },
   fw1: { wrap: ["fw1m-01", "fw1-01", "fw1-02", "fw1-14"] },
   fl1: { wrap: ["fl1-01", "fl1-14", "fl1-05", "fl1-10"] },
   gl2: {
     check1: ["gl2-01", "gl2-05", "gl2c-02"],
-    check2: ["gl2-10", "gl2-13", "gl2-16", "gl2x-01"],
-    check3: ["gl2-19", "gl2-22", "gl2-26", "gl2c-123"],
-    wrap: ["gl2-29", "gl2c-109", "gl2c-05", "gl2-14"]
+    check2: ["gl2-10"],
+    check3: ["gl2-14", "gl2-13"],
+    check4: ["gl2x-01", "gl2-16"],
+    check5: ["gl2-19", "gl2-22", "gl2-26"],
+    check6: ["gl2c-123"],
+    check7: ["gl2c-05"],
+    wrap: ["gl2-29", "gl2c-109"]
   },
   vs1: { wrap: ["vs1-09", "vs1-03", "vs1-12", "vs1-19", "vs1-17"] },
   gl3: {
     check1: ["gl3-01", "gl3-04", "gl3x-05"],
     check2: ["gl3-08", "gl3-14", "gl3x-08"],
-    wrap: ["gl3-18", "gl3-23", "gl3-27"]
+    check3: ["gl3-18", "gl3-23"],
+    wrap: ["gl3-27"]
   },
   fl2: { wrap: ["fl2-04", "fl2-03", "fl2-05", "fl2-06", "fl2-10"] },
   fl3: { wrap: ["fl3-01", "fl3-05", "fl3-07", "fl3-09", "fl3-13", "fl3-14"] },

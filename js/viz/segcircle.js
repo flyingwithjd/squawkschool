@@ -7,7 +7,7 @@
 import { paintNumber } from "./number-paint.js?v=d1044e3f4b";
 import { path,box,group,line,dot,many } from "./plot.js?v=d1044e3f4b";
 // Runway choice has a dead band: within 5 deg of a direct crosswind the shown runway is kept (no flip-flop at 360/180).
-import { frame, chips, slider, svg, loop, ACC, FAINT, FAINT2, INK } from "./base.js?v=d1044e3f4b";
+import { frame, chips, slider, svg, defUrl, loop, ACC, FAINT, FAINT2, INK } from "./base.js?v=d1044e3f4b";
 import { h, s, reduced } from "../core/util.js?v=d1044e3f4b";
 import { T,topPlane } from "./shapes.js?v=d1044e3f4b";
 const D2R = Math.PI / 180, BAND = 5;
@@ -121,7 +121,7 @@ export function mount(host, opts = {}) {
       path("M-38 32L-16 0L52 0Z",INK,2,"#804e28")+path("M-38 -32L-16 0L-38 32Z",INK,2,"#593f2c");
     E.tetT = T(root, 0, 0, "Landing", { anchor: "middle", size: L.lab, op: 0.88 });
     // north arrow
-    const nx = L.W - 50, ny = L.H - 60; s("line", { x1: nx, y1: ny + 30, x2: nx, y2: ny - 26, stroke: INK, "stroke-opacity": 0.5, "stroke-width": 3, "marker-end": "url(#ahw)" }, root); T(root, nx - 22, ny + 12, "N", { anchor: "end", size: L.lab, op: 0.5 });
+    const nx = L.W - 50, ny = L.H - 60; s("line", { x1: nx, y1: ny + 30, x2: nx, y2: ny - 26, stroke: INK, "stroke-opacity": 0.5, "stroke-width": 3, "marker-end": defUrl(root,"ahw") }, root); T(root, nx - 22, ny + 12, "N", { anchor: "end", size: L.lab, op: 0.5 });
     E.path = null; E.legNow = "";
   }
   // closed pattern for the active runway: final -> runway -> upwind -> crosswind -> downwind -> base, rounded corners
@@ -171,7 +171,7 @@ export function mount(host, opts = {}) {
     F.root.dataset.rw = use; F.root.dataset.state = st.state; F.root.dataset.hd = st.hd; F.root.dataset.xd = st.xd;
     // highlight: active runway number + its indicator; everything else stays white
     E.n27.setAttribute("color", use === "27" ? ACC : INK); E.n9.setAttribute("color", use === "9" ? ACC : INK);
-    for (const k of ["27", "9"]) { const on = k === use; E.ind[k].forEach((l) => { l.setAttribute("stroke", on ? ACC : FAINT2); on ? l.setAttribute("filter", "url(#gw)") : l.removeAttribute("filter"); }); E.ind[k].t.setAttribute("fill", on ? ACC : INK); E.ind[k].t.setAttribute("opacity", on ? 1 : 0.6); }
+    for (const k of ["27", "9"]) { const on = k === use; E.ind[k].forEach((l) => { l.setAttribute("stroke", on ? ACC : FAINT2); on ? l.setAttribute("filter", defUrl(l,"gw")) : l.removeAttribute("filter"); }); E.ind[k].t.setAttribute("fill", on ? ACC : INK); E.ind[k].t.setAttribute("opacity", on ? 1 : 0.6); }
     if (!E.path || E.path.u !== use) { E.path = pattern(use); E.path.u = use; E.pat.setAttribute("d", E.path.d); placeLegs(); E.legNow = ""; }
     // sock + tetrahedron placement (tetrahedron takes the circle's center when shown)
     const sockAt = showTet ? [L.cx-115,(L.ry+L.dy)/2] : [L.cx,L.cy];

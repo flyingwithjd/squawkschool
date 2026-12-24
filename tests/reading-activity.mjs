@@ -81,8 +81,9 @@ await diagramTest(async ({p,press,width})=>{
   const show = ".study-links button:last-child";
   const b = await aim(get(show));
   await tap(show);
-  await get('[data-viz=structure] > *').waitFor();
-  assert.equal(await get(".switch-lesson-view button:nth-child(2)").getAttribute("aria-pressed"),"true");
+  await get(".worked-reason").waitFor();
+  assert.equal(await get(".switch-lesson-view button:nth-child(3)").getAttribute("aria-pressed"),"true");
+  assert.match(await get(".study-ask p").textContent(),/rivet|streak/i);
   await back(show,b);
   assert.deepEqual(await path(),before);
   await tap(".switch-lesson-view button:nth-child(3)");

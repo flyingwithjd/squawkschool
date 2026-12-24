@@ -31,7 +31,7 @@ await shot("learnB-now-new");
 // ---------- quick check 1 sits after page 3 and asks only pages 1-3 ----------
 await pg.goto(BASE + `#/lesson/${L}/0`); await pg.waitForTimeout(1000);
 const dashes = await pg.evaluate(() => [...document.querySelectorAll(".prog-row")].map((b) => (b.classList.contains("chk") ? "C" : "p")).join(""));
-ok(/^p{3}Cp{4}Cp{6}C$/.test(dashes), `stops at each concept boundary with wrap-up last (${dashes})`);
+ok(/^p{3}Cp{4}Cp{3}Cp{3}C$/.test(dashes), `stops at each concept boundary with wrap-up last (${dashes})`);
 for (let i = 0; i < 3; i++) await next();
 ok(/#\/lesson\/gl3\/check1$/.test(pg.url()), "after page 3 comes Quick check 1: " + pg.url());
 ok(await pg.locator(".skip-now", { hasText: "Keep reading" }).count() === 1, "the quick check offers Keep reading");
@@ -68,7 +68,7 @@ const first = await cur(); ok(first.id === miss, `the wrap-up starts with the mi
 const reached = new Set((await st()).lessons[L].read.map((x) => `${L}/${x}`));
 asked = await runSession({ conf: 1 }); ok(asked.length === P3.wrap, `wrap-up asks the rest of the pass (${asked.length} of ${P3.wrap})`); ok(asked.every((c) => reached.has(c.page)), "wrap-up asks only pages opened");
 await shot("learnB-wrapup"); s = await st();
-ok(!s.lessons[L].fin && /known for sure/.test(await pg.locator(".kc-end").textContent()), "partial wrap-up shows knowledge and leaves the lesson in progress");
+ok(!s.lessons[L].fin && /correct and certain/.test(await pg.locator(".kc-end").textContent()), "partial wrap-up shows knowledge and leaves the lesson in progress");
 await pg.getByRole("button", { name: "Continue reading" }).click();
 await pg.waitForURL("**/#/lesson/gl3/7"); ok(/gl3\/7$/.test(pg.url()), "partial wrap-up resumes at the first unread page");
 for (let i = 7; i < pages.length; i++) {

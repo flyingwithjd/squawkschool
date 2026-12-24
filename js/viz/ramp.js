@@ -124,7 +124,7 @@ export function ramp(F, model, {resume, onProgress} = {}) {
     // heading is in place, leave the viewport alone on subsequent steps.
     const top = F.root.getBoundingClientRect().top;
     const start = parseFloat(getComputedStyle(F.root).scrollMarginTop) || 84;
-    if (top < start - 12 || top > start + 30) F.root.scrollIntoView({block:"start",behavior:"instant"});
+    if (top < start - 12 || top > start + 30) window.scrollTo({top:scrollY+top-start,behavior:"instant"});
   }
   function preview(part) {
     const name = tied[part] || part;

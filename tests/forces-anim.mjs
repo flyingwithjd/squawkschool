@@ -14,6 +14,8 @@ const click = (t) => pg.evaluate((t) => [...document.querySelectorAll("[data-viz
 const read = () => pg.evaluate(() => { const d = document.querySelector("figure.forces3d").dataset; return { V: +d.v, T: +d.thrust, D: +d.drag, L: +d.lift, P: +d.pitch, ph: +d.phase, busy: d.busy, step: document.querySelector(".f3-step b").textContent }; });
 const tops = () => pg.evaluate(() => [...document.querySelectorAll("[data-viz=forces3d] button, .f3-bars")].map((e) => Math.round(e.getBoundingClientRect().top)).join(","));
 const t0 = await tops();
+const locked = () => pg.evaluate(() => document.querySelectorAll(".f3-then button:disabled").length === 2);
+ok(await locked(), "steady flight requires a power change before selecting a response");
 const CASES = [
   ["Add power", "Hold altitude", (r) => r.V > 112 && r.T > 1.2 && Math.abs(r.T - r.D) < 0.02 && r.D > 1.2 && Math.abs(r.L - 1) < 0.02 && r.P < 0, "faster, level: T = D, both larger than before; L = W; nose lower"],
   ["Add power", "Hands off", (r) => Math.abs(r.V - 105) <= 2 && r.T > r.D && Math.abs(r.D - 1) < 0.03 && r.P > 2, "climbs at about the same speed; T > D (part of weight balances)"],
@@ -21,7 +23,7 @@ const CASES = [
   ["Reduce power", "Hands off", (r) => Math.abs(r.V - 105) <= 2 && r.T < r.D && r.P < -2, "descends at about the same speed"],
   ["Pitch up", null, (r) => r.V < 90 && r.P > 5 && Math.abs(r.L - 1) < 0.03, "slower climb, lift back to weight"],
 ];
-for (const [a, t, fn, what] of CASES) { await click(a); if (t) { await pg.waitForTimeout(100); await click(t); }
+for (const [a, t, fn, what] of CASES) { await click(a); ok((await locked()) === !t, a + " response controls"); if (t) { await pg.waitForTimeout(100); await click(t); }
   await pg.waitForTimeout(2600); const mid = await read(); ok(mid.busy === "1" && mid.ph >= 1, `${a}${t ? " + " + t : ""}: playing (phase ${mid.ph}: ${mid.step})`);
   if (a === "Add power" && t === "Hold altitude") ok(mid.T > mid.D, "  thrust > drag while it speeds up");
   await pg.waitForTimeout(8400); const r = await read(); ok(r.busy === "0" && fn(r), `${a}${t ? " + " + t : ""}: ${what} ${JSON.stringify(r)}`);

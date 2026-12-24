@@ -40,8 +40,10 @@ export function mount(host, {draft = {}, initial} = {}) {
   const r1w = row(S.F.ctrl, "Weight"); const wC = chips(r1w, CAT.normal.w.map((w) => [w, Number(w).toLocaleString("en-US") + " lb"]), String(wt), (k) => { if (k) wt = +k; wC.set(String(wt)); pre.set(null); upd(); }, { label: "Weight" });
   const r2 = row(S.F.ctrl, "Fly"); const sv = slider(r2, { label: "Airspeed", min: 30, max: VMAX, value: v, fmt: (x) => x + " KCAS", oninput: (x) => { v = x; upd(false); } });
   const sn = slider(r2, { label: "Load factor", min: -2.4, max: 5, step: 0.1, value: n, fmt: (x) => (x > 0 ? "+" : "") + x.toFixed(1) + " g", oninput: (x) => { n = x; upd(false); } });
-  const r3 = row(S.F.ctrl, "Try"); const pre = chips(r3, [["cruise", "Cruise, 1 g"], ["bank", "60° level turn"], ["va", "At VA"], ["fast", "Beyond limit"], ["gust", "Yellow arc gust"]], draft.preset ?? null, (k) => {
-    const lim = CAT[cat].up, P0 = { cruise: [110, 1], bank: [95, 2], va: [VA[wt], 1], fast: [VNO, Math.min(5, lim + 0.8)], gust: [145, lim + 0.4] }[k]; if (!P0) return; [v, n] = P0; sv.set(v, false); sn.set(Math.round(n * 10) / 10, false); upd(); }, { label: "Try", toggle: true });
+  const r3 = row(S.F.ctrl, "Try"); const pre = chips(r3, [["cruise", "Cruise, 1 g"], ["bank", "60° level turn"], ["va", "At VA"], ["fast", "Beyond limit"], ["gust", "Yellow arc gust"]], draft.preset ?? initial?.preset ?? null, applyPreset, { label: "Try", toggle: true });
+  function applyPreset(k) {
+    const lim = CAT[cat].up, P0 = { cruise: [110, 1], bank: [95, 2], va: [VA[wt], 1], fast: [VNO, Math.min(5, lim + 0.8)], gust: [145, lim + 0.4] }[k]; if (!P0) return; [v, n] = P0; sv.set(v, false); sn.set(Math.round(n * 10) / 10, false); upd();
+  }
   function upd(syncS = true) { if (syncS) { sv.set(v, false); sn.set(Math.round(n * 10) / 10, false); } if (!syncS) pre.set(null); S.redraw(); }
   function draw(g, W, H, top) {
     const ph = S.phone, x0 = ph ? 40 : 54, x1 = W - (ph ? 14 : 24), y0 = top + (ph ? 36 : 22), y1 = H - 30, C0 = CAT[cat], vs = VS * Math.sqrt(wt / 2550);
@@ -128,6 +130,7 @@ export function mount(host, {draft = {}, initial} = {}) {
     release?.();
     Object.assign(draft, {cat,wt,v,n,preset:pre.value});
   });
-  upd();
+  if (initial?.preset && draft.v == null) applyPreset(initial.preset);
+  else upd();
   return { destroy: () => S.F.destroy() };
 }

@@ -104,9 +104,9 @@ export async function mount(host,opts={}){
         <p>Choose any line to see how to do it. Say the expected result, perform the illustrated check and verify what you find. Flag interruptions or discrepancies. ${opts.teaching ? "These practice marks clear when you leave this view." : "Marks save your study progress on this device and never mean the aircraft is cleared to fly."}</p>
         <p>${urgent?"Fly the airplane first. The immediate action groups follow the bold items in this example. Learn your airplane’s immediate actions with an instructor.":esc(sheet.intro)}</p>
         <p>Original study examples based on the Cessna 172S ${link(edition[panel].url+"#page="+sheet.page,edition[panel].manual+" §"+(urgent?"3":"4"))}
-        and the FAA ${link(afh,"Airplane Flying Handbook")}.${id==="preland"?" "+link(gumpsRef,"GUMPS memory aid"):""}${walk?" See also the handbook’s fuel system in §7, servicing in §8 and <a href='#/lesson/gl1/papers'>aircraft records</a>.":""}</p>
+        and the FAA ${link(afh,"Airplane Flying Handbook")}.${id==="preland"?" "+link(gumpsRef,"GUMPS memory aid"):""}${walk?" See also the handbook’s fuel system in §7, servicing in §8 and "+(opts.embedded?"aircraft records":"<a href='#/lesson/gl1/papers'>aircraft records</a>")+".":""}</p>
         <p>Ground study only. These examples are simplified and include additional instructor prompts. Use your airplane’s current handbook, supplements and checklist in flight.</p></details>
-        ${!standalone?`<a href="#/procedures/${id}">Open in Checklists ↗</a>`:`<span class="cl-scope">Training only · ${esc(edition[panel].manual)}</span>`}
+        ${!standalone && !opts.embedded?`<a href="#/procedures/${id}">Open in Checklists ↗</a>`:`<span class="cl-scope">Training only · ${esc(edition[panel].manual)}</span>`}
       </div>
       <span class="cl-live" role="status" aria-atomic="true"></span>`;
     q(".cl-panel").value=panel;

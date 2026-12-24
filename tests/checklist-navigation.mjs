@@ -146,7 +146,8 @@ await diagramTest(async({p,press,width})=>{
 
   // A lesson can open its written list and come back to the same page.
   await p.goto(base+"#/lesson/fl8/stab");
-  const trip='.cockpit-trip a[href="#/procedures/preland"]';
+  const trip='.lesson-extras .cockpit-trip a[href="#/procedures/preland"]';
+  await go(".lesson-extras > summary");
   await q(trip).waitFor();
   const before=p.url();
   await go(trip);

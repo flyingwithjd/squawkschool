@@ -1,6 +1,6 @@
 import { validCircuit, decisionCount } from "../core/circuit.js?v=d1044e3f4b";
 import { drawing, horizon, rose } from "./illustrations.js?v=d1044e3f4b";
-import { esc } from "../core/util.js?v=d1044e3f4b";
+import { esc, today } from "../core/util.js?v=d1044e3f4b";
 import { S } from "../core/store.js?v=d1044e3f4b";
 import { page, foot } from "./layout.js?v=d1044e3f4b";
 
@@ -16,7 +16,7 @@ export function startHero(p, ns0, next, SL, go) {
   p.innerHTML = `<section class="home-flight"><div class="hero hero-start">
       <span class="label">Private pilot ground school</span><h1>Learn it. <span>Squawk it.</span></h1>
       <p>${!ns0.lid ? "You’ve visited all the lessons. Revisit a decision or pick a topic to practice." : SL ? `<strong>${esc(SL.title)}</strong> · ${esc(next.detail || "")}` : "Start beside a Cessna 172S. Find what moves, spot a problem on the walkaround and decide whether to fly."}</p>
-      ${SL || !ns0.lid ? "" : '<p class="start-preview">Lesson 1 · First check in 10 min</p>'}
+      ${SL || !ns0.lid ? "" : '<p class="start-preview">Lesson 1 · First check after 2 pages</p>'}
       <div class="btns start-btns"><a class="btn pri arrow" id="begin" href="${go}">${SL ? (ns0.kind === "cp" ? `Quick Check · ${esc(SL.code)}` : `Continue ${esc(SL.code)}`) : ns0.lid ? "Begin" : "My study notes"}</a><a class="btn" href="#/course">View course</a></div>
     </div></section>`;
 }
@@ -26,6 +26,9 @@ export function finishHome(p) {
   display.insertAdjacentHTML("beforeend",`<div class="hero172-slot">${horizon()}${rose()}
     <div class="hero172-opening"></div>
   </div>`);
+  const active = S().studySession?.day === today();
+  display.insertAdjacentHTML("afterend",'<a class="session-link" href="#/session"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>'+
+    (active ? "Today’s study session" : "Plan a 30-minute study session")+' <span aria-hidden="true">→</span></a>');
   const slot=display.querySelector(".hero172-opening");
   import("./hero172.js?v=d1044e3f4b").then(m=>{if(slot.isConnected)return m.mountHero172(slot)})
     .catch(() => { if (slot.isConnected) slot.style.background = 'url("assets/skyhawk-home.webp") center / contain no-repeat'; });

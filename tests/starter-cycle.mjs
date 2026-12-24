@@ -103,7 +103,11 @@ try{
     assert.equal(await root.locator(".starter-metrics b").first().textContent(),"None");
     await check();
     await press(root.locator('[data-v="stuck"]'));
+    const cue=()=>root.locator(".starter-msg span").innerText();
+    assert.match(await cue(),/small gear after/);
+    assert.ok(await key.isDisabled());
     await on();
+    assert.match(await cue(),/Tap START.*small gear/);
     await key.press("Enter");
     await p.clock.fastForward(2700);
     assert.equal(await status(),"Starter still engaged");
@@ -112,6 +116,7 @@ try{
     await press(root.locator(".starter-actions button").last());
     assert.equal(await status(),"Master off");
     await press(root.locator('[data-v="nostart"]'));
+    assert.match(await cue(),/crank without firing.*cooling timer/);
     await on();
     for(let attempt=1;attempt<=6;attempt++){
       if(attempt===1){

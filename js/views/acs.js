@@ -1,4 +1,5 @@
 // A reading index, never an estimate of practical test proficiency.
+import { taskStudy } from "../core/task-study.js?v=d1044e3f4b";
 import { h } from "../core/util.js?v=d1044e3f4b";
 import { ACS_AREAS, ACS_TASKS } from "../../data/acs.js?v=d1044e3f4b";
 import { lookup, pageName } from "../core/acs-index.js?v=d1044e3f4b";
@@ -34,6 +35,10 @@ function taskRow(code, items, expand) {
   row.append(h("summary", {},codeText(code.slice(3)), h("span", {class:"acs-name"}, ACS_TASKS[code])));
   const reveal = () => {
     if (row.open && row.children.length === 1) {
+      const task=taskStudy(code);
+      if(task) row.append(h("div",{class:"task-invite"},
+        h("span",{},task.read+" of "+task.pages.length+" session pages read"+(task.due?" · "+task.due+" due for review":"")),
+        h("a",{class:"btn arrow",href:task.href},task.done?"See recap":task.active?"Resume session":"Study this task")));
       row.append(h("ul", {class:"acs-els"}, items.map(element)));
     }
   };
@@ -66,7 +71,7 @@ export function acs(host, initial = "") {
   const results = h("div", {class:"acs-results"});
   p.append(h("section", {class:"hero"}, h("span", {class:"label"},"Private pilot · Single-engine land"),
     h("h1",{},"Find a lesson by ACS code"),
-    h("p",{},"Search the Airman Certification Standards by topic, or paste one or more codes from your FAA knowledge test report.")),
+    h("p",{},"Find a topic or enter a code from your FAA knowledge test report. Open a task for a focused study session.")),
     h("div", {class:"field find-groups"}, field,h("div",{class:"acs-status"},status,clear)),
     results,
     h("p",{class:"dim mt2"},"This guide covers knowledge and risk management. Review missed topics and flight skills with your instructor. ",

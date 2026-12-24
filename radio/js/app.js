@@ -486,6 +486,14 @@ async function openFlight(options) {
       session.launch=launch;
       session.createAirportScene=scene?.createAirportScene;
     }
+    if (options.link) {
+      const query = new URLSearchParams(location.search);
+      if (query.has("lesson") && !query.has("lab")) {
+        options.fromLesson = await import("../../js/core/lesson-return.js?v=d1044e3f4b")
+          .then(m=>m.lessonReturn(query.get("lesson"))).catch(()=>null);
+        if (pendingLaunch!==ready) return;
+      }
+    }
     main.inert=false;
     session.launch(session, options);
     ready();

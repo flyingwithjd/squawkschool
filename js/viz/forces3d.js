@@ -150,9 +150,10 @@ export function mount(host, {draft = {}} = {}) {
 
   chips(F.ctrl,[["steady","Steady"],["power","Add power"],["idle","Reduce power"],["slow","Pitch up"]],st,
     v=>{st=v; play();},{label:"Flight condition"});
-  const then = h("div",{class:"f3-then"}, h("span",{class:"label"},"With a power change"));
+  const thenLabel = h("span",{class:"label"});
+  const then = h("div",{class:"f3-then"}, thenLabel);
   F.ctrl.append(then);
-  chips(then,[["hold","Hold altitude"],["hands","Hands off"]],path,v=>{
+  const responses = chips(then,[["hold","Hold altitude"],["hands","Hands off"]],path,v=>{
     path=v;
     if (st === "power" || st === "idle") play();
   },{label:"Response to a power change"});
@@ -189,7 +190,10 @@ export function mount(host, {draft = {}} = {}) {
     start = performance.now();
     paused = (restore ? draft.elapsed : null) ?? (st === "steady" || reduced() ? duration : null);
     transport.hidden = st === "steady";
-    then.classList.toggle("standby",st !== "power" && st !== "idle");
+    const changingPower = st === "power" || st === "idle";
+    thenLabel.textContent = changingPower ? "With a power change" : "Add or reduce power first";
+    then.classList.toggle("standby", !changingPower);
+    responses.enable(changingPower ? ["hold","hands"] : []);
     update();
   }
   function seek(delta) {

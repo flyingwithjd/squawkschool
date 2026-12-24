@@ -73,7 +73,8 @@ try {
     }
     await visit("lesson/gl5/calc");
     const dialog = page.locator(".walk-dialog");
-    const fromPage = page.locator(".fig-resources .walk-button").first();
+    await page.locator(".lesson-extras > summary").click();
+    const fromPage = page.locator(".lesson-extras .fig-resources .walk-button").first();
     await fromPage.click();
     await dialog.locator(".figv-frame").waitFor();
     assert.equal(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1), true);

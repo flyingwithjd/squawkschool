@@ -66,7 +66,8 @@ export function mount(host,opts={}) {
   const draft=opts.draft||{};
   // In the teaching example the colors change while the runway stays the same.
   const compare=opts.teaching && opts.mode==="learn";
-  let {mode=opts.mode||"learn", group=compare?"same":"all", current=compare?"toff":"hold",
+  let {mode=opts.mode||"learn", group=opts.initial?.group??(compare?"same":"all"),
+    current=opts.initial?.sign??(compare?"toff":"hold"),
     deck=[], choices=[], picked=null, right=0, count=0}=draft;
   const F=frame(host,{cls:"capin ctrl-top signs"});
   F.root.insertBefore(F.ctrl,F.stage);

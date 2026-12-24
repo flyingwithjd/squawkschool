@@ -17,13 +17,16 @@ await diagramTest(async({p,open,press,fit})=>{
     assert.equal(await art.locator(".pair-count").innerText(),(index+1)+" of 7");
     assert.equal(await art.locator(".chips .on").count(),0);
     await fit(art);
+    const replies=new Set();
     for(const id of ["category","same","class"]){
       await press(response(id));
+      replies.add(await prompt.innerText());
       assert.equal((await prompt.innerText()).startsWith("Correct"),correct===id);
       assert.equal(await svg.getAttribute("aria-label"),alt);
       assert.equal(await art.locator(".chips .on").count(),1);
       await fit(art);
     }
+    assert.equal(replies.size,3,"Each answer should give distinct feedback");
     await press(next);
   }
   assert.equal(images.size,7);

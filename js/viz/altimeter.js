@@ -57,9 +57,9 @@ function flight({shown,actual,error},setting,local,cold){
     label(258,260,cold?"Field 1,000 ft MSL":"Local "+mercury(local),ink,"middle",14)+
     box(9,211,142,48,"#132339",edge,5)+label(80,228,"DIAL SETTING",dim,"middle",12.8)+label(80,249,mercury(setting),blue,"middle",16);
 }
-export function mount(host,{draft={}}={}){
+export function mount(host,{draft={},initial}={}){
   const {F,draw,svg}=weatherWindow(host,"alt-lab","Which one moves?",269,"PHAK 8");
-  let mode=draft.mode??"fly", temp=draft.temp??-10, above=draft.above??2000;
+  let mode=draft.mode??initial?.mode??"fly", temp=draft.temp??-10, above=draft.above??2000;
   chips(F.ctrl,modes,mode,k=>{mode=k;render();},{label:"Altimeter experiment"});
   const local=slider(F.ctrl,{label:"Local report",min:29.4,max:30.4,value:draft.local??29.69,step:.01,fmt:mercury,oninput:render});
   const setting=slider(F.ctrl,{label:"Dial setting",min:29.4,max:30.4,value:draft.setting??29.94,step:.01,fmt:mercury,oninput:render});
