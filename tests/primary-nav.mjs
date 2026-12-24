@@ -1,14 +1,15 @@
-// The lesson shell and Radio hub share the same five links. Check the
+// The lesson shell, landing picker and Radio hub share these five links. Check the
 // smallest tab bar and both sides of the header's responsive breakpoints.
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
 const base=process.env.BASE||"http://127.0.0.1:8765/";
 await diagramTest(async({p,width,touch,press})=>{
+  const tabCenters=new Map();
   async function fits() {
     const result=await p.locator("#nav").evaluate(async nav=>{
       await document.fonts.ready;
-      const labels=[],issues=[];
+      const labels=[],centers=[],issues=[];
       const rect=el=>el.getBoundingClientRect();
       const mobile=innerWidth<=760;
       const outer=rect(nav);
@@ -26,9 +27,11 @@ await diagramTest(async({p,width,touch,press})=>{
       if(brand.right>train.left||train.right>innerWidth+.5)issues.push("training links");
       if(!mobile&&(outer.left<brand.right||outer.right>train.left))issues.push("header collision");
       if(mobile&&Math.abs(outer.bottom-innerHeight)>1)issues.push("tab bar position");
-      let right=0;
+      let left,right=0;
       for(const el of nav.querySelectorAll("a")){
         const style=getComputedStyle(el),box=rect(el);
+        left??=box.left;
+        centers.push((box.left+box.right)/2);
         const range=document.createRange();
         range.selectNodeContents(el);
         const label=range.getBoundingClientRect();
@@ -39,14 +42,34 @@ await diagramTest(async({p,width,touch,press})=>{
         if(el.classList.contains("on")&&getComputedStyle(el,"::after").height!=="2px")issues.push("active underline");
         right=box.right;
       }
-      return {labels,issues,width:innerWidth};
+      const offset=(left+right-innerWidth)/2;
+      if(!mobile&&Math.abs(offset)>.5)issues.push("tabs off center by "+offset+"px");
+      return {labels,centers,issues,width:innerWidth};
     });
     assert.deepEqual(result.labels,["NOW","COURSE","REVIEW","BLIND SPOTS","TOOLS"]);
+    if(result.width>760){
+      const baseline=tabCenters.get(result.width);
+      if(!baseline)tabCenters.set(result.width,result.centers);
+      else result.centers.forEach((x,i)=>{
+        if(Math.abs(x-baseline[i])>.5)result.issues.push(result.labels[i]+" moved "+(x-baseline[i])+"px");
+      });
+    }
     assert.deepEqual(result.issues,[],`${result.width} ${p.url()} ${result.issues.join(", ")}`);
   }
   await p.goto(base+"#/course");
   await p.locator('#nav [data-nav=course][aria-current=page]').waitFor();
-  const sizes=width===320?[320,339,340,341,350,365,366,379,380,390,409,420,428,429,448,449,468,469,600,760]:[761,768,804,805,829,830,880,881,960,961,1024,1080,1081,1366,1600];
+  const sizes=width===320?
+    [320,339,340,341,350,365,366,379,380,390,409,420,428,429,448,449,468,469,600,760]:
+    [761,768,804,805,829,830,880,881,960,961,1023,1024,1080,1081,1199,1200,1259,1260,1319,1320,1366,1600,1728];
+  async function fitsWithoutBack(){
+    for(const w of sizes){
+      if(w<=760||w===width)continue;
+      await p.setViewportSize({width:w,height:844});
+      await fits();
+    }
+    await p.setViewportSize({width,height:844});
+    await fits();
+  }
   for(const w of sizes){
     await p.setViewportSize({width:w,height:844});
     await fits();
@@ -61,7 +84,7 @@ await diagramTest(async({p,width,touch,press})=>{
   await p.setViewportSize({width,height:844});
   await press(p.locator("#top .brand"));
   await p.locator('#nav [data-nav=home][aria-current=page]').waitFor();
-  await fits();
+  await fitsWithoutBack();
   await p.reload();
   await p.locator('#nav [data-nav=home][aria-current=page]').waitFor();
   await fits();
@@ -72,9 +95,11 @@ await diagramTest(async({p,width,touch,press})=>{
     assert.equal(await p.locator("#nav a.on").count(),1);
     await fits();
   }
-  await p.goto(new URL("radio/",base).href);
-  await p.locator("#nav").waitFor();
-  await fits();
+  for(const hub of ["landing/","radio/"]){
+    await p.goto(new URL(hub,base).href);
+    await p.locator("#activities").waitFor();
+    await fitsWithoutBack();
+  }
   await press(p.locator("#nav [data-nav=course]"));
   await p.locator('#nav [data-nav=course][aria-current=page]').waitFor();
   await fits();

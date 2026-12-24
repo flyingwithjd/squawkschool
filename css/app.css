@@ -44,8 +44,12 @@ h3 { font-size: clamp(21px, 2.2vw, 27px); letter-spacing: -.015em; line-height: 
 .brand .brand-n { color: var(--ink); }
 .brand .brand-t { color: var(--ink3); font-size: 11px; letter-spacing: .14em; padding-left: 12px; border-left: 1px solid var(--line2); }
 @media (max-width: 480px), (min-width: 761px) and (max-width: 1000px) { .brand .brand-t { display: none; } }
-/* The same five links appear in the header and the phone tab bar.
-   Keep tracking and casing separate from the boxed training shortcuts. */
+/* Equal side tracks keep the five tabs centered as the Back destination changes. */
+@media (min-width:761px) {
+  .top { display:grid; grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr); }
+  .top > .brand { justify-self:start; }
+  .top > .train-nav { justify-self:end; }
+}
 .nav { display:flex; gap:3px; }
 .nav a {
   position:relative; display:inline-flex; align-items:center; justify-content:center;
@@ -389,10 +393,19 @@ input,select,textarea,progress{accent-color:var(--acc)}
   .home-flight .hero{padding-left:28px}
   .hero-start .btn{padding-inline:15px}
 }
-@media(min-width:761px) and (max-width:880px){
+/* Reserve space for the longest Back label without moving Activities. */
+@media(min-width:761px) and (max-width:1259px){
+  .brand{gap:6px}
+  .brand .brand-m{height:15px;margin-right:0}
+  .brand .brand-n{font-size:15px}
+}
+@media(min-width:761px) and (max-width:1199px){
   .top{gap:6px;padding-inline:13px}
-  .brand .brand-m{height:16px}
-  .brand .brand-n{font-size:16px}
+}
+@media(min-width:761px) and (max-width:1023px){
+  .brand .brand-n{display:none}
+}
+@media(min-width:761px) and (max-width:880px){
   .train-nav a{padding-inline:7px}
   .train-nav{gap:5px}
   .train-nav svg{display:none}
@@ -505,18 +518,18 @@ html:has(.study-help[open]) { overflow: hidden; }
 }
 #page-back svg { width:17px; height:17px; stroke:var(--acc); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none; }
 #page-back:hover { border-color:var(--acc); }
-@media(max-width:960px) {
+@media(max-width:1319px) {
   #page-back { gap:4px; font-size:13px; padding-inline:8px; min-height:39px; }
   .site-start { gap:9px; }
 }
-@media(max-width:468px), (min-width:761px) and (max-width:960px) {
+@media(max-width:468px) {
   #top:has(#page-back:not([hidden])) #activities svg:first-child {display:none}
   #top:has(#page-back:not([hidden])) #activities {gap:4px;padding-inline:7px}
   .site-start:has(#page-back:not([hidden])) .brand {gap:5px}
 }
 #page-back { white-space:nowrap; }
 /* The return destination may say “Teaching view” even on a narrow phone. */
-@media(max-width:428px), (min-width:761px) and (max-width:829px) {
+@media(max-width:428px) {
   #top:has(#page-back:not([hidden])) #activities { width:43px; padding:0; font-size:0; gap:0; }
   #top:has(#page-back:not([hidden])) #activities svg:first-child { display:block; }
   #top:has(#page-back:not([hidden])) #activities svg:last-child { display:none; }

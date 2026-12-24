@@ -23,7 +23,7 @@ button.plain {background:none;color:#c6d0df;border-color:transparent}
 body[data-picking] :is(.flight-nav,#flight-context,#flight-tools),
 body:not([data-picking]) :is(.brand-n,.nav,.train-nav) {display:none}
 body:not([data-picking]) #top {
-  height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;
+  display:flex; height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;
   justify-content:start;gap:6px;background:#0c0f14;border-color:#29303b
 }
 body:not([data-picking]) .brand {width:44px;height:44px;justify-content:center}
