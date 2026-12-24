@@ -1,7 +1,7 @@
-import { ink, dim, gold, blue, green, red, num, digits, deg, many, line, path, box, dot, group, label, plane, tick, choice, range, trial } from "./plot.js?v=1b8537ec57";
-import { metal, steel, edge, shadow, badge } from "./drafting.js?v=1b8537ec57";
-import { nightWindow,vorFace,modesDisplay,plumbing,screw } from "./instrument-art.js?v=1b8537ec57";
-import { river, road, town, hills, runwayIcon, mapBackground, compassNorth } from "./map-ink.js?v=1b8537ec57";
+import { ink, dim, gold, blue, green, red, num, digits, deg, many, line, path, box, dot, group, label, plane, tick, choice, range, trial } from "./plot.js?v=0307e35d86";
+import { metal, steel, edge, shadow, badge } from "./drafting.js?v=0307e35d86";
+import { nightWindow,vorFace,modesDisplay,plumbing,screw } from "./instrument-art.js?v=0307e35d86";
+import { river, road, town, hills, runwayIcon, mapBackground, compassNorth } from "./map-ink.js?v=0307e35d86";
 
 function position(error,reveal=true,ground=100,span=12) {
   const minutes=span*60/ground;

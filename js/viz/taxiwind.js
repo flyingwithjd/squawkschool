@@ -1,11 +1,11 @@
 // Taxiing in wind (nosewheel airplane): pick where the wind comes from; 3D wind streaks drift in from that side and the
 // ailerons and elevator move to the AFH Fig 2-15 positions, with a drawn yoke beside the stage showing the matching input.
 // Only the deflected surfaces are lit; everything else stays ink. Continuous camera-facing wind ribbons at 30 fps while visible; offscreen/hidden tabs pause rendering. AFH Ch 2 (FAA-H-8083-3C), Fig 2-15.
-import { frame, chips, row } from "./base.js?v=1b8537ec57";
-import { planeStage } from "./planestage.js?v=1b8537ec57";
-import { rich } from "../core/rich.js?v=1b8537ec57";
-import { h, s, reduced, clamp } from "../core/util.js?v=1b8537ec57";
-import { drawYoke } from "./cockpit-inputs.js?v=1b8537ec57";
+import { frame, chips, row } from "./base.js?v=0307e35d86";
+import { planeStage } from "./planestage.js?v=0307e35d86";
+import { rich } from "../core/rich.js?v=0307e35d86";
+import { h, s, reduced, clamp } from "../core/util.js?v=0307e35d86";
+import { drawYoke } from "./cockpit-inputs.js?v=0307e35d86";
 const D = Math.PI / 180;
 const AIL = 20, ELEV = 16;   // degrees shown, exaggerated for clarity. Model signs: ail>0 rolls right (left aileron down); elev>0 = trailing edge down.
 // a = where the wind comes FROM, degrees clockwise from the nose. ail/elev = -1, 0, 1 (unit input), side = upwind wing.

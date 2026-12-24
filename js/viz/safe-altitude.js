@@ -1,9 +1,9 @@
 // Airplane examples in cruise. The distance to the closest point on
 // the boat is a straight line, so keep both axes at the same scale.
-import {chips,slider} from "./base.js?v=1b8537ec57";
-import {weatherWindow} from "./weather-window.js?v=1b8537ec57";
-import {label,box,group,many,path,line,dot,grid,dim,ink,blue,gold,red,bg} from "./plot.js?v=1b8537ec57";
-import {aircraft,halo,hangar,pine,shadow,edge,steel,ridges} from "./drafting.js?v=1b8537ec57";
+import {chips,slider} from "./base.js?v=0307e35d86";
+import {weatherWindow} from "./weather-window.js?v=0307e35d86";
+import {label,box,group,many,path,line,dot,grid,dim,ink,blue,gold,red,bg} from "./plot.js?v=0307e35d86";
+import {aircraft,halo,hangar,pine,shadow,edge,steel,ridges} from "./drafting.js?v=0307e35d86";
 
 const feet=x=>Math.round(x).toLocaleString("en-US")+" ft";
 const examples={

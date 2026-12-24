@@ -1,8 +1,8 @@
 // Side profiles for comparing pilot category and class ratings. Each
 // fits in a 220 × 110 space. Gold picks out the distinguishing feature.
 // These are aircraft examples, not conversions to the same airframe.
-import { path,line,box,dot,group,many,gold,ink,blue,bg } from "./plot.js?v=1b8537ec57";
-import { metal,steel,edge,shadow } from "./drafting.js?v=1b8537ec57";
+import { path,line,box,dot,group,many,gold,ink,blue,bg } from "./plot.js?v=0307e35d86";
+import { metal,steel,edge,shadow } from "./drafting.js?v=0307e35d86";
 
 const panel="#223952",glass="#102233",amber="#82582d";
 const skin=(d,c=panel,l=metal,w=1.3)=>path(d,l,w,c);

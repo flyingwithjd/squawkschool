@@ -1,11 +1,11 @@
 // Reuse Flight Lab's renderer. The target layer lives on the panel plane,
 // with native keyboard and touch controls for checks away from the panel.
-import {createDeck} from "./cockpit-scene.js?v=1b8537ec57";
-import {closeupKey,closeupTitle,drawCloseup} from "./flow-details.js?v=1b8537ec57";
-import {panelState,panelTargets,practiceState} from "./flow-panel.js?v=1b8537ec57";
-import {practiceControls} from "./practice-controls.js?v=1b8537ec57";
-import {readings} from "../core/skyhawk.js?v=1b8537ec57";
-import {s,h} from "../core/util.js?v=1b8537ec57";
+import {createDeck} from "./cockpit-scene.js?v=0307e35d86";
+import {closeupKey,closeupTitle,drawCloseup} from "./flow-details.js?v=0307e35d86";
+import {panelState,panelTargets,practiceState} from "./flow-panel.js?v=0307e35d86";
+import {practiceControls} from "./practice-controls.js?v=0307e35d86";
+import {readings} from "../core/skyhawk.js?v=0307e35d86";
+import {s,h} from "../core/util.js?v=0307e35d86";
 
 const areas={
   all:["Full panel",750,263,1560,765],

@@ -1,10 +1,10 @@
 // PHAK 12, convective cloud bases. Stop both dry-parcel traces at saturation.
 // The temperature axis widens for large spreads so the dew-point line stays on the page.
-import { slider, chips } from "./base.js?v=1b8537ec57";
-import { weatherWindow } from "./weather-window.js?v=1b8537ec57";
-import { gold, blue, green, dim, line, label, dot, many, num, grid, tick } from "./plot.js?v=1b8537ec57";
-import { badge, pine, hangar, edge } from "./drafting.js?v=1b8537ec57";
-import { cumulus } from "./weather-art.js?v=1b8537ec57";
+import { slider, chips } from "./base.js?v=0307e35d86";
+import { weatherWindow } from "./weather-window.js?v=0307e35d86";
+import { gold, blue, green, dim, line, label, dot, many, num, grid, tick } from "./plot.js?v=0307e35d86";
+import { badge, pine, hangar, edge } from "./drafting.js?v=0307e35d86";
+import { cumulus } from "./weather-art.js?v=0307e35d86";
 
 // Two independent exercises. The handbook shortcuts use rounded
 // rates in their respective units. Preserve each observation on return.

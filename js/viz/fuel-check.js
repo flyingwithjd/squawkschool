@@ -1,9 +1,9 @@
 // C172S §7 Fuel Indicating & Reduced Tank Capacity. The cutaway shows
 // the relationship to the tab, not a scale for measuring a real tank.
 // Garmin Cessna Nav III CRG figure 3-1 (172S) for the stacked L/R pointers.
-import {group,path,many,dot,box,label,ink,blue,gold,line,rad} from "./plot.js?v=1b8537ec57";
-import {edge,steel,metal,shadow} from "./drafting.js?v=1b8537ec57";
-import {fitting} from "./pressure-openings.js?v=1b8537ec57";
+import {group,path,many,dot,box,label,ink,blue,gold,line,rad} from "./plot.js?v=0307e35d86";
+import {edge,steel,metal,shadow} from "./drafting.js?v=0307e35d86";
+import {fitting} from "./pressure-openings.js?v=0307e35d86";
 
 const face="#080f19",alloy="#263e56",slate="#17293e";
 const oval=(x,y,w,h,f,c="none",t=1)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" stroke="${c}" stroke-width="${t}" fill="${f}"/>`;

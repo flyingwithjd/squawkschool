@@ -1,10 +1,10 @@
 // A new plan can remove one risk while leaving three reasons to wait.
 // Treat the changes as independent what-ifs, never an airworthiness score.
-import {chips} from "./base.js?v=1b8537ec57";
-import {h} from "../core/util.js?v=1b8537ec57";
-import {weatherWindow} from "./weather-window.js?v=1b8537ec57";
-import {onRamp,edge,metal,steel,shadow,ridges,pine,hangar,mast,halo,bearing} from "./drafting.js?v=1b8537ec57";
-import {path,box,group,many,dot,label,line,ink,dim,gold,blue,green} from "./plot.js?v=1b8537ec57";
+import {chips} from "./base.js?v=0307e35d86";
+import {h} from "../core/util.js?v=0307e35d86";
+import {weatherWindow} from "./weather-window.js?v=0307e35d86";
+import {onRamp,edge,metal,steel,shadow,ridges,pine,hangar,mast,halo,bearing} from "./drafting.js?v=0307e35d86";
+import {path,box,group,many,dot,label,line,ink,dim,gold,blue,green} from "./plot.js?v=0307e35d86";
 
 const choices=[
   ["rest","Rest overnight","Pilot","Tired","Rested"],

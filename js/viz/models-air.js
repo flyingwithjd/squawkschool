@@ -1,7 +1,7 @@
-import { curveAt } from "./powercurve.js?v=1b8537ec57";
-import { ink, dim, muted, fine, gold, blue, green, red, bg, rad, num, signed, many, poly, line, path, box, dot, group, label, arrow, grid, tick, choice, range, trial } from "./plot.js?v=1b8537ec57";
+import { curveAt } from "./powercurve.js?v=0307e35d86";
+import { ink, dim, muted, fine, gold, blue, green, red, bg, rad, num, signed, many, poly, line, path, box, dot, group, label, arrow, grid, tick, choice, range, trial } from "./plot.js?v=0307e35d86";
 
-import { metal, steel, edge, shadow, halo, tailView, yoke, aircraft, ridges, hangar, pine, badge } from "./drafting.js?v=1b8537ec57";
+import { metal, steel, edge, shadow, halo, tailView, yoke, aircraft, ridges, hangar, pine, badge } from "./drafting.js?v=0307e35d86";
 
 const def = n=>n>0?"up":n<0?"down":"neutral";
 function surfaces(input,fault) {

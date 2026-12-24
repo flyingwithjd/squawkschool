@@ -1,8 +1,8 @@
 // The POH's nine sections (PHAK 9; GAMA Specification No. 1 layout): a closed book with tabs. Browse a tab to see what it
 // holds, or switch to Find it and tap the tab where you'd look. Static scene: redraws only on a tap or a resize.
-import { chips, frame } from "./base.js?v=1b8537ec57";
-import { handbookArt } from "./handbook-art.js?v=1b8537ec57";
-import { h, s } from "../core/util.js?v=1b8537ec57";
+import { chips, frame } from "./base.js?v=0307e35d86";
+import { handbookArt } from "./handbook-art.js?v=0307e35d86";
+import { h, s } from "../core/util.js?v=0307e35d86";
 // Give every tab a job. The text equivalent includes the lesson from
 // the drawing for readers using a screen reader or large text.
 const SEC = [

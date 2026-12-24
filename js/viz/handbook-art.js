@@ -1,10 +1,10 @@
 // Each illustration answers one question in the example 172S handbook.
 // Figures and stations from C172S NAV III 172SPHAUS, sections 1–9. These
 // are teaching sketches, not reproductions of operational charts.
-import {aircraft,overhead,steel,edge,shadow,metal,pine,hangar,bearing,bracket} from "./drafting.js?v=1b8537ec57";
-import {grid,line,box,dot,path,group,many,label,arrow,ink,gold,dim,blue,green,red} from "./plot.js?v=1b8537ec57";
-import {airspeedGauge} from "./round-gauges.js?v=1b8537ec57";
-import {airspeedAngle} from "./dial-scales.js?v=1b8537ec57";
+import {aircraft,overhead,steel,edge,shadow,metal,pine,hangar,bearing,bracket} from "./drafting.js?v=0307e35d86";
+import {grid,line,box,dot,path,group,many,label,arrow,ink,gold,dim,blue,green,red} from "./plot.js?v=0307e35d86";
+import {airspeedGauge} from "./round-gauges.js?v=0307e35d86";
+import {airspeedAngle} from "./dial-scales.js?v=0307e35d86";
 
 const span=(x,y,end,c)=>line(x,y-6,x,y+6,c,1.4)+line(end,y-6,end,y+6,c,1.4)+
   arrow(end-2,y,x+2,y,c,1,5)+arrow(x+2,y,end-2,y,c,1,5);

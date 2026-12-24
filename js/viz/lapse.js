@@ -1,9 +1,9 @@
 // Compare equal 1,000 ft layers in the lower standard atmosphere (PHAK 4).
-import { s } from "../core/util.js?v=1b8537ec57";
-import { frame,slider,chips } from "./base.js?v=1b8537ec57";
-import { standardC,pressure,relativePressure } from "./isa.js?v=1b8537ec57";
-import { path,poly,label,tick,line,many,blue,gold,dim,ink,fine } from "./plot.js?v=1b8537ec57";
-import { aircraft,steel } from "./drafting.js?v=1b8537ec57";
+import { s } from "../core/util.js?v=0307e35d86";
+import { frame,slider,chips } from "./base.js?v=0307e35d86";
+import { standardC,pressure,relativePressure } from "./isa.js?v=0307e35d86";
+import { path,poly,label,tick,line,many,blue,gold,dim,ink,fine } from "./plot.js?v=0307e35d86";
+import { aircraft,steel } from "./drafting.js?v=0307e35d86";
 
 const feet=n=>n.toLocaleString("en-US")+" ft";
 const y=h=>217-h*.0078;

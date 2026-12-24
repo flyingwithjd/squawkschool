@@ -1,10 +1,10 @@
 // Open the course drawing in isolation. Teaching never creates a visit
 // to the lesson, submits a check or marks a saved checklist complete.
-import { loadLesson, lessonVisual, pageCases } from "./lesson.js?v=1b8537ec57";
-import { icon, copyPageLink, followInspection } from "./study-tools.js?v=1b8537ec57";
-import { parseSrc, pohLocator } from "../core/reading.js?v=1b8537ec57";
-import { h } from "../core/util.js?v=1b8537ec57";
-import { LESSONS } from "../../data/catalog.js?v=1b8537ec57";
+import { loadLesson, lessonVisual, pageCases } from "./lesson.js?v=0307e35d86";
+import { icon, copyPageLink, followInspection } from "./study-tools.js?v=0307e35d86";
+import { parseSrc, pohLocator } from "../core/reading.js?v=0307e35d86";
+import { h } from "../core/util.js?v=0307e35d86";
+import { LESSONS } from "../../data/catalog.js?v=0307e35d86";
 
 export async function prepareTeaching(id,sid,tab,focus) {
   const lesson=Object.hasOwn(LESSONS,id)?await loadLesson(id,focus):null;

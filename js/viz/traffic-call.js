@@ -1,8 +1,8 @@
-import { revealInPlace } from "./reveal-in-place.js?v=1b8537ec57";
-import { h, s, shuffle } from "../core/util.js?v=1b8537ec57";
-import { caller, circuit, fieldBase } from "./traffic-map.js?v=1b8537ec57";
-import { traffic, reports, positions } from "./call-map.js?v=1b8537ec57";
-import { lessonVoice } from "./lesson-voice.js?v=1b8537ec57";
+import { revealInPlace } from "./reveal-in-place.js?v=0307e35d86";
+import { h, s, shuffle } from "../core/util.js?v=0307e35d86";
+import { caller, circuit, fieldBase } from "./traffic-map.js?v=0307e35d86";
+import { traffic, reports, positions } from "./call-map.js?v=0307e35d86";
+import { lessonVoice } from "./lesson-voice.js?v=0307e35d86";
 
 const gold = "#ffbf5f", ink = "#ebf3fd", muted = "#a7bbd2";
 const NS = "http://www.w3.org/2000/svg";

@@ -1,10 +1,10 @@
 // The width and times are invented for this example. A charted
 // centerline alone cannot answer how far training activity extends.
-import {chips} from "./base.js?v=1b8537ec57";
-import {weatherWindow} from "./weather-window.js?v=1b8537ec57";
-import {mapBackground} from "./map-ink.js?v=1b8537ec57";
-import {overhead,shadow,steel} from "./drafting.js?v=1b8537ec57";
-import {line,path,box,dot,label,gold,blue,grid,ink,arrow,group} from "./plot.js?v=1b8537ec57";
+import {chips} from "./base.js?v=0307e35d86";
+import {weatherWindow} from "./weather-window.js?v=0307e35d86";
+import {mapBackground} from "./map-ink.js?v=0307e35d86";
+import {overhead,shadow,steel} from "./drafting.js?v=0307e35d86";
+import {line,path,box,dot,label,gold,blue,grid,ink,arrow,group} from "./plot.js?v=0307e35d86";
 
 function fast(x,y) {
   const jet=path("M0 -23Q3 -21 4 -8L19 11 19 15 4 10 3 15 9 20 9 23 1 20 0 23 -1 20 -9 23 -9 20 -3 15 -4 10 -19 15 -19 11 -4 -8Q-3 -21 0 -23Z",ink,1.2,"#2d4c66")+

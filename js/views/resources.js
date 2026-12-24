@@ -1,12 +1,12 @@
-import pageIndex from "../../data/pageindex.js?v=1b8537ec57";
-import { visitState } from "../core/navigation.js?v=1b8537ec57";
-import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=1b8537ec57";
-import { drawing } from "./illustrations.js?v=1b8537ec57";
-import { h, esc, toast, download } from "../core/util.js?v=1b8537ec57";
-import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=1b8537ec57";
-import { dictionary, findDefinition, loadDictionary } from "../core/dictionary.js?v=1b8537ec57";
-import { ktHistory, ktDay } from "../core/kthist.js?v=1b8537ec57";
-import { page, foot } from "./layout.js?v=1b8537ec57";
+import pageIndex from "../../data/pageindex.js?v=0307e35d86";
+import { visitState } from "../core/navigation.js?v=0307e35d86";
+import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=0307e35d86";
+import { drawing } from "./illustrations.js?v=0307e35d86";
+import { h, esc, toast, download } from "../core/util.js?v=0307e35d86";
+import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=0307e35d86";
+import { dictionary, findDefinition, loadDictionary } from "../core/dictionary.js?v=0307e35d86";
+import { ktHistory, ktDay } from "../core/kthist.js?v=0307e35d86";
+import { page, foot } from "./layout.js?v=0307e35d86";
 
 export function tools(host) {
   const p = page(host); const sims = (S().sims || []).filter(s => /^s[1-4]$/.test(s.stage)); const kt = ktHistory(), last = kt[kt.length - 1];
@@ -54,7 +54,7 @@ export function tools(host) {
   </div>${foot()}`;
 }
 export async function prepareGlossary(focus) {
-  const [,examples]=await Promise.all([loadDictionary(),import('./examples.js?v=1b8537ec57').catch(()=>null)]);
+  const [,examples]=await Promise.all([loadDictionary(),import('./examples.js?v=0307e35d86').catch(()=>null)]);
   return host => glossary(host, focus, examples);
 }
 function glossary(host, focus, examples) {

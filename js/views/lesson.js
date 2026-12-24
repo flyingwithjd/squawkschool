@@ -1,40 +1,40 @@
-import { lessonPlan, practiceGoals } from "./study-plan.js?v=1b8537ec57";
-import { practiceLink } from "../core/practice-links.js?v=1b8537ec57";
-import { savedPages } from "../core/study.js?v=1b8537ec57";
-import { relatedQuestions } from "./related-questions.js?v=1b8537ec57";
-import { studyPage } from "./study-page.js?v=1b8537ec57";
-import { lessonOutline, icon } from "./study-tools.js?v=1b8537ec57";
-import { lessonStep, pinLesson, moveLesson, visitState } from "../core/navigation.js?v=1b8537ec57";
-import { taskKeys } from "../core/acs-index.js?v=1b8537ec57";
-import { book as checklists } from "../../data/checklists/catalog.js?v=1b8537ec57";
-import { ACS_TASKS } from "../../data/acs.js?v=1b8537ec57";
-import { debrief, noteField } from "./notebook.js?v=1b8537ec57";
-import { studyInfo } from "./studyhelp.js?v=1b8537ec57";
-import { lessons as labLessons, phases } from "../core/circuit.js?v=1b8537ec57";
-import { h, esc, pct, reviewTime, today } from "../core/util.js?v=1b8537ec57";
-import { S, save, lessonState } from "../core/store.js?v=1b8537ec57";
-import { LESSONS } from "../../data/catalog.js?v=1b8537ec57";
-import { LESSON_INFO } from "../../data/references.js?v=1b8537ec57";
-import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=1b8537ec57";
-import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=1b8537ec57";
-import { get, nextReviewAt } from "../core/srs.js?v=1b8537ec57";
-import { rich, autoTerms } from "../core/rich.js?v=1b8537ec57";
-import { keepInputs } from "../viz/input-state.js?v=1b8537ec57";
-import { mountViz, destroyAll } from "../viz/index.js?v=1b8537ec57";
-import { allLabel, withQuiz } from "./practice.js?v=1b8537ec57";
-import { mergeSections } from "./merge-sections.js?v=1b8537ec57";
-import { PAGE_ORDER } from "../../data/order.js?v=1b8537ec57";
-import { progressMenu, readingHtml } from "./progmenu.js?v=1b8537ec57";
-import { lessonReading, parseSrc, pohLocator } from "../core/reading.js?v=1b8537ec57";
-import { figLinks } from "./figview.js?v=1b8537ec57";
-import { accLinks } from "./accidents.js?v=1b8537ec57";
+import { lessonPlan, practiceGoals } from "./study-plan.js?v=0307e35d86";
+import { practiceLink } from "../core/practice-links.js?v=0307e35d86";
+import { savedPages } from "../core/study.js?v=0307e35d86";
+import { relatedQuestions } from "./related-questions.js?v=0307e35d86";
+import { studyPage } from "./study-page.js?v=0307e35d86";
+import { lessonOutline, icon } from "./study-tools.js?v=0307e35d86";
+import { lessonStep, pinLesson, moveLesson, visitState } from "../core/navigation.js?v=0307e35d86";
+import { taskKeys } from "../core/acs-index.js?v=0307e35d86";
+import { book as checklists } from "../../data/checklists/catalog.js?v=0307e35d86";
+import { ACS_TASKS } from "../../data/acs.js?v=0307e35d86";
+import { debrief, noteField } from "./notebook.js?v=0307e35d86";
+import { studyInfo } from "./studyhelp.js?v=0307e35d86";
+import { lessons as labLessons, phases } from "../core/circuit.js?v=0307e35d86";
+import { h, esc, pct, reviewTime, today } from "../core/util.js?v=0307e35d86";
+import { S, save, lessonState } from "../core/store.js?v=0307e35d86";
+import { LESSONS } from "../../data/catalog.js?v=0307e35d86";
+import { LESSON_INFO } from "../../data/references.js?v=0307e35d86";
+import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=0307e35d86";
+import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=0307e35d86";
+import { get, nextReviewAt } from "../core/srs.js?v=0307e35d86";
+import { rich, autoTerms } from "../core/rich.js?v=0307e35d86";
+import { keepInputs } from "../viz/input-state.js?v=0307e35d86";
+import { mountViz, destroyAll } from "../viz/index.js?v=0307e35d86";
+import { allLabel, withQuiz } from "./practice.js?v=0307e35d86";
+import { mergeSections } from "./merge-sections.js?v=0307e35d86";
+import { PAGE_ORDER } from "../../data/order.js?v=0307e35d86";
+import { progressMenu, readingHtml } from "./progmenu.js?v=0307e35d86";
+import { lessonReading, parseSrc, pohLocator } from "../core/reading.js?v=0307e35d86";
+import { figLinks } from "./figview.js?v=0307e35d86";
+import { accLinks } from "./accidents.js?v=0307e35d86";
 export { mergeSections };
 const KIND = { ground: "Ground lesson", flight: "Flight lesson briefing", module: "Short lesson" };
 // The reading and its references load separately from the practice questions.
 // Supplement sections (data/text/x/<id>.js) slot in after the section named by `at` ("^" = first), else at the end.
 export function loadLesson(id, focus) { const L0 = LESSONS[id]; if (!L0) return Promise.reject(new Error("Lesson not found."));
-  return Promise.all([import(`../../data/text/${id}.js?v=1b8537ec57`), LESSON_INFO[id].textx ? import(`../../data/text/x/${id}.js?v=1b8537ec57`) : null,
-    id==="mn1"&&focus?.includes("-")?import("../viz/mnemo.js?v=1b8537ec57"):null])
+  return Promise.all([import(`../../data/text/${id}.js?v=0307e35d86`), LESSON_INFO[id].textx ? import(`../../data/text/x/${id}.js?v=0307e35d86`) : null,
+    id==="mn1"&&focus?.includes("-")?import("../viz/mnemo.js?v=0307e35d86"):null])
     .then(([m, x, memory]) => ({ ...L0, memory, ...LESSON_INFO[id], ...m.default, reasoning:m.reasoning, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
 // Discussion follows the selected illustration, including a direct teaching link.
 export function pageCases(lesson, page, target) {
@@ -390,10 +390,10 @@ export async function prepareLesson(id, step, example, view, focus, task) {
   if (!LESSONS[id]) return host => host.append(h("h2", {}, "Lesson not found."));
   const [text, {PROMPTS}, guide, {ANSWERS}, tasks] = await Promise.all([
     loadLesson(id,focus),
-    import("../../data/lesson-prompts.js?v=1b8537ec57"),
-    import("../../data/activities.js?v=1b8537ec57"),
-    import("../../data/lesson-answers.js?v=1b8537ec57"),
-    task ? import("../core/task-study.js?v=1b8537ec57") : null
+    import("../../data/lesson-prompts.js?v=0307e35d86"),
+    import("../../data/activities.js?v=0307e35d86"),
+    import("../../data/lesson-answers.js?v=0307e35d86"),
+    task ? import("../core/task-study.js?v=0307e35d86") : null
   ]);
   return host => {
     const p = h("div", {class:"page reader"});

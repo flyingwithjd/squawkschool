@@ -1,10 +1,10 @@
 // A vertical section through two adjoining Class E transition areas.
 // The boundary exception in §91.155(e) is for weather minima only.
-import { h, s } from "../core/util.js?v=1b8537ec57";
-import { frame, chips, slider } from "./base.js?v=1b8537ec57";
-import { aircraft, overhead, pine, hangar, halo } from "./drafting.js?v=1b8537ec57";
-import { river, road, town } from "./map-ink.js?v=1b8537ec57";
-import { group, line, many } from "./plot.js?v=1b8537ec57";
+import { h, s } from "../core/util.js?v=0307e35d86";
+import { frame, chips, slider } from "./base.js?v=0307e35d86";
+import { aircraft, overhead, pine, hangar, halo } from "./drafting.js?v=0307e35d86";
+import { river, road, town } from "./map-ink.js?v=0307e35d86";
+import { group, line, many } from "./plot.js?v=0307e35d86";
 
 const ground = 4000;
 const feet = ft => ft.toLocaleString("en-US") + "\u00a0ft";

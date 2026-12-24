@@ -1,9 +1,9 @@
 // AIM 4-5-1, 4-5-2, 4-5-7. The plot represents the contribution
 // of one source at one ground site, before fusion or track coasting.
-import { frame,chips } from "./base.js?v=1b8537ec57";
-import { s } from "../core/util.js?v=1b8537ec57";
-import { label,group,path,line,dot,many,grid,arrow,box,dim,blue,gold,ink,green,red } from "./plot.js?v=1b8537ec57";
-import { metal,steel,edge,shadow,aircraft,halo } from "./drafting.js?v=1b8537ec57";
+import { frame,chips } from "./base.js?v=0307e35d86";
+import { s } from "../core/util.js?v=0307e35d86";
+import { label,group,path,line,dot,many,grid,arrow,box,dim,blue,gold,ink,green,red } from "./plot.js?v=0307e35d86";
+import { metal,steel,edge,shadow,aircraft,halo } from "./drafting.js?v=0307e35d86";
 
 const source={
   echo:["Primary radar","Pulse","Echo","Range & bearing","The antenna points toward the echo. A longer wait for the reflection means a greater slant range. The echo alone doesn’t report a code or altitude."],

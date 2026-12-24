@@ -1,13 +1,13 @@
-import { studyRecs, recsHtml } from "./ktest.js?v=1b8537ec57";
-import { recordAttempt } from "../core/kthist.js?v=1b8537ec57";
+import { studyRecs, recsHtml } from "./ktest.js?v=0307e35d86";
+import { recordAttempt } from "../core/kthist.js?v=0307e35d86";
 // Stage checks (timed written), the pre-solo written practice exam, and the syllabus coverage checklist.
-import { h, esc, shuffle, goHash } from "../core/util.js?v=1b8537ec57";
-import { S, save } from "../core/store.js?v=1b8537ec57";
-import { STAGES, STAGE_CHECK, MISSIONS } from "../../data/course.js?v=1b8537ec57";
-import { LESSONS, lessonItems } from "../../data/index.js?v=1b8537ec57";
-import { drawCheck } from "../core/check-draw.js?v=1b8537ec57";
-import { stats, buildQueue, REVIEW_SIZE } from "../core/progress.js?v=1b8537ec57";
-import { session } from "./quiz.js?v=1b8537ec57";
+import { h, esc, shuffle, goHash } from "../core/util.js?v=0307e35d86";
+import { S, save } from "../core/store.js?v=0307e35d86";
+import { STAGES, STAGE_CHECK, MISSIONS } from "../../data/course.js?v=0307e35d86";
+import { LESSONS, lessonItems } from "../../data/index.js?v=0307e35d86";
+import { drawCheck } from "../core/check-draw.js?v=0307e35d86";
+import { stats, buildQueue, REVIEW_SIZE } from "../core/progress.js?v=0307e35d86";
+import { session } from "./quiz.js?v=0307e35d86";
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const foot = `<div class="footer">These sets are for self-study. Your instructor sets the requirements for any formal check.</div>`;
 

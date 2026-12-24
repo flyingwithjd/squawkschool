@@ -1,12 +1,12 @@
-import { h, shuffle, goHash } from "../core/util.js?v=1b8537ec57";
-import { S, save } from "../core/store.js?v=1b8537ec57";
-import { visitState } from "../core/navigation.js?v=1b8537ec57";
-import { canAsk } from "../core/srs.js?v=1b8537ec57";
-import { SOLO_TITLE } from "../core/kthist.js?v=1b8537ec57";
-import { reachedSet, isReached } from "../core/progress.js?v=1b8537ec57";
-import { QUESTIONS } from "../../data/catalog.js?v=1b8537ec57";
-import { ranges, groups, references } from "../../data/presolo.js?v=1b8537ec57";
-import { withQuiz } from "./practice.js?v=1b8537ec57";
+import { h, shuffle, goHash } from "../core/util.js?v=0307e35d86";
+import { S, save } from "../core/store.js?v=0307e35d86";
+import { visitState } from "../core/navigation.js?v=0307e35d86";
+import { canAsk } from "../core/srs.js?v=0307e35d86";
+import { SOLO_TITLE } from "../core/kthist.js?v=0307e35d86";
+import { reachedSet, isReached } from "../core/progress.js?v=0307e35d86";
+import { QUESTIONS } from "../../data/catalog.js?v=0307e35d86";
+import { ranges, groups, references } from "../../data/presolo.js?v=0307e35d86";
+import { withQuiz } from "./practice.js?v=0307e35d86";
 
 // Prefer fresh/due items. Sample one from each topic before repeating one,
 // so having just read a single section can't turn this into a one-topic test.
@@ -194,7 +194,7 @@ export function presolo(host) {
       onExit:()=>goHash("#/presolo"),onFinish:r=>savePractice(r,SOLO_TITLE,"presolo")});
     p.replaceWith(paper);
     window.scrollTo({top:0,behavior:"instant"});
-  },()=>import("./checks.js?v=1b8537ec57"));
+  },()=>import("./checks.js?v=0307e35d86"));
   worksheet(p);
   p.append(h("p",{class:"footer"},"These are study notes and practice questions. Your authorized instructor administers the required test and reviews each missed answer before solo. ",
     h("a",{href:"#/lesson/gl11/presolo"},"Review the requirements →")));

@@ -1,11 +1,11 @@
 // AIM 4-3-6 and 2-3-3. Track a physical strip as the direction reverses.
 // Keep the compass fixed to magnetic north, including after a change of end.
-import {frame,chips,slider} from "./base.js?v=1b8537ec57";
-import {s,h,shuffle} from "../core/util.js?v=1b8537ec57";
-import {responsive} from "./phone.js?v=1b8537ec57";
-import {many,group,label,line,box,dot,grid,arrow,ink,blue,gold,dim} from "./plot.js?v=1b8537ec57";
-import {edge,steel,ice,shadow,halo} from "./drafting.js?v=1b8537ec57";
-import {paintNumber} from "./number-paint.js?v=1b8537ec57";
+import {frame,chips,slider} from "./base.js?v=0307e35d86";
+import {s,h,shuffle} from "../core/util.js?v=0307e35d86";
+import {responsive} from "./phone.js?v=0307e35d86";
+import {many,group,label,line,box,dot,grid,arrow,ink,blue,gold,dim} from "./plot.js?v=0307e35d86";
+import {edge,steel,ice,shadow,halo} from "./drafting.js?v=0307e35d86";
+import {paintNumber} from "./number-paint.js?v=0307e35d86";
 
 export const rwyNum = heading=>Math.round((heading%360+360)%360/10)||36;
 const fmt=h=>String(h%360||360).padStart(3,"0")+"°";

@@ -1,11 +1,11 @@
 // Same starting position for each trial. Distances are schematic. All three
 // times are expressed as minutes at the assumed constant rate of fuel use.
-import {chips,slider} from "./base.js?v=1b8537ec57";
-import {h} from "../core/util.js?v=1b8537ec57";
-import {weatherWindow} from "./weather-window.js?v=1b8537ec57";
-import {box,path,dot,plane,line,label,ink,gold,red,blue,green,dim,many} from "./plot.js?v=1b8537ec57";
-import {edge,metal,steel,shadow} from "./drafting.js?v=1b8537ec57";
-import {lake,river,hills,town,road,runwayIcon,compassNorth} from "./map-ink.js?v=1b8537ec57";
+import {chips,slider} from "./base.js?v=0307e35d86";
+import {h} from "../core/util.js?v=0307e35d86";
+import {weatherWindow} from "./weather-window.js?v=0307e35d86";
+import {box,path,dot,plane,line,label,ink,gold,red,blue,green,dim,many} from "./plot.js?v=0307e35d86";
+import {edge,metal,steel,shadow} from "./drafting.js?v=0307e35d86";
+import {lake,river,hills,town,road,runwayIcon,compassNorth} from "./map-ink.js?v=0307e35d86";
 
 const initial=75, target=45;
 const fields=[

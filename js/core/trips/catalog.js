@@ -20,6 +20,6 @@ export const tripInfo=id=>trips.find(t=>t.id===id);
 export async function loadTrip(id) {
   const meta=tripInfo(id);
   if(!meta) return;
-  const mod=await import(`./${meta.group}.js?v=1b8537ec57`);
+  const mod=await import(`./${meta.group}.js?v=0307e35d86`);
   return mod[id];
 }

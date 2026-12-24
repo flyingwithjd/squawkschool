@@ -1,6 +1,6 @@
 // A short, optional listening aid. Decode existing Radio clips only on
 // request. No mic input, speech model, automatic playback or remote synthesis.
-import { h } from "../core/util.js?v=1b8537ec57";
+import { h } from "../core/util.js?v=0307e35d86";
 
 export function lessonVoice(getLine, label = "Hear call", station = null) {
   const button = h("button",{class:"btn listen-call",type:"button"},label);
@@ -55,7 +55,7 @@ export function lessonVoice(getLine, label = "Hear call", station = null) {
       button.setAttribute("aria-busy","true");
       button.textContent = "Cancel audio";
       status.textContent = "Loading…";
-      const [, bank] = await Promise.all([context.resume(),import("../../radio/js/voice-pack.js?v=1b8537ec57")]);
+      const [, bank] = await Promise.all([context.resume(),import("../../radio/js/voice-pack.js?v=0307e35d86")]);
       if (signal.aborted) return;
       const controller=station?.();
       let voice;

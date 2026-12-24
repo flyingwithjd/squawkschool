@@ -1,8 +1,8 @@
-import { frame, slider, chips } from "./base.js?v=1b8537ec57";
-import { s, h } from "../core/util.js?v=1b8537ec57";
+import { frame, slider, chips } from "./base.js?v=0307e35d86";
+import { s, h } from "../core/util.js?v=0307e35d86";
 
-import { loadSketch } from "./cabin-load.js?v=1b8537ec57";
-import { loads, loading, limits, fwd, digits, maxBurn, ARM, TAXI } from "./weight.js?v=1b8537ec57";
+import { loadSketch } from "./cabin-load.js?v=0307e35d86";
+import { loads, loading, limits, fwd, digits, maxBurn, ARM, TAXI } from "./weight.js?v=0307e35d86";
 
 const amber="#ffb445", sky="#9ad8ff", pale="#bed1e6", warn="#ff9d83";
 function chart(stage) {

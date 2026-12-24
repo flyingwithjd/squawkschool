@@ -1,11 +1,11 @@
 // Fictional field. Keep the same three outlines in every view so the student
 // can find the risk before using the HS description. Exaggerated strip widths.
-import {frame,chips} from "./base.js?v=1b8537ec57";
-import {s} from "../core/util.js?v=1b8537ec57";
-import {box,label,line,group,path,many,grid,arrow,dim,blue,ink,gold} from "./plot.js?v=1b8537ec57";
-import {taxiTrainer} from "./runway-boundary.js?v=1b8537ec57";
-import {shadow,steel,edge} from "./drafting.js?v=1b8537ec57";
-import {paintNumber} from "./number-paint.js?v=1b8537ec57";
+import {frame,chips} from "./base.js?v=0307e35d86";
+import {s} from "../core/util.js?v=0307e35d86";
+import {box,label,line,group,path,many,grid,arrow,dim,blue,ink,gold} from "./plot.js?v=0307e35d86";
+import {taxiTrainer} from "./runway-boundary.js?v=0307e35d86";
+import {shadow,steel,edge} from "./drafting.js?v=0307e35d86";
+import {paintNumber} from "./number-paint.js?v=0307e35d86";
 
 const spots=[
   ["circle","Circle","Runway crossing","The taxi route crosses 18L/36R before reaching the parallel runway. Trace the first set of hold lines. With a tower operating, stop there unless you have explicit clearance to cross."],
