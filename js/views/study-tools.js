@@ -1,6 +1,6 @@
-import { S } from "../core/store.js?v=d1044e3f4b";
-import { h, toast } from "../core/util.js?v=d1044e3f4b";
-import { pageInfo, editPage, upcoming, setEntry, today } from "../core/study.js?v=d1044e3f4b";
+import { S } from "../core/store.js?v=1b8537ec57";
+import { h, toast } from "../core/util.js?v=1b8537ec57";
+import { pageInfo, editPage, upcoming, setEntry, today } from "../core/study.js?v=1b8537ec57";
 
 const paths = {
   book: "M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14",
@@ -53,7 +53,7 @@ export function pageTools(key, currentPane) {
     if (lookup.disabled) return;
     lookup.disabled = true;
     try {
-      const {openLookup} = await import("./lookup.js?v=d1044e3f4b");
+      const {openLookup} = await import("./lookup.js?v=1b8537ec57");
       if (lookup.isConnected) openLookup(el.closest(".reader") || el,lookup);
     } catch { toast("Search didn’t open. Try again or use Course."); }
     finally { lookup.disabled=false; }

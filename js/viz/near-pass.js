@@ -1,10 +1,10 @@
 // Two completed VFR events. The symbols show the reported geometry at
 // closest approach, never a recommended clearance or avoidance path.
 // AIM 7-7-3, 49 CFR 830.5(a)(5), 14 CFR 91.25, AC 00-46F.
-import {chips} from "./base.js?v=d1044e3f4b";
-import {weatherWindow} from "./weather-window.js?v=d1044e3f4b";
-import {box,label,path,dot,line,group,many,arrow,dim,gold,ink,red,blue} from "./plot.js?v=d1044e3f4b";
-import {overhead,metal,edge,steel,bracket,shadow,halo} from "./drafting.js?v=d1044e3f4b";
+import {chips} from "./base.js?v=1b8537ec57";
+import {weatherWindow} from "./weather-window.js?v=1b8537ec57";
+import {box,label,path,dot,line,group,many,arrow,dim,gold,ink,red,blue} from "./plot.js?v=1b8537ec57";
+import {overhead,metal,edge,steel,bracket,shadow,halo} from "./drafting.js?v=1b8537ec57";
 
 export function reportFor(contact,agency){
   if(agency==="ntsb")return contact?

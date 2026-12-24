@@ -1,8 +1,8 @@
 // Interactive markings on the same round gauge used for failure drills.
-import { frame, chips, row, slider, ACC } from "./base.js?v=d1044e3f4b";
-import { h, s } from "../core/util.js?v=d1044e3f4b";
-import { airspeedAngle as ang } from "./dial-scales.js?v=d1044e3f4b";
-import { airspeedGauge, airspeedBands } from "./round-gauges.js?v=d1044e3f4b";
+import { frame, chips, row, slider, ACC } from "./base.js?v=1b8537ec57";
+import { h, s } from "../core/util.js?v=1b8537ec57";
+import { airspeedAngle as ang } from "./dial-scales.js?v=1b8537ec57";
+import { airspeedGauge, airspeedBands } from "./round-gauges.js?v=1b8537ec57";
 const MIN = 30, MAX = 180;
 const MARKS = {
   white: { name: "White arc · 40–85 KIAS", big: "Flap range", t: "Full-flap operating range. The lower end marks VS0, stall speed in landing configuration at max weight. The top marks VFE with flaps beyond 10°. This model also permits up to 10° at 110 KIAS or below." },

@@ -1,15 +1,15 @@
-import {towerStations} from "./controller-voices.js?v=d1044e3f4b";
-import {pilotSpeech} from "./pilot-speech.js?v=d1044e3f4b";
-import {course, practiceCases as situations} from "../data/directory.js?v=d1044e3f4b";
-import {runwayPlan} from "../data/runways.js?v=d1044e3f4b";
-import {localClips} from "./voice.js?v=d1044e3f4b";
-import {nextFlight, stageOf, welcome, library, bindTraining, stageBrowser} from "./training.js?v=d1044e3f4b";
-import {whenUnlocked, watchStartup, retryStartup} from "../../js/gate.js?v=d1044e3f4b";
-import {esc} from "../../js/core/util.js?v=d1044e3f4b";
-import {AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail} from "./callsign.js?v=d1044e3f4b";
-import {pilotVoices, validPilotVoice} from "./voice-info.js?v=d1044e3f4b";
-import {createRadioAudio} from "./audio.js?v=d1044e3f4b";
-import {termify, initTermPopovers} from "./terms.js?v=d1044e3f4b";
+import {towerStations} from "./controller-voices.js?v=1b8537ec57";
+import {pilotSpeech} from "./pilot-speech.js?v=1b8537ec57";
+import {course, practiceCases as situations} from "../data/directory.js?v=1b8537ec57";
+import {runwayPlan} from "../data/runways.js?v=1b8537ec57";
+import {localClips} from "./voice.js?v=1b8537ec57";
+import {nextFlight, stageOf, welcome, library, bindTraining, stageBrowser} from "./training.js?v=1b8537ec57";
+import {whenUnlocked, watchStartup, retryStartup} from "../../js/gate.js?v=1b8537ec57";
+import {esc} from "../../js/core/util.js?v=1b8537ec57";
+import {AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail} from "./callsign.js?v=1b8537ec57";
+import {pilotVoices, validPilotVoice} from "./voice-info.js?v=1b8537ec57";
+import {createRadioAudio} from "./audio.js?v=1b8537ec57";
+import {termify, initTermPopovers} from "./terms.js?v=1b8537ec57";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -238,8 +238,8 @@ function renderHub() {
     let dependencies;
     try {
       dependencies=await Promise.all([
-        import("../data/school.js?v=d1044e3f4b"),import("../data/missions.js?v=d1044e3f4b"),
-        import("../data/airports.js?v=d1044e3f4b")
+        import("../data/school.js?v=1b8537ec57"),import("../data/missions.js?v=1b8537ec57"),
+        import("../data/airports.js?v=1b8537ec57")
       ]);
     } catch(error) { if(host.isConnected && !host.hidden)retryStartup(error,false); return; }
     if(!host.isConnected || host.hidden)return;
@@ -394,7 +394,7 @@ function renderHub() {
     refreshCallsignPreview();
     showAircraft();
     if (!store.light && !navigator.connection?.saveData && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      stage??=import("../../js/views/hero172.js?v=d1044e3f4b").then(async m=>{
+      stage??=import("../../js/views/hero172.js?v=1b8537ec57").then(async m=>{
         if(!preview.isConnected)return;
         const view=await m.mountHero172(preview,true,store.model);
         if(view)poster.remove();
@@ -477,8 +477,8 @@ async function openFlight(options) {
   try {
     if (!session.launch || (!store.light && !session.createAirportScene)) {
       const [{launch},scene]=await Promise.all([
-        import("./flight.js?v=d1044e3f4b"),
-        store.light ? null : import("./scene3d.js?v=d1044e3f4b").catch(()=>{
+        import("./flight.js?v=1b8537ec57"),
+        store.light ? null : import("./scene3d.js?v=1b8537ec57").catch(()=>{
           if (pendingLaunch===ready) showToast("3D unavailable. Switched to the airport map.");
         })
       ]);
@@ -489,7 +489,7 @@ async function openFlight(options) {
     if (options.link) {
       const query = new URLSearchParams(location.search);
       if (query.has("lesson") && !query.has("lab")) {
-        options.fromLesson = await import("../../js/core/lesson-return.js?v=d1044e3f4b")
+        options.fromLesson = await import("../../js/core/lesson-return.js?v=1b8537ec57")
           .then(m=>m.lessonReturn(query.get("lesson"))).catch(()=>null);
         if (pendingLaunch!==ready) return;
       }

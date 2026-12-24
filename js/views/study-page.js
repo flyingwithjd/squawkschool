@@ -1,7 +1,7 @@
-import { illustrationCheck } from "../../data/illustration-checks.js?v=d1044e3f4b";
-import { pageTools, icon, followInspection } from "./study-tools.js?v=d1044e3f4b";
-import { h } from "../core/util.js?v=d1044e3f4b";
-import { showPart } from "../core/rich.js?v=d1044e3f4b";
+import { illustrationCheck } from "../../data/illustration-checks.js?v=1b8537ec57";
+import { pageTools, icon, followInspection } from "./study-tools.js?v=1b8537ec57";
+import { h } from "../core/util.js?v=1b8537ec57";
+import { showPart } from "../core/rich.js?v=1b8537ec57";
 
 // Optional connections within a page. A control supplies a topic, never
 // a selector or a scroll offset. Missing topics use the active pane, then

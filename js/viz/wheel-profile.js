@@ -1,9 +1,9 @@
 // Wheel-level view for the flight profiles. Looking from the same side as
 // the full airplane. Follow the main axle and move the field below it.
 // The contact patch belongs to the tire, never to a generic airframe box.
-import {s} from "../core/util.js?v=d1044e3f4b";
-import {path,line,dot,box,group,many,gold,green,dim,ink,blue} from "./plot.js?v=d1044e3f4b";
-import {edge,metal,steel,shadow} from "./drafting.js?v=d1044e3f4b";
+import {s} from "../core/util.js?v=1b8537ec57";
+import {path,line,dot,box,group,many,gold,green,dim,ink,blue} from "./plot.js?v=1b8537ec57";
+import {edge,metal,steel,shadow} from "./drafting.js?v=1b8537ec57";
 
 const wheel=(x,y,z)=>group(
   dot(0,0,8.55,"#050c15",metal,.95)+dot(0,0,6.4,"#0e1a2a",edge,.86)+

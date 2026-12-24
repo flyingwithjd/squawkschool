@@ -1,4 +1,4 @@
-import {designator,runwayPaint,runwayPlan} from "../../radio/js/runway-markings.js?v=d1044e3f4b";
+import {designator,runwayPaint,runwayPlan} from "../../radio/js/runway-markings.js?v=1b8537ec57";
 
 // Fictional nonprecision runways. Both ends of the same strip are
 // projected from feet, including the reciprocal numbers. AIM 2-1, 2-3.

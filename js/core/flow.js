@@ -1,10 +1,10 @@
 // The unit plan is shared by Now, Contents, lessons and lesson review.
 // Keys of teaching pages stay numeric so saved links survive a new route.
-import { PATH, FIRST_LOOK, REVISIT, PRIOR_BLOCKS } from "../../data/path.js?v=d1044e3f4b";
-import { get, canAsk, isBlind } from "./srs.js?v=d1044e3f4b";
-import { LESSONS, QUESTIONS, secKey, lessonItems } from "../../data/catalog.js?v=d1044e3f4b";
-import { practiceHome, reachedSet, isReached, stats } from "./progress.js?v=d1044e3f4b";
-import { S, save } from "./store.js?v=d1044e3f4b";
+import { PATH, FIRST_LOOK, REVISIT, PRIOR_BLOCKS } from "../../data/path.js?v=1b8537ec57";
+import { get, canAsk, isBlind } from "./srs.js?v=1b8537ec57";
+import { LESSONS, QUESTIONS, secKey, lessonItems } from "../../data/catalog.js?v=1b8537ec57";
+import { practiceHome, reachedSet, isReached, stats } from "./progress.js?v=1b8537ec57";
+import { S, save } from "./store.js?v=1b8537ec57";
 // Question ids by page key "lesson/sec", in bank order.
 let BY = null; export function byPage() { if (BY) return BY; BY = {}; for (const q of Object.values(QUESTIONS)) { const k = secKey(q); if (k) (BY[k] ||= []).push(q.id); } return BY; }
 export const pageIds = (lid, sid) => byPage()[lid + "/" + sid] || [];
@@ -158,8 +158,8 @@ export function finish(lid) {
   ls.fin ||= Date.now();
   save();
 }
-import PI from "../../data/pageindex.js?v=d1044e3f4b";
-import { nextLesson, readingProgress } from "./progress.js?v=d1044e3f4b";
+import PI from "../../data/pageindex.js?v=1b8537ec57";
+import { nextLesson, readingProgress } from "./progress.js?v=1b8537ec57";
 export const pagesOf = (lid) => (PI.lessons[lid] || []).map(([id, label, title]) => ({ id, label, title }));
 export const pageIndex = () => PI;
 // A direct link to a reference page or practice set need not be where the

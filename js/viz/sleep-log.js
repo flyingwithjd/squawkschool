@@ -1,9 +1,9 @@
 // Fictitious sleep diary. Bar length represents time asleep, never
 // a clearance to fly. The last two cases both show eight hours in bed.
-import {chips} from "./base.js?v=d1044e3f4b";
-import {weatherWindow} from "./weather-window.js?v=d1044e3f4b";
-import {box,dot,line,label,many,gold,blue,ink,dim} from "./plot.js?v=d1044e3f4b";
-import {edge,shadow} from "./drafting.js?v=d1044e3f4b";
+import {chips} from "./base.js?v=1b8537ec57";
+import {weatherWindow} from "./weather-window.js?v=1b8537ec57";
+import {box,dot,line,label,many,gold,blue,ink,dim} from "./plot.js?v=1b8537ec57";
+import {edge,shadow} from "./drafting.js?v=1b8537ec57";
 
 const full=[[2,10]],late=[[5,10]];
 const logs={

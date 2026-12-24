@@ -1,7 +1,7 @@
 // Right-facing profile, origin at the ear canal. Use the same landmarks
 // for equipment and the enlarged ear and sinus views.
-import {group,path,line,dot,box,many,ink,dim,blue,gold} from "./plot.js?v=d1044e3f4b";
-import {edge,steel,shadow,metal} from "./drafting.js?v=d1044e3f4b";
+import {group,path,line,dot,box,many,ink,dim,blue,gold} from "./plot.js?v=1b8537ec57";
+import {edge,steel,shadow,metal} from "./drafting.js?v=1b8537ec57";
 
 const face="#213449",light="#344d66";
 const skull=path("M-28 15C-41 4 -49 -16 -41 -42C-33 -67 -1 -71 20 -60Q39 -51 38 -28L35 -19Q37 -13 48 1Q49 4 43 5L38 6L37 12L34 15L37 18L35 22L33 24L34 30Q34 36 26 37L10 36L7 57L-31 41Q-24 28 -28 15Z",metal,1.55,face)+

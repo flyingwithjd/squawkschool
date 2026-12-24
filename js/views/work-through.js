@@ -1,9 +1,9 @@
 // Optional, unscored practice after a miss or an uncertain answer. Load only
 // on request. Closing the sheet returns to the same explanation and scroll.
-import { h, shuffle } from "../core/util.js?v=d1044e3f4b";
-import { parseSrc, pohLocator } from "../core/reading.js?v=d1044e3f4b";
-import { transfers } from "../../data/transfer.js?v=d1044e3f4b";
-import { investigations } from "../../data/investigations.js?v=d1044e3f4b";
+import { h, shuffle } from "../core/util.js?v=1b8537ec57";
+import { parseSrc, pohLocator } from "../core/reading.js?v=1b8537ec57";
+import { transfers } from "../../data/transfer.js?v=1b8537ec57";
+import { investigations } from "../../data/investigations.js?v=1b8537ec57";
 
 function citations(value) {
   const list=h("div",{class:"lesson-refs"});
@@ -82,7 +82,7 @@ function experiment(dialog,key,item) {
     loading=true;
     demo.append(h("p",{role:"status"},"Opening diagram…"));
     try {
-      const mod=await import(`../viz/${type}.js?v=d1044e3f4b`);
+      const mod=await import(`../viz/${type}.js?v=1b8537ec57`);
       if(!active())return;
       demo.replaceChildren();
       view=await mod.mount(demo,{id:lab?.id,exploreOnly:true});
@@ -111,7 +111,7 @@ export async function workThrough(dialog,key,item,repeat=false) {
   const challenge=!repeat && transfers[item.id];
   if(challenge)body.replaceChildren(comparison(challenge,item.src));
   const [unit,sid]=key.split("/");
-  const {loadLesson}=await import("./lesson.js?v=d1044e3f4b");
+  const {loadLesson}=await import("./lesson.js?v=1b8537ec57");
   const lesson=await loadLesson(unit);
   if(!dialog.isConnected || !dialog.open)return;
   const page=lesson.sections.find(x=>x.id===sid);

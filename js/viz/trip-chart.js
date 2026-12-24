@@ -1,7 +1,7 @@
-import { chartTilt } from "../core/trips/brief.js?v=d1044e3f4b";
-import { ink, dim, gold, blue, green, red, bg, rad, line, box, path, dot, group, plane, many, label, grid } from "./plot.js?v=d1044e3f4b";
-import { steel, metal, edge, shadow, halo } from "./drafting.js?v=d1044e3f4b";
-import { mapBackground, runwayIcon, compassNorth, road, river, town, hills, lake } from "./map-ink.js?v=d1044e3f4b";
+import { chartTilt } from "../core/trips/brief.js?v=1b8537ec57";
+import { ink, dim, gold, blue, green, red, bg, rad, line, box, path, dot, group, plane, many, label, grid } from "./plot.js?v=1b8537ec57";
+import { steel, metal, edge, shadow, halo } from "./drafting.js?v=1b8537ec57";
+import { mapBackground, runwayIcon, compassNorth, road, river, town, hills, lake } from "./map-ink.js?v=1b8537ec57";
 
 // A local tangent plane in nautical miles. The display and problem use
 // the same distances, so a pilotage estimate works on every new layout.

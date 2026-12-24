@@ -1,11 +1,11 @@
 // Small training exhibits. Labels are deliberately repeated in the
 // selectable evidence text, including units and the time of observations.
-import { ink, dim, gold, blue, green, red, bg, line, path, group, dot, box, many, label, arrow, plane } from "./plot.js?v=d1044e3f4b";
-import { aircraft, overhead, tailView, steel, edge, metal, shadow, pine, mast, hangar, halo, ridges, compass, bracket } from "./drafting.js?v=d1044e3f4b";
-import { layer, cumulus, strip, drop, snow } from "./weather-art.js?v=d1044e3f4b";
-import { nightTaxi } from "./airport-art.js?v=d1044e3f4b";
-import { attitude, modesDisplay, nightWindow, plumbing, screw } from "./instrument-art.js?v=d1044e3f4b";
-import { mapBackground, lake, town, river, road, hills, runwayIcon } from "./map-ink.js?v=d1044e3f4b";
+import { ink, dim, gold, blue, green, red, bg, line, path, group, dot, box, many, label, arrow, plane } from "./plot.js?v=1b8537ec57";
+import { aircraft, overhead, tailView, steel, edge, metal, shadow, pine, mast, hangar, halo, ridges, compass, bracket } from "./drafting.js?v=1b8537ec57";
+import { layer, cumulus, strip, drop, snow } from "./weather-art.js?v=1b8537ec57";
+import { nightTaxi } from "./airport-art.js?v=1b8537ec57";
+import { attitude, modesDisplay, nightWindow, plumbing, screw } from "./instrument-art.js?v=1b8537ec57";
+import { mapBackground, lake, town, river, road, hills, runwayIcon } from "./map-ink.js?v=1b8537ec57";
 
 export const exhibit=(body,h=140)=>`<svg viewBox="0 0 360 ${h}" aria-hidden="true" focusable="false">${body}</svg>`;
 function seat(x,y,pair,color) {

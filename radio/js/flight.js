@@ -1,21 +1,21 @@
-import {assignControllers} from "./controller-voices.js?v=d1044e3f4b";
-import {liveFlight} from "./live-flight.js?v=d1044e3f4b";
-import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=d1044e3f4b";
-import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=d1044e3f4b";
-import {controllerCalls} from "../data/controller-calls.js?v=d1044e3f4b";
-import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic} from "../data/school.js?v=d1044e3f4b";
-import {spokenExample, spokenPilotCall, altitudeWords, reviewExample} from "./phraseology.js?v=d1044e3f4b";
-import {runwayPlan} from "../data/runways.js?v=d1044e3f4b";
-import {readingDifference} from "./voice.js?v=d1044e3f4b";
-import {createMapScene} from "./map-scene.js?v=d1044e3f4b";
-import {esc} from "../../js/core/util.js?v=d1044e3f4b";
-import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=d1044e3f4b";
-import {journey, secondLeg, pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=d1044e3f4b";
-import {towerAtis} from "../data/regional.js?v=d1044e3f4b";
-import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=d1044e3f4b";
-import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=d1044e3f4b";
-import {createAirportDiagram} from "./diagram.js?v=d1044e3f4b";
-import {termify} from "./terms.js?v=d1044e3f4b";
+import {assignControllers} from "./controller-voices.js?v=1b8537ec57";
+import {liveFlight} from "./live-flight.js?v=1b8537ec57";
+import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=1b8537ec57";
+import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=1b8537ec57";
+import {controllerCalls} from "../data/controller-calls.js?v=1b8537ec57";
+import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic} from "../data/school.js?v=1b8537ec57";
+import {spokenExample, spokenPilotCall, altitudeWords, reviewExample} from "./phraseology.js?v=1b8537ec57";
+import {runwayPlan} from "../data/runways.js?v=1b8537ec57";
+import {readingDifference} from "./voice.js?v=1b8537ec57";
+import {createMapScene} from "./map-scene.js?v=1b8537ec57";
+import {esc} from "../../js/core/util.js?v=1b8537ec57";
+import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=1b8537ec57";
+import {journey, secondLeg, pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=1b8537ec57";
+import {towerAtis} from "../data/regional.js?v=1b8537ec57";
+import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=1b8537ec57";
+import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=1b8537ec57";
+import {createAirportDiagram} from "./diagram.js?v=1b8537ec57";
+import {termify} from "./terms.js?v=1b8537ec57";
 
 // Same review threshold as in the P6/P7 comparison. Confidence decides whether to
 // verify the transcript, never how many points a transmission earns.

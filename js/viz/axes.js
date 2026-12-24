@@ -1,9 +1,9 @@
 // Three axes through the CG: rotate the airplane about each, with the axis drawn in the accent.
 // Cause, then effect: the control surface deflects first (exaggerated, outlined in gold), then the airplane rotates.
 // Model signs: ail>0 = right aileron TE up / left down (roll right); elev<0 = elevator TE up (nose up); rud>0 = rudder TE right (nose right).
-import { frame, chips } from "./base.js?v=d1044e3f4b";
-import { planeStage } from "./planestage.js?v=d1044e3f4b";
-import { clamp, h } from "../core/util.js?v=d1044e3f4b";
+import { frame, chips } from "./base.js?v=1b8537ec57";
+import { planeStage } from "./planestage.js?v=1b8537ec57";
+import { clamp, h } from "../core/util.js?v=1b8537ec57";
 const DEF = 28;   // visual surface deflection, deg. Exaggerated for clarity; real travel is smaller (see the POH).
 const AX = {
   roll: { label: "Longitudinal axis", surface: "Ailerons", dir: ["right", "left"], verb: "Rolling", held: "Banked", line: [[14, 0, 0], [-24, 0, 0]], att: "bank", amp: 30, hl: ["ailerons"], pose: (s) => ({ ail: s * DEF }),

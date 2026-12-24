@@ -2,10 +2,10 @@
 // 6.1 psid limit. A slow loss is compressed in time for comparison.
 // Regulate pressure, then derive altitude. Keep leak state independent of
 // aircraft altitude so adjusting the slider never traps a cabin in a vacuum.
-import { frame, chips, slider, row, loop } from "./base.js?v=d1044e3f4b";
-import { reduced, s } from "../core/util.js?v=d1044e3f4b";
-import { ink,dim,gold,blue,red,bg,fine,box,dot,path,line,arrow,label,many,grid } from "./plot.js?v=d1044e3f4b";
-import { steel,metal,edge,bracket,halo } from "./drafting.js?v=d1044e3f4b";
+import { frame, chips, slider, row, loop } from "./base.js?v=1b8537ec57";
+import { reduced, s } from "../core/util.js?v=1b8537ec57";
+import { ink,dim,gold,blue,red,bg,fine,box,dot,path,line,arrow,label,many,grid } from "./plot.js?v=1b8537ec57";
+import { steel,metal,edge,bracket,halo } from "./drafting.js?v=1b8537ec57";
 
 const PS = [[0, 14.7], [2000, 13.7], [4000, 12.7], [6000, 11.8], [8000, 10.9], [10000, 10.1], [12000, 9.4], [14000, 8.6], [16000, 8.0], [18000, 7.3], [20000, 6.8], [22000, 6.2], [24000, 5.7], [26000, 5.2], [28000, 4.8], [30000, 4.4]];
 export function psi(a) { for (let i = 1; i < PS.length; i++) if (a <= PS[i][0]) { const [a0, p0] = PS[i - 1], [a1, p1] = PS[i]; return p0 + ((a - a0) / (a1 - a0)) * (p1 - p0); } return 4.4; }

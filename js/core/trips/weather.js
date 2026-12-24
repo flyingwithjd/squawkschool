@@ -1,4 +1,4 @@
-import { fmt, feet, zulu, sheet, yes, no, calc, chart, legs, at, step, trip } from "./brief.js?v=d1044e3f4b";
+import { fmt, feet, zulu, sheet, yes, no, calc, chart, legs, at, step, trip } from "./brief.js?v=1b8537ec57";
 
 export function weather(seed,paths={}) {
   const k=seed%3, r=chart(seed,36+4*k,68+4*k,22+2*k);

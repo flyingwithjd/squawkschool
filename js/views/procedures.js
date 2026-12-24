@@ -1,11 +1,11 @@
 // The checklist is the primary activity. Existing panel and recall exercises
 // have their own URLs, so returning from one restores the actual checklist.
-import { visitState } from "../core/navigation.js?v=d1044e3f4b";
-import { h, esc } from "../core/util.js?v=d1044e3f4b";
-import { mountViz } from "../viz/index.js?v=d1044e3f4b";
-import { aircraft, checklistStyle, clearPhase, clearRehearsal, hasFlightProgress, lastPhase, readPhase, selectedScenario } from "../core/checklists.js?v=d1044e3f4b";
-import { rememberPanel } from "../core/skyhawk.js?v=d1044e3f4b";
-import { phases, alternatives, abnormal, emergencies, book, drills, normalPath, nextPhase, scenarios } from "../../data/checklists/catalog.js?v=d1044e3f4b";
+import { visitState } from "../core/navigation.js?v=1b8537ec57";
+import { h, esc } from "../core/util.js?v=1b8537ec57";
+import { mountViz } from "../viz/index.js?v=1b8537ec57";
+import { aircraft, checklistStyle, clearPhase, clearRehearsal, hasFlightProgress, lastPhase, readPhase, selectedScenario } from "../core/checklists.js?v=1b8537ec57";
+import { rememberPanel } from "../core/skyhawk.js?v=1b8537ec57";
+import { phases, alternatives, abnormal, emergencies, book, drills, normalPath, nextPhase, scenarios } from "../../data/checklists/catalog.js?v=1b8537ec57";
 
 const home = "#/procedures";
 const footer = `<div class="footer">Ground study only. For flight, use the current checklist, approved handbook and supplements for your airplane with your instructor. <a href="#/about">Sources and licenses</a></div>`;

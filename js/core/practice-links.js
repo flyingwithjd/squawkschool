@@ -1,6 +1,6 @@
 // Stable page ids keep practice destinations independent of course order.
 // Neither a detour nor returning from it gives reading or quiz credit.
-import { S } from "./store.js?v=d1044e3f4b";
+import { S } from "./store.js?v=1b8537ec57";
 
 const routes = [
   ["gl4/legs ap7/ctaf rc1/tech", "sqf-pattern-first", "Make the calls from downwind to landing"],

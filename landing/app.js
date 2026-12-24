@@ -1,4 +1,4 @@
-import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=d1044e3f4b'
+import { whenUnlocked, watchStartup, retryStartup } from '../js/gate.js?v=1b8537ec57'
 
 whenUnlocked(() => {
   const $ = id => document.getElementById(id)
@@ -32,7 +32,7 @@ whenUnlocked(() => {
   }
   let course=null, picking=true, fromLesson=null
   const lessonKey=new URLSearchParams(location.search).get('lesson')
-  const lessonTarget=lessonKey ? import('../js/core/lesson-return.js?v=d1044e3f4b')
+  const lessonTarget=lessonKey ? import('../js/core/lesson-return.js?v=1b8537ec57')
     .then(m=>m.lessonReturn(lessonKey)).catch(()=>null) : null
   const returnToLesson=()=>{location.href=fromLesson.href}
   const conditions=e=>e.engineOut?'Calm winds':e.riverBend?'8 kt crosswind':
@@ -72,10 +72,10 @@ whenUnlocked(() => {
   const sessionBests=new Map()
   let history = [], previousTime, carry = 0, frame, drag
   let tape, shared
-  const recording=()=>import('./recording.js?v=d1044e3f4b')
+  const recording=()=>import('./recording.js?v=1b8537ec57')
   let book
   async function records(){
-    const {createRecords}=await import('./records.js?v=d1044e3f4b')
+    const {createRecords}=await import('./records.js?v=1b8537ec57')
     return book??=createRecords(recordsUrl,fields,storage,watchReplay,()=>disposeReplay?.pause())
   }
   let sound, assisted = false

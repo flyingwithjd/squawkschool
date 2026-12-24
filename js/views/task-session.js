@@ -1,15 +1,15 @@
-import { h } from "../core/util.js?v=d1044e3f4b";
-import { taskStudy } from "../core/task-study.js?v=d1044e3f4b";
-import { REFLECTION } from "../../data/acs-reflection.js?v=d1044e3f4b";
-import { page } from "./layout.js?v=d1044e3f4b";
-import { sessionList } from "./study-session.js?v=d1044e3f4b";
+import { h } from "../core/util.js?v=1b8537ec57";
+import { taskStudy } from "../core/task-study.js?v=1b8537ec57";
+import { REFLECTION } from "../../data/acs-reflection.js?v=1b8537ec57";
+import { page } from "./layout.js?v=1b8537ec57";
+import { sessionList } from "./study-session.js?v=1b8537ec57";
 
 export async function prepareTask(code,mode) {
   const task=taskStudy(code);
   if(!task) return host=>page(host).append(h("h1",{},"Choose an ACS task"),h("a",{href:"#/acs"},"View tasks →"));
   const {pages,next,queue,done,href,title}=task;
   if(mode==="questions" && queue.length) {
-    const {session}=await import("./quiz.js?v=d1044e3f4b");
+    const {session}=await import("./quiz.js?v=1b8537ec57");
     return host=>{
       task.startQuiz();
       return session(page(host),{queue,mode:"learn",title:"Related practice",label:code,

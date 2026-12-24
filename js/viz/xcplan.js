@@ -1,8 +1,8 @@
 // One fictional day VFR trip, then two independent outcomes. A shared plan
 // supplies the map vectors, log, fuel ledger, timing and debrief.
-import {h,s} from "../core/util.js?v=d1044e3f4b";
-import {bearing,windTriangle} from "./wind-math.js?v=d1044e3f4b";
-import {xcArt} from "./xc-art.js?v=d1044e3f4b";
+import {h,s} from "../core/util.js?v=1b8537ec57";
+import {bearing,windTriangle} from "./wind-math.js?v=1b8537ec57";
+import {xcArt} from "./xc-art.js?v=1b8537ec57";
 
 const clock=m=>String(Math.floor(m/60)).padStart(2,"0")+String(m%60).padStart(2,"0")+"Z";
 const duration=seconds=>Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");

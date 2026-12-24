@@ -1,11 +1,11 @@
 // Side section at the left wing. The local build-up is exaggerated to
 // compare its location. No suggested ice thickness or performance penalty.
-import {frame} from "./base.js?v=d1044e3f4b";
-import {s} from "../core/util.js?v=d1044e3f4b";
-import {ink,dim,blue,gold,red,many,dot,line,path,box,arrow,grid,label,group} from "./plot.js?v=d1044e3f4b";
-import {steel,metal,edge,shadow,ice,bracket} from "./drafting.js?v=d1044e3f4b";
-import {compareIce} from "./ice-state.js?v=d1044e3f4b";
-import {edgeSkin,wingRib} from "./wing-rib.js?v=d1044e3f4b";
+import {frame} from "./base.js?v=1b8537ec57";
+import {s} from "../core/util.js?v=1b8537ec57";
+import {ink,dim,blue,gold,red,many,dot,line,path,box,arrow,grid,label,group} from "./plot.js?v=1b8537ec57";
+import {steel,metal,edge,shadow,ice,bracket} from "./drafting.js?v=1b8537ec57";
+import {compareIce} from "./ice-state.js?v=1b8537ec57";
+import {edgeSkin,wingRib} from "./wing-rib.js?v=1b8537ec57";
 const fluid="#64ece4";
 const rib=grid(8,35,344,244,12,8).replaceAll("#263b50","#203145")+wingRib+
   path("M222 143L229 183L212 212H196L207 181L203 144Z",metal,1.6,"#20384d")+

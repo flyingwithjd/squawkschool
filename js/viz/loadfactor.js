@@ -2,10 +2,10 @@
 // that bank changes the vertical acceleration before it changes the path.
 // 172S handbook, stall table and section 2. Keep indicated values tied to
 // the table. Use calibrated speed for speed-squared calculations.
-import { frame, slider, chips } from "./base.js?v=d1044e3f4b";
-import { h, s } from "../core/util.js?v=d1044e3f4b";
-import { gold, ink, dim, blue, red, fine, muted, rad, box, tick, path, label, line, arrow, poly, many } from "./plot.js?v=d1044e3f4b";
-import { tailView, ridges, shadow, edge } from "./drafting.js?v=d1044e3f4b";
+import { frame, slider, chips } from "./base.js?v=1b8537ec57";
+import { h, s } from "../core/util.js?v=1b8537ec57";
+import { gold, ink, dim, blue, red, fine, muted, rad, box, tick, path, label, line, arrow, poly, many } from "./plot.js?v=1b8537ec57";
+import { tailView, ridges, shadow, edge } from "./drafting.js?v=1b8537ec57";
 
 const POH = {
   up:{ kcas:53, indicated:{0:48,30:52,45:57,60:68} },

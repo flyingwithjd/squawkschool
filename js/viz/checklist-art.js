@@ -1,12 +1,12 @@
 // Lightweight line drawings. All motion follows input, with no render loop.
 // Text equivalents of instrument readings and discrepancies are in the card.
-import {pitot, fitting} from "./pressure-openings.js?v=d1044e3f4b";
-import {controlLock,fuelSelector,fuelShutoff,ventilation,windshield,restraints,seatBack,toeBrakes,cabinAccess,extinguisher} from "./cockpit-details.js?v=d1044e3f4b";
-import { sampleCup as cup } from "./sample-cup.js?v=d1044e3f4b";
-import {alphaSign,holdLines,taxiTrainer} from "./runway-boundary.js?v=d1044e3f4b";
-import {mainWheel,noseWheel,rearTire} from "./wheel-detail.js?v=d1044e3f4b";
-import {tankCheck,fuelIndications} from "./fuel-check.js?v=d1044e3f4b";
-import { esc } from "../core/util.js?v=d1044e3f4b";
+import {pitot, fitting} from "./pressure-openings.js?v=1b8537ec57";
+import {controlLock,fuelSelector,fuelShutoff,ventilation,windshield,restraints,seatBack,toeBrakes,cabinAccess,extinguisher} from "./cockpit-details.js?v=1b8537ec57";
+import { sampleCup as cup } from "./sample-cup.js?v=1b8537ec57";
+import {alphaSign,holdLines,taxiTrainer} from "./runway-boundary.js?v=1b8537ec57";
+import {mainWheel,noseWheel,rearTire} from "./wheel-detail.js?v=1b8537ec57";
+import {tankCheck,fuelIndications} from "./fuel-check.js?v=1b8537ec57";
+import { esc } from "../core/util.js?v=1b8537ec57";
 const planePath=new URL("../../assets/skyhawk-plan.png",import.meta.url).href;
 const rampPath=new URL("../../assets/skyhawk-ramp.webp",import.meta.url).href;
 const sidePath=new URL("../../assets/skyhawk-side.png",import.meta.url).href;

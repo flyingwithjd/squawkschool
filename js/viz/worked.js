@@ -1,10 +1,10 @@
 // One situation, several sets of evidence. Reveal the reasoning only on request.
 // No score or scheduling side effects. The student chooses what to save.
-import { h } from "../core/util.js?v=d1044e3f4b";
-import { S, save } from "../core/store.js?v=d1044e3f4b";
-import { CASES } from "../../data/worked.js?v=d1044e3f4b";
-import { picture } from "./worked-art.js?v=d1044e3f4b";
-import { revealInPlace } from "./reveal-in-place.js?v=d1044e3f4b";
+import { h } from "../core/util.js?v=1b8537ec57";
+import { S, save } from "../core/store.js?v=1b8537ec57";
+import { CASES } from "../../data/worked.js?v=1b8537ec57";
+import { picture } from "./worked-art.js?v=1b8537ec57";
+import { revealInPlace } from "./reveal-in-place.js?v=1b8537ec57";
 
 export function mount(host, { example, initial = null, resume, onProgress, teaching }) {
   const item = CASES[example];

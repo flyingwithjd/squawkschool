@@ -1,11 +1,11 @@
 // Flight controls on their hinges. Drag the drawn yoke (turn = roll, pull/push = pitch) and press the rudder pedals (yaw);
 // the 3D airplane moves its surfaces and responds gently about each axis. Secondary mode: trim and flaps.
-import { drawYoke,drawPedals } from "./cockpit-inputs.js?v=d1044e3f4b";
-import { frame, chips } from "./base.js?v=d1044e3f4b";
-import { planeStage } from "./planestage.js?v=d1044e3f4b";
-import { trimFlaps } from "./trimflaps.js?v=d1044e3f4b";
-import { h, s, clamp, reduced } from "../core/util.js?v=d1044e3f4b";
-import { tags3d,surfaceLabel } from "./tags3d.js?v=d1044e3f4b";
+import { drawYoke,drawPedals } from "./cockpit-inputs.js?v=1b8537ec57";
+import { frame, chips } from "./base.js?v=1b8537ec57";
+import { planeStage } from "./planestage.js?v=1b8537ec57";
+import { trimFlaps } from "./trimflaps.js?v=1b8537ec57";
+import { h, s, clamp, reduced } from "../core/util.js?v=1b8537ec57";
+import { tags3d,surfaceLabel } from "./tags3d.js?v=1b8537ec57";
 // model signs: ail>0 = roll right; elev<0 = trailing edge up (nose up); rud>0 = right rudder; trim>0 = tab TE down (nose-up trim); steer>0 = nosewheel left
 // Shared drag-and-spring behaviour for the drawn cockpit controls: drag moves them, release springs them back to neutral.
 function springy(box, { get, set, fromDown, fromMove, keys }) {

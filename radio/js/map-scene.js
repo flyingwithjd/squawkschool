@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=d1044e3f4b";
-import {createAirportDiagram} from "./diagram.js?v=d1044e3f4b";
-import {pairTrafficLeg,pathTools} from "./motion.js?v=d1044e3f4b";
+import {trafficModel} from "../data/traffic.js?v=1b8537ec57";
+import {createAirportDiagram} from "./diagram.js?v=1b8537ec57";
+import {pairTrafficLeg,pathTools} from "./motion.js?v=1b8537ec57";
 
 const {planLeg}=pathTools(THREE);
 

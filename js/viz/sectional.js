@@ -1,11 +1,11 @@
 // Inspect one symbol at either printed scale. Keep the selection and zoom
 // around it. The ground layer doubles, printed airport symbols stay legible.
-import {frame,chips} from "./base.js?v=d1044e3f4b";
-import {h,s} from "../core/util.js?v=d1044e3f4b";
-import {box,dot,label,line,path,group,many,gold,ink,dim} from "./plot.js?v=d1044e3f4b";
-import {shadow} from "./drafting.js?v=d1044e3f4b";
-import {FIELDS} from "./chart-key.js?v=d1044e3f4b";
-import {land,POS,BLUE,MAG,airport,waypoint,obstruction,station,delta,vignette,mef,selected,strokeLabel,CLSD_R,VIG_R} from "./nav-map.js?v=d1044e3f4b";
+import {frame,chips} from "./base.js?v=1b8537ec57";
+import {h,s} from "../core/util.js?v=1b8537ec57";
+import {box,dot,label,line,path,group,many,gold,ink,dim} from "./plot.js?v=1b8537ec57";
+import {shadow} from "./drafting.js?v=1b8537ec57";
+import {FIELDS} from "./chart-key.js?v=1b8537ec57";
+import {land,POS,BLUE,MAG,airport,waypoint,obstruction,station,delta,vignette,mef,selected,strokeLabel,CLSD_R,VIG_R} from "./nav-map.js?v=1b8537ec57";
 
 export const features={
   twr:["Towered airport","Read the two stars",FIELDS.twr,

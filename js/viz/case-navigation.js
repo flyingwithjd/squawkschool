@@ -1,8 +1,8 @@
 // A fix goes on the chart only after it has been identified. In particular,
 // never show an ownship icon at a precise point in the lost-position case.
-import {bg,dim,ink,blue,gold,green,red,box,dot,group,grid,label,line,path,many} from "./plot.js?v=d1044e3f4b";
-import {overhead,steel,metal,edge,shadow,badge} from "./drafting.js?v=d1044e3f4b";
-import {town,river,road,hills,lake,runwayIcon} from "./map-ink.js?v=d1044e3f4b";
+import {bg,dim,ink,blue,gold,green,red,box,dot,group,grid,label,line,path,many} from "./plot.js?v=1b8537ec57";
+import {overhead,steel,metal,edge,shadow,badge} from "./drafting.js?v=1b8537ec57";
+import {town,river,road,hills,lake,runwayIcon} from "./map-ink.js?v=1b8537ec57";
 
 function fuel(second){
   // Equal scale on either side of the observed fix. The alternate lies 8 NM

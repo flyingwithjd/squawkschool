@@ -1,11 +1,11 @@
 // Study guide: maps the FAA source tags on every question and lesson ("PHAK Ch 7", "AFH 9", "AIM 4-3-6", "14 CFR 91.205",
 // "C172S POH Sec 5") to a readable chapter title and an official FAA / eCFR link. Nothing here touches progress (ppg.v1).
-import { STAGES, MODULES } from "../../data/course.js?v=d1044e3f4b";
-import { LESSONS, QUESTIONS, TOPICS, lessonItems, secKey } from "../../data/catalog.js?v=d1044e3f4b";
-import { FIGS, figLink } from "../../data/figures.js?v=d1044e3f4b";
-import { LESSON_INFO, SOURCES } from "../../data/references.js?v=d1044e3f4b";
-import { blindList } from "./progress.js?v=d1044e3f4b";
-import { get } from "./srs.js?v=d1044e3f4b";
+import { STAGES, MODULES } from "../../data/course.js?v=1b8537ec57";
+import { LESSONS, QUESTIONS, TOPICS, lessonItems, secKey } from "../../data/catalog.js?v=1b8537ec57";
+import { FIGS, figLink } from "../../data/figures.js?v=1b8537ec57";
+import { LESSON_INFO, SOURCES } from "../../data/references.js?v=1b8537ec57";
+import { blindList } from "./progress.js?v=1b8537ec57";
+import { get } from "./srs.js?v=1b8537ec57";
 
 const FAA = "https://www.faa.gov";
 const PHAK_T = ["", "Introduction to Flying", "Aeronautical Decision-Making", "Aircraft Construction", "Principles of Flight", "Aerodynamics of Flight", "Flight Controls", "Aircraft Systems", "Flight Instruments", "Flight Manuals and Other Documents", "Weight and Balance", "Aircraft Performance", "Weather Theory", "Aviation Weather Services", "Airport Operations", "Airspace", "Navigation", "Aeromedical Factors"];

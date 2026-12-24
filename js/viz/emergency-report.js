@@ -1,9 +1,9 @@
 // Separate two later report requests from the immediate ATC notification.
 // Only the duties under these sections are compared. Other rules can apply.
-import {chips} from "./base.js?v=d1044e3f4b";
-import {weatherWindow} from "./weather-window.js?v=d1044e3f4b";
-import {aircraft,overhead,halo,hangar,edge,steel,metal,shadow} from "./drafting.js?v=d1044e3f4b";
-import {path,line,box,group,label,dot,many,grid,ink,dim,blue,gold} from "./plot.js?v=d1044e3f4b";
+import {chips} from "./base.js?v=1b8537ec57";
+import {weatherWindow} from "./weather-window.js?v=1b8537ec57";
+import {aircraft,overhead,halo,hangar,edge,steel,metal,shadow} from "./drafting.js?v=1b8537ec57";
+import {path,line,box,group,label,dot,many,grid,ink,dim,blue,gold} from "./plot.js?v=1b8537ec57";
 
 function priorityScene(){
   return label(14,23,"Priority to land",ink,"start",16)+label(346,23,"No rule deviation",blue,"end",15)+

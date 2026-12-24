@@ -1,11 +1,11 @@
 // Small, report-specific sketches. Heights come from the practice tokens.
 // A surface report supplies cloud bases, not the vertical depth of clouds.
-import {mapBackground} from "./map-ink.js?v=d1044e3f4b";
-import {valleyStrip} from "./weather-art.js?v=d1044e3f4b";
-import {windGroup} from "./wind-math.js?v=d1044e3f4b";
-import { s } from "../core/util.js?v=d1044e3f4b";
-import {many,group,line,dot,path as stroke,box,poly} from "./plot.js?v=d1044e3f4b";
-import {aircraft,compass,halo,ridges,pine,hangar,bearing} from "./drafting.js?v=d1044e3f4b";
+import {mapBackground} from "./map-ink.js?v=1b8537ec57";
+import {valleyStrip} from "./weather-art.js?v=1b8537ec57";
+import {windGroup} from "./wind-math.js?v=1b8537ec57";
+import { s } from "../core/util.js?v=1b8537ec57";
+import {many,group,line,dot,path as stroke,box,poly} from "./plot.js?v=1b8537ec57";
+import {aircraft,compass,halo,ridges,pine,hangar,bearing} from "./drafting.js?v=1b8537ec57";
 const ink="#ebf4fc", blue="#a7c6e6", accent="#ffbf59", muted="#49637d";
 const feet=n=>n.toLocaleString("en-US");
 const selectedColor=active=>active?accent:blue;

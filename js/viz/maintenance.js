@@ -1,9 +1,9 @@
 // Compare the ability to perform the specific task with the authority
 // to approve that work for return to service. Illustrations aren't procedures.
-import {chips} from "./base.js?v=d1044e3f4b";
-import {weatherWindow} from "./weather-window.js?v=d1044e3f4b";
-import {path,box,group,dot,grid,label,line,many,dim,ink,gold,green,blue} from "./plot.js?v=d1044e3f4b";
-import {shadow,edge,metal,steel,halo,bracket} from "./drafting.js?v=d1044e3f4b";
+import {chips} from "./base.js?v=1b8537ec57";
+import {weatherWindow} from "./weather-window.js?v=1b8537ec57";
+import {path,box,group,dot,grid,label,line,many,dim,ink,gold,green,blue} from "./plot.js?v=1b8537ec57";
+import {shadow,edge,metal,steel,halo,bracket} from "./drafting.js?v=1b8537ec57";
 
 const projects=[
   ["Lamp","Replace a landing-light bulb",lamp,"A straightforward bulb change, with no complex assembly, is listed in Part 43 Appendix A(c)(17)."],

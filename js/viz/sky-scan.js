@@ -1,12 +1,12 @@
 // AIM 7-6-5 and 3-5-4. Looking out from one place in space. Switching
 // the marks on never moves the pilot closer to the hazard.
-import { h } from "../core/util.js?v=d1044e3f4b";
-import { chips } from "./base.js?v=d1044e3f4b";
-import { weatherWindow } from "./weather-window.js?v=d1044e3f4b";
-import { box, dot, label, line, path, group, many, ink, gold, bg } from "./plot.js?v=d1044e3f4b";
-import { ridges, edge, metal, steel, shadow, aircraft } from "./drafting.js?v=d1044e3f4b";
-import { fields } from "./flight-window.js?v=d1044e3f4b";
-import { cumulus } from "./weather-art.js?v=d1044e3f4b";
+import { h } from "../core/util.js?v=1b8537ec57";
+import { chips } from "./base.js?v=1b8537ec57";
+import { weatherWindow } from "./weather-window.js?v=1b8537ec57";
+import { box, dot, label, line, path, group, many, ink, gold, bg } from "./plot.js?v=1b8537ec57";
+import { ridges, edge, metal, steel, shadow, aircraft } from "./drafting.js?v=1b8537ec57";
+import { fields } from "./flight-window.js?v=1b8537ec57";
+import { cumulus } from "./weather-art.js?v=1b8537ec57";
 
 let uid=0;
 const sky=id=>`<defs><linearGradient id="${id}" x2="0" y2="1">

@@ -1,8 +1,8 @@
-import { S, exportJSON } from "./core/store.js?v=d1044e3f4b";
-import { h, download } from "./core/util.js?v=d1044e3f4b";
-import { unlockedAtLoad, whenUnlocked, watchStartup, retryStartup } from "./gate.js?v=d1044e3f4b";
-import { destroyAll } from "./viz/index.js?v=d1044e3f4b";
-import { beginVisit, initNavigation } from "./core/navigation.js?v=d1044e3f4b";
+import { S, exportJSON } from "./core/store.js?v=1b8537ec57";
+import { h, download } from "./core/util.js?v=1b8537ec57";
+import { unlockedAtLoad, whenUnlocked, watchStartup, retryStartup } from "./gate.js?v=1b8537ec57";
+import { destroyAll } from "./viz/index.js?v=1b8537ec57";
+import { beginVisit, initNavigation } from "./core/navigation.js?v=1b8537ec57";
 const main = document.getElementById("main");
 const VIZ_HOST = ".viz, .figv, .hero172";
 function blockVizSelect(e) { if (e.target && e.target.closest && e.target.closest(VIZ_HOST)) e.preventDefault(); }
@@ -63,7 +63,7 @@ function studyStyles(section="study") {
   })));
 }
 function studyControls() {
-  return study ??= Promise.all([import("./core/rich.js?v=d1044e3f4b"), import("./views/studyhelp.js?v=d1044e3f4b")])
+  return study ??= Promise.all([import("./core/rich.js?v=1b8537ec57"), import("./views/studyhelp.js?v=1b8537ec57")])
     .then(([terms, help]) => { terms.initPopovers(); help.initStudyHelp(main); });
 }
 async function resolvePage(hash) {
@@ -71,14 +71,14 @@ async function resolvePage(hash) {
     const match = hash.match(pattern);
     if (!match) continue;
     if (name === "home" && !Object.keys(S().lessons).length && !Object.keys(S().items).length && !S().studyPlan?.length) {
-      return {nav, mount:(await import("./views/welcome.js?v=d1044e3f4b")).welcome};
+      return {nav, mount:(await import("./views/welcome.js?v=1b8537ec57")).welcome};
     }
     const args = match.slice(1);
     if (name === "prepareGlossary" && args[0]) {
       try { args[0] = decodeURIComponent(args[0]); } catch { args[0] = ""; }
     }
     const [view] = await Promise.all([
-      import(`./views/${file}.js?v=d1044e3f4b`),
+      import(`./views/${file}.js?v=1b8537ec57`),
       nav === "flight" || file === "procedures" ? null : studyControls()
     ]);
     const mount = name === "prepareTask" || name === "prepareTeaching" || name === "prepareLesson" || name === "prepareReview" || name === "prepareTrips" || name === "prepareCoverage" || name === "prepareGlossary"

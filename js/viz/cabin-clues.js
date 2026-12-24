@@ -1,9 +1,9 @@
 // Two occupants and one environment. A change in who feels ill matters
 // more than a single symptom. See also the working heater in GL2.
-import {crewChoice} from "./crew-choice.js?v=d1044e3f4b";
-import {profile} from "./pilot-profile.js?v=d1044e3f4b";
-import {box,path,dot,group,line,label,many,ink,blue,dim,gold} from "./plot.js?v=d1044e3f4b";
-import {ridges,steel,edge,metal,shadow} from "./drafting.js?v=d1044e3f4b";
+import {crewChoice} from "./crew-choice.js?v=1b8537ec57";
+import {profile} from "./pilot-profile.js?v=1b8537ec57";
+import {box,path,dot,group,line,label,many,ink,blue,dim,gold} from "./plot.js?v=1b8537ec57";
+import {ridges,steel,edge,metal,shadow} from "./drafting.js?v=1b8537ec57";
 
 const causes=[["motion","Motion sickness"],["co","Possible CO"]];
 const cases={

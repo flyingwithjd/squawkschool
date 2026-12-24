@@ -1,11 +1,11 @@
 // One local evening in the lower 48. Deliberately keep sunset and the
 // end of civil twilight apart, with a flight that ends between them.
-import {chips} from "./base.js?v=d1044e3f4b";
-import {weatherWindow} from "./weather-window.js?v=d1044e3f4b";
-import {box,path,line,label,many,dot,grid,ink,gold,blue,green,red,dim} from "./plot.js?v=d1044e3f4b";
-import {halo,overhead,shadow,edge} from "./drafting.js?v=d1044e3f4b";
+import {chips} from "./base.js?v=1b8537ec57";
+import {weatherWindow} from "./weather-window.js?v=1b8537ec57";
+import {box,path,line,label,many,dot,grid,ink,gold,blue,green,red,dim} from "./plot.js?v=1b8537ec57";
+import {halo,overhead,shadow,edge} from "./drafting.js?v=1b8537ec57";
 
-import {fmt,sunset,dusk,ends,times} from "./position-light.js?v=d1044e3f4b";
+import {fmt,sunset,dusk,ends,times} from "./position-light.js?v=1b8537ec57";
 
 export function lightCase(end){
   if(end>=dusk)return {

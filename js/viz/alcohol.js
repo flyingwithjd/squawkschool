@@ -1,9 +1,9 @@
 // A hypothetical observation at preflight is independent of the clock.
 // Deliberately no estimate of clearance, concentration or personal fitness.
-import {chips,slider} from "./base.js?v=d1044e3f4b";
-import {weatherWindow} from "./weather-window.js?v=d1044e3f4b";
-import {line,path,box,dot,digits,label,many,ink,dim,gold,red,blue} from "./plot.js?v=d1044e3f4b";
-import {ridges,pine,hangar,aircraft,halo,edge,steel,shadow} from "./drafting.js?v=d1044e3f4b";
+import {chips,slider} from "./base.js?v=1b8537ec57";
+import {weatherWindow} from "./weather-window.js?v=1b8537ec57";
+import {line,path,box,dot,digits,label,many,ink,dim,gold,red,blue} from "./plot.js?v=1b8537ec57";
+import {ridges,pine,hangar,aircraft,halo,edge,steel,shadow} from "./drafting.js?v=1b8537ec57";
 
 const examples={
   check:["Time only","Other checks still open","You know when the pilot stopped drinking. That doesn’t establish blood or breath alcohol concentration or rule out impairment."],

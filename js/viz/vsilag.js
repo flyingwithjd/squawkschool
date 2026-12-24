@@ -1,11 +1,11 @@
 // PHAK 8. Changes begin at 0 s and 10 s. The example passes the
 // aircraft response through a second first-order lag. These time
 // constants illustrate the trend, not a measured instrument response.
-import {slider,chips} from "./base.js?v=d1044e3f4b";
-import {vsi} from "./round-gauges.js?v=d1044e3f4b";
-import {weatherWindow} from "./weather-window.js?v=d1044e3f4b";
-import {box,line,dot,path,label,grid,many,ink,blue,gold,bg,dim} from "./plot.js?v=d1044e3f4b";
-import {aircraft,pine,hangar,steel,edge,shadow} from "./drafting.js?v=d1044e3f4b";
+import {slider,chips} from "./base.js?v=1b8537ec57";
+import {vsi} from "./round-gauges.js?v=1b8537ec57";
+import {weatherWindow} from "./weather-window.js?v=1b8537ec57";
+import {box,line,dot,path,label,grid,many,ink,blue,gold,bg,dim} from "./plot.js?v=1b8537ec57";
+import {aircraft,pine,hangar,steel,edge,shadow} from "./drafting.js?v=1b8537ec57";
 
 const levelAt=10, finish=20, rate=500, a=.5;
 const instant=t=>t>0 ? 1-Math.exp(-t/a) : 0;

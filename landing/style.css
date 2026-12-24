@@ -655,12 +655,12 @@ body[data-picking] main {
 .course-card[data-level=Extreme] {--level:#ffab96}
 .course-image,.course-card::after {position:absolute;inset:0;border-radius:inherit}
 .course-image {background:center 41%/cover;transition:filter .16s}
-[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=d1044e3f4b);background-position:47% 18%}
-[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=d1044e3f4b);background-position:51% 20%}
-[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=d1044e3f4b)}
-[data-field=impossible] .course-image {background-image:url(courses/the-notch.webp?v=d1044e3f4b)}
-[data-field=engine] .course-image {background-image:url(courses/harvest-field.webp?v=d1044e3f4b)}
-[data-field=river] .course-image {background-image:url(courses/river-bend.webp?v=d1044e3f4b)}
+[data-field=easy] .course-image {background-image:url(courses/valley.webp?v=1b8537ec57);background-position:47% 18%}
+[data-field=medium] .course-image {background-image:url(courses/high-mesa.webp?v=1b8537ec57);background-position:51% 20%}
+[data-field=hard] .course-image {background-image:url(courses/pine-hollow.webp?v=1b8537ec57)}
+[data-field=impossible] .course-image {background-image:url(courses/the-notch.webp?v=1b8537ec57)}
+[data-field=engine] .course-image {background-image:url(courses/harvest-field.webp?v=1b8537ec57)}
+[data-field=river] .course-image {background-image:url(courses/river-bend.webp?v=1b8537ec57)}
 /* Keep the runway and its surroundings above the caption on tall cards. */
 @container (aspect-ratio < 6/5) {
   .course-image {

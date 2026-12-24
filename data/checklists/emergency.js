@@ -1,7 +1,7 @@
 // Ground discussion scenarios. Section 3 for each of the two named examples.
 // Immediate actions follow the bold items in these particular editions.
 // Different outcomes have different lists and saved checkmarks.
-import { row as r, group, doIt, set, toggle, selector, switchOff, beltCheck, flapsLimit } from "./items.js?v=d1044e3f4b";
+import { row as r, group, doIt, set, toggle, selector, switchOff, beltCheck, flapsLimit } from "./items.js?v=1b8537ec57";
 
 const lesson=(page,intro,groups,debrief,follow)=>({page,intro,groups,debrief,follow});
 const immediate=(...lines)=>group("Immediate actions",...lines);
