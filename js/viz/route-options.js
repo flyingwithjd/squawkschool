@@ -1,8 +1,8 @@
 // The flight is still over the same river crossing while we compare paths.
 // Schematic landmarks only. The ridge symbol supplies no usable elevation.
-import {box,dot,group,path,label,line,ink,gold,blue,dim,red} from "./plot.js?v=9607af86fd";
-import {shadow,edge,steel,overhead} from "./drafting.js?v=9607af86fd";
-import {hills,road,lake,river,town,runwayIcon,compassNorth} from "./map-ink.js?v=9607af86fd";
+import {box,dot,group,path,label,line,ink,gold,blue,dim,red} from "./plot.js?v=ca0d48736e";
+import {shadow,edge,steel,overhead} from "./drafting.js?v=ca0d48736e";
+import {hills,road,lake,river,town,runwayIcon,compassNorth} from "./map-ink.js?v=ca0d48736e";
 
 const airports=[
   {x:99,y:32,angle:36,name:"A",tx:74,ty:26,width:23},

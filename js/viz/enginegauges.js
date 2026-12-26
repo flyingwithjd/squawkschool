@@ -1,10 +1,10 @@
 // Seven illustrative traces share the same instruments, scales and
 // accelerated timeline. Use the panel switch to compare the same moment.
-import {chips} from "./base.js?v=9607af86fd";
-import {h,s,reduced} from "../core/util.js?v=9607af86fd";
-import {pxScene,T,R,C,hit,GRAY,DIM} from "./kit.js?v=9607af86fd";
-import {dial,eisCell,anim,COL} from "./dial.js?v=9607af86fd";
-import {scenes,sample} from "./oil-trend.js?v=9607af86fd";
+import {chips} from "./base.js?v=ca0d48736e";
+import {h,s,reduced} from "../core/util.js?v=ca0d48736e";
+import {pxScene,T,R,C,hit,GRAY,DIM} from "./kit.js?v=ca0d48736e";
+import {dial,eisCell,anim,COL} from "./dial.js?v=ca0d48736e";
+import {scenes,sample} from "./oil-trend.js?v=ca0d48736e";
 
 const ARC={sl:2500,"5k":2600,"10k":2700};
 const INFO={

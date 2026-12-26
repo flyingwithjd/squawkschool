@@ -66,7 +66,7 @@ export function lessonRenderer(options){
   canvas.dataset.renderer="diagram";
   const info={render:{frame:0,calls:0,triangles:0},memory:{geometries:0,textures:0}};
   let ratio=1,request=1,color=0,alpha=1,dead=false,draw=null,pending;
-  import("./line-plot.js?v=9607af86fd").then(({plotter})=>{
+  import("./line-plot.js?v=ca0d48736e").then(({plotter})=>{
     if(dead)return;
     draw=plotter(ctx,info);
     if(pending)draw(...pending,color,alpha);

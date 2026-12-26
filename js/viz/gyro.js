@@ -1,9 +1,9 @@
 // PHAK 8, figures 8-18 and 8-19. View the free rotor face-on.
 // The applied force is perpendicular to the disk, never radial.
-import {slider,chips} from "./base.js?v=9607af86fd";
-import {weatherWindow} from "./weather-window.js?v=9607af86fd";
-import {path,line,dot,box,label,group,many,grid,gold,dim,blue,bg,ink} from "./plot.js?v=9607af86fd";
-import {bearing,bracket,tailView,steel,metal,shadow,edge} from "./drafting.js?v=9607af86fd";
+import {slider,chips} from "./base.js?v=ca0d48736e";
+import {weatherWindow} from "./weather-window.js?v=ca0d48736e";
+import {path,line,dot,box,label,group,many,grid,gold,dim,blue,bg,ink} from "./plot.js?v=ca0d48736e";
+import {bearing,bracket,tailView,steel,metal,shadow,edge} from "./drafting.js?v=ca0d48736e";
 
 const hours=["12","3","6","9"];
 const point=(index,r)=>bearing(0,0,index*90,r);

@@ -1,8 +1,8 @@
-import {wingBay, members, labels as wingLabels, view as wingView} from "./wing-bay.js?v=9607af86fd";
-import {contextWire} from "./airframe-wire.js?v=9607af86fd";
-import { partButtons } from "./part-preview.js?v=9607af86fd";
-import { GOLD, IVORY } from "./wire-palette.js?v=9607af86fd";
-import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=9607af86fd";
+import {wingBay, members, labels as wingLabels, view as wingView} from "./wing-bay.js?v=ca0d48736e";
+import {contextWire} from "./airframe-wire.js?v=ca0d48736e";
+import { partButtons } from "./part-preview.js?v=ca0d48736e";
+import { GOLD, IVORY } from "./wire-palette.js?v=ca0d48736e";
+import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=ca0d48736e";
 // Fuselage construction in 3D: truss, monocoque, semimonocoque (PHAK FAA-H-8083-25C Ch 3; AMT Airframe FAA-H-8083-31 Ch 1).
 // A light high-wing airplane in 3/4 view (the View slider turns it). The cowling, tail, gear and prop are solid context in thin ink;
 // the wings are ghosted and cut off near the root so the fuselage stays the focus. Only the fuselage structure changes:
@@ -10,11 +10,11 @@ import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=96
 // with leader lines to the part they name.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { buildPlane } from "./c172-model.js?v=9607af86fd";
-import { buildClassic } from "./classic-models.js?v=9607af86fd";
-import { frame, chips } from "./base.js?v=9607af86fd";
-import { viewControl, sideName } from "./viewctl.js?v=9607af86fd";
-import { h, s, reduced, clamp } from "../core/util.js?v=9607af86fd";
+import { buildPlane } from "./c172-model.js?v=ca0d48736e";
+import { buildClassic } from "./classic-models.js?v=ca0d48736e";
+import { frame, chips } from "./base.js?v=ca0d48736e";
+import { viewControl, sideName } from "./viewctl.js?v=ca0d48736e";
+import { h, s, reduced, clamp } from "../core/util.js?v=ca0d48736e";
 
 const INK = IVORY, BG = 0x0f1620, D = Math.PI / 180;
 const TYPES = {

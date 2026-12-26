@@ -1,17 +1,17 @@
-import { h, shuffle, fmtDue } from "../core/util.js?v=9607af86fd";
-import { lookup, abilities } from "../../data/investigations.js?v=9607af86fd";
-import { history, nextCase, recordCheck } from "../core/transfer.js?v=9607af86fd";
+import { h, shuffle, fmtDue } from "../core/util.js?v=ca0d48736e";
+import { lookup, abilities } from "../../data/investigations.js?v=ca0d48736e";
+import { history, nextCase, recordCheck } from "../core/transfer.js?v=ca0d48736e";
 
 export async function loadModel(id) {
   const info = lookup(id);
   if (!info) throw new Error("Unknown illustration");
-  const models = await import(`./models-${info.group}.js?v=9607af86fd`);
+  const models = await import(`./models-${info.group}.js?v=ca0d48736e`);
   return models[id];
 }
 const button = (text, onclick, cls="")=>h("button",{type:"button",class:cls,onclick},text);
 export async function mount(host,{id, logLink, draft={}, initial, test=false, exploreOnly=false, onAnswer, onNext, nextLabel}={}) {
   const m = await loadModel(id);
-  const linked = logLink && (await import("./navlog.js?v=9607af86fd")).routeFuel;
+  const linked = logLink && (await import("./navlog.js?v=ca0d48736e")).routeFuel;
   if (!host.isConnected) return;
   const {name, ability} = lookup(id);
   const baseValues = draft.values ||= Object.fromEntries(m.controls.map(c=>[c.key,initial?.[c.key]??c.start]));

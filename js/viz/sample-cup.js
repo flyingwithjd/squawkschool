@@ -1,6 +1,6 @@
 // Sump sample cutaway for both the walk-around and the decision cards.
-import { many,box,path,dot,gold,blue } from "./plot.js?v=9607af86fd";
-import { metal,steel as faint,shadow as dark } from "./drafting.js?v=9607af86fd";
+import { many,box,path,dot,gold,blue } from "./plot.js?v=ca0d48736e";
+import { metal,steel as faint,shadow as dark } from "./drafting.js?v=ca0d48736e";
 export function sampleCup(full,fault,sediment){
   const fluid=full?path("M92 60H188L181 133Q140 143 99 133Z",blue,1.3,"#316a9d")+
     path("M92 60Q140 68 188 60M100 126L96 67",blue)+

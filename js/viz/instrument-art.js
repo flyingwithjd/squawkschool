@@ -1,7 +1,7 @@
 // Vector faces for the evidence exercises. Draw only what the student
 // needs to read. Annunciations are generic and labeled in the caption.
-import { ink, dim, gold, blue, red, green, bg, muted, deg, line, path, box, dot, group, label, rad, many } from "./plot.js?v=9607af86fd";
-import { metal, steel, edge, shadow, halo, bracket, compass, bearing, aircraft } from "./drafting.js?v=9607af86fd";
+import { ink, dim, gold, blue, red, green, bg, muted, deg, line, path, box, dot, group, label, rad, many } from "./plot.js?v=ca0d48736e";
+import { metal, steel, edge, shadow, halo, bracket, compass, bearing, aircraft } from "./drafting.js?v=ca0d48736e";
 
 export function screw(x,y,r=2.9) {
   return dot(x,y,r,shadow,muted,.75)+line(x-.56*r,y-.56*r,x+.56*r,y+.56*r,steel,.7);

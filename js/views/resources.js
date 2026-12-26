@@ -1,13 +1,13 @@
-import pageIndex from "../../data/pageindex.js?v=9607af86fd";
-import { visitState } from "../core/navigation.js?v=9607af86fd";
-import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=9607af86fd";
-import { drawing } from "./illustrations.js?v=9607af86fd";
-import { h, esc, toast, download } from "../core/util.js?v=9607af86fd";
-import { navigate } from "../core/route.js?v=9607af86fd";
-import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=9607af86fd";
-import { dictionary, findDefinition, loadDictionary } from "../core/dictionary.js?v=9607af86fd";
-import { ktHistory, ktDay } from "../core/kthist.js?v=9607af86fd";
-import { page, foot } from "./layout.js?v=9607af86fd";
+import pageIndex from "../../data/pageindex.js?v=ca0d48736e";
+import { visitState } from "../core/navigation.js?v=ca0d48736e";
+import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=ca0d48736e";
+import { drawing } from "./illustrations.js?v=ca0d48736e";
+import { h, esc, toast, download } from "../core/util.js?v=ca0d48736e";
+import { navigate } from "../core/route.js?v=ca0d48736e";
+import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=ca0d48736e";
+import { dictionary, findDefinition, loadDictionary } from "../core/dictionary.js?v=ca0d48736e";
+import { ktHistory, ktDay } from "../core/kthist.js?v=ca0d48736e";
+import { page, foot } from "./layout.js?v=ca0d48736e";
 
 export function tools(host) {
   const p = page(host); const sims = (S().sims || []).filter(s => /^s[1-4]$/.test(s.stage)); const kt = ktHistory(), last = kt[kt.length - 1];
@@ -55,7 +55,7 @@ export function tools(host) {
   </div>${foot()}`;
 }
 export async function prepareGlossary(focus) {
-  const [,examples]=await Promise.all([loadDictionary(),import('./examples.js?v=9607af86fd').catch(()=>null)]);
+  const [,examples]=await Promise.all([loadDictionary(),import('./examples.js?v=ca0d48736e').catch(()=>null)]);
   return host => glossary(host, focus, examples);
 }
 function glossary(host, focus, examples) {

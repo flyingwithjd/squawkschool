@@ -1,10 +1,10 @@
 // One cached surface per mounted diagram. The runway length and its two
 // thresholds are positional references. Width and paint are exaggerated
 // so they remain legible from pattern altitude on small screens.
-import { designator } from "../../radio/js/runway-markings.js?v=9607af86fd";
-import { label, line, path, dot, box, gold, dim, blue, ink } from "./plot.js?v=9607af86fd";
-import { s } from "../core/util.js?v=9607af86fd";
-import { RWL, PA } from "./pattern-path.js?v=9607af86fd";
+import { designator } from "../../radio/js/runway-markings.js?v=ca0d48736e";
+import { label, line, path, dot, box, gold, dim, blue, ink } from "./plot.js?v=ca0d48736e";
+import { s } from "../core/util.js?v=ca0d48736e";
+import { RWL, PA } from "./pattern-path.js?v=ca0d48736e";
 
 export function field(T,runway){
   const sheet=document.createElement("canvas");

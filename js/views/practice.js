@@ -1,4 +1,4 @@
-import { canAsk } from "../core/srs.js?v=9607af86fd";
+import { canAsk } from "../core/srs.js?v=ca0d48736e";
 
 export function allLabel(ids, setSize) {
   const n = ids.filter(id => canAsk(id)).length;
@@ -27,7 +27,7 @@ export function withQuiz(begin, loadExtras) {
     const slow = setTimeout(retry, 6000);
     try {
       const [quiz, extras] = await Promise.all([
-        import("./quiz.js?v=9607af86fd"), loadExtras?.()
+        import("./quiz.js?v=ca0d48736e"), loadExtras?.()
       ]);
       if (current()) begin(quiz, extras);
     } catch (error) {

@@ -1,11 +1,11 @@
 // A windshield recognition exercise, before committing to a descent.
 // All pavement, striping, vehicles and light stations use the same eye point.
 // Lamps are enlarged for small screens. AFH 11, AIM 2-1.
-import {chips} from "./base.js?v=9607af86fd";
-import {weatherWindow} from "./weather-window.js?v=9607af86fd";
-import {line,path,group,poly,dot,box,many,label,bg,ink,gold,green,red} from "./plot.js?v=9607af86fd";
-import {ridges,halo,hangar,steel,edge} from "./drafting.js?v=9607af86fd";
-import {approachPaint,end} from "./approach-paint.js?v=9607af86fd";
+import {chips} from "./base.js?v=ca0d48736e";
+import {weatherWindow} from "./weather-window.js?v=ca0d48736e";
+import {line,path,group,poly,dot,box,many,label,bg,ink,gold,green,red} from "./plot.js?v=ca0d48736e";
+import {ridges,halo,hangar,steel,edge} from "./drafting.js?v=ca0d48736e";
+import {approachPaint,end} from "./approach-paint.js?v=ca0d48736e";
 
 const eye=(x,z,h=0)=>[180+900*x/(1580+z),50+900*(220-h)/(1580+z)].map(k=>+k.toFixed(2));
 const strip=(x,z,w,d,c)=>path(poly([eye(x-w/2,z),eye(x+w/2,z),eye(x+w/2,z+d),eye(x-w/2,z+d)])+"Z","none",0,c);

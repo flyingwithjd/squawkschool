@@ -1,8 +1,8 @@
 // Three AWC frames from the same minute, extracted at native size from
 // FAA-H-8083-28B, figs 24-18, 24-20 and 24-24. The original legends stay
 // intact. Overlays live in the lesson so the archive is usable on its own.
-import {h} from "../core/util.js?v=9607af86fd";
-import {frame, chips} from "./base.js?v=9607af86fd";
+import {h} from "../core/util.js?v=ca0d48736e";
+import {frame, chips} from "./base.js?v=ca0d48736e";
 
 export const channels = {
   visible: {

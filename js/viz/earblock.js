@@ -1,9 +1,9 @@
 // Ear in section, exaggerated membrane travel. Only the tube conducts air
 // between the throat and the middle ear. The arrows on the drum show force.
-import { chips } from "./base.js?v=9607af86fd";
-import { weatherWindow, stream } from "./weather-window.js?v=9607af86fd";
-import { path,label,dot,arrow,line,many,ink,blue,red,gold,green } from "./plot.js?v=9607af86fd";
-import { steel,edge,shadow,metal } from "./drafting.js?v=9607af86fd";
+import { chips } from "./base.js?v=ca0d48736e";
+import { weatherWindow, stream } from "./weather-window.js?v=ca0d48736e";
+import { path,label,dot,arrow,line,many,ink,blue,red,gold,green } from "./plot.js?v=ca0d48736e";
+import { steel,edge,shadow,metal } from "./drafting.js?v=ca0d48736e";
 
 const auricle=path("M79 121C75 126 71 129 67 145C62 165 39 165 34 145C29 121 10 108 10 69C10 30 59 18 80 48Q90 61 88 77L103 87V111Z",metal,1.45,"#1d334a")+
   path("M68 55Q50 43 35 56C18 70 42 99 43 113C48 125 55 123 70 111L83 94Q68 81 65 73C44 69 47 59 68 55Z",steel,1,"#0f2035")+

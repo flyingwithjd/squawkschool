@@ -1,13 +1,13 @@
 // Each small sketch supports an explanation already in the reference.
 // In practice it stays hidden until after a choice.
-import {flightChecks} from "./memory-flight.js?v=9607af86fd";
-import {decisions,speedFace} from "./memory-decisions.js?v=9607af86fd";
-import {oxygenStage} from "./oxygen-route.js?v=9607af86fd";
-import {h} from "../core/util.js?v=9607af86fd";
-import {path,box,group,dot,label,line,many,ink,gold,blue,red,green,dim,bg,arrow} from "./plot.js?v=9607af86fd";
-import {aircraft,overhead,halo,shadow,edge,steel,pine,hangar,bearing} from "./drafting.js?v=9607af86fd";
-import {tachAngle} from "./dial-scales.js?v=9607af86fd";
-import {magneticCard} from "./magnetic-card.js?v=9607af86fd";
+import {flightChecks} from "./memory-flight.js?v=ca0d48736e";
+import {decisions,speedFace} from "./memory-decisions.js?v=ca0d48736e";
+import {oxygenStage} from "./oxygen-route.js?v=ca0d48736e";
+import {h} from "../core/util.js?v=ca0d48736e";
+import {path,box,group,dot,label,line,many,ink,gold,blue,red,green,dim,bg,arrow} from "./plot.js?v=ca0d48736e";
+import {aircraft,overhead,halo,shadow,edge,steel,pine,hangar,bearing} from "./drafting.js?v=ca0d48736e";
+import {tachAngle} from "./dial-scales.js?v=ca0d48736e";
+import {magneticCard} from "./magnetic-card.js?v=ca0d48736e";
 const navy="#182c43";
 const pair=(a,b,c=gold)=>label(203,43,a,ink,"middle",14)+label(203,65,b,c,"middle",14);
 const script=path("M-30 3Q-18 -17 -21 4T-9 -3Q-6 5 1 1T17 0L32 -2M-20 8L19 1",dim,1.3);

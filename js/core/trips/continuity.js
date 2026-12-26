@@ -1,7 +1,7 @@
 // Same training aircraft, POH extract and performance model as the loading lab.
 // The entire exercise is reconstructed from the seed and accepted decisions.
-import { payload } from "./dispatch.js?v=9607af86fd";
-import { step, sheet, yes, no, at, calc, angle, gal, zulu, legs, courseOf } from "./brief.js?v=9607af86fd";
+import { payload } from "./dispatch.js?v=ca0d48736e";
+import { step, sheet, yes, no, at, calc, angle, gal, zulu, legs, courseOf } from "./brief.js?v=ca0d48736e";
 
 export function capstone(seed, paths={}) {
   // Allow time after the wind decision to finish planning and contact ATC.

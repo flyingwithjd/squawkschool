@@ -1,9 +1,9 @@
 // PHAK 17, fig 17-15. The two symbols must remain on the screen. Only
 // the viewing eye and the angular separation make a mark seem to vanish.
-import {chips,slider} from "./base.js?v=9607af86fd";
-import {weatherWindow} from "./weather-window.js?v=9607af86fd";
-import {path,group,dot,box,line,label,many,ink,gold,dim,blue} from "./plot.js?v=9607af86fd";
-import {shadow,steel,metal,edge,halo} from "./drafting.js?v=9607af86fd";
+import {chips,slider} from "./base.js?v=ca0d48736e";
+import {weatherWindow} from "./weather-window.js?v=ca0d48736e";
+import {path,group,dot,box,line,label,many,ink,gold,dim,blue} from "./plot.js?v=ca0d48736e";
+import {shadow,steel,metal,edge,halo} from "./drafting.js?v=ca0d48736e";
 
 const target=path("M-27 -3H-4L-1 -4V-11H1V-4L4 -3H27L26 0H4L2 4H-2L-4 0H-26ZM-8 -8H8M-2 2L-6 7M2 2L6 7",ink,1.2,ink)+dot(0,0,2,shadow);
 const mark=path("M-5 -5L5 5M-5 5L5 -5",gold,3);

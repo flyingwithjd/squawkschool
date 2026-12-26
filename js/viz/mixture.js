@@ -7,10 +7,10 @@
 // why the sign of ΔPEAK alone cannot identify the side. See 172SPHAUS-03 4-35.
 // C172S POH 4 (Leaning Using EGT table): recommended lean 50 °F rich of peak EGT; best economy peak EGT. Standard-atmosphere density ratios.
 // Curve shapes, RPM values and the per-cylinder spread are illustrative, not published numbers.
-import { chips, slider, row } from "./base.js?v=9607af86fd";
+import { chips, slider, row } from "./base.js?v=ca0d48736e";
 const ACC = "#79bcff"; // Distinguish RPM from the gold EGT curve.
-import { pxScene, T, L, P, C, R, INK, GRAY, DIM } from "./kit.js?v=9607af86fd";
-import { dial, eisCell, COL } from "./dial.js?v=9607af86fd";
+import { pxScene, T, L, P, C, R, INK, GRAY, DIM } from "./kit.js?v=ca0d48736e";
+import { dial, eisCell, COL } from "./dial.js?v=ca0d48736e";
 const SIG = { 0: 1, 5000: 0.862, 10000: 0.738 }, OFF = [0.045, 0, 0.08, 0.025];
 const FIRST = OFF.indexOf(Math.min(...OFF));
 // Calibrate illustrative knob travel to integral slider positions. At every

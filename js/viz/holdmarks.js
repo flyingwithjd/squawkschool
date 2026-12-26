@@ -1,12 +1,12 @@
 // Taxiway and holding position markings (AIM 2-3-4, 2-3-5, 2-3-6; FAA hot spots). Plan view, schematic, not to scale.
 // Tap a marking; switch between taxiing out and exiting the runway to see which side of the hold line you are on.
-import {frame,chips,row,slider,svg,tween,FAINT,FAINT2,INK} from "./base.js?v=9607af86fd";
-import {s} from "../core/util.js?v=9607af86fd";
-import {T} from "./shapes.js?v=9607af86fd";
-import {zoomer} from "./zoom.js?v=9607af86fd";
-import {taxiTrainer} from "./runway-boundary.js?v=9607af86fd";
-import {steel,edge,shadow} from "./drafting.js?v=9607af86fd";
-import {box,dot,arrow,grid,path,line,group,many,label as tag,green,gold,ink} from "./plot.js?v=9607af86fd";
+import {frame,chips,row,slider,svg,tween,FAINT,FAINT2,INK} from "./base.js?v=ca0d48736e";
+import {s} from "../core/util.js?v=ca0d48736e";
+import {T} from "./shapes.js?v=ca0d48736e";
+import {zoomer} from "./zoom.js?v=ca0d48736e";
+import {taxiTrainer} from "./runway-boundary.js?v=ca0d48736e";
+import {steel,edge,shadow} from "./drafting.js?v=ca0d48736e";
+import {box,dot,arrow,grid,path,line,group,many,label as tag,green,gold,ink} from "./plot.js?v=ca0d48736e";
 const Y = "#f2cf60", TX = 800, TW = 46, RY = 170, RH = 80, HOLD = 330;
 const INFO = {
   center: ["Centerline","Allow for your wings","The yellow line guides the nosewheel. Where a parked aircraft extends toward your path, check both wingtips and stop if in doubt."],

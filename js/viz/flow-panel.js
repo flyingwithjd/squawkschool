@@ -1,8 +1,8 @@
 // Procedure artwork in the Skyhawk panel's logical coordinates. Both the
 // texture and the accessible targets use this layout, even without WebGL.
-import {station,airspeedFace} from "./flightdeck.js?v=9607af86fd";
-import {tapeY,tapeMarks,climbPointerY} from "./dial-scales.js?v=9607af86fd";
-import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=9607af86fd";
+import {station,airspeedFace} from "./flightdeck.js?v=ca0d48736e";
+import {tapeY,tapeMarks,climbPointerY} from "./dial-scales.js?v=ca0d48736e";
+import {parked,readings,heading,frequency,pressure} from "../core/skyhawk.js?v=ca0d48736e";
 
 export const controls={
   asi:"asi",att:"ai",alt:"alt",hdg:"dg",tc:"tc",vsi:"vsi",tach:"rpm",oil:"oil",fuelq:"fuel",amm:"vac",

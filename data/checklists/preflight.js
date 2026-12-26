@@ -1,7 +1,7 @@
 // Original walk-through of two distinct 172S examples. See the referenced
 // §4 Fig 4-1, §§7–8 (fuel drains), AFH 2 and the aircraft records lesson.
 // "at" is a point on the shared 360 × 252 Skyhawk plan, not a dimension.
-import { row as r, group, doIt, set, toggle, inspect, selector, sump, tie, noProp } from "./items.js?v=9607af86fd";
+import { row as r, group, doIt, set, toggle, inspect, selector, sump, tie, noProp } from "./items.js?v=ca0d48736e";
 
 const brake = r("brake","brake","Parking brake","Set",
   "Hold both toe brakes, set the parking brake and verify the airplane stays put.",

@@ -1,12 +1,12 @@
 // Same course-up reference for the wind, airplane and the two vector diagrams.
 // PHAK Ch 11, 16, AFH Ch 9 and the specific 172S handbook cited in WX1.
-import { frame, chips, slider, svg, loop, ACC, INK } from "./base.js?v=9607af86fd";
-import { h, s } from "../core/util.js?v=9607af86fd";
-import { T, topPlane } from "./shapes.js?v=9607af86fd";
-import { responsive } from "./phone.js?v=9607af86fd";
-import { bearing, circle, runway, windTriangle } from "./wind-math.js?v=9607af86fd";
+import { frame, chips, slider, svg, loop, ACC, INK } from "./base.js?v=ca0d48736e";
+import { h, s } from "../core/util.js?v=ca0d48736e";
+import { T, topPlane } from "./shapes.js?v=ca0d48736e";
+import { responsive } from "./phone.js?v=ca0d48736e";
+import { bearing, circle, runway, windTriangle } from "./wind-math.js?v=ca0d48736e";
 
-import { paintNumber } from "./number-paint.js?v=9607af86fd";
+import { paintNumber } from "./number-paint.js?v=ca0d48736e";
 
 const cool = "#95cbe9", pale = "#b0c4d7", grid = "#2b4056";
 const round = v => Math.round(Math.abs(v) * 10 + 1e-8) / 10;

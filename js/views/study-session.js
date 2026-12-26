@@ -1,16 +1,16 @@
-import { h, today } from "../core/util.js?v=9607af86fd";
-import { S, save } from "../core/store.js?v=9607af86fd";
-import { buildSession, currentSession, sessionRows } from "../core/study-session.js?v=9607af86fd";
-import { plan, pagesOf } from "../core/flow.js?v=9607af86fd";
-import { page } from "./layout.js?v=9607af86fd";
-import { drawing } from "./illustrations.js?v=9607af86fd";
+import { h, today } from "../core/util.js?v=ca0d48736e";
+import { S, save } from "../core/store.js?v=ca0d48736e";
+import { buildSession, currentSession, sessionRows } from "../core/study-session.js?v=ca0d48736e";
+import { plan, pagesOf } from "../core/flow.js?v=ca0d48736e";
+import { page } from "./layout.js?v=ca0d48736e";
+import { drawing } from "./illustrations.js?v=ca0d48736e";
 
 // Pull in model answers only once the learner reaches the end, from the same
 // sources as the lessons. This is self-explanation, never a scored response.
 async function explain(panel,stops) {
   const [{PROMPTS},{ANSWERS}] = await Promise.all([
-    import("../../data/lesson-prompts.js?v=9607af86fd"),
-    import("../../data/lesson-answers.js?v=9607af86fd")
+    import("../../data/lesson-prompts.js?v=ca0d48736e"),
+    import("../../data/lesson-answers.js?v=ca0d48736e")
   ]);
   if (!panel.isConnected) return;
   for (const {lid,key} of stops) {

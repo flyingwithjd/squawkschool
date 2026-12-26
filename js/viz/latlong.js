@@ -1,9 +1,9 @@
 // U.S. civil time to UTC. Walk the offset on a 24-hour dial. Keep the
 // reference day visible when the hand crosses midnight. PHAK 16, NIST.
-import {frame,slider,chips} from "./base.js?v=9607af86fd";
-import {s} from "../core/util.js?v=9607af86fd";
-import {grid,line,dot,path,label,box,group,many,poly,ink,dim,gold,blue,digits} from "./plot.js?v=9607af86fd";
-import {shadow,steel,edge,metal,bearing} from "./drafting.js?v=9607af86fd";
+import {frame,slider,chips} from "./base.js?v=ca0d48736e";
+import {s} from "../core/util.js?v=ca0d48736e";
+import {grid,line,dot,path,label,box,group,many,poly,ink,dim,gold,blue,digits} from "./plot.js?v=ca0d48736e";
+import {shadow,steel,edge,metal,bearing} from "./drafting.js?v=ca0d48736e";
 const zones=[["Eastern","E",5],["Central","C",6],["Mountain","M",7],["Pacific","P",8]];
 const time=m=>digits(Math.floor(m/60)%24)+digits(m%60);
 export function utcReading(zone,dst,local){

@@ -1,6 +1,6 @@
-import { dim, ink, gold, red, green, muted, num, digits, many, line, path, box, dot, group, label, arrow, tick, choice, range, trial } from "./plot.js?v=9607af86fd";
-import { metal, steel, edge, shadow, bracket, badge, aircraft, pine, ridges, hangar } from "./drafting.js?v=9607af86fd";
-import { cutback,nightTaxi,routeFork } from "./airport-art.js?v=9607af86fd";
+import { dim, ink, gold, red, green, muted, num, digits, many, line, path, box, dot, group, label, arrow, tick, choice, range, trial } from "./plot.js?v=ca0d48736e";
+import { metal, steel, edge, shadow, bracket, badge, aircraft, pine, ridges, hangar } from "./drafting.js?v=ca0d48736e";
+import { cutback,nightTaxi,routeFork } from "./airport-art.js?v=ca0d48736e";
 
 export const available = {
   source:"AIM 4-3 · Training diagram. Start offsets measured from the runway end. No other distance reductions assumed.",

@@ -1,7 +1,7 @@
 // Side view, nose right. The single-slot flap moves aft and down along
 // its track. Its chord angle matches the 172S selector (POH 7, Fig 7-3).
 // Dimensions and clearance through the slot are illustrative.
-import {path,line,dot,group,ink,dim,gold} from "./plot.js?v=9607af86fd";
+import {path,line,dot,group,ink,dim,gold} from "./plot.js?v=ca0d48736e";
 
 export function wingSection(deg){
   const u=deg/30, x=42-u*6, y=16+u*5;

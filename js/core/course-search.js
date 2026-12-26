@@ -1,10 +1,10 @@
 // Page names and definitions work offline even when the optional lesson
 // text has not arrived. Student vocabulary can point to more than one page.
-import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=9607af86fd";
-import { LESSONS } from "../../data/catalog.js?v=9607af86fd";
-import index from "../../data/pageindex.js?v=9607af86fd";
+import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=ca0d48736e";
+import { LESSONS } from "../../data/catalog.js?v=ca0d48736e";
+import index from "../../data/pageindex.js?v=ca0d48736e";
 
-import { lookupTarget } from "./lookup-targets.js?v=9607af86fd";
+import { lookupTarget } from "./lookup-targets.js?v=ca0d48736e";
 
 export { normalizeQuery, lookupTarget };
 // Use the learner's words locally. A reference click sends only the FAA
@@ -123,11 +123,11 @@ export function readingResult(page) {
 let ready, pending, discussions;
 export function loadSearchText() {
   if (!pending) pending = Promise.all([
-    import("../../data/searchpages.js?v=9607af86fd").then(m => pageText(m.default)).catch(() => null),
-    import("../../data/phak-pages.js?v=9607af86fd").then(m => indexHandbook(m.default)).catch(() => null),
-    import("../../data/handbook-topics.js?v=9607af86fd").then(m => indexTopics(m.default)).catch(() => null),
-    import("../../data/teaching-index.js?v=9607af86fd").catch(()=>null),
-    import("./study-search.js?v=9607af86fd").catch(()=>null),
+    import("../../data/searchpages.js?v=ca0d48736e").then(m => pageText(m.default)).catch(() => null),
+    import("../../data/phak-pages.js?v=ca0d48736e").then(m => indexHandbook(m.default)).catch(() => null),
+    import("../../data/handbook-topics.js?v=ca0d48736e").then(m => indexTopics(m.default)).catch(() => null),
+    import("../../data/teaching-index.js?v=ca0d48736e").catch(()=>null),
+    import("./study-search.js?v=ca0d48736e").catch(()=>null),
     loadDictionary().then(() => { definitions = getDefinitions(); })
   ]).then(([text,,,prompts,search]) => {
     if (prompts && search) discussions=search.compileDiscussions(prompts.default,text,headings,destinations,normalizeQuery,prompts.cues);

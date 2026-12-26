@@ -1,12 +1,12 @@
 // Independent observations. No exercise continues a takeoff with a fault.
 // PHAK 8, IFH 5 and AIM 7-2. Draw the same dials as the individual lessons.
-import {chips} from "./base.js?v=9607af86fd";
-import {weatherWindow} from "./weather-window.js?v=9607af86fd";
-import {pitot,fitting} from "./pressure-openings.js?v=9607af86fd";
-import {asi,alt,vsi,ai,tc,hi} from "./round-gauges.js?v=9607af86fd";
-import {magneticCard} from "./magnetic-card.js?v=9607af86fd";
-import {edge,steel,shadow,metal} from "./drafting.js?v=9607af86fd";
-import {dot,line,grid,label,path,box,group,many,dim,ink,gold,bg,rad} from "./plot.js?v=9607af86fd";
+import {chips} from "./base.js?v=ca0d48736e";
+import {weatherWindow} from "./weather-window.js?v=ca0d48736e";
+import {pitot,fitting} from "./pressure-openings.js?v=ca0d48736e";
+import {asi,alt,vsi,ai,tc,hi} from "./round-gauges.js?v=ca0d48736e";
+import {magneticCard} from "./magnetic-card.js?v=ca0d48736e";
+import {edge,steel,shadow,metal} from "./drafting.js?v=ca0d48736e";
+import {dot,line,grid,label,path,box,group,many,dim,ink,gold,bg,rad} from "./plot.js?v=ca0d48736e";
 
 function thermometer(c){
   const angle=t=>2.8*(t-10);

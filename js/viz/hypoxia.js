@@ -1,11 +1,11 @@
 // Illustrate one level interval at the selected cabin pressure altitude.
 // §91.211(a) governs the minimums. Equipment and physiological observations
 // are separate, since choosing a system cannot predict a pilot's response.
-import { relativePressure, pressure } from "./isa.js?v=9607af86fd";
-import { frame, slider } from "./base.js?v=9607af86fd";
-import { h, s } from "../core/util.js?v=9607af86fd";
-import { ink,dim,bg,blue,gold,green,fine,muted,line,box,dot,path,label,many,grid,group } from "./plot.js?v=9607af86fd";
-import { steel,metal,edge,bracket,aircraft } from "./drafting.js?v=9607af86fd";
+import { relativePressure, pressure } from "./isa.js?v=ca0d48736e";
+import { frame, slider } from "./base.js?v=ca0d48736e";
+import { h, s } from "../core/util.js?v=ca0d48736e";
+import { ink,dim,bg,blue,gold,green,fine,muted,line,box,dot,path,label,many,grid,group } from "./plot.js?v=ca0d48736e";
+import { steel,metal,edge,bracket,aircraft } from "./drafting.js?v=ca0d48736e";
 
 // Ordinary exposure only. Never apply these estimates to rapid decompression
 // or round a higher altitude down to a more optimistic row.

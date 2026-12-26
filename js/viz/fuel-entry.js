@@ -1,10 +1,10 @@
 // Schematic flow paths, PHAK 7-9/10, FAA-H-8083-32B ch 2 and
 // 172SPHAUS §7. Put the throttle and ports in the same place in all
 // three views so a student can follow what changes at the nozzle.
-import {chips} from "./base.js?v=9607af86fd";
-import {weatherWindow} from "./weather-window.js?v=9607af86fd";
-import {blue,gold,ink,bg,line,path,group,label,box,dot,arrow,many,grid} from "./plot.js?v=9607af86fd";
-import {steel,metal,edge,shadow} from "./drafting.js?v=9607af86fd";
+import {chips} from "./base.js?v=ca0d48736e";
+import {weatherWindow} from "./weather-window.js?v=ca0d48736e";
+import {blue,gold,ink,bg,line,path,group,label,box,dot,arrow,many,grid} from "./plot.js?v=ca0d48736e";
+import {steel,metal,edge,shadow} from "./drafting.js?v=ca0d48736e";
 
 const alloy="#30455d", air="#12293f", brass="#775328";
 const casting=d=>path(d,steel,1.35,alloy);

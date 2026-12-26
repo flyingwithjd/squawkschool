@@ -1,10 +1,10 @@
 // The student gets the same evidence in the scene and the question.
 // The lamps are deliberately oversized so their colors survive phone layouts.
-import {box,dot,line,many,path,poly,group,label,gold,green,bg,dim,ink,rad} from "./plot.js?v=9607af86fd";
-import {halo,ridges,shadow,steel,edge,metal,hangar,aircraft} from "./drafting.js?v=9607af86fd";
-import {attitude,screw} from "./instrument-art.js?v=9607af86fd";
-import {approachPaint,end} from "./approach-paint.js?v=9607af86fd";
-import {papiColors} from "./light-beams.js?v=9607af86fd";
+import {box,dot,line,many,path,poly,group,label,gold,green,bg,dim,ink,rad} from "./plot.js?v=ca0d48736e";
+import {halo,ridges,shadow,steel,edge,metal,hangar,aircraft} from "./drafting.js?v=ca0d48736e";
+import {attitude,screw} from "./instrument-art.js?v=ca0d48736e";
+import {approachPaint,end} from "./approach-paint.js?v=ca0d48736e";
+import {papiColors} from "./light-beams.js?v=ca0d48736e";
 
 const stars=(height)=>many(43,i=>dot((113*i+37*i*i+13)%356,3+Math.abs(Math.sin(i*73.89))*height,.37+(i%5)*.12,i%4?steel:ink));
 const windows=(y,n)=>many(n,i=>{

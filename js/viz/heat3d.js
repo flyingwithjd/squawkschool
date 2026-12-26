@@ -1,9 +1,9 @@
 // Cabin heat · 172S Nav III §3, 7 and FAA PHAK 7, 17
-import { ALARM, cleanCabin, airControls, airStep, coNote } from "./cabin-co.js?v=9607af86fd";
-import { frame } from "./base.js?v=9607af86fd";
-import { h } from "../core/util.js?v=9607af86fd";
-import { planeStage } from "./planestage.js?v=9607af86fd";
-import { tags3d, reserveTitle } from "./tags3d.js?v=9607af86fd";
+import { ALARM, cleanCabin, airControls, airStep, coNote } from "./cabin-co.js?v=ca0d48736e";
+import { frame } from "./base.js?v=ca0d48736e";
+import { h } from "../core/util.js?v=ca0d48736e";
+import { planeStage } from "./planestage.js?v=ca0d48736e";
+import { tags3d, reserveTitle } from "./tags3d.js?v=ca0d48736e";
 const ACC = 0x7bc4ff, HOT = 0xf59e0b, RED = 0xef4444, OFF = 0x4b5160;
 export function mount(host) {
   const F = frame(host, { cls: "heat3d capin", corners: { tl: "Cabin heat", tr: "POH 3, 7" } });

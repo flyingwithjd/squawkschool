@@ -1,10 +1,10 @@
 // GL4. Pinhole view from a level airplane flying north. Distances in NM,
 // velocities in kt, no wind, constant tracks, same altitude. The targets
 // are deliberately magnified so a closing target is visible on a phone.
-import { h, s, reduced } from "../core/util.js?v=9607af86fd";
-import { frame, slider } from "./base.js?v=9607af86fd";
-import { ridges, flip, steel, edge, shadow } from "./drafting.js?v=9607af86fd";
-import { dot, path, line, group, many } from "./plot.js?v=9607af86fd";
+import { h, s, reduced } from "../core/util.js?v=ca0d48736e";
+import { frame, slider } from "./base.js?v=ca0d48736e";
+import { ridges, flip, steel, edge, shadow } from "./drafting.js?v=ca0d48736e";
+import { dot, path, line, group, many } from "./plot.js?v=ca0d48736e";
 const own = 96, end = 20, focal = 383;
 const face = "#0a1422", ice = "#daebfa", gold = "#ffbb49";
 const cases = [

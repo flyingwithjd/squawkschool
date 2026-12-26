@@ -1,7 +1,7 @@
 // An activity link may name a course page, never an arbitrary return URL.
 // Only explicit lesson launches load this index. Resolve against the school
 // module rather than the activity, which may sit several folders deeper.
-import pages from "../../data/pageindex.js?v=9607af86fd";
+import pages from "../../data/pageindex.js?v=ca0d48736e";
 
 export function lessonReturn(value) {
   if(typeof value!=="string" || !/^[a-z0-9-]+\/[a-z0-9-]+$/i.test(value))return null;

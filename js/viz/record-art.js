@@ -1,9 +1,9 @@
 // Physical evidence for the ARROW examples. Sample markings stay masked,
 // and no diagram is an official certificate or a copy of a real owner's data.
-import {aircraft,bracket,steel,edge,metal,shadow,bearing} from "./drafting.js?v=9607af86fd";
-import {box,path,dot,line,many,label,arrow,group,ink,dim,green,blue,gold} from "./plot.js?v=9607af86fd";
-import {airspeedGauge} from "./round-gauges.js?v=9607af86fd";
-import {airspeedAngle} from "./dial-scales.js?v=9607af86fd";
+import {aircraft,bracket,steel,edge,metal,shadow,bearing} from "./drafting.js?v=ca0d48736e";
+import {box,path,dot,line,many,label,arrow,group,ink,dim,green,blue,gold} from "./plot.js?v=ca0d48736e";
+import {airspeedGauge} from "./round-gauges.js?v=ca0d48736e";
+import {airspeedAngle} from "./dial-scales.js?v=ca0d48736e";
 
 const rose="#ffa7c5",paint="#1a3046";
 const screw=(x,y)=>dot(x,y,3,shadow,steel)+line(x-2,y-1,x+2,y+1,steel);

@@ -1,10 +1,10 @@
 // Preflight, viewed from behind the left stabilizer. Stations follow the
 // trainer in c172-model.js. Only the linkage and its travel are schematic.
 // Local feet from the elevator hinge: aft, aircraft left, up.
-import {chips,tween} from "./base.js?v=9607af86fd";
-import {weatherWindow} from "./weather-window.js?v=9607af86fd";
-import {path,line,poly,box,label,dot,many,grid,rad,dim,blue,gold,red} from "./plot.js?v=9607af86fd";
-import {edge,steel,shadow,metal,yoke,halo} from "./drafting.js?v=9607af86fd";
+import {chips,tween} from "./base.js?v=ca0d48736e";
+import {weatherWindow} from "./weather-window.js?v=ca0d48736e";
+import {path,line,poly,box,label,dot,many,grid,rad,dim,blue,gold,red} from "./plot.js?v=ca0d48736e";
+import {edge,steel,shadow,metal,yoke,halo} from "./drafting.js?v=ca0d48736e";
 
 const halfSpan=17/3,az=-.75,el=.30;
 function point(x,z,h=0){

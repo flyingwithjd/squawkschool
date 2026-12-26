@@ -1,12 +1,12 @@
 // Training flow for an eligible small piston trainer with no approved MEL.
 // A missing fact is a reason to pause and find the source.
-import { revealInPlace } from "./reveal-in-place.js?v=9607af86fd";
-import { htmlScene } from "./kit.js?v=9607af86fd";
-import { h, s } from "../core/util.js?v=9607af86fd";
-import { evidencePath } from "./equipment-art.js?v=9607af86fd";
-import { chips } from "./base.js?v=9607af86fd";
-import { fmt, ends, times, lightEvidence, lightPlanArt } from "./position-light.js?v=9607af86fd";
-import { equipmentCase } from "./koel.js?v=9607af86fd";
+import { revealInPlace } from "./reveal-in-place.js?v=ca0d48736e";
+import { htmlScene } from "./kit.js?v=ca0d48736e";
+import { h, s } from "../core/util.js?v=ca0d48736e";
+import { evidencePath } from "./equipment-art.js?v=ca0d48736e";
+import { chips } from "./base.js?v=ca0d48736e";
+import { fmt, ends, times, lightEvidence, lightPlanArt } from "./position-light.js?v=ca0d48736e";
+import { equipmentCase } from "./koel.js?v=ca0d48736e";
 
 const checks = [
   ["Type certification", "Was it required for day VFR under the airplane’s original certification rules?",

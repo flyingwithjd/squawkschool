@@ -1,10 +1,10 @@
 // AWH 20.3. One section at the same scale, with exaggerated deposits.
 // Droplet sizes and temperatures are tendencies, not identification limits.
-import {chips} from "./base.js?v=9607af86fd";
-import {weatherWindow} from "./weather-window.js?v=9607af86fd";
-import {path,line,label,box,dot,many,blue,gold,ink,dim,grid,arrow} from "./plot.js?v=9607af86fd";
-import {edge,shadow,ice} from "./drafting.js?v=9607af86fd";
-import {wingRib,edgeSkin} from "./wing-rib.js?v=9607af86fd";
+import {chips} from "./base.js?v=ca0d48736e";
+import {weatherWindow} from "./weather-window.js?v=ca0d48736e";
+import {path,line,label,box,dot,many,blue,gold,ink,dim,grid,arrow} from "./plot.js?v=ca0d48736e";
+import {edge,shadow,ice} from "./drafting.js?v=ca0d48736e";
+import {wingRib,edgeSkin} from "./wing-rib.js?v=ca0d48736e";
 
 const shapes={
   clean:["Clean","Smooth leading edge","Original contour",65,97,

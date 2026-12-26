@@ -1,10 +1,10 @@
 // Freeze position while the heading, selected course and display change.
 // Magnetic references coincide in this local model. IFH 9, AIM 1-1.
-import {h,s} from "../core/util.js?v=9607af86fd";
-import {frame,slider,chips} from "./base.js?v=9607af86fd";
-import {ink,dim,gold,blue,bg,green,deg,box,grid,line,dot,path,group,many,label} from "./plot.js?v=9607af86fd";
-import {steel,edge,shadow,metal,bearing,overhead} from "./drafting.js?v=9607af86fd";
-import {screw} from "./instrument-art.js?v=9607af86fd";
+import {h,s} from "../core/util.js?v=ca0d48736e";
+import {frame,slider,chips} from "./base.js?v=ca0d48736e";
+import {ink,dim,gold,blue,bg,green,deg,box,grid,line,dot,path,group,many,label} from "./plot.js?v=ca0d48736e";
+import {steel,edge,shadow,metal,bearing,overhead} from "./drafting.js?v=ca0d48736e";
+import {screw} from "./instrument-art.js?v=ca0d48736e";
 const norm=a=>(a%360+360)%360;
 const rel=a=>String(norm(a)).padStart(3,"0")+"°";
 const shift=a=>norm(a+180)||360;

@@ -13,7 +13,7 @@ function track(node, view, leave) {
 }
 export async function mountViz(host, spec) {
   const ph = document.createElement("div"); ph.dataset.viz = spec.type; host.append(ph);
-  try { const mod = await import(`./${spec.type}.js?v=9607af86fd`); if (!ph.isConnected) return; const v = await mod.mount(ph, spec.opts || {});
+  try { const mod = await import(`./${spec.type}.js?v=ca0d48736e`); if (!ph.isConnected) return; const v = await mod.mount(ph, spec.opts || {});
     if (!ph.isConnected) { v?.destroy?.(); return; }
     return track(ph, v, spec.onMount?.(ph));
   }
@@ -22,7 +22,7 @@ export async function mountViz(host, spec) {
     if (spec.opts?.ramp) {
       // A lost connection can interrupt both the model and its fallback.
       try {
-        const { staticRamp } = await import("./ramp.js?v=9607af86fd");
+        const { staticRamp } = await import("./ramp.js?v=ca0d48736e");
         if (!ph.isConnected) return;
         return track(ph, staticRamp(ph, spec.opts));
       } catch (fallbackError) {

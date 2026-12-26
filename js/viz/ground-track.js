@@ -1,6 +1,6 @@
 // Ideal ground paths at constant true airspeed, in feet east and south.
 // No roll dynamics. Evaluate the tangent analytically even between samples.
-import {windTriangle,circle} from "./wind-math.js?v=9607af86fd";
+import {windTriangle,circle} from "./wind-math.js?v=ca0d48736e";
 const R=1300,A=1600,B=500,KT=6076.11549/3600,G=32.174,TAS=90;
 const quarter=Math.PI*R/2;
 const total=4*(A+B+quarter);

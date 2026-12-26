@@ -1,19 +1,19 @@
-import { readingBookmark } from "../core/navigation.js?v=9607af86fd";
-import { upcoming, entryTarget } from "../core/study.js?v=9607af86fd";
-import { icon } from "./study-tools.js?v=9607af86fd";
-import { PATH } from "../../data/path.js?v=9607af86fd";
-import { studyInfo } from "./studyhelp.js?v=9607af86fd";
-import { h, esc, pct, reviewTime } from "../core/util.js?v=9607af86fd";
-import { S } from "../core/store.js?v=9607af86fd";
-import { nextReviewAt } from "../core/srs.js?v=9607af86fd";
-import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=9607af86fd";
-import { LESSONS, ORDER } from "../../data/catalog.js?v=9607af86fd";
-import { readingProgress, stageProgress, dueIds, nextDue, lessonDone, blindList } from "../core/progress.js?v=9607af86fd";
-import { nextStep, readingLink, pagesOf } from "../core/flow.js?v=9607af86fd";
-import { ktHistory, ktDay } from "../core/kthist.js?v=9607af86fd";
-import { REVIEW_SIZE } from "../core/progress.js?v=9607af86fd";
-import { page, meter, foot } from "./layout.js?v=9607af86fd";
-import { startHero, finishHome } from "./welcome.js?v=9607af86fd";
+import { readingBookmark } from "../core/navigation.js?v=ca0d48736e";
+import { upcoming, entryTarget } from "../core/study.js?v=ca0d48736e";
+import { icon } from "./study-tools.js?v=ca0d48736e";
+import { PATH } from "../../data/path.js?v=ca0d48736e";
+import { studyInfo } from "./studyhelp.js?v=ca0d48736e";
+import { h, esc, pct, reviewTime } from "../core/util.js?v=ca0d48736e";
+import { S } from "../core/store.js?v=ca0d48736e";
+import { nextReviewAt } from "../core/srs.js?v=ca0d48736e";
+import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=ca0d48736e";
+import { LESSONS, ORDER } from "../../data/catalog.js?v=ca0d48736e";
+import { readingProgress, stageProgress, dueIds, nextDue, lessonDone, blindList } from "../core/progress.js?v=ca0d48736e";
+import { nextStep, readingLink, pagesOf } from "../core/flow.js?v=ca0d48736e";
+import { ktHistory, ktDay } from "../core/kthist.js?v=ca0d48736e";
+import { REVIEW_SIZE } from "../core/progress.js?v=ca0d48736e";
+import { page, meter, foot } from "./layout.js?v=ca0d48736e";
+import { startHero, finishHome } from "./welcome.js?v=ca0d48736e";
 
 const curStage = (lesson = nextStep().lid) => STAGES.find(s => s.n === (LESSONS[lesson]?.stage || 4)) || STAGES[0];
 
@@ -239,7 +239,7 @@ export function course(host) {
   // term index out of the initial reading path until someone looks up a word.
   let results, preparing;
   const prepareSearch = () => {
-    if (!preparing) preparing = import("./lookup.js?v=9607af86fd").then(({bindLookup}) => {
+    if (!preparing) preparing = import("./lookup.js?v=ca0d48736e").then(({bindLookup}) => {
       if (!inp.isConnected) return;
       results = bindLookup(host, inp, list, {allowed:filtered, refresh:draw});
       if (inp === document.activeElement) inp.onfocus();

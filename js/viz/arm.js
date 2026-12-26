@@ -1,7 +1,7 @@
 // Side-on projection of the same trainer used in GL1, rendered once via
 // tools/render-skyhawk.mjs. One SVG and two native sliders, no GL context.
-import { frame, slider } from "./base.js?v=9607af86fd";
-import { s, h } from "../core/util.js?v=9607af86fd";
+import { frame, slider } from "./base.js?v=ca0d48736e";
+import { s, h } from "../core/util.js?v=ca0d48736e";
 
 const image = new URL("../../assets/skyhawk-side.png",import.meta.url).href;
 const start = 40, rest = 1985, restArm = 42.3;

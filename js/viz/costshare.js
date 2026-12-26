@@ -1,9 +1,9 @@
 // The flight has to qualify before the dollar amount means anything.
 // Compute in cents and round the pilot's share upward, even for thirds.
-import { slider, chips } from "./base.js?v=9607af86fd";
-import { weatherWindow } from "./weather-window.js?v=9607af86fd";
-import { path,box,group,dot,grid,label,line,many,dim,ink,gold,blue,red } from "./plot.js?v=9607af86fd";
-import { shadow,edge,metal,steel } from "./drafting.js?v=9607af86fd";
+import { slider, chips } from "./base.js?v=ca0d48736e";
+import { weatherWindow } from "./weather-window.js?v=ca0d48736e";
+import { path,box,group,dot,grid,label,line,many,dim,ink,gold,blue,red } from "./plot.js?v=ca0d48736e";
+import { shadow,edge,metal,steel } from "./drafting.js?v=ca0d48736e";
 
 const dollars=cents=>"$"+(cents/100).toFixed(cents%100?2:0);
 const reasons=[

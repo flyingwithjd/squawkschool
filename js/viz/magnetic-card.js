@@ -1,7 +1,7 @@
 // Direct-reading float compass, PHAK 8 (Fig 8-32). Seen from behind the
 // card, numbers decrease toward the right. Render on a cylindrical scale.
-import {path,line,dot,box,label,group,many,ink,dim,gold,rad,bg} from "./plot.js?v=9607af86fd";
-import {edge,steel,metal,shadow} from "./drafting.js?v=9607af86fd";
+import {path,line,dot,box,label,group,many,ink,dim,gold,rad,bg} from "./plot.js?v=ca0d48736e";
+import {edge,steel,metal,shadow} from "./drafting.js?v=ca0d48736e";
 export const wrap=n=>((n%360)+360)%360;
 export const headingText=n=>String(wrap(Math.round(n))||360).padStart(3,"0")+"°";
 export const dialX=(hdg,mark)=>94*Math.sin(rad(hdg-mark));

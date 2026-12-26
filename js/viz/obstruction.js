@@ -1,10 +1,10 @@
 // AIM 2-2-3 and AC 70/7460-1N §11.4. Freeze each flash until the
 // student asks for the next one. The sequence, not the timing, is the clue.
-import { chips } from "./base.js?v=9607af86fd";
-import { h } from "../core/util.js?v=9607af86fd";
-import { weatherWindow, nightSky, sunshine } from "./weather-window.js?v=9607af86fd";
-import { ink, gold, bg, box, line, path, group, label, dot, many } from "./plot.js?v=9607af86fd";
-import { metal, edge, steel, shadow, ridges, pine, halo } from "./drafting.js?v=9607af86fd";
+import { chips } from "./base.js?v=ca0d48736e";
+import { h } from "../core/util.js?v=ca0d48736e";
+import { weatherWindow, nightSky, sunshine } from "./weather-window.js?v=ca0d48736e";
+import { ink, gold, bg, box, line, path, group, label, dot, many } from "./plot.js?v=ca0d48736e";
+import { metal, edge, steel, shadow, ridges, pine, halo } from "./drafting.js?v=ca0d48736e";
 
 const lamps=["Middle","Top","Lower"];
 const beaconRed="#ff6557",white="#f9fcff";

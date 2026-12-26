@@ -1,9 +1,9 @@
 // Matching fuselage bays. PHAK 3, AMT Airframe 1.
 // t runs toward the tail, a goes clockwise from the crown. Project both
 // faces of the same part so that the labels and the skin stay registered.
-import {frame, chips} from "./base.js?v=9607af86fd";
-import {s, h} from "../core/util.js?v=9607af86fd";
-import {ink, gold, red, blue, rad, line, path, poly, dot, many, label, tick} from "./plot.js?v=9607af86fd";
+import {frame, chips} from "./base.js?v=ca0d48736e";
+import {s, h} from "../core/util.js?v=ca0d48736e";
+import {ink, gold, red, blue, rad, line, path, poly, dot, many, label, tick} from "./plot.js?v=ca0d48736e";
 
 const round=n=>Math.round(n*10)/10;
 function at(t,a,inset=0) {

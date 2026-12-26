@@ -1,8 +1,8 @@
 // Separate from the test bank, reading progress and the standard SRS.
 // A correct first attempt opens a delayed check with a different case.
 // Looking around, replaying, or practicing early earns no delayed credit.
-import { investigations, lookup } from "../../data/investigations.js?v=9607af86fd";
-import { S, save } from "./store.js?v=9607af86fd";
+import { investigations, lookup } from "../../data/investigations.js?v=ca0d48736e";
+import { S, save } from "./store.js?v=ca0d48736e";
 
 const day = 86400000;
 const count = n => Number.isSafeInteger(n) && n > 0 && n < 1e7 ? n : 0;

@@ -1,11 +1,11 @@
 // Airport lighting (AIM 2-1 and PHAK 14). Positions and lamp sizes in the
 // approach sketches are illustrative. The colors are the teaching signal.
-import { chips, slider } from "./base.js?v=9607af86fd";
-import { pxScene } from "./kit.js?v=9607af86fd";
-import { h,s } from "../core/util.js?v=9607af86fd";
-import {beamSection,placeEye,papiColors} from "./light-beams.js?v=9607af86fd";
-import { responsive } from "./phone.js?v=9607af86fd";
-import { approach, beacon, beacons, colors, pilotControlled, runwayLights, taxiLights } from "./airport-lights.js?v=9607af86fd";
+import { chips, slider } from "./base.js?v=ca0d48736e";
+import { pxScene } from "./kit.js?v=ca0d48736e";
+import { h,s } from "../core/util.js?v=ca0d48736e";
+import {beamSection,placeEye,papiColors} from "./light-beams.js?v=ca0d48736e";
+import { responsive } from "./phone.js?v=ca0d48736e";
+import { approach, beacon, beacons, colors, pilotControlled, runwayLights, taxiLights } from "./airport-lights.js?v=ca0d48736e";
 
 const NAMES = {
   papi:"PAPI", vasi:"VASI", runway:"Runway", taxi:"Taxiway", beacon:"Beacon", pcl:"Pilot-controlled"

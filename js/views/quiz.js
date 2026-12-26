@@ -1,16 +1,16 @@
-import { parseSrc } from "../core/reading.js?v=9607af86fd";
-import { allLabel } from "./practice.js?v=9607af86fd";
+import { parseSrc } from "../core/reading.js?v=ca0d48736e";
+import { allLabel } from "./practice.js?v=ca0d48736e";
 export { allLabel };
-import { studyInfo, openStudyDialog } from "./studyhelp.js?v=9607af86fd";
+import { studyInfo, openStudyDialog } from "./studyhelp.js?v=ca0d48736e";
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=9607af86fd";
-import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=9607af86fd";
-import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=9607af86fd";
-import { S, save } from "../core/store.js?v=9607af86fd";
-import { item } from "../../data/index.js?v=9607af86fd";
-import { TOPICS, LESSONS, secKey } from "../../data/index.js?v=9607af86fd";
-import { rich, autoTerms } from "../core/rich.js?v=9607af86fd";
-import { figViewer, walkButton } from "./figview.js?v=9607af86fd";
+import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=ca0d48736e";
+import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=ca0d48736e";
+import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=ca0d48736e";
+import { S, save } from "../core/store.js?v=ca0d48736e";
+import { item } from "../../data/index.js?v=ca0d48736e";
+import { TOPICS, LESSONS, secKey } from "../../data/index.js?v=ca0d48736e";
+import { rich, autoTerms } from "../core/rich.js?v=ca0d48736e";
+import { figViewer, walkButton } from "./figview.js?v=ca0d48736e";
 // Leave the quiz open when students check a book or a regulation.
 function sources(tag) {
   if (!tag) return "";
@@ -52,7 +52,7 @@ function practiceButton(it, title = "Work it out", repeat = false) {
     dialog.classList.add("quiz-work");
     async function draw() {
       try {
-        const {workThrough}=await import("./work-through.js?v=9607af86fd");
+        const {workThrough}=await import("./work-through.js?v=ca0d48736e");
         if(dialog.open && dialog.isConnected)await workThrough(dialog,key,it,repeat);
       } catch {
         if(!dialog.open || !dialog.isConnected)return;

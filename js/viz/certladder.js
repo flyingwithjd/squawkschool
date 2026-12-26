@@ -1,9 +1,9 @@
 // One airplane and one proposed personal flight. Only the passenger
 // restriction changes. These certificates are alternatives, not ranks.
-import {frame, chips} from "./base.js?v=9607af86fd";
-import {s,h} from "../core/util.js?v=9607af86fd";
-import {ink,blue,gold,green,red,bg,dim,fine,line,path,box,dot,label,group,many} from "./plot.js?v=9607af86fd";
-import {metal,steel,edge,ice,shadow,flip,yoke,bracket} from "./drafting.js?v=9607af86fd";
+import {frame, chips} from "./base.js?v=ca0d48736e";
+import {s,h} from "../core/util.js?v=ca0d48736e";
+import {ink,blue,gold,green,red,bg,dim,fine,line,path,box,dot,label,group,many} from "./plot.js?v=ca0d48736e";
+import {metal,steel,edge,ice,shadow,flip,yoke,bracket} from "./drafting.js?v=ca0d48736e";
 
 const routes=[
   ["Student",0,"16","Solo signoff","A student flying solo must be the only person aboard. With an instructor giving dual instruction, the flight is no longer solo.","61.83, 61.87, 61.89"],

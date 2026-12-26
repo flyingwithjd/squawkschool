@@ -1,7 +1,7 @@
 // Wind streaks, top view, north up. Group similar opacities so a frame
 // writes four paths, regardless of how many streaks the exercise uses.
-import { loop } from "./base.js?v=9607af86fd";
-import { s } from "../core/util.js?v=9607af86fd";
+import { loop } from "./base.js?v=ca0d48736e";
+import { s } from "../core/util.js?v=ca0d48736e";
 
 export function windField(F, parent, { x = 0, y = 0, w = 1600, h = 900, n = 60, from = 270, kt = 10, op = 0.55 } = {}) {
   const g = s("g", { opacity: op, fill: "none", stroke: "#ffad42", "stroke-width": 2.2, "stroke-linecap": "round" }, parent);

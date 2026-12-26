@@ -1,11 +1,11 @@
 // 14 CFR 91.113(b)–(g). A course change in these sketches is one
 // example. In crossing cases the rule requires giving way well clear,
 // without prescribing a specific turn or amount of heading change.
-import { frame, chips } from "./base.js?v=9607af86fd";
-import { s, h } from "../core/util.js?v=9607af86fd";
-import { box,label,group,path,line,grid,ink,dim,blue,gold } from "./plot.js?v=9607af86fd";
-import { aircraft,overhead,edge,shadow,steel } from "./drafting.js?v=9607af86fd";
-import { mapBackground } from "./map-ink.js?v=9607af86fd";
+import { frame, chips } from "./base.js?v=ca0d48736e";
+import { s, h } from "../core/util.js?v=ca0d48736e";
+import { box,label,group,path,line,grid,ink,dim,blue,gold } from "./plot.js?v=ca0d48736e";
+import { aircraft,overhead,edge,shadow,steel } from "./drafting.js?v=ca0d48736e";
+import { mapBackground } from "./map-ink.js?v=ca0d48736e";
 
 const cases={
   conv:["Converging","A","A flies north. B approaches from the east, flying west.","A sees B on the right. For these converging airplanes at about the same altitude, A gives way. Turning behind and well clear of B is one option.","d"],
