@@ -81,15 +81,22 @@ for (const [channel,voice,airportId,role=channel] of stations) {
 // The student's own preset is selectable. Preserve all four choices and use
 // the same speaker on either side of a custom ID.
 for(const voice of ["pilot","af_bella","am_onyx","am_eric"]){
+  // Keep the consonants in this short request clear before a custom ID.
+  record(voice,"pilot","Wind check.");
   for(const tail of RANDOM_TAILS){
     const address=buildCallsign(tail);
     for(const words of [address.fullTts,address.abbrevTts])record(voice,"pilot",words+",");
+    // A short sign-off should be one continuous phrase. Some voices give
+    // the same digit a different onset when synthesized in isolation.
+    record(voice,"pilot",address.slangTts+".");
   }
   for(const {role,text} of lines)if(role==="pilot"){
     const words=spokenRadio(text,role);
     record(voice,role,words);
     for(const part of words.split(own)){
-      if(!keyOf(part) || keyOf(part).split(" ").length<3 || voiceParts(part,role,voice)?.length===1)continue;
+      if(!keyOf(part))continue;
+      const fallback=voiceParts(part,role,voice);
+      if(fallback && (fallback.length===1 || keyOf(part).split(" ").length<3))continue;
       record(voice,role,part);
     }
   }

@@ -225,7 +225,7 @@ export function busyPattern({key,run,seenTraffic,move,call,report,watchField,par
       [track("visitor",touch?["cross_30","dep_ne"]:park,true)]);
     if(north){
       run.altitudeOverride.upwind_30=1000;
-      move("You’re past the departure end at pattern altitude.","Depart north",["dep_ne"]);
+      move("You’re past the departure end at pattern altitude.","Leave on the right 45°",["dep_axis","dep_diagonal"]);
       say("Six miles north of the field. Give the pattern traffic a position and departure update.",
         "six miles north, departing the pattern northbound",
         {runway:null,keywords:check("6 miles north","departing|leaving|outbound|northbound|clear of the pattern"),

@@ -1,11 +1,16 @@
 // Local recognition smoke test using synthetic snippets from Squawk School.
 // The worker receives PCM only. Pass --flights to also grade its transcripts
 // against complete flight examples. --corpus audits every distinct example
-// (P7_VOICE selects the pilot). This does not measure student accuracy.
+// (P7_VOICE selects the pilot). --situations runs the recorded examples of
+// short drills with and without a type after ATC abbreviates. The student
+// could use different phrasing, hardware and mic levels.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { phrases } from "../radio/data/phrases.js";
-import { course } from "../radio/data/school.js";
+import { course, practiceCases } from "../radio/data/school.js";
+import { recordings } from "../radio/data/recordings.js";
+import { prepareBank, recordedLine } from "../radio/js/recordings.js";
 import { createAirport, randomWeather } from "../radio/data/airports.js";
 import { runwayPlan } from "../radio/data/runways.js";
 import { buildCallsign, DIGITS_TTS, PHONETIC } from "../radio/js/callsign.js";
@@ -84,6 +89,33 @@ if (process.argv.includes("--corpus")) {
     samples.get(key).turns.push(turn);
   }
 }
+const recorded = new Map();
+if (process.argv.includes("--situations")) {
+  const situations = new Set(practiceCases.filter(m=>m.local).map(m=>m.id));
+  const turns = collectP7Corpus().filter(t=>t.id.startsWith("practice/") && situations.has(t.scenario));
+  assert.equal(new Set(turns.map(t=>t.scenario)).size, situations.size);
+  const voices = process.env.P7_VOICE ? [process.env.P7_VOICE] : Object.keys(pilotVoices);
+  for (const voice of voices) {
+    assert.ok(Object.hasOwn(pilotVoices,voice),voice);
+    const index = new URL("../radio/audio/"+recordings[voice]+".json",import.meta.url);
+    const bank = prepareBank(voice,JSON.parse(readFileSync(index,"utf8")));
+    for (const turn of turns) {
+      const {callsign,abbrevAllowed} = turn.context;
+      const variants = new Set([turn.spoken]);
+      if (abbrevAllowed) variants.add(turn.spoken.toLowerCase().replace(callsign.abbrevTts.toLowerCase(),callsign.slangTts));
+      for (const words of variants) {
+        const clips = recordedLine(bank,words,"pilot");
+        assert.ok(clips?.length,voice+" / "+turn.id+" / "+words);
+        const key = clips.join(" ");
+        if (!recorded.has(key)) {
+          recorded.set(key,{index:files.length,voice,turns:[]});
+          files.push({recorded:clips});
+        }
+        recorded.get(key).turns.push(turn);
+      }
+    }
+  }
+}
 const { chromium } = createRequire(import.meta.url)("playwright-core");
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || (process.platform === "darwin"
@@ -109,7 +141,17 @@ try {
     await post({ init: true });
     const context = new OfflineAudioContext(1, 1, 16000);
     const results = [];
+    const player = sets.some(set=>set.recorded) && await import("./js/voice-pack.js");
     for (const set of sets) {
+      if (set.recorded) {
+        // Assemble snippets exactly as in Hear example, with one short
+        // lead-in and no artificial gaps between a runway and the ID.
+        const line = await player.composeVoice(context,set.recorded,new AbortController().signal);
+        const pcm = new Float32Array(line.length+6000);
+        pcm.set(line.getChannelData(0),2850);
+        results.push((await post({id:results.length+1,pcm})).text);
+        continue;
+      }
       const clips = await Promise.all(set.map(async file => {
         const audio = await fetch("./audio/" + file + ".mp3");
         return (await context.decodeAudioData(await audio.arrayBuffer())).getChannelData(0);
@@ -128,6 +170,16 @@ try {
     return results;
   }, files);
   assert.deepEqual(transcripts.slice(0,expected.length), expected);
+  if (recorded.size) {
+    const errors=[];
+    for (const {index,voice,turns} of recorded.values()) for (const turn of turns) {
+      const text=repairPilotSpeech(transcripts[index],turn.context.airborneCTAF);
+      const result=evaluateTransmission(text,turn.spec,{...turn.context,positionReport:turn.kind==="transmit"});
+      if (result.score!==100) errors.push([voice,turn.id,text,result.missingCritical,result.polishTips]);
+    }
+    assert.deepEqual(errors,[]);
+    console.log(recorded.size,"distinct practice recordings recognized and accepted");
+  }
   console.log("Recognized", expected.length, "synthetic calls including altitude, registration and both International taxi routes");
   for (const {index,name,spec,airport,weather} of readbacks) {
     const result = evaluateTransmission(transcripts[index], spec, {airport,weather,callsign:cs,voice:true});

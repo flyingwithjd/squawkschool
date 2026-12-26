@@ -2,7 +2,7 @@ import {replayTranscripts} from "./fixtures/radio-transcripts.mjs";
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 import {speakRunway,buildCallsign} from "../radio/js/callsign.js";
-import {situations} from "../radio/data/situations.js";
+import {practiceCases as situations} from "../radio/data/school.js";
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
 const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
@@ -30,7 +30,12 @@ try {
       const orig=Math.random;
       button.addEventListener("click",()=>{
         Math.random=()=>innerWidth>800?0.6:0.51;
-        setTimeout(()=>Math.random=orig,0);
+        // Wait for the lazy flight import before releasing the fixed ATIS.
+        const ready=setInterval(()=>{
+          if(!window.__rd)return;
+          clearInterval(ready);
+          Math.random=orig;
+        },10);
       },{capture:true,once:true});
     });
     await p.click("#random-situation");

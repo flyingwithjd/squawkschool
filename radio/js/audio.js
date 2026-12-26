@@ -553,7 +553,7 @@ export function createRadioAudio() {
   function playNatural(prof,options,fallback) {
     const c=ensureCtx();
     if (!c) return fallback();
-    const {volume,speed,clean,realism,transmitter,onStart,onEnd,onNoVoice}=options;
+    const {volume,clean,realism,transmitter,onStart,onEnd,onNoVoice}=options;
     const abort=new AbortController();
     transmitting=true;
     return new Promise(resolve=>{
@@ -604,10 +604,10 @@ export function createRadioAudio() {
           gain.connect(c.destination);
           source=c.createBufferSource();
           source.buffer=buf;
-          // Weather is already recorded at its station cadence. Keep the student's
-          // rate control, without the extra pitch shift on instructor calls.
+          // The recording already has the student's playback speed.
+          // Only the existing real-radio effect changes the pitch.
           const station=prof===ROLE_PROFILES.atis || prof===ROLE_PROFILES.awos;
-          source.playbackRate.value=Math.min(1.28,Math.max(.78,speed*(realism==="real"&&!station?1.07:1)));
+          source.playbackRate.value=realism==="real"&&!station?1.07:1;
           if(clean || mobileOutput) source.connect(gain);
           else radioChannel(c,source,gain);
           source.onended=()=>{

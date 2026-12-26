@@ -62,7 +62,7 @@ export function runwayPlan(id, selection={}) {
     }
     if(county)s=s
       .replace(/ to stay clear of the helicopter training area to the [a-z]+!/i,".")
-      .replace(/\bright(?=(?:[- ]hand)?[- ](?:closed|pattern|traffic|turn|crosswind|downwind|base|circuit|onto downwind)\b)/gi,
+      .replace(/\bright(?=(?:[- ]hand)?[- ](?:closed|pattern|traffic|turn|crosswind|downwind|base|circuit|onto downwind|45|forty five|forty-five)\b)/gi,
         m=>matchCase(m,"left"));
     if (geometry) return s.replace(/\b(12|30)\b/g,n=>String(n==="12"?other:number));
     return s.replace(/\b(runway|rwy|downwind|pattern|base|final|numbers|on|clear|crosswind|traffic|short|taking|departing) (30|12)\b/gi,(_,prefix,n)=>prefix+" "+(n==="30"?number:other))
@@ -71,6 +71,10 @@ export function runwayPlan(id, selection={}) {
   }
   function scenario(value,key="") {
     if ((!delta&&!county&&!twin&&!municipal&&!international) || fixed.has(key)) return value;
+    if(county && (key==="turn" || key==="exitSide") && value==="right")return "left";
+    // Mirror the contrary direction too. A forbidden left turn at the
+    // right-traffic field is a forbidden right turn at Butler County.
+    if(county && key==="forbid" && typeof value==="string" && /^left (?:closed )?traffic$/.test(value))return value.replace("left","right");
     if (typeof value==="string")return text(value);
     if (Array.isArray(value))return value.map(v=>scenario(v,key));
     if (!value || typeof value!=="object")return value;

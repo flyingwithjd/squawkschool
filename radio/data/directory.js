@@ -10,7 +10,7 @@ export const stages = [
 export const course = [
   {"id":"sqf-first-flight","airportId":"KSQA","title":"From the ramp to the pattern","short":"Start at the ramp. Check the weather, taxi to Runway 30 and fly one right-hand circuit.","duration":"5–9 min"},
   {"id":"sqf-pattern-first","airportId":"KSQA","title":"Downwind to landing","short":"You're already on right downwind for Runway 30 at Squawk Field. Call downwind, base and final. On final, say \"touch and go\" to fly another lap or \"full stop\" to land.","duration":"3–8 min"},
-  {"id":"sqf-dep","airportId":"KSQA","title":"Non-towered departure on Runway 30","short":"Listen to the AWOS, announce your taxi and takeoff on the CTAF, and depart the right-traffic pattern to the north.","duration":"4 min"},
+  {"id":"sqf-dep","airportId":"KSQA","title":"Non-towered departure on Runway 30","short":"Check the weather, taxi and announce a northbound departure. Fly a 45° exit on the traffic side at pattern altitude.","duration":"4 min"},
   {"id":"county-go-around","airportId":"KSQA","title":"The runway is still occupied","short":"Announce a go-around, rejoin the pattern and make your calls through a full stop.","duration":"3–5 min"},
   {"id":"sqf-inbound","airportId":"KSQT","title":"Arriving: the 45° entry to downwind","short":"Make the 10-mile call, enter right downwind on the 45° at pattern altitude, call every leg, and say your intentions on final.","duration":"5 min"},
   {"id":"sqf-busy-saturday","airportId":"KSQT","title":"Busy pattern: follow traffic","short":"A Cub is rolling out and a Bonanza is on a straight-in. Extend downwind to follow the Bonanza.","duration":"5 min"},
@@ -36,49 +36,464 @@ export const course = [
   {"id":"field-to-regional","airportId":"KSQT","title":"Twin Star to Regional","short":"Start at the ramp, depart on CTAF, request flight following and arrive at a Class C airport. Cruise is time-compressed.","duration":"12–18 min"}
 ];
 export const practiceCases = [
-  {"id":"radio-ramp","airportId":"KSQA","title":"Around a blind hangar","badge":"Left traffic · CTAF"},
-  {"id":"radio-depart","airportId":"KSQA","title":"Leaving the area","badge":"Left traffic · CTAF"},
-  {"id":"radio-local","airportId":"KSQA","title":"Staying in the pattern","badge":"Left traffic · CTAF"},
-  {"id":"radio-inbound","airportId":"KSQA","title":"Joining from the pattern side","badge":"Left traffic · CTAF"},
-  {"id":"radio-clear","airportId":"KSQA","title":"Tail past the line","badge":"Left traffic · CTAF"},
-  {"id":"radio-crosswind","airportId":"KSQA","title":"Another pilot joins the circuit","badge":"Left traffic · CTAF"},
-  {"id":"radio-distance","airportId":"KSQA","title":"Someone is waiting to depart","badge":"Left traffic · CTAF"},
-  {"id":"radio-circuit","airportId":"KSQA","title":"Another trip around","badge":"Left traffic · CTAF"},
-  {"id":"radio-wait","airportId":"KSQT","title":"Traffic on short final","badge":"Right traffic · CTAF"},
-  {"id":"radio-overfly","airportId":"KSQT","title":"Arriving from the far side","badge":"Right traffic · CTAF"},
-  {"id":"radio-spacing","airportId":"KSQT","title":"A straight-in arrival","badge":"Right traffic · CTAF"},
-  {"id":"radio-merge","airportId":"KSQT","title":"Two joining downwind","badge":"Right traffic · CTAF"},
-  {"id":"radio-occupied","airportId":"KSQT","title":"Runway still occupied","badge":"Right traffic · CTAF"},
-  {"id":"radio-unstable","airportId":"KSQT","title":"Too high on final","badge":"Right traffic · CTAF"},
-  {"id":"radio-taxi","airportId":"KSQM","title":"Taxi from the FBO","badge":"Class D · GND"},
-  {"id":"radio-closed","airportId":"KSQM","title":"A lap before departure","badge":"Class D · TWR"},
-  {"id":"radio-touch","airportId":"KSQM","title":"One more landing","badge":"Class D · TWR"},
-  {"id":"radio-finish","airportId":"KSQM","title":"Last lap of the day","badge":"Class D · TWR"},
-  {"id":"radio-base-report","airportId":"KSQM","title":"A reporting point on base","badge":"Class D · TWR"},
-  {"id":"radio-short","airportId":"KSQM","title":"Departure delayed","badge":"Class D · TWR"},
-  {"id":"radio-straight","airportId":"KSQM","title":"Your turn is delayed","badge":"Class D · TWR"},
-  {"id":"radio-transfer","airportId":"KSQM","title":"Leaving the runway","badge":"Class D · TWR"},
-  {"id":"radio-combined","airportId":"KSQM","title":"Tower is working Ground","badge":"Class D · TWR"},
-  {"id":"radio-parking","airportId":"KSQM","title":"Back to parking","badge":"Class D · GND"},
-  {"id":"radio-entry-ksqm","airportId":"KSQM","title":"Delta arrival","badge":"Class D · TWR"},
-  {"id":"radio-unfamiliar","airportId":"KSQR","title":"Lost on the taxi diagram","badge":"Class C · GND"},
-  {"id":"radio-give-way","airportId":"KSQR","title":"An unexpected stop","badge":"Class C · GND"},
-  {"id":"radio-crossing","airportId":"KSQR","title":"Across the near parallel","badge":"Class C · GND"},
-  {"id":"radio-yield-mike","airportId":"KSQR","title":"Stop before Mike","badge":"Class C · GND"},
-  {"id":"radio-lineup","airportId":"KSQR","title":"One clearance at a time","badge":"Class C · TWR"},
-  {"id":"radio-option","airportId":"KSQR","title":"Requesting the option","badge":"Class C · TWR"},
-  {"id":"radio-base","airportId":"KSQR","title":"Wait for the base call","badge":"Class C · TWR"},
-  {"id":"radio-sighted","airportId":"KSQR","title":"Bonanza on final","badge":"Class C · TWR"},
-  {"id":"radio-around","airportId":"KSQR","title":"A late change on final","badge":"Class C · TWR"},
-  {"id":"radio-entry-ksqr","airportId":"KSQR","title":"Charlie arrival","badge":"Class C · APP"},
-  {"id":"radio-vector","airportId":"KSQR","title":"A vector for traffic","badge":"Class C · APP"},
-  {"id":"radio-intersection","airportId":"KSQI","title":"Full length needed","badge":"Class B · GND"},
-  {"id":"radio-yield-foxtrot","airportId":"KSQI","title":"Stop before Foxtrot","badge":"Class B · GND"},
-  {"id":"radio-go-pattern","airportId":"KSQI","title":"A go-around into closed traffic","badge":"Class B · TWR"},
-  {"id":"radio-blocked","airportId":"KSQI","title":"A blocked transmission","badge":"Class B · TWR"},
-  {"id":"radio-searching","airportId":"KSQI","title":"Cherokee on final","badge":"Class B · TWR"},
-  {"id":"radio-continue","airportId":"KSQI","title":"Still waiting to land","badge":"Class B · TWR"},
-  {"id":"radio-entry-ksqi","airportId":"KSQI","title":"Bravo arrival","badge":"Class B · APP"}
+  {"id":"radio-ramp","airportId":"KSQA","title":"Around a blind hangar","badge":"Left traffic · CTAF","topic":"Taxi","find":"taxiing FBO ramp movement area"},
+  {"id":"radio-depart","airportId":"KSQA","title":"Leaving the area","badge":"Left traffic · CTAF","topic":"Departures","find":"taking the runway south southbound departure takeoff"},
+  {"id":"radio-local","airportId":"KSQA","title":"Staying in the pattern","badge":"Left traffic · CTAF","topic":"Departures","find":"takeoff left closed traffic stay in pattern"},
+  {"id":"radio-inbound","airportId":"KSQA","title":"Joining from the pattern side","badge":"Left traffic · CTAF","topic":"Arrivals","find":"inbound join left downwind ten miles southeast position altitude"},
+  {"id":"radio-clear","airportId":"KSQA","title":"Tail past the line","badge":"Left traffic · CTAF","topic":"Taxi","find":"exit runway clear vacated alpha two A2"},
+  {"id":"radio-crosswind","airportId":"KSQA","title":"Another pilot joins the circuit","badge":"Left traffic · CTAF","topic":"Pattern","find":"turning left crosswind staying in the pattern"},
+  {"id":"radio-distance","airportId":"KSQA","title":"Someone is waiting to depart","badge":"Left traffic · CTAF","topic":"Arrivals","find":"one mile final full stop report distance"},
+  {"id":"radio-circuit","airportId":"KSQA","title":"Another trip around","badge":"Left traffic · CTAF","topic":"Pattern","find":"touch and go left downwind pattern work"},
+  {"id":"radio-crosswind-departure","airportId":"KSQA","title":"Crosswind departure to the southeast","badge":"Left traffic · CTAF","topic":"Departures","find":"crosswind departure leaving the pattern southeastbound exit intentions southeast"},
+  {"id":"radio-forty-five-out","airportId":"KSQA","title":"The 45° exit in left traffic","badge":"Left traffic · CTAF","topic":"Departures","find":"45 45-degree left forty five exit south southbound traffic side pattern altitude"},
+  {"id":"radio-short-approach","airportId":"KSQA","title":"A short approach from downwind","badge":"Left traffic · CTAF","topic":"Pattern","find":"midfield left downwind short approach close base simulated engine out practice power off 180 full stop"},
+  {"id":"radio-back-taxi","airportId":"KSQA","title":"Back-taxi to the last exit","badge":"Left traffic · CTAF","topic":"Taxi","find":"back taxi backtaxi back taxiing reverse direction still on runway exit alpha two A2 runway occupied vacating"},
+  {"id":"radio-straight-out","airportId":"KSQA","title":"Straight out after a landing","badge":"Left traffic · CTAF","topic":"Departures","find":"take off straight ahead straight out runway heading southwest leaving pattern climb"},
+  {"id":"radio-practice-area","airportId":"KSQA","title":"Outbound to the practice area","badge":"Left traffic · CTAF","topic":"Departures","find":"leaving area position southeast practice area climbing altitude outbound departing"},
+  {"id":"radio-midfield-transit","airportId":"KSQA","title":"Just passing overhead","badge":"Left traffic · CTAF","topic":"Arrivals","find":"transition overflight overfly midfield overhead transit position above pattern not landing"},
+  {"id":"radio-taking-the-45","airportId":"KSQA","title":"From the 45 to midfield","badge":"Left traffic · CTAF","topic":"Pattern","find":"entering joining flying on the forty five forty-five 45 entry left downwind full stop position"},
+  {"id":"radio-change-full-stop","airportId":"KSQA","title":"Change of plans on base","badge":"Left traffic · CTAF","topic":"Pattern","find":"base turn change intentions full stop touch and go last lap runway exit alpha three a3"},
+  {"id":"radio-late-go-around","airportId":"KSQA","title":"The runway is still occupied","badge":"Left traffic · CTAF","topic":"Pattern","find":"go around overshoot occupied short final conflict safety after go around pattern crosswind"},
+  {"id":"radio-after-the-touch","airportId":"KSQA","title":"A new plan after the touch-and-go","badge":"Left traffic · CTAF","topic":"Departures","find":"report turning left base final touch and go followed by left crosswind departure leg leaving pattern climb out to the southeast"},
+  {"id":"radio-occupied-on-final","airportId":"KSQA","title":"The arrival misses its exit","badge":"Left traffic · CTAF","topic":"Traffic","find":"depart straight out go around missed exit occupied traffic runway in use sequencing"},
+  {"id":"radio-wait","airportId":"KSQT","title":"Traffic on short final","badge":"Right traffic · CTAF","topic":"Traffic","find":"hold short yielding aircraft landing"},
+  {"id":"radio-overfly","airportId":"KSQT","title":"Arriving from the far side","badge":"Right traffic · CTAF","topic":"Arrivals","find":"inbound to overfly midfield cross overhead southwest teardrop"},
+  {"id":"radio-spacing","airportId":"KSQT","title":"A straight-in arrival","badge":"Right traffic · CTAF","topic":"Traffic","find":"extending downwind following straight in"},
+  {"id":"radio-merge","airportId":"KSQT","title":"Two joining downwind","badge":"Right traffic · CTAF","topic":"Traffic","find":"remain outside pattern follow 45 entry join downwind"},
+  {"id":"radio-occupied","airportId":"KSQT","title":"Runway still occupied","badge":"Right traffic · CTAF","topic":"Pattern","find":"go around runway blocked occupied final"},
+  {"id":"radio-unstable","airportId":"KSQT","title":"Too high on final","badge":"Right traffic · CTAF","topic":"Pattern","find":"go around high unstable final"},
+  {"id":"radio-ask-final","airportId":"KSQT","title":"How far out on final?","badge":"Right traffic · CTAF","topic":"Traffic","find":"CTAF aircraft on final ask position distance how far out straight in traffic clarify intentions extend downwind spacing"},
+  {"id":"radio-answer-final","airportId":"KSQT","title":"A waiting pilot asks your distance","badge":"Right traffic · CTAF","topic":"Traffic","find":"CTAF how far out are you on final report position distance two miles full stop waiting holding short"},
+  {"id":"radio-right-crosswind-departure","airportId":"KSQT","title":"Leaving on right crosswind","badge":"Right traffic · CTAF","topic":"Departures","find":"crosswind departure leaving the pattern northeastbound exit intentions northeast"},
+  {"id":"radio-downwind-departure","airportId":"KSQT","title":"Leaving from downwind","badge":"Right traffic · CTAF","topic":"Departures","find":"downwind departure leaving the pattern southeastbound exit intentions southeast"},
+  {"id":"radio-right-forty-five","airportId":"KSQT","title":"The 45° exit in right traffic","badge":"Right traffic · CTAF","topic":"Departures","find":"45 45-degree right forty five exit north northbound traffic side pattern altitude"},
+  {"id":"radio-taxi-runup","airportId":"KSQT","title":"A stop at the run-up area","badge":"Right traffic · CTAF","topic":"Taxi","find":"FBO taxiway alpha ramp run up runup hold short pre departure"},
+  {"id":"radio-short-final-update","airportId":"KSQT","title":"Short final with traffic holding","badge":"Right traffic · CTAF","topic":"Arrivals","find":"short final holding short landing full stop update clear runway exit alpha two a2"},
+  {"id":"radio-low-pass","airportId":"KSQT","title":"A planned low approach","badge":"Right traffic · CTAF","topic":"Pattern","find":"low approach low pass planned go around remain in pattern no landing missed"},
+  {"id":"radio-spacing-call","airportId":"KSQT","title":"Spacing behind a straight-in","badge":"Right traffic · CTAF","topic":"Traffic","find":"extend downwind follow straight in three mile final traffic sequencing report base late turn spacing"},
+  {"id":"radio-leave-downwind","airportId":"KSQT","title":"One lap cut short","badge":"Right traffic · CTAF","topic":"Departures","find":"right closed traffic departing downwind exit to the southeast pattern change departure leg"},
+  {"id":"radio-out-after-traffic","airportId":"KSQT","title":"From the ramp to a 45° departure","badge":"Right traffic · CTAF","topic":"Departures","find":"taxi alpha four hold short landing traffic 45 right departure northbound departing wait"},
+  {"id":"radio-taxi","airportId":"KSQM","title":"Taxi from the FBO","badge":"Class D · GND","topic":"Taxi","find":"request taxi ground FBO ramp ATIS information"},
+  {"id":"radio-closed","airportId":"KSQM","title":"A lap before departure","badge":"Class D · TWR","topic":"Departures","find":"ready for departure holding short request right closed traffic takeoff"},
+  {"id":"radio-touch","airportId":"KSQM","title":"One more landing","badge":"Class D · TWR","topic":"Pattern","find":"touch and go right closed traffic midfield downwind"},
+  {"id":"radio-finish","airportId":"KSQM","title":"Last lap of the day","badge":"Class D · TWR","topic":"Pattern","find":"midfield right downwind full stop this time last landing"},
+  {"id":"radio-base-report","airportId":"KSQM","title":"A reporting point on base","badge":"Class D · TWR","topic":"Pattern","find":"report right base turning base call base"},
+  {"id":"radio-short","airportId":"KSQM","title":"Departure delayed","badge":"Class D · TWR","topic":"Tower","find":"holding short ready departure runway mike landing traffic"},
+  {"id":"radio-straight","airportId":"KSQM","title":"Your turn is delayed","badge":"Class D · TWR","topic":"Departures","find":"fly runway heading I will call your turn takeoff"},
+  {"id":"radio-transfer","airportId":"KSQM","title":"Leaving the runway","badge":"Class D · TWR","topic":"Taxi","find":"contact ground frequency change handoff after landing"},
+  {"id":"radio-combined","airportId":"KSQM","title":"Tower is working Ground","badge":"Class D · TWR","topic":"Taxi","find":"combined ground stay with me tower this frequency FBO parking"},
+  {"id":"radio-parking","airportId":"KSQM","title":"Back to parking","badge":"Class D · GND","topic":"Taxi","find":"exit foxtrot taxi FBO parking clear after landing"},
+  {"id":"radio-entry-ksqm","airportId":"KSQM","title":"Delta arrival","badge":"Class D · TWR","topic":"Arrivals","find":"class D delta inbound initial contact tower ATIS report midfield full stop"},
+  {"id":"radio-lost-traffic","airportId":"KSQM","title":"Lost sight on downwind","badge":"Class D · TWR","topic":"Traffic","find":"lost visual lost contact traffic in sight negative contact unable maintain visual separation following extend downwind"},
+  {"id":"radio-say-direction","airportId":"KSQM","title":"A question after the takeoff clearance","badge":"Class D · TWR","topic":"Departures","find":"say direction of flight after cleared for takeoff right turn turnout departure heading northeastbound"},
+  {"id":"radio-extend-upwind","airportId":"KSQM","title":"Tower will call your crosswind","badge":"Class D · TWR","topic":"Pattern","find":"extend upwind climb out departure leg delay turn right closed traffic turning crosswind downwind spacing"},
+  {"id":"radio-report-final","airportId":"KSQM","title":"Report a two-mile final","badge":"Class D · TWR","topic":"Arrivals","find":"straight in report two mile 2 mile final distance call back make report runway landing clearance"},
+  {"id":"radio-delta-transition","airportId":"KSQM","title":"Through the Delta over midfield","badge":"Class D · TWR","topic":"Tower","find":"class D delta transition through airspace fly through crossing overflight overfly midfield remain outside airspace unable request"},
+  {"id":"radio-delta-outside","airportId":"KSQM","title":"When Tower needs you outside","badge":"Class D · TWR","topic":"Tower","find":"class D delta transition through airspace fly through crossing overflight overfly midfield remain outside airspace unable request"},
+  {"id":"radio-similar-callsigns","airportId":"KSQM","title":"Was that clearance for us?","badge":"Class D · TWR","topic":"Tower","find":"similar sounding callsigns last three verify clearance for call sign unclear blocked full tail number confirm takeoff"},
+  {"id":"radio-on-the-go","airportId":"KSQM","title":"Leave the pattern after a touch-and-go","badge":"Class D · TWR","topic":"Departures","find":"on the go after touch and go request right turnout northeastbound departure leaving closed traffic upwind"},
+  {"id":"radio-wind-check","airportId":"KSQM","title":"Ask for the current wind","badge":"Class D · TWR","topic":"Tower","find":"wind check request current wind winds surface gusts tower on final continue"},
+  {"id":"radio-request-short","airportId":"KSQM","title":"Ask Tower for a short approach","badge":"Class D · TWR","topic":"Pattern","find":"make short approach approved downwind close in base turn request full stop"},
+  {"id":"radio-full-stop-taxi-back","airportId":"KSQM","title":"Full stop and taxi back this time","badge":"Class D · TWR","topic":"Pattern","find":"after touch and go downwind another departure request full stop taxi back to runway return for takeoff"},
+  {"id":"radio-report-midfield","airportId":"KSQM","title":"Tower wants a midfield report","badge":"Class D · TWR","topic":"Pattern","find":"right closed traffic report midfield downwind full stop this time option request last lap"},
+  {"id":"radio-last-three","airportId":"KSQM","title":"When Tower shortens your callsign","badge":"Class D · TWR","topic":"Tower","find":"last three 3 letters numbers abbreviated callsign tail number omit skyhawk short call sign initial contact first tower hold short"},
+  {"id":"radio-turnout-request","airportId":"KSQM","title":"Request a right turnout","badge":"Class D · TWR","topic":"Departures","find":"right crosswind departure turnout request on course northeast departure ready"},
+  {"id":"radio-crosswind-request","airportId":"KSQM","title":"Leave closed traffic on crosswind","badge":"Class D · TWR","topic":"Departures","find":"request crosswind departure northeast on course leave closed traffic right downwind crosswind exit frequency change"},
+  {"id":"radio-delayed-turnout","airportId":"KSQM","title":"Tower will call your turn","badge":"Class D · TWR","topic":"Departures","find":"runway heading i will call your turn delay turn right turn approved after departure fly straight"},
+  {"id":"radio-radio-check","airportId":"KSQM","title":"Is this mic working?","badge":"Class D · GND","topic":"Help","find":"radio check can you hear me how do you hear loud and clear mic test ground FBO ramp"},
+  {"id":"radio-student-pilot","airportId":"KSQM","title":"First solo call to Ground","badge":"Class D · GND","topic":"Help","find":"student pilot solo first time tower delta ground request taxi pattern work closed traffic information atis"},
+  {"id":"radio-need-a-minute","airportId":"KSQM","title":"Not ready when Tower calls","badge":"Class D · TWR","topic":"Departures","find":"unable not ready need another minute wait delay departure ready immediate takeoff advise when ready"},
+  {"id":"radio-request-low","airportId":"KSQM","title":"Request a low approach","badge":"Class D · TWR","topic":"Pattern","find":"request low approach cleared low approach pattern work downwind controller approval"},
+  {"id":"radio-stop-and-go","airportId":"KSQM","title":"A stop-and-go instead of a roll","badge":"Class D · TWR","topic":"Pattern","find":"request stop and go cleared for stop and go pattern work downwind controller approval"},
+  {"id":"radio-new-service","airportId":"KSQM","title":"Leaving Tower for flight following","badge":"Class D · TWR","topic":"Radar","find":"frequency change approved leaving class D delta transition new service handoff flight following request traffic advisories squawk code"},
+  {"id":"radio-unfamiliar","airportId":"KSQR","title":"Lost on the taxi diagram","badge":"Class C · GND","topic":"Help","find":"uncertain location stopped progressive taxi directions"},
+  {"id":"radio-give-way","airportId":"KSQR","title":"An unexpected stop","badge":"Class C · GND","topic":"Taxi","find":"traffic yield hold position give way fuel truck"},
+  {"id":"radio-crossing","airportId":"KSQR","title":"Across the near parallel","badge":"Class C · GND","topic":"Taxi","find":"cross runway hold short foxtrot parallel taxi clearance"},
+  {"id":"radio-yield-mike","airportId":"KSQR","title":"Stop before Mike","badge":"Class C · GND","topic":"Taxi","find":"hold short mike taxiway limit stop"},
+  {"id":"radio-lineup","airportId":"KSQR","title":"One clearance at a time","badge":"Class C · TWR","topic":"Tower","find":"LUAW line up and wait position and hold"},
+  {"id":"radio-option","airportId":"KSQR","title":"Requesting the option","badge":"Class C · TWR","topic":"Pattern","find":"request cleared for the option touch and go"},
+  {"id":"radio-base","airportId":"KSQR","title":"Wait for the base call","badge":"Class C · TWR","topic":"Pattern","find":"extend downwind I will call your base pattern sequencing"},
+  {"id":"radio-sighted","airportId":"KSQR","title":"Bonanza on final","badge":"Class C · TWR","topic":"Traffic","find":"traffic in sight number two follow visual landing"},
+  {"id":"radio-around","airportId":"KSQR","title":"A late change on final","badge":"Class C · TWR","topic":"Tower","find":"go around fly runway heading"},
+  {"id":"radio-entry-ksqr","airportId":"KSQR","title":"Charlie arrival","badge":"Class C · APP","topic":"Arrivals","find":"class C charlie airspace approach remain outside two way communication ATIS full stop"},
+  {"id":"radio-vector","airportId":"KSQR","title":"A vector for traffic","badge":"Class C · APP","topic":"Radar","find":"radar departure climb altitude heading readback say again"},
+  {"id":"radio-parallel-change","airportId":"KSQR","title":"A runway change on base","badge":"Class C · TWR","topic":"Arrivals","find":"change to runway switch parallel base left right unable revised landing clearance hold short exit Foxtrot"},
+  {"id":"radio-missed-turn","airportId":"KSQR","title":"You missed the taxiway","badge":"Class C · GND","topic":"Taxi","find":"missed turn passed taxiway lost unsure ground unfamiliar progressive taxi step by step instructions wrong way hold short crossing"},
+  {"id":"radio-spacing-turn","airportId":"KSQR","title":"One turn for spacing","badge":"Class C · TWR","topic":"Pattern","find":"make one left three sixty 360 orbit full circle spacing rejoin right downwind heading three six zero"},
+  {"id":"radio-maintain-visual","airportId":"KSQR","title":"Follow the aircraft on final","badge":"Class C · TWR","topic":"Traffic","find":"maintain visual separation traffic in sight follow number two clearance in trail spacing"},
+  {"id":"radio-say-parking","airportId":"KSQR","title":"Where are you parking?","badge":"Class C · TWR","topic":"Taxi","find":"exit right turn off runway say parking where going which ramp FBO fixed base operator stay with me remain this frequency"},
+  {"id":"radio-contact-ground","airportId":"KSQR","title":"Off at Foxtrot, call Ground","badge":"Class C · TWR","topic":"Taxi","find":"exit runway when able right Foxtrot contact Ground point seven 121.7 after landing vacated FBO parking rollout"},
+  {"id":"radio-monitor-ground","airportId":"KSQR","title":"Wait for Ground to call you","badge":"Class C · TWR","topic":"Taxi","find":"exit runway when able right Foxtrot monitor Ground point seven 121.7 after landing vacated FBO parking rollout"},
+  {"id":"radio-confirm-landing","airportId":"KSQR","title":"Did we get a landing clearance?","badge":"Class C · TWR","topic":"Help","find":"verify confirm check landing clearance continue final cleared to land unclear blocked missed call unsure"},
+  {"id":"radio-left-turnout","airportId":"KSQR","title":"Left departure off the parallel","badge":"Class C · TWR","topic":"Departures","find":"left crosswind south departure left turnout parallel runways ready at mike handoff departure frequency"},
+  {"id":"radio-taxi-again","airportId":"KSQR","title":"Say again the taxi route","badge":"Class C · GND","topic":"Help","find":"student pilot say again repeat taxi instructions slower missed taxiways clarify readback unclear"},
+  {"id":"radio-taxi-back","airportId":"KSQR","title":"Taxi back for another departure","badge":"Class C · GND","topic":"Taxi","find":"back taxi taxi back to runway instead of parking foxtrot clear request closed traffic full stop taxi back"},
+  {"id":"radio-takeoff-cancelled","airportId":"KSQR","title":"Tower cancels before you roll","badge":"Class C · TWR","topic":"Tower","find":"abort canceled cancelled cancel takeoff clearance stop immediately hold position line up and wait birds emergency"},
+  {"id":"radio-copy-code","airportId":"KSQR","title":"Copy the departure frequency and squawk","badge":"Class C · GND","topic":"Departures","find":"repeat say again squawk code transponder departure frequency missed number ground ready flight following"},
+  {"id":"radio-departure-check","airportId":"KSQR","title":"Check in while climbing","badge":"Class C · TWR","topic":"Departures","find":"contact departure leaving climbing to passing through for altitude check in handoff westbound radar service"},
+  {"id":"radio-squawk-ident","airportId":"KSQR","title":"A corrected code and IDENT","badge":"Class C · APP","topic":"Radar","find":"squawk code ident transponder correction verify altitude radar contact check altitude read back say destination flight following"},
+  {"id":"radio-traffic-update","airportId":"KSQR","title":"From looking to traffic in sight","badge":"Class C · APP","topic":"Traffic","find":"no joy negative contact looking for traffic traffic in sight visual traffic advisory ADS B spotted opposite direction follow up"},
+  {"id":"radio-flight-following","airportId":"KSQR","title":"Pick up VFR flight following","badge":"Class C · APP","topic":"Radar","find":"request flight following services VFR advisories call up first call position altitude destination code squawk radar contact"},
+  {"id":"radio-single-call-following","airportId":"KSQR","title":"A quiet frequency, one call","badge":"Class C · APP","topic":"Radar","find":"flight following one call VFR to Butler County traffic advisories radar squawk"},
+  {"id":"radio-following-unavailable","airportId":"KSQR","title":"Too busy for flight following","badge":"Class C · APP","topic":"Radar","find":"workload unable advisory service flight following denied no radar service request busy try again"},
+  {"id":"radio-cancel-following","airportId":"KSQR","title":"Cancel flight following","badge":"Class C · APP","topic":"Radar","find":"radar service terminated request cancel flight following squawk 1200 VFR code frequency change drop advisories"},
+  {"id":"radio-verify-altitude","airportId":"KSQR","title":"Verify your altitude","badge":"Class C · APP","topic":"Radar","find":"confirm altitude altitude verification Mode C transponder altimeter indicate level maintaining altitude radar"},
+  {"id":"radio-heading-check","airportId":"KSQR","title":"Say heading, then turn","badge":"Class C · APP","topic":"Radar","find":"say heading present heading heading vector turn right three six zero 360 resume own navigation on course magnetic heading"},
+  {"id":"radio-traffic-advisory","airportId":"KSQR","title":"What’s at eleven o’clock?","badge":"Class C · APP","topic":"Traffic","find":"negative contact looking traffic in sight aircraft opposite direction clock code traffic advisory radar twelve o'clock"},
+  {"id":"radio-field-in-sight","airportId":"KSQR","title":"Airport in sight","badge":"Class C · APP","topic":"Arrivals","find":"airport in sight field in sight visual report runway negative contact approach contact tower switch frequency"},
+  {"id":"radio-heading-help","airportId":"KSQR","title":"Ask for help finding the airport","badge":"Class C · APP","topic":"Help","find":"lost unsure position help student pilot VFR request vector heading direction assistance to airport navigation"},
+  {"id":"radio-intersection","airportId":"KSQI","title":"Full length needed","badge":"Class B · GND","topic":"Departures","find":"unable accept intersection request full length"},
+  {"id":"radio-yield-foxtrot","airportId":"KSQI","title":"Stop before Foxtrot","badge":"Class B · GND","topic":"Taxi","find":"hold short Foxtrot ground clearance limit"},
+  {"id":"radio-go-pattern","airportId":"KSQI","title":"A go-around into closed traffic","badge":"Class B · TWR","topic":"Tower","find":"go around right traffic pattern"},
+  {"id":"radio-blocked","airportId":"KSQI","title":"A blocked transmission","badge":"Class B · TWR","topic":"Help","find":"say again blocked transmission repeat unreadable hold short"},
+  {"id":"radio-searching","airportId":"KSQI","title":"Cherokee on final","badge":"Class B · TWR","topic":"Traffic","find":"negative contact looking Cherokee extend downwind"},
+  {"id":"radio-continue","airportId":"KSQI","title":"Still waiting to land","badge":"Class B · TWR","topic":"Tower","find":"continue approach clearance to land pending"},
+  {"id":"radio-entry-ksqi","airportId":"KSQI","title":"Bravo arrival","badge":"Class B · APP","topic":"Arrivals","find":"class B bravo clearance approach remain outside ATIS full stop"},
+  {"id":"radio-wake-delay","airportId":"KSQI","title":"More time behind a jet","badge":"Class B · TWR","topic":"Departures","find":"caution wake turbulence jet departing additional time extra delay request minutes not ready hold short"},
+  {"id":"radio-expedite-unable","airportId":"KSQI","title":"Unable to expedite","badge":"Class B · TWR","topic":"Help","find":"unable expedite immediate traffic on final negative decline departure hold short"}
 ];
+export const exampleById = {
+  "last-three": "Runway three two, cleared for takeoff, {short}.",
+  "similar-callsigns": "Verify clearance for {full}.",
+  "crosswind-departure": "Butler County traffic, {full}, left crosswind Runway two four, departing the pattern southeast, Butler County.",
+  "crosswind": "Butler County traffic, {full}, turning left crosswind Runway two four, remaining in the pattern, Butler County.",
+  "forty-five-out": "Butler County traffic, {full}, departing Runway two four, left forty-five departure to the south, Butler County.",
+  "turnout-request": "Liberty Tower, {full}, holding short Runway three two at Mike, ready for departure, request right turnout to the northeast.",
+  "say-direction": "Runway three two, cleared for takeoff, northeastbound, {full}.",
+  "extend-upwind": "extending upwind, you’ll call my crosswind, {short}.",
+  "delayed-turnout": "runway heading, Runway three two, cleared for takeoff, {short}.",
+  "overfly": "Twin Star traffic, {full}, eight miles southwest, three thousand, inbound to overfly midfield for right downwind Runway three zero, Twin Star.",
+  "spacing-call": "Twin Star traffic, {full}, right downwind Runway three zero, extending to follow traffic on final, Twin Star.",
+  "ask-final": "Twin Star traffic, {full}, right downwind Runway three zero, aircraft on final, how far out are you, Twin Star.",
+  "answer-final": "Twin Star traffic, {full}, two mile final Runway three zero, full stop, Twin Star.",
+  "maintain-visual": "following traffic, number two, Runway two eight right, cleared to land, {short}.",
+  "lost-traffic": "unable, lost sight of the traffic, {short}.",
+  "wake-delay": "request additional time for wake turbulence, {short}.",
+  "report-final": "straight in Runway three two, will report two-mile final, {short}.",
+  "say-parking": "right at Foxtrot, going to the FBO, {short}.",
+  "clear": "Butler County traffic, {full}, clear of Runway two four on Alfa Two, Butler County.",
+  "student-pilot": "Liberty Ground, {full}, student pilot, FBO ramp, with Bravo, request taxi for closed traffic.",
+  "short": "Liberty Tower, {full}, holding short Runway three two at Mike, ready for departure.",
+  "crossing": "cross Runway two eight right at Foxtrot, {short}.",
+  "taxi-again": "say again taxi instructions, {short}.",
+  "missed-turn": "holding on Bravo short of Charlie, missed Foxtrot, request progressive taxi, {full}.",
+  "parallel-change": "Runway two eight left, cleared to land, {short}.",
+  "unfamiliar": "Squawk Ground, {full}, at Bravo and Foxtrot, request progressive taxi.",
+  "transfer": "ground one two one point seven, {full}.",
+  "combined": "FBO via Bravo, staying with you, {full}.",
+  "entry-ksqr": "remaining outside Charlie airspace, {full}.",
+  "entry-ksqi": "International Approach, {full}, twelve miles northeast, two thousand five hundred, with information Bravo, request Bravo clearance, full stop.",
+  "option": "Runway two eight right, cleared for the option, {full}.",
+  "base": "extending downwind, you will call my base, {short}.",
+  "continue": "continuing Runway two two right, {full}.",
+  "expedite-unable": "unable, {short}.",
+  "new-service": "frequency change approved, {short}.",
+  "copy-code": "Departure one two five point two, squawk Four Two Six Three, {short}.",
+  "departure-check": "Squawk Departure, {full}, leaving one thousand two hundred, climbing to four thousand five hundred.",
+  "flight-following": "Squawk Approach, {full}, VFR request.",
+  "single-call-following": "Squawk Approach, {full}, twenty miles east of Squawk Regional, four thousand five hundred, VFR to Butler County, request flight following.",
+  "report-midfield": "midfield right downwind Runway three two, full stop this time, {short}.",
+  "confirm-landing": "on final Runway two eight right, verify cleared to land, {short}.",
+  "contact-ground": "right at Foxtrot, contact Ground point seven, {short}.",
+  "monitor-ground": "right at Foxtrot, monitor Ground point seven, {short}.",
+  "squawk-ident": "squawk Four One Two Seven and ident, {short}.",
+  "traffic-update": "traffic in sight, {short}.",
+  "traffic-advisory": "negative contact, {short}.",
+  "verify-altitude": "level four thousand five hundred, {short}.",
+  "field-in-sight": "Squawk Tower, {full}, inbound full stop.",
+  "delta-transition": "Liberty Tower, {full}, eight miles southwest, two thousand, northeastbound, request Delta transition over midfield.",
+  "delta-outside": "remaining outside the Delta, {full}.",
+  "short-approach": "Butler County traffic, {full}, midfield left downwind Runway two four, short approach, full stop, Butler County.",
+  "request-short": "request short approach, full stop, {short}.",
+  "full-stop-taxi-back": "request full stop, taxi back, {short}.",
+  "back-taxi": "Butler County traffic, {full}, back taxiing Runway two four to Alfa Two, Butler County.",
+  "on-the-go": "request touch and go, right turnout to the northeast on the go, {short}.",
+  "wind-check": "wind check, {short}.",
+  "cancel-following": "squawk VFR, frequency change approved, {short}.",
+  "radio-check": "Liberty Ground, {full}, at the FBO, radio check.",
+  "taxi": "Runway three two, taxi via Bravo Mike, {full}.",
+  "taxi-runup": "Twin Star traffic, {full}, FBO ramp, taxiing via Alpha to the Runway three zero run-up area, Twin Star.",
+  "give-way": "holding position, giving way to the fuel truck, {full}.",
+  "wait": "Twin Star traffic, {full}, holding short Runway three zero, Twin Star.",
+  "intersection": "unable, request full length, {full}.",
+  "need-a-minute": "holding short Runway three two, {short}.",
+  "lineup": "Runway two eight right, line up and wait, {full}.",
+  "takeoff-cancelled": "holding position, {short}.",
+  "closed": "Liberty Tower, {full}, holding short Runway three two at Mike, ready for departure, request right closed traffic.",
+  "crosswind-request": "right crosswind, request departure to the northeast, {full}.",
+  "downwind-departure": "Twin Star traffic, {full}, right downwind Runway three zero, departing the pattern southeast, Twin Star.",
+  "straight-out": "Butler County traffic, {full}, departing Runway two four, straight out, Butler County.",
+  "practice-area": "Butler County traffic, {full}, six miles southeast, two thousand five hundred, outbound to the practice area, Butler County.",
+  "taking-the-45": "Butler County traffic, {full}, on the forty-five for left downwind Runway two four, full stop, Butler County.",
+  "merge": "Twin Star traffic, {full}, staying outside the pattern, will follow on right downwind Runway three zero, Twin Star.",
+  "entry-ksqm": "Liberty Tower, {full}, twelve miles southeast, two thousand five hundred, with information Bravo, inbound full stop.",
+  "base-report": "report right base, {short}.",
+  "sighted": "number two, Runway two eight right, cleared to land, {short}.",
+  "searching": "negative contact, {full}.",
+  "change-full-stop": "Butler County traffic, {full}, left base Runway two four, now full stop, Butler County.",
+  "stop-and-go": "Runway three two, cleared for stop and go, {short}.",
+  "low-pass": "Twin Star traffic, {full}, final Runway three zero, low approach, remaining in the pattern, Twin Star.",
+  "late-go-around": "Butler County traffic, {full}, going around Runway two four, Butler County.",
+  "around": "going around, runway heading, {full}.",
+  "go-pattern": "going around, making right traffic, {full}.",
+  "blocked": "say again, {full}.",
+  "vector": "heading zero niner zero, climbing to three thousand, {full}.",
+  "heading-check": "right heading three six zero, {short}.",
+  "spacing-turn": "one left three sixty for spacing, {short}.",
+  "heading-help": "I am lost, request heading to Squawk Regional, {short}.",
+  "following-unavailable": "roger, thanks, {full}."
+};
+export const cueById = {
+  "last-three": [
+    "KSQM",
+    "tower",
+    "{short}, Runway three two, cleared for takeoff."
+  ],
+  "similar-callsigns": [
+    "KSQM",
+    "tower",
+    "Runway three two, cleared for takeoff."
+  ],
+  "say-direction": [
+    "KSQM",
+    "tower",
+    "{full}, Liberty Tower, Runway three two, cleared for takeoff, say direction of flight."
+  ],
+  "extend-upwind": [
+    "KSQM",
+    "tower",
+    "{short}, extend upwind, I’ll call your crosswind."
+  ],
+  "delayed-turnout": [
+    "KSQM",
+    "tower",
+    "{short}, fly runway heading, I’ll call your turn, Runway three two, cleared for takeoff."
+  ],
+  "maintain-visual": [
+    "KSQR",
+    "tower",
+    "{short}, follow that traffic, maintain visual separation, number two, Runway two eight right, cleared to land."
+  ],
+  "lost-traffic": [
+    "KSQM",
+    "tower",
+    "{short}, maintain visual separation from that traffic."
+  ],
+  "wake-delay": [
+    "KSQI",
+    "tower",
+    "{short}, caution wake turbulence, jet departing Runway two two right, advise when ready."
+  ],
+  "report-final": [
+    "KSQM",
+    "tower",
+    "{short}, make straight in Runway three two, report a two-mile final."
+  ],
+  "say-parking": [
+    "KSQR",
+    "tower",
+    "{short}, turn right at Foxtrot, say parking."
+  ],
+  "crossing": [
+    "KSQR",
+    "ground",
+    "{short}, cross Runway two eight right at Foxtrot."
+  ],
+  "taxi-again": [
+    "KSQR",
+    "ground",
+    "{short}, Runway two eight right, taxi via Bravo, Mike."
+  ],
+  "parallel-change": [
+    "KSQR",
+    "tower",
+    "{short}, change to Runway two eight left, Runway two eight left, cleared to land."
+  ],
+  "transfer": [
+    "KSQM",
+    "tower",
+    "{full}, contact ground one two one point seven."
+  ],
+  "combined": [
+    "KSQM",
+    "tower",
+    "{full}, taxi to the FBO via Bravo, stay with me."
+  ],
+  "entry-ksqr": [
+    "KSQR",
+    "approach",
+    "{full}, remain outside Charlie airspace. Expect further instructions in two minutes."
+  ],
+  "option": [
+    "KSQR",
+    "tower",
+    "{full}, Runway two eight right, cleared for the option."
+  ],
+  "base": [
+    "KSQR",
+    "tower",
+    "{short}, extend downwind, I will call your base."
+  ],
+  "continue": [
+    "KSQI",
+    "tower",
+    "{full}, Runway two two right, continue. Traffic departing."
+  ],
+  "expedite-unable": [
+    "KSQI",
+    "tower",
+    "{short}, traffic two mile final, can you take an immediate departure?"
+  ],
+  "new-service": [
+    "KSQM",
+    "tower",
+    "{short}, frequency change approved."
+  ],
+  "copy-code": [
+    "KSQR",
+    "ground",
+    "{short}, departure frequency one two five point two, squawk four two six three."
+  ],
+  "contact-ground": [
+    "KSQR",
+    "tower",
+    "{short}, turn right at Foxtrot, contact Ground point seven."
+  ],
+  "monitor-ground": [
+    "KSQR",
+    "tower",
+    "{short}, turn right at Foxtrot, monitor Ground point seven."
+  ],
+  "squawk-ident": [
+    "KSQR",
+    "approach",
+    "{short}, squawk four one seven two, correction, four one two seven and IDENT."
+  ],
+  "traffic-advisory": [
+    "KSQR",
+    "approach",
+    "{short}, traffic eleven o’clock, six miles, eastbound, Cherokee, five thousand five hundred."
+  ],
+  "verify-altitude": [
+    "KSQR",
+    "approach",
+    "{short}, verify altitude."
+  ],
+  "delta-outside": [
+    "KSQM",
+    "tower",
+    "{full}, Liberty Tower, unable transition, remain outside the Class Delta airspace, traffic in the pattern."
+  ],
+  "request-short": [
+    "KSQM",
+    "tower",
+    "{short}, say intentions."
+  ],
+  "full-stop-taxi-back": [
+    "KSQM",
+    "tower",
+    "{short}, say intentions this time."
+  ],
+  "on-the-go": [
+    "KSQM",
+    "tower",
+    "{short}, say intentions this time."
+  ],
+  "cancel-following": [
+    "KSQR",
+    "approach",
+    "{short}, radar service terminated, squawk VFR, frequency change approved."
+  ],
+  "taxi": [
+    "KSQM",
+    "ground",
+    "{full}, Runway three two, taxi via Bravo, Mike."
+  ],
+  "give-way": [
+    "KSQR",
+    "ground",
+    "{full}, hold position, give way to the fuel truck."
+  ],
+  "intersection": [
+    "KSQI",
+    "ground",
+    "{full}, can you accept an intersection departure at Foxtrot."
+  ],
+  "need-a-minute": [
+    "KSQM",
+    "tower",
+    "{short}, hold short of Runway three two, advise when ready."
+  ],
+  "lineup": [
+    "KSQR",
+    "tower",
+    "{full}, Runway two eight right, line up and wait."
+  ],
+  "takeoff-cancelled": [
+    "KSQR",
+    "tower",
+    "{short}, cancel takeoff clearance, hold position, birds over the runway."
+  ],
+  "base-report": [
+    "KSQM",
+    "tower",
+    "{short}, report right base."
+  ],
+  "sighted": [
+    "KSQR",
+    "tower",
+    "{short}, number two, follow the Bonanza, Runway two eight right, cleared to land."
+  ],
+  "searching": [
+    "KSQI",
+    "tower",
+    "{full}, traffic, Cherokee on a two mile final, report in sight."
+  ],
+  "stop-and-go": [
+    "KSQM",
+    "tower",
+    "{short}, Runway three two, cleared for stop and go."
+  ],
+  "around": [
+    "KSQR",
+    "tower",
+    "{full}, go around, fly runway heading."
+  ],
+  "go-pattern": [
+    "KSQI",
+    "tower",
+    "{full}, go around, make right traffic."
+  ],
+  "blocked": [
+    "KSQI",
+    "tower",
+    "{full}, Runway two two right."
+  ],
+  "vector": [
+    "KSQR",
+    "approach",
+    "{full}, fly heading zero niner zero, climb and maintain three thousand."
+  ],
+  "heading-check": [
+    "KSQR",
+    "approach",
+    "{short}, turn right heading three six zero for spacing."
+  ],
+  "spacing-turn": [
+    "KSQR",
+    "tower",
+    "{short}, make one left three sixty for spacing, rejoin right downwind."
+  ],
+  "heading-help": [
+    "KSQR",
+    "approach",
+    "{short}, say intentions."
+  ],
+  "following-unavailable": [
+    "KSQR",
+    "approach",
+    "{full}, Squawk Approach, unable flight following due to workload."
+  ]
+};
 export const journey = {"id":"field-to-regional","airportId":"KSQF","title":"Squawk Field to Regional","short":"Start at the ramp, depart on CTAF, request flight following and arrive at a Class C airport. Cruise is time-compressed.","duration":"12–18 min"};
 export const AIRPORTS = {"KSQA":{"id":"KSQA","name":"Butler County","activeRunway":"24","freqs":{"ctaf":{"freq":"122.7","label":"Butler County Traffic (CTAF)","short":"CTAF"}}},"KSQT":{"id":"KSQT","name":"Twin Star","activeRunway":"30","freqs":{"ctaf":{"freq":"122.8","label":"Twin Star Traffic (CTAF)","short":"CTAF"}}},"KSQF":{"id":"KSQF","name":"Squawk Field","activeRunway":"30","freqs":{"ctaf":{"freq":"122.8","label":"Squawk Field Traffic (CTAF)","short":"CTAF"}}},"KSQM":{"id":"KSQM","name":"Liberty Municipal","activeRunway":"32","freqs":{"tower":{"freq":"118.1","label":"Liberty Tower","short":"TWR"}}},"KSQR":{"id":"KSQR","name":"Squawk Regional","activeRunway":"28R","freqs":{"tower":{"freq":"118.1","label":"Squawk Tower","short":"TWR"}}},"KSQI":{"id":"KSQI","name":"Squawk International","activeRunway":"22R","freqs":{"tower":{"freq":"118.1","label":"International Tower","short":"TWR"}}}};

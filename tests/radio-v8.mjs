@@ -1,6 +1,6 @@
 // Radio Trainer v8 browser test: hub, scripted non-towered pattern (touch-and-go, then full stop),
 // towered arrival, frame checks (animates at <=30 fps in a mission, 0 frames at the hub and debrief), heading-follows-travel probe, console errors, min font size at 390 px, screenshots.
-// Usage: node tests/radio-v7.mjs [ipad|iphone] [--shots]
+// Usage: node tests/radio-v8.mjs [ipad|iphone] [--shots]
 import { createRequire } from "module";
 import fs from "fs";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
@@ -160,7 +160,10 @@ async function fly(say = (st) => st.hint, { onTng = null, maxSteps = 80, skip = 
 
 // ---------- Non-towered: first pattern, one touch-and-go then full stop ----------
 await startMission("sqf-pattern-first");
-await pg.waitForTimeout(1500);
+// Measure startup and steady animation separately. SwiftShader can spend
+// the first few frames compiling the lighting and aircraft programs.
+// A stalled or blank scene must still fail before the rate check.
+await pg.waitForFunction(() => window.__rdFrames >= 6, undefined, {timeout:8000});
 const f0 = await pg.evaluate(() => window.__rdFrames || 0);
 await pg.waitForTimeout(3000);
 const f1 = await pg.evaluate(() => window.__rdFrames || 0);

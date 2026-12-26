@@ -8,6 +8,8 @@ import {phrases} from "../radio/data/phrases.js";
 import {arrivals} from "../radio/data/traffic.js";
 
 const lines=[
+  "Change to","Turn right on Charlie",
+  "Liberty Approach","eight miles northeast of Liberty Municipal",
   "Traffic on a two mile final, report in sight.",
   "Expect clearance in two minutes.", "Expect further instructions in two minutes.",
   "Cleared to enter Bravo airspace.", "Proceed direct Squawk International.",
@@ -44,6 +46,7 @@ const lines=[
   "go around, traffic still on", "climb straight ahead, right traffic", "right closed traffic",
   "traffic Mooney midfield downwind", "traffic departing", "stay with me, taxi to the FBO via Bravo.",
   "Departure frequency one two five point two, squawk four two six three.",
+  "Departure frequency one two five point two.",
   "Contact Squawk Departure one two five point two.",
   "Squawk Departure, radar contact.",
   "Squawk Approach, squawk four two six three.",
@@ -61,6 +64,12 @@ const lines=[
   "squawk four two six three", "radar contact", "traffic eleven o’clock, two miles, opposite direction, altitude unknown",
   "traffic no factor, radar service terminated, squawk V F R, frequency change approved",
   "say altitude", "Aircraft calling, standby.", "continue, traffic departing",
+  "say direction of flight","say position","verify you have information","information","current advise when you have","say parking",
+  "turn right at foxtrot say parking","taxi to the FBO via Bravo remain this frequency",
+  "extend upwind I’ll call your crosswind","turn right crosswind now","make straight in","report a two-mile final",
+  "maintain visual separation from that traffic","make one left three sixty for spacing, rejoin right downwind",
+  "traffic Bonanza on a two mile final","traffic Cherokee on a two mile final","do you have it in sight",
+  "follow that traffic, maintain visual separation","caution wake turbulence, jet departing",
   "roger, cancel option clearance, extend downwind, I will call your base.",
   "two Sierra Papa", "one Foxtrot Whiskey",
   "Number two, follow that traffic","Number two, follow the Cherokee","Number two, follow the Bonanza",
@@ -81,7 +90,7 @@ const lines=[
   "Extend downwind, I’ll call your base","Right closed traffic approved, report midfield",
   "Make right traffic, report midfield","Contact Departure one two five point two",
   "Squawk Departure, radar contact, proceed on course","Contact Ground one two one point seven",
-  ...Object.keys(clipsByText).filter(t=>/^(Skyhawk|Aircraft calling|Runway|November)/.test(t)),
+  ...Object.keys(clipsByText).filter(t=>!clipsByText[t].startsWith("takes/") && /^(Skyhawk|Aircraft calling|Runway|November)/.test(t)),
   ...Object.keys(phrases.control),
   ...Object.keys(phrases.control).filter(line=>line.startsWith("runway ")).flatMap(line=>[line+" right",line+" left"]),
   "stop immediately, you are not cleared across","stay on Bravo","hold position, you entered","without clearance",
@@ -101,7 +110,21 @@ const lines=[
   "number two following a Cherokee on final",
   ...Object.keys(phrases.control).filter(line=>line.startsWith("runway ")).map(line=>line+" right, cleared to land."),
 
-  "radar service terminated, squawk VFR, frequency change approved"
+  "radar service terminated, squawk VFR, frequency change approved",
+  "hold short of","traffic on final","landing traffic","traffic two mile final, can you take an immediate departure?",
+  "right turn approved","left turn approved","northeastbound departure approved","proceed on course",
+  "can you accept an immediate departure?", "advise when ready","cleared low approach","cleared for stop and go",
+  "cancel takeoff clearance", "birds over the runway", "birds clear", "loud and clear",
+  "Squawk Approach, go ahead","one five miles east of Squawk Regional","Squawk Approach, squawk",
+  "Squawk Approach, unable flight following due to workload", "verify altitude","say heading",
+  "turn right heading","turn left heading","for spacing","traffic eleven o’clock, six miles eastbound",
+  "turn right at Foxtrot", "monitor Ground point seven", "report midfield downwind", "downwind",
+  "squawk", "and ident", "say destination",
+  "transition approved","cross midfield at two thousand","report midfield","midfield",
+  "unable transition, remain outside the Class Delta airspace, traffic in the pattern",
+  "unable transition","remain outside the class","airspace traffic in the pattern",
+  "negative","say intentions this time","this time","after the touch and go",
+  "report Squawk Regional in sight","say intentions","vectors Squawk Regional"
 ];
 const bank={},jobs=[];
 for (const line of lines) {

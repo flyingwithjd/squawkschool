@@ -49,6 +49,34 @@ function exercise(id) {
   };
 }
 
+const reportBase=exercise("radio-base-report");
+reportBase("base-report-1", [
+  "Will report right base Two Sierra Papa", "Will call you turning right base 2SP",
+  "2SP we'll report when on base", "Wilco 2SP", "Report base 2SP",
+], [
+  "You'll call our base 2SP", "Tower has my base 2SP", "On right base 2SP",
+  "2SP turning right base", "We won't report right base 2SP", "2SP reporting base",
+  "Wilco left base 2SP", "Wilco final 2SP",
+]);
+reportBase("base-report-2", [
+  "2SP right base", "On base 2SP",
+], [
+  "Wilco 2SP", "Will report right base 2SP", "Left base 2SP", "Downwind 2SP",
+  "You have my base 2SP", "We will turn right base 2SP",
+]);
+exercise("radio-base")("base-1", [
+  "Youll call our base 2SP", "Extend downwind you have my base 2SP",
+], [
+  "Extending downwind we'll report base 2SP", "Extend downwind will call you turning right base 2SP",
+  "Well report base extending downwind 2SP", "Wilco 2SP", "Extending downwind turning base now 2SP",
+]);
+
+exercise("radio-entry-ksqm")("entry-ksqm-2", [
+  "Midfield Skyhawk 172SP", "Skyhawk 172SP midfield right downwind",
+], [
+  "Skyhawk 172SP we will report midfield", "Skyhawk 172SP approaching midfield",
+  "Skyhawk 172SP right downwind", "Skyhawk 172SP almost midfield",
+]);
 exercise("radio-entry-ksqm")("entry-ksqm-0", [
   first + " " + reply,
   first + " 3,000 172SP",
@@ -86,7 +114,15 @@ arrival("readback-extend", [
   "Continuing the downwind looking for him " + tail,
   "We will continue right downwind looking " + tail,
   "Extending the right downwind, we have the Cherokee in sight " + tail,
+  "Youll call our base two Sierra Papa we have that traffic in sight as well",
+  "Extending downwind still looking Skyhawk Two Sierra Papa",
+  "Extending downwind looking for Cherokee Two Sierra Papa",
+  "You'll call my base negative contact two Sierra Papa",
 ], [
+  "We'll call our base, traffic in sight Two Sierra Papa",
+  "Ill call my base, extending downwind, still looking Two Sierra Papa",
+  "Extending downwind we will report right base still looking Two Sierra Papa",
+  "Youll call our base two Sierra Papa",
   "Extend downwind negative contact traffic in sight " + tail,
 ]);
 arrival("readback-land", [

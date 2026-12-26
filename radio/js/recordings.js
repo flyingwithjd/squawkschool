@@ -5,7 +5,7 @@ import {recordings} from "../data/recordings.js?v=ca0d48736e";
 import {marius} from "../data/marius.js?v=ca0d48736e";
 import {phrases} from "../data/phrases.js?v=ca0d48736e";
 import {weatherVoice} from "../data/weather-voice.js?v=ca0d48736e";
-import {composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=ca0d48736e";
+import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=ca0d48736e";
 
 import {isTrafficCall,recordingKey} from "./voice-info.js?v=ca0d48736e";
 export {isTrafficCall,recordingKey};
@@ -54,7 +54,12 @@ async function loadBank(name,signal,retry=false) {
   }
 }
 
-export async function prepareTransmission(context,{text,role,pilotVoice,controllerVoice,trafficSlot,recordingOnly},signal) {
+export async function prepareTransmission(context,options,signal) {
+  const original=await loadTransmission(context,options,signal);
+  return atSpeed(context,original,options.speed);
+}
+
+async function loadTransmission(context,{text,role,pilotVoice,controllerVoice,trafficSlot,recordingOnly},signal) {
   const name=indexFor(role,pilotVoice,controllerVoice,trafficSlot);
   const traffic=isTrafficCall(role,text);
   recordingOnly ||= traffic;

@@ -1,6 +1,7 @@
 import {towerStations} from "./controller-voices.js?v=ca0d48736e";
 import {pilotSpeech} from "./pilot-speech.js?v=ca0d48736e";
-import {course, practiceCases as situations} from "../data/directory.js?v=ca0d48736e";
+import {course} from "../data/directory.js?v=ca0d48736e";
+import {bindPracticeLibrary,bindGuide} from "./practice-library.js?v=ca0d48736e";
 import {runwayPlan} from "../data/runways.js?v=ca0d48736e";
 import {localClips} from "./voice.js?v=ca0d48736e";
 import {nextFlight, stageOf, welcome, library, bindTraining, stageBrowser} from "./training.js?v=ca0d48736e";
@@ -9,42 +10,9 @@ import {esc} from "../../js/core/util.js?v=ca0d48736e";
 import {AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail} from "./callsign.js?v=ca0d48736e";
 import {pilotVoices, validPilotVoice} from "./voice-info.js?v=ca0d48736e";
 import {createRadioAudio} from "./audio.js?v=ca0d48736e";
-import {termify, initTermPopovers} from "./terms.js?v=ca0d48736e";
+import {initTermPopovers} from "./terms.js?v=ca0d48736e";
 
 const STORE_KEY = "sqs.radio.v1";
-
-const SLANG_REFERENCE = [
-  {
-    hear: `"Contact ground point seven" / "Tower eighteen-one"`,
-    mean: `Real-world KSQR shorthand for Squawk Ground 121.7 MHz and Squawk Tower 118.1 MHz. Ground drops "121", Tower drops the leading "1" and "point".`,
-    reply: `Good reply: "Ground point seven, Skyhawk 2SP" or "118.1, 2SP"`,
-  },
-  {
-    hear: `"Aircraft calling, standby" vs. "Skyhawk 2SP, standby"`,
-    mean: `14 CFR 91.130 Class C rule at KSQR: hearing YOUR callsign establishes two-way comms unless instructed to remain outside. "Aircraft calling, standby" does NOT — stay clear of the charted airspace.`,
-    reply: `Check both the shelf and the surface area. Comply with any instruction to remain outside.`,
-  },
-  {
-    hear: `"Ready for departure" (NOT "ready for takeoff")`,
-    mean: `Practice saying “ready for departure” to distinguish the request from a takeoff clearance.`,
-    reply: `Good call: "Holding short Runway 28 Right at Mike, ready for departure."`,
-  },
-  {
-    hear: `"Cleared for the option" / "Make short approach"`,
-    mean: `"The option" lets you do touch-and-go, stop-and-go, low approach, or full stop. "Short approach" = turn base early; always say "Unable" if uncomfortable!`,
-    reply: `Good reply: "Runway 28 Right, cleared for the option, 2SP" (or "Unable short approach")`,
-  },
-  {
-    hear: `"Traffic 11 o'clock, 2 miles" / "Extend downwind"`,
-    mean: `Tower is pointing out nearby aircraft or spacing you behind landing traffic. Never just say "Roger" to a traffic advisory.`,
-    reply: `Good reply: "Traffic in sight" or "Negative contact, looking" · "Extend downwind, 2SP"`,
-  },
-  {
-    hear: `"Clear of the active" / "With the numbers" / "With you"`,
-    mean: `Common real-world pilot habits to hear and recognize — but avoid copying! Always state the runway number (Runway 30), ATIS letter, and skip filler words.`,
-    reply: `Sharp habit: "Clear of Runway 30 on Alpha", "with Information Bravo", add "student pilot" anytime for slower pace.`,
-  },
-];
 
 function loadStore() {
   try {
@@ -145,7 +113,8 @@ function clearActive() {
 }
 
 // ==================== HUB VIEW ====================
-function renderHub() {
+function renderHub(previous) {
+  if(!previous?.id || !Array.isArray(previous.ids))previous=null;
   // An import can't be aborted. Release the controls and ignore its eventual
   // result if Activities returns here before the flight opens.
   if (pendingLaunch) {
@@ -215,20 +184,15 @@ function renderHub() {
       ${library(store)}
       ${stageBrowser(store)}
       <p class="rd-fict">Fictional practice airports. Check current publications and review local procedures with your instructor.</p>
-      <section class="rd-slang-sec">
-        <div class="list-head">
-          <span class="label">What you'll actually hear</span>
-          <span class="pct">AIM · AC 90-66C · P/CG</span>
+      <section class="rd-slang-sec" hidden aria-labelledby="guide-title">
+        <div class="rd-finder">
+          <h2 id="guide-title">What you’ll hear</h2>
+          <input type="search" placeholder="Find a phrase" aria-label="Find a phrase in the guide" autocomplete="off">
+          <select aria-label="Filter examples by skill"><option value="">All skills</option></select>
         </div>
-        <div class="rd-slang-grid">
-          ${SLANG_REFERENCE.map((s) => `
-            <div class="rd-slang-item">
-              <div class="rd-slang-hear">${esc(s.hear)}</div>
-              <div class="rd-slang-mean">${termify(s.mean)}</div>
-              <div class="rd-slang-reply">${esc(s.reply)}</div>
-            </div>
-          `).join("")}
-        </div>
+        <aside class="rd-definition" hidden aria-live="polite"></aside>
+        <div class="rd-slang-grid"></div>
+        <p class="rd-results" role="status" hidden>No phrases found. Try fewer words.</p>
       </section>
     </div>
   `;
@@ -243,28 +207,56 @@ function renderHub() {
       ]);
     } catch(error) { if(host.isConnected && !host.hidden)retryStartup(error,false); return; }
     if(!host.isConnected || host.hidden)return;
-    const [{course},{journey,secondLeg},{randomWeather}]=dependencies;
+    const [{course,practiceCases,withFlightSeed},{journey,secondLeg},{randomWeather}]=dependencies;
     host.querySelectorAll("details").forEach(d=>d.remove());
     const cs=buildCallsign(store.tail,store.type);
-    for (const meta of [...course.filter(m=>m.id!==journey.id),secondLeg].sort((a,b)=>a.order-b.order)) {
+    const lessons=[...course.filter(m=>m.id!==journey.id),secondLeg].sort((a,b)=>a.order-b.order);
+    const list=document.createDocumentFragment();
+    const reviewBtn=host.querySelector("#review-only");
+    for (const meta of [...lessons,...practiceCases]) {
       const group=document.createElement("details");
       group.className="rd-prefs";
       group.dataset.airport=meta.airportId;
-      const plan=runwayPlan(meta.airportId);
-      group.innerHTML="<summary>"+esc(plan.text(meta.title))+"</summary>";
-      const run=plan.scenario(meta.build(cs,randomWeather(meta.airportId),store.realism));
+      const plan=runwayPlan(meta.airportId,meta.crosswindBank?{crosswindBank:true}:{});
+      group.innerHTML="<summary>"+esc(meta.local?meta.title:plan.text(meta.title))+"</summary>";
+      const weather=randomWeather(meta.airportId);
+      if(meta.lahso)weather.lahso=true;
+      if(meta.departureRunway)weather.departureRunway=meta.departureRunway;
+      const seed=(Math.random()*2**31)|0;
+      const run=withFlightSeed(seed,()=>plan.scenario(meta.build(cs,weather,store.realism)));
       for(const step of run.steps.filter(s=>s.evalSpec && s.hint && (!meta.arrival || ["following","transponder","traffic","release"].includes(s.id)))) {
         const btn=document.createElement("button");
         btn.className="rd-answer";
-        const review=store.weak.includes(meta.id+"/"+step.id);
+        btn.dataset.call=meta.id+"/"+step.id;
+        const review=store.weak.includes(btn.dataset.call);
         btn.dataset.review=String(review);
         btn.textContent=(review?"Review · ":"")+step.prompt;
-        btn.onclick=()=>{audio.unlock();startMission(meta,null,step.id)};
+        btn.onclick=()=>{
+          audio.unlock();
+          openFlight({id:meta.id,single:step.id,selection:{seed,weather},practice:{view:"single",ids:[meta.id],call:btn.dataset.call,
+            search:host.querySelector("input").value,airport:host.querySelector("select").value,
+            review:reviewBtn.getAttribute("aria-pressed")==="true"}});
+        };
         group.append(btn);
       }
-      host.append(group);
+      if(group.childElementCount>1)list.append(group);
+    }
+    host.append(list);
+    const restore=previous?.view==="single" && previous;
+    if(restore){
+      host.querySelector("input").value=restore.search;
+      host.querySelector("select").value=restore.airport;
+      reviewBtn.setAttribute("aria-pressed",String(restore.review));
     }
     host.dispatchEvent(new Event("callsupdated"));
+    if(restore){
+      const row=Array.from(host.querySelectorAll("[data-call]")).find(b=>b.dataset.call===restore.call);
+      if(row && !row.hidden)row.parentElement.open=true;
+      const target=row && !row.hidden?row:host.querySelector("input");
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:"center"});
+      previous=null;
+    }
   }
   const preview=main.querySelector(".rd-airframe");
   const aircraftSelect=main.querySelector("#rd-aircraft");
@@ -287,11 +279,13 @@ function renderHub() {
   scope.value=store.scope;
   scope.onchange=()=>{store.scope=scope.value;saveStore(store)};
   main.querySelector("#random-situation").onclick=()=>{audio.unlock();openFlight({random:scope.value})};
-  main.querySelectorAll("[data-situation]").forEach(b=>b.onclick=()=>{
+  const launchPractice=(id,practice)=>{
     audio.unlock();
-    startMission(situations.find(m=>m.id===b.dataset.situation));
-  });
-  bindTraining({main,store,audio,save:saveStore,launch:startMission,home:renderHub,recognizer,singles});
+    openFlight({id,practice});
+  };
+  bindPracticeLibrary(main.querySelector("#situations"),store,launchPractice,previous);
+  const guide=bindGuide(main.querySelector(".rd-slang-sec"),{store,audio,launch:launchPractice,showToast},previous);
+  bindTraining({main,store,guide,audio,save:saveStore,launch:startMission,home:renderHub,recognizer,singles});
   const tailInput = main.querySelector("#rd-cs-tail");
   const typeSelect = main.querySelector("#rd-cs-type");
   const randBtn = main.querySelector("#rd-cs-rand");
@@ -303,12 +297,15 @@ function renderHub() {
       .map(t=>new Option(t.label,t.id,false,t.id===store.type)));
   }
   function refreshCallsignPreview() {
+    if(!main.querySelector(".rd-slang-sec").hidden)guide.show();
     const c = buildCallsign(store.tail, store.type);
 
     previewEl.innerHTML = `
       <span class="mono">Initial call (full · AIM 4-2-4)</span>
       <div><b>"${esc(c.fullSpoken)}"</b></div>
-      <div>After ATC abbreviates: <b>"${esc(c.abbrevSpoken)}"</b></div>
+      ${c.body!==c.shortChars ? `<div>After this controller shortens it · <b>“${esc(c.abbrevSpoken)}”</b></div>
+        <div>Also heard on frequency · <b>“${esc(c.slangSpoken)}”</b></div>` : ""}
+      <div>Use the full ID again after a handoff or with similar callsigns.</div>
     `;
   }
 
@@ -369,6 +366,15 @@ function renderHub() {
   refreshCallsignPreview();
   refreshRealismDesc();
   renderMissionGrid();
+  if(previous?.view==="single"){
+    main.querySelector('[data-tab="4"]').click();
+  }else if(previous){
+    const fromGuide=previous.view==="guide";
+    main.querySelector(fromGuide?'[data-tab="6"]':'[data-tab="7"]').click();
+    const row=main.querySelector(`[data-${fromGuide?"guide-practice":"situation"}="${previous.id}"]`);
+    row?.focus({preventScroll:true});
+    row?.scrollIntoView({block:"nearest"});
+  }
   const note=main.querySelector("#tail-note");
   tailInput.oninput=()=>{
     tailInput.value=tailInput.value.toUpperCase().replace(/[^A-Z0-9]/g,"");

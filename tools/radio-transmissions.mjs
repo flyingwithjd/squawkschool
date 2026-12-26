@@ -7,8 +7,9 @@ import {runwayPlan} from "../radio/data/runways.js";
 import {visitors} from "../radio/data/traffic.js";
 import {buildCallsign} from "../radio/js/callsign.js";
 import {towerStations} from "../radio/js/controller-voices.js";
-import {identificationRound,questions} from "../radio/js/drills.js";
-import {altitudeWords,spokenExample,spokenPilotCall} from "../radio/js/phraseology.js";
+import {drillRole,identificationRound,questions} from "../radio/js/drills.js";
+import {spokenExample,spokenPilotCall} from "../radio/js/phraseology.js";
+import {clarifications,repeatParts} from "../radio/js/clarifications.js";
 
 // Draw from the actual school decks so levels, airport assignments and
 // encounter branches stay in sync with the random-situation button.
@@ -38,6 +39,7 @@ export function transmissions({byAirport=false}={}) {
     if(!msg)return;
     const role=msg.voiceRole || msg.role || "ground";
     if(role!=="atis" && role!=="awos")add(role,msg.tts || spokenExample(msg.text));
+    for(const line of Object.values(repeatParts(msg,cs)))add(role,spokenExample(line));
   }
   function pilot(hint){
     add("pilot",spokenPilotCall(hint,cs));
@@ -79,10 +81,16 @@ export function transmissions({byAirport=false}={}) {
         }
         for(const choice of step.choices || [])if(choice.atcScold)broadcast(plan.scenario(choice.atcScold));
         if(step.hint && step.evalSpec)pilot(plan.text(step.hint));
-        // These replies are supplied by app.js after a student response.
-        if(step.kind==="transmit" && airport.type==="towered" && step.evalSpec?.altitude){
-          add(step.freqKey,cs.fullSpoken+", say altitude.");
-          pilot(altitudeWords(step.evalSpec.altitude)+", "+cs.fullSpoken+".");
+        // These exchanges depend on which detail the pilot leaves out.
+        if(step.kind==="transmit" && airport.type==="towered"){
+          for(const q of clarifications(plan.scenario(step),weather,cs,true)){
+            add(step.freqKey,q.question);
+            pilot(q.hint);
+            if(q.advisory){
+              add(step.freqKey,q.advisory);
+              pilot(q.negative);
+            }
+          }
         }
         if(step.id==="readback-option")add("tower",cs.abbrevSpoken+", roger. Cancel option clearance. Extend downwind, I will call your base.");
       }
@@ -110,8 +118,7 @@ export function transmissions({byAirport=false}={}) {
     // Match drills.js. Random three-character codes use the phonetic bank.
     for(const q of [...questions,...identificationRound(cs)]){
       airportId=q.towerId;
-      const traffic=q.group===1 || q.group===6 || /^[^,]+ traffic,/i.test(q.text);
-      add(traffic?"traffic1":"tower",q.text,true);
+      add(drillRole(q),q.text,true);
     }
     airportId=undefined;
     add("pilot","Twin Star traffic, "+cs.fullTts+", right downwind runway three zero, Twin Star.");

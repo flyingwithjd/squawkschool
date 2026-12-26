@@ -38,7 +38,7 @@ function makeRotator(rotDeg) {
   };
 }
 
-function buildKSQR(delta=0) {
+function buildKSQR(delta=0,regional=false) {
   // The parallel runway exercises share a common north-side FBO.
   const R = makeRotator(10+delta);
   const N = (u, v, y, hdg, extra = {}) => {
@@ -185,12 +185,47 @@ function buildKSQR(delta=0) {
       rwy_28r_w:  N(-225, -42,  0, 270, { area: "Runway 28R West End", ground: true, onRunway: "28R" }),
       clear_c_s:  N(5,    -12,  0, 180, { area: "Clear of Runway 28R on Charlie", ground: true }),
       clear_f_s:  N(-115, -10,  0, 180, { area: "Clear of Runway 28R on Foxtrot (South)", ground: true }),
+      // The other fields inherit the north circuit but have different
+      // pavement. Only Regional uses these Charlie and far-parallel paths.
+      ...(regional && {
+        departing_west:N(-1110,-42,205,270,{area:"Westbound · Leaving the area",altFt:4500,ground:false}),
+        before_c:N(-26,-96,0,90,{area:"On Bravo short of Charlie",ground:true}),
+        hs_28r_c:N(5,-72,0,180,{area:"Hold short Runway 28R on Charlie",ground:true,holdShort:"28R"}),
+        final_28l:N(355,78,22,270,{area:"One-mile final — Runway 28L",altFt:350,distNm:1,ground:false}),
+        short_28l:N(301,78,10,270,{area:"Short final — Runway 28L",altFt:170,distNm:.4,ground:false}),
+        rwy_28l_td:N(170,78,0,270,{area:"Runway 28L touchdown zone",ground:true,onRunway:"28L"}),
+        rwy_28l_roll:N(20,78,0,270,{area:"Runway 28L rollout",ground:true,onRunway:"28L"}),
+        rwy_28l_ex:N(-115,78,0,0,{area:"Exiting Runway 28L at Foxtrot",ground:true,onRunway:"28L"}),
+        hs_28r_south:N(-115,-12,0,0,{area:"On Foxtrot short of Runway 28R",ground:true,holdShort:"28R"})
+      }),
       // Airborne nodes (Right traffic 28R is north of 28R)
-      upwind_28r: N(-270, -42,  44,  270, { altFt: 700, distNm: 1.4, area: "Upwind — Runway 28R", ground: false }),
-      upwind_28l: N(-250, 78,   44,  270, { altFt: 700, distNm: 1.4, area: "Upwind — Runway 28L", ground: false }),
+      low_28r: N(0,-42,10,270,{altFt:200,area:"Low approach · Runway 28R",ground:false}),
+      stop_28r: N(67,-42,0,270,{area:"Stop-and-go · Runway 28R",ground:true,onRunway:"28R",stopMs:1350}),
+      upwind_28r: N(-270, -42,  44,  270, { altFt: 700, distNm: 1.4, area: "Departure leg — Runway 28R", ground: false }),
+      upwind_28l: N(-250, 78,   44,  270, { altFt: 700, distNm: 1.4, area: "Departure leg — Runway 28L", ground: false }),
       dep_west:   N(-620, -42,  92,  270, { altFt: 1700, distNm: 6.2, area: "Departing Westbound", ground: false }),
+      dep_right:  N(-344,-535,  92,    0, { altFt: 1900, distNm: 6, area: "Departing on right crosswind", ground:false }),
+      dep_left:   N(-344, 470,  92,  180, { altFt: 1900, distNm: 6, area: "Left turnout", ground:false }),
+      dep_south:  N(-344, 720, 114,  180, { altFt: 2500, distNm: 9, area: "Southbound departure", ground:false }),
+      dep_ahead:  N(-445, -42,  65,  270, { altFt: 1200, distNm: 3, area: "Runway heading", ground:false }),
+      extended_upwind: N(-427,-42,64,270,{altFt:1000,distNm:2.7,area:"Extended departure leg",ground:false}),
+      late_cross: N(-493,-170,64,0,{altFt:1000,area:"Right crosswind after extension",ground:false}),
+      late_downwind: N(-366,-285,64,90,{altFt:1000,area:"Right downwind",ground:false}),
+      dep_turn:   N(-542,-400, 110,    0, { altFt: 2500, distNm: 6, area: "Right turnout", ground:false }),
+      dep_oncourse:N(-945,-42, 136,  270, { altFt: 3000, distNm: 10, area: "Departing Westbound", ground:false }),
       crosswind:  N(-344, -165, 64,  0,  { altFt: 1000, distNm: 1.8, area: "Right Crosswind — Runway 28R", ground: false }),
       cruise: N(2250,-390,128,260,{altFt: 5500,distNm:25,area:"25 miles east · En route",ground:false}),
+      radar_east: N(1765,-310,205,260,{altFt:4500,distNm:20,area:"20 miles east · En route",ground:false}),
+      radar_scan: N(1650,-290,205,260,{altFt:4500,distNm:19,area:"Looking for traffic",ground:false}),
+      radar_fix: N(1325,-235,205,260,{altFt:4500,distNm:15,area:"15 miles east · En route",ground:false}),
+      radar_north: N(1420,-715,205,350,{altFt:4500,distNm:18,area:"Northbound · Outside airspace",ground:false}),
+      radar_south: N(1560,242,205,170,{altFt:4500,distNm:18,area:"Southbound · Outside airspace",ground:false}),
+      radar_west: N(875,-900,205,260,{altFt:4500,distNm:14,area:"Westbound · Own navigation",ground:false}),
+      radar_260: N(1390,-174,205,250,{altFt:4500,distNm:16,area:"Vector to Squawk Regional",ground:false}),
+      traffic_high: N(1280,-70,250,80,{altFt:5500,area:"Opposite direction",ground:false}),
+      traffic_closer: N(1400,-91,250,80,{altFt:5500,area:"Closing from the left",ground:false}),
+      traffic_abeam: N(1700,-143,250,80,{altFt:5500,area:"Passing traffic",ground:false}),
+      traffic_past: N(2170,-225,250,80,{altFt:5500,area:"Clear of traffic",ground:false}),
       outside: N(1080, -180, 128, 285, {altFt: 5500,distNm:12,area:"12 miles east · Outside airspace",ground:false}),
       // Turn away from the boundary, then parallel it before turning inbound.
       // The intermediate points inherit the holding altitude of each flight.
@@ -200,10 +235,19 @@ function buildKSQR(delta=0) {
         via:[N(1250,-235,0,180)]}),
       inbound_10mi: N(888,-146,128,261,{altFt:5500,distNm:10,area:"10 miles east · Inbound",ground:false}),
       inbound_5mi: N(444,-75,91,285,{altFt:2000,distNm:5,area:"5 miles east · Inbound",ground:false}),
+      straight_5mi: N(690,-42,79,270,{altFt:1600,distNm:5,area:"Five-mile final — Runway 28R",ground:false}),
       inbound_e:  N(900,  -220, 128, 285, { altFt: 5500, distNm: 10.0, area: "10 Miles East — Inbound Squawk Regional", ground: false }),
       dw_entry:   N(-100, -285, 68, 90, { altFt: 1000, distNm: 2.2, area: "Entering Right Downwind — Rwy 28R", ground: false,
         via:[N(-85,-463,0,270),N(-175,-373,0,180)] }),
       dw_mid:     N(0,    -285, 64,  90,  { altFt: 1000, distNm: 1.1, area: "Midfield Right Downwind — Rwy 28R", ground: false }),
+      // One tower-requested orbit, away from the runway. Lead in and
+      // roll out tangent to the same downwind rather than cutting across.
+      after_orbit:N(70,-285,64,90,{altFt:1000,area:"Right downwind after a left 360",ground:false,spacingTurn:true,
+        via:Array.from({length:49},(_,i)=>{
+          const a=i*Math.PI/24;
+          return {...R.pt(26+44*Math.sin(a),-329+44*Math.cos(a)),arc:true};
+        })}),
+      short_abeam:N(191,  -285, 46,  90,  { altFt: 900, area:"Abeam the numbers · Right Downwind",ground:false }),
       dw_ext:     N(290,  -285, 60,  90, { altFt: 1000, distNm: 1.9, area: "Right Base Turn Point — Runway 28R", ground: false }),
       // Stay parallel until Tower calls the base. A wider circuit rolls
       // out two miles from the threshold when landing clearance is delayed.
@@ -318,8 +362,19 @@ function buildKSQF(delta=0, county=false) {
       clear_a3:      N(85,  -38,  0, 0,   { area: "Clear of Runway 30 on Alpha 3", ground: true }),
       clear_ramp:    N(-75, -80,  0, 0,   { area: "Taxiing to the FBO ramp", ground: true }),
       // Airborne nodes (Right traffic 30 is Northeast = -v in local frame!)
-      upwind_30:     N(-230, 0,    44,  270, { altFt: 700, distNm: 1.1, area: "Upwind — Runway 30", ground: false }),
+      upwind_30:     N(-230, 0,    44,  270, { altFt: 700, distNm: 1.1, area: "Departure leg — Runway 30", ground: false }),
       cross_30:      N(-296, -82, 62,  0,  { altFt: 1000, distNm: 1.4, area: "Right Crosswind — Runway 30", ground: false }),
+      // Planned exits use the centerline to pattern altitude. An aircraft
+      // leaving an existing circuit instead continues along its current leg.
+      dep_axis:      N(-310,   0, 45,270,{altFt:1000,distNm:1.8,area:"Beyond Runway 30 · Pattern altitude",ground:false}),
+      dep_straight:  N(-710,   0,114,270,{altFt:2500,distNm:6,area:"Straight out · Northwestbound",ground:false}),
+      dep_diagonal:  N(-602,-274,114,315,{altFt:2500,distNm:6,area:"45° departure · Northbound",ground:false}),
+      dep_cross:     N(-296,-520, 91,  0,{altFt:2000,distNm:6,area:"Leaving on crosswind · Northeastbound",ground:false}),
+      dep_downwind:  N(620,-165, 91, 90,{altFt:2000,distNm:6,area:"Leaving on downwind · Southeastbound",ground:false}),
+      practice_area: N(40, -539,114,  0,{altFt:2500,distNm:6,area:"6 miles northeast · Practice area",ground:false}),
+      practice_out:  N(40, -724,136,  0,{altFt:3000,distNm:8,area:"8 miles northeast · Practice area",ground:false}),
+      transit_over:  N(0,     0,205,  0,{altFt:4500,distNm:0,area:"Over midfield · Northeastbound",ground:false}),
+      transit_out:   N(0,  -720,205,  0,{altFt:4500,distNm:8,area:"8 miles northeast · Leaving the area",ground:false}),
       dep_ne:        N(-420, -420, 92,  315, { altFt: 1800, distNm: 6.2, area: "Departing Pattern Northbound", ground: false }),
       // 10 miles NE (right-traffic entry side for Rwy 30!)
       inbound_ne:    N(40,   -880, 122, 200, { altFt: 4500, distNm: 10.0, area: "10 Miles Northeast — Inbound", ground: false }),
@@ -331,7 +386,11 @@ function buildKSQF(delta=0, county=false) {
       outer_45:      N(-455, -532, 84,  130, { altFt: 1500, distNm: 5.5, area: "Inbound for the 45° entry", ground: false }),
       approaching_45:N(-295, -398, 74,  130, { altFt: 1200, distNm: 3.4, area: "Approaching the 45° entry", ground: false }),
       entry_45:      N(-118, -255, 62,  135, { altFt: 1000, distNm: 1.6, area: "45° Entry to Right Downwind — Rwy 30", ground: false }),
+      early_dw_30:   N(-65,  -165, 62,  90,  { altFt: 1000, distNm: 1.0, area: "Right Downwind — Runway 30", ground: false }),
       dw_30:         N(15,   -165, 62,  90,  { altFt: 1000, distNm: 0.9, area: "Midfield Right Downwind — Runway 30", ground: false }),
+      close_abeam:   N(144,  -165, 40,  90,  { altFt: 900,area:"Abeam the numbers · Right Downwind",ground:false }),
+      close_base:    N(267,  -98,  24,  180, { altFt: 530,area:"Right Base · Short approach",ground:false }),
+      back_30:       N(-151, 0,     0,  90,  { area:"On Runway 30 · Back-taxi toward Alpha 2",ground:true,onRunway:"30" }),
       // Finish the extension parallel to the runway until ready to turn.
       dw_30_ext:     N(297,  -165, 58,  90, { altFt: 950, distNm: 1.5, area: "Right Base Turn Point — Runway 30", ground: false }),
       // CTAF "on base" follows rollout (z = -105). "Turning base" uses dw_30_ext.
@@ -343,6 +402,7 @@ function buildKSQF(delta=0, county=false) {
       wide_base_30:  N(447, -100, 49, 180, { altFt: 850, distNm: 2.5, area: "Right Base — Extended Pattern", ground: false }),
       final_30_2mi:  N(390, 0, 36, 270, { altFt: 650, distNm: 2, area: "2-Mile Final — Runway 30", ground: false }),
       final_3mi:     N(480,  0,    42,  270, { altFt: 950, distNm: 3.0, area: "3-Mile Straight-In — Runway 30", ground: false }),
+      final_4mi:     N(570,  0,    56,  270, { altFt: 1250, distNm: 4.0, area: "4-Mile Straight-In — Runway 30", ground: false }),
       short_fin:     N(246,  0,    10,  270, { altFt: 170, distNm: 0.4, area: "Short Final — Runway 30", ground: false }),
     },
   };
@@ -377,9 +437,25 @@ function municipalField(delta) {
   Object.assign(ap,{id:"KSQM",name:"Liberty Municipal",shortName:"Liberty",
     airspace:"Class D",airspaceRadiusNm:4,center:R.pt(0,-42),
     description:"Liberty Municipal has one Runway 10L/28R. Bravo connects the FBO and the run-up pad. Ground and Tower work separate frequencies."});
+  // Fly through the surface area across the runway midpoint, or pass
+  // around it. Both routes start well outside its four-mile boundary.
+  const transit=(u,v,hdg,area)=>({...R.pt(u,v-42),hdg:R.hdg(hdg),y:2000/FEET_PER_UNIT,
+    altFt:2000,distNm:Math.hypot(u,v)/90,ground:false,area});
+  Object.assign(ap.nodes,{
+    delta_in:transit(0,720,0,"8 miles south · Northbound"),
+    delta_over:transit(0,0,0,"Over midfield · Northbound"),
+    delta_out:transit(0,-540,0,"6 miles north · Clear of the Delta"),
+    delta_away:transit(0,-720,0,"8 miles north · En route"),
+    delta_turn:transit(0,590,0,"Outside Class D"),
+    delta_around:transit(560,485,70,"Diverting around Class D"),
+    delta_abeam:transit(590,0,0,"Outside Class D · Northbound"),
+    delta_bypass:transit(590,-520,0,"Clear of the Delta")
+  });
   ap.defaultWind.speed=5;
   delete ap.freqs.departure;
-  delete ap.freqs.approach;
+  // This nearby radar facility becomes relevant when the pilot requests
+  // a new service after leaving Liberty's frequency.
+  ap.freqs.approach.optional=true;
   ap.runways.length=1;
   Object.assign(ap.runways[0],{footLength:4800,footWidth:100,approach:"nonprecision"});
   ap.aprons=ap.aprons.filter(a=>a.id!=="terminal");
@@ -584,7 +660,7 @@ function addHoldingPositions(ap) {
 export const FEET_PER_UNIT=22;
 export function createAirport(id,selection={}) {
   const plan=runwayPlan(id,selection);
-  const builders={KSQA:countyField,KSQF:buildKSQF,KSQT:buildKSQF,KSQM:municipalField,KSQR:buildKSQR,KSQI:internationalField};
+  const builders={KSQA:countyField,KSQF:buildKSQF,KSQT:buildKSQF,KSQM:municipalField,KSQR:delta=>buildKSQR(delta,true),KSQI:internationalField};
   const ap=builders[id](plan.delta);
   ap.defaultWind.dir=plan.number*10;
   if(id==="KSQI" || id==="KSQM"){

@@ -1691,7 +1691,16 @@ export function createAirportScene(container, airport, weather = null) {
       const climb=smootherstep(state.y/32);
       const pattern=smootherstep(state.y/14)*(1-smootherstep((Math.hypot(state.x-circuitX,state.z-circuitZ)-530)/310));
       // Look into the circuit so the runway stays on the correct side.
-      const orbit=(airport.patternSide==="left"?-108:108)*phase*(1.14-.14*phase)*pattern;
+      const side=airport.patternSide==="left"?-1:1;
+      // On crosswind the departure end is just behind the wing. Looking
+      // forward over the wing here used to leave only an empty grid. Blend
+      // toward a broadside view on this leg, without turning the camera on
+      // base, on a midfield transition, or on a perpendicular final.
+      const beyond=-(state.x-circuitX)*primary.dx-(state.z-circuitZ)*primary.dz;
+      const across=side*(dir.x*primary.dz-dir.z*primary.dx);
+      const crossView=smootherstep(across)*smootherstep((beyond-120)/130)*smootherstep(phase/.3);
+      const ordinary=108*phase*(1.14-.14*phase);
+      const orbit=side*(ordinary+(112-ordinary)*crossView)*pattern;
       const taxiView=activeAnim?.isTouchAndGo ? 0 : activeAnim?.isLanding ? smootherstep((state.animProgress-.77)/.23) : 1;
       // On narrow screens keep the pilot's left-hand mandatory sign and
       // both hold bars in frame. Fade the adjustment away as we turn onto
@@ -1729,7 +1738,12 @@ export function createAirportScene(container, airport, weather = null) {
       watchBlend+=(weight-watchBlend)*ease;
       watchAngle+=(weight*bearing-watchAngle)*ease;
       const offset=orbit+lateral*(1-watchBlend)+watchAngle;
-      const desiredYaw=state.hdg+offset;
+      // In a spacing 360 keep the view aligned with the airfield. The
+      // aircraft should turn in front of the student, not carry the
+      // horizon all the way around with it. Ease back in on rollout.
+      const circling=activeAnim?.lastNode.spacingTurn;
+      const widen=circling?Math.sin(Math.PI*state.animProgress)**2:0;
+      const desiredYaw=circling?activeAnim.lastNode.hdg+side*108:state.hdg+offset;
       const yawStep=(state.onGround?58:62)*dt;
       // Bound the orbit as well as the airframe. At a runway overflight
       // the bearing can change by 180 degrees in just a handful of frames.
@@ -1737,11 +1751,11 @@ export function createAirportScene(container, airport, weather = null) {
         ? (followYaw+clamp(angleDiffDeg(followYaw,desiredYaw),-yawStep,yawStep)+360)%360
         : desiredYaw;
       const axis=hdgToVec(followYaw);
-      const back=Math.max(18.8+5*climb,(16+5*signView+6*crossingView)/Math.max(.45,camera.aspect))*Math.max(.74+.26*signView,spanScale)+watchBlend*9;
-      const tilt=.33+.06*signView+.25*pattern*phase+.05*climb;
+      const back=Math.max(18.8+5*climb,(16+5*signView+6*crossingView)/Math.max(.45,camera.aspect))*Math.max(.74+.26*signView,spanScale)+watchBlend*9+9*widen;
+      const tilt=.33+.06*signView+.25*pattern*(circling?1:phase)+.05*climb;
       const lead=back*(.55-.18*pattern);
       targetCamPos.set(state.x-axis.x*back,state.y+1.2+back*tilt,state.z-axis.z*back);
-      targetCamLook.set(state.x+axis.x*lead,state.y+1.1-lead*(tilt-.21-.13*pattern*phase),state.z+axis.z*lead);
+      targetCamLook.set(state.x+axis.x*lead,state.y+1.1-lead*(tilt-.21-.13*pattern*(circling?1:phase)),state.z+axis.z*lead);
     }
 
     let fov=targetFov;

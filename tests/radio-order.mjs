@@ -104,7 +104,11 @@ check("radio-sighted/sighted-1","we will call when traffic is in sight, #",false
 check("radio-sighted/sighted-1","tally that traffic, #");
 check("radio-transfer/transfer-1","unable ground one two one point seven, #",false);
 check("radio-parking/parking-0","Squawk Ground, # off two eight right on Foxtrot for parking");
-check("radio-combined/combined-1","via Bravo to the FBO, we’ll stick with you, #");
+check("radio-combined/combined-1","via Bravo to the FBO, we’ll stick with you, #",true,null);
+check("radio-combined/combined-1","Bravo to parking, with you, #",true,null);
+check("radio-combined/combined-1","# staying on this frequency, switching to Ground, via Bravo",false);
+check("radio-combined/combined-1","taxi to parking via Mike with you, #",false);
+check(initial,"Squawk Ground, #, with you at the ramp, request taxi with Alfa, over",true,null);
 check("radio-combined/combined-1","via Bravo to the FBO we will not stay with you, #",false);
 check("radio-short/short-1","hold short runway two eight right then enter runway two eight right, #",false);
 check("radio-short/short-1","can we hold short of runway two eight right, #",false);

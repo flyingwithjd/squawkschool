@@ -3,7 +3,8 @@
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 import {responseClock} from "../radio/js/checkride.js";
-import {randomSituations as situations} from "../radio/data/situations.js";
+import {linkedPractice} from "../radio/data/school.js";
+import {randomSituations} from "../radio/data/situations.js";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
 const home=process.env.RADIO_URL||"http://127.0.0.1:8765/radio/";
 let elapsed=0,expired=0;
@@ -51,7 +52,7 @@ await p.addInitScript(history=>{
       setTimeout(()=>u.onend?.(),15);
     }
   }});
-},situations.filter(m=>m.id!=="radio-distance").map(m=>m.id));
+},[...randomSituations,...linkedPractice].filter(m=>m.id!=="radio-distance").map(m=>m.id));
 const advance=async ms=>p.evaluate(ms=>new Promise(resolve=>{
   window.offset+=ms;
   requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()));

@@ -147,11 +147,13 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       report("right downwind");
       fieldFinish(easy?"land":"distance");
     }else{
-      call("ctaf","Announce your turn to right crosswind for Runway 30 and departure to the north.",
-        "turning right crosswind Runway 30, departing to the north",
-        {...field,keywords:check("right crosswind","north|northbound")});
-      run.steps.at(-1).pilotGoal="Departure to the north.";
-      move("Check for traffic before turning.","Leave the pattern to the north",["cross_30","dep_ne"]);
+      move("Climb beyond the departure end to pattern altitude. Scan before turning.",
+        "Leave on the right 45°",["dep_axis","dep_diagonal"]);
+      call("ctaf","You’ve left the pattern. Give inbound traffic a position update six miles north and say which way you’re going.",
+        "six miles north, outbound to the north",
+        {runway:null,travel:"north",keywords:check("6 miles north","departing|leaving|outbound|northbound"),
+          forbid:["returning","inbound","remaining in the pattern"]});
+      run.steps.at(-1).pilotGoal="Six miles north. Continuing northbound.";
     }
   }
   // Variation is selected when building the sortie, so a restart can

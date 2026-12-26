@@ -100,3 +100,52 @@ export async function composeVoice(c,clips,signal) {
   if(!hasVoice(line))throw Error("silent transmission");
   return line;
 }
+
+// Changing AudioBufferSource.playbackRate alone makes “speak slower”
+// sound like a different pilot. Overlap short pieces of the original
+// speech, lining up the waveform at each splice to keep the voice intact.
+// Radio transmissions are mono. Normal playback does no extra work.
+export function atSpeed(context,buffer,speed=1){
+  if(speed===1 || !Number.isFinite(speed) || buffer.duration<.09)return buffer;
+  speed=Math.max(.75,Math.min(1.15,speed));
+  const hz=buffer.sampleRate;
+  const input=buffer.getChannelData(0);
+  const result=context.createBuffer(1,Math.round(input.length/speed),hz);
+  const out=result.getChannelData(0);
+  const hop=Math.round(.022*hz),overlap=Math.round(.015*hz),seek=Math.round(.008*hz);
+  const coarse=Math.max(1,Math.round(hz/5000));
+  out.set(input.subarray(0,hop+overlap));
+  for(let pos=hop;pos+overlap<out.length;pos+=hop){
+    const size=Math.min(hop+overlap,out.length-pos);
+    const center=Math.min(input.length-size,Math.round(pos*speed));
+    let best=center,bestScore=-Infinity;
+    // A coarse search finds the period. Refine the alignment to one
+    // sample. A small bias keeps silence and noise near the target time.
+    function search(from,to,step,stride){
+      for(let start=Math.max(0,from);start<=to && start+size<=input.length;start+=step){
+        let correlation=0,power=1e-8;
+        for(let j=0;j<overlap;j+=stride){
+          const a=out[pos+j],b=input[start+j];
+          correlation+=a*b;
+          power+=a*a+b*b;
+        }
+        const score=2*correlation/power-.04*Math.abs(start-center)/seek;
+        if(score>bestScore){best=start;bestScore=score}
+      }
+    }
+    // Preserve the end of the last word, even for a short final frame.
+    if(pos+size===out.length)best=input.length-size;
+    else {
+      search(center-seek,center+seek,coarse,coarse);
+      bestScore=-Infinity;
+      search(best-coarse,best+coarse,1,Math.max(1,coarse>>1));
+    }
+    for(let j=0;j<overlap;j++){
+      const mix=j/overlap;
+      out[pos+j]=out[pos+j]*(1-mix)+input[best+j]*mix;
+    }
+    out.set(input.subarray(best+overlap,best+size),pos+overlap);
+    if(pos+size===out.length)break;
+  }
+  return result;
+}

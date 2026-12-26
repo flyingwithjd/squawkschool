@@ -17,13 +17,18 @@ function readback(id,freqKey,prompt,line,cs,spec,atcReply){
     evalSpec:{callsign:true,allowAbbrev:false,...spec},atcReply,ref:"AIM 4-2-3"};
 }
 const code={keywords:[{label:"Squawk 4263",any:["squawk 4263","4263"],critical:true}]};
+export const departureAssignment={
+  line:"departure frequency one two five point two, squawk four two six three",
+  response:"Departure 125.2, squawk 4263",
+  spec:{...code,freq:"125.2",forbid:["switching","changing now","going to departure","contacting departure","ident"]}
+};
 export function departureInfo(cs) {
   return [
     {id:"departure-info",kind:"listen",freqKey:"ground",
       prompt:"Ground also handles VFR departure information here. Copy the code and frequency. Stay on Ground for taxi.",
-      broadcast:message("ground",cs,"departure frequency one two five point two, squawk four two six three")},
+      broadcast:message("ground",cs,departureAssignment.line)},
     readback("copy-departure","ground","Read back the frequency and code. Wait for Tower to tell you when to switch.",
-      "Departure 125.2, squawk 4263",cs,{...code,freq:"125.2"})
+      departureAssignment.response,cs,departureAssignment.spec)
   ];
 }
 export function departureHandoff(cs){

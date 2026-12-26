@@ -40,6 +40,8 @@ node tests/radio-playback.mjs
 
 Generate airport-specific scripts with `node tools/radio-towers.mjs > "$WORK/towers.json"`. Use the same offline Kyutai TTS 1.6B 8-bit MLX kit with the matching Unmute presets. Render each full call, its instruction without the address and the callsign inventory specified by the script. Use isolated words with guard phrases for single digits and phonetics, removing the guards before encoding. Review numbers, callsigns and instructions after trimming. Keep the final MP3s named by job ID in `$WORK/tower-takes`.
 
+For Tower, Approach and Departure, audition the complete call before making the instruction for custom tails. Cut the instruction from that take where the speaker finishes the aircraft ID. Check the first consonant and leave roughly a tenth of a second before the first word. Listen again with a different ID. A cut that carries over the last syllable of “Papa” or drops the start of “extend” can pass a signal test. Record another complete call if there is no clean separation.
+
 After packaging the general library above, merge the three airport banks and run the tests again.
 
 ```sh
@@ -50,6 +52,20 @@ node tests/radio-natural.mjs
 ```
 
 Each flight, airport preview and Tower drill uses the assigned station. A custom ID uses the same station for its address and instruction. If a file is unavailable, the trainer can fall back to a complete legacy transmission.
+
+## Adding situations
+
+For a small batch, filter the job list to keys missing from each current voice index. Include complete calls, custom-tail instructions, shorter pilot replies and any new partial repeats. Keep the previously approved MP3s in place. The `--extend` option rejects duplicate keys and adds new ones to the existing indexes. Reserve `--merge` for complete replacement banks.
+
+```sh
+python3 tools/verify-radio-recordings.py "$WORK/additions.json" "$WORK/takes"
+python3 tools/package-radio-recordings.py "$WORK/additions.json" "$WORK/takes" --extend
+node tests/radio-recordings.mjs
+node tests/radio-recording-fallback.mjs
+node tests/radio-clarification-audio.mjs --situations
+```
+
+The last test uses Chrome with the local preview running. Set `RADIO_URL` to its `/radio/` page. This checks whether the trainer can recognize and grade its pilot examples. Also listen to the controller and traffic calls and try a real microphone.
 
 ## Original phrase pack and weather
 

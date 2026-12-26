@@ -3,7 +3,25 @@
 import {flightSelection} from "./selection.js?v=ca0d48736e";
 import {MISSION_CATALOG, journey} from "./missions.js?v=ca0d48736e";
 import {situations as authored, drawSituation} from "./situations.js?v=ca0d48736e";
+import {fieldPractice} from "./field-practice.js?v=ca0d48736e";
+import {towerPractice} from "./tower-practice.js?v=ca0d48736e";
+import {radarPractice} from "./radar-practice.js?v=ca0d48736e";
+import {practiceTopic} from "./practice-topics.js?v=ca0d48736e";
 import {buildEncounter} from "./encounters.js?v=ca0d48736e";
+
+// A call selected from a list, a retry and a change of intention all need
+// the same traffic and instructions. Keep the random sequence synchronous.
+export function withFlightSeed(seed,build) {
+  const random=Math.random;
+  let h=seed;
+  Math.random=()=>{
+    h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  try {return build()} finally {Math.random=random}
+}
 import {localFlights} from "./local-flights.js?v=ca0d48736e";
 import {internationalFlights} from "./airspace.js?v=ca0d48736e";
 import {towerAtis} from "./regional.js?v=ca0d48736e";
@@ -76,6 +94,7 @@ const local=new Set(["ramp","depart","local","inbound","clear","crosswind","circ
 const delta=new Set(["taxi","short","straight","closed","touch","finish","base-report","parking","transfer","combined"]);
 const bravo=new Set(["intersection","yield-foxtrot","blocked","searching","continue","go-pattern"]);
 function fieldFor(m,level){
+  if(m.local)return m.airportId;
   const key=m.id.slice(6);
   if(m.airportId==="KSQF")return (level?level==="easy":local.has(key))?"KSQA":"KSQT";
   if(m.challenge || m.airportId!=="KSQR" || key.startsWith("entry-") || key==="vector")return m.airportId;
@@ -86,10 +105,26 @@ function place(m,id){
   const stage=stages.find(s=>s.id===id);
   return {...m,airportId:id,badge:stage.title+" · "+m.badge};
 }
-export const practiceCases=authored.map(m=>place(m,fieldFor(m)))
+const exchanges=[...fieldPractice,...towerPractice,...radarPractice];
+// Keep isolated repetitions in the library. Random situations should
+// have an exchange and a next decision.
+const linkedIds=new Set([
+  "change-full-stop","after-the-touch","occupied-on-final","spacing-call","leave-downwind","out-after-traffic",
+  "report-midfield","last-three","crosswind-request","need-a-minute","contact-ground","monitor-ground",
+  "confirm-landing","left-turnout","squawk-ident","flight-following","heading-check","field-in-sight",
+  "delta-transition","delta-outside","request-short","full-stop-taxi-back","short-approach","back-taxi",
+  "similar-callsigns","on-the-go","wind-check","say-direction","say-parking","extend-upwind","report-final",
+  "expedite-unable","traffic-update","spacing-turn","maintain-visual","lost-traffic","wake-delay","ask-final",
+  "parallel-change","missed-turn","new-service","departure-check"
+]);
+export const linkedPractice=exchanges.filter(m=>linkedIds.has(m.id.slice(6)));
+export const practiceCases=[...authored,...exchanges].map((m,i)=>{
+  const id=fieldFor(m);
+  return practiceTopic(place({...m,order:m.order || i+1},id),runwayPlan(id));
+})
   .sort((a,b)=>stages.indexOf(stageOf(a))-stages.indexOf(stageOf(b))||a.order-b.order);
 export function randomPractice(store,scope){
-  const m=drawSituation(store,scope);
+  const m=drawSituation(store,scope,linkedPractice);
   const id=fieldFor(m,m.level);
   return {...place(m,id),runway:runwayPlan(id).number};
 }

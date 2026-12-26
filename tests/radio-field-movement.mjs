@@ -47,7 +47,7 @@ function check(meta,flight,airport) {
       assert.ok(sender && speaker.includes(sender.label),label);
       const at=positions.get(trafficId);
       if(/short final/i.test(text))assert.equal(at,"short_fin",label);
-      if(/three[ -]mile straight/i.test(text))assert.equal(at,"final_3mi",label);
+      if(/three[ -]mile (?:straight|final)/i.test(text))assert.equal(at,"final_3mi",label);
       if(/(?:right|left) downwind/i.test(text))assert.equal(at,"dw_30",label);
       if(/(?:right|left) base/i.test(text))assert.equal(at,"base_30",label);
       if(/still on Runway/i.test(text))assert.equal(at,"rwy_30_mid",label);

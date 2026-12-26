@@ -4,7 +4,7 @@
 
 Try these as a pair. In **Check the sign**, Ground has the right runway and the wrong intersection. Ask the student to identify the mismatch and make the clarification call. Then start **Which lights are you following?** and ask them to compare the intended landing surface with what they see. In the debrief, ask which cue changed their plan and what they would have done if the frequency was busy.
 
-The nine new flights use original dialogue, fictional callsigns and simulated airports. Timings and distances are compressed for teaching. Use the examples to practice communication with an instructor. They are not navigation data or flight authorizations.
+The nine flights listed below use original dialogue, fictional callsigns and simulated airports. Timings and distances are compressed for teaching. Use the examples to practice communication with an instructor. They are not navigation data or flight authorizations.
 
 | Airport | Flight | What to listen or look for |
 |---|---|---|
@@ -74,17 +74,61 @@ At [Kennedy in 2023](https://www.ntsb.gov/investigations/pages/dca23la125.aspx),
 
 These are report-based adaptations. No audio from the incidents was used. The airport diagram is an original staggered field with four physical intersections. It does not reproduce either airport.
 
-## Next exercises to build
+## Short scenarios for dual practice
 
-1. **Traffic in sight, then lost.** Use the two KAGC 141 clips and 57/42. Branch on the pilot’s actual report. If the contact disappears, provide a way to tell Tower and get new sequencing. Grade false visual reports separately from missed words.
-2. **A runway change on base.** Use KAGC 82/3. On the next attempt keep the original runway. Make students compare the full clearance with the visible surface and give them an unable option.
-3. **A missed turn during taxi.** Use KAGC 75/5 and the Kennedy investigation. Vary the exit, including a numbered taxiway, and ask for position and progressive assistance when the student is unsure.
-4. **Departure delay in poor visibility.** The [Austin investigation](https://www.ntsb.gov/investigations/Pages/DCA23FA149.aspx) documents a conflict involving an arriving airplane and a departure that stopped on the runway. Adapt the timing to VFR training conditions. Have the departing student tell Tower they need more time before entering.
-5. **Change of plans on CTAF.** Use KBTP 53/31 and 72/37. Change one pilot's destination after a go-around. Have the student locate the traffic and adjust their own report as spacing changes.
-6. **Frequency handoff after leaving the tower area.** Use KAGC 114/2 and 90/4. Have the student distinguish a frequency change from a new service request and initiate flight following with position, altitude and destination.
+Use **Find a call** in [Radio Trainer](../radio/). There are 115 short situations alongside 26 full flights. A student can search an expression they heard, fly one situation or use **Practice 3**. Under **Compare three situations**, ask them to explain what changed before each call. **Reference** plays sample calls using the selected aircraft and tail number. **Listening** tests the decision. Use **Single calls** when only one part needs another try.
+
+### Start with the two common traps
+
+1. **“Crosswind departure to the southeast.”** First establish where the airplane is and who’s on frequency. In the [Butler County exercise](../radio/?flight=radio-crosswind-departure) you’re already on left crosswind for Runway 24. With the sample aircraft, one call is “Butler County traffic, Skyhawk One Seven Two Sierra Papa, left crosswind Runway Two Four, departing the pattern southeast, Butler County.” Another airplane may be expecting you to turn downwind. Compare [staying in the pattern](../radio/?flight=radio-crosswind) and [requesting a departure from Tower](../radio/?flight=radio-crosswind-request). For a planned departure from takeoff at a non-towered airport, practice [straight out](../radio/?flight=radio-straight-out) and [the 45° exit](../radio/?flight=radio-forty-five-out). Check local procedures. See [AC 90-66C, section 11 and Appendix A](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_90-66C.pdf) and [AIM 4-3-3](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_3.html).
+2. **“Who shortened the ID?”** In [When Tower shortens your callsign](../radio/?flight=radio-last-three), start with the full ID and keep it during the hold-short readback. Listen for Tower to initiate the abbreviation. The [AIM 4-2-4](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_2.html) example retains the prefix, as in “Skyhawk Two Sierra Papa.” In this exchange the simulator also gives full credit for “Runway Three Two, cleared for takeoff, Two Sierra Papa.” That shorter form reflects real pilot replies. Start over with full identification on a [new controller’s frequency](../radio/?flight=radio-contact-ground). Use the full ID for [similar callsigns](../radio/?flight=radio-similar-callsigns) and CTAF reports. An ambiguous clearance calls for verification before action.
+
+### Change a single condition
+
+| Practice pair | Question to ask the student |
+|---|---|
+| [Report right base](../radio/?flight=radio-base-report) and [I’ll call your base](../radio/?flight=radio-base) | Listen for who makes the next call. When should you turn, and when should you report? |
+| [Extend upwind](../radio/?flight=radio-extend-upwind) and [extend downwind](../radio/?flight=radio-base) | Who decides when the next turn begins? |
+| [Say direction of flight](../radio/?flight=radio-say-direction) and [delayed turnout](../radio/?flight=radio-delayed-turnout) | Has Tower approved a turn yet? |
+| [Report a two-mile final](../radio/?flight=radio-report-final) and [ask how far out](../radio/?flight=radio-ask-final) | Whose distance matters, and when? Locate both airplanes on the map. |
+| [Make a 360](../radio/?flight=radio-spacing-turn) and [fly heading 360](../radio/?flight=radio-heading-check) | In which direction will the nose point at the end? |
+| [Maintain visual separation](../radio/?flight=radio-maintain-visual) and [lost traffic](../radio/?flight=radio-lost-traffic) | Can you still see the aircraft? What does ATC need to know if you lose it? |
+| [Change runways](../radio/?flight=radio-parallel-change) and [confirm landing clearance](../radio/?flight=radio-confirm-landing) | Which surface are you cleared to land on? Try accepting and declining the switch. |
+| [Missed turn](../radio/?flight=radio-missed-turn) and [unfamiliar airport](../radio/?flight=radio-unfamiliar) | Can you give Ground a useful position and ask for help before moving? |
+| [Monitor Ground](../radio/?flight=radio-monitor-ground) and [remain on this frequency](../radio/?flight=radio-combined) | Change the radio or keep it? Who speaks first? |
+| [Contact Departure](../radio/?flight=radio-departure-check) and [frequency change approved](../radio/?flight=radio-new-service) | Is a controller expecting you or are you asking for a new service? |
+| [Class D transition](../radio/?flight=radio-delta-transition) and [remain outside](../radio/?flight=radio-delta-outside) | Did the controller acknowledge the aircraft? What restriction is still in force? |
+
+Try omitting only the position from the [Liberty arrival](../radio/?flight=radio-entry-ksqm). Respond to the controller’s follow-up with position and ID. Repeat without the ATIS letter. If you don’t have the current information, say so, listen to ATIS and return with the correct letter.
+
+In [Copy the departure frequency and squawk](../radio/?flight=radio-copy-code), try “say again squawk” or “say again departure frequency” with your callsign. Listen to which part is repeated. Practice the exchange in [Regional’s departure](../radio/?flight=sqr-cold-dep) and try “say again heading” during [the vector](../radio/?flight=radio-vector). Read the complete instruction back. Repeats have no score cost. Conditional clearances and corrections stay together.
+
+### Additional listening notes
+
+These are observations from individual TartanAviation excerpts. A short reply in isolation cannot establish what ATC said previously or what a local procedure permits. Use the FAA references below to review procedure. The scenarios and recorded practice lines are original. No source recordings are distributed with these exercises.
+
+| Recording IDs | Detail that informed the exercises |
+|---|---|
+| `kbtp/01-08-22/28/48`, `kbtp/09-27-20/17/5`, `kbtp/06-18-22/25/6`, `kbtp/06-18-22/44/8` | Pilots report crosswind, direction and sometimes altitude. One reports just the direction of pattern departure. Coach the missing leg separately from a conflicting direction. |
+| `kbtp/08-30-22/76/43` | A pilot asks how far out the traffic is. Use a distance and the correct runway to resolve uncertainty. |
+| `kagc/12-14-22/49/25`, `kagc/11-02-21/76/68` | Pilots end taxi and frequency acknowledgments with just the final three characters. Preserve the runway and hold-short checks independently. |
+| `kagc/11-03-21/153/1`, `kagc/07-08-22/130/4`, `kagc/10-28-22/16/2` | Extended legs, Tower retaining the base call, and a pilot confirming the restriction with a traffic report. |
+| `kagc/09-15-22/75/28`, `kagc/02-16-23/28/6`, `kagc/10-28-22/31/4` | A parking or direction question can arrive in the same transmission as an instruction. |
+| `kagc/07-08-22/83/8`, `kagc/02-16-23/54/3`, `kagc/09-16-22/123/1`, `kagc/09-15-22/142/3` | Taxi while staying on the current frequency. A pilot saying “with you” may be acknowledging that instruction. |
+| `kagc/07-08-22/62/1`, `kagc/10-28-22/28/0` | Visual separation and wake caution, and a heading assignment that sounds like a spacing turn. |
+
+### Regression checks
+
+- Run `node tests/radio-real-phrases.mjs`, `node tests/radio-abbreviations.mjs` and `node tests/radio-callsign-sweep.mjs` for spoken and typed forms, wrong IDs, different runways and changed intentions.
+- Set `RADIO_URL` to the local `/radio/` URL for `tests/radio-follow-ups.mjs` and `tests/radio-practice-library.mjs`. Add `WEBKIT=1` for the WebKit pass. These exercise student controls, navigation, questions, retries and branches in a browser.
+- With the same `RADIO_URL`, run `node tests/radio-clarification-audio.mjs --situations` to send the new short exercises’ examples through the on-device recognizer and the grader, including the last three after ATC abbreviates. This uses the actual example recordings. Include live student checks when testing microphones.
+- Run `node tools/build-radio-directory.mjs` when the scenarios change. The Reference examples and the in-flight scripts share a source. Test the motion and audio suites after changing a route or transmission.
+- Speech recognition can lose a digit on noisy audio. Check the displayed transcript against what the student said. The trainer must never supply a missing digit simply because it matches the expected call.
 
 ## Instructor review references
 
 The radio exchanges are paraphrased teaching material. The procedure checks used the FAA’s [airport communications guidance](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_1.html), [AC 90-66C](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_90-66C.pdf) and [airport operations guidance](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_3.html). For the towered tasks, compare [taxi clearances](https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap3_section_7.html), [spacing and sequencing](https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap3_section_8.html) and [departure phraseology](https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap3_section_9.html).
 
 The student refusal exercise is based on [AIM 4-3-11](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_3.html) and [JO 7110.118C §§15–16](https://www.faa.gov/documentLibrary/media/Order/Order_JO_7110.118C_Land_and_Hold_Short_Operations_LAHSO_FINAL.pdf#page=8). Its premise is that ATIS announced the operation and the pilot has yet to identify as a student. The learner declines the restriction and responds to the new instruction.
+
+For the shorter exercises, compare [AIM 4-2 on radio technique and aircraft identification](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_2.html), [AIM 3-2 on controlled airspace](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html), [AIM 5-3-1 on a new radar frequency](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap5_section_3.html), [JO 7110.65 on frequency changes](https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap2_section_1.html), [ATIS](https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap2_section_9.html), [arrival and runway exit instructions](https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap3_section_10.html) and [visual separation](https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap7_section_2.html).

@@ -30,6 +30,11 @@ function validate(meta,build=meta.build){
     // Pilots can check in after a frequency change at the same location.
     // On the same frequency require a new instruction, event or flight leg.
     if(step.broadcast)lastCall=null;
+    if(step.event){
+      // A cockpit change must also be apparent to a Checkride student.
+      assert.ok(step.pilotGoal && step.prompt.includes(step.event),key+" silent cockpit change");
+      lastCall=null;
+    }
     if(step.evalSpec){
       assert.notEqual(lastCall?.freqKey,step.freqKey,key+" repeats "+lastCall?.id+" without a cue");
       lastCall=step;
@@ -61,7 +66,9 @@ function validate(meta,build=meta.build){
     if(/two mile final/i.test(advisory))at(/^final_2mi$/);
     else if(/on final|landing traffic|traffic landing/i.test(advisory))at(/^final_/);
     if(/traffic departing|jet departing/i.test(advisory))at(/^rwy_.*_lu$/);
-    if(/midfield downwind/i.test(advisory))at(/^dw_mid$/);
+    // A request for the student to report later is different from
+    // pointing out another aircraft already abeam midfield.
+    if(/midfield downwind/i.test(advisory.replace(/\breport midfield downwind\b/ig,"")))at(/^dw_mid$/);
     if(/fuel truck/i.test(advisory))assert.equal(actors.get("fuel-truck"),"clear_f",key);
     const own=choice?.path || step.replyPath || [];
     for(const node of own)assert.ok(nodes[node],key+" missing "+node);
@@ -174,6 +181,8 @@ try {
   for(const value of [.1,.5,.9]){
     Math.random=()=>value;
     for(const m of practiceCases.filter(tower)){
+      // Airport-specific exchanges already carry the complete flight path.
+      if(m.local){ validate(m); continue }
       const anchor=situations.find(s=>s.id===m.id);
       const trace=validate(m,(cs,w)=>buildEncounter(anchor,situations,cs,w,{contact:value<.5?"sighted":"searching"}));
       if(m.id==="radio-give-way"){

@@ -4,6 +4,7 @@ import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 import {replayTranscripts} from "./fixtures/radio-transcripts.mjs";
 import {randomSituations as situations} from "../radio/data/situations.js";
+import {linkedPractice} from "../radio/data/school.js";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
 const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
 const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
@@ -52,7 +53,7 @@ try {
         else window.playing=u;
       }
     }});
-  },situations.filter(m=>m.id!=="radio-searching").map(m=>m.id));
+  },[...situations,...linkedPractice].filter(m=>m.id!=="radio-searching").map(m=>m.id));
   const jump=ms=>p.evaluate(ms=>new Promise(done=>{
     window.offset+=ms;
     requestAnimationFrame(()=>requestAnimationFrame(()=>done()));

@@ -8,6 +8,7 @@ export {altitudeWords};
 export function reviewExample(step,result,cs) {
   const {hint,evalSpec}=step;
   const address=evalSpec.allowAbbrev ? cs.abbrevSpoken : cs.fullSpoken;
+  if(result.declined && evalSpec.runwayChange)return step.also;
   if(result.declined)return `Unable short approach, request normal pattern, ${address}.`;
   if(result.contact==="sighted" && step.sightedReadback)return `${step.sightedReadback}, ${address}.`;
   if(evalSpec.trafficReport==="sequence" && result.contact){

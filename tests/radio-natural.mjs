@@ -35,9 +35,13 @@ try {
     window.spoken=[];
     speechSynthesis.speak=u=>{if(u.text.trim())window.spoken.push(u.text);u.onstart?.();setTimeout(()=>u.onend?.(),15)};
     window.started=0;
+    window.durations=[];
     const start=AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start=function(...args){
-      if(this.buffer?.sampleRate && !this.loop && this.buffer.duration>2) window.started++;
+      if(this.buffer?.sampleRate && !this.loop && this.buffer.duration>2){
+        window.started++;
+        window.durations.push([this.buffer.duration,this.playbackRate.value]);
+      }
       return start.apply(this,args);
     };
   });
@@ -153,6 +157,18 @@ try {
   await p.waitForFunction(()=>window.started===2);
   assert.deepEqual(clips.sort(),first);
   assert.deepEqual(await p.evaluate(()=>window.spoken),[]);
+  // Slow replay plays through the same natural voice bank. The buffer
+  // gets longer while the speaker's pitch and normal speed stay put.
+  clips.length=0;
+  if(!await p.isVisible("#fs-slower"))await p.click("#fs-toggletxt");
+  await p.click("#fs-slower");
+  await p.waitForFunction(()=>window.started===3);
+  assert.deepEqual(clips.sort(),first);
+  const [normal,replayed,slow]=await p.evaluate(()=>window.durations);
+  assert.deepEqual(replayed,normal);
+  assert.equal(slow[1],normal[1]);
+  assert.ok(Math.abs(slow[0]*.75-normal[0])<.001);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   // One caller, two different lines, then the other approved voice on
   // another flight. A fresh audio session can restore the original cast.
   await p.goto(base);

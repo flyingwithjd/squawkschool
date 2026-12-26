@@ -31,7 +31,7 @@ export function pairTrafficLeg(own,traffic){
   if(!traffic.lastNode.ground && !traffic.isTakeoff)traffic.dur=own.dur;
 }
 
-export function paceFlight(curve,minimumMs,groundOnly=false,{traffic=false,spacing=false}={}) {
+export function paceFlight(curve,minimumMs,groundOnly=false,{traffic=false,spacing=false,stop}={}) {
   const length=curve.getLength();
   const count=clamp(Math.ceil(length/.65),80,3000);
   const ds=length/count, points=curve.getSpacedPoints(count);
@@ -84,6 +84,17 @@ export function paceFlight(curve,minimumMs,groundOnly=false,{traffic=false,spaci
   // A visitor on final is already moving at the start of the shot.
   if(!traffic || touchdown<0)speeds[0]=0;
   speeds[count]=0;
+  // A stop-and-go brakes to rest on the runway before accelerating again.
+  // Keep a single camera move through the stop. A touch-and-go has no stop.
+  let stopAt=-1;
+  if(stop?.stopMs>0){
+    let nearest=Infinity;
+    for(let i=1;i<count;i++){
+      const p=points[i],d=(p.x-stop.x)**2+(p.z-stop.z)**2+p.y**2;
+      if(d<nearest){stopAt=i;nearest=d}
+    }
+    speeds[stopAt]=0;
+  }
   const accel=i=>groundOnly?52:points[i].y<1?rollAccel:airborneAccel;
   for(let i=1;i<count;i++)speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[i-1]**2+2*accel(i)*ds));
   for(let i=count-1;i>0;i--)speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[i+1]**2+2*accel(i)*ds));
@@ -92,12 +103,19 @@ export function paceFlight(curve,minimumMs,groundOnly=false,{traffic=false,spaci
   const seconds=time[count];
   // Preserve scripted holds and long ambient flybys. A whole circuit can
   // take longer than a straight leg, even for the same requested duration.
-  const dur=Math.max(minimumMs,seconds*1000);
+  const travel=Math.max(minimumMs,seconds*1000);
+  const dur=travel+(stopAt>0?stop.stopMs:0);
   function rawDistance(t){
     if(t<=0)return 0;
     if(t>=1)return 1;
     let a=0,b=count;
-    const target=t*seconds;
+    let elapsed=t*dur;
+    if(stopAt>0){
+      const arrival=travel*time[stopAt]/seconds;
+      if(elapsed>=arrival && elapsed<=arrival+stop.stopMs)return stopAt/count;
+      if(elapsed>arrival)elapsed-=stop.stopMs;
+    }
+    const target=elapsed/travel*seconds;
     while(b-a>1){
       const m=(a+b)>>1;
       if(time[m]>target)b=m;
@@ -244,7 +262,7 @@ export function pathTools(THREE){
     else if (isLanding) minimum=clamp(len*10,4700,7000);
     else minimum=clamp(len*7,2900,5800);
     return {curve,len,lastNode,isTakeoff,isLanding,isTouchAndGo,isPureGround,spacing,
-      t0:performance.now(),...paceFlight(curve,Math.max(minimum,durationMs||0),isPureGround,{traffic,spacing})};
+      t0:performance.now(),...paceFlight(curve,Math.max(minimum,durationMs||0),isPureGround,{traffic,spacing,stop:nodes.find(n=>n.stopMs)})};
   }
 
   return {buildFlightCurve,buildShapedWaypoints,planLeg};

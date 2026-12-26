@@ -37,8 +37,8 @@ function fieldFinish(id) {
     case "ramp":return watch("Watch the arrival turn base and final as you taxi to the hold line.",
       ["dw_30_ext","base_30","final_30"],5300,["twy_a_w","twy_a_mid","twy_a_a3","twy_a_e","hs_30"]);
     case "wait":return watch("Stay behind the hold line. Watch the arrival land and clear the runway.",rollout,5700);
-    case "local":
-    case "depart":return watch("The other pilot taxis toward the ramp as you depart.",ramp,4100,takeoff);
+    case "local":return watch("The other pilot taxis toward the ramp as you depart.",ramp,4100,takeoff);
+    case "depart":return watch("Climb to pattern altitude past the departure end, then leave on a right 45°.",ramp,4100,[...takeoff,"dep_axis","dep_diagonal"]);
     case "inbound":return watch("Watch the aircraft on base turn final and land as you approach the entry.",
       ["final_30",...land],6500,["entry_45"]);
     case "overfly":return watch("Keep the pattern traffic in sight below as you cross midfield.",
@@ -141,7 +141,39 @@ function situation(id,title,airportId,startNode,freqKey,script) {
             Object.assign(id==="crossing" || id==="continue"?steps[1]:steps.at(-1),{trafficCue,trafficMoves});
           }
         }
-        if(!sequence)Object.assign(steps.at(-1),towerFinish(id,contact));
+        if(!sequence){
+          const ack=steps.at(-1);
+          Object.assign(ack,towerFinish(id,contact));
+          // In a full encounter the longer flight script supplies the
+          // follow-up. In a short drill, let the learner reach the reporting
+          // point and make the report instead of ending on the acknowledgment.
+          const clearance="Runway 28R, cleared to land";
+          if(id==="base-report" || id==="entry-ksqm"){
+            const base=id==="base-report";
+            const leg=base?"right base":"midfield right downwind";
+            const report=say(`You’ve reached ${leg}. Tower already knows you’re landing full stop. Make the requested position report.`,
+              leg,{
+                ...rwy,runwayOptional:true,positionNow:true,keywords:base?kw("base"):kw("midfield"),
+                forbid:["will report","will call","ll report","ll call","touch and go","going around","the option","cleared to land",
+                  "approaching","negative","not","unable","left traffic","crosswind","on final","short final",
+                  ...(base?["left base","downwind","report base","report right base"]:["left downwind","base","report midfield"])]
+              },clearance);
+            report.kind="transmit";
+            report.pilotGoal="Full stop. Report "+leg+".";
+            report.coach=base?"Tower asked for your position. A brief “right base” with your callsign is enough.":
+              "Tower assigned the pattern. “Midfield” with your callsign also works here.";
+            const read=say("Read back the runway and landing clearance.",clearance,
+              {...rwy,keywords:kw("cleared to land|cleared land")});
+            read.replyPath=base?["final_28r"]:["dw_ext","base_28r","final_28r"];
+          }else if(id==="base"){
+            // The traffic and ownship both finish moving before this call.
+            ack.atcReply={role:freqKey,speaker:freq.label,text:call+", turn right base now, "+clearance+"."};
+            const turn=say("The arrival has cleared. Read back the turn and landing clearance.",
+              "turning right base, "+clearance,{...rwy,keywords:kw("right base|turning base|turn base","cleared to land|cleared land"),
+                forbid:["left base","extend","extending"]});
+            turn.replyPath=["wide_base","final_2mi","final_28r"];
+          }
+        }
       }
       if(id==="entry-ksqr" || id==="entry-ksqi"){
         altitudeOverride.outside_turn=altitudeOverride.outside_hold=altitudeOverride.outside;
@@ -149,6 +181,10 @@ function situation(id,title,airportId,startNode,freqKey,script) {
       if(field && !sequence)Object.assign(steps.at(-1),fieldFinish(id));
       steps.forEach((step,i)=>step.id=id+"-"+i);
       const run={startNode,startFreq:freq.freq,initialTraffic,altitudeOverride,steps};
+      if(!sequence && (id==="base-report" || id==="base")){
+        run.establishedOn="tower";
+        steps[0].planChange="Full stop";
+      }
       return field || sequence ? run : controllerCalls(run,cs);
     }});
 }
@@ -172,7 +208,8 @@ for(const closed of [false,true]) field(closed?"local":"depart",closed?"Staying 
   const intent=closed?"right closed traffic":"departure to the north";
   say("You’ve checked both ways. Final, base and Runway 30 are clear. Announce taking it for "+intent+".",
     "taking Runway 30, "+intent,
-    {keywords:kw("taking|departing|entering|rolling",closed?"right closed traffic|right traffic|right pattern":"north|northbound")});
+    {keywords:kw("taking|departing|entering|rolling",...(closed?["right closed traffic|right traffic|right pattern"]:[])),
+      ...(!closed && {outbound:{direction:"north",exitSide:"right"}})});
 });
 field("inbound","Joining from the pattern side","inbound_ne",({hear,say,level})=>{
   const {ft,alt}=level([2500,3000,3500,4200,4500]);
@@ -269,7 +306,9 @@ tower("finish","Last lap of the day","dw_mid",({say})=>{
 });
 tower("base-report","A reporting point on base","dw_mid",({listen,say})=>{
   listen("You’re established on right downwind. Listen for your next report.","report right base");
-  say("You’re still on downwind. Acknowledge where you’ll report after the turn.","report right base",{keywords:kw("base"),forbid:["left base"]});
+  say("You’re still on downwind. Acknowledge where you’ll report after the turn.","report right base",
+    {pilotReportsBase:true,keywords:[{...kw("base")[0],label:"Report right base",
+      hint:"You’ll make the call when you reach base. Acknowledge now with “will report right base.”"}],forbid:["left base","cleared to land"]});
 });
 tower("go-pattern","A go-around into closed traffic","final_28r",({listen,say})=>{
   listen("You’re on final. Listen for a change of plan.","go around, make right traffic");
@@ -325,22 +364,22 @@ tower("option","Requesting the option","dw_mid",({say})=>{
 });
 tower("base","Wait for the base call","dw_mid",({listen,say})=>{
   listen("You’re on right downwind. Listen for a sequencing instruction.","extend downwind, I will call your base");
-  say("Acknowledge the extension and who will call the turn.","extending downwind, you’ll call my base",
-    {keywords:kw("extend|extending","base"),forbid:["turning base"]});
+  say("Acknowledge the extension and who will call the turn.","extending downwind, you will call my base",
+    {towerCallsBase:true,keywords:kw("extend|extending","base"),forbid:["turning base","cleared to land","left downwind"]});
 });
 // The example shows one possible report. The pilot's report drives sequencing.
 for(const exampleSeen of [false,true]) tower(exampleSeen?"sighted":"searching",exampleSeen?"Bonanza on final":"Cherokee on final","dw_mid",({listen,say,contact,arrival})=>{
   listen("You’re on downwind. Tower points out traffic on final.","traffic, "+arrival.short+" on a two mile final, report in sight");
   const prompt="Look for the aircraft on two-mile final. Report whether you can see it. A map symbol alone doesn’t count.";
   if(contact ? contact==="sighted" : exampleSeen) {
-    say(prompt,"traffic in sight",{trafficReport:"sequence"},
+    say(prompt,"traffic in sight",{trafficReport:"sequence",trafficType:arrival.short},
       "number two, follow the "+arrival.short+", Runway 28R, cleared to land");
     say("Read back the sequence, runway and landing clearance.","number two, Runway 28R, cleared to land",
-      {...rwy,keywords:kw("number two|number 2|following|follow","cleared to land|cleared land")});
+      {...rwy,trafficType:arrival.short,keywords:kw("number two|number 2|following|follow","cleared to land|cleared land")});
   } else {
-    say(prompt,"negative contact",{trafficReport:"sequence"},
+    say(prompt,"negative contact",{trafficReport:"sequence",trafficType:arrival.short},
       "extend downwind, I will call your base");
-    say("Acknowledge the spacing instruction.","extending downwind, you’ll call my base",{keywords:kw("extend|extending","base")});
+    say("Acknowledge the spacing instruction.","extending downwind, you will call my base",{towerCallsBase:true,keywords:kw("extend|extending","base")});
   }
 });
 tower("continue","Still waiting to land","final_2mi",({listen,say})=>{
@@ -430,7 +469,7 @@ const families={
 const family=new Map(Object.entries(families).flatMap(([name,list])=>list.split(" ").map(k=>["radio-"+k,name])));
 for(const m of challenges)family.set(m.id,m.family);
 const goAround=new Set(["radio-unstable","radio-occupied","radio-around","radio-go-pattern",
-  "radio-missed-exit","radio-pattern-change","radio-parallel-check"]);
+  "radio-missed-exit","radio-pattern-change","radio-parallel-check","radio-occupied-on-final"]);
 const slowArrival=new Set(["radio-inbound","radio-overfly","radio-spacing","radio-late-merge","radio-late-straight","radio-wait"]);
 const trafficReport=m=>m?.id==="radio-sighted" || m?.id==="radio-searching";
 // A change of difficulty can give a familiar series of calls a new title.
@@ -439,10 +478,12 @@ function exercise(m){
   if(trafficReport(m))return "traffic";
   if(m.id==="radio-continue")return "radio-base";
   if(m.id==="radio-transfer")return "radio-base-report";
+  if(m.id==="radio-contact-ground" || m.id==="radio-monitor-ground")return "ground-handoff";
+  if(m.id==="radio-expedite-unable")return "radio-need-a-minute";
   return m.id;
 }
-const isField=m=>m.airportId==="KSQF";
-const byId=new Map(randomSituations.map(m=>[m.id,m]));
+const isField=m=>AIRPORTS[m.airportId].type==="nontowered";
+const category=m=>family.get(m.id) || m.topic;
 
 function chooseFlight(pool,recent) {
   // Keep the bag intact when there is a choice. Avoid leaving all the
@@ -466,15 +507,17 @@ function chooseFlight(pool,recent) {
   else if(last)prefer(m=>isField(m)!==isField(last));
   for(const prev of recent.slice().reverse()){
     prefer(m=>m.id!==prev.id);
-    prefer(m=>family.get(m.id)!==family.get(prev.id));
+    prefer(m=>category(m)!==category(prev));
   }
   return pick(pool);
 }
 
-export function drawSituation(store,scope="any") {
+export function drawSituation(store,scope="any",linked=[]) {
   const level=store.level;
   const keys=topics[level]?.split(" ");
-  const deck=randomSituations.filter(m=>(m.challenge?level==="hard":!keys||keys.includes(m.id.slice(6))) &&
+  const catalog=[...randomSituations,...linked];
+  const byId=new Map(catalog.map(m=>[m.id,m]));
+  const deck=catalog.filter(m=>(m.local?m.levels.includes(level):m.challenge?level==="hard":!keys||keys.includes(m.id.slice(6))) &&
     (scope==="any" || (scope==="nontowered")===isField(m)));
   const id=level||"all";
   const bags=store.situationDecks ??= {};
@@ -517,5 +560,5 @@ export function drawSituation(store,scope="any") {
   store.lastRandomRunway=runway;
   const title=trafficReport(meta)?"Traffic on final":meta.title;
   return {...meta,title,isRandom:true,randomScope:scope,level,runway,
-    build:(cs,w,realism,opts)=>buildEncounter(meta,cases,cs,w,{...opts,level,variedTraffic:true,missedExit})};
+    build:meta.local?meta.build:(cs,w,realism,opts)=>buildEncounter(meta,cases,cs,w,{...opts,level,variedTraffic:true,missedExit})};
 }

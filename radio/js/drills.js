@@ -2,17 +2,29 @@ import {towerStations} from "./controller-voices.js?v=ca0d48736e";
 import { buildCallsign, spellString } from "./callsign.js?v=ca0d48736e";
 import {trafficPilot} from "./traffic-voices.js?v=ca0d48736e";
 import { lessons } from "../data/decisions.js?v=ca0d48736e";
+import {termify} from "./terms.js?v=ca0d48736e";
 import { esc } from "../../js/core/util.js?v=ca0d48736e";
 
 // Use the station voices for actual Tower calls within the listening
 // drills. General narration, traffic and other frequencies stay separate.
 const drillTowers = {
   "0-2":"KSQR", "2-1":"KSQR", "2-2":"KSQR", "2-3":"KSQR", "2-6":"KSQR",
-  "3-0":"KSQM", "3-1":"KSQM", "7-0":"KSQR", "7-1":"KSQR", "7-2":"KSQR", "7-3":"KSQR"
+  "3-0":"KSQM", "3-1":"KSQM", "7-0":"KSQM", "7-1":"KSQI", "7-2":"KSQR", "7-3":"KSQM"
 };
-export const questions = lessons.flatMap(([topic,section,items],group)=>items.map(([text,prompt,answer,other,why],i)=>({
-  topic,section,text,prompt,answer,other,why,group,id:group+"-"+i,towerId:drillTowers[group+"-"+i]
+const groundCalls=new Set(["2-0","2-7","7-5"]);
+const radarCalls=new Set(["0-0","3-2","3-3","3-4","4-0","4-1","4-2","4-5"]);
+export const questions = lessons.flatMap(([topic,section,items],group)=>items.map(([text,prompt,answer,other,why,station],i)=>({
+  topic,section,text,prompt,answer,other,why,group,id:group+"-"+i,towerId:drillTowers[group+"-"+i],...station
 })));
+
+// Audio generation and playback must agree on who said each line.
+export function drillRole(q) {
+  if(q.role)return q.role;
+  if(q.group===1 || q.group===6 || /^[^,]+ traffic,/i.test(q.text))return "traffic1";
+  if(groundCalls.has(q.id))return "ground";
+  if(radarCalls.has(q.id))return "approach";
+  return "tower";
+}
 
 export function identificationRound(store) {
   const own = buildCallsign(store.tail, store.type);
@@ -49,10 +61,11 @@ export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound
     window.scrollTo(0,0);
     const q=queue[index];
     const options=Math.random()<.5?[q.answer,q.other]:[q.other,q.answer];
-    const traffic=q.group===1 || q.group===6 || /^[^,]+ traffic,/i.test(q.text);
+    const role=drillRole(q),traffic=role.startsWith("traffic");
     const model=traffic && trafficPilot(q.text,true,trafficSeed)?.model;
     const volume=traffic?store.trafficVolume:store.radioVolume;
-    const url="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap"+q.section.replace("_","_section_")+".html";
+    const [book,chapter,section]=(q.source || "aim/"+q.section.replace("_","/")).split("/");
+    const url=`https://www.faa.gov/air_traffic/publications/atpubs/${book}_html/chap${chapter}_section_${section}.html`;
     main.innerHTML=`<section class="rd-debrief rd-drill">
       <div class="rd-drill-top">
         <button class="btn ghost" id="home">← Listening drills</button>
@@ -83,7 +96,7 @@ export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound
       transcript.textContent=show?"Hide transcript":"Show transcript";
     }
     reveal(!volume || !audio.speechSupported() || audio.isMuted() || store.mode==="learn");
-    const play=()=>audio.speak({text:q.text,controllerVoice:towerStations[q.towerId]?.name,transmitter:model?{model,call:model}:null,role:traffic?"traffic1":"tower",
+    const play=()=>audio.speak({text:q.text,controllerVoice:towerStations[q.towerId]?.name,transmitter:model?{model,call:model}:null,role,
       realism:store.realism,clean:store.clean,speed:store.rate,volume,onNoVoice:()=>reveal(true)});
     el("listen").onclick=()=>{audio.unlock();play()};
     transcript.onclick=()=>reveal(block.hidden);
@@ -93,6 +106,8 @@ export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound
       const good=options[+btn.dataset.choice]===q.answer;
       if (!good) errors.push(q);
       if (q.id) { store.drills[q.id]=good; save(store); }
+      // Offer definitions during review, after the listening decision.
+      block.innerHTML=termify(q.text);
       reveal(true);
       main.querySelector("progress").value=index+1;
       answers.forEach(b=>{
@@ -102,8 +117,8 @@ export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound
       });
       // Show the score alongside the last explanation, with no separate debrief step.
       const last=index+1===queue.length;
-      el("coach").innerHTML=`<p><b>${good?"Correct.":"Review this one."}</b> ${esc(q.why)}
-          <a href="${url}" target="_blank" rel="noopener">AIM ${q.section.replace("_","–")} ↗</a></p>
+      el("coach").innerHTML=`<p><b>${good?"Correct.":"Review this one."}</b> ${termify(q.why)}
+          <a href="${url}" target="_blank" rel="noopener">${book==="aim"?"AIM":"FAA ATC"} ${chapter}–${section} ↗</a></p>
         ${last?`<h2>${queue.length-errors.length} of ${queue.length} correct</h2>`:""}
         <div class="btns">
           ${last && errors.length?`<button class="btn pri" id="again">Practice ${errors.length} missed</button>`:""}

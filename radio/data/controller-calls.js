@@ -6,14 +6,20 @@ import {canAbbreviate} from "../js/callsign.js?v=ca0d48736e";
 export function controllerCalls(run,cs){
   const traffic=[...(run.initialTraffic||[]),...run.steps.flatMap(s=>s.stageTraffic||[])];
   const eligible=canAbbreviate(cs,traffic);
-  let station,identified=false,short=false;
+  const similar=cs.body.length>3 && !eligible;
+  // A drill can start mid-conversation. Even then, the pilot must hear
+  // this controller introduce the short form before using it.
+  let station=run.establishedOn,identified=!!station,short=false;
   function tune(next){
     if(!next || next===station)return;
     station=next;
     identified=short=false;
   }
   function address(text,abbreviate){
-    return abbreviate ? text.replace(cs.fullSpoken,cs.abbrevSpoken) : text.replace(cs.abbrevSpoken,cs.fullSpoken);
+    if(abbreviate)return text.replace(cs.fullSpoken,cs.abbrevSpoken);
+    // For N12121 the short form also starts the full ID. Expanding an
+    // already complete callsign would add two digits at every handoff.
+    return text.includes(cs.fullSpoken) ? text : text.replace(cs.abbrevSpoken,cs.fullSpoken);
   }
   function controller(message){
     if(!message || !["approach","tower","ground","departure"].includes(message.role))return;
@@ -29,7 +35,9 @@ export function controllerCalls(run,cs){
     controller(step.broadcast);
     if(step.evalSpec && step.freqKey!=="ctaf"){
       step.evalSpec={...step.evalSpec,allowAbbrev:short};
+      if(similar)step.evalSpec.similarCallsigns=true;
       if(step.hint)step.hint=address(step.hint,short);
+      if(step.also)step.also=address(step.also,short);
     }
     controller(step.atcReply || step.atcConfirm);
     controller(step.arrivalAtc);

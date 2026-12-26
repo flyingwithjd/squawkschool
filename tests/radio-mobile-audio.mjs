@@ -1,5 +1,5 @@
 import {replayTranscripts} from "./fixtures/radio-transcripts.mjs";
-import {situations} from "../radio/data/situations.js";
+import {practiceCases as situations} from "../radio/data/school.js";
 // Run with WEBKIT=1 for native WebKit. Device profiles exercise our iOS paths,
 // but a physical device is still needed to check the speaker and Silent Mode.
 import assert from "node:assert/strict";

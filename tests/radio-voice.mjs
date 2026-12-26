@@ -69,13 +69,13 @@ try {
  assert.equal(await p.locator("#fs-continue-btn").count(),0);
  await p.click("#fs-exit");
  await p.click("[data-tab='4']");
- const departure=p.locator("#single-list details").filter({hasText:"Run-up done"}).first();
+ const departure=p.locator('#single-list details:has([data-call="sqf-dep/ctaf-depart"])');
  await departure.locator("summary").click();
- await departure.locator(".rd-answer").filter({hasText:"Run-up done"}).click();
+ await departure.locator('[data-call="sqf-dep/ctaf-depart"]').click();
  assert.ok(await p.evaluate(()=>{
    const {airport,scene,step}=window.__rd;
    const ahead=scene.getTrafficPositions().find(t=>t.id==="eul-c172");
-   return ahead.x===airport.nodes.cross_30.x && ahead.z===airport.nodes.cross_30.z &&
+   return ahead.x===airport.nodes.dep_axis.x && ahead.z===airport.nodes.dep_axis.z &&
      step.trafficMoves.some(m=>m.id==="eul-c172");
  }),"Single calls restore the other pilot beyond the departure runway");
  assert.ok(await p.isVisible("#hear-example"));
@@ -162,7 +162,9 @@ try {
  await say(departing);
  assert.equal(await p.innerText(".fs-heard p"),departing);
  assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
- assert.deepEqual(await p.evaluate(()=>window.__rd.state.attempts.at(-1).checks.map(c=>c.ok)),Array(6).fill(true));
+ const departChecks=await p.evaluate(()=>window.__rd.state.attempts.at(-1).checks);
+ assert.ok(departChecks.every(c=>c.ok));
+ assert.ok(departChecks.some(c=>/southeast/i.test(c.label)));
  await p.click(".fs-interpret summary");
  assert.match(await p.innerText(".fs-interpret p"),/taking Runway 11 for departure/);
  await p.click("#fs-retry-btn");

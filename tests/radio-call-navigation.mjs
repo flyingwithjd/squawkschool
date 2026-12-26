@@ -58,6 +58,11 @@ try{
   await next();
   await at("bravo","outside_hold",true);
   assert.match(await p.evaluate(()=>window.__rd.state.lastAtc.text),/direct Squawk International/);
+  await p.click('.fs-freq[data-fkey="atis"]');
+  assert.equal(await p.evaluate(()=>window.__rd.state.abbrevAllowed),false);
+  await p.click('.fs-freq[data-fkey="approach"]');
+  await at("bravo","outside_hold",true);
+  assert.match(await p.evaluate(()=>window.__rd.state.lastAtc.text),/direct Squawk International/);
   await prev();
   await at("initial","outside",false);
   assert.equal(await p.evaluate(()=>window.__rd.state.lastAtc),null);

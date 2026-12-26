@@ -6,6 +6,23 @@ import {createAirport} from "../radio/data/airports.js";
 import assert from "node:assert/strict";
 
 const {buildFlightCurve,buildShapedWaypoints,planLeg}=pathTools(THREE);
+// A stop-and-go is a full stop between touchdown and liftoff in one shot.
+{
+  const n=createAirport("KSQM").nodes;
+  const leg=planLeg(n.final_28r,[n.short_fin,n.rwy_28r_td,n.stop_28r,n.rwy_28r_rot,n.upwind_28r]);
+  let still=0,prev=-1;
+  for(let ms=0;ms<leg.dur;ms+=10){
+    const d=leg.distance(ms/leg.dur);
+    assert.ok(d>=prev);
+    if(d===prev){
+      const p=leg.curve.getPointAt(d);
+      assert.ok(Math.hypot(p.x-n.stop_28r.x,p.z-n.stop_28r.z,p.y)<.7);
+      still+=10;
+    }
+    prev=d;
+  }
+  assert.ok(still>=1000 && still<1500);
+}
 const sample=(id,n,path,expectedTurn=null)=>{
   const airport=createAirport(id,{field:n,tower:n});
   const [start,...nodes]=path.split(" ").map(key=>airport.nodes[key]);
@@ -38,6 +55,9 @@ const sample=(id,n,path,expectedTurn=null)=>{
   }
   return [Math.round(dur),Math.round(maxRate),Math.round(rateTime*100)];
 };
+// An orbit is one continuous turn, not a vector to heading 360.
+sample("KSQR",28,"dw_mid after_orbit",-360);
+sample("KSQR",28,"radar_east radar_north",90);
 for(const [id,paths] of Object.entries({
   KSQF:["ramp twy_a_w twy_a_mid twy_a_a3 twy_a_e hs_30","hs_30 rwy_30_lu rwy_30_mid upwind_30 cross_30 dep_ne","dw_30 dw_30_ext","dw_30_ext base_30 final_30","base_30 final_30","final_30 short_fin rwy_30_td rwy_30_rot upwind_30","final_30 short_fin rwy_30_td rwy_30_mid rwy_30_ex clear_mid","midfield_over teardrop_out entry_45 dw_30","inbound_ne entry_45 dw_30"],
   KSQR:["dw_mid short_base short_fin","dw_mid extend_28r","extend_28r wide_base final_2mi","final_2mi final_28r","short_fin go_around upwind_28r crosswind dw_mid","outside dw_entry dw_mid","dw_mid dw_ext base_28r final_28r short_fin rwy_28r_td rwy_28r_md rwy_28r_ex clear_f","hs_28r rwy_28r_lu","hs_28r rwy_28r_lu rwy_28r_md upwind_28r dep_west","dw_mid base_28r short_fin","ramp ramp_edge twy_b_w twy_b_f twy_b_c twy_b_d runup","clear_f twy_b_f twy_b_w ramp_edge ramp","dw_mid dw_ext base_28r final_28r short_fin rwy_28r_td rwy_28r_rot upwind_28r crosswind dw_mid"]
@@ -66,6 +86,9 @@ for(let n=1;n<=36;n++){
     ["dw_mid dw_ext base_28r final_28r short_fin",180],
     ["dw_mid short_base short_fin",180],["dw_ext base_28r",90],
     ["base_28r final_28r",90],["upwind_28r crosswind dw_mid",180],
+    ["base_28r final_28l short_28l rwy_28l_td rwy_28l_roll",90],
+    ["rwy_28l_roll rwy_28l_ex hs_28r_south",90],
+    ["before_c twy_b_c hs_28r_c",90],["hs_28r_c rwy_28r_c clear_c_s",0],
     ["outside dw_entry dw_mid",-195],["outside outside_turn outside_hold",345]
   ])sample("KSQR",n,path,turn);
 }

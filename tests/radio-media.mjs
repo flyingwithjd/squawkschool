@@ -91,6 +91,8 @@ try {
   await click("#rd-back-hub");
   await p.waitForSelector(".rd-asr[data-phase=ready]");
   assert.ok(await p.isVisible("#mic-test"));
+  assert.ok(await p.isVisible("#single-list"));
+  await click('[data-tab="0"]');
   await click("[data-stage=KSQI]");
   await click("[data-mission='international-arrival']");
   await p.waitForSelector("#fs-canvas canvas");

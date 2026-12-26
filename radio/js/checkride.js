@@ -84,6 +84,9 @@ export function landingPlan(steps,index,intents=[]){
 // Only facts the pilot would know without the instructor. In particular,
 // never expose the contents of an incoming clearance or an expected readback.
 export function missionFacts(step,meta,node,run,weather,plan){
+  // Even under time pressure, the pilot knows their own plan and what
+  // they can see. Never give away the controller's pending instruction.
+  if(meta.local)return step.pilotGoal || "";
   if(step.id==="decline" && meta.id==="liberty-full-stop")return "Too high for a stable short approach.";
   if(step.id==="decline-lahso")return "Student pilot on final. You need the full runway.";
   if(step.id==="check-alignment")return "The lights directly ahead are blue. The approach is unstable.";

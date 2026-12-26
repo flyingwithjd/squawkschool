@@ -2,7 +2,10 @@ import {createRequire} from "module";
 import assert from "node:assert/strict";
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
-import {situations} from "../radio/data/situations.js";
+import {practiceCases as situations,linkedPractice} from "../radio/data/school.js";
+// Linked situations keep the runway and traffic side they were written
+// for. Other easy encounters still use Butler County or Liberty.
+const easyField=(id,standard)=>linkedPractice.find(m=>m.id===id && m.levels.includes("easy"))?.airportId || standard;
 const home=new URL("radio/", process.env.BASE || "http://127.0.0.1:8765/").href;
 try {
  const p=await b.newPage();
@@ -105,10 +108,10 @@ try {
  await p.selectOption("#random-scope","nontowered");
  await p.click("#random-situation");
  await p.waitForSelector("#fs-dock");
- assert.equal(await p.evaluate(()=>window.__rd.airport.id),"KSQA");
+ const first=await p.evaluate(()=>window.__rd.meta.id);
+ assert.equal(await p.evaluate(()=>window.__rd.airport.id),easyField(first,"KSQA"));
  const firstTail=await p.innerText(".fs-radio-tail");
  assert.notEqual(firstTail,"N831FW");
- const first=await p.evaluate(()=>window.__rd.meta.id);
  const finish=async()=>{
    for(let k=0;k<32;k++) {
      if(await p.locator(".rd-debrief").count())break;
@@ -142,7 +145,7 @@ try {
  const second=await draw();
  assert.notEqual(second.id,first);
  assert.notEqual(second.tail,firstTail);
- assert.equal(second.airport,"KSQA");
+ assert.equal(second.airport,easyField(second.id,"KSQA"));
  assert.deepEqual(second.history.slice(-2),[first,second.id]);
  await p.click("#fs-exit");
  await p.reload();
@@ -153,7 +156,7 @@ try {
  await p.waitForSelector("#fs-dock");
  const third=await draw();
  assert.deepEqual(third.history.slice(-3),[first,second.id,third.id]);
- assert.equal(third.airport,"KSQM");
+ assert.equal(third.airport,easyField(third.id,"KSQM"));
  assert.notEqual(third.tail,second.tail);
  assert.notDeepEqual(third.steps,second.steps);
  await p.click("#fs-reset");

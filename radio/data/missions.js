@@ -443,7 +443,8 @@ export const MISSION_CATALOG = [
       delete roll.trafficCue;
       depart.prompt="Checks complete. Base, final and the runway are clear. Announce your departure from Runway 30 and your plan to stay in right traffic.";
       depart.hint=`Squawk Field traffic, ${cs.fullSpoken}, taking Runway 30, right closed traffic, Squawk Field.`;
-      delete depart.evalSpec.departureDirection;
+      delete depart.evalSpec.outbound;
+      delete depart.coach;
       depart.evalSpec.keywords=[{any:["taking","departing","rolling","entering"],label:"Departure",critical:true},
         {any:["right closed traffic","right traffic","right pattern","remaining in the pattern","staying in the pattern"],label:"Staying in the pattern",critical:true}];
       const path=["rwy_30_lu","rwy_30_mid","upwind_30"];
@@ -965,6 +966,7 @@ export const MISSION_CATALOG = [
               callsign: true,
               allowAbbrev: true,
               trafficReport:"either",
+              towerCallsBase:true,
               keywords: [{ any: ["extend downwind","extending downwind","extend right downwind"],label:"Extend downwind",critical:true }],
             },
           },
@@ -1395,7 +1397,7 @@ export const MISSION_CATALOG = [
     badge: "Non-towered · Departure",
     level: "Non-towered 2",
     title: "Non-towered departure on Runway 30",
-    short: "Listen to the AWOS, announce your taxi and takeoff on the CTAF, and depart the right-traffic pattern to the north.",
+    short: "Check the weather, taxi and announce a northbound departure. Fly a 45° exit on the traffic side at pattern altitude.",
     duration: "4 min",
     skills: ["AWOS", "Taxi call", "Takeoff call", "Departing the pattern"],
     order: 2,
@@ -1445,12 +1447,11 @@ export const MISSION_CATALOG = [
             choices: [
               {
                 label: "Taxi via Alpha → Hold Short Runway 30",
-                detail: "Watch Skyhawk 214E take off and depart right crosswind",
+                detail: "Watch Skyhawk 214E take off and continue straight out.",
                 correct: true,
                 path: ["twy_a_w", "twy_a_mid", "twy_a_a3", "twy_a_e", "hs_30"],
-                // Skyhawk 214E actually taxis onto 30, takes off, and climbs out right crosswind!
                 trafficMoves: [
-                  { id: "eul-c172", path: ["twy_a_e", "hs_30", "rwy_30_lu", "rwy_30_mid", "upwind_30", "cross_30"], durationMs: 6800 },
+                  { id: "eul-c172", path: ["twy_a_e", "hs_30", "rwy_30_lu", "rwy_30_mid", "upwind_30", "dep_axis"], durationMs: 6800 },
                 ],
               },
             ],
@@ -1459,7 +1460,8 @@ export const MISSION_CATALOG = [
             id: "ctaf-depart",
             kind: "transmit",
             freqKey: "ctaf",
-            prompt: "Run-up done, final is clear (look both ways!). Announce taking Runway 30 for departure to the north.",
+            prompt: "The runway, base and final are clear. Announce Runway 30 and your northbound departure before entering.",
+            coach: "You plan to leave the area. Climb past the departure end to pattern altitude, then take the right 45° exit. Save a crosswind report for when you’re flying that leg.",
             hint: `Squawk Field traffic, ${cs.fullSpoken}, departing Runway 30, northbound departure, Squawk Field.`,
             evalSpec: {
               facility: ["squawk field"],
@@ -1469,7 +1471,7 @@ export const MISSION_CATALOG = [
               runway: "30",
               runwayCritical: true,
               ctafClosing: true,
-              departureDirection: "north",
+              outbound: {direction:"north",exitSide:"right"},
               keywords: [
                 {any:["departing","departure","taking","rolling","entering","takeoff"],label:"Departing Runway 30",critical:true}
               ],
@@ -1478,11 +1480,11 @@ export const MISSION_CATALOG = [
           {
             id: "takeoff-eul",
             kind: "taxi",
-            routeHint: ["hs_30", "rwy_30_lu", "rwy_30_mid", "upwind_30", "cross_30", "dep_ne"],
-            prompt: "Take Runway 30, climb runway heading 300°, then turn right crosswind (KSQF Rwy 30 right traffic) to depart north!",
+            routeHint: ["hs_30", "rwy_30_lu", "rwy_30_mid", "upwind_30", "dep_axis", "dep_diagonal"],
+            prompt: "Check for traffic. Climb straight ahead past the departure end to pattern altitude, then leave on a right 45°.",
             choices: [
-              { label: "Takeoff Runway 30 & Depart Right Crosswind North", detail: "Rotate 55 kt, climb 74 kt, right turn at TPA - 300 ft", correct: true, path: ["rwy_30_lu", "rwy_30_mid", "upwind_30", "cross_30", "dep_ne"],
-                trafficMoves:[{id:"eul-c172",path:["dep_ne"],durationMs:4700,removeOnDone:true}] },
+              { label: "Runway 30 · Right 45° departure", detail: "Turn toward the traffic side once beyond the runway at pattern altitude.", correct: true, path: ["rwy_30_lu", "rwy_30_mid", "upwind_30", "dep_axis", "dep_diagonal"],
+                trafficMoves:[{id:"eul-c172",path:["dep_straight"],durationMs:3500,removeOnDone:true}] },
             ],
           },
         ],

@@ -67,8 +67,12 @@ assert.doesNotMatch(cues(secondLeg)["report-midfield"].facts,/flight following/i
 const depart=situations.find(m=>m.id==="radio-depart");
 const raw=buildEncounter(depart,situations,cs,weather,{level:"easy"});
 for(const [airportId,heading] of [["KSQA","south"],["KSQT","north"]]){
-  const leg=Object.values(cues({...depart,airportId},raw)).find(({step})=>step.hint?.includes("crosswind"));
-  assert.ok(leg.facts.includes(heading) && leg.step.hint.includes(heading),airportId);
+  const calls=Object.values(cues({...depart,airportId},raw));
+  const before=calls.find(({step})=>step.hint?.includes("taking Runway"));
+  const after=calls.find(({step})=>step.hint?.includes("outbound"));
+  assert.ok(before.facts.includes(heading) && before.step.hint.includes(heading),airportId);
+  assert.ok(after.facts.includes("Six miles "+heading) && after.step.hint.includes("six miles "+heading),airportId);
+  assert.doesNotMatch(after.step.hint,/crosswind/);
 }
 console.log("Pilot goals match the current radio call after automatic movement.");
 

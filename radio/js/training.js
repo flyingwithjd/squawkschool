@@ -6,7 +6,8 @@ import {runwayPlan} from "../data/runways.js?v=ca0d48736e";
 import { lessons } from "../data/decisions.js?v=ca0d48736e";
 import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=ca0d48736e";
 import { esc } from "../../js/core/util.js?v=ca0d48736e";
-import {AIRPORTS,course,stages,journey,practiceCases as situations} from "../data/directory.js?v=ca0d48736e";
+import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=ca0d48736e";
+import {practiceLibrary} from "./practice-library.js?v=ca0d48736e";
 import {flightSelection} from "../data/selection.js?v=ca0d48736e";
 
 export const {stageOf,nextFlight}=flightSelection(stages,course,journey);
@@ -42,6 +43,7 @@ export function welcome(store) {
     <div class="btns rd-launch">
       <button class="btn pri arrow" id="launch">${resume?"Resume flight":"Start flight"}</button>
       <button class="btn ghost" id="choose-flight" aria-controls="school-course">All flights</button>
+      <button class="btn ghost" id="find-situation" aria-controls="situations">Find a call</button>
     </div>
   </section>`;
 }
@@ -163,11 +165,7 @@ export function library(store) {
   <nav class="rd-tabs" aria-label="Practice library">
     ${[[0,"Flight course","Course"],[7,"Situations","Scenarios"],[3,"Listening","Listen"],[4,"Single calls","Calls"],[6,"Reference","Guide"]].map(([i,t,short])=>`<button class="chip" data-tab="${i}"><span>${t}</span><span>${short}</span></button>`).join("")}
   </nav>
-  <section id="situations" hidden>
-    <p class="rd-group-desc">Short exchanges · ${situations.filter(m=>store.missions[m.id]?.done).length} of ${situations.length} complete</p>
-    ${finder("situations","situations")}
-    ${situations.map((m,i)=>`<button type="button" class="rd-case" data-airport="${m.airportId}" data-situation="${m.id}"><span class="mono">${String(i+1).padStart(2,"0")}</span><strong>${esc(m.title)}</strong><small>${store.missions[m.id]?.done?"✓ ":""}${esc(AIRPORTS[m.airportId].name)} · ${esc(m.badge)}</small></button>`).join("")}
-  </section>
+  ${practiceLibrary(store)}
   <section id="drill-list" hidden>
   <div class="rd-drill-start">
     <h2>Listening drills</h2>
@@ -196,7 +194,7 @@ function bindFinder(host) {
     const onlyReview=review?.getAttribute("aria-pressed")==="true";
     const active=terms.length>0 || field.value || onlyReview;
     let count=0;
-    for(const group of host.querySelectorAll("details,[data-situation]")){
+    for(const group of host.querySelectorAll("details")){
       const id=group.dataset.airport;
       const summary=group.querySelector("summary");
       const title=[id,AIRPORTS[id]?.name,summary?.textContent].join(" ").toLowerCase();
@@ -235,7 +233,7 @@ function bindFinder(host) {
   }
 }
 
-export function bindTraining({main,store,audio,save,launch,home,recognizer,singles}) {
+export function bindTraining({main,store,audio,save,launch,home,recognizer,singles,guide}) {
   const el=id=>main.querySelector("#"+id);
   const mission=nextFlight(store);
   const saved=mission.id===store.resume?.id && store.mode!=="checkride";
@@ -248,7 +246,6 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
   }
   stages.forEach(b=>b.onclick=()=>chooseStage(b.dataset.stage));
   el("choose-stage").onchange=e=>chooseStage(e.target.value);
-  bindFinder(el("situations"));
   bindFinder(el("single-list"));
   const tabs=main.querySelectorAll("[data-tab]");
   function select(n) {
@@ -258,6 +255,8 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
     el("drill-list").hidden=n!==3;
     el("single-list").hidden=n!==4;
     main.querySelector(".rd-slang-sec").hidden=n!==6;
+    if(n===6)guide.show();
+    else guide.stop();
     if(n===4)singles(el("single-list"));
     main.querySelector(".rd-fict").hidden=![0,7].includes(n);
   }
@@ -266,6 +265,11 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
     b.parentElement.scrollIntoView({block:"start"});
   });
   select(0);
+  el("find-situation").onclick=()=>{
+    select(7);
+    el("situations-search").focus({preventScroll:true});
+    main.querySelector(".rd-tabs").scrollIntoView({block:"start"});
+  };
   el("choose-flight").onclick=()=>{
     select(0);
     tabs[0].focus({preventScroll:true});
