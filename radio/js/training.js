@@ -1,14 +1,14 @@
-import {towerStations} from "./controller-voices.js?v=ca0d48736e";
-import {validPilotVoice} from "./voice-info.js?v=ca0d48736e";
-import {buildCallsign} from "./callsign.js?v=ca0d48736e";
-import {horizon,rose} from "../../js/views/illustrations.js?v=ca0d48736e";
-import {runwayPlan} from "../data/runways.js?v=ca0d48736e";
-import { lessons } from "../data/decisions.js?v=ca0d48736e";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=ca0d48736e";
-import { esc } from "../../js/core/util.js?v=ca0d48736e";
-import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=ca0d48736e";
-import {practiceLibrary} from "./practice-library.js?v=ca0d48736e";
-import {flightSelection} from "../data/selection.js?v=ca0d48736e";
+import {towerStations} from "./controller-voices.js?v=87a5d70b4a";
+import {validPilotVoice} from "./voice-info.js?v=87a5d70b4a";
+import {buildCallsign} from "./callsign.js?v=87a5d70b4a";
+import {horizon,rose} from "../../js/views/illustrations.js?v=87a5d70b4a";
+import {runwayPlan} from "../data/runways.js?v=87a5d70b4a";
+import { lessons } from "../data/decisions.js?v=87a5d70b4a";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=87a5d70b4a";
+import { esc } from "../../js/core/util.js?v=87a5d70b4a";
+import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=87a5d70b4a";
+import {practiceLibrary} from "./practice-library.js?v=87a5d70b4a";
+import {flightSelection} from "../data/selection.js?v=87a5d70b4a";
 
 export const {stageOf,nextFlight}=flightSelection(stages,course,journey);
 

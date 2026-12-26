@@ -1,16 +1,16 @@
-import {towerStations} from "./controller-voices.js?v=ca0d48736e";
-import {pilotSpeech} from "./pilot-speech.js?v=ca0d48736e";
-import {course} from "../data/directory.js?v=ca0d48736e";
-import {bindPracticeLibrary,bindGuide} from "./practice-library.js?v=ca0d48736e";
-import {runwayPlan} from "../data/runways.js?v=ca0d48736e";
-import {localClips} from "./voice.js?v=ca0d48736e";
-import {nextFlight, stageOf, welcome, library, bindTraining, stageBrowser} from "./training.js?v=ca0d48736e";
-import {whenUnlocked, watchStartup, retryStartup} from "../../js/gate.js?v=ca0d48736e";
-import {esc} from "../../js/core/util.js?v=ca0d48736e";
-import {AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail} from "./callsign.js?v=ca0d48736e";
-import {pilotVoices, validPilotVoice} from "./voice-info.js?v=ca0d48736e";
-import {createRadioAudio} from "./audio.js?v=ca0d48736e";
-import {initTermPopovers} from "./terms.js?v=ca0d48736e";
+import {towerStations} from "./controller-voices.js?v=87a5d70b4a";
+import {pilotSpeech} from "./pilot-speech.js?v=87a5d70b4a";
+import {course} from "../data/directory.js?v=87a5d70b4a";
+import {bindPracticeLibrary,bindGuide} from "./practice-library.js?v=87a5d70b4a";
+import {runwayPlan} from "../data/runways.js?v=87a5d70b4a";
+import {localClips} from "./voice.js?v=87a5d70b4a";
+import {nextFlight, stageOf, welcome, library, bindTraining, stageBrowser} from "./training.js?v=87a5d70b4a";
+import {whenUnlocked, watchStartup, retryStartup} from "../../js/gate.js?v=87a5d70b4a";
+import {esc} from "../../js/core/util.js?v=87a5d70b4a";
+import {AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail} from "./callsign.js?v=87a5d70b4a";
+import {pilotVoices, validPilotVoice} from "./voice-info.js?v=87a5d70b4a";
+import {createRadioAudio} from "./audio.js?v=87a5d70b4a";
+import {initTermPopovers} from "./terms.js?v=87a5d70b4a";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -202,8 +202,8 @@ function renderHub(previous) {
     let dependencies;
     try {
       dependencies=await Promise.all([
-        import("../data/school.js?v=ca0d48736e"),import("../data/missions.js?v=ca0d48736e"),
-        import("../data/airports.js?v=ca0d48736e")
+        import("../data/school.js?v=87a5d70b4a"),import("../data/missions.js?v=87a5d70b4a"),
+        import("../data/airports.js?v=87a5d70b4a")
       ]);
     } catch(error) { if(host.isConnected && !host.hidden)retryStartup(error,false); return; }
     if(!host.isConnected || host.hidden)return;
@@ -404,7 +404,7 @@ function renderHub(previous) {
     refreshCallsignPreview();
     showAircraft();
     if (!store.light && !navigator.connection?.saveData && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      stage??=import("../../js/views/hero172.js?v=ca0d48736e").then(async m=>{
+      stage??=import("../../js/views/hero172.js?v=87a5d70b4a").then(async m=>{
         if(!preview.isConnected)return;
         const view=await m.mountHero172(preview,true,store.model);
         if(view)poster.remove();
@@ -487,8 +487,8 @@ async function openFlight(options) {
   try {
     if (!session.launch || (!store.light && !session.createAirportScene)) {
       const [{launch},scene]=await Promise.all([
-        import("./flight.js?v=ca0d48736e"),
-        store.light ? null : import("./scene3d.js?v=ca0d48736e").catch(()=>{
+        import("./flight.js?v=87a5d70b4a"),
+        store.light ? null : import("./scene3d.js?v=87a5d70b4a").catch(()=>{
           if (pendingLaunch===ready) showToast("3D unavailable. Switched to the airport map.");
         })
       ]);
@@ -499,7 +499,7 @@ async function openFlight(options) {
     if (options.link) {
       const query = new URLSearchParams(location.search);
       if (query.has("lesson") && !query.has("lab")) {
-        options.fromLesson = await import("../../js/core/lesson-return.js?v=ca0d48736e")
+        options.fromLesson = await import("../../js/core/lesson-return.js?v=87a5d70b4a")
           .then(m=>m.lessonReturn(query.get("lesson"))).catch(()=>null);
         if (pendingLaunch!==ready) return;
       }

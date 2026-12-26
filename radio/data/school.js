@@ -1,13 +1,13 @@
 // Stable mission IDs are shared with saved progress, Flight Lab and instructor links.
 // Geometry and phraseology are transformed together by runwayPlan at launch.
-import {flightSelection} from "./selection.js?v=ca0d48736e";
-import {MISSION_CATALOG, journey} from "./missions.js?v=ca0d48736e";
-import {situations as authored, drawSituation} from "./situations.js?v=ca0d48736e";
-import {fieldPractice} from "./field-practice.js?v=ca0d48736e";
-import {towerPractice} from "./tower-practice.js?v=ca0d48736e";
-import {radarPractice} from "./radar-practice.js?v=ca0d48736e";
-import {practiceTopic} from "./practice-topics.js?v=ca0d48736e";
-import {buildEncounter} from "./encounters.js?v=ca0d48736e";
+import {flightSelection} from "./selection.js?v=87a5d70b4a";
+import {MISSION_CATALOG, journey} from "./missions.js?v=87a5d70b4a";
+import {situations as authored, drawSituation} from "./situations.js?v=87a5d70b4a";
+import {fieldPractice} from "./field-practice.js?v=87a5d70b4a";
+import {towerPractice} from "./tower-practice.js?v=87a5d70b4a";
+import {radarPractice} from "./radar-practice.js?v=87a5d70b4a";
+import {practiceTopic} from "./practice-topics.js?v=87a5d70b4a";
+import {buildEncounter} from "./encounters.js?v=87a5d70b4a";
 
 // A call selected from a list, a retry and a change of intention all need
 // the same traffic and instructions. Keep the random sequence synchronous.
@@ -22,11 +22,11 @@ export function withFlightSeed(seed,build) {
   };
   try {return build()} finally {Math.random=random}
 }
-import {localFlights} from "./local-flights.js?v=ca0d48736e";
-import {internationalFlights} from "./airspace.js?v=ca0d48736e";
-import {towerAtis} from "./regional.js?v=ca0d48736e";
-import {AIRPORTS} from "./airports.js?v=ca0d48736e";
-import {runwayPlan} from "./runways.js?v=ca0d48736e";
+import {localFlights} from "./local-flights.js?v=87a5d70b4a";
+import {internationalFlights} from "./airspace.js?v=87a5d70b4a";
+import {towerAtis} from "./regional.js?v=87a5d70b4a";
+import {AIRPORTS} from "./airports.js?v=87a5d70b4a";
+import {runwayPlan} from "./runways.js?v=87a5d70b4a";
 
 export const stages = [
   {id:"KSQA",type:"Non-towered",title:"Left traffic",desc:"Start with the weather. Then make your own calls as you taxi, fly a left pattern and depart.",
