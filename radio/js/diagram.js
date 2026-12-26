@@ -1,5 +1,5 @@
-import {coursePlan,buildShapedWaypoints} from "./motion.js?v=0307e35d86";
-import {pavement} from "./pavement.js?v=0307e35d86";
+import {coursePlan,buildShapedWaypoints} from "./motion.js?v=9607af86fd";
+import {pavement} from "./pavement.js?v=9607af86fd";
 // Moving map and airport diagram for the radio trainer.
 // Supports true-heading rotated runways (10L/28R, 10R/28L, 12/30), Class C 5 NM magenta ring,
 // dynamic 10 NM auto-framing, live-moving choreographed ADS-B traffic, and pulsing active-speaker rings.

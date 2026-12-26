@@ -1,7 +1,7 @@
 // GL5 and FL8. No scale estimates from the profiles. The comparison
 // values come from these cases only, never a generic performance chart.
-import {path,many,group,line,label,dot,box,arrow,ink,dim,green,gold,red,blue} from "./plot.js?v=0307e35d86";
-import {shadow,edge,metal,steel,ridges,pine,hangar,halo,aircraft} from "./drafting.js?v=0307e35d86";
+import {path,many,group,line,label,dot,box,arrow,ink,dim,green,gold,red,blue} from "./plot.js?v=9607af86fd";
+import {shadow,edge,metal,steel,ridges,pine,hangar,halo,aircraft} from "./drafting.js?v=9607af86fd";
 
 export const caption=(left,right,c=gold)=>box(0,122,360,34,shadow,edge,0)+
   label(12,144,left,ink,"start",15)+label(348,144,right,c,"end",15);

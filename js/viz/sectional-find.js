@@ -1,7 +1,7 @@
 // Reuse the installed FAA testing excerpts. All positions use the guide's
 // normalized 672-high artwork coordinates. Never fetch an unselected chart.
-import {h} from "../core/util.js?v=0307e35d86";
-import {credit,figLink,FIGS} from "../../data/figures.js?v=0307e35d86";
+import {h} from "../core/util.js?v=9607af86fd";
+import {credit,figLink,FIGS} from "../../data/figures.js?v=9607af86fd";
 
 const airspace=[
   // Figure, name, viewport [left,top,width], target [cx,cy,w,h], prompt, cue, interpretation.

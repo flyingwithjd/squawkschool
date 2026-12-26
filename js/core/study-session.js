@@ -1,11 +1,11 @@
 // Build a route through the existing course, never a second progress ledger.
 // Store stable references only after Start. Completion comes from real work.
-import { S } from "./store.js?v=0307e35d86";
-import { today } from "./util.js?v=0307e35d86";
-import { LESSONS, ORDER, QUESTIONS } from "../../data/catalog.js?v=0307e35d86";
-import { reviewSet, onlyReached, readingProgress } from "./progress.js?v=0307e35d86";
-import { get, canAsk } from "./srs.js?v=0307e35d86";
-import { studyMinutes, nextStep, pagesOf, plan, cpState, guidedSet, pageIds, wrapPool } from "./flow.js?v=0307e35d86";
+import { S } from "./store.js?v=9607af86fd";
+import { today } from "./util.js?v=9607af86fd";
+import { LESSONS, ORDER, QUESTIONS } from "../../data/catalog.js?v=9607af86fd";
+import { reviewSet, onlyReached, readingProgress } from "./progress.js?v=9607af86fd";
+import { get, canAsk } from "./srs.js?v=9607af86fd";
+import { studyMinutes, nextStep, pagesOf, plan, cpState, guidedSet, pageIds, wrapPool } from "./flow.js?v=9607af86fd";
 
 function stopsFor(lid) {
   const pages = pagesOf(lid);

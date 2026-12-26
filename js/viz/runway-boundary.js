@@ -1,7 +1,7 @@
 // Mid-runway access to 9–27. Enlarge sign faces
 // for legibility. AIM 2-3-5, 2-3-8 and 2-3-9. AC 150/5340-18H 1.13.4.
-import {group,box,line,path,many,dot,label,ink,dim} from "./plot.js?v=0307e35d86";
-import {aircraft,overhead,shadow,halo,ridges,pine,hangar,steel,metal,edge} from "./drafting.js?v=0307e35d86";
+import {group,box,line,path,many,dot,label,ink,dim} from "./plot.js?v=9607af86fd";
+import {aircraft,overhead,shadow,halo,ridges,pine,hangar,steel,metal,edge} from "./drafting.js?v=9607af86fd";
 
 const yellow="#ffdc51",black="#080d16";
 const face=(x,s,c)=>`<text x="${x}" y="5" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="${c}">${s}</text>`;

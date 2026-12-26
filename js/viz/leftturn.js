@@ -1,9 +1,9 @@
 // Four separate causes, four controlled comparisons (PHAK 5). Positions
 // and angles are exaggerated. No summing forces or prescribing a rudder input.
-import {s} from "../core/util.js?v=0307e35d86";
-import {frame,chips,slider,tween} from "./base.js?v=0307e35d86";
-import {gold,ink,dim,blue,bg,red,box,dot,path,poly,group,line,label,arrow,many,tick,rad} from "./plot.js?v=0307e35d86";
-import {tailView,overhead,edge,steel,metal,ridges,aircraft,hangar,pine,halo} from "./drafting.js?v=0307e35d86";
+import {s} from "../core/util.js?v=9607af86fd";
+import {frame,chips,slider,tween} from "./base.js?v=9607af86fd";
+import {gold,ink,dim,blue,bg,red,box,dot,path,poly,group,line,label,arrow,many,tick,rad} from "./plot.js?v=9607af86fd";
+import {tailView,overhead,edge,steel,metal,ridges,aircraft,hangar,pine,halo} from "./drafting.js?v=9607af86fd";
 
 const rotorTurns=(x,y,r,a,b,c)=>{
   const at=k=>[x+r*Math.sin(rad(k)),y-r*Math.cos(rad(k))];

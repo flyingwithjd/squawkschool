@@ -1,10 +1,10 @@
 // PHAK 12 and Aviation Weather Handbook 18. Follow the same air mass and
 // surface through each mechanism. The last comparison is about phase.
-import { chips } from "./base.js?v=0307e35d86";
-import { weatherWindow, stream, nightSky, shore } from "./weather-window.js?v=0307e35d86";
-import { label, path, line, dot, many, group, blue, gold, ink, dim } from "./plot.js?v=0307e35d86";
-import { ridges, halo, badge, steel, edge, metal, pine, shadow, hangar } from "./drafting.js?v=0307e35d86";
-import { strip, snow, drop, sea, layer } from "./weather-art.js?v=0307e35d86";
+import { chips } from "./base.js?v=9607af86fd";
+import { weatherWindow, stream, nightSky, shore } from "./weather-window.js?v=9607af86fd";
+import { label, path, line, dot, many, group, blue, gold, ink, dim } from "./plot.js?v=9607af86fd";
+import { ridges, halo, badge, steel, edge, metal, pine, shadow, hangar } from "./drafting.js?v=9607af86fd";
+import { strip, snow, drop, sea, layer } from "./weather-art.js?v=9607af86fd";
 
 // A shallow layer masks runway and lights. Wisps fade at different depths.
 function bank(x,y,z=1,tilt=0) {

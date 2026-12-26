@@ -1,9 +1,9 @@
 // V-speeds on the C172S airspeed indicator. Tap a speed (or the dial) and only that arc or line lights up;
 // speeds that are not painted on the dial get an accent tick. Every number is from the C172S POH (NAV III, 172SPHBUS),
 // which matches the 1998 C172S Information Manual. Arc colors are the real instrument colors, muted (the color is the message).
-import { frame, ACC, svg, drawOn, tween, chips } from "./base.js?v=0307e35d86";
-import {wingSection} from "./wing-section.js?v=0307e35d86";
-import { s, h, esc } from "../core/util.js?v=0307e35d86";
+import { frame, ACC, svg, drawOn, tween, chips } from "./base.js?v=9607af86fd";
+import {wingSection} from "./wing-section.js?v=9607af86fd";
+import { s, h, esc } from "../core/util.js?v=9607af86fd";
 const MIN = 30, MAX = 180, A0 = -150, A1 = 150;
 const ang = (v) => A0 + ((Math.max(MIN, Math.min(MAX, v)) - MIN) / (MAX - MIN)) * (A1 - A0);
 const COL = { white: "#F2F1EC", green: "#60d892", yellow: "#f2ce62", red: "#ff6259" };

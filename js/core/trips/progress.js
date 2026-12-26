@@ -1,6 +1,6 @@
-import { S, save } from "../store.js?v=0307e35d86";
-import { trips, tripInfo } from "./catalog.js?v=0307e35d86";
-import { abilities } from "../../../data/investigations.js?v=0307e35d86";
+import { S, save } from "../store.js?v=9607af86fd";
+import { trips, tripInfo } from "./catalog.js?v=9607af86fd";
+import { abilities } from "../../../data/investigations.js?v=9607af86fd";
 
 const day=86400000;
 const int=(n,max=1e7)=>Number.isSafeInteger(n)&&n>=0&&n<max;

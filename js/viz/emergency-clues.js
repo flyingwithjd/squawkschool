@@ -1,10 +1,10 @@
 // The prompt and the picture describe the same observation. Diagrams
 // deliberately leave the student to decide how to respond.
-import {path,line,box,dot,group,many,label,arrow,grid,poly,ink,gold,blue,dim,red,bg} from "./plot.js?v=0307e35d86";
-import {aircraft,bracket,tailView,metal,edge,steel,shadow,halo,flip,yoke,ridges,pine} from "./drafting.js?v=0307e35d86";
-import {attitude,screw} from "./instrument-art.js?v=0307e35d86";
-import {instruments} from "./case-instruments.js?v=0307e35d86";
-import {scenes,sample} from "./oil-trend.js?v=0307e35d86";
+import {path,line,box,dot,group,many,label,arrow,grid,poly,ink,gold,blue,dim,red,bg} from "./plot.js?v=9607af86fd";
+import {aircraft,bracket,tailView,metal,edge,steel,shadow,halo,flip,yoke,ridges,pine} from "./drafting.js?v=9607af86fd";
+import {attitude,screw} from "./instrument-art.js?v=9607af86fd";
+import {instruments} from "./case-instruments.js?v=9607af86fd";
+import {scenes,sample} from "./oil-trend.js?v=9607af86fd";
 
 function smoke(x,y,z) {
   return group(path("M2 0C15 -18 -20 -23 -10 -43C-27 -23 3 -20 -5 -3M12 -2C20 -10 10 -16 9 -21C25 -10 16 -4 12 -2",dim,.7,"#a6bed65c")+

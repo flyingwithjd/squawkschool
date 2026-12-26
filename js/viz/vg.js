@@ -5,10 +5,10 @@
 // Illustrative envelope only. Negative CLmax and the return to zero at VNE are hypothetical.
 // Positive stall line n = (V/Vs)^2 with Vs scaled by sqrt(weight/2,550) (PHAK 5: stall speed rises with the square root
 // of load factor). The negative stall line is not published for the 172S, so it is drawn as a shape with no number.
-import { slider, chips, row } from "./base.js?v=0307e35d86";
-import { h } from "../core/util.js?v=0307e35d86";
-import { pxScene, T, L, P, C, R, INK, GRAY, DIM, ACC, r1 } from "./kit.js?v=0307e35d86";
-import { COL } from "./dial.js?v=0307e35d86";
+import { slider, chips, row } from "./base.js?v=9607af86fd";
+import { h } from "../core/util.js?v=9607af86fd";
+import { pxScene, T, L, P, C, R, INK, GRAY, DIM, ACC, r1 } from "./kit.js?v=9607af86fd";
+import { COL } from "./dial.js?v=9607af86fd";
 const VNE = 160, VNO = 126, VA = { 2550: 102, 2200: 95, 1900: 88 }, VAI = { 2550: 105, 2200: 98, 1900: 90 }, VS = 53;
 const CAT = { normal: { up: 3.8, dn: -1.52, w: ["2550", "2200", "1900"] }, utility: { up: 4.4, dn: -1.76, w: ["2200", "1900"] } };
 const VMAX = 175, NMIN = -2.5, NMAX = 5.6;

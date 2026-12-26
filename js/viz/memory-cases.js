@@ -1,15 +1,15 @@
 // Evidence for a lesson's opening question. The individual reminders in
 // memory-scenes explain the answer later, once a student opens an item.
 // Schematic situations, not operating charts.
-import { s } from "../core/util.js?v=0307e35d86";
-import { ink,gold,blue,green,red,bg,dim,line,path,box,dot,group,label,many,grid,arrow,cloud } from "./plot.js?v=0307e35d86";
-import { metal,steel,edge,shadow,ridges,pine,hangar,mast,halo,overhead,onRamp,aircraft,tailView,bearing } from "./drafting.js?v=0307e35d86";
-import { prop } from "./memory-flight.js?v=0307e35d86";
-import { clock,sock,avionics } from "./memory-decisions.js?v=0307e35d86";
-import { paintNumber } from "./number-paint.js?v=0307e35d86";
-import { layer,valleyStrip } from "./weather-art.js?v=0307e35d86";
-import { profile } from "./pilot-profile.js?v=0307e35d86";
-import { road,roadView,hills,river,town,runwayIcon } from "./map-ink.js?v=0307e35d86";
+import { s } from "../core/util.js?v=9607af86fd";
+import { ink,gold,blue,green,red,bg,dim,line,path,box,dot,group,label,many,grid,arrow,cloud } from "./plot.js?v=9607af86fd";
+import { metal,steel,edge,shadow,ridges,pine,hangar,mast,halo,overhead,onRamp,aircraft,tailView,bearing } from "./drafting.js?v=9607af86fd";
+import { prop } from "./memory-flight.js?v=9607af86fd";
+import { clock,sock,avionics } from "./memory-decisions.js?v=9607af86fd";
+import { paintNumber } from "./number-paint.js?v=9607af86fd";
+import { layer,valleyStrip } from "./weather-art.js?v=9607af86fd";
+import { profile } from "./pilot-profile.js?v=9607af86fd";
+import { road,roadView,hills,river,town,runwayIcon } from "./map-ink.js?v=9607af86fd";
 
 const slate="#182c42",field="#163138";
 const txt=(x,y,t,c=ink,sz=17)=>label(x,y,t,c,"middle",sz);

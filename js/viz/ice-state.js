@@ -1,8 +1,8 @@
 // These are comparisons, not forecasts of ice accumulation. The same state
 // drives the wing section and the optional 3-D installation view. PHAK 7,
 // AC 91-74B, 172SPHAUS §§2,3. No timer tests a pilot's reaction speed.
-import {chips,row} from "./base.js?v=0307e35d86";
-import {h} from "../core/util.js?v=0307e35d86";
+import {chips,row} from "./base.js?v=9607af86fd";
+import {h} from "../core/util.js?v=9607af86fd";
 export const systems=[
   ["none","None","Exposed probe and wing","Ice can cover the pressure inlet and change the shape of the wing. Compare this with the same conditions and pitot heat."],
   ["pitot","Pitot heat","Only the probe is heated","Pitot heat helps keep the inlet clear. The wing can still ice up. Leave icing immediately if encountered."],

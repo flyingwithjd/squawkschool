@@ -1,23 +1,23 @@
-import { currentSession, reviewLeft } from "../core/study-session.js?v=0307e35d86";
-import { labReviews } from "../core/lab-reviews.js?v=0307e35d86";
-import { goBack } from "../core/navigation.js?v=0307e35d86";
-import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=0307e35d86";
-import { studyInfo } from "./studyhelp.js?v=0307e35d86";
-import { drawing } from "./illustrations.js?v=0307e35d86";
-import { h, esc, pct, reviewTime, shuffle } from "../core/util.js?v=0307e35d86";
-import { navigate, replacePath } from "../core/route.js?v=0307e35d86";
-import { get, nextReviewAt, blindIds } from "../core/srs.js?v=0307e35d86";
-import { STAGES, MODULES } from "../../data/course.js?v=0307e35d86";
-import { LESSONS, QUESTIONS, TOPICS, lessonItems, secKey } from "../../data/index.js?v=0307e35d86";
-import { allIds as allCourseIds, stats, classify, topicList, dueIds, nextDue, nextChunk, blindList, onlyReached } from "../core/progress.js?v=0307e35d86";
-import { session, practiceSet } from "./quiz.js?v=0307e35d86";
-import { nextStep, pagesOf, pageIds, wrapPool } from "../core/flow.js?v=0307e35d86";
-import { blindLesson } from "./blindlesson.js?v=0307e35d86";
-import { T5 } from "../core/today.js?v=0307e35d86";
-import { reachedSet, reviewSet } from "../core/progress.js?v=0307e35d86";
-import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=0307e35d86";
-import { mountViz } from "../viz/index.js?v=0307e35d86";
-import { page, meter, foot } from "./layout.js?v=0307e35d86";
+import { currentSession, reviewLeft } from "../core/study-session.js?v=9607af86fd";
+import { labReviews } from "../core/lab-reviews.js?v=9607af86fd";
+import { goBack } from "../core/navigation.js?v=9607af86fd";
+import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=9607af86fd";
+import { studyInfo } from "./studyhelp.js?v=9607af86fd";
+import { drawing } from "./illustrations.js?v=9607af86fd";
+import { h, esc, pct, reviewTime, shuffle } from "../core/util.js?v=9607af86fd";
+import { navigate, replacePath } from "../core/route.js?v=9607af86fd";
+import { get, nextReviewAt, blindIds } from "../core/srs.js?v=9607af86fd";
+import { STAGES, MODULES } from "../../data/course.js?v=9607af86fd";
+import { LESSONS, QUESTIONS, TOPICS, lessonItems, secKey } from "../../data/index.js?v=9607af86fd";
+import { allIds as allCourseIds, stats, classify, topicList, dueIds, nextDue, nextChunk, blindList, onlyReached } from "../core/progress.js?v=9607af86fd";
+import { session, practiceSet } from "./quiz.js?v=9607af86fd";
+import { nextStep, pagesOf, pageIds, wrapPool } from "../core/flow.js?v=9607af86fd";
+import { blindLesson } from "./blindlesson.js?v=9607af86fd";
+import { T5 } from "../core/today.js?v=9607af86fd";
+import { reachedSet, reviewSet } from "../core/progress.js?v=9607af86fd";
+import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=9607af86fd";
+import { mountViz } from "../viz/index.js?v=9607af86fd";
+import { page, meter, foot } from "./layout.js?v=9607af86fd";
 
 // ---- Today's 5 and the scenario of the day (reachable from Tools) ----
 // Up to 5 questions for today: blind spots that are ready, then due reviews, then new questions from pages you've read.

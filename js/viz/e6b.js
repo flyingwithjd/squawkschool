@@ -1,9 +1,9 @@
 // One setting relates a rate, a quantity and elapsed minutes.
 // All values stay unrounded through the time, fuel and reserve calculations.
-import {frame,slider,chips} from "./base.js?v=0307e35d86";
-import {s} from "../core/util.js?v=0307e35d86";
-import {line,dot,path,group,label,box,many,ink,dim,blue,gold,digits,grid} from "./plot.js?v=0307e35d86";
-import {edge,steel,shadow} from "./drafting.js?v=0307e35d86";
+import {frame,slider,chips} from "./base.js?v=9607af86fd";
+import {s} from "../core/util.js?v=9607af86fd";
+import {line,dot,path,group,label,box,many,ink,dim,blue,gold,digits,grid} from "./plot.js?v=9607af86fd";
+import {edge,steel,shadow} from "./drafting.js?v=9607af86fd";
 
 export const dialAngle=v=>(Math.log10(v)-Math.floor(Math.log10(v)))*360;
 const one=v=>Number(v.toFixed(1));

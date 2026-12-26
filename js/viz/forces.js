@@ -1,7 +1,7 @@
 // The four forces: tap a force to read it; change thrust or pitch and watch the balance (qualitative).
-import { frame, chips, svg, drawOn } from "./base.js?v=0307e35d86";
-import { s } from "../core/util.js?v=0307e35d86";
-import { sidePlane, T, arrow, setArrow, accentize } from "./shapes.js?v=0307e35d86";
+import { frame, chips, svg, drawOn } from "./base.js?v=9607af86fd";
+import { s } from "../core/util.js?v=9607af86fd";
+import { sidePlane, T, arrow, setArrow, accentize } from "./shapes.js?v=9607af86fd";
 export const INFO = {
   lift: ["Lift", "Acts perpendicular to the relative wind, through the center of lift. Produced mostly by the wing."],
   weight: ["Weight", "Always acts straight down toward the center of the earth, through the CG, whatever the attitude."],

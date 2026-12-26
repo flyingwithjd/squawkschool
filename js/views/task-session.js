@@ -1,16 +1,16 @@
-import { h } from "../core/util.js?v=0307e35d86";
-import { navigate } from "../core/route.js?v=0307e35d86";
-import { taskStudy } from "../core/task-study.js?v=0307e35d86";
-import { REFLECTION } from "../../data/acs-reflection.js?v=0307e35d86";
-import { page } from "./layout.js?v=0307e35d86";
-import { sessionList } from "./study-session.js?v=0307e35d86";
+import { h } from "../core/util.js?v=9607af86fd";
+import { navigate } from "../core/route.js?v=9607af86fd";
+import { taskStudy } from "../core/task-study.js?v=9607af86fd";
+import { REFLECTION } from "../../data/acs-reflection.js?v=9607af86fd";
+import { page } from "./layout.js?v=9607af86fd";
+import { sessionList } from "./study-session.js?v=9607af86fd";
 
 export async function prepareTask(code,mode) {
   const task=taskStudy(code);
   if(!task) return host=>page(host).append(h("h1",{},"Choose an ACS task"),h("a",{href:"/acs"},"View tasks →"));
   const {pages,next,queue,done,href,title}=task;
   if(mode==="questions" && queue.length) {
-    const {session}=await import("./quiz.js?v=0307e35d86");
+    const {session}=await import("./quiz.js?v=9607af86fd");
     return host=>{
       task.startQuiz();
       return session(page(host),{queue,mode:"learn",title:"Related practice",label:code,

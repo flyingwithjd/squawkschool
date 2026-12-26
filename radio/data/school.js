@@ -1,14 +1,14 @@
 // Stable mission IDs are shared with saved progress, Flight Lab and instructor links.
 // Geometry and phraseology are transformed together by runwayPlan at launch.
-import {flightSelection} from "./selection.js?v=0307e35d86";
-import {MISSION_CATALOG, journey} from "./missions.js?v=0307e35d86";
-import {situations as authored, drawSituation} from "./situations.js?v=0307e35d86";
-import {buildEncounter} from "./encounters.js?v=0307e35d86";
-import {localFlights} from "./local-flights.js?v=0307e35d86";
-import {internationalFlights} from "./airspace.js?v=0307e35d86";
-import {towerAtis} from "./regional.js?v=0307e35d86";
-import {AIRPORTS} from "./airports.js?v=0307e35d86";
-import {runwayPlan} from "./runways.js?v=0307e35d86";
+import {flightSelection} from "./selection.js?v=9607af86fd";
+import {MISSION_CATALOG, journey} from "./missions.js?v=9607af86fd";
+import {situations as authored, drawSituation} from "./situations.js?v=9607af86fd";
+import {buildEncounter} from "./encounters.js?v=9607af86fd";
+import {localFlights} from "./local-flights.js?v=9607af86fd";
+import {internationalFlights} from "./airspace.js?v=9607af86fd";
+import {towerAtis} from "./regional.js?v=9607af86fd";
+import {AIRPORTS} from "./airports.js?v=9607af86fd";
+import {runwayPlan} from "./runways.js?v=9607af86fd";
 
 export const stages = [
   {id:"KSQA",type:"Non-towered",title:"Left traffic",desc:"Start with the weather. Then make your own calls as you taxi, fly a left pattern and depart.",

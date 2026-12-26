@@ -1,13 +1,13 @@
-import { tripLink } from "../core/lab-reviews.js?v=0307e35d86";
-import { retryHint } from "../core/trips/coaching.js?v=0307e35d86";
-import { labNav } from "./lab-nav.js?v=0307e35d86";
-import { esc, fmtDue, reviewTime, shuffle } from "../core/util.js?v=0307e35d86";
-import { abilities, lookup } from "../../data/investigations.js?v=0307e35d86";
-import { loadTrip, trips, tripInfo } from "../core/trips/catalog.js?v=0307e35d86";
-import { newTrip, resumeTrip, tripStatus, tripQueue, writeTrip, results, independent, markFor, isRight, itinerary, advance, submit } from "../core/trips/progress.js?v=0307e35d86";
-import { fmt, gal, pad, reference, zulu } from "../core/trips/brief.js?v=0307e35d86";
-import { cover, exhibit, picture } from "../viz/trip-art.js?v=0307e35d86";
-import { routeImage, routeCaption } from "../viz/trip-chart.js?v=0307e35d86";
+import { tripLink } from "../core/lab-reviews.js?v=9607af86fd";
+import { retryHint } from "../core/trips/coaching.js?v=9607af86fd";
+import { labNav } from "./lab-nav.js?v=9607af86fd";
+import { esc, fmtDue, reviewTime, shuffle } from "../core/util.js?v=9607af86fd";
+import { abilities, lookup } from "../../data/investigations.js?v=9607af86fd";
+import { loadTrip, trips, tripInfo } from "../core/trips/catalog.js?v=9607af86fd";
+import { newTrip, resumeTrip, tripStatus, tripQueue, writeTrip, results, independent, markFor, isRight, itinerary, advance, submit } from "../core/trips/progress.js?v=9607af86fd";
+import { fmt, gal, pad, reference, zulu } from "../core/trips/brief.js?v=9607af86fd";
+import { cover, exhibit, picture } from "../viz/trip-art.js?v=9607af86fd";
+import { routeImage, routeCaption } from "../viz/trip-chart.js?v=9607af86fd";
 
 const url="/flight/trips";
 const numberLabel=(q,x)=>fmt(x)+(q.unit?" "+q.unit:"");

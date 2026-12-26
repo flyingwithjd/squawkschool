@@ -1,11 +1,11 @@
 // Runway markings by runway type (AIM 2-3-3, TBL 2-3-1; AC 150/5340-1M). Pick a runway type, then tap a marking.
 // Plan view, approach from the left. Lengths along the runway are roughly to scale; width is exaggerated for legibility.
-import { frame, chips, row, svg, ACC, FAINT, FAINT2, INK } from "./base.js?v=0307e35d86";
-import { s } from "../core/util.js?v=0307e35d86";
-import { T } from "./shapes.js?v=0307e35d86";
-import { overhead } from "./drafting.js?v=0307e35d86";
-import { paintNumber } from "./number-paint.js?v=0307e35d86";
-import { runwayPlan } from "../../radio/js/runway-markings.js?v=0307e35d86";
+import { frame, chips, row, svg, ACC, FAINT, FAINT2, INK } from "./base.js?v=9607af86fd";
+import { s } from "../core/util.js?v=9607af86fd";
+import { T } from "./shapes.js?v=9607af86fd";
+import { overhead } from "./drafting.js?v=9607af86fd";
+import { paintNumber } from "./number-paint.js?v=9607af86fd";
+import { runwayPlan } from "../../radio/js/runway-markings.js?v=9607af86fd";
 // One end of a long runway, with room for all five pairs (AC Figure A-1).
 const {touchdown}=runwayPlan({approach:"precision",footWidth:150,footLength:9000});
 const K = 0.36, X0 = 360, CY = 360, HW = 120; // px per ft, threshold x, centerline y, half-width px
@@ -27,8 +27,8 @@ const INFO = {
 const layouts = [["4",60],["6",75],["8",100],["12",150],["16",200],["fixed",null]];
 const ORDER = ["desig", "center", "thresh", "aim", "tdz", "side", "disp", "bar", "demarc", "chev"];
 const HAS = { visual: ["desig", "center"], nonprec: ["desig", "center", "thresh", "aim"], prec: ["desig", "center", "thresh", "aim", "tdz", "side"], disp: ["chev", "demarc", "disp", "bar", "desig", "center", "thresh", "aim"] };
-import { responsive } from "./phone.js?v=0307e35d86";
-import { zoomer } from "./zoom.js?v=0307e35d86";
+import { responsive } from "./phone.js?v=9607af86fd";
+import { zoomer } from "./zoom.js?v=9607af86fd";
 export const mount = responsive(build);
 function build(host, opts, PH, saved) {
   const F = frame(host, { cls: "rwy-plan capin", heading: true, corners: { tl: "Runway markings", tr: "AIM 2-3-3" } });

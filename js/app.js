@@ -1,9 +1,9 @@
-import { S, exportJSON } from "./core/store.js?v=0307e35d86";
-import { h, download } from "./core/util.js?v=0307e35d86";
-import { unlockedAtLoad, whenUnlocked, watchStartup, retryStartup } from "./gate.js?v=0307e35d86";
-import { destroyAll } from "./viz/index.js?v=0307e35d86";
-import { beginVisit, initNavigation } from "./core/navigation.js?v=0307e35d86";
-import { normalizePath, interceptLinks, routePath } from "./core/route.js?v=0307e35d86";
+import { S, exportJSON } from "./core/store.js?v=9607af86fd";
+import { h, download } from "./core/util.js?v=9607af86fd";
+import { unlockedAtLoad, whenUnlocked, watchStartup, retryStartup } from "./gate.js?v=9607af86fd";
+import { destroyAll } from "./viz/index.js?v=9607af86fd";
+import { beginVisit, initNavigation } from "./core/navigation.js?v=9607af86fd";
+import { normalizePath, interceptLinks, routePath } from "./core/route.js?v=9607af86fd";
 const main = document.getElementById("main");
 const VIZ_HOST = ".viz, .figv, .hero172";
 function blockVizSelect(e) { if (e.target && e.target.closest && e.target.closest(VIZ_HOST)) e.preventDefault(); }
@@ -64,7 +64,7 @@ function studyStyles(section="study") {
   })));
 }
 function studyControls() {
-  return study ??= Promise.all([import("./core/rich.js?v=0307e35d86"), import("./views/studyhelp.js?v=0307e35d86")])
+  return study ??= Promise.all([import("./core/rich.js?v=9607af86fd"), import("./views/studyhelp.js?v=9607af86fd")])
     .then(([terms, help]) => { terms.initPopovers(); help.initStudyHelp(main); });
 }
 async function resolvePage(path) {
@@ -72,13 +72,13 @@ async function resolvePage(path) {
     const match = path.match(pattern);
     if (!match) continue;
     if (name === "home" && !Object.keys(S().lessons).length && !Object.keys(S().items).length && !S().studyPlan?.length) {
-      return {nav, mount:(await import("./views/welcome.js?v=0307e35d86")).welcome};
+      return {nav, mount:(await import("./views/welcome.js?v=9607af86fd")).welcome};
     }
     const args = match.slice(1);
     if (name === "prepareGlossary") args[0] = new URLSearchParams(location.search).get("term") || "";
     if (name === "acs" && !args[0]) args[0] = new URLSearchParams(location.search).get("q") || "";
     const [view] = await Promise.all([
-      import(`./views/${file}.js?v=0307e35d86`),
+      import(`./views/${file}.js?v=9607af86fd`),
       nav === "flight" || file === "procedures" ? null : studyControls()
     ]);
     const mount = name === "prepareTask" || name === "prepareTeaching" || name === "prepareLesson" || name === "prepareReview" || name === "prepareTrips" || name === "prepareCoverage" || name === "prepareGlossary"
