@@ -2,7 +2,7 @@
 // Only a deliberate Continue (or Last opened) should resume inside the page.
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
-const base=process.env.BASE || "http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 await diagramTest(async ({p,width,press})=>{
   const section = ".study-reading .prose";
   const heading = tab=>tab.locator(section+" h3").filter({hasText:"What moves on the tail"}).first();
@@ -32,15 +32,15 @@ await diagramTest(async ({p,width,press})=>{
     return t;
   };
   const leave = async t=>{
-    await t.goto(base+"robots.txt");
+    await t.goto(base+"/robots.txt");
     if (t!==p) await t.close();
   };
-  await p.goto(base+"#/lesson/gl1/parts");
+  await p.goto(base+"/lesson/gl1/parts");
   await settle(p);
   await place(heading(p));
   await p.waitForTimeout(100);
   await leave(p);
-  for (const [target,button,w] of [["#/","#begin",width],["#/course",".study-next a",width<700?1024:375]]) {
+  for (const [target,button,w] of [["/","#begin",width],["/course",".study-next a",width<700?1024:375]]) {
     const t=await fresh(target,w);
     const cta=t.locator(button).first();
     await cta.waitFor();
@@ -53,18 +53,18 @@ await diagramTest(async ({p,width,press})=>{
     await verify(t,heading(t),target+" reload");
     await leave(t);
   }
-  const reference=await fresh("#/lesson/gl1/papers");
+  const reference=await fresh("/lesson/gl1/papers");
   await settle(reference);
   assert.equal(await reference.evaluate(()=>scrollY),0);
   const middle = tab=>tab.locator(section+" h4").nth(2);
   await place(middle(reference));
   await leave(reference);
-  const returned=await fresh("#/course");
+  const returned=await fresh("/course");
   await press(returned.locator("a.last-opened"));
   await settle(returned);
   await verify(returned,middle(returned),"last opened");
   await leave(returned);
-  const link=await fresh("#/lesson/gl1/papers");
+  const link=await fresh("/lesson/gl1/papers");
   await settle(link);
   assert.equal(await link.evaluate(()=>scrollY),0,"a named page link must open at its heading");
   await link.close();

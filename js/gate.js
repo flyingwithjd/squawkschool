@@ -26,7 +26,7 @@ const unlocked = () => { try { return localStorage.getItem(GATE_KEY) === "1"; } 
 const root = document.documentElement, gate = document.getElementById("gate");
 clearTimeout(window.sqsGateTimer);
 root.classList.remove("boot-slow");
-const retryKey = () => "sqs.retry." + location.pathname;
+const retryKey = () => "sqs.retry." + (location.pathname.replace(/\/(?:index\.html)?$/, "") || "/");
 export const unlockedAtLoad = unlocked();
 let approved = !gate || unlockedAtLoad, start, failed = false, slow, retrying;
 
@@ -51,8 +51,7 @@ export function retryStartup(error, retry = true) {
   try {
     if (retry && unlocked() && navigator.onLine && !sessionStorage.getItem(retryKey())) {
       sessionStorage.setItem(retryKey(), "1");
-      // A functioning router cancels this timer in watchStartup. If the
-      // entry script itself failed, a new hash needs the reload too.
+      // A successful navigation cancels the pending retry in watchStartup.
       retrying = setTimeout(() => location.reload(), 600);
       return;
     }

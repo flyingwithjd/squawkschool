@@ -38,7 +38,7 @@ assert.equal(yT.ft/yT.distance,yD.ft/yD.distance);
 
 if(process.env.BROWSER){
   const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
-  const base=process.env.BASE||"http://127.0.0.1:8765/";
+  const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
   const b=process.env.WEBKIT?await webkit.launch():await chromium.launch({
     executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   });
@@ -52,7 +52,7 @@ if(process.env.BROWSER){
       let root=page.locator(".sec .route-lesson");
       const input=root.locator(".slider input");
       async function go(route){
-        await page.goto(base+"#/lesson/"+route);
+        await page.goto(base+"/lesson/"+route);
         await root.locator("svg image").first().waitFor({state:"attached"});
         await page.evaluate(()=>document.fonts.ready);
       }
@@ -112,14 +112,14 @@ if(process.env.BROWSER){
       await layout();
       await input.press("Home");await click("Headwind");assert.match(await verdict(),/2 NM · 2 min/);
       await layout();
-      await page.goto(base+"#/lesson/gl5/speeds");
+      await page.goto(base+"/lesson/gl5/speeds");
       root=page.locator(".climb-compare");
       await root.locator(".profile svg").first().waitFor();
       assert.match(await verdict(),/VX.*75 ft/);
       await click("After 1 minute");
       assert.match(await verdict(),/VY.*100 ft/);
       await layout();
-      await page.goto(base+"#/lesson/gl7/local");
+      await page.goto(base+"/lesson/gl7/local");
       root=page.locator(".local-wind");
       assert.match(await verdict(),/Sea breeze/);
       await click("Night");assert.match(await verdict(),/offshore/);

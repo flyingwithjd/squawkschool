@@ -16,14 +16,14 @@ if(process.env.BROWSER){
   const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({
     executablePath:process.env.CHROME_PATH||(process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome")
   });
-  const base=process.env.BASE||"http://127.0.0.1:8765/";
+  const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
   try{
     for(const [width,height] of [[320,640],[390,844],[540,720],[768,1024],[1024,768],[1366,890]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200,reducedMotion:"reduce"});
       const errors=[];
       p.on("pageerror",e=>errors.push(e.message));
       await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-      await p.goto(base+"#/lesson/gl8/sources");
+      await p.goto(base+"/lesson/gl8/sources");
       const v=p.locator(".radar-age");
       const control=v.locator("input");
       await control.waitFor();

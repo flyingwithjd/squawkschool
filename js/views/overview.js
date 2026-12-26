@@ -46,7 +46,7 @@ function lastOpened(after, ns) {
   if (page && id === ns.lid && !ns.step && i === readingProgress(id).gap) return;
   const key = briefing ? "brief" : page.id;
   const label = briefing ? "Briefing card" : page.title || page.label;
-  const link = h("a",{class:"last-opened",href:"#/lesson/"+id+"/"+key});
+  const link = h("a",{class:"last-opened",href:"/lesson/"+id+"/"+key});
   link.innerHTML = icon("history") + `<span>Last opened</span><b>${esc(lesson.code)} · ${esc(label)}</b>` + icon("next");
   after.after(link);
   if (page) readingBookmark(id+"/"+i, page.id)?.(link);
@@ -61,7 +61,7 @@ export function home(host) {
     const ns0 = nextStep(), next = nextReading(ns0);
     const started = (next.started || ORDER.some(id=>S().lessons[id]?.read?.length)) && ns0.lid;
     const SL = started && LESSONS[ns0.lid];
-    const go = !ns0.lid ? "#/notebook" : started ? ns0.href : `#/lesson/${ORDER.find((id) => LESSONS[id])}/0`;
+    const go = !ns0.lid ? "/notebook" : started ? ns0.href : `/lesson/${ORDER.find((id) => LESSONS[id])}/0`;
     startHero(p, ns0, next, SL, go);
     next.resume?.(p.querySelector("#begin"));
     lastOpened(p.querySelector(".home-flight"), ns0);
@@ -77,11 +77,11 @@ export function home(host) {
   // 1. One clear next step: the quick check you reached, the lesson you are in, or the next lesson.
   const NL = ns.lid && LESSONS[ns.lid];
   const nx = h("section", { class: "nextstep", id: "next-step" });
-  if (!NL) nx.innerHTML = `<span class="label">All lessons visited</span><h2>Choose what to revisit</h2><p>Look back at your decisions or try a short set of questions.</p><div class="btns mt"><a class="btn pri arrow" href="#/notebook">My study notes</a><a class="btn" href="#/today">Quick practice</a></div>`;
+  if (!NL) nx.innerHTML = `<span class="label">All lessons visited</span><h2>Choose what to revisit</h2><p>Look back at your decisions or try a short set of questions.</p><div class="btns mt"><a class="btn pri arrow" href="/notebook">My study notes</a><a class="btn" href="/today">Quick practice</a></div>`;
   else { const lab = ns.kind === "resume" ? `${ns.step.label} · ${NL.code}` : ns.kind === "cp" ? `Quick Check · ${NL.code}` : ns.kind === "continue" ? `Continue · ${NL.code}` : `Up next · ${NL.code}`;
     const sub = ns.kind === "resume" ? `${ns.left} question${ns.left === 1 ? "" : "s"} left. Your earlier answers are saved.` : ns.kind === "cp" ? `${ns.left} question${ns.left === 1 ? "" : "s"} on the pages you just read.` : reading.detail || "";
     const btn = ns.kind === "resume" ? "Resume check" : ns.kind === "cp" ? "Start the Quick Check" : reading.started ? "Continue" : "Begin";
-    nx.innerHTML = `<span class="label">${esc(lab)}</span><h2>${esc(NL.title)}</h2><p>${esc(sub)}</p>${ns.nPages && ns.nRead ? `<div class="ns-prog"><span class="label">${ns.nRead} of ${ns.nPages} pages</span>${meter(ns.nRead / ns.nPages)}</div>` : ""}<div class="btns mt"><a class="btn pri arrow" id="next-go" href="${ns.href}">${btn}</a>${ns.kind === "cp" ? `<a class="btn ghost" href="#/lesson/${NL.id}/${ns.step.to + 1}">Keep reading</a>` : ""}</div>`; }
+    nx.innerHTML = `<span class="label">${esc(lab)}</span><h2>${esc(NL.title)}</h2><p>${esc(sub)}</p>${ns.nPages && ns.nRead ? `<div class="ns-prog"><span class="label">${ns.nRead} of ${ns.nPages} pages</span>${meter(ns.nRead / ns.nPages)}</div>` : ""}<div class="btns mt"><a class="btn pri arrow" id="next-go" href="${ns.href}">${btn}</a>${ns.kind === "cp" ? `<a class="btn ghost" href="/lesson/${NL.id}/${ns.step.to + 1}">Keep reading</a>` : ""}</div>`; }
   p.append(nx);
   reading.resume?.(nx.querySelector("#next-go"));
   lastOpened(nx, ns);
@@ -90,7 +90,7 @@ export function home(host) {
     const status = h("div", { class: "review-status" });
     if (due.length) {
       status.append(h("span", {}, `${due.length} question${due.length === 1 ? "" : "s"} due for review`),
-        h("a", { class: "btn arrow", href: "#/review/questions" }, due.length > REVIEW_SIZE ? `Review ${REVIEW_SIZE} now` : "Start review"));
+        h("a", { class: "btn arrow", href: "/review/questions" }, due.length > REVIEW_SIZE ? `Review ${REVIEW_SIZE} now` : "Start review"));
     } else status.append(h("span", {}, `Next lesson review ${reviewTime(next)}`));
     p.append(status);
   }
@@ -101,8 +101,8 @@ export function home(host) {
   const blindLabel = `<span class="label">Blind spots${studyInfo("blind")}</span>`;
   g.innerHTML = `<div class="cell" id="ready-card"><span class="label">${recap ? "Full course" : esc(CS.title)} · Correct and certain${studyInfo(recap ? "course" : "stage", studied)}</span><div class="num">${sp.mastered}</div>
     <p>${sp.answered ? `From ${sp.answered} question${sp.answered === 1 ? "" : "s"} you’ve tried ${recap ? "across the course" : "in this stage"}.` : "Your first practice answer here starts this count."}${last ? ` Last practice test · ${Math.round(last.score * 100)}% on ${ktDay(last.t)}.` : ""}</p>
-    <div class="stage-prog"><span class="label">Lessons</span><p><b>${sp.lessonsDone} / ${sp.lessonsTotal}</b> read</p><details class="stage-bank"><summary>Full practice bank · readiness</summary><p><b>${pct(sp.readiness)}</b> · ${sp.mastered} of ${sp.total} correct and certain. ${sp.answered} tried. You can continue at any time.</p>${meter(sp.readiness)}<a class="btn ghost arrow" href="#/map" style="padding:0">Readiness by topic</a></details></div></div>`
-    + (open.length ? `<div class="cell" id="blind-card">${blindLabel}<div class="num">${open.length}<small>${open.length === 1 ? "question" : "questions"}</small></div><p>${blindList({ready: true}).length ? "Reread the pages and practice the questions that are due." : `Reread the pages now. Your next retry is ${reviewTime(nextReviewAt(open))}.`}</p><a class="go btn arrow" href="#/blindspots">Review blind spots</a><a class="btn ghost arrow go-sg" href="#/guide" style="padding:0">Study guide</a></div>`
+    <div class="stage-prog"><span class="label">Lessons</span><p><b>${sp.lessonsDone} / ${sp.lessonsTotal}</b> read</p><details class="stage-bank"><summary>Full practice bank · readiness</summary><p><b>${pct(sp.readiness)}</b> · ${sp.mastered} of ${sp.total} correct and certain. ${sp.answered} tried. You can continue at any time.</p>${meter(sp.readiness)}<a class="btn ghost arrow" href="/map" style="padding:0">Readiness by topic</a></details></div></div>`
+    + (open.length ? `<div class="cell" id="blind-card">${blindLabel}<div class="num">${open.length}<small>${open.length === 1 ? "question" : "questions"}</small></div><p>${blindList({ready: true}).length ? "Reread the pages and practice the questions that are due." : `Reread the pages now. Your next retry is ${reviewTime(nextReviewAt(open))}.`}</p><a class="go btn arrow" href="/blindspots">Review blind spots</a><a class="btn ghost arrow go-sg" href="/guide" style="padding:0">Study guide</a></div>`
       : `<div class="cell" id="blind-none">${blindLabel}<div class="num">0</div><p>Missed lesson questions will show up here.</p></div>`);
   p.append(g);
   nx.classList.add("home-flight","return-flight");
@@ -119,8 +119,8 @@ function completeHome(p) {
     const item = pending[0], target = entryTarget(item.key);
     const plan = h("section",{class:"home-plan"},
       h("div",{},h("span",{class:"label"},"My plan · " + pending.length + " to practice"),
-        h("a",{href:target?.href || "#/notebook"},item.next + (target ? " →" : ""))),
-      h("a",{class:"btn",href:"#/notebook"},"View plan"));
+        h("a",{href:target?.href || "/notebook"},item.next + (target ? " →" : ""))),
+      h("a",{class:"btn",href:"/notebook"},"View plan"));
     (p.querySelector(".last-opened") || display).after(plan);
   }
 }
@@ -131,7 +131,7 @@ function row(L) {
   const g = readingProgress(L.id), path = PATH[L.id];
   const state = g.done ? "Read" : g.read ? `${g.read} of ${g.pages} pages` : "";
   const review = g.read && (path.count || L.id === "gl19")
-    ? `<a class="unit-practice" href="#/lesson/${L.id}/wrap" aria-label="${esc(L.title)} · ${L.id === "gl19" ? "Notes" : "Practice"}">${L.id === "gl19" ? "Notes" : "Practice"} →</a>` : "";
+    ? `<a class="unit-practice" href="/lesson/${L.id}/wrap" aria-label="${esc(L.title)} · ${L.id === "gl19" ? "Notes" : "Practice"}">${L.id === "gl19" ? "Notes" : "Practice"} →</a>` : "";
   return `<div class="lrow course-unit"><a class="row" href="${readingLink(L.id, g)}"><span class="code">${esc(L.code)}</span><span><span class="t">${esc(L.title)}</span><span class="s">${esc(L.short || "")}</span>
       <span class="lp">About ${path.minutes} min${state ? ` · <span class="fin">${state}</span>` : ""}</span></span><span aria-hidden="true" class="chev">→</span></a>${review}</div>`;
 }
@@ -180,10 +180,10 @@ export function course(host) {
   const count = ORDER.filter(lessonDone).length;
   const action = ns.kind === "resume" ? "Resume check" : ns.kind === "cp" ? "Start quick check" : next.started ? "Continue lesson" : count ? "Start lesson" : "Begin lesson 1";
   p.innerHTML = `<section class="hero course-hero"><div><span class="label">Private pilot · ${count} / ${ORDER.length} lessons read</span><h1>Your course</h1></div>
-    <a class="notebook-link" href="#/notebook">${icon("bookmark")}My study notes</a></section>
+    <a class="notebook-link" href="/notebook">${icon("bookmark")}My study notes</a></section>
     ${focus ? `<section class="study-next"><div><span class="label">${next.started ? "Pick up here" : count ? "Up next" : "Start here"} · ${esc(focus.code)}</span>
     <h2>${esc(focus.title)}</h2><p>${esc(next.detail || "")}</p>
-    <a class="btn pri arrow" href="${ns.href}">${action}</a></div><img class="next-plane" src="assets/skyhawk-home.webp" alt=""></section>` : ""}
+    <a class="btn pri arrow" href="${ns.href}">${action}</a></div><img class="next-plane" src="/assets/skyhawk-home.webp" alt=""></section>` : ""}
     <div class="finder study-find"><div class="field search">${icon("search")}<input type="search" id="cq" placeholder="Lessons, terms, diagrams" aria-label="Search the course" autocomplete="off" enterkeyhint="go"></div>
     <label class="subject-filter" title="Filter by subject"><svg class="study-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/><g fill="var(--surface)"><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></g></svg><select id="cf-subj" aria-label="Filter by subject"><option value="">All subjects</option>${SUBJECTS.map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("")}</select>
     </label><button class="btn ghost" id="clear-filter" type="button" hidden>Clear</button></div>
@@ -195,7 +195,7 @@ export function course(host) {
     }).join("")}</nav>
     <button class="course-top" type="button">${icon("up")}Back to search</button></aside>
     <div id="clist"></div></div>
-    <details class="study-options check-pages"><summary>More ways to study</summary><a href="#/session">Plan a study session</a><a href="#/flight/trips/capstone">Course flight · One flight, start to finish</a><a href="#/today">Quick practice</a><a href="#/map">Readiness by topic</a><a href="#/coverage">Skills checklist</a><a href="#/guide">Study guide</a><a href="#/sim">Optional timed practice</a><a href="#/presolo">Pre-solo review</a></details>${foot()}`;
+    <details class="study-options check-pages"><summary>More ways to study</summary><a href="/session">Plan a study session</a><a href="/flight/trips/capstone">Course flight · One flight, start to finish</a><a href="/today">Quick practice</a><a href="/map">Readiness by topic</a><a href="/coverage">Skills checklist</a><a href="/guide">Study guide</a><a href="/sim">Optional timed practice</a><a href="/presolo">Pre-solo review</a></details>${foot()}`;
   next.resume?.(p.querySelector(".study-next a"));
   lastOpened(p.querySelector(".study-find"),ns);
   const inp = p.querySelector("#cq"), sub = p.querySelector("#cf-subj"), list = p.querySelector("#clist");
@@ -283,5 +283,5 @@ export function course(host) {
   draw();
 }
 export function moduleView(host, id) { const m = MODULES.find((x) => x.id === id); const p = page(host); if (!m) { p.innerHTML = "<h2>Module not found.</h2>"; return; }
-  p.innerHTML = `<section class="hero"><span class="label">Module${m.partOf ? " · part of " + LESSONS[m.partOf].code : ""}</span><h1>${esc(m.title)}</h1><p>${esc(m.sub)}. Each unit stands alone and has its own questions that come back for review.</p><div class="btns mt"><a class="btn pri arrow" href="#/practice/mod-${m.id}">Practice this module</a></div></section>
+  p.innerHTML = `<section class="hero"><span class="label">Module${m.partOf ? " · part of " + LESSONS[m.partOf].code : ""}</span><h1>${esc(m.title)}</h1><p>${esc(m.sub)}. Each unit stands alone and has its own questions that come back for review.</p><div class="btns mt"><a class="btn pri arrow" href="/practice/mod-${m.id}">Practice this module</a></div></section>
   <div class="list-head"><span class="label">Units</span><span class="label info-label">Readiness${studyInfo()}</span></div>${m.units.map((u) => row(LESSONS[u])).join("")}${foot()}`; }

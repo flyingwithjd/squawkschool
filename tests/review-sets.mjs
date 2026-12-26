@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { historyFor } from "./study-fixture.mjs";
 import { QUESTIONS, secKey } from "../data/index.js";
 const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]
@@ -26,7 +26,7 @@ try {
       if (!localStorage.getItem("ppg.v1")) localStorage.setItem("ppg.v1",JSON.stringify(s));
     },state);
     const el = s => page.locator(s);
-    const go = async route => page.goto(base+"#/"+route,{waitUntil:"domcontentloaded"});
+    const go = async route => page.goto(base+"/"+route,{waitUntil:"domcontentloaded"});
     const fits = async () => assert.deepEqual(await page.evaluate(()=>[
       ...document.querySelectorAll(".blind-lesson .prow,.btn,.qhead,.review-note")
     ].filter(n=>n.offsetWidth && n.scrollWidth > n.clientWidth+2).map(n=>n.className)
@@ -42,7 +42,7 @@ try {
     await el(".bl-more .prow").last().click();
     await el(".bl-where a").waitFor();
     const url = page.url(), target = await el(".bl-where a").getAttribute("href");
-    assert(url.endsWith(target.replace("#/lesson/","#/blindspots/")));
+    assert(url.endsWith(target.replace("/lesson/","/blindspots/")+"/"));
     await page.reload();
     await el(".bl-where").waitFor();
     assert.equal(await el(".bl-where a").getAttribute("href"),target);

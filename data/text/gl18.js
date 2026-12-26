@@ -11,7 +11,7 @@ export default {
 <p><strong>Now consider the light.</strong> You cross A at 19:27 local. In this example in the contiguous U.S., sunset is 19:30 and evening [[civil twilight|Civil twilight]] ends at 20:00. Plan and Observed are two predictions from that same fix, assuming steady speed and fuel flow through the leg.</p>
 <ul><li><strong>Plan.</strong> At 90 kt, 45 NM takes 30 minutes and uses 4.5 gallons. You’d reach Birch at 19:57. Even that leaves only three minutes to twilight’s end, before allowing for the pattern or a go-around.</li>
 <li><strong>Observed.</strong> At 75 kt, 45 ÷ 75 × 60 = 36 minutes. At 9 gallons per hour that takes 5.4 gallons. You’d reach Birch at 20:03. In a VFR airplane, 45 minutes at that cruise rate is another 6.75 gallons. Check actual usable fuel and account for the arrival and contingencies separately.</li></ul>
-<p>Position lights are required from sunset. Evening civil twilight ends at 20:00, when [[night|Night]] begins. The ordinary passenger-currency window starts later, at 20:30. Review <a href="#/lesson/gl15/def">the three clocks</a> and any pilot or aircraft restrictions. Fuel requirements for beginning a flight are a planning floor. Make the diversion decision while you still have choices. <span class="src">PHAK 16 · §§1.1, 61.57, 91.151, 91.209</span></p>`,
+<p>Position lights are required from sunset. Evening civil twilight ends at 20:00, when [[night|Night]] begins. The ordinary passenger-currency window starts later, at 20:30. Review <a href="/lesson/gl15/def">the three clocks</a> and any pilot or aircraft restrictions. Fuel requirements for beginning a flight are a planning floor. Make the diversion decision while you still have choices. <span class="src">PHAK 16 · §§1.1, 61.57, 91.151, 91.209</span></p>`,
       viz: { type: "worked", opts: { example: "gl18/what" } },
       kdr: {"k": "Your observed speed changes both time and fuel.", "d": "Update the leg from observed progress.", "r": "A late arrival can change your daylight and fuel margins at once.", "codes": ["PA.I.D.K3", "PA.I.D.R6"]} },
     { id: "how", label: "One change · AFH 11 · 14 CFR 91.151", title: "Which airport still works?",
@@ -19,7 +19,7 @@ export default {
 <p><strong>Read the two together.</strong> The usual medium-intensity [[runway edge lights|Runway edge lights]] are out of service for your arrival. [[Pilot-controlled lighting]] lets pilots operate a working system. It can’t restore failed lights. The blue taxiway lights in the picture do nothing to mark a safe landing surface.</p>`,
       viz: { type: "worked", opts: { example: "gl18/how" } },
       body2: `<p><strong>Before you commit</strong>, verify a different lighted airport, including a return if suitable. Check the route, terrain, obstacles, weather, fuel, qualifications and equipment. Confirm runway availability, hours, lighting frequency and procedure. Ask ATC or Flight Service for assistance early. Update anyone expecting you when workload permits. <span class="src">AIM 2-1 · AIM 5-1-3 · AFH 11</span></p>
-<p><a href="#/lesson/gl15/apt">Practice identifying airport lights →</a></p>`,
+<p><a href="/lesson/gl15/apt">Practice identifying airport lights →</a></p>`,
       kdr: {"k": "Runway length alone cannot establish a suitable night alternate.", "d": "Check the lighting, notices, route, fuel and your qualifications.", "r": "A long dark runway can be difficult to find.", "codes": ["PA.VI.C.K1", "PA.XI.A.K2"]} },
   ],
 };

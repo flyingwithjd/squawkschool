@@ -3,14 +3,14 @@
 // every tour step and several View-slider turns, at 1440, 1024, 820, 744 and 390. GL1 §2: the in-stage "Show a dent" button (Monocoque only) never covers
 // the airplane or a label, toggles Show a dent / Hide dent and never moves. Also: no console errors.
 import { createRequire } from "module"; const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html", shotDir = process.argv[2];
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin, shotDir = process.argv[2];
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log("   FAIL", m); } };
 // GL1 sections move when supplement sections are interleaved, so find the parts explorer and the feature tour by content, not index.
 // Split long runs with WIDTHS=1440,1024 (default: all five) so each part finishes well within a 300 s timeout.
 const ALLW = [[1440, 900], [1024, 768], [820, 1180], [744, 1133], [390, 844]], WANT = (process.env.WIDTHS || "").split(",").filter(Boolean).map(Number);
 const SECS = await (async () => { const pg = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
-  const out = []; for (let i = 0; i < 20 && out.length < 2; i++) { await pg.goto("about:blank"); await pg.goto(BASE + "#/lesson/gl1/" + i); await pg.waitForTimeout(900);
+  const out = []; for (let i = 0; i < 20 && out.length < 2; i++) { await pg.goto("about:blank"); await pg.goto(BASE + "/lesson/gl1/" + i); await pg.waitForTimeout(900);
     if (await pg.evaluate(() => !!document.querySelector('[data-viz="plane3d"] .stage[data-band]') && !!document.querySelector('[data-viz="plane3d"] .chip'))) out.push(i); }
   await pg.context().close(); return out; })();
 ok(SECS.length === 2, "found the GL1 parts explorer and feature tour sections: " + JSON.stringify(SECS)); console.log("GL1 sections with corner bands:", SECS.join(", "));
@@ -20,7 +20,7 @@ for (const [w, hh] of ALLW.filter(([w]) => !WANT.length || WANT.includes(w))) {
   const errs = []; pg.on("pageerror", (e) => errs.push(e.message)); pg.on("console", (m) => m.type() === "error" && errs.push(m.text()));
   let checks = 0;
   for (const sec of SECS) {
-    await pg.goto("about:blank"); await pg.goto(BASE + "#/lesson/gl1/" + sec); await pg.waitForTimeout(2200);
+    await pg.goto("about:blank"); await pg.goto(BASE + "/lesson/gl1/" + sec); await pg.waitForTimeout(2200);
     const viz = pg.locator(".viz").filter({ has: pg.locator(".stage[data-band]") }).first();
     await viz.evaluate((v) => window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 90)); await pg.waitForTimeout(600);
     const check = async (what) => { checks++; const r = await viz.evaluate((v) => { const st = v.querySelector(".stage"), cv = st.querySelector("canvas").getBoundingClientRect(), sr = st.getBoundingClientRect();
@@ -35,7 +35,7 @@ for (const [w, hh] of ALLW.filter(([w]) => !WANT.length || WANT.includes(w))) {
   }
   // GL1 §2 fuselage: the in-stage "Show a dent" button (Monocoque only) never covers the airplane or a label, and stays put when toggled
   if (w !== 1024) for (const _ of [0]) {
-    await pg.goto("about:blank"); await pg.goto(BASE + "#/lesson/gl1/build"); await pg.locator(".switch-lesson-view button").nth(1).click(); await pg.waitForTimeout(2200);
+    await pg.goto("about:blank"); await pg.goto(BASE + "/lesson/gl1/build"); await pg.locator(".switch-lesson-view button").nth(1).click(); await pg.waitForTimeout(2200);
     const fv = pg.locator('[data-viz="structure"] .viz'); await fv.evaluate((v) => window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 90)); await pg.waitForTimeout(500);
     const dchk = async (what, wantText) => { checks++; const r = await fv.evaluate((v) => { const st = v.querySelector(".stage"), sr = st.getBoundingClientRect(), b = st.querySelector(".fus-dent");
         if (!b || b.hidden || !b.offsetParent) return { vis: false }; const br = b.getBoundingClientRect(), [ml, mt, mr, mb] = (st.__mbox ? st.__mbox() : [0, 0, 0, 9999]);

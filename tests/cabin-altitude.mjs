@@ -54,7 +54,7 @@ await diagramTest(async({open,press,fit})=>{
     await fit(o);
   }
   // Both routes use the same card. Wait for the course-specific scene
-  // before touching a slider during a hash navigation.
+  // before touching a slider during navigation.
   const hyp=await open("gl17/hyp",".cabin-oxygen:has(.oxygen-samples)");
   const change=async x=>hyp.locator("input").first().evaluate((e,x)=>{e.value=x;e.dispatchEvent(new Event("input",{bubbles:true}));},x);
   const samples=hyp.locator(".oxygen-samples");

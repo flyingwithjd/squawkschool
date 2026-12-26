@@ -1,3 +1,4 @@
+import { replacePath, routePath } from "../core/route.js?v=0307e35d86";
 // A reading index, never an estimate of practical test proficiency.
 import { taskStudy } from "../core/task-study.js?v=0307e35d86";
 import { h } from "../core/util.js?v=0307e35d86";
@@ -5,7 +6,7 @@ import { ACS_AREAS, ACS_TASKS } from "../../data/acs.js?v=0307e35d86";
 import { lookup, pageName } from "../core/acs-index.js?v=0307e35d86";
 const documentURL = "https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf";
 const codeText = code => h("span", { class:"code" }, code);
-const toPage = key => h("a", {href:"#/lesson/"+key}, pageName(key));
+const toPage = key => h("a", {href:"/lesson/"+key}, pageName(key));
 
 function reading(pages) {
   const first = pages.slice(0,3);
@@ -56,7 +57,7 @@ function hit(item) {
     for (const part of main.parts) wrap.append(h("div", {class:"acs-part"},
       h("span", {},codeText(part.code.split(".").pop()), " ", part.topic), reading(part.pages)));
   } else wrap.append(reading(pages));
-  wrap.append(h("a", {class:"acs-more", href:"#/acs/"+task},"All topics for "+task+" →"));
+  wrap.append(h("a", {class:"acs-more", href:"/acs/"+task},"All topics for "+task+" →"));
   return wrap;
 }
 
@@ -97,11 +98,13 @@ export function acs(host, initial = "") {
       }
     }
     // Restore verified codes on Back from a lesson. Never save free text or a report.
-    const path = hits?.length && !unknown.length ? "#/acs/"+hits.map(x=>x.code).join("+") : "#/acs";
-    if (location.hash!==path) history.replaceState(history.state,"",path);
+    const codes = hits && !unknown.length ? hits.map(x => x.code) : [];
+    const path = codes.length > 1 ? "/acs?q="+encodeURIComponent(codes.join(",")) :
+      codes.length === 1 ? "/acs/"+codes[0] : "/acs";
+    if (routePath() + location.search !== path) replacePath(path);
   }
   field.oninput = update;
   clear.onclick = () => { field.value=""; update(); field.focus(); };
-  field.value = initial.replace(/\+/g,", ");
+  field.value = initial.replace(/,\s*/g,", ");
   update();
 }

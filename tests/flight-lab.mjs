@@ -53,7 +53,7 @@ console.log("4,608 repeatable flights across 36 runway directions, including leg
 
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
-const home=process.env.BASE || "http://127.0.0.1:8765/";
+const home=new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 try {
   for(const [width,height] of [[390,844],[1366,850],[768,1024],[320,568]]) {
     const p=await browser.newPage({viewport:{width,height},hasTouch:width<900,reducedMotion:width===320?"reduce":"no-preference"});
@@ -70,8 +70,8 @@ try {
     });
     const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("ppg.v1")).lab);
     const fits=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p.url()+" overflow at "+width);
-    await p.goto(home+"#/");
-    await p.locator('main a[href="#/flight"]').first().click();
+    await p.goto(home+"/");
+    await p.locator('main a[href="/flight"]').first().click();
     await p.selectOption("#lab-mode","classic");
     await p.selectOption("#lab-runway","36");
     const lab=await read(), plan=planFlight(lab);
@@ -151,19 +151,19 @@ try {
         assert.equal((await read()).answers[i],chosen);
       }
       if(step.stop===2 || width===1366) {
-        await p.click(`.lab-links a[href="#/lesson/${step.lessonId}"]`);
+        await p.click(`.lab-links a[href="/lesson/${step.lessonId}"]`);
         if(step.stop===undefined) {
           await p.waitForSelector(".sec");
           if(step.panel==="exit") {
             // The holding-position lesson links to taxi, even when opened on exit.
-            await p.click('.sec a[href="#/flight/1"]');
+            await p.click('.sec a[href="/flight/1"]');
             await p.waitForSelector(".lab-answer");
             assert.equal((await read()).phase,circuitStops[1]);
             await p.click("#page-back");
             await p.waitForSelector(".sec");
           }
           await p.click("#page-back");
-        } else await p.click(`.sec a[href="#/flight/${step.stop}"]`);
+        } else await p.click(`.sec a[href="/flight/${step.stop}"]`);
         await p.waitForSelector(".lab-answer");
         assert.equal((await read()).phase,i);
       }

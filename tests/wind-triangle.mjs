@@ -30,7 +30,7 @@ for(let course=10;course<=360;course+=10)for(let from=0;from<360;from+=5)for(let
 console.log(count,"wind solutions, reciprocal runways and heading wraparound");
 if(!process.env.BROWSER)process.exit(0);
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
-const home=process.env.BASE||"http://127.0.0.1:8765/";
+const home=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"],
@@ -70,7 +70,7 @@ try {
       });
       assert.deepEqual(issues,[],width+" "+issues);
     };
-    await p.goto(home+"#/lesson/wx1/lim");
+    await p.goto(home+"/lesson/wx1/lim");
     await v.waitFor();
     const values=()=>v.locator(".wind-stats b").allTextContents();
     const from=width<=600?"":" from";
@@ -127,7 +127,7 @@ try {
       await p.mouse.up();
       assert.equal(await v.locator("input").nth(1).inputValue(),"180");
     }
-    await p.goto(home+"#/lesson/wx2/wca");
+    await p.goto(home+"/lesson/wx2/wca");
     await v.locator("input").nth(3).waitFor();
     assert.deepEqual(await values(),["009°","9.1° right","98.6 kt"]);
     await check();

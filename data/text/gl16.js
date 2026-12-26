@@ -43,7 +43,7 @@ export default {
 <li>Leave room for a fuel or weather stop.</li>
 <li>Tell the people meeting you how you’ll handle a delay.</li>
 <li>Bring what you need for an overnight stay.</li></ul>
-<p>One good landing at your limit says little about the next one. Build proficiency with an instructor before raising that limit. Try sorting the risks on a different trip in <a href="#/lesson/ad1/pave">Fitness and Risk</a>.</p>`,
+<p>One good landing at your limit says little about the next one. Build proficiency with an instructor before raising that limit. Try sorting the risks on a different trip in <a href="/lesson/ad1/pave">Fitness and Risk</a>.</p>`,
       kdr: { k: "PAVE; personal minimums; managing external pressures.", d: "Write personal minimums and a personal SOP for external pressures.", r: "Get-there-itis overriding everything else.", codes: ["PA.II.A.R4", "PA.I.D.R4", "PA.I.H.S2"] } },
     { id: "three", label: "3P: Perceive, Process, Perform · PHAK 2", title: "Use the 3Ps when the ceiling falls",
       first: { more: "One decision changes the next", text: `You’re still in clear air. The clouds ahead are starting to hide the ridge and you have a meeting at five. Would you fly this route if the meeting were tomorrow? Try CARE, then switch to TEAM and choose a way to handle the risk.` },
@@ -80,7 +80,7 @@ export default {
 <li><strong>[[Invulnerability]]</strong> makes a familiar risk feel like someone else’s problem. “It could happen to me.” Check today’s wind against your actual limit.</li>
 <li><strong>[[Macho]]</strong> puts proving yourself above protecting the margin. “Taking chances is foolish.” Fly the plan you would fly with nobody watching.</li>
 <li><strong>[[Resignation]]</strong> hides the options you still have. “I’m not helpless. I can make a difference.” Name one useful step you can take now.</li></ul>
-<p>Try the reverse exercise in <a href="#/lesson/ad1/att">Fitness and Risk</a>. Choose the response that counters the pilot’s reasoning.</p>`,
+<p>Try the reverse exercise in <a href="/lesson/ad1/att">Fitness and Risk</a>. Choose the response that counters the pilot’s reasoning.</p>`,
       viz: { type: "attitude", opts: {} },
       kdr: { k: "The five hazardous attitudes and their antidotes.", d: "Name the attitude behind a statement and give its antidote.", r: "Acting on a hazardous attitude.", codes: ["PA.I.H.R2", "PA.I.H.K4"] } },
     { id: "hf", label: "Human factors and behavior · PHAK 2 · RMH 6", title: "Catch an error before it becomes a chain",

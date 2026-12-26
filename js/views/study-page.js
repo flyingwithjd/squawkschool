@@ -201,7 +201,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     explain=h("section",{class:"why-reading","aria-label":"Reasoning"},
       h("p",{},reason.why),h("div",{class:"why-foot"},
         h("span",{class:"src"},reason.source),
-        h("a",{href:"#/teach/"+key, class:"teach-link"},"Teaching view ↗")));
+        h("a",{href:"/teach/"+key, class:"teach-link"},"Teaching view ↗")));
     if(onRamp)explain.prepend(h("h3",{},reason.question));
     const parent=illustration?reading:intro;
     const after=illustration?null:heading.nextElementSibling;
@@ -415,7 +415,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
       questions.forEach((q,i)=>q.style.visibility=i+1===pane?"visible":"hidden");
       explain.querySelector("p").textContent=item.why;
       explain.querySelector(".src").textContent=item.source;
-      explain.querySelector(".teach-link").href="#/teach/"+key+(item.focus?"/"+pane+"/"+item.focus:pane>1?"/"+pane:"");
+      explain.querySelector(".teach-link").href="/teach/"+key+(item.focus?"/"+pane+"/"+item.focus:pane>1?"/"+pane:"");
       updateCheck?.(pane-1,item);
     };
     sync();

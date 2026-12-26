@@ -1,7 +1,7 @@
 // Flow trainer has only Learn and Practice. Labels stay visible in Practice. No Recall.
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.SBASE || process.env.BASE || "http://127.0.0.1:8765/index.html";
+const BASE = new URL(process.env.SBASE || process.env.BASE || "http://127.0.0.1:8765").origin;
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 744, height: 1133 } });
 const pg = await ctx.newPage();
@@ -10,8 +10,8 @@ const errs = [];
 pg.on("pageerror", (e) => errs.push(e.message));
 let bad = 0; const ok = (c, m) => { console.log((c ? "   ok   " : "   FAIL ") + m); if (!c) bad++; };
 
-async function open(hash) {
-  await pg.goto(BASE + hash, { waitUntil: "networkidle", timeout: 30000 });
+async function open(path) {
+  await pg.goto(BASE + path, { waitUntil: "networkidle", timeout: 30000 });
   await pg.waitForSelector(".viz.startflow .ctrl .chip, .viz.mnemo .ctrl .chip, .cl-walk .cl-brief", { timeout: 8000 });
   await pg.waitForTimeout(300);
 }
@@ -25,7 +25,7 @@ function modes() {
   });
 }
 
-await open("#/procedures/climb/drill");
+await open("/procedures/climb/drill");
 let s = await modes();
 ok(s.hasLearn && s.hasPractice, "Climb: Learn and Practice are present");
 ok(!s.hasRecall, "Climb: no Recall chip");
@@ -43,7 +43,7 @@ ok(/Airspeed:\s*70/.test(s.body), "Climb Practice: shows the current item (Airsp
 ok(/Tap where you'd do this/.test(s.body), "Climb Practice: asks where to tap, not what the item is");
 ok(!/from memory|Tap the control for the next item/i.test(s.body), "Climb Practice: no guessing prompt");
 
-await open("#/lesson/gl1/ground");
+await open("/lesson/gl1/ground");
 s = await modes();
 ok(s.hasLearn && s.hasPractice && !s.hasRecall, "Engine start: Learn and Practice only");
 const ignR = await pg.evaluate(() => [...document.querySelectorAll(".sf-panel .sf-lab")].map((t) => t.textContent));
@@ -53,11 +53,11 @@ await pg.waitForTimeout(400);
 const ignG = await pg.evaluate(() => [...document.querySelectorAll(".sf-panel .sf-lab")].map((t) => t.textContent));
 ok(ignG.includes("IGNITION") && !ignG.includes("MAGNETOS"), "Engine start G1000: the key is also labeled IGNITION, not MAGNETOS");
 
-await open("#/lesson/gl1/walk");
+await open("/lesson/gl1/walk");
 s = await modes();
 ok(!s.hasLearn && !s.hasPractice && !s.hasRecall && await pg.locator(".cl-walk .cl-line").count() >= 50, "Walk-around opens one checklist without modes");
 
-await open("#/lesson/gl1/handprop");
+await open("/lesson/gl1/handprop");
 const mnemo = await pg.evaluate(() => {
   const chips = [...document.querySelectorAll(".viz.mnemo .ctrl .chip")].map((c) => (c.getAttribute("data-v") || c.textContent.trim()));
   return { chips, hasRecall: chips.some((x) => /recall/i.test(x)), hasLearn: chips.some((x) => /^learn$/i.test(x)), hasPractice: chips.some((x) => /^practice$/i.test(x)) };

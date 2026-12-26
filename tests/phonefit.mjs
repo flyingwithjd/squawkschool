@@ -3,14 +3,14 @@
 // Usage: node tests/phonefit.mjs   (BASE=... for another host; SHOTS=dir to save screenshots)
 import { createRequire } from "module";
 const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html", SHOTS = process.env.SHOTS;
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin, SHOTS = process.env.SHOTS;
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let bad = 0; const ok = (c, m) => { console.log((c ? "   ok   " : "   FAIL ") + m); if (!c) bad++; }; const errs = [];
 const hit = (a, c) => a.left < c.right - 0.5 && c.left < a.right - 0.5 && a.top < c.bottom - 0.5 && c.top < a.bottom - 0.5;
 for (const [W, H] of [[390, 844], [375, 667], [744, 1133]]) {
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: W < 700, isMobile: W < 700, deviceScaleFactor: SHOTS ? 2 : 1 }), p = await ctx.newPage();
   await p.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} }); p.on("pageerror", (e) => errs.push(e.message));
-  await p.goto(BASE + "#/lesson/gl1/wind"); await p.waitForSelector(".tw canvas"); await p.waitForTimeout(1500);
+  await p.goto(BASE + "/lesson/gl1/wind"); await p.waitForSelector(".tw canvas"); await p.waitForTimeout(1500);
   const phone = W <= 600; const tag = `${W}x${H}`;
   const bars = await p.evaluate(() => { const n = document.querySelector("#nav").getBoundingClientRect(), t = document.querySelector("header,.top,.topbar"); return { navTop: n.top, topBottom: t ? t.getBoundingClientRect().bottom : 56 }; });
   // scroll so the card's title sits just under the top bar

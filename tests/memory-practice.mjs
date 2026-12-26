@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 const {chromium,webkit} = createRequire(import.meta.url)("playwright-core");
-const home=process.env.BASE || "http://127.0.0.1:8765/";
+const home=new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const b=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
 });
@@ -15,7 +15,7 @@ try {
     page.setDefaultTimeout(6000);
     page.on("pageerror",e=>errors.push(e.message));
     await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-    await page.goto(home+"#/lesson/mn1/reg");
+    await page.goto(home+"/lesson/mn1/reg");
     const card=page.locator(".viz.mnemo");
     const click=loc=>phone ? loc.tap() : loc.click();
     await card.locator("summary").first().waitFor();
@@ -26,7 +26,7 @@ try {
     await card.locator("select").selectOption("arrow");
     assert.equal(await card.locator('[data-v="practice"]').getAttribute("aria-pressed"),"true");
     const wrong = await card.evaluate(async root=>{
-      const {SETS}=await import("./js/viz/mnemo.js");
+      const {SETS}=await import("/js/viz/mnemo.js");
       const q=root.querySelector(".mn-ask").textContent;
       const right=SETS.arrow.items.find(t=>t[3]===q)[1];
       return [...root.querySelectorAll(".mn-pick")].findIndex(a=>a.textContent!==right);
@@ -54,7 +54,7 @@ try {
 
     // Finish the other situations before revisiting the first mistake.
     const count = await card.evaluate(async root=>{
-      const {SETS}=await import("./js/viz/mnemo.js");
+      const {SETS}=await import("/js/viz/mnemo.js");
       const next=()=>{
         const q=root.querySelector(".mn-ask").textContent;
         const title=SETS.arrow.items.find(t=>t[3]===q)[1];
@@ -71,8 +71,8 @@ try {
     assert.equal(await card.locator(".mn-ask").textContent(),originalCue);
 
     const stats=await card.evaluate(async root=>{
-      const {SETS,mount}=await import("./js/viz/mnemo.js");
-      const {addMemoryScene}=await import("./js/viz/memory-scenes.js");
+      const {SETS,mount}=await import("/js/viz/mnemo.js");
+      const {addMemoryScene}=await import("/js/viz/memory-scenes.js");
       const host=root.parentElement;
       const error = message=>{ throw new Error(message); };
       const checkFit=(el,label)=>{

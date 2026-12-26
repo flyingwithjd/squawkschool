@@ -5,7 +5,7 @@
 //   scrolls the page, and moving the View slider turns the camera (the picture changes and the side name updates).
 import { createRequire } from "module"; import { execSync } from "child_process"; import { writeFileSync } from "fs";
 const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin;
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 744, height: 1133 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
 const pg = await ctx.newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
@@ -19,7 +19,7 @@ async function swipeFrom(x, y) { const y0 = await pg.evaluate(() => scrollY);
 const only = process.argv.includes("--sample");
 const list = new Map();
 if (!only) {
-  const routes = execSync("node tests/routes.mjs", { cwd: new URL("..", import.meta.url).pathname }).toString().trim().split("\n").filter((r) => r.startsWith("#/lesson/"));
+  const routes = execSync("node tests/routes.mjs", { cwd: new URL("..", import.meta.url).pathname }).toString().trim().split("\n").filter((r) => r.startsWith("/lesson/"));
   for (const rt of routes) {
     try { await pg.goto(BASE + rt); await pg.waitForTimeout(700);
       const n = await pg.evaluate(() => document.querySelectorAll(".viz").length);
@@ -37,7 +37,7 @@ if (!only) {
   const sum = [...list].map(([k, v]) => `${k}\t${v.routes.join(" ")}`).join("\n"); writeFileSync("/tmp/viewctl-list.txt", sum + "\n"); console.log("visuals with a View slider:\n" + sum);
 }
 // Part 2: behaviour on sample visuals
-const SAMPLE = [["#/lesson/gl1/parts", ""], ["#/lesson/gl1/build", "fus3d"], ["#/lesson/gl10/overview", "as3d"], ["#/lesson/gl2/airframe", "gear3d"], ["#/lesson/gl1/wind", "tw"], ["#/lesson/gl2/primary", "pf"]];
+const SAMPLE = [["/lesson/gl1/parts", ""], ["/lesson/gl1/build", "fus3d"], ["/lesson/gl10/overview", "as3d"], ["/lesson/gl2/airframe", "gear3d"], ["/lesson/gl1/wind", "tw"], ["/lesson/gl2/primary", "pf"]];
 for (const [rt0, cls] of (process.env.SAMPLE ? JSON.parse(process.env.SAMPLE) : SAMPLE)) {
   const rt = rt0;
   await pg.goto(BASE + rt); await pg.waitForTimeout(1200);

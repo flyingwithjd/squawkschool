@@ -6,7 +6,7 @@ import {diagramTest} from "./viz-driver.mjs";
 await diagramTest(async ({p,open,fit,press})=>{
   for(const [id,count] of [["gl16",5],["ad1",3]]){
     const card=await open(id+"/att",".viz.attitude");
-    const thoughts=await p.evaluate(async()=> (await import("./js/viz/attitude.js")).THOUGHTS);
+    const thoughts=await p.evaluate(async()=> (await import("/js/viz/attitude.js")).THOUGHTS);
     const seen=new Set(),svg=new Set();
     const next=card.locator("[role=status] button"), all=card.locator(".mn-l");
     for(let i=0;i<thoughts.length;i++){

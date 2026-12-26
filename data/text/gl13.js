@@ -15,7 +15,7 @@ export default {
 <li><strong>Calibrated ([[CAS]])</strong> corrects for installation and instrument errors. Check the calibration table for the right flap setting and static source. Errors can be several knots at low speed.</li>
 <li><strong>True (TAS)</strong> measures speed through the air. At trainer speeds, use pressure altitude and outside temperature to correct CAS for density. For a rough estimate in standard conditions add 2% of CAS per 1,000 ft. Use planned [[TAS]] for the flight plan’s cruising speed.</li>
 <li><strong>Groundspeed ([[GS]])</strong> includes the wind. Divide remaining distance by groundspeed to estimate time. <span class="src">PHAK 8 · AIM Appendix 4</span></li></ul>
-<div class="btns mt"><a class="btn arrow" href="#/lesson/vs1">Explore V-speeds on the dial</a></div>`,
+<div class="btns mt"><a class="btn arrow" href="/lesson/vs1">Explore V-speeds on the dial</a></div>`,
       viz: [{ type:"asi" },{type:"worked",opts:{example:"gl13/asi"}}],
       body2: `<p><strong>What’s the magenta line?</strong> A [[trend vector]] projects where the speed will be if its present rate of change continues. The second view uses a six-second projection. Watch the tip and the actual speed separately. <span class="src">PHAK 8-14–8-15</span></p>`,
       kdr: { k: "Pitot-static system; types of airspeed; ASI markings.", d: "Convert IAS to CAS to TAS; read the arcs.", r: "Using IAS for navigation or TAS for stall speed.", codes: ["PA.I.G.K1h"] } },

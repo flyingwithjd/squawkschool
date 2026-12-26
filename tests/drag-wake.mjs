@@ -29,7 +29,7 @@ await diagramTest(async({p,open,press,fit})=>{
   }
   await press(wake.locator("[data-v=xw]"));
   const cores=await p.evaluate(async()=>{
-    const {corePositions}=await import("./js/viz/wake.js");
+    const {corePositions}=await import("/js/viz/wake.js");
     return Array.from({length:17},(_,i)=>corePositions(i-8));
   });
   for(let i=0;i<=16;i++) {

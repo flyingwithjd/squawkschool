@@ -35,7 +35,7 @@ if(process.env.BROWSER){
    executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome")
  });
  try{
-  const base=process.env.BASE||"http://127.0.0.1:8765/";
+  const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
   for(const [width,height] of [[320,640],[390,844],[768,1024],[1024,768],[1366,880]]){
     const touch=width<1100,err=[];
     const page=await b.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:"reduce"});
@@ -58,7 +58,7 @@ if(process.env.BROWSER){
     // Compare light by tile to allow antialiasing differences, while the
     // explicit geometric checks above keep camera and threshold exact.
     const sameImage=(a,b)=>assert(a.light.reduce((total,v,i)=>total+Math.abs(v-b.light[i]),0)/a.sum<.012);
-    await page.goto(base+"#/lesson/gl15/illus");
+    await page.goto(base+"/lesson/gl15/illus");
     await root.locator("canvas").waitFor();await page.evaluate(()=>document.fonts.ready);
     assert.equal(await select.inputValue(),"black");
     let prev=null;
@@ -88,7 +88,7 @@ if(process.env.BROWSER){
         [...n.querySelectorAll("button, select")].every(el=>el.getBoundingClientRect().height>=43 && el.scrollWidth<=el.clientWidth+1)));
     }
     assert.equal(checks.size,9);
-    await page.goto(base+"#/lesson/gl17/opt");
+    await page.goto(base+"/lesson/gl17/opt");
     await page.waitForFunction(()=>document.querySelector(".night-final select")?.value==="narrow");
     assert(await root.locator(".response").isHidden());
     assert.deepEqual(err,[]); await page.close();

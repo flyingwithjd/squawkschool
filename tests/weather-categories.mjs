@@ -52,7 +52,7 @@ if(process.env.BROWSER){
     await fit(fig);
     await press(fig.locator(".wg-more button"));
     const issues=await fig.evaluate(async current=>{
-      const {practiceReport,conditions,classify,mount}=await import("./js/viz/wxgame.js");
+      const {practiceReport,conditions,classify,mount}=await import("/js/viz/wxgame.js");
       const host=current.parentNode, errors=[];
       const names=["VFR","MVFR","IFR","LIFR"];
       current.remove();

@@ -15,7 +15,7 @@ if (!process.env.BROWSER) {
   console.log("Cabin pressure altitude, exposure time and physiology table passed.");
 } else {
   const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
-  const base=process.env.BASE||"http://127.0.0.1:8765/";
+  const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
   const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({
     executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome")
   });
@@ -27,7 +27,7 @@ if (!process.env.BROWSER) {
       p.on("pageerror",e=>errors.push(e.message));
       await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
       for(const route of ["gl2/oxygen","gl17/hyp"]){
-        await p.goto(base+"#/lesson/"+route);
+        await p.goto(base+"/lesson/"+route);
         const viz=p.locator(route==="gl17/hyp"?".cabin-oxygen:has(.oxygen-samples)":".cabin-oxygen:has(.oxygen-picker)");
         await viz.waitFor();
         await p.evaluate(()=>document.fonts.ready);
@@ -69,7 +69,7 @@ if (!process.env.BROWSER) {
         });
         assert.equal(error,null,width+" "+route+" "+error);
       }
-      await p.goto(base+"#/lesson/gl17/hv");
+      await p.goto(base+"/lesson/gl17/hv");
       const cases=p.locator(".hvx .chip");
       await cases.first().waitFor();
       assert.equal(await cases.count(),3);

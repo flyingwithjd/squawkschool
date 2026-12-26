@@ -21,7 +21,7 @@ export function scenario(host) {
   const [lid, sec] = d.s.reading.split("/");
   const title = pagesOf(lid).find(a => a.id === sec)?.title || LESSONS[lid].title;
   p.innerHTML = `<section class="hero"><span class="label">Scenario of the day</span><h1>${esc(d.s.t)}</h1>
-    <p>${d.preview ? "Try a first example or start with" : "From your reading in"} <a href="#/lesson/${d.s.reading}">${esc(title)}</a>. Two decisions, no score.</p></section>`;
+    <p>${d.preview ? "Try a first example or start with" : "From your reading in"} <a href="/lesson/${d.s.reading}">${esc(title)}</a>. Two decisions, no score.</p></section>`;
   const vh = h("div", { class: "sod-viz" }); p.append(vh);
   mountViz(vh, { type: "scenario", opts: { set: d.l, only: d.s.id, onDone: () => T5.sodMark() } });
-  const b = h("div", { class: "btns mt" }); b.innerHTML = `<a class="btn ghost arrow" href="#/">Back to home</a> <a class="btn ghost arrow" href="#/lesson/${d.l}/scn">More flight decisions</a>`; p.append(b); }
+  const b = h("div", { class: "btns mt" }); b.innerHTML = `<a class="btn ghost arrow" href="/">Back to home</a> <a class="btn ghost arrow" href="/lesson/${d.l}/scn">More flight decisions</a>`; p.append(b); }

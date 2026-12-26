@@ -6,7 +6,7 @@ import {loadSearchText,searchCourse} from "../js/core/course-search.js";
 import {SETS,letterCase} from "../js/viz/mnemo.js";
 import course,{reasoning} from "../data/text/mn1.js";
 import {ORDER} from "../data/catalog.js";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await loadSearchText();
 const cases=[],checks=[];
 const order=["first","second","third","fourth","fifth"];
@@ -28,7 +28,7 @@ for(const {id,viz} of course.sections){
       for(let n=0;n<=(hits.length>1?hits.length:0);n++){
         const token=letter.toLowerCase()+(n||"");
         const q="What does the "+(n?order[n-1]+" ":"")+letter+" in "+name+" stand for?";
-        const link="#/lesson/mn1/"+id+"/view/1/"+key+"-"+token;
+        const link="/lesson/mn1/"+id+"/view/1/"+key+"-"+token;
         assert.equal(searchCourse(q,ORDER)[0]?.href,link,q);
         assert.ok(!searchCourse(q,["gl7"]).some(h=>h.k==="Letter"));
         const target=letterCase({...topic,focus:key},token);
@@ -49,10 +49,10 @@ for(const [q,key] of [["In ATOMATOFLAMES, what does the E mean?","atomato-e"],["
 }
 console.log(cases.length,"memory aids and",checks.length,"letter links checked");
 if(process.env.BROWSER)await diagramTest(async({p,press,fit,width})=>{
-  await p.goto(base+"#/course");
+  await p.goto(base+"/course");
   await p.locator("#cq").waitFor();
   for (const {id,key,topic} of cases) {
-    const url=base+"#/teach/mn1/"+id+"/1/"+key;
+    const url=base+"/teach/mn1/"+id+"/1/"+key;
     await p.goto(url);
     const root=p.locator(".teaching .viz.mnemo");
     await root.locator(".mn-cue svg").waitFor();
@@ -69,7 +69,7 @@ if(process.env.BROWSER)await diagramTest(async({p,press,fit,width})=>{
     assert.equal(await list.locator(".mn-item:visible").count(),SETS[key].items.length);
     await fit(root,36);
     await press(p.locator(".teach-links a").first());
-    await p.waitForURL(base+"#/lesson/mn1/"+id+"/view/1/"+key);
+    await p.waitForURL(base+"/lesson/mn1/"+id+"/view/1/"+key+"/");
     const select=p.locator(".mnemo select");
     await select.waitFor();
     assert.equal(await select.inputValue(),key);
@@ -79,13 +79,13 @@ if(process.env.BROWSER)await diagramTest(async({p,press,fit,width})=>{
   const samples=["atomato-o","atomato-t2","flaps-s","arrow-r2","pave-a","decide-e1","tvmdc-v","fivec-c3"];
   for(const {q,link,expected,items,key,token,target} of checks){
     if(!samples.includes(key+"-"+token)&&!process.env.ALL_LETTERS)continue;
-    await p.goto(base+"#/course");
+    await p.goto(base+"/course");
     await p.locator("#cq").fill(q);
     const first=p.locator("#clist .srow").first();
     await p.locator('#clist a[href="'+link+'"]').waitFor();
     assert.equal(await first.getAttribute("href"),link);
     await press(first);
-    await p.waitForURL(base+link);
+    await p.waitForURL(base+link+"/");
     const root=p.locator(".mnemo");
     await root.locator("details[open] .mn-scene").first().waitFor();
     assert.equal(await root.locator("select").inputValue(),key);

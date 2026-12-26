@@ -3,7 +3,7 @@
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const step = Number(process.env.STEP || 1);
 assert.ok(Number.isInteger(step) && step > 0 && 360 % step === 0);
 
@@ -66,7 +66,7 @@ try {
     const errors = [];
     p.on("pageerror", e => errors.push(e.message));
     await p.addInitScript(() => localStorage.setItem("sqs.access", "1"));
-    await p.goto(base + "#/lesson/gl1/1");
+    await p.goto(base + "/lesson/gl1/1");
     const stage = p.locator(".p3-tour");
     await stage.scrollIntoViewIfNeeded();
     await p.evaluate(() => document.fonts.ready);

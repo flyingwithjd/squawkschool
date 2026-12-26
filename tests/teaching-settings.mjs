@@ -1,14 +1,15 @@
 // A classroom question and its first picture should describe the same case.
 // Check the rendered instruments, including two lessons that share a model.
 import assert from "node:assert/strict";
-import {diagramTest} from "./viz-driver.mjs";
+import {diagramTest, navigateSchool} from "./viz-driver.mjs";
 
-const url=process.env.BASE||"http://127.0.0.1:8765/";
+const url=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press,fit})=>{
   const visit=async(key,selector,expected)=>{
-    await p.goto(url+"#/teach/"+key);
+    if(p.url()==="about:blank")await p.goto(url+"/teach/"+key);
+    else await navigateSchool(p, "/teach/"+key);
     const page=key.split("/").slice(0,2).join("/");
-    await p.locator(`.teaching .teach-links a[href^="#/lesson/${page}"]`).waitFor();
+    await p.locator(`.teaching .teach-links a[href^="/lesson/${page}"]`).waitFor();
     const f=p.locator(".teaching "+selector+":visible").first();
     await f.waitFor();
     await p.evaluate(()=>document.fonts.ready);

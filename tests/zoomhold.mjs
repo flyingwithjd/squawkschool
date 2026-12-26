@@ -3,7 +3,7 @@
 // usage: node tests/zoomhold.mjs [route,route...]  (default: the 16 rotational views below)  W=744 H=1133 for iPad
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const ROUTES = (process.argv[2] || "gl1/parts,gl1/c172,gl1/subs,gl1/axes,fl1/pre,gl1/aero,gl3/forces,gl1/build,gl1/wind,gl2/primary,fl2/att,gl2/fuel,gl2/elec,gl2/airframe,gl7/front,gl10/overview").split(",").map((r) => (r.startsWith("#") ? r : "#/lesson/" + r));
+const ROUTES = (process.argv[2] || "gl1/parts,gl1/c172,gl1/subs,gl1/axes,fl1/pre,gl1/aero,gl3/forces,gl1/build,gl1/wind,gl2/primary,fl2/att,gl2/fuel,gl2/elec,gl2/airframe,gl7/front,gl10/overview").split(",").map((r) => (r.startsWith("/") ? r : "/lesson/" + r));
 const W = +(process.env.W || 390), H = +(process.env.H || 844);
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const p = await (await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true })).newPage(); const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
@@ -12,7 +12,7 @@ const camd = (i) => p.evaluate((i) => { const s = document.querySelectorAll(".vi
 async function sweep(i) { const out = []; for (const a of [0, -180, -135, -90, -45, 45, 90, 135, 180, 30]) {
     await p.evaluate(([i, a]) => { const inp = document.querySelectorAll(".viz .viewctl input")[i]; inp.value = a; inp.dispatchEvent(new Event("input", { bubbles: true })); }, [i, a]); await p.waitForTimeout(120); out.push(await camd(i)); }
   return out; }
-for (const r of ROUTES) { await p.goto((process.env.BASE||"http://127.0.0.1:8765/") + r);
+for (const r of ROUTES) { await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin + r);
   if(r.endsWith("/gl1/build"))await p.getByRole("button",{name:"Structure",exact:true}).click();
   await p.waitForSelector(".viz .stage.has-viewctl", { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500);
   const n = await p.evaluate(() => document.querySelectorAll(".viz .stage.has-viewctl").length); if (!n) { console.log("  ?? no View slider", r); bad++; continue; }

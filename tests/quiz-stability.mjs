@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { diagramTest } from "./viz-driver.mjs";
 
 await diagramTest(async ({p, press}) => {
-  await p.goto((process.env.BASE || "http://127.0.0.1:8765/") + "#/lesson/gl1/check1");
+  await p.goto(new URL(process.env.BASE || "http://127.0.0.1:8765").origin + "/lesson/gl1/check1");
   await p.locator(".reader .sec").waitFor();
   await p.evaluate(async () => {
     const v = document.querySelector("meta[name=build]").content;

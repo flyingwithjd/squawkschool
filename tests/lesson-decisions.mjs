@@ -87,7 +87,7 @@ for(const {minutes,east,other,distance,alt} of trip){
 }
 if (process.env.BROWSER) {
   const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
-  const home=process.env.BASE || "http://127.0.0.1:8765/";
+  const home=new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
   const b=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
     executablePath:process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome")
   });
@@ -102,7 +102,7 @@ if (process.env.BROWSER) {
       const use=(selector)=>tap(page.locator(selector));
       const choose=(text)=>tap(page.locator(".inop-check .on").getByRole("button",{name:text,exact:true}));
       const out=page.locator(".inop-check .hv-out");
-      await page.goto(home+"#/lesson/gl2/koel");
+      await page.goto(home+"/lesson/gl2/koel");
       await page.locator(".ko-flights").waitFor();
       const art=page.locator(".ko-sketch");
       const ids=new Set();
@@ -170,7 +170,7 @@ if (process.env.BROWSER) {
       await use(".switch-lesson-view button:nth-child(2)");
       assert.match(await out.innerText(),/prohibits/);
       assert.equal(await page.locator(".inop-check .hv-step").count(),0);
-      await page.goto(home+"#/lesson/gl4/see");
+      await page.goto(home+"/lesson/gl4/see");
       const screen=page.locator(".lookout"), time=screen.locator('input[type="range"]');
       const timer=screen.locator(".lookout-time button");
       await time.waitFor();
@@ -194,7 +194,7 @@ if (process.env.BROWSER) {
       await page.waitForTimeout(150);
       assert.equal(await time.inputValue(),t);
       assert.ok(+t<20);
-      await page.goto(home+"#/lesson/gl5/terms");
+      await page.goto(home+"/lesson/gl5/terms");
       const bag=page.locator(".bag-arm");
       const move=bag.getByRole("slider",{name:"Arm"});
       await move.waitFor();
@@ -221,7 +221,7 @@ if (process.env.BROWSER) {
         }).map(t=>t.textContent);
       }));
       assert.deepEqual(errs,[]);
-      await page.goto(home+"#/lesson/gl10/eg");
+      await page.goto(home+"/lesson/gl10/eg");
       const layers=page.locator(".efloor"), dial=layers.locator("input");
       const rule=layers.locator(".ef-rule"), label=layers.locator("svg");
       await dial.waitFor();

@@ -16,7 +16,7 @@ await diagramTest(async ({p, width, open, press, fit})=>{
     assert.equal(await p.locator(".opening-case p:visible").innerText(),item.question);
     assert.equal(await p.locator(".why-reading > p").textContent(),item.why);
     const link=path+(item===base?"":(path.endsWith("/2")?"/":"/1/")+key);
-    assert.equal(await p.locator(".teach-link").getAttribute("href"),"#/teach/"+link);
+    assert.equal(await p.locator(".teach-link").getAttribute("href"),"/teach/"+link);
     if(process.env.DETAILS)await root.locator(".inspection-art").screenshot({path:process.env.DETAILS+frame+++".png"});
   }
   const visible=el=>el.evaluate(e=>getComputedStyle(e).visibility==="visible");
@@ -46,7 +46,7 @@ await diagramTest(async ({p, width, open, press, fit})=>{
   }
   assert.equal(seen.size,17);
   const walk=await open("gl1/walk/view/2",".walk.p3cap");
-  const findings=await p.evaluate(async()=> (await import("./js/viz/walkaround.js")).STATIONS.flatMap(s=>s.f.map(f=>({art:f.art,bad:f.bad,title:f.t}))));
+  const findings=await p.evaluate(async()=> (await import("/js/viz/walkaround.js")).STATIONS.flatMap(s=>s.f.map(f=>({art:f.art,bad:f.bad,title:f.t}))));
   assert.equal(findings.length,20);
   const buttons=walk.locator(".wk-btns button"),stage=walk.locator(".stage");
   const uncover=async f=>{
@@ -102,8 +102,8 @@ await diagramTest(async ({p, width, open, press, fit})=>{
     await press(buttons.last());
   }
   const stored=()=>p.evaluate(()=>localStorage.getItem("ppg.v1"));
-  const base=process.env.BASE||"http://127.0.0.1:8765/";
-  await p.goto(base+"#/teach/gl1/walk/2");
+  const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
+  await p.goto(base+"/teach/gl1/walk/2");
   await walk.locator(".wk-roll").waitFor();
   assert.equal(await walk.locator(".wk-f > b").innerText(),"Tire tread");
   // The first screen should include the clue, even with the phone
@@ -136,16 +136,16 @@ await diagramTest(async ({p, width, open, press, fit})=>{
   await press(buttons.first());
   await press(buttons.last());
   assert.match(await walk.locator(".inspection-art").getAttribute("aria-label"),/fluid/);
-  assert.equal(await p.evaluate(()=>location.hash),"#/teach/gl1/walk/2/gear");
+  assert.equal(await p.evaluate(()=>location.pathname),"/teach/gl1/walk/2/gear/");
   assert.equal(await p.locator(".teaching h1").innerText(),intro["walk/2"].topics.gear.question);
-  await p.goto(base+"#/teach/fl1/pre");
+  await p.goto(base+"/teach/fl1/pre");
   await pre.locator(".inspection-detail").waitFor();
   assert.match(await pre.locator(".inspection-art").getAttribute("aria-label"),/fluid/);
   await firstScreen(pre);
   await press(pre.locator(".ctrl [data-v=wing]"));
   await press(pre.locator(".ctrl [data-v=flaps]"));
   assert.equal(await p.locator(".teaching h1").innerText(),flight.pre.topics.flaps.question);
-  assert.equal(await p.locator(".teach-links a").getAttribute("href"),"#/lesson/fl1/pre/view/1/flaps");
+  assert.equal(await p.locator(".teach-links a").getAttribute("href"),"/lesson/fl1/pre/view/1/flaps");
   assert.equal(await stored(),before,"teach views must not affect a student’s record");
   // Saved seat inspection from the ordinary walkaround must not win over
   // an explicit link. Likewise a link cannot advance that saved station.
@@ -155,7 +155,7 @@ await diagramTest(async ({p, width, open, press, fit})=>{
     ["gl1/walk/view/2/compass",walk,/bubble/],
     ["fl1/pre/view/1/trimtab",pre,/rod/]
   ]){
-    await p.goto(base+"#/lesson/"+target);
+    await p.goto(base+"/lesson/"+target);
     await root.locator(".inspection-art").waitFor();
     assert.match(await root.locator(".inspection-art").getAttribute("aria-label"),pattern);
     await firstScreen(root);

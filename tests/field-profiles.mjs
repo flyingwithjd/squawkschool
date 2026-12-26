@@ -46,7 +46,7 @@ assert(profile("ld","short",.29).height>.155);
 console.log("PASS · six paths, 6,006 time samples with continuous speed, pitch and ground contact");
 if(process.env.BROWSER){
   const { chromium,webkit }=createRequire(import.meta.url)("playwright-core");
-  const base=process.env.BASE||"http://127.0.0.1:8765/";
+  const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
   const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({
     executablePath:process.env.CHROME_PATH||(process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
     args:["--enable-unsafe-swiftshader"]
@@ -59,7 +59,7 @@ if(process.env.BROWSER){
       page.on("pageerror",e=>errors.push(e.message));
       page.on("response",res=>{if(res.status()>=400)errors.push(res.url());});
       await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-      await page.goto(base+"#/lesson/fl8/stab");
+      await page.goto(base+"/lesson/fl8/stab");
       const f=page.locator(".fprof"), seek=f.locator("input"), play=f.locator(".path-time button.btn");
       const click=target=>touch?target.tap():target.click();
       const pick=v=>click(f.locator("[data-v='"+v+"']"));

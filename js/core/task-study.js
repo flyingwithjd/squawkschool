@@ -1,3 +1,4 @@
+import { navigate } from "./route.js?v=0307e35d86";
 // A task session reuses actual course pages. Page-level practice is evidence
 // about those questions only, never a proficiency rating for an ACS element.
 import { EARLY } from "../../data/acs-routes-early.js?v=0307e35d86";
@@ -49,7 +50,7 @@ export function taskStudy(code) {
   function startQuiz() {
     if(!planned && queue.length) { state.quiz=queue.map(id=>[id,get(id)?.n || 0]); persist(); }
   }
-  return {code,title:ACS_TASKS[code],href:"#/session/"+code,pages,next,active,done,queue,
+  return {code,title:ACS_TASKS[code],href:"/session/"+code,pages,next,active,done,queue,
     due:onlyReached(due).length,read:pages.filter(p=>p.read).length,complete,persist,startQuiz};
 }
 
@@ -64,6 +65,6 @@ export function taskPage(code,key) {
     home:study.href,next:next?.title || "Review your session",
     advance() {
       study.complete(key);
-      location.hash=next?.href || study.href;
+      navigate(next?.href || study.href);
     }};
 }

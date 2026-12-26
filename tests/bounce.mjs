@@ -99,7 +99,7 @@ await diagramTest(async({p,open,press,fit})=>{
   await press(play);
   await p.waitForFunction(()=>document.querySelector(".bounce-play button").textContent==="Replay");
   await check("nose",100);
-  await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/teach/fl4/dec/2");
+  await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/teach/fl4/dec/2");
   await p.locator(".bounce").waitFor();
   await press(buttons.nth(3));
   await press(modesUI.last());

@@ -8,12 +8,12 @@ await diagramTest(async({open,p,width,press})=>{
   const queue=["gl1-16","gl1x-60","gl1-22"];
   const state=()=>p.evaluate(async()=>{
     const v=document.querySelector('meta[name=build]').content;
-    const s=(await import("./js/core/store.js?v="+v)).S();
+    const s=(await import("/js/core/store.js?v="+v)).S();
     return JSON.stringify([s.items,s.blind,s.lessons]);
   });
   await p.evaluate(async queue=>{
     const v=document.querySelector('meta[name=build]').content;
-    const {session}=await import("./js/views/quiz.js?v="+v);
+    const {session}=await import("/js/views/quiz.js?v="+v);
     const sec=document.querySelector(".reader .sec");
     const root=document.createElement("div");
     root.className="quiz-in-lesson";
@@ -23,7 +23,7 @@ await diagramTest(async({open,p,width,press})=>{
   const grade=async (correct,id,index)=>{
     const n=await p.evaluate(async({id,correct})=>{
       const v=document.querySelector('meta[name=build]').content;
-      const q=(await import("./data/index.js?v="+v)).QUESTIONS[id];
+      const q=(await import("/data/index.js?v="+v)).QUESTIONS[id];
       return [...document.querySelectorAll(".choice")].findIndex(b=>(b.lastChild.textContent===q.c[q.a])===correct);
     },{id,correct});
     assert.ok(n>=0);

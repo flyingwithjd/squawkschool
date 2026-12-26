@@ -5,7 +5,7 @@ import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { SKILLS, APPLICATIONS } from "../data/skills.js";
 const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const shots = process.env.SHOTS;
 if (shots) mkdirSync(shots,{recursive:true});
 const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
@@ -21,13 +21,13 @@ try {
     page.on("console",m=>{if (m.type()==="error" && /viz failed/i.test(m.text())) errors.push(m.text());});
     await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
     const visit = async (path, selector) => {
-      await page.goto(base+"#/"+path);
+      await page.goto(base+"/"+path);
       await page.locator(selector).first().waitFor({ state:"visible" });
     };
     const click = (label, container="main") => page.locator(container).getByRole("button",{name:new RegExp("^"+label+"(?:\\s*→)?$","i")}).click();
     const state = () => page.evaluate(async()=>{
       const build = document.querySelector('meta[name="build"]').content;
-      const store = await import("./js/core/store.js?v="+build);
+      const store = await import("/js/core/store.js?v="+build);
       return store.S();
     });
     const check = async (name, target) => {
@@ -122,7 +122,7 @@ try {
     await page.reload();
     await field.waitFor();
     assert.equal(await field.inputValue(),question);
-    const observation = page.locator('main a[href="#/lesson/gl1/build/example/2"]');
+    const observation = page.locator('main a[href="/lesson/gl1/build/example/2"]');
     assert.ok(await observation.isVisible());
     await check("notes",".debrief");
     await click("Remove",".saved-example");
@@ -131,7 +131,7 @@ try {
     assert.equal(Object.keys((await state()).fieldwork).length,1);
     const saved = await page.evaluate(async()=>{
       const v = document.querySelector('meta[name="build"]').content;
-      const store = await import("./js/core/store.js?v="+v);
+      const store = await import("/js/core/store.js?v="+v);
       const data = store.exportJSON();
       store.reset();
       const empty = !store.S().fieldwork && !store.S().questionsForCFI;
@@ -155,28 +155,33 @@ try {
     await visit("guide","#study-skill");
     for (const s of SKILLS) {
       await page.selectOption("#study-skill",s.id);
-      const links = await page.locator("#skill-steps li a[href^='#/lesson/']").evaluateAll(a=>a.map(el=>el.hash));
-      assert.equal(await page.locator(".skill-application").getAttribute("href"),"#/"+APPLICATIONS[s.id][0]);
-      assert.deepEqual(links,s.steps.map(([key])=>"#/lesson/"+key));
+      const links = await page.locator("#skill-steps li a[href^='/lesson/']").evaluateAll(a=>a.map(el=>el.pathname));
+      assert.equal(await page.locator(".skill-application").getAttribute("href"),"/"+APPLICATIONS[s.id][0]);
+      assert.deepEqual(links,s.steps.map(([key])=>"/lesson/"+key));
     }
     await page.selectOption("#study-skill","systems");
     await check("guide","#skill-steps");
-    await page.locator('#skill-steps a[href="#/guide/systems/practice"]').click();
+    await page.locator('#skill-steps a[href="/guide/systems/practice"]').click();
     await page.locator(".choice").first().waitFor();
     await page.locator(".choice").first().click();
     await page.locator(".conf .chip").first().click();
     const lesson = await page.evaluate(async()=>{
       const v = document.querySelector('meta[name="build"]').content;
-      const store = await import("./js/core/store.js?v="+v);
-      const data = await import("./data/index.js?v="+v);
+      const store = await import("/js/core/store.js?v="+v);
+      const data = await import("/data/index.js?v="+v);
       return Object.keys(store.S().items).map(id=>data.secKey(data.QUESTIONS[id]));
     });
     assert.deepEqual(lesson,["gl1/axes"]);
-    await visit("oral",'main h1');
-    await page.waitForURL(url=>url.hash==="#/acs");
+    await visit("acs",'main h1');
+    await page.waitForURL(url=>url.pathname==="/acs/");
     const find = page.locator(".acs-lookup input");
+    await find.fill("pa.i.g.k1F");
+    await page.waitForURL(base+"/acs/PA.I.G.K1f/");
     await find.fill("pa.i.g.k1F, PA.I.B.K1b PA.I.G.K1f");
     assert.equal(await page.locator(".acs-hit").count(),2);
+    const resultURL = new URL(page.url());
+    assert.equal(resultURL.pathname,"/acs/");
+    assert.equal(resultURL.searchParams.get("q"),"PA.I.G.K1f,PA.I.B.K1b");
     await check("acs",".acs-hit");
     await page.locator(".acs-hit").first().locator("a").first().click();
     await page.locator(".electric-summary").waitFor();
@@ -225,8 +230,8 @@ try {
     // Choose a real distractor without changing the draw or the grading.
     const {wrong,key} = await page.evaluate(async()=>{
       const v = document.querySelector('meta[name="build"]').content;
-      const { QUESTIONS, secKey } = await import("./data/index.js?v="+v);
-      const { rich } = await import("./js/core/rich.js?v="+v);
+      const { QUESTIONS, secKey } = await import("/data/index.js?v="+v);
+      const { rich } = await import("/js/core/rich.js?v="+v);
       const raw = html => {
         const el = document.createElement("span");
         el.innerHTML = rich(html);
@@ -245,11 +250,11 @@ try {
     assert.match(await page.locator(".verdict").innerText(),/59 unanswered/);
     await page.locator("details.missed").first().locator("summary").first().click();
     await page.locator("details.exam-question > summary").first().click();
-    assert.equal(await page.locator("details.exam-question .revisit-page").first().getAttribute("href"),"#/lesson/"+key);
+    assert.equal(await page.locator("details.exam-question .revisit-page").first().getAttribute("href"),"/lesson/"+key);
     assert.equal((await state()).sims[0].missed.length,1);
     await check("miss",".exam-question");
     await visit("notebook",".debrief");
-    assert.equal(await page.locator('main a[href="#/lesson/'+key+'"]').count(),1);
+    assert.equal(await page.locator('main a[href="/lesson/'+key+'"]').count(),1);
     await visit("ktest","#kt-last");
     assert.equal(await page.locator("#kt-last .kt-hist").count(),0);
     await click("Begin the test");

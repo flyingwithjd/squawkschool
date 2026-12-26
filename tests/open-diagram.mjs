@@ -2,12 +2,12 @@
 // preserve search history, the current student’s work and keyboard access.
 import assert from "node:assert/strict";
 import { diagramTest } from "./viz-driver.mjs";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press,fit,width})=>{
   const requested=[];
   p.on("request",r=>requested.push(new URL(r.url()).pathname));
   await p.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async link=>{window.copied=link}}}));
-  await p.goto(base+"#/course");
+  await p.goto(base+"/course");
   const input=p.locator("#cq"),results=p.locator("#clist");
   await input.waitFor();
   const index=()=>requested.filter(url=>url.endsWith("/teaching-index.js"));
@@ -20,7 +20,7 @@ await diagramTest(async({p,press,fit,width})=>{
     ["loose rivet","gl1/build/3",/rivet/],
     ["Keel effect","gl3/stab/2",/keel|roll|wind|slip|wing/i]
   ]) {
-    const link="#/teach/"+key;
+    const link="/teach/"+key;
     await input.fill(query);
     const result=results.locator('a[href="'+link+'"]');
     await result.waitFor();
@@ -47,7 +47,7 @@ await diagramTest(async({p,press,fit,width})=>{
     await p.route("**/teaching-index.js*",route=>route.abort());
     await p.reload();
     await input.fill("hangar door");
-    await results.locator('a[href="#/lesson/gl1/build"]').waitFor();
-    assert.equal(await results.locator('a[href^="#/teach/"]').count(),0);
+    await results.locator('a[href="/lesson/gl1/build"]').waitFor();
+    assert.equal(await results.locator('a[href^="/teach/"]').count(),0);
   }
 });

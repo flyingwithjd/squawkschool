@@ -62,7 +62,7 @@ await diagramTest(async ({p,open,press,fit,width})=>{
     assert.equal(await dialog.locator("h2").innerText(),await row.innerText());
     assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),width);
     assert.equal(await drawing.locator(".expt-toggle").count(),0);
-    assert.equal(await dialog.locator('a[href^="#/"]').count(),0);
+    assert.equal(await dialog.locator('a[href^="/"]').count(),0);
     assert.equal(await dialog.locator(".related-actions button").innerText(),"Back to lesson");
     if(index===0) {
       const range=drawing.locator("input[type=range]").first();
@@ -95,7 +95,7 @@ await diagramTest(async ({p,open,press,fit,width})=>{
   await press(extras.locator("summary").first());
   await press(p.locator(".secnav .pg.next"));
   await p.locator('[data-reading-page="gl3/load"]').waitFor({state:"detached"});
-  assert.match(p.url(),/#\/lesson\/gl3\//);
+  assert.match(p.url(),/\/lesson\/gl3\//);
   // Each of these views rebuilds its explanation or source links on input.
   for (const key of ["gl14/charts", "gl2/primary", "gl1/build"]) {
     const questions = await open(key, '[data-reading-page="'+key+'"] .related-questions');
@@ -116,7 +116,7 @@ await diagramTest(async ({p,open,press,fit,width})=>{
       await press(preview.getByRole("button",{name:"1 Cabin"}));
       assert.match(await preview.innerText(),/control lock/i);
     }
-    assert.equal(await dialog.locator('a[href^="#/"], .gl').count(),0,key);
+    assert.equal(await dialog.locator('a[href^="/"], .gl').count(),0,key);
     await p.keyboard.press("Escape");
     await dialog.waitFor({state:"detached"});
     assert.equal(p.url(),url);
@@ -149,11 +149,11 @@ await diagramTest(async ({p,open,press,fit,width})=>{
   await p.keyboard.press("Escape");
   await dialog.waitFor({state:"detached"});
 
-  const base = process.env.BASE || "http://127.0.0.1:8765/";
-  await p.goto(base+"#/concepts/aoa");
-  await p.waitForURL("**#/course");
+  const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
+  await p.goto(base+"/concepts/aoa");
+  await p.waitForURL("**/course/");
   await p.locator(".course-hero").waitFor();
-  assert.equal(await p.locator('a[href^="#/concepts"]').count(),0);
+  assert.equal(await p.locator('a[href^="/concepts"]').count(),0);
   // ALL_QUESTIONS=1 exercises every pair of mounted illustrations. A
   // shared SVG filter, label or marker can silently point into the wrong one.
   if (process.env.ALL_QUESTIONS) {
@@ -170,7 +170,7 @@ await diagramTest(async ({p,open,press,fit,width})=>{
         await dialog.locator(`.page-visual:not([aria-busy]) [data-viz="${type}"] > :first-child`).first().waitFor({state:"attached"});
         const issues = await dialog.evaluate(el=>{
           const issues = [];
-          if (el.querySelector('a[href^="#/"], .gl')) issues.push("preview leaves the lesson");
+          if (el.querySelector('a[href^="/"], .gl')) issues.push("preview leaves the lesson");
           if (el.scrollWidth>el.clientWidth+1) issues.push("overflow");
           if ([...el.querySelectorAll("[hidden]")].some(n=>n.getClientRects().length))
             issues.push("inactive controls are visible");
@@ -189,7 +189,7 @@ await diagramTest(async ({p,open,press,fit,width})=>{
   // A diagram failure should keep the written answer and never ask to reload
   // the underlying lesson. Use a fresh document to force a new import.
   await p.route("**/viz/steepturn.js*",route=>route.abort());
-  await p.goto(base+"?missing=drawing#/lesson/gl3/load");
+  await p.goto(base+"/lesson/gl3/load?missing=drawing");
   await press(p.locator(".related-questions button").first());
   await dialog.locator(".page-visual .dim").waitFor();
   assert.ok(await dialog.locator(".study-body p").innerText());
@@ -200,7 +200,7 @@ await diagramTest(async ({p,open,press,fit,width})=>{
 
   // A failed optional import must leave the lesson usable.
   await p.route("**/related/cross-country.js*",route=>route.abort());
-  await p.goto(base+"?missing=questions#/lesson/gl13/asi");
+  await p.goto(base+"/lesson/gl13/asi?missing=questions");
   await p.locator('[data-reading-page="gl13/asi"] .study-ask').waitFor();
   await press(p.locator(".secnav .pg.next"));
   await p.locator('[data-reading-page="gl13/alt"]').waitFor();

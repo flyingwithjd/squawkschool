@@ -273,7 +273,7 @@ export function compileDiscussions(rows,pages,lessons,topics,normalize,practice=
           const item=letterLookup(memory,d.aid);
           if(item){
             const [, ,tab,set]=d.path.split("/");
-            figures.push({k:"Letter",href:"#/lesson/"+page+"/view/"+tab+"/"+set+"-"+item.suffix,
+            figures.push({k:"Letter",href:"/lesson/"+page+"/view/"+tab+"/"+set+"-"+item.suffix,
               t:item.title,s:doc.line,w:.12});
             rank=1.6;
           }
@@ -295,7 +295,7 @@ export function compileDiscussions(rows,pages,lessons,topics,normalize,practice=
           else if(words.length>=3 && tagged>=total*.73)rank=6.7-tagged/total;
         }
         if(rank==null)continue;
-        figures.push({k:"Diagram",href:"#/teach/"+d.path,t:d.question,s:doc.description,w:rank});
+        figures.push({k:"Diagram",href:"/teach/"+d.path,t:d.question,s:doc.description,w:rank});
         // A diagram can illustrate one part of a broader question.
         // Include its reading too, even if the student used a synonym.
         related=Math.min(related??Infinity,rank+1.6);

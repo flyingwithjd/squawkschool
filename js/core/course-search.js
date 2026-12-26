@@ -176,7 +176,7 @@ export function searchCourse(q, ids, texts = ready, target = lookupTarget(normal
     const L = LESSONS[id];
     const {title, words, sections} = headings[id];
     if (has(words)) {
-      out.push({ k:"Lesson", href:"#/lesson/"+id, t:L.title,
+      out.push({ k:"Lesson", href:"/lesson/"+id, t:L.title,
         s:L.code+" · Stage "+(L.stage || 1)+(L.short ? " · "+L.short : ""), w:title === query ? 1 : has(title) ? 3 : 6 });
     }
     sections.forEach(({page,title,heading,words,line}) => {
@@ -194,7 +194,7 @@ export function searchCourse(q, ids, texts = ready, target = lookupTarget(normal
       else if (related == null) return;
       if(related!=null) w=Math.min(w??Infinity,related);
       const s = intended === 0 && target.preview ? target.preview : intended >= 0 || meta || w===related ? line : L.code+" · "+excerpt(body.raw,tokens);
-      out.push({ k:"Page", href:"#/lesson/"+page, t:title, s, w });
+      out.push({ k:"Page", href:"/lesson/"+page, t:title, s, w });
     });
   }
   for (const {key, entry, name, also, summary, words} of definitions) {
@@ -212,7 +212,7 @@ export function searchCourse(q, ids, texts = ready, target = lookupTarget(normal
     const known=new Map(out.map(r=>[r.href,r]));
     nearby.sort((a,b)=>b.score-a.score);
     for(const {page,title,line,score} of nearby.slice(0,5)){
-      const href="#/lesson/"+page;
+      const href="/lesson/"+page;
       const relative=score/nearby[0].score;
       if(relative<.5)break;
       const w=2.25+5*(1-relative);

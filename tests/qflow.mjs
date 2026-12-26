@@ -3,7 +3,7 @@
 // in a later lesson's session, and the Now page Blind spots card.  Usage: node tests/qflow.mjs [SHOTDIR]
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://127.0.0.1:8765/"; const shot = process.argv[2];
+const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin; const shot = process.argv[2];
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const fails = []; const ok = (c, m) => { if (!c) fails.push(m); else console.log("  ok", m); };
 const ctx = await b.newContext({ viewport: { width: 744, height: 1133 }, hasTouch: true }); const pg = await ctx.newPage();
@@ -24,17 +24,17 @@ const nextQ = async () => { const nx = pg.locator(".verdict button", { hasText: 
 const state = () => pg.evaluate(() => JSON.parse(localStorage.getItem("ppg.v1") || "null"));
 
 // Only pages the learner has opened are asked: read a lesson through to its Wrap-up first.
-const readAll = async (lid) => { await pg.goto(BASE + "#/lesson/" + lid + "/0"); await pg.waitForTimeout(700);
-  for (let i=0; i<60 && !pg.url().endsWith("/wrap"); i++) {
+const readAll = async (lid) => { await pg.goto(BASE + "/lesson/" + lid + "/0"); await pg.waitForTimeout(700);
+  for (let i=0; i<60 && !pg.url().endsWith("/wrap/"); i++) {
     const step = pg.locator(".secnav .pg.next, .cp-btns .skip-now");
     await step.first().click();
     await pg.waitForTimeout(150);
   }
-  if (!pg.url().endsWith("/wrap")) throw new Error("Lesson did not reach its wrap up");
+  if (!pg.url().endsWith("/wrap/")) throw new Error("Lesson did not reach its wrap up");
 };
 await readAll("gl2");
 // ---- 1. a GL2 session: miss the first 3 (Certain), answer the rest right
-await pg.goto(BASE + "#/practice/gl2"); await pg.waitForSelector(".qtext"); await pg.waitForTimeout(400);
+await pg.goto(BASE + "/practice/gl2"); await pg.waitForSelector(".qtext"); await pg.waitForTimeout(400);
 const asked = []; const counters = []; let k = 0; const t0 = Date.now();
 while (await pg.locator(".qtext").count()) { const c = await answer(k < 3); if (!c) break; asked.push(c.id); counters.push(c.counter); if (k === 0 && shot) { await pg.waitForTimeout(800); } if (k === 0 && shot) await pg.screenshot({ path: shot + "/qf_01_miss_verdict.png" });
   k++; if (!(await nextQ())) break; if (k > 40) break; }
@@ -62,7 +62,7 @@ ok(more.length === 10 && more.every((id) => !asked.includes(id)), "Keep going br
 s = await state(); ok(more.every((id) => s.items[id].rw === 0), "Fairly sure answers earn no readiness");
 
 // ---- 3. All N questions path remembers its place
-await pg.goto(BASE + "#/lesson/gl2/wrap");
+await pg.goto(BASE + "/lesson/gl2/wrap");
 await pg.locator(".kc-detail > summary").click();
 const allBtn = pg.locator("button", { hasText: /^All \d+ in order$/ }); ok(await allBtn.count() === 1, "lesson Wrap-up offers All N questions");
 const N = +(await allBtn.textContent()).match(/\d+/)[0]; await allBtn.click(); await pg.waitForSelector(".qtext");
@@ -73,9 +73,9 @@ ok(ordered.every(id => ![...asked, ...more].includes(id)), "All skips every wait
 const nextId = (await cur()).id;
 c2 = await cur(); ok(c2.counter === `Answered 4 / ${N}`, "All path advances: " + c2.counter);
 if (shot) { await pg.waitForTimeout(500); await pg.screenshot({ path: shot + "/qf_03_all_path.png" }); }
-await pg.goto(BASE + "#/course");
+await pg.goto(BASE + "/course");
 await pg.waitForSelector("#cq");
-await pg.goto(BASE + "#/lesson/gl2/wrap"); await pg.waitForSelector(".cp-btns");
+await pg.goto(BASE + "/lesson/gl2/wrap"); await pg.waitForSelector(".cp-btns");
 await pg.locator(".kc-detail > summary").click();
 const resume = pg.locator("button", { hasText: `All ${N - 4} in order` }); ok(await resume.count() === 1, "All counts only available questions");
 await resume.click(); await pg.waitForSelector(".qtext"); c2 = await cur();
@@ -84,13 +84,13 @@ ok(!(await pg.locator(".secnav").count()), "no lesson pager under a running sess
 
 // ---- 4. 12 hours later: blind spots come back inside a later lesson's session, with the badge, and on the Now page
 // edit storage from a same-origin page without the app, so the running app cannot write its in-memory state back over it
-await pg.goto(BASE + "robots.txt"); await pg.evaluate((ids) => { const s = JSON.parse(localStorage.getItem("ppg.v1")); for (const id of ids) s.items[id].due = Date.now() - 1000; localStorage.setItem("ppg.v1", JSON.stringify(s)); }, missed);
-await pg.goto(BASE + "#/"); await pg.waitForTimeout(1000);
+await pg.goto(BASE + "/robots.txt"); await pg.evaluate((ids) => { const s = JSON.parse(localStorage.getItem("ppg.v1")); for (const id of ids) s.items[id].due = Date.now() - 1000; localStorage.setItem("ppg.v1", JSON.stringify(s)); }, missed);
+await pg.goto(BASE + "/"); await pg.waitForTimeout(1000);
 const card = await pg.evaluate(() => { const c = document.getElementById("blind-card"); const ns = document.getElementById("next-step"); return c ? { txt: c.innerText, num: c.querySelector(".num").textContent, after: !!ns && !!(ns.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING), nsPri: !!ns.querySelector(".btn.pri") } : null; });
 ok(card && /Review blind spots/i.test(card.txt) && /^3/.test(card.num) && card.after && card.nsPri, "Now page: one primary next step, then the Review blind spots card: " + (card && card.txt.replace(/\s+/g, " ")));
 ok(!(await pg.evaluate(() => /within minutes/.test(document.body.innerText))), "no 'within minutes' text on the Now page");
 if (shot) { await pg.waitForTimeout(500); await pg.screenshot({ path: shot + "/qf_04_now_blind_card.png" }); }
-await readAll("gl3"); await pg.goto(BASE + "#/practice/gl3"); await pg.waitForSelector(".qtext"); await pg.waitForTimeout(300);
+await readAll("gl3"); await pg.goto(BASE + "/practice/gl3"); await pg.waitForSelector(".qtext"); await pg.waitForTimeout(300);
 const seen3 = []; let badgeShot = false;
 while (await pg.locator(".qtext").count()) { const c = await cur(); if (!c) break; seen3.push(c);
   if (c.badge && !badgeShot && shot) { await pg.waitForTimeout(500); await pg.screenshot({ path: shot + "/qf_05_blind_badge.png" }); badgeShot = true; }
@@ -103,7 +103,7 @@ const badgeTxt = await pg.evaluate(() => [...document.querySelectorAll(".blind-t
 s = await state(); ok(missed.every((id) => s.blind[id].k === 0 || s.blind[id].k === 1), "a same-day correct answer does not clear a blind spot early");
 ok(missed.every((id) => !s.blind[id].done), "blind spots stay open after one correct answer");
 // ---- 5. Review page leads with ready blind spots; a readiness % is shown on the lesson
-await pg.goto(BASE + "#/lesson/gl2"); await pg.waitForTimeout(900);
+await pg.goto(BASE + "/lesson/gl2"); await pg.waitForTimeout(900);
 const hero = await pg.evaluate(() => (document.querySelector("#lready") || document.querySelector(".hero .pct")).textContent); ok(/readiness \d+%/.test(hero), "lesson shows a readiness %: " + hero);
 if (shot) await pg.screenshot({ path: shot + "/qf_06_lesson_readiness.png" });
 ok(!errs.length, "no page errors " + errs.join(" | "));

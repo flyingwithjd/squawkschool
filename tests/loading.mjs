@@ -96,7 +96,7 @@ if (process.env.BROWSER) {
       const errors=[];
       p.setDefaultTimeout(8000);p.on("pageerror",e=>errors.push(e.message));
       await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-      await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/gl5/calc");
+      await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/lesson/gl5/calc");
       const panel=p.locator(".viz.wb-lab");
       const press=selector=>touch?panel.locator(selector).tap():panel.locator(selector).click();
       await panel.waitFor();await p.evaluate(()=>document.fonts.ready);
@@ -161,7 +161,7 @@ if (process.env.BROWSER) {
         return issues.slice(0,8);
       });
       assert.deepEqual(issues,[],"width "+width+" "+JSON.stringify(issues));
-      await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/gl5/wbgraph");
+      await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/lesson/gl5/wbgraph");
       const flow=p.locator(".viz.wbg");
       await flow.locator(".wb-trace b").waitFor();
       assert.equal(await flow.locator(".wb-trace b").innerText(),"11.52");

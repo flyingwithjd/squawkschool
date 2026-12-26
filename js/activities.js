@@ -37,14 +37,14 @@
   const onLanding=host.dataset.current==='landing'
   if(onLanding)landing.setAttribute('aria-current','page')
   row(radio,'Radio Trainer','Practice calls with ATC and traffic')
-  const checklist=row('#/procedures','Checklists','Practice each phase of flight',checks)
+  const checklist=row('/procedures','Checklists','Practice each phase of flight',checks)
   flight.autofocus=true
   document.body.append(sheet)
   function current(){
-    const procedures=!radio.id && /^#\/procedures(?:\/|$)/.test(location.hash)
+    const procedures=!radio.id && /^\/procedures(?:\/|$)/.test(location.pathname)
     if(procedures)checklist.setAttribute('aria-current','page')
     else checklist.removeAttribute('aria-current')
-    trigger.classList.toggle('active',onLanding || !!radio.id || procedures || /^#\/flight(?:\/|$)/.test(location.hash))
+    trigger.classList.toggle('active',onLanding || !!radio.id || procedures || /^\/flight(?:\/|$)/.test(location.pathname))
   }
   function place(){
     const r=trigger.getBoundingClientRect()
@@ -62,7 +62,7 @@
   })
   sheet.addEventListener('close',()=>trigger.setAttribute('aria-expanded','false'))
   sheet.addEventListener('keydown',event=>event.stopPropagation())
-  addEventListener('hashchange',()=>{sheet.close();current()})
+  addEventListener('sqs:route',()=>{sheet.close();current()})
   addEventListener('resize',()=>{if(sheet.open)place()})
   addEventListener('pagehide',()=>sheet.close())
   current()

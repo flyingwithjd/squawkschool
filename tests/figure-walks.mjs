@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { FIGS } from "../data/figures.js";
 import { FIGURE_GUIDES } from "../data/figure-guides.js";
 const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const shots = process.env.SHOTS;
 if (shots) mkdirSync(shots,{recursive:true});
 const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
@@ -22,8 +22,8 @@ try {
     page.on("pageerror",err=>errors.push(err.message));
     await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
     const visit = async route => {
-      await page.goto(base+"#/"+route);
-      await page.waitForFunction(p => location.hash === "#/"+p,route);
+      await page.goto(base+"/"+route);
+      await page.waitForFunction(p => location.pathname === "/"+p+"/",route);
     };
     const check = async () => assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),true,"horizontal overflow "+page.url());
     await visit("figures");
@@ -81,7 +81,7 @@ try {
     await page.keyboard.press("Escape");
     await dialog.waitFor({state:"detached"});
     assert.equal(await fromPage.evaluate(b=>b===document.activeElement),true);
-    await page.locator('.figlink[href="#/figures/32"]').click();
+    await page.locator('.figlink[href="/figures/32"]').click();
     // A figure link is a reference. Finish the source page to unlock its questions.
     await page.locator(".figure-start a").waitFor();
     assert.equal(await page.locator(".figure-start button").count(),0);

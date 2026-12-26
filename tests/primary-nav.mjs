@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,width,touch,press})=>{
   const tabCenters=new Map();
   async function fits() {
@@ -18,7 +18,7 @@ await diagramTest(async({p,width,touch,press})=>{
       const back=document.querySelector("#page-back");
       if(!mark.width||!mark.height||mark.left<0||mark.right>brand.right)issues.push("missing logo");
       if(back){
-        const home=location.hash==="#/"||!location.hash;
+        const home=location.pathname==="/";
         const box=rect(back);
         if(home===!!box.width)issues.push("incorrect Back visibility");
         if(!home&&(box.left<brand.right||box.right>(mobile?rect(document.querySelector("#activities")).left:outer.left)))issues.push("Back collision");
@@ -56,7 +56,7 @@ await diagramTest(async({p,width,touch,press})=>{
     }
     assert.deepEqual(result.issues,[],`${result.width} ${p.url()} ${result.issues.join(", ")}`);
   }
-  await p.goto(base+"#/course");
+  await p.goto(base+"/course");
   await p.locator('#nav [data-nav=course][aria-current=page]').waitFor();
   const sizes=width===320?
     [320,339,340,341,350,365,366,379,380,390,409,420,428,429,448,449,468,469,600,760]:

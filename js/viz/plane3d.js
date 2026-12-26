@@ -163,7 +163,7 @@ export async function mount(host, opts = {}) {
     if (!opts.ramp) {
       const inside=document.createElement("a");
       inside.className="flight-link";
-      inside.href="#/flight/cockpit";
+      inside.href="/flight/cockpit";
       inside.textContent="Explore the cockpit →";
       host.append(inside);
     }
@@ -228,5 +228,5 @@ export async function mount(host, opts = {}) {
     if (clues && draft.inspected) F.explainEl.querySelector("details")?.setAttribute("open","");
   }
   if (draft.turn != null) S.viewCtl?.set(draft.turn,true);
-  return { destroy() { Object.assign(draft,{cur,turn:S.viewTurn(),inspected:!!F.explainEl.querySelector(".inspection-detail details[open]")}); S.destroy(); F.destroy(); host.querySelector('a[href="#/flight/cockpit"]')?.remove(); } };
+  return { destroy() { Object.assign(draft,{cur,turn:S.viewTurn(),inspected:!!F.explainEl.querySelector(".inspection-detail details[open]")}); S.destroy(); F.destroy(); host.querySelector('a[href="/flight/cockpit"]')?.remove(); } };
 }

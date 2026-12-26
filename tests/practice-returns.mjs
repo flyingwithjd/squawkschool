@@ -79,8 +79,8 @@ await diagramTest(async ({p,open,press,fit})=>{
 
   await open("gl3/atmo",".switch-lesson-view");
   await leave(".switch-lesson-view");
-  // Reopen the current fragment, then exercise a second pane.
-  await p.goto(p.url());
+  // Reload the current lesson, then exercise a second pane.
+  await p.reload();
   await tap(".switch-lesson-view button:last-child");
   const hot=one("[data-viz=densalt] .slider input");
   await hot.fill("7500");

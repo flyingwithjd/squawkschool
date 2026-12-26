@@ -3,7 +3,7 @@
 // options must only apply on devices with a real pointer. Usage: node tests/opt-highlight.mjs
 import { createRequire } from "module";
 const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html"; const OUT = "/workspace/shots/opt-highlight-fix/";
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin; const OUT = "/workspace/shots/opt-highlight-fix/";
 const PI = (await import("../data/pageindex.js")).default;
 const now = Date.now(); const pages = (l) => PI.lessons[l].map((x) => x[0]);
 const st = { v: 1, created: now, notes: {}, sims: [], settings: { newPerSession: 12 }, blindInit: 1, reachInit: 1, items: {}, blind: {},
@@ -27,7 +27,7 @@ for (const [w, h, name] of [[744, 1133, "ipad"], [390, 844, "iphone"]]) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.addInitScript((s) => { localStorage.setItem("sqs.access", "1"); if (!localStorage.getItem("ppg.v1")) localStorage.setItem("ppg.v1", JSON.stringify(s)); }, st);
-  await p.goto(BASE + "#/lesson/gl1/wrap"); await p.waitForTimeout(1200);
+  await p.goto(BASE + "/lesson/gl1/wrap"); await p.waitForTimeout(1200);
   ok(await p.evaluate(() => matchMedia("(hover: none)").matches), `${name}: touch emulation reports hover: none`);
   await p.locator("main .btn.pri.arrow").first().tap(); await p.waitForTimeout(1000);
   ok(/answered 0 \/ 15/i.test(await p.locator(".qhead").innerText()), `${name}: GL1 Knowledge Check, Answered 0 / 15`);
@@ -43,7 +43,7 @@ for (const [w, h, name] of [[744, 1133, "ipad"], [390, 844, "iphone"]]) {
 { console.log("# desktop mouse");
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage();
   await p.addInitScript((s) => { localStorage.setItem("sqs.access", "1"); if (!localStorage.getItem("ppg.v1")) localStorage.setItem("ppg.v1", JSON.stringify(s)); }, st);
-  await p.goto(BASE + "#/lesson/gl1/wrap"); await p.waitForTimeout(1200);
+  await p.goto(BASE + "/lesson/gl1/wrap"); await p.waitForTimeout(1200);
   await p.locator("main .btn.pri.arrow").first().click(); await p.waitForTimeout(1000);
   const under = await look(p); console.log("  note desktop: option under the mouse after clicking Start ->", under.map((x, k) => x.includes("0.38") ? "ABCD"[k] : "").join("") || "none", "(mouse stays put, so it hovers whatever is now there)");
   await p.mouse.move(2, 450); await p.waitForTimeout(450); const base = await look(p); ok(new Set(base).size === 1, "desktop: mouse moved away, all 4 options identical"); await p.locator(".choice").nth(2).hover(); await p.waitForTimeout(450);

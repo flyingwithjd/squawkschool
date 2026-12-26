@@ -65,7 +65,7 @@ if (process.env.BROWSER) {
     executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
     args:["--enable-unsafe-swiftshader"]
   });
-  const root = process.env.BASE || "http://127.0.0.1:8765/";
+  const root = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
   const errors = [];
   try {
     for (const [width,height] of [[320,640],[390,844],[768,1024],[1366,880]]) {
@@ -74,7 +74,7 @@ if (process.env.BROWSER) {
       await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
       page.on("pageerror",e=>errors.push(e.message));
       const act = locator => width<1000 ? locator.tap() : locator.click();
-      await page.goto(root+"#/lesson/gl4/entry");
+      await page.goto(root+"/lesson/gl4/entry");
       const stage = page.locator(".pt3 .stage");
       const fit = async () => {
         await stage.evaluate(e=>{ e.scrollIntoView({block:"center"}); });
@@ -148,7 +148,7 @@ if (process.env.BROWSER) {
       // Capture the first displayed camera, before a later frame or
       // resizing could conceal a clipped label on compact screens.
       const overflow=await page.evaluate(async()=>{
-        location.hash="#/lesson/gl4/legs";
+        await import("/js/core/route.js").then(({navigate})=>navigate("/lesson/gl4/legs"));
         const frames=[];
         for(let i=0;i<120&&frames.length<6;i++){
           await new Promise(requestAnimationFrame);
@@ -189,7 +189,7 @@ if (process.env.BROWSER) {
       await act(play);
       assert.equal(await page.locator(".path-legs .on").innerText(),"Follow");
       assert.equal(await page.locator("button.pt3-tag[aria-pressed=true]").count(),0);
-      await page.goto(root+"#/lesson/gl5/cruise");
+      await page.goto(root+"/lesson/gl5/cruise");
       const demo = page.locator(".curve-demo");
       for(const [n, text] of [[0,"Behind"],[1,"Least power"],[2,"Least drag"]]) {
         await act(demo.locator("button").nth(n));

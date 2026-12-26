@@ -1,3 +1,4 @@
+import { replacePath } from "../core/route.js?v=0307e35d86";
 import { labNav } from "./lab-nav.js?v=0307e35d86";
 import { S, save } from "../core/store.js?v=0307e35d86";
 import { flightModes, newLabFlight, resumeCircuit, validCircuit, circuitStops } from "../core/circuit.js?v=0307e35d86";
@@ -55,7 +56,7 @@ function reference(plan, step, token) {
     case "walk":
     case "secure":
       return card("Cessna 172S", step.panel === "walk" ? "Preflight" : "On the ramp", `
-        <img src="assets/skyhawk-side.png" width="1260" height="420" alt=""><p>${step.context || "Engine off. The airplane will stay on the ramp overnight."}</p>`);
+        <img src="/assets/skyhawk-side.png" width="1260" height="420" alt=""><p>${step.context || "Engine off. The airplane will stay on the ramp overnight."}</p>`);
     case "exit":
       return card("Alfa", "Exiting the runway", `
         <svg viewBox="0 0 480 304" role="img" aria-label="Moving away from the runway. The tail is ${plan.clear?"past":"still short of"} the last solid line.">
@@ -66,7 +67,7 @@ function reference(plan, step, token) {
           <path d="M0 244H480V304H0Z" fill="#314156"/>
           <path d="M0 250H480" stroke="#acbdd2" stroke-width="3"/>
           <text x="240" y="284" fill="#e2eefa" font-size="20" text-anchor="middle">RUNWAY</text>
-          <image href="assets/skyhawk-overhead.png" x="120" y="${plan.clear?7:80}" width="240" height="168"/>
+          <image href="/assets/skyhawk-overhead.png" x="120" y="${plan.clear?7:80}" width="240" height="168"/>
         </svg><p>${step.context}</p>`);
     default:
       return circuitMap(plan,step.stop,step.traffic);
@@ -106,14 +107,14 @@ export function flightLab(main, jump) {
     S().lab = lab;
     save(true);
     const {phase:i, answers, runway, seed} = lab, {steps} = plan;
-    history.replaceState({...history.state, labVisit:{seed,runway,phase:i}}, "", "#/flight");
+    replacePath("/flight", {...history.state, labVisit:{seed,runway,phase:i}});
     const correct = n => answers[n] === steps[n].correct;
     const step = steps[i];
     const mode = lab.v===3 ? lab.mode : "classic";
     const selected = flightModes.find(([id])=>id===mode)[1];
     const title = labNav("local") + `<header class="lab-header">
       <div><span class="label">Squawk Field · Non-towered</span></div>
-      <div><a class="btn ck-entry" href="#/flight/cockpit">Cockpit ↗</a>
+      <div><a class="btn ck-entry" href="/flight/cockpit">Cockpit ↗</a>
         <label class="lab-mode">Situation <select id="lab-mode">${flightModes.map(([id,label])=>
           `<option value="${id}" ${mode===id?"selected":""}>${label}</option>`).join("")}</select></label>
         <label class="lab-runway"><span>Runway</span> <select id="lab-runway" aria-label="Runway">${Array.from({length:36},(_,n)=>`<option ${runway===n+1?"selected":""}>${n+1}</option>`).join("")}</select></label>
@@ -139,9 +140,9 @@ export function flightLab(main, jump) {
         </section>`;
       find("#lab-again").onclick = () => reset();
     } else {
-      const practice = step.radio ? `<a class="flight-link" href="./radio/?flight=radio-${step.radio}&amp;lab=${runway}&amp;dir=${plan.wind||360}&amp;kt=${plan.kt}">Practice the radio call →</a>` :
-        step.stop===2 ? `<a class="flight-link" href="#/procedures/runup">Practice the full run-up →</a>` :
-        step.checklist ? `<a class="flight-link" href="#/procedures/${step.checklist[0]}">${step.checklist[1]} checklist →</a>` : "";
+      const practice = step.radio ? `<a class="flight-link" href="/radio/?flight=radio-${step.radio}&amp;lab=${runway}&amp;dir=${plan.wind||360}&amp;kt=${plan.kt}">Practice the radio call →</a>` :
+        step.stop===2 ? `<a class="flight-link" href="/procedures/runup">Practice the full run-up →</a>` :
+        step.checklist ? `<a class="flight-link" href="/procedures/${step.checklist[0]}">${step.checklist[1]} checklist →</a>` : "";
       const instruments = mode==="classic" && step.stop===2 ? `<div class="lab-rpm">${plan.rpm.map((rpm,n)=>`<div><span>${["Both","Right","Left"][n]} · RPM</span><strong>${rpm}</strong></div>`).join("")}</div>` : "";
       const sign = step.sign ? `<div class="lab-signs">${step.sign.map(([kind,text])=>
         `<span role="img" class="${kind}" aria-label="${({location:"Yellow on black",hold:"White on red",distance:"White on black","no-entry":"Red sign with a white circled horizontal bar"})[kind]} ${text}">${text}</span>`).join("")}</div>` : "";
@@ -163,7 +164,7 @@ export function flightLab(main, jump) {
           </div>
         </div>
       </section>
-      <div class="lab-links"><a class="flight-link" href="#/lesson/${step.lessonId}">Lesson · ${step.lesson} →</a>${practice}</div>
+      <div class="lab-links"><a class="flight-link" href="/lesson/${step.lessonId}">Lesson · ${step.lesson} →</a>${practice}</div>
       <details class="lab-practice"><summary>${step.practice}</summary><div id="lab-model" class="page-visual"></div></details>
       <footer class="lab-foot">Fictional field · Decisions save on this device. Use your aircraft’s checklist and instructor for flight training.
         ${step.source?`<a target="_blank" rel="noopener" href="${step.source[1]}">${step.source[0]} ↗</a>`:""}

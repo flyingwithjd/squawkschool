@@ -1,12 +1,12 @@
 // Hold-markings visual: zoom to focus, one selection at a time, header never overlaps the picture, phone fit.
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html"; let bad = 0;
+const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin; let bad = 0;
 const ok = (c, m) => { console.log(c ? "   ok  " : "  FAIL ", m); if (!c) bad++; };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"), args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
 for (const [W, H] of [[390, 844], [744, 1133], [1280, 800]]) {
   const p = await (await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: W < 800 })).newPage(); const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
-  await p.addInitScript(() => localStorage.setItem("sqs.access", "1")); await p.goto(BASE + "#/lesson/ap3/0"); await p.waitForSelector(".viz.hm"); await p.waitForTimeout(800);
+  await p.addInitScript(() => localStorage.setItem("sqs.access", "1")); await p.goto(BASE + "/lesson/ap3/0"); await p.waitForSelector(".viz.hm"); await p.waitForTimeout(800);
   const st = () => p.evaluate(() => { const v = document.querySelector(".viz.hm"), vb = v.querySelector("svg.full").viewBox.baseVal;
     return { w: Math.round(vb.width), chipOn: v.querySelectorAll(".chip.on").length, walkOn: v.querySelectorAll(".walk.on").length, hl: v.querySelectorAll("svg.full g.hl").length, back: v.querySelector(".zoom-back").classList.contains("show") }; });
   const tag = `${W}x${H}`; let s = await st();

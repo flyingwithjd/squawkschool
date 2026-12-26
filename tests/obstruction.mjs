@@ -2,7 +2,7 @@
 // another pilot's lighting interval expires with and without keying the mic.
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 
 await diagramTest(async({p,open,press,fit})=>{
   await p.clock.install();
@@ -55,7 +55,7 @@ await diagramTest(async({p,open,press,fit})=>{
       await press(art.getByRole("button",{name:"Show flash"}));
     }
   }
-  await p.goto(base+"#/teach/gl15/apt");
+  await p.goto(base+"/teach/gl15/apt");
   const first=p.locator(".teaching .airport-lighting");
   await first.locator(".mic").waitFor();
   assert.equal(await level(),"0.58");

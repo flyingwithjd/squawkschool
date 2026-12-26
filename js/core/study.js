@@ -11,7 +11,7 @@ export function pageInfo(key) {
   if (!lesson) return;
   const pages = pagesOf(id), page = pages.find(p => p.id === sid);
   if (!page) return;
-  return {key, number:pages.indexOf(page)+1, code:lesson.code, title:page.title || page.label, href:"#/lesson/" + key};
+  return {key, number:pages.indexOf(page)+1, code:lesson.code, title:page.title || page.label, href:"/lesson/" + key};
 }
 export function savedPages() {
   return Object.entries(S().savedPages || {}).flatMap(([key, record]) => {
@@ -36,7 +36,7 @@ export function entryTarget(key) {
   if (key.includes("/")) return pageInfo(key);
   if (!Object.hasOwn(LESSONS,key)) return;
   const {code, title} = LESSONS[key];
-  return {key, code, title, href:"#/lesson/"+key};
+  return {key, code, title, href:"/lesson/"+key};
 }
 export function entries() {
   const plan = S().studyPlan;

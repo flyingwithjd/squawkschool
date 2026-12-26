@@ -2,18 +2,18 @@
 // recording a visit, a score or the selected setup in the reader.
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press,fit,width})=>{
   if(width>=1000)await p.setViewportSize({width,height:768});
   const requested=new Set();
   p.on("request",r=>requested.add(new URL(r.url()).pathname));
-  await p.goto(base+"#/course");
+  await p.goto(base+"/course");
   const input=p.locator("#cq"), trigger=p.locator("#clist .concept-show");
   const dialog=p.locator("dialog.concept-dialog");
   const before=await p.evaluate(()=>localStorage.getItem("ppg.v1"));
   async function pageIs(page){
-    assert.equal(await dialog.locator(".concept-foot a").first().getAttribute("href"),"#/lesson/"+page);
-    assert.equal(await dialog.locator(".concept-foot .pri").getAttribute("href"),"#/teach/"+page);
+    assert.equal(await dialog.locator(".concept-foot a").first().getAttribute("href"),"/lesson/"+page);
+    assert.equal(await dialog.locator(".concept-foot .pri").getAttribute("href"),"/teach/"+page);
     await fit(dialog);
     assert.ok(await dialog.locator(".concept-foot").evaluate(foot=>{
       const r=foot.getBoundingClientRect();
@@ -79,7 +79,7 @@ await diagramTest(async({p,press,fit,width})=>{
   assert.equal(await p.evaluate(()=>localStorage.getItem("ppg.v1")),before);
   if(width===390){
     await press(dialog.locator(".concept-foot .pri"));
-    await p.waitForURL("**/#/teach/fl8/stab");
+    await p.waitForURL("**/teach/fl8/stab/");
     await p.locator("figure.fprof").waitFor();
     await p.goBack();
     await input.waitFor();

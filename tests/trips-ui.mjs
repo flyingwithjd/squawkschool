@@ -4,8 +4,8 @@ import { mkdirSync } from "node:fs";
 import { diagramTest } from "./viz-driver.mjs";
 import { trips, loadTrip } from "../js/core/trips/catalog.js";
 const selected=trips.filter(t=>new RegExp(process.env.ONLY||".").test(t.group+" "+t.id));
-const base=process.env.BASE||"http://127.0.0.1:8765/";
-const path=base+"#/flight/trips";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
+const path=base+"/flight/trips";
 const out=process.env.SHOTS;
 if(out)mkdirSync(out,{recursive:true});
 const seed=+(process.env.SEED||0);
@@ -27,7 +27,7 @@ await diagramTest(async({p,press,fit,width})=>{
   for(const {id} of selected) {
     console.log(width,id);
     const make=await loadTrip(id);
-    await press(root.locator('a.trip-card[href="#/flight/trips/'+id+'"]'));
+    await press(root.locator('a.trip-card[href="/flight/trips/'+id+'"]'));
     const branches={};
     const plan=()=>make(seed,branches);
     const steps=plan().steps.length;

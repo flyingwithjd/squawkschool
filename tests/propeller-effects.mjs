@@ -37,7 +37,7 @@ await diagramTest(async({open,press,fit,p})=>{
   await press(goAround.locator("[data-v=slip]"));
   assert.equal(await goAround.getByRole("slider").count(),1);
   assert.match(await chart.textContent(),/Tail right/);
-  await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/teach/fl4/exec");
+  await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/teach/fl4/exec");
   const teaching=p.locator(".teaching .prop-effects");
   await teaching.waitFor();
   assert.equal(await teaching.locator("[data-v=trim]").getAttribute("aria-pressed"),"true");

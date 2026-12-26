@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {ORDER,LESSONS} from "../data/index.js";
 import {SETS} from "../js/viz/mnemo.js";
 import {diagramTest} from "./viz-driver.mjs";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const cases=[];
 for(const unit of ORDER){
   if(unit==="mn1")continue;
@@ -50,7 +50,7 @@ await diagramTest(async({p,press,fit,open})=>{
     assert.equal(await scene.count(),0,page);
     assert.notEqual(practice,current,page);
     assert.equal(await card.locator(".mn-ask").innerText(),practice,page);
-    await p.goto(base+"#/teach/"+page+(tab>1?"/"+tab:""));
+    await p.goto(base+"/teach/"+page+(tab>1?"/"+tab:""));
     const view=p.locator(".teaching .viz.mnemo");
     const clue=view.locator(".mn-cue .mn-case");
     await clue.waitFor();

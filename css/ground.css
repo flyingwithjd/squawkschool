@@ -1434,7 +1434,7 @@ button.rd-tile,button.rd-seg{cursor:pointer}
   .acs-lookup .find-groups { margin-block:20px; }
   .lesson-topics > span { flex-basis:100%; }
 }
-/* Accident-lesson library (#/accidents) */
+/* Accident-lesson library (/accidents) */
 .acc-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
 .acc-row { display: flex; flex-direction: column; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
 @media (hover: hover) and (pointer: fine) { .acc-row:hover .acc-t { text-decoration: underline; } }
@@ -1444,7 +1444,7 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .acc-chain li + li, .acc-breaks li + li { margin-top: 10px; }
 .acc-cause { margin-top: 22px; border-left: 3px solid var(--ink); padding: 4px 0 4px 16px; }
 .acc-cause p { margin: 6px 0 0; font-size: 17px; line-height: 1.55; }
-/* FAA-style knowledge test (#/ktest) */
+/* FAA-style knowledge test (/ktest) */
 .kt-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
 .kt-sum > div { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .kt-sum b { font: 800 26px/1.1 var(--sans); }
@@ -1733,7 +1733,7 @@ a.tool-row > span:first-child { min-width: 0; }
 @media (max-width: 620px) { .lpills { padding-left: calc(58px + 26px); } }
 .subrows .lpills { padding-left: calc(92px + 54px); }
 @media (max-width: 620px) { .subrows .lpills { padding-left: calc(58px + 40px); } }
-/* Study guide (#/guide) and the lesson menu's Recommended reading */
+/* Study guide (/guide) and the lesson menu's Recommended reading */
 .sg-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
 .sg-row { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
 .sg-row:last-child { border-bottom: 0; }

@@ -12,6 +12,7 @@ import { debrief, noteField } from "./notebook.js?v=0307e35d86";
 import { studyInfo } from "./studyhelp.js?v=0307e35d86";
 import { lessons as labLessons, phases } from "../core/circuit.js?v=0307e35d86";
 import { h, esc, pct, reviewTime, today } from "../core/util.js?v=0307e35d86";
+import { navigate } from "../core/route.js?v=0307e35d86";
 import { S, save, lessonState } from "../core/store.js?v=0307e35d86";
 import { LESSONS } from "../../data/catalog.js?v=0307e35d86";
 import { LESSON_INFO } from "../../data/references.js?v=0307e35d86";
@@ -357,9 +358,9 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, re
     const tasks = taskKeys(S0.kdr.codes);
     if (tasks.length) k.append(h("div", {class:"lesson-topics"},
       h("span",{class:"dim"},"Related ACS tasks"),
-      tasks.map(code=>h("a", {href:"#/acs/"+code, title:ACS_TASKS[code],
+      tasks.map(code=>h("a", {href:"/acs/"+code, title:ACS_TASKS[code],
         "aria-label":code+" · "+ACS_TASKS[code]}, code.slice(3)))));
-    if (lesson) k.append(h("a", {href:"#/guide"}, "Study guide →"));
+    if (lesson) k.append(h("a", {href:"/guide"}, "Study guide →"));
     sec.append(k);
   }
   terms(sec);
@@ -368,16 +369,16 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, re
   if (activity) extras.append(h("a", {class:"course-practice",href:activity.href},
     h("span", {class:"label"},activity.type), h("strong", {}, activity.title+"\u00a0→")));
   if (onRamp) extras.append(h("div", {class:"cockpit-trip"},
-    h("a", {class:"flight-link", href:"#/flight/cockpit"}, "Explore the cockpit →"),
+    h("a", {class:"flight-link", href:"/flight/cockpit"}, "Explore the cockpit →"),
     h("small", {}, "Optional · Your place is saved")));
   if(written.has(key)){
     const [path,title]=written.get(key);
     extras.append(h("div",{class:"cockpit-trip"},
-      h("a",{class:"flight-link",href:"#/procedures"+path},title+"\u00a0→"),
+      h("a",{class:"flight-link",href:"/procedures"+path},title+"\u00a0→"),
       h("small",{},"Optional · Your place is saved")));
   }
   const phase = labLessons.indexOf(key);
-  if (phase >= 0) extras.append(h("a", { class:"flight-link", href:"#/flight/" + phase }, "Flight Lab · " + phases[phase] + " decision →"));
+  if (phase >= 0) extras.append(h("a", { class:"flight-link", href:"/flight/" + phase }, "Flight Lab · " + phases[phase] + " decision →"));
   const fl = lesson && figLinks(lesson, S0.id);
   if (fl) extras.append(fl);
   const al = lesson && accLinks(lesson, S0.id);
@@ -417,7 +418,7 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
     const stop = saved.stops.find(s=>s?.lid===id && s.end===end);
     if (!stop) return null;
     const last = stop===saved.stops.at(-1);
-    return h("a", {class:finished ? "btn"+(last?" pri arrow":" ghost") : "session-return", href:"#/session"},
+    return h("a", {class:finished ? "btn"+(last?" pri arrow":" ghost") : "session-return", href:"/session"},
       finished && last ? "Finish with a recap" : "Today’s study session");
   }
   const ls = lessonState(id); ls.visited = Date.now(); ls.total = L.sections.length;
@@ -436,7 +437,7 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
   const terms = id === "vs1" ? () => {} : autoTerms;
   p.append(top);
   // Included units: a collapsed list on the first page and the wrap-up only, so it never pushes every page's content down.
-  let inc = null; if (L.includes) { inc = h("details", { class: "mt units-inc" }); inc.innerHTML = `<summary class="list-head mt2"><span class="label"><span class="intro">This lesson includes </span>${L.includes.length} units ▾</span><span class="label">Readiness</span></summary>${L.includes.map((u) => { const U = LESSONS[u]; const s = stats(wrapPool(u, pagesOf(u), !U.includes)); return `<a class="row" href="#/lesson/${u}"><span class="code">${U.code}</span><span><div class="t">${esc(U.title)}</div><div class="s">${esc(U.short || "")}</div></span><span><div class="meter"><i style="width:${s.readiness * 100}%"></i></div></span></a>`; }).join("")}`; }
+  let inc = null; if (L.includes) { inc = h("details", { class: "mt units-inc" }); inc.innerHTML = `<summary class="list-head mt2"><span class="label"><span class="intro">This lesson includes </span>${L.includes.length} units ▾</span><span class="label">Readiness</span></summary>${L.includes.map((u) => { const U = LESSONS[u]; const s = stats(wrapPool(u, pagesOf(u), !U.includes)); return `<a class="row" href="/lesson/${u}"><span class="code">${U.code}</span><span><div class="t">${esc(U.title)}</div><div class="s">${esc(U.short || "")}</div></span><span><div class="meter"><i style="width:${s.readiness * 100}%"></i></div></span></a>`; }).join("")}`; }
   // One progress header: thin bar, "12 / 28 | page title", and a list of every page, quick check and the wrap-up (with the readiness and references).
   const prog = progressMenu({ label: "Lesson", listLabel: "All pages", onGo: (i) => go(i) });
   const outline = lessonOutline(top, L, i => go(i));
@@ -478,7 +479,7 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
   function go(i, mode = "jump") {
     if (!steps[i]) return;
     const step = steps[i], visited = Date.now();
-    if (cur !== i && !moveLesson("#/lesson/" + id + "/" + step.key, mode, stepTitle(step), stepPage(step), visited)) return;
+    if (cur !== i && !moveLesson("/lesson/" + id + "/" + step.key, mode, stepTitle(step), stepPage(step), visited)) return;
     target = undefined;
     cur = i;
     savePosition(visited);
@@ -490,7 +491,7 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
   // can move Next out from under a tap or interrupt a new scroll gesture.
   function toTop() { window.scrollTo({top:0, left:0, behavior:"instant"}); }
   let sess = null, study;
-  const backTo = () => (location.hash = L.module ? "#/module/" + L.module : "#/course");
+  const backTo = () => navigate(L.module ? "/module/" + L.module : "/course");
   function render() { study?.destroy(); study = null; body.innerHTML = ""; sess && sess.destroy && sess.destroy(); sess = null; destroyAll();
     const s = steps[cur]; const sec = h("section", { class: "sec", tabindex:"-1" }); body.append(sec);
     p.dataset.title = stepTitle(s) + " · " + L.code;
@@ -525,7 +526,7 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
     // Following a reference, peeking at Contents or backing up is not completion.
     const pageId = s.kind === "sec" ? sections[s.si].id : null;
     const finishPage = pageId && !ls.read.includes(pageId);
-    const task = focused && pageId===secIdx && location.hash.includes("/task/") ? focused : null;
+    const task = focused && pageId===secIdx && location.pathname.includes("/task/") ? focused : null;
     const nx = task ? cell("next",finishPage ? "Finish page →" : "Continue →", task.next) : cell("next", finishPage ? "Finish page →" : last ? "Done →" : "Next →",
       last ? "Back to course" : stepTitle(steps[cur+1]));
     nx.onclick = () => {
@@ -541,7 +542,7 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
     if (!body.querySelector(".quiz")) {
       if (task) {
         const session = cell("prev","← Session · "+task.position,task.title);
-        session.onclick=()=>{location.hash=task.home;};
+        session.onclick=()=>navigate(task.home);
         nav.append(session,nx);
       } else nav.append(prev,nx);
       // Keep the onward step next to the reading. References and optional
@@ -598,7 +599,7 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
       intro.append(nextUnread(missing));
     }
     const pageList = h("details",{class:"check-pages"},h("summary",{}, "Review these pages"));
-    s.pages.forEach((sid,i)=>pageList.append(h("a",{href:`#/lesson/${id}/${sid}`},
+    s.pages.forEach((sid,i)=>pageList.append(h("a",{href:`/lesson/${id}/${sid}`},
       h("span",{class:"page-index"},String(s.from+i+1).padStart(2,"0")), titles[i],
       ls.read.includes(sid) ? h("span",{class:"read-tick","aria-label":"Read"},"✓") : null)));
     const startB = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, resume ? "Resume" : "Start");
@@ -650,14 +651,14 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
       const attrs = { class: "btn arrow" + (primary ? " pri" : " ghost"), "data-primary": primary };
       if (!complete) return h("button", { ...attrs, type: "button", onclick: () => go(unread) }, "Continue reading");
       if (nextUnit) return h("a", { ...attrs, href: readingLink(nextUnit.id), onclick: done }, "Next · " + nextUnit.title);
-      return h("a", { ...attrs, href: "#/notebook", onclick: done }, "My study notes");
+      return h("a", { ...attrs, href: "/notebook", onclick: done }, "My study notes");
     };
     const followUp = (afterCheck = false) => {
       const el = h("div", { class: "lesson-recap" });
       const revisit = sections.filter(s => ls.read.includes(s.id) && pageBlind(id, s.id));
       if (revisit.length) {
         const topics = h("details", { class: "check-pages" }, h("summary", {}, `Blind spots across this lesson · ${revisit.length} page${revisit.length === 1 ? "" : "s"}`));
-        for (const s of revisit) topics.append(h("a", { href: `#/lesson/${id}/${s.id}` }, s.title || s.label));
+        for (const s of revisit) topics.append(h("a", { href: `/lesson/${id}/${s.id}` }, s.title || s.label));
         el.append(topics);
       }
       if (L.goals) {
@@ -674,7 +675,7 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
         const box = startSession(sec);
         sess = practiceSet(box, { ids: bank, key: id, all: true, title: L.code, label: L.code, onExit: backTo, inLesson: true });
       })}, ordered));
-      if (["gl6", "fl7", "gl12", "gl18"].includes(id)) extra.append(h("a", { href: "#/sim" }, "Timed practice →"));
+      if (["gl6", "fl7", "gl12", "gl18"].includes(id)) extra.append(h("a", { href: "/sim" }, "Timed practice →"));
       const activity = practiceLink(({rc1:"rc1/call",gl10:"gl10/classes",gl4:"gl4/entry",ap3:"ap3/hold",ap7:"ap7/ctaf"})[id]);
       if (activity) extra.append(h("a", { href:activity.href }, "Practice on the radio →"));
       el.append(extra);

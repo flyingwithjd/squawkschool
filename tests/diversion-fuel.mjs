@@ -55,7 +55,7 @@ await diagramTest(async ({open,press,fit})=>{
   }
   const shelves=el.page().locator("details.scenario-shelf");
   const links=await shelves.locator("a").evaluateAll(all=>all.map(a=>a.getAttribute("href")));
-  assert.deepEqual(links.sort(),Object.keys(SCEN).map(k=>"#/lesson/"+k+"/scn").sort());
+  assert.deepEqual(links.sort(),Object.keys(SCEN).map(k=>"/lesson/"+k+"/scn").sort());
   for(const shelf of await shelves.all()){
     await press(shelf.locator("summary"));
     assert.equal(await shelf.locator("a").first().isVisible(),true);

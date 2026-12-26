@@ -12,7 +12,7 @@ await diagramTest(async ({p,press,fit})=>{
       return set.call(this,k,v);
     };
   });
-  await p.goto((process.env.BASE || "http://127.0.0.1:8765/")+"#/lesson/gl1/0");
+  await p.goto(new URL(process.env.BASE || "http://127.0.0.1:8765").origin+"/lesson/gl1/0");
   const warning=p.locator(".save-warning");
   await warning.waitFor();
   await fit(warning);

@@ -2,6 +2,7 @@ import { studyInfo } from "./studyhelp.js?v=0307e35d86";
 // "Review blind spots": one flow that rereads the exact pages behind your open blind spots, then asks only those blind
 // spots. The 12-hour rule holds: a blind spot is asked only once its wait is over; the pages can be reread any time.
 import { h, reviewTime, fmtDue } from "../core/util.js?v=0307e35d86";
+import { navigate, replacePath } from "../core/route.js?v=0307e35d86";
 import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=0307e35d86";
 import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=0307e35d86";
 import { blindList, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=0307e35d86";
@@ -43,7 +44,7 @@ export function blindLesson(host, at) {
   const pages = blindPages(true);
   if (!pages.length) {
     top.append(h("p",{}, "No blind spots right now. If you miss a question, the lesson page will appear here right away. You can try the question again after 12 hours."),
-      h("div",{class:"btns mt"},h("a",{class:"btn pri arrow",href:"#/"},"Back to home")));
+      h("div",{class:"btns mt"},h("a",{class:"btn pri arrow",href:"/"},"Back to home")));
     return;
   }
 
@@ -53,7 +54,7 @@ export function blindLesson(host, at) {
   const last = steps.length-1;
   const read = new Set();
   const ready = () => blindList({ready:true});
-  const start = at === "quiz" ? last : /^\d+$/.test(at) ? Number(at) : steps.findIndex(s => s.x?.k === at);
+  const start = at === "quiz" ? last : steps.findIndex(s => s.x?.k === at);
   let cur = Math.max(0, Math.min(last,start)), sess = null, dead = false, timer;
   const prog = progressMenu({label:"Blind spot steps",listLabel:"All steps",onGo:i => go(i)});
   const body = h("div");
@@ -62,13 +63,13 @@ export function blindLesson(host, at) {
   function go(i, begin = false) {
     if (!i && cur) {
       // Rebuild from the latest attempt, dropping any newly cleared topics.
-      location.hash = "#/blindspots";
+      navigate("/blindspots");
       return;
     }
     cur = i;
     // A page link still opens the right topic when another review comes due.
     const suffix = cur === 0 ? "" : "/" + (steps[cur].x?.k || "quiz");
-    history.replaceState(history.state,"","#/blindspots" + suffix);
+    replacePath("/blindspots" + suffix);
     render(begin);
     window.scrollTo({top:0,left:0,behavior:"instant"});
   }
@@ -120,7 +121,7 @@ export function blindLesson(host, at) {
       const page = T.sections.find(row => row.id === x.sid);
       if (!page) { sec.textContent = "This page has moved."; return; }
       sec.replaceChildren(h("p",{class:"label bl-where"},
-        h("a",{href:`#/lesson/${x.k}`},LESSONS[x.lid].code + " · Open in lesson →")));
+        h("a",{href:`/lesson/${x.k}`},LESSONS[x.lid].code + " · Open in lesson →")));
       renderPage(sec,page,undefined,x.lid);
       read.add(x.k);
     }).catch(() => {
@@ -144,7 +145,7 @@ export function blindLesson(host, at) {
     }
     const batch = seen => reviewSet({blindOnly:true,seen});
     sess = session(sec,{queue:batch(),more:batch,mode:"review",title:"Blind spots",
-      doneLabel:"Blind spot review",onExit:()=>{ location.hash="#/"; }});
+      doneLabel:"Blind spot review",onExit:()=>navigate("/")});
   }
 
   function nav(due) {
@@ -155,7 +156,7 @@ export function blindLesson(host, at) {
     }
     bar.append(cell("prev","← Previous",steps[cur-1].label,()=>go(cur-1)));
     if (cur === last || (cur === last-1 && !due.length)) {
-      bar.append(cell("next","Done →","Back to home",()=>{ location.hash="#/"; }));
+      bar.append(cell("next","Done →","Back to home",()=>navigate("/")));
     } else if (cur === last-1) {
       bar.append(cell("next","Next →",reviewLabel(due.length),()=>go(last,true)));
     } else {

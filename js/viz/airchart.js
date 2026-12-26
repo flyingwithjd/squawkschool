@@ -97,7 +97,7 @@ export function mount(host,{draft={},teaching,embedded,initial}={}){
     text.textContent=r.rule;
     source.textContent=r.src+" · Training only";
     if(link){
-      link.href="#/"+(teaching?"teach":"lesson")+"/gl10/overview/"+(teaching?"":"view/")+"1/"+key;
+      link.href="/"+(teaching?"teach":"lesson")+"/gl10/overview/"+(teaching?"":"view/")+"1/"+key;
       link.textContent="See "+r.name+" in 3D ↗";
     }
     Object.assign(draft,{key,point});

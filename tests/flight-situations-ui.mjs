@@ -5,7 +5,7 @@ import { planFlight } from "../js/core/flight-plan.js";
 
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
-const base=process.env.BASE || "http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 try {
   for (const width of [1280,320]) {
     const p=await browser.newPage({viewport:{width,height:width>600?850:568},reducedMotion:"reduce"});
@@ -14,7 +14,7 @@ try {
     p.on("console",m=>{if(m.type()==="error" && m.text().includes("viz failed")) errors.push(m.text())});
     p.setDefaultTimeout(7500);
     await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-    await p.goto(base+"#/flight");
+    await p.goto(base+"/flight");
     const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("ppg.v1")).lab);
     const select=p.locator("#lab-mode");
     assert.equal(await select.inputValue(),"shuffle");

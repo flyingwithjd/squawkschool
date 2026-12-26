@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright-core');
-const base=process.env.BASE||'http://localhost:8765/index.html';
+const base=new URL(process.env.BASE||'http://localhost:8765').origin;
 const executablePath=process.env.CHROME_PATH||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'/usr/bin/google-chrome');
 const b=await chromium.launch({executablePath,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errors=[];
@@ -11,7 +11,7 @@ try {
   const c=await b.newContext({viewport:{width:w,height:h}}),p=await c.newPage();
   await p.addInitScript(()=>localStorage.setItem('sqs.access','1'));
   p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'||m.text().includes('glossary missing')) errors.push(m.text())});
-  await p.goto(base+'#/lesson/gl1/wind'); await p.waitForSelector('.tw canvas');
+  await p.goto(base+'/lesson/gl1/wind'); await p.waitForSelector('.tw canvas');
   await p.evaluate(()=>window.scrollTo(0,document.querySelector('.tw').getBoundingClientRect().top+scrollY-70));
   await p.waitForTimeout(2100);
   const snap=()=>p.evaluate(()=>{const s=document.querySelector('.tw .stage');return {...s.__taxi(),w:s.clientWidth,h:s.clientHeight}});
@@ -81,7 +81,7 @@ try {
   await p.emulateMedia({reducedMotion:'reduce'});await p.locator('.tw .chip[data-v="tl"]').click();await p.waitForTimeout(1700);
   assert.equal((await snap()).ail,1);assert.equal((await snap()).elev,1);
   const a=await snap();await p.waitForTimeout(500);assert.equal((await snap()).frames,a.frames,'reduced-motion idle');
-  await p.goto(base+'#/lesson/gl1/ground');await p.waitForSelector('h2');assert.equal(await p.locator('.tw').count(),0,'unmounted on navigation');
+  await p.goto(base+'/lesson/gl1/ground');await p.waitForSelector('h2');assert.equal(await p.locator('.tw').count(),0,'unmounted on navigation');
   if(w===744) {await p.locator('h2').scrollIntoViewIfNeeded();await p.screenshot({path:'screenshots/gl1_ground_operations_744x1133.png'});}
   console.log(`PASS ${w}x${h}: 6 poses, mesh quaternions, whole plane, fixed controls, continuous wind >8s, offscreen/hidden pause/resume, 24 orbit cases, ${rate.toFixed(1)} fps, no geometry/texture growth, reduced motion, unmount`);
   await c.close();

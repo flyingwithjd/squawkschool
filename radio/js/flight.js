@@ -180,7 +180,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       <!-- Layer 1: Slim Floating Top Bar -->
       <div class="fs-top">
         <div class="fs-pillrow">
-          <a class="fs-home" href="../#/"><img src="../assets/brand/squawk-mark.svg" alt="Squawk School home" width="40" height="14"></a>
+          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg" alt="Squawk School home" width="40" height="14"></a>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-exit" title="Back to Radio" aria-label="Back to Radio">← <span>Radio</span></button>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-reset" title="Restart lesson" aria-label="Restart lesson">↺ <span>Restart</span></button>
         </div>
@@ -500,7 +500,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
 
   // Top bar actions
   const exitFlight = main.querySelector("#fs-exit");
-  const origin = meta.fromLab ? {href:"../#/flight",title:"Flight Lab"} : fromLesson;
+  const origin = meta.fromLab ? {href:"/flight",title:"Flight Lab"} : fromLesson;
   const exit = origin ? () => { location.href = origin.href; } : () => renderHub();
   if (origin) {
     exitFlight.querySelector("span").textContent = meta.fromLab ? "Lab" : "Lesson";
@@ -2149,7 +2149,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
 
         <section class="rd-review"><h2>Skills on first attempts</h2>
           ${skillReport(first)}
-          <a class="btn" href="../#/lesson/rc1">Review radio fundamentals ↗</a>
+          <a class="btn" href="/lesson/rc1">Review radio fundamentals ↗</a>
         </section>
         <section class="rd-review"><h2>Call review</h2>${first.length?`<p class="dim">${first.filter(a=>a.passed).length} of ${first.length} calls accepted on your first try.</p>`:""}
           ${state.attempts.map((a,i)=>`<details class="rd-prefs" id="rd-attempt-${i}"><summary>Call ${i+1} · ${a.critical?"Critical error · ":""}${a.skipped?"Skipped":a.score+"% · "+esc(a.checks.find(c=>!c.ok && c.critical)?.label || a.checks.find(c=>!c.ok)?.label || (a.passed?"Accepted":"Review"))}</summary>

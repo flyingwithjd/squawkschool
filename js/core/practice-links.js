@@ -24,10 +24,10 @@ export function practiceLink(key) {
   const source = "lesson="+encodeURIComponent(key);
   if (id === "capstone") {
     const log = S().fieldTrips?.capstone;
-    return {type:"Course flight", href:"#/flight/trips/capstone",
+    return {type:"Course flight", href:"/flight/trips/capstone",
       title: log?.finished ? "Review your flight decisions" : log?.marks?.length ? "Resume your cross-country flight" : title};
   }
   if (["valley","high-mesa","harvest-field","pine-hollow"].includes(id))
-    return {type:"Landing Challenge", title, href:"./landing/"+id+"/?"+source};
-  return {type:"Radio Trainer", title, href:"./radio/?flight="+id+"&"+source};
+    return {type:"Landing Challenge", title, href:"/landing/"+id+"/?"+source};
+  return {type:"Radio Trainer", title, href:"/radio/?flight="+id+"&"+source};
 }

@@ -31,7 +31,7 @@ await diagramTest(async({open,p,press,fit})=>{
   await f.waitFor({state:"hidden"});
   await press(tabs.getByText("Stall pattern"));
   await check(17,1);
-  await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/teach/gl3/plan/2");
+  await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/teach/gl3/plan/2");
   await p.locator(".teach-reveal").first().waitFor();
   await check(17,3);
 });

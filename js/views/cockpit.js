@@ -94,7 +94,7 @@ function controlUI(key,glass){
 export function mountCockpit(host,mode){
   const el=document.createElement("div");el.className="page ck";
   el.innerHTML=`<header class="ck-head">
-    <div><a href="#/flight" class="label">← Flight Lab</a><h1>Skyhawk cockpit</h1></div>
+    <div><a href="/flight" class="label">← Flight Lab</a><h1>Skyhawk cockpit</h1></div>
     <div class="ck-row">
       <div class="ck-panels" role="group" aria-label="Instrument panel">
         <button type="button" data-panel="r"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 12h1M12 6v1m0 5 4-4M8 17h8"/></svg>Round gauges</button>
@@ -114,11 +114,11 @@ export function mountCockpit(host,mode){
       <p class="ck-note"></p>
     </div>
   </section>
-  <div class="ck-footer"><a href="#/procedures/runup">Full run-up flow →</a><a href="#/procedures">All procedures →</a></div>
+  <div class="ck-footer"><a href="/procedures/runup">Full run-up flow →</a><a href="/procedures">All procedures →</a></div>
   <p class="ck-about">Cessna 172S · <span class="ck-kind"></span> · Stationary practice with simulated readings. Use the POH and checklist for your aircraft with your instructor. <a target="_blank" rel="noopener">Panel reference ↗</a></p>`;
   const origin = previousPage();
-  const lessonLink = /^#\/lesson\/([\w-]+)/.exec(origin);
-  if (lessonLink || /^#\/flight(?:\/\d+)?$/.test(origin)) {
+  const lessonLink = /^\/lesson\/([\w-]+)/.exec(origin);
+  if (lessonLink || /^\/flight(?:\/\d+)?$/.test(origin)) {
     const link = el.querySelector(".ck-head a");
     link.className = "ck-return";
     link.href = origin;

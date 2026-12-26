@@ -2,13 +2,13 @@
 // For every first/then combination: plays from steady through captioned phases with no control moving, ends with the right
 // physics (PHAK 5), and goes idle (no busy flag) at the end. Replay restarts at phase 0.
 import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin;
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL " + m); } else console.log("   ok   " + m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disk-cache-size=0"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage();
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
 await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
-await pg.goto(BASE + (process.env.ROUTE || "#/lesson/gl1/aero"), { waitUntil: "domcontentloaded" }); await pg.waitForTimeout(1800);
+await pg.goto(BASE + (process.env.ROUTE || "/lesson/gl1/aero"), { waitUntil: "domcontentloaded" }); await pg.waitForTimeout(1800);
 await pg.evaluate(() => { const v = document.querySelector("[data-viz='forces3d']"); const tb = document.querySelector(".top"); window.scrollTo(0, v.getBoundingClientRect().top + scrollY - (tb ? tb.getBoundingClientRect().height : 8)); });
 const click = (t) => pg.evaluate((t) => [...document.querySelectorAll("[data-viz=forces3d] button")].find((x) => x.textContent.trim() === t).click(), t);
 const read = () => pg.evaluate(() => { const d = document.querySelector("figure.forces3d").dataset; return { V: +d.v, T: +d.thrust, D: +d.drag, L: +d.lift, P: +d.pitch, ph: +d.phase, busy: d.busy, step: document.querySelector(".f3-step b").textContent }; });

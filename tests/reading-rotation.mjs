@@ -26,12 +26,12 @@ await diagramTest(async ({p,width,press}) => {
     assert(y >= top-1 && Math.min(bottom,y+20) <= limit,
       width+" target at "+y+" should be inside "+top+"–"+limit);
   };
-  const base = process.env.BASE || "http://127.0.0.1:8765/";
-  await p.goto(base+"#/course"); // use the app's viewport meta tag on touch screens
+  const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
+  await p.goto(base+"/course"); // use the app's viewport meta tag on touch screens
   for (const [key,link] of [["gl1/papers",".study-links button"],["gl1/parts",".study-part"],
                             ["gl2/elec",".study-links button"],["vs1/approach",".study-links button"]]) {
     await orient(width,height);
-    await p.goto(base+"#/lesson/"+key);
+    await p.goto(base+"/lesson/"+key);
     await p.locator(".study-ask").waitFor();
     await p.evaluate(()=>document.fonts.ready);
     const id = await p.evaluate(()=>history.state.sqsNav.id);

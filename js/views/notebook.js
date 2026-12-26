@@ -22,14 +22,14 @@ export function noteField(unit, prompt = "Question for my instructor", showLink 
   });
   return h("div", { class: "study-note" },
     h("label", {}, prompt, field),
-    h("div", {}, h("small", {}, "Private to this browser"), showLink ? h("a", { href: "#/notebook" }, "My study notes →") : null)
+    h("div", {}, h("small", {}, "Private to this browser"), showLink ? h("a", { href: "/notebook" }, "My study notes →") : null)
   );
 }
 
 const stageData = () => Object.entries({
   ...STAGE_CHECK,
-  private: { title: PAR_TITLE, href: "#/ktest" },
-  presolo: { title: SOLO_TITLE, href: "#/presolo" }
+  private: { title: PAR_TITLE, href: "/ktest" },
+  presolo: { title: SOLO_TITLE, href: "/presolo" }
 }).map(([id, c]) => {
   const attempt = (S().sims || []).slice().reverse().find(x => x.stage === id || x.title === c.title);
   return { ...c, id, attempt, score: attempt ? `${attempt.ok} / ${attempt.n} · ${pct(attempt.score)}` : "No attempt yet" };
@@ -59,7 +59,7 @@ function savedWork(id) {
 }
 function exportBrief() {
   const stages = stageData(), pages = reviewPages(stages);
-  const url = hash => new URL(hash, location.href).href;
+  const url = path => new URL(path, location.href).href;
   const lines = ["Squawk School · Instructor discussion", "Personal study notes · " + new Date().toLocaleDateString()];
   if (entries().length) lines.push("", "My plan");
   for (const entry of entries()) {
@@ -76,7 +76,7 @@ function exportBrief() {
     if (p.note) lines.push(p.note);
   }
   lines.push("", "Last practice results", ...stages.map(s => s.title + " — " + s.score),
-    "", "Pages to revisit", ...pages.map(p => p.name + " (" + p.count + ") · " + url("#/lesson/" + p.key)));
+    "", "Pages to revisit", ...pages.map(p => p.name + " (" + p.count + ") · " + url("/lesson/" + p.key)));
   for (const unit of ORDER) {
     const notes = [S().questionsForCFI?.[unit], S().notes?.[unit]].filter(Boolean);
     const work = savedWork(unit);
@@ -165,13 +165,13 @@ export function debrief(final = false) {
   wrap.append(h("span", { class: "label" }, final ? "GL19 · Final review" : "Private pilot"),
     h("div",{class:"book-heading"},h(final ? "h2" : "h1", {}, title),actions),
     h("p", { class: "dim" }, "Saved in this browser. Download a copy to discuss with your instructor."));
-  if (final) wrap.append(h("a",{class:"notebook-link",href:"#/notebook"},"Open my plan and saved pages →"));
+  if (final) wrap.append(h("a",{class:"notebook-link",href:"/notebook"},"Open my plan and saved pages →"));
   else wrap.append(studyPlan(), pageShelf());
   const stages = stageData(), pages = reviewPages(stages);
   if (pages.length) {
     const details = h("details", { class: "check-pages", open: pages.length <= 5 }, h("summary", {}, `Revisit ${pages.length} lesson page${pages.length === 1 ? "" : "s"}`));
     details.append(h("p", { class: "dim" }, "Open blind spots and topics from your latest timed checks that you haven’t confirmed yet."));
-    pages.forEach(p => details.append(h("a", { href: "#/lesson/" + p.key }, p.name + " →")));
+    pages.forEach(p => details.append(h("a", { href: "/lesson/" + p.key }, p.name + " →")));
     wrap.append(details);
   }
   wrap.append(h("h3", {}, "For the next flight"), noteField("gl19", "What would you like to try with your instructor?", false));
@@ -188,7 +188,7 @@ export function debrief(final = false) {
       if (page) {
         const index = Number(w.key.split("/").pop());
         const suffix = Number.isInteger(index) && index >= 0 ? "/example/" + (index + 1) : "";
-        action.append(h("a", { href:"#/lesson/"+w.page+suffix }, "Revisit " + page.title + " →"));
+        action.append(h("a", { href:"/lesson/"+w.page+suffix }, "Revisit " + page.title + " →"));
       }
       const remove = h("button", { type:"button", class:"worked-save" }, "Remove");
       let active = true;
@@ -207,7 +207,7 @@ export function debrief(final = false) {
     }
     if (S().notes?.[id]) box.append(h("p", { class: "dim" }, S().notes[id]));
     if (id !== "gl19") box.append(noteField(id, "Question for my instructor", false));
-    if (!work.length || work.some(w=>!w.page)) box.append(h("a", { href: "#/lesson/" + id }, "Return to lesson →"));
+    if (!work.length || work.some(w=>!w.page)) box.append(h("a", { href: "/lesson/" + id }, "Return to lesson →"));
     wrap.append(box);
   }
 
@@ -215,12 +215,12 @@ export function debrief(final = false) {
   if (recent.length || final) {
     const summary = h("details", { class:"check-pages" }, h("summary", {}, recent.length ? "Timed practice results" : "Optional timed practice"));
     if (recent.length) summary.append(h("div", { class: "stage-records" }, recent.map(s =>
-      h("a", { href: s.href || "#/check/" + s.id + "/written" }, h("span", {}, s.title), h("b", {}, s.score),
+      h("a", { href: s.href || "/check/" + s.id + "/written" }, h("span", {}, s.title), h("b", {}, s.score),
         h("small", {}, new Date(s.attempt.t).toLocaleDateString())))));
-    summary.append(h("a", { href:"#/sim" }, "Stage practice →"), h("a", { href:"#/ktest" }, "FAA-style practice test →"));
+    summary.append(h("a", { href:"/sim" }, "Stage practice →"), h("a", { href:"/ktest" }, "FAA-style practice test →"));
     wrap.append(summary);
   }
-  if (!final) wrap.append(h("a", { class: "btn ghost arrow mt", href: "#/course" }, "Browse course"));
+  if (!final) wrap.append(h("a", { class: "btn ghost arrow mt", href: "/course" }, "Browse course"));
   return wrap;
 }
 export function notebook(host) {

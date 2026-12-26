@@ -3,20 +3,20 @@
 // under AVIONICS after group-bbox hit targets were inflated by the labels.
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--enable-unsafe-swiftshader"] });
 
 const ROUTES = [
-  ["#/lesson/gl1/ground", "start"],
-  ["#/lesson/gl1/runup", "runup"],
-  ["#/procedures/takeoff/drill", "takeoff"],
-  ["#/procedures/climb/drill", "climb"],
-  ["#/procedures/cruise/drill", "cruise"],
-  ["#/procedures/descent/drill", "descent"],
-  ["#/procedures/preland/drill", "preland"],
-  ["#/procedures/landing/drill", "landing"],
-  ["#/procedures/goaround/drill", "goaround"],
-  ["#/procedures/afterland/drill", "afterland"],
+  ["/lesson/gl1/ground", "start"],
+  ["/lesson/gl1/runup", "runup"],
+  ["/procedures/takeoff/drill", "takeoff"],
+  ["/procedures/climb/drill", "climb"],
+  ["/procedures/cruise/drill", "cruise"],
+  ["/procedures/descent/drill", "descent"],
+  ["/procedures/preland/drill", "preland"],
+  ["/procedures/landing/drill", "landing"],
+  ["/procedures/goaround/drill", "goaround"],
+  ["/procedures/afterland/drill", "afterland"],
 ];
 const VIEWS = [[744, 1133, "ipad"], [390, 844, "phone"], [844, 390, "landscape"]];
 

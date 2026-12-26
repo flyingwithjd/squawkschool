@@ -1,3 +1,4 @@
+import { replacePath } from "../core/route.js?v=0307e35d86";
 // Open the course drawing in isolation. Teaching never creates a visit
 // to the lesson, submits a check or marks a saved checklist complete.
 import { loadLesson, lessonVisual, pageCases } from "./lesson.js?v=0307e35d86";
@@ -13,13 +14,13 @@ export async function prepareTeaching(id,sid,tab,focus) {
   const cases=page && pageCases(lesson,page,{pane:index,focus});
   if (focus && !cases?.[index]?.focus && !/^[A-G]$/.test(focus)) focus=undefined;
   if (!cases?.[index]) return host=>host.append(h("section",{class:"page"},h("h1",{},"Topic unavailable"),
-    h("a",{href:"#/course",class:"btn"},"Search the course")));
+    h("a",{href:"/course",class:"btn"},"Search the course")));
   return host=>{
     const key=id+"/"+sid;
     const root=h("article",{class:"page reader teaching","data-title":page.title+" · Teaching view"});
     const copy=h("button",{type:"button",class:"btn","aria-label":"Copy link",title:"Copy link"});
     copy.innerHTML=icon("link")+"<span>Copy link</span>";
-    const links=h("div",{class:"teach-links"},h("a",{href:"#/lesson/"+key},"Open lesson"),copy);
+    const links=h("div",{class:"teach-links"},h("a",{href:"/lesson/"+key},"Open lesson"),copy);
     const top=h("header",{},h("span",{class:"label"},lesson.code+" · Teaching view"),links);
     const view=h("div",{class:page.viz?.opts?.ramp?"page-visual ramp-host":"page-visual"});
     const title=h("h1",{"aria-live":"polite"});
@@ -51,12 +52,12 @@ export async function prepareTeaching(id,sid,tab,focus) {
       const part=focus?"/"+focus:"";
       const share=key+(pane>1||focus?"/"+pane+part:"");
       const finding=focus||reason.initialFinding;
-      links.querySelector("a").href="#/lesson/"+key+(cases.length>1||finding?"/view/"+pane+(finding?"/"+finding:""):"");
+      links.querySelector("a").href="/lesson/"+key+(cases.length>1||finding?"/view/"+pane+(finding?"/"+finding:""):"");
       copy.onclick=()=>copyPageLink(share,links,"teach");
       // A view change is still part of this teaching visit. Copying the
       // address bar and returning with Back must land on the same diagram.
-      if (changed && root.isConnected && location.hash.startsWith("#/teach/"+key)) {
-        try { history.replaceState(history.state,"","#/teach/"+share); } catch {}
+      if (changed && root.isConnected && location.pathname.startsWith("/teach/"+key)) {
+        try { replacePath("/teach/"+share); } catch {}
       }
       const first=point("Show reasoning",reason.why);
       const second=h("div",{class:"teach-second",hidden:true},h("span",{class:"label"},"Change one thing"),

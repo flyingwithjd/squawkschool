@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 import {SIGNS} from "../js/viz/signs.js";
 
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press,fit})=>{
   const teach=async(key,selector)=>{
-    await p.goto(base+"#/teach/"+key);
+    await p.goto(base+"/teach/"+key);
     const f=p.locator(".teaching "+selector);
     await f.waitFor();
     await p.evaluate(()=>document.fonts.ready);
@@ -36,8 +36,8 @@ await diagramTest(async({p,press,fit})=>{
     ["gl18/how","Notice"]
   ]){
     const link=key.split("/").slice(0,2).join("/");
-    await p.goto(base+"#/teach/"+key);
-    await p.locator('.teaching .teach-links a[href^="#/lesson/'+link+'"]').waitFor();
+    await p.goto(base+"/teach/"+key);
+    await p.locator('.teaching .teach-links a[href^="/lesson/'+link+'"]').waitFor();
     const example=p.locator(".teaching .worked-example:visible").first();
     await example.waitFor();
     assert.equal(await example.locator('.worked-choice button[aria-pressed="true"]').innerText(),selection,key);

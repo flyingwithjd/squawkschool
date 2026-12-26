@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 
 const {chromium, webkit} = createRequire(import.meta.url)("playwright-core");
-const home = process.env.BASE || "http://127.0.0.1:8765/";
+const home = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"],
@@ -54,7 +54,7 @@ try {
     });
     let mp3=[];
     p.on("request",r=>{if(r.url().includes(".mp3"))mp3.push(r.url());});
-    await p.goto(home+"#/lesson/rc1/phon");
+    await p.goto(home+"/lesson/rc1/phon");
     const v=p.locator(".radio-words");
     const btn=name=>v.getByRole("button",{name,exact:true});
     const line=v.locator(".rd-big"),input=v.locator(".rd-in");
@@ -134,7 +134,7 @@ try {
         const errors=[];
         for(let i=0;i<clips.length;i+=6)await Promise.all(clips.slice(i,i+6).map(async id=>{
           try {
-            const r=await fetch(new URL("./radio/audio/"+id+".mp3",document.baseURI));
+            const r=await fetch(new URL("/radio/audio/"+id+".mp3",document.baseURI));
             const audio=await ctx.decodeAudioData(await r.arrayBuffer());
             if(!r.ok || audio.duration<.16 || !audio.getChannelData(0).some(v=>Math.abs(v)>.01))errors.push(id);
           }catch(e){errors.push(id+" "+e.message);}

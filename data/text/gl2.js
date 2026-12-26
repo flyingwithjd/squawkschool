@@ -111,7 +111,7 @@ export default {
 <p>The 172S table gives 105 KIAS at 2,550 lb, 98 at 2,200 and 90 at 1,900. Avoid full or abrupt movements above today’s VA. Rapid reversals, repeated or combined inputs can cause damage even below it. <span class="src">C172S POH 2 · PHAK 5</span></p>
 <p><strong>Flaps and load.</strong> At normal maximum weight the flaps-up limits are +3.8 g and −1.52 g. With flaps down the positive limit falls to +3 g. Compare the categories in the next section.</p>
 <p><strong>Engine limits.</strong> Maximum 2,700 RPM and 245 °F oil temperature. The oil pressure limits are 20 and 115 psi with a green range of 50–90 psi. Name the instrument and the unit when you call out a limit. <span class="src">POH 2</span></p>
-<div class="btns mt"><a class="btn arrow" href="#/lesson/vs1">Explore V-speeds on the dial</a></div>`,
+<div class="btns mt"><a class="btn arrow" href="/lesson/vs1">Explore V-speeds on the dial</a></div>`,
       kdr: { k: "Airplane limitations, markings and speed units.", d: "Read the dial, then check Section 2 for the weight and configuration you’ll fly.", r: "A fixed colored arc can’t tell you the current maneuvering speed.", codes: ["PA.I.F.K1", "PA.I.F.R2"] } },
     { id: "scn", label: "Flight decisions", title: "What changed in the airplane?",
       body: `<p>Look for the first clue that a familiar system isn’t working the way you expect.</p>`,

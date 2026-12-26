@@ -6,9 +6,9 @@ import { trips, tripInfo } from "./trips/catalog.js?v=0307e35d86";
 import { tripQueue, tripStatus } from "./trips/progress.js?v=0307e35d86";
 import { S } from "./store.js?v=0307e35d86";
 
-export const skillLink = id => "#/flight/checks/" + id;
+export const skillLink = id => "/flight/checks/" + id;
 // Starting a due flight is explicit. Plain trip links keep the old debrief.
-export const tripLink = t => "#/flight/trips/" + t.id + (t.ready && t.done ? "/review" : "");
+export const tripLink = t => "/flight/trips/" + t.id + (t.ready && t.done ? "/review" : "");
 
 export function labReviews(now=Date.now(),state=S()) {
   const studied=Object.values(investigations).flatMap(i=>{

@@ -2,7 +2,7 @@
 
 ## What changed
 
-A student can know that weight times arm gives a moment and still be surprised that swapping two passengers might leave the balance point in the same place. Start at `#/lesson/gl5/shift/view/2`. Ask for a prediction, swap equally heavy passengers, then change just the weight difference. The enlarged CG scale lets a student see a fraction of an inch. Ask which weight actually shifted and why the divisor stayed the same.
+A student can know that weight times arm gives a moment and still be surprised that swapping two passengers might leave the balance point in the same place. Start at `/lesson/gl5/shift/view/2`. Ask for a prediction, swap equally heavy passengers, then change just the weight difference. The enlarged CG scale lets a student see a fraction of an inch. Ask which weight actually shifted and why the divisor stayed the same.
 
 This is a U.S. private pilot airplane course. The review covers all 17 chapters, Appendices A–C, the glossary and index of the [Pilot’s Handbook of Aeronautical Knowledge, FAA-H-8083-25C](https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak), including the [MOSAIC addendum](https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/PHAK_Addendum_%28MOSAIC%29.pdf). The 172S NAV III is a worked example. Students need the approved, current documentation for their own aircraft, including installed equipment and supplements.
 
@@ -32,13 +32,13 @@ The sets overlap. Phrases repeat only across sets. Headings exclude generic intr
 
 Keel effect, weight distribution and cloud cover originally gave no results. Moment gave two and lacked a worked example. Try these paths in the local build.
 
-- `#/teach/gl3/stab/2` connects side area above the CG to roll and side area behind it to yaw.
-- `#/lesson/gl5/terms` shows what changes when a bag moves farther from the datum. Check the units before doing the division.
-- `#/teach/gl8/metar` changes coverage at a fixed cloud base. Ask which layer sets the ceiling.
-- `#/lesson/fl1/pre/view/1/gear` opens the brake inspection. Follow the hose and describe what might explain the wet spot. Then try `#/lesson/gl1/walk/view/2/cords` for a different defect. Rotate the wheel in `#/teach/gl1/subs/1/wheel` to find the brake line on the inboard side.
-- `#/lesson/gl2/airframe/view/2` compares a bump, a steering input and a shimmy. Ask which motion a damper should resist.
-- In `#/teach/gl1/build/3`, ask which clues warrant a closer look at a rivet. Check the explanation, then switch examples to see if the student can recognize the evidence without the overlay.
-- At `#/teach/gl9/terrain/2`, ask the student to find a wire hazard before the drawing highlights it. In `#/teach/gl13/vsi/2`, have them trace the source of a suspect indication and decide what else to cross-check.
+- `/teach/gl3/stab/2` connects side area above the CG to roll and side area behind it to yaw.
+- `/lesson/gl5/terms` shows what changes when a bag moves farther from the datum. Check the units before doing the division.
+- `/teach/gl8/metar` changes coverage at a fixed cloud base. Ask which layer sets the ceiling.
+- `/lesson/fl1/pre/view/1/gear` opens the brake inspection. Follow the hose and describe what might explain the wet spot. Then try `/lesson/gl1/walk/view/2/cords` for a different defect. Rotate the wheel in `/teach/gl1/subs/1/wheel` to find the brake line on the inboard side.
+- `/lesson/gl2/airframe/view/2` compares a bump, a steering input and a shimmy. Ask which motion a damper should resist.
+- In `/teach/gl1/build/3`, ask which clues warrant a closer look at a rivet. Check the explanation, then switch examples to see if the student can recognize the evidence without the overlay.
+- At `/teach/gl9/terrain/2`, ask the student to find a wire hazard before the drawing highlights it. In `/teach/gl13/vsi/2`, have them trace the source of a suspect indication and decide what else to cross-check.
 - Search for **rotation**. The preview starts where the nosewheel lifts. Compare that with a soft-field takeoff, then switch to landing. Ask which wheels should be touching in each frame. The lesson and question links follow the selected technique.
 - Search for **displaced threshold**. Point out the yellow and white markings before revealing their meanings. Switch to **Precision** to compare the first part of the landing area.
 
@@ -54,14 +54,14 @@ Course search also recognizes words from practice questions, recall prompts and 
 
 ## Instructor checks
 
-1. **One flight, several decisions.** Try `#/flight/trips`. Keep the aircraft record, planned route and chart together. Change a passenger, then the wind or ceiling. Ask for a new loading, performance calculation and go, delay or divert decision. Ask what would change the answer.
+1. **One flight, several decisions.** Try `/flight/trips`. Keep the aircraft record, planned route and chart together. Change a passenger, then the wind or ceiling. Ask for a new loading, performance calculation and go, delay or divert decision. Ask what would change the answer.
 2. **Independent evidence.** Give the student an airport closure, a clearance that conflicts with a light, or a position error shared across two displays. Ask what they would do first, which source is independent and what they would say. Ask for the reasoning before showing the explanation.
-3. **A week later.** Use `#/flight/checks` and a fresh example with different numbers and an unfamiliar chart. Record separately whether the student recognized the hazard, chose the correct source, explained the calculation and made a defensible decision without a hint.
+3. **A week later.** Use `/flight/checks` and a fresh example with different numbers and an unfamiliar chart. Record separately whether the student recognized the hazard, chose the correct source, explained the calculation and made a defensible decision without a hint.
 
 
 ## Chapter review
 
-Page IDs use the course route `#/lesson/<unit>/<section>`. Practice IDs link the item to the page in the bank.
+Page IDs use the course route `/lesson/<unit>/<section>`. Practice IDs link the item to the page in the bank.
 
 ### Chapter 1 · Learning to fly
 

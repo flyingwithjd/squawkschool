@@ -3,14 +3,14 @@
 // the View slider turns the airplane, and there are no console errors. Sizes 1440x900, 390x844 and 320x844.
 import { createRequire } from "module"; const require = createRequire(import.meta.url);
 const { chromium } = require("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html", shotDir = process.argv[2];
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin, shotDir = process.argv[2];
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log("   FAIL", m); } };
 for (const [w, hh] of [[1440, 900], [390, 844], [320, 844]]) {
   const ctx = await b.newContext({ viewport: { width: w, height: hh }, deviceScaleFactor: w < 700 ? 2 : 1, isMobile: w < 700, hasTouch: w < 700 }); const pg = await ctx.newPage();
   await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
   const errs = []; pg.on("pageerror", (e) => errs.push(e.message)); pg.on("console", (m) => m.type() === "error" && errs.push(m.text()));
-  await pg.goto(BASE + "#/lesson/gl1/build");
+  await pg.goto(BASE + "/lesson/gl1/build");
   await pg.locator(".switch-lesson-view button").nth(1).click();
   await pg.locator('[data-viz="structure"] .fus-lab.pick').first().waitFor();
   await pg.evaluate(() => { const v = document.querySelector('[data-viz="structure"] .viz'); window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 90); }); await pg.waitForTimeout(1500);

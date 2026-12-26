@@ -19,7 +19,7 @@ await diagramTest(async ({p,press,open,fit})=>{
       await press(buttons.nth(i));
       await fit(box);
       assert.equal(await buttons.nth(i).getAttribute("aria-pressed"),"true");
-      assert.equal(await box.locator(":scope > a").getAttribute("href"),"#/lesson/"+key);
+      assert.equal(await box.locator(":scope > a").getAttribute("href"),"/lesson/"+key);
       assert.ok((await box.locator("p").textContent()).length>35);
     }
     const before = (await state()).studyPlan?.length || 0;

@@ -21,7 +21,7 @@ if (process.env.BROWSER) {
   const browser=process.env.WEBKIT ? await webkit.launch():await chromium.launch({
     executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome")
   });
-  const base=process.env.BASE||"http://127.0.0.1:8765/";
+  const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
   try {
     for(const width of (process.env.WIDTHS||"320,390,540,688,768,1024,1366").split(",").map(Number)){
       const touch=width<1200, height=width<370?640:width<720?844:width<900?1024:820;
@@ -30,7 +30,7 @@ if (process.env.BROWSER) {
       p.setDefaultTimeout(8000);
       p.on("pageerror",e=>errors.push(e.message));
       await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-      await p.goto(base+"#/lesson/gl1/papers");
+      await p.goto(base+"/lesson/gl1/papers");
       const act=async node=>touch?node.tap():node.click();
       const doc=p.locator(".viz.certs");
       await doc.waitFor();

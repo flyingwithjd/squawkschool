@@ -1,7 +1,8 @@
 // First-visit screen: Begin stays visible on a phone, the fleet draws at <= 30 fps on screen, 0 off screen, 0 with reduced motion.
 // Usage: node tests/hero172.mjs
+import { navigateSchool } from "./viz-driver.mjs";
 import { createRequire } from "module"; const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL " + m); } else console.log("   ok   " + m); };
 const chrome = process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome");
 const b = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({ executablePath: chrome, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
@@ -33,7 +34,7 @@ for (const [w, hgt, rm] of [[390, 844, false], [360, 640, false], [1100, 800, fa
     await pg.route(/c172\.bin/, async route => { await held; await route.continue(); });
     pg.on("request", req => { if (/fleet\/(?!c172)\w+\.bin/.test(req.url())) fleetRequested = true; });
   }
-  await pg.goto(BASE + "#/", { waitUntil: "domcontentloaded" });
+  await pg.goto(BASE + "/", { waitUntil: "domcontentloaded" });
   if (release) {
     await pg.locator("#begin").waitFor();
     ok(!await pg.locator(".hero172-opening img, .hero172 canvas").count() && !fleetRequested, L + ": no undersized opening image");
@@ -76,7 +77,7 @@ for (const [w, hgt, rm] of [[390, 844, false], [360, 640, false], [1100, 800, fa
   await pg.evaluate(() => { document.body.style.minHeight = "300vh"; window.scrollTo(0, document.querySelector(".hero172").getBoundingClientRect().bottom + scrollY + 40); }); await pg.waitForTimeout(700);
   const o0 = await pg.evaluate(() => window.__draws); await pg.waitForTimeout(1500); const o1 = await pg.evaluate(() => window.__draws);
   ok(o1 - o0 === 0 || rm, `${L}: off screen ${o1 - o0} draws in 1.5 s`);
-  await pg.evaluate(() => (location.hash = "#/course")); await pg.waitForTimeout(800);
+  await navigateSchool(pg, "/course"); await pg.waitForTimeout(800);
   const g0 = await pg.evaluate(() => window.__draws); await pg.waitForTimeout(1200); const g1 = await pg.evaluate(() => window.__draws);
   ok(g1 - g0 === 0, `${L}: after leaving home ${g1 - g0} draws`);
   ok(!errs.length, `${L}: no page errors ${errs.join(" | ")}`);

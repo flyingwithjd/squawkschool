@@ -35,7 +35,7 @@ const [first,...left]=pageIds(lid,"refuel").slice(0,4);
 review(first,{ok:true,conf:"sure"});
 ls.checksInProgress={[key]:{end:"refuel",size:4,previous:[{id:first,ok:true}],left,time:Date.now()}};
 assert.equal(nextStep().kind,"resume");
-assert.equal(sessionRows(buildSession())[0].href,"#/lesson/gl2/check2");
+assert.equal(sessionRows(buildSession())[0].href,"/lesson/gl2/check2");
 cpMark(lid,key,{done:1,n:4,ok:3});
 assert.equal(cpState(lid,key).end,"refuel");
 assert.equal(plan(lid,pages).find(s=>s.key===key).size,4);

@@ -43,11 +43,11 @@ for (const entry of dictionary.values()) {
     continue;
   }
   const page=searchCourse(entry.term, ORDER).find(r=>r.k==="Page");
-  assert.equal(page?.href, "#/lesson/"+entry.page, entry.term);
+  assert.equal(page?.href, "/lesson/"+entry.page, entry.term);
 }
 for (const [page, names] of topics) {
   for (const q of names.split("|")) {
-    assert.ok(searchCourse(q, ORDER).some(hit => hit.href === "#/lesson/" + page), q + " → " + page);
+    assert.ok(searchCourse(q, ORDER).some(hit => hit.href === "/lesson/" + page), q + " → " + page);
   }
 }
 // A generic match to "pilot", "action" or "weather" can bury the part
@@ -102,7 +102,7 @@ for(const [page,names] of Object.entries({
   "gl13/compass":["northerly turning errors"],
   "gl13/alt":["effect of nonstandard pressure and temperature","altimeter operation","above ground level","altitude"]
 })){
-  for(const q of names)assert.equal(searchCourse(q,ORDER).find(h=>h.k==="Page")?.href,"#/lesson/"+page,q);
+  for(const q of names)assert.equal(searchCourse(q,ORDER).find(h=>h.k==="Page")?.href,"/lesson/"+page,q);
 }
 // Avoid cutting a number, word, or “U.S.” in half on the result card.
 for (const q of ["runway","landing","moment","cloud ceiling","wind direction","turbulence"]) {

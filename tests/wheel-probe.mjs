@@ -2,7 +2,7 @@
 // must not move a reading bookmark or require the aircraft renderer.
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const cases=[
   ["tyre","tread","gl1/walk/view/2/cords","gl1/walk/2"],
   ["brake pads","disc","gl1/subs","gl1/subs/1/wheel"],
@@ -12,7 +12,7 @@ await diagramTest(async({p,press,fit,width})=>{
   const requested=[];
   p.on("request",r=>requested.push(new URL(r.url()).pathname));
   const record=()=>p.evaluate(()=>localStorage.getItem("ppg.v1"));
-  await p.goto(base+"#/course");
+  await p.goto(base+"/course");
   const input=p.locator("#cq"),show=p.locator("#clist .concept-show");
   const dialog=p.locator("dialog.concept-dialog"),probe=dialog.locator(".wheel-probe");
   const pic=probe.locator("svg");
@@ -26,8 +26,8 @@ await diagramTest(async({p,press,fit,width})=>{
     await pic.waitFor();
     await p.evaluate(()=>document.fonts.ready);
     assert.equal(await probe.getAttribute("data-check"),id);
-    assert.equal(await dialog.locator('a[href^="#/lesson"]').getAttribute("href"),"#/lesson/"+page);
-    assert.equal(await dialog.locator('a[href^="#/teach"]').getAttribute("href"),"#/teach/"+teach);
+    assert.equal(await dialog.locator('a[href^="/lesson"]').getAttribute("href"),"/lesson/"+page);
+    assert.equal(await dialog.locator('a[href^="/teach"]').getAttribute("href"),"/teach/"+teach);
     await fit(dialog);
     const alt=()=>pic.getAttribute("aria-label");
     if(id==="leak"){
@@ -77,8 +77,8 @@ await diagramTest(async({p,press,fit,width})=>{
     await p.evaluate(()=>document.fonts.ready);
     assert.equal(await nose.locator('.chip[aria-pressed="true"]').getAttribute("data-v"),mode);
     assert.match(await nose.locator("svg.full").getAttribute("aria-label"),caption);
-    assert.equal(await dialog.locator('a[href^="#/lesson"]').getAttribute("href"),"#/lesson/gl2/airframe/view/2");
-    assert.equal(await dialog.locator('a[href^="#/teach"]').getAttribute("href"),"#/teach/gl2/airframe/2");
+    assert.equal(await dialog.locator('a[href^="/lesson"]').getAttribute("href"),"/lesson/gl2/airframe/view/2");
+    assert.equal(await dialog.locator('a[href^="/teach"]').getAttribute("href"),"/teach/gl2/airframe/2");
     await fit(dialog,44);
     if(width>=768)assert.ok(await dialog.evaluate(el=>el.scrollHeight<=el.clientHeight+1));
     await press(nose.locator(".motion-play button"));
@@ -87,7 +87,7 @@ await diagramTest(async({p,press,fit,width})=>{
     assert.ok(await show.evaluate(el=>el===document.activeElement));
   }
   for(const [term,id] of [["Caliper","disc"],["Tire","tread"],["Brake%20line","leak"]]){
-    await p.goto(base+"#/glossary/"+term);
+    await p.goto(base+"/glossary?term="+term);
     const btn=p.locator(".grow.hit .concept-show");
     await press(btn);
     await pic.waitFor();

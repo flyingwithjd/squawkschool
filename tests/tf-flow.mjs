@@ -4,7 +4,7 @@ const { chromium } = require("playwright-core");
 const [,,w,hh] = process.argv;
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const pg = await (await b.newContext({ viewport: { width: +(w||1366), height: +(hh||1024) } })).newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} }); /* entry gate */  const errs=[]; pg.on("pageerror",e=>errs.push(e.message));
-await pg.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/gl2/secondary"); await pg.waitForTimeout(1500);
+await pg.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/lesson/gl2/secondary"); await pg.waitForTimeout(1500);
 await pg.evaluate(() => { const v = document.querySelector(".viz.tf"); window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 58); }); await pg.waitForTimeout(1500);
 const ph = () => pg.evaluate(() => document.querySelector(".viz.tf .stage canvas")._flowPhase ?? null);
 let fails = 0;

@@ -1,4 +1,4 @@
-// Accident-lesson library (#/accidents). Each case is a real NTSB final report, retold generically and respectfully:
+// Accident-lesson library (/accidents). Each case is a real NTSB final report, retold generically and respectfully:
 // no names, no registration numbers, no airports, only the year, the state and the airplane type. Facts come from the
 // report's analysis; "cause" is the NTSB's probable cause quoted word for word. Lesson links ("at") are lesson/page ids;
 // each listed page shows a "Learn from a real accident" link back here.

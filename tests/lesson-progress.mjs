@@ -1,8 +1,8 @@
 // Lesson progress header (thin bar + "12 / 28 | page title" + a list of every page): replaces the old dash/dot strip and the
-// "Pages and readiness" row. Usage: node tests/lesson-progress.mjs   (BASE=http://127.0.0.1:8765/index.html; phone, iPad, desktop)
+// "Pages and readiness" row. Usage: node tests/lesson-progress.mjs   (BASE=http://127.0.0.1:8765; phone, iPad, desktop)
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const D = await import("../data/index.js"); const PI = (await import("../data/pageindex.js")).default;
 const gl2 = PI.lessons.gl2.map((x) => x[0]); const N = gl2.length;
 const bq = Object.values(D.QUESTIONS).find((q) => D.secKey(q) === `gl2/${gl2[0]}`);
@@ -17,9 +17,9 @@ for (const [w, h, touch] of sizes) {
   await pg.addInitScript((s) => { try { localStorage.setItem("sqs.access", "1"); if (!localStorage.getItem("ppg.v1")) localStorage.setItem("ppg.v1", JSON.stringify(s)); } catch (e) {} }, seed);
   const go = async (r) => { await pg.goto(BASE + r); await pg.waitForTimeout(1100); };
   const info = () => pg.evaluate(() => { const q = (s) => document.querySelector(s); const r = (e) => { const x = e.getBoundingClientRect(); return { x: Math.round(x.x * 10) / 10, y: Math.round(x.y * 10) / 10, w: Math.round(x.width * 10) / 10, h: Math.round(x.height * 10) / 10, r: x.right }; };
-    const t = q(".prog-trig"); return { lab: q(".prog-lab").textContent, ttl: q(".prog-ttl").textContent, exp: t.getAttribute("aria-expanded"), menuHidden: q(".prog-menu").hidden, trig: r(t), labR: r(q(".prog-lab")), chev: r(q(".prog-chev")), prog: r(q(".prog")), h2y: q(".sec h2") ? r(q(".sec h2")).y : 0, bar: q(".prog-bar > i").style.width, url: location.hash }; });
+    const t = q(".prog-trig"); return { lab: q(".prog-lab").textContent, ttl: q(".prog-ttl").textContent, exp: t.getAttribute("aria-expanded"), menuHidden: q(".prog-menu").hidden, trig: r(t), labR: r(q(".prog-lab")), chev: r(q(".prog-chev")), prog: r(q(".prog")), h2y: q(".sec h2") ? r(q(".sec h2")).y : 0, bar: q(".prog-bar > i").style.width, url: location.pathname.replace(/\/$/, "") }; });
   // ---- GL2 page 12, closed
-  await go("#/lesson/gl2/11"); let c = await info();
+  await go("/lesson/gl2/11"); let c = await info();
   ok(!(await pg.locator(".steps, details.pagelist").count()), "the old dash strip and the Pages and readiness row are gone");
   ok(await pg.locator(".prog").count() === 1 && await pg.locator(".prog-trig").count() === 1, "exactly one progress header, one menu button");
   ok(c.lab === "12 / 28" && /\S/.test(c.ttl), `row reads "${c.lab} | ${c.ttl}"`);
@@ -96,34 +96,34 @@ for (const [w, h, touch] of sizes) {
   // ---- selection navigates with the existing route and closes
   const fuelTitle=PI.lessons.gl2.find(([key])=>key==="fuellim")[2];
   await pg.locator(".prog-trig").click(); await pg.waitForTimeout(150); await pg.locator(".prog-row", { hasText: fuelTitle }).click(); await pg.waitForTimeout(700); k = await info();
-  ok(k.url === "#/lesson/gl2/12" && k.menuHidden && k.lab === "13 / 28" && k.ttl === fuelTitle && await pg.locator(".prog-row.on .t").textContent() === fuelTitle, `picking a page opens ${k.url}, closes the menu, row reads ${k.lab} | ${k.ttl}`);
+  ok(k.url === "/lesson/gl2/12" && k.menuHidden && k.lab === "13 / 28" && k.ttl === fuelTitle && await pg.locator(".prog-row.on .t").textContent() === fuelTitle, `picking a page opens ${k.url}, closes the menu, row reads ${k.lab} | ${k.ttl}`);
   ok(await pg.evaluate(() => scrollY) === 0, "a new page opens at the top");
   await pg.locator(".prog-trig").click(); await pg.locator(".prog-row", { hasText: /Quick Check 2/ }).click(); await pg.waitForTimeout(700); k = await info(); ok(/check2$/.test(k.url) && k.ttl === "Quick Check 2", `picking a quick check opens ${k.url} (${k.lab} | ${k.ttl})`);
   // ---- steady controls across steps
-  const sets = []; for (const r of ["#/lesson/gl2/0", "#/lesson/gl2/11", "#/lesson/gl2/27", "#/lesson/gl2/check1", "#/lesson/gl2/wrap"]) { await go(r); const i = await info(); sets.push([r, i.lab, i.ttl, i.trig.h, i.chev.x, i.chev.w, i.labR.w, i.trig.y - i.prog.y]); }
+  const sets = []; for (const r of ["/lesson/gl2/0", "/lesson/gl2/11", "/lesson/gl2/27", "/lesson/gl2/check1", "/lesson/gl2/wrap"]) { await go(r); const i = await info(); sets.push([r, i.lab, i.ttl, i.trig.h, i.chev.x, i.chev.w, i.labR.w, i.trig.y - i.prog.y]); }
   ok(new Set(sets.map((s) => `${s[3]}|${s[4]}|${s[5]}|${s[6]}|${s[7]}`)).size === 1, "button, label and chevron keep the same size and place on a page, a quick check and the wrap-up: " + sets.map((s) => `${s[1]} ${s[2]}`).join(" / "));
   const wrap = sets[4];
   const read = await pg.locator(".prog-sum").textContent();
   ok(wrap[1] === read.replace(/ of /, " / ").replace(/ read$/, "") && wrap[2] === "Knowledge Check", "knowledge check shows actual page coverage");
   // ---- one other lesson (more pages, a briefing-card lesson) and the route stays the same
-  for (const r of ["#/lesson/gl3/4", "#/lesson/fl1/0", "#/lesson/gl11/priv"]) { await go(r); const i = await info(); ok(/^\d+ \/ \d+$/.test(i.lab) && i.ttl.length > 2 && await pg.locator(".prog").count() === 1, `${r}: ${i.lab} | ${i.ttl}`); }
-  await go("#/lesson/fl1/brief"); { const i = await info(); ok(i.ttl === "Briefing card", `flight lesson briefing step reads "${i.lab} | ${i.ttl}"`); }
+  for (const r of ["/lesson/gl3/4", "/lesson/fl1/0", "/lesson/gl11/priv"]) { await go(r); const i = await info(); ok(/^\d+ \/ \d+$/.test(i.lab) && i.ttl.length > 2 && await pg.locator(".prog").count() === 1, `${r}: ${i.lab} | ${i.ttl}`); }
+  await go("/lesson/fl1/brief"); { const i = await info(); ok(i.ttl === "Briefing card", `flight lesson briefing step reads "${i.lab} | ${i.ttl}"`); }
   // ---- touch / page scroll still works with the menu closed and open
-  await go("#/lesson/gl2/11"); await pg.evaluate(() => scrollBy(0, 300)); await pg.waitForTimeout(150); ok(await pg.evaluate(() => scrollY) > 200, "page scrolls");
+  await go("/lesson/gl2/11"); await pg.evaluate(() => scrollBy(0, 300)); await pg.waitForTimeout(150); ok(await pg.evaluate(() => scrollY) > 200, "page scrolls");
   await pg.evaluate(() => scrollTo(0, 0)); await pg.locator(".prog-trig").click(); await pg.waitForTimeout(150); await pg.evaluate(() => scrollBy(0, 200)); await pg.waitForTimeout(150); ok(await pg.evaluate(() => scrollY) > 100, "page still scrolls with the menu open"); await pg.keyboard.press("Escape");
   // The overview already lists all topics. The shared header appears on a reread.
-  await go("#/blindspots");
+  await go("/blindspots");
   ok(await pg.locator(".prog-trig").isHidden() && await pg.locator(".prow").count() === 1,
     "overview provides a single list of pages to revisit");
   await pg.locator(".prow").click();
   await pg.locator(".bl-where").waitFor();
   const revisit = await info();
-  ok(revisit.lab === "1 / 1" && revisit.ttl === "Pages to revisit" && revisit.url === "#/blindspots/gl2/"+gl2[0],
+  ok(revisit.lab === "1 / 1" && revisit.ttl === "Pages to revisit" && revisit.url === "/blindspots/gl2/"+gl2[0],
     "reread shows the progress header and links to the original page");
   await pg.locator(".prog-trig").click();
   await pg.locator(".prog-row").first().click();
   await pg.locator("#bl-read").waitFor();
-  ok(await pg.evaluate(() => location.hash) === "#/blindspots", "progress menu returns to the overview");
+  ok(await pg.evaluate(() => location.pathname) === "/blindspots/", "progress menu returns to the overview");
   // ---- progress state semantics unchanged
   const st = await pg.evaluate(() => JSON.parse(localStorage.getItem("ppg.v1"))); ok(st.v === 1 && Array.isArray(st.lessons.gl2.read) && st.lessons.gl2.read.length >= 11 && st.lessons.gl2.cp.check1.ok === 3, "ppg.v1 untouched: pages read and quick-check results intact");
   ok(errs.length === 0, "no page errors" + (errs.length ? ": " + errs.join(" | ") : "")); await ctx.close();

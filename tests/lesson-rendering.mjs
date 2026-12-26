@@ -2,7 +2,7 @@
 // The CPU path must produce real geometry, stay within its buffer budget,
 // keep working after changing the width, and stay out of ordinary downloads.
 import assert from "node:assert/strict";
-import {diagramTest} from "./viz-driver.mjs";
+import {diagramTest, navigateSchool} from "./viz-driver.mjs";
 import {LESSONS} from "../data/index.js";
 import {mergeSections} from "../js/views/merge-sections.js";
 import {PAGE_ORDER} from "../data/order.js";
@@ -26,13 +26,13 @@ await diagramTest(async({p,width,open,press})=>{
   const errors=[];
   p.on("request",r=>{if(r.url().includes("/line-plot.js"))imports++;});
   p.on("console",msg=>{if(msg.type()==="error")errors.push(msg.text().slice(0,140));});
-  const root=process.env.BASE||"http://127.0.0.1:8765/";
-  await p.goto(root+"#/course");
+  const root=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
+  await p.goto(root+"/course");
+  await p.locator("#cq").waitFor();
   for(const {route,type,index,title} of scenes){
-    // Two models can share a lesson. Navigating to the exact same URL
-    // reloads the document in WebKit and discards the renderer cache.
-    const url=root+"#/lesson/"+route;
-    if(p.url()!==url)await p.goto(url);
+    // When two models share a lesson, switch panes on the same page.
+    const path="/lesson/"+route;
+    if(p.url()!==root+path+"/")await navigateSchool(p, path);
     await p.waitForFunction(title=>document.querySelector(".sec h2")?.textContent===title,title);
     if(index){
       await p.locator(".sec .switch-lesson-view button").nth(index).click();

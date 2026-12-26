@@ -1,9 +1,9 @@
 // Check phone navigation with the real pager, contents menu and browser history.
 // Usage: node tests/nav-top.mjs [lessonId ...]
 import assert from "node:assert/strict";
-import { diagramTest } from "./viz-driver.mjs";
+import { diagramTest, navigateSchool } from "./viz-driver.mjs";
 
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const lessons = process.argv.length > 2 ? process.argv.slice(2) : ["gl1", "gl2", "fw1"];
 
 await diagramTest(async ({p, press}) => {
@@ -24,7 +24,7 @@ await diagramTest(async ({p, press}) => {
   const course = p.locator("#cq");
 
   for (const id of lessons) {
-    await p.goto(base + "#/lesson/" + id + "/0");
+    await p.goto(base + "/lesson/" + id + "/0");
     await step(0);
     const rows = p.locator(".prog-row");
     const turns = Math.min(await rows.count() - 1, 8);
@@ -52,7 +52,7 @@ await diagramTest(async ({p, press}) => {
     await atTop(id + " after Previous");
 
     await bottom();
-    await p.goto(base + "#/course");
+    await press(p.locator('#nav [data-nav="course"]'));
     await course.waitFor();
     await atTop(id + " lesson to course");
     // The recently opened title can wrap to a different number of lines
@@ -62,7 +62,7 @@ await diagramTest(async ({p, press}) => {
       return scrollY;
     });
     assert.ok(courseY > 0, "Course must be scrolled before leaving");
-    await p.goto(base + "#/lesson/" + id + "/2");
+    await navigateSchool(p, "/lesson/" + id + "/2");
     await p.locator(".prog-trig").waitFor();
     await atTop(id + " course to lesson");
 
@@ -73,7 +73,7 @@ await diagramTest(async ({p, press}) => {
     await p.waitForFunction(y => Math.abs(scrollY - y) < 3, courseY);
   }
 
-  await p.goto(base + "#/glossary/Blade-angle");
+  await navigateSchool(p, "/glossary?term=Blade-angle");
   await p.waitForFunction(() => {
     const row = document.querySelector("#g-blade-angle.hit");
     if (!row) return false;

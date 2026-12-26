@@ -4,11 +4,11 @@ import assert from "node:assert/strict";
 import { diagramTest } from "./viz-driver.mjs";
 import { loadDictionary } from "../js/core/dictionary.js";
 
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const dictionary = await loadDictionary();
 const lessons = [...dictionary.values()].filter(entry=>entry.page).length;
 await diagramTest(async ({p, width, press, fit})=>{
-  await p.goto(base+"#/glossary");
+  await p.goto(base+"/glossary");
   const input = p.getByRole("searchbox");
   const entries = p.locator(".glossary-entries");
   const rows = entries.locator("article");
@@ -25,7 +25,7 @@ await diagramTest(async ({p, width, press, fit})=>{
   await press(offer);
   assert.equal(await input.inputValue(),"Moment");
   assert.equal(await offer.count(),0);
-  await first.locator('a[href="#/lesson/gl5/terms"]').waitFor();
+  await first.locator('a[href="/lesson/gl5/terms"]').waitFor();
   await press(expand);
   assert.equal(await input.inputValue(),"");
   assert.equal(await rows.count(),batch);
@@ -59,14 +59,14 @@ await diagramTest(async ({p, width, press, fit})=>{
   ]){
     await input.fill(q);
     assert.equal(await first.locator("h2").textContent(),term,q);
-    assert.equal(await first.locator(".glossary-lesson").getAttribute("href"),"#/lesson/"+page,q);
+    assert.equal(await first.locator(".glossary-lesson").getAttribute("href"),"/lesson/"+page,q);
   }
   await input.fill("TACAN");
   assert.equal(await first.locator("h2").textContent(),"Tactical air navigation");
   assert.ok(await next.isHidden());
   await fit(entries);
   await input.fill("Keel effect");
-  assert.equal(await first.locator("a.glossary-lesson").getAttribute("href"),"#/lesson/gl3/stab");
+  assert.equal(await first.locator("a.glossary-lesson").getAttribute("href"),"/lesson/gl3/stab");
   assert.ok(await first.locator(".concept-show").isVisible());
   await input.fill("nonsense 7834");
   assert.equal(await rows.count(),0);
@@ -91,17 +91,19 @@ await diagramTest(async ({p, width, press, fit})=>{
     }
     return bad;
   }),[]);
-  await p.goto(base+"#/glossary/hot-spot");
+  await p.goto(base+"/glossary?term=hot-spot");
   await entries.locator("#g-hot-spot.hit").waitFor();
+  assert.equal(p.url(),base+"/glossary/?term=hot-spot");
   assert.equal(await input.inputValue(),"Hot spot");
-  assert.equal(await first.locator("a").getAttribute("href"),"#/lesson/ap3/hs");
+  assert.equal(await first.locator("a").getAttribute("href"),"/lesson/ap3/hs");
   await fit(entries);
   await press(first.locator("a"));
   await p.locator('[data-reading-page="ap3/hs"]').waitFor();
   await p.goBack();
   await entries.locator("#g-hot-spot.hit").waitFor();
+  assert.equal(p.url(),base+"/glossary/?term=hot-spot");
   assert.equal(await input.inputValue(),"Hot spot");
-  await p.goto(base+"#/lesson/gl1/parts");
+  await p.goto(base+"/lesson/gl1/parts");
   const term = p.locator('.sec .gl[data-term="rudder"]').first();
   await p.locator(".ramp-figure").waitFor();
   await p.evaluate(()=>document.fonts.ready);
@@ -110,12 +112,12 @@ await diagramTest(async ({p, width, press, fit})=>{
   await p.keyboard.press("Enter");
   const pop=p.locator("#pop");
   await pop.waitFor();
-  const link=pop.locator('a[href="#/lesson/gl2/primary"]');
+  const link=pop.locator('a[href="/lesson/gl2/primary"]');
   assert.ok(await link.isVisible());
   for(let i=0;i<3&&!await link.evaluate(a=>document.activeElement===a);i++)await p.keyboard.press("Tab");
   assert.ok(await link.evaluate(a=>document.activeElement===a),await p.evaluate(()=>[document.activeElement?.outerHTML.slice(0,130), document.querySelector("#pop").hidden].join(" ")));
   await p.keyboard.press("Shift+Tab");
-  assert.ok(await pop.locator('a[href^="#/glossary/"]').evaluate(a=>document.activeElement===a));
+  assert.ok(await pop.locator('a[href^="/glossary?term="]').evaluate(a=>document.activeElement===a));
   await p.keyboard.press("Escape");
   assert.ok(await term.evaluate(e=>document.activeElement===e));
   assert.ok(await pop.isHidden());

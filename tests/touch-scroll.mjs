@@ -5,7 +5,7 @@
 //         control (.pad: yoke, trim wheel; the V-g handle). No 3D view is exempt: none of them may block panning.
 import { createRequire } from "module"; import { execSync } from "child_process";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin;
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 744, height: 1133 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
 let pg = await ctx.newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
@@ -27,42 +27,42 @@ async function open(route, sel) { await visit(route); await pg.waitForTimeout(15
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
 if (!process.argv.includes("--audit-only")) {
   // GL2 "The numbers on the dial": swipe up starting on the dial face
-  await open("#/lesson/gl2/limits", ".viz.vspd .stage");
+  await open("/lesson/gl2/limits", ".viz.vspd .stage");
   let r = await pg.locator(".viz.vspd .stage").boundingBox(); ok((await swipeFrom(r.x + r.width / 2, r.y + Math.min(r.height * 0.45, 500))) > 100, "GL2 airspeed dial (vspeeds): swipe on the dial scrolls the page");
   // EM1 engine failure (chair-fly): blank stage area right of the item buttons
-  await open("#/lesson/em1/to", ".viz.chairfly .stage");
+  await open("/lesson/em1/to", ".viz.chairfly .stage");
   const pt = await pg.evaluate(() => { const st = document.querySelector(".viz.chairfly .stage"), R = st.getBoundingClientRect();
     for (let y = R.top + 20; y < Math.min(R.bottom, innerHeight) - 20; y += 12) for (let x = R.right - 20; x > R.left + 20; x -= 12) { const e = document.elementFromPoint(x, y); if (e && !e.closest("button,a,input,[role=slider]")) return [x, y]; } return null; });
   ok(!!pt, "EM1 chair-fly: found blank area in the chair-fly visual"); if (pt) ok((await swipeFrom(pt[0], pt[1])) > 100, `EM1 chair-fly: swipe on blank area (${pt.map(Math.round)}) scrolls the page`);
   // GL1 engine-start flow: swipe on the panel picture (on a control and between controls) scrolls the page
-  await open("#/lesson/gl1/ground", ".viz.startflow .sf-panel");
+  await open("/lesson/gl1/ground", ".viz.startflow .sf-panel");
   r = await pg.locator(".viz.startflow .sf-panel").boundingBox(); ok((await swipeFrom(r.x + r.width * 0.42, r.y + r.height * 0.4)) > 100, "GL1 start flow: swipe on the panel scrolls the page");
-  await open("#/lesson/gl1/ground", ".viz.startflow .sf-panel");
+  await open("/lesson/gl1/ground", ".viz.startflow .sf-panel");
   r = await pg.locator('.viz.startflow .sf-c[aria-label="the throttle"]').boundingBox(); ok((await swipeFrom(r.x + r.width / 2, r.y + r.height / 2)) > 100, "GL1 start flow: swipe starting on a control scrolls the page");
   // The other flow trainers (FW1 Before start and Securing, GL1 run-up and walk-around): swipe from the middle of the picture
-  for (const [route, name] of [["#/lesson/fw1/start", "FW1 before start flow"], ["#/lesson/fw1/sec", "FW1 securing flow"], ["#/lesson/gl1/runup", "GL1 run-up flow"], ["#/lesson/gl1/walk", "GL1 walk-around flow"]]) {
+  for (const [route, name] of [["/lesson/fw1/start", "FW1 before start flow"], ["/lesson/fw1/sec", "FW1 securing flow"], ["/lesson/gl1/runup", "GL1 run-up flow"], ["/lesson/gl1/walk", "GL1 walk-around flow"]]) {
     const picture=route.endsWith("/walk")?".cl-walk .cl-art":".viz.startflow .sf-panel";
     await open(route,picture); r = await pg.locator(picture).boundingBox();
     ok((await swipeFrom(r.x + r.width * 0.5, r.y + r.height * 0.45)) > 100, `${name}: swipe on the picture scrolls the page`);
     await open(route,picture); const c = await pg.locator(route.endsWith("/walk")?".cl-walk .cl-stop":".viz.startflow .sf-c").first().boundingBox();
     ok((await swipeFrom(c.x + c.width / 2, c.y + c.height / 2)) > 100, `${name}: swipe starting on a control scrolls the page`); }
   // Pitot-static trainer gauges
-  await open("#/lesson/gl2/pitot", ".viz.px .stage");
+  await open("/lesson/gl2/pitot", ".viz.px .stage");
   r = await pg.locator(".viz.px .stage").boundingBox(); ok((await swipeFrom(r.x + r.width / 2, r.y + r.height * 0.3)) > 100, "GL2 pitot-static: swipe on the gauges scrolls the page");
   // 3D visuals no longer grab touch: a swipe that starts in the middle of the model scrolls the page (the View slider turns it instead)
-  for (const [route, name] of [["#/lesson/gl1/parts", "GL1 3D airplane"], ["#/lesson/gl1/build", "GL1 fuselage construction"], ["#/lesson/gl1/wind", "GL1 taxi wind"], ["#/lesson/gl10/overview", "GL10 3D airspace"]]) {
+  for (const [route, name] of [["/lesson/gl1/parts", "GL1 3D airplane"], ["/lesson/gl1/build", "GL1 fuselage construction"], ["/lesson/gl1/wind", "GL1 taxi wind"], ["/lesson/gl10/overview", "GL10 3D airspace"]]) {
     // The view slider may be below the fold. Start a real swipe over the
     // canvas, not in the header above it or offscreen.
     await open(route, ".viz:has(.viewctl) .stage"); const g = await pg.evaluate(() => { const v = document.querySelector(".viz .viewctl"), st = v.closest(".viz").querySelector(".stage"), R = st.getBoundingClientRect(); return { x: R.left + R.width / 2, y: R.top + R.height / 2, ta: getComputedStyle(st.querySelector("canvas")).touchAction }; });
     ok(g.y>60 && g.y<1133-60 && /pan-y|auto|manipulation/.test(g.ta), `${name}: the 3D canvas lets the page pan (touch-action ${g.ta})`);
     ok((await swipeFrom(g.x, g.y)) > 100, `${name}: swipe on the model scrolls the page`); }
   // Drag controls: the rudder pedals move sideways only, so an up/down swipe that starts on them scrolls the page
-  await open("#/lesson/gl2/primary", ".viz .pf-pedals"); r = await pg.locator(".viz .pf-pedals").first().boundingBox();
+  await open("/lesson/gl2/primary", ".viz .pf-pedals"); r = await pg.locator(".viz .pf-pedals").first().boundingBox();
   ok((await swipeFrom(r.x + r.width / 2, r.y + r.height / 2)) > 100, "GL2 flight controls: an up/down swipe starting on the rudder pedals scrolls the page");
   // Phone held sideways (844x390): the 3D stage is capped so the page above and below stays reachable, and a swipe anywhere on it scrolls
   { const lctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
     const keep = [pg, cdp]; pg = await lctx.newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} }); cdp = await lctx.newCDPSession(pg); pg.on("pageerror", (e) => errs.push(e.message));
-    for (const route of ["#/lesson/gl1/parts", "#/lesson/gl1/build"]) {
+    for (const route of ["/lesson/gl1/parts", "/lesson/gl1/build"]) {
       await visit(route); await pg.waitForSelector(".viz .viewctl", { timeout: 8000 }).catch(() => {}); await pg.waitForTimeout(800); if (!(await pg.$(".viz .viewctl"))) { ok(false, "no 3D visual on " + route); continue; }
       await pg.evaluate(() => { const v = document.querySelector(".viz:has(.viewctl)"); window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 10); }); await pg.waitForTimeout(900);
       const g = await pg.evaluate(() => { const S = document.querySelector(".viz:has(.viewctl) .stage").getBoundingClientRect(); return { sh: S.height, vh: innerHeight, x: S.left + S.width / 2, y: S.top + S.height / 2 }; });

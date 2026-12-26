@@ -10,7 +10,7 @@ await diagramTest(async ({p,width,open,press,fit})=>{
     if(process.env.ONLY&&!new RegExp(process.env.ONLY).test(group+" "+id))continue;
     const root = p.locator('[data-subject="'+id+'"]');
     console.log(width,id);
-    // Hash navigation can leave the outgoing page visible during import.
+    // Navigation can leave the outgoing page visible during import.
     await open(lesson,`.page-visual[data-lesson-page="${page}"]`);
     await root.waitFor();
     await root.evaluate(e=>e.scrollIntoView({block:"center"}));

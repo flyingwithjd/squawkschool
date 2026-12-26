@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 
 const {chromium, webkit} = createRequire(import.meta.url)("playwright-core");
-const home = process.env.BASE || "http://127.0.0.1:8765/";
+const home = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"],
@@ -55,7 +55,7 @@ try {
         };
       }
     });
-    await p.goto(home+"#/lesson/gl4/dir");
+    await p.goto(home+"/lesson/gl4/dir");
     const v=p.locator(".call-exercise"), field=v.locator("svg");
     const btn=name=>v.getByRole("button",{name,exact:true});
     await v.waitFor();
@@ -97,7 +97,7 @@ try {
       await btn("Hear call").waitFor();
     }
     assert.equal(await p.evaluate(()=>localStorage.getItem("ppg.v1")),progress);
-    await p.goto(home+"#/lesson/ap7/ctaf");
+    await p.goto(home+"/lesson/ap7/ctaf");
     await v.locator(".call-location").first().waitFor();
     for (const [i,t] of reports.entries()){
       assert.equal(await v.locator(".call-script").textContent(),"“"+t.text+"”");

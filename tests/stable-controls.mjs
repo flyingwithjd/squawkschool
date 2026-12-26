@@ -7,7 +7,7 @@
 import { createRequire } from "module"; const require = createRequire("/workspace/pgs-build/");
 const { chromium } = require("playwright-core"); import { execSync } from "child_process";
 const argv = process.argv.slice(2);
-const routes = argv.length ? argv : execSync("node tests/routes.mjs", { cwd: "/workspace/pilot-ground-school" }).toString().trim().split("\n").filter((r) => r.startsWith("#/lesson/") || r.startsWith("#/module/") || r.startsWith("#/tools"));
+const routes = argv.length ? argv : execSync("node tests/routes.mjs", { cwd: "/workspace/pilot-ground-school" }).toString().trim().split("\n").filter((r) => r.startsWith("/lesson/") || r.startsWith("/module/") || r.startsWith("/tools"));
 const w = +(process.env.W || 1440), hh = +(process.env.H || 900), TOL = 1.5;
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: w, height: hh }, hasTouch: w < 1100, isMobile: w < 500, reducedMotion: "reduce" }); const pg = await ctx.newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} }); /* entry gate */ 
@@ -21,7 +21,7 @@ const snap = (vi) => pg.evaluate((vi) => { const v = document.querySelectorAll("
 const ROW = 70, SIDE = 32;
 const seen = new Set(); let bad = 0, nviz = 0, nclick = 0; const report = {};
 for (const r of routes) {
-  await pg.goto("about:blank"); await pg.goto((process.env.BASE || "http://localhost:8765/index.html") + r); await pg.waitForTimeout(1000);
+  await pg.goto("about:blank"); await pg.goto(new URL(process.env.BASE || "http://localhost:8765").origin + r); await pg.waitForTimeout(1000);
   const list = await pg.evaluate(() => [...document.querySelectorAll("[data-viz]")].map((v, i) => ({ i, type: v.dataset.viz, sig: v.dataset.viz + "|" + [...v.querySelectorAll("button")].map((b) => b.textContent.trim()).join(",").slice(0, 300) })));
   for (const V of list) { if (seen.has(V.sig)) continue; seen.add(V.sig); nviz++;
     const labels = await pg.evaluate((vi) => [...document.querySelectorAll("[data-viz]")[vi].querySelectorAll("button")].filter((b) => b.offsetParent && !b.closest("svg") && !b.matches(".gl")).map((b, j) => j), V.i);
@@ -30,7 +30,7 @@ for (const r of routes) {
       const before = await snap(V.i); if (!before) break;
       const name = await pg.evaluate(([vi, j]) => { const bs = [...document.querySelectorAll("[data-viz]")[vi].querySelectorAll("button")].filter((b) => b.offsetParent && !b.closest("svg") && !b.matches(".gl")); const b = bs[j]; if (!b || b.disabled) return null; b.click(); return (b.getAttribute("aria-label") || b.textContent).trim().replace(/\s+/g, " ").slice(0, 30); }, [V.i, j]);
       if (name == null) continue; nclick++; await pg.waitForTimeout(260);
-      if (!(await pg.evaluate(() => location.hash)).startsWith(r.split("?")[0].slice(0, 12))) { await pg.goBack(); await pg.waitForTimeout(800); continue; }
+      if (!(await pg.evaluate(() => location.pathname)).startsWith(r.split("?")[0].slice(0, 12))) { await pg.goBack(); await pg.waitForTimeout(800); continue; }
       const after = await snap(V.i); if (!after) break;
       for (const [k, a] of Object.entries(before)) { const c = after[k]; if (!c) continue; const lab = k.replace(/#1$/, "");
         if (Math.abs(c[0] - a[0]) > SIDE) probs.push(`[${name}] group "${lab}" jumped sideways ${Math.round(c[0] - a[0])}px`);

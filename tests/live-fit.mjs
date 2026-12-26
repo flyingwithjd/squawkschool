@@ -3,7 +3,7 @@
 // (above the fixed bottom nav), and so must every chip button, with no chip text cut off or scrolled sideways. Also checks that sliders come right after the stage, and that a vertical swipe starting
 // on a horizontal chip row still scrolls the page. Usage: node tests/live-fit.mjs [sectionId ...]
 import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const BASE = process.env.BASE || "http://localhost:8765/";
 import {systems,selectVisual} from "./lesson-visuals.mjs";
 const ALL={...systems};
 Object.assign(ALL, { "gl3/stab": "stability", "gl3/lift": "aoa", "gl3/newton:2":"aoa", "fl3/slow": "aoa", "gl10/overview": "airspace", "gl7/front": "front", "gl4/legs": "pattern", "gl4/entry": "pattern", "ap7/entry": "pattern" });

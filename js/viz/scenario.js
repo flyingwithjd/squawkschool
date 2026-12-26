@@ -110,7 +110,7 @@ export function mount(host, opts={}) {
       }));
       const [unit,page]=item.reading.split("/");
       const reading=pagesOf(unit).find(p=>p.id===page);
-      actions.append(h("a",{class:"sc-read",href:"#/lesson/"+item.reading},"Review " + (reading?.title || "the lesson") + " →"));
+      actions.append(h("a",{class:"sc-read",href:"/lesson/"+item.reading},"Review " + (reading?.title || "the lesson") + " →"));
     }
     response.append(actions,compare);
     if(last)response.append(references(item));

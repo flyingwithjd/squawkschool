@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 await diagramTest(async ({p, press}) => {
   const bank = "**/data/lessons/gl15.js*";
   const requests = [];
   p.on("request", r => { if (r.url().includes("/data/lessons/")) requests.push(r.url()); });
-  await p.goto(base + "#/lesson/gl3/0");
+  await p.goto(base + "/lesson/gl3/0");
   for (let i = 0; i < 3; i++) await press(p.locator(".secnav .pg.next"));
   const start = p.locator(".cp-btns .btn.pri");
   await start.waitFor();

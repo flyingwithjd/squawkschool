@@ -50,7 +50,7 @@ await diagramTest(async({open,fit,press,p})=>{
     for(const [i,v] of [gs,d,g].entries())await f.locator("input:visible").nth(i).fill(String(v));
     await fit(f);
   }
-  await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/gl14/plan");
+  await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/lesson/gl14/plan");
   await p.locator(".sec [data-viz='navlog']").waitFor();
   await p.goBack();
   await f.waitFor();

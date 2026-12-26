@@ -6,7 +6,7 @@ export const G = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) => [no
 const ALIAS = { "flight service": "fss", "5 cs": "five cs", "five c's": "five cs", "lights, camera, action": "lights camera action", "aviate, navigate, communicate": "aviate navigate communicate", vso: "vs0", acs: "airman certification standards", vmc: "vmc (speed)", "best glide": "vg", "best glide speed": "vg", "nav lights": "position lights", "navigation lights": "position lights", strobes: "strobe lights", "flashing beacon": "beacon", "anti-collision beacon": "beacon" };
 const find = (k) => { k = norm(k); if (Object.hasOwn(ALIAS, k)) k = ALIAS[k]; if (Object.hasOwn(G, k)) return k; return [k.replace(/s$/, ""), k.replace(/es$/, ""), k.replace(/ies$/, "y")].find((x) => Object.hasOwn(G, x)) || null; };
 export function term(key) { const k = find(key); return k ? G[k] : null; }
-export const glossaryHref = (k) => "#/glossary/" + encodeURIComponent(norm(k).replace(/\s+/g, "-"));
+export const glossaryHref = (k) => "/glossary?term=" + encodeURIComponent(norm(k).replace(/\s+/g, "-"));
 // [[term]] or [[shown text|glossary key]] -> tappable popover term
 const TERMS = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 // A self-contained diagram keeps the term label without opening the page's glossary.
@@ -90,7 +90,7 @@ export function initPopovers() {
     if (open && open !== b) open.setAttribute("aria-expanded", "false");
     const current = b.closest("[data-reading-page]")?.dataset.readingPage;
     const lesson = current && g.page && current !== g.page
-      ? ["#/lesson/"+g.page, "Open lesson"] : !current ? g.more : null;
+      ? ["/lesson/"+g.page, "Open lesson"] : !current ? g.more : null;
     pop.innerHTML = `<span class="label">${esc(g.term)}</span><div class="pdef">${g.def}</div>${g.src ? `<span class="src">${esc(g.src)}</span>` : ""}<span class="plinks"><a href="${glossaryHref(k)}">Full glossary entry</a>${lesson ? `<a href="${esc(lesson[0])}">${esc(lesson[1])} →</a>` : ""}</span>`;
     const diagram = illustrations.get(b.closest(".sec"));
     const part = diagram?.names.get(k);
@@ -166,5 +166,5 @@ export function initPopovers() {
     if (open && !pop.matches(":hover") && Math.abs(open.getBoundingClientRect().top-anchorY) > 1) close();
   }, {passive:true});
   addEventListener("resize", () => open && place(open));
-  addEventListener("hashchange", () => close());
+  addEventListener("sqs:route", () => close());
 }

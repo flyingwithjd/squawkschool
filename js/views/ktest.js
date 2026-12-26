@@ -1,7 +1,8 @@
 // Optional practice test. The mix and question wording are Squawk School’s.
 // Format reference: FAA Airman Knowledge Testing Matrix, PAR.
 import { SKILLS } from "../../data/skills.js?v=0307e35d86";
-import { h, esc, shuffle, goHash } from "../core/util.js?v=0307e35d86";
+import { h, esc, shuffle } from "../core/util.js?v=0307e35d86";
+import { navigate } from "../core/route.js?v=0307e35d86";
 import { canAsk } from "../core/srs.js?v=0307e35d86";
 import { QUESTIONS, LESSONS, secKey } from "../../data/index.js?v=0307e35d86";
 import { ACS_AREAS } from "../../data/acs.js?v=0307e35d86";
@@ -102,7 +103,7 @@ export function studyRecs(queue, got) {
     const L = LESSONS[r.lid] || {}, pages = pagesOf(r.lid);
     const sid = Object.entries(r.secs).sort((a, b) => b[1] - a[1])[0]?.[0];
     const pg = sid && pages.find((x) => x.id === sid);
-    return { lid: r.lid, n: r.n, href: sid ? `#/lesson/${r.lid}/${sid}` : `#/lesson/${r.lid}`, title: `${L.code || r.lid} · ${L.title || ""}`.replace(/ · $/, ""), page: pg ? (pg.title || pg.label) : "" };
+    return { lid: r.lid, n: r.n, href: sid ? `/lesson/${r.lid}/${sid}` : `/lesson/${r.lid}`, title: `${L.code || r.lid} · ${L.title || ""}`.replace(/ · $/, ""), page: pg ? (pg.title || pg.label) : "" };
   });
   return { recs, known: known.length, miss: missed.length };
 }
@@ -123,11 +124,11 @@ export function ktest(host) { const p = page(host); const P = pools(true), out =
   <div class="kt-sum"><div><span class="label">Questions</span><b>${n}</b><small>drawn fresh each attempt</small></div><div><span class="label">Time</span><b>${minutes} min</b><small>same as the FAA test</small></div><div><span class="label">To pass</span><b>70%</b><small>${Math.ceil(KT.n * KT.pass)} of ${KT.n} correct</small></div></div>
   <details class="check-pages mt2"><summary>What’s on this practice test?</summary><p class="dim">This is our practice mix. It covers the 13 private pilot knowledge areas, with extra emphasis on preflight decisions and navigation. Some questions use FAA figures.</p>
   <div class="kt-areas">${Object.keys(ACS_AREAS).filter((a) => W[a] && (full[a] || []).length).map((a) => `<div class="kt-row"><span class="code">${esc(a)}</span><span class="kt-name">${esc(ACS_AREAS[a])}</span><span class="kt-share" aria-hidden="true"><i style="width:${(out[a] || 0)*100/Math.max(...Object.values(out))}%"></i></span><b>${out[a] || 0}</b></div>`).join("")}</div></details>`;
-  const b = h("button", { class: "btn pri arrow", type: "button" }, "Begin the test"); p.querySelector(".kt-sum").after(h("div", { class: "btns mt" }, b, h("a", { class: "btn ghost", href: "#/sim" }, "Stage Checks")));
+  const b = h("button", { class: "btn pri arrow", type: "button" }, "Begin the test"); p.querySelector(".kt-sum").after(h("div", { class: "btns mt" }, b, h("a", { class: "btn ghost", href: "/sim" }, "Stage Checks")));
   p.insertAdjacentHTML("beforeend", `<p class="src mt2" style="white-space:normal">Practice questions by Squawk School · FAA-S-ACS-6C · FAA-CT-8080-2H · <a href="https://www.faa.gov/training_testing/testing/acs/acs_knowledge_test_table.pdf" target="_blank" rel="noopener">FAA test format ↗</a></p>`);
   autoTerms(p);
   b.onclick = () => { const { queue, byArea } = draw(P, out), got = {}; p.innerHTML = ""; window.scrollTo(0, 0);
-    session(p, { queue, mode: "exam", choiceLimit:3, title: KT.title, label: `${KT.title} · ${queue.length} questions`, minutes, passMark: KT.pass, onExit: () => goHash("#/ktest"),
+    session(p, { queue, mode: "exam", choiceLimit:3, title: KT.title, label: `${KT.title} · ${queue.length} questions`, minutes, passMark: KT.pass, onExit: () => navigate("/ktest"),
       onAnswer: (id, ok) => { got[id] = !!ok; },
       onFinish: (r) => { const prev = ktHistory().slice(-1)[0]; recordAttempt(r, KT.title);
         const rows = Object.keys(ACS_AREAS).map((a) => { const ids = queue.filter((id) => byArea[id] === a); if (!ids.length) return ""; const ok = ids.filter((id) => got[id]).length;

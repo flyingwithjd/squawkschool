@@ -3,7 +3,7 @@
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const browser = await (process.env.WEBKIT ? webkit.launch() : chromium.launch({
   executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
   args: ["--enable-unsafe-swiftshader"]
@@ -22,7 +22,7 @@ try {
   const page = await ctx.newPage(), idle = await ctx.newPage();
   page.setDefaultTimeout(4500);
   const go = async route => {
-    await page.goto(base + "#/" + route);
+    await page.goto(base + "/" + route);
     await page.waitForFunction(() => document.querySelector("main")?.innerText.trim().length > 10);
     await page.waitForTimeout(120);
   };
@@ -48,7 +48,7 @@ try {
   }
   await go("review");
   await checkHelp(".review-new", /How readiness works/);
-  await idle.goto(base + "#/course");
+  await idle.goto(base + "/course");
   await idle.waitForSelector("#cq");
   const { id, topic, text } = await page.evaluate(async () => {
     const tag = document.querySelector('meta[name="build"]').content;
@@ -127,7 +127,7 @@ try {
   await checkHelp("#ready-card", /entire stage/);
   await checkHelp("#blind-card", /How to clear blind spots/, "button");
   await page.locator("#blind-card .go").click();
-  await page.waitForURL("**/#/blindspots");
+  await page.waitForURL("**/blindspots/");
   await checkHelp(".blind-lesson .hero", /Any miss opens a blind spot/);
   await go("lesson/gl1/wrap");
   await setTime(due + 24 * 3600000);
@@ -135,7 +135,7 @@ try {
   await page.waitForSelector(".cp-intro");
   assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Review 2 questions"]);
   await page.getByRole("button", {name:"Continue reading"}).click();
-  await page.waitForURL("**/#/lesson/gl1/1");
+  await page.waitForURL("**/lesson/gl1/1/");
   await page.locator(".pg.next").click();
   await go("lesson/gl1/wrap");
   assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Review 2 questions"]);

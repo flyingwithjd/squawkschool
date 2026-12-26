@@ -6,7 +6,7 @@ const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]
 });
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const flows=["bstart","start","runup","secure","takeoff","climb","cruise","descent","preland","landing","goaround","afterland"];
 const embedded=["gl1/ground","gl1/runup","fw1/start","fw1/sec"];
 try{
@@ -24,13 +24,13 @@ try{
       };
     },flat);
     const deck=p.locator(".sf-deck").first();
-    async function open(hash){
-      await p.goto(base+"#/"+hash+(hash.startsWith("procedures/")?"/drill":""));
+    async function open(path){
+      await p.goto(base+"/"+path+(path.startsWith("procedures/")?"/drill":""));
       await deck.locator("canvas").waitFor({state:"attached"});
       await deck.locator(".sf-viewport :is(canvas,.sf-closeup):visible").first().waitFor();
       await deck.locator(".sf-viewport").evaluate(el=>el.scrollIntoView({block:"center"}));
       await p.waitForFunction(()=>document.querySelector(".sf-panel").viewBox.baseVal.width!==1500);
-      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),hash+" overflow");
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+" overflow");
     }
     const routes=width===390?flows:["start","runup"];
     // Camera buttons must never change the checklist. A successful Check
@@ -287,7 +287,7 @@ try{
       await tap(deck.locator('[data-v=g]'));
       assert.ok(await deck.locator("[data-displays]").count());
     }
-    await p.goto(base+"#/procedures/walk");
+    await p.goto(base+"/procedures/walk");
     const walk=p.locator(".cl-walk");
     await walk.locator(".cl-brief").waitFor();
     await tap(walk.locator("[data-act=map]"));

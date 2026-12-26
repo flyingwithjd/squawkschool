@@ -230,7 +230,7 @@ const models=new Map();
 async function aircraftData(id){
   if(!fleet.includes(id))throw Error("Unknown preview");
   if(!models.has(id)){
-    const url=new URL("../../assets/fleet/"+id+".bin",import.meta.url);
+    const url=new URL("/assets/fleet/"+id+".bin",import.meta.url);
     url.search=new URL(import.meta.url).search;
     const response=await fetch(url);
     if(!response.ok)throw Error("Aircraft unavailable");
@@ -334,7 +334,7 @@ export async function mountHero172(host,compact=false,aircraft="c172"){
     canvas.remove();
     stage.classList.add("static-airframe");
     stage.dataset.aircraft=id;
-    const path=compact?"../../radio/css/"+(id==="c172"?"skyhawk.png":id+".webp"):"../../assets/skyhawk-home.webp";
+    const path=compact?"/radio/css/"+(id==="c172"?"skyhawk.png":id+".webp"):"/assets/skyhawk-home.webp";
     stage.style.backgroundImage='url("'+new URL(path,import.meta.url)+'")';
   }
   try{

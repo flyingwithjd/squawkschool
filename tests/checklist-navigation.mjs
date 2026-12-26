@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 import {emergencies} from "../data/checklists/catalog.js";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press,width})=>{
   const q=s=>p.locator(s);
   const go=async sel=>{
@@ -12,13 +12,13 @@ await diagramTest(async({p,press,width})=>{
   };
   const act=name=>go("[data-act="+name+"]");
   const open=async path=>{
-    await p.goto(base+"#/procedures/"+path);
+    await p.goto(base+"/procedures/"+path);
     await q(".cl-book[data-checklist="+path.split("/")[0]+"] .cl-brief").waitFor();
   };
   const active=async id=>assert.equal(await q(".cl-line[aria-current]").getAttribute("data-line"),id);
   const count=async n=>assert.equal(await q(".cl-count b").textContent(),String(n));
-  const link=id=>'.cl-link[href="#/procedures/'+id+'"]';
-  await p.goto(base+"#/procedures");
+  const link=id=>'.cl-link[href="/procedures/'+id+'"]';
+  await p.goto(base+"/procedures");
   await q(".cl-banner").waitFor();
   assert.ok(await q(".cl-banner a").isVisible());
   await q(".cl-find input").fill("gumPs");
@@ -145,8 +145,8 @@ await diagramTest(async({p,press,width})=>{
   await count(1);
 
   // A lesson can open its written list and come back to the same page.
-  await p.goto(base+"#/lesson/fl8/stab");
-  const trip='.lesson-extras .cockpit-trip a[href="#/procedures/preland"]';
+  await p.goto(base+"/lesson/fl8/stab");
+  const trip='.lesson-extras .cockpit-trip a[href="/procedures/preland"]';
   await go(".lesson-extras > summary");
   await q(trip).waitFor();
   const before=p.url();
@@ -175,7 +175,7 @@ await diagramTest(async({p,press,width})=>{
         const sample=box(".cl-tray"),action=box(".cl-work-buttons");
         return sample.right<action.left && sample.bottom>action.top;
       }),"sample and decision should be side by side at "+w);
-      await p.goto(base+"#/procedures");
+      await p.goto(base+"/procedures");
       await q(".cl-home").waitFor();
       // Each width begins at the simulated drain rather than at a saved sample.
       await open("walk");

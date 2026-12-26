@@ -2,7 +2,7 @@
 // 12-hour scheduling of misses and correct guesses, blind-spot clearing, and practice-ahead.  Usage: node tests/qflow-data.mjs
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://127.0.0.1:8765/";
+const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const fails = []; const ok = (c, m) => { if (!c) fails.push(m); else console.log("  ok", m); };
 const D = 864e5, NOW = Date.now();
@@ -23,7 +23,7 @@ const OLD = { v: 1, created: NOW - 30 * D, items: {
   settings: { confidence: true, newPerSession: 6 }, presolo: { airport: "KXYZ", ans: { 0: "x" } } };
 const ctx = await b.newContext({ viewport: { width: 744, height: 1133 } }); const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", (x) => errs.push(x.message));
 await pg.addInitScript((old) => { try { localStorage.setItem("sqs.access", "1"); if (!sessionStorage.getItem("seeded")) { localStorage.setItem("ppg.v1", old); sessionStorage.setItem("seeded", "1"); } } catch (x) {} }, JSON.stringify(OLD));
-await pg.goto(BASE + "#/"); await pg.waitForTimeout(1500);
+await pg.goto(BASE + "/"); await pg.waitForTimeout(1500);
 const r = await pg.evaluate(async ({ OLD, NOW, D }) => { const v = document.querySelector('meta[name="build"]').content; const imp = (p) => import(`/${p}?v=${v}`);
   const st = await imp("js/core/store.js"), srs = await imp("js/core/srs.js"), pr = await imp("js/core/progress.js"), data = await imp("data/index.js");
   const out = {}; st.save(true); const s = JSON.parse(localStorage.getItem("ppg.v1"));

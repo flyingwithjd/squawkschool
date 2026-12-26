@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { diagramTest } from "./viz-driver.mjs";
 
 const flat = !!process.env.STATIC;
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 await diagramTest(async ({p,press}) => {
   const one = s => p.locator(s);
   const click = sel => press(one(sel));
@@ -14,7 +14,7 @@ await diagramTest(async ({p,press}) => {
   },value);
   const inLesson = () => one(".ramp-figure").waitFor();
   const read = () => p.evaluate(() => JSON.parse(localStorage.getItem("ppg.v1")).lessons.gl1.read);
-  await p.goto(base+"#/lesson/gl1");
+  await p.goto(base+"/lesson/gl1");
   await inLesson();
   await click('.ramp-answers [data-part=ailerons]');
   await click(".ramp-panel .btn.pri");
@@ -46,13 +46,13 @@ await diagramTest(async ({p,press}) => {
   assert.equal(await p.evaluate(() => scrollY),0);
   await p.selectOption("#ck-part", "throttle");
   await one('[data-range="throttle"]').fill("1700");
-  await click('.ck-footer [href="#/procedures"]');
+  await click('.ck-footer [href="/procedures"]');
   await one(".find-groups input").fill("walk");
-  await click('a.cl-link[href="#/procedures/walk"]');
+  await click('a.cl-link[href="/procedures/walk"]');
   await one(".cl-walk .cl-brief").waitFor();
   await click(".cl-map-button");
   await one('.cl-walk [data-id="s5"]').press("Enter");
-  await click(".proc-bar a[href^='#/lesson']");
+  await click(".proc-bar a[href^='/lesson']");
   await one(".prog-trig").waitFor();
   await click("#page-back");
   await one(".cl-walk .cl-brief").waitFor();
@@ -76,7 +76,7 @@ await diagramTest(async ({p,press}) => {
   await press(one(".ramp-panel .tour-back").first());
   assert.match(await one(".ramp-feedback").textContent(),/Right/);
   await click(".pg.next");
-  await p.waitForURL("**/#/lesson/gl1/1");
+  await p.waitForURL("**/lesson/gl1/1/");
   await one(".sec h2").waitFor();
   assert.deepEqual(await read(),["parts"]);
   await click("#page-back");
@@ -84,17 +84,17 @@ await diagramTest(async ({p,press}) => {
   assert.match(await one(".ramp-feedback").textContent(),/Right/);
   assert.deepEqual(await read(),["parts"]);
   await p.goForward();
-  await p.waitForURL("**/#/lesson/gl1/1");
+  await p.waitForURL("**/lesson/gl1/1/");
   await one(".sec h2").waitFor();
   await p.goBack();
   await inLesson();
   await click("#page-back"); // deep-link fallback stays inside Squawk School
-  await p.waitForURL("**/#/course");
+  await p.waitForURL("**/course/");
   await click("#page-back");
-  await p.waitForURL("**/#/");
+  await p.waitForURL(base+"/");
   await one("#begin").waitFor();
   assert.equal(await p.evaluate(() => scrollY),0);
-  await p.goto(base+"#/lesson/gl1/build");
+  await p.goto(base+"/lesson/gl1/build");
   await click(".switch-lesson-view button:nth-child(3)");
   await one(".worked-choice").waitFor();
   await press(one(".worked-choice button").last());
@@ -105,7 +105,7 @@ await diagramTest(async ({p,press}) => {
   await one(".worked-reason").waitFor();
   assert.equal(await one(".worked-choice button").last().getAttribute("aria-pressed"),"true");
   if (flat) return;
-  await p.goto(base+"#/lesson/gl1/axes");
+  await p.goto(base+"/lesson/gl1/axes");
   await one(".axis-input").waitFor();
   assert.equal(await p.locator('.axis-mode [data-v=ground]').count(),0);
   await click('.axis-mode [data-v=pitch]');
@@ -118,7 +118,7 @@ await diagramTest(async ({p,press}) => {
   assert.equal(await one('.axis-mode [data-v=pitch]').getAttribute("aria-pressed"),"true");
   assert.match(await one('.axis-key').textContent(),/Lateral axis · Elevator/);
   assert.match(await one('.manual-axis .caption').textContent(),/Pitching up/);
-  await p.goto(base+"#/lesson/gl1/walk");
+  await p.goto(base+"/lesson/gl1/walk");
   await press(one(".switch-lesson-view button").last());
   await click('.walk [data-v="2"]');
   await press(one(".wk-btns button").last());

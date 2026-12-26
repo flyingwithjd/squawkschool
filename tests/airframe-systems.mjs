@@ -69,7 +69,7 @@ await diagramTest(async({p,width,open,press,fit})=>{
   await open("fl1/pre","figure.p3cap");
   await press(fig.locator('.chip[data-v="gear"]'));
   await press(fig.locator(".inspection-detail summary"));
-  const wheelLink=fig.locator('a[href="#/teach/gl1/subs/1/wheel"]');
+  const wheelLink=fig.locator('a[href="/teach/gl1/subs/1/wheel"]');
   await press(wheelLink);
   await p.locator(".teaching .p3-systems").waitFor();
   await tag(["Tire","Rim"]);
@@ -80,7 +80,7 @@ await diagramTest(async({p,width,open,press,fit})=>{
   }
   await turn.fill("0");
   await tag(["Caliper","Brake line","Pads","Disc"]);
-  await press(p.locator('.teaching a[href="#/lesson/gl1/subs/view/1/wheel"]'));
+  await press(p.locator('.teaching a[href="/lesson/gl1/subs/view/1/wheel"]'));
   await p.locator(".sec .p3-systems").waitFor();
   await tag(["Tire","Rim"]);
 });

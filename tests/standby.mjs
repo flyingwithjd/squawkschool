@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
 await diagramTest(async({p,press,fit})=>{
-  await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/gl2/gyro");
+  await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/lesson/gl2/gyro");
   const selector=p.locator(".switch-lesson-view button");
   await press(selector.nth(1));
   const panel=p.locator("figure.standby");
@@ -29,7 +29,7 @@ await diagramTest(async({p,press,fit})=>{
   await press(selector.first());
   await press(selector.nth(1));
   assert.equal(await panel.locator('[data-v="adc"]').getAttribute("aria-pressed"),"true");
-  await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/teach/gl2/gyro/2");
+  await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/teach/gl2/gyro/2");
   await firstLook();
   await press(selector.first());
   const power=p.locator(".ippow");

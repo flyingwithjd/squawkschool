@@ -1,6 +1,6 @@
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const PAD = 0.6;
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--no-sandbox"] });
 
@@ -66,11 +66,11 @@ async function measure(p) {
 }
 
 const jobs = [
-  ["#/procedures/climb/drill", "climb"],
-  ["#/lesson/gl1/ground", "start"],
-  ["#/lesson/fw1/start", "bstart"],
-  ["#/lesson/gl1/runup", "runup"],
-  ["#/procedures/takeoff/drill", "takeoff"],
+  ["/procedures/climb/drill", "climb"],
+  ["/lesson/gl1/ground", "start"],
+  ["/lesson/fw1/start", "bstart"],
+  ["/lesson/gl1/runup", "runup"],
+  ["/procedures/takeoff/drill", "takeoff"],
 ];
 let fail = 0, ok = 0;
 for (const [route, name] of jobs) {

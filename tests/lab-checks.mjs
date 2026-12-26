@@ -1,13 +1,13 @@
 // Serve with BASE set. Run once with Chromium and once with WEBKIT=1.
 import { diagramTest } from "./viz-driver.mjs";
 import assert from "node:assert/strict";
-const href=process.env.BASE||"http://127.0.0.1:8765/";
+const href=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const day=86400000;
 await diagramTest(async({p,press,fit})=>{
   const root=p.locator(".skill-lab");
   const get=key=>p.evaluate(k=>JSON.parse(localStorage.getItem("ppg.v1"))[k],key);
-  const go=async(hash,waitFor)=>{
-    await p.goto(href+"#/"+hash);
+  const go=async(path,waitFor)=>{
+    await p.goto(href+"/"+path);
     await p.locator(waitFor).first().waitFor();
     await p.evaluate(()=>document.fonts.ready);
   };
@@ -17,7 +17,7 @@ await diagramTest(async({p,press,fit})=>{
   await root.locator("select").selectOption("nav");
   assert.equal(await root.locator(".skills-group:visible a").count(),7);
   await root.locator("select").selectOption("ops");
-  await press(root.locator('a[href="#/flight/checks/taxi"]'));
+  await press(root.locator('a[href="/flight/checks/taxi"]'));
   await root.locator(".expt-answers").waitFor();
   await fit(root);
   const a=root.locator(".expt-answers button"), orig=await root.locator("svg").innerHTML();
@@ -72,7 +72,7 @@ await diagramTest(async({p,press,fit})=>{
   assert.equal(await root.locator(".passed").count(),1);
   await fit(root);
   await go("flight/checks/constructor",".skills-shelf");
-  await press(root.locator('.lab-tabs a[href="#/flight"]'));
+  await press(root.locator('.lab-tabs a[href="/flight"]'));
   await p.locator(".lab-phases").waitFor();
   assert.equal((await get("skillChecks")).taxi.attempts,2);
   assert.deepEqual(await get("items"),{});

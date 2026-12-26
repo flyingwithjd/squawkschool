@@ -1,6 +1,7 @@
 import { abilities, subjects, investigations, lookup } from "../../data/investigations.js?v=0307e35d86";
 import { visitState } from "../core/navigation.js?v=0307e35d86";
 import { fmtDue } from "../core/util.js?v=0307e35d86";
+import { navigate } from "../core/route.js?v=0307e35d86";
 import { history, ready } from "../core/transfer.js?v=0307e35d86";
 import { mountViz } from "../viz/index.js?v=0307e35d86";
 import { labNav, countBadge } from "./lab-nav.js?v=0307e35d86";
@@ -10,7 +11,7 @@ import { nightTaxi } from "../viz/airport-art.js?v=0307e35d86";
 import { cumulus, strip } from "../viz/weather-art.js?v=0307e35d86";
 import { plane, gold, blue, line, many, group } from "../viz/plot.js?v=0307e35d86";
 
-const url = "#/flight/checks";
+const url = "/flight/checks";
 const all = Object.values(investigations);
 const groups = Object.keys(subjects).map(g=>all.filter(item=>item.group===g));
 // Interleave subjects for independent practice. Earlier examples of the
@@ -98,7 +99,7 @@ export function checks(main,id) {
   root.insertAdjacentHTML("beforeend",`<div class="skills-back">
     <a href="${url}">← All checks</a><span>${subjects[info.group]}</span></div>
     <div class="skills-stage"></div>
-    <div class="skills-links"><a href="#/lesson/${info.lesson}">Open the lesson ↗</a>
+    <div class="skills-links"><a href="/lesson/${info.lesson}">Open the lesson ↗</a>
     <span role="status">${!prev?"New case":due ? prev.stage?"Due now · Use what you remember":"Try a different example":"Early practice · Due "+fmtDue(prev.due)}</span></div>`);
   let previousDelayed=prev?.delayed;
   root.querySelector(".skills-links a").addEventListener("click",()=>{
@@ -116,7 +117,7 @@ export function checks(main,id) {
     },
     onNext() {
       const n=due ? ready()[0] : choose(id);
-      location.hash=n ? url+"/"+n : url;
+      navigate(n ? url+"/"+n : url);
     }
   }});
 }

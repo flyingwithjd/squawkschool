@@ -31,7 +31,7 @@ assert.deepEqual(Object.keys(CHECKS).filter(k=>!used.has(k)),[]);
 console.log(pages.length+" pages · "+pages.flatMap(p=>p.checks).length+" views · "+used.size+" additional checks");
 if (process.env.STATIC) process.exit(0);
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
-const width=+(process.env.WIDTH||390), base=process.env.BASE||"http://127.0.0.1:8765/";
+const width=+(process.env.WIDTH||390), base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({
   executablePath:process.env.CHROME_PATH||(process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]});
@@ -41,7 +41,7 @@ try {
     const p=await browser.newPage({viewport:{width,height:850}, hasTouch:width<1000,reducedMotion:"reduce"});
     await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
     p.on("pageerror",e=>issues.push(String(e)));
-    await p.goto(base+"#/course");
+    await p.goto(base+"/course");
     await p.waitForSelector("main h1");
     return p;
   };
@@ -50,7 +50,7 @@ try {
     if(process.env.ONLY && !new RegExp(process.env.ONLY).test(key))continue;
     if(count && count%32===0){await p.close();p=await fresh();}
     count++;
-    await p.goto(base+"#/lesson/"+key);
+    await p.goto(base+"/lesson/"+key);
     await p.waitForFunction(k=>document.querySelector(".sec[data-reading-page]")?.dataset.readingPage===k,key,{timeout:6000});
     for(const [i,check] of checks.entries()){
       const errors=await p.evaluate(({i,check})=>{

@@ -524,8 +524,8 @@ export function session(host, opts) {
     if (it.type === "order") { right = `<p class="lab2">Correct order</p><ol class="prose" style="font-size:16px;margin:0">${it.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`; if (Array.isArray(r.pick)) mine = `<p class="lab2">Your order</p><ol class="prose dim" style="font-size:16px;margin:0 0 10px">${r.pick.map((k) => `<li>${esc(it.items[k])}</li>`).join("")}</ol>`; }
     else { if (r.pick != null && it.c[r.pick] != null) mine = `<p class="ans no"><span class="lab2">Your answer</span>${rich(it.c[r.pick])}</p>`; right = `<p class="ans yes"><span class="lab2">Correct</span>${rich(it.c[it.a])}</p>`; }
     const key = secKey(it);
-    const page = key ? `<a class="revisit-page" href="#/lesson/${esc(key)}">Review the lesson page →</a>` : "";
-    const diagrams = (it.fig || []).map(n => `<a class="revisit-page" href="#/figures/${n}">Walk through Figure ${n} →</a>`).join("");
+    const page = key ? `<a class="revisit-page" href="/lesson/${esc(key)}">Review the lesson page →</a>` : "";
+    const diagrams = (it.fig || []).map(n => `<a class="revisit-page" href="/figures/${n}">Walk through Figure ${n} →</a>`).join("");
     return `<div class="${card ? "card mt miss" : "exam-explanation"}">${card ? `<p class="mq">${rich(it.q)}</p>` : ""}${r.ok?"":mine}${right}${it.why ? `<p class="dim" style="margin:10px 0 0;font-size:16px">${rich(it.why)}</p>` : ""}${sources(it.src)}${page}${diagrams}</div>`; }
   // One stable button group: Keep going (primary while there is more), All N, Done.
   function nextButtons(afterSession) { const b = h("div", { class: "btns mt2 next-btns" }); const nx = more ? more(seen).filter((id) => !seen.has(id) && canAsk(id)) : [];

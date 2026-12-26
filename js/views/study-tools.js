@@ -1,5 +1,6 @@
 import { S } from "../core/store.js?v=0307e35d86";
 import { h, toast } from "../core/util.js?v=0307e35d86";
+import { navigate } from "../core/route.js?v=0307e35d86";
 import { pageInfo, editPage, upcoming, setEntry, today } from "../core/study.js?v=0307e35d86";
 
 const paths = {
@@ -23,7 +24,7 @@ export function icon(name) {
   return `<svg class="study-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 }
 export function copyPageLink(key, container, type="lesson") {
-  const url = new URL("#/"+type+"/" + key, location.href).href;
+  const url = new URL("/"+type+"/" + key, location.href).href;
   const fallback = () => {
     if (!container.isConnected) return;
     let field = container.querySelector(".manual-link");
@@ -92,7 +93,7 @@ export function pageTools(key, currentPane) {
     const inPlan = () => upcoming().some(e => e.key === key);
     const plan = h("button",{class:"btn plan-this",type:"button"},inPlan() ? "View plan" : "Add to plan");
     plan.onclick = () => {
-      if (inPlan()) { dialog.close(); location.hash = "#/notebook"; return; }
+      if (inPlan()) { dialog.close(); navigate("/notebook"); return; }
       setEntry({date:today(),key,covered:"",next:"Review “" + page.title + "”"});
       plan.textContent = "View plan";
       dialog.querySelector(".pn-meta small").textContent = "Added to your plan";
@@ -100,7 +101,7 @@ export function pageTools(key, currentPane) {
     const dialog = h("dialog",{class:"page-notes","aria-labelledby":"pn-title"},
       h("div",{class:"pn-heading"}, h("span",{class:"label"}, page.code + " · Page note"),close),
       h("h2",{id:"pn-title"},page.title), field,
-      h("div",{class:"pn-meta"},h("small",{"role":"status"},"Saves in this browser"),h("a",{href:"#/notebook"},"My study notes →")),
+      h("div",{class:"pn-meta"},h("small",{"role":"status"},"Saves in this browser"),h("a",{href:"/notebook"},"My study notes →")),
       h("div",{class:"btns"},copy,plan,h("button",{type:"button",class:"btn pri",onclick:()=>dialog.close()},"Done")));
     open = dialog;
     dialog.onclose = () => { dialog.remove(); if (open === dialog) open = null; };

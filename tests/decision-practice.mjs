@@ -86,7 +86,7 @@ if(process.env.BROWSER) {
   const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({
     executablePath:process.env.CHROME_PATH||(process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome")
   });
-  const base=process.env.BASE||"http://127.0.0.1:8765/";
+  const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
   const widths=process.env.WIDTHS?.split(",").map(Number)||[320,390,768,1024,1366];
   try{
     for(const width of widths){
@@ -96,7 +96,7 @@ if(process.env.BROWSER) {
       p.on("pageerror",e=>errors.push(e.message));
       p.on("response",r=>{if(r.status()>=400&&!r.url().includes("favicon"))errors.push(r.url())});
       await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-      await p.goto(base+"#/scenario");
+      await p.goto(base+"/scenario");
       const v=p.locator(".viz.scen");
       await v.locator(".sc-opt").first().waitFor();
       assert.equal(await v.locator(".ctrl button").count(),0);
@@ -106,13 +106,13 @@ if(process.env.BROWSER) {
       await press(v.locator(".sc-opt").last());
       await v.locator(".sc-again").waitFor();
       assert.ok(await p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem("sqs.today")).sod).length===1));
-      assert.equal(await v.locator("a.sc-read").getAttribute("href"),"#/lesson/gl1/papers");
+      assert.equal(await v.locator("a.sc-read").getAttribute("href"),"/lesson/gl1/papers");
       await press(v.locator("a.sc-read"));
-      await p.waitForURL(/#\/lesson\/gl1\/papers/);
+      await p.waitForURL(/\/lesson\/gl1\/papers\/$/);
       await p.waitForSelector(".sec h2");
       let runs=0;
       for(const [unit,list] of Object.entries(SCEN)) {
-        await p.goto(base+"#/lesson/"+unit+"/scn");
+        await p.goto(base+"/lesson/"+unit+"/scn");
         await v.locator(".sc-opt").first().waitFor();
         await p.waitForFunction(title=>document.querySelector(".scen option")?.textContent===title,list[0].t);
         await p.evaluate(()=>document.fonts.ready);
@@ -172,7 +172,7 @@ if(process.env.BROWSER) {
                 }else{
                   $(".sc-sources summary").click();
                   layout();
-                  if($(".sc-read")?.getAttribute("href")!=="#/lesson/"+item.reading)issue("reading");
+                  if($(".sc-read")?.getAttribute("href")!=="/lesson/"+item.reading)issue("reading");
                   if(!$(".sc-sources a"))issue("reference");
                   if(trial<2)$(".sc-again").click();
                 }

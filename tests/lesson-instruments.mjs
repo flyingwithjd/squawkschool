@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 
 const {chromium, webkit} = createRequire(import.meta.url)("playwright-core");
-const home = process.env.BASE || "http://127.0.0.1:8765/";
+const home = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"],
@@ -58,7 +58,7 @@ try {
     page.setDefaultTimeout(8500);
     page.on("pageerror",e=>errors.push([width,page.url(),e.message]));
     await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-    await page.goto(home+"#/course");
+    await page.goto(home+"/course");
     await page.evaluate(()=>document.fonts.ready);
     const act = async target => {
       await target.scrollIntoViewIfNeeded();
@@ -67,7 +67,7 @@ try {
     for (const [route,name] of Object.entries(routes)) {
       if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) continue;
       const [path,view]=route.split(":");
-      await page.goto(home+"#/lesson/"+path);
+      await page.goto(home+"/lesson/"+path);
       if (view) await act(page.locator(".switch-lesson-view button").nth(+view));
       const fig = page.locator(`.sec [data-viz="${name}"]`).first();
       await fig.waitFor({state:"attached"});

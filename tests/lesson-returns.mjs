@@ -23,7 +23,7 @@ const paired=[
 for(const invalid of ["other/madeup","gl4/madeup","gl4/entry?bad","gl4/entry/","../../","https://example.org","//example.org","constructor/foo","gl4/entry#test","gl4%2Fentry",null]) {
   assert.equal(lessonReturn(invalid),null);
 }
-const root=process.env.BASE || "http://127.0.0.1:8765/";
+const root=new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press,width})=>{
   await p.addInitScript(()=>localStorage.setItem("sqs.radio.v1",JSON.stringify({light:true,tail:"N172SP",mode:"practice",radioVolume:0,trafficVolume:0})));
   const back=p.locator("#fs-exit");
@@ -40,7 +40,7 @@ await diagramTest(async({p,press,width})=>{
     if(!field&&!capstone)assert.equal(mission?.id,id);
     for(const [i,key] of keys.split(" ").entries()){
       assert.ok(lessonReturn(key),key);
-      const url=root+"#/lesson/"+key;
+      const url=root+"/lesson/"+key;
       await p.goto(url);
       await page(key).waitFor();
       const extras=p.locator(".lesson-extras");
@@ -50,7 +50,7 @@ await diagramTest(async({p,press,width})=>{
       await press(extras.locator("summary").first());
       await link.waitFor();
       const source="lesson="+encodeURIComponent(key);
-      const dest=capstone?"#/flight/trips/capstone":field?"landing/"+id+"/?"+source:"radio/?flight="+id+"&"+source;
+      const dest=capstone?"/flight/trips/capstone":field?"/landing/"+id+"/?"+source:"/radio/?flight="+id+"&"+source;
       assert.equal(await link.evaluate(a=>a.href),root+dest,key);
       if(i || capstone || (width<=1024 && !["high-mesa","sqf-inbound"].includes(id)))continue;
       await press(link);
@@ -68,13 +68,13 @@ await diagramTest(async({p,press,width})=>{
         else await press(courses);
       }
       await page(key).waitFor();
-      assert.equal(p.url(),url);
+      assert.equal(p.url(),url+"/");
     }
   }
-  await p.goto(root+"radio/?flight=sqf-inbound&lesson=gl4%2Fbogus");
+  await p.goto(root+"/radio/?flight=sqf-inbound&lesson=gl4%2Fbogus");
   await back.waitFor();
   assert.match(await back.textContent(),/Radio/);
-  await p.goto(root+"landing/high-mesa/?lesson=https://example.org");
+  await p.goto(root+"/landing/high-mesa/?lesson=https://example.org");
   await courses.waitFor();
   assert.match(await courses.textContent(),/Courses/);
 

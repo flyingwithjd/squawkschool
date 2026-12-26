@@ -6,7 +6,7 @@ const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]
 });
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 try{
   for(const [width,height,flat] of [[390,844],[1280,900],[768,1024],[320,660,true]]){
     const p=await browser.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:"reduce"});
@@ -29,7 +29,7 @@ try{
     },v);
     const text=()=>p.innerText(".ck-readout output");
     const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+"px viewport overflow at "+p.url());
-    await p.goto(base+"#/flight");
+    await p.goto(base+"/flight");
     await p.waitForSelector("a.ck-entry");
     await fit();
     await click("a.ck-entry");
@@ -179,12 +179,12 @@ try{
     await panel("r");assert.match(await text(),/Roll 65/);
     await panel("g");await fit();
     await p.reload();await cv.waitFor();assert.equal(await displays(),"both");
-    await click('.ck-footer a[href="#/procedures/runup"]');
+    await click('.ck-footer a[href="/procedures/runup"]');
     await p.waitForSelector(".cl-book[data-panel=g]");
-    await click('.cl-related a[href="#/procedures/runup/drill"]');
+    await click('.cl-related a[href="/procedures/runup/drill"]');
     await p.waitForSelector(".sf-deck [data-displays=both]");
     await click(".sf-deck [data-v=r]");
-    await p.goto(base+"#/flight/cockpit");await cv.waitFor();
+    await p.goto(base+"/flight/cockpit");await cv.waitFor();
     assert.equal(await displays(),"round");
     await click(".ck-head a");await p.waitForSelector("a.ck-entry");
     assert.equal(await cv.count(),0);

@@ -1,7 +1,7 @@
 // "Start a swerve" on gear3d must actually yaw the model (GL1 parts page and GL2 gear types).
 // Usage: node tests/gear-swerve.mjs
 import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin;
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL " + m); } else console.log("   ok   " + m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
@@ -55,7 +55,7 @@ async function run(label, route, { behindChip = "CG behind mains", sizes = [[390
 }
 
 // GL1 parts no longer carries the gear demo (Nov 2026 reorder: it lives on GL2 Airframe systems only)
-await run("GL2 types", "#/lesson/gl2/airframe", { behindChip: "Tailwheel", sizes: [[390, 844]] });
+await run("GL2 types", "/lesson/gl2/airframe", { behindChip: "Tailwheel", sizes: [[390, 844]] });
 await b.close();
 console.log(bad ? `${bad} problem(s)` : "gear swerve: all good");
 process.exit(bad ? 1 : 0);

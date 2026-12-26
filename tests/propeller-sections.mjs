@@ -12,7 +12,7 @@ await diagramTest(async({p,open,press,fit})=>{
     await slider.evaluate((el,x)=>{el.value=x;el.dispatchEvent(new Event('input',{bubbles:true}));},value);
   };
   const faults=await p.evaluate(async()=>{
-    const {governor}=await import("./js/viz/prop.js");
+    const {governor}=await import("/js/viz/prop.js");
     const errors=[];
     const limits=new Set();
     for(let speed=0;speed<=150;speed+=5) for(let rpm=2100;rpm<=2700;rpm+=50){

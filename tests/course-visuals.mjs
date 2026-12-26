@@ -3,6 +3,7 @@
 // captures every occurrence. Set WIDTH to audit another responsive layout.
 // FULL_SHOTS includes the controls and explanation. REPORT links each
 // photo to a reading and pane, even if an earlier mount failed.
+import { navigateSchool } from "./viz-driver.mjs";
 import {exerciseControls} from "./visual-response.mjs";
 import {createRequire} from "node:module";
 import {mkdirSync,appendFileSync,writeFileSync} from "node:fs";
@@ -16,7 +17,7 @@ import {mergeSections} from "../js/views/merge-sections.js";
 import {PAGE_ORDER} from "../data/order.js";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
 const width=+(process.env.WIDTH||390),height=+(process.env.HEIGHT||900);
-const out=process.env.SHOTS, base=process.env.BASE||"http://127.0.0.1:8765/";
+const out=process.env.SHOTS, base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const all=[];
 for(const [id,l] of Object.entries(LESSONS)){
   const a=await import("../data/text/"+id+".js");
@@ -33,7 +34,7 @@ for(const [id,l] of Object.entries(LESSONS)){
         assert(tips?.length===viz.length && tips.every(t=>t.trim()),name+" needs a cue for each view");
     }
     const first=cue && illustrationCheck(name,viz,0,cue,answer,a.reasoning?.[s.id]);
-    all.push({name,route:"#/lesson/"+id+"/"+i,title:s.title,viz,cue:first&&[first.question,first.phrase],tips,answer:first?.answer});
+    all.push({name,route:"/lesson/"+id+"/"+i,title:s.title,viz,cue:first&&[first.question,first.phrase],tips,answer:first?.answer});
   });
 }
 const ids = new Set(all.map(e=>e.name));
@@ -65,7 +66,7 @@ try{
     });
     page.on("pageerror",e=>messages.push(e.message));
     page.on("console",m=>{if(m.type()==="error"&&m.text().includes("viz failed"))messages.push(m.text())});
-    await page.goto(base+"#/course");
+    await page.goto(base+"/course");
     await page.waitForSelector("main h1");
     // Keep sticky navigation out of element captures without changing its layout.
     if(out)await page.addStyleTag({content:"body > header, body > nav {visibility:hidden}"});
@@ -80,7 +81,7 @@ try{
     ++n;messages.length=0;
     const problems=[], pictures=[];
     try{
-      await page.evaluate(hash=>{location.hash=hash},entry.route);
+      await navigateSchool(page, entry.route);
       await page.waitForFunction(({title,viz})=>{
         const nodes=document.querySelectorAll(".sec [data-viz]");
         return document.querySelector(".sec h2")?.textContent===title&&nodes.length===Math.min(1, viz.length)&&[...nodes].every(n=>n.childElementCount);

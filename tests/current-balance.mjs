@@ -4,7 +4,7 @@ import { diagramTest } from "./viz-driver.mjs";
 await diagramTest(async({open,p,press,fit})=>{
   const fig=await open("gl2/elec",".elec3d");
   const errors=await p.evaluate(async()=>{
-    const {power}=await import("./js/viz/elecsys.js");
+    const {power}=await import("/js/viz/elecsys.js");
     const errors=[];
     for(const panel of ["round","g1000"])for(const fc of ["normal","altfail","sensor","trip","reserve","lowrpm"])for(let mask=0;mask<64;mask++){
       const switches=Object.fromEntries(["land","pitot","nav","beacon","strobes","avion"].map((k,i)=>[k,!!(mask&(1<<i))]));

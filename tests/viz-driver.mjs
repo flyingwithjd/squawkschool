@@ -3,6 +3,12 @@
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 
+// Preserve the mounted app and its history when a test follows a school route.
+// Use page.goto for the first document, direct links, and deliberate reloads.
+export function navigateSchool(page, path) {
+  return page.evaluate(path => import("/js/core/route.js").then(({navigate}) => navigate(path)), path);
+}
+
 export async function diagramTest(fn,{widths="320,390,768,1366",prepare}={}){
   const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
   const errors=[];
@@ -23,7 +29,7 @@ export async function diagramTest(fn,{widths="320,390,768,1366",prepare}={}){
       await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
       if(prepare)await prepare(p);
       const open=async(name,selector)=>{
-        await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/"+name);
+        await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/lesson/"+name);
         const root=p.locator(selector);
         await root.waitFor();
         await root.evaluate(el=>el.scrollIntoView({block:"center"}));

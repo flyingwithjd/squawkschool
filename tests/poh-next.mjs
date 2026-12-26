@@ -1,7 +1,7 @@
 // POH Find-it: a normal Next button advances; tabs only answer; no "tap any tab" hint.
 import { createRequire } from "module";
 const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const b = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--no-sandbox"] });
 const ctx = await b.newContext({ viewport: { width: +(process.env.W||744), height: +(process.env.H||1133) }, deviceScaleFactor: 2, hasTouch: true });
 const p = await ctx.newPage();
@@ -9,7 +9,7 @@ await p.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } c
 let bad = 0;
 const ok = (c, m) => { console.log((c ? "   ok   " : "   FAIL ") + m); if (!c) bad++; };
 
-await p.goto(BASE + "#/lesson/gl1/poh", { waitUntil: "domcontentloaded", timeout: 30000 });
+await p.goto(BASE + "/lesson/gl1/poh", { waitUntil: "domcontentloaded", timeout: 30000 });
 await p.waitForSelector(".viz.px svg", { timeout: 8000 });
 const find = p.locator(".viz.px .chip", { hasText: /^Find it$/ });
 ok(await find.count() > 0, "Find it mode chip is present");

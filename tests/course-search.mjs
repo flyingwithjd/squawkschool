@@ -1,10 +1,10 @@
 // Course search should open a definition without leaving or marking a lesson read.
 import assert from "node:assert/strict";
-import { diagramTest } from "./viz-driver.mjs";
+import { diagramTest, navigateSchool } from "./viz-driver.mjs";
 import { loadDictionary } from "../js/core/dictionary.js";
 const G = Object.fromEntries(await loadDictionary());
 
-const course = (process.env.BASE || "http://127.0.0.1:8765/") + "#/course";
+const course = new URL(process.env.BASE || "http://127.0.0.1:8765").origin + "/course";
 await diagramTest(async ({ p, press, fit, width }) => {
   let downloads = 0, referenceRequests = 0;
   p.on("request", request => { if (request.url().includes("/searchpages.js")) downloads++; });
@@ -27,7 +27,7 @@ await diagramTest(async ({ p, press, fit, width }) => {
   assert.equal(downloads, 0, "browsing the course doesn't download all readings");
   assert.equal(referenceRequests, 0);
   await input.fill("hangar door");
-  await results.locator('a[href="#/lesson/gl1/build"]').waitFor();
+  await results.locator('a[href="/lesson/gl1/build"]').waitFor();
   assert.equal(downloads, 1);
   await input.fill("keel efect");
   const correction=results.locator(".search-spelling");
@@ -41,7 +41,7 @@ await diagramTest(async ({ p, press, fit, width }) => {
   await press(correction);
   assert.equal(await input.inputValue(),"Keel effect");
   assert.equal(await correction.count(),0);
-  await results.locator('a[href="#/teach/gl3/stab/2"]').waitFor();
+  await results.locator('a[href="/teach/gl3/stab/2"]').waitFor();
   await input.fill("unlisted search phrase");
   assert.equal(await correction.count(),0);
   await input.fill("how do I check the fuel in my tanks");
@@ -69,7 +69,7 @@ await diagramTest(async ({ p, press, fit, width }) => {
   for (const [query, page] of [["Keel effect", "gl3/stab"], ["Moment", "gl5/terms"], ["Cloud cover", "gl8/metar"]]) {
     await input.fill(query.toLowerCase());
     assert.equal(await results.locator(".srow").first().getAttribute("data-term"), query.toLowerCase());
-    assert.equal(await results.locator("a.srow").first().getAttribute("href"), "#/lesson/"+page);
+    assert.equal(await results.locator("a.srow").first().getAttribute("href"), "/lesson/"+page);
     await input.press("Enter");
     await dialog.waitFor();
     assert.equal(await dialog.locator("h2").textContent(), query);
@@ -81,11 +81,11 @@ await diagramTest(async ({ p, press, fit, width }) => {
   await p.evaluate(() => history.replaceState({ ...history.state, unrelated: "kept" }, ""));
   await input.fill("wind");
   await fit(results);
-  assert.ok(await results.locator('a[href^="#/lesson/"]').count(), "lesson and page links remain available");
+  assert.ok(await results.locator('a[href^="/lesson/"]').count(), "lesson and page links remain available");
   const hit = results.locator("button[data-term]").last();
   await hit.evaluate(el => el.scrollIntoView({ block:"center", behavior:"instant" }));
   const key = await hit.getAttribute("data-term");
-  const position = () => p.evaluate(() => [location.hash, scrollY, history.length]);
+  const position = () => p.evaluate(() => [location.pathname, scrollY, history.length]);
   const before = await position();
   const progress = await p.evaluate(() => JSON.stringify(localStorage));
   await press(hit);
@@ -97,7 +97,7 @@ await diagramTest(async ({ p, press, fit, width }) => {
   // Lesson shortcuts are optional. Opening the definition alone must keep
   // the original results, progress and scroll position intact.
   const jump=dialog.locator("a.lookup-link");
-  if (G[key].page) assert.equal(await jump.getAttribute("href"),"#/lesson/"+G[key].page);
+  if (G[key].page) assert.equal(await jump.getAttribute("href"),"/lesson/"+G[key].page);
   else assert.equal(await jump.count(),0);
   await press(dialog.getByRole("button", { name: "Close" }));
   await dialog.waitFor({ state: "detached" });
@@ -106,7 +106,7 @@ await diagramTest(async ({ p, press, fit, width }) => {
   assert.deepEqual(await position(), before);
   assert.ok(await p.evaluate(saved => saved === JSON.stringify(localStorage), progress), "reading a term left progress unchanged");
 
-  const lesson = results.locator('a[href^="#/lesson/"]').last();
+  const lesson = results.locator('a[href^="/lesson/"]').last();
   await lesson.evaluate(el => el.scrollIntoView({ block:"center", behavior:"instant" }));
   const y = await p.evaluate(() => scrollY);
   await press(lesson);
@@ -126,15 +126,15 @@ await diagramTest(async ({ p, press, fit, width }) => {
     await dialog.waitFor({ state:"detached" });
     assert.ok(await input.evaluate(el => el === document.activeElement));
     assert.equal(await input.inputValue(), q);
-    assert.equal(p.url(), course);
+    assert.equal(p.url(), course+"/");
   }
   await input.fill("wind shear");
   await p.locator("#cf-subj").selectOption({ index: 1 });
   const subject = await p.locator("#cf-subj").inputValue();
   assert.equal(await p.evaluate(() => history.state.unrelated), "kept");
-  await p.evaluate(() => { location.hash = "#/tools"; });
+  await navigateSchool(p, "/tools");
   await input.waitFor({ state: "detached" });
-  await p.evaluate(() => { location.hash = "#/course"; });
+  await navigateSchool(p, "/course");
   await input.fill("Lift");
   await p.locator("#cf-subj").selectOption({ index: 0 });
   await press(p.locator("#page-back"));
@@ -148,7 +148,7 @@ await diagramTest(async ({ p, press, fit, width }) => {
   assert.equal(await dialog.locator("h2").textContent(), "Wind shear");
   await p.keyboard.press("Escape");
   await dialog.waitFor({ state:"detached" });
-  assert.equal(p.url(), course);
+  assert.equal(p.url(), course+"/");
   await press(p.locator("#clear-filter"));
   assert.equal(await input.inputValue(), "");
   assert.ok(await results.locator(".course-stage").isVisible());
@@ -159,7 +159,7 @@ await diagramTest(async ({ p, press, fit, width }) => {
     await input.fill("unlisted search phrase");
     await results.getByText(/Lesson text is unavailable/).waitFor();
     await input.fill("keel effect");
-    await results.locator('a[href="#/lesson/gl3/stab"]').waitFor();
+    await results.locator('a[href="/lesson/gl3/stab"]').waitFor();
     await input.press("Enter");
     await dialog.waitFor();
     assert.equal(await dialog.locator("h2").textContent(), "Keel effect");

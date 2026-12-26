@@ -2,11 +2,11 @@
 // Anything over ~700 px cannot show the picture and its controls on one screen. Prints a sorted table.
 import { createRequire } from "module"; import { execSync } from "child_process";
 const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin;
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage();
 await p.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
-const routes = process.env.ROUTES ? process.env.ROUTES.split(",") : execSync("node tests/routes.mjs", { cwd: new URL("..", import.meta.url).pathname }).toString().trim().split("\n").filter((r) => /^#\/lesson\/[a-z0-9]+\/[a-z0-9-]+$/.test(r));
+const routes = process.env.ROUTES ? process.env.ROUTES.split(",") : execSync("node tests/routes.mjs", { cwd: new URL("..", import.meta.url).pathname }).toString().trim().split("\n").filter((r) => /^\/lesson\/[a-z0-9]+\/[a-z0-9-]+$/.test(r));
 const out = new Map();
 for (const rt of routes) { try { await p.goto(BASE + rt); await p.waitForTimeout(500);
   const n = await p.evaluate(() => document.querySelectorAll(".viz").length);

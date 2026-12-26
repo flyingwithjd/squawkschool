@@ -62,7 +62,7 @@ export default {
 <h4>What would help the next pilot?</h4>
 <p>You can report turbulence from a light airplane. Include the type. A Cessna 172 and a transport jet may experience the same air differently. Tell ATC or Flight Service what happened in plain language. Try this separate example. “Ten miles west of Summit at 1630 Zulu, Skyhawk, moderate turbulence between four and six thousand on descent.” Add how long it lasted and what it did to the airplane. Even a smooth ride in an area of forecast turbulence is worth reporting.</p>
 <p><code>UA</code> marks a [[routine pilot report]]. <code>UUA</code> flags an [[urgent pilot report]], for instance severe turbulence, severe icing, hail or volcanic ash. For low-level wind shear within 2,000 ft of the surface, report the airspeed change if known. A fluctuation of at least 10 kt or an unspecified change is treated as urgent. Fly the airplane first and report promptly when able. <span class="src">AIM 7-1-18 · AWH 24</span></p>
-<p>Cross-check reports with your briefing. Use cockpit NEXRAD to <a href="#/lesson/gl8/sources">plan well ahead of the weather</a>. <span class="src">AIM 7-1-9</span></p>`,
+<p>Cross-check reports with your briefing. Use cockpit NEXRAD to <a href="/lesson/gl8/sources">plan well ahead of the weather</a>. <span class="src">AIM 7-1-9</span></p>`,
       kdr: { k: "Locate the conditions, altitude range and time in a PIREP.", d: "Give a pilot report with location, time, altitude, aircraft type and conditions.", r: "Missing a hazard because its layer differs from the initial altitude.", codes: ["PA.I.C.K4", "PA.I.C.R2a"] },
       viz: { type: "metar", opts: { kind: "pirep", kinds: ["pirep"] } } },
     { id: "scn", label: "Flight decisions", title: "When the forecast changes",

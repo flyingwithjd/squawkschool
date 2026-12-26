@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
-const home=process.env.BASE || "http://127.0.0.1:8765/";
+const home=new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const b=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
 });
@@ -16,7 +16,7 @@ try {
     p.on("console",m=>{if(m.type()==="error" && /svg|attribute|expected/i.test(m.text()))faults.push([width,m.text().slice(0,230)]);});
     await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
     p.setDefaultTimeout(6400);
-    await p.goto(home+"#/lesson/wx3/mech");
+    await p.goto(home+"/lesson/wx3/mech");
     const el=p.locator('[data-viz="worked"]').first();
     const tap=loc=>touch?loc.tap():loc.click();
     await tap(el.locator(".worked-choice button").last());
@@ -30,8 +30,8 @@ try {
     await tap(el.locator(".worked-save"));
     await p.evaluate(()=>document.fonts.ready);
     const stats=await el.evaluate(async host=>{
-      const {CASES}=await import("./data/worked.js");
-      const {mount}=await import("./js/viz/worked.js");
+      const {CASES}=await import("/data/worked.js");
+      const {mount}=await import("/js/viz/worked.js");
       const issues=[];
       let total=0;
       const $=s=>host.querySelector(s), $$=s=>[...host.querySelectorAll(s)];

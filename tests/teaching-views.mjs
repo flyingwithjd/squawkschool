@@ -1,5 +1,6 @@
 // Exercise every public teaching link under its real responsive styles.
 // Set WEBKIT, WIDTH, ONLY (path regex) or REPORT for a local audit.
+import { navigateSchool } from "./viz-driver.mjs";
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {appendFileSync,writeFileSync} from "node:fs";
@@ -9,7 +10,7 @@ const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({
   executablePath:process.env.CHROME_PATH||(process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]
 });
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const width=+(process.env.WIDTH||390),height=+(process.env.HEIGHT||850);
 const filter=new RegExp(process.env.ONLY||".");
 const report=process.env.REPORT;
@@ -22,7 +23,7 @@ async function fresh(){
   p.on("pageerror",err=>faults.push([key,err.message]));
   p.on("console",m=>{if(m.type()==="error"&&/viz failed|svg|invalid value/i.test(m.text()))faults.push([key,m.text().slice(0,140)]);});
   await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-  await p.goto(base+"#/course");
+  await p.goto(base+"/course");
   await p.locator("main h1").first().waitFor();
   return p;
 }
@@ -38,7 +39,7 @@ try{
     const item=reasoning[sid+(tab>1?"/"+tab:"")];
     const reason=focus?item.topics[focus]:item;
     try{
-      await p.evaluate(hash=>{location.hash=hash},"#/teach/"+path);
+      await navigateSchool(p, "/teach/"+path);
       await p.waitForFunction(q=>{
         const host=document.querySelector(".teaching");
         const active=host?.querySelector("[data-viz]");
@@ -54,9 +55,9 @@ try{
         await document.fonts.ready;
         await step();
         const viz=find("[data-viz]"),why=find(".teach-reveal"),second=find(".teach-second");
-        const open=find(".teach-links a").hash;
+        const open=find(".teach-links a").pathname;
         const finding=focus||reason.initialFinding;
-        const target="#/lesson/"+id+"/"+sid+((finding||find(".lesson-pane"))?"/view/"+tab+(finding?"/"+finding:""):"");
+        const target="/lesson/"+id+"/"+sid+((finding||find(".lesson-pane"))?"/view/"+tab+(finding?"/"+finding:""):"");
         if(!rendered(viz)||viz.getBoundingClientRect().height<36)issues.push("empty illustration");
         if(open!==target)issues.push("links "+open+" rather than "+target);
         if(!find(".teach-sources").children[1])issues.push("missing reference");

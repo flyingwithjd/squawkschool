@@ -67,7 +67,7 @@ export function sessionRows(saved) {
     const left = reviewLeft(saved).length;
     rows.push({label:"Recall",title:"Revisit due questions",minutes:saved.review.length,
       detail:left ? left + (left===1?" question":" questions")+" due · Blind spots first" : "Review caught up",
-      href:"#/session/review",done:!left});
+      href:"/session/review",done:!left});
   }
   for(const {lid,key,minutes} of saved.stops) {
     const step = stopsFor(lid).find(s=>s.key===key);
@@ -80,7 +80,7 @@ export function sessionRows(saved) {
     const status = checked?.skip ? "Check skipped" : checked ? "Finished" : "Reading complete";
     const detail = page ? (page.title || page.label) : pending ? step.label+" · "+pending+(pending===1?" question":" questions") : status;
     rows.push({label:LESSONS[lid].code, title:step.title || LESSONS[lid].title, detail, minutes,
-      lid,key,done,href:"#/lesson/"+lid+"/"+(page?.id || key)});
+      lid,key,done,href:"/lesson/"+lid+"/"+(page?.id || key)});
   }
   // Return to an interrupted quiz before starting a fresh review set.
   if (saved.resume && saved.review.length && saved.stops.length) rows.splice(1,0,rows.shift());

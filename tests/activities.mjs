@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
-const root=process.env.BASE||"http://127.0.0.1:8765/";
+const root=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press})=>{
   const menu=p.locator("#activity-list");
   async function activities(){
@@ -23,8 +23,8 @@ await diagramTest(async({p,press})=>{
   await activities();
   await p.keyboard.press("Escape");
   await menu.waitFor({state:"hidden"});
-  await follow("Flight Lab","#/flight");
-  await follow("Checklists","#/procedures");
+  await follow("Flight Lab","/flight/");
+  await follow("Checklists","/procedures/");
   await follow("Radio Trainer","radio/");
   await p.locator("#radio-main > *").first().waitFor();
   await follow("Landing Challenge","landing/");
@@ -32,7 +32,7 @@ await diagramTest(async({p,press})=>{
   async function checkHeader(picking){
     const brand=p.getByRole("link",{name:"Squawk School home"});
     assert.ok(await brand.isVisible());
-    assert.equal(await brand.getAttribute("href"),"/#/");
+    assert.equal(await brand.getAttribute("href"),"/");
     for(const id of ["activities","nav","course-title"]){
       assert.equal(await p.locator("#"+id).isVisible(),picking,id);
     }
@@ -143,6 +143,6 @@ await diagramTest(async({p,press})=>{
   assert.equal(await p.locator(".sim").getAttribute("data-mode"),"fly");
   await press(p.locator("#pause"));
   await press(p.getByRole("link",{name:"Squawk School home"}));
-  await p.waitForURL(new URL("#/",root).href);
+  await p.waitForURL(new URL("/",root).href);
   await p.locator("#activities").waitFor();
 },{widths:"320,768,1024,1366"});

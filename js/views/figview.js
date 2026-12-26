@@ -1,5 +1,5 @@
 import { findInGroups } from "./find.js?v=0307e35d86";
-// FAA figure viewer and the Figure practice pages (#/figures, #/figures/<n>).
+// FAA figure viewer and the Figure practice pages (/figures, /figures/<n>).
 // The viewer is a native scroll box: at Fit the figure fills the box exactly, so a one-finger swipe scrolls the page; zoomed
 // in, the box scrolls in both directions and hands the swipe back to the page at its edges (no scroll trap). Two-finger pinch,
 // Ctrl+wheel, double-click/double-tap and the − / + / Fit buttons zoom about a point. Nothing animates: 0 frames when idle.
@@ -217,7 +217,7 @@ export function walkButton(n, title = "Read Figure " + n + " step by step") {
 
 // Questions per figure, in source order
 export function figQuestions(n) { return (FIGURE_ITEMS[+n] || []).slice(); }
-const where = (F) => { const [l, s] = F.at.split("/"); const L = LESSONS[l]; return { href: `#/lesson/${l}/${s}`, name: L ? `${L.code ? L.code + " · " : ""}${L.title}` : l }; };
+const where = (F) => { const [l, s] = F.at.split("/"); const L = LESSONS[l]; return { href: `/lesson/${l}/${s}`, name: L ? `${L.code ? L.code + " · " : ""}${L.title}` : l }; };
 const page = (host) => { const p = h("div", { class: "page figpage" }); host.append(p); return p; };
 // Figure practice uses the same page and review eligibility as topic practice.
 // Give the list and each figure a small session with an explicit way back.
@@ -248,7 +248,7 @@ function figureStart(host, ids, n = null) {
     group.append(h("a", {class:"btn arrow",href:at.href}, "Read the lesson"));
     if (!available.length) group.append(h("p", {class:"dim"}, "Practice questions follow the lesson page."));
   } else {
-    group.append(h("a", {class:"btn arrow",href:"#/figures/36"}, "Explore a wind chart"));
+    group.append(h("a", {class:"btn arrow",href:"/figures/36"}, "Explore a wind chart"));
     if (!available.length) group.append(h("p", {class:"dim"}, "Walkthroughs are open now. Questions follow the pages you read."));
   }
   return group;
@@ -262,7 +262,7 @@ export function figures(host, n) {
   for (const [g, name] of GROUPS) { const fs = Object.values(FIGS).filter((F) => F.g === g); if (!fs.length) continue;
     const sec = h("section", { class: "mt figgroup" }); sec.innerHTML = `<span class="label">${esc(name)}</span>`;
     for (const F of fs) { const k = figQuestions(F.n).length; const w = where(F);
-      const a = h("a", { class: "row grow figrow", href: `#/figures/${F.n}` }); a.innerHTML = `<span class="code">FIG ${F.n}</span><div><div class="t">${esc(figureName(F))}</div><div class="s">${k ? `${k} question${k > 1 ? "s" : ""}` : "Reference for other figures"} · taught in ${esc(w.name)}</div></div><span class="go">→</span>`; sec.append(a); }
+      const a = h("a", { class: "row grow figrow", href: `/figures/${F.n}` }); a.innerHTML = `<span class="code">FIG ${F.n}</span><div><div class="t">${esc(figureName(F))}</div><div class="s">${k ? `${k} question${k > 1 ? "s" : ""}` : "Reference for other figures"} · taught in ${esc(w.name)}</div></div><span class="go">→</span>`; sec.append(a); }
     p.append(sec); }
   findInGroups(p, ".figrow", "Search by figure number or topic");
   const credit = h("p", { class:"src mt", style:"white-space:normal" },
@@ -272,11 +272,11 @@ export function figures(host, n) {
 }
 function figurePage(host, n) {
   const F = FIGS[n], p = page(host);
-  p.innerHTML = `<a class="label" href="#/figures">← Figure practice</a><h1 class="mt figh">${esc(figureName(F))}</h1>`;
+  p.innerHTML = `<a class="label" href="/figures">← Figure practice</a><h1 class="mt figh">${esc(figureName(F))}</h1>`;
   p.append(figViewer([n],{guided:true}));
   p.append(figureStart(host,figQuestions(n),n));
   p.append(h("p", {class:"dim fig-note"}, "Study figure from 2018. Use current publications for flight."));
-  const others = Object.values(FIGS).filter((x) => x.g === F.g && x.n !== n); if (others.length) { const s = h("p", { class: "src mt", style: "white-space:normal" }); s.innerHTML = "More in this group: " + others.map((x) => `<a href="#/figures/${x.n}">Figure ${x.n}</a>`).join(" · "); p.append(s); } }
+  const others = Object.values(FIGS).filter((x) => x.g === F.g && x.n !== n); if (others.length) { const s = h("p", { class: "src mt", style: "white-space:normal" }); s.innerHTML = "More in this group: " + others.map((x) => `<a href="/figures/${x.n}">Figure ${x.n}</a>`).join(" · "); p.append(s); } }
 // Open the teaching overlay here, or use the dedicated figure practice page.
 export function figLinks(lesson, sec) {
   const fs = Object.values(FIGS).filter(F => F.at === `${lesson}/${sec}`);
@@ -284,7 +284,7 @@ export function figLinks(lesson, sec) {
   const d = h("div", {class:"figlinks mt"}, h("span", {class:"label"}, "Read a figure together"));
   for (const F of fs) {
     const k = figQuestions(F.n).length;
-    const practice = h("a", {class:"figlink", href:"#/figures/"+F.n,
+    const practice = h("a", {class:"figlink", href:"/figures/"+F.n,
       "aria-label":(k ? "Practice with " : "Open ") + "Figure " + F.n}, k ? "Practice →" : "Full figure →");
     d.append(h("div", {class:"fig-resources"},
       walkButton(F.n, `Figure ${F.n} · ${figureName(F)}`), practice));

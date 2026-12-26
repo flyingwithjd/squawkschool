@@ -29,7 +29,7 @@ for(const [path,[question,aliases]] of Object.entries(prompts)){
     assert.ok(!questions.has(line),path+" repeats a prompt");
     questions.add(line);
   }
-  const href="#/teach/"+path;
+  const href="/teach/"+path;
   assert.equal(diagrams(question)[0],href,question);
   assert.ok(aliases.split(",").some(q=>diagrams(q.trim()).includes(href)),path+" needs a specific search term");
   assert.ok(!diagrams(question,[]).length,"subject filter on "+path);
@@ -49,12 +49,12 @@ for(const [q,path] of [
   ["how long is a solo endorsement good for","rg1/solo"],["how long after drinking","gl17/alc"],
   ["IMSAFE checklist","ad1/fit"],["runway lights out","gl18/how"]
 ]){
-  assert.ok(diagrams(q).includes("#/teach/"+path),q+" → "+diagrams(q));
+  assert.ok(diagrams(q).includes("/teach/"+path),q+" → "+diagrams(q));
 }
 assert.ok(!searchCourse("ice",ORDER).some(x=>x.k==="Lesson"&&!/\bice\b/i.test(x.t)));
 for(const [q,id] of [["how often do I need a flight review","gl11/current"],["solo endorsement duration","rg1/solo"],
   ["why are loose rivets a concern","gl1/build"],["brake leak","fl1/pre"]])
-  assert.ok(searchCourse(q,ORDER).some(x=>x.href==="#/lesson/"+id),q+" has a reading");
+  assert.ok(searchCourse(q,ORDER).some(x=>x.href==="/lesson/"+id),q+" has a reading");
 assert.ok(!diagrams("brake leak",["wx1"]).length);
 assert.ok(!diagrams("why do these things happen").length);
 console.log(questions.size/2,"question and follow-up pairs across",lessons.size,"lessons passed");

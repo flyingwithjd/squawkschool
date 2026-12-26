@@ -3,7 +3,7 @@
 // the stage, and labels are at least 11 px; the page never throws; once settled the visual draws zero frames (idle);
 // and at iPad size a touch swipe that starts on a 2D visual scrolls the page (3D orbit canvases keep the swipe). Usage: node tests/gl2-visuals.mjs [sectionId ...]
 import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://127.0.0.1:8765/index.html";
+const BASE = process.env.BASE || "http://127.0.0.1:8765/";
 import {systems as ALL,selectVisual} from "./lesson-visuals.mjs";
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ALL);
 const SIZES = [[744, 1133, true], [390, 844, true], [1440, 900, false]];

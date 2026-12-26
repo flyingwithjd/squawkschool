@@ -3,8 +3,8 @@
 // ROUTES=a,b limits; WRITE=1 updates TEXTSIZE_PROGRESS.md (keeps ticks). Run detached for the full set (~10-15 min).
 import { createRequire } from "module"; import { execSync } from "child_process"; import fs from "fs";
 const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html", MIN = 11, root = new URL("..", import.meta.url).pathname;
-const routes = process.env.ROUTES ? process.env.ROUTES.split(",") : execSync("node tests/routes.mjs", { cwd: root }).toString().trim().split("\n").filter((r) => /^#\/lesson\//.test(r));
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin, MIN = 11, root = new URL("..", import.meta.url).pathname;
+const routes = process.env.ROUTES ? process.env.ROUTES.split(",") : execSync("node tests/routes.mjs", { cwd: root }).toString().trim().split("\n").filter((r) => /^\/lesson\//.test(r));
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const measure = () => [...document.querySelectorAll(".viz")].map((v) => {
   const dv = v.closest("[data-viz]") || v.querySelector("[data-viz]"); const sig = (dv ? dv.dataset.viz + " " : "") + v.className.replace(/\b(viz|capin|pfit|xtall|slfirst|px|full|on|show)\b/g, "").trim().replace(/\s+/g, " ") || "viz";  const items = [];

@@ -2,7 +2,7 @@
 // remembered order on a numbered plan, determine the checklist state.
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,open,press})=>{
   const flow=await open("gl1/walk",".cl-walk");
   const q=s=>flow.locator(s);
@@ -54,7 +54,7 @@ await diagramTest(async({p,open,press})=>{
   assert.deepEqual((await saved()).issues,["rsump"]);
   assert.equal(await barHeight(),startHeight,"Flagging a check moved the toolbar");
   await act("skip");
-  await p.goto(base+"#/procedures");
+  await p.goto(base+"/procedures");
   await go(p.getByRole("link",{name:/Review flagged items/}));
   await q("[data-jump=rsump]").waitFor();
   await go(q("[data-jump=rsump]"));

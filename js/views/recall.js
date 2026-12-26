@@ -30,7 +30,7 @@ function options(lab,due){
     const n=Math.min(REVIEW_SIZE,due.length);
     rows.push({kind:"lesson",tag:"Lesson questions",name:number(due.length,"question")+" due",
       copy:"Work in short sets. Missed questions come first when they’re ready.",
-      action:"Review "+number(n,"question"),href:"#/review/questions"});
+      action:"Review "+number(n,"question"),href:"/review/questions"});
   }
   const check=lab.checks[0], flight=lab.trips[0];
   if(check)rows.push({kind:"skill",tag:"Flight Lab · "+number(lab.checks.length,"skill check"),name:check.name,
@@ -63,10 +63,10 @@ function board(host,lab,due){
   const lesson=nextDue();
   if(!due.length&&Number.isFinite(lesson))upcoming.push({name:"Lesson questions",due:lesson});
   upcoming.sort((a,b)=>a.due-b.due);
-  const main=rows.shift()||saved(lab,upcoming[0],nextStep().href||"#/course");
+  const main=rows.shift()||saved(lab,upcoming[0],nextStep().href||"/course");
   const later=main.kind==="later";
   if(later)upcoming.shift();
-  const extra={new:["#/flight","Try Flight Lab"],later:["#/map","Blind spots"],skill:["#/flight/checks","All checks"],trip:["#/flight/trips","All trips"]}[main.kind];
+  const extra={new:["/flight","Try Flight Lab"],later:["/map","Blind spots"],skill:["/flight/checks","All checks"],trip:["/flight/trips","All trips"]}[main.kind];
   p.innerHTML=`<section class="hero review-new recall-lead" data-kind="${main.kind}">
       ${routeArt()}<div>
       <span class="label">${esc(main.tag)}${studyInfo("review")}</span>
@@ -80,7 +80,7 @@ function board(host,lab,due){
       ${upcoming.slice(0,3).map(t=>`<div><b>${esc(t.name)}</b>
         <span>${esc(reviewTime(t.due))}</span></div>`).join("")}</section>`:""}
     ${lab.confirmed||lab.gaps.length?`<div class="recall-foot">
-      <a href="#/flight/checks">Flight Lab skills →</a>
+      <a href="/flight/checks">Flight Lab skills →</a>
       <span>${[lab.confirmed?number(lab.confirmed,"skill")+" confirmed on a later check":"",
         lab.gaps.length?number(lab.gaps.length,"skill")+" to try again":""].filter(Boolean).join(" · ")}</span>
     </div>`:""}`;

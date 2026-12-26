@@ -16,14 +16,14 @@ if(process.env.BROWSER){
   const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({
     executablePath:process.env.CHROME_PATH||(process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome")
   });
-  const base=process.env.BASE||"http://127.0.0.1:8765/";
+  const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
   try{
     for(const [width,height] of [[320,568],[360,720],[390,844],[410,660],[530,700],[590,700],[740,740],[768,1024],[844,390],[1024,768],[1280,720],[1366,870]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200,reducedMotion:"reduce"});
       const errors=[];
       p.on("pageerror",e=>errors.push(e.message));
       await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-      await p.goto(base+"#/lesson/gl16/risk");
+      await p.goto(base+"/lesson/gl16/risk");
       const v=p.locator(".risk-lab");
       await v.waitFor();
       await p.evaluate(()=>document.fonts.ready);

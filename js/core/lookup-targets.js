@@ -1,19 +1,19 @@
 // Match questions to existing course material. Hints guide ranking and the
 // first activity. Never infer aircraft performance, legal minima or a go/no-go.
-const flight = (id, title) => [title, "./radio/?flight=" + id];
+const flight = (id, title) => [title, "/radio/?flight=" + id];
 const tower = flight("municipal-arrival", "Make your first call to Tower");
 const traffic = flight("sqf-inbound", "Announce your entry to downwind");
 const crossing = flight("sqr-holdshort-hs1", "Read back a hold-short instruction");
 const activities = new Map([
-  ["flight lab", ["Flight Lab", "#/flight"]],
-  ["radio trainer", ["Radio Trainer", "./radio/"]],
-  ["radio practice", ["Radio Trainer", "./radio/"]],
-  ["landing challenge", ["Landing Challenge", "./landing/"]],
-  ["checklists", ["Cessna 172S checklists", "#/procedures"]],
-  ["practice checklists", ["Cessna 172S checklists", "#/procedures"]],
-  ["preflight checklist", ["Cessna 172S checklists", "#/procedures"]],
-  ["skill checks", ["Flight Lab skill checks", "#/flight/checks"]],
-  ["glossary", ["Glossary", "#/glossary"]]
+  ["flight lab", ["Flight Lab", "/flight"]],
+  ["radio trainer", ["Radio Trainer", "/radio/"]],
+  ["radio practice", ["Radio Trainer", "/radio/"]],
+  ["landing challenge", ["Landing Challenge", "/landing/"]],
+  ["checklists", ["Cessna 172S checklists", "/procedures"]],
+  ["practice checklists", ["Cessna 172S checklists", "/procedures"]],
+  ["preflight checklist", ["Cessna 172S checklists", "/procedures"]],
+  ["skill checks", ["Flight Lab skill checks", "/flight/checks"]],
+  ["glossary", ["Glossary", "/glossary"]]
 ]);
 
 // These run on normalized student language, before word-by-word matching.
@@ -28,7 +28,7 @@ const requests = [
   [/^(?:how much (?:gas|fuel) (?:do i|should i|will i|must i|do we|should we) (?:need|bring|carry|take|have)|how much fuel is required|how long (?:does|should) my fuel (?:need to )?last|(?:whats (?:the )?)?minimum (?:vfr fuel|fuel (?:required|requirements?|reserves?|for|to|at|by|day|night|vfr))|(?:day|night|vfr|day vfr|night vfr) fuel reserves?|fuel (?:required|requirements?|reserves?))\b/, ["rg3/fuel","gl14/calc","gl14/plan"], "fuel reserve"],
   [/^(?:calculate|work out|plan|figure out) (?:my )?fuel (?:burn|use|consumption|for a trip)/, ["gl14/calc","gl14/plan","rg3/fuel"], "fuel planning"],
   [/\b(?:talk to|call|contact|speak to|check in with|what (?:do|should) i say to|first call to) (?:the |a |an )?(?:control )?(?:tower|towered airport|atc|air traffic control|controller)\b|^tower (?:calls?|communications?)$/, ["rc1/tech","ap7/twr"], null,tower],
-  [/^(?:practice )?(?:radio calls?|radio trainer|radio practice|radio communication|talk on the radio)$/, ["rc1/tech","rc1/call"],null,["Radio Trainer","./radio/"]],
+  [/^(?:practice )?(?:radio calls?|radio trainer|radio practice|radio communication|talk on the radio)$/, ["rc1/tech","rc1/call"],null,["Radio Trainer","/radio/"]],
   [/\b(?:what (?:do|should) i say (?:on|at)|announce (?:on|at)|call (?:on|at)|talk (?:on|at)|radio calls? (?:on|at)) (?:the |a |an )?(?:ctaf|untowered|non towered)\b|^ctaf$/, ["ap7/ctaf","rc1/call"],null,traffic],
   [/^(?:(?:enter|join) (?:the )?downwind|45 (?:degree )?entry|downwind entry)/, ["ap7/entry","gl4/entry"],null,traffic],
   [/^((?:where (?:do|should) i )?(?:hold short|stop (?:before|at) (?:a |the )?runway)|taxi clearance)\b/, ["ap3/hold","ap7/twr"],"hold short",crossing],
@@ -38,7 +38,7 @@ const requests = [
   [/^(?:why (?:do|does|can|would|will) (?:a |an |the |my )?(?:wing|wings|plane|planes|airplane|airplanes|aircraft) stall|what causes (?:a )?stall)$/, ["gl3/lift","fl3/stall"],"angle of attack"],
   [/^(?:why (?:do|does|is) (?:a |an |the |my )?(?:plane|airplane|aircraft) (?:pull|turn|yaw|pulling|turning|yawing) (?:to the )?left|why (?:do i )?need right rudder)/, ["gl3/left"]],
   [/^(?:how (?:do|can) i )?(?:calculate|find|work out) (?:my |the )?(?:center of gravity|cg|weight and balance|weight balance)$/, ["gl5/calc","gl5/terms"],"cg calculation"],
-  [/^(?:land (?:with|in) (?:a )?crosswind|crosswind landing|how (?:do|can) i handle (?:a )?crosswind)$/, ["fl8/xwind","wx1/comp"],null,["Fly a crosswind landing","./landing/high-mesa"]],
+  [/^(?:land (?:with|in) (?:a )?crosswind|crosswind landing|how (?:do|can) i handle (?:a )?crosswind)$/, ["fl8/xwind","wx1/comp"],null,["Fly a crosswind landing","/landing/high-mesa"]],
   [/^(?:when (?:should|do|can|must) i )?go around\b/, ["fl4/dec","fl4/exec"]]
 ];
 

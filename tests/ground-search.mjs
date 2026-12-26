@@ -34,11 +34,11 @@ for (const full of [false, true]) {
     ["gl10/wx", ["cloud clearance"]],
     ["gl11/course", ["checkride", "DPE"]],
     ["gl16/auto", ["mode awareness"]]
-  ]) for (const q of queries) assert.equal(firstPage(q), "#/lesson/"+page, q);
+  ]) for (const q of queries) assert.equal(firstPage(q), "/lesson/"+page, q);
   for (const q of ["keel effect", "moment", "cloud cover"]) assert.equal(searchCourse(q, ORDER)[0].term, q);
-  assert.equal(firstPage("cloud cover",["gl7"]), "#/lesson/gl7/cloud");
+  assert.equal(firstPage("cloud cover",["gl7"]), "/lesson/gl7/cloud");
   assert.equal(firstPage("cloud cover",["gl5"]), undefined);
-  assert.equal(firstPage("hangar door"), full ? "#/lesson/gl1/build" : undefined);
+  assert.equal(firstPage("hangar door"), full ? "/lesson/gl1/build" : undefined);
 }
 assert.equal(groups.length, 35);
 for (const [i, group] of groups.entries()) {
@@ -56,7 +56,7 @@ for(const [query,page] of [
   ["my starter has disengaged where does the alternator get power","gl1/parts"]
 ]){
   const hits=searchCourse(query,ORDER).filter(h=>h.href);
-  const route="#/lesson/"+page;
+  const route="/lesson/"+page;
   assert.ok(hits.slice(0,3).some(h=>h.href===route),query+" should find "+page);
   assert.ok(!searchCourse(query,["wx1"]).some(h=>h.href===route));
 }

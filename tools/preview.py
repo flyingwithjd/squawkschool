@@ -4,6 +4,8 @@ from io import BytesIO
 from pathlib import Path
 from secrets import token_hex
 from urllib.parse import urlsplit
+import json
+import subprocess
 import re
 import sys
 
@@ -12,13 +14,24 @@ BUILD = token_hex(5).encode()
 STAMP = re.compile(rb'(?<=\?v=)[0-9a-f]{10}\b|(?<=<meta name="build" content=")[0-9a-f]{10}(?=")')
 
 
+# Use exactly the routes the static release will contain. A typo in a
+# script or image URL should still produce a real 404.
+ROUTES = set(json.loads(subprocess.check_output([
+    "node", "--input-type=module", "-e",
+    "import {coursePaths} from './tools/course-paths.mjs'; console.log(JSON.stringify([...await coursePaths()]))"
+], cwd=ROOT)))
+
+
 class Preview(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def send_head(self):
         file = Path(self.translate_path(self.path))
-        if urlsplit(self.path).path.endswith("/"):
+        path = urlsplit(self.path).path
+        if path.removesuffix("/index.html").rstrip("/") in ROUTES:
+            file = ROOT / "index.html"
+        elif path.endswith("/"):
             file /= "index.html"
         if file.suffix not in {".html", ".js", ".css"} or not file.is_file():
             return super().send_head()

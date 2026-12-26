@@ -19,9 +19,9 @@ for(const panel of ["g","r"]){
   for(const bad of [true,false])assert.deepEqual(arc(compare(false,bad)),arc(compare(true,bad)));
 }
 
-const base=process.env.BASE || "http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press,width,fit})=>{
-  await p.goto(base+"#/teach/gl1/walk");
+  await p.goto(base+"/teach/gl1/walk");
   const root=p.locator(".cl-book");
   const el=sel=>root.locator(sel);
   const act=(name,extra="")=>press(el('[data-act="'+name+'"]'+extra));

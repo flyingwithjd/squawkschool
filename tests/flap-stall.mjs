@@ -4,14 +4,14 @@
 // "airflow on top" readout, the headline must say "Stalled" exactly when the readout does, and once settled both must match
 // flowState() of the slider and chip values. Usage: SEQ=40 STEPS=12 node tests/flap-stall.mjs
 import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html", SEQ = +(process.env.SEQ || 40), STEPS = +(process.env.STEPS || 12);
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin, SEQ = +(process.env.SEQ || 40), STEPS = +(process.env.STEPS || 12);
 let bad = 0, checks = 0; const fail = (m) => { bad++; if (bad < 25) console.log("   FAIL " + m); };
 let seed = +(process.env.SEED || 12345); const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage();
 await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
-await pg.goto(BASE + "#/lesson/gl2/secctl"); await pg.waitForTimeout(1500);
+await pg.goto(BASE + "/lesson/gl2/secctl"); await pg.waitForTimeout(1500);
 await pg.evaluate(async () => { const src = [...document.querySelectorAll("script[type=module], link[rel=modulepreload]")].map((e) => e.src || e.href).find((u) => /app\.js/.test(u)); const v = (src || "").split("?v=")[1] || ""; window.__ft = await import("/js/viz/flaptypes.js?v=" + v); document.querySelector('[data-viz="flaptypes"]').scrollIntoView(); });
 const read = () => pg.evaluate(() => { const v = document.querySelector('[data-viz="flaptypes"]'), f = v.querySelector("figure.viz"); const cells = v.querySelectorAll(".sec-read b");
   return { drawn: f.dataset.flowDrawn, text: cells[2] ? cells[2].textContent : "", cap: (v.querySelector(".caption .label") || {}).textContent || "", dev: (v.querySelector('.chips[aria-label="Wing"] .chip.on') || {}).dataset?.v || null,

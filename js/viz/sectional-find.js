@@ -148,7 +148,7 @@ export function mount(host,{draft={},set,initial}={}){
     };
     surface.hidden=false;
     show(!!draft.shown);
-    img.src=new URL("../../"+f.src,import.meta.url);
+    img.src=f.src;
   }
   surface.onclick=e=>{
     if(!e.detail)return show(true);

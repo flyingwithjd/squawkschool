@@ -1,4 +1,5 @@
-import { h, shuffle, goHash } from "../core/util.js?v=0307e35d86";
+import { h, shuffle } from "../core/util.js?v=0307e35d86";
+import { navigate } from "../core/route.js?v=0307e35d86";
 import { S, save } from "../core/store.js?v=0307e35d86";
 import { visitState } from "../core/navigation.js?v=0307e35d86";
 import { canAsk } from "../core/srs.js?v=0307e35d86";
@@ -94,7 +95,7 @@ function worksheet(host){
       const text=h("textarea",{id:"solo-"+i,rows:2,placeholder:"Your notes","aria-describedby":"solo-src-"+i});
       const row=h("div",{class:"solo-row"},
         h("div",{},h("label",{for:text.id},q),h("p",{class:"dim",id:"solo-src-"+i},src),
-          h("a",{href:"#/lesson/"+path},topic," →")),text);
+          h("a",{href:"/lesson/"+path},topic," →")),text);
       block.append(row);
       notes[i]=text;
       text.oninput=()=>{
@@ -178,7 +179,7 @@ export function presolo(host) {
         <path stroke="#887339" d="M-61 34v10H41V34M9 34V44M-28 44v9H-6v-9"/>
         <path stroke="#ffc15f" d="M-78 28H-89Q-106 28-106 11V-19Q-106-36-89-36H89Q106-36 106-19V11Q106 28 89 28H78" stroke-width="1.5" stroke-dasharray="5 4"/>
         <path d="M-86 28l6-4v8Zm167 0 7-4v8ZM47-36l-7-4v8Z" fill="#ffcf70"/>
-        <image href="assets/skyhawk-overhead.png" x="-49" y="-77" width="81" height="81" transform="rotate(90 -8 -36)"/>
+        <image href="/assets/skyhawk-overhead.png" x="-49" y="-77" width="81" height="81" transform="rotate(90 -8 -36)"/>
       </g>
     </svg></section>
     <section class="solo-test card"><div><span class="label">30 questions · Untimed</span>
@@ -191,12 +192,12 @@ export function presolo(host) {
   p.querySelector(".solo-test button").onclick=withQuiz(({session},{savePractice})=>{
     const paper=h("div",{class:"page"});
     active=session(paper,{queue:drawSolo(),mode:"exam",passMark:.8,title:"Pre-solo written (practice)",label:"Pre-solo written · practice",
-      onExit:()=>goHash("#/presolo"),onFinish:r=>savePractice(r,SOLO_TITLE,"presolo")});
+      onExit:()=>navigate("/presolo"),onFinish:r=>savePractice(r,SOLO_TITLE,"presolo")});
     p.replaceWith(paper);
     window.scrollTo({top:0,behavior:"instant"});
   },()=>import("./checks.js?v=0307e35d86"));
   worksheet(p);
   p.append(h("p",{class:"footer"},"These are study notes and practice questions. Your authorized instructor administers the required test and reviews each missed answer before solo. ",
-    h("a",{href:"#/lesson/gl11/presolo"},"Review the requirements →")));
+    h("a",{href:"/lesson/gl11/presolo"},"Review the requirements →")));
   return ()=>active?.destroy();
 }

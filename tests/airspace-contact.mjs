@@ -1,7 +1,7 @@
 // A single recording, two different boundaries. Audio must be on demand and
 // stop on changes. The full call stays readable without its optional MP3.
 import assert from "node:assert/strict";
-import { diagramTest } from "./viz-driver.mjs";
+import { diagramTest, navigateSchool } from "./viz-driver.mjs";
 await diagramTest(async({p,open,press,fit})=>{
   const requests=[];
   p.on("request",r=>{if(r.url().includes("/radio/audio/"))requests.push(r.url());});
@@ -31,7 +31,7 @@ await diagramTest(async({p,open,press,fit})=>{
   }
   assert.equal(new Set(recordings).size,3);
   assert.equal(recordings[2],recordings[3]);
-  await p.evaluate(()=>location.hash="#/course");
+  await navigateSchool(p, "/course");
   await p.waitForFunction(()=>window.takes.every(t=>t.paused));
   assert(requests.length>=3 && requests.every(r=>/\/takes\/\w+\.mp3$/.test(r)));
 });

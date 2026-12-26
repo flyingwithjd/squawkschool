@@ -2,7 +2,7 @@
 // Set SQS_TEST_CODE in the test environment before running node tests/gate.mjs [width height] [shot.png].
 import { createRequire } from "module"; import { readFileSync, readdirSync } from "fs";
 const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const code = process.env.SQS_TEST_CODE?.trim();
 if (!code) throw new Error("Set SQS_TEST_CODE to run the access form test.");
 const testCode = "  " + code.toUpperCase() + " ";
@@ -14,7 +14,7 @@ const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: W 
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message)); const fails = []; const ok = (c, m) => { if (!c) fails.push(m); };
 const vis = (sel) => pg.evaluate((s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== "none" && e.getBoundingClientRect().height > 0; }, sel);
 // first paint: the gate is there and nothing else is (checked as soon as the DOM exists, before modules run)
-await pg.goto(base+"#/lesson/gl1/2", { waitUntil: "commit" }); await pg.waitForSelector("#gate", { state: "attached" });
+await pg.goto(base+"/lesson/gl1/2", { waitUntil: "commit" }); await pg.waitForSelector("#gate", { state: "attached" });
 ok(await pg.evaluate(() => document.documentElement.classList.contains("locked")), "html not locked at first paint");
 await pg.waitForLoadState("load"); await pg.waitForTimeout(500);
 ok(await vis("#gate"), "gate not visible"); ok(!(await vis("#main")), "main visible while locked"); ok(!(await vis("#nav")), "nav visible while locked");
@@ -27,7 +27,7 @@ ok((await pg.textContent(".gate-err")).trim().length > 0, "no error on wrong cod
 ok(await pg.evaluate(() => localStorage.getItem("sqs.access") == null), "flag set on wrong code");
 await pg.fill("#gate-code", testCode); await pg.press("#gate-code", "Enter"); await pg.waitForTimeout(800);
 ok(!(await vis("#gate")), "gate still visible after right code"); ok(await vis("#main") && await vis("#nav"), "site not shown after unlock");
-ok(await pg.evaluate(() => location.hash === "#/lesson/gl1/2" && document.getElementById("main").children.length > 0), "deep link not rendered after unlock");
+ok(await pg.evaluate(() => location.pathname === "/lesson/gl1/2/" && document.getElementById("main").children.length > 0), "deep link not rendered after unlock");
 ok(await pg.evaluate(() => localStorage.getItem("sqs.access") === "1"), "flag not stored");
 await pg.reload(); await pg.waitForTimeout(800); ok(!(await vis("#gate")) && await vis("#main"), "asked again after reload");
 
@@ -35,13 +35,13 @@ await pg.reload(); await pg.waitForTimeout(800); ok(!(await vis("#gate")) && awa
 // Hold a separate dependency to make the interval after unlock observable.
 const fresh = await b.newPage({ viewport: {width: W, height: H} });
 const docs = [];
-fresh.on("request", r => { if (r.isNavigationRequest()) docs.push(new URL(r.url())); });
+fresh.on("request", r => { if (r.isNavigationRequest() && !r.redirectedFrom()) docs.push(new URL(r.url())); });
 let allowGate, allowApp;
 const waitGate = new Promise(resolve => allowGate = resolve);
 const waitApp = new Promise(resolve => allowApp = resolve);
 await fresh.route("**/js/gate.js*", async route => { await waitGate; await route.continue(); });
 await fresh.route("**/js/app.js*", async route => { await waitApp; await route.continue(); });
-await fresh.goto(base+"#/course",{waitUntil:"commit"});
+await fresh.goto(base+"/course",{waitUntil:"commit"});
 await fresh.fill("#gate-code",testCode);
 await fresh.press("#gate-code","Enter");
 allowGate();
@@ -51,7 +51,7 @@ ok(await fresh.locator("#gate-code").isDisabled(),"code was not accepted");
 ok(docs.length===1 && !docs[0].searchParams.has("code"),"early submit caused a navigation");
 allowApp();
 await fresh.locator("#cq").waitFor();
-ok(fresh.url().endsWith("#/course") && await fresh.locator("#gate").isHidden() && await fresh.locator("#startup").isHidden(),"lost course after early unlock");
+ok(fresh.url().endsWith("/course/") && await fresh.locator("#gate").isHidden() && await fresh.locator("#startup").isHidden(),"lost course after early unlock");
 await fresh.close();
 // the plain code never ships as a readable string
 const files = ["index.html", ...readdirSync("js", { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => "js/" + f)];

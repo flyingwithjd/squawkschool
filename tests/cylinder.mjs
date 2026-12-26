@@ -29,7 +29,7 @@ await diagramTest(async({p,open,press,fit})=>{
     await wheel.fill("-28");
   }
   const timing=await p.evaluate(async()=>{
-    const {press,crownX}=await import("./js/viz/combustion.js");
+    const {press,crownX}=await import("/js/viz/combustion.js");
     return [Math.abs(crownX(360)-crownX(0))<1e-6,crownX(90)>crownX(5),
       press("pre",-28)>press("normal",-28), press("normal",-28)===press("det",-28),
       press("det",14)>press("normal",14)];

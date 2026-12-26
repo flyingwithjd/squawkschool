@@ -151,7 +151,7 @@ export default {
       first: { more: "When equipment is missing", text: `A position light fails at noon. The Kinds of Operations Equipment List (KOEL) has different columns for different flights. Which column applies?` },
       body: `<p>Start with the limitations. The example 172S Nav III is approved for day and night VFR and IFR when properly equipped. Its operating limitations prohibit flight into [[known icing]]. The example [[placard]] records the kinds of operation as originally certificated. Check current limitations and supplements, then check what is installed and working. <span class="src">C172S POH 2</span></p>
 <p><strong>What do the numbers mean?</strong> A 1 means this entry requires one working unit. A 0 means this entry alone does not require it. Read every note in the [[KOEL]] and check the other requirements, including those for the flight time, airspace and equipment use. <span class="src">14 CFR 91.205, 91.209, 91.213</span></p>
-<p>In this 172S example the position light entry is zero for both day columns and one for both night columns. A delay past sunset can still change your plans before logging night time begins. Try <a href="#/lesson/gl11/inop/view/2">the sunset case</a>.</p>
+<p>In this 172S example the position light entry is zero for both day columns and one for both night columns. A delay past sunset can still change your plans before logging night time begins. Try <a href="/lesson/gl11/inop/view/2">the sunset case</a>.</p>
 <p><strong>Try the standby attitude indicator.</strong> Both VFR columns read zero. For IFR this installed standby instrument is required even in daylight. Then compare the landing light with and without the for-hire condition at night. <span class="src">C172S POH 2 · 14 CFR 91.205, 91.209</span></p>`,
       viz: [{ type: "koel", after: "p:last-of-type" }, { type: "inopflow" }],
       body2: `<p><strong>Try “If it fails.”</strong> This training airplane has no approved [[MEL]]. Even when an item is optional, proper removal or deactivation, placarding, applicable maintenance records and a hazard assessment are still required. <span class="src">14 CFR 91.213(d)</span></p>`,
@@ -248,7 +248,7 @@ export default {
       body2: `<h3>What can you control?</h3>
 <p>Use an approved fuel grade. Too low a grade reduces resistance to detonation. Stay within approved power combinations. Very high [[manifold pressure]] with low RPM, a mixture too lean for high power, and poor cooling in a prolonged ground run or steep climb increase risk.</p>
 <p>For suspected detonation in a climb, maintain control and follow the airplane’s procedure. More cooling airflow, a richer mixture and reduced power can help. Open [[cowl flaps]] if fitted and directed. Lower the nose for airspeed if terrain permits. Consider landing options early. <span class="src">PHAK 7</span></p>
-<div class="btns mt"><a class="btn arrow" href="#/teach/gl1/engine/2">Compare all three burns inside the cylinder</a></div>`,
+<div class="btns mt"><a class="btn arrow" href="/teach/gl1/engine/2">Compare all three burns inside the cylinder</a></div>`,
       kdr: { k: "Describe when each abnormal burn starts.", d: "Choose fuel, power, mixture and cooling within the airplane’s limits.", r: "Either fault can damage the engine before you know which one you have.", codes: ["PA.I.G.K1c", "PA.I.G.K2"] } },
   ],
 };

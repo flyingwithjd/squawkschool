@@ -6,8 +6,8 @@ const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (pr
 const ctx = await b.newContext({ viewport: { width: 1366, height: 1024 } }); const pg = await ctx.newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} }); /* entry gate */ 
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
 // Finish pages instead of merely visiting them. Visiting grants no credit.
-const base = process.env.BASE || "http://127.0.0.1:8765/";
-await pg.goto(base + "#/lesson/gl3/0");
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
+await pg.goto(base + "/lesson/gl3/0");
 for (let i=0; i<3; i++) await pg.locator(".secnav .pg.next").click();
 await pg.locator(".cp-btns .btn.pri").click();
 await pg.locator(".qtext").waitFor();
@@ -24,7 +24,7 @@ const before = await pg.evaluate(() => JSON.parse(localStorage.getItem("ppg.v1")
 await pg.reload(); await pg.waitForTimeout(1200);
 const after = await pg.evaluate(() => JSON.parse(localStorage.getItem("ppg.v1") || "{}"));
 const items = (s) => Object.keys(s.items || s.cards || s.srs || {}).length;
-await pg.goto(base + "#/"); await pg.locator("#next-go").waitFor();
+await pg.goto(base + "/"); await pg.locator("#next-go").waitFor();
 await ctx.storageState({ path: "/tmp/seeded-state.json" });
 await b.close();
 assert.ok(answered > 0 && items(before) > 0, "Expected saved answers before reload");

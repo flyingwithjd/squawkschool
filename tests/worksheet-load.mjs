@@ -1,15 +1,15 @@
 // A student can keep taking pre-solo notes while the test is pending.
 // Losing a quiz file must not take away the worksheet or an unrelated page.
 import assert from "node:assert/strict";
-import {diagramTest} from "./viz-driver.mjs";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+import {diagramTest, navigateSchool} from "./viz-driver.mjs";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press})=>{
   const start=p.locator(".solo-test button"), notes=p.locator("#solo-0");
   const results="**/js/views/checks.js*", bank="**/data/index.js*";
   let release;
   const pending=new Promise(resolve=>{release=resolve;});
   await p.route(results, async r=>{await pending;await r.continue();});
-  await p.goto(base+"#/presolo");
+  await p.goto(base+"/presolo");
   await start.waitFor();
   await p.getByLabel("Solo airport",{exact:true}).fill("KTEST");
   await notes.evaluate(el=>{el.closest("details").open=true;});
@@ -20,7 +20,7 @@ await diagramTest(async({p,press})=>{
     assert.ok(await start.isDisabled());
     await notes.fill("Review with instructor");
     assert.equal(await p.locator(".quiz").count(),0);
-    await p.evaluate(()=>{location.hash="#/course";});
+    await navigateSchool(p, "/course");
     await p.locator("#cq").waitFor();
     const response=p.waitForResponse(results);
     release();
@@ -37,7 +37,7 @@ await diagramTest(async({p,press})=>{
     await p.unroute(results);
   }
   await p.route(bank,r=>r.abort());
-  await p.goto(base+"?missing=quiz#/presolo");
+  await p.goto(base+"/presolo?missing=quiz");
   await start.waitFor();
   assert.equal(await notes.inputValue(),"Review with instructor");
   await press(start);

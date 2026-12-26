@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 await diagramTest(async ({p,press,open,fit,width})=>{
   const wind=await open("fl8/xwind",".wind-lab");
   const panel=p.locator(".slip-scene");
@@ -49,7 +49,7 @@ await diagramTest(async ({p,press,open,fit,width})=>{
   await pick(1);
   assert.deepEqual(await metrics(),["Right low","Left","Aligned"]);
   // A separate teaching session can also open at the second tab.
-  await p.goto(base+"#/teach/fl8/xwind/2");
+  await p.goto(base+"/teach/fl8/xwind/2");
   await p.locator(".teach-links").waitFor();
   await panel.waitFor();
   assert.deepEqual(await metrics(),["Right low","Left","Aligned"]);

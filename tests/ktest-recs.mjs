@@ -1,13 +1,13 @@
 // studyRecs groups misses by lesson, most missed first, max 5, links to a lesson page.
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.SBASE || "http://127.0.0.1:8765/index.html";
+const BASE = new URL(process.env.SBASE || "http://127.0.0.1:8765").origin;
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 744, height: 1133 } });
 const pg = await ctx.newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
 let bad = 0; const ok = (c, m) => { console.log((c ? "   ok   " : "   FAIL ") + m); if (!c) bad++; };
-await pg.goto(BASE + "#/ktest"); await pg.waitForTimeout(900);
+await pg.goto(BASE + "/ktest"); await pg.waitForTimeout(900);
 ok(/60 questions/i.test(await pg.locator("main h1").innerText()), "ktest start is open with no lesson finished");
 ok((await pg.locator("button", { hasText: /Begin the test/ }).count()) > 0, "Begin the test is offered to a new user");
 const recs = await pg.evaluate(async () => {
@@ -23,7 +23,7 @@ const recs = await pg.evaluate(async () => {
 });
 ok(recs.recs.length <= 5 && recs.recs.length >= 4, "at most 5 recs, got " + recs.recs.length);
 ok(recs.recs.every((r, i) => !i || r.n <= recs.recs[i - 1].n), "recs are most-missed first");
-ok(recs.recs.every((r) => /^#\/lesson\/[\w-]+(\/[\w-]+)?$/.test(r.href)), "each rec links to a lesson page: " + recs.recs.map((r) => r.href).join(", "));
+ok(recs.recs.every((r) => /^\/lesson\/[\w-]+(\/[\w-]+)?$/.test(r.href)), "each rec links to a lesson page: " + recs.recs.map((r) => r.href).join(", "));
 ok(recs.recs[0].n === 4, "the weakest lesson is first (" + recs.recs[0].n + " misses, " + recs.recs[0].title + ")");
 ok(recs.known >= 1, "correct answers on unstudied items are counted (" + recs.known + ")");
 ok(!errs.length, "no page errors " + errs.join("|"));

@@ -9,5 +9,5 @@ export function lessonReturn(value) {
   if(!Array.isArray(pages.lessons[lesson]))return null;
   const section=pages.lessons[lesson].find(([key])=>key===page);
   if(!section)return null;
-  return {href:new URL("../../#/lesson/"+value,import.meta.url).href, title:section[2] || section[1]};
+  return {href:new URL("/lesson/"+value,import.meta.url).href, title:section[2] || section[1]};
 }

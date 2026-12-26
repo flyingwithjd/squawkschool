@@ -4,7 +4,7 @@
 // construction visual, that no two SVG callouts overlap for every type (and the dent).
 import { createRequire } from "module"; const require = createRequire("/workspace/pgs-build/");
 const { chromium } = require("playwright-core"); import { execSync } from "child_process";
-const routes = execSync("node tests/routes.mjs", { cwd: "/workspace/pilot-ground-school" }).toString().trim().split("\n").filter((r) => r.startsWith("#/lesson/") || r.startsWith("#/module/")).filter((r) => !process.env.ONLY || process.env.ONLY.split(",").some((o) => r.startsWith(o)));
+const routes = execSync("node tests/routes.mjs", { cwd: "/workspace/pilot-ground-school" }).toString().trim().split("\n").filter((r) => r.startsWith("/lesson/") || r.startsWith("/module/")).filter((r) => !process.env.ONLY || process.env.ONLY.split(",").some((o) => r.startsWith(o)));
 const w = +(process.env.W || 360), hh = +(process.env.H || 800);
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: w, height: hh } }); const pg = await ctx.newPage(); await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} }); /* entry gate */  const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
@@ -41,7 +41,7 @@ const check = () => pg.evaluate(() => { const out = [];
       for (const a of L) if (a.r.left < r.right - 1 && r.left < a.r.right - 1 && a.r.top < r.bottom - 1 && r.top < a.r.bottom - 1) out.push(`fus3d dent button ⟂ "${a.t}"`); } });
   return out; });
 let bad = 0; const seen = new Set();
-for (const r of routes) { await pg.goto("about:blank"); await pg.goto((process.env.BASE || "http://localhost:8765/index.html") + r); await pg.waitForTimeout(900);
+for (const r of routes) { await pg.goto("about:blank"); await pg.goto(new URL(process.env.BASE || "http://localhost:8765").origin + r); await pg.waitForTimeout(900);
   let ov = await check();
   if (await pg.locator(".viz .chip", { hasText: /^Ailerons$/ }).count()) { const chipsL = pg.locator(".viz").filter({ has: pg.locator(".chip", { hasText: /^Ailerons$/ }) }).first().locator(".chip:visible");   // hidden chip rows (other modes) are skipped
     for (let i = 0; i < await chipsL.count(); i++) { const c = chipsL.nth(i); const name = await c.textContent(); await c.click(); await pg.waitForTimeout(250);

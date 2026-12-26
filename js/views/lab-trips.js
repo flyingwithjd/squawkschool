@@ -9,7 +9,7 @@ import { fmt, gal, pad, reference, zulu } from "../core/trips/brief.js?v=0307e35
 import { cover, exhibit, picture } from "../viz/trip-art.js?v=0307e35d86";
 import { routeImage, routeCaption } from "../viz/trip-chart.js?v=0307e35d86";
 
-const url="#/flight/trips";
+const url="/flight/trips";
 const numberLabel=(q,x)=>fmt(x)+(q.unit?" "+q.unit:"");
 const description=(q,x)=>q.options ? q.options[x].text : numberLabel(q,x);
 const explain=(q,x)=>q.options ? q.options[x].why : q.why;
@@ -48,7 +48,7 @@ function panel(r,where,doc) {
 }
 function source(q) {
   const [name,link]=reference(q.ref);
-  return `<div class="trip-refs"><a href="#/lesson/${q.lesson}">Review lesson →</a>
+  return `<div class="trip-refs"><a href="/lesson/${q.lesson}">Review lesson →</a>
     <a href="${esc(link)}" rel="noopener noreferrer" target="_blank">${esc(name)} ↗</a></div>`;
 }
 const prompts={
@@ -113,7 +113,7 @@ function review(s,plan) {
       const [n,total]=score[key], then=s.previous?.[key];
       return `<div><dt>${name}</dt><dd>${n} <span>/ ${total}</span>${then?`<small>Previously ${then.join(" of ")}</small>`:""}</dd></div>`;
     }).join("")}</dl>
-    ${practice?`<a class="trip-focus" href="#/flight/checks/${practice.id}">Next skill check · ${practice.name} →</a>`:""}
+    ${practice?`<a class="trip-focus" href="/flight/checks/${practice.id}">Next skill check · ${practice.name} →</a>`:""}
     </section>
     <div class="trip-log">${plan.steps.map((q,i)=>{
       const m=s.marks[i];

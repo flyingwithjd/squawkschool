@@ -4,7 +4,7 @@ import {createRequire} from "node:module";
 import {historyFor} from "./study-fixture.mjs";
 import {QUESTIONS, secKey} from "../data/index.js";
 const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]
@@ -23,7 +23,7 @@ try {
       localStorage.setItem("sqs.access","1");
       if (!localStorage.getItem("ppg.v1")) localStorage.setItem("ppg.v1",JSON.stringify(s));
     },state);
-    const go = route=>page.goto(base+"#/"+route,{waitUntil:"domcontentloaded"});
+    const go = route=>page.goto(base+"/"+route,{waitUntil:"domcontentloaded"});
     const el = selector=>page.locator(selector);
     const read = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem("ppg.v1")));
     const fits = async () => assert.deepEqual(await page.evaluate(()=>[
@@ -75,12 +75,12 @@ try {
     assert.equal(result.stage,"s4");
     assert.equal(result.answered,1);
     assert.equal(result.missed.length,1);
-    const link="#/lesson/"+secKey(QUESTIONS[result.missed[0]]);
+    const link="/lesson/"+secKey(QUESTIONS[result.missed[0]]);
     assert.equal(await el("#kt-start").getAttribute("href"),link);
     await fits();
     await el("#kt-start").click();
     await el(".sec h2").first().waitFor();
-    assert(page.url().endsWith(link));
+    assert(page.url().endsWith(link+"/"));
     await go("sim");
     await el(".check-pages summary").click();
     assert.equal(await el(".timed-history").count(),1);

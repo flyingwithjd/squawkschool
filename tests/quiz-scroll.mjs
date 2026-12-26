@@ -5,7 +5,7 @@
 // Usage: node tests/quiz-scroll.mjs [SHOTDIR]     (BASE=https://squawkschool.com/ for the live site)
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://127.0.0.1:8765/"; const shot = process.argv[2];
+const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin; const shot = process.argv[2];
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const fails = []; const ok = (c, m) => { if (!c) fails.push(m); else console.log("  ok", m); };
 const MARGIN = 12;   // required clear space between the button and the bottom nav
@@ -63,16 +63,16 @@ async function openPage(w, h, opts = {}) {
   return { ctx, pg, errs };
 }
 // Mark every lesson page read (only opened pages are asked), as if the lesson had been read through.
-async function readLesson(pg, lesson = "gl2") { await pg.goto(BASE + "#/lesson/" + lesson + "/0"); await pg.waitForTimeout(900);
-  for (let i=0; i<60 && !pg.url().endsWith("/wrap"); i++) {
+async function readLesson(pg, lesson = "gl2") { await pg.goto(BASE + "/lesson/" + lesson + "/0"); await pg.waitForTimeout(900);
+  for (let i=0; i<60 && !pg.url().endsWith("/wrap/"); i++) {
     const step = pg.locator(".secnav .pg.next, .cp-btns .skip-now");
     await step.first().click();
     await pg.waitForTimeout(150);
   }
-  if (!pg.url().endsWith("/wrap")) throw new Error("Lesson did not reach its wrap up");
+  if (!pg.url().endsWith("/wrap/")) throw new Error("Lesson did not reach its wrap up");
 }
 const clickText = (pg, sel, re) => pg.evaluate(([sel, src]) => { const re = new RegExp(src); const x = [...document.querySelectorAll(sel)].find((e) => re.test(e.textContent.trim())); if (x) x.click(); return !!x; }, [sel, re.source]);
-async function startWrap(pg) { await pg.goto(BASE + "#/lesson/gl2/wrap"); await pg.waitForTimeout(900);
+async function startWrap(pg) { await pg.goto(BASE + "/lesson/gl2/wrap"); await pg.waitForTimeout(900);
   if (!(await clickText(pg, ".cp-btns button", /^All /))) await clickText(pg, ".cp-btns button", /^(Practice|Review) /); await pg.waitForSelector(".qtext", { timeout: 8000 }); await pg.waitForTimeout(500); }
 async function answerOne(pg, label, { shotName } = {}) {
   await selectChoice(pg, label);
@@ -110,13 +110,13 @@ for (const [w, h] of VPS) {
   if (shot && w < 1000) await pg.screenshot({ path: `${shot}/after-wrap-session-${tag}.png` });
   for (let k = 0; k < 3; k++) { await answerOne(pg, `${tag} wrap-up Q${k + 1}`, { shotName: k === 0 ? `after-wrap-answered-${tag}.png` : null }); await tapNext(pg, `${tag} wrap-up Q${k + 1}`); }
   // quick check
-  await pg.goto(BASE + "#/lesson/gl2/check2"); await pg.waitForTimeout(900);
+  await pg.goto(BASE + "/lesson/gl2/check2"); await pg.waitForTimeout(900);
   const started = await clickText(pg, ".cp-btns button", /^Start/); await pg.waitForTimeout(600);
   if (started && (await pg.locator(".qtext").count())) { await checkLessonLayout(pg, `${tag} quick check`, "Quick Check"); for (let k = 0; k < 2; k++) { await answerOne(pg, `${tag} quick check Q${k + 1}`, { shotName: k === 0 ? `after-quickcheck-answered-${tag}.png` : null }); if (await pg.locator(".verdict").count()) await tapNext(pg, `${tag} quick check Q${k + 1}`); } }
   else ok(false, "Quick Check 2 did not start");
   // practice and review
-  for (const [name, route] of [["practice", "#/practice/gl2"], ["review", "#/review"]]) {
-    if (name === "review") { await pg.goto(BASE + "robots.txt"); await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem("ppg.v1")); for (const id in s.items) s.items[id].due = Date.now() - 1000; localStorage.setItem("ppg.v1", JSON.stringify(s)); }); }
+  for (const [name, route] of [["practice", "/practice/gl2"], ["review", "/review"]]) {
+    if (name === "review") { await pg.goto(BASE + "/robots.txt"); await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem("ppg.v1")); for (const id in s.items) s.items[id].due = Date.now() - 1000; localStorage.setItem("ppg.v1", JSON.stringify(s)); }); }
     await pg.goto(BASE + route); await pg.waitForTimeout(900);
     if (!(await pg.locator(".qtext").count())) await clickText(pg, "main button", /^(Start|Practice|Review)/);
     await pg.waitForTimeout(500);
@@ -130,8 +130,8 @@ for (const [w, h] of [[390, 844], [744, 1133]]) {
   const tag = `${w}x${h}`; const { ctx, pg } = await openPage(w, h);
   await readLesson(pg); await startWrap(pg);
   for (let k = 0; k < 2; k++) { await pg.locator(".choice:not([disabled])").first().click(); await pg.waitForTimeout(300); await pg.locator(".conf .chip").last().click(); await pg.waitForTimeout(300); await pg.evaluate(() => { const x = [...document.querySelectorAll(".verdict button")].find((e) => /^(Next|Finish)$/.test(e.textContent.trim())); x && x.click(); }); await pg.waitForTimeout(300); }
-  await pg.goto(BASE + "robots.txt"); await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem("ppg.v1")); for (const id in s.items) s.items[id].due = Date.now() - 1000; localStorage.setItem("ppg.v1", JSON.stringify(s)); });
-  await pg.goto(BASE + "#/blindspots/quiz"); await pg.waitForTimeout(1200);
+  await pg.goto(BASE + "/robots.txt"); await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem("ppg.v1")); for (const id in s.items) s.items[id].due = Date.now() - 1000; localStorage.setItem("ppg.v1", JSON.stringify(s)); });
+  await pg.goto(BASE + "/blindspots/quiz"); await pg.waitForTimeout(1200);
   await pg.evaluate(() => { const s = document.querySelector("#bl-skip"); if (s) s.click(); }); await pg.waitForTimeout(600);
   await pg.evaluate(() => { const s = document.querySelector("#bl-start"); if (s) s.click(); }); await pg.waitForTimeout(800);
   if (await pg.locator(".choice").count()) { await answerOne(pg, `${tag} blind spots`); if (await pg.locator(".verdict").count()) await tapNext(pg, `${tag} blind spots`); } else console.log(`  (${tag} blind spots: no question shown)`);
@@ -140,7 +140,7 @@ for (const [w, h] of [[390, 844], [744, 1133]]) {
 // exam mode (stage check written): no feedback, the confidence tap moves straight on to the next question
 for (const [w, h] of [[390, 844], [744, 1133]]) {
   const tag = `${w}x${h} stage check`; const { ctx, pg } = await openPage(w, h);
-  await pg.goto(BASE + "#/check/s1/written"); await pg.waitForTimeout(1200);
+  await pg.goto(BASE + "/check/s1/written"); await pg.waitForTimeout(1200);
   await clickText(pg, "main button", /^Begin/); await pg.waitForSelector(".qtext", { timeout: 8000 }); await pg.waitForTimeout(500);
   for (let k = 0; k < 2; k++) {
     // A sequence needs a full answer before the confidence choices appear.
@@ -166,7 +166,7 @@ for (const [w, h] of [[390, 844], [744, 1133]]) {
 for (const [w, h] of [[390, 844], [744, 1133]]) {
   const tag = `${w}x${h} ordering`; const { ctx, pg } = await openPage(w, h);
   await readLesson(pg, "fl1");
-  await pg.goto(BASE + "#/drill/fl1.run"); await pg.waitForTimeout(1200);   // the runup topic holds the ordering question fl1-16
+  await pg.goto(BASE + "/drill/fl1.run"); await pg.waitForTimeout(1200);   // the runup topic holds the ordering question fl1-16
   let found = false;
   for (let k = 0; k < 40; k++) {
     if (await pg.locator(".order-list").count()) { found = true; break; }

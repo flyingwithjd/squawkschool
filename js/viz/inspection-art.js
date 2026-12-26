@@ -453,7 +453,7 @@ export function closeUp(id,roll=false){
 }
 
 export function inspectPart(key,reason){
-  const link=key==="gear"?'<a class="flight-link" href="#/teach/gl1/subs/1/wheel">Find the brake in 3D →</a>':"";
+  const link=key==="gear"?'<a class="flight-link" href="/teach/gl1/subs/1/wheel">Find the brake in 3D →</a>':"";
   return `<div class="inspection-detail">${closeUp(key)}
     <details><summary><span>Show the risk</span><span>Hide the risk</span></summary>
     <p>${esc(reason)}</p>${link}</details></div>`;

@@ -35,7 +35,7 @@ for(const [id,k,g,n] of [
 console.log(count+" steps, 12 variants and 5 scored sequences agree");
 if(!process.env.BROWSER)process.exit(0);
 const {chromium, webkit}=createRequire(import.meta.url)("playwright-core");
-const home=process.env.BASE||"http://127.0.0.1:8765/";
+const home=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({
   executablePath:process.env.CHROME_PATH||(process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]
@@ -51,7 +51,7 @@ try {
     await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
     const loc=s=>p.locator(".chairfly "+s).first();
     const click=s=>touch?loc(s).tap():loc(s).click();
-    await p.goto(home+"#/lesson/em1/to");
+    await p.goto(home+"/lesson/em1/to");
     await loc(".cf-art").waitFor();
     await click('.chip[data-v="after"]');
     await click('.chip[data-v="g"]');
@@ -64,7 +64,7 @@ try {
     await click(".cf-nav button:last-child");
     assert.match(await loc(".cf-body .label").textContent(),/Review/);
     for(const [k,route] of Object.entries(routes)) {
-      await p.goto(home+"#/procedures/"+route+"/drill");
+      await p.goto(home+"/procedures/"+route+"/drill");
       await p.waitForFunction(name=>document.querySelector(".chairfly .cf-title b")?.textContent===name,exercises[k].name);
       await loc(".cf-art").waitFor();
       for(const g of [false,true]) {

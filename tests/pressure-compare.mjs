@@ -43,7 +43,7 @@ await diagramTest(async({p,open,press,fit})=>{
   assert.equal(await range.inputValue(),"160");
   await pick("field");
   assert.equal(await range.inputValue(),"3000");
-  await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/teach/gl7/circ/2");
+  await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/teach/gl7/circ/2");
   await p.locator(".teaching figure.pressure-compare").waitFor();
   assert.match(await reading(),/Station pressure.*4,500 ft MSL/);
 });

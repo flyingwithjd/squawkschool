@@ -3,7 +3,7 @@
 import { createRequire } from "module";
 import { seedProgress } from "./study-fixture.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.SBASE || process.env.BASE || "http://127.0.0.1:8765/";
+const BASE = new URL(process.env.SBASE || process.env.BASE || "http://127.0.0.1:8765").origin;
 const widths = [390, 744, 1024, 1366];
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let bad = 0; const ok = (c, m) => { console.log((c ? "   ok   " : "   FAIL ") + m); if (!c) bad++; };
@@ -87,9 +87,9 @@ for (const W of widths) {
   await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
   const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
 
-  await pg.goto(BASE + "#/tools"); await pg.waitForSelector("#tools-practice"); await pg.waitForTimeout(500);
+  await pg.goto(BASE + "/tools"); await pg.waitForSelector("#tools-practice"); await pg.waitForTimeout(500);
   ok((await pg.locator("#ktest-tile").count()) === 1, `${W}: FAA-style test is on Tools`);
-  ok((await pg.locator("#ktest-tile").getAttribute("href")) === "#/ktest", `${W}: FAA-style card goes to the test`);
+  ok((await pg.locator("#ktest-tile").getAttribute("href")) === "/ktest", `${W}: FAA-style card goes to the test`);
   ok((await pg.locator(".cell.locked, .tool-row.locked").count()) === 0, `${W}: no locked items for a new user`);
   const align = await toolsAlign(pg, `${W} tools new`);
   for (const h of align) ok(false, h);
@@ -99,25 +99,25 @@ for (const W of widths) {
     proc: ["procedures/walk","procedures/start","procedures/landing"],
     lookup: ["guide","glossary","lesson/vs1","accidents","notebook","acs","coverage"]
   })) {
-    const links = await pg.locator("#tools-"+id+" a.tool-row").evaluateAll(rows => rows.map(a=>a.hash.slice(2)));
+    const links = await pg.locator("#tools-"+id+" a.tool-row").evaluateAll(rows => rows.map(a=>a.pathname.slice(1)));
     ok(JSON.stringify(links) === JSON.stringify(expected), `${W}: ${id} links to ${expected.join(", ")}`);
   }
-  ok((await pg.locator("a.tools-set[href='#/settings']").count()) === 1, `${W}: Settings is in the Tools header`);
+  ok((await pg.locator("a.tools-set[href='/settings']").count()) === 1, `${W}: Settings is in the Tools header`);
 
-  await pg.goto(BASE + "#/"); await pg.waitForTimeout(600);
+  await pg.goto(BASE + "/"); await pg.waitForTimeout(600);
   for (const h of await holes(pg, `${W} home new`)) ok(false, h);
 
   await seedProgress(pg, BASE, { lessons: ["gl1"], answers: 8, miss: 2, kt: true });
-  await pg.goto(BASE + "#/tools"); await pg.waitForSelector("#ktest-tile"); await pg.waitForTimeout(500);
-  ok((await pg.locator("#ktest-tile").getAttribute("href")) === "#/ktest", `${W}: FAA-style card still goes to #/ktest after a lesson`);
+  await pg.goto(BASE + "/tools"); await pg.waitForSelector("#ktest-tile"); await pg.waitForTimeout(500);
+  ok((await pg.locator("#ktest-tile").getAttribute("href")) === "/ktest", `${W}: FAA-style card still goes to /ktest after a lesson`);
   ok(/Last: 78%/.test(await pg.locator("#ktest-tile").innerText()), `${W}: featured card shows last score`);
   ok((await pg.locator(".cell.locked, .tool-row.locked").count()) === 0, `${W}: no locked items after a finished lesson`);
   for (const h of await toolsAlign(pg, `${W} tools with progress`)) ok(false, h);
 
-  await pg.goto(BASE + "#/"); await pg.waitForTimeout(600);
+  await pg.goto(BASE + "/"); await pg.waitForTimeout(600);
   for (const h of await holes(pg, `${W} home progress`)) ok(false, h);
 
-  await pg.goto(BASE + "#/sim"); await pg.waitForTimeout(700);
+  await pg.goto(BASE + "/sim"); await pg.waitForTimeout(700);
   for (const h of await holes(pg, `${W} stage checks`)) ok(false, h);
 
   ok(!errs.length, `${W}: no page errors ${errs.join("|")}`);

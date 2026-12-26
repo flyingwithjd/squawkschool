@@ -4,7 +4,7 @@
 export const SUPP = { code: "FAA-CT-8080-2H", title: "Airman Knowledge Testing Supplement for Sport Pilot, Recreational Pilot, Remote Pilot, and Private Pilot", year: 2018,
   pdf: "https://www.faa.gov/sites/faa.gov/files/training_testing/testing/supplements/sport_rec_private_akts.pdf", page: "https://www.faa.gov/training_testing/testing/supplements" };
 // n: FAA figure number · t: FAA title · p: PDF page · w/h: image px · at: "lesson/section" where it is taught · g: group on the Figure practice page
-const F = (n, t, p, w, h, at, g) => ({ n, t, p, w, h, at, g, src: `assets/fig/f${n}.webp` });
+const F = (n, t, p, w, h, at, g) => ({ n, t, p, w, h, at, g, src: `/assets/fig/f${n}.webp` });
 export const FIGS = Object.fromEntries([
   F(8, "Density Altitude Chart", 42, 1390, 1419, "gl5/da", "perf"),
   F(12, "Aviation Routine Weather Reports (METAR)", 46, 1529, 425, "gl8/metar", "wx"),

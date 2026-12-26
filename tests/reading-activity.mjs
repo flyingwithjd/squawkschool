@@ -2,7 +2,7 @@
 // history entry, resetting the exercise, or unlocking questions.
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 await diagramTest(async ({p,press,width})=>{
   const get = s => p.locator(s).first();
   const tap = s => press(get(s));
@@ -13,7 +13,7 @@ await diagramTest(async ({p,press,width})=>{
     return position(el);
   };
   const goto = async (path,selector) => {
-    await p.goto(base+"#/lesson/"+path);
+    await p.goto(base+"/lesson/"+path);
     await get(selector).waitFor();
     await p.evaluate(()=>document.fonts.ready);
   };

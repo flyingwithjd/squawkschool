@@ -7,8 +7,8 @@ import { aircraft, checklistStyle, clearPhase, clearRehearsal, hasFlightProgress
 import { rememberPanel } from "../core/skyhawk.js?v=0307e35d86";
 import { phases, alternatives, abnormal, emergencies, book, drills, normalPath, nextPhase, scenarios } from "../../data/checklists/catalog.js?v=0307e35d86";
 
-const home = "#/procedures";
-const footer = `<div class="footer">Ground study only. For flight, use the current checklist, approved handbook and supplements for your airplane with your instructor. <a href="#/about">Sources and licenses</a></div>`;
+const home = "/procedures";
+const footer = `<div class="footer">Ground study only. For flight, use the current checklist, approved handbook and supplements for your airplane with your instructor. <a href="/about">Sources and licenses</a></div>`;
 const arrow = `<span aria-hidden="true">→</span>`;
 const resetIcon = `<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3v5h5M3 8a7 7 0 1 1 2 7"/></svg>`;
 const isEmergency = id => emergencies.includes(id);
@@ -44,9 +44,9 @@ function hub(p) {
   <div class="cl-results"></div>
   <div class="cl-home-foot">
     <nav class="cl-related" aria-label="172S study references">
-      <a href="#/flight/cockpit">172S cockpit ${arrow}</a>
-      <a href="#/lesson/vs1">V-speeds ${arrow}</a>
-      <a href="#/lesson/gl5">Weight & balance ${arrow}</a>
+      <a href="/flight/cockpit">172S cockpit ${arrow}</a>
+      <a href="/lesson/vs1">V-speeds ${arrow}</a>
+      <a href="/lesson/gl5">Weight & balance ${arrow}</a>
     </nav>
     <button type="button" data-clear>Reset flight progress</button>
   </div>
@@ -82,7 +82,7 @@ function hub(p) {
       <p>Revisit any step below or clear this panel’s progress for another rehearsal.</p>
       <button type="button" class="btn pri" data-new>New rehearsal ${arrow}</button>`}
     </div>
-    <img src="assets/skyhawk-side.png" alt="" width="1260" height="420">`;
+    <img src="/assets/skyhawk-side.png" alt="" width="1260" height="420">`;
     if(!id)q("[data-new]").onclick=askReset;
   }
   function show(){
@@ -170,7 +170,7 @@ function activity(p,id,sub){
   const page=book[id], emergency=isEmergency(id), hand=id==="handprop";
   const drill=sub==="drill" && Object.hasOwn(drills,id);
   const back=drill?`<a class="proc-back" href="${home}/${id}">Return to checklist</a>`:`<a class="proc-back" href="${home}${emergency?"/emergencies":""}">${emergency?"All emergencies":"All checklists"}</a>`;
-  const lesson=page.lesson?`<a class="proc-back" href="#/lesson/${page.lesson}">In the lesson</a>`:"";
+  const lesson=page.lesson?`<a class="proc-back" href="/lesson/${page.lesson}">In the lesson</a>`:"";
   const lab={runup:2,takeoff:3,landing:5,goaround:5}[id];
   const drillText=emergency?"Recall drill":"Cockpit drill";
   p.innerHTML=`<header class="cl-head">
@@ -181,12 +181,12 @@ function activity(p,id,sub){
   <nav class="proc-bar cl-related" aria-label="Related activities">
     ${!drill && drills[id]?`<a href="${home}/${id}/drill">${drillText} ${arrow}</a>`:""}
     ${lesson}
-    ${lab!=null?`<a href="#/flight/${lab}">Flight Lab</a>`:""}
-    ${id==="runup"?'<a href="#/flight/cockpit/mags">Try the magnetos</a>':""}
-    ${id==="takeoff"?'<a href="#/procedures/shortto">Short-field takeoff</a>':""}
-    ${id==="landing"?'<a href="#/procedures/shortland">Short-field landing</a>':""}
-    ${["preland","landing","shortland"].includes(id)?'<a href="#/procedures/goaround">Go-around</a>':""}
-    ${emergency?'<a href="#/procedures/emergencies">Emergency checklists</a>':""}
+    ${lab!=null?`<a href="/flight/${lab}">Flight Lab</a>`:""}
+    ${id==="runup"?'<a href="/flight/cockpit/mags">Try the magnetos</a>':""}
+    ${id==="takeoff"?'<a href="/procedures/shortto">Short-field takeoff</a>':""}
+    ${id==="landing"?'<a href="/procedures/shortland">Short-field landing</a>':""}
+    ${["preland","landing","shortland"].includes(id)?'<a href="/procedures/goaround">Go-around</a>':""}
+    ${emergency?'<a href="/procedures/emergencies">Emergency checklists</a>':""}
   </nav>${footer}`;
   const visit=visitState();
   const spec=hand ? {type:"mnemo",opts:{set:"handprop"}} :

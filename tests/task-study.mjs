@@ -45,21 +45,21 @@ for(const code of tasks) {
   assert.equal(taskPage(code,"invalid"),undefined);
 }
 console.log(tasks.length+" ACS sessions, "+Object.values(routes).flat().length+" reading links, bounded quiz resumption passed.");
-const root=process.env.BASE||"http://127.0.0.1:8765/";
+const root=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press,fit})=>{
   const click=s=>press(p.locator(s));
   const code="PA.I.F";
   const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("ppg.v1")));
   const start=".session-explain .btn";
-  await p.goto(root+"#/acs/"+code);
+  await p.goto(root+"/acs/"+code);
   await click(".task-invite a");
   await p.locator(start).waitFor();
   assert.equal((await save())?.taskSessions,undefined);
   await fit(p.locator(".task-session"));
   await click(start);
   for(const [i,key] of routes[code].entries()){
-    const href="#/lesson/"+key+"/task/"+code;
-    await p.waitForURL("**/"+href);
+    const href="/lesson/"+key+"/task/"+code;
+    await p.waitForURL(root+href+"/");
     await p.locator(".pg.next").waitFor();
     assert.match(await p.locator(".pg.prev").innerText(),/session/i);
     if(i===1) {
@@ -92,7 +92,7 @@ await diagramTest(async({p,press,fit})=>{
   await click(".session-return");
   await p.locator(".task-invite").waitFor();
   assert.match(await p.locator(".task-invite").innerText(),/6 of 6/);
-  await p.goto(root+"#/lesson/gl5/terms");
+  await p.goto(root+"/lesson/gl5/terms");
   await p.locator(".pg.next").waitFor();
   assert.equal(await p.locator(".pg.prev").count(),0);
 },{widths:"320,1366"});

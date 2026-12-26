@@ -2,7 +2,7 @@
 // checks exactly one chip is active, checks caption/corner text never overlaps, and saves screenshots.
 import { createRequire } from "module"; const require = createRequire(import.meta.url);
 const { chromium } = require("playwright-core");
-const tag = process.argv[2] || "check", base = process.argv[3] || "http://localhost:8765/index.html";
+const tag = process.argv[2] || "check", base = new URL(process.argv[3] || "http://localhost:8765").origin;
 const OUT = process.env.OUT || "./screenshots/";
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let fail = 0;
@@ -12,7 +12,7 @@ for (const sz of sizes) { const [wh, dpr] = sz.split("@"); const [w, hh] = wh.sp
   pg.on("pageerror", (e) => errs.push(e.message)); pg.on("console", (m) => m.type() === "error" && errs.push(m.text()));
   // The full explorer lives in Preflight. GL1 opens the guided ramp
   // instead and is covered by ramp-feedback and part-preview.
-  await pg.goto(base + "#/lesson/fl1/pre");
+  await pg.goto(base + "/lesson/fl1/pre");
   await pg.locator("[data-viz=plane3d] .chip[data-v=wing]").waitFor();
   const viz = pg.locator(".viz").first(); await viz.scrollIntoViewIfNeeded(); await pg.evaluate(() => { const v = document.querySelector(".viz"); window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 70); });
   await pg.waitForTimeout(1500);

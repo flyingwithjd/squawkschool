@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
-const hub=new URL("landing/",process.env.BASE||"http://127.0.0.1:8765/");
+const hub=new URL("/landing/",process.env.BASE||"http://127.0.0.1:8765/");
 const fields=[
   ["easy","valley","Valley","Intro","intro"],
   ["river","river-bend","River Bend","Intermediate"],
@@ -44,7 +44,7 @@ await diagramTest(async({p,press})=>{
       }else assert.ok(await p.locator("#power").isHidden());
       assert.ok((await p.title()).includes(name));
       assert.equal(await p.locator('meta[name="build"]').getAttribute("content"),build);
-      assert.equal(await p.locator(".brand").evaluate(a=>a.href),new URL("../#/",hub).href);
+      assert.equal(await p.locator(".brand").evaluate(a=>a.href),new URL("/",hub).href);
       // Both use the same arrow symbol. Narrow phones omit the one on Start.
       assert.ok(await p.locator("#landing-home svg use").evaluate(el=>el.getBBox().width>0));
       if(await p.locator("#fly svg").isVisible()){

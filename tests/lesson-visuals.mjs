@@ -9,7 +9,7 @@ export const systems = {
 export async function selectVisual(page,base,sec,type){
   const path=sec.split(":")[0];
   await page.goto("about:blank");
-  await page.goto(base+"#/lesson/"+(path.includes("/")?path:"gl2/"+path));
+  await page.goto(new URL(base).origin+"/lesson/"+(path.includes("/")?path:"gl2/"+path));
   // A previous route in the same suite can have saved the other view.
   if(sec==="gl2/gyro:instpanel")
     await page.locator(".switch-lesson-view button").first().click({timeout:5000});

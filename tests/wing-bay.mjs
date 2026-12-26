@@ -4,7 +4,7 @@ import {diagramTest} from "./viz-driver.mjs";
 // Enter from an ordinary lesson, restore two independent camera poses,
 // then open the close-up directly without changing the student's place.
 await diagramTest(async({open,p,press,width})=>{
-  const base=process.env.BASE||"http://127.0.0.1:8765/";
+  const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
   const f=await open("gl1/build/view/2",".viz.fus3d");
   const stage=f.locator(".stage");
   const label=key=>stage.locator('.fus-lab[data-k="'+key+'"]');
@@ -38,7 +38,7 @@ await diagramTest(async({open,p,press,width})=>{
   await press(chip("mono"));
   assert.equal(await turn.inputValue(),"39");
   assert.equal(await stage.locator('[data-k="rib"]').count(),0);
-  await p.goto(base+"#/teach/gl1/build/2");
+  await p.goto(base+"/teach/gl1/build/2");
   await p.locator(".teaching .fus3d").waitFor();
   await check("spar");
   await p.evaluate(()=>document.fonts.ready);

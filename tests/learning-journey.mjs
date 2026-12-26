@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { FIRST_LOOK } from "../data/path.js";
 const { webkit, chromium } = createRequire(import.meta.url)("playwright-core");
-const root = process.env.BASE || "http://127.0.0.1:8765/";
+const root = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]
@@ -24,7 +24,7 @@ try {
       page=await ctx.newPage();
       page.setDefaultTimeout(12000);
       page.on("pageerror",e=>errors.push([page.url(),e.message]));
-      await page.goto(root+"#/");
+      await page.goto(root+"/");
     };
     const click = async selector => {
       const b=one(selector);
@@ -53,7 +53,7 @@ try {
       // Use the actual Next buttons, including the stop after the last page.
       for(let i=0;i<24;i++){
         await one(".secnav .pg.next, .cp-btns .btn.pri").first().waitFor();
-        const key=new URL(page.url()).hash.split("/").at(-1);
+        const key=new URL(page.url()).pathname.split("/").filter(Boolean).at(-1);
         if (/^\d+$/.test(key)){
           assert.equal(+key,pages);
           assert.equal((await read()).lessons.gl1.read.length,pages++);
@@ -83,7 +83,7 @@ try {
             await page.close();
             await start();
             await one("#next-go").waitFor();
-            assert.equal(await one("#next-go").getAttribute("href"),"#/lesson/gl1/"+key);
+            assert.equal(await one("#next-go").getAttribute("href"),"/lesson/gl1/"+key);
             assert.match(await one("#next-step").innerText(),new RegExp((ids.length-1)+" questions? left","i"));
             await shot("resume-"+key);
             await click("#next-go");
@@ -109,7 +109,7 @@ try {
         });
         assert.ok(shown.visible && shown.focused && shown.next,JSON.stringify(shown));
         if (key==="wrap") {
-          assert.equal(await one(".next-btns .pri").getAttribute("href"),"#/lesson/fw1");
+          assert.equal(await one(".next-btns .pri").getAttribute("href"),"/lesson/fw1");
           await shot("wrap");
           await click(".next-btns .pri");
           break;
@@ -119,7 +119,7 @@ try {
       assert.equal(pages,18);
       assert.equal(done.size,6);
       assert.equal(n,12);
-      await page.waitForURL(/#\/lesson\/fw1(?:\/0)?$/);
+      await page.waitForURL(/\/lesson\/fw1(?:\/0)?\/$/);
       await one(".secnav .pg.next").waitFor();
       assert.deepEqual((await read()).lessons.fw1.read,[],"opening the next lesson does not finish its first page");
       const final = await read();

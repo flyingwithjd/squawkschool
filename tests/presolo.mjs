@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 import {ranges} from "../data/presolo.js";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const seed={v:1,created:56,items:{},presolo:{airport:"KOLD",ans:{0:"Old Field",2:"27 right",7:"Wait at the hold line",11:"Check wind"}}};
 await diagramTest(async({p,press,fit,width})=>{
   const downloads = new Set();
   p.on("request",r=>downloads.add(new URL(r.url()).pathname));
-  await p.goto(base+"#/presolo");
+  await p.goto(base+"/presolo");
   const sheet=p.locator(".solo-sheet");
   const field=p.getByLabel("Solo airport",{exact:true});
   const type=p.getByLabel("Make and model",{exact:true});
@@ -35,7 +35,7 @@ await diagramTest(async({p,press,fit,width})=>{
   await saved.selectOption({label:"Field B · C172S"});
   assert.equal(await text(15).inputValue(),"School go-around procedure");
   assert.equal(await saved.locator("option").count(),4);
-  await press(sheet.locator('a[href="#/lesson/fl8/stab"]'));
+  await press(sheet.locator('a[href="/lesson/fl8/stab"]'));
   await p.locator(".lesson-body .sec").waitFor();
   await p.goBack();
   await text(15).waitFor();
@@ -105,7 +105,7 @@ await diagramTest(async({p,press,fit,width})=>{
   if(width===390){
     // Both tabs can be on the same route and have different worksheets.
     const other=await p.context().newPage();
-    await other.goto(base+"#/presolo");
+    await other.goto(base+"/presolo");
     await other.getByLabel("Solo airport",{exact:true}).fill("KOTHER");
     await other.getByLabel("Make and model",{exact:true}).clear();
     await other.locator("#solo-7").fill("New taxi route");

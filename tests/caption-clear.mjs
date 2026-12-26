@@ -1,12 +1,12 @@
-// Usage: node tests/caption-clear.mjs [#/lesson/gl1/0 ...]  (default: every GL1 and GL2 page) at 390x844.
+// Usage: node tests/caption-clear.mjs [/lesson/gl1/0 ...]  (default: every GL1 and GL2 page) at 390x844.
 // For every 3D (canvas) visual whose caption sits over the stage, hide the caption and look at the canvas pixels under
 // the caption box: any bright model line there means the caption would cover the airplane. Also checks that leader-line
 // tags (.t3-tag), part labels (.fus-lab) and defect rings never overlap the caption box.
 import { createRequire } from "module"; const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
 import { execSync } from "child_process";
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin;
 let routes = process.argv.slice(2);
-if (!routes.length) routes = execSync("node tests/routes.mjs", { cwd: "/workspace/pilot-ground-school" }).toString().trim().split("\n").filter((r) => /^#\/lesson\/(gl1|gl2)\//.test(r));
+if (!routes.length) routes = execSync("node tests/routes.mjs", { cwd: "/workspace/pilot-ground-school" }).toString().trim().split("\n").filter((r) => /^\/lesson\/(gl1|gl2)\//.test(r));
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage();
 await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });

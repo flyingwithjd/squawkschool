@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { FIRST_LOOK } from "../data/path.js";
 import { QUESTIONS } from "../data/index.js";
 const { webkit, chromium }=createRequire(import.meta.url)("playwright-core");
-const url=process.env.BASE || "http://127.0.0.1:8765/";
+const url=new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const path=Object.values(FIRST_LOOK).flatMap(unit=>Object.values(unit).flat());
 const ids=process.env.FULL?Object.keys(QUESTIONS):path;
 const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({
@@ -18,12 +18,12 @@ try {
     const issues=[];
     p.on("pageerror",e=>issues.push(["exception",e.message]));
     await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-    await p.goto(url+"#/lesson/gl1/check1");
+    await p.goto(url+"/lesson/gl1/check1");
     await p.locator(".reader .sec").waitFor();
     await p.evaluate(()=>document.fonts.ready);
     const result=await p.evaluate(async ids=>{
       const version=document.querySelector("meta[name=build]").content;
-      const load=ref=>import("./"+ref+".js?v="+version);
+      const load=ref=>import("/"+ref+".js?v="+version);
       const { session }=await load("js/views/quiz");
       const { QUESTIONS }=await load("data/index");
       const { S }=await load("js/core/store");

@@ -3,7 +3,7 @@
 // element boxes that don't overlap but whose text does are caught.
 import { createRequire } from "module"; const require = createRequire("/workspace/pgs-build/");
 const { chromium } = require("playwright-core"); import { execSync } from "child_process";
-const routes = execSync("node tests/routes.mjs", { cwd: "/workspace/pilot-ground-school" }).toString().trim().split("\n").filter((r) => r.startsWith("#/") && !process.env.ONLY || (process.env.ONLY && process.env.ONLY.split(",").some((o) => o !== "#/" && r.startsWith(o) || o === "#/" && r === "#/")));
+const routes = execSync("node tests/routes.mjs", { cwd: "/workspace/pilot-ground-school" }).toString().trim().split("\n").filter((r) => r.startsWith("/") && !process.env.ONLY || (process.env.ONLY && process.env.ONLY.split(",").some((o) => o !== "/" && r.startsWith(o) || o === "/" && r === "/")));
 const w = +(process.env.W || 390), hh = +(process.env.H || 844);
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
 const ctx = await b.newContext({ viewport: { width: w, height: hh } }); const pg = await ctx.newPage();
@@ -37,7 +37,7 @@ const check = () => pg.evaluate((SPILL) => { const out = new Set();
   }
   return [...out]; }, false);
 let bad = 0;
-for (const r of routes) { process.stderr.write(r + "\n"); await pg.goto("http://localhost:8765/index.html" + r); await pg.waitForTimeout(+(process.env.WAIT || 450));
+for (const r of routes) { process.stderr.write(r + "\n"); await pg.goto("http://localhost:8765" + r); await pg.waitForTimeout(+(process.env.WAIT || 450));
   // open any <details> so collapsed content is checked too
   await pg.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true))); await pg.waitForTimeout(150);
   const ov = await check(); if (ov.length) { bad++; console.log(r + "\n  " + ov.join("\n  ")); } }

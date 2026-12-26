@@ -165,7 +165,7 @@ export const pageIndex = () => PI;
 // A direct link to a reference page or practice set need not be where the
 // student stopped reading. Keep an in-sequence page, otherwise fill the gap.
 export function readingLink(lid, progress = readingProgress(lid)) {
-  const root = `#/lesson/${lid}`;
+  const root = `/lesson/${lid}`;
   const ls = S().lessons[lid];
   if (!ls) return root;
   const at = ls.at ?? ls.sec;
@@ -190,11 +190,11 @@ export function nextStep() {
       const pool = step.kind === "wrap" ? wrapPool(id,pages,!L.includes) : step.pages.flatMap(s => pageIds(id,s));
       const draft = pendingCheck(id,step,pool);
       if (draft) return { lid:id, nRead:readingProgress(id).read, nPages:pages.length, kind:"resume",
-        href:`#/lesson/${id}/${key}`, step, left:draft.left.length };
+        href:`/lesson/${id}/${key}`, step, left:draft.left.length };
     }
   }
   const lid = nextLesson();
-  if (!lid) return { kind: "complete", href: "#/notebook" };
+  if (!lid) return { kind: "complete", href: "/notebook" };
   const p = readingProgress(lid);
   const lesson = { lid, nRead: p.read, nPages: p.pages };
   if (p.read) {
@@ -202,7 +202,7 @@ export function nextStep() {
     const cp = steps.find(s => s.kind === "cp" && s.to + 1 === p.gap && !cpState(lid, s.key));
     if (cp) {
       const left = guidedSet(lid, cp, cp.pages.flatMap(id => pageIds(lid, id))).length;
-      if (left) return { ...lesson, kind: "cp", href: `#/lesson/${lid}/${cp.key}`, step: cp, left };
+      if (left) return { ...lesson, kind: "cp", href: `/lesson/${lid}/${cp.key}`, step: cp, left };
     }
   }
   return { ...lesson, kind: p.read ? "continue" : "begin", href: readingLink(lid, p) };

@@ -72,7 +72,11 @@ await diagramTest(async ({p,open,press,width})=>{
   await page(".review-diagram .bag-arm").waitFor();
   await close();
   assert.deepEqual((await state()).items,recap.items);
-  const goDue=async at=>p.evaluate(at=>{Date.now=()=>at;location.hash="#/blindspots";},at);
+  const goDue=async at=>p.evaluate(async at=>{
+    Date.now=()=>at;
+    const {navigate}=await import("/js/core/route.js");
+    navigate("/blindspots");
+  },at);
   await goDue(recap.items[id].due);
   await press(page("#bl-skip.pri"));
   assert.equal(await page(".earlier-pick").count(),0);

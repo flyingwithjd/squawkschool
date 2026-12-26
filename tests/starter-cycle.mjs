@@ -59,7 +59,7 @@ try{
     p.on("pageerror",e=>errors.push(e.stack));
     await p.clock.install();
     await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-    await p.goto((process.env.BASE||"http://127.0.0.1:8765/")+"#/lesson/gl2/starting");
+    await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/lesson/gl2/starting");
     const root=p.locator(".viz.starter");
     const key=root.locator(".starter-actions button").nth(1);
     const press=el=>touch?el.tap():el.click();

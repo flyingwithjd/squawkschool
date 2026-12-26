@@ -2,7 +2,7 @@
 // installed FAA excerpt targets. Tap at independently read chart coordinates.
 import assert from "node:assert/strict";
 import { diagramTest } from "./viz-driver.mjs";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const targets=[
   [.274,.46],[.422,.808],[.542,.53],[.437,.195],[.495,.76],
   [.358,.517],[.677,.61],[.207,.622],[.514,.867],[.494,.486]
@@ -18,7 +18,7 @@ await diagramTest(async({p,open,fit,press,touch})=>{
       await press(controls.nth(1).locator("button").nth(i));
       assert.match(await map.locator("h3").innerText(),new RegExp("^Class "+classes[i]+" at "));
       await fit(map);
-      assert.equal(await map.locator("a").getAttribute("href"),"#/lesson/gl10/overview/view/1/"+k);
+      assert.equal(await map.locator("a").getAttribute("href"),"/lesson/gl10/overview/view/1/"+k);
     }
   }
   assert.equal(charts.length,0);
@@ -54,7 +54,7 @@ await diagramTest(async({p,open,fit,press,touch})=>{
   await p.waitForFunction(()=>document.querySelector(".find-surface:enabled"));
   await surface.press("Enter");
   await marker.waitFor();
-  await p.goto(base+"#/teach/gl10/chart");
+  await p.goto(base+"/teach/gl10/chart");
   await p.locator(".achart").waitFor();
-  assert.equal(await p.locator(".achart a").getAttribute("href"),"#/teach/gl10/overview/1/B");
+  assert.equal(await p.locator(".achart a").getAttribute("href"),"/teach/gl10/overview/1/B");
 });

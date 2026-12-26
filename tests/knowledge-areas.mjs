@@ -213,7 +213,7 @@ const history = S().lessons;
 history.gl1 = { total: 2, fin:1, at:"wrap", read:[one[0],one[0],"retired",one.at(-1)] };
 assert.equal(lessonDone("gl1"),false);
 assert.equal(nextStep().nRead,2);
-assert.equal(nextStep().href,"#/lesson/gl1/1");
+assert.equal(nextStep().href,"/lesson/gl1/1");
 history.gl1 = { total:one.length, read:one };
 assert.equal(nextStep().lid,ORDER[1]);
 for (const [i,id] of ORDER.entries()) {
@@ -263,7 +263,7 @@ for (let turn = 0; turn < 250; turn++) {
   minFigures = Math.min(minFigures,qs.filter(q=>q.fig).length);
   const rec = studyRecs(queue,{[queue[0]]:false,[queue[1]]:true});
   assert.equal(rec.miss,1);
-  assert.equal(rec.recs[0].href,"#/lesson/"+secKey(qs[0]));
+  assert.equal(rec.recs[0].href,"/lesson/"+secKey(qs[0]));
 }
 Math.random = original;
 assert.ok(minPages>=52 && minFigures>=8);

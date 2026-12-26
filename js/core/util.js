@@ -29,9 +29,6 @@ export function reviewTime(ms, now = Date.now()) {
   return `${fmtDue(ms, now)} · ${date}`;
 }
 
-// Go to a hash route; if we are already on it, re-render the page (a plain assignment to the same hash does nothing).
-export function goHash(h) { if (location.hash === h) dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = h; }
-
 export function today() {
   const d = new Date(), pad = n => String(n).padStart(2,"0");
   return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());

@@ -21,7 +21,7 @@ for (let seed=0;seed<300;seed++) {
 }
 
 await diagramTest(async({p,press,fit,width})=>{
-  await p.goto((process.env.BASE||"http://localhost:8765/")+"#/flight");
+  await p.goto(new URL(process.env.BASE||"http://localhost:8765").origin+"/flight");
   await press(p.locator('.lab-phases [data-phase="3"]'));
   const summary=p.locator(".lab-practice > summary");
   const onboard=parseFloat(await p.locator(".lab-sheet dd").first().textContent());

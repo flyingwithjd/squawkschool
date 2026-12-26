@@ -1,7 +1,7 @@
 // Autopilot runaway-trim drill: numbered steps appear in order, none greyed before the drill.
 // Usage: node tests/ap-drill.mjs
 import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin;
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL " + m); } else console.log("   ok   " + m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disk-cache-size=0"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -9,7 +9,7 @@ const pg = await ctx.newPage();
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
 await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
 const cdp = await ctx.newCDPSession(pg); await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
-await pg.goto(BASE + "#/lesson/gl2/ap", { waitUntil: "domcontentloaded" });
+await pg.goto(BASE + "/lesson/gl2/ap", { waitUntil: "domcontentloaded" });
 await pg.waitForTimeout(1800);
 await pg.evaluate(() => { const v = document.querySelector("[data-viz='ap3d']"); const tb = document.querySelector(".top"); if (v) window.scrollTo(0, v.getBoundingClientRect().top + scrollY - (tb ? tb.getBoundingClientRect().height : 8)); });
 await pg.waitForTimeout(400);

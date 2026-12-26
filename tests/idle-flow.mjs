@@ -1,7 +1,7 @@
 // Continuous-flow visuals (fuel, cabin heat, pressurization) must keep drawing while on screen and stop once scrolled off.
 // Usage: node tests/idle-flow.mjs
 import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin;
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL " + m); } else console.log("   ok   " + m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -26,16 +26,16 @@ async function check(label, route, type) {
   ok(off1 - off0 <= 2, `${label}: off-screen drew ${off1 - off0} frames in 1.5 s`);
 }
 
-await check("fuel", "#/lesson/gl2/fuel", "fuel3d");
-await check("heat", "#/lesson/gl2/heat", "heat3d");
-await check("press", "#/lesson/gl2/press", "pressurization");
-await check("four-stroke", "#/lesson/gl2/engine", "engine4");
-await check("pattern", "#/lesson/gl4/legs", "pattern");
-await check("front", "#/lesson/gl7/front", "front");
-await check("aoa", "#/lesson/gl3/lift", "aoa");
-await check("circulation", "#/lesson/gl7/circ", "circulation");
-await check("parcel", "#/lesson/gl7/stab", "parcel");
-await check("thunderstorm", "#/lesson/gl7/ts", "tslife");
+await check("fuel", "/lesson/gl2/fuel", "fuel3d");
+await check("heat", "/lesson/gl2/heat", "heat3d");
+await check("press", "/lesson/gl2/press", "pressurization");
+await check("four-stroke", "/lesson/gl2/engine", "engine4");
+await check("pattern", "/lesson/gl4/legs", "pattern");
+await check("front", "/lesson/gl7/front", "front");
+await check("aoa", "/lesson/gl3/lift", "aoa");
+await check("circulation", "/lesson/gl7/circ", "circulation");
+await check("parcel", "/lesson/gl7/stab", "parcel");
+await check("thunderstorm", "/lesson/gl7/ts", "tslife");
 ok(!errs.length, "page errors: " + errs.slice(0, 3).join(" | "));
 await b.close();
 console.log(bad ? `${bad} problem(s)` : "idle flow: all good");

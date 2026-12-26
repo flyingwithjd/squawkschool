@@ -14,9 +14,9 @@ function resultRow(x) {
 function practiceLink(target, example, activePage) {
   if(target.practice && activePage) return target.practice;
   if(!example)return;
-  if(!example.kind)return [example.name,"#/flight/checks/"+example.id];
+  if(!example.kind)return [example.name,"/flight/checks/"+example.id];
   const teach=example.teach || (example.kind==="arm" ? "gl5/terms" : null);
-  if(teach)return [example.name, "#/teach/"+teach];
+  if(teach)return [example.name, "/teach/"+teach];
 }
 
 // The Course page and the lesson lookup share ranking, examples, controls
@@ -55,7 +55,7 @@ export function bindLookup(host, input, list, {allowed, refresh, overlay=false})
     const src=entry.src ? `<p class="src">${esc(entry.src)}</p>` : "";
     const match=examples?.illustration(entry.term,allowed());
     const page=readingResult(entry.page);
-    const lesson=page ? `<a class="lookup-link" href="#/lesson/${esc(page.page)}"><span class="label">Open lesson</span>${esc(page.title)} <span class="chev" aria-hidden="true">→</span></a>` : "";
+    const lesson=page ? `<a class="lookup-link" href="/lesson/${esc(page.page)}"><span class="label">Open lesson</span>${esc(page.title)} <span class="chev" aria-hidden="true">→</span></a>` : "";
     const dialog=openStudyDialog(host,trigger,entry.term,`<p>${entry.def}</p>${src}${lesson}${match?examples.exampleButton(match):""}`);
     protectLinks(dialog);
     if(match){

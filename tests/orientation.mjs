@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 
 const {chromium, webkit} = createRequire(import.meta.url)("playwright-core");
-const home = process.env.BASE || "http://127.0.0.1:8765/";
+const home = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"],
@@ -16,7 +16,7 @@ try {
   page.on("pageerror",e=>errors.push(e.message));
   await page.addInitScript(()=>localStorage.setItem("sqs.access","1"));
   const open = async (route,type)=>{
-    await page.goto(home+"#/lesson/"+route);
+    await page.goto(home+"/lesson/"+route);
     const v=page.locator(`.sec [data-viz="${type}"] .viz`).first();
     await v.waitFor({state:"visible"});
     return v;

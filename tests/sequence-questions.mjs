@@ -6,7 +6,7 @@ const {webkit,chromium}=createRequire(import.meta.url)("playwright-core");
 const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome")
 });
-const home=process.env.BASE || "http://127.0.0.1:8765/";
+const home=new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const ids=Object.keys(QUESTIONS).filter(id=>QUESTIONS[id].type==="order");
 const errors=[];
 try {
@@ -19,11 +19,11 @@ try {
     p.on("pageerror",e=>errors.push(String(e)));
     p.setDefaultTimeout(6500);
     await p.addInitScript(()=>localStorage.setItem("sqs.access","1"));
-    await p.goto(home+"#/lesson/gl1/check1");
+    await p.goto(home+"/lesson/gl1/check1");
     await p.locator(".reader .sec").waitFor();
     await p.evaluate(async()=>{
       const version=document.querySelector("meta[name=build]").content;
-      const load=ref=>import("./"+ref+".js?v="+version);
+      const load=ref=>import("/"+ref+".js?v="+version);
       const {session}=await load("js/views/quiz");
       const {S}=await load("js/core/store");
       const root=document.createElement("div");

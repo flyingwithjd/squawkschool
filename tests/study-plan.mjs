@@ -3,14 +3,14 @@
 import {diagramTest} from "./viz-driver.mjs";
 import {readFile} from "node:fs/promises";
 import assert from "node:assert/strict";
-const base = process.env.BASE || "http://127.0.0.1:8765/";
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 await diagramTest(async ({p,press,fit,width})=>{
   const at = s => p.locator(s).first();
   const tap = s => press(at(s));
   const state = () => p.evaluate(()=>JSON.parse(localStorage.getItem("ppg.v1")));
   const key = "gl1/axes";
   const note = "Discuss this with my instructor. <not markup>";
-  await p.goto(base+"#/lesson/"+key);
+  await p.goto(base+"/lesson/"+key);
   await tap(".save-page");
   await tap(".page-note");
   const dialog = at("dialog.page-notes");
@@ -23,7 +23,7 @@ await diagramTest(async ({p,press,fit,width})=>{
   assert.equal(await dialog.count(),0);
   assert.equal((await state()).savedPages[key].note,note);
   assert.equal((await state()).studyPlan[0].key,key);
-  assert.equal(await at(".plan-entry>a").getAttribute("href"),"#/lesson/"+key);
+  assert.equal(await at(".plan-entry>a").getAttribute("href"),"/lesson/"+key);
   assert.equal(await at(".saved-page p").textContent(),note);
   await fit(at(".page-shelf"));
   await tap(".plan-edit");
@@ -49,7 +49,7 @@ await diagramTest(async ({p,press,fit,width})=>{
   const file = await pending;
   assert.equal(file.suggestedFilename(),"squawk-school-brief.txt");
   const text = await readFile(await file.path(),"utf8");
-  for (const str of ["Review the three axes","Left and right turns","Reread tonight",base+"#/lesson/gl1/axes"]) assert.ok(text.includes(str),str);
+  for (const str of ["Review the three axes","Left and right turns","Reread tonight",base+"/lesson/gl1/axes"]) assert.ok(text.includes(str),str);
   await tap("[data-nav=home]");
   await at(".home-plan").waitFor();
   assert.ok(await at("#page-back").isHidden());
@@ -68,7 +68,7 @@ await diagramTest(async ({p,press,fit,width})=>{
   await selects.first().selectOption("gl4");
   await selects.nth(1).selectOption({index:1});
   await tap(".plan-editor button[type=submit]");
-  assert.match(await at(".plan-entry a").getAttribute("href"),/^#\/lesson\/gl4\//);
+  assert.match(await at(".plan-entry a").getAttribute("href"),/^\/lesson\/gl4\//);
   await tap(".plan-entry .plan-bar button:last-child");
   assert.equal((await state()).studyPlan.length,1);
   await tap(".undo-remove");

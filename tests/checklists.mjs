@@ -6,14 +6,14 @@ import {book,emergencies,scenarios} from "../data/checklists/catalog.js";
 import {preflight} from "../data/checklists/preflight.js";
 import {normal} from "../data/checklists/normal.js";
 import {emergency} from "../data/checklists/emergency.js";
-const base=process.env.BASE || "http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const ids=Object.keys(book).filter(id=>id!=="handprop");
 await diagramTest(async ({p,width})=>{
   const bad=[],failed=[];
   p.on("console",m=>{if(m.type()==="error")failed.push(m.text())});
   let completed=0;
   for(const id of ids){
-    await p.goto(base+"#/procedures/"+id);
+    await p.goto(base+"/procedures/"+id);
     const root=p.locator(".cl-book[data-checklist="+id+"]");
     await root.locator(".cl-brief").waitFor();
     assert.ok((await p.locator(".cl-head h1").innerText()).includes(book[id].title));
@@ -108,7 +108,7 @@ await diagramTest(async ({p,width})=>{
   }
   // Both panels have completed all phases. Starting over on one must
   // preserve its emergency study and every item for the other aircraft.
-  await p.goto(base+"#/procedures");
+  await p.goto(base+"/procedures");
   const redo=p.locator("[data-new]");
   await redo.waitFor();
   const panel=p.locator(".cl-home-head select");
@@ -127,7 +127,7 @@ await diagramTest(async ({p,width})=>{
     assert.ok(stored[key]?.total>0,key);
   }
   assert.ok(!stored["g-walk"]);
-  await p.goto(base+"#/procedures/walk");
+  await p.goto(base+"/procedures/walk");
   await p.locator(".cl-end h2").waitFor();
   await p.locator(".cl-end [data-act=clear]").click();
   const secondWalk=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("ppg.v1")).checklists.phases["r-walk"]);

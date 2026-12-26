@@ -2,14 +2,14 @@
 // between types, the swerve ends the right way (tricycle straightens, tailwheel ground-loops), and the labels match the selected type.
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin;
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--no-sandbox", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 let bad = 0; const ok = (c, m) => { console.log((c ? "   ok   " : "   FAIL ") + m); if (!c) bad++; };
 for (const vp of [{ w: 744, h: 1133 }, { w: 390, h: 844 }]) {
   const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: 1, hasTouch: true }); const p = await ctx.newPage(); const errs = [];
   p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
   await p.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch {} });
-  await p.goto(BASE + "#/lesson/gl2/airframe", { waitUntil: "domcontentloaded", timeout: 30000 });
+  await p.goto(BASE + "/lesson/gl2/airframe", { waitUntil: "domcontentloaded", timeout: 30000 });
   await p.waitForSelector(".viz.gear3d canvas", { timeout: 20000 }); await p.locator(".viz.gear3d").scrollIntoViewIfNeeded(); await p.waitForTimeout(1500);
   const tag = `${vp.w}px`;
   const read = () => p.evaluate(() => { const r = document.querySelector(".viz.gear3d"), q = (s) => r.querySelector(s), top = (e) => e && Math.round(e.getBoundingClientRect().top + scrollY);

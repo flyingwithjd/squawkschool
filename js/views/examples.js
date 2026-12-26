@@ -123,13 +123,13 @@ export function showExample(host,trigger,match,existing,embedded=false) {
   const dialog=existing||openStudyDialog(host,trigger,match.name,"");
   dialog.classList.add("concept-dialog");
   const body=dialog.querySelector(".study-body");
-  const next=match.teach?`<a class="btn pri" href="#/teach/${match.teach}">Check yourself</a>`:
-    match.kind?"":`<a class="btn pri" href="#/flight/checks/${match.id}">Try a question</a>`;
+  const next=match.teach?`<a class="btn pri" href="/teach/${match.teach}">Check yourself</a>`:
+    match.kind?"":`<a class="btn pri" href="/flight/checks/${match.id}">Try a question</a>`;
   body.innerHTML=`<div class="concept-demo" aria-busy="true" data-viz="${match.kind||"experiment"}">
     <p role="status">Opening diagram…</p></div>`;
   const foot=h("div",{class:"concept-foot"});
   if(embedded) foot.append(h("button",{type:"button",class:"btn",onclick:()=>dialog.close()},"Back to search"));
-  else foot.innerHTML=`<a class="btn arrow" href="#/lesson/${match.lesson}">Open lesson</a>${next}`;
+  else foot.innerHTML=`<a class="btn arrow" href="/lesson/${match.lesson}">Open lesson</a>${next}`;
   dialog.append(foot);
   dialog.querySelector("h2").textContent=match.name;
   dialog.querySelector(".study-head button").focus({preventScroll:true});
@@ -138,7 +138,7 @@ export function showExample(host,trigger,match,existing,embedded=false) {
   let view;
   const stop=()=>{view?.destroy?.();view=null;};
   dialog.addEventListener("close",stop,{once:true});
-  // A hash change can remove the dialog without firing a close event.
+  // Navigation can remove the dialog without firing a close event.
   const onLeave=()=>{ if(!dialog.isConnected||!dialog.open)stop(); };
   const watch=new MutationObserver(()=>{onLeave();if(!dialog.isConnected)watch.disconnect();});
   watch.observe(host,{childList:true});
@@ -164,8 +164,8 @@ export function showExample(host,trigger,match,existing,embedded=false) {
           if(!active)return;
           dialog.querySelector("h2").textContent=active.name;
           if(embedded)return;
-          foot.querySelector("a").href="#/lesson/"+active.lesson;
-          foot.querySelector(".pri").href="#/teach/"+active.teach;
+          foot.querySelector("a").href="/lesson/"+active.lesson;
+          foot.querySelector(".pri").href="/teach/"+active.teach;
         };
         view=await mod.mount(panel,{...match.opts,onConfig,embedded});
       }else view=await mod.mount(demo,{id:match.id,exploreOnly:true,draft:{...match.opts}});

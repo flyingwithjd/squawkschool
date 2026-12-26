@@ -2,10 +2,10 @@
 // Exercise the real local progress, mixed deadlines and completed-trip link.
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press,fit,width})=>{
-  const visit=async(hash,first)=>{
-    await p.goto(base+"#/"+hash);
+  const visit=async(path,first)=>{
+    await p.goto(base+"/"+path);
     await p.locator(first).first().waitFor();
     await p.evaluate(()=>document.fonts.ready);
   };
@@ -42,7 +42,7 @@ await diagramTest(async({p,press,fit,width})=>{
   assert.equal(await gaps.locator("h3").count(),2);
   assert.match(await gaps.innerText(),/used help/i);
   assert.equal(await gaps.locator("a.btn").count(),1);
-  assert.equal(await gaps.locator('a[href="#/lesson/gl7/cloud"]').count(),1);
+  assert.equal(await gaps.locator('a[href="/lesson/gl7/cloud"]').count(),1);
   await fit(gaps);
   await visit("review",".recall-foot");
   assert.equal(await root.locator("h1").textContent(),"Find the ceiling");
@@ -69,9 +69,9 @@ await diagramTest(async({p,press,fit,width})=>{
   await fit(root,22);
   const queue=await storage();
   assert.deepEqual(queue.fieldTrips,step.fieldTrips);
-  assert.equal(await root.locator(".recall-lead .pri").getAttribute("href"),"#/review/questions");
+  assert.equal(await root.locator(".recall-lead .pri").getAttribute("href"),"/review/questions");
   assert.equal(await root.locator(".recall-row [data-kind]").count(),2);
-  const trip=root.locator('a[href="#/flight/trips/payload/review"]');
+  const trip=root.locator('a[href="/flight/trips/payload/review"]');
   await press(trip);
   await p.waitForSelector(".trip-stage");
   const started=(await storage()).fieldTrips.payload;
@@ -83,7 +83,7 @@ await diagramTest(async({p,press,fit,width})=>{
   assert.deepEqual((await storage()).fieldTrips.payload,started,"reloading a follow-up rerolled the chart");
   await visit("review",".recall-foot");
   assert.equal(await root.locator(".recall-lead").getAttribute("data-kind"),"trip");
-  await press(root.locator('a[href="#/review/questions"]'));
+  await press(root.locator('a[href="/review/questions"]'));
   await p.waitForSelector(".qtext");
   assert.deepEqual((await storage()).items,queue.items);
   console.log(width,"new, missed, assisted, delayed, mixed and in-progress checks");

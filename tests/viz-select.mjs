@@ -2,7 +2,7 @@
 // Lesson prose outside those containers stays selectable. Touch-scroll is covered by tests/touch-scroll.mjs.
 import { createRequire } from "module";
 const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
-const BASE = process.env.BASE || "http://localhost:8765/index.html";
+const BASE = new URL(process.env.BASE || "http://localhost:8765").origin;
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 const ctx = await b.newContext({ viewport: { width: 744, height: 1133 }, deviceScaleFactor: 2, hasTouch: true });
 const p = await ctx.newPage();
@@ -11,13 +11,13 @@ let bad = 0;
 const ok = (c, m) => { console.log((c ? "   ok   " : "   FAIL ") + m); if (!c) bad++; };
 
 const PAGES = [
-  { hash: "#/lesson/gl2/primary", wait: ".pf-lab", note: "Hands off / primary controls" },
-  { hash: "#/lesson/fl2/att", wait: ".pf-lab", note: "Attitude flying (same visual)" },
-  { hash: "#/lesson/gl1/poh", wait: ".viz.px", note: "POH Find-it" },
-  { hash: "#/lesson/gl1/ground", wait: ".viz", note: "Start and taxi flow" },
-  { hash: "#/procedures/climb", wait: ".viz", note: "Climb procedure" },
-  { hash: "#/figures/21", wait: ".figv", note: "FAA figure viewer" },
-  { hash: "#/", wait: ".hero172", note: "Home 3D hero" }
+  { path: "/lesson/gl2/primary", wait: ".pf-lab", note: "Hands off / primary controls" },
+  { path: "/lesson/fl2/att", wait: ".pf-lab", note: "Attitude flying (same visual)" },
+  { path: "/lesson/gl1/poh", wait: ".viz.px", note: "POH Find-it" },
+  { path: "/lesson/gl1/ground", wait: ".viz", note: "Start and taxi flow" },
+  { path: "/procedures/climb", wait: ".viz", note: "Climb procedure" },
+  { path: "/figures/21", wait: ".figv", note: "FAA figure viewer" },
+  { path: "/", wait: ".hero172", note: "Home 3D hero" }
 ];
 
 function inspect() {
@@ -61,26 +61,26 @@ function inspect() {
 }
 
 for (const page of PAGES) {
-  await p.goto(BASE + page.hash, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await p.goto(BASE + page.path, { waitUntil: "domcontentloaded", timeout: 30000 });
   try {
     await p.waitForSelector(page.wait, { timeout: 12000 });
   } catch (e) {
-    ok(false, page.hash + " (" + page.note + "): missing " + page.wait);
+    ok(false, page.path + " (" + page.note + "): missing " + page.wait);
     continue;
   }
   await p.waitForTimeout(200);
   const r = await p.evaluate(inspect);
-  ok(r.hosts > 0, page.hash + " has " + r.hosts + " visual container(s) (" + page.note + ")");
+  ok(r.hosts > 0, page.path + " has " + r.hosts + " visual container(s) (" + page.note + ")");
   const badInside = r.inside.filter((x) => x.userSelect !== "none" || (x.webkitUserSelect && x.webkitUserSelect !== "none"));
-  ok(badInside.length === 0, page.hash + ": user-select is none on " + r.inside.length + " visual nodes" + (badInside.length ? " — failed: " + JSON.stringify(badInside.slice(0, 3)) : ""));
+  ok(badInside.length === 0, page.path + ": user-select is none on " + r.inside.length + " visual nodes" + (badInside.length ? " — failed: " + JSON.stringify(badInside.slice(0, 3)) : ""));
   const calloutBad = r.inside.filter((x) => x.webkitTouchCallout && x.webkitTouchCallout !== "none" && x.webkitTouchCallout !== "default");
   // Chrome may report an empty string; if the engine exposes the property, it must be none.
   const exposed = r.inside.filter((x) => x.webkitTouchCallout && x.webkitTouchCallout !== "default");
-  if (exposed.length) ok(calloutBad.length === 0, page.hash + ": -webkit-touch-callout is none where exposed");
+  if (exposed.length) ok(calloutBad.length === 0, page.path + ": -webkit-touch-callout is none where exposed");
   const notBlocked = r.inside.filter((x) => !x.blockedSelect || !x.blockedMenu);
-  ok(notBlocked.length === 0, page.hash + ": selectstart and contextmenu are prevented inside visuals" + (notBlocked.length ? " — failed: " + JSON.stringify(notBlocked.slice(0, 2)) : ""));
+  ok(notBlocked.length === 0, page.path + ": selectstart and contextmenu are prevented inside visuals" + (notBlocked.length ? " — failed: " + JSON.stringify(notBlocked.slice(0, 2)) : ""));
 
-  if (page.hash.includes("gl2/primary") || page.hash.includes("fl2/att")) {
+  if (page.path.includes("gl2/primary") || page.path.includes("fl2/att")) {
     const labs = await p.evaluate(() => {
       const hosts = ".viz, .figv, .hero172";
       return [...document.querySelectorAll(".pf-lab, .tf-title")].map((el) => {
@@ -88,18 +88,18 @@ for (const page of PAGES) {
         return { text: (el.textContent || "").trim(), userSelect: s.userSelect, inViz: !!el.closest(hosts) };
       });
     });
-    ok(labs.length >= 2, page.hash + " has yoke/rudder labels (found " + labs.length + ")");
-    ok(labs.every((l) => l.inViz && l.userSelect === "none"), page.hash + " yoke, rudder, and title labels are unselectable");
+    ok(labs.length >= 2, page.path + " has yoke/rudder labels (found " + labs.length + ")");
+    ok(labs.every((l) => l.inViz && l.userSelect === "none"), page.path + " yoke, rudder, and title labels are unselectable");
   }
 
   if (r.prose.length) {
     const locked = r.prose.filter((x) => x.userSelect === "none" || x.webkitUserSelect === "none");
-    ok(locked.length === 0, page.hash + ": lesson prose stays selectable (" + r.prose.length + " nodes, user-select=" + r.prose[0].userSelect + ")");
+    ok(locked.length === 0, page.path + ": lesson prose stays selectable (" + r.prose.length + " nodes, user-select=" + r.prose[0].userSelect + ")");
     const blockedProse = r.prose.filter((x) => x.blockedSelect || x.blockedMenu);
-    ok(blockedProse.length === 0, page.hash + ": selectstart/contextmenu still work on lesson prose");
+    ok(blockedProse.length === 0, page.path + ": selectstart/contextmenu still work on lesson prose");
   } else {
     // Tools pages such as procedures are mostly the trainer; prose is already checked on the lesson routes.
-    console.log("   skip  " + page.hash + ": no outside prose on this page");
+    console.log("   skip  " + page.path + ": no outside prose on this page");
   }
 }
 

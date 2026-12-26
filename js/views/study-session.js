@@ -20,7 +20,7 @@ async function explain(panel,stops) {
     panel.replaceChildren(h("span",{class:"label"},"Explain it in your own words"),
       h("h2",{},PROMPTS[ref][0]),
       h("details",{},h("summary",{},"Compare your reasoning"),h("p",{},ANSWERS[ref]),
-        h("a",{href:"#/lesson/"+ref},"Reopen the lesson →")));
+        h("a",{href:"/lesson/"+ref},"Reopen the lesson →")));
     return;
   }
 }
@@ -54,7 +54,7 @@ export function studySession(host) {
   }
   const code = S().lastTask;
   const recent = /^PA\.[IVX]+\.[A-Z]$/.test(code) && S().taskSessions?.[code]?.day===today();
-  const task = h("a",{class:"session-topic",href:recent?"#/session/"+code:"#/acs"},
+  const task = h("a",{class:"session-topic",href:recent?"/session/"+code:"/acs"},
       recent ? "Today’s task · "+code+" →" : "Study by ACS task →");
   hero.append(task);
   if(rows.length) root.append(sessionList(rows));
@@ -65,9 +65,9 @@ export function studySession(host) {
     root.append(wrap);
     if(finished) explain(wrap,route.stops).catch(()=>{}); // Keep the open-ended prompt offline.
   } else {
-    root.append(h("a",{class:"btn arrow",href:"#/flight/trips/capstone"},"One flight, start to finish"));
+    root.append(h("a",{class:"btn arrow",href:"/flight/trips/capstone"},"One flight, start to finish"));
   }
-  root.append(h("nav",{"aria-label":"More ways to study"},h("a",{href:"#/course"},"View course"),recent?h("a",{href:"#/acs"},"All ACS tasks"):null));
+  root.append(h("nav",{"aria-label":"More ways to study"},h("a",{href:"/course"},"View course"),recent?h("a",{href:"/acs"},"All ACS tasks"):null));
 }
 
 export function sessionList(rows,linked=false) {

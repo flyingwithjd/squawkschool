@@ -73,7 +73,7 @@ function editor(host, done, entry = {}) {
 // student can narrow it to a page or link a different lesson.
 export function lessonPlan(id) {
   const action = h("button",{type:"button",class:"btn","aria-haspopup":"dialog"},"Add to plan");
-  const notes = h("a",{href:"#/notebook"},"My study notes →");
+  const notes = h("a",{href:"/notebook"},"My study notes →");
   const box = h("div",{class:"lesson-plan"}, action, notes);
   action.onclick = () => editor(box,()=>notes.focus({preventScroll:true}),{key:id});
   return box;
@@ -93,7 +93,7 @@ export function practiceGoals(goals, open = false) {
   const goal = h("p",{"aria-live":"polite"});
   const jump = h("a");
   const choose = h("button",{type:"button",class:"btn","aria-haspopup":"dialog"});
-  const saved = h("a",{href:"#/notebook"},"View my plan →");
+  const saved = h("a",{href:"/notebook"},"View my plan →");
   const render = selected => {
     const {key, next, page, misses} = selected;
     [...list.children].forEach((btn,i) => btn.setAttribute("aria-pressed",String(options[i] === selected)));

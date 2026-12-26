@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { diagramTest } from "./viz-driver.mjs";
 import { trips } from "../js/core/trips/catalog.js";
 import { investigations } from "../data/investigations.js";
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const past=Date.now()-800000000;
 const before=Object.fromEntries(trips.map(({id})=>[id,
   {v:1,seed:0,i:0,marks:[],started:past,due:past+10000,lastSeed:0,baseline:{notice:[1,1],decide:[1,1],verify:[1,1],compute:[1,1]}}]));
@@ -13,7 +13,7 @@ await diagramTest(async({p,width,fit})=>{
   await p.addInitScript(([fieldTrips,skillChecks])=>{
     localStorage.setItem("ppg.v1",JSON.stringify({v:1,created:Date.now(),fieldTrips,skillChecks}));
   },[before,checks]);
-  await p.goto(base+"#/flight/trips");
+  await p.goto(base+"/flight/trips");
   const root=p.locator(".trip-lab");
   await root.locator(".trip-cards").waitFor();
   await p.evaluate(()=>document.fonts.ready);
@@ -22,7 +22,7 @@ await diagramTest(async({p,width,fit})=>{
   assert.deepEqual(await tabs.locator(".lab-due").allTextContents(),[String(trips.length),String(Object.keys(checks).length)]);
   assert.ok(await tabs.locator("a").evaluateAll(links=>new Set(links.map(a=>a.offsetTop)).size===1),"Due labels wrap at "+width);
   const count=await root.evaluate(async r=>{
-    const use=path=>import(new URL(path,location.href).href);
+    const use=path=>import(new URL(path,location.origin).href);
     const [{trips,loadTrip},{picture,exhibit},{routeImage}]=await Promise.all([
       use("js/core/trips/catalog.js"),use("js/viz/trip-art.js"),use("js/viz/trip-chart.js")
     ]);

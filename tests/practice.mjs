@@ -7,7 +7,7 @@ const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]
 });
-const base=process.env.BASE||"http://127.0.0.1:8765/";
+const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 try{
   for(const [width,height] of [[1280,830],[390,844],[768,1024]]){
     const touch=width<1000;
@@ -16,7 +16,7 @@ try{
     page.on("pageerror",e=>errors.push(e.message));
     page.setDefaultTimeout(4500);
     await page.addInitScript(()=>{localStorage.setItem("sqs.access","1");localStorage.setItem("sqs.panel","r")});
-    await page.goto(base+"#/procedures/start/drill");
+    await page.goto(base+"/procedures/start/drill");
     const deck=page.locator(".sf-deck");
     await deck.locator("canvas").waitFor();
     const get=q=>deck.locator(q);

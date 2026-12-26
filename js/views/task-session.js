@@ -1,4 +1,5 @@
 import { h } from "../core/util.js?v=0307e35d86";
+import { navigate } from "../core/route.js?v=0307e35d86";
 import { taskStudy } from "../core/task-study.js?v=0307e35d86";
 import { REFLECTION } from "../../data/acs-reflection.js?v=0307e35d86";
 import { page } from "./layout.js?v=0307e35d86";
@@ -6,20 +7,20 @@ import { sessionList } from "./study-session.js?v=0307e35d86";
 
 export async function prepareTask(code,mode) {
   const task=taskStudy(code);
-  if(!task) return host=>page(host).append(h("h1",{},"Choose an ACS task"),h("a",{href:"#/acs"},"View tasks →"));
+  if(!task) return host=>page(host).append(h("h1",{},"Choose an ACS task"),h("a",{href:"/acs"},"View tasks →"));
   const {pages,next,queue,done,href,title}=task;
   if(mode==="questions" && queue.length) {
     const {session}=await import("./quiz.js?v=0307e35d86");
     return host=>{
       task.startQuiz();
       return session(page(host),{queue,mode:"learn",title:"Related practice",label:code,
-        onExit:()=>{location.hash=href;}});
+        onExit:()=>navigate(href)});
     };
   }
   return host=>{
     const root=page(host);
     root.classList.add("study-session","task-session");
-    const back=h("a",{class:"session-return",href:"#/acs/"+code},"← ACS · "+code);
+    const back=h("a",{class:"session-return",href:"/acs/"+code},"← ACS · "+code);
     const hero=h("header",{class:"session-hero"},h("h1",{},title));
     root.append(back,hero);
     // A short task stays short. Use the student's remaining pages and
@@ -47,6 +48,6 @@ export async function prepareTask(code,mode) {
       minutes:4
     })),true));
     root.append(h("p",{class:"task-disclaimer"}, "The check uses up to five available questions from these pages. This session tracks study activity. Your instructor assesses flight skills."));
-    root.append(h("nav",{"aria-label":"More ways to study"},h("a",{href:"#/acs"},"All ACS tasks"),h("a",{href:"#/session"},"Today’s session")));
+    root.append(h("nav",{"aria-label":"More ways to study"},h("a",{href:"/acs"},"All ACS tasks"),h("a",{href:"/session"},"Today’s session")));
   };
 }
