@@ -1949,8 +1949,11 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 }
 @media(max-width:599px) {
   .reader .prog .prog-lab::before,.study-nav button .study-icon { display:none; }
-  .reader .prog[data-kind=wrap] .prog-lab { flex-direction:column; gap:3px; }
-  .reader .prog[data-kind=wrap] .prog-lab::before { display:block; }
+  /* Show what the wrap-up count means without lowering the numbers. */
+  .reader .prog[data-kind=wrap] .prog-lab { position:relative; }
+  .reader .prog[data-kind=wrap] .prog-lab::before {
+    display:block; position:absolute; left:0; bottom:calc(100% + 2px); font-size:11px;
+  }
   .reader .prog-lab {min-width:calc(var(--n, 7) * 1ch + 1px);}
   .reader .prog-toggle { margin-left:-6px; }
   .reader:not(.is-reading) .prog-ttl {font-size:14px;}
@@ -1959,18 +1962,23 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .reader .study-nav button {font-size:13px; padding:0 4px;}
   .reader .study-flow .prose h3,.reader .study-reading .lesson-reading h3 { font-size:20px; }
 }
-@media(max-width:384px) {
-  .reader .study-intro h2 { font-size:23px; }
-  .reader > .prog { gap:1px; }
+/* Keep the counter and arrow in the same place when the study tools
+   give way to a check title. The arrow keeps its usual 32px box. */
+@media(max-width:440px) {
+  .reader > .prog { gap:1px; margin-inline:-9px; }
   .reader .prog-trig { gap:3px; }
   .reader .prog-trig > .study-icon { display:none; }
-  .reader .prog-chev { width:21px; height:21px; }
   .reader .prog-toggle { margin-left:-3px; }
-  .reader .study-nav button { font-size:12.5px; padding:0 2px; }
+  .reader .study-nav button { padding-inline:2px; }
+}
+@media(max-width:384px) {
+  .reader .study-intro h2 { font-size:23px; }
+  .reader .study-nav button { font-size:12.5px; }
   .reader .study-jump { font-size:13px; padding:0 3px; }
   .page-notes { padding:10px 16px 18px; }
 }
 @media(max-width:343px) {
+  .reader > .prog { margin-inline:-13px; }
   .reader .study-nav button {min-width:40px;}
   .reader .study-jump {font-size:12px; gap:2px; padding:0;}
   .reader .study-jump .study-icon { width:16px; }

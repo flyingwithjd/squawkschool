@@ -99,12 +99,22 @@ for (const [w, h, touch] of sizes) {
   ok(k.url === "/lesson/gl2/12" && k.menuHidden && k.lab === "13 / 28" && k.ttl === fuelTitle && await pg.locator(".prog-row.on .t").textContent() === fuelTitle, `picking a page opens ${k.url}, closes the menu, row reads ${k.lab} | ${k.ttl}`);
   ok(await pg.evaluate(() => scrollY) === 0, "a new page opens at the top");
   await pg.locator(".prog-trig").click(); await pg.locator(".prog-row", { hasText: /Quick Check 2/ }).click(); await pg.waitForTimeout(700); k = await info(); ok(/check2$/.test(k.url) && k.ttl === "Quick Check 2", `picking a quick check opens ${k.url} (${k.lab} | ${k.ttl})`);
-  // ---- steady controls across steps
-  const sets = []; for (const r of ["/lesson/gl2/0", "/lesson/gl2/11", "/lesson/gl2/27", "/lesson/gl2/check1", "/lesson/gl2/wrap"]) { await go(r); const i = await info(); sets.push([r, i.lab, i.ttl, i.trig.h, i.chev.x, i.chev.w, i.labR.w, i.trig.y - i.prog.y]); }
-  ok(new Set(sets.map((s) => `${s[3]}|${s[4]}|${s[5]}|${s[6]}|${s[7]}`)).size === 1, "button, label and chevron keep the same size and place on a page, a quick check and the wrap-up: " + sets.map((s) => `${s[1]} ${s[2]}`).join(" / "));
-  const wrap = sets[4];
+  // The button can expand to cover the check title. Keep its leading
+  // controls aligned, including the count under the small READ caption.
+  const steps = [];
+  for (const step of ["0", "11", "27", "check1", "wrap"]) {
+    await go("/lesson/gl2/" + step);
+    steps.push(await info());
+  }
+  function placement({prog, trig, labR, chev}) {
+    return [trig, labR, chev].map(rect =>
+      [rect.x, Math.round((rect.y - prog.y) * 10), rect.h, rect === trig ? null : rect.w]);
+  }
+  ok(new Set(steps.map(step => JSON.stringify(placement(step)))).size === 1,
+    "button, label and chevron keep the same size and place on a page, a quick check and the wrap-up");
+  const wrap = steps.at(-1);
   const read = await pg.locator(".prog-sum").textContent();
-  ok(wrap[1] === read.replace(/ of /, " / ").replace(/ read$/, "") && wrap[2] === "Knowledge Check", "knowledge check shows actual page coverage");
+  ok(wrap.lab === read.replace(/ of /, " / ").replace(/ read$/, "") && wrap.ttl === "Knowledge Check", "knowledge check shows actual page coverage");
   // ---- one other lesson (more pages, a briefing-card lesson) and the route stays the same
   for (const r of ["/lesson/gl3/4", "/lesson/fl1/0", "/lesson/gl11/priv"]) { await go(r); const i = await info(); ok(/^\d+ \/ \d+$/.test(i.lab) && i.ttl.length > 2 && await pg.locator(".prog").count() === 1, `${r}: ${i.lab} | ${i.ttl}`); }
   await go("/lesson/fl1/brief"); { const i = await info(); ok(i.ttl === "Briefing card", `flight lesson briefing step reads "${i.lab} | ${i.ttl}"`); }

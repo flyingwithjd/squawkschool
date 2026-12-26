@@ -95,14 +95,6 @@
 }
 
 /* Keep all three page tools reachable alongside Try it, Read and Check. */
-@media(max-width:440px) {
-  .reader.is-reading > .prog {gap:1px; margin-inline:-9px;}
-  .reader.is-reading .prog-trig {gap:3px;}
-  .reader.is-reading .prog-trig > .study-icon {display:none;}
-  .reader.is-reading .prog-chev {width:21px; height:21px;}
-  .reader.is-reading .prog-toggle {margin-left:-3px;}
-  .reader.is-reading .study-nav button {padding-inline:2px;}
-}
 @media(max-width:384px) {
   .reader.is-reading :is(.page-tools,.study-nav) button {min-width:clamp(35px, 11vw, 42px);}
 }
