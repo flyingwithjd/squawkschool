@@ -8,10 +8,11 @@ import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=ca0d48736e";
 import {requestedPart} from "./clarifications.js?v=ca0d48736e";
 import {departureBearing,departureChecks} from "./departure.js?v=ca0d48736e";
 import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip} from "./pilot-meaning.js?v=ca0d48736e";
-import { AIRCRAFT_TYPES, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway } from "./callsign.js?v=ca0d48736e";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway } from "./callsign.js?v=ca0d48736e";
 
-const aircraftNames=[...AIRCRAFT_TYPES.map(t=>t.id.toLowerCase()),"piper","diamond","bonanza"].join("|");
+const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
+const initialType=new RegExp("(?:^|\\b(?:tower|ground|approach|departure|traffic) )("+aircraftNames+")$");
 const aircraftRegistration=new RegExp(aircraftPrefix.source+" \\d+[a-z]{0,2}\\b","g");
 const aircraftModels=new Map(RADIO_AIRCRAFT.flatMap(a=>a.names.map(name=>[name.toLowerCase(),a.model])));
 aircraftModels.set("piper","pa28");
@@ -883,7 +884,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
   // suffix must not double as an ATIS code, taxiway, runway or vector.
   const identified=cs && (cs.ok || cs.earlyAbbrev);
   const prefix=identified ? norm.words.slice(0,cs.start) : [];
-  let namedType="";
+  let namedType="",doublePrefix=false;
   // In “we have the Cherokee, Two Sierra Papa” the type names the
   // traffic. In “traffic in sight, Cherokee Two Sierra Papa” it is ours.
   if(identified){
@@ -893,6 +894,17 @@ export function evaluateTransmission(rawText, spec, ctx) {
     if(length && !lookingFor && !/^(?:the|that|a|see|spotted|following|follow|behind|got|have)$/.test(prior) &&
        !(prefix.at(-1)==="star" && /^(?:to|direct|at|for|from|over|of)$/.test(prior))) {
       namedType=prefix.splice(-length).join(" ");
+      // Either order of "Skyhawk November" uses two prefixes. Limit
+      // this cue to the introduction. "Information November" and a
+      // type at the end of a traffic report may belong there.
+      if(spec.facility){
+        const previous=initialType.exec(prefix.join(" "))?.[1];
+        if(previous && (previous==="november")!==(namedType==="november")){
+          if(previous!=="november")namedType=previous;
+          prefix.splice(-previous.split(" ").length);
+          doublePrefix=true;
+        }
+      }
     }
   }
   const body=identified ? parseNumbers([...prefix,"aircraftid",...norm.words.slice(cs.end)]) : norm;
@@ -1148,7 +1160,12 @@ export function evaluateTransmission(rawText, spec, ctx) {
       (before.match(aircraftRegistration) || /\b(?:following|behind|follow|give way to)(?: the)?$/.test(before));
     const ambiguous=towered && cs.abbreviated && (spec.similarCallsigns || !canAbbreviate(callsign,ctx.traffic));
     const shortOK=towered && allowShort && canAbbreviate(callsign,ctx.traffic);
-    const heardID=cs.abbreviated && !ambiguous && !misidentified ? (cs.labeled ? callsign.displayShort : callsign.shortChars) : callsign.displayFull;
+    let heardID=callsign.displayFull;
+    if(identified && !ambiguous && !misidentified){
+      const id=cs.abbreviated?callsign.shortChars:callsign.body;
+      if(namedType==="november" || !namedType && norm.words[cs.start]?.startsWith("n"))heardID="N"+id;
+      else if(cs.abbreviated)heardID=cs.labeled?callsign.displayShort:id;
+    }
     checkItem(Boolean(identified && !misidentified && !ambiguous), `Callsign (${heardID})`, true,
       ambiguous?`Another aircraft has a similar callsign. Use “${callsign.fullSpoken}” to avoid confusion.`:
       wrongType?`Check the aircraft name. You can use “${callsign.type}” for this aircraft.`+(shortOK?` Here, “${callsign.slangSpoken}” alone also works.`:""):
@@ -1159,6 +1176,8 @@ export function evaluateTransmission(rawText, spec, ctx) {
       polishTips.push(towered
         ? `Abbreviating early cost points. Use “${callsign.fullSpoken}” on first contact, including after a handoff. Wait for this controller to shorten it first (AIM 4-2-4).`
         : `Using a short callsign cost points. Give your full callsign, “${callsign.fullSpoken}”, so other pilots can identify you.`);
+    } else if(doublePrefix && !misidentified){
+      polishTips.push(`Use one prefix. With the make or model, drop “November.” The full registration alone starts with “November” (AIM 4-2-4).`);
     } else if (towered && spec.facility && !allowShort && cs.ok && !cs.labeled && !misidentified) {
       polishTips.push(`On first contact, identify the aircraft with “${callsign.fullSpoken}” or the full November registration. Use the full ID again with a new controller.`);
     }

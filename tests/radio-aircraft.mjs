@@ -67,7 +67,8 @@ try{
     assert.equal(await p.innerText(".fs-radio-tail"),"N576Y");
     assert.ok(await p.isVisible(".fs-radio-tail"));
     const call=buildCallsign("N576Y",type).fullSpoken;
-    assert.ok(state.hint.includes(call) && state.reply.startsWith(call),state.hint);
+    assert.ok(state.hint.includes(call),state.hint);
+    assert.match(state.reply,/^November Five Seven Six Yankee,/);
     if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+"/"+model+".png"});
     await p.fill("#fs-type-in",state.hint);
     await p.click("#fs-type-form button");

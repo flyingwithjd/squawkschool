@@ -1322,7 +1322,8 @@ body.in-sim #top {
 }
 
 .fs-app .rd-map-only svg{height:100%;max-height:100%}
-#hear-example{display:block;margin-top:10px}
+.fs-playbacks{display:flex;gap:8px}
+.fs-playbacks button:not(:only-child){flex:1;min-width:0;max-width:168px;white-space:normal;padding:4px}
 .fs-console:has(.fs-spk-pill.traffic:not([hidden])) .fs-atc-spk{display:none}
 .fs-console:has(.fs-spk-pill.traffic:not([hidden])) .fs-atc{flex-direction:column-reverse}
 .fs-console .fs-fb details summary{min-height:32px;line-height:32px}

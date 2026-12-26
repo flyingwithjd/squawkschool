@@ -2,12 +2,31 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {course,practiceCases,randomPractice,resumedTraffic} from "../radio/data/school.js";
 import {generateRandomMission,pickAmbientChatter} from "../radio/data/missions.js";
-import {cherokee,cub,localTraffic,pickTraffic,skyhawk,visitors} from "../radio/data/traffic.js";
+import {cherokee,cub,diamond,localTraffic,pickTraffic,skyhawk,twin,visitors} from "../radio/data/traffic.js";
+import {trafficPilot} from "../radio/js/traffic-voices.js";
+import {namedTraffic} from "../radio/js/pilot-meaning.js";
 import {runwayPlan} from "../radio/data/runways.js";
 import {recordings} from "../radio/data/recordings.js";
 import {buildCallsign,spellString} from "../radio/js/callsign.js";
 import {recordingKey} from "../radio/js/recordings.js";
 import {spokenExample} from "../radio/js/phraseology.js";
+
+// The DA42 uses its manufacturer at Twin Star. Keep the airport bookends,
+// the airframe and the voice consistent, even in lowercase spoken lines.
+const da42Line=`Squawk Field traffic, ${twin.displaySpoken}, short final, Squawk Field.`;
+const atTwin=runwayPlan("KSQT").scenario({text:da42Line,label:twin.call,trafficType:twin.short});
+const atButler=runwayPlan("KSQA").text(da42Line);
+assert.equal(atTwin.text,`Twin Star traffic, ${diamond.displaySpoken}, short final, Twin Star.`);
+assert.equal(atTwin.label,"Diamond 36D");
+assert.equal(atTwin.trafficType,"Diamond");
+assert.ok(atButler.includes(twin.displaySpoken));
+assert.equal(runwayPlan("KSQT").text(twin.spoken),diamond.spoken);
+assert.equal(trafficPilot(atTwin.text).model,"da42");
+assert.deepEqual(trafficPilot(atTwin.text),trafficPilot(atButler));
+assert.equal(namedTraffic("twin star traffic following the diamond twin star","Twin Star",true),true);
+assert.equal(namedTraffic("twin star traffic following the cherokee twin star","Diamond",true),false);
+assert.equal(buildCallsign("N172SP","Twin Star","KSQT").type,"Diamond");
+assert.equal(buildCallsign("N172SP","Twin Star","KSQA").type,"Twin Star");
 
 // Reserve the whole registration across type aliases, including background
 // callers. A different registration with the same last three stays eligible.

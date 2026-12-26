@@ -209,11 +209,13 @@ function renderHub(previous) {
     if(!host.isConnected || host.hidden)return;
     const [{course,practiceCases,withFlightSeed},{journey,secondLeg},{randomWeather}]=dependencies;
     host.querySelectorAll("details").forEach(d=>d.remove());
-    const cs=buildCallsign(store.tail,store.type);
+    const aircraft=buildCallsign(store.tail,store.type);
+    const atTwinStar=buildCallsign(store.tail,store.type,"KSQT");
     const lessons=[...course.filter(m=>m.id!==journey.id),secondLeg].sort((a,b)=>a.order-b.order);
     const list=document.createDocumentFragment();
     const reviewBtn=host.querySelector("#review-only");
     for (const meta of [...lessons,...practiceCases]) {
+      const cs=meta.airportId==="KSQT"?atTwinStar:aircraft;
       const group=document.createElement("details");
       group.className="rd-prefs";
       group.dataset.airport=meta.airportId;
@@ -303,6 +305,8 @@ function renderHub(previous) {
     previewEl.innerHTML = `
       <span class="mono">Initial call (full · AIM 4-2-4)</span>
       <div><b>"${esc(c.fullSpoken)}"</b></div>
+      ${c.type!=="November"?`<div>Same aircraft by registration · <b>“${esc(buildCallsign(c.tail,"November").fullSpoken)}”</b></div>`:""}
+      ${store.type==="Twin Star"?`<div>At Twin Star Field, use the manufacturer’s name · <b>“${esc(buildCallsign(store.tail,store.type,"KSQT").fullSpoken)}”</b></div>`:""}
       ${c.body!==c.shortChars ? `<div>After this controller shortens it · <b>“${esc(c.abbrevSpoken)}”</b></div>
         <div>Also heard on frequency · <b>“${esc(c.slangSpoken)}”</b></div>` : ""}
       <div>Use the full ID again after a handoff or with similar callsigns.</div>

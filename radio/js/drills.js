@@ -1,5 +1,5 @@
 import {towerStations} from "./controller-voices.js?v=ca0d48736e";
-import { buildCallsign, spellString } from "./callsign.js?v=ca0d48736e";
+import {buildCallsign, spellString, VALID_LETTERS} from "./callsign.js?v=ca0d48736e";
 import {trafficPilot} from "./traffic-voices.js?v=ca0d48736e";
 import { lessons } from "../data/decisions.js?v=ca0d48736e";
 import {termify} from "./terms.js?v=ca0d48736e";
@@ -28,15 +28,28 @@ export function drillRole(q) {
 
 export function identificationRound(store) {
   const own = buildCallsign(store.tail, store.type);
-  return [0,1,2,0,3].map(offset=>{
-    const digit = (Number(own.body[0]) || 0) % 9;
-    const target = offset ? buildCallsign("N"+((digit+offset-1)%9+1)+own.body.slice(1),own.type) : own;
+  const {body}=own;
+  const last=body.length-1;
+  const match={tail:own.tail,why:own.type==="November" ? "The entire registration matches "+own.tail+"." :
+    "November stands for N. "+own.tail+" and "+own.displayFull+" identify the same airplane."};
+  function change(pos,shift=1){
+    const original=body[pos];
+    const pool=pos===0?"123456789":/\d/.test(original)?"0123456789":VALID_LETTERS;
+    const heard=pool[(pool.indexOf(original)+shift+pool.length)%pool.length];
+    const tail="N"+body.slice(0,pos)+heard+body.slice(pos+1);
+    const where=pos===last?"last":["first","second","third"][pos];
+    return {tail,why:`Approach called ${tail}. The ${where} character after N was ${spellString(heard)}. Yours is ${spellString(original)}.`};
+  }
+  // The player shuffles two matches and three near matches. A two-character
+  // ID has no middle, so vary the first digit in the other direction too.
+  const middle=last===1?change(0,-1):change(Math.floor(last/2));
+  return [match,change(0),middle,match,change(last)].map(({tail,why})=>{
+    const target=buildCallsign(tail,"November");
     const yes="Acknowledge the handoff", no="Keep listening";
-    return {topic:"Was that for you?",section:"4_2",
+    return {topic:"Was that for you?",section:"4_2",role:"approach",
       text:target.fullSpoken+", contact Tower one one eight point one.",
       prompt:"You’re "+own.displayFull+". Was that for you?",
-      answer:offset ? no : yes, other:offset ? yes : no,
-      why:offset ? "That was for "+target.displayFull+". Compare the first digit with "+own.displayFull+"." : "The entire callsign matches "+own.displayFull+"."};
+      answer:tail===own.tail ? yes : no, other:tail===own.tail ? no : yes, why};
   });
 }
 

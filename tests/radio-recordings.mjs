@@ -8,7 +8,7 @@ import {recordings} from "../radio/data/recordings.js";
 import {prepareBank,recordedLine,recordingKey,indexFor,isTrafficCall} from "../radio/js/recordings.js";
 import {voiceParts,spokenRadio,pilotVoices} from "../radio/js/voice-pack.js";
 import {assignControllers,towerStations} from "../radio/js/controller-voices.js";
-import {buildCallsign,RANDOM_TAILS,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
+import {buildCallsign,RANDOM_TAILS,AIRCRAFT_TYPES,radioPrefixes} from "../radio/js/callsign.js";
 import {course} from "../radio/data/school.js";
 import {createAirport,randomWeather} from "../radio/data/airports.js";
 import {runwayPlan} from "../radio/data/runways.js";
@@ -35,12 +35,17 @@ for(const [name,src] of Object.entries(recordings)){
     byId.set(id,words);
   }
 }
-const all=transmissions();
+const airportLines=transmissions({byAirport:true});
 // With the usual visitor's tail on the student's plane, a Bonanza
 // makes the occupied-runway call at Butler County instead.
-assert.ok(all.some(({role,text})=>role==="traffic2" &&
+assert.ok(airportLines.some(({role,text})=>role==="traffic2" &&
   /Butler County traffic, Bonanza eight eight bravo, still on Runway two four/i.test(text)));
-const names=[...new Set([...all.map(x=>x.role),"atis","awos",...Object.keys(pilotVoices)])];
+const twinVisitor=airportLines.filter(({text})=>/^Twin Star traffic, Diamond three six delta,/i.test(text));
+assert.ok(twinVisitor.length>=10);
+assert.ok(twinVisitor.every(({text})=>/Twin Star\.$/.test(text)));
+assert.ok(!airportLines.some(({text})=>/^Twin Star traffic, Twin Star /i.test(text)));
+assert.ok(airportLines.some(({text})=>/^Butler County traffic, Twin Star three six delta,/i.test(text)));
+const names=[...new Set([...airportLines.map(x=>x.role),"atis","awos",...Object.keys(pilotVoices)])];
 const subset=process.argv.slice(2);
 for(const role of subset.length?subset:names)assert.ok(banks[role],role+" recordings missing");
 let fixed=0,custom=0,weather=0;
@@ -51,7 +56,6 @@ function confirm(line,text,role) {
 }
 // Check the actual per-airport indexes too. The old voice bank cannot
 // mask a missing recording, even for newly generated tail numbers.
-const airportLines=transmissions({byAirport:true});
 // Exercise every combination of the three two-voice aircraft. Check the
 // exact file, not a legacy phrase that happens to have the same words.
 const combinations=new Set(),used=new Set(),scripts=airportLines.filter(x=>x.role.startsWith("traffic"));
@@ -137,19 +141,23 @@ for(const [airportId,voice] of Object.entries({KSQM:"James",KSQR:"Jeffrey",KSQI:
   }
   for(const tail of RANDOM_TAILS){
     const cs=buildCallsign(tail);
-    for(const text of [cs.fullTts,cs.abbrevTts,cs.fullTts+", "+towerStations[airportId].preview]){
+    const n=buildCallsign(tail,"November");
+    for(const text of [cs.fullTts,cs.abbrevTts,n.fullTts,n.abbrevTts,n.slangTts,n.fullTts+", "+towerStations[airportId].preview]){
       const line=recordedLine(bank,text,"tower");
       confirm(line,text,"tower");
       assert.ok(line.length<=(text.includes(",")?2:1),name+" / "+text);
     }
   }
 }
-for(const {role,text} of all){
+for(const {role,text,drill,airportId} of airportLines){
   for(const voice of role==="pilot"?Object.keys(pilotVoices):["pilot"]){
-    const name=indexFor(role,voice);
+    // The listening room requests this station's actual voice. Keep
+    // testing the generic fallback bank for the scripted flights.
+    const controller=drill?towerStations[airportId]?.name:undefined;
+    const name=indexFor(role,voice,controller);
     if(subset.length && !subset.includes(name))continue;
     const bank=banks[name];
-    const legacy=voiceParts(text,role,voice);
+    const legacy=voiceParts(text,role,voice,controller);
     if(!isTrafficCall(role,text))assert.ok(legacy?.length,role+" fallback / "+text);
     const take=recordedLine(bank,text,role);
     // Pilot calls in listening drills also need a current recording,
@@ -195,7 +203,22 @@ for(const tail of RANDOM_TAILS){
   for(const name of ["tower","ground","ground-ksqi","departure","approach",...Object.keys(pilotVoices)]){
     if(subset.length && !subset.includes(name))continue;
     const role=Object.hasOwn(pilotVoices,name)?"pilot":name==="ground-ksqi"?"ground":name;
-    for(const text of [address.fullTts,address.abbrevTts]){
+    const tests=[address.fullTts,address.abbrevTts];
+    if(role==="pilot"){
+      // The make can be a separate recording. The preset registration
+      // itself should be spoken in one take, including after "Diamond".
+      for(const type of radioPrefixes){
+        const call=buildCallsign(tail,type).fullTts;
+        const pieces=recordedLine(banks[name],call,role);
+        confirm(pieces,call,role);
+        assert.ok(pieces.length<=2,name+" "+call);
+      }
+    }
+    if(role!=="tower"){
+      const november=buildCallsign(tail,"November");
+      tests.push(november.fullTts,november.abbrevTts,address.slangTts);
+    }
+    for(const text of tests){
       const pieces=recordedLine(banks[name],text,role);
       confirm(pieces,text,role);
       assert.equal(pieces.length,1,name+" "+text);

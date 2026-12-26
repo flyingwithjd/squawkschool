@@ -5,7 +5,7 @@ import {internationalGround} from "../radio/js/controller-voices.js";
 import {transmissions} from "./radio-transmissions.mjs";
 import {checkCast,trafficPilot,pilotVoicesByModel} from "../radio/js/traffic-voices.js";
 import {weatherCalls} from "./radio-weather-calls.mjs";
-import {buildCallsign,RANDOM_TAILS,DIGITS_TTS,PHONETIC,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
+import {buildCallsign,spellString,RANDOM_TAILS,DIGITS_TTS,PHONETIC,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
 import {spokenRadio,voiceParts} from "../radio/js/voice-pack.js";
 import {marius} from "../radio/data/marius.js";
 
@@ -45,8 +45,10 @@ function record(voice,role,words){
   ids.set(id,{id,voice,role,key,text,seed});
 }
 const lines=transmissions({byAirport:true});
-for(const {role,text} of lines){
-  if(role!=="tower")continue;
+for(const {role,text,drill,airportId} of lines){
+  // A fixed listening call at a named tower uses that airport's take,
+  // including its offline fallback in natural.js.
+  if(role!=="tower" || (drill && airportId))continue;
   const words=spokenRadio(text,role);
   const legacy=voiceParts(text,role);
   if(legacy?.length!==1)record("marius",role,words);
@@ -73,19 +75,32 @@ for (const [channel,voice,airportId,role=channel] of stations) {
     if(own.test(words))record(voice,role,words.replace(own,""));
   }
   for(const tail of RANDOM_TAILS){
-    const address=buildCallsign(tail);
-    for(const words of [address.fullTts,address.abbrevTts])record(voice,role,words+",");
+    const address=buildCallsign(tail),n=buildCallsign(tail,"November");
+    for(const words of [address.fullTts,address.abbrevTts,address.slangTts,n.fullTts,n.abbrevTts])
+      record(voice,role,words+",");
   }
   for(const word of [...DIGITS_TTS,...Object.values(PHONETIC),...AIRCRAFT_TYPES.map(t=>t.id)])record(voice,role,word+",");
 }
-// The student's own preset is selectable. Preserve all four choices and use
-// the same speaker on either side of a custom ID.
-for(const voice of ["pilot","af_bella","am_onyx","am_eric"]){
+// Custom registrations use the selected pilot's voice. These words need
+// a retake in context, trimmed at the word boundary. In isolation Eric
+// adds an L sound to "eight". Keep other shared fragments intact.
+const pilotRetakes={
+  pilot:"five six eight",
+  af_bella:"five six eight",
+  am_onyx:"two three four five six seven eight niner charlie foxtrot golf hotel papa whiskey",
+  am_eric:"one two three four five six seven eight niner echo foxtrot golf hotel oscar papa sierra victor whiskey"
+};
+for(const [voice,retakes] of Object.entries(pilotRetakes)){
+  for(const word of retakes.split(" "))record(voice,"pilot",word+",");
   // Keep the consonants in this short request clear before a custom ID.
   record(voice,"pilot","Wind check.");
+  record(voice,"pilot","Diamond,");
+  record(voice,"pilot","Piper,");
   for(const tail of RANDOM_TAILS){
-    const address=buildCallsign(tail);
-    for(const words of [address.fullTts,address.abbrevTts])record(voice,"pilot",words+",");
+    const address=buildCallsign(tail),n=buildCallsign(tail,"November");
+    for(const words of [address.fullTts,address.abbrevTts,n.fullTts,n.abbrevTts])record(voice,"pilot",words+",");
+    // All other models can share a continuous registration after the type.
+    record(voice,"pilot",spellString(address.body,{tts:true})+",");
     // A short sign-off should be one continuous phrase. Some voices give
     // the same digit a different onset when synthesized in isolation.
     record(voice,"pilot",address.slangTts+".");

@@ -85,7 +85,7 @@ try {
     await p.click("#natural-test");
     await p.waitForFunction(n=>window.started===n,++total);
     assert.doesNotMatch(await p.innerText("#tower-preview-status"),/refresh/);
-    const call=expected("Skyhawk eight three one Foxtrot Whiskey, "+line,"tower-"+id.toLowerCase(),"tower");
+    const call=expected("November eight three one Foxtrot Whiskey, "+line,"tower-"+id.toLowerCase(),"tower");
     assert.ok(call?.length);
     assert.deepEqual(clips.map(s=>s.split("/audio/").at(-1)).sort(),call.map(id=>id+".mp3").sort());
     await p.click("#natural-test");

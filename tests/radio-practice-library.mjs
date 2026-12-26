@@ -29,6 +29,7 @@ for(const phrase of ["crosswind departure to the southeast","departing SE on cro
 }
 assert.deepEqual(find("last 3"),["radio-last-three","radio-similar-callsigns"]);
 for(const phrase of ["Do I have to say Skyhawk?", "Can I leave off Cessna?", "last 3 digits",
+  "Do I say November?", "Can I drop November?", "N-number",
   "Am I allowed to abbreviate my tail number?", "When can I just use the last three?"]){
   assert.equal(find(phrase)[0],"radio-last-three",phrase);
   assert.equal(radioDefinition(phrase)?.term,"Aircraft callsign",phrase);
@@ -214,7 +215,9 @@ try{
   await term.fill("last 3");
   const short=p.locator('[data-guide-practice="radio-last-three"]');
   assert.ok(await short.isVisible());
-  const example=short.locator("xpath=ancestor::article").locator(".rd-slang-reply");
+  const card=short.locator("xpath=ancestor::article");
+  const example=card.locator(".rd-slang-reply");
+  assert.match(await card.locator(".rd-guide-cue span").first().innerText(),/^Two Sierra Papa,/i);
   assert.match(await example.innerText(),/Two Sierra Papa/i);
   assert.doesNotMatch(await example.innerText(),/Skyhawk/i);
   await example.locator('[data-rterm="cleared for takeoff"]').click();
@@ -226,12 +229,18 @@ try{
   assert.match(await example.innerText(),/Six Mike Foxtrot/i);
   await short.click();
   await go("last-three-0");
+  if(!await p.isVisible("#fs-call-help"))await p.click("#fs-hint-btn");
+  assert.ok(await p.isVisible("#hear-registration"));
+  assert.match(await p.innerText("#fs-call-help"),/November Three One Six Mike Foxtrot/);
   assert.equal(await p.locator("#hear-short").count(),0);
   await p.click("#fs-next-call");
   await go("last-three-1");
+  assert.equal(await p.locator("#hear-registration").count(),0);
+  assert.match(await p.evaluate(()=>window.__rd.state.lastAtc.text),/^November Three One Six Mike Foxtrot,/);
   assert.equal(await p.locator("#hear-short").count(),0);
   await p.click("#fs-next-call");
   await go("last-three-2");
+  assert.match(await p.evaluate(()=>window.__rd.state.lastAtc.text),/^Six Mike Foxtrot,/);
   if(!await p.isVisible(".fs-atc-txt"))await p.click("#fs-toggletxt");
   const phrase=p.locator('.fs-atc-txt [data-rterm="cleared for takeoff"]');
   await phrase.click();

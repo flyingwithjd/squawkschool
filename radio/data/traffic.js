@@ -14,6 +14,9 @@ export const mooney=pilot("mooney","Mooney","77X","mooney","traffic1");
 export const cub={id:"tr-cub",short:"Cub",model:"cub",role:"traffic2",call:"Yellow Cub",spoken:"yellow Cub"};
 export const cirrus=pilot("cirrus","Cirrus","62S","sr22","traffic2");
 export const twin=pilot("diamond","Twin Star","36D","da42","traffic1");
+// The same DA42 uses its make on the Twin Star CTAF. The registration,
+// model, track and pilot stay the same across the two radio names.
+export const diamond=pilot("diamond","Diamond",twin.tail,twin.model,twin.role);
 export const pitts=pilot("pitts","Pitts","53P","s2c","traffic3");
 export const vision=pilot("vision","Vision Jet","82V","sf50","traffic2");
 // These two visitors have dedicated Twin Star calls, not the full set of
@@ -49,7 +52,7 @@ export function pickTraffic(pool,exclude=[]){
 // Prefer a specific aircraft name, with the model key for abbreviated tags.
 const aliases=[
   [/\b(?:vision\s*jet|cirrus\s*jet|sf[ -]?50)\b/i,"sf50"],
-  [/\b(?:da[ -]?42|twin\s*star|diamond twin)\b/i,"da42"],
+  [/\b(?:da[ -]?42|twin\s*star|diamond twin|diamond(?= \d))\b/i,"da42"],
   [/\b(?:pitts|s[ -]?2c)\b/i,"s2c"],
   [/\b(?:cherokee|archer|warrior|pa[ -]?28(?:-\d+)?)\b/i,"pa28"],
   [/\b(?:cirrus|sr[ -]?22t?)\b/i,"sr22"],

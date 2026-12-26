@@ -1,4 +1,4 @@
-import {canAbbreviate} from "../js/callsign.js?v=ca0d48736e";
+import {buildCallsign,canAbbreviate} from "../js/callsign.js?v=ca0d48736e";
 
 // AIM 4-2-4. Each controller first identifies the aircraft in full. Only a
 // later transmission from that controller can introduce a shorter address.
@@ -23,6 +23,7 @@ export function controllerCalls(run,cs){
   }
   function controller(message){
     if(!message || !["approach","tower","ground","departure"].includes(message.role))return;
+    if(message.trafficId)return;
     if(!message.text.startsWith(cs.fullSpoken+",") && !message.text.startsWith(cs.abbrevSpoken+","))return;
     tune(message.role);
     short=eligible && identified;
@@ -41,6 +42,47 @@ export function controllerCalls(run,cs){
     }
     controller(step.atcReply || step.atcConfirm);
     controller(step.arrivalAtc);
+  }
+  return run;
+}
+
+// JO 7110.65 2-4-20 and 2-4-9. Use November with the full registration
+// and in formal abbreviations. In real traffic, students also hear just
+// the last three. Resolve the wording once so text, audio and replay agree.
+const stationBits={ground:0,tower:1,approach:2,departure:3};
+export function controllerDelivery(run,cs,{seed=0,guided=false}={}){
+  const atc=buildCallsign(cs.tail,"November");
+  let station=run.establishedOn,shortCount=0;
+  function address(msg,correction=false){
+    if(!msg || msg.trafficId || msg.tts || !Object.hasOwn(stationBits,msg.role))return;
+    const comma=msg.text.indexOf(",");
+    if(comma<0)return;
+    const id=msg.text.slice(0,comma);
+    if(id!==cs.fullSpoken && id!==cs.abbrevSpoken &&
+       !(msg.setsAbbrev && (id===atc.abbrevSpoken || id===atc.slangSpoken)))return;
+    // No shortening on a new frequency, with a similar registration or
+    // during a safety correction. Never shorten another aircraft's ID.
+    let name=atc.fullSpoken;
+    if(!correction && msg.setsAbbrev && msg.role===station){
+      // Learn models the formal abbreviation first. On busier exchanges
+      // keep some prefixed calls, in a repeatable order for each station.
+      const formalAt=1+((seed>>>stationBits[station])&1);
+      const formal=guided ? shortCount!==1 : shortCount%3===formalAt;
+      name=formal?atc.abbrevSpoken:atc.slangSpoken;
+      shortCount++;
+    }
+    msg.text=name+msg.text.slice(comma);
+  }
+  for(const step of run.steps){
+    if(step.freqKey && station!==step.freqKey){
+      station=step.freqKey;
+      shortCount=0;
+    }
+    address(step.broadcast);
+    address(step.atcReply || step.atcConfirm);
+    address(step.arrivalAtc);
+    address(step.readbackChallenge,true);
+    for(const choice of step.choices || [])address(choice.atcScold,true);
   }
   return run;
 }

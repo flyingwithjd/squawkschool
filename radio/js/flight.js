@@ -2,7 +2,7 @@ import {assignControllers} from "./controller-voices.js?v=ca0d48736e";
 import {liveFlight} from "./live-flight.js?v=ca0d48736e";
 import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=ca0d48736e";
 import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=ca0d48736e";
-import {controllerCalls} from "../data/controller-calls.js?v=ca0d48736e";
+import {controllerDelivery} from "../data/controller-calls.js?v=ca0d48736e";
 import {flightVariation} from "../data/practice-topics.js?v=ca0d48736e";
 import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=ca0d48736e";
 import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=ca0d48736e";
@@ -66,7 +66,8 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   const plan=runwayPlan(meta.airportId,runways);
   const airport=createAirport(meta.airportId,runways);
   const aircraft=resume?.aircraft || restart?.aircraft || carry?.aircraft || {model:store.model,type:store.type,tail:meta.practiceTail || store.tail};
-  const callsign=buildCallsign(aircraft.tail,aircraft.type);
+  const callsign=buildCallsign(aircraft.tail,aircraft.type,meta.airportId);
+  const registration=buildCallsign(aircraft.tail,"November");
   const weather = restart?.weather || resume?.weather || randomWeather(meta.airportId,airport);
   if (meta.departureRunway) weather.departureRunway=meta.departureRunway;
   if (meta.lahso) airport.lahso=weather.lahso=true;
@@ -75,8 +76,11 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   const runSeed = restart?.seed ?? resume?.seed ?? ((Math.random() * 2 ** 31) | 0);
   const trafficSeed=carry?.trafficSeed ?? resume?.trafficSeed ?? restart?.trafficSeed ?? runSeed;
   if(!carry)audio.resetTrafficVoices(trafficSeed);
+  const demoShort=meta.id==="radio-last-three";
+  const delivery={seed:runSeed,guided:guided && !demoShort};
   function buildRun(intents,contact) {
-    return withFlightSeed(runSeed,()=>plan.scenario(meta.build(callsign, weather, store.realism, { intents, unable, contact })));
+    const run=withFlightSeed(runSeed,()=>plan.scenario(meta.build(callsign, weather, store.realism, { intents, unable, contact })));
+    return controllerDelivery(run,callsign,delivery);
   }
   const replayLap=Number(single?.match(/-l(\d+)-/)?.[1] || 0);
   const source = (single && restart?.script) || buildRun(resume?.intents || Array(replayLap).fill("tng"));
@@ -1090,7 +1094,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       cue:"Copy the current ATIS, return to "+airport.freqs[step.freqKey].short+" and report the code with your callsign."});
     if(!live && !partial && !state.editHeard && !uncertain && airport.type==="towered" &&
        res.omittedDetail && !res.earlyAbbrev && res.missingCritical.length===1 && !res.missingStandard.length){
-      const q=clarifications(step,weather,callsign,state.abbrevAllowed).find(q=>q.key===res.omittedDetail);
+      const q=clarifications(step,weather,callsign,state.abbrevAllowed,registration).find(q=>q.key===res.omittedDetail);
       if(q){
         const query={...q,intent:res.intent,contact:res.contact,tips:res.polishTips,leadIn:[rawText],checks:res.checklist};
         return q.key==="atis" && res.withoutAtis ? adviseAtis(query) : ask(query);
@@ -1250,10 +1254,6 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       unable=res.declined;
       run.steps=buildRun(state.intents).steps;
       liveStep=currentStep();
-      if (unable) {
-        liveStep.atcReply={role:"tower",speaker:airport.freqs.tower.label,text:callsign.fullSpoken+", roger. Cancel option clearance. Extend downwind, I will call your base."};
-        controllerCalls(run,callsign);
-      }
       updateCallNav();
     }
     // A voluntary intention on downwind should carry through to final.
@@ -1631,11 +1631,18 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     // After a miss, offer one hint first. Full examples stay optional outside Checkride.
     const retry = isComms && !live && state.retryHint;
     const hint = state.partial?.hint || step.hint;
+    const initialID=towered && step.evalSpec?.facility && !state.partial && callsign.type!=="November" &&
+      hint?.includes(callsign.fullSpoken);
     const shortReply=!state.partial && step.evalSpec?.allowAbbrev && state.abbrevAllowed &&
       hint?.includes(callsign.abbrevSpoken) && callsign.shortChars!==callsign.body;
     const alternate=step.also;
     const example = isComms && hint && store.mode!=="checkride"
-      ? `<p>“${esc(spokenExample(hint))}”</p><button type="button" class="rd-mini-btn" id="hear-example">Hear example</button>
+      ? `<p>“${esc(spokenExample(hint))}”</p>
+        <div class="fs-playbacks">
+          <button type="button" class="rd-mini-btn" id="hear-example">Hear ${initialID?esc(callsign.type):"example"}</button>
+          ${initialID?`<button type="button" class="rd-mini-btn" id="hear-registration">Hear November</button>`:""}
+        </div>
+        ${initialID?`<p class="fs-coach">“${esc(registration.fullSpoken)}” identifies the same plane.</p>`:""}
         ${step.coach && !state.partial?`<p class="fs-coach">${esc(step.coach)}</p>`:""}
         ${alternate && !state.partial?`<p class="fs-coach"><strong>${esc(step.alsoWhen || "Also works")}</strong> “${esc(spokenExample(alternate))}”</p>`:""}
         ${shortReply?`<p class="fs-coach">ATC shortened your ID. The FAA example keeps the prefix. You may hear just “${esc(callsign.slangSpoken)}” here, too.</p>
@@ -1825,6 +1832,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     }
     const exampleButton=dockEl.querySelector("#hear-example");
     bindPlayback(exampleButton,hint);
+    if(initialID)bindPlayback(dockEl.querySelector("#hear-registration"),hint.replace(callsign.fullSpoken,registration.fullSpoken));
     if(shortReply)bindPlayback(dockEl.querySelector("#hear-short"),hint.replace(callsign.abbrevSpoken,callsign.slangSpoken));
     const editHeardBtn = dockEl.querySelector("#fs-edit-heard");
     if (editHeardBtn) {

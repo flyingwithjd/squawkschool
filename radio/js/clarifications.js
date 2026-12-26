@@ -1,6 +1,7 @@
 // A complete response is always acceptable. When one detail was missing,
 // ATC can query just that detail. Every reply still needs its own ID.
 import {altitudeWords} from "./altitude-coach.js?v=ca0d48736e";
+import {buildCallsign} from "./callsign.js?v=ca0d48736e";
 
 // A repeat can isolate one of two independent items. Only take complete
 // instructions from the last transmission to this aircraft, never from
@@ -14,7 +15,11 @@ export function repeatParts(msg,cs){
   if(!msg?.text || msg.trafficId || msg.tts)return {};
   const parts=msg.text.replace(/\.$/,"").split(/,\s+/);
   const [id,a,b]=parts;
-  if(parts.length!==3 || (id!==cs.fullSpoken && id!==cs.abbrevSpoken))return {};
+  if(parts.length!==3)return {};
+  if(id!==cs.fullSpoken && id!==cs.abbrevSpoken){
+    const atc=buildCallsign(cs.tail,"November");
+    if(id!==atc.fullSpoken && !(msg.setsAbbrev && (id===atc.abbrevSpoken || id===atc.slangSpoken)))return {};
+  }
   const line=part=>id+", "+part+".";
   if(msg.role==="ground" && departureFrequency.test(a) && code.test(b)){
     return {frequency:line(a),code:line(b)};
@@ -39,13 +44,14 @@ export function requestedPart(text){
 
 // Keep the controller lines and the offline recording inventory together.
 // AIM 4-2-3/4, AIM 4-1-13, JO 7110.65 2-9-2 and PCG “Say altitude”.
-export function clarifications(step,weather,cs,short=false){
+export function clarifications(step,weather,cs,short=false,controller=cs){
   const s=step.evalSpec;
   if(step.kind!=="transmit" || !s)return [];
   const id=short && s.allowAbbrev?cs.abbrevSpoken:cs.fullSpoken;
+  const address=short && s.allowAbbrev?controller.abbrevSpoken:controller.fullSpoken;
   const parts=[];
   function add(key,name,question,answer,spec,cue){
-    parts.push({key,name,question:id+", "+question,hint:answer+", "+id+".",
+    parts.push({key,name,question:address+", "+question,hint:answer+", "+id+".",
       spec:{callsign:true,allowAbbrev:s.allowAbbrev,similarCallsigns:s.similarCallsigns,
         answering:[].concat(s.facility||[]).map(f=>f.toLowerCase()),...spec},
       cue:cue || "Report your "+name+" and callsign."});
@@ -65,7 +71,7 @@ export function clarifications(step,weather,cs,short=false){
     add("atis","ATIS","verify you have information "+code+".","we have information "+code,
       {atis:true,verifyAtis:true},"Confirm the code you copied. If you don’t have it, say “negative” with your callsign.");
     const atis=parts.at(-1);
-    atis.advisory=id+", information "+code+" current, advise when you have "+code+".";
+    atis.advisory=address+", information "+code+" current, advise when you have "+code+".";
     atis.negative="negative, "+id+".";
   }
   return parts;

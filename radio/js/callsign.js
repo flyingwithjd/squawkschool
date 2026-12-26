@@ -32,6 +32,9 @@ export const AIRCRAFT_TYPES = [
   ...RADIO_AIRCRAFT.flatMap(a=>a.names.map(id=>({id,label:id,short:id,dropN:true}))),
   {id:"November",label:"November (N-number only)",short:"November",dropN:false},
 ];
+// A pilot may introduce a Piper or Diamond by make even when the
+// selected aircraft uses its model name in the example.
+export const radioPrefixes=[...AIRCRAFT_TYPES.map(t=>t.id),"Piper","Diamond"];
 
 export function radioAircraft({model,type}){
   return RADIO_AIRCRAFT.find(a=>a.model===model)
@@ -45,7 +48,7 @@ export const RANDOM_TAILS = [
 ];
 
 // No I or O in FAA N-numbers (14 CFR 47.15)
-const VALID_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+export const VALID_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 
 export function sanitizeTail(raw) {
   let s = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -98,39 +101,30 @@ export function spellString(str, opts = {}) {
 /**
  * Build all forms of a pilot's callsign from tail ("N172SP") + type ("Skyhawk").
  */
-export function buildCallsign(tailRaw = "N172SP", typeId = "Skyhawk") {
+export function buildCallsign(tailRaw = "N172SP", typeId = "Skyhawk", airportId) {
   const tail = sanitizeTail(tailRaw);
-  const typeObj = AIRCRAFT_TYPES.find((t) => t.id === typeId) || AIRCRAFT_TYPES[0];
+  // "Twin Star traffic, Twin Star ..." is hard to separate by ear.
+  // Use the DA42's make here without changing the saved aircraft or tail.
+  const name=typeId==="Twin Star" && airportId==="KSQT"?"Diamond":typeId;
+  const type = radioPrefixes.includes(name) ? name : AIRCRAFT_TYPES[0].id;
   const body = tail.startsWith("N") ? tail.slice(1) : tail;
   const shortChars = body.slice(-3); // AIM 4-2-4: last 3 alphanumeric characters
 
-  const fullSpoken = typeObj.dropN
-    ? `${typeObj.short} ${spellString(body)}`
-    : `November ${spellString(body)}`;
-
-  const fullTts = typeObj.dropN
-    ? `${typeObj.short} ${spellString(body, { tts: true })}`
-    : `November ${spellString(body, { tts: true })}`;
-
-  const abbrevSpoken = typeObj.dropN
-    ? `${typeObj.short} ${spellString(shortChars)}`
-    : `November ${spellString(shortChars)}`;
-
-  const abbrevTts = typeObj.dropN
-    ? `${typeObj.short} ${spellString(shortChars, { tts: true })}`
-    : `November ${spellString(shortChars, { tts: true })}`;
-
-  // Ultra-short ATC slang after established ("2 Sierra Papa")
+  // The registration's N is spoken as November only without a make/model.
+  const fullSpoken = type+" "+spellString(body);
+  const fullTts = type+" "+spellString(body, { tts: true });
   const slangSpoken = spellString(shortChars);
   const slangTts = spellString(shortChars, { tts: true });
+  const abbrevSpoken = type+" "+slangSpoken;
+  const abbrevTts = type+" "+slangTts;
 
   return {
     tail,             // "N172SP"
     body,             // "172SP"
     shortChars,       // "2SP"
-    type: typeObj.id, // "Skyhawk"
-    displayFull: typeObj.dropN ? `${typeObj.short} ${body}` : tail,
-    displayShort: typeObj.dropN ? `${typeObj.short} ${shortChars}` : `N${shortChars}`,
+    type,             // "Skyhawk"
+    displayFull: type==="November" ? tail : type+" "+body,
+    displayShort: type==="November" ? "N"+shortChars : type+" "+shortChars,
     fullSpoken,       // "Skyhawk One Seven Two Sierra Papa"
     fullTts,
     abbrevSpoken,     // "Skyhawk Two Sierra Papa"
@@ -141,7 +135,7 @@ export function buildCallsign(tailRaw = "N172SP", typeId = "Skyhawk") {
     tailLower: tail.toLowerCase(),
     bodyLower: body.toLowerCase(),
     shortLower: shortChars.toLowerCase(),
-    typeLower: typeObj.id.toLowerCase(),
+    typeLower: type.toLowerCase(),
   };
 }
 

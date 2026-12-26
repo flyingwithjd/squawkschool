@@ -28,8 +28,8 @@ for(const [airportId,{name:voice}] of Object.entries(towerStations)){
     if(own.test(text))record(text.replace(own,""));
   }
   for(const tail of RANDOM_TAILS){
-    const cs=buildCallsign(tail);
-    for(const words of [cs.fullTts,cs.abbrevTts])record(words+",");
+    const cs=buildCallsign(tail),n=buildCallsign(tail,"November");
+    for(const words of [cs.fullTts,cs.abbrevTts,cs.slangTts,n.fullTts,n.abbrevTts])record(words+",");
   }
   for(const word of [...DIGITS_TTS,...Object.values(PHONETIC),...AIRCRAFT_TYPES.map(t=>t.id)])record(word+",");
 }

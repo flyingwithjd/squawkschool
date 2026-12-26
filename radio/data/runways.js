@@ -1,4 +1,5 @@
 import {speakRunway} from "../js/callsign.js?v=ca0d48736e";
+import {diamond,twin as twinStar} from "./traffic.js?v=ca0d48736e";
 
 export function runwayNumber(value, fallback) {
   return Number.isInteger(value) && value>=1 && value<=36 ? value : fallback;
@@ -34,7 +35,11 @@ export function runwayPlan(id, selection={}) {
   function station(s){
     if(county)return s.replace(/\bSquawk Field\b/gi,word=>matchCase(word,"Butler County"))
       .replace(/\bKSQF\b/g,"KSQA").replace(/\b122\.8\b/g,"122.7");
-    if(twin)return s.replace(/\bSquawk Field\b/gi,word=>matchCase(word,"Twin Star")).replace(/\bKSQF\b/g,"KSQT");
+    // Change the visitor's ID before naming the field. Leave airport
+    // bookends and references to Twin Star as a destination alone.
+    if(twin)return s.replaceAll(twinStar.call,diamond.call).replaceAll(twinStar.spoken,diamond.spoken)
+      .replaceAll(twinStar.displaySpoken,diamond.displaySpoken)
+      .replace(/\bSquawk Field\b/gi,word=>matchCase(word,"Twin Star")).replace(/\bKSQF\b/g,"KSQT");
     if(!municipal&&!international)return s;
     const name=municipal?"Liberty":"International";
     return s.replace(/\bSquawk (?:Regional|Municipal)\b/gi,word=>matchCase(word,municipal?"Liberty Municipal":"Squawk International"))
@@ -71,6 +76,7 @@ export function runwayPlan(id, selection={}) {
   }
   function scenario(value,key="") {
     if ((!delta&&!county&&!twin&&!municipal&&!international) || fixed.has(key)) return value;
+    if(twin && key==="trafficType" && value===twinStar.short)return diamond.short;
     if(county && (key==="turn" || key==="exitSide") && value==="right")return "left";
     // Mirror the contrary direction too. A forbidden left turn at the
     // right-traffic field is a forbidden right turn at Butler County.

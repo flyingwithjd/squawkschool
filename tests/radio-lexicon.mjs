@@ -11,6 +11,15 @@ const callsign=buildCallsign("N576Y"),airport=createAirport("KSQR",{tower:30});
 const weather=randomWeather("KSQR",airport);
 const ctx={voice:true,callsign,airport,weather};
 
+// The local recognizer sometimes hears the aircraft make as “diameter”.
+// Preserve what follows, including an incorrect tail number.
+assert.equal(repairPilotSpeech("twin star traffic diameter one seven two sierra papa"),
+  "twin star traffic diamond one seven two sierra papa");
+assert.equal(repairPilotSpeech("Liberty Tower, diameter eight three one foxtrot whiskey",false),
+  "Liberty Tower, diamond eight three one foxtrot whiskey");
+assert.equal(repairPilotSpeech("diameter one seven two feet"),"diameter one seven two feet");
+assert.equal(repairPilotSpeech("twin star traffic diameter unknown"),"twin star traffic diameter unknown");
+
 // Twin Star inbound. Replay the mic output both through the editable transcript
 // and directly through the voice grader. The scenario randomizes the altitude.
 {

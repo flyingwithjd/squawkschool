@@ -40,7 +40,8 @@ export function lookupPhrase(phrase){
     .replace(/\b(?:well|ill|i will|we will) report (?=right base|left base|base|midfield)/g,"report ")
     .replace(/\blast (?:three|3)(?: (?:digits?|numbers?|letters?|characters?))?\b/g,"last three")
     .replace(/\b(?:call ?sign|tail number|aircraft id)\b/g,"callsign");
-  if(/\b(?:skyhawk|cessna|(?:aircraft|airplane|plane) (?:type|prefix)|prefix)\b/.test(s) &&
+  if(/^(?:november|n number|n numbers)$/.test(s))return "callsign";
+  if(/\b(?:skyhawk|cessna|november|n number|(?:aircraft|airplane|plane) (?:type|prefix)|prefix)\b/.test(s) &&
       /\b(?:say|include|use|omit|skip|drop|need|leave out|leave off|without)\b/.test(s))return "short callsign";
   if(/\blast three\b/.test(s) && /\b(?:say|can|use|callsign|when|abbreviate)\b/.test(s))return "last three";
   if(/\bcallsign\b/.test(s) && /\b(?:where|how|when|should|do i|can i|to say|put|use|give|allowed)\b/.test(s)){

@@ -77,8 +77,8 @@ export function trafficStatus(text) {
 // A type is optional. If a pilot chooses to identify the traffic, make
 // sure it's the same aircraft they heard and saw. Ignore the student's
 // own ID and the Twin Star airport name in a CTAF bookend.
-const trafficNames=/\b(?:bonanza|skyhawk|cessna|cherokee|piper|archer|warrior|vision jet|cirrus|twin star|pitts|mooney|cub)\b/g;
-const airframe=name=>({cessna:"skyhawk",piper:"cherokee",archer:"cherokee",warrior:"cherokee"})[name] || name;
+const trafficNames=/\b(?:bonanza|skyhawk|cessna|cherokee|piper|archer|warrior|vision jet|cirrus|twin star|diamond|pitts|mooney|cub)\b/g;
+const airframe=name=>({cessna:"skyhawk",piper:"cherokee",archer:"cherokee",warrior:"cherokee",diamond:"twin star"})[name] || name;
 export function namedTraffic(text,expected,ctaf){
   const report=ctaf?text.replace(/\btwin star(?: traffic\b|$)/g,""):text;
   // A correction to the runway alone doesn't replace the aircraft.

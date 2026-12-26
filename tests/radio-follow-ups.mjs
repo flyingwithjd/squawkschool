@@ -217,7 +217,8 @@ async function checkCockpit(url){
     await p.waitForSelector("#fs-type-in");
     const pair=await p.evaluate(()=>window.__rd.state.lastAtc.text);
     const beforeRepeats=await p.evaluate(()=>window.__rd.state.attempts.length);
-    const short="Skyhawk Two Sierra Papa";
+    const short=pair.split(",")[0];
+    assert.match(short,/^(?:November )?Two Sierra Papa$/);
     const frequency="departure frequency one two five point two";
     const code="squawk four two six three";
     assert.equal(pair,`${short}, ${frequency}, ${code}.`);

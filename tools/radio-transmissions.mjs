@@ -5,7 +5,7 @@ import {ATIS_LETTERS,createAirport,randomWeather} from "../radio/data/airports.j
 import {pickAmbientChatter,secondLeg} from "../radio/data/missions.js";
 import {runwayPlan} from "../radio/data/runways.js";
 import {visitors} from "../radio/data/traffic.js";
-import {buildCallsign} from "../radio/js/callsign.js";
+import {buildCallsign,RANDOM_TAILS} from "../radio/js/callsign.js";
 import {towerStations} from "../radio/js/controller-voices.js";
 import {drillRole,identificationRound,questions} from "../radio/js/drills.js";
 import {spokenExample,spokenPilotCall} from "../radio/js/phraseology.js";
@@ -92,7 +92,6 @@ export function transmissions({byAirport=false}={}) {
             }
           }
         }
-        if(step.id==="readback-option")add("tower",cs.abbrevSpoken+", roger. Cancel option clearance. Extend downwind, I will call your base.");
       }
     }
   }
@@ -115,8 +114,10 @@ export function transmissions({byAirport=false}={}) {
         }
       }
     }
-    // Match drills.js. Random three-character codes use the phonetic bank.
-    for(const q of [...questions,...identificationRound(cs)]){
+    // Use the same cadence for our registration and near matches. A longer
+    // pause between digits would give away which aircraft was called.
+    const identification=RANDOM_TAILS.flatMap(tail=>identificationRound({tail,type:cs.type}));
+    for(const q of [...questions,...identification]){
       airportId=q.towerId;
       add(drillRole(q),q.text,true);
     }

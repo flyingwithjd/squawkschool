@@ -292,14 +292,17 @@ export function bindGuide(host,{store,audio,launch,showToast},previous){
     empty.hidden=visible.length>0 || explained;
   }
   function show(){
-    const cs=buildCallsign(store.tail,store.type);
-    if(grid.dataset.aircraft===cs.displayFull)return;
+    const aircraft=buildCallsign(store.tail,store.type);
+    if(grid.dataset.aircraft===aircraft.displayFull)return;
     stop();
-    grid.dataset.aircraft=cs.displayFull;
+    grid.dataset.aircraft=aircraft.displayFull;
+    const atTwinStar=buildCallsign(store.tail,store.type,"KSQT");
+    const atc=buildCallsign(store.tail,"November");
     grid.innerHTML=radioGuide.map(([key,title,meaning])=>{
+      const cs=exampleById[key].startsWith("Twin Star traffic,")?atTwinStar:aircraft;
       const suffix=key==="last-three" && cs.body.length>3;
       const cue=cueById[key];
-      const instruction=cue?.[2].replace("{full}",cs.fullSpoken).replace("{short}",cs.abbrevSpoken);
+      const instruction=cue?.[2].replace("{full}",atc.fullSpoken).replace("{short}",suffix?atc.slangSpoken:atc.abbrevSpoken);
       const example=exampleById[key].replace("{full}",cs.fullSpoken)
         .replace("{short}",suffix?cs.slangSpoken:cs.abbrevSpoken);
       const explanation=key==="last-three" && !suffix ?

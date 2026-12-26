@@ -1074,6 +1074,8 @@ export const MISSION_CATALOG = [
             id: "readback-option",
             kind: "readback",
             freqKey: "tower",
+            ...(opts.unable && {atcReply:{role:"tower",speaker:"Squawk Tower",
+              text:cs.fullSpoken+", roger. Cancel option clearance. Extend downwind, I will call your base."}}),
             prompt: "If you can make the short approach, read back the instruction and option clearance. Otherwise, tell Tower you’re unable to make the short approach.",
             hint: `Make short approach, Runway 28 Right cleared for the option, ${cs.abbrevSpoken}.`,
             evalSpec: {

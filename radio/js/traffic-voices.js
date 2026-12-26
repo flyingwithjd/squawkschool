@@ -1,7 +1,7 @@
 // Cast the calling aircraft, never another pilot mentioned in the message.
 // Voices belong to exactly one aircraft type. The flight seed selects a
 // recorded take once per type, including after a reload or a replay.
-import {visitors,bonanza44,skyhawk512} from "../data/traffic.js?v=ca0d48736e";
+import {visitors,bonanza44,skyhawk512,twin,diamond} from "../data/traffic.js?v=ca0d48736e";
 import {recordingKey} from "./voice-info.js?v=ca0d48736e";
 
 export const pilotVoicesByModel={
@@ -12,6 +12,8 @@ export const pilotVoicesByModel={
 const cast=new Map([...visitors,bonanza44,skyhawk512].map(actor=>[
   recordingKey(actor.spoken),{model:actor.model,offset:actor===skyhawk512?1:0}
 ]));
+const diamondID=recordingKey(diamond.spoken);
+cast.set(diamondID,{model:diamond.model,id:recordingKey(twin.spoken)});
 const drillCast=new Map([
   ["cherokee three alfa",{model:"pa28"}],
   ["skyhawk five two delta",{model:"c172"}],
@@ -24,7 +26,7 @@ export function trafficPilot(words,drill=false,seed=0){
   const caller=recordingKey(call);
   const matches=[...cast,...(drill?drillCast:[])].filter(([id])=>caller.startsWith(id+" "));
   if(matches.length!==1)return null;
-  const [[id,{model,offset=0}]]=matches;
+  const [[name,{model,offset=0,id=name}]]=matches;
   const voices=pilotVoicesByModel[model];
   if(!voices?.length)return null;
   // Independent parts of the seed keep multi-voice aircraft from always

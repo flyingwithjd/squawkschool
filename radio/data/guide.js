@@ -3,7 +3,7 @@
 // These headings describe the situation. The quoted line is the response.
 export const radioGuide=[
   ["last-three","When Tower shortens your callsign",
-    "Start with your full callsign. After Tower shortens it, “{short}” follows the AIM example. You’ll also hear just the last three, as below. Use your full ID with a new controller or if another ID sounds similar.",2],
+    "You’ve already checked in with Tower. Listen for just the last three here. The FAA standard keeps the prefix, as in “{short}”. Wait for ATC to shorten your ID. Use your full callsign with a new controller or if another ID sounds similar.",2],
   ["similar-callsigns","“Verify clearance for…”",
     "You missed the callsign. Another aircraft on the frequency has the same ending. Stay behind the line and check with Tower using your full ID."],
   ["crosswind-departure","Crosswind departure to the southeast",

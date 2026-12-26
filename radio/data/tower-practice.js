@@ -530,8 +530,8 @@ export const towerPractice=[
         {...runway,keywords:[land],forbid:["verify","confirm","are we","am i"]},{path:landPath});
     }),
   tower({id:"last-three",title:"When Tower shortens your callsign",start:"hs_28r",established:false,
-    topic:"Tower",ref:idRef,levels:["easy","medium"],find:"last three 3 letters numbers abbreviated callsign tail number omit skyhawk short call sign initial contact first tower hold short",
-    why:"Start each new controller with your full ID. After ATC shortens it, the FAA example keeps the aircraft prefix and last three. You may hear the last three alone. If callsigns sound alike, use the full ID."},
+    topic:"Tower",ref:idRef,levels:["easy","medium"],find:"last three 3 letters numbers abbreviated callsign tail number november prefix omit skyhawk short call sign initial contact first tower hold short",
+    why:"On first contact use November or the make or model, then the whole registration. Wait for ATC to shorten it. The FAA example keeps the prefix and last three. You’ll also hear the last three alone. Use the full ID if callsigns sound alike."},
     ({cs,track,call,reply})=>{
       // The paired exercise deliberately uses similar registrations. Here
       // the arrival must leave Tower free to demonstrate shortening the ID.
@@ -542,13 +542,13 @@ export const towerPractice=[
         atMike,shortAtMike,{
           goal:"At Mike. Ready for departure on Runway 28R.",
           answer:"hold short of Runway 28R, traffic on final",
-          coach:"A change from Ground to Tower starts a new conversation. Begin with your full callsign."
+          coach:"Changing to Tower? Use your full ID again."
         });
       reply("Read back the hold instruction. Listen for how Tower addresses you.",
         "holding short Runway 28R",{holdShort:"28R"},{
           moves:[moving("visitor",landPath,7200)],cue:"Stay at Mike while the arrival lands and exits.",
           answer:"Runway 28R, cleared for takeoff",
-          coach:"Tower used your full ID on that first reply. Keep the full ID for this readback."
+          coach:"Tower said November and the whole registration. Keep your full ID for this readback."
         });
       reply("Read back your clearance. Use the callsign you just heard.",
         "Runway 28R, cleared for takeoff",{...runway,keywords:[takeoff]},{

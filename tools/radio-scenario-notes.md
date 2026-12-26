@@ -109,6 +109,9 @@ These are observations from individual TartanAviation excerpts. A short reply in
 
 | Recording IDs | Detail that informed the exercises |
 |---|---|
+| `kagc/11-02-21/99/1`, `kagc/09-16-22/47/1` | Tower uses November and a full registration in one call and the make and a full registration in another. A pilot should recognize either address for the same airplane. |
+| `kagc/11-02-21/142/14`, `kagc/11-02-21/49/21` | A November prefix with a three-character ID in landing and frequency-change calls. |
+| `kagc/11-03-21/134/9`, `kagc/11-03-21/136/10`, `kagc/11-03-21/115/10` | Controllers use just three characters in a touch-and-go clearance, a short approach and a departure instruction. Include those as listening practice. |
 | `kbtp/01-08-22/28/48`, `kbtp/09-27-20/17/5`, `kbtp/06-18-22/25/6`, `kbtp/06-18-22/44/8` | Pilots report crosswind, direction and sometimes altitude. One reports just the direction of pattern departure. Coach the missing leg separately from a conflicting direction. |
 | `kbtp/08-30-22/76/43` | A pilot asks how far out the traffic is. Use a distance and the correct runway to resolve uncertainty. |
 | `kagc/12-14-22/49/25`, `kagc/11-02-21/76/68` | Pilots end taxi and frequency acknowledgments with just the final three characters. Preserve the runway and hold-short checks independently. |
@@ -118,6 +121,10 @@ These are observations from individual TartanAviation excerpts. A short reply in
 | `kagc/07-08-22/62/1`, `kagc/10-28-22/28/0` | Visual separation and wake caution, and a heading assignment that sounds like a spacing turn. |
 
 ### Regression checks
+
+In [When Tower shortens your callsign](../radio/?flight=radio-last-three), start with the make or model and the full number. Tower should answer with November and the full number. Keep the full ID in the hold-short readback. Listen for the last three on the next clearance. Try [similar callsigns](../radio/?flight=radio-similar-callsigns) and a [handoff](../radio/?flight=radio-contact-ground) to hear when a short response would be inappropriate.
+
+[JO 7110.65, 2-4-9 and 2-4-20](https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap2_section_4.html) give the controller format. Use [AIM 4-2-4](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_2.html) for the pilot examples. The standard abbreviation retains the prefix. The trainer also recognizes a suffix alone after that controller has shortened a distinct ID.
 
 - Run `node tests/radio-real-phrases.mjs`, `node tests/radio-abbreviations.mjs` and `node tests/radio-callsign-sweep.mjs` for spoken and typed forms, wrong IDs, different runways and changed intentions.
 - Set `RADIO_URL` to the local `/radio/` URL for `tests/radio-follow-ups.mjs` and `tests/radio-practice-library.mjs`. Add `WEBKIT=1` for the WebKit pass. These exercise student controls, navigation, questions, retries and branches in a browser.

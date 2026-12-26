@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import {course,practiceCases,withFlightSeed} from "../radio/data/school.js";
 import {createAirport} from "../radio/data/airports.js";
 import {runwayPlan} from "../radio/data/runways.js";
-import {buildCallsign,canAbbreviate} from "../radio/js/callsign.js";
+import {controllerDelivery} from "../radio/data/controller-calls.js";
+import {buildCallsign,canAbbreviate,RANDOM_TAILS,validTail} from "../radio/js/callsign.js";
+import {identificationRound} from "../radio/js/drills.js";
 import {evaluateTransmission} from "../radio/js/evaluator.js";
 
 const airport=createAirport("KSQI");
@@ -15,12 +17,61 @@ const step=id=>steps.find(s=>s.id===id);
 const ctx={airport,weather,callsign};
 const grade=(text,spec={},extra={})=>evaluateTransmission(text,spec,{...ctx,abbrevAllowed:true,...extra});
 
+// Listening all the way through matters. Include shared endings as well
+// as a call that differs only in the last digit or letter.
+for(const tail of [...RANDOM_TAILS,"N9Z","N1A","N99999","N91J","N123HQ"]){
+  const round=identificationRound({tail,type:"Skyhawk"});
+  const own=buildCallsign(tail,"November").fullSpoken;
+  const others=round.filter(q=>q.answer==="Keep listening");
+  assert.equal(round.length,5);
+  assert.equal(new Set(others.map(q=>q.text)).size,3);
+  const changed=new Set();
+  for(const q of round){
+    assert.equal(q.role,"approach");
+    assert.equal(q.text.startsWith(own+","),q.answer==="Acknowledge the handoff");
+    if(q.answer==="Keep listening"){
+      const other=q.why.match(/\bN[A-Z0-9]+\b/)[0];
+      assert.ok(validTail(other),other);
+      assert.equal(other.length,tail.length);
+      assert.ok(q.text.startsWith(buildCallsign(other,"November").fullSpoken+","));
+      const positions=Array.from(tail,(_,i)=>i).filter(i=>tail[i]!==other[i]);
+      assert.equal(positions.length,1);
+      changed.add(positions[0]);
+    }
+  }
+  assert.ok(changed.has(1) && changed.has(tail.length-1));
+  assert.equal(changed.size,Math.min(3,tail.length-1));
+}
+
 // Approach may shorten the ID. That permission ends on changing to Tower,
 // even though the pilot just read back the Tower frequency in short form.
 assert.ok(step("initial").atcReply.text.startsWith(callsign.fullSpoken));
 assert.equal(step("inbound").arrivalAtc.setsAbbrev,true);
 assert.ok(step("tower").atcReply.text.startsWith(callsign.fullSpoken));
 assert.equal(step("report").atcReply.setsAbbrev,true);
+// The same pilot can identify by model while ATC uses November. The
+// first abbreviated address is station-specific, including after a handoff.
+for(const guided of [false,true]){
+  const run=controllerDelivery(structuredClone({steps}),callsign,{guided,seed:7});
+  const delivered=id=>run.steps.find(s=>s.id===id);
+  const registration=buildCallsign(callsign.tail,"November");
+  const firstShort=guided?registration.abbrevSpoken:registration.slangSpoken;
+  for(const [id,field,name] of [
+    ["initial","atcReply",registration.fullSpoken],
+    ["boundary","arrivalAtc",firstShort],
+    ["direct","arrivalAtc",registration.slangSpoken],
+    ["inbound","arrivalAtc",registration.abbrevSpoken],
+    ["tower","atcReply",registration.fullSpoken],
+    ["report","atcReply",firstShort],
+    ["call-ground-ramp","atcReply",registration.fullSpoken]
+  ]){
+    const heard=delivered(id)[field].text;
+    assert.equal(heard,name+step(id)[field].text.slice(step(id)[field].text.indexOf(",")),id);
+    assert.equal(delivered(id).hint,step(id).hint,id);
+  }
+  const replay=controllerDelivery(structuredClone(run),callsign,{guided,seed:7});
+  assert.deepEqual(replay,run);
+}
 for(const [id,allowed] of [["initial",false],["bravo",true],["handoff",true],
   ["tower",false],["entry",false],["report",false],["check",true],
   ["land",true],["readback-point-seven",true],["call-ground-ramp",false]]){
@@ -30,6 +81,19 @@ for(const [id,allowed] of [["initial",false],["bravo",true],["handoff",true],
   for(const voice of [false,true]){
     const score=who=>grade(hint.replace(example,who),evalSpec,{voice,abbrevAllowed:allowed});
     assert.equal(score(callsign.fullSpoken).score,100,hint);
+    for(const registration of ["November One Seven Two Sierra Papa","N172SP"]){
+      const full=score(registration);
+      assert.equal(full.score,100,id+" "+registration);
+      assert.ok(full.checklist.some(c=>c.ok && c.label==="Callsign (N172SP)"),id+" "+registration);
+    }
+    if(evalSpec.facility && !allowed){
+      for(const prefix of ["Skyhawk November","November Skyhawk"]){
+        const both=score(prefix+" One Seven Two Sierra Papa");
+        assert.ok(both.passed && both.polishTips.some(t=>t.includes("one prefix")),id);
+      }
+      assert.equal(score("Cherokee November One Seven Two Sierra Papa").passed,false,id);
+      assert.equal(score("November Cherokee One Seven Two Sierra Papa").passed,false,id);
+    }
     for(const who of [callsign.abbrevSpoken,callsign.slangSpoken,"November two Sierra Papa","2SP"]){
       const result=score(who);
       assert.equal(result.passed,true,id+" "+who);
@@ -74,6 +138,17 @@ for(const tail of ["N112M","N288B","N128R","N12121","N2SP","N3A"]){
     assert.ok(verify.initialTraffic[0].label.endsWith(cs.shortChars));
     assert.ok(verify.steps.every(s=>!s.evalSpec?.allowAbbrev));
   }
+}
+
+// "November" in the ID isn't evidence that the pilot heard ATIS November.
+for(const voice of [false,true]){
+  const {evalSpec,hint}=step("initial");
+  const first=hint.replace(callsign.fullSpoken,"November One Seven Two Sierra Papa");
+  const check=text=>grade(text,evalSpec,{voice,abbrevAllowed:false,positionReport:true,
+    weather:{...weather,atisCode:"N",atisWord:"November"}});
+  assert.equal(check(first.replace("information Mike","information November")).score,100);
+  assert.equal(check(first).passed,false);
+  assert.equal(check(first.replace("with information Mike","")).passed,false);
 }
 
 // Runtime tuning state takes precedence over static readback defaults.

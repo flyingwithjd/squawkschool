@@ -200,6 +200,9 @@ export function repairManeuverLinks(text){
 export function repairPilotSpeech(text,airborneCTAF){
   // This also applies to ground calls such as "clear of runway ...".
   text=repairStationName(text);
+  // A Diamond registration can come back as “diameter one seven two”.
+  // Only repair the make immediately after a station, never any digits.
+  text=text.replace(/\b(traffic|tower|ground|approach|departure)(,?\s+)diameter(?=\s+(?:one|two|three|four|five|six|seven|eight|nine|niner|[1-9]\d*)\b)/i,"$1$2diamond");
   // Collapse a partial first syllable followed by the complete word.
   // Do this before the CTAF-only repairs and preserve any negation.
   text=text.replace(/^\s*enter\s+(?=international (?:ground|tower|approach|departure)\b)/i,"")

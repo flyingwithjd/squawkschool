@@ -324,7 +324,8 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
       try {
         const station=role==="tower"?towerStations[el("controller-name").value]:undefined;
         const controllerVoice=station?.name;
-        const text=example(buildCallsign(store.tail,store.type).fullTts);
+        const address=station ? buildCallsign(store.tail,"November") : buildCallsign(store.tail,store.type,"KSQT");
+        const text=example(address.fullTts);
         const transmitter=role==="pilot" ? {model:store.model,call:store.tail} : null;
         if(controllerVoice) towerStatus.textContent=towerHint;
         await audio.speak({text,role,controllerVoice,transmitter,pilotVoice:store.pilotVoice,clean:store.clean,volume:store.radioVolume,speed:store.rate,
