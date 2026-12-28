@@ -92,7 +92,17 @@ try{
             const text=()=>get(".sf-card").textContent;
             const expect=(val,why)=>{if(!val)throw new Error([flow,panel,engine,text(),why].join(" "))};
             chip("learn");chip(panel);if(engine)chip(engine);
+            function scanRamp(){
+              expect(get(".sf-ramp")&&get(".sf-sw").inert,"missing propeller decision");
+              for(const action of ["hold","tail","nose","call"])get('.sf-ramp [data-action="'+action+'"]').click();
+              expect(!get(".sf-ramp")&&!get(".sf-sw").inert,"ramp still blocked");
+              expect(get(".sf-viewport").dataset.view==="all","check did not return to the full panel");
+            }
             function operate(number,ids,learn,prompt){
+              if(!learn&&engine&&ids[0]==="key")scanRamp();
+              if(learn&&(flow==="afterland"&&number===1||flow==="landing"&&prompt.startsWith("Braking"))){
+                expect(ids[0]==="pedals"&&get(".sf-closeup").dataset.item==="pedals","wheel braking must use toe pedals");
+              }
               const stage=get(".sf-operate");
               const stillHere=()=>text().includes("Step "+number+" of ");
               if(!learn||stage.hidden){
@@ -129,12 +139,18 @@ try{
                     expect(!stillHere(),"could not verify flaps up");
                     continue;
                   }
+                  if(learn&&flow==="landing"&&panel==="g"&&kind==="Flaps"){
+                    knob.value=20;
+                    knob.dispatchEvent(new Event("input"));
+                    stage.querySelector(".sf-check").click();
+                    expect(stillHere()&&!get(".sf-setting-error").hidden,"accepted partial flaps before full-flap speed check");
+                  }
                   const v=kind==="Throttle"?(/1\/4/.test(prompt)?2:/1800/.test(prompt)?1800:
-                    /IDLE/.test(prompt)?(part?1000:800):flow==="descent"?1700:flow==="cruise"?2200:2500):
+                    /IDLE/.test(prompt)?(part?1000:800):flow==="descent"?1700:flow==="cruise"?2400:2500):
                     kind==="Mixture"?(/FULL RICH until/.test(prompt)?(part?0:100):/CUTOFF/.test(prompt)?0:flow==="cruise"?70:100):
                     kind==="Ignition"?(flow==="runup"?[1,3,2,3][part]:flow==="secure"?0:4):
                     kind==="Flaps"?(flow==="goaround"?(prompt.includes("20°")?20:prompt.includes("10°")?10:0):
-                      flow==="landing"?20:/RETRACT|UP$/.test(prompt)?0:10):0;
+                      flow==="landing"?(panel==="g"?30:20):/RETRACT|UP$/.test(prompt)?0:10):0;
                   knob.value=v;
                   knob.dispatchEvent(new Event("input"));
                   if(kind==="Ignition"&&v===4){
@@ -155,6 +171,10 @@ try{
                 }
                 stage.querySelector(".sf-check").click();
                 expect(!stillHere()||stage.querySelector(".sf-setting-error").hidden,"correct setting rejected");
+                if(get(".sf-ramp")){
+                  expect(engine&&get(".sf-sw").hidden&&get(".sf-ramp").dataset.ramp==="visitor","missing outside view");
+                  continue;
+                }
                 const offPanel=learn&&(get(".sf-extras .sf-c.on")||flow==="secure"&&get(".sf-c.on[data-id=yoke]"));
                 expect(get(".sf-viewport").dataset.view===(offPanel?"detail":"all"),"check did not show the next area");
               }
@@ -162,6 +182,7 @@ try{
             const answers=[];
             const startLength=(panel==="r"?15:17)-(engine==="warm"?3:0);
             while(!text().includes("Flow learned")){
+              if(get(".sf-ramp"))scanRamp();
               const ids=[...root.querySelectorAll(".sf-c.on")].map(el=>el.dataset.id);
               expect(ids.length&&answers.length<35,"missing target");
               expect(!/NaN|undefined/.test(root.innerText),"bad value");
@@ -181,6 +202,7 @@ try{
               expect(text().includes("Flow learned")||text().includes("Step "+(answers.length+1)+" of "),"did not advance exactly once");
             }
             if(flow==="runup")expect(answers.length===(panel==="r"?19:21),"run-up length");
+            if(flow==="secure")expect(answers.length===(panel==="r"?8:11),"securing length");
             if(engine){
               expect(answers.length===startLength+(flow==="bstart"?(panel==="r"?10:9):0),"start length");
               expect(answers.at(-1).ids.includes("flp"),"missing before-taxi flap check");
@@ -264,7 +286,12 @@ try{
       await tap(deck.locator('[data-v="'+panel+'"]'));
       await tap(deck.locator('[data-v=learn]'));
       await tap(deck.locator(".sf-goal-option"));await check();
-      if(panel==="g"){await deck.locator(".sf-operate input").press("Home");await check()}
+      if(panel==="g"){
+        await step(2,"taxi");
+        await tap(deck.locator(".sf-goal-option"));await check();
+        await step(3,"thr");
+        await deck.locator(".sf-operate input").press("Home");await check();
+      }
       assert.equal(await deck.locator(".sf-c.on[data-id=pitot]").count(),1);
       await deck.locator(".sf-tools select").selectOption("switches");
       await p.waitForFunction(()=>document.querySelector(".sf-panel").viewBox.baseVal.width<1500);

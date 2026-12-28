@@ -82,7 +82,7 @@ function trees(setup){
   return ridges(115,32)+box(0,112,360,12,"#182e36",edge,0)+
     many(14,k=>dot(k*15,109,1.2,ink))+line(0,110,198,110,metal,1.7)+
     many(6,k=>pine(217+k*22,113,2.55+k%4*.42,"#7299a0","#153039"))+
-    trainer(116,86,147,9)+tag(185,24,240,"58 KIAS  ·  75 KIAS",gold)+
+    trainer(116,86,147,9)+tag(185,24,240,"56 KIAS  ·  74 KIAS",gold)+
     caption("Short field","Example speeds");
 }
 

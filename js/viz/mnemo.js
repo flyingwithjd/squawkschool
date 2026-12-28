@@ -204,7 +204,7 @@ export const SETS = {
       "Ask ATC for help on the frequency in use. If you need emergency assistance and can’t make contact, try 121.5 MHz. Report your identity, situation, best position, altitude and fuel remaining.",
       "You are already monitoring approach. Which step means making contact early?"],
     ["C", "Confess",
-      "Say plainly that you are lost. Give your last known position, heading, altitude and fuel.",
+      "Say you’re lost. Tell ATC where and when you were last sure of your position and what heading you’ve flown since. Include altitude and fuel remaining in minutes.",
       "You tell ATC plainly that you are lost and give your last known position. Which C means admitting the problem?"],
     ["C", "Comply",
       "Follow safe instructions. Say “unable” promptly if a heading or altitude would put you in cloud or create another hazard.",
@@ -258,7 +258,7 @@ export const SETS = {
       "A narrow training exception covers flights from Haines, Gustavus or Juneau in Alaska to Whitehorse, Canada, and return over British Columbia. See §61.89(a)(5).",
       "A solo student plans a flight from Arizona into Mexico. Which restriction applies to this route?"],
     ["6", "Fly below the student visibility minimum",
-      "At least 3 statute miles of flight or surface visibility by day and 5 at night. Apply any stricter airspace and endorsement limits.",
+      "At least 3 statute miles by day and 5 at night. Neither flight nor surface visibility can fall below that floor. Apply any stricter airspace and endorsement limits.",
       "A student has 4 statute miles of visibility at night. Which limit alone stops the flight?"],
     ["7", "Fly without visual reference to the surface",
       "Being clear of clouds is insufficient if the flight cannot be made with the surface in sight.",
@@ -396,7 +396,7 @@ export const SETS = {
   ] },
   safety: { name: "SAFETY", what: "Passenger briefing", src: "PHAK Ch 2 · 14 CFR 91.107", items: [
     ["S", "Seat belts, shoulder harness, seat position",
-      "Have each passenger check the seat lock and demonstrate the buckle. Use the installed belt and shoulder harness for movement on the surface, takeoff and landing.",
+      "Before taxi, show each passenger how to fasten and release the seat belt and any shoulder harness. Check the seat lock. Wear the restraints during taxi, takeoff and landing.",
       "What should you demonstrate so a passenger can secure and release a restraint and lock the seat?"],
     ["A", "Air vents and environmental controls",
       "Show how to open and aim the vent. Invite passengers to tell you early if they feel sick, cold or too warm.",
@@ -420,7 +420,7 @@ export const SETS = {
       "Other pilots tease you for waiting out a crosswind and you feel tempted to launch. What is the trap?"],
     ["2", "Mindset",
       "The plan in your head survives a change outside. Say what changed, confirm the new assignment and reset your plan.",
-      "You keep hearing the runway number you expected even after the runway changes. What is the trap?"],
+      "You correctly read back the runway change, then keep lining up for the old runway. Which trap fits?"],
     ["3", "Get-there-itis",
       "You stop comparing options because only the original destination seems to count. Pick a diversion point while the choice is still easy.",
       "A pilot refuses every good diversion because only the original destination will do. Which trap fits?"],
@@ -522,7 +522,8 @@ export function mount(host, opts = {}) {
   const cue = opts.teaching && opts.cue;
   const keys = cue ? [cue[0]] : opts.sets || [opts.set || "imsafe"];
   const draft = opts.draft || {};
-  let {key = keys.includes(opts.focus) ? opts.focus : keys[0], practice = false} = draft;
+  const first=opts.focus || opts.memory?.cue[0];
+  let {key = keys.includes(first) ? first : keys[0], practice = false} = draft;
   // A student can consult the list or switch aids midway through a round.
   // Remember each aid independently for this visit, including option order.
   const sessions = draft.bySet ||= {};
@@ -542,11 +543,17 @@ export function mount(host, opts = {}) {
       hits.forEach(i=>session.open[i]=true);
     }
   }
+  // A quiz can point straight to one or two relevant parts of a checklist.
+  // The full lesson's opening scene may describe an unrelated decision.
+  const focused=opts.embedded && session.open.some(Boolean);
+  if(focused && !("lookup" in session)){
+    session.lookup=session.open.flatMap((shown,i)=>shown?[i]:[]);
+  }
   const F = frame(host, { cls: "capin ctrl-top mnemo" });
   F.root.insertBefore(F.ctrl, F.stage);
   const wrap = h("div", { class: "mn-wrap" });
   F.stage.append(wrap);
-  const brief=opts.brief && openingScene(opts.brief);
+  const brief=!focused && opts.brief && openingScene(opts.brief);
   if (cue || (opts.teaching && brief)) {
     // Keep an illustrated clue beside the decision. A long list of
     // definitions can distract from it and give away the follow-up.
@@ -568,14 +575,24 @@ export function mount(host, opts = {}) {
   function reference(s) {
     // In the course, put the situation in view before the answers. Keep
     // the practice round independent, with only its own question visible.
-    const heading=brief && !opts.teaching ? h("div",{class:"mn-case-start"}) : wrap;
-    if (heading!==wrap) wrap.append(h("div",{class:"mn-case-head"},brief,heading));
+    let picture=brief;
+    if (opts.memory && !session.lookup) {
+      // The course's mnemonic reference has several different decisions
+      // behind one selector. Show the clue for the aid actually in view.
+      const cue=key===opts.memory.cue[0] && !opts.focus ? opts.memory.cue : opts.memory.topics[key]?.cue;
+      if (cue) {
+        picture=h("div");
+        addMemoryScene(picture,key,cue[1]);
+      }
+    }
+    const heading=picture && !opts.teaching ? h("div",{class:"mn-case-start"}) : wrap;
+    if (heading!==wrap) wrap.append(h("div",{class:"mn-case-head"},picture,heading));
     if (keys.length===1 && (isList(s) || s.name.length < 4)) heading.append(eyebrow(s.name));
     if (keys.length === 1 && !isList(s) && s.name.length >= 4) {
       heading.append(h("div", {class:"mn-word", "aria-hidden":"true"}, s.name));
     }
     const match=session.lookup;
-    heading.append(h("p", {class:"mn-ask"}, match?s.what:
+    heading.append(h("p", {class:"mn-ask"}, match || picture ? s.what :
       s.what + (/[.?!]$/.test(s.what) ? " " : ". ") + "Open an item to see why it matters."));
     const ol = h("ol", {class:"mn-list"});
     for (const [index, [letter, item, why]] of s.items.entries()) {
@@ -690,6 +707,7 @@ export function mount(host, opts = {}) {
     }, "btn ghost"));
   }
   function draw() {
+    if (opts.memory) host.dispatchEvent(new CustomEvent("memory-aid",{bubbles:true,detail:key}));
     Object.assign(draft,{key,practice});
     Object.assign(session,{remaining,round,missed,at,retry});
     const s = SETS[key];

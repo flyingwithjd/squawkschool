@@ -1,7 +1,26 @@
 // Lessons use unlit surfaces, wire edges and a few illustrated effects.
 // Keep the same scene, camera, controls and hit tests if the device has no
 // WebGL context. The CPU drawing code is downloaded only on those devices.
-import { WebGLRenderer } from "three";
+import { Color, Vector4, WebGLRenderer } from "three";
+import { h, loadPart } from "../core/util.js?v=ca0d48736e";
+
+const loadSoftware = () => loadPart(import.meta.url,"./line-plot.js?v=ca0d48736e");
+
+// Three rebuilds its GL state after a reset. Restore the background and
+// logical viewport (fractional CSS widths can round differently from the
+// drawing buffer), then request a frame even if the view has gone idle.
+export function repaintOnRestore(renderer, redraw){
+  if(!renderer || renderer.isDiagram)return;
+  const color=renderer.getClearColor(new Color()), alpha=renderer.getClearAlpha();
+  const restore=()=>{
+    renderer.setClearColor(color,alpha);
+    renderer.setViewport(renderer.getViewport(new Vector4()));
+    redraw();
+  };
+  const canvas=renderer.domElement;
+  canvas.addEventListener("webglcontextrestored",restore);
+  return ()=>canvas.removeEventListener("webglcontextrestored",restore);
+}
 
 // WebKit can hit its context limit on a fast trip through a lesson even
 // when every old renderer has already been disposed. Keep one empty, 1px
@@ -66,12 +85,43 @@ export function lessonRenderer(options){
   canvas.dataset.renderer="diagram";
   const info={render:{frame:0,calls:0,triangles:0},memory:{geometries:0,textures:0}};
   let ratio=1,request=1,color=0,alpha=1,dead=false,draw=null,pending;
-  import("./line-plot.js?v=ca0d48736e").then(({plotter})=>{
+  let recovery;
+  // Keep the camera, current controls and newest frame while reconnecting.
+  // The student can retry in place without restarting a partially read page.
+  async function start(){
+    const retry=recovery?.querySelector("button");
+    if(retry){
+      retry.setAttribute("aria-disabled","true");
+      retry.textContent="Retrying…";
+    }
+    let module;
+    try { module=await loadSoftware(); }
+    catch {
+      if(dead)return;
+      if(retry){
+        retry.removeAttribute("aria-disabled");
+        retry.textContent="Retry diagram";
+      }else{
+        const button=h("button",{class:"btn",type:"button"},"Retry diagram");
+        button.onclick=()=>{ if(!dead&&!button.hasAttribute("aria-disabled"))start(); };
+        recovery=h("div",{class:"diagram-recovery"},
+          h("span",{role:"status"},"The drawing couldn’t load."),button);
+        canvas.after(recovery);
+      }
+      return;
+    }
     if(dead)return;
-    draw=plotter(ctx,info);
+    draw=module.plotter(ctx,info);
     if(pending)draw(...pending,color,alpha);
     pending=null;
-  });
+    if(retry && document.activeElement===retry){
+      canvas.tabIndex=-1;
+      canvas.focus({preventScroll:true});
+    }
+    recovery?.remove();
+    recovery=null;
+  }
+  start();
   return {
     domElement:canvas,info,debug:{},isDiagram:true,
     getPixelRatio:()=>ratio,
@@ -91,6 +141,6 @@ export function lessonRenderer(options){
       if(draw)draw(scene,camera,color,alpha);
       else pending=[scene,camera];
     },
-    dispose(){dead=true;draw=null;pending=null;canvas.width=canvas.height=1;}
+    dispose(){dead=true;draw=null;pending=null;recovery?.remove();canvas.width=canvas.height=1;}
   };
 }

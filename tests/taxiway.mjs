@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {diagramTest} from "./viz-driver.mjs";
+import {diagramTest,navigateSchool} from "./viz-driver.mjs";
 import {stopPlan} from "../js/viz/lahso.js";
 for(let distance=1200;distance<=4000;distance+=100){
   for(const long of [true,false]){
@@ -8,7 +8,7 @@ for(let distance=1200;distance<=4000;distance+=100){
     assert.equal(remaining+stop,2800);
   }
 }
-await diagramTest(async({open,press,fit})=>{
+await diagramTest(async({open,press,fit,p})=>{
   const tap=(root,key)=>press(root.locator('button[data-v="'+key+'"]'));
   const hold=await open("ap3/hold","figure.hm");
   for(const [k,angle] of [["out",0],["exit",180]]){
@@ -16,6 +16,12 @@ await diagramTest(async({open,press,fit})=>{
     await fit(hold);
     const p=await hold.locator(".taxi-plane").getAttribute("transform");
     assert.match(p,new RegExp("rotate\\("+angle+"\\)"));
+    const sign=hold.locator(".hold-sign");
+    assert.equal(await sign.isVisible(),true);
+    if(k==="exit"){
+      assert.equal(await sign.locator("text").count(),0);
+      assert.equal(await sign.locator("path").count(),10,"Two solid stripes and two rows of four dashes");
+    }else assert.deepEqual(await sign.locator("text").allTextContents(),["A","9–27"]);
     const tip=hold.locator(".taxi-tip");
     assert.equal(await tip.getAttribute("cy"),k==="exit"?"29":"-29");
     const station=Number(p.split(" ")[1].split(")")[0])-31;
@@ -29,6 +35,7 @@ await diagramTest(async({open,press,fit})=>{
     assert.equal(await hold.locator(".taxi-tip").getAttribute("visibility"),"hidden");
     assert.equal(await hold.locator(".viz-heading .plan-reset").isVisible(),true);
   }
+  assert.deepEqual(await hold.locator(".hold-sign text").allTextContents(),["A","9–27"]);
   const edges=await open("ap3/twy","figure.hm");
   assert.equal(await edges.locator("button[data-v=edged]").getAttribute("aria-pressed"),"true");
   for(const k of ["edged","edge","enh","center","sps","twy"]){
@@ -43,18 +50,66 @@ await diagramTest(async({open,press,fit})=>{
   assert.equal(await edges.locator("g.tap[tabindex='0']").count(),10);
   await fit(edges);
   const chart=await open("ap3/hs","figure.hot-spots");
-  for(const [k,rx] of [["ellipse",/converge/],["cylinder",/36R/],["circle",/crossing|crosses/]]){
+  const picture=chart.locator("svg.full");
+  const view=chart.getByRole("group",{name:"Compare the taxi diagram and arrival alert"});
+  const strips=chart.locator('.chips[aria-label="Inspect a runway on approach"]');
+  for(const [k,rx] of [["ellipse",/converge/],["circle",/crossing|crosses/]]){
     await tap(chart,k);
+    assert.equal(await strips.isVisible(),false);
+    assert.equal(await picture.locator("[data-spot]").count(),2);
+    assert.equal(await picture.locator("[data-spot=circle] circle,[data-spot=ellipse] ellipse").count(),2);
+    assert.doesNotMatch(await picture.getAttribute("aria-label"),/cylinder|HS 3/i);
     assert.match(await chart.locator(".explain").textContent(),rx);
     await fit(chart);
   }
-  for(const k of ["ellipse","cylinder","circle"]){
+  for(const k of ["ellipse","circle"]){
     const marker=chart.locator('[data-spot="'+k+'"] text');
     await marker.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
     await press(marker);
-    assert.equal(await chart.locator('button[aria-pressed=true]').getAttribute("data-v"),k);
-    assert.match(await chart.locator("svg.full").getAttribute("aria-label"),k==="cylinder"?/from the south/:k==="circle"?/westbound/:/same junction/);
+    assert.equal(await view.locator('button[aria-pressed=true]').getAttribute("data-v"),k);
+    assert.match(await picture.getAttribute("aria-label"),k==="circle"?/westbound/:/same junction/);
   }
+  // Misalignment gets its own approach view. Keep the two 360° cues
+  // visible when the chosen strip's number and letter are magnified.
+  await tap(chart,"arrival");
+  assert.equal(await strips.isVisible(),true);
+  assert.equal(await picture.locator("[data-spot]").count(),0);
+  assert.match(await picture.getAttribute("aria-label"),/Arrival Alert Notice.*from the south.*36R.*360°/);
+  const faces=picture.locator("[data-strip] text");
+  assert.deepEqual(await faces.allTextContents(),["360°","360°"]);
+  assert.deepEqual(await picture.evaluate(svg=>{
+    const hit=x=>{
+      const point=new DOMPoint(x,170).matrixTransform(svg.getScreenCTM());
+      return document.elementFromPoint(point.x,point.y)?.closest("[data-strip]")?.dataset.strip||null;
+    };
+    return [hit(94),hit(180),hit(266)];
+  }),["left",null,"right"],"Only the runway targets should react to a tap.");
+  await fit(chart);
+  for(const [k,rx] of [["left",/36L.*Wrong runway/],["right",/36R.*Assigned runway/]]){
+    const marker=picture.locator('[data-strip="'+k+'"] text');
+    await marker.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+    await press(marker);
+    assert.equal(await strips.locator("button[aria-pressed=true]").getAttribute("data-v"),k);
+    assert.match(await chart.locator(".explain").textContent(),rx);
+    assert.match(await picture.getAttribute("aria-label"),rx);
+    assert.deepEqual(await faces.allTextContents(),["36L · 360°","36R · 360°"]);
+    assert.equal(await picture.locator('[data-strip="'+k+'"] path[fill-rule=evenodd]').count(),1);
+    await fit(chart);
+  }
+  await strips.locator("button[data-v=both]").press("Enter");
+  assert.deepEqual(await faces.allTextContents(),["360°","360°"]);
+  await strips.locator("button[data-v=left]").press("Space");
+  assert.match(await chart.locator(".explain").textContent(),/36L.*go around/);
+  await navigateSchool(p,"/lesson/ap3/hold");
+  await hold.waitFor();
+  await p.goBack();
+  await chart.waitFor();
+  assert.equal(await view.locator("button[aria-pressed=true]").getAttribute("data-v"),"arrival");
+  assert.equal(await strips.locator("button[aria-pressed=true]").getAttribute("data-v"),"left");
+  await tap(chart,"circle");
+  assert.equal(await strips.isVisible(),false);
+  assert.equal(await picture.locator("[data-strip]").count(),0);
+  await fit(chart);
   const land=await open("ap3/lahso","figure.lahso");
   const range=land.locator("input[type=range]");
   await range.fill("2500");

@@ -9,7 +9,9 @@ import prompts, { cues } from "../data/teaching-index.js";
 const generated={},pages={};
 await buildIndex(pages,generated);
 assert.deepEqual(cues,await buildCues(pages),"regenerate the practice search terms");
-for (const terms of Object.values(cues).flat()){
+for (const cue of Object.values(cues).flat()){
+  const [size,terms]=cue.split("|");
+  assert.ok(Number.isInteger(Number(size))&&Number(size)>0);
   assert.match(terms,/^[a-z0-9]+( [a-z0-9]+){1,3}$/);
   assert.equal(terms,terms.split(" ").sort().join(" "));
 }

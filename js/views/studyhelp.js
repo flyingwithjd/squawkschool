@@ -19,11 +19,11 @@ export function studyInfo(scope = "course", counts) {
 const scopes = {
   lesson: "The total includes questions on unread pages too.",
   stage: "This measures the entire stage, including optional questions. Your lesson count only shows what you’ve read. Each question earns credit in just one stage.",
-  studied: "Once you answer a question or read a whole unit, its practice set counts here. Some topics return in a later stage. Each question counts in one stage only. Early attempts still count."
+  studied: "Once you answer a question or read a whole unit, its practice set counts here. Some topics return in a later stage. Each question counts in one stage only. An early repeat can’t increase readiness."
 };
 
-export const readinessRule = `Readiness counts the share of questions you last answered correctly with <strong>Certain</strong> confidence and no open blind spot. Other correct answers still earn quiz points. Use <strong>Certain</strong> when you could explain why, even with the answer choices covered.`;
-export const blindRule = `Any miss opens a blind spot. Retry after <strong>${MISS_DELAY / HOUR} hours</strong>. Answer correctly and choose <strong>Certain</strong> on <strong>${BLIND_CLEAR.other} scheduled reviews in a row</strong> to clear it. A miss marked Certain takes <strong>${BLIND_CLEAR.sure} in a row</strong>.`;
+export const readinessRule = `Readiness is the share of questions you’ve answered correctly with <strong>Certain</strong> confidence on your first try or a scheduled review. A miss or a lower rating removes credit. A blind spot must clear before that question counts again. All correct answers earn quiz points. Choose <strong>Certain</strong> when you can explain why with the choices covered.`;
+export const blindRule = `Any miss opens a blind spot. Retry after <strong>${MISS_DELAY / HOUR} hours</strong>. If the question came from an unfinished reading, choose <strong>Finish page</strong> there first. Answer correctly and choose <strong>Certain</strong> on <strong>${BLIND_CLEAR.other} scheduled reviews in a row</strong> to clear it. A miss marked Certain takes <strong>${BLIND_CLEAR.sure} in a row</strong>.`;
 
 export const labRule = "Skill checks keep a separate record. Try again in a day after a miss or using help. Solve one on your own, then try a different case a week later to confirm it. Trips also return after a week with new numbers and a different chart.";
 function explanation({ studyInfo: scope, known, total, shared, streak, target }) {
@@ -31,7 +31,7 @@ function explanation({ studyInfo: scope, known, total, shared, streak, target })
   const sharedNote = Number(shared) > 0
     ? ` For stage progress, ${shared === "1" ? "1 shared question counts under another unit" : `${shared} shared questions count under other units`}.` : "";
   const score = Number(total) > 0
-    ? `<div class="study-score"><strong>${pct(known / total)}</strong> ${known} of ${total} correct and certain</div>` : "";
+    ? `<div class="study-score"><strong>${pct(known / total)}</strong> Readiness credit · ${known} of ${total}</div>` : "";
   const progress = target
     ? `<div class="study-score"><strong>${streak} / ${target}</strong> in a row toward clearing this blind spot</div>` : "";
   const readySection = `<section>${blind ? "<h3>How readiness works</h3>" : ""}<p>${readinessRule}</p></section>`;
@@ -40,6 +40,20 @@ function explanation({ studyInfo: scope, known, total, shared, streak, target })
   const lab = '<section><h3>Flight Lab</h3><p>'+labRule+'</p></section>';
   return blind ? progress + blindSection + readySection + (target ? '' : lab)
     : score + (scopes[scope] ? `<p>${scopes[scope]}${sharedNote}</p>` : "") + readySection + blindSection + (scope === 'review' ? lab : '');
+}
+
+// An open disclosure can grow entirely below the fold. Move only its
+// dialog, keeping the summary within reach and the page behind it still.
+export function revealStudyPanel(panel) {
+  const dialog=panel.closest("dialog.study-help[open]");
+  if (!panel.open || !dialog?.isConnected) return;
+  const top=dialog.querySelector(".study-head").getBoundingClientRect().bottom;
+  const bottom=dialog.getBoundingClientRect().bottom;
+  const rect=panel.getBoundingClientRect();
+  // A slow diagram may finish loading after the student has scrolled away.
+  if (rect.top<top || rect.top>=bottom) return;
+  const distance=Math.min(rect.top-top-4, rect.bottom-bottom+12);
+  if (distance>0) dialog.scrollTop+=distance;
 }
 
 export function openStudyDialog(main, trigger, title, body) {
@@ -60,7 +74,12 @@ export function openStudyDialog(main, trigger, title, body) {
   return dialog;
 }
 
-export function initStudyHelp(main) {
+// Every progress button comes from this module. Delegate once for this
+// document so a newly added view gets help without a route-specific list.
+const host = typeof document !== "undefined" && document.getElementById("main");
+if (host && !host.dataset.helpBound) initStudyHelp(host);
+function initStudyHelp(main) {
+  main.dataset.helpBound = "1";
   main.addEventListener("click", event => {
     const trigger = event.target.closest(".study-info");
     if (!trigger) return;

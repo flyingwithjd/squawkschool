@@ -3,6 +3,12 @@ import { ORDER } from "../data/catalog.js";
 import { LESSON_INFO } from "../data/references.js";
 import { questionsFor } from "../data/related/index.js";
 import { diagramTest } from "./viz-driver.mjs";
+import { CASES } from "../data/worked.js";
+import { coursePaths } from "../tools/course-paths.mjs";
+
+// Related examples live in the lesson. There is no separate concept map
+// or static fallback for that retired path on the current host.
+assert.deepEqual([...(await coursePaths())].filter(url=>url.startsWith("/concepts")),[]);
 
 const sections = new Map();
 for (const id of ORDER) {
@@ -20,7 +26,9 @@ for (const key of sections.keys()) {
     const panel = [].concat(sections.get(target)?.viz)[pane-1];
     assert.ok(panel?.type && panel.type !== "scenario" && Number.isInteger(pane), key+" → "+target+"/"+pane);
     assert.ok(question.endsWith("?") && answer.trim().length && !questions.has(question), key+" "+question);
-    assert.ok(!initial || typeof initial==="object", key);
+    if(panel.type==="worked" && initial!=null){
+      assert.ok(Number.isInteger(initial) && CASES[panel.opts.example]?.states[initial], key+" starting illustration");
+    }else assert.ok(!initial || typeof initial==="object", key);
     targets.add(target+"/"+pane);
     questions.add(question);
   }
@@ -73,7 +81,14 @@ await diagramTest(async ({p,open,press,fit,width})=>{
     if(index===1) {
       assert.equal(await drawing.locator("input[type=range]").first().inputValue(),"-2");
     }
-    if(index===2) assert.equal(await drawing.locator('[data-v="gust"]').getAttribute("aria-pressed"),"true");
+    if(index===2) {
+      assert.equal(await drawing.locator('[data-v="gust"]').getAttribute("aria-pressed"),"true");
+      const limit=drawing.locator("svg text").filter({hasText:"+3.8 g"});
+      await limit.waitFor();
+      const text=await limit.boundingBox();
+      const dot=await drawing.locator('svg circle[r="10"]').boundingBox();
+      assert.ok(text.x+text.width<dot.x || text.y+text.height<dot.y,"4.2 g point must leave the +3.8 g label readable");
+    }
     if(index===0) await p.keyboard.press("Escape");
     else await press(dialog.locator(index===1?".related-actions button":".study-head button"));
     await dialog.waitFor({state:"detached"});
@@ -134,6 +149,56 @@ await diagramTest(async ({p,open,press,fit,width})=>{
   await press(dialog.locator(".related-actions button"));
   await dialog.waitFor({state:"detached"});
 
+  await press(bag.locator("button").nth(1));
+  const graph=dialog.locator('[data-viz="loadgraph"]');
+  const trace=graph.locator(".wb-trace > p").first();
+  const front="100 lb × 37 in ÷ 1,000 = 3.7";
+  assert.equal(await trace.innerText(),front);
+  await press(graph.locator('button[data-v="bagA"]'));
+  assert.equal(await trace.innerText(),"100 lb × 95 in ÷ 1,000 = 9.5");
+  await press(graph.getByRole("button",{name:"Full rear row"}));
+  await press(graph.getByRole("button",{name:"Reset",exact:true}));
+  assert.equal(await trace.innerText(),front);
+  assert.equal(await graph.locator('button[data-v="load"]').getAttribute("aria-pressed"),"true");
+  await press(dialog.locator(".related-actions button"));
+  await dialog.waitFor({state:"detached"});
+
+  for(const [page,index] of [["gl10/classes",0],["gl14/fp",0]]){
+    const questions=await open(page,'[data-reading-page="'+page+'"] .related-questions');
+    await press(questions.locator("button").nth(index));
+    const radar=dialog.locator('[data-viz="surveillance"]');
+    assert.equal(await radar.getByRole("button",{name:"Mode A/C"}).getAttribute("aria-pressed"),"true");
+    await press(radar.getByRole("button",{name:"Primary"}));
+    assert.match(await radar.locator("svg[role=img]").textContent(),/Range & bearing/);
+    await press(dialog.locator(".related-actions button"));
+    await dialog.waitFor({state:"detached"});
+  }
+
+  const airframe=await open("gl1/parts",'[data-reading-page="gl1/parts"] .related-questions');
+  await press(airframe.locator("button").first());
+  const semi=dialog.getByRole("button",{name:"Semimonocoque",exact:true});
+  await semi.waitFor();
+  assert.ok(await semi.evaluate(b=>{
+    const r=document.createRange();
+    r.selectNodeContents(b);
+    const rect=r.getBoundingClientRect(), bounds=b.getBoundingClientRect();
+    return rect.left>=bounds.left+3 && rect.right<=bounds.right-3;
+  }),"Semimonocoque fits its button even in the narrower dialog at "+width);
+  await p.keyboard.press("Escape");
+  await dialog.waitFor({state:"detached"});
+
+  const night=await open("gl15/vision",'[data-reading-page="gl15/vision"] .related-questions');
+  await press(night.locator("button").first());
+  const oxygen=dialog.getByRole("slider",{name:"Cabin pressure altitude"});
+  assert.equal(await oxygen.inputValue(),"5000");
+  await oxygen.fill("9000");
+  await p.keyboard.press("Escape");
+  await dialog.waitFor({state:"detached"});
+  await press(night.locator("button").first());
+  assert.equal(await oxygen.inputValue(),"5000","The lesson example keeps its own starting altitude");
+  await p.keyboard.press("Escape");
+  await dialog.waitFor({state:"detached"});
+
   const certs = await open("gl1/certs",'[data-reading-page="gl1/certs"] .related-questions');
   await press(certs.locator("button").first());
   const clock = dialog.locator(".currency");
@@ -150,8 +215,7 @@ await diagramTest(async ({p,open,press,fit,width})=>{
   await dialog.waitFor({state:"detached"});
 
   const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
-  await p.goto(base+"/concepts/aoa");
-  await p.waitForURL("**/course/");
+  await p.goto(base+"/course/");
   await p.locator(".course-hero").waitFor();
   assert.equal(await p.locator('a[href^="/concepts"]').count(),0);
   // ALL_QUESTIONS=1 exercises every pair of mounted illustrations. A
@@ -161,13 +225,15 @@ await diagramTest(async ({p,open,press,fit,width})=>{
       const items = await questionsFor(key);
       const related = await open(key, '[data-reading-page="'+key+'"] .related-questions');
       const main = p.locator(".study-flow .page-visual [data-viz]").first();
-      const first = sections.get(key).viz ? await main.locator(":scope > *").first().elementHandle() : null;
+      // The checklist replaces its own temporary status node on first load.
+      // Track the mounted illustration through each dialog, not the status node.
+      const first = sections.get(key).viz ? await main.locator(":scope > :first-child:not(.cl-loading)").elementHandle() : null;
       const options = related.locator("button");
       assert.equal(await options.count(),items.length,key);
       for(const [i,[target,,,pane=1]] of items.entries()){
         await options.nth(i).evaluate(button=>button.click());
         const type = [].concat(sections.get(target).viz)[pane-1].type;
-        await dialog.locator(`.page-visual:not([aria-busy]) [data-viz="${type}"] > :first-child`).first().waitFor({state:"attached"});
+        await dialog.locator(`.page-visual:not([aria-busy]) [data-viz="${type}"] > :first-child:not(.cl-loading)`).first().waitFor({state:"attached"});
         const issues = await dialog.evaluate(el=>{
           const issues = [];
           if (el.querySelector('a[href^="/"], .gl')) issues.push("preview leaves the lesson");

@@ -1,3 +1,5 @@
+import { mathPractice } from "./math-practice.js?v=ca0d48736e";
+import { mathByPage } from "../../data/math-index.js?v=ca0d48736e";
 import { illustrationCheck } from "../../data/illustration-checks.js?v=ca0d48736e";
 import { pageTools, icon, followInspection } from "./study-tools.js?v=ca0d48736e";
 import { h } from "../core/util.js?v=ca0d48736e";
@@ -22,6 +24,7 @@ const topics = {
   "gl1/papers": {certs:"Which documents travel", registration:"Check the registration", airworthy:"What do the maintenance logs show?"},
   "gl1/cert": {stu:"Student pilot certificate.", solo:"Pre-solo knowledge test", know:"The milestones", ppl:"Private pilot certificate."},
   "gl2/airframe": {"nose-gear":"How the 172S steers"},
+  "gl2/icing": {frost:"Why does even a little"},
   "gl2/elec": {altfail:"Tracing a charging failure", reserve:"Which instruments can you still use?", lowrpm:"Read the sign"},
   "gl2/oilcool": {climb:"Cooling air and exhaust", cooler:"Cooling air and exhaust", lowoil:"Oil limits and servicing", static:"Reading the panel"},
   "gl2/other": {turbines:"Following power through a turbine"},
@@ -55,7 +58,7 @@ const topics = {
   "ap5/rwy": {worked:"Red lights ahead.",lights:"Find the threshold."},
   "ap2/elem": {rwymarks:"two broad","final-view":"Steady aim."},
   "gl4/see": {bearing:"Steady bearing", "clear-turn":"Clear the turn."},
-  "fl2/att": {controls:"Set the attitude", "sight-picture":"Bring the view inside"},
+  "fl2/att": {controls:"Set the attitude", "sight-picture":"Bring the view inside", "trim-pressure":"Hold the picture."},
   "gl3/atmo": {lapse:"Pressure drops about 1 inHg",densalt:"Density altitude"},
   "gl11/maint": {experiment:"Record what was done",maintenance:"Who can sign it off?"},
   "gl11/ntsb": {worked:"Who calls, and when?", "hangar-damage":"What did the wing hit?"},
@@ -72,7 +75,20 @@ const topics = {
   "gl14/charts": {sectional:"Start with scale.", "sectional-find":"Try Coeur d’Alene."},
   "gl14/latlong": {"earth-grid":"Trace a parallel.", latlong:"Check the UTC date."},
   "gl14/wind": {windtri:"How can you point", mnemo:"The chain"},
-  "gl14/plan": {navlog:"Plan the next sighting.", experiment:"Recheck the fuel."},
+  "gl8/brief": {worked:"You plan to leave home", "briefing-time":"Outlook briefing"},
+  "gl8/adv": {worked:"Plan for the hazard between snapshots","storm-time":"Read the expiration."},
+  "gl15/def": {"nightclock":"Passenger currency","night-distance":"Check both distances."},
+  "gl10/classes": {"worked":"Your VFR route leads straight","charlie-calls":"What if you start inside Charlie or Delta?","tower-final":"clearance to land is a separate step."},
+  "gl4/incursion": {"worked":"On the way out,","taxi-change":"What if Ground changes the plan?"},
+  "fl1/taxi": {"worked":"The route changes.","taxi-corner":"Which edge meets the wind?"},
+  "fl1/run": {"worked":"Tower switches runways.","runup-limits":"Check two limits."},
+  "gl5/runway": {"worked":"Upslope","wind-axis":"Wind along and across the runway"},
+  "gl5/perf": {"perf":"Keep track of the starting point","landing-length":"How much runway can you count on?"},
+  "gl18/how": {"worked":"The notice says MIRL U/S","diversion-budget":"Before you commit"},
+  "em2/chg": {"worked":"At idle on the ground","bus-feed":"Why does the switch order matter?"},
+  "vs1/marked": {"vspeeds":"White ends at 85 KIAS","stall-arc":"In a coordinated level turn"},
+  "wx2/pat": {"groundref":"On the practice rectangle","final-turn":"Carry that picture into the pattern."},
+  "gl14/plan": {navlog:"Plan the next sighting.", experiment:"Recheck the fuel.", "leg-wind":"What if you turn?"},
   "gl14/vor": {vor:"Read the course.", experiment:"Where are you?", "bearing-card":"Reading a pointer."},
   "gl14/gps": {worked:"A perfect signal to the wrong place.", experiment:"Two screens agree.", dme:"DME measures"},
   "gl14/lost": {mnemo:"Use the 5 Cs", chartread:"Revising the route in flight",worked:"Intercepted by military aircraft"},
@@ -158,7 +174,7 @@ function followReading(flow, passages, onScroll) {
 
 // The lesson itself always has one scroll position. Index jumps and
 // definition lookups never leave the page or remount the illustration.
-export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reasons=[]}) {
+export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reasons=[],memory}) {
   const heading = sec.querySelector("h2");
   const illustration = sec.querySelector(".page-visual");
   const intro = h("div", {class:"study-intro"}, heading);
@@ -256,6 +272,8 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     const minutes = Math.ceil(reading.textContent.trim().split(/\s+/).length / 210);
     reading.prepend(label("book",minutes > 1 ? "Read · " + minutes + " min" : "Read"));
     activity.addEventListener("lesson-read",()=>jump(reading));
+    const shortcuts=mathByPage.get(key);
+    if(shortcuts)reading.append(mathPractice(shortcuts,false,null,key));
     flow.append(reading);
   }
   sec.prepend(flow);
@@ -352,7 +370,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     const subject=h("span",{class:"check-subject"});
     const question=h("p",{});
     const choices=illustration?.querySelectorAll(".switch-lesson-view button");
-    ask = h("aside",{class:"study-ask","aria-label":"Check yourself"},
+    ask = h("div",{class:"study-ask",role:"group","aria-label":"Check yourself"},
       h("div",{}, title,subject,question));
     const links=h("div",{class:"study-links"});
     const findButton=h("button",{type:"button"},"Find in text");
@@ -421,6 +439,21 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     sync();
     illustration?.addEventListener("lesson-pane",sync);
     if(illustration)followInspection(illustration,reasons,questions,sync);
+    if(memory && illustration){
+      const tip=activity.querySelector(".task-tip");
+      let current=reason.cue[0];
+      illustration.addEventListener("memory-aid",event=>{
+        const id=event.detail;
+        if(id===current || !Object.hasOwn(memory.topics,id))return;
+        current=id;
+        // Preserve the original letter lookup or page prompt on return.
+        const topic=id===reason.cue[0] ? reason : {...memory.topics[id],focus:id};
+        reasons[0]=topic;
+        questions[0].textContent=topic.question;
+        if(tip)tip.textContent=topic.task || actions[0];
+        sync();
+      });
+    }
   }
 
   // These are landmarks on the current page. Keep the actions in the same

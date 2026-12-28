@@ -1,39 +1,39 @@
 export default {
   sections: [
     { id: "reg", label: "Regulatory · 14 CFR 91", title: "Regulatory mnemonics",
-      body: `<p><strong>The landing light failed.</strong> To decide what to do, start with the kind of flight. Under §91.205(c)(4), a night operation for hire needs one working electric landing light. For a private night trip, also check the airplane’s approved documents, applicable directives and the inoperative-equipment rules. Would you choose to fly to a dark runway with a failed light even if permitted?</p>
-<p>Work backward from <strong>the question you have</strong> to the right list. Before relying on the answer, check the underlying rule and aircraft documents.</p>
+      body: `<p><strong>The landing light failed.</strong> To decide what to do, start with the kind of flight. Under §91.205(c)(4), a night operation for hire needs one working electric landing light. For a personal night trip, check the airplane’s approved documents, applicable directives and §91.213 before you decide. A placard alone won’t clear the airplane for flight. Even if you can legally go, how would you spot a deer on a dim runway?</p>
+<p>Pick the list that answers <strong>your question</strong>. Use it to find what to check in the rule or handbook.</p>
 <ul><li><strong>What has to work?</strong> Start with [[ATOMATOFLAMES]] for day VFR and add [[FLAPS|Night VFR equipment]] at night. Some items depend on the design. A fixed-gear Skyhawk has no gear position indicator to check.</li>
 <li><strong>Who carries what?</strong> Use [[ARROW]] for the airplane. Check the pilot’s certificate, acceptable photo ID and applicable medical qualifications separately.</li>
 <li><strong>What’s due?</strong> Use [[AV1ATE]] to find records. If you rent a trainer to fly solo, the rental alone doesn’t trigger the 100-hour rule. If the school provides both the airplane and paid instruction, check the time in service.</li>
 <li><strong>What’s changed?</strong> [[NWKRAFT]] helps you prepare. A closure notice can change a runway choice even when all the numbers in your performance calculation are right.</li></ul>
 <p><span class="src">14 CFR 61.3, 61.23, 91.103, 91.171, 91.203, 91.205, 91.207, 91.213, 91.409, 91.411, 91.413 · AIM 5-1-3</span></p>`,
       viz: { type: "mnemo", opts: { sets: ["atomato", "flaps", "arrow", "pilotdocs", "av1ate", "nwkraft"] } },
-      kdr: { k: "Equipment, documents and inspections.", d: "Explain each item.", r: "Rote recall without understanding.", codes: ["PA.I.B.K3", "PA.I.B.K1a", "PA.I.B.K1b"] } },
+      kdr: { k: "For night VFR, FLAPS flags the landing light. Check whether the flight is for hire and what the airplane requires.", d: "Which aircraft documents could still require a working landing light on a personal night flight?", r: "Without an approved minimum equipment list, a placard alone won’t satisfy §91.213(d).", codes: ["PA.I.B.K3", "PA.I.B.K1a", "PA.I.B.K1b"] } },
     { id: "adm", label: "ADM · PHAK Ch 2", title: "ADM mnemonics",
-      body: `<p><strong>Your passenger needs to be home by six. The ceiling keeps dropping.</strong> What would you decide if nobody were waiting? A memory aid earns its place when it gets you to ask a question you might have missed.</p>
-<p>Start with [[IMSAFE]] if you’re checking your own fitness. Use [[PAVE]] to see how the pressure fits with the other hazards. Your passenger’s deadline and the falling ceiling need different responses.</p>
-<p><strong>Need a decision?</strong> Use [[3P]]. Spot hazards with PAVE, weigh consequences and options with [[CARE]], then use [[TEAM]] to act. Or try [[DECIDE]] to work from the first sign of change through checking the result. Try another route while you have time, then check weather and arrival fuel again. <span class="src">PHAK 2</span></p>
+      body: `<p><strong>Your passenger needs to be home by six. The ceiling keeps dropping.</strong> Would you still go if someone could pick them up here? Arranging a ride can take the deadline out of your decision. You still have to deal with the weather.</p>
+<p>Start with [[IMSAFE]] if you’re checking your own fitness. Use [[PAVE]] for the whole flight. The falling ceiling belongs under environment. The deadline is external pressure.</p>
+<p><strong>Need a decision?</strong> Use [[3P]]. Spot hazards with PAVE, weigh consequences and options with [[CARE]], then use [[TEAM]] to act. Or try [[DECIDE]] to work from the first sign of change through checking the result. Before committing to another route, check terrain, weather and arrival fuel. After the turn, check that the weather and fuel are working out as planned. <span class="src">PHAK 2</span></p>
 <p><strong>Need to act now?</strong> Keep control. After power loss, [[ABCDE]] can help you remember to establish the glide, choose a reachable site and use the emergency procedure. Follow your airplane’s checklist and training. Declare distress as soon as workload permits, even if you haven’t finished the checklist. Keep protecting the landing option. <span class="src">C172S POH 3 · AFH 18 · AIM 6-3</span></p>`,
       viz: { type: "mnemo", opts: { sets: ["imsafe", "pave", "p3", "care", "team", "decide", "attitudes", "anc", "abcde"] } },
-      kdr: { k: "ADM and risk management.", d: "Use the tools in a scenario.", r: "Hazardous attitudes.", codes: ["PA.I.H.K4", "PA.I.H.R2", "PA.IX.B.K1"] } },
+      kdr: { k: "Use IMSAFE for your fitness and PAVE to check the risks across the whole flight.", d: "Your passenger arranges a ride home while the ceiling keeps falling. Which PAVE risk changed and which remains?", r: "A clear destination can hide a blocked route. Check the ceiling against the terrain along the way.", codes: ["PA.I.H.K4", "PA.I.H.R2", "PA.IX.B.K1"] } },
     { id: "chk", label: "Flight checks · AFH 2, 9", title: "Before takeoff and before landing",
       body: `<p><strong>Someone interrupts your before-takeoff check.</strong> You remember saying “controls.” Did you actually see both ailerons move the right way? Go back to a known point on the written checklist. Restart the section if you’re unsure. Look for the result of each action.</p>
-<p><strong>During run-up</strong>, use [[CIGARS]] as a cross-check. Turn the yoke left in a 172S and look for the left aileron up and right one down. Full movement in the wrong direction would still be a reason to stop. Match each reminder to the checklist in the airplane. <span class="src">AFH 2 · C172S POH 4</span></p>
-<p><strong>At the runway</strong>, try [[lights, camera, action|Lights camera action]]. Camera means verify the transponder code and altitude reporting. Normally, altitude reporting should already be active during taxi. Check for traffic and any required clearance. “Line up and wait” still means wait. <span class="src">AIM 4-1-20 · AIM 4-3</span></p>
-<p><strong>Before landing</strong>, adapt [[GUMPS]] to the airplane. Fixed gear? Say so. In a retractable, check the down-and-locked indications specified for that airplane. Finish checks while you still have time to fly and look outside. Different instructors use different words. The airplane’s procedures take precedence. <span class="src">AFH 9 · C172S POH 4</span></p>`,
+<p><strong>During run-up</strong>, use [[CIGARS]] as a cross-check. Turn the yoke left in a 172S and look for the left aileron up and right one down. If either moves the wrong way, stop and get it corrected before flight. Match each reminder to the checklist in the airplane. <span class="src">AFH 2 · C172S POH 4</span></p>
+<p><strong>At the runway</strong>, try [[lights, camera, action|Lights camera action]]. “Camera” means check the transponder code and altitude reporting. Normally, altitude reporting should already be active during taxi. Look for traffic and check your clearance at a towered airport. “Line up and wait” lets you enter the assigned runway and line up. Wait for takeoff clearance. <span class="src">AIM 4-1-20 · AIM 4-3</span></p>
+<p><strong>Before landing</strong>, adapt [[GUMPS]] to the airplane. Fixed gear? Say so. In a retractable, check the down-and-locked indications specified for that airplane. In a normal pattern, aim to finish the airplane’s before-landing checklist on downwind. You’ll have more attention for traffic and airspeed in the turns to base and final. <span class="src">AFH 9 · C172S POH 4</span></p>`,
       viz: { type: "mnemo", opts: { sets: ["cigars", "lca", "gumps"] } },
-      kdr: { k: "Before-takeoff and before-landing checks.", d: "Use the aircraft checklist and verify actual settings.", r: "Skipping a check when you're rushed.", codes: ["PA.II.F.S3", "PA.IV.B.S1"] } },
+      kdr: { k: "After an interruption, return to the written checklist. Restart the section if you’re unsure where you stopped.", d: "Picture a parked Skyhawk with the yoke turned left. Which aileron should rise and which should drop?", r: "Smooth movement can hide reversed controls. Stop the departure if either aileron moves the wrong way.", codes: ["PA.II.F.S3", "PA.IV.B.S1"] } },
     { id: "nav", label: "Navigation · PHAK 16", title: "Finding your position and steering a heading",
-      body: `<p><strong>You expected to cross a river. Instead, you see a town you can’t name.</strong> Keep flying, stay in safe conditions and ask for help early. Use the [[5 Cs|Five Cs]] as prompts. If cloud or airspace rules out a climb, call from where you are.</p>
-<p>On your current ATC frequency you might say, “Skyhawk One Two Three Alpha Bravo, position uncertain, three thousand five hundred, last over Maple Lake ten minutes ago, request assistance.” Give other details such as heading and fuel remaining when able. Tell ATC promptly if a suggested heading or altitude would be unsafe. <span class="src">PHAK 16 · AIM 6-2 · AIM 6-3</span></p>
+      body: `<p><strong>You expected to cross a river. Instead, you see a town you can’t name.</strong> Keep control, stay clear of terrain and clouds and ask for help early. Use the [[5 Cs|Five Cs]] as prompts. If clouds or airspace rule out a climb, call from where you are.</p>
+<p>On your current ATC frequency you might say, “Approach, Skyhawk One Two Three Alpha Bravo, position uncertain, request assistance. Last over Maple Lake ten minutes ago, heading zero niner zero since then, three thousand five hundred, fuel remaining seven zero minutes.” Tell ATC right away if a heading or altitude would be unsafe. <span class="src">PHAK 16 · AIM 6-3-2</span></p>
 <p><strong>Planning a leg instead?</strong> Use [[TVMDC]] to convert the direction you want into a compass heading. The T can refer to a true course or a true heading. For a <em>heading</em> to steer, first allow for wind.</p>
 <ol><li>Your course on the chart is 090° true. A 14° correction to the left puts the nose at <strong>076° true</strong>.</li>
-<li>With 8° west [[variation|Variation]], add 8° to get <strong>084° magnetic</strong>.</li>
+<li>Going from true to magnetic, add west [[variation|Variation]] and subtract east. Here it’s 8° west, so 076° + 8° gives <strong>084° magnetic</strong>.</li>
 <li>The example compass card says “for 084, steer 086.” Use <strong>086° compass</strong> to account for this airplane’s [[deviation|Deviation]].</li></ol>
 <p>The nose didn’t turn between 076°, 084° and 086°. Only the reference changed. Check the ground track as you fly. <span class="src">PHAK 8 · PHAK 16</span></p>`,
       viz: { type: "mnemo", opts: { sets: ["fivec", "tvmdc"] } },
-      kdr: { k: "Lost procedures and the heading chain.", d: "Say the steps in order, then use them on a chart.", r: "Wandering while fuel and daylight run down.", codes: ["PA.VI.D.K1", "PA.VI.A.K5a"] } },
+      kdr: { k: "Correct true course for wind before converting true heading to magnetic and checking the compass card.", d: "Your true heading is 076° with 8° west variation. Which magnetic heading would you look up on the compass card?", r: "Waiting for an exact position can delay help. Tell ATC your last known position, time and heading since then.", codes: ["PA.VI.D.K1", "PA.VI.A.K5a"] } },
   ],
 };
 
@@ -95,7 +95,7 @@ export const reasoning = {
         cue: ["nwkraft", 3],
         task: "Compare the notice, the runway length and the distance the airplane needs.",
         question: "The distance chart says you need 1,900 feet. The runway is 3,000 feet long. What could NWKRAFT catch?",
-        why: "The chart estimates the distance needed under its stated conditions. A notice about a closed portion can shorten the distance actually available. Verify both numbers for the operation and leave a margin.",
+        why: "The chart estimates the distance needed under its stated conditions. Suppose a closure leaves only 2,000 feet available for takeoff. Your 1,100 feet of spare runway just shrank to 100. Verify the available distance and conditions, then decide whether the margin is enough.",
         change: "A delayed departure moves your arrival past the start of a runway closure. What else changes?",
         answer: "Check the times in the notice, identify a suitable alternative and recalculate the route, weather and fuel. The original runway length may now be irrelevant.",
         find: "NWKRAFT, NW KRAFT, preflight action, known delays, runway length available, preflight information mnemonic",
@@ -135,10 +135,10 @@ export const reasoning = {
       p3: {
         cue: ["p3", 0],
         task: "Follow the wind across the two runways. Compare it with the pilot’s limit.",
-        question: "You spot the windsock blowing straight across Runway 9. Which two steps of 3P are left?",
-        why: "You’ve perceived the hazard. Process it by comparing the actual crosswind with the limits and options. Perform a control, such as using a suitable runway better aligned with the wind or delaying.",
-        change: "Your limit is 10 kt. The wind is now from 180° at 12 kt. Does merely reading that number control the risk?",
-        answer: "No. All 12 kt are across Runway 9. Act on the limit, then check what changed. A runway into the wind still has to be available and suitable.",
+        question: "Runway 9 points exactly 090° magnetic. You spot the windsock blowing straight across it. Which two steps of 3P are left?",
+        why: "You’ve perceived the hazard. Process it by comparing the crosswind with your limit. Perform means acting on that comparison. You might delay or request a suitable runway better aligned with the wind.",
+        change: "Your limit is 10 kt. Tower reports wind from 180° at 12 kt. Can you stay within your limit on Runway 9?",
+        answer: "No. The 90° difference puts all 12 kt across Runway 9. If Runway 18 is available, check its length, condition and traffic before requesting the change.",
         find: "3P, three Ps, 3 Ps, perceive process perform, risk management steps",
         source: "PHAK 2",
       },
@@ -260,9 +260,9 @@ export const reasoning = {
         question: "You’re unsure where you are and the ceiling is low. Must the five Cs begin with a climb?",
         why: "No. A climb can help with visibility or radio range only when safe and legal. Keep control, remain in safe conditions and ask for assistance early.",
         change: "You’re already talking to ATC. Do you need to know exactly where you are before asking for help?",
-        answer: "State that your position is uncertain. Give your last known position, elapsed time, altitude and heading as able. Tell ATC about fuel or weather limits that affect your options.",
+        answer: "No. Report your last known position, time and heading since then. At 90 kt groundspeed you’d cover about 15 NM in ten minutes, one sixth of an hour. That estimate helps narrow the search. Call even if you haven’t done the math.",
         find: "5 Cs, five Cs, 5Cs, lost pilot, position uncertain, last known position, lost procedures",
-        source: "PHAK 16 · AIM 6-2 · AIM 6-3",
+        source: "PHAK 16 · AIM 6-3-2",
       },
       tvmdc: {
         cue: ["tvmdc", 0],

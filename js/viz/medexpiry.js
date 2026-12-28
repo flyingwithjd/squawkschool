@@ -46,14 +46,18 @@ function select(parent,what,choices,start,render){
   parent.append(el);
   return el;
 }
-export function mount(host){
+export function mount(host,{initial={}}={}){
   const {F,draw}=weatherWindow(host,"med-calendar","Third-class exam",251,"§ 61.23(d)");
   const today=new Date(),yr=today.getFullYear();
   const row=h("div",{class:"exam-row"});
   F.ctrl.append(row);
-  const m=select(row,"Exam month",months.map((v,i)=>[i,v]),today.getMonth(),render);
-  const y=select(row,"Exam year",Array.from({length:7},(_,i)=>[yr-i,yr-i]),yr-1,render);
-  const age=chips(F.ctrl,[["u","Under 40"],["o","40 or older"]],"u",render,{label:"Age at the exam"});
+  const m=select(row,"Exam month",months.map((v,i)=>[i,v]),initial.month??today.getMonth(),render);
+  // Keep the date in a study question selectable after it ages out of
+  // the usual seven-year range. Use the device date for ordinary lessons.
+  const years=Array.from({length:7},(_,i)=>yr-i);
+  if(initial.year && !years.includes(initial.year))years.push(initial.year);
+  const y=select(row,"Exam year",years.map(n=>[n,n]),initial.year??yr-1,render);
+  const age=chips(F.ctrl,[["u","Under 40"],["o","40 or older"]],initial.older?"o":"u",render,{label:"Age at the exam"});
   function render(){
     const older=age.value==="o",month=+m.value,year=+y.value;
     const r=duration(year,month,older);

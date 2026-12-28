@@ -74,6 +74,19 @@ function chart(stage) {
 }
 
 
+// A single stable line between chart and sliders keeps the outcome in
+// view on a phone. Full reasons and limits follow the controls.
+function plotNote(id,d) {
+  if(d.error) return "Check the inputs";
+  if(d.firstIssue) return d.firstIssue;
+  if(d.remaining===0) return "No usable fuel remains";
+  if(id==="utility") return d.utility ? "Within utility loading limits" : "Normal category only";
+  const shift=d.takeoff.cg-d.landing.cg;
+  if(shift>0) return `CG moves ${shift<.005?"under 0.01":shift.toFixed(2)} in forward`;
+  const margin=limits.normal.weight-d.takeoff.w;
+  return margin ? `Takeoff · ${digits(margin)} lb below limit` : "At the takeoff weight limit";
+}
+
 function notes(id,v,d) {
   if (d.error) return ["Check the inputs",d.error];
   if (d.issues.length) return ["Outside normal limits",d.issues.join(" ")];
@@ -101,6 +114,7 @@ function notes(id,v,d) {
 export function mount(host,{draft={},initial}={}){
   const F=frame(host,{cls:"wb-lab"});
   const taxiCase=initial?.taxiLb!=null;
+  const first=initial?.problem??"sample";
   const choices=h("div",{class:"wb-options"});
   F.root.prepend(choices);
   const select=chips(choices,[["sample","Sample"],["heavy","Extra bag"],["trip","Fuel burn"],["utility","Utility"]],
@@ -117,7 +131,8 @@ export function mount(host,{draft={},initial}={}){
   });
   const visual=h("div",{class:"wb-chart"});
   F.stage.before(visual);
-  visual.append(legend,F.stage,read);
+  const cue=h("p",{class:"wb-cue"});
+  visual.append(legend,F.stage,read,cue);
   const title=h("h3"),body=h("p");
   const feedback=h("div",{class:"wb-result",role:"status","aria-atomic":"true"},title,body);
   F.ctrl.after(feedback);
@@ -161,11 +176,14 @@ export function mount(host,{draft={},initial}={}){
   let current;
   function reset(id,state){
     const compare=taxiCase&&id==="sample";
-    const v={frontArm:ARM.front,taxiLb:compare?initial.taxiLb:TAXI,...loads[id],...state};
+    // Reset restores the offered problem, including the lesson's own
+    // starting load. A returning reader's changes take precedence.
+    const start=id===first?initial:null;
+    const v={frontArm:ARM.front,taxiLb:compare?initial.taxiLb:TAXI,...loads[id],...start?.values,...state};
     empty.value=v.empty;index.value=v.index;
     controls.burn.input.max=maxBurn(v.fuel,v.taxiLb);
     for(const [key,control] of Object.entries(controls))control.set(v[key],false);
-    update((state&&draft.station)||({sample:compare?"taxiLb":"front",heavy:"bagA",utility:"bagA",trip:"burn"})[id]);
+    update((state&&draft.station)||start?.station||({sample:compare?"taxiLb":"front",heavy:"bagA",utility:"bagA",trip:"burn"})[id]);
   }
   function update(key){
     const cap=maxBurn(controls.fuel.value,controls.taxiLb.value);
@@ -186,14 +204,16 @@ export function mount(host,{draft={},initial}={}){
       fields[i].textContent=error?"—":`${digits(p.w)} lb · ${p.cg.toFixed(2)} in`;
     const [a,b]=notes(select.value,v,current);
     feedback.dataset.tone=error||!current.normal||!current.remaining?"warning":"normal";
+    cue.textContent=plotNote(select.value,current);
+    cue.dataset.tone=feedback.dataset.tone;
     title.textContent=a;body.textContent=b;
     fix.hidden=!error;fix.textContent=error||"";
     table.innerHTML=error?"":`<table aria-label="Loading calculation"><thead><tr><th scope="col">Load</th><th scope="col">lb</th><th scope="col">Arm (in)</th><th scope="col">Index</th></tr></thead><tbody>${rows.map(p=>
       `<tr class="${[current.ramp,takeoff,landing].includes(p)?"tot":""}"><td>${p.name}</td><td>${digits(p.w)}</td><td>${p.cg.toFixed(2)}</td><td>${(p.m/1000).toFixed(3)}</td></tr>`
     ).join("")}</tbody></table>`;
   }
-  select.set(draft.problem??"sample");
-  sheet.open=!!draft.sheet;
+  select.set(draft.problem??first);
+  sheet.open=draft.sheet??initial?.sheet??false;
   reset(select.value,draft.values);
   F.on(()=>{
     draft.station=station;

@@ -12,6 +12,12 @@ await diagramTest(async ({ p, press, fit, width }) => {
   await p.goto(course);
   const input = p.locator("#cq"), results = p.locator("#clist"), dialog = p.locator("dialog.study-help");
   await input.waitFor();
+  assert.equal(await p.evaluate(()=>performance.getEntriesByType("resource").some(r=>r.name.includes("/data/glossary.js"))),false, "browsing the course defers glossary data");
+  assert.equal(downloads, 0, "browsing the course doesn't download all readings");
+  assert.equal(referenceRequests, 0);
+  await input.fill("hangar door");
+  await results.locator('a[href="/lesson/gl1/build"]').waitFor();
+  assert.equal(downloads, 1);
   // Preserve the spaces and punctuation around adjacent terms. Only
   // the first occurrence of each distinct term per paragraph is tappable.
   const words = "CTAF, (METARs) and VFR/IFR. —G-AIRMET. Non-VFR XIFR IO-360 CFI-X CTAF";
@@ -24,11 +30,6 @@ await diagramTest(async ({ p, press, fit, width }) => {
     return [paragraph.textContent,...Array.from(paragraph.querySelectorAll(".gl"),el=>el.textContent)];
   },words);
   assert.deepEqual(sample,[words,"CTAF","METARs","VFR","IFR","G-AIRMET"]);
-  assert.equal(downloads, 0, "browsing the course doesn't download all readings");
-  assert.equal(referenceRequests, 0);
-  await input.fill("hangar door");
-  await results.locator('a[href="/lesson/gl1/build"]').waitFor();
-  assert.equal(downloads, 1);
   await input.fill("keel efect");
   const correction=results.locator(".search-spelling");
   await correction.waitFor();

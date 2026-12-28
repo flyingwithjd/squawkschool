@@ -28,7 +28,10 @@ const files = [
 const CSS = path.join(ROOT, "css/app.css"), HTML = path.join(ROOT, "index.html");
 const RCSS = path.join(ROOT, "radio/css/radio.css"), RHTML = path.join(ROOT, "radio/index.html");
 const LCSS = path.join(ROOT, "landing/style.css"), LHTML = path.join(ROOT, "landing/index.html");
-const extra = [RCSS, path.join(ROOT, "radio/css/school.css"), RHTML, LCSS, LHTML, path.join(ROOT, "css/activities.css"), path.join(ROOT, "css/ground.css"), path.join(ROOT, "css/learn.css"), path.join(ROOT, "css/study-path.css"), path.join(ROOT, "css/flight-lab.css"), path.join(ROOT, "css/checklists.css")].filter((f) => fs.existsSync(f));
+const extra = [
+  RCSS, path.join(ROOT, "radio/css/school.css"), RHTML, LCSS, LHTML, path.join(ROOT, "assets/brand/squawk-mark.svg"),
+  ...["activities", "ground", "learn", "study-path", "flight-lab", "checklists"].map(name => path.join(ROOT, `css/${name}.css`)),
+].filter(f => fs.existsSync(f));
 const strip = (t) => t.replace(/\?v=[0-9a-f]+/g, "").replace(/<meta name="build" content="[^"]*">\n?/, "");
 const hash = crypto.createHash("sha1"); for (const f of [...files, CSS, HTML, ...extra]) { hash.update(path.relative(ROOT, f)); hash.update(strip(fs.readFileSync(f, "utf8"))); }
 const fleet = path.join(ROOT, "assets/fleet");
@@ -51,6 +54,8 @@ const put = (f, t) => {
 for (const f of files) { let t = strip(fs.readFileSync(f, "utf8"));
   // static:  from "./x.js"  |  import "./x.js"     dynamic:  import(`./${a}.js`)  |  import("./x.js")
   t = t.replace(/((?:\bfrom|\bimport)\s*\(?\s*)(["'`])(\.{1,2}\/[^"'`]*?\.js)\2/g, (m, pre, q, spec) => `${pre}${q}${spec}${Q}${q}`);
+  // The same brand asset is used as an SVG, a canvas image and a cockpit texture.
+  t = t.replace(/(\/assets\/brand\/squawk-mark\.svg)(?=["'])/g, "$1"+Q);
   put(f, t); }
 let html = strip(fs.readFileSync(HTML, "utf8"));
 html = html.replace(/(href="\/css\/(?:app|ground|learn|study-path|flight-lab)\.css|src="\/js\/app\.js)"/g, '$1'+Q+'"')

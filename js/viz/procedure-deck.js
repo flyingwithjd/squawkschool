@@ -30,6 +30,7 @@ const glassAreas={
 const phonePower=["Power",902,488,542,226];
 const tabletPower=["Power",923,488,728,240];
 const cabin={
+  pedals:["Toe brakes","M3 4h7l1 6H2z M3 13h7v7H3z M14 4h7l1 6h-9z M14 13h7v7h-7z"],
   ckl:["Checklist","M6 4h12v17H6z M9 3h6v4H9z M9 11l2 2 4-4 M9 17h6"],
   prop:["Prop area","M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0 M12 12Q3 4 10 4L12 12Q21 20 14 20Z"],
   seat:["Seat & belts","M7 6a2 2 0 1 0 0-4 2 2 0 1 0 0 4 M6 9l3 7h8l3 5 M2 10l4 10h8 M7 13l7-6"],

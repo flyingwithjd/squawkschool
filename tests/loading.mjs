@@ -2,11 +2,25 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 globalThis.window={addEventListener(){},matchMedia(){return {matches:false}}};
 const {loads,loading,maxBurn}=await import("../js/viz/weight.js");
-const {totals,forwardEdge}=await import("../js/viz/loadgraph.js");
+const {totals,forwardEdge,seatCases}=await import("../js/viz/loadgraph.js");
 assert.equal(forwardEdge[12][0],85.5);
 assert.equal(forwardEdge[24][0],104.55);
 const snap={front:340,rear:170,bagA:60,fuel:40};
 assert.equal(totals(snap).index,104.81);
+for (const [load,failure,weight,limit,cg] of [
+  [seatCases.pair,"forward",2360,39.1,38.76],
+  [seatCases.back,"aft",2546,47.3,47.66]
+]){
+  const d=totals(load);
+  assert.equal(d.warning,failure);
+  assert.equal(d.w,weight);
+  assert.equal(+d.cg.toFixed(2),cg);
+  const aligned=totals({...load,frontArm:37});
+  assert.equal(aligned.w,d.w);
+  assert.equal(aligned.warning,"");
+  assert.ok((d.cg-limit)*(aligned.cg-limit)<0);
+  assert.ok(Math.abs((aligned.index-d.index)*1000-load.front*(37-load.frontArm))<1e-8);
+}
 assert.equal(totals({...snap,rear:0,bagA:0}).index,86.7);
 for(const w of [0,5,90,120]){
   const moved=totals({...snap,front:340-w,bagA:w});
@@ -29,6 +43,17 @@ assert.equal(loading({...loads.heavy,bagA:56}).normal,true);
 assert.equal(loading(loads.trip).landing.w,2406);
 assert.equal(loading(loads.trip).landing.m,105914);
 assert.equal(loading(loads.utility).utility,false);
+// A small taxi allowance can put the aircraft over takeoff weight despite
+// a legal ramp weight and a CG well inside the envelope at 2,200 lb.
+const nearLimit={...loads.utility,bagA:0,front:355,taxiLb:4};
+const takeoffOnly=loading(nearLimit);
+assert.equal(takeoffOnly.ramp.w,2207);
+assert.equal(takeoffOnly.normal,true);
+assert.equal(takeoffOnly.utility,false);
+assert.equal(takeoffOnly.takeoff.utility,"heavy");
+assert.match(takeoffOnly.utilIssue,/Takeoff weight is 3 lb over the 2,200 lb/);
+assert.equal(loading({...nearLimit,front:352}).utility,true);
+assert.match(loading({...nearLimit,front:357}).utilIssue,/Ramp weight is 1 lb over/);
 assert.equal(loading({...loads.utility,bagA:0}).utility,true);
 assert.equal(loading({...loads.utility,bagA:0,rear:1}).utility,false);
 assert.equal(loading({...loads.utility,bagA:0,bagB:1}).utility,false);
@@ -101,6 +126,8 @@ if (process.env.BROWSER) {
       const press=selector=>touch?panel.locator(selector).tap():panel.locator(selector).click();
       await panel.waitFor();await p.evaluate(()=>document.fonts.ready);
       const sketch=panel.locator(".wb-cabin");
+      const cue=panel.locator(".wb-cue");
+      assert.match(await cue.innerText(),/At the takeoff weight limit/);
       const active=()=>sketch.getAttribute("aria-label");
       assert.match(await active(),/Front.*340 pounds at 37 inches.*12580/);
       await panel.getByRole("slider",{name:"Rear seats"}).focus();
@@ -110,6 +137,7 @@ if (process.env.BROWSER) {
       await press("summary");
       await panel.getByRole("slider",{name:"Start + taxi"}).fill("4");
       assert.match(await active(),/taxi.*-4 pounds at 48 inches.*-192/);
+      assert.match(await cue.innerText(),/Takeoff · 4 lb over/);
       assert.match(await panel.locator(".wb-result p").innerText(),/Takeoff weight is 4 lb/);
       assert.match(await panel.locator(".wb-points b").first().innerText(),/2,554 lb/);
       await panel.getByRole("slider",{name:"Front arm"}).fill("46");
@@ -119,15 +147,20 @@ if (process.env.BROWSER) {
       assert.match(await active(),/Bag A.*76 pounds at 95 inches.*7220/);
       assert.equal(await panel.getByRole("slider",{name:"Front arm"}).inputValue(),"37");
       assert.match(await panel.locator(".wb-result p").innerText(),/20 lb/);
+      assert.match(await cue.innerText(),/Ramp · 20 lb over/);
+      assert.equal(await cue.getAttribute("data-tone"),"warning");
       await press('[data-v="trip"]');
       assert.match(await active(),/In flight|Fuel burned.*-144 pounds at 48 inches.*-6912/);
       assert.match(await panel.locator(".wb-result h3").innerText(),/forward/);
+      assert.match(await cue.innerText(),/CG moves 0\.2\d in forward/);
+      assert.equal(await cue.getAttribute("data-tone"),"normal");
       const range=panel.locator('input[type="range"]');
       await range.nth(4).fill("5");
       assert.equal(await range.nth(5).inputValue(),"3");
       await range.nth(4).fill("0");
       assert.equal(await range.nth(5).isDisabled(),true);
       assert.equal(await panel.locator(".wbtable tr").count(),0);
+      assert.match(await cue.innerText(),/Check the inputs/);
       await press('[data-v="utility"]');
       assert.equal(await range.nth(5).inputValue(),"16");
       await range.nth(2).fill("0");
@@ -190,7 +223,7 @@ if (process.env.BROWSER) {
         for(const station of controls.querySelectorAll(".chips button")){
           station.click();
           const active=controls.querySelectorAll(".slider:not([hidden]) input");
-          if(active.length!==1)throw Error("stations");
+          if(active.length!==(station.dataset.v==="front"?2:1))throw Error("stations");
           const range=active[0];
           for(const n of [range.min,range.max]){
             range.value=n;
@@ -202,6 +235,20 @@ if (process.env.BROWSER) {
         if(!el.querySelector(".wb-trace").textContent.includes("133.264"))issues.push(["lost adjustments"]);
         controls.querySelector(":scope>button").click();
         if(el.querySelector(".wb-trace b").textContent!=="11.52")issues.push(["reset"]);
+        for(const [index,why,initial,ok] of [[0,"forward","38.76","39.26"],[1,"aft","47.66","47.13"]]){
+          controls.querySelectorAll(".wb-cases button")[index].click();
+          const result=el.querySelector(".wb-trace p:last-child");
+          const arm=el.querySelector('input[aria-label="Front arm"]');
+          if(!arm.clientWidth || !result.textContent.includes(why) || !result.textContent.includes(initial) || !el.querySelector(".wb-limits").clientWidth)issues.push(["load",result.textContent]);
+          go();
+          for(const a of [34,39,46,37]){
+            arm.value=a;
+            arm.dispatchEvent(new Event("input"));
+            if(toggle)for(const mode of el.querySelectorAll(".wb-steps button")){mode.click();go()}
+            else go();
+          }
+          if(result.dataset.warn!=="false" || !result.textContent.includes(ok))issues.push(["seat",result.textContent]);
+        }
         return issues.slice(0,8);
       });
       assert.deepEqual(chartIssues,[],"graph "+width+" "+JSON.stringify(chartIssues));

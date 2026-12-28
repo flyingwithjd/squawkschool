@@ -4,7 +4,7 @@ import {frame,chips,row,slider,svg,tween,FAINT,FAINT2,INK} from "./base.js?v=ca0
 import {s} from "../core/util.js?v=ca0d48736e";
 import {T} from "./shapes.js?v=ca0d48736e";
 import {zoomer} from "./zoom.js?v=ca0d48736e";
-import {taxiTrainer} from "./runway-boundary.js?v=ca0d48736e";
+import {alphaSign,taxiTrainer} from "./runway-boundary.js?v=ca0d48736e";
 import {steel,edge,shadow} from "./drafting.js?v=ca0d48736e";
 import {box,dot,arrow,grid,path,line,group,many,label as tag,green,gold,ink} from "./plot.js?v=ca0d48736e";
 const Y = "#f2cf60", TX = 800, TW = 46, RY = 170, RH = 80, HOLD = 330;
@@ -66,8 +66,7 @@ export function mount(host,opts={}) {
     path("M20 98H1580M20 242H697M904 242H1580",INK,3)+line(697,242,904,242,INK,3,"18 13")+
     path("M800 268Q800 170 705 170M800 268Q800 170 895 170M630 700H715Q800 700 800 623M715 700Q800 700 800 798",Y,4)+
     line(100,660,581,660,Y,2.6)+line(100,666,581,666,Y,2.6)+
-    '<g class="hold-sign">'+group(box(-71,-16,141,32,"#181d21",steel,2)+box(-70,-15,31,30,shadow,Y,2)+tag(-55,10,"A",Y,"middle",27)+
-      box(-38,-15,107,30,"#ad352f",INK,1)+tag(15,9,"9–27",ink,"middle",27),665,315)+'</g>'+
+    '<g class="hold-sign"></g>'+
     many(3,i=>group(box(-59,-27,118,54,"#112738",edge,1)+path("M-59 0H59",steel,2),313+i*131,838));
   const sign=details.querySelector('.hold-sign');
   g.append(key);
@@ -155,6 +154,8 @@ export function mount(host,opts={}) {
     // Crop on whole signs. An orphaned runway number beside a detail
     // of a different marking is easy to mistake for its label.
     sign.style.display=!focus||W[focus]||focus==="hold"?"":"none";
+    // The pilot sees the other face on the way out (AIM 2-3-9).
+    sign.innerHTML=alphaSign(665,315,focus==="exit",1.94);
     G.sps.style.display=!focus||focus==="sps"?"":"none";
   }
   function full(){
@@ -226,15 +227,16 @@ export function mount(host,opts={}) {
       replayPose=pose;
       replay.el.style.display="";
     }
-    if(still)pose(HOLD+21);
+    if(still)pose(HOLD+31);
     else{
       pose(start);
       stopPlane=tween({y:start},{y:end},exit?2200:1450,o=>pose(o.y));
     }
-    F.explain(exit?"Dashed lines first. The nose crosses while the tail still occupies the protected area. Continue until <b>every part</b> is beyond the marking.":"Solid lines first. Stop with room for the nose, even though your seat is farther back. At an operating tower, wait for explicit clearance.");
+    F.explain(exit?"You see the yellow boundary sign and cross the dashed lines first. On a normal exit, taxi <b>every part</b> past the marking. With the tower operating, hold there unless ATC has given you further instructions.":"Solid lines first. Stop with room for the nose, even though your seat is farther back. At an operating tower, wait for explicit clearance.");
   }
+  const start=opts.initial?.marking??opts.start;
   if(!edges&&opts.initial?.exit==="mains")walk("exit",true);
-  else if(opts.start&&INFO[opts.start])pick(opts.start);
+  else if(start&&INFO[start])pick(start);
   else full();
   return { destroy: () => { stopPlane && stopPlane(); F.destroy(); } };
 }

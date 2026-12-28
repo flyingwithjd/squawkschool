@@ -52,12 +52,12 @@ const phone=ok=>box(-17,-23,30,47,"#18283b",metal,5)+box(-14,-17,24,34,shadow,ed
   path("M-8 -11H22V7H3L-4 12V7H-8Z",ok?green:gold,1.3,ok?"#174139":"#4b3723")+
   (ok?path("M0 -2L5 3 15 -7",green,2):many(3,i=>dot(6*i,-1,1.4,gold)));
 
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"flight-ready","Rework the trip",219,"PHAK 2");
   const grid=h("div",{class:"task-grid"});
   F.ctrl.append(h("span",{class:"label"},"Change one thing at a time"),grid);
   const items=choices.map(([id,name,area])=>{
-    const item=chips(grid,[[id,name]],null,render,{label:name,toggle:true});
+    const item=chips(grid,[[id,name]],initial?.[id]===true?id:null,render,{label:name,toggle:true});
     item.el.firstElementChild.append(h("small",{},area));
     return item;
   });

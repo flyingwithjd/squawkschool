@@ -49,7 +49,7 @@ function chart(counts,traffic){
     line(end,144,end,242,gold,1.7)+path(`M${end-4} 144h8l-4 5Z`,gold,.8,gold);
 }
 
-export function mount(host){
+export function mount(host,{initial={}}={}){
   const {F,draw}=weatherWindow(host,"workload","Room for traffic",246,"PHAK 2");
   const grid=h("div",{class:"task-grid"});
   F.ctrl.append(h("span",{class:"label"},"Move work earlier"),grid);
@@ -59,7 +59,7 @@ export function mount(host){
     button.append(h("small",{},phase));
     return choice;
   });
-  const extra=chips(F.ctrl,[["traffic","Traffic call"]],null,render,{label:"Change the arrival",toggle:true});
+  const extra=chips(F.ctrl,[["traffic","Traffic call"]],initial.traffic?"traffic":null,render,{label:"Change the arrival",toggle:true});
   const flag=h("span");
   extra.el.firstElementChild.append(flag);
   function render(){

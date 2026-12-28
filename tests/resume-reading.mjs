@@ -35,10 +35,20 @@ await diagramTest(async ({p,width,press})=>{
     await t.goto(base+"/robots.txt");
     if (t!==p) await t.close();
   };
+  // Scroll first, then let the initial diagram measure and mount. Chrome
+  // used to jump upward by over 100px as soon as the canvas was inserted.
+  let release;
+  const pending=new Promise(resolve=>{release=resolve});
+  await p.route("**/plane3d.js*",async route=>{await pending; await route.continue()});
   await p.goto(base+"/lesson/gl1/parts");
   await settle(p);
   await place(heading(p));
-  await p.waitForTimeout(100);
+  const initial=(await heading(p).boundingBox()).y;
+  release();
+  await p.locator(".ramp-figure").first().waitFor();
+  await settle(p);
+  const shift=(await heading(p).boundingBox()).y-initial;
+  assert(Math.abs(shift)<30,`${width} mounting the model shifted the reading ${shift}px`);
   await leave(p);
   for (const [target,button,w] of [["/","#begin",width],["/course",".study-next a",width<700?1024:375]]) {
     const t=await fresh(target,w);

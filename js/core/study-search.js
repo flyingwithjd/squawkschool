@@ -71,10 +71,10 @@ for (const group of [
   const words=group.split(" ");
   for(const word of words) forms.set(word,words[0]);
 }
-function concepts(text) {
+function foldPhrases(text) {
   // Keep meaningful pairs intact before trimming filler. In particular,
   // “Class A”, “go around” and “right of way” each mean one thing.
-  const clean=text.replace(/\bclass ([a-g])\b/g,"class$1")
+  return text.replace(/\bclass ([a-g])\b/g,"class$1")
     .replace(/\b(airport|field|runway) shut down\b/g,"$1 closed")
     .replace(/\b(?:tighter|sharper|wider) turns?\b/g,"turn radius")
     .replace(/\b(?:make it |go )?around (?:a |the )?corner\b/g,"turn radius")
@@ -114,9 +114,18 @@ function concepts(text) {
     .replace(/\bgood for\b/g,"").replace(/\bhow many (?:minutes|hours|days)\b/g,"duration")
     .replace(/\b(0?[1-9]|[12]\d|3[0-6])([lrc])\b/g,(_,n,side)=>
       Number(n)+" "+({l:"left",r:"right",c:"center"})[side]);
-  return clean.split(" ").filter(t=>t&&!filler.has(t)).map(t=>forms.get(t)||
-    (t.length>4&&/[^sui]s$/.test(t)?t.slice(0,-1):t));
 }
+function tokenize(clean) {
+  const words=[];
+  for(const t of clean.split(" "))if(t&&!filler.has(t)){
+    words.push(forms.get(t)||(t.length>4&&/[^sui]s$/.test(t)?t.slice(0,-1):t));
+  }
+  return words;
+}
+const concepts = text=>tokenize(foldPhrases(text));
+// Normalized labels contain only letters, digits and spaces. Fold a group
+// in one pass. The newline keeps phrases from crossing between labels.
+const labelWords = labels=>foldPhrases(labels.join("\n")).split("\n").map(tokenize);
 const distinct = a=>[...new Set(a)];
 export const studyWords = phrase=>distinct(concepts(phrase));
 
@@ -180,72 +189,99 @@ function readingMatch(doc,tokens,total){
   if(hits===2&&tokens.length===3&&!paired&&coverage<.74)return 0;
   return hits>=2&&topic&&coverage>=.37?score*Math.sqrt(coverage):0;
 }
-// Compare with one practice situation at a time. Otherwise, a mention of
-// ice in one question and a carburetor in another can look like "carb ice".
-// One overlapping word is never enough to recommend a related reading.
-function practiceScore(doc,tokens,total){
-  let best=0;
-  for (const cue of doc.cues) {
-    let shared=0,hits=0;
-    for (const [word,w] of tokens) if (cue.words.has(word)) {
-      shared+=w;
-      hits++;
-    }
-    if(hits<2)continue;
-    if(hits===cue.words.size && hits>=3){
-      best=Math.max(best,shared);
-      continue;
-    }
-    if (shared<.55*total)continue;
-    const match=2*shared/(total+cue.weight);
-    if(match>=(hits===2 ? .67 : .43))best=Math.max(best,shared*match*match);
+// Look up the few questions sharing a word with the query instead of
+// rescanning the entire question bank for every keystroke. Never combine
+// terms from two different questions just because they share a page.
+function practiceMatches(index,tokens,total,length) {
+  const hits=new Map(), scores=new Map(),complete=new Set();
+  for(const [word,w] of tokens)for(const cue of index.get(word)||[]){
+    let match=hits.get(cue);
+    if(!match)hits.set(cue,match={count:0,shared:0});
+    match.count++;
+    match.shared+=w;
   }
-  return best;
+  for(const [cue,{count,shared}] of hits){
+    if(count<2)continue;
+    let score;
+    if(count===cue.count&&count>=3){
+      score=shared;
+      if(cue.length===length)complete.add(cue.page);
+    }else{
+      if(shared<.55*total)continue;
+      const match=2*shared/(total+cue.weight);
+      if(match<(count===2 ? .67 : .43))continue;
+      score=shared*match*match;
+    }
+    scores.set(cue.page,Math.max(scores.get(cue.page)||0,score));
+  }
+  return {scores,complete};
 }
-export function compileDiscussions(rows,pages,lessons,topics,normalize,practice={}) {
+export async function compileDiscussions(rows,pages,lessons,topics,normalize,practice={}) {
+  // Let typing and rendering continue while building the optional index.
+  // Leave the browser a turn after loading the page text, then share time
+  // by elapsed work so slower devices can process fewer rows per turn.
+  let deadline=0;
+  const inBrowser=typeof window!=="undefined" && !!window.document;
+  const due=()=>inBrowser && performance.now()>=deadline;
+  async function pause(){
+    // Normal-priority tasks also let pending timers run between batches.
+    await (window.scheduler?.postTask?.(()=>{}) ?? new Promise(resolve=>setTimeout(resolve,0)));
+    deadline=performance.now()+12;
+  }
+  if(due())await pause();
   const byPage=new Map(),terms=new Map(),population=new Map();
   function add(page,phrase) {
     if(!terms.has(page))terms.set(page,[]);
-    terms.get(page).push(concepts(phrase));
+    terms.get(page).push(phrase);
   }
   for(const [phrase,keys] of topics)for(const key of keys)add(key,phrase);
   for(const [path,[question,aliases]] of Object.entries(rows)){
-    const [id,sid]=path.split("/"), page=id+"/"+sid;
+    if(due())await pause();
+    const parts=path.split("/"), [id,sid]=parts, page=id+"/"+sid;
     const text=normalize(question),tags=aliases.split(",").map(normalize);
-    const tokens=tags.map(concepts);
+    const [prompt,...tokens]=labelWords([text,...tags]);
     const words=new Set(tokens.flat());
     const keys=tokens.map(tokens=>tokens.join(" ")).filter(Boolean);
     if(!byPage.has(page))byPage.set(page,[]);
-    const focused=path.split("/").length===4;
+    const focused=parts.length===4;
     // A focused MN1 topic lists its name first. Plain words such as
     // “flaps” need a letter question before we can infer a memory aid.
     const aid=id==="mn1"&&focused?tags[0].replace(/ /g,""):"";
-    byPage.get(page).push({path,question,text,tags,keys,words,focused,aid,prompt:new Set(concepts(text))});
+    byPage.get(page).push({path,question,text,tags,keys,words,focused,aid,prompt:new Set(prompt)});
   }
   const documents=new Map();
+  const count=token=>population.set(token,(population.get(token)||0)+1);
   for(const {sections} of Object.values(lessons))for(const {page,words,description,title,line} of sections) {
-    const head=new Set(concepts(words));
-    const phrases=terms.get(page)||[];
-    const names=new Set(phrases.flat());
+    if(due())await pause();
+    const [heading,...phrases]=labelWords([words,...(terms.get(page)||[])]);
+    const head=new Set(heading),names=new Set(phrases.flat());
     const diagrams=byPage.get(page)||[];
     const prose=concepts(pages?.[page]?.words||"");
     const body=new Map();
     for(const t of prose)body.set(t,(body.get(t)||0)+1);
     const hints=new Set(diagrams.flatMap(d=>[...d.words,...d.prompt]));
-    for(const token of new Set([...head,...names,...body.keys(),...hints]))
-      population.set(token,(population.get(token)||0)+1);
+    // Each word counts once per page. Body keys are already distinct.
+    for(const token of body.keys())count(token);
+    for(const token of new Set([...head,...names,...hints]))if(!body.has(token))count(token);
     const pairs=new Set();
     for(const words of phrases)for(let i=1;i<words.length;i++)pairs.add(words[i-1]+" "+words[i]);
     documents.set(page,{head,names,body,hints,pairs,diagrams,description,title,line,reading:" "+prose.join(" ")+" ",length:prose.length});
   }
   // Rarer words (“pitot”) carry more weight than terms on nearly every
   // page (“flight”). Scores affect ordering only, never a student’s record.
-  const importance=new Map([...population].map(([k,n])=>[k,1+Math.log((documents.size+1)/(n+1))]));
-  const weight=term=>importance.get(term)||4;
-  for(const [key,doc] of documents)doc.cues=(practice[key]||[]).map(terms=>{
-    const words=new Set(terms.split(" "));
-    return {words,weight:[...words].reduce((n,t)=>n+weight(t),0)};
-  });
+  for(const [k,n] of population)population.set(k,1+Math.log((documents.size+1)/(n+1)));
+  const weight=term=>population.get(term)||4;
+  const byWord=new Map();
+  for(const [page,items] of Object.entries(practice))for(const item of items){
+    if(due())await pause();
+    const [size,text]=item.split("|");
+    const terms=(text||size).split(" ");
+    const cue={page,length:Number(size),count:terms.length,weight:terms.reduce((n,t)=>n+weight(t),0)};
+    for(const term of terms){
+      if(!byWord.has(term))byWord.set(term,[]);
+      byWord.get(term).push(cue);
+    }
+  }
   return (query,canonical,raw=query)=>{
     const phrase=concepts(query), normalized=phrase.join(" "), words=distinct(phrase);
     if(!words.length)return null;
@@ -253,11 +289,12 @@ export function compileDiscussions(rows,pages,lessons,topics,normalize,practice=
     const total=tokens.reduce((sum,[,w])=>sum+w,0)||1;
     const memory=raw.length<500&&/\b[a-z1]\b/.test(raw)?memoryWords(raw):null;
     const suggest=words.length>=2 && query.includes(" ") && query.length<500;
+    const matches=suggest?practiceMatches(byWord,tokens,total,query.length):null;
     return (page,figures,nearby)=>{
       const doc=documents.get(page);
       if(!doc)return;
-      if(suggest&&nearby){
-        const score=readingMatch(doc,tokens,total)+4*practiceScore(doc,tokens,total);
+      if(matches&&nearby){
+        const score=readingMatch(doc,tokens,total)+4*(matches.scores.get(page)||0);
         if(score)nearby.push({page,title:doc.title,line:doc.line,score});
       }
       let hit=0,points=0,heading=0;
@@ -266,7 +303,9 @@ export function compileDiscussions(rows,pages,lessons,topics,normalize,practice=
         else if(doc.body.has(word)){hit++;points+=w}
       }
       const fraction=points/total;
-      let related;
+      // A copied question should open its own reading before a mnemonic
+      // or a second illustration that happens to share the same vocabulary.
+      let related=matches?.complete.has(page) ? -.1 : undefined;
       for(const d of doc.diagrams){
         let rank;
         if(d.aid&&memory){

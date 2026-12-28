@@ -18,7 +18,7 @@ const { picture } = await load("js/viz/worked-art");
 const { pagesOf, pageIds, nextStep } = await load("js/core/flow");
 const { lessonDone, followingLesson, stageProgress } = await load("js/core/progress");
 const { choiceOrder } = await load("js/views/quiz");
-const { draw, plan, pools, studyRecs, KT } = await load("js/views/ktest");
+const { draw, plan, pools, studyRecs, recsHtml, KT } = await load("js/views/ktest");
 const { S, importJSON, exportJSON, reset } = await load("js/core/store");
 const { recordAttempt, PAR_TITLE, ktHistory } = await load("js/core/kthist");
 
@@ -32,6 +32,8 @@ for (const [unit,items] of Object.entries(SCEN)) for (const item of items) {
 }
 for (const id of ORDER) {
   const { reasoning } = await load("data/text/"+id);
+  const { situations } = await load("data/application/"+id);
+  for(const [key,row] of Object.entries(situations))cited.push({id:"situation/"+key,src:row[2]||QUESTIONS[key]?.src});
   for (const src of LESSONS[id].refs||[]) cited.push({id,src});
   for (const [key,row] of Object.entries(reasoning||{})) {
     cited.push({id:id+"/"+key,src:row.source});
@@ -48,6 +50,7 @@ for (const id of ORDER) {
 }
 for (const [id,row] of Object.entries(transfers)) cited.push({id:"transfer/"+id,src:row[4]||QUESTIONS[id]?.src});
 for (const it of cited) {
+  assert.doesNotMatch(it.src,/\x60/,it.id+" stray formatting in source");
   const refs = parseSrc(it.src);
   assert.ok(refs.length,it.id+" missing source "+it.src);
   for (const r of refs) {
@@ -57,7 +60,7 @@ for (const it of cited) {
       assert.equal(r.url,"https://www.anzcor.org/home/first-aid/guideline-9-2-8-first-aid-management-of-rapid-breathing-including-panic-attack");
     } else if (r.book==="Garmin") {
       assert.equal(r.id,"garmin-nav-iii");
-      assert.match(r.url,/^https:\/\/static\.garmincdn\.com\/pumac\/G1000%3ACessnaNavIII_CockpitReferenceGuide_.*\.pdf#page=68$/);
+      assert.match(r.url,/^https:\/\/static\.garmincdn\.com\/pumac\/G1000%3ACessnaNavIII_CockpitReferenceGuide_.*\.pdf#page=(?:68|81)$/);
     } else assert.match(r.url,/^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather|ntsb)|www\.wpc\.ncep\.noaa|aviationweather|asrs\.arc\.nasa|www1\.grc\.nasa|www\.noaa|drs\.faa)\.gov\//,it.src);
   }
   assert.equal(new Set(refs.map(r=>r.id)).size,refs.length);
@@ -76,6 +79,13 @@ for (const chapter of chapters) {
     assert.ok(all.has(page),"Update the reading "+page+" in PHAK_AUDIT.md");
 }
 const sourceIDs = tag => parseSrc(tag).map(r=>r.id);
+// The original VOR scale in the IFH has a published correction. Keep the
+// errata beside the chapter whenever a student reviews this particular dot scale.
+const vorRefs = parseSrc(QUESTIONS["gl14-30"].src);
+assert.deepEqual(vorRefs.map(r=>r.id),["phak16","ifh9","ifh-errata"]);
+assert.match(vorRefs[1].url,/#page=244$/);
+assert.match(vorRefs[2].url,/ifh_errata\.pdf#page=1$/);
+assert.deepEqual(sourceIDs(QUESTIONS["gl14c-28"].src),["ifh5"]);
 assert.deepEqual(sourceIDs("§§91.205, 91.213"),["cfr91.205","cfr91.213"]);
 assert.deepEqual(sourceIDs("14 CFR 61.23(c)(3) · 61.89(d) · Part 68"),["cfr61.23","cfr61.89","cfr68"]);
 assert.deepEqual(sourceIDs("14 CFR 43.3, 43.7 · Part 43 App. A(c)"),["cfr43.3","cfr43.7","cfr43"]);
@@ -101,6 +111,10 @@ assert.match(parseSrc("NWS SCN 26-103")[0].url,/scn26-103_Termination_of_SIGWX_L
 assert.ok(parseSrc("FAA-CT-8080-2H Fig 34")[0].url.endsWith("#page="+FIGS[34].p));
 assert.ok(parseSrc("FAA Figure 15 · AWH 27").some(r=>r.url.endsWith("#page=49")));
 assert.ok(parseSrc("NWSI 10-813 B2.9.3")[0].url.endsWith("#page=25"));
+assert.ok(parseSrc("NWSI 10-813 App B §2.9.4")[0].url.endsWith("#page=26"));
+assert.ok(parseSrc(QUESTIONS["gl8-27"].src).some(r=>r.url?.endsWith("pd01008011curr.pdf#page=9")));
+assert.ok(parseSrc(QUESTIONS["gl16m-01"].src).some(r=>r.book==="Garmin"&&r.url.endsWith("#page=81")));
+assert.ok(parseSrc(QUESTIONS["gl17t-07"].src).some(r=>r.url?.endsWith("Altitude-Induced_Decompression_Sickness.pdf")));
 assert.ok(lessonReading("fl11").main.some(row=>row.id==="ifh7"));
 assert.ok(parseSrc("FAA-H-8083-15B ch 7")[0].url.endsWith("#page=162"));
 assert.deepEqual(parseSrc("AWH 24, 27").map(r=>r.url.split("#")[1]),["page=285","page=402"]);
@@ -225,8 +239,41 @@ assert.equal(stageProgress().lessonsDone,ORDER.length);
 assert.equal(stageProgress().total,Object.keys(QUESTIONS).length);
 reset();
 
-let seed = 16364;
+// Some four-choice items deliberately balance two pairs of numbers. The
+// exam drops a distractor, so either pair may become the repeated value.
+// Each possible order must occur equally often. Always keeping the same two
+// distractors would give away answers even if A, B and C looked balanced.
+// Exercise each Fisher–Yates draw once for both bank sizes. Indexes alone
+// should determine selection, so check every possible answer position, too.
+function draws(sizes) {
+  if (!sizes.length) return [[]];
+  const [size,...rest] = sizes;
+  const tails = draws(rest);
+  return Array.from({length:size}, (_,slot) =>
+    tails.map(tail => [(slot + 0.5)/size, ...tail])).flat();
+}
 const original = Math.random;
+try {
+  for (const c of [["10C","11L","12R"],["10C","11L","10L","11C"]]) {
+    for (let a=0; a<c.length; a++) {
+      const count = new Map();
+      for (const values of draws(c.length===4 ? [3,2,3,2] : [2,3,2])) {
+        let i = 0;
+        Math.random = () => values[i++];
+        const order = choiceOrder({c,a},3);
+        assert.equal(i,values.length);
+        assert.equal(new Set(order).size,3);
+        assert.ok(order.includes(a) && order.every(k=>c[k]));
+        const key = order.join(",");
+        count.set(key,(count.get(key)||0)+1);
+      }
+      assert.equal(count.size,6*(c.length===4 ? 3 : 1));
+      assert.equal(new Set(count.values()).size,1,"unequal distractor sets or answer positions");
+    }
+  }
+} finally { Math.random = original; }
+
+let seed = 16364;
 Math.random = () => (seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 4294967296;
 const choices = Object.values(QUESTIONS).filter(q => Array.isArray(q.c) && !q.type);
 const positions = [0,0,0];
@@ -268,6 +315,13 @@ for (let turn = 0; turn < 250; turn++) {
 Math.random = original;
 assert.ok(minPages>=52 && minFigures>=8);
 assert.deepEqual(JSON.parse(exportJSON()).state,JSON.parse(before).state);
+// Stopping early with no misses says nothing about the rest of the test.
+const partial = choices.slice(0,KT.n).map(q=>q.id);
+assert.equal(recsHtml(studyRecs(partial,{})),"");
+const correctOnly = recsHtml(studyRecs(partial,{[partial[0]]:true}));
+assert.match(correctOnly,/correctly answered 1 question from pages you haven’t finished/);
+assert.doesNotMatch(correctOnly,/Recommended study|Nothing stood out/);
+assert.match(recsHtml(studyRecs(partial,{[partial[0]]:false})),/Recommended study/);
 const preview = { total:60, correct:0, answered:0, score:0, missed:[] };
 recordAttempt(preview,PAR_TITLE);
 assert.equal(ktHistory().length,0);

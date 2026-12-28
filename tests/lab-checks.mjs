@@ -1,5 +1,5 @@
 // Serve with BASE set. Run once with Chromium and once with WEBKIT=1.
-import { diagramTest } from "./viz-driver.mjs";
+import { diagramTest, navigateSchool } from "./viz-driver.mjs";
 import assert from "node:assert/strict";
 const href=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const day=86400000;
@@ -12,6 +12,8 @@ await diagramTest(async({p,press,fit})=>{
     await p.evaluate(()=>document.fonts.ready);
   };
   await go("flight/checks",".skills-group");
+  assert.equal(await p.locator('link[rel="modulepreload"][href*="/js/core/flight-plan.js"]').count(),0,
+    "Skill checks should not preload the separate flight simulator");
   await fit(root);
   assert.equal(await root.locator(".skills-group a").count(),28);
   await root.locator("select").selectOption("nav");
@@ -71,7 +73,10 @@ await diagramTest(async({p,press,fit})=>{
   await root.locator(".skills-week").waitFor();
   assert.equal(await root.locator(".passed").count(),1);
   await fit(root);
-  await go("flight/checks/constructor",".skills-shelf");
+  // Unknown IDs have no directory on a static host. Test the client’s
+  // fallback with the school already loaded, as for an in-app link.
+  await navigateSchool(p,"/flight/checks/constructor");
+  await root.locator(".skills-shelf").waitFor();
   await press(root.locator('.lab-tabs a[href="/flight"]'));
   await p.locator(".lab-phases").waitFor();
   assert.equal((await get("skillChecks")).taxi.attempts,2);

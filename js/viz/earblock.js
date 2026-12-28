@@ -51,9 +51,9 @@ const phases={
   desc:["Descent","Pressure pushes inward","Cabin pressure rises. Air in the ear canal presses on the drum. If the middle ear can’t refill, the growing difference can pinch the tube shut."],
   clear:["Equalize","Air comes in from the throat","Swallowing or yawning opens the Eustachian tube. Air enters the middle ear and relieves the pressure difference across the eardrum."],
 };
-export function mount(host){
+export function mount(host,{initial={}}={}){
   const {F,draw}=weatherWindow(host,"ear","Middle ear",224,"AIM 8-1-2");
-  const phase=chips(F.ctrl,Object.entries(phases).map(([k,[n]])=>[k,n]),"desc",render,{label:"Phase"});
+  const phase=chips(F.ctrl,Object.entries(phases).map(([k,[n]])=>[k,n]),initial.phase??"desc",render,{label:"Phase"});
   function render(){
     const k=phase.value,[name,title,why]=phases[k];
     draw(scene(k),name+". "+title+". "+why,title,why,"The drum’s movement is exaggerated. Air travels through the tube. It doesn’t cross the eardrum.");

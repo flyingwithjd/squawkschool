@@ -26,9 +26,9 @@ function plot(route,dist,show) {
     overhead(x,119,66,90)+dot(x,119,3.4,gold,shadow,1)+
     box(9,173,140,27,shadow,"none",4)+label(79,192,dist+" NM west",gold,"middle",16);
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"mtr-view","Military routes",210,"Exercise only");
-  const route=chips(F.ctrl,["VR1207","IR21"],"VR1207",render,{label:"Route"});
+  const route=chips(F.ctrl,["VR1207","IR21"],initial?.route==="IR21"?"IR21":"VR1207",render,{label:"Route"});
   const pos=chips(F.ctrl,[[5,"5 NM west"],[2,"2 NM west"]],2,render,{label:"Your position relative to the line"});
   const brief=chips(F.ctrl,[["map","Chart only"],["detail","Add briefing"]],"map",render,{label:"Sources"});
   function render(){

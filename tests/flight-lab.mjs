@@ -152,6 +152,9 @@ try {
       }
       if(step.stop===2 || width===1366) {
         await p.click(`.lab-links a[href="/lesson/${step.lessonId}"]`);
+        if(step.stop!==undefined || step.panel==="exit") {
+          await p.click(".sec .lesson-extras > summary");
+        }
         if(step.stop===undefined) {
           await p.waitForSelector(".sec");
           if(step.panel==="exit") {

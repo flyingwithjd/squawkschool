@@ -25,9 +25,9 @@ const side=path("M0 0Q-48 0 -61 28L-66 68V135L-58 182 -44 199 -27 203 0 204",met
   path("M-61 62V98M-60 109L-57 145",ice,1.4)+
   path("M-43 177L-34 193 -3 196 -4 177Z",edge,.85,bg)+
   path("M-42 177L-32 191M-35 177L-25 192M-28 177L-18 192",edge,.75);
-const cabin=group(side+flip(side),88,17)+panel+
+const cabin=group(side+flip(side),88,17)+group(panel,0,-4)+
   line(88,18,88,39,steel,1)+box(84,78,8,108,shadow,edge,3)+
-  yoke(61,76,0,.29)+yoke(115,76,0,.29);
+  yoke(61,74,0,.38)+yoke(115,74,0,.38);
 const seat=box(-22,-20,44,43,"#1c344d",metal,7)+
   box(-17,-16,34,35,"#284461",steel,6)+
   many(4,i=>line(-11,-11+6*i,11,-11+6*i,edge,1.25))+

@@ -61,17 +61,17 @@ function rose(r,hdg,course,isBeacon){
     dot(x,y,17,shadow+"cf")+group(path("M-3 -16L0 -21 3 -16Z",gold,1,gold),x,y,hdg)+overhead(x,y,49,hdg)+dot(x,y,1.65,gold);
 }
 
-export function mount(host,{beacon=false}={}){
+export function mount(host,{beacon=false,initial={}}={}){
   const F=frame(host,{cls:"wx-view navaid capin",heading:true,corners:{tl:beacon?"Point to the beacon":"Read the course",tr:beacon?"NDB":"VOR"}});
   F.stage.style.aspectRatio="360 / 244";
   const svg=s("svg",{class:"full",viewBox:"0 0 360 244",role:"img"},F.stage);
   svg.innerHTML=grid(0,0,360,244,15,10);
   const dyn=s("g",{},svg);
   const modes=beacon?["ADF","RMI"]:["CDI","HSI"];
-  const type=chips(F.ctrl,modes,modes[0],draw,{label:"Instrument"});
-  const position=slider(F.ctrl,{label:beacon?"Bearing to NDB":"Radial",min:1,max:360,value:beacon?100:4,fmt:deg,oninput:draw});
-  const course=beacon?null:slider(F.ctrl,{label:"OBS course",min:1,max:360,value:360,fmt:deg,oninput:draw});
-  const heading=slider(F.ctrl,{label:"Heading",min:1,max:360,value:beacon?70:360,fmt:deg,oninput:draw});
+  const type=chips(F.ctrl,modes,modes.includes(initial.type)?initial.type:modes[0],draw,{label:"Instrument"});
+  const position=slider(F.ctrl,{label:beacon?"Bearing to NDB":"Radial",min:1,max:360,value:beacon?initial.bearing??100:initial.radial??4,fmt:deg,oninput:draw});
+  const course=beacon?null:slider(F.ctrl,{label:"OBS course",min:1,max:360,value:initial.course??360,fmt:deg,oninput:draw});
+  const heading=slider(F.ctrl,{label:"Heading",min:1,max:360,value:initial.heading??(beacon?70:360),fmt:deg,oninput:draw});
   if(course){
     const flip=h("button",{class:"chip",type:"button"},"Reverse course");
     flip.addEventListener("click",()=>course.set(shift(course.value)));

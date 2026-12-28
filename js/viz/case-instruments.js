@@ -147,7 +147,7 @@ function verticalDial(fpm){
 }
 export function pressurePanel(index,diagnose=false,trace=false){
   const k=index===2?72:85,h=index===1?3100:3000,v=index===1?500:0;
-  const title=diagnose?"Climb · field at 3,000 ft":["Level · clear","Climb · clear","Climb · static blocked"][index];
+  const title=diagnose?"Climb · field at 3,000 ft":["Level · clear","Climb A","Climb B"][index];
   const pipe=index===2?red:blue;
   return (trace?
     label(28,14,"Pitot",gold,"middle",12.8)+path("M28 18V37",gold,1.65)+

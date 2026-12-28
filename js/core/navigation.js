@@ -54,6 +54,9 @@ function keepReading(anchor) {
   else delete ls.place;
   save(true);
 }
+// Menus and dialog panels can be mounted well after the reading. They
+// don't belong to its outline and would shift the positions of later panels.
+const pageDetails = () => main.querySelectorAll("details:not(.math-menu, dialog *)");
 function remember(startAtTop = false) {
   if (!current) return;
   stopRestore?.();
@@ -62,7 +65,7 @@ function remember(startAtTop = false) {
   // review accordions to unrelated study notes or test settings.
   const returningToSetup = ["ktest", "presolo", "check"].includes(main.dataset.page) && main.querySelector(".quiz");
   if (returningToSetup) startAtTop = true;
-  const details = returningToSetup ? [] : [...main.querySelectorAll("details")].map(d => d.open);
+  const details = returningToSetup ? [] : [...pageDetails()].map(d => d.open);
   const link = document.activeElement?.closest("main a[href]");
   const anchor = startAtTop ? undefined : readingPlace();
   keepReading(anchor);
@@ -132,7 +135,7 @@ const destinations = {
   guide:"Guide", glossary:"Glossary", notebook:"Notes", figures:"Figures", procedures:"Checklists",
   accidents:"Cases", acs:"ACS", practice:"Practice", today:"Today", drill:"Practice",
   blindspots:"Blind spots", ktest:"Test", check:"Practice", sim:"Practice", module:"Module",
-  coverage:"Coverage", scenario:"Scenario", settings:"Settings", about:"About", presolo:"Pre-solo"
+  coverage:"Coverage", scenario:"Scenario", settings:"Settings", about:"About", presolo:"Pre-solo", "mental-math":"Mental math"
 };
 function nameBack(path, visit = current) {
   if (!back) return;
@@ -264,7 +267,7 @@ export function beginVisit(event) {
   const seen = new WeakSet();
   function restore() {
     if (cancel.signal.aborted) return;
-    main.querySelectorAll("details").forEach((d,i) => {
+    pageDetails().forEach((d,i) => {
       if (!seen.has(d) && place.details[i] !== undefined) d.open = place.details[i];
       seen.add(d);
     });

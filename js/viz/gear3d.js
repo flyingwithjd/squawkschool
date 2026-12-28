@@ -58,7 +58,8 @@ export function mount(host, opts = {}) {
   const band = () => { const cs = [...F.stage.querySelectorAll(".corner.tl, .corner.tr")]; if (cs.length) S.setTopBand(Math.max(...cs.map((c) => c.offsetTop + c.offsetHeight)) + 6); }; band(); requestAnimationFrame(band);
   const phone = matchMedia("(max-width: 600px)"); phone.addEventListener?.("change", () => { cornerFor(); });
   function cornerFor() { const full = CORNER[gt], short = PHONE_CORNER[gt]; F.corner("tr", phone.matches && short ? short : full); band(); }
-  let cs = "ahead", gt = "tri", yaw = 0, t0 = 0, run = false, retrCap = "", retrT0 = 0, pin = null;   // pin: a test can hold the retract animation at one frame
+  let gt = opts.initial?.gear === "tail" ? "tail" : "tri";
+  let cs = gt === "tail" ? "behind" : "ahead", yaw = 0, t0 = 0, run = false, retrCap = "", retrT0 = 0, pin = null;   // pin: a test can hold the retract animation at one frame
   const HL = { tri: ["gear"], tail: ["tgear"], retr: ["rgear"], float: ["floats"], ski: ["skis"] };
   G.mode("tail"); const tailCG = G.tail0.cg(); CASE.behind.x = tailCG.x; CASE.behind.y = tailCG.y;   // the CG mark is the 172's own CG point, tipped with the airplane
   const drop = S.cueLine(2, { color: YEL, width: 1.6, opacity: 0.9, dash: [0.3, 0.22] }), ring = S.cueLine(33, { color: YEL, width: 2.6, opacity: 1 }), axle = S.cueLine(2, { width: 1.6, opacity: 0.75, dash: [0.35, 0.25] });

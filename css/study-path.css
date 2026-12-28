@@ -28,12 +28,26 @@
 }
 .quiz-unsure .rating { display:inline; margin-right:6px; color:var(--gold); }
 .quiz-results .exam-question .quiz-compare { margin:0 0 14px; }
-.quiz-work .case-setup { margin-top:10px; }
-.quiz-work .compare-diagram {
-  margin-top:14px; padding-top:5px; border-top:1px solid var(--line2);
+.quiz-work .study-body > details {
+  border:0; border-top:1px solid var(--line); margin:16px 0 0; padding:0;
 }
-.quiz-work .compare-diagram summary { color:var(--gold); }
-.quiz-work .compare-diagram + .compare-reading { margin-top:5px; }
+.quiz-work .study-body > details + details { margin-top:0; }
+.quiz-work .study-body > details:first-child { margin-top:0; border-top:0; }
+.quiz-work .study-body > details > summary {
+  display:flex; gap:10px; align-items:center; min-height:48px; list-style:none; cursor:pointer;
+  font-size:16px; font-weight:600; line-height:1.4; color:var(--ink2); padding-block:12px;
+  -webkit-tap-highlight-color:transparent; scroll-margin-top:88px;
+}
+.quiz-work .study-body > details > summary::-webkit-details-marker { display:none; }
+.quiz-work .study-body > details > summary::after {
+  content:""; flex:none; width:9px; height:9px; margin:-4px 5px 0 auto;
+  border:solid var(--gold); border-width:0 1.6px 1.6px 0; transform:rotate(45deg);
+}
+.quiz-work .study-body > details[open] > summary::after { transform:rotate(225deg); margin-top:4px; }
+.quiz-work .study-body > details[open] > summary,.quiz-work .study-body > details > summary:is(:active,:focus-visible) { color:var(--gold); }
+.quiz-work summary .study-icon { flex:none; color:var(--acc); }
+.quiz-work .page-visual { container:lesson-visual / inline-size; isolation:isolate; }
+.quiz-work .compare-diagram summary .label { display:block; color:var(--ink2); letter-spacing:.12em; }
 .review-diagram .viz,.review-diagram .expt { margin:6px auto 14px; }
 .review-diagram .expt { grid-template-columns:minmax(0,1fr); }
 .review-diagram .expt-chart { width:min(100%,425px); padding:8px; }

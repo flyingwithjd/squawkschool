@@ -2,261 +2,261 @@
 // Pane numbers match the numbered views in lesson URLs, starting at one.
 export default {
   "gl13/asi": [
-    ["gl14/wind", "Why can the needle stay steady while my groundspeed changes?", "Airspeed comes from the flow of air past the airplane. Change the wind in the triangle and the whole mass of air carries you across the ground at a different speed."],
-    ["gl13/block", "Can an airspeed indicator act like an altimeter?", "Yes. With the pitot inlet and drain sealed, the trapped pressure stays nearly constant. If the static source is clear, falling static pressure in a climb makes indicated airspeed rise.", 1, {fault:"pitotdrain", position:"climb"}]
+    ["gl14/wind", "Why can the needle stay steady while my groundspeed changes?", "Wind moves the air you’re flying through. Here 120 kt through the air gives only 88 kt along the route. Reduce wind to zero with airspeed fixed and compare the arrows."],
+    ["gl13/block", "Can an airspeed indicator act like an altimeter?", "Yes. With pitot inlet and drain sealed, trapped pressure stays fixed. If the static source is clear, the reading rises as you climb and falls as you descend. Compare Inlet blocked with Inlet + drain.", 1, {fault:"pitotdrain", position:"climb"}]
   ],
   "gl13/alt": [
-    ["gl13/vsi", "Why can I see the altimeter move before the climb rate settles?", "A conventional VSI needs a pressure difference to show a climb. Its calibrated leak delays the pressure change on one side of the diaphragm, so the rate takes time to settle."],
-    ["gl10/overview", "Why does the altimeter setting matter under an airspace shelf?", "If the altimeter reads low, the airplane may be closer to a shelf than the pilot thinks. Leave the distance at 15 NM and raise the altitude by 500 ft. Watch what happens at the Bravo floor.", 2]
+    ["gl13/vsi", "Why can I see the altimeter move before the climb rate settles?", "The altimeter senses static pressure directly. The conventional vertical speed indicator compares that pressure with a delayed sample. A calibrated leak creates the delay. The needle can show a climb before it shows the correct rate."],
+    ["gl10/overview", "Why does the altimeter setting matter under an airspace shelf?", "If the altimeter reads low, you’re higher than you think. At 15 NM here, 2,500 ft leaves just 500 ft below Bravo. Another 500 ft puts you inside. Check the local setting and allow a margin.", 2]
   ],
   "gl13/vsi": [
     ["gl13/block", "My VSI reads zero and the altimeter is frozen. Do they confirm I’m level?", "They share a static source. A blockage can trap the same pressure at both instruments, freezing the altimeter and letting the VSI settle to zero even in a climb.", 1, {fault:"static", position:"climb"}]
   ],
   "gl13/block": [
-    ["gl2/pitot", "Why can the airspeed indicator be wrong even with a clear pitot tube?", "The instrument compares two pressures. If the static port freezes over, the airspeed indicator compares the pitot pressure with an old static pressure.", 1, {fault:"static", position:"descend"}],
-    ["fl11/cp", "Which instruments could give me an independent check on a suspected static blockage?", "Choose Climb, then 2 · Set. Watch attitude and RPM first. On this conventional panel, the attitude gyro and tachometer have sources independent of static pressure. Compare the expected performance in 3 · Check."]
+    ["gl2/pitot", "Why can the airspeed indicator be wrong even with a clear pitot tube?", "It compares pitot pressure with static pressure. Here the static port blocked at 4,500 ft. Below that altitude, trapped static pressure is too low, so airspeed reads high. Climb above it and the error reverses.", 1, {fault:"static", position:"descend"}],
+    ["fl11/cp", "Which instruments could give me an independent check on a suspected static blockage?", "Compare attitude and RPM with the performance you’d expect. The attitude gyro and tachometer on this panel are independent of static pressure. Try Climb, Set and Check. Neither instrument alone can verify altitude or airspeed."]
   ],
   "gl13/gyro": [
-    ["gl13/turn", "Why can a turn coordinator show a different turn rate at the same bank?", "Its tilted gyro senses roll and turn rate. In a steady level turn, the same bank produces a slower turn at higher airspeed. Keep the bank fixed and compare 90 with 120 KTAS."]
+    ["gl13/turn", "Why can a turn coordinator show a different turn rate at the same bank?", "The tilted gyro senses roll as well as turn rate. Once bank is steady, a coordinated level turn takes longer at higher true airspeed. Keep the bank fixed and switch from 90 to 120 kt."]
   ],
   "gl13/turn": [
     ["fl8/xwind", "Can I have the ball off center and still track straight down the runway?", "Yes. Compare Sideslip with Crab. In a sideslip the bank into the wind counters drift and opposite rudder aligns the nose. The airplane can track straight with the ball off center.", 2],
-    ["fl3/spin", "What makes a skid on the turn to final especially risky?", "Excess rudder into the turn creates yaw. If the wing stalls with that yaw present, the airplane can start to spin with very little height left."]
+    ["fl3/spin", "What makes a skid on the turn to final especially risky?", "Excess inside rudder adds yaw while the airplane may still be overshooting. If you stall with that yaw present, a spin can start close to the ground. Go around if you can’t make a safe, coordinated turn."]
   ],
   "gl13/aihi": [
-    ["gl2/gyro", "Why would the attitude and heading indicators start drifting together?", "On a panel where both gyros depend on one vacuum pump, a failing pump can slow them together. Trace the power sources to find an independent instrument."],
-    ["gl13/compass", "Could a compass disagree with a healthy heading indicator during a turn?", "Yes. Magnetic dip can make the compass lead or lag the turn. Compare the two in straight, level, unaccelerated flight and account for compass deviation."]
+    ["gl2/gyro", "Why would the attitude and heading indicators start drifting together?", "Both mechanical gyros on this panel use vacuum power. A common loss of suction can slow them together. In Vacuum failure, compare the electric turn coordinator with the apparently level attitude indicator."],
+    ["gl13/compass", "Could a compass disagree with a healthy heading indicator during a turn?", "Yes. In the Northern Hemisphere a turn from north can make the compass initially indicate the opposite direction. Compare From north with From south. Check alignment in straight, level, unaccelerated flight and account for deviation."]
   ],
   "gl13/compass": [
-    ["gl14/wind", "Why do two airplanes flying the same magnetic heading need different compass readings?", "Follow TVMDC to the deviation correction. Each airplane can have its own magnetic influences. Use the deviation card for that airplane to turn the magnetic heading into a compass heading.", 2]
+    ["gl14/wind", "Why do two airplanes flying the same magnetic heading need different compass readings?", "Electrical equipment and nearby metal can affect each compass differently. For a magnetic heading of 090°, the example cards call for 087° in Trainer A and 094° in Trainer B. Use the card for your airplane.", 2]
   ],
   "gl13/oat": [
-    ["gl13/alt", "How can the indicated altitude change while I’m parked?", "Turning the setting knob changes the reference pressure. Leave the local pressure alone and try two different dial settings at the same spot.", 1, {mode:"fixed"}],
-    ["wx4/da", "Why recheck the temperature just before takeoff?", "A hot ramp can mean less dense air than you planned for earlier. Raise the temperature at the same pressure altitude and watch the density altitude climb."]
+    ["gl13/alt", "How can the indicated altitude change while I’m parked?", "The setting knob changes the reference pressure. Here the dial is set 0.25 inHg above the local report, adding about 250 ft to the indication. Select Set local. The reading changes without moving the airplane.", 1, {mode:"fixed"}],
+    ["wx4/da", "Why recheck the temperature just before takeoff?", "Warmer air at the same pressure is less dense. Raise Temperature with pressure altitude unchanged. Higher density altitude can mean a longer takeoff roll and less climb performance than you planned for earlier."]
   ],
   "gl13/scn": [
-    ["gl2/gyro", "Why might the radios and a turn coordinator fail together?", "Choose Power lost, then Electrical. A conventional electric turn coordinator may share the airplane’s electrical supply with the radios. Compare the gyros that still have vacuum power."]
+    ["gl2/gyro", "Why might the radios and a turn coordinator fail together?", "A total electrical failure can silence the radios and let the electric turn gyro wind down. Compare Power lost with All working to see which gyros keep running on vacuum. Check the power sources in your airplane.", 1, {"fail":"elec"}]
   ],
   "fl11/cp": [
-    ["gl13/vsi", "Why can chasing the VSI turn one small error into a series of climbs and descents?", "The rate indication can lag the airplane. A second pitch correction before the first one shows up may be more than you needed.", 1, {seconds:12}]
+    ["gl13/vsi", "Why can chasing the VSI turn one small error into a series of climbs and descents?", "At 12 seconds the actual climb is nearly over, but the conventional needle still shows about 260 ft/min up. Chasing that old rate can start a descent. Cross-check attitude and altitude and let the correction take effect.", 1, {seconds:12}]
   ],
   "fl11/man": [
-    ["fl2/turn", "At the same bank, why does a faster airplane need more space to turn?", "In a coordinated level turn the bank sets the sideways acceleration. With more speed, the airplane covers more ground in still air while its direction changes more slowly."]
+    ["fl2/turn", "At the same bank, why does a faster airplane need more space to turn?", "At a given bank in coordinated level flight, sideways acceleration stays the same. A faster airplane changes direction more slowly while covering more distance. Compare both the radius and the time for a 90° turn."]
   ],
   "fl11/ua": [
-    ["gl3/load", "Why can a sharp pull out of a dive bring on a stall at high speed?", "Curving the flight path upward can demand several times the airplane’s weight in lift. That higher load raises stall speed, just as it does in a steep level turn.", 1, {bank:60}]
+    ["gl3/load", "Why can a sharp pull out of a dive bring on a stall at high speed?", "Pulling sharply increases the load on the wing. It can reach its critical angle of attack at a much higher speed. Compare 1 g and 2 g here. Pulling hard while banked can tighten a dive.", 1, {bank:60}]
   ],
   "fl11/t180": [
-    ["gl17/sd", "Why might rolling level feel like starting a turn the other way?", "Your inner ear can adapt to a sustained turn. Rolling out then creates a fresh sensation of rotation in the opposite direction, even when the instruments show level wings.", 2, {phase:"stop"}]
+    ["gl17/sd", "Why might rolling level feel like starting a turn the other way?", "Your inner ear can adapt to a sustained turn. Rolling out then produces a fresh sensation of turning the opposite way. Without a reliable horizon, keep scanning the flight instruments and ask ATC for help promptly.", 2, {phase:"stop"}]
   ],
   "fl11/scn": [
-    ["gl16/work", "Why can changing a frequency make it harder to keep up on arrival?", "Tuning draws your attention away from flying. Add a traffic call, then try Stage radios. See how much work moves out of the busiest part of the arrival."]
+    ["gl16/work", "Why can changing a frequency make it harder to keep up on arrival?", "Tuning competes with looking for traffic and flying the arrival. Add a traffic call, then try Stage radios. Loading the expected frequency in standby early saves time. Verify the assigned frequency before switching."]
   ],
   "gl14/charts": [
-    ["gl10/chart", "Two airports have magenta circles. Do the same rules apply at both?", "Read the line style. A dashed magenta boundary can mark Class E at the surface, while a shaded magenta edge commonly marks a transition to Class E beginning at 700 ft AGL.", 1, {key:"E"}],
-    ["gl14/latlong", "Why measure a mile using latitude marks instead of longitude marks?", "One minute of latitude is about one nautical mile. Change Latitude while keeping Span constant. The meridians converge toward the pole, so the same span of longitude covers less ground."]
+    ["gl10/chart", "Do a dashed magenta line and a shaded magenta band mean the same thing?", "No. Here the dashed boundary marks Class E at the surface. The shaded band fades toward the side where Class E starts at 700 ft above ground. Compare the floors at 6 and 2 NM.", 1, {key:"E"}],
+    ["gl14/latlong", "Why measure a mile using latitude marks instead of longitude marks?", "One minute of latitude is about one nautical mile. Longitude lines converge toward the poles. At 60° north, 18 minutes of longitude span about 9 NM, while 18 minutes of latitude still span about 18 NM."]
   ],
   "gl14/latlong": [
-    ["gl8/taf", "Why does this evening’s weather forecast have tomorrow’s date?", "TAFs use UTC. An evening arrival in the United States can fall after midnight UTC. Select FM120000 and find where day 11 becomes day 12 on the timeline."]
+    ["gl8/taf", "Why does this evening’s weather forecast have tomorrow’s date?", "TAFs use UTC. An evening arrival in the U.S. can fall after midnight UTC. Select FM120000. The first two digits give the day, the next four the time. The change starts at 0000Z on the 12th."]
   ],
   "gl14/wind": [
-    ["gl8/fbcalc", "If I climb to escape a headwind, will I need a new heading too?", "Possibly. Compare true heading and groundspeed at different forecast levels. Turn the course north and check again. A wind that slowed you on one course may push you sideways on another."],
-    ["wx2/pat", "Why can my downwind leg drift away from the airport when I’m pointing parallel to the runway?", "A crosswind can move the airplane sideways even when the nose points parallel to the runway. In Rectangle, set Wind from to 180°. Compare heading with track to see the correction needed to stay on the line."]
+    ["gl8/fbcalc", "If I climb for a stronger tailwind, will I need a new heading too?", "Possibly. A different crosswind calls for a new heading to hold the same track. Compare headings and groundspeeds at each level. Choose Fly north to see how the same west wind can become a crosswind."],
+    ["wx2/pat", "Why can my downwind leg drift away from the airport when I’m pointing parallel to the runway?", "A crosswind can carry you away from the field. Try a wind from 330° on this eastbound leg. The nose points slightly north of east to cancel the southward drift."]
   ],
   "gl14/calc": [
-    ["gl14/plan", "What can a late checkpoint tell me about the plan?", "Increase the time for the last 30 NM. That implies a lower groundspeed. If it continues, the remaining legs take longer and use more fuel. Compare the arrival fuel with the planned reserve.", 2],
-    ["gl5/cruise", "Will slowing down always get me farther on the same fuel?", "Range depends on miles covered per gallon. Add a strong headwind and compare NM/gal across power settings. Lower fuel flow can still leave fewer miles per gallon if groundspeed falls enough.", 2]
+    ["gl14/plan", "What can a late checkpoint tell me about the plan?", "Taking longer over 30 NM means lower groundspeed. Here you still have 90 NM to go. If the slower groundspeed holds, each extra minute on the last 30 NM adds three minutes to the remaining estimate.", 2],
+    ["gl5/cruise", "Will slowing down always get me farther on the same fuel?", "No. In this 40 kt headwind, you burn less per hour at 2,200 RPM but cover only 8.06 NM per gallon. At 2,400 RPM the higher groundspeed gives 8.29 NM per gallon. Set the wind to calm and compare again.", 2, {"wind":40}]
   ],
   "gl14/plan": [
-    ["gl14/calc", "Will the fuel plan hold if the next leg takes longer?", "Keep groundspeed at 100 kt and fuel flow at 8 gal/h. Compare 100 NM with 125 NM. The extra 15 minutes costs 2 gallons. How much can you still keep in reserve?", 1, {mode:"fuel", gph:8, gs:100, dist:100}],
-    ["gl15/prep", "Which of my daytime checkpoints will disappear after sunset?", "Choose Route and compare the river bend with the lit junction. Unlit features can blend into the terrain. Look for a distinctive light pattern and confirm it with another landmark."]
+    ["gl14/calc", "Will the fuel plan hold if the next leg takes longer?", "At 100 kt, extending the leg from 100 to 125 NM adds 15 minutes. That’s a quarter hour at 8 gal/h, or 2 more gallons. Before accepting the longer route, check how much fuel you’d have left at landing.", 1, {"mode":"fuel", "gph":8, "gs":100, "dist":100}],
+    ["gl15/prep", "Which of my daytime checkpoints will disappear after sunset?", "The unlit river bend can blend into the terrain. Look for the highway junction near the south edge of town. Check that its pattern of lights, location and the time you reach it all fit your plan.", 1, 1]
   ],
   "gl14/fp": [
-    ["gl4/radar", "If ATC sees me on radar, is my VFR flight plan open?", "A radar identification gives the controller a way to follow your target. An ordinary VFR flight plan has a separate activation and closure process with Flight Service."]
+    ["gl4/radar", "If ATC sees me on radar, is my VFR flight plan open?", "Radar contact alone can’t tell you. ATC can receive your code and altitude without an active VFR flight plan. Confirm activation with Flight Service or your filing service and close the plan on arrival, even at a towered airport.", 1, {"source":"mode"}]
   ],
   "gl14/vor": [
-    ["gl14/wind", "Why might the VOR needle stay centered with the nose pointed off course?", "A steady wind correction can hold the selected course over the ground. The VOR shows where you are relative to that course, while your nose points into the crosswind."]
+    ["gl14/wind", "Why might the VOR needle stay centered with the nose pointed off course?", "The needle shows where you are relative to the selected course. In a crosswind you may have to point the nose well into the wind to stay there. Compare Aim along course with Correct for wind."]
   ],
   "gl14/gps": [
-    ["gl13/asi", "My GPS and airspeed indicator disagree. Which one tells me how soon I’ll arrive?", "Compare 6,000 ft with Headwind. The airspeed indicator responds to the air flowing past the airplane. When tracking directly to the airport, use GPS groundspeed to estimate your arrival.", 2],
-    ["gl16/auto", "Why is the flight plan on the screen while the airplane flies past the turn?", "The route can be displayed while the autopilot still holds a heading. Compare the active mode and the actual track with the leg you expected to fly.", 1, {k:1}]
+    ["gl13/asi", "My GPS and airspeed indicator disagree. Which one tells me how soon I’ll arrive?", "Use reliable GPS groundspeed when tracking directly to the airport. Compare Headwind with the calm 6,000 ft case. Both show 90 kt indicated, but the headwind cuts groundspeed from 95 to 75 kt, so 25 NM takes 20 minutes.", 2, 2],
+    ["gl16/auto", "Why is the flight plan on the screen while the airplane flies past the turn?", "A displayed flight plan doesn’t guarantee the autopilot is following it. Here green HDG is still active and white GPS is armed. In the sketch, select Capture and then Track to check the mode change and the turn toward 120°.", 1, {"k":1}]
   ],
   "gl14/lost": [
-    ["gl14/plan", "How can my last reliable checkpoint help when two towns look alike?", "Select the bridge leg. Start from the last place you positively identified, the lake. Change the wind speed and check the estimated time to the bridge. Time, track and another landmark help confirm your position.", 1, {leg:1}]
+    ["gl14/plan", "How can my last reliable checkpoint help when two towns look alike?", "From the lake, the bridge is about seven minutes away here. Change the wind and recalculate. Compare your track, elapsed time and another landmark. If unsure of your position, ask ATC for help early.", 1, {leg:1}]
   ],
   "gl14/xc": [
-    ["gl8/fbcalc", "Why doesn’t the tailwind on the way home make up for the headwind going out?", "Note the time at 12,000 ft, then choose Reverse course. For equal legs at the same true airspeed, you spend longer fighting the headwind than enjoying the tailwind. Compare the combined time with the calm example."]
+    ["gl8/fbcalc", "Why doesn’t the tailwind going out make up for the headwind on the way home?", "You spend longer in the headwind. At 12,000 ft here, 60 NM east takes about 24 minutes. Reverse course and it takes about 53 minutes west. In calm air the round trip takes about 65½ minutes."]
   ],
   "gl14/scn": [
-    ["ad2/sbt", "What could I lose by waiting ten more minutes to divert?", "The fuel used while you wait also reduces your range. Try the delay and see whether you can still reach your backup with the reserve you planned."]
+    ["ad2/sbt", "What could I lose by waiting ten more minutes to divert?", "You could lose the option of reaching Mill with 45 minutes of fuel left. Select Mill, then Wait 10 min to see the fuel at landing drop from 49 to 39 minutes. What if Alder closes too?"]
   ],
   "gl15/vision": [
-    ["gl17/hyp", "Why can the runway be harder to spot from altitude even on a clear night?", "The light-sensitive cells you rely on at night are vulnerable to reduced oxygen. Night vision can suffer before you feel short of breath."],
-    ["gl17/eyes", "Is the spot where a light disappears at night the same as my everyday blind spot?", "They have different causes. The center of your vision has few rods for dim light. The blind spot you can find in daylight is off center, where the optic nerve leaves the eye.", 2]
+    ["gl17/hyp", "Why can the runway be harder to spot from altitude even on a clear night?", "At 5,000 ft the oxygen fraction is still about 21%, but a lungful can deliver less oxygen. Compare the gold pairs in the two samples. Night vision can suffer well below the altitude where crew oxygen use becomes mandatory.", 1, {"altitude":5000}],
+    ["gl17/eyes", "Is the spot where a light disappears at night the same as my everyday blind spot?", "No. The center of vision lacks the rods that detect faint light. Your everyday blind spot lies off center, where the optic nerve leaves the eye. Change the spacing to move the X off that spot.", 2, {"mode":"model", "spacing":60}]
   ],
   "gl15/illus": [
-    ["ap5/papi", "I feel high over dark water. How can I check my height?", "Dark water takes away the surface detail you normally use to judge height. Once aligned and within coverage, the PAPI gives an independent glidepath cue. Two white and two red lights indicate on path.", 1, {papi:3.65}]
+    ["ap5/papi", "Over dark water, how can I check my approach angle?", "Dark water removes height cues. Once aligned and within coverage, check the PAPI. Four white lights here indicate you’re high. Move the viewing angle to 3° and compare the two white and two red lights on path.", 1, {papi:3.65}]
   ],
   "gl15/poslights": [
-    ["gl4/see", "A light gets brighter but stays beside the same windshield screw. Why is that a concern?", "A steady bearing with decreasing distance can mean a collision course. The traffic you most need to spot can show very little sideways motion."]
+    ["gl4/see", "A light gets brighter but stays beside the same windshield screw. Why is that a concern?", "A nearly fixed bearing with decreasing distance can mean a collision course. Brightness alone is unreliable. Keep scanning and look for a growing shape that stays in the same part of the windshield."]
   ],
   "gl15/apt": [
-    ["ap5/bcn", "Why can I see an airport beacon but no runway lights?", "The beacon helps locate the airport. The runway lighting may be pilot controlled on a published frequency, so check the airport listing for how to activate it."],
-    ["ap2/disp", "Why is there pavement before the green threshold lights?", "A displaced threshold moves the start of the landing area in that direction down the runway. The pavement you see first can be available for other uses."]
+    ["ap5/bcn", "Why can I see an airport beacon but no runway lights?", "The beacon helps locate the airport. Runway lights may be pilot controlled, out of service or on a different schedule. Check the airport listing, lighting frequency and current notices. Confirm the runway before descending.", 1, {"inUse":false}],
+    ["ap2/disp", "Why is there pavement before the green threshold lights?", "At this displaced threshold, the pavement with white arrows is usable for takeoff. Select Threshold bar to see where landing distance begins in this direction. Yellow chevrons rule out normal takeoffs, landings and taxiing.", 1, {"mark":"disp"}]
   ],
   "gl15/def": [
-    ["gl11/current", "Can I log a night landing that doesn’t count toward carrying passengers at night?", "Yes. Logging night time and carrying passengers at night have different time windows. Compare Night Touch & go with Night Full stops. Even during the passenger window, the kind of landing matters.", 1, {mode:"pax", night:true}]
+    ["gl11/current", "Can I log a night landing that doesn’t count toward carrying passengers at night?", "Yes. Night logging starts at the end of evening civil twilight. For night passenger currency, takeoffs and full-stop landings must fall between one hour after sunset and one hour before sunrise. Compare the two night entries.", 1, {"mode":"pax", "night":true, "entry":"night"}]
   ],
   "gl15/equip": [
-    ["gl11/inop", "The flight starts in daylight. Why does a broken position light matter now?", "At a typical airport in the contiguous U.S., the position light requirement begins at sunset. Move the planned return past sunset and check the equipment decision again.", 2]
+    ["gl11/inop", "The flight starts in daylight. Why does a broken position light matter now?", "In the lower 48, position lights are required from sunset to sunrise. Here a 19:45 return falls in twilight after sunset. Even for an earlier daytime flight, repair or properly defer the defect.", 2]
   ],
   "gl15/prep": [
-    ["gl15/vision", "Why might a dim light vanish when I look straight at it?", "Under Dark sky, compare Direct with Glance 10° left. The center of your vision has few rods for dim light. Looking slightly to one side can bring the light back into view."]
+    ["gl15/vision", "Why might a dim light vanish when I look straight at it?", "The center of vision is rich in cones but lacks the rods that detect faint light. Under Dark sky, switch from Direct to Glance 10° left. The image falls on a more sensitive part of the retina. Keep scanning."]
   ],
   "gl15/ground": [
-    ["ap3/hs", "Why mark the tricky intersections before I start rolling?", "At night it’s easy to mistake a line of lights for your turn. Locating the hot spots on the diagram gives you a place to slow down and verify the signs before you get there."]
+    ["ap3/hs", "Why mark the tricky intersections before I start rolling?", "At night a line of lights can look like your turn. Follow the yellow arrow toward HS 1 and find the first hold line. Expect a red 36R–18L sign there because heading west puts the 36R threshold on your left."]
   ],
   "gl15/climb": [
-    ["gl17/sd", "Why can acceleration into a dark sky feel like the nose is pitching up?", "Choose Speed-up. Compare what the pilot feels with the actual pitch. The inner ear can mistake acceleration for tilting back, tempting the pilot to lower the nose. Cross-check the instruments."]
+    ["gl17/sd", "Why can acceleration into a dark sky feel like the nose is pitching up?", "Your inner ear can mistake forward acceleration for tilting backward. Compare Speed-up with Slowdown to see how the sensation reverses. A false nose-high feeling can tempt you to push forward, so check attitude and climb indications first.", 1, {"illusion":"somato"}]
   ],
   "gl15/land": [
-    ["gl17/opt", "Why might a narrow runway tempt me to fly a low approach?", "A narrow strip can look like your familiar runway viewed from farther above it. Trying to make the picture look familiar can pull you below the intended glidepath."],
-    ["ap5/rwy", "Why do some centerline lights turn red as I roll out?", "On a runway with standard centerline lighting, alternating red and white marks the stretch from 3,000 to 1,000 feet remaining. The final 1,000 feet shows red.", 2]
+    ["gl17/opt", "Why might a narrow runway tempt me to fly a low approach?", "A narrow runway can look like a familiar one seen from greater height. Trying to widen the picture by descending can put you below the glidepath. Choose Compare to see why the same position looks different."],
+    ["ap5/rwy", "Why do some centerline lights turn red as I roll out?", "On the standard centerline lighting shown here, alternating red and white starts with 3,000 ft left. All red means the last 1,000 ft. Check the centerline separately from the yellow runway edge lights.", 2]
   ],
   "gl15/emerg": [
-    ["gl2/elec", "Why can the engine keep running after the panel goes dark?", "Switch to Alternator failed and turn on the landing light. The battery now supplies the load. Even if the bus loses power, this trainer’s engine-driven magnetos supply their own ignition spark."],
-    ["gl9/terrain", "Why is the darkest patch a poor clue to an open field?", "An unlit obstruction can disappear into the background. Switch from Road to Wires and see what was there all along. Identifying terrain and obstacles before dark is more useful than judging a field by a patch of darkness.", 2]
+    ["gl2/elec", "Why can the engine keep running after the panel goes dark?", "This Skyhawk’s engine-driven magnetos make their own ignition power. Compare Low battery with Normal and find the magnetos in the drawing. Even if the battery can no longer power the panel, the plugs can still fire.", 1, {"case":"reserve"}],
+    ["gl9/terrain", "Why is the darkest patch a poor clue to an open field?", "Darkness can hide a ditch, wires or trees. Compare Road with Closer look to see how easy it is to miss wires even in daylight. Identify terrain, obstacles and potential landing areas along your route before dark.", 2]
   ],
   "gl15/scn": [
-    ["gl15/land", "Could I be lined up with a taxiway even though I see two rows of lights?", "Yes. Compare Views 2 and 3. Blue edges outline a taxiway. Trace the edge lights to both ends and check the threshold colors before deciding whether either strip is a runway."]
+    ["gl15/land", "Could I be lined up with a taxiway even though I see two rows of lights?", "Yes. Compare Views 2 and 3. Blue edge lights outline a taxiway. Before descending, confirm the green threshold, red far end, heading and airport layout together. A road can look convincing too."]
   ],
   "gl17/hyp": [
-    ["gl15/vision", "What might I lose at night before I even notice I’m short of oxygen?", "Sensitivity to faint lights can fall early. Try Direct and Glance 10° left under Dark sky. The illustration shows which cells pick up dim lights, the ability reduced oxygen can impair."]
+    ["gl15/vision", "What might I lose at night before I even notice I’m short of oxygen?", "A faint light may disappear. The rods you rely on in dim light are sensitive to oxygen shortage. Compare Direct with Glance 10° left under Dark sky to see where those rods help most."]
   ],
   "gl17/types": [
-    ["gl2/heat", "How can I be short of oxygen at low altitude with plenty of air in the cabin?", "A leak in the exhaust system can let carbon monoxide enter through the heater. It binds to hemoglobin, reducing the blood’s ability to carry oxygen."]
+    ["gl2/heat", "How can I be short of oxygen at low altitude with plenty of air in the cabin?", "A leak in the exhaust system can let carbon monoxide enter through the heater. It binds to hemoglobin, reducing the blood’s ability to carry oxygen.", 1, {"cabin":"leak"}]
   ],
   "gl17/hv": [
-    ["gl17/types", "How can a pilot breathe faster and still have too little oxygen?", "At altitude the pressure of oxygen in each breath is lower. Faster breathing can also reduce carbon dioxide, so symptoms of hypoxia and hyperventilation can overlap.", 1, {mode:1}]
+    ["gl17/types", "How can a pilot breathe faster and still have too little oxygen?", "At altitude, lower oxygen pressure means less oxygen passes from lungs to blood. Breathing too fast can also drive down carbon dioxide. Hypoxia and hyperventilation can happen together. Take possible oxygen shortage seriously.", 1, {mode:1}]
   ],
   "gl17/ears": [
-    ["gl2/press", "Why can my ears feel a descent inside a pressurized airplane?", "Your ears respond to cabin pressure. Change aircraft altitude and compare the cabin altitude with it. As cabin pressure rises in descent, the middle ear needs time and an open passage to equalize."]
+    ["gl2/press", "Why can my ears feel a descent inside a pressurized airplane?", "As cabin pressure rises, air has to enter the middle ear through a narrow tube to equalize pressure. Lower the airplane below 8,000 ft here and watch cabin pressure rise as cabin altitude falls."]
   ],
   "gl17/sd": [
-    ["gl2/gyro", "If my body says we’re level, what could tell me we’re still turning?", "Select All working, then compare Vacuum failure. In this example the electric turn coordinator still shows a right turn even when the vacuum-powered attitude indicator looks level."]
+    ["gl2/gyro", "If my body says we’re level, what could tell me we’re still turning?", "Here the electric turn coordinator shows a right turn and the attitude indicator shows a right bank. Select Vacuum failure. The turn coordinator still shows a right turn even when the attitude indicator looks level.", 1, {"fail":"none"}]
   ],
   "gl17/opt": [
     ["ap5/vasi", "If the runway slope fools my eyes, how can I check my glidepath?", "A two-bar VASI gives you a separate vertical reference when aligned and within coverage. On path, the far bar is red and the near bar white."]
   ],
   "gl17/eyes": [
-    ["gl4/see", "I scanned the whole windshield. How could I still miss a banked airplane?", "Choose High wing and change the bank. A wing can hide traffic even after you have scanned the entire visible sky. Compare the same view in Low wing to see how the blind area changes.", 2]
+    ["gl4/see", "I scanned the whole windshield. Where could traffic still be hiding?", "Your own wing can block the view into a turn. With High wing selected, compare Level and Raise left. Clear the area before turning and keep looking as you turn.", 2]
   ],
   "gl17/mot": [
-    ["gl2/heat", "Why does it matter that both passengers got headaches when the heat came on?", "Several people getting sick together suggests a shared exposure. Trace the air around the exhaust shroud to see how a leak could carry odorless carbon monoxide into the cabin.", 2]
+    ["gl2/heat", "Why does it matter that both passengers got headaches when the heat came on?", "Suspect carbon monoxide from an exhaust leak. Keep flying the airplane, shut off cabin heat, open fresh air vents and follow the emergency checklist. Land as soon as possible and get urgent medical help.", 2, {"cabin":"leak"}]
   ],
   "gl17/stress": [
-    ["gl16/work", "Why does a routine arrival start to feel rushed at the end of a long day?", "Fatigue leaves less attention for overlapping tasks. Briefing the arrival earlier spreads out the work so a frequency change and a turn need less of your attention at once."]
+    ["gl16/work", "Why does a routine arrival start to feel rushed at the end of a long day?", "Fatigue leaves less attention for tasks that pile up at once. Switch on Traffic call, then move the radio setup into cruise. Watch how much attention that frees for the arrival."]
   ],
   "gl17/dehyd": [
-    ["ad1/fit", "Why repeat the fitness check after a long wait on a hot ramp?", "Heat and fluid loss can change your alertness while you wait. Reconsider how you feel now, including any headache or fatigue, before committing to the flight."]
+    ["ad1/fit", "Why repeat the fitness check after a long wait on a hot ramp?", "Heat and fluid loss can dull attention, just as too little sleep can. A new headache on the ramp or trouble following the briefing is a reason to stop and reassess before starting the engine."]
   ],
   "gl17/alc": [
-    ["rg3/alc", "Why might the morning flight still be a poor choice eight hours after the last drink?", "Eight hours is only one condition. Residual impairment, a prohibited alcohol concentration or a hangover can still rule out the flight."]
+    ["rg3/alc", "Can I fly as soon as eight hours have passed since my last drink?", "Eight hours is one condition. Under § 91.17, being under the influence or having an alcohol concentration of 0.04 or more also rules out crewmember duties. A hangover can still impair you.", 1, 1]
   ],
   "gl17/dcs": [
-    ["gl2/press", "After a dive, why does cabin altitude matter if I’m riding in an airliner?", "The cabin can be pressurized and still have lower pressure than at sea level. A pressure drop can let dissolved nitrogen form bubbles, so the dive and the flight both matter."]
+    ["gl2/press", "After scuba diving, can I use an airliner’s cabin altitude to choose my wait time?", "Use the airplane’s actual altitude. Here a pressure loss could expose you to 20,000 ft instead of 8,000 ft. For flights above 8,000 ft MSL, the FAA recommends waiting at least 24 hours after any scuba dive."]
   ],
   "gl17/med": [
-    ["ad1/fit", "My medical is current. What could still make this a day to stay on the ground?", "A new illness, a medication, or a night without sleep can affect today’s performance. The fitness check looks at what has changed since the exam."]
+    ["ad1/fit", "My medical is current. What could still make this a day to stay on the ground?", "A medical certificate doesn’t tell you how you’ll perform on three hours of sleep. Check today’s illness, medication, stress, alcohol, fatigue and emotional state before you decide."]
   ],
   "gl17/scn": [
-    ["gl17/stress", "Why ask how much I slept all week if I got a decent night yesterday?", "Compare Long day with Sleep debt. Sleep loss can accumulate across several short nights. One better night may leave part of that fatigue in place.", 2]
+    ["gl17/stress", "I slept longer last night. Why ask about the whole week?", "Fatigue can build over several short nights. In Sleep debt, the pilot slept an hour longer on Thursday than in Long day, yet keeps repeating checklist items. Compare the earlier nights.", 2, {"week":"short"}]
   ],
   "gl16/why": [
-    ["gl15/def", "If I want to be back before dark, which time should I put on my plan?", "Choose a specific cutoff that gives you the daylight you need, with room for a delay. Sunset, the end of evening civil twilight and the passenger currency window happen at different times.", 1, {time:60}]
+    ["gl15/def", "If I want to be back before dark, which time should I put on my plan?", "Work back from the daylight you need, allowing for delays. Here sunset is 19:30, night logging starts at 20:00 and the night passenger window opens at 20:30. Use published times for your date and airport.", 1, {time:60}]
   ],
   "gl16/risk": [
-    ["gl5/runway", "Could a longer runway still leave me less room to stop?", "Yes. Compare Uphill and Downhill. Slope can change stopping distance, so useful margin depends on the distance you need as well as the runway length."]
+    ["gl5/runway", "Could a longer runway still leave me less room to stop?", "Yes. Gravity helps slow you uphill and works against you downhill. Compare Uphill and Downhill. Use performance data for the actual conditions, including any slope correction the airplane’s handbook provides.", 1, 2]
   ],
   "gl16/pave": [
-    ["ad1/pave", "How could arranging a ride for my passenger change a weather decision?", "Choose Arrange a ride. Taking the pressure off gives you room to wait. Check which risks are still present before deciding whether to go."]
+    ["ad1/pave", "How could arranging a ride for my passenger change a weather decision?", "A waiting passenger can make a delay feel costly. Choose Arrange a ride. The deadline eases, but the fog, low fuel and pilot fatigue still need separate decisions."]
   ],
   "gl16/three": [
-    ["gl8/gfa", "The airport is clear. Could a cloud layer still block the pass on the way?", "The terrain rises toward the ridge. Compare cloud bases and terrain using the same altitude reference to see where the space between them runs out."]
+    ["gl8/gfa", "The airport is clear. Could a cloud layer still block the pass on the way?", "Yes. At 19Z airport A is clear, yet the 5,800 ft MSL cloud base puts the 6,000 ft pass in cloud. Choose Ceiling & vis to see why both airports still show VFR.", 1, {"hour":7, "layer":"cld"}]
   ],
   "gl16/p5": [
-    ["ad2/sbt", "How could delaying a diversion cost me my backup airport?", "Choose Mill, then Wait 10 min. Compare the fuel left on arrival with your 45-minute goal. Now close Alder. How many options still meet your goal?"]
+    ["ad2/sbt", "How could delaying a diversion cost me my backup airport?", "You have only four minutes to spare for Mill. Of your 75 minutes of fuel, you need 26 for the flight and want 45 left at landing. Select Mill, then Wait 10 min and compare Alder."]
   ],
   "gl16/att": [
-    ["gl16/risk", "I’ve landed there in stronger wind. Why might today’s risk be higher?", "That memory leaves out factors like a wet runway or a different wind angle. Change one condition at a time and reconsider how likely a runway excursion has become."]
+    ["gl16/risk", "I’ve landed there in stronger wind. Why might today’s risk be higher?", "A different wind angle can mean more crosswind. A wet surface can also leave less stopping margin. Try the longer, dry runway. Does that change the chance of an overrun, the possible harm, or both?"]
   ],
   "gl16/hf": [
-    ["gl17/stress", "Why would a pilot still be tired after eight hours in bed?", "Choose Sleep debt. Look for gaps in the final night. Several short nights and interrupted sleep can add up, even if the pilot set aside eight hours for the last night.", 2]
+    ["gl17/stress", "Why would a pilot still be tired after eight hours in bed?", "Time in bed can overstate sleep. In Sleep debt, the pilot slept only six hours on Thursday, broken into three stretches, after several short nights. Look for the gaps in the final row.", 2, {"week":"short"}]
   ],
   "gl16/decide": [
-    ["gl8/metar", "After I divert, how can I tell whether the new plan is working?", "Check the time, visibility and ceiling in the latest observation at the new airport against the conditions you counted on. Keep checking the route and what you see outside as well."]
+    ["gl8/metar", "After I divert, how can I tell whether the new plan is working?", "Compare a fresh report with your limits. Here KDSM reports 3 SM visibility and a 1,200 ft ceiling at 1653Z. Check the report’s age, conditions along your route and the fuel left for another option.", 1, {"group":"3SM"}]
   ],
   "gl16/pit": [
-    ["gl16/pave", "What could I say to a passenger before departure to make turning back easier?", "Try “We’ll check the weather again at the river. If it’s below our limit, we’ll land early and drive.” That gives everyone a plan they can count on."]
+    ["gl16/pave", "What could I say to a passenger before departure to make a diversion easier?", "“We have a ten-knot crosswind limit. If the wind gets too strong for this runway, we’ll use the other airport if it’s suitable and drive from there.” Arrange the ride before leaving."]
   ],
   "gl16/sa": [
-    ["gl14/gps", "Both GPS screens agree. Why should a bridge in the wrong place bother me?", "The bridge below you is independent evidence. Switch between At bridge and 3 NM east. Two screens can repeat the same position error when they share one GPS source.", 2]
+    ["gl14/gps", "Both GPS screens agree. Why should a bridge in the wrong place bother me?", "Both screens use GPS 1, so both put you 3 NM east of the bridge. Switch the tablet to GPS 2 and compare the two maps. The bridge directly below you gives you an independent position check.", 2]
   ],
   "gl16/work": [
-    ["ap1/prep", "How can I make my first taxi at a busy airport easier before the wheels even touch?", "Find the likely exits, crossings and hot spots while you have time. When the clearance comes, compare the actual instructions with the diagram and clarify any difference."]
+    ["ap3/hs", "How can I prepare for taxi at a busy airport before I land?", "While workload is low, find likely exits and crossings on the airport diagram. Compare the traffic at hot spots HS 1 and HS 2. Check your taxi instructions against the diagram. If unsure, stop clear of the runway and ask for help."]
   ],
   "gl16/auto": [
-    ["gl2/ap", "Why does the airplane turn toward different headings in HDG and NAV?", "Engage AP and select HDG, then NAV. Here HDG follows the heading bug and NAV follows the captured course. Watch the active mode and check which way the airplane turns."]
+    ["gl2/ap", "Why does the airplane turn toward different headings in HDG and NAV?", "HDG follows the heading bug and NAV tracks a captured course. With the autopilot already on, select HDG, then NAV. Check the active mode as the airplane turns toward 120°, then 060° in this no-wind example.", 1, {"mode":"single"}]
   ],
   "gl16/scn": [
-    ["ad1/pave", "My passenger has to be home tonight. Which parts of the flight can I still change?", "You can change the departure time, route, airport or even how the passenger gets home. Taking the deadline off the pilot can make the weather decision easier."]
+    ["ad1/pave", "My passenger has to be home tonight. Which parts of the flight can I still change?", "Separate the passenger’s trip from yours. Try Arrange a ride and Rest overnight. You can still delay, reroute or cancel. Check which hazards remain before deciding whether the airplane leaves."]
   ],
   "ad1/fit": [
-    ["gl17/alc", "Why check a familiar cold medicine before flying?", "A medicine you use comfortably on the ground may still slow your reactions or make you drowsy. The illness itself can also affect your fitness.", 2]
+    ["gl17/alc", "Why check a familiar cold medicine before flying?", "Similar packages can contain different drugs. Compare the active ingredients in Product A and Product B. Both the illness and the medicine can impair you. Check with an aviation medical examiner if you’re unsure.", 2, {"product":"first"}]
   ],
   "ad1/pave": [
-    ["wx1/comp", "Why might a small wind shift matter more than a few extra knots of wind?", "A shift toward a right angle to the runway puts more of the wind across it. Keep the speed fixed and change the direction to see how much the crosswind grows."]
+    ["wx1/comp", "Can the crosswind get stronger even if the wind speed stays the same?", "Yes. On Runway 27, a 20 kt wind from 300° gives 10 kt across the runway. Change the direction to 330°. The larger angle puts about 17 kt across it."]
   ],
   "ad1/att": [
-    ["gl16/why", "When I catch myself thinking “it’ll be fine,” what can I check?", "Compare the latest estimate with a limit you chose before the pressure built. A specific time, fuel amount or weather minimum makes it easier to spot when your reasoning has changed."]
+    ["gl16/why", "When I catch myself thinking “it’ll be fine,” what can I check?", "Check the limit you set before the pressure built. In Delayed, compare the new arrival time with your 17:30 cutoff. Try Stop short and check again. Which plan still works?", 1, 1]
   ],
   "ad1/scn": [
-    ["gl16/hf", "Could the pressure to get home make me miss a change to the runway?", "Compare Last visit with Today. Pressure to leave can make it easy to rely on memory. Checking the current runway notice can catch a closure that changes the whole plan.", 2]
+    ["gl16/hf", "Could the pressure to get home make me miss a change to the runway?", "Yes. Repeated visits train you to expect the same runway. Compare Last visit with Today. Match both ends of the runway in the current closure notice to the diagram before you plan the approach.", 2]
   ],
   "ad2/p3": [
-    ["gl8/adv", "The advisory is near my route. How do I decide whether it affects my flight?", "Compare its affected area, altitude range and valid times with where you expect to be. A delay or altitude change can put you inside a hazard that the original plan avoided."]
+    ["gl8/adv", "The advisory is near my route. How do I decide whether it affects my flight?", "Compare your altitude, position and time with the forecast. Here 6,500 ft lies inside the turbulence layer. For a 17Z crossing, check both the 15Z and 18Z areas. Their edges can move between forecasts."]
   ],
   "ad2/dec": [
-    ["gl14/plan", "I changed heading to correct for drift. What would tell me the correction worked?", "Predict where the next landmark should appear and when you should reach it. Its position tests the new track, and the time tests your groundspeed estimate.", 1, {leg:1}]
+    ["gl14/plan", "I changed heading to correct for drift. What would tell me the correction worked?", "From Lake, predict where you’ll see Bridge. At 120 kt over the ground, the 14.2 NM leg takes about seven minutes. The bridge’s position tests your track, and the time tests your groundspeed estimate.", 1, {leg:1}]
   ],
   "ad2/sbt": [
-    ["rg3/fuel", "If my planned reserve exceeds the legal minimum, why avoid spending it on a delay?", "That extra fuel protects you against errors in wind, routing and arrival time. Using it now leaves fewer ways to manage the next surprise."]
+    ["rg3/fuel", "If I’ve planned extra fuel, how much delay can it cover?", "Subtract trip fuel and your planned reserve from usable fuel, then convert what’s left to minutes at the expected burn rate. Compare Day with Wind. Can you plan for ten extra minutes and still meet the 30-minute reserve requirement for this day VFR departure?"]
   ],
   "mn1/reg": [
-    ["gl11/inop", "The broken item isn’t in my equipment mnemonic. What else could require it?", "The airplane’s certification requirements, equipment list, an airworthiness directive or another operating rule could still require it. Use the actual inoperative equipment process to check."]
+    ["gl11/inop", "The broken item isn’t in my equipment mnemonic. What else could require it?", "For this trainer without an approved minimum equipment list, check certification requirements, equipment lists, operating rules and airworthiness directives. Even if none requires the item, § 91.213(d) has further steps before flight."]
   ],
   "mn1/adm": [
-    ["ad1/pave", "What could PAVE catch after I’ve passed my IMSAFE check?", "You could be rested and healthy while the airplane is short on fuel, fog is forming or a passenger is pressing you to leave. PAVE brings those parts of the trip into the same decision."]
+    ["ad1/pave", "What could PAVE catch after I’ve passed my IMSAFE check?", "You might be fit while the airplane is short on fuel, fog covers the route and a passenger is waiting. PAVE brings the aircraft, environment and outside pressure into the decision too.", 1, {"rest":true}]
   ],
   "mn1/chk": [
-    ["gl1/runup", "Why go back to the written checklist if I can say every item from memory?", "You can recite a step without having made the check, especially after an interruption. Compare the actual switch positions and indications with the written sequence."]
+    ["gl1/runup", "Why go back to the written checklist if I can say every item from memory?", "After an interruption it’s easy to remember saying “parking brake set” without setting it. Check the actual brake position. Use the written checklist to verify each action and indication before moving on."]
   ],
   "mn1/nav": [
-    ["gl14/wind", "Where does wind correction belong when I convert a chart course into a compass heading?", "Start with the true course and apply wind correction to get the true heading. Variation and then deviation take you from that heading to the compass reading.", 2]
+    ["gl14/wind", "Where does wind correction belong when I convert a chart course into a compass heading?", "Apply wind correction to true course to get true heading. Apply variation for magnetic heading, then use your airplane’s compass card for deviation. For a magnetic heading of 090°, Trainer A calls for 087°.", 2]
   ],
   "gl18/what": [
-    ["gl8/taf", "Could arriving fifteen minutes late put me in a different forecast?", "Move the arrival from 17:45Z to 18:00Z. Check the wind and cloud groups on both sides of the change. A small delay can put you in the next prevailing forecast.", 2, {t:1065}],
-    ["gl14/calc", "How much fuel does a six-minute delay use at nine gallons an hour?", "Compare 100 NM with 110 NM at 100 kt. Leg time increases from 60 to 66 minutes. At 9 gal/h the extra tenth of an hour uses 0.9 gallon.", 1, {mode:"fuel", gph:9, gs:100, dist:100}]
+    ["gl8/taf", "Could arriving fifteen minutes late put me in a different forecast?", "Yes. At 1745Z temporary rain and an 800 ft ceiling are possible. At 1800Z the new forecast calls for scattered clouds at 4,000 ft. Weather can change early or late. Check current observations.", 2, {t:1065}],
+    ["gl14/calc", "How much fuel does a six-minute delay use at nine gallons an hour?", "Six minutes is a tenth of an hour. At 9 gal/h that’s 0.9 gallon. Compare 100 NM with 110 NM at 100 kt to see the extra six minutes in the fuel plan.", 1, {mode:"fuel", gph:9, gs:100, dist:100}]
   ],
   "gl18/how": [
-    ["gl15/apt", "The beacon works. Why might I still need to activate the runway lights?", "The beacon helps you locate the airport. It does not tell you which runway lights are on. Try the published keying sequence in this example and watch which lights appear.", 1, {inUse:false}]
+    ["gl15/apt", "The beacon works. Why might I still need to activate the runway lights?", "The beacon helps you find the airport. Here seven clicks on the published frequency within five seconds bring working runway lights up to high. MIRL U/S means the runway edge lights are out of service.", 1, {inUse:false}]
   ],
   "gl19/what": [
-    ["wx4/eff", "How could a headwind help me clear a ridge while costing me fuel to get there?", "Keep the climb rate fixed and reduce groundspeed. You gain more height per mile because you take longer to reach the ridge. At the same hourly fuel flow, that extra time uses more fuel.", 2],
-    ["gl8/gfa", "What could make a longer diversion along a valley a better choice?", "High terrain may leave too little room below the clouds near the direct route. Check the whole valley route for visibility, terrain, escape options and the fuel needed to get out."]
+    ["wx4/eff", "How could a headwind help me clear a ridge while costing me fuel to get there?", "At the same climb rate, lower groundspeed gives you more minutes to climb per mile. Those extra minutes cost fuel. A downdraft near the ridge can erase the climb advantage.", 2, {"gs":75}],
+    ["gl12/how", "What could make a longer diversion along a valley a better choice?", "The valley may leave more room between terrain and cloud. Compare Low ground with High ground at the same altitude. A valley can narrow or rise into cloud too, so check visibility, escape routes and fuel along the entire diversion."]
   ],
   "gl19/how": [
-    ["wx1/comp", "How can the same 16-knot gust give me 14 knots across one runway and only 8 across another?", "At 60° to the runway, about 87% of the wind acts across it. At 30°, only half does. Try both angles at 16 knots and compare the headwind too.", 1, {from:330, kt:16}],
-    ["gl5/perf", "Once I find a runway inside my crosswind limit, what could still make it too short?", "Start with the tailwind, then set Head / tail to calm. Check the change in landing distance and margin. Compare with the runway length available for the landing.", 1, {mode:"ld", wind:-5}]
+    ["wx1/comp", "How can the same 16-knot gust give me 14 knots across one runway and only 8 across another?", "The angle changes. Keep the wind at 16 kt from 330° and move the Runway slider from 270° to 300°. As the angle drops from 60° to 30°, the crosswind falls from 13.9 kt to 8 kt.", 1, {"from":330, "kt":16}],
+    ["gl5/perf", "Once I find a runway inside my crosswind limit, what could still make it too short?", "A tailwind increases touchdown groundspeed. Here a 5 kt tailwind raises the landing distance over a 50 ft obstacle from 1,460 to 1,825 ft. Set calm wind and compare the margin on the same runway.", 1, {"mode":"ld", "wind":-5, "rwy":1750}]
   ]
 };

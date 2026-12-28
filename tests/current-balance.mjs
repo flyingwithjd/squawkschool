@@ -21,9 +21,11 @@ await diagramTest(async({open,p,press,fit})=>{
   await choose("g1000");
   await choose("sensor");
   assert.match(await meter(),/43 amps/);
+  assert.match(await fig.innerText(),/HIGH VOLTS.*immediate.*ALT only.*OFF/i);
   await fit(fig);
   await choose("trip");
   assert.match(await meter(),/-10 amps/);
+  assert.match(await fig.innerText(),/protection system disconnected.*battery took over/i);
   await fit(fig);
   await choose("lowrpm");
   assert.match(await meter(),/-2 amps/);

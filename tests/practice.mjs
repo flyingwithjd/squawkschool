@@ -28,6 +28,13 @@ try{
     const click=id=>use(hit(id));
     const btn=name=>use(deck.getByRole("button",{name,exact:true}));
     const step=async n=>assert.match(await get(".sf-card .label").textContent(),new RegExp("^Step "+n+" of "));
+    const scanRamp=async n=>{
+      await step(n);
+      assert.ok(await get(".sf-sw").isHidden());
+      for(const action of ["hold","nose","tail","call"])await use(get('.sf-ramp [data-action="'+action+'"]'));
+      await step(n);
+      assert.ok(await get(".sf-sw").isVisible());
+    };
     const camera=()=>get(".sf-viewport").getAttribute("data-view");
     const panelBounds=()=>get(".sf-panel").evaluate(el=>{
       const r=el.getBoundingClientRect();
@@ -91,7 +98,7 @@ try{
     await use(get(".sf-btns .ghost"));await step(7);
     assert.equal(await input.inputValue(),"0");
     assert.match(await get(".sf-sequence").textContent(),/1 \/ 2 .*Rich/);
-    await btn("Go to Start");await step(9);
+    await btn("Go to Start");await scanRamp(9);
     await drag("key",145,0);await step(10);
     assert.equal(await input.getAttribute("aria-label"),"Mixture");
     await btn("Practice");
@@ -162,6 +169,7 @@ try{
     assert.equal(await get(".sf-sequence").textContent(),"Part 2 / 2");
     await input.press("Home");await check();await step(8);
     await click("pump");await btn("Off");await check();
+    await scanRamp(9);
     await click("key");await step(9);
     await input.fill("3");await step(9);
     await drag("key",65,0);await step(10);
@@ -186,6 +194,7 @@ try{
       };
       await enable(["ALT","BAT"]);
       await click("bcn");await btn("On");await check();
+      await scanRamp(8);
       await click("key");await input.press("End");await step(9);
       await click("mix");await input.press("End");await check();
       await click("oil");await click("amm");

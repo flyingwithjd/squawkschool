@@ -7,7 +7,7 @@ import { h, reduced } from "../core/util.js?v=ca0d48736e";
 const XF = 3.62, X = (fs) => XF - fs / 12;          // model x (ft, +x nose) from a fuselage station in inches (firewall = FS 0)
 const XCOL=X(wingStation), XV=fs=>XCOL+(X(fs)-XCOL)*3;
 const YB=4.6, XT=X(tailStation), YT=4.62, ACC=0xffad42;
-export function mount(host) {
+export function mount(host,{initial}={}) {
   const F = frame(host, { cls: "capin stab3d", heading: true, corners: { tl: "CG and stability", tr: "PHAK 5 · POH 6" } });
   const slip = host.closest(".sec")?.querySelector("[data-sideslip]");
   if (slip) F.on(sideslip(slip));
@@ -41,7 +41,8 @@ export function mount(host) {
   const format=n=>Math.round(n).toLocaleString("en-US")+" lb";
   const gust=h("button",{class:"chip",type:"button"},"Gust");
   const result=h("span",{class:"pitch-result",role:"status"});
-  let cg=.4,t0=null;
+  const pos=initial?.cg;
+  let cg=Number.isFinite(pos)&&pos>=0&&pos<=1?Math.round(pos*100)/100:.4,t0=null;
   function level() {
     t0=null;
     S.setAttitude({pitch:0,bank:0,yaw:0});

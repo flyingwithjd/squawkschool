@@ -105,7 +105,7 @@ export async function coursePaths() {
   const paths = new Set([
     "/", "/course", "/notebook", "/session", "/session/review", "/coverage", "/presolo",
     "/review", "/review/questions", "/today", "/scenario", "/blindspots", "/blindspots/quiz",
-    "/map", "/guide", "/tools", "/procedures", "/procedures/emergencies", "/acs", "/accidents",
+    "/map", "/guide", "/tools", "/mental-math", "/procedures", "/procedures/emergencies", "/acs", "/accidents",
     "/figures", "/sim", "/ktest", "/glossary", "/settings", "/about", "/flight", "/flight/trips",
     "/flight/checks", "/flight/cockpit", "/flight/cockpit/setup", "/flight/cockpit/mags"
   ]);

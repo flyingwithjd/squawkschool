@@ -32,4 +32,33 @@ await diagramTest(async({open,press,fit})=>{
   }
   assert.match(await caption(),/50% of sea level/);
   assert.match(await fig.innerText(),/0\.61 inHg/);
+
+  for (const key of ["gl5/da","wx4/da"]) {
+    const view=await open(key,"figure.density");
+    const shortcut=view.locator("details.da-shortcut");
+    const toggle=shortcut.locator("summary");
+    assert.equal(await shortcut.evaluate(el=>el.open),false);
+    await press(toggle);
+    const adjust=async(elev,alt,temp)=>{
+      for (const [i,value] of [elev,alt,temp].entries()) {
+        await view.locator("input[type=range]").nth(i).fill(String(value));
+      }
+    };
+    for (const [settings,expected,model] of [
+      [[5000,30.10,30],"4,820 + 25 × 120 ≈ 7,800 ft","7,580 ft"],
+      [[5000,29.92,25],"5,000 + 20 × 120 ≈ 7,400 ft","7,260 ft"],
+      [[5000,29.92,5],"Quick estimate ≈ 5,000 ft","4,990 ft"],
+      [[0,29.92,-5],"0 − 20 × 120 ≈ -2,400 ft","-2,480 ft"],
+      [[0,30.92,-20],"-1,000 − 37 × 120 ≈ -5,400 ft","-5,770 ft"],
+      [[9000,28.80,45],"10,120 + 50 × 120 ≈ 16,100 ft","15,450 ft"],
+    ]) {
+      await adjust(...settings);
+      assert.equal(await shortcut.locator(".da-math").innerText(),expected);
+      assert.ok((await shortcut.innerText()).includes(model));
+      assert.equal(await view.locator(".da-value b").textContent(),model);
+      await fit(view);
+    }
+    await press(toggle);
+    await fit(view);
+  }
 });

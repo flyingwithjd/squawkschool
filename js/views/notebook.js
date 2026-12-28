@@ -89,7 +89,7 @@ function pageShelf() {
   const box = h("section",{class:"page-shelf"});
   const items = savedPages();
   const list = h("div",{class:"saved-list"});
-  const title = h("h3",{},"Saved pages");
+  const title = h("h2",{class:"note-heading"},"Saved pages");
   box.append(title);
   if (!items.length) {
     const hint = h("p",{class:"dim"},"Use the bookmark ",h("span")," or Notes on a lesson page to save it here.");
@@ -170,13 +170,13 @@ export function debrief(final = false) {
   const stages = stageData(), pages = reviewPages(stages);
   if (pages.length) {
     const details = h("details", { class: "check-pages", open: pages.length <= 5 }, h("summary", {}, `Revisit ${pages.length} lesson page${pages.length === 1 ? "" : "s"}`));
-    details.append(h("p", { class: "dim" }, "Open blind spots and topics from your latest timed checks that you haven’t confirmed yet."));
+    details.append(h("p", { class: "dim" }, "Blind spots and topics from recent practice tests that still need a review."));
     pages.forEach(p => details.append(h("a", { href: "/lesson/" + p.key }, p.name + " →")));
     wrap.append(details);
   }
-  wrap.append(h("h3", {}, "For the next flight"), noteField("gl19", "What would you like to try with your instructor?", false));
+  wrap.append(h(final ? "h3" : "h2", {class:"note-heading"}, "For the next flight"), noteField("gl19", "What would you like to try with your instructor?", false));
   const units = ORDER.filter(id => S().notes?.[id] || (id !== "gl19" && S().questionsForCFI?.[id]) || savedWork(id).length);
-  if (units.length) wrap.append(h("h3", {}, "Lesson notes"));
+  if (units.length) wrap.append(h(final ? "h3" : "h2", {class:"note-heading"}, "Lesson notes"));
   for (const id of units) {
     const L = LESSONS[id], work = savedWork(id);
     const box = h("details", { class: "check-pages", open: units.length <= 3 }, h("summary", {}, L.code + " · " + L.title));
@@ -213,7 +213,7 @@ export function debrief(final = false) {
 
   const recent = stages.filter(s => s.attempt);
   if (recent.length || final) {
-    const summary = h("details", { class:"check-pages" }, h("summary", {}, recent.length ? "Timed practice results" : "Optional timed practice"));
+    const summary = h("details", { class:"check-pages" }, h("summary", {}, recent.length ? "Practice test results" : "Optional practice tests"));
     if (recent.length) summary.append(h("div", { class: "stage-records" }, recent.map(s =>
       h("a", { href: s.href || "/check/" + s.id + "/written" }, h("span", {}, s.title), h("b", {}, s.score),
         h("small", {}, new Date(s.attempt.t).toLocaleDateString())))));

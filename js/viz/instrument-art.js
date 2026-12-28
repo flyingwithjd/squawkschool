@@ -57,24 +57,27 @@ export function nightWindow(bank,slope) {
 }
 export function vorFace(angle,obs,hdg,show=true) {
   const from=angle===obs;
-  const [px,py]=bearing(91,95,angle,43);
+  // Keep the aircraft and spoke clear of N/E/S/W. A gold tick on
+  // the outer ring marks the same bearing, including the four cardinals.
+  const [px,py]=bearing(91,95,angle,36);
   const card=bezel(270,95,78)+compass(270,95,69,5)+
     many(12,i=>{
-      const a=i*30, [u,v]=bearing(270,95,a-obs,53);
-      return group(label(0,4,["N","3","6","E","12","15","S","21","24","W","30","33"][i],i%3?metal:ink,"middle",11.5),u,v,a-obs);
+      const a=i*30, [u,v]=bearing(270,95,a-obs,52);
+      return group(label(0,5,["N","3","6","E","12","15","S","21","24","W","30","33"][i],i%3?metal:ink,"middle",14),u,v,a-obs);
     })+path("M265 18L270 26 275 18Z",gold,1,gold)+
     dot(270,95,37,shadow,muted,.8)+line(270,61,270,129,ink,2.4)+
     many(11,i=>dot(240+6*i,95,i===5?4:1.35,i===5?bg:ink,ink,.8))+
     group(path("M-6 0H6L0 -8Z",ink,1,ink),282,from?107:83,from?180:0)+
     dot(210,153,11,shadow,steel,1.4)+many(8,i=>group(line(0,-6,0,-10,muted,1),210,153,i*45))+
-    label(270,190,deg(obs)+(from?"  FROM":"  TO"),ink);
+    label(270,192,deg(obs)+(from?"  FROM":"  TO"),ink,"middle",16);
   return (show?compass(91,95,82,5,true)+
-    line(91,95,...bearing(91,95,angle,80),gold,1.6,"3 3")+
+    line(91,95,...bearing(91,95,angle,55),gold,1.6,"3 3")+
+    group(path("M-3 -80H3L0 -73Z",gold,1,gold),91,95,angle)+
     path("M79 95L85 85H97L103 95 97 105H85Z",blue,1.5,shadow)+dot(91,95,3,blue)+
     group(planeNeedle,px,py,hdg):
     compass(91,95,82,5,true)+
       group(planeNeedle,91,95,hdg,1.3)+label(91,140,"HDG",dim))+
-    label(91,190,"HDG "+deg(hdg),dim)+card;
+    label(91,192,"HDG "+deg(hdg),dim,"middle",16)+card;
 }
 const planeNeedle=path("M0 -17Q3 -16 2 -8L3 -4 16 -2 16 2 2 1 1 10 6 12 6 14 0 13 -6 14 -6 12 -1 10 -2 1 -16 2 -16 -2 -3 -4 -2 -8Q-3 -16 0 -17Z",metal,1,shadow)+
   path("M-15 0H15M-2 -5H2M0 -10V12M-5 13H5M-4 -14H4",gold,1);

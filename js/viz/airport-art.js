@@ -18,9 +18,10 @@ function structures(x,y) {
 export function cutback(full,offset,closed,reveal=true) {
   const x=n=>16+n/full*328, end=x(full-closed), start=x(offset);
   const link=(px,i)=>{
-    const taxiway=`M${px} 95V130q0 11 11 11`;
+    const taxiway=`M${px} 95V130q0 11 11 11`, active=px===start;
     return path(taxiway,"#21354a",13)+path(taxiway,"#e9b34c",.85)+crossing(px,118,.53)+
-      box(px-10,146,20,22,shadow,gold,3)+label(px,162,["A","B","C"][i],gold);
+      box(px-10,146,20,22,shadow,gold,3)+label(px,162,["A","B","C"][i],gold)+
+      (active?line(px-9,172,px+9,172,gold,2.8):"");
   };
   return label(12,16,"RWY 9",dim,"start")+label(348,16,`${num(full)} ft published`,ink,"end")+
     path("M28 141H320","#203348",14)+line(27,141,320,141,gold,.85)+structures(224,118)+
@@ -28,14 +29,16 @@ export function cutback(full,offset,closed,reveal=true) {
     box(16,73,328,32,"#1b2635",edge,0)+line(17,75,343,75,metal,.9)+line(17,103,343,103,metal,.9)+
     many(16,i=>line(48+17*i,89,58+17*i,89,ink,1.5))+
     many(6,i=>line(18,78+i*4.4,25,78+i*4.4,ink,2.3))+
-    group(label(0,5,"9",ink),35,89,90)+
+    (offset?group(label(0,5,"9",ink),35,89,90):"")+
     (closed?box(end,72,344-end,34,"#381f22",red,0)+
       many(2,i=>path(`M${end+4+i*16} 78l12 20m0 -20l-12 20`,red,2))+
       label(346,61,"−"+num(closed),red,"end"):group(label(0,5,"27",ink),327,89,-90))+
     line(start,35,start,110,gold,1.1,"3 3")+line(end,35,end,110,gold,1.1,"3 3")+
     path(`M${start+6} 38l-6 4 6 4m-6 -4H${end}l-6 -4m6 4l-6 4`,gold,1.5)+
     (reveal?label((start+end)/2,37,num(full-offset-closed)+" ft",gold):label((start+end)/2,37,"?",gold))+
-    overhead(start+48,89,48,90)+label(13,190,offset?"Start  +"+num(offset)+" ft":"Start at threshold",ink,"start")+
+    // Center on the intersection. For a full-length start, put the tail
+    // just inside the threshold so the symbol stays on the pavement.
+    overhead(offset?start:start+14,89,42,90)+label(13,190,offset?"Start  +"+num(offset)+" ft":"Start at threshold",ink,"start")+
     (closed?label(347,190,"Closed end",red,"end"):"");
 }
 

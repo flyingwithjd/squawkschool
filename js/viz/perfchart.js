@@ -101,14 +101,15 @@ function draw({pa,oat,w,v},p,view){
   return base+trace+marks+dot(R,y(end),3.7,gold);
 }
 
-export function mount(host){
-  const st={...START};
+export function mount(host,{initial={}}={}){
+  const {view:startView="all",...settings}=initial;
+  const start={...START,...settings},st={...start};
   const F=frame(host,{cls:"takeoff-graph",heading:true,corners:{tl:"Sample · over 50 ft",tr:"Total"}});
   const art=svg(F.stage,"0 0 360 254");
   F.stage.style.aspectRatio="360/254";
   const keys=h("div",{class:"viz-key trace-tabs"});
   F.stage.after(keys);
-  const tabs=chips(keys,[["all","All"],["air","Air"],["weight","Weight"],["wind","Wind"]],"all",update,{label:"Enlarge a chart panel"});
+  const tabs=chips(keys,[["all","All"],["air","Air"],["weight","Weight"],["wind","Wind"]],startView,update,{label:"Enlarge a chart panel"});
   const prompt=h("p",{class:"trace-tip"});
   keys.append(prompt);
   const controls=[];
@@ -122,8 +123,8 @@ export function mount(host){
   add("v","Wind along runway",-6,20,2,wind);
   const reset=h("button",{type:"button",class:"chip trace-reset"},"Reset example");
   reset.onclick=()=>{
-    for(const [k,bar] of controls)bar.set(st[k]=START[k],false);
-    tabs.set("all");update();
+    for(const [k,bar] of controls)bar.set(st[k]=start[k],false);
+    tabs.set(startView);update();
   };
   F.ctrl.append(reset);
   function update(){

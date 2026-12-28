@@ -47,16 +47,16 @@ function centerMarks(width){
   return '<g class="sg-dashes">'+many(8,i=>patch(depth(i+.57),depth(i),-width,width,ink))+'</g>';
 }
 function limit(exit){
-  return patch(94,122,-.8,.8,black)+many(4,i=>{
+  return '<g class="sg-limit">'+patch(94,122,-.8,.8,black)+many(4,i=>{
     const y=depth(1.04-.19*i);
     const paint=(a,b)=>patch(y,y+2.85+i*.21,a,b,taxi);
     return (i<2)!==exit?many(6,n=>paint(-.764+n*.274,-.606+n*.274)):paint(-.765,.765);
-  });
+  })+"</g>";
 }
 function ladder(){
   const top=99,bottom=114;
-  return patch(top,top+3,-.76,.76,taxi)+patch(bottom,bottom+4,-.76,.76,taxi)+
-    many(4,i=>many(2,j=>patch(top,bottom,-.66+i*.41+j*.07,-.625+i*.41+j*.07,taxi)));
+  return '<g class="sg-ladder">'+patch(top,top+3,-.76,.76,taxi)+patch(bottom,bottom+4,-.76,.76,taxi)+
+    many(4,i=>many(2,j=>patch(top,bottom,-.66+i*.41+j*.07,-.625+i*.41+j*.07,taxi)))+"</g>";
 }
 function roadway(){
   const truck=box(-15,-1,30,3,shadow)+
@@ -70,8 +70,9 @@ function roadway(){
     group(truck,xAt(88,.36),88,0,.88);
 }
 function pavement(id){
-  const runway=["rloc","dist"].includes(id),hold=["hold","toff","apch","rbound"].includes(id);
-  const ils=["ils","ibound"].includes(id),turns=["dir","taxiB","dest","dest2","to22"].includes(id);
+  const runway=["rloc","dist"].includes(id),hold=["hold","toff","rbound"].includes(id);
+  // AC 150/5340-1M, sections 3.4–3.5. The red sign identifies what the ladder protects.
+  const paired=["ils","ibound","apch"].includes(id),turns=["dir","taxiB","dest","dest2","to22"].includes(id);
   const enter=id==="hold"||id==="toff";
   const strip=id==="toff"
     ?box(209,51,160,20,"#203046",edge,0)+line(211,54,360,54,steel)+many(8,i=>line(213,55+i*1.9,225,55+i*1.9,ink,1.1))+
@@ -88,8 +89,8 @@ function pavement(id){
     (id==="noent"?roadway():runway?
       patch(50,157,-.743,-.71,ink)+patch(50,157,.71,.743,ink)+centerMarks(.036):
       lead+path(enter?"M246 88L247 93":"M241 50L249 93",taxi,1.65)+
-      (hold||ils?line(255,124,261,157,taxi,3):line(249,93,261,157,taxi,2.8))+fork+
-      (hold?limit(id==="rbound"):ils?ladder():""))+
+      (hold||paired?line(255,124,261,157,taxi,3):line(249,93,261,157,taxi,2.8))+fork+
+      (hold?limit(id==="rbound"):paired?ladder():""))+
     (id==="apch"?aircraft(166,31,72,2).repeat(2):"")+
     (id==="noent"?"":many(7,i=>{
       const y=depth(6-i);

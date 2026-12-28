@@ -275,8 +275,11 @@ const flow={
 };
 
 const experiments={path,plan,flow};
-export function mount(host,{topic}={}) {
+export function mount(host,{topic,initial}={}) {
   const ex=experiments[topic];
+  const value={path:initial?.angle,plan:initial?.span,flow:initial?.area}[topic];
+  const step=ex.step||1;
+  const start=Number.isInteger(value)&&value>=ex.min&&value<=ex.max&&(value-ex.min)%step===0?value:ex.initial;
   const F=frame(host,{cls:"principle capin"+(ex===path?" steady-flight":""),heading:true,corners:{tl:ex.title,tr:ex.source}});
   const clock=ex===flow?sceneClock(F):null;
   const svg=s("svg",{class:"full",role:"img"},F.stage);
@@ -288,8 +291,8 @@ export function mount(host,{topic}={}) {
     range.set(val,false);
     render();
   };
-  const settings=chips(F.ctrl,ex.options.map(([n,t])=>[String(n),t]),String(ex.initial),v=>change(+v),{label:ex.control+" presets"});
-  const range=slider(F.ctrl,{label:ex.control,min:ex.min,max:ex.max,step:ex.step||1,value:ex.initial,fmt:ex.format,oninput:change});
+  const settings=chips(F.ctrl,ex.options.map(([n,t])=>[String(n),t]),String(start),v=>change(+v),{label:ex.control+" presets"});
+  const range=slider(F.ctrl,{label:ex.control,min:ex.min,max:ex.max,step,value:start,fmt:ex.format,oninput:change});
   function render(){
     const w=F.stage.clientWidth,h=F.stage.clientHeight;
     if(!w||!h)return;

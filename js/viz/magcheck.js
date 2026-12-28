@@ -83,7 +83,7 @@ function leadPts(mag, pl, slot) { const k = mag, sm = k === "r" ? 1 : -1, cap = 
   if (pl.up) { const back = k === "r" ? -15.0 : -16.2, hy = k === "r" ? 6.2 : 7.0;   // crossover heights differ so the two bundles stay apart
     return [cap, [cap[0] - 1.0, cap[1] + 1.6, cap[2]], [back, hy, sm * 1.2 + o], [back, hy, -sm * 3.5 + o], [-8.6, hy - 0.4, sp * (8.6 + o)], [pl.c.x - 1.8, 5.6, sp * (9.8 + o)], [end[0], end[1] + 0.9, end[2]], end]; }
   return [cap, [cap[0] - 0.8, cap[1] - 1.2, cap[2] + sm * 0.8], [-13.2, 0.4, sm * (5.4 + o)], [-8.2, -1.6, sm * (8.9 + o)], [pl.c.x - 1.8, -3.0, sm * (9.8 + o)], [end[0], end[1] - 0.6, end[2]], end]; }
-export function mount(host, {draft = {}} = {}) {
+export function mount(host, {draft = {}, initial} = {}) {
   let {pos = "BOTH", fault = "normal", running = true, log = {}} = draft;
   if (!isCheck(pos) || !Object.hasOwn(FAULT,fault)) { pos="BOTH"; fault="normal"; running=true; log={}; }
   let rpm = 1800;
@@ -252,7 +252,11 @@ export function mount(host, {draft = {}} = {}) {
     redraw(); A.kick();
   }
   function redraw() {
-    const Fa = FAULT[fault];
+    const Fa = FAULT[fault], f=firing();
+    const source=!running?"Engine stopped.":f.l&&f.r?"Both magnetos are firing.":
+      f.l?"The left magneto is firing.":f.r?"The right magneto is firing.":"Neither magneto is firing.";
+    const wiring=Fa.hot?" The left P-lead is broken.":Fa.rough?" One plug in cylinder 1 is fouled.":"";
+    lab.setAttribute("aria-label",`Ignition switch on ${{L:"left",R:"right",BOTH:"both"}[pos]}. ${source}${wiring}`);
     pointer.setAttribute("transform", "rotate("+ANG[pos]+" "+kx+" "+ky+")");
     keyNames.forEach((el,i)=>el.setAttribute("fill",POS[i]===pos?ACC:GRAY));
     readTach();
@@ -265,14 +269,18 @@ export function mount(host, {draft = {}} = {}) {
     S.kick();
     keyC.enable(running?["L","R","BOTH"]:[]);
     F.root.dataset.key=pos;
-    F.root.dataset.ignition=running?Object.entries(firing()).filter(([,on])=>on).map(([side])=>side).join(""):"";
+    F.root.dataset.ignition=running?Object.entries(f).filter(([,on])=>on).map(([side])=>side).join(""):"";
     if(!running){
       F.caption("Engine quit","The left side cannot sustain the engine. Stop the check and resolve the fault. Choose a case to reset.");
       return;
     }
     if(pos==="BOTH"){
-      const next = log.R===undefined ? "Select R and watch the left leads." : log.L===undefined ? "Select L, then return to BOTH." : "";
       const label = fault==="dead" ? "Only right is firing" : Fa.name+" · BOTH selected";
+      if(fault==="dead" && initial?.check==="L" && log.R===undefined && log.L===undefined){
+        F.caption(label,"In this fault example, could the engine keep running on L alone?");
+        return;
+      }
+      const next = log.R===undefined ? "Select R and watch the left leads." : log.L===undefined ? "Select L, then return to BOTH." : "";
       if(next && [log.R,log.L].some(v=>v===0||v>150)){
         F.caption(label,"Abnormal check. Stop here and resolve the fault before flight.");
         return;

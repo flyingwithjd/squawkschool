@@ -1,10 +1,10 @@
 // Exact, curated connections between the words a student looks up and a
 // diagram they can manipulate. Nothing here opens a lesson or starts a check.
 import { investigations } from "../../data/investigations.js?v=ca0d48736e";
-import { dictionary, findDefinition, spellingSuggestion } from "../core/dictionary.js?v=ca0d48736e";
-import { normalizeQuery } from "../core/course-search.js?v=ca0d48736e";
+import { dictionary, findDefinition, spellingSuggestion, normalizeQuery } from "../core/dictionary.js?v=ca0d48736e";
 import { openStudyDialog } from "./studyhelp.js?v=ca0d48736e";
-import { esc, h } from "../core/util.js?v=ca0d48736e";
+import { diagramFailure } from "../viz/index.js?v=ca0d48736e";
+import { esc, h, loadPart } from "../core/util.js?v=ca0d48736e";
 
 // A suggestion never changes the student's words without an explicit click.
 export function spellingButton(input) {
@@ -135,7 +135,7 @@ export function showExample(host,trigger,match,existing,embedded=false) {
   dialog.querySelector(".study-head button").focus({preventScroll:true});
   dialog.scrollTop=0;
   const demo=body.querySelector(".concept-demo");
-  let view;
+  let view, failed=false;
   const stop=()=>{view?.destroy?.();view=null;};
   dialog.addEventListener("close",stop,{once:true});
   // Navigation can remove the dialog without firing a close event.
@@ -144,13 +144,15 @@ export function showExample(host,trigger,match,existing,embedded=false) {
   watch.observe(host,{childList:true});
   dialog.addEventListener("close",()=>watch.disconnect(),{once:true});
   async function draw(){
+    demo.setAttribute("aria-busy","true");
+    if(failed)demo.replaceChildren(h("p",{role:"status"},"Opening diagram…"));
     try{
       // Only local, curated records supply a module name. Match the
       // lesson's layout and discard its state when the example closes.
       const type=match.kind==="lesson"?match.viz:
         match.kind==="arm"?"arm":match.kind==="wheel"?"wheel-probe":
         match.kind==="nose"?"nose-gear":"experiment";
-      const mod=await import(`../viz/${type}.js?v=ca0d48736e`);
+      const mod=await loadPart(import.meta.url,`../viz/${type}.js?v=ca0d48736e`);
       if(!dialog.isConnected||!dialog.open)return;
       demo.replaceChildren();
       if(match.kind==="lesson"){
@@ -171,9 +173,11 @@ export function showExample(host,trigger,match,existing,embedded=false) {
       }else view=await mod.mount(demo,{id:match.id,exploreOnly:true,draft:{...match.opts}});
       onLeave();
     }catch{
-      if(!dialog.isConnected)return;
-      demo.innerHTML='<p role="status">The diagram couldn’t open. You can still read the lesson.</p><button class="btn" type="button">Try again</button>';
-      demo.querySelector("button").onclick=draw;
+      if(!dialog.isConnected||!dialog.open)return;
+      const retry=h("button",{class:"btn",type:"button",onclick:draw},"Try again");
+      diagramFailure(demo,retry,failed&&!embedded,"The diagram couldn’t open. You can still read the lesson.");
+      if(failed)retry.focus({preventScroll:true});
+      failed=true;
     }finally{demo.removeAttribute("aria-busy");}
   }
   draw();

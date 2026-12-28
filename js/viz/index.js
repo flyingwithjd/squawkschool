@@ -1,40 +1,89 @@
 // Lazy visualization registry: each viz is its own module exporting mount(host, opts) -> { destroy }.
 // Page changes release the entire set. Each mounted illustration also has
 // its own idempotent handle, so a preview can release just its drawing.
+import { h, loadPart } from "../core/util.js?v=ca0d48736e";
 const live = new Map();
-function track(node, view, leave) {
-  if (!view && !leave) return;
+function track(node, destroy) {
   const handle = {destroy() {
     if (!live.delete(handle)) return;
-    try { leave?.(); } finally { view?.destroy?.(); }
+    destroy();
   }};
   live.set(handle, node);
   return handle;
 }
+function loadDiagram(spec) {
+  // Keep the shared plane3d identity for saved progress and follow-ups.
+  // A student opening a taxi exercise doesn't need the ramp, inspection
+  // or systems modules. Start the selected model's imports immediately.
+  if (spec.type === "plane3d") {
+    if (spec.opts?.mode === "taxi") return loadPart(import.meta.url,"./taxiwind.js?v=ca0d48736e");
+    if (spec.opts?.mode === "walk") return loadPart(import.meta.url,"./walkaround.js?v=ca0d48736e");
+  }
+  return loadPart(import.meta.url,`./${spec.type}.js?v=ca0d48736e`);
+}
+// WebKit can remember a failed static dependency even at a new URL for
+// its parent module. Offer a fresh document only after a retry has failed.
+// Never replace the page automatically or reload from inside a quiz.
+export function diagramFailure(host, retry, reload, message) {
+  const buttons=h("div",{class:"btns"},retry);
+  if (reload) buttons.append(h("button",{type:"button",class:"btn ghost",onclick:()=>location.reload()},"Reload page"));
+  host.replaceChildren(h("p",{class:"dim",role:"status"},message),buttons);
+}
 export async function mountViz(host, spec) {
-  const ph = document.createElement("div"); ph.dataset.viz = spec.type; host.append(ph);
-  try { const mod = await import(`./${spec.type}.js?v=ca0d48736e`); if (!ph.isConnected) return; const v = await mod.mount(ph, spec.opts || {});
-    if (!ph.isConnected) { v?.destroy?.(); return; }
-    return track(ph, v, spec.onMount?.(ph));
-  }
-  catch (error) {
-    if (!ph.isConnected) return;
-    if (spec.opts?.ramp) {
-      // A lost connection can interrupt both the model and its fallback.
-      try {
-        const { staticRamp } = await import("./ramp.js?v=ca0d48736e");
-        if (!ph.isConnected) return;
-        return track(ph, staticRamp(ph, spec.opts));
-      } catch (fallbackError) {
-        if (!ph.isConnected) return;
-        error = fallbackError;
+  const ph = document.createElement("div");
+  ph.dataset.viz = spec.type;
+  host.append(ph);
+  let view, leave, stopped=false, failed=false;
+  const active=()=>!stopped && ph.isConnected;
+  async function draw() {
+    ph.dataset.mounting="";
+    try {
+      const mod=await loadDiagram(spec);
+      if (!active()) return;
+      ph.replaceChildren();
+      view=await mod.mount(ph,spec.opts || {});
+      if (!active()) { view?.destroy?.(); return; }
+      leave=spec.onMount?.(ph);
+    } catch (error) {
+      if (!active()) return;
+      if (spec.opts?.ramp) {
+        // A lost connection can interrupt both the model and its fallback.
+        try {
+          const { staticRamp } = await loadPart(import.meta.url,"./ramp.js?v=ca0d48736e");
+          if (!active()) return;
+          view=staticRamp(ph, spec.opts);
+          return;
+        } catch (fallbackError) {
+          if (!active()) return;
+          error=fallbackError;
+        }
       }
+      if (spec.opts?.embedded) throw error; // A preview provides its own error UI.
+      // Keep a single target and lifetime even across repeated disconnects.
+      const retry=h("button",{type:"button",class:"btn"},"Retry diagram");
+      retry.onclick=async()=>{
+        if (!active() || !retry.isConnected) return;
+        ph.replaceChildren(h("p",{class:"dim",role:"status"},"Opening diagram…"));
+        ph.tabIndex=-1;
+        ph.focus({preventScroll:true});
+        await draw();
+        if (active() && document.activeElement===ph) {
+          const first=ph.querySelector("button:enabled,input:enabled,select:enabled");
+          first?.focus({preventScroll:true});
+        }
+      };
+      diagramFailure(ph,retry,failed,"The diagram couldn’t open. You can keep reading.");
+      failed=true;
+    } finally {
+      delete ph.dataset.mounting;
     }
-    if (spec.opts?.embedded) throw error; // Let the preview keep its explanation and return path.
-    console.error("viz failed", spec.type, error);
-    ph.innerHTML = '<p class="dim">The interactive view couldn’t open.</p><button type="button" class="btn">Reload page</button>';
-    ph.querySelector("button").onclick = () => location.reload();
   }
+  await draw();
+  if (!active()) return;
+  return track(ph, ()=>{
+    stopped=true;
+    try { leave?.(); } finally { view?.destroy?.(); }
+  });
 }
 // Older open readers may still ask for scoped cleanup on dialog close.
 export function destroyAll(scope) {

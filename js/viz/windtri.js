@@ -70,10 +70,10 @@ export function mount(host,{initial}={}){
   chips(F.ctrl,[["straight","Aim along course"],["crab","Correct for wind"]],crab?"crab":"straight",v=>{crab=v==="crab";draw();},{label:"Where to point the nose"});
   const knobs=(label,min,max,step,value,fmt=bearing)=>slider(F.ctrl,{label,min,max,step,value,fmt,oninput:draw}).input;
   const kt=v=>v+" kt";
-  const source=knobs("Wind from",0,355,5,45);
-  const spd=knobs("Wind speed",0,60,5,40,kt);
-  const tc=knobs("True course",0,355,5,90);
-  const air=knobs("Airspeed",80,160,5,120,kt);
+  const source=knobs("Wind from",0,355,5,initial?.from??45);
+  const spd=knobs("Wind speed",0,60,5,initial?.speed??40,kt);
+  const tc=knobs("True course",0,355,5,initial?.course??90);
+  const air=knobs("Airspeed",80,160,5,initial?.tas??120,kt);
   function draw(){
     const [course,from,speed,tas]=[tc,source,spd,air].map(i=>i.valueAsNumber);
     const v=vectors(course,from,speed,tas,crab);

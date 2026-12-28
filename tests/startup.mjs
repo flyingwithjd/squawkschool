@@ -6,22 +6,24 @@ const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 await diagramTest(async ({p, press}) => {
   // A stalled menu must not hold the HTML parser above <main>.
   for (const [path,selector] of [["/", "#begin"], ["/radio/", "#rd-aircraft"], ["/landing/", ".course-card"]]) {
-    let allowMenu;
-    const menu = new Promise(resolve => allowMenu=resolve);
-    await p.route("**/js/activities.js*", async r => { await menu; await r.continue(); }, {times:1});
+    const ready = p.locator(selector).first();
+    await p.route("**/js/activities.js*", async r => {
+      try { await ready.waitFor(); }
+      finally { await r.continue(); }
+    }, {times:1});
     await p.goto(base+path, {waitUntil:"commit"});
-    try {
-      await p.locator(selector).first().waitFor();
-      assert.ok(await p.locator("#startup").isHidden());
-    } finally { allowMenu(); }
+    await ready.waitFor();
+    assert.ok(await p.locator("#startup").isHidden());
     await p.locator("#activities").waitFor();
   }
 
   // Count each attempt once, including hosts that redirect to a directory.
   const docs = [], bank = [];
   p.on("request", request => {
-    if (request.isNavigationRequest() && !request.redirectedFrom()) docs.push(new URL(request.url()).pathname);
-    if (request.url().includes("/data/lessons/")) bank.push(request.url());
+    const {pathname} = new URL(request.url());
+    if (request.isNavigationRequest() && !request.redirectedFrom()) docs.push(pathname);
+    if (/^\/data\/(?:index\.js$|(?:lessons|modules|questions)\/)/.test(pathname) ||
+        /^\/js\/views\/(?:practice|quiz|quiz-engine|queues)\.js$/.test(pathname)) bank.push(pathname);
   });
   const dependency = "**/js/app.js*";
   // Interrupt the first document, including browsers that retry preloads.
@@ -32,14 +34,15 @@ await diagramTest(async ({p, press}) => {
   assert.equal(p.url(), base+"/course/");
   assert.equal(docs.length, 2, "one interrupted page and one retry");
   assert.ok(await p.locator("#startup").isHidden());
-  assert.equal(bank.length,0,"Course must not download the practice bank");
+  assert.deepEqual(bank, [], "Course must not download the practice bank or quiz code");
   await p.unroute(dependency, interrupt);
 
   // A persistent outage needs an explicit retry, never a reload loop.
   await p.route(dependency, route => route.abort());
-  const retry = p.waitForRequest(r => r.isNavigationRequest() && !r.redirectedFrom() && docs.length===4);
-  await p.reload({waitUntil:"commit"});
-  await retry;
+  await Promise.all([
+    p.waitForRequest(r => r.isNavigationRequest() && !r.redirectedFrom() && docs.length===4),
+    p.reload({waitUntil:"commit"})
+  ]);
   const reload = p.locator("#startup button");
   await reload.waitFor();
   assert.ok(await p.locator(".startup-error").isVisible());
@@ -52,22 +55,29 @@ await diagramTest(async ({p, press}) => {
 
   // The outgoing page stays usable during a slow navigation. A late or
   // failed response must never replace the more recent page.
-  let release;
-  const waiting = new Promise(resolve => release=resolve);
-  const pending = p.waitForRequest("**/data/scenarios.js*");
-  await p.route("**/data/scenarios.js*", async r => {await waiting; await r.abort()}, {times:1});
-  await navigateSchool(p, "/scenario");
-  await pending;
+  const scenarios = "**/data/scenarios.js*";
+  await p.route(scenarios, async r => {
+    try { await p.locator(".tools-hero").waitFor(); }
+    finally { await r.abort(); }
+  }, {times:1});
+  await Promise.all([p.waitForRequest(scenarios), navigateSchool(p, "/scenario")]);
   assert.ok(await p.locator("#cq").isVisible());
-  await press(p.locator('[data-nav="tools"]'));
-  await p.locator(".tools-hero").waitFor();
-  release();
+  await Promise.all([
+    p.waitForEvent("requestfailed", r => new URL(r.url()).pathname === "/data/scenarios.js"),
+    press(p.locator('[data-nav="tools"]'))
+  ]);
   await p.waitForTimeout(800);
   assert.ok(await p.locator(".tools-hero").isVisible());
   assert.equal(docs.length,5);
 
   // Failures discovered after the entry modules are ready need recovery too.
+  // The drill has one reached page. Its owner file stays offline for both
+  // module attempts in the first document, then works after one page retry.
+  await p.evaluate(() => localStorage.setItem("ppg.v1", JSON.stringify({
+    v:1, lessons:{gl1:{read:["axes"]}}, items:{}
+  })));
   for(const [path,resource,selector] of [
+    ["/drill/gl1.axes","**/data/questions/gl1.js*",".quiz .qtext"],
     ["/scenario","**/data/scenarios.js*",".sod-viz"],
     ["/lesson/gl1/0","**/data/text/gl1.js*",".study-reading"],
     ["/flight","**/js/core/lab-ground.js*","#main[data-page=flight] > *"],

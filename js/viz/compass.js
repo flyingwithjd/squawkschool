@@ -1,7 +1,9 @@
 // AIM 4-3-6 and 2-3-3. Track a physical strip as the direction reverses.
 // Keep the compass fixed to magnetic north, including after a change of end.
+import {answerEntry} from "../core/answer-entry.js?v=ca0d48736e";
+import {runwayPair,runwayFields} from "../core/runway-math.js?v=ca0d48736e";
 import {frame,chips,slider} from "./base.js?v=ca0d48736e";
-import {s,h,shuffle} from "../core/util.js?v=ca0d48736e";
+import {s,h} from "../core/util.js?v=ca0d48736e";
 import {responsive} from "./phone.js?v=ca0d48736e";
 import {many,group,label,line,box,dot,grid,arrow,ink,blue,gold,dim} from "./plot.js?v=ca0d48736e";
 import {edge,steel,ice,shadow,halo} from "./drafting.js?v=ca0d48736e";
@@ -62,40 +64,59 @@ function build(host,opts,ph,saved){
       readout(a,hdg,0,"Approach",gold)+readout(b,opposite(hdg),127,"Opposite",blue);
     svg.setAttribute("aria-label",`Runway ${a} on ${fmt(hdg)} magnetic, ${card(hdg)}. From the opposite direction the same strip is ${b} at ${fmt(opposite(hdg))}. ${all.length} runway${all.length===1?"":"s"}.`);
     const tie=hdg%10===5;
-    F.explain(`<b>${a} and ${b} share the same pavement.</b><p>${tie?fmt(hdg)+" is halfway between two headings, so either "+rwyNum(hdg-1)+" or "+n+" is possible. Here the number rounds up. Use the published designation.":(n===36?"Near magnetic north, use 36.":"Round "+fmt(hdg)+" to the nearest ten degrees. Drop the last zero to get "+n+".")+" The opposite end is 180° away."}${suffix?" Read left to right on approach. "+(suffix==="C"?"Center stays center.":"Left and right switch when you turn around."):""}</p>`);
+    F.explain(`<b>${a} ↔ ${b}</b> · <span class="rwy-math">${runwayPair(n).math}</span><p>${tie?fmt(hdg)+" is halfway between two headings, so either "+rwyNum(hdg-1)+" or "+n+" is possible. Here the number rounds up. Use the published designation.":(n===36?"Near magnetic north, use 36.":"Round "+fmt(hdg)+" to the nearest ten degrees. Drop the last zero to get "+n+".")+" A half-turn changes the number by 18."}${suffix?" Read left to right on approach. "+(suffix==="C"?"Center stays center.":"Left and right switch when you turn around."):""}</p>`);
   }
-  function reset(){quiz=null;row.hidden=true;row.replaceChildren();render();}
+  function exploring(visible){
+    sliderH.el.hidden=sets.el.hidden=!visible;
+    side.el.hidden=!visible||sets.value==="1";
+    flip.textContent=visible?"Other end":"Back to compass";
+    quizButton.textContent=quiz?"New question":"Quiz me";
+    F.corner("tl",visible?"Magnetic north up":"View on approach");
+  }
+  function reset(){quiz=null;row.hidden=true;row.replaceChildren();exploring(true);render();}
   flip.addEventListener("click",()=>{
+    if(quiz&&!quiz.answer){reset();return;}
     hdg=opposite(hdg);
     if(sets.value!=="1")side.set(reverse(side.value));
     sliderH.set(hdg,false);
     reset();
   });
   quizButton.addEventListener("click",()=>{
-    const n=1+Math.floor(Math.random()*36),right=n*10;
-    if(sets.value==="1"){
-      quiz={n,choices:shuffle([right,...[90,180,270].map(d=>(right+d)%360||360)]),right:String(right)};
-    }else{
-      const s=side.value,b=reverse(s),other=rwyNum(right+180),trap=b==="C"?"L":s;
-      quiz={n,s,choices:shuffle([other+b,other+trap,n+b,n+trap]),right:other+b};
-    }
-    render();
+    // Don't start with either end of the strip that was just visible.
+    const previous=quiz?.n??rwyNum(hdg);
+    const pool=Array.from({length:36},(_,i)=>i+1).filter(n=>(n-previous)%18!==0);
+    const n=pool[Math.floor(Math.random()*pool.length)],right=n*10;
+    const poolSides=letters[sets.value];
+    const s=quiz?poolSides[Math.floor(Math.random()*poolSides.length)]:sets.value==="1"?"":side.value;
+    quiz={n,s,right:s?runwayPair(n).other+reverse(s):String(right),draft:{}};
     showQuiz();
+    row.scrollIntoView({block:"nearest"});
   });
   function showQuiz(){
-    const {n,s,choices,answer,right}=quiz;
+    const {n,s,answer,right}=quiz;
+    exploring(!!answer);
     row.hidden=false;
-    row.replaceChildren(h("p",{},s?`Which end shares the pavement with ${n}${s}?`:`Which way does Runway ${n} point?`));
+    row.replaceChildren(h("p",{},s?`What’s the other end of Runway ${n}${s}?`:`What approximate magnetic heading does Runway ${n} indicate?`));
     function feedback(v){
-      F.explain(`<b>${v===right?"Correct.":"Check the other end."}</b> ${s?`${n}${s} becomes ${right}. The numbers differ by 18. ${s==="C"?"Center stays center.":"Left and right swap."}`:`Add a zero to the number. Runway ${n} points about ${fmt(+right)} magnetic and the opposite end is ${rwyNum(+right+180)}.`}`);
+      const miss=!s?"Check the heading.":parseInt(v,10)===parseInt(right,10)?"Check the letter.":v.at(-1)===right.at(-1)?"Check the number.":"Check both parts.";
+      F.explain(`<b>${v===right?"Correct.":miss}</b> ${s?`${runwayPair(n).math}. ${n}${s} becomes ${right}. ${s==="C"?"Center stays center.":"Left and right swap."}`:`Add a zero to the number. Runway ${n} points about ${fmt(+right)} magnetic. For the other end, ${runwayPair(n).math}.`}`);
     }
-    chips(row,choices.map(o=>[String(o),s?o:fmt(o)+" "+card(o)]),answer,v=>{
+    function respond(v){
       quiz.answer=v;
+      exploring(true);
       hdg=n*10;
+      if(s)side.set(s);
       sliderH.set(hdg,false);
       render();
       feedback(v);
-    },{label:"Answer"});
+      quizButton.focus({preventScroll:true});
+      F.explainEl.scrollIntoView({block:"nearest"});
+    }
+    const fields=s?runwayFields(right):[{
+      label:"Heading (°)",value:+right,min:1,max:360,digits:3,
+      error:"Enter a heading from 001° to 360°. Use 360° for north."
+    }];
+    row.append(answerEntry(fields,(_,v)=>respond(v.join("")),quiz.draft));
     if(answer)feedback(answer);
     else {
       // Avoid showing an unrelated strip while the learner predicts.
@@ -107,7 +128,7 @@ function build(host,opts,ph,saved){
         label(48,111,"Runway",dim)+label(48,151,name,gold,"middle",23)+
         label(308,111,s?"Other end":"Heading",dim)+label(308,151,"?",gold,"middle",26);
       svg.setAttribute("aria-label",`On approach to Runway ${name}. Predict the ${s?"opposite end":"magnetic heading"}.`);
-      F.explain("<p>Choose an answer to see both ends on the compass.</p>");
+      F.explain(s?"<p>Enter the number and choose the letter to see both ends on the compass.</p>":"<p>Enter the heading to the nearest ten degrees.</p>");
     }
   }
   F.explainEl.setAttribute("aria-live","polite");

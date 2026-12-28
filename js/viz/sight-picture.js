@@ -56,7 +56,7 @@ export {view as cockpitView};
 const ground=countryside();
 function view(pitch,bank){
   return box(0,0,360,170,"#12253c","none",0)+
-    group(ground,180,80+pitch*4.2,-bank)+windowFrame;
+    '<g class="sight-land">'+group(ground,180,80+pitch*4.2,-bank)+'</g>'+windowFrame;
 }
 
 // The same bezel and instrument slots stay put through the cross-check.

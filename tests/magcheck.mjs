@@ -8,7 +8,12 @@ await diagramTest(async({p,open,press,fit})=>{
   const key=k=>press(f.locator(`button[data-v="${k}"]`));
   const read=()=>f.locator(".mag-log b").allTextContents();
   const cap=()=>f.locator(".caption").innerText();
-  const sparks=async s=>assert.equal(await f.getAttribute("data-ignition"),s);
+  const sparks=async s=>{
+    assert.equal(await f.getAttribute("data-ignition"),s);
+    const summary=await f.locator("svg.lab3d").getAttribute("aria-label");
+    assert.match(summary,{rl:/Both magnetos are firing/,r:/right magneto is firing/,l:/left magneto is firing/,"":/Engine stopped/}[s]);
+    assert.doesNotMatch(summary,/undefined/);
+  };
   const tach=async n=>{
     const expected=n.toLocaleString("en-US")+" RPM";
     await p.waitForFunction(t=>document.querySelector("figure.mag3d .corner.tr")?.textContent===t,expected);

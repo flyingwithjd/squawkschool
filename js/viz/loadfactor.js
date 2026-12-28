@@ -1,6 +1,6 @@
 // PHAK 5. A level turn requires n cos(bank) = 1. A different load at
 // that bank changes the vertical acceleration before it changes the path.
-// 172S handbook, stall table and section 2. Keep indicated values tied to
+// 172SPHAUS-04 Fig 5-3 and section 2. Keep indicated values tied to
 // the table. Use calibrated speed for speed-squared calculations.
 import { frame, slider, chips } from "./base.js?v=ca0d48736e";
 import { h, s } from "../core/util.js?v=ca0d48736e";
@@ -97,18 +97,63 @@ function graph(bank,{n,limit,over},hold) {
     tick(X(bank),Y(n),4.7,active);
 }
 
-export function mount(host,{initial}={}) {
-  const F=frame(host,{heading:true,cls:"load-factors",corners:{tl:"Bank and lift",tr:"172S · POH 5"}});
+// The performance lesson is about reading a column of Figure 5-3.
+// Keep the four printed banks and show both units side by side. Only
+// the 10° row differs between the two center-of-gravity limits.
+function speedColumn(parent,onchange){
+  const caption=h("caption"),table=h("table",{class:"stall-column"},caption,
+    h("thead",{},h("tr",{},...["Flaps","CG","KIAS","KCAS"].map(t=>h("th",{scope:"col"},t)))));
+  const selections=[];
+  for(const [value,label] of [["up","Up"],["10","10°"],["30","30°"]]){
+    const body=h("tbody"),split=value==="10";
+    const button=h("button",{type:"button",class:"chip","data-v":value==="30"?"full":value,
+      "aria-label":"Flaps "+label,onclick:()=>onchange(value)},label);
+    const rows=[];
+    for(const forward of split?[false,true]:[false]){
+      const indicated=h("td"),calibrated=h("td");
+      const tr=h("tr");
+      if(!forward)tr.append(h("th",{scope:"rowgroup",rowspan:split?2:1},button));
+      tr.append(h("th",{scope:"row"},split?(forward?"Fwd":"Aft"):"Both"),indicated,calibrated);
+      body.append(tr);
+      rows.push({indicated,calibrated,data:forward?POH.forward10:POH[value]});
+    }
+    selections.push({value,body,button,rows});
+    table.append(body);
+  }
+  parent.append(table);
+  return (bank,flaps,hold)=>{
+    const column=hold?bank:0;
+    caption.textContent=(hold?bank+"° bank":"1 G · 0° column")+" · 2,550 lb · Power off";
+    for(const item of selections){
+      const selected=item.value===flaps;
+      item.body.classList.toggle("reading",selected);
+      item.button.classList.toggle("on",selected);
+      item.button.setAttribute("aria-pressed",String(selected));
+      for(const {indicated,calibrated,data} of item.rows){
+        indicated.textContent=data.indicated[column];
+        calibrated.textContent=Math.round(data.kcas*Math.sqrt(level(column)));
+      }
+    }
+  };
+}
+
+export function mount(host,{initial,chart=false}={}) {
+  const F=frame(host,{heading:true,cls:"load-factors",corners:{tl:"Bank and lift",tr:"172SPHAUS-04"}});
   F.stage.style.aspectRatio="360 / 270";
   const svg=s("svg",{viewBox:"0 0 360 270",class:"full",role:"img"},F.stage);
-  let bank=initial?.bank??45, flaps="up", hold=true;
-  const angle=slider(F.ctrl,{label:"Bank angle",min:0,max:80,step:1,value:bank,fmt:v=>v+"°",
+  let bank=initial?.bank??45, flaps=initial?.flaps??"up", hold=initial?.hold??true;
+  if(chart){
+    F.root.classList.add("read-column");
+    if(POH.up.indicated[bank]==null)bank=0;
+  }
+  const angle=!chart&&slider(F.ctrl,{label:"Bank angle",min:0,max:80,step:1,value:bank,fmt:v=>v+"°",
     oninput:v=>{bank=v;presets.set(String(v));draw();}});
   const presets=chips(F.ctrl,[["0","0°"],["30","30°"],["45","45°"],["60","60°"]],String(bank),
-    v=>angle.set(+v),{label:"Tabulated banks"});
-  chips(F.ctrl,[["level","Hold altitude"],["unload","Ease to 1 G"]],"level",
+    v=>{if(angle)angle.set(+v);else{bank=+v;draw();}},{label:"Tabulated banks"});
+  chips(F.ctrl,[["level","Hold altitude"],["unload","Ease to 1 G"]],hold?"level":"unload",
     v=>{hold=v==="level";draw();},{label:"Pilot response"});
-  const flapSetting=chips(F.ctrl,[["up","Flaps up"],["10","10°"],["full","30°"]],flaps,v=>{flaps=v==="full"?"30":v;draw();},{label:"Flaps"});
+  const column=chart&&speedColumn(F.ctrl,v=>{flaps=v;draw();});
+  const flapSetting=!chart&&chips(F.ctrl,[["up","Flaps up"],["10","10°"],["full","30°"]],flaps==="30"?"full":flaps,v=>{flaps=v==="full"?"30":v;draw();},{label:"Flaps"});
   const headline=h("h3"), reason=h("p"), note=h("p",{class:"assumptions"});
   F.explainEl.style.display="block";
   F.explainEl.append(h("div",{"aria-live":"polite","aria-atomic":"true"},headline,reason),note);
@@ -117,7 +162,8 @@ export function mount(host,{initial}={}) {
     const {n,vertical,over,limit}=data, up=Math.round(vertical*100);
     const panel=stallPanel(bank,flaps,hold,data);
     const gain=100*(Math.sqrt(n)-1);
-    flapSetting.enable(hold&&bank>60?[]:["up","10","full"]);
+    if(column)column(bank,flaps,hold);
+    else flapSetting.enable(hold&&bank>60?[]:["up","10","full"]);
     svg.innerHTML=forces(bank,data,panel)+graph(bank,data,hold);
     headline.textContent=panel.heading;
     reason.textContent=over?

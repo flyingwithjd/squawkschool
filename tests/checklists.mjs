@@ -59,6 +59,7 @@ await diagramTest(async ({p,width})=>{
           function answer(fault){
             click("answer","[data-answer='"+(fault?0:1)+"']");
             require(q(".cl-warning") && !q(".cl-line[aria-current]").classList.contains("is-done"),"wrong answer accepted");
+            if(!fault) require(!q(".cl-warning").textContent.includes(q(".cl-instruction p").textContent),"observed result repeated in warning");
             click("answer","[data-answer='"+(fault?1:0)+"']");
             if(fault){
               require(q(".cl-line[aria-current].is-held")&&q(".cl-warning")&&!q("[data-act=next]"),"fault falsely cleared");
@@ -86,6 +87,7 @@ await diagramTest(async ({p,width})=>{
               const pos=t.positions.indexOf(t.target);
               click("set","[data-index='"+(pos?0:1)+"']");
               require(q(".cl-warning")&&checked()===index,"wrong setting accepted");
+              require(!q(".cl-warning").textContent.includes(line.how),"instructions repeated in setting warning");
               click("set","[data-index='"+pos+"']");
             }else for(const a of t.actions)click("do");
             require(q(".cl-line[aria-current].is-done")&&checked()===index+1,"missing check");

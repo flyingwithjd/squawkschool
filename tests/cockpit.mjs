@@ -2,6 +2,28 @@
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
+// The mark must actually be painted. A successful fetch alone would miss
+// an empty first render on a paused deck or a missing fallback texture.
+async function checkYokeMark(page, canvas, scale, label) {
+  const clip=await canvas.boundingBox();
+  const cx=clip.x+clip.width/2,cy=clip.y+clip.height/2+35*scale;
+  const pixels=await page.screenshot({clip:{x:cx-27*scale,y:cy-12*scale,width:54*scale,height:24*scale}});
+  const visible=await page.evaluate(async png=>{
+    const img=new Image();img.src="data:image/png;base64,"+png;await img.decode();
+    const temp=document.createElement("canvas");
+    temp.width=img.width;temp.height=img.height;
+    const ctx=temp.getContext("2d");ctx.drawImage(img,0,0);
+    const data=ctx.getImageData(0,0,img.width,img.height).data;
+    let white=0,amber=0;
+    for(let i=0;i<data.length;i+=4){
+      const x=(i/4%img.width)/img.width;
+      if(x<.7&&Math.min(data[i],data[i+1],data[i+2])>172)white++;
+      if(x>.75&&data[i]>144&&data[i+1]>86&&data[i]-data[i+2]>64)amber++;
+    }
+    return {white,amber,total:data.length/4};
+  },pixels.toString("base64"));
+  assert.ok(visible.white>visible.total*.06&&visible.amber>0,label+" "+JSON.stringify(visible));
+}
 const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]
@@ -11,6 +33,8 @@ try{
   for(const [width,height,flat] of [[390,844],[1280,900],[768,1024],[320,660,true]]){
     const p=await browser.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:"reduce"});
     p.setDefaultTimeout(9500);
+    // The moving wheels can use the embedded mark on a patchy connection.
+    await p.route("**/brand/squawk-mark.svg*", route=>route.abort());
     const errors=[];
     p.on("pageerror",e=>errors.push(e.message));
     await p.addInitScript(f=>{
@@ -177,7 +201,21 @@ try{
     await panel("g");assert.match(await text(),/1600 RPM/);
     await part("yoke");await range("roll",65);
     await panel("r");assert.match(await text(),/Roll 65/);
-    await panel("g");await fit();
+    // Turning the wheel from the center of the hub should work on either
+    // panel. The round-gauge camera used to crop everything below the grips.
+    for(const which of ["r","g"]){
+      await panel(which);await part("yoke");await range("roll",0);await range("pitch",0);
+      await cv.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+      await p.waitForTimeout(160);
+      const {x,y,width:w,height:h}=await cv.boundingBox();
+      const scale=Math.min(w/624,h/462)*(isFlat?1:1.22);
+      const hub=y+h/2+34*scale;
+      await checkYokeMark(p,cv,scale,which+" at "+width);
+      await p.mouse.move(x+w/2,hub);await p.mouse.down();
+      await p.mouse.move(x+w/2+40,hub);await p.mouse.up();
+      assert.match(await text(),/Roll 40\b/);
+    }
+    await fit();
     await p.reload();await cv.waitFor();assert.equal(await displays(),"both");
     await click('.ck-footer a[href="/procedures/runup"]');
     await p.waitForSelector(".cl-book[data-panel=g]");

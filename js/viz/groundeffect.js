@@ -106,8 +106,8 @@ function runway(g,W,gy,x,span,ratio) {
   L(field,11,gy,x+span*.56,gy,{stroke:"#7890a6",op:.78,dash:"3 5",w:1});
 }
 
-export function mount(host) {
-  let k = "qtr";
+export function mount(host,{initial}={}) {
+  let k = Object.hasOwn(heights,initial?.height) ? initial.height : "qtr";
   const scene=pxScene(host,{cls:"ge-height",corners:{tl:"Rear view",tr:"Wing height"}},draw);
   const { F } = scene;
   const bar = h("div",{class:"ge-bar viz-key","aria-hidden":"true"},

@@ -29,11 +29,13 @@ const SAY = {
   over: ["Beyond the load limit", "The load exceeds the structural limit shown. Damage is possible."],
   vne: ["Above VNE", "Airspeed exceeds the red line. Flutter or structural failure is possible."],
 };
-export function mount(host, {draft = {}, initial} = {}) {
+export function mount(host, {draft = {}, initial, embedded} = {}) {
   let cat = draft.cat === "utility" ? "utility" : "normal";
   let wt = +draft.wt || initial?.weight || 2550, v = draft.v ?? 110, n = draft.n ?? 1;
   let explanationFor = "", release = null;
   const S = pxScene(host, { cls: "xtall vg", corners: { tl: "V-g diagram · flaps up", tr: "POH 2 · PHAK 5" } }, draw);
+  // A short dialog still needs room for every tick below the utility limit.
+  if (embedded) S.F.stage.style.minHeight = "320px";
   const status = h("output", {class:"viz-key vg-status","aria-live":"polite"});
   S.F.stage.after(status);
   const r0 = row(S.F.ctrl, "Category"); const catC = chips(r0, [["normal", "Normal"], ["utility", "Utility"]], cat, (k) => { cat = k || "normal"; catC.set(cat); if (!CAT[cat].w.includes(String(wt))) wt = 2200; wC.enable(CAT[cat].w); wC.set(String(wt)); pre.set(null); upd(); }, { label: "Category" });
@@ -66,9 +68,6 @@ export function mount(host, {draft = {}, initial} = {}) {
     const ov = reg === "over"; L(g, X(vc), Y(C0.up), X(VNE), Y(C0.up), { stroke: ov && n > 0 ? ACC : INK, w: 2 });
     P(g, `M${X(vcn)},${Y(C0.dn)} L${X(VNO)},${Y(C0.dn)} L${X(VNE)},${Y(0)}`, { stroke: ov && n < 0 ? ACC : INK, w: 2 });
     L(g, X(VNE), Y(C0.up), X(VNE), Y(0), { stroke: COL.red, w: 3 });
-    T(g, X(VNE) - 6, Y(C0.up) - 8, (C0.up > 0 ? "+" : "") + C0.up + " g", { size: 11, anchor: "end", fill: INK });
-    T(g, X(VNO) - 6, Y(C0.dn) + 16, C0.dn + " g", { size: 11, anchor: "end", fill: INK });
-    T(g, X(vc * 0.55), Y((vc * 0.55 / vs) ** 2) - 10, "stall", { size: 11, anchor: "end", fill: GRAY });
     // speed lines, labels in a row above the plot
     const lines = [["VA", VA[wt], ACC], ["VNO", VNO, COL.yellow], ["VNE", VNE, COL.red]];
     lines.forEach(([k, s, c], i) => { const ly = y0 - 8 - (ph && i === 1 ? 14 : 0); L(g, X(s), ly + 4, X(s), y1, { stroke: c, w: 1, dash: "3 4", op: 0.8 }); T(g, X(s) + (i === 2 ? 2 : 0), ly, k + " " + s, { size: 11, anchor: i === 2 ? "end" : "middle", fill: c }); });
@@ -77,6 +76,25 @@ export function mount(host, {draft = {}, initial} = {}) {
     const signal = ["over", "vne", "stall"].includes(reg) ? "#ff907d" : ACC;
     L(g, x0, dy, dx, dy, {stroke:signal,w:1,op:.55,dash:"3 4"});
     L(g, dx, dy, dx, y1, {stroke:signal,w:1,op:.55,dash:"3 4"});
+    // Leave the high-speed side clear for the gust point. Keep the limits
+    // level with their lines, and move a caption only if dragged over.
+    const caption=(x,y,text,color)=>{
+      const t=T(g,x,y,text,{size:11,anchor:"end",fill:color});
+      t.setAttribute("stroke","#101925");
+      t.setAttribute("stroke-width","3");
+      t.setAttribute("paint-order","stroke");
+    };
+    for (const [corner,limit] of [[vc,C0.up],[vcn,C0.dn]]) {
+      const x=X(corner)-16, y=Y(limit), text=(limit>0?"+":"")+limit+" g";
+      if (Math.abs(dy-y)<20 && dx<x+14 && dx>x-69) {
+        caption(X(limit>0?VNE:VNO)-6,y+(limit>0?-8:16),text,INK);
+      } else {
+        L(g,x+4,y,X(corner),y,{stroke:INK,w:1,op:.7,dash:"3 2"});
+        caption(x,y+4,text,INK);
+      }
+    }
+    const sx=X(vc*.55), sy=Y((vc*.55/vs)**2)-10;
+    caption(sx,Math.abs(dy-sy)<23&&dx<sx+14?sy-25:sy,"stall",GRAY);
     C(g, dx, dy, 10, { fill:"#101925",stroke:signal,sw:1.5 });
     C(g, dx, dy, 5, { fill:signal });
     S.el.setAttribute("aria-label", `V-g diagram, ${v} KCAS, ${n.toFixed(1)} g. ${SAY[reg][0]}. Use the airspeed and load factor sliders to move the point.`);

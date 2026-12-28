@@ -8,6 +8,10 @@ const issues=["time",null,"ann","cell","xp","reg","elt"];
 for (const [i,key] of issues.entries()) {
   const school=recordCase(i,false), owner=recordCase(i,true);
   assert.deepEqual(school.rows.map(x=>x.value), owner.rows.map(x=>x.value));
+  for(const file of [school,owner]) {
+    const time=file.rows.find(r=>r.key==="time");
+    if(time && key!=="time")assert.ok(time.feedback.includes(time.value),time.feedback);
+  }
   assert.equal(school.issue,key);
   assert.equal(owner.issue,i===0?null:key);
   for(const file of [owner,school]){
@@ -36,7 +40,10 @@ if (process.env.BROWSER) {
       await doc.waitFor();
       await p.evaluate(()=>document.fonts.ready);
       const overflow=el=>[el,...el.querySelectorAll("*")].filter(x=>x.clientWidth>0&&(x.scrollWidth>x.clientWidth+1||x.scrollHeight>x.clientHeight+2&&x.tagName==="BUTTON")).map(x=>x.className||x.tagName);
+      assert.match(await doc.locator(".cp-line").innerText(),/8100-2/);
       await act(doc.locator(".cp-types button").last());
+      assert.match(await doc.locator(".cp-line").innerText(),/8130-7/);
+      assert.match(await doc.locator(".cp-note p").textContent(),/8130-7.*white paper/);
       assert.equal(await doc.locator(".cp-fields button").count(),5);
       const fields=await doc.evaluate((el,overflow)=>{
         let count=0;

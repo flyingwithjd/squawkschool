@@ -83,14 +83,23 @@ function propModel(THREE) {
   const disc = new THREE.Mesh(new THREE.CircleGeometry(RF, 72), new THREE.MeshBasicMaterial({ map: blurTex(THREE), transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }));
   disc.rotation.y = Math.PI / 2; disc.position.x = 0.17; hub.add(disc);
   return Object.assign(P, { hub, blades, bands, disc }); }
-export function mount(host) {
-  let stn = 2, mode = "fixed", twist = true, v = 0, thr = 1, set = 2400, b75 = basePitch;
+const presets = { static: [0, 1], climb: [74, 1], cruise: [110, 0.85], dive: [145, 1] };
+const views = { fixed: [-54, 14], cs: [-28, 18], flat: [-40, 26] };
+const rpmText = x => String(Math.round(x / 10) * 10);
+const degreeText = x => Math.round(x) + (Math.abs(Math.round(x)) === 1 ? " degree" : " degrees");
+export function mount(host, {initial} = {}) {
+  const preset = Object.hasOwn(presets, initial?.preset) ? initial.preset : "static";
+  let [v, thr] = presets[preset], set = 2400;
+  let stn = Number.isInteger(initial?.station) && ST[initial.station] ? initial.station : 2;
+  let mode = initial?.mode === "cs" ? "cs" : "fixed", twist = initial?.twist !== false;
+  let b75 = mode === "cs" ? governor(thr, v, set).target : basePitch;
   const F = frame(host, { cls: "capin sec3d prop3d", clamp: true, corners: { tl: "Propeller", tr: "PHAK 7 · POH 2" } });
   F.root.dataset.live = "1";   // the prop turns slowly while on screen; zero frames offscreen
   const S = planeStage(F.stage, { model: propModel, cg: [PX, PY, 0], orbit: false, maxFps: 30, fov: 24, view: { tg: [PX - 1, PY, 0], az: -42, el: 12, d: 20, fov: 24 } });
   const M3 = S.P; S.highlight(["propeller"]);
   // camera: three-quarter front from the left so the twist from hub to tip reads; framed to the propeller disk and the cowling
-  const VZ = { az: -54, el: 14, fov: 24 }, fitPts = []; { for (let i = 0; i < 48; i++) { const a = (i / 48) * 2 * Math.PI; fitPts.push([PX, PY + Math.cos(a) * RF, Math.sin(a) * RF]); }
+  const [az, el] = views[twist ? mode : "flat"];
+  const VZ = { az, el, fov: 24 }, fitPts = []; { for (let i = 0; i < 48; i++) { const a = (i / 48) * 2 * Math.PI; fitPts.push([PX, PY + Math.cos(a) * RF, Math.sin(a) * RF]); }
     M3.meshes.forEach((m) => { if (m.userData.part !== "cowling" && !["wheel0", "pant0", "leg0"].includes(m.userData.tag)) return; m.updateWorldMatrix(true, false); const pa = m.geometry.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < pa.count; i += 3) { v.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld); if (v.x > 2.2) fitPts.push(v.toArray()); } }); }
   function fit(aspect, reserve) { const cam = new THREE.PerspectiveCamera(VZ.fov, aspect, 0.1, 500), tg = new THREE.Vector3(PX - 1.2, PY, 0); let d = 20;
     for (let it = 0; it < 6; it++) { const az = VZ.az * D, el = VZ.el * D; cam.position.set(tg.x + d * Math.cos(el) * Math.cos(az), tg.y + d * Math.sin(el), tg.z + d * Math.cos(el) * Math.sin(az)); cam.lookAt(tg); cam.updateMatrixWorld();
@@ -125,6 +134,9 @@ export function mount(host) {
     const y=Math.max(16,Math.min(r.height-8,q.y+dx/n*28+4));
     const txt=["hub","mid","tip"][i];
     if(tag.textContent!==txt) tag.textContent=txt;
+    const section=["near the hub","at midspan","near the tip"][i];
+    const description=`Propeller. Blade section ${section} ${preview===null?"selected":"previewed"} at ${Math.round(ST[i]*100)} percent of radius.`;
+    if(lab.getAttribute("aria-label")!==description)lab.setAttribute("aria-label",description);
     tag.setAttribute("x",x.toFixed(1));
     tag.setAttribute("y",y.toFixed(1));
     tag.setAttribute("fill",preview===null?selectedInk:previewInk);
@@ -153,8 +165,8 @@ export function mount(host) {
   });
   sro.observe(strip);
   F.on(()=>{sro.disconnect();cancelAnimationFrame(redrawFrame);});
-  const r0 = row(F.ctrl, "Prop"); chips(r0, [["fixed", "Fixed pitch"], ["cs", "Constant speed"]], mode, (k) => { mode = k || "fixed"; glide(mode === "cs" ? -28 : -54, mode === "cs" ? 18 : 14); r4.classList.toggle("off", mode !== "cs"); rs.input.disabled = mode !== "cs"; b75 = targetB(); upd(); }, { label: "Prop" });
-  const r1 = row(F.ctrl, "Blade"); chips(r1, [["tw", "Twisted"], ["flat", "No twist"]], "tw", (k) => { twist = k !== "flat"; glide(twist ? -54 : -40, twist ? 14 : 26); upd(); }, { label: "Blade" });
+  const r0 = row(F.ctrl, "Prop"); chips(r0, [["fixed", "Fixed pitch"], ["cs", "Constant speed"]], mode, (k) => { mode = k || "fixed"; glide(...views[mode]); syncRpm(); b75 = targetB(); upd(); }, { label: "Prop" });
+  const r1 = row(F.ctrl, "Blade"); chips(r1, [["tw", "Twisted"], ["flat", "No twist"]], twist ? "tw" : "flat", (k) => { twist = k !== "flat"; glide(...views[twist ? "fixed" : "flat"]); upd(); }, { label: "Blade" });
   const r5 = row(F.ctrl, "Station"); chips(r5, [["0", "Hub"], ["1", "Mid"], ["2", "Tip"]], String(stn), (k) => { if (k == null) return; stn = +k; showBand(); redraw(); }, { label: "Blade station" });
   const previews = new AbortController();
   partButtons(r5, b=>[Number(b.dataset.v)], keys=>{
@@ -164,9 +176,14 @@ export function mount(host) {
   F.on(()=>previews.abort());
   const r2 = row(F.ctrl, "Fly"); const sv = slider(r2, { label: "Airspeed", min: 0, max: 150, value: v, fmt: (x) => x + " KTAS", oninput: (x) => { v = x; pre.set(null); upd(); } });
   const st = slider(r2, { label: "Throttle", min: 0, max: 100, value: thr * 100, fmt: (x) => (x >= 100 ? "Full" : x <= 0 ? "Idle" : x + "%"), oninput: (x) => { thr = x / 100; pre.set(null); upd(); } });
-  const r3 = row(F.ctrl, "Try"); const pre = chips(r3, [["static", "Static"], ["climb", "Climb"], ["cruise", "Cruise"], ["dive", "Dive"]], "static", (k) => {
-    if (!k) return; [v, thr] = { static: [0, 1], climb: [74, 1], cruise: [110, 0.85], dive: [145, 1] }[k]; sv.set(v, false); st.set(Math.round(thr * 100), false); upd(); }, { label: "Try", toggle: true });
-  const r4 = row(F.ctrl, "Prop control"); const rs = slider(r4, { label: "RPM set", min: 2100, max: 2700, step: 50, value: set, fmt: (x) => x.toLocaleString("en-US") + " RPM", oninput: (x) => { set = x; upd(); } }); r4.classList.add("off"); rs.input.disabled = true;
+  const r3 = row(F.ctrl, "Try"); const pre = chips(r3, [["static", "Static"], ["climb", "Climb"], ["cruise", "Cruise"], ["dive", "Dive"]], preset, (k) => {
+    if (!k) return; [v, thr] = presets[k]; sv.set(v, false); st.set(Math.round(thr * 100), false); upd(); }, { label: "Try", toggle: true });
+  const r4 = row(F.ctrl, "Prop control"); const rs = slider(r4, { label: "RPM set", min: 2100, max: 2700, step: 50, value: set, fmt: (x) => x.toLocaleString("en-US") + " RPM", oninput: (x) => { set = x; upd(); } });
+  function syncRpm() {
+    r4.classList.toggle("off", mode !== "cs");
+    rs.input.disabled = mode !== "cs";
+  }
+  syncRpm();
   // Keep the three comparisons in the same order as the lesson prompt.
   F.ctrl.prepend(r3,r5,r1);
   const targetB=()=>governor(thr,v,set).target;
@@ -220,9 +237,9 @@ export function mount(host) {
     T(g, x0, top + 25, `blade angle ${Math.round(be)}°`, { size: 11.5, fill: GRAY });
     T(g, x0 + pw, top + 8, `${pw<330 ? "AOA" : "angle of attack"} ${Math.round(aoa)}°`, { size: 13, weight: 600, anchor: "end", fill: col });
     if (bad) T(g, x0 + pw, top + 25, aoa<0 ? "negative AOA" : "high AOA", { size: 11.5, anchor: "end", fill: col });
-    const readout=`${["Hub","Mid","Tip"][stn]} · Blade ${Math.round(be)}° · AOA ${Math.round(aoa)}°`;
+    const readout=`${["Hub","Mid","Tip"][stn]} · Blade ${Math.round(be)}° · AOA ${Math.round(aoa)}° · ${rpmText(rpm)} RPM`;
     if(angles.textContent!==readout) angles.textContent=readout;
-    svgEl.setAttribute("aria-label",`${twist?"Twisted":"Untwisted"} blade at ${Math.round(ST[stn]*100)} percent radius. Blade angle ${Math.round(be)} degrees. Angle of attack ${Math.round(aoa)} degrees. ${Math.round(rpm)} RPM.${stop?" At "+stop+" pitch stop.":""}`);
+    svgEl.setAttribute("aria-label",`${twist?"Twisted":"Untwisted"} blade at ${Math.round(ST[stn]*100)} percent radius. Blade angle ${degreeText(be)}. Angle of attack ${degreeText(aoa)}. ${rpmText(rpm)} RPM.${stop?" At "+stop+" pitch stop.":""}`);
     L(g, x0, le[1], x0 + pw, le[1], { stroke: DIM, w: 1, dash: "3 5" }); T(g, x0, le[1] + 32, "plane of rotation", { size: 11, fill: DIM });
     // Separate the readouts from the arrows. An acute or very steep
     // triangle should never make two labels collide.
@@ -262,7 +279,7 @@ export function mount(host) {
     const sH = by + 36 + 4 - top;
     // instruments: tachometer, and on a constant-speed prop manifold pressure plus what the governor is doing
     const tilt = cs ? Math.max(-1, Math.min(1, (rpm - set) / 120)) : 0, gov = Math.abs(tilt) > 0.15 ? (tilt > 0 ? "flyweights out: more pitch" : "flyweights in: less pitch") : "governor holding RPM";
-    const tach = (x, y, r) => dial(g, x, y, r, { min: 0, max: 3500, arcs: [[2100, 2500, "green"]], reds: [2700], ticks: [0, 500, 1000, 1500, 2000, 2500, 3000, 3500], nums: [[1000, "10"], [2000, "20"], [3000, "30"]], title: "RPM ×100", focus: true, value: rpm, fmt: (x2) => String(Math.round(x2 / 10) * 10) });
+    const tach = (x, y, r) => dial(g, x, y, r, { min: 0, max: 3500, arcs: [[2100, 2500, "green"]], reds: [2700], ticks: [0, 500, 1000, 1500, 2000, 2500, 3000, 3500], nums: [[1000, "10"], [2000, "20"], [3000, "30"]], title: "RPM ×100", focus: true, value: rpm, fmt: rpmText });
     const mp = (x, y, r) => dial(g, x, y, r, { min: 10, max: 35, ticks: [10, 15, 20, 25, 30, 35], nums: [[15, "15"], [25, "25"]], title: "MAN PRESS", sub: "in. Hg", value: 12 + thr * 16 });
     const note = (x, y, anchor) => { if (cs) T(g, x, y, stop ? (stop==="low"?"Low":"High")+" pitch stop" : gov, { size: 11, anchor, fill: Math.abs(tilt) > 0.15 ? ACC : GRAY });
       else T(g, x, y, rpm > 2700 ? "Above redline" : "Fixed pitch", { size: 12, anchor, fill: rpm > 2700 ? COL.red : INK, weight: 600 }); };
@@ -279,8 +296,8 @@ export function mount(host) {
       ? ["Low pitch stop", "The blades can’t go any finer. There is too little power or airspeed to hold the selected RPM."]
       : ["High pitch stop", "The blades can’t go any coarser. RPM can now rise above the selection as power or airspeed increases."];
     else if (!cs && rpm > 2700) cap = ["Overspeed", "RPM is past the red line. Watch airspeed and reduce power as the procedure directs."];
-    else if (!twist) cap = ["No twist", neg<0?"The hub sees a negative angle of attack. Compare the tip at the same RPM and speed.":"All three sections have the same blade angle. Compare their angles of attack."];
-    else if (!cs && v<5 && thr>=.99) cap = ["Static RPM", "At rest, the propeller still draws air through the disc. This 172S has a full-throttle static range of 2,300 to 2,400 RPM."];
+    else if (!twist) cap = ["No twist", neg<0?"Near the hub, the angle of attack is negative. Compare it with the tip at the same RPM and airspeed.":"All three sections have the same blade angle. Compare their angles of attack."];
+    else if (!cs && v<5 && thr>=.99) cap = ["Static RPM", "Even at rest, the prop draws air through the disc. This 172S calls for 2,300–2,400 RPM at full throttle on the ground."];
     else if (!cs) cap = ["Fixed pitch", "With the throttle fixed, more airspeed can unload the blade and raise RPM. Compare stations at one speed."];
     else if (Math.abs(rpm-set)>30) cap = ["Governor adjusting", rpm>set ? "The flyweights swing out and blade angle increases to slow the propeller." : "The flyweights move in and blade angle decreases to let the propeller speed up."];
     else cap = ["Constant speed", "The governor adjusts blade angle to hold your RPM. Use manifold pressure and RPM together to set power."];

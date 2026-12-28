@@ -5,7 +5,13 @@ import { pxScene, T, L, C, P, ACC, INK, GRAY } from "./kit.js?v=ca0d48736e";
 import { h } from "../core/util.js?v=ca0d48736e";
 import { ARM, LB_PER_GAL, loads, limits, fwd, digits, outside } from "./weight.js?v=ca0d48736e";
 
-const initial={front:340,rear:170,fuel:40,bagA:60};
+const initial={front:340,rear:170,fuel:40,bagA:60,frontArm:ARM.front};
+// A pair of near-limit examples. Hold weight fixed and move only the
+// front occupants' combined arm. Both loads fit at the chart's 37 in.
+export const seatCases={
+  pair:{front:400,rear:0,fuel:53,bagA:0,frontArm:34},
+  back:{front:150,rear:400,fuel:39,bagA:120,frontArm:46}
+};
 const fullFuel=53;
 const stations=[
   ["front","Front",100,400], ["rear","Rear",0,400], ["fuel","Fuel",0,fullFuel], ["bagA","Bag",0,120]
@@ -18,8 +24,9 @@ export function totals(v) {
   const rows={};
   for(const [key] of stations){
     const weight=key==="fuel"?v[key]*LB_PER_GAL:v[key];
-    const moment=weight*ARM[key];
-    rows[key]={w:weight,index:moment/1000};
+    const arm=key==="front" ? v.frontArm??ARM.front : ARM[key];
+    const moment=weight*arm;
+    rows[key]={w:weight,index:moment/1000,arm};
     w+=weight;m+=moment;
   }
   const cg=m/w;
@@ -33,13 +40,14 @@ export const forwardEdge=Array.from({length:25},(_,n)=>{
   return [w*fwd(w)/1000,w];
 });
 
-export function mount(host) {
-  const load={...initial}, ranges={}, values={};
+export function mount(host,{rearExample=false,initial:opening={}}={}) {
+  const start={...initial,...opening.load};
+  const load={...start}, ranges={}, values={};
   const S=pxScene(host,{cls:"wbg"},draw), {F}=S;
-  const graph=chips(F.root,[["load","1 · Station"],["env","2 · Total"]],"load",()=>S.redraw(),{label:"Choose graph"});
+  const graph=chips(F.root,[["load","1 · Station"],["env","2 · Total"]],opening.graph??"load",()=>S.redraw(),{label:"Choose graph"});
   graph.el.classList.add("wb-steps");
   F.stage.before(graph.el);
-  const tabs=chips(F.ctrl,stations.map(([k,name])=>[k,name]),"fuel",()=>S.redraw(),{label:"Load to trace"});
+  const tabs=chips(F.ctrl,stations.map(([k,name])=>[k,name]),opening.station??"fuel",()=>S.redraw(),{label:"Load to trace"});
   for(const [k,name,min,max] of stations){
     const btn=tabs.el.querySelector(`[data-v="${k}"]`);
     values[k]=h("b");btn.append(values[k]);
@@ -47,16 +55,30 @@ export function mount(host) {
       min,max,step:k==="fuel"?1:5,value:load[k],fmt:v=>v+(k==="fuel"?" gal":" lb"),
       oninput:v=>{load[k]=v;S.redraw()}});
   }
-  const reset=h("button",{type:"button",class:"chip",onclick:()=>{
-    for(const [k] of stations)ranges[k].set(load[k]=initial[k],false);
-    tabs.set("fuel");graph.set("load");S.redraw();
-  }},"Reset");
-  F.ctrl.append(reset);
+  ranges.frontArm=slider(F.ctrl,{label:"Front arm",min:34,max:46,value:load.frontArm,
+    fmt:v=>v+" in",oninput:v=>{load.frontArm=v;S.redraw()}});
+  function preset(example,station="front",view="env"){
+    for(const [key,control] of Object.entries(ranges))control.set(load[key]=example[key],false);
+    tabs.set(station);
+    graph.set(view);
+    S.redraw();
+  }
+  const reset=h("button",{type:"button",class:"chip",onclick:()=>preset(start,opening.station??"fuel",opening.graph??"load")},"Reset");
+  ranges.frontArm.el.classList.add("wb-arm");
+  ranges.frontArm.el.before(reset);
+  const examples=h("div",{class:"wb-cases",role:"group","aria-label":"Load example"},
+    h("span",{class:"label"},"Try"),
+    h("button",{type:"button",class:"chip",onclick:()=>preset(seatCases.pair)},"Front pair"),
+    h("button",{type:"button",class:"chip",onclick:()=>preset(seatCases.back)},"Full rear row"));
+  F.ctrl.append(examples);
   const read=h("div",{class:"wb-trace","aria-live":"polite","aria-atomic":"true"});
   const subtotal=h("p"), sum=h("p"),decision=h("p");
-  read.append(subtotal,sum,decision);
+  const forward=h("span"),aft=h("span");
+  const scale=h("div",{class:"wb-strip","aria-hidden":"true"},h("i"));
+  const detail=h("div",{class:"wb-limits"},forward,aft,scale);
+  read.append(subtotal,sum,detail,decision);
   F.ctrl.after(read);
-  F.explain('Practice snapshot. Each line ends at the largest load in this exercise. Fuel is the amount on board at the instant plotted. For flight, use the airplane’s actual records and check every phase and limit. <span class="src">PHAK 10 · C172S POH 2, 6</span>');
+  F.explain('Normal category · Practice snapshot. The front line follows your chosen arm. The handbook graph uses 37 in. For other positions calculate the moment separately. For flight, use actual records and check all limits at each phase. <span class="src">PHAK 10 · C172S POH 2, 6</span>');
   function draw(g,W,H){
     const active=tabs.value, single=W<674, d=totals(load), row=d.rows[active];
     const width=single?W:W/2;
@@ -65,6 +87,7 @@ export function mount(host) {
       values[k].textContent=load[k]+(k==="fuel"?" gal":" lb");
       ranges[k].el.hidden=k!==active;
     }
+    ranges.frontArm.el.hidden=active!=="front";
     const fs=width<335?12:13;
     const label=(x,y,v,anchor="middle",fill=GRAY)=>T(g,x,y,v,{size:fs,anchor,fill,ls:.2});
     const grid={stroke:"#324253",w:.85};
@@ -96,7 +119,7 @@ export function mount(host) {
       const keys=[];
       for(const [k,name,,max] of stations){
         const weight=k==="fuel"?max*LB_PER_GAL:max;
-        const x=X(weight*ARM[k]/1000),y=Y(weight);
+        const x=X(weight*d.rows[k].arm/1000),y=Y(weight);
         const color=k===active?ACC:GRAY;
         L(g,x0,y0,x,y,{stroke:k===active?ACC:"#8199b1",w:k===active?2.3:1.3});
         if(k==="bagA"||k==="fuel"){
@@ -122,15 +145,30 @@ export function mount(host) {
       mark(x0,y0,X(d.index),Y(d.w),d.warning?"#ff9982":ACC);
     }
     const component=active==="fuel"?`${load.fuel} gal × ${LB_PER_GAL} = ${row.w} lb. `:"";
-    subtotal.textContent=`${component}${row.w} lb × ${ARM[active]} in ÷ 1,000 = ${number(row.index)}`;
+    subtotal.textContent=`${component}${row.w} lb × ${row.arm} in ÷ 1,000 = ${number(row.index)}`;
     sum.replaceChildren("Index total ",number(loads.sample.index));
     for(const [k] of stations)sum.append(" + ",h(k===active?"b":"span",{},number(d.rows[k].index)));
     sum.append(" = ",h("strong",{},number(d.index)));
+    const min=fwd(d.w), max=rule.aft;
+    detail.hidden=d.warning==="heavy" || single && graph.value!=="env" && active!=="front";
+    if(!detail.hidden){
+      forward.textContent="Fwd "+min.toFixed(2)+" in";
+      aft.textContent="Aft "+max.toFixed(2)+" in";
+      // Enlarge this horizontal slice of the envelope in inches. Leave
+      // room either side so a small excursion stays visible on a phone.
+      const at=(d.cg-min)/(max-min);
+      scale.style.setProperty("--point",Math.min(99,Math.max(1,12+76*at))+"%");
+      scale.dataset.warn=String(!!d.warning);
+    }
     const state=d.warning==="heavy"?`${digits(d.w-rule.weight)} lb over the weight limit`:
       d.warning?`CG too far ${d.warning}`:"Inside the envelope";
-    decision.textContent=`${state} · ${digits(d.w)} lb · CG ${d.cg.toFixed(2)} in`;
+    const edge=d.warning==="forward"?min:d.warning==="aft"?max:null;
+    const atEdge=edge!==null && d.cg.toFixed(2)===edge.toFixed(2);
+    const printed=atEdge ? (d.cg<edge?"< ":"> ")+edge.toFixed(2) : d.cg.toFixed(2);
+    decision.textContent=`${state} · ${digits(d.w)} lb · CG ${printed} in`;
     decision.dataset.warn=String(!!d.warning);
     S.el.setAttribute("aria-label",[subtotal,sum,decision].map(p=>p.textContent).join(". "));
   }
+  if (rearExample) preset({...seatCases.back,frontArm:ARM.front});
   return F;
 }

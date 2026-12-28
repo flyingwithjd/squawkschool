@@ -65,4 +65,27 @@ await diagramTest(async({open,press,fit})=>{
   assert.equal(await fig.locator('[aria-label="Flaps"] button:disabled').count(),3);
   await set("60");
   await set("10");await both(59,61);
+
+  const chart=await open("gl5/stallchart","figure.read-column");
+  const table=chart.locator(".stall-column");
+  const choose=async v=>press(chart.locator(`[data-v="${v}"]`));
+  const read=async()=>table.locator("td").evaluateAll(cells=>cells.map(cell=>Number(cell.textContent)));
+  for(const [bank,expected] of [
+    [0,[48,53,42,50,43,51,40,48]],[30,[52,57,45,54,46,55,43,52]],
+    [45,[57,63,50,59,51,61,48,57]],[60,[68,75,59,71,61,72,57,68]]
+  ]){
+    await choose(bank);
+    assert.deepEqual(await read(),expected);
+    for(const value of ["up","10","full"]){
+      await choose(value);
+      assert.equal(await table.locator(".reading button[aria-pressed=true]").getAttribute("data-v"),value);
+    }
+  }
+  await choose("10");
+  await choose("unload");
+  assert.match(await table.locator("caption").innerText(),/1 G/);
+  assert.deepEqual(await read(),[48,53,42,50,43,51,40,48]);
+  await choose("level");
+  assert.deepEqual(await read(),[68,75,59,71,61,72,57,68]);
+  await fit(chart);
 });

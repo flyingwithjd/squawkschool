@@ -6,6 +6,7 @@ await diagramTest(async({p,open,fit,press})=>{
   const panel=fig.locator(".pf-body");
   const yoke=fig.locator(".pf-yoke"),pedals=fig.locator(".pf-pedals");
   await panel.evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"}));
+  assert.equal(await yoke.locator('.pf-wheel use[href="#squawk"]').count(),1);
   const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   async function verify(){
     await settle();
@@ -42,6 +43,34 @@ await diagramTest(async({p,open,fit,press})=>{
     });
     assert.deepEqual(errors,[]);
   }
+  // A right roll without rudder must visibly pull the nose left. At the
+  // same bank from a rear view the ailerons move sideways in projection.
+  const pose=async key=>{
+    const chip=fig.locator('.chip[data-v="'+key+'"]');
+    await press(chip);
+    await panel.evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"}));
+    if(process.env.MOTION)await p.waitForTimeout(2450);
+    await settle();
+    assert.equal(await chip.getAttribute("aria-pressed"),"true");
+    return fig.locator(".t3-lines circle").evaluateAll(points=>
+      points.slice(0,2).map(t=>Number(t.getAttribute("cx"))));
+  };
+  const left=await pose("roll");
+  assert.equal(await fig.locator(".tf-sub").innerText(),"Yaw left");
+  assert.match(await fig.locator(".tf-chain").innerText(),/rising left wing pulls the nose left/);
+  assert.equal(await pedals.getAttribute("aria-valuenow"),"0.00");
+  const balanced=await pose("balance");
+  assert.equal(await fig.locator(".tf-sub").innerText(),"Yaw balanced");
+  assert.match(await fig.locator(".tf-chain").innerText(),/rudder offsets the extra drag/);
+  assert.ok(Number(await pedals.getAttribute("aria-valuenow"))>0);
+  assert.ok(left.some((x,i)=>Math.abs(x-balanced[i])>1),"Nose stayed fixed");
+  await fit(fig);
+  await pose("center");
+  await yoke.press("ArrowLeft");
+  assert.equal(await fig.locator(".tf-sub").innerText(),"Yaw right");
+  await yoke.press("ArrowLeft");
+  await pedals.press("ArrowLeft");
+  assert.equal(await fig.locator(".tf-sub").innerText(),"Yaw balanced");
   for(const dir of [1,-1]){
     await yoke.press("0");await pedals.press("0");
     for(let n=0;n<4;n++){

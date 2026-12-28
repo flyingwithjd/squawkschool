@@ -1,9 +1,23 @@
 // Optional, unscored practice after a miss or an uncertain answer. Load only
 // on request. Closing the sheet returns to the same explanation and scroll.
-import { h, shuffle } from "../core/util.js?v=ca0d48736e";
+import { h, shuffle, loadPart } from "../core/util.js?v=ca0d48736e";
 import { parseSrc, pohLocator } from "../core/reading.js?v=ca0d48736e";
-import { transfers } from "../../data/transfer.js?v=ca0d48736e";
-import { investigations } from "../../data/investigations.js?v=ca0d48736e";
+import { mathIndex } from "../../data/math-index.js?v=ca0d48736e";
+import { reviewSkill, reviewRunways } from "../../data/math-review.js?v=ca0d48736e";
+import { icon } from "./study-tools.js?v=ca0d48736e";
+import { revealStudyPanel } from "./studyhelp.js?v=ca0d48736e";
+import { mathPractice } from "./math-practice.js?v=ca0d48736e";
+import { loadPractice, loadLesson } from "./lesson-content.js?v=ca0d48736e";
+import { pagesOf } from "../core/flow.js?v=ca0d48736e";
+import { answerEntry, revealAnswer } from "../core/answer-entry.js?v=ca0d48736e";
+import { runwayFields } from "../core/runway-math.js?v=ca0d48736e";
+
+function summary(symbol,title) {
+  const el=h("summary",{});
+  el.innerHTML=icon(symbol);
+  el.append(h("span",{},title));
+  return el;
+}
 
 function citations(value) {
   const list=h("div",{class:"lesson-refs"});
@@ -14,9 +28,45 @@ function citations(value) {
   return list.childElementCount ? list : h("p",{class:"src"},value);
 }
 
-function comparison([prompt,answer,other,why,source],fallbackSource) {
+function situation([prompt,answer,source],fallbackSource) {
+  const model=h("details",{class:"compare-model"},h("summary",{},"Compare your answer"),
+    h("p",{},answer),citations(source || fallbackSource));
+  model.ontoggle=()=>revealStudyPanel(model);
+  return h("section",{class:"compare-task"},
+    h("span",{class:"label"},"New situation · Unscored"),h("h3",{},prompt),model);
+}
+
+function comparison([prompt,answer,other,why,source],fallbackSource,fields) {
   const task=h("section",{class:"compare-task"});
   const result=h("div",{class:"compare-feedback","aria-live":"polite"});
+  const input=typeof fields==="string"?runwayFields(fields):fields;
+  task.append(h("span",{class:"label"},"New situation · Unscored"),h("h3",{},prompt));
+  function feedback(correct,matches) {
+    const lead = matches ? (correct?"Correct · ":"Answer · ")+answer :
+      correct?"That’s it.":"Look at what changed.";
+    result.append(h("strong",{},lead));
+    if (!correct && matches?.some(Boolean)) {
+      const parts=right=>input.filter((_,i)=>matches[i]===right)
+        .map(f=>f.label.split(" (")[0].toLowerCase()).join(" and ");
+      result.append(h("p",{},"You got the "+parts(true)+" right. Check the "+parts(false)+"."));
+    }
+    result.append(h("p",{},why),citations(source || fallbackSource));
+    if (matches) {
+      // The numeric controls lock once checked. Give the next Tab a useful
+      // starting point and keep the feedback in the same scroll container.
+      result.tabIndex=-1;
+      result.focus({preventScroll:true});
+      revealAnswer(result);
+      return;
+    }
+    const r=result.getBoundingClientRect(), sheet=task.closest("dialog");
+    if (r.top>sheet.getBoundingClientRect().bottom-100)
+      sheet.scrollBy({top:r.top-sheet.getBoundingClientRect().bottom+Math.min(r.height+18,200),behavior:"instant"});
+  }
+  if (input) {
+    task.append(answerEntry(input,matches=>feedback(matches.every(Boolean),matches)),result);
+    return task;
+  }
   const choices=h("div",{class:"compare-options",role:"group","aria-label":"Choose a response"});
   for (const option of shuffle([answer,other])) {
     const btn=h("button",{type:"button"},h("span",{"aria-hidden":true}),option);
@@ -30,101 +80,138 @@ function comparison([prompt,answer,other,why,source],fallbackSource) {
         b.firstChild.textContent=right?"✓":b===btn?"×":"";
         b.setAttribute("aria-label",(right?"Correct. ":"")+(b===btn?"Your pick. ":"")+b.lastChild.textContent);
       }
-      result.append(h("strong",{},option===answer?"That’s it.":"Look at what changed."),
-        h("p",{},why),citations(source || fallbackSource));
-      const r=result.getBoundingClientRect(),sheet=task.closest("dialog");
-      if(r.top>sheet.getBoundingClientRect().bottom-90)sheet.scrollBy({top:Math.min(140,r.height),behavior:"instant"});
+      feedback(option===answer);
     };
     choices.append(btn);
   }
-  task.append(h("span",{class:"label"},"New situation · Unscored"),h("h3",{},prompt),choices,result);
+  task.append(choices,result);
   return task;
 }
 
-function explain(reason, repeat=false) {
-  if (repeat) {
-    // "What if" questions often depend on an earlier setup. Keep that setup
-    // and its reasoning available before asking the learner to vary one thing.
-    return h("section",{class:"compare-task"},
-      h("span",{class:"label"},"Change one thing · Unscored"),
-      h("p",{class:"case-setup"},reason.question),
-      h("details",{class:"compare-model"},h("summary",{},"Review the starting point"),h("p",{},reason.why)),
-      h("h3",{},reason.change),
-      h("details",{class:"compare-model"},h("summary",{},"Compare your answer"),h("p",{},reason.answer),citations(reason.source)));
+// Only offer a diagram that teaches this particular question. Leave the
+// drawing and its data out of the quiz until the student opens the panel.
+export function experiment(dialog,[key,type,label,,options]) {
+  // The lesson may use a different load, time or weather report from
+  // the fresh practice above. Keep its context with the drawing.
+  const heading=summary("pointer",[h("small",{class:"label"},"Lesson example"),label]);
+  const panel=h("details",{class:"compare-diagram"},heading);
+  let view,visual;
+  function stop() {
+    view?.destroy?.();
+    view=null;
+    visual?.remove();
+    visual=null;
   }
-  const model=h("details",{class:"compare-model"},h("summary",{},"Check reasoning"),h("p",{},reason.why));
-  model.append(h("h3",{},reason.change),h("details",{class:"compare-model"},
-    h("summary",{},"Compare your answer"),h("p",{},reason.answer),citations(reason.source)));
-  return h("section",{class:"compare-task"},h("span",{class:"label"},"Explain it to yourself · Unscored"),
-    h("h3",{},reason.question),model);
-}
-
-// Offer small, independent lesson experiments in place. No visit, bookmark,
-// Flight Lab check or quiz result is recorded when exploring a diagram.
-function experiment(dialog,key,item) {
-  const lab=Object.values(investigations).find(row=>row.page===key);
-  const airfoil=key==="gl3/lift" && item.id!=="gl3-04";
-  const type=airfoil?"aoa":key==="gl5/terms"?"arm":lab?"experiment":null;
-  if (!type) return;
-  const name=airfoil?"Airflow and lift":type==="arm"?"Move one bag":lab.name;
-  const demo=h("div",{"data-viz":type,class:"review-diagram"});
-  const panel=h("details",{class:"compare-diagram"},h("summary",{},"Explore · "+name),demo);
-  let view,loading=false;
-  const active=()=>dialog.open && panel.open && panel.isConnected;
-  const stop=()=>{view?.destroy?.();view=null;demo.replaceChildren();};
   const watch=new MutationObserver(()=>{if (!dialog.isConnected) dispose();});
   function dispose() { watch.disconnect(); stop(); }
   watch.observe(dialog.parentElement,{childList:true});
   dialog.addEventListener("close",dispose,{once:true});
-  panel.ontoggle=async()=>{
-    if(!active())return stop();
-    if(loading || demo.firstChild)return;
-    loading=true;
-    demo.append(h("p",{role:"status"},"Opening diagram…"));
+  async function show() {
+    if (!dialog.open || !panel.isConnected || !panel.open) return stop();
+    if (visual) return;
+    const host=visual=h("div",{class:"page-visual review-diagram","aria-busy":"true","data-panel":type},
+      h("p",{role:"status"},"Opening diagram…"));
+    const active=()=>visual===host && host.isConnected && dialog.open && panel.open;
+    panel.append(host);
     try {
-      const mod=await import(`../viz/${type}.js?v=ca0d48736e`);
-      if(!active())return;
-      demo.replaceChildren();
-      view=await mod.mount(demo,{id:lab?.id,exploreOnly:true});
-      if(!active())stop();
+      const {previewVisual}=await loadPart(import.meta.url,"./lesson.js?v=ca0d48736e");
+      if (!active()) return;
+      host.replaceChildren();
+      const drawing=await previewVisual(host,key,type,options);
+      if (active()) view=drawing;
+      else drawing?.destroy?.();
     } catch {
-      if(active())demo.replaceChildren(h("p",{role:"status"},"The diagram couldn’t open. Close and reopen it to try again."));
-    } finally { loading=false; }
-  };
+      if (!active()) return;
+      const retry=h("button",{type:"button",class:"btn"},"Retry diagram");
+      retry.onclick=()=>{
+        panel.querySelector("summary").focus({preventScroll:true});
+        stop();
+        show();
+      };
+      host.replaceChildren(h("p",{role:"status"},"The diagram couldn’t open."),retry);
+    } finally {
+      host.removeAttribute("aria-busy");
+      if (active()) revealStudyPanel(panel);
+    }
+  }
+  panel.ontoggle=show;
   return panel;
 }
 
 // Reading stays inside this dialog. A route change would lose a quiz in
 // progress. Keep external source links independent of the session.
-function reading(page) {
+function reading(unit,sid) {
   const copy=h("div",{class:"prose"});
-  const content=[page.body,page.body2].filter(Boolean).join("") || page.first?.text || "";
-  copy.innerHTML=content.replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g,"$1");
-  for (const a of copy.querySelectorAll("a[href]")) {
-    a.target="_blank"; a.rel="noopener";
-  }
-  return h("details",{class:"compare-reading"},h("summary",{},"Read the lesson section"),copy);
+  const panel=h("details",{class:"compare-reading"},summary("book","Read the lesson section"),copy);
+  let started=false;
+  panel.ontoggle=async()=>{
+    if(!panel.open)return;
+    if(started)return revealStudyPanel(panel);
+    started=true;
+    copy.replaceChildren(h("p",{role:"status"},"Opening the lesson…"));
+    try {
+      const lesson=await loadLesson(unit);
+      if(!panel.isConnected)return;
+      const page=lesson.sections.find(x=>x.id===sid);
+      if(!page)throw new Error("Unknown section.");
+      const lead=page.first?.text ? "<p>"+page.first.text+"</p>" : "";
+      const content=[lead,page.body,page.body2].filter(Boolean).join("");
+      copy.innerHTML=content.replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g,"$1");
+      for (const a of copy.querySelectorAll("a[href]")) {
+        a.target="_blank"; a.rel="noopener";
+      }
+    } catch {
+      started=false;
+      copy.replaceChildren(h("p",{role:"status"},"Couldn’t load the reading. Close this section and reopen it to try again."));
+    }
+    revealStudyPanel(panel);
+  };
+  return panel;
 }
 
 export async function workThrough(dialog,key,item,repeat=false) {
   const body=dialog.querySelector(".study-body");
-  const challenge=!repeat && transfers[item.id];
-  if(challenge)body.replaceChildren(comparison(challenge,item.src));
   const [unit,sid]=key.split("/");
-  const {loadLesson}=await import("./lesson.js?v=ca0d48736e");
-  const lesson=await loadLesson(unit);
+  const section=pagesOf(unit).find(p=>p.id===sid);
+  if(!section)throw new Error("No section for "+key);
+  const skill=reviewSkill(item.id);
+  const math=skill && mathIndex.find(t=>t.id===skill);
+  // Bank lesson and reading location can differ. Load only the activity
+  // for this bank lesson, and fetch the reading only when expanded.
+  const group=await loadPractice(item.lesson).catch(error=>{
+    if(!math)throw error;
+    return null; // The mental math practice still works independently.
+  });
   if(!dialog.isConnected || !dialog.open)return;
-  const page=lesson.sections.find(x=>x.id===sid);
-  if(!page)throw new Error("No section for "+key);
-  const reason=lesson.reasoning?.[sid];
-  dialog.querySelector(".study-head h2").textContent=page.title;
-  if(!challenge) {
-    body.replaceChildren();
-    if(reason)body.append(explain(reason,repeat));
+  const challenge=!repeat && group?.comparisons[item.id];
+  const follow=group?.situations[item.id];
+  const title=dialog.querySelector(".study-head h2");
+  title.textContent=math&&!challenge?math.title:section.title;
+  body.replaceChildren();
+  if(challenge){
+    body.append(comparison(challenge,item.src,group.entries[item.id]));
+    if(math)body.append(mathPractice([math],true,summary("math","Try another calculation")));
+  } else if(!math && follow) {
+    body.append(situation(follow,item.src));
   }
-  const diagram=experiment(dialog,key,item);
-  if(diagram)body.append(diagram);
-  const more=reading(page);
-  more.open=!challenge&&!reason;
+  const practice=math&&!challenge?h("div",{class:"math-box"},h("p",{role:"status"},"Opening practice…")):null;
+  if(practice)body.append(practice);
+  const more=reading(unit,sid);
+  more.open=body.childElementCount===0;
+  const diagram=group?.diagrams.find(row=>row[3].includes(item.id));
+  if(diagram)body.append(experiment(dialog,diagram));
   body.append(more);
+  if(practice){
+    try {
+      const {mountMath}=await loadPart(import.meta.url,"./mental-math.js?v=ca0d48736e");
+      if(!dialog.isConnected || !dialog.open || !practice.isConnected)return;
+      practice.replaceChildren();
+      mountMath(practice,[math],{review:true,omitRunway:reviewRunways[item.id]});
+    } catch {
+      if(!practice.isConnected)return;
+      title.textContent=section.title;
+      practice.replaceWith(h("p",{role:"status"},"The calculation couldn’t open. The lesson is still available here."));
+      more.open=true;
+    }
+  }
 }

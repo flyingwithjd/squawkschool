@@ -15,28 +15,22 @@ import { h, esc, pct, reviewTime, today } from "../core/util.js?v=ca0d48736e";
 import { navigate } from "../core/route.js?v=ca0d48736e";
 import { S, save, lessonState } from "../core/store.js?v=ca0d48736e";
 import { LESSONS } from "../../data/catalog.js?v=ca0d48736e";
-import { LESSON_INFO } from "../../data/references.js?v=ca0d48736e";
+import { loadGuide } from "../../data/guide/index.js?v=ca0d48736e";
+import { loadLesson } from "./lesson-content.js?v=ca0d48736e";
 import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=ca0d48736e";
 import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=ca0d48736e";
-import { get, nextReviewAt } from "../core/srs.js?v=ca0d48736e";
+import { get, canAsk, nextReviewAt } from "../core/srs.js?v=ca0d48736e";
 import { rich, autoTerms } from "../core/rich.js?v=ca0d48736e";
 import { keepInputs } from "../viz/input-state.js?v=ca0d48736e";
 import { mountViz, destroyAll } from "../viz/index.js?v=ca0d48736e";
-import { allLabel, withQuiz } from "./practice.js?v=ca0d48736e";
+import { allLabel, withQuestions } from "./practice.js?v=ca0d48736e";
 import { mergeSections } from "./merge-sections.js?v=ca0d48736e";
-import { PAGE_ORDER } from "../../data/order.js?v=ca0d48736e";
 import { progressMenu, readingHtml } from "./progmenu.js?v=ca0d48736e";
 import { lessonReading, parseSrc, pohLocator } from "../core/reading.js?v=ca0d48736e";
 import { figLinks } from "./figview.js?v=ca0d48736e";
 import { accLinks } from "./accidents.js?v=ca0d48736e";
-export { mergeSections };
+export { mergeSections, loadLesson };
 const KIND = { ground: "Ground lesson", flight: "Flight lesson briefing", module: "Short lesson" };
-// The reading and its references load separately from the practice questions.
-// Supplement sections (data/text/x/<id>.js) slot in after the section named by `at` ("^" = first), else at the end.
-export function loadLesson(id, focus) { const L0 = LESSONS[id]; if (!L0) return Promise.reject(new Error("Lesson not found."));
-  return Promise.all([import(`../../data/text/${id}.js?v=ca0d48736e`), LESSON_INFO[id].textx ? import(`../../data/text/x/${id}.js?v=ca0d48736e`) : null,
-    id==="mn1"&&focus?.includes("-")?import("../viz/mnemo.js?v=ca0d48736e"):null])
-    .then(([m, x, memory]) => ({ ...L0, memory, ...LESSON_INFO[id], ...m.default, reasoning:m.reasoning, sections: mergeSections(m.default.sections || [], x ? x.default.sections || [] : [], PAGE_ORDER[id]) })); }
 // Discussion follows the selected illustration, including a direct teaching link.
 export function pageCases(lesson, page, target) {
   return [].concat(page.viz||null).map((_,i)=>{
@@ -54,17 +48,19 @@ export function pageCases(lesson, page, target) {
 // Keep one instrument or aircraft on screen at a time. A second view
 // only loads if requested, and keeps its state when switching back.
 const views = {
+  "gl8/brief": ["Return trip", "Call Flight Service"],
+  "gl8/adv": ["G-AIRMET","Convective SIGMET"],
   "gl8/atcwx": ["Radar reports","Hidden storm"],
   "gl15/apt": ["Airport lights","Towers & wires"],
   "gl15/land": ["Find the runway","Glidepath"],
   "gl15/equip": ["Night equipment","Three views"],
   "gl4/radar": ["Radar & ADS-B", "Handoff"],
   "gl4/see": ["Traffic scan", "Clear a turn"],
-  "fl2/att": ["Controls", "Sight picture"],
+  "fl2/att": ["Controls", "Sight picture", "Trim"],
   "gl2/airframe": ["Gear types", "Nosewheel"],
   "gl2/induct": ["Induction ice","Fuel entry"],
   "gl2/heat": ["Muffler cutaway", "Cabin ducts"],
-  "gl2/icing": ["Wing section", "Aircraft view"],
+  "gl2/icing": ["Wing section", "Aircraft view", "Frost check"],
   "gl2/gyro": ["Round gauges", "Standby instruments"],
   "gl2/fuellim": ["Gauge and filler tab", "Fuel selector"],
   "gl2/primary": ["Control movement", "Rigging check"],
@@ -102,7 +98,18 @@ const views = {
   "gl13/aihi": ["Attitude", "Heading check"],
   "gl13/block": ["Blockages", "Shared source"],
   "gl14/vor": ["VOR indicator", "Which radial?", "Bearing card"],
-  "gl14/plan": ["Navigation log", "Fuel remaining"],
+  "gl15/def": ["Night windows","Night cross-country"],
+  "gl10/classes": ["Entry calls","Satellite airport","On final"],
+  "gl4/incursion": ["Clear of the runway?","Change of plan"],
+  "fl1/taxi": ["Hold short","Wind in a turn"],
+  "fl1/run": ["Departure briefing","Magneto drops"],
+  "gl5/runway": ["Landing distance","Wind angle"],
+  "gl5/perf": ["Performance chart","Runway length"],
+  "gl18/how": ["Cedar lights","Time to turn"],
+  "em2/chg": ["Battery current","What stays on?"],
+  "vs1/marked": ["Flap limits","Stall margin"],
+  "wx2/pat": ["Drift on each leg","Turn to final"],
+  "gl14/plan": ["Navigation log", "Fuel remaining", "After the turn"],
   "gl2/other": ["Hydraulics", "Turbines"],
   "gl9/kinds": ["When to land", "Rescue systems"],
   "gl9/terrain": ["Glide range", "Spot the hazard"],
@@ -156,6 +163,22 @@ const views = {
   "gl16/sa": ["Next turn", "Passenger briefing"],
   "gl16/work": ["Workload", "Memory aid"]
 };
+// Small, read-only previews in a quiz or a related question. A saved
+// lesson draft must remain the student's own, including nested controls.
+export async function previewVisual(visual,key,choice,options={}) {
+  const [unit,page]=key.split("/");
+  const lesson=await loadLesson(unit);
+  if (!visual.isConnected) return;
+  const section=lesson.sections.find(s=>s.id===page);
+  const specs=[].concat(section.viz);
+  const item=typeof choice==="number" ? specs[choice-1] : specs.find(s=>s.type===choice);
+  if (!item) throw new Error("Missing illustration for "+key);
+  const state=typeof structuredClone==="function" ? structuredClone(options) : JSON.parse(JSON.stringify(options));
+  const spec={...item,opts:{...item.opts,...state,embedded:true}};
+  if (spec.opts.ramp) visual.classList.add("ramp-host");
+  return lessonVisual(visual,[spec],key,{},true);
+}
+
 export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter}={}, teaching=false) {
   // Only persist deliberate interactions. Never count previewing a diagram as reading.
   const [id, page] = key.split("/");
@@ -307,6 +330,7 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, re
   sec.append(title, pr);
   if (S0.viz) {
     const opts = [].concat(S0.viz);
+    if (target?.memory) opts[0]={...opts[0],opts:{...opts[0].opts,memory:target.memory}};
     const v = opts[0];
     const vh = h("div", { class:onRamp ? "page-visual ramp-host" : "page-visual", "data-lesson-page":key });
     // Keep the first heading with its body. Ramp shortcuts use each heading
@@ -388,12 +412,10 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, re
 // Fetch the reading before unmounting the previous view. A failed import
 // goes through the same recovery path as a failed route module.
 export async function prepareLesson(id, step, example, view, focus, task) {
-  if (!LESSONS[id]) return host => host.append(h("h2", {}, "Lesson not found."));
-  const [text, {PROMPTS}, guide, {ANSWERS}, tasks] = await Promise.all([
+  if (!Object.hasOwn(LESSONS,id)) return host => host.append(h("h2", {}, "Lesson not found."));
+  const [text, guide, tasks] = await Promise.all([
     loadLesson(id,focus),
-    import("../../data/lesson-prompts.js?v=ca0d48736e"),
-    import("../../data/activities.js?v=ca0d48736e"),
-    import("../../data/lesson-answers.js?v=ca0d48736e"),
+    loadGuide(id),
     task ? import("../core/task-study.js?v=ca0d48736e") : null
   ]);
   return host => {
@@ -401,7 +423,7 @@ export async function prepareLesson(id, step, example, view, focus, task) {
     host.append(p);
     const index = step != null && /^\d+$/.test(step) ? +step : step;
     const target={exampleIndex:example ? Number(example)-1 : null, pane:view ? Number(view)-1 : null, focus};
-    return build(p, text, id, index, target, PROMPTS, guide, ANSWERS, tasks?.taskPage(task,id+"/"+step));
+    return build(p, text, id, index, target, guide, tasks?.taskPage(task,id+"/"+step));
   };
 }
 // Old links and saved places: a number is a page index (one past the pages = briefing card if any, else the end of the
@@ -410,7 +432,7 @@ function resolve(steps, sections, hasPrep, v) { const at = (key) => steps.findIn
   if (typeof v === "number") return v < sections.length ? at(String(v)) : hasPrep && v === sections.length ? at("brief") : at("wrap");
   if (typeof v === "string") { const k = sections.findIndex((s) => s.id === v); if (k >= 0) return at(String(k)); if (v === "check" || v === "checkyourself") return at("wrap"); const i = at(v); return i >= 0 ? i : /^check\d+$/.test(v) ? at("wrap") : null; }
   return null; }
-function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}}, answers, focused) {
+function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTIVITIES, OPENERS}, focused) {
   function sessionLink(step, finished=false) {
     const saved = S().studySession;
     if (saved?.day!==today() || !Array.isArray(saved.stops)) return null;
@@ -447,6 +469,19 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
   p.append(prog.el);
   const body = h("div",{class:"lesson-body"}); p.append(body);
   if (inc) p.append(inc);
+  const checkPool = step => step.pages.flatMap(sid => pageIds(id, sid));
+  // Students can open Contents before pressing Next or Finish. Update it
+  // after the answer and the current check have both been saved.
+  function checkProgress(step, ids, resume) {
+    const tracking = trackCheck(id, step, ids, resume);
+    return {
+      previous: tracking.previous,
+      onRecord(results) {
+        tracking.onRecord(results);
+        mark();
+      }
+    };
+  }
   function mark() { const nPages = sections.length; const s0 = steps[cur]; const nRead = sections.filter((x) => ls.read.includes(x.id)).length;
     const pos = s0.kind === "sec" ? s0.si + 1 : s0.kind === "cp" ? s0.to + 1 : s0.kind === "wrap" ? nRead : nPages;
     const title = s0.kind === "sec" ? sections[s0.si].title : s0.label;
@@ -455,8 +490,15 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
       if (s.kind === "sec") { const S0 = sections[s.si]; const read = ls.read.includes(S0.id); const bl = pageBlind(id, S0.id);
         const group = steps[i-1]?.block !== s.block && s.title && `${s.title} · ~${s.minutes} min`;
         return { i, on, group, unread: !read, cls: read && !on ? "done" : "", ic: read && !on ? "✓" : String(s.si + 1).padStart(2, "0"), t: S0.title || S0.label, tag: bl ? "Blind spot" : "", st: on ? "Now" : read ? "Read" : "" }; }
-      const c = s.kind === "cp" ? cpState(id, s.key) : null; const done = (s.kind === "cp" && !!c) || (s.kind === "wrap" && !!ls.fin && nRead === nPages);
-      const st = s.kind === "cp" ? (c ? (c.skip ? "Skipped" : `${c.ok} of ${c.n} right`) : `${s.size} question${s.size === 1 ? "" : "s"}`) : s.kind === "wrap" ? kcLine() : "";
+      const draft = ls.checksInProgress?.[s.key] && (s.kind === "cp" || s.kind === "wrap")
+        ? pendingCheck(id, s, s.kind === "cp" ? checkPool(s) : bank) : null;
+      const c = s.kind === "cp" ? cpState(id, s.key) : null;
+      const done = !draft && (!!c || (s.kind === "wrap" && !!ls.fin && nRead === nPages));
+      let st = "";
+      if (draft) st = `${draft.left.length} left`;
+      else if (c) st = c.skip ? "Skipped" : `${c.ok} of ${c.n} right`;
+      else if (s.kind === "cp") st = `${s.size} question${s.size === 1 ? "" : "s"}`;
+      else if (s.kind === "wrap") st = kcLine();
       return { i, on, check: s.kind === "cp" || s.kind === "wrap", cls: "chk" + (done && !on ? " done" : ""), ic: done && !on ? "✓" : "•", t: s.label, st: on ? "Now" : st }; });
     const lessonStats = stats(bank);
     prog.el.dataset.kind = s0.kind;
@@ -504,10 +546,11 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
       const selected=reasons[target?.pane];
       const focus=selected?.letter ? selected.cue[0] : selected?.focus || (/^[A-G]$/.test(target?.focus)?target.focus:null);
       const key = id + "/" + spec.id;
-      renderPage(sec, spec, terms, id, {...target,focus,letter:selected?.letter}, reasons, practiceLink(key));
+      const memory=id==="mn1" ? L.reasoning[spec.id] : null;
+      renderPage(sec, spec, terms, id, {...target,focus,letter:selected?.letter,memory}, reasons, practiceLink(key));
       sec.classList.toggle("lead", !!(spec.viz && [].concat(spec.viz)[0].before));
       sec.dataset.readingPage = key;
-      study = studyPage(sec, {key, spec, reasons, cue:prompts[key], answer:answers[key], actions:ACTIVITIES[key], opener:OPENERS[key], progress:prog});
+      study = studyPage(sec, {key, spec, reasons, memory, cue:prompts[key], answer:answers[key], actions:ACTIVITIES[key], opener:OPENERS[key], progress:prog});
     }
     else if (s.kind === "prep") { briefing(sec); terms(sec); }
     else if (s.kind === "cp") checkpoint(sec, s);
@@ -577,8 +620,36 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
     text.replaceChildren("Use ", h("strong",{},"Finish page"), " at the end of the reading to open its questions.");
     if (Number.isFinite(due)) text.append(" Your next review is " + reviewTime(due) + ".");
   }
+  // Another tab can answer questions while this introduction is open or
+  // the bank is loading. Resume the latest draft with all its earlier grades.
+  function withCheck(step, pool, offered, resume, begin) {
+    const ids = step.kind === "cp" ? offered : pool;
+    return withQuestions(ids, ({session}) => {
+      const current = pendingCheck(id, step, pool);
+      if (current) {
+        const loaded = new Set([...ids, ...(resume?.previous || []).map(r => r.id)]);
+        if (current.left.every(q => loaded.has(q)) && current.previous.every(r => loaded.has(r.id))) {
+          if (current.previous !== resume?.previous) mark();
+          return begin(session, current.left, current);
+        }
+      } else if (!resume && offered.every(q => canAsk(q)) && onlyReached(offered).length === offered.length) {
+        return begin(session, offered, null);
+      }
+      // The previous set ended or changed owners. Show its new choices
+      // before starting a different set or fetching any more questions.
+      render();
+      body.querySelector(".sec")?.focus({preventScroll:true});
+    }, resume);
+  }
+  // Leaving before the first answer keeps this stop open, including any
+  // draft written in another tab. A recap or Next would imply credit.
+  function emptyCheck(step) {
+    const again = h("button", { class:"btn pri", type:"button", "data-primary":"", onclick:()=>go(cur) },
+      step.kind === "cp" ? "Back to Quick Check" : "Back to Knowledge Check");
+    return h("div", { class:"btns mt2 next-btns" }, again, sessionLink(step));
+  }
   // A quick check uses only the pages in this stop.
-  function checkpoint(sec, s) { const pool = s.pages.flatMap((sid) => pageIds(id, sid)); const resume = pendingCheck(id, s, pool);
+  function checkpoint(sec, s) { const pool = checkPool(s); const resume = pendingCheck(id, s, pool);
     const ids = resume?.left || guidedSet(id, s, pool); const unread = s.pages.filter((sid) => !ls.read.includes(sid));
     const titles = s.pages.map((sid) => sections.find((x) => x.id === sid)).map((x) => x.title || x.label);
     const due = nextReviewAt(onlyReached(pool));
@@ -603,9 +674,18 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
       h("span",{class:"page-index"},String(s.from+i+1).padStart(2,"0")), titles[i],
       ls.read.includes(sid) ? h("span",{class:"read-tick","aria-label":"Read"},"✓") : null)));
     const startB = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, resume ? "Resume" : "Start");
-    startB.onclick = withQuiz(({session}) => { const box = startSession(sec);
-      sess = session(box, { ...trackCheck(id, s, ids, resume), queue: ids, mode: "learn", title: `${L.code} · Quick Check ${s.n}`, label: `${L.code} · Quick Check ${s.n}`, inLesson: true, doneLabel: "Quick Check done", onExit: () => go(cur + 1,"next"),
-        endButtons: ({ correct, total }) => { if (total) cpMark(id, s.key, { done: 1, ok: correct, n: total }); mark(); const nx = steps[cur + 1]; const b = h("div", { class: "btns mt2 next-btns" });
+    startB.onclick = withCheck(s, pool, ids, resume, (session, queue, draft) => { const box = startSession(sec);
+      sess = session(box, { ...checkProgress(s, queue, draft), queue, mode: "learn", title: `${L.code} · Quick Check ${s.n}`, label: `${L.code} · Quick Check ${s.n}`, inLesson: true, doneLabel: "Quick Check done", onExit: () => go(cur + 1,"next"),
+        endButtons: ({ correct, total, results }) => {
+          if (!total) return emptyCheck(s);
+          // The last grade already closed this check. Only an early End
+          // needs to close a draft, and another tab may have moved on.
+          const saved = ls.checksInProgress?.[s.key]?.previous;
+          if (total && saved?.length === total && saved.every((r,i) => r.id === results[i].id && r.ok === results[i].ok)) {
+            cpMark(id, s.key, { done: 1, ok: correct, n: total });
+          }
+          mark();
+          const nx = steps[cur + 1]; const b = h("div", { class: "btns mt2 next-btns" });
           const link = sessionLink(s,true);
           const last = link?.classList.contains("pri");
           const c = h("button", { class: "btn " + (last ? "ghost" : "pri arrow"), type: "button", "data-primary": !last }, "Continue · "+stepTitle(nx));
@@ -667,13 +747,13 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
       }
       const extra = h("details", { class: "check-pages kc-detail" }, h("summary", {}, "More practice and progress"));
       const st = stats(bank);
-      extra.insertAdjacentHTML("beforeend", `<p class="kc-stat"><span>Full practice bank · <b>${st.seen} of ${st.total}</b> tried</span> <span><b>${st.known}</b> correct and certain</span> <span>Readiness <b>${pct(st.readiness)}</b>${lessonInfo(st)}</span></p>`);
+      extra.insertAdjacentHTML("beforeend", `<p class="kc-stat"><span>Full practice bank · <b>${st.seen} of ${st.total}</b> tried</span> <span>Readiness · <b>${st.known} of ${st.total}</b> (${pct(st.readiness)})${lessonInfo(st)}</span></p>`);
       const ordered = allLabel(reached, seen.size ? 0 : ids.length);
-      if (ordered) extra.append(h("button", { class: "btn", type: "button", onclick: withQuiz(({practiceSet}) => {
+      if (ordered) extra.append(h("button", { class: "btn", type: "button", onclick: withQuestions(bank, ({practiceSet}) => {
         sess?.destroy?.();
         sec.querySelector(".quiz-in-lesson")?.remove();
         const box = startSession(sec);
-        sess = practiceSet(box, { ids: bank, key: id, all: true, title: L.code, label: L.code, onExit: backTo, inLesson: true });
+        sess = practiceSet(box, { ids: bank, key: id, all: true, title: L.code, label: L.code, onExit: backTo, onRecord: mark, inLesson: true });
       })}, ordered));
       if (["gl6", "fl7", "gl12", "gl18"].includes(id)) extra.append(h("a", { href: "/sim" }, "Timed practice →"));
       const activity = practiceLink(({rc1:"rc1/call",gl10:"gl10/classes",gl4:"gl4/entry",ap3:"ap3/hold",ap7:"ap7/ctaf"})[id]);
@@ -696,7 +776,11 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
       : ids.length ? "Try a short set or move on. You can come back here anytime."
       : Number.isFinite(due) ? "Your next review of these pages is " + reviewTime(due) + "." : "You’re all set for now.";
     const buttons = h("div", { class: "btns mt cp-btns" });
-    if (ids.length) buttons.append(h("button", { class: "btn arrow" + (complete && !ls.fin ? " pri" : ""), type: "button", "data-primary": complete && !ls.fin, onclick: withQuiz(({session}) => runKC(session, startSession(sec), ids)) },
+    const start = withCheck(stop, bank, ids, resume, (session, queue, draft) => {
+      draft?.previous.forEach(r => seen.add(r.id));
+      runKC(session, startSession(sec), queue, guided ? checkProgress(stop, queue, draft) : undefined);
+    });
+    if (ids.length) buttons.append(h("button", { class: "btn arrow" + (complete && !ls.fin ? " pri" : ""), type: "button", "data-primary": complete && !ls.fin, onclick: start },
       `${resume ? "Resume ·" : ids.every(q => get(q)?.n) ? "Review" : "Practice"} ${ids.length} question${ids.length > 1 ? "s" : ""}`));
     const main = forward(!ids.length || !complete || !!ls.fin);
     if (main.classList.contains("pri")) buttons.prepend(main); else buttons.append(main);
@@ -706,12 +790,12 @@ function build(p, L, id, secIdx, target, prompts, {ACTIVITIES = {}, OPENERS = {}
     intro.append(buttons, followUp(),
       h("button", { type: "button", class: "btn ghost", onclick: () => go(cur - 1,"previous") }, "← Previous page"));
     sec.append(intro);
-    function runKC(session, box, q) {
+    function runKC(session, box, q, tracking = {onRecord:mark}) {
       q.forEach(x => seen.add(x));
       box.innerHTML = "";
-      const tracking = guided && q === ids ? trackCheck(id, stop, q, resume) : {};
       sess = session(box, { ...tracking, queue: q, mode: "learn", title: `${L.code} · Knowledge Check`, label: `${L.code} · Knowledge Check`, inLesson: true, doneLabel: "Practice complete", onExit: () => go(cur),
-        endButtons: () => {
+        endButtons: ({ total }) => {
+          if (!total) return emptyCheck(stop);
           done();
           const nx = pickDrill(bank, KC_SET, seen);
           const buttons = h("div", { class: "btns mt2 next-btns" }, forward(true));

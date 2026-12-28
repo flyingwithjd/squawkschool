@@ -26,7 +26,7 @@ export function capstone(seed, paths={}) {
   const nav = sheet("Heading","Cruise • first leg",[
     ["True course",angle(course)],["Wind correction",Math.abs(correction)+"° "+(sign>0?"right":"left")],
     ["Variation","6° east"],["Groundspeed","120 kt"]
-  ],"Your wind triangle already gives the correction for the winds aloft. Work in true degrees for this step.");
+  ],"The wind triangle gives the correction needed to hold the planned track.");
   const com = sheet("Radios",home+" • ATIS Delta",[
     ["Call sign","Sparrow 731SQ"],["Ground","121.7"],["Tower","118.3"],["Departure","Runway 9, full length"],
     ["VFR exit",east?"Eastbound":"Westbound"]
@@ -43,10 +43,10 @@ export function capstone(seed, paths={}) {
        no("3,400 ft MSL","The field is above sea level. Add its elevation when going from height above the field to MSL.")],
       [briefing],at("home",830,"Weather",41),"gl8/metar",13,"cover"),
     q.roll, q.margin, q.wind,
-    step("heading","compute","Point the nose into the wind",
-      "The surface wind decision is settled. Check the first leg to "+gate+" against the wind aloft.",
+    step("heading","compute","Set the first heading",
+      "You’ve checked the surface wind. Now use the wind aloft for the first leg to "+gate+".",
       "What true heading should you fly on the first leg?",
-      calc(heading,"°",angle(course)+(sign>0?" + ":" − ")+Math.abs(correction)+"° = "+angle(heading)+". This heading offsets drift. Apply variation separately when converting to magnetic."),
+      calc(heading,"°",angle(course)+(sign>0?" + ":" − ")+Math.abs(correction)+"° = "+angle(heading)+". Right correction adds, left subtracts. This is a true heading. Apply variation when you convert to magnetic."),
       [nav,log],apron,"gl14/wind",16,"fix"),
     step("tripfuel","compute","Plan all the way to "+dest,
       "Before you start the engine, check your expected landing fuel for the original route via "+gate+".",
@@ -55,20 +55,20 @@ export function capstone(seed, paths={}) {
       [log,flight],apron,"gl14/plan",16,"fuel"),
     step("groundcall","verify","Your first call on the ramp",
       "The engine is running. Say your request out loud, then compare it with the options.",
-      "Which call gives Ground your position, intentions and current information?",
+      "Which initial call matches the radio card and your location?",
       [yes(home+" Ground, Sparrow Seven Three One Sierra Quebec, south ramp, VFR "+exit+", ready to taxi with Delta.","You identified the facility and aircraft, gave your location, direction, flight rules and ATIS, and stated your request."),
-       no(home+" Ground, Sparrow Seven Three One Sierra Quebec, VFR "+exit+", ready to taxi with Delta.","The controller needs your starting position to assign a route."),
-       no(home+" Tower, Sparrow One Sierra Quebec, south ramp, VFR "+exit+", ready to taxi with Delta.","Ground is open. Use that frequency for the taxi request and your full identification on initial contact.")],
-      [com,flight],at("home",departure-6,"South ramp",41),"rc1/call","4-3","taxi"),
+       no(home+" Ground, Sparrow Seven Three One Sierra Quebec, ready to taxi for Runway Niner, VFR "+exit+" with Delta.","The controller needs your starting position to assign a route."),
+       no(home+" Ground, Sparrow One Sierra Quebec, south ramp, ready to taxi for Runway Niner, VFR "+exit+" with Delta.","Begin with the full call sign. After contact, ATC can initiate an abbreviation when appropriate.")],
+      [com,flight],at("home",departure-6,"South ramp",41),"rc1/tech","4-3-18","taxi"),
     step("towercall","verify","At the hold line",
       "You taxied as instructed and completed the run-up. Ground handed you to Tower. You are holding short of Runway 9 at Alpha, ready for departure.",
       "Try your call, then choose the transmission that matches your location and authority.",
-      [yes(home+" Tower, Sparrow Seven Three One Sierra Quebec, holding short Runway Nine at Alpha, ready for departure.","You gave the full call sign, location and request. You remain clear until authorized. Tower subsequently clears you for takeoff and you read back the runway and clearance."),
-       no(home+" Tower, Sparrow Seven Three One Sierra Quebec, lining up Runway Nine at Alpha.","The handoff changes who you talk to. You still need authorization to enter the runway."),
-       no(home+" Ground, Sparrow One Sierra Quebec, ready for takeoff.","Ground asked you to contact Tower. Include your location and full call sign on that first call.")],
+      [yes(home+" Tower, Sparrow Seven Three One Sierra Quebec, holding short Runway Niner at Alpha, ready for departure.","You gave the full call sign, location and request. You remain clear until authorized. Tower subsequently clears you for takeoff and you read back the runway and clearance."),
+       no(home+" Tower, Sparrow Seven Three One Sierra Quebec, lining up Runway Niner at Alpha, ready for departure.","The handoff changes who you talk to. You still need authorization to enter the runway."),
+       no(home+" Ground, Sparrow Seven Three One Sierra Quebec, holding short Runway Niner at Alpha, ready for departure.","Ground asked you to contact Tower. Check the active frequency and address the facility that controls the runway.")],
       [{...com,text:"You are at Alpha at the full-length end of Runway 9.",picture:["radio",118.3]}],
-      at("home",departure-1,"Holding short",40),"gl4/tower","4-3","taxi"),
+      at("home",departure-1,"Holding short",40),"gl4/tower","4-2-3","taxi"),
     q.ceiling,q.divert,q.landing
   ];
-  return {...base,steps,lesson:base.lesson+" You originally planned to reach "+dest+" at "+zulu(departure+time)+" with "+gal(40-burn)+". Compare that with your actual arrival at "+zulu(base.end.time)+"."};
+  return {...base,steps,lesson:base.lesson+" You had planned to land at "+dest+" at "+zulu(departure+time)+" with "+gal(40-burn)+". Your diversion saved "+gal(base.end.fuel-(40-burn))+" and "+(departure+time-base.end.time)+" minutes of flying."};
 }

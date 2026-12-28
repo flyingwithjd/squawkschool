@@ -18,6 +18,9 @@ const scenes={
   somato:["Speed-up","Strong acceleration on a dark takeoff",7,26,"Pitch steady","Nose rising","Somatogravic illusion",
     "The same inner-ear sensors respond to tilt and forward acceleration. Gaining speed can feel like pitching up. Slowing abruptly can feel like pitching down.",
     "Check pitch on reliable instruments. Pushing to correct an imagined pitch increase could put you in a dive."],
+  slow:["Slowdown","Sudden deceleration in the dark",0,-19,"Pitch steady","Nose dropping","Somatogravic illusion",
+    "A quick power reduction slows the airplane. Without a horizon, your brain can mistake the change in speed for the nose tipping down. Compare this with Speed-up.",
+    "Check pitch and airspeed on reliable instruments. Pulling back on a false cue could bring the wing closer to a stall."],
   inversion:["Level-off","Abrupt level-off from a climb",0,39,"Leveled off","Tipping back","Inversion illusion",
     "A sudden change from climbing to level flight can feel like tumbling backward. An instinctive push can drive the nose down and make the illusion stronger.",
     "Make smooth transitions. Confirm attitude on reliable instruments before making a correction."],
@@ -30,6 +33,7 @@ function cues(k,felt,c){
   if(!felt){
     if(k==="leans")return path("M57 -14Q55 -34 19 -49",c,1.8)+arrow(30,-42,17,-50,c,1.8,6);
     if(k==="spiral")return many(3,i=>arrow(-54+i*14,-5,-54+i*14,27-i*6,c,1.7,5));
+    if(k==="slow")return arrow(37,33,-37,33,c,2.2);
     if(k==="somato")return arrow(-36,40,37,31,c,2.2);
     if(k==="inversion")return path("M-55 40L-5 26Q8 21 26 21H61",c,2.1)+arrow(48,21,62,21,c,2,6);
     if(k==="elevator")return many(5,i=>arrow(-52+i*26,48-i%2*6,-52+i*26,22-i%2*2,c,1.85,5.5));
@@ -37,6 +41,7 @@ function cues(k,felt,c){
     if(k==="inversion")return path("M57 10Q77 -52 6 -58",c,2)+arrow(16,-57,4,-58,c,2,6);
     if(k==="coriolis")return path("M-60 10Q-57 -50 5 -46M60 -10Q57 50 -5 46",c,2)+
       arrow(-8,-46,7,-46,c,2,6)+arrow(8,46,-7,46,c,2,6);
+    if(k==="slow")return path("M61 12Q64 33 45 46",c,1.8)+arrow(50,42,41,49,c,1.8,6);
     if(k==="somato"||k==="elevator")return path("M61 -8Q67 -33 45 -48",c,1.8)+arrow(50,-45,41,-51,c,1.8,6);
   }
   return "";
@@ -54,9 +59,9 @@ function windowView(k,felt){
     backdrop+cues(k,felt,c)+view+label(0,99,row[felt?5:4],ink,"middle",16),felt?270:90,137);
 }
 
-export function mount(host){
+export function mount(host,{initial={}}={}){
   const {F,draw}=weatherWindow(host,"sdis","Attitude and motion",248,"AIM 8-1-5");
-  const choice=chips(F.ctrl,Object.entries(scenes).map(([k,[n]])=>[k,n]),"leans",render,{label:"Illusion"});
+  const choice=chips(F.ctrl,Object.entries(scenes).map(([k,[n]])=>[k,n]),initial.illusion??"leans",render,{label:"Illusion"});
   function render(){
     const k=choice.value,[,event,,,real,felt,title,why,action]=scenes[k];
     draw(box(0,0,360,29,"#162539","none",0)+label(180,20,event,ink)+

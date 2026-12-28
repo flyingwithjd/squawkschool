@@ -1,16 +1,17 @@
 import { tripLink } from "../core/lab-reviews.js?v=ca0d48736e";
 import { retryHint } from "../core/trips/coaching.js?v=ca0d48736e";
 import { labNav } from "./lab-nav.js?v=ca0d48736e";
-import { esc, fmtDue, reviewTime, shuffle } from "../core/util.js?v=ca0d48736e";
+import { esc, reviewTime, shuffle } from "../core/util.js?v=ca0d48736e";
 import { abilities, lookup } from "../../data/investigations.js?v=ca0d48736e";
 import { loadTrip, trips, tripInfo } from "../core/trips/catalog.js?v=ca0d48736e";
 import { newTrip, resumeTrip, tripStatus, tripQueue, writeTrip, results, independent, markFor, isRight, itinerary, advance, submit } from "../core/trips/progress.js?v=ca0d48736e";
-import { fmt, gal, pad, reference, zulu } from "../core/trips/brief.js?v=ca0d48736e";
+import { gal, pad, reference, zulu } from "../core/trips/brief.js?v=ca0d48736e";
 import { cover, exhibit, picture } from "../viz/trip-art.js?v=ca0d48736e";
 import { routeImage, routeCaption } from "../viz/trip-chart.js?v=ca0d48736e";
 
 const url="/flight/trips";
-const numberLabel=(q,x)=>fmt(x)+(q.unit?" "+q.unit:"");
+// Preserve what was entered. Rounding here can make a miss look correct.
+const numberLabel=(q,x)=>x.toLocaleString("en-US",{maximumFractionDigits:14})+(q.unit?" "+q.unit:"");
 const description=(q,x)=>q.options ? q.options[x].text : numberLabel(q,x);
 const explain=(q,x)=>q.options ? q.options[x].why : q.why;
 const primary=(label,id)=>`<button type="button" class="btn pri arrow" id="${id}">${label}</button>`;
@@ -21,7 +22,7 @@ function shelf(root) {
   const first=tripInfo(rec?.id);
   root.innerHTML=labNav("trips")+`<div class="trips-intro">
       <div><h2>Cross-country trips</h2>
-      <p>Use the chart and flight records to make each decision. A change in load, route or timing can change what happens next.</p></div>
+      <p>Check the chart and flight records, then choose a plan. Some decisions have more than one safe option. Your choices change the rest of the trip.</p></div>
       ${first?`<a class="btn pri arrow" href="${tripLink(rec)}">${rec.ready?"Review":"Resume"} · ${first.title}</a>`:""}
     </div>
     <div class="trip-cards">${trips.map(t=>{
@@ -38,7 +39,7 @@ function shelf(root) {
 function panel(r,where,doc) {
   if(!doc)return `<div class="trip-figure">${exhibit(routeImage(r,where),228)}</div>
     <div class="trip-paper"><h3>${r.home} → ${r.dest}</h3><p>${routeCaption(r,where)}</p>
-    <p>Position · ${r[where.position]}${where.headingTo?" toward "+r[where.headingTo]:""}. Practice chart only. North is up.</p></div>`;
+    <p>${where.unconfirmed?"Position unconfirmed":`Position · ${r[where.position]}${where.headingTo?" toward "+r[where.headingTo]:""}`}. Practice chart only. North is up.</p></div>`;
   const {title,rows,text,picture:fig,columns}=doc;
   return (fig?`<div class="trip-figure">${picture(fig)}</div>`:"")+
     `<div class="trip-paper"><h3>${esc(title)}</h3>${rows.length?`<table aria-label="${esc(title)}">
@@ -87,10 +88,12 @@ function feedback(q,m,locked,last,id) {
     <p>${esc(explain(q,m.pick))}</p>${rationale(m)}${source(q)}</div>
     ${primary(last?"See debrief":"Continue","trip-next")}`;
   const missed=m?.pick!=null;
-  const hint=q.options?q.options.find(o=>o.ok):null;
-  const help=`<p>${hint?`<b>${esc(hint.text)}</b> ${esc(hint.why)}`:esc(q.why)}</p>`;
-  if(m?.help)return `<div class="trip-reply worked" role="status" tabindex="-1"><strong>Worked example</strong>
-    ${missed&&q.options?`<p>${esc(explain(q,m.pick))}</p>`:""}${help}${source(q)}</div>`;
+  if(m?.help) {
+    const valid=q.options?.filter(o=>o.ok);
+    const help=valid?valid.map(o=>`<p><b>${esc(o.text)}</b><br>${esc(o.why)}</p>`).join(""):`<p>${esc(q.why)}</p>`;
+    return `<div class="trip-reply worked" role="status" tabindex="-1"><strong>${valid?.length>1?"Choose either plan":"Worked example"}</strong>
+      ${missed&&q.options?`<p>${esc(explain(q,m.pick))}</p>`:""}${help}${source(q)}</div>`;
+  }
   return (missed?`<div class="trip-reply retry" role="status" tabindex="-1"><strong>Check again.</strong>
     <p>${esc(retryHint(id,q,m.pick))}</p>
     </div>`:"")+
@@ -117,11 +120,13 @@ function review(s,plan) {
     </section>
     <div class="trip-log">${plan.steps.map((q,i)=>{
       const m=s.marks[i];
+      const alternative=q.options?.find((o,j)=>o.ok&&j!==m.pick);
       return `<details><summary><span>${pad(i+1)} · ${esc(q.title)}</span><b>${independent(q,m)?"First try":m.help?"With help":"Corrected"}</b></summary>
         <div><p>${esc(q.ask)}</p>
-        ${m.first!==m.pick?`<p>First answer · ${esc(description(q,m.first))}</p>`:""}
+        ${m.first!==m.pick?`<p>First answer · ${esc(description(q,m.first))}</p>${q.options?`<p>${esc(explain(q,m.first))}</p>`:""}`:""}
         <strong>${esc(description(q,m.pick))}</strong>
-        ${rationale(m)}<p>${esc(explain(q,m.pick))}</p>${source(q)}
+        ${rationale(m)}<p>${esc(explain(q,m.pick))}</p>
+        ${alternative?`<p>Another option · ${esc(alternative.text)}</p>`:""}${source(q)}
         <button type="button" class="btn" data-review="${i}">See the evidence</button></div></details>`;
     }).join("")}</div>`;
 }
@@ -138,6 +143,7 @@ export async function prepareTrips(id,action) {
     if(action==="review" && s.finished && s.due<=Date.now()) s=newTrip(s);
     const keep=()=>writeTrip(id,s);
     const find=sel=>root.querySelector(sel);
+    let openReviews=[];
     keep();
     function restart() {
       if(!s.finished && s.marks.length && !confirm("Restart this trip with new conditions? This replaces the current attempt. Other trips and your course stay saved."))return;
@@ -159,7 +165,10 @@ export async function prepareTrips(id,action) {
       };
       if(recap) {
         root.insertAdjacentHTML("beforeend",review(s,plan));
-        root.querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>draw("turn",+b.dataset.review));
+        root.querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>{
+          openReviews=[...root.querySelectorAll(".trip-log details[open] [data-review]")].map(el=>el.dataset.review);
+          draw("turn",+b.dataset.review);
+        });
         find("#trip-restart").onclick=restart;
         if(focus)focusTitle();
         return;
@@ -169,7 +178,7 @@ export async function prepareTrips(id,action) {
       const names=q.evidence.map(e=>e.tab).concat("Map");
       root.insertAdjacentHTML("beforeend",`<div class="trip-rule" aria-hidden="true">${plan.steps.map((_,n)=>
         `<i class="${n===i?"active":n<s.i?"past":""}"></i>`).join("")}</div>
-        <div class="trip-position"><span>${esc(r[position])} · ${esc(phase)}</span>
+        <div class="trip-position"><span>${q.where.unconfirmed?"Position unconfirmed":esc(r[position])} · ${esc(phase)}</span>
           <span>${q.where.tail??plan.tail} · ${zulu(time)}${fuel!=null?" · "+gal(fuel):""}</span></div>
         <div class="trip-stage">
           <div class="trip-story">
@@ -192,7 +201,7 @@ export async function prepareTrips(id,action) {
             ${peek!=null?'<button class="btn" id="trip-log">Back to debrief</button>':""}
           </section>
         </div>
-        <p class="trip-small">Training scenario · Fictional aircraft data, reports and locations. Use current information for real flights.</p>`);
+        <p class="trip-small">The clock pauses while you decide. Aircraft data, reports and locations are fictional. Use current information for real flights.</p>`);
       root.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{
         tab=+b.dataset.doc;
         root.querySelectorAll("[data-doc]").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));
@@ -200,7 +209,13 @@ export async function prepareTrips(id,action) {
       });
       if(peek!=null) {
         find("#trip-next").remove();
-        find("#trip-return").onclick=find("#trip-log").onclick=()=>draw("turn");
+        find("#trip-return").onclick=find("#trip-log").onclick=()=>{
+          draw();
+          for(const j of openReviews)find(`[data-review="${j}"]`).closest("details").open=true;
+          const opener=find(`[data-review="${i}"]`);
+          opener.focus({preventScroll:true});
+          opener.scrollIntoView({block:"center"});
+        };
       } else {
         find("#trip-restart").onclick=restart;
         if(locked) find("#trip-next").onclick=()=>{
@@ -214,12 +229,20 @@ export async function prepareTrips(id,action) {
           }
           root.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>respond(+b.dataset.pick));
           const form=find("form");
+          if(form)form.oninput=()=>{
+            find("#trip-error").textContent="";
+            find("#trip-input").removeAttribute("aria-invalid");
+          };
           if(form)form.onsubmit=e=>{
             e.preventDefault();
             const input=find("#trip-input");
-            const value=input.value.trim().replace(/^(\d{1,3}),(\d{3})(?=\.|$)/,"$1$2");
-            if(!/^(?:\d{1,7}(?:\.\d*)?|\.\d+)$/.test(value)){
-              find("#trip-error").textContent="Enter a number without the units.";
+            let value=input.value.trim();
+            // Phone keyboards can supply a decimal comma. Feet and pounds
+            // can also have US thousands separators copied from a record.
+            if(/^(?:ft|lb)$/.test(q.unit)&&/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(value))value=value.replaceAll(",","");
+            else if(/^(?:gal|h|in)$/.test(q.unit))value=value.replace(",",".");
+            if(!/^(?:\d{1,7}(?:\.\d+)?|\.\d+)$/.test(value)){
+              find("#trip-error").textContent="Enter a complete number without units.";
               input.setAttribute("aria-invalid","true");
               input.focus();
               return;
@@ -228,9 +251,11 @@ export async function prepareTrips(id,action) {
           };
           const hint=find("#trip-help");
           if(hint)hint.onclick=()=>{
+            const draft=find("#trip-input")?.value;
             markFor(s,q).help=true;
             keep();
             draw("reply",null,tab);
+            if(draft)find("#trip-input").value=draft;
           };
           find("textarea").oninput=e=>{
             markFor(s,q).note=e.target.value.slice(0,480);

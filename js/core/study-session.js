@@ -5,16 +5,18 @@ import { today } from "./util.js?v=ca0d48736e";
 import { LESSONS, ORDER, QUESTIONS } from "../../data/catalog.js?v=ca0d48736e";
 import { reviewSet, onlyReached, readingProgress } from "./progress.js?v=ca0d48736e";
 import { get, canAsk } from "./srs.js?v=ca0d48736e";
-import { studyMinutes, nextStep, pagesOf, plan, cpState, guidedSet, pageIds, wrapPool } from "./flow.js?v=ca0d48736e";
+import { studyMinutes, nextStep, pagesOf, plan, cpState, guidedSet, pendingCheck, pageIds, wrapPool } from "./flow.js?v=ca0d48736e";
 
 function stopsFor(lid) {
   const pages = pagesOf(lid);
   return plan(lid, pages, !!LESSONS[lid].prep).filter(s=>s.kind==="cp" || s.kind==="wrap");
 }
-function questions(lid,step) {
-  const pool = step.kind === "cp" ? step.pages.flatMap(s=>pageIds(lid,s))
+function questionPool(lid,step) {
+  return step.kind === "cp" ? step.pages.flatMap(s=>pageIds(lid,s))
     : wrapPool(lid,pagesOf(lid),!LESSONS[lid].includes);
-  return guidedSet(lid,step,pool);
+}
+function questions(lid,step) {
+  return guidedSet(lid,step,questionPool(lid,step));
 }
 
 export function buildSession() {
@@ -66,19 +68,22 @@ export function sessionRows(saved) {
   if(saved.review.length) {
     const left = reviewLeft(saved).length;
     rows.push({label:"Recall",title:"Revisit due questions",minutes:saved.review.length,
-      detail:left ? left + (left===1?" question":" questions")+" due · Blind spots first" : "Review caught up",
+      detail:left ? left + (left===1?" question":" questions")+" left · Blind spots first" : "Review set complete",
       href:"/session/review",done:!left});
   }
   for(const {lid,key,minutes} of saved.stops) {
     const step = stopsFor(lid).find(s=>s.key===key);
     const ls = S().lessons[lid];
     const unread = step.pages.filter(k=>!ls?.read.includes(k));
-    const page = pagesOf(lid).find(p=>p.id===unread[0]);
+    // A second visit may have a live draft alongside a prior skip or score.
+    // Validate it with the same page and timing rules as the lesson.
+    const draft = ls?.checksInProgress?.[key] ? pendingCheck(lid,step,questionPool(lid,step)) : null;
+    const page = !draft && pagesOf(lid).find(p=>p.id===unread[0]);
     const checked = step.kind === "cp" ? cpState(lid,key) : ls?.fin;
-    const pending = !page && !checked && step.size && questions(lid,step).length;
+    const pending = draft?.left.length || (!page && !checked && step.size && questions(lid,step).length);
     const done = !page && !pending;
     const status = checked?.skip ? "Check skipped" : checked ? "Finished" : "Reading complete";
-    const detail = page ? (page.title || page.label) : pending ? step.label+" · "+pending+(pending===1?" question":" questions") : status;
+    const detail = page ? (page.title || page.label) : pending ? step.label+" · "+pending+(pending===1?" question":" questions")+(draft?" left":"") : status;
     rows.push({label:LESSONS[lid].code, title:step.title || LESSONS[lid].title, detail, minutes,
       lid,key,done,href:"/lesson/"+lid+"/"+(page?.id || key)});
   }

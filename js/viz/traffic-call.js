@@ -46,7 +46,7 @@ function draw(map,t,hidden,options,choose) {
   map.setAttribute("aria-label", `North up. ${t.hand} traffic, Runway ${t.rwy}. ${title(t.leg)}, flying ${t.along} on the ${t.where} side.`);
 }
 
-export function mount(host,{find=false,draft={},teaching=false}={}) {
+export function mount(host,{find=false,draft={},teaching=false,initial}={}) {
   const panel=h("figure",{class:"call-exercise"});
   const heading=h("h3",{},find?"Where is the caller?":"Which side of the runway?");
   const header=h("div",{class:"call-head"},h("span",{class:"label"},find?"CTAF · position report":"Traffic pattern"),heading);
@@ -59,9 +59,9 @@ export function mount(host,{find=false,draft={},teaching=false}={}) {
   const feedback=h("div",{class:"call-response",role:"status"});
   const right=h("div",{class:"call-info"});
   let index=draft.index ?? 0;
-  // The shared example names right downwind. Derive the map, transcript
-  // and voice from that same report before the first paint.
-  let t=find ? reports[index] : draft.t ?? (teaching ? traffic(27,"right","downwind") : reports[0]);
+  // Keep the map, transcript and voice on the same report, including in review.
+  let t=find ? reports[index] : draft.t ?? (teaching
+    ? traffic(initial?.rwy??27,initial?.hand??"right",initial?.leg??"downwind") : reports[0]);
   let options=[], order=[], choice=null;
   const audio=lessonVoice(()=>t.text);
   const next=h("button",{type:"button",class:"btn call-next"},"Next call →");
@@ -69,7 +69,7 @@ export function mount(host,{find=false,draft={},teaching=false}={}) {
   const callTitle=h("p",{class:"label call-number"});
   left.append(map,headingHint);
   if(find) right.append(callTitle,spoken,audio.el,controls,feedback,next);
-  else right.append(controls,feedback,spoken,audio.el);
+  else right.append(controls,spoken,audio.el,feedback);
   panel.append(header,left,right);
   host.append(panel);
 

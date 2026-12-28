@@ -19,11 +19,11 @@ export function layerAt(msl, east, night) {
   return {agl, floor, delta, weather, clear, visibility:clear ? 1 : 3, student:night ? 5 : 3};
 }
 
-export function mount(host) {
+export function mount(host,{initial}={}) {
   const F = frame(host, { cls:"efloor", heading:true, corners:{tl:"Class E floor",tr:"Profile · MSL"} });
   const chart = s("svg", {class:"full", role:"img"}, F.stage);
-  const alt = slider(F.ctrl, { label:"Altitude", min:4400, max:5600, step:100, value:4900, fmt:feet, oninput:draw });
-  const side = chips(F.ctrl,[["west","West"],["east","East"]],"west",draw,{label:"Position along the route"});
+  const alt = slider(F.ctrl, { label:"Altitude", min:4400, max:5600, step:100, value:initial?.msl??4900, fmt:feet, oninput:draw });
+  const side = chips(F.ctrl,[["west","West"],["east","East"]],initial?.side??"west",draw,{label:"Position along the route"});
   const time = chips(F.ctrl,[["day","Day"],["night","Night"]],"day",draw,{label:"Time of day"});
   const where = h("h3",{}), rule=h("p",{}), minimum=h("p",{class:"ef-student"});
   const output = h("div",{class:"ef-rule","aria-live":"polite","aria-atomic":"true"},where,rule,minimum);

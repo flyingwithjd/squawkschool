@@ -90,8 +90,12 @@ function carbModel(THREE) { const K = modelKit(THREE), carb = new THREE.Group(),
   };
   hinge(carb,TVX,0); hinge(inj,-.6,R0+WT);
   return K.model({ colorSection:true,carb,inj,valve,door,fuelM }); }
-export function mount(host) {
-  let oat=60,rh=85,eng="fp",pwr="cruise",heat=false,filt=false,ice=0,pen=0,hadIce=false;
+export function mount(host, {initial} = {}) {
+  let eng=["cs","fi"].includes(initial?.eng) ? initial.eng : "fp";
+  let oat=Number.isInteger(initial?.oat) && initial.oat>=20 && initial.oat<=110 ? initial.oat : 60;
+  let rh=Number.isInteger(initial?.rh) && initial.rh>=30 && initial.rh<=100 ? initial.rh : 85;
+  let pwr=initial?.pwr==="desc" ? "desc" : "cruise";
+  let heat=false,filt=false,ice=0,pen=0,hadIce=false;
   const F = frame(host, { cls: "capin sec3d carb3d", corners: { tl: "Carburetor ice", tr: "2,400 RPM" } });
   F.root.dataset.live = "1";   // the airflow drifts while on screen; zero frames offscreen
   const S = planeStage(F.stage, { model: carbModel, cg: [0, 0, 0], orbit: false, maxFps: 30, fov: 20, view: { tg: [0.1, -0.9, 0], az: 104, el: 24, d: 30, fov: 20 } });
@@ -202,6 +206,9 @@ export function mount(host) {
     const injected=eng==="fi";
     F.root.classList.toggle("injected",injected);
     F.corner("tl",injected?"Full throttle":"Carburetor ice");
+    F.explain(injected
+      ? `<p>The 172S has no carburetor. In icing conditions, droplets can freeze on impact and block the air intake. Where can the engine draw air if the filter is blocked? <span class="src">PHAK 7 · 172S POH 7</span></p>`
+      : `<p>Fuel evaporation and the pressure drop can cool air enough to form ice even on a warm day. Ice is possible outside the shaded bands. With full carburetor heat, water from melting ice can briefly make the engine run rough. Follow your airplane’s handbook. <span class="src">PHAK 7, Fig 7-12 · Accelerated, illustrative changes</span></p>`);
     for(const el of [r1,r2,r3,r4]){
       el.hidden=(el===r4)?!injected:injected;
       el.querySelectorAll("button,input").forEach(n=>n.disabled=el.hidden);
@@ -211,7 +218,7 @@ export function mount(host) {
   let gauge = null;
   const base=()=>eng==="fi"||pwr==="cruise"?1:.62;
   function target() { const b = base(); let p = b * (1 - 0.3 * ice) - pen; if (eng === "fi" && filt) p = b * 0.9; return p; }
-  let shown = 1;
+  let shown = base();
   const A=anim(F,dt=>{
     if(eng!=="fi"){
       const rk=risk(oat,rh);
@@ -320,7 +327,6 @@ export function mount(host) {
   F.on(()=>{sro.disconnect();cancelAnimationFrame(resizeFrame);});
   // labels follow the camera while it settles after a resize or a view change, then stay put
   S.setFlow(true, (now) => { if (now < labUntil) labels(); });
-  F.explain(`<p>Fuel evaporation and the pressure drop can cool air enough to form ice even on a warm day. Shaded bands show approximate conditions. Ice is possible outside them. This example uses full heat for ice. Follow your airplane’s handbook. <span class="src">PHAK 7, Fig 7-12 · 172S POH 7 · Accelerated, illustrative changes</span></p>`);
   band(); upd();
   return { destroy: () => { A.stop(); S.destroy(); F.destroy(); } };
 }

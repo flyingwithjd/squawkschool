@@ -67,11 +67,14 @@ function gauge(a,state,leaking) {
     line(226,267,226,287,ink,1.5)+labelEnd(339,282,d.toFixed(1)+" psid",gold);
 }
 const times = {slow:8400,rapid:3000,expl:400};
-export function mount(host){
+export function mount(host,{initial}={}){
   const f=frame(host,{cls:"capin press-section sys-section",heading:true,corners:{tl:"Cabin pressure",tr:"PHAK 7"}});
   const svg=s("svg",{viewBox:"0 0 360 306",role:"img"},f.stage);
   const cut=s("g",{},svg),display=s("g",{},svg);
-  let a=20000,mode="ok",loss=0,elapsed=0,last="",dashes=[];
+  const height=initial?.altitude;
+  let a=Number.isInteger(height)&&height>=0&&height<=TOP&&height%500===0?height:20000;
+  let mode=a>SEL&&Object.hasOwn(times,initial?.mode)?initial.mode:"ok";
+  let loss=0,elapsed=0,last="",dashes=[];
   const set=slider(row(f.ctrl),{label:"Aircraft altitude",min:0,max:TOP,step:500,value:a,fmt:ft,
     oninput:v=>{a=v;if(a<=SEL)mode="ok";refresh();}});
   const choices=chips(row(f.ctrl),[["ok","Normal"],["slow","Slow leak"],["rapid","Rapid"],["expl","Explosive"]],mode,

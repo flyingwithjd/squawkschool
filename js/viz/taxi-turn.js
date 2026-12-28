@@ -104,11 +104,11 @@ function gauges(steer,sign,braked){
     line(266,239,282,239,gold,2)+dot(273,239,3,gold)+label(289,244,"Wingtip",ink,"start",14)+
     line(266,263,282,263,blue,2,"2 2")+dot(273,263,3,shadow,blue,1.5)+label(289,268,"Nose",ink,"start",14);
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"taxi-turn","Plan a taxi turn",288,"172S");
-  const direction=chips(F.ctrl,[["left","Left turn"],["right","Right turn"]],"right",render,{label:"Turn direction"});
-  const technique=chips(F.ctrl,[["pedal","Pedal only"],["brake","Pedal + brake"]],"pedal",render,{label:"Steering input"});
-  const turn=slider(F.ctrl,{label:"Trace turn",min:0,max:90,value:15,fmt:v=>v+"°",oninput:render});
+  const direction=chips(F.ctrl,[["left","Left turn"],["right","Right turn"]],initial?.direction??"right",render,{label:"Turn direction"});
+  const technique=chips(F.ctrl,[["pedal","Pedal only"],["brake","Pedal + brake"]],initial?.technique??"pedal",render,{label:"Steering input"});
+  const turn=slider(F.ctrl,{label:"Trace turn",min:0,max:90,value:initial?.angle??15,fmt:v=>v+"°",oninput:render});
   function render(){
     const right=direction.value==="right",braked=technique.value==="brake";
     const side=right?"right":"left",outside=right?"left":"right";

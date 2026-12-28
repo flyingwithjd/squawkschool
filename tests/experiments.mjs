@@ -24,6 +24,11 @@ await diagramTest(async ({p,width,open,press,fit})=>{
     for(const chooser of await root.locator(".expt-choices").all()) {
       for(const b of await chooser.locator("button").all()){
         await press(b);
+        if(id==="available"){
+          const offset={"Full":0,"B +900":900,"C +1,500":1500}[(await b.textContent()).trim()];
+          const position=await svg.locator(".map-plane").evaluate(node=>node.parentNode.transform.baseVal.getItem(0).matrix.e);
+          assert.ok(Math.abs(position-(offset?16+offset/5000*328:30))<.01,"Align with the selected taxiway or the threshold.");
+        }
         if (initial!==await svg.innerHTML()) changed=true;
         await fit(root);
       }

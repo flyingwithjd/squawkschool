@@ -13,7 +13,7 @@ export function payload(seed,paths={},takeoff=840) {
     const cg=m/w;
     return {w,m,cg,card:sheet("Loading","Departure • "+tag,
       rows.map(([p,arm],i)=>[["Empty","Front","Rear","Bags","Fuel"][i],fmt(p),arm,fmt(p*arm)]),
-      "Weights in lb, arms in inches, moments in lb-in. Rear includes every rear passenger. The fuel row already allows for 1 gal of taxi fuel.",
+      "Arms are in inches, moments in lb-in. Rear includes both occupants when both seats are taken. Fuel is 6 lb/gal with 1 gal for taxi already deducted.",
       ["balance",rear,bags],["Station","lb","Arm","Moment"])};
   };
   const all=load(145+guest,70), heavy=paths.load!=="guest";
@@ -29,90 +29,90 @@ export function payload(seed,paths={},takeoff=840) {
   const wait=!fits||paths.wind==="wait", depart=takeoff+(wait?30:0);
   const perf=sheet("Takeoff","Sparrow 180 • "+temp+"°C",[
     ["2,300",fmt(light-670),fmt(light-180)],["2,450",fmt(light-560),fmt(light)],["2,550",fmt(full-640),fmt(full)]
-  ],"PA 1,000 ft. Dry, level pavement. Specified short-field technique. Use the next higher weight. At 4 kt direct tailwind multiply still-air distances by 1.20. Tailwind limit 5 kt.",
+  ],"Pressure altitude 1,000 ft. Dry, level pavement. Use short-field technique and the next higher weight row. For a 4 kt direct tailwind multiply still-air distances by 1.20. Tailwind limit 5 kt.",
     null,["Up to lb","Roll ft","50 ft total"]);
   const runway=sheet("Runway",home+" • Runway 9",[
     ["Available",feet(avail)],["Tree line","50 ft at far end"],["Pressure altitude","1,000 ft"],
     ["Temperature",temp+"°C"],["Wind","4 kt tailwind"],["School rule","Add 25% after wind"]
   ],"Dry and level. Departures on 27 are unavailable. Use the full length of 9 and the chart technique. The school factor is specific to this exercise.",["obstacle",avail]);
-  const loaded=sheet("Manifest","Revised • "+tag,[["Takeoff weight",lb(w)],["CG",cg.toFixed(2)+" in"],
+  const loaded=sheet("Manifest","Revised • "+tag,[["Takeoff weight",lb(w)],["CG",cg.toFixed(3)+" in"],
     ["Usable at takeoff",gal(fuel)],["On the road",heavy?"Bags":"Last passenger"]],"The current aircraft record and loading limits have been checked.");
   const holding=at("home",835,"Before start",41);
   const above=at("gate",depart+r.first/2,"En route",fuel-r.first/10);
-  const low=15+2*k, field=600, msl=low*100+field, burn=12;
+  const low=15+2*k, field=600, msl=low*100+field;
   const update=sheet("Reports","Arrival weather • "+zulu(above.time-2),[
     [dest,"5SM BKN0"+low],[alt,"10SM FEW055"],[home,"10SM SKC"],[dest+" elevation",feet(field)+" MSL"]
-  ],"Low cloud closes in ahead. Conditions behind and toward "+alt+" remain clear, with current suitable runways. No better conditions forecast at "+dest+".",["bases",low]);
+  ],"Low clouds are moving in ahead. The routes to "+home+" and "+alt+" remain clear and the runways are suitable. No improvement is forecast at "+dest+".",["bases",low]);
   const policy=sheet("Plan","Passenger flight • day VFR",[
     ["Destination floor","2,800 ft MSL cloud base"],["Position",gate],["Minimum landing fuel","12 gal"],
     ["Fuel remaining",gal(above.fuel)],["Burn","12 gal/h"],["Groundspeed","120 kt"]
   ],"The floor is your preflight trigger for diverting early along this route. Use the given effective speed and burn through landing. Both include the approach allowance.");
   const turnback=paths.divert==="home", fieldName=turnback?home:alt;
-  const distanceLeft=turnback?r.first:r.alternate, left=above.fuel-distanceLeft/10;
-  const legsCard=legs(r,120,"Both diversion routes are verified clear of terrain, weather and traffic restrictions.");
+  const distanceLeft=turnback?r.first:r.alternate, left=(fuel*10-r.first-distanceLeft)/10;
+  const legsCard=legs(r,120,"The return and diversion routes have been checked for terrain, weather and airspace restrictions.");
   return trip(r,[
-    step("record","verify","A new panel, a new empty weight",
+    step("record","verify","The first line of the load sheet",
       `You’re taking friends from ${home} to ${dest}. A fourth person asks for the last seat. The club just changed the panel in ${tag}.`,
       "What should you use as the starting point for this load?",[
-        yes("The current weight and balance record for "+tag,"The record accounts for this installation. Use that empty weight and moment, then add today’s load."),
+        yes("The revised weight and balance sheet for "+tag,"Match the tail number and latest equipment change. Multiply the current empty weight by its arm for the empty moment, then add today’s load."),
         no("The sample load for this model in the handbook","An example shows how to do the math. Equipment and the actual empty moment can differ."),
         no("Last summer’s worksheet for this airplane","That sheet predates the equipment change.")
       ],[limits,legsCard],before,"gl5/terms",10,"moment"),
     step("weight","compute","Room in the back",
       `Your new passenger weighs ${lb(guest)}. The rear seat row now includes both people. You have 41 usable gallons before start.`,
       "What will the airplane weigh at takeoff with everyone and all the bags?",
-      calc(all.w,"lb",`Empty ${fmt(empty)} + front 340 + rear ${145+guest} + bags 70 + fuel 240 = ${lb(all.w)}. The tank contributes 40 gal × 6 lb/gal after taxi.`),
+      calc(all.w,"lb",`Empty ${fmt(empty)} + front 340 + rear ${145+guest} + bags 70 + fuel 240 = ${lb(all.w)}. After taxi, 40 usable gal × 6 lb/gal gives 240 lb. Don’t subtract taxi fuel twice.`),
       [all.card,limits],before,"gl5/calc",10,"moment"),
     step("pressure","notice","The seats all fit",
       `The loaded airplane would weigh ${lb(all.w)} at liftoff. The computed CG is ${all.cg.toFixed(2)} in.`,
       "Which limit rules out this loading?",[
-        yes("Takeoff weight",`You’re ${lb(all.w-2550)} over. A legal CG cannot make up for excess weight.`),
+        yes("Takeoff weight",`You’re ${lb(all.w-2550)} over. The CG falls inside the stated range, but the weight exceeds the takeoff limit. Check each limit separately.`),
         no("Rear seat weight","The combined rear load is below 400 lb."),
-        no("Aft CG","Compare the calculated arm with the 47-inch aft limit.")
+        no("Aft CG limit","Compare the calculated arm with the 47-inch aft limit.")
       ],[limits,all.card],before,"gl5/calc",10,"moment"),
     step("load","decide","One car is still here",
-      "You agreed to keep all the planned fuel. A friend offers to drive either the luggage or your last passenger.",
-      "Which revised plan do you want to calculate? Two choices work.",[
+      "A friend has room in the car. You’ve agreed to keep all the planned fuel.",
+      "Which change gets you under the takeoff limit? Choose a plan to check.",[
         yes("Send all 70 lb of bags by road","Everyone flies. The new manifest removes 70 lb from the aft station. Check the moment as well as the weight.","bags"),
-        yes("The new passenger rides in the car","The airplane carries three people and the bags. Use the lower weight in the performance chart.","guest"),
+        yes("Send the new passenger by road","Three people and the bags will fly. Recheck the balance with just one rear passenger.","guest"),
         no("Move the bags into the front cabin","Moving a load changes its moment. The total weight stays the same.")
       ],[all.card,limits],before,"gl5/shift",10,"moment"),
     step("balance","compute","Check the revised balance",
       heavy?"The bags are in the car. Both rear passengers are aboard.":"Your fourth traveler is in the car. The bags are still aboard.",
       "Where is the new takeoff CG? Round to the nearest tenth of an inch.",
-      calc(Math.round(cg*10)/10,"in",`Add the moments to get ${fmt(m)} lb-in. Divide by ${lb(w)} for ${cg.toFixed(2)} in. Both weight and balance now fit. Recheck through fuel burn too.`,.049),
+      calc(Math.round(cg*10)/10,"in",`${fmt(m)} lb-in ÷ ${lb(w)} ≈ ${cg.toFixed(3)} in. Round once to get ${cg.toFixed(1)} in. Both limits check at takeoff. Fuel sits aft of this CG, so burning it moves the CG forward. Check the whole flight.`,.049),
       [chosen.card,limits],at("home",825,"Revised load",41),"gl5/effects",10,"moment"),
     step("roll","verify","Trees at the far end",
       `You plan to use Runway 9. Temperature is ${temp}°C and pressure altitude is 1,000 ft. The wind has shifted behind you.`,
-      "Which still-air figure do you start with?",[
+      "Which still-air distance applies at the revised weight with a 50 ft obstacle?",[
         yes(`${feet(distance)} · total over 50 ft`,`Use the ${heavy?"2,550":"2,450"} lb row for ${lb(w)}. The total includes the ground roll. Now apply the wind and school factors.`),
-        no(`${feet(distance-(heavy?640:560))} · ground roll`,"Liftoff alone won’t clear the obstacle."),
+        no(`${feet(distance-(heavy?640:560))} · ground roll`,"Ground roll ends at liftoff. You still need room to climb over the trees."),
         no(`${feet(heavy?light:full)} · total over 50 ft`,"Find the first row that covers your revised takeoff weight as the chart directs.")
       ],[perf,runway,loaded],holding,"gl5/tochart",11,"available"),
     step("margin","compute","What runway do you need?",
       `The still-air figure over the trees is ${feet(distance)}. You have 4 kt of direct tailwind.`,
       "Include the wind correction and the school’s margin. How much runway does the plan need?",
-      calc(Math.round(needed),"ft",`${fmt(distance)} × 1.20 × 1.25 = ${feet(needed)}. The 25% goes on the wind-corrected distance. Compare it with ${feet(avail)} available.`),
+      calc(Math.round(needed),"ft",`${fmt(distance)} × 1.20 × 1.25 = ${feet(needed)}. The wind adds 20%, then the school adds 25% of that larger distance. Together that’s a 50% increase. You have ${feet(avail)} available.`),
       [runway,perf,loaded],holding,"gl5/perf",11,"available"),
     step("wind","decide","Leave now or wait?",
-      `The flight needs ${feet(needed)} with today’s margin. A wind shift back to calm is forecast in half an hour. The engine is still off.`,
-      fits?"You have two defensible options. Which one will you take?":"Which plan respects the limit?",[
-        fits?yes("Keep the load and leave in the current wind",`All specified conditions match. You have ${feet(avail-needed)} beyond the school’s margin. Keep your abort plan.`,"now"):
-          no("Depart because the chart’s unpadded number fits","The tailwind puts the agreed margin beyond the usable runway. Hold off."),
-        yes("Wait on the ramp and recheck the wind","Thirty minutes later it’s calm. The briefing and airplane checks are current. Temperature and pressure altitude are unchanged. The revised requirement is "+feet(distance*1.25)+".","wait"),
-        no("Depart using the forecast calm wind now","The forecast is for later. You have to account for the wind on the runway now.")
+      `The flight needs ${feet(needed)} with today’s margin. Calm wind is forecast in half an hour. The engine is still off and you can keep the load as revised.`,
+      "Which plan meets the runway requirement?",[
+        fits?yes("Plan to depart with the 4 kt tailwind",`All specified conditions match. You have ${feet(avail-needed)} beyond the school’s margin. Keep your abort plan.`,"now"):
+          no("Depart with the 4 kt wind since it’s below the limit",`The wind is within the 5 kt limit, but the runway is ${feet(needed-avail)} short with the school margin.`),
+        yes("Delay 30 minutes and check the actual wind again",`It’s now calm and the other conditions are unchanged. ${feet(distance)} × 1.25 = ${feet(distance*1.25)}, leaving ${feet(avail-distance*1.25)} beyond the school margin. Recheck before takeoff.`,"wait"),
+        no("Use Runway 27 for a headwind on departure","Check the runway card. Runway 27 is unavailable for departure even though it would give a headwind.")
       ],[runway,perf,loaded],holding,"gl5/runway","91.103","available"),
     step("ceiling","compute","A lower deck ahead",
       `You departed at ${zulu(depart)} and reach ${gate} in clear air. ${dest} reports a broken layer. Your trigger uses MSL.`,
       "At what altitude MSL is the reported ceiling over the destination?",
       calc(msl,"ft",`BKN0${low} is a ceiling ${feet(low*100)} above the reporting field. Add ${feet(field)} elevation to get ${feet(msl)} MSL. Conditions between stations can differ.`),
       [update,policy,legsCard],above,"gl7/cloud",13,"cover"),
-    step("divert","decide","The destination drops below your limit",
+    step("divert","decide","A ride from another field",
       `The ceiling at ${dest} is ${feet(msl)} MSL. Your friends can get a ride from either open field. You have time and fuel to choose.`,
-      "Where will you land? Two choices work.",[
+      "Where can you land within the limits you briefed?",[
         yes("Divert to "+alt+" in clear weather","You chose the nearby field. Fly the airplane first, confirm the route, brief the arrival and update anyone following your flight.","alt"),
         yes("Return along the clear route to "+home,"Returning early keeps you over familiar ground. Verify the return path and performance and update the flight plan as applicable.","home"),
-        no("Continue below the deck to save the drive","That breaks the agreed 2,800 ft MSL trigger. A field report also tells you little about rising terrain between stations.")
+        no("Continue to "+dest+" with 5 SM visibility","Visibility is only part of the picture. The reported ceiling is below your 2,800 ft MSL trigger, and the report describes just the airport.")
       ],[policy,update,legsCard],above,"gl16/decide",2,"chain"),
     step("landing","compute","A new landing point",
       `From ${gate} you turn toward ${fieldName}. You have ${gal(above.fuel)} usable. Effective speed and burn remain as planned.`,
@@ -120,8 +120,8 @@ export function payload(seed,paths={},takeoff=840) {
       calc(left,"gal",`${distanceLeft} NM ÷ 120 kt × 12 gal/h = ${gal(distanceLeft/10)}. Subtract that from ${gal(above.fuel)}. You expect ${gal(left)}, above the 12-gallon floor.`,.049),
       [legsCard,policy,update],{...above,headingTo:turnback?"home":"alt"},"gl14/plan",16,"fuel")
   ], "On the ground at "+fieldName,
-    `${heavy?"Your friends flew and the bags went by road.":"Your fourth passenger went by road."} ${wait?"Waiting for calm wind moved departure to "+zulu(depart)+".":"You departed without waiting."} You turned early and landed with ${gal(left)}. Rechecking the revised load and using an agreed weather limit kept the trip manageable.`,
-    at(turnback?"home":"alt",above.time+distanceLeft/2,"Parked",left),tag);
+    `${heavy?"Your friends flew and the bags went by road.":"The last passenger went by road."} ${wait?"Waiting for calm wind moved departure to "+zulu(depart)+".":"You departed without waiting."} At ${gate} the ceiling at ${dest} was ${feet(2800-msl)} below your trigger. You landed with ${gal(left)}, or ${gal(left-12)} above your planned minimum.`,
+    at(turnback?"home":"alt",above.time+distanceLeft/2,"Landed",left),tag);
 }
 
 
@@ -145,11 +145,11 @@ export function headwind(seed,paths={}) {
   const clock=sheet("Log","Confirmed checkpoints",[
     ["Departed "+home,zulu(start)],["Over "+gate,zulu(enroute.time)],["Distance flown",first+" NM"],
     ["Planned groundspeed","120 kt"],["Cruise burn","12 gal/h"]
-  ],"You identified the town, highway and reservoir together. Your heading is on course. Assume steady conditions and the stated average burn for this leg.",["stopwatch",mins]);
+  ],"You matched the town, highway and reservoir to the chart. You flew the planned track. Use the stated average burn for this leg.",["stopwatch",mins]);
   const fuel=sheet("Panel","Two ways to check fuel",[
     ["At takeoff",gal(initial)],["Metered since takeoff",gal(used)],["Totalizer says",gal(40-used)+" left"],
     ["Tank indications","About "+Math.round(current)+" gal total"]
-  ],"The totalizer starts from the number entered by the pilot. Someone selected both tanks full (40 usable gallons) on the last reset. No evidence of leakage. Check actual fuel and any discrepancy.");
+  ],"The panel and tablet share one fuel totalizer. Its starting entry assumed 40 usable gallons at takeoff. You measured with a calibrated dipstick and deducted taxi fuel.");
   const figures=sheet("Update","Revised estimate",[
     ["At "+gate,gal(current)],["To "+dest,second+" NM"],["Effective groundspeed","90 kt"],["Fuel rate","12 gal/h"],
     ["Personal floor","12 gal at landing"]
@@ -159,20 +159,20 @@ export function headwind(seed,paths={}) {
   ],"Clear weather, open runways and fuel available at both. These effective groundspeeds include the arrival. The wind now favors a return.",null,["Field","Distance","Groundspeed"]);
   const log=legs(r,120,"Day VFR. You opened a VFR flight plan with Flight Service and are receiving radar advisories.");
   return trip(r,[
-    step("reserve","compute","How much must you start with?",
+    step("reserve","compute","Fuel beyond the destination",
       `It’s daytime all the way from ${home} to ${dest}. Your own reserve is stricter than the U.S. airplane rule.`,
       "At normal cruise, how many gallons must you add to the fuel for the first intended landing to meet the day VFR rule?",
-      calc(6,"gal","For this airplane, the day VFR reserve at departure is 30 minutes at normal cruise. 12 × 0.5 = 6 gallons. You planned for an hour plus an extra gallon."),
+      calc(6,"gal","Account for wind and forecast weather to the first intended landing. For day VFR in this airplane, add at least 30 minutes at normal cruise. Half of 12 gal/h gives 6 gal. Your personal target is higher."),
       [plannedCard,log],takeoff,"rg3/fuel","91.151","fuel"),
     step("speed","compute","The reservoir finally appears",
       `You positively identify ${gate}, later than expected. The wind has picked up.`,
       "What average groundspeed did you actually make on the first leg?",
       calc(90,"kt",`${first} NM ÷ (${mins}/60 h) = 90 kt. The time between fixes measures progress across the ground.`),
       [clock,log,plannedCard],enroute,"gl14/calc",16,"fuel"),
-    step("source","verify","An optimistic fuel totalizer",
-      "The totalizer’s remaining-fuel figure looks generous. Both the panel and your tablet repeat it.",
+    step("source","verify","Two fuel displays agree",
+      "The tablet and totalizer agree on fuel remaining. The tank gauges tell a different story.",
       "Which cross-check is independent of the totalizer’s starting value?",[
-        yes("Measured fuel at departure, elapsed time and known burn",`${gal(initial)} − ${gal(used)} = ${gal(current)}. That also agrees with the tank indications. Investigate any unexplained mismatch and land early if uncertain.`),
+        yes("Check your dipstick log against elapsed time and burn",`${mins} min at 12 gal/h uses ${gal(used)}. That leaves ${gal(initial)} − ${gal(used)} = ${gal(current)}, consistent with the gauges. The starting entry overstated fuel by ${gal(40-initial)}. If a discrepancy remains unexplained, suspect a leak and land early.`),
         no("Compare the remaining-fuel figure on both displays","They repeat the same initial entry and the same measurement."),
         no("Compare the totalizer’s range ring with its time remaining","Both estimates depend on the same wrong starting quantity.")
       ],[fuel,clock,plannedCard],enroute,"gl14/plan",16,"fuel"),
@@ -183,20 +183,20 @@ export function headwind(seed,paths={}) {
       [figures,log],enroute,"gl14/plan",16,"fuel"),
     step("pressure","notice","“But we’ve got half an hour”",
       `The original destination would leave ${gal(current-beyond)} at touchdown. Your passenger wants to continue.`,
-      "Which comparison should change this plan?",[
-        yes("The projected arrival is below the agreed 12 gallons","The minimum for starting a day VFR flight and your en route decision point serve different purposes. Act while both alternates are good."),
-        no("The number is above six gallons, so the plan still works","The day VFR departure minimum doesn’t cancel your in-flight reserve trigger."),
-        no("The starting fuel was legal, so the new estimate can wait","That earlier calculation used a groundspeed the airplane is no longer making.")
+      "How does the new estimate affect the flight?",[
+        yes("Arrival fuel would miss the personal reserve set before departure","The minimum for starting a day VFR flight and your en route decision point serve different purposes. Act while both alternates are good."),
+        no("Arrival fuel still meets the legal departure reserve, so continue","The day VFR departure minimum doesn’t cancel your in-flight reserve trigger."),
+        no("Keep the original plan until the gauges show the personal reserve","The reserve is what you want left at landing. If you wait until that amount is in the tanks, the flight to any airport will use some of it.")
       ],[figures,plannedCard],enroute,"gl16/pave",2,"chain"),
     step("choice","decide","Pick the fuel stop",
       "You can refuel nearby or return with the wind. Both routes avoid the stronger headwind beyond this checkpoint.",
-      "Which plan do you want to fly? Two choices work.",[
-        yes("Divert to "+alt,"Brief the new field and confirm the route, fuel and landing performance before committing.","alt"),
-        yes("Return to "+home,"The tailwind helps on the way home. Recheck groundspeed on the new track.","home"),
-        no("Continue to "+dest+" and ask for a shorter pattern","A shortcut at the other end doesn’t restore your reserve here.")
+      "Where will you land with the agreed reserve?",[
+        yes("Turn toward "+alt+" for fuel","Brief the new field and confirm the route, fuel and landing performance before committing.","alt"),
+        yes("Return to "+home+" with the wind","The tailwind helps on the way home. Recheck groundspeed on the new track.","home"),
+        no("Continue direct to "+dest+" for fuel","The updated estimate for that route leaves less than your planned reserve. Choose a field you can reach with room to spare.")
       ],[choices,figures,log],{...enroute,fuel:current},"gl14/xc",16,"chain"),
     step("time","compute","New route, new clock",
-      `You’ve turned toward ${to}. Include the planned arrival time using the effective groundspeed in the table.`,
+      `You turn toward ${to}. The groundspeed for this leg includes an allowance for arrival.`,
       "How many minutes from the checkpoint to landing?",
       calc(legTime,"min",`${dist} NM ÷ ${speed} kt × 60 = ${legTime} minutes. Arrive at ${zulu(enroute.time+legTime)} with approximately ${gal(left)}.`),
       [choices,figures],{...enroute,headingTo:key,fuel:current},"gl14/calc",16,"fuel"),
@@ -204,11 +204,11 @@ export function headwind(seed,paths={}) {
       `You’re headed for ${to}. You’re in contact with ATC and still have the original VFR flight plan open.`,
       "How do you keep the search and rescue information useful?",[
         yes("Advise ATC, amend with Flight Service, close after landing","Give the route, destination and revised ETA. Make sure Flight Service receives the amendment and the VFR plan is closed after arrival."),
-        no("Tell the passenger to text ahead and leave the VFR plan alone","A phone call to the destination does not amend a Flight Service flight plan."),
-        no("Assume ending radar service closes the VFR plan","Radar advisories and the flight plan are separate services.")
-      ],[log,choices],{...enroute,headingTo:key,fuel:current},"gl14/fp","5-1","chain")
+        no("Report the diversion to Approach and close with the tower","Approach needs the update for traffic service. Confirm the separate plan change and closure with Flight Service or a confirmed relay."),
+        no("Update Flight Service and end radar service on arrival","A route amendment keeps the plan current. Ending radar advisories still leaves the VFR plan open.")
+      ],[log,choices],{...enroute,headingTo:key,fuel:current},"gl14/fp","5-1-14","chain")
   ],"Fuel stop at "+to,
-    `You found the bad starting quantity, accounted for the wind and landed with about ${gal(left)}. The VFR flight plan is closed. The next leg starts with a fresh briefing and a physical fuel check.`,
+    `You landed with about ${gal(left)}, ${gal(left-current+beyond)} more than you expected at ${dest}. The VFR plan is closed. Before the next leg, measure usable fuel and reset the totalizer to match.`,
     at(key,enroute.time+legTime,"Refueling",left));
 }
 
@@ -221,7 +221,7 @@ export function ridge(seed,paths={}) {
   const rate=320-20*k, gain=rate*8, projected=field+gain;
   const depart=18*60;
   const basin=paths.launch!=="morning";
-  const time=basin?depart:14*60;
+  const time=basin?depart:24*60+14*60;
   const minutes=basin?18:8, newRate=basin?rate:640-20*k;
   const tag=basin?"This afternoon":"Next morning";
   const ramp=at("home",depart-25,"Mountain briefing");
@@ -244,7 +244,7 @@ export function ridge(seed,paths={}) {
     ["New briefing","Clear, light winds"],["Actual field temperature",(basin?temp:5)+"°C"],
     ["Average climb",newRate+" ft/min"],["Additional basin time",(basin?10:0)+" min"],
     ["Travel to "+gate,"8 min"]
-  ],"Use the verified average and all available climb time to estimate capability. Stop climbing at your planned altitude.");
+  ],"Use all the time before the gate to estimate potential climb. The crossing target is a minimum at the checkpoint. Plan a legal cruising altitude separately.");
   const position=at("gate",time+minutes,"Decision point");
   const adverse=seed%2===1;
   const report=sheet("Pilot report","Near the pass • "+zulu(position.time-2),[
@@ -266,28 +266,28 @@ export function ridge(seed,paths={}) {
     step("source","verify","Which row applies?",
       "You have the estimate, your actual weight and a climb table for this flight.",
       "What should you use for the climb prediction?",[
-        yes("The profile for the actual field temperature and weight","Use the inputs specified by the performance table. Applying an additional density adjustment here would count the same effect twice."),
+        yes("The profile for today’s weight and field temperature","Use the inputs specified by the performance table. Applying an additional density adjustment here would count the same effect twice."),
         no("The standard-temperature row, corrected only for wind","Groundspeed affects distance covered, but it doesn’t make the air cooler."),
-        no("The initial climb shown at sea level","Climb performance usually falls as density altitude increases. Use data for this profile.")
+        no("The initial climb rate at standard sea-level conditions","Climb performance usually falls as density altitude increases. Use data for this profile.")
       ],[climb,first],ramp,"gl5/perf",11,"gradient"),
     step("gain","compute","Where do you need to be?",
       `The route to the pass takes you past ${gate}. Your decision point is three miles before the ridge.`,
       "How many feet must you gain above the departure field before that point?",
       calc(rise,"ft",`Pass ${fmt(pass)} + 2,000 buffer − 5,000 field elevation = ${feet(rise)} to climb. Start from altitude MSL on both sides of the subtraction.`),
-      [limits,climb],ramp,"gl9/terrain",11,"gradient"),
+      [limits,climb],ramp,"wx4/eff",11,"gradient"),
     step("short","notice","A clear runway is only the beginning",
       `At 90 kt you travel 12 NM in 8 minutes. The expected average climb is ${rate} ft/min.`,
       "What does a direct climb to the decision point give you?",[
         yes(`${feet(projected)} MSL, below the planned crossing margin`,`5,000 + 8 × ${rate} = ${feet(projected)}. You need at least ${feet(required)} MSL before the gate.`),
-        no("Enough margin if I count the last three miles to the ridge","The agreed buffer still matters. Turbulence and downdrafts can erase a thin margin."),
+        no(`${feet(field+rate*10)} MSL, including the leg to the pass`,"That counts two minutes beyond the gate. Your plan requires the full margin while you still have room to turn."),
         no(`${feet(da+gain)} MSL, using density altitude to start`,"Density altitude describes performance. It is not the elevation at the start of the climb.")
       ],[limits,climb],ramp,"wx4/eff",11,"gradient"),
     step("launch","decide","Make the climb plan work",
-      "Your route needs more altitude than a direct departure will give you. Both new options allow time to turn back.",
-      "Which plan will you evaluate? Two choices work.",[
+      "A direct departure would leave you short. The basin gives you room to climb. You also have time to stay overnight.",
+      "Which plan gives you a way to meet your altitude target?",[
         yes("Add up to ten minutes of climb over the open basin","Gain altitude where you still have room. Verify actual climb progress before leaving the basin.","basin"),
         yes("Stay overnight and check the cooler morning conditions","You postpone the trip. In the morning, recheck the weather and performance before accepting the new plan.","morning"),
-        no("Aim straight for the saddle and pull harder if needed","A steeper pitch can bleed airspeed and remove your escape route. Build the margin before approaching terrain.")
+        no("Fly direct and finish climbing just beyond the gate","Passing the gate low would give up the turn-away margin you set. A steeper pitch can also cost airspeed.")
       ],[choices,limits,climb],ramp,"gl16/decide",2,"gradient"),
     step("recheck","compute","Verify the revised plan",
       tag+` at ${home}. You need ${feet(rise)} of climb. The new conditions are confirmed.`,
@@ -296,17 +296,17 @@ export function ridge(seed,paths={}) {
       [check,limits],at("home",time-10,"Departure check"),"gl5/perf",11,"gradient"),
     step("turn","decide","A fresh report from the pass",
       `At ${gate} the altimeter shows ${feet(required)} MSL. You’re still in the clear and have room to turn. A new report just came in.`,
-      "What now? Both fields on your side are suitable.",[
-        yes("Turn away and return to "+home,"The new report breaks your crossing condition. You have a clear path back to the departure field.","home"),
-        yes("Turn away and divert to "+alt,"A clear route on this side of the ridge lets you land and reassess.","alt"),
-        no("Keep going since you reached the planned altitude","Meeting the altitude target does not resolve the reported hazard.")
-      ],[report,detour],position,"gl9/terrain",2,"chain"),
+      "Which route meets your crossing limits?",[
+        yes("Turn back toward "+home+" over the basin","The new report breaks your crossing condition. You have a clear path back to the departure field.","home"),
+        yes("Turn toward "+alt+" on this side of the ridge","A clear route on this side of the ridge lets you land and reassess.","alt"),
+        no("Cross at the planned altitude toward "+dest,adverse?"A downdraft can exceed your climb rate and erase that altitude margin. Use the clear escape route.":"A crossing altitude cannot keep you clear of cloud on the ridge. Turn away in the basin while the terrain is still visible.")
+      ],[report,detour],position,"gl7/local","7-6-7","chain"),
     step("eta","compute","Leave the ridge behind",
       `You’ve turned away toward ${r[key]}. You’ve confirmed the descent and landing plan.`,
       "How many minutes remain to landing at the effective groundspeed?",
       calc(remaining,"min",`${distance} NM ÷ ${speed} kt × 60 = ${remaining} minutes. You expect to land at ${zulu(position.time+remaining)}.`),
       [detour,report],{...position,headingTo:key},"gl14/xc",16,"fuel")
   ],"Safe side of the pass",
-    `${basin?"The extra climb over the basin":"The cooler morning air"} gave you the altitude you wanted. The report at the pass changed the decision. You landed at ${r[key]} without entering the pass.`,
+    `${basin?"The extra climb over the basin":"The cooler air the next morning"} gave you the altitude you wanted. The report at the pass changed the decision. You landed at ${r[key]} without entering the pass.`,
     at(key,position.time+remaining,"Parked"));
 }

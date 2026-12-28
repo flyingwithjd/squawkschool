@@ -13,11 +13,7 @@ function group(page, source, rows) {
 group("gl1/parts", "PHAK Ch 3", [
   ["Aircraft", "Any device intended or used for flight. An airplane, balloon and glider all qualify."],
   ["Airplane", "A powered, fixed-wing, heavier-than-air aircraft supported in flight by the air’s reaction against its wings."],
-  ["Monoplane|monoplanes", "An airplane with one main wing plane. Left and right panels count as one."],
-  ["Biplane|biplanes", "An airplane with two main wing planes, one above the other."],
   ["Nacelle", "A streamlined housing, often enclosing an engine on a wing. It can also enclose equipment or part of the landing gear."],
-  ["Wing root", "The inboard end of the wing where it joins the fuselage or center section."],
-  ["Wing span|wingspan", "The straight-line distance from one wingtip to the other."],
   ["Conventional landing gear|tailwheel gear", "Two main wheels ahead of the center of gravity and a small wheel or skid near the tail. The geometry makes directional control on the ground especially important."],
 ]);
 
@@ -26,12 +22,14 @@ group("gl1/build", "PHAK Ch 3", [
   ["Tension|tensile load", "In structures, a pulling load along a member. In instrument flying, gripping the controls too tightly can cause overcontrol."],
   ["Compression|compressive load", "Pushing load that tends to shorten a member. A long, thin strut can buckle under compression."],
   ["Rigging", "Setting the geometry, travel and tension of an aircraft’s structure and control system to manufacturer limits."],
+  ["Monoplane|monoplanes", "An airplane with one set of main wings. The left and right panels together count as one set."],
+  ["Biplane|biplanes", "An airplane with two sets of main wings, one above the other."],
 ]);
 
-group("gl1/cert", "14 CFR §§ 1.1, 61.1, 61.31", [
-  ["Small airplane", "An airplane with a maximum certificated takeoff weight of 12,500 pounds or less. Use the certificated limit even on a lightly loaded flight."],
-  ["Complex aircraft|complex airplane", "For a landplane, a retractable gear, flaps and a controllable-pitch propeller, including qualifying integrated electronic controls. The seaplane definition omits the gear requirement."],
-  ["High-performance airplane|High performance aircraft", "For the U.S. pilot endorsement rule, an airplane with an engine of more than 200 horsepower. Exactly 200 does not qualify. Complexity is a separate question."],
+group("gl1/certs", "14 CFR §§ 1.1, 61.1, 61.31", [
+  ["Small airplane|small aircraft", "Under the FAA weight definition, an airplane with a maximum certificated takeoff weight of 12,500 lb or less. A light load today doesn’t change its classification."],
+  ["Complex aircraft|complex airplane", "For a landplane, look for all three features together. Retractable landing gear, flaps and a controllable-pitch propeller qualify, even with integrated electronic engine and propeller controls. Seaplanes need only the last two."],
+  ["High-performance airplane|High performance aircraft|high performance endorsement|200 horsepower rule", "For the FAA endorsement rule, an airplane with an engine rated above 200 horsepower. Exactly 200 falls short. A fixed-gear airplane can qualify."],
 ]);
 
 group("gl1/poh", "PHAK Ch 9", [
@@ -42,7 +40,7 @@ group("gl1/poh", "PHAK Ch 9", [
 
 group("gl1/walk", "PHAK Ch 9", [
   ["Preflight inspection|preflight|pre flight inspection|preflight check|walkaround|walk around", "A check of the airplane before flight. Follow its checklist and look for evidence that something changed, such as a fresh leak, new damage or an obstructed opening.", "AFH Ch 2"],
-  ["Checklist", "A written sequence of actions or verifications for a phase of operation. Use the version for this airplane and recover deliberately after an interruption."],
+  ["Checklist", "A sequence of actions or checks for a flight phase. Use the version for this airplane. After an interruption, resume a normal checklist at a verified step. If you’ve lost your place, recheck that section from the start.", "PHAK Ch 9 · AC 120-71B § 5.2.3"],
   ["Flat spot|tire flat spot|tyre flat spot|flat spotted tire", "One area of tire tread worn flatter than the rest. A locked wheel can rub the same patch along the pavement. That patch may be hidden underneath a parked airplane.", "AFH Ch 2 · AC 43.13-1B Ch 9"],
 ]);
 
@@ -56,36 +54,49 @@ group("gl3/atmo", "PHAK Ch 4, 11", [
   ["Air density|density|density of air", "How much air mass occupies a given volume. Heat a parcel of air at constant pressure and it expands. Each cubic foot then contains less mass, which affects both lift and engine performance."],
 ]);
 
-group("gl3/forces", "PHAK Ch 4–5", [
-  ["Aerodynamics", "How moving air and an object affect each other. Pressure and friction over the airplane produce forces and turning moments."],
-  ["Mass", "A measure of inertia. Weight is the force of gravity acting on that mass."],
-  ["Force|Force (F)", "A push or pull with magnitude and direction. An unbalanced force changes velocity, even in a level constant-speed turn."],
-  ["Speed", "Distance covered per unit time. Speed alone leaves out direction."],
+group("gl3/newton", "PHAK Ch 4–5", [
+  ["Mass", "A measure of how much an object resists a change in velocity. With the same net force, twice the mass gets half the acceleration. Weight is gravity’s pull on that mass."],
   ["Velocity", "Speed with a direction. Turning at the same airspeed still changes velocity."],
   ["Acceleration", "How quickly velocity changes. Speeding up, slowing down and turning are all accelerations."],
+]);
+
+group("gl3/climb", "PHAK Ch 5, 11", [
+  ["Excess thrust", "Thrust available beyond what it takes to balance drag. The greatest excess thrust gives the steepest steady climb through still air."],
+  ["Excess power", "Power left for climbing after you meet the power needed to fly level at that speed. The greatest excess power gives the best steady rate of climb."],
+  ["Power", "Work done per unit of time. Lifting the same weight through the same height in half the time takes twice as much power for the climb.", "PHAK Ch 4–5"],
+  ["Work|mechanical work", "Force times the distance moved in the direction of that force. Lifting the same weight twice as high takes twice as much work.", "PHAK Ch 4–5"],
+]);
+
+group("gl3/forces", "PHAK Ch 4–5", [
+  ["Aerodynamics", "How moving air and an object affect each other. Pressure and friction over the airplane produce forces and turning moments."],
+  ["Force|Force (F)", "A push or pull with magnitude and direction. An unbalanced force changes velocity, even in a level constant-speed turn."],
+  ["Speed", "Distance covered per unit time. Speed alone leaves out direction."],
   ["Equilibrium", "Zero net force and zero net turning moment. Straight, steady flight can be in equilibrium at a nonzero speed."],
   ["Flight path", "The actual path through space. The airplane’s nose can point above that path in a descent."],
-  ["Thrust line", "The line along which the engine’s thrust acts. An offset from the center of gravity creates a pitching moment with a power change."],
-  ["Work|mechanical work", "Force times displacement along the force. Lifting the same weight twice as high takes twice as much work."],
-  ["Power", "The rate of doing work. Gaining the same height in less time requires more excess power at the same weight."],
+  ["Thrust line", "The line along which the engine’s thrust acts. If it passes above or below the center of gravity, a power change can pitch the nose. A sideways offset can produce yaw."],
+]);
+
+group("fl2/att", "AFH Ch 3", [
+  ["Attitude", "The airplane’s orientation relative to a reference such as the horizon. A nose-high attitude alone cannot tell you whether it is climbing.", "AFH Ch 3 · PHAK Ch 3, 5"],
 ]);
 
 group("gl1/axes", "PHAK Ch 3, 5", [
   ["Axes of an aircraft|aircraft axes", "Imaginary lines through the center of gravity. Roll is about the nose-to-tail axis, pitch about the wingtip-to-wingtip axis and yaw about the vertical axis."],
-  ["Attitude", "The airplane’s orientation relative to a reference such as the horizon. A nose-high attitude alone cannot tell you whether it is climbing."],
 ]);
 
 group("gl3/lift", "PHAK Ch 4–5", [
-  ["Coefficient of lift|CL|C L", "A dimensionless measure of lift for a given shape, flow and angle of attack. Multiply it by dynamic pressure and reference wing area to get lift."],
+  ["Coefficient of lift|CL|C L|lift coefficient", "A number that describes how well a wing makes lift at a given angle of attack, shape and flow condition. Multiply it by dynamic pressure and wing area to get lift."],
   ["Wing area", "The reference area seen in plan view, typically including the portion projected through the fuselage. Lift depends on this area as well as speed, density and lift coefficient."],
   ["Magnus effect", "A spinning body in moving air changes the flow around it, producing a force across the flow. A curving ball illustrates circulation."],
 ]);
 
 group("gl3/plan", "PHAK Ch 3, 5", [
   ["Planform|wing planform", "The wing outline seen from above. Taper, sweep and aspect ratio affect drag and how a stall develops."],
-  ["Aspect ratio", "Span squared divided by wing area. At a given lift coefficient a longer, slimmer wing generally has less induced drag."],
+  ["Aspect ratio", "Wingspan squared divided by wing area. For a rectangular wing, divide span by chord. With the same wing area, speed and lift, a longer, slimmer wing generally produces less induced drag."],
   ["Wing twist|washout", "A change in local wing incidence along the span. Washout gives the tip less incidence to help the root stall first."],
   ["Anhedral|negative dihedral", "A wing slopes down from root to tip. This can reduce an otherwise strong tendency to roll in response to sideslip."],
+  ["Wing root", "The inner end of a wing, where it meets the fuselage or center section. If a stall starts here, airflow near the ailerons may stay attached a little longer.", "PHAK Ch 3"],
+  ["Wing span|wingspan", "The straight-line distance from one wingtip to the other.", "PHAK Ch 3"],
 ]);
 
 group("gl3/drag", "PHAK Ch 5, 11", [
@@ -98,24 +109,27 @@ group("gl3/left", "PHAK Ch 5", [
   ["Left-turning tendencies|left turning tendency|left turning forces|why the nose goes left", "In a typical 172, propeller effects can roll or yaw the airplane left, especially with high power and low speed. Torque acts mainly in roll. Spiraling slipstream and P-factor can yaw the nose. The effect of gyroscopic precession depends on how the propeller axis turns."],
   ["Torque|torque reaction", "A turning moment. As the engine turns the propeller, an opposing reaction tends to roll the airframe the other way."],
   ["Asymmetric thrust|unequal thrust", "Thrust acting more on one side creates a yawing moment. A propeller at high angle of attack can load one blade more heavily. Unequal power in a twin is another cause."],
-  ["P-factor|asymmetric propeller loading", "At positive angle of attack, the descending blade often takes a larger bite. With a clockwise propeller as seen from the cockpit, the thrust shifts right and the nose tends left."],
+  ["P-factor|asymmetric propeller loading", "When the propeller shaft points above the flight path through the air, the descending blade can make more thrust. In a typical 172 that blade is on the right, so the nose tends left."],
   ["Spiraling slipstream|corkscrew effect", "Air behind the rotating propeller wraps around the fuselage. In a typical trainer it pushes on the left of the fin, yawing the nose left."],
   ["Gyroscopic precession|gyroscopic action", "A spinning rotor responds to a turning moment roughly a quarter-turn farther around in the direction of rotation. A pitch change can produce propeller-induced yaw."],
 ]);
 
 group("gl3/vortex", "PHAK Ch 5, AIM 7-4", [
-  ["Vortex strength|wake strength|strongest wake|heavy clean slow", "Strength of the rolling wake left by a lifting wing. For the same airplane, expect the strongest vortices when it is heavy, clean and slow."],
+  ["Vortex strength|wake strength|strongest wake|heavy clean slow", "For the same airplane, expect the strongest wake when it’s heavy, clean and slow. Supporting more weight at low speed strengthens the vortices. Turbulence from extended flaps and gear helps break them up.", "AIM 7-4-3"],
   ["Wingtip vortices|wake vortices", "Paired rotating air masses trailing a lifting wing. They tend to sink, drift with the wind and can roll a following airplane."],
 ]);
 
 group("gl3/ge", "PHAK Ch 5", [
-  ["Ground effect", "A nearby surface alters downwash and reduces induced drag. The airplane can float in the flare or lift off before it can climb away."],
+  ["Ground effect", "Close to the surface, the wing produces less downwash and less induced drag for the same lift. The airplane can float in the flare or lift off before it can climb away."],
+]);
+
+group("gl2/catlim", "PHAK Ch 5", [
+  ["Limit load factor", "A structural load limit expressed in g. Check both positive and negative limits in the flight manual. Extending the flaps can reduce the permitted load."],
+  ["Ultimate load factor|Ulitimate load factor", "A design value found by multiplying the limit load factor by a safety factor, commonly 1.5. That margin belongs to the structure. Fly within the published limit."],
 ]);
 
 group("gl3/load", "PHAK Ch 5", [
-  ["Limit load factor", "Maximum expected service load expressed in multiples of weight under the specified conditions. The flight manual and configuration determine the applicable limit."],
-  ["Ultimate load factor|Ulitimate load factor", "A structural design value based on limit load times a safety factor, commonly 1.5. The design margin gives no extra operating allowance."],
-  ["Steep turn|steep turns", "A turn at substantial bank. In a coordinated level turn, 60° of bank doubles the load factor and raises stall speed by about 41 percent."],
+  ["Steep turn|steep turns", "A turn at substantial bank. At 60° of bank in a steady, coordinated level turn, the load doubles and stall speed rises about 41% at the same weight and configuration. Unload the wing and the numbers change."],
 ]);
 
 group("gl3/stab", "PHAK Ch 5", [
@@ -123,12 +137,10 @@ group("gl3/stab", "PHAK Ch 5", [
   ["Positive static stability", "The initial tendency after a disturbance is back toward the old equilibrium. Later oscillations might still grow."],
   ["Neutral static stability", "After displacement there is no initial restoring or diverging tendency. The airplane tends to remain at the new condition."],
   ["Negative static stability", "The first tendency is farther from the original equilibrium. A small disturbance can demand a prompt correction."],
-  ["Positive dynamic stability", "After a disturbance successive oscillations get smaller. Watch the envelope over time."],
+  ["Positive dynamic stability", "The motion dies away after a disturbance. Watch the peaks of a pitch oscillation. Each one gets smaller."],
   ["Neutral dynamic stability", "Successive oscillations remain about the same size. There is no net damping."],
-  ["Negative dynamic stability", "Oscillations grow over time. A first movement toward equilibrium alone would miss this."],
-  ["Phugoid|phugoid oscillations", "A slow exchange of height and airspeed at nearly constant angle of attack. Watch for repeated climbs and descents about the trimmed condition."],
-  ["Controllability", "How effectively the pilot can change or maintain attitude and flight path using the controls. A very forward center of gravity can leave too little elevator authority in the flare."],
-  ["Maneuverability", "How readily the airplane changes attitude or flight path, influenced by inertia, stability and control authority."],
+  ["Negative dynamic stability", "The motion grows after a disturbance. Even if the nose initially pitches back toward trim, each swing may be larger than the last."],
+  ["Phugoid|phugoid oscillations", "A slow exchange of airspeed and height. The airplane climbs and slows, then descends and speeds up. The angle of attack changes very little."],
 ]);
 
 // Expanded names in textbooks and on charts. Ambiguous codes stay separate.
@@ -154,6 +166,7 @@ export const alternateNames = [
   "Taxiing|taxi|ground taxi",
   "Airworthy|airworthiness",
   "Ceiling|reported ceiling|cloud ceiling|weather ceiling",
+  "Vertical visibility|VV|indefinite ceiling|METAR VV",
   "AGL|above ground level|above ground",
   "ATC|air traffic control", "LLWS|low level wind shear",
   "V-speeds|v speed|reference speeds", "CH|compass heading",
@@ -210,7 +223,7 @@ export const alternateNames = [
   "Minimum fuel|minimum fuel advisory|minimum fuel call",
   "Workload management|task management",
   "Task saturation|work overload|task saturated",
-  "Situational awareness|SA",
+  "Situational awareness|situational awareness (SA)",
   "Sterile flight deck|sterile cockpit",
   "SAFETY briefing|passenger briefing|SAFETY passenger briefing",
   "Get-there-itis|get there itis|destination fixation",
@@ -312,9 +325,9 @@ export const alternateNames = [
   "Ditching|Emergency water landing",
   "Airframe parachute|Whole-airplane parachute|Ballistic recovery parachute|CAPS|Cirrus Airframe Parachute System",
   "Emergency Autoland|Emergency automatic landing",
-  "Turnback|Turn back|Impossible turn|Engine failure after takeoff|EFATO",
+  "Turnback|Turn back|Impossible turn|turn back to the runway",
   "Accelerated stall|Accelerated stalls",
-  "Minimum safe altitude|MSA|minimum altitude|how low can I fly|congested area|open water|500 foot rule|sparsely populated areas",
+  "Minimum safe altitude|MSA|minimum safe altitudes|how low can I fly|congested area|open water|500 foot rule|sparsely populated areas",
   "ATOMATOFLAMES|a tomato flames|atomato flames|day vfr equipment",
   "Night VFR equipment|night flight equipment|FLAPS mnemonic|night VFR instruments",
   "VFR fuel reserve|fuel reserve|fuel minimums|minimum fuel requirements",
@@ -356,8 +369,10 @@ export const alternateNames = [
   "Class E airspace|class E|echo airspace",
   "Convective outlook|SPC outlook|convective outlooks|thunderstorm outlook|MRGL|SLGT|ENH|MDT",
   "TSRA|thunderstorm with rain",
+  "Clear ice|glaze ice|glaze",
+  "Lenticular cloud|lenticularis|standing lenticular cloud",
   "Flight category|Weather flight categories|flight category colors|flight categories|airport color|VFR MVFR IFR LIFR",
-  "dBZ|radar reflectivity",
+  "dBZ|radar dBZ|reflectivity in dBZ",
   "WARP|Weather and radar processor|weather and radar processor",
   "Radar shadow|radar attenuation|attenuation",
   "Surface analysis chart|surface analysis",
@@ -405,6 +420,8 @@ export const alternateNames = [
   "ISA|International standard atmosphere|International standard atmosphere (IAS)",
   "FAA|Federal Aviation Administration", "AIM|Aeronautical Information Manual",
   "Air data computer|ADC", "ADM|Aeronautical decision-making", "AFM|Airplane Flight Manual",
+  "Mode S|Mode S transponder|Mode S address|ICAO 24-bit address|24-bit aircraft address",
+  "1090ES|1090 ES|Extended Squitter|1090 MHz Extended Squitter",
   "ATCRBS|Air traffic control radar beacon system|ATC radar beacon system",
   "ALS|approach lighting system|approach light systems", "RNAV|area navigation",
   "AHRS|Attitude and heading reference system", "ASOS|Automated surface observing system",
@@ -412,25 +429,25 @@ export const alternateNames = [
   "ADF|Automatic direction finder", "ATIS|Automatic terminal information service|Automated terminal information service",
   "AME|aviation medical examiner", "METAR|Aviation routine weather report|Surface aviation weather observations",
   "Basic empty weight|Basic empty weight (GAMA)", "Center of gravity|centre of gravity|Center of gravity (CG)",
-  "CFI|Certificated flight instructor|certified flight instructor", "CRM|crew resource management",
+  "CFI|Certificated flight instructor|certified flight instructor", "CRM|crew resource management (CRM)",
   "IAS|Indicated airspeed", "CAS|calibrated airspeed", "TAS|true airspeed", "GS|groundspeed|ground speed",
   "MH|Magnetic heading", "MC|magnetic course", "CC|compass course", "TH|true heading",
-  "Datum|reference datum|Datum (Reference Datum)", "DME|Distance measuring equipment", "EGT|Exhaust gas temperature",
+  "Datum|reference datum|Datum (Reference Datum)", "DME|Distance measuring equipment", "EGT|exhaust gas temperature (EGT)",
   "Foreign object damage|FOD", "Glideslope|Glideslope (GS)|glide slope",
   "GPS|global positioning system", "Horizontal situation indicator|HSI", "IVSI|instantaneous vertical speed indicator",
   "IFR|instrument flight rules", "ILS|instrument landing system", "IMC|instrument meteorological conditions",
   "ICAO|International Civil Aviation Organization", "Maneuvering speed|maneuvering speed (VA)",
-  "MOA|military operations area|military operation areas", "MTR|military training route",
+  "MOA|military operations area|military operation areas", "MTR|military training route (MTR)",
   "MEL|minimum equipment list", "Moment index|moment index (or index)", "MFD|multi-function display",
   "NSA|National security area", "NTSB|National Transportation Safety Board", "NDB|Nondirectional radio beacon",
   "NOTAM|Notice to Airmen|notices to airmen|notice to air missions", "OAT|outside air temperature",
-  "Payload|payload (GAMA)", "Pilot in command|PIC", "PIREP|pilot report", "PAPI|precision approach path indicator",
+  "Payload|payload (GAMA)", "Pilot in command|pilot in command (PIC)", "PIREP|pilot report", "PAPI|precision approach path indicator",
   "PFD|primary flight display", "RMI|radio magnetic indicator", "RAIM|receiver autonomous integrity monitoring",
-  "REIL|Runway end identifier lights", "RVR|runway visual range", "SRM|Single-pilot resource management",
-  "TFR|temporary flight restriction", "TAF|terminal aerodrome forecast|terminal area forecast",
+  "REIL|Runway end identifier lights", "RVR|runway visual range", "SRM|single-pilot resource management (SRM)",
+  "TFR|temporary flight restriction (TFR)", "TAF|terminal aerodrome forecast|terminal area forecast",
   "SFRA|special flight rules area|special flight rules areas", "UAS|unmanned aircraft system|drone|drones",
   "Local Airport Advisory|LAA",
-  "TRSA|terminal radar service area|terminal radar service area (TRSA)|terminal radar service areas (TRSA)|terminal radar service areas (TRSAs)", "Thrust|thrust (aerodynamic force)", "Vertical speed indicator|VSI",
+  "TRSA|terminal radar service area|terminal radar service area (TRSA)|terminal radar service areas (TRSA)|terminal radar service areas (TRSAs)", "Thrust|thrust (aerodynamic force)", "Vertical speed indicator|vertical speed indicator (VSI)",
   "VOR|very high frequency omnidirectional range|very high frequency omni-directional radio range|Very high frequency (VHF) omnidirectional range (VOR)|very high frequency (VHF) omni-directional radio range (VOR)",
   "VASI|visual approach slope indicator", "VFR|visual flight rules",
   "VMC (weather)|visual meteorological conditions|visual meteorological conditions (VMC)",
@@ -458,17 +475,20 @@ group("gl2/primary", "PHAK Ch 6", [
   ["Flight controls|airplane controls|flight control system", "The controls and connections a pilot uses to change the airplane’s motion or configuration. Trace a turn from the yoke through the cables to the ailerons, then look at how the wings respond."],
   ["Coupled ailerons and rudder|coupled ailerons", "A linkage adds rudder automatically as the ailerons move to help oppose adverse yaw. Check what the airplane actually does before adding rudder."],
   ["Ruddervator", "A movable surface on a V-tail. The two surfaces mix pitch and yaw commands."],
-  ["Control pressures", "Forces you apply to the controls. Hold the desired attitude with pressure, then trim away the sustained effort."],
 ]);
 
 group("gl2/secondary", "PHAK Ch 6", [
   ["Trim", "An adjustment that relieves steady control pressure for a chosen flight condition. Recheck it after changes in speed, power or configuration."],
-  ["Ground-adjustable trim tab", "A small tab set on the ground to reduce persistent control force in flight. Adjustment belongs in the appropriate maintenance process."],
-  ["Leading-edge devices", "Slats, slots, cuffs or flaps at the front of the wing alter airflow and low-speed behavior. Electrical or hydraulic power is only needed by some designs."],
-  ["Leading-edge flap", "A movable nose section changes the shape of the front of the wing to increase lift at low speeds."],
-  ["Leading-edge cuff|leading edge cuffs", "A fixed extension that reshapes the wing’s leading edge, often outboard to keep airflow attached near the ailerons longer."],
   ["Configuration|flight configurations", "The airplane’s setup, such as flap position and landing gear position. A change can affect trim, drag, stall speed and limitations."],
   ["Clean configuration", "Usually flaps and other high-lift devices retracted and retractable gear up. Verify exactly what the chart assumes."],
+  ["Control pressures", "Forces you apply to the controls. Hold the desired attitude with pressure, then trim away the sustained effort."],
+]);
+
+group("gl2/secctl", "PHAK Ch 6", [
+  ["Ground-adjustable trim tab", "A small tab set on the ground to reduce a steady push or pull on a flight control. Have maintenance check the rigging and adjustment if the airplane consistently pulls to one side."],
+  ["Leading-edge devices", "Slots, slats, flaps and cuffs change the airflow at the front of the wing. Some delay flow separation so the wing can reach a higher angle of attack before it stalls."],
+  ["Leading-edge flap", "A movable nose section changes the shape of the front of the wing to increase lift at low speeds."],
+  ["Leading-edge cuff|leading edge cuffs", "A fixed extension that reshapes the wing’s leading edge, often outboard to keep airflow attached near the ailerons longer."],
 ]);
 
 group("gl2/prop", "PHAK Ch 7", [
@@ -484,7 +504,7 @@ group("gl2/ignition", "PHAK Ch 7", [
 
 group("gl2/induct", "PHAK Ch 7", [
   ["Induction icing", "Ice interferes with air entering the engine. Inlet impact ice and carburetor throat ice can both cause power loss, with different remedies by installation."],
-  ["Sea level engine", "An engine whose rated takeoff power is specified at sea level and normally falls as altitude increases."],
+  ["Sea level engine", "A piston engine that can produce its rated takeoff power only at sea level. In thinner air at altitude, less power is available.", "14 CFR 1.1 · PHAK Ch 7"],
 ]);
 
 group("gl2/elec", "PHAK Ch 7", [
@@ -516,7 +536,7 @@ group("gl2/other", "PHAK Ch 7", [
   ["Specific fuel consumption|special fuel consumption", "Fuel flow per unit of output, such as fuel burned each hour per shaft horsepower or per pound of thrust. Compare like engines at like conditions."],
 ]);
 
-group("", "PHAK Ch 5, 7", [
+group("gl3/drag", "PHAK Ch 5, 7", [
   ["Mach number|Mach", "True airspeed divided by the local speed of sound. A change in temperature changes the speed of sound."],
   ["Mach meter|Machmeter", "Shows speed as a fraction or multiple of the local speed of sound. Mach 0.8 is eight tenths of that speed."],
   ["Shock wave|shock waves", "A very thin region across which supersonic flow is compressed abruptly. It can increase drag and cause flow separation on a wing."],
@@ -525,6 +545,9 @@ group("", "PHAK Ch 5, 7", [
   ["Transonic flow|transonic", "Some flow is subsonic and some supersonic. A wing can have local supersonic flow before the airplane reaches Mach 1."],
   ["Supersonic flow|supersonic", "Air moving faster than the local speed of sound."],
   ["Hypersonic flight|hypersonic", "Very high supersonic flight, conventionally Mach 5 and above. Heating becomes a major design concern."],
+]);
+
+group("gl2/other", "PHAK Ch 7", [
   ["Variable inlet guide vane|VIGV", "An adjustable vane directs air into a compressor at a suitable angle as speed and operating conditions change."],
 ]);
 
@@ -535,7 +558,7 @@ group("gl13/asi", "PHAK Ch 8, 11", [
   ["Pitot-static head", "A probe with separate openings for total and static pressure. Other installations have a pitot tube and separate fuselage static ports."],
   ["Static pressure", "The surrounding air pressure, sampled where local flow disturbs it as little as possible. Several instruments can share one static source."],
   ["Position error|installation error", "Pressure sampling errors caused by local airflow around a port or probe. They vary with angle of attack, speed and configuration."],
-  ["Calibrated", "Compared with a known reference so the error can be established. Calibration may produce a correction table rather than a perfectly accurate reading."],
+  ["Calibrated", "Compared with a known reference to measure the error. A compass correction card shows the remaining error on different headings."],
 ]);
 
 group("gl13/block", "PHAK Ch 8", [
@@ -567,7 +590,7 @@ group("gl13/turn", "PHAK Ch 8", [
 group("gl13/gyro", "PHAK Ch 8", [
   ["Gimbal ring|gimbal", "A pivoted support that lets a spinning gyro retain its orientation as its case tilts."],
   ["Double gimbal", "Two pivoted rings on different axes allow motion in two planes around a gyro."],
-  ["Rigidity|rigidity in space", "A spinning gyro tends to keep its axis pointing in the same direction unless a turning moment acts on it."],
+  ["Rigidity|gyro rigidity", "A spinning gyro tends to keep its axis pointing in the same direction unless a turning moment acts on it."],
   ["Uncaging", "Releasing a mechanism that locked or aligned a gyro. Confirm the instrument has settled and is usable."],
   ["Accelerometer", "Measures specific force along an axis. Inertial systems combine several sensors to estimate motion and attitude."],
 ]);
@@ -583,9 +606,17 @@ group("gl13/compass", "PHAK Ch 8", [
   ["Oscillation error|compass oscillation", "The float compass swings back and forth about the heading. In straight, level flight at constant speed, use the middle of the small swings when checking a free gyro."],
   ["Acceleration error", "On east or west headings in the Northern Hemisphere a conventional magnetic compass can indicate a turn north while speeding up. The effect reverses in the Southern Hemisphere."],
   ["Deceleration error", "Slowing on an east or west heading in the Northern Hemisphere makes a conventional compass tend to show a turn south. The effect reverses south of the magnetic equator."],
-  ["Slaved compass|remote indicating compass", "Uses a remote magnetic sensor to correct a stabilized heading display. A magnetic disturbance can still affect it."],
   ["Synchro", "An electrical transmitter and receiver can reproduce the angular position of a shaft at a remote indicator, as in older heading systems."],
   ["Azimuth card", "A circular scale of directions, usually 0–360°. Check whether the card is fixed, manually rotated or synchronized with heading."],
+]);
+
+group("gl5/calc", "PHAK Ch 10", [
+  ["Maximum ramp weight|maximum taxi weight", "The highest weight permitted for ground maneuvering. Subtract only the fuel you’ll actually burn before takeoff, then check the takeoff limit."],
+  ["Maximum landing weight|MLW", "The highest weight approved for a normal landing. Check the expected arrival weight and how heavy you’d be if you had to return soon after takeoff."],
+]);
+
+group("gl5/shift", "PHAK Ch 10", [
+  ["Maximum zero fuel weight|MZFW|maximum zero fuel weight (GAMA)", "The limit, when published, on loaded weight minus usable fuel. Burn 30 lb of fuel and both numbers drop by 30 lb. Your zero fuel weight stays the same."],
 ]);
 
 group("gl5/terms", "PHAK Ch 10", [
@@ -594,9 +625,6 @@ group("gl5/terms", "PHAK Ch 10", [
   ["Standard empty weight|Standard empty weight (GAMA)", "Standard airframe, engines and equipment with specified operating fluids, full oil and unusable fuel. Add installed optional equipment to obtain basic empty weight under this convention."],
   ["Licensed empty weight", "An older empty-weight convention often including only undrainable oil. Read the specific equipment list before adding oil or you may omit it or count it twice."],
   ["Maximum weight", "The highest approved weight for the stated operation. The ramp, takeoff and landing limits can differ."],
-  ["Maximum ramp weight|maximum taxi weight", "Highest permitted loaded weight for ground maneuvering. Fuel burned before takeoff can account for a difference from the takeoff limit."],
-  ["Maximum landing weight|MLW", "Greatest approved weight for normal landing. Check the expected arrival weight and any prompt-return case."],
-  ["Maximum zero fuel weight|MZFW|maximum zero fuel weight (GAMA)", "Where specified, the limit on loaded weight excluding usable fuel. Burning usable fuel cannot cure an excess here."],
   ["Fuel load", "Fuel carried for the flight. For loading, add only fuel that the empty-weight record has not already counted."],
   ["Standard weights", "Planning values for converting volume or item counts to weight. Match the type and units. Six pounds per U.S. gallon is a common training value for avgas."],
   ["Delta|Δ", "In a calculation, Δ means a change. For example Δweight is final weight minus initial weight. In radio spelling Delta represents D."],
@@ -612,12 +640,24 @@ group("gl5/tochart", "PHAK Ch 11", [
   ["Takeoff distance", "Distance from starting the takeoff to reaching the height specified by the chart, often 50 feet in a trainer. Ground roll stops at liftoff."],
 ]);
 
-group("wx4/eff", "PHAK Ch 11", [
-  ["Service ceiling", "For a typical single-engine trainer, density altitude at which the maximum climb rate has fallen to 100 feet per minute under specified conditions. Check the chart’s assumptions."],
+// The performance chart gives the distance required. The airport publishes
+// the distances available for each operation and direction.
+group("gl5/perf", "AIM 4-3-6", [
+  ["Declared distances|declared runway distances|runway distances available", "How much distance counts for each operation in each runway direction. Match the distance you need to the published distance available in the Chart Supplement. Check current NOTAMs. The pavement may be longer."],
+  ["Takeoff run available|TORA", "Runway length available for the ground part of takeoff. Check the published figure for your direction. A clearway adds no room for the wheels to roll."],
+  ["Takeoff distance available|TODA", "Distance available for takeoff, including the airborne part. It can include a clearway. Count that benefit only if the airplane’s approved data and operating rules allow it."],
+  ["Accelerate-stop distance available|ASDA", "Distance available to accelerate and then stop after rejecting a takeoff. A designated stopway can count here. Use the published distance for that runway end."],
+]);
+
+group("gl5/tochart", "AIM 4-3-6 · FAA Pilot/Controller Glossary", [
+  ["Clearway", "An area beyond the takeoff runway with limits on terrain and obstacle height. It can add to published takeoff distance available for eligible airplanes. It adds no runway for the ground roll."],
+  ["Stopway", "An area beyond the takeoff runway prepared for stopping in a rejected takeoff. It can count toward the published accelerate-stop distance available. Leave it out of normal takeoff and landing rolls."],
 ]);
 
 group("gl5/runway", "PHAK Ch 11, AFH Ch 9", [
   ["Hydroplaning", "Water reduces effective tire contact with pavement, weakening braking and directional control. A damp-looking runway can be misleading."],
+  ["Viscous hydroplaning", "On a very smooth surface, a thin film of water can keep the tire from gripping. Watch for rubber deposits near touchdown. This loss of traction can occur well below dynamic hydroplaning speed.", "AFH Ch 9"],
+  ["Reverted rubber hydroplaning|steam hydroplaning", "A prolonged locked-wheel skid heats the rubber. On a wet runway the softened rubber can trap steam under the tire, keeping it from gripping even at low speed.", "AFH Ch 9"],
   ["Dynamic hydroplaning", "At speed a wedge of water supports the tire clear of the pavement. Tire pressure and water depth matter. A calculated speed is no promise of traction."],
 ]);
 
@@ -625,8 +665,11 @@ group("", "14 CFR § 1.2, Part 25 §§ 25.107–25.113", [
   ["VEF|engine failure speed", "Speed at which certification calculations assume failure of the critical engine. Time to recognize the failure and begin rejecting the takeoff is also considered."],
   ["V1|takeoff decision speed", "For applicable aircraft, the latest speed to begin the first stop action within the accelerate-stop distance, also tied to the minimum speed for continuing after the assumed engine failure. Use aircraft-specific data."],
   ["V2|takeoff safety speed", "An engine-out takeoff climb speed for aircraft certified with this requirement. A single-engine trainer’s best-angle and best-rate speeds serve different purposes."],
-  ["Accelerate-go distance", "The distance to accelerate, experience the assumed engine failure, continue and reach the specified height and speed. Applies where aircraft performance data provide it."],
-  ["Accelerate-stop distance", "The distance to accelerate and reject the takeoff to a full stop under specified assumptions. Compare with available accelerate-stop distance when applicable."],
+]);
+
+group("gl5/tochart", "PHAK Ch 11 · 14 CFR 25.109–25.113", [
+  ["Accelerate-go distance", "Distance required to accelerate, lose the critical engine at the assumed speed and continue to the specified height and speed. It applies where the airplane’s data provide for that case."],
+  ["Accelerate-stop distance", "Distance required to accelerate and then reject the takeoff to a full stop under specified assumptions. Where applicable, compare it with the published accelerate-stop distance available."],
 ]);
 
 group("gl7/press", "PHAK Ch 12", [
@@ -648,8 +691,8 @@ group("gl7/circ", "PHAK Ch 12, Aviation Weather Handbook", [
 ]);
 
 group("gl7/press", "AWH 25", [
-  ["Wind barb|wind staff|wind pennant", "Read from the circle toward the source of the wind. On a surface analysis, a flag counts 50 kt, a full stroke 10 and a half stroke 5. Direction is true."],
-  ["Station plot|station model|station circle", "Symbols and numbers around a weather station’s location summarize an observation. The chart legend identifies each position. In the upper right, one product shows pressure and another shows ceiling."],
+  ["Wind barb|wind staff|wind pennant", "On a surface chart, follow the shaft from the station circle toward the direction the wind comes from, relative to true north. Count 50 kt per flag, 10 per full stroke and 5 per half stroke. One full and one half give 15 kt."],
+  ["Station plot|station model|station circle", "A weather observation arranged around a station symbol. Check the legend first. The upper right may give sea-level pressure on a surface analysis or a cloud ceiling on an aviation plot."],
   ["Pressure tendency|pressure trend", "How pressure changes at one point over time. On a general land station plot the signed number shows change in tenths of a millibar over the last three hours. The line shows the pattern."],
 ]);
 
@@ -694,7 +737,7 @@ group("gl7/cloud", "AWH App A", [
 ]);
 
 group("gl7/fog", "PHAK Ch 12", [
-  ["Fog", "Tiny suspended droplets or ice crystals obscure the view near the ground. An airport obscured from a shallow angle can still look clear from overhead."],
+  ["Fog|FG|METAR FG", "Water droplets or ice crystals obscure the view near the ground. In a U.S. METAR, FG alone means fog has reduced visibility below 5/8 statute mile. A shallow layer can still look clear from above.", "AWH 18, 24"],
   ["Advection fog", "Moist air moves over a colder surface and cools to saturation. It can arrive with wind and persist after sunrise."],
 ]);
 
@@ -719,12 +762,15 @@ group("gl7/mass", "AWH 11", [
 ]);
 
 group("gl7/front", "PHAK Ch 12", [
-  ["Cold front", "Advancing colder air replaces warmer air near the surface. Check for a wind shift, turbulence and potentially concentrated convection along or ahead of the boundary."],
+  ["Cold front", "Advancing colder air replaces warmer air near the surface. Expect a wind shift. As the front lifts moist, unstable air, showers or thunderstorms can form along or ahead of it."],
   ["Warm front", "Advancing warmer air ascends over retreating colder air. A broad region of lowering clouds, precipitation and poor visibility can arrive before the surface front."],
 ]);
 
 group("gl7/precip", "PHAK Ch 12, Aviation Weather Handbook", [
-  ["Rain", "Liquid drops falling from a cloud. Rain can reduce visibility both in the air ahead and on the windshield. Drops that are still liquid below freezing can turn to ice on contact."],
+  ["Rain|RA|METAR RA", "Liquid drops falling from a cloud. In a METAR, RA means rain, −RA light rain and +RA heavy rain. Water on the windshield can hide the runway even before visibility ahead gets very low.", "AWH 14, 24"],
+  ["Snow|SN|METAR SN", "Ice crystals falling singly or in flakes. In a METAR, SN means snow. Visibility can change quickly as a band of snow crosses the airport.", "AWH 14, 24"],
+  ["Haze|HZ|METAR HZ", "Tiny dry particles scatter light and wash out contrast. A METAR may show HZ. Looking toward a low sun, you can lose sight of a ridge long before you reach it.", "AWH 18, 24"],
+  ["Rain showers|SHRA|METAR SHRA", "Rain falling from convective clouds. Look for SHRA in a METAR. Even a small shower can cause abrupt changes in visibility.", "AWH 14, 24"],
   ["Precipitation", "Water in liquid or solid form falling from clouds. If it evaporates before reaching the surface it can still cool the air and drive downdrafts."],
   ["Drizzle|DZ", "Closely spaced tiny falling drops, typically under 0.02 inch across. Often falls from low stratus. Visibility can be surprisingly poor."],
   ["Freezing drizzle|FZDZ", "Small supercooled liquid drops of drizzle freeze on impact. They can form entirely within a subfreezing cloud.", "AWH 20, 24"],
@@ -732,18 +778,19 @@ group("gl7/precip", "PHAK Ch 12, Aviation Weather Handbook", [
   ["Ice pellets|sleet|PL", "At the surface, these small pellets can indicate melted or partly melted snow has refrozen in a cold layer. There may be serious icing higher up.", "AWH 14, 20, 24"],
   ["Hail|hailstone|GR", "Lumps of ice grow in thunderstorm updrafts as supercooled drops freeze onto them. Hail can travel miles beyond the cloud.", "AWH 14, 22, 24"],
   ["Supercooled water droplets|supercooled liquid water", "Drops remain liquid below freezing. They can freeze on impact with airframe surfaces, changing the wing’s shape."],
-  ["Structural icing|airframe icing", "Ice collecting on exposed parts such as wings, tail, probes or windshield. It can raise drag, reduce lift and alter handling before much weight has accumulated."],
+  ["Prevailing visibility", "A human observer reports the greatest distance visible across at least half the horizon. The clear sectors can be separate. An automated station uses sensors. Check visibility toward your approach.", "AWH 24 · AIM 7-1"],
 ]);
 
 group("gl7/ts", "PHAK Ch 12, AWH 20, 22", [
-  ["Thunderstorm|thunderstorms|electrical storm", "A convective storm with lightning and thunder. Moisture, instability and lift support its development. Turbulence, hail and outflow can reach beyond the visible rain."],
+  ["Thunderstorm|thunderstorms|electrical storm|TS|METAR TS", "A convective storm with lightning and thunder. Moisture, instability and lift support its development. Turbulence, hail and outflow can reach beyond the visible rain."],
   ["Lightning", "A sudden electrical discharge within a cloud, between clouds or between a cloud and the ground. A flash inside a cloud can reveal thunderstorm activity even when the rain shaft is hidden."],
   ["Icing|aircraft icing|in flight icing", "Ice forming on an airplane or in one of its systems. Supercooled droplets can freeze on a wing and change its shape. Ice can also form inside a carburetor in clear air.", "PHAK Ch 7, 12 · AC 91-74B"],
-  ["Thunderstorm life cycle|stages of a thunderstorm|cumulus stage|mature stage|dissipating stage", "Updrafts build the cell, downdrafts join them as precipitation falls, and sinking air eventually dominates. Even then outflow can cross your runway."],
+  ["Thunderstorm life cycle|stages of a thunderstorm|cumulus stage|mature stage|dissipating stage", "In the cumulus stage an updraft builds the cloud. In the mature stage, precipitation and downdrafts join the updraft. In the dissipating stage downdrafts dominate. Outflow can still cross your runway."],
   ["Embedded thunderstorm|embedded cell", "A thunderstorm hidden by other cloud layers. Visual avoidance may be impossible. Stay well clear of the area."],
   ["Tornado|tornadic circulation", "A violently rotating column of air extending from the base of a convective cloud to the ground. The funnel may be hidden or incomplete."],
   ["Convective weather", "Weather driven by vertical air movement, from thermals to thunderstorms. Rapid vertical development can signal strong turbulence, lightning, hail and outflow."],
   ["St. Elmo’s fire|Saint Elmos fire", "A glow from an intense electric field near points such as propeller tips or antennas. It signals an electrically charged environment."],
+  ["Structural icing|airframe icing", "Ice on exposed surfaces such as the wings, tail or windshield. By changing the wing’s shape it can raise stall speed and add drag long before its weight becomes a concern.", "AWH 20 · PHAK Ch 12"],
 ]);
 
 group("wx3/mech", "PHAK Ch 12 · Aviation Weather Handbook", [
@@ -755,28 +802,33 @@ group("gl8/brief", "PHAK Ch 12, 13", [
 ]);
 
 group("gl8/metar", "AWH 24, AIM 7-1", [
-  ["Wind direction|reported wind direction", "The direction wind comes from. In a U.S. METAR, 27012KT means wind from 270° true at 12 knots. A tower reports wind relative to magnetic north for runway use.", "AIM 7-1 · FAA Safety Briefing Mar/Apr 2024"],
-  ["Gust|wind gust|gusts|gusting", "A brief increase in wind speed. In 27012G22KT, 12 knots is the reported average and 22 knots is the peak. The two speeds differ by 10 knots."],
+  ["Wind direction|reported wind direction|METAR wind|wind group|METAR wind direction", "The direction wind comes from. In a U.S. METAR, 27012KT means wind from 270° true at 12 knots. A tower reports wind relative to magnetic north for runway use.", "AIM 7-1 · FAA Safety Briefing Mar/Apr 2024"],
+  ["Gust|wind gust|gusts|gusting", "A brief increase in wind speed. In 27012G20KT, 12 kt is the average and 20 kt is the gust. The U.S. METAR test looks for at least 10 kt between a peak and a lull. The difference from the average can be smaller.", "AWH 24 · NOAA Aviation Weather Center, METAR"],
+  ["Calm wind|00000KT|wind calm|calm winds", "In a METAR, 00000KT reports calm at the station. The wind aloft may be quite different. Check for a change in speed or direction on climb or descent."],
   ["AUTO|automatic report|automated observation", "After the time in a METAR or SPECI, AUTO means a fully automatic observation without human intervention. COR flags a correction."],
+  ["METAR correction|COR|METAR COR|corrected METAR", "COR identifies a correction to an observation. Check the observation time. A corrected report may still describe weather from earlier in the hour."],
   ["AO1 and AO2|AO1|AO2|precipitation discriminator", "Weather station equipment. AO2 indicates a sensor that distinguishes liquid from frozen precipitation. AO1 indicates a station without it. Look after RMK."],
-  ["CLR|SKC|clear sky|clear below 12000", "In a U.S. automated METAR, CLR indicates no cloud layers detected through 12,000 ft AGL. A manual observer uses SKC for a clear sky."],
-  ["METAR remarks|RMK|RAB35|rain began|rain ended", "After RMK you may find the timing of events. RAB35 means rain began 35 minutes past the hour. RAE45 marks its end at minute 45."],
+  ["CLR|clear below 12000|clear below 12000 feet", "In a U.S. automated METAR, no cloud layer was detected through 12,000 ft above the station. Higher clouds and clouds away from the sensor may still be present."],
+  ["SKC|clear sky|sky clear|SKC vs CLR|CLR vs SKC", "A human observer reports a clear sky. In a U.S. automated METAR, CLR covers only what the sensor detected through 12,000 ft above the station."],
+  ["Mist|BR|METAR BR|fog vs mist|BR vs FG", "Tiny water droplets reduce visibility. In a U.S. METAR, 3SM BR means 3 statute miles in mist. When visibility drops below 5/8 mile because of the droplets, look for FG, fog."],
+  ["Vicinity weather|VC|VCSH|VCTS|showers in the vicinity|thunderstorms in the vicinity", "In a U.S. METAR, VC marks weather 5 to 10 statute miles from the observation point. VCSH means nearby showers and VCTS nearby thunderstorms. A dry runway can be close to severe weather."],
+  ["METAR remarks|RMK|RAB35|rain began|rain ended|RAE45", "After RMK you may find the timing of events. RAB35 means rain began 35 minutes past the hour. RAE45 marks its end at minute 45."],
   ["Variable wind direction|wind varies|VRB|190V270", "The group 190V270 after a METAR wind gives the range of directions in degrees true. VRB in place of a direction means variable."],
-  ["Prevailing visibility", "Greatest distance equaled or exceeded over at least half the horizon, with sectors added together. Visibility toward your particular approach may be lower."],
 ]);
 
 group("gl8/taf", "AWH 27, AIM 7-1", [
-  ["TAF amendment|amended forecast|TAF AMD", "AMD identifies an amended forecast. Update the plan from the newer issue and check the period it covers."],
-  ["FM group|TAF from group|FM111500", "A new set of prevailing conditions begins at a specific time in UTC. In FM111500 the day is 11 and the time is 1500Z."],
-  ["TEMPO|temporary fluctuation|temporary conditions", "In an NWS terminal forecast, each episode lasts up to an hour. Together the changes cover less than half the stated period. Check which elements change."],
-  ["PROB30|probability forecast|PROB40", "A 30% chance of the listed event during the forecast window. Other forecast formats and some older figures show PROB40 for 40%. The number describes likelihood."],
+  ["TAF amendment|amended forecast|TAF AMD|AMD", "AMD identifies an amended forecast. Update the plan from the newer issue and check the period it covers."],
+  ["FM group|TAF from group|FM111500|FM|TAF FM|from group", "A full replacement for the prevailing forecast starting at a particular minute. FM111500 means from 1500 UTC on day 11. Read the new wind, visibility, weather and clouds together."],
+  ["TEMPO|temporary fluctuation|temporary conditions", "Temporary changes to the prevailing forecast. In an NWS TAF, each episode lasts up to an hour. Together they fill less than half the window. If TEMPO changes only visibility and weather, keep the prevailing wind and clouds.", "NWSI 10-813, App B § 2.9.3"],
+  ["PROB30|probability forecast|TAF PROB30", "A 30% chance of the listed event within the forecast window. For a three-hour window you still don’t know how long it might last. Allow for it to overlap your arrival.", "NWSI 10-813, App B § 2.9.4"],
+  ["PROB40", "A 40% chance of the listed weather during this window. It appears in some older FAA figures and foreign forecasts. Today’s NWS terminal forecasts use only PROB30 for probability.", "FAA-CT-8080-2H Fig 15 · NWSI 10-813, App B § 2.9.4"],
   ["BECMG|becoming group", "Conditions are expected to change during this period. You may see this group in FAA figures or foreign forecasts. U.S. National Weather Service TAFs use FM for prevailing changes."],
   ["P6SM|visibility greater than 6 miles", "More than six statute miles of prevailing visibility in a U.S. terminal forecast. Read the cloud groups separately for the ceiling."],
 ]);
 
 group("gl8/fb", "AWH 27", [
-  ["FB winds|FD winds|winds and temperatures aloft|winds aloft coding", "Use the station row and altitude column for the flight. Read the first two digits as tens of degrees true and the next two as knots. Watch for 9900 and codes starting with 51 through 86."],
-  ["9900|light and variable|light variable winds", "Light and variable in the coded winds aloft product, below 5 kt. A blank is a separate case where the level has no forecast."],
+  ["FB winds|FD winds|winds aloft coding|decode winds aloft|winds aloft codes", "Read the wind in pairs. In 2321 the wind is from 230° true at 21 kt. Check for 9900 first. For a first pair of 51–86, subtract 50 there and add 100 kt to the second pair. So 7319 gives 230° at 119 kt.", "AWH 27.2.1"],
+  ["9900|light and variable|light variable winds", "Light and variable, under 5 kt in a winds aloft forecast. A blank is different. It can mean the forecast level is too close to the station elevation for winds to be given.", "AWH 27.2.1"],
 ]);
 
 
@@ -834,8 +886,19 @@ group("gl4/legs", "PHAK Ch 14", [
 
 group("fl8/normal", "AFH Ch 6", [
   ["Takeoff|take off|normal takeoff", "The transition from rolling on the ground to climbing away. The takeoff roll builds speed, the airplane lifts off, then the initial climb takes it clear of the runway environment."],
+  ["Rejected takeoff|aborted takeoff|abort takeoff|rejecting takeoff|takeoff abort|RTO", "Stopping the takeoff while still on the runway. Brief the reasons to stop before you roll. Poor acceleration, an abnormal engine indication or a runway conflict can call for prompt action."],
   ["Rotation|rotate|takeoff rotation", "Raising the nose to the takeoff attitude. Rotation changes pitch and angle of attack. An airplane can have its nosewheel up with both main wheels still rolling."],
   ["Liftoff|lift off", "The moment the airplane leaves the surface. Watch the main wheels. In a normal 172 takeoff, the nosewheel can leave the pavement before liftoff."],
+]);
+
+group("fl8/short", "AFH Ch 6, 9", [
+  ["Short-field takeoff|short field departure", "A takeoff with limited distance or an obstacle to clear. Use the airplane’s published configuration and speeds. Check the total distance to clear the obstacle as well as the ground roll."],
+  ["Short-field landing", "A landing where stopping room is limited. A stable approach at the published speed helps you touch down on target. Extra speed can use runway twice, first in the float and then in the roll."],
+]);
+
+group("fl8/soft", "AFH Ch 6, 9", [
+  ["Soft-field takeoff|soft field departure", "On a soft or rough surface, transfer weight from the wheels to the wings early. The airplane may lift off before it can climb away. Accelerate in ground effect to the speed the procedure calls for."],
+  ["Soft-field landing", "A landing on a surface where the wheels can sink or snag. In a tricycle airplane, aim for a gentle main-wheel touchdown with no drift. Keep the nosewheel light as you slow."],
 ]);
 
 group("fl8/stab", "AFH Ch 9", [
@@ -873,8 +936,8 @@ group("gl10/overview", "PHAK Ch 15, AIM 3-2", [
 
 
 
-group("gl10/rules", "PHAK Ch 15, AIM 4-1", [
-  ["Transponder code|squawk code", "Four digits from 0 through 7 identify a radar return. Set the assigned code carefully. The code alone grants no airspace clearance."],
+group("gl4/radar", "PHAK Ch 14, AIM 4-1", [
+  ["Transponder code|squawk code", "Four digits, each from 0 through 7, sent in a transponder reply. Many VFR airplanes share code 1200 in the U.S. Set the assigned code when given one. A code alone grants no airspace clearance."],
 ]);
 
 group("gl4/radar", "AIM 4-1, FAA Pilot/Controller Glossary", [
@@ -897,7 +960,7 @@ group("gl4/tower", "FAA Pilot/Controller Glossary, AIM 4", [
   ["Flight strips|flight progress strips", "Paper or electronic records controllers use to track and coordinate flight details, instructions and changes."],
 ]);
 
-group("gl4/incursion", "PHAK Ch 14, AIM 2-3", [
+group("ap1/prep", "PHAK Ch 14, AIM 2-3", [
   ["Airport diagram", "A plan of movement areas, taxiways, runway geometry and key features. Trace your route and hold points before moving and check closures separately."],
 ]);
 
@@ -913,7 +976,7 @@ group("ap5/rwy", "AIM 2-1", [
 ]);
 
 group("ap6/seg", "AIM 2-3, 4-3", [
-  ["Wind direction indicators|wind cone|wind tee", "A cone points downwind at the small end. Other indicators have their own conventions. Verify the traffic pattern and wind before choosing a runway."],
+  ["Wind direction indicators|wind cone|wind tee", "The wide end of a windsock and the crossbar of a freely moving wind tee face into the wind. Where both are installed, the tee may be set manually for the runway in use. Check the sock for the wind.", "AIM 4-3-4"],
 ]);
 
 group("gl14/charts", "PHAK Ch 16, FAA Chart Users’ Guide", [
@@ -926,11 +989,11 @@ group("gl14/charts", "PHAK Ch 16, FAA Chart Users’ Guide", [
 
 group("gl14/latlong", "PHAK Ch 16", [
   ["Great circle route", "The shortest path between two points on a spherical Earth follows the shorter arc of a great circle. Its true course generally changes along the way."],
+  ["True north|geographic north|TN", "The direction along a meridian toward the geographic North Pole. Measure a course from a longitude line on the chart and you start with a true course."],
+  ["Magnetic north|MN", "The north direction set by the local magnetic field. The angle between that direction and true north is variation. The compass in the airplane can have its own additional error, deviation."],
 ]);
 
 group("gl14/wind", "PHAK Ch 16", [
-  ["True north|geographic north|TN", "The direction along a meridian toward the geographic North Pole. Measure a course from a longitude line on the chart and you start with a true course."],
-  ["Magnetic north|MN", "The north direction set by the local magnetic field. The angle between that direction and true north is variation. The compass in the airplane can have its own additional error, deviation."],
   ["True course|TC", "The direction you plan to travel over the ground, measured clockwise from true north. With a crosswind, your nose may need to point to one side of that course."],
   ["Wind triangle", "A drawing that adds the airplane’s velocity through the air to the wind’s velocity over the ground. The resulting arrow gives track and groundspeed. Change the wind and the same heading takes you somewhere else."],
   ["Vector", "An arrow with direction and magnitude. Adding the wind vector to velocity through the air gives velocity over the ground. In ATC speech, a vector is an assigned heading."],
@@ -945,12 +1008,12 @@ group("gl14/plan", "PHAK Ch 16", [
   ["Alternate airport|diversion airport", "An airport selected as a possible backup. Check weather, services, runway, restrictions and fuel to reach it. IFR alternate filing rules are a separate consideration."],
 ]);
 
-group("gl14/fp", "AIM 5-3, PHAK Ch 16", [
+group("rc1/call", "AIM 4-1-9, 5-3 · PHAK Ch 16", [
   ["Position report", "A report of where and when you were at a point, with altitude and estimates or intentions as appropriate. Report the actual position and distinguish it from the next estimate."],
 ]);
 
 group("gl14/vor", "PHAK Ch 16, AIM 1-1", [
-  ["Zone of confusion|cone of confusion", "Near station passage the VOR indication becomes very sensitive and can be unreliable. Maintain a sensible heading and confirm passage before correcting."],
+  ["Zone of confusion|VOR zone of confusion", "Near station passage the VOR indication becomes very sensitive and can be unreliable. Maintain a sensible heading and confirm passage before correcting."],
   ["Standard service volume|SSV", "A published range and altitude region for expected navigation signal service. Terrain, outages and the type of facility affect usability."],
   ["Propeller/rotor modulation error", "Certain blade speeds can disturb a received VOR signal, making the needle tremble. Cross-check before acting on an erratic indication."],
   ["Magnetic bearing|MB", "Direction of a line to or from a point measured clockwise from magnetic north. Specify which way along the line."],
@@ -967,7 +1030,7 @@ group("gl14/gps", "PHAK Ch 16, AIM 1-1", [
   ["Ranging signals", "Timed signals used to estimate distance to satellites. Clock and propagation errors affect the answer."],
   ["Atmospheric propagation delay", "The atmosphere changes a navigation signal’s travel time. A tiny timing error can become a significant range error."],
   ["Differential GPS|DGPS|Differential Global Positioning System|Differential Global Positioning System (DGPS)", "Receivers at known sites estimate signal errors and send corrections to nearby users. Improvement depends on compatible, current corrections."],
-  ["Selective availability|SA", "Historical deliberate degradation of civilian GPS accuracy, switched off in 2000. Interference, receiver faults and other errors still exist."],
+  ["Selective availability|selective availability (SA)|GPS SA", "A former U.S. policy of deliberately reducing civilian GPS accuracy. It ended in 2000. Interference, receiver faults and other errors can still affect a position."],
   ["Baro-aiding", "Some GPS integrity checks can use pressure altitude as an extra input. Confirm the equipment’s installation and use the required setting."],
   ["Waypoint", "A geographic position used to define a route. Check the selected point on a chart, particularly for similar names."],
   ["User-defined waypoint|user-defined waypoints", "A point entered by the pilot. Verify coordinates, hemisphere, units, location and obstacles independently before navigating to it."],
@@ -1006,6 +1069,7 @@ group("gl13/aihi", "PHAK Ch 8", [
   ["Electronic flight display|EFD", "A screen that presents flight information from sensors and computers. A reversionary display may still depend on the failed source."],
   ["Attitude director indicator|ADI", "An attitude display with flight director commands superimposed. Distinguish the current airplane symbol from the commanded attitude."],
   ["Head-up display|HUD", "Projects flight information into the pilot’s forward view. A symbol can still distract from real hazards outside."],
+  ["Slaved compass|remote indicating compass", "Uses a remote magnetic sensor to correct a stabilized heading display. A magnetic disturbance can still affect it."],
 ]);
 
 group("gl16/auto", "PHAK Ch 2, 8", [
@@ -1014,7 +1078,7 @@ group("gl16/auto", "PHAK Ch 2, 8", [
   ["Control display unit|CDU", "A common interface used to enter or review flight-management data. A correct-looking screen does not validate a waypoint’s location."],
 ]);
 
-group("gl9/terrain", "PHAK Ch 17, FAA Pilot/Controller Glossary", [
+group("gl15/equip", "PHAK Ch 17, FAA Pilot/Controller Glossary", [
   ["Ground proximity warning system|GPWS|GWPS", "Uses information such as radio height, closure rate and aircraft configuration to warn of hazardous proximity to terrain."],
   ["Terrain awareness and warning system|TAWS", "Can compare projected flight path and position with a terrain database to give advance warning. Coverage, correct inputs and prompt response matter."],
   ["Radio or radar altimeter|radio altimeter|radar altimeter", "Times radio energy reflected by the surface beneath the airplane to measure height above it. The reading can change rapidly over uneven terrain."],
@@ -1041,8 +1105,16 @@ group("gl16/risk", "PHAK Ch 2", [
   ["Poor judgment chain|error chain", "A succession of choices that removes escape options. Stopping for fuel early can break the chain before weather and darkness join it."],
 ]);
 
+group("gl16/sa", "PHAK Ch 2, 16 · AWH 24", [
+  ["SA", "Pilots often use SA for situational awareness. In a METAR weather group, SA means sand. Older GPS books use SA for selective availability."],
+]);
+
 group("gl16/att", "PHAK Ch 2", [
   ["Attitude management", "Recognize a hazardous thought, replace it with a safer one and act on it. To counter impulsivity, take time for a deliberate check when time allows."],
+]);
+
+group("gl9/eft", "AFH Ch 18", [
+  ["Engine failure after takeoff|EFATO|power loss after takeoff|engine quits after liftoff|engine failure on climbout", "If the engine quits in the initial climb in a single, lower the nose promptly to protect airspeed. Establish the glide and choose a reachable landing site ahead or slightly to either side. As a student, avoid a low-altitude turn back."],
 ]);
 
 group("gl9/kinds", "PHAK Glossary, AFH Ch 18", [
@@ -1087,8 +1159,7 @@ group("rc1/tech", "PHAK Ch 14, 16, AIM 4-2", [
 
 group("gl7/llws", "PHAK Ch 12, AIM 7-1-24, AWH 22", [
   ["Downburst", "A downdraft that drives strong winds outward along the ground. A microburst is a compact downburst."],
-  ["Gust front|outflow boundary", "The leading edge of a thunderstorm’s spreading cool air. Wind can shift and accelerate well before rain arrives."],
-  ["Microburst|microburts", "A small, intense downdraft that spreads outward near the ground. A brief headwind gain can give way to sinking air and a rapid switch to a tailwind, with little height available to recover."],
+  ["Microburst|microburts", "A compact downdraft that spreads out near the ground. A headwind gain can turn into sinking air and then a tailwind. Little rain may reach the ground. Avoid the area even if the runway looks dry."],
 ]);
 
 group("gl10/sua", "AIM 3-4", [
@@ -1103,10 +1174,10 @@ group("gl13/alt", "PHAK Ch 8, 10, FAA Pilot/Controller Glossary", [
 group("", "FAA Pilot/Controller Glossary, AIM 4–5", [
   ["Clearance limit", "The point to which ATC has authorized the aircraft to proceed. Read the full clearance. A limit short of the destination changes what is authorized."],
   ["Clearance on request", "ATC is working on the requested clearance. Wait for the actual authorization."],
-  ["Clearance void time", "An IFR departure clearance expires if the aircraft is not airborne before the stated time. Contact ATC as instructed if unable to depart."],
+  ["Clearance void time", "If you’re still on the ground at this time, you lose authority to depart IFR. Your clearance and flight plan remain in effect. Advise ATC promptly. Depart IFR only after receiving and acknowledging a new release.", "AIM 5-2-7"],
   ["Expect further clearance|EFC", "The time ATC expects to issue more clearance to a delayed aircraft. It forecasts an instruction and does not authorize movement on its own."],
   ["Block altitude", "A range assigned by ATC within which an aircraft may vary altitude, subject to all other restrictions."],
-  ["Cruise clearance", "A specific IFR authorization covering a range from the applicable minimum IFR altitude to the specified altitude with special descent and approach provisions."],
+  ["Cruise clearance", "An IFR clearance that lets you choose an altitude from the applicable minimum IFR altitude up to the cleared altitude. Once you descend and report leaving an altitude, get a new ATC clearance before returning to it."],
   ["Holding", "A maneuver that keeps an airplane in assigned airspace while it waits. Check the fix, direction, turns, leg length, altitude and speed."],
   ["Holding pattern", "A racetrack-shaped path referenced to a fix. The inbound and outbound legs are joined by turns."],
   ["Standard holding pattern", "A holding pattern with right turns. A published or assigned left-turn pattern is nonstandard."],
@@ -1143,7 +1214,7 @@ group("", "FAA Chart Users’ Guide, AIM 5", [
   ["United States Terminal Procedures Publication|TPP|U.S. terminal procedures publication", "FAA chart volumes with instrument procedures, airport diagrams, notes and related tables. Check the cycle and current changes."],
   ["TERPS|TERP|terminal instrument approach procedure|terminal instrument approach procedure (TERP)|terminal instrument procedures", "U.S. design criteria for instrument procedures. These standards guide procedure designers. Pilots fly approved current charts and clearances."],
   ["Instrument approach procedure|IAP|instrument approach procedures (IAP)", "A published sequence of instrument maneuvers for arriving, descending and either landing visually when permitted or executing a missed approach."],
-  ["Aircraft approach category", "Speed-based group used to select instrument approach minima. It uses reference landing speed, or a defined stall-speed multiple when that reference is unavailable. A higher flown speed can require higher minima."],
+  ["Aircraft approach category", "Speed group for selecting instrument approach minimums. Use VREF, or 1.3 times VS0 if VREF is unspecified, at maximum certificated landing weight. If you must maneuver faster than the category allows, the FAA recommends higher-category minimums.", "14 CFR 97.3 · AIM 5-4-7"],
   ["Margin identification", "Procedure name, airport, location and revision information around a chart’s edges. Confirm you have the right airport, runway, approach and edition."],
   ["Plan view", "A chart’s map-like view from overhead showing tracks, fixes and related features. Check where drawing scales change."],
   ["Profile view", "A side view of an approach showing fixes, descent segments, altitudes and the start of missed approach guidance."],
@@ -1154,29 +1225,29 @@ group("", "FAA Chart Users’ Guide, AIM 5", [
   ["Terminal arrival area|TAA", "In an instrument procedure, sectors with published minimum altitudes providing a transition to an approach. In training discussions the same initials can mean technically advanced airplane."],
   ["Initial approach fix|IAF", "A point where the initial segment of an instrument approach starts. A procedure can have multiple entry fixes."],
   ["Procedure turn", "A published course reversal to become established inbound on an instrument approach. Whether it is required depends on the route and clearance."],
-  ["No procedure turn|NoPT|No procedure turn (NoPT)", "The marked route segment is designed for proceeding onto the approach without the depicted course reversal. Check the entry path and clearance."],
+  ["No procedure turn|NoPT|No procedure turn (NoPT)", "On the route segment marked NoPT, skip the course reversal unless ATC specifically clears you to fly it. A different entry to the same approach may require the turn.", "14 CFR 91.175(j) · AIM 5-4-9"],
   ["Final approach fix|FAF", "Where the final approach segment begins on applicable instrument procedures. Identification depends on the type of procedure."],
   ["Glideslope intercept altitude", "The published altitude for meeting the precision approach glide slope on the final course. Check position and altitude together."],
   ["Stepdown fix", "A point beyond which the next lower published minimum altitude applies when the charted conditions are satisfied."],
   ["Mandatory altitude", "A chart restriction requiring an exact altitude at a point, commonly shown with lines above and below the number."],
   ["Mandatory block altitude", "A charted range that must be honored. The lower and upper bounds both matter."],
-  ["Minimum altitude", "An altitude floor. A line below an altitude on a U.S. approach profile means at or above."],
+  ["Minimum altitude", "An altitude floor. A line below an altitude on a U.S. approach profile means at or above. For minimum safe altitudes in VFR flight, see § 91.119.", "FAA Chart Users’ Guide · 14 CFR 91.119"],
   ["Maximum altitude", "An altitude ceiling. A line above an altitude on a U.S. approach profile means at or below."],
   ["Recommended altitude", "Published for guidance on the intended vertical path. Verify separate mandatory and minimum restrictions."],
   ["Minimums section", "The chart table showing permitted minima by procedure type and category. Check equipment, notes and weather-related conditions."],
   ["Inoperative components", "Unavailable aids may change minima or make a procedure unusable. Check chart notes, notices and the applicable inoperative components table."],
   ["Time and speed table", "Where timing is authorized, relates groundspeed to time from a stated fix to the missed approach point. Airspeed alone gives the wrong time in wind."],
   ["Decision altitude|Decision altitude (DA)", "A specified MSL altitude on a vertically guided approach at which a missed approach must be initiated if the required conditions for continuation are absent."],
-  ["Decision height|DH", "A decision reference expressed as a height over a specified datum, as opposed to an altitude above mean sea level."],
+  ["Decision height|DH", "The height above a specified reference at which you must start a missed approach if the conditions for continuing are missing. The corresponding decision altitude is measured from mean sea level."],
   ["Minimum descent altitude|MDA", "The published altitude floor on a nonprecision or circling approach until the required conditions for descending farther are met."],
   ["Touchdown zone elevation|TDZE", "Highest elevation of the first 3,000 feet of the landing surface, measured from the threshold. A runway can slope."],
-  ["Height above touchdown|HAT|height above touchdown elevation|height above touchdown elevation (HAT)", "The height of straight-in approach minima above the touchdown zone elevation. It is a height difference, not the MSL altitude to set."],
+  ["Height above touchdown|HAT|height above touchdown elevation|height above touchdown elevation (HAT)", "The straight-in decision altitude or minimum descent altitude minus the touchdown zone elevation. Both altitudes use mean sea level, so the difference gives the height above the touchdown zone.", "14 CFR 97.3"],
   ["Height above airport|HAA", "The difference between circling minimum descent altitude and published airport elevation."],
-  ["Height above landing|HAL", "A height above the designated helicopter landing area used for helicopter instrument procedures."],
-  ["Threshold crossing height|TCH", "Where the published vertical guidance path passes over the threshold, measured above it. The airplane’s wheels may be lower than its guidance antenna."],
+  ["Height above landing|HAL", "For helicopter approaches, the decision altitude or minimum descent altitude minus the elevation of the designated landing area.", "14 CFR 97.3"],
+  ["Threshold crossing height|TCH", "A planning reference in feet above the runway threshold. On an ILS, it projects where the glide slope antenna would cross if the airplane continued along the earlier glide path. The wheels can cross lower.", "AIM 1-1-9"],
   ["Visual descent point|VDP", "A defined point on certain straight-in nonprecision approaches from which a normal visual descent can begin if all required conditions are met."],
-  ["Missed approach point|MAP", "The point at or before which a missed approach must be initiated if the required visual conditions for continuing are absent. In an engine discussion MAP can mean manifold absolute pressure."],
-  ["Missed approach", "The published or assigned path and altitude actions for discontinuing an instrument approach. Obstacle protection depends on position and performance."],
+  ["Missed approach point|MAP", "The point by which you must start a missed approach if you lack the required conditions to continue. On an approach with vertical guidance, this is at decision altitude or height. In engine discussions MAP can mean manifold absolute pressure.", "AIM 5-4-20 · 14 CFR 91.175"],
+  ["Missed approach", "The route and climb instructions to follow when an instrument approach cannot continue. If you break off final early, follow the approach to the missed approach point before turning unless ATC clears you otherwise.", "AIM 5-4-21"],
   ["Circling approach", "A visual maneuver following an instrument approach to align with a different landing direction within specified limitations."],
   ["Point-in-space approach|PinS", "A helicopter instrument procedure leading to a point in space, with specific instructions governing any further visual segment."],
 ]);
@@ -1186,7 +1257,7 @@ group("", "AIM 1-1 and 5-4, FAA Pilot/Controller Glossary", [
   ["Precision approach", "An instrument approach with lateral and vertical guidance meeting precision standards, such as an ILS. Some other procedures also offer vertical guidance."],
   ["Localizer|LOC", "The lateral guidance component of an ILS. A centered localizer says nothing about height above the desired glidepath."],
   ["Back course|BC", "The localizer course extending in the opposite direction from its front course. Use only when authorized and check for reverse sensing and correct equipment setup."],
-  ["Localizer-type directional aid|LDA", "A localizer-like guidance system whose course may be offset from the runway. In declared distances, LDA instead means landing distance available."],
+  ["Localizer-type directional aid|localizer-type directional aid (LDA)|LDA approach", "An approach aid with localizer-like guidance on a course offset from the runway centerline. In runway performance tables, LDA means landing distance available."],
   ["Simplified directional facility|SDF", "A nonprecision approach aid giving lateral guidance, sometimes offset from the runway and with a wider course than a localizer."],
   ["Microwave landing system|MLS", "A precision landing system design using microwave signals to supply angular guidance. Seen mainly in older references."],
   ["Marker beacon", "A radio beacon whose upward signal marks passage over a location on an approach. Many modern procedures identify fixes by other means."],
@@ -1220,9 +1291,9 @@ group("gl1/certs", "PHAK Ch 1, 3 and MOSAIC addendum · 14 CFR 1.1, 61.5", [
   ["Balloon|hot air balloon", "An unpowered lighter-than-air aircraft kept aloft by a lifting gas or an onboard heater. A hot-air balloon drifts with the surrounding air."],
   ["Airship", "A powered, steerable, lighter-than-air aircraft. A lifting gas supplies buoyancy, while engines provide thrust."],
   ["Rotorcraft", "A heavier-than-air aircraft supported mainly by one or more rotating wings. Helicopters and gyroplanes are different classes within this category."],
-  ["Gyroplane", "A rotorcraft whose rotor normally turns from airflow in forward flight. A separate source of thrust, often a propeller, drives it forward."],
-  ["Powered parachute", "A powered aircraft with a flexible parachute-like wing and a carriage suspended below. Controls change the shape of the wing to steer."],
-  ["Weight-shift-control aircraft|weight shift control", "An airplane-like powered aircraft with a suspended carriage, controlled primarily by changing the relative positions of carriage and wing."],
+  ["Gyroplane|autogyro|autogiro", "A rotorcraft whose rotor spins in the airflow, with engine drive permitted only for starting the rotor. A separate source, usually a propeller, provides forward thrust."],
+  ["Powered parachute|PPC", "A flexible or semi-rigid wing supports a carriage with the engine and seats. The wing takes its flying position as the aircraft moves. Powered parachute is its own pilot category."],
+  ["Weight-shift-control aircraft|weight shift control|WSC|trike aircraft", "A powered aircraft with a framed, pivoting wing. The pilot shifts the carriage relative to the wing to control pitch and roll. Weight-shift control is its own pilot category."],
 ]);
 
 group("gl10/other", "PHAK Ch 15 · 14 CFR Parts 101, 103", [

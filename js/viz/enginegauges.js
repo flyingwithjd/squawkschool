@@ -14,7 +14,7 @@ const INFO={
   ff:"The fuel flow gauge is marked green from 0 to 12 gallons per hour.",
   egt:"Exhaust gas temperature helps you lean the mixture. This relative scale shows a change, without a fixed temperature target.",
   vac:"The suction gauge shows vacuum for the gyros. On this installation the green range is 4.5–5.5 in. Hg.",
-  cht:"The Nav III view shows one example cylinder. Its cylinder head temperature responds faster than oil temperature. The green band spans 200–500 °F."
+  cht:"Watch one cylinder here. Its head heats up faster than the oil. The 172S Nav III LEAN page shows all four cylinders, with a red line at 500 °F."
 };
 
 function trend(parent,key,label,unit,min,max,limit){
@@ -47,7 +47,7 @@ function trend(parent,key,label,unit,min,max,limit){
 
 export function mount(host,{initial}={}){
   let key=Object.hasOwn(scenes,initial?.situation)?initial.situation:"cruise";
-  let panel="round",alt="sl",after=false,focus=null,t=1;
+  let panel=initial?.panel==="g1000"?"g1000":"round",alt="sl",after=false,focus=null,t=1;
   let val=scenes[key].end,G={};
   const S=pxScene(host,{cls:"enggauges",heading:true,corners:{tl:"Engine scan · 172S",tr:"POH 2, 3, 7"}},draw);
   const {root,ctrl,stage}=S.F;
@@ -108,11 +108,11 @@ export function mount(host,{initial}={}){
     if(scene.after)action.textContent=after?"Replay climb":scene.action;
     S.redraw();
   }
-  function run(){
+  function run(instrument){
     const scene=scenes[key];
     root.dataset.reading=key;
     t=key==="cruise"?1:0;
-    focus=null;
+    focus=Object.hasOwn(INFO,instrument)&&(instrument!=="cht"||panel==="g1000")?instrument:null;
     pressure.reset(scene,after);
     temperature.reset(scene,after);
     val=sample(scene,after,t);
@@ -169,7 +169,7 @@ export function mount(host,{initial}={}){
         ["ff", { label: "FFLOW GPH", min: 0, max: 20, bands: [[0, 12, "green"]], fmt: (v) => v.toFixed(1) }],
         ["op", { label: "OIL PRES", min: 0, max: 120, bands: [[0, 20, "red"], [50, 90, "green"], [115, 120, "red"]] }],
         ["ot", { label: "OIL TEMP °F", min: 75, max: 250, bands: [[100, 245, "green"], [245, 250, "red"]] }],
-        ["cht", { label: "CHT °F", min: 100, max: 550, bands: [[200, 500, "green"]] }],
+        ["cht", { label: "CHT °F", min: 100, max: 500, bands: [[200, 500, "green"]], reds: [500] }],
         ["egt", { label: "EGT", min: 0, max: 1, fmt: () => "" }],
         ["vac", { label: "VAC", min: 3, max: 7, bands: [[4.5, 5.5, "green"]], fmt: (v) => v.toFixed(1) }]];
       cells.forEach(([k,o],i)=>{
@@ -180,6 +180,6 @@ export function mount(host,{initial}={}){
     }
     update(t);
   }
-  run();
+  run(initial?.instrument);
   return {destroy:()=>{clock.stop();S.F.destroy();}};
 }

@@ -1,4 +1,5 @@
 import { hoverPointer } from "./part-preview.js?v=ca0d48736e";
+import { repaintOnRestore } from "./lesson-renderer.js?v=ca0d48736e";
 import { groundGrid } from "./ground-grid.js?v=ca0d48736e";
 import * as T from "three";
 import {wireFocus} from "./wire-focus.js?v=ca0d48736e";
@@ -8,9 +9,11 @@ import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/sky
 import {atPoint,bays,paintPanel,panelWire,W,H} from "./flightdeck.js?v=ca0d48736e";
 import {glassView,glassTarget,glassSelection} from "./glass-deck.js?v=ca0d48736e";
 import {finishPanel} from "./flow-panel.js?v=ca0d48736e";
-import {columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=ca0d48736e";
+import {cockpitMarkURL,columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=ca0d48736e";
 const V=(x,y,z=0)=>new T.Vector3(x,y,z);
-const metal=0x202f41,edge=0x8093a8,ink=0x111b28,amber=0xffb044;
+// The yoke is below the gauges on both panel types. Keep its full sweep in view.
+const wheelView=["Control wheel",columns[0],392,624,462];
+const metal=0x202f41,edge=0x8093a8,ink=0x111b28;
 function mesh(parent,g,color,x=0,y=0,z=0){
   const m=new T.Mesh(g,new T.MeshBasicMaterial({color,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));
   m.position.set(x,y,z);parent.add(m);return m;
@@ -26,7 +29,7 @@ function solid(parent,xy,depth,z,color,bevel=3){
   const s=new T.Shape(xy.map(([x,y])=>new T.Vector2(x,y)));
   return outline(mesh(parent,new T.ExtrudeGeometry(s,{depth,bevelEnabled:!!bevel,bevelSegments:1,bevelSize:bevel,bevelThickness:bevel}),color,0,0,z),0x55677b,40);
 }
-function deck(scene,tex){
+function deck(scene,tex,badge){
   const roof=new T.Group();scene.add(roof);
   // Windshield pillars, lower panel, coaming lip, center pedestal.
   for(const side of [-1,1]){
@@ -64,7 +67,8 @@ function deck(scene,tex){
       solid(wheel,grips.map(([i,j])=>[i*d,j]),23,9,0x111c2a,4);
     }
     solid(wheel,hub,14,29,metal);
-    wire(wheel,[V(-18,2,48),V(18,2,48),V(-12,-4,48),V(12,-4,48),V(0,7,48),V(0,-18,48)],amber);
+    const decal=mesh(wheel,new T.PlaneGeometry(50,50*34/98),0xffffff,0,-3.7,47);
+    Object.assign(decal.material,{map:badge,transparent:true,depthWrite:false,side:T.FrontSide});
     mesh(wheel,new T.BoxGeometry(12,6,10),0xe66a47,-96,78,22);
     wheel.traverse(m=>{if(m.isMesh)m.userData.key="yoke"});
   }
@@ -122,12 +126,19 @@ export function createDeck(host,select,move,turn,procedure=null){
   // A longer lens keeps the extended knobs inside the panel-plane targets
   // in the procedure close-ups. Flight Lab picks the meshes directly.
   const scene=new T.Scene(),airScene=new T.Scene(),camera=new T.PerspectiveCamera(procedure?24:37,1,1,35000);
-  const panel=renderer?deck(scene,tex):null;
+  const logo=new Image(),badge=renderer?new T.Texture():null;
+  const panel=renderer?deck(scene,tex,badge):null;
   if(renderer)scenery(scene);
   const ray=new T.Raycaster();
   let width=1,height=1,box=null,frame=0,state,selected,bay,air,angle=2.42,hidden=false,drag;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
   let curr=null,dirty=true,pose=null,last=0,travel=null;
+  // Both wheels share a single tiny texture. Repaint even on a paused deck.
+  logo.onload=()=>{
+    if(badge){badge.colorSpace=T.SRGBColorSpace;badge.image=logo;badge.needsUpdate=true}
+    dirty=true;request();
+  };
+  logo.src=cockpitMarkURL();
   const attitude=new T.Group(),orbit=new T.PerspectiveCamera(exteriorFov,1,1,500);
   const resolution=new T.Vector2(1,1);
   const surfaces={yoke:["ailerons","elevator"],trim:["trimtab"],flaps:["flaps"]};
@@ -137,7 +148,8 @@ export function createDeck(host,select,move,turn,procedure=null){
     frame=0;
     if(!state||hidden)return;
     const outside=bay==="outside"&&renderer;
-    let [_,cx,cy,w,h]=procedure?.framing(bay,width,height)||(state.glass?glassView(state,bay,selected):bays[bay])||bays.all;
+    const area=bay==="flight"&&selected==="yoke"?wheelView:state.glass?glassView(state,bay):bays[bay];
+    let [_,cx,cy,w,h]=procedure?.framing(bay,width,height)||area||bays.all;
     // The full panel is a useful locator. In a guided check, let the pilot
     // read the needle without squeezing a 3-inch instrument into 50 pixels.
     if(!state.glass&&host.dataset.drill==="setup"&&width<690&&bay==="radio"){
@@ -156,7 +168,7 @@ export function createDeck(host,select,move,turn,procedure=null){
         if(hover?.rect)panelWire(ctx,hover.part,previewInk,hover.rect,hover.radius);
         else if(hover)outline(hover.part,previewInk);
       }
-      if(!renderer&&showWheels())drawWheels(ctx,state,wheelInk===IVORY?previewInk:wheelInk===GOLD?selectedInk:null);
+      if(!renderer&&showWheels())drawWheels(ctx,state,wheelInk===IVORY?previewInk:wheelInk===GOLD?selectedInk:null,logo);
       tex.needsUpdate=true;dirty=false;
     }
     const dest=[cx,cy,Math.max(w,h*width/height),bay==="all"&&!procedure?1:0];
@@ -231,6 +243,7 @@ export function createDeck(host,select,move,turn,procedure=null){
     renderer.render(scene,camera);align();
   }
   function request(){if(!frame&&!hidden)frame=requestAnimationFrame(draw)}
+  const stopRestore=repaintOnRestore(renderer,request);
   const ro=new ResizeObserver(()=>{
     width=host.clientWidth||1;height=host.clientHeight||1;
     const ratio=Math.min(devicePixelRatio||1,1.6,2048/width);
@@ -319,7 +332,8 @@ export function createDeck(host,select,move,turn,procedure=null){
   };
   return {webgl:!!renderer,
     update(s,key,next){
-      if(curr&&(next!==bay||state.glass!==s.glass||state.single!==s.single))box=bay==="outside"||state.glass!==s.glass?null:{from:curr,until:performance.now()+420};
+      const reframe=!procedure&&next==="flight"&&(key==="yoke")!==(selected==="yoke");
+      if(curr&&(next!==bay||reframe||state.glass!==s.glass||state.single!==s.single))box=bay==="outside"||state.glass!==s.glass?null:{from:curr,until:performance.now()+420};
       if(next!==bay)pose=null;
       if(hover&&(next!==bay||state.glass!==s.glass||state.single!==s.single||selected!==key))clearPreview();
       if(renderer&&s.starting&&!s.practicing&&state?.starting&&s.glass===state.glass&&!reduce.matches&&
@@ -331,8 +345,10 @@ export function createDeck(host,select,move,turn,procedure=null){
       request();
     },
     destroy(){
+      stopRestore?.();
       window.removeEventListener("blur",clearPreview);
       window.removeEventListener("scroll",clearPreview,true);
+      logo.onload=null;badge?.dispose();
       cancelAnimationFrame(frame);io.disconnect();ro.disconnect();dispose(scene);dispose(airScene);tex.dispose();
       renderer?.dispose();renderer?.forceContextLoss();view.remove();face.width=face.height=0;
     }};

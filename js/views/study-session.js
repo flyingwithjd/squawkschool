@@ -2,18 +2,16 @@ import { h, today } from "../core/util.js?v=ca0d48736e";
 import { S, save } from "../core/store.js?v=ca0d48736e";
 import { buildSession, currentSession, sessionRows } from "../core/study-session.js?v=ca0d48736e";
 import { plan, pagesOf } from "../core/flow.js?v=ca0d48736e";
+import { loadGuide } from "../../data/guide/index.js?v=ca0d48736e";
 import { page } from "./layout.js?v=ca0d48736e";
 import { drawing } from "./illustrations.js?v=ca0d48736e";
 
 // Pull in model answers only once the learner reaches the end, from the same
 // sources as the lessons. This is self-explanation, never a scored response.
 async function explain(panel,stops) {
-  const [{PROMPTS},{ANSWERS}] = await Promise.all([
-    import("../../data/lesson-prompts.js?v=ca0d48736e"),
-    import("../../data/lesson-answers.js?v=ca0d48736e")
-  ]);
-  if (!panel.isConnected) return;
   for (const {lid,key} of stops) {
+    const {PROMPTS,ANSWERS} = await loadGuide(lid);
+    if (!panel.isConnected) return;
     const step = plan(lid,pagesOf(lid)).find(s=>s.key===key);
     const ref = step.pages.map(s=>lid+"/"+s).find(k=>PROMPTS[k] && ANSWERS[k]);
     if(!ref) continue;

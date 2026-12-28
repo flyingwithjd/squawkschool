@@ -30,7 +30,8 @@ const WX = {
       "Check the haze", "The ceiling can lift while warm, moist air lingers. Check the actual visibility and reports along the route before launching."]
   }
 };
-const ROWS = ["Clouds", "Weather", "Visibility", "Wind", "Air", "Pressure"];
+// Put the wind shift under the three position buttons, even on a phone.
+const ROWS = [["Wind",3], ["Clouds",0], ["Weather",1], ["Visibility",2], ["Air",4], ["Pressure",5]];
 const INK = 0xd4e8ff, ACC = 0x63abff, RED = 0xff8c78, GOLD=0xffcc63;
 const XW = 46, ZD = 9, TOPY = 31;   // the slab: x from -XW (west) to +XW (east), z from -ZD to +ZD; y up
 // frontal surface profiles (x at height y), ground contact at x = 0
@@ -136,7 +137,8 @@ export function mount(host, opts = {}) {
   }
   // flows: dashed lines that drift along their direction while the flow runs
   let ys = 1.5, rain = null, rainArr = null, rainN = 0, rainSeed = [], you = null;
-  let kind = opts.kind || "cold", pos = "before";
+  let kind = opts.kind || "cold";
+  let pos = Object.hasOwn(WX[kind], opts.initial?.pos) ? opts.initial.pos : "before";
   const mSurf = lm(ACC, 3, 1), mSurfF = lm(ACC, 1.2, 0.45), mWarm = lm(RED, 2, 0.8, [2.6, 3.4]), mCold = lm(0x7fb0ff, 2, 0.8, [2.6, 3.4]), mRain = lm(0x9fc3ff, 1.6, 0.85), mYou = lm(GOLD, 2.2, 1), mSym = lm(ACC, 2, 1), mSymR = lm(RED, 2, 1);
   const fieldAnchor=[0,-3.2,ZD+2], mArrowR=lm(RED,1.85,1), mArrowB=lm(ACC,1.85,1);
   const symFill = new T.MeshBasicMaterial({ color: ACC }), symFillR = new T.MeshBasicMaterial({ color: RED });
@@ -223,7 +225,7 @@ export function mount(host, opts = {}) {
     const report=WX[kind][pos];
     const name=kind==="cold"?"Cold":"Warm";
     const when=pos==="before"?"Ahead of the front":pos==="at"?"During passage":"Behind the front";
-    panel.innerHTML=`<span>Example at your field</span><dl>${ROWS.map((key,i)=>`<div><dt>${key}</dt><dd>${report[i]}</dd></div>`).join("")}</dl>`;
+    panel.innerHTML=`<span>Example at your field</span><dl>${ROWS.map(([key,i])=>`<div><dt>${key}</dt><dd>${report[i]}</dd></div>`).join("")}</dl>`;
     F.caption(`${name} front · ${when}`, report[6]);
     F.explain(report[7]+` <span class="src">AWH 11 · Height exaggerated</span>`);
   }

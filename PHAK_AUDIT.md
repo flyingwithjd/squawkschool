@@ -12,10 +12,12 @@ The first comparison started with 527 definitions and 1,992 questions. The first
 | --- | --- |
 | Main course | 334 reading pages. 307 include recall prompts. The remaining 27 have two-decision scenarios. |
 | Decisions | 66 scenarios with 132 decisions, feedback on each choice and a reading to revisit. |
-| Practice | 2,186 questions, including 2,174 with choices and 12 ordering exercises. The guided sequence still uses 360 questions, each with a separate unscored follow-up. |
-| Illustrations | 444 visual panels across 210 types. The 417 instructional panels include 69 additional focused selections, for 486 teaching views. The other 27 panels are scenario sets. |
-| Lookup | 1,438 local definitions. 889 are available to the reader immediately. The other 549 load with the glossary or a search. 1,321 definitions have a specific course reading. |
-| Flight Lab | 28 interactive investigations and 12 branching trips. The 12 starting itineraries contain 88 steps in total. Decisions can change later evidence and route options. |
+| Practice | 2,200 questions, including 2,188 with choices and 12 ordering exercises. The guided sequence uses 360. Feedback covers 5,607 incorrect choices or misplaced steps. |
+| Follow-up | 2,033 questions lead to a new situation and 167 to a calculation. These follow-ups are unscored. Students can open an interactive example from 1,676 of them. The readings offer 417 related questions that open in place. |
+| Mental math | 102 techniques linked to 94 pages, with 1,006 variations including 144 runway combinations. |
+| Illustrations | 461 visual panels across 227 types. The 434 instructional panels include 69 additional focused selections, for 503 teaching views. The other 27 panels are scenario sets. |
+| Lookup | 1,475 local definitions. 904 are available to the reader immediately. The other 571 load with the glossary or a search. 1,369 definitions have a specific course reading. |
+| Flight Lab | 28 interactive investigations and 13 branching trips. The 13 starting itineraries contain 102 steps in total. Decisions can change later evidence and route options. |
 | Standards | 391 knowledge and risk elements mapped across 45 tasks in the [Private Pilot Airplane ACS, FAA-S-ACS-6C](https://www.faa.gov/training_testing/testing/acs). |
 
 ## Finding an explanation
@@ -42,13 +44,20 @@ Keel effect, weight distribution and cloud cover originally gave no results. Mom
 - Search for **rotation**. The preview starts where the nosewheel lifts. Compare that with a soft-field takeoff, then switch to landing. Ask which wheels should be touching in each frame. The lesson and question links follow the selected technique.
 - Search for **displaced threshold**. Point out the yellow and white markings before revealing their meanings. Switch to **Precision** to compare the first part of the landing area.
 
-Course search also recognizes words from practice questions, recall prompts and teaching follow-ups. The optional search index contains at most four unordered topic words per question. It omits the answer key. A local check found the matching reading within the first three lesson or teaching links for all 2,186 practice questions, 307 recall prompts and 484 teaching follow-ups. The questions helped build the index, so this is a navigation check. A separate development set of 120 student-style phrasings went from 85 to 120 matching the expected reading within three links during tuning. Test new wording with students before drawing conclusions about everyday use.
+Course search also recognizes words from practice questions, recall prompts and teaching follow-ups. The optional search index contains at most four unordered topic words per question. It omits the answer key. A local check found the matching reading first among lesson or teaching links for all 2,200 practice questions, 307 recall prompts and 503 teaching follow-ups. The questions helped build the index, so this is a navigation check. A separate development set of 120 student-style phrasings went from 85 to 120 matching the expected reading within three links during tuning. Test new wording with students before drawing conclusions about everyday use.
+
+## From a missed answer to the right example
+
+The recap keeps each question with the page that explains it. On 649 questions it also selects the intended illustration or worked case. For example, `gl14c-22` opens `/lesson/gl14/lost/example/2`, even if a student left the first example open. When an exercise borrows a drawing from a different page, the recap still links to its own reading. Opening a recap link gives no reading credit.
+
+For a quick runway check, open `/mental-math/?topic=runway`. Enter the number and choose a side if the runway has a letter. Try a correct number with the wrong letter. Then try a different runway. The optional practice and the review follow-up use typed numbers. The scored bank still includes multiple-choice questions.
 
 ## Checks and limits
 
-- The browser sweep opened 334 pages, 444 visual panels and 486 teaching views in 320 px WebKit and 1,366 px Chrome. It checked rendering, bounds and navigation. The full answer layout check visited 2,186 items at four Chrome widths and three WebKit widths. These runs do not cover every combination of input, browser and assistive technology.
+- The illustrated review check covered 1,676 links to 1,300 combinations of diagram and starting state. Including the default examples, Chrome and WebKit each opened 1,526 views at 320, 390, 768 and 1,366 px. The checks look for missing graphics, overflows, duplicate IDs and unexpected changes to saved progress. These runs do not cover every combination of input, browser and assistive technology.
+- All 2,200 answers and their feedback were checked in Chrome at 320, 390, 768 and 1,366 px, and WebKit at 320, 390, 1,024 and 1,366 px. Each pass included 51 figure displays.
 - The 74 worked comparisons cover 200 situations. Each has a picture and text description for the prediction and another pair for the explanation. `tests/worked-examples.mjs` checks both states, switching cases and hiding the answer again. `tests/answer-position.mjs` checks whether the feedback stays visible around fixed phone controls.
-- The source check resolves 4,701 labels from the questions, scenarios, teaching prompts, lesson references, reading text and guided follow-ups. It checks that the software can identify a source. Aircraft handbook references can point to a section or front matter in the applicable manual. A successful lookup cannot establish that every claim is current or that the example matches a particular airplane.
+- The source check resolves 6,860 labels from the questions, scenarios, teaching prompts, lesson references, reading text and guided follow-ups. It checks that the software can identify a source. Aircraft handbook references can point to a section or front matter in the applicable manual. A successful lookup cannot establish that every claim is current or that the example matches a particular airplane.
 - The wording review checks for unintentional clues. For instance, the taxi control question gives four yoke positions and saves the explanation about the aileron for feedback. The equipment requirement and the night flight decision now test different skills. `node tests/answer-bias.mjs` also flags choices that deserve another look. Answer length alone says little about whether a student can apply a concept.
 - Coverage counts establish where to study. They cannot establish recall, flight proficiency or checkride readiness. Have an instructor review procedures and aircraft-specific examples. The course has no automated oral assessment.
 
@@ -78,7 +87,7 @@ The school compared Parts 61 and 141, but it was hard to tell who answers a ques
 
 Risk checklists were strong. Listing the autopilot modes did little to test whether a pilot could spot a mismatch. A heading-mode scenario asks what is steering when navigation is armed. The answer connects the display to the airplane’s path and explains automation bias.
 
-**Practice** · `gl16m-01` · The autopilot shows HDG active and NAV armed as you approach a course intercept. The airplane is holding its selected heading. What is it doing?
+**Practice** · `gl16m-01` · You’re approaching a course intercept with the G1000 autopilot engaged. HDG is active and GPS is armed. What would confirm that the autopilot has captured the course?
 
 **Next instructor exercise** · In a simulator, change a mode during a diversion. Look for a timely cross-check, a decision to simplify and a clear workload plan.
 
@@ -221,7 +230,7 @@ The incursion definition suggested another aircraft had to be in conflict. Tempo
 
 Class rules were easier to find than practical decisions near special-use airspace, jump activity or an unbroken cloud deck. New comparisons separate warning areas, controlled firing areas and national security areas. Students distinguish VFR over the top from an IFR VFR-on-top authorization and consider student pilot limits.
 
-**Practice** · `gl10m-01` · You plan to cross R-9901 at 1630Z. The schedule reads “1300–1500Z and by NOTAM.” Can you assume the restriction ended at 1500Z?
+**Practice** · `gl10m-01` · You plan to cross R-9901 at 1630Z. The schedule reads “1300–1500Z and by NOTAM.” How do you decide if you can cross?
 
 **Next instructor exercise** · Give a time, route, chart and notices. Require a status check, a contact plan and a route around the activity. Change a voluntary avoidance request into a restriction and ask what changes.
 

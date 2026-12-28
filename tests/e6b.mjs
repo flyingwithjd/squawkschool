@@ -1,5 +1,5 @@
 import {compute,dialAngle} from "../js/viz/e6b.js";
-import {diagramTest} from "./viz-driver.mjs";
+import {diagramTest,navigateSchool} from "./viz-driver.mjs";
 import assert from "node:assert/strict";
 function dial({rate,mins,outer}){
   const angle=dialAngle(mins)+dialAngle(rate)-dialAngle(60)-dialAngle(outer);
@@ -36,6 +36,7 @@ await diagramTest(async({open,fit,press,p})=>{
   assert.match(await read(),/1 h 30 min/);
   await pick("fuel");
   assert.match(await read(),/12.75 gal \+ 4.25 gal/);
+  assert.equal(await f.locator("svg text").filter({hasText:/^12\.75 gal$/}).count(),2);
   await pick("night");
   assert.match(await f.locator(".explain").innerText(),/19.2 gal/);
   await fit(f);
@@ -46,14 +47,23 @@ await diagramTest(async({open,fit,press,p})=>{
   await fit(f);
   await pick("fuel");
   assert.match(await read(),/6.375 gal/);
-  for(const [gs,d,g] of [[160,20,6],[60,200,12],[110,110,7.5],[120,95,8]]){
+  for(const [gs,d,g] of [[120,90,9],[160,20,6],[60,200,12],[110,110,7.5],[120,95,8]]){
     for(const [i,v] of [gs,d,g].entries())await f.locator("input:visible").nth(i).fill(String(v));
+    if(gs===120&&d===90){
+      assert.match(await read(),/6\.75 gal/);
+      assert.equal(await f.locator("svg text").filter({hasText:/^6\.75 gal$/}).count(),2);
+    }
     await fit(f);
   }
-  await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/lesson/gl14/plan");
+  // The calculator draft belongs to this school visit. Follow an in-app
+  // lesson link and return without relying on the browser's page cache.
+  const caption=await read();
+  assert.match(caption,/6\.333 gal \+ 6 gal/);
+  await navigateSchool(p,"/lesson/gl14/plan");
   await p.locator(".sec [data-viz='navlog']").waitFor();
   await p.goBack();
   await f.waitFor();
   assert.equal(await f.locator("[data-v=night]").getAttribute("aria-pressed"),"true");
-  assert.equal(await f.locator("input:visible").first().inputValue(),"120");
+  assert.deepEqual(await f.locator("input:visible").evaluateAll(inputs=>inputs.map(e=>e.value)),["120","95","8"]);
+  assert.equal(await read(),caption);
 });

@@ -1,297 +1,297 @@
 // Scenario cards, set 2 (same format as data/scenarios.js): ground lessons gl1, gl2, gl3, gl5, gl7, gl10, gl11, gl13, gl15.
 export const SCEN2 = {
   gl1: [
-    { id: "inop", t: "A light that doesn't work", reading: "gl1/papers", acs: ["PA.I.B.R1", "PA.I.B.K3c"], src: "14 CFR 91.205 · 14 CFR 91.209 · 14 CFR 91.213(d) · PHAK 9",
-      set: "It’s noon. During preflight for a local flight, the landing light stays dark on your small piston trainer. There’s no approved minimum equipment list (MEL).",
+    { id: "inop", t: "A light that doesn't work", reading: "gl1/papers", acs: ["PA.I.B.R1", "PA.I.B.K3c"], src: "14 CFR 91.205 · 14 CFR 91.209 · 14 CFR 91.213(d) · AC 91-67A · PHAK 9",
+      set: "At noon the landing light on your small piston trainer stays dark. You and your instructor are planning a local day VFR lesson. The airplane has no approved minimum equipment list (MEL).",
       steps: [
-        { q: "Your friend thinks a daylight flight settles it. What comes first?", o: [
-          ["Check the rules and the aircraft records.", "best", "Pause with your instructor. Check certification requirements, the equipment list, operating rules and directives. Then address deactivation or removal, placarding, maintenance and the hazard assessment as applicable."],
-          ["Check §91.205 and leave the switch off.", "poor", "§91.205 is only one part of the decision. The aircraft may have additional requirements."],
-          ["Label the light and log it after the flight.", "poor", "A label alone cannot make required equipment optional. Resolve the defect or complete the applicable deferral process before takeoff."]] },
-        { q: "The light is fixed. Now the strobes fail. This trainer’s approved equipment list requires them for day VFR. The beacon works. Can the local lesson go ahead?", o: [
-          ["No, report the fault and get it fixed.", "best", "The specific equipment requirement stops a normal departure under §91.213(d). Tell the instructor what failed."],
-          ["Yes, use the beacon in place of strobes.", "poor", "A working beacon doesn’t cancel a separate requirement for the strobes on this airplane."],
-          ["Yes, placard the strobes for this trip.", "poor", "A placard identifies the defect. It doesn’t override a required equipment listing."]] }],
-      deb: "A quick rule lookup is a start. The requirements for this aircraft and the way the defect is handled matter too." },
+        { q: "How do you find out whether the light has to work for this lesson?", o: [
+          ["Check the aircraft requirements and the rules.", "best", "Start with day VFR certification requirements, equipment lists, operating rules and airworthiness directives. If the light is optional, you still need to deal with the defect before takeoff."],
+          ["Check the day VFR list in §91.205 alone.", "poor", "That list doesn’t require a landing light for day VFR. The airplane’s own requirements and any applicable directives still matter."],
+          ["Check whether the annual inspection is current.", "poor", "The annual records the airplane’s condition at inspection. It can’t tell you whether today’s fault may be deferred."]] },
+        { q: "The light is fixed. Now the strobes fail. The beacon works, but the equipment list requires strobes for day VFR. With no approved MEL, what’s the plan?", o: [
+          ["Wait for repair or use another airplane.", "best", "An item listed as required for this operation can’t be deferred under §91.213(d). Report it and keep this airplane on the ground."],
+          ["Use the beacon as the anticollision light.", "poor", "A working beacon can’t cancel the separate strobe requirement on this airplane."],
+          ["Deactivate the strobes and placard the switch.", "poor", "Those steps may apply to optional equipment. They can’t make a required item optional."]] }],
+      deb: "Is the item required? If it can be deferred, check removal or deactivation, placarding, any required records and a qualified person’s determination that it’s safe." },
     { id: "docs", t: "Paperwork check", reading: "gl1/papers", acs: ["PA.I.B.K1a", "PA.II.A.R2"], src: "14 CFR 91.203 · 14 CFR 91.9 · PHAK 9",
       set: "You’re checking the paperwork in a U.S. trainer for a domestic solo flight. The airworthiness certificate is displayed, but there’s no registration certificate or valid temporary authority aboard.",
       steps: [
-        { q: "What do you need before departure?", o: [
-          ["Get valid registration evidence aboard.", "best", "The aircraft needs the effective registration certificate or a valid authorized alternative aboard. Resolve it with the operator before flight."],
-          ["Look up the owner in the FAA registry.", "poor", "The registry may help identify the airplane. A search result doesn’t substitute for the required document."],
-          ["Check the annual inspection signoff.", "poor", "A current inspection addresses maintenance status, a separate question."]] },
-        { q: "The registration turns up. This aircraft requires its approved flight manual, but the limitations section is missing. What now?", o: [
-          ["Obtain the complete current manual.", "best", "The required current approved manual must be available in the aircraft. Verify it applies to this aircraft and configuration."],
-          ["Use a manual for the same model year.", "poor", "Even similar airplanes may have different limits and supplements. Check applicability and completeness."],
-          ["Use the checklist’s list of speeds.", "poor", "A speed list won’t supply all the operating limitations or satisfy the manual requirement."]] }],
+        { q: "Which step resolves the missing paperwork for this flight?", o: [
+          ["Put the effective registration certificate aboard.", "best", "Verify that the registration applies to this airplane. For a domestic flight, a valid alternative specifically allowed by §91.203 can also qualify."],
+          ["Print the matching FAA aircraft registry entry.", "poor", "The database can confirm the N-number and owner. A printout of the search isn’t an authorized substitute for the document."],
+          ["Bring the signed bill of sale from the owner.", "poor", "A bill of sale helps document ownership. It doesn’t serve as registration authority for this flight."]] },
+        { q: "The registration turns up. This airplane must carry its approved flight manual, but the limitations pages are missing. What will you use?", o: [
+          ["The complete approved manual for this airplane.", "best", "Verify that the manual and any required supplements are current and cover this airplane and its installed equipment. Have them available aboard."],
+          ["A generic information manual for the same model.", "poor", "It can help you study, but it may lack this airplane’s approved limitations, revisions or supplements."],
+          ["The cockpit placards and the school’s checklist.", "poor", "Those are useful cross-checks. They don’t replace the complete flight manual required here."]] }],
       deb: "Match the paperwork to this aircraft. Look for missing supplements and changes as well as missing certificates." },
   ],
   gl2: [
     { id: "carb", t: "Rough running in cruise", reading: "gl2/induct", acs: ["PA.I.G.R1", "PA.I.G.R2"], src: "PHAK 7 · AFH 18 · Aircraft POH",
-      set: "Today’s trainer has a carburetor and a fixed-pitch propeller. It’s 15 °C and humid. In steady cruise the RPM slowly falls and the engine begins running rough. The POH calls for full heat for suspected carburetor ice.",
+      set: "Today you’re flying a carbureted trainer with a fixed-pitch propeller. It’s 15 °C and humid. In steady cruise with the throttle untouched, RPM slowly falls and the engine starts running rough.",
       steps: [
-        { q: "What do you try while keeping control and a landing option?", o: [
-          ["Apply full carburetor heat.", "best", "A gradual power loss in these conditions points to possible carburetor ice. Use full heat as directed and monitor the response."],
-          ["Add throttle to regain RPM.", "poor", "More throttle may hide a developing loss of power without removing the ice."],
-          ["Select a little carburetor heat.", "poor", "Partial heat may be insufficient and can put the carburetor in an icing temperature range."]] },
-        { q: "With full heat, the RPM falls further for a moment and the engine runs rougher. How do you interpret it?", o: [
-          ["Keep full heat on to clear the ice.", "best", "Warmer air and melting ice can cause a temporary drop and roughness. Look for recovery. If power doesn’t recover, follow the appropriate emergency procedure."],
-          ["Take the heat off to recover power.", "poor", "Cooling the carburetor again too soon can leave ice inside it."],
-          ["Cycle heat to limit the RPM loss.", "poor", "Brief bursts of heat may never warm the carburetor enough to clear it."]] }],
-      deb: "Moist air can cool enough to freeze inside a carburetor even on a mild day. Use the procedure for the installed engine." },
-    { id: "vac", t: "The attitude indicator leans", reading: "gl2/gyro", acs: ["PA.I.G.R1", "PA.I.G.R2"], src: "PHAK 8 · AFH 18 · Aircraft POH",
-      set: "In clear daylight, the outside horizon shows level wings, but your attitude indicator is slowly tipping. Suction is low. In this airplane the attitude and heading indicators share a vacuum pump.",
+        { q: "You have control and a landing option. Which response fits this pattern?", o: [
+          ["Apply full carburetor heat.", "best", "The venturi and evaporating fuel cool the air inside the carburetor. Ice can form even on a mild day. For suspected ice in this trainer, use full heat as the handbook directs."],
+          ["Add throttle to restore RPM.", "poor", "More throttle can hide a developing power loss without removing the ice restricting airflow."],
+          ["Lean the mixture for best RPM.", "poor", "Mixture can affect smoothness. A gradual drop in moist air at a steady setting calls for checking for carburetor ice promptly."]] },
+        { q: "With full carburetor heat the RPM drops a little more and the engine briefly runs rougher. How do you respond?", o: [
+          ["Keep full heat on and watch for recovery.", "best", "Warmer air is less dense. Melting ice can send water through the engine. Both can make it sound worse at first. If power fails to recover, follow the emergency procedure and protect your landing option."],
+          ["Turn the heat off to regain the lost RPM.", "poor", "You may get an immediate increase from cooler, denser air. Shutting the heat off too soon can leave ice behind."],
+          ["Use partial heat to cut the power loss.", "poor", "Less heat may leave the carburetor cold enough for more ice to form. Use the full-heat procedure for this trainer."]] }],
+      deb: "On a fixed-pitch trainer, watch the trend after heat goes on. A dip followed by a gradual RPM recovery can be evidence that ice is clearing." },
+    { id: "vac", t: "A tilted instrument", reading: "gl2/gyro", acs: ["PA.I.G.R1", "PA.I.G.R2"], src: "PHAK 8 · AFH 18 · Aircraft POH",
+      set: "In clear daylight, the horizon shows level wings, but your attitude indicator is tipping. Suction is low. The attitude and heading indicators share a vacuum pump. The turn coordinator is electric.",
       steps: [
-        { q: "What will you use to keep the wings level?", o: [
-          ["The horizon and independent instruments.", "best", "Use reliable visual references, confirm with an independently powered turn instrument and check the failure procedure. Disregard misleading indications."],
-          ["The attitude and heading indicators.", "poor", "Both gyros depend on the weak vacuum supply. The heading indication may also become unreliable."],
-          ["The attitude indicator after resetting it.", "poor", "A reset can make the display look right briefly without restoring suction."]] },
-        { q: "A lowering cloud layer lies across your route. You have a nearby airport in clear weather. What’s the better plan?", o: [
+        { q: "Which pair gives you an independent check on that apparent bank?", o: [
+          ["The horizon and the turn coordinator.", "best", "Use the natural horizon. A working electric turn coordinator can help confirm whether you’re rolling or turning while you check the failure procedure."],
+          ["The heading indicator and the compass.", "poor", "A steady heading can help, but the heading gyro uses the same low suction. It may drift even when the airplane is flying straight."],
+          ["The attitude and heading indicators.", "poor", "Low suction can slow both gyros. Agreement between them gives little assurance that either one is reliable."]] },
+        { q: "Suction is still low. Clouds are lowering over the highway ahead. A suitable airport is close by in clear weather. What’s your plan?", o: [
           ["Divert in good visual conditions.", "best", "Keep dependable visual references and land at a suitable airport to resolve the failure."],
           ["Climb above the layer through a gap.", "poor", "A gap now doesn’t ensure a safe descent later. Losing the horizon with failed instruments adds danger."],
           ["Stay below it following the highway.", "poor", "Following a road under lowering clouds cuts down your room to turn and your obstacle clearance."]] }],
-      deb: "One failed power source can make two instruments agree on the wrong picture. Know which indications are independent." },
+      deb: "Trace the power source. A pair of instruments on one pump can fail together, even if one looks normal at first." },
     { id: "fuel", t: "Topped off?", reading: "gl2/fuel", acs: ["PA.II.A.R2", "PA.I.G.R1"], src: "PHAK 7 · AFH 2 · Aircraft POH",
       set: "The fuel truck is pulling away. The receipt says “topped off.” A passenger is already strapped in. Your flight relies on having both tanks full.",
       steps: [
-        { q: "Which preflight check covers the fuel risks?", o: [
-          ["Verify each tank and sample all required drains.", "best", "Use the airplane’s procedure to verify usable quantity, correct fuel and freedom from contamination. Secure the caps."],
+        { q: "After refueling, what will you check before starting?", o: [
+          ["Look in both tanks and sample every listed drain.", "best", "Follow the checklist for quantity, grade and contamination. Verify usable fuel in each tank, cross-check the gauges and secure the caps."],
           ["Match the receipt to the quantity on the gauges.", "poor", "The receipt and gauges help cross-check quantity. Neither identifies water or incorrect fuel reliably."],
           ["Sample the lowest drain and check both gauges.", "poor", "Water can collect in more than one low spot. Use all the points in this airplane’s checklist."]] },
-        { q: "The first sample has a separate layer of water. What will settle whether you can depart?", o: [
-          ["Follow the contamination checks in the POH.", "best", "Stop and resolve the contamination. Follow the full sampling and recheck procedure. If contamination remains or you’re unsure, get maintenance help before flying."],
-          ["Drain until that one sample looks clear.", "poor", "A single clean sample can miss more water trapped elsewhere."],
-          ["Let it settle and depart on the other tank.", "poor", "Changing tanks doesn’t remove the contamination or prove the rest of the system is clean."]] }],
+        { q: "The first sample has a layer of water at the bottom. What would you do before considering departure?", o: [
+          ["Use the full contamination procedure and recheck.", "best", "Follow the handbook at every required drain. Water can stay trapped elsewhere. If contamination persists or you’re unsure, stay down and get maintenance help."],
+          ["Repeat that drain until one sample looks clear.", "poor", "Water can collect in several low points. A clean second sample from one drain leaves the others unchecked."],
+          ["Draw just from the fuel strainer after settling.", "poor", "Water can still be sitting in a tank sump. The strainer sample alone won’t tell you what’s in either tank."]] }],
       deb: "Confirm the quantity you can use as well as the grade and condition. Recheck weight and balance for the fuel actually aboard." },
   ],
   gl3: [
     { id: "base", t: "Overshooting final", reading: "gl3/load", acs: ["PA.IV.B.R5", "PA.VII.D.R1"], src: "AFH 5, 8, 9 · PHAK 5",
-      set: "A tailwind on base carries you through the extended centerline. You’re low, still turning and would need a sharp correction to line up. The approach is unstable.",
+      set: "A tailwind on base carries you past the extended runway centerline. You’re low and slow, still turning, and it would take a sharp correction to line up.",
       steps: [
         { q: "What’s the next move?", o: [
-          ["Go around and set up again.", "best", "Use the normal go-around procedure. Stay coordinated, fly the airplane and account for traffic as you rejoin the pattern."],
-          ["Bank harder to get lined up.", "poor", "A steep, tightening turn at low speed can quickly eat into stall margin."],
-          ["Add inside rudder to finish the turn.", "poor", "Extra rudder toward the turn can produce a skid. Opposite aileron to hold the bank can make the situation worse."]] },
-        { q: "Back on the ground, why was the extra rudder such a trap?", o: [
-          ["A skid near a stall can lead to a spin.", "best", "At high angle of attack, yaw can make one wing stall more deeply than the other. There may be too little height to recover."],
-          ["A skid raises the wing’s critical angle of attack.", "poor", "The wing may reach critical angle of attack sooner than you expect. Skidding doesn’t raise that limit."],
-          ["A skid removes the sideways force of a slip.", "poor", "Crossing from a slip into a skid carries you past coordinated flight and into a different unbalanced condition."]] }],
-      deb: "Next time, account for the higher groundspeed on base and start a coordinated turn earlier. Keep the go-around available." },
-    { id: "turb", t: "Bumpy air, high speed", reading: "gl3/load", acs: ["PA.VII.A.R4", "PA.I.F.R2"], src: "PHAK 5 · AFH 5 · Aircraft POH",
+          ["Go around and set up again.", "best", "Use the normal go-around procedure. Stay coordinated and watch for traffic as you rejoin the pattern."],
+          ["Tighten the bank and pull.", "poor", "Pulling to tighten the turn at low speed can put the wing at its critical angle of attack."],
+          ["Use rudder to finish the turn.", "poor", "Extra inside rudder yaws the nose toward the runway faster than the airplane turns. That’s a skid."]] },
+        { q: "In the debrief, imagine using inside rudder and opposite aileron to hold the bank. What could happen if you stall in that skid?", o: [
+          ["The airplane can spin toward the inside.", "best", "The extra rudder yaws the airplane into the turn. With a stall, one wing can drop and the airplane can start spinning with too little height to recover."],
+          ["The high wing will stall first and level you.", "poor", "The outside wing can keep flying while the inside wing drops. Never count on a stall to level the airplane."],
+          ["The nose will drop straight along the runway.", "poor", "The nose may point toward the runway, but the airplane is yawing. A stall with yaw can start a spin."]] }],
+      deb: "Watch how quickly the centerline is coming up on base. With a tailwind, start the turn earlier. Go around if you can’t line up smoothly." },
+    { id: "turb", t: "Bumpy air, high speed", reading: "gl3/load", acs: ["PA.VII.A.R4", "PA.I.F.R2"], src: "PHAK 5 · AFH 5 · 172SIM Rev. 5 §2 Fig 2-1 · FAA SAIB CE-11-17",
       set: "You hit rough air while cruising in the yellow arc. You have plenty of terrain clearance and room to change course.",
       steps: [
-        { q: "Which response reduces structural risk?", o: [
-          ["Ease toward the POH rough-air speed.", "best", "Use smooth inputs, the applicable speed guidance and a route out of the turbulence. Avoid chasing every altitude change."],
-          ["Hold altitude closely with pitch changes.", "poor", "Trying to cancel every gust adds control loads to the gust loads."],
-          ["Maintain speed to clear the area sooner.", "poor", "The yellow arc is for smooth air with caution. High speed increases the loads a gust can impose."]] },
-        { q: "Your handbook lists maneuvering speeds for several weights. You’re well below maximum weight. Which value applies?", o: [
-          ["The lower speed for the lighter weight.", "best", "Use the value for the actual weight. At a lighter weight the airplane can reach the same load factor at a lower speed."],
-          ["The highest published maneuvering speed.", "poor", "The maximum-weight value can be too fast for the same abrupt input at today’s weight."],
-          ["The speed at the top of the green arc.", "poor", "The top of the green arc marks maximum structural cruising speed. It doesn’t track your current weight."]] }],
-      deb: "A maneuvering speed is conditional. It doesn’t protect against every gust, repeated reversal or combined control input." },
+        { q: "How will you handle the first few bumps while you look for a way out?", o: [
+          ["Ease back to the handbook’s rough-air speed.", "best", "Use smooth control inputs and follow the speed guidance for your airplane and weight. Allow small altitude changes as safety and any clearance permit."],
+          ["Use pitch to cancel each altitude change.", "poor", "Trying to cancel every gust adds control loads to the gust loads. Hold a steady attitude and avoid abrupt corrections."],
+          ["Hold cruise speed until you’re clear of it.", "poor", "The yellow arc is for smooth air with caution. High speed increases the loads a gust can impose."]] },
+        { q: "Your 172S handbook lists a maneuvering speed of 105 KIAS at 2,550 lb. Today you weigh 2,200 lb. Which value would you expect in the lighter-weight row?", o: [
+          ["98 KIAS", "best", "Look for a lower number as weight comes down. The 172S table gives 98 KIAS at 2,200 lb. A lighter airplane can reach the same load factor at a lower speed."],
+          ["105 KIAS", "poor", "That’s the maximum-weight entry. The lighter airplane can reach its load limit at a lower speed."],
+          ["112 KIAS", "poor", "A lighter airplane can reach the same load factor with less lift. Look for a lower maneuvering speed at the lighter weight."]] }],
+      deb: "Check the airplane’s rough-air guidance separately. Even below maneuvering speed, strong gusts, repeated reversals or combined control inputs can cause damage." },
   ],
   gl5: [
-    { id: "over", t: "Three adults and full tanks", reading: "gl5/calc", acs: ["PA.I.F.R2", "PA.I.F.R3"], src: "14 CFR 91.9 · PHAK 10 · Aircraft POH",
-      set: "Three adults, bags and full tanks put your trainer 120 lb over its takeoff limit. Full tanks give 53 usable gallons. You need 35 gallons including reserves. Use 6 lb per gallon.",
+    { id: "over", t: "Three aboard, full tanks", reading: "gl5/calc", acs: ["PA.I.F.R2", "PA.I.F.R3"], src: "14 CFR 91.9 · PHAK 10 · Aircraft POH",
+      set: "Your takeoff plan with three adults, bags and full tanks is 120 lb over the limit. At takeoff you’d have 53 usable gallons and you need 35 including reserves. Use 6 lb per gallon.",
       steps: [
-        { q: "A friend suggests removing 20 gallons. What would that solve?", o: [
-          ["Only the weight. You’d be 2 gallons short.", "best", "Twenty gallons weigh 120 lb. You would be at the weight limit with only 33 usable gallons. Change the payload or the trip and redo the fuel plan."],
-          ["Both problems. You’d have 35 gallons left.", "poor", "Subtract the full 20 from 53 usable gallons. That leaves 33, below the stated requirement."],
-          ["Neither. You’d still be 20 lb overweight.", "poor", "Twenty gallons at 6 lb per gallon remove exactly 120 lb. The remaining fuel is the problem."]] },
-        { q: "Instead, one passenger stays behind. With full tanks you’re below the weight limit. Which balance check is essential?", o: [
-          ["Recheck CG through fuel burn and landing.", "best", "A seat just went from occupied to empty. Recalculate the moment, check each limit through fuel burn and update performance for the new loading."],
-          ["Check takeoff weight by itself.", "poor", "A legal total can still put the center of gravity outside the envelope."],
-          ["Use the empty CG on the data sheet.", "poor", "The empty CG omits the people, baggage and fuel actually aboard."]] }],
-      deb: "Run the numbers again after changing a load. Both weight and center of gravity must stay within limits for the flight." },
-    { id: "da", t: "Hot afternoon, high field", reading: "gl5/da", acs: ["PA.I.F.R1", "PA.I.F.R3"], src: "PHAK 11 · AFH 6 · Aircraft POH",
-      set: "The field elevation is 5,000 feet and it’s 30 °C. You’re near maximum weight with a 4,000-foot runway and rising terrain beyond it.",
+        { q: "If you remove 20 gallons, how will you compare with the two limits?", o: [
+          ["At the weight limit, 2 gallons short.", "best", "Twenty gallons weigh 120 lb. Subtract 20 from 53 usable gallons and you have 33. You need 35, so change the load or trip."],
+          ["At the weight limit, with fuel to spare.", "poor", "Subtract the fuel removed from the usable amount. The 33 gallons left won’t cover the 35 gallons you need."],
+          ["Still 12 lb heavy, with enough fuel.", "poor", "You could remove 18 gallons and keep the required 35. That saves only 108 lb. The proposed 20 gallons solve the weight problem but cut into required fuel."]] },
+        { q: "Instead, the rear passenger stays behind. With full tanks you’re below the takeoff weight limit. What will you check next?", o: [
+          ["Recalculate balance through landing.", "best", "Removing weight behind the center of gravity moves it forward. Recalculate the loading and check weight and center of gravity through fuel burn. Update performance too."],
+          ["Check only the heaviest point at takeoff.", "poor", "Burning fuel changes the moment as well as weight. The center of gravity may move closer to a limit later."],
+          ["Use the original center of gravity again.", "poor", "A rear seat just went from occupied to empty. Both total weight and total moment changed."]] }],
+      deb: "Start with the fuel you can spare. Here that’s 18 gallons, or 108 lb. You can see the 12 lb problem before you touch a fuel cap." },
+    { id: "da", t: "Hot afternoon, high field", reading: "gl5/da", acs: ["PA.I.F.R1", "PA.I.F.R3"], src: "14 CFR 91.103 · PHAK 11 · AFH 6 · Aircraft POH §5",
+      set: "The airport is 5,000 ft above sea level and it’s 30 °C. You’re near maximum weight. A 4,000 ft runway points toward rising terrain.",
       steps: [
-        { q: "What gives you a defensible departure plan?", o: [
-          ["Compute takeoff and climb for today’s conditions.", "best", "Use actual pressure altitude, temperature, weight, wind and surface with the approved data. Allow margins for the obstacle and terrain."],
-          ["Use runway length minus the sea-level ground roll.", "poor", "The ground roll alone omits climbing clear of obstacles. Hot, high conditions can make both parts much worse."],
-          ["Use the last departure from the same airport.", "poor", "Weight and density altitude may differ substantially since the last flight."]] },
-        { q: "The climb barely clears the terrain on paper. What would improve your margin?", o: [
-          ["Wait for cooler air and reduce weight.", "best", "Cooler, denser air and less weight can improve performance. Recalculate the complete departure before deciding to go."],
-          ["Hold it on the runway to gain speed.", "poor", "Using more runway changes the point where you start climbing and can leave less distance to the obstacle."],
-          ["Climb steeply at a slower airspeed.", "poor", "Pulling below the appropriate climb speed can worsen the climb angle and reduce stall margin."]] }],
-      deb: "Check the takeoff, the climb and the route beyond the runway separately. Good acceleration doesn’t guarantee enough climb." },
-    { id: "grass", t: "A short grass strip", reading: "gl5/runway", acs: ["PA.I.F.R1", "PA.IV.C.R1"], src: "AFH 6 · PHAK 11 · Aircraft POH",
-      set: "A 2,200 ft strip has short, dry grass. You need to clear a 50 ft obstacle. Your handbook gives 1,195 ft of roll and 2,035 ft total on level pavement. Its dry-grass note adds 15% of ground roll to both distances.",
+        { q: "Which comparison tells you whether you have room to depart?", o: [
+          ["Today’s takeoff and climb path against the terrain.", "best", "Use the aircraft data for pressure altitude, temperature, weight, wind and runway conditions. Then compare the climb you can expect over the ground with the terrain ahead."],
+          ["Today’s distance over 50 ft against runway length.", "poor", "That checks one height. Terrain can rise faster than your airplane climbs after the end of the runway."],
+          ["Today’s ground roll against the full runway length.", "poor", "Getting airborne is only the first part. In hot, thin air, the airplane can take much longer to climb past the terrain."]] },
+        { q: "Your best planned climb barely clears the terrain on paper. What change is most likely to give you more room?", o: [
+          ["Wait for cooler air and take less weight.", "best", "Cooler, denser air and a lighter load can improve the takeoff and climb. Redo the full calculation and stay down unless you have enough margin."],
+          ["Stay on the ground longer to build speed.", "poor", "A longer roll moves the start of your climb closer to the terrain. Use the technique behind the published numbers."],
+          ["Climb slower than the best-angle speed.", "poor", "Pulling below the proper speed can reduce the height you gain per mile and eat into stall margin."]] }],
+      deb: "Give the runway and the hill separate checks. Can you get airborne in time? Can you climb faster than the ground rises?" },
+    { id: "grass", t: "A short grass strip", reading: "gl5/runway", acs: ["PA.I.F.R1", "PA.IV.C.R1"], src: "AFH 6 · PHAK 11 · 172SPHBUS-04 §5 Fig 5-5 · 14 CFR 91.103",
+      set: "A level 2,200 ft grass strip ends at 50 ft trees. For today’s 172S short-field takeoff in calm wind, the paved chart gives 1,195 ft of roll and 2,035 ft to clear 50 ft. For short, dry grass, add 15% of ground roll to both distances.",
       steps: [
-        { q: "Before adding a margin, what does the level-runway calculation tell you?", o: [
-          ["About 2,215 ft required. It falls short.", "best", "15% of 1,195 ft is 179.25 ft. Add that to 2,035 ft and round up. Even the book figure exceeds the available length."],
-          ["About 1,375 ft required. It fits.", "poor", "That calculation covers the roll only. You still need to climb over the obstacle."],
-          ["About 2,341 ft required. It falls short.", "poor", "You reached a conservative decision, but 15% belongs on the 1,195 ft roll. Use that correction for both distances."]] },
-        { q: "You rule it out. A longer strip nearby slopes down toward trees with calm wind. What would you need before choosing a direction?", o: [
-          ["Assess slope and obstacles in both directions.", "best", "Gravity helps acceleration downhill, but the trees still need clearance. Check uphill distance too. Get suitable data or choose another field."],
-          ["Use the downhill direction for the shorter roll.", "poor", "A shorter roll doesn’t answer whether you can clear the trees."],
-          ["Use the uphill direction to avoid the trees.", "poor", "Avoiding one obstacle doesn’t establish that you have enough runway going uphill."]] }],
-      deb: "Match the surface, slope and obstacles to reliable performance data. Change the plan if you can’t establish a margin." },
+        { q: "The grass is short and dry. Rounding up to the next foot, how much distance do you need to clear the trees before adding a safety margin?", o: [
+          ["About 2,215 ft.", "best", "15% of 1,195 ft is 179.25 ft. Add it to 2,035 ft and round up. The result already exceeds the 2,200 ft available."],
+          ["About 1,375 ft.", "poor", "That’s the adjusted ground roll. You still need enough distance to climb to 50 ft."],
+          ["About 2,341 ft.", "poor", "That adds 15% of the total distance. The note uses 15% of the ground roll, even for the correction to the total."]] },
+        { q: "You rule it out. A longer strip nearby slopes down toward trees. Wind is calm. How would you choose a departure direction?", o: [
+          ["Compare slope and obstacles both ways.", "best", "Gravity helps acceleration downhill, but the trees still need clearance. Check the uphill distance too. Get suitable data or choose another field."],
+          ["Use the downhill end to shorten the roll.", "poor", "A shorter roll doesn’t show whether the climb will clear those trees."],
+          ["Use the uphill end to avoid the trees.", "poor", "Avoiding the trees doesn’t tell you how much runway you need uphill."]] }],
+      deb: "Try a quick check. Ten percent of the roll is about 120 ft. Add half of that for 15%, about 180 ft. Use the chart and exact numbers for the decision." },
   ],
   gl7: [
-    { id: "front", t: "A cold front this afternoon", reading: "gl7/front", acs: ["PA.I.C.R1"], src: "PHAK 12 · AWH 10, 11 · PHAK 11",
-      set: "You plan a 2 p.m. local flight. A cold front is approaching from the west and a line of rapidly growing cumulus is forecast near the airport by midafternoon.",
+    { id: "front", t: "A cold front moves in", reading: "gl7/front", acs: ["PA.I.C.R1"], src: "PHAK 12 · AWH 10, 11 · PHAK 11",
+      set: "It’s 2 p.m. and you’re planning an hour of local practice. A cold front is moving in from the west. A line of rapidly growing cumulus should reach the airport by midafternoon.",
       steps: [
-        { q: "Which plan gives you useful margin?", o: [
-          ["Delay and reassess after the front passes.", "best", "Rapid growth near a front can bring gusts, shifts and storms. Reassess from the ground instead of racing the change."],
-          ["Stay in the pattern until the wind changes.", "poor", "A wind shift or gust front can arrive before the rain and disrupt the landing."],
-          ["Fly east until the first cells arrive.", "poor", "Going east may leave the front between you and the only runway you planned to use."]] },
-        { q: "The front passes. The only runway runs east–west. Tower reports a direct crosswind at 9 kt, gusting to 17. Your personal limit is 12 kt including gusts. What now?", o: [
-          ["Wait. The peak crosswind is 17 kt.", "best", "The wind is perpendicular to either runway direction. All 17 kt of that gust count. Recheck the trend and your limits before deciding again."],
-          ["Go. The crosswind averages 9 kt.", "poor", "Your limit includes gusts. A gust can arrive in the flare when you need the control margin."],
-          ["Go. The gust adds just 8 kt.", "poor", "Eight knots is the increase above 9. At the peak you may face the full 17 kt across the runway."]] }],
-      deb: "Use the forecast to choose a window, then confirm it with observations. A line on a forecast map doesn’t set your departure time." },
-    { id: "wave", t: "Strong wind over a ridge", reading: "gl7/local", acs: ["PA.I.C.R1", "PA.I.D.R3"], src: "PHAK 12 · AIM 7-6 · AWH 10, 19",
+        { q: "How will you plan for the trip back to the runway?", o: [
+          ["Wait on the ground and reassess after passage.", "best", "Your return could coincide with gusts, wind shifts and storms. A fresh briefing after the front passes lets you check what moved in behind it too."],
+          ["Fly the pattern until the surface wind shifts.", "poor", "The first shift could come with a gust front while you’re already on final. Being near the runway won’t guarantee you can land."],
+          ["Practice to the east until rain reaches home.", "poor", "Outflow can arrive before the rain. You risk putting the front between you and the runway on the way back."]] },
+        { q: "After the front, Tower reports a direct crosswind at 9 kt gusting to 17. Which figure do you compare with your 12 kt limit, including gusts?", o: [
+          ["17 kt", "best", "Wait. The wind is perpendicular to the runway, so all 17 kt count. Using the opposite runway end just moves the wind to your other side."],
+          ["9 kt", "poor", "Nine is the steady wind. Your limit includes gusts and one could arrive in the flare."],
+          ["8 kt", "poor", "Eight knots is the gust spread, the increase from 9 to 17. You could face the full 17 kt across the runway."]] }],
+      deb: "After a front, clear skies can come with gusty winds. Recheck the crosswind before you move the airplane." },
+    { id: "wave", t: "Strong wind over a ridge", reading: "gl7/local", acs: ["PA.I.C.R1", "PA.I.D.R3"], src: "PHAK 12 · AIM 7-6-7 · AWH 10, 16, 19",
       set: "Winds at ridge height are 30 knots directly across the range. You see smooth, lens-shaped clouds downwind and ragged clouds below. You’re planning your first solo mountain crossing.",
       steps: [
-        { q: "Which threat can hide under the smooth clouds?", o: [
-          ["Severe rotor turbulence and sinking air.", "best", "Strong flow across a ridge can form standing waves and turbulent rotors below. Downdrafts can exceed a trainer’s climb performance."],
-          ["Light chop confined to the cloud tops.", "poor", "The wave can extend well away from the cloud and affect air below it."],
-          ["Mostly calm air sheltered by the ridge.", "poor", "On the lee side, the ridge can generate powerful descending and rotating flow."]] },
-        { q: "The pass is clear of cloud. How should that change your plan?", o: [
-          ["Postpone or reroute well away from the ridge.", "best", "Visibility through the pass doesn’t remove the wave. Choose a route that avoids the terrain and affected air or wait."],
-          ["Cross near the pass where the gap narrows.", "poor", "Wind can accelerate through a gap. Narrowing terrain can leave no room to turn away."],
+        { q: "What can the ragged clouds beneath the smooth ones be marking?", o: [
+          ["Rotating air below a mountain wave.", "best", "The smooth lens marks wave flow. The ragged cloud below can mark a rotor with severe turbulence. Nearby sinking air can exceed a trainer’s climb capability."],
+          ["Rising thermals from sunlit slopes.", "poor", "Surface heating can produce thermals. The strongest clues here are wind across the ridge and lens-shaped clouds standing downwind."],
+          ["Moist air spilling up the windward slope.", "poor", "These clouds are downwind of the ridge. Strong flow across it can set up waves and violent rolling air below them."]] },
+        { q: "You can see through a clear pass, but the wind is still 30 kt across the ridge. What’s your plan?", o: [
+          ["Wait or take a route well clear of the ridge.", "best", "The pass can be cloud-free and still have powerful downdrafts or turbulence. Avoid the affected air and terrain."],
+          ["Use the narrow pass to shorten the crossing.", "poor", "Wind can accelerate through a gap. Narrowing terrain can leave too little room to turn away."],
           ["Cross just below the smooth cloud layer.", "poor", "The air beneath the cloud can contain a rotor even where it looks clear."]] }],
       deb: "Smooth-looking clouds can mark powerful waves. Keep a way back toward open terrain long before the ridge." },
   ],
   gl10: [
-    { id: "classb", t: "Talking to approach, near Class B", reading: "gl10/classes", acs: ["PA.I.D.R3", "PA.I.A.K2"], src: "14 CFR 91.131 · 14 CFR 61.95 · AIM 3-2-3",
-      set: "You’re VFR just below a Class B shelf. Approach assigns a transponder code and says, “Remain clear of Bravo.” Your route ahead requires a climb into the shelf.",
+    { id: "classb", t: "Under a Bravo shelf", reading: "gl10/classes", acs: ["PA.I.D.R3", "PA.I.A.K2"], src: "14 CFR 91.131 · 14 CFR 61.95 · AIM 3-2-3",
+      set: "You’re VFR below a Class B shelf. Approach assigns a transponder code and says, “Remain clear of Bravo.” You want to climb through the shelf and have room to stay outside.",
       steps: [
-        { q: "When can you climb into the shelf?", o: [
-          ["Once ATC explicitly clears you into Bravo.", "best", "Stay clear until you receive and understand the Class B clearance. Reroute early if remaining below the shelf would be unsafe."],
-          ["Once Approach says “radar contact.”", "poor", "Radar contact identifies your target. It doesn’t change the instruction to stay outside."],
-          ["Once the assigned code is showing altitude.", "poor", "A transponder code supports identification. It grants no entry permission."]] },
-        { q: "You’re planning to fly through this Bravo solo as a student. Which paperwork check is specific to that route?", o: [
-          ["Training and a current endorsement for this Bravo.", "best", "§61.95 requires specific training and an endorsement for this area within the preceding 90 days. Airport operations can require more, and some airports exclude student pilots."],
-          ["A solo endorsement for the airplane alone.", "poor", "An airplane solo endorsement alone doesn’t cover solo operations in a Class B area."],
-          ["An endorsement for another Class B area.", "poor", "Each Class B area requires its own training and endorsement for student solo flight."]] }],
-      deb: "Separate pilot eligibility from airspace authorization. A clearance solves only one of those questions." },
+        { q: "Which reply from Approach lets you start that climb?", o: [
+          ["“Cleared into the Bravo, maintain VFR.”", "best", "Wait for an explicit Class B clearance and follow any restrictions. If a clearance doesn’t come, change course early enough to stay safe and clear."],
+          ["“Radar contact, say requested altitude.”", "poor", "Radar contact means ATC has identified your target. The instruction to remain clear still stands."],
+          ["“Squawk altitude and maintain VFR.”", "poor", "The controller is asking for information. An assigned code, altitude reporting and even a request for your plans fall short of an entry clearance."]] },
+        { q: "For a later flight through this Bravo, you’ll be solo as a student training for a private certificate. Which endorsement covers the airspace?", o: [
+          ["One for this Bravo dated 60 days ago.", "best", "You need ground and flight training for this area, including flight training in it. The instructor who gave the flight training must endorse you for this area within the preceding 90 days. Airport operations can require more."],
+          ["One for this Bravo dated 100 days ago.", "poor", "The training covers the right area, but this endorsement is outside the 90-day window. Check it with your instructor before planning a solo transit."],
+          ["One for a nearby Bravo dated 30 days ago.", "poor", "The date works, but the area doesn’t. Each Class B area requires specific training and an endorsement."]] }],
+      deb: "Check your logbook before departure and listen for the clearance before entry. A student solo through Bravo needs both." },
     { id: "classd", t: "Calling the tower", reading: "gl10/classes", acs: ["PA.I.D.R3", "PA.III.A.R1"], src: "14 CFR 91.129 · AIM 3-2-5",
-      set: "You’re VFR outside Class D. The tower is open. After your call you hear, “Aircraft calling Tower, stand by.” You have room to remain clear.",
+      set: "You’re Skyhawk 172SP, VFR outside Class D. The tower is open. After you call, Tower says, “Aircraft calling Tower, stand by.” You have room to stay clear.",
       steps: [
-        { q: "May you enter yet?", o: [
-          ["No, wait outside for two-way contact.", "best", "The response was generic. Tower hasn’t established two-way communication with your aircraft yet."],
-          ["Yes, the reply acknowledged your call.", "poor", "Tower may have heard a transmission without knowing who called."],
-          ["Yes, if you keep monitoring Tower.", "poor", "Listening alone doesn’t satisfy the normal two-way requirement."]] },
-        { q: "Now Tower says, “Skyhawk One Seven Two Sierra Papa, stand by.” That’s your callsign. No instruction to remain outside. What has changed?", o: [
-          ["You may enter and keep listening.", "best", "Two-way contact is established. Follow later instructions and keep watching for traffic."],
-          ["You must wait for “cleared into Delta.”", "poor", "Class D normally requires two-way communication. A specific entry clearance is the Class B rule."],
-          ["You may join final and land if clear.", "poor", "Communication establishes entry, but Tower still needs to clear you to land."]] }],
+        { q: "How do you handle the boundary?", o: [
+          ["Stay outside until Tower identifies you.", "best", "The reply could be for any caller. Tower hasn’t established two-way communication with your airplane."],
+          ["Enter the Delta and wait for instructions.", "poor", "Hearing a reply doesn’t settle who Tower is talking to. A generic response leaves you outside."],
+          ["Enter after repeating your call sign.", "poor", "Giving your call sign again may help Tower identify you. You still need the controller’s response using your identification."]] },
+        { q: "Now Tower says, “Skyhawk One Seven Two Sierra Papa, stand by.” That’s you. There’s no instruction to stay out. What does that allow?", o: [
+          ["Enter Class D and stay on frequency.", "best", "Tower used your call sign. Two-way communication is established. Maintain contact, follow later instructions and keep looking for traffic."],
+          ["Enter once Tower clears you into Delta.", "poor", "Class D normally requires two-way communication. An explicit entry clearance is the Class B rule."],
+          ["Enter and land when the runway clears.", "poor", "Tower still needs to clear you to land. A call sign and “stand by” establish contact only."]] }],
       deb: "Listen for your identification and any restriction before crossing a boundary. Landing still requires a separate clearance." },
-    { id: "tfr", t: "A TFR on your route", reading: "gl10/other", acs: ["PA.I.D.R3", "PA.II.A.R5"], src: "14 CFR 91.103 · 14 CFR 91.141 · AIM 3-5",
+    { id: "tfr", t: "A TFR on your route", reading: "gl10/other", acs: ["PA.I.D.R3", "PA.II.A.R5"], src: "14 CFR 91.103 · 14 CFR 91.141 · AIM 3-5 · FAA NOTAM program",
       set: "You hear that a presidential visit is planned near tomorrow’s route. A screenshot in a group chat shows one circle west of the airport. Your planned route passes just south of that circle.",
       steps: [
-        { q: "What should you base the plan on?", o: [
-          ["The current TFR notice and your briefing.", "best", "Check the controlling NOTAM and match it to the chart. There may be multiple rings, locations and activation windows."],
-          ["The shared map with a few extra miles.", "poor", "A screenshot can omit vertical limits or restrictions and may already be out of date."],
-          ["The nearest airport’s weather broadcast.", "poor", "A local broadcast isn’t a comprehensive source of route restrictions."]] },
-        { q: "The current notice has a second area active from 1600Z. A delay puts you inside it at 1610Z. You don’t meet its entry conditions. What now?", o: [
-          ["Reroute clear or wait and check again.", "best", "Work out a route that stays clear for the entire time involved. Verify the latest notice before departure."],
-          ["Request flight following and use the route.", "poor", "Traffic advisories by themselves don’t authorize entry into an active TFR. Check the specific restrictions and conditions in the notice."],
-          ["Proceed if the chart still looks clear.", "poor", "An empty overlay can reflect a display, filter or data problem. The active notice still applies."]] }],
+        { q: "Which source tells you where and when the restriction applies?", o: [
+          ["The current TFR NOTAM for the route.", "best", "Read the controlling notice and match it to the chart. It may list several areas, heights, activation times and conditions for entry."],
+          ["The circle on the shared map, plus a buffer.", "poor", "A buffer around one circle won’t catch a second area or a change in times. Check the current notice."],
+          ["The destination’s current weather broadcast.", "poor", "A broadcast may alert you to a restriction. It doesn’t give you all the boundaries and conditions along the route."]] },
+        { q: "Before departure you find a second area active from 1600Z to 1800Z. A delay moves your planned crossing to 1610Z. You don’t meet its entry conditions. What now?", o: [
+          ["Plan around it or wait and recheck the notice.", "best", "Your original crossing time no longer works. Recheck the route, altitudes and timing of the whole flight against the latest notice."],
+          ["Keep the route and request flight following.", "poor", "Traffic advisories alone don’t meet the entry conditions in this notice."],
+          ["Keep the route if the map overlay is clear.", "poor", "A missing overlay could be a display filter or a data problem. The current notice still applies."]] }],
       deb: "Read the current notice for times, boundaries, altitudes and conditions. Recheck it after delays or route changes." },
   ],
   gl11: [
     { id: "cur", t: "Taking a friend up", reading: "gl11/current", acs: ["PA.I.A.R1"], src: "14 CFR 61.57",
-      set: "You’re a private pilot with a current flight review. You haven’t flown in four months. A friend asks for a day flight in a 172 landplane. You schedule some practice with your instructor.",
+      set: "You’re a private pilot with a current flight review, but you haven’t flown in four months. A friend wants a daytime ride in a tricycle-gear 172 landplane. You book time with a current instructor to regain passenger currency.",
       steps: [
-        { q: "Which practice in the 172 would meet the daytime passenger requirement if you fly it this week?", o: [
-          ["I fly three takeoffs and touch-and-goes.", "best", "Within the previous 90 days you need at least three takeoffs and three landings as sole manipulator in the same category and class. Use an instructor if rusty."],
-          ["I land three times. My instructor flies the takeoffs.", "poor", "You must fly the takeoffs as well as the landings. Watching the other pilot doesn’t count."],
-          ["My friend rides along for my three practice circuits.", "poor", "Your friend would already be aboard before you met the passenger requirement."]] },
-        { q: "Your friend asks for 21:30 instead. Sunset is 19:30 and sunrise is 06:00. Which three sets today would cover that trip if you fly all the takeoffs and landings?", o: [
-          ["Takeoffs and full stops from 20:45 to 21:15.", "best", "Make all three takeoffs and full-stop landings in the qualifying window, from one hour after sunset to one hour before sunrise, within the preceding 90 days."],
-          ["Touch-and-goes from 20:45 to 21:15.", "poor", "For this night passenger rule the landings must be to a full stop."],
-          ["Takeoffs and full stops from 19:35 to 20:15.", "poor", "The passenger window begins at 20:30 here, one hour after sunset. Civil twilight and lighting times answer other questions."]] }],
-      deb: "The review and passenger recency rules answer different questions. Regaining currency is a good time to check proficiency too." },
+        { q: "It’s just you and the instructor in the 172. Which log entry would give you the recent experience for a ride this week?", o: [
+          ["I flew three takeoffs and three touch-and-go landings.", "best", "In this trainer, touch-and-go landings can count by day. Within the preceding 90 days you need at least three takeoffs and three landings as sole manipulator in the same category and class."],
+          ["I flew three takeoffs and the instructor landed each time.", "poor", "You need to be the sole person on the controls for the landings too. Watching or sharing the controls doesn’t count."],
+          ["I made three full stops and the instructor took off each time.", "poor", "Full stops count here. You also need to make three takeoffs yourself."]] },
+        { q: "Your friend now wants a 21:30 flight. Sunset is 19:30 and sunrise is 06:00. Which practice in the 172 today would qualify if you flew all three takeoffs and landings?", o: [
+          ["Three full stops between 20:45 and 21:15.", "best", "Here the window runs from 20:30 to 05:00. You need three takeoffs and three full-stop landings in that window as sole manipulator within the preceding 90 days."],
+          ["Three touch-and-goes from 20:45 to 21:15.", "poor", "The timing works, but the landings must be to a full stop for this night passenger flight."],
+          ["Three full stops between 19:35 and 20:15.", "poor", "You’d finish before the window starts at 20:30. For carrying people at night, count one hour after sunset to one hour before sunrise."]] }],
+      deb: "Ask who flew each takeoff and landing, what they flew and when. For a night trip, check the clock and the full stops too." },
     { id: "share", t: "Who pays?", reading: "gl11/priv", acs: ["PA.I.A.K2", "PA.II.A.R4"], src: "14 CFR 61.113(c) · AC 61-142",
       set: "You’re a private pilot already planning to fly to the coast for a race. A friend going to the same event offers to pay your $300 wet rental and $20 landing fee. It’s just the two of you.",
       steps: [
-        { q: "Assuming a genuine shared purpose, what’s the most you can accept from your friend?", o: [
-          ["$160, half the eligible expenses.", "best", "The wet rental already includes fuel. Add the airport charge to get $320. Pay at least $160 yourself."],
-          ["$320, because we’re going to the same place.", "poor", "A common destination doesn’t let the passenger pay your share."],
-          ["$180, including $20 toward my insurance.", "poor", "Your separate insurance premium isn’t eligible. Only fuel, oil, airport expenditures and rental fees qualify."]] },
-        { q: "Someone suggests posting, “Pick your destination and split my costs,” on a public travel board. What should you do?", o: [
-          ["Decline to advertise rides to strangers.", "best", "A public offer can amount to holding out transportation, and letting riders pick the trip undermines a shared purpose. Don’t offer this under ordinary private pilot privileges."],
-          ["Post it if each rider pays half.", "poor", "A split bill alone doesn’t cure the public offer or supply a common purpose."],
-          ["Offer the trips at cost on weekends.", "poor", "Profit isn’t the only test for compensation. Weekend scheduling changes neither concern."]] }],
-      deb: "Ask why you’re making the flight, who’s paying and how they found you. Splitting a bill alone doesn’t resolve compensation rules." },
-    { id: "rev", t: "When was your flight review?", reading: "gl11/current", acs: ["PA.I.A.R1"], src: "14 CFR 61.56",
-      set: "You hold a private pilot certificate. The last flight review in your logbook was 25 calendar months ago. So far, you find no other qualifying event or exception.",
+        { q: "You both have a reason to make this trip. What’s the most your friend may pay toward the flight?", o: [
+          ["$160", "best", "The wet rental already includes fuel. Add the $20 landing fee to $300 and split the $320 equally. You must pay at least $160 yourself."],
+          ["$150", "poor", "That splits the rental alone. The landing fee is an eligible airport expense too, so your friend can also pay half of it."],
+          ["$170", "poor", "That splits the rental but puts the whole landing fee on your friend. You’d pay only $150 of the $320, less than your share."]] },
+        { q: "A friend suggests a public travel-board post offering flights at half cost to any destination a rider picks. What’s the issue?", o: [
+          ["Offering rides to the public on demand.", "best", "A public offer can be holding out transportation. If a rider picks the trip, you may also lack your own reason to go. Don’t post that offer under private pilot privileges."],
+          ["Charging half instead of less than half.", "poor", "With two people and eligible expenses, half can be fine. Charging less still leaves the public offer and the question of common purpose."],
+          ["Using a rental instead of an airplane you own.", "poor", "Rental fees are eligible. Ownership wouldn’t fix the public offer or give you an independent reason to make the trip."]] }],
+      deb: "Would you still make the trip without that passenger? Check your purpose, who heard the offer and how you’re splitting eligible costs." },
+    { id: "rev", t: "Your last flight review", reading: "gl11/current", acs: ["PA.I.A.R1"], src: "14 CFR 61.56",
+      set: "Your logbook shows a flight review 25 calendar months ago. You hold a private pilot certificate and want to fly solo this weekend. You find no qualifying substitute or exception.",
       steps: [
-        { q: "May you act as PIC on a local solo flight this weekend?", o: [
-          ["No, arrange a review with an instructor.", "best", "Arrange a flight review and the required endorsement before acting as PIC. Plan explicitly who will act as PIC for the review."],
-          ["Yes, if there are no passengers.", "poor", "The general flight review requirement applies even when you’re alone."],
-          ["Yes, if you’ve made three recent landings.", "poor", "Recent takeoffs and landings for passenger currency don’t substitute for a flight review."]] },
-        { q: "You find another logbook page. Which event eight months ago could change the answer?", o: [
-          ["Passing a practical test for a new pilot rating.", "best", "A qualifying practical test with an examiner can satisfy §61.56(d). Verify the date, record and applicability."],
-          ["Passing the knowledge test for that rating.", "poor", "Passing a written exam alone isn’t one of the substitutes in §61.56."],
-          ["Completing a routine aircraft rental checkout.", "poor", "A checkout alone doesn’t establish a flight review. Check for a qualifying event or actual review endorsement."]] }],
-      deb: "Use calendar months for the flight review. Check separate recent experience rules before taking passengers." },
+        { q: "What will you do before acting as pilot in command?", o: [
+          ["Arrange a flight review and get the endorsement.", "best", "Your 24-calendar-month window has passed. Arrange the review with an authorized instructor and agree in advance who will act as pilot in command during it."],
+          ["Check that your three recent landings are logged.", "poor", "Recent experience for carrying passengers is a separate requirement. It doesn’t take the place of a flight review."],
+          ["Get the rental desk to approve a local solo flight.", "poor", "Permission to rent the airplane can’t extend your flight review. The rule applies even on a short flight alone."]] },
+        { q: "You find another entry from eight months ago. Which one could satisfy the flight review rule?", o: [
+          ["Passed the practical test for an instrument rating.", "best", "A practical test for a pilot rating with an examiner qualifies under §61.56(d). Check the date and use that event for the 24-calendar-month calculation."],
+          ["Passed the knowledge test for an instrument rating.", "poor", "The written test checks knowledge. It doesn’t satisfy the flight review requirement."],
+          ["Completed a routine instrument rental checkout.", "poor", "A checkout alone doesn’t qualify. Look for an actual review endorsement or a qualifying check or test."]] }],
+      deb: "A review in June normally covers you through the last day of June two years later. Count calendar months for the review and days for passenger currency." },
   ],
   gl13: [
-    { id: "static", t: "Altimeter frozen after takeoff", reading: "gl13/block", acs: ["PA.I.G.R1", "PA.I.G.R2"], src: "PHAK 8 · Aircraft POH",
-      set: "You take off after a wet night. Well into the climb, the altimeter still reads the field elevation of 3,000 ft. Vertical speed reads zero and airspeed has fallen from 85 to 72 kt. The outside picture and power look normal. A cabin alternate static source is installed.",
+    { id: "static", t: "A frozen altimeter", reading: "gl13/block", acs: ["PA.I.G.R1", "PA.I.G.R2"], src: "PHAK 8 · Aircraft POH",
+      set: "You lift off from a 3,000 ft field after a wet night. Early in the climb, the altimeter still reads 3,000 ft, vertical speed stays at zero and indicated airspeed falls to 72 kt despite steady pitch and power.",
       steps: [
-        { q: "Which failure could explain all three readings?", o: [
-          ["Blocked static pressure source.", "best", "The altimeter and VSI need changing static pressure. Airspeed also reads low above the blockage. Maintain control, follow the POH alternate static procedure and assess a return."],
-          ["Blocked pitot inlet with an open drain.", "poor", "Pitot impact pressure affects airspeed. It doesn’t drive the altimeter and vertical speed indicator."],
-          ["Loss of the attitude gyro’s power.", "poor", "None of these gauges relies on the attitude gyro. Which air pressure line do all three share?"]] },
-        { q: "The alternate source is open. The cabin pressure is slightly lower than outside. What indication would fit?", o: [
-          ["An altitude a little above the normal reading.", "best", "Lower pressure is interpreted as greater altitude. Use the corrections and cabin configuration in this airplane’s handbook."],
-          ["An altitude a little below the normal reading.", "poor", "Higher pressure would produce the opposite indication. The alternate source here sees lower pressure."],
-          ["An altimeter fixed at field elevation.", "poor", "If it remains stuck despite a working alternate source, reassess the failure. Don’t rely on it."]] }],
-      deb: "Find the shared input. The same pressure problem can mislead the airspeed indicator as well as the two altitude instruments." },
-    { id: "pitot", t: "Airspeed goes to zero", reading: "gl13/block", acs: ["PA.I.G.R1", "PA.I.G.R2"], src: "PHAK 8 · AFH 18 · Aircraft POH",
+        { q: "Which fault could account for all three readings?", o: [
+          ["A blocked external static port.", "best", "The altimeter and vertical speed indicator need changing static pressure. Above the blockage, trapped pressure is too high, so indicated airspeed reads low. Maintain control and follow the handbook procedure."],
+          ["A blockage at the pitot inlet.", "poor", "That can affect airspeed, but the altimeter and vertical speed indicator don’t use pitot pressure."],
+          ["An incorrect altimeter setting.", "poor", "A setting error can shift the displayed altitude. It wouldn’t stop the hands from moving in a climb or change the other two indications."]] },
+        { q: "You use the cabin alternate static source as directed. Cabin pressure is slightly lower than outside. How should the altimeter compare with a normal outside source?", o: [
+          ["A little higher than normal.", "best", "The altimeter interprets lower pressure as greater altitude. Airspeed can also read high. Use the cabin setup and corrections in this airplane’s handbook."],
+          ["A little lower than normal.", "poor", "Lower pressure normally means you’ve climbed. The altimeter can’t tell whether you climbed or changed pressure sources."],
+          ["The same as the outside source.", "poor", "Both sources feed the same instrument, but here they supply different pressures. Check the corrections for the alternate source."]] }],
+      deb: "Trace the pressure line. A static problem can mislead all three instruments, and switching to cabin air can introduce a different error." },
+    { id: "pitot", t: "Airspeed goes to zero", reading: "gl13/block", acs: ["PA.I.G.R1", "PA.I.G.R2"], src: "PHAK 8 · AFH 18 · AC 91-74B · Aircraft POH §3",
       set: "Near freezing in rain, you see ice forming on the wing. Airspeed falls toward zero despite steady power and attitude. Your trainer isn’t approved for flight in icing.",
       steps: [
-        { q: "Which problem takes priority while you use the icing checklist and pitot heat as directed?", o: [
-          ["Exit the icing immediately under control.", "best", "Maintain control with reliable cues and get out of the icing. Tell ATC and get emergency help as needed. Ice on the airframe can degrade lift rapidly."],
-          ["Restore indicated speed by lowering the nose.", "poor", "Chasing an unreliable indication can lead to excessive speed or terrain conflict."],
-          ["Wait at this altitude for the probe to warm.", "poor", "Restoring the indication won’t stop the airframe from collecting ice."]] },
-        { q: "You’re clear of the icing and arranging a prompt landing, but the airspeed is still unreliable. What’s your reference?", o: [
-          ["Reliable attitude, power and visual cues.", "best", "Use the unreliable airspeed procedure appropriate to the airplane, allowing for any remaining ice. Request assistance and a suitable runway."],
-          ["GPS groundspeed in place of airspeed.", "poor", "Wind changes groundspeed without the same change in airflow over the wing. GPS can’t tell you stall margin."],
-          ["The last airspeed displayed before failure.", "poor", "Conditions and configuration change during the approach. A past reading doesn’t show what the wing is doing now."]] }],
+        { q: "You’re using the icing checklist and pitot heat as directed. What will you do about your flight path?", o: [
+          ["Leave the icing now using reliable cues.", "best", "Keep control and exit the icing promptly. Get emergency help from ATC. Ice can increase drag and reduce lift even if the airspeed indication comes back."],
+          ["Lower the nose until the needle comes up.", "poor", "If the indication has failed, chasing it could lead to excessive speed or a conflict with terrain."],
+          ["Hold your course while the probe warms.", "poor", "Pitot heat may help the indication. It can’t stop the wings from collecting ice while you wait."]] },
+        { q: "You’re out of icing in clear air and arranging a prompt landing. The airspeed reading is still unreliable. What will you use to fly the approach?", o: [
+          ["Known pitch and power, checked against the view.", "best", "Follow the airplane’s procedure and use reliable attitude, power and outside cues. Remaining ice can change the speed and configuration you need. Ask for assistance and a suitable runway."],
+          ["GPS groundspeed matched to your approach speed.", "poor", "A tailwind can give you the expected groundspeed while the wing is moving through the air too slowly. GPS can’t show your stall margin."],
+          ["The usual descent rate on the vertical speed indicator.", "poor", "The same descent rate can occur at very different airspeeds. Use pitch, power and reliable cues together."]] }],
       deb: "A working pitot heater can help restore an indication. It can’t remove the ice accumulating elsewhere on the airplane." },
   ],
   gl15: [
-    { id: "dark", t: "The panel goes dark", reading: "gl15/emerg", acs: ["PA.XI.A.R7", "PA.IX.C.R1"], src: "AFH 11, 18 · AIM 4-2-13, 4-3-13 · 14 CFR 91.125, 91.129(d)",
+    { id: "dark", t: "The panel goes dark", reading: "gl15/emerg", acs: ["PA.XI.A.R7", "PA.IX.C.R1"], src: "AFH 11, 18 · AIM 4-2-13 · AIM 4-3-13 · 14 CFR 91.125, 91.129(d)",
       set: "At night in clear weather, the panel lights and radios fail. You still see the horizon and the engine runs normally. A flashlight is within reach.",
       steps: [
-        { q: "What comes first?", o: [
-          ["Keep control and get backup light.", "best", "Establish reliable references, use your flashlight and follow the aircraft’s electrical failure procedure. Plan a prompt, safe landing."],
-          ["Search the floor for a spare fuse.", "poor", "Searching in the dark diverts your eyes and hands from the airplane."],
-          ["Turn toward the brightest lights.", "poor", "Lights can mark a road or town. Establish control and identify a suitable landing site before turning."]] },
-        { q: "An operating Class D tower is your safest landing option. You’re in VFR weather, know the traffic flow and can see the tower. Both radios are out. What authorizes landing?", o: [
-          ["A steady green light directed at you.", "best", "Remain in VFR conditions. Establish the traffic flow before entering and stay in visual contact with the tower. In flight, steady green directed at you clears you to land."],
-          ["A flashing green light directed at you.", "poor", "In flight, flashing green tells you to return for landing. Watch for the subsequent clearance."],
-          ["Steady white runway edge lights.", "poor", "Runway lighting identifies the pavement. It can’t convey a clearance."]] }],
-      deb: "Brief a reachable landing option before night flight. Keep a light and the appropriate checklist within reach by feel." },
-    { id: "hole", t: "A dark approach over water", reading: "gl15/illus", acs: ["PA.XI.A.R3"], src: "AIM 8-1-5 · AIM 2-1-2 · AFH 11",
+        { q: "What will you do in the first few seconds?", o: [
+          ["Hold attitude and light the instruments.", "best", "Use the visible horizon and your flashlight. Keep flying, follow the electrical failure procedure and plan a prompt landing."],
+          ["Check the breakers with the flashlight.", "poor", "Electrical checks come after you have dependable references. Looking down at breakers in the dark could let an unnoticed bank develop."],
+          ["Turn toward the nearest cluster of lights.", "poor", "A cluster of lights could be a town. Establish control and identify a suitable landing site before turning."]] },
+        { q: "Both radios failed in flight. At a Class D airport you know the traffic flow, have basic VFR weather and see the tower. Which signal clears you to land?", o: [
+          ["Steady green directed at you.", "best", "In the air, steady green clears you to land. Stay in basic VFR weather, fit into the flow and keep the tower in sight."],
+          ["Flashing green directed at you.", "poor", "Flashing green in flight means return for landing. Watch for a steady green landing clearance."],
+          ["Flashing white directed at you.", "poor", "Flashing white is for traffic on the ground returning to its starting point. It has no assigned meaning in flight."]] }],
+      deb: "Find the flashlight by touch before you start. At night you may need it before you can read even the first checklist item." },
+    { id: "hole", t: "Over water at night", reading: "gl15/illus", acs: ["PA.XI.A.R3"], src: "AIM 8-1-5 · AIM 2-1-2 · AFH 11",
       set: "You’re approaching a well-lit runway at night over dark water. There are no shoreline lights or other references before the threshold. You see two white and two red on the PAPI.",
       steps: [
-        { q: "Which error can the dark foreground invite?", o: [
-          ["Feeling too high and flying too low.", "best", "Without surface cues, the runway can appear farther below you than it is. A pilot who responds by descending may go dangerously low."],
-          ["Feeling too low and flying too high.", "poor", "The usual black hole tendency is toward a low approach because the pilot feels high."],
-          ["Mistaking a crosswind for a tailwind.", "poor", "The lack of foreground cues primarily distorts height and distance. Use wind information separately."]] },
-        { q: "On short final your four-light PAPI is all red and the approach is unstable. What now?", o: [
+        { q: "What can the dark water make you want to do even with two white and two red lights?", o: [
+          ["Descend because you feel too high.", "best", "Two white and two red show you’re on the visual path. With no foreground cues you can feel much higher than you are and fly dangerously low."],
+          ["Climb because you feel too low.", "poor", "Over featureless terrain the usual illusion is that you’re too high. The two white and two red lights confirm you’re on path."],
+          ["Flare because you feel too close.", "poor", "The missing foreground mainly distorts your sense of height on approach. Feeling high can tempt you below a perfectly good path."]] },
+        { q: "On short final, all four PAPI lights turn red. Your sink rate is increasing. What now?", o: [
           ["Go around and reestablish the path.", "best", "Four red lights indicate well below the visual path. Start the go-around with the correct procedure and maintain obstacle clearance."],
-          ["Level off until the colors change.", "poor", "Waiting close to the surface for the lights to change gives away your remaining margin."],
-          ["Follow the runway lights to the numbers.", "poor", "Edge lights show runway boundaries. A low, unstable approach calls for a go-around."]] }],
-      deb: "On a featureless approach, cross-check the visual slope and altitude against distance while you can still make an early decision." },
-    { id: "nightwx", t: "The town lights fade", reading: "gl15/illus", acs: ["PA.XI.A.R6", "PA.VIII.A.R1"], src: "AFH 11, 18 · PHAK 17 · AIM 6-2",
+          ["Hold level until two whites return.", "poor", "Waiting for a color change with increasing sink close to the water leaves little room for error. Go around."],
+          ["Aim farther down the lit runway.", "poor", "Moving your aiming point doesn’t arrest the sink. Four red lights and a worsening descent call for a go-around."]] }],
+      deb: "Over dark water, compare the lights with your altitude and distance from the runway while there’s still room to act." },
+    { id: "nightwx", t: "The town lights fade", reading: "gl15/illus", acs: ["PA.XI.A.R6", "PA.VIII.A.R1"], src: "AFH 11, 18 · PHAK 17 · AIM 6-1-2 · AIM 6-2-1 · AIM 6-3-2",
       set: "On a night VFR flight, town lights ahead blur and disappear. The horizon vanishes. Your attitude indicator shows a slight right bank. The instruments work, but you aren’t qualified for instrument flight.",
       steps: [
-        { q: "Where should your attention go first?", o: [
-          ["Control attitude using reliable instruments.", "best", "Keep the wings level and maintain safe pitch, power and altitude. Call ATC for emergency help promptly and work toward safe visual conditions."],
-          ["Hold the last bank angle by feel.", "poor", "In darkness or cloud you can feel level while banking. Trust cross-checked instruments."],
-          ["Look through the side window for lights.", "poor", "Searching for outside cues can allow a turn or descent to develop unnoticed."]] },
-        { q: "With the wings level, you call ATC. There’s high terrain nearby and you don’t know how far the cloud extends. What help do you request?", o: [
-          ["Declare the emergency and request vectors to VMC.", "best", "State that you’re VFR in cloud and lack an instrument rating. Give position, altitude and terrain concerns. Keep flying by the instruments. Say “unable” if an instruction is unsafe or beyond your ability."],
-          ["Ask for the weather after trying a blind turn.", "poor", "A return toward known clear air may help if safe. Don’t delay help or assume a turn has terrain clearance."],
-          ["Ask for a descent toward the lights below.", "poor", "A descent without verified clearance can take you into terrain before you find the lights."]] }],
-      deb: "Set more conservative weather and escape limits for night. Surface lights can disappear long before you recognize cloud." },
+        { q: "What will you use first to stop the bank from increasing?", o: [
+          ["Cross-check the attitude and turn instruments.", "best", "Level the wings with reliable instruments and maintain safe pitch, power and altitude. Declare an emergency promptly and ask for help reaching visual conditions."],
+          ["Use the direction you feel yourself leaning.", "poor", "Your inner ear can say you’re level while the bank increases. Correcting by feel can make the turn steeper."],
+          ["Use the slope of the last row of town lights.", "poor", "A road or a line of lights can look like a horizon even when it slopes. Searching outside can let the turn develop unnoticed."]] },
+        { q: "Wings level, you realize you’re in cloud near high terrain. You don’t have an instrument rating. What do you tell ATC?", o: [
+          ["“Mayday, in cloud, no instrument rating, need terrain clearance.”", "best", "Lead with Mayday, preferably three times. Identify yourself, give position and altitude and ask for help reaching visual conditions. Keep flying by instruments and say “unable” if you can’t safely comply."],
+          ["“Request a descent to pick up the town lights.”", "poor", "A descent without verified clearance can take you into terrain before you find the lights. Make the emergency clear."],
+          ["“Request flight following to the nearest airport.”", "poor", "That sounds like a routine VFR request. ATC needs to know you’re in cloud, need terrain clearance and lack an instrument rating."]] }],
+      deb: "At night, disappearing lights can be your first warning. Turn toward known clear conditions while you still have a horizon and a safe way out." },
   ],
 };

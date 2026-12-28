@@ -14,7 +14,8 @@ export function plainTerms(html) { return String(html || "").replace(TERMS, "$1"
 export function rich(html) { return String(html || "").replace(TERMS, (m, a, b) => { const k = find(b || a); if (!k) { console.warn("glossary missing:", norm(b || a)); return a; } return `<button type="button" class="gl" data-term="${esc(k)}" aria-controls="pop" aria-expanded="false">${a}</button>`; }); }
 
 // Auto-terms: abbreviations in lesson prose get a subtle dotted underline that opens the same popover.
-// Only the first use per paragraph, never inside links, buttons, sources, headings, visuals or question text.
+// Link the first use in prose. A glossary button inside a summary, label
+// or other control would steal the tap meant to expand or operate it.
 // Plain "VR" and "VMC" are skipped (VR routes, visual meteorological conditions); the V<sub>R</sub> form is unambiguous.
 const PLAIN = { TACAN:"tactical air navigation", FDC:"fdc notam", SIGWX:"significant weather prognostic", VSO: "vs0", VS0: "vs0", VS1: "vs1", VFE: "vfe", VNO: "vno", VNE: "vne", VA: "va", VX: "vx", VY: "vy", VG: "vg", VREF: "vref", VYSE: "vyse", VLE: "vle", VLO: "vlo", KIAS: "kias", KCAS: "kcas", KTAS: "ktas", POH: "poh", AFM: "afm", ACS: "airman certification standards", MSL: "msl", AGL: "agl",
   TPA: "traffic pattern altitude", SLD:"supercooled large drops", HSI: "horizontal situation indicator", AVIATES: "av1ate", CIGAR: "cigars", LAA: "local airport advisory", HS: "hot spot", ADC: "air data computer" };
@@ -32,7 +33,7 @@ export { PLAIN };
 const tokens = Object.keys(PLAIN).sort((a, b) => b.length - a.length).join("|");
 const RX = "(?:^|[^\\w-])((" + tokens + ")s?)(?!\\w|-[A-Z0-9])";
 const RE = new RegExp(RX, "g"), RE1 = new RegExp(RX);
-const SKIP = ".gl,a,button,.src,code,svg,h1,h2,h3,h4,.label,.qtext,.choice,.viz,input,textarea,[data-noterms]";
+const SKIP = ".gl,a,button,summary,label,select,[role=button],.src,code,svg,h1,h2,h3,h4,.label,.qtext,.choice,.viz,input,textarea,[data-noterms]";
 const BLOCK = "p,li,td,th,dd,dt,figcaption,.note";
 const mk = (k, html) => { const b = document.createElement("button"); b.type = "button"; b.className = "gl auto"; b.dataset.term = k; b.setAttribute("aria-controls", "pop"); b.setAttribute("aria-expanded", "false"); b.innerHTML = html; return b; };
 export function autoTerms(root) {
@@ -81,8 +82,13 @@ function restoreTerm(b) {
   try { b.focus({preventScroll:true}); } finally { returning = false; }
 }
 let open = null, pinned = false, tOpen = 0, tClose = 0;
-export function initPopovers() {
-  const pop = document.getElementById("pop"); const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
+// Load this listener with the first view that imports rich terms. Node also
+// uses this module to validate the glossary without a browser.
+const popup = typeof document !== "undefined" && document.getElementById("pop");
+if (popup && !popup.dataset.termsBound) initPopovers(popup);
+function initPopovers(pop) {
+  pop.dataset.termsBound = "1";
+  const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
   pop.setAttribute("aria-label", "Definition");
   let anchorY=0;
   const show = (b, pin) => {
@@ -108,16 +114,33 @@ export function initPopovers() {
       };
       pop.querySelector(".plinks").prepend(locate);
     }
-    pop.hidden = false; open = b; pinned = !!pin; b.setAttribute("aria-expanded", "true"); place(b);
+    pop.hidden = false; pop.scrollTop = 0; open = b; pinned = !!pin; b.setAttribute("aria-expanded", "true"); place(b);
   };
   const place = (b) => {
     const r = b.getBoundingClientRect();
     anchorY = r.top;
-    const pw = Math.min(380, innerWidth - 24), vh = innerHeight; pop.style.width = pw + "px"; pop.style.maxHeight = "";
-    pop.style.left = Math.min(innerWidth - pw - 12, Math.max(12, r.left + r.width / 2 - pw / 2)) + "px";
-    let ph = pop.offsetHeight; const room = Math.max(vh - r.bottom - 22, r.top - 22);
-    if (ph > room) { pop.style.maxHeight = Math.max(160, room) + "px"; ph = pop.offsetHeight; }
-    const below = vh - r.bottom - 22 >= ph || vh - r.bottom >= r.top; pop.style.top = (below ? Math.min(r.bottom + 10, vh - ph - 12) : Math.max(12, r.top - ph - 10)) + "px";
+    // Keep both navigation bars usable, including the phone's bottom bar
+    // and its safe-area inset. Measure the bars after any rotation.
+    const nav = document.getElementById("nav");
+    const top = document.getElementById("top")?.getBoundingClientRect().bottom || 0;
+    const rail = document.querySelector(".reader > .prog")?.getBoundingClientRect();
+    const ceiling = (rail && rail.top <= top + 1 ? Math.max(top, rail.bottom) : top) + 8;
+    const floor = (nav && getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().top : innerHeight) - 8;
+    const above = r.top - 10 - ceiling, below = floor - r.bottom - 10;
+    const left = r.left - 22, right = innerWidth - r.right - 22;
+    // On a landscape phone use the wider side of the word if neither
+    // vertical gap fits a definition. Keep keyboard focus in sight.
+    const beside = Math.max(above, below) < 180 && Math.max(left, right) >= 250;
+    const pw = Math.min(380, beside ? Math.max(left, right) : innerWidth - 24);
+    const x = beside ? (right >= left ? r.right + 10 : r.left - pw - 10) : r.left + (r.width - pw) / 2;
+    pop.style.width = pw + "px";
+    pop.style.left = Math.min(innerWidth - pw - 12, Math.max(12, x)) + "px";
+    const room = beside ? floor - ceiling : Math.min(floor - ceiling, Math.max(above, below));
+    pop.style.maxHeight = Math.max(64, room) + "px";
+    const ph = pop.offsetHeight;
+    const y = beside ? r.top + (r.height - ph) / 2
+      : below >= ph || below >= above ? r.bottom + 10 : r.top - ph - 10;
+    pop.style.top = Math.max(ceiling, Math.min(y, floor - ph)) + "px";
   };
   const close = (refocus) => { clearTimeout(tOpen); if (!open) return; const b = open; pop.hidden = true; pop.querySelector(".plinks button")?.remove(); open = null; pinned = false; b.setAttribute("aria-expanded", "false"); if (refocus && b.isConnected) restoreTerm(b); };
   document.addEventListener("click", (e) => {

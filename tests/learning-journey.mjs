@@ -15,15 +15,17 @@ try {
   for (const [width,height] of [[320,640],[390,844],[768,1024],[1366,880]]) {
     const compact=width<1000;
     const ctx=await browser.newContext({viewport:{width,height}, isMobile:compact, hasTouch:compact, reducedMotion:"reduce"});
-    await ctx.addInitScript(()=>localStorage.setItem("sqs.access","1"));
+    await ctx.addInitScript(origin=>{
+      if (location.origin===origin) localStorage.setItem("sqs.access","1");
+    },root);
     let page, n=0;
     const errors=[];
+    ctx.on("page",p=>p.on("pageerror",e=>errors.push([p.url(),e.message])));
     const one = selector => page.locator(selector);
     const shot = name => process.env.SHOTS && page.screenshot({path:`${process.env.SHOTS}/${name}-${width}.png`});
     const start = async()=>{
       page=await ctx.newPage();
       page.setDefaultTimeout(12000);
-      page.on("pageerror",e=>errors.push([page.url(),e.message]));
       await page.goto(root+"/");
     };
     const click = async selector => {

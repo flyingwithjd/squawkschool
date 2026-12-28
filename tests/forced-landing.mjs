@@ -28,9 +28,15 @@ if(process.env.BROWSER)await diagramTest(async({open,press,fit})=>{
   }
   const s=await open("gl9/safety",".impact-energy");
   const slider=s.locator("input[type=range]");
+  assert.equal(await slider.inputValue(),"60");
+  assert.match(await s.locator("h3").textContent(),/44% more energy/);
   for(let v=30;v<=100;v+=5){
     await slider.evaluate((el,x)=>{el.value=x;el.dispatchEvent(new Event("input",{bubbles:true}));},v);
     await fit(s);
+    const text=await s.locator("h3").textContent();
+    if(v===50) assert.match(text,/double/);
+    else if(v===100) assert.match(text,/four times/);
+    else assert.ok(text.includes(Math.abs(100-(v/5)**2)+"% "+(v>50?"more":"less")+" energy"),text);
     assert.ok((await s.locator("svg").first().getAttribute("aria-label")).includes(stopExample(v).feet.toFixed(1)+" ft"));
   }
   const t=await open("gl9/eft/view/2",".turn-cost");

@@ -46,12 +46,15 @@ function front(g, curve, kind, selected) {
   }
 }
 
-export function mount(host){
-  let mode="sfc", selected="route";
-  const scene=pxScene(host,{cls:"wxc", heading:true,corners:{tl:"Training chart", tr:"Day 1 · 12Z"}},draw);
+export function mount(host,{initial}={}){
+  let selected=Object.hasOwn(keys,initial?.feature)?initial.feature:"route";
+  let mode=initial?.mode==="prog"||rain(selected)?"prog":"sfc";
+  const validTime=()=>mode==="sfc"?"Day 1 · 12Z":"Day 2 · 00Z";
+  const scene=pxScene(host,{cls:"wxc", heading:true,corners:{tl:"Training chart", tr:validTime()}},draw);
   const {F,el}=scene;
   const selector=h("select",{"aria-label":"Inspect a chart feature",class:"viz-input"},
     ...Object.entries(keys).map(([key,[label]])=>h("option",{value:key},label)));
+  selector.value=selected;
   const choose=k=>{
     selected=rain(k) && mode==="sfc"?"route":k;
     selector.value=selected;
@@ -59,7 +62,7 @@ export function mount(host){
   };
   chips(row(F.ctrl),[["sfc","Analysis"],["prog","+12 h prog"]],mode,value=>{
     mode=value;
-    F.corner("tr",mode==="sfc"?"Day 1 · 12Z":"Day 2 · 00Z");
+    F.corner("tr",validTime());
     updateChoices();
     choose(selected);
   },{label:"Surface chart"});

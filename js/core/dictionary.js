@@ -1,5 +1,6 @@
 // Lessons keep their small, synchronous vocabulary. Only the glossary and
 // students who actually search request the extended reference vocabulary.
+import { loadPart } from "./util.js?v=ca0d48736e";
 import { G, term } from "./rich.js?v=ca0d48736e";
 
 export const dictionary = new Map(Object.entries(G));
@@ -29,7 +30,7 @@ for (const [key, entry] of dictionary) {
 
 let request;
 export function loadDictionary() {
-  return request ??= import("../../data/handbook-terms.js?v=ca0d48736e").then(({entries, alternateNames}) => {
+  return request ??= loadPart(import.meta.url,"../../data/handbook-terms.js?v=ca0d48736e").then(({entries, alternateNames}) => {
     for (const entry of entries) {
       const key = entry.term.toLowerCase();
       dictionary.set(key, entry);

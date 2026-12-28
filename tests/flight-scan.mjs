@@ -26,12 +26,16 @@ await diagramTest(async({open,press,fit})=>{
     await choose(0,drill);
     assert.equal(await value("asi"),["100 KIAS","100 KIAS","80 KIAS","92 KIAS"][drill]);
     await choose(1,1);
+    assert.match(await panel.locator(".ip-top .tl").innerText(),/RPM/);
     assert.deepEqual(await panel.locator(".ip-cell.on").evaluateAll(a=>a.map(b=>b.dataset.v)),["ai","tach"]);
     assert.equal(await value("vsi"),["0 fpm","0 fpm","+600 fpm","+200 fpm"][drill]);
     await choose(1,2);
     assert.equal(await value("vsi"),["+600 fpm","-500 fpm","0 fpm","-300 fpm"][drill]);
     assert.equal(await value("alt"),["4,600 ft","4,400 ft","4,500 ft","4,600 ft"][drill]);
     assert.equal(await panel.locator(".ip-cell.on").count(),5);
+    const cue=panel.locator(".ip-top .tl");
+    assert.equal(await cue.innerText(),(await value("asi"))+" · "+(await value("vsi")));
+    assert.ok(await cue.evaluate(el=>getComputedStyle(el).fontSize==="14px"&&el.scrollWidth<=el.clientWidth+1));
     await fit(panel);
   }
   const v=await open("fl11/t180",".lost-horizon");

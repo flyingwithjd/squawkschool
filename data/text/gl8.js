@@ -5,70 +5,72 @@ export default {
       body: `<p>You plan to leave home at 16Z and fly back into the same field at 18Z. How could sunshine now turn into a one-way trip? Build a weather picture for the whole trip, including the times and places where you could change plans. These reports are for practice only.</p>
 <p>A pilot can self-brief or get help from Flight Service. Gather all available information relevant to the flight, including weather, notices, restrictions, runway data, fuel and alternatives. Check for updates before leaving. <span class="src">14 CFR 91.103 · AC 91-92</span></p>
 <ul><li><strong>[[Outlook briefing]].</strong> Planning at least six hours ahead? Start here. Get a standard or abbreviated briefing closer to departure.</li>
-<li><strong>[[Standard briefing]].</strong> Starting from scratch for an upcoming flight? Expect adverse conditions first. That includes an airport closure. Listen for any VFR warning, then the [[synopsis|Synopsis]], current conditions as applicable, forecasts, winds aloft, NOTAMs and other relevant information.</li>
+<li><strong>[[Standard briefing]].</strong> Starting from scratch for an upcoming flight? Listen early for adverse conditions, including airport closures. The briefer can combine these with a VFR warning and the [[synopsis|Synopsis]] in any order. Expect current conditions as applicable, forecasts, winds aloft, NOTAMs and other relevant information.</li>
 <li><strong>[[Abbreviated briefing]].</strong> Updating an earlier briefing or filling a specific gap? Give the source and time of the information you have and say what you need.</li></ul>
 <p>If you hear “[[VFR flight not recommended]],” ask which conditions led to it. Take that advice seriously. Recheck legal limits, your instructor’s restrictions and your own margins before deciding. <span class="src">AIM 7-1 · 14 CFR 61.89</span></p>
-<p><strong>Give the briefer a decision to help with.</strong> Give your identification, flight rules, type, departure point, route, destination, altitude, departure time and time en route. Try asking, “The front is moving toward home. If we arrive an hour late, where could the ceiling come down first?”</p>
+<p><strong>Tell the briefer what you’re planning.</strong> Include your aircraft identification and type, flight rules, departure point and time, route, altitude, destination and estimated time en route. Try asking, “The front is moving toward home. If we arrive an hour late, where could the ceiling come down first?”</p>
 <p>The synopsis explains the weather system driving the change. Compare it with the actual observations. If the front is running ahead of the forecast, move your decision point earlier. <span class="src">PHAK 13 · AIM 7-1-5</span></p>`,
-      viz: { type: "worked", opts: { example: "gl8/brief" } },
-      kdr: { k: "Explain when each briefing fits and why adverse conditions come first.", d: "Choose a briefing and check departure, route, arrival and alternatives.", r: "Skipping a briefing because the sky looks fine.", codes: ["PA.I.C.K1", "PA.I.C.K2"] } },
+      viz: [{ type: "worked", opts: { example: "gl8/brief" } }, { type: "briefing-time" }],
+      kdr: { k: "An abbreviated briefing updates an earlier one. Give Flight Service the source and time of your earlier information.", d: "Your return slips an hour as a front approaches. Ask the briefer one question that could change your plan.", r: "Sunshine at takeoff can hide a problem on the way home. Check both legs before leaving.", codes: ["PA.I.C.K1", "PA.I.C.K2"] } },
     { id: "metar", label: "METAR · PHAK 13", title: "Reading a METAR",
       body: `<p><strong>Right airport, right time?</strong> A [[METAR]] describes an observation at one station. Find the station first. Then split <code>121653Z</code> into the 12th at 1653 [[UTC]]. If a newer [[SPECI]] reports a change, use it. Weather can change again before you get there.</p>
-<p>Read in groups. After the time and any modifier, expect wind from degrees true in knots, visibility in statute miles, any significant [[present weather]], cloud cover, temperature and dew point in °C, altimeter setting and remarks. Try <strong>Find it</strong> to locate three clues in each report. <span class="src">AWH 24</span></p>`,
+<p>Read in groups. In a U.S. report, read the wind direction in degrees true and speed in knots. Then look for visibility in statute miles, any significant [[present weather]], cloud cover, temperature and dew point in °C, altimeter setting and remarks. Try <strong>Find it</strong> to locate three clues in each report. <span class="src">AWH 24</span></p>`,
       viz: { type: "metar", opts: { kind: "metar", kinds: ["metar", "metar2"] } },
       body2: `<p><strong>Talk through the first report.</strong> <code>14012G20KT</code> gives wind from 140° true at 12 kt, gusting to 20. <code>3SM -RA BR</code> gives 3 statute miles in light rain and mist. <code>17/16</code> is only a 1 °C spread. Check the next observation for lower cloud or visibility. <code>A2978</code> sets the altimeter to 29.78 inHg.</p>
-<p><strong>Read the [[cloud cover]].</strong> Multiply each base by 100. In <code>FEW008 SCT015 BKN028 OVC060</code> the lowest cloud is 800 ft above the field, but the first broken layer sets a 2,800 ft ceiling. Each layer includes the sky already covered below it. Adding the fractions would double-count that sky.</p>
+<p><strong>Read the [[cloud cover]].</strong> Multiply the three digits by 100 for feet above the station. In <code>FEW008 SCT015 BKN028 OVC060</code>, the lowest base is 800 ft up. The first broken layer sets a 2,800 ft ceiling. Each layer already counts the sky covered below it.</p>
+<p><strong>Comparing that base to your altimeter?</strong> Add the field elevation. At an airport 1,200 ft MSL, that broken layer starts around 1,200 + 2,800 = <strong>4,000 ft MSL</strong> over the field.</p>
 <p>If the groups end at <code>SCT015</code>, there’s no reported ceiling. Cloud clearance still matters. Now your instructor reads “broken at fifteen hundred” from a new METAR. Change that last group to <code>BKN015</code>. The base stays at 1,500 ft above the station. The extra coverage gives you a ceiling.</p>
 <p>If fog hides the sky, <code>VV002</code> gives 200 ft of [[vertical visibility]]. That’s the indefinite ceiling. <span class="src">AWH 24</span></p>
 <details class="worked"><summary>How much of the sky can an automatic station see?</summary><p>Check what the station measures. An [[ASOS]] has a cloud height sensor. An [[AWOS]] A reports only an altimeter setting. A broadcast that gives no cloud information can’t tell you the sky is clear. <span class="src">AIM 7-1-10 · AC 150/5220-16E</span></p><p><code>CLR</code> means the station detected no layers through 12,000 ft AGL. Clouds can be higher, or nearby but away from the sensor. <code>SKC</code> is a human observer’s clear sky report.</p><p><code>AUTO</code> after the time means the report was fully automatic. <code>COR</code> flags a correction. Look after <code>RMK</code> for <code>AO2</code> if the station can distinguish liquid from frozen precipitation, or <code>AO1</code> if it can’t. A station with that sensor can still have an observer. <span class="src">AWH 24</span></p></details>
 <details class="worked"><summary>Read the smaller groups in FAA Figure 12</summary><p><code>RAB35</code> means rain began at 35 minutes past the hour. <code>RAE45</code> would mean it ended at minute 45. A group like <code>R04/2200FT</code> means 2,200 ft of [[runway visual range|RVR]] on Runway 04. Older examples may omit the final <code>FT</code>.</p><p>Watch placement. A leading <code>M</code> in <code>M02/M05</code> means minus. A leading plus or minus before <code>TSRA</code> tells you how hard it’s raining in a thunderstorm. Keep clear even if the rain is light. <span class="src">AWH 24 · AIM 7-1</span></p></details>`,
-      kdr: { k: "METAR groups, cloud cover, ceilings and automated-station limits.", d: "Choose the latest report and distinguish the cloud base from the ceiling.", r: "Reading wind as magnetic or heights as MSL.", codes: ["PA.I.C.K2a", "PA.I.C.R2b"] } },
+      kdr: { k: "The lowest broken or overcast layer sets the ceiling. If the sky is obscured, look for vertical visibility.", d: "Read FEW008 SCT015 BKN028 OVC060 aloud. Give the lowest base and the ceiling in feet above the field.", r: "A newer SPECI can undo an hourly METAR’s good news. Check the station and observation time.", codes: ["PA.I.C.K2a", "PA.I.C.R2b"] } },
     { id: "taf", label: "TAF · PHAK 13", title: "Reading a TAF",
       body: `<p><strong>Start with your arrival time in UTC.</strong> A routine U.S. [[TAF]] forecasts conditions within 5 statute miles of the center of an airport’s runway complex, usually for 24 or 30 hours. Check for amendments (<code>AMD</code>) and use other products along the route.</p>
 <p>The issue time ends in Z. Read the day-hour pairs in <code>1112/1212</code> as 12Z on day 11 through 12Z on day 12. An ending hour of 24 means midnight at the <em>end</em> of that day.</p>
 <p><strong>Find the prevailing conditions.</strong> Start with the first wind group. Each <code>FM</code> replaces the prevailing forecast at a particular minute. <code>FM111500</code> starts at 1500Z on the 11th. <code>P6SM</code> means visibility over 6 statute miles. Read the same cloud heights as a METAR. <code>CB</code> marks cumulonimbus. <span class="src">AWH 27</span></p>
-<p><strong>Check what could overlap.</strong> In a National Weather Service (NWS) forecast, <code>TEMPO</code> warns of short changes, each up to one hour, together covering less than half the window. The omitted elements still follow the prevailing forecast. A short change can cover your entire approach.</p>
+<p><strong>Check what could overlap.</strong> In a National Weather Service (NWS) forecast, <code>TEMPO</code> warns of short changes, each up to one hour, together covering less than half the window. If the group lists rain and clouds but leaves out wind, keep the prevailing wind. Even a brief drop in visibility could cover your whole approach.</p>
 <p><code>PROB30 1202/1205 3SM TSRA BKN030CB</code> means a 30% chance of the listed thunderstorm conditions from 02Z to 05Z on day 12. It gives no duration. Plan a way to stay clear, with enough fuel to use it. <span class="src">AWH 27 · AIM 7-1</span></p>
 <details class="worked"><summary>Why does FAA Figure 15 also show <code>PROB40</code> and <code>BECMG</code>?</summary><p>That figure includes older example groups. Read <code>PROB40</code> as a 40% chance, and <code>BECMG</code> as a change during the stated period. The NWS uses <code>PROB30</code> for probability and excludes <code>BECMG</code>. You may encounter the other groups in international or military forecasts. <span class="src">AIM 7-1 · AWH 27</span></p></details>`,
       viz: [{ type: "metar", opts: { kind: "taf", kinds: ["taf"] } }, { type: "experiment", opts: { id: "timing" } }],
-      kdr: { k: "TAF valid periods, change groups and limits.", d: "Find the block that covers your arrival time.", r: "Ignoring a TEMPO or PROB30 thunderstorm that overlaps your ETA.", codes: ["PA.I.C.K2c"] } },
+      kdr: { k: "An FM group replaces the prevailing forecast. TEMPO changes only the elements it lists.", d: "Use the day 11 TAF to brief the wind at 13Z and again at 15Z.", r: "A temporary drop in visibility can cover your whole approach. Check every group that overlaps your arrival.", codes: ["PA.I.C.K2c"] } },
     { id: "fb", label: "Winds aloft · PHAK 13", title: "Winds aloft forecast",
       body: `<p><strong>Match the forecast to your flight.</strong> In a [[winds aloft]] table, check the time marked <code>VALID</code> and the <code>FOR USE</code> interval. Find the station row and follow it to the flight altitude. Blank slots matter. Skipping one can give you the wind thousands of feet too high.</p>
 <p>Read <code>2321-04</code> in pairs. From <strong>230° true</strong> at 21 kt, temperature −4 °C. On a course of 230° true the wind is directly against you. On the return it’s behind you. Use the same north reference for both wind and course. <span class="src">AWH 27</span></p>
 <h3>Light wind, fast wind and missing numbers</h3>
 <ul><li>Read <code>9900</code> as light and variable, under 5 kt. Check for this code before the high-speed rule.</li>
-<li>If the first pair is 51–86, subtract 50 and add 100 to the wind speed. <code>731960</code> gives 230° at 119 kt and −60 °C. Above 24,000 ft the minus sign is understood. A decoded 199 kt can mean 199 kt or more.</li>
-<li>Wind is omitted within 1,500 ft of station elevation. Temperature is omitted within 2,500 ft and throughout the 3,000 ft column. At Amarillo the 6,000 ft level is roughly 2,400 ft above the station. You get the wind alone.</li></ul>
+<li>If the first pair is 51–86, subtract 50 before multiplying by 10 for degrees true. Add 100 to the wind speed. <code>731960</code> gives 230° at 119 kt and −60 °C. Above 24,000 ft the minus sign is understood. A decoded 199 kt can mean 199 kt or more.</li>
+<li>Subtract the station elevation from the forecast altitude. The table omits winds for levels within 1,500 ft of the station elevation and temperatures for levels within 2,500 ft. The 3,000 ft column never gives temperature. At Amarillo the 6,000 ft level is roughly 2,400 ft above the station. You get the wind alone.</li></ul>
 <p>These are separate samples from FAA Figure 17 and the Aviation Weather Handbook. The table uses feet for the low levels. The 39,000 ft column represents flight level 390. <span class="src">PHAK 13 · AWH 27</span></p>`,
       viz: { type: "metar", opts: { kind: "fb", kinds: ["fb"] } },
-      kdr: { k: "FB coding and its exceptions.", d: "Choose a cruise altitude with the best wind.", r: "Mixing true wind from the FB with magnetic headings without correcting.", codes: ["PA.I.C.K2e"] } },
+      kdr: { k: "Winds aloft come from the direction shown in degrees true. Compare them with your true course.", d: "Decode 2321-04. Sketch the wind arrow beside a course of 230° true, then reverse the course.", r: "Skipping a blank column can put the wind for a different altitude into your fuel plan.", codes: ["PA.I.C.K2e"] } },
     { id: "adv", label: "Inflight advisories · PHAK 13; AWH 26", title: "Will the hazard reach your route?",
       body: `<p>Check <strong>where, when and how high</strong>. If a 6,500 ft route is outside an advisory at 15Z but inside at 18Z, how would you plan for a 17Z crossing?</p>
-<p>In the lower 48, the [[G-AIRMET]] replaced the old text [[AIRMET]]. Compare the forecast times on either side of your crossing. <strong>Plan for the hazard between snapshots</strong> if it appears at either end, unless more specific timing is given. Forecasts are three hours apart. New sets come every six hours with updates as needed. <span class="src">AWH 26 · NWS SCN 24-92</span></p>
-<ul><li><strong>[[Sierra|AIRMET Sierra]]</strong> flags IFR conditions or mountain obscuration. Both airports could be clear while a ridge between them disappears in cloud.</li>
-<li><strong>[[Tango|AIRMET Tango]]</strong> covers moderate turbulence, strong sustained surface winds and nonconvective low-level wind shear. A turbulence area can carry a mountain wave label. Check the lee side of the range. <span class="src">NWS SCN 26-17</span></li>
+<p>In the lower 48, the [[G-AIRMET]] replaced the old text [[AIRMET]]. Compare the forecast times on either side of your crossing. <strong>Plan for the hazard between snapshots</strong> if it appears at either end, unless more specific timing is given. Forecast times are at most three hours apart. Look for extra snapshots in the first six hours. A new set comes out every six hours, with updates as needed. <span class="src">AWH 26 · NWS SCN 24-92</span></p>
+<ul><li><strong>[[Sierra|AIRMET Sierra]]</strong> flags IFR conditions or widespread mountain obscuration. Both airports could be clear while a ridge between them disappears in cloud.</li>
+<li><strong>[[Tango|AIRMET Tango]]</strong> covers moderate turbulence, strong sustained surface winds and nonconvective low-level wind shear. Check for a mountain wave on the lee side of a range. A light trainer can get a much rougher ride than a jet in the same air. Look for a recent [[PIREP]] from a similar airplane at your altitude. <span class="src">NWS SCN 26-17</span></li>
 <li><strong>[[Zulu|AIRMET Zulu]]</strong> shows moderate icing and freezing levels. Check for moisture as well as temperature.</li></ul>
-<h4>What if the hazard is more severe?</h4>
+<h3>What if the hazard is more severe?</h3>
 <p>A domestic nonconvective [[SIGMET]] in the lower 48 can warn of severe icing, severe or extreme turbulence, volcanic ash, or widespread dust or sand cutting surface visibility below three miles. Check the stated times. These can be valid for up to four hours. <span class="src">AIM 7-1 · AWH 26</span></p>
-<p>A [[Convective SIGMET]] covers dangerous thunderstorms, including qualifying lines, areas, embedded or severe storms. Assume severe or greater turbulence, severe icing and low-level wind shear. Give storms a wide berth even if you see no advisory.</p>
-<p><strong>Read the expiration.</strong> A routine 1355Z bulletin with <code>VALID UNTIL 1455Z</code> needs an update for a 1500Z crossing. The U.S. product changed from two hours to <strong>one hour</strong> in December 2026. Routine bulletins arrive at 55 past the hour, with special updates as needed. Storms can last much longer. <span class="src">NWS SCN 26-85 · Aviation Weather Center</span></p>
+<p>A [[Convective SIGMET]] covers dangerous thunderstorms, including qualifying lines, areas, embedded or severe storms. Assume severe or greater turbulence, severe icing and low-level wind shear. Plan to stay <strong>at least 20 NM from each storm</strong>, even without an advisory. Allow more room for growth, movement and delays in the radar picture. If you can’t keep that margin, wait or divert. <span class="src">AC 91-92 §8.2 · AIM 7-1-27</span></p>
+<p><strong>Read the expiration.</strong> A 1355Z bulletin says <code>VALID UNTIL 1455Z</code>. You expect to reach the area at 1500Z. Would you count on the storms ending in time? Plan a detour or delay now and check for updates.</p>
+<p>U.S. Convective SIGMETs cover up to <strong>one hour</strong>. Routine bulletins come at 55 past the hour. Special bulletins can come sooner. Since December 2026, the bulletin points to other NWS products for the longer outlook. <span class="src">NWS SCN 26-85 · Aviation Weather Center</span></p>
 <p>Also check for a [[Center Weather Advisory|CWA]]. It can flag a developing hazard or refine an existing warning for up to two hours. A small area can still cover your whole route. <span class="src">AWH 26</span></p>`,
-      viz: { type: "worked", opts: { example: "gl8/adv" } },
-      kdr: { k: "Advisory types, criteria and validity.", d: "Check every advisory along your route during the briefing.", r: "Treating an AIRMET as 'only moderate' in a trainer.", codes: ["PA.I.C.K2g", "PA.I.C.K2d", "PA.I.C.R1c"] } },
+      viz: [{ type: "worked", opts: { example: "gl8/adv" } }, { type: "storm-time" }],
+      kdr: { k: "Between G-AIRMET forecasts, plan for hazards shown on either map along your route unless more precise timing is given.", d: "Compare the two turbulence maps. How does the shaded area move relative to the ridge?", r: "A Convective SIGMET can expire while storms still block the route. Check the next bulletin and current reports.", codes: ["PA.I.C.K2g", "PA.I.C.K2d", "PA.I.C.R1c"] } },
     { id: "pirep", label: "PIREPs and in-cockpit weather · PHAK 13", title: "PIREPs: pilot weather reports",
       body: `<p>You’re considering a 5,000 ft crossing. A nearby [[PIREP]] has <code>/FL065</code> in it. Should you ignore it because that’s 1,500 ft higher? Find the <code>/TB</code> group before you decide.</p>
 <p>Locate <code>/OV</code> for position, <code>/TM</code> for encounter time, <code>/FL</code> for initial encounter altitude and <code>/TP</code> for aircraft type. The call could come later. This pilot was descending. The <strong>turbulence layer</strong> runs from 4,000 to 6,000 ft MSL, right through your planned altitude. <span class="src">AWH 24.5</span></p>
 <p>Compare the bases too. In this report, <code>/SK BKN035-TOP055</code> puts the broken layer between 3,500 and 5,500 ft MSL. A nearby METAR gives heights above the station. Check the terrain and your way out before you commit to a crossing.</p>
-<h4>What would help the next pilot?</h4>
+<h3>What would help the next pilot?</h3>
 <p>You can report turbulence from a light airplane. Include the type. A Cessna 172 and a transport jet may experience the same air differently. Tell ATC or Flight Service what happened in plain language. Try this separate example. “Ten miles west of Summit at 1630 Zulu, Skyhawk, moderate turbulence between four and six thousand on descent.” Add how long it lasted and what it did to the airplane. Even a smooth ride in an area of forecast turbulence is worth reporting.</p>
-<p><code>UA</code> marks a [[routine pilot report]]. <code>UUA</code> flags an [[urgent pilot report]], for instance severe turbulence, severe icing, hail or volcanic ash. For low-level wind shear within 2,000 ft of the surface, report the airspeed change if known. A fluctuation of at least 10 kt or an unspecified change is treated as urgent. Fly the airplane first and report promptly when able. <span class="src">AIM 7-1-18 · AWH 24</span></p>
-<p>Cross-check reports with your briefing. Use cockpit NEXRAD to <a href="/lesson/gl8/sources">plan well ahead of the weather</a>. <span class="src">AIM 7-1-9</span></p>`,
-      kdr: { k: "Locate the conditions, altitude range and time in a PIREP.", d: "Give a pilot report with location, time, altitude, aircraft type and conditions.", r: "Missing a hazard because its layer differs from the initial altitude.", codes: ["PA.I.C.K4", "PA.I.C.R2a"] },
+<p><code>UA</code> marks a [[routine pilot report]]. <code>UUA</code> flags an [[urgent pilot report]], for instance severe turbulence, severe icing, hail or volcanic ash. For low-level wind shear within 2,000 ft of the surface, report the airspeed change if known. Flight Service treats that wind shear report as urgent if the airspeed fluctuates by at least 10 kt or you can’t give a value. Fly the airplane first and report promptly when able. <span class="src">AIM 7-1-18 · FAA JO 7110.10, Ch 8 · AWH 24</span></p>
+<p>Cross-check reports with your briefing. Cockpit NEXRAD can lag behind a storm. Use it to <a href="/lesson/gl8/sources">plan a wide detour</a> early. <span class="src">AIM 7-1-9</span></p>`,
+      kdr: { k: "A PIREP’s /FL gives the initial encounter altitude. Check /TB for the reported turbulence layer.", d: "Turn the Skyhawk report into a short radio call describing where, when and how rough the ride was.", r: "A jet’s smooth ride can be misleading in a trainer. Check aircraft type as well as time and altitude.", codes: ["PA.I.C.K4", "PA.I.C.R2a", "PA.I.C.K2a", "PA.I.C.R2c"] },
       viz: { type: "metar", opts: { kind: "pirep", kinds: ["pirep"] } } },
     { id: "scn", label: "Flight decisions", title: "When the forecast changes",
       body: `<p>In each situation, name the cue that would make you change course or delay. Choose an action. Then compare it with the next report or the view outside. Would you still make the same call?</p>`,
       viz: { type: "scenario", opts: { set: "gl8" } },
-      kdr: { k: "Weather decisions: forecasts below your minimums, thunderstorms and fog.", d: "Make and revise a go/no-go or continue/divert decision.", r: "Continued VFR into IMC and old datalink weather.", codes: ["PA.I.C.R1", "PA.VI.C.R3"] } },
+      kdr: { k: "Pick a backup airport and decide what weather change would send you there while the route is still clear.", d: "Sketch a thin, even fog layer over a runway. Which view passes through more fog, overhead or on final?", r: "Waiting for a better report can use up the fuel you need to reach a clear airport.", codes: ["PA.I.C.R1", "PA.VI.C.R3"] } },
   ],
 };
 
@@ -79,7 +81,7 @@ export const reasoning = {
     change: "Your friend sees 15% on a Day 1 hail probability chart. Does that limit the affected part of your route to 15%?",
     answer: "No. It means a 15% chance of severe hail within 25 statute miles of a point during the forecast period. Trace the entire route, check the discussion and update before flying.",
     find: "SPC outlook, severe weather risk, general thunderstorms, 25 miles, route around storms, TSRA",
-    source: "AWH 27.17.1 · NWSI 10-512 §§2–3 · AIM 7-1-26",
+    source: "AWH 27.17.1 · NWSI 10-512 §§2–3 · AIM 7-1-27",
   },
   "gfa": {
     question: "Why might waiting for Airport A to turn green leave you with worse conditions on the route?",
@@ -156,31 +158,47 @@ export const reasoning = {
   "adv": {
     initial: 1,
     question: "The nearest forecast time is after you cross. Why look at it now?",
-    why: "Wind and air can change between forecast times. Compare the region, height band and times on both sides of your crossing. Unless timing is specified, allow for the hazard in between.",
+    why: "An area of turbulence shown over your route at 18Z may already be there at 17Z. Compare the location and altitude on both forecasts. Unless the advisory gives more precise times, plan for the hazard between them.",
     change: "A turbulence advisory covers 5,000 to 12,000 ft MSL. Would simply descending to 4,500 ft solve the problem over a ridge?",
     answer: "No. First check terrain and obstacle margins, clouds, winds, downdrafts, pilot reports and escape options. The forecast boundary gives no promise of smooth air just outside it. Delay or reroute if needed.",
     find: "G-AIRMET snapshots, Sierra Tango Zulu, convective SIGMET validity, center weather advisory, mountain wave",
     source: "AWH 26 · AIM 7-1 · NWS SCN 26-85",
   },
+  "adv/2": {
+    question: "You’re on the ramp. Would you fly direct if your river crossing slipped from 1445Z to 1500Z?",
+    why: "Moving your crossing from 1445Z to 1500Z puts it five minutes past the end of the 1355Z bulletin. The storms could still block your route. Plan a way around the whole area or delay the flight while you can still decide on the ground.",
+    change: "The next bulletin leaves the river outside its outline. A pilot just reported a thunderstorm at the crossing. Would you fly direct?",
+    answer: "No. A single storm can block the crossing even without an advisory. Stay well clear, get current reports and check the detour. If you can’t keep a wide margin, wait on the ground.",
+    find: "Convective SIGMET, VALID UNTIL, 1355Z, 1455Z, 1500Z, routine bulletin, thunderstorm avoidance, delay, detour",
+    source: "NWS SCN 26-85 · Aviation Weather Center · AIM 7-1-27 · AC 91-92 §8.2",
+  },
   "sources": {
     question: "The display just updated. Where was the weather when it was measured?",
     why: "The scan, the combined picture and cockpit reception happen at different times. The display can receive a brand-new transmission carrying a return from much earlier.",
-    change: "The display age resets to zero when a mosaic is built at 1609Z. The storm was scanned at 1600Z. Has it stopped moving?",
-    answer: "The return is already nine minutes old. Growth and movement since then are unknown. Compare times, seek current reports and divert well clear before options narrow.",
+    change: "The display age resets to zero when a mosaic is built at 1609Z. The storm was scanned at 1600Z. How old is the radar return at that moment?",
+    answer: "It’s already nine minutes old. The cell could have moved or grown since the scan. Compare times, seek current reports and divert well clear before options narrow.",
     find: "mosaic scan delay, 122.2 en route flight service, FIS-B weather latency",
     source: "AIM 4-2-14 · AIM 7-1-9 · NTSB SA-017",
+  },
+  "brief/2": {
+    question: "It’s 20Z. You plan to depart at 02Z tomorrow. Is that inside the six-hour window?",
+    why: "It’s exactly six hours. Count four hours to midnight, then two more to departure. An outlook briefing fits at six hours or more. It’s for planning, so follow up before you leave.",
+    change: "You received a standard briefing earlier, and now your departure is delayed. How do you ask for only the changes?",
+    answer: "Request an abbreviated briefing. Give the source and time of your previous briefing, your revised schedule and what you need checked.",
+    find: "call Flight Service, outlook briefing, standard and abbreviated briefings, six hours, UTC midnight",
+    source: "AIM 7-1-5",
   },
   "brief": {
     question: "Could you end up stuck away from home on a sunny day?",
     why: "The weather that lets you depart may be gone by your return. Check both legs at the actual flight times. Choose where to stop and when to change the plan while you still have options.",
-    change: "You checked everything at 1400Z. Lunch runs long, and the home forecast looks worse. What do you ask Flight Service for?",
-    answer: "Request an abbreviated briefing. Give the source and time of the original, your route, revised departure and arrival times and what has changed. Recheck weather, notices, fuel, limits and places to stay.",
+    change: "A special report shows the lower ceiling has arrived an hour earlier than forecast. Can you still count on getting back before it arrives?",
+    answer: "No. The lower ceiling is already there. Check the latest conditions and forecasts against terrain, legal limits and your own margins. Stay put or choose a suitable alternative if the return won’t work.",
     find: "return flight, VFR not recommended, standard abbreviated outlook briefing, self-brief",
     source: "AIM 7-1-5 · AC 91-92 · 14 CFR 91.103",
   },
   "metar": {
     initial: {series:"ceiling"},
-    question: "A new report keeps the cloud bases at 1,200 and 4,000 ft. How could your ceiling drop by 2,800 ft?",
+    question: "Compare the first two reports at KDSM. Both show cloud bases at 1,200 and 4,000 ft. How could the ceiling drop by 2,800 ft?",
     why: "The lower layer went from scattered to broken. At first only the 4,000 ft layer covered enough sky to count. Once the lower one covered at least five eighths, it set the ceiling. Read both the letters and the number.",
     change: "The lower layer breaks up to SCT012, the upper one stays BKN040 and visibility falls to 2 SM. Has the whole picture improved?",
     answer: "The ceiling improved to 4,000 ft, but the visibility is now poor. Cloud clearance still matters at 1,200 ft. Recheck the complete observation and your plan before relying on one improvement.",

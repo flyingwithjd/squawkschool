@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { SKILLS, APPLICATIONS } from "../data/skills.js";
+import reviewPanes from "../data/review-panes.js";
 const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
 const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const shots = process.env.SHOTS;
@@ -228,7 +229,7 @@ try {
     await page.locator(".choice").first().waitFor();
     assert.equal(await page.locator(".choice").count(),3);
     // Choose a real distractor without changing the draw or the grading.
-    const {wrong,key} = await page.evaluate(async()=>{
+    const {wrong,key,id:questionId} = await page.evaluate(async()=>{
       const v = document.querySelector('meta[name="build"]').content;
       const { QUESTIONS, secKey } = await import("/data/index.js?v="+v);
       const { rich } = await import("/js/core/rich.js?v="+v);
@@ -240,7 +241,7 @@ try {
       const content = document.querySelector(".qtext").textContent;
       const answers = Array.from(document.querySelectorAll(".choice span:nth-child(2)"),e=>e.textContent);
       const item = Object.values(QUESTIONS).find(q=>q.c && raw(q.q)===content && answers.every(text => q.c.some(c=>raw(c)===text)));
-      return {wrong:answers.findIndex(text=>text!==raw(item.c[item.a])),key:secKey(item)};
+      return {wrong:answers.findIndex(text=>text!==raw(item.c[item.a])),key:secKey(item),id:item.id};
     });
     await page.locator(".choice").nth(wrong).click();
     await page.locator(".conf .chip").first().click();
@@ -250,7 +251,7 @@ try {
     assert.match(await page.locator(".verdict").innerText(),/59 unanswered/);
     await page.locator("details.missed").first().locator("summary").first().click();
     await page.locator("details.exam-question > summary").first().click();
-    assert.equal(await page.locator("details.exam-question .revisit-page").first().getAttribute("href"),"/lesson/"+key);
+    assert.equal(await page.locator("details.exam-question .revisit-page").first().getAttribute("href"),"/lesson/"+key+(reviewPanes[questionId]||""));
     assert.equal((await state()).sims[0].missed.length,1);
     await check("miss",".exam-question");
     await visit("notebook",".debrief");

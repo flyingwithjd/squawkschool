@@ -4,12 +4,13 @@ import { studyInfo } from "./studyhelp.js?v=ca0d48736e";
 import { h, reviewTime, fmtDue } from "../core/util.js?v=ca0d48736e";
 import { navigate, replacePath } from "../core/route.js?v=ca0d48736e";
 import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=ca0d48736e";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/index.js?v=ca0d48736e";
-import { blindList, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=ca0d48736e";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=ca0d48736e";
+import { blindList, blindSummary, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=ca0d48736e";
 import { pagesOf } from "../core/flow.js?v=ca0d48736e";
 import { destroyAll } from "../viz/index.js?v=ca0d48736e";
 import { loadLesson, renderPage } from "./lesson.js?v=ca0d48736e";
-import { session } from "./quiz.js?v=ca0d48736e";
+import { withQuestions } from "./practice.js?v=ca0d48736e";
+import { pageInfo } from "../core/study.js?v=ca0d48736e";
 import { progressMenu } from "./progmenu.js?v=ca0d48736e";
 const MAXP = 6;
 // Prioritize missed questions as in Review, then work through their
@@ -35,6 +36,32 @@ export function blindPages(all = false) {
 const questions = n => `${n} question${n === 1 ? "" : "s"}`;
 const reviewLabel = n => "Review " + questions(Math.min(n,REVIEW_SIZE));
 
+// Review mode renders a copy of a reading. For a first visit send the
+// student to the real page, where Finish page records completion.
+function pendingReadings(container) {
+  const {unread} = blindSummary();
+  if (!unread.length) return false;
+  const links = [...new Set(unread.map(id=>secKey(QUESTIONS[id])))]
+    .map(pageInfo).filter(Boolean);
+  if (!links.length) return false;
+  const list = pages => h("div",{class:"plist"},pages.map(({code,title,href}) =>
+    h("a",{class:"prow",href},
+      h("span",{class:"n"},code), h("span",{class:"t"},title),
+      h("span",{"aria-hidden":"true",class:"dim"},"→"))));
+  const block = h("section",{class:"bl-pending", "aria-label":"Read before review"},
+    h("h2",{class:"label bl-topics"},"Read before review"),
+    h("p",{class:"dim bl-summary"},
+      unread.length === 1 ? "You missed one question on an unfinished page. " :
+        `You missed ${unread.length} questions on unfinished pages. `,
+      "Choose ",h("strong",{},"Finish page")," at the end of each reading. You can retry once 12 hours have passed since the miss."),
+    list(links.slice(0,MAXP)));
+  const rest=links.length-MAXP;
+  if (rest>0) block.append(h("details",{class:"check-pages bl-more"},
+    h("summary",{},`${rest} more page${rest===1?"":"s"}`),list(links.slice(MAXP))));
+  container.append(block);
+  return true;
+}
+
 export function blindLesson(host, at) {
   const p = h("div",{class:"page blind-lesson"});
   const top = h("section",{class:"hero",style:"margin-bottom:0"});
@@ -43,6 +70,8 @@ export function blindLesson(host, at) {
   p.append(top);
   const pages = blindPages(true);
   if (!pages.length) {
+    const sec = h("section",{class:"sec"});
+    if (pendingReadings(sec)) { p.append(sec); return; }
     top.append(h("p",{}, "No blind spots right now. If you miss a question, the lesson page will appear here right away. You can try the question again after 12 hours."),
       h("div",{class:"btns mt"},h("a",{class:"btn pri arrow",href:"/"},"Back to home")));
     return;
@@ -60,7 +89,14 @@ export function blindLesson(host, at) {
   const body = h("div");
   p.append(prog.el,body);
 
-  function go(i, begin = false) {
+  function startReview(event) {
+    // Reading a missed page doesn't need the answers. Include waiting blind
+    // spots so a question can come due before the next batch.
+    const ids = blindList();
+    return withQuestions(ids, ({session}) => go(last, {session, pool:new Set(ids)}))(event);
+  }
+
+  function go(i, prepared = null) {
     if (!i && cur) {
       // Rebuild from the latest attempt, dropping any newly cleared topics.
       navigate("/blindspots");
@@ -70,7 +106,7 @@ export function blindLesson(host, at) {
     // A page link still opens the right topic when another review comes due.
     const suffix = cur === 0 ? "" : "/" + (steps[cur].x?.k || "quiz");
     replacePath("/blindspots" + suffix);
-    render(begin);
+    render(prepared);
     window.scrollTo({top:0,left:0,behavior:"instant"});
   }
 
@@ -95,7 +131,7 @@ export function blindLesson(host, at) {
     sec.append(h("p",{class:"dim bl-summary"},note));
     const buttons = h("div",{class:"btns mt cp-btns"});
     if (due.length) buttons.append(h("button",{class:"btn pri arrow",type:"button",id:"bl-skip",
-      onclick:()=>go(last,true)},reviewLabel(due.length)));
+      onclick:startReview},reviewLabel(due.length)));
     buttons.append(h("button",{class:due.length?"btn":"btn pri arrow",type:"button",id:"bl-read",onclick:()=>go(1)},"Start reading"));
     sec.append(buttons);
     const list = (slice,offset) => h("div",{class:"plist"},slice.map((x,i) => {
@@ -111,6 +147,7 @@ export function blindLesson(host, at) {
     const extra = pages.length-first.length;
     if (extra) sec.append(h("details",{class:"check-pages bl-more"},
       h("summary",{},`${extra} more page${extra===1?"":"s"}`),list(pages.slice(MAXP),MAXP)));
+    pendingReadings(sec);
   }
 
   function lesson(sec,step) {
@@ -130,20 +167,22 @@ export function blindLesson(host, at) {
     });
   }
 
-  function quiz(sec, due, begin) {
+  function quiz(sec, due, prepared) {
     if (!due.length) {
+      if (pendingReadings(sec)) return;
       sec.append(h("h2",{},"You’re caught up"));
       const next = nextReviewAt(blindList());
       if (Number.isFinite(next)) sec.append(h("p",{class:"dim mt"},"Next review " + reviewTime(next) + ". You can keep reading in the meantime."));
       return;
     }
-    if (!begin) {
+    if (!prepared) {
       sec.append(h("h2",{}, "Try the questions again"),
         h("p",{class:"dim mt"}, `${questions(due.length)} ready. ${due.length > REVIEW_SIZE ? "Work through five at a time. " : ""}After each answer, choose how sure you are.`),
-        h("div",{class:"btns mt cp-btns"},h("button",{type:"button",class:"btn pri arrow",id:"bl-start",onclick:()=>go(last,true)},reviewLabel(due.length))));
+        h("div",{class:"btns mt cp-btns"},h("button",{type:"button",class:"btn pri arrow",id:"bl-start",onclick:startReview},reviewLabel(due.length))));
       return;
     }
-    const batch = seen => reviewSet({blindOnly:true,seen});
+    const {session, pool} = prepared;
+    const batch = seen => reviewSet({blindOnly:true,seen}).filter(id => pool.has(id));
     sess = session(sec,{queue:batch(),more:batch,mode:"review",title:"Blind spots",
       doneLabel:"Blind spot review",onExit:()=>navigate("/")});
   }
@@ -158,13 +197,13 @@ export function blindLesson(host, at) {
     if (cur === last || (cur === last-1 && !due.length)) {
       bar.append(cell("next","Done →","Back to home",()=>navigate("/")));
     } else if (cur === last-1) {
-      bar.append(cell("next","Next →",reviewLabel(due.length),()=>go(last,true)));
+      bar.append(cell("next","Next →",reviewLabel(due.length),startReview));
     } else {
       bar.append(cell("next","Next →",steps[cur+1].label,()=>go(cur+1)));
     }
     body.append(bar);
   }
-  function render(begin = false) {
+  function render(prepared = null) {
     clearTimeout(timer);
     sess?.destroy();
     sess = null;
@@ -179,7 +218,7 @@ export function blindLesson(host, at) {
     body.append(sec);
     if (step.kind === "intro") overview(sec,due);
     else if (step.kind === "page") lesson(sec,step);
-    else quiz(sec,due,begin);
+    else quiz(sec,due,prepared);
     if (cur && !sess) nav(due);
     // A review can become due while the student waits on the overview.
     // Do not interrupt active reading, question input or feedback.

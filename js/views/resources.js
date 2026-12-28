@@ -1,11 +1,8 @@
-import pageIndex from "../../data/pageindex.js?v=ca0d48736e";
-import { visitState } from "../core/navigation.js?v=ca0d48736e";
 import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=ca0d48736e";
 import { drawing } from "./illustrations.js?v=ca0d48736e";
-import { h, esc, toast, download } from "../core/util.js?v=ca0d48736e";
+import { h, toast, download } from "../core/util.js?v=ca0d48736e";
 import { navigate } from "../core/route.js?v=ca0d48736e";
 import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=ca0d48736e";
-import { dictionary, findDefinition, loadDictionary } from "../core/dictionary.js?v=ca0d48736e";
 import { ktHistory, ktDay } from "../core/kthist.js?v=ca0d48736e";
 import { page, foot } from "./layout.js?v=ca0d48736e";
 
@@ -15,13 +12,14 @@ export function tools(host) {
   const lastSim = sims.length ? ` Last score ${Math.round(sims[sims.length - 1].score * 100)}%.` : "";
   const row = (href, title, sub) => `<a class="tool-row" href="${href}"><span><div class="t">${title}</div><div class="s">${sub}</div></span><span class="chev" aria-hidden="true">→</span></a>`;
   p.innerHTML = `<section class="hero tools-hero"><div><span class="label">Tools</span><h1>Practice &amp; reference</h1></div><a class="tools-set" href="/settings">Settings</a></section>
-  <a class="tool-feat lab-feature" href="/flight">${drawing("route")}<span class="label">Flight Lab</span><h3>Make the calls from briefing to shutdown</h3><p>Fly a local circuit, plan a cross-country trip or work through an illustrated skill check. Come back later to try new conditions.</p><span class="go btn arrow">Open Flight Lab</span></a>
+  <a class="tool-feat lab-feature" href="/flight">${drawing("route")}<span class="label">Flight Lab</span><h2>Make the calls from briefing to shutdown</h2><p>Fly a local circuit, plan a cross-country trip or work through an illustrated skill check. Come back later to try new conditions.</p><span class="go btn arrow">Open Flight Lab</span></a>
   <div class="tools-group" id="tools-practice">
     <span class="label tools-head">Optional practice</span>
-    <a class="tool-feat" id="ktest-tile" href="/ktest">${drawing("test")}<span class="label">FAA-style knowledge test</span><h3>60 questions, 2 hours</h3><p>${lastKt}</p><span class="go btn pri arrow">Start</span></a>
+    <a class="tool-feat" id="ktest-tile" href="/ktest">${drawing("test")}<span class="label">FAA-style knowledge test</span><h2>60 questions, 2 hours</h2><p>${lastKt}</p><span class="go btn pri arrow">Start</span></a>
     <div class="tool-list">
       ${row("/sim", "Stage practice", `Optional mixed sets with a timer.${lastSim}`)}
       ${row("/today", "Quick practice", "Up to five new or due questions")}
+      ${row("/mental-math", "Mental math", "Runway numbers, wind, fuel and more. Check your work one step at a time.")}
       ${row("/scenario", "Scenario of the day", "Two decisions from your reading")}
       ${row("/presolo", "Pre-solo review", "Prepare for your instructor’s local test")}
       ${row("/figures", "Figure practice", "Read FAA figures step by step")}
@@ -29,11 +27,11 @@ export function tools(host) {
   </div>
   <div class="tools-group" id="tools-radio">
     <span class="label tools-head">Radio</span>
-    <a class="tool-feat" id="radio-tile" href="/radio/">${drawing("tower")}<span class="label">3D Radio Trainer</span><h3>Radio practice</h3><p>Practice one call, try a listening drill or fly from a non-towered field into Class C.</p><span class="go btn pri arrow">Open Radio</span></a>
+    <a class="tool-feat" id="radio-tile" href="/radio/">${drawing("tower")}<span class="label">3D Radio Trainer</span><h2>Radio practice</h2><p>Practice one call, try a listening drill or fly from a non-towered field into Class C.</p><span class="go btn pri arrow">Open Radio</span></a>
   </div>
   <div class="tools-group" id="tools-proc">
     <span class="label tools-head">Procedures</span>
-    <a class="tool-feat" id="proc-tile" href="/procedures">${drawing("radar")}<span class="label">Checklists</span><h3>From walk-around to shutdown</h3><p>Work through a 172S checklist, inspect the airplane and flag anything that needs another look.</p><span class="go btn pri arrow">Open</span></a>
+    <a class="tool-feat" id="proc-tile" href="/procedures">${drawing("radar")}<span class="label">Checklists</span><h2>From walk-around to shutdown</h2><p>Work through a 172S checklist, inspect the airplane and flag anything that needs another look.</p><span class="go btn pri arrow">Open</span></a>
     <div class="tool-list">
       ${row("/procedures/walk", "Preflight walk-around", "Inspect the airplane at eight stations")}
       ${row("/procedures/start", "Engine start", "Try a cold or warm start")}
@@ -54,117 +52,7 @@ export function tools(host) {
     </div>
   </div>${foot()}`;
 }
-export async function prepareGlossary(focus) {
-  const [,examples]=await Promise.all([loadDictionary(),import('./examples.js?v=ca0d48736e').catch(()=>null)]);
-  return host => glossary(host, focus, examples);
-}
-function glossary(host, focus, examples) {
-  const p = page(host);
-  const visit = visitState();
-  const slug = k => k.replace(/\s+/g, "-");
-  const keys = [...dictionary.keys()].sort();
-  const target = focus && (keys.find(k => slug(k) === focus.toLowerCase()) || findDefinition(focus));
-  const titles = new Map();
-  for (const [lesson, pages] of Object.entries(pageIndex.lessons)) {
-    for (const [id,,title] of pages) titles.set(lesson+"/"+id, title);
-  }
-  p.innerHTML = '<section class="hero"><span class="label">Glossary</span><h1>Terms, plainly</h1><p>Look up a term or abbreviation. Open the lesson to see how it works in flight.</p></section>';
-  const inp = h("input", { type:"search", autocomplete:"off", placeholder:"Search terms and definitions", "aria-label":"Search terms and definitions" });
-  const results = h("span", { role:"status" });
-  const all = h("button", { type:"button", class:"glossary-all" }, "Show all");
-  const list = h("div", { class:"glossary-entries" });
-  const more = h("button", { type:"button", class:"btn" });
-  const field = h("div", { class:"field glossary-lookup" }, inp, h("div",{},results,all));
-  p.append(h("div", { class:"glossary-results" }, field, list, more));
-  // Search the entire dictionary, but keep a broad query (or clearing the
-  // field) from laying out over a thousand definitions on every keystroke.
-  const batch = 32;
-  let matches, exact, shown;
-  const saved = history.state;
-  inp.value = visit.filter ?? (typeof saved?.glossaryFilter === "string" ? saved.glossaryFilter : dictionary.get(target)?.term || "");
-  function remember() {
-    visit.filter = inp.value;
-    visit.shown = shown;
-    try { history.replaceState({...history.state,glossaryFilter:inp.value,glossaryShown:shown},""); } catch {}
-  }
-  function row(key) {
-    const {term, def, src, page} = dictionary.get(key);
-    const lesson = titles.get(page);
-    const link = lesson ? `<a class="glossary-lesson" id="read-g-${esc(slug(key))}" href="/lesson/${esc(page)}" aria-label="${esc(lesson)}. Read about ${esc(term)}"><span>${esc(lesson)}</span><span aria-hidden="true">→</span></a>` : "";
-    return `<article class="row grow${key===exact?" hit":""}" id="g-${esc(slug(key))}">
-      <h2 class="t">${esc(term)}</h2><div class="s">${def}</div>
-      <div class="glossary-detail">${src?`<span class="src">${esc(src)}</span>`:""}${link}</div>
-    </article>`;
-  }
-  function append(n) {
-    const next = matches.slice(shown, shown+n);
-    list.insertAdjacentHTML("beforeend",next.map(row).join(""));
-    shown += next.length;
-    const count = matches.length;
-    const left = count - shown;
-    results.textContent = left ? `${shown} of ${count.toLocaleString("en-US")} terms` :
-      count ? `${count.toLocaleString("en-US")} ${count===1?"term":"terms"}` : "No matching terms";
-    all.hidden = !left && !inp.value;
-    all.textContent = left ? "Show all" : "Clear search";
-    more.hidden = !left;
-    more.textContent = "Show "+Math.min(batch,left)+" more";
-  }
-  function draw(n = batch) {
-    const q = inp.value.trim().toLowerCase();
-    exact = q && findDefinition(q);
-    const start = [], partial = [], related = [];
-    for (const k of keys) {
-      if (k === exact) continue;
-      if (k.startsWith(q)) start.push(k);
-      else if (k.includes(q)) partial.push(k);
-      else {
-        const entry = dictionary.get(k);
-        if (q.length > 2 && entry.also?.some(a => a.toLowerCase().includes(q))) partial.push(k);
-        else if (entry.def.toLowerCase().includes(q)) related.push(k);
-      }
-    }
-    matches = start.concat(partial,related);
-    if (exact) matches.unshift(exact);
-    list.replaceChildren();
-    shown = 0;
-    append(n);
-    const match = q && examples?.illustration(q);
-    if (match) {
-      const area = exact ? list.firstElementChild : list;
-      area.insertAdjacentHTML(exact?"beforeend":"afterbegin",examples.exampleButton(match));
-      const show = area.querySelector(".concept-show");
-      show.onclick = () => examples.showExample(host,show,match);
-      if (!matches.length) results.textContent = "1 interactive example";
-    } else if (!matches.length) {
-      const spelling=examples?.spellingButton(inp);
-      if(spelling) list.append(spelling);
-    }
-  }
-  inp.oninput = () => { draw(); remember(); };
-  more.onclick = () => {
-    const last = list.lastElementChild;
-    append(batch);
-    remember();
-    const first = last.nextElementSibling;
-    first.tabIndex = -1;
-    first.focus({preventScroll:true});
-    first.scrollIntoView({block:"start"});
-  };
-  all.onclick = () => {
-    if (shown < matches.length) append(matches.length);
-    else { inp.value = ""; draw(); }
-    remember();
-    inp.focus({preventScroll:true});
-  };
-  const previous = visit.shown ?? saved?.glossaryShown;
-  draw(Number.isInteger(previous) && previous>batch ? previous : batch);
-  // An explicit glossary URL should also leave the filter within reach.
-  // On history traversal let navigation restore the reader's previous place.
-  if (target && previous == null && !visit.opened) requestAnimationFrame(() => {
-    if (field.isConnected && document.activeElement !== inp) field.scrollIntoView({block:"start",behavior:"instant"});
-  });
-  visit.opened = true;
-}
+
 export function settings(host) { const p = page(host); const st = S();
   p.innerHTML = `<section class="hero"><span class="label">Progress and settings</span><h1>Your study progress</h1><p>Course and Flight Lab progress save in this browser. Export a backup before clearing site data or changing devices. Radio keeps a separate history.</p></section>`;
   const c2 = h("div", { class: "card" }); c2.innerHTML = `<span class="label">New questions per session</span><p class="dim mt" style="font-size:16px">How many new questions each practice session adds, after the ones that are ready to review.</p>`;
@@ -177,7 +65,7 @@ export function settings(host) { const p = page(host); const st = S();
   c3.append(h("div", { class: "btns mt" }, ex, im, rs, file));
   p.append(c2, c3); p.insertAdjacentHTML("beforeend", `<div class="card"><span class="label">How reviews work</span><div class="prose mt" style="font-size:16px"><p>${readinessRule}</p>
     <p>If you got it right, <b>Guessed</b> schedules a review in 12 hours and <b>Fairly sure</b> in 24 hours. With <b>Certain</b>, reviews start at 24 hours, then 3 days, then longer as you keep getting it right.</p>
-    <p>${blindRule} Timed exams can include waiting questions. An early correct answer can’t earn readiness or clear a blind spot.</p><p>Inside a lesson, a short Quick Check follows every few pages, and a Knowledge Check ends it. They only ask about pages you've opened, and you can skip any of them. A lesson counts as finished once you've been through it, whatever your score.</p><p><strong>Flight Lab.</strong> ${labRule}</p></div></div>`);
+    <p>${blindRule} Timed exams can include waiting questions. An early correct answer can’t earn readiness or clear a blind spot.</p><p>Choose <b>Finish page</b> at the end of each reading to unlock its questions. Some lessons include short Quick Checks along the way. You can skip a check and return later. Finish all the readings for the lesson to count as read, regardless of your score.</p><p><strong>Flight Lab.</strong> ${labRule}</p></div></div>`);
   p.insertAdjacentHTML("beforeend", foot()); }
 export function about(host) {
   const p = page(host);

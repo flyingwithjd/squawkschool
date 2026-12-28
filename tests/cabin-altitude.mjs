@@ -65,6 +65,12 @@ await diagramTest(async({open,press,fit})=>{
     assert.ok((await samples.getAttribute("aria-label")).includes(inHg.toFixed(2)));
     await fit(hyp);
   }
+  await change(18000);
+  assert.match(await hyp.locator(".oxygen-hint").textContent(),/AIM 8-1-2.*20–30 min/);
+  await change(20000);
+  assert.match(await hyp.locator(".oxygen-hint").textContent(),/AIM 8-1-2.*5–12 min.*Act immediately/);
+  assert.doesNotMatch(await hyp.locator(".oxygen-hint").textContent(),/30 min/);
+  await fit(hyp);
   await change(21500);
   assert.doesNotMatch(await hyp.locator(".oxygen-hint").textContent(),/30 min/);
   await change(25000);

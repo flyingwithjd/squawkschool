@@ -51,7 +51,7 @@ export function mount(host,{draft={}}={}){
   const art=s("svg",{viewBox:"0 0 360 306",role:"img"},f.stage);
   compareIce(f,draft,m=>{
     art.innerHTML=wing(m);
-    art.setAttribute("aria-label",m.result.join(". ")+". "+(m.pice?"Ice covers the pitot inlet.":m.prot==="none"?"The probe is unheated.":"Heated probe is clear."));
+    art.setAttribute("aria-label",m.result.join(". ")+" "+(m.pice?"Ice covers the pitot inlet.":m.prot==="none"?"The probe is unheated.":"Heated probe is clear."));
   });
   return {destroy:()=>f.destroy()};
 }

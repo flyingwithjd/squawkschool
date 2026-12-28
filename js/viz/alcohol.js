@@ -42,10 +42,10 @@ function clock(h,key){
     line(18,200,342,200,edge,1)+label(18,222,"Clock",dim,"start",14)+label(342,222,cue,h<8?red:ink,"end",15)+
     label(18,246,"Pilot",dim,"start",14)+label(342,246,examples[key][1],key==="check"?gold:red,"end",15);
 }
-export function mount(host){
+export function mount(host,{initial={}}={}){
   const {F,draw}=weatherWindow(host,"alc","Bottle to throttle",260,"§ 91.17(a)");
-  const state=chips(F.ctrl,Object.entries(examples).map(([k,[name]])=>[k,name]),"check",render,{label:"Evidence at preflight"});
-  const hours=slider(F.ctrl,{label:"Since last drink",min:0,max:24,step:1,value:8,fmt:v=>v+" h",oninput:render});
+  const state=chips(F.ctrl,Object.entries(examples).map(([k,[name]])=>[k,name]),initial.state??"check",render,{label:"Evidence at preflight"});
+  const hours=slider(F.ctrl,{label:"Since last drink",min:0,max:24,step:1,value:initial.hours??8,fmt:v=>v+" h",oninput:render});
   function render(){
     const h=hours.value,key=state.value,[,fact,reason]=examples[key];
     const heading=h<8?"Too soon for crew duties":key==="check"?"The clock answers one question":"Still grounded";

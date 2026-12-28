@@ -8,7 +8,7 @@ export const FAINT = "rgba(184,207,230,.29)", FAINT2 = "rgba(201,220,241,.57)";
 // These captions range from a single label to several lines of feedback.
 // Keep the controls above them, including when text wraps on a phone.
 const CONTROLS_FIRST = new Set(["shelf-flight","convoutlook","gfa","fbcalc","aoa","speeds","pressurization","cabinheat","icing","standby","pitotstatic","fueltab","fuel-entry","slip","wake","rightofway","circulation","pressure-compare","station","cloud-field","fogtypes","fog-sight","front-chart","ice-shapes",
-  "pic-condition","tslife","airspace","airchart","asi","sectional","lights","chartread","earth-grid","latlong","windtri","wind-plot","taxi-turn","nose-gear","e6b","navlog","vor","bearing-card","dme","nightvision","poslights","nightclock","vision-systems","night-field","pilot-ratings","radar-shadow","sky-scan","obstruction","oxygen-types","hypervent","earblock","sinus","spatialdis","turnsense","scanblock","blindspot","cabin-clues","stresscurve","sleep-log","ramp-health","alcohol","medicine","divewait","medexpiry","basicmed","workload","flight-ready","diversion","runway-choice"]);
+  "pic-condition","tslife","airspace","airchart","asi","sectional","lights","chartread","earth-grid","latlong","windtri","wind-plot","taxi-turn","nose-gear","e6b","navlog","leg-wind","night-distance","charlie-calls","taxi-change","taxi-corner","trim-pressure","frost","briefing-time","runup-limits","wind-axis","landing-length","diversion-budget","bus-feed","stall-arc","final-turn","storm-time","vor","bearing-card","dme","nightvision","poslights","nightclock","vision-systems","night-field","pilot-ratings","radar-shadow","sky-scan","obstruction","oxygen-types","hypervent","earblock","sinus","spatialdis","turnsense","scanblock","blindspot","cabin-clues","stresscurve","sleep-log","ramp-health","alcohol","medicine","divewait","medexpiry","basicmed","workload","flight-ready","diversion","runway-choice"]);
 
 // On wider lesson pages, put a diagram and its controls in one working area.
 // The picture keeps its own dimensions as feedback changes. Specialized
@@ -18,11 +18,11 @@ const PAIRED = new Set(`
   plane3d axes forces3d engine4 combustion flaptypes magcheck carbice fuel-entry mixture prop fuel3d
   elecsys standby pitotstatic gear3d heat3d icing3d cabinheat icing ap3d pressurization aoa flightprinciples wing-stall
   dragcurve wake loadfactor leftturn turn-space clear-turn surveillance sight-picture stability groundeffect lapse densalt
-  pattern readback wind-chart lee air-mile bounce rightofway compass final-view hot-spots holdmarks lahso lights segcircle lightgun perf slip
+  pattern readback tower-final wind-chart lee air-mile bounce rightofway compass final-view hot-spots holdmarks lahso lights segcircle lightgun perf slip
   groundref gliderange arm climbcompare climb-plan cruise-table perfchart circulation pressure-compare station cloud-field localwind parcel
   cloudbase fogtypes fog-sight front front-chart tslife ice-shapes radarage satellite fbcalc gfa efloor vfrmins cruisealt equipment pic-condition emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage
   asrsgate near-pass seat-swap costshare currency fieldprof steepturn spin altimeter
-  vsilag turncoord attind compasserr oatcheck turn180 earth-grid latlong windtri wind-plot taxi-turn nose-gear e6b navlog
+  vsilag turncoord attind compasserr oatcheck turn180 earth-grid latlong windtri wind-plot taxi-turn nose-gear e6b navlog leg-wind night-distance charlie-calls taxi-change taxi-corner trim-pressure frost briefing-time runup-limits wind-axis landing-length diversion-budget bus-feed stall-arc final-turn storm-time
   vor bearing-card dme nightvision approachillusion poslights nightclock vision-systems night-field pilot-ratings radar-shadow sky-scan obstruction oxygen-types hypervent earblock sinus
   spatialdis turnsense scanblock blindspot cabin-clues stresscurve sleep-log ramp-health alcohol medicine divewait medexpiry basicmed workload flight-ready diversion runway-choice`.trim().split(/\s+/));
 
@@ -32,9 +32,9 @@ const FULL_DEBRIEF = new Set(`
   structure vg mtr vfr-routes suachart sua-crossing airchart sectional convoutlook shelf-flight
   forces3d engine4 combustion flaptypes magcheck carbice fuel-entry mixture prop fuel3d elecsys
   standby pitotstatic heat3d icing3d cabinheat icing ap3d pressurization aoa loadfactor stability densalt pattern
-  holdmarks lahso segcircle readback wind-chart lee air-mile bounce lightgun climb-plan cruise-table perf slip groundref perfchart parcel
+  holdmarks lahso segcircle readback tower-final wind-chart lee air-mile bounce lightgun climb-plan cruise-table perf slip groundref perfchart parcel
   front fbcalc gfa vfrmins equipment pic-condition emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage asrsgate near-pass seat-swap costshare currency steepturn altimeter vsilag gyro turncoord attind compasserr oatcheck turn180
-  earth-grid latlong windtri wind-plot taxi-turn nose-gear e6b navlog vor bearing-card dme nightvision poslights nightclock vision-systems night-field pilot-ratings radar-shadow sky-scan obstruction oxygen-types hypervent earblock sinus spatialdis turnsense scanblock blindspot cabin-clues stresscurve sleep-log ramp-health alcohol medicine divewait medexpiry basicmed workload flight-ready diversion runway-choice`.trim().split(/\s+/));
+  earth-grid latlong windtri wind-plot taxi-turn nose-gear e6b navlog charlie-calls taxi-change taxi-corner trim-pressure frost briefing-time runup-limits wind-axis landing-length leg-wind vor bearing-card dme nightvision poslights nightclock vision-systems night-field pilot-ratings radar-shadow sky-scan obstruction oxygen-types hypervent earblock sinus spatialdis turnsense scanblock blindspot cabin-clues stresscurve sleep-log ramp-health alcohol medicine divewait medexpiry basicmed workload flight-ready diversion runway-choice`.trim().split(/\s+/));
 
 function pairControls(type, root, stage, ctrl, cap, ex) {
   if (stage.parentElement !== root || !ctrl.children.length && !root.querySelector(".ctrl-live")) return;

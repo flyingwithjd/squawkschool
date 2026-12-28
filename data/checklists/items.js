@@ -11,23 +11,25 @@ export const toggle = on => set(on ? "On" : "Off", "Off", "On");
 export const inspect = (action, good, bad, reason, fault = false, labels = ["Looks right", "Needs attention"]) =>
   ({kind:"inspect", action, good, bad, reason, fault, labels});
 export const selector = () => set("Both", "Left", "Both", "Right");
-export const clearFuel = "Sample before every flight and again after refueling. Use the airplane’s procedure for contamination and repeat at all drains. Persistent contamination grounds the airplane for maintenance.";
+// Figure 7-6. The round-gauge exercise uses the first sheet’s reservoir
+// drain. Check the installed hardware and current POH before sampling.
+export const clearFuel = "Count 5–3–5 on these examples. Five drains under each wing plus three below the fuselage make 13. A whole cup could be water. Check the grade against the placard and fueling record. Color alone can fool you.";
 export const sump = (id, place, fault, under = false) =>
   row(id, "sample", place, under ? "Sample all 3" : "Sample all 5",
-    (under ? "Locate the strainer, reservoir and selector drains underneath." : "Find all five low points under this wing.") +
-    " Collect at least a cupful from each drain. Check the grade and look for water or debris in good light.",
-    clearFuel + " Collect and dispose of samples safely. Color alone cannot establish the grade.",
-    inspect(under?"Draw 3 samples":"Draw 5 samples", "Each sample has one clear blue layer and no debris. The fuel grade matches the placard and receipt.",
+    (under ? "On this example, find the strainer, reservoir and selector quick drains under the fuselage." : "Find the five drains under this wing.") +
+    " Before each flight and after refueling, draw at least a cupful from each into a clear sampler. Check grade, water and sediment.",
+    clearFuel + " Collect and dispose of samples safely.",
+    inspect(under?"Draw 3 samples":"Draw 5 samples", "Each sample has one clear blue layer and no debris. The placard and fueling record agree on 100LL.",
       under ? "The second sample has dark particles at the bottom. The other two look clear." : "A colorless layer settles below the blue fuel in one cup. The other four samples have a single layer.",
-      (under ? "Sediment can restrict fuel flow." : "That lower layer could be water, even if the fuel above looks clear.") +
-      " Stop and follow the POH contamination procedure with your instructor. One clean cup does not clear the system.",
-      fault, ["All clear", "Contamination"]));
-export const tie = (id, name) => row(id, "tie", name, "Remove",
+      (under ? "Sediment can restrict fuel flow." : "Water is heavier than avgas and can settle below it.") +
+      " Stop. Follow the POH contamination procedure with your instructor, including resampling every drain. If contamination persists, no flight. Qualified maintenance must drain the tanks and purge the system.",
+      fault, ["All clear", "Contamination"]), under ? [180,73] : [id==="rsump"?223:137,91]);
+export const tie = (id, name, at = undefined) => row(id, "tie", name, "Remove",
   "Release the line from the aircraft fitting. Stow it clear of wheels, propeller and controls.",
   "Look at the attachment point again before moving on. A loose line can snag even after it’s untied.",
-  doIt("Disconnect line"));
+  doIt("Disconnect line"),at);
 export const flapsLimit = "Use the airspeed indicator. Below 110 KIAS for up to 10°, below 85 KIAS for more than 10° through 30°. Confirm the actual position.";
-export const mixPower = "Use rich for this low-altitude example. Above 3,000 ft pressure altitude, follow the POH leaning procedure for maximum RPM.";
+export const mixPower = "Confirm full rich for this low-altitude example.";
 export const noProp = "Treat the propeller as live even with the key out. Keep everyone outside its arc.";
-export const beltCheck = "Check every occupant. Lock the seat on its rails, secure the lap belt and harness, and verify the inertia reel locks.";
+export const beltCheck = "Verify the front seats are locked on their rails. Check each occupant’s lap belt and shoulder harness. Verify the inertia reels lock.";
 export const switchOff = (id, name, how, why) => row(id, "switch", name, "Off", how, why, toggle(false));

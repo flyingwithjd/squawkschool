@@ -63,6 +63,10 @@ try {
           const preview=$(".worked-art svg");
           checkLabels(preview,issue);
           if(preview.getAttribute("aria-label")!==s.alt)issue("wrong prompt image");
+          if(key==="gl11/presolo" && s.label==="Review" && /instructor/i.test(preview.textContent+" "+s.alt)) issue("review question gives away who");
+          if(key==="gl13/vsi" && i===2 && /block|trapped/i.test([preview.textContent,s.cue,s.alt,s.label].join(" "))) issue("diagnosis given before comparison");
+          if(key==="gl18/how" && i===1 && /taxiway/i.test(s.alt)) issue("description gives away light identification");
+          if(key==="gl8/adv" && s.label==="Compare" && /no exact boundary/i.test(s.alt)) issue("description gives away forecast timing");
           const before=preview.innerHTML;
           if(key==="ap5/rwy"){
             const lamps=[...preview.querySelectorAll(".status-lamp")];

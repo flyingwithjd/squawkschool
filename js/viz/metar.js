@@ -8,7 +8,7 @@ const EX = {
   metar: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KDSM 121653Z 14012G20KT 3SM -RA BR BKN012 OVC030 17/16 A2978 RMK AO2" },
   metar2: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KMCI 171953Z 23012KT 190V270 10SM SCT035 BKN080 24/12 A3002 RMK AO2" },
   taf: { src: "AIM 7-1 · U.S. TAF", made:true, text:"TAF KDSM 111130Z 1112/1212 10006KT P6SM SCT020 TEMPO 1112/1114 3SM BR BKN008 FM111500 16012G22KT P6SM SCT040 BKN090 FM120000 18008KT P6SM BKN060 PROB30 1202/1205 3SM TSRA BKN030CB" },
-  fb: { src: "FAA Figure 17 · AWH 27", text: "FB AMA 6000 2714 DEN 9000 2321-04 MKC 3000 9900 STL 39000 731960" },
+  fb: { src: "FAA Figure 17 · AWH 27", text: "FB AMA 6000 2714 DEN 9000 2321-04 MKC 3000 9900 STL 34000 730649 STL 39000 731960" },
   pirep: { src: "AIM 7-1-18 · AWH 24", made: true, text: "ABC UA /OV ABC090020 /TM 1645 /FL065 /TP C172 /SK BKN035-TOP055 /WX FV05SM HZ /TA 08 /WV 27025KT /TB LGT-MOD 040-060 /IC NEG /RM DURD SMOOTH ABV 070" },
 };
 const PR = {
@@ -39,18 +39,19 @@ function decode(tok, i, all, kind) {
   if (kind === "pirep") { if (i === 0) return ["Station", "This exercise uses a fictional reporting station, ABC. The location of the encounter comes after /OV."]; const k = (tok.match(/^\/[A-Z]{2}|^UU?A$/) || [""])[0]; return PR[k] || ["Group", "Not decoded here. See AIM 7-1-18."]; }
   if (kind === "fb") {
     if (tok === "FB") return ["Product", "Winds and temperatures aloft. Each row here is a separate example. A full forecast lists stations down the left and levels across the top. Check the valid time and the period for use."];
+    if (tok === "Quiz") return ["Practice row","This level and forecast group come from your question. Compare them with the station examples below."];
     const sites={
       AMA:"Amarillo. About 3,600 ft above sea level, so even at 6,000 ft there’s no temperature in this row.",
       DEN:"Denver. At 9,000 ft here you’re high enough above the station for both wind and temperature.",
       MKC:"Kansas City. This low-level sample from the Aviation Weather Handbook shows a special wind code.",
-      STL:"St. Louis. This high-altitude group shows two coding shortcuts for winds and temperatures at jet cruising levels."
+      STL:"St. Louis. Both winds start with 73. Compare the next two digits to see how the speed changes with altitude."
     };
     if (sites[tok]) return ["Station",sites[tok]];
     if (tok === "9900") return ["Wind","Light and variable, used for wind below 5 kt. The 3,000 ft level never includes a temperature in this product."];
-    if (/^\d{1,2}000$/.test(tok)) return ["Level",+tok>=18000?`Flight level ${+tok/100}. Above 24,000 ft the temperature sign is omitted.`:`${(+tok).toLocaleString("en-US")} ft MSL at station ${all[i-1]}. Read across to the next group for the wind at that level.`];
+    if (/^\d{1,2}000$/.test(tok)) return ["Level",+tok>=18000?`Flight level ${+tok/100}. Above 24,000 ft the temperature sign is omitted.`:`${(+tok).toLocaleString("en-US")} ft MSL${all[i-1]==="Quiz"?"":" at station "+all[i-1]}. Read across to the next group for the wind at that level.`];
     const {direction,knots,temp}=windGroup(tok);
     const tc=temp==null?"":`, temperature ${temp} °C`;
-    const extra=knots>=100?" Subtract 50 from 73 and add 100 to 19. Above 24,000 ft the temperature is negative even without a minus sign.":temp==null?" This level is less than 2,500 ft above the station, so temperature is omitted.":" Read the first pair in tens of degrees true, the second in knots.";
+    const extra=knots>=100?` Subtract 50 from ${tok.slice(0,2)} and add 100 to ${tok.slice(2,4)}. Above 24,000 ft the last two digits give a negative temperature.`:temp==null?" This level is less than 2,500 ft above the station, so temperature is omitted.":" Read the first pair in tens of degrees true, the second in knots.";
     return ["Wind and temperature",`From ${direction}° true at ${knots} kt${tc}.${extra}`];
   }
   if (tok === "METAR") return ["Type", "Routine weather report, sent at regular intervals. A SPECI is issued when specified changes or events occur between routine observations."];
@@ -137,9 +138,9 @@ export const searches={
   fb:[
     ["2321-04","Which forecast gives a headwind of 21 kt on a true course of 230°?","The first pair gives the direction the wind comes from, in tens of degrees."],
     ["9900","Which group means light and variable?","Look for the special code used for speeds under 5 kt."],
-    ["731960","Which group has a wind above 100 kt?","Look for a direction pair increased by 50, excluding the light and variable code."],
+    ["731960","Which group has a wind of 119 kt?","Both St. Louis winds exceed 100 kt. Compare the middle pair of digits."],
     ["2714","Which group shows wind from the west at 14 kt?","The first two digits represent 270° true."],
-    ["AMA","Which station has an example at 6,000 ft?","Find the three-letter identifier just ahead of the altitude."],
+    ["730649","Which group forecasts −49 °C?","Above 24,000 ft you supply the minus sign. Compare the last two digits."],
     ["9000","Which altitude is paired with −4 °C?","Find the altitude before the group ending in −04."]
   ],
   pirep:[
@@ -173,9 +174,15 @@ for(const [kind,[time,vis,low,temp,question]] of Object.entries(ceilingSeries)){
   ];
 }
 
-export const groupsFor=kind=>tokenize(EX[kind].text);
-export const groupInfo=(kind,i)=>{
-  const tokens=groupsFor(kind);
+export function groupsFor(kind,initial){
+  const tokens=tokenize(EX[kind].text);
+  // Keep a question’s own example distinct from Figure 17 station data.
+  if(kind==="fb" && initial?.level && initial.group && !tokens.includes(initial.group)){
+    tokens.splice(1,0,"Quiz",String(initial.level),initial.group);
+  }
+  return tokens;
+}
+export const groupInfo=(kind,i,tokens=groupsFor(kind))=>{
   return decode(tokens[i],i,tokens,kind.startsWith("metar")?"metar":kind);
 };
 export function mount(host,opts={}){
@@ -197,19 +204,25 @@ export function mount(host,opts={}){
   const notes=h("div",{class:"mt-response"},illustration,detail);
   wrap.append(tag,prompt,line,notes);
   F.stage.prepend(wrap);
-  const state=draft.state ||= new Map(keys.map(k=>[k,{seen:new Set(),selected:-1,offset:0,step:0,guess:-1}]));
+  // A review can open on a particular code. Look it up by its text so
+  // a change to an earlier group cannot select the wrong weather element.
+  const state=draft.state ||= new Map(keys.map(k=>{
+    const token=opts.initial?.group;
+    const selected=token?groupsFor(k,opts.initial).findIndex(t=>t===token||t.startsWith(token+" ")):-1;
+    return [k,{seen:new Set(selected<0?[]:[selected]),selected,offset:0,step:0,guess:-1}];
+  }));
   const mode=chips(F.ctrl,[["read","Read it"],["find","Find it"]],finding?"find":"read",v=>{finding=v==="find";render()}, {label:"Practice mode"});
   if(keys.length>1)chips(F.ctrl,keys.map(k=>[k,names[k]]),kind,v=>{kind=v;render()},{label:"Weather report"});
   const art=weatherStrip(illustration);
   function render(focusFirst=false){
     Object.assign(draft,{kind,finding});
     const st=state.get(kind);
-    const tokens=groupsFor(kind), deck=searches[kind], steps=3;
+    const tokens=groupsFor(kind,opts.initial), deck=searches[kind], steps=3;
     const [key,question,hint]=deck[(st.offset+st.step)%deck.length];
     const target=tokens.findIndex(t=>t===key||t.startsWith(key+" "));
     const complete=target>=0&&st.guess===target, selected=finding?st.guess:st.selected;
     const active=selected>=0;
-    const [label,explanation]=active?groupInfo(kind,selected):[];
+    const [label,explanation]=active?groupInfo(kind,selected,tokens):[];
     const finish=complete&&st.step===steps-1;
     prog.textContent=finding?`Find it · ${st.step+1} / ${steps} · Unscored`:`${st.seen.size} / ${tokens.length} groups read`;
     message.textContent=finding?question:"Select any group to read it in plain language.";

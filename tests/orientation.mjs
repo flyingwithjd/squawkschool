@@ -40,6 +40,7 @@ try {
   const controls = async v=>v.evaluate(el=>({
     ranges:[...el.querySelectorAll("input,select")].map(i=>i.value),
     pressed:[...el.querySelectorAll("[aria-pressed=true]")].map(b=>b.dataset.v),
+    letters:[...el.querySelectorAll(".calc-entry :checked")].map(el=>el.value),
     quiz:el.querySelector(".quizrow")?.textContent,
     fits:document.documentElement.scrollWidth <= innerWidth+1
   }));
@@ -50,7 +51,8 @@ try {
     for (const [i,val] of values.entries()) await v.locator("input[type=range]").nth(i).fill(String(val));
     if(type==="compass"){
       await v.getByText("Quiz me",{exact:true}).tap();
-      await v.locator(".quizrow button").first().tap();
+      await v.locator(".quizrow input[type=text]").fill("19");
+      await v.locator(".quizrow input[value=R]").tap();
     }
     if(type==="rwymarks") {
       for(const [id,n,caption] of [["4",4,"60 ft"],["6",6,"75 ft"],["12",12,"150 ft"],["16",16,"200 ft"],["8",8,"100 ft"],["fixed",8,"width unknown"]]) {

@@ -1,0 +1,92 @@
+// Match the skill a student just needed. A page can contain several
+// different calculations, or a conceptual question with numbers in it.
+// Keep these explicit and load them only when the student asks for help.
+// Omit both ends of the strip just discussed in feedback. In ap1-14 the
+// pilot expected 27 but lined up near 088°, the direction of Runway 9.
+export const reviewRunways = {
+  "ap1-04":14, "ap1-08":36, "ap1-14":27, "ap1-15":9, "ap1-18":27
+};
+export const reviewSkills = {
+  runway: Object.keys(reviewRunways).join(" "),
+  variation: "gl14-13 gl14c-09 gl14r-4 mn1-29",
+  turn: "gl13-29 fl11-05",
+  cross: "gl5c-26 wx1-01 wx1-02 wx1-03 wx1-14 wx1-15 fg36-1 fg36-2",
+  along: "wx1-05",
+  gust: "gl5c-18 wx1-13 wx1-17",
+  crab: "wx2-02 wx2-03 wx2-13",
+  ground: "wx2-04 wx2-12",
+  code: "gl8-22 gl8p-04 gl8p-05 fg17-1 fg17-2",
+  fixTime: "gl14p-01 gl14p-06 gl14r-5 gl14r-8 gl14t-01",
+  eta: "gl14c-06 gl14t-08",
+  clock: "gl14-08",
+  quarters: "gl14-15 gl14p-03",
+  reserve: "gl6-17 gl14p-04 gl14p-05 gl18-05 rg3-09 rg3-17",
+  delayBudget: "ad2-19",
+  reserveGoal: "gl19-11",
+  usable: "gl1-16 gl6-20",
+  avgas: "gl5-09 gl5p-05",
+  moment: "gl5p-02 gl5t-03",
+  shift: "gl5-15",
+  cgIndex: "gl5-07 gl5-08 gl5p-03",
+  weightLeft: "gl5-04",
+  pattern: "gl4-03 gl6-12",
+  lda: "gl5t-14",
+  climb: "wx4m-01 wx4-19",
+  between: "gl5t-10",
+  bank: "gl6-05 gl3-14 gl3t-06 fl3-12 fl9-02",
+  isa: "gl5-21 gl8p-07 wx4-11",
+  pressure: "gl3c-03 gl5-19 gl5c-02 gl14p-21 wx4-12",
+  density: "gl5-18 gl5c-25 gl6-16 wx4-13",
+  setting: "gl13-08",
+  base: "gl7-12 gl7-13 gl7c-11 gl7t-05 gl12-03",
+  layer: "gl7-19 gl7c-12 gl8-09 gl8m-02 gl8t-08",
+  traffic: "gl4x-09",
+  level: "gl10-36 gl14p-20 gl14t-06",
+  tas: "gl13-05",
+  dme: "gl14-32",
+  threshold: "ap2t-02",
+  window: "gl11r-08 gl15-01",
+  oxygen: "gl2c-98 gl2t-13 gl17-15",
+  inspection: "rg2-09",
+  energy: "gl9-05",
+  age: "gl8-05",
+  mef: "gl14-04 fg22-2",
+  shelf: "gl10p-02",
+  share: "gl11r-01",
+  nameEnd: "ap1-01 ap1-02 ap1-13",
+  rollout: "fl2-19 fl9-06",
+  steer: "gl14-11 wx2-14",
+  levelOff: "fl2-10 fl2-20",
+  paper: "gl14-02 gl14c-24",
+  speedCheck: "gl14p-02 gl14p-18",
+  travelDown: "gl14t-09",
+  glideWind: "fl6-13",
+  mileage: "gl5x-08",
+  momentMove: "gl3c-14 gl5-02 gl5m-01 gl6-13",
+  shiftLoad: "gl5t-04",
+  addLoad: "gl5-16",
+  grass: "gl5-27 gl5t-09",
+  windRoll: "gl5-25 gl5c-16 gl5c-17 wx1-09 wx1-10 wx1-18 wx1-19 wx1-20",
+  caution: "ap5-06",
+  distanceSign: "ap4-12 fg65-3",
+  hydro: "gl5x-15",
+  service: "gl1x-10",
+  beneath: "gl10t-02",
+  obstacle: "gl14r-2",
+  liftNeed: "gl3-13",
+  attack: "gl3t-02",
+  aspect: "gl3x-16",
+  balance: "gl3c-12 gl3c-13",
+  signedLoad: "gl5t-01",
+  fuelCg: "gl5t-02 gl5t-11",
+  taxi: "gl5-06",
+  grassLanding: "gl5c-11",
+  isaOffset: "gl3t-10",
+  localTime: "gl14c-07 gl14-09"
+};
+
+const byQuestion = new Map();
+for (const [id,items] of Object.entries(reviewSkills)) {
+  for (const q of items.split(" ")) byQuestion.set(q,id);
+}
+export const reviewSkill = id => byQuestion.get(id);

@@ -7,14 +7,14 @@ import {ridges,edge,steel,shadow,tailView,overhead,bearing} from "./drafting.js?
 import {levelTurn} from "./turn-space.js?v=ca0d48736e";
 
 const cx=165, cy=119, unit=76;
-export function turnForces(bank,kt) {
+export function turnForces(bank,kt,weight=2000) {
   const n=1/Math.cos(rad(bank)), v=levelTurn(kt,bank);
-  return {load:n,lift:2000*n,side:2000*Math.tan(rad(bank)),stall:Math.sqrt(n),rate:v.deg,radius:bank?v.feet:null};
+  return {load:n,lift:weight*n,side:weight*Math.tan(rad(bank)),stall:Math.sqrt(n),rate:v.deg,radius:bank?v.feet:null};
 }
 
 const lbs=l=>Math.round(l).toLocaleString("en-US")+" lb";
-function vectors(a,{lift,side}) {
-  const x=cx+unit*side/2000, y=cy-unit;
+function vectors(a,{lift,side},weight) {
+  const x=cx+unit*side/weight, y=cy-unit;
   const tag=(x,y,t,c,w)=>box(x-w/2,y-16,w,22,shadow,c+"70",5)+label(x,y,t,c,"middle",14);
   const end=bearing(cx,cy,270+a,111);
   const angle=a?path(`M${cx-111} ${cy}A111 111 0 0 1 ${end.join(" ")}`,blue,1.5)+
@@ -24,7 +24,7 @@ function vectors(a,{lift,side}) {
     line(cx-7,cy-unit,cx+7,cy-unit,blue,2)+
     (a?line(cx,cy,cx,y,blue,2.3,"4 3")+line(cx,y,x,y,blue,1.8,"4 3"):"")+
     arrow(cx,cy,cx,cy+unit,ink,2.6,9)+arrow(cx,cy,x,y,gold,3,9)+dot(cx,cy,3.8,shadow,ink)+
-    tag(x,28,"Lift "+lbs(lift),gold,118)+tag(cx-32,215,"Weight 2,000 lb",ink,134);
+    tag(x,28,"Lift "+lbs(lift),gold,118)+tag(cx-32,215,"Weight "+lbs(weight),ink,134);
 }
 
 // Both traces start east, with the selected bank already established.
@@ -53,6 +53,7 @@ function tracks(a,v){
 }
 
 export function mount(host, {initial}={}) {
+  const weight=initial?.weight??2000;
   const F=frame(host,{cls:"principle turn-load capin",heading:true,corners:{tl:"Hold altitude",tr:"AFH 10 · PHAK 5"}});
   const svg=s("svg",{class:"full",role:"img",viewBox:"0 0 360 368"},F.stage);
   svg.innerHTML=box(0,119,360,110,"#122337","none",0)+ridges(119,29)+
@@ -67,16 +68,16 @@ export function mount(host, {initial}={}) {
   const speed=slider(F.ctrl,{label:"True airspeed",min:80,max:120,step:5,value:100,fmt:v=>v+" kt",oninput:draw});
   F.explainEl.setAttribute("aria-live","polite");
   function draw(){
-    const a=bank.value,v=speed.value,p=turnForces(a,v);
+    const a=bank.value,v=speed.value,p=turnForces(a,v,weight);
     const values=[["Load",p.load.toFixed(2)+" g"],["Stall speed","+"+Math.round((p.stall-1)*100)+"%"],
       ["Turn rate",p.rate.toFixed(1)+"°/s"],["Radius",p.radius?Math.round(p.radius).toLocaleString("en-US")+" ft":"Straight"]];
-    layer.innerHTML=vectors(a,p)+tracks(a,v)+values.map(([name,val],i)=>{
+    layer.innerHTML=vectors(a,p,weight)+tracks(a,v)+values.map(([name,val],i)=>{
       const y=253+i*33;
       return label(182,y,name,dim,"start",14)+label(351,y,val,i<2?gold:ink,"end",15);
     }).join("");
-    const cue=a?"Lift still supports 2,000 lb":"Lift acts straight up";
-    const body=a?`The blue dashes show how the lift splits. The vertical part stays at 2,000 lb. The sideways force of ${lbs(p.side)} turns the airplane.`:
-      "With the wings level, the full 2,000 lb acts vertically. Tip the wing and watch how much more lift it takes to hold altitude.";
+    const cue=a?"Lift still supports "+lbs(weight):"Lift acts straight up";
+    const body=a?`The blue dashes show how the lift splits. The vertical part stays at ${lbs(weight)}. The sideways force of ${lbs(p.side)} turns the airplane.`:
+      `With the wings level, the full ${lbs(weight)} acts vertically. Tip the wing and watch how much more lift it takes to hold altitude.`;
     const turn=kt=>(turnPoint(a,kt,5).heading-90).toFixed(1)+"°";
     const compare=!a?"Both tracks go straight ahead. Bank right to start the turn.":
       v===80?"Both tracks match at 80 kt. Increase speed and watch the turn open up.":

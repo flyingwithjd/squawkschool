@@ -8,7 +8,7 @@ const staticInputs = new Set(`
   nightvision hypervent earblock sinus spatialdis turnsense
   medexpiry basicmed workload flight-ready diversion runway-choice flightprinciples wing-stall dragcurve leftturn lahso gliderange
   parcel gfa vsilag gyro turncoord alcohol medicine cruisealt radarage segcircle
-  costshare altimeter attind navlog currency pitotstatic front vfrmins
+  costshare altimeter attind navlog wind-axis runup-limits landing-length diversion-budget bus-feed stall-arc final-turn leg-wind currency pitotstatic front vfrmins
   divewait mtr vfr-routes suachart efloor earth-grid latlong loadgraph localwind gear3d
 `.trim().split(/\s+/));
 

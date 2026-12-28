@@ -94,8 +94,9 @@ function relief(canvas){
     ctx.putImageData(frame,0,0);
   };
 }
-export function mount(host){
-  let layer="cat",hr=6;
+export function mount(host,{initial}={}){
+  let layer=["cld","sfc"].includes(initial?.layer)?initial.layer:"cat";
+  let hr=Number.isInteger(initial?.hour)&&initial.hour>=0&&initial.hour<=18?initial.hour:6;
   const S=pxScene(host,{cls:"gfa",heading:true,corners:{tl:"Practice route",tr:day(hr)}},draw);
   const {F}=S;
   const raster=h("canvas",{"aria-hidden":"true",class:"gfa-land"});

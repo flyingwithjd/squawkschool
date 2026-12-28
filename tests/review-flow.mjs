@@ -36,6 +36,7 @@ try {
     assert.match(description, match);
     if (container === ".kc-stat") assert.match(description, /35 shared questions count under other units/);
     assert.match(description, /2 scheduled reviews in a row/);
+    assert.match(description, /first try or a scheduled review/);
     assert.match(description, /Certain takes 3 in a row/);
     assert.match(description, /12 hours/);
     assert.ok(await dialog.evaluate(d => d.scrollWidth <= d.clientWidth && d.offsetWidth <= innerWidth && d.offsetHeight <= innerHeight));
@@ -117,8 +118,8 @@ try {
   await page.waitForSelector(".cp-intro");
   assert.deepEqual(await buttons.allTextContents(), ["Continue reading"]);
   await page.locator(".kc-detail > summary").click();
-  assert.match(await page.locator(".kc-stat").textContent(), /12 of 132 tried.*6 correct and certain.*5%/);
-  await checkHelp(".kc-stat", /5%\s+6 of 132 correct and certain/, "outside");
+  assert.match(await page.locator(".kc-stat").textContent(), /12 of 132 tried.*Readiness · 6 of 132 \(5%\)/);
+  await checkHelp(".kc-stat", /5%\s+Readiness credit · 6 of 132/, "outside");
   await page.locator(".prog-trig").click();
   await checkHelp("#lready", /6 of 132/);
   assert.ok(await page.locator(".prog-menu").isVisible(), "Escape only closes the dialog");

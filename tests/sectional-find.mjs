@@ -1,11 +1,12 @@
-// Exercise all five chart selectors, three positions each, then all ten
+// Exercise all five chart selectors, three positions each, then all thirteen
 // installed FAA excerpt targets. Tap at independently read chart coordinates.
 import assert from "node:assert/strict";
 import { diagramTest } from "./viz-driver.mjs";
 const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 const targets=[
   [.274,.46],[.422,.808],[.542,.53],[.437,.195],[.495,.76],
-  [.358,.517],[.677,.61],[.207,.622],[.514,.867],[.494,.486]
+  [.358,.517],[.677,.61],[.207,.622],[.514,.867],[.494,.486],
+  [.635,.56],[.474,.563],[.518,.556]
 ];
 await diagramTest(async({p,open,fit,press,touch})=>{
   const charts=[];

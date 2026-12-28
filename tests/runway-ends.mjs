@@ -21,16 +21,50 @@ await diagramTest(async({open,press,fit})=>{
     await flip();
     assert.equal(await heading.inputValue(),String(v));
   }
+  await press(panel.getByText("Quiz me",{exact:true}));
+  assert.equal(await heading.isVisible(),false);
+  await press(panel.getByText("Back to compass",{exact:true}));
+  assert.ok(await heading.isVisible());
+  assert.equal(await heading.inputValue(),"360");
   for(const k of ["C","L","R","1"]){
     await press(btn(k));
     await press(panel.getByText("Quiz me",{exact:true}));
+    assert.equal(await heading.isVisible(),false);
     const n=Number((await name()).match(/Runway (\d+)/)[1]);
     const answer=k==="1"?String(10*n):String(n>18?n-18:n+18)+({L:"R",R:"L",C:"C"})[k];
-    const opts=panel.locator(".quizrow button");
-    assert.equal(new Set(await opts.allTextContents()).size,4);
+    const row=panel.locator(".quizrow");
     await fit(panel);
-    await press(panel.locator(`.quizrow [data-v="${answer}"]`));
+    if(k==="1"){
+      assert.equal(await row.locator("input[type=radio]").count(),0);
+      const f=row.getByLabel("Heading (°)");
+      assert.equal(await f.inputValue(),"");
+      await f.fill(answer.padStart(3,"0"));
+      await press(row.locator(".calc-check"));
+      assert.ok(await f.isDisabled());
+    }else{
+      assert.equal(await row.locator("button").count(),1);
+      assert.equal(await row.locator(":checked").count(),0);
+      assert.equal(await row.locator("input[type=radio]").count(),3);
+      const field=row.getByLabel("Runway number");
+      assert.equal(await field.inputValue(),"");
+      await field.fill(answer.slice(0,-1).padStart(2,"0"));
+      await press(row.locator(`input[value=${answer.at(-1)}]`));
+      await press(row.locator(".calc-check"));
+      assert.ok(await field.isDisabled());
+      assert.equal(await row.locator(".right").count(),2);
+    }
     assert.match(await panel.locator(".explain").innerText(),/^Correct/);
     await fit(panel);
+    if(k==="1")continue;
+    await press(panel.getByText("New question",{exact:true}));
+    const [,next,side]=(await name()).match(/Runway (\d+)([LCR])/);
+    assert.notEqual(Number(next)%18,n%18);
+    assert.equal(await row.getByLabel("Runway number").inputValue(),"");
+    assert.equal(await row.locator(":checked").count(),0);
+    const other=Number(next)>18?Number(next)-18:Number(next)+18;
+    await row.getByLabel("Runway number").fill(String(other)+({L:"R",R:"L",C:"C"})[side]);
+    await press(row.locator(".calc-check"));
+    assert.match(await name(),new RegExp("^Runway "+next+side));
+    assert.match(await panel.locator(".explain").innerText(),/^Correct/);
   }
 });

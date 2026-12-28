@@ -5,8 +5,11 @@ import {diagramTest, navigateSchool} from "./viz-driver.mjs";
 
 const url=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press,fit})=>{
+  // Cover both clean deep links and long runs of in-app navigation. A burst
+  // of 80 visits makes over 100 history writes in WebKit’s 10-second window.
+  let visits=0;
   const visit=async(key,selector,expected)=>{
-    if(p.url()==="about:blank")await p.goto(url+"/teach/"+key);
+    if(visits++ % 30 === 0)await p.goto(url+"/teach/"+key);
     else await navigateSchool(p, "/teach/"+key);
     const page=key.split("/").slice(0,2).join("/");
     await p.locator(`.teaching .teach-links a[href^="/lesson/${page}"]`).waitFor();

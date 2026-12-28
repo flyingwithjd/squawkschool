@@ -33,7 +33,7 @@ await diagramTest(async ({p,open,press,width})=>{
   };
   const close=async()=>{
     await fit();
-    if (process.env.SHOTS) await p.screenshot({path:process.env.SHOTS+"/review-"+(await page(".review-diagram").count() ? await page(".review-diagram").getAttribute("data-viz"):"none")+"-"+width+".png"});
+    if (process.env.SHOTS) await p.screenshot({path:process.env.SHOTS+"/review-"+(await page(".review-diagram").count() ? await page(".review-diagram").getAttribute("data-panel"):"none")+"-"+width+".png"});
     await press(page("dialog button[aria-label=Close]"));
     await page("dialog.quiz-work").waitFor({state:"detached"});
   };
@@ -47,7 +47,7 @@ await diagramTest(async ({p,open,press,width})=>{
   const miss=await state();
   assert.equal(miss.blind[id].mistake,QUESTIONS[id].c[1]);
   await press(page(".quiz-compare"));
-  await page(".compare-options").waitFor();
+  await page(".compare-task .calc-entry").waitFor();
   await press(page(".compare-diagram summary"));
   await page(".review-diagram .expt").waitFor();
   const result=()=>page(".review-diagram .expt-result").textContent();
@@ -58,6 +58,8 @@ await diagramTest(async ({p,open,press,width})=>{
   assert.deepEqual((await state()).items,miss.items);
   await next();
   await grade(guess,QUESTIONS[guess].a,0);
+  assert.match(await page(".review-note").innerText(), /quiz point.*before it counts toward readiness/i);
+  assert.equal((await state()).items[guess].rw,0);
   assert.match(await page(".qhead").innerText(),/Answered 2 \/ 2/i);
   await next();
   await press(page(".quiz-unsure > summary"));
@@ -86,8 +88,11 @@ await diagramTest(async ({p,open,press,width})=>{
   const review=await state();
   assert.equal(review.blind[id].k,1);
   await press(page(".quiz-compare"));
-  await page(".case-setup").waitFor();
-  assert.match(await page(".compare-task h3").innerText(),/Two airplanes/);
+  await page(".compare-model").waitFor();
+  assert.match(await page(".compare-task h3").innerText(),/wing chord points 11°/);
+  assert.equal(await page(".compare-model p").first().isVisible(),false);
+  await press(page(".compare-model summary"));
+  assert.match(await page(".compare-model p").first().innerText(),/climb angle is 7°/);
   await close();
   assert.deepEqual((await state()).items,review.items);
   await next();

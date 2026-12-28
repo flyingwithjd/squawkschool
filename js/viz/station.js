@@ -37,9 +37,10 @@ function plot(obs,aviation,decode){
     sky+(decode?notes:"");
 }
 
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"station","Station plot",224,"AWH 25");
-  let time="15Z",chart="general",mode="read";
+  let time=initial?.time==="18Z"?"18Z":"15Z";
+  let chart=initial?.chart==="aviation"?"aviation":"general",mode="read";
   function show(){
     const aviation=chart==="aviation", decode=mode==="labels", late=time==="18Z";
     const obs=data[time], {temp,dew,wind,cloud,ceiling,vis,slp,trend}=obs;

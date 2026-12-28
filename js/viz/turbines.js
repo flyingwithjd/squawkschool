@@ -69,7 +69,7 @@ function section(svg,kind){
   </g>`;
 }
 
-export function mount(host){
+export function mount(host,{initial}={}){
   const root=h("figure",{class:"viz machine turbines","aria-label":"Compare gas turbine engines"});
   const stage=h("div",{class:"stage"});
   const svg=s("svg",{role:"img","aria-label":"Air travels left to right through a compressor, a combustion chamber and a turbine."});
@@ -90,6 +90,6 @@ export function mount(host){
     description.textContent=kinds[id][2];
     section(svg,id);
   }
-  select("fan");
+  select(Object.hasOwn(kinds,initial?.kind) ? initial.kind : "fan");
   return {destroy:()=>root.remove()};
 }

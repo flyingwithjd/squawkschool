@@ -11,7 +11,7 @@ const { PATH, REVISIT, FIRST_LOOK, PREVIOUS_PAGES } = await load("data/path");
 const { MISSIONS } = await load("data/course");
 const { FIGS } = await load("data/figures");
 const { LESSONS, QUESTIONS, secKey, ORDER } = await load("data/index");
-const { plan, pagesOf, pageIds, wrapPool, guidedSet, cpMark, cpState } = await load("js/core/flow");
+const { plan, pagesOf, pageIds, wrapPool, guidedSet, pendingCheck, trackCheck, cpMark, cpState } = await load("js/core/flow");
 const { review, HOUR } = await load("js/core/srs");
 assert.deepEqual(Object.keys(PATH),ORDER);
 const routes=Object.values(REVISIT).flat();
@@ -24,7 +24,7 @@ for(const [home, ids] of Object.entries(REVISIT))for(const id of ids) {
 }
 const stages = [1,2,3,4];
 const freshStageOne = stageQIds(1).length;
-assert.deepEqual(stages.map(n=>stageQIds(n).length),[911,685,572,18]);
+assert.deepEqual(stages.map(n=>stageQIds(n).length),[917,688,577,18]);
 assert.equal(new Set(stages.flatMap(stageQIds)).size,Object.keys(QUESTIONS).length);
 // A fresh student takes each teaching step once. Make a deliberate error
 // on each stop so any early blind-spot repeat is caught across unit boundaries.
@@ -75,7 +75,10 @@ assert.equal(asked.size,360);
 const {transfers} = await load("data/transfer");
 for (const id of asked) {
   const row = transfers[id];
-  assert.ok(row && row.slice(0,4).length === 4 && row.slice(0,4).every(s => s.trim()), "Missing follow-up for "+id);
+  assert.ok(row && [0,1,3].every(j => row[j]?.trim()), "Missing follow-up for "+id);
+  const {entries}=await load("data/application/"+QUESTIONS[id].lesson);
+  if (entries[id]) assert.equal(row[2],null,"Do not offer a number bank for "+id);
+  else assert.ok(row[2]?.trim(),"Missing alternative for "+id);
   assert.notEqual(row[0], QUESTIONS[id].q, "Repeat prompt for "+id);
   assert.notEqual(row[1],row[2], "Duplicate choices for "+id);
 }
@@ -151,6 +154,44 @@ for (const [id, prior] of Object.entries(PREVIOUS_PAGES)) {
     assert.deepEqual(S().items[id],before);
     assert.equal(S().blind[id].k,0);
   }
+}
+// A fresh test attempt after reading the old page cannot inherit that review.
+for (const [id, prior] of Object.entries(PREVIOUS_PAGES)) {
+  reset();
+  const [unit,page] = prior.split("/");
+  S().lessons[unit]={read:[page]};
+  review(id,{ok:false,conf:"sure",now,source:"exam"});
+  importJSON(exportJSON());
+  const due=now+13*HOUR;
+  assert.ok(!isReached(id) && !dueIds(due).includes(id),id);
+  const [lid,sid] = secKey(QUESTIONS[id]).split("/");
+  (S().lessons[lid] ||= {read:[]}).read.push(sid);
+  assert.ok(isReached(id) && dueIds(due).includes(id),id);
+}
+// A student answered the ground question in Check 4 before it moved
+// to the run-up page in Check 5. Only the already recorded answer follows.
+{
+  reset();
+  const unit="gl1", stop=plan(unit,pagesOf(unit),false).find(s=>s.key==="check4");
+  const pool=stop.pages.flatMap(sid=>pageIds(unit,sid));
+  const id="gl1x-25", next="gl1c-13", result={id,ok:true,conf:"sure"};
+  assert.ok(!pool.includes(id)&&pool.includes(next));
+  S().lessons.gl1={read:[...stop.pages]};
+  trackCheck(unit,stop,[id,next]).onRecord([result]);
+  assert.equal(pendingCheck(unit,stop,pool,now),null,"no actual attempt");
+  review(id,{ok:true,conf:"sure",now});
+  // Simulate the earlier export, made before this question moved.
+  const oldSave=JSON.parse(exportJSON());
+  delete oldSave.state.priorReviews;
+  importJSON(JSON.stringify(oldSave));
+  const resume=pendingCheck(unit,stop,pool,now);
+  assert.deepEqual(resume,{previous:[result],left:[next]});
+  assert.ok(!reachedSet().has("gl1/runup"));
+  review(next,{ok:true,conf:"sure",now});
+  trackCheck(unit,stop,resume.left,resume).onRecord([...resume.previous,{id:next,ok:true}]);
+  assert.equal(cpState(unit,stop.key).ok,2);
+  assert.equal(S().items[id].n,1);
+  assert.ok(!reachedSet().has("gl1/runup"));
 }
 reset();
 review(fresh,{ok:true,conf:"sure",now});

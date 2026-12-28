@@ -1,6 +1,7 @@
 // The same controls appear in the checklist and in emergency practice.
 // Each drawing fits a 420 × 220 window. The gold cue follows the selected
 // control. In particular a vent and a push-pull knob are separate actions.
+import { yokeMark } from "./yoke.js?v=ca0d48736e";
 import {path,box,line,dot,label,group,many,ink,dim,muted,blue,red,bg,gold,arrow} from "./plot.js?v=ca0d48736e";
 import {aircraft,metal,steel,shadow,edge} from "./drafting.js?v=ca0d48736e";
 
@@ -44,7 +45,7 @@ export function controlLock(installed){
     group(path("M-27 0L-65 -6L-73 -12L-69 -49L-86 -53L-93 -7L-78 11L-21 26L0 37L21 26L78 11L93 -7L86 -53L69 -49L73 -12L65 -6L27 0Z",metal,2,shade)+
       path("M-77 -46L-83 -10L-71 4L-24 17M77 -46L83 -10L71 4L24 17",steel,1.5)+
       path("M-26 -12H26L23 26L0 37L-23 26Z",metal,2,bg)+
-      path("M-14 7H14L0 14Z",gold,1,amber),302,144)+
+      yokeMark(0,9,38),302,144)+
     tag(113,202,installed?"Flag over ignition":"Lock removed",installed?gold:metal,17);
 }
 
@@ -127,11 +128,12 @@ export function ventilation(vent,heat,air) {
 }
 
 
-export function toeBrakes(pressed,rightOnly=false) {
+export function toeBrakes(pressed,rightOnly=false,{sinkingLeft=false,cue=true}={}) {
   // The toe section pivots away, leaving the heel of each pedal in place.
   const pedal=(x,right)=>{
     const active=right||!rightOnly, down=active&&pressed;
-    const tone=active?gold:steel, y=down?48:38, ratio=down?.88:1;
+    const soft=down&&!right&&sinkingLeft;
+    const tone=active?gold:steel, y=soft?66:down?48:38, ratio=soft?.62:down?.88:1;
     return path(`M${x-35} 138l-14 47h98l-14 -47Z`,edge,1.4,shade)+
       group(path("M-26 30L-35 84M26 30L35 84M-46 77H46",steel,3)+
         path("M-47 0L-38 57Q-36 66 -28 66H28Q36 66 38 57L47 0Z",metal,1.6,shade)+
@@ -141,7 +143,7 @@ export function toeBrakes(pressed,rightOnly=false) {
       group(path("M-49 42L-45 1L-40 -4H40L45 1L49 42L44 50H-44Z",tone,1.9,down?amber:shade)+
         path("M-49 41H49M-39 3H39M-43 36L-40 9M43 36L40 9",tone,1.2)+
         many(8,i=>line(-34+9.7*i,8,-35+10*i,35,tone,2.8)),x,y,0,ratio)+
-      (active?arrow(x,7,x,y-9,gold,2.6,10):"")+
+      (active&&cue?arrow(x,7,x,y-9,gold,2.6,10):"")+
       tag(x,207,right?"RIGHT":"LEFT",active?ink:steel);
   };
   return plate(29,5,362,210)+path("M40 175H380M210 14V204",edge)+pedal(126,false)+pedal(294,true);

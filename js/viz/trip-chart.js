@@ -69,9 +69,9 @@ export function routeImage(r,where) {
   };
   const nm=scale*10;
   const key=group(path(`M0 0V5H${nm}V0`,dim,1.4)+type(nm/2,-6,"10 NM",dim,12),36-nm/2,across>0?203:31);
-  const chosen=where.headingTo || (active==="alt"||active==="dest"?active:null);
+  const chosen=where.headingTo || (active==="alt"||active==="dest"||where.returned?active:null);
   const focusPt=g[active], [x,y]=focusPt;
-  const hdg=Math.atan2(g[to][0]-x,y-g[to][1])*180/Math.PI;
+  const hdg=where.heading??Math.atan2(g[to][0]-x,y-g[to][1])*180/Math.PI;
   const tag=(pt,t,c,onAlt=false)=>{
     const [x,y]=pt;
     const yt=onAlt ? y+26*across : y-25*across;
@@ -86,9 +86,9 @@ export function routeImage(r,where) {
     leg(gate,dest,r.second,!chosen||chosen==="dest"?gold:dim)+
     leg(gate,alt,r.alternate,chosen==="alt"?gold:blue,true)+
     runwayIcon(...home,90,ink,8)+runwayIcon(...dest,42,ink,8)+runwayIcon(...alt,13,ink,8)+checkpoint+
-    tag(home,r.home,active==="home"?gold:ink)+tag(gate,r.gate,active==="gate"?gold:ink)+
+    tag(home,r.home,active==="home"?gold:ink)+tag(gate,r.gate,active==="gate"&&!where.unconfirmed?gold:ink)+
     tag(dest,r.dest,active==="dest"?gold:ink)+tag(alt,r.alt,active==="alt"?gold:blue,true)+
-    dot(x,y,15,"#ffce6e1c",gold,1)+halo(x,y,11)+marker;
+    (where.unconfirmed?"":dot(x,y,15,"#ffce6e1c",gold,1)+halo(x,y,11)+marker);
   return map;
 }
 export function routeCaption(r,where={}) {

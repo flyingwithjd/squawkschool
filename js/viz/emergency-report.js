@@ -35,7 +35,7 @@ export function reportCase(priority,requested){
   if(priority)return {
     summary:"ATC gives emergency priority without a rule deviation.",
     title:requested?"48 hours from the emergency":"No automatic 48-hour report",
-    detail:requested?"Submit a detailed report to the manager of the ATC facility that gave priority. Start the clock at the emergency, even if the request came later.":
+    detail:requested?"ATC asked for a report. Send the details to the manager of the facility that gave you priority. The AIM counts the 48 hours from the emergency.":
       "ATC gave you priority and you followed the rules. Section 91.123(d) makes the detailed report conditional on an ATC request.",
     source:"14 CFR 91.123(d) · AIM 4-4-10"
   };
@@ -58,7 +58,7 @@ export function mount(host,{draft={}}={}){
     const {summary,title,detail,source}=reportCase(priority,requested);
     draw((priority?priorityScene():deviation())+requestSlip(priority,requested),
       summary+(requested?" Report requested.":" No request."),title,detail,
-      "If you deviated from an ATC clearance or instruction, notify ATC as soon as possible. That duty is separate. "+source+" · §91.123(c)");
+      "Tell ATC as soon as possible about a deviation from a clearance or instruction. Get an amended clearance if needed. "+source+" · §91.123(c)");
   }
   render();
   return F;

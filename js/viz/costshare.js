@@ -7,9 +7,9 @@ import { shadow,edge,metal,steel } from "./drafting.js?v=ca0d48736e";
 
 const dollars=cents=>"$"+(cents/100).toFixed(cents%100?2:0);
 const reasons=[
-  ["trip","Our trip","You were already flying to the race. Your friends are going too. You invited them privately."],
-  ["ride","Their trip","Your friends ask for a ride to a meeting. You have no reason of your own to go there."],
-  ["ad","Public ad","You post a price per seat online and offer to fly anyone who replies."]
+  ["trip","Our trip",n=>n===2?"You were already flying to the race. You privately invited a friend who’s going too.":"You were already flying to the race. Your friends are going too. You invited them privately."],
+  ["ride","Their trip",n=>n===2?"A friend asks for a ride to a meeting. You have no reason of your own to go there.":"Your friends ask for a ride to a meeting. You have no reason of your own to go there."],
+  ["ad","Public ad",()=>"You post a price per seat online and offer to fly anyone who replies."]
 ];
 
 export function splitTrip(n,rental,kind){
@@ -18,9 +18,9 @@ export function splitTrip(n,rental,kind){
   const combined=minimum===null?null:total*100-minimum;
   const title=kind==="ride"?"No common purpose":kind==="ad"?"You offered transport to the public":
     "Your share is at least "+dollars(minimum);
-  const explanation=kind==="ride"?"Knowing the passengers and paying an equal share cannot supply a common purpose.":
+  const explanation=kind==="ride"?"Being friends and splitting the cost don’t give you a common purpose.":
     kind==="ad"?"That’s holding out. Even an exact split can’t make that an ordinary private expense-sharing flight.":
-    `Divide $${total} by ${n} people, including you. Your passengers together may contribute up to ${dollars(combined)}. If you also buy insurance separately, leave it out of the split.`;
+    `Divide $${total} by ${n} people, including you. ${n===2?"Your passenger":"Your passengers together"} may contribute up to ${dollars(combined)}. If you also buy insurance separately, leave it out of the split.`;
   return {minimum,combined,total,title,explanation};
 }
 
@@ -65,15 +65,15 @@ function ticket(n,rental,{total,minimum},why){
     label(168,179,minimum!==null?dollars(minimum):why==="ad"?"Public offer":"Ride only",color,"start",minimum===null?17.5:21)+
     (minimum===null?line(169,201,339,201,edge,1.2,"4 6"):many(n,i=>box(168+i*174/n,194,174/n-4,13,i===0?gold:steel,"none",2)));
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"costshare","Who pays what?",230,"§61.113(c)");
-  let n=3,rental=240,why="trip";
+  let n=3,rental=240,why=reasons.some(([key])=>key===initial?.kind)?initial.kind:"trip";
   chips(F.ctrl,reasons.map(([v,t])=>[v,t]),why,v=>{why=v;render();},{label:"How this flight came about"});
   slider(F.ctrl,{label:"People aboard",min:2,max:4,value:n,oninput:v=>{n=v;render();}});
   slider(F.ctrl,{label:"Wet rental",min:100,max:600,step:10,value:rental,fmt:v=>"$"+v,oninput:v=>{rental=v;render();}});
   function render(){
     const result=splitTrip(n,rental,why);
-    const setup=reasons.find(([key])=>key===why)[2];
+    const setup=reasons.find(([key])=>key===why)[2](n);
     draw(ticket(n,rental,result,why),`${n} aboard including you. Rental with fuel $${rental}, landing fee $30. Total $${result.total}.`,
       result.title,setup+" "+result.explanation,(why==="trip"?"Wet rental includes fuel. Round up to the next cent if needed. ":"Keep the costs and change the purpose. ")+"§61.113(c) and AC 61-142.");
   }

@@ -3,6 +3,7 @@
 import { h } from "../core/util.js?v=ca0d48736e";
 import { S, save } from "../core/store.js?v=ca0d48736e";
 import { CASES } from "../../data/worked.js?v=ca0d48736e";
+import { playReply } from "./play-reply.js?v=ca0d48736e";
 import { picture } from "./worked-art.js?v=ca0d48736e";
 import { revealInPlace } from "./reveal-in-place.js?v=ca0d48736e";
 
@@ -22,28 +23,9 @@ export function mount(host, { example, initial = null, resume, onProgress, teach
   const footer = h("div", { class:"worked-actions" }, teaching ? null : record, source);
   why.append(result, footer);
   const info = h("div", { "aria-live":"polite", "aria-atomic":"true" }, caption, prompt);
-  // Load a single existing Radio Practice take only after a user gesture.
-  // The complete spoken cue is available even with sound off or offline.
-  const listen = item.states.some(v=>v.clip) ? h("button",{type:"button",class:"worked-listen"}) : null;
-  let playing;
-  function stop() {
-    playing?.pause();
-    playing=null;
-    if(listen) listen.textContent="▶  Play reply";
-  }
-  if(listen) listen.onclick=()=>{
-    if(playing) return stop();
-    const clip = item.states[current].clip;
-    if(!clip) return;
-    const take = playing = new Audio(new URL("../../radio/audio/takes/"+clip+".mp3", import.meta.url));
-    listen.textContent="■  Stop reply";
-    take.onended=()=>{ if (playing===take) stop(); };
-    take.play().catch(()=>{
-      if (playing!==take) return;
-      stop();
-      listen.textContent="Retry audio";
-    });
-  };
+  const audio=item.states.some(v=>v.clip)?playReply(()=>item.states[current].clip):null;
+  const listen=audio?.button;
+  const stop=()=>audio?.stop();
   const side = h("div", { class:"worked-body" }, listen, info, toggle, why);
   const illustration = h("div", { class:"worked-illustration" }, tabs, figure);
   panel.append(h("div", { class:"worked-top" },

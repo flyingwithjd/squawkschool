@@ -314,8 +314,9 @@ export function mount(host,opts={}){
   resize.observe(F.stage);
   F.on(()=>{document.removeEventListener("visibilitychange",playback);pause();visibility.disconnect();resize.disconnect();});
   draw();
-  if(timeAtStep[opts.startStep] > 0){
-    t=timeAtStep[opts.startStep];
+  const startStep=opts.initial?.startStep??opts.startStep;
+  if(timeAtStep[startStep] > 0){
+    t=timeAtStep[startStep];
     place();
     buttonLabel();
   }

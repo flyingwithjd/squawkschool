@@ -14,7 +14,7 @@ const nn = (u) => { const N = (q) => 0.2969 * Math.sqrt(q) - 0.126 * q - 0.3516 
 const s5 = (k) => k * k * k * (k * (k * 6 - 15) + 10);
 // AFH Ch 9 / Ch 12: up to about 15 deg flaps mostly add lift; beyond that, mostly drag. Shapes for the arrow lengths only.
 const liftK = (f) => (1 - Math.exp(-f / 9)) / (1 - Math.exp(-30 / 9)), dragK = (f) => Math.pow(Math.max(0, f) / 30, 2.2);
-export function trimFlaps(F, S, { wheel }) {
+export function trimFlaps(F, S, { wheel, initial }) {
   const phone = () => F.stage.getBoundingClientRect().width < 560;
   // Both modes default to a right rear 3/4 view (camera swung about 20 deg aft of square, a few degrees above), so the
   // surfaces read as surfaces while the airflow still runs across the screen. Both modes share one azimuth, so switching only slides.
@@ -47,9 +47,11 @@ export function trimFlaps(F, S, { wheel }) {
   const liftF = S.cueArrow({ color: 0xffad42, width: 3.4, head: 0.55 });
   const dragF = S.cueArrow({ color: 0xf2f1ec, width: 2.8, head: 0.5 });
   let fadeT0 = -1e9, fadeFrom = 1;   // trim cues fade out / flap cues fade in when the mode changes
-  let parked = false;
-  let mode = "trim", trim = 0, flap = 0, flap0 = 0, chainKey = "", last = 0, running = false;
-  const v = { tab: 0, push: 0, elev: 0, lift: 0, pitch: 0, flap: 0, cam: 0, force: 0, path: 0 };
+  // Open at a selected notch with the wing and its arrows already settled.
+  const startFlaps = [0,10,20,30].includes(initial?.flap);
+  let parked = !startFlaps && initial?.parked === true;
+  let mode = startFlaps ? "flaps" : "trim", trim = 0, flap = startFlaps ? initial.flap : 0, flap0 = flap, chainKey = "", last = 0, running = false;
+  const v = { tab: 0, push: 0, elev: 0, lift: 0, pitch: 0, flap, cam: flap, force: flap, path: flap };
   const tau = { tab: 140, push: 340, elev: 480, lift: 340, pitch: 560, cam: 260, force: 520, path: 620 };
   const targets = () => ({ tab: trim * TAB_MAX, push: parked ? 0 : v.tab / TAB_MAX, elev: -v.push * ELEV_MAX, lift: v.elev / ELEV_MAX, pitch: -v.lift * PITCH_MAX, cam: v.flap, force: v.cam, path: v.force });
   const P = (x, y, z = ZF) => [x, y, z];
@@ -142,8 +144,8 @@ export function trimFlaps(F, S, { wheel }) {
     : "In flight, the trim wheel moves the small <b>trim tab</b>. Air pushes the tab and turns a free elevator the other way. Set the attitude with the yoke, then trim to relieve the pressure. " +
       src("PHAK 6 · Example 172S POH 7. Motion exaggerated to show the effect."));
   // one draw-on for the part in focus, then never again (switching modes only moves the camera and fades the accent)
-  S.setView(VIEW.trim(), 1); S.highlight(FOCUS.trim);
-  const showChips = F.chipsApi([["trim", "Elevator trim"], ["flaps", "Flaps"]], "trim", (m) => show(m), "Flight control");
+  S.setView(VIEW[mode](), 1); S.highlight(FOCUS[mode]);
+  const showChips = F.chipsApi([["trim", "Elevator trim"], ["flaps", "Flaps"]], mode, (m) => show(m), "Flight control");
   F.root.insertBefore(showChips.el,title);
   const control = wheel((x) => {
     trim=x;
@@ -152,11 +154,11 @@ export function trimFlaps(F, S, { wheel }) {
   });
   S.previewButtons(showChips.el,b=>FOCUS[b.dataset.v]);
   const trimSelect=F.chipsApi([["-1","Nose down"],["0","Center"],["1","Nose up"]],"0",x=>control.set(+x),"Try a trim setting");
-  const flapSelect=F.chipsApi([["0","0°"],["10","10°"],["20","20°"],["30","30°"]],"0",x=>{
+  const flapSelect=F.chipsApi([["0","0°"],["10","10°"],["20","20°"],["30","30°"]],String(flap),x=>{
     if(flap===+x)return;
     flap0=flap;flap=+x;go();
   },"Flap lever");
-  const environment = F.chipsApi([["air","In flight"],["parked","Parked"]],"air",key=>{
+  const environment = F.chipsApi([["air","In flight"],["parked","Parked"]],parked?"parked":"air",key=>{
     if (parked === (key==="parked")) return;
     parked=key==="parked";
     environment.set(key);

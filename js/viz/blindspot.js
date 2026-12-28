@@ -46,11 +46,11 @@ function model(right,spacing){
     label(269,211,disc?"X on blind spot":"X on receptors",disc?gold:ink,"middle",15);
   return eye+info;
 }
-export function mount(host){
+export function mount(host,{initial={}}={}){
   const {F,draw}=weatherWindow(host,"blind-spot","Blind spot",230,"PHAK 17-21");
-  const mode=chips(F.ctrl,[["try","Try it"],["model","Inside the eye"]],"try",render,{label:"Blind spot view"});
+  const mode=chips(F.ctrl,[["try","Try it"],["model","Inside the eye"]],initial.mode??"try",render,{label:"Blind spot view"});
   const eye=chips(F.ctrl,[["right","Use right eye"],["left","Use left eye"]],"right",render,{label:"Viewing eye"});
-  const space=slider(F.ctrl,{label:"Spacing",min:20,max:83,value:76,step:1,fmt:n=>n+"%",oninput:render});
+  const space=slider(F.ctrl,{label:"Spacing",min:20,max:83,value:initial.spacing??76,step:1,fmt:n=>n+"%",oninput:render});
   function render(){
     const right=eye.value==="right",x=right?40:320,dx=(right?1:-1)*3.6*space.value;
     if(mode.value==="model"){

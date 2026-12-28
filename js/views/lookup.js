@@ -1,7 +1,7 @@
 import { ORDER } from "../../data/catalog.js?v=ca0d48736e";
-import { searchCourse, loadSearchText, handbookPage, normalizeQuery, lookupTarget, readingResult } from "../core/course-search.js?v=ca0d48736e";
+import { searchCourse, loadSearchText, searchComplete, handbookPage, normalizeQuery, lookupTarget, readingResult } from "../core/course-search.js?v=ca0d48736e";
 import { dictionary } from "../core/dictionary.js?v=ca0d48736e";
-import { esc } from "../core/util.js?v=ca0d48736e";
+import { esc, loadPart } from "../core/util.js?v=ca0d48736e";
 import { openStudyDialog } from "./studyhelp.js?v=ca0d48736e";
 
 function resultRow(x) {
@@ -22,17 +22,44 @@ function practiceLink(target, example, activePage) {
 // The Course page and the lesson lookup share ranking, examples, controls
 // and keyboard behavior. The second is deliberately independent of history.
 export function bindLookup(host, input, list, {allowed, refresh, overlay=false}) {
-  let text, loading, examples;
+  let text, loading, examples, partial, held, pending;
+  // A fast match can be on screen while the full index downloads. WebKit
+  // can leave focus on the page during a link press. Replacing that link
+  // between pointerdown and click silently cancels the student's selection.
+  function showMore() {
+    if (!pending || held || !list.isConnected || !input.value.trim() ||
+        list.contains(document.activeElement) || host.querySelector("dialog[open]:not(.lesson-search)")) return;
+    pending=false;
+    refresh();
+  }
+  list.addEventListener("pointerdown", e=>{
+    if (!loading || !e.isPrimary || e.button!==0) return;
+    held?.abort();
+    const press=held=new AbortController();
+    const release=()=>{
+      press.abort();
+      // Let the native click run first, including links that open a new tab.
+      setTimeout(()=>{
+        if (held!==press) return;
+        held=null;
+        showMore();
+      },0);
+    };
+    for (const type of ["pointerup","pointercancel","blur"])
+      window.addEventListener(type,release,{capture:type!=="blur",signal:press.signal});
+  });
   function expand() {
-    if(text || loading)return;
-    loading=Promise.all([loadSearchText(),import("./examples.js?v=ca0d48736e").catch(()=>null)]).then(([data,library])=>{
+    if(loading || text && !partial)return;
+    loading=Promise.all([loadSearchText(),loadPart(import.meta.url,"./examples.js?v=ca0d48736e").catch(()=>null)]).then(([data,library])=>{
       examples=library;
       loading=null;
       text=data;
-      if(input.value.trim() && list.isConnected && !list.contains(document.activeElement))refresh();
+      partial=!library || !searchComplete();
+      pending=!!input.value.trim();
+      showMore();
     });
   }
-  input.onfocus=expand;
+  input.onfocus=()=>{showMore();expand();};
   // A real lesson can have a running simulation. Keep it mounted, including
   // its controls and scroll position, while the learner opens more detail.
   function protectLinks(root) {
@@ -65,6 +92,12 @@ export function bindLookup(host, input, list, {allowed, refresh, overlay=false})
     }
   }
   list.onclick=e=>{
+    if(e.target.closest(".search-retry")) {
+      input.focus({preventScroll:true});
+      expand();
+      refresh();
+      return;
+    }
     const button=e.target.closest("button[data-term]");
     if(button)definition(button,button);
   };
@@ -78,11 +111,12 @@ export function bindLookup(host, input, list, {allowed, refresh, overlay=false})
       else if(list.querySelector(".concept-show"))list.querySelector(".concept-show").click();
       else list.querySelector(".search-spelling,a[target]")?.focus();
     };
-    if(!loading || list.querySelector(".srow:not([target])"))return openFirst();
+    if(!loading)return openFirst();
     const requested=input.value;
     loading.then(()=>{ if(input.value===requested && input===document.activeElement)openFirst(); });
   };
   return function results(q, filtered=false) {
+    pending=false;
     if(text===undefined)expand();
     const ids=allowed();
     const target=lookupTarget(normalizeQuery(q));
@@ -90,8 +124,8 @@ export function bindLookup(host, input, list, {allowed, refresh, overlay=false})
     const example=examples?.illustration(q,ids) || (target.example && examples?.illustration(target.example,ids));
     const ref=handbookPage(q);
     const source=ref ? `<a class="row srow" href="https://www.faa.gov/sites/faa.gov/files/21_phak_glossary.pdf#page=${ref}" target="_blank" rel="noopener noreferrer"><span class="code">FAA</span><span><span class="t">Pilot’s Handbook glossary</span><span class="s">Page G-${ref} · PDF · Opens in a new tab</span></span><span class="chev" aria-hidden="true">↗</span></a>` : "";
-    const spelling=text && !rows.length && !source && !example && !filtered && examples?.spellingButton(input);
-    const empty=loading ? "Searching lesson text…" : !text ? "Lesson text is unavailable. Search a title or term, or try again when connected."
+    const spelling=!partial && text && !rows.length && !source && !example && !filtered && examples?.spellingButton(input);
+    const empty=loading ? "Searching lesson text…" : partial ? ""
       : filtered ? "No match in this subject. Clear the filter to search the full course."
       : "No match. Try fewer words or a different spelling.";
 
@@ -101,13 +135,18 @@ export function bindLookup(host, input, list, {allowed, refresh, overlay=false})
     if(rows[0]?.w===-1 || rows[0]?.k==="Tool")lead.push(rows.shift());
     const reading=rows.find(row=>row.k==="Page" && row.w<1);
     if(reading)lead.push(rows.splice(rows.indexOf(reading),1)[0]);
+    // A matched diagram can also be the recommended exercise. Put its
+    // question here once so students don't open the same destination twice.
     const practice=practiceLink(target,example,reading);
-    const exercise=practice ? `<a class="lookup-link" href="${esc(practice[1])}"><span class="label">Practice</span>${esc(practice[0])} <span class="chev" aria-hidden="true">→</span></a>` : "";
-    const total=rows.length+lead.length+Number(!!ref)+Number(!!example)+Number(!!practice);
+    const index=practice ? rows.findIndex(row=>row.href===practice[1]) : -1;
+    const promote=practice && !lead.some(row=>row.href===practice[1]);
+    const exercise=!promote ? "" : index>=0 ? resultRow(rows.splice(index,1)[0]) : `<a class="lookup-link" href="${esc(practice[1])}"><span class="label">Practice</span>${esc(practice[0])} <span class="chev" aria-hidden="true">→</span></a>`;
+    const total=rows.length+lead.length+Number(!!ref)+Number(!!example)+Number(!!exercise);
     const more=rows.length>1 && (lead.length || example) ? '<div class="lookup-more label">More results</div>' : "";
     list.innerHTML=`<div class="list-head section-gap"><span class="label">Results for “${esc(q)}”</span><span class="pct" role="status">${total}</span></div>`+
+      (partial && !loading ? `<div class="lookup-partial"><span role="status">${text ? "Some results couldn’t load." : "Lesson text is unavailable. You can still search titles and terms."}</span><button class="btn search-retry" type="button">Retry search</button></div>` : "")+
       lead.map(resultRow).join("")+(example?examples.exampleButton(example):"")+exercise+more+
-      rows.map(resultRow).join("")+source+(!total && !spelling ? `<p class="dim mt">${empty}</p>` : "");
+      rows.map(resultRow).join("")+source+(empty && !total && !spelling ? `<p class="dim mt">${empty}</p>` : "");
     if(spelling)list.append(spelling);
     if(example){
       const button=list.querySelector(".concept-show");

@@ -1,12 +1,11 @@
 import { questionsFor } from "../../data/related/index.js?v=ca0d48736e";
-import { h } from "../core/util.js?v=ca0d48736e";
+import { h, loadPart } from "../core/util.js?v=ca0d48736e";
 import { openStudyDialog } from "./studyhelp.js?v=ca0d48736e";
 import { icon } from "./study-tools.js?v=ca0d48736e";
 
 // Keep the student's own drawing mounted. The second drawing uses teaching
 // mode so moving a control cannot overwrite a draft or earn credit.
 async function explore(button, [key, question, answer, pane=1, initial]) {
-  const [unit, page] = key.split("/");
   const dialog = openStudyDialog(button.closest("main"), button, question, "");
   dialog.classList.add("related-answer");
   const back = h("button", {type:"button", class:"btn", onclick:()=>dialog.close()}, "Back to lesson");
@@ -14,20 +13,14 @@ async function explore(button, [key, question, answer, pane=1, initial]) {
   const visual = h("div", {class:"page-visual", "aria-busy":"true"});
   dialog.append(visual, h("div", {class:"related-actions"}, back));
   try {
-    const { loadLesson, lessonVisual } = await import("./lesson.js?v=ca0d48736e");
-    const lesson = await loadLesson(unit);
+    const {previewVisual}=await loadPart(import.meta.url,"./lesson.js?v=ca0d48736e");
     if (!dialog.open || !dialog.isConnected) return;
-    const section = lesson.sections.find(s=>s.id===page);
-    const specs = [].concat(section.viz);
-    const item = specs[pane-1];
-    const spec = {...item, opts:{...item.opts, embedded:true, ...(initial?{initial}:{})}};
-    if (spec.opts?.ramp) visual.classList.add("ramp-host");
-    const drawing = await lessonVisual(visual, [spec], key, {}, true);
+    const drawing=await previewVisual(visual,key,pane,initial ? {initial} : {});
     // The student may have closed the dialog while its module was loading.
     if (!dialog.open || !dialog.isConnected) drawing?.destroy?.();
     else dialog.addEventListener("close", ()=>drawing?.destroy?.(), {once:true});
   } catch {
-    visual.replaceChildren(h("p", {class:"dim"}, "The illustration couldn’t load. You can still read the explanation above."));
+    visual.replaceChildren(h("p", {class:"dim"}, "The illustration couldn’t load. Close this question and reopen it to try again."));
   } finally {
     visual.removeAttribute("aria-busy");
   }
@@ -38,7 +31,7 @@ export async function relatedQuestions(key, end, point) {
   const items = await questionsFor(key).catch(()=>null);
   if (!end.isConnected || !items?.length) return;
   const title = "Related questions";
-  const list = h("aside", {class:"related-questions", "aria-label":title},
+  const list = h("div", {class:"related-questions", role:"group", "aria-label":title},
     h("h3", {class:"label"}, title));
   for (const item of items) {
     const plus = h("span", {"aria-hidden":"true"});

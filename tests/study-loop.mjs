@@ -21,17 +21,37 @@ for (const [w, h, name] of [[390, 844, "iphone"], [744, 1133, "ipad"]]) {
   console.log(`# ${w}x${h}`);
   // brand-new user
   let ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 600 }); let pg = await ctx.newPage();
-  await pg.addInitScript(() => localStorage.setItem("sqs.access", "1")); await pg.goto(BASE + "/"); await pg.waitForTimeout(900);
+  const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+  await pg.addInitScript(() => localStorage.setItem("sqs.access", "1")); await pg.goto(BASE + "/"); await pg.locator("#begin").waitFor();
   ok(await pg.locator("#begin").count() === 1 && /Begin/.test(await pg.locator("#begin").textContent()), "new user: one Begin button");
   ok(!(await pg.locator("#ready-card, #blind-card, #blind-none").count()), "new user: no review cards");
+  // One credit is below half a percent of Stage 1. Both labels must show it,
+  // while the progress bar keeps the actual numeric fraction.
+  const first = pages("gl1")[0];
+  const question = Object.values(D.QUESTIONS).find(q => D.secKey(q) === "gl1/" + first);
+  await pg.evaluate(s => localStorage.setItem("ppg.v1", JSON.stringify(s)), {
+    ...active, items: { [question.id]: ans() }, lessons: { gl1: { visited: now, read: [first] } }
+  });
+  await pg.reload();
+  const bank = pg.locator("#ready-card .stage-bank");
+  await bank.locator("summary").click();
+  const info = pg.locator("#ready-card .study-info");
+  const total = Number(await info.getAttribute("data-total"));
+  const width = await bank.locator(".meter > i").evaluate(el => el.style.width);
+  ok(await bank.locator("p b").innerText() === "<1%", "first credit stays visible in the full bank");
+  ok(width.endsWith("%") && Math.abs(parseFloat(width) - 100 / total) < 0.00001, "stage meter keeps its fractional width");
+  await info.click();
+  const score = await pg.locator("dialog.study-help .study-score").textContent();
+  ok(score === `<1% Readiness credit · 1 of ${total}`, "readiness help matches the first credit");
+  ok(!errs.length, "no new-user page errors " + errs.join(" | "));
   await ctx.close();
   // active user
-  ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 600 }); pg = await ctx.newPage(); const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+  ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 600 }); pg = await ctx.newPage(); pg.on("pageerror", (e) => errs.push(e.message));
   await pg.addInitScript((s) => { localStorage.setItem("sqs.access", "1"); if (!localStorage.getItem("ppg.v1")) localStorage.setItem("ppg.v1", JSON.stringify(s)); }, active);
   const go = async (r) => { await pg.goto(BASE + r); await pg.waitForTimeout(1000); };
   await go("/"); const rc = await pg.locator("#ready-card").textContent();
   pg.setDefaultTimeout(8500);
-  ok(/Correct and certain/i.test(rc) && /51 questions you’ve tried/.test(rc) && /\d+ \/ 27\s*read/.test(rc), "Now: known, attempted and lessons read");
+  ok(/Readiness credit/i.test(rc) && /51 questions you’ve tried/.test(rc) && /\d+ \/ 27\s*read/.test(rc), "Now: known, attempted and lessons read");
   ok(await pg.locator("#ready-card .num").innerText() === "51", "51 certain correct answers");
   ok(!(await pg.locator("#ready-card .stage-bank p").isVisible()), "full-bank numbers stay optional");
   await pg.locator(".stage-bank summary").click();
@@ -80,13 +100,15 @@ for (const [w, h, name] of [[390, 844, "iphone"], [744, 1133, "ipad"]]) {
   const jd = { v: 1, created: now, notes: {}, sims: [], settings: { newPerSession: 12 }, blindInit: 1, reachInit: 1, items: it2, blind: {}, lessons: {
     gl1: { visited: now - 9e6, sec: 0, read: pages("gl1"), total: pages("gl1").length, fin: now - 9e6 }, gl2: { visited: now - 8e6, sec: 27, read: pages("gl2"), total: pages("gl2").length, fin: now - 8e6 },
     vs1: { visited: now - 5e6, sec: 2, read: pages("vs1").slice(0, 3), total: pages("vs1").length },
-    ap4: { visited: now - 2e6, sec: 0, read: [pages("ap4")[0]], total: pages("ap4").length }, ap5: { visited: now - 1e6, sec: 0, read: [pages("ap5")[0]], total: pages("ap5").length } } };
+    ap4: { visited: now - 2e6, sec: 0, page: pages("ap4")[0], read: [], total: pages("ap4").length },
+    ap5: { visited: now - 1e6, sec: 0, page: pages("ap5")[0], read: [], total: pages("ap5").length } } };
   for (const [w, h, name] of [[744, 1133, "ipad"], [390, 844, "iphone"]]) { console.log(`# returning student ${w}x${h}`);
     const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 600 }); const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
     await pg.addInitScript((s) => { localStorage.setItem("sqs.access", "1"); if (!localStorage.getItem("ppg.v1")) localStorage.setItem("ppg.v1", JSON.stringify(s)); }, jd);
     await pg.goto(BASE + "/"); await pg.waitForTimeout(1000);
     const cta = await pg.locator("#next-go").getAttribute("href"); const lab = await pg.locator("#next-step .label").first().textContent();
-    ok(!/ap[45]/.test(cta) && !/AP[45]/.test(lab), `Now CTA follows curriculum order, not the AP5 peek (${lab} -> ${cta})`);
+    ok(cta === "/lesson/fw1" && /FW1/.test(lab), `Now follows curriculum order (${lab} -> ${cta})`);
+    ok(await pg.locator(".last-opened").getAttribute("href") === "/lesson/ap5/" + pages("ap5")[0], "the unfinished AP5 page stays available under Last opened");
     const rc = await pg.locator("#ready-card").textContent();
     const answered = Object.keys(it2).length;
     ok(rc.includes(`${answered} questions you’ve tried`), "stage total includes V-speeds but peeking at later pages contributes no answers");

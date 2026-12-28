@@ -54,7 +54,12 @@ export function mount(host,{draft={},initial}={}){
   let {mode="time",night=false}={...initial,...draft};
   chips(F.ctrl,[["time","Time"],["speed","Groundspeed"],["fuel","Fuel needed"]],mode,v=>{mode=v;draw();},{label:"Solve for"});
   const knob=(key,label,min,max,step,fallback,unit)=>slider(F.ctrl,{label,min,max,step,value:draft[key]??initial?.[key]??fallback,fmt:n=>n+" "+unit,oninput:draw});
-  const speedKnob=knob("gs","Groundspeed",60,160,5,100,"kt"),distance=knob("dist","Distance",20,200,5,120,"NM");
+  // Keep the usual five-unit steps unless a short leg or a measured
+  // groundspeed would snap to the wrong value in the range input.
+  const stepFor=value=>value%5?1:5;
+  const speedKnob=knob("gs","Groundspeed",60,160,stepFor(draft.gs??initial?.gs),100,"kt");
+  const distStart=draft.dist??initial?.dist;
+  const distance=knob("dist","Distance",distStart<20?10:20,200,stepFor(distStart),120,"NM");
   const observedKnob=knob("observed","Checkpoints",10,40,1,24,"NM"),elapsedKnob=knob("elapsed","Elapsed",10,30,1,16,"min");
   const flow=knob("gph","Fuel flow",6,12,.5,8.5,"gal/h");
   const reserveChoice=chips(F.ctrl,[["day","Day · 30 min"],["night","Night · 45 min"]],night?"night":"day",v=>{night=v==="night";draw();},{label:"VFR airplane reserve"});
@@ -70,8 +75,8 @@ export function mount(host,{draft={},initial}={}){
     inner.setAttribute("transform","translate(180 166) rotate("+offset+")");
     const ray=dialAngle(outer),a=dialAngle(rate);
     const title=fuel?"LEG FUEL":speed?"SPEED":"EN ROUTE";
-    const answer=speed?one(rate)+" kt":fuel?one(outer)+" gal":hm(mins);
-    const above=fuel?one(outer)+" gal":outer+" NM",below=one(mins)+" min";
+    const answer=speed?one(rate)+" kt":fuel?gal(outer):hm(mins);
+    const above=fuel?answer:outer+" NM",below=one(mins)+" min";
     // A thin hairline through both values. Keep the rate triangle distinct
     // when a one-hour leg puts the cursor at the same angle.
     glass.innerHTML=group(path("M-4 -155H4L2 -92H-2Z","none",0,blue+"29")+
@@ -84,7 +89,7 @@ export function mount(host,{draft={},initial}={}){
       label(-68,32,"IN",blue,"start",13)+label(68,32,below,blue,"end",15)+
       label(0,58,"▲ "+one(rate)+(fuel?" gal/h":" kt"),gold,"middle",14);
     const eq=speed?observed+" NM in "+elapsed+" min":dist+" NM at "+gs+" kt";
-    F.caption(eq,fuel?gal(outer)+" + "+gal(reserve)+" reserve":speed?answer:"ETE "+answer);
+    F.caption(eq,fuel?answer+" + "+gal(reserve)+" reserve":speed?answer:"ETE "+answer);
     const set=speed?"Match "+observed+" NM outside to "+elapsed+" minutes inside. Read speed above the gold 60 arrow.":
       "Set the gold 60 arrow under "+rate+(fuel?" gal/h":" kt")+" on the outside. "+
       (fuel?"Find "+below+" on the inside and read gallons outside.":"Find "+dist+" NM on the outside and read minutes inside.");

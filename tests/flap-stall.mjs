@@ -13,6 +13,28 @@ await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } 
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
 await pg.goto(BASE + "/lesson/gl2/secctl"); await pg.waitForTimeout(1500);
 await pg.evaluate(async () => { const src = [...document.querySelectorAll("script[type=module], link[rel=modulepreload]")].map((e) => e.src || e.href).find((u) => /app\.js/.test(u)); const v = (src || "").split("?v=")[1] || ""; window.__ft = await import("/js/viz/flaptypes.js?v=" + v); document.querySelector('[data-viz="flaptypes"]').scrollIntoView(); });
+// The two white arrows must point in opposite directions for balance
+// (aids the elevator) and antiservo (opposes the stabilator). Use the
+// deflection at the little hinge, including the almost level balance tab.
+const tabIssues = await pg.evaluate(() => {
+  const errors = [];
+  for (const type of ["trim", "servo", "balance", "anti"]) {
+    let length = 0, opacity = 0;
+    for (let i = 0; i <= 100; i++) {
+      const cue = window.__ft.tabCue(type, i / 100);
+      const expected = type === "anti" ? -1 : 1;
+      if (i === 0 ? cue.opacity !== 0 :
+          (Math.sign(cue.y) !== expected || !(cue.surfaceAngle < 0) ||
+           !(cue.length > length) || !(cue.opacity >= opacity) || (i >= 60 && Math.abs(1 - cue.opacity) > 1e-6) ||
+           Math.abs(Math.hypot(cue.x, cue.y) - 1) > 1e-6)) {
+        errors.push(type + " at " + i + "%: " + JSON.stringify(cue));
+      }
+      ({length, opacity} = cue);
+    }
+  }
+  return errors;
+});
+for (const issue of tabIssues) fail(issue);
 const read = () => pg.evaluate(() => { const v = document.querySelector('[data-viz="flaptypes"]'), f = v.querySelector("figure.viz"); const cells = v.querySelectorAll(".sec-read b");
   return { drawn: f.dataset.flowDrawn, text: cells[2] ? cells[2].textContent : "", cap: (v.querySelector(".caption .label") || {}).textContent || "", dev: (v.querySelector('.chips[aria-label="Wing"] .chip.on') || {}).dataset?.v || null,
     tail: !!v.querySelector('.chips[aria-label="Tail"] .chip.on'), k: +v.querySelectorAll('input[type="range"]')[0].value / 100, aoa: +v.querySelectorAll('input[type="range"]')[1].value }; });

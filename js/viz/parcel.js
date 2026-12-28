@@ -49,10 +49,12 @@ function chart(env,state) {
     label(12,272,"At release",dim,"start",15)+label(348,272,contrast,gold,"end",16.5);
 }
 
-export function mount(host) {
+export function mount(host,{initial}={}) {
   const {F,svg,draw}=weatherWindow(host,"parcel","Lift to 3,000 ft",285,"AWH 13");
   const clock=sceneClock(F);
-  let env=2,sat=false;
+  const start=initial?.env;
+  let env=Number.isFinite(start)&&start>=-1&&start<=4&&Number.isInteger(start*2)?start:2;
+  let sat=initial?.mode==="sat";
   function show(){
     const state=compare(env,sat);
     const {lapse,air,parcel,difference,change}=state;
@@ -77,7 +79,7 @@ export function mount(host) {
     };
     clock.update(reduced()?2.5:0);
   }
-  chips(F.ctrl,[["dry","Unsaturated"],["sat","Saturated"]],"dry",k=>{sat=k==="sat";show();},{label:"Air parcel"});
+  chips(F.ctrl,[["dry","Unsaturated"],["sat","Saturated"]],sat?"sat":"dry",k=>{sat=k==="sat";show();},{label:"Air parcel"});
   slider(F.ctrl,{label:"Air per 1,000 ft",min:-1,max:4,step:.5,value:env,fmt:rate,oninput:n=>{env=n;show();}});
   show();
   return F;

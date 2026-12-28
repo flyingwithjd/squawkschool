@@ -175,6 +175,8 @@ if (process.env.BROWSER) {
       await fit();
       for (const [key,leg] of [["xw","Crosswind"],["final","Final"],["dep","Departure"],["dw","Downwind"],["base","Base"]]) {
         const tag = page.locator(`button.pt3-tag[data-k="${key}"]`);
+        const target=await tag.boundingBox();
+        assert.ok(target.width>=24 && target.height>=24,"Traffic pattern target is too small at "+width+" on "+leg);
         await act(tag);
         assert.equal(await tag.getAttribute("aria-pressed"), "true");
         assert.equal(await page.locator(".path-phase").innerText(),leg);

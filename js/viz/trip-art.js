@@ -1,7 +1,7 @@
 // Small training exhibits. Labels are deliberately repeated in the
 // selectable evidence text, including units and the time of observations.
 import { ink, dim, gold, blue, green, red, bg, line, path, group, dot, box, many, label, arrow, plane } from "./plot.js?v=ca0d48736e";
-import { aircraft, overhead, tailView, steel, edge, metal, shadow, pine, mast, hangar, halo, ridges, compass, bracket } from "./drafting.js?v=ca0d48736e";
+import { aircraft, onRamp, overhead, tailView, steel, edge, metal, shadow, pine, mast, hangar, halo, ridges, compass, bracket } from "./drafting.js?v=ca0d48736e";
 import { layer, cumulus, strip, drop, snow } from "./weather-art.js?v=ca0d48736e";
 import { nightTaxi } from "./airport-art.js?v=ca0d48736e";
 import { attitude, modesDisplay, nightWindow, plumbing, screw } from "./instrument-art.js?v=ca0d48736e";
@@ -108,22 +108,25 @@ function radio(freq=121.7) {
     label(178,94,Number(freq).toFixed(3),green,"middle",34)+
     knob(45,67)+knob(315,67)+label(45,105,"VOL",dim,"middle",12)+label(315,105,"TUNE",dim,"middle",12);
 }
-function taxiPlan(north=false) {
+function taxiPlan(position) {
   const t="#ffd05b";
   const ways="M43 160H172V14H294M86 160V14H172M172 57H294";
+  const parked={
+    hold:[172,133,0], north:[172,59,0], Delta:[245,14,90], Echo:[245,57,90]
+  }[position]||[47,162,90];
   return box(7,7,346,186,"#0e1b29",edge,6)+
     path(ways,"#465567",13)+path(ways,"#142b43",11)+path(ways,t,1.2)+
     box(12,82,333,22,"#344251",metal,1)+box(282,4,24,192,"#344251",metal,1)+
     line(43,93,279,93,ink,1,"9 6")+line(294,30,294,172,ink,1,"9 6")+
     label(27,98,"9",ink)+label(327,98,"27",ink)+label(294,21,"18",ink)+label(294,191,"36",ink)+
-    path("M78 119L93 134M78 134L93 119",red,3)+
+    (position?path("M78 119L93 134M78 134L93 119",red,3):"")+
     box(21,141,40,39,"#23384a",steel,3)+hangar(26,152,.84)+
     many(2,k=>many(4,i=>line(78+k*86,110+2*i,94+k*86,110+2*i,gold,1,i<2?"3 2":"")))+
     many(2,k=>many(4,i=>line(78+k*86,71+2*i,94+k*86,71+2*i,gold,1,i<2?"":"3 2")))+
     many(2,k=>many(4,i=>line(261+2*i,6+43*k,261+2*i,22+43*k,gold,1,i<2?"":"3 2")))+
     [["A",73,54],["B",155,52],["C",116,178],["D",202,31],["E",232,44]].map(([v,x,y])=>
        box(x-10,y-9,20,18,shadow,gold,2)+label(x,y+5,v,t,"middle",14)).join("")+
-    (north==="Delta"||north==="Echo"?plane(247,north==="Delta"?14:57,90,.65):north?plane(172,60,0,.64):plane(47,162,90,.67))+
+    plane(...parked,.65)+
     label(42,193,"RAMP",dim,"middle",12)+label(228,175,"N",dim,"middle",13)+arrow(228,158,228,127,metal,1.2,6);
 }
 function gauge(side) {
@@ -138,6 +141,28 @@ function handFly(deg) {
     attitude(271,71,0,62);
 }
 
+// The indications are the first clue. Show the plumbing separately, with
+// both pressure sources intact until the student has made a diagnosis.
+function altitudePanel(alt) {
+  const readout=(x,name)=>box(x,26,99,88,"#081421",edge,4)+
+    label(x+50,48,name,dim,"middle",13)+label(x+50,80,fmtAltitude,ink,"middle",24)+
+    label(x+50,102,"ft",dim,"middle",13);
+  const fmtAltitude=alt.toLocaleString("en-US");
+  return box(8,10,344,120,"#172837",steel,8)+
+    many(4,i=>screw(i%2?343:17,i<2?19:121,2.5))+
+    readout(22,"PRIMARY")+readout(128,"STANDBY")+
+    dot(286,70,47,bg,steel)+many(21,i=>group(line(0,-43,0,i%5?-39:-34,metal,1.4),286,70,-220+i*13))+
+    label(286,57,"VSI",dim,"middle",14)+label(286,93,"ft/min",dim,"middle",12)+
+    label(260,74,"0",ink,"middle",12)+line(265,70,293,70,gold,2)+dot(286,70,3,gold);
+}
+function pressureLines() {
+  const unit=(x,name)=>box(x,94,76,36,"#101f31",steel,4)+label(x+38,117,name,ink,"middle",14);
+  return label(18,27,"STATIC",blue,"start",15)+label(341,27,"PITOT",gold,"end",15)+
+    path("M49 35V58H303V94M49 58V94M136 58V94M223 58V94",blue,2)+
+    many(3,i=>dot(49+i*87,58,3,blue))+
+    path("M319 35V94",gold,2)+
+    unit(11,"ALT 1")+unit(98,"ALT 2")+unit(185,"VSI")+unit(272,"ASI");
+}
 
 // Looking north across a divided highway. The two silos and the rail
 // crossing make a distinctive group of landmarks even without a map pin.
@@ -187,7 +212,7 @@ function gpsPair(west,off) {
     path("M180 35V46H91V57M180 46H269V57",gold,1.5)+dot(180,46,3.3,gold)+
     screen(12,false)+screen(190,true);
 }
-function boundary(west=false,rim=14) {
+function boundary(west=false,rim=14,released=false) {
   // Track-up schematic with a common distance scale on the direct leg.
   const s=9,x=38,bravo=x+6*s,c=x+(rim+5)*s;
   const field=hills(317,30,.7,-20)+town(90,14,.84,12)+lake(270,120,.9)+
@@ -196,15 +221,15 @@ function boundary(west=false,rim=14) {
     label(bravo+11,25,"B",blue,"start",17)+
     line(bravo+36,20,bravo+65,20,blue,1.1)+
     label(bravo+50,18,"100",blue,"middle",12)+label(bravo+50,33,"20",blue,"middle",12)+
-    dot(c,71,s*5,"#fc6b471b",red,1.8)+
+    (released?"":dot(c,71,s*5,"#fc6b471b",red,1.8)+
     many(30,i=>group(line(0,-44,-3,-39,red+"80",1),c,71,12*i))+
     label(c,62,"TFR",red,"middle",16)+dot(c,71,3,red)+
-    label(c,93,"5 NM",red,"middle",13)+
+    label(c,93,"5 NM",red,"middle",13))+
     line(x,71,337,71,gold,1.7,"6 3")+plane(x,71,90,.84)+
     line(x,89,32,125,blue,1.5,"5 3")+
     label(35,42,"Gate",ink)+label(320,56,west?"W":"E",metal)+
-    path(`M${x} 118v8m0 -4H${c-5*s}m0 -4v8`,ink,1.2)+
-    box((x+c-5*s)/2-28,113,56,18,bg)+label((x+c-5*s)/2,127,rim+" NM",ink,"middle",13);
+    path(`M${x} 118v8m0 -4H${bravo}m0 -4v8`,ink,1.2)+
+    box(x+6,113,42,18,bg)+label(x+27,127,"6 NM",ink,"middle",13);
   return field;
 }
 
@@ -215,7 +240,7 @@ function echo(x,y,a,z) {
   return group(["#2d726b","#60aa75","#e5be56","#de804a","#e84d54","#972244"].map((c,i)=>
     group(path(d,c,.9,c),0,-1,i*8,1-.153*i)).join(""),x,y,a,z);
 }
-function echoes(gap=28,age=7) {
+function echoes(gap=28,issued="") {
   return box(4,5,352,160,"#111f2b",steel,7)+
     town(35,88,.64,6)+lake(287,101,1.4,31)+hills(76,46,.6,23)+
     river("M248 6Q291 22 259 49T292 96Q329 139 318 162",2)+
@@ -224,7 +249,7 @@ function echoes(gap=28,age=7) {
     echo(218,51-gap*.34,12,.91)+echo(203,122+gap*.43,-12,.87)+
     echo(268,132,23,.85)+echo(161,32,18,.61)+
     line(82,86,334,86,ink,1.4,"5 4")+plane(75,86,90,.86)+runwayIcon(332,86,40)+
-    box(10,11,91,23,shadow,steel,3)+label(55,27,"AGE "+age+" MIN",ink,"middle",13)+
+    box(10,11,105,23,shadow,steel,3)+label(62,27,"RADAR "+issued,ink,"middle",13)+
     box(17,128,104,28,shadow,edge,4)+many(5,i=>box(25+i*18,136,17,10,["#2d726b","#60aa75","#e5be56","#de804a","#e84d54"][i],"none",.4))+
     path(`M239 ${86-gap*.55}h6m-3 0v${gap*1.1}m-3 0h6`,ink,1.2)+
     box(179,75,57,22,shadow,gold,3)+label(207,91,gap+" NM",gold,"middle",13);
@@ -244,6 +269,23 @@ function anvil() {
     path("M196 84L177 101H189L173 125 206 96H191L202 84",gold,1.15,"#e6b259")+
     many(42,i=>pine((i*59)%360,132+(i*11)%9,.27+.035*(i%10),i%3?edge:steel))+
     aircraft(58,86,99,3,false);
+}
+function gateProfile(elevation) {
+  const sea=153, field=sea-elevation*.1, gate=field-50;
+  const measure=(a,b,txt,c)=>line(239,a,239,b,c,1.6)+
+    path(`M234 ${a+6}l5 -6 5 6M234 ${b-6}l5 6 5 -6`,c,1.4)+
+    label(251,(a+b)/2+5,txt,c,"start",15);
+  return box(0,0,360,180,"#081420","none",0)+
+    many(38,i=>dot((i*133)%222+4,4+(i*47)%67,.32+i%4*.14,steel))+
+    ridges(field+13,37)+
+    path(`M0 ${field+11}H112L152 ${field}H360V180H0Z`,edge,1,"#142537")+
+    many(14,i=>line((i*63)%94,field+14+i%5*2,(i*63)%94+13,field+14+i%5*2,steel+"80",1))+
+    hangar(180,field,.83)+aircraft(69,gate,92)+
+    line(152,field,344,field,ink,1.5)+many(8,i=>halo(153+i*10,field-2,5,i?ink:green))+
+    line(117,gate,344,gate,gold,1.3,"5 4")+label(151,gate-7,"Gate",gold,"middle",14)+
+    line(0,sea,360,sea,blue,1.3,"6 4")+label(16,sea+18,"Mean sea level",blue,"start",14)+
+    label(189,field+19,"Field",ink,"middle",14)+
+    measure(gate,field,"500 ft",gold)+measure(field,sea,elevation+" ft",blue);
 }
 function papi(n=2) {
   const horizon=58;
@@ -289,7 +331,23 @@ function clearing() {
   return strip(128)+halo(280,32,43,gold)+dot(280,32,11,"#ffcf73")+
      many(8,i=>group(line(0,-15,0,-23,gold,1.2),280,32,i*45))+
      cumulus(38,57,.84)+cumulus(120,36,.74)+cumulus(238,62,.65)+cumulus(326,52,.56)+
-     aircraft(163,77,107,7);
+     onRamp(202,128,131,true,true);
+}
+// The height scale starts at the field. Keep the drop symbols and the
+// explanation of phase changes for the review after the decision.
+function temperatures(elev,cap,shelf) {
+  const level=ft=>164-(ft-elev)*.034;
+  const top=level(shelf),bottom=level(cap);
+  const band=(y,h,warm,reading)=>box(94,y,257,h,warm?"#382d21":"#112b41",edge,1)+
+    label(332,y+h/2+6,reading,warm?gold:blue,"end",18);
+  const tick=ft=>line(78,level(ft),351,level(ft),steel,1.2,"5 3")+
+    label(70,level(ft)+5,ft.toLocaleString("en-US"),ink,"end",14);
+  return label(70,25,"ft MSL",dim,"end",14)+
+    band(6,top-6,false,"−6°C")+band(top,bottom-top,true,"+3°C")+band(bottom,164-bottom,false,"−2°C")+
+    layer(106,28,133,19)+many(5,i=>snow(120+i*25,43+i%2*6,.8))+
+    label(116,(top+bottom)/2+5,"Warm layer",gold,"start",15)+
+    hangar(140,164,.88)+pine(113,164,.91)+aircraft(215,151,75,0,false)+
+    tick(shelf)+tick(cap)+tick(elev)+label(70,146,"Field",dim,"end",13);
 }
 function melting() {
   return box(5,5,350,56,"#12273a",edge,3)+box(5,62,350,51,"#382d21","#926638",3)+
@@ -307,14 +365,14 @@ function melting() {
 }
 
 
-const diagrams={echoes,anvil,papi,ice,melting,clearing,shore:()=>nightWindow(0,11),crossing,gpsPair,boundary,staticLine:plumbing,entrance,radio,taxiPlan,gauge,handFly,annunciator:modesDisplay,balance,obstacle,bases,record,high,pass:high,tanks,stopwatch};
+const diagrams={echoes,anvil,papi,gateProfile,ice,temperatures,melting,clearing,shore:()=>nightWindow(0,11),crossing,gpsPair,boundary,altitudePanel,pressureLines,staticLine:plumbing,entrance,radio,taxiPlan,gauge,handFly,annunciator:modesDisplay,balance,obstacle,bases,record,high,pass:high,tanks,stopwatch};
 export function picture(spec) {
   if(!spec)return "";
   const [name,...values]=spec;
-  return exhibit(diagrams[name](...values),({shore:205,melting:180,echoes:170,gpsPair:166,staticLine:200,entrance:170,taxiPlan:200,annunciator:200})[name]);
+  return exhibit(diagrams[name](...values),({shore:205,gateProfile:180,melting:180,temperatures:180,echoes:170,gpsPair:166,staticLine:200,entrance:170,taxiPlan:200,annunciator:200})[name]);
 }
 export function cover(id) {
-  if(id==="panel") return exhibit(group(plumbing(3500,true),52,0,0,.71));
+  if(id==="panel") return picture(["altitudePanel",3500]);
   if(id==="modes") return exhibit(group(modesDisplay(240,260,false,true),52,0,0,.71));
   if(id==="lights") return exhibit(group(entrance(),0,-27));
   if(id==="records") return picture(["record","N731SQ"]);

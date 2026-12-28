@@ -36,6 +36,17 @@ await diagramTest(async({open,press,fit})=>{
   await angle.fill("2.8");
   assert.deepEqual(await lamps(".lt-guide"),["white","red","red","red"]);
   await pick("2");
+  const lampsWithControls=await fig.evaluate(el=>{
+    const nav=document.querySelector(".nav");
+    const top=Math.max(...[".top",".reader > .prog"].map(sel=>{
+      const n=document.querySelector(sel);
+      return n ? (parseFloat(getComputedStyle(n).top)||0)+n.offsetHeight : 0;
+    }));
+    const bottom=getComputedStyle(nav).position==="fixed"?nav.getBoundingClientRect().top:innerHeight;
+    const lamp=Math.min(...[...el.querySelectorAll(".lt-guide")].map(n=>n.getBoundingClientRect().top));
+    return el.querySelector(".lt-ctrl").getBoundingClientRect().bottom-lamp <= bottom-top;
+  });
+  assert.ok(lampsWithControls,"PAPI controls and the actual lamps should fit between the bars");
   for(const [a,pair] of [[2.8,["white","red"]],[3.3,["white","white"]],[2.65,["red","red"]]]){
     await angle.fill(String(a));
     await stable();
@@ -77,7 +88,8 @@ await diagramTest(async({open,press,fit})=>{
   await pick("lead");
   await stable();
   assert.equal((await lamps(".lt-stop")).length,0);
-  assert.deepEqual(await lamps(".lt-lead"),Array(6).fill("green"));
+  assert.deepEqual(await lamps(".lt-lead"),["green","yellow","green","yellow","green"]);
+  assert.match(await fig.innerText(),/green and yellow/i);
   assert.equal(await fig.locator(".lt-key b").textContent(),"Check clearance");
   await pick("beacon");
   for(const [v,seq] of [["land","white green"],["water","white yellow"],["heli","green yellow white"],["mil","white white green"]]){

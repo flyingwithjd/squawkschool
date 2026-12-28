@@ -20,6 +20,8 @@ await diagramTest(async({p,press,fit,width})=>{
   const get=key=>p.evaluate(k=>JSON.parse(localStorage.getItem("ppg.v1"))[k],key);
   await p.goto(path);
   await root.locator(".trip-cards").waitFor();
+  assert.equal(await p.locator('link[rel="modulepreload"][href*="/js/core/flight-plan.js"]').count(),0,
+    "Trips should not preload the separate flight simulator");
   await p.evaluate(()=>document.fonts.ready);
   await fit(root);
   assert.equal(await root.locator(".trip-card").count(),trips.length);
@@ -58,7 +60,13 @@ await diagramTest(async({p,press,fit,width})=>{
           await root.locator("#trip-input").fill("abc");
           await press(root.locator(".trip-math button"));
           await root.locator("#trip-error").waitFor();
+          assert.equal(await root.locator("#trip-input").getAttribute("aria-invalid"),"true");
+          await root.locator("#trip-input").fill(q.answer+".");
+          await root.locator("#trip-input").press("Enter");
+          assert.equal(await root.locator("#trip-next").count(),0);
+          assert.equal((await get("fieldTrips"))[id].marks[0]?.first,undefined);
           await root.locator("#trip-input").fill(String(q.answer+110));
+          assert.equal(await root.locator("#trip-error").textContent(),"");
           await press(root.locator(".trip-math button"));
         }
         await root.locator(".trip-reply.retry").waitFor();
@@ -67,7 +75,12 @@ await diagramTest(async({p,press,fit,width})=>{
         await root.locator(".trip-reply.retry").waitFor();
         assert.ok((await root.locator("textarea").inputValue()).includes("<img"));
       }
-      if(i===1)await press(root.locator(".trip-hint"));
+      if(i===1){
+        if(!q.options)await root.locator("#trip-input").fill("12");
+        await press(root.locator(".trip-hint"));
+        if(!q.options)assert.equal(await root.locator("#trip-input").inputValue(),"12");
+        else assert.equal(await root.locator(".trip-reply.worked b").count(),q.options.filter(o=>o.ok).length);
+      }
       if(q.options) {
         let good=q.options.findIndex(o=>o.ok);
         if(width>700||process.env.LAST)good=q.options.findLastIndex(o=>o.ok);
@@ -75,7 +88,8 @@ await diagramTest(async({p,press,fit,width})=>{
         const b=q.options[good].branch;
         if(b)branches[q.key]=b;
       } else {
-        await root.locator("#trip-input").fill(q.answer.toLocaleString("en-US"));
+        const answer=q.answer.toLocaleString("en-US");
+        await root.locator("#trip-input").fill(width<=700&&q.tolerance?answer.replace(".",","):answer);
         await root.locator("#trip-input").press("Enter");
       }
       await root.locator("#trip-next").waitFor();
@@ -93,11 +107,16 @@ await diagramTest(async({p,press,fit,width})=>{
     await fit(root);
     await press(log.locator("summary").first());
     assert.ok((await log.locator("blockquote").first().textContent()).includes("<img"));
+    const first=plan().steps[0];
+    if(first.options)assert.ok((await log.locator("details").first().textContent()).includes(first.options.find(o=>!o.ok).why));
+    await press(log.locator("summary").last());
     await press(log.locator("[data-review]").first());
     await root.locator("#trip-log").waitFor();
     await fit(root);
     await press(root.locator("#trip-return"));
     await root.locator(".trip-finish").waitFor();
+    assert.equal(await log.locator("details[open]").count(),2);
+    assert.equal(await log.locator("[data-review]").first().evaluate(el=>el===document.activeElement),true);
     await p.reload();
     await root.locator(".trip-finish").waitFor();
     await press(root.locator("#trip-restart"));
@@ -109,6 +128,8 @@ await diagramTest(async({p,press,fit,width})=>{
     assert.equal((await get("lab")).tag,"local untouched");
     await press(root.locator(".trip-back"));
     await root.locator(".trip-cards").waitFor();
+  assert.equal(await p.locator('link[rel="modulepreload"][href*="/js/core/flight-plan.js"]').count(),0,
+    "Trips should not preload the separate flight simulator");
   }
   assert.deepEqual(await get("items"),{});
   assert.deepEqual(await get("lessons"),{});

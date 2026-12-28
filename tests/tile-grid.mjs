@@ -95,8 +95,8 @@ for (const W of widths) {
   for (const h of align) ok(false, h);
   ok(align.length === 0, `${W}: Tools labels align and the page does not overflow`);
   for (const [id, expected] of Object.entries({
-    practice: ["sim","today","scenario","presolo","figures"],
-    proc: ["procedures/walk","procedures/start","procedures/landing"],
+    practice: ["sim","today","mental-math","scenario","presolo","figures"],
+    proc: ["procedures/walk","procedures/start","procedures/preland","procedures/landing"],
     lookup: ["guide","glossary","lesson/vs1","accidents","notebook","acs","coverage"]
   })) {
     const links = await pg.locator("#tools-"+id+" a.tool-row").evaluateAll(rows => rows.map(a=>a.pathname.slice(1)));

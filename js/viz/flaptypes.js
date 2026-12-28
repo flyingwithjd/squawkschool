@@ -82,6 +82,21 @@ function poseOf(dev, k) { const p = {};
   else if (dev === "servo") { p.tab = [0, 0, 20 * D * k]; p.elev = [0, 0, -14 * D * k]; }
   else if (dev === "anti") { p.stabtor = [0, 0, -12 * D * k]; p.atab = [0, 0, -10 * D * k]; }
   return p; }
+// White is the force change due to the tab alone. Use the hinge angle
+// relative to the elevator for its sign and strength. A balance tab can
+// point slightly up in world space even while it deflects down on the elevator.
+export function tabCue(type, k, pose = poseOf(type, k)) {
+  const tab = type === "anti" ? "atab" : "tab";
+  const surface = type === "anti" ? "stabtor" : "elev";
+  const hinge = pose[tab][2], surfaceAngle = pose[surface][2];
+  const angle = hinge + surfaceAngle, sign = Math.sign(hinge);
+  return {
+    tab, surface, surfaceAngle,
+    x: -Math.sin(angle) * sign, y: Math.cos(angle) * sign,
+    length: 0.35 + 1.2 * Math.min(1, Math.abs(hinge) / (25 * D)),
+    opacity: clamp(Math.abs(hinge) / (6 * D), 0, 1)
+  };
+}
 export function flowState(dev, aoa, k) {
   if (!dev) return { regime: "tail", stalled: false, sepU: 1.02, str: 0, liftV: 0.5, dragV: 0.2 };
   if (dev === "slot") k=1; // A fixed slot stays open, whatever the last slider value.
@@ -94,8 +109,11 @@ export function flowState(dev, aoa, k) {
   const liftV = Math.max(0.05, (stalled ? 0.6 : 1) * (0.35 + aoa / 30 + Wd.dl * k * 0.6)), dragV = 0.2 + aoa / 60 + Wd.dd * k * 0.6 + (stalled ? 0.3 : 0);
   return { crit, stalled, regime, sepU, str: clamp(str, 0, 1), liftV, dragV, nearStall: !stalled && aoa > crit - 4 };
 }
-export function mount(host) {
-  let tail0 = false, le0 = false, dev = "plain", tail = null, tgt = 0.7, k = 0, aoaT = 6, aoa = 6, first = true;
+export function mount(host, { initial } = {}) {
+  const device = initial?.device;
+  const deflection = Number.isInteger(initial?.deflection) ? clamp(initial.deflection,0,100) : 70;
+  const angle = Number.isInteger(initial?.aoa) ? clamp(initial.aoa,0,26) : 6;
+  let tail0 = false, le0 = false, dev = "plain", tail = null, tgt = deflection / 100, k = 0, aoaT = angle, aoa = angle, first = true;
   const F = frame(host, { cls: "capin sec3d", corners: { tl: "Vs clean wing", tr: "PHAK 6" } });
   F.root.dataset.live = "1";   // airflow drifts while on screen; zero frames offscreen
   const S = planeStage(F.stage, { model: (THREE) => sectionModel(THREE, PIECES, { stations: 3, spanEvery: 5 }), cg: [0, 0, 0], orbit: false, maxFps: 30, fov: 18, view: { tg: [-0.6, 0.2, 0], az: -112, el: 13, d: 60, fov: 18 } });
@@ -203,11 +221,14 @@ export function mount(host) {
     if (!tail) { const sp2 = dev === "spoiler" && k > 0.05, lv = dev === "slot" || dev === "slat", q = rotP([QC[0] - (sp2 ? CH * 0.57 : lv ? CH * 0.22 : 0), QC[1] + CH * (lv ? 0.075 : 0.09)], A, QC), L1 = lv ? 0.45 + 0.8 * st.liftV : 0.6 + 1.5 * st.liftV, y0 = q[1] + (sp2 ? 0.95 : lv ? 0.3 : 0.75), zl = ZF;   // with a spoiler up, the (small) lift arrow stands behind the panel, never on it
       liftA.set([q[0], y0, zl], [q[0], y0 + L1, zl]); liftA.opacity = 1;
       const L2 = 0.3 + 1.5 * st.dragV; dragA.set([xTE - 0.35, pTE[1], ZF], [xTE - 0.35 - L2, pTE[1], ZF]); dragA.opacity = 1; tabA.opacity = 0; tailA.opacity = 0; }
-    else { liftA.opacity = 0; dragA.opacity = 0; const tn = cur === "anti" ? "atab" : "tab", sn = cur === "anti" ? "stabtor" : "elev";
-      const tAng = (pose[tn] || [0, 0, 0])[2] + (pose[sn] || [0, 0, 0])[2] + A, mid = xf(tn, M([0.95, 0])), nrm = [-Math.sin(tAng), Math.cos(tAng)];   // tab mid and its upper-surface normal
-      const sg = tAng > 0 ? 1 : -1, Lt = 0.35 + 1.2 * Math.min(1, Math.abs(tAng) / (25 * D));   // tab down: air pushes it up (arrow from below)
-      tabA.set([mid[0] - nrm[0] * sg * (Lt + 0.15), mid[1] - nrm[1] * sg * (Lt + 0.15), ZF], [mid[0] - nrm[0] * sg * 0.15, mid[1] - nrm[1] * sg * 0.15, ZF]); tabA.opacity = clamp(Math.abs(tAng) / (6 * D), 0, 1);
-      const sAng = (pose[sn] || [0, 0, 0])[2], dir = sAng < 0 ? -1 : 1, L3 = 0.4 + 1.6 * Math.min(1, Math.abs(sAng) / (15 * D)), c = xf(sn, M([cur === "anti" ? 0.5 : 0.72, 0]));
+    else {
+      liftA.opacity = 0; dragA.opacity = 0;
+      const {tab, surface: sn, surfaceAngle: sAng, x, y, length, opacity} = tabCue(cur, k, pose);
+      const mid = xf(tab, M([0.95, 0]));
+      if (opacity) tabA.set([mid[0] - x * (length + 0.15), mid[1] - y * (length + 0.15), ZF],
+        [mid[0] - x * 0.15, mid[1] - y * 0.15, ZF]);
+      tabA.opacity = opacity;
+      const dir = sAng < 0 ? -1 : 1, L3 = 0.4 + 1.6 * Math.min(1, Math.abs(sAng) / (15 * D)), c = xf(sn, M([cur === "anti" ? 0.5 : 0.72, 0]));
       tailA.set([c[0], c[1] + dir * 0.35, ZF], [c[0], c[1] + dir * (0.35 + L3), ZF]); tailA.opacity = clamp(Math.abs(sAng) / (4 * D), 0, 1); }
   }
   // eddies: slow open loops rolling aft in a wake region; top moves aft, so they turn with the flow above them
@@ -257,7 +278,7 @@ export function mount(host) {
     F.corner("tl",t ? "Control feel" : "Vs clean wing");
     F.corner("tr",t ? TAIL[t].name : WING[d].name);
     F.explain(t
-      ? "Compare a balance tab with an antiservo tab. Watch the motion relative to the trailing edge. The white arrow shows the air force on the tab. Gold shows the change in tail force. <span class=\"src\">PHAK 6 · Illustrative movement</span>"
+      ? "Compare balance and antiservo tabs. Watch each tab move relative to the trailing edge. White shows the change in force from moving the tab. Gold shows the change in tail force. <span class=\"src\">PHAK 6 · Illustrative movement</span>"
       : "Compare the gold lift arrow and white drag arrow with the clean wing at the same angle and speed. Try 18° in this model, then switch from a plain flap to a fixed slot. <span class=\"src\">PHAK 6 · Illustrative trends. Actual stall angles depend on the wing.</span>");
     wc.set(d); tc.set(t); sa.input.disabled = !!t; ra.classList.toggle("off", !!t); sd.input.disabled = d === "slot"; r2.classList.toggle("off", d === "slot");
     sd.set(sd.value,false); sa.set(sa.value,false);
@@ -270,6 +291,8 @@ export function mount(host) {
     apply(); if (!busy) { running = false; last = 0; S.animate(null); } };
   function go() { if (reduced()) { k = tgt; aoa = aoaT; apply(); return; } if (!running) { running = true; last = 0; S.animate(tick); } }
   S.setFlow(true, (now) => { if (wake.length) eddyDraw(now); if (jetW && !reduced()) jetS.obj.material.dashOffset = -((now / 420) % 1000) * 1.15; });
-  band(); fit(1); pick("plain", null);
+  band(); fit(1);
+  if (Object.hasOwn(TAIL,device)) pick(null,device);
+  else pick(Object.hasOwn(WING,device) ? device : "plain", null);
   return { destroy() { S.destroy(); F.destroy(); } };
 }

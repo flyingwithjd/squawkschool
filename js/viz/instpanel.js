@@ -49,7 +49,7 @@ function instrument(grid, k, name, attrs, readout = "", dial) {
   return cell;
 }
 function zoomUI(F, grid, cells, draft) {
-  const hint = h("span",{class:"ip-hint"},"Select a gauge to enlarge it");
+  const hint = h("span",{class:"ip-hint"},"Select a dial to zoom");
   const back = h("button",{class:"zoom-back",type:"button"},"Full panel");
   const step = (n, label) => {
     const btn = h("button",{type:"button","aria-label":label},n<0?"←":"→");
@@ -95,13 +95,14 @@ function zoomUI(F, grid, cells, draft) {
   show(Object.hasOwn(cells,draft.zoom) ? draft.zoom : null);
   F.on(() => { draft.zoom = current; });
 }
-function powerMode(host,draft,teaching) {
+function powerMode(host,draft,teaching,initial) {
   const F = frame(host, { cls: "instp ipx ippow capin", corners: { tl: "Instrument power", tr: "PHAK 8" } }); F.root.insertBefore(F.ctrl, F.stage);
   const v = { kt: 100, pitch: 0, ft: 4500, fpm: 0 }; const grid = h("div", { class: "ip-grid" }); F.stage.append(grid); const cells = {};
   for (const [k, name, , fn] of CELLS.slice(0, 6)) {
     cells[k] = instrument(grid,k,name,{"data-s":SRCOF[k]},SRCN[SRCOF[k]],fn(v));
   }
-  let {src = null, fail = teaching ? "vac" : "none"} = draft;
+  const first=Object.hasOwn(FAIL,initial?.fail) ? initial.fail : teaching ? "vac" : "none";
+  let {src = null, fail = first} = draft;
   // Compare the same instant in a steady standard-rate right turn. These
   // are examples after spin-down. A given faulty gyro can drift either way.
   const paint = () => {
@@ -169,6 +170,14 @@ const drills=[
     [{...cruise,pitch:-2,rpm:2100,ft:4600,fpm:-300,kt:100},"Closing on 4,500 ft","Airspeed has recovered to 100 knots. The altimeter and VSI now agree on a descent. Anticipate the level-off, cross-check the heading and recheck the trend."]
   ]]
 ];
+// Put the two related readings in the strip above the affected dials.
+function readPair(v,setting=false) {
+  if(setting) {
+    const pitch = v.pitch ? Math.abs(v.pitch)+"° "+(v.pitch>0?"up":"down") : "Level";
+    return pitch+" · "+v.rpm.toLocaleString("en-US")+" RPM";
+  }
+  return v.kt+" KIAS · "+(v.fpm>0?"+":"")+v.fpm+" fpm";
+}
 function scanPanel(host,draft,initial){
   const F=frame(host,{cls:"instp ipx capin scan-panel",corners:{tl:"Sample panel",tr:"Practice"}});
   F.root.insertBefore(F.ctrl,F.stage);
@@ -189,6 +198,7 @@ function scanPanel(host,draft,initial){
       el.querySelector(".ip-read").textContent=reading(v);
       el.classList.toggle("on",phase===1?g==="ctl":phase===2&&g==="perf");
     }
+    F.corner("tl",phase===0 ? ["Target · 80 KIAS","Target · 100 KIAS","Target · 4,500 ft","4,500 ft · 120°"][drill] : readPair(v,phase===1));
     F.caption(["Example · 120° heading","Control instruments","Performance instruments"][phase],title);
     F.explain(`<p>${why}</p>`);
   }
@@ -197,7 +207,7 @@ function scanPanel(host,draft,initial){
 }
 export function mount(host, opts = {}) {
   const draft=opts.draft || {};
-  if (opts.power) return powerMode(host,draft,opts.teaching);
+  if (opts.power) return powerMode(host,draft,opts.teaching,opts.initial);
   if (opts.scan) return scanPanel(host,draft,opts.initial);
   const F = frame(host, { cls: "instp ipx capin", corners: { tl: "Round gauges", tr: "Example readings" } }); F.root.insertBefore(F.ctrl, F.stage);
   let {grp=null,sit=opts.initial?.sit||"level"}=draft;
@@ -212,9 +222,11 @@ export function mount(host, opts = {}) {
     }
     F.root.dataset.reading = grp || "";
     if (grp) {
+      F.corner("tl",{perf:"Check the response",ctl:"Set attitude and power",nav:"Track the course"}[grp]);
       F.caption("Instrument group", GNAME[grp][0]);
       F.explain(`<p>${rich(GNAME[grp][1])}.</p>`);
     } else {
+      F.corner("tl", readPair(v,!!tmr));
       F.caption(tmr ? "First · control instruments" : sit === "level" ? "Example readings" : "Then · performance instruments", SIT[sit].cap);
       F.explain(`<p>${SIT[sit].t}</p>`);
     }

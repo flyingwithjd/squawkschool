@@ -21,24 +21,24 @@ const rows = [
   ["cover","weather","gl7/cloud","Find the ceiling","compute",3],
   ["mass","weather","gl7/mass","Air over a new surface","notice"],
   ["freezing","weather","gl7/precip","The warm layer aloft","notice",2],
-  ["beam","weather","gl8/obs","What radar misses","verify",2],
+  ["beam","weather","gl8/obs","Reading a radar beam","verify",2],
   ["timing","weather","gl8/taf","Which forecast applies?","verify",2],
   ["margin","weather","gl10/wx","The space below a cloud","decide",2],
 
-  ["available","ops","gl4/tower","A shorter runway","compute"],
-  ["closure","ops","gl4/kinds","A closure at midnight","verify"],
-  ["directive","ops","gl11/ad","The next inspection","compute",1],
-  ["logbook","ops","gl11/maint","Read a logbook entry","verify",1],
-  ["taxi","ops","gl15/ground","A runway in the dark","decide"],
+  ["available","ops","gl4/tower","Intersection departure","compute"],
+  ["closure","ops","gl4/kinds","Runway closure across midnight","verify"],
+  ["directive","ops","gl11/ad","A recurring inspection","compute",1],
+  ["logbook","ops","gl11/maint","Read a maintenance entry","verify",1],
+  ["taxi","ops","gl15/ground","Taxi instructions at night","decide"],
   ["chain","ops","gl16/hf","Break the accident chain","decide",1],
-  ["escape","ops","gl9/eft","After a power loss","notice",1],
+  ["escape","ops","gl9/eft","Height after a power loss","notice",1],
 
-  ["fix","nav","gl14/gps","One fix, two screens","verify",2],
+  ["fix","nav","gl14/gps","Two navigation displays","verify",2],
   ["static","nav","gl13/block","A shared static port","notice",2],
   ["modes","nav","gl16/auto","Armed or active?","notice"],
   ["avoid","nav","gl10/other","Time over a restriction","decide",3],
   ["radial","nav","gl14/vor","Read the radial","verify",2],
-  ["horizon","nav","gl15/climb","A tilted horizon","notice"],
+  ["horizon","nav","gl15/climb","Bank angle at night","notice"],
   ["fuel","nav","gl14/plan","Recheck the fuel","compute",2]
 ];
 export const investigations = Object.fromEntries(rows.map(([id,group,page,name,ability,pane]) =>

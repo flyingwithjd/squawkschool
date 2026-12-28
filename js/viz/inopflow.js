@@ -64,11 +64,13 @@ export function mount(host, {equipment, resume, onProgress, lightPlan} = {}) {
     const scenario = equipment && (equipment.case || equipmentCase(equipment.selection));
     const name = lightPlan ? "Position light · "+fmt(lightPlan.end) : scenario?.name || "";
     intro.textContent = scenario
-      ? scenario.name + (scenario.prohibited ? " · Known icing" : " · Equipment list minimum " + scenario.minimum)
+      ? scenario.name + (scenario.prohibited ? " · Known icing" : " · KOEL minimum " + scenario.minimum)
       : lightPlan ? "Depart at 18:00 local in the lower 48. Sunset is 19:30. Civil twilight ends at 20:00." : "Use the same failed item and flight for all four checks.";
     // Never carry a later step over from a different equipment selection.
     if (scenario?.prohibited || (initial && resume?.name!==name)) { i=0; answer=null; }
-    if (scenario?.minimum && i>1) { i=1; answer="no"; }
+    const extra=scenario?.listCheck;
+    const stopAtList=!!(scenario?.minimum || extra);
+    if (stopAtList && i>1) { i=1; answer="no"; }
     const stop=evidence?.findIndex(item=>item.required)??-1;
     if(stop>=0&&i>stop){i=stop;answer=null;}
     step=i;
@@ -87,13 +89,13 @@ export function mount(host, {equipment, resume, onProgress, lightPlan} = {}) {
       return;
     }
     // A student cannot dismiss a known requirement by guessing No.
-    const conflict = i===stop || (i===1 && scenario?.minimum===1);
+    const conflict = i===stop || (i===1 && stopAtList);
     if (i<checks.length) {
       // All four prompts share one grid cell. The longest sets its height at
       // the current font size, so choosing an answer never moves the buttons.
       const question=checks[i][1];
       const prompts=checks.map(([title,copy],j)=>h("div",{"aria-hidden":j!==i?"true":null},
-        h("b",{},title),...(evidence?[h("span",{class:"evidence"},evidence[j].clue)]:[]),h("span",{},copy)));
+        h("b",{},title),...(evidence || (j===1&&extra)?[h("span",{class:"evidence"},evidence?evidence[j].clue:extra.clue)]:[]),h("span",{},copy)));
       active=h("div",{class:"hv-step on",tabindex:"-1"},
         h("div",{class:"inop-prompts"},prompts),
         h("div",{class:"hv-row",role:"group","aria-label":question},
@@ -111,6 +113,8 @@ export function mount(host, {equipment, resume, onProgress, lightPlan} = {}) {
         : evidence && answer!=="unsure"
           ? [evidence[i].required?"Required for this flight":"Check this source again",
               evidence[i].why+(evidence[i].required?" You cannot defer this light for the selected trip. Change the plan or arrange a repair.":"")]
+        : i===1 && extra
+          ? [answer==="no"?"Check Section 6 too":"Resolve the equipment list entry",extra.reason]
         : answer==="no"
           ? ["Look at the selected column", "The equipment list for this airplane requires one working unit. This one has failed, so you cannot defer it for this flight."]
           : answer==="yes"

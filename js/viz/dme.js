@@ -37,11 +37,11 @@ export function mount(host,{initial}={}){
     if(v==="arc"&&!distance.value)distance.set(1,false);
     draw();
   },{label:"Level flight path"});
-  const distance=slider(F.ctrl,{label:"On chart",min:0,max:4,step:.1,value:1,fmt:v=>v.toFixed(1)+" NM",oninput:v=>{
+  const distance=slider(F.ctrl,{label:"On chart",min:0,max:4,step:.1,value:initial?.distance??1,fmt:v=>v.toFixed(1)+" NM",oninput:v=>{
     if(!v&&legs.value==="arc")legs.set("in");
     draw();
   }});
-  const height=slider(F.ctrl,{label:"Above antenna",min:.25,max:2,step:.25,value:1,fmt:feet,oninput:draw});
+  const height=slider(F.ctrl,{label:"Above antenna",min:.25,max:2,step:.25,value:initial?.height??1,fmt:feet,oninput:draw});
   function draw(){
     const n=distance.value,h=height.value,leg=legs.value,arc=leg==="arc",inbound=leg==="in";
     const {range,rate}=reading(n,h,leg);

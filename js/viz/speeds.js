@@ -1,4 +1,4 @@
-// C172S NAV III, 172SPHAUS-03 §§2, 4 and 5. Separate the handbook's
+// C172S NAV III, 172SIMAUS-03 §§2, 4 and 5. Separate the handbook's
 // discrete weight/VA pairs from the illustrative lift/weight experiment.
 // The final-approach check compares conditions. It never predicts distance.
 import {frame,row,chips,slider} from "./base.js?v=ca0d48736e";

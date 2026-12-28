@@ -45,6 +45,18 @@ const airspace=[
     "Find the name of the offshore area in the middle of the blue hatching.",
     "Look for two lines of blue text between W-50A and W-50C.",
     "W-50B is a warning area. Check its published times, limits and current activity before planning the crossing."],
+  [21,"Devils Lake · west",[366,336,114],[438.5,382,59,16],
+    "You’re flying VFR toward the magenta hatching. Find the name of this training area.",
+    "Look east of the hatching, below the black military training route.",
+    "Devils Lake West MOA. Check its status, times and altitudes. If it’s active, consider a detour. Before entering, ask the controlling agency for traffic advisories and use extreme caution."],
+  [26,"Glenfield · sectors",[173,143,133],[236,196.5,51,14],
+    "Your route passes south of Glenfield. Find the blue label that tells you which sectors to check.",
+    "Look below Glenfield, on the side with the short blue hatch marks.",
+    "R-5403 D, E and F. Find your sector, check its limits and current status, then get authorization from the using or controlling agency if restrictions apply or stay clear."],
+  [26,"McHenry · boundary note",[150,42,130],[216.5,94,91,12],
+    "One restriction can change the shape of another. Find the two lines that describe the exception near McHenry.",
+    "Look below R-5402. Which other numbers appear in smaller blue print?",
+    "When R-5401 or R-5403A is active, its airspace is excluded from R-5402. It still has its own restrictions. Check each area before planning a crossing."],
 ];
 // One historical excerpt, read as a series of decisions. Separate weather,
 // ATC, traffic, and navigation frequencies before reading the terrain.

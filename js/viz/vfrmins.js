@@ -29,12 +29,12 @@ function sky(clear,high,night){
     aircraft(73,122,120)+
     box(0,223,360,39,"#0c1726","none",0)+line(0,223,360,223,edge,1.2);
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"vfr-window","Basic VFR · airplane",262,"14 CFR 91.155");
-  const space=chips(F.ctrl,["B","C","D","E","G"],"E",render,{label:"Airspace class"});
-  const agl=chips(F.ctrl,[["low","1,200 ft AGL or less"],["up","Above 1,200 ft AGL"]],"low",render,{label:"Height above ground"});
-  const msl=chips(F.ctrl,[["lower","Below 10,000 ft MSL"],["upper","10,000 ft MSL or higher"]],"lower",render,{label:"Altitude above sea level"});
-  const time=chips(F.ctrl,[["d","Day"],["n","Night"]],"d",render,{label:"Day or night"});
+  const space=chips(F.ctrl,["B","C","D","E","G"],initial?.space??"E",render,{label:"Airspace class"});
+  const agl=chips(F.ctrl,[["low","1,200 ft AGL or less"],["up","Above 1,200 ft AGL"]],initial?.agl??"low",render,{label:"Height above ground"});
+  const msl=chips(F.ctrl,[["lower","Below 10,000 ft MSL"],["upper","10,000 ft MSL or higher"]],initial?.msl??"lower",render,{label:"Altitude above sea level"});
+  const time=chips(F.ctrl,[["d","Day"],["n","Night"]],initial?.time??"d",render,{label:"Day or night"});
   function render(){
     const k=space.value, night=time.value==="n";
     const low=k==="G"&&agl.value==="low", useMSL=k==="E"||k==="G"&&!low;

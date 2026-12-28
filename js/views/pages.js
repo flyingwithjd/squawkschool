@@ -1,67 +1,17 @@
-import { currentSession, reviewLeft } from "../core/study-session.js?v=ca0d48736e";
-import { labReviews } from "../core/lab-reviews.js?v=ca0d48736e";
-import { goBack } from "../core/navigation.js?v=ca0d48736e";
-import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=ca0d48736e";
 import { studyInfo } from "./studyhelp.js?v=ca0d48736e";
 import { drawing } from "./illustrations.js?v=ca0d48736e";
-import { h, esc, pct, reviewTime, shuffle } from "../core/util.js?v=ca0d48736e";
-import { navigate, replacePath } from "../core/route.js?v=ca0d48736e";
-import { get, nextReviewAt, blindIds } from "../core/srs.js?v=ca0d48736e";
-import { STAGES, MODULES } from "../../data/course.js?v=ca0d48736e";
-import { LESSONS, QUESTIONS, TOPICS, lessonItems, secKey } from "../../data/index.js?v=ca0d48736e";
-import { allIds as allCourseIds, stats, classify, topicList, dueIds, nextDue, nextChunk, blindList, onlyReached } from "../core/progress.js?v=ca0d48736e";
-import { session, practiceSet } from "./quiz.js?v=ca0d48736e";
-import { nextStep, pagesOf, pageIds, wrapPool } from "../core/flow.js?v=ca0d48736e";
-import { blindLesson } from "./blindlesson.js?v=ca0d48736e";
-import { T5 } from "../core/today.js?v=ca0d48736e";
-import { reachedSet, reviewSet } from "../core/progress.js?v=ca0d48736e";
+import { labReviews } from "../core/lab-reviews.js?v=ca0d48736e";
+import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=ca0d48736e";
+import { esc, pct, reviewTime } from "../core/util.js?v=ca0d48736e";
+import { replacePath } from "../core/route.js?v=ca0d48736e";
+import { get, nextReviewAt } from "../core/srs.js?v=ca0d48736e";
+import { STAGES } from "../../data/course.js?v=ca0d48736e";
+import { LESSONS, QUESTIONS, secKey } from "../../data/catalog.js?v=ca0d48736e";
+import { stats, classify, topicList, blindSummary } from "../core/progress.js?v=ca0d48736e";
+import { nextStep, pagesOf, skillPractice } from "../core/flow.js?v=ca0d48736e";
 import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=ca0d48736e";
-import { mountViz } from "../viz/index.js?v=ca0d48736e";
 import { page, meter, foot } from "./layout.js?v=ca0d48736e";
 
-// ---- Today's 5 and the scenario of the day (reachable from Tools) ----
-// Up to 5 questions for today: blind spots that are ready, then due reviews, then new questions from pages you've read.
-function todayQueue() { const ready = blindList({ ready: true }), due = dueIds(), pool = onlyReached(allCourseIds());
-  const fresh = pool.filter((id) => !get(id) || !get(id).n);
-  return [...new Set([...ready, ...due, ...shuffle(fresh)])].slice(0, T5.GOAL); }
-export function today(host) { const q = todayQueue();
-  if (!q.length) { const p = page(host), due = nextDue();
-    p.innerHTML = `<section class="hero"><span class="label">Today's 5</span><h1>${Number.isFinite(due) ? "You’re caught up" : "Nothing to ask yet"}</h1><p>${Number.isFinite(due) ? `Next review ${reviewTime(due)}. Open another lesson page to unlock new questions.` : "Read a lesson page first. Today’s 5 only asks about pages you’ve opened."}</p><div class="btns mt"><a class="btn pri arrow" href="/">Back to home</a></div></section>`; return; }
-  return runSession(host, { queue: q, mode: "learn", title: "Today's 5", label: "Today's 5", onAnswer: () => T5.answered(), onExit: () => navigate("/") }); }
-function runSession(host, opts) { const p = page(host); const s = session(p, { ...opts, onExit: opts.onExit || goBack }); return s; }
-export function sessionReview(host) {
-  const queue = reviewLeft(currentSession());
-  const onExit = () => navigate("/session");
-  if (!queue.length) { onExit(); return; }
-  return runSession(host, { queue, mode:"review", title:"Today’s review", onExit });
-}
-export function review(host) { const due = dueIds(); const pool = onlyReached(allCourseIds());
-  const seen = pool.filter((id) => get(id) && get(id).n).sort((a, b) => (get(a).ivl - get(b).ivl));
-  if(!seen.length && !due.length){
-    const p=page(host);
-    p.innerHTML=`<section class="hero review-new">${drawing("radar")}<span class="label">Review${studyInfo()}</span><h1>Build your review list</h1><p>Answer a few questions in a lesson. They’ll return here for practice as your recall fades.</p>
-      <div class="btns mt"><a class="btn pri arrow" href="${nextStep().href || "/course"}">Go to your lesson</a><a class="btn" href="/flight">Try Flight Lab</a></div></section>`;
-    return;
-  }
-  return runSession(host, { queue: reviewSet(), more: seen => reviewSet({ seen }),
-    mode: "review", title: "Review",
-    intro: due.length ? "" : `Next review ${reviewTime(nextDue())}. You can keep studying new material in the meantime.`,
-    onExit: () => navigate("/") }); }
-// Every open blind spot whose 12-hour wait is over, Certain misses first.
-// The Review blind spots lesson: reread the pages behind your blind spots, then answer only those (js/views/blindlesson.js).
-export function blindspots(host, at) { return blindLesson(host, at); }
-export function practice(host, id) {
-  let ids, title;
-  if (id.startsWith("mod-")) { const m = MODULES.find((x) => "mod-" + x.id === id); if (!m) return; ids = m.units.flatMap((u) => lessonItems(u)); title = m.title; }
-  else { const L = LESSONS[id]; if (!L) return; ids = wrapPool(id, pagesOf(id), !L.includes); title = `${L.code} · ${L.title}`; }
-  const p = page(host); return practiceSet(p, { ids, key: id, title, label: title, onExit: () => navigate(id.startsWith("mod-") ? "/module/" + id.slice(4) : "/lesson/" + id) }); }
-export function drill(host, tid) { const t = TOPICS[tid]; const ids = onlyReached(topicList().find((x) => x.id === tid)?.ids || []);
-  if (!ids.length) { const p = page(host); p.innerHTML = `<section class="hero"><span class="label">Drill</span><h1>${esc(t ? t.title : "Drill")}</h1><p>Open this topic's pages in ${esc(t && LESSONS[t.lesson] ? LESSONS[t.lesson].code : "its lesson")} first. Only pages you have read are asked.</p><div class="btns mt"><a class="btn pri arrow" href="${t ? "/lesson/" + t.lesson : "/course"}">${t ? "Open the lesson" : "View course"}</a></div></section>`; return; }
-  const queue = nextChunk(ids, new Set(), 15);
-  return runSession(host, { queue, more: (ex) => nextChunk(ids, ex), mode: "learn",
-    title: t ? t.title : "Drill", label: `Drill · ${t ? t.title : ""}`,
-    intro: queue.length ? "" : `Next review for this topic ${reviewTime(nextReviewAt(ids))}.`,
-    onExit: () => navigate("/map") }); }
 // Blind spots (/map): only what you have studied. Topics you haven't started are never listed (a long list of "never seen"
 // is stressful, not useful); instead one gentle "Up next" pointer. Topics that need another look come first, the rest is folded.
 // Practical checks have their own evidence and clock. Keep them visible
@@ -73,7 +23,7 @@ function practicalReview(gaps){
     const why=r.reason==="help"?"Used help":r.reason==="miss"?"Missed check":"Try again";
     return `<div>
       <div><span class="label">${why}</span><h3>${esc(r.name)}</h3>
-      <a href="/lesson/${r.page}">Review the lesson →</a></div>
+      <a href="/lesson/${r.lesson}">Review the lesson →</a></div>
       ${ready?`<a class="btn arrow" href="${r.href}">New example</a>`:
         `<span class="dim">Next check ${esc(reviewTime(r.due))}</span>`}
     </div>`;
@@ -94,7 +44,9 @@ export function map(host) {
   // A topic can span several pages, even in another lesson. Keep every
   // missed page reachable during the retry wait, with Certain misses first.
   const misses = new Map();
-  for (const id of blindIds()) {
+  const {review, unread, total} = blindSummary();
+  const unfinished = new Set(unread.map(id=>secKey(QUESTIONS[id])));
+  for (const id of [...review, ...unread]) {
     const topic = QUESTIONS[id]?.t;
     if (!topic) continue;
     if (!misses.has(topic)) misses.set(topic, []);
@@ -125,7 +77,7 @@ export function map(host) {
     const href = reread ? "/lesson/" + (primary?.key || t.lesson + "/0") : "/drill/" + t.id;
     const code = esc(primary?.code || LESSONS[t.lesson].code);
     const cls = "tile " + (c === "weak" || c === "over" ? c : "");
-    const content = `<span class="label">${code}${reread ? ' <span class="tile-read">Reread →</span>' : ""}</span>
+    const content = `<span class="label">${code}${reread ? ` <span class="tile-read">${unfinished.has(primary?.key) ? "Read" : "Reread"} →</span>` : ""}</span>
       <span class="t">${esc(t.title)}</span>
       ${primary?.title && primary.title !== t.title ? `<span class="tile-section">${esc(primary.title)}</span>` : ""}
       ${st.over ? '<span class="tile-section">A miss you marked Certain.</span>' : ""}
@@ -135,36 +87,23 @@ export function map(host) {
       ${more.map(p => `<a class="tile-more" href="/lesson/${esc(p.key)}">${esc(p.code)} · ${esc(p.title)} →</a>`).join("")}</div>`;
   }
   const need = by("over", "weak", "fading").sort((a, b) => ["over", "weak", "fading"].indexOf(a.c) - ["over", "weak", "fading"].indexOf(b.c)), good = by("building", "strong");
-  const open = blindList(); const ns = nextStep(); const NL = ns.lid && LESSONS[ns.lid];
+  const ns = nextStep(); const NL = ns.lid && LESSONS[ns.lid];
   const up = NL ? `<section class="card up-next" id="up-next"><span class="label">Up next</span><h3>${esc(NL.code)} · ${esc(NL.title)}</h3><div class="btns mt"><a class="btn ${rows.length ? "" : "pri "}arrow" href="${ns.href}">${ns.nRead ? "Continue" : "Begin"}</a></div></section>` : "";
-  p.innerHTML = `<section class="hero review-new">${drawing("radar")}<span class="label">Blind spots${studyInfo("blind")}</span><h1>${need.length || open.length || gaps.length ? "A few things to revisit" : "How it's going"}</h1><p>${rows.length ? "This page shows the topics you've studied. Anything you missed shows up here, so you can go back to it before it fades." : gaps.length ? "Review the ideas behind these Flight Lab decisions before your next check." : "As you answer questions, this page shows what’s solid and what’s worth another look."}</p></section>
-  ${open.length ? `<div class="card" id="blind-open"><div class="list-head" style="margin:0"><span class="label">Missed questions</span><span class="pct">${open.length}</span></div><p class="dim mt" style="font-size:16px">Reread the page anytime. The first retry opens 12 hours after a miss.</p><div class="btns mt"><a class="btn pri arrow" href="/blindspots">Review blind spots</a><a class="btn ghost arrow" id="bs-guide" href="/guide">Study guide</a></div></div>` : ""}
+  p.innerHTML = `<section class="hero review-new">${drawing("radar")}<span class="label">Blind spots${studyInfo("blind")}</span><h1>${need.length || total || gaps.length ? "A few things to revisit" : "How it's going"}</h1><p>${rows.length ? "This page shows the topics you've studied. Anything you missed shows up here, so you can go back to it before it fades." : gaps.length ? "Review the ideas behind these Flight Lab decisions before your next check." : "As you answer questions, this page shows what’s solid and what’s worth another look."}</p></section>
+  ${total ? `<div class="card" id="blind-open"><div class="list-head" style="margin:0"><span class="label">Missed questions</span><span class="pct">${total}</span></div><p class="dim mt" style="font-size:16px">${unread.length ? `For ${unread.length === 1 ? "one question" : unread.length + " questions"}, finish the linked reading before review. ` : "Reread the page anytime. "}The first retry opens 12 hours after a miss.</p><div class="btns mt"><a class="btn pri arrow" href="/blindspots">Review blind spots</a><a class="btn ghost arrow" id="bs-guide" href="/guide">Study guide</a></div></div>` : ""}
   ${practicalReview(gaps)}
-  ${need.length ? `<section class="section-gap"><div class="list-head"><span class="label">Worth another look</span><span class="pct">${need.length}</span></div><div class="heat mt">${need.slice(0, 6).map(tile).join("")}</div>${need.length > 6 ? `<details class="more mt"><summary>${need.length - 6} more</summary><div class="heat mt">${need.slice(6).map(tile).join("")}</div></details>` : ""}</section>` : (rows.length && !gaps.length && !open.length ? `<div class="card"><h3>No open blind spots.</h3><p class="dim mt">Keep studying. Review will bring back questions as they come due.</p></div>` : "")}
+  ${need.length ? `<section class="section-gap"><div class="list-head"><span class="label">Worth another look</span><span class="pct">${need.length}</span></div><div class="heat mt">${need.slice(0, 6).map(tile).join("")}</div>${need.length > 6 ? `<details class="more mt"><summary>${need.length - 6} more</summary><div class="heat mt">${need.slice(6).map(tile).join("")}</div></details>` : ""}</section>` : (rows.length && !gaps.length && !total ? `<div class="card"><h3>No open blind spots.</h3><p class="dim mt">Keep studying. Review will bring back questions as they come due.</p></div>` : "")}
   ${good.length ? `<section class="section-gap"><details class="more"><summary>Other topics studied · ${good.length} topic${good.length === 1 ? "" : "s"}</summary><div class="heat mt">${good.map(tile).join("")}</div></details></section>` : ""}
   ${up}${foot()}`;
 }
 // ---- Study guide (/guide): what to read, from the FAA chapters behind the questions you missed, then a reading list for every stage ----
 const lidOf = (code) => (Object.values(LESSONS).find((L) => L.code === code) || {}).id;
 const ext = (r, txt) => (r.url ? `<a class="sg-open" href="${esc(r.url)}" target="_blank" rel="noopener">${txt || "Open"} ↗</a>` : "");
-// Optional three-question sessions respect the same page and review gates
-// as the lesson itself. Manual route entry gets exactly the same filter.
-function skillPractice(skill) {
-  const pool = onlyReached(skill.steps.flatMap(([key]) => pageIds(...key.split("/"))));
-  return { pool, queue: nextChunk(pool, new Set(), 3) };
-}
-export function guide(host, key, practice) {
+export function guide(host, key) {
   const skill = SKILLS.find(s => s.id === key);
-  if (skill && practice) {
-    const {pool, queue} = skillPractice(skill);
-    const intro = pool.length ? `Next review ${reviewTime(nextReviewAt(pool))}.` : "Read a page on this topic first.";
-    return runSession(host, { queue, intro, title:skill.title, label:skill.title, mode:"learn",
-      endButtons: () => h("div",{class:"btns mt"},h("a",{class:"btn pri arrow",href:"/guide/"+skill.id},"Back to study guide")),
-      onExit: () => navigate("/guide/" + skill.id)
-    });
-  }
   const p = page(host);
   const rec = recommendedReading().slice(0, 8);
+  const missed = blindSummary().total;
   const recRow = r => {
     const n = r.weakCount, lc = r.lessons.slice(0, 3);
     const [lid] = r.page?.split("/") || [];
@@ -182,7 +121,8 @@ export function guide(host, key, practice) {
       <div id="skill-steps" aria-live="polite"></div>
     </section>
     <section class="section-gap" id="sg-rec"><div class="list-head"><span class="label">Recommended for you</span></div>
-    ${rec.length ? `<ul class="sg-list mt">${rec.map(recRow).join("")}</ul><div class="btns mt"><a class="btn arrow" href="/blindspots">Review blind spots</a></div>` : `<p class="dim mt" id="sg-none">Chapters for missed or uncertain answers will appear here.</p>`}</section>
+    ${rec.length ? `<ul class="sg-list mt">${rec.map(recRow).join("")}</ul>` : `<p class="dim mt" id="sg-none">Chapters for missed or uncertain answers will appear here.</p>`}
+    ${missed ? `<div class="btns mt"><a class="btn arrow" href="/blindspots">Review blind spots</a></div>` : ""}</section>
     <section class="section-gap"><div class="list-head"><span class="label">Reading by stage</span></div>
     ${STAGES.map(s => {
       const rs = stageReading(s);
@@ -201,7 +141,7 @@ export function guide(host, key, practice) {
       <ol>${s.steps.map(([link, label], i) => `<li><a href="/lesson/${link}"><span>0${i+1}</span>${esc(label)}<span aria-hidden="true">→</span></a></li>`).join("")}</ol>
       <a class="skill-application" href="/${activity}"><span>Try it</span> ${esc(name)} <span aria-hidden="true">→</span></a>
       ${queue.length ? `<a class="btn arrow" href="/guide/${s.id}/practice">Try ${queue.length} question${queue.length === 1 ? "" : "s"}</a>` :
-        `<p class="dim">${pool.length ? `Next review ${reviewTime(nextReviewAt(pool))}.` : "After you read a page, you can try a few questions here."}</p>`}`;
+        `<p class="dim">${pool.length ? `Next review ${reviewTime(nextReviewAt(pool))}.` : "Choose Finish page at the end of a reading above to unlock practice."}</p>`}`;
   }
   select.value = skill?.id || "";
   select.onchange = () => {

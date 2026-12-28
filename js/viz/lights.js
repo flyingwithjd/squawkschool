@@ -26,7 +26,7 @@ function build(host, opts, _phone, saved) {
   const pcl = saved.pcl ?? { start:0, count:0, level:inUse?5:0,
     until:inUse?performance.now()+64000:0, inherited:!!inUse };
   let mode = saved.mode ?? opts.mode ?? "papi";
-  let lights, timer, count, white, guide;
+  let lights, timer, count, jump, clock, white, guide;
   const scene = pxScene(host, { cls:"airport-lighting", corners:{tl:"Airport lighting",tr:"AIM 2-1"} }, paint);
   const {F} = scene;
   const control = h("div",{class:"lt-ctrl"});
@@ -128,11 +128,11 @@ function build(host, opts, _phone, saved) {
       picks([["stop","Stop bar on"],["lead","Stop bar off"]],"Controlled stop bar",id=>{
         const hold=id==="stop";
         status("Taxi direction ↑",hold?"Hold short":"Check clearance");
-        F.caption("Taxiway lights",hold?"Red stop bar":"Green lead-on lights");
+        F.caption("Taxiway lights",hold?"Red stop bar":"Lead-on lights");
         F.explain((hold?
           'Flashing yellow guard lights draw attention to the hold line. <b>Never cross a lit red stop bar</b>, even with a clearance. Stop and tell ATC about the conflict.':
-          'The controller can turn off the red stop bar and turn on the green lead-on lights. You still need an explicit ATC clearance to enter or cross this runway. Check for traffic and confirm the runway first.')+
-          ' <span class="src">AIM 2-1-10</span>');
+          'The red bar is off. Alternating <b>green and yellow</b> lights trace the turn onto the runway. You still need explicit ATC clearance to enter or cross. Confirm the runway and check for traffic.')+
+          ' <span class="src">AIM 2-1-5 · AIM 2-1-10</span>');
       });
     }else if(mode==="beacon"){
       picks([["land","Land"],["water","Water"],["heli","Heliport"],["mil","Military"]],"Beacon type",id=>{
@@ -143,7 +143,16 @@ function build(host, opts, _phone, saved) {
     }else{
       const mic=h("button",{class:"chip mic on",type:"button"},"Key the mic");
       count=h("span",{class:"lt-count",role:"status"});
-      control.append(mic,count);
+      jump=h("button",{class:"chip lt-jump",type:"button"},"Jump 5 min");
+      // Pilots cannot see the airport's timer. Show elapsed practice time
+      // only after the learner has actually activated this installation.
+      clock=h("span",{class:"lt-clock",role:"timer","aria-label":"Practice time remaining"});
+      control.append(mic,jump,h("div",{class:"lt-timing"},count,clock));
+      jump.onclick=()=>{
+        if(pcl.count||!pcl.level)return;
+        pcl.until-=5*60000;
+        update(performance.now());
+      };
       mic.onclick=()=>{
         const now=performance.now();
         if(pcl.count&&now>=pcl.start+5000)update(now);
@@ -152,7 +161,7 @@ function build(host, opts, _phone, saved) {
         update(now);
       };
       update(performance.now());
-      F.explain('Key the mic seven times in five seconds for high. For medium or low, try five or three clicks, then wait. Each activation in this example restarts a 15-minute timer. Check the Chart Supplement for local settings and frequency. <span class="src">AIM 2-1-8</span>');
+      F.explain('Key the mic seven times in five seconds for high. Then try five for medium or three for low. Each activation restarts 15 minutes. You can time your own clicks, but you can’t see the airport’s clock. Check the Chart Supplement for local settings. <span class="src">AIM 2-1-8</span>');
     }
     scene.redraw();
   }
@@ -170,7 +179,7 @@ function build(host, opts, _phone, saved) {
         pcl.result=n+" clicks received";
       }else pcl.result=n+(n===1?" click":" clicks")+". Try 7, 5 or 3.";
     }
-    if(pcl.until && now>=pcl.until){
+    if(pcl.level && now>=pcl.until){
       pcl.level=0; pcl.until=0; pcl.inherited=false; pcl.result="Lights timed out";
     }
     lights?.setAttribute("opacity",levels[pcl.level]?.[0]??.03);
@@ -179,10 +188,22 @@ function build(host, opts, _phone, saved) {
     count.textContent=pcl.count?
       pcl.count+(pcl.count===1?" click":" clicks")+" · "+Math.ceil((pcl.start+5000-now)/1000)+" s left":
       pcl.result||(pcl.inherited?"Time left unknown":"5 seconds per set");
+    jump.disabled=!!pcl.count||!pcl.level;
+    clock.hidden=!!pcl.count||!pcl.level||pcl.inherited;
+    if(clock.hidden)clock.textContent="";
     if(pcl.count){
       const next=1000-((now-pcl.start)%1000);
       timer=setTimeout(()=>update(performance.now()),Math.max(8,next));
-    }else if(pcl.level)timer=setTimeout(()=>update(performance.now()),pcl.until-now);
+    }else if(pcl.inherited)timer=setTimeout(()=>update(performance.now()),pcl.until-now);
+    else if(pcl.level)tick();
+  }
+  function tick(){
+    const now=performance.now(),ms=pcl.until-now;
+    if(ms<=0){update(now);return;}
+    const left=Math.ceil(ms/1000);
+    clock.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")+" left";
+    // Avoid recalculating or announcing the entire illustration every second.
+    timer=setTimeout(tick,Math.max(10,ms-(left-1)*1000));
   }
   choose(mode);
   return { snapshot:()=>({mode,values,pcl}), destroy:()=>F.destroy() };

@@ -42,9 +42,9 @@ function area(k,text){
     boundary+name+course+
     box(91,122,178,26,shadow,"none",4)+label(180,140,k==="CFA"?"No chart symbol":"Planned track →",k==="CFA"?ink:gold,"middle",16);
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"sua-chart","Practice chart",204,"Plan view");
-  const opt=chips(F.ctrl,["P","R","W","A","MOA","NSA","CFA"],"R",render,{label:"Area type"});
+  const opt=chips(F.ctrl,["P","R","W","A","MOA","NSA","CFA"],initial?.area??"R",render,{label:"Area type"});
   for(const b of opt.el.children)b.setAttribute("aria-label",b.dataset.v+" · "+types[b.dataset.v][0]);
   function render(){
     const k=opt.value,[type,symbol,decision,info,ref]=types[k];

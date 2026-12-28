@@ -118,6 +118,38 @@ if (process.env.BROWSER) {
         })),item+" diagram");
       }
       assert.equal(ids.size,7);
+      for(const [item,code,pdf] of [["ai","34-02-R",218],["comm","23-03-R",213]]){
+        await page.locator(".ko-fault select").selectOption(item);
+        await use(".ko-flights [data-v=day]");
+        assert.ok((await page.locator(".ko-result").innerText()).includes(code));
+        assert.equal(new URL(await page.locator(".ko-entry").getAttribute("href")).hash,"#page="+pdf);
+        await use(".koel .btn");
+        await choose("No");
+        const evidence=page.locator('.inop-prompts > div:not([aria-hidden]) .evidence');
+        assert.ok((await evidence.innerText()).includes(code));
+        for(const response of ["No","No","No","Unsure","Yes"]){
+          await choose(response);
+          assert.match(await out.innerText(),/maintenance/);
+          assert.equal(await page.locator(".inop-check .done").count(),0);
+        }
+        await use(".switch-lesson-view button:first-child");
+        await use(".switch-lesson-view button:last-child");
+        assert.ok((await evidence.innerText()).includes(code));
+        await choose("No");
+        assert.match(await out.innerText(),/Section 6/);
+        await use(".switch-lesson-view button:first-child");
+      }
+      const resumed=await page.evaluate(async()=>{
+        const {mount}=await import("/js/viz/inopflow.js");
+        const host=document.createElement("div");
+        const view=mount(host,{equipment:{selection:{item:"ai",flight:"night"}},
+          resume:{name:"Standby attitude indicator · Night VFR",step:4}});
+        const message=host.querySelector(".hv-out").textContent;
+        view.destroy();
+        return message;
+      });
+      assert.match(resumed,/Section 6/);
+      await page.locator(".ko-fault select").selectOption("pos");
       await use(".ko-flights [data-v=ifr]");
       assert.match(await page.locator(".ko-result").innerText(),/day columns read zero/);
       assert.deepEqual(await page.locator(".ko-flights b").allTextContents(),["0","1","0","1"]);
@@ -200,6 +232,11 @@ if (process.env.BROWSER) {
       await move.waitFor();
       assert.match(await bag.innerText(),/600 lb-in/);
       const x0=await bag.locator("svg g").last().evaluate(g=>g.getBoundingClientRect().x);
+      await move.press("ArrowRight");
+      await move.press("ArrowRight");
+      assert.equal(await move.inputValue(),"50");
+      assert.match(await bag.innerText(),/0\.075 in aft/);
+      assert.equal(await bag.locator(".balance-detail strong").innerText(),"42.283 → 42.358 in");
       await move.press("End");
       assert.equal(await move.inputValue(),"100");
       assert.match(await bag.innerText(),/1,500 lb-in[\s\S]*adds 900 lb-in[\s\S]*0.45 in aft/);
@@ -209,7 +246,7 @@ if (process.env.BROWSER) {
       await bag.getByRole("slider",{name:"Bag"}).press("ArrowRight");
       assert.match(await bag.innerText(),/20 lb × 100 in = 2,000 lb-in/);
       const track=bag.locator(".balance-detail");
-      assert.equal(await track.locator("strong").innerText(),"42.28 → 42.88 in");
+      assert.equal(await track.locator("strong").innerText(),"42.277 → 42.876 in");
       await bag.getByRole("slider",{name:"Bag"}).press("End");
       const shift=await track.locator("line").evaluate(e=>e.x2.baseVal.value-e.x1.baseVal.value);
       assert.ok(Math.abs(shift-122*(45*60/2030))<.001);

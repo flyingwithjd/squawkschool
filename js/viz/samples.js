@@ -53,11 +53,12 @@ export const samples=[
   }
 ];
 
-export function mount(host){
-  let index=0,white=false,revealed=false;
+export function mount(host,{initial}={}){
+  let index=Math.max(0,samples.findIndex(sample=>sample.kind===initial?.kind));
+  let white=initial?.white===true,revealed=false;
   const root=h("figure",{class:"viz samples","aria-label":"Fuel sample inspection"});
   const graphic=s("svg",{role:"img"});
-  const paper=h("button",{type:"button",class:"sample-paper","aria-pressed":"false"},h("i",{"aria-hidden":"true"}),"White card");
+  const paper=h("button",{type:"button",class:"sample-paper","aria-pressed":String(white)},h("i",{"aria-hidden":"true"}),"White card");
   const stage=h("div",{class:"stage"},graphic,paper);
   const ticket=h("b"),count=h("span",{class:"sample-count"});
   const record=h("div",{class:"sample-record"},

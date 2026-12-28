@@ -1,58 +1,145 @@
-// Never asked about an unread page: a fresh learner who has opened only the first page of a lesson is asked only questions
-// tagged with that page, in the lesson's quick checks and wrap-up, practice, review, and a topic drill. Explicit full exams can draw from the whole syllabus.
-// Every answer shows the Guessed / Fairly sure / Certain step.  Usage: node tests/reach-only.mjs  (390x844 phone)
-import { createRequire } from "module";
+// Finishing a page unlocks its questions. Opening a lesson or a reference
+// leaves it unread. Explicit full exams can draw from the entire syllabus.
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { QUESTIONS, secKey } from "../data/index.js";
+import PI from "../data/pageindex.js";
+
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin; const L = process.env.LESSON || "gl3";
-const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
-const fails = []; const ok = (c, m) => { if (!c) fails.push(m); else console.log("  ok", m); };
-const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const pg = await ctx.newPage();
-await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} }); const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
-const V = async () => pg.evaluate(() => document.querySelector('meta[name="build"]').content);
-const cur = async () => pg.evaluate(async (v) => { const d = await import(`/data/index.js?v=${v}`); const el = document.querySelector(".qtext"); if (!el) return null; const txt = el.innerText.trim();
-  const strip = (s) => { const e = document.createElement("div"); e.innerHTML = s.replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, "$1"); return e.innerText.trim(); };
-  const q = Object.values(d.QUESTIONS).find((x) => strip(x.q) === txt); return q ? { id: q.id, page: d.secKey(q), type: q.type || "mc" } : { id: "?" + txt.slice(0, 40), page: null }; }, await V());
-// answer whatever is on screen (first choice), always through the confidence step; returns the ids asked
-async function runAll(max = 40) { const asked = []; let conf = 0;
-  for (let i = 0; i < max && (await pg.locator(".qtext").count()); i++) { const c = await cur(); asked.push(c);
-    if (c.type !== "order") await pg.locator(".choice:not([disabled])").first().click();
-    else await pg.locator(".order-pick").evaluateAll(buttons=>buttons.slice(0,-1).forEach(b=>b.click()));
-    const chips = pg.locator(".conf .chip"); conf += (await chips.count()) === 3 ? 1 : 0; await chips.nth(2).click(); await pg.waitForTimeout(80);
-    const nx = pg.locator(".verdict button", { hasText: /^(Next|Finish)$/ }); if (await nx.count()) { await nx.first().click(); await pg.waitForTimeout(100); } }
-  return { asked, conf }; }
-await pg.goto(BASE + `/lesson/${L}/0`); await pg.waitForTimeout(1200); const v0 = await V();
-const readPages=()=>pg.evaluate(L=>JSON.parse(localStorage.getItem("ppg.v1")).lessons[L].read,L);
-ok((await readPages()).length===0,"opening the lesson alone unlocks no questions");
-await pg.locator(".secnav .pg.next").click();
-const pages = await pg.evaluate(async ({ v, L }) => {
-  const d = await import(`/data/index.js?v=${v}`); const s = JSON.parse(localStorage.getItem("ppg.v1") || "{}"); const first = (s.lessons?.[L]?.read || [])[0];
-  return { first, read: s.lessons?.[L]?.read || [], mine: Object.values(d.QUESTIONS).filter((q) => d.secKey(q) === `${L}/${first}`).length, all: d.lessonItems(L).length }; }, { v: v0, L });
-ok(pages.read.length === 1, `only the first page is recorded as read (${pages.read.join(",")})`);
-const page1 = `${L}/${pages.first}`; console.log(`  page 1 = ${page1}: ${pages.mine} questions of ${pages.all} in ${L}`);
-// lesson wrap-up (jump straight there with the last step dash: pages in between stay unread)
-await pg.locator(".prog-trig").click(); await pg.locator(".prog-row").last().click(); await pg.waitForTimeout(500);
-const practice = pg.locator(".cp-btns button",{hasText:/^Practice/});
-const n = +(await practice.innerText()).match(/\d+/)[0];
-ok(n > 0 && n <= pages.mine, "the optional set is limited to questions from the first page");
-await practice.click(); await pg.waitForSelector(".qtext");
-let r = await runAll(); ok(r.asked.length > 0 && r.asked.every((c) => c.page === page1), `wrap-up asked ${r.asked.length}, all from ${page1}: ${[...new Set(r.asked.map((c) => c.page))].join(",")}`);
-ok(r.conf === r.asked.length, `every answer showed the 3-choice confidence step (${r.conf}/${r.asked.length})`);
-await pg.goto(BASE + `/practice/${L}`); await pg.waitForTimeout(800); r = await runAll(); const r2 = await runAll();
-ok([...r.asked, ...r2.asked].every((c) => c.page === page1), `practice asks only ${page1} (${r.asked.length + r2.asked.length})`);
-await pg.goto(BASE + `/review`); await pg.waitForTimeout(800); const rv = await runAll(15); ok(rv.asked.every((c) => c.page === page1), `review asks only ${page1} (${rv.asked.length})`);
-// a topic from an unread page: the drill points back to the lesson instead of asking
-const otherTopic = await pg.evaluate(async ({ v, L, page1 }) => { const d = await import(`/data/index.js?v=${v}`); return Object.values(d.QUESTIONS).find((q) => q.lesson === L && d.secKey(q) !== page1).t; }, { v: await V(), L, page1 });
-await pg.goto(BASE + `/drill/${otherTopic}`); await pg.waitForTimeout(800); const dr = await runAll(10);
-ok(dr.asked.every((c) => c.page === page1), `drill on ${otherTopic} asks nothing from unread pages (${dr.asked.length} asked)`);
-// Full exams are clearly marked and keep their full length even for a new learner.
-await pg.goto(BASE + `/check/s1/written`); await pg.waitForTimeout(700); const beg = pg.locator("button", { hasText: "Begin" });
-if (await beg.count()) { ok(/Timed sets can include unread pages and questions scheduled for later/.test(await pg.locator("main").innerText()), "stage exam discloses full-bank draw"); await beg.click(); await pg.waitForSelector(".qtext"); const ex = await runAll(45); ok(ex.asked.length === 40 && new Set(ex.asked.map(c => c.id)).size === 40, "full stage exam contains 40 different questions"); ok(ex.conf === ex.asked.length, "the timed check also asks how sure you are"); }
-else ok(true, "stage check has nothing to ask yet");
-await pg.goto(BASE + `/presolo`); await pg.waitForTimeout(600); ok(await pg.locator("button", { hasText: "Start the practice test" }).count() && /unread material/.test(await pg.locator("main").innerText()), "pre-solo practice exam discloses full-bank draw");
-// Completing page 2 adds exactly that page.
-await pg.goto(BASE + `/lesson/${L}/1`); await pg.locator(".secnav .pg.next").click(); await pg.goto(BASE + `/practice/${L}`); await pg.waitForTimeout(800); const r3 = await runAll(25);
-const p2 = await pg.evaluate(({ L }) => JSON.parse(localStorage.getItem("ppg.v1")).lessons[L].read, { L });
-ok(p2.length===2 && r3.asked.length > 0 && r3.asked.every((c) => p2.map((x) => `${L}/${x}`).includes(c.page)), `after finishing page 2, ${r3.asked.length} questions come from ${p2.join(" + ")} only`);
-ok(!errs.length, "no page errors " + errs.join(" | "));
-await b.close();
-if (fails.length) { console.log("FAIL\n  " + fails.join("\n  ")); process.exit(1); } console.log("reach only: all good");
+const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
+const lesson = process.env.LESSON || "gl3";
+const [[first], [second]] = PI.lessons[lesson];
+const page1 = lesson + "/" + first, page2 = lesson + "/" + second;
+const bank = Object.values(QUESTIONS);
+const fromFirst = bank.filter(q => secKey(q) === page1);
+const topics = new Set(fromFirst.map(q => q.t));
+const unread = bank.find(q => q.lesson === lesson && !topics.has(q.t)) || bank.find(q => !topics.has(q.t));
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
+  args: ["--disable-gpu", "--renderer-process-limit=1"]
+});
+try {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const pg = await ctx.newPage(), errors = [];
+  pg.on("pageerror", e => errors.push(e.message));
+  pg.setDefaultTimeout(10000);
+  await pg.addInitScript(() => localStorage.setItem("sqs.access", "1"));
+  const one = selector => pg.locator(selector);
+  const saved = () => pg.evaluate(() => JSON.parse(localStorage.getItem("ppg.v1")));
+  const read = async () => (await saved()).lessons[lesson].read;
+  const go = async (path, selector) => {
+    await pg.goto(base + path);
+    await one(selector).first().waitFor();
+  };
+  const finish = one(".secnav .pg.next");
+  await go("/lesson/" + lesson + "/0", ".secnav .pg.next");
+  assert.deepEqual(await read(), []);
+  await go("/practice/" + lesson, ".quiz h3");
+  assert.match(await one(".quiz").innerText(), /Finish page/);
+  assert.equal(await one(".qtext").count(), 0);
+
+  // Match the visible stem to its source independently of the saved grade.
+  const stems = new Map(await pg.evaluate(rows => {
+    const el = document.createElement("div");
+    return rows.map(([id, text]) => {
+      el.innerHTML = text.replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, "$1");
+      return [el.textContent.trim(), id];
+    });
+  }, bank.map(q => [q.id, q.q])));
+  async function answerSet({ exam = false } = {}) {
+    const asked = [];
+    const before = (await saved()).items;
+    await one(".qtext").waitFor();
+    while (await one(".qtext").count()) {
+      const stem = (await one(".qtext").textContent()).trim();
+      const id = stems.get(stem);
+      assert.ok(id && !asked.includes(id), "Unknown or repeated prompt: " + stem);
+      asked.push(id);
+      assert.ok(asked.length <= 40);
+      if (QUESTIONS[id].type === "order") {
+        const steps = one(".order-pick");
+        const count = await steps.count();
+        for (let i = 0; i < count - 1; i++) await steps.nth(i).tap();
+      } else await one(".choice .k").first().tap();
+      const chips = one(".conf .chip");
+      assert.deepEqual(await chips.allTextContents(), ["Guessed", "Fairly sure", "Certain"]);
+      await chips.last().tap();
+      if (!exam) await one(".verdict [data-primary]").tap();
+    }
+    await one(".quiz-results").waitFor();
+    const after = (await saved()).items;
+    for (const id of asked) assert.equal(after[id]?.n, (before[id]?.n || 0) + 1, id);
+    return asked;
+  }
+
+  await go("/lesson/" + lesson + "/0", ".secnav .pg.next");
+  assert.match(await finish.innerText(), /Finish page/i);
+  await finish.tap();
+  assert.deepEqual(await read(), [first]);
+  await one(".prog-trig").tap();
+  await one(".prog-row").last().tap();
+  const practice = one(".cp-btns button").filter({hasText:/^Practice/});
+  const n = Number((await practice.innerText()).match(/\d+/)[0]);
+  assert.ok(n > 0 && n <= fromFirst.length);
+  await practice.tap();
+  const wrap = await answerSet();
+  assert.equal(wrap.length, n);
+  assert.ok(wrap.every(id => secKey(QUESTIONS[id]) === page1));
+
+  // The wrap-up can exhaust a small page. In that case require the specific
+  // waiting state. Otherwise the remaining material must actually be asked.
+  const more = fromFirst.length > wrap.length;
+  await go("/practice/" + lesson, more ? ".qtext" : ".quiz h3");
+  const practiceIds = more ? await answerSet() : [];
+  if (!more) assert.match(await one(".quiz").innerText(), /Next review/);
+  const asked = [...wrap, ...practiceIds];
+  assert.equal(new Set(asked).size, asked.length);
+  assert.ok(asked.every(id => secKey(QUESTIONS[id]) === page1));
+  console.log(page1, wrap.length, "wrap-up and", practiceIds.length, "practice answers");
+
+  await go("/review", '.recall-lead[data-kind="later"]');
+  assert.equal(await one(".qtext").count(), 0);
+  assert.match(await one(".recall-lead").innerText(), /Lesson questions/);
+  await go("/drill/" + unread.t, "main a.btn.pri");
+  assert.equal(await one(".qtext").count(), 0);
+  assert.match(await one("main").innerText(), /Finish page/);
+  const target = "/lesson/" + secKey(unread);
+  assert.equal(await one("main a.btn.pri").getAttribute("href"), target);
+  await one("main a.btn.pri").tap();
+  await finish.waitFor();
+  assert.equal(new URL(pg.url()).pathname, target + "/");
+  assert.deepEqual(await read(), [first]);
+
+  // Bring every submitted answer due in this browser only.
+  const {items} = await saved();
+  const due = Math.max(...asked.map(id => items[id].due));
+  await pg.addInitScript(time => { Date.now = () => time; }, due + 1);
+  await go("/review", ".qtext");
+  const reviewed = await answerSet();
+  assert.equal(reviewed.length, Math.min(5, asked.length));
+  assert.ok(reviewed.every(id => asked.includes(id)));
+  console.log("Waiting and due reviews passed for", reviewed.length, "questions. Unread drill linked to", target);
+
+  // Finish page two before the random exam can put its questions on a timer.
+  await go("/lesson/" + lesson + "/1", ".secnav .pg.next");
+  assert.match(await finish.innerText(), /Finish page/i);
+  await finish.tap();
+  assert.deepEqual(await read(), [first, second]);
+  await go("/practice/" + lesson, ".qtext");
+  const unlocked = (await answerSet()).map(id => secKey(QUESTIONS[id]));
+  assert.ok(unlocked.includes(page2) && unlocked.every(page => page === page1 || page === page2));
+  console.log("Second page opened practice on", page2);
+
+  await go("/check/s1/written", "#begin-set");
+  assert.match(await one("main").innerText(), /Timed sets can include unread pages and questions scheduled for later/);
+  await one("#begin-set").tap();
+  const exam = await answerSet({exam:true});
+  assert.equal(exam.length, 40);
+  assert.ok(exam.some(id => ![page1, page2].includes(secKey(QUESTIONS[id]))));
+  assert.deepEqual(await read(), [first, second]);
+  await go("/presolo", ".solo-test button");
+  assert.match(await one(".solo-test").innerText(), /unread material/);
+  assert.match(await one(".solo-test button").innerText(), /Start the practice test/);
+  assert.deepEqual(errors, []);
+  console.log("PASS 40 distinct stage questions, confidence choices, saved attempts and pre-solo disclosure");
+} finally { await browser.close(); }

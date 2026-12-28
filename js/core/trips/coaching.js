@@ -41,12 +41,18 @@ const prompts={
     clock:"Use the distance to the buffer along the current vector. At 120 kt you cover two miles each minute."}
 };
 export function retryHint(id,q,pick) {
+  if(q.options) return q.options[pick].why;
+  if(q.key==="balance"&&Math.abs(pick-q.answer)<.11)
+    return "Keep the full result of moment divided by weight. Look at the hundredths digit to round directly to tenths. Rounding twice can change the answer.";
+  if(q.key==="weight"&&Math.abs(pick-q.answer)===6)
+    return "One gallon weighs 6 lb. Check whether the fuel row already accounts for the gallon used for start and taxi.";
+  if(q.key==="margin"&&Math.abs(pick-q.answer*1.45/1.5)<.01)
+    return "Adding the percentages misses part of the margin. Apply the school factor to the distance after correcting for wind.";
   if (id==="capstone") {
     if(q.key==="heading")return "Start with true course. Add a right correction or subtract a left one. Stay in true degrees.";
     if(q.key==="tripfuel")return "Use both planned legs. Divide by groundspeed before multiplying by hourly burn. Start with the fuel at takeoff.";
     id="payload";
   }
-  if(q.options) return q.options[pick].why;
   if(q.answer>0&&Math.abs(pick*60-q.answer)<.001&&q.unit==="min")
     return "That looks like the travel time in hours. Convert it to minutes.";
   return prompts[id]?.[q.key]||"Check which numbers belong to this leg and which units the answer uses.";

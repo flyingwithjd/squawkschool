@@ -65,7 +65,7 @@ export function mount(host, opts = {}) {
   let windL = null; const mWind = lm(INK, 1.6, 0.7);
   const windArrow = () => { kill(windL); if (mode === "high" || mode === "mid") return; const z = side<0?52:-97, x0 = RWL * 0.62, x1 = RWL * 0.38; windL = segs([[[x0, 0, z], [x1, 0, z]], [[x1, 0, z], [x1 + 9, 0, z - 5]], [[x1, 0, z], [x1 + 9, 0, z + 5]]], mWind); };
   // the path: solid, dim white; the current (or picked) leg in the accent; corner drop lines show height; an amber line under the airplane
-  let side = opts.right ? 1 : -1, mode = opts.entries ? "e45" : "circuit", pick = "live", P = null, curTag = null;
+  let side = opts.right ? 1 : -1, mode = opts.entries ? opts.initial?.mode??"e45" : "circuit", pick = "live", P = null, curTag = null;
   let elapsed = 0, then = null, paused = still;
   let ghost = null, faint = null, drops = null, accent = null, entryL = null;
   const pairsOf = (S0, f = () => true) => { const out = []; for (let i = 0; i + 1 < S0.length; i++) if (f(S0[i])) out.push([S0[i].p, S0[i + 1].p]); return out; };
@@ -282,6 +282,7 @@ export function mount(host, opts = {}) {
     if (pick !== "live") say(pick);
     positionAt(Math.min(P.len, elapsed));
   }, { label:"Pattern direction" });
+  const entryLeg=()=>({high:"cross",circuit:"dw",out:"dep",si:"final"})[mode]||"join";
   if (opts.entries) {
     const r2 = row(F.ctrl, "Fly");
     chips(r2, [["e45", "45° entry"], ["high", "Overfly + 45°"], ["mid", "Direct midfield"], ["out", "Departure"], ["si", "Straight-in"], ["circuit", "Full circuit"]], mode, v => {
@@ -291,7 +292,7 @@ export function mount(host, opts = {}) {
       rebuild();
       fit(630);
       intro();
-      if (paused) goToLeg(({high:"cross", circuit:"dw", out:"dep", si:"final"})[mode] || "join");
+      if (paused) goToLeg(entryLeg());
       else positionAt(0);
     }, { label:"Entries and exits" });
   } else {
@@ -319,7 +320,12 @@ export function mount(host, opts = {}) {
       ' <span class="src">14 CFR 91.126(b)</span>');
   }
   rebuild(); fit(); intro();
-  if (paused) goToLeg(opts.entries ? "join" : "dw");
+  // Review can pause at a decision point using the same scale as the timeline.
+  const start = opts.initial?.position;
+  if (Number.isInteger(start) && start >= 0 && start <= +seek.max) {
+    seek.valueAsNumber = start;
+    seek.oninput();
+  } else if (paused) goToLeg(entryLeg());
   else positionAt(0);
   syncPlay();
   S.animate(frameAt, { idle:true });

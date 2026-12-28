@@ -1,7 +1,7 @@
 // Start a teaching discussion on an instrument setting. The stem stays
 // fixed while a student tries its counterexample and while copying a link.
 import assert from "node:assert/strict";
-import {diagramTest} from "./viz-driver.mjs";
+import {diagramTest,navigateSchool} from "./viz-driver.mjs";
 import {reasoning as speeds} from "../data/text/vs1.js";
 import {reasoning as failures} from "../data/text/gl13.js";
 const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
@@ -57,7 +57,9 @@ await diagramTest(async({p,press,width,fit})=>{
   await p.waitForURL("**/teach/gl13/block/2/");
   await press(p.locator(".switch-lesson-view button").nth(0));
   await p.waitForURL("**/teach/gl13/block/1/pitot/");
-  await p.goto(base+"/teach/vs1/dial/1/missing");
+  // Invalid links aren't published as static pages. Exercise the router’s
+  // recovery for a missing focus from inside an open lesson.
+  await navigateSchool(p,"/teach/vs1/dial/1/missing");
   await p.locator(".vs-chip").first().waitFor();
   // An unknown focus returns to the base question and its dial reading.
   assert.equal(await p.locator(".vs-chip.on").count(),1);

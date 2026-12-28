@@ -18,12 +18,16 @@ await diagramTest(async({open,p,width,fit,press})=>{
     const peak=await val();
     assert.match(await text.innerText(),/^0 °F.*peak/i);
     assert.match(await chart.textContent(),/ΔPEAK 0 °F/);
+    const flow=f.locator(".mixture-flow strong");
+    assert.equal(await flow.innerText(),"At peak EGT");
     for(const [position,zone] of [["rec","rec"],["lean","lop"]]){
       await select(position);
       const rich=position==="rec";
       assert.equal(await f.getAttribute("data-mixture"),zone);
       assert.match(await text.innerText(),rich?/−50 °F.*rich/i:/−50 °F.*lean/i);
       assert.match(await chart.textContent(),/ΔPEAK −50 °F/);
+      assert.equal(await flow.innerText(),rich?"Higher than at peak":"Lower than at peak");
+      assert.ok((await pull.getAttribute("aria-valuetext")).includes(await flow.innerText()));
       assert.ok(rich ? await val()<peak : await val()>peak);
       await fit(f);
     }
@@ -36,6 +40,7 @@ await diagramTest(async({open,p,width,fit,press})=>{
     assert.equal(await f.getAttribute("data-mixture"),"lop");
     await pull.press("End");
     assert.equal(await f.getAttribute("data-mixture"),"quit");
+    assert.equal(await flow.innerText(),"Cut off");
     await pull.press("Home");
     assert.equal(await val(),0);
   }

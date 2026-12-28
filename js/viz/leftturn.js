@@ -107,8 +107,8 @@ export function mount(host,{initial,goAround=false}={}){
   const effects=chips(F.ctrl,modes,mode,v=>{mode=v;draw();},{label:"Power effects"});
   if(goAround)effects.el.classList.add("go-around");
   const power=slider(F.ctrl,{label:"Power",min:10,max:100,step:5,value:80,fmt:n=>n+"%",oninput:draw});
-  const angle=slider(F.ctrl,{label:"Axis above airflow",min:0,max:15,value:12,fmt:n=>n+"°",oninput:draw});
-  const pitch=slider(F.ctrl,{label:"Tail motion",min:-10,max:10,value:6,
+  const angle=slider(F.ctrl,{label:"Axis above airflow",min:0,max:15,value:initial?.angle??12,fmt:n=>n+"°",oninput:draw});
+  const pitch=slider(F.ctrl,{label:"Tail motion",min:-10,max:10,value:initial?.pitch??6,
     fmt:n=>!n?"Steady":(n>0?"Rise":"Fall")+" · "+Math.abs(n)+"°/s",oninput:draw});
   let pressure=0,stop,showPitch;
   const compare=goAround?chips(F.ctrl,[["free","Pitch tendency"],["hold","Pilot input"]],"free",v=>{

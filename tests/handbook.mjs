@@ -13,7 +13,11 @@ assert.equal(dictionary.size, Object.keys(G).length, "defer reference articles o
 for (const [key,entry] of dictionary) {
   for (const name of entry.also || []) assert.equal(findDefinition(name),key,name);
 }
+const gustFront=dictionary.get("gust front");
+assert.equal(findDefinition("Localized Aviation MOS Program"),"lamp");
 assert.ok(await loadDictionary());
+assert.equal(findDefinition("outflow boundary"),"gust front");
+assert.equal(dictionary.get("gust front").def,gustFront.def,"lookup should not replace a reading definition");
 assert.equal(dictionary.size, Object.keys(G).length + entries.length);
 for (const [input, correction] of [
   ["keel efect", "Keel effect"], ["momment", "Moment"],

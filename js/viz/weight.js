@@ -57,24 +57,33 @@ export function loading(v) {
   const ramp=phase("Ramp",total("w"),total("m"));
   const takeoff=phase("Takeoff",ramp.w+taxi.w,ramp.m+taxi.m);
   const landing=phase("Landing",takeoff.w+flight.w,takeoff.m+flight.m);
+  // Keep the first warning beside the plotted points. The worksheet shows
+  // every limit that failed, even if both weights and the CG are outside.
   const issues=[];
-  if(ramp.w>2558) issues.push(`Ramp weight is ${digits(ramp.w-2558)} lb over 2,558 lb.`);
-  if(takeoff.w>2550) issues.push(`Takeoff weight is ${digits(takeoff.w-2550)} lb over 2,550 lb. Reduce the load and recheck fuel needs.`);
-  if (bagA>120 || bagB>50) issues.push("Keep A at or below 120 lb and B at or below 50 lb.");
-  if (bagA+bagB>120) issues.push(`Combined baggage exceeds 120 lb by ${digits(bagA+bagB-120)} lb.`);
+  let firstIssue="";
+  const flag=(brief,detail)=>{ firstIssue ||= brief; issues.push(detail); };
+  if(ramp.w>2558) flag(`Ramp · ${digits(ramp.w-2558)} lb over`,
+    `Ramp weight is ${digits(ramp.w-2558)} lb over 2,558 lb.`);
+  if(takeoff.w>2550) flag(`Takeoff · ${digits(takeoff.w-2550)} lb over`,
+    `Takeoff weight is ${digits(takeoff.w-2550)} lb over 2,550 lb. Reduce the load and recheck fuel needs.`);
+  if (bagA>120 || bagB>50) flag("Baggage area over limit","Keep A at or below 120 lb and B at or below 50 lb.");
+  if (bagA+bagB>120) flag(`Bags · ${digits(bagA+bagB-120)} lb over`,
+    `Combined baggage exceeds 120 lb by ${digits(bagA+bagB-120)} lb.`);
   for (const p of [takeoff,landing]) {
     p.normal=outside(p,limits.normal);
     p.utility=outside(p,limits.utility);
     if (p.normal==="forward"||p.normal==="aft")
-      issues.push(`${p.name} CG is ${p.normal} of the ${p.normal==="aft"?"47.3":fwd(p.w).toFixed(2)} in limit.`);
+      flag(`${p.name} CG too far ${p.normal}`, `${p.name} CG is ${p.normal} of the ${p.normal==="aft"?"47.3":fwd(p.w).toFixed(2)} in limit.`);
   }
   // Fuel burn is monotone. Below 1950 lb the forward bound is constant.
   // Above 1950 the forward-bound margin in moment is concave in weight.
   // The minimum over this burn therefore occurs at one of the endpoints.
   const utilIssue=rear+bagA+bagB>0 ? "Empty the rear seats and both baggage areas for utility loading." :
-    ramp.w>2208 ? "Utility limits are 2,208 lb at the ramp and 2,200 lb at takeoff and landing." :
+    ramp.w>2208 ? `Ramp weight is ${digits(ramp.w-2208)} lb over the 2,208 lb utility limit.` :
+    takeoff.utility==="heavy" || landing.utility==="heavy" ?
+      `Takeoff weight is ${digits(takeoff.w-limits.utility.weight)} lb over the 2,200 lb utility limit. Check the weight after taxi, even when the ramp weight fits.` :
     takeoff.utility || landing.utility ? "Both CG points must fit inside the dashed utility envelope." : "";
   const remaining=(fuel*LB_PER_GAL-taxiLb+flight.w)/LB_PER_GAL;
   return {rows:[...parts,ramp,taxi,takeoff,flight,landing],ramp,takeoff,landing,remaining,
-    issues,normal:!issues.length,utility:!issues.length&&!utilIssue,utilIssue};
+    firstIssue,issues,normal:!issues.length,utility:!issues.length&&!utilIssue,utilIssue};
 }

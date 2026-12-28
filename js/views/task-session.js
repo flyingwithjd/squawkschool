@@ -3,6 +3,7 @@ import { navigate } from "../core/route.js?v=ca0d48736e";
 import { taskStudy } from "../core/task-study.js?v=ca0d48736e";
 import { REFLECTION } from "../../data/acs-reflection.js?v=ca0d48736e";
 import { page } from "./layout.js?v=ca0d48736e";
+import { prepareQuiz } from "./practice.js?v=ca0d48736e";
 import { sessionList } from "./study-session.js?v=ca0d48736e";
 
 export async function prepareTask(code,mode) {
@@ -10,7 +11,7 @@ export async function prepareTask(code,mode) {
   if(!task) return host=>page(host).append(h("h1",{},"Choose an ACS task"),h("a",{href:"/acs"},"View tasks →"));
   const {pages,next,queue,done,href,title}=task;
   if(mode==="questions" && queue.length) {
-    const {session}=await import("./quiz.js?v=ca0d48736e");
+    const {session}=await prepareQuiz(queue);
     return host=>{
       task.startQuiz();
       return session(page(host),{queue,mode:"learn",title:"Related practice",label:code,

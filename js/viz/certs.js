@@ -14,7 +14,7 @@ const papers = [
 ];
 const docs = {
   standard: {
-    name:"Airworthiness certificate", tag:"Standard · White", focus:0,
+    name:"Airworthiness certificate", tag:"Standard · 8100-2", focus:0,
     rows:[
       ["Registration","N•••AB","Match the marks","Compare the registration on the certificate with the marks on the airplane. They must identify the same aircraft.","14 CFR 91.203(a)"],
       ["Make and model","Cessna 172S","Match the airplane","Read the model carefully. A manual for another 172 variant may give different limits or procedures.","PHAK 9"],
@@ -26,10 +26,10 @@ const docs = {
     ]
   },
   special: {
-    name:"Airworthiness certificate", tag:"Special · Pink", focus:1,
+    name:"Airworthiness certificate", tag:"Special · 8130-7", focus:1,
     rows:[
       ["Registration","N•••CD","Match the marks","This is a separate example. Verify that the registration marks identify the aircraft you’re inspecting.","14 CFR 91.203(a)"],
-      ["Purpose","Experimental","Look beyond the color","Read the category or purpose and the limitations. Experimental, restricted and light-sport are examples. A special flight permit is another kind of special certificate.","14 CFR 21.175"],
+      ["Purpose","Experimental","Read the form number","Form 8130-7 is special, even on white paper. This sample lists Experimental. Read the attached limitations before deciding which flights are allowed.","FAA Order 8130.2M · 14 CFR 21.175"],
       ["Limitations","See attached","Find the restrictions","The attached operating limitations for this experimental aircraft are part of its authorization. Check what operations they permit before flying.","14 CFR 91.9, 91.319 · PHAK 9"],
       ["Duration","Check terms","Read the dates","Duration depends on the kind of special certificate. For example, a special flight permit is valid for the period specified in the permit.","14 CFR 21.181"],
       ["Display","Cabin entrance","Same display rule","Look for the certificate at the cabin or cockpit entrance where passengers or crew can read it.","14 CFR 91.203(b)"]
@@ -107,7 +107,6 @@ export function mount(host, {draft = {}} = {}) {
     styles.forEach((btn,i)=>btn.setAttribute("aria-pressed",String(special===!!i)));
     const key=paper===0&&special?"special":papers[paper][2];
     const doc=docs[key];
-    body.classList.toggle("cp-pink",paper===0&&special);
     title.textContent=doc.name;
     kind.textContent=doc.tag;
     function pick(i){

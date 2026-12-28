@@ -1724,8 +1724,8 @@ const LandingReplay=(()=>{
           <g class="grips" stroke="currentColor" stroke-linejoin="round" stroke-width="1.3">
             <path d="M-6-2 -15 1 -19-1 -20-15 -22-17 -26-16 -27-6 -24 5 -20 8 -15 8 -6 5
               H6L15 8 20 8 24 5 27-6 26-16 22-17 20-15 19-1 15 1 6-2Z" fill="#46341d"/>
-            <path d="M-8-4H8L7 5 0 8 -7 5Z" fill="#111c2a"/>
-            <circle cy="1" r="1.5" fill="currentColor" stroke="none"/>
+            <path d="M-9.5-5H9.5L8.5 5 0 9 -8.5 5Z" fill="#111c2a"/>
+            <use href="#squawk" x="-7" y="-2" width="14" height="5" stroke="none"/>
           </g>
         </g>
       </svg>

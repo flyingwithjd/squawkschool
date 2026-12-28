@@ -1,4 +1,4 @@
-// One wing, C172S 172SPHAUS-03 §7 fuel indicating system and reduced
+// One wing, C172S 172SIMAUS-03 §7 fuel indicating system and reduced
 // tank capacity. The liquid height is schematic. A dipstick or the
 // aircraft's own calibrated references are needed at the actual wing.
 import { frame, row, chips, slider } from "./base.js?v=ca0d48736e";

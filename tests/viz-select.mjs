@@ -1,9 +1,9 @@
 // Text inside visuals must not be selectable (iPad long-press must not highlight or show Copy/Look Up).
 // Lesson prose outside those containers stays selectable. Touch-scroll is covered by tests/touch-scroll.mjs.
 import { createRequire } from "module";
-const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
+const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = new URL(process.env.BASE || "http://localhost:8765").origin;
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 744, height: 1133 }, deviceScaleFactor: 2, hasTouch: true });
 const p = await ctx.newPage();
 await p.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch {} });

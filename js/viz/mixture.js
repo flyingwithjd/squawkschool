@@ -7,6 +7,7 @@
 // why the sign of ΔPEAK alone cannot identify the side. See 172SPHAUS-03 4-35.
 // C172S POH 4 (Leaning Using EGT table): recommended lean 50 °F rich of peak EGT; best economy peak EGT. Standard-atmosphere density ratios.
 // Curve shapes, RPM values and the per-cylinder spread are illustrative, not published numbers.
+import { h } from "../core/util.js?v=ca0d48736e";
 import { chips, slider, row } from "./base.js?v=ca0d48736e";
 const ACC = "#79bcff"; // Distinguish RPM from the gold EGT curve.
 import { pxScene, T, L, P, C, R, INK, GRAY, DIM } from "./kit.js?v=ca0d48736e";
@@ -59,6 +60,10 @@ export function mount(host,{initial}={}) {
   const sm = slider(r2,{label:"Pull to lean",min:0,max:100,value:100-m,
     fmt:x=>x===0?"Full rich":x===100?"Cutoff":x+"% out",
     oninput:x=>{m=100-x;pre.set(null);S.redraw();}});
+  // Relative flow is a teaching aid, separate from the simulated instruments.
+  // The actual G1000 reports GPH. These curves aren't fuel planning data.
+  const relative=h("strong",{});
+  r2.append(h("div",{class:"mixture-flow"},h("span",{},"Fuel flow"),relative));
   const pre=chips(row(S.F.ctrl,"Try"),[
     ["rich","Full rich"],["peak","Peak EGT"],["rec","50° rich"],["lean","50° lean"]
   ],preset,k=>{
@@ -77,6 +82,10 @@ export function mount(host,{initial}={}) {
     const diff=delta===0?"0":"−"+Math.abs(delta);
     const readout=pw?diff+" °F · "+side:side;
     S.F.corner("tr",readout);
+    const flow=m===0?"Cut off":!pw?"No sustained power":
+      d<0?"Lower than at peak":d>0?"Higher than at peak":"At peak EGT";
+    if(relative.textContent!==flow)relative.textContent=flow;
+    sm.input.setAttribute("aria-valuetext",sm.el.querySelector("output").textContent+". Fuel flow. "+flow+".");
     S.F.root.dataset.mixture=z;
     S.el.setAttribute("aria-label",pw?
       `Cruise illustration. ${Math.round(rpm/10)*10} RPM. EGT ${Math.abs(delta)} degrees Fahrenheit below peak. ${side}.`:
@@ -143,6 +152,6 @@ export function mount(host,{initial}={}) {
     }
     S.F.caption(SAY[z][0],SAY[z][1]);
   }
-  S.F.explain(`<p>Watch <strong>EGT</strong> in gold and <strong>RPM</strong> in blue. In the G1000 view, compare 50° rich with 50° lean. Cylinder 2 peaks first here. Both readings show −50 °F. Only the rich side gives the recommended lean setting in this example. The shaded lean side is for comparison. <span class="src">172SPHAUS-03 POH 4 · Illustrative curves, RPM and knob travel</span></p>`);
+  S.F.explain(`<p>Watch <strong>EGT</strong> in gold and <strong>RPM</strong> in blue. In the G1000 view, compare 50° rich with 50° lean. Cylinder 2 peaks first here. Both readings show −50 °F. Check the fuel flow. The airplane displays gallons per hour. Here you can see whether flow is higher or lower than it was at peak EGT. The lean side is for comparison only. <span class="src">172SPHAUS-03 POH 4 · Illustrative curves, RPM and knob travel</span></p>`);
   return { destroy: () => S.F.destroy() };
 }

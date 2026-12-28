@@ -121,5 +121,26 @@ await diagramTest(async ({p, width, press, fit})=>{
   await p.keyboard.press("Escape");
   assert.ok(await term.evaluate(e=>document.activeElement===e));
   assert.ok(await pop.isHidden());
+  if (width <= 390) {
+    await p.setViewportSize({width:667,height:375});
+    await term.evaluate(el => {
+      el.blur();
+      el.scrollIntoView({block:"center",behavior:"instant"});
+      el.focus({preventScroll:true});
+    });
+    await pop.waitFor();
+    const boxes = await term.evaluate(el => {
+      const a=el.getBoundingClientRect(), b=document.querySelector("#pop").getBoundingClientRect();
+      return {
+        clear: b.left >= a.right || b.right <= a.left || b.top >= a.bottom || b.bottom <= a.top,
+        fits: b.top >= document.querySelector("#top").getBoundingClientRect().bottom &&
+          b.bottom <= document.querySelector("#nav").getBoundingClientRect().top,
+        focused: document.activeElement===el
+      };
+    });
+    assert.deepEqual(boxes,{clear:true,fits:true,focused:true},"Keep the focused term and navigation visible in landscape");
+    await p.keyboard.press("Escape");
+    assert.ok(await pop.isHidden());
+  }
   console.log(width,dictionary.size,"definitions,",lessons,"lesson links and Back navigation passed");
 });

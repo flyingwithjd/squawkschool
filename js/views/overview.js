@@ -3,12 +3,12 @@ import { upcoming, entryTarget } from "../core/study.js?v=ca0d48736e";
 import { icon } from "./study-tools.js?v=ca0d48736e";
 import { PATH } from "../../data/path.js?v=ca0d48736e";
 import { studyInfo } from "./studyhelp.js?v=ca0d48736e";
-import { h, esc, pct, reviewTime } from "../core/util.js?v=ca0d48736e";
+import { h, esc, pct, reviewTime, loadPart } from "../core/util.js?v=ca0d48736e";
 import { S } from "../core/store.js?v=ca0d48736e";
 import { nextReviewAt } from "../core/srs.js?v=ca0d48736e";
 import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=ca0d48736e";
 import { LESSONS, ORDER } from "../../data/catalog.js?v=ca0d48736e";
-import { readingProgress, stageProgress, dueIds, nextDue, lessonDone, blindList } from "../core/progress.js?v=ca0d48736e";
+import { readingProgress, stageProgress, dueIds, nextDue, lessonDone, blindList, blindSummary } from "../core/progress.js?v=ca0d48736e";
 import { nextStep, readingLink, pagesOf } from "../core/flow.js?v=ca0d48736e";
 import { ktHistory, ktDay } from "../core/kthist.js?v=ca0d48736e";
 import { REVIEW_SIZE } from "../core/progress.js?v=ca0d48736e";
@@ -77,7 +77,7 @@ export function home(host) {
   // 1. One clear next step: the quick check you reached, the lesson you are in, or the next lesson.
   const NL = ns.lid && LESSONS[ns.lid];
   const nx = h("section", { class: "nextstep", id: "next-step" });
-  if (!NL) nx.innerHTML = `<span class="label">All lessons visited</span><h2>Choose what to revisit</h2><p>Look back at your decisions or try a short set of questions.</p><div class="btns mt"><a class="btn pri arrow" href="/notebook">My study notes</a><a class="btn" href="/today">Quick practice</a></div>`;
+  if (!NL) nx.innerHTML = `<span class="label">All lessons read</span><h2>Choose what to revisit</h2><p>Look back at your decisions or try a short set of questions.</p><div class="btns mt"><a class="btn pri arrow" href="/notebook">My study notes</a><a class="btn" href="/today">Quick practice</a></div>`;
   else { const lab = ns.kind === "resume" ? `${ns.step.label} · ${NL.code}` : ns.kind === "cp" ? `Quick Check · ${NL.code}` : ns.kind === "continue" ? `Continue · ${NL.code}` : `Up next · ${NL.code}`;
     const sub = ns.kind === "resume" ? `${ns.left} question${ns.left === 1 ? "" : "s"} left. Your earlier answers are saved.` : ns.kind === "cp" ? `${ns.left} question${ns.left === 1 ? "" : "s"} on the pages you just read.` : reading.detail || "";
     const btn = ns.kind === "resume" ? "Resume check" : ns.kind === "cp" ? "Start the Quick Check" : reading.started ? "Continue" : "Begin";
@@ -95,15 +95,21 @@ export function home(host) {
     p.append(status);
   }
   // 2. Readiness (the current stage) and 3. blind spots: the questions you missed, nothing about what you have not studied yet.
-  const open = blindList(); const kt = ktHistory(), last = kt[kt.length - 1];
+  const {review:open, unread, total:missed} = blindSummary();
+  const pendingReading = unread.length
+    ? `Finish the linked reading to review ${unread.length === 1 ? "one missed question" : unread.length + " missed questions"}.` : "";
+  const note = blindList({ready:true}).length
+    ? "Try the due questions from memory first. " + (pendingReading || "Reread if you need help.")
+    : pendingReading || (open.length ? `Reread anytime. Your next retry is ${reviewTime(nextReviewAt(open))}.` : "");
+  const kt = ktHistory(), last = kt[kt.length - 1];
   const g = h("div", { class: "grid g2 now-cards" });
   const studied = { known: sp.mastered, total: sp.total };
   const blindLabel = `<span class="label">Blind spots${studyInfo("blind")}</span>`;
-  g.innerHTML = `<div class="cell" id="ready-card"><span class="label">${recap ? "Full course" : esc(CS.title)} · Correct and certain${studyInfo(recap ? "course" : "stage", studied)}</span><div class="num">${sp.mastered}</div>
-    <p>${sp.answered ? `From ${sp.answered} question${sp.answered === 1 ? "" : "s"} you’ve tried ${recap ? "across the course" : "in this stage"}.` : "Your first practice answer here starts this count."}${last ? ` Last practice test · ${Math.round(last.score * 100)}% on ${ktDay(last.t)}.` : ""}</p>
-    <div class="stage-prog"><span class="label">Lessons</span><p><b>${sp.lessonsDone} / ${sp.lessonsTotal}</b> read</p><details class="stage-bank"><summary>Full practice bank · readiness</summary><p><b>${pct(sp.readiness)}</b> · ${sp.mastered} of ${sp.total} correct and certain. ${sp.answered} tried. You can continue at any time.</p>${meter(sp.readiness)}<a class="btn ghost arrow" href="/map" style="padding:0">Readiness by topic</a></details></div></div>`
-    + (open.length ? `<div class="cell" id="blind-card">${blindLabel}<div class="num">${open.length}<small>${open.length === 1 ? "question" : "questions"}</small></div><p>${blindList({ready: true}).length ? "Reread the pages and practice the questions that are due." : `Reread the pages now. Your next retry is ${reviewTime(nextReviewAt(open))}.`}</p><a class="go btn arrow" href="/blindspots">Review blind spots</a><a class="btn ghost arrow go-sg" href="/guide" style="padding:0">Study guide</a></div>`
-      : `<div class="cell" id="blind-none">${blindLabel}<div class="num">0</div><p>Missed lesson questions will show up here.</p></div>`);
+  g.innerHTML = `<div class="cell" id="ready-card"><span class="label">${recap ? "Full course" : esc(CS.title)} · Readiness credit${studyInfo(recap ? "course" : "stage", studied)}</span><div class="num">${sp.mastered}</div>
+    <p>${sp.answered ? `From ${sp.answered} question${sp.answered === 1 ? "" : "s"} you’ve tried ${recap ? "across the course" : "in this stage"}.` : "A correct first try marked Certain earns credit."}${last ? ` Last practice test · ${Math.round(last.score * 100)}% on ${ktDay(last.t)}.` : ""}</p>
+    <div class="stage-prog"><span class="label">Lessons</span><p><b>${sp.lessonsDone} / ${sp.lessonsTotal}</b> read</p><details class="stage-bank"><summary>Full practice bank · readiness</summary><p><b>${pct(sp.readiness)}</b> · ${sp.mastered} of ${sp.total} count toward readiness. ${sp.answered} tried. You can continue at any time.</p>${meter(sp.readiness)}<a class="btn ghost arrow" href="/map" style="padding:0">Readiness by topic</a></details></div></div>`
+    + (missed ? `<div class="cell" id="blind-card">${blindLabel}<div class="num">${missed}<small>${missed === 1 ? "question" : "questions"}</small></div><p>${note}</p><a class="go btn arrow" href="/blindspots">Review blind spots</a><a class="btn ghost arrow go-sg" href="/guide" style="padding:0">Study guide</a></div>`
+      : `<div class="cell" id="blind-none">${blindLabel}<div class="num">0</div><p>Questions you miss in lessons or tests will appear here.</p></div>`);
   p.append(g);
   nx.classList.add("home-flight","return-flight");
   const brief = h("div",{class:"home-next"});
@@ -239,14 +245,16 @@ export function course(host) {
   // term index out of the initial reading path until someone looks up a word.
   let results, preparing;
   const prepareSearch = () => {
-    if (!preparing) preparing = import("./lookup.js?v=ca0d48736e").then(({bindLookup}) => {
+    if (!preparing) preparing = loadPart(import.meta.url,"./lookup.js?v=ca0d48736e").then(({bindLookup}) => {
       if (!inp.isConnected) return;
       results = bindLookup(host, inp, list, {allowed:filtered, refresh:draw});
       if (inp === document.activeElement) inp.onfocus();
       if (f.q.trim()) draw();
     }).catch(() => {
       preparing = null;
-      if (f.q.trim()) list.innerHTML = '<p class="dim mt">Search is unavailable. Try again or clear the search to browse lessons.</p>';
+      if (!inp.isConnected || !f.q.trim()) return;
+      list.innerHTML = '<div class="lookup-partial"><span role="status">Search couldn’t load. Clear the search to browse lessons.</span><button class="btn search-retry" type="button">Retry search</button></div>';
+      list.querySelector(".search-retry").onclick = () => { inp.focus({preventScroll:true}); draw(); };
     });
     return preparing;
   };

@@ -3,21 +3,27 @@ import { metal, steel, edge, shadow, bracket, badge, aircraft, pine, ridges, han
 import { cutback,nightTaxi,routeFork } from "./airport-art.js?v=ca0d48736e";
 
 export const available = {
-  source:"AIM 4-3 · Training diagram. Start offsets measured from the runway end. No other distance reductions assumed.",
+  source:"AIM 4-3-10 · Start offset measured from the near end. No other distance reductions assumed.",
   controls:[choice("start","Start",["Full","B +900","C +1,500"]),range("cut","Closed at far end",0,1500,500,1000,v=>num(v)+" ft")],
   scene({start,cut}) {
     const off=[0,900,1500][start], feet=5000-off-cut;
     return {art:cutback(5000,off,cut),desc:`5,000 ft runway. ${num(off)} ft behind and ${num(cut)} ft closed ahead.`,
       title:`${num(feet)} ft · ${feet<3200?"below your minimum":"meets your distance minimum"}`,
-      why:`Your prebriefed minimum is 3,200 ft. Subtract both losses from 5,000 ft. Verify the current NOTAM, declared distances and intersection length with ATC. ${feet<3200?"Decline this departure.":"Check climb and obstacle clearance separately."}`};
+      why:`You need 3,200 ft. From 5,000 ft, subtract ${num(off)} ft behind you and ${num(cut)} ft closed ahead. ${feet<3200?"Decline this departure.":"Check climb and obstacle clearance separately."} ATC can give you the distance to the runway end. Check the NOTAM and declared distances yourself.`};
   },
   check(n) {
-    const full=5000+(n%4)*300, off=n%2?900:1500, cut=[800,1000,1200][n%3];
+    const full=5000+(n%4)*300+50*(Math.floor(n/12)%10), off=n%2?900:1500, cut=[800,1000,1200][n%3];
+    const remaining=full-off-cut;
     const value=q=>num(q)+" ft";
-    return trial(cutback(full,off,cut,false),`Runway ${value(full)}, start ${value(off)} from the near end. Last ${value(cut)} closed.`,
-      "The tower offers this intersection on Runway 9 shortened. How much pavement remains for takeoff?",value(full-off-cut),
-      `${num(full)} − ${num(cut)} − ${num(off)} = ${num(full-cut-off)} ft. Get clarification if your calculation disagrees with ATC.`,
-      [value(full-off),"Include the closure ahead."],[value(full-cut),"Account for the pavement already behind you."]);
+    const skippedStart=[value(full-cut),"That’s the length from the near end. Your takeoff starts farther down."];
+    const skippedClosure=[value(full-off),"That reaches the original end. Part of that pavement is closed."];
+    const repeatedStart=[value(remaining-off),"That subtracts the distance behind you twice."];
+    const repeatedClosure=[value(remaining-cut),"That counts the far-end closure twice."];
+    const errors=[[skippedStart,skippedClosure],[skippedStart,repeatedStart],[repeatedStart,repeatedClosure],[skippedClosure,repeatedClosure]];
+    return trial(cutback(full,off,cut,false),`Runway 9 is ${value(full)} long. Start ${value(off)} from the near end. The last ${value(cut)} is closed.`,
+      `Tower offers Runway 9 at ${off===900?"Bravo":"Charlie"}. How much runway is available from there?`,value(remaining),
+      `${num(full)} − ${num(off)} − ${num(cut)} = ${value(remaining)}. Confirm the intersection distance with ATC. Check the closure and any shorter declared distances before accepting.`,
+      ...errors[(n+Math.floor(n/4))%4]);
   }
 };
 
@@ -38,7 +44,7 @@ function timeStrip(arr,pre,post,span) {
     desc:`Closed from day ${minute(-pre)} through day ${minute(post)}. Expected use from day ${minute(arr)} to ${minute(arr+span)}.`};
 }
 export const closure = {
-  source:"PHAK 14 · Fictional runway closure, day of month and UTC. Confirm actual status before use.",
+  source:"AIM 5-1-3 · Simplified NOTAM. Times show the day of the month and UTC. Yellow marks the planned use.",
   controls:[range("arr","Start of runway use",-105,105,5,-45,minute)],
   scene({arr}) {
     const conflict=arr+15>-40&&arr<45;
@@ -48,11 +54,18 @@ export const closure = {
   check(n) {
     const pre=[20,40,60][n%3], post=25+(n%4)*10, span=15;
     const at=[-pre-5,post-10,-pre-35,post+15][n%4];
-    const i=n%4<2?0:n%4-1;
+    // The diagram shows the original schedule. The pilot must reassess
+    // the changed plan, including the other side of midnight.
+    const shift=[-20,20,25,-20,-5,5,10,-10][n%8];
+    const start=at+shift, end=start+span;
+    const i=end<=-pre?1:start>=post?2:0;
     const {art,desc}=timeStrip(at,pre,post,span);
-    const choices=[["Part of the operation overlaps","Look for any time shared by the two intervals."],["All use is before closure","Compare the end of use with the beginning of the closure."],["All use is after the listed end","Check whether your start is past the end time on day 23."]];
-    return trial(art,desc,"Which statement fits the whole 15-minute operation?",choices[i][0],
-      `The closure runs across midnight. Compare ${minute(at)}–${minute(at+15)} with ${minute(-pre)}–${minute(post)}. Any overlap calls for a different plan.`,
+    const choices=[
+      ["Part of the use falls during closure","Compare both ends of the revised window."],
+      ["All use comes before the closure","Compare the revised end of use with the closure start."],
+      ["All use comes after the closure","Compare the revised start of use with the scheduled reopening."]];
+    return trial(art,desc,`You now need the runway ${Math.abs(shift)} minutes ${shift>0?"later":"earlier"} than shown, still for 15 minutes. How does that fit the NOTAM?`,choices[i][0],
+      `Your new window is ${minute(start)} to ${minute(end)}. The closure runs from ${minute(-pre)} to ${minute(post)}. ${!i?"Even a brief overlap calls for a new plan.":"Allow for delays and verify runway status."}`,
       ...choices.filter((_,j)=>i!==j));
   }
 };
@@ -81,35 +94,62 @@ export const directive = {
       why:`1,405 + 50 = 1,455 hours. You have 2.5 hours left. ${spare<=0?"Plan maintenance before committing to this trip. There’s no allowance here for extra flying.":"Allow for a delay or diversion. Verify applicability and the actual compliance method in the records."}`};
   },
   check(n) {
-    const last=1040+n%11*19+.3,interval=[25,50,100][n%3],remaining=[1.2,2.7,3.8,4.4][n%4];
-    const now=last+interval-remaining, dur=n%2?2.4:3.2;
+    const last=1040+n%11*19+.3, interval=[25,50,100][n%3];
+    // Even and odd tenths avoid a rounded zero margin. Explore includes
+    // the distinct case of coming exactly due at landing.
+    const remaining=(12+2*(n%18))/10, dur=(17+2*((n*7)%13))/10;
+    const now=last+interval-remaining;
     const {art,desc}=timeCard(last,interval,now,dur,false);
     const r=h=>Math.abs(h).toFixed(1)+" h "+(h<0?"overdue":"left");
-    return trial(art,desc,"At the planned landing, where would this inspection stand?",r(remaining-dur),
-      `Due at ${num(last+interval)} hours. Planned time is ${num(now)} + ${dur} = ${num(now+dur)} hours. ${remaining<dur?"Resolve the conflict before departure.":"Budget for contingencies too."}`,
-      [r(remaining),"That’s your margin before departure."],[r(remaining+dur),"Flight time uses up the remaining interval."]);
+    const spare=remaining-dur;
+    const before=[r(remaining),"That’s your margin before departure."];
+    const twice=[r(spare-dur),"That uses the planned time twice."];
+    const borrow="Check the whole hours as you add or subtract tenths.";
+    const errors=[[before,twice],[before,[r(spare+1),borrow]],[twice,[r(spare-1),borrow]]];
+    return trial(art,desc,"At the planned landing, where would this inspection stand?",r(spare),
+      `Due at ${num(last+interval)} hours. Planned time is ${num(now)} + ${dur} = ${num(now+dur)} hours. ${spare<0?"This trip would exceed the limit. Resolve that before departure.":"Check that you have enough margin for a delay or diversion."}`,
+      ...errors[n%3]);
   }
 };
 
-function book(i,job,day) {
-  const signed = i!==1;
-  const rows=["DATE","WORK","SIGNATURE","CERTIFICATE"];
-  const dates=[i===2?"—":`12 APR 20${day}`,job,signed?"A. Hale":"—",i===3?"—":"A&P  1234567"];
-  return {art:box(19,13,329,174,"#142337",steel,5)+
+// Compare labeled fields in the lesson. In a check, read the entry
+// as written, without a highlighted blank naming what was omitted.
+function book(i,job,day,check=false) {
+  const signature=path("M0 6Q18 -23 15 -15L12 5M1 -1L18 -4M24 2v-2 M34 4L39 -14M34 4L50 -6M47 3L53 -17M56 1Q62 -8 65 -1L65 2Q71 -12 73 -15L68 0Q65 5 77 -2T76 2Q85 1 90 -2",metal,1.4);
+  const signed=i!==1, dated=i!==2, certified=i!==3;
+  const date=`12 APR 20${day}`, cert="A&P  1234567";
+  const blank="—";
+  const fields=[
+    ["DATE",dated?date:blank],
+    ["WORK",job],
+    ["SIGNATURE",signed?"A. Hale":blank],
+    ["CERTIFICATE",certified?cert:blank]
+  ];
+  const record=box(19,13,329,174,"#142337",steel,5)+
     many(6,j=>dot(26,28+j*28,4,shadow,steel)+line(12,28+j*28,26,28+j*28,metal,2))+
     line(40,13,40,186,muted,.9)+label(51,38,"MAINTENANCE RECORD",gold,"start",15)+
     label(334,38,"N72SS",metal,"end")+
-    rows.map((row,j)=>{
-      const y=65+32*j;
-      return line(40,y-17,347,y-17,edge,.95)+label(51,y+5,row,dim,"start",13)+
-        (j===2&&signed?group(path("M0 6Q18 -23 15 -15L12 5M1 -1L18 -4M24 2v-2 M34 4L39 -14M34 -4L50 -6M47 3L53 -17M56 1Q62 -8 65 -1L65 2Q71 -12 73 -15L68 0Q65 5 77 -2T76 2Q85 1 90 -2",metal,1.4),238,y+5):
-         label(333,y+5,dates[j],dates[j]==="—"?gold:ink,"end",14));
+    many(4,j=>line(40,48+32*j,347,48+32*j,edge,.95));
+  if(check){
+    const order=`Work order ${1400+day}`;
+    return {art:record+label(51,70,order,dim,"start",14)+
+      (dated?label(333,70,date,ink,"end",14):"")+
+      label(51,102,job,ink,"start")+
+      label(51,134,"Mechanic  A. Hale",ink,"start")+
+      (certified?label(333,134,cert,ink,"end",14):"")+
+      (signed?group(`<g class="mx-signature">${signature}</g>`,52,170):""),
+      desc:[order,dated&&date,job,"Mechanic A. Hale (printed)",certified&&cert,signed&&"Signed A. Hale"].filter(Boolean).join(". ")+"."};
+  }
+  return {art:record+fields.map(([field,v],j)=>{
+      const y=70+32*j;
+      return label(51,y,field,dim,"start",13)+
+        (j===2&&signed?group(signature,238,y):label(333,y,v,v===blank?gold:ink,"end",14));
     }).join(""),
-    desc:`Maintenance entry on N72SS. ${rows.map((k,j)=>k+" "+(dates[j]==="—"?"blank":dates[j])).join(". ")}.`};
+    desc:`Maintenance entry on N72SS. ${fields.map(([k,v])=>k+" "+(v===blank?"blank":v)).join(". ")}.`};
 }
-const jobs=["Replaced tire","Replaced plug","Changed oil","Replaced lamp"];
+const jobs=["Replaced nose tire","Replaced oil filter","Changed engine oil","Replaced taxi lamp"];
 export const logbook = {
-  source:"14 CFR 43.7 and 43.9 · Simplified routine maintenance entry, same mechanic performed and approved the work.",
+  source:"14 CFR 43.7, 43.9 and 91.407 · Simplified paper log. One authorized mechanic did the work and is making the entry.",
   controls:[choice("rec","Compare entries",["Entry 1","Entry 2","Entry 3"])],
   scene({rec}) {
     return {...book([1,3,0][rec],jobs[rec],25),
@@ -119,10 +159,14 @@ export const logbook = {
         "The signature approves only the work performed. You still have to verify the applicable records, inspections and condition of the airplane."][rec]};
   },
   check(n) {
-    const k=1+n%3, {art,desc}=book(k,jobs[n%4],22+n%4);
-    const opts=[["Approving signature","Inspect the signature line."],["Completion date","Check the date field."],["Certificate kind and number","Check the approving person’s certificate details."]];
-    return trial(art,desc,"The same authorized mechanic did and approved the work. What’s missing from this entry?",opts[k-1][0],
-      "Check the work description or reference, completion date, and approving signature with certificate number and kind. Identify a different performer if applicable.",
+    const k=1+n%3, {art,desc}=book(k,jobs[n%4],22+n%4,true);
+    const opts=[["The mechanic’s signature","Look for a signature separate from the printed name."],
+      ["The date work was completed","Look for the date the mechanic finished the job."],
+      ["Certificate type and number","Check the approving mechanic’s certificate details."]];
+    return trial(art,desc,"What must the mechanic add to this entry before returning the airplane to service?",opts[k-1][0],
+      ["A printed name identifies the mechanic. The signature approves the work performed.",
+        "The signature identifies who approved the work. You still need the date of completion.",
+        "A work order number tracks the job. You also need the signer’s certificate type and number."][k-1],
       ...opts.filter((_,i)=>i!==k-1));
   }
 };
@@ -130,11 +174,11 @@ export const logbook = {
 
 function taxiData(rwy,call) {
   const other=rwy+18;
-  const action=[`Hold short of Runway ${rwy}`,`Cross Runway ${rwy} at Bravo`,"Continue taxi via Bravo",`Cross Runway ${rwy===18?17:rwy+1} at Bravo`];
+  const action=[`Hold short of Runway ${rwy}`,`Cross Runway ${rwy} at Bravo`,"Continue taxi via Bravo",`Cross Runway ${rwy===18?17:rwy+1} at Bravo`,`Cross Runway ${rwy} at Alpha`];
   return {art:nightTaxi(rwy),desc:`Tower open, facing two solid then two dashed yellow lines on Bravo. Sign ${rwy}–${other}.`,tx:action[call]};
 }
 export const taxi = {
-  source:"AIM 2-3 and 4-3 · Taxiway Bravo at a towered airport. Simplified ATC excerpts for the same aircraft.",
+  source:"AIM 2-3-5 and 4-3-18 · You’re on Bravo. These abbreviated calls from Ground are for you.",
   controls:[choice("call","Ground transmission",["Hold","Cross","Continue"])],
   scene({call}) {
     const pic=taxiData(9,call);
@@ -145,20 +189,23 @@ export const taxi = {
         "Stop on the solid side. A taxi instruction by itself doesn’t authorize a runway crossing. Ask ground to clarify."][call]};
   },
   check(n) {
-    const rwy=[9,16,4,12,7][n%5], call=[3,1,0,2][n%4];
+    const rwy=[9,16,4,12,7][n%5], call=[3,1,0,2,1,4,0][n%7];
     const {art,desc,tx}=taxiData(rwy,call);
-    const opts=[["Stay short and clarify the clearance","The clearance must match the pavement and instruction."],
+    const opts=[["Stay short and ask for clarification","The clearance must match the pavement and instruction."],
       ["Read back, check traffic and cross","You need a crossing clearance for this runway."],
-      ["Read back the hold and stay short","Check for an explicit hold instruction."]];
-    const key=[2,1,0,0][call];
-    return trial(art,desc,`Ground tells you, “${tx}.” The pavement is clear. What next?`,opts[key][0],
-      ["Read back the runway number and hold short on the solid side.","Your clearance names the correct runway and crossing. Check both directions.",
-       "“Continue taxi” gives no runway crossing authority.","That is a different runway. Stop, state your location and resolve the mismatch."][call],
+      ["Read back the hold and stop short","Check for an explicit hold instruction."]];
+    const key=[2,1,0,0,0][call];
+    return trial(art,desc,`Ground says, “${tx}.” The runway looks clear. Which response matches your position and the call?`,opts[key][0],
+      ["Read back the hold with the runway number. Stop before any part of the airplane crosses the first solid line.",
+        "Both the runway and the taxiway match. Read back the crossing, look both ways and check final. If clear, cross until the entire airplane is beyond the far hold line.",
+        "“Continue taxi” gives no runway crossing authority. Hold on the solid side and ask Ground.",
+        "The crossing instruction names a different runway. Stop, state your location and resolve the mismatch.",
+        "The instruction is for Alpha. You’re on Bravo. Stop on the solid side and ask Ground for clarification."][call],
       ...opts.filter((_,j)=>j!==key));
   }
 };
 
-const hazard=["Ceiling falling near arrival","Daylight cutoff in 40 min. Goal 55 min away, backup 20 min away","Pilot too tired before flight"];
+const hazard=["Ceiling falling near arrival","Initially 40 min to your daylight cutoff. Goal 55 min away, backup 20 min away","Pilot too tired before flight"];
 function route(scene,k=-1) {
   const plan=["Wait one hour at the start","Consider the nearer airport","Defer the flight"][k]||"Compare the airports";
   return {art:routeFork(k,scene),desc:`${hazard[scene]}. ${plan}.${scene===1&&k===0?" Cutoff passed 20 minutes ago.":""}`};
@@ -174,7 +221,7 @@ export const chain = {
       [["The cutoff has passed","You started with 40 minutes to go. Waiting an hour put you 20 minutes past your daylight limit before takeoff. Defer this daylight flight."],
         ["Twenty minutes to spare","The original 55 minutes won’t fit. The closer field takes 20 minutes. Allow for taxi, delays and a go-around. Confirm fuel, weather, services and a ride before deciding."],
         ["Wait until tomorrow","A fresh departure in daylight removes the need to race the sunset. Brief again before leaving."]],
-      [["Still tired on the ramp","An arbitrary hour on the ramp is a weak response to serious fatigue. Stop and get real rest before reassessing."],
+      [["Still tired on the ramp","Waiting on the ramp for an hour doesn’t establish that you’re fit to fly. Get adequate rest and reassess."],
         ["A new route, the same tired pilot","A shorter leg still puts a fatigued pilot at the controls. Do not depart unfit."],
         ["Remove the hazard","Stay on the ground, recover and reassess your fitness before a fresh briefing."]]
     ];
@@ -184,11 +231,37 @@ export const chain = {
   check(n) {
     const i=n%3;
     const cases=[
-      ["The ceiling keeps dropping below your personal limit. A passenger insists the destination is clear. What breaks the chain?","Keep the airplane parked until the route meets your limits","A single clear destination can’t fix an unsafe route.",["Launch to see how far you get","Launching reduces your time and options."],["Follow a local pilot through","Someone else’s limits may be different."]],
-      ["The trip needs 55 minutes and your daylight cutoff is in 40. The backup is 20 minutes away in good weather. How could you still fly partway?","Rebrief a flight to the backup with a ground ride","Recheck fuel, weather, available time and all other limits for the revised trip.",["Wait for the destination wind to ease","That costs daylight."],["Count on beating the estimated time","An optimistic ETA erodes the buffer."]],
-      ["You’re fighting sleep before departure. Shortening the trip saves 20 minutes. What addresses the immediate threat?","Stop and get adequate rest","Changing the route leaves the same impaired pilot in charge.",["Replace the long leg with a shorter flight","Fatigue can impair takeoff too."],["Use the autopilot after takeoff","Automation still needs an alert pilot."]]
+      ["The last pass on the route is below your ceiling limit. The destination is clear. What would justify reconsidering this route?",
+        "New reports and forecasts meet your limits through the pass",
+        "Check the full route again before deciding. The pass can be obscured while both airports are clear.",
+        ["The destination reports improving visibility on final","The approach report tells you little about the pass."],
+        ["ATC confirms flight following is available for the trip","Radar service can’t provide a visual route through cloud."]],
+      ["Your cutoff is for landing. Taxi will take 8 minutes. How much extra time would you have on arrival at the backup?",
+        "12 minutes in hand",
+        "The 20-minute flight plus 8 minutes on the ground takes 28 minutes. That leaves 12 of the original 40 minutes. Recheck your margins, weather and fuel before accepting the change.",
+        ["20 minutes in hand","Taxi uses daylight too."],["8 minutes in hand","That’s how long you expect to taxi."]],
+      ["You’ve been fighting sleep. What would you need to do before flying this trip as the only pilot?",
+        "Get adequate rest and reassess your fitness",
+        "Even a short flight calls for an alert pilot from engine start through landing.",
+        ["Cut the flight time and arrange a ride","A route change leaves your fatigue untreated."],
+        ["Use the autopilot to reduce the workload","Monitoring automation requires attention too."]],
+      ["The ceiling at the destination has dropped below your limit. Your passenger suggests landing at the backup. What would make that a workable plan?",
+        "A fresh briefing and fuel plan for the shorter route",
+        "A shorter route may avoid the weather. Confirm the entire path, a safe way out and arrangements at the new airport.",
+        ["A report of good visibility at the original destination","That doesn’t establish conditions on the revised route."],
+        ["A fuel estimate for a nonstop trip to the original field","The shorter trip has its own weather, route and reserve requirements."]],
+      ["You want to land 15 minutes before your daylight cutoff. How soon must you be airborne to use the backup?",
+        "Within 5 minutes",
+        "Allow 20 minutes of flight and 15 minutes of margin. That leaves 5 minutes for everything before takeoff. If there isn’t time, defer the flight.",
+        ["Within 20 minutes","That would put you on the ground right at your cutoff."],
+        ["Within 15 minutes","The 15 minutes are your arrival margin."]],
+      ["You’re too tired to fly. Your passenger is also a pilot. Which arrangement would address that risk for tonight’s trip?",
+        "A rested, qualified and current pilot takes the flight",
+        "You can stay on the ground or travel as a passenger. The pilot taking over must be fit, authorized and prepared for the whole flight.",
+        ["The passenger handles radio calls while you fly","Sharing the radio work still leaves you flying while fatigued."],
+        ["The passenger handles cruise while you fly both ends","Takeoff and landing need your full attention."]]
     ];
-    const [q,a,why,...wrong]=cases[i],{art,desc}=route(i);
+    const [q,a,why,...wrong]=cases[n%cases.length],{art,desc}=route(i);
     return trial(art,desc,q,a,why,...wrong);
   }
 };
@@ -228,18 +301,25 @@ function fall(start,time,rate,show) {
       (show?` ${start-remaining} ft used. ${remaining} ft left above the ground.`:"")};
 }
 export const escape = {
-  source:"Airplane Flying Handbook 18 · Illustrative steady descent only. No turnback height can be inferred.",
+  source:"AFH 18 · Height versus time in a steady glide. This example can’t tell you when a turnback would be safe.",
   controls:[range("time","Time in a steady glide",0,10,1,6,v=>v+" s"),range("rate","Assumed descent rate",600,1500,60,900,v=>num(v)+" ft/min")],
   scene({time,rate}) {
     const loss=time*rate/60;
     return {...fall(400,time,rate,true),title:`${loss} ft lost · ${400-loss} ft left`,
-      why:`${num(rate)} ft/min costs ${rate/60} ft each second. ${time===0?"Try six seconds. How much height would you spend looking inside?":time+" × "+rate/60+" = "+loss+" ft used."} After a power loss on climbout, lower the nose promptly as needed to protect airspeed and choose a reachable area. Troubleshoot only as time permits.`};
+      why:`${num(rate)} ft/min costs ${rate/60} ft each second. ${time===0?"Try six seconds. How much height would you spend looking inside?":time===6?`Six seconds is a tenth of a minute. Divide ${num(rate)} by 10 to get ${loss} ft lost.`:`${time} × ${rate/60} = ${loss} ft used.`} After a power loss on climbout, lower the nose promptly to protect airspeed. Choose a reachable landing area. Troubleshoot only if time permits.`};
   },
   check(n) {
-    const start=[420,570,480,360][n%4], rate=[900,1200,600][n%3], time=4+n%6, loss=rate*time/60;
+    const start=[420,570,480,360][n%4]+5*(Math.floor(n/12)%10);
+    const rate=[900,1200,600][n%3], time=4+n%6, perSecond=rate/60;
+    const loss=perSecond*time, left=start-loss;
     const {art,desc}=fall(start,time,rate,false);
-    return trial(art,desc,"You’ve established a steady descent after a power loss. How much height would still be left above level ground at this point?",(start-loss)+" ft",
-      `${rate} ÷ 60 × ${time} = ${loss} ft lost. Subtract that from ${start} ft. A delay at climb pitch can also cost crucial airspeed. Keep flying the airplane.`,
-      [loss+" ft","That’s height used, not height remaining."],[(start-rate/60)+" ft","That accounts for only one second."]);
+    const lost=[loss+" ft","That’s the height used. Subtract it from the starting height."];
+    const one=[(start-perSecond)+" ft","That accounts for only one second."];
+    const extra=[(left-perSecond)+" ft","That includes one extra second of descent."];
+    const early=[(left+perSecond)+" ft","That stops one second early."];
+    const errors=[[lost,one],[early,extra],[lost,extra],[one,early]];
+    return trial(art,desc,"You’ve established a steady glide after a power loss. How much height remains above level ground after the time shown?",left+" ft",
+      `${rate} ÷ 60 = ${perSecond} ft per second. In ${time} seconds you lose ${loss} ft. ${start} − ${loss} = ${left} ft. A delay at climb pitch can also cost airspeed.`,
+      ...errors[(n+Math.floor(n/4))%4]);
   }
 };

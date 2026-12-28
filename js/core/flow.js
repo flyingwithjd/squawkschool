@@ -1,13 +1,19 @@
 // The unit plan is shared by Now, Contents, lessons and lesson review.
 // Keys of teaching pages stay numeric so saved links survive a new route.
-import { PATH, FIRST_LOOK, REVISIT, PRIOR_BLOCKS } from "../../data/path.js?v=ca0d48736e";
+import { PATH, FIRST_LOOK, REVISIT, PRIOR_BLOCKS, PREVIOUS_PAGES } from "../../data/path.js?v=ca0d48736e";
 import { get, canAsk, isBlind } from "./srs.js?v=ca0d48736e";
 import { LESSONS, QUESTIONS, secKey, lessonItems } from "../../data/catalog.js?v=ca0d48736e";
-import { practiceHome, reachedSet, isReached, stats } from "./progress.js?v=ca0d48736e";
+import { practiceHome, reachedSet, isReached, stats, onlyReached, nextChunk } from "./progress.js?v=ca0d48736e";
 import { S, save } from "./store.js?v=ca0d48736e";
 // Question ids by page key "lesson/sec", in bank order.
 let BY = null; export function byPage() { if (BY) return BY; BY = {}; for (const q of Object.values(QUESTIONS)) { const k = secKey(q); if (k) (BY[k] ||= []).push(q.id); } return BY; }
 export const pageIds = (lid, sid) => byPage()[lid + "/" + sid] || [];
+// Optional three-question sessions respect the same page and review gates
+// as the lesson itself. Manual route entry gets exactly the same filter.
+export function skillPractice(skill) {
+  const pool = onlyReached(skill.steps.flatMap(([key]) => pageIds(...key.split("/"))));
+  return { pool, queue: nextChunk(pool, new Set(), 3) };
+}
 export const pageStats = (lid, sid) => stats(pageIds(lid, sid));
 export const pageBlind = (lid, sid) => pageIds(lid, sid).filter((id) => isBlind(id)).length;
 export const KC_SET = 15;
@@ -73,8 +79,11 @@ export function pendingCheck(lid, step, pool, now = Date.now()) {
     !Array.isArray(draft.previous) || !Array.isArray(draft.left) ||
     !draft.previous.length || draft.previous.length + draft.left.length > step.size) return null;
   const reached = reachedSet();
-  const valid = id => pool.includes(id) && QUESTIONS[id] && isReached(id, reached);
-  if (!draft.previous.every(r => valid(r?.id) && get(r.id)?.n && typeof r.ok === "boolean")) return null;
+  // An answer the student already gave belongs to the original check,
+  // even if we moved its question. Only ask new questions from today's pool.
+  const valid = (id, answered=false) => QUESTIONS[id] && isReached(id, reached) &&
+    (pool.includes(id) || (answered && step.pages.some(sid => PREVIOUS_PAGES[id] === lid + "/" + sid)));
+  if (!draft.previous.every(r => valid(r?.id, true) && get(r.id)?.n && typeof r.ok === "boolean")) return null;
   const done = new Set(draft.previous.map(r => r.id));
   if (done.size !== draft.previous.length) return null;
   const left = [...new Set(draft.left)].filter(id => valid(id) && !done.has(id) && canAsk(id, now));

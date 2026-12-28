@@ -27,9 +27,10 @@ function picture(k) {
     (fly?label(91,66,"Shelf floor",blue,"middle",15):"")+
     tailView(x,corridor?99:107,0,fly ? .48 : .5)+label(x,corridor?146:156,fly||corridor?"Outside Bravo":"Clearance required",gold,"middle",16);
 }
-export function mount(host) {
+export function mount(host,{initial}={}) {
   const {F,draw}=weatherWindow(host,"vfr-routes","Looking along route",220,"Fictional");
-  const c=chips(F.ctrl,Object.entries(routes).map(([k,r])=>[k,r[0]]),"fly",render,{label:"Published VFR routes"});
+  const route=Object.hasOwn(routes,initial?.route)?initial.route:"fly";
+  const c=chips(F.ctrl,Object.entries(routes).map(([k,r])=>[k,r[0]]),route,render,{label:"Published VFR routes"});
   function render(){
     const [name,title,caption,action]=routes[c.value];
     draw(picture(c.value),name+". "+title+". "+caption,title,caption,action);

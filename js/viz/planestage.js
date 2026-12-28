@@ -3,7 +3,7 @@ import { groundGrid } from "./ground-grid.js?v=ca0d48736e";
 import { centers } from "./airframe-centers.js?v=ca0d48736e";
 import { wireFocus } from "./wire-focus.js?v=ca0d48736e";
 import { partPreview, partButtons } from "./part-preview.js?v=ca0d48736e";
-import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=ca0d48736e";
+import { lessonRenderer, releaseLessonRenderer, repaintOnRestore } from "./lesson-renderer.js?v=ca0d48736e";
 // Live, interactive version of the C172S wireframe explainer scene.
 // Depth masks and wire geometry support identical picks in both renderers.
 import * as THREE from "three";
@@ -222,6 +222,7 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
   let overlay = null;
   let extraIdle = false, quiet = false;   // animate(fn, { idle: true }): fn returns true while it still needs frames; kicks from inside it don't by themselves keep the loop alive
   function kick(ms = 400) { if (!quiet) idleUntil = Math.max(idleUntil, performance.now() + ms); if (!raf && !inLoop && alive && visible && pageVisible) raf = requestAnimationFrame(loop); }
+  const stopRestore = repaintOnRestore(renderer, () => kick(0));
   // Frame cap: 120 Hz displays (ProMotion Mac / iPad) would otherwise draw every animation twice as often for no visible gain.
   let lastDraw = 0; const MIN_DT = renderer.isDiagram ? 1000/20 - .4 : maxFps === 30 ? 1000 / 30 - 0.4 : 1000 / maxFps;   // sub-ms tolerance prevents missing the next 30 Hz slot due to rAF timestamp rounding
   // keepGoing: idle extras that return true (and setFlow / non-idle extras / camera tweens) must schedule the next
@@ -286,7 +287,7 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
   return { THREE, P, scene, camera, renderer, pivot, CG, viewCtl: vctl, viewTurn: () => azOff, highlight, focus, previewButtons, enablePicking, setView, setAttitude, pose, project, kick, setTopBand, parts: Object.keys(P.parts), inkLines, cueLine, cueArrow, cueGroup: cueG, setCGStation, grid,
     setOverlay(fn) { overlay = fn; kick(); },
     animate(fn, { idle = false } = {}) { extra = fn; extraIdle = idle; kick(); }, setFlow, flowPhase: () => flowPhase, setInkOpacity(o) { wires.opacity(o); kick(); },
-    destroy() { if(!alive)return; alive = false; picks.abort(); document.removeEventListener("visibilitychange", onVis); cancelAnimationFrame(raf); raf = 0; ro.disconnect(); io.disconnect(); vctl && vctl.el.remove();
+    destroy() { if(!alive)return; alive = false; stopRestore?.(); picks.abort(); document.removeEventListener("visibilitychange", onVis); cancelAnimationFrame(raf); raf = 0; ro.disconnect(); io.disconnect(); vctl && vctl.el.remove();
       // Dispose GPU resources as well as the renderer; shared geometries/materials are released just once.
       const geometries = new Set(), materials = new Set(), textures = new Set();
       scene.traverse((o) => { if (o.geometry) geometries.add(o.geometry); for (const m of [].concat(o.material || [])) materials.add(m); });

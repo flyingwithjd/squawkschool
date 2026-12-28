@@ -58,7 +58,7 @@ export function panelState(flow,isGlass,completed){
   const setup=flow==="bstart"||flow==="start";
   s.standbyOn=isGlass&&!setup;
   const airborne={
-    climb:[78,700,1500,2500],cruise:[110,0,3500,2350],descent:[100,-500,3000,1900],
+    climb:[78,700,1500,2500],cruise:[110,0,4000,2350],descent:[100,-500,3000,1900],
     preland:[85,0,1000,1800],landing:[70,-500,500,1500],goaround:[65,-400,300,1500]
   }[flow];
   if(airborne){
@@ -66,6 +66,10 @@ export function panelState(flow,isGlass,completed){
     s.brake=false;
   }
   if(setup)Object.assign(s,{starting:true,throttle:0,master:false,alternator:false,ignition:"OFF",avionics:false,beacon:false,nav:false,flaps:30});
+  // In this NAV III example we taxied in with the taxi light on.
+  if(flow==="secure"&&isGlass)s.taxi=true;
+  if(flow==="cruise")s.baro=2992;
+  if(flow==="afterland"||flow==="takeoff")s.brake=false;
   if(flow==="goaround"||flow==="afterland")s.flaps=30;
   for(const {c,p,action} of completed){
     const id=Array.isArray(c)?c[0]:c;
@@ -83,6 +87,8 @@ export function panelState(flow,isGlass,completed){
       if(id==="nav")s.nav=true;
       if(id==="flp")s.flaps=0;
     }else if(flow==="secure"){
+      if(action==="taxiOff")s.taxi=false;
+      if(action==="idle")s.throttle=800;
       if(id==="bcn")s.beacon=s.landing=s.taxi=s.nav=s.strobe=s.pitot=false;
       if(id==="avn"||id==="bus1")s.avionics=false;
       if(id==="mix")s.throttle=s.mixture=0;
@@ -99,6 +105,8 @@ export function panelState(flow,isGlass,completed){
       if(id==="thr"){s.brake=false;s.throttle=2500}
       if(id==="mix")s.ias=55;
       if(id==="yoke"){s.ias=75;s.vsi=600}
+    }else if(flow==="cruise"&&action==="cruise"){
+      s.throttle=2400;
     }else if(flow==="goaround"){
       if(id==="thr")s.throttle=2500;
       if(id==="flp"){
@@ -110,8 +118,10 @@ export function panelState(flow,isGlass,completed){
       }
       if(id==="asi"){s.ias=60;s.vsi=500;s.altitude=450}
     }else if(flow==="landing"){
-      if(id==="flp"){s.flaps=20;s.ias=65}
-      if(id==="yoke"){s.altitude=0;s.vsi=0;s.ias=p===1?45:20;s.throttle=900}
+      // The NAV III speed check assumes full flaps. Preserve this when
+      // jumping directly to touchdown without using the flap control.
+      if(id==="flp"){s.flaps=isGlass?30:20;s.ias=65}
+      if(id==="yoke"){s.altitude=0;s.vsi=0;s.ias=p===1?45:20;s.throttle=800}
     }else if(flow==="afterland"&&id==="flp")s.flaps=0;
     else if(flow==="preland"&&id==="land")s.landing=s.taxi=true;
   }
@@ -278,7 +288,7 @@ export function finishPanel(c,s){
       text("BUS E   "+volts+" V",x,298,13,aqua);
       text("M BUS   "+(standby?" 0.0":volts)+" V",x,318,13,aqua);
       text("BATT S   "+(standby?"-4":r.charging?"+2":" 0")+" A",x,338,13,ink);
-      text("BATT M   "+(r.amps>0?"+":"")+r.amps+" A",x,358,13,ink);
+      text("M BATT   "+(r.amps>0?"+":"")+r.amps+" A",x,358,13,ink);
     }
     if(r.mfd){
       box(998,70,421,305,"#132638",edge);

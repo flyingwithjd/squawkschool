@@ -9,7 +9,10 @@ import { steel,metal,edge,bracket,aircraft } from "./drafting.js?v=ca0d48736e";
 
 // Ordinary exposure only. Never apply these estimates to rapid decompression
 // or round a higher altitude down to a more optimistic row.
-const TUC = new Map([[20000, "30 min or more"], [22000, "5–10 min"], [25000, "3–5 min"], [28000, "2½–3 min"], [30000, "1–2 min"], [35000, "30–60 s"], [40000, "15–20 s"], [45000, "9–15 s"]]);
+// AIM 8-1-2(a)(3) warns of much earlier impairment at 20,000 ft than
+// the PHAK 17 table suggests. Keep the two AIM examples separate.
+const lossOfAbility = new Map([[18000, "20–30 min"], [20000, "5–12 min"]]);
+const TUC = new Map([[22000, "5–10 min"], [25000, "3–5 min"], [28000, "2½–3 min"], [30000, "1–2 min"], [35000, "30–60 s"], [40000, "15–20 s"], [45000, "9–15 s"]]);
 // FAA CAMI, Introduction to Aviation Physiology, Oxygen Requirements table.
 // Linear interpolation between rows is illustrative. Do not extrapolate.
 const AIR = [[0,96],[5000,94],[10000,90],[15000,70],[20000,62]];
@@ -122,7 +125,7 @@ function delivery(type,altitude) {
 
 export function mount(host, opts={}) {
   const draft=opts.draft??{};
-  let {altitude=13000,minutes=40}=draft;
+  let {altitude=opts.initial?.altitude??13000,minutes=40}=draft;
   const F = frame(host, {cls:"cabin-oxygen",heading:true,
     corners:{tl:"One level segment",tr:"14 CFR 91.211(a)"}});
   const lane = h("div",{class:"oxygen-span"});
@@ -195,9 +198,11 @@ export function mount(host, opts={}) {
       heading.classList.toggle("oxygen-limit",aboveLimit);
       caution.textContent=advice(altitude);
     } else {
-      const sample=TUC.get(altitude);
-      heading.textContent=sample ? "Useful consciousness at "+ft(altitude) : altitude>=20000 ? "No table row at this altitude" : "What can change first?";
-      detail.textContent=sample
+      const sample=TUC.get(altitude),aim=lossOfAbility.get(altitude);
+      heading.textContent=aim ? "Ability to act at "+ft(altitude) : sample ? "Useful consciousness at "+ft(altitude) : altitude>=20000 ? "No table row at this altitude" : "What can change first?";
+      detail.textContent=aim
+        ? "AIM 8-1-2 warns you can lose the ability to take corrective action in "+aim+" without supplemental oxygen. Judgment can suffer much sooner. Act immediately."
+        : sample
         ? "PHAK example without added oxygen, "+sample+". Rapid decompression can shorten this sharply. Never use it as a countdown."
         : altitude>=20000 ? "Try 22,000 or 25,000 ft for an example. Ability to act can disappear quickly. Never wait for symptoms."
         : altitude>=12000 ? "Judgment and coordination can deteriorate before the pilot recognizes a problem." :

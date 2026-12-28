@@ -133,6 +133,12 @@ await diagramTest(async({p,width,touch,open,press})=>{
   await wait();
   assert.equal(await heading.innerText(),"Wings");
   assert.equal(await struts.getAttribute("aria-pressed"),"false");
+  const summary=word.locator("xpath=ancestor::details[1]/summary");
+  if(!await word.isVisible()){
+    await centre(summary);
+    await press(summary);
+    await word.waitFor();
+  }
   await centre(word);
   assert.equal(await word.innerText(),"elevator trim tab");
   await press(word);

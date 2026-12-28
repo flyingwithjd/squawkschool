@@ -29,7 +29,7 @@ function track(y,v,c){
     many(21,i=>line(start+i*scale*2,77,start+i*scale*2,i%5?81:85,edge))+
     `<ellipse cx="${stop+12}" cy="76" rx="43" ry="1.5" fill="${shadow}"/>`+
     line(start,31,start,99,dim,1.2,"3 4")+
-    aircraft(x,mid,width).repeat(2)+
+    aircraft(x,mid,width)+
     dot(stop,ground-4,3.1,shadow,c,1.8)+
     path(`M${start} 88v10M${start} 93H${stop}M${stop} 77V98`,c,2)+
     path(`M${stop-7} 89l6 4-6 4Z`,c,1,c)+
@@ -43,16 +43,21 @@ export function mount(host,{draft={},initial}={}){
     draft.impact=v;
     const {energy,feet}=stopExample(v);
     const k=Number(energy.toFixed(2))+"×";
+    const pct=Math.round(100*Math.abs(energy-1)),direction=v<50?"less":"more";
+    const change=Math.abs(v-50)+" mph "+(v<50?"slower":"faster");
+    const headline=v===50?"Now double the speed":v===100?"Twice as fast, four times as far":
+      change+" · "+pct+"% "+direction+" energy";
+    const detail=v===50?"Both airplanes stop after 9.4 ft. At 100 mph, would twice the distance be enough?":
+      "Square the speed ratio. ("+v+" ÷ 50)² = "+Number(energy.toFixed(2))+". "+
+      "At the same deceleration, the airplane needs "+k+" the distance to stop.";
     draw(track(0,50,blue)+line(0,105,360,105,edge)+track(106,v,gold)+
       box(0,211,360,38,"#142537","none",0)+label(12,236,"Energy vs 50 mph",dim,"start")+
       label(344,237,k,gold,"end",21),
       `From the same starting line, 50 mph takes about 9.4 ft to stop. ${v} mph takes ${feet.toFixed(1)} ft with ${k} the starting energy.`,
-      v===50?"Now double the speed":v===100?"Twice as fast, four times as far":"Follow the gold line",
-      v===50?"Both airplanes stop after 9.4 ft. If the second one hits at 100 mph, will twice the distance be enough?":
-      `Speed enters the energy equation twice. (${v} ÷ 50) squared gives ${k} the energy. With the same deceleration you need ${k} the stopping distance.`,
+      headline,detail,
       "Follow the main wheel from impact to rest. The example assumes a constant 9 g deceleration. Normal braking is far gentler. Actual impact loads vary and these distances cannot predict survival.");
   }
-  const speed=slider(F.ctrl,{label:"Groundspeed at impact",min:30,max:100,step:5,value:draft.impact??initial?.impact??50,fmt:v=>v+" mph",oninput:render});
+  const speed=slider(F.ctrl,{label:"Groundspeed at impact",min:30,max:100,step:5,value:draft.impact??initial?.impact??60,fmt:v=>v+" mph",oninput:render});
   render(speed.value);
   return F;
 }

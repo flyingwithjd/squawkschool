@@ -30,9 +30,9 @@ function chart(k){
     }).join("")+
     box(0,176,360,54,shadow,edge,0)+label(180,196,"Friday preflight",dim,"middle",14)+label(180,218,symptom,gold,"middle",16);
 }
-export function mount(host){
+export function mount(host,{initial={}}={}){
   const {F,draw}=weatherWindow(host,"sleep-log","Before the flight",230,"AIM 8-1-1");
-  const week=chips(F.ctrl,Object.entries(logs).map(([key,[name]])=>[key,name]),"long",render,{label:"Example week"});
+  const week=chips(F.ctrl,Object.entries(logs).map(([key,[name]])=>[key,name]),initial.week??"long",render,{label:"Example week"});
   function render(){
     const k=week.value,[,,symptom,title,why,action]=logs[k];
     draw(chart(k),"Friday preflight. "+symptom+". "+why,title,why,action);

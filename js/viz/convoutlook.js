@@ -29,13 +29,14 @@ export const zones=[
 ];
 export const direct=[[8,43],[92,43]],via=[direct[0],[50,87],direct[1]];
 const report="C reports TSRA at 18Z";
-export function mount(host){
-  let mode="direct",sel=3;
+export function mount(host,{initial}={}){
+  const category=mode=>mode==="direct"?3:0;
+  let mode=initial?.mode==="via"?"via":"direct",sel=category(mode);
   const S=pxScene(host,{cls:"cvo",heading:true,corners:{tl:"Practice · Day 1",tr:"13Z to 12Z +1"}},draw);
   const {F}=S;
   const modes=chips(row(F.ctrl),[["direct","Direct"],["via","Via C"],["report","18Z report"]],mode,k=>{
     mode=k;
-    sel=k==="direct"?3:0;
+    sel=category(k);
     key.set(zones[sel].code);
     S.redraw();
   },{label:"Compare routes and reports"});

@@ -21,14 +21,36 @@ const chapters=[null,
   "chapter-16-navigation",
   "chapter-17-aeromedical-factors"
 ];
+// Take a student straight to the procedure in a long AIM section. The
+// section URL still works if the FAA changes a paragraph anchor.
+const paragraphs={
+  "1-1-13":"user_reports_requested_on_navaid_outages",
+  "1-1-17":"global_positioning_system_gps",
+  "1-2-4":"recognizing_mitigating_and_adapting_to_gps_jamming_and_",
+  "2-1-2":"visual_glideslope_indicators",
+  "2-1-6":"runway_status_light_rwsl_system",
+  "3-2-3":"class_b_airspace",
+  "4-1-20":"transponder_and_ads_b_out_operation",
+  "4-2-3":"contact_procedures",
+  "4-3-10":"intersection_takeoffs",
+  "4-3-18":"taxiing",
+  "5-1-14":"closing_vfr_dvfr_flight_plans",
+  "7-1-18":"pilot_weather_reports_pireps",
+  "7-1-27":"thunderstorm_flying",
+  "7-1-28":"key_to_aerodrome_forecast_taf_and_aviation_routine_weat",
+  "7-6-7":"mountain_flying",
+  "8-1-5":"illusions_in_flight"
+};
 export function reference(key) {
   if(typeof key==="number")return ["PHAK · Chapter "+key,faa+"regulationspolicies/handbooksmanuals/aviation/phak/"+chapters[key]];
-  if(key==="weather")return ["FAA Aviation Weather Handbook",faa+"regulationspolicies/handbooksmanuals/aviation/faa-h-8083-28-aviation-weather-handbook"];
+  if(key==="weather")return ["FAA Aviation Weather Handbook",faa+"regulationspolicies/handbooksmanuals/aviation/faa-h-8083-28b-aviation-weather-handbook"];
   if(key==="afh")return ["FAA Airplane Flying Handbook",books+"/airplane_handbook"];
+  if(key==="night")return ["AFH · Chapter 11",faa+"sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/12_afh_ch11.pdf#page=10"];
   if(key==="brief")return ["FAA · Preflight briefing",faa+"regulations_policies/advisory_circulars/index.cfm/go/document.information/documentID/1036892"];
-  if(key.includes("."))return ["14 CFR § "+key,"https://www.law.cornell.edu/cfr/text/14/"+key];
+  if(key.includes("."))return ["14 CFR § "+key,"https://www.ecfr.gov/current/title-14/section-"+key];
   const [ch,section]=key.split("-");
-  return ["AIM "+key,faa+`air_traffic/publications/atpubs/aim_html/chap${ch}_section_${section}.html`];
+  const anchor=paragraphs[key]?"#c_"+paragraphs[key]+"_"+key.replaceAll("-","_"):"";
+  return ["AIM "+key,faa+`air_traffic/publications/atpubs/aim_html/chap${ch}_section_${section}.html`+anchor];
 }
 
 export const fmt=n=>n.toLocaleString("en-US",{maximumFractionDigits:2});
@@ -75,5 +97,6 @@ export function step(key,ability,title,story,ask,response,evidence,where,lesson,
   return {key,ability,title,story,ask,...detail,evidence,where,lesson,ref,practice};
 }
 export function trip(route,steps,outcome,lesson,end,tail="N731SQ") {
+  if(end.position==="home"&&steps.some(q=>q.where.position==="gate"))end={...end,returned:true};
   return {route,steps,outcome,lesson,end,tail};
 }

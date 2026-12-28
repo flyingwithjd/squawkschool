@@ -11,16 +11,16 @@ function group(codes, rows) {
   }
 }
 group("I.B.K1", [
-  ["Aircraft documents and expiry dates", "rg2/docs", "gl1/papers"],
+  ["Aircraft documents and expiration dates", "rg2/docs", "gl1/papers"],
   ["Inspection intervals and logbooks", "rg2/insp", "gl11/maint"],
   ["Directives and safety bulletins", "gl11/ad"],
-  ["Special flight permits", "gl11/ad", "gl11/inop"],
+  ["Special flight permits", "gl11/ad"],
   ["Who is responsible for airworthiness?", "gl11/pic", "rg2/pic"]
 ]);
 group("I.B.K3", [
-  ["Equipment that doesn’t work", "gl11/inop"],
-  ["Using a minimum equipment list", "gl11/inop"],
-  ["Required equipment for this operation", "gl2/koel", "rg3/eq"],
+  ["Flying with inoperative equipment", "gl11/inop", "gl2/koel"],
+  ["Using an approved minimum equipment list", "gl11/inop"],
+  ["Kinds of Operations Equipment List (KOEL)", "gl2/koel", "rg3/eq"],
   ["Recording and placarding a defect", "gl11/inop"]
 ]);
 group("I.C.K2", [
@@ -33,41 +33,41 @@ group("I.C.K2", [
   ["Weather advisories in flight", "gl8/adv"]
 ]);
 group("I.C.K3", [
-  ["Air, pressure and stability", "gl7/stab", "gl3/atmo"],
-  ["Wind, local effects and shear", "gl7/local", "gl7/llws"],
+  ["Air composition and stability", "gl3/atmo", "gl7/stab"],
+  ["Wind, mountain waves and wind shear", "gl7/press", "gl7/local", "gl7/llws"],
   ["How air heats and cools", "gl7/circ", "gl7/stab"],
   ["Moisture and precipitation", "gl7/moist", "gl7/precip"],
-  ["Systems, air masses and fronts", "gl7/front", "gl7/mass"],
+  ["Air masses and fronts", "gl7/mass", "gl7/front"],
   ["Cloud formation", "gl7/cloud"],
-  ["Turbulence", "wx3/mech", "gl7/stab"],
+  ["Turbulence", "gl7/local", "wx3/mech", "gl7/stab"],
   ["Storms and microbursts", "gl7/ts", "gl7/llws"],
-  ["Icing and freezing levels", "gl7/precip", "gl2/icing"],
-  ["Fog and mist", "gl7/fog"],
+  ["Icing and freezing levels", "gl7/ts", "gl7/precip", "gl8/adv"],
+  ["Fog and mist", "gl7/fog", "gl8/metar"],
   ["Frost before flight", "gl7/fog", "gl1/walk"],
   ["Haze, smoke and reduced visibility", "gl7/precip"]
 ]);
 group("I.C.R1", [
-  ["When to turn back or wait", "gl7/scn", "gl8/scn"],
-  ["Setting personal weather limits", "gl12/what", "gl16/pave"],
-  ["Avoiding icing and turbulence", "gl8/adv", "gl7/precip"]
+  ["When to divert or turn back", "gl8/scn", "gl12/how"],
+  ["Setting personal weather limits", "gl16/pave", "gl12/what"],
+  ["Avoiding icing and turbulence", "gl8/adv", "gl7/precip", "gl7/local"]
 ]);
 group("I.C.R2", [
   ["Limits of cockpit weather displays", "gl8/atcwx"],
-  ["Evaluating reports and forecasts", "gl8/obs", "gl8/outlook"],
-  ["Finding weather updates in flight", "gl8/pirep", "gl8/atcwx"]
+  ["Evaluating reports and forecasts", "gl8/metar", "gl8/taf", "gl8/gfa"],
+  ["Finding weather updates in flight", "gl8/sources", "gl8/pirep", "gl8/atcwx"]
 ]);
 group("I.D.K1", [["Electronic flight bags", "gl14/gps"]]);
 group("I.D.K3", [
-  ["Course, speed and climb or descent time", "gl14/calc", "gl14/plan"],
+  ["Course, speed, time and climb or descent rates", "gl14/plan", "gl14/calc", "gl5/speeds"],
   ["Arrival times and UTC", "gl14/latlong", "gl14/calc"],
-  ["Fuel planning and reserves", "rg3/fuel", "gl18/what", "gl14/calc"]
+  ["Fuel planning and reserves", "rg3/fuel", "gl14/calc", "gl18/what"]
 ]);
 group("I.F.K2", [
   ["Density altitude and aircraft performance", "gl5/da", "wx4/eff"],
-  ["How pilot technique changes performance", "gl5/runway", "fl8/short"],
-  ["Choosing a configuration", "gl5/stallchart", "gl5/tochart"],
+  ["How pilot technique changes performance", "gl5/perf", "fl8/short"],
+  ["Aircraft configuration and performance", "gl5/stallchart", "gl5/perf"],
   ["Runway and airport conditions", "gl5/runway"],
-  ["How loading affects handling", "gl5/effects"],
+  ["How loading affects handling", "gl5/shift", "gl5/effects"],
   ["Computing weight and balance", "gl5/calc", "gl5/wbgraph"]
 ]);
 group("I.G.K1", [
@@ -77,7 +77,7 @@ group("I.G.K1", [
   ["Landing gear", "gl2/airframe"],
   ["Fuel, oil and hydraulics", "gl2/fuel", "gl2/oilcool", "gl2/other"],
   ["Electrical system", "gl2/elec"],
-  ["Avionics and automation", "gl2/airframe", "gl16/auto"],
+  ["Avionics and automation", "gl14/gps", "gl2/ap", "gl16/auto"],
   ["Pressure instruments and gyros", "gl2/pitot", "gl2/gyro", "gl13/block"],
   ["Cabin heating and ventilation", "gl2/heat", "gl2/press"],
   ["Ice protection", "gl2/icing"],
@@ -90,7 +90,7 @@ group("I.H.K1", [
   ["Ear and sinus pain", "gl17/ears"],
   ["Spatial disorientation", "gl17/sd"],
   ["Motion sickness", "gl17/mot"],
-  ["Carbon monoxide", "gl2/heat", "gl17/types"],
+  ["Carbon monoxide poisoning", "gl17/mot", "gl2/heat", "gl17/types"],
   ["Stress", "gl17/stress"],
   ["Fatigue", "gl17/stress", "gl16/hf"],
   ["Food and hydration", "gl17/dehyd"],
@@ -101,20 +101,20 @@ group("I.H.K1", [
 group("II.A.K3", [
   ["What to inspect before flight", "gl1/walk"],
   ["Why each item matters", "fl1/pre", "gl1/walk"],
-  ["Signs of damage", "gl1/build", "fl1/pre"],
+  ["Spotting defects on the walkaround", "gl1/walk", "fl1/pre", "gl1/build"],
   ["Preflight responsibilities", "gl1/papers", "rg3/pre"]
 ]);
 group("II.D.K6", [
   ["Planning the taxi route", "ap1/prep", "ap3/hs"],
-  ["Ground calls with and without a tower", "fl1/taxi", "ap7/ctaf"],
+  ["Ground calls with and without a tower", "ap7/twr", "ap7/ctaf", "fl1/taxi"],
   ["Entering and crossing a runway", "gl4/incursion", "ap3/hold"],
   ["Taxi at night", "gl15/ground"],
-  ["Taxi with limited visibility", "ap1/prep"]
+  ["Taxi with limited visibility", "ap1/prep", "ap5/rwy"]
 ]);
 group("II.F.K1", [
   ["Why perform the checks?", "fl1/run", "gl1/runup"],
-  ["Recognizing an abnormal indication", "gl1/runup", "fl1/run"],
-  ["Ready for departure?", "fl1/run"]
+  ["Recognizing an abnormal indication", "gl2/ignition", "fl1/run", "gl1/runup"],
+  ["Ready for departure?", "fl1/run", "fl1/scn"]
 ]);
 const conditions = [
   ["Crosswind", "fl8/xwind", "wx1/comp"],
@@ -137,11 +137,11 @@ group("V.A.K2", [
   ["Overbanking", "fl9/risk"],
   ["Maneuvering speed and weight", "vs1/va", "fl9/forces"],
   ["Load factor and accelerated stalls", "fl9/forces", "gl3/load"],
-  ["Turn rate and turn radius", "fl9/forces", "fl2/turn"]
+  ["Turn rate and turn radius", "fl2/turn", "fl9/forces"]
 ]);
 group("VI.A.K4", [
   ["Choosing a route", "gl14/plan", "gl14/xc"],
-  ["Cruising altitudes", "gl14/plan", "rg3/alt"],
+  ["Choosing a safe cruising altitude", "gl14/xc", "gl10/rules", "rg3/alt"],
   ["Recognizable checkpoints", "gl14/plan"]
 ]);
 group("VI.A.K5", [
@@ -150,27 +150,35 @@ group("VI.A.K5", [
   ["Estimating time, speed and distance", "gl14/calc"],
   ["True airspeed and density altitude", "gl13/asi", "wx4/da"]
 ]);
-group("VIII.A.K1 VIII.B.K1 VIII.C.K1 VIII.D.K1", [
-  ["Instrument errors and limitations", "gl13/block", "gl13/gyro"],
-  ["Reading attitude", "gl13/aihi", "fl11/cp"],
-  ["How the instruments work", "gl1/insts", "gl13/gyro"],
-  ["Cross-check and control", "fl11/cp", "fl11/man"]
-]);
+// Start with the instrument the student uses to check this maneuver.
+for (const [code, instrument, related] of [
+  ["VIII.A.K1", "gl13/alt", "gl13/block"],
+  ["VIII.B.K1", "gl13/asi", "gl13/block"],
+  ["VIII.C.K1", "gl13/vsi", "gl13/block"],
+  ["VIII.D.K1", "gl13/turn", "gl13/aihi"]
+]) {
+  group(code, [
+    ["Instrument errors and limitations", instrument, related, "gl13/gyro"],
+    ["Reading attitude", "gl13/aihi", "fl11/cp"],
+    ["How the instruments work", instrument, "gl1/insts", "gl13/gyro"],
+    ["Cross-check and control", "fl11/cp", "fl11/man"]
+  ]);
+}
 group("IX.B.K2", [
-  ["Glide distance", "em1/fly", "gl9/eft"],
-  ["Best glide versus minimum sink", "fl6/emer"],
-  ["Wind and gliding range", "fl6/emer", "gl9/eft"]
+  ["Glide distance at best glide speed", "em1/fly", "fl6/emer"],
+  ["Best glide versus minimum sink", "fl6/emer", "gl3/drag"],
+  ["Wind and gliding range", "fl6/emer", "em1/fly"]
 ]);
 group("IX.C.K2", [
   ["Electrical faults", "em2/chg", "em2/elec"],
-  ["Vacuum and gyro failures", "gl13/gyro", "gl9/systems"],
+  ["Vacuum and gyro failures", "gl2/gyro", "gl13/gyro", "gl2/scn"],
   ["Pitot or static blockage", "gl13/block"],
-  ["Loss of a flight display", "gl9/systems"],
-  ["Gear and flap problems", "gl9/gear"],
-  ["Trim problems", "gl9/ctrl"]
+  ["Loss of a flight display", "gl9/systems", "gl2/gyro"],
+  ["Gear and flap problems", "gl9/gear", "gl9/ctrl"],
+  ["Trim failure", "gl9/ctrl", "gl2/ap"]
 ]);
 group("IX.D.K3", [
-  ["Survival in heat or cold", "gl9/terrain"],
-  ["Mountain terrain", "gl9/terrain"],
-  ["Overwater survival", "gl9/terrain"]
+  ["Survival in heat or cold", "gl9/terrain", "gl17/dehyd", "gl9/safety"],
+  ["Survival gear for the mountains", "gl9/terrain", "gl9/safety", "gl17/dehyd"],
+  ["Overwater survival", "gl9/terrain", "rg3/eq"]
 ]);

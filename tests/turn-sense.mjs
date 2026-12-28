@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 await diagramTest(async({open,press,fit})=>{
   for(const [route,type,states] of [
-    ["gl17/sd",".sdis",[["leans","Wings levelBanked left"],["spiral","Still turningWings level"],["coriolis","Steady bankTumbling"],["somato","Pitch steadyNose rising"],["inversion","Leveled offTipping back"],["elevator","Pitch steadyPitching up"]]],
+    ["gl17/sd",".sdis",[["leans","Wings levelBanked left"],["spiral","Still turningWings level"],["coriolis","Steady bankTumbling"],["somato","Pitch steadyNose rising"],["slow","Pitch steadyNose dropping"],["inversion","Leveled offTipping back"],["elevator","Pitch steadyPitching up"]]],
     ["gl17/sd/view/2",".turn-sense",[["straight","Straight","No turn felt"],["start","Right turn","Right turn"],["steady","Right turn","Feels straight"],["stop","Straight","Left turn"]]]
   ]){
     const diagram=await open(route,type);

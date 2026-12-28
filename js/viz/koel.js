@@ -13,6 +13,22 @@ const equipment = {
   strobe: "Strobe system", taxi: "Taxi light", main: "Primary airspeed display", comm: "Last VHF radio",
 };
 
+// A zero in §2 does not resolve an independent §6 entry. The example
+// includes an installed standby instrument. A radio discrepancy needs
+// diagnosis before assuming which functions of the integrated unit failed.
+const listChecks={
+  ai:{
+    id:"34-02-R",page:218,printed:"6-22",
+    clue:"Section 6 marks the installed standby attitude indicator 34-02-R. The R means required.",
+    reason:"The VFR zero applies only to the KOEL. Section 6 separately marks the installed instrument as required. Stop and check the airplane’s records with maintenance before considering deferral."
+  },
+  comm:{
+    id:"23-03-R",page:213,printed:"6-19",
+    clue:"Section 6 marks the first NAV/COM/GPS computer 23-03-R. The R means required.",
+    reason:"What failed? The first radio shares a required computer with navigation equipment. Resolve the fault and check the installed equipment list with maintenance before considering deferral."
+  }
+};
+
 function required(flight, item, hire) {
   const ifr = flight === "ifr" || flight === "ifrNight";
   const night = flight === "night" || flight === "ifrNight";
@@ -42,9 +58,9 @@ export function verdict(flight, item, hire = false, ice = false) {
   }
   const reason = {
     pos:"Both day columns read zero. Check the planned return time. In the lower 48, §91.209 requires position lights from sunset, even during twilight.",
-    comm:"The VFR columns read zero. With no working radio, how would you establish two-way communication for an ordinary arrival in Class D?",
+    comm:"Both VFR columns read zero. "+listChecks.comm.clue+" Check what else failed and whether your route needs two-way communication.",
     land:"The landing light note applies to operations for hire at night. Check the other requirements and consider how a failed light would affect a landing.",
-    ai:"This example lists no standby attitude requirement for VFR. Find out what failed and whether it affected other instruments.",
+    ai:"Both VFR columns read zero. "+listChecks.ai.clue+" Resolve that requirement before flight.",
     taxi:"This row has zeros in all four columns. Consider whether you could safely see obstructions or follow the taxi route without the light.",
   }[item];
   return ["More checks needed", reason];
@@ -60,6 +76,7 @@ export function equipmentCase(v) {
     name:equipment[item]+" · "+flights[flight]+(hire?" · For hire":""),
     prohibited:!!v?.ice,
     minimum:Number(required(flight,item,hire)),
+    listCheck:!v?.ice && !required(flight,item,hire) ? listChecks[item] : undefined,
   };
 }
 
@@ -119,15 +136,21 @@ export function mount(host, {equipment: link, resume=link?.selection, onProgress
     output.replaceChildren(h("strong",{},title),h("p",{},why));
     if (item==="land" && !ice.checked) output.append(h("p",{},"This example has one landing/taxi assembly on the left wing. Note 4 has a separate test for airplanes with dual LED assemblies."));
     const selection={item,flight,hire:hire.checked,ice:ice.checked};
+    const scenario=equipmentCase(selection);
+    const check=scenario.listCheck;
+    if(check)output.append(h("a",{class:"ko-entry",target:"_blank",rel:"noreferrer",
+      href:manual+"#page="+check.page,
+      "aria-label":"172SPHBUS Section 6 equipment list, page "+check.printed+" (PDF, 20 MB, opens in new tab)"},
+      "Equipment list "+check.printed+" ↗"));
     if (!initial) onProgress?.(selection);
     if (link) {
       next.hidden=stop;
-      link.case=equipmentCase(selection);
+      link.case=scenario;
       if (!initial) link.reset?.();
     }
   }
   for (const input of [choice,hire,ice]) input.onchange=()=>draw();
-  F.explain('These entries are from a 172S Nav III with a GFC 700 and a vacuum standby attitude indicator. Use the actual aircraft’s approved limitations and supplements. <span class="src">C172S POH 2 · 14 CFR 91.129, 91.205, 91.209, 91.213</span>');
+  F.explain('These entries are from a 172S Nav III with a GFC 700 and a vacuum standby attitude indicator. Use the actual aircraft’s approved limitations and supplements. <span class="src">C172S POH 2, 6 · 14 CFR 91.129, 91.205, 91.209, 91.213</span>');
   draw(true);
   return { destroy:()=>F.destroy() };
 }

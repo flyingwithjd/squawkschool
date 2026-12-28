@@ -30,7 +30,8 @@ export function nextReviewAt(ids) {
   return next;
 }
 export function review(id, { ok, conf = null, q = null, now = Date.now(), source = "quiz", mistake }) {
-  const it = { ...fresh(), ...get(id) };
+  const previous = get(id);
+  const it = { ...fresh(), ...previous };
   const early = it.n > 0 && it.due > now;
   if (q == null) q = ok ? (conf ? CONF[conf].q : 4) : (conf === "sure" ? 0 : 1);
   const e = { t: now, ok: !!ok, c: conf, s: source, q, early };
@@ -38,7 +39,13 @@ export function review(id, { ok, conf = null, q = null, now = Date.now(), source
   it.h = [...it.h, e].slice(-12);
   // A separate exam or stale tab can overlap a waiting question. Log the score,
   // but never promote it or postpone an existing review on an early success.
-  if (early && ok && q >= 5) { setItem(id, it); return it; }
+  if (early && ok && q >= 5) {
+    // Older imports infer credit from history. Read it before this exam's
+    // answer becomes their last entry, including when history is truncated.
+    it.rw = readyW(previous);
+    setItem(id, it);
+    return it;
+  }
 
   blindUpdate(id, e, mistake);
   it.rw = ok && !isBlind(id) ? READY_W[conf ?? (q === 5 ? "sure" : "unsure")] : 0;

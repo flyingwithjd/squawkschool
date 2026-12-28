@@ -1,33 +1,51 @@
-// Accident-lesson library (/accidents, /accidents/<id>): real NTSB final reports retold generically (no names, registrations
-// or airports), each with the NTSB's probable cause quoted, where the chain could have been broken (FAA-cited), and links to
-// the course pages that teach it. Lesson pages listed in a case's "at" link back here. Static page, no animation.
+// Real cases. Give the student the facts available at the decision point
+// before showing the outcome, NTSB findings and course discussion.
 import { h, esc } from "../core/util.js?v=ca0d48736e";
 import { rich, autoTerms } from "../core/rich.js?v=ca0d48736e";
 import { ACCIDENTS, ACC_AT } from "../../data/accidents.js?v=ca0d48736e";
 import { pagesOf } from "../core/flow.js?v=ca0d48736e";
 import { LESSONS } from "../../data/catalog.js?v=ca0d48736e";
 const pgName = (x) => { const [l, s] = x.split("/"), pg = pagesOf(l).find((q) => q.id === s), L = LESSONS[l]; return `${L ? L.code || l.toUpperCase() : l} · ${pg ? String(pg.title || pg.label).split(" · ")[0] : s}`; };
-const meta = (a) => `${a.year} · ${esc(a.state)} · ${esc(a.type)} · ${esc(a.hurt)}`;
-const NOTE = `These are real accidents, taken from the NTSB's final reports and retold without names, registration numbers or airports. Each one is here so the rest of us can learn from it. Read them with respect for the people involved and their families.`;
+const meta = (a) => `${a.year} · ${esc(a.state)} · ${esc(a.type)}`;
+const list = (items) => items.map((t) => `<li>${rich(t)}</li>`).join("");
+const NOTE = "These accounts come from NTSB final reports. We omit names, registration numbers and airports out of respect for those involved and their families.";
 export function accidents(host, id) {
   const p = h("div", { class: "page" }); host.append(p); window.scrollTo(0, 0);
   const i = ACCIDENTS.findIndex((a) => a.id === id);
   if (id && i < 0) { p.innerHTML = `<h2>Case not found.</h2><p><a href="/accidents">All cases →</a></p>`; return; }
   if (!id) {
-    p.innerHTML = `<section class="hero"><span class="label">Learn from real accidents · NTSB</span><h1>How good flights go wrong</h1><p>${NOTE}</p></section>
+    p.innerHTML = `<section class="hero"><span class="label">Learn from real accidents · NTSB</span><h1>How good flights go wrong</h1><p>Each case pauses at a decision. Say what you would do and why, then compare your reasoning with the report and the lesson.</p></section>
     <div class="acc-list mt">${ACCIDENTS.map((a) => `<a class="acc-row" href="/accidents/${a.id}"><span class="label">${esc(a.pattern)}</span><span class="acc-t">${esc(a.title)}</span><span class="dim acc-m">${meta(a)}</span></a>`).join("")}</div>
-    <p class="src mt2" style="white-space:normal">Source for every case: the NTSB final report named on its page (data.ntsb.gov, CAROL). Probable causes are quoted word for word; the rest is paraphrased. Lessons cite the PHAK (FAA-H-8083-25C), AFH (FAA-H-8083-3C), AIM, AWH and 14 CFR.</p>`;
+    <p class="dim mt2">${NOTE} Each case quotes the NTSB’s probable cause and links to the original report.</p>`;
     autoTerms(p); return; }
   const a = ACCIDENTS[i], prev = ACCIDENTS[i - 1], next = ACCIDENTS[i + 1];
   p.innerHTML = `<section class="hero"><span class="label">${esc(a.pattern)} · NTSB ${esc(a.ntsb)}</span><h1>${esc(a.title)}</h1><p class="dim">${meta(a)}</p></section>
-  <h3 class="mt2">What happened</h3><ol class="acc-chain prose">${a.story.map((t) => `<li>${rich(t)}</li>`).join("")}</ol>
-  <div class="acc-cause"><span class="label">NTSB probable cause</span><p>“${esc(a.cause)}”</p></div>
-  <h3 class="mt2">Where the chain could break</h3><ul class="prose acc-breaks">${a.breaks.map((t) => `<li>${rich(t)}</li>`).join("")}</ul>
-  <div class="figlinks mt2"><span class="label">Study it in the course</span>${a.at.map((x) => `<a class="figlink" href="/lesson/${x}"><span>${esc(pgName(x))}</span><span class="dim">Open →</span></a>`).join("")}</div>
-  <p class="src mt2" style="white-space:normal">${esc(a.src)}. <a href="${esc(a.url)}" target="_blank" rel="noopener">Read the NTSB final report (PDF) →</a></p>
-  <p class="dim" style="font-size:15px">${NOTE}</p>
-  <div class="btns mt2">${prev ? `<a class="btn ghost" href="/accidents/${prev.id}">← Previous case</a>` : ""}<a class="btn ghost" href="/accidents">All cases</a>${next ? `<a class="btn pri" href="/accidents/${next.id}">Next case →</a>` : ""}</div>`;
+  <ol class="acc-chain prose">${list(a.story.slice(0, 2))}</ol>
+  <div class="note prose" style="font-size:inherit"><span class="label">Pause and decide</span><div>${rich(a.ask)}</div></div>
+  <details class="lab-practice prose">
+    <summary>What happened next</summary>
+    <div style="padding:1em">
+      <ol start="3" class="acc-chain">${list(a.story.slice(2))}</ol>
+      <p class="dim">${esc(a.hurt)}</p>
+      <div class="acc-cause"><span class="label">NTSB probable cause</span><p>“${esc(a.cause)}”</p></div>
+      <h3 class="mt2">Where the chain could break</h3><ul class="acc-breaks">${list(a.breaks)}</ul>
+      <div class="note"><span class="label">Try a related illustration</span><p style="margin:0.4em 0">${esc(a.practice[1])}</p><a data-case-practice href="/lesson/${esc(a.practice[0])}">Open the exercise →</a></div>
+      <div class="figlinks mt2"><span class="label">Study it in the course</span>${a.at.map((x) => `<a class="figlink" href="/lesson/${x}"><span>${esc(pgName(x))}</span><span class="dim">Open →</span></a>`).join("")}</div>
+      <div class="src mt2">${esc(a.src)}</div>
+      <p><a href="${esc(a.url)}" target="_blank" rel="noopener">Read the NTSB final report (PDF) →</a></p>
+      <div class="dim acc-m">If the PDF won’t open, search <a href="https://my.ntsb.gov/aviation" target="_blank" rel="noopener">NTSB CAROL</a> for ${esc(a.ntsb)}.</div>
+    </div>
+  </details>
+  <div class="btns mt2">${prev ? `<a class="btn ghost" href="/accidents/${prev.id}">← Previous case</a>` : ""}<a class="btn ghost" href="/accidents">All cases</a>${next ? `<a class="btn ghost" href="/accidents/${next.id}">Next case →</a>` : ""}</div>
+  <p class="dim acc-m mt2">${NOTE}</p>`;
   autoTerms(p);
+  // A tap near the bottom of a phone can otherwise reveal the whole
+  // explanation below the visible area. Leave Back restoration alone.
+  const reveal = p.querySelector("details");
+  reveal.querySelector("summary").addEventListener("click", () => {
+    if (reveal.open || reveal.getBoundingClientRect().top < innerHeight * .45) return;
+    requestAnimationFrame(() => { if (reveal.open && reveal.isConnected) reveal.scrollIntoView({block:"start"}); });
+  });
 }
 // Lesson pages: a link to each real accident that teaches this page (null when there's none).
 export function accLinks(lesson, sec) { const cs = ACC_AT[`${lesson}/${sec}`]; if (!cs) return null;

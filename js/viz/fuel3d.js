@@ -23,10 +23,11 @@ const NODES = [
 const P = { sel: [0.4, 3.25, 0], res: [0.4, 2.8, 0], aux: [1.6, 2.95, 0.25], shut: [2.8, 3.05, 0.25], str: [3.85, 3.25, -0.3], edp: [4.3, 3.95, 0.35], fcu: [5.0, 3.2, 0], dist: [5.2, 4.75, 0] };
 const NOZ = [[4.55, 4.35, -1.05], [5.55, 4.35, -1.05], [4.55, 4.35, 1.05], [5.55, 4.35, 1.05]];
 const TK = (s) => ({ x: 0.2, y: 6.72, z: s * 5.15 });
-export function mount(host) {
+export function mount(host, {initial} = {}) {
   const F = frame(host, { cls:"fuel3d capin", corners:{tl:"Fuel · 172S",tr:"POH 7"} });
   const OV = {tg:[-2.4,4.5,0], az:-33, el:25, d:32, fov:22, fitAll:true};
-  const S = planeStage(F.stage, { view: OV, maxFps: 30 }), THREE = S.THREE, G = S.cueGroup;
+  let step = NODES.findIndex(([key]) => key === initial?.part);
+  const S = planeStage(F.stage, { view: NODES[step]?.[3] ?? OV, maxFps: 30 }), THREE = S.THREE, G = S.cueGroup;
   const topY = reserveTitle(F, S);
   S.highlight([]); S.setInkOpacity(0.4);
   const xm = (c, op = 0.9) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthTest: false, depthWrite: false });
@@ -51,9 +52,10 @@ export function mount(host) {
     main: line([P.sel, P.res, [1.0, 2.85, 0.2], P.aux, P.shut, [3.4, 3.1, 0], P.str, [4.1, 3.6, 0.3], P.edp, [4.7, 3.5, 0.2], P.fcu, [5.4, 3.9, 0.2], P.dist]) };
   const spider = NOZ.map((p) => line([P.dist, [(P.dist[0] + p[0]) / 2, 4.7, p[2] * 0.6], p]));
   const TG = tags3d(F.stage), tPart = TG.add("", {}), tL = TG.add("Left tank", { dx: -30, dy: -40 }), tR = TG.add("Right tank", { dx: 30, dy: -40 });
-  let sel = "BOTH", shut = false, step = -1, last=performance.now(), ph=0;
+  let sel = ["LEFT","RIGHT"].includes(initial?.sel) ? initial.sel : "BOTH";
+  let shut = initial?.shut === true, last=performance.now(), ph=0;
   chips(row(F.ctrl, "Selector"), [["LEFT", "Left"], ["BOTH", "Both"], ["RIGHT", "Right"]], sel, v=>{sel=v; upd();}, { label: "Fuel selector" });
-    chips(row(F.ctrl, "Shutoff"), [["open", "Open"], ["closed", "Closed"]], "open", (v) => { shut = v === "closed"; upd(); }, { label: "Shutoff valve" });
+  chips(row(F.ctrl, "Shutoff"), [["open", "Open"], ["closed", "Closed"]], shut ? "closed" : "open", (v) => { shut = v === "closed"; upd(); }, { label: "Shutoff valve" });
   const prev=h("button",{type:"button",class:"chip","aria-label":"Previous part"},"‹");
   const next=h("button",{type:"button",class:"btn pri fu-next"},"Follow the fuel ›");
   const lab=h("span",{class:"fu-step"});

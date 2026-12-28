@@ -322,14 +322,14 @@ export async function mount(host,opts={}){
         }
         const bad=!!state.samples[key];
         if((b.dataset.answer==="1")!==bad){
-          error=bad ? task.reason+" Identify the finding to flag it." : "Look again. "+task.good+" Compare it with the expected result above.";
+          error=bad ? task.reason+" Identify the finding to flag it." : "Compare what you see with the expected result above. Try again.";
         }else state.mark(bad?"issue":"done");
         break;
       }
       case "set":
         mapOnly=false;
         answer=task.positions[+b.dataset.index];
-        if(answer!==task.target)error="You selected "+answer+". "+line.how;
+        if(answer!==task.target)error="You chose “"+answer+"”. Try again.";
         else state.mark("done");
         break;
       case "fresh":

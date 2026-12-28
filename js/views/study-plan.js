@@ -121,7 +121,7 @@ export function studyPlan() {
   const box = h("section",{class:"training-plan","aria-label":"My plan"});
   const records = h("div",{class:"plan-records"});
   const add = h("button",{class:"btn",type:"button","aria-haspopup":"dialog"},"+ Add entry");
-  const heading = h("div",{class:"book-heading"},h("h3",{},"My plan"),add);
+  const heading = h("div",{class:"book-heading"},h("h2",{class:"note-heading"},"My plan"),add);
   box.append(heading,records);
   let undo;
   function draw() {

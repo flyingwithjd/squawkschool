@@ -134,7 +134,7 @@ function cloudExample(broken){
   };
 }
 
-export function mount(host,{draft={},teaching=false}={}){
+export function mount(host,{draft={},teaching=false,initial}={}){
   const F=frame(host,{cls:"metar wxg ctrl-top"});
   F.root.insertBefore(F.ctrl,F.stage);
   let {mode="metar",deck=[],current,choice=null,right=0,total=0}=draft;
@@ -228,6 +228,15 @@ export function mount(host,{draft={},teaching=false}={}){
     out.replaceChildren(h("strong",{},(choice===category?"Correct":"Not quite")+" · "+names[category]),
       categoryTable(result),
       h("p",{},timing+cue+explain));
+  }
+  // Match a practice report by its sky groups so reordering the deck
+  // won't change the example. Leave the rest available for the next deal.
+  if(!current && !deck.length && initial?.sky){
+    const first=conditions.findIndex(c=>c[2]===initial.sky);
+    if(first>=0){
+      current=practiceReport(mode,first);
+      deck=shuffle(conditions.map((_,i)=>i).filter(i=>i!==first));
+    }
   }
   if(teaching && !current && mode==="metar") current=cloudExample(false);
   if(current) draw(); else deal();

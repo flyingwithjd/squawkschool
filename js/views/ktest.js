@@ -105,14 +105,15 @@ export function studyRecs(queue, got) {
     const pg = sid && pages.find((x) => x.id === sid);
     return { lid: r.lid, n: r.n, href: sid ? `/lesson/${r.lid}/${sid}` : `/lesson/${r.lid}`, title: `${L.code || r.lid} · ${L.title || ""}`.replace(/ · $/, ""), page: pg ? (pg.title || pg.label) : "" };
   });
-  return { recs, known: known.length, miss: missed.length };
+  return { recs, known: known.length, miss: missed.length, unread:missed.some(id => QUESTIONS[id] && !isReached(id,R)) };
 }
 export function recsHtml(s) {
-  const known = s.known ? `<p class="dim" style="font-size:16px">You correctly answered ${s.known} question${s.known === 1 ? "" : "s"} from lessons you haven't studied yet.</p>` : "";
-  if (!s.recs.length) return `<section class="mt2 kt-recs" id="kt-recs"><span class="label">Recommended study</span><p>Nothing stood out to restudy. Keep going with the course when you're ready.</p>${known}</section>`;
+  const known = s.known ? `<p class="dim" style="font-size:16px">You correctly answered ${s.known} question${s.known === 1 ? "" : "s"} from pages you haven’t finished yet.</p>` : "";
+  // Even a single correct guess can be the only answer submitted.
+  if (!s.recs.length) return known;
   const first = s.recs[0];
   return `<section class="mt2 kt-recs" id="kt-recs"><span class="label">Recommended study</span>
-  <p>These are the lessons where you missed the most. Start with the first one.</p>${known}
+  <p>${s.unread ? 'Some misses come from pages you haven’t finished. Choose <strong>Finish page</strong> after reading to bring those questions into review. <a href="/blindspots">See all missed pages →</a>' : "Start with the lesson where you missed the most."}</p>${known}
   <div class="btns mt"><a class="btn pri arrow" id="kt-start" href="${first.href}">Start with this</a></div>
   <div class="kt-rec-list mt">${s.recs.map((r, i) => `<a class="kt-rec" href="${esc(r.href)}"><span class="n">${i + 1}</span><span><div class="t">${esc(r.title)}</div><div class="s">${r.n} missed${r.page ? ` · ${esc(r.page)}` : ""}</div></span></a>`).join("")}</div></section>`;
 }

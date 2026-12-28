@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { investigations, subjects, abilities, lookup } from "../data/investigations.js";
 import { ACTIVITIES } from "../data/activities.js";
+import { ACCIDENTS, ACC_AT } from "../data/accidents.js";
 import { LESSONS } from "../data/index.js";
 import { mergeSections } from "../js/views/merge-sections.js";
 import { PAGE_ORDER } from "../data/order.js";
@@ -14,6 +15,44 @@ const { S, importJSON, exportJSON, reset }=await import("../js/core/"+storePath)
 const { history, assess, ready, nextCase, recordCheck }=await import("../js/core/transfer.js");
 const { loadModel }=await import("../js/viz/experiment.js");
 const { rayHeight }=await import("../js/viz/models-weather.js");
+
+// Each report pauses after the two opening facts. Its exercise must
+// select the right lesson pane even if the reader visited another one.
+for(const field of ["id","ntsb","url"])assert.equal(new Set(ACCIDENTS.map(a=>a[field])).size,ACCIDENTS.length);
+for(const a of ACCIDENTS){
+  assert.ok(a.story.length>2 && a.ask.endsWith("?") && a.cause && a.breaks.length, a.id);
+  assert.equal(new URL(a.url).hostname,"data.ntsb.gov");
+  assert.ok(a.src.includes(a.ntsb),a.id);
+  const [page,pane]=a.practice[0].split("/view/");
+  assert.ok(a.at.includes(page) && a.practice[1].endsWith("?"),a.id);
+  for(const key of a.at){
+    assert.ok(ACTIVITIES[key] && ACC_AT[key].includes(a),key);
+  }
+  if(ACTIVITIES[page].length>1)assert.ok(pane,page);
+  assert.ok(ACTIVITIES[page][(pane||1)-1],page);
+}
+
+// Keep learners reading the posted times and the entry itself.
+const closure=await loadModel("closure"), logbook=await loadModel("logbook");
+assert.match(closure.check(0).answer,/before/);
+assert.match(closure.check(1).answer,/after/);
+assert.match(closure.check(2).answer,/during/);
+for(let k=0;k<3;k++){
+  assert.doesNotMatch(logbook.check(k).art,/>(SIGNATURE|DATE|CERTIFICATE|—)</);
+  assert.doesNotMatch(logbook.check(k).desc,/blank|missing/i);
+}
+
+// Neither the smallest nor the middle number should be a shortcut.
+for(const id of ["available","directive","escape"]){
+  const model=await loadModel(id);
+  const value=s=>parseFloat(s.replaceAll(",",""))*(s.includes("overdue")?-1:1);
+  const ranks=new Set();
+  for(let n=0;n<120;n++){
+    const {answer,wrong}=model.check(n);
+    ranks.add(wrong.filter(([opt])=>value(opt)<value(answer)).length);
+  }
+  assert.equal(ranks.size,3,id+" needs plausible answers on both sides");
+}
 
 // Nav III CRG Fig 6-23 places white armed GPS to the left of
 // green active HDG. Heading, bug and desired track are distinct.

@@ -20,16 +20,16 @@ function face(){
       line(0,-58,0,-39,ink,1.2,"3 2"),113,113)+
     box(228,10,126,205,shadow,edge,8)+line(237,111,345,111,edge);
 }
-export function mount(host){
+export function mount(host,{initial}={}){
   const F=frame(host,{cls:"wx-view zulu-dial capin",heading:true,corners:{tl:"Local to UTC",tr:"24-hour clock"}});
   F.stage.style.aspectRatio="360 / 227";
   const svg=s("svg",{class:"full",viewBox:"0 0 360 227",role:"img"},F.stage);
   svg.innerHTML=face();
   const dyn=s("g",{},svg);
-  let zone=0,dst=true;
+  let zone=initial?.zone??0,dst=initial?.dst??true;
   chips(F.ctrl,zones.map(([k],i)=>[String(i),k]),String(zone),v=>{zone=Number(v);draw();},{label:"U.S. time zone"});
-  chips(F.ctrl,[["s","Standard"],["d","Daylight saving"]],"d",v=>{dst=v==="d";draw();},{label:"Local time in effect"});
-  const clock=slider(F.ctrl,{label:"Friday local",min:0,max:1425,step:15,value:1290,fmt:time,oninput:draw});
+  chips(F.ctrl,[["s","Standard"],["d","Daylight saving"]],dst?"d":"s",v=>{dst=v==="d";draw();},{label:"Local time in effect"});
+  const clock=slider(F.ctrl,{label:"Friday local",min:0,max:1425,step:15,value:initial?.local??1290,fmt:time,oninput:draw});
   function draw(){
     const m=clock.value;
     const {name,key,offset,day,minute,utc}=utcReading(zone,dst,m);

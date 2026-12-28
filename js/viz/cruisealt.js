@@ -16,17 +16,19 @@ export function leg(course,msl) {
   return {heading,agl,odd,applies,matches};
 }
 
-export function mount(host) {
+export function mount(host,{initial}={}) {
   const F=frame(host,{cls:"cruise-alt route-lesson",heading:true,
     corners:{tl:"Cruise altitude", tr:"VFR"}});
   const chart=s("svg",{class:"full",role:"img"},F.stage);
-  const angle=slider(F.ctrl,{label:"Course",min:0,max:359,value:182,fmt:degrees,oninput:update});
+  const course=initial?.course;
+  const angle=slider(F.ctrl,{label:"Course",min:0,max:359,value:Number.isInteger(course)&&course>=0&&course<360?course:182,fmt:degrees,oninput:update});
   function nudge(dir){
     return h("button",{type:"button",class:"chip","aria-label":dir===1?"Add one degree":"Subtract one degree",
       onclick:()=>angle.set((angle.value+dir+360)%360)},dir===1?"+1°":"−1°");
   }
   F.ctrl.append(h("div",{class:"nudge"},nudge(-1),nudge(1)));
-  const alt=chips(F.ctrl,[["4500","4,500"],["5500","5,500"],["6500","6,500"]],"5500",update,{label:"Altitude in feet MSL"});
+  const msl=[4500,5500,6500].includes(initial?.msl)?initial.msl:5500;
+  const alt=chips(F.ctrl,[["4500","4,500"],["5500","5,500"],["6500","6,500"]],String(msl),update,{label:"Altitude in feet MSL"});
   alt.el.before(h("span",{class:"label"},"FT MSL"));
   const title=h("h3"), explanation=h("p");
   F.explainEl.append(h("div",{"aria-live":"polite","aria-atomic":"true"},title,explanation),

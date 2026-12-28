@@ -68,7 +68,7 @@ const first = await cur(); ok(first.id === miss, `the wrap-up starts with the mi
 const reached = new Set((await st()).lessons[L].read.map((x) => `${L}/${x}`));
 asked = await runSession({ conf: 1 }); ok(asked.length === P3.wrap, `wrap-up asks the rest of the pass (${asked.length} of ${P3.wrap})`); ok(asked.every((c) => reached.has(c.page)), "wrap-up asks only pages opened");
 await shot("learnB-wrapup"); s = await st();
-ok(!s.lessons[L].fin && /correct and certain/.test(await pg.locator(".kc-end").textContent()), "partial wrap-up shows knowledge and leaves the lesson in progress");
+ok(!s.lessons[L].fin && /Readiness · \d+ of \d+/.test(await pg.locator(".kc-end").textContent()), "partial wrap-up shows knowledge and leaves the lesson in progress");
 await pg.getByRole("button", { name: "Continue reading" }).click();
 await pg.waitForURL("**/lesson/gl3/7/"); ok(/gl3\/7\/$/.test(pg.url()), "partial wrap-up resumes at the first unread page");
 for (let i = 7; i < pages.length; i++) {

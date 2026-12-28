@@ -27,9 +27,9 @@ function figure(key){
     many(6,i=>line(x(i*24),240,x(i*24),246,steel,1)+label(x(i*24),262,i,ink,"middle",14))+
     label(180,283,"Days after last dose",dim,"middle",14);
 }
-export function mount(host){
+export function mount(host,{initial={}}={}){
   const {F,draw}=weatherWindow(host,"med-otc","Cold remedies",292,"FAA OTC guide");
-  const product=chips(F.ctrl,Object.entries(cases).map(([k,[name]])=>[k,name]),"label",render,{label:"Example package"});
+  const product=chips(F.ctrl,Object.entries(cases).map(([k,[name]])=>[k,name]),initial.product??"label",render,{label:"Example package"});
   function render(){
     const k=product.value,[,drug,,title,why]=cases[k];
     const bars=k==="label"?"Check each ingredient before inferring a wait.":"Five intervals give 30 hours. FAA minimums are 60 hours for diphenhydramine and five days for chlorpheniramine.";

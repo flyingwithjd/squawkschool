@@ -1,5 +1,6 @@
 // Shared drawing vocabulary for ground school and the flight exhibits.
 // The Skyhawk drawings share proportions and wheel locations with the checklists.
+import { yokeMark } from "./yoke.js?v=ca0d48736e";
 import { dim,ink,blue,gold,bg,muted,line,path,dot,group,box,rad,label,many,poly } from "./plot.js?v=ca0d48736e";
 const profile = new URL("../../assets/skyhawk-profile.svg",import.meta.url).href;
 const small = new URL("../../assets/skyhawk-small.png",import.meta.url).href;
@@ -68,9 +69,12 @@ export function yoke(x,y,tilt=0,z=1,outline=metal,handle="#182c42") {
     path("M-42 -35L-45 -13Q-46 -6 -37 -3L-12 4M-46 -10L-50 -10M-37 -3L-40 1M-42 -35L-33 -34",steel,1)+
     many(4,i=>line(-34,-27+i*3,-38,-28+i*3,edge,1.4))+
     path("M-33 -32L-29 -30 -30 -24 -33 -25Z",gold,1.2,"#805625");
-  return group(grip+flip(grip)+path("M-15 -10L15 -10 13 11 0 17 -13 11Z",outline,1.5,"#0a1727")+
-      path("M-12 -7H12M-10 10L0 14 10 10",steel,1)+
-      path("M-8 4L-2 1 0 -2 2 1 8 4 1 3 0 6 -1 3Z",gold,1,gold),x,y,tilt,z);
+  // On small cockpit diagrams trade the inner trim for more of the mark.
+  const badge=z<.5
+    ? path("M-19 -10H19L16 10 0 17 -16 10Z",outline,1.8,"#0a1727")+yokeMark(0,1.5,30)
+    : path("M-15 -10L15 -10 13 11 0 17 -13 11Z",outline,1.5,"#0a1727")+
+      path("M-12 -7H12M-10 10L0 14 10 10",steel,1)+yokeMark(0,1.5,22);
+  return group(grip+flip(grip)+badge,x,y,tilt,z);
 }
 // Project the same main tire used in the drawing onto an exercise's
 // ground line. Lift the target a few units to point at the tread instead.

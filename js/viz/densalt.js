@@ -7,6 +7,24 @@ export function compute(elev,alt,tc){
   const pa=elev+(29.92-alt)*1000;
   return {pa,isa:standardC(pa),...dryAir(pa,tc)};
 }
+// Use the lesson's quick, whole-degree estimate for comparison only.
+// Keep the curve, bars and pressure/temperature readouts on the ISA model.
+function shortcut(parent, open) {
+  const why=h("p"), math=h("p",{class:"da-math"}), compare=h("p");
+  const panel=h("details",{class:"da-shortcut"},
+    h("summary",{},"Try the 120 ft shortcut"),why,math,compare);
+  panel.open=open;
+  parent.prepend(panel);
+  return (pa,t,da)=>{
+    const p=Math.round(pa), target=Math.round(15-2*p/1000), diff=t-target;
+    const temp=p?`Estimate standard temperature at 2 °C per thousand feet. 15 ${p<0?"+":"−"} 2 × ${Math.abs(p)/1000} ≈ ${target} °C.`:"Start at 15 °C for sea level.";
+    why.textContent=temp+(diff?` Today it’s about ${Math.abs(diff)} °C ${diff>0?"warmer":"colder"}.`:" No correction for temperature in this estimate.");
+    const rounded=Math.round((p+120*diff)/100)*100;
+    const step=diff?`${p.toLocaleString("en-US")} ${diff<0?"−":"+"} ${Math.abs(diff)} × 120`:"Quick estimate";
+    math.textContent=step+" ≈ "+feet(rounded || 0);
+    compare.textContent=`The dry-air model gives ${feet(Math.round(da/10)*10)}. The shortcut rounds standard temperature and treats every degree as 120 ft.`;
+  };
+}
 // One fixed scale covers the full slider envelope, including cold days
 // when pressure altitude or density altitude can fall below sea level.
 const feet = v => Math.round(v).toLocaleString("en-US") + " ft";
@@ -86,9 +104,11 @@ export function mount(host,opts={}) {
     F.stage.append(note);
   }
   F.root.querySelector(".caption").setAttribute("aria-live","polite");
-  F.explain('This dry-air estimate uses the 1,000 ft per inch shortcut. Higher density altitude means thinner air, a longer takeoff roll and a slower climb. The 172S takeoff chart uses <strong>pressure altitude</strong> and <strong>temperature</strong>, so it already accounts for heat. <span class="src">PHAK 4, 11</span>');
+  F.explain('We estimate pressure altitude using 1,000 ft per inch of pressure change. For takeoff distance, enter <strong>pressure altitude</strong> and <strong>temperature</strong> in the 172S chart. It already accounts for heat. <span class="src">PHAK 4, 11 · IFH 4</span>');
+  const compare=shortcut(F.explainEl,!!opts.shortcut);
   function upd(){
     const {pa,da,isa:standard,sigma}=compute(st.elev,st.alt,st.t);
+    compare(pa,st.t,da);
     if(plot){
       const show=st.view==="chart", diff=Math.round(pa-st.elev);
       F.stage.classList.toggle("reading-chart",show);

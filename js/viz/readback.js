@@ -1,8 +1,8 @@
 // A single taxi clearance followed through the holding positions, one
 // transmission at a time. Clicking a wrong answer never moves the airplane.
-import {revealInPlace} from "./reveal-in-place.js?v=ca0d48736e";
+import {practiceCalls} from "./radio-choice.js?v=ca0d48736e";
 import {frame,svg,loop} from "./base.js?v=ca0d48736e";
-import {h,shuffle,s,reduced} from "../core/util.js?v=ca0d48736e";
+import {h,s,reduced} from "../core/util.js?v=ca0d48736e";
 import {lessonVoice} from "./lesson-voice.js?v=ca0d48736e";
 import {paintNumber} from "./number-paint.js?v=ca0d48736e";
 import {box,line,path,label,group,dot,plane,many,ink,bg,gold,dim,grid} from "./plot.js?v=ca0d48736e";
@@ -25,7 +25,7 @@ export const calls=[
     ask:"What changes for you?",
     choices:["Keep holding on Bravo","Cross 18 on Bravo","Turn onto 18 to reach Alpha"],
     why:"That call was for 813FW at Alpha. You’re 831FW at Bravo. Keep using the full callsign and ask Ground to verify if there’s any doubt.",
-    reply:null
+    reply:null,silence:"Leave the frequency clear for 813FW."
   },
   {
     station:ground,at:1,end:2,
@@ -94,15 +94,8 @@ export function mount(host,{draft={}}={}){
   const location=h("div",{class:"viz-key tx-position"});
   F.stage.after(location);
   const state=draft.clearance??={index:0};
-  const number=h("span",{class:"label"});
-  const speech=h("p",{class:"tx-script"});
-  const title=h("b",{class:"tx-ask"});
-  const choices=h("div",{class:"tx-choices",role:"group"});
-  const read=h("p",{class:"tx-answer",role:"status"});
-  const next=h("button",{class:"btn tx-next",type:"button"});
   const current=()=>calls[state.index];
   const playback=lessonVoice(()=>current().line,"Hear ATC",()=>current().station);
-  F.ctrl.append(number,speech,playback.el,title,choices,read,next);
   let advance=null;
   const motion=loop(F,(time)=>advance?.(time)??false);
   // Move only after a response. The line and the aircraft always use the
@@ -125,13 +118,10 @@ export function mount(host,{draft={}}={}){
     advance(start);
     motion.start();
   }
-  function paint(fresh=false){
+  function draw(call,i,done,fresh){
     motion.stop();
     advance=null;
-    const call=current(),done=state.pick!=null;
-    const i=state.index;
     const [x,y,angle,name]=stops[state.pick===0?call.end:call.at];
-    number.textContent=(i+1)+" / "+calls.length+(call.station===tower?" · Tower":" · Ground");
     map.setAttribute("aria-label",`North up. ${name}. Bravo runs east from the ramp across Runway 18, then turns south to 27. Alpha crosses 18 south of Runway 27.`);
     map.dataset.position=name;
     const correct=state.pick===0, cross=i===1&&done;
@@ -157,47 +147,7 @@ export function mount(host,{draft={}}={}){
     }
     if(animate&&correct&&route[i])move(ours,ownTrack,call.end===4);
     location.replaceChildren(h("b",{},name),h("span",{},"Runway 27"));
-    speech.textContent="“"+call.line+"”";
-    title.textContent=call.ask;
-    choices.setAttribute("aria-label",call.ask);
-    state.order??=shuffle([0,1,2]);
-    choices.replaceChildren(...state.order.map(id=>{
-      const b=h("button",{type:"button",class:"chip","data-id":id},call.choices[id]);
-      b.onclick=()=>{
-        if(state.pick!=null)return;
-        playback.stop();
-        state.pick=id;
-        paint(true);
-        revealInPlace(read,{focus:next});
-      };
-      if(done){
-        b.disabled=true;
-        if(id===state.pick||!id){
-          b.classList.add(id?"missed":"right");
-          b.prepend(id?"× ":"✓ ");
-        }
-      }
-      return b;
-    }));
-    read.hidden=!done;
-    read.replaceChildren();
-    next.hidden=!done;
-    if(done){
-      read.append(h("b",{},state.pick===0?"Correct. ":"Check the limit. "),call.why);
-      if(call.reply)read.append(h("span",{},h("b",{},"Your readback"),"“"+call.reply+"”"));
-      else read.append(h("span",{},h("b",{},"No readback"),"Leave the frequency clear for 813FW."));
-    }
-    next.textContent=i===calls.length-1?"Try again":"Next call →";
   }
-  next.onclick=()=>{
-    playback.stop();
-    state.index=(state.index+1)%calls.length;
-    state.order=state.pick=null;
-    paint();
-    playback.button.focus({preventScroll:true});
-    revealInPlace(F.root,{focus:null,preview:true});
-  };
-  F.on(()=>playback.destroy());
-  paint();
-  return {destroy:()=>F.destroy()};
+  return practiceCalls(F,{calls,state,playback,draw,missed:"Check the limit.",
+    station:call=>call.station===tower?"Tower":"Ground"});
 }

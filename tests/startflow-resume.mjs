@@ -47,6 +47,8 @@ await diagramTest(async ({ p, open, press }) => {
   await backFromTools();
   for (const name of ["g","warm"]) assert.equal(await chip(name).getAttribute("aria-pressed"), "true");
   assert.equal(await card.locator(".label").textContent(), step);
+  assert.ok(await trainer.locator('.sf-ramp[data-ramp="visitor"]').isVisible(),"a saved position cannot clear the ramp");
+  for(const action of ["hold","nose","tail","call"])await press(trainer.locator('.sf-ramp [data-action="'+action+'"]'));
   assert.equal(await trainer.locator(".sf-c.on").getAttribute("data-id"), "key");
   await press(chip("practice"));
   const checkThrottle = async value => {

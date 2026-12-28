@@ -2,7 +2,7 @@
 // away, and show the same 172S controls used in the inspection and emergencies.
 import {box,path,line,group,many,label,dot,arrow,grid,ink,dim,gold,bg,blue} from "./plot.js?v=ca0d48736e";
 import {metal,edge,steel,shadow,onRamp,hangar,ridges,flip} from "./drafting.js?v=ca0d48736e";
-import {cabinAccess,controlLock,restraints,fuelSelector,fuelShutoff} from "./cockpit-details.js?v=ca0d48736e";
+import {cabinAccess,controlLock,restraints,fuelSelector,fuelShutoff,toeBrakes} from "./cockpit-details.js?v=ca0d48736e";
 import {profile} from "./pilot-profile.js?v=ca0d48736e";
 
 function walkaround(){
@@ -58,6 +58,7 @@ const drawings={
   door:["Door","The forward cabin door and its latch on the pilot’s side.",()=>cabinAccess("door")],
   windows:["Window","The opening section of the pilot’s door window.",()=>cabinAccess("windows")],
   prop:["Prop area","Check the propeller arc and the area behind the airplane.",propeller],
+  pedals:["Toe brakes","Use the tops of the rudder pedals for wheel braking. Leave the parking brake released.",()=>toeBrakes(true)],
   lock:["Control lock","The rod passes through the pilot’s shaft and collar. Its flag covers the ignition switch.",()=>controlLock(true)],
   fsel:["Selector","",s=>fuelSelector(s.tank)],
   fsh:["Shutoff","",s=>fuelShutoff(!s.fuelOn)]

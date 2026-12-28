@@ -52,7 +52,7 @@ export const VS = {
   vg: { label: "Best glide", sub: "G", name: "Best glide (maximum glide)", v: 68, where: "Not on the dial",
     means: "With the engine out, the speed that carries you the farthest for the altitude you have.",
     why: "For the same height, flying faster or slower reduces range in still air. Follow the emergency checklist for the phase of flight.",
-    vary: "The POH glide chart assumes 2,550 lb, flaps up, propeller windmilling and zero wind. V<sub>G</sub> is common shorthand; 14 CFR 1.2 does not list it.", src: "C172S POH Sec 3, Fig 3-1 · AFH Ch 3" },
+    vary: "This example uses 2,550 lb. The chart specifies flaps up, a windmilling propeller and zero wind. Pilots often call best glide V<sub>G</sub>.", src: "C172S POH Sec 3, Fig 3-1 · AFH Ch 3" },
   va: { sub: "A", name: "Design maneuvering speed", where: "Not on the dial", variants: { label: "Weight", def: "2550", opts: [["2550", "2,550 lb", 105], ["2200", "2,200 lb", 98], ["1900", "1,900 lb", 90]] },
     means: "A design speed based on a single full control movement in one axis. Use smooth inputs at all speeds.",
     why: "In a single pull-up a lighter airplane reaches the same load factor with less lift. Its design maneuvering speed goes down.",
@@ -100,7 +100,8 @@ export function mount(host, opts = {}) {
   grp("On the dial", ON); grp("Not on the dial", OFF);
   const card = h("div", { class: "vs-card", "aria-live": "polite" }); panel.append(card);
   const draft = opts.draft || {};
-  let cur_k = null; const varSel = draft.variants || {};
+  let cur_k = null;
+  const varSel = draft.variants || (opts.initial?.flaps==="10" ? {vfe:"10"} : {});
   // Keep the pointer on the pilot's indicated speed when comparing two
   // flap settings or weights. Only the gold reference moves with the setting.
   const compare=h("div",{class:"vs-compare"});

@@ -46,6 +46,7 @@ export function practicePlan(action,glass){
     case "pon":case "poff":return [value(pump,action==="pon")];
     case "mst":case "masterOff":return [all(master,action==="mst")];
     case "bcn":return [value(lights[0],true)];
+    case "taxiOff":return [value(lights[2],false)];
     case "nav":return [stage(lights[3],()=>true)];
     case "strb":return [glass?value(lights[4],true):stage(lights[4],()=>true)];
     case "landingLights":return [all(lights.slice(1,3),true)];
@@ -67,14 +68,18 @@ export function practicePlan(action,glass){
     case "runup":return [value(throttle,1800)];
     case "idle":return [value(throttle,throttle.min)];
     case "idleCheck":return [value(throttle,throttle.min,"Check idle"),stage(throttle,s=>s.throttle<=1000,"Set 1,000 RPM or less")];
-    case "cruise":return [stage({...throttle,max:2700,format:v=>v.toLocaleString("en-US")+" RPM",ends:["800","2,700 RPM"]},s=>s.throttle>=2100)];
+    case "cruise":return [value({...throttle,max:2700,format:v=>v.toLocaleString("en-US")+" RPM",ends:["800","2,700 RPM"]},2400)];
     case "reduce":return [stage(throttle,s=>s.throttle<2350)];
     case "lean":return [stage(mixture,s=>s.mixture>0&&s.mixture<100)];
-    case "enrich":return [stage(mixture,s=>s.mixture>75&&(s.throttle!==800||s.mixture===100))];
+    // The exercise starts at 75% of slider travel. Only the 172SIM
+    // descent checklist explicitly calls for full rich at idle power.
+    case "enrich":return [stage(mixture,s=>s.mixture>75&&(glass||s.throttle!==800||s.mixture===100),
+      glass?"Move the slider toward Rich":"Move the slider toward Rich. At idle, use Rich")];
     case "trim":return [value(trim,0)];
     case "flp":return [value(flaps,0)];
     case "takeoffFlaps":return [stage(flaps,s=>s.flaps<=10)];
-    case "landingFlaps":return [stage(flaps,s=>s.flaps>0)];
+    // 172SPHBUS-04 p. 4-21 gives the next speed band for FULL flaps.
+    case "landingFlaps":return [glass?value(flaps,30):stage(flaps,s=>s.flaps>0)];
     case "flaps20":return [value(flaps,20)];
     case "flaps10":return [value(flaps,10)];
     default:return [];
@@ -101,10 +106,8 @@ function guidance(action,{controls,target,cue},part,alreadySet){
       strb:"Choose On or Off",
       parkTank:"Select Left or Right",
       idleCheck:"Set the slider to 1,000 RPM or less",
-      cruise:"Set the slider between 2,100 and 2,700 RPM",
       reduce:"Move the slider below 2,350 RPM",
       lean:"Move the slider left of Rich, keeping it above Cutoff",
-      enrich:"Move the slider above 75%. At idle, use Rich",
       takeoffFlaps:"Select Up or 10°",
       landingFlaps:"Move the slider to 10°, 20° or 30°"
     }[action]||cue;

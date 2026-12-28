@@ -23,7 +23,9 @@ const topics = new Set();
 const stems = new Set();
 const clean = text => text.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 for(const q of Object.values(QUESTIONS)) if(q.q&&!field.includes(q)&&!ids.includes(q.id)) stems.add(clean(q.q));
-assert.equal(new Set(ids).size,158);
+assert.equal(ids.length,170);
+assert.equal(new Set(ids).size,ids.length);
+assert.equal(field.filter(q=>q.c.length===4).length,17);
 for(const q of field){
   const k=secKey(QUESTIONS[q.id]);
   assert.ok(entries.has(k), q.id);
@@ -32,13 +34,14 @@ for(const q of field){
   assert.equal(isReached(q.id,new Set([k])),true,q.id);
   assert.ok(!stems.has(clean(q.q)),q.id);
   stems.add(clean(q.q));
-  assert.equal(new Set(q.c.map(clean)).size,3,q.id);
+  assert.ok(q.c.length===3||q.c.length===4,q.id);
+  assert.equal(new Set(q.c.map(clean)).size,q.c.length,q.id);
   assert.equal(q.a,0,q.id);
   assert.ok(q.why.length>=50 && parseSrc(q.src).length,q.id);
   for (const part of q.src.split(" · ")) assert.ok(parseSrc(part).length,q.id+" "+part);
   topics.add(k);
 }
-assert.equal(topics.size,146);
+assert.equal(topics.size,151);
 for(const ps of all){
   // Introductions and ungraded wrap-ups deliberately have no bank.
   const n=pageIds(...ps).length;

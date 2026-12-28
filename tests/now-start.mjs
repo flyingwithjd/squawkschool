@@ -17,6 +17,7 @@ for (const [W, H] of sizes) {
   ok(r.sy === 0 && r.top > 0 && r.bottom <= r.limit - 8, `${W}x${H}: Begin not above the fold (bottom ${Math.round(r.bottom)} vs ${Math.round(r.limit)})`);
   ok(r.h >= 44, `${W}x${H}: Begin too small`); ok(r.txt === "Begin", `${W}x${H}: button text "${r.txt}"`); ok(r.href === "/lesson/gl1/0", `${W}x${H}: Begin goes to ${r.href}`);
   ok(r.h1 === "Learn it. Squawk it.", `${W}x${H}: headline "${r.h1}"`);
+  ok(await pg.locator(".start-preview").textContent() === "Lesson 1 · Quick Check after 2 pages", "Name the Quick Check separately from the page's unscored practice");
   const c = await cards(pg); ok(!c.length, `${W}x${H}: progress cards shown on first visit: ${c.join(", ")}`);
   if (shotDir && (W === 1440 || W === 390)) await pg.screenshot({ path: `${shotDir}/now_fresh_${W}x${H}.png` });
   if (W === 1440) {
@@ -29,14 +30,21 @@ for (const [W, H] of sizes) {
     await pg.locator(".secnav .pg.next").click();
     await pg.waitForURL("**/gl1/check1/");
     await pg.locator(".cp-btns .btn.pri").click();
-    await pg.locator(".choice:not([disabled])").first().click(); const conf = pg.locator(".conf .chip"); if (await conf.count()) await conf.first().click(); else await pg.locator("button", { hasText: "Check" }).click();
+    // Deliberately miss gl1-02, regardless of the order of its choices.
+    await pg.locator(".choice", {hasText:"Fuselage"}).click();
+    await pg.locator(".conf .chip").first().click();
     await pg.waitForTimeout(500); await pg.goto(BASE + "/"); await pg.reload(); await pg.waitForTimeout(1200);
     ok(await pg.evaluate(() => Object.values(JSON.parse(localStorage.getItem("ppg.v1")).items).some((i) => i.n > 0)), "answer not stored");
     const c2 = await cards(pg); ok(c2.some((t) => /Next lesson|Continue lesson|Next checkpoint|Up next|Quick Check|Continue ·/.test(t)) && c2.some((t) => /readiness|Correct and certain/i.test(t)), "progress cards missing after an answer: " + c2.join(", "));
     // empty cards stay hidden: right after one answer nothing is due yet, so there is no Due for review card
     ok(!c2.some((t) => /Due for review|Due reviews/.test(t)), "empty Due for review card shown: " + c2.join(", "));
     ok(!(await pg.locator("#begin").count()), "first-visit hero still shown after an answer");
+    ok(/next retry/.test(await pg.locator("#blind-card p").textContent()), "Show the wait before a retry");
     if (shotDir) await pg.screenshot({ path: `${shotDir}/now_progress_${W}x${H}.png` });
+    const due = await pg.evaluate(() => JSON.parse(localStorage.getItem("ppg.v1")).items["gl1-02"].due);
+    await pg.addInitScript(now => { Date.now = () => now; }, due + 1);
+    await pg.reload();
+    ok(/from memory first/.test(await pg.locator("#blind-card p").textContent()), "Match the advice on Review blind spots when a question is due");
   }
   ok(!errs.length, `${W}x${H}: page errors ${errs.join(" | ")}`); await ctx.close();
 }

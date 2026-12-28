@@ -30,6 +30,8 @@ await diagramTest(async({p,press,fit,width})=>{
     }
     writeTrip("payload",s);
     const slot={attempts:1,variant:0,due:now-1000,stage:0,correct:false};
+    // A previous lesson visit left a different illustration selected.
+    S().lessons.gl7={read:[],views:{cloud:{tab:1}}};
     S().skillChecks={
       cover:slot,keel:{...slot,due:now+3e7,correct:true,reason:"help"},
       fix:{...slot,stage:2,due:now+2e7,correct:true},taxi:{...slot,stage:1,correct:true,due:earlier},
@@ -42,15 +44,29 @@ await diagramTest(async({p,press,fit,width})=>{
   assert.equal(await gaps.locator("h3").count(),2);
   assert.match(await gaps.innerText(),/used help/i);
   assert.equal(await gaps.locator("a.btn").count(),1);
-  assert.equal(await gaps.locator('a[href="/lesson/gl7/cloud"]').count(),1);
+  const cover=gaps.locator('a[href="/lesson/gl7/cloud/view/3"]');
+  assert.equal(await cover.count(),1);
+  assert.equal(await gaps.locator('a[href="/lesson/gl3/stab/view/2"]').count(),1);
   await fit(gaps);
+  const before=await storage();
+  const mapVisit=await p.evaluate(()=>history.state.sqsNav.id);
+  await press(cover);
+  await p.locator('.page-visual[data-pane="3"] [data-subject="cover"]').waitFor();
+  await p.goBack();
+  await gaps.waitFor();
+  assert.equal(await p.evaluate(()=>history.state.sqsNav.id),mapVisit);
+  assert.equal(await gaps.locator("h3").count(),2);
+  const returned=await storage();
+  assert.deepEqual(returned.skillChecks,before.skillChecks);
+  assert.deepEqual(returned.lessons.gl7.read,[]);
+  assert.deepEqual(returned.items,before.items);
   await visit("review",".recall-foot");
   assert.equal(await root.locator("h1").textContent(),"Find the ceiling");
   assert.equal(await root.locator(".recall-later b").count(),2);
   await fit(root,22);
   await press(root.locator(".recall-lead .pri"));
   await p.waitForSelector(".expt-answers");
-  await press(p.locator(".expt-answers button").filter({hasText:"2,900 ft MSL"}));
+  await press(p.locator(".expt-answers button").filter({hasText:"2,600 ft MSL"}));
   await p.waitForSelector(".expt-next");
   const step=await storage();
   assert.equal(step.skillChecks.cover.stage,1);
@@ -86,5 +102,18 @@ await diagramTest(async({p,press,fit,width})=>{
   await press(root.locator('a[href="/review/questions"]'));
   await p.waitForSelector(".qtext");
   assert.deepEqual((await storage()).items,queue.items);
-  console.log(width,"new, missed, assisted, delayed, mixed and in-progress checks");
+  // A learner with one correct answer has studied and has no open misses.
+  // A browser wrapper around window.open must not affect that count.
+  await p.evaluate(async()=>{
+    const load=k=>import("/js/core/"+k+".js?v="+document.querySelector('meta[name=build]').content);
+    const {reset,S}=await load("store"),{review}=await load("srs");
+    reset();
+    S().lessons.gl1={read:["parts"]};
+    review("gl1-01",{ok:true,conf:"sure"});
+  });
+  await p.addInitScript(()=>{window.open=url=>null;});
+  await visit("map","main[data-page=map] h1");
+  assert.equal(await p.getByRole("heading",{name:"No open blind spots."}).count(),1);
+  assert.equal(await p.locator("#blind-open,.practical-gaps").count(),0);
+  console.log(width,"new, missed, assisted, delayed, mixed, in-progress and clear checks");
 });

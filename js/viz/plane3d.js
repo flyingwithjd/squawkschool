@@ -3,19 +3,13 @@ import { ramp } from "./ramp.js?v=ca0d48736e";
 import { frame, chips } from "./base.js?v=ca0d48736e";
 import { planeStage } from "./planestage.js?v=ca0d48736e";
 import { h, reduced } from "../core/util.js?v=ca0d48736e";
-import { mount as taxiWind } from "./taxiwind.js?v=ca0d48736e";
-import { systems } from "./systems3d.js?v=ca0d48736e";
 import { tags3d } from "./tags3d.js?v=ca0d48736e";
 import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=ca0d48736e";
 export async function mount(host, opts = {}) {
   const { mode = "explore", draft = {} } = opts;
-  if (mode === "taxi") return taxiWind(host, opts);   // taxiing in wind: control positions on the same 3D airplane (AFH Ch 2)
-  if (mode === "walk") {
-    const walk = await import("./walkaround.js?v=ca0d48736e");
-    return host.isConnected ? walk.mount(host, opts) : null;
-  }
+  const systemsView = mode === "systems" ? await import("./systems3d.js?v=ca0d48736e") : null;
   const clues = opts.inspection ? await import("./inspection-art.js?v=ca0d48736e") : null;
-  if (clues && !host.isConnected) return null;
+  if (!host.isConnected) return null;
   // Dimensions sit top-right on two lines, clear of the part title at bottom-left at every width.
   const SPEC = "Span 36 ft 1 in\nLength 27 ft 2 in".replace(/ /g, "\u00a0");   // each line stays whole on narrow phones
   const F = frame(host, { cls: "capin p3cap", corners: { tl: "Cessna 172S", tr: SPEC } });   // caption under the stage, so it never covers the model on a phone
@@ -174,7 +168,7 @@ export async function mount(host, opts = {}) {
       draft.brake??="wheel";
       draft.turn??=115;
     }
-    const stop=systems(S,F,{
+    const stop=systemsView.systems(S,F,{
       draft, initial:opts.teaching||opts.focus==="wheel"?"brk":"air",
       cowl,top:()=>bandB,animatePose,
       setPoseNow:p=>{ S.animate(null); curPose={...p}; S.pose(curPose); }

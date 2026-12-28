@@ -63,7 +63,7 @@ export function mount(host, {draft={},counter=false,teaching=false}={}) {
     scene.innerHTML=thoughtArt(picture);
     const question=h("div",{class:"mn-det att-thought",tabindex:"-1"},scene,
       h("div",{},h("span",{class:"label"},(pair?"Pilot ":"Thought ")+(i+1)+" / "+deck.length),
-        h("h4",{},"“"+text+"”")));
+        h("h3",{class:"att-statement"},"“"+text+"”")));
     const row=h("div",{class:"mn-row",role:"group","aria-label":counter?"Select the antidote":"Name the attitude"});
     const out=h("div",{class:"mn-det",role:"status"});
     const next=h("button",{type:"button",class:"btn",onclick:()=>{

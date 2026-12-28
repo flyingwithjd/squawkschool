@@ -8,7 +8,7 @@ import pageIndex from "../data/pageindex.js";
 import { geometry, routeImage } from "../js/viz/trip-chart.js";
 import { picture, cover } from "../js/viz/trip-art.js";
 import { retryHint } from "../js/core/trips/coaching.js";
-import { reference } from "../js/core/trips/brief.js";
+import { reference, courseOf, zulu } from "../js/core/trips/brief.js";
 let disk;
 globalThis.window={addEventListener(){}};
 globalThis.localStorage={getItem(){return disk},setItem(k,v){disk=v}};
@@ -39,9 +39,11 @@ function inspect(p,id){
   }
   safe(routeImage(r,p.end),id);
   if(p.end.picture)safe(picture(p.end.picture),id);
+  const times = [...p.steps.map(s=>s.where.time),p.end.time];
+  assert.ok(times.every((t,i)=>!i || times[i-1]<=t),id+" clock moved backwards");
+  const bearing=Math.atan2(g.dest[0]-g.gate[0],g.gate[1]-g.dest[1])*180/Math.PI;
+  assert.equal(Math.round((bearing+360)%360),courseOf(r),id+" map course");
   if(id==="capstone") {
-    const times = [...p.steps.map(s=>s.where.time),p.end.time];
-    assert.ok(times.every((t,i)=>!i || times[i-1]<=t),"Course flight clock moved backwards");
     assert.equal(p.steps.length,14);
     const [ground,tower] = p.steps.filter(q=>q.key.endsWith("call"));
     assert.ok(ground.where.time<tower.where.time && tower.where.time<p.end.time);
@@ -53,7 +55,9 @@ function inspect(p,id){
     const [l,s]=q.lesson.split("/");
     assert.ok(pageIndex.lessons[l]?.some(row=>row[0]===s),which+" "+q.lesson);
     assert.ok(lookup(q.practice),which);
-    assert.ok(reference(q.ref)[1].startsWith("https://"),which);
+    const link=new URL(reference(q.ref)[1]);
+    assert.ok(["https://www.faa.gov","https://www.ecfr.gov"].includes(link.origin),which);
+    if(link.pathname.includes("aim_html"))assert.ok(link.hash,which+" should point to the AIM paragraph");
     safe(reference(q.ref),which);
     assert.ok(r[q.where.position]&&q.where.phase&&Number.isInteger(q.where.time),which);
     assert.ok(q.evidence.length>0&&q.evidence.length<=3,which);
@@ -80,6 +84,116 @@ function inspect(p,id){
     }
   }
 }
+// Reconstruct the arithmetic from the evidence a pilot can actually see.
+// This catches a bad figure even if the grader and the saved pick agree.
+function flightChecks(p,id) {
+  const q=Object.fromEntries(p.steps.map(s=>[s.key,s]));
+  const {first,second,alternate}=p.route, end=p.end;
+  const leg=end.position==="home"?first:end.position==="alt"?alternate:second;
+  const num=v=>Number(String(v).replaceAll(",","").match(/\d+(?:\.\d+)?/)[0]);
+  const row=(step,i,j=0)=>num(step.evidence[j].rows[i][1]);
+  const minutes=v=>Math.floor(num(v)/100)*60+num(v)%100;
+  const expected={};
+  if(id==="payload"||id==="capstone") {
+    const load=step=>step.evidence[0].rows.reduce(([w,m],[,lb,arm,moment])=>{
+      assert.equal(num(lb)*arm,num(moment));
+      return [w+num(lb),m+num(moment)];
+    },[0,0]);
+    expected.weight=load(q.weight)[0];
+    const [weight,moment]=load(q.balance),cg=moment/weight;
+    expected.balance=Number(cg.toFixed(1));
+    assert.ok(expected.weight>2550&&weight<=2550&&cg>=40&&cg<=47);
+    assert.ok(q.balance.why.includes(cg.toFixed(1)+" in"),"Show CG rounded once to tenths");
+    if(weight===2395)assert.equal(expected.balance,42.6,"42.64509 rounds directly to 42.6");
+    const distance=num(q.roll.evidence[0].rows.find(([max])=>num(max)>=weight)[2]);
+    assert.equal(num(q.roll.options.find(o=>o.ok).text),distance);
+    expected.margin=distance*1.5;
+    assert.equal(q.wind.options[0].ok,expected.margin<=row(q.margin,0));
+    const ceiling=q.ceiling.evidence[0].rows;
+    expected.ceiling=Number(ceiling[0][1].match(/BKN(\d{3})/)[1])*100+num(ceiling[3][1]);
+    expected.landing=40-(first+leg)/10;
+    assert.equal(end.fuel,q.landing.answer);
+    assert.equal(end.time,q.ceiling.where.time+leg/2);
+    if(id==="capstone") {
+      const correction=q.heading.evidence[0].rows[1][1];
+      expected.heading=courseOf(p.route)+(correction.includes("right")?1:-1)*num(correction);
+      expected.tripfuel=40-(first+second)/10;
+      assert.equal(q.tripfuel.evidence[1].rows[0][1],zulu(q.ceiling.where.time-first/2));
+    }
+  } else if(id==="headwind") {
+    const rate=row(q.reserve,2);
+    expected.reserve=rate/2;
+    expected.speed=60*first/(q.speed.where.time-q.reserve.where.time);
+    const current=q.reserve.where.fuel-rate*first/expected.speed;
+    expected.estimate=current-rate*second/row(q.estimate,2);
+    const speed=num(q.time.evidence[0].rows.find(([name])=>name===p.route[end.position])[2]);
+    expected.time=60*leg/speed;
+    assert.ok(Math.abs(end.fuel-(current-rate*leg/speed))<1e-8);
+    assert.ok(expected.estimate<12&&end.fuel>12);
+  } else if(id==="lights") {
+    const via=end.picture[1];
+    expected.length=row(q.length,0)-(via==="Echo"?row(q.length,1):0);
+    assert.ok(expected.length>=row(q.length,2));
+    assert.equal(q.red.evidence[2].picture[1],"hold");
+    assert.equal(q.release.evidence[0].picture[1],false);
+  } else if(id==="bridge") {
+    for(const s of [q.eyes,q.check,q.alert])assert.ok(s.where.unconfirmed,"Map disclosed an unverified fix");
+    assert.ok(!q.speed.where.unconfirmed);
+    const [depart,now]=q.speed.evidence[0].rows.map(([,v])=>v);
+    expected.speed=first*60/(minutes(now)-minutes(depart));
+    expected.elapsed=leg*60/expected.speed;
+  } else if(id==="weather") {
+    const [scan,issued,now]=q.scan.evidence[0].rows.map(([,v])=>minutes(v));
+    const radar=picture(q.age.evidence[0].picture);
+    assert.doesNotMatch(radar,/AGE \d+/);
+    assert.ok(radar.includes(zulu(issued)));
+    expected.age=now-issued;
+    expected.scan=now-scan;
+    expected.use=leg*row(q.use,3)/row(q.use,1);
+  } else if(id==="records") {
+    expected.due=row(q.due,1)+row(q.due,2)-row(q.due,3);
+    assert.ok(expected.due<row(q.annual,3));
+    assert.equal(end.tail,q.gauge.where.tail);
+  } else if(id==="ridge") {
+    expected.da=row(q.da,0)+(row(q.da,1)-row(q.da,2))*row(q.da,3);
+    expected.gain=row(q.gain,3)+row(q.gain,4)-row(q.gain,0);
+    expected.recheck=row(q.recheck,2)*(row(q.recheck,3)+row(q.recheck,4));
+    assert.ok(expected.recheck>=expected.gain);
+    expected.eta=60*leg/row(q.eta,end.position==="home"?2:3);
+    assert.equal(end.time,q.turn.where.time+expected.eta);
+  } else if(id==="airspace") {
+    expected.edge=(first+p.route.rim)/2;
+    expected.arrival=leg/2;
+    const released=q.scope.where.released;
+    assert.equal(q.exit.options[0].branch,released?"dest":"home");
+    assert.equal(picture(q.scope.evidence[2].picture).includes("TFR"),!released);
+    if(end.position==="dest")assert.ok(released);
+  } else if(id==="panel") {
+    assert.equal(q.control.evidence[0].picture[0],"altitudePanel");
+    assert.equal(q.port.evidence[0].picture[0],"pressureLines");
+    expected.correct=row(q.correct,2)-row(q.correct,1,1);
+    expected.eta=60*leg/row(q.eta,2);
+  } else if(id==="night") {
+    expected.gate=row(q.gate,0)+row(q.gate,2);
+    assert.equal(row(q.go,0),expected.gate);
+    assert.equal(q.go.evidence[0].picture[1],4);
+    assert.equal(q.path.evidence[0].picture[1],2);
+  } else if(id==="forecast") {
+    const [,field,top]=q.depth.evidence[0].picture;
+    assert.equal(field,row(q.depth,3,1));
+    expected.depth=top-field;
+    assert.equal(q.melt.evidence[0].picture[0],"temperatures");
+    assert.equal(q.lesson.evidence[0].picture[0],"melting");
+  } else if(id==="modes") {
+    assert.equal(q.ann.where.heading,row(q.turn,0));
+    assert.equal(row(q.turn,1),courseOf(p.route));
+    expected.turn=Math.abs(row(q.turn,1)-row(q.turn,0));
+    expected.clock=row(q.clock,0)*60/row(q.clock,1);
+  }
+  for(const s of p.steps.filter(s=>!s.options)) {
+    assert.ok(Math.abs(s.answer-expected[s.key])<1e-8,`${id}/${s.key} expected ${expected[s.key]}, got ${s.answer}`);
+  }
+}
 function pathsFor(make,id,seed) {
   let paths=0;
   function walk(s,branches={}) {
@@ -93,6 +207,7 @@ function pathsFor(make,id,seed) {
       assert.deepEqual(itinerary(make,restored),plan);
       endings.add(id+"/"+plan.outcome);
       if(seed<6) inspect(plan,id);
+      flightChecks(plan,id);
       paths++;
       return;
     }

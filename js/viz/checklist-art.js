@@ -1,7 +1,11 @@
 // Lightweight line drawings. All motion follows input, with no render loop.
 // Text equivalents of instrument readings and discrepancies are in the card.
+import { yokeMark } from "./yoke.js?v=ca0d48736e";
+import {water,iceEdge,surface,tail,tieDown,airplane,braking,taxiIn} from "./checklist-scenes.js?v=ca0d48736e";
+import {standbySwitch,eltRemote,breakers,alerts,electrical,engineGauge,ammeter,airspeed,tachometer,calibration,
+  barometer,flightDirector,display,radios} from "./checklist-panel.js?v=ca0d48736e";
 import {pitot, fitting} from "./pressure-openings.js?v=ca0d48736e";
-import {controlLock,fuelSelector,fuelShutoff,ventilation,windshield,restraints,seatBack,toeBrakes,cabinAccess,extinguisher} from "./cockpit-details.js?v=ca0d48736e";
+import {controlLock,fuelSelector,fuelShutoff,ventilation,windshield,restraints,seatBack,cabinAccess,extinguisher} from "./cockpit-details.js?v=ca0d48736e";
 import { sampleCup as cup } from "./sample-cup.js?v=ca0d48736e";
 import {alphaSign,holdLines,taxiTrainer} from "./runway-boundary.js?v=ca0d48736e";
 import {mainWheel,noseWheel,rearTire} from "./wheel-detail.js?v=ca0d48736e";
@@ -84,17 +88,6 @@ export function samples(line,fault,zoom){
       </svg><span>${i+1}</span></button>`)}
     </div>`;
 }
-function surface(which,position,bad){
-  const ail=which==="aileron", tab=which==="tab";
-  return path("M26 45L173 21 255 53 68 94Z",metal,1.6,"#162538")+
-    repeat(7,i=>path(`M${44+i*19} ${42-i*3.2}L${85+i*24} ${90-i*5.25}`,dim))+
-    path("M45 63L205 33M58 81L234 45",faint)+
-    group(`translate(0 ${position?ail?-12:9:0})`,poly("M70 99L255 59V83L85 127Z",gold)+
-      repeat(6,i=>path(`M${91+i*28} ${95-i*6}l${13-i*2} ${27-i*.5}`,"#c7974c"))+
-      (tab?poly("M147 103L221 85V98L151 117Z",blue):""))+
-    repeat(3,i=>box(96+i*66,87-i*14,8,13,i===1&&bad?warn:metal,dark,1))+
-    (bad?path("M165 67l-5 12 11-2-9 12",warn,2.5)+circle(166,78,17,warn,"none"): "");
-}
 function dipstick(shown,bad){
   const y=bad?97:70;
   return box(40,34,105,90,dim,dark,15)+poly("M40 35L92 14 191 24 145 35Z",faint)+
@@ -106,40 +99,60 @@ function dipstick(shown,bad){
       txt(169,88,"5",gold,12)+path("M178 83.5H191",gold)+
       path(`M144 ${y}h42l-5-4m5 4-5 4`,gold)+txt(115,149,"QUARTS",faint));
 }
-function dossier(show,bad){
+function dossier(show,bad,guide){
+  if(guide)return box(44,21,202,126,faint)+box(39,14,202,126,metal,"#1e3650")+
+    path("M58 15V139M66 42H234M66 106H234",faint)+
+    txt(149,71,"G1000",gold,22)+txt(149,94,"Cockpit reference",metal,15)+txt(149,129,"CESSNA NAV III",metal,13);
   const doc=(x,y,heading,tail,color)=>box(x,y,139,84,color,dark)+txt(x+69,y+20,heading,color,11)+
     path(`M${x+14} ${y+30}h110m-110 26h110m-110 9h70m-70 9h82`,faint,1)+txt(x+69,y+48,tail,metal,14);
   return show?doc(13,13,"AIRFRAME","N172SQ",metal)+doc(127,63,"REGISTRATION",bad?"N127SQ":"N172SQ",gold):
     doc(22,8,"OPERATING LIMITS","172S",metal)+doc(111,65,"REGISTRATION","N172SQ",gold);
+}
+// Upper part of the normal-category envelope, Fig 6-8 in both books.
+// Only the student's landing point changes. Keep the axes fixed so the
+// small forward movement after a 120 lb burn remains in proportion.
+function balance(read,bad){
+  const x=inches=>76+(inches-37)*17, y=lb=>17+(2550-lb)*.27;
+  const takeoff=x(44),landing=x(bad?47.8:43.8),top=y(2400),bottom=y(2280);
+  const edge=`M${x(37.5)} ${y(2200)}L${x(41)} 17H${x(47.3)}V${y(2200)}`;
+  return [2550,2400,2280].map(w=>txt(36,y(w)+5,w+" lb",metal,14)+
+    path(`M76 ${y(w)}H272`,dim,1)).join("")+
+    [37,41,44,47.3].map(n=>txt(x(n),129,n,metal,14)+path(`M${x(n)} 8V113`,dim,1)).join("")+
+    path(edge,metal,2,"#b6cce61c")+txt(163,153,"Normal · CG (in)",metal,14)+
+    (read?path(`M${takeoff} ${top}L${landing} ${bottom}`,gold,2.2)+
+      circle(takeoff,top,4,gold,dark,2)+circle(landing,bottom,4,gold,gold)+
+      txt(takeoff-30,top+5,"T/O",gold,14)+txt(landing-29,bottom+5,"LDG",gold,14):"");
 }
 function meter(title,reading,angle=0,c=gold){
   return circle(140,76,65,faint)+circle(140,76,60,metal)+
     repeat(27,i=>group(`rotate(${-130+i*10} 140 76)`,path(i%2?"M140 21v4":"M140 21v8",i%2?faint:metal)))+
     path("M99 42A53 53 0 0 1 183 45",ok,3)+
     group(`rotate(${angle} 140 76)`,path("M138 87L140 27 142 87Z",c,1.4,c))+circle(140,76,5,c)+
-    txt(140,103,reading,c,13)+txt(140,120,title,metal,10);
+    txt(140,99,reading,c,13)+txt(140,120,title,metal,13);
 }
 function toggleView(name,on,master=false,bat=on){
-  const rocker=(x,tag,c,on)=>txt(x+24,42,"ON",on?gold:metal)+box(x-1,49,50,61,metal,dark,4)+
+  const rocker=(x,tag,c,on)=>txt(x+24,42,"ON",on?gold:metal,14)+box(x-1,49,50,61,metal,dark,4)+
     path(`M${x+4} ${on?55:65}h40v38h-40Z`,c,1.5,on?c+"39":"#1a2d40")+
     path(`M${x+4} ${on?93:65}v${on?12:-10}h40v${on?-12:10}`,faint,1,"#24364b")+
-    path(`M${x+16} ${on?64:94}h16`,on?gold:metal,2.5)+txt(x+24,125,"OFF",on?metal:gold)+txt(x+24,144,tag,metal,11);
+    path(`M${x+16} ${on?64:94}h16`,on?gold:metal,2.5)+txt(x+24,126,"OFF",on?metal:gold,14)+txt(x+24,147,tag,metal,14);
   return master?rocker(88,"ALT",warn,on)+rocker(144,"BAT",warn,bat):rocker(116,name.slice(0,22).toUpperCase(),gold,on);
 }
-function keySwitch(pos,compact=false){
-  const label=(x,y,s,c)=>txt(x,y,s,c,compact?16:12);
+function keySwitch(pos,compact=false,removed=false){
+  const label=(x,y,s,c)=>txt(x,y,s,c,compact?20:14);
   const angle={Off:-95,Right:-45,Left:0,Both:45,Start:95}[pos]??-95;
   return circle(140,85,52,faint)+circle(140,85,42)+circle(140,85,34,faint)+
-   label(58,98,"OFF",angle===-95?gold:metal)+label(90,43,"R",angle===-45?gold:metal)+
-   label(140,20,"L",angle===0?gold:metal)+label(191,43,"BOTH",angle===45?gold:metal)+
+   label(52,98,"OFF",angle===-95?gold:metal)+label(90,43,"R",angle===-45?gold:metal)+
+   label(140,20,"L",angle===0?gold:metal)+label(207,42,"BOTH",angle===45?gold:metal)+
    label(224,98,"START",angle===95?gold:metal)+
-   group(`rotate(${angle} 140 85)`,box(130,55,20,61,gold,"#253347")+path("M140 60V44l-4 6m4-6 4 6",gold,2));
+   (removed?path("M112 85H164",gold,4)+circle(204,126,10,gold)+circle(204,126,4,gold)+
+     path("M214 123H247V131H241V128H236V131H229V128H214Z",gold,1.6,"#584327")+txt(224,153,"Removed",gold,13):
+     group(`rotate(${angle} 140 85)`,box(130,55,20,61,gold,"#253347")+path("M140 60V44l-4 6m4-6 4 6",gold,2)));
 }
 function yoke(move){
   return group(`rotate(${move===true?12:(move||0)} 140 96)`,
     path("M116 92L76 85 64 73 71 23 47 17 36 83 55 104 115 119 140 132 165 119 225 104 244 83 233 17 209 23 216 73 204 85 164 92Z",metal,2,"#142439")+
     path("M51 23L43 83 59 97 117 112M229 23L237 83 221 97 163 112M43 83H36M237 83H244M55 104L59 97M225 104L221 97",faint)+
-    path("M113 82H167L164 121 140 132 116 121Z",metal,1.8,dark)+path("M128 103H153",faint));
+    path("M113 82H167L164 121 140 132 116 121Z",metal,1.8,dark)+yokeMark(140,104,41));
 }
 // Looking forward from the tail. On a reversed installation the wheel
 // still turns the requested way. Only the actual surface motion changes.
@@ -158,58 +171,74 @@ function travel(moved,bad){
     path("M124 50Q140 45 156 50L150 77Q140 84 130 77ZM136 73L137 21H143L144 73Z",metal,1.6,dark)+
     path("M133 76L119 82M147 76L161 82",metal)+
     group("translate(63 75) scale(.55)",yoke(moved?14:0))+
-    txt(42,94,"LEFT",metal,11)+txt(238,94,"RIGHT",metal,11);
+    txt(42,94,"LEFT",metal,13)+txt(238,94,"RIGHT",metal,13);
 }
-function pitchInput(pull){
-  const dy=pull?33:-33, y=pull?61:99;
-  return group(`translate(0 ${pull?9:-9})`,yoke(0))+
+function pitchInput(pull,roll=0){
+  const dy=pull?33:-33, y=pull?49:69;
+  return group(roll?"translate(14 4) scale(.9)":`translate(0 ${pull?9:-9})`,yoke(roll))+
     path(`M140 ${y}v${dy}m-7 ${-Math.sign(dy)*8}l7 ${Math.sign(dy)*8} 7 ${-Math.sign(dy)*8}`,gold,3.5);
+}
+const soundWaves=path("M0 0q10 10 0 20m7-27q17 17 0 34m7-41q24 24 0 48",gold,2);
+function disconnect(seen){
+  return yoke(0)+circle(60,45,8,metal,"#ae3129")+circle(60,45,13,gold,"none")+
+    (seen===1?group("translate(180 35)",soundWaves):"")+
+    (seen<2?box(116,28,48,34,dim)+txt(140,51,"AP",seen?gold:ok,18):
+      txt(140,50,"AP disengaged",gold,14));
+}
+function trim(id,seen,value){
+  if(id==="adjust"&&seen===1)return yoke(0)+txt(140,50,"Hold attitude",gold,14);
+  const offset=value==="Nose up"?50:value==="Nose down"?-50:value==="Takeoff"?0:seen?21:-30;
+  return box(66,12,55,136,faint)+repeat(14,i=>path(`M71 ${18+9.5*i}h44`,metal,2))+
+    path("M144 17V143M136 80H157M140 30H151M140 130H151",metal)+
+    txt(206,35,"NOSE DN",metal,14)+txt(206,135,"NOSE UP",metal,14)+
+    txt(206,85,"TAKEOFF",metal,14)+group(`translate(0 ${offset})`,poly("M125 80l12-6v12Z"));
 }
 function switchBank(labels,seen){
   return labels.map(([name,off],i)=>{
     const on=seen<off, y=17+i*26;
     return box(42,y,196,23,dim)+circle(59,y+11.5,4,on?gold:faint,on?gold:dark)+
-      txt(132,y+15.5,name,metal)+txt(211,y+15.5,on?"ON":"OFF",on?gold:metal);
+      txt(132,y+16.5,name,metal,14)+txt(211,y+16.5,on?"ON":"OFF",on?gold:metal,14);
   }).join("");
 }
-function electricReadings(id,fault,sampled){
-  const standby=id==="bus",low=id==="check"||fault;
-  const rows=id==="electric"?[
-    ["M BUS","28.0 V"],["BUS E","27.9 V"],["M BATT","+ 2 A"]
-  ]:standby?[
-    ["BUS E",fault?"21.0 V":"24.5 V"],["M BUS","0.0 V"],["S BATT","DISCHG"]
-  ]:[
-    ["M BATT",low?"DISCHG":"CHARGE"],["S BATT",low?"CHECK":"CHARGE"],["LOW VOLTS",low?"ON":"OUT"]
-  ];
-  return box(21,10,238,140,metal,dark,8)+txt(140,33,standby?"STBY BATT":"ELECTRICAL",metal,14)+
-    rows.map(([name,value],i)=>{
-      const y=59+i*34;
-      return path(`M34 ${y-17}h212`,dim)+txt(83,y+5,name,metal)+
-        txt(193,y+5,sampled?value:"—",!sampled?faint:low&&(i===0||!standby&&i===2)?warn:gold,15);
-    }).join("");
-}
-function front(prop,bad){
+function front(prop,bad,read){
+  const closeup=circle(107,41,11,gold,"none",1.8)+path("M117 37L162 18H196",gold)+
+    circle(222,49,41,metal,dark,1.8)+
+    path("M204 17Q229 35 247 76L226 84Q202 59 190 32Z",metal,1.6,"#21364a")+
+    path("M203 27Q219 46 234 76",faint)+
+    (bad?path("M195 44L209 48 201 55",warn,2.6,dark):"");
   return path("M28 82Q40 44 91 36Q137 26 189 36Q240 44 252 82L224 120Q169 143 56 120Z",metal,1.8,"#142439")+
     path("M38 83Q70 65 133 75T242 83M72 126Q144 110 209 127",faint)+
     [0,1].map(i=>group(i?"translate(280 0) scale(-1 1)":"",path("M57 72Q52 54 97 51L115 71L88 84L63 82Z",prop?faint:gold,1.5,"#060d17"))).join("")+
     group("rotate(-24 140 86)",path("M133 80Q115 50 134 5L145 5L146 78ZM147 86Q166 116 148 163L137 163L134 86Z",prop?gold:metal,1.7,dark)+
       (bad&&prop?path("M128 28l7 5-8 3",warn,3):""))+circle(140,86,20,prop?gold:metal)+circle(140,86,12,faint)+
-    (bad&&!prop?poly("M66 63l24-6 11 16-19 9-11-6Z",warn):"");
+    (prop&&read?closeup:"")+
+    (!prop&&read?path("M51 57V47H75M55 76V90H87M229 57V47H205M225 76V90H193",gold,2):"")+
+    (bad&&!prop?path("M65 62Q81 51 87 61L96 57 104 74 92 75Q87 84 77 79L70 81Z",warn,1.5,"#833d28")+
+      path("M69 65L83 75 89 69 98 69M77 61L85 66",warn,1.2):"");
 }
 function knobs(mix,position){
   const red="#f08071", color=mix?red:gold;
-  const offset=({"Idle":45,"¼ in":35,"½ in":24,"Partial":20,"Cruise":16,"Full":0,
+  const offset=({"Idle":45,"¼ in":35,"½ in":24,"Partial":20,"Cruise":16,"Full":0,"1,800":20,
     "Rich":0,"Cutoff":48,"Lean":24,"Increase":15,"Reduce":30})[position]??23;
   return path("M25 33H255M25 46H255",dim)+[false,true].map((m,i)=>{
     const x=i?200:80, active=m===mix, c=active?color:faint, y=active?offset:24;
-    return group(`translate(${x} 0)`,txt(0,20,m?"MIXTURE":"THROTTLE",active?metal:faint,12)+
+    const knob=group(`translate(${x} 0)`,txt(0,20,m?"MIXTURE":"THROTTLE",active?metal:faint,12)+
       box(-25,27,50,20,c,dark,4)+box(-12,33,24,27+y,c,dark,1)+
       path(`M-6 34v${26+y}m12 0v-${26+y}`,faint)+
       group(`translate(0 ${59+y})`,box(-29,-9,58,26,c,m?"#682e30":"#172435",7)+
         circle(0,5,23,c,m?"#833735":"#091420",1.8)+
         (m?repeat(10,i=>group(`rotate(${36*i} 0 5)`,path("M0 -17V-12",red,2)))+circle(0,5,10,red,dark):
           circle(0,5,15,faint)+txt(0,10,"T",metal,14))));
+    return active?knob:`<g opacity=".42">${knob}</g>`;
   }).join("")+(position?txt(mix?200:80,151,position.toUpperCase(),color,13):"");
+}
+function leaning(){
+  return path("M31 16V120H256",faint)+
+    path("M42 108C78 102 119 41 162 41S217 76 248 106",metal,2.5)+
+    dash("M162 41H103V68")+dot(162,41,metal)+dot(103,68)+
+    txt(162,25,"Peak EGT",metal,15)+txt(149,78,"50°F",gold,14)+
+    txt(46,145,"Richer",gold,15)+txt(233,145,"Leaner",metal,15)+
+    path("M103 73V117M162 141H103l8-4m-8 4 8 4",gold,1.8);
 }
 function flapLever(position){
   const vals=["Up","10°","20°","30°"], n=Math.max(0,vals.indexOf(position));
@@ -228,53 +257,46 @@ function flapLever(position){
 function mags(stage,bad){
   const r=bad?1660:1700,l=bad?1740:1680;
   const read=[1800,r,1800,l,1800][stage];
-  const indicator=group("translate(-11 25) scale(.61)",keySwitch(["Both","Right","Both","Left","Both"][stage],true));
+  const indicator=group("translate(-13 25) scale(.61)",keySwitch(["Both","Right","Both","Left","Both"][stage],true));
   const record=(y,label,number,active)=>box(150,y-17,109,26,active?gold:dim,dark)+
-    txt(170,y,label,active?gold:metal,11)+txt(227,y,number??"—",number?metal:faint,14);
-  return indicator+txt(75,131,"MAGNETOS",metal,11)+txt(205,23,"RPM",metal,11)+
+    txt(173,y,label,active?gold:metal,13)+txt(229,y,number??"—",number?metal:faint,16);
+  return indicator+txt(73,131,"MAGNETOS",metal,14)+txt(205,22,"RPM",metal,14)+
     record(49,"BOTH",1800,stage%2===0)+record(81,"R",stage>=1?r:null,stage===1)+
-    record(113,"L",stage>=3?l:null,stage===3)+txt(205,143,"NOW "+read,gold,13);
+    record(113,"L",stage>=3?l:null,stage===3)+txt(205,143,"NOW "+read,gold,15);
 }
-function tape(label,value,unit){
-  const a=Number(String(value).replaceAll(",",""));
-  const inc=unit==="RPM"?100:5;
-  const rows=repeat(9,i=>{
-    const y=12+17*i, v=a+(4-i)*inc;
-    return path(`M123 ${y}h${i%2===0?19:10}`,i%2?faint:metal,1.4)+
-      (i!==4&&i%2===0&&v>0?txt(96,y+4,v,metal,11):"");
-  });
-  return box(57,4,89,152,faint,dark,4)+rows+
-    path("M131 80L148 61H221V99H148Z",gold,1.7,"#262418")+
-    txt(182,87,value,gold,21)+txt(184,48,label,metal,12)+txt(185,120,unit,metal,12);
-}
-function taxiway(id,examined,bad){
+function taxiway(id,examined,bad,seen){
+  if(id==="in")return taxiIn(seen);
   const exit=id==="clear", y=exit&&(!examined||bad)?79:119;
   return box(88,-2,104,164,"none","#162638",0)+
     path("M87 0V160M193 0V160",dim,1.5)+path("M140 0V51M140 83V160",gold,1.8)+
     holdLines(140,54,104,7)+alphaSign(42,65,exit)+
     repeat(5,i=>circle(85,12+i*33,1.6,blue,blue,.85)+circle(195,12+i*33,1.6,blue,blue,.85))+
     taxiTrainer(140,y,104,exit?180:0)+
-    (exit?path("M226 91V136l-5-9m5 9 5-9",gold,2):path("M226 136V91l-5 9m5 -9 5 9",gold,2));
+    (exit?path("M226 91V136l-5-9m5 9 5-9",gold,2):"")+
+    (exit&&examined?circle(140,y-27,14,gold,"none",2)+path(`M154 ${y-27}L211 31`,dark,4)+
+      path(`M154 ${y-27}L211 31`,gold)+txt(231,35,"Tail",gold,14):
+      id==="hold"&&examined?box(14,8,252,30,faint)+txt(140,28,bad?"…via Alpha [cuts out]":"…cross Runway 9 at Alpha",metal,15):"");
 }
-function runway(id,seen,checked){
-  const landed=checked||id==="nose", flat=id==="nose"&&checked;
+function runway(id,seen,checked,flatNose){
+  const landed=checked||id==="nose"||flatNose&&seen>0, flat=id==="nose"&&checked;
   const pitch=flat?0:landed||seen?6:2;
   const y=landed?42:seen?29:15;
   return path("M0 123H280M0 154H280",faint)+dash("M0 144H280",metal)+
     group(`rotate(${pitch} 104 ${y+80})`,body(10,y,260,87)+circle(104,y+74,9,gold,"none",1.4)+
       (id==="nose"?circle(57,y+75,9,gold,"none",1.4):""))+
-    (!landed?path("M49 28H17l7-4m-7 4 7 4",gold,1.8):"");
+    (!landed?path("M49 28H17l7-4m-7 4 7 4",gold,1.8):
+      flatNose&&checked?path("M57 101V74l-4 7m4-7 4 7",gold,2)+txt(73,29,"Nose clear",gold,15):"");
 }
 
-function battery(seen,checked){
-  const active=checked?2:seen?1:0;
-  return box(80,12,120,136,faint)+txt(140,33,"STBY BATT")+
-    ["OFF","TEST","ARM"].map((t,i)=>{
-      const y=54+i*36;
-      return circle(115,y,8,active===i?gold:faint,active===i?"#564225":dark)+txt(154,y+4,t,active===i?gold:metal);
-    }).join("")+(seen&&!checked?circle(181,90,3,ok,ok):"");
-}
 const detailArt=art=>group("translate(0 6.667) scale(.666667)",art);
+function door(id,seen){
+  if(!seen)return detailArt(cabinAccess(id,!["bag","doors","open"].includes(id)));
+  const side=id==="doors", far=side&&seen===2;
+  const door=detailArt(cabinAccess(id,true,false));
+  const label=side?(far?"Right door":"Left door"):id==="bag"?
+    (seen===1?"Locked":"Latch checked"):(seen===1?"Cabin exits":"Unlatched");
+  return (far?group("translate(280 0) scale(-1 1)",door):door)+txt(140,141,label,gold,15);
+}
 function cabinAir(id,seen,glass,response,count) {
   if(id==="defrost")return windshield(seen);
   if(id==="ventilate")return ventilation(seen>=2,seen>=3,seen>=3);
@@ -287,91 +309,95 @@ function cabinAir(id,seen,glass,response,count) {
   // A single action for both controls or one step per knob.
   return ventilation(glass?null:"except",on?seen>0:!seen,on?seen>=count:seen<count);
 }
-function water(){
-  return repeat(6,i=>path(`M10 ${88+i*12}q13-10 26 0t26 0t26 0t26 0t26 0t26 0t26 0t26 0t26 0t26 0`,i%2?dim:faint,1.5))+
-    body(48,17,180,60)+path("M208 116H67l9-6m-9 6 9 6",gold,2);
-}
 function detail(line,view){
-  const {id,part,task}=line,{seen,checked,sampled,fault,answer,panel,flow,variant}=view;
+  const {id,part,task}=line,{seen=0,checked,sampled,answer,panel,flow,variant}=view;
+  const fault=(sampled||seen>0||part==="gauges")&&view.fault;
+  const glass=panel==="g";
   const value=answer || (checked?task?.target:null);
   const on=value ? value==="On" : task?.kind==="set" ? task.target==="Off" :
-    id==="off" ? !seen : id==="elt" ? checked : line.response==="On" ? checked :
+    id==="off" ? !seen : line.response==="On" ? checked :
     line.response==="Off" ? !checked : seen>0 && !checked;
   switch(part){
-    case "air":return detailArt(cabinAir(id,seen,panel==="g",line.response,task?.actions?.length||1));
+    case "air":{
+      const art=cabinAir(id,seen,glass,line.response,task?.actions?.length||1);
+      return detailArt(art)+(id==="ventilate"&&seen===1?circle(59,76,36,gold,"none",2):"");
+    }
     case "static":return box(65,21,150,115,faint)+txt(140,41,"ALT STATIC AIR",metal)+
       circle(140,80,27,faint)+circle(value==="On"?124:140,80,20,gold,"#273447")+
       txt(140,123,value==="On"?"PULLED · ON":"PUSHED · OFF",gold,12);
-    case "water":return water();
+    case "water":return water(id,value,seen);
     case "alt":return toggleView("ALT",!value,true,value!=="Both off");
     case "survey":return survey(sampled,fault);
-    case "plane":return body(7,34,266,89);
-    case "seat":return detailArt(id==="upright"?seatBack(sampled):restraints(checked));
-    case "breakers":return box(16,27,248,107,faint,dark,6)+repeat(10,i=>{
-      const open=i===1&&fault,x=49+i%5*45,y=54+Math.floor(i/5)*41;
-      return circle(x,y,14,open?gold:metal)+circle(x,y,11,open?metal:faint,open?"#f0ebe0":dark)+
-        circle(x,y+(open?5:0),10,open?warn:faint,dark)+txt(x,y+(open?8:4),[5,5,5,10,5][i%5],metal,10)+
-        (i===1?txt(x,81,"ALT",open?warn:faint,10):"");
-    });
-    case "oil":return meter("OIL PRESS",fault?"0 PSI":"PSI",fault?-125:-4,fault?warn:gold);
-    case "power":return panel==="g"&&["charge","check","electric"].includes(id)?
-      electricReadings(id,fault,sampled||id==="electric"):meter("AMPS","−   0   +",fault?-68:22,fault?warn:gold);
-    case "meter":return meter("VACUUM","SUCTION",5);
-    case "radio":return id==="call"?box(20,34,240,94,metal)+txt(140,57,"SIMULATED CALL",metal,12)+txt(140,90,"121.500",gold,25)+txt(140,113,"XPDR    7700",blue,14):box(9,35,262,90,metal,dark,7)+box(37,55,205,50,faint,"#07101b")+
-      [26,254].map(x=>circle(x,80,12,metal)+circle(x,80,8,faint)+path(`M${x} 72v5`,gold,2)).join("")+
-      txt(91,72,"ACTIVE",metal,11)+txt(190,72,"STBY",metal,11)+
-      txt(89,94,"121.900",ok,16)+txt(191,94,"118.100",blue,16)+path("M130 77h19l-5-4m5 10h-19l5 4",gold,1.6);
+    case "plane":return airplane(id,flow);
+    case "seat":
+      if(id==="brief")return checked?airplane("final"):detailArt(restraints(seen>0));
+      return detailArt(id==="upright"||seen===1?seatBack(true):restraints(checked));
+    case "breakers":return breakers(id,glass,sampled,fault);
+    case "oil": case "meter":return engineGauge(id,glass,sampled,fault);
+    case "power":return glass?electrical(id,sampled||id==="electric",fault):ammeter(id,sampled);
+    case "radio":return radios(id,flow,seen);
     case "mag":return mags(seen,fault);
     case "throttle":{
-      const start=id==="throttle"||id==="max"?"Idle":id==="power"?"Cruise":null;
-      return knobs(false,value||(id==="idle"&&seen===1?"Idle":start));
+      if(id==="friction")return knobs(false,null)+box(51,24,58,26,gold,"none",5,2)+
+        path("M50 38L19 55V121L42 137",gold)+txt(87,146,"Friction lock",gold,14);
+      if(id==="idle"&&flow==="runup")return knobs(false,seen===1?"Idle":seen?"Increase":null);
+      const start=id==="throttle"||id==="max"&&flow!=="climb"?"Idle":
+        flow==="efroll"||flow==="climb"?"Full":id==="open"?"¼ in":id==="power"?"Cruise":null;
+      return knobs(false,value||start);
     }
     case "mixture":{
       if(value)return knobs(true,value);
       if(id==="prime")return knobs(true,seen===1?"Rich":"Cutoff");
-      if(id==="cut"||id==="shutdown")return knobs(true,seen||checked?"Cutoff":"Rich");
-      if(id==="skip"||id==="rich"||id==="mix"&&flow==="efrestart")return knobs(true,"Cutoff");
-      if(id==="lean")return knobs(true,checked?"Lean":"Rich");
+      if(id==="shutdown"||id==="cut"&&checked)return knobs(true,"Cutoff")+txt(81,149,"Engine stopped",gold,13);
+      if(id==="cut")return knobs(true,seen?"Cutoff":"Rich");
+      if(id==="skip"||id==="rich")return knobs(true,"Cutoff");
+      if(id==="mix"&&flow==="efrestart")return knobs(true,null);
+      if(id==="lean")return seen===1?leaning():knobs(true,checked?"Rich of peak":"Rich");
       if(flow==="descent")return knobs(true,null);
       return knobs(true,id==="mixture"?"Lean":"Rich");
     }
-    case "speed":return tape("AIRSPEED",value||task?.target||"70","KIAS");
+    case "speed":return airspeed(glass,value,!!task);
     case "rpm":{
-      if(flow==="lowvolts" && panel==="r")return meter("RPM",seen?"HIGHER":"IDLE",seen?-15:-74);
-      const start=flow==="lowvolts"?"600":flow==="startfire"||id==="rpm"?"1,000":id==="power"?"2,550":"1,800";
-      return tape("ENGINE",value||start,"RPM");
+      const change=flow==="lowvolts"&&!glass;
+      const start=change?(seen?"1,000":"600"):flow==="lowvolts"?"600":
+        flow==="startfire"||id==="rpm"?"1,000":id==="power"?"2,500":"1,800";
+      return tachometer(glass,value||start,change?!!seen:null);
     }
     case "flaplever":{
-      const stop=id==="first"?"30°":id==="second"?"20°":
+      const stop=id==="first"?"30°":id==="second"||id==="full"&&glass?"20°":
         id==="configuration"&&variant==="extended"?"10°":
         id==="up"?(flow==="ice"?"Up":flow==="efroll"?"10°":"30°"):
         id==="retract"?(checked?"Up":"10°"):id==="flaps"&&task?.kind==="do"?["Up","10°","20°","30°"][seen]:"Up";
-      return flapLever(value||stop);
+      const gate=flow==="takeoff"?"≥ 60 KIAS":flow==="goaround"?
+        (seen===1?"Safe height":"≥ 65 KIAS"):(seen===1?"Clear":glass?"> 60 KIAS":"≥ 60 KIAS");
+      return flapLever(value||stop)+(id==="retract"&&seen&&!checked?txt(202,30,gate,metal,14):"");
     }
-    case "altimeter":return group("translate(-52 0)",
-      circle(140,79,69,faint)+circle(140,79,64,metal)+repeat(50,i=>
-        group(`rotate(${7.2*i} 140 79)`,path(i%5?"M140 17v3":"M140 17v7",i%5?faint:metal)))+
-      repeat(10,i=>txt(140+48*Math.sin(.2*Math.PI*i),83-48*Math.cos(.2*Math.PI*i),i,metal,11))+
-      txt(140,66,"ALT",metal,10)+path("M122 99L140 79 112 36M108 41l4-5 7 3",metal,2)+
-      circle(140,79,4,metal)+circle(86,129,12,metal)+circle(86,129,7,faint))+
-      box(106,74,21,10,gold,dark,1,1)+path("M128 74L177 61M128 84L177 97",gold,1)+
-      box(176,61,86,36,gold,dark)+txt(219,84,value||"29.92",gold,18)+txt(219,45,"BARO",metal,13);
-    case "taxi":return taxiway(id,sampled,fault);
-    case "landing":return runway(id,seen,checked);
-    case "pitot":return pitot(id==="pitot"&&!sampled,fault,id==="heat"&&seen>0&&!checked);
-    case "papers":return dossier(sampled,fault);
-    case "balance":return path("M44 14V130H241M53 35H230M53 61H230M53 87H230M53 113H230M90 21V130M135 21V130M180 21V130M225 21V130",dim)+
-      poly("M77 118V74L136 29H193V118Z",metal)+txt(140,149,"CENTER OF GRAVITY →",metal,11)+
-      group("translate(30 72) rotate(-90)",txt(0,0,"WEIGHT →",metal,11))+
-      (sampled?path(`M158 48L${fault?217:144} 95`,gold,2.5)+dot(158,48)+dot(fault?217:144,95)+txt(129,56,"T/O",metal)+txt(fault?214:116,107,"LDG",gold):"");
+    case "altimeter":return id==="calibration"?calibration(glass):barometer(glass,value,id==="backup");
+    case "taxi":return taxiway(id,sampled,fault,seen);
+    case "landing":return runway(id,seen,checked,flow==="flatnose");
+    case "pitot":
+      if(id==="heat"&&seen!==2)return toggleView("Pitot heat",seen===1);
+      return pitot(id==="pitot"&&!sampled,fault,id==="heat");
+    case "papers":return dossier(sampled,fault,id==="guide");
+    case "balance":return balance(sampled,fault);
     case "selector":return detailArt(fuelSelector(value||"Both"));
-    case "master":return toggleView("Master",id==="master"&&task?.kind==="do"?checked:on,true,
-      (id==="on"&&panel==="g"&&!value)||on);
+    case "master":
+      if(flow==="walk"&&seen===1&&!checked)return airplane("final");
+      return toggleView("Master",on,true,(id==="on"&&glass&&!value)||on);
     case "switch":{
       if(id==="lights"&&["lowvolts","highcharge"].includes(flow))
         return switchBank([["BEACON",1],["LANDING",2],["TAXI",2],["NAV",3],["STROBE",3]],seen);
-      if(id==="front"||id==="rear")return toggleView(id==="front"?"Avionics bus 1":"Avionics bus 2",on);
-      if(id==="radiofan")return toggleView("Avionics master",on);
+      if(id==="front"||id==="rear"||id==="radiofan"){
+        const name=id==="front"?"Avionics bus 1":id==="rear"?"Avionics bus 2":"Avionics master";
+        return toggleView(name,on)+(seen===2?group("translate(203 63)",soundWaves):"");
+      }
+      if(id==="off"&&checked)return toggleView("Electric fuel pump",false)+txt(140,19,"Watch fuel flow",gold,14);
+      if(id==="switches")return group("translate(0 4)",switchBank([["LIGHTS",0],["PITOT HEAT",0],["FUEL PUMP",0]],0))+
+        txt(140,132,glass?"Leave magnetos as set":"Leave ignition as set",gold,15);
+      if(id==="loads"&&flow==="precaution")return group("translate(0 28)",switchBank([["AVIONICS",1],["OTHER LOADS",2]],seen));
+      if(id==="nav"&&flow==="start")return toggleView("Position lights",value?on:true);
+      if(id==="beacon"&&flow==="start")return group("translate(-54 0)",toggleView("Beacon",on))+
+        group("translate(54 0)",toggleView("NAV",on));
       if(id==="source")return box(63,25,154,109,faint)+txt(140,48,"CDI SOURCE",metal)+
         box(81,62,118,48,gold)+txt(140,92,"NAV / GPS",gold,16);
       if((id==="av"||id==="avoff")&&panel==="g"||["light","lights","buses"].includes(id)){
@@ -379,14 +405,23 @@ function detail(line,view){
         const goal=line.response==="On"||id==="buses";
         return labels.map((tag,i)=>group(`translate(${i?43:-43} 0)`,toggleView(tag,seen>i||checked?goal:!goal))).join("");
       }
-      if(["arm","standby"].includes(id)&&task?.kind==="do")return battery(seen,checked);
+      if(id==="elt")return eltRemote(glass,checked);
+      if(id==="arm"||id==="standby")return standbySwitch(id,seen,checked,value,flow==="start");
+      if(id==="engage"||id==="fd"||glass&&id==="ap")return flightDirector(id,on);
       return toggleView(line.name,on);
     }
-    case "key":return keySwitch(value||(id==="continue"?"Start":id==="crank"&&checked||id==="ign"&&!checked?"Both":"Off"));
-    case "brake":return box(58,58,164,38,metal)+box(66,63,48,28,faint)+txt(172,82,"PARK BRAKE",metal)+
+    case "key":{
+      if(id==="crank")return keySwitch(checked?"Both":"Off")+
+        (seen?txt(140,154,checked?"START → BOTH":"Prop clear",gold,14):"");
+      if(checked&&(flow==="walk"||flow==="secure"))return keySwitch("Off",false,true);
+      const cranking=flow==="startfire"&&id!=="secure";
+      return keySwitch(value||(cranking?"Start":id==="secure"||flow==="walk"?"Off":"Both"))+
+        (id==="continue"&&seen?txt(140,154,"Cranking",gold,14):"");
+    }
+    case "brake":return flow==="shortto"?braking(id,!checked,false,seen):box(58,58,164,38,metal)+box(66,63,48,28,faint)+txt(172,82,"PARK BRAKE",metal)+
       group(`translate(${(value==="Set"||id==="release"&&!checked)?-12:21} 0)`,poly("M29 72H99V83H29Z")+box(20,47,18,61,gold,dark))+
-      txt(140,134,value||(checked?"RELEASED":"VERIFY"),gold,13);
-    case "pedals":return detailArt(toeBrakes(sampled,id==="control"));
+      txt(140,134,value||(id==="release"&&!checked?(seen?"SET · PATH CLEAR":"SET"):"RELEASED"),gold,14);
+    case "pedals":return braking(id,sampled,fault,seen);
     case "lock":return id==="gust"?
       path("M45 135L110 19L165 15L178 126Z",metal,1.8,"#192638")+
       path("M145 21L151 129M88 62L168 58M68 97L173 94",faint)+
@@ -394,65 +429,54 @@ function detail(line,view){
       detailArt(controlLock(line.response==="Install"?checked:!checked));
     case "yoke":
       if(id==="controls")return travel(sampled,fault);
-      if(id==="disconnect")return yoke(0)+box(48,13,20,7,warn,warn,2)+circle(57,19,16,gold,"none");
-      if(id==="wind"&&seen>1)return pitchInput(false);
-      if(id==="rotate"||id==="elevator"||id==="override"&&seen===1)return pitchInput(true);
+      if(id==="disconnect")return disconnect(seen);
+      if(id==="wind"&&seen>1)return pitchInput(false,-12);
+      if((id==="rotate"||id==="elevator"||id==="override")&&seen===1)return pitchInput(true);
       return yoke(id==="wind"?(value==="Left"||seen||checked?-12:value==="Right"?12:0):sampled);
-    case "trim":return box(83,12,55,136,faint)+repeat(14,i=>path(`M88 ${18+9.5*i}h44`,metal,2))+
-      path("M153 17V143M145 80H166M149 30H160M149 130H160",metal)+txt(199,84,id==="trim"?"TAKEOFF":"TRIM",metal)+
-      group(`translate(0 ${value==="Nose up"?50:value==="Nose down"?-50:checked?0:-30})`,poly("M138 80l11-5v10Z"));
+    case "trim":return trim(id,seen,value);
     case "gauges":return fuelIndications(id,panel,sampled,fault);
-    case "alerts":{
-      if(panel==="g"){
-        const labels=id==="alerts"?["OIL PRESSURE","LOW VACUUM"]:
-          id==="lowvolts"?["OIL PRESSURE","LOW VACUUM","LOW VOLTS"]:
-          id==="result"&&!checked||fault?["LOW VOLTS"]:[];
-        return box(53,12,174,136,metal,"#080f19",8)+txt(140,37,"PFD · ALERTS",metal,13)+
-          path("M67 46H213",dim)+
-          (labels.length?labels.map((name,i)=>box(66,56+i*28,148,23,warn,"#542d27",2)+
-            txt(140,72+i*28,name,warn,13)).join(""):txt(140,99,"CLEAR",ok,15));
-      }
-      return ["OIL PRESS","LOW VAC","LOW VOLTS","FUEL L","FUEL R","DOOR"].map((name,i)=>{
-      const x=20+81*(i%3),y=42+38*Math.floor(i/3),lit=(id==="lamps"&&seen===1)||(id==="lights"&&fault&&i===2)||
-        (id==="result"&&!checked&&i===2)||(id==="lamps"&&i<3);
-      return box(x,y,76,34,lit?gold:faint,lit?"#4b341d":dark,3)+txt(x+38,y+21,name,lit?gold:faint,11);
-      }).join("");
-    }
-    case "display":return id==="bus"?electricReadings(id,fault,sampled):box(47,15,186,129,faint)+box(61,24,158,111,metal,"#2b597f")+
-      path("M62 81H218V134H62Z",metal,1,"#6c4c31")+repeat(5,i=>path(`M128 ${55+i*13}h24`,metal))+
-      box(68,42,27,76,metal)+box(186,42,27,76,metal)+path("M100 80H125L133 88M180 80H155L147 88",gold,2.7)+dot(140,81);
+    case "alerts":return alerts(id,glass,seen,sampled,fault);
+    case "display":return id==="bus"?electrical(id,sampled,fault):display(id,flow);
     case "shutoff":return detailArt(fuelShutoff(value==="Out · off"));
-    case "bottle":return id==="bottle"&&sampled?meter("CHARGE","PSI",fault?-99:4):detailArt(extinguisher());
+    case "bottle":
+      if(id==="bottle"&&sampled)return meter("CHARGE","PSI",fault?-99:4);
+      if(id==="extinguisher"&&checked)return detailArt(extinguisher(false))+
+        txt(221,88,"Practice",gold,15)+txt(221,111,"only",gold,15);
+      return detailArt(extinguisher(id!=="extinguisher"||seen>0));
     case "lights":return path("M19 53Q86 28 247 54L265 102 50 124Q20 125 19 53Z",metal)+
       path("M37 55Q133 45 255 81M37 83Q130 72 263 89",faint)+box(74,48,126,67,metal,dark,16)+
       circle(110,81,26,gold)+circle(164,81,26,gold)+repeat(5,i=>path(`M${96+i*7} 62v37m54-37v37`,faint));
-    case "tie":return path("M16 19L264 19M34 26L246 26M119 27V38Q121 61 140 61T161 38V26M130 27V41Q131 50 140 50T150 41V27",metal,2)+
-      path("M44 143H242M155 143a14 14 0 0 1 28 0",faint,2)+
-      (checked?dash("M140 72L168 129"):path("M142 60C156 35 119 37 136 68L169 143M149 78l-14 6m17-1-13 6m16-1-14 6m19 14-16-46",gold,3));
-    case "tail":return path("M29 116L85 65H190L251 116L146 129Z",metal,1.6,"#152437")+
-      path("M46 103L140 104 231 103M68 115L99 70M209 114L180 69M124 99L116 67",faint)+
-      poly("M43 105H235L252 117 142 129 29 117Z")+
-      path("M135 96L146 20 163 18 163 112 117 115Z",metal,1.4,dark)+
-      poly(`M156 23L${seen?179:166} 29V112H155Z`,fault?warn:gold);
-    case "aileron": case "flap": case "tab":return surface(part,id==="flaps"?checked:sampled,fault);
+    case "tie":return tieDown(flow==="secure",seen,checked);
+    case "tail":return tail(sampled,fault);
+    case "aileron": case "flap": case "tab":
+      return id==="margin"?iceEdge():surface(part,seen,sampled,fault,id==="flaps",!glass);
     case "tire": case "strut":
       if(id==="good")return ["Left","Right"].map((s,i)=>rearTire(i===1,value===s)+
         txt(i?210:70,140,s.toUpperCase(),value===s?gold:metal,14)).join("")+
         path("M95 -2L101 18Q107 42 138 33L163 25Q181 20 181 -2",metal,1.5,"#182c41")+
         path("M102 15Q141 25 179 0M133 1L137 19M153 15L157 25",faint,1);
-      if(part==="strut")return noseWheel(sampled&&fault);
-      return group("translate(-9 19) scale(1.15)",mainWheel(sampled&&fault?"wear":"clear"));
+      if(part==="strut")return noseWheel(fault)+(sampled?
+        path("M77 39H111M111 36V42",gold)+txt(49,44,"Strut",metal,15):"");
+      return group("translate(-9 19) scale(1.15)",mainWheel(fault?"wear":"clear"))+(sampled?
+        path("M69 91L56 112H42M196 80L219 46H235",gold)+
+        txt(44,131,"Brake",metal,15)+txt(233,37,"Tread",metal,15):"");
     case "sample":return cup(sampled,fault,id==="drains");
     case "dipstick":return dipstick(sampled,fault);
-    case "nose": case "prop":return front(part==="prop",fault);
+    case "nose": case "prop":return flow==="start"&&sampled?airplane("final"):front(part==="prop",fault,flow==="walk"&&sampled);
     case "filter":return box(55,29,170,103,metal,dark,14)+box(65,39,150,83,gold,dark,9)+
       repeat(15,i=>path(`M${77+i*9} 46v68`,faint,2))+path("M65 80H215",metal);
-    case "port": case "cap":return fitting(part,fault,checked);
+    case "port":return fitting(part,fault,checked)+(sampled?circle(140,80,25,gold,"none",2):"");
+    case "cap":return fitting(part,fault,checked)+(seen===1?
+      circle(140,80,37,gold,"none",2)+path("M177 80L210 61",gold)+box(201,28,65,59,faint)+
+        txt(233,49,"Seal",gold,14)+txt(233,75,"& vent",gold,14):"");
     case "vent":return path("M18 39H263M25 31H247M207 40L109 145H92L186 40Z",faint)+
       poly("M99 40V85L78 95V109L111 94V40Z")+path("M78 95L83 96V108",metal);
     case "stall":return path("M22 55Q53 24 259 42V107Q55 121 22 94Z",metal,1.7,dark)+path("M22 64H260M22 87H260M81 36V110M212 40V108",faint)+
-      box(120,59,54,33,metal,dark)+box(126,65,42,20,gold,"#060c15",2)+(sampled&&!fault?path("M184 62q12 12 0 25m7-33q20 20 0 41m7-48q29 28 0 55",gold,2):"");
-    case "door":return detailArt(cabinAccess(id,sampled));
+      box(120,59,54,33,metal,dark)+box(126,65,42,20,gold,"#060c15",2)+
+      (sampled?path("M111 50Q145 43 181 53L185 96 170 126 127 121 111 129 108 90Z",metal,1.6,"#92b1d172")+
+        path("M117 59Q128 98 128 117M175 72L167 120M122 107L154 116",metal,1.2)+
+        (fault?"":group("translate(204 64)",soundWaves)):"");
+    case "door":return door(id,seen);
     case "antenna":return path("M22 124Q150 74 258 123M22 135Q150 87 258 134",metal)+
       poly("M123 99L152 29 162 28 155 98Z")+box(110,97,60,11,metal)+circle(116,102,2,faint)+circle(162,102,2,faint);
     case "tank":return tankCheck(sampled,fault,view.lowLeft);

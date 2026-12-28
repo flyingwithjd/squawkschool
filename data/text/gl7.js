@@ -7,26 +7,26 @@ export default {
       viz: [{type:"station"}, {type:"experiment",opts:{id:"barb"}}],
       body2: `<h3>Why does the shaft turn from station to station?</h3>
 <p>Uneven heating creates pressure differences. The pressure gradient force pushes toward lower pressure. Earth’s rotation causes an apparent deflection of moving air, the [[Coriolis force]]. In the Northern Hemisphere it acts to the right of the motion. Surface winds spiral clockwise out of a high and counterclockwise into a low. <span class="src">AWH 10</span></p>
-<p><strong>Try a route.</strong> On the north side of a high, follow the clockwise circulation eastward. That’s a westerly wind, useful on an eastbound leg. You can find a similar tailwind south of a low. The actual forecast may change your choice.</p>
-<p>Descending air under a high often limits cloud growth, but a stable layer can trap haze or smoke. Air rising near a low may cool enough to form clouds and rain. Check visibility and ceilings at your airports.</p>
+<p><strong>Try a route.</strong> On the north side of a high, follow the clockwise circulation eastward. That’s a westerly wind, useful on an eastbound leg. You can find a similar tailwind south of a low. Before choosing a route, compare winds aloft at your cruise altitude and check for clouds and rain near the low.</p>
+<p>Air sinking under a high compresses and warms. With the same water vapor, the warmer air has lower relative humidity, so tall clouds have a harder time growing. A stable layer can still trap haze or smoke. Air rising near a low can cool enough to form clouds and rain. Check visibility and ceilings at your airports. <span class="src">AWH 12</span></p>
 <p><strong>Check the takeoff numbers too.</strong> Lower pressure or higher temperature can raise [[density altitude]]. In a normally aspirated airplane, expect less power and thrust. In calm air you need more ground speed for the same indicated liftoff speed. Recheck runway and climb margins. <span class="src">PHAK 11</span></p>
 <h3>Which chart are you reading?</h3>
 <p>On a general surface analysis, the upper right of a land station plot shows sea-level pressure. Restore a leading 9 or 10 and put the decimal before the last digit. Choose the value that fits the surrounding pressures. Near 1,010 mb, <strong>110</strong> means 1,011.0 mb. Near 997 mb, 972 means 997.2 mb.</p>
 <p>On the WPC aviation surface analysis shown here, <strong>110</strong> in that spot gives a ceiling of 11,000 ft AGL. Visibility in statute miles goes below the circle. The shaded part of the circle shows sky cover on both charts. Check the product legend before using a number. <span class="src">AWH 25</span></p>
 <p><strong>Pressure tendency</strong> describes change over time at one station. On the general land plot, −24 and a downward slant mean a steady fall of 2.4 mb in three hours. Falling pressure may signal an approaching low. <strong>Isobar spacing</strong> shows change over distance at one time. Check the chart and the local trend together. <span class="src">PHAK 12 · AWH 25</span></p>`,
-      kdr: { k: "Read station wind, rotation around highs and lows, and pressure trends.", d: "Check wind direction along the route against forecast speeds and headings.", r: "Confusing where air comes from with the direction it carries the airplane.", codes: ["PA.I.C.K3b"] } },
+      kdr: { k: "A station’s wind shaft points toward the source of the wind. A balloon drifts the other way.", d: "At 18Z, read the shaft and count the barbs. Which way and how fast would a balloon drift?", r: "Check the legend. The upper right shows sea-level pressure on the general plot and ceiling on the aviation plot.", codes: ["PA.I.C.K3b"] } },
     { id: "stab", label: "Lapse rates and stability · PHAK 12", title: "Will a lifted parcel keep rising?",
       body: `<p>At one airport the air is smooth but hazy. At another, puffy clouds build over the fields and you feel bumps. What makes air rise easily in one place and resist it in another?</p>
 <p><strong>Lift a pocket of air.</strong> Both it and its surroundings start at 20 °C. At 3,000 ft, compare the two temperatures at the same height. In this model a warmer parcel is less dense and tends to keep rising. A cooler parcel tends to sink back. That resistance to vertical motion is [[atmospheric stability]]. <span class="src">AWH 13</span></p>`,
       viz: { type: "parcel" },
       body2: `<h3>Why the lines separate</h3>
-<p>The solid blue line shows the surrounding air. Its temperature falls about 2 °C per 1,000 ft in the standard lower atmosphere. The actual [[lapse rate]] on a given day can be quite different.</p>
+<p>The solid blue line shows the surrounding air. In a standard atmosphere it starts at 15 °C at sea level and drops about 2 °C per 1,000 ft in the lower atmosphere. Four thousand feet up, that’s about 7 °C. The actual [[lapse rate]] on a given day can be quite different.</p>
 <p>The dashed gold line follows the lifted air. Lower pressure lets it expand. This [[adiabatic cooling]] is about 3 °C per 1,000 ft while the parcel is unsaturated. Descending air compresses and warms by [[adiabatic heating]].</p>
 <p><strong>Change only the moisture.</strong> When the parcel is saturated, [[condensation]] releases heat. It cools more slowly as it rises. The diagram uses 1.5 °C per 1,000 ft for this warm parcel. The actual rate varies. If the saturated parcel rises on its own after release while the unsaturated one sinks back, the layer is <strong>conditionally unstable</strong>. <span class="src">AWH 12, 13</span></p>
 <h3>What would you see outside?</h3>
 <p>Stable air often means a smoother ride. If temperature increases with height, you have an [[inversion]]. That stable layer can trap haze, smoke or fog near the ground. With enough moisture, stable air forced upward may form sheets of stratus.</p>
 <p>Heating from below can make air unstable. Look for building cumulus, showers and bumps. Check observations and pilot reports for conditions between the clouds too. <span class="src">PHAK 12</span></p>`,
-      kdr: { k: "Distinguish the surrounding lapse rate from the cooling of a rising parcel.", d: "Relate stability to the ride, cloud shapes and visibility.", r: "Assuming smooth air means good visibility.", codes: ["PA.I.C.K3a", "PA.I.C.K3c"] } },
+      kdr: { k: "A lifted parcel tends to keep rising if it’s warmer than the surrounding air at the same height.", d: "Set the surrounding air to cool 2 °C per 1,000 ft. Which model parcel keeps rising after release?", r: "Smooth air can come with poor visibility. An inversion can trap smoke near the runway.", codes: ["PA.I.C.K3a", "PA.I.C.K3c"] } },
     { id: "moist", label: "Dew point and cloud base · PHAK 12", title: "Dew point and cloud base",
       body: `<p>At the surface it’s 72 °F. The [[dew point]] is 61 °F. As a thermal rises, the air cools, but its dew point also falls. How far must that air rise before a cloud could form?</p>
 <p><strong>Track the gap.</strong> Every 1,000 ft of lift cools unsaturated air about 5.4 °F. The dew point drops about 1 °F. The gap closes by 4.4 °F. An 11 °F spread needs about 2,500 ft of lift. That estimates a cumulus [[cloud base]] <strong>above the ground</strong>. <span class="src">PHAK 12</span></p>`,
@@ -37,7 +37,7 @@ export default {
 <h3>Can humidity increase without adding water?</h3>
 <p>Yes. [[Relative humidity]] compares the actual water vapor pressure with saturation vapor pressure at the current temperature. Cooling lowers that saturation value. Cool the air to its dew point at constant pressure and it reaches 100% relative humidity. Watch a shrinking spread near sunset for possible fog.</p>
 <p>Moisture can also reach the air by [[evaporation]] from a wet ramp, or rain evaporating below a cloud. Snow shrinking directly into vapor is [[sublimation]]. Vapor turning directly to ice on a cold wing is [[deposition]]. <span class="src">PHAK 12 · AWH 6</span></p>`,
-      kdr: { k: "Relate dew point, temperature spread and relative humidity.", d: "Estimate a cumulus base from temperatures in °F or °C, then compare it with observations.", r: "Treating an estimate as a reported ceiling.", codes: ["PA.I.C.K3d"] } },
+      kdr: { k: "For surface-based cumulus, estimate 400 ft above the field per degree Celsius between temperature and dew point.", d: "Hold the temperature spread steady and raise field elevation. Which base estimate changes, AGL or MSL?", r: "A layer drifting in can sit well below your estimate. Check the reported cloud layers for the actual ceiling.", codes: ["PA.I.C.K3d"] } },
     { id: "fog", label: "Fog and frost · PHAK 12", title: "Fog and frost",
       body: `<p><strong>How did the air reach saturation?</strong> If you know what cooled the air or added the moisture, you can make a better guess about whether the fog will persist.</p>
 <ul><li><strong>Radiation fog.</strong> The ground loses heat to a clear night sky. The air next to it cools to its dew point. Watch low ground in light winds. Sunlight and mixing may clear it, but check before counting on that.</li>
@@ -52,7 +52,7 @@ export default {
 <p>Try the same 80 ft layer from a shallow angle. Light from the runway travels through more fog to reach your eye. Droplets scatter the light and wash out the markings. The angle in the picture is where you’re looking, independent of your flight path. Check the latest surface report and trend. Keep a clear route out and divert early if necessary. <span class="src">AWH 18 · Fig 24-3</span></p>
 <h3>What if the field is clear but the wing isn’t?</h3>
 <p>On a clear night the wing itself can cool below the reported air temperature. Water vapor may deposit directly as [[frost]] on the cold skin. Even a thin rough coating disrupts airflow, reduces lift and increases drag. Inspect the whole surface and remove all frost before flight. <span class="src">PHAK 12</span></p>`,
-      kdr: { k: "Explain how cooling or adding moisture can produce fog.", d: "Compare an overhead view through fog with a shallow view on final.", r: "Counting on fog to clear at sunrise or overlooking frost in above-freezing air.", codes: ["PA.I.C.K3j", "PA.I.C.K3k"] } },
+      kdr: { k: "Fog can form when cooling or added moisture brings air near the ground to saturation.", d: "Trace the 90° and 3° views through the same fog. Why might runway markings vanish on final?", r: "Even in above-freezing air, a wing can get cold enough for frost. Check the whole surface.", codes: ["PA.I.C.K3j", "PA.I.C.K3k"] } },
     { id: "cloud", label: "Clouds and ceilings · PHAK 12", title: "Cloud cover, cloud types and ceilings",
       body: `<p>At 1,800 ft the cloud base hasn’t moved. At first there’s no ceiling, then a ceiling appears at 1,800 ft. <strong>How much sky is covered?</strong></p>
 <p>Observers describe [[cloud cover]] in eighths, or oktas. From the field, imagine dividing the sky into eight equal parts.</p>
@@ -68,33 +68,33 @@ export default {
 <li><strong>Middle levels.</strong> Altostratus spreads like a sheet. Altocumulus appears in patches or rolls. Small turrets called <em>castellanus</em> hint at instability aloft. Smooth lenses called <em>lenticularis</em> can mark mountain waves. Cold clouds here can contain supercooled water.</li>
 <li><strong>High levels.</strong> Look for wispy cirrus, a thin veil of cirrostratus or tiny ripples of cirrocumulus. High clouds often contain ice crystals. Watch the trend as a veil spreads and thickens.</li></ul>
 <p>The shape gives clues. Check actual heights, movement, precipitation and pilot reports before choosing a route. <span class="src">PHAK 12 · AWH 12, 16, App A</span></p>`,
-      kdr: { k: "Connect cloud shapes, amounts and ceilings.", d: "Identify the lowest reported ceiling and check lower clouds for clearance.", r: "Clouds can hide terrain or a growing thunderstorm.", codes: ["PA.I.C.K3f", "PA.I.C.K3d"] } },
+      kdr: { k: "The lowest broken or overcast layer sets the ceiling. When the sky is completely obscured, use reported vertical visibility.", d: "Increase lower cloud cover from four eighths to five. What happens to the ceiling if both bases stay put?", r: "Scattered clouds below a high ceiling can hide a pass. Allow the required clearance from those clouds too.", codes: ["PA.I.C.K3f", "PA.I.C.K3d"] } },
     { id: "front", label: "Air masses and fronts · PHAK 12", title: "Fronts and the weather at your airport",
       body: `<p><strong>Which air mass is taking over?</strong> The transition between air masses is a [[front]]. At a cold front the colder air advances. At a warm front warmer air replaces cooler air. In both cases, follow the <strong>warmer air</strong> to see what’s rising.</p>
-<ul><li><strong>Cold front.</strong> Dense air wedges underneath. A [[fast-moving cold front]] can lift moist, unstable air rapidly enough to build a narrow band of showers or thunderstorms. A squall line can form well ahead. Stay clear of the whole line. Even when the sky clears behind the front, winds can remain gusty.</li>
+<ul><li><strong>Cold front.</strong> Dense air wedges underneath. A [[fast-moving cold front]] can lift moist, unstable air rapidly enough to build a narrow band of showers or thunderstorms. A squall line can form well ahead. Stay clear of the whole line. Watch successive reports as the front passes. Temperature and dew point often drop, winds shift and falling pressure turns to a rise. Gusts can persist even after the sky clears. <span class="src">AWH 11 · PHAK 12</span></li>
 <li><strong>Warm front.</strong> Warm air rises more gradually over retreating cold air. Far ahead of the surface boundary, high wisps of cirrus can give way to a veil of cirrostratus, then lower altostratus and nimbostratus. Watch for falling ceilings, steady rain, fog and storms hidden in the layers. <span class="src">AWH 11</span></li></ul>
-<p>Try <strong>Passing</strong> and <strong>Behind</strong>. Look for a wind shift, a change in temperature and dew point, and a change in the pressure trend. Conditions vary with moisture, stability and the path of the system. Use the local reports to recheck your runway choice.</p>`,
+<p>Try <strong>Passing</strong> and <strong>Behind</strong>. Look for a wind shift, a change in temperature and dew point, and a change in the pressure trend. Suppose the wind shifts from straight down the runway to nearly across it. Even if the rain has stopped, check the crosswind, including gusts, before you commit to landing.</p>`,
       body2: `<p><strong>Follow the line.</strong> A surface chart shows where the boundary meets the ground at the chart’s valid time. The slope extends into the air. Cloud or rain can arrive before the line reaches you.</p>
 <ul><li>Blue triangles point where a <strong>cold front</strong> is moving. Red semicircles face the advance of a <strong>warm front</strong>.</li>
 <li>Red semicircles and blue triangles on <strong>opposite sides</strong> mark a <strong>[[stationary front]]</strong>. Neither air mass gains much ground. Clouds and rain can linger for days even with wind along the boundary.</li>
 <li>Purple triangles and semicircles on the <strong>same side</strong> mark an <strong>[[occluded front]]</strong>. A cold front has caught up with a warm front and lifted the warm air off the surface. Layers and embedded storms can occur on either side. <span class="src">PHAK 12 · AWH 11, 25</span></li></ul>
 <p>In the practice chart, compare reports three hours apart. <strong>15Z</strong> means 1500 UTC. <strong>30016G26KT</strong> means the wind is from 300° true at 16 kt gusting to 26 kt. A wind shift also changes your drift correction en route. Check pressure along the trip. Flying toward lower pressure with the old higher altimeter setting puts you lower than indicated. <span class="src">PHAK 8, 12</span></p>`,
       viz: [{ type: "front" }, { type: "front-chart" }],
-      kdr: { k: "Read four front symbols and explain why weather can arrive before the surface front.", d: "Compare reports and chart times to reassess the runway and the route.", r: "Assuming the line marks the edge of hazardous weather.", codes: ["PA.I.C.K3e"] } },
+      kdr: { k: "Ahead of a warm front, rising air can lower ceilings long before the surface boundary reaches the airport.", d: "Compare the 15Z and 18Z warm front charts. How far did the ceiling fall while the front stayed west?", r: "Even after the rain stops, a wind shift and gusts can leave you with too much crosswind.", codes: ["PA.I.C.K3e"] } },
     { id: "ts", label: "Thunderstorms and icing · PHAK 12", title: "Thunderstorms and icing",
       body: `<p><strong>Watch the air inside one cell.</strong> Lift starts moist air rising. Instability lets it keep going. An updraft builds a towering cloud in the cumulus stage.</p>
-<p>Falling precipitation drags air down. Evaporation cools the air, strengthening the descent. Now rising and sinking air meet in the <strong>mature stage</strong>, usually the most violent. Downdrafts eventually cut off the supply of warm, moist air. Even a dissipating cell can send a gust front across the airport. <span class="src">PHAK 12 · AWH 22</span></p>
-<p><strong>Leave room on the map.</strong> Use at least <strong>20 NM</strong> around thunderstorms when planning. Hail, lightning, turbulence and outflow can reach beyond the rain, especially under an anvil. Allow extra room for growth, movement and radar delay. Detour well clear of a [[squall line]] or wait. Never try to slip under, over or between its cells. <span class="src">AC 91-92 p. 15 · AIM 7-1-27</span></p>
+<p>Falling precipitation drags air down. Evaporation cools the air, strengthening the descent. Now rising and sinking air meet in the <strong>mature stage</strong>, usually the most violent. Downdrafts eventually cut off the supply of warm, moist air. Even a dissipating cell can send a [[gust front]] across the airport. That leading edge of outflow can shift the runway wind suddenly, before a drop of rain falls. <span class="src">PHAK 12 · AWH 22</span></p>
+<p><strong>Leave room on the map.</strong> Plan to stay at least <strong>20 NM</strong> from each thunderstorm. Hail, lightning, turbulence and outflow can reach beyond the rain, especially under an anvil. Allow extra room for growth, movement and radar delay. Detour well clear of a [[squall line]] or wait. Never try to slip under, over or between its cells. <span class="src">AC 91-92 p. 15 · AIM 7-1-27</span></p>
 <details class="worked"><summary>What can the rain hide?</summary><p>Inside a rain shaft, heavy rain and hail can disrupt an engine. A storm embedded in other clouds can be invisible. Even a tornado, a rotating column of air reaching the ground, may show only part of a funnel. Keep your distance even if you can see daylight beyond the rain. <span class="src">AWH 22</span></p></details>`,
       viz: [{ type: "tslife" }, {type: "ice-shapes"}],
       body2: `<p><strong>Can you get wing ice without a storm?</strong> Yes. Even quiet layers of cloud can hold supercooled water, liquid drops below freezing. Watch especially from 0 to −20 °C in visible moisture. Colder air can contain liquid drops too. <span class="src">AWH 20</span></p>
 <p>Small drops that freeze on impact trap air in rough, white [[rime ice]]. Larger drops can flow back before freezing into [[clear ice]] or glaze. [[Mixed ice]] combines the textures. All three can disrupt airflow and raise stall speed.</p>
 <p><strong>Look below the cloud too.</strong> Freezing rain or drizzle can deliver supercooled large drops (SLD) well aft of the leading edge. Pitot heat won’t protect the wings. This 172S prohibits flight into known icing conditions. Avoid the hazard and, if surprised, exit promptly using the aircraft checklist. <span class="src">AWH 20 · 172S POH 2, 3</span></p>`,
-      kdr: { k: "Trace a cell’s life cycle and explain how drops change the wing.", d: "Choose a route well clear of storms and icing or wait.", r: "Trusting a gap in the rain or a smooth-looking coating.", codes: ["PA.I.C.K3h", "PA.I.C.K3i", "PA.I.C.R1c"] } },
+      kdr: { k: "A thunderstorm’s downdraft spreads out at the surface. Its gust front can reach the runway before the rain.", d: "Sketch a detour at least 20 NM from each thunderstorm. Where would you leave extra room for growth and movement?", r: "Freezing drizzle can coat the wings even below cloud base. Pitot heat leaves the wings unprotected.", codes: ["PA.I.C.K3h", "PA.I.C.K3i", "PA.I.C.R1c"] } },
     { id: "scn", label: "Flight decisions", title: "Read the sky before you go",
       body: `<p>Start with a flight window, then use the new wind and cloud clues to decide whether you’d still go.</p>`,
       viz: { type: "scenario", opts: { set: "gl7" } },
-      kdr: { k: "Recognize a frontal passage and the clues to mountain waves.", d: "Predict the weather a front or ridge will bring.", r: "Fronts and terrain-driven turbulence.", codes: ["PA.I.C.R1", "PA.I.D.R3"] } },
+      kdr: { k: "A stationary, lens-shaped cloud can mark a mountain wave. Strong winds can flow right through it.", d: "Sketch the ridge and wind. Mark the lee side and a way back toward open terrain.", r: "A short local flight can put your return right at frontal passage. Check the gusts expected at landing time.", codes: ["PA.I.C.R1", "PA.I.D.R3"] } },
   ],
 };
 
@@ -104,7 +104,7 @@ export const reasoning = {
     question: "The rain is retreating. Why did the windsock just swing around?",
     why: "Evaporation helps cool the descending air. When that dense air hits the ground, it spreads sideways. Its leading edge can reach the airport while the rain is still miles away.",
     change: "You can see the field through a bright gap under the anvil. What could still cross your route?",
-    answer: "Hail, gusts and turbulent air extend beyond the visible cloud. Keep well clear. Allow at least 20 NM around thunderstorms, extra room for change, or wait it out.",
+    answer: "Hail and turbulent air can reach well beyond the visible cloud. Keep at least 20 NM away and allow more room for a growing or moving storm. If you can’t do that, wait or take a different route.",
     find: "cumulus mature dissipating stages, gust front, anvil, storm avoidance distance, thunderstorm outflow, funnel cloud, thunderstorm avoidance distance, storm separation",
     source: "AWH 22 · AIM 7-1-27 · AC 91-92 §8.2",
   },
@@ -113,7 +113,7 @@ export const reasoning = {
     question: "Why can a glossy film be as urgent as a rough white ridge?",
     why: "Water that stays liquid after impact can spread before it freezes. Clear ice can be difficult to see and can change the wing’s shape far back from the leading edge.",
     change: "The cloud base is above the route, but freezing drizzle falls below it. Does flying beneath the cloud solve the problem?",
-    answer: "No. Supercooled drops can reach the airplane in the precipitation. Stay clear of icing and use the airplane’s escape checklist promptly if ice appears.",
+    answer: "No. Supercooled drops can reach the airplane in the precipitation. Avoid that route. If ice starts to form, leave the icing conditions promptly and follow the airplane’s icing checklist.",
     find: "clear ice vs rime ice, glaze ice, mixed icing, freezing drizzle below cloud, supercooled large drops, wing contamination",
     source: "AWH 20 · 172S POH 2, 3",
   },
@@ -152,7 +152,7 @@ export const reasoning = {
   },
   "fog": {
     initial: {mode:"adv"},
-    question: "The coast is still foggy at noon with wind blowing in from the ocean. Did the forecast have to be wrong?",
+    question: "An onshore breeze is still blowing at noon. Why hasn’t the sun cleared the coastal fog?",
     why: "Moist air moving over a colder surface can keep reaching saturation even in daylight. Ask what the wind is delivering before counting on sunshine to clear advection fog.",
     change: "At an inland field the wind is light and the ground has been losing heat under clear skies all night. Where would you check for the first fog?",
     answer: "Check the valley floor. Cooler air can drain downhill and collect there. If it cools to its dew point, radiation fog can fill the low ground while the hilltops stay clear.",
@@ -179,7 +179,7 @@ export const reasoning = {
     question: "Snow melts into rain aloft. What if the rain encounters only a thin layer of subfreezing air near the runway?",
     why: "Drops may remain liquid below freezing. They can freeze rapidly on the airplane. Freezing rain can make the approach dangerous even if the runway is in sight.",
     change: "Ice pellets are now bouncing on the ramp. Have the drops frozen before they can reach a climbing airplane?",
-    answer: "You can’t count on it. The pellets may have refrozen below a layer of supercooled rain. Stay out of the icing conditions and reassess the whole route.",
+    answer: "You can’t count on it. The drops may still be liquid in the subfreezing air above you and freeze into pellets only as they fall farther. Stay out of the icing conditions and reassess the whole route.",
     find: "PL ice pellets,sleet,FZRA freezing rain,freezing drizzle,virga,hail",
     source: "AWH 14, 20, 22",
   },

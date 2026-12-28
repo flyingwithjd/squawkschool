@@ -27,7 +27,7 @@ await diagramTest(async({p,press,fit})=>{
     ["gl8/adv","18Z"],
     ["rg3/fuel","Wind"],
     ["gl9/kinds/2","Autoland"],
-    ["gl9/systems/2","Shared fault"],
+    ["gl9/systems/2","Both screens"],
     ["fl10/poweron","Sinking"],
     ["gl14/fp","Parked"],
     ["gl15/prep","Route"],

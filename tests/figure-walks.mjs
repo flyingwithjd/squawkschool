@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { FIGS } from "../data/figures.js";
+import { QUESTIONS } from "../data/index.js";
+import { FIGURE_ANSWERS } from "../data/figure-answers.js";
 import { FIGURE_GUIDES } from "../data/figure-guides.js";
 const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
 const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
@@ -101,6 +103,9 @@ try {
     assert.equal(await page.locator(".walk-button").count(),0);
     await page.locator(".choice").first().click();
     await page.locator(".conf .chip").first().click();
+    const text=await page.locator(".qtext").textContent();
+    const question=Object.values(QUESTIONS).find(q=>q.q===text);
+    assert.ok(question,"unknown question "+text);
     const triggers=page.locator(".answer-figures .walk-button");
     assert.equal(await triggers.count(),2);
     const before=await page.locator(".verdict .review-note").innerText();
@@ -115,7 +120,7 @@ try {
       const trigger=triggers.filter({hasText:String(n)});
       await trigger.click();
       await dialog.locator(`.figv img[src$="/f${n}.webp"]`).waitFor();
-      for(const step of FIGURE_GUIDES[n]){
+      for(const step of FIGURE_ANSWERS[n](question.id)){
         await dialog.getByRole("heading",{name:step.title,exact:true}).waitFor();
         assert.equal(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1),true);
         await dialog.locator(".fig-steps .pri").click();

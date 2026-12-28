@@ -61,6 +61,20 @@ if(process.env.BROWSER)await diagramTest(async({p,open,press,fit})=>{
       assert.doesNotMatch(await root.innerText(),/no response needed|probably the pressure/i);
       const heat=root.locator('[data-instrument="cht"]');
       assert.equal(await heat.count(),kind==="round"?0:1);
+      if(kind==="g1000"){
+        const limit=await root.locator("svg text").filter({hasText:/^CHT °F$/}).evaluate(label=>{
+          const cell=label.parentElement;
+          const line=cell.querySelector("line");
+          const band=cell.querySelector("rect");
+          const scale=band.nextElementSibling;
+          return line && {
+            end:Math.abs(line.x1.baseVal.value-scale.x.baseVal.value-scale.width.baseVal.value)<1,
+            normal:Math.abs(band.width.baseVal.value/scale.width.baseVal.value-.75)<.01
+          };
+        });
+        assert.deepEqual(limit,{end:true,normal:true},"100–500 °F scale, 200–500 °F green, 500 °F red line");
+        assert.match(await heat.getAttribute("aria-label"),/500 °F/);
+      }
       const pressure=root.locator('[data-instrument="op"]');
       await press(pressure);
       assert.match(await root.locator(".oil-marking").innerText(),/50–90/);

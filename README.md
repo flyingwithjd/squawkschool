@@ -18,7 +18,8 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 - **Today’s study session** at `/session` follows the next unread topics and any interrupted check, with up to five due questions. It targets roughly 30 minutes and finishes at a natural break. Times are planning estimates. A preview gives no credit. Progress and practice schedules stay on the device.
 - **Study by ACS task** at `/acs` covers 45 single-engine land tasks from [FAA-S-ACS-6C](https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf). Each task has a short sequence, a question to discuss, and optional practice from the related pages. For example, `/session/PA.I.F` covers performance and limitations. Reading counts describe these pages only. Assessment of flight proficiency belongs with an instructor.
 - **Related questions** follow each teaching page. Answers open in place with an ungraded interactive illustration. Closing the example restores focus to the question. Optional activities are grouped under **Explore beyond this lesson**. Lesson search opens over the current activity. Students can return to the same diagram and inputs after checking a definition.
-- The 2,186-item bank supports additional practice. The home screen offers the next step. The subject guide provides another way in. The practice test is a separate activity with its own history. Its question selection is an editorial mix and does not predict an FAA score.
+- **Mental math** at `/mental-math` lets students try 102 techniques with different numbers. There are also short drills in 94 readings. In `/mental-math?topic=runway`, type the other runway number and choose the letter for a parallel runway. **Show hint** gives a starting point. Checking an answer shows the arithmetic. **Mix it up** revisits missed skills with fresh numbers. Back returns to the same exercise after a lesson detour. A shared URL opens a fresh problem.
+- The 2,200-item bank supports additional practice. Each incorrect choice or first misplaced step gets a specific explanation. **Work it out** opens an ungraded exercise, an optional illustration where available and the relevant lesson text. Closing it returns to the question. The home screen offers the next step. The subject guide provides another way in. The practice test is a separate activity with its own history. Its question selection is an editorial mix and does not predict an FAA score.
 - A correct, eligible answer marked **Certain** can count toward readiness. A miss opens a blind spot. Rereading is always available. A missed item waits 12 hours before scheduled practice. Clearing it takes two consecutive correct, Certain answers at scheduled reviews, or three if the miss was marked Certain. Review sets contain at most five items.
 - In Course search, try **keel effect**, **what units are moments measured in** or **cloud cover**. Try **nose gear**, **rotation** or **displaced threshold** to open an interactive example without leaving search. A diagram result opens a teaching view with a question and a follow-up. A reading returns to the lesson. The [ground school audit](PHAK_AUDIT.md) includes the scope, search checks and an instructor exercise for each handbook chapter and appendix.
 - Flight Lab includes **Trips** for linked decisions and **Skill checks** for additional practice. Students can return to the related lesson from an exercise. The course flight at `/flight/trips/capstone` carries one load, weather briefing and fuel plan through a diversion. Selected lessons also link directly to matching Radio Trainer flights and Landing Challenge courses.
@@ -32,19 +33,25 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 | `js/app.js`, `js/views/`, `css/app.css`, `css/learn.css` | Routes, reading and review, common UI and responsive lesson layouts |
 | `data/course.js`, `data/order.js`, `data/path.js` | Mission order, page order, checkpoint boundaries, first-pass questions and review links |
 | `data/index.js`, `data/text/`, `data/lessons/`, `data/modules/` | Unit registry, teaching copy, practice questions, explanations and sources |
+| `data/guide/index.js`, `data/questions/index.js` | Load the teaching prompts or questions for a single unit. Keep these two loaders when rebuilding. |
 | `data/qsec.js`, `data/skills.js`, `data/acs-focus.js` | Teaching page for each question, subject routes and ACS subtopics |
 | `js/viz/`, `data/worked.js`, `data/figure-guides.js` | Interactive visuals, worked decisions and guided figure reading |
 | `data/checklists/`, `js/core/checklists.js`, `js/views/procedures.js`, `js/viz/checklist*.js`, `css/checklists.css` | Procedure index, 172S examples, local progress, training illustrations and controls |
 | `js/core/reading.js`, `data/glossary.js`, `data/handbook-terms.js` | Reading links and definitions |
 | `js/core/course-search.js`, `js/core/study-search.js`, `data/handbook-topics.js` | Search, student vocabulary and links to teaching examples |
 | `data/related/*.js` | Optional questions keyed by lesson and page. Each row contains a target page, question, explanation and optionally a one-based illustration number and initial settings. |
-| `data/lesson-prompts.js`, `data/lesson-answers.js`, `data/transfer.js`, `data/scenarios*.js` | Recall prompts, explanations, follow-ups and linked decisions |
+| `data/lesson-prompts.js`, `data/lesson-answers.js`, `data/scenarios*.js` | Recall prompts, explanations and linked decisions |
+| `data/feedback/*.js`, `data/application/*.js`, `js/views/work-through.js` | Response to each missed choice or step, guided follow-ups, new situations and links to interactive examples. `data/transfer.js` imports all guided follow-ups for tests. The browser loads individual lessons. |
+| `data/math-index.js`, `data/math-review.js`, `js/core/mental-math.js`, `js/views/mental-math.js`, `js/viz/math-sketch.js` | Mental math topics and page links, related question IDs, exercises, interaction and illustrations |
+| `assets/brand/squawk-mark.svg`, `js/viz/yoke.js`, `js/viz/drafting.js`, `js/viz/cockpit-scene.js` | The logo on lesson, checklist and cockpit yokes. The landing controls and replays share their page’s embedded `#squawk` symbol. |
 | `data/investigations.js`, `js/core/trips/`, `js/views/lab-trips.js` | Flight Lab skill checks, linked decisions and saved trip progress |
 | `js/core/store.js`, `js/core/srs.js`, `js/core/progress.js` | Student data, review schedule, eligibility and progress |
 | `js/activities.js`, `css/activities.css`, `landing/` | Activities menu and the standalone landing simulator |
 | `LICENSES/`, `radio/audio/README.md`, `radio/asr/p1/` | Asset notices and model credits |
 
 Keep question IDs and unit/page keys stable. Saved attempts, due dates, notes and links refer to them. When moving an existing question, check `PREVIOUS_PAGES` in `data/path.js` so prior readers keep their scheduled review. When adding a question, check its source against the current publication, explain the decision and verify that the linked page teaches it. Review every answer option after shuffling.
+
+Use the owning unit in `QUESTIONS[id].lesson` for feedback, even when a different unit teaches the question. Key each explanation in `data/feedback/<unit>.js` by the original choice text, including punctuation. For ordering questions, explain each step except the last. Include a new situation in `data/application/<unit>.js` or a calculation link in `data/math-review.js`. For guided questions also include the worked comparison. If a diagram starts with a preset, try that state in both the lesson and the smaller review window.
 
 Checklist deep links use `/procedures/<phase>/<line>`. Keep line IDs stable within a phase. When procedures change, review saved progress and scenario compatibility, the corresponding cockpit drill, and the linked handbook edition and page. Normal and emergency scenarios have separate records for each panel. A completed walk starts a different set of findings on the next rehearsal. An interrupted walk retains its examples.
 
@@ -57,7 +64,14 @@ node tools/build-coverage.mjs
 node tools/build-acs.mjs
 node tools/tag-sections.mjs --check
 node tests/validate.mjs
+node tests/catalog.mjs
+node tests/lesson-guides.mjs
+node tests/question-sets.mjs
+node tests/acs-paths.mjs
+node tests/review-timing.mjs
+node tests/review-panes.mjs
 node tests/checklist-data.mjs
+node tests/checklist-art.mjs
 node tests/brake-tire.mjs
 node tests/acronyms.mjs --static
 node tests/mission-path.mjs
@@ -66,6 +80,13 @@ node tests/topic-recovery.mjs
 node tests/guided-path.mjs
 node tests/knowledge-areas.mjs
 node tests/answer-bias.mjs
+node tests/choice-explanations.mjs
+node tests/application-data.mjs
+node tests/mental-math.mjs
+node tests/math-balance-sketch.mjs
+node tests/math-compass-sketch.mjs
+node tests/math-review.mjs
+node tests/math-search.mjs
 node tests/ground-search.mjs
 node tests/student-questions.mjs
 node tests/handbook.mjs
@@ -75,7 +96,9 @@ node tests/trips.mjs
 node tests/investigations.mjs
 ```
 
-The page-index build writes `data/pageindex.js`, `data/searchpages.js` and `data/teaching-index.js`. The latter two are loaded on demand. Rebuild after editing a reading, glossary entry, teaching example, question, recall prompt or search normalization rule. Run `node tools/build-pageindex.mjs --check` to verify the files. Keep chapter examples in `PHAK_AUDIT.md` in sync with the question bank.
+The catalog build writes `data/catalog.js`, `data/references.js`, each unit file under `data/guide/` and `data/questions/`, and the lesson list in `index.html`. The coverage and ACS builds update `data/coverage.json` and `data/acspages.js`. Edit the sources before running the builders. When adding a unit, include its guided comparison imports in `data/transfer.js`.
+
+The page-index build writes `data/pageindex.js`, `data/searchpages.js`, `data/teaching-index.js` and `data/review-panes.js`. The last three load on demand. The recap uses the review map to reopen a question’s diagram or worked example on its own lesson page. A borrowed diagram leaves the link with the original reading. Rebuild after editing a reading, glossary entry, teaching example, question, recall prompt or search normalization rule. Run `node tools/build-pageindex.mjs --check` to verify the files. Keep chapter examples in `PHAK_AUDIT.md` in sync with the question bank.
 
 The validator uses `tests/fixtures/acs-6c.json`. Optionally supply an independent code map with `ACS_FILE`. Updating the ACS requires checking the fixture, links, codes, question mapping and instructional content together.
 
@@ -88,12 +111,19 @@ QA_DIR="$(mktemp -d)"
 npm install --prefix "$QA_DIR" playwright-core
 export NODE_PATH="$QA_DIR/node_modules"
 "$QA_DIR/node_modules/.bin/playwright-core" install webkit
-for test in clean-paths study-session task-study related-questions student-lookup lesson-returns review-recovery illustration-checks primary-nav activities preflight-map presolo worksheet-load checklists checklist-navigation landing-mobile-audio learning-journey ground-layout part-preview ramp-feedback flight-principles lesson-instruments lesson-previews figure-walks review-sets worked-examples answer-position short-field airport-lights airspace-contact
+for test in clean-paths lookup-press study-session task-study related-questions student-lookup lesson-returns review-recovery review-destinations application-situations illustration-checks primary-nav activities preflight-map presolo worksheet-load checklists checklist-navigation landing-mobile-audio learning-journey ground-layout part-preview ramp-feedback flight-principles lesson-instruments lesson-previews figure-walks review-sets worked-examples answer-position short-field airport-lights airspace-contact
 do
   node "tests/$test.mjs" || exit 1
   WEBKIT=1 node "tests/$test.mjs" || exit 1
 done
 ALL_QUESTIONS=1 WIDTHS=390 node tests/related-questions.mjs
+ALL=1 WIDTHS=390 node tests/review-illustrations.mjs
+for test in home-loading queue-loading lesson-guide-loading lesson-practice practice-loading check-credit check-resume unread-misses coverage quiz-scroll diagram-dependency context-restore \
+  review-viewport review-dropout application-situations mental-math-layout math-mix math-return math-accessibility taxi-corner cockpit landing-rudder-replay yoke-marks
+do
+  node "tests/$test.mjs" || exit 1
+  WEBKIT=1 node "tests/$test.mjs" || exit 1
+done
 CONTROLS=1 WIDTH=1024 HEIGHT=900 node tests/course-visuals.mjs
 WIDTH=320 HEIGHT=700 node tests/course-visuals.mjs
 WIDTH=390 HEIGHT=844 WEBKIT=1 node tests/course-visuals.mjs

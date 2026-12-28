@@ -33,14 +33,29 @@ await diagramTest(async({p,open,press,fit})=>{
   assert.deepEqual(faults,[]);
   await fit(root);
   assert.match(await values(),/2350 RPM/);
+  // On a phone the main readout and feedback need to stay with the
+  // sliders. A secondary diagram can easily be a full screen tall.
+  if (p.viewportSize().width<=390) {
+    const placement=await root.evaluate(el=>{
+      const bounds=s=>el.querySelector(s).getBoundingClientRect();
+      const result=bounds(".caption"), strip=bounds(".vstrip");
+      const readout=el.querySelector(".prop-readout");
+      return [result.bottom<=strip.top+1, result.bottom-bounds(".ctrl-live").top<510,
+        readout.offsetWidth>0 && readout.scrollWidth<=readout.clientWidth+1];
+    });
+    assert.deepEqual(placement,[true,true,true]);
+    assert.match(await label(),/2350 RPM/);
+  }
   await tab("climb");
   await tab("0");
+  assert.match(await root.locator("svg.lab3d").getAttribute("aria-label"),/near the hub selected/);
   assert.match(await label(),/Hub · Blade 43° · AOA 13°/);
   await fit(root);
   await tab("flat");
   assert.match(await label(),/Blade 21° · AOA -/);
   await fit(root);
   await tab("2");
+  assert.match(await root.locator("svg.lab3d").getAttribute("aria-label"),/near the tip selected/);
   assert.match(await label(),/Blade 21° · AOA [1-9]/);
   await tab("tw");
   assert.match(await label(),/Tip · Blade 17°/);

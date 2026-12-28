@@ -31,10 +31,10 @@ export function choose(wdir, wkt, cur = "27") {
 }
 export function mount(host, opts = {}) {
   const F = frame(host, { heading:true, cls: "segc capin", corners: { tl: "Example airport", tr: "AIM 4-3-4" } });
-  let wdir = ((opts.wind ?? 240) % 360) || 360, wkt = opts.speed ?? 12, showTet = false, use = choose(wdir, wkt, "27").use, st = null;
-  let south = false;
+  let wdir = ((opts.wind ?? 240) % 360) || 360, wkt = opts.speed ?? 12, showTet = !!opts.initial?.tetrahedron, use = choose(wdir, wkt, "27").use, st = null;
+  let south = opts.initial?.field==="B";
   const turn = k => (k==="27")!==south ? "right" : "left";
-  let compact=true,L=null,el=null,E={};
+  let compact,L=null,el=null,E={};
   // ---------- scene ----------
   function build() {
     const layout=compact?LAY.narrow:LAY.wide;
@@ -152,11 +152,11 @@ export function mount(host, opts = {}) {
   const sSpd = slider(rowS, { label: "Wind speed", min: 0, max: 25, value: wkt, fmt: (v) => v + " kt", oninput: (v) => { wkt = v; update(); } });
   sDir.el.dataset.k = "dir"; sSpd.el.dataset.k = "spd";
   rowC.append(h("span", { class: "seg-lab" }, "Indicators"));
-  chips(rowC, [["0", "Wind sock"], ["1", "+ Tetrahedron"]], "0", (v) => { showTet = v === "1"; update(); }, { label: "Indicators" });
+  chips(rowC, [["0", "Wind sock"], ["1", "+ Tetrahedron"]], showTet?"1":"0", (v) => { showTet = v === "1"; update(); }, { label: "Indicators" });
   const airports=h("div",{class:"seg-ch"});
   rowC.after(airports);
   airports.append(h("span",{class:"seg-lab"},"Pattern"));
-  chips(airports,[["A","Field A"],["B","Field B"]],"A",v=>{
+  chips(airports,[["A","Field A"],["B","Field B"]],south?"B":"A",v=>{
     south=v==="B";
     build();
     update();
@@ -253,16 +253,22 @@ export function mount(host, opts = {}) {
     if (!red && wkt > 0) { const off = (now * wkt * 0.012) % 220; E.wmov.setAttribute("transform", `translate(${off.toFixed(1)} 0)`); drawSock(Math.sin(now / 170) * (1 + 3 * (1 - Math.min(1, wkt / 15))),true); }
   }
   const run = loop(F, (now) => { if (!reduced()) running = true; if (now - lastDraw < 33) return; lastDraw = now; frameFn(now); });
-  build(); update();
-  const observer=new ResizeObserver(([entry])=>{
-    const isCompact=entry.contentRect.width<665;
-    if(isCompact===compact)return;
-    compact=isCompact;
+  function fit() {
+    const next=F.stage.getBoundingClientRect().width<665;
+    if(next===compact)return;
+    compact=next;
     build();
     update();
+  }
+  // Measure after frame() places the controls. Switching layouts changes the
+  // stage height, so do that work outside its resize notification.
+  queueMicrotask(fit);
+  let resizeFrame=0;
+  const observer=new ResizeObserver(()=>{
+    if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;fit();});
   });
   observer.observe(F.stage);
-  F.on(()=>observer.disconnect());
+  F.on(()=>{observer.disconnect();cancelAnimationFrame(resizeFrame);});
   run.start();
   return { destroy: () => F.destroy() };
 }

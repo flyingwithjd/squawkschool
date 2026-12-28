@@ -20,8 +20,10 @@ if(process.env.BROWSER)await diagramTest(async({open,press,p,width})=>{
   const root=await open("gl2/ap",".viz.ap3d");
   const click=t=>press(root.getByRole("button",{name:t,exact:true}));
   await click("Single-axis");
+  assert.equal(await root.locator(".corner.tr").textContent(),"Roll only");
   await root.locator(".caption").getByText(/AP, then HDG/).waitFor();
   await click("Two-axis");
+  assert.equal(await root.locator(".corner.tr").textContent(),"GFC 700 drill");
   await root.locator(".caption").getByText(/AP, then VS/).waitFor();
   for(const action of ["AP","HDG","VS"])await click(action);
   const active=root.locator(".ap-ann span");
@@ -62,11 +64,13 @@ if(process.env.BROWSER)await diagramTest(async({open,press,p,width})=>{
   }
   await geometry(2);
   await click("Single-axis");
+  assert.equal(await root.locator(".corner.tr").textContent(),"Roll only");
   await geometry(1);
   await click("VS");
   assert.ok(await root.getByRole("button",{name:"Runaway trim"}).isDisabled());
   await root.locator(".caption").getByText(/controls roll only/).waitFor();
   await click("Two-axis");
+  assert.equal(await root.locator(".corner.tr").textContent(),"GFC 700 drill");
   await click("Runaway trim");
   await geometry(1);
   await root.locator(".pr-t.bad b").getByText("Running").waitFor();

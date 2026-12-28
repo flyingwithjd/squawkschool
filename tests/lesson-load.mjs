@@ -28,11 +28,24 @@ await diagramTest(async ({p}) => {
   assert.ok(Math.abs(after[3] - before[3]) < 2, "Page title moved");
 
   // Neither a failed 3D view nor its offline fallback may block reading.
-  await p.route("**/viz/plane3d.js*", r => r.abort());
-  await p.route("**/viz/ramp.js*", r => r.abort());
+  let outage=true;
+  const cutConnection=r=>outage?r.abort():r.continue();
+  await p.route("**/viz/plane3d.js*", cutConnection);
+  await p.route("**/viz/ramp.js*", cutConnection);
   await p.goto(base + "/lesson/gl1/0?outage=1");
-  await p.locator(".ramp-host [data-viz=plane3d] button").filter({hasText:"Reload page"}).waitFor();
-  assert.ok(await p.locator(".study-reading").isVisible());
+  const retry=p.locator(".ramp-host [data-viz=plane3d]").getByRole("button",{name:"Retry diagram"});
+  await retry.waitFor();
+  const reading=await p.locator(".study-reading").elementHandle();
+  assert.ok(await reading.isVisible());
+  // A second failure must leave another retry and the original reading intact.
+  await retry.click();
+  await retry.waitFor();
+  assert.ok(await reading.isVisible());
+  outage=false;
+  await retry.click();
+  await p.locator(".ramp-figure .ramp-answers").waitFor();
+  assert.equal(await retry.count(),0);
+  assert.ok(await reading.isVisible(),"Restore the drawing without reloading the lesson.");
   await p.locator(".secnav .pg.next").click();
   await p.waitForURL("**/lesson/gl1/1/");
 });

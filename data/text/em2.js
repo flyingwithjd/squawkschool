@@ -1,29 +1,32 @@
 export default {
   sections: [
     { id: "eng", label: "Engine fire · C172S POH 3", title: "Engine fire in flight",
-      body: `<p><strong>The engine is on fire in flight.</strong> Keep control and choose a reachable landing area. Unlike an ordinary power loss, restoring fuel could feed the fire. In these 172S examples the mixture goes to idle cutoff, the fuel shutoff closes and the auxiliary pump goes off.</p>
-<p>Why <strong>100 KIAS</strong> in this procedure? If the fire persists, the checklist calls for more glide speed within limits to try to change the air and fuel mix around the fire so it can no longer burn. That can cost glide distance. Keep checking the landing site. Even if the fire appears out, continue to a forced landing without a restart. <span class="src">172SIM §3 · 172SPHBUS-04 §3</span></p>`,
+      body: `<p><strong>The engine is on fire in flight.</strong> Keep control and choose a reachable landing area. Fuel flowing into a hot engine compartment can keep the fire burning. In both 172S examples the mixture goes to idle cutoff, the fuel shutoff closes and the auxiliary pump goes off. The master goes off next. Plan for the loss of powered equipment, including the electric flaps.</p>
+<p>The NAV III engine fire checklist calls for opening cabin vents as needed and turning cabin heat and air off. Compare that with the closed vents on the electrical fire checklist.</p>
+<p><strong>Why 100 KIAS?</strong> That’s the airspeed step for this fire. If the fire persists, the checklist calls for increasing glide speed within limits. The aim is to change the air and fuel mixture around the fire until it can no longer burn. The extra speed can cost glide distance. Keep checking the landing site. Even if the fire appears out, continue to a forced landing without a restart. <span class="src">172SIM §3 · 172SPHBUS-04 §3</span></p>`,
       viz: { type: "chairfly", opts: { drills: ["efire"] } },
-      body2: `<p><strong>During a start on the ground</strong>, excess priming can leave fuel in the exhaust and on the ramp. An exhaust flame could ignite the spilled fuel. With a puddle present, stop and get help moving the airplane clear before any further attempt.</p>
+      body2: `<p><strong>Fuel on the ramp after a failed start?</strong> Excess priming can leave fuel in the exhaust and on the ramp. A flame from the tailpipe could ignite the spill. Stop and get help moving the airplane clear before another start attempt.</p>
 <p>If there is a <strong>fire during start</strong>, the Nav III 172S procedure begins with continued cranking. Follow the branch that matches what happens next.</p>
 <ul><li><strong>It starts.</strong> The checklist calls for a few minutes at 1,800 RPM, then shutdown and a damage inspection.</li>
 <li><strong>It fails to start.</strong> The failed-start branch uses full throttle and idle cutoff with continued cranking. Follow the complete checklist to secure the airplane, evacuate and address the fire.</li></ul>
 <p>Rehearse both branches of the <a href="/procedures/startfire">fire during start checklist</a>. Check the sequence for your airplane with your instructor. <span class="src">172SPHBUS-04 §3</span></p>`,
-      kdr: { k: "Engine fire in flight and during start.", d: "Identify the situation and use its checklist.", r: "Reintroducing fuel after an engine fire.", codes: ["PA.IX.C.K3", "PA.IX.C.S1", "PA.IX.C.R1"] } },
+      kdr: { k: "After an engine fire in flight, the 172S checklist calls for a forced landing without a restart.", d: "Why might a faster glide help extinguish the fire yet cost you a distant landing site?", r: "Returning fuel to a hot engine compartment can reignite a fire that seemed to be out.", codes: ["PA.IX.C.K3", "PA.IX.C.S1", "PA.IX.C.R1"] } },
     { id: "elec", label: "Electrical fire · C172S POH 3", title: "Electrical fire in flight",
-      body: `<p><strong>You smell burning insulation behind the panel.</strong> Keep flying. Use the electrical fire procedure for the installed system. In the G1000 example, switching off the master alone could leave the standby battery feeding the essential bus. That’s why this checklist starts with standby battery OFF, then master OFF. The round-gauge example starts with the master.</p>
-<p>Look at two other clues. Closing vents, air and heat limits drafts that could feed the fire. The ignition switch stays out of the electrical shutdown because the magnetos produce their own spark. Compare the two panels in the exercise. <span class="src">172SIM §3, 7 · 172SPHBUS-04 §3, 7</span></p>`,
+      body: `<p><strong>You smell burning insulation behind the panel.</strong> Keep control, start the electrical fire procedure for your airplane and plan to land as soon as possible. In the G1000 example, switching off the master alone could leave the standby battery feeding the essential bus. That’s why this checklist starts with standby battery OFF, then master OFF. The round-gauge example starts with the master.</p>
+<p>For an electrical fire, close the vents, cabin air and heat to limit drafts that could feed the fire. Follow the extinguisher and switch steps for your panel. Why leave the ignition alone? The magnetos produce their own spark. Compare the two panels in the exercise. <span class="src">AFH 18-9 to 18-10 · 172SIM §3, 7 · 172SPHBUS-04 §3, 7</span></p>`,
       viz: { type: "chairfly", opts: { drills: ["elfire"] } },
-      body2: `<p><strong>Only after confirming the fire is out</strong> does the checklist call for ventilation. A second decision follows. Is electrical power necessary to reach the nearest suitable airport or landing area?</p>
+      body2: `<p><strong>Confirm the fire is out before ventilating.</strong> Then ask whether electrical power is necessary to reach the nearest suitable airport or landing area.</p>
 <p>If so, follow that panel’s restoration procedure. Leave any open breaker open. Resetting one can feed a damaged circuit again. Compare <a href="/procedures/elfire">leaving power off and restoring it</a>. <span class="src">172SIM §3 · 172SPHBUS-04 §3</span></p>`,
-      kdr: { k: "Electrical malfunctions and fire.", d: "Complete the checklist.", r: "Startle response.", codes: ["PA.IX.C.K2a", "PA.IX.C.K3", "PA.IX.C.S2", "PA.IX.C.R4"] } },
+      kdr: { k: "The 172S NAV III standby battery can power essential circuits with the master off.", d: "Which switch comes first on each 172S electrical fire checklist? Explain the difference.", r: "Resetting a tripped breaker after a fire can send current back into damaged wiring.", codes: ["PA.IX.C.K2a", "PA.IX.C.K3", "PA.IX.C.S2", "PA.IX.C.R4"] } },
     { id: "chg", label: "Charging · C172S POH 3", title: "Is the battery charging?",
-      body: `<p><strong>The radio still works. Where is its power coming from?</strong> In the Nav III example, <strong>[[M BUS|Bus bar]]</strong> shows main bus voltage. <strong>[[M BATT|Ammeter]]</strong> shows current entering (+) or leaving (−) the main battery. Look for the direction of the arrow as you change the situation. Standby circuits are omitted from this drawing. <span class="src">172SPHBUS-04 §7</span></p>
-<p>At idle on the ground the alternator can fall behind demand. A warning that clears at the handbook’s 1,000 RPM ground check means something different from a continuing low-voltage indication at cruise power. In flight, maintain control, use the correct checklist and plan for a landing as soon as practical. Smoke or a burning smell calls for the applicable fire procedure. <span class="src">AFH 18 · 172SPHBUS-04 §3</span></p>`,
-      viz: { type: "worked", opts: { example: "em2/chg" } },
-      body2: `<p><strong>What might you lose next?</strong> Communicate while power remains. Reduce loads as directed and account for lighting, pitot heat and the electric flap motor. Standby power supports only certain equipment. Use the aircraft’s distribution diagram to see which radios and instruments it can supply.</p>
+      body: `<p><strong>The radio still works. Where is its power coming from?</strong> In the Nav III example, <strong>[[M BUS|Bus bar]]</strong> shows main bus voltage. <strong>[[M BATT|Ammeter]]</strong> shows current entering (+) or leaving (−) the main battery. Look for the direction of the arrow as you change the situation. The battery current view leaves out the standby circuits. <span class="src">172SPHBUS-04 §7</span></p>
+<p><strong>At idle on the ground</strong>, the alternator may fall behind demand. This Nav III checklist calls for a check at 1,000 RPM if LOW VOLTS appears below that speed. If the warning stays on at 1,000 RPM, stay on the ground. Authorized maintenance personnel must inspect the electrical system before flight.</p>
+<p><strong>At cruise power</strong>, use the higher-RPM checklist. A continuing warning calls for immediate load reduction as directed and landing as soon as practical. Smoke or a burning smell calls for the applicable fire procedure. <span class="src">AFH 18 · 172SPHBUS-04 pp. 3-19 to 3-20</span></p>`,
+      viz: [{ type: "worked", opts: { example: "em2/chg" } }, { type: "bus-feed" }],
+      body2: `<p><strong>What might you lose next?</strong> Communicate while power remains. Account for lights, pitot heat and radios. The flap motor draws heavily from electrical bus 1 while it runs. On the main battery alone, wait until you’re sure you can land before extending flaps. The standby battery can feed the essential bus, which powers <code>COM 1</code>. It can’t run the flaps. <span class="src">172SPHBUS-04 p. 3-38 · Fig 7-7 sheet 2</span></p>
+<p><strong>Why does the switch order matter?</strong> In the NAV III example, the load reduction checklist calls for tuning the first communication and navigation radios to the active frequencies. Select <code>COM 1 MIC</code> and <code>NAV 1</code> on the audio panel before the step for avionics BUS 2. Turning that bus off too soon can leave you unable to tune the radios. This checklist calls for keeping BUS 2 on in clouds. <span class="src">172SPHBUS-04 pp. 3-19 to 3-20</span></p>
 <p>Compare <a href="/procedures/lowvolts">low voltage</a> with <a href="/procedures/highcharge">excessive charging</a>. In this Nav III example, a bus above 32 V triggers HIGH VOLTS. The high-voltage checklist also applies for a main battery charge above 40 A. These thresholds depend on the installation. <a href="/lesson/gl2/elec">Change the load</a> and watch the [[ammeter]]. <span class="src">172SPHBUS-04 §3, 7 · PHAK 7</span></p>`,
-      kdr: { k: "Electrical malfunction.", d: "Respond to annunciators.", r: "Task prioritization.", codes: ["PA.IX.C.K2a", "PA.IX.C.S1", "PA.IX.C.R2"] } },
+      kdr: { k: "On the 172S NAV III, a negative M BATT reading means current is leaving the main battery.", d: "Compare −14 A with −8 A. How much less current is the battery supplying?", r: "A working COM 1 can be misleading. Standby power alone can’t run the flap motor.", codes: ["PA.IX.C.K2a", "PA.IX.C.S1", "PA.IX.C.R2"] } },
   ],
 };
 
@@ -44,11 +47,19 @@ export const reasoning = {
     find: "electrical fire, insulation, standby battery switch, magnetos, cabin vents, open circuit breaker, restore power",
     source: "172SPHBUS-04 §3, 7",
   },
+  "chg/2": {
+    question: "In clear air, why can COM 1 still have power after both avionics buses go off?",
+    why: "In this NAV III, COM 1 has a feed from the essential bus. The audio panel and COM 2 draw from avionics bus 2. The checklist has you set up COM 1 and NAV 1 while the panel still has power.",
+    change: "Now only the standby battery is supplying power. COM 1 still works. Can you count on electric flaps for landing?",
+    answer: "No. The standby battery feeds only the essential bus. The flap motor needs electrical bus 1. Plan for a landing without flaps if that power is gone.",
+    find: "COM 1 MIC, NAV 1, audio panel, avionics bus 2, essential bus, standby battery, flap motor, load shedding",
+    source: "172SPHBUS-04 §3 pp. 3-19 to 3-20, 3-38 · Fig 7-7, sheet 2"
+  },
   "chg": {
     question: "How can the radio keep working when the alternator has stopped?",
     why: "Stored energy can still feed the bus. A negative main battery current shows the battery supplying power. Compare voltage, current and engine RPM to distinguish a charging fault from high demand at idle.",
     change: "You switch off some loads and the current goes from −14 A to −8 A. Has the battery begun charging? Is the radio guaranteed to last until landing?",
-    answer: "Neither follows. The discharge rate fell by 6 A, but it is still a discharge. Current alone can’t tell you the remaining energy. Plan for equipment loss and follow the applicable checklist.",
+    answer: "The battery is still supplying 8 A. You reduced the drain by 6 A. The ammeter can’t tell you how much charge remains or how long the radio will work. Plan for equipment loss and follow the applicable checklist.",
     find: "low volts, high volts, electrical load shedding, M BUS, M BATT, negative ammeter, alternator failure, battery endurance",
     source: "172SPHBUS-04 §3, 7 · PHAK 7",
   },

@@ -14,6 +14,37 @@ await diagramTest(async({p,open,press,fit})=>{
     await p.waitForTimeout(510);
     assert.equal(a!==await phase(),on);
   };
+  // The presets keep working even if a drag silently stops updating the tab.
+  // Start with actual pointer input and verify the setting sticks after release.
+  const wheel=tf.getByRole("slider",{name:"Trim wheel"});
+  const trim=async()=>Number(await wheel.getAttribute("aria-valuenow"));
+  const drag=async sign=>{
+    await wheel.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+    const {x,y,width,height}=await wheel.boundingBox();
+    const cx=x+width/2,cy=y+height/2;
+    const track=await wheel.locator("svg rect").first().boundingBox();
+    await p.mouse.move(cx,cy);
+    await p.mouse.down();
+    await p.mouse.move(cx,cy+sign*track.height*.18,{steps:4});
+    const setting=await trim();
+    assert.ok(sign*setting>0,"Drag should move the trim wheel");
+    await wheel.dispatchEvent("pointermove",{pointerId:99,clientX:cx,clientY:cy});
+    assert.equal(await trim(),setting,"Unrelated contact changed the trim setting");
+    await wheel.dispatchEvent("pointercancel",{pointerId:99});
+    await p.mouse.move(cx,cy+sign*track.height*.43,{steps:3});
+    await p.mouse.up();
+    const released=await trim();
+    assert.ok(sign*released>sign*setting,setting+" to "+released);
+    await p.mouse.move(cx,cy);
+    assert.equal(await trim(),released,"Trim should stay set");
+  };
+  await drag(1);
+  assert.match(await chain(),/Tab down/);
+  await wheel.press("Home");
+  assert.equal(await trim(),0);
+  await drag(-1);
+  assert.match(await chain(),/Tab up/);
+  await wheel.press("0");
   await pick("parked");await pick("-1");
   assert.match(await chain(),/Tab up.*Without airflow/);
   await flow(false);

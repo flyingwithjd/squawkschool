@@ -294,6 +294,8 @@ export const REVISIT = {
 // Keys are stable question IDs. Never grant access to a whole new page.
 export const PREVIOUS_PAGES = {
   "ap2-01": "ap2/disp",
+  "gl1x-25": "gl1/ground",
+  "gl2c-02": "gl2/secctl",
   "gl2c-04": "gl2/other",
   "gl2x-16": "gl2/other",
   "gl2c-122": "gl2/other",
@@ -301,6 +303,9 @@ export const PREVIOUS_PAGES = {
   "gl2x-15": "gl2/refuel",
   "gl2c-27": "gl2/refuel",
   "gl2c-28": "gl2/refuel",
+  "gl5c-12": "gl5/runway",
+  "gl19-15": "gl16/att",
+  "rg1-14": "rg1/lim",
   "fl5-06": "fl5/what",
   "fl7-05": "gl3/lift",
   "fl7-09": "fl2/climb",

@@ -39,7 +39,8 @@ function profile(angle,distance){
     box(15,199,330,8,edge,"none",3)+box(15,199,330*distance/throughFog(3),8,gold,"none",3);
 }
 
-export function mount(host){
+export function mount(host,{initial}={}){
+  const selection=angles.includes(initial?.angle)?String(initial.angle):"90";
   const {F,draw}=weatherWindow(host,"fog-sight","Same runway",222,"AWH 18, 24");
   const details=[
     ["Looking straight down","From overhead, you’re looking through the shortest part of the layer. You might see the runway markings here.","Keep the layer 80 ft deep. Compare the view from farther away."],
@@ -50,7 +51,7 @@ export function mount(host){
     const a=Number(k), d=throughFog(a), [name,why,tip]=details[angles.indexOf(a)];
     draw(profile(a,d),a+"° below horizontal. A line of sight passes through "+d+" feet of an 80-foot layer of fog. "+why,name,why,tip);
   }
-  chips(F.ctrl,[["90","Down 90°"],["15","15°"],["3","3°"]],"90",show,{label:"View below horizontal"});
-  show("90");
+  chips(F.ctrl,[["90","Down 90°"],["15","15°"],["3","3°"]],selection,show,{label:"View below horizontal"});
+  show(selection);
   return F;
 }

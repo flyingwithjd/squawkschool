@@ -20,9 +20,8 @@ export const glassBays={
   map:["MFD",1144,214,702,440],radio:["Radios",515,127,350,198],
   switches:["Switches",365,486,734,275],power:["Power",927,497,493,251]
 };
-export function glassView(s,bay,key){
+export function glassView(s,bay){
   if(bay==="engine"&&s.single)return ["Engine",151,217,316,400];
-  if(bay==="flight"&&key==="yoke")return ["Control wheel",418,357,624,467];
   if(bay==="radio"&&s.single)return ["Radios",545,127,290,190];
   return glassBays[bay]||bays.all;
 }

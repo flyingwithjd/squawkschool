@@ -94,6 +94,11 @@ await diagramTest(async({p})=>{
   for(const url of current){
     await p.goto(url)
     await control.waitFor()
+    for(const wheel of ['#yoke', '.replayYoke .grips']){
+      const bird=p.locator(wheel+' use[href="#squawk"]')
+      assert.equal(await bird.count(),1)
+      if(wheel.startsWith('.'))assert.ok((await bird.boundingBox())?.width>0,'Visible yoke badge')
+    }
     await p.locator('[data-clip=approach]').click()
     const start=await centered()
     for(const [time,value] of [[.5,-.25],[1.5,.25]]){

@@ -1,9 +1,10 @@
 import { S } from "../core/store.js?v=ca0d48736e";
-import { h, toast } from "../core/util.js?v=ca0d48736e";
+import { h, toast, loadPart } from "../core/util.js?v=ca0d48736e";
 import { navigate } from "../core/route.js?v=ca0d48736e";
 import { pageInfo, editPage, upcoming, setEntry, today } from "../core/study.js?v=ca0d48736e";
 
 const paths = {
+  math: "M3 7h7M6.5 3.5v7M14 7h7M4 14l5 5m-5 0 5-5M14 15h7m-7 4h7",
   book: "M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14",
   pointer:"M9 9l11 5-5 1-1 5L9 9ZM5 5l1 1m-3 5h2m6-8v2M5 17l2-2M15 7l2-2",
   check:"m7.5 12 3 3 6-6M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
@@ -54,7 +55,7 @@ export function pageTools(key, currentPane) {
     if (lookup.disabled) return;
     lookup.disabled = true;
     try {
-      const {openLookup} = await import("./lookup.js?v=ca0d48736e");
+      const {openLookup} = await loadPart(import.meta.url,"./lookup.js?v=ca0d48736e");
       if (lookup.isConnected) openLookup(el.closest(".reader") || el,lookup);
     } catch { toast("Search didn’t open. Try again or use Course."); }
     finally { lookup.disabled=false; }

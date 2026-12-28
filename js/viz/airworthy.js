@@ -32,7 +32,7 @@ const records = [
   },
   {
     keys:["xp","ann","time","elt"], key:"ann", value:"Jan 26, 2027", title:"Two different inspection clocks",
-    context:"A mechanic completed a 100-hour inspection 12 flight hours ago.", override:{time:"12 hours"},
+    context:"A mechanic completed a 100-hour inspection 12 flight hours ago.", override:{time:["12 hours","Only 12 hours have elapsed since the 100-hour inspection. Check the annual date separately."]},
     miss:"The annual expired January 31, 2028. A 100-hour inspection cannot renew it. An annual can satisfy the 100-hour requirement."
   },
   {
@@ -59,11 +59,14 @@ const records = [
 export function recordCase(index, owner) {
   const file = records[index];
   const issue = file.miss && !(file.pass && owner) ? file.key : null;
-  const rows = file.keys.map(key => ({
-    key, name:names[key], value:key === file.key ? file.value : (file.override?.[key] || entries[key][0]),
-    feedback:key === file.key ? (issue ? file.miss : file.pass) : entries[key][1],
-    ref:key === file.key && file.ref || entries[key][2]
-  }));
+  const rows = file.keys.map(key => {
+    const [value,feedback] = file.override?.[key] || entries[key];
+    return {
+      key, name:names[key], value:key === file.key ? file.value : value,
+      feedback:key === file.key ? (issue ? file.miss : file.pass) : feedback,
+      ref:key === file.key && file.ref || entries[key][2]
+    };
+  });
   return { issue, rows, title:file.title, context:file.context };
 }
 

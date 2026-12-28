@@ -5,7 +5,7 @@ import { REVISIT, PREVIOUS_PAGES } from "../../data/path.js?v=ca0d48736e";
 import PI from "../../data/pageindex.js?v=ca0d48736e";
 import { S, migrate } from "./store.js?v=ca0d48736e";
 export const allIds = () => Object.keys(QUESTIONS);
-// ---------- Pages reached: a learner is only ever asked about a page they have opened ----------
+// Lesson practice waits for Finish page. Practice tests may sample ahead.
 // A page is reached once the student finishes it in the lesson (lessons[id].read, kept since the first version) or, for progress saved
 // before this rule existed, granted once by the migration below (S().reach["lesson/sec"] = time).
 export function reachedSet() { const s = S(), out = new Set(Object.keys(s.reach || {}));
@@ -18,7 +18,7 @@ export function isReached(id, R = reachedSet()) {
   // Existing learners keep the exact review they scheduled. This never
   // marks its new teaching page read or exposes other questions on it.
   const old = PREVIOUS_PAGES[id];
-  return !!old && R.has(old) && !!get(id)?.n;
+  return !!old && R.has(old) && S().priorReviews?.[id] === old && !!get(id)?.n;
 }
 export function onlyReached(ids, R = reachedSet()) { return ids.filter((id) => isReached(id, R)); }
 // A historical page count or a visit to a wrap-up cannot tell us which
@@ -63,7 +63,16 @@ export function stats(ids, now = Date.now()) {
   return { total, known: R, seen, due, over, blind, lapses, mastered, levels: lv, readiness: total ? R / total : 0, coverage: total ? seen / total : 0, acc: n ? ok / n : null, attempts: n };
 }
 export function topicIds(tid) { return Object.values(QUESTIONS).filter((q) => q.t === tid).map((q) => q.id); }
-export function topicList() { return Object.values(TOPICS).map((t) => ({ ...t, ids: topicIds(t.id) })).filter((t) => t.ids.length); }
+export function topicList() {
+  // Both the topic list and each practice queue use catalog order.
+  // Group once per visit instead of scanning every question for every row.
+  const groups = new Map();
+  for (const {id, t} of Object.values(QUESTIONS)) {
+    if (!groups.has(t)) groups.set(t, []);
+    groups.get(t).push(id);
+  }
+  return Object.values(TOPICS).filter(t => groups.has(t.id)).map(t => ({...t, ids:groups.get(t.id)}));
+}
 export const lessonStats = (id) => stats(lessonItems(id));
 // Blind spots already require spaced successes to clear. Once cleared, historical
 // misses are useful for the record but must not keep sending someone to reread.
@@ -94,9 +103,29 @@ export function weakest(k = 3) {
     .sort((a, b) => score(a) - score(b)).slice(0, k);
   function score(x) { const pri = { over: -1, weak: 0, fading: 0.3, building: 0.6 }[x.c]; return pri + x.st.readiness * 0.4; }
 }
+// Preserve an existing review through a page move. A new exam response on
+// its own must not unlock a page the student hasn't finished.
+migrate(state => {
+  if (state.priorReviews) return;
+  const reached = reachedSet();
+  state.priorReviews = Object.fromEntries(Object.entries(PREVIOUS_PAGES)
+    .filter(([id, page]) => reached.has(page) && state.items[id]?.n));
+});
+
+// A practice test can surface an unfinished topic. Show those misses in
+// the overview, separately from the IDs eligible for scheduled practice.
+export function blindSummary() {
+  const reached = reachedSet(), review = [], unread = [];
+  for (const id of blindIds()) {
+    if (!Object.hasOwn(QUESTIONS,id)) continue;
+    (isReached(id,reached) ? review : unread).push(id);
+  }
+  return {review, unread, total:review.length + unread.length};
+}
+
 // Open blind spots that exist in the question bank, Certain misses first. `ready` = only those whose 12-hour wait is over.
 export function blindList({ ready = false, now = Date.now() } = {}) { const R = reachedSet();
-  return blindIds().filter((id) => item(id) && isReached(id, R) && (!ready || !get(id) || get(id).due <= now)); }
+  return blindIds().filter((id) => Object.hasOwn(QUESTIONS,id) && isReached(id, R) && (!ready || !get(id) || get(id).due <= now)); }
 // Small reviews work the same way on the dashboard and on the missed
 // lessons page. Recheck eligibility on every continuation (including when
 // another tab has just submitted an answer). Never pad with a new item.

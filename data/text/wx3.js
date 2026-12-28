@@ -1,33 +1,36 @@
 export default {
   sections: [
     { id: "shear", label: "Low-level wind shear · PHAK 12", title: "Low-level wind shear",
-      body: `<p>You see airspeed climb on final without adding power. Then it falls. A sudden change in wind over a short distance can do both. This is <strong>wind shear</strong>. Low on approach or departure you have little height to recover.</p>
-<p>On a clear night an inversion can trap calm air at the airport while the air just above it races past. Descent through that boundary can mean losing a headwind in seconds. Fronts and thunderstorms can also produce shear.</p>
+      body: `<p>On final your airspeed climbs without a power change. Seconds later it falls. A sharp change in wind speed or direction over a short distance can do both. This is <strong>wind shear</strong>. Near the ground you have little height to recover.</p>
+<p>On a clear night, cool air can settle near the ground beneath warmer air. With this temperature inversion, the windsock may hang limp while a strong wind blows just above it. Descending through that boundary can cost you a headwind in seconds. Fronts and thunderstorms can also produce shear.</p>
 <p>In a <strong>microburst</strong>, air can plunge at 6,000 feet per minute. A column usually less than a mile wide aloft fans out across as much as about 2½ miles near the ground. <span class="src">PHAK Ch 12 · AIM 7-1-24</span></p>`,
       viz: { type: "worked", opts: { example: "wx3/shear" } },
-      body2: `<p>Along one path through the outflow, a headwind gain can be followed by a downdraft and a rapid shift to tailwind. Blowing dust or rain evaporating before reaching the surface may be your only clue. Stay clear. More bursts can follow the first.</p>
-<p><strong>“Runway 18 arrival, microburst alert, 30 knot loss, two mile final, threshold wind 170 at 12.”</strong> The 30 kt describes potential airspeed loss on final. A mild wind at the threshold can hide a much worse threat just two miles out. Coordinate a different plan. Never add the alert value to your target speed.</p>
-<p>After an encounter, fly the airplane first. Once safe, relay the location, altitude and gain or loss to ATC. “Wind shear, lost 15 knots at 400 feet on final” is clearer than “negative wind shear,” which can sound like no shear at all. <span class="src">AIM 7-1-22, 7-1-24</span></p>`,
-      kdr: { k: "Windshear and microbursts.", d: "Recognize and avoid conditions for wind shear.", r: "Windshear on approach and departure.", codes: ["PA.I.C.K3b", "PA.I.C.K3h", "PA.III.B.R3"] } },
+      body2: `<p>Along one path through the outflow, the air first rushes toward you, increasing airspeed. A downdraft and a sudden shift to tailwind can quickly follow. Your speed over the ground changes slowly, but the airflow over the wings can drop in seconds. A ring of blowing dust or rain evaporating before it reaches the ground may be your only visual clue. Stay clear. More bursts can follow the first.</p>
+<p><strong>“Runway 18 arrival, microburst alert, 30 knot loss, two mile final, threshold wind 170 at 12.”</strong> The 30 kt describes potential airspeed loss on final. The threshold wind is a separate observation. If you hear this before joining final, stay clear of the affected area and tell ATC you need another plan. Adding 30 kt to your target speed won’t make this approach safe.</p>
+<p>If you encounter shear, fly the airplane first and follow the escape procedure for your aircraft. As soon as it’s safe, tell ATC about any escape maneuver and report the location, altitude and airspeed gain or loss. “Wind shear, lost 15 knots at 400 feet on final” is clearer than “negative wind shear,” which can sound like no shear at all. <span class="src">AIM 7-1-22, 7-1-24</span></p>`,
+      kdr: { k: "A sudden loss of headwind can cut airspeed and lift before groundspeed changes much.", d: "At 65 kt groundspeed, compare airspeed with a 10 kt headwind and a 10 kt tailwind.", r: "Wind at the threshold can stay light during a microburst on final. Extra speed won’t make the approach safe.", codes: ["PA.I.C.K3b", "PA.I.C.K3h", "PA.III.B.R3"] } },
     { id: "mech", label: "Obstructions · PHAK 12 · AFH 9", title: "Mechanical turbulence from obstructions",
       body: `<p>The ride turns abruptly rough as you drop below the hangar roofs. Wind crossing buildings, trees or bluffs can break into eddies on the downwind side. This is <strong>mechanical turbulence</strong>. <span class="src">PHAK Ch 12</span></p>
-<p><strong>How big is the gust?</strong> The gust factor is the peak wind minus the steady wind. At 12 gusting 20 kt the difference is 8 kt. The half-gust technique would add 4 kt to a normal 65 KIAS approach for a target of 69 KIAS. <span class="src">AFH 9</span></p>
+<p><strong>How big is the gust?</strong> The gust factor is the peak wind minus the steady wind. With a headwind of 12 kt gusting to 20, the difference is 8 kt. If the half-gust technique is appropriate for your airplane, add half that difference to the normal approach speed. Starting at 65 KIAS, you’d add 4 kt for a target of 69 KIAS. <span class="src">AFH 9</span></p>
 <p>Follow the airplane’s guidance. Check the crosswind too. Carrying extra speed can use up the runway, and a speed adjustment cannot make severe shear safe.</p>`,
       viz: [{ type: "worked", opts: { example: "wx3/mech" } },{type:"lee"}],
       body2: `<p><strong>Find the lee side.</strong> Draw an arrow from the direction the wind comes from, across the obstacle and beyond it. If your path crosses that disturbed air close to the surface, there’s little height to recover from a sudden sink or roll.</p>
 <p>Switch to the ridge. Wind deflected up the windward slope can sink sharply on the other side. The downdraft can exceed the airplane’s climb capability. Plan an escape path toward lower terrain before committing. <span class="src">PHAK 12</span></p>`,
-      kdr: { k: "Turbulence; gusty wind technique.", d: "Adjust approach speed for gusts.", r: "Loss of control near the ground.", codes: ["PA.I.C.K3g", "PA.IV.B.S7"] } },
+      kdr: { k: "Wind spilling over hangars can tumble into the touchdown zone, even under a clear sky.", d: "With a headwind of 12 kt gusting to 20, what would the half-gust technique add if your handbook allows it?", r: "Using half the peak wind instead of half the gust spread can add excess speed and eat up runway.", codes: ["PA.I.C.K3g", "PA.IV.B.S7"] } },
     { id: "wake", label: "Wake turbulence · AIM 7-4", title: "Wake turbulence",
-      body: `<p>Picture a pair of spinning tubes trailing the wings from rotation to touchdown. A <strong>heavy, clean and slow</strong> airplane produces especially strong wake. The vortices can descend several hundred feet per minute. A roll from the wake can overpower your ailerons. <span class="src">AIM 7-4-2 to 7-4-4</span></p>
-<p>Pick a situation in the diagram. Notice where the vortices begin and end, then trace where the wind could carry them.</p>
+      body: `<p>As the wings produce lift, they leave two spinning trails of air called vortices. Picture them from rotation through touchdown. Wake is strongest when the airplane is <strong>heavy, clean and slow</strong>. Clean here means the flaps and landing gear are retracted. A large airplane’s vortices can sink several hundred feet per minute and roll a trainer harder than its ailerons can counter. <span class="src">AIM 7-4-2 to 7-4-4</span></p>
+<p>Pick a situation in the diagram. Mark where the jet rotates or touches down. Then trace where its wake could drift.</p>
+<ul><li><strong>Both landing on the same runway.</strong> Stay at or above the jet’s approach path. Land beyond its touchdown point only if you have room to stop. Otherwise go around early, clear of the wake.</li>
+<li><strong>Both taking off.</strong> Can you rotate at your normal speed before the jet’s rotation point and climb above its path until you turn clear? If either looks doubtful, wait for more spacing.</li>
+<li><strong>Landing after a departure.</strong> Plan to land well before the jet’s rotation point. If you can’t keep clear of the wake, arrange more spacing.</li></ul>
 <p><strong>Which vortex stays close?</strong> Near the surface each vortex can move outward at 2–3 kt. Wind from the left at 3 kt may hold the left vortex near the runway and carry the right one toward a parallel runway. A tailwind component can push wake forward into the touchdown zone.</p>
-<p><strong>What if the jet never touched down?</strong> After a larger aircraft’s low approach, missed approach or touch-and-go, the AIM recommends at least two minutes before your takeoff or landing. Ask for more space if there’s any doubt. An empty runway can still have wake over it. <span class="src">PHAK 14 · AIM 7-4</span></p>`,
+<p><strong>What if the jet goes around?</strong> After a larger aircraft’s low approach, missed approach or touch-and-go, the AIM recommends at least two minutes before your takeoff or landing. ATC separation requirements can be longer. Give the wake more time whenever you’re unsure. <span class="src">PHAK 14 · AIM 7-4</span></p>`,
       viz: { type: "wake", opts: { mode: "land" } },
-      kdr: { k: "Wake turbulence avoidance.", d: "Plan a path that stays above a larger airplane's wake.", r: "Wake encounters close to the ground.", codes: ["PA.II.F.R3", "PA.III.B.R3"] } },
+      kdr: { k: "A larger airplane’s wake can sink behind it and drift across a runway with the wind.", d: "Sketch a landing behind a jet on the same runway. Where would you need room to touch down and stop?", r: "A light crosswind can hold the upwind vortex near the runway while the other drifts toward a parallel strip.", codes: ["PA.II.F.R3", "PA.III.B.R3"] } },
     { id: "scn", label: "Flight decisions", title: "Air you can’t see",
-      body: `<p>Look for clues to wind shear and wake before committing to the runway.</p>`,
+      body: `<p>Imagine the runway is empty but a jet just went around. Where might its wake have drifted? Use the wind, the jet’s path and any alerts to decide whether to continue.</p>`,
       viz: { type: "scenario", opts: { set: "wx3" } },
-      kdr: { k: "Wind shear and wake decisions.", d: "Recognize a microburst and avoid wake.", r: "Low-altitude wind shear and wake encounters.", codes: ["PA.III.B.R3", "PA.VII.A.R4"] } },
+      kdr: { k: "A jet that goes around keeps producing lift, so its wake can still settle onto the runway.", d: "You missed the departing jet’s rotation point. Practice a short radio call asking Tower for more spacing.", r: "A successful landing ahead of you can’t rule out another microburst. Stay clear while alerts continue.", codes: ["PA.III.B.R3", "PA.VII.A.R4"] } },
   ],
 };
 
@@ -60,7 +63,7 @@ export const reasoning = {
   "wake": {
     initial: {mode:"miss"},
     question: "The jet ahead goes around without touching down. Can it still leave a wake across the runway?",
-    why: "It was supporting its weight with lift even over the runway. Its vortices can sink and drift. Allow at least two minutes after a larger aircraft’s missed approach and increase the interval whenever needed.",
+    why: "Yes. The wings still made lift as the jet flew over the runway. Its vortices can sink and drift. Allow at least two minutes after a larger aircraft’s missed approach and increase the interval whenever needed.",
     change: "The next jet lands long instead. Can you just land short of its touchdown point?",
     answer: "You could fly through wake below its path. Stay at or above the jet’s approach and land beyond its touchdown only with adequate spacing and stopping distance. Otherwise go around clear of the wake.",
     find: "wake turbulence,touch and go wake,quartering tailwind,wake after missed approach,larger aircraft spacing,avoid wake turbulence,wake avoidance,wake separation",

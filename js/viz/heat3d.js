@@ -5,7 +5,7 @@ import { h } from "../core/util.js?v=ca0d48736e";
 import { planeStage } from "./planestage.js?v=ca0d48736e";
 import { tags3d, reserveTitle } from "./tags3d.js?v=ca0d48736e";
 const ACC = 0x7bc4ff, HOT = 0xf59e0b, RED = 0xef4444, OFF = 0x4b5160;
-export function mount(host) {
+export function mount(host, {initial} = {}) {
   const F = frame(host, { cls: "heat3d capin", corners: { tl: "Cabin heat", tr: "POH 3, 7" } });
   const S = planeStage(F.stage, { orbit: false, view: { tg: [4.0, 4.1, 0], az: -52, el: 18, d: 17 }, maxFps: 30 }), THREE = S.THREE, G = S.cueGroup;
   const topY = reserveTitle(F, S);
@@ -34,6 +34,11 @@ export function mount(host) {
   // CO detector readout
   const ppmEl = h("b"), lab = h("small"), det = h("div", { class: "co-t" }, h("span", {}, "CO detector"), ppmEl, lab);
   const cabin=cleanCabin();
+  if(initial?.cabin==="air")cabin.air=true;
+  if(initial?.cabin==="leak"){
+    cabin.crack=true;
+    airStep(cabin,0,true);
+  }
   const tell=airControls(F,cabin,upd);
   F.ctrl.append(h("div", { class: "co-p" }, det));
   function upd() {

@@ -10,7 +10,7 @@ await diagramTest(async ({p,open,fit,press})=>{
     const seen=new Set(),svg=new Set();
     const next=card.locator("[role=status] button"), all=card.locator(".mn-l");
     for(let i=0;i<thoughts.length;i++){
-      const statement=await card.locator(".att-thought h4").textContent();
+      const statement=await card.locator(".att-thought h3").textContent();
       const [q,key,pic,action]=thoughts.find(([t])=>"“"+t+"”"===statement);
       assert.ok(q&&!seen.has(pic));
       seen.add(pic);

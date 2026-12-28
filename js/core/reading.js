@@ -18,9 +18,18 @@ const ORDER = ["PHAK", "AFH", "IFH", "AWH", "RMH", "AIM", "CFR","FAA", "ACS", "P
 const afhUrl = (n) => `${FAA}/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/${String(n + 1).padStart(2, "0")}_afh_ch${n}.pdf`;
 
 const references = [
+  [/FAA Introduction to TCAS II/i, "tcas-intro", "FAA TCAS II", "Selective interrogation and Mode S", "documentLibrary/media/Advisory_Circular/TCAS%20II%20V7.1%20Intro%20booklet.pdf#page=17"],
+  [/FAA ADS-B FAQ/i, "adsb-faq", "FAA ADS-B", "Aircraft addresses and flight identification", "air_traffic/technology/equipadsb/resources/faq"],
+  [/FAA ADS-B installation/i, "adsb-install", "FAA ADS-B", "Choosing ADS-B equipment", "air_traffic/technology/equipadsb/installation"],
+  [/AC 120-71B\b/i, "checklist-restart", "AC 120-71B §5.2.3", "Recovering after a checklist interruption", "documentLibrary/media/Advisory_Circular/AC_120-71B.pdf#page=20"],
+  [/AC 120-80B\b/i, "cabin-fire", "AC 120-80B §12", "Handheld fire extinguishers", "documentLibrary/media/Advisory_Circular/AC_120-80B_Ed_Upd_%283-19-25%29.pdf#page=10"],
+  [/FAA CAMI desert survival/i, "cami-desert", "FAA CAMI", "Basic Survival Skills for Aviation · Desert survival", "pilots/training/airman_education/media/CAMISurvivalManual.pdf#page=38"],
+  [/FAA surviving the season/i, "season", "FAA", "Surviving the Season", "blog/clearedfortakeoff/surviving-season"],
   [/\bAC 150\/5220-16E\b/i, "awos-types", "AC 150/5220-16E", "AWOS sensor types", "documentLibrary/media/Advisory_Circular/AC_150_5220-16E.pdf#page=8"],
   [/\bMOSAIC\b/, "mosaic", "MOSAIC", "Sport pilot privileges and light-sport certification", "aircraft/MOSAIC"],
+  [/\bAC 91-78A\b/i, "ac9178a", "AC 91-78A", "Use of electronic flight bags", "documentLibrary/media/Advisory_Circular/AC_91-78A.pdf"],
   [/\bAC 91-92\b/i, "ac9192", "AC 91-92", "Pilot’s Guide to a Preflight Briefing", "1036892"],
+  [/FAA Altitude-Induced Decompression Sickness/i, "cami-dcs", "FAA CAMI", "Altitude-induced decompression sickness", "pilots/safety/pilotsafetybrochures/Altitude-Induced_Decompression_Sickness.pdf"],
   [/FAA Carbon Monoxide Safety/i, "cami-co", "FAA CAMI", "Carbon monoxide in the cockpit", "pilots/safety/pilotsafetybrochures/CarbonMonoxide.pdf"],
   [/Best Glide Speed and Distance/i, "glide", "FAA", "Best glide speed and distance", "sites/faa.gov/files/2022-01/Best%20Glide%20Speed%20and%20Distance.pdf"],
   [/\bAC 90-48E\b/i, "ac9048e", "AC 90-48E", "Pilots’ role in collision avoidance", "1041368"],
@@ -36,15 +45,22 @@ const references = [
   [/\bAC 150\/5345-27F\b/i, "wind-cone", "AC 150/5345-27F", "Wind cone specifications", "documentLibrary/media/Advisory_Circular/150-5345-27F-Wind-Cone.pdf#page=9"],
   [/\bAC 150\/5340-30J\b/i, "papi-aim", "AC 150/5340-30J", "Aiming angles for two-light and four-light PAPIs", "documentLibrary/media/Advisory_Circular/150-5340-30j.pdf#page=108"],
   [/FAA Order 7930\.2U/i, "notam-order", "FAA Order 7930.2U", "Notice to Airmen", "air_traffic/publications/atpubs/notam_html/index.html"],
+  [/FAA Managing Distractions/i, "distractions", "Managing Distractions", "Aviate, navigate, communicate", "sites/faa.gov/files/2022-01/Managing%20Distractions.pdf#page=2"],
+  [/FAA Safety Briefing Jul\/Aug 2013/i, "brief1307", "FAA Safety Briefing", "Passenger briefing and traffic calls", "sites/faa.gov/files/2022-01/JulAug2013.pdf#page=18"],
   [/FAA Safety Briefing Mar\/Apr 2024/i, "brief2403", "FAA Safety Briefing", "True and magnetic wind directions", "sites/faa.gov/files/Safety_Briefing_MarApr2024.pdf#page=24"],
-  [/FAA Guide for Aviation Medical Examiners · Do Not Issue/i, "ame-dni", "FAA medications", "AME guide · Do Not Issue medications", "ame_guide/media/ame_guide.pdf#page=590"],
-  [/FAA AME Guide/i, "ame", "FAA AME Guide", "Guide for Aviation Medical Examiners · Motion sickness medication", "ame_guide/media/ame_guide.pdf#page=627"],
+  [/FAA Guide for Aviation Medical Examiners · Do Not Issue/i, "ame-dni", "FAA medications", "AME guide · Do Not Issue medications", "ame_guide/media/DNI_DNF_tables.pdf#page=2"],
+  [/FAA AME Guide/i, "ame", "FAA medications", "FAA guidance for pilots · Over-the-counter medications", "pilots/medical_certification/media/OTCMedicationsforPilots.pdf#page=3"],
   [/FAA OTC Medications Reference Guide/i, "otc-pilots", "FAA OTC guide", "Over-the-counter medicines and pilot waiting times", "pilots/medical_certification/media/OTCMedicationsforPilots.pdf#page=2"],
   [/FAA CAMI cold survival/i, "cami-cold", "FAA CAMI", "Basic Survival Skills for Aviation · Coldland survival", "pilots/training/airman_education/media/CAMISurvivalManual.pdf#page=50"],
   [/FAA CAMI, Introduction/i, "cami-phys", "FAA CAMI", "Introduction to Aviation Physiology", "sites/faa.gov/files/2022-11/Intro_Aviation_Physiology.pdf"],
   [/^FAA Runway Safety$/i, "runways", "Runway safety", "Avoiding runway incursions", "airports/runway_safety"],
-  [/\b(?:Chart User|Charting Notice|Chart Guide)/i, "charts", "Chart guide", "Aeronautical Chart Users’ Guide", "air_traffic/flight_info/aeronav/Digital_Products/aero_guide/"],
-  [/Hot Spots?/i, "hotspots", "Runway safety", "Airport hot spots", "airports/runway_safety/hotspots"],
+  [/\bCharting Notice EVCG 15-02\b/i, "wac15", "FAA 15-02", "World Aeronautical Chart discontinuation", "air_traffic/flight_info/aeronav/safety_alerts/media/ChartingNotice_EVCG_15-02.pdf"],
+  [/\b(?:Chart User|Charting Notice(?! EVCG 15-02)|Chart Guide)/i, "charts", "Chart guide", "Aeronautical Chart Users’ Guide", "air_traffic/flight_info/aeronav/Digital_Products/aero_guide/"],
+  [/FAA Order 8130\.2M/i, "order8130", "Order 8130.2M", "Airworthiness certificate forms and printing, Appendix A", "documentLibrary/media/Order/Order_8130.2M.pdf#page=136"],
+  [/FAA altitude DCS/i, "altitude-dcs", "Altitude DCS", "FAA guidance on altitude-induced decompression sickness", "pilots/safety/pilotsafetybrochures/Altitude-Induced_Decompression_Sickness.pdf"],
+  [/Hot Spots?/i, "hotspots", "Airport hot spots", "Airport diagram hot spots and descriptions", "airports/runway_safety/hotspots"],
+  [/Arrival Alert Notices?/i, "arrival-alerts", "Arrival alerts", "Arrival Alert Notices and wrong surface risks", "aan"],
+  [/FAA CS 23-09/i, "aan-chart", "Chart Supplement", "Where to find Arrival Alert Notices in a Chart Supplement", "air_traffic/flight_info/aeronav/safety_alerts/media/CS_23-09_CN_New_Arrival_Alert_Notices.pdf"],
   [/\b(?:P\/CG|Pilot\/Controller Glossary)/i, "pcg", "P/CG", "Pilot/Controller Glossary", "air_traffic/publications/atpubs/pcg_html/index.html"],
   [/FAA Seaplane Handbook 2/i, "sea2", "Seaplane 2", "Seaplane components", "sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/seaplane_handbook/faa-h-8083-23-2.pdf#page=5"],
   [/FAA NOTAM program/i, "notam", "NOTAMs", "Flight notices and restrictions", "pilots/safety/notams_tfr"],
@@ -58,14 +74,16 @@ const references = [
   [/150\/5340-1M\b/i, "markings", "AC 150/5340-1M", "Airport markings", "airports/resources/advisory_circulars/index.cfm/go/document.current/documentNumber/150_5340-1"],
   [/150\/5340-18H\b/i, "signs", "AC 150/5340-18H", "Airport sign systems", "documentLibrary/media/Advisory_Circular/AC-150-5340-18H-Airport-Signs.pdf"]
 ];
-const ifhTitles = {5:"Flight Instruments",6:"Attitude Instrument Flying",7:"Basic Instrument Maneuvers",11:"Emergency Operations"};
+const ifhTitles = ["","The National Airspace System","The Air Traffic Control System","Human Factors","Aerodynamic Factors",
+  "Flight Instruments","Attitude Instrument Flying","Basic Instrument Maneuvers","Helicopter Attitude Instrument Flying",
+  "Navigation Systems","IFR Flight","Emergency Operations"];
 const ifhURL = FAA+"/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf";
 const weatherURL = FAA+"/regulationspolicies/handbooksmanuals/aviation/faa-h-8083-28b-aviation-weather-handbook";
 const riskURL = FAA+"/regulationspolicies/handbooksmanuals/risk-management-handbook-faa-h-8083-2a";
 // Physical page numbers from the chapter openings in editions 15B and 28B.
 // Check these when changing editions. A browser without PDF anchors still
 // receives the entire document and the visible chapter number.
-const ifhStart = {5:96,6:134,7:162,11:326};
+const ifhStart = [0,20,52,68,78,96,134,162,224,244,292,326];
 const weatherStart = [0,16,18,24,61,67,80,87,95,110,116,134,145,154,165,171,190,207,221,233,243,251,256,278,285,343,368,402,470];
 const weatherTitles = ["","Introduction","Aviation Weather Service Program","Overview of Aviation Weather Information",
   "The Earth’s Atmosphere","Heat and Temperature","Water Vapor","Earth-Atmosphere Heat Imbalances",
@@ -89,11 +107,15 @@ export function parseSrc(str) {
     .replace(/Aviation Weather Handbook/gi,"AWH").replace(/Risk Management Handbook/gi,"RMH").replace(/Instrument Flying Handbook/gi,"IFH")
     .replace(/\b(PHAK|IFH|AWH|AFH|RMH)\s*\(FAA-H-[^)]+\)/gi,"$1")
     .replace(/\b172S(?:IM(?:AUS)?|PH(?:AUS|BUS))(?:-\d\d)?\b/g,"POH")
-    .replace(/FAA-H-8083-15B\b/gi,"IFH").replace(/FAA-H-8083-28B\b/gi,"AWH");
+    .replace(/FAA-H-8083-15B\b/gi,"IFH").replace(/FAA-H-8083-28B\b/gi,"AWH")
+    // A chapter list can end with a bare appendix. Keep it with the book
+    // immediately preceding those numbers, even on a mixed reading list.
+    .replace(/\b(AWH|PHAK)\s+((?:Ch(?:apter)?s?\.?\s*)?\d+(?:\.\d+)*(?:\s*,\s*\d+(?:\.\d+)*)*)\s*[,·;]\s*App(?:endix)?\.?\s+([A-C])\b/gi,"$1 $2 · $1 Appendix $3");
   const nums = t => (t.match(/\d+/g) || []).map(Number);
-  for (const m of s.matchAll(/\b(PHAK|AFH|AWH|IFH|RMH)\s*(?:(?:ch(?:apter)?s?\.?|Fig\.?)\s*)?(\d+(?:\s*(?:,|&|and|–)\s*\d+)*)/gi)) {
+  for (const m of s.matchAll(/\b(PHAK|AFH|AWH|IFH|RMH)\s*(?:(?:ch(?:apter)?s?\.?|Fig\.?)\s*)?(\d+(?:\.\d+)*(?:\s*(?:,|&|and|–)\s*\d+(?:\.\d+)*)*)/gi)) {
     const book = m[1].toUpperCase();
-    for (const n of nums(m[2])) {
+    // AWH 15.2.8, 24.6 links to chapters 15 and 24, not 2, 8 and 6.
+    for (const n of nums(m[2].replace(/(?:\.\d+)+/g,""))) {
       const titles = {PHAK:PHAK_T,AFH:AFH_T,IFH:ifhTitles,AWH:weatherTitles}[book];
       if (!n || (Array.isArray(titles) && !titles[n])) continue;
       const url = book==="PHAK" ? `${FAA}/regulationspolicies/handbooksmanuals/aviation/phak/${PHAK_S[n]}` :
@@ -103,13 +125,15 @@ export function parseSrc(str) {
     }
   }
   if (/\bPHAK\b/i.test(s)) {
-    const appendix = s.match(/(?:\bPHAK\s+|[·;]\s*)Appendix ([ABC])\b/i)?.[1]?.toUpperCase();
+    const appendix = s.match(/\bPHAK\s+App(?:endix)?\.?\s+([ABC])\b/i)?.[1]?.toUpperCase();
     if (appendix) {
       const [page,title] = {A:[1,"Sample aircraft performance data"], B:[9,"Aviation abbreviations"], C:[21,"Airport signs and markings"]}[appendix];
       add("phak-app-"+appendix,"PHAK",17+page,"PHAK Appendix "+appendix,title,FAA+"/sites/faa.gov/files/20_phak_appendices.pdf#page="+page);
     }
     if (/\bGlossary\b/i.test(s) && !/Controller Glossary/i.test(s)) add("phak-glossary","PHAK",40,"PHAK","Handbook glossary",FAA+"/regulationspolicies/handbooksmanuals/aviation/phak/glossary");
   }
+  if (/\bIFH\b.*\berrata\b/i.test(s))
+    add("ifh-errata","IFH",9.1,"IFH errata","VOR full-scale correction",FAA+"/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/ifh_errata.pdf#page=1");
   if (/\bAWH\s+App(?:endix)?\.?\s+A\b/i.test(s))
     add("awha","AWH",29,"AWH App A","Cloud types",weatherPDF+"#page=473");
   for (const m of s.matchAll(/\bFAA(?:-CT-8080-2H)?[ ,]+Fig(?:ure)?s?\.?\s*(\d+(?:\s*(?:,|&|and)\s*\d+)*)/gi)) {
@@ -118,22 +142,36 @@ export function parseSrc(str) {
       if(fig)add("supplement-"+n,"FAA",100+n,"FAA Figure "+n,fig.t,figLink(n));
     }
   }
-  if (/\bNWSI 10-813\b/.test(s))add("nws-taf","Weather",3,"NWSI 10-813","Terminal aerodrome forecasts","https://www.weather.gov/media/directives/010_pdfs/pd01008013curr.pdf"+(/B2\.9\.3\b/.test(s)?"#page=25":""));
+  if (/\bNWSI 10-811\b/.test(s))add("nws-enroute","Weather",3,"NWSI 10-811","Convective SIGMET criteria","https://www.weather.gov/media/directives/010_pdfs/pd01008011curr.pdf#page=9");
+  if (/\bNWSI 10-813\b/.test(s)){
+    const page=/\bB?2\.9\.4\b/.test(s)?26:/\bB?2\.9\.3\b/.test(s)?25:0;
+    add("nws-taf","Weather",3,"NWSI 10-813","Terminal aerodrome forecasts","https://www.weather.gov/media/directives/010_pdfs/pd01008013curr.pdf"+(page?"#page="+page:""));
+  }
   for (const [book,url] of [["IFH",ifhURL],["RMH",riskURL],["AWH",weatherURL],["AFH",FAA+"/regulations_policies/handbooks_manuals/aviation/airplane_handbook"]]) {
     if (new RegExp("\\b"+book+"\\b","i").test(s) && ![...out.values()].some(r=>r.book===book)) add(book.toLowerCase(),book,0,book,BOOKS[book],url);
   }
-  // A second paragraph may be abbreviated in the same citation, e.g. AIM 2-3-5 · 4-3-18.
-  const aim = s.replace(/\b(AIM\s*\d-\d+(?:-\d+)?\s*[·;]\s*)(?=\d-\d+-\d+)/gi,"$1AIM ");
-  for (const m of aim.matchAll(/\bAIM\s*(\d)-(\d+)/gi)) {
+  // Each group can include several sections or paragraphs with a single
+  // book name. Stop at a new source, even if its number also has hyphens.
+  if (/\bAIM\s+App(?:endix)?\.?\s+4\b/i.test(s)) {
+    add("aim-app4","AIM",904,"AIM Appendix 4","FAA Form 7233-4 · International flight plan",FAA+"/air_traffic/publications/atpubs/aim_html/appendix_4.html");
+  }
+  const aimReferences = /\bAIM\s*\d-\d+(?:-\d+)?(?:\s*(?:[·;,](?:\s*and)?|\band)\s*\d-\d+(?:-\d+)?\b)*/gi;
+  for (const [group] of s.matchAll(aimReferences)) for (const m of group.slice(3).matchAll(/\b(\d)-(\d+)(?:-\d+)?/g)) {
     const c = +m[1], sc = +m[2];
     if (c<1 || c>8) continue;
-    add(`aim${c}-${sc}`,"AIM",c*100+sc,`AIM ${c}-${sc}`,`Chapter ${c}, ${AIM_T[c]} · Section ${sc}`,`${FAA}/air_traffic/publications/aim_html/chap${c}_section_${sc}.html`);
+    add(`aim${c}-${sc}`,"AIM",c*100+sc,`AIM ${c}-${sc}`,`Chapter ${c}, ${AIM_T[c]} · Section ${sc}`,`${FAA}/air_traffic/publications/atpubs/aim_html/chap${c}_section_${sc}.html`);
   }
   if (/\bAIM\b/.test(s) && !/P\/CG|Pilot\/Controller Glossary/i.test(s) && ![...out.values()].some(r=>r.book==="AIM")) {
     const n = s.match(/AIM Ch\s*(\d+)/i)?.[1];
-    add("aim"+(n || ""),"AIM",n ? +n*100 : 0,n ? "AIM Ch "+n : "AIM",AIM_T[n] || BOOKS.AIM,n ? FAA+"/air_traffic/publications/aim_html/chap"+n+"_section_1.html" : FAA+"/air_traffic/publications/atpubs/aim_html/");
+    add("aim"+(n || ""),"AIM",n ? +n*100 : 0,n ? "AIM Ch "+n : "AIM",AIM_T[n] || BOOKS.AIM,n ? FAA+"/air_traffic/publications/atpubs/aim_html/chap"+n+"_section_1.html" : FAA+"/air_traffic/publications/atpubs/aim_html/");
   }
-  for (const m of s.matchAll(/\b(14|47|49) CFR\s*(?:Parts?\s*)?[§\s]*(\d{1,3}(?:\.\d+)?(?:\([a-z0-9]+\))*(?:\s*(?:,|&|and)\s*§?\s*\d{1,3}(?:\.\d+)?(?:\([a-z0-9]+\))*)*)/gi)) {
+  // A second paragraph may share a section number, as in
+  // §91.213(d)(3), (4), 91.405(c). Keep scanning for the next full section.
+  // A range like (b)–(c) belongs to a single section. A new title
+  // starts a new list, even in "14 CFR 91.3, 49 CFR 830.5".
+  const regulations = s.replace(/\)\s*(?:[-–—]|through|to)\s*\(/gi,")(")
+    .replace(/\b(14|47|49)\s+CFR\b/gi,"· $1 CFR");
+  for (const m of regulations.matchAll(/\b(14|47|49) CFR\s*(?:Parts?\s*)?[§\s]*(\d{1,3}(?:\.\d+)?(?:\([a-z0-9]+\))*(?:\s*(?:,|&|and)\s*§?\s*(?:\d{1,3}(?:\.\d+)?(?:\([a-z0-9]+\))*|(?:\([a-z0-9]+\))+))*)/gi)) {
     const title = m[1];
     for (const section of m[2].replace(/\([^)]*\)/g,"").match(/\d+(?:\.\d+)?/g)) {
       const [part,num] = section.split(".");
@@ -158,14 +196,18 @@ export function parseSrc(str) {
   if (/FAA risk management\b/i.test(s) && !out.has("rmh")) add("rmh","RMH",0,"RMH",BOOKS.RMH,riskURL);
   if (/NOAA JetStream/i.test(s)) add("hail","Weather",8,"NOAA JetStream","Hail formation and growth","https://www.noaa.gov/jetstream/hail");
   if (/FAA SAIB CE-11-17/i.test(s)) add("saib-1117","FAA",70,"SAIB CE-11-17","Maneuvering speed and flight control inputs","https://drs.faa.gov/browse/excelExternalWindow/3C00E5AA64A2827E8625781C00744393.0001%3FmodalOpened%3Dtrue");
-  for (const [title,slug] of [["Wing Geometry","wing-geometry"],["Bernoulli and Newton","bernoulli-and-newton"]]) {
+  for (const [title,slug] of [["Dynamic Pressure","dynamic-pressure"],["Wing Geometry","wing-geometry"],["Bernoulli and Newton","bernoulli-and-newton"]]) {
     if (s.includes("NASA Glenn, "+title)) add("glenn-"+slug,"NASA",2,"NASA Glenn",title,"https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/"+slug+"/");
   }
   if (/NASA ASRS/i.test(s)) add("asrs","NASA",1,"ASRS","Reporting protections and waiver policy","https://asrs.arc.nasa.gov/overview/immunity.html");
+  if (/CDC diving/i.test(s)) add("diving","Health",4,"CDC diving","Flying after scuba diving","https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/scuba-diving-decompression-illness-and-other-dive-related-injuries.html");
   if (/CDC hypothermia/i.test(s)) add("cold","Health",5,"CDC","Recognizing and responding to hypothermia","https://www.cdc.gov/winter-weather/prevention/");
   if (/CDC heat stroke/i.test(s)) add("heat","Health",3,"CDC","Heat-related illnesses and first aid","https://www.cdc.gov/niosh/heat-stress/about/illnesses.html");
   if (/FAA Fatigue in Aviation/i.test(s)) add("tired","Health",4,"FAA","Fatigue in Aviation","https://www.faa.gov/pilots/safety/pilotsafetybrochures/media/fatigue_aviation.pdf");
-  if (/Garmin (?:Cessna )?Nav III (?:CRG|Cockpit Reference Guide)/i.test(s)) add("garmin-nav-iii","Garmin",6,"Cessna Nav III §6","Automatic flight control system","https://static.garmincdn.com/pumac/G1000%3ACessnaNavIII_CockpitReferenceGuide_SystemSoftwareVersion0563.11orlater_.pdf#page=68");
+  if (/Garmin (?:G1000 )?(?:Cessna )?Nav III (?:CRG|Cockpit Reference Guide)/i.test(s)) {
+    const page=s.includes("p. 6-19")?81:68;
+    add("garmin-nav-iii","Garmin",6,"Cessna Nav III §6","Automatic flight control system","https://static.garmincdn.com/pumac/G1000%3ACessnaNavIII_CockpitReferenceGuide_SystemSoftwareVersion0563.11orlater_.pdf#page="+page);
+  }
   if (/FDA pulse oximeters/i.test(s)) add("pulse","Health",1,"FDA","Pulse Oximeter Basics","https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics");
   if (/ANZCOR 9\.2\.8/i.test(s)) add("breathing","Health",2,"First aid","Rapid breathing and rebreathing risk","https://www.anzcor.org/home/first-aid/guideline-9-2-8-first-aid-management-of-rapid-breathing-including-panic-attack");
   if (/^eCFR$/i.test(s)) add("ecfr","CFR",0,"eCFR","Electronic Code of Federal Regulations",ecfr+"14");
@@ -182,10 +224,15 @@ export function parseSrc(str) {
     let manual = false;
     for (const part of s.split(/\s*[;·]\s*/)) {
       if (/\bPOH\b/i.test(part)) manual = true;
-      else if (!/^(?:Fig(?:ure)?\.?|Sec(?:tion)?s?\.?|§+|Performance specifications|Supplement\b)/i.test(part)) manual = false;
+      else if (!/^(?:Fig(?:ure)?\.?|Sec(?:tion)?s?\.?|pp?\.|§+|Performance specifications|Supplement\b)/i.test(part)) manual = false;
       if (!manual) continue;
       for (const m of part.matchAll(/(?:\bPOH\b|\bSec(?:tion)?s?\.?|§+|\bFig(?:ure)?\.?)\s*([1-9](?![\d.])(?:\s*(?:,|&|and)\s*[1-9](?![\d.]))*)/gi)) {
         for (const n of nums(m[1])) secs.add(n);
+      }
+      // On a Cessna handbook page such as 4-21, the first number is the
+      // section. A list can cite a figure in a different section as well.
+      for (const [pages] of part.matchAll(/\bpp?\.\s*[1-9]-\d+(?:\s*(?:,|and|&|–)\s*[1-9]-\d+)*/gi)) {
+        for (const [,n] of pages.matchAll(/\b([1-9])-\d+/g)) secs.add(Number(n));
       }
       if (/\bsupplements?\b/i.test(part)) secs.add(9);
     }

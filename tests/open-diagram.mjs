@@ -24,6 +24,8 @@ await diagramTest(async({p,press,fit,width})=>{
     await input.fill(query);
     const result=results.locator('a[href="'+link+'"]');
     await result.waitFor();
+    const destinations=await results.locator("a[href^='/teach/']").evaluateAll(links=>links.map(a=>a.pathname));
+    assert.equal(new Set(destinations).size,destinations.length,query+" repeats a diagram link");
     await fit(results);
     const heading=await result.locator(".t").innerText();
     assert.match(heading,title);

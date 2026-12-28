@@ -19,7 +19,14 @@ for(let t=.5;t<=5;t+=.5){
 }
 for(let i=0;i<36;i++){
   const r=logbook.check(i);
-  assert.match(r.desc, [/SIGNATURE blank/,/DATE blank/,/CERTIFICATE blank/][i%3]);
+  // Read what was actually entered. Neither the drawing nor the
+  // screen-reader description should label the missing item.
+  assert.doesNotMatch(r.art+r.desc,/blank|missing|—/i);
+  assert.equal(r.answer,["The mechanic’s signature","The date work was completed","Certificate type and number"][i%3]);
+  for(const [j,has] of [/Signed A\. Hale/,/12 APR 20\d\d/,/A&P\s+1234567/].entries()){
+    assert.equal(has.test(r.desc),j!==i%3);
+    assert.equal([/class="mx-signature"><path /,/12 APR 20\d\d/,/A&amp;P\s+1234567/][j].test(r.art),j!==i%3);
+  }
 }
 
 if(process.env.BROWSER)await diagramTest(async({open,fit,press})=>{

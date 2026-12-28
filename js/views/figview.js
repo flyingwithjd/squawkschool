@@ -9,9 +9,9 @@ import { h, esc, reviewTime, shuffle } from "../core/util.js?v=ca0d48736e";
 import { FIGS, GROUPS, SUPP, credit, figLink, figureName } from "../../data/figures.js?v=ca0d48736e";
 import { LESSONS } from "../../data/catalog.js?v=ca0d48736e";
 import { FIGURE_ITEMS } from "../../data/references.js?v=ca0d48736e";
-import { withQuiz } from "./practice.js?v=ca0d48736e";
+import { withQuestions } from "./practice.js?v=ca0d48736e";
 const STEPS = [1, 1.5, 2, 3, 4, 6];
-export function figViewer(nums, { compact = false, guided = false, finish = null } = {}) {
+export function figViewer(nums, { compact = false, guided = false, finish = null, questionId = null } = {}) {
   nums = [].concat(nums).filter((n) => FIGS[n]); const wrap = h("div", { class: "figv" + (compact ? " compact" : "") });
   if (!nums.length) return wrap;
   let F = FIGS[nums[0]], z = 1, fit = 1, boxW = 0;
@@ -122,14 +122,21 @@ export function figViewer(nums, { compact = false, guided = false, finish = null
   queueMicrotask(resize);
   show(F.n);
   if (guided) {
-    const guide = makeGuide(F.n, locate, wrap, finish);
+    const guide = makeGuide(F.n, (entry) => {
+      mark.replaceChildren();
+      if (entry?.aim) {
+        const [x,y]=entry.aim;
+        mark.append(h("span",{class:"fig-trace",style:`width:${100*x}%;height:${100*(1-y)}%`}));
+      }
+      locate(entry?.rect || null);
+    }, wrap, finish, questionId);
     // Adjacent to the chart for both touch users and screen readers.
     cap.before(guide);
   }
   return wrap;
 }
 
-function makeGuide(n, locate, wrap, finish) {
+function makeGuide(n, focusStep, wrap, finish, questionId) {
   const host = h("section", { class:"fig-guide", "aria-label":"Guided reading" });
   const next = h("button", {type:"button", class:"btn pri arrow"}, "Walk me through it");
   const prev = h("button", {type:"button", class:"btn", hidden:true}, "Back");
@@ -144,15 +151,16 @@ function makeGuide(n, locate, wrap, finish) {
     const reading = !!entry;
     if (!reading && finish) { finish(); return; }
     story.replaceChildren();
-    prev.hidden = reset.hidden = !reading;
+    reset.hidden = !reading;
+    prev.hidden = !reading || (!!finish && i === 0);
     host.classList.toggle("is-reading",reading);
     next.textContent = !reading ? "Walk me through it" : i < steps.length-1 ? "Next" : "Finish";
     prev.textContent = i > 0 ? "Back" : "Close";
     if (reading) {
-      story.append(h("span", { class:"label" }, `Step ${i+1} of ${steps.length}`),
-        h("h2", {}, entry.title), h("p", {}, entry.text));
+      if (steps.length>1) story.append(h("span", { class:"label" }, `Step ${i+1} of ${steps.length}`));
+      story.append(h("h2", {}, entry.title), h("p", {}, entry.text));
     }
-    locate(entry?.rect || null);
+    focusStep(entry);
     if (!reading) next.focus({preventScroll:true});
     if (finish) {
       // Enter/Escape and scrolling stay in the walkthrough. Do not advance
@@ -172,14 +180,20 @@ function makeGuide(n, locate, wrap, finish) {
     }
   }
   prev.onclick = () => update(index-1);
-  reset.onclick = () => locate(steps[index].rect);
+  reset.onclick = () => focusStep(steps[index]);
   next.onclick = async () => {
     if (!steps) {
       if (next.hasAttribute("aria-busy")) return;
       next.setAttribute("aria-busy","true");
       try {
-        const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=ca0d48736e");
-        steps = FIGURE_GUIDES[n];
+        if (questionId) {
+          const { FIGURE_ANSWERS } = await import("../../data/figure-answers.js?v=ca0d48736e");
+          steps = FIGURE_ANSWERS[n]?.(questionId);
+        } else {
+          const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=ca0d48736e");
+          steps = FIGURE_GUIDES[n];
+        }
+        if (!steps?.length) throw new Error("Missing figure guide");
       } catch {
         story.textContent = "The walkthrough couldn’t load. You can still use the figure or try again.";
         return;
@@ -193,7 +207,7 @@ function makeGuide(n, locate, wrap, finish) {
 
 // The student can get back to the very same question, chart zoom and
 // position. Only the answer feedback and the lesson offer this action.
-export function walkButton(n, title = "Read Figure " + n + " step by step") {
+export function walkButton(n, title = "Read Figure " + n + " step by step", questionId = null) {
   const trigger = h("button", { type:"button", class:"walk-button", "aria-haspopup":"dialog" }, title);
   trigger.onclick = () => {
     const F = FIGS[n];
@@ -201,7 +215,7 @@ export function walkButton(n, title = "Read Figure " + n + " step by step") {
     const close = () => dialog.close();
     const leave = h("button", { type:"button", "aria-label":"Close walkthrough", autofocus:true, onclick:close }, "×");
     const head = h("div", {class:"study-head"}, h("h2",{},figureName(F)), leave);
-    const view = figViewer(n, {guided:true, compact:true, finish:close});
+    const view = figViewer(n, {guided:true, compact:true, finish:close, questionId});
     dialog.append(head, view, h("p",{class:"fig-disclaimer"}, "2018 study figure. Use current charts for flight."));
     dialog.onkeydown = e => e.stopPropagation();
     dialog.onclick = e => { if (e.target === dialog) close(); };
@@ -229,7 +243,7 @@ function figureStart(host, ids, n = null) {
     const title = n ? "Figure " + n : "Figure practice";
     const start = h("button", { type:"button", class:"btn pri arrow" },
       `Try ${queue.length} question${queue.length > 1 ? "s" : ""}`);
-    start.onclick = withQuiz(({session}) => {
+    start.onclick = withQuestions(queue, ({session}) => {
       host.replaceChildren();
       window.scrollTo({top:0,behavior:"instant"});
       session(page(host), { queue, mode:"learn", title, label:title, onExit:() => {

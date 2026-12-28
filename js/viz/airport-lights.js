@@ -214,8 +214,12 @@ export function taxiLights(g,W,H,holding=true) {
   if(holding){
     for(let i=0;i<7;i++)lamp(g,x+half*(i-3)*.29,stop,"red",3.45,"lt-stop");
   }else{
-    for(const v of [stop-12,(stop-12+y)/2,y])lamp(g,x,v,"green",3,"lt-lead");
-    for(const f of [.43,.8,1])lamp(g,x+half*f*f,turn+(y-turn)*(1-f)**2,"green",3,"lt-lead");
+    // AIM 2-1-5 and AC 150/5340-30J 4.3.2.2. Green at the runway
+    // centerline. The lamp on our side of the hold faces us in green.
+    lamp(g,x,stop-12,"green",3,"lt-lead");
+    lamp(g,x,y,"yellow",3,"lt-lead");
+    for(const [f,color] of [[.36,"green"],[.72,"yellow"],[1,"green"]])
+      lamp(g,x+half*f*f,turn+(y-turn)*(1-f)**2,color,3,"lt-lead");
   }
   for(let i=0;i<5;i++)lamp(g,x,stop+22+(H-stop-38)*i/4,"green",3.2);
   const tag=(name,xx,yy,x2,y2,color,align="start")=>{

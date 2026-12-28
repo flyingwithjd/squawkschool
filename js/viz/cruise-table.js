@@ -19,11 +19,11 @@ export function cruiseRows(delta,wind){
     return {rpm,power,speed,gph,ground,time,range:usable?time*ground:null};
   });
 }
-export function mount(host){
+export function mount(host,{initial={}}={}){
   const F=frame(host,{heading:true,cls:"cruise-table",corners:{tl:"6,000 ft · 172S",tr:"Fig 5-8"}});
   const columns=["RPM","% MCP","KTAS","GPH","NM/gal"];
   F.stage.append(h("div",{class:"ct-head","aria-hidden":"true"},columns.map(t=>h("span",{},t))));
-  const rpm=chips(F.stage,source.map(([r])=>[String(r),r]),"2400",show,{label:"Engine speed and fuel flow at 6,000 feet pressure altitude"});
+  const rpm=chips(F.stage,source.map(([r])=>[String(r),r]),initial.rpm??"2400",show,{label:"Engine speed and fuel flow at 6,000 feet pressure altitude"});
   rpm.el.classList.add("ct-rows");
   const lines=[...rpm.el.querySelectorAll("button")].map(el=>{
     const spans=columns.map(()=>h("span"));
@@ -33,8 +33,8 @@ export function mount(host){
   const hint=h("p",{class:"ct-hint"});
   F.stage.append(hint);
   F.ctrl.append(h("span",{class:"label"},"Temperature vs standard"));
-  const temp=chips(F.ctrl,[["-20","−20 °C"],["0","Standard"],["20","+20 °C"]],"0",show,{label:"Temperature above or below standard"});
-  const wind=slider(F.ctrl,{label:"Wind along route",min:-10,max:45,step:1,value:0,
+  const temp=chips(F.ctrl,[["-20","−20 °C"],["0","Standard"],["20","+20 °C"]],initial.temp??"0",show,{label:"Temperature above or below standard"});
+  const wind=slider(F.ctrl,{label:"Wind along route",min:-10,max:45,step:1,value:initial.wind??0,
     fmt:v=>!v?"Calm":Math.abs(v)+(v>0?" kt head":" kt tail"),oninput:show});
   const total=h("h3"),math=h("p"),why=h("p");
   F.explainEl.style.display="block";

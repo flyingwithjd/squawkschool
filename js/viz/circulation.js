@@ -49,7 +49,7 @@ function area(high,mode,steps){
     high?90:270,124);
 }
 
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,svg,draw}=weatherWindow(host,"circ","Northern Hemisphere",248,"North up");
   const clock=sceneClock(F);
   const captions={
@@ -79,7 +79,8 @@ export function mount(host){
     });
     clock.update(clock.seconds);
   }
-  chips(F.ctrl,[["sfc","Surface"],["aloft","Aloft"],["east","Fly east"],["west","Fly west"]],"sfc",show,{label:"Airflow and winds aloft"});
-  show("sfc");
+  const start=Object.hasOwn(captions,initial?.mode)?initial.mode:"sfc";
+  chips(F.ctrl,[["sfc","Surface"],["aloft","Aloft"],["east","Fly east"],["west","Fly west"]],start,show,{label:"Airflow and winds aloft"});
+  show(start);
   return F;
 }

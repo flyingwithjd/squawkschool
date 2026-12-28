@@ -2,7 +2,7 @@ import {wingBay, members, labels as wingLabels, view as wingView} from "./wing-b
 import {contextWire} from "./airframe-wire.js?v=ca0d48736e";
 import { partButtons } from "./part-preview.js?v=ca0d48736e";
 import { GOLD, IVORY } from "./wire-palette.js?v=ca0d48736e";
-import { lessonRenderer, releaseLessonRenderer } from "./lesson-renderer.js?v=ca0d48736e";
+import { lessonRenderer, releaseLessonRenderer, repaintOnRestore } from "./lesson-renderer.js?v=ca0d48736e";
 // Fuselage construction in 3D: truss, monocoque, semimonocoque (PHAK FAA-H-8083-25C Ch 3; AMT Airframe FAA-H-8083-31 Ch 1).
 // A light high-wing airplane in 3/4 view (the View slider turns it). The cowling, tail, gear and prop are solid context in thin ink;
 // the wings are ghosted and cut off near the root so the fuselage stays the focus. Only the fuselage structure changes:
@@ -330,6 +330,7 @@ export function mount(host, {draft = {}, initial} = {}) {
   const ro = new ResizeObserver(resize); ro.observe(stage);
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting && !document.hidden; if (visible) kick(); else { cancelAnimationFrame(raf); raf = 0; } }); io.observe(stage);
   const onVis = () => { visible = !document.hidden; if (visible) kick(); }; document.addEventListener("visibilitychange", onVis);
+  const stopRestore = repaintOnRestore(renderer, () => { memDirty = true; kick(0); });
 
   let {type = "truss", dent = false} = view;
   let sel = null, dentW = 0; const dentOn = () => type === "mono" && dentW > 0;
@@ -430,7 +431,7 @@ export function mount(host, {draft = {}, initial} = {}) {
   const exEl = h("p", { class: "fus-ex" }); exEl.textContent = "Example: " + TYPES.truss.ex; F.root.insertBefore(exEl, desc);
   makePartChips();
   F.on(() => { if (lastW) Object.assign(draft,{type,dent,sel,turn:vctl.value}); });
-  F.on(() => { alive = false; previews.abort(); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); controls.dispose(); bay?.dispose(); clear(); CUB.dispose(); VEGA.dispose();
+  F.on(() => { alive = false; stopRestore?.(); previews.abort(); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); controls.dispose(); bay?.dispose(); clear(); CUB.dispose(); VEGA.dispose();
     const materials=new Set();
     P.root.traverse(o=>{
       o.geometry?.dispose();

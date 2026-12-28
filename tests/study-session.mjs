@@ -67,11 +67,12 @@ await diagramTest(async({p,press,fit})=>{
   await p.reload();
   await p.locator(next).waitFor();
   assert.equal(await p.locator(next).getAttribute("href"),"/session/review");
+  assert.match(await p.locator(".session-stops .current").innerText(),/1 question left/);
   await click(next);
   await answer();
   await click(".next-btns .pri");
   await p.locator(next).waitFor();
   assert.equal((await saved()).items[due].n,2);
   assert.equal(await p.locator(next).getAttribute("href"),"/lesson/gl1/handprop");
-  assert.match(await p.locator(".session-stops .done").innerText(),/Review caught up/);
+  assert.match(await p.locator(".session-stops .done").innerText(),/Review set complete/);
 },{widths:"320,1366"});

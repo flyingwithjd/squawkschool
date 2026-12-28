@@ -1,9 +1,11 @@
 // Page names and definitions work offline even when the optional lesson
 // text has not arrived. Student vocabulary can point to more than one page.
 import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=ca0d48736e";
+import { loadPart } from "./util.js?v=ca0d48736e";
 import { LESSONS } from "../../data/catalog.js?v=ca0d48736e";
 import index from "../../data/pageindex.js?v=ca0d48736e";
 
+import { mathActivity } from "../../data/math-index.js?v=ca0d48736e";
 import { lookupTarget } from "./lookup-targets.js?v=ca0d48736e";
 
 export { normalizeQuery, lookupTarget };
@@ -66,8 +68,8 @@ const guides = [
   ["gl17/sd", "spatial disorientation|the leans|coriolis illusion|elevator illusion"],
   ["gl15/illus", "night illusions|black hole approach|autokinesis|flicker vertigo"]
 ];
-const destinations = new Map();
 function indexTopics(rows) {
+  const destinations = new Map();
   for (const [page, names] of rows) {
     for (const label of names.split("|")) {
       const name = normalizeQuery(label).replace(/^the /, "");
@@ -76,8 +78,9 @@ function indexTopics(rows) {
       if (!targets.includes(page)) targets.push(page);
     }
   }
+  return destinations;
 }
-indexTopics(guides);
+let destinations = indexTopics(guides);
 function preview(text) {
   if (text.length <= 108) return text;
   // Prefer a complete thought. A period in “U.S. airspace” or 29.92
@@ -120,19 +123,45 @@ const lessonCount = Object.keys(headings).length;
 export function readingResult(page) {
   return headings[page?.split("/")[0]]?.sections.find(item=>item.page===page);
 }
-let ready, pending, discussions;
+// Each reference can arrive independently. Remember the work that succeeded
+// and only fetch missing parts on a retry. A partial index is still useful.
+let ready, pending, discussions, complete = false;
+let topicsReady = false, glossaryReady = false;
+const optional = path => loadPart(import.meta.url,path).catch(() => null);
+async function indexGlossary() {
+  // findDefinition sees new terms as soon as the dictionary arrives.
+  // Make their definition rows available while the readings are indexing.
+  if (await loadDictionary()) {
+    definitions = getDefinitions();
+    glossaryReady = true;
+  }
+  return glossaryReady;
+}
+export function searchComplete() { return complete; }
 export function loadSearchText() {
   if (!pending) pending = Promise.all([
-    import("../../data/searchpages.js?v=ca0d48736e").then(m => pageText(m.default)).catch(() => null),
-    import("../../data/phak-pages.js?v=ca0d48736e").then(m => indexHandbook(m.default)).catch(() => null),
-    import("../../data/handbook-topics.js?v=ca0d48736e").then(m => indexTopics(m.default)).catch(() => null),
-    import("../../data/teaching-index.js?v=ca0d48736e").catch(()=>null),
-    import("./study-search.js?v=ca0d48736e").catch(()=>null),
-    loadDictionary().then(() => { definitions = getDefinitions(); })
-  ]).then(([text,,,prompts,search]) => {
-    if (prompts && search) discussions=search.compileDiscussions(prompts.default,text,headings,destinations,normalizeQuery,prompts.cues);
-    if (!text) pending = null;
+    ready || optional("../../data/searchpages.js?v=ca0d48736e").then(m => m && pageText(m.default)),
+    handbook.size || optional("../../data/phak-pages.js?v=ca0d48736e"),
+    topicsReady || optional("../../data/handbook-topics.js?v=ca0d48736e"),
+    optional("../../data/teaching-index.js?v=ca0d48736e"),
+    optional("./study-search.js?v=ca0d48736e"),
+    glossaryReady || indexGlossary()
+  ]).then(async ([text,refs,topics,prompts,search]) => {
+    // Searching can continue while the next index is built. Publish the
+    // new destinations, rankings and lesson text together after the wait.
+    const next = topics && !topicsReady ? indexTopics([...guides,...topics.default]) : destinations;
+    const rebuild = !discussions || text !== ready || next !== destinations;
+    if (rebuild && prompts && search) {
+      discussions = await search.compileDiscussions(prompts.default,text,headings,next,normalizeQuery,prompts.cues);
+    }
+    if (refs && !handbook.size) indexHandbook(refs.default);
+    if (next !== destinations) {
+      destinations = next;
+      topicsReady = true;
+    }
     ready = text;
+    complete = !!(text && refs && topics && discussions && glossaryReady);
+    if (!complete) pending = null;
     return text;
   });
   return pending;
@@ -165,8 +194,9 @@ export function searchCourse(q, ids, texts = ready, target = lookupTarget(normal
   const out = [], figures = [];
   const nearby = topic.length||named ? null : [];
   // Direct activity shortcuts are for an unrestricted course search only.
-  if (target.tool && ids.length===lessonCount) {
-    const [t,href]=target.tool;
+  const activity=ids.length===lessonCount&&(target.tool || mathActivity(q));
+  if (activity) {
+    const [t,href]=activity;
     out.push({k:"Tool",href,t,s:"Open activity",w:-.5});
   }
   const canonical=entry?normalizeQuery(entry.term):"";

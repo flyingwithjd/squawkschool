@@ -11,12 +11,14 @@ await diagramTest(async({open,press,fit})=>{
       const s=await d.locator("svg.full").textContent();
       assert.ok(s.includes(h.toLocaleString("en-US")+" ft"));
       const wait=h>8000||stop?24:12;
-      assert.ok(s.includes("At least "+wait+" h")&&s.includes(stop?"Stop required":"No stop needed"));
-      assert.ok((await d.locator(".explain").textContent()).includes(wait+" hours"));
+      assert.ok(s.includes("AIM ≥ "+wait+" h")&&s.includes(stop?"Stop required":"No stop needed"));
+      assert.match(await d.locator(".explain p").first().innerText(),new RegExp("at least "+wait+" hours"));
+      assert.match(await d.locator(".assumptions").innerText(),/at least 24 hours after any scuba dive.*timer alone can’t tell/);
+      assert.match(await d.locator("svg.full").getAttribute("aria-label"),new RegExp("at least "+wait+" hours"));
       for(const elapsed of [0,wait-1,wait,24,15]){
         await d.getByRole("slider",{name:"Since surfacing"}).fill(String(elapsed));
         assert.ok((await d.locator("svg.full").textContent()).includes(elapsed+" h since dive"));
-        assert.ok((await d.innerText()).includes(elapsed<wait?(wait-elapsed)+" h short":"Minimum time reached"));
+        assert.ok((await d.innerText()).includes(elapsed<wait?(wait-elapsed)+" h short":"AIM minimum reached"));
       }
       const y=(await d.locator("svg image").boundingBox()).y;
       assert.ok(y<last);

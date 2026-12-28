@@ -27,12 +27,12 @@ const plate=(serial)=>aircraft(94,62,183,0,false).repeat(3)+
   path("M109 68V103H249V90",gold,1.4)+dot(109,68,3,gold)+
   panel(188,20,147,70)+label(261,45,"Cessna 172S",serial?dim:gold)+
   label(261,71,"S/N · Sample",serial?gold:dim);
-const door=(special,inside=false)=>path("M0 21H153L225 48 249 109H0",metal,1.4,paint)+
+const door=(inside=false)=>path("M0 21H153L225 48 249 109H0",metal,1.4,paint)+
   path("M8 30H63V65H8Z M160 34L207 51 211 64H160Z",steel,1.4,shadow)+
   box(74,27,76,90,shadow,metal,7)+box(81,32,62,32,"#162e45",steel)+
   path("M88 60L113 35M101 60L126 35M9 88H62M168 88H210",edge,1.6)+
   path("M155 106L187 123H199L180 103",steel,1,"#263950")+
-  box(87,70,46,36,inside?paint:special?"#e9b7ca":"#e1e8e9",inside?gold:steel,2)+
+  box(87,70,46,36,inside?paint:"#e1e8e9",inside?gold:steel,2)+
   (inside?path("M90 75H106L110 79H130V103H90Z",gold,1,"#42331b"):
     many(4,i=>line(93,78+i*6,i===3?113:126,78+i*6,edge,1.6)))+
   path("M133 85H275L285 75",gold,1.5)+dot(134,85,3,gold)+
@@ -109,15 +109,15 @@ export function recordArt(key,i,value){
   switch(key){
     case "registration":
       return [()=>marks(value,false),()=>plate(false),()=>file("Owner changed","Check validity"),
-        ()=>calendar(true),()=>calendar(false),()=>door(false,true)][i]();
+        ()=>calendar(true),()=>calendar(false),()=>door(true)][i]();
     case "radio":return radio(i);
     case "limits":return limits(i);
     case "balance":return i===3?file("New equipment","New figures?"):balance(i);
     case "special":
       return [()=>marks(value,true),()=>file("Experimental","Check purpose",rose),
-        ()=>file("Limitations","Attached",rose),()=>file("Duration","Check terms",rose),()=>door(true)][i]();
+        ()=>file("Limitations","Attached",rose),()=>file("Duration","Check terms",rose),()=>door()][i]();
     default:
       return [()=>marks(value,false),()=>plate(false),()=>plate(true),()=>crosscheck("Loading","CG limits"),
-        ()=>crosscheck("Conforms","Safe to fly"),()=>file("Records","Check currency"),()=>door(false)][i]();
+        ()=>crosscheck("Conforms","Safe to fly"),()=>file("Records","Check currency"),()=>door()][i]();
   }
 }

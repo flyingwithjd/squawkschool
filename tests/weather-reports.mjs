@@ -5,10 +5,23 @@ const {searches,groupsFor,groupInfo}=await import("../js/viz/metar.js");
 const {timing}=await import("../js/viz/models-weather.js");
 const bounds=new Set();
 for(let n=0;n<216;n++){
-  const {desc,answer}=timing.check(n);
-  const [,eta,start,end,ceiling,fm]=desc.match(/arrival (\d+)Z.+TEMPO \d\d(\d\d)\/\d\d(\d\d) 2SM RA (BKN\d{3}). FM\d\d(\d{4})/);
+  const {art,desc,answer}=timing.check(n);
+  const [header,,initial,temporary,change]=desc.split(". ");
+  const [,day,eta]=header.match(/^Day (\d\d), arrival (\d{4})Z$/);
+  const [,period,early,layers]=initial.match(/^(\d{4}\/\d{4}) (\d{5})KT P6SM BKN(\d{3})$/);
+  const [,first,start,last,end,ceiling]=temporary.match(/^TEMPO (\d\d)(\d\d)\/(\d\d)(\d\d) 2SM RA BKN(\d{3})$/);
+  const [,date,fm,late,scattered]=change.match(/^FM(\d\d)(\d{4}) (\d{5})KT P6SM SCT(\d{3})\.$/);
+  assert.equal(period,day+"00/"+day+"24");
+  assert.ok(art.includes("TAF "+period));
+  assert.deepEqual([first,last,date],[day,day,day]);
   assert.equal(end+"00",fm);
-  assert.equal(answer,eta<start+"00"?"8 kt with BKN035 alone":eta<fm?"8 kt with possible 2 SM and "+ceiling:"10 kt with SCT040");
+  assert.ok(start<end && early!==late);
+  const wind=eta<fm?early:late;
+  const cloud=eta<start+"00"?layers:eta<fm?ceiling:scattered;
+  const visibility=cloud===ceiling?"2 SM":"over 6 SM";
+  const amount=eta<fm?"broken":"scattered";
+  assert.equal(answer,wind.slice(0,3)+"° at "+Number(wind.slice(-2))+" kt · "+visibility+" · "+amount+
+    " at "+(100*Number(cloud)).toLocaleString("en-US")+" ft");
   bounds.add(Number(eta)-Number(fm));
 }
 assert.ok(bounds.has(-200)&&bounds.has(0),"exercise both change times");
@@ -42,7 +55,21 @@ assert.match(info("taf","BKN090"),/sets the ceiling/);
 assert.match(info("taf","1202/1205"),/02:00 UTC.*05:00 UTC/);
 assert.match(info("pirep","/WV 27025KT"),/magnetic/);
 assert.match(info("pirep","/FL065"),/6,500 ft MSL/);
-assert.deepEqual(windGroup("731960"),{direction:230,knots:119,temp:-60,variable:false});
+// Both STL codes use the 100-knot and negative-temperature conventions.
+const fb=groupsFor("fb");
+for(const [level,code,knots,temp] of [["34000","730649",106,-49],["39000","731960",119,-60]]){
+  const i=fb.indexOf(code);
+  assert.deepEqual(fb.slice(i-2,i),["STL",level]);
+  assert.deepEqual(windGroup(code),{direction:230,knots,temp,variable:false});
+  const read=groupInfo("fb",i)[1];
+  assert.ok(read.includes(knots+" kt")&&read.includes(temp+" °C")&&read.includes("add 100 to "+code.slice(2,4)),read);
+}
+for(const [group,level,meaning] of [["2742-03",12000,"270° true at 42 kt, temperature -3 °C"],["783245",30000,"280° true at 132 kt, temperature -45 °C"]]){
+  const tokens=groupsFor("fb",{level,group});
+  assert.deepEqual(tokens.slice(1,4),["Quiz",String(level),group]);
+  assert.ok(groupInfo("fb",3,tokens)[1].includes(meaning));
+  assert.deepEqual(groupsFor("fb"),fb);
+}
 assert.deepEqual(windGroup("9900"),{direction:null,knots:null,temp:null,variable:true});
 assert.deepEqual(windGroup("2714"),{direction:270,knots:14,temp:null,variable:false});
 assert.deepEqual(windGroup("2321-04"),{direction:230,knots:21,temp:-4,variable:false});

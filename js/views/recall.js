@@ -3,7 +3,7 @@
 import { page } from "./layout.js?v=ca0d48736e";
 import { studyInfo } from "./studyhelp.js?v=ca0d48736e";
 import { esc, reviewTime } from "../core/util.js?v=ca0d48736e";
-import { dueIds, nextDue, REVIEW_SIZE } from "../core/progress.js?v=ca0d48736e";
+import { blindSummary, dueIds, nextDue, REVIEW_SIZE } from "../core/progress.js?v=ca0d48736e";
 import { nextStep } from "../core/flow.js?v=ca0d48736e";
 import { labReviews } from "../core/lab-reviews.js?v=ca0d48736e";
 import { mapBackground, runwayIcon } from "../viz/map-ink.js?v=ca0d48736e";
@@ -48,6 +48,9 @@ function saved(lab, upcoming, lesson) {
   const t=lab.active[0];
   if(t)return {kind:"trip",tag:"Flight Lab · In progress",name:t.name,
     copy:"Your chart, notes and decisions are saved on this device.",action:"Resume trip",href:t.href};
+  if(blindSummary().unread.length)return {kind:"reading",tag:"Blind spots",name:"Read before review",
+    copy:"Some missed questions come from unfinished pages. Choose Finish page at the end of each reading to bring those questions into review.",
+    action:"See the readings",href:"/blindspots"};
   if(upcoming)return {kind:"later",tag:"Review",name:"You’re caught up",
     copy:`${upcoming.name} · ${reviewTime(upcoming.due)}. You can keep going with your course.`,
     action:"Continue course",href:lesson};
@@ -89,7 +92,7 @@ function board(host,lab,due){
 export async function prepareReview(){
   const due=dueIds(), lab=labReviews();
   if(due.length&&!lab.trips.length&&!lab.checks.length) {
-    return (await import("./pages.js?v=ca0d48736e")).review;
+    return (await import("./queues.js?v=ca0d48736e")).prepareReviewQuestions();
   }
   return host=>board(host,lab,due);
 }

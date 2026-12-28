@@ -42,7 +42,7 @@ export function mount(host,{initial}={}){
   F.explainEl.replaceChildren(h("div",{"aria-live":"polite","aria-atomic":"true"},title,detail),
     h("p",{class:"assumptions"},"Each value is a multiple of minimum total drag. This example holds weight, air density and configuration fixed in steady level flight. The curve leaves out the stall limit."));
   F.explainEl.style.display="";
-  let selected="total";
+  let selected=series.some(([key])=>key===initial?.curve)?initial.curve:"total";
   const speed=slider(F.ctrl,{label:"Airspeed",min:lo,max:hi,value:initial?.speed??ref,fmt:v=>v+" kt",oninput:render});
   chips(F.ctrl,series.map(([key,title])=>[key,title]),selected,v=>{selected=v;render();},{label:"Highlight curve"});
   function render(){

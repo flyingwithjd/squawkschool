@@ -101,7 +101,7 @@ function actuator(svg){
   </g>`;
 }
 
-export function mount(host){
+export function mount(host,{initial}={}){
   const root=h("figure",{class:"viz machine hydraulics","aria-label":"Hydraulic systems"});
   const stage=h("div",{class:"stage"});
   const svg=s("svg",{role:"group","aria-label":"Choose either toe brake"});
@@ -119,7 +119,7 @@ export function mount(host){
   tabs.append(brakesTab,gearTab);
   const press=button("Both brakes",()=>set(3)),release=button("Release",()=>set(0));
   const extend=button("Extend",()=>move(true)),retract=button("Retract",()=>move(false));
-  let mask=0,out=false;
+  let mask=initial?.brake==="left"?1:initial?.brake==="right"?2:initial?.brake==="both"?3:0,out=false;
   function set(value){
     mask=value;
     const which=mask===1?"Left":"Right";
@@ -170,6 +170,6 @@ export function mount(host){
       set(mask);
     }
   }
-  mode(false);
+  mode(initial?.mode==="gear");
   return {destroy:()=>root.remove()};
 }

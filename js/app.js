@@ -19,25 +19,27 @@ const routes = [
   [/^\/$/, "overview", "home", "home"],
   [/^\/notebook$/, "notebook", "notebook", "course"],
   [/^\/session\/(PA\.[IVX]+\.[A-Z])(?:\/(questions))?$/, "task-session", "prepareTask", "course"],
-  [/^\/session\/review$/, "pages", "sessionReview", "home"],
+  [/^\/session\/review$/, "queues", "prepareSessionReview", "home"],
   [/^\/session$/, "study-session", "studySession", "home"],
   [/^\/course$/, "overview", "course", "course"],
   [/^\/teach\/([\w-]+)\/([\w-]+)(?:\/(\d+)(?:\/([A-G]|[a-z][a-z0-9-]*))?)?$/, "teach", "prepareTeaching", "course"],
   [/^\/module\/([\w-]+)$/, "overview", "moduleView", "course"],
   [/^\/lesson\/([\w-]+)(?:\/([\w-]+)(?:\/example\/(\d+)|\/view\/(\d+)(?:\/([A-G]|[a-z][a-z0-9-]*))?|\/task\/(PA\.[IVX]+\.[A-Z]))?)?$/, "lesson", "prepareLesson", "course"],
-  [/^\/coverage$/, "checks", "prepareCoverage", "course"],
+  [/^\/coverage$/, "coverage", "prepareCoverage", "course"],
   [/^\/presolo$/, "presolo", "presolo", "tools"],
   [/^\/check\/(s[1-4])(?:\/(written))?$/, "checks", "check", "tools"],
   [/^\/review$/, "recall", "prepareReview", "review"],
-  [/^\/review\/questions$/, "pages", "review", "review"],
-  [/^\/today$/, "pages", "today", "home"],
+  [/^\/review\/questions$/, "queues", "prepareReviewQuestions", "review"],
+  [/^\/today$/, "queues", "prepareToday", "home"],
   [/^\/scenario$/, "scenario", "scenario", "home"],
-  [/^\/blindspots(?:\/(quiz|[\w-]+\/[\w-]+))?$/, "pages", "blindspots", "map"],
-  [/^\/practice\/([\w-]+)$/, "pages", "practice", "review"],
-  [/^\/drill\/([\w.-]+)$/, "pages", "drill", "map"],
+  [/^\/blindspots(?:\/(quiz|[\w-]+\/[\w-]+))?$/, "blindlesson", "blindLesson", "map"],
+  [/^\/practice\/([\w-]+)$/, "queues", "preparePractice", "review"],
+  [/^\/drill\/([\w.-]+)$/, "queues", "prepareDrill", "map"],
   [/^\/map$/, "pages", "map", "map"],
-  [/^\/guide(?:\/([\w-]+)(?:\/(practice))?)?$/, "pages", "guide", "tools"],
+  [/^\/guide\/([\w-]+)\/practice$/, "queues", "prepareSkillQuiz", "tools"],
+  [/^\/guide(?:\/([\w-]+))?$/, "pages", "guide", "tools"],
   [/^\/tools$/, "resources", "tools", "tools"],
+  [/^\/mental-math$/, "mental-math", "mentalMath", "tools"],
   [/^\/procedures(?:\/([\w-]+)(?:\/([\w-]+))?)?$/, "procedures", "procedures", "tools"],
   [/^\/acs(?:\/([a-zA-Z0-9.]+))?$/, "acs", "acs", "tools"],
   [/^\/accidents(?:\/([\w-]+))?$/, "accidents", "accidents", "tools"],
@@ -45,12 +47,11 @@ const routes = [
   [/^\/sim$/, "checks", "sim", "tools"],
   [/^\/ktest$/, "ktest", "ktest", "tools"],
   [/^\/sim\/(s[1-4])$/, "checks", "check", "tools"],
-  [/^\/glossary$/, "resources", "prepareGlossary", "tools"],
+  [/^\/glossary$/, "glossary-view", "prepareGlossary", "tools"],
   [/^\/settings$/, "resources", "settings", "tools"],
   [/^\/about$/, "resources", "about", "tools"],
 ];
 
-let study;
 const styles = {};
 function studyStyles(section="study") {
   const template = document.getElementById(section+"-styles");
@@ -63,10 +64,6 @@ function studyStyles(section="study") {
     template.before(link);
   })));
 }
-function studyControls() {
-  return study ??= Promise.all([import("./core/rich.js?v=ca0d48736e"), import("./views/studyhelp.js?v=ca0d48736e")])
-    .then(([terms, help]) => { terms.initPopovers(); help.initStudyHelp(main); });
-}
 async function resolvePage(path) {
   for (const [pattern, file, name, nav] of routes) {
     const match = path.match(pattern);
@@ -77,11 +74,10 @@ async function resolvePage(path) {
     const args = match.slice(1);
     if (name === "prepareGlossary") args[0] = new URLSearchParams(location.search).get("term") || "";
     if (name === "acs" && !args[0]) args[0] = new URLSearchParams(location.search).get("q") || "";
-    const [view] = await Promise.all([
-      import(`./views/${file}.js?v=ca0d48736e`),
-      nav === "flight" || file === "procedures" ? null : studyControls()
-    ]);
-    const mount = name === "prepareTask" || name === "prepareTeaching" || name === "prepareLesson" || name === "prepareReview" || name === "prepareTrips" || name === "prepareCoverage" || name === "prepareGlossary"
+    // A view imports its own controls. Racing those imports here doubles
+    // some requests in WebKit and loads definitions on pages without terms.
+    const view = await import(`./views/${file}.js?v=ca0d48736e`);
+    const mount = name.startsWith("prepare")
       ? await view[name](...args) : host => view[name](host, ...args);
     return {nav, mount};
   }

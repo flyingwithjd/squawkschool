@@ -55,6 +55,36 @@ await diagramTest(async({p,open,press,fit})=>{
       await press(art.getByRole("button",{name:"Show flash"}));
     }
   }
+  // Another pilot's activation is not a known interval. The student can
+  // try waiting, key the lights, then compare the same wait after rekeying.
+  const airport=await open("ap5/bcn",".viz.airport-lighting");
+  const interval=airport.locator(".lt-clock"),jump=airport.getByRole("button",{name:"Jump 5 min"});
+  const taps=n=>airport.locator(".mic").evaluate((button,n)=>{for(let i=0;i<n;i++)button.click();},n);
+  const remaining=()=>interval.textContent();
+  assert.match(await airport.locator(".lt-count").innerText(),/unknown/);
+  assert.equal(await interval.isVisible(),false);
+  await press(jump);
+  assert.equal(await level(),"0.03");
+  assert.ok(await jump.isDisabled());
+  await taps(7);
+  assert.equal(await level(),"1");
+  assert.match(await remaining(),/^1(5:00|4:59) left/);
+  await press(jump);
+  assert.match(await remaining(),/^(10:00|9:59) left/);
+  await press(jump);
+  await taps(5);
+  assert.ok(await jump.isDisabled());
+  await p.clock.fastForward(5100);
+  assert.equal(await level(),"0.58");
+  assert.match(await remaining(),/^1(5:00|4:59) left/);
+  await fit(airport);
+  await press(jump);
+  await press(jump);
+  assert.equal(await level(),"0.58");
+  await press(jump);
+  assert.ok(await jump.isDisabled());
+  assert.equal(await level(),"0.03");
+  assert.equal(await remaining(),"");
   await p.goto(base+"/teach/gl15/apt");
   const first=p.locator(".teaching .airport-lighting");
   await first.locator(".mic").waitFor();

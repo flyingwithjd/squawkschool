@@ -14,7 +14,7 @@ const watch={
 const btn=(text,fn,style="")=>h("button",{type:"button",class:"btn "+style,onclick:fn},text);
 const whole=n=>n>=60?Math.floor(n/60)+":"+String(n%60).padStart(2,"0"):n+" s";
 
-export function mount(host){
+export function mount(host,{initial}={}){
   const F=frame(host,{cls:"starter"});
   const svg=s("svg",{role:"img",class:"starter-graphic"});
   F.stage.replaceChildren(svg);
@@ -43,8 +43,20 @@ export function mount(host){
   });
   const clock=h("div",{class:"starter-wait"},h("span",{},"Simulation clock"),advance);
   const bar=h("div",{class:"starter-bar"},h("i"));
-  let model=starterModel(), wide, timer, last, active=false, gesture=false, pointer=null, pressed=0;
-  const mode=chips(F.ctrl,cases,"normal",v=>{if(v!==model.state.kind)restart(v);},{label:"Starter case"});
+  const kind=cases.some(([id])=>id===initial?.kind) ? initial.kind : "normal";
+  let model=starterModel(kind), wide, timer, last, active=false, gesture=false, pointer=null, pressed=0;
+  if(initial?.master===true){
+    model.master();
+    // Revisit the next attempt after the earlier attempts and cooling periods.
+    if(kind==="nostart" && Number.isInteger(initial.tries) && initial.tries>0 && initial.tries<6){
+      for(let i=0;i<initial.tries;i++){
+        model.engage();
+        model.advance(10);
+        model.advance(model.state.cool);
+      }
+    }
+  }
+  const mode=chips(F.ctrl,cases,kind,v=>{if(v!==model.state.kind)restart(v);},{label:"Starter case"});
   F.stage.before(mode.el);
   F.stage.after(metrics,bar);
   buttons.append(master,start,reset);

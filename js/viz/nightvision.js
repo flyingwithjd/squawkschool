@@ -81,11 +81,11 @@ const message={
   hold:["Light fades again","Even off center, a steady image can fade if you stare. Move your gaze every 2–3 seconds or sooner. Choose the short glance again."]
 };
 
-export function mount(host){
+export function mount(host,{initial={}}={}){
   const F=frame(host,{cls:"wx-view retina capin",heading:true,corners:{tl:"Off-center viewing",tr:"Night scan"}});
   F.stage.style.aspectRatio="360 / 276";
   const svg=s("svg",{class:"full",viewBox:"0 0 360 276",role:"img"},F.stage);
-  let mode="dark",view="at";
+  let mode=initial.mode??"dark",view=initial.view??"at";
   chips(F.ctrl,Object.entries(lightNames),mode,v=>{mode=v;draw();},{label:"Light level"});
   chips(F.ctrl,[["at","Direct"],["off","Glance 10° left"],["hold","Stare 10° left"]],view,v=>{view=v;draw();},{label:"Where you look"});
   function draw(){

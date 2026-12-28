@@ -29,7 +29,12 @@ assert.equal(nextReviewAt(set), first);
 assert.equal(stats(set).seen, 4);
 assert.equal(stats(set).readiness, 1/4);
 assert.equal(stageProgress(1).mastered, 1);
+assert.equal(pct(0), "0%");
+assert.equal(pct(stageProgress(1).readiness), "<1%");
+assert.equal(pct(0.00499), "<1%");
+assert.equal(pct(0.005), "1%");
 assert.equal(pct(0.9999), "99%");
+assert.equal(pct(1), "100%");
 assert.deepEqual(blindList(), [miss]);
 assert.equal(fmtDue(first, start), "in 12 hours");
 assert.equal(fmtDue(start + DAY, start), "in 24 hours");
@@ -74,6 +79,23 @@ for (const conf of ["sure", "unsure", "sure"]) grade(miss, true, conf, get(miss)
 assert.equal(isKnown(miss), false);
 grade(miss, true, "sure", get(miss).due);
 assert.equal(isKnown(miss), true);
+// Older exports infer readiness from the last answer. An early exam
+// success changes accuracy, but cannot earn credit or delay the review.
+for (const [id,conf,credit] of [["gl1-02","unsure",0],["gl1-03","sure",1]]) {
+  const due = grade(id, true, conf).due;
+  delete store.S().items[id].rw;
+  store.importJSON(store.exportJSON());
+  assert.equal(stats([id]).known, credit);
+  const early = grade(id, true, "sure", start + HOUR, "exam");
+  assert.equal(early.n, 2);
+  assert.equal(early.ok, 2);
+  assert.equal(early.due, due);
+  assert.equal(stats([id]).known, credit);
+  store.importJSON(store.exportJSON());
+  assert.equal(stats([id]).known, credit);
+  grade(id, true, "sure", due);
+  assert.equal(stats([id]).known, 1);
+}
 for (const id of Object.keys(LESSONS)) {
   const steps = plan(id, pagesOf(id), !!LESSONS[id].prep);
   assert.ok(steps.reduce((n, x) => n + (x.size || 0), 0) <= 25, id);

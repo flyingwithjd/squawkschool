@@ -83,9 +83,10 @@ function option(f,wind,index,picked){
   };
 }
 
-export function mount(host){
+export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"runway-choice","Which airport fits?",253,"PHAK 11, 16");
-  const trial=chips(F.ctrl,[["steady","Steady"],["gusts","Gusts"],["shift","Shift"]],"steady",()=>{
+  const report=Object.hasOwn(reports,initial?.report)?initial.report:"steady";
+  const trial=chips(F.ctrl,[["steady","Steady"],["gusts","Gusts"],["shift","Shift"]],report,()=>{
     pick.set(null);
     render();
   },{label:"Try a different report at B"});

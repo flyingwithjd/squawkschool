@@ -49,8 +49,8 @@ function currentPath({output,amps,highV,stby}){
     path("M275 24h7M294 24h7M297.5 20.5v7",batt,1.7)+
     (stby?arrow(168,1,168,16,gold,2,6):"");
 }
-export function mount(host) {
-  let panel = "round", fc = "normal", lastLoad = null;
+export function mount(host, {initial} = {}) {
+  let panel = "round", fc = Object.hasOwn(CASES,initial?.case) ? initial.case : "normal", lastLoad = null;
   const preset = () => ({ land: false, pitot: false, nav: true, beacon: true, strobes: false, avion: true });
   let st = preset();
   const F = frame(host, { cls: "elec3d capin", clamp: false, corners: { tl: "Power · 28 V", tr: "Example" } });
@@ -130,8 +130,10 @@ export function mount(host) {
       normal: ["Alternator supplying the bus", "Add a load. In this example the alternator picks it up and the battery keeps charging."],
       altfail: ["Battery supplying the bus", "Toggle a load. Watch how much current the battery must supply while the alternator is offline."],
       lowrpm: ["Limited output at idle", c.lowV ? "The loads need more than the alternator can deliver. Compare the current as you change a load." : "Demand now fits the available output. Resolve any persistent warning before departure."],
-      sensor: ["Abnormal charging", "The bus voltage is excessive. Compare After trip to see what happens if protection removes alternator output."],
-      trip: ["After an overvoltage trip","The alternator has gone offline. With the battery carrying the loads, a low voltage warning can follow the high one."],
+      sensor: ["Abnormal charging", panel==="g1000"
+        ? "HIGH VOLTS in this 172S Nav III calls for immediate action. The checklist starts with MASTER switch (ALT only) OFF. Continue the high-voltage checklist."
+        : "The battery is taking a large charge. Use the checklist for excessive charge in the specific airplane. A protective trip is only one possible outcome."],
+      trip: ["After an overvoltage trip","Here the protection system disconnected the alternator. The battery took over, so low voltage can follow high voltage. Never wait for a trip to act on a warning."],
       reserve: ["Main battery running low", c.stby ? "The standby battery has picked up 2 A of essential loads. Only selected equipment has this extra power path." : "Low voltage can take equipment offline. An ammeter alone cannot tell you how long you have."]
     }[fc];
     F.caption(title, note);

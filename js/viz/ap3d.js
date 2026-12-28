@@ -23,8 +23,9 @@ const SAY = {
   cb: ["Breaker out", "The autopilot and its electric trim have no power now. You can let go of the disconnect button."],
   rel: ["Recovered", "Keep hand-flying. Leave the system off until the malfunction is corrected. Reset demo starts a separate flight."],
 };
-export function mount(host) {
-  let axes=2,ap=false,lat="ROL",vert="PIT",hdg=90,bank=0,alt=5500,sel=6500,pitch=0,run=false,step=0,cb=true,msg=null,flash=0,focus="AP";
+export function mount(host, {initial} = {}) {
+  const mode=initial?.mode;
+  let axes=mode==="single"?1:2,ap=false,lat="ROL",vert="PIT",hdg=90,bank=0,alt=5500,sel=6500,pitch=0,run=false,step=0,cb=true,msg=null,flash=0,focus="AP";
   const F = frame(host, { cls: "ap3d capin", heading: true, corners: { tl: "Autopilot", tr: "GFC 700 drill" } });
   // Leave space for the bank and pitch changes below the mode indicator.
   const S = planeStage(F.stage, { orbit: false, view: { tg: [-1.9, 4, 0], az: 206, el: 15, d: 65, fov: 20, fitAll: true }, maxFps: 30 });
@@ -57,7 +58,7 @@ export function mount(host) {
   }
   const tH=tile("Heading"),tA=tile("Altitude"),tTr=tile("Trim");
   const tiles=h("div",{class:"pr-p",role:"group","aria-label":"Live flight readings"},tH.el,tA.el,tTr.el);
-  const compare=chips(row(F.ctrl,"Type"),[["2","Two-axis"],["1","Single-axis"]],"2",k=>{
+  const compare=chips(row(F.ctrl,"Type"),[["2","Two-axis"],["1","Single-axis"]],String(axes),k=>{
     if(Number(k)===axes)return;
     axes=Number(k); vert=axes===2?"PIT":"—"; focus="AP";msg=null;upd();
   },{label:"Type"});
@@ -68,12 +69,13 @@ export function mount(host) {
   const SB = STEPS.map(([k, t], i) => { const b = h("button", { class: "chip", type: "button" }, t); g2.append(b); b.addEventListener("click", () => doStep(i)); return b; });
   // Reset is always in the DRILL row (greyed while power is normal) so nothing in the row moves when it becomes available.
   const rs = h("button", { class: "chip", type: "button", "aria-label": "Reset demo: put the autopilot breaker back in (on the ground)" }, "Reset demo"); g2.insertBefore(rs, SB[0]);
-  rb.addEventListener("click",()=>{
+  rb.addEventListener("click",beginRunaway);
+  function beginRunaway(){
     if(run||!cb||axes!==2)return;
     ap=true;run=true;step=0;
     msg=["Runaway trim","The nose drops and the trim wheel runs on its own. Take control immediately. Follow this 172S GFC 700 procedure."];
     upd();
-  });
+  }
   rs.addEventListener("click",()=>{if(cb||run)return;
     focus="AP";sel=6500;
     cb = true; ap = false; step = 0; flash = 0; pitch = 0; bank = 0; hdg = 90; alt = 5500; lat = "ROL"; vert = axes === 2 ? "PIT" : "—";
@@ -164,6 +166,7 @@ export function mount(host) {
       b.hidden = !visible; b.disabled = !(run && i === step && step < STEPS.length);
       b.classList.toggle("on", run && i < step); b.classList.toggle("pri", run && i === step && step < STEPS.length);
     });
+    F.corner("tr",axes===1?"Roll only":"GFC 700 drill");
     rb.disabled=run||!cb||axes!==2;
     compare.enable(run?[]:["1","2"]);
     for(const button of Object.values(B)){
@@ -174,6 +177,10 @@ export function mount(host) {
     rs.disabled=!canReset;rs.classList.toggle("pri",canReset);S.kick();
   }
   F.explain(`<p>Green shows active modes. White shows what’s armed. This simplified panel speeds up the climb and presets the rate and target for you. The first target is 6,500 ft. A new climb after capture raises the target by 500 ft. Amber surfaces show which controls the servos drive. Switch to Two-axis for the 172S trim drill. <span class="src">PHAK 6 · POH 2, 3 · Garmin Nav III CRG §6</span></p>`);
-  upd();
+  if(mode==="runaway")beginRunaway();
+  else if(mode==="single"||mode==="VS"){
+    press("AP");
+    if(mode==="VS")press("VS");
+  }else upd();
   return { destroy() { S.destroy(); F.destroy(); } };
 }

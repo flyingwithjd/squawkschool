@@ -8,7 +8,8 @@ const { S,reset }=await load("js/core/store");
 const { buildSession,sessionRows,currentSession }=await load("js/core/study-session");
 const { pagesOf,plan,cpMark,cpState,pageIds,nextStep }=await load("js/core/flow");
 const { ORDER }=await load("data/catalog");
-const { review }=await load("js/core/srs");
+const { review, HOUR }=await load("js/core/srs");
+const { dueIds, REVIEW_SIZE }=await load("js/core/progress");
 let checked=0;
 for(const lid of ORDER) {
   const ls=S().lessons[lid]={read:[]};
@@ -25,6 +26,18 @@ for(const lid of ORDER) {
   }
 }
 assert.equal(buildSession().stops.length,0);
+// Finishing the session's five questions can leave more due in Review.
+reset();
+S().lessons.gl1={read:["parts"]};
+const due=pageIds("gl1","parts").slice(0,REVIEW_SIZE+2);
+for(const id of due)review(id,{ok:false,conf:"unsure",now:Date.now()-13*HOUR});
+const scheduled=buildSession();
+assert.equal(scheduled.review.length,REVIEW_SIZE);
+assert.match(sessionRows(scheduled)[0].detail,/5 questions left/);
+for(const [id] of scheduled.review)review(id,{ok:true,conf:"sure"});
+assert.equal(dueIds().length,2);
+assert.equal(sessionRows(scheduled)[0].done,true);
+assert.equal(sessionRows(scheduled)[0].detail,"Review set complete");
 // The only trace of a former four-question check may be the draft itself.
 reset();
 const lid="gl2", key="check2";
@@ -39,6 +52,28 @@ assert.equal(sessionRows(buildSession())[0].href,"/lesson/gl2/check2");
 cpMark(lid,key,{done:1,n:4,ok:3});
 assert.equal(cpState(lid,key).end,"refuel");
 assert.equal(plan(lid,pages).find(s=>s.key===key).size,4);
+// A reopened check can still have a previous score or skip. Keep that
+// record, but send the learner to their current answers until they finish.
+for(const previous of [{skip:1},{done:1,n:3,ok:2}]) {
+  reset();
+  const unit="gl1", check="check1";
+  const lesson=S().lessons[unit]={read:["parts","c172"]};
+  cpMark(unit,check,previous);
+  review("gl1-02",{ok:true,conf:"sure"});
+  const draft={end:"c172",size:3,previous:[{id:"gl1-02",ok:true}],left:["gl1t-01","gl1-16"],time:Date.now()};
+  lesson.checksInProgress={[check]:draft};
+  const route=buildSession();
+  assert.equal(nextStep().href,"/lesson/gl1/check1");
+  const row=sessionRows(route)[0];
+  assert.equal(row.href,nextStep().href);
+  assert.equal(row.done,false);
+  assert.match(row.detail,/2 questions left/);
+  review("gl1t-01",{ok:true,conf:"sure"});
+  assert.match(sessionRows(route)[0].detail,/1 question left/);
+  draft.end="invalid";
+  assert.equal(sessionRows(route)[0].done,true,"a stale draft cannot reopen a finished stop");
+  assert.equal(sessionRows(route)[0].detail,previous.skip ? "Check skipped" : "Finished");
+}
 S().studySession={...buildSession(),stops:[{lid:"constructor",key:"wrap",minutes:1}]};
 assert.equal(currentSession(),null);
 console.log(checked+" page starts, one interrupted legacy check, course completion and invalid plan recovery passed.");
