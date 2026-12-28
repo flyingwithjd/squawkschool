@@ -1,14 +1,14 @@
 // Let a one-click lesson review stay one click. Only show a choice when
 // there's more than one way to practice, or nothing is due yet.
-import { page } from "./layout.js?v=0e62e41bda";
-import { studyInfo } from "./studyhelp.js?v=0e62e41bda";
-import { esc, reviewTime } from "../core/util.js?v=0e62e41bda";
-import { blindSummary, dueIds, nextDue, REVIEW_SIZE } from "../core/progress.js?v=0e62e41bda";
-import { nextStep } from "../core/flow.js?v=0e62e41bda";
-import { labReviews } from "../core/lab-reviews.js?v=0e62e41bda";
-import { mapBackground, runwayIcon } from "../viz/map-ink.js?v=0e62e41bda";
-import { compass, overhead } from "../viz/drafting.js?v=0e62e41bda";
-import { blue, gold, dot, line, path } from "../viz/plot.js?v=0e62e41bda";
+import { page } from "./layout.js?v=826de2cfe4";
+import { studyInfo } from "./studyhelp.js?v=826de2cfe4";
+import { esc, reviewTime } from "../core/util.js?v=826de2cfe4";
+import { blindSummary, dueIds, nextDue, REVIEW_SIZE } from "../core/progress.js?v=826de2cfe4";
+import { nextStep } from "../core/flow.js?v=826de2cfe4";
+import { labReviews } from "../core/lab-reviews.js?v=826de2cfe4";
+import { mapBackground, runwayIcon } from "../viz/map-ink.js?v=826de2cfe4";
+import { compass, overhead } from "../viz/drafting.js?v=826de2cfe4";
+import { blue, gold, dot, line, path } from "../viz/plot.js?v=826de2cfe4";
 
 function routeArt(){
   return `<svg aria-hidden="true" focusable="false" class="recall-chart" viewBox="0 0 360 208" fill="none">
@@ -92,7 +92,7 @@ function board(host,lab,due){
 export async function prepareReview(){
   const due=dueIds(), lab=labReviews();
   if(due.length&&!lab.trips.length&&!lab.checks.length) {
-    return (await import("./queues.js?v=0e62e41bda")).prepareReviewQuestions();
+    return (await import("./queues.js?v=826de2cfe4")).prepareReviewQuestions();
   }
   return host=>board(host,lab,due);
 }

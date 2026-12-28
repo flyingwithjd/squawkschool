@@ -1,6 +1,6 @@
-import { canAsk } from "../core/srs.js?v=0e62e41bda";
-import { loadQuestions } from "../../data/questions/index.js?v=0e62e41bda";
-import { loadPart } from "../core/util.js?v=0e62e41bda";
+import { canAsk } from "../core/srs.js?v=826de2cfe4";
+import { loadQuestions } from "../../data/questions/index.js?v=826de2cfe4";
+import { loadPart } from "../core/util.js?v=826de2cfe4";
 
 export function allLabel(ids, setSize) {
   const n = ids.filter(id => canAsk(id)).length;
@@ -22,7 +22,7 @@ export function withQuestions(ids, begin, resume) {
 
 // Leave the reading and navigation intact until the question bank is ready.
 // A student can skip a check or leave while the download is in progress.
-export function withQuiz(begin, loadExtras, loadQuiz=()=>import("./quiz.js?v=0e62e41bda")) {
+export function withQuiz(begin, loadExtras, loadQuiz=()=>import("./quiz.js?v=826de2cfe4")) {
   return async event => {
     const button = event.currentTarget, url = location.href;
     if (button.disabled) return;

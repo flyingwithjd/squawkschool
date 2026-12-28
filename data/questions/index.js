@@ -1,7 +1,7 @@
 // A small check can mix owners. A page assignment, an ID prefix and a
 // question's owner do not always agree. Use the same catalog as the queue.
-import { QUESTIONS } from "../catalog.js?v=0e62e41bda";
-import { loadPart } from "../../js/core/util.js?v=0e62e41bda";
+import { QUESTIONS } from "../catalog.js?v=826de2cfe4";
+import { loadPart } from "../../js/core/util.js?v=826de2cfe4";
 
 export async function loadQuestions(ids) {
   const owners = new Set();

@@ -1,12 +1,12 @@
-import { sourceDetails } from "../core/publications.js?v=0e62e41bda";
-import pageIndex from "../../data/pageindex.js?v=0e62e41bda";
-import { visitState } from "../core/navigation.js?v=0e62e41bda";
-import { h, esc, loadPart } from "../core/util.js?v=0e62e41bda";
-import { dictionary, findDefinition, loadDictionary } from "../core/dictionary.js?v=0e62e41bda";
-import { page } from "./layout.js?v=0e62e41bda";
+import { sourceDetails } from "../core/publications.js?v=826de2cfe4";
+import pageIndex from "../../data/pageindex.js?v=826de2cfe4";
+import { visitState } from "../core/navigation.js?v=826de2cfe4";
+import { h, esc, loadPart } from "../core/util.js?v=826de2cfe4";
+import { dictionary, findDefinition, loadDictionary } from "../core/dictionary.js?v=826de2cfe4";
+import { page } from "./layout.js?v=826de2cfe4";
 
 const references = () => Promise.all([
-  loadDictionary(), loadPart(import.meta.url,"./examples.js?v=0e62e41bda").catch(()=>null)
+  loadDictionary(), loadPart(import.meta.url,"./examples.js").catch(()=>null)
 ]);
 export async function prepareGlossary(focus) {
   const [terms,examples]=await references();

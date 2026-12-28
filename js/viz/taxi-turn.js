@@ -1,10 +1,10 @@
 // 172S NAV III POH §1, figure 1-1 and §7, Ground Control. A plan
 // drawn on the ramp, at one scale throughout. These are illustrative
 // constant-radius paths, never distances for maneuvering a real aircraft.
-import {chips,slider} from "./base.js?v=0e62e41bda";
-import {weatherWindow} from "./weather-window.js?v=0e62e41bda";
-import {box,label,line,path,dot,group,many,rad,ink,blue,dim,gold,red} from "./plot.js?v=0e62e41bda";
-import {bracket,edge,shadow,steel,metal} from "./drafting.js?v=0e62e41bda";
+import {chips,slider} from "./base.js?v=826de2cfe4";
+import {weatherWindow} from "./weather-window.js?v=826de2cfe4";
+import {box,label,line,path,dot,group,many,rad,ink,blue,dim,gold,red} from "./plot.js?v=826de2cfe4";
+import {bracket,edge,shadow,steel,metal} from "./drafting.js?v=826de2cfe4";
 
 const scale=3.72,halfSpan=(36+1/12)/2*scale,wheelbase=65/12*scale;
 // Position the tip just forward of the main axle. The nosewheel runs

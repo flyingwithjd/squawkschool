@@ -1,7 +1,7 @@
-import { S } from "../core/store.js?v=0e62e41bda";
-import { h, toast, loadPart } from "../core/util.js?v=0e62e41bda";
-import { navigate } from "../core/route.js?v=0e62e41bda";
-import { pageInfo, editPage, upcoming, setEntry, today } from "../core/study.js?v=0e62e41bda";
+import { S } from "../core/store.js?v=826de2cfe4";
+import { h, toast, loadPart } from "../core/util.js?v=826de2cfe4";
+import { navigate } from "../core/route.js?v=826de2cfe4";
+import { pageInfo, editPage, upcoming, setEntry, today } from "../core/study.js?v=826de2cfe4";
 
 const paths = {
   math: "M3 7h7M6.5 3.5v7M14 7h7M4 14l5 5m-5 0 5-5M14 15h7m-7 4h7",

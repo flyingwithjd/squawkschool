@@ -1,15 +1,15 @@
-import { hoverPointer } from "./part-preview.js?v=0e62e41bda";
-import { repaintOnRestore } from "./lesson-renderer.js?v=0e62e41bda";
-import { groundGrid } from "./ground-grid.js?v=0e62e41bda";
+import { hoverPointer } from "./part-preview.js?v=826de2cfe4";
+import { repaintOnRestore } from "./lesson-renderer.js?v=826de2cfe4";
+import { groundGrid } from "./ground-grid.js?v=826de2cfe4";
 import * as T from "three";
-import {wireFocus} from "./wire-focus.js?v=0e62e41bda";
-import {GOLD,IVORY,selectedInk,previewInk} from "./wire-palette.js?v=0e62e41bda";
-import {buildPlane} from "./c172-model.js?v=0e62e41bda";
-import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=0e62e41bda";
-import {atPoint,bays,paintPanel,panelWire,W,H} from "./flightdeck.js?v=0e62e41bda";
-import {glassView,glassTarget,glassSelection} from "./glass-deck.js?v=0e62e41bda";
-import {finishPanel} from "./flow-panel.js?v=0e62e41bda";
-import {cockpitMarkURL,columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=0e62e41bda";
+import {wireFocus} from "./wire-focus.js?v=826de2cfe4";
+import {GOLD,IVORY,selectedInk,previewInk} from "./wire-palette.js?v=826de2cfe4";
+import {buildPlane} from "./c172-model.js?v=826de2cfe4";
+import {airframePose,exteriorCamera,exteriorFov,exteriorPivot} from "../core/skyhawk.js?v=826de2cfe4";
+import {atPoint,bays,paintPanel,panelWire,W,H} from "./flightdeck.js?v=826de2cfe4";
+import {glassView,glassTarget,glassSelection} from "./glass-deck.js?v=826de2cfe4";
+import {finishPanel} from "./flow-panel.js?v=826de2cfe4";
+import {cockpitMarkURL,columns,wheelY,grips,hub,wheelPath,drawWheels,flatWheelPath} from "./yoke.js?v=826de2cfe4";
 const V=(x,y,z=0)=>new T.Vector3(x,y,z);
 // The yoke is below the gauges on both panel types. Keep its full sweep in view.
 const wheelView=["Control wheel",columns[0],392,624,462];

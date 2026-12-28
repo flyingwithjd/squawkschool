@@ -1,4 +1,4 @@
-import { fmt, feet, zulu, angle, sheet, yes, no, calc, chart, courseOf, legs, at, step, trip } from "./brief.js?v=0e62e41bda";
+import { fmt, feet, zulu, angle, sheet, yes, no, calc, chart, courseOf, legs, at, step, trip } from "./brief.js?v=826de2cfe4";
 
 export function lights(seed,paths={}) {
   const k=seed%3,r=chart(seed,36+4*k,48+4*k,22+k);

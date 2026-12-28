@@ -1,8 +1,8 @@
 // Density altitude from field elevation, altimeter setting and temperature using the standard atmosphere
 // PHAK 4, 11. The first step uses the near-surface pressure altitude shortcut.
-import { standardC, dryAir } from "./isa.js?v=0e62e41bda";
-import { frame, slider, chips } from "./base.js?v=0e62e41bda";
-import { h,s } from "../core/util.js?v=0e62e41bda";
+import { standardC, dryAir } from "./isa.js?v=826de2cfe4";
+import { frame, slider, chips } from "./base.js?v=826de2cfe4";
+import { h,s } from "../core/util.js?v=826de2cfe4";
 export function compute(elev,alt,tc){
   const pa=elev+(29.92-alt)*1000;
   return {pa,isa:standardC(pa),...dryAir(pa,tc)};

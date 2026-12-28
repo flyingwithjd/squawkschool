@@ -1,10 +1,10 @@
 // A slice of a daylight scan. The distant airplanes never move with the
 // highlight. Moving the eye left moves the nearby right post to the right
 // against the distant landscape. The angle scale is cylindrical.
-import {chips} from "./base.js?v=0e62e41bda";
-import {weatherWindow} from "./weather-window.js?v=0e62e41bda";
-import {box,group,path,dot,line,many,gold,ink,dim} from "./plot.js?v=0e62e41bda";
-import {ridges,edge,steel,metal,shadow,bracket} from "./drafting.js?v=0e62e41bda";
+import {chips} from "./base.js?v=826de2cfe4";
+import {weatherWindow} from "./weather-window.js?v=826de2cfe4";
+import {box,group,path,dot,line,many,gold,ink,dim} from "./plot.js?v=826de2cfe4";
+import {ridges,edge,steel,metal,shadow,bracket} from "./drafting.js?v=826de2cfe4";
 
 const step=360/7,center=n=>(n-.5)*step;
 const holes=many(8,i=>line(i*step,7,i*step,157,"#b7d6f84d",.8,"3 5"));

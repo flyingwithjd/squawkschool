@@ -1,16 +1,16 @@
-import { studyInfo } from "./studyhelp.js?v=0e62e41bda";
-import { drawing } from "./illustrations.js?v=0e62e41bda";
-import { labReviews } from "../core/lab-reviews.js?v=0e62e41bda";
-import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=0e62e41bda";
-import { esc, pct, reviewTime } from "../core/util.js?v=0e62e41bda";
-import { replacePath } from "../core/route.js?v=0e62e41bda";
-import { get, nextReviewAt } from "../core/srs.js?v=0e62e41bda";
-import { STAGES } from "../../data/course.js?v=0e62e41bda";
-import { LESSONS, QUESTIONS, secKey } from "../../data/catalog.js?v=0e62e41bda";
-import { stats, classify, topicList, blindSummary } from "../core/progress.js?v=0e62e41bda";
-import { nextStep, pagesOf, skillPractice } from "../core/flow.js?v=0e62e41bda";
-import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=0e62e41bda";
-import { page, meter, foot } from "./layout.js?v=0e62e41bda";
+import { studyInfo } from "./studyhelp.js?v=826de2cfe4";
+import { drawing } from "./illustrations.js?v=826de2cfe4";
+import { labReviews } from "../core/lab-reviews.js?v=826de2cfe4";
+import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=826de2cfe4";
+import { esc, pct, reviewTime } from "../core/util.js?v=826de2cfe4";
+import { replacePath } from "../core/route.js?v=826de2cfe4";
+import { get, nextReviewAt } from "../core/srs.js?v=826de2cfe4";
+import { STAGES } from "../../data/course.js?v=826de2cfe4";
+import { LESSONS, QUESTIONS, secKey } from "../../data/catalog.js?v=826de2cfe4";
+import { stats, classify, topicList, blindSummary } from "../core/progress.js?v=826de2cfe4";
+import { nextStep, pagesOf, skillPractice } from "../core/flow.js?v=826de2cfe4";
+import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=826de2cfe4";
+import { page, meter, foot } from "./layout.js?v=826de2cfe4";
 
 // Blind spots (/map): only what you have studied. Topics you haven't started are never listed (a long list of "never seen"
 // is stressful, not useful); instead one gentle "Up next" pointer. Topics that need another look come first, the rest is folded.

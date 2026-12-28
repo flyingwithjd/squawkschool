@@ -1,10 +1,10 @@
 // Exact, curated connections between the words a student looks up and a
 // diagram they can manipulate. Nothing here opens a lesson or starts a check.
-import { investigations } from "../../data/investigations.js?v=0e62e41bda";
-import { dictionary, findDefinition, spellingSuggestion, normalizeQuery } from "../core/dictionary.js?v=0e62e41bda";
-import { openStudyDialog } from "./studyhelp.js?v=0e62e41bda";
-import { diagramFailure } from "../viz/index.js?v=0e62e41bda";
-import { esc, h, loadPart } from "../core/util.js?v=0e62e41bda";
+import { investigations } from "../../data/investigations.js?v=826de2cfe4";
+import { dictionary, findDefinition, spellingSuggestion, normalizeQuery } from "../core/dictionary.js?v=826de2cfe4";
+import { openStudyDialog } from "./studyhelp.js?v=826de2cfe4";
+import { diagramFailure } from "../viz/index.js?v=826de2cfe4";
+import { esc, h, loadPart } from "../core/util.js?v=826de2cfe4";
 
 // A suggestion never changes the student's words without an explicit click.
 export function spellingButton(input) {

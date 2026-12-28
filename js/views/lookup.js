@@ -1,9 +1,9 @@
-import { ORDER } from "../../data/catalog.js?v=0e62e41bda";
-import { searchCourse, loadSearchText, searchComplete, handbookPage, normalizeQuery, lookupTarget, readingResult } from "../core/course-search.js?v=0e62e41bda";
-import { sourceDetails } from "../core/publications.js?v=0e62e41bda";
-import { dictionary } from "../core/dictionary.js?v=0e62e41bda";
-import { esc, loadPart } from "../core/util.js?v=0e62e41bda";
-import { openStudyDialog } from "./studyhelp.js?v=0e62e41bda";
+import { ORDER } from "../../data/catalog.js?v=826de2cfe4";
+import { searchCourse, loadSearchText, searchComplete, handbookPage, normalizeQuery, lookupTarget, readingResult } from "../core/course-search.js?v=826de2cfe4";
+import { sourceDetails } from "../core/publications.js?v=826de2cfe4";
+import { dictionary } from "../core/dictionary.js?v=826de2cfe4";
+import { esc, loadPart } from "../core/util.js?v=826de2cfe4";
+import { openStudyDialog } from "./studyhelp.js?v=826de2cfe4";
 
 function resultRow(x) {
   const contents = `<span class="code">${x.k}</span><span><span class="t">${esc(x.t)}</span><span class="s">${esc(x.s)}</span></span>`;
@@ -51,7 +51,7 @@ export function bindLookup(host, input, list, {allowed, refresh, overlay=false})
   });
   function expand() {
     if(loading || text && !partial)return;
-    loading=Promise.all([loadSearchText(),loadPart(import.meta.url,"./examples.js?v=0e62e41bda").catch(()=>null)]).then(([data,library])=>{
+    loading=Promise.all([loadSearchText(),loadPart(import.meta.url,"./examples.js").catch(()=>null)]).then(([data,library])=>{
       examples=library;
       loading=null;
       text=data;

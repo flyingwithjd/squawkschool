@@ -1,12 +1,12 @@
 // Page names and definitions work offline even when the optional lesson
 // text has not arrived. Student vocabulary can point to more than one page.
-import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=0e62e41bda";
-import { loadPart } from "./util.js?v=0e62e41bda";
-import { LESSONS } from "../../data/catalog.js?v=0e62e41bda";
-import index from "../../data/pageindex.js?v=0e62e41bda";
+import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=826de2cfe4";
+import { loadPart } from "./util.js?v=826de2cfe4";
+import { LESSONS } from "../../data/catalog.js?v=826de2cfe4";
+import index from "../../data/pageindex.js?v=826de2cfe4";
 
-import { mathActivity } from "../../data/math-index.js?v=0e62e41bda";
-import { lookupTarget } from "./lookup-targets.js?v=0e62e41bda";
+import { mathActivity } from "../../data/math-index.js?v=826de2cfe4";
+import { lookupTarget } from "./lookup-targets.js?v=826de2cfe4";
 
 export { normalizeQuery, lookupTarget };
 // Use the learner's words locally. A reference click sends only the FAA

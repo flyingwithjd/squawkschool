@@ -1,6 +1,6 @@
 // Authoring helpers. The student can use the packet without a network.
 // External references are optional and appear only with the explanation.
-import { phakUrl, aimUrl, regulationUrl } from "../../../data/source-links.js?v=0e62e41bda";
+import { phakUrl, aimUrl, regulationUrl } from "../../../data/source-links.js?v=826de2cfe4";
 const faa="https://www.faa.gov/";
 const books=faa+"regulations_policies/handbooks_manuals/aviation";
 // Take a student straight to the procedure in a long AIM section. The
