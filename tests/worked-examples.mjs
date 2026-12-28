@@ -67,6 +67,15 @@ try {
           if(key==="gl13/vsi" && i===2 && /block|trapped/i.test([preview.textContent,s.cue,s.alt,s.label].join(" "))) issue("diagnosis given before comparison");
           if(key==="gl18/how" && i===1 && /taxiway/i.test(s.alt)) issue("description gives away light identification");
           if(key==="gl8/adv" && s.label==="Compare" && /no exact boundary/i.test(s.alt)) issue("description gives away forecast timing");
+          const table=$(".worked-lookup");
+          if(!!s.table!==!!table)issue("missing table or table left from the previous exercise");
+          if(s.table && table){
+            if(!table.getBoundingClientRect().height || table.querySelector(".is-relevant")) issue("show comparison before the answer, without a hint");
+            if(table.querySelector("caption a")?.href!==(s.source||v.source)[1])issue("table source not available before reveal");
+            if($$(".worked-lookup th[scope=col]").length!==s.table.headings.length||
+               $$(".worked-lookup th[scope=row]").length!==s.table.rows.length)issue("table headings");
+            if($$(".worked-lookup tr").some((row,n)=>Array.from(row.cells,c=>c.textContent).join("|")!==[s.table.headings,...s.table.rows][n].join("|")))issue("table values");
+          }
           const before=preview.innerHTML;
           if(key==="ap5/rwy"){
             const lamps=[...preview.querySelectorAll(".status-lamp")];
@@ -82,12 +91,14 @@ try {
           toggle.click();
           if(!why.getBoundingClientRect().height || $(".worked-reason p").textContent!==s.why || toggle.getAttribute("aria-expanded")!=="true") issue("wrong reasoning");
           if($(".worked-ref").href!==new URL((s.source||v.source)[1]).href) issue("source");
+          if(s.table && $$(".worked-lookup tr").some(r=>
+            r.querySelectorAll(".is-relevant").length!==1 || !r.cells[s.table.answer]?.classList.contains("is-relevant"))) issue("wrong highlighted column");
           const svg=$("svg");
           if(getComputedStyle(svg).overflow==="visible") issue("illustration can obscure the controls");
           if(svg.getAttribute("aria-label")!==s.afterAlt) issue("missing alt");
           if(svg.innerHTML===before)issue("missing change in illustration");
           checkLabels(svg,issue);
-          for(const e of [host,...$$("button,.worked-example,.worked-actions,.worked-ref")]) {
+          for(const e of [host,...$$("button,.worked-example,.worked-actions,.worked-ref,.worked-lookup,.worked-lookup th,.worked-lookup td")]) {
             if(e.scrollWidth>e.clientWidth+1) issue("overflow",e.className,e.scrollWidth-e.clientWidth);
           }
           if($$(".worked-choice button").some(btn=>btn.getBoundingClientRect().height<43.5)) issue("small control");

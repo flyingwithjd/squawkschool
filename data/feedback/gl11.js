@@ -126,7 +126,7 @@ export default {
   "gl11-28": {
     "A dent limited to a removable wingtip": "Trace the damage inward. The rule excludes damage confined to the wingtip. If it reaches the spar and weakens it enough to need replacement, you’ve met the structural damage test.",
     "An expensive repair confined to a wheel": "The NTSB excludes damage limited to a wheel regardless of the repair bill. A weakened spar requiring replacement qualifies because the damage compromises the wing’s strength.",
-    "A bent cowling with no underlying damage": "A bent cowling alone falls within an exclusion. Check what lies underneath before deciding. The weakened spar in the other example needs replacement and affects structural strength."
+    "A bent cowling with no underlying damage": "A bent cowling alone falls within an exclusion. Check what lies underneath before deciding. A wing spar weakened enough to need replacement affects structural strength and qualifies as substantial damage."
   },
   "gl11-29": {
     "48 hours, starting the day of injury": "An immediate admission meets the start-date requirement. Exactly 48 hours still falls short because the stay must exceed 48 hours. The 49-hour stay starting two days after injury meets both tests.",

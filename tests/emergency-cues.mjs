@@ -18,6 +18,11 @@ if(process.env.BROWSER)await diagramTest(async({open,press,fit})=>{
       if(count>1)await press(f.locator(".chip").nth(i));
       await fit(f,40);
       assert.equal(await f.locator(".em-clue").getAttribute("aria-label"),clue(key,i)[1]);
+      if(key==="imc"){
+        const prompt=f.locator(".hv-q");
+        assert.ok(await prompt.isVisible());
+        assert.match(await prompt.innerText(),/feel level.*attitude indicator.*right bank/i);
+      }
       const buttons=f.locator(".em-choices button");
       assert.equal(await buttons.count(),3);
       const steps=f.locator(".em-steps");

@@ -94,7 +94,9 @@ await diagramTest(async ({ p, press, fit, width }) => {
   await fit(dialog);
   assert.equal(await dialog.locator("h2").textContent(), G[key].term);
   assert.equal(await dialog.locator(".study-body p").first().innerHTML(), G[key].def);
-  assert.equal(await dialog.locator(".src").textContent(), G[key].src);
+  const citation=dialog.locator(".answer-ref a,.answer-refs summary");
+  assert.equal((await citation.textContent()).replace(/ ↗$/,""), G[key].src);
+  assert.ok(await dialog.locator("a[target='_blank'][rel='noopener'][href^='https://']").count());
   // Lesson shortcuts are optional. Opening the definition alone must keep
   // the original results, progress and scroll position intact.
   const jump=dialog.locator("a.lookup-link");

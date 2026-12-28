@@ -157,13 +157,13 @@ export const searches={
 // In the third hour the ceiling recovers, but visibility deteriorates.
 const ceilingSeries={
   "metar-12":["1253","10SM","SCT012","18/16","Which layer sets the ceiling even though another is lower?"],
-  "metar-13":["1353","10SM","BKN012","18/16","Which group has changed enough to lower the ceiling?"],
-  "metar-14":["1453","2SM","SCT012","17/16","Which group sets the ceiling now that the lower layer has thinned?"]
+  "metar-13":["1353","10SM","BKN012","18/16","At 1253Z the ceiling was 4,000 ft. Which group sets a lower ceiling at 1353Z?"],
+  "metar-14":["1453","2SM","SCT012","17/16","At 1353Z the ceiling was 1,200 ft. Which group sets the ceiling at 1453Z?"]
 };
 for(const [kind,[time,vis,low,temp,question]] of Object.entries(ceilingSeries)){
   const mist=vis==="2SM"?" BR":"";
   EX[kind]={...EX.metar,text:`METAR KDSM 12${time}Z 14008KT ${vis}${mist} ${low} BKN040 ${temp} A2988 RMK AO2`};
-  firstHint[kind]="Step through the hours. Each band shows sky cover through that height in eighths. What changed at 1,200 ft? Check visibility too.";
+  firstHint[kind]="Compare sky cover at 1,200 ft at 1253Z, 1353Z and 1453Z. Each band shows cover through that height in eighths. Check visibility too.";
   searches[kind]=[
     [low==="BKN012"?low:"BKN040",question,"Read upward to the first broken or overcast layer."],
     [vis,"Which group gives the prevailing visibility?","Find the distance in statute miles."],

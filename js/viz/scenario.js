@@ -7,7 +7,7 @@ import { chips } from "./base.js?v=0e62e41bda";
 import { sceneArt } from "./case-art.js?v=0e62e41bda";
 import { h, shuffle } from "../core/util.js?v=0e62e41bda";
 import { autoTerms } from "../core/rich.js?v=0e62e41bda";
-import { parseSrc } from "../core/reading.js?v=0e62e41bda";
+import { citationLinks } from "../core/publications.js?v=0e62e41bda";
 import { pagesOf } from "../core/flow.js?v=0e62e41bda";
 import { SCEN } from "../../data/scenarios.js?v=0e62e41bda";
 
@@ -21,8 +21,8 @@ function attempt(item) {
 
 function references(item) {
   const d = h("details", {class:"sc-sources"}, h("summary", {}, "Sources and standards"));
-  for (const r of parseSrc(item.src)) {
-    const label = r.chapter + (r.title && r.title !== r.chapter ? " · " + r.title : "");
+  for (const r of citationLinks(item.src)) {
+    const label = r.chapter + (r.book!=="Cessna" && r.title && r.title !== r.chapter ? " · " + r.title : "");
     d.append(r.url ? h("a", {href:r.url, target:"_blank", rel:"noopener"}, label + " ↗") : h("span", {}, label));
   }
   d.append(h("p", {class:"src"}, item.src),h("p", {class:"src"}, "Private Pilot ACS · " + item.acs.join(" · ")));
@@ -127,11 +127,15 @@ export function mount(host, opts={}) {
       h("span",{class:"sc-steps","aria-hidden":"true"},
         item.steps.map((_,i)=>h("i",{class:i<=index?"on":""}))));
     const left=h("div",{class:"sc-context"},sceneArt(opts.set,item.id,index));
-    if(index===0)left.append(prose("sc-set",item.set));
-    else {
+    // Decisions often change just one fact. Keep the starting evidence in
+    // view so the pilot can compare it with the update without opening history.
+    const start=prose("sc-set",item.set);
+    if(index>0)left.append(h("div",{class:"label sc-before"},"Starting situation"));
+    left.append(start);
+    if(index>0){
       const first=state.choices[0][state.answers[0]];
       left.append(h("details",{class:"sc-earlier"},
-        h("summary",{},"Previous decision"),prose("sc-set",item.set),h("p",{},item.steps[0].q),
+        h("summary",{},"Previous decision"),h("p",{},item.steps[0].q),
         h("p",{},h("strong",{},"You chose "),first[0]),prose("sc-why",first[2])));
     }
     const box=h("div",{class:"sc-decision"});

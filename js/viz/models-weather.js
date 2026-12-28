@@ -30,8 +30,9 @@ function windPlot(dir,kt,explore=false) {
   // Checks use the twelve large ticks. Describe the same angle without
   // giving a screen reader a precomputed bearing or wind speed.
   const bearing=explore?deg(dir):(dir/30||12)+" o’clock with north at 12";
+  const markings=marks.length>1?marks.slice(0,-1).join(", ")+" and "+marks.at(-1):marks[0];
   return {art:group(rose+flow+staff(dir,kt),explore?101:180,100)+(explore?key:""),
-    desc:kt?"The shaft stretches from the station toward "+bearing+" and carries "+marks.join(", ")+".":"Two concentric circles with no shaft."};
+    desc:kt?"The station’s wind shaft points toward "+bearing+". It has "+markings+".":"Two concentric circles with no shaft."};
 }
 function countWind(kt) {
   const marks=[kt>=50?50:0,...Array(Math.floor(kt%50/10)).fill(10),kt%10].filter(Boolean);
@@ -56,7 +57,8 @@ export const barb = {
     const wrong=[[value(heading+180,k),reverse],[value(heading,speed),miscount],
       [value(heading+180,speed),"Check both the shaft direction and the barb count."]];
     wrong.splice((n+Math.floor(n/12))%3,1);
-    return trial(art,desc,drift?"Which way and how fast would a balloon drift in this wind?":"What wind does the station plot show?",
+    const ask=drift?"Which way and how fast would a balloon drift?":"What wind direction and speed does the plot show?";
+    return trial(art,desc,`${desc} ${ask}`,
       value(heading,k),`The shaft points to ${deg(d)}. Wind from there carries a balloon toward ${deg(d+180)}. ${countWind(k)}`,...wrong);
   }
 };
@@ -94,10 +96,10 @@ export const cover = {
   controls:[range("amount","Lower cloud cover",1,8,1,4,v=>v+"/8"),range("low","Lower cloud base",1000,3500,500,2000,v=>num(v)+" ft AGL")],
   scene({amount,low}){
     const ceiling=amount<5?6000:low;
-    const rule=amount<5?"The lower clouds still need clearance. The overcast sets the ceiling.":
-      amount===8?"The lower layer is overcast. The report stops there.":"At five eighths the lower layer becomes broken and sets the ceiling.";
+    const rule=amount<5?`At ${num(low)} ft AGL, the ${coverage(amount)} layer still needs clearance. The overcast at 6,000 ft sets the ceiling.`:
+      amount===8?"The lower layer is overcast. The report stops there.":`At ${amount}/8 coverage, the lower layer is broken. It sets the ceiling even with overcast at 6,000 ft.`;
     return {...decks(amount,low,6000,1200,true),title:`${coverage(amount)} · ceiling ${num(ceiling)} ft AGL`,
-      why:`${rule} Add the field elevation. ${num(ceiling)} + 1,200 = ${msl(ceiling+1200)} over the station.`};
+      why:`${rule} Add the field elevation of 1,200 ft. ${num(ceiling)} + 1,200 = ${msl(ceiling+1200)} over the station.`};
   },
   check(n) {
     const amount=[3,6,2,5,4,7][n%6], field=[700,1400,900,1800,1100][n%5];
@@ -110,7 +112,7 @@ export const cover = {
     // smallest or largest as it is the middle choice.
     const omitOther=(Math.floor(n/2)+Math.floor(n/6))%3===0;
     wrong.splice(omitOther?1:amount<5?2:0,1);
-    return trial(art,desc,"About what altitude above sea level is the base of the reported ceiling over this station?",msl(base+field),
+    return trial(art,desc,`${desc} What’s the ceiling altitude in feet MSL?`,msl(base+field),
       `The first broken or overcast layer is ${coverage(amount<5?8:amount)}${code(base)}. That’s ${num(base)} ft above the field. Add ${num(field)} ft of elevation for ${msl(base+field)}.`,...wrong);
   }
 };
@@ -130,7 +132,7 @@ function surface(source,temp,other,water,explore=false){
   const warm=other>temp, same=other===temp, moist=water||code.startsWith("m");
   const lake=water&&source===1;
   const deck=lake?"Lake":water?"Water":"Land", hue=explore?(temp<10?blue:gold):ink, hot=same?ink:warm?gold:blue;
-  const info=`${name} air at ${temp} °C moves over ${deck.toLowerCase()} at ${other} °C.`;
+  const info=`${name} air at ${temp} °C moves over ${lake?"a lake":deck.toLowerCase()} at ${other} °C.`;
   const influx=many(3,i=>arrow(16,63+18*i,103-i*8,63+18*i,hue,1.8));
   const rising=many(4,i=>path(`M${126+i*57} 143q7 -15 0 -27t0 -27l-4 6m4 -6 2 8`,gold,1.7));
   const flow=many(3,i=>arrow(130,54+i*(same?20:10),334,54+i*(same?20:10),metal,1.35,6));
@@ -158,7 +160,7 @@ function surface(source,temp,other,water,explore=false){
     (explore?sky:dot(226,83,24,bg,steel,1.2)+label(226,91,"?",gold,"middle",24))+
     label(180,190,explore?legend:name,explore?hot:dim),
     desc:info+(explore?" "+legend+".":""),
-    title:name+" · "+trait.toLowerCase(),why};
+    title:name+" · "+trait.toLowerCase(),why:info+" "+why};
 }
 export const mass = {
   source:"AWH 11 and 13 · Consider only heat transfer at the surface. The clouds show one possible outcome.",
@@ -180,7 +182,7 @@ export const mass = {
     const why=change>0?"The land warms the lowest air. It becomes more buoyant and mixes upward more readily.":
       change<0?"The land cools the lowest air. The denser air resists lifting and can trap haze.":
       "Air and land are at the same temperature. The ground supplies no heating or cooling to change stability. Wind can still mix the air.";
-    return trial(art,desc,"How will heat transfer at this surface affect the stability of the lowest air?",
+    return trial(art,desc,`${desc} How will heat transfer affect the stability of the lowest air?`,
       opts[kind][0],why,...opts.filter((_,i)=>i!==kind));
   }
 };
@@ -218,7 +220,7 @@ function profile(kind,explore=false,n=0) {
       many(7,i=>dot(275+(i*23)%61,127+i*5,3.5,metal,ink,.8)):
       drops(melt+19)+drops(melt+42)+drops(136)+drops(156)+
       (rain?"":path("M264 162Q287 157 301 161T339 161",blue,3.2)));
-  const desc=["The line crosses above 0 °C high up and stays there to the surface.",
+  const desc=["The air warms above 0 °C high over the field and stays above freezing down to the surface.",
     "A deep layer above 0 °C ends just above the field. Only a shallow layer near the ground is below 0 °C.",
     "A shallow layer above 0 °C lies over a deep layer below 0 °C that extends down to the ground.",
     "The temperature stays below 0 °C at every height."][kind];
@@ -245,7 +247,7 @@ export const freezing = {
     const {art,desc}=profile(kind,false,n);
     const opts=precip.filter((_,i)=>i!==kind);
     opts.splice(Math.floor(n/4)%3,1);
-    return trial(art,desc,"Snow is falling high above the airport. What’s most likely to reach the surface?",precip[kind][0],
+    return trial(art,desc,`${desc} What’s most likely to reach the surface?`,precip[kind][0],
       precip[kind][1]+(kind===0||kind===3?" Check conditions at flight altitude separately.":""),
       ...opts.map(([name,,hint])=>[name,hint]));
   }
@@ -308,14 +310,14 @@ export const beam = {
     const near=Math.min(Math.abs(top-lo),Math.abs(top-hi))<100;
     const [title]=overlaps[overlap(lo,hi,top)];
     return {...radar(d,top,true),title:near?"The rain top is near a beam edge":title,
-      why:`This scan covers about ${num(rounded(lo))} to ${num(rounded(hi))} ft above the antenna. The beam spreads and rises above Earth’s curved surface with range. ${near?"Actual bending can change the overlap.":"Check other radar sites and surface reports before trusting a gap."}`};
+      why:`At ${d} NM, the beam spans about ${num(rounded(lo))} to ${num(rounded(hi))} ft above the antenna. Rain tops are at ${num(top)} ft above it. The beam spreads and rises with range. ${near?"Actual bending can change the overlap.":"Check other radar sites and surface reports before trusting a gap."}`};
   },
   check(n) {
     const cases=beamCases[[0,1,2,2,0,1,2,0,1,1,0,2][n%12]];
     const [d,top]=cases[Math.floor(n/3)*37%cases.length];
     const [lo,hi]=sample(d).map(rounded), idx=overlap(lo,hi,top);
     const {art,desc}=radar(d,top);
-    return trial(art,desc,"Rain extends from the ground to the stated top at the marked range. How much of this beam passes through it?",
+    return trial(art,desc,`${desc} How much of the radar beam passes through the rain?`,
       overlaps[idx][0],`${overlaps[idx][1]} Compare ${num(top)} ft with ${num(lo)} and ${num(hi)} ft. A blank return alone can’t rule out hazardous weather.`,
       ...overlaps.filter((_,i)=>i!==idx).map(([name,,hint])=>[name,hint]));
   }
@@ -364,9 +366,9 @@ export const timing = {
   controls:[range("t","Estimated arrival",900,1200,15,1035,utc)],
   scene({t}) {
     return {...taf(t,18,18,800,forecasts[0],true),
-      title:t<960?"Before the temporary window":t<1080?"Temporary changes possible":"A new prevailing forecast",
+      title:utc(t)+" · "+(t<960?"Before TEMPO":t<1080?"Temporary changes possible":"A new prevailing forecast"),
       why:t<960?"Wind from 240° at 8 kt, visibility over 6 SM and a 3,500 ft ceiling. What could change if you’re delayed until 16Z?":
-        t<1080?"TEMPO gives no new wind, so keep 240° at 8 kt. From 16Z until 18Z, allow for spells of rain with 2 SM visibility and an 800 ft ceiling. Try 18Z.":
+        t<1080?"From 16Z until 18Z, TEMPO allows for brief rain, 2 SM visibility and an 800 ft ceiling. Between spells, expect over 6 SM and a 3,500 ft ceiling. Wind stays at 240° at 8 kt.":
         "At 18Z, FM replaces the earlier groups. Wind from 270° at 10 kt, visibility over 6 SM and scattered clouds at 4,000 ft. No ceiling is forecast here. Check actual conditions before arrival."};
   },
   check(n) {
@@ -385,7 +387,7 @@ export const timing = {
     ];
     const wrong=opts.filter((_,i)=>i!==idx);
     wrong.splice(Math.floor(n/12)%3,1);
-    return trial(art,desc,"What wind, visibility and clouds should you allow for at arrival? Include any temporary deterioration.",opts[idx][0],
+    return trial(art,desc,`${desc} Which conditions could you meet at arrival, including temporary changes?`,opts[idx][0],
       `The ETA is ${utc(t)} on day ${day}. ${[
         `That’s before ${from-2}Z. The first group gives ${windText(before)} and a ${num(before[2])} ft ceiling. Check again if you’re delayed.`,
         `From ${from-2}Z until ${from}Z, TEMPO keeps the prevailing wind of ${windText(before)}. Rain can briefly bring 2 SM visibility and a ${low} ft ceiling.`,
@@ -424,7 +426,7 @@ export const margin = {
     const max=elev+base-500, room=max-2700;
     return {...gap(elev,base,2700,true),
       title:room>0?num(room)+" ft between limits":room===0?"The limits meet with no margin":num(-room)+" ft short of your floor",
-      why:`The base is ${msl(elev+base)}. Subtract 500 ft for an upper limit of ${msl(max)}. ${room<=300?"Don’t count on squeezing through. Turn away while you have room.":"Compare that with your 2,700 ft floor. Check visibility, terrain, obstacles and the trend too."}`};
+      why:`Field elevation ${num(elev)} ft plus ${num(base)} ft AGL puts the base at ${msl(elev+base)}. Staying 500 ft below gives an upper limit of ${msl(max)}. Compare it with your ${msl(2700)} floor. ${room<=300?"Turn away while you have room.":"Check visibility, terrain, obstacles and the trend too."}`};
   },
   check(n){
     const elev=700+n%5*300, base=1800+Math.floor(n/5)%8*200;
@@ -436,7 +438,7 @@ export const margin = {
       ["There’s room above your floor","Check for space above your floor after allowing for cloud clearance."]];
     const result=room===0?"That’s exactly your floor, with no safety margin.":
       `That’s ${num(Math.abs(room))} ft ${room<0?"below":"above"} your floor.`;
-    return trial(art,desc,"Directly under this cloud in Class E, how much room do you have after allowing for VFR cloud clearance and your personal minimum?",
+    return trial(art,desc,`In Class E below 10,000 ft MSL, a field at ${msl(elev)} reports BKN${code(base)}. Your minimum altitude is ${msl(floor)}. Directly below the clouds, how much room does basic VFR cloud clearance leave?`,
       opts[idx][0],`Add field elevation to the reported height, then subtract 500 ft. ${num(elev)} + ${num(base)} − 500 = ${msl(max)}. ${result} ${room<=0?"Plan another route or wait.":"Allow room for changes and check the rest of the route."}`,
       ...opts.filter((_,i)=>i!==idx));
   }

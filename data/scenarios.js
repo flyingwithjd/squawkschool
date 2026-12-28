@@ -94,14 +94,14 @@ export const SCEN = {
           ["Descend to keep the ground in view.", "poor", "Chasing the ceiling down shrinks your view of obstacles and your room to turn."],
           ["Continue to the next weather station.", "poor", "Reports can lag local changes. The narrowing gap between clouds and terrain is reason enough to act."]] }],
       deb: "Mark your arrival time on the forecast. A short spell of bad weather can cover your whole approach." },
-    { id: "storm", t: "A line of storms", reading: "gl8/atcwx", acs: ["PA.I.C.R1", "PA.VI.C.R3"], src: "AIM 7-1-9 · AIM 7-1-27 · AWH 22.8 · NTSB SA-017",
+    { id: "storm", t: "A line of storms", reading: "gl8/atcwx", acs: ["PA.I.C.R1", "PA.VI.C.R3"], src: "AIM 7-1-9 · AIM 7-1-27 · AC 91-92 §8.2 · AWH 22.8 · NTSB SA-017",
       set: "A convective SIGMET warns of severe storms crossing your route. Datalink radar shows the line about 40 miles ahead with a thin gap. The airport behind you and the route back are clear.",
       steps: [
         { q: "How will you use the datalink picture?", o: [
-          ["Take the clear route back and land.", "best", "Use datalink to avoid the line. The FAA advises at least 20 miles from a severe storm or intense radar echo. A moving line may need more room."],
+          ["Take the clear route back and land.", "best", "Use datalink to avoid the line. The FAA advises planning to stay at least 20 NM from thunderstorms. A moving line may need more room."],
           ["Use the gap if the next image agrees.", "poor", "Even the next update combines earlier scans. The gap can close before it appears closed on your screen."],
           ["Use the edge of the rain as your boundary.", "poor", "Hail, turbulence and outflow can reach well beyond the rain on the screen."]] },
-        { q: "You’re back on the ground. Two hours later the rain stops here. What would justify another departure?", o: [
+        { q: "You turned back because a line of thunderstorms blocked your route. Two hours later the rain stops at your airport. What would justify another departure?", o: [
           ["An updated briefing showing a clear route around the line.", "best", "Check storm movement, new development, outflow, warnings, fuel and escape routes. Stay down if you can’t keep a wide margin."],
           ["A new radar image showing a gap along the original route.", "poor", "A gap on a delayed image can close quickly. Plan to avoid the line and check the whole route again."],
           ["Improving reports at both the departure and arrival fields.", "poor", "Two clear runways can still have a line of storms between them. Check the weather along the route too."]] }],

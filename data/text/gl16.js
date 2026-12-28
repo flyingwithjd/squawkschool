@@ -3,7 +3,7 @@
 export default {
   sections: [
     { id: "why", label: "What ADM is · PHAK 2 · AC 60-22", title: "Set a limit while you have options",
-      first: {more:"A decision you can rehearse",text:`A friend is already on the way to meet your flight. The wind has changed. What would make you land somewhere else? <strong>Choose the limit, the place to check it and a second option before the promise starts to matter.</strong>`},
+      first: {more:"A decision you can rehearse",text:`You set a 17:30 daylight cutoff. A stronger headwind pushes your destination ETA from 17:15 to 17:45. A nearer airport would put you on the ground by 17:05, but your friend is already driving to the destination. What would you do? <strong>Choose the limit, the place to check it and a second option before the promise starts to matter.</strong>`},
       body: `<p>[[Aeronautical decision-making|ADM]] gives you a repeatable way to spot a change, judge what it could cost and choose what to do while you still have options.</p>
 <h3>Decide what you’ll do at the river</h3>
 <p>“At the river I’ll recheck the wind and arrival time. If we can’t make our 17:30 daylight cutoff, we’ll stop at the nearer field.” This is one pilot’s plan for these unfamiliar fields. Set your own limits with your instructor and check the applicable rules.</p>
@@ -17,13 +17,13 @@ export default {
     { id: "risk", label: "Hazard, risk and the risk matrix · PHAK 2 · RMH 4", title: "What changes when you choose a longer runway?",
       first: { more: "One hazard at a time", text: `A short, wet runway is a [[hazard|Hazard]]. You could run off the end. How <strong>likely</strong> is that, and how <strong>severe</strong> could the damage be? Those two judgments give you the [[risk|Risk]].</p><p>See which part changes when you pick a longer, dry runway. The ratings here are examples to discuss with an instructor.` },
       body: `<p><strong>Separate the condition from its consequences.</strong> A wet runway can reduce braking. Trees close to the far end can make an overrun more damaging. Name the event you’re rating so you and your instructor are judging the same thing. <span class="src">PHAK 2</span></p>
-<p>To read the [[risk matrix|Risk matrix]], pick a row and a column. <span class="src">RMH 4</span></p>
+<p>To read the [[risk matrix|Risk matrix]], pick a row for how likely the event is and a column for how bad it could be. Their intersection gives a risk rating for that hazard. For example, read the occasional row from catastrophic to negligible. Its ratings are high, serious, medium and low. <span class="src">RMH 4</span></p>
 <ul><li><strong>Likelihood</strong> runs from probable (could happen several times) through occasional (could happen sometime) and remote (unlikely but possible) to improbable (highly unlikely).</li>
 <li><strong>Severity</strong> runs from catastrophic (fatalities or total loss) through critical (severe injury or major damage) and marginal (minor injury or damage) to negligible (less than minor).</li></ul>`,
       viz: { type: "riskmatrix" },
-      body2: `<p><strong>Read the result.</strong> On this matrix, high or serious means change the plan before going. Rate the [[residual risk|Residual risk]] again. At medium or low, still look for ways to reduce it. You’ve assessed just one hazard. Check the rest of the flight too. <span class="src">RMH 4</span></p>
-<p><strong>More stopping room</strong> can lower the chance of an overrun while trees beyond the pavement keep the potential damage high. Check the new cell. Sometimes one step across the matrix leaves you in the same color band.</p>
-<p><strong>When two ratings seem equally plausible, use the more conservative one.</strong> A meeting at the destination can tempt you to call something remote without any new evidence. Ask what actually changed. <span class="src">RMH 4</span></p>
+      body2: `<p><strong>Read the result.</strong> The FAA’s Risk Management Handbook recommends changing the plan before going if a risk rates high or serious. After making a change, rate the risk that remains. That’s the [[residual risk|Residual risk]]. At medium or low, still look for ways to reduce it. You’ve assessed just one hazard. Check the rest of the flight too. <span class="src">RMH 4</span></p>
+<p><strong>More stopping room</strong> can lower the chance of an overrun. Suppose you rate an overrun on the short, wet runway as <strong>occasional</strong> with <strong>critical</strong> consequences. That combination rates <strong>serious</strong>. On a longer, dry runway, you judge the likelihood <strong>remote</strong>. Trees still stand just beyond the end, so the consequences remain critical. Remote and critical gives <strong>medium</strong> on this matrix.</p>
+<p><strong>When two risk ratings seem equally plausible, use the more conservative one.</strong> A meeting at the destination can tempt you to call something remote without any new evidence. Ask what actually changed. <span class="src">RMH 4</span></p>
 <p>Run the six steps of [[risk management|Risk management]] on the wet runway. <span class="src">PHAK 2 Fig 2-3</span></p>
 <ol><li><strong>Identify</strong> the short, wet surface.</li>
 <li><strong>Assess</strong> the chance and consequences of an overrun.</li>
@@ -34,8 +34,8 @@ export default {
 <p>Four principles apply throughout the flight. Avoid unnecessary risk, make decisions at the appropriate level, weigh the benefits against the costs and keep managing risk as conditions change. As PIC, listen to others and own the decision. <span class="src">PHAK 2</span></p>`,
       kdr: { k: "Rate how likely a specific event is and how much harm it could cause. Recheck both after changing plans.", d: "Your tablet still overheats, but you have a current paper chart open. Which part of the risk changes?", r: "A backup chart buried under luggage may be out of reach when the screen goes dark.", codes: ["PA.I.H.K4", "PA.II.B.S4", "PA.I.D.R4"] } },
     { id: "pave", label: "PAVE, personal minimums, external pressures · PHAK 2", title: "PAVE and the wedding flight",
-      first: { more: "The pilot, the airplane and the promise", text: `Your passenger needs to make a wedding. You’ve trained in a 10 kt crosswind. Your airplane’s handbook shows 15 kt demonstrated. When the wind picks up, what can you change and still keep your margin?</p><p>Try a different runway. Then use [[PAVE]] to find what else needs checking.` },
-      body: `<p><strong>Decide how much margin you need before anyone is waiting.</strong> Set [[personal minimums|Personal minimums]] with an instructor. Your airplane’s [[demonstrated crosswind|Demonstrated crosswind]] describes a certification test. That test cannot tell you how well you’ll land on a narrow runway in gusts. Check actual aircraft limitations separately. <span class="src">PHAK 2 · POH 1</span></p>
+      first: { more: "The pilot, the airplane and the promise", text: `Your passenger needs to make a wedding. Your personal crosswind limit is 10 kt. Your 172S handbook lists 15 kt demonstrated. Today the wind from 270° at 12 kt blows directly across Runway 36. What changes if another airport offers a runway aligned with 300°? Use magnetic directions throughout.</p><p>Try a different runway. Then use [[PAVE]] to find what else needs checking.` },
+      body: `<p><strong>Decide how much margin you need before anyone is waiting.</strong> Set [[personal minimums|Personal minimums]] with an instructor. Your airplane’s [[demonstrated crosswind|Demonstrated crosswind]] describes a certification test. That test cannot tell you how well you’ll land on a narrow runway in gusts. Check actual aircraft limitations separately. The 15 kt example comes from one 172S handbook. Other versions can give different values by flap setting. <span class="src">PHAK 2 · 172SPHAUS p. 4-5 · 172SPHBUS-04 p. 4-3</span></p>
 <p><strong>Use PAVE on this flight.</strong> The <strong>pilot</strong> has a 10 kt limit. For the <strong>aircraft</strong>, check the handbook, load and performance. Use the V in <strong>environment</strong> to remember wind, gusts, runway heading and surface. The wedding adds [[external pressure|External pressures]]. How might that promise change your judgment of the first three?</p>`,
       viz: [{ type: "worked", opts: { example: "gl16/pave" } }, { type: "mnemo", opts: { set: "pave" } }],
       body2: `<p><strong>Give the passenger a real backup plan.</strong> The four PAVE categories interact. You may talk yourself into accepting a stronger crosswind once it’s too late to drive. Agree on a standard operating procedure ([[SOP]]) for trips with a deadline. <span class="src">PHAK 2</span></p>
@@ -57,7 +57,7 @@ export default {
 <p>The time you have shapes the decision. A flight school testing new equipment over months is working at the <strong>strategic</strong> level. Planning escape routes with an instructor is <strong>deliberate</strong>. Choosing one as the ridge disappears is <strong>time-critical</strong>. Many training decisions happen in that last setting. <span class="src">PHAK 2 Fig 2-10</span></p>`,
       kdr: { k: "The three Ps help you spot a change, judge its consequences and act while you still have options.", d: "Clouds hide the ridge ahead, but the route behind you is clear. What else could rule out a return?", r: "A diversion around clouds can put the wind on your nose. Recheck arrival fuel using the new groundspeed.", codes: ["PA.I.H.K4", "PA.II.B.S4"] } },
     { id: "p5", label: "SRM and the 5P check · PHAK 2", title: "The 5P check before the options slip behind you",
-      first: { more: "Spend attention while you have it", text: `On a 90-minute trip you’ve picked a second airport in case the weather deteriorates. Compare its distance at 45 and 75 minutes. What did waiting cost you?</p><p>At the midpoint of the flight, run through the five Ps. Find at least one reason to update your plan.` },
+      first: { more: "Spend attention while you have it", text: `At the midpoint of a 90-minute flight your backup airport is 21 NM away. Half an hour later it’s behind you, 43 NM away. You also have half an hour less fuel. What did waiting cost you?</p><p>At the midpoint of the flight, run through the five Ps. Find at least one reason to update your plan.` },
       body: `<p>Airline crews use [[CRM]] to share information and coordinate decisions. [[Single-pilot resource management|SRM]] applies that idea to one pilot, even with passengers aboard. You manage tasks, automation and risks while keeping track of your position and the terrain. Losing track of rising terrain can lead to controlled flight into terrain ([[CFIT]]), even when the airplane is working normally. <span class="src">PHAK 2</span></p>
 <h3>Five things to ask about</h3>
 <p>Review the [[5P]] checklist. Is the <strong>plan</strong> still workable? Is the <strong>plane</strong> healthy? How alert is the <strong>pilot</strong>? What do the <strong>passengers</strong> need? Can the <strong>programming</strong> wait?</p>
@@ -84,7 +84,7 @@ export default {
       viz: { type: "attitude", opts: {} },
       kdr: { k: "The reason a pilot takes a risk tells you which hazardous attitude to challenge.", d: "“I’ll show my friends I can handle that crosswind.” What thought and action would counter that urge?", r: "Past success can make you feel immune to an accident. Compare today’s wind with your actual limit.", codes: ["PA.I.H.R2", "PA.I.H.K4"] } },
     { id: "hf", label: "Human factors and behavior · PHAK 2 · RMH 6", title: "Catch an error before it becomes a chain",
-      first: {more:"Start with the first decision you can change",text:`A late departure, a tired pilot and a passenger who needs to arrive tonight. You can wait, shorten the flight or stay put. <strong>What does each choice actually fix?</strong></p><p>A shorter flight might solve a daylight problem. It still has a tired pilot at the controls.`},
+      first: {more:"Start with the first decision you can change",text:`A late departure, a tired pilot and a passenger who needs to arrive tonight. You can wait, shorten the flight or stay put. <strong>What does each choice actually fix?</strong></p><p>If the only problem is a 40-minute daylight margin, a 20-minute trip may fit where a 55-minute trip won’t. Neither trip solves fatigue at the controls.`},
       body: `<p>[[Human factors]] are the ways human limits and abilities interact with the task, the equipment and other people. Calling a missed fuel check “pilot error” tells you little about how to prevent it. Find a link in the [[accident chain]] that you can change. <span class="src">PHAK 2</span></p>
 <p><strong>Build a restart point.</strong> You’re checking fuel when the truck driver asks for a signature. On returning, you see the signed receipt and move on. What got missed? Go back to a known checklist step, verify actual usable fuel and grade at the airplane, and complete the prescribed checks of samples and caps. The receipt can’t tell you whether the caps are secure.</p>
 <h3>Same closed runway, two different traps</h3>
@@ -122,7 +122,7 @@ export default {
       kdr: { k: "Under a falling ceiling, you can lose room to turn around while the road is still visible.", d: "Your passenger cancels dinner, but only home will do. Name the trap and a safer option.", r: "Following a road lower brings hard-to-see wires closer to your flight path.", codes: ["PA.I.H.K4", "PA.I.D.R4"] } },
     { id: "sa", label: "Situational awareness and resources · PHAK 2", title: "Situational awareness",
       body: `<p>A map symbol shows where you are. <strong>[[Situational awareness|Situational awareness]]</strong> also means knowing why that position matters and what comes next. If ATC turns you, ask yourself what the vector is for. If the wind changes, check your new groundspeed. <span class="src">PHAK 2</span></p>
-<p><strong>Predict first.</strong> Find the river crossing. With each change, estimate how long you have to prepare for the turn. Stress, fatigue and extra tasks make it easy to fixate on one gauge. To break that fixation, look outside, check the flight path and traffic, then return to a regular scan. What changed while you were looking down? <span class="src">PHAK 2</span></p>`,
+<p><strong>Predict first.</strong> The river crossing where you’ll turn is 2 NM ahead. At 90 kt groundspeed you have 80 seconds. At 120 kt you have 60 seconds. How much time does that leave for a one-minute task and a traffic check before the turn? Stress, fatigue and extra tasks make it easy to fixate on one gauge. To break that fixation, look outside, check the flight path and traffic, then return to a regular scan. What changed while you were looking down? <span class="src">PHAK 2</span></p>`,
       viz: [{ type: "worked", opts: { example: "gl16/sa" } }, { type: "mnemo", opts: { set: "safety" } }],
       body2: `<p><strong>Internal resources</strong> include your skills, the airplane handbook, the checklist and the people in the cabin. A briefed passenger can read an item or look for a landmark while you fly. You still verify the action and watch for traffic. <span class="src">PHAK 2</span></p>
 <p><strong>External resources</strong> include ATC for help with position, traffic and emergencies, and Flight Service for weather updates. For Flight Service, check the published frequency, coverage and current NOTAMs along your route. Some remote outlets are being retired. If you’re unsure which frequency to use, try 122.2 MHz. Coverage varies. <span class="src">AIM 4-2-14 · FAA Flight Service</span></p>
@@ -159,7 +159,7 @@ export default {
 
 export const reasoning = {
   "sa/2": {
-    question: "Your passenger spots another airplane while you’re on final. What did your briefing tell them to do?",
+    question: "You asked your passenger to keep conversation to a minimum on final. They see an airplane crossing from the right. What do you want them to do?",
     why: "Tell you right away. A short call such as “Airplane on the right, coming across” helps you look in the right place. The point of keeping the cabin quiet is to leave attention for exactly that kind of message.",
     change: "The passenger wants to know which lake you just passed. How would you handle that?",
     answer: "Ask them to save it for the ground. Brief both kinds of example before taxi so they know when to interrupt.",
@@ -167,7 +167,7 @@ export const reasoning = {
     source: "PHAK 2",
   },
   "work/2": {
-    question: "ATC calls as you look up a frequency. You glance up and the nose is dropping. What gets your attention first?",
+    question: "ATC calls during a frequency change. The horizon bar on your attitude indicator is above the miniature airplane and airspeed is increasing. What gets your attention first?",
     why: "Fly the airplane. The horizon bar above the little airplane shows a nose-low attitude. Correct the attitude, check the airspeed and keep a safe flight path. Ask ATC to repeat the call as soon as you can give it attention.",
     change: "You have control and a clear path, but you still need help finding the airport. Do you wait until you’ve tried every display?",
     answer: "Ask for help early. You can tell ATC where you are and what you need while continuing to fly. The priorities tell you which task gets interrupted when the workload rises.",
@@ -200,7 +200,7 @@ export const reasoning = {
     source: "PHAK 2",
   },
   "pit": {
-    question: "You can still see the road. Why might your options already be disappearing?",
+    question: "The valley narrows as the cloud base drops toward a tower. You can still see the road. Why might your options already be disappearing?",
     why: "Lowering cloud and rising ground squeeze the space you can use. You may see pavement long after you’ve lost safe clearance from towers and wires or the room to turn around.",
     change: "A friend cancels dinner, yet the pilot passes two clear alternates because only home will do. Which trap is still active?",
     answer: "Get-there-itis. Even with the deadline gone, fixation on the destination keeps a safer landing place out of consideration.",
@@ -227,13 +227,13 @@ export const reasoning = {
     initial: 1,
     question: "Why could a pilot read a runway closure correctly and still line up for that runway?",
     why: "The pilot may give more weight to a familiar appearance than to the notice. A temporary closure can have no visible X. Verify the runway identifier and status with current information.",
-    change: "You read today’s closure as the one from last week without noticing. Which bias fits?",
+    change: "Last week Runway 19 Right was closed. Today the notice says 19 Left, but you read it as 19 Right. Which bias fits?",
     answer: "Expectation bias changed what you perceived. If you read the new notice correctly but then dismissed it, that would point to confirmation bias.",
     find: "expectation bias vs confirmation bias,parallel runway closure,yellow X,NOTAM,wrong runway,readback",
     source: "RMH 6 · AIM 2-3",
   },
   "att": {
-    question: "How can two pilots choose the same risky landing for different reasons?",
+    question: "Two pilots plan to land above their personal crosswind limits. One says, “Watch me.” The other says, “It always works out for me.” How do their reasons differ?",
     why: "One wants to show off. The other thinks an accident couldn’t happen to them. Ask the first pilot, “Would you try this if nobody were watching?” Ask the second, “What makes you sure it couldn’t happen today?” Both can wait or use a runway within their limits.",
     change: "The pilot says the passenger has already made the decision. What thought would help?",
     answer: "That sounds like resignation. Identify one choice the pilot still controls, such as delaying the flight. Explain that choice to the passenger.",
@@ -242,7 +242,7 @@ export const reasoning = {
   },
   "p5": {
     question: "How can flying closer to your destination make it harder to get on the ground?",
-    why: "You can fly past a suitable airport. The cyan line to it gets longer while your fuel supply falls. A midpoint review can catch a trend before both of those changes work against you.",
+    why: "You can fly past a suitable airport. In the 90-minute flight, the distance back to the other field grows from 21 NM to 43 NM as you burn another 30 minutes of fuel. A midpoint review can catch a trend before both of those changes work against you.",
     change: "You’re planning a three-hour cruise. Should the first routine en route check wait for 90 minutes?",
     answer: "Plan an hourly check on trips over two hours. Recheck sooner if something changes. You’ll also reassess before descent and before entering the VFR traffic pattern.",
     find: "five Ps,5P checklist,midpoint check,ATIS,backup airport,decision points,hourly review",
@@ -257,7 +257,7 @@ export const reasoning = {
     source: "PHAK 2",
   },
   "three": {
-    question: "Why start the 3P loop again as soon as you turn away from the ridge?",
+    question: "Clouds hide a ridge ahead. A diversion keeps you in clear air but adds 14 minutes. Why start the 3P check again as soon as you turn?",
     why: "You avoided the ridge. The extra 14 minutes will use fuel you might have counted on for a second diversion. Recheck your fuel margin and the conditions along the new route.",
     change: "You divert, then discover the headwind is stronger on the new route. What now?",
     answer: "Check the latest groundspeed and usable fuel against a nearer suitable option. Decide while you can still reach it. The headwind is the next change to work through.",
@@ -265,15 +265,15 @@ export const reasoning = {
     source: "PHAK 2 · RMH 4",
   },
   "pave": {
-    question: "Why can the same wind be inside your crosswind limit at one airport and outside it at another?",
+    question: "Your crosswind limit is 10 kt. With wind from 270° magnetic at 12 kt, compare runways pointing 360° and 300° magnetic. Why does only one meet your limit?",
     why: "The part blowing across the runway depends on the angle. At 90° you get all 12 kt across the runway. At 30° only 6 kt blows across. The rest acts along the runway.",
-    change: "What if the new wind is 30° off the tail?",
+    change: "How does a 12 kt wind 30° off the tail compare with a 12 kt wind 30° off the nose?",
     answer: "The crosswind component is still 6 kt, but now you also have about 10 kt of tailwind. Recheck limits and performance and look for a suitable runway into wind.",
     find: "maximum demonstrated crosswind vs personal limit,wind angle,runway choice,arrival deadline,PAVE",
-    source: "PHAK 2, 11 · POH 1",
+    source: "PHAK 2, 11 · 172SPHAUS p. 4-5",
   },
   "pave/2": {
-    question: "How can a passenger change the risk when the weather stays the same?",
+    question: "It’s 3:50. A passenger says, “I promised I’d be there at four.” How can that change your risk if the weather stays the same?",
     why: "Watching the clock tick toward four can have you looking for reasons to go. You may overlook how little you have flown lately or treat the minimum legal visibility as a target.",
     change: "Before the trip you agree to drive if the weather is marginal. Which risk changed?",
     answer: "You reduced external pressure by giving your passenger a way to arrive. Check pilot fitness, aircraft and actual weather again before you fly.",
@@ -292,7 +292,7 @@ export const reasoning = {
   "why": {
     question: "Why can an earlier stop become harder to choose as you get closer to home?",
     why: "The time you’ve invested and a friend waiting for you can start to feel like reasons to press on. Neither changes the wind or the daylight. An earlier decision point also leaves fuel and time to turn.",
-    change: "You told your friend about both airports. Now the ETA is 17:45. What has the briefing actually changed?",
+    change: "You told your friend you’d use a nearer airport if your ETA slipped past 17:30. Now the ETA is 17:45. What did that conversation change?",
     answer: "It removes some pressure to continue. Keep the cutoff and use a suitable alternative. Briefing the friend hasn’t altered the arrival time.",
     find: "aeronautical decision making, ADM, decision point, good judgment, personal cutoff, external pressure, diversion trigger, plan continuation",
     source: "PHAK 2 · Risk Management Handbook · AC 60-22",

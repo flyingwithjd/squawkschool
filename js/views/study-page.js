@@ -3,6 +3,7 @@ import { mathByPage } from "../../data/math-index.js?v=0e62e41bda";
 import { illustrationCheck } from "../../data/illustration-checks.js?v=0e62e41bda";
 import { pageTools, icon, followInspection } from "./study-tools.js?v=0e62e41bda";
 import { h } from "../core/util.js?v=0e62e41bda";
+import { sourceDetails } from "../core/publications.js?v=0e62e41bda";
 import { showPart } from "../core/rich.js?v=0e62e41bda";
 
 // Optional connections within a page. A control supplies a topic, never
@@ -189,7 +190,9 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
   // complete original passage in the reading, including worked examples.
   const [reason]=reasons;
   if(reason?.letter)actions=null;
-  else if(reason?.task)actions=[reason.task];
+  // A deep link can select an instrument fault in just one view. Retain
+  // the other view’s own instructions when the student switches panes.
+  else if(reasons.some(item=>item?.task))actions=reasons.map((item,i)=>item?.task || actions?.[i]);
   const questions=[];
   // The first activity already leads with a hands-on question. Let the
   // load-path question introduce the reading that follows it.
@@ -216,7 +219,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
   if (reason) {
     explain=h("section",{class:"why-reading","aria-label":"Reasoning"},
       h("p",{},reason.why),h("div",{class:"why-foot"},
-        h("span",{class:"src"},reason.source),
+        h("div",{class:"reason-source"}),
         h("a",{href:"/teach/"+key, class:"teach-link"},"Teaching view ↗")));
     if(onRamp)explain.prepend(h("h3",{},reason.question));
     const parent=illustration?reading:intro;
@@ -427,12 +430,17 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
   }
 
   if(reason) {
+    const source=explain.querySelector(".reason-source");
+    let currentSource;
     const sync=()=>{
       const pane=Number(illustration?.dataset.pane||1);
       const item=reasons[pane-1]||reason;
       questions.forEach((q,i)=>q.style.visibility=i+1===pane?"visible":"hidden");
       explain.querySelector("p").textContent=item.why;
-      explain.querySelector(".src").textContent=item.source;
+      if(item.source!==currentSource){
+        currentSource=item.source;
+        source.innerHTML=sourceDetails(currentSource);
+      }
       explain.querySelector(".teach-link").href="/teach/"+key+(item.focus?"/"+pane+"/"+item.focus:pane>1?"/"+pane:"");
       updateCheck?.(pane-1,item);
     };

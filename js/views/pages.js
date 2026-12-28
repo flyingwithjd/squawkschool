@@ -129,7 +129,7 @@ export function guide(host, key) {
       return rs.length ? `<details class="check-pages sg-stage" id="sg-${s.id}"><summary>${esc(s.title)}</summary><ul class="sg-list">${rs.map(listRow).join("")}</ul></details>` : "";
     }).join("")}
     <details class="check-pages sg-sources"><summary>About these references</summary>
-      <p>The skills follow the knowledge areas in <a href="https://www.law.cornell.edu/cfr/text/14/61.105" target="_blank" rel="noopener">14 CFR 61.105 ↗</a>. Exercises are original study examples. For aircraft limits and procedures, use the approved handbook and supplements for the airplane you fly.</p>
+      <p>The skills follow the knowledge areas in <a href="https://www.ecfr.gov/current/title-14/section-61.105" target="_blank" rel="noopener">14 CFR 61.105 ↗</a>. Exercises are original study examples. For aircraft limits and procedures, use the approved handbook and supplements for the airplane you fly.</p>
       ${["PHAK","AFH","AWH","IFH","RMH","AIM","CFR"].map(b => `<p><b>${b}</b> ${esc(BOOKS[b])}</p>`).join("")}</details></section>${foot()}`;
   const select = p.querySelector("#study-skill");
   const target = p.querySelector("#skill-steps");

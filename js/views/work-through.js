@@ -1,7 +1,7 @@
 // Optional, unscored practice after a miss or an uncertain answer. Load only
 // on request. Closing the sheet returns to the same explanation and scroll.
 import { h, shuffle, loadPart } from "../core/util.js?v=0e62e41bda";
-import { parseSrc, pohLocator } from "../core/reading.js?v=0e62e41bda";
+import { citationLinks, pohLocator } from "../core/publications.js?v=0e62e41bda";
 import { mathIndex } from "../../data/math-index.js?v=0e62e41bda";
 import { reviewSkill, reviewRunways } from "../../data/math-review.js?v=0e62e41bda";
 import { icon } from "./study-tools.js?v=0e62e41bda";
@@ -21,7 +21,7 @@ function summary(symbol,title) {
 
 function citations(value) {
   const list=h("div",{class:"lesson-refs"});
-  for (const row of parseSrc(value || "")) {
+  for (const row of citationLinks(value || "")) {
     if (row.url) list.append(h("a",{target:"_blank",rel:"noopener",href:row.url,title:row.title},row.chapter+" ↗"));
     else if(row.book==="POH")list.append(h("span",{class:"src"},pohLocator(row.secs)));
   }
@@ -114,7 +114,7 @@ export function experiment(dialog,[key,type,label,,options]) {
     const active=()=>visual===host && host.isConnected && dialog.open && panel.open;
     panel.append(host);
     try {
-      const {previewVisual}=await loadPart(import.meta.url,"./lesson.js");
+      const {previewVisual}=await loadPart(import.meta.url,"./lesson.js?v=0e62e41bda");
       if (!active()) return;
       host.replaceChildren();
       const drawing=await previewVisual(host,key,type,options);
@@ -203,7 +203,7 @@ export async function workThrough(dialog,key,item,repeat=false) {
   body.append(more);
   if(practice){
     try {
-      const {mountMath}=await loadPart(import.meta.url,"./mental-math.js");
+      const {mountMath}=await loadPart(import.meta.url,"./mental-math.js?v=0e62e41bda");
       if(!dialog.isConnected || !dialog.open || !practice.isConnected)return;
       practice.replaceChildren();
       mountMath(practice,[math],{review:true,omitRunway:reviewRunways[item.id]});

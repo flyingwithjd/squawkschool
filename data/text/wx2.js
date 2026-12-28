@@ -5,7 +5,7 @@ export default {
 <p>The difference you plan between course and heading is the [[wind correction angle|WCA]]. In the triangle, the white line shows motion through the air and the amber line adds the wind. The blue result is your ground track and speed. Try a direct headwind. The amber wind arrow now points against the white one. Subtract the wind from true airspeed for groundspeed. With a direct tailwind, add it. <span class="src">PHAK 16</span></p>`,
       body2: `<p><strong>How much correction?</strong> Try a northbound course, wind from 090° at 10 kt and a true airspeed of 100 kt. The wind carries you west at 10 kt. Point far enough east of north to cancel that drift.</p>
 <p>For small angles, estimate the correction in degrees with <strong>60 × crosswind ÷ [[TAS]]</strong>. Here, 60 × 10 ÷ 100 gives 6°. Six degrees clockwise from 360° takes you past north to 006°. A flight computer gives about 5.7° of correction.</p>
-<p>Now slow down. The same crosswind is a larger fraction of your airspeed, so you need more crab. Watch the landmarks to see whether your track holds and adjust for the wind you find. <span class="src">PHAK 16</span></p>`,
+<p>Slow from 100 to 80 kt with that 10 kt crosswind. Now 60 × 10 ÷ 80 gives about 7.5°. Flying more slowly calls for a bigger correction into the wind. Watch the landmarks to see whether your track holds and adjust for the wind you find. <span class="src">PHAK 16</span></p>`,
       viz: { type: "xwind", opts: { mode: "wca", rwy: 360, wind: 60, kt: 20 } },
       kdr: { k: "For small angles, estimate crab in degrees as 60 times crosswind divided by true airspeed, both in knots.", d: "For a northbound course with 10 kt from the east, predict the crab direction and how slowing down affects it.", r: "Pointing at the next landmark can still let you drift. Use two landmarks to check your track.", codes: ["PA.III.B.S3", "PA.I.C.K3b"] } },
     { id: "crab", label: "Crab vs slip · AFH 9", title: "Tracking final and aligning the wheels",
@@ -16,13 +16,13 @@ export default {
       viz: { type: "slip", opts: { mode: "crab" } },
       kdr: { k: "In a wing-low sideslip, bank into the wind stops drift and opposite rudder keeps the nose aligned.", d: "Compare Crab and Sideslip with wind from the right. Where does the nose point in each view?", r: "Touching down in a crab can load the landing gear sideways even with the airplane tracking the centerline.", codes: ["PA.IV.B.K3", "PA.IV.B.R1"] } },
     { id: "pat", label: "Drift in the pattern · AFH 7, 8", title: "Correcting for drift in the pattern",
-      body: `<p>In the pattern, <strong>one steady wind</strong> can push you along one leg, slow you on another and blow you sideways on the next. On the practice rectangle, wind from 270° blows toward the east. Compare the two north–south legs. To keep from drifting east, point slightly west on both. That’s a left correction flying north. Which way do you correct when flying south?</p>
+      body: `<p>In the pattern, <strong>one steady wind</strong> can push you along one leg, slow you on another and blow you sideways on the next. On the practice rectangle, wind from 270° blows toward the east. Compare the two north–south legs. To keep from drifting east, point slightly west on both. That means pointing left of course flying north and right of course flying south.</p>
 <p>For the same ground radius at the same airspeed, a faster groundspeed calls for more bank in a coordinated turn. Slow down over the ground and you need less bank. Look for the wider spacing of the five-second dots. <span class="src">AFH 7</span></p>`,
-      body2: `<p><strong>Carry that picture into the pattern.</strong> With a tailwind on base you’ll reach the final approach course sooner. Choose <strong>Turn to final</strong> and compare the gold path with the dashed blue turn in calm air. At 75 knots through the air, a 15-knot tailwind means 90 knots over the ground on base. The wind keeps carrying the airplane to the right as it turns north.</p>
-<p>To see what planning ahead buys you, move the turn point earlier. Now look at the nose. The airplane finishes with its <em>track</em> aligned with the runway and its nose turned slightly into the wind.</p>
+      body2: `<p><strong>Turning onto final for Runway 36.</strong> You’re flying east on base for a left turn to the north. Your true airspeed is 75 kt and a 15 kt wind from the west pushes you along at 90 kt over the ground. With a tailwind on base, you reach the extended centerline sooner than in calm air. The wind keeps pushing you east as you turn.</p>
+<p>In <strong>Turn to final</strong>, compare the gold path in a tailwind with the dashed blue path in calm air. Start the turn at the calm-air point and you can overshoot final. Start earlier and you can roll out tracking north with the nose pointed slightly west to offset the drift.</p>
 <p>Real turns take time to roll into and out of. Judge your ground track, allow for traffic and keep the turn coordinated. If you overshoot final, go around. Forcing the nose around with extra inside rudder can lead to a skidding stall and spin close to the ground. <span class="src">AFH 5, 7, 8, 9</span></p>`,
       viz: [{ type: "groundref", opts: { mode: "rect" } }, { type: "final-turn" }],
-      kdr: { k: "A tailwind on base carries you toward the centerline faster and keeps pushing you through the turn.", d: "Keep the turn point fixed. Compare Calm and Headwind on base. Where does each track end relative to the centerline?", r: "Extra inside rudder after an overshoot can lead to a skidding stall and spin. A go-around is safer.", codes: ["PA.III.B.S3", "PA.III.B.R2"] } },
+      kdr: { k: "A tailwind on base carries you toward the centerline faster and keeps pushing you through the turn.", d: "Starting your turn at the usual calm-air point on base, how would a headwind affect where you roll out on final?", r: "Extra inside rudder after an overshoot can lead to a skidding stall and spin. A go-around is safer.", codes: ["PA.III.B.S3", "PA.III.B.R2"] } },
   ],
 };
 
@@ -45,9 +45,9 @@ export const reasoning = {
     source: "AFH 9",
   },
   "pat/2": {
-    question: "My airspeed looks right. Why did I still fly through final?",
+    question: "I flew my usual airspeed and bank on base. Why did I overshoot final with a tailwind?",
     why: "The wind carries the whole turn sideways. Look at where your track crosses the extended centerline, even when the airspeed and bank stay the same.",
-    change: "You’ve moved the turn point earlier and lined up with Runway 36. Why is the nose still pointing left of the runway?",
+    change: "With wind from the west, you fly east on base, then turn left to track the centerline of Runway 36. Why is the nose still pointing left of the runway?",
     answer: "The wind from the west that helped you along on base now blows across final from your left. Pointing a little into it cancels drift. Your track can run straight north with a heading just west of north.",
     find: "turning final, overshooting final, tailwind on base, late turn, traffic pattern, extended centerline, wind correction on final, track vs heading",
     source: "AFH 5, 7, 9 · PHAK 5"
@@ -55,7 +55,7 @@ export const reasoning = {
   "pat": {
     question: "Why might a perfectly coordinated turn still take you past final?",
     why: "The ball can stay centered while a tailwind on base carries you toward the runway centerline faster than usual. If you start turning at your usual point, you may run out of room to finish the turn.",
-    change: "What if the wind reverses and you keep the earlier turn point?",
+    change: "You planned an early turn to final for a tailwind on base. What if it becomes a headwind and you still turn early?",
     answer: "A headwind on base slows progress toward final. Watch for an undershoot and plan the turn from your actual ground track. Keep it coordinated and go around if unstable.",
     find: "overshoot, base to final, traffic pattern, skidding turn, bank angle, wind",
     source: "AFH 7, 8, 9",

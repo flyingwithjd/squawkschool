@@ -3,7 +3,7 @@ import { replacePath } from "../core/route.js?v=0e62e41bda";
 // to the lesson, submits a check or marks a saved checklist complete.
 import { loadLesson, lessonVisual, pageCases } from "./lesson.js?v=0e62e41bda";
 import { icon, copyPageLink, followInspection } from "./study-tools.js?v=0e62e41bda";
-import { parseSrc, pohLocator } from "../core/reading.js?v=0e62e41bda";
+import { citationLinks, pohLocator } from "../core/publications.js?v=0e62e41bda";
 import { h } from "../core/util.js?v=0e62e41bda";
 import { LESSONS } from "../../data/catalog.js?v=0e62e41bda";
 
@@ -77,7 +77,7 @@ export async function prepareTeaching(id,sid,tab,focus) {
       };
       prompts.replaceChildren(first,second);
       sources.replaceChildren(h("span",{class:"label"},"Sources"));
-      for(const ref of parseSrc(reason.source)) {
+      for(const ref of citationLinks(reason.source)) {
         sources.append(ref.url?h("a",{href:ref.url,target:"_blank",rel:"noopener",title:ref.title},ref.chapter+" ↗"):
           h("span",{},ref.book==="POH"?pohLocator(ref.secs):ref.chapter));
       }

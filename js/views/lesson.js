@@ -26,7 +26,9 @@ import { mountViz, destroyAll } from "../viz/index.js?v=0e62e41bda";
 import { allLabel, withQuestions } from "./practice.js?v=0e62e41bda";
 import { mergeSections } from "./merge-sections.js?v=0e62e41bda";
 import { progressMenu, readingHtml } from "./progmenu.js?v=0e62e41bda";
-import { lessonReading, parseSrc, pohLocator } from "../core/reading.js?v=0e62e41bda";
+import { lessonReading, pohLocator } from "../core/reading.js?v=0e62e41bda";
+import { inlineCitations, pagePublications } from "../core/publications.js?v=0e62e41bda";
+import { CASE_SOURCES } from "../../data/references.js?v=0e62e41bda";
 import { figLinks } from "./figview.js?v=0e62e41bda";
 import { accLinks } from "./accidents.js?v=0e62e41bda";
 export { mergeSections, loadLesson };
@@ -308,7 +310,14 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter}
 }
 function prose(body) {
   const el = h("div", { class: "prose" });
-  el.innerHTML = rich(body);
+  el.innerHTML = inlineCitations(rich(body));
+  for(const toggle of el.querySelectorAll("button.book-link")){
+    toggle.addEventListener("click",()=>{
+      const panel=toggle.nextElementSibling;
+      panel.hidden=!panel.hidden;
+      toggle.setAttribute("aria-expanded",String(!panel.hidden));
+    });
+  }
   return el;
 }
 // A single optional side trip below the page. The walk-around already
@@ -360,18 +369,12 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, re
       content.append(block);
     }
     k.append(content);
-    const tag = S0.label.split(" · ").slice(1).join(" · ");
-    const sources = [tag,...reasons.map(r=>r?.source),...Array.from(sec.querySelectorAll(".prose .src"),n=>n.textContent)];
-    const refs = new Map(), pohSections = new Set();
-    for (const tag of sources) for (const ref of parseSrc(tag)) {
-      if (ref.book !== "ACS" && ref.url) refs.set(ref.id,ref);
-      if (ref.book === "POH") for (const section of ref.secs) pohSections.add(section);
-    }
+    const {tag,refs,manual,pohSections}=pagePublications(S0,reasons,CASE_SOURCES);
     if (tag) k.append(h("p", {class:"src"},tag));
-    if (pohSections.size) k.append(h("p",{class:"src"},pohLocator(pohSections)));
-    if (refs.size) {
+    if (manual) k.append(h("p",{class:"src"},pohLocator(pohSections)+" · Use the approved handbook and supplements for your airplane."));
+    if (refs.length) {
       const links = h("div",{class:"lesson-refs"});
-      const anchors = [...refs.values()].map(ref=>h("a",{href:ref.url,target:"_blank",rel:"noopener",
+      const anchors = refs.map(ref=>h("a",{href:ref.url,target:"_blank",rel:"noopener",
         title:ref.title,"aria-label":ref.chapter+" · "+ref.title+" (opens in a new tab)"},ref.chapter+" ↗"));
       links.append(...anchors.slice(0,4));
       k.append(links);

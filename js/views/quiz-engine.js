@@ -1,5 +1,5 @@
 import { prepareExplanation, explanationFor, matchesMistake } from "../core/choice-explanation.js?v=0e62e41bda";
-import { parseSrc, pohLocator } from "../core/reading.js?v=0e62e41bda";
+import { sourceDetails as sources } from "../core/publications.js?v=0e62e41bda";
 import { allLabel } from "./practice.js?v=0e62e41bda";
 import { studyInfo, openStudyDialog } from "./studyhelp.js?v=0e62e41bda";
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
@@ -23,15 +23,6 @@ export function quizFor(bank) {
   };
 }
 
-// Leave the quiz open when students check a book or a regulation.
-function sources(tag) {
-  if (!tag) return "";
-  const rows = parseSrc(tag);
-  const link = (row,label) => `<a href="${esc(row.url)}" target="_blank" rel="noopener" title="${esc(row.title)}">${esc(label)} ↗</a>`;
-  if (rows.length === 1 && rows[0].url) return `<p class="src answer-ref">${link(rows[0],tag)}</p>`;
-  if (!rows.some(row=>row.url)) return `<p class="src">${esc(tag)}</p>`;
-  return `<details class="answer-refs"><summary>${esc(tag)}</summary><div class="lesson-refs">${rows.map(r=>r.url?link(r,r.chapter):r.book==="POH"?`<span class="src">${esc(pohLocator(r.secs))}</span>`:"").join("")}</div></details>`;
-}
 const KEYS = "ABCDEFG";
 // Keep indices into the original item so grading, review and history agree.
 export function choiceOrder(it, limit = it.c.length) {
@@ -66,7 +57,7 @@ function practiceButton(it, title = "Work it out", repeat = false) {
     async function draw() {
       body.replaceChildren(h("p",{role:"status"},"Opening the exercise…"));
       try {
-        const {workThrough}=await loadPart(import.meta.url,"./work-through.js");
+        const {workThrough}=await loadPart(import.meta.url,"./work-through.js?v=0e62e41bda");
         if(dialog.open && dialog.isConnected)await workThrough(dialog,key,it,repeat);
       } catch {
         if(!dialog.open || !dialog.isConnected)return;

@@ -18,6 +18,12 @@ await diagramTest(async ({p, width, press, fit})=>{
   await first.waitFor();
   const batch = await rows.count();
   assert.ok(batch>10 && batch<80);
+  assert.equal(await entries.locator("article:has(.glossary-detail a[target='_blank'][rel='noopener'][href^='https://'])").count(),batch);
+  const choices=entries.locator('details.answer-refs').first();
+  await press(choices.locator('summary'));
+  assert.ok(await choices.locator("a").first().isVisible());
+  await fit(entries);
+  await press(choices.locator('summary'));
   await input.fill("momment");
   const offer=entries.locator(".search-spelling");
   await offer.waitFor();
@@ -86,8 +92,10 @@ await diagramTest(async ({p, width, press, fit})=>{
     for(const item of root.querySelectorAll("article")) {
       if(ids.has(item.id)||item.scrollWidth>item.clientWidth+1)bad.push(item.id);
       ids.add(item.id);
-      const a=item.querySelector("a");
-      if(a&&(a.offsetHeight<44||a.scrollWidth>a.offsetWidth+1))bad.push(a.id);
+      if(!item.querySelector('.glossary-detail a[target="_blank"][rel="noopener"][href^="https://"]'))bad.push(item.id);
+      for(const a of item.querySelectorAll("a.glossary-lesson,.answer-ref a,summary")){
+        if(a.offsetHeight<44||a.scrollWidth>a.offsetWidth+1)bad.push(item.id);
+      }
     }
     return bad;
   }),[]);
@@ -95,9 +103,9 @@ await diagramTest(async ({p, width, press, fit})=>{
   await entries.locator("#g-hot-spot.hit").waitFor();
   assert.equal(p.url(),base+"/glossary/?term=hot-spot");
   assert.equal(await input.inputValue(),"Hot spot");
-  assert.equal(await first.locator("a").getAttribute("href"),"/lesson/ap3/hs");
+  assert.equal(await first.locator("a.glossary-lesson").getAttribute("href"),"/lesson/ap3/hs");
   await fit(entries);
-  await press(first.locator("a"));
+  await press(first.locator("a.glossary-lesson"));
   await p.locator('[data-reading-page="ap3/hs"]').waitFor();
   await p.goBack();
   await entries.locator("#g-hot-spot.hit").waitFor();
@@ -112,6 +120,7 @@ await diagramTest(async ({p, width, press, fit})=>{
   await p.keyboard.press("Enter");
   const pop=p.locator("#pop");
   await pop.waitFor();
+  assert.ok(await pop.locator("a[target='_blank'][rel='noopener'][href^='https://']").count());
   const link=pop.locator('a[href="/lesson/gl2/primary"]');
   assert.ok(await link.isVisible());
   for(let i=0;i<3&&!await link.evaluate(a=>document.activeElement===a);i++)await p.keyboard.press("Tab");

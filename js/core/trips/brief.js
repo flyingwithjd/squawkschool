@@ -1,26 +1,8 @@
 // Authoring helpers. The student can use the packet without a network.
 // External references are optional and appear only with the explanation.
+import { phakUrl, aimUrl, regulationUrl } from "../../../data/source-links.js?v=0e62e41bda";
 const faa="https://www.faa.gov/";
 const books=faa+"regulations_policies/handbooks_manuals/aviation";
-const chapters=[null,
-  "chapter-1-introduction-flying",
-  "chapter-2-aeronautical-decision-making",
-  "chapter-3-aircraft-construction",
-  "chapter-4-principles-flight",
-  "chapter-5-aerodynamics-flight",
-  "chapter-6-flight-controls",
-  "chapter-7-aircraft-systems",
-  "chapter-8-flight-instruments",
-  "chapter-9-flight-manuals-and-other-documents",
-  "chapter-10-weight-and-balance",
-  "chapter-11-aircraft-performance",
-  "chapter-12-weather-theory",
-  "chapter-13-aviation-weather-services",
-  "chapter-14-airport-operations",
-  "chapter-15-airspace",
-  "chapter-16-navigation",
-  "chapter-17-aeromedical-factors"
-];
 // Take a student straight to the procedure in a long AIM section. The
 // section URL still works if the FAA changes a paragraph anchor.
 const paragraphs={
@@ -42,15 +24,15 @@ const paragraphs={
   "8-1-5":"illusions_in_flight"
 };
 export function reference(key) {
-  if(typeof key==="number")return ["PHAK · Chapter "+key,faa+"regulationspolicies/handbooksmanuals/aviation/phak/"+chapters[key]];
+  if(typeof key==="number")return ["PHAK · Chapter "+key,phakUrl(key)];
   if(key==="weather")return ["FAA Aviation Weather Handbook",faa+"regulationspolicies/handbooksmanuals/aviation/faa-h-8083-28b-aviation-weather-handbook"];
   if(key==="afh")return ["FAA Airplane Flying Handbook",books+"/airplane_handbook"];
   if(key==="night")return ["AFH · Chapter 11",faa+"sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/12_afh_ch11.pdf#page=10"];
   if(key==="brief")return ["FAA · Preflight briefing",faa+"regulations_policies/advisory_circulars/index.cfm/go/document.information/documentID/1036892"];
-  if(key.includes("."))return ["14 CFR § "+key,"https://www.ecfr.gov/current/title-14/section-"+key];
+  if(key.includes("."))return ["14 CFR § "+key,regulationUrl(key)];
   const [ch,section]=key.split("-");
   const anchor=paragraphs[key]?"#c_"+paragraphs[key]+"_"+key.replaceAll("-","_"):"";
-  return ["AIM "+key,faa+`air_traffic/publications/atpubs/aim_html/chap${ch}_section_${section}.html`+anchor];
+  return ["AIM "+key,aimUrl(ch,section)+anchor];
 }
 
 export const fmt=n=>n.toLocaleString("en-US",{maximumFractionDigits:2});

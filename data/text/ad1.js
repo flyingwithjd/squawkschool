@@ -36,7 +36,7 @@ export default {
 
 export const reasoning = {
   "pave/2": {
-    question: "In this example the crosswind peaks at 9 knots. Your usual limit is 12, but you haven’t flown in two months. Where do those facts fit in PAVE?",
+    question: "On a different flight, you haven’t flown for two months. The crosswind peaks at 9 knots, below your usual 12-knot limit. Where do those facts fit in PAVE?",
     why: "The wind belongs under environment. Your recent practice belongs under pilot. A limit you set when you were flying every week can leave too little margin today.",
     change: "You switch to a runway more closely aligned with the wind. What still needs a second look?",
     answer: "You reduced the crosswind. Check the new runway’s length, surface, obstacles and aircraft performance, then reconsider your own proficiency. A dual flight or a calmer day may still be the better choice.",
@@ -46,22 +46,22 @@ export const reasoning = {
   "fit": {
     question: "You keep restarting the same part of a weather briefing. Why might that matter more than how awake you feel?",
     why: "Repeated slips give you evidence about your attention. Fatigue and stress can both disrupt concentration, and fatigue can make your own assessment less reliable.",
-    change: "A passenger offers to handle the radio. Would that solve the effects of a three-hour night?",
+    change: "You slept three hours and keep losing your place in the briefing. Would a passenger handling the radio make you fit to fly?",
     answer: "No. Extra help might reduce workload, but you still have to fly and make decisions. Rest and reassess before committing.",
     find: "IMSAFE,sleep loss,fatigue,pilot fitness,distraction,self assessment,IMSAFE checklist,personal checklist",
     source: "PHAK 2 · AIM 8-1-1",
   },
   "pave": {
-    question: "Why might calling your friend help you deal with a fuel or weather problem?",
+    question: "You promised a friend a ride. Fuel is low and fog threatens the route. How could a phone call make the decision easier?",
     why: "It makes waiting possible without feeling you’ve let someone down. Removing pressure can give you time to fix other problems that still need separate checks.",
-    change: "The friend has a ride and the fog has lifted. The fuel truck is delayed. What now?",
-    answer: "Check usable fuel against the route, alternatives and reserve. If you’re short, wait for fuel or replan a shorter flight. Removing the deadline lets you make that choice without rushing.",
+    change: "Your friend found a ride and the fog lifted. You’re still short on sleep and the fuel truck is late. What now?",
+    answer: "Rest before flying. When you’re fit, check usable fuel against the route, alternatives and reserve. If you’re short, wait for fuel or replan. Recheck the weather too.",
     find: "PAVE checklist, external pressure, stacked risks, personal minimums, flight planning",
     source: "PHAK 2",
   },
   "att": {
-    question: "Two pilots ignore a wind limit. Why ask each what they’re thinking?",
-    why: "Trying to impress a friend and believing you can’t lose control are different traps. A useful antidote answers the thought that led to the choice.",
+    question: "Two pilots would exceed a crosswind limit. One says, “I’ll impress my friends.” The other says, “I’ll never lose control.” Why do they need different reminders?",
+    why: "“I have nothing to prove” counters the macho attitude. “It could happen to me” counters invulnerability. Both pilots can wait for less wind.",
     change: "A third pilot says the club has no business setting a limit. What’s the trap now?",
     answer: "Anti-authority. The pilot objects to being told what to do. Follow the restriction and discuss any concerns with the club before the flight.",
     find: "hazardous attitudes, antidotes, anti authority, macho, invulnerability, resignation, impulsivity",

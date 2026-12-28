@@ -21,7 +21,7 @@ export const available = {
     const repeatedClosure=[value(remaining-cut),"That counts the far-end closure twice."];
     const errors=[[skippedStart,skippedClosure],[skippedStart,repeatedStart],[repeatedStart,repeatedClosure],[skippedClosure,repeatedClosure]];
     return trial(cutback(full,off,cut,false),`Runway 9 is ${value(full)} long. Start ${value(off)} from the near end. The last ${value(cut)} is closed.`,
-      `Tower offers Runway 9 at ${off===900?"Bravo":"Charlie"}. How much runway is available from there?`,value(remaining),
+      `Runway 9 is ${value(full)} long. Tower offers a start at ${off===900?"Bravo":"Charlie"}, ${value(off)} past the near end. The last ${value(cut)} is closed. How much runway is usable from that intersection?`,value(remaining),
       `${num(full)} − ${num(off)} − ${num(cut)} = ${value(remaining)}. Confirm the intersection distance with ATC. Check the closure and any shorter declared distances before accepting.`,
       ...errors[(n+Math.floor(n/4))%4]);
   }
@@ -49,7 +49,7 @@ export const closure = {
   scene({arr}) {
     const conflict=arr+15>-40&&arr<45;
     return {...timeStrip(arr,40,45,15),title:conflict?"The closure overlaps your plan":"Outside the listed closure",
-      why:conflict?"The runway closes at 2320Z and stays closed past midnight. Don’t plan any use during the closure. Pick another runway or wait for confirmed reopening.":"The full 15 minutes fit outside the listed closure. Allow for delays and verify updates. A scheduled ending time alone doesn’t prove the work is finished."};
+      why:`Runway 9/27 closes at 2320Z on the 22nd until 0045Z on the 23rd. You plan to use it from ${minute(arr)} to ${minute(arr+15)}. ${conflict?"Pick another runway or wait for confirmed reopening.":"All 15 minutes fit outside the listed closure. Allow for delays and verify runway status."}`};
   },
   check(n) {
     const pre=[20,40,60][n%3], post=25+(n%4)*10, span=15;
@@ -64,7 +64,7 @@ export const closure = {
       ["Part of the use falls during closure","Compare both ends of the revised window."],
       ["All use comes before the closure","Compare the revised end of use with the closure start."],
       ["All use comes after the closure","Compare the revised start of use with the scheduled reopening."]];
-    return trial(art,desc,`You now need the runway ${Math.abs(shift)} minutes ${shift>0?"later":"earlier"} than shown, still for 15 minutes. How does that fit the NOTAM?`,choices[i][0],
+    return trial(art,desc,`A NOTAM closes Runway 9/27 from ${z(-pre)} on the 22nd to ${z(post)} on the 23rd. You need it for 15 minutes from ${z(at)} on the ${at<0?"22nd":"23rd"}. What if you start ${Math.abs(shift)} minutes ${shift>0?"later":"earlier"}?`,choices[i][0],
       `Your new window is ${minute(start)} to ${minute(end)}. The closure runs from ${minute(-pre)} to ${minute(post)}. ${!i?"Even a brief overlap calls for a new plan.":"Allow for delays and verify runway status."}`,
       ...choices.filter((_,j)=>i!==j));
   }
@@ -91,7 +91,7 @@ export const directive = {
   scene({duration}) {
     const spare=2.5-duration;
     return {...timeCard(1405,50,1452.5,duration,true),title:spare>0?spare.toFixed(1)+" h left after flight":spare===0?"Exactly due on return":"Would exceed the AD limit",
-      why:`1,405 + 50 = 1,455 hours. You have 2.5 hours left. ${spare<=0?"Plan maintenance before committing to this trip. There’s no allowance here for extra flying.":"Allow for a delay or diversion. Verify applicability and the actual compliance method in the records."}`};
+      why:`This AD requires inspection every 50 hours. The next one is due at 1,405 + 50 = 1,455 hours. At 1,452.5 hours you have 2.5 hours left for your ${duration.toFixed(1)}-hour flight. ${spare<=0?"Plan maintenance before committing to this trip. There’s no allowance here for extra flying.":"Allow for a delay or diversion. Verify applicability and the actual compliance method in the records."}`};
   },
   check(n) {
     const last=1040+n%11*19+.3, interval=[25,50,100][n%3];
@@ -106,7 +106,7 @@ export const directive = {
     const twice=[r(spare-dur),"That uses the planned time twice."];
     const borrow="Check the whole hours as you add or subtract tenths.";
     const errors=[[before,twice],[before,[r(spare+1),borrow]],[twice,[r(spare-1),borrow]]];
-    return trial(art,desc,"At the planned landing, where would this inspection stand?",r(spare),
+    return trial(art,desc,`An AD inspection repeats every ${interval} hours in service. It was last done at ${num(last)} hours. You’re at ${num(now)} and plan ${dur} hours in the air. Where would the inspection stand at landing?`,r(spare),
       `Due at ${num(last+interval)} hours. Planned time is ${num(now)} + ${dur} = ${num(now+dur)} hours. ${spare<0?"This trip would exceed the limit. Resolve that before departure.":"Check that you have enough margin for a delay or diversion."}`,
       ...errors[n%3]);
   }
@@ -117,7 +117,7 @@ export const directive = {
 function book(i,job,day,check=false) {
   const signature=path("M0 6Q18 -23 15 -15L12 5M1 -1L18 -4M24 2v-2 M34 4L39 -14M34 4L50 -6M47 3L53 -17M56 1Q62 -8 65 -1L65 2Q71 -12 73 -15L68 0Q65 5 77 -2T76 2Q85 1 90 -2",metal,1.4);
   const signed=i!==1, dated=i!==2, certified=i!==3;
-  const date=`12 APR 20${day}`, cert="A&P  1234567";
+  const date=`12 APR 20${day}`, cert="A&P 1234567";
   const blank="—";
   const fields=[
     ["DATE",dated?date:blank],
@@ -154,16 +154,16 @@ export const logbook = {
   scene({rec}) {
     return {...book([1,3,0][rec],jobs[rec],25),
       title:["Where’s the signature?","Certificate details are missing","Entry fields present"][rec],
-      why:["A work description and a certificate number don’t replace an authorized signature. Get the entry resolved before flying.",
-        "Check for the signer’s certificate number and kind. A signature by itself is incomplete.",
-        "The signature approves only the work performed. You still have to verify the applicable records, inspections and condition of the airplane."][rec]};
+      why:["The entry for the new nose tire lists a certificate number, but the mechanic hasn’t signed. Resolve that before flying.",
+        "The mechanic signed the oil filter entry. You still need the signer’s certificate number and type.",
+        "This signed entry approves the oil change. You still have to verify the other records, inspections and condition of the airplane."][rec]};
   },
   check(n) {
     const k=1+n%3, {art,desc}=book(k,jobs[n%4],22+n%4,true);
     const opts=[["The mechanic’s signature","Look for a signature separate from the printed name."],
       ["The date work was completed","Look for the date the mechanic finished the job."],
       ["Certificate type and number","Check the approving mechanic’s certificate details."]];
-    return trial(art,desc,"What must the mechanic add to this entry before returning the airplane to service?",opts[k-1][0],
+    return trial(art,desc,`Maintenance entry. ${desc} What must the mechanic add before approving the work?`,opts[k-1][0],
       ["A printed name identifies the mechanic. The signature approves the work performed.",
         "The signature identifies who approved the work. You still need the date of completion.",
         "A work order number tracks the job. You also need the signer’s certificate type and number."][k-1],
@@ -186,7 +186,7 @@ export const taxi = {
     return {...pic,art:pic.art+guidance+badge(180,189,["Stop short","Check, then cross","Stop and clarify"][call],call===1?green:red,167),title:"“"+pic.tx+".”",
       why:["Read back the hold and runway number. Keep the entire airplane on this side of the solid lines. Flashing yellow lights draw attention to the holding position.",
         "Read back the crossing. Check both directions and final, and resolve any conflict first. Cross until the whole airplane is beyond the far holding position marking.",
-        "Stop on the solid side. A taxi instruction by itself doesn’t authorize a runway crossing. Ask ground to clarify."][call]};
+        "Stop on Bravo before the solid lines at Runway 9. “Continue taxi” doesn’t authorize a runway crossing. Ask Ground to clarify."][call]};
   },
   check(n) {
     const rwy=[9,16,4,12,7][n%5], call=[3,1,0,2,1,4,0][n%7];
@@ -195,7 +195,7 @@ export const taxi = {
       ["Read back, check traffic and cross","You need a crossing clearance for this runway."],
       ["Read back the hold and stop short","Check for an explicit hold instruction."]];
     const key=[2,1,0,0,0][call];
-    return trial(art,desc,`Ground says, “${tx}.” The runway looks clear. Which response matches your position and the call?`,opts[key][0],
+    return trial(art,desc,`On Bravo you face the solid side of the hold lines at Runway ${rwy}/${rwy+18}. Ground says, “${tx}.” The runway looks clear. What should you do?`,opts[key][0],
       ["Read back the hold with the runway number. Stop before any part of the airplane crosses the first solid line.",
         "Both the runway and the taxiway match. Read back the crossing, look both ways and check final. If clear, cross until the entire airplane is beyond the far hold line.",
         "“Continue taxi” gives no runway crossing authority. Hold on the solid side and ask Ground.",
@@ -215,15 +215,15 @@ export const chain = {
   controls:[choice("scene","New concern",["Weather","Daylight","Fatigue"]),choice("k","Your plan",["Wait 1 h","Shorten","Stop"],0)],
   scene({scene,k}){
     const options=[
-      [["Set a decision time","A delay helps only if new observations support improvement. Set the point at which you’ll stop waiting."],
-        ["A new destination","A nearer field can avoid deteriorating weather beyond it. Recheck the whole route, fuel, trend and a way out."],
-        ["Remove the deadline","Arrange ground transport. Taking away the pressure can make it easier to decline the next marginal plan."]],
+      [["Set a decision time","The ceiling is falling near your destination. If you wait an hour, set a decision time and check fresh reports before committing to the flight."],
+        ["A new destination","The ceiling is falling at your destination. A nearer airport may keep you clear of it. Recheck the whole route, fuel, trend and a way out."],
+        ["Remove the deadline","The ceiling is falling near your destination. Arrange ground transport so the passenger’s deadline doesn’t pressure you into flying."]],
       [["The cutoff has passed","You started with 40 minutes to go. Waiting an hour put you 20 minutes past your daylight limit before takeoff. Defer this daylight flight."],
-        ["Twenty minutes to spare","The original 55 minutes won’t fit. The closer field takes 20 minutes. Allow for taxi, delays and a go-around. Confirm fuel, weather, services and a ride before deciding."],
-        ["Wait until tomorrow","A fresh departure in daylight removes the need to race the sunset. Brief again before leaving."]],
+        ["Twenty minutes to spare","You have 40 minutes of daylight left. The original flight takes 55 minutes, the shorter one 20. Allow for taxi, delays and a go-around. Confirm fuel, weather, services and a ride before deciding."],
+        ["Wait until tomorrow","Your 55-minute trip won’t fit in the 40 minutes before your cutoff. Waiting for daylight removes the pressure. Brief again before leaving."]],
       [["Still tired on the ramp","Waiting on the ramp for an hour doesn’t establish that you’re fit to fly. Get adequate rest and reassess."],
         ["A new route, the same tired pilot","A shorter leg still puts a fatigued pilot at the controls. Do not depart unfit."],
-        ["Remove the hazard","Stay on the ground, recover and reassess your fitness before a fresh briefing."]]
+        ["Remove the hazard","You’re too tired to fly. Stay on the ground, get some rest and reassess your fitness before a fresh briefing."]]
     ];
     const [title,why]=options[scene][k];
     return {...route(scene,k),title,why};
@@ -231,16 +231,16 @@ export const chain = {
   check(n) {
     const i=n%3;
     const cases=[
-      ["The last pass on the route is below your ceiling limit. The destination is clear. What would justify reconsidering this route?",
+      ["Clouds over the last mountain pass are lower than your minimum ceiling for crossing it. The destination is clear. What would justify reconsidering this route?",
         "New reports and forecasts meet your limits through the pass",
         "Check the full route again before deciding. The pass can be obscured while both airports are clear.",
         ["The destination reports improving visibility on final","The approach report tells you little about the pass."],
         ["ATC confirms flight following is available for the trip","Radar service can’t provide a visual route through cloud."]],
-      ["Your cutoff is for landing. Taxi will take 8 minutes. How much extra time would you have on arrival at the backup?",
+      ["Your daylight landing cutoff is in 40 minutes. Taxi takes 8 minutes, then the flight to your backup airport takes 20 minutes. How much time would you have left at landing?",
         "12 minutes in hand",
         "The 20-minute flight plus 8 minutes on the ground takes 28 minutes. That leaves 12 of the original 40 minutes. Recheck your margins, weather and fuel before accepting the change.",
         ["20 minutes in hand","Taxi uses daylight too."],["8 minutes in hand","That’s how long you expect to taxi."]],
-      ["You’ve been fighting sleep. What would you need to do before flying this trip as the only pilot?",
+      ["You’re fighting sleep on the ramp, but a passenger needs to arrive tonight. What should you do before flying as the only pilot?",
         "Get adequate rest and reassess your fitness",
         "Even a short flight calls for an alert pilot from engine start through landing.",
         ["Cut the flight time and arrange a ride","A route change leaves your fatigue untreated."],
@@ -250,7 +250,7 @@ export const chain = {
         "A shorter route may avoid the weather. Confirm the entire path, a safe way out and arrangements at the new airport.",
         ["A report of good visibility at the original destination","That doesn’t establish conditions on the revised route."],
         ["A fuel estimate for a nonstop trip to the original field","The shorter trip has its own weather, route and reserve requirements."]],
-      ["You want to land 15 minutes before your daylight cutoff. How soon must you be airborne to use the backup?",
+      ["Your daylight landing cutoff is in 40 minutes. The backup airport is 20 minutes away by air. To land 15 minutes before the cutoff, how soon must you take off?",
         "Within 5 minutes",
         "Allow 20 minutes of flight and 15 minutes of margin. That leaves 5 minutes for everything before takeoff. If there isn’t time, defer the flight.",
         ["Within 20 minutes","That would put you on the ground right at your cutoff."],
@@ -306,7 +306,7 @@ export const escape = {
   scene({time,rate}) {
     const loss=time*rate/60;
     return {...fall(400,time,rate,true),title:`${loss} ft lost · ${400-loss} ft left`,
-      why:`${num(rate)} ft/min costs ${rate/60} ft each second. ${time===0?"Try six seconds. How much height would you spend looking inside?":time===6?`Six seconds is a tenth of a minute. Divide ${num(rate)} by 10 to get ${loss} ft lost.`:`${time} × ${rate/60} = ${loss} ft used.`} After a power loss on climbout, lower the nose promptly to protect airspeed. Choose a reachable landing area. Troubleshoot only if time permits.`};
+      why:`Start at 400 ft AGL. At ${num(rate)} ft/min you lose ${rate/60} ft each second. ${time===0?"Try six seconds. How much height would you spend looking inside?":time===6?`Six seconds is a tenth of a minute. Divide ${num(rate)} by 10 to get ${loss} ft lost.`:`${time} × ${rate/60} = ${loss} ft used.`} After a power loss on climbout, lower the nose promptly to protect airspeed. Choose a reachable landing area. Troubleshoot only if time permits.`};
   },
   check(n) {
     const start=[420,570,480,360][n%4]+5*(Math.floor(n/12)%10);
@@ -318,7 +318,7 @@ export const escape = {
     const extra=[(left-perSecond)+" ft","That includes one extra second of descent."];
     const early=[(left+perSecond)+" ft","That stops one second early."];
     const errors=[[lost,one],[early,extra],[lost,extra],[one,early]];
-    return trial(art,desc,"You’ve established a steady glide after a power loss. How much height remains above level ground after the time shown?",left+" ft",
+    return trial(art,desc,`After a power loss, you start a steady glide at ${num(start)} ft AGL over level ground. You descend at ${num(rate)} ft/min for ${time} seconds. How much height remains?`,left+" ft",
       `${rate} ÷ 60 = ${perSecond} ft per second. In ${time} seconds you lose ${loss} ft. ${start} − ${loss} = ${left} ft. A delay at climb pitch can also cost airspeed.`,
       ...errors[(n+Math.floor(n/4))%4]);
   }

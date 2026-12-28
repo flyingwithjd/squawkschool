@@ -110,9 +110,9 @@ export default {
     "The runway’s published gradient": "Runway slope matters for takeoff and landing distance. These two speeds protect the flaps in different positions. Match VFE to the setting you want before moving the lever."
   },
   "vs1-24": {
-    "40 KCAS": "The 40 on the dial is the indicated value. Instrument and position errors matter at low speed. In the FULL row at 0° bank, the adjoining calibrated entry is 48 KCAS.",
-    "53 KCAS": "The flaps-up row gives 53 KCAS. Follow the 0° bank column down to FULL. The chart pairs 40 knots indicated with 48 knots calibrated for this stall.",
-    "52 KCAS": "In the FULL row, 52 KCAS belongs to a 30° level turn. Slide left to the 0° pair. With less lift required, the wings-level stall comes at 48 KCAS."
+    "40 KCAS": "The 40 on the dial is the indicated value. Instrument and position errors matter at low speed. For this full-flap, wings-level stall the calibrated speed is 8 knots higher, or 48 KCAS.",
+    "53 KCAS": "The 53 KCAS value applies with flaps up. With full flaps and wings level, 40 knots indicated plus 8 gives 48 knots calibrated.",
+    "52 KCAS": "With full flaps, 52 KCAS belongs to a 30° level turn. Wings level, the airplane requires less lift and stalls at 48 KCAS."
   },
   "vs1-25": {
     "No more than 1.3 times the flaps-up stall speed": "The multiplier fits. Check what it multiplies. With no published approach speed or gusts, the ACS uses no more than 1.3 times VS0, the landing-configuration stall reference.",

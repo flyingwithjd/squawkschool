@@ -84,7 +84,7 @@ export const SCEN2 = {
           ["Ease back to the handbook’s rough-air speed.", "best", "Use smooth control inputs and follow the speed guidance for your airplane and weight. Allow small altitude changes as safety and any clearance permit."],
           ["Use pitch to cancel each altitude change.", "poor", "Trying to cancel every gust adds control loads to the gust loads. Hold a steady attitude and avoid abrupt corrections."],
           ["Hold cruise speed until you’re clear of it.", "poor", "The yellow arc is for smooth air with caution. High speed increases the loads a gust can impose."]] },
-        { q: "Your 172S handbook lists a maneuvering speed of 105 KIAS at 2,550 lb. Today you weigh 2,200 lb. Which value would you expect in the lighter-weight row?", o: [
+        { q: "The 172S handbook lists maneuvering speeds of 105 KIAS at 2,550 lb and 90 KIAS at 1,900 lb. Your airplane weighs 2,200 lb. Which maneuvering speed fits your weight?", o: [
           ["98 KIAS", "best", "Look for a lower number as weight comes down. The 172S table gives 98 KIAS at 2,200 lb. A lighter airplane can reach the same load factor at a lower speed."],
           ["105 KIAS", "poor", "That’s the maximum-weight entry. The lighter airplane can reach its load limit at a lower speed."],
           ["112 KIAS", "poor", "A lighter airplane can reach the same load factor with less lift. Look for a lower maneuvering speed at the lighter weight."]] }],
@@ -158,11 +158,11 @@ export const SCEN2 = {
     { id: "classb", t: "Under a Bravo shelf", reading: "gl10/classes", acs: ["PA.I.D.R3", "PA.I.A.K2"], src: "14 CFR 91.131 · 14 CFR 61.95 · AIM 3-2-3",
       set: "You’re VFR below a Class B shelf. Approach assigns a transponder code and says, “Remain clear of Bravo.” You want to climb through the shelf and have room to stay outside.",
       steps: [
-        { q: "Which reply from Approach lets you start that climb?", o: [
+        { q: "Which reply from Approach lets you climb into Class B?", o: [
           ["“Cleared into the Bravo, maintain VFR.”", "best", "Wait for an explicit Class B clearance and follow any restrictions. If a clearance doesn’t come, change course early enough to stay safe and clear."],
           ["“Radar contact, say requested altitude.”", "poor", "Radar contact means ATC has identified your target. The instruction to remain clear still stands."],
           ["“Squawk altitude and maintain VFR.”", "poor", "The controller is asking for information. An assigned code, altitude reporting and even a request for your plans fall short of an entry clearance."]] },
-        { q: "For a later flight through this Bravo, you’ll be solo as a student training for a private certificate. Which endorsement covers the airspace?", o: [
+        { q: "You’re a student training for a private certificate. You have a current general solo endorsement and plan to fly solo through Class B. Which additional endorsement covers this area?", o: [
           ["One for this Bravo dated 60 days ago.", "best", "You need ground and flight training for this area, including flight training in it. The instructor who gave the flight training must endorse you for this area within the preceding 90 days. Airport operations can require more."],
           ["One for this Bravo dated 100 days ago.", "poor", "The training covers the right area, but this endorsement is outside the 90-day window. Check it with your instructor before planning a solo transit."],
           ["One for a nearby Bravo dated 30 days ago.", "poor", "The date works, but the area doesn’t. Each Class B area requires specific training and an endorsement."]] }],
@@ -174,7 +174,7 @@ export const SCEN2 = {
           ["Stay outside until Tower identifies you.", "best", "The reply could be for any caller. Tower hasn’t established two-way communication with your airplane."],
           ["Enter the Delta and wait for instructions.", "poor", "Hearing a reply doesn’t settle who Tower is talking to. A generic response leaves you outside."],
           ["Enter after repeating your call sign.", "poor", "Giving your call sign again may help Tower identify you. You still need the controller’s response using your identification."]] },
-        { q: "Now Tower says, “Skyhawk One Seven Two Sierra Papa, stand by.” That’s you. There’s no instruction to stay out. What does that allow?", o: [
+        { q: "You’re Skyhawk 172SP outside an active Class D. Tower replies, “Skyhawk One Seven Two Sierra Papa, stand by.” There’s no instruction to stay out. What does that allow?", o: [
           ["Enter Class D and stay on frequency.", "best", "Tower used your call sign. Two-way communication is established. Maintain contact, follow later instructions and keep looking for traffic."],
           ["Enter once Tower clears you into Delta.", "poor", "Class D normally requires two-way communication. An explicit entry clearance is the Class B rule."],
           ["Enter and land when the runway clears.", "poor", "Tower still needs to clear you to land. A call sign and “stand by” establish contact only."]] }],
@@ -196,7 +196,7 @@ export const SCEN2 = {
     { id: "cur", t: "Taking a friend up", reading: "gl11/current", acs: ["PA.I.A.R1"], src: "14 CFR 61.57",
       set: "You’re a private pilot with a current flight review, but you haven’t flown in four months. A friend wants a daytime ride in a tricycle-gear 172 landplane. You book time with a current instructor to regain passenger currency.",
       steps: [
-        { q: "It’s just you and the instructor in the 172. Which log entry would give you the recent experience for a ride this week?", o: [
+        { q: "You haven’t flown in four months. Today it’s just you and an instructor in a nosewheel 172. Which log entry would qualify you to take a friend for a daytime ride this week?", o: [
           ["I flew three takeoffs and three touch-and-go landings.", "best", "In this trainer, touch-and-go landings can count by day. Within the preceding 90 days you need at least three takeoffs and three landings as sole manipulator in the same category and class."],
           ["I flew three takeoffs and the instructor landed each time.", "poor", "You need to be the sole person on the controls for the landings too. Watching or sharing the controls doesn’t count."],
           ["I made three full stops and the instructor took off each time.", "poor", "Full stops count here. You also need to make three takeoffs yourself."]] },
@@ -208,7 +208,7 @@ export const SCEN2 = {
     { id: "share", t: "Who pays?", reading: "gl11/priv", acs: ["PA.I.A.K2", "PA.II.A.R4"], src: "14 CFR 61.113(c) · AC 61-142",
       set: "You’re a private pilot already planning to fly to the coast for a race. A friend going to the same event offers to pay your $300 wet rental and $20 landing fee. It’s just the two of you.",
       steps: [
-        { q: "You both have a reason to make this trip. What’s the most your friend may pay toward the flight?", o: [
+        { q: "You and one friend share a trip to a race. The wet rental is $300 and the landing fee is $20. What’s the most your friend may pay?", o: [
           ["$160", "best", "The wet rental already includes fuel. Add the $20 landing fee to $300 and split the $320 equally. You must pay at least $160 yourself."],
           ["$150", "poor", "That splits the rental alone. The landing fee is an eligible airport expense too, so your friend can also pay half of it."],
           ["$170", "poor", "That splits the rental but puts the whole landing fee on your friend. You’d pay only $150 of the $320, less than your share."]] },
@@ -224,7 +224,7 @@ export const SCEN2 = {
           ["Arrange a flight review and get the endorsement.", "best", "Your 24-calendar-month window has passed. Arrange the review with an authorized instructor and agree in advance who will act as pilot in command during it."],
           ["Check that your three recent landings are logged.", "poor", "Recent experience for carrying passengers is a separate requirement. It doesn’t take the place of a flight review."],
           ["Get the rental desk to approve a local solo flight.", "poor", "Permission to rent the airplane can’t extend your flight review. The rule applies even on a short flight alone."]] },
-        { q: "You find another entry from eight months ago. Which one could satisfy the flight review rule?", o: [
+        { q: "Your last flight review was 25 calendar months ago. Which logbook entry from eight months ago could satisfy the review rule?", o: [
           ["Passed the practical test for an instrument rating.", "best", "A practical test for a pilot rating with an examiner qualifies under §61.56(d). Check the date and use that event for the 24-calendar-month calculation."],
           ["Passed the knowledge test for an instrument rating.", "poor", "The written test checks knowledge. It doesn’t satisfy the flight review requirement."],
           ["Completed a routine instrument rental checkout.", "poor", "A checkout alone doesn’t qualify. Look for an actual review endorsement or a qualifying check or test."]] }],

@@ -65,7 +65,9 @@ try {
         expect(a.querySelector(".check-subject").textContent===selected.textContent,"tab");
         expect(answer.hidden&&change.hidden&&!details.open,"answer leaked");
         expect(answer.textContent===check.answer,"answer");
-        expect(document.querySelector(".why-reading .src").textContent===check.source,"source");
+        const sources=document.querySelector(".why-reading .reason-source");
+        expect(sources.querySelector(".answer-ref a,summary").textContent.replace(/ ↗$/,"")===check.source,"source");
+        expect(sources.querySelector('a[target="_blank"][rel="noopener"][href^="https://"]'),"direct source");
         toggle.click();
         expect(!answer.hidden&&!change.hidden,"reveal");
         expect(change.querySelector("p").textContent===check.change&&details.querySelector("p").textContent===check.reason,"application");

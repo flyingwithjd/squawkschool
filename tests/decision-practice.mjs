@@ -155,6 +155,9 @@ if(process.env.BROWSER) {
               for(const [step,q] of item.steps.entries()) {
                 marker=item.id+"/"+trial+"/"+step;
                 layout();inspectArt();
+                const setup=$(".sc-context > .sc-set");
+                if(!setup?.offsetHeight||setup.textContent!==item.set)issue("missing situation before decision");
+                if(step>0 && !$(".sc-before"))issue("unclear which conditions changed");
                 const correct=trial===0, option=q.o[trial][0],btn=all(".sc-opt").find(b=>b.lastChild.textContent===option);
                 if(!btn)throw Error(marker+" missing response "+option);
                 btn.click();played++;

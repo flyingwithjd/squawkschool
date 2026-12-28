@@ -343,7 +343,7 @@ export default {
   "fg21-1": {
     "Class E airspace starting at 4,200 ft": "The blue dashed boundary marks Delta. Its box gives the top of that airspace. With no minus sign, 42 includes 4,200 ft MSL. Check the tower’s hours before using the depicted limits.",
     "Class C airspace up to 4,200 ft AGL": "Charlie would have solid magenta boundaries. Follow the blue dashes to the box northwest of Minot. Those show Delta up through 4,200 ft MSL while active. The chart already uses sea level as its reference.",
-    "The field elevation is 4,200 ft": "Look under Minot’s frequencies for 1716, the field elevation in feet MSL on this figure. The separate blue box marked 42 belongs to the dashed boundary. It places Delta’s top at 4,200 ft MSL while active."
+    "The field elevation is 4,200 ft": "Figure 21 lists Minot’s field elevation of 1,716 ft MSL under the airport frequencies. The separate blue box marked 42 belongs to the dashed boundary. It places Delta’s top at 4,200 ft MSL while active."
   },
   "fg21-2": {
     "1,031 ft MSL": "The parentheses around 1031 tell you the structure rises 1,031 ft above its base. Look just above that number on the western label. The top is already given as 3,149 ft MSL.",
@@ -357,13 +357,13 @@ export default {
   },
   "fg23-1": {
     "The surface to 4,100 ft MSL": "41 over SFC applies inside Savannah’s inner ring. Move west between the solid magenta arcs. That sector reads 41 over 13. The top stays 4,100 ft MSL and the floor rises to 1,300 ft MSL.",
-    "1,300 ft AGL to 4,100 ft AGL": "Both labels for the Class C shelf use mean sea level. Over rising terrain, the altitudes on this chart stay at 1,300 and 4,100 ft MSL. Only the height above the ground changes.",
+    "1,300 ft AGL to 4,100 ft AGL": "Figure 23 shows 41 over 13 on the Class C shelf west of Savannah. As terrain rises, the limits stay at 1,300 and 4,100 ft MSL. Only the height above the ground changes.",
     "4,100 ft MSL to 13,000 ft MSL": "Keep 41 on top and 13 on the bottom. Restore two zeros to each. The ceiling is 4,100 ft MSL and the floor is 1,300 ft MSL. A 13,000 ft label would read 130."
   },
   "fg23-2": {
-    "118.950": "Follow the AWOS-3 line. On this figure 118.950 gives Allendale weather. Look one line lower for the circled C beside 122.8, the frequency for traffic calls. Verify current frequencies before flight.",
-    "122.1": "The R in 122.1R above the blue box means Flight Service receives there. Find the circled C in the magenta airport data instead. This figure shows 122.8 for traffic calls. Check current publications before use.",
-    "116.7": "116.7 is in the blue Allendale navigation box. For a position report, stay with the magenta airport information. The circled C identifies 122.8 as the advisory frequency on this figure. Verify it before flight."
+    "118.950": "The AWOS-3 line in Figure 23 gives 118.950 for Allendale weather. Look one line lower for the circled C beside 122.8, the frequency for traffic calls. Verify current frequencies before flight.",
+    "122.1": "The R in 122.1R above the blue box means Flight Service receives there. Find the circled C in the magenta airport data instead. Figure 23 shows 122.8 for traffic calls at Allendale. Check current publications before use.",
+    "116.7": "116.7 is in the blue Allendale navigation box. For a position report, stay with the magenta airport information. The circled C in Figure 23 identifies 122.8 as the advisory frequency. Verify it before flight."
   },
   "fg26-1": {
     "The surface": "Compare Cooperstown’s broad magenta band with the dashed magenta outline at Jamestown near area 4. The dashes mark surface Echo. Cooperstown shows the faded band alone, so Echo starts 700 ft above the ground.",

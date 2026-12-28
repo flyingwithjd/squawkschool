@@ -1,5 +1,6 @@
 import { ORDER } from "../../data/catalog.js?v=0e62e41bda";
 import { searchCourse, loadSearchText, searchComplete, handbookPage, normalizeQuery, lookupTarget, readingResult } from "../core/course-search.js?v=0e62e41bda";
+import { sourceDetails } from "../core/publications.js?v=0e62e41bda";
 import { dictionary } from "../core/dictionary.js?v=0e62e41bda";
 import { esc, loadPart } from "../core/util.js?v=0e62e41bda";
 import { openStudyDialog } from "./studyhelp.js?v=0e62e41bda";
@@ -50,7 +51,7 @@ export function bindLookup(host, input, list, {allowed, refresh, overlay=false})
   });
   function expand() {
     if(loading || text && !partial)return;
-    loading=Promise.all([loadSearchText(),loadPart(import.meta.url,"./examples.js").catch(()=>null)]).then(([data,library])=>{
+    loading=Promise.all([loadSearchText(),loadPart(import.meta.url,"./examples.js?v=0e62e41bda").catch(()=>null)]).then(([data,library])=>{
       examples=library;
       loading=null;
       text=data;
@@ -79,7 +80,7 @@ export function bindLookup(host, input, list, {allowed, refresh, overlay=false})
   }
   function definition(button, trigger) {
     const entry=dictionary.get(button.dataset.term);
-    const src=entry.src ? `<p class="src">${esc(entry.src)}</p>` : "";
+    const src=sourceDetails(entry.src);
     const match=examples?.illustration(entry.term,allowed());
     const page=readingResult(entry.page);
     const lesson=page ? `<a class="lookup-link" href="/lesson/${esc(page.page)}"><span class="label">Open lesson</span>${esc(page.title)} <span class="chev" aria-hidden="true">→</span></a>` : "";

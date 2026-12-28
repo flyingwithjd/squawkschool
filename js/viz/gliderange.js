@@ -87,12 +87,12 @@ export function mount(host) {
     chart.setAttribute("aria-label",`Gliding from ${ft(h)} above the field, ${speed} kt over the ground, ${duration} aloft, ${distance} traveled. The field is 6 NM away.`);
     height.input.setAttribute("aria-valuetext",ft(h)+" above the field");
     title.textContent=distance+" · "+duration+" aloft";
-    explanation.textContent=(delta===0?"That reaches the field with no height to spare." :
-      delta<0 ? `That’s ${difference} NM short of the field.` :
-      `That’s ${difference} NM beyond the field in a straight line.`)
-      +" "+(w ? `At ${speed} kt groundspeed, compare the gold path with the dashed calm path.` :
+    explanation.textContent=`The field is ${field} NM away. `+(delta===0?"You reach it with no height to spare." :
+      delta<0 ? `You fall ${difference} NM short.` :
+      `In a straight glide you can go ${difference} NM beyond it.`)
+      +" "+(w ? `A ${Math.abs(w)} kt ${w<0?"headwind":"tailwind"} gives ${speed} kt groundspeed. Compare with ${decimal(footprint(h,0).nm)} NM in calm air.` :
       "Try a headwind. Does the time aloft change?");
-    compare.textContent=`One ring per minute. ${ft(h)} ÷ 600 ft/min gives ${duration}. At ${speed} kt over the ground that’s ${distance}. Model only. Horizontal airspeed 72 kt, flat terrain, no turns or approach allowance. Use the aircraft’s glide chart and leave margin.`;
+    compare.textContent=`Each ring marks one minute. Start ${ft(h)} above the field. At 600 ft/min, you have ${duration}. At ${speed} kt over the ground that’s ${distance}. Model only. Horizontal airspeed 72 kt, flat terrain, no turns or approach allowance. Use the aircraft’s glide chart and leave margin.`;
     draw();
   }
   const observer=new ResizeObserver(draw);

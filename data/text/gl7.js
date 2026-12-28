@@ -12,17 +12,17 @@ export default {
 <p><strong>Check the takeoff numbers too.</strong> Lower pressure or higher temperature can raise [[density altitude]]. In a normally aspirated airplane, expect less power and thrust. In calm air you need more ground speed for the same indicated liftoff speed. Recheck runway and climb margins. <span class="src">PHAK 11</span></p>
 <h3>Which chart are you reading?</h3>
 <p>On a general surface analysis, the upper right of a land station plot shows sea-level pressure. Restore a leading 9 or 10 and put the decimal before the last digit. Choose the value that fits the surrounding pressures. Near 1,010 mb, <strong>110</strong> means 1,011.0 mb. Near 997 mb, 972 means 997.2 mb.</p>
-<p>On the WPC aviation surface analysis shown here, <strong>110</strong> in that spot gives a ceiling of 11,000 ft AGL. Visibility in statute miles goes below the circle. The shaded part of the circle shows sky cover on both charts. Check the product legend before using a number. <span class="src">AWH 25</span></p>
+<p>On the Weather Prediction Center (WPC) aviation surface analysis, <strong>110</strong> at upper right gives a ceiling of 11,000 ft AGL. Visibility in statute miles goes below the circle. The shaded part of the circle shows sky cover on both charts. Check the product legend before using a number. <span class="src">AWH 25</span></p>
 <p><strong>Pressure tendency</strong> describes change over time at one station. On the general land plot, −24 and a downward slant mean a steady fall of 2.4 mb in three hours. Falling pressure may signal an approaching low. <strong>Isobar spacing</strong> shows change over distance at one time. Check the chart and the local trend together. <span class="src">PHAK 12 · AWH 25</span></p>`,
-      kdr: { k: "A station’s wind shaft points toward the source of the wind. A balloon drifts the other way.", d: "At 18Z, read the shaft and count the barbs. Which way and how fast would a balloon drift?", r: "Check the legend. The upper right shows sea-level pressure on the general plot and ceiling on the aviation plot.", codes: ["PA.I.C.K3b"] } },
+      kdr: { k: "A station’s wind shaft points toward the source of the wind. A balloon drifts the other way.", d: "At 18Z the wind shaft points toward 330° true with two full barbs and one half barb. Which way and how fast would a balloon drift?", r: "Check the legend. The upper right shows sea-level pressure on the general plot and ceiling on the aviation plot.", codes: ["PA.I.C.K3b"] } },
     { id: "stab", label: "Lapse rates and stability · PHAK 12", title: "Will a lifted parcel keep rising?",
       body: `<p>At one airport the air is smooth but hazy. At another, puffy clouds build over the fields and you feel bumps. What makes air rise easily in one place and resist it in another?</p>
-<p><strong>Lift a pocket of air.</strong> Both it and its surroundings start at 20 °C. At 3,000 ft, compare the two temperatures at the same height. In this model a warmer parcel is less dense and tends to keep rising. A cooler parcel tends to sink back. That resistance to vertical motion is [[atmospheric stability]]. <span class="src">AWH 13</span></p>`,
+<p><strong>Lift a pocket of air.</strong> Both it and its surroundings start at 20 °C. Over a 3,000 ft rise, the surrounding air cools 2 °C per 1,000 ft to 14 °C. An unsaturated parcel cooling 3 °C per 1,000 ft reaches 11 °C. In this model a warmer parcel is less dense and tends to keep rising. A cooler parcel tends to sink back. That resistance to vertical motion is [[atmospheric stability]]. <span class="src">AWH 13</span></p>`,
       viz: { type: "parcel" },
       body2: `<h3>Why the lines separate</h3>
 <p>The solid blue line shows the surrounding air. In a standard atmosphere it starts at 15 °C at sea level and drops about 2 °C per 1,000 ft in the lower atmosphere. Four thousand feet up, that’s about 7 °C. The actual [[lapse rate]] on a given day can be quite different.</p>
 <p>The dashed gold line follows the lifted air. Lower pressure lets it expand. This [[adiabatic cooling]] is about 3 °C per 1,000 ft while the parcel is unsaturated. Descending air compresses and warms by [[adiabatic heating]].</p>
-<p><strong>Change only the moisture.</strong> When the parcel is saturated, [[condensation]] releases heat. It cools more slowly as it rises. The diagram uses 1.5 °C per 1,000 ft for this warm parcel. The actual rate varies. If the saturated parcel rises on its own after release while the unsaturated one sinks back, the layer is <strong>conditionally unstable</strong>. <span class="src">AWH 12, 13</span></p>
+<p><strong>Change only the moisture.</strong> When the parcel is saturated, [[condensation]] releases heat. It cools more slowly as it rises. For a saturated parcel starting at 20 °C, assume 1.5 °C of cooling per 1,000 ft. After a 3,000 ft rise the parcel is at 15.5 °C, warmer than the surrounding 14 °C air. The actual rate varies. If the saturated parcel rises on its own after release while the unsaturated one sinks back, the layer is <strong>conditionally unstable</strong>. <span class="src">AWH 12, 13</span></p>
 <h3>What would you see outside?</h3>
 <p>Stable air often means a smoother ride. If temperature increases with height, you have an [[inversion]]. That stable layer can trap haze, smoke or fog near the ground. With enough moisture, stable air forced upward may form sheets of stratus.</p>
 <p>Heating from below can make air unstable. Look for building cumulus, showers and bumps. Check observations and pilot reports for conditions between the clouds too. <span class="src">PHAK 12</span></p>`,
@@ -49,12 +49,12 @@ export default {
 <p>In <strong>ice fog</strong>, tiny ice crystals hang in extremely cold air. In <strong>freezing fog</strong> (<code>FZFG</code>), supercooled liquid droplets can freeze on contact with the airplane. <span class="src">AWH 18, 24</span></p>`,
       viz: [{ type: "fogtypes" }, { type: "fog-sight" }],
       body2: `<p><strong>The strip looks clear from overhead.</strong> You can pick out the numbers through a thin layer of fog. Would you see them from farther away?</p>
-<p>Try the same 80 ft layer from a shallow angle. Light from the runway travels through more fog to reach your eye. Droplets scatter the light and wash out the markings. The angle in the picture is where you’re looking, independent of your flight path. Check the latest surface report and trend. Keep a clear route out and divert early if necessary. <span class="src">AWH 18 · Fig 24-3</span></p>
+<p>Compare looking straight down through 80 ft of fog with looking toward the runway just 3° below the horizon. Light from the runway travels through more fog to reach your eye. Droplets scatter the light and wash out the markings. The angle in the picture is where you’re looking, independent of your flight path. Check the latest surface report and trend. Keep a clear route out and divert early if necessary. <span class="src">AWH 18 · AWH Fig 24-3</span></p>
 <h3>What if the field is clear but the wing isn’t?</h3>
 <p>On a clear night the wing itself can cool below the reported air temperature. Water vapor may deposit directly as [[frost]] on the cold skin. Even a thin rough coating disrupts airflow, reduces lift and increases drag. Inspect the whole surface and remove all frost before flight. <span class="src">PHAK 12</span></p>`,
       kdr: { k: "Fog can form when cooling or added moisture brings air near the ground to saturation.", d: "Trace the 90° and 3° views through the same fog. Why might runway markings vanish on final?", r: "Even in above-freezing air, a wing can get cold enough for frost. Check the whole surface.", codes: ["PA.I.C.K3j", "PA.I.C.K3k"] } },
     { id: "cloud", label: "Clouds and ceilings · PHAK 12", title: "Cloud cover, cloud types and ceilings",
-      body: `<p>At 1,800 ft the cloud base hasn’t moved. At first there’s no ceiling, then a ceiling appears at 1,800 ft. <strong>How much sky is covered?</strong></p>
+      body: `<p>A single layer at 1,800 ft above the station changes from four eighths of the sky (<code>SCT018</code>) to five eighths (<code>BKN018</code>). The report goes from no ceiling to a ceiling at 1,800 ft. <strong>How much sky is covered?</strong></p>
 <p>Observers describe [[cloud cover]] in eighths, or oktas. From the field, imagine dividing the sky into eight equal parts.</p>
 <ul><li><code>FEW</code> covers a trace through 2/8 of the sky.</li><li><code>SCT</code> means scattered, 3/8 or 4/8.</li><li><code>BKN</code> means broken, 5/8 through 7/8.</li><li><code>OVC</code> means overcast, 8/8.</li></ul>
 <p>The first broken or overcast layer sets the <strong>[[ceiling]]</strong>. If fog hides the sky, reported [[vertical visibility]] gives an indefinite ceiling. <code>VV003</code> means 300 ft upward into the obscuration. Its top is unknown. <span class="src">AWH 24</span></p>`,
@@ -68,7 +68,7 @@ export default {
 <li><strong>Middle levels.</strong> Altostratus spreads like a sheet. Altocumulus appears in patches or rolls. Small turrets called <em>castellanus</em> hint at instability aloft. Smooth lenses called <em>lenticularis</em> can mark mountain waves. Cold clouds here can contain supercooled water.</li>
 <li><strong>High levels.</strong> Look for wispy cirrus, a thin veil of cirrostratus or tiny ripples of cirrocumulus. High clouds often contain ice crystals. Watch the trend as a veil spreads and thickens.</li></ul>
 <p>The shape gives clues. Check actual heights, movement, precipitation and pilot reports before choosing a route. <span class="src">PHAK 12 · AWH 12, 16, App A</span></p>`,
-      kdr: { k: "The lowest broken or overcast layer sets the ceiling. When the sky is completely obscured, use reported vertical visibility.", d: "Increase lower cloud cover from four eighths to five. What happens to the ceiling if both bases stay put?", r: "Scattered clouds below a high ceiling can hide a pass. Allow the required clearance from those clouds too.", codes: ["PA.I.C.K3f", "PA.I.C.K3d"] } },
+      kdr: { k: "The lowest broken or overcast layer sets the ceiling. When the sky is completely obscured, use reported vertical visibility.", d: "Under a 6,000 ft overcast, clouds at 2,000 ft grow from four eighths of the sky to five. What happens to the ceiling?", r: "Scattered clouds below a high ceiling can hide a pass. Allow the required clearance from those clouds too.", codes: ["PA.I.C.K3f", "PA.I.C.K3d"] } },
     { id: "front", label: "Air masses and fronts · PHAK 12", title: "Fronts and the weather at your airport",
       body: `<p><strong>Which air mass is taking over?</strong> The transition between air masses is a [[front]]. At a cold front the colder air advances. At a warm front warmer air replaces cooler air. In both cases, follow the <strong>warmer air</strong> to see what’s rising.</p>
 <ul><li><strong>Cold front.</strong> Dense air wedges underneath. A [[fast-moving cold front]] can lift moist, unstable air rapidly enough to build a narrow band of showers or thunderstorms. A squall line can form well ahead. Stay clear of the whole line. Watch successive reports as the front passes. Temperature and dew point often drop, winds shift and falling pressure turns to a rise. Gusts can persist even after the sky clears. <span class="src">AWH 11 · PHAK 12</span></li>
@@ -78,9 +78,11 @@ export default {
 <ul><li>Blue triangles point where a <strong>cold front</strong> is moving. Red semicircles face the advance of a <strong>warm front</strong>.</li>
 <li>Red semicircles and blue triangles on <strong>opposite sides</strong> mark a <strong>[[stationary front]]</strong>. Neither air mass gains much ground. Clouds and rain can linger for days even with wind along the boundary.</li>
 <li>Purple triangles and semicircles on the <strong>same side</strong> mark an <strong>[[occluded front]]</strong>. A cold front has caught up with a warm front and lifted the warm air off the surface. Layers and embedded storms can occur on either side. <span class="src">PHAK 12 · AWH 11, 25</span></li></ul>
-<p>In the practice chart, compare reports three hours apart. <strong>15Z</strong> means 1500 UTC. <strong>30016G26KT</strong> means the wind is from 300° true at 16 kt gusting to 26 kt. A wind shift also changes your drift correction en route. Check pressure along the trip. Flying toward lower pressure with the old higher altimeter setting puts you lower than indicated. <span class="src">PHAK 8, 12</span></p>`,
+<p>In the cold front example, the field reports 23 °C and wind from 190° true at 12 kt at <strong>15Z</strong> (1500 UTC). By 18Z the front has crossed the field. It’s 14 °C and <strong>30016G26KT</strong> means wind from 300° true at 16 kt gusting to 26 kt.</p>
+<p>In the warm front example the front stays west of the field from 15Z to 18Z. Even so, the ceiling falls from 2,500 to 600 ft above the field and visibility drops from 6 to 2 SM.</p>
+<p>A wind shift also changes your drift correction en route. Check pressure along the trip. Flying toward lower pressure with the old higher altimeter setting puts you lower than indicated. <span class="src">PHAK 8, 12</span></p>`,
       viz: [{ type: "front" }, { type: "front-chart" }],
-      kdr: { k: "Ahead of a warm front, rising air can lower ceilings long before the surface boundary reaches the airport.", d: "Compare the 15Z and 18Z warm front charts. How far did the ceiling fall while the front stayed west?", r: "Even after the rain stops, a wind shift and gusts can leave you with too much crosswind.", codes: ["PA.I.C.K3e"] } },
+      kdr: { k: "Ahead of a warm front, rising air can lower ceilings long before the surface boundary reaches the airport.", d: "The warm front stays west of the field. The report changes from OVC025 at 15Z to OVC006 at 18Z. How far did the ceiling fall?", r: "Even after the rain stops, a wind shift and gusts can leave you with too much crosswind.", codes: ["PA.I.C.K3e"] } },
     { id: "ts", label: "Thunderstorms and icing · PHAK 12", title: "Thunderstorms and icing",
       body: `<p><strong>Watch the air inside one cell.</strong> Lift starts moist air rising. Instability lets it keep going. An updraft builds a towering cloud in the cumulus stage.</p>
 <p>Falling precipitation drags air down. Evaporation cools the air, strengthening the descent. Now rising and sinking air meet in the <strong>mature stage</strong>, usually the most violent. Downdrafts eventually cut off the supply of warm, moist air. Even a dissipating cell can send a [[gust front]] across the airport. That leading edge of outflow can shift the runway wind suddenly, before a drop of rain falls. <span class="src">PHAK 12 · AWH 22</span></p>
@@ -110,7 +112,7 @@ export const reasoning = {
   },
   "ts/2": {
     initial: {mode:"clear"},
-    question: "Why can a glossy film be as urgent as a rough white ridge?",
+    question: "Why can a glossy film of ice on the wing be as urgent as a rough white ridge of ice?",
     why: "Water that stays liquid after impact can spread before it freezes. Clear ice can be difficult to see and can change the wing’s shape far back from the leading edge.",
     change: "The cloud base is above the route, but freezing drizzle falls below it. Does flying beneath the cloud solve the problem?",
     answer: "No. Supercooled drops can reach the airplane in the precipitation. Avoid that route. If ice starts to form, leave the icing conditions promptly and follow the airplane’s icing checklist.",
@@ -144,7 +146,7 @@ export const reasoning = {
   "front/2": {
     initial: {boundary:"warm"},
     question: "At 15Z your field is east of a warm front. Can low ceilings arrive before the surface front crosses the airport?",
-    why: "Yes. The warm air can rise over colder air well ahead of the line. Watch the ceiling fall between 15Z and 18Z while the warm front stays west of the airport.",
+    why: "Yes. The warm air can rise over colder air well ahead of the line. In the practice reports the ceiling falls from 2,500 ft at 15Z to 600 ft at 18Z while the front stays west of the field.",
     change: "Now the analysis shows alternating triangles and semicircles. Does that always mean slow movement?",
     answer: "Check their sides. Opposite sides with alternating blue and red mean a stationary front. Purple shapes on the same side mark an occlusion, which may be moving.",
     find: "stationary front,occluded front,map symbols,surface analysis,front moving through airport",
@@ -195,7 +197,7 @@ export const reasoning = {
     initial: {mode:"tcu"},
     question: "What would make you change your route even if the ceiling report stayed the same?",
     why: "A growing tower can signal strong lift and turbulence. A low layer sliding over a pass can hide terrain. Both can happen beyond the airport sensor’s view. Compare what you see with current reports and trends.",
-    change: "The cloud over the ridge appears motionless. Is the air still?",
+    change: "A smooth, lens-shaped cloud over a ridge appears motionless. Is the air still?",
     answer: "A smooth lens can stay in one place while air moves rapidly through a standing wave. Expect the possibility of turbulence and strong sink. Check ridge winds and pilot reports and leave room to turn away.",
     find: "cloud families,cloud types,lenticularis,mountain wave cloud,cumulus,TCU,castellanus,fractus,stratus,cirrus",
     source: "AWH 16, Appendix A · PHAK 12",
@@ -203,7 +205,7 @@ export const reasoning = {
   "cloud/3": {
     question: "A layer at 2,000 ft changes from scattered to broken below a 6,000 ft overcast. How far did the reported ceiling move?",
     why: "It dropped 4,000 ft. The bases stayed put. The lower layer now meets the coverage requirement, so the upper overcast no longer sets the ceiling.",
-    change: "The field is at 1,200 ft MSL. The lower layer thins to three eighths again. Does a 7,200 ft MSL ceiling leave the whole space below clear?",
+    change: "A field at 1,200 ft MSL reports SCT020 OVC060. Does its 7,200 ft MSL ceiling leave the whole space below clear?",
     answer: "No. Scattered clouds remain around 3,200 ft MSL at the field. Look along the route and allow the required separation from every cloud.",
     find: "ceiling AGL MSL,sky cover summation,scattered broken,overcast,field elevation",
     source: "AWH 24 · 14 CFR 91.155",
@@ -211,7 +213,7 @@ export const reasoning = {
   "stab": {
     question: "How can the same layer resist one rising parcel and encourage another?",
     why: "At the same height, compare each parcel’s temperature with the surrounding air. Condensation releases heat. A saturated parcel may remain warm enough to rise where an unsaturated parcel would cool faster than the environment and sink back.",
-    change: "Set the surrounding air to warm by 1 °C per 1,000 ft. Both start at 20 °C. Can the saturated parcel in this model keep rising on its own after 3,000 ft?",
+    change: "A saturated parcel and its surroundings start at 20 °C. For every 1,000 ft of rise the parcel cools 1.5 °C while the air around it warms 1 °C. Will the parcel tend to keep rising on its own after 3,000 ft?",
     answer: "No. It cools 4.5 °C to 15.5 °C. The air around it warms 3 °C to 23 °C. The parcel is 7.5 °C colder and tends to sink. That inversion resists mixing and can trap smoke.",
     find: "environmental lapse rate,dry adiabatic lapse rate,saturated parcel,conditional instability,inversion,latent heat,unstable air",
     source: "AWH 12, 13 · PHAK 12",
@@ -236,7 +238,7 @@ export const reasoning = {
   "press": {
     question: "What would you miss by looking at just the upper right of a station plot?",
     why: "The chart key tells you whether that space holds pressure or ceiling. On the aviation plot, pair the ceiling with visibility below the circle. A flight under a cloud layer can still run into poor visibility.",
-    change: "At 18Z the general plot reads 086 and the aviation plot shows 18 with 3 below the circle. What changed since 15Z?",
+    change: "At 15Z the station reports 1,011.0 mb, a ceiling of 11,000 ft AGL and 10 SM visibility. At 18Z the general plot reads 086 at upper right. The WPC aviation plot shows 18 at upper right and 3 below the circle. What changed?",
     answer: "Sea-level pressure fell to 1,008.6 mb. The ceiling fell from 11,000 to 1,800 ft AGL and visibility dropped from 10 to 3 SM. Check current reports, trends, terrain and an escape route before proceeding.",
     find: "station model,station plot,decode surface analysis,WPC,ceiling symbol,sky cover,pressure code,SLP,pressure tendency",
     source: "AWH 25",
@@ -260,7 +262,7 @@ export const reasoning = {
   "press/2": {
     question: "Why does a shaft pointing east on a station plot mean a westbound airplane could get a tailwind?",
     why: "The shaft points into the wind. Air comes from the east, moves toward the west and can help a westbound flight. Check the wind at the altitude you’ll fly.",
-    change: "Reverse course. The shaft still points east with one pennant, a full barb and a half barb. What component would you have heading due east in that air?",
+    change: "A station’s wind shaft points east with one pennant, a full barb and a half barb. What wind component would you have heading due east in that air?",
     answer: "About 65 kt of headwind. Add 50, 10 and 5 kt. Reversing your course changes how that wind affects the flight.",
     find: "wind barb,wind staff,station model,wind direction,pressure tendency,isobars,read flags",
     source: "AWH 25 · PHAK 12",

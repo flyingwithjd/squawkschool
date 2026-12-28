@@ -470,8 +470,8 @@ export default {
     "Both magnetos are inoperative": "Running on BOTH tells you at least one system was producing sparks. Losing the engine on L narrows it down. The left side can’t keep it running alone. Resolve the fault before flight."
   },
   "gl2c-53": {
-    "Upper right and lower left": "Those plugs belong to the left magneto, the one grounded on R. Trace the other harness on this engine. It goes to the lower right and upper left plugs.",
-    "Both upper sets of plugs": "The upper left plugs do keep firing on R. Follow the wires across to the right bank and you’ll find the leads from that same magneto on the lower plugs.",
+    "Upper right and lower left": "On the 172SPHAUS-04 installation those plugs belong to the left magneto, the one grounded on R. The right magneto fires the lower right and upper left plugs.",
+    "Both upper sets of plugs": "In this 172S, R fires the upper left plugs and the lower right plugs. Each magneto serves one plug in every cylinder.",
     "Both lower sets of plugs": "Start with the lower right plugs. Their magneto also fires one plug in each left cylinder. On that bank, the wires from the right magneto go to the upper plugs."
   },
   "gl2c-54": {

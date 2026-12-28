@@ -3,7 +3,7 @@ const Q = (id, t, q, c, why, src) => ({ id, t, q, c, a: 0, why, src });
 export default {
   id: "gl10", code: "GL10", stage: 2, kind: "ground", title: "Airspace", short: "Trace a route under an airspace shelf and check the entry rules.",
   intro: "You can fly level and still enter a different class of airspace. Trace the route at your planned altitude. Where do you need to call, get a clearance or leave more room for clouds?",
-  refs: ["PHAK (FAA-H-8083-25C) Ch 15", "AIM Ch 3", "14 CFR 91.117, 91.126–91.135, 91.155–91.159, 91.215, 91.225", "14 CFR 61.89, 61.95", "FAA Chart Users' Guide", "ACS PA.I.E"],
+  refs: ["PHAK (FAA-H-8083-25C) Ch 15", "AIM Ch 3", "14 CFR 91.117, 91.126, 91.127, 91.129, 91.130, 91.131, 91.133, 91.135, 91.155, 91.157, 91.159, 91.215, 91.225", "14 CFR 61.89, 61.95", "FAA Chart Users' Guide", "ACS PA.I.E"],
   topics: { "gl10.over": "Airspace structure", "gl10.class": "Classes A, B, C and D", "gl10.eg": "Class E and Class G", "gl10.wx": "VFR weather minimums and special VFR", "gl10.sua": "Special use airspace", "gl10.other": "Other airspace areas", "gl10.rules": "Operating rules and equipment" },
   questions: [
     Q("gl10-01", "gl10.over", "Which U.S. airspace classes are controlled?", ["A, B, C, D and E", "A, B, C and D only", "B, C and D only", "All U.S. classes including G"], "G is the only uncontrolled U.S. class. In E you may be in controlled airspace even when your basic VFR crossing requires no ATC clearance.", "AIM 3-2-1"),

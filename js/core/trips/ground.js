@@ -47,12 +47,12 @@ export function lights(seed,paths={}) {
         no("Roll past the solid lines to see down the runway","The hold position protects the runway. Keep the whole airplane behind it.")
       ],[red,conflict,stopped],north,"ap5/rwy","2-1-6","taxi"),
     step("radio","verify","Make the conflict clear",
-      "Ground can’t necessarily see the runway entrance lights. You are stopped on Bravo.",
+      "Ground cleared you to cross Runway 9 at Bravo, but the red entrance lights are on. You’ve stopped short. Ground may not see those lights.",
       "Which call reports the conflict and requests clarification?",[
         yes(`Ground, ${call}, holding short of Runway 9 at Bravo, red entrance lights. Verify crossing clearance.`,"You gave your location, reported the lights and asked for clarification. Stay put while Ground resolves the conflict."),
         no(`Ground, ${call}, holding short of Runway 9 at Bravo, flashing amber lights. Verify crossing clearance.`,"You have identified the wrong light system. The steady red entrance lights are what conflict with the clearance."),
         no(`Ground, ${call}, holding short of Runway 9 at Bravo. Confirm taxi via Delta to Runway 18.`,"That confirms the taxi route but omits the red lights. Ground needs to know why you stopped on a crossing clearance.")
-      ],[red,stopped],north,"gl4/incursion","2-1-6","taxi"),
+      ],[red,conflict,stopped],north,"gl4/incursion","2-1-6","taxi"),
     step("release","decide","The lights go dark",
       "Ground cancels the crossing and instructs you to hold short. You read it back. An airplane passes on the runway.",
       "What lets you proceed?",[
@@ -131,7 +131,7 @@ export function records(seed,paths={}) {
         no("The 100-hour rule gives 10 extra hours for the trip","This personal flight is outside the 100-hour rule. Even where it applies, the limited 10-hour allowance is for reaching a place of inspection. It cannot extend this AD.")
       ],[ad,sheet1],position,"gl11/ad","39.7","directive"),
     step("swap","decide","Keep the airplane or change it?",
-      "You need the whole trip. The club has two ways to resolve the inspection conflict before your flight.",
+      `You need ${time.toFixed(1)} hours in service for the trip. The club can inspect ${first} before departure or offer another airplane.`,
       "Which plan covers the entire flight?",[
         yes("Wait for the inspection and verify approval for return to service","You wait on the ground until the work and entry are complete. Review the status and restart the preflight.","shop"),
         yes("Request the other trainer and verify its own records","You change aircraft. Its maintenance status, load and installed equipment need their own check.","spare"),
@@ -190,7 +190,7 @@ export function modes(seed,paths={}) {
       "Which mode is steering, and what could change?",[
         yes("Heading mode is active. GPS is armed.","Green HDG holds the selected heading. White GPS means it can capture if the engagement criteria are met. Armed mode can still surprise you during a vector."),
         no("GPS is active. Heading mode is armed.","A displayed course does not tell you what is steering."),
-        no("Heading mode is active. GPS is off.","The white GPS annunciation means something could change at intercept. Check the color key.")
+        no("Heading mode is active. GPS is off.","White GPS means the mode is armed. It can capture at the intercept. Green HDG shows which mode is steering now.")
       ],[box,atc],now,"gl16/auto",2,"modes"),
     step("vector","notice","Approaching the intercept",
       "The route intercept is coming up. You’re still flying the assigned heading. You have no instruction to resume your route yet.",
@@ -210,7 +210,7 @@ export function modes(seed,paths={}) {
       calc(separation/2,"min",`120 kt is 2 NM per minute. ${separation} ÷ 2 = ${separation/2} minutes. Turn promptly. A few minutes of programming could use up that buffer.`),
       [map,settings],{...at("gate",start+1,"Released"),heading:hdg},"gl16/sa",16,"avoid"),
     step("control","decide","A message on the tablet",
-      "Your passenger points out a message on the tablet. The verified route turns away from the boundary. There’s no equipment fault and you know the controls.",
+      "The autopilot is holding the assigned heading in HDG. You’ve canceled GPS capture. Approach now says to resume your route away from the boundary. A passenger points to a message on the tablet. You know the controls and the equipment works normally.",
       "How will you handle the turn and the message?",[
         yes("Disconnect, verify and fly the desired heading by hand","You verify the disconnect, hold altitude, trim and make a controlled turn while keeping your eyes outside.","manual"),
         yes("Select the new heading in HDG and monitor the turn","You’re proficient with this heading mode. You set the new heading, confirm the active modes and verify the airplane actually turns.","heading"),

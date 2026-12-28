@@ -38,7 +38,7 @@ function walkaround(index, pick) {
       ]},
       question:"The driver needed directions and you’ve lost your place. No servicing took place. What gives you a reliable restart point?",
       explanation:"Start the interrupted section again from a known point. A glance at the wing can’t tell you whether you checked the hinges, drains or fuel cap. You repeat the right wing checks and complete the remaining inspection.",
-      lesson:"Visual preflight inspection", lessonId:"gl1/walk", source:["FAA · Checklist interruptions", files+"2022-11/AC%20120-71B%2C%20SOPs%20and%20Pilot%20Monitoring%20Duties%20for.pdf#page=22"],
+      lesson:"Visual preflight inspection", lessonId:"gl1/walk", source:["FAA · Checklist interruptions", faa+"documentLibrary/media/Advisory_Circular/AC_120-71B.pdf#page=20"],
       practice:"Walk through the inspection", viz:flow("walk")
     }, ["Restart the right wing section with the checklist", "Resume at the nearest item to where you’re standing", "Finish the walk and recall any skipped items in the cabin"]],
 
@@ -82,7 +82,7 @@ function walkaround(index, pick) {
       ]},
       question:"The tanks hold enough clean fuel. What risk does the blocked vent introduce as the engine uses it?",
       explanation:"Air needs to replace fuel leaving the tank. If venting fails, falling tank pressure can restrict fuel flow and starve the engine. Maintenance restores and checks the vent system. You repeat the preflight before starting.",
-      lesson:"Fuel system", lessonId:"gl2/fuel", source:ground("Tank vents", 9),
+      lesson:"Fuel system", lessonId:"gl2/fuel", source:ground("Tank vents", 10),
       practice:"Review the wing inspection", viz:flow("walk")
     }, ["Reduced tank pressure can interrupt fuel flow", "Only the fuel quantity indication is affected", "The vent matters only when filling the tanks"]]
   ][index];
@@ -142,7 +142,7 @@ function runup(index, plan, pick) {
       ]},
       question:"You’re still at run-up power. What do you do with this trend while you wait?",
       explanation:"Cylinder temperatures can rise before oil temperature shows trouble. Reduce power, follow the handbook and shut down if needed. You park and shut down for the delay. After cooling and fresh checks, temperatures are normal and stable.",
-      lesson:"Oil and cooling", lessonId:"gl2/oilcool", source:ground("Ground engine cooling", 22),
+      lesson:"Oil and cooling", lessonId:"gl2/oilcool", source:ground("Ground engine cooling", 21),
       practice:"Read the engine instruments", viz:{type:"enginegauges"}
     }, ["Reduce power and manage cooling before reaching a limit", "Hold run-up power until the oil temperature rises too", "Add power for more propeller airflow throughout the wait"]],
 
@@ -164,7 +164,7 @@ function runup(index, plan, pick) {
       ]},
       question:"The before-takeoff checklist was interrupted by a radio call. What has to happen before you enter the runway?",
       explanation:"The test changed the actual setting after you first checked it. You reset and verify the takeoff trim, then repeat the interrupted checks. Traffic behind can wait while you confirm the airplane is ready.",
-      lesson:"Elevator trim", lessonId:"gl2/secondary", source:ground("Before-takeoff checks", 22),
+      lesson:"Elevator trim", lessonId:"gl2/secondary", source:ground("Before-takeoff checks", 21),
       practice:"Review the before-takeoff checks", viz:flow("runup")
     }, ["Reset and verify takeoff trim, then finish the checks", "Accept the original check since the trim test passed", "Leave the extra nose-up trim for an earlier rotation"]],
 

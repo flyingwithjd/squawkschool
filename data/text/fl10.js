@@ -11,7 +11,8 @@ export default {
 <p>Call out the warning cues. In this planned full-stall demonstration, recover promptly when the stall occurs. <strong>Reducing angle of attack</strong> below critical allows the airflow to reattach. Control yaw and follow your airplane’s recovery procedure. Configure as recommended, accelerate to V<sub>X</sub> or V<sub>Y</sub> and return to the assigned flight conditions. <span class="src">ACS PA.VII.B · AFH 5</span></p>`,
       kdr: { k: "An unexpected stall warning on approach calls for an immediate reduction in angle of attack.", d: "Imagine the horn stays silent. Name two other signs the wing may be nearing a stall.", r: "Waiting for the nose to drop can waste what little height you have left on final.", codes: ["PA.VII.B.K1", "PA.VII.B.K4", "PA.VII.B.S2", "PA.VII.B.S6", "PA.VII.B.S7", "PA.VII.B.S9", "PA.VII.B.R2", "PA.VII.B.R3", "PA.VII.B.R4", "PA.VII.B.R1", "PA.VII.B.K3", "PA.VII.B.R6"] } },
     { id: "poweron", label: "Power-on stalls · AFH 5 · ACS PA.VII.C", title: "Power-on stalls",
-      body: `<p>A <strong>power-on stall</strong> models the risk during departure or a go-around. The engine can be at full power while the wing reaches its critical angle of attack. Compare the two paths in the drawing. The wing points the same way in both. How does the angle of attack change as the airplane starts to sink?</p>
+      body: `<p>A <strong>power-on stall</strong> models the risk during departure or a go-around. The engine can be at full power while the wing reaches its critical angle of attack. Picture a line from the wing’s leading edge to its trailing edge. That’s the chord. In a side view, compare its angle above the horizon with the direction the airplane travels through the air.</p>
+<p>Hold the chord 12° above horizontal. At first the airplane climbs at 8° above horizontal. Then it sinks at 4° below horizontal. Subtract the flight path angle from the chord angle, counting a descent as negative. How does the angle of attack change?</p>
 <p>In many trainers, high power and low speed tend to swing the nose left. Look over the nose and use enough rudder to stay coordinated. If the airplane yaws close to the stall, one wing can stall more deeply and drop. <span class="src">PHAK 5 · AFH 5</span></p>`,
       viz: { type: "worked", opts: { example: "fl10/poweron" } },
       body2: `<p><strong>For the test</strong>, clear the area and allow room to finish at least 1,500 ft AGL in a single-engine airplane. The evaluator assigns the takeoff, departure or cruise configuration and a setting of at least <strong>65 percent power</strong>. Moving the throttle 65% of its travel doesn’t establish that power. Use engine indications and the applicable power data for the airplane and conditions.</p>
@@ -31,7 +32,7 @@ export default {
       body: `<p>A <strong>spin</strong> needs a stall and yaw. One wing stalls more deeply than the other. The difference in lift and drag can keep the airplane rolling and yawing on its own as it descends. That motion is <strong>autorotation</strong>.</p>
 <p><strong>What comes before a developed spin?</strong> Look for yaw with stall cues. In the incipient phase, rotation and descent are still changing. In a developed spin, the motion settles into a repeating pattern and indicated airspeed is usually low and steady. Compare the spiral dive, where the wings are flying and airspeed rises rapidly. Start the appropriate recovery immediately. <span class="src">AFH 5</span></p>`,
       viz: { type: "spin" },
-      body2: `<p><strong>What does PARE leave out?</strong> The letters name controls. The airplane’s handbook gives the order, timing and follow-through. In the <strong>172S NAV III</strong> example, for an inadvertent spin, use the following sequence. <span class="src">POH 3, 4</span></p>
+      body2: `<p><strong>What does PARE leave out?</strong> The letters stand for power, ailerons, rudder and elevator. The airplane’s handbook gives the order, timing and follow-through. In the <strong>172S NAV III</strong> example, for an inadvertent spin, use the following sequence. <span class="src">POH 3, 4</span></p>
 <ol><li>Bring <strong>power</strong> to idle and neutralize <strong>ailerons</strong>.</li>
 <li>Apply and hold full <strong>rudder</strong> against the rotation.</li>
 <li>Just after the rudder reaches its stop, move the wheel briskly forward far enough to break the stall with <strong>elevator</strong>. Hold these inputs until rotation stops.</li>
@@ -56,7 +57,7 @@ export const reasoning = {
   "poweroff": {
     question: "Does the test instruction to recover after a full stall apply on an actual approach?",
     why: "On approach, respond to an unexpected warning immediately. A planned full stall is a supervised exercise at altitude, with the area cleared and recovery briefed.",
-    change: "On the practice flight the terrain rises from 700 to 1,200 ft MSL. Where is the single-engine completion floor above the higher ground?",
+    change: "During single-engine stall practice the terrain rises from 700 to 1,200 ft MSL. To finish at least 1,500 ft above the higher ground, what minimum altitude must you allow in feet MSL?",
     answer: "At 2,700 ft MSL. Start with extra room to finish the entire task at least 1,500 ft above the terrain. Allow for altitude loss during recovery.",
     find: "stall horn,buffet,power off stall,stall warning,stretch glide,stall height",
     source: "ACS PA.VII.B · AFH 5",
@@ -65,7 +66,7 @@ export const reasoning = {
     initial: 1,
     question: "Why can the wing stall in a go-around with full power and the nose only slightly high?",
     why: "Angle of attack depends on the angle between the wing chord and the relative wind. A sinking flight path can make that angle large even with a modest nose-up attitude. Raising the nose while still sinking can drive the wing past its critical angle of attack.",
-    change: "As the path starts to climb, the chord stays at the same angle to the horizon. What changes?",
+    change: "During a go-around the wing chord stays 12° above the horizon. As the flight path changes from a descent to an 8° climb, what happens to angle of attack?",
     answer: "The angle of attack decreases as the upward path gets closer to the chord line. Check the actual flight path and coordination. A power setting by itself cannot guarantee a climb.",
     find: "departure stall,power on stall,pitch versus flight path angle,takeoff trim",
     source: "PHAK 5 · AFH 5",
@@ -81,7 +82,7 @@ export const reasoning = {
   "spin": {
     question: "Why can a stalled airplane keep turning on its own?",
     why: "With yaw, one wing can be more deeply stalled. The combination of unequal lift and drag can sustain roll and yaw. That self-sustaining rotation is called autorotation.",
-    change: "In the 172S example the rudder reaches its stop. Should the pilot wait for rotation to stop before moving the wheel forward?",
+    change: "In a Nav III 172S spin, power is idle, ailerons are neutral and opposite rudder has reached its stop. Should the pilot wait for rotation to stop before moving the wheel forward?",
     answer: "No. Move the wheel briskly forward enough to break the stall just after full opposite rudder. Hold the prescribed inputs until rotation stops. Then center rudder and recover smoothly from the dive.",
     find: "spin awareness,PARE,opposite rudder,rotation,developed spin,incipient spin",
     source: "AFH 5 · C172S NAV III POH 3, 4",

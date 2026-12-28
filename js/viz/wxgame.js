@@ -129,7 +129,7 @@ function cloudExample(broken){
   return {
     heading:"METAR KXQA 141853Z", active:0,
     lines:[{start:"",groups:["20006KT","10SM",broken?"BKN008":"SCT008"],rest:["18/15","A2992"]}],
-    question:broken?"Only SCT changed to BKN. Which category now?":"What’s the flight category?",
+    question:broken?"With 10SM visibility and BKN008 instead of SCT008, what’s the flight category?":"With 10SM visibility and SCT008 as the only clouds, what’s the flight category?",
     cloud:broken?"broken":"scattered"
   };
 }
