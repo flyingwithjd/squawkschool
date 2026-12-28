@@ -161,7 +161,8 @@ try {
  const departing="squawkfield traffic Skyhawk 76 Yankee taking Runway 114 departure to the southeast Scofield";
  await say(departing);
  assert.equal(await p.innerText(".fs-heard p"),departing);
- assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
+ assert.match(await p.innerText(".fs-fb"),/Excellent · 100%/);
+ assert.match(await p.innerText(".fs-fb"),/full callsign/i);
  const departChecks=await p.evaluate(()=>window.__rd.state.attempts.at(-1).checks);
  assert.ok(departChecks.every(c=>c.ok));
  assert.ok(departChecks.some(c=>/southeast/i.test(c.label)));
@@ -173,11 +174,12 @@ try {
  await openCall("radio-spacing&lab=34");
  await p.waitForSelector("#fs-ptt-btn");
  await say("squawkfield traffic Skyhawk 76 Yankee extending right down when Runway 34 to follow squawk field");
- assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
+ assert.match(await p.innerText(".fs-fb"),/Excellent · 100%/);
  assert.deepEqual(await p.evaluate(()=>window.__rd.state.attempts.at(-1).checks.map(c=>c.ok)),Array(6).fill(true));
  await openCall("radio-occupied&lab=11");
  await p.waitForSelector("#fs-ptt-btn");
  await say("going around Skyhawk 576 Yankee");
+ // Omitting the airport still costs points, even with the full callsign.
  assert.match(await p.innerText(".fs-fb"),/Good call · 92%/);
  assert.match(await p.innerText(".fs-fb"),/Nearby airports/);
  await p.click("#fs-continue-btn");

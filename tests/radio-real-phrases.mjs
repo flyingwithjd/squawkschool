@@ -262,6 +262,149 @@ check("report-final-1","straight in will report two mile final %;straight in thr
 check("report-final-2","two out on final %;two-mile final %;two miles out on final 32 %",
   "final runway 32 %;two miles out %;three mile final %;will report two mile final %;two mile final runway 23 %;two mile final then three mile final %");
 check("report-final-3","cleared to land 32 %","two mile final 32 %;cleared 23 %");
+for(const [id,side,number,opposite,wrong,plan,other] of [
+  ["direct-midfield","left",12,"right",30,"full stop","touch and go"],
+  ["midfield-right","right",30,"left",12,"touch and go","full stop"],
+  ["teardrop-45","left",24,"right",6,"touch and go","full stop"],
+  ["teardrop-right","right",30,"left",12,"full stop","touch and go"]
+]){
+  const leg=side+" downwind Runway "+number;
+  const contrary=opposite+" downwind Runway "+number;
+  const tear=id.startsWith("teardrop");
+  if(tear){
+    check(id+"-0","over midfield at fifteen hundred for the 45 to "+leg+";crossing midfield 1500 tear drop back to the forty five for "+leg+
+      ";overhead 1500 teardrop to 45 into the pattern runway "+number+";crossing midfield 1500 teardrop to 45 for "+leg,
+      "crossing midfield at 1000 teardrop for "+leg+";over midfield 1500 for "+leg+";crossing midfield at 1500 for the forty five for "+contrary+";direct midfield entry at 1500 for "+leg);
+    check(id+"-1","entering "+leg+" on the 45;on the forty five to join "+leg,
+      "midfield "+leg+";on the 45 for "+contrary+";on the 45 for "+side+" downwind runway "+wrong+";on the forty five at 1500 for "+leg);
+  }else{
+    check(id+"-0","making a direct midfield entry for the downwind for runway "+number+";crossing midfield to join "+leg+";over midfield entering "+leg+";midfield crosswind for "+leg,
+      "midfield "+leg+";crossing midfield for "+contrary+";direct midfield entry for "+side+" downwind runway "+wrong+";teardrop to the 45 for "+leg+";crossing midfield 1500 for "+leg+";midfield entry for base runway "+number+";not making a direct midfield entry for "+leg);
+  }
+  check(id+(tear?"-2":"-1"),"midfield "+leg+" "+plan,
+    "midfield "+leg+" "+other+";midfield "+contrary+" "+plan+";crossing midfield for "+leg+" "+plan+";on the 45 for midfield "+leg+" "+plan);
+}
+check("practice-return-0","six miles southeast 2500 inbound left downwind 24 for a full stop",
+  "six miles southeast 2500 inbound right downwind 24 full stop;6 miles northwest 2500 inbound left downwind runway 24 full stop");
+check("practice-return-1","entering left downwind on the 45 runway 24 full stop",
+  "left downwind 24 full stop;on the 45 for left downwind 24 touch and go");
+check("defer-entry-1","staying outside the pattern to follow traffic;remaining outside to get behind the other airplane",
+  "joining now behind traffic;remaining outside the pattern;staying outside then entering ahead of traffic");
+check("defer-entry-2","on the 45 to join right downwind 30 full stop","on the 45 to join left downwind 30 full stop;right base 30 full stop");
+check("practice-approach-0","six mile final runway 30 practice RNAV approach low pass straight ahead",
+  "six mile final 30 practice approach full stop;six mile final 30 low pass straight out;five mile final 30 practice approach low pass straight out");
+check("practice-approach-1","two miles out on final 30 low pass","two mile final 30 full stop;three mile final 30 low approach");
+check("practice-approach-2","leaving runway 30 straight out","turning crosswind 30;departing 30 right forty five");
+check("long-final-0","4 mile final 24 full stop","4 mile final 24 touch and go;3 mile final 24 full stop");
+check("long-final-1","one mile final runway 24 for a full stop","two mile final 24 full stop;one mile final runway 6 full stop");
+check("long-final-2","off runway 24 at A2","still on 24;clear of 24 on alpha three");
+check("stop-go-ctaf-0","turning right base 30 stop and go","left base 30 stop and go;right base 30 touch and go");
+check("stop-go-ctaf-1","final runway 30 stop and go","final 30 full stop;right base runway 30 stop and go");
+check("stop-go-ctaf-2","rolling runway 30 staying in the pattern","rolling 30 straight out;rolling runway 30 left traffic");
+check("taxi-back-ctaf-0","off runway 24 at alpha two taxi back","back taxi 24 to alpha two;clear of 24 on alpha three taxi back");
+check("taxi-back-ctaf-1","departing 24 left traffic","departing 24 right traffic;holding short 24 left traffic");
+check("birds-hold-0","holding short 24 flock of birds on the runway","departing 24 birds on the runway;holding short 24");
+check("birds-hold-1","taking 24 straight out","holding short 24;departing runway 24 left traffic");
+check("birds-final-0","go around 30 for birds","go around 30;birds on runway 30 full stop");
+check("birds-final-1","departing runway 30 straight out","departing 30 right forty five;leaving the pattern runway 12 straight out");
+check("base-extended-1","right base runway 30 for a full stop","left base 30 full stop;right base 30 touch and go");
+check("base-extended-3","two miles on final 30 full stop","two mile final 30 touch and go;three mile final 30 full stop");
+check("yankee-tango-1","13 right via bravo yankee tango holding short 13 left %",
+  "13R via Bravo Tango holding short 13L %;13R via Bravo Tango Yankee hold short 13L %;13R via bravo yankee tango hold short 13R %");
+check("yankee-tango-2","cross 13 left at Tango 13 right via Tango %","cross 13R at Tango 13L via Tango %;cross 13 left at Hotel 13 right via Tango %");
+check("parallel-taxi-1","22L via bravo charlie hold short 22R %","22L via bravo charlie %;22L via bravo charlie hold short 22C %");
+check("parallel-taxi-2","cross 22 right at Charlie via Alpha Delta hold short 22 center %",
+  "cross 22 right at Foxtrot via Alpha Delta hold short 22 center %;cross 22R at charlie via alpha delta cross 22C %");
+check("parallel-taxi-3","cross 22C at Delta 22L via Sierra Mike %","cross 22C at Delta 22L via Sierra Kilo %;cross 22L at Delta 22C via Sierra Mike %");
+for(const start of ["parallel-taxi-4","yankee-tango-3"])check(start,"tower one eighteen point one %","tower one eighteen point two %");
+check("taxi-in-crossings-1","Sierra Delta hold short 22 center %","Sierra Delta hold short 22 right %;Sierra Delta cross 22 center %");
+check("taxi-in-crossings-2","cross 22C at Delta via alpha foxtrot hold short runway 22R %",
+  "cross 22C at Delta via foxtrot alpha hold short runway 22R %;cross 22C at Delta via Alpha Foxtrot hold short 22L %");
+check("taxi-in-crossings-3","cross 22 right at foxtrot to parking via Bravo %","cross 22R at Foxtrot FBO via Alpha %;cross 22R at Charlie FBO via Bravo %");
+check("base-entry-1","enter right base runway 32 report right base %","on right base 32 %;enter left base 32 report base %;right base 32 %");
+check("base-entry-2","% on right base 32;right base %","will report right base runway 32 %;on left base %;right base 23 %");
+check("base-entry-3","cleared to land 32 %","32 cleared for the option %;cleared to land 23 %");
+check("delayed-ready-0","Liberty tower @ holding short 32 at Mike ready","Liberty tower @ holding short 32 at Charlie ready;Liberty tower @ taking 32");
+check("delayed-ready-1","hold short of runway 32 %","hold short %;cross runway 32 %;holding short 23 %");
+check("delayed-ready-2","cleared for takeoff 32 %","taking 32 %;32 line up and wait %");
+check("number-three-1","traffic in sight %","negative contact %;traffic on final in sight %");
+check("number-three-2","number 3 following the traffic cleared to land 28R %;third in line behind traffic 28 right cleared to land %",
+  "number 2 following traffic cleared to land 28R %;number 3 cleared to land 28R %;number three following traffic 28R continue %;number three number four following traffic 28R cleared to land %");
+check("unable-short-1","unable %;negative request a normal pattern %","affirmative %;we can make a short approach %");
+check("unable-short-2","we'll extend downwind tower will call base %","turning base %;extending downwind I will call my base %");
+check("unable-short-3","right base now cleared to land 28 right %","left base cleared to land 28R %;turning right base 28R %");
+check("pilot-around-0","@ going around;go around runway 28R @","request go around 28R @;cleared to land 28 right @");
+check("pilot-around-1","flying runway heading %","turning right %;runway heading then turning crosswind %");
+check("pilot-around-2","right traffic %","left closed traffic %;departing right traffic %");
+check("exit-unable-1","can't make Charlie need Foxtrot %","turning at Charlie %;unable Charlie request Bravo %");
+check("exit-unable-2","right Foxtrot ground 121.7 %","right at Charlie ground point seven %;left at Foxtrot ground point seven %;right at Foxtrot ground point nine %");
+check("wildlife-tower-0","@ holding short runway 28R birds on the runway","@ holding short runway 28R;@ birds taking the runway 28R;@ holding short 28L birds on the runway");
+check("wildlife-tower-1","holding short of 28R %","holding short of 28 left %;holding 28R %");
+check("wildlife-tower-2","we're ready %","not ready %;cleared for departure %");
+check("wildlife-tower-3","cleared for takeoff 28 right %","cleared for takeoff 28L %;line up and wait 28R %");
+check("option-delay-1","cleared for the option 28R %","cleared to land 28R %;request the option 28R %");
+check("option-delay-2","need extra time for a stop and go %","stop and go without delay %;need extra time for touch and go %;request stop and go %");
+check("option-delay-3","cleared to land 28 right %","28R cleared for the option %;cleared to land 28L %");
+check("tower-departure-vector-1","cleared for takeoff 28R turn right heading 360 %",
+  "cleared for takeoff 28R left heading 360 %;cleared for takeoff 28R right heading 350 %;right heading 360 runway 28L cleared for takeoff %");
+check("tower-departure-vector-2","125.2 %","125.3 %;monitor departure 125.2 %");
+check("tower-departure-vector-3","Squawk departure @ leaving 1900 for 3000","Squawk departure 3SP leaving 1900 for 3000;Squawk departure @ passing 3000 for 1900;Squawk departure @ at 1900");
+check("continue-one-1","continue will report a one mile final %","on one mile final 22R %;continue will report two mile final %;continue cleared to land 22R report one mile final %");
+check("continue-one-2","one out on final 22R %","will report one mile final %;two mile final 22R %;continuing will report one mile final %");
+check("continue-one-3","cleared to land runway 22 right %","22R continuing %;cleared to land runway 22 center %");
+check("lineup-check-1","line up and wait runway 22 right %","22R cleared for takeoff %;22C line up and wait %");
+check("lineup-check-2","verify cleared for takeoff 22 right %;still waiting in position 22R %",
+  "cleared for takeoff 22R %;verify %;verify 22 right %;rolling 22 right %");
+check("lineup-check-3","cleared for takeoff 22 right %","verify cleared for takeoff runway 22R %;line up and wait 22R %");
+check("charlie-limit-1","stay outside class C %","standby %;remain outside bravo %;entering charlie %");
+check("charlie-limit-2","westbound at or below 2500 %;westbound 2500 or below %",
+  "westbound at or above 2500 %;westbound maintain 2500 %;eastbound at or below 2500 %;westbound at or below 3500 %");
+check("traffic-vector-1","negative contact request vectors %;still looking can we get a heading %",
+  "negative contact %;traffic in sight request vector %;request heading for traffic %");
+check("traffic-vector-2","right turn heading 360 %","left heading 360 %;right to 060 %;one right 360 %");
+check("traffic-vector-3","back on course %","maintaining heading %;negative on course %");
+check("weather-turn-1","unable due to clouds request a left turn %",
+  "turning left due to clouds %;unable request left turn %;unable right turn due weather %;unable left turn due to clouds %");
+check("weather-turn-2","turn left heading 180 %","right heading 180 %;left heading 360 %");
+check("weather-turn-3","resume own navigation %","unable resume own navigation %;maintaining heading %");
+check("say-again-code-1","say again %;repeat the code please %;missed the squawk %",
+  "squawk 4263 %;say again heading %;say again departure frequency %;squawk 1234 say again %");
+check("say-again-code-2","125.2 squawk 4263 %","125.2 squawk 4264 %;125.3 squawk 4263 %;squawk 4263 %");
+check("bravo-transition-0","International approach @ twenty miles northeast 4500 request class B transition southwestbound",
+  "International approach @ 20 miles northeast 4500 cleared through Bravo southwestbound;International approach @ 20 miles northeast 4500 request eastbound bravo transition;International approach @ 20 miles northeast 4500 request southwestbound charlie transition");
+check("bravo-transition-1","4263 @","squawk 4262 @;squawk 4263 entering Bravo @;4263 6621 @");
+check("bravo-transition-2","remaining outside the bravo %","cleared into bravo %;remaining outside charlie %;entering the bravo %");
+check("bravo-transition-3","cleared through the bravo 4500 %",
+  "radar contact 4500 %;cleared through bravo 3500 %;cleared through charlie 4500 %;remain outside bravo 4500 %");
+check("bravo-lower-0","@ request lower 3500 for weather","@ descending to 3500 for weather;@ request 3500;@ request 2500 due to weather");
+check("bravo-lower-1","down to 3500 %","climbing to 3500 %;descending to 4500 %");
+check("busy-overhead-1","8 miles southwest 2500 inbound to overfly midfield runway 30 full stop",
+  "8 miles southeast 2500 inbound to overfly midfield 30 full stop;8 miles southwest 2500 inbound direct midfield 30 full stop;8 miles southwest 2500 overfly the field 30 touch and go");
+check("busy-overhead-2","crossing midfield at 1500 will teardrop for right downwind runway 30;over midfield at 1500 teardrop to the 45 for right downwind runway 30",
+  "will cross midfield at 1500 for the 45 for right downwind 30;over midfield at 1000 teardrop for right downwind 30;over midfield 1500 left downwind 30");
+check("busy-overhead-3","on the 45 to join right downwind 30 full stop","on the 45 for left downwind 30 full stop;right downwind 30 full stop");
+check("busy-overhead-4","midfield right downwind runway 30 full stop","on the 45 for midfield right downwind 30 full stop;midfield left downwind 30 full stop");
+check("backtaxi-full-0","back taxi 24 from Alpha 3 to the end","back taxi 24 from alpha two for full length;taxi back for runway 24 from alpha three for full length;departing runway 24 from alpha three");
+check("backtaxi-full-1","departing 24 straight out","back taxi runway 24;departing 24 left traffic");
+check("intersection-ctaf-0","taking 30 at alpha three for right traffic","taking 30 at alpha two for right traffic;taking 30 at alpha three for left traffic;taking 30 at alpha three straight out");
+check("intersection-ctaf-1","right crosswind 30 remaining in the pattern","left crosswind 30 remaining in the pattern;right downwind 30 remaining in the pattern");
+check("opposite-final-1","holding short of 30 for traffic","holding short 12;departing runway 30;holding short 30 then taking runway 30");
+check("opposite-final-3","departing 30 straight out","departing 12 straight out;holding short 30");
+check("runway-alert-0","disabled at midfield runway 24;on 24 at midfield unable to clear",
+  "clear of runway 24 at midfield;still on 24 at midfield;on 24 midfield runway not blocked;unable to exit 6 at midfield");
+check("taxiway-limit-1","22 right via Bravo holding short Charlie %","22R via Bravo hold short of 22C %;22R via Bravo hold short of Foxtrot %;22R via Bravo %");
+check("taxiway-limit-2","22R taxi via bravo mike %","22R taxi via bravo charlie %;22R taxi via bravo mike hold short Charlie %");
+check("taxiway-limit-3","Tower 118.1 %","Tower 118.2 %");
+check("west-ramp-0","International Ground @ west ramp request taxi to cargo ramp",
+  "International Ground @ west ramp request taxi to terminal;International Ground @ at FBO taxi to Zulu ramp");
+check("west-ramp-1","via Quebec Uniform holding short 22 center @",
+  "via Quebec Uniform holding short 22 right @;via Uniform Quebec hold short 22C @;via Quebec Uniform @");
+check("west-ramp-2","cross 22C at Uniform via Romeo Victor hold short 22L %",
+  "cross 22C at Quebec via Romeo Victor hold short 22L %;cross 22C at Uniform via Victor Romeo hold short 22L %;cross 22C at Uniform via Romeo Victor cross 22L %");
+check("west-ramp-3","cross 22L at Victor via Zulu hold short of 13R %","cross 22L at Romeo via Zulu hold short 13R %;cross 22L at Victor via Zulu hold short 13L %");
+check("west-ramp-4","cross 13R at Zulu taxi via Zulu holding short 13L %","cross 13L at Zulu via Zulu hold short 13R %;cross 13R at Zulu via Zulu %");
+check("west-ramp-5","cross runway 13 left at Zulu taxi to the ramp via Zulu %",
+  "cross 13R at Zulu via Zulu %;cross 13L at Zulu ramp via Bravo %;cross 13L at Zulu west ramp via zulu %");
 assert.deepEqual([...turns.keys()],[]);
 {
   const t=rows.find(r=>r.id.endsWith("/report-final-1"));

@@ -4,8 +4,12 @@ import {flightSelection} from "./selection.js?v=0e62e41bda";
 import {MISSION_CATALOG, journey} from "./missions.js?v=0e62e41bda";
 import {situations as authored, drawSituation} from "./situations.js?v=0e62e41bda";
 import {fieldPractice} from "./field-practice.js?v=0e62e41bda";
+import {patternEntries} from "./pattern-entries.js?v=0e62e41bda";
+import {advancedGround} from "./advanced-ground.js?v=0e62e41bda";
+import {towerSequences} from "./tower-sequences.js?v=0e62e41bda";
 import {towerPractice} from "./tower-practice.js?v=0e62e41bda";
 import {radarPractice} from "./radar-practice.js?v=0e62e41bda";
+import {radarSequences} from "./radar-sequences.js?v=0e62e41bda";
 import {practiceTopic} from "./practice-topics.js?v=0e62e41bda";
 import {buildEncounter} from "./encounters.js?v=0e62e41bda";
 
@@ -105,7 +109,8 @@ function place(m,id){
   const stage=stages.find(s=>s.id===id);
   return {...m,airportId:id,badge:stage.title+" · "+m.badge};
 }
-const exchanges=[...fieldPractice,...towerPractice,...radarPractice];
+const multiCall=[...patternEntries,...advancedGround,...towerSequences,...radarSequences];
+const exchanges=[...fieldPractice,...towerPractice,...radarPractice,...multiCall];
 // Keep isolated repetitions in the library. Random situations should
 // have an exchange and a next decision.
 const linkedIds=new Set([
@@ -115,18 +120,19 @@ const linkedIds=new Set([
   "delta-transition","delta-outside","request-short","full-stop-taxi-back","short-approach","back-taxi",
   "similar-callsigns","on-the-go","wind-check","say-direction","say-parking","extend-upwind","report-final",
   "expedite-unable","traffic-update","spacing-turn","maintain-visual","lost-traffic","wake-delay","ask-final",
-  "parallel-change","missed-turn","new-service","departure-check"
+  "parallel-change","missed-turn","new-service","departure-check","taxi-again",
+  ...multiCall.filter(m=>m.levels.length).map(m=>m.id.slice(6))
 ]);
 export const linkedPractice=exchanges.filter(m=>linkedIds.has(m.id.slice(6)));
 export const practiceCases=[...authored,...exchanges].map((m,i)=>{
   const id=fieldFor(m);
-  return practiceTopic(place({...m,order:m.order || i+1},id),runwayPlan(id));
+  return practiceTopic(place({...m,order:m.order || i+1},id),runwayPlan(id,m.runways));
 })
   .sort((a,b)=>stages.indexOf(stageOf(a))-stages.indexOf(stageOf(b))||a.order-b.order);
 export function randomPractice(store,scope){
   const m=drawSituation(store,scope,linkedPractice);
   const id=fieldFor(m,m.level);
-  return {...place(m,id),runway:runwayPlan(id).number};
+  return {...place(m,id),runway:runwayPlan(id,m.runways).number};
 }
 export function flightLink(id,lab){
   if(lab)return authored.find(m=>m.id===id && m.airportId==="KSQF");

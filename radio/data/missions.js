@@ -1425,7 +1425,7 @@ export const MISSION_CATALOG = [
             id: "ctaf-taxi",
             kind: "transmit",
             freqKey: "ctaf",
-            prompt: "Make your taxi call on Squawk Field Traffic (122.8): Airport name, full callsign, the FBO ramp, taxiing via Alpha to Runway 30, airport name.",
+            prompt: "Call Squawk Field Traffic (122.8). Give your callsign, the FBO ramp and your taxi route via Alpha to Runway 30. Say the airport name at both ends.",
             hint: `Squawk Field traffic, ${cs.fullSpoken}, taxiing from the FBO ramp to Runway 30 via Alpha, Squawk Field.`,
             evalSpec: {
               facility: ["squawk field"],
@@ -1723,6 +1723,7 @@ export const MISSION_CATALOG = [
               callsign: true,
               allowAbbrev: false,
               altitude: 4500,
+              crossingFt: 1500,
               runway: "30",
               runwayCritical: true,
               ctafClosing: true,
@@ -1742,7 +1743,7 @@ export const MISSION_CATALOG = [
             choices: [
               {
                 label: "Overfly Midfield at 1,500 ft (TPA + 500)",
-                detail: `Stay safely 500 ft above ${call} in the pattern`,
+                detail: `Stay level and keep ${call} in sight. Check for other traffic at your altitude.`,
                 correct: true,
                 path: ["midfield_over"],
                 trafficMoves: [
@@ -1761,7 +1762,7 @@ export const MISSION_CATALOG = [
                   text: `Squawk Field traffic, ${displaySpoken}, right downwind Runway 30, Squawk Field.`,
                   cue: `${call} is on downwind below you. Descend only once you are well clear of the pattern (the teardrop).`,
                 },
-                lesson: "AC 90-66C: Cross midfield at least 500 ft above TPA, fly ~2 miles clear of downwind, THEN descend to TPA before turning onto the 45°.",
+                lesson: "For this overhead entry, cross at 1,500 feet. Check for higher traffic and fly clear of the pattern before descending. Level off before turning onto the 45°.",
               },
             ],
           },
@@ -1781,7 +1782,8 @@ export const MISSION_CATALOG = [
               runway: "30",
               runwayCritical: true,
               ctafClosing: true,
-              keywords: [{ any: ["midfield", "overflying", "crossing", "teardrop"], label: "Overflying midfield / teardrop", critical: true }],
+              patternEntry: "overhead",
+              keywords: [{ any: ["right downwind"], label: "Right downwind", critical: true }],
             },
           },
           {
@@ -1789,14 +1791,14 @@ export const MISSION_CATALOG = [
             kind: "taxi",
             waitForTraffic: true,
             trafficCue: `Watch ${call} land and turn off as you rejoin the pattern.`,
-            routeHint: ["midfield_over", "teardrop_out", "entry_45", "dw_30"],
-            prompt: `Fly ~2 miles northeast clear of the pattern, descend to 1,000 ft, and bank smoothly onto the 45° for Right Downwind 30 while ${call} lands and clears!`,
+            routeHint: ["midfield_over", "beyond_pattern", "tear_level", "tear_return", "entry_45", "dw_30"],
+            prompt: `Fly about two miles clear of the pattern. Check again for traffic, descend to 1,000 feet and level off before turning onto the 45° for right downwind.`,
             choices: [
               {
-                label: "Fly Teardrop → Descend to 1,000 ft → 45° Right Downwind 30",
+                label: "Clear the pattern, descend and turn back for the 45°",
                 detail: `Watch ${call} land and exit Runway 30 onto Alpha 2`,
                 correct: true,
-                path: ["teardrop_out", "entry_45", "dw_30"],
+                path: ["beyond_pattern", "tear_level", "tear_return", "entry_45", "dw_30"],
                 trafficMoves: [
                   { id: "td-c172", path: ["short_fin", "rwy_30_td", "rwy_30_mid", "rwy_30_ex", "clear_mid"], durationMs: 5200 },
                 ],

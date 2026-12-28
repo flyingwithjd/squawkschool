@@ -219,7 +219,7 @@ function renderHub(previous) {
       const group=document.createElement("details");
       group.className="rd-prefs";
       group.dataset.airport=meta.airportId;
-      const plan=runwayPlan(meta.airportId,meta.crosswindBank?{crosswindBank:true}:{});
+      const plan=runwayPlan(meta.airportId,meta.runways || (meta.crosswindBank?{crosswindBank:true}:{}));
       group.innerHTML="<summary>"+esc(meta.local?meta.title:plan.text(meta.title))+"</summary>";
       const weather=randomWeather(meta.airportId);
       if(meta.lahso)weather.lahso=true;

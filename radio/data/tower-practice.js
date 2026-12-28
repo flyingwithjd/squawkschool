@@ -666,12 +666,13 @@ export const towerPractice=[
     airportId:regional,start:"ramp_edge",levels:["easy","medium"],find:"student pilot say again repeat taxi instructions slower missed taxiways clarify readback unclear",
     why:"Ask specifically for the part you missed. Stay stopped until the route is clear. Reading back the route gives Ground a chance to catch a misunderstanding."},
     ({hear,reply})=>{
-      hear("You called for taxi. Practice what you’d do if you missed the route.",
-        "Runway 28R, taxi via Bravo, Mike");
-      reply("You didn’t catch the taxi instructions. Get Ground to repeat them before you move.",
+      const first=hear("You’ve requested taxi. Listen for the runway and the entire route before moving.",
+        "Runway 28R, taxi via Bravo");
+      first.broadcast.breakup=true;
+      reply("Ground broke up after Bravo. Stay stopped. Ask for the taxi instructions again with your callsign.",
         "say again taxi instructions",
         {requestRepeat:true,keywords:[repeat],forbid:["taxiing","rolling","cleared","wilco"]},{
-          goal:"You missed the taxi route. Stay stopped.",
+          goal:"Ground cut out. Stay stopped and ask for the route again.",
           answer:"Runway 28R, taxi via Bravo, Mike",also:"student pilot, say again",
           coach:"“Say again” works on its own. Naming the missing part helps on a busy frequency."
         });

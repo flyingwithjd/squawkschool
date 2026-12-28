@@ -58,8 +58,25 @@ const sample=(id,n,path,expectedTurn=null)=>{
 // An orbit is one continuous turn, not a vector to heading 360.
 sample("KSQR",28,"dw_mid after_orbit",-360);
 sample("KSQR",28,"radar_east radar_north",90);
+// The descent is outside the circuit and complete before the course
+// reversal. Check the interpolated track on both traffic sides.
+for(const [id,field] of [["KSQA",24],["KSQT",30]]){
+  const n=createAirport(id,{field}).nodes;
+  const start=n.midfield_over;
+  const points=[n.beyond_pattern,n.tear_level,n.tear_return,n.entry_45];
+  const curve=buildFlightCurve(buildShapedWaypoints(start,points));
+  const p=new THREE.Vector3();
+  const direction=Math.PI*start.hdg/180;
+  for(let i=0;i<=300;i++){
+    curve.getPointAt(i/300,p);
+    const along=(p.x-start.x)*Math.sin(direction)-(p.z-start.z)*Math.cos(direction);
+    const sideways=(p.x-start.x)*Math.cos(direction)+(p.z-start.z)*Math.sin(direction);
+    if(along<345 && Math.abs(sideways)<.1)assert.ok(Math.abs(p.y-start.y)<.02,id+" descended over the pattern");
+    if(Math.abs(sideways)>2)assert.ok(Math.abs(p.y-n.entry_45.y)<.02,id+" turned before leveling off");
+  }
+}
 for(const [id,paths] of Object.entries({
-  KSQF:["ramp twy_a_w twy_a_mid twy_a_a3 twy_a_e hs_30","hs_30 rwy_30_lu rwy_30_mid upwind_30 cross_30 dep_ne","dw_30 dw_30_ext","dw_30_ext base_30 final_30","base_30 final_30","final_30 short_fin rwy_30_td rwy_30_rot upwind_30","final_30 short_fin rwy_30_td rwy_30_mid rwy_30_ex clear_mid","midfield_over teardrop_out entry_45 dw_30","inbound_ne entry_45 dw_30"],
+  KSQF:["ramp twy_a_w twy_a_mid twy_a_a3 twy_a_e hs_30","hs_30 rwy_30_lu rwy_30_mid upwind_30 cross_30 dep_ne","dw_30 dw_30_ext","dw_30_ext base_30 final_30","base_30 final_30","final_30 short_fin rwy_30_td rwy_30_rot upwind_30","final_30 short_fin rwy_30_td rwy_30_mid rwy_30_ex clear_mid","midfield_over beyond_pattern tear_level tear_return entry_45 dw_30","inbound_ne entry_45 dw_30"],
   KSQR:["dw_mid short_base short_fin","dw_mid extend_28r","extend_28r wide_base final_2mi","final_2mi final_28r","short_fin go_around upwind_28r crosswind dw_mid","outside dw_entry dw_mid","dw_mid dw_ext base_28r final_28r short_fin rwy_28r_td rwy_28r_md rwy_28r_ex clear_f","hs_28r rwy_28r_lu","hs_28r rwy_28r_lu rwy_28r_md upwind_28r dep_west","dw_mid base_28r short_fin","ramp ramp_edge twy_b_w twy_b_f twy_b_c twy_b_d runup","clear_f twy_b_f twy_b_w ramp_edge ramp","dw_mid dw_ext base_28r final_28r short_fin rwy_28r_td rwy_28r_rot upwind_28r crosswind dw_mid"]
 })){
  for(const path of paths){

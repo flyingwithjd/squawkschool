@@ -15,19 +15,31 @@ const topicOptions=()=>topics.map(t=>`<option value="${t}">${esc(labels[t] || t)
 export const comparisons=[
   ["Crosswind","Are you staying in the pattern, announcing a departure, or asking Tower for one?","crosswind","crosswind-departure","crosswind-request"],
   ["Departure path","Where will you be when you make your first turn?","straight-out","forty-five-out","downwind-departure"],
+  ["Pattern entries","Are you crossing above the pattern, crossing at pattern altitude, or already on the 45°?","teardrop-45","direct-midfield","taking-the-45"],
+  ["Joining traffic","Can you safely join, or do you need to make space before you turn?","midfield-right","teardrop-right","defer-entry"],
   ["Turn approval","Did Tower ask for your direction, approve the turn, or tell you to wait?","say-direction","turnout-request","delayed-turnout"],
   ["Callsigns","Who shortened the callsign? Has the frequency changed or is there a similar ID?","last-three","contact-ground","similar-callsigns"],
   ["After landing","Should you call Ground, listen for Ground, or stay with Tower?","contact-ground","monitor-ground","combined"],
   ["Landing plans","What will you do after the wheels touch?","on-the-go","stop-and-go","full-stop-taxi-back"],
   ["Reporting points","Are you acknowledging a future report or making that report now?","report-midfield","base-report","report-final"],
+  ["Arriving at Tower","Which leg should you join, and who decides when you turn?","base-entry","unable-short","continue-one"],
+  ["Changes to the plan","Do you need more time, a different exit, or another trip around the pattern?","option-delay","exit-unable","pilot-around"],
   ["Final distance","Who needs the distance? Are you already at the reporting point?","ask-final","answer-final","report-final"],
   ["Turns for spacing","Did ATC assign an orbit, a compass heading or a longer downwind?","spacing-turn","heading-check","base"],
   ["Following traffic","Can you actually keep the traffic in sight and leave room behind it?","maintain-visual","lost-traffic","wake-delay"],
   ["Traffic in sight","What have you actually seen out the window?","sighted","searching","traffic-update"],
   ["Landing clearance","Did Tower clear you to land? What do you do if there’s any doubt?","continue","confirm-landing","around"],
   ["Parallel runways","Which runway may you use? Which one must stay clear?","crossing","parallel-change","missed-turn"],
+  ["Long taxi routes","Which taxiway comes next, and where do you have to stop? You can ask Ground for progressive taxi.","yankee-tango","parallel-taxi","taxi-in-crossings"],
+  ["Holding points","Does the hold apply to a taxiway, a parallel runway or a crossing runway ahead?","taxiway-limit","parallel-taxi","west-ramp"],
+  ["Back-taxi or taxi back","Will you stay on the pavement with the runway numbers or use the parallel taxiway?","backtaxi-full","back-taxi","taxi-back-ctaf"],
+  ["Runway conflicts","Are you short of the runway, on it or on approach? Who needs to hear from you?","opposite-final","runway-alert","late-go-around"],
   ["Runway access","May you cross the line? If you can enter, may you take off?","short","crossing","lineup"],
+  ["Waiting to depart","What changes if you see a hazard, hear a hold or are already on the runway?","wildlife-tower","delayed-ready","lineup-check"],
   ["Get clarification","Which part of the transmission do you need to verify?","blocked","taxi-again","verify-altitude"],
+  ["Lost words","Was it the whole clearance, a taxi route or just a number that cut out?","blocked","taxi-again","say-again-code"],
+  ["Crossing airspace","Did you hear a restriction, an amended route or an explicit Bravo clearance?","delta-transition","charlie-limit","bravo-transition"],
+  ["Changing course","Is the heading safe to fly? When do you need to request a change?","traffic-vector","weather-turn","bravo-lower"],
   ["Airspace entry","What must you hear before entering this airspace?","entry-ksqm","entry-ksqr","entry-ksqi"],
   ["Flight following","How busy is the frequency? What if the controller can’t take you?","flight-following","single-call-following","following-unavailable"],
   ["Changing frequency","Did the controller hand you off, release you, or end radar service?","departure-check","new-service","cancel-following"],
@@ -45,6 +57,8 @@ const words=text=>text.toLowerCase()
   .replace(/[-–—/]+/g," ").replace(/[^a-z0-9 ]/g,"")
   .replace(/\b(north|south) +(east|west)\b/g,"$1$2")
   .replace(/\b(cross|down|up) +wind\b/g,"$1wind")
+  .replace(/\bmid +field\b/g,"midfield").replace(/\btear +drop\b/g,"teardrop")
+  .replace(/\bprogressives\b|\bprogressive taxi instructions\b/g,"progressive taxi")
   .replace(/\bcall +sign/g,"callsign").replace(/\bturn +out/g,"turnout")
   .replace(/\b(?:left|right) hand\b/g,side=>side.split(" ")[0])
   .replace(/\b(?:leaving|leave|departing|depart) (?:the )?pattern\b/g,"depart pattern")
@@ -97,10 +111,11 @@ function ranked(items,terms,describe){
   const phrase=" "+terms.join(" ")+" ";
   const matches=[];
   for(const item of items){
-    const {title,tokens,aliases}=describe(item);
+    const {title,heading,tokens,aliases}=describe(item);
     if(terms.every(term=>tokens.some(t=>matchesToken(t,term)))){
       const exact=terms.length>1 && aliases.includes(phrase);
-      const weight=terms.filter(term=>title.some(t=>matchesToken(t,term))).length+Number(exact);
+      const primary=terms.length>1 && heading===terms.join(" ");
+      const weight=terms.filter(term=>title.some(t=>matchesToken(t,term))).length+Number(exact)+Number(primary);
       matches.push({item,weight});
     }
   }
@@ -124,7 +139,8 @@ const phraseTags={
   "crosswind-departure":"depart pattern crosswind departure",
   "copy-code":"say again code say again frequency departure frequency",
   "closed":"ready for takeoff tower","downwind-departure":"depart downwind",
-  "unfamiliar":"progressive taxi","inbound":"position report",
+  "unfamiliar":"progressive taxi unfamiliar","inbound":"position report",
+  "direct-midfield":"direct midfield entry","teardrop-45":"teardrop to 45",
   base:"extend downwind","after-the-touch":"left base",
   "forty-five-out":"45 departure","right-forty-five":"45 departure",
   "turnout-request":"tower right turnout ready","straight-out":"straight out departure",
@@ -138,9 +154,9 @@ function describe(m){
   const key=m.id.slice("radio-".length);
   const guide=radioGuide.find(([k])=>k===key);
   const title=words([m.title,guide?.[1],phraseTags[key]].join(" "));
-  const extra=words([m.find,m.topic,labels[m.topic],m.airportId,field.name,m.badge,type,field.activeRunway,
+  const extra=words([m.find,m.topic,labels[m.topic],m.airportId,field.name,m.badge,type,m.runways?.field || field.activeRunway,
     exampleById[key],cueById[key]?.[2]].join(" ").replace(/\{(?:full|short)\}/g,""));
-  return {title,tokens:title.concat(extra),aliases:" "+words(phraseTags[key]||"").join(" ")+" "};
+  return {title,heading:words(guide?.[1]||"").join(" "),tokens:title.concat(extra),aliases:" "+words(phraseTags[key]||"").join(" ")+" "};
 }
 let index;
 export function matchingCases({search="",airport="",topic=""}={}){
@@ -327,7 +343,7 @@ export function bindGuide(host,{store,audio,launch,showToast},previous){
       const m=practiceCases.find(m=>m.id==="radio-"+radioGuide[i][0]);
       const {tokens,aliases}=describe(m);
       const [key,title]=radioGuide[i];
-      return {row,skill:m.topic,aliases,title:words([title,phraseTags[key]].join(" ")),
+      return {row,skill:m.topic,aliases,heading:words(title).join(" "),title:words([title,phraseTags[key]].join(" ")),
         tokens:tokens.concat(words(row.textContent))};
     });
     filter();

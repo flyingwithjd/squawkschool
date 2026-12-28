@@ -3,6 +3,7 @@ import {liveFlight} from "./live-flight.js?v=0e62e41bda";
 import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=0e62e41bda";
 import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=0e62e41bda";
 import {controllerDelivery} from "../data/controller-calls.js?v=0e62e41bda";
+import {progressiveTaxi} from "../data/progressive-taxi.js?v=0e62e41bda";
 import {flightVariation} from "../data/practice-topics.js?v=0e62e41bda";
 import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=0e62e41bda";
 import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=0e62e41bda";
@@ -62,7 +63,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   clearActive();
   if (!meta) return renderHub();
 
-  const runways=resume?.runways || restart?.runways || carry?.runways || (meta.crosswindBank?{crosswindBank:true}:{});
+  const runways=resume?.runways || restart?.runways || carry?.runways || meta.runways || (meta.crosswindBank?{crosswindBank:true}:{});
   const plan=runwayPlan(meta.airportId,runways);
   const airport=createAirport(meta.airportId,runways);
   const aircraft=resume?.aircraft || restart?.aircraft || carry?.aircraft || {model:store.model,type:store.type,tail:meta.practiceTail || store.tail};
@@ -78,9 +79,11 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   if(!carry)audio.resetTrafficVoices(trafficSeed);
   const demoShort=meta.id==="radio-last-three";
   const delivery={seed:runSeed,guided:guided && !demoShort};
+  const taxiRequests=new Set(resume?.taxiRequests || restart?.taxiRequests || []);
   function buildRun(intents,contact) {
-    const run=withFlightSeed(runSeed,()=>plan.scenario(meta.build(callsign, weather, store.realism, { intents, unable, contact })));
-    return controllerDelivery(run,callsign,delivery);
+    const raw=withFlightSeed(runSeed,()=>meta.build(callsign, weather, store.realism, { intents, unable, contact }));
+    if(airport.type==="towered")progressiveTaxi(raw,callsign,taxiRequests);
+    return controllerDelivery(plan.scenario(raw),callsign,delivery);
   }
   const replayLap=Number(single?.match(/-l(\d+)-/)?.[1] || 0);
   const source = (single && restart?.script) || buildRun(resume?.intents || Array(replayLap).fill("tng"));
@@ -105,7 +108,9 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     }
     shortCallAllowed=entry.abbrevAllowed;
     run.initialTraffic=resumedTraffic(run,start);
-    const selected={...run.steps[index],atcReply:null,atcConfirm:null,decide:false};
+    const target=run.steps[index];
+    const selected={...target,atcReply:target.evalSpec?.requestRepeat || target.progressiveRequest ? target.atcReply : null,
+      atcConfirm:null,decide:false};
     const next=run.steps[index+1];
     const action=next?.choices?.find(c=>c.correct);
     // Let the student watch the result without adding another exchange.
@@ -179,7 +184,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   const priorLeg=carry?.conditions || resume?.priorLeg;
   function logAttempt(attempt,leadIn){
     state.attempts.push(attempt);
-    rehearsals.set(attempt,{...conditions,script:{...source},leadIn});
+    rehearsals.set(attempt,{...conditions,script:{...source},taxiRequests:[...taxiRequests],leadIn});
   }
   const freqEntries = Object.entries(airport.freqs).filter(([station,f])=>
     !f.optional || source.steps.some(step=>step.freqKey===station));
@@ -189,6 +194,10 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     <div class="fs-app" id="fs-app" data-mode="${esc(store.mode)}">
       <!-- Layer 0: Full-bleed 3D World -->
       <div class="fs-canvas" id="fs-canvas"></div>
+      <div class="fs-altitude" hidden>
+        <span class="fs-alt-scale" aria-hidden="true"></span>
+        <div><span class="fs-flight-phase">Airborne</span> <strong></strong> <span>FT MSL</span></div>
+      </div>
 
       <!-- Layer 1: Slim Floating Top Bar -->
       <div class="fs-top">
@@ -280,6 +289,9 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   const canvasHost = main.querySelector("#fs-canvas");
   const gpsMapHost = main.querySelector("#fs-gps-map");
   const gpsTelemEl = main.querySelector("#fs-gps-telem");
+  const altitudeEl=main.querySelector(".fs-altitude");
+  const altitudeValue=altitudeEl.querySelector("strong");
+  const phaseLabel=altitudeEl.querySelector(".fs-flight-phase");
   const positionEl = main.querySelector("#fs-position");
   const spkPillEl = main.querySelector("#fs-spk-pill");
   const stepPillEl = main.querySelector("#fs-step-pill");
@@ -475,6 +487,19 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       }
     }
     const altFt = computeDisplayAlt(s);
+    // Show ownship altitude only in the student's chase view. Traffic and
+    // tower cameras may be thousands of feet away from the student.
+    altitudeEl.hidden=mapOnly || s.onGround || !!scene3d.getSpeakerFocus?.() || state.standby;
+    if(!altitudeEl.hidden){
+      const value=altFt.toLocaleString("en-US");
+      const phase=currentStep()?.evalSpec?.climbReport || s.departing || s.pitch>1 ? "Climbing" :
+        s.pitch < -1 ? "Descending" : "Airborne";
+      if(altitudeValue.textContent!==value){
+        altitudeValue.textContent=value;
+        altitudeEl.style.setProperty("--alt-offset",(altFt%500)/10+"px");
+      }
+      if(phaseLabel.textContent!==phase)phaseLabel.textContent=phase;
+    }
     const hdgStr = String(Math.round(((s.hdg % 360) + 360) % 360) || 360).padStart(3, "0");
     const landingRunway=state.moving && currentStep()?.evalSpec?.runwayChange && !unable
       ? currentStep().evalSpec.runway : airport.activeRunway;
@@ -810,7 +835,8 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     if (msg.setsAbbrev) state.abbrevAllowed = true;
     // Log and play the part ATC repeated. Keep the original message
     // for Replay, the transcript and a second, different question.
-    addLog(msg.speaker, repeatText || msg.text, alert ? "warn" : "atc");
+    addLog(msg.speaker, repeatText || receivedText(msg), alert ? "warn" : "atc");
+    if(msg.breakup && (audio.isMuted() || !store.radioVolume))state.showTranscript=true;
     renderAtcPill();
     const muted = audio.isMuted();
     const role=msg.voiceRole || msg.role || "ground";
@@ -821,6 +847,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     beginSpeakerVisualFocus(msg, sender);
     const playback=audio.speak({
       text: msg.tts || spokenExample(repeatText || msg.text),
+      breakup:msg.breakup,
       role,controllerVoice:state.controllers[role],
       transmitter:fromPilot ? {model:sender?.kind || msg.spawn?.model,call:sender?.label || msg.speaker || role} : null,
       realism: store.realism, speed:slow ? .75 : live ? 1 : store.rate, clean:store.clean,
@@ -858,6 +885,9 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     return playback;
   }
 
+  function receivedText(msg){
+    return msg.breakup ? msg.text.replace(/[., ]+$/,"")+" … [static]" : msg.text;
+  }
   function renderAtcPill() {
     if (!state.lastAtc) {
       atcEl.hidden = true;
@@ -880,7 +910,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
         </div>
       </div>
       ${state.showTranscript
-        ? `<p class="fs-atc-txt">"${termify(state.lastAtc.text)}"</p>`
+        ? `<p class="fs-atc-txt">"${termify(receivedText(state.lastAtc))}"</p>`
         : `<div class="fs-atc-hid">Ear training: tap <b>Show</b> to read it</div>`
       }
       ${state.voiceFail ? `<div class="fs-atc-hid">Tap Replay to restart audio. Check media volume and the selected speaker.</div>` : ""}
@@ -957,7 +987,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     if(!callerStillPresent(state.lastChannel?.msg))state.lastChannel=null;
     if (!live && !single && !meta.isRandom && !meta.situation) {
       const {nodeId,activeFreq,abbrevAllowed,attempts,incursions,radioLog,kb,intents,tngCount,lastAtc}=state;
-      store.resume=checkpoint(JSON.parse(JSON.stringify({id:meta.id,airportId:meta.airportId,...conditions,priorLeg,arrival:!!meta.arrival,unable,stepId:step.id,stepIdx:idx,nodeId,activeFreq,abbrevAllowed,attempts,incursions,radioLog,kb,intents,tngCount,lastAtc,tips:[...state.tipsCollected],traffic:scene3d.getTrafficPositions({checkpoint:true}).map(t=>({...t,model:t.kind}))})));
+      store.resume=checkpoint(JSON.parse(JSON.stringify({id:meta.id,airportId:meta.airportId,...conditions,priorLeg,arrival:!!meta.arrival,unable,taxiRequests:[...taxiRequests],stepId:step.id,stepIdx:idx,nodeId,activeFreq,abbrevAllowed,attempts,incursions,radioLog,kb,intents,tngCount,lastAtc,tips:[...state.tipsCollected],traffic:scene3d.getTrafficPositions({checkpoint:true}).map(t=>({...t,model:t.kind}))})));
       saveStore(store);
     }
     updateRouteHint();
@@ -1096,7 +1126,8 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
        res.omittedDetail && !res.earlyAbbrev && res.missingCritical.length===1 && !res.missingStandard.length){
       const q=clarifications(step,weather,callsign,state.abbrevAllowed,registration).find(q=>q.key===res.omittedDetail);
       if(q){
-        const query={...q,intent:res.intent,contact:res.contact,tips:res.polishTips,leadIn:[rawText],checks:res.checklist};
+        const query={...q,intent:res.intent,contact:res.contact,progressive:res.pendingProgressive,
+          tips:res.polishTips,leadIn:[rawText],checks:res.checklist};
         return q.key==="atis" && res.withoutAtis ? adviseAtis(query) : ask(query);
       }
     }
@@ -1170,11 +1201,25 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     if(partial && res.passed) {
       res.intent=state.partial.intent;
       res.contact=state.partial.contact;
+      res.progressive=!!state.partial.progressive;
       res.polishTips=[...new Set([...state.partial.tips,...res.polishTips])];
       res.score=Math.min(res.score,90);
       res.perfect=false;
       const name=state.partial.name;
       res.summary=name[0].toUpperCase()+name.slice(1)+" clarification received. Include "+(name==="ATIS"?"the ATIS code":"your "+name)+" on the initial call next time.";
+    }
+    if(res.passed && (step.evalSpec.canProgressive || step.evalSpec.progressiveInitial) && res.progressive!==taxiRequests.has(step.id)){
+      if(res.progressive)taxiRequests.add(step.id);
+      else taxiRequests.delete(step.id);
+      const branch=buildRun(state.intents);
+      // A single replay may switch between reading back the route and
+      // requesting help. Never move on the request itself.
+      if(single)run.steps[state.stepIdx]=branch.steps.find(s=>s.id===step.id);
+      else{
+        run.steps=branch.steps;
+        state.stepIdx=run.steps.findIndex(s=>s.id===step.id);
+      }
+      updateCallNav();
     }
     if (res.passed && spec.trafficReport==="sequence" && !single) {
       // Reuse the flight seed so weather, runway and subsequent events stay put.
@@ -1300,7 +1345,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   // Follow the scripted route, traffic and ATC response on a skip too.
   // Never invent a student transmission or claim a visual contact.
   function completeExchange(liveStep,res,rawText,voice) {
-    const reply = single ? null : liveStep.atcReply || liveStep.atcConfirm;
+    const reply = single && !liveStep.progressiveRequest && !liveStep.evalSpec?.requestRepeat ? null : liveStep.atcReply || liveStep.atcConfirm;
     const moves = liveStep.trafficMoves;
     // A touch-and-go can finish back at its starting point.
     const path = liveStep.replyPath;
@@ -1644,6 +1689,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
         </div>
         ${initialID?`<p class="fs-coach">“${esc(registration.fullSpoken)}” identifies the same plane.</p>`:""}
         ${step.coach && !state.partial?`<p class="fs-coach">${esc(step.coach)}</p>`:""}
+        ${step.progressiveExample && !state.partial?`<p class="fs-coach"><strong>Unsure of the route?</strong> “${esc(spokenExample(step.progressiveExample))}” Ground will guide you one instruction at a time.</p>`:""}
         ${alternate && !state.partial?`<p class="fs-coach"><strong>${esc(step.alsoWhen || "Also works")}</strong> “${esc(spokenExample(alternate))}”</p>`:""}
         ${shortReply?`<p class="fs-coach">ATC shortened your ID. The FAA example keeps the prefix. You may hear just “${esc(callsign.slangSpoken)}” here, too.</p>
           <button type="button" class="rd-mini-btn" id="hear-short">Hear shorter reply</button>`:""}` : "";
@@ -1671,6 +1717,10 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     if(!live && towered && isComms && step.freqKey==="ground"){
       if(step.kind==="transmit" && step.evalSpec?.atis && !step.evalSpec.taxiways){
         cue+=" Ground will assign the route.";
+      }else if(step.progressiveLeg){
+        cue=step.prompt;
+      }else if(step.evalSpec?.canProgressive){
+        cue="Read back the route and any restrictions. If unsure, stay stopped and request progressive taxi.";
       }else if(!guided && step.kind==="readback" && step.evalSpec?.taxiways?.length){
         cue="Read back Ground’s route in order, including any runway restrictions. Use Replay to hear it again.";
       }
@@ -1684,6 +1734,9 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       }
     }
     if(state.partial)cue=state.partial.cue;
+    if(!live && step.evalSpec?.requestRepeat && state.lastAtc?.breakup){
+      cue="The call broke up. Stay stopped and transmit “say again” with your callsign. Replay gives you the same fragment.";
+    }
     if(state.moving){
       const leg=step.choices?.find(c=>c.correct);
       const destination=airport.nodes[state.movePath.at(-1)]?.area;

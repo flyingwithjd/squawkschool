@@ -15,6 +15,31 @@ const GOOGLE_BONUS = /\bgoogle\b/i;
 const GOOD_BUILTIN =
   /\b(samantha|alex|ava|allison|aaron|nicky|evan|zoe|daniel|karen|moira|tessa|tom|serena|martha|arthur|aria|guy|jenny|christopher|steffan|eric|andrew|emma|brian|ryan|sonia|natasha)\b/i;
 
+// Only the audible fragment ever enters the voice engine. Mask its tail
+// with a stepped-on carrier, choppy receiver noise and two short dropouts.
+// Leave decoded recordings intact so a clear repeat can reuse the clips.
+export function interruptedCall(c,voice=null) {
+  const rate=c.sampleRate, overlap=Math.min(voice?.length || 0,Math.round(.155*rate));
+  const start=(voice?.length || 0)-overlap;
+  const buf=c.createBuffer(1,start+Math.round(rate*1.23),rate);
+  const data=buf.getChannelData(0);
+  if(voice)data.set(voice.getChannelData(0));
+  let seed=1342,slow=0,fast=0;
+  const hi=1-Math.exp(-2*Math.PI*2850/rate),lo=1-Math.exp(-2*Math.PI*430/rate);
+  for(let i=start;i<data.length;i++){
+    const t=(i-start)/rate;
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const noise=seed/2147483648-1;
+    fast+=hi*(noise-fast);
+    slow+=lo*(fast-slow);
+    const drop=(t>.32 && t<.41) || (t>.74 && t<.89);
+    const envelope=Math.min(1,t*75,(1.23-t)*14)*(drop ? .035 : .83+.17*Math.sin(t*43));
+    const carrier=Math.sin(2*Math.PI*(980*t+38*t*t)+.8*Math.sin(44*t));
+    data[i]=data[i]*Math.max(0,1-12*t)+envelope*(.235*(fast-slow)+.034*carrier);
+  }
+  return buf;
+}
+
 function scoreVoice(v) {
   const name = v.name || "";
   if (ROBOTIC_BLACKLIST.test(name)) return -100;
@@ -429,7 +454,7 @@ export function createRadioAudio() {
   }
 
   let lastSpeechOk = null; // null = unknown, true = a voice started, false = no voice played
-  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, controllerVoice, transmitter=null, audioUrl = null, recordingOnly=false, onStart = null, onEnd = null, onNoVoice = null } = {}) {
+  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, controllerVoice, transmitter=null, audioUrl = null, recordingOnly=false, breakup=false, onStart = null, onEnd = null, onNoVoice = null } = {}) {
     const wasSpeaking = !unlockPending && "speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     stop();
     const mySeq = speechSeq;
@@ -446,10 +471,10 @@ export function createRadioAudio() {
         if(caller)pilotSources.set(caller,{recorded:true});
         onStart?.();
       };
-      const options={text,role,pilotVoice,controllerVoice,trafficSlot:pilot?.slot,volume,speed,clean,realism,transmitter,onStart:started,onEnd,onNoVoice,recordingOnly};
+      const options={text,role,pilotVoice,controllerVoice,trafficSlot:pilot?.slot,volume,speed,clean,realism,transmitter,onStart:started,onEnd,onNoVoice,recordingOnly,breakup};
       const fallback=()=>{
         if(!recordingOnly && (!caller || (!assigned && reserveDevicePilot(caller)))){
-          return speak({volume,speed,clean,text,role,realism,transmitter,audioUrl:false,onStart,onEnd,onNoVoice});
+          return speak({volume,speed,clean,text,role,realism,transmitter,audioUrl:false,onStart,onEnd,onNoVoice,breakup});
         }
         lastSpeechOk=false;
         onNoVoice?.("recording");
@@ -461,7 +486,7 @@ export function createRadioAudio() {
 
     return new Promise((resolve) => {
       transmitting = true;
-      let started=false, done=false, startWatch, digitTimer;
+      let started=false, done=false, startWatch, digitTimer,interference;
       // Device speech and Web Audio are independent. A queued utterance
       // may never start, so don't transmit static for it.
       const begin=()=>{
@@ -493,7 +518,13 @@ export function createRadioAudio() {
         finish(false);
       };
       // Resolve waiters even when the browser never fires onend after cancel().
-      cancelSpeech=()=>{done=true;clearTimeout(startWatch);clearTimeout(digitTimer);resolve({spoken:false,cancelled:true})};
+      cancelSpeech=()=>{
+        done=true;
+        clearTimeout(startWatch);
+        clearTimeout(digitTimer);
+        if(interference){interference.onended=null;interference.stop()}
+        resolve({spoken:false,cancelled:true});
+      };
       if (!muted && !("speechSynthesis" in window))return unavailable("unsupported");
       if (muted) {
         const ms = Math.max(900, Math.min(4200, (text || "").length * 26));
@@ -516,7 +547,22 @@ export function createRadioAudio() {
 
       const sayChunk = (i, useVoice) => {
         if (done || mySeq !== speechSeq) return;
-        if (i >= chunks.length) return started ? finish(true) : unavailable("blocked");
+        if (i >= chunks.length) {
+          if(!started)return unavailable("blocked");
+          // Device speech cannot be passed through Web Audio. Key a
+          // separate burst after the fragment and keep the channel busy.
+          if(breakup && volume && ctx?.state==="running"){
+            interference=ctx.createBufferSource();
+            interference.buffer=interruptedCall(ctx);
+            const gain=ctx.createGain();
+            gain.gain.value=volume;
+            interference.connect(gain).connect(ctx.destination);
+            interference.onended=()=>finish(true);
+            interference.start();
+            return;
+          }
+          return finish(true);
+        }
         try {
           const u = new SpeechSynthesisUtterance(chunks[i].words);
           if (useVoice && v) { u.voice = v; u.lang = v.lang || "en-US"; } else { u.lang = "en-US"; }
@@ -592,6 +638,7 @@ export function createRadioAudio() {
       Promise.all([transmission,waitForOutput(c,abort.signal)])
         .then(async ([buf])=>{
           if(done)return;
+          if(options.breakup)buf=interruptedCall(c,buf);
           if(mobileOutput && !clean)buf=await mobileRadioBuffer(buf);
           if(done)return;
           // A tab switch or mic takeover can interrupt output during decode.

@@ -13,11 +13,11 @@ export const position=(miles,direction)=>item("Position",miles+" miles "+directi
 export const hold=item("Hold position","hold position|holding position|holding here|stopping here","Confirm you’re stopping where you are.");
 export const moving=(id,path,durationMs=4800)=>({id,path,durationMs});
 
-export function practice({id,title,airportId,start,station="ctaf",topic,find,why,ref,levels=[],established=false},script){
+export function practice({id,title,airportId,start,station="ctaf",topic,find,why,ref,levels=[],established=false,runways},script){
   const field=station==="ctaf";
   const frequency=AIRPORTS[airportId].freqs[station];
   return {
-    id:"radio-"+id,title,airportId,topic,find,levels,local:true,situation:true,badge:frequency.short,
+    id:"radio-"+id,title,airportId,topic,find,levels,runways,local:true,situation:true,badge:frequency.short,
     build(cs,w,realism,options={}){
       const steps=[], initialTraffic=[];
       const run={startNode:start,startFreq:frequency.freq,steps,initialTraffic,altitudeOverride:{},why,ref};

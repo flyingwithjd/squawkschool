@@ -124,7 +124,14 @@ const lines=[
   "unable transition, remain outside the Class Delta airspace, traffic in the pattern",
   "unable transition","remain outside the class","airspace traffic in the pattern",
   "negative","say intentions this time","this time","after the touch and go",
-  "report Squawk Regional in sight","say intentions","vectors Squawk Regional"
+  "report Squawk Regional in sight","say intentions","vectors Squawk Regional",
+  "taxi via","taxi to the cargo ramp via Zulu","taxi via Sierra Delta","taxi via Alfa Foxtrot",
+  "vehicle on the runway","continue, report one mile final","birds are clear","enter right base","report right base",
+  "number three, follow that traffic","on departure turn right heading","traffic on right base, report in sight",
+  "turn right at Charlie","unable stop and go",
+  "cleared through Bravo airspace, maintain","while in Bravo airspace","descend and maintain",
+  "proceed westbound through Charlie airspace","maintain VFR at or below","remain outside Charlie airspace and standby",
+  "expect two minutes","for traffic","taxi to the Zulu ramp via","taxi to the ramp via Zulu"
 ];
 const bank={},jobs=[];
 for (const line of lines) {

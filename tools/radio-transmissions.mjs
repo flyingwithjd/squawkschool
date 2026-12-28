@@ -4,6 +4,7 @@ import {course,practiceCases,randomPractice} from "../radio/data/school.js";
 import {ATIS_LETTERS,createAirport,randomWeather} from "../radio/data/airports.js";
 import {pickAmbientChatter,secondLeg} from "../radio/data/missions.js";
 import {runwayPlan} from "../radio/data/runways.js";
+import {taxiLegs,initialGuidance} from "../radio/data/progressive-taxi.js";
 import {visitors} from "../radio/data/traffic.js";
 import {buildCallsign,RANDOM_TAILS} from "../radio/js/callsign.js";
 import {towerStations} from "../radio/js/controller-voices.js";
@@ -46,7 +47,7 @@ export function transmissions({byAirport=false}={}) {
   }
   function collect(meta){
     airportId=meta.airportId;
-    const id=meta.airportId,selection={crosswindBank:meta.crosswindBank};
+    const id=meta.airportId,selection=meta.runways || {crosswindBank:meta.crosswindBank};
     const plan=runwayPlan(id,selection),airport=createAirport(id,selection);
     const weather=randomWeather(id,airport);
     // A student with the usual visitor's registration gets a different
@@ -75,7 +76,23 @@ export function transmissions({byAirport=false}={}) {
         unable:i%2===1,contact:[undefined,"searching","sighted"][i%3]};
       // Practice and Checkride both use the real-time script.
       const run=meta.build(cs,weather,i%2?"real":"guided",opts);
-      for(const step of run.steps){
+      for(const [index,step] of run.steps.entries()){
+        if(step.evalSpec?.taxiways && step.freqKey==="ground"){
+          const branch=taxiLegs(run.steps,index,cs);
+          if(branch){
+            const initial=initialGuidance(run.steps[index-1],step,branch);
+            if(initial){
+              pilot(plan.text(initial.example));
+              broadcast(plan.scenario(initial.message));
+              pilot(plan.text(initial.readback.hint));
+            }
+            pilot(branch.request);
+            for(const {message,readback} of branch.legs){
+              broadcast(plan.scenario(message));
+              pilot(plan.text(readback.hint));
+            }
+          }
+        }
         for(const msg of [step.broadcast,step.atcReply,step.atcConfirm,step.readbackChallenge,step.arrivalAtc]){
           if(msg)broadcast(plan.scenario(msg));
         }

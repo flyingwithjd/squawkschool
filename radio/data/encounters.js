@@ -241,9 +241,9 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
         [{id:"visitor",path:["dw_30_ext","base_30","final_30"],durationMs:5300}]);
       watchField("Watch the traffic below turn base and final as you cross midfield.");
       call("ctaf","You’re now over midfield at 1,500 ft. Report the crossing and your planned teardrop to the 45° entry for right downwind Runway 30.",
-        "overflying midfield, 1,500, teardrop for right downwind Runway 30",{...field,altitude:1500,keywords:check("midfield","right downwind")});
+        "overflying midfield, 1,500, teardrop for right downwind Runway 30",{...field,altitude:1500,patternEntry:"overhead",keywords:check("right downwind")});
       run.steps.at(-1).pilotGoal="Crossing midfield at 1,500 ft. Plan a teardrop to right downwind.";
-      move("Clear the pattern before descending.","Teardrop to the 45",["teardrop_out","entry_45"],null,null,
+      move("Clear the pattern before descending. Level off at 1,000 feet before turning back.","Teardrop to the 45",["beyond_pattern","tear_level","tear_return","entry_45"],null,null,
         [{id:"visitor",path:rollout,durationMs:5700}]);
     }else move("Approach the 45 at pattern altitude.","Descend to the entry",["entry_45"],null,null,
       [{id:"visitor",path:["final_30",...rollout],durationMs:6500}]);
@@ -341,6 +341,9 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
     if(key==="taxi"||key==="straight"){
       part("taxi",true);
       move("Check the diagram before moving.","Join Bravo",["ramp_edge","twy_b_w","twy_b_join"]);
+    }else if(key==="unfamiliar"){
+      // The progressive instructions already bring the pilot to Mike.
+      position=part(key,true).steps.at(-1).replyPath.at(-1);
     }else if(!atHold){
       part(key,true);
       if(key.startsWith("yield-")||key==="give-way"){
@@ -351,7 +354,7 @@ export function buildEncounter(anchor,cases,cs,weather,options) {
       call("ground","Read back Ground’s revised taxi instruction.","Runway 28R, taxi via Bravo Mike",
         {...right,taxiways:["B","M"],taxiCritical:true},"Runway 28R, taxi via Bravo Mike");
     }
-    if(!atHold)move("Continue on Bravo and turn onto Mike.","Hold short at Mike",[...(position==="twy_b_join"?["twy_b_f"]:[]),...(position==="twy_b_d"?[]:["twy_b_c","twy_b_d"]),"twy_b_m","hs_28r"],
+    if(!atHold && key!=="unfamiliar")move("Continue on Bravo and turn onto Mike.","Hold short at Mike",[...(position==="twy_b_join"?["twy_b_f"]:[]),...(position==="twy_b_d"?[]:["twy_b_c","twy_b_d"]),"twy_b_m","hs_28r"],
       "Enter the runway","Taxi instructions stop at the hold line.");
     if(key==="taxi" && easy){
       // On the first towered taxi, an arrival passes Mike and turns off

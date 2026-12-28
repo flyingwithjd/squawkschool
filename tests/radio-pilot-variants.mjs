@@ -255,7 +255,8 @@ function fullFlights() {
     ["cannot squawk VFR"]);
   exchange("sqf-teardrop","td-8mi",field,
     ["eight miles southwest at forty five hundred overflying midfield at fifteen hundred for right downwind three zero"],
-    ["eight miles southwest at fifteen hundred overflying midfield at forty five hundred for right downwind three zero"]);
+    ["eight miles southwest at fifteen hundred overflying midfield at forty five hundred for right downwind three zero",
+      "eight miles southwest at forty five hundred overflying midfield at one thousand for right downwind three zero"]);
 }
 
 // Fly both final calls in a multi-lap encounter, then test instructions

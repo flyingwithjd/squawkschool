@@ -289,7 +289,7 @@ export function buildShapedWaypoints(startWp, targetNodes) {
       if(cur.bay)shaped.push(...bayLane(cur,false));
     }
     // Give a course reversal room to develop outside the pattern.
-    for(const point of cur.via||[])shaped.push({...point,y:cur.y,ground:false});
+    for(const point of cur.via||[])shaped.push({...point,y:cur.y,ground:!!cur.ground});
     // Finish lining up tangent to the runway even when stopping to wait.
     if (cur.lineUp && prev.ground && !prev.onRunway) {
       const forward=unit(cur.hdg), r=LEAD_RADIUS;

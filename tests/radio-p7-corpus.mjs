@@ -9,6 +9,7 @@ import {course,practiceCases,randomPractice} from "../radio/data/school.js";
 import {secondLeg} from "../radio/data/missions.js";
 import {createAirport,randomWeather} from "../radio/data/airports.js";
 import {runwayPlan} from "../radio/data/runways.js";
+import {progressiveTaxi} from "../radio/data/progressive-taxi.js";
 import {AIRCRAFT_TYPES,buildCallsign,randomTail} from "../radio/js/callsign.js";
 import {pilotVoices,voiceParts} from "../radio/js/voice-pack.js";
 import {spokenPilotCall} from "../radio/js/phraseology.js";
@@ -24,19 +25,29 @@ export function normalizeP7Text(text) {
 
 function* flight(m,variant,options={},callsign=buildCallsign("N172SP")) {
   const airport=m.airportId, scenario=m.id;
-  const selection=m.crosswindBank?{crosswindBank:true}:{};
+  const selection=m.runways || (m.crosswindBank?{crosswindBank:true}:{});
   const field=createAirport(airport,selection);
   const weather=randomWeather(airport,field);
   if(m.departureRunway)weather.departureRunway=m.departureRunway;
   if(m.lahso)field.lahso=weather.lahso=true;
-  const run=runwayPlan(airport,selection).scenario(m.build(callsign,weather,"real",options));
+  const raw=m.build(callsign,weather,"real",options);
+  const progressive=variant.startsWith("progressive");
+  if(progressive){
+    progressiveTaxi(raw,callsign,new Set());
+    const key=variant==="progressive-initial"?"progressiveInitial":"canProgressive";
+    const first=raw.steps.find(s=>s.evalSpec?.[key]);
+    if(!first)return;
+    progressiveTaxi(raw,callsign,new Set([first.id]));
+  }
+  const run=runwayPlan(airport,selection).scenario(raw);
   let node=run.startNode, freq=run.startFreq, abbrevAllowed=false;
   for(const step of run.steps) {
     const nextFreq=field.freqs[step.freqKey]?.freq;
     if(nextFreq && nextFreq!==freq){freq=nextFreq;abbrevAllowed=false}
-    if(step.kind==="transmit" || step.kind==="readback"){
+    if((step.kind==="transmit" || step.kind==="readback") &&
+        (!progressive || step.progressiveLeg || step.progressiveRequest)){
       const id=[variant,airport,scenario,step.id].join("/");
-      const text=step.hint;
+      const text=step.progressiveRequest ? step.progressiveExample : step.hint;
       assert.ok(text && step.evalSpec,id);
       const spoken=spokenPilotCall(text,callsign);
       assert.doesNotMatch(spoken,/\d/,id);
@@ -91,6 +102,9 @@ export function collectP7Corpus() {
       const callsign=buildCallsign(randomTail(),type.id);
       add([flight(inbound,"type-"+type.id,{},callsign).next().value]);
     }
+    // Exercise the words the student actually hears on the alternate path.
+    for(const m of [...missions,...practiceCases])add(flight(m,"progressive"));
+    for(const m of [...missions,...practiceCases])add(flight(m,"progressive-initial"));
   } finally {
     Math.random=original;
   }

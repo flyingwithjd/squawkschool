@@ -24,6 +24,8 @@ const aliases={
   "say your position":"say position","say your altitude":"say altitude","say your intentions":"say intentions",
   "say your parking":"say parking","say your direction of flight":"say direction of flight",
   "hold short line":"hold short","holding short":"hold short","the 45":"45°","45 degree exit":"45° exit",
+  "alternate midfield entry":"direct midfield","45 entry":"45°","the forty five":"45°","forty five entry":"45°",
+  "tear drop":"teardrop","teardrop to the 45":"teardrop","teardrop to 45":"teardrop","teardrop to the forty five":"teardrop",
   "no joy":"negative contact","looking for traffic":"negative contact","call sign":"callsign","tail number":"callsign",
   "short callsign":"callsign","last three":"callsign","last 3":"callsign","class delta":"Class D","class charlie":"Class C",
   "full callsign":"callsign","abbreviated callsign":"callsign","shorten callsign":"callsign",

@@ -33,7 +33,29 @@ export function pilotPhrases(text) {
     .replace(/\b(?:extend(?:ing)?|continu(?:e|ing)(?: on)?) (?:the |our |my |this )?(?=(?:(?:right|left) )?downwind\b)/g, "extend ")
     .replace(/\b(?:stay(?:ing)?|remain(?:ing)?) (?:well )?clear of (?=(?:the )?(?:(?:class )?(?:bravo|charlie|delta)|airspace)\b)/g, "remain outside ")
     .replace(/\b(?:overfly|overflying|crossing) (?:the )?(?:middle|center) of (?:the )?field\b/g, "crossing midfield")
+    .replace(/\b(?:tear|tier) drop\b/g,"teardrop")
     .replace(/\bapron\b/g, "ramp");
+}
+
+// These calls can all contain "midfield" and "downwind". Identify what
+// the pilot is doing now, separately from the leg they intend to join.
+export function patternEntry(text,phase){
+  const midfield=/\bmidfield\b/.test(text);
+  const crossing=/\b(?:(?:cross(?:ing)?|over|overfly(?:ing)?|overhead|passing over) (?:the )?(?:field|midfield)|midfield (?:crossing|crosswind)|overhead)\b/.test(text);
+  const direct=/\b(?:direct(?:ly)? (?:to )?(?:a )?midfield|midfield (?:entry|direct)|(?:entering|joining) (?:the )?(?:(?:left|right) )?downwind (?:direct(?:ly)? )?at midfield)\b/.test(text);
+  const angle=/\b(?:45|forty five|four five)\b/.test(text);
+  const tear=/\bteardrop(?:ping)?\b/.test(text);
+  if(/\b(?:negative|not|unable|cannot|won t|departing|leaving|straight in|turning base|on final|go around)\b/.test(text))return false;
+  switch(phase){
+    case "direct": return (direct || crossing && midfield) && !angle && !tear && !/\b(?:above|descending|overfly|overflying)\b/.test(text);
+    case "overhead": return (crossing || midfield) && (tear || angle) && !direct &&
+      !/\b(?:(?:inbound to|will|plan to|going to) (?:cross|overfly|pass|be over)|approaching|before|descending|on (?:the )?(?:45|forty five))\b/.test(text);
+    case "diagonal": return angle && !direct && !crossing &&
+      !/\b(?:will enter|will join|plan to|inbound for|descending|already on)\b/.test(text);
+    case "established": return !direct && !angle && !crossing && !tear &&
+      !/\b(?:joining|entering|to join|to enter|inbound|for (?:the )?(?:(?:left|right) )?downwind)\b/.test(text);
+    default:return false;
+  }
 }
 
 export function landingIntent(phrases) {
@@ -168,7 +190,7 @@ export function pilotMeaning(text, digits, kw, spec) {
   if (terms.includes("midfield") && /\b(?:(?:not|won t|unable to|cannot) (?:report|call)(?:ing)?|already midfield)\b/.test(text)) return false;
   if (terms.includes("closed traffic") && /\b(?:leave|leaving|exit|exiting|departing) (?:the )?pattern\b/.test(text)) return false;
   if (terms.includes("base") && /\b(?:left base|unable to report|cannot report|not reporting|not turning)\b/.test(text)) return false;
-  if (spec.positionNow && (terms.includes("base") || terms.includes("midfield"))) {
+  if (spec.positionNow && (terms.includes("base") || terms.includes("right base") || terms.includes("midfield"))) {
     if (towerHasBase.test(text) || pilotWillReport.test(text) ||
         /\b(?:will|ll|going to|before|until|waiting|next|not yet|almost|call midfield|report midfield)\b/.test(text)) return false;
   }
