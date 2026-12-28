@@ -1,9 +1,9 @@
 // A single polar and reference speed for the drag illustration and the
 // neighboring power experiment. Idealized airplane, no POH limits implied.
-import { h,s } from "../core/util.js?v=ca0d48736e";
-import { frame,slider,chips } from "./base.js?v=ca0d48736e";
-import { path,box,group,many,line,dot,poly,label,ink,dim,gold,blue,green,bg,muted,fine } from "./plot.js?v=ca0d48736e";
-import { curveAt } from "./powercurve.js?v=ca0d48736e";
+import { h,s } from "../core/util.js?v=0e62e41bda";
+import { frame,slider,chips } from "./base.js?v=0e62e41bda";
+import { path,box,group,many,line,dot,poly,label,ink,dim,gold,blue,green,bg,muted,fine } from "./plot.js?v=0e62e41bda";
+import { curveAt } from "./powercurve.js?v=0e62e41bda";
 
 const ref=100, lo=55, hi=145;
 export function contributions(kt){

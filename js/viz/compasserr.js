@@ -2,12 +2,12 @@
 // For the turn, project a dipped magnetic field into a tilted card.
 // This is a schematic, without the float's mass, friction or damping.
 // The PHAK rollout estimate is deliberately separate from this geometry.
-import {slider,chips,tween} from "./base.js?v=ca0d48736e";
-import {weatherWindow} from "./weather-window.js?v=ca0d48736e";
-import {headingGauge} from "./round-gauges.js?v=ca0d48736e";
-import {wrap,headingText,magneticCard,compassScale} from "./magnetic-card.js?v=ca0d48736e";
-import {box,line,label,gold,ink,dim,blue,rad} from "./plot.js?v=ca0d48736e";
-import {edge,shadow} from "./drafting.js?v=ca0d48736e";
+import {slider,chips,tween} from "./base.js?v=0e62e41bda";
+import {weatherWindow} from "./weather-window.js?v=0e62e41bda";
+import {headingGauge} from "./round-gauges.js?v=0e62e41bda";
+import {wrap,headingText,magneticCard,compassScale} from "./magnetic-card.js?v=0e62e41bda";
+import {box,line,label,gold,ink,dim,blue,rad} from "./plot.js?v=0e62e41bda";
+import {edge,shadow} from "./drafting.js?v=0e62e41bda";
 
 export function turnReading(course,side,progress,dip){
   const toward=course.startsWith("to"),north=course.endsWith("n");

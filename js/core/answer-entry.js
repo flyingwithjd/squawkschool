@@ -1,4 +1,4 @@
-import { h } from "./util.js?v=ca0d48736e";
+import { h } from "./util.js?v=0e62e41bda";
 
 // Reject incomplete values before grading. A malformed time or an empty
 // letter shouldn't cost a student an attempt or reveal the solution.

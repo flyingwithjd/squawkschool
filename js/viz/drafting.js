@@ -1,7 +1,7 @@
 // Shared drawing vocabulary for ground school and the flight exhibits.
 // The Skyhawk drawings share proportions and wheel locations with the checklists.
-import { yokeMark } from "./yoke.js?v=ca0d48736e";
-import { dim,ink,blue,gold,bg,muted,line,path,dot,group,box,rad,label,many,poly } from "./plot.js?v=ca0d48736e";
+import { yokeMark } from "./yoke.js?v=0e62e41bda";
+import { dim,ink,blue,gold,bg,muted,line,path,dot,group,box,rad,label,many,poly } from "./plot.js?v=0e62e41bda";
 const profile = new URL("../../assets/skyhawk-profile.svg",import.meta.url).href;
 const small = new URL("../../assets/skyhawk-small.png",import.meta.url).href;
 const plan = new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;

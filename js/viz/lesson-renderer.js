@@ -2,9 +2,9 @@
 // Keep the same scene, camera, controls and hit tests if the device has no
 // WebGL context. The CPU drawing code is downloaded only on those devices.
 import { Color, Vector4, WebGLRenderer } from "three";
-import { h, loadPart } from "../core/util.js?v=ca0d48736e";
+import { h, loadPart } from "../core/util.js?v=0e62e41bda";
 
-const loadSoftware = () => loadPart(import.meta.url,"./line-plot.js?v=ca0d48736e");
+const loadSoftware = () => loadPart(import.meta.url,"./line-plot.js");
 
 // Three rebuilds its GL state after a reset. Restore the background and
 // logical viewport (fractional CSS widths can round differently from the

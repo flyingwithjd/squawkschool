@@ -1,11 +1,11 @@
 // Base to final (AFH 5, 7, 9 and PHAK 5). Same coordinated level
 // turn each time. The air mass drifts east (+) or west (−) at a steady
 // speed. Finish when the *ground track* points north, not the nose.
-import {frame,row,chips,slider} from "./base.js?v=ca0d48736e";
-import {s,h} from "../core/util.js?v=ca0d48736e";
-import {line,path,label,dot,poly,many,arrow,box,group,deg,ink,dim,blue,gold,green} from "./plot.js?v=ca0d48736e";
-import {overhead,edge,steel,shadow} from "./drafting.js?v=ca0d48736e";
-import {levelTurn} from "./turn-rate.js?v=ca0d48736e";
+import {frame,row,chips,slider} from "./base.js?v=0e62e41bda";
+import {s,h} from "../core/util.js?v=0e62e41bda";
+import {line,path,label,dot,poly,many,arrow,box,group,deg,ink,dim,blue,gold,green} from "./plot.js?v=0e62e41bda";
+import {overhead,edge,steel,shadow} from "./drafting.js?v=0e62e41bda";
+import {levelTurn} from "./turn-rate.js?v=0e62e41bda";
 
 const tas=75,bank=25;
 const {feet:radius,seconds}=levelTurn(tas,bank);

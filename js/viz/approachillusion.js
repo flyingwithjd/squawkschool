@@ -1,11 +1,11 @@
 // GL15 & GL17. Project the same approach from one fixed eye position.
 // Shapes, terrain and lights are drawn once per change, never on a timer.
 // Illusion directions: AIM 8-1-5, AFH 11 and PHAK 17.
-import { frame, chips } from "./base.js?v=ca0d48736e";
-import {aircraft,steel,shadow} from "./drafting.js?v=ca0d48736e";
-import {arrow,line,path,box,label,dim,ink,gold,green} from "./plot.js?v=ca0d48736e";
-import { h, s } from "../core/util.js?v=ca0d48736e";
-import {approachPaint,end} from "./approach-paint.js?v=ca0d48736e";
+import { frame, chips } from "./base.js?v=0e62e41bda";
+import {aircraft,steel,shadow} from "./drafting.js?v=0e62e41bda";
+import {arrow,line,path,box,label,dim,ink,gold,green} from "./plot.js?v=0e62e41bda";
+import { h, s } from "../core/util.js?v=0e62e41bda";
+import {approachPaint,end} from "./approach-paint.js?v=0e62e41bda";
 export {approachPaint};
 
 export const illusions={

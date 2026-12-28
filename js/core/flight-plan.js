@@ -1,8 +1,8 @@
-import { circuitStops, flightVariants, heading, lessons, planCircuit } from "./circuit.js?v=ca0d48736e";
-import { briefSteps } from "./lab-brief.js?v=ca0d48736e";
-import { airfieldSteps } from "./lab-airfield.js?v=ca0d48736e";
-import { groundSteps } from "./lab-ground.js?v=ca0d48736e";
-import { patternSteps } from "./lab-pattern.js?v=ca0d48736e";
+import { circuitStops, flightVariants, heading, lessons, planCircuit } from "./circuit.js?v=0e62e41bda";
+import { briefSteps } from "./lab-brief.js?v=0e62e41bda";
+import { airfieldSteps } from "./lab-airfield.js?v=0e62e41bda";
+import { groundSteps } from "./lab-ground.js?v=0e62e41bda";
+import { patternSteps } from "./lab-pattern.js?v=0e62e41bda";
 
 const aim = "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/";
 const ground = "https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/03_afh_ch2.pdf";

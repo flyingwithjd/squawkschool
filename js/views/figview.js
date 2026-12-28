@@ -1,15 +1,15 @@
-import { findInGroups } from "./find.js?v=ca0d48736e";
+import { findInGroups } from "./find.js?v=0e62e41bda";
 // FAA figure viewer and the Figure practice pages (/figures, /figures/<n>).
 // The viewer is a native scroll box: at Fit the figure fills the box exactly, so a one-finger swipe scrolls the page; zoomed
 // in, the box scrolls in both directions and hands the swipe back to the page at its edges (no scroll trap). Two-finger pinch,
 // Ctrl+wheel, double-click/double-tap and the − / + / Fit buttons zoom about a point. Nothing animates: 0 frames when idle.
-import { buildQueue, onlyReached } from "../core/progress.js?v=ca0d48736e";
-import { nextReviewAt } from "../core/srs.js?v=ca0d48736e";
-import { h, esc, reviewTime, shuffle } from "../core/util.js?v=ca0d48736e";
-import { FIGS, GROUPS, SUPP, credit, figLink, figureName } from "../../data/figures.js?v=ca0d48736e";
-import { LESSONS } from "../../data/catalog.js?v=ca0d48736e";
-import { FIGURE_ITEMS } from "../../data/references.js?v=ca0d48736e";
-import { withQuestions } from "./practice.js?v=ca0d48736e";
+import { buildQueue, onlyReached } from "../core/progress.js?v=0e62e41bda";
+import { nextReviewAt } from "../core/srs.js?v=0e62e41bda";
+import { h, esc, reviewTime, shuffle } from "../core/util.js?v=0e62e41bda";
+import { FIGS, GROUPS, SUPP, credit, figLink, figureName } from "../../data/figures.js?v=0e62e41bda";
+import { LESSONS } from "../../data/catalog.js?v=0e62e41bda";
+import { FIGURE_ITEMS } from "../../data/references.js?v=0e62e41bda";
+import { withQuestions } from "./practice.js?v=0e62e41bda";
 const STEPS = [1, 1.5, 2, 3, 4, 6];
 export function figViewer(nums, { compact = false, guided = false, finish = null, questionId = null } = {}) {
   nums = [].concat(nums).filter((n) => FIGS[n]); const wrap = h("div", { class: "figv" + (compact ? " compact" : "") });
@@ -187,10 +187,10 @@ function makeGuide(n, focusStep, wrap, finish, questionId) {
       next.setAttribute("aria-busy","true");
       try {
         if (questionId) {
-          const { FIGURE_ANSWERS } = await import("../../data/figure-answers.js?v=ca0d48736e");
+          const { FIGURE_ANSWERS } = await import("../../data/figure-answers.js?v=0e62e41bda");
           steps = FIGURE_ANSWERS[n]?.(questionId);
         } else {
-          const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=ca0d48736e");
+          const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=0e62e41bda");
           steps = FIGURE_GUIDES[n];
         }
         if (!steps?.length) throw new Error("Missing figure guide");

@@ -1,12 +1,12 @@
 // Page names and definitions work offline even when the optional lesson
 // text has not arrived. Student vocabulary can point to more than one page.
-import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=ca0d48736e";
-import { loadPart } from "./util.js?v=ca0d48736e";
-import { LESSONS } from "../../data/catalog.js?v=ca0d48736e";
-import index from "../../data/pageindex.js?v=ca0d48736e";
+import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=0e62e41bda";
+import { loadPart } from "./util.js?v=0e62e41bda";
+import { LESSONS } from "../../data/catalog.js?v=0e62e41bda";
+import index from "../../data/pageindex.js?v=0e62e41bda";
 
-import { mathActivity } from "../../data/math-index.js?v=ca0d48736e";
-import { lookupTarget } from "./lookup-targets.js?v=ca0d48736e";
+import { mathActivity } from "../../data/math-index.js?v=0e62e41bda";
+import { lookupTarget } from "./lookup-targets.js?v=0e62e41bda";
 
 export { normalizeQuery, lookupTarget };
 // Use the learner's words locally. A reference click sends only the FAA
@@ -140,11 +140,11 @@ async function indexGlossary() {
 export function searchComplete() { return complete; }
 export function loadSearchText() {
   if (!pending) pending = Promise.all([
-    ready || optional("../../data/searchpages.js?v=ca0d48736e").then(m => m && pageText(m.default)),
-    handbook.size || optional("../../data/phak-pages.js?v=ca0d48736e"),
-    topicsReady || optional("../../data/handbook-topics.js?v=ca0d48736e"),
-    optional("../../data/teaching-index.js?v=ca0d48736e"),
-    optional("./study-search.js?v=ca0d48736e"),
+    ready || optional("../../data/searchpages.js").then(m => m && pageText(m.default)),
+    handbook.size || optional("../../data/phak-pages.js"),
+    topicsReady || optional("../../data/handbook-topics.js"),
+    optional("../../data/teaching-index.js"),
+    optional("./study-search.js"),
     glossaryReady || indexGlossary()
   ]).then(async ([text,refs,topics,prompts,search]) => {
     // Searching can continue while the next index is built. Publish the

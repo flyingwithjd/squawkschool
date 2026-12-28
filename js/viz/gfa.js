@@ -1,8 +1,8 @@
 // A synthetic route, with one weather field sampled by the plan view,
 // labels and terrain profile. No location or feed is operational.
-import {chips,slider,row} from "./base.js?v=ca0d48736e";
-import {pxScene,T,L,C,P,R,INK} from "./kit.js?v=ca0d48736e";
-import {h} from "../core/util.js?v=ca0d48736e";
+import {chips,slider,row} from "./base.js?v=0e62e41bda";
+import {pxScene,T,L,C,P,R,INK} from "./kit.js?v=0e62e41bda";
+import {h} from "../core/util.js?v=0e62e41bda";
 
 const ink="#0b1522",soft="#c4d5e3",gold="#ffcd6c",blue="#92d5ed";
 const categories=["VFR","MVFR","IFR","LIFR"];

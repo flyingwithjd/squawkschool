@@ -1,9 +1,9 @@
-import { mathPractice } from "./math-practice.js?v=ca0d48736e";
-import { mathByPage } from "../../data/math-index.js?v=ca0d48736e";
-import { illustrationCheck } from "../../data/illustration-checks.js?v=ca0d48736e";
-import { pageTools, icon, followInspection } from "./study-tools.js?v=ca0d48736e";
-import { h } from "../core/util.js?v=ca0d48736e";
-import { showPart } from "../core/rich.js?v=ca0d48736e";
+import { mathPractice } from "./math-practice.js?v=0e62e41bda";
+import { mathByPage } from "../../data/math-index.js?v=0e62e41bda";
+import { illustrationCheck } from "../../data/illustration-checks.js?v=0e62e41bda";
+import { pageTools, icon, followInspection } from "./study-tools.js?v=0e62e41bda";
+import { h } from "../core/util.js?v=0e62e41bda";
+import { showPart } from "../core/rich.js?v=0e62e41bda";
 
 // Optional connections within a page. A control supplies a topic, never
 // a selector or a scroll offset. Missing topics use the active pane, then

@@ -1,12 +1,12 @@
 // Three transmissions on a single approach. ATC can change the plan
 // even after the pilot has heard and read back a landing clearance.
-import {frame,svg} from "./base.js?v=ca0d48736e";
-import {practiceCalls} from "./radio-choice.js?v=ca0d48736e";
-import {playReply} from "./play-reply.js?v=ca0d48736e";
-import {runwayView} from "./runway-view.js?v=ca0d48736e";
-import {ridges,controlTower,hangar,halo,tailView} from "./drafting.js?v=ca0d48736e";
-import {box,path,poly,many,dot} from "./plot.js?v=ca0d48736e";
-import {h,s} from "../core/util.js?v=ca0d48736e";
+import {frame,svg} from "./base.js?v=0e62e41bda";
+import {practiceCalls} from "./radio-choice.js?v=0e62e41bda";
+import {playReply} from "./play-reply.js?v=0e62e41bda";
+import {runwayView} from "./runway-view.js?v=0e62e41bda";
+import {ridges,controlTower,hangar,halo,tailView} from "./drafting.js?v=0e62e41bda";
+import {box,path,poly,many,dot} from "./plot.js?v=0e62e41bda";
+import {h,s} from "../core/util.js?v=0e62e41bda";
 
 const me="Skyhawk One Seven Two Sierra Papa";
 export const calls=[

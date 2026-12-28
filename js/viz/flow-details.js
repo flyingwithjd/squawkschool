@@ -1,9 +1,9 @@
 // Off-panel checks in the guided flow. Keep the instrument panel one click
 // away, and show the same 172S controls used in the inspection and emergencies.
-import {box,path,line,group,many,label,dot,arrow,grid,ink,dim,gold,bg,blue} from "./plot.js?v=ca0d48736e";
-import {metal,edge,steel,shadow,onRamp,hangar,ridges,flip} from "./drafting.js?v=ca0d48736e";
-import {cabinAccess,controlLock,restraints,fuelSelector,fuelShutoff,toeBrakes} from "./cockpit-details.js?v=ca0d48736e";
-import {profile} from "./pilot-profile.js?v=ca0d48736e";
+import {box,path,line,group,many,label,dot,arrow,grid,ink,dim,gold,bg,blue} from "./plot.js?v=0e62e41bda";
+import {metal,edge,steel,shadow,onRamp,hangar,ridges,flip} from "./drafting.js?v=0e62e41bda";
+import {cabinAccess,controlLock,restraints,fuelSelector,fuelShutoff,toeBrakes} from "./cockpit-details.js?v=0e62e41bda";
+import {profile} from "./pilot-profile.js?v=0e62e41bda";
 
 function walkaround(){
   const board=box(-52,-64,105,136,"#28405a",steel,8)+box(-44,-55,89,116,shadow,metal,3)+

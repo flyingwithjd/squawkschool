@@ -1,16 +1,16 @@
 // Optional, unscored practice after a miss or an uncertain answer. Load only
 // on request. Closing the sheet returns to the same explanation and scroll.
-import { h, shuffle, loadPart } from "../core/util.js?v=ca0d48736e";
-import { parseSrc, pohLocator } from "../core/reading.js?v=ca0d48736e";
-import { mathIndex } from "../../data/math-index.js?v=ca0d48736e";
-import { reviewSkill, reviewRunways } from "../../data/math-review.js?v=ca0d48736e";
-import { icon } from "./study-tools.js?v=ca0d48736e";
-import { revealStudyPanel } from "./studyhelp.js?v=ca0d48736e";
-import { mathPractice } from "./math-practice.js?v=ca0d48736e";
-import { loadPractice, loadLesson } from "./lesson-content.js?v=ca0d48736e";
-import { pagesOf } from "../core/flow.js?v=ca0d48736e";
-import { answerEntry, revealAnswer } from "../core/answer-entry.js?v=ca0d48736e";
-import { runwayFields } from "../core/runway-math.js?v=ca0d48736e";
+import { h, shuffle, loadPart } from "../core/util.js?v=0e62e41bda";
+import { parseSrc, pohLocator } from "../core/reading.js?v=0e62e41bda";
+import { mathIndex } from "../../data/math-index.js?v=0e62e41bda";
+import { reviewSkill, reviewRunways } from "../../data/math-review.js?v=0e62e41bda";
+import { icon } from "./study-tools.js?v=0e62e41bda";
+import { revealStudyPanel } from "./studyhelp.js?v=0e62e41bda";
+import { mathPractice } from "./math-practice.js?v=0e62e41bda";
+import { loadPractice, loadLesson } from "./lesson-content.js?v=0e62e41bda";
+import { pagesOf } from "../core/flow.js?v=0e62e41bda";
+import { answerEntry, revealAnswer } from "../core/answer-entry.js?v=0e62e41bda";
+import { runwayFields } from "../core/runway-math.js?v=0e62e41bda";
 
 function summary(symbol,title) {
   const el=h("summary",{});
@@ -114,7 +114,7 @@ export function experiment(dialog,[key,type,label,,options]) {
     const active=()=>visual===host && host.isConnected && dialog.open && panel.open;
     panel.append(host);
     try {
-      const {previewVisual}=await loadPart(import.meta.url,"./lesson.js?v=ca0d48736e");
+      const {previewVisual}=await loadPart(import.meta.url,"./lesson.js");
       if (!active()) return;
       host.replaceChildren();
       const drawing=await previewVisual(host,key,type,options);
@@ -203,7 +203,7 @@ export async function workThrough(dialog,key,item,repeat=false) {
   body.append(more);
   if(practice){
     try {
-      const {mountMath}=await loadPart(import.meta.url,"./mental-math.js?v=ca0d48736e");
+      const {mountMath}=await loadPart(import.meta.url,"./mental-math.js");
       if(!dialog.isConnected || !dialog.open || !practice.isConnected)return;
       practice.replaceChildren();
       mountMath(practice,[math],{review:true,omitRunway:reviewRunways[item.id]});

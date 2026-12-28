@@ -1,17 +1,17 @@
-import { prepareExplanation, explanationFor, matchesMistake } from "../core/choice-explanation.js?v=ca0d48736e";
-import { parseSrc, pohLocator } from "../core/reading.js?v=ca0d48736e";
-import { allLabel } from "./practice.js?v=ca0d48736e";
-import { studyInfo, openStudyDialog } from "./studyhelp.js?v=ca0d48736e";
+import { prepareExplanation, explanationFor, matchesMistake } from "../core/choice-explanation.js?v=0e62e41bda";
+import { parseSrc, pohLocator } from "../core/reading.js?v=0e62e41bda";
+import { allLabel } from "./practice.js?v=0e62e41bda";
+import { studyInfo, openStudyDialog } from "./studyhelp.js?v=0e62e41bda";
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, reviewTime, toast, loadPart } from "../core/util.js?v=ca0d48736e";
-import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=ca0d48736e";
-import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=ca0d48736e";
-import { S, save } from "../core/store.js?v=ca0d48736e";
-import { TOPICS, LESSONS, secKey } from "../../data/catalog.js?v=ca0d48736e";
-import reviewPanes from "../../data/review-panes.js?v=ca0d48736e";
+import { h, esc, shuffle, reviewTime, toast, loadPart } from "../core/util.js?v=0e62e41bda";
+import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=0e62e41bda";
+import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=0e62e41bda";
+import { S, save } from "../core/store.js?v=0e62e41bda";
+import { TOPICS, LESSONS, secKey } from "../../data/catalog.js?v=0e62e41bda";
+import reviewPanes from "../../data/review-panes.js?v=0e62e41bda";
 
-import { rich, autoTerms } from "../core/rich.js?v=ca0d48736e";
-import { figViewer, walkButton } from "./figview.js?v=ca0d48736e";
+import { rich, autoTerms } from "../core/rich.js?v=0e62e41bda";
+import { figViewer, walkButton } from "./figview.js?v=0e62e41bda";
 
 // Bind the set once for this session, its report and every continuation.
 // Two open checks must never change one another's question lookup.
@@ -66,7 +66,7 @@ function practiceButton(it, title = "Work it out", repeat = false) {
     async function draw() {
       body.replaceChildren(h("p",{role:"status"},"Opening the exercise…"));
       try {
-        const {workThrough}=await loadPart(import.meta.url,"./work-through.js?v=ca0d48736e");
+        const {workThrough}=await loadPart(import.meta.url,"./work-through.js");
         if(dialog.open && dialog.isConnected)await workThrough(dialog,key,it,repeat);
       } catch {
         if(!dialog.open || !dialog.isConnected)return;

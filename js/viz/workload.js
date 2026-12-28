@@ -1,11 +1,11 @@
 // PHAK 2, Figures 2-19 and 2-20. The blocks show competing demands,
 // not a measurement of human capacity. Flying and scanning always stay.
-import {chips} from "./base.js?v=ca0d48736e";
-import {h} from "../core/util.js?v=ca0d48736e";
-import {weatherWindow} from "./weather-window.js?v=ca0d48736e";
-import {fields} from "./flight-window.js?v=ca0d48736e";
-import {aircraft,edge,metal,ridges,shadow,steel} from "./drafting.js?v=ca0d48736e";
-import {path,box,line,dot,label,many,ink,gold,blue,red,dim} from "./plot.js?v=ca0d48736e";
+import {chips} from "./base.js?v=0e62e41bda";
+import {h} from "../core/util.js?v=0e62e41bda";
+import {weatherWindow} from "./weather-window.js?v=0e62e41bda";
+import {fields} from "./flight-window.js?v=0e62e41bda";
+import {aircraft,edge,metal,ridges,shadow,steel} from "./drafting.js?v=0e62e41bda";
+import {path,box,line,dot,label,many,ink,gold,blue,red,dim} from "./plot.js?v=0e62e41bda";
 
 const jobs=[
   ["chart","Field diagram","Before start",0],

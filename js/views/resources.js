@@ -1,10 +1,10 @@
-import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=ca0d48736e";
-import { drawing } from "./illustrations.js?v=ca0d48736e";
-import { h, toast, download } from "../core/util.js?v=ca0d48736e";
-import { navigate } from "../core/route.js?v=ca0d48736e";
-import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=ca0d48736e";
-import { ktHistory, ktDay } from "../core/kthist.js?v=ca0d48736e";
-import { page, foot } from "./layout.js?v=ca0d48736e";
+import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=0e62e41bda";
+import { drawing } from "./illustrations.js?v=0e62e41bda";
+import { h, toast, download } from "../core/util.js?v=0e62e41bda";
+import { navigate } from "../core/route.js?v=0e62e41bda";
+import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=0e62e41bda";
+import { ktHistory, ktDay } from "../core/kthist.js?v=0e62e41bda";
+import { page, foot } from "./layout.js?v=0e62e41bda";
 
 export function tools(host) {
   const p = page(host); const sims = (S().sims || []).filter(s => /^s[1-4]$/.test(s.stage)); const kt = ktHistory(), last = kt[kt.length - 1];

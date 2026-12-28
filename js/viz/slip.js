@@ -1,13 +1,13 @@
 // Three projections of the same approach. Crab uses 65 KTAS and a direct
 // crosswind. Slip and glide angles illustrate direction, never target values.
-import {frame,chips,slider,svg} from "./base.js?v=ca0d48736e";
-import {s,h} from "../core/util.js?v=ca0d48736e";
-import {tailView,mainTireOffset,aircraft,overhead,hangar,ridges,pine,halo,metal,steel,edge,shadow} from "./drafting.js?v=ca0d48736e";
-import {arrow,path,line,blue,gold,dim,dot,group,label,ink,many,green,box,rad} from "./plot.js?v=ca0d48736e";
-import {windField} from "./windfield.js?v=ca0d48736e";
-import {shortFinal} from "./runway-view.js?v=ca0d48736e";
-import {paintNumber} from "./number-paint.js?v=ca0d48736e";
-import {windTriangle,runway,bearing} from "./wind-math.js?v=ca0d48736e";
+import {frame,chips,slider,svg} from "./base.js?v=0e62e41bda";
+import {s,h} from "../core/util.js?v=0e62e41bda";
+import {tailView,mainTireOffset,aircraft,overhead,hangar,ridges,pine,halo,metal,steel,edge,shadow} from "./drafting.js?v=0e62e41bda";
+import {arrow,path,line,blue,gold,dim,dot,group,label,ink,many,green,box,rad} from "./plot.js?v=0e62e41bda";
+import {windField} from "./windfield.js?v=0e62e41bda";
+import {shortFinal} from "./runway-view.js?v=0e62e41bda";
+import {paintNumber} from "./number-paint.js?v=0e62e41bda";
+import {windTriangle,runway,bearing} from "./wind-math.js?v=0e62e41bda";
 
 const offset=n=>n>0?"Right":n<0?"Left":"";
 export function approach(mode,kt){

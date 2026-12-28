@@ -1,18 +1,18 @@
 // Original teaching diagrams. Angles and distances are schematic except
 // where a marked scale is present. Nothing here is a navigation chart.
-import {paintNumber} from "./number-paint.js?v=ca0d48736e";
-import {flatDetail} from "./wheel-detail.js?v=ca0d48736e";
-import {shortFinal} from "./runway-view.js?v=ca0d48736e";
-import {routeOptions} from "./route-options.js?v=ca0d48736e";
-import {lateLeg,runwayOutage} from "./late-arrival.js?v=ca0d48736e";
-import {trafficProfile} from "./traffic-profile.js?v=ca0d48736e";
-import {pressurePanel} from "./case-instruments.js?v=ca0d48736e";
-import { doorNoise } from "./flight-window.js?v=ca0d48736e";
-import { esc } from "../core/util.js?v=ca0d48736e";
-import {aircraft,yoke,hangar,pine,ridges,controlTower,overhead,halo,tailView,mainTireOffset,compass,bearing} from "./drafting.js?v=ca0d48736e";
-import {river,road,roadView,town,hills,lake,runwayIcon} from "./map-ink.js?v=ca0d48736e";
-import {alphaSign,holdLines,taxiTrainer,bravoCrossing,runwayStatus} from "./runway-boundary.js?v=ca0d48736e";
-import {cumulus,layer} from "./weather-art.js?v=ca0d48736e";
+import {paintNumber} from "./number-paint.js?v=0e62e41bda";
+import {flatDetail} from "./wheel-detail.js?v=0e62e41bda";
+import {shortFinal} from "./runway-view.js?v=0e62e41bda";
+import {routeOptions} from "./route-options.js?v=0e62e41bda";
+import {lateLeg,runwayOutage} from "./late-arrival.js?v=0e62e41bda";
+import {trafficProfile} from "./traffic-profile.js?v=0e62e41bda";
+import {pressurePanel} from "./case-instruments.js?v=0e62e41bda";
+import { doorNoise } from "./flight-window.js?v=0e62e41bda";
+import { esc } from "../core/util.js?v=0e62e41bda";
+import {aircraft,yoke,hangar,pine,ridges,controlTower,overhead,halo,tailView,mainTireOffset,compass,bearing} from "./drafting.js?v=0e62e41bda";
+import {river,road,roadView,town,hills,lake,runwayIcon} from "./map-ink.js?v=0e62e41bda";
+import {alphaSign,holdLines,taxiTrainer,bravoCrossing,runwayStatus} from "./runway-boundary.js?v=0e62e41bda";
+import {cumulus,layer} from "./weather-art.js?v=0e62e41bda";
 const ink="#e2ebf6", soft="#abc0d7", dim="#4a627d", bg="#0c1724", navy="#17283b",
   gold="#ffc15f", pale="#ffe9b1", cyan="#76d1e6", risk="#ff9780";
 const line=(d,c=dim,w=1,dash="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"`:""}/>`;

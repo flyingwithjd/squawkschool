@@ -1,8 +1,8 @@
 // One practice COM. Only the standby channel is editable. No microphone,
 // external service or timing requirement. Read and listen are equivalent.
-import { h } from "../core/util.js?v=ca0d48736e";
-import { lessonVoice } from "./lesson-voice.js?v=ca0d48736e";
-import { revealInPlace } from "./reveal-in-place.js?v=ca0d48736e";
+import { h } from "../core/util.js?v=0e62e41bda";
+import { lessonVoice } from "./lesson-voice.js?v=0e62e41bda";
+import { revealInPlace } from "./reveal-in-place.js?v=0e62e41bda";
 
 const me="Skyhawk Eight Three One Foxtrot Whiskey";
 export const calls=[

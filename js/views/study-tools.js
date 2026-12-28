@@ -1,7 +1,7 @@
-import { S } from "../core/store.js?v=ca0d48736e";
-import { h, toast, loadPart } from "../core/util.js?v=ca0d48736e";
-import { navigate } from "../core/route.js?v=ca0d48736e";
-import { pageInfo, editPage, upcoming, setEntry, today } from "../core/study.js?v=ca0d48736e";
+import { S } from "../core/store.js?v=0e62e41bda";
+import { h, toast, loadPart } from "../core/util.js?v=0e62e41bda";
+import { navigate } from "../core/route.js?v=0e62e41bda";
+import { pageInfo, editPage, upcoming, setEntry, today } from "../core/study.js?v=0e62e41bda";
 
 const paths = {
   math: "M3 7h7M6.5 3.5v7M14 7h7M4 14l5 5m-5 0 5-5M14 15h7m-7 4h7",
@@ -55,7 +55,7 @@ export function pageTools(key, currentPane) {
     if (lookup.disabled) return;
     lookup.disabled = true;
     try {
-      const {openLookup} = await loadPart(import.meta.url,"./lookup.js?v=ca0d48736e");
+      const {openLookup} = await loadPart(import.meta.url,"./lookup.js");
       if (lookup.isConnected) openLookup(el.closest(".reader") || el,lookup);
     } catch { toast("Search didn’t open. Try again or use Course."); }
     finally { lookup.disabled=false; }

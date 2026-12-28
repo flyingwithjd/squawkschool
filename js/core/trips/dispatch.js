@@ -1,4 +1,4 @@
-import { fmt, lb, feet, gal, zulu, sheet, yes, no, calc, chart, legs, at, step, trip } from "./brief.js?v=ca0d48736e";
+import { fmt, lb, feet, gal, zulu, sheet, yes, no, calc, chart, legs, at, step, trip } from "./brief.js?v=0e62e41bda";
 
 // One aircraft record through loading, a change in wind, the takeoff check,
 // an in-flight weather update and the landing at the student's chosen field.

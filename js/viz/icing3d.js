@@ -1,11 +1,11 @@
 // Installation view. Use the same separate equipment examples as the wing
 // cutaway. Hardware other than the heated probe illustrates other airplanes.
-import { frame } from "./base.js?v=ca0d48736e";
-import { reduced } from "../core/util.js?v=ca0d48736e";
-import { compareIce } from "./ice-state.js?v=ca0d48736e";
-import { planeStage } from "./planestage.js?v=ca0d48736e";
-import { tags3d, reserveTitle } from "./tags3d.js?v=ca0d48736e";
-import { buildPitot } from "./pitot3d.js?v=ca0d48736e";
+import { frame } from "./base.js?v=0e62e41bda";
+import { reduced } from "../core/util.js?v=0e62e41bda";
+import { compareIce } from "./ice-state.js?v=0e62e41bda";
+import { planeStage } from "./planestage.js?v=0e62e41bda";
+import { tags3d, reserveTitle } from "./tags3d.js?v=0e62e41bda";
+import { buildPitot } from "./pitot3d.js?v=0e62e41bda";
 const ACC = 0xffad42, ICE = 0xd6ecff, HEAT = 0xef4444, FLUID = 0x22d3ee, DIH = Math.tan(1.73 * Math.PI / 180);
 const LE = (a) => { const o = Math.min(1, Math.max(0, (a - 7.5) / 10.54)); return [1.6 + (1.15 - 1.6) * o, 6.62 + Math.max(0, a - 1.9) * DIH, -a]; };
 export function mount(host,{draft={}}={}) {

@@ -1,9 +1,9 @@
-import {crewChoice} from "./crew-choice.js?v=ca0d48736e";
-import {profile} from "./pilot-profile.js?v=ca0d48736e";
-import {box,path,dot,group,line,label,many,ink,blue,gold} from "./plot.js?v=ca0d48736e";
-import {ridges,pine,hangar,aircraft,steel,edge,metal,shadow} from "./drafting.js?v=ca0d48736e";
-import {snow,drop} from "./weather-art.js?v=ca0d48736e";
-import {sunshine} from "./weather-window.js?v=ca0d48736e";
+import {crewChoice} from "./crew-choice.js?v=0e62e41bda";
+import {profile} from "./pilot-profile.js?v=0e62e41bda";
+import {box,path,dot,group,line,label,many,ink,blue,gold} from "./plot.js?v=0e62e41bda";
+import {ridges,pine,hangar,aircraft,steel,edge,metal,shadow} from "./drafting.js?v=0e62e41bda";
+import {snow,drop} from "./weather-art.js?v=0e62e41bda";
+import {sunshine} from "./weather-window.js?v=0e62e41bda";
 
 const cases={
   ramp:{label:"Loading",alt:"At a sunlit ramp the airplane is still being loaded after a long delay. Your water bottle is untouched and you aren’t thirsty yet.",

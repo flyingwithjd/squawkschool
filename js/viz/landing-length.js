@@ -1,11 +1,11 @@
 // A fictional airport, following the geometry in AIM 4-3-6(d).
 // Scale the longitudinal distances. Exaggerate the markings and width.
 // Keep the calculation limits OFF the actual runway (AIM 4-3-6d4).
-import {frame, chips} from "./base.js?v=ca0d48736e";
-import {s} from "../core/util.js?v=ca0d48736e";
-import {edge, shadow, steel, halo, overhead} from "./drafting.js?v=ca0d48736e";
-import {line, path, box, label, arrow, grid, many, num, ink, dim, blue, gold, red, green} from "./plot.js?v=ca0d48736e";
-import {paintNumber} from "./number-paint.js?v=ca0d48736e";
+import {frame, chips} from "./base.js?v=0e62e41bda";
+import {s} from "../core/util.js?v=0e62e41bda";
+import {edge, shadow, steel, halo, overhead} from "./drafting.js?v=0e62e41bda";
+import {line, path, box, label, arrow, grid, many, num, ink, dim, blue, gold, red, green} from "./plot.js?v=0e62e41bda";
+import {paintNumber} from "./number-paint.js?v=0e62e41bda";
 
 const length=3600;
 const rows=[

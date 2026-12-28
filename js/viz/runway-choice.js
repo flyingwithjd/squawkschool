@@ -1,11 +1,11 @@
 // GL19 · Same two diversion options, three alternative wind reports.
 // Use an approach-aligned view of each threshold. Wind comes FROM the
 // reported bearing. Gusts are peak speeds, not additions to the steady wind.
-import {chips} from "./base.js?v=ca0d48736e";
-import {weatherWindow} from "./weather-window.js?v=ca0d48736e";
-import {approachPaint} from "./approach-paint.js?v=ca0d48736e";
-import {overhead,shadow,metal,edge,steel} from "./drafting.js?v=ca0d48736e";
-import {box,line,path,poly,label,group,arrow,rad,dot,many,blue,ink,gold,green,dim,red} from "./plot.js?v=ca0d48736e";
+import {chips} from "./base.js?v=0e62e41bda";
+import {weatherWindow} from "./weather-window.js?v=0e62e41bda";
+import {approachPaint} from "./approach-paint.js?v=0e62e41bda";
+import {overhead,shadow,metal,edge,steel} from "./drafting.js?v=0e62e41bda";
+import {box,line,path,poly,label,group,arrow,rad,dot,many,blue,ink,gold,green,dim,red} from "./plot.js?v=0e62e41bda";
 
 const reports={
   steady: {from:240,speed:10},

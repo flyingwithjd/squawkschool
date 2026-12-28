@@ -1,7 +1,7 @@
-import { visitState } from "../core/navigation.js?v=ca0d48736e";
-import { h, loadPart } from "../core/util.js?v=ca0d48736e";
+import { visitState } from "../core/navigation.js?v=0e62e41bda";
+import { h, loadPart } from "../core/util.js?v=0e62e41bda";
 
-import { revealStudyPanel } from "./studyhelp.js?v=ca0d48736e";
+import { revealStudyPanel } from "./studyhelp.js?v=0e62e41bda";
 
 // The optional practice stays inside the reading. Keep its controls, art
 // and example bank out of the first load, including on a direct lesson link.
@@ -16,7 +16,7 @@ export function mathPractice(topics,review=false,heading,pageKey) {
     if(mounted)return revealStudyPanel(details);
     mounted=true;
     try{
-      const {mountMath}=await loadPart(import.meta.url,"./mental-math.js?v=ca0d48736e");
+      const {mountMath}=await loadPart(import.meta.url,"./mental-math.js");
       if(details.isConnected){
         container.replaceChildren();
         const session=pageKey?((visitState().mathPages ||= {})[pageKey] ||= {}):undefined;

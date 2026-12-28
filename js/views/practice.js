@@ -1,6 +1,6 @@
-import { canAsk } from "../core/srs.js?v=ca0d48736e";
-import { loadQuestions } from "../../data/questions/index.js?v=ca0d48736e";
-import { loadPart } from "../core/util.js?v=ca0d48736e";
+import { canAsk } from "../core/srs.js?v=0e62e41bda";
+import { loadQuestions } from "../../data/questions/index.js?v=0e62e41bda";
+import { loadPart } from "../core/util.js?v=0e62e41bda";
 
 export function allLabel(ids, setSize) {
   const n = ids.filter(id => canAsk(id)).length;
@@ -10,7 +10,7 @@ export function allLabel(ids, setSize) {
 // Include answered items so an interrupted check can still explain mistakes.
 export async function prepareQuiz(ids) {
   const [engine, bank] = await Promise.all([
-    loadPart(import.meta.url, "./quiz-engine.js?v=ca0d48736e"), loadQuestions(ids)
+    loadPart(import.meta.url, "./quiz-engine.js"), loadQuestions(ids)
   ]);
   return engine.quizFor(bank);
 }
@@ -22,7 +22,7 @@ export function withQuestions(ids, begin, resume) {
 
 // Leave the reading and navigation intact until the question bank is ready.
 // A student can skip a check or leave while the download is in progress.
-export function withQuiz(begin, loadExtras, loadQuiz=()=>import("./quiz.js?v=ca0d48736e")) {
+export function withQuiz(begin, loadExtras, loadQuiz=()=>import("./quiz.js?v=0e62e41bda")) {
   return async event => {
     const button = event.currentTarget, url = location.href;
     if (button.disabled) return;

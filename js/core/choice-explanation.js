@@ -1,5 +1,5 @@
-import { loadPart } from "./util.js?v=ca0d48736e";
-import { MISSIONS } from "../../data/course.js?v=ca0d48736e";
+import { loadPart } from "./util.js?v=0e62e41bda";
+import { MISSIONS } from "../../data/course.js?v=0e62e41bda";
 
 // Fetch only the current lesson when practice begins. The regular rationale
 // works offline and stays in place if a response arrives after grading.
@@ -9,7 +9,7 @@ export function prepareExplanation(it) {
   const lesson = it?.lesson;
   if (!lessons.has(lesson)) return;
   if (!requests.has(lesson)) {
-    requests.set(lesson, loadPart(import.meta.url,`../../data/feedback/${lesson}.js?v=ca0d48736e`)
+    requests.set(lesson, loadPart(import.meta.url,`../../data/feedback/${lesson}.js`)
       .then(mod => { notes.set(lesson, mod.default); })
       .catch(() => { requests.delete(lesson); /* Keep the original explanation and allow a later retry. */ }));
   }

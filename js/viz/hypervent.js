@@ -1,10 +1,10 @@
 // Different contexts, the same warning signs. Avoid treating fast
 // breathing, tingling or oxygen equipment as a diagnosis.
-import {chips} from "./base.js?v=ca0d48736e";
-import {weatherWindow} from "./weather-window.js?v=ca0d48736e";
-import {profile} from "./pilot-profile.js?v=ca0d48736e";
-import {box,group,arrow,line,path,dot,label,many,ink,blue,dim,gold} from "./plot.js?v=ca0d48736e";
-import {edge,metal,shadow,steel,hangar} from "./drafting.js?v=ca0d48736e";
+import {chips} from "./base.js?v=0e62e41bda";
+import {weatherWindow} from "./weather-window.js?v=0e62e41bda";
+import {profile} from "./pilot-profile.js?v=0e62e41bda";
+import {box,group,arrow,line,path,dot,label,many,ink,blue,dim,gold} from "./plot.js?v=0e62e41bda";
+import {edge,metal,shadow,steel,hangar} from "./drafting.js?v=0e62e41bda";
 const situations={
   calm:["Nervous flier","3,000 ft","Breathing fast","Check for other causes",
     "Stress can lead to overbreathing. It removes more carbon dioxide than the body produces. Maintain control, reassure the passenger and encourage calm speech. Check for other hazards such as exhaust in the cabin."],

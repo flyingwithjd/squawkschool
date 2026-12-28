@@ -1,23 +1,23 @@
-import {assignControllers} from "./controller-voices.js?v=87a5d70b4a";
-import {liveFlight} from "./live-flight.js?v=87a5d70b4a";
-import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=87a5d70b4a";
-import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=87a5d70b4a";
-import {controllerDelivery} from "../data/controller-calls.js?v=87a5d70b4a";
-import {flightVariation} from "../data/practice-topics.js?v=87a5d70b4a";
-import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=87a5d70b4a";
-import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=87a5d70b4a";
-import {clarifications,isShortAnswer,repeatParts} from "./clarifications.js?v=87a5d70b4a";
-import {runwayPlan} from "../data/runways.js?v=87a5d70b4a";
-import {readingDifference} from "./voice.js?v=87a5d70b4a";
-import {createMapScene} from "./map-scene.js?v=87a5d70b4a";
-import {esc} from "../../js/core/util.js?v=87a5d70b4a";
-import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=87a5d70b4a";
-import {journey, secondLeg, pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=87a5d70b4a";
-import {towerAtis} from "../data/regional.js?v=87a5d70b4a";
-import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=87a5d70b4a";
-import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=87a5d70b4a";
-import {createAirportDiagram} from "./diagram.js?v=87a5d70b4a";
-import {termify} from "./terms.js?v=87a5d70b4a";
+import {assignControllers} from "./controller-voices.js?v=0e62e41bda";
+import {liveFlight} from "./live-flight.js?v=0e62e41bda";
+import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=0e62e41bda";
+import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=0e62e41bda";
+import {controllerDelivery} from "../data/controller-calls.js?v=0e62e41bda";
+import {flightVariation} from "../data/practice-topics.js?v=0e62e41bda";
+import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=0e62e41bda";
+import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=0e62e41bda";
+import {clarifications,isShortAnswer,repeatParts} from "./clarifications.js?v=0e62e41bda";
+import {runwayPlan} from "../data/runways.js?v=0e62e41bda";
+import {readingDifference} from "./voice.js?v=0e62e41bda";
+import {createMapScene} from "./map-scene.js?v=0e62e41bda";
+import {esc} from "../../js/core/util.js?v=0e62e41bda";
+import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=0e62e41bda";
+import {journey, secondLeg, pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=0e62e41bda";
+import {towerAtis} from "../data/regional.js?v=0e62e41bda";
+import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=0e62e41bda";
+import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=0e62e41bda";
+import {createAirportDiagram} from "./diagram.js?v=0e62e41bda";
+import {termify} from "./terms.js?v=0e62e41bda";
 
 // Same review threshold as in the P6/P7 comparison. Confidence decides whether to
 // verify the transcript, never how many points a transmission earns.
@@ -193,7 +193,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       <!-- Layer 1: Slim Floating Top Bar -->
       <div class="fs-top">
         <div class="fs-pillrow">
-          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg" alt="Squawk School home" width="40" height="14"></a>
+          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg?v=0e62e41bda" alt="Squawk School home" width="40" height="14"></a>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-exit" title="Back to Radio" aria-label="Back to Radio">← <span>Radio</span></button>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-reset" title="Restart lesson" aria-label="Restart lesson">↺ <span>Restart</span></button>
         </div>

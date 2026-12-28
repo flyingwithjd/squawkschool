@@ -1,8 +1,8 @@
 // Short visual cues for ground and flight cross-checks. Depict the
 // particular component to verify. No cockpit switch sequence is implied.
-import {path,box,line,dot,label,group,many,arrow,ink,dim,gold,green,blue,red,bg} from "./plot.js?v=ca0d48736e";
-import {halo,overhead,aircraft,bearing,metal,steel,edge,shadow,yoke,tailView,hangar,pine} from "./drafting.js?v=ca0d48736e";
-import {restraints} from "./cockpit-details.js?v=ca0d48736e";
+import {path,box,line,dot,label,group,many,arrow,ink,dim,gold,green,blue,red,bg} from "./plot.js?v=0e62e41bda";
+import {halo,overhead,aircraft,bearing,metal,steel,edge,shadow,yoke,tailView,hangar,pine} from "./drafting.js?v=0e62e41bda";
+import {restraints} from "./cockpit-details.js?v=0e62e41bda";
 
 const navy="#182c43";
 const note=(a,b,c=gold)=>label(203,43,a,ink,"middle",14)+label(203,65,b,c,"middle",14);

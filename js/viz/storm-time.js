@@ -1,11 +1,11 @@
 // U.S. Convective SIGMET, December 2026 format (NWS SCN 26-85).
 // One briefing, three direct-route ETAs. Only reading the second bulletin
 // changes the advisory area. No storm position is derived from the ETA.
-import {frame, row, chips} from "./base.js?v=ca0d48736e";
-import {h, s} from "../core/util.js?v=ca0d48736e";
-import {box, dot, group, label, line, path, many, digits, dim, gold, ink, red} from "./plot.js?v=ca0d48736e";
-import {shadow, edge, steel, bracket} from "./drafting.js?v=ca0d48736e";
-import {hills, river, road, lake, town, runwayIcon, compassNorth} from "./map-ink.js?v=ca0d48736e";
+import {frame, row, chips} from "./base.js?v=0e62e41bda";
+import {h, s} from "../core/util.js?v=0e62e41bda";
+import {box, dot, group, label, line, path, many, digits, dim, gold, ink, red} from "./plot.js?v=0e62e41bda";
+import {shadow, edge, steel, bracket} from "./drafting.js?v=0e62e41bda";
+import {hills, river, road, lake, town, runwayIcon, compassNorth} from "./map-ink.js?v=0e62e41bda";
 
 const first=13*60+55, next=first+60, end=next+60;
 const times=[next-10,next,next+5];

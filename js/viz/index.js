@@ -1,7 +1,7 @@
 // Lazy visualization registry: each viz is its own module exporting mount(host, opts) -> { destroy }.
 // Page changes release the entire set. Each mounted illustration also has
 // its own idempotent handle, so a preview can release just its drawing.
-import { h, loadPart } from "../core/util.js?v=ca0d48736e";
+import { h, loadPart } from "../core/util.js?v=0e62e41bda";
 const live = new Map();
 function track(node, destroy) {
   const handle = {destroy() {
@@ -16,10 +16,10 @@ function loadDiagram(spec) {
   // A student opening a taxi exercise doesn't need the ramp, inspection
   // or systems modules. Start the selected model's imports immediately.
   if (spec.type === "plane3d") {
-    if (spec.opts?.mode === "taxi") return loadPart(import.meta.url,"./taxiwind.js?v=ca0d48736e");
-    if (spec.opts?.mode === "walk") return loadPart(import.meta.url,"./walkaround.js?v=ca0d48736e");
+    if (spec.opts?.mode === "taxi") return loadPart(import.meta.url,"./taxiwind.js");
+    if (spec.opts?.mode === "walk") return loadPart(import.meta.url,"./walkaround.js");
   }
-  return loadPart(import.meta.url,`./${spec.type}.js?v=ca0d48736e`);
+  return loadPart(import.meta.url,`./${spec.type}.js`);
 }
 // WebKit can remember a failed static dependency even at a new URL for
 // its parent module. Offer a fresh document only after a retry has failed.
@@ -49,7 +49,7 @@ export async function mountViz(host, spec) {
       if (spec.opts?.ramp) {
         // A lost connection can interrupt both the model and its fallback.
         try {
-          const { staticRamp } = await loadPart(import.meta.url,"./ramp.js?v=ca0d48736e");
+          const { staticRamp } = await loadPart(import.meta.url,"./ramp.js");
           if (!active()) return;
           view=staticRamp(ph, spec.opts);
           return;

@@ -1,14 +1,14 @@
-import { ramp } from "./ramp.js?v=ca0d48736e";
+import { ramp } from "./ramp.js?v=0e62e41bda";
 // 3D part explorer and feature tour for the C172S wireframe.
-import { frame, chips } from "./base.js?v=ca0d48736e";
-import { planeStage } from "./planestage.js?v=ca0d48736e";
-import { h, reduced } from "../core/util.js?v=ca0d48736e";
-import { tags3d } from "./tags3d.js?v=ca0d48736e";
-import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=ca0d48736e";
+import { frame, chips } from "./base.js?v=0e62e41bda";
+import { planeStage } from "./planestage.js?v=0e62e41bda";
+import { h, reduced } from "../core/util.js?v=0e62e41bda";
+import { tags3d } from "./tags3d.js?v=0e62e41bda";
+import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=0e62e41bda";
 export async function mount(host, opts = {}) {
   const { mode = "explore", draft = {} } = opts;
-  const systemsView = mode === "systems" ? await import("./systems3d.js?v=ca0d48736e") : null;
-  const clues = opts.inspection ? await import("./inspection-art.js?v=ca0d48736e") : null;
+  const systemsView = mode === "systems" ? await import("./systems3d.js?v=0e62e41bda") : null;
+  const clues = opts.inspection ? await import("./inspection-art.js?v=0e62e41bda") : null;
   if (!host.isConnected) return null;
   // Dimensions sit top-right on two lines, clear of the part title at bottom-left at every width.
   const SPEC = "Span 36 ft 1 in\nLength 27 ft 2 in".replace(/ /g, "\u00a0");   // each line stays whole on narrow phones

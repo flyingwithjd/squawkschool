@@ -1,8 +1,8 @@
 // Count civil dates, independent of local daylight saving time changes.
-import {slider,chips} from "./base.js?v=ca0d48736e";
-import {weatherWindow} from "./weather-window.js?v=ca0d48736e";
-import {label,box,line,dot,many,grid,ink,gold,blue,green,red,dim} from "./plot.js?v=ca0d48736e";
-import {aircraft,halo,edge,shadow,metal,ridges} from "./drafting.js?v=ca0d48736e";
+import {slider,chips} from "./base.js?v=0e62e41bda";
+import {weatherWindow} from "./weather-window.js?v=0e62e41bda";
+import {label,box,line,dot,many,grid,ink,gold,blue,green,red,dim} from "./plot.js?v=0e62e41bda";
+import {aircraft,halo,edge,shadow,metal,ridges} from "./drafting.js?v=0e62e41bda";
 
 const day=86400000;
 const date=t=>new Date(t).toLocaleDateString("en-US",{timeZone:"UTC",year:"numeric",month:"short",day:"numeric"});

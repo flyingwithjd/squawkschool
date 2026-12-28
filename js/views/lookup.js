@@ -1,8 +1,8 @@
-import { ORDER } from "../../data/catalog.js?v=ca0d48736e";
-import { searchCourse, loadSearchText, searchComplete, handbookPage, normalizeQuery, lookupTarget, readingResult } from "../core/course-search.js?v=ca0d48736e";
-import { dictionary } from "../core/dictionary.js?v=ca0d48736e";
-import { esc, loadPart } from "../core/util.js?v=ca0d48736e";
-import { openStudyDialog } from "./studyhelp.js?v=ca0d48736e";
+import { ORDER } from "../../data/catalog.js?v=0e62e41bda";
+import { searchCourse, loadSearchText, searchComplete, handbookPage, normalizeQuery, lookupTarget, readingResult } from "../core/course-search.js?v=0e62e41bda";
+import { dictionary } from "../core/dictionary.js?v=0e62e41bda";
+import { esc, loadPart } from "../core/util.js?v=0e62e41bda";
+import { openStudyDialog } from "./studyhelp.js?v=0e62e41bda";
 
 function resultRow(x) {
   const contents = `<span class="code">${x.k}</span><span><span class="t">${esc(x.t)}</span><span class="s">${esc(x.s)}</span></span>`;
@@ -50,7 +50,7 @@ export function bindLookup(host, input, list, {allowed, refresh, overlay=false})
   });
   function expand() {
     if(loading || text && !partial)return;
-    loading=Promise.all([loadSearchText(),loadPart(import.meta.url,"./examples.js?v=ca0d48736e").catch(()=>null)]).then(([data,library])=>{
+    loading=Promise.all([loadSearchText(),loadPart(import.meta.url,"./examples.js").catch(()=>null)]).then(([data,library])=>{
       examples=library;
       loading=null;
       text=data;

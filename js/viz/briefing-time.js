@@ -1,10 +1,10 @@
 // Same proposed departure, different calls to Flight Service. Times are
 // expressed as hours from 00Z on the first date so midnight stays in order.
-import { frame,row,chips } from "./base.js?v=ca0d48736e";
-import { s } from "../core/util.js?v=ca0d48736e";
-import { onRamp,edge,shadow,steel,halo,pine,hangar,mast,ridges } from "./drafting.js?v=ca0d48736e";
-import { cumulus } from "./weather-art.js?v=ca0d48736e";
-import { path,label,box,dot,line,many,blue,dim,gold,ink } from "./plot.js?v=ca0d48736e";
+import { frame,row,chips } from "./base.js?v=0e62e41bda";
+import { s } from "../core/util.js?v=0e62e41bda";
+import { onRamp,edge,shadow,steel,halo,pine,hangar,mast,ridges } from "./drafting.js?v=0e62e41bda";
+import { cumulus } from "./weather-art.js?v=0e62e41bda";
+import { path,label,box,dot,line,many,blue,dim,gold,ink } from "./plot.js?v=0e62e41bda";
 
 const departure=26;
 const calls=[

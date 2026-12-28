@@ -1,11 +1,11 @@
 // GL18. Keep the airplane moving while the pilot considers a return.
 // A seven-minute step takes five minutes to retrace in this wind. The
 // turn and arrival allowance is the same in all six comparisons.
-import {frame, row, chips} from "./base.js?v=ca0d48736e";
-import {h, s} from "../core/util.js?v=ca0d48736e";
-import {box, path, dot, arrow, line, group, label, many, digits, ink, dim, gold, blue, red} from "./plot.js?v=ca0d48736e";
-import {shadow, edge, overhead, halo} from "./drafting.js?v=ca0d48736e";
-import {hills, road, river, town, lake, runwayIcon} from "./map-ink.js?v=ca0d48736e";
+import {frame, row, chips} from "./base.js?v=0e62e41bda";
+import {h, s} from "../core/util.js?v=0e62e41bda";
+import {box, path, dot, arrow, line, group, label, many, digits, ink, dim, gold, blue, red} from "./plot.js?v=0e62e41bda";
+import {shadow, edge, overhead, halo} from "./drafting.js?v=0e62e41bda";
+import {hills, road, river, town, lake, runwayIcon} from "./map-ink.js?v=0e62e41bda";
 
 const start=19*60+27, night=20*60, home=35, birch=45, allowance=8;
 const airspeed=90, wind=15, outbound=airspeed-wind, inbound=airspeed+wind;

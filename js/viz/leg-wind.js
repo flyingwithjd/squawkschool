@@ -1,10 +1,10 @@
 // A controlled comparison. Keep the air mass, true airspeed, leg length
 // and fuel flow fixed so a change of track is the only difference between legs.
-import {frame, chips, row} from "./base.js?v=ca0d48736e";
-import {s} from "../core/util.js?v=ca0d48736e";
-import {bearing, windTriangle} from "./wind-math.js?v=ca0d48736e";
-import {overhead, edge, shadow, steel, bracket} from "./drafting.js?v=ca0d48736e";
-import {line, path, dot, arrow, label, box, group, grid, many, dim, ink, blue, gold, muted} from "./plot.js?v=ca0d48736e";
+import {frame, chips, row} from "./base.js?v=0e62e41bda";
+import {s} from "../core/util.js?v=0e62e41bda";
+import {bearing, windTriangle} from "./wind-math.js?v=0e62e41bda";
+import {overhead, edge, shadow, steel, bracket} from "./drafting.js?v=0e62e41bda";
+import {line, path, dot, arrow, label, box, group, grid, many, dim, ink, blue, gold, muted} from "./plot.js?v=0e62e41bda";
 
 const distance=30, speed=20, tas=110, flow=8.5, north=0, east=90;
 export function leg(course, from){

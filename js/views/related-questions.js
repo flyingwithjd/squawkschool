@@ -1,7 +1,7 @@
-import { questionsFor } from "../../data/related/index.js?v=ca0d48736e";
-import { h, loadPart } from "../core/util.js?v=ca0d48736e";
-import { openStudyDialog } from "./studyhelp.js?v=ca0d48736e";
-import { icon } from "./study-tools.js?v=ca0d48736e";
+import { questionsFor } from "../../data/related/index.js?v=0e62e41bda";
+import { h, loadPart } from "../core/util.js?v=0e62e41bda";
+import { openStudyDialog } from "./studyhelp.js?v=0e62e41bda";
+import { icon } from "./study-tools.js?v=0e62e41bda";
 
 // Keep the student's own drawing mounted. The second drawing uses teaching
 // mode so moving a control cannot overwrite a draft or earn credit.
@@ -13,7 +13,7 @@ async function explore(button, [key, question, answer, pane=1, initial]) {
   const visual = h("div", {class:"page-visual", "aria-busy":"true"});
   dialog.append(visual, h("div", {class:"related-actions"}, back));
   try {
-    const {previewVisual}=await loadPart(import.meta.url,"./lesson.js?v=ca0d48736e");
+    const {previewVisual}=await loadPart(import.meta.url,"./lesson.js");
     if (!dialog.open || !dialog.isConnected) return;
     const drawing=await previewVisual(visual,key,pane,initial ? {initial} : {});
     // The student may have closed the dialog while its module was loading.

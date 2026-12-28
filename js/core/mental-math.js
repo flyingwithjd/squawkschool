@@ -1,6 +1,6 @@
 // Unscored retrieval practice, shared by the lesson and Tools. Keep the
 // inputs explicit. No aircraft performance, progress or test state lives here.
-import { runwayPair, runwayFields } from "./runway-math.js?v=ca0d48736e";
+import { runwayPair, runwayFields } from "./runway-math.js?v=0e62e41bda";
 
 const num = x => x.toLocaleString("en-US",{maximumFractionDigits:2});
 const feet = x => num(x)+" ft";

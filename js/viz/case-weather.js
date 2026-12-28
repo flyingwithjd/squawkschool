@@ -1,10 +1,10 @@
 // Weather changes between decisions. In particular, a clear pass can
 // coexist with a wave downwind, and the departure wind can be worse after
 // a front passes. These are schematic views, not radar returns or routes.
-import {label,box,path,many,arrow,dot,group,line,ink,green,blue,gold,red,dim} from "./plot.js?v=ca0d48736e";
-import {steel,edge,metal,shadow,aircraft,halo,ridges,pine,hangar,bracket} from "./drafting.js?v=ca0d48736e";
-import {cumulus} from "./weather-art.js?v=ca0d48736e";
-import {lake,hills,river,town,road,compassNorth} from "./map-ink.js?v=ca0d48736e";
+import {label,box,path,many,arrow,dot,group,line,ink,green,blue,gold,red,dim} from "./plot.js?v=0e62e41bda";
+import {steel,edge,metal,shadow,aircraft,halo,ridges,pine,hangar,bracket} from "./drafting.js?v=0e62e41bda";
+import {cumulus} from "./weather-art.js?v=0e62e41bda";
+import {lake,hills,river,town,road,compassNorth} from "./map-ink.js?v=0e62e41bda";
 
 const tab=(x,y,w,text,c=ink)=>box(x-w/2,y-13,w,25,shadow,edge,4)+label(x,y+5,text,c,"middle",15);
 

@@ -1,8 +1,8 @@
 // Miniature diagrams use the same chart, aircraft and drafting primitives
 // as the lesson. Keep all the givens in text as well as in the diagram.
-import { arrow,blue,box,cloud,dim,dot,gold,grid,group,ink,label,line,many,path,rad } from "./plot.js?v=ca0d48736e";
-import { aircraft,bearing,compass,edge,ice,onRamp,overhead,pine,mast,shadow,steel,tailView } from "./drafting.js?v=ca0d48736e";
-import { paintNumber } from "./number-paint.js?v=ca0d48736e";
+import { arrow,blue,box,cloud,dim,dot,gold,grid,group,ink,label,line,many,path,rad } from "./plot.js?v=0e62e41bda";
+import { aircraft,bearing,compass,edge,ice,onRamp,overhead,pine,mast,shadow,steel,tailView } from "./drafting.js?v=0e62e41bda";
+import { paintNumber } from "./number-paint.js?v=0e62e41bda";
 
 const ns="#172c41", faint="#334b63";
 const north=()=>label(92,14,"N",ink,"middle",13);
