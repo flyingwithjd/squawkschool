@@ -80,7 +80,7 @@ Use **Find a call** in [Radio Trainer](../radio/). There are 155 short situation
 
 ### Practice the same decision in different situations
 
-The 40 new scenarios give the student 109 pilot transmissions on the standard paths. Five Ground exercises also have progressive routes. Frequencies, traffic, runway assignments and altitudes here belong to the simulated airports. Sample words are one way to communicate the decision. The instructor can ask for a different phrasing and listen for the same meaning.
+The 40 new scenarios give the student 112 pilot transmissions on the standard paths. Five Ground exercises also have progressive routes. Frequencies, traffic, runway assignments and altitudes here belong to the simulated airports. Sample words are one way to communicate the decision. The instructor can ask for a different phrasing and listen for the same meaning.
 
 | Try these together | What to ask the student | Reference |
 |---|---|---|

@@ -1,6 +1,6 @@
 // Tappable plain-language terms for the Radio Trainer (same look as the main course's glossary popovers).
-import { RADIO_TERMS, TERM_PATTERNS } from "../data/terms.js?v=0e62e41bda";
-import { esc } from "../../js/core/util.js?v=0e62e41bda";
+import { RADIO_TERMS, TERM_PATTERNS } from "../data/terms.js?v=ec6c4cd733";
+import { esc } from "../../js/core/util.js?v=ec6c4cd733";
 
 const COMBINED = new RegExp(TERM_PATTERNS.map(([, re]) => `(${re.source})`).join("|"), "gi");
 
@@ -100,6 +100,7 @@ export function initTermPopovers() {
   popEl.setAttribute("aria-label", "Definition");
   popEl.hidden = true;
   document.body.appendChild(popEl);
+  let anchor;
   const close = () => { popEl.hidden = true; if (openBtn) openBtn.setAttribute("aria-expanded", "false"); openBtn = null; };
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-rterm]");
@@ -116,6 +117,7 @@ export function initTermPopovers() {
     b.setAttribute("aria-controls",popEl.id);
     b.setAttribute("aria-expanded", "true");
     const r = b.getBoundingClientRect();
+    anchor = r;
     const pw = Math.min(360, innerWidth - 24);
     popEl.style.width = pw + "px";
     popEl.style.left = Math.min(innerWidth - pw - 12, Math.max(12, r.left + r.width / 2 - pw / 2)) + "px";
@@ -136,6 +138,12 @@ export function initTermPopovers() {
       close();
     }
   },true);
-  window.addEventListener("scroll", e=>{if(e.target!==popEl)close()}, {capture:true,passive:true});
+  // Mobile browsers may deliver a queued scroll event after the tap.
+  // Dismiss the definition only when its term actually moves out from under it.
+  window.addEventListener("scroll", e=>{
+    if(!openBtn || e.target===popEl)return;
+    const r=openBtn.getBoundingClientRect();
+    if(!openBtn.isConnected || r.left!==anchor.left || r.top!==anchor.top)close();
+  }, {capture:true,passive:true});
   window.addEventListener("resize",close);
 }

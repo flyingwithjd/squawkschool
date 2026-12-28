@@ -1,6 +1,6 @@
-import {trafficPilot} from "./traffic-voices.js?v=0e62e41bda";
-import {DIGITS_TTS} from "./callsign.js?v=0e62e41bda";
-import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=0e62e41bda";
+import {trafficPilot} from "./traffic-voices.js?v=ec6c4cd733";
+import {DIGITS_TTS} from "./callsign.js?v=ec6c4cd733";
+import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=ec6c4cd733";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -633,7 +633,7 @@ export function createRadioAudio() {
       activeTimer=setTimeout(fail,9000);
       // Unlock the audio context on the gesture as before. Only fetch the
       // phrase indexes when there is actually a transmission to play.
-      const transmission=import("./recordings.js?v=0e62e41bda").then(({prepareTransmission})=>
+      const transmission=import("./recordings.js?v=ec6c4cd733").then(({prepareTransmission})=>
         done ? null : prepareTransmission(c,options,abort.signal));
       Promise.all([transmission,waitForOutput(c,abort.signal)])
         .then(async ([buf])=>{

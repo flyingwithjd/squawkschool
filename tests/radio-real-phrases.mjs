@@ -288,6 +288,8 @@ check("practice-return-0","six miles southeast 2500 inbound left downwind 24 for
   "six miles southeast 2500 inbound right downwind 24 full stop;6 miles northwest 2500 inbound left downwind runway 24 full stop");
 check("practice-return-1","entering left downwind on the 45 runway 24 full stop",
   "left downwind 24 full stop;on the 45 for left downwind 24 touch and go");
+check("practice-return-2","midfield left downwind 24 full stop",
+  "midfield right downwind 24 full stop;on the 45 for midfield left downwind 24 full stop");
 check("defer-entry-1","staying outside the pattern to follow traffic;remaining outside to get behind the other airplane",
   "joining now behind traffic;remaining outside the pattern;staying outside then entering ahead of traffic");
 check("defer-entry-2","on the 45 to join right downwind 30 full stop","on the 45 to join left downwind 30 full stop;right base 30 full stop");
@@ -301,10 +303,12 @@ check("long-final-2","off runway 24 at A2","still on 24;clear of 24 on alpha thr
 check("stop-go-ctaf-0","turning right base 30 stop and go","left base 30 stop and go;right base 30 touch and go");
 check("stop-go-ctaf-1","final runway 30 stop and go","final 30 full stop;right base runway 30 stop and go");
 check("stop-go-ctaf-2","rolling runway 30 staying in the pattern","rolling 30 straight out;rolling runway 30 left traffic");
-check("taxi-back-ctaf-0","off runway 24 at alpha two taxi back","back taxi 24 to alpha two;clear of 24 on alpha three taxi back");
-check("taxi-back-ctaf-1","departing 24 left traffic","departing 24 right traffic;holding short 24 left traffic");
-check("birds-hold-0","holding short 24 flock of birds on the runway","departing 24 birds on the runway;holding short 24");
-check("birds-hold-1","taking 24 straight out","holding short 24;departing runway 24 left traffic");
+check("taxi-back-ctaf-0","final 24 full stop","final 24 stop and go;left base 24 full stop");
+check("taxi-back-ctaf-1","off runway 24 at alpha two taxi back","back taxi 24 to alpha two;clear of 24 on alpha three taxi back");
+check("taxi-back-ctaf-2","departing 24 left traffic","departing 24 right traffic;holding short 24 left traffic");
+check("birds-hold-0","at the ramp taxiing to 24","taxiing to 24;departing 24 straight out");
+check("birds-hold-1","holding short 24 flock of birds on the runway","departing 24 birds on the runway;holding short 24");
+check("birds-hold-2","taking 24 straight out","holding short 24;departing runway 24 left traffic");
 check("birds-final-0","go around 30 for birds","go around 30;birds on runway 30 full stop");
 check("birds-final-1","departing runway 30 straight out","departing 30 right forty five;leaving the pattern runway 12 straight out");
 check("base-extended-1","right base runway 30 for a full stop","left base 30 full stop;right base 30 touch and go");

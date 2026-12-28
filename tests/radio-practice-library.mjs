@@ -229,6 +229,7 @@ try{
   assert.match(await example.innerText(),/Two Sierra Papa/i);
   assert.doesNotMatch(await example.innerText(),/Skyhawk/i);
   await example.locator('[data-rterm="cleared for takeoff"]').click();
+  await p.evaluate(()=>window.dispatchEvent(new Event("scroll")));
   assert.match(await p.innerText(".rd-pop:visible"),/authorizes takeoff/);
   await p.keyboard.press("Escape");
   assert.ok(await p.isHidden(".rd-pop"));

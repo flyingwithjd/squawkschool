@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
-import {practiceCases} from "../radio/data/school.js";
+import {practiceCases,linkedPractice} from "../radio/data/school.js";
 import {createAirport} from "../radio/data/airports.js";
 import {runwayPlan} from "../radio/data/runways.js";
 import {buildCallsign} from "../radio/js/callsign.js";
 import {evaluateTransmission} from "../radio/js/evaluator.js";
 
 const weather={atisWord:"Mike",atisCode:"M"};
+// Cover the whole easy CTAF deck, including draws that a single hub run can miss.
+for(const scenario of linkedPractice.filter(m=>m.levels.includes("easy") && ["KSQA","KSQT"].includes(m.airportId))){
+  const run=scenario.build(buildCallsign("N172SP"),weather,"real");
+  assert.ok(run.steps.filter(step=>step.evalSpec).length>=3,scenario.id);
+}
 function lastCall(name,id,tail,voice){
   const airport=createAirport(id),callsign=buildCallsign(tail);
   const m=practiceCases.find(m=>m.id==="radio-"+name);

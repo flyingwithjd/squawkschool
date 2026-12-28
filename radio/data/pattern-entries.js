@@ -1,7 +1,7 @@
 // CTAF practice. Positions use the right-traffic reference frame. runwayPlan
 // mirrors the pattern and language together for Butler County.
-import {practice,item,position,moving} from "./practice-kit.js?v=0e62e41bda";
-import {cherokee,skyhawk,bonanza,cirrus} from "./traffic.js?v=0e62e41bda";
+import {practice,item,position,moving} from "./practice-kit.js?v=ec6c4cd733";
+import {cherokee,skyhawk,bonanza,cirrus} from "./traffic.js?v=ec6c4cd733";
 
 const county="KSQA",twin="KSQT";
 const entryRef="AC 90-66C App. A · Airplane Flying Handbook 8, Fig. 8-3";
@@ -186,6 +186,7 @@ export const patternEntries=[
         fortyFive+", full stop",{patternEntry:"diagonal",keywords:[downwind,full],forbid:["touch and go","straight in"]},{
           path:["dw_30"],goal:"45° entry for right downwind. Full stop."
         });
+      joined(call);
     }),
   practice({id:"defer-entry",title:"Give way before the 45°",airportId:twin,start:"approaching_45",topic:"Traffic",
     ref:entryRef,levels:["medium","hard"],find:"break off outside traffic ahead 45 right downwind avoid conflict yield delay joining pattern",
@@ -263,10 +264,14 @@ export const patternEntries=[
           forbid:["leaving","straight out","holding short","left traffic","full stop"]},{
           path:["rwy_30_mid","rwy_30_rot","upwind_30","cross_30"],goal:"Take off again and stay in right traffic."});
     }),
-  practice({id:"taxi-back-ctaf",title:"Another departure after landing",airportId:county,start:"clear_mid",topic:"Taxi",
+  practice({id:"taxi-back-ctaf",title:"Another departure after landing",airportId:county,start:"final_30",topic:"Taxi",
     ref:advisory,levels:["easy","medium"],find:"clear of runway alpha 2 taxi back on parallel taxiway run up pad another departure stay in pattern",
     why:"Taxi back along the parallel taxiway after you exit. A back-taxi would put you on the runway itself. Check final again before making a separate departure call."},
     ({call})=>{
+      call("You’re on final for a full stop. You’ll exit before taxiing back for another takeoff. Announce this landing.",
+        "final Runway 30, full stop",{keywords:[final,full],forbid:[...noClearance,"touch and go","stop and go","going around","clear of","base"]},{
+          path:landing,goal:"Final for a full stop. Exit on Alpha 2.",
+          coach:"You plan to leave the runway. A stop-and-go would keep you on it for the next takeoff."});
       call("You’ve cleared the runway on Alpha 2. You want another takeoff. Announce your exit and plan to taxi back on the parallel taxiway.",
         "clear of Runway 30 on Alfa Two, taxiing back",
         {exitTaxiway:"A2",keywords:[exit,item("Taxi back","taxi back|taxiing back|taxi for departure|taxiing for departure")],
@@ -279,11 +284,15 @@ export const patternEntries=[
           forbid:["straight out","holding short","leaving","left traffic","cleared"]},{
           goal:"Pattern work on Runway 30.",path:[...depart,"cross_30"]});
     }),
-  practice({id:"birds-hold",title:"Birds on the runway",airportId:county,start:"hs_30",topic:"Traffic",
+  practice({id:"birds-hold",title:"Birds on the runway",airportId:county,start:"ramp",topic:"Traffic",
     ref:"AIM 7-5-4 · AIM 4-1-9",levels:["easy","medium"],find:"birds wildlife hazard runway flock holding short delay takeoff departure",
     why:"Stay clear and warn nearby pilots. Request wildlife dispersal from airport management and report the activity to the appropriate FAA facility. Make your own runway check before departure."},
     ({call})=>{
-      call("You see birds on the runway. Warn other pilots and tell them you’re holding short.",
+      call("You’re at the FBO ramp. Announce your position and the runway you’re taxiing to.",
+        "FBO ramp, taxiing to Runway 30",
+        {keywords:[item("Starting position","fbo|f b o|ramp|parking"),item("Taxiing","taxi|taxiing")],forbid:[...noEntry,"holding short","on the runway"]},{
+          goal:"FBO ramp. Taxi to Runway 30.",path:["twy_a_w","twy_a_mid","twy_a_a3","twy_a_e","hs_30"]});
+      call("At the hold line you see birds on the runway. Warn other pilots and tell them you’re holding short.",
         "holding short Runway 30, birds on the runway",
         {keywords:[holding,birds],forbid:[...noEntry,"clear of birds","no birds"]},{
           goal:"Birds on the runway. Stay short and warn traffic.",coach:"Give the affected runway and explain the hazard. Stay off the runway."});
