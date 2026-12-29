@@ -115,7 +115,7 @@ export function experiment(dialog,[key,type,label,,options]) {
     const active=()=>visual===host && host.isConnected && dialog.open && panel.open;
     panel.append(host);
     try {
-      const {previewVisual}=await loadPart(import.meta.url,"./lesson.js");
+      const {previewVisual}=await loadPart(import.meta.url,"./lesson-visual.js");
       if (!active()) return;
       host.replaceChildren();
       const drawing=await previewVisual(host,key,type,options);

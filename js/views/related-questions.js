@@ -13,7 +13,7 @@ async function explore(button, [key, question, answer, pane=1, initial]) {
   const visual = h("div", {class:"page-visual", "aria-busy":"true"});
   dialog.append(visual, h("div", {class:"related-actions"}, back));
   try {
-    const {previewVisual}=await loadPart(import.meta.url,"./lesson.js");
+    const {previewVisual}=await loadPart(import.meta.url,"./lesson-visual.js");
     if (!dialog.open || !dialog.isConnected) return;
     const drawing=await previewVisual(visual,key,pane,initial ? {initial} : {});
     // The student may have closed the dialog while its module was loading.

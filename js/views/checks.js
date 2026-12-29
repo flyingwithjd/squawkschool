@@ -1,14 +1,14 @@
-import { studyRecs, recsHtml } from "./ktest.js?v=dacae2cad9";
+import { studyRecs, recsHtml } from "./test-results.js?v=dacae2cad9";
 import { recordAttempt } from "../core/kthist.js?v=dacae2cad9";
 // Timed stage checks and shared practice test results.
 import { h, esc, shuffle } from "../core/util.js?v=dacae2cad9";
 import { navigate, replacePath } from "../core/route.js?v=dacae2cad9";
 import { S } from "../core/store.js?v=dacae2cad9";
 import { STAGE_CHECK, MISSIONS } from "../../data/course.js?v=dacae2cad9";
-import { LESSONS } from "../../data/index.js?v=dacae2cad9";
+import { LESSONS } from "../../data/catalog.js?v=dacae2cad9";
 import { drawCheck } from "../core/check-draw.js?v=dacae2cad9";
 import { buildQueue, REVIEW_SIZE } from "../core/progress.js?v=dacae2cad9";
-import { session } from "./quiz.js?v=dacae2cad9";
+import { withExam, withQuestions } from "./practice.js?v=dacae2cad9";
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const foot = `<div class="footer">These sets are for self-study. Your instructor sets the requirements for any formal check.</div>`;
 
@@ -63,18 +63,23 @@ export function check(host, k, mode) {
     ${short.length ? '<p class="dim set-note mt">Untimed practice uses only pages you’ve read and gives feedback after each question.</p>' : ""}
     <details class="check-pages set-topics"><summary>What’s covered</summary><p class="dim">${what}. Open a mission to review it first.</p>
       ${missions.map(m => `<a href="/lesson/${m.units[0]}">${esc(m.title)} →</a>`).join("")}</details>`;
-  const launch = opts => {
+  let active;
+  const launch = (session, opts) => {
     p.replaceChildren();
     window.scrollTo({top:0, behavior:"instant"});
-    session(p, opts);
+    active = session(p, opts);
   };
-  p.querySelector("#begin-set").onclick = () => launch({
-    queue:drawCheck(c), mode:"exam", title:c.title, label:c.title, minutes:c.minutes, passMark:c.pass,
-    onExit:()=>navigate("/sim"), onFinish:r=>savePractice(r,c.title,k)
-  });
+  p.querySelector("#begin-set").onclick = withExam(
+    () => ({queue:drawCheck(c)}),
+    ({session, queue}) => launch(session, {
+      queue, mode:"exam", title:c.title, label:c.title, minutes:c.minutes, passMark:c.pass,
+      onExit:()=>navigate("/sim"), onFinish:r=>savePractice(r,c.title,k)
+    })
+  );
   const quick = p.querySelector("#short-set");
-  if (quick) quick.onclick = () => launch({
+  if (quick) quick.onclick = withQuestions(short, ({session}) => launch(session, {
     queue:short, mode:"learn", title:"Untimed practice", label:"Untimed practice",
     onExit:()=>navigate("/sim")
-  });
+  }));
+  return () => active?.destroy();
 }

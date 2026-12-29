@@ -1,14 +1,14 @@
 import { studyInfo } from "./studyhelp.js?v=dacae2cad9";
 // "Review blind spots": one flow that rereads the exact pages behind your open blind spots, then asks only those blind
 // spots. The 12-hour rule holds: a blind spot is asked only once its wait is over; the pages can be reread any time.
-import { h, reviewTime, fmtDue } from "../core/util.js?v=dacae2cad9";
+import { h, reviewTime, fmtDue, loadPart } from "../core/util.js?v=dacae2cad9";
 import { navigate, replacePath } from "../core/route.js?v=dacae2cad9";
 import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=dacae2cad9";
 import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=dacae2cad9";
 import { blindList, blindSummary, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=dacae2cad9";
 import { pagesOf } from "../core/flow.js?v=dacae2cad9";
 import { destroyAll } from "../viz/index.js?v=dacae2cad9";
-import { loadLesson, renderPage } from "./lesson.js?v=dacae2cad9";
+import { loadLesson } from "./lesson-content.js?v=dacae2cad9";
 import { withQuestions } from "./practice.js?v=dacae2cad9";
 import { pageInfo } from "../core/study.js?v=dacae2cad9";
 import { progressMenu } from "./progmenu.js?v=dacae2cad9";
@@ -153,7 +153,9 @@ export function blindLesson(host, at) {
   function lesson(sec,step) {
     const x = step.x;
     sec.append(h("p",{class:"label bl-where"}, x.page.title || x.page.label));
-    loadLesson(x.lid).then(T => {
+    // Keep the overview independent of the full lesson reader. Fetch the
+    // selected text alongside the reader so neither waits on the other.
+    Promise.all([loadLesson(x.lid), loadPart(import.meta.url,"./lesson.js")]).then(([T, {renderPage}]) => {
       if (dead || !sec.isConnected) return;
       const page = T.sections.find(row => row.id === x.sid);
       if (!page) { sec.textContent = "This page has moved."; return; }

@@ -4,12 +4,14 @@ import { SKILLS } from "../../data/skills.js?v=dacae2cad9";
 import { h, esc, shuffle } from "../core/util.js?v=dacae2cad9";
 import { navigate } from "../core/route.js?v=dacae2cad9";
 import { canAsk } from "../core/srs.js?v=dacae2cad9";
-import { QUESTIONS, LESSONS, secKey } from "../../data/index.js?v=dacae2cad9";
+import { QUESTIONS, secKey } from "../../data/catalog.js?v=dacae2cad9";
+import { duplicates, exclude, figures } from "../../data/test-index.js?v=dacae2cad9";
 import { ACS_AREAS } from "../../data/acs.js?v=dacae2cad9";
 import { TP } from "../../data/acspages.js?v=dacae2cad9";
 import { reachedSet, isReached } from "../core/progress.js?v=dacae2cad9";
-import { pagesOf } from "../core/flow.js?v=dacae2cad9";
-import { session } from "./quiz.js?v=dacae2cad9";
+import { withExam } from "./practice.js?v=dacae2cad9";
+import { studyRecs, recsHtml } from "./test-results.js?v=dacae2cad9";
+export { studyRecs, recsHtml };
 import { ktHistory, recordAttempt, ktDay, PAR_TITLE } from "../core/kthist.js?v=dacae2cad9";
 import { autoTerms } from "../core/rich.js?v=dacae2cad9";
 export const KT = { n: 60, minutes: 120, pass: 0.7, title: PAR_TITLE };
@@ -19,7 +21,7 @@ const PA = {}; for (const [t, pgs] of Object.entries(TP)) for (const pg of pgs) 
 export function areasOf(q) { return [...(PA[secKey(q)] || [])]; }
 // Pool per area: multiple-choice questions only (the FAA test has no ordering items). all=true uses the whole bank.
 export function pools(all = false) { const R = reachedSet(), P = {};
-  for (const q of Object.values(QUESTIONS)) { if (q.type || !Array.isArray(q.c) || (!all && !isReached(q.id, R))) continue; for (const a of areasOf(q)) (P[a] ||= []).push(q.id); }
+  for (const q of Object.values(QUESTIONS)) { if (exclude.has(q.id) || (!all && !isReached(q.id, R))) continue; for (const a of areasOf(q)) (P[a] ||= []).push(q.id); }
   return P; }
 // Largest-remainder split of n over the areas that have questions, by the target weights; at least 1 each; capped at the pool size.
 export function plan(P, n = KT.n) { const live = Object.keys(ACS_AREAS).filter((a) => (P[a] || []).length && W[a]);
@@ -47,7 +49,7 @@ export function draw(P, out) {
   const areas = Object.keys(out).sort((a,b)=>P[a].length-P[b].length);
   const bank = areas.flatMap(a => shuffle(P[a]).map(id => {
     const q = QUESTIONS[id];
-    return {id, a, key:secKey(q), stem:q.q.toLowerCase().trim(), fig:q.fig && String(q.fig), ready:canAsk(id)};
+    return {id, a, key:secKey(q), stem:duplicates[id] || id, fig:figures[id], ready:canAsk(id)};
   }));
   const quota = Object.fromEntries(areas.map(a=>[a, Math.round(out[a] * FIG_SHARE)]));
   // Preserve normal review spacing whenever the available pool permits it.
@@ -88,36 +90,6 @@ const histCard = (hist) => { const L = hist[0], pass = L.score >= KT.pass;
   return `<section class="card kt-last" id="kt-last"><span class="label">Your last test</span><div class="kt-last-row"><b class="kt-big">${Math.round(L.score * 100)}%</b><div><div class="t">${pass ? "Passing" : "Not yet passing"} · ${L.ok} of ${L.n}${L.answered < L.n ? ` · ${L.n - L.answered} unanswered` : ""}</div><div class="dim">${ktDay(L.t)}${hist.length > 1 ? ` · ${hist.length - 1} earlier` : ""}</div></div></div>
   ${hist.length > 1 ? `<div class="kt-hist" aria-label="Earlier tests">${hist.slice(1).map((x) => `<span><b>${Math.round(x.score * 100)}%</b>${ktDay(x.t)}</span>`).join("")}</div>` : ""}</section>`; };
 
-// Lessons to restudy after a test, most missed first. Links go to the page that produced the most misses in that lesson.
-export function studyRecs(queue, got) {
-  const R = reachedSet();
-  const missed = queue.filter((id) => got[id] === false), known = queue.filter((id) => got[id] && QUESTIONS[id] && !isReached(id, R));
-  const by = {};
-  for (const id of missed) {
-    const q = QUESTIONS[id]; if (!q || !q.lesson) continue;
-    const [lid, sid] = (secKey(q) || q.lesson).split("/");
-    const row = (by[lid] ||= { lid, n: 0, secs: {} }); row.n++;
-    if (sid) row.secs[sid] = (row.secs[sid] || 0) + 1;
-  }
-  const recs = Object.values(by).sort((a, b) => b.n - a.n).slice(0, 5).map((r) => {
-    const L = LESSONS[r.lid] || {}, pages = pagesOf(r.lid);
-    const sid = Object.entries(r.secs).sort((a, b) => b[1] - a[1])[0]?.[0];
-    const pg = sid && pages.find((x) => x.id === sid);
-    return { lid: r.lid, n: r.n, href: sid ? `/lesson/${r.lid}/${sid}` : `/lesson/${r.lid}`, title: `${L.code || r.lid} · ${L.title || ""}`.replace(/ · $/, ""), page: pg ? (pg.title || pg.label) : "" };
-  });
-  return { recs, known: known.length, miss: missed.length, unread:missed.some(id => QUESTIONS[id] && !isReached(id,R)) };
-}
-export function recsHtml(s) {
-  const known = s.known ? `<p class="dim" style="font-size:16px">You correctly answered ${s.known} question${s.known === 1 ? "" : "s"} from pages you haven’t finished yet.</p>` : "";
-  // Even a single correct guess can be the only answer submitted.
-  if (!s.recs.length) return known;
-  const first = s.recs[0];
-  return `<section class="mt2 kt-recs" id="kt-recs"><span class="label">Recommended study</span>
-  <p>${s.unread ? 'Some misses come from pages you haven’t finished. Choose <strong>Finish page</strong> after reading to bring those questions into review. <a href="/blindspots">See all missed pages →</a>' : "Start with the lesson where you missed the most."}</p>${known}
-  <div class="btns mt"><a class="btn pri arrow" id="kt-start" href="${first.href}">Start with this</a></div>
-  <div class="kt-rec-list mt">${s.recs.map((r, i) => `<a class="kt-rec" href="${esc(r.href)}"><span class="n">${i + 1}</span><span><div class="t">${esc(r.title)}</div><div class="s">${r.n} missed${r.page ? ` · ${esc(r.page)}` : ""}</div></span></a>`).join("")}</div></section>`;
-}
-
 export function ktest(host) { const p = page(host); const P = pools(true), out = plan(P), n = Object.values(out).reduce((s, k) => s + k, 0), full = P;
   const minutes = KT.minutes, hist = ktHistory().slice(-5).reverse();
   p.innerHTML = `<section class="hero"><span class="label">FAA-style knowledge test · Private Pilot Airplane</span><h1>60 questions, 2 hours</h1><p>Work through a mixed set with three choices per question. At the end you’ll get a score and lesson links for what you missed.</p><p>This optional test can include new topics and scheduled reviews. Early correct answers won’t increase readiness.</p></section>
@@ -128,8 +100,12 @@ export function ktest(host) { const p = page(host); const P = pools(true), out =
   const b = h("button", { class: "btn pri arrow", type: "button" }, "Begin the test"); p.querySelector(".kt-sum").after(h("div", { class: "btns mt" }, b, h("a", { class: "btn ghost", href: "/sim" }, "Stage Checks")));
   p.insertAdjacentHTML("beforeend", `<p class="src mt2" style="white-space:normal">Practice questions by Squawk School · FAA-S-ACS-6C · FAA-CT-8080-2H · <a href="https://www.faa.gov/training_testing/testing/acs/acs_knowledge_test_table.pdf" target="_blank" rel="noopener">FAA test format ↗</a></p>`);
   autoTerms(p);
-  b.onclick = () => { const { queue, byArea } = draw(P, out), got = {}; p.innerHTML = ""; window.scrollTo(0, 0);
-    session(p, { queue, mode: "exam", choiceLimit:3, title: KT.title, label: `${KT.title} · ${queue.length} questions`, minutes, passMark: KT.pass, onExit: () => navigate("/ktest"),
+  let active;
+  b.onclick = withExam(() => draw(P, out), ({session, queue, byArea}) => {
+    const got = {};
+    p.replaceChildren();
+    window.scrollTo(0, 0);
+    active = session(p, { queue, mode: "exam", choiceLimit:3, title: KT.title, label: `${KT.title} · ${queue.length} questions`, minutes, passMark: KT.pass, onExit: () => navigate("/ktest"),
       onAnswer: (id, ok) => { got[id] = !!ok; },
       onFinish: (r) => { const prev = ktHistory().slice(-1)[0]; recordAttempt(r, KT.title);
         const rows = Object.keys(ACS_AREAS).map((a) => { const ids = queue.filter((id) => byArea[id] === a); if (!ids.length) return ""; const ok = ids.filter((id) => got[id]).length;
@@ -140,5 +116,7 @@ export function ktest(host) { const p = page(host); const P = pools(true), out =
           el.insertAdjacentHTML("beforeend",rec);
           el.append(c);
           autoTerms(el);
-        }; } }); };
+        }; } });
+  });
+  return () => active?.destroy();
 }

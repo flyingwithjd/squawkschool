@@ -7,7 +7,7 @@ import { SOLO_TITLE } from "../core/kthist.js?v=dacae2cad9";
 import { reachedSet, isReached } from "../core/progress.js?v=dacae2cad9";
 import { QUESTIONS } from "../../data/catalog.js?v=dacae2cad9";
 import { ranges, groups, references } from "../../data/presolo.js?v=dacae2cad9";
-import { withQuiz } from "./practice.js?v=dacae2cad9";
+import { withExam } from "./practice.js?v=dacae2cad9";
 
 // Prefer fresh/due items. Sample one from each topic before repeating one,
 // so having just read a single section can't turn this into a one-topic test.
@@ -189,9 +189,9 @@ export function presolo(host) {
   // Reading and printing the worksheet need no question text. Keep it
   // mounted until both the quiz and its results view are ready.
   let active;
-  p.querySelector(".solo-test button").onclick=withQuiz(({session},{savePractice})=>{
+  p.querySelector(".solo-test button").onclick=withExam(()=>({queue:drawSolo()}),({session,queue},{savePractice})=>{
     const paper=h("div",{class:"page"});
-    active=session(paper,{queue:drawSolo(),mode:"exam",passMark:.8,title:"Pre-solo written (practice)",label:"Pre-solo written · practice",
+    active=session(paper,{queue,mode:"exam",passMark:.8,title:"Pre-solo written (practice)",label:"Pre-solo written · practice",
       onExit:()=>navigate("/presolo"),onFinish:r=>savePractice(r,SOLO_TITLE,"presolo")});
     p.replaceWith(paper);
     window.scrollTo({top:0,behavior:"instant"});

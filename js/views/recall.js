@@ -1,7 +1,7 @@
 // Let a one-click lesson review stay one click. Only show a choice when
 // there's more than one way to practice, or nothing is due yet.
 import { page } from "./layout.js?v=dacae2cad9";
-import { practiceButton } from "./practice.js?v=dacae2cad9";
+import { practiceButton } from "./work-button.js?v=dacae2cad9";
 import { get } from "../core/srs.js?v=dacae2cad9";
 import { QUESTIONS } from "../../data/catalog.js?v=dacae2cad9";
 import { studyInfo } from "./studyhelp.js?v=dacae2cad9";

@@ -1,7 +1,8 @@
 import { replacePath } from "../core/route.js?v=dacae2cad9";
 // Open the course drawing in isolation. Teaching never creates a visit
 // to the lesson, submits a check or marks a saved checklist complete.
-import { loadLesson, lessonVisual, pageCases, caseIllustration } from "./lesson.js?v=dacae2cad9";
+import { loadLesson } from "./lesson-content.js?v=dacae2cad9";
+import { lessonVisual, pageCases, caseIllustration } from "./lesson-visual.js?v=dacae2cad9";
 import { icon, copyPageLink, followInspection } from "./study-tools.js?v=dacae2cad9";
 import { citationLinks, pohLocator } from "../core/publications.js?v=dacae2cad9";
 import { h } from "../core/util.js?v=dacae2cad9";
