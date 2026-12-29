@@ -1,6 +1,6 @@
 // A Scaled, runway-up field chart. The scenery is deterministic so the
 // roads, water and neighbouring farms remain tied to a given airport.
-import {box,line,dot,TAU} from "./aerodrome.js?v=33d76644fd";
+import {box,line,dot,TAU} from "./aerodrome.js?v=d20f1b508d";
 
 function ribbon(c,pts,width,outer,inner,mid){
   line(c,pts,outer,width+1.4);
@@ -19,11 +19,12 @@ function hill(c,x,y,a,b,k,seed){
   }
   contour.closePath();
   c.fillStyle="#18313a8a";c.fill(contour);
-  for(let i=0;i<20;i++){
-    c.lineWidth=(i%5===0?1.2:.84)/k/(1-i*.045);
+  const stride=k<.19?5:k<.44?2:1;
+  for(let i=0;i<20;i+=stride){
+    c.lineWidth=(i%5===0?1.14:.82)*Math.min(1,k*5+.32)/k/(1-i*.045);
     c.strokeStyle=i%5?"#3c606a69":"#4c747d91";
     c.stroke(contour);
-    const f=1-.045/(1-i*.045);
+    const f=1-.045*stride/(1-i*.045);
     c.scale(f,f);c.translate(Math.sin(seed+i*.5)*.97,Math.cos(seed+i*.68)*1.4);
   }
   c.restore();
@@ -44,6 +45,89 @@ function city(c,x,y,angle,k){
   c.restore();
 }
 
+// Stable landmarks outside the immediate pattern. The same parcels and
+// ridges appear through a long vector, a handoff and the return flight.
+// Limit the number of visible regions at very wide scales.
+function country(c,seed,bounds,k){
+  const {u,v,width,height}=bounds;
+  const step=760*Math.max(1,2**Math.ceil(Math.log2(Math.max(width,height)/11000)));
+  const x0=Math.floor(u/step-.6),x1=Math.ceil((u+width)/step+.6);
+  const y0=Math.floor(v/step-.6),y1=Math.ceil((v+height)/step+.6);
+  const colors=["#1b3339","#1c333d","#192f37","#192f3c","#233b40"];
+  for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){
+    if(Math.abs(i*step)<1050&&Math.abs(j*step)<970)continue;
+    let state=(Math.imul(i,733471)+Math.imul(j,982451653)+seed*577)>>>0;
+    const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+    const x=(i+random()*.66-.33)*step,y=(j+random()*.64-.32)*step;
+    if(x+step*.59<u||y+step*.59<v||x-step*.59>u+width||y-step*.59>v+height)continue;
+    const style=random();
+    if(style<.36){
+      hill(c,x,y,step*(.2+.21*random()),step*(.13+.14*random()),k,random()*15);
+      continue;
+    }
+    c.save();c.translate(x,y);c.rotate((random()-.5)*1.32);
+    if(style>.9){
+      // Distort and mirror individual shorelines without moving them on zoom.
+      c.scale((random()<.5?-1:1)*(.52+.68*random()),.61+.63*random());
+      c.beginPath();c.moveTo(-273,77);c.bezierCurveTo(-196,40-random()*120,-133,21,-18,-100);
+      c.bezierCurveTo(-5,-143,74,-81,169,-149);c.bezierCurveTo(280,-166,118+random()*100,-76,244,27);
+      c.bezierCurveTo(155,0,138,49+random()*113,63,21);c.bezierCurveTo(-50,-6,-51,90,-146,54+random()*50);
+      c.closePath();c.fillStyle="#19384a";c.fill();c.strokeStyle="#274a5e";c.lineWidth=1/k;c.stroke();
+    }else{
+      const width=step*(.39+random()*.28),height=step*(.28+random()*.26);
+      const rows=k<.14?3:4,cols=5;
+      c.translate(-width/2,-height/2);
+      for(let col=0;col<cols;col++){
+        for(let row=0;row<rows;row++){
+          const pick=random();
+          if(pick<.16)continue;
+          const x=col*width/cols,y=row*height/rows;
+          const fill=colors[Math.floor(random()*colors.length)];
+          box(c,x+2,y+2,width/cols-4,height/rows-4,fill);
+          if(k>.54&&pick>.82){
+            for(let n=9;n<height/rows-4;n+=7)box(c,x+3,y+n,width/cols-6,2,"#577c7b1c");
+          }
+        }
+      }
+      line(c,[[-45,0],[width+65,0]],"#304450",Math.max(2.25,.65/k));
+      line(c,[[width*.4,-80],[width*.4,height],[width*.45,height+72]],"#2b404d",Math.max(2,.52/k));
+      if(k>.17&&style>.77)city(c,width*.4+10,-111,0,k);
+    }
+    c.restore();
+  }
+}
+
+function valley(c,river,{u,width},k){
+  const start=river[0],end=river.at(-1).slice(-2);
+  const path=[];
+  // Extend both ends with continuous curves. Keep river banks attached
+  // to the same world coordinates at every magnification.
+  const reach=Math.min(64,Math.ceil(Math.max(0,-u+300,u+width+300)/940));
+  for(let i=reach;i>0;i--){
+    const x=start[0]-i*940,y=start[1]+Math.sin(i*1.7)*271+i*112;
+    const ny=start[1]+Math.sin((i-1)*1.7)*271+(i-1)*112;
+    if(!path.length)path.push([x,y]);
+    path.push([x+463,y+119,x+654,ny-121,x+940,ny]);
+  }
+  path.push(...river.slice(path.length?1:0));
+  for(let i=1;i<=reach;i++){
+    const x=end[0]+i*940,y=end[1]+Math.sin(i*1.23)*318-i*90;
+    const py=end[1]+Math.sin((i-1)*1.23)*318-(i-1)*90;
+    path.push([x-539,py+12,x-605,y+220,x,y]);
+  }
+  ribbon(c,path,20,"#2d4c59","#1b3f57");line(c,path,"#27506a",12);
+}
+const roads=[
+  [[-6030,-1532],[-3909,-1491],[-2417,-717],[-1728,-798],[-1331,-666],[-990,-774],[-720,-570]],
+  [[-5473,2172],[-3489,2262],[-2689,1786],[-1271,717],[-790,707],[-410,572]],
+  [[750,-734],[947,-786],[1473,-1423],[2382,-1399],[2993,-2076],[3172,-2554],[4904,-3412]],
+  [[91,-700],[-156,-1184],[-177,-1635],[130,-1955],[6,-2642],[210,-4479]],
+  [[320,739],[813,1078],[1356,1079],[1919,1608],[3016,1770],[4291,2496]],
+  [[1782,249],[2070,139],[2407,223],[2888,117],[3950,331],[5369,131]],
+  [[-1090,-159],[-1789,87],[-2445,-27],[-2978,127],[-3997,-345],[-4899,16]],
+  [[487,530],[305,1221],[498,1472],[369,1859],[810,2970],[591,4240]]
+];
+
 export function terrain(c,p,bounds,k){
   const {u,v,width,height}=bounds;
   const seed=p.tower?1:p.start===-90?2:3;
@@ -53,6 +137,7 @@ export function terrain(c,p,bounds,k){
   const visible=(x,y,w,h)=>x+w>u&&x-w<u+width&&y+h>v&&y-h<v+height;
   // Larger shapes, rivers and roads fade into atmospheric ink behind the field.
   c.save();c.lineCap="round";c.lineJoin="round";
+  country(c,seed,bounds,k);
   for(const [x,y,a,b] of [
     [-570,-313,238,161],[503,-280,147,196],[-320,342,255,124],[671,235,223,199],
     [-1170,65,296,362],[277,705,296,197],[282,-794,257,337],[-164,-974,246,180],[1107,-434,146,274]
@@ -62,8 +147,8 @@ export function terrain(c,p,bounds,k){
   ]:[
     [-1480,118],[-1028,336,-874,-164,-380,139],[-190,252,-47,42,193,139],[470,272,436,-168,756,-116],[1012,-74,965,-720,1521,-692]
   ];
-  ribbon(c,river,20,"#2d4c59","#1b3f57");line(c,river,"#27506a",12);
-  for(const coords of [
+  valley(c,river,bounds,k);
+  for(const coords of [...roads,
     [[-720,-570],[-460,-200],[-258,-253],[-202,-299],[-89,-334],[145,-255],[261,-276],[750,-734]],
     [[91,-700],[51,-490],[-89,-334],[-330,-374],[-1090,-159]],
     [[200,-704],[190,-544],[520,-199],[604,-4],[760,107],[1782,249]],
@@ -102,7 +187,7 @@ export function terrain(c,p,bounds,k){
     }
   }
   c.restore();
-  const scale=k>4?10:k>2?20:k>1?40:k>.55?80:160;
+  const scale=Math.max(5,10*2**Math.round(Math.log2(5.4/k)));
   c.save();c.globalAlpha=.85;
   const tone=k>2?"#b6d6f00b":"#a2c8e113";
   for(let x=Math.ceil(u/scale)*scale;x<=u+width;x+=scale)line(c,[[x,v],[x,v+height]],tone,.85/k);

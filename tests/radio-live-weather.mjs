@@ -55,7 +55,7 @@ for(const mission of ["pattern","inbound"]){
       const line=air.take();
       if(!line)continue;
       assert.equal(w.station,station);
-      if(line.own)assert.ok(!flight.weather());
+      if(line.own)assert.ok(flight.weatherAvailable);
       air.finish(line.serial);
       if(line.own)return line;
     }
@@ -63,7 +63,9 @@ for(const mission of ["pattern","inbound"]){
   };
   const first=flight.help().example.replace(" with information "+word,"").replace(" with "+word,"");
   send(first);
-  assert.ok(waitReply().text.includes("information "+word));
+  const question=waitReply();
+  assert.match(question.instruction,/^(ground\.code|tower\.check)[01]$/);
+  assert.ok(question.text.includes(word));
   send("Negative, we don't have the ATIS, "+w.cs.fullSpoken);
   waitReply();
   assert.ok(w.gettingWeather&&flight.weather());

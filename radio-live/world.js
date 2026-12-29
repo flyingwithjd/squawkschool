@@ -1,10 +1,11 @@
-import {FrequencyWorld} from "../radio/js/frequency-world.js?v=33d76644fd";
-import {LocalTraffic} from "../radio/js/frequency-traffic.js?v=33d76644fd";
-import {point} from "../radio/js/frequency-motion.js?v=33d76644fd";
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=33d76644fd";
-import {landingIntent} from "../radio/js/pilot-meaning.js?v=33d76644fd";
-import {observation} from "./weather.js?v=33d76644fd";
-import {localRunway} from "../radio/data/frequency-calls.js?v=33d76644fd";
+import {LiveChannel} from "./channel.js?v=d20f1b508d";
+import {FrequencyWorld} from "../radio/js/frequency-world.js?v=d20f1b508d";
+import {Visitors} from "./traffic.js?v=d20f1b508d";
+import {point} from "../radio/js/frequency-motion.js?v=d20f1b508d";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=d20f1b508d";
+import {landingIntent} from "../radio/js/pilot-meaning.js?v=d20f1b508d";
+import {observation} from "./weather.js?v=d20f1b508d";
+import {localRunway} from "../radio/data/frequency-calls.js?v=d20f1b508d";
 
 // Alternate midfield entry is a *quiet field* exercise. Cross at pattern
 // altitude, give the pattern and any arrival on the 45 priority. Never
@@ -15,7 +16,7 @@ export function crossingClear(w){
      "climb","entering","rolling","ready","hold"].includes(a.phase));
 }
 
-class AirfieldTraffic extends LocalTraffic {
+class AirfieldTraffic extends Visitors {
   constructor(w,options){
     super(w);
     this.quietEntry=options.mission==="midfield"&&!w.field.tower;
@@ -44,12 +45,13 @@ class AirfieldTraffic extends LocalTraffic {
 
 export class LiveWorld extends FrequencyWorld {
   constructor(config){
-    super(config,AirfieldTraffic);
+    super(config,AirfieldTraffic,LiveChannel);
     this.observation=observation(this);
     this.direct=config.mission==="midfield"&&!this.field.tower;
     if(this.direct)this.startMidfield();
   }
-  get receivingWeather(){return this.observation&&this.station===this.observation.station;}
+  get tuned(){return this.com?.active.id??this.station;}
+  get receivingWeather(){return this.observation&&this.tuned===this.observation.station;}
   get freq(){return this.receivingWeather?this.observation.freq:super.freq;}
   get label(){return this.receivingWeather?this.observation.role.toUpperCase():super.label;}
   startMidfield(){

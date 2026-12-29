@@ -33,7 +33,7 @@ const CSS = path.join(ROOT, "css/app.css"), HTML = path.join(ROOT, "index.html")
 const RCSS = path.join(ROOT, "radio/css/radio.css"), RHTML = path.join(ROOT, "radio/index.html");
 const LCSS = path.join(ROOT, "landing/style.css"), LHTML = path.join(ROOT, "landing/index.html");
 const extra = [
-  ...liveEntries, path.join(liveDir,"live.css"), path.join(liveDir,"models/views.css"),
+  ...liveEntries, path.join(liveDir,"live.css"), path.join(liveDir,"com.css"), path.join(liveDir,"models/views.css"),
   RCSS, path.join(ROOT, "radio/css/school.css"), path.join(ROOT, "radio/css/frequency.css"), RHTML, LCSS, LHTML, path.join(ROOT, "assets/brand/squawk-mark.svg"),
   ...["activities", "ground", "learn", "study-path", "flight-lab", "checklists"].map(name => path.join(ROOT, `css/${name}.css`)),
 ].filter(f => fs.existsSync(f));

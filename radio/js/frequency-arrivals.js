@@ -2,7 +2,7 @@
 // fields are at sea level. Distances, like the other traffic tracks, use
 // the airport model's compressed scale, not a real navigation display.
 // FAA AIM 4-1-9, 4-2-3. AC 90-66C App A and Fig 2. JO 7110.65 3-10-1.
-import {point} from "./frequency-motion.js?v=33d76644fd";
+import {point,NM} from "./frequency-motion.js?v=d20f1b508d";
 
 export function inboundStart(w){
   const {field,frame:f}=w;
@@ -14,18 +14,19 @@ export function inboundStart(w){
   const station=straight?f.node("inbound_10mi"):field.tower?f.local(636,-636,2500):
     f.node(overhead?"far_side":"inbound_ne");
   const radius=Math.hypot(station.u,station.v);
-  const at=nm=>point(station.u*nm*90/radius,station.v*nm*90/radius,2500);
+  const at=nm=>point(station.u*nm*NM/radius,f.center+station.v*nm*NM/radius,2500);
   w.entry={sector,straight,overhead};
   w.expect("inbound");
   w.own.p=at(10);
   w.own.move("inbound",[at(6)],150,()=>{
     // No unattended flight into the towered surface area or the pattern.
+    if(w.free){w.finish("Inbound call incomplete",true);return;}
     w.note("Still outside","The initial exchange wasn’t finished. Start again outside the airport and make contact earlier.");
     w.finish("Inbound call incomplete",true);
   });
 }
 
-export const inboundRange=w=>Math.round(Math.hypot(w.own.p.u,w.own.p.v)/90);
+export const inboundRange=w=>Math.round(w.frame.range(w.own.p));
 // The assigned reports on final refer to the approach end, while
 // inbound bearing and distance are referenced to the airport itself.
 export function flightPosition(w,fallback){
@@ -46,7 +47,7 @@ export function entryCue(w,{stage,first,ack,tw,ctaf,rw,pattern}){
   const miles=inboundRange(w);
   const info=w.weather.atisWord;
   if(w.need==="inbound"){
-    const position=distanceWords[miles]+" miles "+sector+", two thousand five hundred";
+    const position=(distanceWords[miles]??String(miles))+" miles "+sector+", two thousand five hundred";
     const where=`${miles} NM ${sector} · 2,500 ft MSL`;
     if(w.field.tower)return stage("Call Tower inbound",where+". Include your landing request and information "+info+".",
       first(position+", inbound full stop with "+info),first(position+", inbound for touch and go with information "+info));

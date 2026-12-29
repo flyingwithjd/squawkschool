@@ -1,7 +1,7 @@
-import {deviceGap,receiverNoise} from "./reception.js?v=33d76644fd";
-import {trafficPilot} from "./traffic-voices.js?v=33d76644fd";
-import {DIGITS_TTS} from "./callsign.js?v=33d76644fd";
-import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=33d76644fd";
+import {deviceGap,receiverNoise} from "./reception.js?v=d20f1b508d";
+import {trafficPilot} from "./traffic-voices.js?v=d20f1b508d";
+import {DIGITS_TTS} from "./callsign.js?v=d20f1b508d";
+import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=d20f1b508d";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -443,9 +443,9 @@ export function createRadioAudio() {
 
     // Each route can fall back once. Never bounce between two failed routes.
     if (!muted && audioUrl!==false && (frequencyTake || !devicePilot)) {
-      const started=()=>{
+      const started=seconds=>{
         if(caller)pilotSources.set(caller,{recorded:true});
-        onStart?.();
+        onStart?.(seconds);
       };
       const options={text,role,pilotVoice,controllerVoice,trafficSlot:pilot?.slot,volume,speed,clean,realism,transmitter,onStart:started,onEnd,onNoVoice,recordingOnly,breakup,frequencyTake};
       const fallback=()=>{
@@ -596,7 +596,7 @@ export function createRadioAudio() {
     if(!c)return Promise.resolve(null);
     const abort=new AbortController();
     const timeout=setTimeout(()=>abort.abort(),5000);
-    preparing=import("./overlap.js?v=33d76644fd")
+    preparing=import("./overlap.js?v=d20f1b508d")
       .then(({overlapExamples})=>overlapExamples(c,abort.signal))
       .then(samples=>examples=samples,()=>null)
       .finally(()=>{clearTimeout(timeout);preparing=null});
@@ -651,7 +651,7 @@ export function createRadioAudio() {
       activeTimer=setTimeout(fail,9000);
       // Unlock the audio context on the gesture as before. Only fetch the
       // phrase indexes when there is actually a transmission to play.
-      const transmission=options.clip || import("./recordings.js?v=33d76644fd").then(({prepareTransmission})=>
+      const transmission=options.clip || import("./recordings.js?v=d20f1b508d").then(({prepareTransmission})=>
         done ? null : prepareTransmission(c,options,abort.signal));
       Promise.all([transmission,waitForOutput(c,abort.signal)])
         .then(async ([buf])=>{
@@ -681,7 +681,11 @@ export function createRadioAudio() {
             if(!clean && volume)playSquelchTail(.17*volume);
             onEnd?.();resolve({spoken:true});
           };
-          source.start(c.currentTime+(clean?0:.055));
+          // A COM receiver joining a transmission in progress only hears
+          // its remaining audio. Offset is elapsed time at playback speed.
+          const duration=buf.duration/source.playbackRate.value;
+          const offset=Math.min(duration,Math.max(0,options.frequencyTake?.offset||0));
+          source.start(c.currentTime+(clean?0:.055),offset*source.playbackRate.value);
           // An interrupted device can stop advancing without firing onended.
           // Never leave the radio busy forever or replay a partial call over itself.
           let clock=c.currentTime,stalled=false;
@@ -703,10 +707,10 @@ export function createRadioAudio() {
             activeTimer=setTimeout(watch,1500);
           };
           activeTimer=setTimeout(watch,1500);
-          onStart?.();
-          if(!clean && volume){
+          onStart?.(duration);
+          if(!clean && volume&&offset<duration){
             playKeyDown(volume);
-            startStaticBed(prof,volume,transmitter,buf.duration/source.playbackRate.value);
+            startStaticBed(prof,volume,transmitter,duration-offset);
           }
         }).catch(fail);
     });

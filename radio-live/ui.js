@@ -1,14 +1,20 @@
-import {esc} from "../js/core/util.js?v=33d76644fd";
-import {locationOf} from "./flight.js?v=33d76644fd";
-import {line,ink,dot} from "./aerodrome.js?v=33d76644fd";
+import {esc} from "../js/core/util.js?v=d20f1b508d";
+import {locationOf} from "./flight.js?v=d20f1b508d";
+import {line,ink,dot} from "./aerodrome.js?v=d20f1b508d";
 
 export {esc};
 export const $=id=>document.getElementById(id);
 const art={
+  list:"M3 5h.1M3 12h.1M3 19h.1M8 5h13M8 12h13M8 19h13",
   radio:"M2 10v4m4-7v10m4-14v18m4-13v8m4-11v14m4-9v4",
   volume:"M11 4 5 9H2v6h3l6 5V4Zm5 4q4 4 0 8m3-11q7 7 0 14",
   mute:"M11 4 5 9H2v6h3l6 5V4Zm5 5 6 6m0-6-6 6",
   settings:"M3 6h5m4 0h9M3 12h10m4 0h4M3 18h2m4 0h12M8 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+  expand:"M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5",
+  shrink:"M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5",
+  move:"M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3m14-6 3 3-3 3M9 19l3 3 3-3",
+  fit:"M8 3H4v4m12-4h4v4M4 17v4h4m8 0h4v-4M6 12h3m6 0h3M12 8v8M10 14l2 1.5 2-1.5",
+  minus:"M5 12h14",
   plus:"M5 12h14m-7-7v14",pause:"M7 5h3v14H7zm7 0h3v14h-3z",play:"M6 4v16l13-8z",
   log:"M5 5h14v15H5zM9 3v4m6-4v4M9 11h6m-6 4h5",
   mic:"M9 6a3 3 0 0 1 6 0v6a3 3 0 1 1-6 0V6Zm-4 5v1a7 7 0 0 0 14 0v-1m-7 8v3",
@@ -33,7 +39,7 @@ export const channel=freq=>(+freq).toFixed(3);
 export const text=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t;};
 export const attr=(id,key,v)=>{const e=$(id);if(e.getAttribute(key)!==String(v))e.setAttribute(key,v);};
 export const show=(id,yes=true)=>{const e=$(id);if(e.hidden===!!yes)e.hidden=!yes;};
-export const stationName=w=>w.field.short+" "+w.label;
+export const stationName=w=>w.com.active.label;
 export const button=(id,label,key,style="secondary")=>`<button class="button ${style}" id="${id}" type="button">${key?icon(key):""}${esc(label)}</button>`;
 export const html=(id,s)=>{const e=$(id);if(e._html!==s){e.innerHTML=s;e._html=s;}};
 export const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -41,7 +47,9 @@ export const cap=s=>s[0].toUpperCase()+s.slice(1);
 export function setBrief(flight){
   const w=flight.world,f=w.field;
   text("goal",flight.title);
-  text("goal-caption","Flight goal");
+  text("goal-caption",w.free?"Free flight":"Flight goal");
+  show("free",!w.free);
+  text("start-label",w.free?"Start free flight":"Start flight");
   text("airport",f.name);
   html("weather",`<span>RWY <b>${f.rw}</b></span><span>${icon("wind")}${w.weather.windDir}° / ${w.weather.windSpeed} kt</span>`+
     `<button class="wx-button" type="button" id="wx-tune" aria-label="Listen to ${f.tower?"ATIS":"AWOS"} on ${channel(w.observation.freq)}">${f.tower?"ATIS <b>"+w.weather.atisWord+"</b>":"AWOS"}${icon("volume",14)}</button>`);
@@ -49,40 +57,51 @@ export function setBrief(flight){
   text("location",locationOf(w)+(w.start==="hold"?" • Runway "+f.rw:""));
   const inbound=w.direct?"Quiet pattern. ":w.start==="inbound"?"At 2,500 ft MSL. ":"";
   const stage=flight.mission.away?"":cap(f.side)+" traffic, 1,000 ft AGL. ";
-  text("intro",inbound+stage+"The airplane flies the route. You handle the radio.");
+  const tip=w.free?(w.start==="ramp"?(f.tower?"Call Ground to taxi. You can ask for the run-up area.":"Announce your taxi on CTAF. Other pilots are listening."):
+    w.start==="hold"?"Stay in the pattern or depart the area.":
+    w.start==="inbound"&&f.tower?"Ask to land or request a transition across the field.":"Pick a landing, fly another circuit or go around."):"The airplane flies the route. You handle the radio.";
+  text("intro",inbound+stage+tip);
   text("field-note","Simulated U.S. airport · Training only");
 }
-export function entry(q,{cc=true,current=false,replay=false}={}){
+export function entry(q,{cc=true,current=false,replay=false,contact=null}={}){
   const tx=q.key==="pilot";
   const heard=tx||cc||replay;
-  const tag=tx?"":q.own?`<span class="tag">To you</span>`:"";
-  const play=replay&&!tx?`<button class="playback" type="button" data-replay="${q.serial}" aria-label="Replay ${esc(q.speaker)}, ${time(q.time)}" aria-pressed="false">${icon("volume",16)}</button>`:"";
+  const tag=q.cut?`<span class="tag">Tuned away</span>`:tx?"":q.own?`<span class="tag">To you</span>`:"";
+  const play=replay&&!tx&&!q.cut?`<button class="playback" type="button" data-replay="${q.serial}" aria-label="Replay ${esc(q.speaker)}, ${time(q.time)}" aria-pressed="false">${icon("volume",16)}</button>`:"";
+  const speaker=contact?`<button type="button" data-follow="${esc(contact.id)}" title="Follow ${esc(contact.actor.call)} on the map" aria-label="${esc(q.speaker)}, follow ${esc(contact.actor.call)} on the map"><b>${esc(q.speaker)}</b>${icon("locate",14)}</button>`:`<b>${esc(q.speaker)}</b>`;
   const body=heard?`<p>${esc(q.text)}</p>`:"";
+  const station=replay&&q.frequency?`<small class="log-channel">${channel(q.frequency)} MHz</small>`:"";
   const error=replay&&(q.hint||q.changed)?`<small>${esc(q.hint||"The situation changed while you were transmitting.")}</small>`:"";
   return `<article class="call" data-n="${q.serial}" ${tx?"data-user":""} ${q.own?"data-own":""} ${current?"data-live":""}>
-    <div class="line-meta"><b>${esc(q.speaker)}</b>${tag}<time>${time(q.time)}</time>${play}</div>${body}${error}
+    <div class="line-meta">${speaker}${tag}<time>${time(q.time)}</time>${play}</div>${station}${body}${error}
   </article>`;
 }
 export function renderLog(flight,options){
   const w=flight.world;
-  const messages=w.air.received.filter(q=>q.serial>flight.stationSince&&q.station===w.station).slice(-5);
+  const messages=w.air.received.filter(q=>q.visit===w.com.visit&&q.station===w.tuned).slice(-5);
   const cc=options.cc;
   const last=$("calls");
   const nearEnd=last.scrollHeight-last.scrollTop-last.clientHeight<35;
   if(!messages.length){
-    html("calls",`<div class="quiet">${icon("radio")}<span>Listening on ${w.freq}…</span></div>`);
+    html("calls",`<div class="quiet">${icon("radio")}<span>Listening on ${channel(w.freq)}…</span></div>`);
   }else{
     if(last._html){last.replaceChildren();last._html=null;}
     // Append once, so the screen reader doesn't announce all previous
     // transmissions each time a microphone opens or closes.
     for(const child of [...last.children])if(!messages.some(q=>q.serial===+child.dataset.n))child.remove();
+    const traffic=flight.traffic;
     for(const q of messages){
       const current=w.air.active?.serial===q.serial;
       let row=last.querySelector('[data-n="'+q.serial+'"]');
-      if(!row)last.insertAdjacentHTML("beforeend",entry(q,{cc,current}));
+      // Link the speaker to this visit only. A reused tail number in an
+      // old transmission must not jump to a different arrival.
+      const actor=traffic.get(q.actor);
+      const contact=actor&&q.time>=actor.appeared?actor:null;
+      if(!row)last.insertAdjacentHTML("beforeend",entry(q,{cc,current,contact}));
       else{
         row.toggleAttribute("data-live",current);
-        if(q.key!=="pilot"&&cc!==!!row.querySelector("p"))row.outerHTML=entry(q,{cc,current});
+        if(q.key!=="pilot"&&cc!==!!row.querySelector("p")||!!contact!==!!row.querySelector("[data-follow]"))
+          row.outerHTML=entry(q,{cc,current,contact});
       }
     }
   }

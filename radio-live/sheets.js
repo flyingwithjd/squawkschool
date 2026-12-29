@@ -1,5 +1,6 @@
-import {available,airportById,frequencyFields,configuration,directions,directionName,missionTitle,seedFromBrowser,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=33d76644fd";
-import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=33d76644fd";
+import {moreCalls} from "./cues.js?v=d20f1b508d";
+import {available,airportById,frequencyFields,configuration,directions,directionName,missionTitle,seedFromBrowser,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=d20f1b508d";
+import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=d20f1b508d";
 
 const options=(list,selected)=>list.map(([v,label])=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(label)}</option>`).join("");
 const select=(id,label,list,value)=>`<label class="select-row">${label}<select id="${id}">${options(list,value)}</select></label>`;
@@ -43,27 +44,40 @@ export function sheets(app){
     selectOn("resume",()=>close());
   }
   function help(f,w){
+    const delta=w.field.delta;
+    const map=`<details><summary>Using COM 1</summary>
+      ${blurb("Tap a station key to tune immediately, even during a call. Tap the blue frequency for the full list, including other airports. The map stays with your own flight.")}
+      ${blurb("Tap STBY to prepare a frequency while you listen. Press the arrows to swap. You can also enter a frequency in 25 kHz steps. Unassigned channels are silent.")}
+      ${blurb("Changing frequencies stops your transmission. You still need to answer instructions on the right frequency. If you missed part of a call, ask for it again.")}
+    </details><details><summary>Using the map</summary>
+      ${blurb("Drag to pan. Pinch or scroll to zoom. Tap a plane, an edge arrow or a pilot’s name on the radio to follow that aircraft. Open the view menu to see all nearby callsigns.")}
+      ${blurb("Fit traffic keeps the airport and every active plane in view. Use the target to return to your own plane. Expand beside the weather for more space. On larger maps, drag the small overview to move across the field.")}
+      ${delta?blurb("The dashed blue line marks Liberty’s simulated Class D, "+delta.radius+" NM from midfield, from the surface through "+delta.top.toLocaleString("en-US")+" ft MSL. Actual boundaries vary by airport.")+blurb("Report midfield when requested. Stay with Tower through the crossing unless ATC authorizes a change or hands you off."):""}
+      ${blurb("With the map focused, use the arrow keys, + and −. F fits traffic and Home resets the view.")}</details>`;
     if(f.monitoring&&!w.receivingWeather){
-      header("Listening to traffic",blurb("The green aircraft is transmitting or being addressed. Other traffic is blue. You can listen for as long as you like.")+
-        blurb("Join flight brings you into the same traffic when there’s room. Your goal is to "+f.title[0].toLowerCase()+f.title.slice(1))+
-        action("Keep listening"));return;
+      header("Listening to traffic",blurb("The green aircraft is transmitting or being addressed. Its position appears below the map. Tap a plane to keep following it while other pilots talk.")+
+        blurb("Join flight brings you into the same traffic when there’s room. "+(w.free?"Choose your route by radio.":"Your goal is to "+f.title[0].toLowerCase()+f.title.slice(1)))+
+        map+action("Keep listening"));return;
     }
     const h=f.help();
-    const last=[...w.air.received].reverse().find(e=>e.own&&e.station===w.station&&e.serial>f.stationSince);
+    const last=[...w.air.received].reverse().find(e=>e.own&&e.station===w.tuned&&e.visit===w.com.visit&&!e.cut);
     const extra=last&&w.field.tower?eyebrow("Last call to you")+entry(last,{replay:true}):"";
     const cue=h.example?`<div class="example">${eyebrow("One way to say it")}<p>“${esc(h.example)}”</p></div>`:"";
     const alt=h.alternative?`<details><summary>Another response</summary>${blurb(h.alternative)}</details>`:"";
+    const suggestions=f.com.onChannel?moreCalls(f,h):[];
+    const more=suggestions.length?`<details><summary>Other calls to try</summary>${suggestions.map(s=>blurb("“"+s+"”")).join("")}</details>`:"";
     const advice=w.repair?`<p class="repair">${esc(w.repair)}</p>`:"";
     const notes=`<details><summary>How this flight works</summary>
       ${blurb("Wait for a gap. Hold the mic or Space while you speak, or use the keyboard to type. The airplane flies automatically. Your calls and traffic affect what happens next.")}
       ${blurb(w.field.tower?"You can request a different plan or ask the controller to say again. A line-up instruction lets you enter and stop on the runway. Wait for separate takeoff clearance.":"Make position and intention reports to other pilots. No controller issues clearances on CTAF. Listen, look for traffic and leave space.")}
+      ${w.field.tower?blurb("Liberty simulates a towered airport with terminal radar service. Ask Ground or Tower for flight following on departure. Stay VFR and say “unable” if an assignment won’t work."):""}
       ${blurb("This is a simulated U.S. airport. Times and distances are compressed. The chart is for orientation only.")}
     </details>`;
     header("Help",eyebrow(stationName(w)+" · "+channel(w.freq))+
-      `<h3>${esc(h.title)}</h3>${blurb(h.detail)}${advice}${cue}${alt}${extra}${notes}`+action(app.live?"Back to flight":"Got it"));
+      `<h3>${esc(h.title)}</h3>${blurb(h.detail)}${advice}${cue}${alt}${more}${extra}${map}${notes}`+action(app.live?"Back to flight":"Got it"));
   }
   function choose(f,w){
-    let field=f.config.field,mission=f.mission,start=mission.start,dir=f.config.direction;
+    let field=f.config.field,mission=f.mission,start=f.config.start,dir=f.config.direction;
     header("New flight",
       select("field","Airport",frequencyFields.map(a=>[a.id,a.name+" · "+(a.tower?"Towered":"Non-towered")+" · RWY "+a.rw]),field)+
       `<div class="group">${eyebrow("Start at")}<div class="segments">${starts.map(([id,name])=>`<button class="choice" data-start="${id}" type="button">${name}</button>`).join("")}</div></div>
@@ -73,9 +87,9 @@ export function sheets(app){
       <small class="fine">${app.live&&!w.done?"Choosing a flight ends the current session. ":""}Each new flight gets fresh traffic.</small>`);
     function draw(){
       for(const b of body.querySelectorAll("[data-start]"))b.setAttribute("aria-pressed",b.dataset.start===start);
-      const list=available(field).filter(m=>m.start===start);
+      const list=available(field).filter(m=>m.free||m.start===start);
       if(!list.includes(mission))mission=list[0];
-      $("missions").innerHTML=list.map(m=>`<button type="button" class="flight-card" data-flight="${m.id}" aria-pressed="${m===mission}"><span>${esc(missionTitle(m,dir))}</span>${m===mission?icon("check",17):""}</button>`).join("");
+      $("missions").innerHTML=list.map(m=>`<button type="button" class="flight-card" data-flight="${m.id}" aria-pressed="${m===mission}"><span>${esc(m.free?"Free flight · Choose as you fly":missionTitle(m,dir))}</span>${m===mission?icon("check",17):""}</button>`).join("");
       show("dir",!!mission.away);
     }
     draw();
@@ -90,7 +104,7 @@ export function sheets(app){
       }
     };
     function chooseNew(){
-      switchFlight({field,mission:mission.id,direction:dir,seed:seedFromBrowser(),type:prefs.type,tail:prefs.tail});
+      switchFlight({field,mission:mission.id,start:mission.free?start:mission.start,direction:dir,seed:seedFromBrowser(),type:prefs.type,tail:prefs.tail});
     }
     selectOn("new-go",chooseNew);
     selectOn("random",()=>{
@@ -173,7 +187,7 @@ export function sheets(app){
     if(which==="end"){
       header("End this flight?",blurb("You can review your calls and see how the flight unfolded.")+
         `<div class="actionbar">${button("resume","Keep flying")}${button("debrief","End and review","","primary")}</div>`);
-      selectOn("debrief",()=>{w.finish("Flight ended",true);open("review");});
+      selectOn("debrief",()=>{w.finish(w.free?"Free flight complete":"Flight ended",!w.free);open("review");});
     }
     if(!dialog.open)dialog.showModal();
     $("close").focus({preventScroll:true});

@@ -2,12 +2,14 @@
 // station are distinct: a controller talking to a visitor is still the
 // controller. Only the exact selected aircraft's identifier is spliced in.
 // AIM 4-1-9, 4-2, 4-3; JO 7110.65 3-7 through 3-10.
-import {cherokee,bonanza,mooney,cirrus,skyhawk,diamond} from "./traffic.js?v=33d76644fd";
-import {spellString,speakRunway} from "../js/callsign.js?v=33d76644fd";
-import {pilotVoicesByModel} from "../js/traffic-voices.js?v=33d76644fd";
+import {cherokee,bonanza,mooney,cirrus,skyhawk,diamond} from "./traffic.js?v=d20f1b508d";
+import {spellString,speakRunway} from "../js/callsign.js?v=d20f1b508d";
+import {pilotVoicesByModel} from "../js/traffic-voices.js?v=d20f1b508d";
 
+// Fictional Liberty uses a simple circular Class D surface area. Real
+// limits are chart-specific. The 2,500 ft MSL top here is included.
 export const frequencyFields=[
-  {id:"KSQM",short:"Liberty",name:"Liberty Municipal",side:"right",rw:"32",hold:"Mike",exit:"Foxtrot",tower:true,station:"tower",freq:"118.1"},
+  {id:"KSQM",delta:{radius:4.5,top:2500},short:"Liberty",name:"Liberty Municipal",side:"right",rw:"32",hold:"Mike",exit:"Foxtrot",tower:true,station:"tower",freq:"118.1"},
   {id:"KSQA",short:"Butler County",name:"Butler County",side:"left",rw:"24",hold:"Alpha Four",exit:"Alpha Two",station:"ctaf",freq:"122.7"},
   {id:"KSQT",short:"Twin Star",name:"Twin Star",side:"right",rw:"30",hold:"Alpha Four",exit:"Alpha Two",station:"ctaf",freq:"122.8"}
 ];

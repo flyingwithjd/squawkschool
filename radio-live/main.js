@@ -1,9 +1,11 @@
-import {whenUnlocked} from "../js/gate.js?v=33d76644fd";
-import {Flight,configuration,locationOf} from "./flight.js?v=33d76644fd";
-import {createChart} from "./chart.js?v=33d76644fd";
-import {Receiver} from "./receiver.js?v=33d76644fd";
-import {sheets} from "./sheets.js?v=33d76644fd";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=33d76644fd";
+import {tuner} from "./tuner.js?v=d20f1b508d";
+import {whenUnlocked} from "../js/gate.js?v=d20f1b508d";
+import {Flight,configuration,locationOf} from "./flight.js?v=d20f1b508d";
+import {compassName} from "./routes.js?v=d20f1b508d";
+import {createChart} from "./chart.js?v=d20f1b508d";
+import {Receiver} from "./receiver.js?v=d20f1b508d";
+import {sheets} from "./sheets.js?v=d20f1b508d";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=d20f1b508d";
 
 const key="sqs.radio.live.v1";
 function read(name){
@@ -21,7 +23,7 @@ whenUnlocked(()=>{
   document.querySelectorAll("[data-icon]").forEach(el=>el.innerHTML=icon(el.dataset.icon));
   const prefs=preferences();
   const query=new URLSearchParams(location.search);
-  const initial={field:query.get("field"),mission:query.get("flight"),seed:query.get("seed")??100,
+  const initial={field:query.get("field"),mission:query.get("flight"),start:query.get("start"),seed:query.get("seed"),
     direction:query.get("direction"),type:prefs.type,tail:prefs.tail};
   let flight,w,chart,trace,live=false,typed=false,dirty=true,rev="",lastTime=0,noticeTimer,queued=false;
   const changed=()=>{dirty=true;};
@@ -46,27 +48,47 @@ whenUnlocked(()=>{
     switchEntry(true);
   }
   const rx=new Receiver(prefs,{changed,alert,edit});
+  const drafts=new Map();
+  function tune(next){
+    const from=w.tuned;
+    if(!next||from===next)return;
+    alert("");
+    if(!rx.tune(next))return;
+    queued=false;
+    if($("words").value)drafts.set(from,$("words").value);else drafts.delete(from);
+    $("words").value=drafts.get(w.tuned)||"";
+    changed();render();
+  }
+  const radio=tuner({getCom:()=>flight.com,tune,changed});
   function enter(config,action="brief"){
+    drafts.clear();
+    radio.close();
     rx.pause();chart?.destroy();
+    expand(false);
     queued=false;typed=false;live=false;
     $("words").value="";
     $("calls").replaceChildren();
     $("calls")._html="";
     alert("");closeViews();
-    flight=new Flight(config,action==="monitor"||action==="weather");
+    flight=new Flight(config,action==="monitor");
     w=flight.world;rx.setFlight(flight);
     trace=heightTrace();
     const url=new URL(location.href);
     url.searchParams.set("field",w.field.id);
     url.searchParams.set("flight",flight.mission.id);
-    url.searchParams.set("seed",w.seed);
+    if(flight.mission.free&&w.start!=="ramp")url.searchParams.set("start",w.start);
+    else url.searchParams.delete("start");
+    // A shared seed reproduces a specific traffic picture. An ordinary
+    // visit or new flight should get a different one even on refresh.
+    if(config.seed!=null&&String(config.seed)===url.searchParams.get("seed"))url.searchParams.set("seed",w.seed);
+    else url.searchParams.delete("seed");
     if(flight.mission.away)url.searchParams.set("direction",flight.config.direction);
     else url.searchParams.delete("direction");
     history.replaceState(null,"",url);
     setBrief(flight);
-    chart=createChart($("map"),flight);
-    changeView(flight.monitoring?"pattern":"follow");
-    if(action!=="brief"){begin();if(action==="weather")rx.weather();}
+    chart=createChart($("map"),flight,{onView,inset:$("overview"),controls:[$("map-tools"),$("zoom-tools")]});
+    chart.home();
+    if(action!=="brief")begin();
     else {dirty=true;render();}
   }
   function begin(){
@@ -79,22 +101,62 @@ whenUnlocked(()=>{
   const panels=sheets({prefs,save,rx,get flight(){return flight;},get live(){return live;},
     enter,begin,changed,refresh(){lastTime=0;dirty=true;render();}});
   function open(id){
-    closeViews();alert("");
+    radio.close();closeViews();alert("");
     panels.open(id);
   }
   function closeViews(){
     show("views",false);attr("view","aria-expanded","false");
   }
-  function changeView(view){
-    const choices={follow:["locate","Follow"],field:["runway","Airport"],pattern:["map","Pattern"]};
+  function expand(yes){
+    closeViews();
+    if(yes!==document.body.classList.contains("map-open")){
+      // The mast is hidden in map view. Keep the same mute control in reach
+      // without interrupting a transmission or changing audio state.
+      (yes?$("pause"):$("settings")).before($("sound"));
+      document.body.classList.toggle("map-open",yes);
+    }
+    const label=yes?"Restore layout":"Expand map";
+    attr("expand","aria-pressed",yes);attr("expand","aria-label",label);attr("expand","title",label);
+    html("expand",icon(yes?"shrink":"expand"));
+    changed();
+  }
+  function onView(view,a,ended){
+    const choices={follow:["locate","Follow"],field:["runway","Airport"],pattern:["map","Pattern"],
+      manual:["move","Free pan"],track:["plane",a?.actor.tail||"Traffic"],traffic:["fit","All traffic"]};
     const [name,label]=choices[view];
-    chart.setView(view);
-    html("view",icon(name)+label+icon("down"));
+    html("view",icon(name)+esc(label)+icon("down"));
+    attr("view","aria-label","Map views and aircraft, "+label);
+    const home=flight.monitoring?"pattern":"follow";
+    const action=view===home?"Fit all traffic":flight.monitoring?"Return to pattern":"Follow my aircraft";
+    attr("recenter","title",action);attr("recenter","aria-label",action);
+    html("recenter",icon(view===home?"fit":"locate"));
+    $("recenter").classList.toggle("return",view!==home&&!flight.monitoring);
     for(const b of $("views").querySelectorAll("[data-view]")){
       b.disabled=b.dataset.view==="follow"&&flight.monitoring;
       b.setAttribute("aria-pressed",b.dataset.view===view);
     }
-    closeViews();
+    if(ended)alert(ended.actor.call+(ended.p.ft>2?" left the area.":" parked."),3);
+    closeViews();changed();
+  }
+  const trafficAlt=a=>a.p.ft<5?"GND":(Math.round(a.p.ft/10)*10).toLocaleString("en-US")+"′";
+  function roster(){
+    if($("views").hidden)return;
+    const list=$("contacts");
+    for(const b of [...list.children])if(!flight.traffic.has(b.dataset.aircraft))b.remove();
+    for(const a of flight.traffic.values()){
+      let b=[...list.children].find(b=>b.dataset.aircraft===a.id);
+      if(!b){
+        b=document.createElement("button");
+        b.type="button";b.dataset.aircraft=a.id;
+        b.innerHTML=icon("plane",15)+"<span>"+esc(a.actor.call)+"</span><small></small>";
+        list.append(b);
+      }
+      const info=trafficAlt(a);
+      if(b.lastChild.textContent!==info)b.lastChild.textContent=info;
+      b.setAttribute("aria-label","Follow "+a.actor.call+", "+locationOf(w,a)+", "+info);
+      b.setAttribute("aria-pressed",chart.tracked===a);
+      b.classList.toggle("talking",(w.air.active?.who?.id||w.air.active?.target)===a.id);
+    }
   }
   function micStatus(){
     const p=rx.input,active=w.air.active;
@@ -123,25 +185,25 @@ whenUnlocked(()=>{
   }
   function interaction(){
     let box="";
-    const ground=w.station==="ground";
+    const com=flight.com;
     if(w.receivingWeather){
-      const dest=w.airport.freqs[flight.returnStation];
-      box=button("back-freq","Return to "+(flight.returnStation==="ctaf"?"CTAF":dest.short==="GND"?"Ground":"Tower")+" "+channel(dest.freq),"swap");
-    }else if(w.need==="tune"||flight.monitoring&&w.field.tower){
-      box=button("tune",`Tune ${ground?"Tower 118.100":"Ground 121.700"}`,"swap");
+      const dest=com.find(flight.returnStation);
+      box=button("back-freq","Return to "+(dest.local?dest.name:dest.label)+" "+channel(dest.freq),"swap");
+    }else if(!flight.monitoring&&w.need==="tune"){
+      const dest=com.find(com.expected);
+      box=button("tune","Tune "+dest.name+" "+channel(dest.freq),"swap");
     }else if(w.canChoose){
       const choices=[["tng","Touch and go"],["full","Full stop"],["low","Low approach"],["stopgo","Stop and go"]];
       box=`<span class="eyebrow">Your option</span><div class="option-grid">${choices.map(([k,v])=>`<button type="button" class="choice" data-plan="${k}" aria-pressed="${w.finishPlan===k}">${v}</button>`).join("")}</div>`;
     }
     show("interaction",!!box);
     html("interaction",box);
-    if($("tune"))$("tune").disabled=w.air.busy||queued;
   }
   function render(){
     if(!flight)return;
     const a=w.own;
     const monitor=flight.monitoring;
-    const stamp=[w.revision,Math.floor(w.now),a.phase,Math.round(a.p.ft/10),w.air.active?.serial,rx.state].join("/");
+    const stamp=[w.revision,Math.floor(w.now),a.phase,Math.round(a.p.ft/10),Math.round(a.hdg),w.air.active?.serial,rx.state].join("/");
     if(!dirty&&rev===stamp)return;
     rev=stamp;dirty=false;
     text("elapsed",time(w.now));
@@ -153,29 +215,51 @@ whenUnlocked(()=>{
     const action=rx.muted?"Unmute radio":"Mute radio";
     attr("sound","aria-label",action);attr("sound","title",action);
     html("sound",icon(rx.muted?"mute":"volume"));
-    text("goal-caption",monitor?"Listening only":"Flight goal");
-    $("wx-tune").disabled=live&&(!flight.weatherAvailable||!!rx.state);
+    text("goal-caption",monitor?"Listening only":w.free?"Free flight":"Flight goal");
+    $("wx-tune").disabled=w.done!=null;
     attr("wx-tune","aria-pressed",!!w.receivingWeather);
     attr("wx-tune","aria-label",w.receivingWeather?"Return to traffic":"Listen to "+w.observation.station.toUpperCase()+" on "+channel(w.observation.freq));
-    text("goal",monitor?"Listen to "+stationName(w)+".":flight.title);
-    text("station",stationName(w));
-    text("freq",channel(w.freq));
-    const count=w.planes.size,contact=count+" aircraft";
-    const position=monitor?"Local traffic":locationOf(w);
-    text("callsign",monitor?contact:w.cs.displayFull);
+    const listening=flight.com.active.station?"Listen to "+stationName(w)+".":"Monitor "+channel(w.freq)+" MHz.";
+    text("goal",monitor?listening:w.free&&live?flight.situation:flight.title);
+    const traffic=flight.traffic,contact=traffic.size+" aircraft";
+    // In listen mode show the aircraft on the air, including the short
+    // gap before a readback. Never pan the camera or replace a pinned
+    // contact, the student's own instruments, or a different airport.
+    const call=monitor&&(w.air.active||w.now<w.air.gapUntil+1)&&w.air.received.at(-1);
+    const speaker=call&&!call.remote&&call.visit===w.com.visit?traffic.get(call.actor||call.target):null;
+    const target=chart.tracked||speaker;
+    $("callsign").parentElement.classList.toggle("speaking",!!speaker&&speaker===target&&!!w.air.active);
+    const position=monitor?target?locationOf(w,target):"Local traffic":locationOf(w);
+    text("callsign",monitor?target?.actor.call||contact:w.cs.displayFull);
+    show("contact-strip",!!target&&!monitor);
+    if(target&&!monitor)html("contact-strip",`<b>${esc(target.actor.call)}</b><span>${esc(locationOf(w,target))}</span><span>${trafficAlt(target)}</span>`);
+    roster();
     text("position",position);
     const feet=Math.round(a.p.ft/10)*10;
-    const altitude=feet?feet.toLocaleString("en-US")+" ft AGL":"On ground";
-    text("alt",monitor?"RWY "+w.field.rw:altitude);
-    attr("map","aria-label",`${w.field.name}, Runway ${w.field.rw}. ${monitor?"Listening.":w.cs.displayFull+", "+position+", "+altitude+"."} ${[...w.planes.values()].map(p=>p.actor.call+", "+locationOf(w,p)).join(". ")}`);
+    const radar=w.station==="departure"||w.radar?.set;
+    const isMSL=radar||w.transition||["inbound","returning","reposition","vectors"].includes(a.phase);
+    const altitude=feet?feet.toLocaleString("en-US")+" ft "+(isMSL?"MSL":"AGL"):"On ground";
+    text("alt",monitor?target?trafficAlt(target):"RWY "+w.field.rw:altitude);
+    attr("map","aria-label",`${w.field.name}, Runway ${w.field.rw}. ${monitor?"Listening.":w.cs.displayFull+", "+position+", "+altitude+"."} ${[...traffic.values()].map(p=>p.actor.call+", "+locationOf(w,p)).join(". ")}`);
     const airborne=!monitor&&(a.p.ft>2||["low","around","climb"].includes(a.phase));
+    const data=!monitor&&(airborne||w.code!=="1200");
+    show("flight-data",data);
+    show("course",airborne);
+    const heading=compassName(a.hdg)+"°";
+    text("heading",heading);
+    text("code",w.code+(w.identUntil>w.now?" IDENT":""));
+    const r=w.radar;
+    const assigned=airborne&&r?.set&&!r.resuming&&!w.returning&&!w.returnHandoff?
+      (r.hasVector?compassName(r.heading)+"° · "+r.altitude.toLocaleString("en-US")+" ft":"RWY HDG · ≤ 2,000 ft"):"";
+    text("assigned",assigned);
+    show("assigned",!!assigned);
+    attr("assigned","aria-label","Last accepted assignment "+assigned);
     show("profile");
     $("profile").classList.toggle("airborne",airborne);
     attr("profile","aria-hidden",!airborne);
     trace(w,airborne);
-    const signal=!live?"":rx.state?"tx":w.air.active?"rx":"ready";
-    attr("signal","data-state",signal);
-    textSignal(signal);
+    const signal=rx.state?"tx":rx.muted?"muted":rx.lost?"lost":w.air.active?"rx":"";
+    radio.render(live,signal);
     if(!live)return;
     show("join",monitor);show("work",!monitor&&!w.receivingWeather);
     if(monitor){
@@ -186,22 +270,16 @@ whenUnlocked(()=>{
     if(!monitor)micStatus();
     attr("cc","aria-pressed",prefs.cc);
     $("cc").disabled=rx.muted||rx.lost;
-    text("log-label",rx.lost?"Audio unavailable":rx.muted?"Radio muted":"On frequency");
     renderLog(flight,{cc:prefs.cc||rx.lost||rx.muted});
   }
   function textJoin(s){
     const inner=$("join-btn").querySelector("span");
     if(inner.textContent!==s)inner.textContent=s;
   }
-  function textSignal(signal){
-    const inner=$("signal").querySelector("span");
-    const s={tx:"TX",rx:"RX",ready:"Listening"}[signal]||"COM 1";
-    if(inner.textContent!==s)inner.textContent=s;
-  }
   function join(){
     if(!flight.join())return;
     queued=false;
-    changeView("follow");
+    chart.home();
     dirty=true;
     render();
   }
@@ -213,40 +291,65 @@ whenUnlocked(()=>{
       if(queued&&!w.air.busy&&flight.canJoin)join();
       if(w.done){open("review");render();}
       else if(!document.hidden)chart.draw(delta);
-    }
+    }else if(chart.moving&&!document.hidden)chart.draw(delta);
     if(live||dirty)render();
     requestAnimationFrame(step);
   }
 
   const on=(id,fn)=>$(id).addEventListener("click",fn);
   on("start",begin);
-  on("listen",()=>enter(flight.config,"monitor"));
+  on("free",()=>enter({...flight.config,mission:"free",start:"ramp",seed:null}));
+  function listen(){
+    const {active,standby}=flight.com,{returnStation}=flight;
+    enter(flight.config,"monitor");
+    if(w.tuned!==active.id)tune(active.id);
+    if(w.receivingWeather)flight.returnStation=returnStation;
+    flight.com.preset(standby.id);
+    changed();render();
+  }
+  on("listen",listen);
   $("weather").onclick=e=>{
     if(!e.target.closest("#wx-tune"))return;
-    if(!live)enter(flight.config,"weather");
-    else{queued=false;rx.weather();}
+    if(!live&&!w.receivingWeather)listen();
+    tune(w.receivingWeather?flight.returnStation:w.observation.station);
   };
-  on("join-btn",()=>{if(w.receivingWeather)rx.weather();queued=!queued;if(queued&&flight.canJoin&&!w.air.busy)join();changed();});
+  on("join-btn",()=>{if(w.receivingWeather)tune(flight.returnStation);queued=!queued;if(queued&&flight.canJoin&&!w.air.busy)join();changed();});
   for(const id of ["help","settings","pause","log","new"])on(id,()=>open(id));
   on("finish",()=>{if(flight.monitoring)enter(flight.config);else open("end");});
   on("sound",()=>rx.mute(!rx.muted));
   on("cc",()=>{prefs.cc=!prefs.cc;save();});
-  on("view",()=>{const yes=$("views").hidden;show("views",yes);attr("view","aria-expanded",yes);});
-  $("view").setAttribute("aria-controls","views");
+  $("calls").onclick=e=>{
+    const button=e.target.closest("[data-follow]");
+    const a=button&&flight.traffic.get(button.dataset.follow);
+    if(a)chart.track(a);
+  };
+  on("expand",()=>expand(!document.body.classList.contains("map-open")));
+  on("zoom-in",()=>chart.zoom(1.55));
+  on("zoom-out",()=>chart.zoom(1/1.55));
+  on("recenter",()=>{
+    if(chart.view===(flight.monitoring?"pattern":"follow"))chart.setView("traffic");
+    else chart.home();
+  });
+  on("view",()=>{
+    if(!$("views").hidden){closeViews();return;}
+    show("views",true);attr("view","aria-expanded","true");roster();
+    $("views").scrollTop=0;
+  });
   $("views").onclick=e=>{
     const b=e.target.closest("button");
-    if(b&&!b.disabled){changeView(b.dataset.view);$("view").focus({preventScroll:true});}
+    if(!b||b.disabled)return;
+    const a=flight.traffic.get(b.dataset.aircraft);
+    if(a)chart.track(a);
+    else if(b.dataset.view)chart.setView(b.dataset.view);
+    closeViews();$("view").focus({preventScroll:true});
   };
   document.addEventListener("pointerdown",e=>{if(!e.target.closest("#view,#views"))closeViews();});
   $("interaction").onclick=e=>{
     const target=e.target.closest("button");
     if(!target||target.disabled)return;
-    if(target.id==="back-freq"){rx.weather();return;}
-    if(target.id==="tune"){
-      if(flight.changeStation(w.station==="tower"?"ground":"tower")){
-        $("words").value="";alert("");changed();
-      }
-    }else if(target.dataset.plan)w.chooseOption(target.dataset.plan);
+    if(target.id==="back-freq")tune(flight.returnStation);
+    else if(target.id==="tune")tune(flight.com.expected);
+    else if(target.dataset.plan)w.chooseOption(target.dataset.plan);
   };
   on("keyboard",()=>{if(!rx.state)switchEntry(true);});
   on("back-mic",()=>switchEntry(false));
@@ -280,7 +383,11 @@ whenUnlocked(()=>{
     }
   });
   document.addEventListener("keydown",e=>{
-    if(e.key==="Escape"&&!$("views").hidden){closeViews();return;}
+    if($("tuner").open)return;
+    if(e.key==="Escape"&&!$("views").hidden){closeViews();$("view").focus({preventScroll:true});return;}
+    if(e.key==="Escape"&&!rx.state&&!$("sheet").open&&document.body.classList.contains("map-open")){
+      expand(false);$("expand").focus({preventScroll:true});return;
+    }
     if(!live||rx.paused||flight.monitoring||w.receivingWeather||w.done||e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
     if(e.key==="Escape"&&rx.state){rx.cancel();held=false;pointer=null;return;}
     if(e.target.closest("textarea,input,select,[contenteditable=true]"))return;

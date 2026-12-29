@@ -10,6 +10,7 @@ export const point=(u,v,ft=0)=>({u,v,ft});
 const lerp=(a,b,p)=>point(mix(a.u,b.u,p),mix(a.v,b.v,p),mix(a.ft,b.ft,p));
 const distance=(a,b)=>Math.hypot(a.u-b.u,a.v-b.v,(a.ft-b.ft)/22);
 
+export const NM=90;
 export function flightFrame(field,airport){
   const angle=airport.rotDeg, cos=Math.cos(angle*rad),sin=Math.sin(angle*rad);
   const local=(x,z,ft)=>point(x*cos+z*sin,-x*sin+z*cos,ft);
@@ -25,6 +26,15 @@ export function flightFrame(field,airport){
   const end=T?250:210,corner=end+105,touch=T?145:135;
   const baseUp=-end-100;
   const world=p=>({x:cos*p.u-sin*p.v,y:p.ft/22,z:p.u*sin+p.v*cos});
+  // The legacy pavement coordinate origin is offset from RWY 32. Use
+  // runway midfield as the reference for every airport-relative report.
+  const fromField=(x,z,ft)=>{
+    const p=local(x,z,ft);
+    return point(p.u,p.v+center,ft);
+  };
+  const relative=p=>world({...p,v:p.v-center});
+  const range=p=>Math.hypot(p.u,p.v-center)/NM;
+  const outside=p=>!field.delta||range(p)>field.delta.radius||p.ft>field.delta.top;
   // Both the taxi path and the painted bay use these tangents. The
   // aircraft stops straight at the top, pointing toward the exit.
   const bay=node("runup"),reach=Math.min(26,hold.u-bay.u-13);
@@ -33,7 +43,7 @@ export function flightFrame(field,airport){
     const ease=.5+.5*Math.cos(Math.max(0,Math.abs(t)-.15)*Math.PI/.85);
     return point(bay.u+t*reach,lane+(bay.v-lane)*ease);
   });
-  return {angle,cos,sin,local,node,world,side,hold,exit,ramp,turn,line,center,lane,down,end,touch,corner,baseUp,bayPath,
+  return {angle,cos,sin,local,node,world,fromField,relative,range,outside,delta:field.delta,side,hold,exit,ramp,turn,line,center,lane,down,end,touch,corner,baseUp,bayPath,
     hdg:Number(field.rw)*10,rampOut:[turn,point(exit.u-14,lane)],
     toHold:[point(hold.u,lane),hold],toExit:[point(exit.u,center),exit],
     toPark:[point(exit.u,lane),turn,ramp],
@@ -49,11 +59,22 @@ export function flightFrame(field,airport){
     join:[point(baseUp,down,1000),point(-45,down,1000)],
     flyOut(name){
       const dir={north:0,northeast:45,east:90,southeast:135,south:180,southwest:225,west:270,northwest:315}[name]??Number(field.rw)*10;
-      const delta=diff(Number(field.rw)*10,dir),sign=Math.sign(delta);
-      const start=-end-120;
-      // Fly clear of the departure end before turning on course.
-      return [point(start,center,940),...(Math.abs(delta)>95?[point(start-120,center+sign*230,1420)]:[]),
-        point(start-800*Math.cos(delta*rad),center+sign*(Math.abs(delta)>95?230:0)+800*Math.sin(delta*rad),2500)];
+      const delta=diff(Number(field.rw)*10,dir);
+      const start=point(-end-120,center,940),path=[start];
+      // A reciprocal departure needs room to turn without cutting back
+      // through the surface area. A right turn from upwind goes toward
+      // decreasing v in the runway frame.
+      if(Math.abs(delta)>95){
+        const offset=field.delta?(field.delta.radius+.65)*NM:230;
+        path.push(point(start.u-120,center-Math.sign(delta)*offset,1420));
+      }
+      // Project the outbound leg from its actual turn point in compass
+      // coordinates. World z increases southward. The towered leg ends
+      // clear of the Delta, well before the next cross-country segment.
+      const turn=path.at(-1),length=field.delta?3*NM:800;
+      const leg=local(length*Math.sin(dir*rad),-length*Math.cos(dir*rad),2500);
+      path.push(point(turn.u+leg.u,turn.v+leg.v,leg.ft));
+      return path;
     }
   };
 }

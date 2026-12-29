@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090d13">
-<meta name="build" content="33d76644fd">
+<meta name="build" content="d20f1b508d">
 <script>window.sqsGateTimer=setTimeout(()=>document.documentElement.classList.add("boot-slow"),6000)</script>
 <meta name="robots" content="noindex, nofollow">
 <script>try{if(localStorage.getItem("sqs.access")!=="1")document.documentElement.classList.add("locked")}catch(e){document.documentElement.classList.add("locked")}</script>
@@ -14,12 +14,13 @@
 <link rel="preload" href="../fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/Inter-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/IBMPlexMono-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/app.css?v=33d76644fd">
-<link rel="stylesheet" href="./live.css?v=33d76644fd">
+<link rel="stylesheet" href="../css/app.css?v=d20f1b508d">
+<link rel="stylesheet" href="./live.css?v=d20f1b508d">
+<link rel="stylesheet" href="./com.css?v=d20f1b508d">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script type="module" src="../js/gate.js?v=33d76644fd" onerror="document.documentElement.classList.add('boot-error')"></script>
-<script type="module" src="./main.js?v=33d76644fd" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="../js/gate.js?v=d20f1b508d" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="./main.js?v=d20f1b508d" onerror="document.documentElement.classList.add('boot-error')"></script>
 </head>
 <body class="squawk-radio">
 <div id="gate" class="gate">
@@ -49,7 +50,7 @@
       <h1 id="goal"></h1>
     </div>
     <div class="access">
-      <button class="button bare" id="pause" type="button" hidden><i data-icon="pause"></i><time id="elapsed">00:00</time></button>
+      <button class="button bare" id="pause" type="button" aria-label="Pause flight" title="Pause flight" hidden><i data-icon="pause"></i><time id="elapsed">00:00</time></button>
       <button class="button help" id="help" type="button"><i data-icon="help"></i>Help</button>
     </div>
   </div>
@@ -59,22 +60,41 @@
       <div class="fieldline">
         <h2 id="airport"></h2>
         <div class="wx" id="weather"></div>
+        <button type="button" id="expand" class="icon" aria-label="Expand map" aria-pressed="false" title="Expand map" data-icon="expand"></button>
       </div>
       <div class="chart">
-        <canvas id="map" role="img" aria-label="Simulated airport and traffic"></canvas>
-        <button id="view" type="button" class="map-ctrl" title="Change view"></button>
-        <div class="view-list" id="views" hidden>
-          <button data-view="follow" type="button"><i data-icon="locate"></i>Follow me</button>
-          <button data-view="field" type="button"><i data-icon="runway"></i>Airport</button>
-          <button data-view="pattern" type="button"><i data-icon="map"></i>Pattern</button>
+        <canvas id="map" tabindex="0" role="group" aria-label="Simulated airport and traffic" aria-describedby="map-guide"></canvas>
+        <span id="map-guide" hidden>Drag or use arrow keys to pan. Pinch, scroll, or press plus and minus to zoom. Choose an aircraft to follow it. F fits traffic and Home resets the view.</span>
+        <div class="map-tools" id="map-tools">
+          <button id="view" type="button" class="map-ctrl" aria-controls="views" aria-expanded="false" title="Views and aircraft"></button>
+          <button id="recenter" type="button" class="icon"></button>
         </div>
-        <div id="traffic-key" aria-hidden="true" hidden></div>
+        <div class="zoom-tools" id="zoom-tools">
+          <button type="button" id="zoom-out" class="icon" title="Zoom out" aria-label="Zoom out" data-icon="minus"></button>
+          <button type="button" id="zoom-in" class="icon" title="Zoom in" aria-label="Zoom in" data-icon="plus"></button>
+        </div>
+        <button id="overview" type="button" title="Drag to move the view" aria-label="Map overview. Drag to pan or press Enter to fit traffic." hidden><canvas aria-hidden="true"></canvas></button>
+        <div class="view-list" id="views" hidden>
+          <div class="presets">
+            <button data-view="follow" type="button"><i data-icon="locate"></i>Follow me</button>
+            <button data-view="traffic" type="button"><i data-icon="fit"></i>Fit traffic</button>
+            <button data-view="field" type="button"><i data-icon="runway"></i>Airport</button>
+            <button data-view="pattern" type="button"><i data-icon="map"></i>Pattern</button>
+          </div>
+          <div id="contacts" aria-label="Follow an aircraft" role="group"></div>
+        </div>
         <div class="notice" id="notice" role="status" hidden></div>
       </div>
       <div class="instruments">
         <div class="ident"><i data-icon="plane"></i><b id="callsign"></b></div>
         <div id="position"></div>
         <div class="alt" id="alt"></div>
+        <div id="contact-strip" hidden></div>
+        <div class="flight-data" id="flight-data" hidden>
+          <span id="course"><small>HDG</small> <b id="heading"></b></span>
+          <span id="assigned" hidden></span>
+          <span id="squawk"><small>XPDR</small> <b id="code"></b></span>
+        </div>
       </div>
       <div id="profile" hidden>
         <canvas id="history" role="img" aria-label="Altitude above ground and reference pattern altitude"></canvas>
@@ -82,35 +102,41 @@
     </section>
 
     <section id="radio" aria-label="Radio receiver">
-      <div class="receiver">
-        <div class="freq-line">
-          <div class="station">
-            <b id="station"></b>
-            <div class="tuned"><strong id="freq"></strong><span>MHz</span></div>
-          </div>
-          <div class="signal" id="signal"><i data-icon="radio"></i><span>COM 1</span></div>
+      <div class="receiver" role="group" aria-label="COM 1">
+        <div class="readouts">
+          <button id="active-frequency" type="button" class="radio-bank" aria-haspopup="dialog" aria-controls="tuner">
+            <span class="band">COM 1 <span id="signal" role="status"></span></span>
+            <strong id="freq"></strong>
+            <span class="channel-name"><span id="station"></span><i data-icon="down"></i></span>
+          </button>
+          <button id="swap" type="button" aria-label="Swap active and standby frequencies" data-icon="swap"></button>
+          <button id="standby-frequency" type="button" class="radio-bank" aria-haspopup="dialog" aria-controls="tuner">
+            <span class="band">STBY</span>
+            <strong id="stby-freq"></strong>
+            <span class="channel-name"><span id="stby-station"></span><i data-icon="down"></i></span>
+          </button>
         </div>
-        <div class="dial" aria-hidden="true"></div>
+      </div>
+      <div class="radio-keys">
+        <div id="quick-freq" role="group" aria-label="Tune a station"></div>
+        <div id="radio-tools" hidden>
+          <button id="cc" class="icon" type="button" aria-label="Toggle captions" data-icon="cc" title="Captions"></button>
+          <button id="log" class="icon" type="button" aria-label="Radio log" data-icon="log" title="Radio log"></button>
+        </div>
       </div>
       <div class="preflight" id="ready">
         <div class="brief-text">
           <div class="eyebrow" id="where"></div>
           <h2 id="location"></h2>
           <p id="intro"></p>
+          <button class="text" id="free" type="button" hidden>Switch to free flight <i data-icon="next"></i></button>
         </div>
         <div class="action">
-          <button id="start" class="button primary wide" type="button"><i data-icon="play"></i>Start flight</button>
+          <button id="start" class="button primary wide" type="button"><i data-icon="play"></i><span id="start-label">Start flight</span></button>
           <button id="listen" class="button wide secondary" type="button"><i data-icon="headset"></i>Just listen</button>
         </div>
       </div>
       <div class="on-air" id="on-air" hidden>
-        <div class="tape-menu">
-          <span class="eyebrow" id="log-label">On frequency</span>
-          <div>
-            <button id="cc" class="icon" type="button" aria-label="Toggle captions" data-icon="cc" title="Captions"></button>
-            <button id="log" class="icon" type="button" aria-label="Radio log" data-icon="log" title="Radio log"></button>
-          </div>
-        </div>
         <div class="calls" id="calls" aria-live="polite" aria-relevant="additions text"></div>
         <div class="controls" id="controls">
           <div class="interaction" id="interaction" hidden></div>
@@ -141,6 +167,29 @@
     <button id="finish" class="text" hidden type="button">End flight</button>
   </footer>
 </main>
+<dialog id="tuner" aria-labelledby="tuner-title">
+  <div class="sheet-head">
+    <h2 id="tuner-title">Tune COM 1</h2>
+    <button class="icon" id="tuner-close" type="button" aria-label="Close frequency selection" data-icon="close"></button>
+  </div>
+  <div class="picker-content">
+    <div class="bank-row">
+      <button type="button" data-bank="active">Active <strong id="dial-active"></strong></button>
+      <button type="button" data-bank="standby">Standby <strong id="dial-standby"></strong></button>
+    </div>
+    <div id="station-list"></div>
+    <form id="dial-form">
+      <label class="eyebrow" for="dial-input">Manual tuning · MHz</label>
+      <div class="manual">
+        <button type="button" data-adjust="-1" aria-label="Down 25 kilohertz" data-icon="minus"></button>
+        <input id="dial-input" inputmode="decimal" spellcheck="false" autocomplete="off" type="text" maxlength="7" aria-describedby="dial-error">
+        <button type="button" data-adjust="1" aria-label="Up 25 kilohertz" data-icon="plus"></button>
+        <button id="dial-enter" type="submit" class="button primary">Tune</button>
+      </div>
+      <div id="dial-error" role="alert" hidden></div>
+    </form>
+  </div>
+</dialog>
 <dialog id="sheet" aria-labelledby="sheet-title">
   <div class="sheet-head">
     <h2 id="sheet-title"></h2>

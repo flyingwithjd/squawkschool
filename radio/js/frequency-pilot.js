@@ -1,10 +1,10 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {evaluateTransmission} from "./evaluator.js?v=33d76644fd";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=33d76644fd";
-import {inboundRange} from "./frequency-arrivals.js?v=33d76644fd";
-import {PHONETIC} from "./callsign.js?v=33d76644fd";
-import {departureBearing} from "./departure.js?v=33d76644fd";
+import {evaluateTransmission} from "./evaluator.js?v=d20f1b508d";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=d20f1b508d";
+import {inboundRange} from "./frequency-arrivals.js?v=d20f1b508d";
+import {PHONETIC} from "./callsign.js?v=d20f1b508d";
+import {departureBearing} from "./departure.js?v=d20f1b508d";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});
@@ -26,7 +26,7 @@ export function clearedWords(plan){
 const alphabet=new Map(Object.entries(PHONETIC).map(([letter,word])=>[word.toLowerCase().replace("-",""),letter]));
 // Only the pilot called by type, suffix or position may answer. A pilot
 // addressed on final may have rolled onto the runway during the call.
-function positionQuery(words,digits,field){
+export function positionQuery(words,digits,field){
   const withoutField=words.replaceAll(field.short.toLowerCase()+" traffic","")
     .replace(new RegExp("\\b"+field.short.toLowerCase()+"$"),"").trim();
   const type=namedTraffic(withoutField,"",false)===false;
@@ -46,7 +46,7 @@ export function addressedTraffic(query,planes,runway){
   return matches.length===1?matches[0]:null;
 }
 
-export function readPilot(w,text,voice=false){
+export function readPilot(w,text,voice=false,interpret){
   const f=w.field,airport=w.airport,need=w.need,cs=w.cs,phase=w.own.phase;
   const tower=!!f.tower,ground=w.station==="ground",traffic=!tower;
   const ctx={airport,callsign:cs,weather:w.weather,abbrevAllowed:w.air.short,voice,includeBody:true,airborneCTAF:traffic&&w.own.p.ft>10};
@@ -72,7 +72,7 @@ export function readPilot(w,text,voice=false){
     return data;
   };
   const runway={runway:f.rw,runwayCritical:true},optional={...runway,runwayOptional:true};
-  const facility=tower?{facility:[f.short+(ground?" Ground":" Tower"),w.station]}:
+  const facility=w.station==="departure"?{facility:[airport.freqs.departure.label,"departure"]}:tower?{facility:[f.short+(ground?" Ground":" Tower"),w.station]}:
     {facility:[f.short+" traffic"],facilityCritical:true,ctafClosing:true};
   const initial=w.contact && tower ? {} : facility;
   const deny=(message,reply)=>concern(message,tower?reply:null);
@@ -99,8 +99,11 @@ export function readPilot(w,text,voice=false){
   const stated=plan&&Object.hasOwn(planWords,plan);
   const ready=has(words,/\b(?:ready|set for departure|run ?up complete)\b/);
   const headingRead=has(words,/\b(?:right|left) (?:turn ?out|turn)\b/);
-  const wrongStation=tower&&new RegExp("^(?:liberty )?"+(ground?"tower":"ground")+"\\b").test(spoken);
-  if(wrongStation&&!["switch","exit"].includes(need))return concern("Check the active frequency. You’re on "+(ground?"Ground.":"Tower."));
+  if(tower&&!["switch","exit","toDeparture","fromRadar","radarCode"].includes(need)){
+    const named=spoken.match(/^(?:(?:liberty|squawk) )?(ground|tower|approach|departure)\b/);
+    if(named&&named[1]!==w.station&&(named[1]!=="departure"||/^(?:liberty|squawk) departure\b/.test(spoken)))
+      return concern("Check the active frequency. You’re on "+(ground?"Ground.":w.station==="departure"?"Departure.":"Tower."));
+  }
   if(go && (FLYING.includes(phase)||phase==="around")){
     if(has(words,/\b(?:cleared to land|touch and go|hold short|line up|cleared for takeoff)\b/))return deny("Make the go-around unmistakable. Say “going around” with your ID.","goConfirm");
     return verified(optional,result("go"));
@@ -120,6 +123,14 @@ export function readPilot(w,text,voice=false){
   if(need==="tune")return concern("Switch to the assigned frequency before calling the next station.");
   if(traffic && has(words,/\b(?:cleared|clearance|tower|ground control|any traffic (?:in the area )?(?:please )?advise)\b/))
     return concern("Self-announce your position and intentions on CTAF. Nobody here issues clearances.");
+  // A live flight can add context-specific exchanges after the normal
+  // address, station, go-around and repeat checks. Preview stays pure.
+  if(interpret){
+    const answer=interpret(w,{words,digits,grade,verified,facility,initial,optional,runway,
+      phase,need,plan,stated,pattern,depart,direction,straight,leaving,wrongSide,
+      conflict,unsafe,ask,rolling,ready,more,ground,traffic,tower,deny});
+    if(answer)return answer;
+  }
   if(tower && ground && has(words,/\bprogressive(?:s|ly)?\b|\bstep by step\b/)&&
     ["ramp","foxtrot","mike","clear"].includes(phase)&&need!=="switch"){
     if(unsafe||conflict||has(words,/\b(?:taxi via|crossing|taking the runway|hold short)\b/))return concern("Stay stopped and ask Ground for progressive taxi without guessing the route.");
@@ -334,7 +345,9 @@ export function readPilot(w,text,voice=false){
       if(!tower&&plan==="option")return concern("Choose a full stop or touch and go so traffic knows what to expect.");
       if(need==="leaving" && (!leaving || leaving!==w.depart))return concern("Include your actual direction of departure.");
       if(need==="report"&&!tower&&!stated)return concern("Tell traffic whether you’re making a full stop or touch and go.");
-      return verified({...initial,...(need==="leaving"?optional:runway)},result(need,{plan:stated?plan:null,sight}));
+      const after=interpret&&need==="report"&&plan==="tng"&&leaving;
+      if(after&&(new Set(direction).size>1||conflict))return concern("Give one direction after your touch and go.");
+      return verified({...initial,...(need==="leaving"?optional:runway)},result(need,{plan:stated?plan:null,sight,...after?{after}:{}}));
     }
     case "intend":
       return concern("Tell Tower whether you’d like a full stop, touch and go, or the option.","downwindPlan");

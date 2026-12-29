@@ -20,9 +20,9 @@ body.squawk-radio {font-size:16px;line-height:1.45;min-height:100svh}
 .squawk-radio main:focus {outline:none}
 .shell {width:min(1480px,100% - 2*var(--edge));margin-inline:auto}
 .mast {border-bottom:1px solid #222c37}
-.mast .shell,.mast nav,.mast .identity,.access,.brief,.fieldline,.wx,.ident,.instruments,.freq-line,.signal,
-.tape-menu,.tape-menu>div,.mic-foot,.foot,.sheet-head,.row,.actionbar,.line-meta,.tuned,.option-grid,.brief .eyebrow {display:flex;align-items:center}
-.mast .shell,.brief,.fieldline,.freq-line,.tape-menu,.foot,.mic-foot,.row,.sheet-head {justify-content:space-between}
+.mast .shell,.mast nav,.mast .identity,.access,.brief,.fieldline,.wx,.ident,.instruments,
+.mic-foot,.foot,.sheet-head,.row,.actionbar,.line-meta,.option-grid,.brief .eyebrow {display:flex;align-items:center}
+.mast .shell,.brief,.fieldline,.foot,.mic-foot,.row,.sheet-head {justify-content:space-between}
 .mast .shell {height:73px}
 .mast nav {gap:6px}
 .mast nav .button {margin-left:12px}
@@ -79,41 +79,79 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 .wx svg {width:17px;height:17px}
 .chart {position:relative;isolation:isolate;overflow:hidden;flex:1;min-height:0;background:#112532}
 #map,#history {display:block;position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none}
-.squawk-radio .map-ctrl,.view-list {
-  position:absolute;top:15px;left:15px;min-height:35px;background:#0b1621eb;color:#e2effa;
-  border:1px solid #456173;backdrop-filter:blur(8px);border-radius:9px;
-  font-size:13px;gap:7px;padding:0 10px;
+#map {touch-action:none;cursor:grab;-webkit-touch-callout:none}
+#map[data-target] {cursor:pointer}
+#map[data-drag] {cursor:grabbing}
+#map:focus {outline:none}
+#map:focus-visible {outline:2px solid var(--cold);outline-offset:-3px}
+#expand {flex:none;margin-right:-7px}
+.fieldline .wx {margin-left:auto}
+.chart {--pad:13px;--tool:38px;container-type:size}
+.map-tools,.zoom-tools,.view-list {
+  display:flex;align-items:center;position:absolute;top:var(--pad);left:var(--pad);
+  border:1px solid #456173;background:#0b1621f2;border-radius:10px;color:#e2effa;
+  box-shadow:0 1px 5px #00111f44;overflow:hidden;touch-action:manipulation;
 }
-.squawk-radio .map-ctrl svg {width:16px;height:16px}
+.zoom-tools {top:auto;left:auto;bottom:var(--pad);right:var(--pad)}
+.squawk-radio .chart .icon {height:var(--tool);width:var(--tool);border-radius:0;color:inherit}
+.squawk-radio .map-ctrl {min-height:var(--tool);font-size:13.5px;gap:7px;padding:0 11px;color:inherit}
+.squawk-radio .map-ctrl svg {width:17px;height:17px}
 .squawk-radio .map-ctrl svg:last-child {width:13px;height:13px;color:var(--sub)}
-.view-list {top:56px;z-index:3;padding:4px;display:grid;border-color:#375163;box-shadow:0 7px 22px #02111b75}
-.squawk-radio .view-list button {justify-content:flex-start;padding:10px;font-weight:500;font-size:13.5px;border-radius:5px}
-.view-list button[aria-pressed=true] {color:var(--golden)}
+.map-tools #recenter,.zoom-tools #zoom-in {border-left:1px solid #354a5a}
+.map-tools #recenter.return {color:var(--golden)}
+.zoom-tools .icon svg {stroke-width:2.3}
+.squawk-radio .map-ctrl[aria-expanded=true],.chart :is(.map-ctrl,.icon):active {background:#1e374a}
+.view-list {
+  top:calc(var(--pad) + var(--tool) + 7px);z-index:3;display:block;width:min(280px,100% - 2 * var(--pad));
+  max-height:calc(100% - 2 * var(--pad) - var(--tool) - 7px);overflow:auto;overscroll-behavior:contain;
+  padding:5px;background:#0c1824fc;box-shadow:0 7px 22px #02111b75;
+}
+#overview {
+  position:absolute;bottom:var(--pad);left:var(--pad);display:none;overflow:hidden;
+  width:clamp(130px,18cqw,193px);aspect-ratio:1.62;background:#091725eb;
+  border:1px solid #4f7083;border-radius:9px;box-shadow:0 2px 10px #00122145;
+  padding:0;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none
+}
+#overview canvas {display:block;width:100%;height:100%;pointer-events:none}
+#overview:active {border-color:var(--cold)}
+@container (width>=670px) and (height>=365px) {
+  #overview {display:block}
+}
+@container (width<560px) and (height>=428px) {
+  .map-open #overview {display:block;right:7px;bottom:7px;left:auto;width:107px}
+}
+.chart:has(.view-list:not([hidden])) {overflow:visible;z-index:4}
+.presets {display:grid;grid-template-columns:1fr 1fr}
+.squawk-radio .view-list button {justify-content:flex-start;padding:9px;font-weight:500;font-size:13.5px;border-radius:6px}
+.squawk-radio .chart button:focus-visible {outline-offset:-2px}
+.view-list button[aria-pressed=true] {color:var(--golden);background:#ffbf5a0e}
 .view-list button:disabled {opacity:.5}
+#contacts:not(:empty) {border-top:1px solid #324456;margin:5px 0 0;padding-top:5px}
+#contacts button {width:100%;color:var(--cold)}
+#contacts button[aria-pressed=true] {color:var(--golden)}
+#contacts .talking {color:var(--pass)}
+#contacts small {margin-left:auto;font:500 12px var(--mono)}
+.instruments:has(#contact-strip:not([hidden])) {flex-wrap:wrap;padding-block:8px;row-gap:5px}
+#contact-strip {display:flex;flex:1 0 100%;order:3;align-items:center;justify-content:space-between;gap:5px;color:var(--cold);font-size:.92em}
+#contact-strip :is(b,span:last-child) {font:500 .97em var(--mono);white-space:nowrap}
+@media(hover:hover){.squawk-radio .map-ctrl:hover {background:#243443;color:#fff}}
+@container (width<535px) or (height<310px) {
+  .map-tools,.zoom-tools,.view-list {--pad:7px;--tool:34px;border-radius:8px}
+  .squawk-radio .map-ctrl {font-size:12px;gap:5px;padding:0 7px}
+  .squawk-radio .map-ctrl svg {width:15px;height:15px}
+  .squawk-radio .view-list button {font-size:12px;padding:8px}
+}
 .notice {position:absolute;inset:auto 12px 14px;width:fit-content;max-width:calc(100% - 24px);margin:auto;padding:9px 13px;font-size:14px;font-weight:500;text-align:center;color:#ffe4b6;background:#251f15f7;border:1px solid #80623a;border-radius:9px;box-shadow:0 3px 16px #02090e59;pointer-events:none}
 .instruments {min-height:62px;justify-content:space-between;gap:10px;padding:0 var(--cell);border-top:1px solid var(--fine);color:#cbd6e0;font-size:15px}
 .ident,.alt {font:500 13.5px/1.25 var(--mono);color:var(--golden);text-transform:uppercase}
 .ident {gap:9px}
+.ident.speaking {color:#7aebbf}
 .ident b {font-weight:500;letter-spacing:.01em}
 .ident svg {width:18px;height:18px;fill:currentColor}
 .alt {color:#e4edf6;white-space:nowrap}
-#position {text-align:center;font-weight:500;letter-spacing:-.018em}
+#position {text-align:center;text-wrap:balance;font-weight:500;letter-spacing:-.018em}
 #profile {height:76px;position:relative;border-top:1px solid #253446;background:#0d151f}
 #radio {display:flex;flex-direction:column;min-height:0;position:relative;background:linear-gradient(158deg,#141f2c 0%,#111b27 50%,#101a26 100%)}
-.receiver {padding:clamp(19px,3.1vh,31px) var(--cell) 16px;border-bottom:1px solid var(--fine);background:#101a25}
-.station {display:flex;flex-direction:column;gap:0}
-.station b {font-weight:600;letter-spacing:-.023em;line-height:1.2;font-size:17px}
-.tuned {align-items:baseline;gap:10px}
-.tuned strong {font:500 clamp(33px,3vw,48px)/1.15 var(--mono);letter-spacing:-.05em;color:var(--cold);font-variant-numeric:tabular-nums}
-.tuned span {color:var(--quiet);font:500 13px var(--mono)}
-.signal {gap:7px;font:500 12px var(--mono);white-space:nowrap;color:#9eb1c3;align-self:flex-start}
-.signal svg {width:18px;height:18px}
-.signal[data-state=rx] {color:var(--pass)}
-.signal[data-state=tx] {color:var(--golden)}
-.signal[data-state=ready] {color:var(--cold)}
-.dial {position:relative;height:14px;margin-top:12px;overflow:hidden;opacity:.96}
-.dial::before,.dial::after {content:"";position:absolute;inset:auto 0 0;height:6px;background:repeating-linear-gradient(to right,#394e61 0 1px,transparent 1px calc(100% / 50))}
-.dial::after {height:11px;background:repeating-linear-gradient(to right,#617284 0 1px,transparent 1px 10%),linear-gradient(90deg,transparent calc(50% - 1px),#94dbff calc(50% - 1px) calc(50% + 2px),transparent calc(50% + 2px))}
 .preflight {flex:1;display:flex;flex-direction:column;padding:var(--cell);justify-content:space-between;gap:12px;min-height:0}
 .brief-text {margin-block:auto}
 .brief-text h2 {margin-top:12px;font-size:clamp(22px,1.68vw,27px);letter-spacing:-.033em;line-height:1.23;text-wrap:balance}
@@ -122,16 +160,18 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 .foot {gap:10px;min-height:51px;color:#8295a8;font-size:13px}
 #finish {font-size:13px;color:var(--sub)}
 .on-air {flex:1;display:flex;flex-direction:column;min-height:0}
-.tape-menu {padding:5px calc(var(--cell) - 7px) 5px var(--cell);min-height:52px}
-.tape-menu>div {gap:2px}
-.squawk-radio .tape-menu .icon {height:36px;width:36px;border-radius:7px}
-.tape-menu .icon[aria-pressed=true] {color:var(--cold)}
 .calls {flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#364654 transparent;overscroll-behavior:contain;padding:0 var(--cell);display:flex;flex-direction:column}
 .call {padding:15px 0;opacity:.8;border-top:1px solid #2a3643;flex:none;line-height:1.51}
 .call:last-child {opacity:1}
 .call p {font-size:15.5px;letter-spacing:-.008em;margin:7px 0 0;overflow-wrap:anywhere;line-height:1.55;color:#deebf6}
 .call .line-meta {gap:8px;font-size:13px;line-height:1.35;min-height:20px;letter-spacing:-.012em;color:var(--cold)}
 .line-meta b {font-weight:600}
+.squawk-radio .line-meta [data-follow] {
+  display:inline-flex;gap:7px;align-items:center;min-height:30px;margin:-5px 0;
+  font:inherit;color:inherit;letter-spacing:inherit;border:none;background:none;padding:0
+}
+.line-meta [data-follow] svg {opacity:.76}
+.line-meta [data-follow]:hover b {text-decoration:underline;text-underline-offset:3px}
 .line-meta time {margin-left:auto;font:500 11px var(--mono);letter-spacing:0;color:var(--quiet)}
 .line-meta .tag {font:500 10.5px var(--mono);padding:2px 6px;border:1px solid #3b735e;border-radius:5px;color:var(--pass);background:#14332b}
 .call[data-user] .line-meta,.call[data-user] p {color:var(--golden)}
@@ -151,7 +191,7 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 #ptt kbd {padding:3px 6px;font:500 11.5px var(--mono);border:1px solid currentColor;border-radius:5px;opacity:.74}
 #keyboard,#send {padding:0;width:54px;flex:none}
 #keyboard svg {width:23px;height:23px}
-#type-row textarea {flex:1;resize:none;min-width:0;padding:10px 12px;color:var(--ink);border:1px solid #3a5063;background:#0a131e;border-radius:10px;line-height:1.37;font-size:16px}
+#type-row textarea {flex:1;resize:none;height:68px;min-height:0;min-width:0;padding:10px 12px;color:var(--ink);border:1px solid #3a5063;background:#0a131e;border-radius:10px;line-height:1.37;font-size:16px}
 #type-row textarea::placeholder {color:#8da0b6}
 #type-row textarea:focus-visible {outline-offset:0;outline-width:1px}
 .mic-foot {gap:9px;min-height:27px;padding-top:6px}
@@ -233,9 +273,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .console {height:max(472px,100svh - 198px)}
   .fieldline,.instruments {min-height:51px}
   .foot {min-height:41px}
-  .receiver {padding-block:16px 12px}
-  .dial {height:11px;margin-top:6px}
-  .tuned strong {font-size:35px}
   .preflight {padding:17px var(--cell)}
   .brief-text h2 {margin-top:8px}
   #profile {height:58px}
@@ -281,26 +318,14 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .instruments {font-size:13px;gap:7px;line-height:1.3}
   .chart {height:clamp(224px,min(52vw,34svh),389px);flex:none}
   .active .chart {height:clamp(208px,min(52vw,32svh),344px)}
-  .map-ctrl {top:10px;left:10px}
   #profile {height:54px}
   #radio {flex:1}
-  .receiver {padding:11px var(--cell);display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .freq-line {flex:1;gap:6px}
-  .station {flex-direction:row-reverse;align-items:center;gap:13px}
-  .station b {font-size:15px}
-  .tuned {gap:5px;white-space:nowrap}
-  .tuned strong {font-size:25px;line-height:1.25}
-  .tuned span {font-size:11px}
-  .signal {font-size:11px;align-self:center;gap:5px}
-  .signal svg {width:17px;height:17px}
-  .dial {display:none}
   .preflight {padding:18px var(--cell);gap:14px;min-height:226px}
   .brief-text h2 {font-size:20px;margin-top:6px}
   .brief-text p {margin:6px 0 0;font-size:15px;max-width:unset;line-height:1.47}
   .action {gap:8px;grid-template-columns:1.2fr 1fr}
   .action .button.wide {font-size:15px;gap:7px;height:50px;padding-inline:8px}
   .eyebrow {font-size:10.5px}
-  .tape-menu {padding-block:2px;min-height:39px}
   .on-air {min-height:0;flex:auto}
   .calls {height:clamp(128px,calc(100svh - 620px),222px);flex:1 1 auto;min-height:125px}
   .scene:has(#profile.airborne)+#radio .calls {height:clamp(119px,calc(100svh - 676px),181px);min-height:116px}
@@ -321,15 +346,9 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .fieldline h2 {font-size:14px}
   .wx span:last-child {text-transform:uppercase}
   .wx span:nth-child(2) {font-size:10.5px}
-  .squawk-radio .map-ctrl {left:9px;top:9px;min-height:30px;font-size:11.5px;padding:0 7px;gap:4px;border-radius:7px}
-  .view-list {left:9px;top:42px}
-  .tuned span {display:none}
   .instruments {padding-inline:11px;font-size:12px;min-height:43px}
   .ident,.alt {font-size:10.5px}
   .ident svg {height:14px;width:14px}
-  .station b {font-size:14px}
-  .station {gap:10px}
-  .signal[data-state=ready] span {display:none}
   .console {min-height:0}
   .preflight {min-height:0;gap:18px;padding-block:22px}
   .action {grid-template-columns:1fr}
@@ -367,7 +386,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .instruments .ident svg {display:none}
   .instruments {font-size:11.5px}
   .ident,.alt {font-size:10px}
-  .signal span {display:none}
   .preflight {padding-block:18px}
   #voice-row #ptt {font-size:15px}
 }
@@ -389,7 +407,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   }
   .active .calls {contain:size}
   .active .mic-foot {min-height:21px}
-  .active .tape-menu {min-height:37px}
   .active .preflight .action {margin-top:8px}
   .on-air {flex:1}
   .foot {min-height:34px}
@@ -403,7 +420,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .active .chart {height:clamp(146px,24svh,53vw)}
   .fieldline {padding-block:7px}
   .instruments {min-height:36px}
-  .receiver {padding-block:7px}
   .active .mic-foot {min-height:19px;padding-top:4px}
   .controls {padding-block:9px}
   .action {grid-template-columns:1.13fr 1fr}
@@ -418,8 +434,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .mast .icon {width:30px}
   .mast .icon svg {width:17px;height:17px}
   .brief h1 {font-size:18px}
-  .station b {font-size:13px}
-  .station .tuned strong {font-size:21px}
   .brief-text h2 {font-size:17px}
   .wx {gap:9px}
   .segments .choice {font-size:11.5px!important;padding-inline:4px}
@@ -429,10 +443,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 }
 @media(max-height:690px) and (max-width:580px) {
   .active #profile {display:none}
-  .active .tape-menu {position:absolute;top:4px;right:7px;min-height:32px;padding:0}
-  .active .tape-menu>.eyebrow,.active .signal {display:none}
-  .active .tape-menu .icon {width:30px;height:32px}
-  .active .tape-menu .icon svg {width:17px;height:17px}
   .active .calls {flex-basis:99px}
   .active .controls {padding:8px 10px}
   .active .call[data-live] p,.active .call p {font-size:14px}
@@ -463,5 +473,137 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 @media(max-width:514px){
   .fieldline {position:relative}
   .wx {margin-top:5px}
-  .squawk-radio .wx-button {position:absolute;right:12px;top:50%;transform:translateY(-50%);padding:8px}
+  #expand {position:absolute;right:4px;top:50%;transform:translateY(-50%);margin-right:0}
+  .squawk-radio .wx-button {position:absolute;right:46px;top:50%;transform:translateY(-50%);padding:8px}
+}
+
+/* Live flight data stays with the aircraft. The assignment appears only
+   after a correct readback, including with the frequency captions off. */
+.instruments:has(.flight-data:not([hidden])) {flex-wrap:wrap;row-gap:6px;padding-block:10px}
+.flight-data {display:flex;flex:1 0 100%;gap:12px;align-items:center;justify-content:space-between;font:500 13px/1.25 var(--mono);color:var(--ink)}
+.flight-data small {font-size:.88em;color:#9dafc0}
+.flight-data b {font-weight:500;color:var(--golden)}
+#assigned {color:var(--cold)}
+#assigned::before {content:"ASSIGNED  ";font-size:.85em;color:#98aebf}
+@media (max-width:560px) {#assigned::before {content:"ATC  "}}
+#squawk {margin-left:auto}
+#assigned:not([hidden])+#squawk {margin-left:0}
+@media (max-width:860px) {
+  .instruments:has(.flight-data:not([hidden])) {padding-block:7px;row-gap:5px}
+  .flight-data {font-size:12px;gap:6px}
+}
+@media (max-width:480px), (max-height:520px) {
+  .instruments:has(.flight-data:not([hidden])) {padding-block:6px;row-gap:4px}
+  .flight-data {font-size:10.5px;gap:4px}
+  #position {max-width:46%}
+}
+@media (max-width:356px) { .flight-data {font-size:9px} }
+
+/* Expanded chart keeps the live receiver and the same flight in place.
+   No native fullscreen dependency, including on iPhone. */
+.squawk-radio.map-open {--cell:16px;overflow:hidden}
+.map-open .mast,.map-open .foot,.map-open .brief .eyebrow,.map-open #profile {display:none}
+.squawk-radio.map-open #flight {
+  position:fixed;inset:0;width:100%;height:100dvh;margin:0;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.map-open .brief {padding:5px 12px;align-items:center;gap:8px;flex:none}
+.map-open .brief h1 {font-size:16px;margin:0;line-height:1.15;font-weight:600;letter-spacing:-.025em}
+.map-open .access {position:static;align-self:center;flex:none}
+.map-open .access .button {height:34px;font-size:13px;padding:0 9px;gap:6px}
+.map-open .access #elapsed {font-size:12px}
+.map-open .access #sound {width:36px;height:36px}
+@media (max-width:440px) {
+  .map-open .access {gap:2px}
+  .map-open .access #elapsed {display:none}
+  .map-open .access #pause {width:36px;height:36px;justify-content:center;padding:0}
+}
+.map-open .console {
+  height:auto;flex:1;min-height:0;border-radius:0;border:none;border-top:1px solid #324252;
+  grid-template-columns:minmax(0,1fr) clamp(328px,25vw,385px);
+}
+.map-open .fieldline,.map-open .instruments {min-height:46px}
+.map-open .scene {flex:1;min-height:0}
+.map-open .scene .chart {height:auto;flex:1}
+.map-open #radio {min-width:0}
+.map-open .controls {padding-block:10px}
+.map-open .preflight {overflow:auto}
+.map-open .call {padding-block:9px}
+.map-open .call p {line-height:1.42}
+@media (max-width:860px) and (orientation:portrait) {
+  .squawk-radio.map-open {--cell:13px}
+  .map-open .brief h1 {font-size:14px}
+  .map-open .brief {padding:5px 10px}
+  .map-open .fieldline {padding-block:5px}
+  .map-open .instruments {min-height:37px;padding-block:5px}
+  .map-open #radio {flex:none;max-height:min(52dvh,100dvh - 246px);overflow:auto}
+  .active.map-open #radio .on-air {flex:1 1 auto}
+  .map-open .preflight {padding-block:10px;gap:0}
+  .map-open .brief-text,.map-open #join-note {display:none}
+  .map-open .action {grid-template-columns:auto auto}
+  .map-open .action .button.wide {font-size:14px;padding:0 4px;gap:4px}
+  .active.map-open .scene+#radio .calls,
+  .active.map-open .scene:has(#profile.airborne)+#radio .calls {flex:1 1 clamp(87px,12dvh,121px);height:auto;min-height:0}
+  .map-open .call {padding:6px 0}
+  .map-open .call p,.map-open .call[data-live] p,.map-open .call[data-own] p {font-size:14px;line-height:1.37;margin-top:4px}
+  .map-open #voice-row .button,.map-open .action .button.wide,.map-open #join .button {height:44px}
+  .map-open .interaction {margin-bottom:6px}
+  .map-open .interaction .button {height:37px}
+  .map-open .controls {padding-block:8px}
+  .map-open .controls:has(#join:not([hidden])) {display:flex;align-items:stretch;gap:8px}
+  .map-open .controls:has(#join:not([hidden])) .interaction {margin:0;flex:1.35}
+  .map-open .controls:has(#join:not([hidden])) #join {flex:1}
+  .map-open #join .button,.map-open .controls:has(#join:not([hidden])) .interaction .button {font-size:14px;gap:6px;padding:0 4px;height:44px}
+}
+@media (max-width:860px) and (orientation:landscape), (max-height:540px) and (orientation:landscape) {
+  .squawk-radio.map-open {--cell:10px}
+  .map-open .console {display:grid;grid-template-columns:minmax(0,1fr) clamp(271px,38%,340px)}
+  .map-open .scene {min-width:0;border-bottom:0;border-right:1px solid #324252}
+  .map-open .brief {padding-block:3px}
+  .map-open .brief h1,.map-open .fieldline h2 {font-size:13px}
+  .map-open .fieldline {padding:5px 10px;min-height:41px;display:block;position:relative}
+  .map-open .wx {font-size:10.5px;margin-top:3px}
+  .map-open #expand {position:absolute;right:3px;top:50%;margin:0;transform:translateY(-50%)}
+  .map-open .wx-button {position:absolute;right:45px;top:50%;transform:translateY(-50%)}
+  .map-open .instruments {font-size:11px;min-height:31px;padding-block:4px;gap:4px}
+  .map-open .ident,.map-open .alt {font-size:10px}
+  .map-open .ident svg {display:none}
+  .map-open .flight-data {font-size:10px}
+  .map-open #radio {overflow:auto}
+  .map-open .preflight {gap:6px;padding-block:9px}
+  .map-open .brief-text p {margin-top:6px;line-height:1.4;font-size:13px}
+  .map-open .brief-text h2 {font-size:16px;margin-top:5px}
+  .map-open #join-note {display:none}
+  .active.map-open .scene+#radio .calls,.active.map-open .scene:has(#profile.airborne)+#radio .calls {flex:1 1 64px;min-height:0}
+  .map-open .call {padding:6px 0}
+  .map-open .call p,.map-open .call[data-live] p,.map-open .call[data-own] p {font-size:13px;line-height:1.37;margin-top:4px}
+  .map-open .controls {padding-block:7px}
+  .map-open #voice-row .button,.map-open .action .button.wide,.map-open #join .button {height:39px;font-size:14px}
+  .map-open #keyboard {width:42px}
+  .map-open .interaction {margin-bottom:6px}
+  .map-open .interaction .button {height:35px;font-size:13px;padding:0 5px}
+}
+@container (width<560px) {
+  .zoom-tools {right:auto;left:var(--pad)}
+}
+@media(pointer:coarse) {
+  .squawk-radio .chart .icon {width:40px;min-height:39px}
+  .squawk-radio .map-ctrl {min-height:39px}
+  .view-list {top:calc(var(--pad) + 46px);max-height:calc(100% - 2 * var(--pad) - 46px)}
+  .squawk-radio .view-list button {min-height:39px}
+}
+
+/* The roster may extend over the receiver. A short phone should expose
+   the aircraft list without making the chart itself scrollable. */
+@media (max-width:860px) and (orientation:portrait) {
+  .squawk-radio .view-list {max-height:min(358px,51dvh)}
+}
+
+@media (max-width:860px) {
+  #type-row textarea {height:58px;padding:6px 10px}
+}
+@media (max-height:390px) {
+  .map-open #type-row textarea {height:43px;padding:9px}
+  .map-open .mic-foot {min-height:18px;padding-top:2px}
+  .active.map-open .controls {padding-block:5px}
 }

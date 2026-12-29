@@ -1,65 +1,16 @@
-import {terrain} from "./terrain.js?v=33d76644fd";
-import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=33d76644fd";
-import {plane,beacon} from "./aircraft.js?v=33d76644fd";
-import {radioAircraft} from "../radio/js/callsign.js?v=33d76644fd";
+import {overview} from "./overview.js?v=d20f1b508d";
+import {airspaceRing,camera,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=d20f1b508d";
+import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=d20f1b508d";
+import {mapInput} from "./map-input.js?v=d20f1b508d";
+import {terrain} from "./terrain.js?v=d20f1b508d";
+import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=d20f1b508d";
+import {plane,beacon} from "./aircraft.js?v=d20f1b508d";
+import {radioAircraft} from "../radio/js/callsign.js?v=d20f1b508d";
 
 const amber="#ffbd58",green="#7aebbf",sky="#9edbff",dark="#0e1a26";
 const round=n=>Math.round(n);
-const cross=(a,b,pad=0)=>a.x<b.x+b.w+pad&&a.y<b.y+b.h+pad&&a.x+a.w+pad>b.x&&a.y+a.h+pad>b.y;
 const feet=n=>Math.round(n/10)*10;
 const angle=(a,w)=>(a.hdg-w.frame.angle)*Math.PI/180;
-const eased=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
-const between=(a,b,t)=>({u:a.u+(b.u-a.u)*t,v:a.v+(b.v-a.v)*t,k:a.k+(b.k-a.k)*t});
-const onPavement=new Set(["taxi","ramp","mike","foxtrot","parking","parked","clear","lined","entering","hold","ready","runup","joining","braking","stopped"]);
-function camera(flight,view,width,height){
-  const w=flight.world,f=w.frame,a=w.own;
-  const sy=.90;
-  const field={u:0,v:f.center-45,k:Math.min(width/(2*f.end+80),height/260)};
-  const overview=()=>{
-    const d=f.down-f.center;
-    let u1=-f.end-154,u2=f.end+154,v1=Math.min(f.center,f.down,f.lane)-88,v2=Math.max(f.center,f.down)+89;
-    if(flight.monitoring){u1-=55;u2+=55;}
-    else if(a.p.ft>1||!onPavement.has(a.phase)){
-      u1=Math.min(u1,a.p.u-100);u2=Math.max(u2,a.p.u+100);
-      v1=Math.min(v1,a.p.v-90);v2=Math.max(v2,a.p.v+90);
-    }
-    if(w.entry?.overhead&&["crossing","teardrop","outside","entry","downwind"].includes(a.phase)&&w.laps<=1){
-      const turn=f.side*875;
-      u1=Math.min(-596,u1);u2=Math.max(f.end+100,u2);
-      v1=Math.min(v1,turn);v2=Math.max(v2,turn);
-    }
-    const k=Math.min((width-28)/(u2-u1),(height-14)/(v2-v1)/sy);
-    return {u:(u1+u2)/2,v:(v1+v2)/2+(d<0?0:3),k};
-  };
-  if(view==="pattern"||flight.monitoring&&view!=="field")return overview();
-  if(view==="field")return field;
-  const detail=Math.min(width/125,height/(sy*89));
-  const {u,v}=a.p;
-  const short={u:f.hold.u-16,v:f.center-24,k:detail};
-  if(["hold","entering","lined"].includes(a.phase))return short;
-  if(["ramp","parked"].includes(a.phase)){
-    return {u:f.ramp.u+10,v:(f.ramp.v+f.lane)/2-6,k:Math.min(width/155,height/(sy*115))};
-  }
-  const pad={u:f.ramp.u+10,v:(f.ramp.v+f.lane)/2-6,k:Math.min(width/155,height/(sy*115))};
-  const ground={u:u+13,v:clamp(v+9,f.ramp.v+13,f.center-20),k:Math.min(width/167,height/(sy*119))};
-  if(["taxi","mike","foxtrot"].includes(a.phase)){
-    if(v<f.lane-3)return between(pad,ground,eased((v-f.ramp.v)/(f.lane-f.ramp.v)));
-    return between(ground,short,eased((u-f.hold.u+72)/71));
-  }
-  const exit={...ground,u:f.exit.u-9,v:f.center-28};
-  if(a.phase==="clear")return exit;
-  if(a.phase==="parking")return between(exit,pad,eased(a.age/(a.age+a.remaining||1)));
-  // Pull back in proportion to progress along the runway. A phase-based
-  // camera jump can otherwise make a forward roll *look* like a reversal.
-  if(a.phase==="rolling"&&a.track?.pace==="accelerate"){
-    const t=clamp((f.line.u-u)/(f.line.u+45),0,1);
-    const wider=overview();
-    return {u:short.u*(1-t),v:short.v*(1-t)+wider.v*t,
-      k:1/((1-t)/short.k+t/wider.k)};
-  }
-  if(a.phase==="rollout")return between(overview(),exit,eased((f.touch-u+f.center-v)/(f.touch-f.exit.u+32)));
-  return overview();
-}
 function compass(c,w,width,compact){
   const x=width-(compact?23:31),y=compact?24:32,r=compact?15:19;
   dot(c,x,y,r,"#0b1724c9","#7896a45c",1);
@@ -68,6 +19,24 @@ function compass(c,w,width,compact){
   c.fillStyle="#d7eaf1";c.fill();
   c.restore();
   ink(c,"N",x+r*.38,y-r*.34,compact?8.7:10.5,"#c4dbe9");
+}
+// Give aircraft and ground signage first choice of label positions.
+function labelRing(c,ring,{W,H,avoid},compact){
+  if(!ring||ring.rx<56)return;
+  const {x,y,rx,ry,top}=ring;
+  const short=compact||rx<125;
+  const text=short?"CLASS D":"CLASS D · SFC–"+top.toLocaleString("en-US")+"′";
+  const size=short?10:11;
+  c.font='500 '+size+'px "IBM Plex Mono",monospace';
+  const w=Math.ceil(c.measureText(text).width)+14,h=size+8;
+  for(const part of [4,12,6,2,10,14,8,0,5,3,11,13]){
+    const t=part*Math.PI/8,px=x+rx*Math.cos(t),py=y+ry*Math.sin(t);
+    const b={x:px-w/2,y:py-h/2,w,h};
+    if(b.x<6||b.x+w>W-6||b.y<6||b.y+h>H-6||avoid.some(o=>cross(b,o,4)))continue;
+    box(c,b.x,b.y,w,h,"#0c1b2cf7",4);
+    ink(c,text,px,py+.3,size,"#8bc1ff");
+    break;
+  }
 }
 function tag(c,b,owner,live,compact){
   const color=owner?amber:live?green:sky;
@@ -78,16 +47,25 @@ function tag(c,b,owner,live,compact){
   ink(c,str,x+w/2,y+h/2+.1,compact?10.5:12.2,color);
 }
 function pickLabel(c,marker,str,layout,compact){
+  if(!str)return;
   const {x,y,r}=marker,{W,H,avoid}=layout;
   c.font='500 '+(compact?10.5:12.2)+'px "IBM Plex Mono",monospace';
   const w=Math.ceil(c.measureText(str).width)+(compact?12:16),h=compact?19:22;
   const d=r+(compact?5:9);
   const candidates=[[x-w-d,y-h/2],[x+d,y-h/2],[x-w/2,y-d-h],[x-w/2,y+d],
     [x+d*.72,y-h-d*.7],[x-w-d*.72,y-h-d*.7],[x-w-d*.86,y+d*.68],[x+d*.82,y+d*.72]];
+  // A label may slide along a screen edge, or sit on the far side
+  // of two closely spaced symbols with a leader line to the right one.
+  if(marker.live||marker.own||marker.focus||str===marker.a.actor.tail){
+    for(const offset of [-.8,-.2,-.5]){
+      const left=clamp(x+w*offset,7,W-7-w);
+      candidates.push([left,y-d-1-h],[left,y+d+1],[left,y-d-2*h-4],[left,y+d+h+4]);
+    }
+  }
   if(!marker.own)candidates.unshift(...candidates.splice(2,2));
   const previous=layout.preferred.get(marker.a?.id);
   const order=candidates.map((_,i)=>i);
-  if(previous>0)order.unshift(...order.splice(previous,1));
+  if(previous>0&&previous<order.length)order.unshift(...order.splice(previous,1));
   for(const index of order){
     const [a,b]=candidates[index];
     const l={x:round(a),y:round(b),w,h,str};
@@ -122,22 +100,99 @@ function trail(c,samples,project,color,own){
   c.restore();
 }
 
-export function createChart(canvas,flight){
+export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
   const w=flight.world,p=surfacePlan(w),c=canvas.getContext("2d",{alpha:false});
   const base=document.createElement("canvas");
   const bg=base.getContext("2d",{alpha:false});
   const model=radioAircraft(flight.config).model;
-  let W=0,H=0,dpr=0,cam=null,baseKey="",boxes=[],view="follow",hidden=false;
+  let W=0,H=0,dpr=0,cam=null,baseKey="",boxes=[],view="",hidden=false;
   const ownTrack=[],preferred=new Map();
+  const contacts=()=>flight.monitoring?[...flight.traffic.values()]:[...flight.traffic.values(),w.own];
+  let tween=null,tracked=null,manual=null,scale=null,hits=[],redraw=0,toolRects=null;
+  const mini=inset?overview(inset,w.frame,point=>{
+    if(!cam)return;
+    updateView("manual");
+    tween=null;
+    manual=cam={...point,k:cam.k};
+    invalidate();
+  },()=>setView("traffic")):null;
+  if(inset)controls=[...controls,inset];
+  const home=()=>flight.monitoring?"pattern":"follow";
+  const center=()=>({x:W/2,y:H/2});
+  function target(all){
+    if(view==="manual")return manual;
+    if(view==="traffic")return fitTraffic(w.frame,W,H,all);
+    if(tracked)return {u:tracked.p.u,v:tracked.p.v,k:scale??trackingZoom(tracked,W,H)};
+    if(view==="follow"&&scale!=null)return {u:w.own.p.u,v:w.own.p.v,k:scale};
+    return camera(flight,view,W,H);
+  }
+  function updateView(next,a=null,ended=null){
+    if(next===view&&tracked===a)return;
+    view=next;tracked=a;scale=null;
+    toolRects=null;preferred.clear();
+    onView(view,a,ended);
+  }
+  function setView(next,a=null){
+    if(a&&a!==w.own&&flight.traffic.get(a.id)!==a)return;
+    if(a===w.own||next==="follow"&&flight.monitoring){next=home();a=null;}
+    const from=cam&&view?{...cam}:null;
+    updateView(next,a);
+    manual=null;scale=null;
+    if(!from||flat.matches){reset();return;}
+    tween={from,start:performance.now(),duration:390};
+    draw(0,true);
+  }
+  function invalidate(){
+    if(!redraw)redraw=requestAnimationFrame(()=>{redraw=0;draw(0);});
+  }
+  function move(from,to,factor){
+    if(!cam)return;
+    const b=limits(W,H,contacts());
+    const next=transform(cam,W,H,from,to,factor,b);
+    if(next.k===cam.k&&to.x===from.x&&to.y===from.y)return;
+    updateView("manual");
+    tween=null;
+    manual=cam=next;
+    invalidate();
+  }
+  function zoom(factor){
+    if(!cam)return;
+    const b=limits(W,H,contacts());
+    const from={...cam};
+    if(tracked||view==="follow")scale=clamp((scale??cam.k)*factor,b.min,b.max);
+    else {
+      const next=transform(manual??cam,W,H,center(),center(),factor,b);
+      updateView("manual");manual=next;
+    }
+    tween=flat.matches?null:{from,start:performance.now(),duration:160};
+    invalidate();
+  }
+  const input=mapInput(canvas,{
+    move,zoom,track:a=>setView("track",a),pick:(pt,touch)=>pickContact(hits,pt,touch),
+    home:()=>setView(home()),fit:()=>setView("traffic")
+  });
+  function tools(compact){
+    if(!toolRects){
+      const r=canvas.getBoundingClientRect();
+      toolRects=controls.filter(e=>!e.hidden&&e.offsetWidth).map(e=>{
+        const b=e.getBoundingClientRect();
+        return {x:b.left-r.left-3,y:b.top-r.top-3,w:b.width+6,h:b.height+6};
+      });
+      const d=compact?44:57;
+      toolRects.push({x:W-d,y:0,w:d,h:d});
+    }
+    return toolRects;
+  }
   let lastDraw=-1,lastPos=null;
   const flat=matchMedia("(prefers-reduced-motion: reduce)");
-  const resize=new ResizeObserver(()=>{if(!hidden)draw(0,true);});
-  resize.observe(canvas);
+  const resize=new ResizeObserver(()=>{toolRects=null;if(!hidden)draw(0,true);});
+  for(const el of [canvas,...controls])resize.observe(el);
   function size(){
     const W1=canvas.clientWidth,H1=canvas.clientHeight,ratio=Math.min(devicePixelRatio||1,2.5);
     if(!H1||!W1)return false;
     if(W1!==W||H1!==H||dpr!==ratio){
       if(W!==W1||Math.abs(H1-H)>110)cam=null;
+      toolRects=null;
       W=W1;H=H1;dpr=ratio;
       base.width=canvas.width=round(W*dpr);base.height=canvas.height=round(H*dpr);
       baseKey="";
@@ -146,23 +201,35 @@ export function createChart(canvas,flight){
   }
   function snapshot(){
     const a=w.own;
-    if(flight.monitoring||!a.track||a.p.ft<5)return;
+    if(a.p.ft<5){if(a.phase==="ramp"||a.phase==="hold"){ownTrack.length=0;lastPos=null;}return;}
+    if(flight.monitoring||!a.track)return;
     if(lastPos&&Math.hypot(lastPos.u-a.p.u,lastPos.v-a.p.v)<6)return;
     lastPos={...a.p};ownTrack.push(lastPos);
     if(ownTrack.length>330)ownTrack.shift();
   }
   function draw(dt=0,force=false){
     if(hidden||!size())return;
-    const target=camera(flight,view,W,H);
-    if(!cam||flat.matches)cam=target;
-    else for(const key of ["k","u","v"]){
-      const f=Math.abs(target.k-cam.k)>.06?3.4:5.6;
-      cam[key]+=(target[key]-cam[key])*(1-Math.exp(-dt*f));
-      if(Math.abs(target[key]-cam[key])<.002)cam[key]=target[key];
+    const all=contacts();
+    if(tracked&&!all.includes(tracked)){
+      const ended=tracked;
+      updateView(home(),null,ended);
+      tween=flat.matches||!cam?null:{from:{...cam},start:performance.now(),duration:420};
+      cam=null;
     }
-    const {u,v,k}=cam,ky=k*.9;
+    const goal=target(all);
+    if(tween){
+      const progress=flat.matches?1:(performance.now()-tween.start)/tween.duration;
+      if(progress>=1){cam={...goal};tween=null;}
+      else cam=transition(tween.from,goal,W,H,progress);
+    }else if(!cam||flat.matches||view==="manual"||view==="track")cam={...goal};
+    else for(const key of ["k","u","v"]){
+      const f=Math.abs(goal.k-cam.k)>.06?3.4:5.6;
+      cam[key]+=(goal[key]-cam[key])*(1-Math.exp(-dt*f));
+      if(Math.abs(goal[key]-cam[key])<.002)cam[key]=goal[key];
+    }
+    const {u,v,k}=cam,ky=k*aspect;
     const compact=W<535||H<310;
-    const project=pt=>[W/2+(pt.u-u)*k,H/2+(pt.v-v)*ky];
+    const project=pt=>toScreen(cam,W,H,pt);
     const exit=["rollout","clear","parking"].includes(w.own.phase)?Math.round(w.frame.exit.u):0;
     const key=[round(u*k*2),round(v*ky*2),round(k*1000),exit].join("/");
     if(!force&&key===baseKey&&lastDraw===w.now)return;
@@ -172,9 +239,10 @@ export function createChart(canvas,flight){
       bg.setTransform(dpr*k,0,0,dpr*ky,dpr*(W/2-u*k),dpr*(H/2-v*ky));
       const bounds={u:u-W/2/k,v:v-H/2/ky,width:W/k,height:H/ky};
       terrain(bg,p,bounds,k);
-      boxes=drawAirport(bg,p,k,exit);
+      const near=bounds.u<p.half+66&&bounds.u+bounds.width>-p.half-66&&bounds.v<p.y+36&&bounds.v+bounds.height>p.ramp.y-55;
+      boxes=near?drawAirport(bg,p,k,exit):[];
       bg.setTransform(dpr,0,0,dpr,0,0);
-      if(k>1){
+      if(near&&k>1){
         for(const offset of [-1,1]){
           const [x,y]=project({u:p.lead+offset*24,v:p.ramp.y-8});
           plane(bg,x,y,Math.PI+(offset<0?.08:-.08),k*8,{park:true,model:offset<0?"pa28":"c172"});
@@ -186,18 +254,24 @@ export function createChart(canvas,flight){
     }
     c.setTransform(1,0,0,1,0,0);c.drawImage(base,0,0);
     c.setTransform(dpr,0,0,dpr,0,0);
+    const ring=airspaceRing(c,w.frame,project,W,H);
     const avoid=boxes.map(([x,y,width,height])=>{
       const [a,b]=project({u:x,v:y});
       return {x:a,y:b,w:width*k,h:height*ky};
     });
-    avoid.push({x:W-62,y:0,w:62,h:61},{x:0,y:0,w:compact?105:132,h:50});
-    const layout={avoid,W,H,preferred};
+    if(mini){
+      const show=(view==="manual"||view==="track"||view==="follow"&&k>1.8)
+        &&(k>fitTraffic(w.frame,W,H,all).k*1.09||Math.abs(u)*k>W*.36||Math.abs(v-w.frame.center)*ky>H*.44);
+      if(inset.hidden===show){inset.hidden=!show;toolRects=null;}
+    }
+    const obstacles=tools(compact);
+    avoid.push(...obstacles);
+    const layout={avoid,W,H,preferred,tools:[...obstacles]};
+    hits=[];
     for(const sign of [-1,1]){
       const [x,y]=project({u:sign*(p.half-17),v:p.y});
       avoid.push({x:x-18*k,y:y-.51*p.width*ky,w:36*k,h:p.width*ky});
     }
-    const all=[...w.planes.values()];
-    if(!flight.monitoring)all.push(w.own);
     const current=w.air.active;
     const talker=current?.who?.id||current?.target;
     const markers=[],outside=[];
@@ -205,23 +279,29 @@ export function createChart(canvas,flight){
     for(const a of all){
       const own=a===w.own;
       const [x,y]=project(a.p);
-      const live=a.id===talker;
-      const span=zoom?clamp(k*(own?10.25:8.83),own?25:20,112):own?(compact?27:37):compact?18:24;
-      const r=span*.61;
-      const visible=x>=r*.68&&x<=W-r*.68&&y>=r*.68&&y<=H-r*.68;
-      const m={a,x,y,span,r,live,own,heading:angle(a,w),visible};
-      if(!visible){
-        if(live||own||(!zoom&&["final","base","overhead","downwind"].includes(a.phase)))outside.push(m);
-        continue;
-      }
+      const live=a.id===talker||w.radar?.target===a&&!!w.radar?.past;
+      const focus=a===tracked;
+      const size=own?(compact?27:37):compact?18:24;
+      const span=zoom?clamp(k*(own?10.25:8.83),size,112):size*clamp(.68+k*.54,.68,1);
+      const r=span*.61,pad=Math.min(12,r*.63);
+      const visible=x>=pad&&x<=W-pad&&y>=pad&&y<=H-pad&&
+        !obstacles.some(b=>cross(b,{x:x-pad,y:y-pad,w:2*pad,h:2*pad}));
+      const opacity=a.phase==="leaving"?.45+.38*clamp(a.remaining/7,0,1):1;
+      const m={a,x,y,span,r,live,own,focus,opacity,heading:angle(a,w)};
+      if(!visible){outside.push(m);continue;}
       if(!own&&a.p.ft>2)trail(c,[...a.trail.slice(-10),a.p],project,live?green:sky,false);
       markers.push(m);
-      avoid.push({x:x-r,y:y-r,w:r*2,h:r*2});
+      hits.push({a,x,y,r:Math.max(9,r)});
+      const rect={x:x-r,y:y-r,w:r*2,h:r*2};
+      avoid.push(rect);layout.tools.push(rect);
     }
+    const edge=edgeContacts(outside,layout,compact);
+    avoid.push(...edge);
     snapshot();
     if(!flight.monitoring&&w.own.p.ft>=2)trail(c,[...ownTrack,w.own.p],project,amber,true);
     for(const m of markers.sort((a,b)=>a.a.p.ft-b.a.p.ft||Number(a.own)-Number(b.own))){
       const {a,x,y,span,r,own,live,heading}=m;
+      c.globalAlpha=m.opacity;
       const type=own?model:a.actor.model;
       const airborne=a.p.ft>=6;
       const offset=airborne?clamp(a.p.ft*.019,4,H*.095):span*.044;
@@ -230,8 +310,8 @@ export function createChart(canvas,flight){
       }
       c.save();c.globalAlpha=airborne?.35:.65;
       plane(c,x+offset*.46,y+offset,heading,span,{model:type,shadow:true});c.restore();
-      if(own||live){
-        const color=own?amber:green;
+      if(own||live||m.focus){
+        const color=own?amber:live?green:sky;
         const g=c.createRadialGradient(x,y,0,x,y,r*1.36);
         g.addColorStop(0,color+"55");g.addColorStop(1,color+"00");
         dot(c,x,y,r*1.36,g);
@@ -239,39 +319,36 @@ export function createChart(canvas,flight){
       }
       plane(c,x,y,heading,span,{model:type,own,speaking:live,bank:a.bank});
     }
-    for(const m of markers.sort((a,b)=>Number(b.own)-Number(a.own)||Number(b.live)-Number(a.live))){
+    c.globalAlpha=1;
+    for(const m of markers.sort((a,b)=>Number(b.own)-Number(a.own)||Number(b.focus)-Number(a.focus)||Number(b.live)-Number(a.live))){
       const {a,x,y,r,own,live}=m;
       const high=a.p.ft>=10;
-      const name=own?"YOU":a.actor.call;
+      const name=own?"YOU":(compact||k<.32)&&!m.focus&&!live?a.actor.tail||a.actor.call:a.actor.call;
       const low=own||zoom?"":"  GND";
       const alt=high?"  "+feet(a.p.ft).toLocaleString("en-US")+"′":low;
       let b=pickLabel(c,m,name+alt,layout,compact);
-      if(!b)b=pickLabel(c,m,own?name:a.actor.tail,layout,compact);
+      if(!b&&high)b=pickLabel(c,m,(a.actor.tail||"TFC")+alt,layout,compact);
+      if(!b)b=pickLabel(c,m,own?name:a.actor.tail||name,layout,compact);
       if(!b)continue;
-      avoid.push(b);
+      avoid.push(b);hits.push({...b,a});
       const endX=clamp(x,b.x,b.x+b.w),endY=clamp(y,b.y,b.y+b.h);
       const dist=Math.hypot(endX-x,endY-y);
       const factor=Math.min(1,r/Math.max(1,dist));
       line(c,[[x+(endX-x)*factor,y+(endY-y)*factor],[endX,endY]],(own?amber:live?green:sky)+"b4",1.12);
+      c.globalAlpha=m.opacity;
       tag(c,b,own,live,compact);
+      c.globalAlpha=1;
     }
-    for(const m of outside.sort((a,b)=>Number(b.live)-Number(a.live))){
-      const {a,x,y,own,live}=m;
-      const dx=x-W/2,dy=y-H/2,rot=Math.atan2(dy,dx);
-      const t=Math.min((W/2-14)/Math.abs(dx),(H/2-14)/Math.abs(dy));
-      const xx=dx*t+W/2,yy=dy*t+H/2;
-      const color=own?amber:live?green:sky;
-      if(avoid.some(b=>cross(b,{x:xx-6,y:yy-6,w:12,h:12})))continue;
-      c.save();c.translate(xx,yy);c.rotate(rot);
-      line(c,[[-3,-4],[2,0],[-3,4]],color,2);c.restore();
-      const b=pickLabel(c,{x:xx,y:yy,r:3,own},own?"YOU":a.actor.call,layout,compact);
-      if(b){avoid.push(b);tag(c,b,own,live,compact);}
-    }
+    for(const b of edge){c.globalAlpha=b.m.opacity;paintEdge(c,b,compact);hits.push(b);}
+    c.globalAlpha=1;
+    labelRing(c,ring,layout,compact);
     compass(c,w,W,compact);
+    mini?.paint(cam,all,talker,tracked,W,H,dpr);
   }
-  function reset(){baseKey="";cam=null;draw(0,true);}
+  function reset(){baseKey="";cam=tween=null;draw(0,true);}
   draw(0,true);
   document.fonts.ready.then(()=>{if(!hidden)draw(0,true);});
-  return {draw,reset,get view(){return view;},setView(next){view=next;reset();},
-    destroy(){hidden=true;resize.disconnect();base.width=base.height=1;}};
+  return {draw,reset,setView,zoom,get moving(){return !!tween;},get view(){return view;},get tracked(){return tracked;},
+    track:a=>setView("track",a),home:()=>setView(home()),
+    destroy(){hidden=true;cancelAnimationFrame(redraw);resize.disconnect();input();mini?.destroy();base.width=base.height=1;}};
 }

@@ -2,11 +2,24 @@
 // bug was visible for less than a second. Sample at display cadence.
 import assert from "node:assert/strict";
 import {Flight} from "../radio-live/flight.js";
+import {directions} from "../radio/js/frequency-pilot.js";
 import {takeoffTrack,TrackedAircraft} from "../radio/js/frequency-motion.js";
 const yaw=(a,b)=>(b-a+540)%360-180;
 let sampled=0;
 for(const field of ["KSQM","KSQA","KSQT"]){
   const f=new Flight({field,mission:"touch",seed:100}),w=f.world,frame=w.frame;
+  for(const [course,heading] of Object.entries({...directions,straight:frame.hdg})){
+    const plane=new TrackedAircraft(w,null,{u:-frame.end-40,v:frame.center,ft:725,hdg:frame.hdg},"climb");
+    plane.move("outbound",frame.flyOut(course),39);
+    let outside=false;
+    for(let i=1;i<=39*20;i++){
+      w.now+=.05;plane.update(.05);sampled++;
+      if(outside)assert.ok(frame.outside(plane.p),field+" re-entered the Delta departing "+course);
+      outside=frame.outside(plane.p);
+    }
+    assert.ok(outside);
+    assert.ok(Math.abs(yaw(plane.hdg,heading))<.1,[field,course,plane.hdg,heading].join(" "));
+  }
   for(const initial of ["lined","hold"]){
     const plane=new TrackedAircraft(w,null,{...(initial==="lined"?frame.line:frame.hold)},initial);
     let launched=false,prior=plane.hdg,previous=plane.p,delta=0;

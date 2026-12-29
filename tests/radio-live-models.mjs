@@ -34,7 +34,7 @@ try{
     assert.equal(await p.getAttribute("#stage","data-scene"),"runway");
     assert.equal(await p.isVisible("#fallback"),fallback);
     await p.click("#play");
-    await p.waitForFunction(()=>window.clip?.currentTime>.15);
+    await p.waitForFunction(()=>window.clip?.currentTime>.15&&voices.length>0);
     assert.match(await p.evaluate(()=>voices[0]),/rt71cb83064fa6160c\.mp3/);
     await p.click("#play");
     const paused=await p.inputValue("#scrub");

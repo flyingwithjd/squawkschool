@@ -42,19 +42,19 @@ try{
     ["KSQA","touch",100,"awos","ctaf"],["KSQT","inbound",4,"awos","ctaf"]]){
     await start(field,mission,seed);
     await p.click("#wx-tune");
-    await p.waitForFunction(()=>played.some(a=>a.key==="weather."+sim.w.station&&a.duration>7)||sim.rx.lost);
+    await p.waitForFunction(()=>played.some(a=>a.key==="weather."+sim.w.tuned&&a.duration>7)||sim.rx.lost);
     assert.equal(await p.evaluate(()=>sim.rx.lost),false,"Missing "+field+" "+weather+" voice");
-    const q=await p.evaluate(()=>[sim.w.station,sim.w.air.active.key,sim.w.freq,
+    const q=await p.evaluate(()=>[sim.w.tuned,sim.w.air.active.key,sim.w.freq,
       document.getElementById("freq").textContent,sim.flight.returnStation,sim.flight.monitoring]);
     assert.deepEqual(q,[weather,"weather."+weather,q[2],(+q[2]).toFixed(3),returnTo,true]);
     assert.ok(await p.locator("#work").isHidden());
     assert.match(await p.innerText("#back-freq"),new RegExp(returnTo,"i"));
     await p.click("#back-freq");
-    assert.equal(await p.evaluate(()=>sim.w.station),returnTo);
+    assert.equal(await p.evaluate(()=>sim.w.tuned),returnTo);
     await p.waitForFunction(()=>!document.getElementById("back-freq")&&!/observation|Zulu/.test(document.getElementById("calls").innerText));
     await p.click("#join-btn");
     await p.waitForFunction(()=>!sim.flight.monitoring);
-    assert.equal(await p.evaluate(()=>sim.w.station),returnTo);
+    assert.equal(await p.evaluate(()=>sim.w.tuned),returnTo);
     assert.ok(await p.locator("#work").isVisible());
     console.log(field,weather,returnTo,"decoded, tuned back and joined");
   }

@@ -1,4 +1,4 @@
-import {towerAtis,weatherReport} from "../radio/data/regional.js?v=33d76644fd";
+import {towerAtis,weatherReport} from "../radio/data/regional.js?v=d20f1b508d";
 
 // The observation, field strip, readback checks, wind checks and recording
 // all describe the same simulated conditions. The pilot can leave the
@@ -27,7 +27,7 @@ export function observation(w){
 export function listenToWeather(w){
   const q=w.observation;
   const repeat=delay=>{
-    if(w.station!==q.station||w.done)return;
+    if(w.tuned!==q.station||w.done)return;
     w.air.put(q.key,{tag:"weather",priority:3,delay,life:40,end:()=>repeat(1.3)});
   };
   repeat(.1);

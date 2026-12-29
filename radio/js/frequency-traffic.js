@@ -1,4 +1,4 @@
-import {TrackedAircraft,point,takeoffTrack} from "./frequency-motion.js?v=33d76644fd";
+import {TrackedAircraft,point,takeoffTrack,NM} from "./frequency-motion.js?v=d20f1b508d";
 
 const flyingIn=new Set(["arriving","downwind","base","final"]);
 const airborne=p=>p && flyingIn.has(p.phase);
@@ -120,41 +120,98 @@ export class LocalTraffic{
   // An exchange uses one pilot voice for both request and readback.
   // There is no controller and no surrogate clearance on CTAF.
   exchange(a,station,pilot,controller,response,opts={}){
-    const {valid,delay=.35,end,begin,priority=2,life=14}=opts;
+    const {valid,delay=.35,end,begin,requestBegin,priority=2,life=14}=opts;
+    // Check the live traffic picture before transmitting. Once issued, an
+    // instruction belongs to this encounter, even if the airplane finishes
+    // the leg or the runway clears while the controller is still speaking.
+    const turn={station,controller};
+    const start=()=>{
+      if(response)a.readback=turn;
+      begin?.();
+    };
+    const complete=()=>{
+      if(a.readback!==turn)return;
+      a.readback=null;
+      if(!valid||valid())end?.();
+    };
     const reply=()=>{
       if(valid&&!valid())return;
-      // Finish a conversation already on the air. A fresh routine
-      // instruction must not jump in between the clearance and readback.
-      // Cancellations and go-arounds still have higher priority.
-      this.offer(a,"from"+station,controller,{priority:pilot?7:Math.max(4,priority),valid,delay:pilot?.27:.45,life,begin,end:()=>{
-        if(valid&&!valid())return;
-        if(!response){end?.();return;}
-        this.offer(a,"to"+station,response,{priority:8,delay:.22,valid,life,end});
-      }});
+      // A stale opening call may expire. Keep the reply ahead of routine
+      // requests. Safety calls can still interrupt or supersede it.
+      this.offer(a,"from"+station,controller,{priority:pilot?7:Math.max(4,priority),valid,
+        delay:pilot?.27:.45,life:pilot?Infinity:life,begin:start,end:()=>{
+          if(!response){if(!valid||valid())end?.();return;}
+          if(a.readback!==turn)return;
+          this.offer(a,"to"+station,response,{priority:8,delay:.22,valid:()=>a.readback===turn,life:Infinity,end:complete});
+        }});
     };
-    if(pilot)this.offer(a,"to"+station,pilot,{valid,delay,priority,end:reply,life});
+    if(pilot)this.offer(a,"to"+station,pilot,{valid,delay,priority,begin:requestBegin,end:reply,life});
     else reply();
   }
   crossField(actor){
     const w=this.w,f=w.frame;
     if(w.planes.has(actor.id))return;
-    const a=this.spawn(actor,f.local(0,6*90,2500),"transit");
+    const at=z=>f.fromField(0,z,2500);
+    const a=this.spawn(actor,at(6*NM),"transit");
+    const current=()=>w.planes.get(a.id)===a;
+    const leave=()=>{
+      if(!current())return;
+      this.leave(a,false);
+      w.after(170+w.random()*60,()=>this.crossField(actor));
+    };
     const flight=()=>{
-      a.move("transit",[f.local(0,0,2500)],31,()=>{
-        if(w.field.tower)this.exchange(a,"Tower","overhead","out","out",{valid:()=>a.phase==="overhead",life:10});
-        else this.offer(a,"","overhead",{valid:()=>a.phase==="overhead",life:8});
-        a.move("overhead",[f.local(0,-5*90,2500)],35,()=>{
-          if(!w.field.tower)this.offer(a,"","out",{end:()=>this.leave(a,false)});
-          else this.leave(a,false);
-          w.after(18,()=>{if(w.planes.get(a.id)===a)this.leave(a,false);});
-          w.after(170+w.random()*60,()=>this.crossField(actor));
+      const tower=w.field.tower;
+      a.move("transit",[at(tower?18:0)],31,()=>{
+        if(!tower){
+          this.offer(a,"","overhead",{valid:()=>a.phase==="overhead",life:8});
+          a.move("overhead",[at(-5*NM)],35,()=>{
+            this.offer(a,"","out",{end:leave});
+            w.after(18,leave);
+          });
+          return;
+        }
+        // A midfield report closes the reporting request. The pilot stays
+        // with Tower for the rest of the crossing (14 CFR 91.129(c)(1)).
+        // Ease the exercise clock while the reporting frequency is busy.
+        const reporting=()=>current()&&a.phase==="overhead";
+        const drift=()=>a.move("overhead",[at(f.relative(a.p).z-NM)],32,drift);
+        a.move("overhead",[at(-54)],32,drift);
+        this.exchange(a,"Tower","overhead","roger",null,{
+          valid:reporting,priority:6,life:Infinity,end:()=>{
+            const edge=-(w.field.delta.radius+.1)*NM;
+            const release=()=>{
+              if(!current())return;
+              // Continue north through the sign-off and readback. A
+              // delayed response never freezes or reverses the airplane.
+              const extend=()=>a.move("overhead",[at(f.relative(a.p).z-4*NM)],36,extend);
+              extend();
+              this.exchange(a,"Tower",null,"out","out",{
+                valid:()=>reporting()&&f.outside(a.p),priority:5,life:Infinity,end:leave
+              });
+            };
+            const remaining=f.relative(a.p).z-edge;
+            if(remaining<=0)release();
+            else a.move("overhead",[at(edge)],remaining/11,release);
+          }
         });
       });
     };
     if(w.field.tower){
-      // Keep the aircraft outside the surface area until Tower responds.
-      a.move("request",[f.local(0,5*90,2500)],24,()=>{if(a.phase==="request")this.leave(a);});
-      this.exchange(a,"Tower","transit","enter","enter",{valid:()=>a.phase==="request",end:flight});
+      // Keep the airplane outside until the pilot finishes the readback.
+      // With a long delay, keep circling south of the simulated boundary.
+      const gate=5.5*NM;
+      const wait=()=>{
+        const path=[];
+        for(let i=1;i<=64;i++){
+          const t=i*Math.PI/32;
+          path.push(f.fromField(38*(1-Math.cos(t)),gate-38*Math.sin(t),2500));
+        }
+        a.move("request",path,84,wait);
+      };
+      a.move("request",[at(gate)],44,wait);
+      this.exchange(a,"Tower","transit","enter","enter",{
+        valid:()=>a.phase==="request",end:flight,life:Infinity
+      });
     }else{
       this.offer(a,"","transit",{life:9});flight();
     }
@@ -244,7 +301,7 @@ export class LocalTraffic{
   approach(a){
     const w=this.w;
     const valid=()=>["base","final"].includes(a.phase)&&inboundTime(a)>4;
-    if(w.field.tower&&!a.authorized && a.reported && w.now>=(a.nextCheck||0)){
+    if(w.field.tower&&!a.authorized&&!a.readback && a.reported && w.now>=(a.nextCheck||0)){
       const open=!runwayBlock(w,a);
       if(open){
         w.slot=a.id;
@@ -265,6 +322,8 @@ export class LocalTraffic{
   around(a){
     const w=this.w;
     this.release(a);
+    // A go-around supersedes any outstanding approach clearance.
+    a.readback=null;
     a.balk=a.authorized=a.continued=false;
     a.nextCheck=0;
     a.move("around",[point(w.frame.baseUp+63,w.frame.center,745)],32,()=>this.pattern(a));
@@ -295,9 +354,15 @@ export class LocalTraffic{
       if(!valid())return;
       a.move("parking",[...f.toPark.slice(0,-1),point(f.ramp.u,f.ramp.v+8),point(f.ramp.u+14,f.ramp.v+8)],15,()=>this.leave(a));
     };
-    if(w.field.tower)this.exchange(a,"Ground","clear","park","park",{valid,delay:2,end:taxi});
-    else this.offer(a,"","clear",{valid,priority:4,end:taxi});
-    w.after(23,taxi);
+    const report=()=>{
+      if(!valid()||w.planes.get(a.id)!==a)return;
+      // Stay on Tower through the exit readback before calling Ground.
+      if(a.readback){w.after(1,report);return;}
+      if(w.field.tower)this.exchange(a,"Ground","clear","park","park",{valid,delay:2,end:taxi});
+      else this.offer(a,"","clear",{valid,priority:4,end:taxi});
+      w.after(23,()=>{if(!a.readback)taxi();});
+    };
+    report();
   }
   fromRamp(actor){
     const w=this.w,f=w.frame;
@@ -315,7 +380,7 @@ export class LocalTraffic{
     };
     if(w.field.tower)this.exchange(a,"Ground","taxi","runup","runup",{valid,end:taxi});
     else this.offer(a,"","taxi",{valid,end:taxi});
-    w.after(22,()=>{if(valid())this.leave(a);});
+    w.after(this.rampLife||22,()=>{if(valid()&&!a.readback)this.leave(a);});
   }
   atRunup(a){
     const w=this.w,f=w.frame;
@@ -354,7 +419,7 @@ export class LocalTraffic{
     const valid=()=>a.phase==="hold";
     // A student established in the pattern has priority in this exercise.
     // A delayed report can leave a window for a departure before base.
-    const close=airborne(own)&&(own.phase!=="downwind"||own.p.u>75||w.reported&&!w.extending);
+    const close=airborne(own)&&!(own.phase==="downwind"&&a.spacingUntil>w.now)&&(own.phase!=="downwind"||own.p.u>75||w.reported&&!w.extending);
     // An aircraft staying in the circuit will reach downwind soon
     // after departure. A runway gap alone doesn't make that merge safe.
     const circuit=a.closed&&[own,...w.planes.values()].some(b=>b!==a&&(
@@ -396,7 +461,7 @@ export class LocalTraffic{
     if(w.field.tower)this.exchange(a,"Tower",a.first?(a.closed?"readyClosed":"ready"):null,
       a.closed?"closed":"takeoff",a.closed?"closed":"takeoff",{valid:still,priority:4,end:roll});
     else this.offer(a,"",a.closed?"stay":"depart",{valid:still,priority:3,end:roll});
-    w.after(24,()=>{if(still())this.holdAgain(a);});
+    w.after(24,()=>{if(still()&&!a.readback)this.holdAgain(a);});
   }
   holdAgain(a){
     this.release(a);
@@ -413,7 +478,7 @@ export class LocalTraffic{
       if(a===w.departingLead)w.departureUntil=w.now+32;
       a.move("climb",[point(-f.end-40,f.center,725)],11,()=>{
         if(a.closed){this.pattern(a);return;}
-        a.move("outbound",f.flyOut("straight"),37,()=>this.leave(a));
+        a.move("outbound",f.flyOut(a.direction||"straight"),37,()=>this.leave(a));
         if(!w.field.tower)this.offer(a,"","away",{valid:()=>a.phase==="outbound"});
       });
     });
@@ -461,7 +526,7 @@ export class LocalTraffic{
   update(){
     const w=this.w;
     for(const a of [...w.planes.values()]){
-      if(a.phase==="hold")this.departure(a);
+      if(a.phase==="hold"&&!a.readback)this.departure(a);
       if(a.phase==="base"||a.phase==="final")this.approach(a);
     }
   }

@@ -3,12 +3,12 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=33d76644fd";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=33d76644fd";
-import {requestedPart} from "./clarifications.js?v=33d76644fd";
-import {departureBearing,departureChecks} from "./departure.js?v=33d76644fd";
-import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=33d76644fd";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=33d76644fd";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=d20f1b508d";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=d20f1b508d";
+import {requestedPart} from "./clarifications.js?v=d20f1b508d";
+import {departureBearing,departureChecks} from "./departure.js?v=d20f1b508d";
+import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=d20f1b508d";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=d20f1b508d";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -388,8 +388,8 @@ function parseNumbers(words,callsign,raw,airfield) {
     if(w==="for"&&words[i-2]==="straight"&&words[i-1]==="in")return true;
     // In "request descent to two thousand", only the spoken number
     // contributes a digit. Do not turn the preposition into a leading 2.
-    if(w==="to" && /^(?:descent|descend|descending|down|climb|climbing)$/.test(words[i-1]) &&
-       /^\d+$/.test(digit(words[i+1])))return true;
+    if(w==="to" && /^(?:descent|descend|descending|down|climb|climbing|going)$/.test(words[i-1]) &&
+       (/^\d+$/.test(digit(words[i+1]))||Object.hasOwn(COMPOUND_NUMS,words[i+1])))return true;
     // “Teardrop to 45 for left downwind” contains one entry angle.
     // Neither connector is a digit of a reported altitude or callsign.
     const preceding=words.slice(i-2,i).join(" "),following=words.slice(i+1,i+5).join(" ");
@@ -419,6 +419,10 @@ function parseNumbers(words,callsign,raw,airfield) {
     if (/^\d{3,5}$/.test(words[i-1]) && /^(?:butler|twin|squawk|liberty|regional|international|kilo|ksq[a-z])$/.test(words[i+1])) return true;
     if (/^\d{3,5}$/.test(words[i-1]) && /^\d+$/.test(digit(words[i+1]))) return true;
     if (w==="for" && /^(?:clearance|departure|landing|around|departing|mike|foxtrot)$/.test(words[i-1])) return true;
+    // Conversational answers like "ready to go" or "ready for immediate
+    // departure" don't contain a spoken runway number.
+    if (/^(?:to|for)$/.test(w) && /^(?:ready|able|time|set|prepared|need|back|request|like|us|me)$/.test(words[i-1]) &&
+        /^(?:go|take|taxi|immediate|departure|flight|the|another|takeoff|turn|extend|continue|copy|depart)$/.test(words[i+1]))return true;
     if (w==="for" && /^(?:right|left) (?:closed|traffic|pattern)\b/.test(words.slice(i+1,i+3).join(" "))) return true;
     if (/^(?:progressive|progressives)$/.test(words[i-1]))return true;
     if (w==="to" && /^(?:taxi|taxiing|taxiway|continue|continuing|proceed|via|onward)$/.test(words[i-1])) return true;
@@ -1729,6 +1733,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
     ? conflictText.replace(/\b(?:unable|negative|cannot) (?:to )?hold short\b/g,"unable")
     : conflictText);
   const instructions=spec.declineParallel && /\b(?:request|requesting|would like)\b/.test(spoken) ? norm.text.replace(/\bunable\b/g,"") : brief ? norm.text.replace(/\bunable to land\b/g,"") :
+    spec.declineSpacing && ctx.airborneCTAF ? norm.text.replace(/\bunable(?: to extend)?\b/g,"") :
     spec.runwayAlert ? norm.text.replace(/\bunable to (?:exit|clear|move)\b/g,"") : norm.text;
   if (conflict || ((spec.holdShort || spec.crossRunway || spec.taxiCritical || spec.runwayCritical) &&
       /\b(?:do not|don t|dont|not cleared|not clear|uncleared|cancel(?:ed|led)?|unable|negative clearance|negative cleared|no clearance|no cleared|never cleared)\b/.test(instructions))) {

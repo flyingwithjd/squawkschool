@@ -142,7 +142,7 @@ function flight(options){
   assert.match(heard[0].text,/one mile final/i);
   advance(3);
   const cross=[...w.planes.values()].find(a=>a.phase==="request");
-  assert.ok(Math.abs(Math.hypot(cross.p.u,cross.p.v)-540)<2);
+  assert.ok(Math.abs(Math.hypot(cross.p.u,cross.p.v-w.frame.center)-540)<2);
 }
 
 // A type, a tail and the requested position are independent. An

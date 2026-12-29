@@ -1,8 +1,8 @@
 // A single half-duplex receiver. Transmissions are *intentions* until they
 // win the frequency. Re-check the aircraft, runway and receiver at key-up.
 // Never deliver a delayed clearance from a previous channel or an old lap.
-import {channelBook} from "../data/frequency-calls.js?v=33d76644fd";
-import {canAbbreviate} from "./callsign.js?v=33d76644fd";
+import {channelBook} from "../data/frequency-calls.js?v=d20f1b508d";
+import {canAbbreviate} from "./callsign.js?v=d20f1b508d";
 
 export class AirChannel{
   constructor(w){
@@ -39,7 +39,7 @@ export class AirChannel{
     // Leave room for the answer to the call that just ended. A fresh
     // low-priority request must not slip into the fraction of a second
     // between the receiver opening and Tower's scheduled response.
-    if(line.own && priority>=6 && line.station===this.w.station)
+    if(line.own && priority>=6 && line.station===this.tuned)
       this.reserve(Math.min(delay,.85));
     this.queue.push(offer);
     return offer;
@@ -47,9 +47,10 @@ export class AirChannel{
   drop(tag){this.queue=this.queue.filter(q=>q.tag!==tag);}
   reserve(seconds){this.window=Math.max(this.window,this.w.now+seconds);}
   get busy(){return !!this.active || this.keyed;}
+  get tuned(){return this.w.station;}
   get due(){
     const w=this.w;
-    return this.queue.filter(q=>q.station===w.station && q.at<=w.now && (q.priority>=5 || w.now>=this.window))
+    return this.queue.filter(q=>q.station===this.tuned && q.at<=w.now && (q.priority>=5 || w.now>=this.window))
       .sort((a,b)=>b.priority-a.priority || a.at-b.at || a.serial-b.serial)[0];
   }
   sweep(){
@@ -77,6 +78,13 @@ export class AirChannel{
     const q=this.due;
     if(!q)return null;
     this.queue.splice(this.queue.indexOf(q),1);
+    this.active=q;
+    this.begin(q);
+    this.log(q);
+    return q;
+  }
+  begin(q){
+    const w=this.w;
     if(q.own){
       const cs=w.cs;
       const compact=this.canShort && w.contact && !q.key.endsWith(".sayFull");
@@ -86,11 +94,8 @@ export class AirChannel{
       w.contact=true;
     }
     q.time=w.now;
-    this.active=q;
     q.begin?.();
     if(q.own && !q.repeat && q.tag==="order")this.lastOwn=q;
-    this.log(q);
-    return q;
   }
   finish(id){
     const q=this.active;
@@ -131,6 +136,6 @@ export class AirChannel{
   transmit(text){
     this.unkey();
     this.window=0;
-    return this.log({speaker:"You",text,key:"pilot",station:this.w.station,serial:++this.serial});
+    return this.log({speaker:"You",text,key:"pilot",station:this.tuned,serial:++this.serial});
   }
 }
