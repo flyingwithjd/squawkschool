@@ -1,7 +1,7 @@
 // Build this offline. Only finished MP3s and an exact text index reach the browser.
 import {createHash} from "node:crypto";
 import {recordingKey as keyOf,trafficBank} from "../radio/js/recordings.js";
-import {internationalGround} from "../radio/js/controller-voices.js";
+import {groundVoice} from "../radio/js/controller-voices.js";
 import {transmissions} from "./radio-transmissions.mjs";
 import {checkCast,trafficPilot,pilotVoicesByModel} from "../radio/js/traffic-voices.js";
 import {weatherCalls} from "./radio-weather-calls.mjs";
@@ -65,12 +65,11 @@ for(const tail of RANDOM_TAILS){
   }
 }
 const stations=[
-  ["ground","javert"],["approach","3973"],["departure","Greggy"],
-  ["ground",internationalGround.voice,"KSQI",internationalGround.bank]
+  ["ground",groundVoice],["approach","3973"],["departure","Greggy"]
 ];
-for (const [channel,voice,airportId,role=channel] of stations) {
-  for(const line of lines.filter(line=>line.role===channel && (!airportId || airportId===line.airportId))){
-    const words=spokenRadio(line.text,channel);
+for (const [role,voice] of stations) {
+  for(const line of lines.filter(line=>line.role===role)){
+    const words=spokenRadio(line.text,role);
     record(voice,role,words);
     if(own.test(words))record(voice,role,words.replace(own,""));
   }

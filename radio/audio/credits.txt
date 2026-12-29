@@ -11,7 +11,7 @@ https://huggingface.co/kyutai/pocket-tts-without-voice-cloning
 https://huggingface.co/kyutai/tts-voices
 https://creativecommons.org/licenses/by/4.0/
 
-Marius and Javert use Selfie and Butter from the Unmute Voice Donation Project.
+Marius uses Selfie from the Unmute Voice Donation Project.
 Bill Boerst uses the Voice-Zero collection from LibriVox.
 These voice sources are CC0.
 https://creativecommons.org/publicdomain/zero/1.0/
@@ -36,7 +36,7 @@ https://huggingface.co/kyutai/tts-voices/tree/main/voice-donations
 https://creativecommons.org/publicdomain/zero/1.0/
 
 KOKORO
-International Ground uses Kore. AWOS uses Michael. ATIS uses Liam.
+Ground uses Kore at every airport. AWOS uses Michael. ATIS uses Liam.
 Traffic uses Jessica (af_jessica) and Aoede (af_aoede).
 Kokoro-82M v1.0 by hexgrad, Apache 2.0
 https://huggingface.co/hexgrad/Kokoro-82M

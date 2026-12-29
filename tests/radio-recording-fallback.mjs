@@ -47,21 +47,21 @@ try{
   failAudio=false;
   await prepareTransmission(context,call,abort.signal);
   assert.deepEqual(requested.splice(0),[first],"The role index stays cached");
-  // A stale assignment or missing whole take must not bring back the old
-  // International Ground voice, including during the final taxi to parking.
-  const ground={role:"ground",controllerVoice:"ground-ksqi",
+  // Ignore a stale Ground assignment when either the index or the take
+  // is missing. Keep Kore even during the final taxi to parking.
+  const ground={role:"ground",controllerVoice:"jane",
     text:"Skyhawk One Seven Two Sierra Papa, International Ground, taxi to the FBO via Bravo."};
-  const kore=[...new Set(voiceParts(ground.text,ground.role,null,ground.controllerVoice))].map(id=>id+".mp3");
+  const kore=[...new Set(voiceParts(ground.text,ground.role,null,"af_kore"))].map(id=>id+".mp3");
   assert.ok(kore.length>1 && kore.every(id=>id.startsWith("c1-af_kore-")));
   failIndex=true;
   await prepareTransmission(context,ground,abort.signal);
-  assert.match(requested.shift(),/^takes\/ground-ksqi-.*\.json$/);
+  assert.match(requested.shift(),/^takes\/ground-[a-f0-9]+\.json$/);
   assert.deepEqual(requested.splice(0),kore);
   failIndex=false;
   failAudio=true;
   await prepareTransmission(context,ground,abort.signal);
   const [groundIndex,whole,second,...parts]=requested.splice(0);
-  assert.match(groundIndex,/^takes\/ground-ksqi-.*\.json$/);
+  assert.match(groundIndex,/^takes\/ground-[a-f0-9]+\.json$/);
   assert.match(whole,/^takes\/rt.*\.mp3$/);
   assert.equal(whole,second);
   assert.deepEqual(parts,kore);

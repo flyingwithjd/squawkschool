@@ -1,24 +1,24 @@
-import {assignControllers} from "./controller-voices.js?v=0e7b6f4963";
-import {liveFlight} from "./live-flight.js?v=0e7b6f4963";
-import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=0e7b6f4963";
-import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=0e7b6f4963";
-import {controllerDelivery} from "../data/controller-calls.js?v=0e7b6f4963";
-import {progressiveTaxi} from "../data/progressive-taxi.js?v=0e7b6f4963";
-import {flightVariation} from "../data/practice-topics.js?v=0e7b6f4963";
-import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=0e7b6f4963";
-import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=0e7b6f4963";
-import {clarifications,isShortAnswer,repeatParts} from "./clarifications.js?v=0e7b6f4963";
-import {runwayPlan} from "../data/runways.js?v=0e7b6f4963";
-import {readingDifference} from "./voice.js?v=0e7b6f4963";
-import {createMapScene} from "./map-scene.js?v=0e7b6f4963";
-import {esc} from "../../js/core/util.js?v=0e7b6f4963";
-import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=0e7b6f4963";
-import {journey, secondLeg, pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=0e7b6f4963";
-import {towerAtis} from "../data/regional.js?v=0e7b6f4963";
-import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=0e7b6f4963";
-import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=0e7b6f4963";
-import {createAirportDiagram} from "./diagram.js?v=0e7b6f4963";
-import {termify} from "./terms.js?v=0e7b6f4963";
+import {assignControllers} from "./controller-voices.js?v=b896ed2d67";
+import {liveFlight} from "./live-flight.js?v=b896ed2d67";
+import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=b896ed2d67";
+import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=b896ed2d67";
+import {controllerDelivery} from "../data/controller-calls.js?v=b896ed2d67";
+import {progressiveTaxi} from "../data/progressive-taxi.js?v=b896ed2d67";
+import {flightVariation} from "../data/practice-topics.js?v=b896ed2d67";
+import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=b896ed2d67";
+import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=b896ed2d67";
+import {clarifications,isShortAnswer,repeatParts} from "./clarifications.js?v=b896ed2d67";
+import {runwayPlan} from "../data/runways.js?v=b896ed2d67";
+import {readingDifference} from "./voice.js?v=b896ed2d67";
+import {createMapScene} from "./map-scene.js?v=b896ed2d67";
+import {esc} from "../../js/core/util.js?v=b896ed2d67";
+import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=b896ed2d67";
+import {journey, secondLeg, pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=b896ed2d67";
+import {towerAtis} from "../data/regional.js?v=b896ed2d67";
+import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=b896ed2d67";
+import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=b896ed2d67";
+import {createAirportDiagram} from "./diagram.js?v=b896ed2d67";
+import {termify} from "./terms.js?v=b896ed2d67";
 
 // Same review threshold as in the P6/P7 comparison. Confidence decides whether to
 // verify the transcript, never how many points a transmission earns.
@@ -202,7 +202,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       <!-- Layer 1: Slim Floating Top Bar -->
       <div class="fs-top">
         <div class="fs-pillrow">
-          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg?v=0e7b6f4963" alt="Squawk School home" width="40" height="14"></a>
+          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg?v=b896ed2d67" alt="Squawk School home" width="40" height="14"></a>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-exit" title="Back to Radio" aria-label="Back to Radio">← <span>Radio</span></button>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-reset" title="Restart lesson" aria-label="Restart lesson">↺ <span>Restart</span></button>
         </div>
@@ -835,7 +835,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     if (msg.setsAbbrev) state.abbrevAllowed = true;
     // Log and play the part ATC repeated. Keep the original message
     // for Replay, the transcript and a second, different question.
-    addLog(msg.speaker, repeatText || receivedText(msg), alert ? "warn" : "atc");
+    addLog(msg.speaker, repeatText || msg.text, alert ? "warn" : "atc");
     if(msg.breakup && (audio.isMuted() || !store.radioVolume))state.showTranscript=true;
     renderAtcPill();
     const muted = audio.isMuted();
@@ -885,9 +885,6 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     return playback;
   }
 
-  function receivedText(msg){
-    return msg.breakup ? msg.text.replace(/[., ]+$/,"")+" … [static]" : msg.text;
-  }
   function renderAtcPill() {
     if (!state.lastAtc) {
       atcEl.hidden = true;
@@ -910,7 +907,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
         </div>
       </div>
       ${state.showTranscript
-        ? `<p class="fs-atc-txt">"${termify(receivedText(state.lastAtc))}"</p>`
+        ? `<p class="fs-atc-txt">"${termify(state.lastAtc.text)}"</p>`
         : `<div class="fs-atc-hid">Ear training: tap <b>Show</b> to read it</div>`
       }
       ${state.voiceFail ? `<div class="fs-atc-hid">Tap Replay to restart audio. Check media volume and the selected speaker.</div>` : ""}
@@ -1735,7 +1732,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     }
     if(state.partial)cue=state.partial.cue;
     if(!live && step.evalSpec?.requestRepeat && state.lastAtc?.breakup){
-      cue="The call broke up. Stay stopped and transmit “say again” with your callsign. Replay gives you the same fragment.";
+      cue="The call broke up. Stay stopped and transmit “say again” with your callsign. Replay has the same gap.";
     }
     if(state.moving){
       const leg=step.choices?.find(c=>c.correct);

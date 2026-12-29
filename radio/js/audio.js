@@ -1,6 +1,7 @@
-import {trafficPilot} from "./traffic-voices.js?v=0e7b6f4963";
-import {DIGITS_TTS} from "./callsign.js?v=0e7b6f4963";
-import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=0e7b6f4963";
+import {deviceGap,receiverNoise} from "./reception.js?v=b896ed2d67";
+import {trafficPilot} from "./traffic-voices.js?v=b896ed2d67";
+import {DIGITS_TTS} from "./callsign.js?v=b896ed2d67";
+import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=b896ed2d67";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -14,31 +15,6 @@ const NATURAL_BONUS = /\b(natural|neural|premium|enhanced|siri|online|wavenet|st
 const GOOGLE_BONUS = /\bgoogle\b/i;
 const GOOD_BUILTIN =
   /\b(samantha|alex|ava|allison|aaron|nicky|evan|zoe|daniel|karen|moira|tessa|tom|serena|martha|arthur|aria|guy|jenny|christopher|steffan|eric|andrew|emma|brian|ryan|sonia|natasha)\b/i;
-
-// Only the audible fragment ever enters the voice engine. Mask its tail
-// with a stepped-on carrier, choppy receiver noise and two short dropouts.
-// Leave decoded recordings intact so a clear repeat can reuse the clips.
-export function interruptedCall(c,voice=null) {
-  const rate=c.sampleRate, overlap=Math.min(voice?.length || 0,Math.round(.155*rate));
-  const start=(voice?.length || 0)-overlap;
-  const buf=c.createBuffer(1,start+Math.round(rate*1.23),rate);
-  const data=buf.getChannelData(0);
-  if(voice)data.set(voice.getChannelData(0));
-  let seed=1342,slow=0,fast=0;
-  const hi=1-Math.exp(-2*Math.PI*2850/rate),lo=1-Math.exp(-2*Math.PI*430/rate);
-  for(let i=start;i<data.length;i++){
-    const t=(i-start)/rate;
-    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-    const noise=seed/2147483648-1;
-    fast+=hi*(noise-fast);
-    slow+=lo*(fast-slow);
-    const drop=(t>.32 && t<.41) || (t>.74 && t<.89);
-    const envelope=Math.min(1,t*75,(1.23-t)*14)*(drop ? .035 : .83+.17*Math.sin(t*43));
-    const carrier=Math.sin(2*Math.PI*(980*t+38*t*t)+.8*Math.sin(44*t));
-    data[i]=data[i]*Math.max(0,1-12*t)+envelope*(.235*(fast-slow)+.034*carrier);
-  }
-  return buf;
-}
 
 function scoreVoice(v) {
   const name = v.name || "";
@@ -532,10 +508,16 @@ export function createRadioAudio() {
         return;
       }
 
-      // Device speech must use the same number groups as the recorded voice.
+      // Match recorded number groups and keep the static marker out of speech.
       const station=role==="awos" || role==="atis";
-      const chunks=chunkText(spokenRadio(text,role)).flatMap(sentence=>
-        (station?sentence.split(digitBoundary):[sentence]).map((words,i)=>({words,pause:i>0})));
+      const chunks=[];
+      for(const [index,part] of spokenRadio(text,role).split("[static]").entries()){
+        if(index)chunks.push({gap:deviceGap(breakup?.kind,speed)});
+        for(const sentence of chunkText(part.replace(/^[, ]+|[, ]+$/g,""))){
+          const words=station?sentence.split(digitBoundary):[sentence];
+          words.forEach((word,i)=>{if(word)chunks.push({words:word,pause:i>0})});
+        }
+      }
       let retriedDefault = false;
       const v = devicePilot ? assigned.voice : pickVoice(role);
       const isNatural = v && (NATURAL_BONUS.test(v.name) || GOOGLE_BONUS.test(v.name));
@@ -549,19 +531,27 @@ export function createRadioAudio() {
         if (done || mySeq !== speechSeq) return;
         if (i >= chunks.length) {
           if(!started)return unavailable("blocked");
-          // Device speech cannot be passed through Web Audio. Key a
-          // separate burst after the fragment and keep the channel busy.
-          if(breakup && volume && ctx?.state==="running"){
+          return finish(true);
+        }
+        if(chunks[i].gap){
+          const next=()=>sayChunk(i+1,useVoice);
+          if(!volume || ctx?.state!=="running"){
+            digitTimer=setTimeout(next,1000*chunks[i].gap);
+            return;
+          }
+          try{
             interference=ctx.createBufferSource();
-            interference.buffer=interruptedCall(ctx);
+            interference.buffer=receiverNoise(ctx,breakup?.kind,chunks[i].gap);
             const gain=ctx.createGain();
             gain.gain.value=volume;
             interference.connect(gain).connect(ctx.destination);
-            interference.onended=()=>finish(true);
+            interference.onended=()=>{interference=null;next()};
             interference.start();
-            return;
+          }catch{
+            interference=null;
+            digitTimer=setTimeout(next,1000*chunks[i].gap);
           }
-          return finish(true);
+          return;
         }
         try {
           const u = new SpeechSynthesisUtterance(chunks[i].words);
@@ -633,12 +623,11 @@ export function createRadioAudio() {
       activeTimer=setTimeout(fail,9000);
       // Unlock the audio context on the gesture as before. Only fetch the
       // phrase indexes when there is actually a transmission to play.
-      const transmission=import("./recordings.js?v=0e7b6f4963").then(({prepareTransmission})=>
+      const transmission=import("./recordings.js?v=b896ed2d67").then(({prepareTransmission})=>
         done ? null : prepareTransmission(c,options,abort.signal));
       Promise.all([transmission,waitForOutput(c,abort.signal)])
         .then(async ([buf])=>{
           if(done)return;
-          if(options.breakup)buf=interruptedCall(c,buf);
           if(mobileOutput && !clean)buf=await mobileRadioBuffer(buf);
           if(done)return;
           // A tab switch or mic takeover can interrupt output during decode.

@@ -1,9 +1,9 @@
-import {esc} from "../../js/core/util.js?v=0e7b6f4963";
-import {scenarioTopics,scenarios,findScenario,buildScenario,radioLine} from "../data/scenario-lessons.js?v=0e7b6f4963";
-import {mountScenarioVisual} from "./scenario-visual.js?v=0e7b6f4963";
-import {guideSteps} from "../data/call-guide.js?v=0e7b6f4963";
-import {AIRPORTS} from "../data/airports.js?v=0e7b6f4963";
-import {assignControllers} from "./controller-voices.js?v=0e7b6f4963";
+import {esc} from "../../js/core/util.js?v=b896ed2d67";
+import {scenarioTopics,scenarios,findScenario,buildScenario,radioLine} from "../data/scenario-lessons.js?v=b896ed2d67";
+import {mountScenarioVisual} from "./scenario-visual.js?v=b896ed2d67";
+import {guideSteps} from "../data/call-guide.js?v=b896ed2d67";
+import {AIRPORTS} from "../data/airports.js?v=b896ed2d67";
+import {assignControllers} from "./controller-voices.js?v=b896ed2d67";
 
 const arrow='<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>';
 const speaker='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q3 4 0 8M19 5q6 7 0 14"/></svg>';
@@ -45,7 +45,7 @@ export function mountStudyGuide(host,{store,audio,launch,initial={},standalone=f
   if(!/^(full|after(-[a-z0-9-]+)?|early)$/.test(method))method="full";
   const start=initial.index ?? (Number(params.get("call"))-1);
   let index=Number.isSafeInteger(start)&&start>0?start:0;
-  let scene,release,playing,turn=0;
+  let scene,roster,release,playing,turn=0;
   let disposed=false;
   const matchCache=new Map();
   const route=standalone?"http://127.0.0.1:8928/radio/":"./";
@@ -133,7 +133,7 @@ export function mountStudyGuide(host,{store,audio,launch,initial={},standalone=f
       for(const [i,{text,role,breakup}] of [].concat(message).entries()){
         if(turn!==key)break;
         await audio.speak({text,role,breakup,pilotVoice:store.pilotVoice,
-          controllerVoice:assignControllers(store.pilotVoice,null,scene.airport.id)[role],
+          controllerVoice:roster[role],
           onStart:()=>{if(turn===key)activeLine(rows[i])},
           clean:role==="pilot",speed:store.rate||1,onNoVoice:unavailable});
       }
@@ -154,6 +154,7 @@ export function mountStudyGuide(host,{store,audio,launch,initial={},standalone=f
   }
   function build(){
     scene=buildScenario(item,store,method);
+    roster=assignControllers(store.pilotVoice,null,scene.airport.id);
     if(method==="early"&&!scene.early || method.startsWith("after")&&!scene.after)method="full";
     index=Math.min(index,scene.calls.length-1);
     picker.value=item.id;

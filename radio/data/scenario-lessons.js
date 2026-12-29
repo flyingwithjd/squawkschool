@@ -1,13 +1,13 @@
 // The study guide is an index into the live Radio Trainer exercises.
 // The diagram, recorded example and simulator all use the same script.
-import {practiceCases,withFlightSeed,resumedTraffic} from "./school.js?v=0e7b6f4963";
-import {createAirport,randomWeather} from "./airports.js?v=0e7b6f4963";
-import {runwayPlan} from "./runways.js?v=0e7b6f4963";
-import {controllerDelivery} from "./controller-calls.js?v=0e7b6f4963";
-import {progressiveTaxi} from "./progressive-taxi.js?v=0e7b6f4963";
-import {buildCallsign} from "../js/callsign.js?v=0e7b6f4963";
-import {beforeCall} from "../js/call-navigation.js?v=0e7b6f4963";
-import {spokenPilotCall,spokenExample} from "../js/phraseology.js?v=0e7b6f4963";
+import {practiceCases,withFlightSeed,resumedTraffic} from "./school.js?v=b896ed2d67";
+import {createAirport,randomWeather} from "./airports.js?v=b896ed2d67";
+import {runwayPlan} from "./runways.js?v=b896ed2d67";
+import {controllerDelivery} from "./controller-calls.js?v=b896ed2d67";
+import {progressiveTaxi} from "./progressive-taxi.js?v=b896ed2d67";
+import {buildCallsign} from "../js/callsign.js?v=b896ed2d67";
+import {beforeCall} from "../js/call-navigation.js?v=b896ed2d67";
+import {spokenPilotCall,spokenExample} from "../js/phraseology.js?v=b896ed2d67";
 
 const lessons=[
   ["Joining the pattern","Non-towered",[
@@ -70,11 +70,11 @@ const lessons=[
   ["Say again","Broken transmissions",[
     ["blocked","Tower breaks up"],
     ["taxi-again","A missing taxiway"],
-    ["say-again-code","A missing squawk code"]
+    ["say-again-code","Missing squawk digits"]
   ]]
 ];
 const explanation={
-  blocked:"A runway number alone gives you no instruction to move. Hold position, use your callsign and ask Tower to say again. Wait for the complete instruction.",
+  blocked:"A runway number alone gives you no instruction to move. Stay stopped and ask Tower to say again with your callsign.",
   unfamiliar:"If you lose your place on the diagram, stop and tell Ground where you are. Ask for progressive taxi. Confirm each direction and wait for permission before crossing any runway.",
   combined:"Foxtrot is your exit. Bravo is the route to parking. When Tower is also handling ground traffic and asks you to stay on frequency, keep listening on Tower."
 };
@@ -125,5 +125,5 @@ export function buildScenario(item,store,method="full",seed=1217){
 export function radioLine(msg){
   return {text:msg.tts||spokenExample(msg.text),role:msg.voiceRole||msg.role,breakup:msg.breakup,
     label:msg.role.startsWith("traffic")?"Traffic":msg.role,
-    transcript:msg.breakup?msg.text.replace(/[,. ]+$/,"")+" … [static]":msg.text};
+    transcript:msg.text};
 }

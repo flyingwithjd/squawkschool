@@ -1,6 +1,6 @@
 // A clearance-sized chart. Use the live airfield's real coordinates and the
 // route of this single instruction. Later legs never appear as cleared.
-import {gold,blue,paper,warn,quiet,mint,draw,fill,group,pos,label,box,arrow,track,aircraft,art,dot} from "./call-art.js?v=0e7b6f4963";
+import {gold,blue,paper,warn,quiet,mint,draw,fill,group,pos,label,box,arrow,track,aircraft,art,dot} from "./call-art.js?v=b896ed2d67";
 
 const background='<rect width="540" height="360" fill="#101e2c"/><rect width="540" height="360" fill="url(#call-grid)"/>';
 const len=([x,y],[a,b])=>Math.hypot(a-x,b-y);

@@ -2,7 +2,7 @@
 
 ## Full transmissions
 
-The local trainer uses a stable synthetic cast. Tower uses Jamie (James preset) at Liberty Municipal, Jeffrey at Squawk Regional and Nick at Squawk International. International Ground uses Kore from Kokoro. Ground at the other airports uses Javert from Pocket TTS. Approach and Departure use Kyutai TTS with donated voice presets 3973 and Greggy. See [voice credits](credits.txt). Check the separate permissions for legacy speakers before commercial distribution.
+The local trainer uses a stable synthetic cast. Tower uses Jamie (James preset) at Liberty Municipal, Jeffrey at Squawk Regional and Nick at Squawk International. Ground uses Kore from Kokoro at every field, including for custom registrations and phrase fallback. Approach and Departure use Kyutai TTS with donated voice presets 3973 and Greggy. See [voice credits](credits.txt). Check the separate permissions for legacy speakers before commercial distribution.
 
 Traffic uses twelve voices across nine aircraft types. [traffic-voices.js](../js/traffic-voices.js) identifies each caller and lists the permitted voices by aircraft type. A saved flight seed chooses between Roscoe and Allen for the Vision Jet, Hannah and Jeremy Q for the Skyhawk, and Jessica and Lara for the Mooney. Other types have one dedicated voice each. A second Skyhawk gets the opposite choice, and background traffic excludes scripted types for the entire flight. Listening drills use their own seed and keep it on retries.
 
@@ -17,9 +17,7 @@ Generate the script inventory from the current missions, encounters, drills, pre
 ```sh
 mkdir -p "$WORK/takes"
 node tools/radio-recordings.mjs > "$WORK/jobs.json"
-for voice in marius javert; do
-  "$POCKET_PY" tools/render-radio-recordings.py "$WORK/jobs.json" "$WORK/takes" --voice "$voice"
-done
+"$POCKET_PY" tools/render-radio-recordings.py "$WORK/jobs.json" "$WORK/takes" --voice marius
 for voice in pilot af_bella af_kore af_jessica af_aoede am_eric am_onyx atis awos; do
   "$KOKORO_PY" tools/render-radio-recordings.py "$WORK/jobs.json" "$WORK/takes" --voice "$voice" --kokoro "$KOKORO_DIR"
 done
@@ -46,10 +44,17 @@ After packaging the general library above, merge the three airport banks and run
 
 ```sh
 python3 tools/package-radio-recordings.py "$WORK/towers.json" "$WORK/tower-takes" --merge
+node tools/build-radio-drill-audio.mjs
 node tests/radio-recordings.mjs
 node tests/radio-recording-fallback.mjs
 node tests/radio-natural.mjs
 ```
+
+### Interrupted calls
+
+An interrupted call uses the same complete instruction as the clear repeat. The trainer joins the current callsign to the instruction and masks only the missing words before changing playback speed. The transcript and device speech both use the masked wording.
+
+After replacing an affected Ground or Tower take, align its gap in [reception.js](../js/reception.js). The start and end are seconds before the final sample whose absolute amplitude reaches 0.04. This keeps MP3 padding and the length of the student's callsign from moving the gap. Listen to the first call and the clear repeat at both normal and slow speed. Run `node tests/radio-interference.mjs` with the local server and `node tools/build-radio-drill-audio.mjs --check` to verify the listening drill clips.
 
 Each flight, airport preview and Tower drill uses the assigned station. A custom ID uses the same station for its address and instruction. If a file is unavailable, the trainer can fall back to a complete legacy transmission.
 

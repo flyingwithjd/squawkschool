@@ -151,13 +151,13 @@ const guide={
     ["Turn left","Approach has revised the instruction. You can stay in visual conditions on the new heading."],
     ["Resume","The spacing vector is complete. Approach has released you to navigate to Butler County."]],
   blocked:[
-    ["Broken call","You heard your callsign and a runway number, but the instruction dropped out. You stay behind the hold line."],
+    ["Missing instruction","You heard your callsign and the runway. Static covered the instruction in between. Stay stopped and ask Tower to say again."],
     ["Clear repeat","Now you can hear the complete restriction. Repeat the hold and the runway."]],
   "taxi-again":[
-    ["Broken route","You heard Bravo and then static. Stay stopped while you ask for the taxi route again."],
+    ["Missing taxiway","You heard the runway and Mike. Static covered the first taxiway. Stay stopped and ask Ground for the route again."],
     ["Clear route","This time both taxiways came through. Read them back in the order you’ll use them."]],
   "say-again-code":[
-    ["Missing code","You caught the departure frequency but missed the code. You can ask for just the part you missed."],
+    ["Missing digits","You copied the frequency and the first and last digits of the code. Ask Ground to repeat the squawk before you set it."],
     ["Both numbers","Now you have both numbers. The departure frequency is for later. You’re still on Ground."]]
 };
 

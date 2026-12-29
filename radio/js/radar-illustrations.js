@@ -1,5 +1,5 @@
-import {gold,blue,warn,quiet,mint,paper,draw,fill,group,pos,label,box,arrow,ring,track,aircraft,art,field,many} from "./call-art.js?v=0e7b6f4963";
-import {sidePlane,cloud} from "./flight-illustrations.js?v=0e7b6f4963";
+import {gold,blue,warn,quiet,mint,paper,draw,fill,group,pos,label,box,arrow,ring,track,aircraft,art,field,many} from "./call-art.js?v=b896ed2d67";
+import {sidePlane,cloud} from "./flight-illustrations.js?v=b896ed2d67";
 
 const dark='<rect width="540" height="360" fill="#0a1521"/><rect width="540" height="360" fill="url(#call-grid)"/>';
 const radar=dark+ring(270,180,167,"#284052",1.5)+ring(270,180,112,"#284052",1.5)+ring(270,180,57,"#284052",1.5)+
@@ -109,23 +109,32 @@ export function radarGraphic(item,scene,call,i){
   return vector(id==="weather-turn",i);
 }
 
-export function repeatGraphic(item,call,i){
-  const id=item.id,blocked=id==="blocked",code=id==="say-again-code";
+// Leave a slot for exactly what the pilot could not copy. The clear
+// repeat fills the same slots without moving the rest of the instruction.
+export function repeatGraphic(item,call){
+  const blocked=item.id==="blocked",code=item.id==="say-again-code";
   const missing=call.incoming.some(m=>m.breakup);
-  const kept=blocked?"Runway 22R":code?"Departure 125.2":"Bravo";
-  const lost=blocked?"Instruction":code?"Squawk code":"Next taxiway";
-  const message=blocked?"Hold short of 22R":code?"Squawk 4263":"Via Bravo, Mike";
-  const heading=missing?"Transmission breaks up":"Clear repeat";
-  const waveform=many(78,n=>{
-    const staticBar=missing&&n>=40;
-    const level=staticBar?4+Math.abs(Math.sin(n*5.16)*5):9+Math.abs(Math.sin(n*.28)*Math.cos(n*1.07))*47;
-    return draw("M"+(39+n*6)+" "+(155-level)+"v"+(2*level),staticBar?warn:n>=40?blue:gold,3);
-  });
-  return art(heading,missing?kept+". "+lost+" missing.":"Repeat received. "+message+".",
-    label(270,48,heading,missing?warn:blue,21)+
-    '<rect x="26" y="80" width="488" height="150" rx="10" fill="#0d1c2a" stroke="#355069"/>'+
-    (missing?'<rect x="275" y="81" width="238" height="148" rx="9" fill="#ff927910"/>':"")+
-    waveform+draw("M273 83V226",quiet,1,"3 5")+
-    label(145,270,kept,gold,19)+label(394,270,missing?lost+" ?":message,missing?warn:blue,18)+
-    box(270,321,missing?(code?"Say again squawk":blocked?"Say again":"Say again taxi instructions"):code?"Stay on Ground":blocked?"Remain short":"Route received",missing?warn:blue,17),dark);
+  const heading=missing?"What came through":"Clear repeat";
+  const [field,value,detail,parts,lost]=code
+    ? ["Departure","125.2","Squawk",["4","2","6","3"],[1,2]]
+    : blocked?["Runway",call.incoming[0].text.match(/Runway (\w+)/i)[1],"Instruction",["Hold short"],[0]]
+    : ["Runway","28R","Taxi via",["Bravo","Mike"],[0]];
+  const reply=missing?(code?"Say again squawk":blocked?"Say again":"Say again taxi instructions"):
+    code?"Stay on Ground":blocked?"Remain short":"Route received";
+  const heard=parts.map((part,n)=>missing&&lost.includes(n)?"?":part);
+  const width=code?55:blocked?230:119;
+  const slots=heard.map((part,i)=>{
+    const x=362+(i-(parts.length-1)/2)*(width+9);
+    const gap=part==="?";
+    const tone=gap?warn:!missing&&lost.includes(i)?mint:gold;
+    return '<rect x="'+(x-width/2)+'" y="179" width="'+width+'" height="66" rx="7" fill="'+tone+'" fill-opacity=".08" stroke="'+tone+'" stroke-opacity="'+(gap?.95:.33)+'" stroke-width="1.6"'+(gap?' stroke-dasharray="5 5"':'')+'/>'+
+      label(x,part.length>1?221:225,part,tone,part.length>1?25:37);
+  }).join("");
+  const description=field+" "+value+". "+detail+" "+heard.map(v=>v==="?"?"unreadable":v).join(" ")+". "+reply+".";
+  return art(heading,description,
+    label(270,49,heading,paper,23)+panel(22,78,496,195)+
+    label(51,139,field,quiet,20,"start")+label(362,141,value,gold,34)+
+    draw("M51 162H489","#31475e",1.5)+
+    label(51,220,detail,quiet,20,"start")+slots+
+    box(270,316,reply,missing?warn:mint,19),dark);
 }

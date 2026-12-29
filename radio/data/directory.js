@@ -172,7 +172,7 @@ export const practiceCases = [
   {"id":"radio-charlie-limit","airportId":"KSQR","title":"A ceiling on your Charlie transition","badge":"Class C · APP","topic":"Radar","find":"class C charlie transition remain outside standby VFR at or below altitude restriction westbound"},
   {"id":"radio-traffic-vector","airportId":"KSQR","title":"Ask for a heading to avoid traffic","badge":"Class C · APP","topic":"Traffic","find":"VFR flight following request vector heading avoid traffic negative contact looking turn resume own navigation"},
   {"id":"radio-weather-turn","airportId":"KSQR","title":"Decline a vector toward clouds","badge":"Class C · APP","topic":"Help","find":"VFR weather clouds unable vector request different heading left turn amend avoid weather resume navigation"},
-  {"id":"radio-say-again-code","airportId":"KSQR","title":"The transponder code cut out","badge":"Class C · GND","topic":"Help","find":"say again squawk repeat numbers blocked radio static broken transmission code departure frequency"},
+  {"id":"radio-say-again-code","airportId":"KSQR","title":"Missing digits in a squawk code","badge":"Class C · GND","topic":"Help","find":"say again squawk repeat numbers blocked radio static broken transmission code departure frequency"},
   {"id":"radio-intersection","airportId":"KSQI","title":"Full length needed","badge":"Class B · GND","topic":"Departures","find":"unable accept intersection request full length"},
   {"id":"radio-yield-foxtrot","airportId":"KSQI","title":"Stop before Foxtrot","badge":"Class B · GND","topic":"Taxi","find":"hold short Foxtrot ground clearance limit"},
   {"id":"radio-go-pattern","airportId":"KSQI","title":"A go-around into closed traffic","badge":"Class B · TWR","topic":"Tower","find":"go around right traffic pattern"},
@@ -407,7 +407,7 @@ export const cueById = {
   "taxi-again": [
     "KSQR",
     "ground",
-    "{short}, Runway two eight right, taxi via Bravo."
+    "{short}, Runway two eight right, taxi via Bravo, Mike."
   ],
   "parallel-change": [
     "KSQR",
@@ -597,7 +597,7 @@ export const cueById = {
   "blocked": [
     "KSQI",
     "tower",
-    "{full}, Runway two two right."
+    "{full}, hold short Runway two two right."
   ],
   "vector": [
     "KSQR",
@@ -607,7 +607,7 @@ export const cueById = {
   "say-again-code": [
     "KSQR",
     "ground",
-    "{short}, departure frequency one two five point two, squawk."
+    "{short}, departure frequency one two five point two, squawk four two six three."
   ],
   "bravo-transition": [
     "KSQI",

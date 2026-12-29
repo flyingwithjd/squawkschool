@@ -1,8 +1,8 @@
 // Short VFR exchanges where identification, an instruction, and an actual
 // clearance arrive at different times. All distances are in the school chart.
-import {practice,item,moving,position} from "./practice-kit.js?v=0e7b6f4963";
-import {cherokee,skyhawk} from "./traffic.js?v=0e7b6f4963";
-import {departureAssignment} from "./regional.js?v=0e7b6f4963";
+import {practice,item,moving,position} from "./practice-kit.js?v=b896ed2d67";
+import {cherokee,skyhawk} from "./traffic.js?v=b896ed2d67";
+import {departureAssignment} from "./regional.js?v=b896ed2d67";
 
 const radar=(cfg,script)=>practice({station:"approach",airportId:"KSQR",topic:"Radar",established:true,
   levels:["medium","hard"],start:"radar_east",ref:"AIM 4-1-15 · AIM 4-1-17 · JO 7110.65 5-6",...cfg},script);
@@ -127,18 +127,18 @@ export const radarSequences=[
         });
       resume(reply,["south_west"]);
     }),
-  radar({id:"say-again-code",title:"The transponder code cut out",station:"ground",start:"ramp",topic:"Help",
+  radar({id:"say-again-code",title:"Missing digits in a squawk code",station:"ground",start:"ramp",topic:"Help",
     ref:"AIM 4-2-3 · AIM 4-1-20 · Pilot/Controller Glossary, SAY AGAIN",
     find:"say again squawk repeat numbers blocked radio static broken transmission code departure frequency",
     why:"If a number is unreadable, name the part you need repeated. Use the reply to double-check both numbers. A frequency for later does not authorize a switch now."},
     ({hear,reply})=>{
       const first=hear("You’re parked. Copy your departure frequency and transponder code.",
-        "departure frequency one two five point two, squawk");
-      first.broadcast.breakup=true;
-      reply("The code cut out. Stay on Ground and ask for the missing part.",
+        departureAssignment.line);
+      first.broadcast.breakup="squawk";
+      reply("You missed part of the code. Stay on Ground and ask for the squawk again.",
         "say again squawk",{requestRepeat:true,missedCode:true,keywords:[item("Ask for a repeat","say again|repeat|did not copy|didn t copy|missed|blocked|say one more time")],
           forbid:["changing","switching","wilco","ident","say again heading","say again altitude","say again taxi","say again runway","say again frequency","say again departure frequency"]},{
-          goal:"Code unreadable. Ask Ground to repeat it.",answer:departureAssignment.line,
+          goal:"Two digits are missing. Ask Ground to repeat the code.",answer:departureAssignment.line,
           coach:"“Say again squawk” pinpoints what you missed. A plain “say again” also works.",also:"say again"
         });
       reply("You can hear Ground now. Confirm the frequency and the four-digit code.",

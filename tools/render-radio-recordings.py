@@ -17,7 +17,7 @@ parser.add_argument('--threads', type=int, default=2)
 parser.add_argument('--kokoro', type=Path)
 args = parser.parse_args()
 jobs = [job for job in json.loads(args.jobs.read_text()) if job["voice"] == args.voice]
-allowed = {"pilot","af_bella","af_kore","af_jessica","af_aoede","am_eric","am_onyx","atis","awos"} if args.kokoro else {"marius","javert"}
+allowed = {"pilot","af_bella","af_kore","af_jessica","af_aoede","am_eric","am_onyx","atis","awos"} if args.kokoro else {"marius"}
 if args.voice not in allowed or not jobs:
     parser.error("Select a voice in the job list for this renderer. Donor jobs use the separate MLX renderer.")
 if args.threads < 1 or not 0 <= args.shard < args.shards:
@@ -65,7 +65,7 @@ for i, job in enumerate(jobs):
         y = y[max(0,span[0]-650):span[-1]+1450]
     y *= .86 / np.max(np.abs(y))
     tmp = dest.with_suffix(f'.{os.getpid()}.tmp.mp3')
-    tempo = 1.0 if args.kokoro else 1.14 if args.voice == "marius" else 1.09
+    tempo = 1.0 if args.kokoro else 1.14
     subprocess.run(["ffmpeg","-loglevel","error","-y","-f","f32le","-ar",str(sr),"-i","pipe:0",
                     "-af",f"highpass=f=100,lowpass=f=8000,atempo={tempo}","-b:a","64k",str(tmp)],
                    input=y.astype('float32').tobytes(),check=True)

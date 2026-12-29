@@ -1,13 +1,14 @@
 // Each role has a small, independently cached index. Fetch only the MP3s for
 // the current line. Older recordings remain the fallback for unusual scripts.
-import {towerBank,internationalGround} from "./controller-voices.js?v=0e7b6f4963";
-import {recordings} from "../data/recordings.js?v=0e7b6f4963";
-import {marius} from "../data/marius.js?v=0e7b6f4963";
-import {phrases} from "../data/phrases.js?v=0e7b6f4963";
-import {weatherVoice} from "../data/weather-voice.js?v=0e7b6f4963";
-import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=0e7b6f4963";
+import {towerBank,groundVoice} from "./controller-voices.js?v=b896ed2d67";
+import {interruptedCall} from "./reception.js?v=b896ed2d67";
+import {recordings} from "../data/recordings.js?v=b896ed2d67";
+import {marius} from "../data/marius.js?v=b896ed2d67";
+import {phrases} from "../data/phrases.js?v=b896ed2d67";
+import {weatherVoice} from "../data/weather-voice.js?v=b896ed2d67";
+import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=b896ed2d67";
 
-import {isTrafficCall,recordingKey} from "./voice-info.js?v=0e7b6f4963";
+import {isTrafficCall,recordingKey} from "./voice-info.js?v=b896ed2d67";
 export {isTrafficCall,recordingKey};
 
 const indexes=new Map();
@@ -21,7 +22,6 @@ export function trafficBank(role,slot){
 export function indexFor(role,pilotVoice,controllerVoice,trafficSlot=0) {
   if(role.startsWith("traffic"))return trafficBank(role,trafficSlot);
   if(role==="tower")return towerBank(controllerVoice);
-  if(role==="ground" && controllerVoice===internationalGround.bank)return internationalGround.bank;
   return role==="pilot"?validPilotVoice(pilotVoice):role;
 }
 
@@ -33,7 +33,14 @@ export function prepareBank(name,lines) {
   return {clips:{...shared,...lines},words};
 }
 
-export function recordedLine(bank,text,role) {
+export function recordedLine(bank,text,role,breakup) {
+  if(breakup){
+    // Always use the same timed instruction, even for a custom tail or
+    // when a complete address + instruction also exists in the bank.
+    const address=recordedLine(bank,text.split(",")[0],role);
+    const take=bank.clips[recordingKey(breakup.instruction)];
+    return address && take ? [...address,take] : null;
+  }
   const key=recordingKey(spokenRadio(text,role));
   if(isTrafficCall(role,text))return Object.hasOwn(bank.clips,key) ? [bank.clips[key]] : null;
   return matchLine(bank.clips,key,bank.words);
@@ -59,19 +66,20 @@ export async function prepareTransmission(context,options,signal) {
   return atSpeed(context,original,options.speed);
 }
 
-async function loadTransmission(context,{text,role,pilotVoice,controllerVoice,trafficSlot,recordingOnly},signal) {
+async function loadTransmission(context,{text,role,pilotVoice,controllerVoice,trafficSlot,recordingOnly,breakup},signal) {
   const name=indexFor(role,pilotVoice,controllerVoice,trafficSlot);
   const traffic=isTrafficCall(role,text);
-  recordingOnly ||= traffic;
+  recordingOnly ||= traffic || breakup;
   let line;
   if(Object.hasOwn(recordings,name)){
     try {
       const bank=await loadBank(name,signal);
-      line=recordedLine(bank,text,role);
+      line=recordedLine(bank,text,role,breakup);
       if(line){
         const previous=traffic && lastTraffic.get(context);
         if(previous && previous.id===line[0])return previous.buffer;
         const buffer=await composeVoice(context,line,signal);
+        if(breakup)return interruptedCall(context,buffer,line.at(-1),breakup.kind);
         if(traffic && !signal.aborted)lastTraffic.set(context,{id:line[0],buffer});
         return buffer;
       }
@@ -82,7 +90,7 @@ async function loadTransmission(context,{text,role,pilotVoice,controllerVoice,tr
   }
   // Legacy traffic clips group several pilots under one voice.
   if(recordingOnly)throw Error("Selected recording unavailable");
-  const legacy=voiceParts(text,role,pilotVoice,controllerVoice);
+  const legacy=voiceParts(text,role,pilotVoice,role==="ground"?groundVoice:controllerVoice);
   if(!legacy || (line?.length===legacy.length && line.every((id,i)=>id===legacy[i]))) {
     throw Error("No available recording for this transmission");
   }

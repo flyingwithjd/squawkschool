@@ -5,6 +5,8 @@ import {transmissions} from "../tools/radio-transmissions.mjs";
 import {weatherCalls} from "../tools/radio-weather-calls.mjs";
 import {checkCast,trafficPilot,pilotVoicesByModel} from "../radio/js/traffic-voices.js";
 import {recordings} from "../radio/data/recordings.js";
+import {clipsByText} from "../radio/data/natural.js";
+import {questions,drillRole} from "../radio/js/drills.js";
 import {prepareBank,recordedLine,recordingKey,indexFor,isTrafficCall} from "../radio/js/recordings.js";
 import {voiceParts,spokenRadio,pilotVoices} from "../radio/js/voice-pack.js";
 import {assignControllers,towerStations} from "../radio/js/controller-voices.js";
@@ -93,23 +95,25 @@ for(const seed of [0,1,256,257,65536,65537,65792,65793]){
 assert.equal(used.size,12);
 assert.equal(combinations.size,8);
 assert.throws(()=>checkCast([{id:"one",voice:"LC"},{id:"two",voice:"LC"}]),/assigned to both/);
-if(!subset.length || subset.includes("ground") || subset.includes("ground-ksqi")){
+for(const q of questions.filter(q=>drillRole(q)==="ground")){
+  assert.deepEqual(recordedLine(banks.ground,q.text,"ground"),[clipsByText[q.text]],q.text);
+}
+for(const airport of ["KSQM","KSQR","KSQI"]){
+  if(subset.length && !subset.includes("ground"))continue;
   const old={ground:"jane",approach:"af_kore",tower:"marius"};
-  const roster=assignControllers("pilot",old,"KSQI");
-  assert.equal(roster.tower,"Nick");
-  assert.equal(roster.ground,"ground-ksqi");
+  const roster=assignControllers("pilot",old,airport);
+  assert.equal(roster.tower,towerStations[airport].name);
+  assert.equal(roster.ground,"af_kore");
   assert.notEqual(roster.approach,"af_kore");
-  assert.deepEqual(assignControllers("pilot",roster,"KSQI"),roster);
+  assert.deepEqual(assignControllers("pilot",roster,airport),roster);
   const name=indexFor("ground",null,roster.ground);
-  assert.equal(name,"ground-ksqi");
-  assert.equal(indexFor("ground",null,"af_kore"),"ground");
-  const calls=airportLines.filter(t=>t.airportId==="KSQI" && t.role==="ground");
+  assert.equal(name,"ground");
+  const calls=airportLines.filter(t=>t.airportId===airport && t.role==="ground");
   assert.ok(calls.length>5);
   for(const {text} of calls){
     const line=recordedLine(banks[name],text,"ground");
     confirm(line,text,"ground");
     assert.equal(line.length,1,name+" / "+text);
-    assert.notDeepEqual(line,recordedLine(banks.ground,text,"ground"));
     const changed=text.replace(new RegExp(addr.fullTts,"i"),student.fullTts)
       .replace(new RegExp(addr.abbrevTts,"i"),student.abbrevTts);
     confirm(recordedLine(banks[name],changed,"ground"),changed,"ground");
@@ -200,9 +204,9 @@ for(const meta of course) {
 }
 for(const tail of RANDOM_TAILS){
   const address=buildCallsign(tail);
-  for(const name of ["tower","ground","ground-ksqi","departure","approach",...Object.keys(pilotVoices)]){
+  for(const name of ["tower","ground","departure","approach",...Object.keys(pilotVoices)]){
     if(subset.length && !subset.includes(name))continue;
-    const role=Object.hasOwn(pilotVoices,name)?"pilot":name==="ground-ksqi"?"ground":name;
+    const role=Object.hasOwn(pilotVoices,name)?"pilot":name;
     const tests=[address.fullTts,address.abbrevTts];
     if(role==="pilot"){
       // The make can be a separate recording. The preset registration

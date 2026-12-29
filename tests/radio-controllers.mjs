@@ -19,6 +19,7 @@ const roles=["tower","ground","approach","departure"];
 for(const pilot of Object.keys(pilotVoices)){
   const roster=assignControllers(pilot);
   assert.equal(roster.tower,"marius");
+  assert.equal(roster.ground,"af_kore");
   assert.deepEqual(Object.keys(roster),roles);
   assert.equal(new Set(Object.values(roster)).size,roles.length);
   for(const voice of Object.values(roster)){
@@ -36,7 +37,7 @@ assert.deepEqual(assignControllers("am_eric",migrated),migrated);
 // Changing one's own voice on the hub should leave other assignments alone.
 const repaired=assignControllers("am_eric",{tower:"am_eric",ground:"mary",approach:"jane",departure:"george"});
 assert.ok(!["am_eric","mary","jane","george"].includes(repaired.tower));
-assert.deepEqual(repaired,{tower:repaired.tower,ground:"mary",approach:"jane",departure:"george"});
+assert.deepEqual(repaired,{tower:repaired.tower,ground:"af_kore",approach:"jane",departure:"george"});
 const stale=assignControllers("pilot",{tower:"missing",ground:"mary",approach:"mary",departure:"constructor"});
 assert.equal(new Set(Object.values(stale)).size,4);
 assert.ok(Object.values(stale).every(v=>voices.includes(v)));

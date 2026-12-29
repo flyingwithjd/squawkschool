@@ -1,11 +1,11 @@
-import {controllerCalls} from "./controller-calls.js?v=0e7b6f4963";
-import {buildEncounter,towerTraffic} from "./encounters.js?v=0e7b6f4963";
-import {towerChallenges} from "./tower-challenges.js?v=0e7b6f4963";
-import {fieldChallenges} from "./field-challenges.js?v=0e7b6f4963";
+import {controllerCalls} from "./controller-calls.js?v=b896ed2d67";
+import {buildEncounter,towerTraffic} from "./encounters.js?v=b896ed2d67";
+import {towerChallenges} from "./tower-challenges.js?v=b896ed2d67";
+import {fieldChallenges} from "./field-challenges.js?v=b896ed2d67";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=0e7b6f4963";
-import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,spacingArrival,trafficAt} from "./traffic.js?v=0e7b6f4963";
+import {AIRPORTS} from "./airports.js?v=b896ed2d67";
+import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,spacingArrival,trafficAt} from "./traffic.js?v=b896ed2d67";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const kw=(...items)=>items.map(item=>{
   const any=item.split("|");
@@ -363,12 +363,12 @@ tower("straight","Your turn is delayed","hs_28r",({listen,say})=>{
     {...rwy,straightOut:true,keywords:kw(takeoff,"runway heading"),forbid:["turning right","turning left"]});
 });
 tower("blocked","A blocked transmission","hs_28r",({listen,say})=>{
-  const first=listen("You’re stopped at the hold line. Listen for Tower’s instruction.","Runway 28R");
-  first.breakup=true;
+  const first=listen("You’re stopped at the hold line. Listen for Tower’s instruction.","hold short Runway 28R");
+  first.breakup="instruction";
   const request=say("Tower broke up. Hold position and ask for a repeat using your callsign.","say again",
     {requestRepeat:true,keywords:kw("say again|repeat|missed|blocked|did not copy|didn t copy"),
       forbid:["rolling","cleared","crossing","taking off","line up","entering","wilco"]},"hold short Runway 28R");
-  request.pilotGoal="Tower cut out. Stay put and ask for the missing instruction.";
+  request.pilotGoal="You heard the runway but missed the instruction. Stay put and ask Tower to repeat it.";
   request.coach="Say “say again” with your callsign. Wait for the complete clearance before acting.";
   say("Now read back the complete restriction.","hold short Runway 28R",{holdShort:"28R"});
 });

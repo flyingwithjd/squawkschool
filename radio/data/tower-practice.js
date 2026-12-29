@@ -1,6 +1,6 @@
-import {practice,item,runway,land,takeoff,moving,hold,position} from "./practice-kit.js?v=0e7b6f4963";
-import {cherokee,skyhawk,bonanza,skyhawk512} from "./traffic.js?v=0e7b6f4963";
-import {canAbbreviate,spellString} from "../js/callsign.js?v=0e7b6f4963";
+import {practice,item,runway,land,takeoff,moving,hold,position} from "./practice-kit.js?v=b896ed2d67";
+import {cherokee,skyhawk,bonanza,skyhawk512} from "./traffic.js?v=b896ed2d67";
+import {canAbbreviate,spellString} from "../js/callsign.js?v=b896ed2d67";
 
 const municipal="KSQM",regional="KSQR",international="KSQI";
 const tower=(config,script)=>practice({station:"tower",airportId:municipal,established:true,...config},script);
@@ -667,9 +667,9 @@ export const towerPractice=[
     why:"Ask specifically for the part you missed. Stay stopped until the route is clear. Reading back the route gives Ground a chance to catch a misunderstanding."},
     ({hear,reply})=>{
       const first=hear("You’ve requested taxi. Listen for the runway and the entire route before moving.",
-        "Runway 28R, taxi via Bravo");
-      first.broadcast.breakup=true;
-      reply("Ground broke up after Bravo. Stay stopped. Ask for the taxi instructions again with your callsign.",
+        "Runway 28R, taxi via Bravo, Mike");
+      first.broadcast.breakup="taxiway";
+      reply("You heard Mike but missed the first taxiway. Stay stopped and ask for the taxi instructions again with your callsign.",
         "say again taxi instructions",
         {requestRepeat:true,keywords:[repeat],forbid:["taxiing","rolling","cleared","wilco"]},{
           goal:"Ground cut out. Stay stopped and ask for the route again.",
