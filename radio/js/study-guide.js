@@ -1,9 +1,9 @@
-import {esc} from "../../js/core/util.js?v=81b973d36b";
-import {scenarioTopics,scenarios,findScenario,buildScenario,radioLine} from "../data/scenario-lessons.js?v=81b973d36b";
-import {mountScenarioVisual} from "./scenario-visual.js?v=81b973d36b";
-import {guideSteps} from "../data/call-guide.js?v=81b973d36b";
-import {AIRPORTS} from "../data/airports.js?v=81b973d36b";
-import {assignControllers} from "./controller-voices.js?v=81b973d36b";
+import {esc} from "../../js/core/util.js?v=0e7b6f4963";
+import {scenarioTopics,scenarios,findScenario,buildScenario,radioLine} from "../data/scenario-lessons.js?v=0e7b6f4963";
+import {mountScenarioVisual} from "./scenario-visual.js?v=0e7b6f4963";
+import {guideSteps} from "../data/call-guide.js?v=0e7b6f4963";
+import {AIRPORTS} from "../data/airports.js?v=0e7b6f4963";
+import {assignControllers} from "./controller-voices.js?v=0e7b6f4963";
 
 const arrow='<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>';
 const speaker='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q3 4 0 8M19 5q6 7 0 14"/></svg>';
@@ -108,9 +108,13 @@ export function mountStudyGuide(host,{store,audio,launch,initial={},standalone=f
     if(standalone)next.hash=p.toString();
     try{history.replaceState(null,"",next)}catch{}
   }
+  function activeLine(row){
+    for(const el of $$(".sc-lines>section"))el.classList.toggle("sc-on-air",el===row);
+  }
   function stop(){
     turn++;
     audio.stop();
+    activeLine();
     if(playing){playing.classList.remove("sc-speaking");playing.setAttribute("aria-pressed","false");playing=null}
   }
   async function listen(button,message){
@@ -125,14 +129,16 @@ export function mountStudyGuide(host,{store,audio,launch,initial={},standalone=f
     button.setAttribute("aria-pressed","true");
     const unavailable=()=>{if(key===turn)$(".sc-alert").textContent="Audio unavailable. The full text is shown here."};
     try{
-      for(const {text,role,breakup} of [].concat(message)){
+      const rows=Array.isArray(message)?$$(".sc-lines>section"):[button.closest("section")];
+      for(const [i,{text,role,breakup}] of [].concat(message).entries()){
         if(turn!==key)break;
         await audio.speak({text,role,breakup,pilotVoice:store.pilotVoice,
           controllerVoice:assignControllers(store.pilotVoice,null,scene.airport.id)[role],
+          onStart:()=>{if(turn===key)activeLine(rows[i])},
           clean:role==="pilot",speed:store.rate||1,onNoVoice:unavailable});
       }
     }catch{unavailable()}
-    finally{if(turn===key){button.setAttribute("aria-pressed","false");button.classList.remove("sc-speaking");playing=null}}
+    finally{if(turn===key){activeLine();button.setAttribute("aria-pressed","false");button.classList.remove("sc-speaking");playing=null}}
   }
   function choose(target,using="full",call=0){
     item=target;

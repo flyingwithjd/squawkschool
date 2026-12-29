@@ -1,4 +1,4 @@
-import {gold,blue,warn,paper,quiet,mint,draw,fill,group,pos,flip,many,label,box,ring,arrow,track,dot,aircraft,art,field,runwayTag,birds} from "./call-art.js?v=81b973d36b";
+import {gold,blue,warn,paper,quiet,mint,draw,fill,group,pos,flip,many,label,box,ring,arrow,track,dot,aircraft,art,field,runwayTag,birds} from "./call-art.js?v=0e7b6f4963";
 
 function clouds(){
   const d="M-56 3Q-55 -13 -40 -13Q-45 -34 -22 -33Q-5 -66 18 -34Q43 -36 44 -13Q60 -13 59 3Z";
@@ -62,7 +62,7 @@ function approach(item,call,i,rwy){
 }
 function climb(call,rwy,reason,straight){
   const b=reason==="Birds";
-  const name=straight?"Straight out":"Going around";
+  const name=straight?(reason?"Climbing":"Straight out"):"Going around";
   const ht=elevation(call.node.altFt);
   const d=straight?"M-8 221Q131 222 239 144L470 53":"M-4 174L94 197Q177 215 245 165L476 51";
   const x=straight?271:146,y=straight?128:198;
@@ -86,10 +86,10 @@ function base(call,item,index,rwy){
     draw("M49 91H408Q487 91 487 159V216Q487 263 444 263H363",quiet,2.3,"7 9")+
     (outside?
       track("M487 53V173",gold)+dot(487,173,blue)+label(338,167,"Report here",blue,18)+draw("M413 162L475 173",blue):
-      track("M"+(start===90?"367 91H422Q487 91 487 156":"487 120")+"V214Q487 263 440 263H353",assigned?blue:gold)+arrow(487,212,180,assigned?blue:gold))+
+      track("M"+(start===90?"367 91H422Q487 91 487 156":"487 120")+"V214"+(entry&&!assigned?"":"Q487 263 440 263H353"),assigned?blue:gold)+arrow(487,212,180,assigned?blue:gold))+
     aircraft(outside?487:start===90?439:487,start===90?94:start,outside?180:start===90?110:180,.87)+
     label(187,55,outside?"Enter right base":start===90?"Turning right base":"Right base",gold,21)+
-    box(172,144,assigned?"Cleared to land":entry?"Report base":item.id==="stop-go-ctaf"?"Stop and go":"Full stop",blue,18)+
+    box(172,144,assigned?"Cleared to land":entry?(outside?"Entry assigned":"Await clearance"):item.id==="stop-go-ctaf"?"Stop and go":"Full stop",blue,18)+
     (extended?aircraft(468,263,270,.45,quiet,false):""));
 }
 function numbered(rwy,i){

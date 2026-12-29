@@ -1,7 +1,7 @@
 // CTAF practice. Positions use the right-traffic reference frame. runwayPlan
 // mirrors the pattern and language together for Butler County.
-import {practice,item,position,moving} from "./practice-kit.js?v=81b973d36b";
-import {cherokee,skyhawk,bonanza,cirrus} from "./traffic.js?v=81b973d36b";
+import {practice,item,position,moving} from "./practice-kit.js?v=0e7b6f4963";
+import {cherokee,skyhawk,bonanza,cirrus} from "./traffic.js?v=0e7b6f4963";
 
 const county="KSQA",twin="KSQT";
 const entryRef="AC 90-66C App. A · Airplane Flying Handbook 8, Fig. 8-3";

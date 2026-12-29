@@ -1,4 +1,4 @@
-import {gold,blue,warn,quiet,paper,draw,flip,label,box,arrow,track,aircraft,field,runwayTag,windName,art,dot,ring} from "./call-art.js?v=81b973d36b";
+import {gold,blue,warn,quiet,paper,draw,flip,label,box,arrow,track,aircraft,field,runwayTag,windName,art,dot,ring} from "./call-art.js?v=0e7b6f4963";
 
 // The airplane is always at the moment of the selected radio call. Do not
 // advance it on a timer while the student is reading or listening.
@@ -14,7 +14,6 @@ export function entryGraphic(item,scene,call){
   const touchdown=/touch and go/i.test(call.spoken)?"Touch and go":"Full stop";
   const on45=leg==="entry_45";
   const joined=leg==="dw_30";
-  const y=direct?83:201;
   const pavement=direct?192:286;
   const atMidfield=leg==="midfield_over";
   if(["practice_back","far_side"].includes(leg))return inbound(leg==="practice_back",rwy);
@@ -28,7 +27,9 @@ export function entryGraphic(item,scene,call){
       a(365,84,270,gold)+a(141,84,270)+a(48,160,180)+
       label(270,29,"Midfield "+hand.toLowerCase(),gold,20)+
       plane(270,84,270,.97)+label(X(184),138,"1,000 ft",gold,18)+
-      dot(X(183),225,blue)+mirror(draw("M183 236V255L241 303H299",blue,1.8))+
+      (touchdown==="Full stop"?dot(X(183),225,blue):
+        mirror(track("M179 225H500",blue,true))+a(486,225,90))+
+      mirror(draw("M183 236V255L241 303H299",blue,1.8))+
       box(X(379),303,touchdown,blue,18));
   }
   if(direct){
@@ -80,15 +81,23 @@ export function entryGraphic(item,scene,call){
 }
 
 function inbound(home,rwy){
-  const dist=home?"6 NM southeast":"8 NM southwest",x=home?417:123;
-  const t=home?"Join left downwind":"Cross above midfield";
-  const d=home?"M417 266L199 91":"M123 266L352 89";
-  return art(dist,"North up. At 2,500 feet inbound for Runway "+rwy+". "+t+".",
-    ring(270,180,151,"#2c475d",1.4,"none","4 6")+
-    draw("M486 72V24",quiet,2)+arrow(486,29,0,quiet,.8)+label(486,96,"N",quiet,16)+
-    '<g transform="translate('+(home?181:355)+' 93) rotate('+(home?150:210)+') scale(.54) translate(-270 -190)">'+field(rwy,190,false)+'</g>'+
-    track(d,blue,true)+arrow(home?313:239,181,home?309:52,blue)+
-    label(home?150:332,34,t,blue,19)+label(home?139:383,159,"RWY "+rwy,paper,18)+
-    aircraft(x,266,home?309:52,1.1)+label(home?192:336,259,dist,gold,21)+
-    label(home?192:336,287,"2,500 ft MSL",gold,18));
+  const compass=arrow(495,29,0,quiet,.83)+draw("M495 35V54",quiet)+label(495,76,"N",quiet,16);
+  if(home){
+    // Bearing and distance to the airport, separate from the intended leg.
+    return art("6 NM southeast","North up. At 2,500 feet, planning left downwind for Runway "+rwy+".",
+      compass+'<g transform="translate(151 105) rotate(150) scale(.52) translate(-270 -190)">'+field(rwy,190)+'</g>'+
+      draw("M152 106L401 280",quiet,2,"3 8")+
+      track("M101 216L281 112",blue)+arrow(279,113,60,blue)+
+      label(363,97,"Left downwind",blue,18)+label(121,43,"RWY "+rwy,paper,18)+
+      aircraft(401,280,305,1.1)+label(211,262,"6 NM southeast",gold,21)+
+      label(211,291,"2,500 ft MSL",gold,18));
+  }
+  return art("8 NM southwest","North up. At 2,500 feet. Traffic is on right downwind. Planning to overfly midfield for Runway "+rwy+".",
+    compass+'<g transform="translate(341 146) rotate(210) scale(.50) translate(-270 -190)">'+field(rwy,190)+'</g>'+
+    draw("M268 26L453 133",quiet,2.5,"7 8")+aircraft(356,77,120,.65,paper,false)+
+    label(156,58,"Downwind traffic",paper,18)+draw("M248 54L323 71",quiet,1.7)+
+    track("M119 282L340 146",blue,true)+arrow(219,220,58,blue)+dot(341,146)+
+    label(142,141,"Overfly midfield",blue,19)+draw("M238 136L332 146",blue,1.6)+
+    label(377,220,"RWY "+rwy,paper,18)+aircraft(119,282,58,1.05)+
+    label(338,279,"8 NM southwest",gold,21)+label(338,307,"2,500 ft MSL",gold,18));
 }

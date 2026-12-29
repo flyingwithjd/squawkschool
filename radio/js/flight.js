@@ -1,24 +1,24 @@
-import {assignControllers} from "./controller-voices.js?v=81b973d36b";
-import {liveFlight} from "./live-flight.js?v=81b973d36b";
-import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=81b973d36b";
-import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=81b973d36b";
-import {controllerDelivery} from "../data/controller-calls.js?v=81b973d36b";
-import {progressiveTaxi} from "../data/progressive-taxi.js?v=81b973d36b";
-import {flightVariation} from "../data/practice-topics.js?v=81b973d36b";
-import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=81b973d36b";
-import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=81b973d36b";
-import {clarifications,isShortAnswer,repeatParts} from "./clarifications.js?v=81b973d36b";
-import {runwayPlan} from "../data/runways.js?v=81b973d36b";
-import {readingDifference} from "./voice.js?v=81b973d36b";
-import {createMapScene} from "./map-scene.js?v=81b973d36b";
-import {esc} from "../../js/core/util.js?v=81b973d36b";
-import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=81b973d36b";
-import {journey, secondLeg, pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=81b973d36b";
-import {towerAtis} from "../data/regional.js?v=81b973d36b";
-import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=81b973d36b";
-import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=81b973d36b";
-import {createAirportDiagram} from "./diagram.js?v=81b973d36b";
-import {termify} from "./terms.js?v=81b973d36b";
+import {assignControllers} from "./controller-voices.js?v=0e7b6f4963";
+import {liveFlight} from "./live-flight.js?v=0e7b6f4963";
+import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=0e7b6f4963";
+import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=0e7b6f4963";
+import {controllerDelivery} from "../data/controller-calls.js?v=0e7b6f4963";
+import {progressiveTaxi} from "../data/progressive-taxi.js?v=0e7b6f4963";
+import {flightVariation} from "../data/practice-topics.js?v=0e7b6f4963";
+import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=0e7b6f4963";
+import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=0e7b6f4963";
+import {clarifications,isShortAnswer,repeatParts} from "./clarifications.js?v=0e7b6f4963";
+import {runwayPlan} from "../data/runways.js?v=0e7b6f4963";
+import {readingDifference} from "./voice.js?v=0e7b6f4963";
+import {createMapScene} from "./map-scene.js?v=0e7b6f4963";
+import {esc} from "../../js/core/util.js?v=0e7b6f4963";
+import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=0e7b6f4963";
+import {journey, secondLeg, pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=0e7b6f4963";
+import {towerAtis} from "../data/regional.js?v=0e7b6f4963";
+import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=0e7b6f4963";
+import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=0e7b6f4963";
+import {createAirportDiagram} from "./diagram.js?v=0e7b6f4963";
+import {termify} from "./terms.js?v=0e7b6f4963";
 
 // Same review threshold as in the P6/P7 comparison. Confidence decides whether to
 // verify the transcript, never how many points a transmission earns.
@@ -202,7 +202,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       <!-- Layer 1: Slim Floating Top Bar -->
       <div class="fs-top">
         <div class="fs-pillrow">
-          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg?v=81b973d36b" alt="Squawk School home" width="40" height="14"></a>
+          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg?v=0e7b6f4963" alt="Squawk School home" width="40" height="14"></a>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-exit" title="Back to Radio" aria-label="Back to Radio">← <span>Radio</span></button>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-reset" title="Restart lesson" aria-label="Restart lesson">↺ <span>Restart</span></button>
         </div>

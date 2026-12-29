@@ -447,6 +447,11 @@
 .sc-caution{color:#ffac92}
 .sc-speaker{margin-bottom:11px;gap:8px}
 .sc-speaker h3{color:#c2d0df;font:600 13px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.sc-on-air .sc-speaker h3{color:var(--sc-blue)}
+#sc-answer.sc-on-air .sc-speaker h3{color:var(--sc-amber)}
+.sc-on-air p{position:relative}
+.sc-on-air p::before{content:"";position:absolute;left:-10px;top:3px;bottom:3px;border-left:2px solid var(--sc-blue);border-radius:1px}
+#sc-answer.sc-on-air p::before{border-color:var(--sc-amber)}
 .sc-school button.sc-listen{font-size:14px;min-height:39px;border:1px solid #475d74;border-radius:22px;gap:6px;color:#ddefff;background:#16283a;padding:6px 12px;flex:none;white-space:nowrap}
 .sc-school button#sc-example{background:linear-gradient(155deg,#ffc974,#ffaf45);color:#251907;border-color:#ffc270}
 .sc-school button#sc-example:hover{background:#ffd389;color:#241704}

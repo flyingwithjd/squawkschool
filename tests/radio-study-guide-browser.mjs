@@ -82,7 +82,10 @@ try{
   assert.doesNotMatch(await art(),/Mike/);
   await page.click("#sc-exchange");
   await page.waitForFunction(()=>document.getElementById("sc-exchange").getAttribute("aria-pressed")==="true");
+  await wait(".sc-received.sc-on-air");
+  await wait("#sc-answer.sc-on-air");
   await page.click("#sc-next");
+  assert.equal(await $(".sc-on-air").count(),0);
   assert.doesNotMatch(await $(".sc-received p").innerText(),/static/);
   assert.match(await pilot(),/Bravo, Mike/i);
   await choose("combined");
