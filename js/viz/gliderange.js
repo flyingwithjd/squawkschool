@@ -1,9 +1,9 @@
 // Constant sink, horizontal airspeed and wind over flat ground. The
 // arithmetic illustrates drift and range. This isn't a POH glide chart.
-import { h, s } from "../core/util.js?v=dacae2cad9";
-import { frame, chips, slider } from "./base.js?v=dacae2cad9";
+import { h, s } from "../core/util.js?v=f818a7bc6f";
+import { frame, chips, slider } from "./base.js?v=f818a7bc6f";
 
-import {ridges,hangar,pine} from "./drafting.js?v=dacae2cad9";
+import {ridges,hangar,pine} from "./drafting.js?v=f818a7bc6f";
 const plane=new URL("../../assets/skyhawk-small.webp",import.meta.url).href;
 const sink=600, horizontal=72, field=6;
 export function footprint(height,wind) {

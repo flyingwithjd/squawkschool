@@ -1,9 +1,9 @@
 // Airport signs (AIM 2-3-7 to 2-3-13; AC 150/5340-18H). Learn: tap a sign for what it means and what you do.
 // Drill: a random sign, pick its meaning. Real sign colors are used here because the color IS the message.
-import { frame, chips } from "./base.js?v=dacae2cad9";
-import { revealInPlace } from "./reveal-in-place.js?v=dacae2cad9";
-import { h, s, shuffle } from "../core/util.js?v=dacae2cad9";
-import { plates, signScene } from "./sign-view.js?v=dacae2cad9";
+import { frame, chips } from "./base.js?v=f818a7bc6f";
+import { revealInPlace } from "./reveal-in-place.js?v=f818a7bc6f";
+import { h, s, shuffle } from "../core/util.js?v=f818a7bc6f";
+import { plates, signScene } from "./sign-view.js?v=f818a7bc6f";
 export const SIGNS = [
   { id: "hold", kind: "Mandatory · runway holding position", mean: "Hold point for Runway 15-33. The threshold for 15 is to the left, 33 to the right.", act: "With a tower operating, hold short until ATC clears you to cross or enter. Without a tower, check the runway and both approaches before entering.", src: "AIM 2-3-8" },
   { id: "toff", kind: "Mandatory · holding position at the runway's beginning", mean: "Holding position at the beginning of Runway 22.", act: "Hold short until cleared onto the runway by the tower. At a nontowered airport, check the runway and approaches and announce your intentions on CTAF.", src: "AIM 2-3-8" },

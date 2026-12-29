@@ -1,13 +1,13 @@
 // Short, independent experiments for the three concepts in GL3 that are
 // easiest to get wrong from prose alone. Values are teaching examples.
 // PHAK 4–5 and NASA Glenn, Forces in a Climb / Wing Geometry / Bernoulli.
-import { h, s } from "../core/util.js?v=dacae2cad9";
-import { frame, chips, slider, sceneClock } from "./base.js?v=dacae2cad9";
-import { box,path as shape,group,many,dot,line as mark } from "./plot.js?v=dacae2cad9";
-import { metal,steel,shadow,flip,halo,edge } from "./drafting.js?v=dacae2cad9";
+import { h, s } from "../core/util.js?v=f818a7bc6f";
+import { frame, chips, slider, sceneClock } from "./base.js?v=f818a7bc6f";
+import { box,path as shape,group,many,dot,line as mark } from "./plot.js?v=f818a7bc6f";
+import { metal,steel,shadow,flip,halo,edge } from "./drafting.js?v=f818a7bc6f";
 const sideSmall=new URL("../../assets/skyhawk-small.webp",import.meta.url).href;
 const sideLarge=new URL("../../assets/skyhawk-side.webp",import.meta.url).href;
-import { selectedInk as gold, previewInk as ink } from "./wire-palette.js?v=dacae2cad9";
+import { selectedInk as gold, previewInk as ink } from "./wire-palette.js?v=f818a7bc6f";
 
 // Resolve weight parallel and perpendicular to a straight, constant-speed,
 // wings-level flight path, with thrust aligned with the path.

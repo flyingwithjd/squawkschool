@@ -1,11 +1,11 @@
 // Readiness needs the lesson's question IDs, never the exam or its answer text.
-import { LESSONS } from "../../data/catalog.js?v=dacae2cad9";
-import { STAGES } from "../../data/course.js?v=dacae2cad9";
-import { pagesOf, wrapPool } from "../core/flow.js?v=dacae2cad9";
-import { stats } from "../core/progress.js?v=dacae2cad9";
-import { S, save } from "../core/store.js?v=dacae2cad9";
-import { esc, h, pct } from "../core/util.js?v=dacae2cad9";
-import { page } from "./layout.js?v=dacae2cad9";
+import { LESSONS } from "../../data/catalog.js?v=f818a7bc6f";
+import { STAGES } from "../../data/course.js?v=f818a7bc6f";
+import { pagesOf, wrapPool } from "../core/flow.js?v=f818a7bc6f";
+import { stats } from "../core/progress.js?v=f818a7bc6f";
+import { S, save } from "../core/store.js?v=f818a7bc6f";
+import { esc, h, pct } from "../core/util.js?v=f818a7bc6f";
+import { page } from "./layout.js?v=f818a7bc6f";
 
 let checklist;
 export async function prepareCoverage() {

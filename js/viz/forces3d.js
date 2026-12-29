@@ -1,4 +1,4 @@
-import { partButtons } from "./part-preview.js?v=dacae2cad9";
+import { partButtons } from "./part-preview.js?v=f818a7bc6f";
 // The four forces in 3D on the 172 (GL1 "aero", GL3) as a scripted, step-by-step animation (PHAK Ch 5).
 // Each first/then combination plays 3-4 captioned phases from steady cruise, with every arrow, the airspeed and the
 // attitude easing smoothly between phases, then holds the end state (static scene, no frames while idle).
@@ -13,11 +13,11 @@ import { partButtons } from "./part-preview.js?v=dacae2cad9";
 // Thrust acts along the propeller shaft (turns with the airplane); lift is perpendicular and drag parallel to the flight
 // path; weight is always straight down. Pair the projected arrows with
 // cruise reference ticks in the meters. Each force has its own scale.
-import { frame, chips } from "./base.js?v=dacae2cad9";
-import { h, s as svg, reduced } from "../core/util.js?v=dacae2cad9";
-import { planeStage } from "./planestage.js?v=dacae2cad9";
-import { tags3d } from "./tags3d.js?v=dacae2cad9";
-import { INFO } from "./forces.js?v=dacae2cad9";
+import { frame, chips } from "./base.js?v=f818a7bc6f";
+import { h, s as svg, reduced } from "../core/util.js?v=f818a7bc6f";
+import { planeStage } from "./planestage.js?v=f818a7bc6f";
+import { tags3d } from "./tags3d.js?v=f818a7bc6f";
+import { INFO } from "./forces.js?v=f818a7bc6f";
 const D2R = Math.PI / 180, V0 = 105, LENGTH = 5.6;
 // Force origin in airplane coordinates (feet), label offset in screen pixels.
 // The drag vector clears the upper edge of the tailcone.

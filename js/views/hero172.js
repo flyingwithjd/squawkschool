@@ -1,6 +1,6 @@
 // Same six lesson models in both previews. The fixed camera only needs
 // the packed exterior, outline normals and stroke timing from build-fleet.mjs.
-import {centers} from "../viz/airframe-centers.js?v=dacae2cad9";
+import {centers} from "../viz/airframe-centers.js?v=f818a7bc6f";
 
 // One revolution per circuit keeps the same viewing angles every time.
 // The DA42 crosses nose-on during pass two, then the Vision Jet turns

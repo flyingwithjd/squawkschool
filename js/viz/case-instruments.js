@@ -1,8 +1,8 @@
 // Freeze the indications a pilot must compare. The decision and its
 // accessible text live in the same SCEN step as the diagram.
-import { tachAngle, airspeedAngle, verticalSpeedAngle } from "./dial-scales.js?v=dacae2cad9";
-import { path,line,box,dot,group,label,many,dim,gold,blue,ink,red,green,bg } from "./plot.js?v=dacae2cad9";
-import { overhead, bearing,steel,edge,metal,shadow,tailView } from "./drafting.js?v=dacae2cad9";
+import { tachAngle, airspeedAngle, verticalSpeedAngle } from "./dial-scales.js?v=f818a7bc6f";
+import { path,line,box,dot,group,label,many,dim,gold,blue,ink,red,green,bg } from "./plot.js?v=f818a7bc6f";
+import { overhead, bearing,steel,edge,metal,shadow,tailView } from "./drafting.js?v=f818a7bc6f";
 
 const bezel=box(-72,-72,144,144,"#172435",edge,18)+
   [-60,60].map(x=>[-60,60].map(y=>dot(x,y,4.6,bg,steel)+line(x-2,y+1,x+2,y-1,steel)).join("")).join("")+

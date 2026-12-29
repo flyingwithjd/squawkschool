@@ -1,11 +1,11 @@
 // C172S NAV III, 172SIMAUS-03 §§2, 4 and 5. Separate the handbook's
 // discrete weight/VA pairs from the illustrative lift/weight experiment.
 // The final-approach check compares conditions. It never predicts distance.
-import {frame,row,chips,slider} from "./base.js?v=dacae2cad9";
-import {wingSection} from "./wing-section.js?v=dacae2cad9";
-import {s} from "../core/util.js?v=dacae2cad9";
-import {ink,dim,blue,gold,green,red,bg,muted,grid,group,line,path,label,box,many,arrow,dot,num} from "./plot.js?v=dacae2cad9";
-import {edge,steel,metal,halo,tailView,ridges,pine,hangar,aircraft} from "./drafting.js?v=dacae2cad9";
+import {frame,row,chips,slider} from "./base.js?v=f818a7bc6f";
+import {wingSection} from "./wing-section.js?v=f818a7bc6f";
+import {s} from "../core/util.js?v=f818a7bc6f";
+import {ink,dim,blue,gold,green,red,bg,muted,grid,group,line,path,label,box,many,arrow,dot,num} from "./plot.js?v=f818a7bc6f";
+import {edge,steel,metal,halo,tailView,ridges,pine,hangar,aircraft} from "./drafting.js?v=f818a7bc6f";
 
 const loads=[[2550,105],[2200,98],[1900,90]];
 const finals=[

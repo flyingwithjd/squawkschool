@@ -1,11 +1,11 @@
 // A local evening and morning in the contiguous US. The ramp is illustrative.
 // The three rules are evaluated independently. Use actual published local
 // times, never the brightness of the drawing, to determine a boundary.
-import {chips,slider} from "./base.js?v=dacae2cad9";
-import {weatherWindow} from "./weather-window.js?v=dacae2cad9";
-import {box,line,many,label,dot,group,dim,ink,gold,green,blue} from "./plot.js?v=dacae2cad9";
-import {edge,shadow,metal,halo,ridges,pine,hangar} from "./drafting.js?v=dacae2cad9";
-import {trafficProfile,lamps,profileProject} from "./traffic-profile.js?v=dacae2cad9";
+import {chips,slider} from "./base.js?v=f818a7bc6f";
+import {weatherWindow} from "./weather-window.js?v=f818a7bc6f";
+import {box,line,many,label,dot,group,dim,ink,gold,green,blue} from "./plot.js?v=f818a7bc6f";
+import {edge,shadow,metal,halo,ridges,pine,hangar} from "./drafting.js?v=f818a7bc6f";
+import {trafficProfile,lamps,profileProject} from "./traffic-profile.js?v=f818a7bc6f";
 
 const clock=t=>[Math.floor(t/60),t%60].map(n=>String(n).padStart(2,"0")).join(":");
 const range=period=>period==="am"?270:1110;

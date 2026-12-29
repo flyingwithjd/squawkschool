@@ -1,10 +1,10 @@
 // Field recognition, based on FAA-H-8083-28B Appendix A. Keep the
 // same horizon for comparison. These are sketches, not height scales.
-import {valleyStrip} from "./weather-art.js?v=dacae2cad9";
-import {chips} from "./base.js?v=dacae2cad9";
-import {weatherWindow} from "./weather-window.js?v=dacae2cad9";
-import {path,line,label,group,box,dot,many,gold} from "./plot.js?v=dacae2cad9";
-import {pine,hangar,ridges,halo,edge,shadow,metal,steel} from "./drafting.js?v=dacae2cad9";
+import {valleyStrip} from "./weather-art.js?v=f818a7bc6f";
+import {chips} from "./base.js?v=f818a7bc6f";
+import {weatherWindow} from "./weather-window.js?v=f818a7bc6f";
+import {path,line,label,group,box,dot,many,gold} from "./plot.js?v=f818a7bc6f";
+import {pine,hangar,ridges,halo,edge,shadow,metal,steel} from "./drafting.js?v=f818a7bc6f";
 
 // Look across the field toward a pass. An unchanging beacon, runway
 // and ridge make it possible to notice disappearing visual references.

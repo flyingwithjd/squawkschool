@@ -1,7 +1,7 @@
 // Common ground and airborne clearance drills. The scene is responsible
 // for geography. Both drills preserve a student's place within this page.
-import {revealInPlace} from "./reveal-in-place.js?v=dacae2cad9";
-import {h,shuffle} from "../core/util.js?v=dacae2cad9";
+import {revealInPlace} from "./reveal-in-place.js?v=f818a7bc6f";
+import {h,shuffle} from "../core/util.js?v=f818a7bc6f";
 
 export function practiceCalls(F,{calls,state,playback,station,draw,missed}){
   const number=h("span",{class:"label"});

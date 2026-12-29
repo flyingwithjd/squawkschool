@@ -1,9 +1,9 @@
 // AFH 18, Fig. 18-2 uses a rounded 9.4 ft at 50 mph. Keep that reference
 // throughout so the comparison uses the same rounding as the handbook.
-import {slider} from "./base.js?v=dacae2cad9";
-import {weatherWindow} from "./weather-window.js?v=dacae2cad9";
-import {box,dot,group,label,line,many,path,dim,ink,gold,blue,bg} from "./plot.js?v=dacae2cad9";
-import {aircraft,edge,steel,ridges,pine,hangar,shadow} from "./drafting.js?v=dacae2cad9";
+import {slider} from "./base.js?v=f818a7bc6f";
+import {weatherWindow} from "./weather-window.js?v=f818a7bc6f";
+import {box,dot,group,label,line,many,path,dim,ink,gold,blue,bg} from "./plot.js?v=f818a7bc6f";
+import {aircraft,edge,steel,ridges,pine,hangar,shadow} from "./drafting.js?v=f818a7bc6f";
 
 export function stopExample(v){
   const energy=(v/50)**2;

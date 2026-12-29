@@ -1,8 +1,8 @@
-import { validCircuit, decisionCount } from "../core/circuit.js?v=dacae2cad9";
-import { drawing, horizon, rose } from "./illustrations.js?v=dacae2cad9";
-import { esc, today } from "../core/util.js?v=dacae2cad9";
-import { S } from "../core/store.js?v=dacae2cad9";
-import { page, foot } from "./layout.js?v=dacae2cad9";
+import { validCircuit, decisionCount } from "../core/circuit.js?v=f818a7bc6f";
+import { drawing, horizon, rose } from "./illustrations.js?v=f818a7bc6f";
+import { esc, today } from "../core/util.js?v=f818a7bc6f";
+import { S } from "../core/store.js?v=f818a7bc6f";
+import { page, foot } from "./layout.js?v=f818a7bc6f";
 
 // A first visit needs the real home actions, not the question bank.
 export function welcome(host) {
@@ -30,11 +30,11 @@ export function finishHome(p) {
   display.insertAdjacentHTML("afterend",'<a class="session-link" href="/session"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>'+
     (active ? "Today’s study session" : "Plan a 30-minute study session")+' <span aria-hidden="true">→</span></a>');
   const slot=display.querySelector(".hero172-opening");
-  import("./hero172.js?v=dacae2cad9").then(m=>{if(slot.isConnected)return m.mountHero172(slot)})
+  import("./hero172.js?v=f818a7bc6f").then(m=>{if(slot.isConnected)return m.mountHero172(slot)})
     .catch(() => { if (slot.isConnected) slot.style.background = 'url("/assets/skyhawk-home.webp") center / contain no-repeat'; });
   // A Flight Lab visit can precede the student's first textbook page.
   // Keep the first-visit path free of study data.
-  if (S().skillChecks || S().fieldTrips) import("../core/lab-reviews.js?v=dacae2cad9").then(({labReviews})=>{
+  if (S().skillChecks || S().fieldTrips) import("../core/lab-reviews.js?v=f818a7bc6f").then(({labReviews})=>{
     if (!display.isConnected) return;
     const {checks,trips,active,gaps}=labReviews();
     const n=checks.length, m=trips.length;

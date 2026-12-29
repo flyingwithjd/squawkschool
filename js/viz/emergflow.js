@@ -1,9 +1,9 @@
 // Emergency flows: pick a scenario, choose the first action, then step through the rest. Content mirrors the lesson text (AFH 11/18, C172S POH 3).
-import { revealInPlace } from "./reveal-in-place.js?v=dacae2cad9";
-import { htmlScene } from "./kit.js?v=dacae2cad9";
-import { chips } from "./base.js?v=dacae2cad9";
-import { h, s, shuffle } from "../core/util.js?v=dacae2cad9";
-import { clue } from "./emergency-clues.js?v=dacae2cad9";
+import { revealInPlace } from "./reveal-in-place.js?v=f818a7bc6f";
+import { htmlScene } from "./kit.js?v=f818a7bc6f";
+import { chips } from "./base.js?v=f818a7bc6f";
+import { h, s, shuffle } from "../core/util.js?v=f818a7bc6f";
+import { clue } from "./emergency-clues.js?v=f818a7bc6f";
 // scenario: [chip label, cue, first-step options (first is right), why, [steps...], source]
 const SETS = {
   fire: [

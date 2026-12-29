@@ -1,13 +1,13 @@
 // Two independent experiments. The vertical section assumes a dry standard
 // atmosphere. The chart measures horizontal spacing along one transect.
 // FAA PHAK ch. 12, fig. 12-19. https://www.weather.gov/bou/pressure_definitions
-import {chips,slider} from "./base.js?v=dacae2cad9";
-import {weatherWindow} from "./weather-window.js?v=dacae2cad9";
-import {relativePressure} from "./isa.js?v=dacae2cad9";
-import {blue,box,dim,dot,gold,group,ink,label,line,many,path,poly} from "./plot.js?v=dacae2cad9";
-import {edge,halo,hangar,metal,pine,ridges,shadow,steel} from "./drafting.js?v=dacae2cad9";
-import {hills,river,road,town} from "./map-ink.js?v=dacae2cad9";
-import {sea} from "./weather-art.js?v=dacae2cad9";
+import {chips,slider} from "./base.js?v=f818a7bc6f";
+import {weatherWindow} from "./weather-window.js?v=f818a7bc6f";
+import {relativePressure} from "./isa.js?v=f818a7bc6f";
+import {blue,box,dim,dot,gold,group,ink,label,line,many,path,poly} from "./plot.js?v=f818a7bc6f";
+import {edge,halo,hangar,metal,pine,ridges,shadow,steel} from "./drafting.js?v=f818a7bc6f";
+import {hills,river,road,town} from "./map-ink.js?v=f818a7bc6f";
+import {sea} from "./weather-art.js?v=f818a7bc6f";
 
 const ft=n=>n.toLocaleString("en-US")+" ft";
 export const stationHpa=feet=>1013.25*relativePressure(feet);

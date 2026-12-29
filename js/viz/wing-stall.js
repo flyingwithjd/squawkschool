@@ -1,10 +1,10 @@
 // PHAK 5 and AFH 5. Compare the same wing section at two stations.
 // Isolate geometric twist. No speed threshold or type-specific stall model.
-import {frame, chips, slider} from "./base.js?v=dacae2cad9";
-import {h,s} from "../core/util.js?v=dacae2cad9";
-import {airframe} from "./flightprinciples.js?v=dacae2cad9";
-import {arrow,box,dot,group,label,line,many,path,rad,blue,dim,gold,ink,red} from "./plot.js?v=dacae2cad9";
-import {steel,metal,edge,shadow,flip} from "./drafting.js?v=dacae2cad9";
+import {frame, chips, slider} from "./base.js?v=f818a7bc6f";
+import {h,s} from "../core/util.js?v=f818a7bc6f";
+import {airframe} from "./flightprinciples.js?v=f818a7bc6f";
+import {arrow,box,dot,group,label,line,many,path,rad,blue,dim,gold,ink,red} from "./plot.js?v=f818a7bc6f";
+import {steel,metal,edge,shadow,flip} from "./drafting.js?v=f818a7bc6f";
 
 const critical=16;
 const state=angle=>angle>critical?"Separated":angle===critical?"At peak":"Attached";

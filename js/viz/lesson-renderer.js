@@ -2,7 +2,7 @@
 // Keep the same scene, camera, controls and hit tests if the device has no
 // WebGL context. The CPU drawing code is downloaded only on those devices.
 import { Color, Vector4, WebGLRenderer } from "three";
-import { h, loadPart } from "../core/util.js?v=dacae2cad9";
+import { h, loadPart } from "../core/util.js?v=f818a7bc6f";
 
 const loadSoftware = () => loadPart(import.meta.url,"./line-plot.js");
 

@@ -1,7 +1,7 @@
-import { questionsFor } from "../../data/related/index.js?v=dacae2cad9";
-import { h, loadPart } from "../core/util.js?v=dacae2cad9";
-import { openStudyDialog } from "./studyhelp.js?v=dacae2cad9";
-import { icon } from "./study-tools.js?v=dacae2cad9";
+import { questionsFor } from "../../data/related/index.js?v=f818a7bc6f";
+import { h, loadPart } from "../core/util.js?v=f818a7bc6f";
+import { openStudyDialog } from "./studyhelp.js?v=f818a7bc6f";
+import { icon } from "./study-tools.js?v=f818a7bc6f";
 
 // Keep the student's own drawing mounted. The second drawing uses teaching
 // mode so moving a control cannot overwrite a draft or earn credit.

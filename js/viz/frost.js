@@ -1,10 +1,10 @@
 // Same wing on the ramp, then an enlarged view of what the inspected
 // surface could do to the flow in flight. No ice thickness or lift penalty
 // is implied. AIM 7-6-15, AC 91-74B (Ground Deicing), C172S POH 4.
-import {frame,chips} from "./base.js?v=dacae2cad9";
-import {s} from "../core/util.js?v=dacae2cad9";
-import {path,box,arrow,label,line,dot,many,gold,blue,red,ink,dim} from "./plot.js?v=dacae2cad9";
-import {steel,metal,edge,shadow,ice,halo,ridges,hangar,mast,pine} from "./drafting.js?v=dacae2cad9";
+import {frame,chips} from "./base.js?v=f818a7bc6f";
+import {s} from "../core/util.js?v=f818a7bc6f";
+import {path,box,arrow,label,line,dot,many,gold,blue,red,ink,dim} from "./plot.js?v=f818a7bc6f";
+import {steel,metal,edge,shadow,ice,halo,ridges,hangar,mast,pine} from "./drafting.js?v=f818a7bc6f";
 
 const ramp=box(0,0,360,179,"#122338","none",0)+
   many(9,i=>box(0,6+i*4,360,54-i*4,"#7195a90c","none",0))+

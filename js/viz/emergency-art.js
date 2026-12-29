@@ -1,13 +1,13 @@
 // The panel is a crop of Flight Lab's Canvas texture. Other steps use
 // the same aircraft and cabin details as the interactive checklist.
-import {h,s} from "../core/util.js?v=dacae2cad9";
-import {ACC} from "./base.js?v=dacae2cad9";
-import {path,box,line,dot,label,group,many,ink,dim,gold,bg,arrow} from "./plot.js?v=dacae2cad9";
-import {aircraft,overhead,tailView,hangar,pine,ridges,shadow,metal,edge,steel} from "./drafting.js?v=dacae2cad9";
-import {fuelSelector,fuelShutoff,ventilation,restraints,seatBack,toeBrakes,cabinAccess,extinguisher} from "./cockpit-details.js?v=dacae2cad9";
-import {fields} from "./flight-window.js?v=dacae2cad9";
-import {paintPanel} from "./flightdeck.js?v=dacae2cad9";
-import {finishPanel,panelTargets,panelState} from "./flow-panel.js?v=dacae2cad9";
+import {h,s} from "../core/util.js?v=f818a7bc6f";
+import {ACC} from "./base.js?v=f818a7bc6f";
+import {path,box,line,dot,label,group,many,ink,dim,gold,bg,arrow} from "./plot.js?v=f818a7bc6f";
+import {aircraft,overhead,tailView,hangar,pine,ridges,shadow,metal,edge,steel} from "./drafting.js?v=f818a7bc6f";
+import {fuelSelector,fuelShutoff,ventilation,restraints,seatBack,toeBrakes,cabinAccess,extinguisher} from "./cockpit-details.js?v=f818a7bc6f";
+import {fields} from "./flight-window.js?v=f818a7bc6f";
+import {paintPanel} from "./flightdeck.js?v=f818a7bc6f";
+import {finishPanel,panelTargets,panelState} from "./flow-panel.js?v=f818a7bc6f";
 
 const stateFor={
   idle:{throttle:0,opening:0},cut:{mixture:0},rich:{mixture:100},

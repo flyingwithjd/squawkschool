@@ -1,12 +1,12 @@
 // Flat night diagrams. All dimensions below are CSS pixels, including labels.
 // The approach is compressed in depth and
 // the lamps are enlarged for identification, not for judging flight distance.
-import { beaconSite } from "./beacon-sites.js?v=dacae2cad9";
-import { approachPaint, end as lengthFt } from "./approach-paint.js?v=dacae2cad9";
-import { hangar, pine } from "./drafting.js?v=dacae2cad9";
-import { poly } from "./plot.js?v=dacae2cad9";
-import { s } from "../core/util.js?v=dacae2cad9";
-import { T, L, R, C, P, INK, DIM, GRAY } from "./kit.js?v=dacae2cad9";
+import { beaconSite } from "./beacon-sites.js?v=f818a7bc6f";
+import { approachPaint, end as lengthFt } from "./approach-paint.js?v=f818a7bc6f";
+import { hangar, pine } from "./drafting.js?v=f818a7bc6f";
+import { poly } from "./plot.js?v=f818a7bc6f";
+import { s } from "../core/util.js?v=f818a7bc6f";
+import { T, L, R, C, P, INK, DIM, GRAY } from "./kit.js?v=f818a7bc6f";
 
 export const colors = {
   white:"#fff8df", green:"#67f2aa", red:"#ff5d5b", yellow:"#ffd357", blue:"#6daaff"

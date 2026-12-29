@@ -1,8 +1,8 @@
-import {packageArt,boat,diver} from "./health-art.js?v=dacae2cad9";
-import {profile} from "./pilot-profile.js?v=dacae2cad9";
-import {box,path,group,line,dot,label,many,ink,dim,blue,gold,red} from "./plot.js?v=dacae2cad9";
-import {halo,shadow,steel,metal,edge,ridges,aircraft} from "./drafting.js?v=dacae2cad9";
-import {sea} from "./weather-art.js?v=dacae2cad9";
+import {packageArt,boat,diver} from "./health-art.js?v=f818a7bc6f";
+import {profile} from "./pilot-profile.js?v=f818a7bc6f";
+import {box,path,group,line,dot,label,many,ink,dim,blue,gold,red} from "./plot.js?v=f818a7bc6f";
+import {halo,shadow,steel,metal,edge,ridges,aircraft} from "./drafting.js?v=f818a7bc6f";
+import {sea} from "./weather-art.js?v=f818a7bc6f";
 
 const note=(x,y,name,value)=>label(x,y,name,dim,"start",14)+label(x,y+22,value,gold,"start",17);
 

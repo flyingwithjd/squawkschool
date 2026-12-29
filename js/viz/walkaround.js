@@ -2,13 +2,13 @@
 // Tap a station: the camera glides there and lights only that area. Each station has a few findings; for each, decide
 // whether to stop for help or keep checking, then see why (AFH Ch 2). A ring on the model marks where the finding is. The view also follows the side of each part you need to see.
 // Sources: FAA-H-8083-3C AFH Ch 2 (preflight assessment); C172S POH Sec 4 (oil 5 qt minimum, 8 qt capacity).
-import { frame, chips } from "./base.js?v=dacae2cad9";
-import { planeStage } from "./planestage.js?v=dacae2cad9";
-import { rich as linkedTerms, plainTerms } from "../core/rich.js?v=dacae2cad9";
-import { h, reduced } from "../core/util.js?v=dacae2cad9";
-import { closeUp } from "./inspection-art.js?v=dacae2cad9";
-import { wheelInspection, XM, WZ } from "./main-wheel.js?v=dacae2cad9";
-import { tirePosition } from "./wheel-detail.js?v=dacae2cad9";
+import { frame, chips } from "./base.js?v=f818a7bc6f";
+import { planeStage } from "./planestage.js?v=f818a7bc6f";
+import { rich as linkedTerms, plainTerms } from "../core/rich.js?v=f818a7bc6f";
+import { h, reduced } from "../core/util.js?v=f818a7bc6f";
+import { closeUp } from "./inspection-art.js?v=f818a7bc6f";
+import { wheelInspection, XM, WZ } from "./main-wheel.js?v=f818a7bc6f";
+import { tirePosition } from "./wheel-detail.js?v=f818a7bc6f";
 const A = "AFH 2";
 export const STATIONS = [
   { k: "cabin", t: "Cabin", view: {tg:[.7,4.25,-.65], az:-67, el:7, d:18}, hl: ["fuselage"], check: "Papers aboard, [[control lock]] removed, seat rails and locks, restraints, windows and instruments. Follow the checklist for switches and fuel selection. This 172S preflight calls for BOTH.",

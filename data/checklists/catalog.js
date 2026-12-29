@@ -67,7 +67,7 @@ export const edition = {
   g: { name:"G1000", manual:"172SPHBUS-04", url:"https://www.mfu-pilotenclub.at/wp-content/uploads/2026/01/dcl-poh.pdf" }
 };
 export const afh = "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook";
-export { gumpsRef } from "../source-links.js?v=dacae2cad9";
+export { gumpsRef } from "../source-links.js?v=f818a7bc6f";
 
 // A separate checklist for each mutually exclusive scenario. The first
 // entry is the default. A later branch must never inherit checked lines.

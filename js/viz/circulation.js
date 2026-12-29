@@ -1,9 +1,9 @@
 // Idealized pressure systems, north up. AWH 10.3 and PHAK 12.
 // Only the arrow transforms change between frames. Respect offscreen and reduced motion.
-import { chips,sceneClock } from "./base.js?v=dacae2cad9";
-import { weatherWindow } from "./weather-window.js?v=dacae2cad9";
-import { overhead } from "./drafting.js?v=dacae2cad9";
-import { path,line,dot,box,group,poly,many,label,arrow,ink,dim,gold,blue,red } from "./plot.js?v=dacae2cad9";
+import { chips,sceneClock } from "./base.js?v=f818a7bc6f";
+import { weatherWindow } from "./weather-window.js?v=f818a7bc6f";
+import { overhead } from "./drafting.js?v=f818a7bc6f";
+import { path,line,dot,box,group,poly,many,label,arrow,ink,dim,gold,blue,red } from "./plot.js?v=f818a7bc6f";
 
 const ring=[33,54,75];
 export function windPoint(lane,u,surface,high){

@@ -1,8 +1,8 @@
 // AFH 2-16. The earlier checklist scan is followed by a fresh look, a
 // call out the side window and time for a response just before cranking.
-import {h,s} from "../core/util.js?v=dacae2cad9";
-import {path,group,box,line,dot,many,label,ink,gold,green,blue} from "./plot.js?v=dacae2cad9";
-import {metal,steel,edge,shadow,ice,hangar,flip,ridges} from "./drafting.js?v=dacae2cad9";
+import {h,s} from "../core/util.js?v=f818a7bc6f";
+import {path,group,box,line,dot,many,label,ink,gold,green,blue} from "./plot.js?v=f818a7bc6f";
+import {metal,steel,edge,shadow,ice,hangar,flip,ridges} from "./drafting.js?v=f818a7bc6f";
 
 const plan=new URL("../../assets/skyhawk-plan.webp",import.meta.url).href;
 

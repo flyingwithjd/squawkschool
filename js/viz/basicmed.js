@@ -1,9 +1,9 @@
 // Isolate the aircraft limits. Count approved occupants independently of
 // who actually rides along. The seats are a diagram of each authorization.
-import {chips,slider} from "./base.js?v=dacae2cad9";
-import {weatherWindow} from "./weather-window.js?v=dacae2cad9";
-import {box,line,dot,group,path,label,num,grid,many,ink,dim,blue,gold,red} from "./plot.js?v=dacae2cad9";
-import {edge,metal,steel,shadow} from "./drafting.js?v=dacae2cad9";
+import {chips,slider} from "./base.js?v=f818a7bc6f";
+import {weatherWindow} from "./weather-window.js?v=f818a7bc6f";
+import {box,line,dot,group,path,label,num,grid,many,ink,dim,blue,gold,red} from "./plot.js?v=f818a7bc6f";
+import {edge,metal,steel,shadow} from "./drafting.js?v=f818a7bc6f";
 
 function chair(i,people,seats){
   if(i>=seats)return "";

@@ -1,13 +1,13 @@
 // AIM 4-3-6 and 2-3-3. Track a physical strip as the direction reverses.
 // Keep the compass fixed to magnetic north, including after a change of end.
-import {answerEntry} from "../core/answer-entry.js?v=dacae2cad9";
-import {runwayPair,runwayFields} from "../core/runway-math.js?v=dacae2cad9";
-import {frame,chips,slider} from "./base.js?v=dacae2cad9";
-import {s,h} from "../core/util.js?v=dacae2cad9";
-import {responsive} from "./phone.js?v=dacae2cad9";
-import {many,group,label,line,box,dot,grid,arrow,ink,blue,gold,dim} from "./plot.js?v=dacae2cad9";
-import {edge,steel,ice,shadow,halo} from "./drafting.js?v=dacae2cad9";
-import {paintNumber} from "./number-paint.js?v=dacae2cad9";
+import {answerEntry} from "../core/answer-entry.js?v=f818a7bc6f";
+import {runwayPair,runwayFields} from "../core/runway-math.js?v=f818a7bc6f";
+import {frame,chips,slider} from "./base.js?v=f818a7bc6f";
+import {s,h} from "../core/util.js?v=f818a7bc6f";
+import {responsive} from "./phone.js?v=f818a7bc6f";
+import {many,group,label,line,box,dot,grid,arrow,ink,blue,gold,dim} from "./plot.js?v=f818a7bc6f";
+import {edge,steel,ice,shadow,halo} from "./drafting.js?v=f818a7bc6f";
+import {paintNumber} from "./number-paint.js?v=f818a7bc6f";
 
 export const rwyNum = heading=>Math.round((heading%360+360)%360/10)||36;
 const fmt=h=>String(h%360||360).padStart(3,"0")+"°";

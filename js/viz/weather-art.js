@@ -1,7 +1,7 @@
 // Weather cross sections. All distances in these figures are schematic.
 // Layer outlines stay fixed as the controls move to make comparisons easy.
-import { dim, ink, blue, green, line, path, dot, group, box, many, poly } from "./plot.js?v=dacae2cad9";
-import { steel,metal,edge,shadow,halo,pine,hangar,ridges } from "./drafting.js?v=dacae2cad9";
+import { dim, ink, blue, green, line, path, dot, group, box, many, poly } from "./plot.js?v=f818a7bc6f";
+import { steel,metal,edge,shadow,halo,pine,hangar,ridges } from "./drafting.js?v=f818a7bc6f";
 
 export function cumulus(x,y,z=1,storm=false) {
   const fill=storm?"#243651":"#314b67";

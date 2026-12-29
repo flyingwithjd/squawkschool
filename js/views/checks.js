@@ -1,14 +1,14 @@
-import { studyRecs, recsHtml } from "./test-results.js?v=dacae2cad9";
-import { recordAttempt } from "../core/kthist.js?v=dacae2cad9";
+import { studyRecs, recsHtml } from "./test-results.js?v=f818a7bc6f";
+import { recordAttempt } from "../core/kthist.js?v=f818a7bc6f";
 // Timed stage checks and shared practice test results.
-import { h, esc, shuffle } from "../core/util.js?v=dacae2cad9";
-import { navigate, replacePath } from "../core/route.js?v=dacae2cad9";
-import { S } from "../core/store.js?v=dacae2cad9";
-import { STAGE_CHECK, MISSIONS } from "../../data/course.js?v=dacae2cad9";
-import { LESSONS } from "../../data/catalog.js?v=dacae2cad9";
-import { drawCheck } from "../core/check-draw.js?v=dacae2cad9";
-import { buildQueue, REVIEW_SIZE } from "../core/progress.js?v=dacae2cad9";
-import { withExam, withQuestions } from "./practice.js?v=dacae2cad9";
+import { h, esc, shuffle } from "../core/util.js?v=f818a7bc6f";
+import { navigate, replacePath } from "../core/route.js?v=f818a7bc6f";
+import { S } from "../core/store.js?v=f818a7bc6f";
+import { STAGE_CHECK, MISSIONS } from "../../data/course.js?v=f818a7bc6f";
+import { LESSONS } from "../../data/catalog.js?v=f818a7bc6f";
+import { drawCheck } from "../core/check-draw.js?v=f818a7bc6f";
+import { buildQueue, REVIEW_SIZE } from "../core/progress.js?v=f818a7bc6f";
+import { withExam, withQuestions } from "./practice.js?v=f818a7bc6f";
 const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 const foot = `<div class="footer">These sets are for self-study. Your instructor sets the requirements for any formal check.</div>`;
 

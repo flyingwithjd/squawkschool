@@ -1,6 +1,6 @@
 // Shared wing section. Both illustrations use the same clean contour.
-import {bg,many,dot,line,path} from "./plot.js?v=dacae2cad9";
-import {steel,metal,edge,shadow} from "./drafting.js?v=dacae2cad9";
+import {bg,many,dot,line,path} from "./plot.js?v=f818a7bc6f";
+import {steel,metal,edge,shadow} from "./drafting.js?v=f818a7bc6f";
 const skin="M338 81C282 71 216 60 159 62C99 64 60 86 60 111C60 142 133 150 207 145L338 135";
 export const edgeSkin="M157 62C99 64 60 86 60 111C60 133 95 142 141 145";
 export const wingRib=path(skin+"Z",metal,2,"#1f354b")+

@@ -1,11 +1,11 @@
 // Schematic inspection details. Render just the selected observation.
 // In the flight lesson the ring comes after the student's prediction.
 // The walkaround uses exactly the same artwork before and after a decision.
-import { box,dot,group,path,line,label,many,grid,bg,ink,blue,dim,gold } from "./plot.js?v=dacae2cad9";
-import { edge,shadow,metal,steel } from "./drafting.js?v=dacae2cad9";
-import { mainWheel } from "./wheel-detail.js?v=dacae2cad9";
-import { sampleCup } from "./sample-cup.js?v=dacae2cad9";
-import { esc } from "../core/util.js?v=dacae2cad9";
+import { box,dot,group,path,line,label,many,grid,bg,ink,blue,dim,gold } from "./plot.js?v=f818a7bc6f";
+import { edge,shadow,metal,steel } from "./drafting.js?v=f818a7bc6f";
+import { mainWheel } from "./wheel-detail.js?v=f818a7bc6f";
+import { sampleCup } from "./sample-cup.js?v=f818a7bc6f";
+import { esc } from "../core/util.js?v=f818a7bc6f";
 
 const alloy="#273e56",light="#44617e",dark="#112033",rim="#8ea9c7",amber="#f7b370";
 const skin=(d,f=alloy,c=metal,w=1.3)=>path(d,c,w,f);

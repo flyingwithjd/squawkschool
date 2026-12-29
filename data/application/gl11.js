@@ -1,4 +1,4 @@
-import { classEWeather } from "../lesson-tables.js?v=dacae2cad9";
+import { classEWeather } from "../lesson-tables.js?v=f818a7bc6f";
 export const tables = { "gl11c-18":{...classEWeather,title:"Class E · 14 CFR § 91.155(a)"} };
 
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].

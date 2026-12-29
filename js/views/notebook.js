@@ -1,15 +1,15 @@
-import { PAR_TITLE, SOLO_TITLE } from "../core/kthist.js?v=dacae2cad9";
+import { PAR_TITLE, SOLO_TITLE } from "../core/kthist.js?v=f818a7bc6f";
 // Learner-owned debrief. The notes and observations live in the existing
 // progress export. They never change a score, a review date or an endorsement.
-import { entries, entryTarget, savedPages, editPage } from "../core/study.js?v=dacae2cad9";
-import { studyPlan } from "./study-plan.js?v=dacae2cad9";
-import { icon, copyPageLink } from "./study-tools.js?v=dacae2cad9";
-import { h, pct, download } from "../core/util.js?v=dacae2cad9";
-import { S, save } from "../core/store.js?v=dacae2cad9";
-import { pagesOf } from "../core/flow.js?v=dacae2cad9";
-import { isKnown, blindList } from "../core/progress.js?v=dacae2cad9";
-import { STAGE_CHECK } from "../../data/course.js?v=dacae2cad9";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=dacae2cad9";
+import { entries, entryTarget, savedPages, editPage } from "../core/study.js?v=f818a7bc6f";
+import { studyPlan } from "./study-plan.js?v=f818a7bc6f";
+import { icon, copyPageLink } from "./study-tools.js?v=f818a7bc6f";
+import { h, pct, download } from "../core/util.js?v=f818a7bc6f";
+import { S, save } from "../core/store.js?v=f818a7bc6f";
+import { pagesOf } from "../core/flow.js?v=f818a7bc6f";
+import { isKnown, blindList } from "../core/progress.js?v=f818a7bc6f";
+import { STAGE_CHECK } from "../../data/course.js?v=f818a7bc6f";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=f818a7bc6f";
 
 export function noteField(unit, prompt = "Question for my instructor", showLink = true) {
   const field = h("textarea", { rows: 2, maxlength: 1600, placeholder: "Add a note…" });

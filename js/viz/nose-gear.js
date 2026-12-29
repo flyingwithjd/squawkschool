@@ -1,12 +1,12 @@
 // 172S NAV III POH §7, Ground Control and Landing Gear, AFH 2.
 // Motions are schematic. No time constants or servicing dimensions are
 // implied. Follow one disturbance, a steering input or a dying oscillation.
-import {h} from "../core/util.js?v=dacae2cad9";
-import {chips,loop} from "./base.js?v=dacae2cad9";
-import {weatherWindow} from "./weather-window.js?v=dacae2cad9";
-import {noseWheel} from "./wheel-detail.js?v=dacae2cad9";
-import {box,line,path,label,group,dot,many,poly,rad,blue,gold,ink,dim} from "./plot.js?v=dacae2cad9";
-import {edge,steel,metal,shadow,bracket} from "./drafting.js?v=dacae2cad9";
+import {h} from "../core/util.js?v=f818a7bc6f";
+import {chips,loop} from "./base.js?v=f818a7bc6f";
+import {weatherWindow} from "./weather-window.js?v=f818a7bc6f";
+import {noseWheel} from "./wheel-detail.js?v=f818a7bc6f";
+import {box,line,path,label,group,dot,many,poly,rad,blue,gold,ink,dim} from "./plot.js?v=f818a7bc6f";
+import {edge,steel,metal,shadow,bracket} from "./drafting.js?v=f818a7bc6f";
 
 const dark="#172c42",mid="#354e69",amber="#604422";
 const lug=(x,y,c=metal,r=4)=>dot(x,y,r,mid,c,1.3)+dot(x,y,.56*r,shadow)+

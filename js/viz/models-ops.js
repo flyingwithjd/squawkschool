@@ -1,6 +1,6 @@
-import { dim, ink, gold, red, green, muted, num, digits, many, line, path, box, dot, group, label, arrow, tick, choice, range, trial } from "./plot.js?v=dacae2cad9";
-import { metal, steel, edge, shadow, bracket, badge, aircraft, pine, ridges, hangar } from "./drafting.js?v=dacae2cad9";
-import { cutback,nightTaxi,routeFork } from "./airport-art.js?v=dacae2cad9";
+import { dim, ink, gold, red, green, muted, num, digits, many, line, path, box, dot, group, label, arrow, tick, choice, range, trial } from "./plot.js?v=f818a7bc6f";
+import { metal, steel, edge, shadow, bracket, badge, aircraft, pine, ridges, hangar } from "./drafting.js?v=f818a7bc6f";
+import { cutback,nightTaxi,routeFork } from "./airport-art.js?v=f818a7bc6f";
 
 export const available = {
   source:"AIM 4-3-10 · Start offset measured from the near end. No other distance reductions assumed.",
