@@ -38,6 +38,7 @@ export async function mount(host,{id, logLink, draft={}, initial, test=false, ex
   }
   // Only a paired navigation log adds a second model. Practice checks
   // continue to use the independent exhibit with its own locked inputs.
+  if (linked) draft.independent ??= initial?.independent ?? false;
   if (linked) logLink.refresh=()=>{ if (!draft.testing && !draft.independent) explore(); };
   function explore() {
     const useLog=linked && !draft.independent;

@@ -1,3 +1,6 @@
+import { classEWeather } from "../lesson-tables.js?v=826de2cfe4";
+export const tables = { "gl11c-18":{...classEWeather,title:"Class E · 14 CFR § 91.155(a)"} };
+
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl11r-01": ["You and a friend share a common purpose for a trip you already planned. The wet rental is $180 including fuel. Landing fees are $20 and your separate insurance costs $40. What’s the most your friend may contribute?","Up to $100",null,"Rental and landing fees add to $200. With two aboard, you must pay at least half. The insurance isn’t shareable under this exception, and the rental already covers the fuel.","14 CFR 61.113(c) · AC 61-142"],
@@ -70,7 +73,7 @@ export const situations = {
   "gl11c-15": ["A flight instructor uses a detailed syllabus and gives regular progress checks. Does that establish that you’re training under Part 141?","A Part 61 instructor can use both. Check whether you’re enrolled in an FAA-approved Part 141 course with required stage checks and end-of-course tests.","14 CFR 141.55 · Part 141 Appendix B"],
   "gl11c-16": ["You’re Skyhawk 316MF on approach to parallel runways. Static covers the runway number in your landing clearance. What’s your next transmission?","Ask immediately, “Tower, Skyhawk Three One Six Mike Foxtrot, say again runway assignment.” Get the clearance clarified before acting on it. Seeing both runways can’t tell you which one was assigned."],
   "gl11c-17": ["The eCFR shows a section current through Monday. An amendment takes effect Wednesday. How would you verify what applies to a Thursday flight?","Check the final rule in the Federal Register, its effective date and any later changes. Monday’s compilation may still show the wording that applied before the amendment."],
-  "gl11c-18": ["Your climb in Class E crosses 10,000 ft MSL. Which section and row give the basic VFR weather limits at exactly 10,000 ft?","Use §91.155, Basic VFR weather minimums. The Class E row for 10,000 ft MSL and above requires 5 SM flight visibility and cloud clearance of 1,000 ft above, 1,000 ft below and 1 SM horizontally."],
+  "gl11c-18": ["You have 4 statute miles of flight visibility in Class E. Is that enough for basic VFR at 9,900 ft MSL? How about at 10,000 ft? Which cloud clearances change?","Four miles is enough at 9,900 ft, where the minimum is 3 SM. At 10,000 ft you need 5 SM. Below clouds, the clearance goes from 500 to 1,000 ft. To the side, it goes from 2,000 ft to 1 SM. Above clouds, it stays at 1,000 ft."],
   "gl11c-19": ["A performance note cites 14 CFR 91.103(b)(2). How do you find that paragraph and tell whether it applies?","In Title 14, open Part 91, §91.103, then paragraph (b), item (2). Read (1) first. Item (2) covers other civil aircraft outside the requirement for an approved manual containing takeoff and landing distances."],
   "gl11m-01": ["You passed the Part 61 private airplane knowledge test on September 4, 2026. What changes if weather pushes your checkride to October 2, 2028?","You’ll need a new passing result. The 24-calendar-month window allowed completion through September 30, 2028. The date you actually complete the practical test controls."],
   "gl11-36": ["A student memorizes the trainer’s weight and speed limits. Would that alone cover the aircraft portion of the pre-solo knowledge test?","The test also covers how that make and model flies. For example, the instructor could ask how the airplane behaves near a stall as well as which operating limits apply."],
@@ -120,7 +123,7 @@ export const diagrams = [
   ["gl11/course","worked","A code on your test report",["gl11c-12"]],
   ["gl15/def","nightclock","Night windows",["gl11c-13"]],
   ["gl11/system","worked","Radio rules",["gl11c-16"],{"initial":1}],
-  ["gl10/wx","vfrmins","Cloud clearance in Class E",["gl11c-18"]],
+  ["gl10/wx","vfrmins","Cloud clearance in Class E",["gl11c-18"],{"initial":{"space":"E","msl":"upper"}}],
   ["gl11/presolo","worked","A different airplane for solo",["gl11-36"],{"initial":1}],
   ["gl11/asrs","near-pass","Near miss",["gl11-37"]],
   ["gl11/asrs","near-pass","When wingtips touch",["gl11-38"],{"draft":{"event":"touch","agency":"ntsb"}}],

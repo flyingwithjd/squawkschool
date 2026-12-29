@@ -1,6 +1,9 @@
 // Let a one-click lesson review stay one click. Only show a choice when
 // there's more than one way to practice, or nothing is due yet.
 import { page } from "./layout.js?v=826de2cfe4";
+import { practiceButton } from "./practice.js?v=826de2cfe4";
+import { get } from "../core/srs.js?v=826de2cfe4";
+import { QUESTIONS } from "../../data/catalog.js?v=826de2cfe4";
 import { studyInfo } from "./studyhelp.js?v=826de2cfe4";
 import { esc, reviewTime } from "../core/util.js?v=826de2cfe4";
 import { blindSummary, dueIds, nextDue, REVIEW_SIZE } from "../core/progress.js?v=826de2cfe4";
@@ -48,7 +51,14 @@ function saved(lab, upcoming, lesson) {
   const t=lab.active[0];
   if(t)return {kind:"trip",tag:"Flight Lab · In progress",name:t.name,
     copy:"Your chart, notes and decisions are saved on this device.",action:"Resume trip",href:t.href};
-  if(blindSummary().unread.length)return {kind:"reading",tag:"Blind spots",name:"Read before review",
+  const {unread,review}=blindSummary();
+  // A blind spot can stay open after a correct answer. Call it a miss
+  // only while the last answer is wrong and the next try isn't due.
+  const waiting=review.filter(id=>get(id)?.h?.at(-1)?.ok===false);
+  if(waiting.length)return {kind:"revisit",tag:"Review",name:"You missed "+number(waiting.length,"question"),
+    copy:"Want to work through "+(waiting.length===1?"it":"one")+" now? It's just practice. Your score and review time stay the same.",
+    practice:waiting[0],action:"Continue course",href:lesson};
+  if(unread.length)return {kind:"reading",tag:"Blind spots",name:"Read before review",
     copy:"Some missed questions come from unfinished pages. Choose Finish page at the end of each reading to bring those questions into review.",
     action:"See the readings",href:"/blindspots"};
   if(upcoming)return {kind:"later",tag:"Review",name:"You’re caught up",
@@ -74,7 +84,7 @@ function board(host,lab,due){
       ${routeArt()}<div>
       <span class="label">${esc(main.tag)}${studyInfo("review")}</span>
       <h1>${esc(main.name)}</h1><p>${esc(main.copy)}</p>
-      <div class="btns mt">${link(main.href,main.action,true)}${extra?link(...extra):""}</div></div>
+      <div class="btns mt">${link(main.href,main.action,!main.practice)}${extra?link(...extra):""}</div></div>
     </section>
     ${rows.length?`<section class="recall-row"><h2>Also ready</h2>${rows.map(r=>`<div data-kind="${r.kind}">
       <div><span class="label">${esc(r.tag)}</span><h3>${esc(r.name)}</h3></div>
@@ -87,6 +97,13 @@ function board(host,lab,due){
       <span>${[lab.confirmed?number(lab.confirmed,"skill")+" confirmed on a later check":"",
         lab.gaps.length?number(lab.gaps.length,"skill")+" to try again":""].filter(Boolean).join(" · ")}</span>
     </div>`:""}`;
+  if(main.practice){
+    const practice=practiceButton(QUESTIONS[main.practice]);
+    if(practice){
+      practice.classList.add("pri");
+      p.querySelector(".recall-lead .btns").prepend(practice);
+    }
+  }
 }
 
 export async function prepareReview(){

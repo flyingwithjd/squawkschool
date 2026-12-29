@@ -17,6 +17,8 @@ await diagramTest(async ({p,open,press,fit})=>{
   }
 
   const signs=await open("ap4/drill",".viz.signs");
+  await leave(".sg-show");
+  await tap(".sg-show");
   await leave(".sg-choices");
   await tap(".sg-choices button");
   await fit(signs);

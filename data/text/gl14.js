@@ -237,6 +237,7 @@ export const reasoning = {
     source: "PHAK 16",
   },
   "plan/2": {
+    initial: {independent:true},
     question: "Why can a late checkpoint change the fuel decision even if the engine sounds normal?",
     why: "The engine can burn the expected gallons per hour while covering fewer miles in that hour. Use the actual time and remaining fuel to update the plan.",
     change: "You held the new groundspeed on one leg. Can you assume it will hold after a 90° course change?",

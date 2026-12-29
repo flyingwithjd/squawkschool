@@ -16,7 +16,7 @@ export default {
       body: `<p><strong>Right airport, right time?</strong> A [[METAR]] describes an observation at one station. Find the station first. Then split <code>121653Z</code> into the 12th at 1653 [[UTC]]. If a newer [[SPECI]] reports a change, use it. Weather can change again before you get there.</p>
 <p>Read in groups. In a U.S. report, read the wind direction in degrees true and speed in knots. Then look for visibility in statute miles, any significant [[present weather]], cloud cover, temperature and dew point in °C, altimeter setting and remarks. Try <strong>Find it</strong> to locate three clues in each report. <span class="src">AWH 24</span></p>`,
       viz: { type: "metar", opts: { kind: "metar", kinds: ["metar", "metar2"] } },
-      body2: `<p><strong>Talk through the first report.</strong> The practice observation starts <code>METAR KDSM 121653Z</code>. At Des Moines, <code>BKN012 OVC030</code> puts the ceiling 1,200 ft above the field with overcast at 3,000 ft. <code>14012G20KT</code> gives wind from 140° true at 12 kt, gusting to 20. <code>3SM -RA BR</code> gives 3 statute miles in light rain and mist. <code>17/16</code> is only a 1 °C spread. Check the next observation for lower cloud or visibility. <code>A2978</code> sets the altimeter to 29.78 inHg.</p>
+      body2: `<p><strong>Now select 1653Z.</strong> The practice observation starts <code>METAR KDSM 121653Z</code>. At Des Moines, <code>BKN012 OVC030</code> puts the ceiling 1,200 ft above the field with overcast at 3,000 ft. <code>14012G20KT</code> gives wind from 140° true at 12 kt, gusting to 20. <code>3SM -RA BR</code> gives 3 statute miles in light rain and mist. <code>17/16</code> is only a 1 °C spread. Check the next observation for lower cloud or visibility. <code>A2978</code> sets the altimeter to 29.78 inHg.</p>
 <p><strong>Read the [[cloud cover]].</strong> Multiply the three digits by 100 for feet above the station. In <code>FEW008 SCT015 BKN028 OVC060</code>, the lowest base is 800 ft up. The first broken layer sets a 2,800 ft ceiling. Each layer already counts the sky covered below it.</p>
 <p><strong>Comparing a reported base to your altimeter?</strong> Add the field elevation. At an airport 1,200 ft MSL, <code>BKN028</code> starts around 1,200 + 2,800 = <strong>4,000 ft MSL</strong> over the field.</p>
 <p>If the only layers are <code>FEW008 SCT015</code>, there’s no reported ceiling. Cloud clearance still matters. Now your instructor reads “broken at fifteen hundred” from a new METAR. Change that last group to <code>BKN015</code>. The base stays at 1,500 ft above the station. The extra coverage gives you a ceiling.</p>
@@ -198,9 +198,10 @@ export const reasoning = {
     source: "AIM 7-1-5 · AC 91-92 · 14 CFR 91.103",
   },
   "metar": {
+    lessonStart: true,
     initial: {series:"ceiling"},
-    question: "At KDSM, the 1253Z report shows SCT012 BKN040. At 1353Z it shows BKN012 BKN040. How could the ceiling drop by 2,800 ft without either cloud base moving?",
-    why: "The lower layer went from scattered to broken. At first only the 4,000 ft layer covered enough sky to count. Once the lower one covered at least five eighths, it set the ceiling. Read both the letters and the number.",
+    question: "At Des Moines (KDSM), the ceiling drops from 4,000 to 1,200 ft in an hour. Both cloud bases stay put. How can that happen?",
+    why: "At 1253Z, SCT012 means scattered clouds at 1,200 ft. The first broken layer is up at 4,000 ft. At 1353Z, BKN012 tells you the lower layer now covers at least five eighths of the sky. That makes it the ceiling.",
     change: "KDSM reports 10SM BKN012 BKN040 at 1353Z, then 2SM BR SCT012 BKN040 at 1453Z. Has the whole picture improved?",
     answer: "The ceiling improved to 4,000 ft, but the visibility is now poor. Cloud clearance still matters at 1,200 ft. Recheck the complete observation and your plan before relying on one improvement.",
     find: "how to read a METAR, cloud cover, scattered versus broken, low ceiling, visibility limits, wind varies, altimeter, negative temperatures, ceiling with multiple layers, broken layer height",

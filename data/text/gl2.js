@@ -274,6 +274,7 @@ export const reasoning = {
     source: "PHAK 8",
   },
   "gyro": {
+    initial: {fail:"vac"},
     question: "In a round-gauge 172S, suction falls and the attitude indicator looks level, but the electric turn coordinator shows a right turn. Which indication is independent of vacuum?",
     why: "The turn coordinator runs on electricity. The two vacuum gyros can drift as they slow down. Cross-check the outside horizon when visible and other independent instruments. The turn coordinator cannot show pitch.",
     change: "Now the alternator fails but the battery is still supplying power. Is the turn coordinator already lost?",
@@ -413,6 +414,7 @@ export const reasoning = {
     source: "C172S POH 2 · PHAK 5",
   },
   "koel": {
+    lessonStart: true,
     initial: {item:"ai",flight:"day"},
     question: "The standby attitude indicator fails in a 172S Nav III with a GFC 700. The day VFR column in Section 2 shows zero required, but Section 6 marks the installed instrument “R” for required. Can you depart based on the zero?",
     why: "No. The standby attitude indicator row shows one for IFR and zero for VFR. Section 6 separately lists the installed instrument as required (34-02-R). That rules out deferral under § 91.213(d) even for day VFR.",

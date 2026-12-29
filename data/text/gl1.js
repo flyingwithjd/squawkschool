@@ -141,6 +141,7 @@ export const reasoning = {
     source: "PHAK 5",
   },
   "subs": {
+    initial: {system:"brk"},
     question: "How can pressing a pedal slow a wheel several feet away?",
     why: "The top of a brake pedal pushes a piston. Pressure travels through fluid in a line. A piston at the wheel squeezes pads against a disc, and friction turns motion into heat.",
     change: "Only the left main wheel brakes on dry pavement. Which way will the nose tend to swing?",

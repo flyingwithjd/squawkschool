@@ -13,9 +13,12 @@ await diagramTest(async({open,p,press,fit})=>{
   const before=await scene.getAttribute("aria-label");
   for(let n=0;n<ids.length;n++){
     const choices=fig.locator(".sg-choices button");
+    assert.equal(await choices.count(),0);
+    await press(fig.getByRole("button",{name:"Show choices"}));
     assert.equal(new Set(await choices.allTextContents()).size,4);
     await press(choices.first());
     const win=await fig.locator(".sg-choices button.correct").getAttribute("data-sign");
+    if(!n)assert.equal(win,"dir","the opening question is about the next taxiway turn");
     assert(!seen.has(win),"duplicate "+win);
     seen.add(win);
     const missed=await choices.first().getAttribute("data-sign")!==win;

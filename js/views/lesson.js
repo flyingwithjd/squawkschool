@@ -4,7 +4,7 @@ import { savedPages } from "../core/study.js?v=826de2cfe4";
 import { relatedQuestions } from "./related-questions.js?v=826de2cfe4";
 import { studyPage } from "./study-page.js?v=826de2cfe4";
 import { lessonOutline, icon } from "./study-tools.js?v=826de2cfe4";
-import { lessonStep, pinLesson, moveLesson, visitState } from "../core/navigation.js?v=826de2cfe4";
+import { lessonStep, pinLesson, moveLesson, previousPage, visitState } from "../core/navigation.js?v=826de2cfe4";
 import { taskKeys } from "../core/acs-index.js?v=826de2cfe4";
 import { book as checklists } from "../../data/checklists/catalog.js?v=826de2cfe4";
 import { ACS_TASKS } from "../../data/acs.js?v=826de2cfe4";
@@ -14,7 +14,7 @@ import { lessons as labLessons, phases } from "../core/circuit.js?v=826de2cfe4";
 import { h, esc, pct, reviewTime, today } from "../core/util.js?v=826de2cfe4";
 import { navigate } from "../core/route.js?v=826de2cfe4";
 import { S, save, lessonState } from "../core/store.js?v=826de2cfe4";
-import { LESSONS } from "../../data/catalog.js?v=826de2cfe4";
+import { LESSONS, QUESTIONS } from "../../data/catalog.js?v=826de2cfe4";
 import { loadGuide } from "../../data/guide/index.js?v=826de2cfe4";
 import { loadLesson } from "./lesson-content.js?v=826de2cfe4";
 import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=826de2cfe4";
@@ -23,7 +23,7 @@ import { get, canAsk, nextReviewAt } from "../core/srs.js?v=826de2cfe4";
 import { rich, autoTerms } from "../core/rich.js?v=826de2cfe4";
 import { keepInputs } from "../viz/input-state.js?v=826de2cfe4";
 import { mountViz, destroyAll } from "../viz/index.js?v=826de2cfe4";
-import { allLabel, withQuestions } from "./practice.js?v=826de2cfe4";
+import { allLabel, withQuestions, practiceButton } from "./practice.js?v=826de2cfe4";
 import { mergeSections } from "./merge-sections.js?v=826de2cfe4";
 import { progressMenu, readingHtml } from "./progmenu.js?v=826de2cfe4";
 import { lessonReading, pohLocator } from "../core/reading.js?v=826de2cfe4";
@@ -46,6 +46,13 @@ export function pageCases(lesson, page, target) {
     if (base.initialFinding) reason.inspection=base;
     return letter&&lesson.memory ? lesson.memory.letterCase(reason,letter[2]) : reason;
   });
+}
+// A teaching link and the corresponding activity share the authored
+// starting conditions. Ordinary lessons can also opt in, or start with
+// a baseline for the learner to change. Never mutate a shared spec.
+export function caseIllustration(spec, reason) {
+  if (reason?.initial === undefined) return spec;
+  return {...spec, opts:{...spec.opts, initial:reason.initial}};
 }
 // Keep one instrument or aircraft on screen at a time. A second view
 // only loads if requested, and keeps its state when switching back.
@@ -181,14 +188,18 @@ export async function previewVisual(visual,key,choice,options={}) {
   return lessonVisual(visual,[spec],key,{},true);
 }
 
-export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter}={}, teaching=false) {
+export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter, fromTeaching}={}, teaching=false) {
   // Only persist deliberate interactions. Never count previewing a diagram as reading.
   const [id, page] = key.split("/");
   const progress = !teaching && LESSONS[id] ? lessonState(id) : null;
-  const saved = progress?.views?.[page] || {};
+  // A lesson opened from Teaching has its own visit. The student's
+  // regular example and any previously revealed answers stay put.
+  const saved = fromTeaching ? (visitState().example ||= {}) : progress?.views?.[page] || {};
   function update(change) {
     if (!progress || !el.isConnected) return;
-    (progress.views ||= {})[page] = Object.assign(saved, change);
+    Object.assign(saved, change);
+    if (fromTeaching) return;
+    (progress.views ||= {})[page] = saved;
     save();
   }
   specs = specs.map((spec,i) => {
@@ -203,8 +214,11 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter}
       const onFinding=key=>el.dispatchEvent(new CustomEvent("inspection-change",{detail:{pane:i,key}}));
       spec={...spec,opts:{...spec.opts,onFinding}};
     }
-    if (teaching) return {...spec, opts:{...spec.opts, teaching:true, exploreOnly:true,
-      ...(name==="ramp"?{resume:{part:"struts"}}:{})}};
+    // The classroom checklist is a demonstration, separate from the
+    // shared checklist used in the course and the standalone tool.
+    if (teaching || (fromTeaching && spec.opts?.teachingFinding))
+      return {...spec, opts:{...spec.opts, teaching:true, exploreOnly:true,
+        ...(name==="ramp"?{resume:{part:"struts"}}:{})}};
     if (name === "checklist") {
       // Checks are shared with the standalone tool. This visit remembers its
       // place without duplicating progress or making a new read credit.
@@ -227,7 +241,11 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter}
       const draft = drafts[key + "/" + spec.type + (spec.opts?.focus ? "/" + spec.opts.focus+(letter||"") : "")] ||= {};
       return {...spec, opts:{...spec.opts,draft}, onMount:root=>keepInputs(root,draft)};
     }
-    return {...spec, opts:{...spec.opts, resume:saved[name], onProgress:value => update({[name]:value})}};
+    const resume=saved[name] ?? (fromTeaching && name==="ramp" ? {part:"struts"} : undefined);
+    // An explicit /example link below still takes priority on entry.
+    if (name==="worked" && resume?.current != null)
+      spec={...spec,opts:{...spec.opts,initial:resume.current}};
+    return {...spec, opts:{...spec.opts, resume, onProgress:value => update({[name]:value})}};
   });
   const selected = teaching || exampleIndex == null ? -1 : specs.findIndex(v => v.type === "worked");
   if (selected >= 0) {
@@ -338,7 +356,8 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, re
   if (!onRamp && label.toLowerCase() !== S0.title.toLowerCase()) sec.append(h("span", { class:"label" }, label));
   sec.append(title, pr);
   if (S0.viz) {
-    const opts = [].concat(S0.viz);
+    const opts = [].concat(S0.viz).map((spec,i)=>
+      target?.fromTeaching || reasons[i]?.lessonStart ? caseIllustration(spec,reasons[i]) : spec);
     if (target?.memory) opts[0]={...opts[0],opts:{...opts[0].opts,memory:target.memory}};
     const v = opts[0];
     const vh = h("div", { class:onRamp ? "page-visual ramp-host" : "page-visual", "data-lesson-page":key });
@@ -425,7 +444,8 @@ export async function prepareLesson(id, step, example, view, focus, task) {
     const p = h("div", {class:"page reader"});
     host.append(p);
     const index = step != null && /^\d+$/.test(step) ? +step : step;
-    const target={exampleIndex:example ? Number(example)-1 : null, pane:view ? Number(view)-1 : null, focus};
+    const fromTeaching=(previousPage().split("?")[0]+"/").startsWith("/teach/"+id+"/"+step+"/");
+    const target={exampleIndex:example ? Number(example)-1 : null, pane:view ? Number(view)-1 : null, focus, fromTeaching};
     return build(p, text, id, index, target, guide, tasks?.taskPage(task,id+"/"+step));
   };
 }
@@ -690,8 +710,18 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
           mark();
           const nx = steps[cur + 1]; const b = h("div", { class: "btns mt2 next-btns" });
           const link = sessionLink(s,true);
+          // Put one fresh example within reach. It doesn't repeat the
+          // scored attempt, and the student can always go on reading.
+          const missed=results.find(r=>!r.ok && r.conf==="sure") || (!correct && results.find(r=>!r.ok));
+          const practice=missed && practiceButton(QUESTIONS[missed.id]);
+          if (practice) {
+            practice.classList.add("pri");
+            practice.dataset.primary="";
+            b.append(practice);
+            link?.classList.remove("pri");
+          }
           const last = link?.classList.contains("pri");
-          const c = h("button", { class: "btn " + (last ? "ghost" : "pri arrow"), type: "button", "data-primary": !last }, "Continue · "+stepTitle(nx));
+          const c = h("button", { class: "btn arrow" + (last || practice ? " ghost" : " pri"), type: "button", "data-primary": !last && !practice }, "Continue · "+stepTitle(nx));
           c.onclick = () => go(cur + 1,"next");
           if (last) { link.dataset.primary=""; b.append(link,c); }
           else { b.append(c); if(link) b.append(link); }

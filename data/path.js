@@ -98,8 +98,9 @@ export const FIRST_LOOK = {
   fl2: { wrap: ["fl2-04", "fl2-03", "fl2-05", "fl2-06", "fl2-10"] },
   fl3: { wrap: ["fl3-01", "fl3-05", "fl3-07", "fl3-09", "fl3-13", "fl3-14"] },
   gl4: {
-    check1: ["gl4-01", "gl4-13"],
-    wrap: ["gl4-26", "gl4x-13"]
+    // Spot the traffic first. Come back to right-of-way on base and final.
+    check1: ["gl4-13", "gl4-26"],
+    wrap: ["gl4-22", "gl4x-13"]
   },
   ap1: { wrap: ["ap1-01"] },
   ap2: { wrap: ["ap2-05", "fg48-1"] },

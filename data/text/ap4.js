@@ -22,6 +22,7 @@ export default {
 
 export const reasoning = {
   "learn": {
+    initial: {group:"same",sign:"toff"}, lessonStart: true,
     question: "You see 22 in yellow on black, in black with an arrow on yellow and in white on red. What does each sign tell you?",
     why: "Yellow numerals on black identify Runway 22 under you. Black numerals with an arrow on yellow point along a route toward 22. White numerals on red mark a mandatory instruction at a boundary.",
     change: "A white 2 on black passes your wing during rollout on 22. What changed?",
@@ -30,6 +31,7 @@ export const reasoning = {
     source: "AIM 2-3-8 · AIM 2-3-9 · AIM 2-3-11 · AIM 2-3-13",
   },
   "drill": {
+    initial: {sign:"dir"}, lessonStart: true,
     question: "How do you find the next turn without trying to read a whole line of signs at once?",
     why: "Start with the black location panel. For example, a yellow B on black puts you on Bravo. An A with a left arrow points to Alpha, and a C with a right arrow points to Charlie. Match the arrow and letter with your clearance and the airport diagram.",
     change: "Ground says “taxi via Bravo, Charlie.” You see a yellow B on black between A pointing left and C pointing right. Does that clear you to cross Runway 15 on Charlie?",

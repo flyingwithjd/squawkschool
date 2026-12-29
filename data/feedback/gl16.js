@@ -21,14 +21,14 @@ export default {
     "How serious a terrain encounter could be": "How badly a terrain encounter could end is a question of severity. Work back to the condition that creates the danger here. Low ceilings could hide the pass or block your way through."
   },
   "gl16-06": {
-    "Serious": "Follow the occasional row. Serious sits under critical, one column away. Fatalities or a total loss put you in the catastrophic column, where this row reads High.",
-    "Medium": "In the catastrophic column, you’d have to go all the way down to improbable to reach Medium. An occasional event could happen sometime. That combination rates High and calls for a change of plan.",
-    "Low": "Low on the occasional row would mean less than minor harm. Here a total loss is possible. Go back to the catastrophic column and you’ll find High. Reduce the risk and rate it again."
+    "Serious": "Serious would fit if the chance were remote. For this flight, start at Occasional and look under Catastrophic.",
+    "Medium": "A storm encounter could cost you the airplane. Follow the Occasional row to Catastrophic. That puts you at High.",
+    "Low": "Low would mean very little harm here. Losing the airplane is catastrophic. With an occasional chance of that happening, the risk is High."
   },
   "gl16-07": {
-    "Low. An overrun is unlikely today.": "Calling an overrun unlikely moves you into the remote row. Keep the given likelihood of occasional and look under critical. The result is Serious. Look for more stopping room and reassess.",
-    "Medium. Accept it after a passenger briefing.": "Briefing the passengers leaves the same pavement and braking conditions. The overrun still rates Serious. Check performance on a longer, dry runway and reassess whether the risk drops to Medium.",
-    "High. Only a negligible outcome would help.": "On the occasional row, catastrophic gives High and critical gives Serious. You can also move down a row. If more stopping room makes the overrun remote, even a critical outcome rates Medium."
+    "Low": "On this runway you could do major damage. Start at Occasional and look under Critical. That’s Serious.",
+    "Medium": "Medium would fit a remote chance of an overrun. What extra stopping room would you need before you’d call it remote?",
+    "High": "High would fit an occasional overrun with a catastrophic outcome. This example calls the damage critical, one step down."
   },
   "gl16-08": {
     "Use remote if the trip has a strong benefit.": "A trip can be worth a great deal without getting any safer. If both likelihoods still fit the evidence, use occasional. It’s the more cautious estimate. Now look for ways to reduce the risk.",

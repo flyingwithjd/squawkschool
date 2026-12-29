@@ -60,7 +60,7 @@ export function mount(host,{find=false,draft={},teaching=false,initial}={}) {
   const right=h("div",{class:"call-info"});
   let index=draft.index ?? 0;
   // Keep the map, transcript and voice on the same report, including in review.
-  let t=find ? reports[index] : draft.t ?? (teaching
+  let t=find ? reports[index] : draft.t ?? (teaching || initial?.hand
     ? traffic(initial?.rwy??27,initial?.hand??"right",initial?.leg??"downwind") : reports[0]);
   let options=[], order=[], choice=null;
   const audio=lessonVoice(()=>t.text);

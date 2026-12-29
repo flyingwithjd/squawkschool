@@ -73,7 +73,7 @@ export default {
   },
   "gl1-17": {
     "5 quarts": "Five quarts is the operating minimum in this handbook. At four, you’re a quart below it. Keep the engine off, investigate the low reading and correct it before starting.",
-    "6 quarts": "Six quarts gives you one quart above the minimum of five. Four falls below that limit even for a trip around the pattern. Resolve any unusual oil loss before starting.",
+    "6 quarts": "Six quarts is a quart above the minimum. It’s the 4-quart reading that should stop you, even for a trip around the pattern. Find out why it’s low before you start.",
     "8 quarts": "Eight quarts is the full sump quantity specified for extended flights. For the lower limit, look for the minimum of five on the preflight checklist. A reading of four requires attention before start."
   },
   "gl1-18": {

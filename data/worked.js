@@ -1,3 +1,4 @@
+import { classEWeather } from "./lesson-tables.js?v=826de2cfe4";
 // Original examples for comparing different conditions. Figures are schematic.
 // These values are for reasoning practice, never aircraft performance data.
 import { phakUrl, afhUrl, aimUrl, regulationUrl } from "./source-links.js?v=826de2cfe4";
@@ -904,12 +905,7 @@ export const CASES = {
       "Use the Class E table from §91.155. Is 4 SM enough visibility at 8,500 ft? How far must you stay from clouds?",
       "Yes, for visibility. At 8,500 ft you need 3 SM. The 5 SM minimum starts at 10,000 ft MSL. You still need to stay at least 500 ft below, 1,000 ft above and 2,000 ft horizontally from clouds. Seeing 4 miles ahead doesn’t tell you whether you have that space.",
       "At 8,500 ft MSL, the 4 SM shown exceeds the 3 SM minimum. Cloud distances still need to be checked."),
-      table: {
-        title:"Class E · VFR weather minimums",
-        headings:["Altitude (MSL)","Below 10,000 ft","10,000 ft and above"],
-        rows:[["Flight visibility","3 SM","5 SM"],["Below clouds","500 ft","1,000 ft"],["Above clouds","1,000 ft","1,000 ft"],["Horizontally from clouds","2,000 ft","1 SM"]],
-        answer:1
-      } },
+      table: { ...classEWeather, answer:1 } },
     { ...scene("Radio", "Parked at the ramp. Ground’s taxi route to Runway 18 breaks up. Both Alpha and Bravo lead out of parking.",
       "You’re parked at the ramp. Static covers Ground’s taxi route to Runway 18. Both Alpha and Bravo lead there. Your passenger thinks they heard Bravo.",
       "Do you roll, look it up or call Ground?",

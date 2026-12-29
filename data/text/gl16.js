@@ -14,10 +14,10 @@ export default {
 <p>Airlines developed [[crew resource management|CRM]] after accidents exposed gaps in teamwork. Bring that habit to a solo flight. Ask another pilot to challenge your plan before departure. You’re still responsible for deciding. <span class="src">PHAK 2 · Risk Management Handbook · AC 60-22</span></p>`,
       viz: { type: "worked", opts: { example: "gl16/why" } },
       kdr: { k: "Choose a checkpoint where you can still reach a suitable backup airport before your daylight cutoff.", d: "Rehearse what you’d tell a friend before takeoff about when and where you might stop short.", r: "Landing safely after pushing past a limit can make the same gamble feel safer next time.", codes: ["PA.I.H.K4"] } },
-    { id: "risk", label: "Hazard, risk and the risk matrix · PHAK 2 · RMH 4", title: "What changes when you choose a longer runway?",
+    { id: "risk", label: "Hazard, risk and the risk matrix · PHAK 2 · RMH 4 Fig 4-1", title: "Using a risk matrix",
       first: { more: "One hazard at a time", text: `A short, wet runway is a [[hazard|Hazard]]. You could run off the end. How <strong>likely</strong> is that, and how <strong>severe</strong> could the damage be? Those two judgments give you the [[risk|Risk]].</p><p>See which part changes when you pick a longer, dry runway. The ratings here are examples to discuss with an instructor.` },
       body: `<p><strong>Separate the condition from its consequences.</strong> A wet runway can reduce braking. Trees close to the far end can make an overrun more damaging. Name the event you’re rating so you and your instructor are judging the same thing. <span class="src">PHAK 2</span></p>
-<p>To read the [[risk matrix|Risk matrix]], pick a row for how likely the event is and a column for how bad it could be. Their intersection gives a risk rating for that hazard. For example, read the occasional row from catastrophic to negligible. Its ratings are high, serious, medium and low. <span class="src">RMH 4</span></p>
+<p>To read the [[risk matrix|Risk matrix]], pick a row for how likely the event is and a column for how bad it could be. Their intersection gives a risk rating for that hazard. For example, read the occasional row from catastrophic to negligible. Its ratings are high, serious, medium and low. <span class="src">RMH 4 Fig 4-1</span></p>
 <ul><li><strong>Likelihood</strong> runs from probable (could happen several times) through occasional (could happen sometime) and remote (unlikely but possible) to improbable (highly unlikely).</li>
 <li><strong>Severity</strong> runs from catastrophic (fatalities or total loss) through critical (severe injury or major damage) and marginal (minor injury or damage) to negligible (less than minor).</li></ul>`,
       viz: { type: "riskmatrix" },
@@ -281,13 +281,14 @@ export const reasoning = {
     source: "PHAK 2",
   },
   "risk": {
+    lessonStart: true,
     initial: {index:2},
     question: "Why does a backup chart change the rating if the tablet can still overheat?",
     why: "The tablet is still sitting in the sun. The chance of shutdown stays the same. A current chart you can read and reach reduces the harm from losing the screen.",
     change: "What if the backup chart is packed under the baggage?",
     answer: "You may be unable to reach it in flight. Put a usable backup within reach and locate yourself on it before relying on that lower rating.",
     find: "hazard vs risk,how to read a risk matrix,likelihood vs severity,tablet failure,residual risk,skewing",
-    source: "RMH 4 · PHAK 2",
+    source: "RMH 4 Fig 4-1 · PHAK 2",
   },
   "why": {
     question: "Why can an earlier stop become harder to choose as you get closer to home?",

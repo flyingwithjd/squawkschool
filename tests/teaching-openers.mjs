@@ -73,6 +73,7 @@ await diagramTest(async({p,press,fit})=>{
   const sign=drill.locator(".sg-scene");
   const first=await sign.getAttribute("aria-label");
   assert.match(first,/arrow and A.*yellow B.*C and right arrow/);
+  await press(drill.getByRole("button",{name:"Show choices"}));
   await press(drill.locator('.sg-choices [data-sign="dir"]'));
   await press(drill.locator(".sg-details .pri"));
   assert.notEqual(await sign.getAttribute("aria-label"),first);

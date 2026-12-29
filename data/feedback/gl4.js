@@ -98,7 +98,7 @@ export default {
     "Ask the slower airplane to move left": "The pilot ahead may never hear you and has the right of way. As the one catching up, you’re responsible for changing course to the right and passing well clear."
   },
   "gl4-22": {
-    "Take the first spot because you’re flying lower": "The lower arrival generally has priority. That rule expressly bars cutting in front of or overtaking someone already on final. Keep that airplane in sight, stay clear and go around if needed.",
+    "Take the first spot because you’re flying lower": "The lower airplane generally has priority when two are coming in to land. You still can’t cut in front of or overtake someone already on final. Give them room.",
     "Turn ahead of the traffic after announcing on CTAF": "A position report helps the other pilot find you. It gives you no right to cut across final. Coordinate spacing and stay clear of the airplane already there, even though you’re lower.",
     "Compare approach speeds and land the slower airplane first": "Use approach speeds to judge how quickly a gap might close. Speed gives neither airplane priority here. Avoid turning ahead of or overtaking the airplane on final. Go around if spacing won’t work."
   },

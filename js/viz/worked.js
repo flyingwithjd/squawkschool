@@ -6,21 +6,7 @@ import { CASES } from "../../data/worked.js?v=826de2cfe4";
 import { playReply } from "./play-reply.js?v=826de2cfe4";
 import { picture } from "./worked-art.js?v=826de2cfe4";
 import { revealInPlace } from "./reveal-in-place.js?v=826de2cfe4";
-
-// Keep lookup exercises solvable before the explanation and offline.
-// The linked publication stays available even when reasoning is hidden.
-function lookupTable(data, ref, open, embedded) {
-  const {title, headings, rows, answer} = data;
-  const cells = (values, head=false) => h("tr", {}, values.map((value,i) =>
-    h(head || !i ? "th" : "td", {
-      ...(head || !i ? { scope:head ? "col" : "row" } : {}),
-      ...(open && i === answer ? { class:"is-relevant" } : {})
-    }, value)
-  ));
-  return h("table", {class:"worked-lookup"},
-    h("caption", {}, h("span",{},title), embedded ? h("span",{},ref[0]) : h("a",{href:ref[1],target:"_blank",rel:"noopener"},ref[0]+" ↗")),
-    h("thead", {}, cells(headings,true)), h("tbody", {}, rows.map(values=>cells(values))));
-}
+import { lookupTable } from "./lookup-table.js?v=826de2cfe4";
 
 export function mount(host, { example, initial = null, resume, onProgress, teaching, embedded }) {
   const item = CASES[example];

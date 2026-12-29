@@ -5,7 +5,8 @@ const PHAK_S = ["", "chapter-1-introduction-flying", "chapter-2-aeronautical-dec
 export const phakUrl = n => `${FAA}/regulationspolicies/handbooksmanuals/aviation/phak/${PHAK_S[n]}`;
 export const afhUrl = (n) => `${FAA}/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/${String(n + 1).padStart(2, "0")}_afh_ch${n}.pdf`;
 export const gumpsRef = FAA + "/sites/faa.gov/files/2022-01/NovDec2009.pdf#page=24";
-export const aimUrl = (ch, sec) => `${FAA}/air_traffic/publications/atpubs/aim_html/chap${ch}_section_${sec}.html`;
+export const aimUrl = (ch, sec, paragraph) =>
+  `${FAA}/air_traffic/publications/atpubs/aim_html/chap${ch}_section_${sec}.html` + (paragraph ? `#${ch}-${sec}-${paragraph}` : "");
 // These appendices are standalone documents. A link to the whole part
 // would make students hunt through hundreds of unrelated provisions.
 export function appendixUrl(part, letter) {
@@ -24,13 +25,13 @@ export function regulationUrl(number, title = 14) {
 // Printed and PDF pages differ between these Cessna study copies. Supply
 // a copy only for a citation that names the aircraft manual explicitly.
 export const studyManuals = {
-  round: {name:"172SIM Rev. 5", url:"https://www.flykentucky.com/wp-content/uploads/2023/10/Cessna-172S-POH.pdf",
+  round: {name:"172SIM Rev. 5", panel:"Round gauges", host:"Fly Kentucky", url:"https://www.flykentucky.com/wp-content/uploads/2023/10/Cessna-172S-POH.pdf",
     offsets:[0,8,36,52,76,112,136,162,216,240],
     figures:{"2-1":40,"2-2":41,"2-3":42,"3-1":66,"5-3":124,"5-4":125,"5-5":126,"5-11":135}},
-  nav: {name:"172SPHAUS-04", url:"https://oregonstateflyingclub.org/aircraft/172SPOH.pdf",
+  nav: {name:"172SPHAUS-04", panel:"NAV III", host:"Oregon State Flying Club", url:"https://oregonstateflyingclub.org/aircraft/172SPOH.pdf",
     offsets:[0,8,36,60,96,146,170,194,266,292],
     figures:{"2-1":40,"2-2":41,"3-1":83,"5-1":155,"5-3":158,"5-4":159,"5-5":160,"5-6":163,"5-7":164,"5-8":165,"5-9":167,"5-10":168,"5-11":169}},
-  gfc: {name:"172SPHBUS-04", url:"https://www.mfu-pilotenclub.at/wp-content/uploads/2026/01/dcl-poh.pdf",
+  gfc: {name:"172SPHBUS-04", panel:"NAV III with GFC 700", host:"MFU-Pilotenclub", url:"https://www.mfu-pilotenclub.at/wp-content/uploads/2026/01/dcl-poh.pdf",
     offsets:[0,22,52,80,120,168,192,220,300,326],
     figures:{"2-1":56,"2-2":57,"2-3":59,"3-1":106,"5-4":182,"5-5":183,"5-11":192,"6-3":204,"6-4":206,"6-5":207,"6-7":209,"6-8":210,"7-7":268}}
 };
@@ -60,7 +61,7 @@ export function studyManualLinks(source) {
       const url=book.url+"#page="+target;
       if(!out.some(row=>row.url===url))
         out.push({id:"manual-"+id+"-"+target,book:"Cessna",chapter,
-          title:"Cessna 172S study copy · "+chapter,url});
+          title:"Cessna 172S · "+book.panel+" · "+chapter+" · "+book.host,host:book.host,panel:book.panel,url});
     };
     // Link to the start of each page range. Preserve separate figures and
     // non-consecutive page references even when they share a single label.

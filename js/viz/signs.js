@@ -68,7 +68,7 @@ export function mount(host,opts={}) {
   const compare=opts.teaching && opts.mode==="learn";
   let {mode=opts.mode||"learn", group=opts.initial?.group??(compare?"same":"all"),
     current=opts.initial?.sign??(compare?"toff":"hold"),
-    deck=[], choices=[], picked=null, right=0, count=0}=draft;
+    deck=[], choices=[], picked=null, revealed=false, right=0, count=0}=draft;
   const F=frame(host,{cls:"capin ctrl-top signs"});
   F.root.insertBefore(F.ctrl,F.stage);
   const select=h("select",{class:"hv-sel","aria-label":"Filter airport signs"},GROUPS.map(([v,label])=>h("option",{value:v},label)));
@@ -105,6 +105,7 @@ export function mount(host,opts={}) {
     current=deck.pop();
     choices=shuffle([current,...foils(current)]);
     picked=null;
+    revealed=false;
     draw();
   }
   function showDetails(){
@@ -122,7 +123,7 @@ export function mount(host,opts={}) {
     showDetails();
   }
   function drill(){
-    const prompt=h("h3",{},"Which is the full message?");
+    const prompt=h("h3",{},"What does this sign tell you?");
     const score=h("span",{class:"label"});
     const options=h("div",{class:"sg-choices",role:"group","aria-label":prompt.textContent});
     const update=()=>{
@@ -147,7 +148,19 @@ export function mount(host,opts={}) {
     status.replaceChildren();
     display.replaceChildren(signScene(current,appearance[current]));
     wall.replaceChildren(display);
-    content.replaceChildren(score,prompt,options,status);
+    // In the sign drill, let the student read the sign before any
+    // wording can give it away. Keep the same hand across a detour.
+    content.replaceChildren(score,prompt);
+    if (!opts.embedded && !revealed && picked===null) {
+      const show=h("button",{type:"button",class:"btn sg-show"},"Show choices");
+      show.onclick=()=>{
+        revealed=true;
+        show.replaceWith(options);
+        revealInPlace(options,{focus:options.firstChild,keep:display});
+      };
+      content.append(show);
+    } else content.append(options);
+    content.append(status);
     update();
   }
   function draw(){
@@ -167,12 +180,12 @@ export function mount(host,opts={}) {
   if(mode==="drill"&&!choices.length) {
     // The instructor asks about the black B flanked by two arrows. Deal
     // that junction once, then use the rest of the mixed deck as usual.
-    if(opts.teaching && group==="all" && !deck.length) {
+    if((opts.teaching || opts.initial?.sign==="dir") && group==="all" && !deck.length) {
       deck=shuffle(pool().filter(k=>k!=="dir"));
       deck.push("dir");
     }
     deal();
   } else draw();
-  F.on(()=>Object.assign(draft,{mode,group,current,deck,choices,picked,right,count}));
+  F.on(()=>Object.assign(draft,{mode,group,current,deck,choices,picked,revealed,right,count}));
   return F;
 }

@@ -96,6 +96,7 @@ if(process.env.BROWSER){
           assert.match(await root.locator(".mt-art svg").getAttribute("aria-label"),new RegExp("1,200 and 4,000 .*Ceiling "+ceiling+" feet"));
         }else if(kind!=="metar2"){
           await p.goto(new URL(process.env.BASE||"http://127.0.0.1:8765").origin+"/lesson/gl8/"+kind);
+          if(kind==="metar")await act(root.locator('[data-v="metar"]'));
           await root.getByRole("button",{name:groupsFor(kind)[0],exact:true}).first().waitFor();
           await p.evaluate(()=>document.fonts.ready);
         }else await act(root.locator('[data-v="metar2"]'));

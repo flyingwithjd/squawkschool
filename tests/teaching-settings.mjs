@@ -50,8 +50,10 @@ await diagramTest(async({p,press,fit})=>{
   await button(tablet,"Add current paper charts");
   assert.equal(await tablet.locator(".rm-action").innerText(),"Show original plan");
 
-  const head=await visit("gl4/row",".rowv");
-  assert.equal(await head.locator('[data-v="head"]').getAttribute("aria-pressed"),"true");
+  const crossing=await visit("gl4/row",".rowv");
+  assert.equal(await crossing.locator('[data-v="conv"]').getAttribute("aria-pressed"),"true");
+  await press(crossing.locator('[data-v="head"]'));
+  assert.equal(await crossing.locator('[data-v="head"]').getAttribute("aria-pressed"),"true");
   await visit("gl3/vortex",".wake-flow",/3 kt from left/);
   const wake=await visit("wx3/wake",".wake-flow",/Go-around.*Climbing/);
   const jet=wake.getByRole("slider",{name:"Jet position"});

@@ -1,7 +1,7 @@
 import { replacePath } from "../core/route.js?v=826de2cfe4";
 // Open the course drawing in isolation. Teaching never creates a visit
 // to the lesson, submits a check or marks a saved checklist complete.
-import { loadLesson, lessonVisual, pageCases } from "./lesson.js?v=826de2cfe4";
+import { loadLesson, lessonVisual, pageCases, caseIllustration } from "./lesson.js?v=826de2cfe4";
 import { icon, copyPageLink, followInspection } from "./study-tools.js?v=826de2cfe4";
 import { citationLinks, pohLocator } from "../core/publications.js?v=826de2cfe4";
 import { h } from "../core/util.js?v=826de2cfe4";
@@ -33,9 +33,9 @@ export async function prepareTeaching(id,sid,tab,focus) {
       const panels=[].concat(page.viz).map((spec,i)=>{
         // Open on the example in the question. Keep these settings out of
         // lesson drafts, shuffled practice and the learner’s saved progress.
-        const {cue,initial}=cases[i];
+        const {cue}=cases[i];
         if(spec.type==="mnemo"&&cue)return {...spec,opts:{...spec.opts,cue}};
-        return initial===undefined?spec:{...spec,opts:{...spec.opts,initial}};
+        return caseIllustration(spec,cases[i]);
       });
       lessonVisual(view,panels,key,{pane:index,focus,letter:cases[index].letter},true);
     }

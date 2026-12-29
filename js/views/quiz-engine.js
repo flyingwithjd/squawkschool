@@ -1,9 +1,10 @@
 import { prepareExplanation, explanationFor, matchesMistake } from "../core/choice-explanation.js?v=826de2cfe4";
 import { sourceDetails as sources } from "../core/publications.js?v=826de2cfe4";
-import { allLabel } from "./practice.js?v=826de2cfe4";
-import { studyInfo, openStudyDialog } from "./studyhelp.js?v=826de2cfe4";
+import { lookupTable } from "../viz/lookup-table.js?v=826de2cfe4";
+import { allLabel, practiceButton } from "./practice.js?v=826de2cfe4";
+import { studyInfo } from "./studyhelp.js?v=826de2cfe4";
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, reviewTime, toast, loadPart } from "../core/util.js?v=826de2cfe4";
+import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=826de2cfe4";
 import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=826de2cfe4";
 import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=826de2cfe4";
 import { S, save } from "../core/store.js?v=826de2cfe4";
@@ -46,31 +47,6 @@ function priorChoice(it, mistake) {
   return "";
 }
 
-function practiceButton(it, title = "Work it out", repeat = false) {
-  const key=secKey(it);
-  if (!key) return null;
-  const trigger=h("button",{type:"button",class:"btn quiz-compare","aria-haspopup":"dialog"},title);
-  trigger.onclick=()=>{
-    const dialog=openStudyDialog(document.querySelector("main") || trigger.parentElement,trigger,title,"");
-    dialog.classList.add("quiz-work");
-    const body=dialog.querySelector(".study-body");
-    async function draw() {
-      body.replaceChildren(h("p",{role:"status"},"Opening the exercise…"));
-      try {
-        const {workThrough}=await loadPart(import.meta.url,"./work-through.js");
-        if(dialog.open && dialog.isConnected)await workThrough(dialog,key,it,repeat);
-      } catch {
-        if(!dialog.open || !dialog.isConnected)return;
-        const message=h("p",{role:"status"}, "Couldn’t open this exercise. Your quiz is still here.");
-        const retry=h("button",{type:"button",class:"btn",onclick:draw},"Retry");
-        body.replaceChildren(message,retry);
-        retry.focus({preventScroll:true});
-      }
-    }
-    draw();
-  };
-  return trigger;
-}
 // Tapping a choice or rating shouldn't move the page. Only follow explicit
 // navigation and keyboard focus that would be covered by a fixed header/nav.
 function clearBand() {
@@ -281,6 +257,7 @@ function session(host, opts, item) {
   }
   function mc(it) {
     body.append(h("p", { class: "qtext" })); body.lastChild.innerHTML = rich(it.q);
+    if (it.table) body.append(lookupTable(it.table));
     if (it.img) { const f = h("div", { class: "mb" }); f.innerHTML = it.img; body.append(f); }
     if (it.fig) body.append(figViewer(it.fig, { compact: true }));   // FAA-CT-8080-2H figure(s), zoomable
     const order = choiceOrder(it, opts.choiceLimit);
@@ -516,6 +493,7 @@ function session(host, opts, item) {
         line.addEventListener("toggle", () => {
           if (!line.open || line.children.length > 1) return;
           if (it.fig) line.append(figViewer(it.fig, {compact:true}));
+          if (it.table) line.append(lookupTable(it.table));
           if (it.img) line.insertAdjacentHTML("beforeend",it.img);
           line.append(missCard(r, false));
           autoTerms(line);
@@ -566,6 +544,7 @@ function session(host, opts, item) {
     const page = key ? `<a class="revisit-page" href="/lesson/${esc(key + (reviewPanes[it.id] || ""))}">Review the lesson page →</a>` : "";
     const wrap = h("div",{class:card ? "card mt miss" : "exam-explanation"});
     wrap.innerHTML = `${card ? `<p class="mq">${rich(it.q)}</p>` : ""}${r.ok?"":mine}${right}${it.why ? `<p class="dim" style="margin:10px 0 0;font-size:16px">${rich(explanationFor(it, r.ok ? undefined : r.pick))}</p>` : ""}${sources(it.src)}${page}`;
+    if (card && it.table) wrap.querySelector(".mq").after(lookupTable(it.table));
     if (it.fig?.length) wrap.append(answerFigures(it));
     return wrap;
   }

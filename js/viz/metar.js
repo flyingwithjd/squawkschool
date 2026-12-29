@@ -189,9 +189,11 @@ export function mount(host,opts={}){
   const F=frame(host,{cls:"metar capin ctrl-top"});
   F.root.insertBefore(F.ctrl,F.stage);
   const series=opts.initial?.series==="ceiling";
-  const keys=series?Object.keys(ceilingSeries):opts.kinds||["metar","metar2","taf","fb"];
-  const names={metar:"METAR 1",metar2:"METAR 2",taf:"TAF",fb:"Winds aloft",pirep:"PIREP"};
-  if(series)for(const k of keys)names[k]=ceilingSeries[k][0]+"Z";
+  // Keep the later practice reports from the reading available after
+  // the same-airport comparison. Each report keeps its own decoding state.
+  const keys=series?[...Object.keys(ceilingSeries),...opts.kinds||[]]:opts.kinds||["metar","metar2","taf","fb"];
+  const names={metar:series?"1653Z":"METAR 1",metar2:series?"KMCI":"METAR 2",taf:"TAF",fb:"Winds aloft",pirep:"PIREP"};
+  if(series)for(const k of Object.keys(ceilingSeries))names[k]=ceilingSeries[k][0]+"Z";
   const draft=opts.draft || {};
   let kind=draft.kind||(series?keys[0]:opts.kind)||keys[0],finding=draft.finding || false;
   const wrap=h("div",{class:"mt-wrap"});

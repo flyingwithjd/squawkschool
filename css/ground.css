@@ -515,7 +515,8 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 /* Fit the plotted area of a drawing and its controls on screen together.
    Text exercises below must grow with their content at every screen height. */
 @media (min-width:701px){.viz .stage,.viz.square .stage{max-height:max(340px,calc(100vh - 250px))}}
-.viz:is(.hv,.mnemo,.metar,.xcp,.radio,.signs,.chairfly) .stage { max-height:none; }
+.viz:is(.hv,.mnemo,.metar,.xcp,.radio,.signs,.chairfly,
+        .density,.cabin-oxygen,.climb-plan,.cruise-table) .stage { max-height:none; }
 .viz .corner.tl{white-space:pre-line}
 
 /* ---------- V-speeds dial (real ASI colors, muted; only the accent tick glows) ---------- */

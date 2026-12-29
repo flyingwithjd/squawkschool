@@ -2,6 +2,7 @@
 // on request. Closing the sheet returns to the same explanation and scroll.
 import { h, shuffle, loadPart } from "../core/util.js?v=826de2cfe4";
 import { citationLinks, pohLocator } from "../core/publications.js?v=826de2cfe4";
+import { lookupTable } from "../viz/lookup-table.js?v=826de2cfe4";
 import { mathIndex } from "../../data/math-index.js?v=826de2cfe4";
 import { reviewSkill, reviewRunways } from "../../data/math-review.js?v=826de2cfe4";
 import { icon } from "./study-tools.js?v=826de2cfe4";
@@ -28,12 +29,12 @@ function citations(value) {
   return list.childElementCount ? list : h("p",{class:"src"},value);
 }
 
-function situation([prompt,answer,source],fallbackSource) {
+function situation([prompt,answer,source],fallbackSource,table) {
   const model=h("details",{class:"compare-model"},h("summary",{},"Compare your answer"),
     h("p",{},answer),citations(source || fallbackSource));
   model.ontoggle=()=>revealStudyPanel(model);
   return h("section",{class:"compare-task"},
-    h("span",{class:"label"},"New situation · Unscored"),h("h3",{},prompt),model);
+    h("span",{class:"label"},"New situation · Unscored"),h("h3",{},prompt),table && lookupTable(table),model);
 }
 
 function comparison([prompt,answer,other,why,source],fallbackSource,fields) {
@@ -192,7 +193,7 @@ export async function workThrough(dialog,key,item,repeat=false) {
     body.append(comparison(challenge,item.src,group.entries[item.id]));
     if(math)body.append(mathPractice([math],true,summary("math","Try another calculation")));
   } else if(!math && follow) {
-    body.append(situation(follow,item.src));
+    body.append(situation(follow,item.src,group.tables?.[item.id] || item.table));
   }
   const practice=math&&!challenge?h("div",{class:"math-box"},h("p",{role:"status"},"Opening practice…")):null;
   if(practice)body.append(practice);

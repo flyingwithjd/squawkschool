@@ -7,6 +7,8 @@ import { ink,dim,bg,blue,red,gold,line,path,dot,group,box,arrow,many } from "./p
 import { metal,steel,edge,shadow,overhead } from "./drafting.js?v=826de2cfe4";
 import { river,town,hills,lake,runwayIcon } from "./map-ink.js?v=826de2cfe4";
 
+import { riskLevels } from "../../data/lesson-tables.js?v=826de2cfe4";
+
 const likelihood = [
   ["Probable","Prob.","could happen repeatedly"],
   ["Occasional","Occas.","could happen sometime"],
@@ -19,13 +21,7 @@ const severity = [
   ["Marginal","Marg.","minor injury or damage"],
   ["Negligible","Negl.","less than minor harm"]
 ];
-const levels = [
-  ["High", "High", "Serious", "Medium"],
-  ["High", "Serious", "Medium", "Low"],
-  ["Serious", "Medium", "Medium", "Low"],
-  ["Medium", "Medium", "Medium", "Low"]
-];
-export function riskLevel(row,col){return levels[row][col];}
+export function riskLevel(row,col){return riskLevels[row][col];}
 
 export const examples = [
   {
@@ -127,7 +123,7 @@ export function mount(host,{initial:scenario}={}){
     h("span",{},word),h("abbr",{"aria-label":word},short));
   const rows=likelihood.map(head),cols=severity.map(head);
   grid.append(h("span"),...cols);
-  const cells=levels.map((line,r)=>{
+  const cells=riskLevels.map((line,r)=>{
     grid.append(rows[r]);
     return line.map((level,c)=>{
       const b=button(level,()=>{custom=[r,c];update();});

@@ -156,9 +156,10 @@ export const reasoning = {
     source: "AFH Ch 18",
   },
   "fire": {
+    lessonStart: true,
     initial: {case:"Panel"},
-    question: "The Nav III 172S has a standby battery. Why might switching off the master leave an electrical fire energized?",
-    why: "A second battery may still be connected to essential circuits. The power sources and switch sequence depend on the installation.",
+    question: "You smell burning insulation behind the panel of a G1000 Skyhawk. If you switch off the master, what could still be supplying power?",
+    why: "The standby battery can still power the essential bus. That’s why you need the electrical fire checklist for the airplane you’re flying.",
     change: "You smell burning insulation behind the panel of a Nav III 172S with GFC 700. Which electrical sources does its fire checklist isolate first?",
     answer: "The standby battery, then the master. Use that aircraft’s complete electrical fire procedure. Avoid drafts and ventilate only after the fire is out.",
     find: "electrical smoke, standby battery fire, cabin vents, burning insulation, engine fire",
@@ -190,6 +191,7 @@ export const reasoning = {
     source: "C172S POH §3 · AFH Ch 18",
   },
   "systems": {
+    lessonStart: true,
     initial: {case:"Static source"},
     question: "Why would a restricted static line make you appear high and fast in a descent?",
     why: "Outside pressure rises as you descend. Pressure in a restricted line can lag low. That means too much indicated altitude and too large a difference between pitot and static pressure.",
@@ -199,8 +201,9 @@ export const reasoning = {
     source: "PHAK Ch 8 · AFH Ch 18",
   },
   "systems/2": {
+    lessonStart: true,
     initial: 1,
-    question: "Both screens are lit. Why are both artificial horizons missing?",
+    question: "Both screens are lit, but neither shows the horizon. What could they both have lost?",
     why: "If just one screen goes dark, the other may still show usable data. Here both screens work, but both lost the same attitude source. Moving that display won’t bring the horizon back. Compare the view outside with an independent standby instrument.",
     change: "A standby airspeed indicator has its own dial but shares a blocked pitot inlet with the primary system. Is it independent for this fault?",
     answer: "No. A second instrument may share the same pressure source. Check the actual system diagram and compare independent attitude and power information.",

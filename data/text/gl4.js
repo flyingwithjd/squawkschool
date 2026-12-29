@@ -129,6 +129,7 @@ export const reasoning = {
     source: "AC 90-66C 11.4, 11.7 · AIM 4-3-2, 4-3-3",
   },
   "dir": {
+    initial: {rwy:27,hand:"right",leg:"downwind"}, lessonStart: true,
     question: "You hear “right downwind, Runway 27.” Should you look north or south of this east-west runway?",
     why: "Look north. Imagine facing west on final. The right side of the airplane points north, so a right circuit puts downwind there. Traffic on downwind travels east.",
     change: "If Runway 27 has left traffic instead of right traffic, does the direction of travel on downwind reverse?",
@@ -161,11 +162,10 @@ export const reasoning = {
     source: "AIM 4-4-15",
   },
   "row": {
-    initial: {scene:"head"},
-    question: "Two airplanes approach head-on, one flying east and one west. How can both pilots turn right and move away from each other?",
-    why: "The eastbound pilot turns south and the westbound pilot turns north. Both turn right, as required, and their paths separate.",
-    change: "You’re catching another airplane from behind instead. Do both pilots turn?",
-    answer: "The airplane ahead has priority. As the overtaking pilot, move to the right to pass well clear. Both pilots keep looking for conflicts.",
+    question: "You’re flying north in airplane A. Airplane B is coming from the east at your altitude. Who gives way?",
+    why: "You do. Look out your right window. That’s where B is coming from, so B has the right of way. Stay well clear and don’t cross in front.",
+    change: "Switch to Head-on. You’re flying east and the other pilot is flying west. If you both turn right, which way does each airplane go?",
+    answer: "You turn south. The other pilot turns north. You’re facing opposite directions, so each right turn takes you away from the other airplane.",
     find: "right of way, who gives way, converging aircraft, head on, overtaking, landing priority",
     source: "14 CFR 91.113",
   },

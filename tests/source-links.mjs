@@ -51,7 +51,13 @@ function check(key,tag){
   if(/\b91\.155\b/.test(text))assert.ok(refs.some(r=>r.url===weather),text);
   if(/\b172S(IM|PH)/i.test(text))assert.ok(refs.some(r=>r.book==="Cessna"),key+" · "+text);
 }
-for(const [id,q] of Object.entries(QUESTIONS))check(id,q.src);
+for(const [id,q] of Object.entries(QUESTIONS)){
+  check(id,q.src);
+  if(/\b(?:C?172S\w*|POH)\b/i.test(q.src)){
+    assert.ok(!citationLinks(q.src).some(r=>r.chapter?.includes("How to use your flight manual")),
+      id+" · supply a source for the answer, beyond the handbook guide");
+  }
+}
 for(const [id,v] of Object.entries(transfers))check(id,v[4]||QUESTIONS[id]?.src);
 for(const [id,states] of Object.entries(SCEN)){
   assert.deepEqual(CASE_SOURCES[id],[...new Set(states.map(s=>s.src))],id+" · rebuild the catalog");
@@ -122,7 +128,28 @@ assert.equal(urls("AIM and Pilot/Controller Glossary").length,2);
 assert.equal(urls("AIM P/CG").length,1);
 assert.ok(urls("ACS PA.II.D · FAA Runway Safety").some(u=>u.endsWith("/airports/runway_safety")));
 assert.ok(urls("AIM 4-3-6 · FAA Safety Briefing, Mar/Apr 2024").some(u=>u.includes("Safety_Briefing_MarApr2024")));
+// The study guide counts a section once. A lesson with two references
+// in that section should link to both headings on the FAA page.
+const aimTargets=label=>citationLinks(label).filter(r=>r.book==="AIM").map(r=>new URL(r.url).hash);
+assert.deepEqual(aimTargets("AIM 4-2-4"),["#4-2-4"]);
+assert.deepEqual(aimTargets("AIM 4-3-2, 4-3-3 · AIM 4-3-2"),["#4-3-2","#4-3-3"]);
+assert.deepEqual(aimTargets("AIM 4-2-8 to 4-2-12"),["#4-2-8","#4-2-12"]);
+assert.deepEqual(aimTargets("AIM 2-3-3, TBL 2-3-1"),["#2-3-3","#c_runway_markings_2_3_3__c_runway_markings_2_3_3-tbl_1"]);
+assert.deepEqual(aimTargets("AIM 2-3-3, Table 2-3-2"),["#2-3-3","#c_runway_markings_2_3_3__c_runway_markings_2_3_3-tbl_2"]);
+assert.deepEqual(aimTargets("AIM 7-1"),[""]);
+assert.deepEqual(aimTargets("AIM 2-1-2 · 172SPHAUS-04 pp. 4-5, 4-10"),["#2-1-2"]);
+assert.ok(citationLinks(QUESTIONS["gl16-07"].src).some(r=>r.url?.endsWith("risk_management_handbook_2A.pdf#page=35")));
 const targets=tag=>studyManualLinks(tag).map(r=>Number(r.url.split("#page=")[1]));
+assert.deepEqual(targets(QUESTIONS["gl1-17"].src),[106]);
+assert.deepEqual(targets(QUESTIONS["fl1-18"].src),[105,106,107]);
+assert.deepEqual(targets(QUESTIONS["fw1-02"].src),[131,267]);
+assert.deepEqual(targets(QUESTIONS["fl1-16"].src),[91,99]);
+assert.deepEqual(targets(QUESTIONS["gl9c-07"].src),[67]);
+const oil=sourceDetails(QUESTIONS["gl1-17"].src);
+assert.match(oil,/NAV III/);
+assert.match(oil,/172SPHAUS-04 · p\. 4-10/);
+assert.match(oil,/Study copy from Oregon State Flying Club/);
+assert.match(oil,/your airplane’s approved handbook/);
 assert.deepEqual(targets("172SPHBUS-04 pp. 6-6, 6-7, 6-8, 6-20, 6-22"),[198,200,202,214,218]);
 assert.deepEqual(targets("172SPHBUS-04 §3 pp. 3-19 to 3-20, 3-38 · Fig 7-7, sheet 2"),[99,118,269]);
 assert.deepEqual(targets("172SIM pp. 2-6, 7-45"),[42,211]);

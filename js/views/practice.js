@@ -1,7 +1,39 @@
 import { canAsk } from "../core/srs.js?v=826de2cfe4";
 import { loadQuestions } from "../../data/questions/index.js?v=826de2cfe4";
-import { loadPart } from "../core/util.js?v=826de2cfe4";
+import { secKey } from "../../data/catalog.js?v=826de2cfe4";
+import { openStudyDialog } from "./studyhelp.js?v=826de2cfe4";
+import { h, loadPart } from "../core/util.js?v=826de2cfe4";
 
+// A quiz already has the question. Review can offer the same unscored
+// exercise using only its catalog entry until the student asks for it.
+export function practiceButton(it, title = "Work it out", repeat = false) {
+  const key=secKey(it);
+  if (!key) return null;
+  const trigger=h("button",{type:"button",class:"btn quiz-compare","aria-haspopup":"dialog"},title);
+  trigger.onclick=()=>{
+    const dialog=openStudyDialog(document.querySelector("main") || trigger.parentElement,trigger,title,"");
+    dialog.classList.add("quiz-work");
+    const body=dialog.querySelector(".study-body");
+    async function draw() {
+      body.replaceChildren(h("p",{role:"status"},"Opening the exercise…"));
+      try {
+        const [{workThrough},question]=await Promise.all([
+          loadPart(import.meta.url,"./work-through.js"),
+          it.q ? it : loadQuestions([it.id]).then(bank=>bank[it.id])
+        ]);
+        if(dialog.open && dialog.isConnected)await workThrough(dialog,key,question,repeat);
+      } catch {
+        if(!dialog.open || !dialog.isConnected)return;
+        const message=h("p",{role:"status"},it.q ? "Couldn’t open this exercise. Your quiz is still here." : "Couldn’t open the exercise. Your progress is saved.");
+        const retry=h("button",{type:"button",class:"btn",onclick:draw},"Retry");
+        body.replaceChildren(message,retry);
+        retry.focus({preventScroll:true});
+      }
+    }
+    draw();
+  };
+  return trigger;
+}
 export function allLabel(ids, setSize) {
   const n = ids.filter(id => canAsk(id)).length;
   return n > setSize ? `All ${n} in order` : "";

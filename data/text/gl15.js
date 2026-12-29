@@ -251,6 +251,7 @@ export const reasoning = {
     source: "AIM 2-2-3",
   },
   "poslights": {
+    lessonStart: true,
     initial: {heading:180},
     question: "A green light appears left of a red one on traffic straight ahead. Why consider a head-on encounter?",
     why: "Each wing keeps its own color. Facing the other airplane puts its right wing on your left. If you are approaching head-on or nearly so, both pilots turn right. Check bearing and closure as you scan.",

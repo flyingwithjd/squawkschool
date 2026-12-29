@@ -169,7 +169,7 @@ export async function mount(host, opts = {}) {
       draft.turn??=115;
     }
     const stop=systemsView.systems(S,F,{
-      draft, initial:opts.teaching||opts.focus==="wheel"?"brk":"air",
+      draft, initial:opts.focus==="wheel"?"brk":opts.initial?.system??"air",
       cowl,top:()=>bandB,animatePose,
       setPoseNow:p=>{ S.animate(null); curPose={...p}; S.pose(curPose); }
     });

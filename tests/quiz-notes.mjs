@@ -140,6 +140,28 @@ await diagramTest(async ({p,width,press})=>{
     assert.equal(new Set(hits).size,hits.length);
   }
 
+  // The chart has to be visible before a student answers, including in
+  // unscored practice. Reading the answer isn't a prerequisite for using it.
+  for(const id of ["gl11c-18","gl16-06","gl16-07"]){
+    await start([id]);
+    const matrix=id.startsWith("gl16");
+    const headers=matrix?["Likelihood","Catastrophic","Critical"]:["Altitude (MSL)","Below 10,000 ft","10,000 ft and above"];
+    const check=async table=>{
+      await table.waitFor();
+      assert.deepEqual(await table.locator("thead th").allTextContents(),headers);
+      assert.equal(await table.locator("tbody th[scope=row]").count(),4);
+      assert.ok(await table.evaluate(el=>el.scrollWidth<=el.clientWidth+2&&el.getBoundingClientRect().right<=innerWidth));
+    };
+    if(matrix)await check(root("table.worked-lookup"));
+    await choose(id,1);
+    await press(root(".verdict .quiz-compare"));
+    const sheet=p.locator("dialog.quiz-work");
+    await check(sheet.locator(".compare-task table.worked-lookup"));
+    assert.equal(await sheet.locator(".compare-model[open]").count(),0);
+    await press(sheet.locator("button[aria-label=Close]"));
+    await sheet.waitFor({state:"detached"});
+  }
+
   // Failure of the optional load must never block learning or scoring.
   await p.route("**/data/feedback/*.js*",route=>route.abort());
   await p.goto(site+"/lesson/gl1/parts");

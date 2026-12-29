@@ -83,6 +83,7 @@ const ifhTitles = ["","The National Airspace System","The Air Traffic Control Sy
 const ifhURL = FAA+"/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf";
 const weatherURL = FAA+"/regulationspolicies/handbooksmanuals/aviation/faa-h-8083-28b-aviation-weather-handbook";
 const riskURL = FAA+"/regulationspolicies/handbooksmanuals/risk-management-handbook-faa-h-8083-2a";
+const riskPDF = FAA+"/sites/faa.gov/files/2022-06/risk_management_handbook_2A.pdf";
 // Physical page numbers from the chapter openings in editions 15B and 28B.
 // Check these when changing editions. A browser without PDF anchors still
 // receives the entire document and the visible chapter number.
@@ -98,7 +99,7 @@ const weatherPDF = FAA+"/sites/faa.gov/files/FAA-H-8083-28B.pdf";
 
 // A question may cite more than one work. Repeated references to the same
 // chapter in a single source line count once towards recommended reading.
-export function parseSrc(str) {
+export function parseSrc(str, {paragraphs=false}={}) {
   const out = new Map();
   const add = (id,book,ord,chapter,title,url,secs) => out.set(id,{id,book,ord,chapter,title,url,secs});
   // A stand-alone aviation regulation tag can begin with §§. Leave
@@ -122,10 +123,12 @@ export function parseSrc(str) {
       if (!n || (Array.isArray(titles) && !titles[n])) continue;
       const url = book==="PHAK" ? phakUrl(n) :
         book==="AFH" ? afhUrl(n) : book==="IFH" ? ifhURL+(ifhStart[n] ? "#page="+ifhStart[n] : "") :
-        book==="RMH" ? riskURL : weatherStart[n] ? weatherPDF+"#page="+weatherStart[n] : weatherURL;
+        book==="RMH" ? (n===4 ? riskPDF+"#page=34" : riskURL) : weatherStart[n] ? weatherPDF+"#page="+weatherStart[n] : weatherURL;
       add(book.toLowerCase()+n,book,n,book+" Ch "+n,titles?.[n] || BOOKS[book],url);
     }
   }
+  if (/\bRMH\s+(?:Ch\s*)?4\s+Fig(?:ure)?\.?\s*4-1\b/i.test(s))
+    add("rmh4","RMH",4,"RMH Fig 4-1","Risk Assessment Matrix",riskPDF+"#page=35");
   if (/\bAWH Fig\.? 24-3\b/i.test(s)) add("awh24-3","AWH",24,"AWH Fig 24-3","Obscuration effects on slant range visibility",weatherPDF+"#page=299");
   if (/\bPHAK\b/i.test(s)) {
     const appendix = s.match(/\bPHAK\s+App(?:endix)?\.?\s+([ABC])\b/i)?.[1]?.toUpperCase();
@@ -158,11 +161,23 @@ export function parseSrc(str) {
   if (/\bAIM\s+App(?:endix)?\.?\s+4\b/i.test(s)) {
     add("aim-app4","AIM",904,"AIM Appendix 4","FAA Form 7233-4 · International flight plan",FAA+"/air_traffic/publications/atpubs/aim_html/appendix_4.html");
   }
-  const aimReferences = /\bAIM\s*\d-\d+(?:-\d+)?(?:\s*(?:[·;,](?:\s*and)?|\band)\s*\d-\d+(?:-\d+)?\b)*/gi;
-  for (const [group] of s.matchAll(aimReferences)) for (const m of group.slice(3).matchAll(/\b(\d)-(\d+)(?:-\d+)?/g)) {
+  const aimReferences = /\bAIM\s*\d-\d+(?:-\d+)?(?:\s*(?:[·;,](?:\s*and)?|\band|\bto\b|–)\s*\d-\d+(?:-\d+)?\b)*/gi;
+  for (const [group] of s.matchAll(aimReferences)) for (const m of group.slice(3).matchAll(/\b(\d)-(\d+)(?:-(\d+))?/g)) {
     const c = +m[1], sc = +m[2];
     if (c<1 || c>8) continue;
-    add(`aim${c}-${sc}`,"AIM",c*100+sc,`AIM ${c}-${sc}`,`Chapter ${c}, ${AIM_T[c]} · Section ${sc}`,aimUrl(c,sc));
+    // Count a section once in a reading plan. Inside a lesson, preserve
+    // each cited paragraph so the student lands on the actual rule.
+    const paragraph=paragraphs && m[3];
+    const number=paragraph ? m[0] : `${c}-${sc}`;
+    add("aim"+number,"AIM",c*100+sc,"AIM "+number,`Chapter ${c}, ${AIM_T[c]} · Section ${sc}`,aimUrl(c,sc,paragraph));
+  }
+  // Table 2-3-1 lives in paragraph 2-3-3. The heading numbered
+  // 2-3-1 is a different destination (the section introduction).
+  if (paragraphs && out.has("aim2-3-3")) {
+    for(const [,n] of s.matchAll(/\b(?:TBL|Table)\s+2-3-([12])\b/gi)) {
+      const url=aimUrl(2,3)+"#c_runway_markings_2_3_3__c_runway_markings_2_3_3-tbl_"+n;
+      add("aim-tbl2-3-"+n,"AIM",203,"AIM Table 2-3-"+n,n==="1"?"Runway Marking Elements":"Number of Runway Threshold Stripes",url);
+    }
   }
   if (/\bAIM\b/.test(s) && !/\bAIM\s+(?:P\/CG|Pilot\/Controller Glossary)/i.test(s) && ![...out.values()].some(r=>r.book==="AIM")) {
     const n = s.match(/AIM Ch\s*(\d+)/i)?.[1];
@@ -279,7 +294,7 @@ export function parseSrc(str) {
 // Keep suggested reading grouped by book, but show the actual study copy
 // beside a citation in a question, worked explanation or lesson.
 export function citationLinks(text, includeGuide=true) {
-  const refs=parseSrc(text);
+  const refs=parseSrc(text,{paragraphs:true});
   if(!refs.some(r=>r.book==="POH"))return refs;
   const copies=studyManualLinks(text);
   if(!includeGuide || copies.length || refs.some(r=>r.url))return [...refs,...copies];
@@ -296,7 +311,12 @@ export function sourceDetails(tag) {
   const link = (row,label) => `<a href="${esc(row.url)}" target="_blank" rel="noopener" title="${esc(row.title)}">${esc(label)} ↗</a>`;
   if (rows.length === 1 && rows[0].url) return `<p class="src answer-ref">${link(rows[0],tag)}</p>`;
   if (!rows.some(row=>row.url)) return `<p class="src">${esc(tag)}</p>`;
-  return `<details class="answer-refs"><summary>${esc(tag)}</summary><div class="lesson-refs">${rows.map(r=>r.url?link(r,r.chapter):r.book==="POH"?`<span class="src">${esc(pohLocator(r.secs))}</span>`:"").join("")}</div></details>`;
+  const book=rows.find(r=>r.book==="Cessna");
+  const single=book && rows.every(r=>r.book==="POH" || r.host===book.host);
+  const summary=single ? "172S handbook · "+book.panel : tag;
+  const credit=single ? `<p class="src">Study copy from ${esc(book.host)}. For flight, use your airplane’s approved handbook.</p>` : "";
+  const choices=rows.map(r=>r.url?link(r,r.chapter):r.book==="POH"?`<span class="src">${esc(pohLocator(r.secs))}</span>`:"").join("");
+  return `<details class="answer-refs"><summary>${esc(summary)}</summary><div class="lesson-refs">${choices}</div>${credit}</details>`;
 }
 
 // Keep printed citations in place. A single source opens directly. When
