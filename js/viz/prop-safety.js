@@ -4,7 +4,7 @@ import {h,s} from "../core/util.js?v=dacae2cad9";
 import {path,group,box,line,dot,many,label,ink,gold,green,blue} from "./plot.js?v=dacae2cad9";
 import {metal,steel,edge,shadow,ice,hangar,flip,ridges} from "./drafting.js?v=dacae2cad9";
 
-const plan=new URL("../../assets/skyhawk-plan.png",import.meta.url).href;
+const plan=new URL("../../assets/skyhawk-plan.webp",import.meta.url).href;
 
 export function propSafety(prompt,{follow,retry,clear}){
   const scene = s("svg",{viewBox:"0 0 420 200",role:"img"});

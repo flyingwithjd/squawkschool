@@ -66,6 +66,7 @@ node tools/tag-sections.mjs --check
 node tests/validate.mjs
 node tests/catalog.mjs
 node tests/lesson-guides.mjs
+node tests/page-start.mjs
 node tests/question-sets.mjs
 node tests/acs-paths.mjs
 node tests/review-timing.mjs
@@ -97,7 +98,7 @@ node tests/trips.mjs
 node tests/investigations.mjs
 ```
 
-The catalog build writes `data/catalog.js`, `data/references.js`, each unit file under `data/guide/` and `data/questions/`, and the lesson list in `index.html`. The coverage and ACS builds update `data/coverage.json` and `data/acspages.js`. Edit the sources before running the builders. When adding a unit, include its guided comparison imports in `data/transfer.js`.
+The catalog build writes `data/catalog.js`, `data/references.js`, `data/test-index.js` and the unit files under `data/guide/` and `data/questions/`. The coverage and ACS builds update `data/coverage.json` and `data/acspages.js`. Edit the sources before running the builders. When adding a unit, include its guided comparison imports in `data/transfer.js`.
 
 The page-index build writes `data/pageindex.js`, `data/searchpages.js`, `data/teaching-index.js` and `data/review-panes.js`. The last three load on demand. The recap uses the review map to reopen a question’s diagram or worked example on its own lesson page. A borrowed diagram leaves the link with the original reading. Rebuild after editing a reading, glossary entry, teaching example, question, recall prompt or search normalization rule. Run `node tools/build-pageindex.mjs --check` to verify the files. Keep chapter examples in `PHAK_AUDIT.md` in sync with the question bank.
 
@@ -112,7 +113,7 @@ QA_DIR="$(mktemp -d)"
 npm install --prefix "$QA_DIR" playwright-core
 export NODE_PATH="$QA_DIR/node_modules"
 "$QA_DIR/node_modules/.bin/playwright-core" install webkit
-for test in clean-paths lookup-press study-session task-study related-questions student-lookup lesson-returns lesson-starts lesson-rotation student-recovery review-recovery review-destinations application-situations illustration-checks primary-nav activities preflight-map presolo worksheet-load checklists checklist-navigation landing-mobile-audio learning-journey ground-layout part-preview ramp-feedback flight-principles lesson-instruments lesson-previews figure-walks review-sets worked-examples answer-position short-field airport-lights airspace-contact
+for test in clean-paths build-refresh site-requests exam-loading lookup-press study-session task-study related-questions student-lookup lesson-returns lesson-starts lesson-rotation student-recovery review-recovery review-destinations application-situations illustration-checks primary-nav activities preflight-map presolo worksheet-load checklists checklist-navigation landing-mobile-audio learning-journey ground-layout part-preview ramp-feedback flight-principles lesson-instruments lesson-previews figure-walks review-sets worked-examples answer-position short-field airport-lights airspace-contact
 do
   node "tests/$test.mjs" || exit 1
   WEBKIT=1 node "tests/$test.mjs" || exit 1
@@ -154,9 +155,13 @@ FULL=1 node tests/quiz-layout.mjs
 FULL=1 WEBKIT=1 WIDTHS=320,390,1024 node tests/quiz-layout.mjs
 ```
 
-Use `node tools/render-skyhawk.mjs` to regenerate the lightweight aircraft views after changing the shared model. Check the images on a small screen. Emulation cannot certify touch, sound, memory consumption or real-device performance.
+Install `cwebp` and use `node tools/render-skyhawk.mjs` to regenerate the lightweight aircraft views after changing the shared model. Check the images on a small screen. Emulation cannot certify touch, sound, memory consumption or real-device performance.
 
 ## Prepare a release
+
+The release script builds the startup lists from each route’s imports and the lesson catalog. It writes `data/start.js` for in-app navigation and `build.txt` for tab updates. After stamping, run `node tests/page-start.mjs --release` to verify every generated page. Use the `--skip-radio` option on both stamping runs when publishing the school and landing changes independently of Radio Trainer. Serve the site with caching enabled to check font and 3D module reuse.
+
+The four Inter weights use one locally hosted [Inter Latin variable file](https://fonts.google.com/specimen/Inter) under the existing SIL Open Font License in `LICENSES/Inter-OFL.txt`. Retain the individual weights for offline exports.
 
 Build the indexes and run the checks first. In a **release copy**, run `node tools/stamp-version.mjs`. This also generates the directory indexes for direct visits to course paths on static hosting. Include these indexes when publishing from the site root. Run the command again to confirm zero files change. Start a server from that copy, rerun the browser checks and confirm both the main site and Radio load. Preserve the asset credits and licenses. Have an instructor review the teaching material and check distribution rights before publication. Publishing is a separate step.
 

@@ -14,8 +14,8 @@ import { nightCase } from "./case-night.js?v=dacae2cad9";
 import { instruments } from "./case-instruments.js?v=dacae2cad9";
 import { esc, h } from "../core/util.js?v=dacae2cad9";
 
-const top = new URL("../../assets/skyhawk-overhead.png", import.meta.url).href;
-const side = new URL("../../assets/skyhawk-small.png", import.meta.url).href;
+const top = new URL("../../assets/skyhawk-overhead.webp", import.meta.url).href;
+const side = new URL("../../assets/skyhawk-small.webp", import.meta.url).href;
 const gold = "#ffb346", pale = "#ffe19a", ice = "#c1d6eb", white = "#eff5fc";
 const line = "#476079", faint = "#253a51", dark = "#0b1420", red = "#ff907c", mint = "#87dfbb";
 const N = (count, draw) => Array.from({length: count}, (_, i) => draw(i)).join("");

@@ -46,3 +46,46 @@ export function interceptLinks(isRoute) {
     navigate(link.href, {refresh:false});
   });
 }
+
+// Resolve only the requested view. Keep the current page mounted until
+// the next one is ready, including its text on direct lesson links.
+export const routes = [
+  [/^\/flight\/trips(?:\/([\w-]+)(?:\/(review))?)?$/, "lab-trips", "prepareTrips", "flight"],
+  [/^\/flight\/checks(?:\/([\w-]+))?$/, "lab-checks", "checks", "flight"],
+  [/^\/flight\/cockpit(?:\/(setup|mags))?$/, "cockpit", "mountCockpit", "flight"],
+  [/^\/flight(?:\/([0-5]))?$/, "flight", "flightLab", "flight"],
+  [/^\/$/, "overview", "home", "home"],
+  [/^\/notebook$/, "notebook", "notebook", "course"],
+  [/^\/session\/(PA\.[IVX]+\.[A-Z])(?:\/(questions))?$/, "task-session", "prepareTask", "course"],
+  [/^\/session\/review$/, "queues", "prepareSessionReview", "home"],
+  [/^\/session$/, "study-session", "studySession", "home"],
+  [/^\/course$/, "overview", "course", "course"],
+  [/^\/teach\/([\w-]+)\/([\w-]+)(?:\/(\d+)(?:\/([A-G]|[a-z][a-z0-9-]*))?)?$/, "teach", "prepareTeaching", "course"],
+  [/^\/module\/([\w-]+)$/, "overview", "moduleView", "course"],
+  [/^\/lesson\/([\w-]+)(?:\/([\w-]+)(?:\/example\/(\d+)|\/view\/(\d+)(?:\/([A-G]|[a-z][a-z0-9-]*))?|\/task\/(PA\.[IVX]+\.[A-Z]))?)?$/, "lesson", "prepareLesson", "course"],
+  [/^\/coverage$/, "coverage", "prepareCoverage", "course"],
+  [/^\/presolo$/, "presolo", "presolo", "tools"],
+  [/^\/check\/(s[1-4])(?:\/(written))?$/, "checks", "check", "tools"],
+  [/^\/review$/, "recall", "prepareReview", "review"],
+  [/^\/review\/questions$/, "queues", "prepareReviewQuestions", "review"],
+  [/^\/today$/, "queues", "prepareToday", "home"],
+  [/^\/scenario$/, "scenario", "scenario", "home"],
+  [/^\/blindspots(?:\/(quiz|[\w-]+\/[\w-]+))?$/, "blindlesson", "blindLesson", "map"],
+  [/^\/practice\/([\w-]+)$/, "queues", "preparePractice", "review"],
+  [/^\/drill\/([\w.-]+)$/, "queues", "prepareDrill", "map"],
+  [/^\/map$/, "pages", "map", "map"],
+  [/^\/guide\/([\w-]+)\/practice$/, "queues", "prepareSkillQuiz", "tools"],
+  [/^\/guide(?:\/([\w-]+))?$/, "pages", "guide", "tools"],
+  [/^\/tools$/, "resources", "tools", "tools"],
+  [/^\/mental-math$/, "mental-math", "mentalMath", "tools"],
+  [/^\/procedures(?:\/([\w-]+)(?:\/([\w-]+))?)?$/, "procedures", "procedures", "tools"],
+  [/^\/acs(?:\/([a-zA-Z0-9.]+))?$/, "acs", "acs", "tools"],
+  [/^\/accidents(?:\/([\w-]+))?$/, "accidents", "accidents", "tools"],
+  [/^\/figures(?:\/(\d+))?$/, "figview", "figures", "tools"],
+  [/^\/sim$/, "checks", "sim", "tools"],
+  [/^\/ktest$/, "ktest", "ktest", "tools"],
+  [/^\/sim\/(s[1-4])$/, "checks", "check", "tools"],
+  [/^\/glossary$/, "glossary-view", "prepareGlossary", "tools"],
+  [/^\/settings$/, "resources", "settings", "tools"],
+  [/^\/about$/, "resources", "about", "tools"],
+];

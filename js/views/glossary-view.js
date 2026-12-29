@@ -1,3 +1,4 @@
+import { preloadImports } from "../core/preload.js?v=dacae2cad9";
 import { sourceDetails } from "../core/publications.js?v=dacae2cad9";
 import pageIndex from "../../data/pageindex.js?v=dacae2cad9";
 import { visitState } from "../core/navigation.js?v=dacae2cad9";
@@ -9,6 +10,7 @@ const references = () => Promise.all([
   loadDictionary(), loadPart(import.meta.url,"./examples.js").catch(()=>null)
 ]);
 export async function prepareGlossary(focus) {
+  preloadImports("js/views/examples");
   const [terms,examples]=await references();
   return host => glossary(host, focus, terms, examples);
 }

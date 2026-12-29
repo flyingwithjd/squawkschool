@@ -1,3 +1,4 @@
+import { preloadImports } from "../core/preload.js?v=dacae2cad9";
 // Let a one-click lesson review stay one click. Only show a choice when
 // there's more than one way to practice, or nothing is due yet.
 import { page } from "./layout.js?v=dacae2cad9";
@@ -109,6 +110,8 @@ function board(host,lab,due){
 export async function prepareReview(){
   const due=dueIds(), lab=labReviews();
   if(due.length&&!lab.trips.length&&!lab.checks.length) {
+    preloadImports("js/views/queues");
+    preloadImports("js/views/quiz-engine");
     return (await import("./queues.js?v=dacae2cad9")).prepareReviewQuestions();
   }
   return host=>board(host,lab,due);

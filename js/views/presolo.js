@@ -179,7 +179,7 @@ export function presolo(host) {
         <path stroke="#887339" d="M-61 34v10H41V34M9 34V44M-28 44v9H-6v-9"/>
         <path stroke="#ffc15f" d="M-78 28H-89Q-106 28-106 11V-19Q-106-36-89-36H89Q106-36 106-19V11Q106 28 89 28H78" stroke-width="1.5" stroke-dasharray="5 4"/>
         <path d="M-86 28l6-4v8Zm167 0 7-4v8ZM47-36l-7-4v8Z" fill="#ffcf70"/>
-        <image href="/assets/skyhawk-overhead.png" x="-49" y="-77" width="81" height="81" transform="rotate(90 -8 -36)"/>
+        <image href="/assets/skyhawk-overhead.webp" x="-49" y="-77" width="81" height="81" transform="rotate(90 -8 -36)"/>
       </g>
     </svg></section>
     <section class="solo-test card"><div><span class="label">30 questions · Untimed</span>

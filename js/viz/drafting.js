@@ -3,9 +3,9 @@
 import { yokeMark } from "./yoke.js?v=dacae2cad9";
 import { dim,ink,blue,gold,bg,muted,line,path,dot,group,box,rad,label,many,poly } from "./plot.js?v=dacae2cad9";
 const profile = new URL("../../assets/skyhawk-profile.svg",import.meta.url).href;
-const small = new URL("../../assets/skyhawk-small.png",import.meta.url).href;
-const plan = new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;
-const side = new URL("../../assets/skyhawk-side.png",import.meta.url).href;
+const small = new URL("../../assets/skyhawk-small.webp",import.meta.url).href;
+const plan = new URL("../../assets/skyhawk-overhead.webp",import.meta.url).href;
+const side = new URL("../../assets/skyhawk-side.webp",import.meta.url).href;
 export const metal="#bfd4eb", steel="#7797b7", edge="#405e7e", shadow="#09111d", ice="#d4eaff";
 export const halo=(x,y,r,c=gold)=>dot(x,y,r,c+"0a")+dot(x,y,r*.64,c+"20")+dot(x,y,r*.31,c+"38")+dot(x,y,r*.15,c);
 // Front elevation. Locate by the center of the base, with the signal

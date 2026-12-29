@@ -10,7 +10,7 @@ const fault=(x,y,r=10)=>dot(x,y,r,shadow,red,1.6)+
 const lamp=(x,y,c)=>halo(x,y,19,c)+dot(x,y,2.1,ink);
 const plane=overhead(100,78,192).repeat(2);
 function exterior(item){
-  // Use the actual wing stations and rudder tip of skyhawk-overhead.png.
+  // Use the actual wing stations and rudder tip of skyhawk-overhead.webp.
   const nav=lamp(176,57,green)+lamp(100,134,ink);
   if(item==="pos")return plane+nav+fault(24,57);
   if(item==="strobe")return plane+

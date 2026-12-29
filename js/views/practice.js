@@ -1,3 +1,4 @@
+import { preloadImports } from "../core/preload.js?v=dacae2cad9";
 import { canAsk } from "../core/srs.js?v=dacae2cad9";
 import { loadQuestions } from "../../data/questions/index.js?v=dacae2cad9";
 import { loadPart } from "../core/util.js?v=dacae2cad9";
@@ -10,6 +11,7 @@ export function allLabel(ids, setSize) {
 
 // Include answered items so an interrupted check can still explain mistakes.
 export async function prepareQuiz(ids) {
+  preloadImports("js/views/quiz-engine");
   const [engine, bank] = await Promise.all([
     loadPart(import.meta.url, "./quiz-engine.js"), loadQuestions(ids)
   ]);

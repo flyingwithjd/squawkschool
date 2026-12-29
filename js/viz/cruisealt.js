@@ -4,7 +4,7 @@
 import { h, s } from "../core/util.js?v=dacae2cad9";
 import { chips, frame, slider } from "./base.js?v=dacae2cad9";
 
-const plane=new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;
+const plane=new URL("../../assets/skyhawk-overhead.webp",import.meta.url).href;
 const degrees=n=>String(n).padStart(3,"0")+"°";
 const feet=n=>n.toLocaleString("en-US")+" ft";
 const terrain=1500;

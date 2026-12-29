@@ -82,7 +82,7 @@ function hub(p) {
       <p>Revisit any step below or clear this panel’s progress for another rehearsal.</p>
       <button type="button" class="btn pri" data-new>New rehearsal ${arrow}</button>`}
     </div>
-    <img src="/assets/skyhawk-side.png" alt="" width="1260" height="420">`;
+    <img src="/assets/skyhawk-side.webp" alt="" width="1260" height="420">`;
     if(!id)q("[data-new]").onclick=askReset;
   }
   function show(){

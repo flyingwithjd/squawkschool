@@ -4,7 +4,7 @@
 import { htmlScene } from "./kit.js?v=dacae2cad9";
 import { h } from "../core/util.js?v=dacae2cad9";
 
-const airplane = new URL("../../assets/skyhawk-side.png", import.meta.url).href;
+const airplane = new URL("../../assets/skyhawk-side.webp", import.meta.url).href;
 const trainingDate = "Feb 29, 2028"; // Deliberate end-of-month edge, independent of the device clock.
 const names = {
   ann:"Annual inspection", time:"Time since inspection", xp:"Transponder test",

@@ -7,16 +7,23 @@
 import {createRequire} from "node:module";
 import fs from "fs"; import path from "path"; import crypto from "crypto";
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const skipRadio = process.argv.includes("--skip-radio");
 const section = ["landing", "radio"].find(name => process.argv.includes("--" + name));
+if (skipRadio && section === "radio") throw Error("Choose --radio or --skip-radio");
 if (!section) {
   const {writeCatalog} = await import("./build-catalog.mjs");
   writeCatalog();
   const {writeFleet} = await import("./build-fleet.mjs");
   writeFleet();
 }
-if ((!section || section === "radio") && fs.existsSync(path.join(ROOT,"radio"))) {
+if (!skipRadio && (!section || section === "radio") && fs.existsSync(path.join(ROOT,"radio"))) {
   const {writeDirectory} = await import("./build-radio-directory.mjs");
   writeDirectory();
+}
+const startup = await import("./page-start.mjs");
+if (!section) {
+  const file = path.join(ROOT, "data/start.js"), source = startup.startupIndex();
+  if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== source) fs.writeFileSync(file, source);
 }
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".js") ? [path.join(d, e.name)] : []));
 const files = [
@@ -32,8 +39,11 @@ const extra = [
   RCSS, path.join(ROOT, "radio/css/school.css"), RHTML, LCSS, LHTML, path.join(ROOT, "assets/brand/squawk-mark.svg"),
   ...["activities", "ground", "learn", "study-path", "flight-lab", "checklists"].map(name => path.join(ROOT, `css/${name}.css`)),
 ].filter(f => fs.existsSync(f));
+// The generated links are part of the stamped build, including the home page.
+const home = fs.readFileSync(HTML,"utf8");
+const initial = section ? home : startup.withInitialModules(home,"/");
 const strip = (t) => t.replace(/\?v=[0-9a-f]+/g, "").replace(/<meta name="build" content="[^"]*">\n?/, "");
-const hash = crypto.createHash("sha1"); for (const f of [...files, CSS, HTML, ...extra]) { hash.update(path.relative(ROOT, f)); hash.update(strip(fs.readFileSync(f, "utf8"))); }
+const hash = crypto.createHash("sha1"); for (const f of [...files, CSS, HTML, ...extra]) { hash.update(path.relative(ROOT, f)); hash.update(strip(f === HTML ? initial : fs.readFileSync(f, "utf8"))); }
 const fleet = path.join(ROOT, "assets/fleet");
 if (fs.existsSync(fleet)) for (const file of fs.readdirSync(fleet).filter(f=>f.endsWith(".bin")).sort()) {
   hash.update(file);
@@ -49,6 +59,7 @@ const sectionDir = section && path.join(ROOT, section) + path.sep;
 let changed = 0;
 const put = (f, t) => {
   if (sectionDir && !f.startsWith(sectionDir)) return;
+  if (skipRadio && f.startsWith(path.join(ROOT, "radio") + path.sep)) return;
   if (!fs.existsSync(f) || fs.readFileSync(f, "utf8") !== t) { fs.writeFileSync(f, t); changed++; }
 };
 for (const f of files) { let t = strip(fs.readFileSync(f, "utf8"));
@@ -57,13 +68,14 @@ for (const f of files) { let t = strip(fs.readFileSync(f, "utf8"));
   // The same brand asset is used as an SVG, a canvas image and a cockpit texture.
   t = t.replace(/(\/assets\/brand\/squawk-mark\.svg)(?=["'])/g, "$1"+Q);
   put(f, t); }
-let html = strip(fs.readFileSync(HTML, "utf8"));
+let html = strip(initial);
 html = html.replace(/(href="\/css\/(?:app|ground|learn|study-path|flight-lab)\.css|src="\/js\/app\.js)"/g, '$1'+Q+'"')
   .replace(/("three":\s*"[^"]+?\.js)"/, `$1${Q}"`).replace(/<meta name="build" content="[^"]*">\n?/, "")
   .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`);
 const stampMenu = t => t.replace(/((?:src|href)="(?:(?:\.\.)?\/)?(?:js\/(?:activities|gate)\.js|css\/activities\.css))"/g, `$1${Q}"`);
 const school = stampMenu(html);
 put(HTML, school);
+put(path.join(ROOT,"build.txt"),V+"\n");
 if (!section) {
   // GitHub Pages serves a directory index on a direct visit or reload.
   // Generate these only in the release copy, never during local preview.
@@ -77,10 +89,10 @@ if (!section) {
     if (fs.existsSync(file) && !fs.readFileSync(file, "utf8").includes(mark))
       throw Error("Refusing to replace existing " + file);
     fs.mkdirSync(path.dirname(file), {recursive:true});
-    put(file, entry);
+    put(file, startup.withInitialModules(entry, route));
   }
 }
-if (fs.existsSync(RHTML)) {
+if (!skipRadio && fs.existsSync(RHTML)) {
   let rhtml = strip(fs.readFileSync(RHTML, "utf8"));
   rhtml = rhtml
     .replace(/href="\.\.\/css\/app\.css"/, `href="../css/app.css${Q}"`)

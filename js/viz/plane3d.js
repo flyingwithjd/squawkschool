@@ -1,14 +1,18 @@
-import { ramp } from "./ramp.js?v=dacae2cad9";
 // 3D part explorer and feature tour for the C172S wireframe.
 import { frame, chips } from "./base.js?v=dacae2cad9";
 import { planeStage } from "./planestage.js?v=dacae2cad9";
-import { h, reduced } from "../core/util.js?v=dacae2cad9";
+import { h, reduced, loadPart } from "../core/util.js?v=dacae2cad9";
 import { tags3d } from "./tags3d.js?v=dacae2cad9";
 import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=dacae2cad9";
 export async function mount(host, opts = {}) {
   const { mode = "explore", draft = {} } = opts;
-  const systemsView = mode === "systems" ? await import("./systems3d.js?v=dacae2cad9") : null;
-  const clues = opts.inspection ? await import("./inspection-art.js?v=dacae2cad9") : null;
+  // The introductory ramp, systems tour and inspection overlay are separate
+  // lessons. Keep optional controls out of every other 3D view.
+  const [systemsView, clues, rampView] = await Promise.all([
+    mode === "systems" ? import("./systems3d.js?v=dacae2cad9") : null,
+    opts.inspection ? import("./inspection-art.js?v=dacae2cad9") : null,
+    opts.ramp ? loadPart(import.meta.url, "./ramp.js") : null
+  ]);
   if (!host.isConnected) return null;
   // Dimensions sit top-right on two lines, clear of the part title at bottom-left at every width.
   const SPEC = "Span 36 ft 1 in\nLength 27 ft 2 in".replace(/ /g, "\u00a0");   // each line stays whole on narrow phones
@@ -132,7 +136,7 @@ export async function mount(host, opts = {}) {
         parking.children.at(-1).scale.set(1.1, .54, 1);
       }
       S.scene.add(parking);
-      pickRamp = ramp(F, {
+      pickRamp = rampView.ramp(F, {
         previewButtons:S.previewButtons,
         turn:S.viewTurn,
         restoreTurn:v => S.viewCtl?.set(v, true),

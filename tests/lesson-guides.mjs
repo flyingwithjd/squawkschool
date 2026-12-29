@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { Script } from "node:vm";
+import { withInitialModules } from "../tools/page-start.mjs";
 import { coursePaths } from "../tools/course-paths.mjs";
 import { LESSONS } from "../data/catalog.js";
 import { loadGuide } from "../data/guide/index.js";
@@ -17,11 +18,13 @@ const dir = new URL("../data/guide/", import.meta.url);
 assert.deepEqual(readdirSync(dir).filter(f=>f.endsWith(".js")).sort(), ["index",...ids].map(id=>id+".js").sort());
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes("modulepreload"))[1];
-const preload = new Script(code);
 function preloads(pathname) {
+  const path = pathname.replace(/\/$/,"") || "/";
+  const page = paths.has(path) ? withInitialModules(html, path) : html;
+  const code = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes("modulepreload"))[1];
   const links = [];
-  preload.runInNewContext({location:{pathname}, document:{
+  new Script(code).runInNewContext({location:{pathname},window:{},document:{
+    documentElement:{classList:{contains:()=>false}},readyState:"loading",addEventListener(){},
     querySelector:()=>({content:"abc123"}), createElement:()=>({}), head:{append:link=>links.push(link.href)}
   }});
   return links.filter(url=>/^\/data\/(?:guide\/|lesson-prompts\.|lesson-answers\.|activities\.)/.test(url));
@@ -29,7 +32,7 @@ function preloads(pathname) {
 const maps = {PROMPTS, ANSWERS, ACTIVITIES, OPENERS};
 const merged = {PROMPTS:{}, ANSWERS:{}, ACTIVITIES:{}, OPENERS:{}};
 for (const id of ids) {
-  assert.deepEqual(preloads("/lesson/"+id+"/"), ["/data/guide/"+id+".js?v=abc123"]);
+  assert.deepEqual(preloads("/lesson/"+id+"/"), ["/data/guide/index.js?v=abc123", "/data/guide/"+id+".js?v=abc123"]);
   const guide = await loadGuide(id);
   assert.deepEqual(Object.keys(guide).sort(), Object.keys(maps).sort());
   for (const name of Object.keys(maps)) {
@@ -42,5 +45,5 @@ for (const id of ["","gl999","constructor","__proto__","index","%2e%2e","../text
   assert.deepEqual(preloads("/lesson/"+id+"/"), []);
   assert.throws(()=>loadGuide(id), /Unknown lesson/);
 }
-assert.deepEqual(preloads("/session/"), []);
+assert.deepEqual(preloads("/session/"), ["/data/guide/index.js?v=abc123"]);
 console.log(ids.length, "lesson guides match all prompts, answers, activities and openers.");

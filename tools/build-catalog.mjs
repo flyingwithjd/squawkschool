@@ -118,12 +118,6 @@ export function writeCatalog() {
     const file = new URL(`../data/${name}.js`, import.meta.url);
     if (!existsSync(file) || readFileSync(file, "utf8") !== next) writeFileSync(file, next);
   }
-  const shell = new URL("../index.html", import.meta.url);
-  const html = readFileSync(shell, "utf8");
-  const ids = /const lessonIds = \[[^\n]*?\];/;
-  if (!ids.test(html)) throw Error("Missing lesson preload list in index.html");
-  const next = html.replace(ids, `const lessonIds = ${JSON.stringify(Object.keys(LESSONS))};`);
-  if (next !== html) writeFileSync(shell, next);
 }
 
 if (fileURLToPath(import.meta.url) === process.argv[1]) writeCatalog();

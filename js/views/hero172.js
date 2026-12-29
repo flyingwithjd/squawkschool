@@ -334,7 +334,7 @@ export async function mountHero172(host,compact=false,aircraft="c172"){
     canvas.remove();
     stage.classList.add("static-airframe");
     stage.dataset.aircraft=id;
-    const path=compact?"/radio/css/"+(id==="c172"?"skyhawk.png":id+".webp"):"/assets/skyhawk-home.webp";
+    const path=!compact?"/assets/skyhawk-home.webp":id==="c172"?"/assets/skyhawk-quarter.webp":"/radio/css/"+id+".webp";
     stage.style.backgroundImage='url("'+new URL(path,import.meta.url)+'")';
   }
   try{

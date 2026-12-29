@@ -1,67 +1,29 @@
+import { preloadImports } from "./core/preload.js?v=dacae2cad9";
 import { S, exportJSON } from "./core/store.js?v=dacae2cad9";
 import { h, download } from "./core/util.js?v=dacae2cad9";
 import { unlockedAtLoad, whenUnlocked, watchStartup, retryStartup } from "./gate.js?v=dacae2cad9";
 import { destroyAll } from "./viz/index.js?v=dacae2cad9";
 import { beginVisit, initNavigation } from "./core/navigation.js?v=dacae2cad9";
-import { normalizePath, interceptLinks, routePath } from "./core/route.js?v=dacae2cad9";
+import { normalizePath, interceptLinks, routePath, routes } from "./core/route.js?v=dacae2cad9";
 const main = document.getElementById("main");
 const VIZ_HOST = ".viz, .figv, .hero172";
 function blockVizSelect(e) { if (e.target && e.target.closest && e.target.closest(VIZ_HOST)) e.preventDefault(); }
 document.addEventListener("selectstart", blockVizSelect);
 document.addEventListener("contextmenu", blockVizSelect);
-// Resolve only the requested view. Keep the current page mounted until
-// the next one is ready, including its text on direct lesson links.
-const routes = [
-  [/^\/flight\/trips(?:\/([\w-]+)(?:\/(review))?)?$/, "lab-trips", "prepareTrips", "flight"],
-  [/^\/flight\/checks(?:\/([\w-]+))?$/, "lab-checks", "checks", "flight"],
-  [/^\/flight\/cockpit(?:\/(setup|mags))?$/, "cockpit", "mountCockpit", "flight"],
-  [/^\/flight(?:\/([0-5]))?$/, "flight", "flightLab", "flight"],
-  [/^\/$/, "overview", "home", "home"],
-  [/^\/notebook$/, "notebook", "notebook", "course"],
-  [/^\/session\/(PA\.[IVX]+\.[A-Z])(?:\/(questions))?$/, "task-session", "prepareTask", "course"],
-  [/^\/session\/review$/, "queues", "prepareSessionReview", "home"],
-  [/^\/session$/, "study-session", "studySession", "home"],
-  [/^\/course$/, "overview", "course", "course"],
-  [/^\/teach\/([\w-]+)\/([\w-]+)(?:\/(\d+)(?:\/([A-G]|[a-z][a-z0-9-]*))?)?$/, "teach", "prepareTeaching", "course"],
-  [/^\/module\/([\w-]+)$/, "overview", "moduleView", "course"],
-  [/^\/lesson\/([\w-]+)(?:\/([\w-]+)(?:\/example\/(\d+)|\/view\/(\d+)(?:\/([A-G]|[a-z][a-z0-9-]*))?|\/task\/(PA\.[IVX]+\.[A-Z]))?)?$/, "lesson", "prepareLesson", "course"],
-  [/^\/coverage$/, "coverage", "prepareCoverage", "course"],
-  [/^\/presolo$/, "presolo", "presolo", "tools"],
-  [/^\/check\/(s[1-4])(?:\/(written))?$/, "checks", "check", "tools"],
-  [/^\/review$/, "recall", "prepareReview", "review"],
-  [/^\/review\/questions$/, "queues", "prepareReviewQuestions", "review"],
-  [/^\/today$/, "queues", "prepareToday", "home"],
-  [/^\/scenario$/, "scenario", "scenario", "home"],
-  [/^\/blindspots(?:\/(quiz|[\w-]+\/[\w-]+))?$/, "blindlesson", "blindLesson", "map"],
-  [/^\/practice\/([\w-]+)$/, "queues", "preparePractice", "review"],
-  [/^\/drill\/([\w.-]+)$/, "queues", "prepareDrill", "map"],
-  [/^\/map$/, "pages", "map", "map"],
-  [/^\/guide\/([\w-]+)\/practice$/, "queues", "prepareSkillQuiz", "tools"],
-  [/^\/guide(?:\/([\w-]+))?$/, "pages", "guide", "tools"],
-  [/^\/tools$/, "resources", "tools", "tools"],
-  [/^\/mental-math$/, "mental-math", "mentalMath", "tools"],
-  [/^\/procedures(?:\/([\w-]+)(?:\/([\w-]+))?)?$/, "procedures", "procedures", "tools"],
-  [/^\/acs(?:\/([a-zA-Z0-9.]+))?$/, "acs", "acs", "tools"],
-  [/^\/accidents(?:\/([\w-]+))?$/, "accidents", "accidents", "tools"],
-  [/^\/figures(?:\/(\d+))?$/, "figview", "figures", "tools"],
-  [/^\/sim$/, "checks", "sim", "tools"],
-  [/^\/ktest$/, "ktest", "ktest", "tools"],
-  [/^\/sim\/(s[1-4])$/, "checks", "check", "tools"],
-  [/^\/glossary$/, "glossary-view", "prepareGlossary", "tools"],
-  [/^\/settings$/, "resources", "settings", "tools"],
-  [/^\/about$/, "resources", "about", "tools"],
-];
-
 const styles = {};
 function studyStyles(section="study") {
   const template = document.getElementById(section+"-styles");
-  if (!template) return; // An earlier cached HTML shell may already include Flight Lab.
-  // Insert in cascade order, in parallel with the destination's scripts.
-  // A cached promise also covers a second navigation during the fetch.
-  return styles[section] ??= Promise.all([...template.content.children].map(link => new Promise((resolve, reject) => {
+  if (!template) return;
+  // A direct visit can already be loading these links. Navigation and
+  // older cached documents start them here, in the same cascade order.
+  const links = template.earlyLinks || [...template.content.children];
+  return styles[section] ??= Promise.all(links.map(link => new Promise((resolve,reject) => {
+    const fail = () => reject(new Error("Could not open " + link.href));
+    if (link.dataset.state === "ready") return resolve();
+    if (link.dataset.state === "failed") return fail();
     link.onload = resolve;
-    link.onerror = () => reject(new Error("Could not open " + link.href));
-    template.before(link);
+    link.onerror = fail;
+    if (!link.isConnected) template.before(link);
   })));
 }
 async function resolvePage(path) {
@@ -71,6 +33,8 @@ async function resolvePage(path) {
     if (name === "home" && !Object.keys(S().lessons).length && !Object.keys(S().items).length && !S().studyPlan?.length) {
       return {nav, mount:(await import("./views/welcome.js?v=dacae2cad9")).welcome};
     }
+    preloadImports("js/views/"+file);
+    if (file==="lesson" || file==="teach") preloadImports(file+"/"+match[1]);
     const args = match.slice(1);
     if (name === "prepareGlossary") args[0] = new URLSearchParams(location.search).get("term") || "";
     if (name === "acs" && !args[0]) args[0] = new URLSearchParams(location.search).get("q") || "";
@@ -150,20 +114,39 @@ whenUnlocked(() => {
   addEventListener("sqs:route", route);
   return route();
 });
-// Stale-cache guard: GitHub Pages lets a browser keep index.html for up to 10 minutes (longer for a home-screen app), so
-// a phone can keep running an old build. On load and whenever the tab comes back, fetch the page uncached and compare its
-// build stamp; if it is newer, reload once from a fresh URL (the ?b= query bypasses the cached page), then tidy the URL.
+// A phone can keep an old page across releases. Check the ten-character
+// release marker instead of downloading the full home page on every return.
 (function freshBuild() {
   const url = new URL(location.href);
   if (url.searchParams.has("b")) {
     url.searchParams.delete("b");
     history.replaceState(history.state, "", url);
   }
-  const cur = (document.querySelector('meta[name="build"]') || {}).content; if (!cur || !window.fetch) return;
-  const check = () => fetch("/?nc=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).then((t) => {
-    const m = t.match(/<meta name=.build. content="([0-9a-f]+)"/);  /* name=.build. on purpose: stamp-version strips the literal tag */ if (!m || m[1] === cur) return;
-    const k = "sqs.build." + m[1]; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) {}
-    const fresh = new URL(location.href); fresh.searchParams.set("b", m[1]); location.replace(fresh); }).catch(() => {});
+  const current = document.querySelector('meta[name="build"]')?.content;
+  if (!current || !window.fetch) return;
+  let checking = false, lastCheck = -Infinity;
+  async function check() {
+    if (document.hidden || checking || performance.now() - lastCheck < 30000) return;
+    checking = true;
+    try {
+      const response = await fetch("/build.txt?nc=" + Date.now(), {cache:"no-store"});
+      if (!response.ok) return;
+      const version = (await response.text()).trim();
+      if (!/^[0-9a-f]{10}$/.test(version)) return;
+      lastCheck = performance.now();
+      if (version === current || document.hidden) return;
+      const key = "sqs.build." + version;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+      const fresh = new URL(location.href);
+      fresh.searchParams.set("b", version);
+      location.replace(fresh);
+    } catch {
+      // Offline or storage unavailable. Keep the current lesson in place.
+    } finally {
+      checking = false;
+    }
+  }
   // Don't replace a page while someone is typing the code or just after
   // their first sign-in. Check on their next visit or return to this tab.
   if (unlockedAtLoad) setTimeout(check, 1500);

@@ -1,6 +1,7 @@
 // Render the same aircraft as the live three.js lessons. Run from repo root
 // with the site served at BASE and playwright-core on the module path.
 import {createRequire} from "node:module";
+import {execFileSync} from "node:child_process";
 import {writeFileSync} from "node:fs";
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
@@ -72,6 +73,11 @@ try{
     return images;
   });
   for(const [name,data] of Object.entries(images)){
-    if(process.argv.length<3 || process.argv.slice(2).includes(name))writeFileSync(name,Buffer.from(data,"base64"));
+    // Keep the source PNGs for earlier releases. Serve a lossless copy so
+    // the one-pixel lines and translucent edges survive at every size.
+    const packed=name==="radio/css/skyhawk.png"?"assets/skyhawk-quarter.webp":name.replace(/\.png$/, ".webp");
+    if(process.argv.length>2 && !process.argv.slice(2).some(f=>f===name || f===packed)) continue;
+    writeFileSync(name,Buffer.from(data,"base64"));
+    if(name!==packed)execFileSync("cwebp",["-quiet","-lossless","-exact","-m","6","-q","100",name,"-o",packed]);
   }
 }finally{await b.close()}

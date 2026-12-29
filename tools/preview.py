@@ -33,12 +33,16 @@ class Preview(SimpleHTTPRequestHandler):
             file = ROOT / "index.html"
         elif path.endswith("/"):
             file /= "index.html"
+        if path == "/build.txt":
+            return self.send_preview(file, BUILD + b"\n")
         if file.suffix not in {".html", ".js", ".css"} or not file.is_file():
             return super().send_head()
 
         # Keep preload links, dynamic imports and entry points in sync. An
         # earlier release may still be cached at the same localhost port.
-        body = STAMP.sub(BUILD, file.read_bytes())
+        return self.send_preview(file, STAMP.sub(BUILD, file.read_bytes()))
+
+    def send_preview(self, file, body):
         self.send_response(200)
         self.send_header("Content-Type", self.guess_type(str(file)))
         self.send_header("Content-Length", str(len(body)))

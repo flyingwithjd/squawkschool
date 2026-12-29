@@ -28,7 +28,7 @@ if(process.env.BROWSER)await diagramTest(async({p,open,press,fit})=>{
         positionView(hdg).lights.map(k=>k.toUpperCase()));
       const art=await svg.innerHTML();
       assert.equal(/NaN|Infinity/.test(art),false);
-      assert.equal(art.includes("skyhawk-overhead.png"),true);
+      assert.equal(art.includes("skyhawk-overhead.webp"),true);
       await fit(f);
     }
   }

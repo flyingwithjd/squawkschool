@@ -3,7 +3,7 @@
 import { h,s } from "../core/util.js?v=dacae2cad9";
 import { frame, chips, slider } from "./base.js?v=dacae2cad9";
 
-const plane = new URL("../../assets/skyhawk-overhead.png",import.meta.url).href;
+const plane = new URL("../../assets/skyhawk-overhead.webp",import.meta.url).href;
 const time = n => "16:" + String(n).padStart(2,"0") + "Z";
 export function snapshot(age) {
   const scan=0, built=9, now=built+age;

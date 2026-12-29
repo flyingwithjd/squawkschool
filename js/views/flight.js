@@ -56,7 +56,7 @@ function reference(plan, step, token) {
     case "walk":
     case "secure":
       return card("Cessna 172S", step.panel === "walk" ? "Preflight" : "On the ramp", `
-        <img src="/assets/skyhawk-side.png" width="1260" height="420" alt=""><p>${step.context || "Engine off. The airplane will stay on the ramp overnight."}</p>`);
+        <img src="/assets/skyhawk-side.webp" width="1260" height="420" alt=""><p>${step.context || "Engine off. The airplane will stay on the ramp overnight."}</p>`);
     case "exit":
       return card("Alfa", "Exiting the runway", `
         <svg viewBox="0 0 480 304" role="img" aria-label="Moving away from the runway. The tail is ${plan.clear?"past":"still short of"} the last solid line.">
@@ -67,7 +67,7 @@ function reference(plan, step, token) {
           <path d="M0 244H480V304H0Z" fill="#314156"/>
           <path d="M0 250H480" stroke="#acbdd2" stroke-width="3"/>
           <text x="240" y="284" fill="#e2eefa" font-size="20" text-anchor="middle">RUNWAY</text>
-          <image href="/assets/skyhawk-overhead.png" x="120" y="${plan.clear?7:80}" width="240" height="168"/>
+          <image href="/assets/skyhawk-overhead.webp" x="120" y="${plan.clear?7:80}" width="240" height="168"/>
         </svg><p>${step.context}</p>`);
     default:
       return circuitMap(plan,step.stop,step.traffic);

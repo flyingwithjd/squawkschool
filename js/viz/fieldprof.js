@@ -7,7 +7,7 @@ import {hangar, pine, ridges, halo} from "./drafting.js?v=dacae2cad9";
 import {many, path, group, line as stroke, dot, box, blue, green, label as lettering} from "./plot.js?v=dacae2cad9";
 import { h, s, reduced } from "../core/util.js?v=dacae2cad9";
 
-const skyhawk=new URL("../../assets/skyhawk-small.png",import.meta.url).href;
+const skyhawk=new URL("../../assets/skyhawk-small.webp",import.meta.url).href;
 const steps={
   "to-normal":[
     ["Ground roll","Apply power smoothly. Check power, engine indications and airspeed. Use rudder to stay on the centerline."],

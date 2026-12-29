@@ -5,7 +5,20 @@ import { readdirSync, readFileSync } from "node:fs";
 import { LESSONS, QUESTIONS, RETIRED, lessonItems, secKey } from "../data/index.js";
 import { QUESTIONS as catalog } from "../data/catalog.js";
 import { loadQuestions } from "../data/questions/index.js";
-import { buildQuestionSets } from "../tools/build-catalog.mjs";
+import { exclude, figures, duplicates } from "../data/test-index.js";
+import { buildQuestionSets, buildTestIndex } from "../tools/build-catalog.mjs";
+
+assert.equal(readFileSync(new URL("../data/test-index.js", import.meta.url),"utf8"), buildTestIndex());
+const stems = new Map();
+for (const q of Object.values(QUESTIONS)) {
+  const eligible = !q.type && Array.isArray(q.c);
+  assert.equal(exclude.has(q.id), !eligible, q.id);
+  if (!eligible) continue;
+  const stem = q.q.trim().toLowerCase();
+  if (!stems.has(stem)) stems.set(stem, q.id);
+  assert.equal(duplicates[q.id] || q.id, stems.get(stem), q.id);
+  assert.equal(figures[q.id], q.fig ? String(q.fig) : undefined, q.id);
+}
 
 const dir = new URL("../data/questions/", import.meta.url);
 const owners = Object.keys(LESSONS);

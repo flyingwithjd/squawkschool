@@ -5,8 +5,8 @@ import { h, s } from "../core/util.js?v=dacae2cad9";
 import { frame, chips, slider, sceneClock } from "./base.js?v=dacae2cad9";
 import { box,path as shape,group,many,dot,line as mark } from "./plot.js?v=dacae2cad9";
 import { metal,steel,shadow,flip,halo,edge } from "./drafting.js?v=dacae2cad9";
-const sideSmall=new URL("../../assets/skyhawk-small.png",import.meta.url).href;
-const sideLarge=new URL("../../assets/skyhawk-side.png",import.meta.url).href;
+const sideSmall=new URL("../../assets/skyhawk-small.webp",import.meta.url).href;
+const sideLarge=new URL("../../assets/skyhawk-side.webp",import.meta.url).href;
 import { selectedInk as gold, previewInk as ink } from "./wire-palette.js?v=dacae2cad9";
 
 // Resolve weight parallel and perpendicular to a straight, constant-speed,

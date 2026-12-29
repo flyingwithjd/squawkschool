@@ -11,9 +11,9 @@ import {alphaSign,holdLines,taxiTrainer} from "./runway-boundary.js?v=dacae2cad9
 import {mainWheel,noseWheel,rearTire} from "./wheel-detail.js?v=dacae2cad9";
 import {tankCheck,fuelIndications} from "./fuel-check.js?v=dacae2cad9";
 import { esc } from "../core/util.js?v=dacae2cad9";
-const planePath=new URL("../../assets/skyhawk-plan.png",import.meta.url).href;
+const planePath=new URL("../../assets/skyhawk-plan.webp",import.meta.url).href;
 const rampPath=new URL("../../assets/skyhawk-ramp.webp",import.meta.url).href;
-const sidePath=new URL("../../assets/skyhawk-side.png",import.meta.url).href;
+const sidePath=new URL("../../assets/skyhawk-side.webp",import.meta.url).href;
 const gold="#ffd066", metal="#b6cce6", faint="#6985a4", dim="#405971", dark="#0e1928", blue="#74bafa", warn="#ff966c", ok="#89d9be";
 const path=(d,c=metal,w=1.5,fill="none",attr="")=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="${fill}" ${attr}/>`;
 const circle=(x,y,r,c=metal,fill=dark,w=1.5)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="${fill}"/>`;

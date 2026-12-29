@@ -110,6 +110,7 @@ else {
     err.textContent = "Access granted.";
     gate.classList.add("approved");
     approved = true;
+    document.dispatchEvent(new Event("sqs:approved"));
     ready = watchStartup();
     openPage();
   }

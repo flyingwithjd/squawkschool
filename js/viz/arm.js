@@ -3,7 +3,7 @@
 import { frame, slider } from "./base.js?v=dacae2cad9";
 import { s, h } from "../core/util.js?v=dacae2cad9";
 
-const image = new URL("../../assets/skyhawk-side.png",import.meta.url).href;
+const image = new URL("../../assets/skyhawk-side.webp",import.meta.url).href;
 const start = 40, rest = 1985, restArm = 42.3;
 const format = v=>v.toLocaleString("en-US");
 export function balanceChange(arm, weight) {

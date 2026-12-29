@@ -1,3 +1,4 @@
+import { preloadImports } from "../core/preload.js?v=dacae2cad9";
 // Lazy visualization registry: each viz is its own module exporting mount(host, opts) -> { destroy }.
 // Page changes release the entire set. Each mounted illustration also has
 // its own idempotent handle, so a preview can release just its drawing.
@@ -15,11 +16,13 @@ function loadDiagram(spec) {
   // Keep the shared plane3d identity for saved progress and follow-ups.
   // A student opening a taxi exercise doesn't need the ramp, inspection
   // or systems modules. Start the selected model's imports immediately.
-  if (spec.type === "plane3d") {
-    if (spec.opts?.mode === "taxi") return loadPart(import.meta.url,"./taxiwind.js");
-    if (spec.opts?.mode === "walk") return loadPart(import.meta.url,"./walkaround.js");
+  let name = spec.type;
+  if (name === "plane3d") {
+    if (spec.opts?.mode === "taxi") name = "taxiwind";
+    if (spec.opts?.mode === "walk") name = "walkaround";
   }
-  return loadPart(import.meta.url,`./${spec.type}.js`);
+  preloadImports("js/viz/"+name);
+  return loadPart(import.meta.url,`./${name}.js`);
 }
 // WebKit can remember a failed static dependency even at a new URL for
 // its parent module. Offer a fresh document only after a retry has failed.

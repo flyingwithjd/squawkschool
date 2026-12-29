@@ -45,7 +45,10 @@ await diagramTest(async({p,press,fit})=>{
         await click(".cp-btns .btn.pri");
       }
     }
-    await click(".next-btns .pri");
+    // After a confident miss, Work it out is intentionally the primary
+    // action. Follow the actual Continue or recap control in either case.
+    if (i===3) await click('.next-btns a[href="/session"]');
+    else await press(p.locator(".next-btns").getByRole("button",{name:/^Continue ·/}));
   }
   await click(".session-explain summary");
   await p.locator(".session-explain a").waitFor();
