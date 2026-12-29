@@ -1,6 +1,6 @@
-import {moreCalls} from "./cues.js?v=d20f1b508d";
-import {available,airportById,frequencyFields,configuration,directions,directionName,missionTitle,seedFromBrowser,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=d20f1b508d";
-import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=d20f1b508d";
+import {moreCalls} from "./cues.js?v=a9a436c6c2";
+import {available,airportById,frequencyFields,configuration,directions,directionName,missionTitle,seedFromBrowser,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=a9a436c6c2";
+import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=a9a436c6c2";
 
 const options=(list,selected)=>list.map(([v,label])=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(label)}</option>`).join("");
 const select=(id,label,list,value)=>`<label class="select-row">${label}<select id="${id}">${options(list,value)}</select></label>`;

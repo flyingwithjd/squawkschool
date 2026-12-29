@@ -1,7 +1,6 @@
-import {NM} from "../radio/js/frequency-motion.js?v=d20f1b508d";
 // The chart, hit targets and gestures all use CSS pixels. Aircraft positions
 // stay in the runway frame as the camera moves over them.
-import {clamp} from "./aerodrome.js?v=d20f1b508d";
+import {clamp} from "./aerodrome.js?v=a9a436c6c2";
 
 export const aspect=.90;
 export function toScreen(cam,W,H,{u,v}){
@@ -12,7 +11,7 @@ export function toScreen(cam,W,H,{u,v}){
 export function airspaceRing(c,f,project,W,H,mini=false){
   if(!f.delta)return;
   const [x,y]=project({u:0,v:f.center});
-  const d=f.delta.radius*NM;
+  const d=f.delta.radius*f.nm;
   const [u,v]=project({u:d,v:f.center+d});
   const rx=u-x,ry=v-y;
   const near=Math.hypot((clamp(x,0,W)-x)/rx,(clamp(y,0,H)-y)/ry);
@@ -86,26 +85,37 @@ export function camera(flight,view,width,height){
   const field={u:0,v:f.center-45,k:Math.min(width/(2*f.end+80),height/260)};
   const overview=()=>{
     const d=f.down-f.center;
-    let u1=-f.end-154,u2=f.end+154,v1=Math.min(f.center,f.down,f.lane)-88,v2=Math.max(f.center,f.down)+89;
+    let u1=f.baseUp-100,u2=f.corner+100,v1=Math.min(f.center,f.down,f.lane)-88,v2=Math.max(f.center,f.down)+89;
     if(flight.monitoring){u1-=55;u2+=55;}
     else if(a.p.ft>1||!onPavement.has(a.phase)){
       u1=Math.min(u1,a.p.u-100);u2=Math.max(u2,a.p.u+100);
       v1=Math.min(v1,a.p.v-90);v2=Math.max(v2,a.p.v+90);
     }
-    if(w.entry?.overhead&&["crossing","teardrop","outside","entry","downwind"].includes(a.phase)&&w.laps<=1){
-      const turn=f.side*875;
-      u1=Math.min(-596,u1);u2=Math.max(f.end+100,u2);
-      v1=Math.min(v1,turn);v2=Math.max(v2,turn);
-    }
-    const k=Math.min((width-28)/(u2-u1),(height-14)/(v2-v1)/sy);
-    return {u:(u1+u2)/2,v:(v1+v2)/2+(d<0?0:3),k};
+    // Follow the leg actually flown. Fitting the whole planned
+    // teardrop before crossing put midfield against the top bezel.
+    let k=Math.min((width-28)/(u2-u1),(height-14)/(v2-v1)/sy);
+    if(flight.monitoring)return {u:(u1+u2)/2,v:(v1+v2)/2+(d<0?0:3),k};
+    // Leave space for the airplane, threshold and frequency controls
+    // at the edge of a small screen, even five miles from the runway.
+    const left=eased(-a.p.u*k/55),small=width<535||height<310;
+    const nearTop=left*eased((f.center-a.p.v)*k/48);
+    const nearBottom=width<560?left*eased((a.p.v-f.center)*k/48):0;
+    const top=Math.min(height*.44,Math.min(39,height*.21)+nearTop*(small?25:35));
+    const bottom=Math.min(height*.32,Math.min(33,height*.18)+nearBottom*26);
+    const pad=Math.min(28,width*.09);
+    const x1=Math.min(-f.end,a.p.u),x2=Math.max(f.end,a.p.u);
+    const y1=Math.min(f.lane,a.p.v),y2=Math.max(f.center,a.p.v);
+    k=Math.min(k,(width-2*pad)/(x2-x1),(height-top-bottom)/((y2-y1)*sy));
+    const u=clamp((u1+u2)/2,x2-(width/2-pad)/k,x1+(width/2-pad)/k);
+    const v=clamp((v1+v2)/2,y2-(height/2-bottom)/k/sy,y1+(height/2-top)/k/sy);
+    return {u,v,k};
   };
   if(view==="pattern"||flight.monitoring&&view!=="field")return overview();
   if(view==="field")return field;
   if(w.station==="departure"&&a.phase!=="inbound"&&a.phase!=="returning"){
     // Keep a three-mile traffic call visible, even 20 NM from the airport.
     // The full airport and route stay available in the Pattern view.
-    const k=Math.min((width-54)/660,(height-36)/(630*sy));
+    const k=Math.min((width-54)/7.4,(height-36)/(7*sy))/f.nm;
     return {u:a.p.u,v:a.p.v,k};
   }
   const detail=Math.min(width/125,height/(sy*89));

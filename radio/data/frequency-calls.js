@@ -2,9 +2,9 @@
 // station are distinct: a controller talking to a visitor is still the
 // controller. Only the exact selected aircraft's identifier is spliced in.
 // AIM 4-1-9, 4-2, 4-3; JO 7110.65 3-7 through 3-10.
-import {cherokee,bonanza,mooney,cirrus,skyhawk,diamond} from "./traffic.js?v=d20f1b508d";
-import {spellString,speakRunway} from "../js/callsign.js?v=d20f1b508d";
-import {pilotVoicesByModel} from "../js/traffic-voices.js?v=d20f1b508d";
+import {cherokee,bonanza,mooney,cirrus,skyhawk,diamond} from "./traffic.js?v=a9a436c6c2";
+import {spellString,speakRunway} from "../js/callsign.js?v=a9a436c6c2";
+import {pilotVoicesByModel} from "../js/traffic-voices.js?v=a9a436c6c2";
 
 // Fictional Liberty uses a simple circular Class D surface area. Real
 // limits are chart-specific. The 2,500 ft MSL top here is included.

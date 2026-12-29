@@ -1,4 +1,4 @@
-import {towerAtis,weatherReport} from "../radio/data/regional.js?v=d20f1b508d";
+import {towerAtis,weatherReport} from "../radio/data/regional.js?v=a9a436c6c2";
 
 // The observation, field strip, readback checks, wind checks and recording
 // all describe the same simulated conditions. The pilot can leave the

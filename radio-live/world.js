@@ -1,11 +1,12 @@
-import {LiveChannel} from "./channel.js?v=d20f1b508d";
-import {FrequencyWorld} from "../radio/js/frequency-world.js?v=d20f1b508d";
-import {Visitors} from "./traffic.js?v=d20f1b508d";
-import {point} from "../radio/js/frequency-motion.js?v=d20f1b508d";
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=d20f1b508d";
-import {landingIntent} from "../radio/js/pilot-meaning.js?v=d20f1b508d";
-import {observation} from "./weather.js?v=d20f1b508d";
-import {localRunway} from "../radio/data/frequency-calls.js?v=d20f1b508d";
+import {LiveChannel} from "./channel.js?v=a9a436c6c2";
+import {FrequencyWorld} from "../radio/js/frequency-world.js?v=a9a436c6c2";
+import {Visitors} from "./traffic.js?v=a9a436c6c2";
+import {point} from "../radio/js/frequency-motion.js?v=a9a436c6c2";
+import {entryMismatch} from "../radio/js/frequency-position.js?v=a9a436c6c2";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=a9a436c6c2";
+import {landingIntent} from "../radio/js/pilot-meaning.js?v=a9a436c6c2";
+import {observation} from "./weather.js?v=a9a436c6c2";
+import {localRunway} from "../radio/data/frequency-calls.js?v=a9a436c6c2";
 
 // Alternate midfield entry is a *quiet field* exercise. Cross at pattern
 // altitude, give the pattern and any arrival on the 45 priority. Never
@@ -58,9 +59,9 @@ export class LiveWorld extends FrequencyWorld {
     const {frame:f,own:a}=this;
     this.entry={direct:true};
     a.trail=[];
-    a.p=point(0,-f.side*355,1000);
+    a.p=point(0,f.center-f.side*1.8*f.nm,1000);
     this.expect("direct");
-    a.move("approaching",[point(0,-f.side*245,1000)],68,()=>{
+    a.move("approaching",[point(0,f.center-f.side*1.13*f.nm,1000)],68,()=>{
       this.note("Outside the pattern","You stayed outside without announcing the crossing. Reassess traffic before entering.");
       this.finish("Entry incomplete",true);
     });
@@ -81,7 +82,11 @@ export class LiveWorld extends FrequencyWorld {
       keywords:[{label:leg,any:[leg],critical:true}],forbid:["cleared","takeoff","line up","base","final","the option"]
     },{airport:this.airport,callsign:this.cs,weather:this.weather,airborneCTAF:true,voice,includeBody:true});
     const plan=landingIntent(graded.spoken||"");
+    if(/\b(?:overhead|over (?:the )?(?:field|airport|midfield)|crossing midfield now)\b/.test(graded.spoken||""))
+      return {issue:true,hint:"You’re still approaching midfield. Announce the direct entry you intend to make."};
     if(!graded.passed||plan==="conflict"||plan==="option")return {issue:true,hint:graded.retryHint||"State one intention, your entry and the downwind you’re joining."};
+    const hint=entryMismatch(this.air.atKey||this,graded.spoken,graded.digits);
+    if(hint)return {issue:true,hint};
     if(!crossingClear(this))return {issue:true,hint:"Stay outside. Recheck the pattern and traffic on the 45°."};
     return {act:"direct",plan:plan||null};
   }
@@ -94,9 +99,11 @@ export class LiveWorld extends FrequencyWorld {
     this.calls++;
     this.plan=result.plan;
     this.expect("listen");
-    this.note("Direct midfield","You crossed level at pattern altitude with no conflicting traffic on the 45° or in the pattern.");
     const f=this.frame;
-    this.own.move("entry",[point(0,f.center,1000),point(0,f.down,1000),point(55,f.down,1000)],59,()=>this.beginDownwind(true));
+    this.own.move("entry",[point(0,f.center,1000),point(0,f.down,1000),point(55,f.down,1000)],59,()=>{
+      this.note("Direct midfield","You crossed level at pattern altitude with no conflicting traffic on the 45° or in the pattern.");
+      this.beginDownwind(true);
+    });
     return result;
   }
 }

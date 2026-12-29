@@ -2,7 +2,7 @@
 // taxiway stations and holding positions from the airport file. Widths
 // are exaggerated, like the airplane symbols on a sectional diagram.
 // FAA AIM 2-3 and AC 150/5340-1M (see also runway-markings.js).
-import {designator,runwayPlan,runwayPaint} from "../radio/js/runway-markings.js?v=d20f1b508d";
+import {designator,runwayPlan,runwayPaint} from "../radio/js/runway-markings.js?v=a9a436c6c2";
 
 export const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const TAU=Math.PI*2;
@@ -50,7 +50,7 @@ export function surfacePlan(w){
   const sx=half*2/profile.length,sy=width/profile.width;
   const paint=[...runwayPaint(r,profile,{length:2*half,crossings:[]})];
   const endIds=r.ends.map((name,i)=>({name,...designator(name),sign:i?1:-1}));
-  return {r,profile,width,tw,half,endIds,sx,sy,paint,connectors,rail,y,tower,parallel:lane.id,bayPath:f.bayPath,
+  return {r,profile,width,tw,half,endIds,sx,sy,paint,connectors,rail,y,tower,parallel:lane.id,bayPath:f.bayPath,rampIn:f.rampIn.map(p=>[p.u,p.v]),gate:f.gate,
     start:Math.round(f.local(seg[0],seg[1]).u),finish:Math.round(f.local(seg[2],seg[3]).u),
     lead:Math.round(f.turn.u),ramp:{...ramp,...at(ramp)},bay:{...bay,...at(bay)},
     buildings:a.buildings.map(b=>({...b,...at(b)})),wind:w.weather.windDir-f.hdg};
@@ -206,7 +206,7 @@ function taxiways(c,p,k){
     box(c,pad.x-pad.w/2,pad.y-pad.h/2,pad.w,pad.h+(b?5:0),b?taxi:"#465b68",b?5:2.4);
   }
   const paved=[
-    [[start,rail],[finish,rail]],[[lead,ramp.y],[lead,rail]],
+    [[start,rail],[finish,rail]],[[lead,ramp.y],[lead,rail]],p.rampIn,
     ...p.connectors.map(t=>[[t.x,rail],[t.x,y]]),...upper,...lower];
   c.lineJoin="round";c.lineCap="round";
   if(k>1.8)for(const path of paved.slice(2))line(c,path,"#1e333e",tw+.92);
@@ -218,7 +218,7 @@ function taxiways(c,p,k){
     // Blue taxiway edge lights, with gaps at open junctions.
     for(const sign of [-1,1])for(let x=start;x<finish-7;x+=9){
       if(sign>0&&p.connectors.some(t=>Math.abs(t.x-x)<11))continue;
-      if(sign<0&&(Math.abs(x-lead)<10||Math.abs(x-bay.x)<bay.w*.5+4))continue;
+      if(sign<0&&(Math.abs(x-lead)<10||Math.abs(x-p.gate)<10||Math.abs(x-bay.x)<bay.w*.5+4))continue;
       lamp(c,x,rail+(ht+.84)*sign,k,"#74caff");
     }
     for(const t of p.connectors)for(const sign of [-1,1]){
@@ -246,6 +246,7 @@ function taxiways(c,p,k){
   }
   line(c,[[throughStart,rail],[finish-10,rail]],yellow,stripe);
   line(c,[[lead,ramp.y+3],[lead,rail-8]],yellow,stripe);
+  line(c,p.rampIn,yellow,stripe);
   line(c,p.bayPath.map(p=>[p.u,p.v]),yellow,stripe);
   for(const path of upper)line(c,path,yellow,stripe);
   for(const t of p.connectors){

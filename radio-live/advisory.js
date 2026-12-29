@@ -1,9 +1,10 @@
 // CTAF is a shared advisory frequency. A waiting pilot can ask what
 // you're doing or arrange spacing. No pilot issues a runway clearance.
-import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=d20f1b508d";
-import {localRunway} from "../radio/data/frequency-calls.js?v=d20f1b508d";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=d20f1b508d";
-import {draw} from "./channel.js?v=d20f1b508d";
+import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=a9a436c6c2";
+import {localRunway} from "../radio/data/frequency-calls.js?v=a9a436c6c2";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=a9a436c6c2";
+import {finalReport} from "../radio/js/frequency-position.js?v=a9a436c6c2";
+import {draw} from "./channel.js?v=a9a436c6c2";
 
 const extend=/\b(?:extend(?:ing)?|make room|go long|widen(?:ing)?|continue downwind)\b/;
 const no=/\b(?:unable|negative|cannot|can t|not able|no|can not)\b/;
@@ -42,9 +43,9 @@ export function answerAdvisory(w,p){
   if(w.field.tower)return false;
   if(p.act==="askPilot"){
     const a=addressedTraffic(p,w.planes,w.runway);
-    if(!a||!["arriving","downwind","base","final"].includes(a.phase)||!w.traffic.position(a))
+    if(!a||!["arriving","downwind","base","final","around","rollout","clear"].includes(a.phase)||!w.traffic.position(a))
       w.note("No reply","No single pilot answered. Keep looking and listening for traffic.");
-    else w.note("Intentions",a.actor.call+" answered your question about the approach.");
+    else w.note("Intentions","You asked "+a.actor.call+" about the approach. Listen for the reply.");
     return true;
   }
   if(p.act==="answer"&&w.question?.kind==="merge"){
@@ -87,7 +88,9 @@ export function askForSpace(w,a){
     w.need==="listen"&&!w.extra&&!w.question&&w.plan==="full"&&!runwayBlock(w,a,true);
   a.askedSpace=true;a.query=true;
   a.nextCheck=w.now+12;
-  w.traffic.offer(a,"","extendReady",{priority:3,life:7,valid,end:()=>{
+  // The aircraft clearing the runway often has the first transmission.
+  // Leave room for it, then ask only if the downwind still has time.
+  w.traffic.offer(a,"","extendReady",{priority:4,life:16,valid:()=>valid()&&w.own.remaining>19,end:()=>{
     if(valid())w.questionFrom(a,"downwind","space");
   }});
   return true;
@@ -104,8 +107,7 @@ export function trafficCue(w,{cue,first,rw}){
   if(q.kind==="intent")return cue("Answer "+q.actor.call,"Tell the waiting pilot where you are and what to expect.",
     first(down+", "+intention(w.plan)),first(down+", "+(w.plan==="full"?"touch and go":"full stop")));
   if(q.phase==="final"){
-    const miles=(w.own.p.u-w.frame.end)/90;
-    const report=miles<.6?"short final":miles<1.5?"one mile final":miles<2.5?"two mile final":"long final";
+    const report=finalReport(w.frame,w.own.p);
     return cue("Report your distance","Use your distance from the approach end of "+localRunway(w.field)+".",first(report+" "+rw+", "+intention(w.plan)));
   }
 }

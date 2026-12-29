@@ -1,60 +1,53 @@
 // Use the recording lengths, not a word-count estimate. The original
 // Bonanza readback timed out while the *controller* recording was playing.
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
-import {pilot} from "./radio-live-driver.mjs";
-import {takeFor} from "../radio-live/channel.js";
+import {pilot,readbacks} from "./radio-live-driver.mjs";
+import {recordedSeconds} from "./radio-live-duration.mjs";
 
-const cache=new Map();
-function length(w,q){
-  const file=takeFor(w.field,q.key);
-  if(!cache.has(file)){
-    const bytes=readFileSync(new URL("../radio/audio/"+file+".mp3",import.meta.url));
-    let i=bytes.indexOf("Info");
-    if(i<0)i=bytes.indexOf("Xing");
-    assert.ok(i>=0,file);
-    // All traffic takes are 24 kHz MPEG-2 layer III, 576 samples per
-    // frame. Include the receiver's tail before the next mic opens.
-    cache.set(file,bytes.readUInt32BE(i+8)*.024+.09);
-  }
-  return cache.get(file);
-}
-const answer={askRunup:"needRunup",north:"northRead",south:"southRead",
-  wind0:"trafficThanks",wind1:"trafficThanks",wind2:"trafficThanks"};
 let sessions=0,checked=0,crossings=0,furthest=0,nearestRelease=Infinity,signoffs=0;
 function listen(seed,mission,rate,seconds){
   const s=pilot({field:"KSQM",mission,seed},1);
   const {w,air,heard}=s;
-  air.duration=q=>length(w,q)/rate;
-  const take=air.take.bind(air);
+  air.duration=q=>recordedSeconds(w,q,rate);
+  const take=air.take.bind(air),crossing=new Set();
   air.take=()=>{
     const q=take();
+    if(q&&/\.fromTower\.enter(?:South)?$/.test(q.key)){
+      assert.ok(!crossing.size,"Two simultaneous crossing clearances");
+      crossing.add(q.target);
+    }
+    if(q?.key.endsWith(".toTower.out"))assert.ok(crossing.delete(q.who.id));
     if(q?.key.endsWith(".toTower.overhead")){
       const a=w.planes.get(q.who.id);
       assert.equal(a.phase,"overhead");
       assert.equal(a.p.ft,2500);
-      furthest=Math.max(furthest,Math.hypot(a.p.u,a.p.v-w.frame.center)/90);
+      furthest=Math.max(furthest,Math.hypot(a.p.u,a.p.v-w.frame.center)/w.frame.nm);
     }
     if(q&&/\.(?:from|to)Tower\.out$/.test(q.key)){
-      const a=w.planes.get(q.target||q.who.id),d=Math.hypot(a.p.u,a.p.v-w.frame.center)/90;
-      assert.ok(d>4.5&&w.frame.relative(a.p).z<0,q.key+" at "+d+" NM");
+      const a=w.planes.get(q.target||q.who.id),d=Math.hypot(a.p.u,a.p.v-w.frame.center)/w.frame.nm;
+      assert.ok(d>4.5&&(w.frame.relative(a.p).z>0)===a.southbound,q.key+" at "+d+" NM");
       nearestRelease=Math.min(nearestRelease,d);
       if(q.target)signoffs++;
     }
     return q;
   };
   s.advance(seconds);
+  // Follow even a clearance issued in the last second to its readback
+  // and sign-off. A pilot in a holding turn can take another full orbit.
+  const count=heard.length,open=[...crossing];
+  s.advance(22);
+  if(open.length)s.until(()=>open.every(id=>!crossing.has(id)),244);
   const ids=heard.map(q=>q.instruction??q.key);
-  for(const [i,key] of ids.entries()){
+  for(const [i,key] of ids.slice(0,count).entries()){
     const m=/^(tr-\w+)\.from(\w+)\.(\w+)$/.exec(key);
     const at=heard[i].time;
-    if(!m||m[3]==="roger"||at>seconds-34)continue;
+    if(!m||m[3]==="roger")continue;
     const [,id,station,call]=m;
     const hint=[seed,mission,rate,Math.round(at),key].join(" ");
-    assert.equal(ids[i+1],id+".to"+station+"."+(answer[call]??call),hint);
+    assert.equal(ids[i+1],id+".to"+station+"."+(readbacks[call]??call),hint);
     assert.ok(heard[i+1].time-at<=air.duration(heard[i])+2,hint);
     checked++;
-    if(call!=="enter"||at>seconds-160)continue;
+    if(!["enter","enterSouth"].includes(call))continue;
     const later=ids.slice(i+1).filter(q=>q.startsWith(id+".")).slice(0,5);
     assert.deepEqual(later,["toTower.enter","toTower.overhead","fromTower.roger","fromTower.out","toTower.out"].map(q=>id+"."+q),hint);
     crossings++;

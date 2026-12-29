@@ -4,6 +4,11 @@ import assert from "node:assert/strict";
 import {Flight} from "../radio-live/flight.js";
 import {takeFor} from "../radio-live/channel.js";
 
+// Most paired exchanges share a suffix. The rest have a distinct
+// pilot reply, e.g. a pilot reads back the issued departure direction.
+export const readbacks={radar:"copy",release:"out",enterSouth:"enter",cancel:"hold",holdLine:"hold",contact:"clear",askRunup:"needRunup",north:"northRead",south:"southRead",
+  wind0:"trafficThanks",wind1:"trafficThanks",wind2:"trafficThanks"};
+
 export function pilot(options,idle=0){
   const flight=new Flight(options,idle>0),w=flight.world,air=w.air;
   const heard=[],phases=new Set(),seen=new Set(),stations=new Set();
@@ -48,7 +53,9 @@ export function pilot(options,idle=0){
       if(q.own)assert.ok(!flight.monitoring);
       assert.ok(!air.key()&&!air.take());
       heard.push(q);
-      end=w.now+air.duration(q);
+      // Tuning into a transmission already in progress only plays
+      // the remainder. Match the live receiver's playback clock.
+      end=w.now+Math.max(.05,(q.seconds??air.duration(q))-(q.offset||0));
     }
   }
   function until(fn,limit=180){

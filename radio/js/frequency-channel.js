@@ -1,8 +1,8 @@
 // A single half-duplex receiver. Transmissions are *intentions* until they
 // win the frequency. Re-check the aircraft, runway and receiver at key-up.
 // Never deliver a delayed clearance from a previous channel or an old lap.
-import {channelBook} from "../data/frequency-calls.js?v=d20f1b508d";
-import {canAbbreviate} from "./callsign.js?v=d20f1b508d";
+import {channelBook} from "../data/frequency-calls.js?v=a9a436c6c2";
+import {canAbbreviate} from "./callsign.js?v=a9a436c6c2";
 
 export class AirChannel{
   constructor(w){
@@ -50,7 +50,12 @@ export class AirChannel{
   get tuned(){return this.w.station;}
   get due(){
     const w=this.w;
-    return this.queue.filter(q=>q.station===this.tuned && q.at<=w.now && (q.priority>=5 || w.now>=this.window))
+    // A routine release shouldn't start a whole exchange in the half
+    // second before the answer to a pilot on short final. Keep existing
+    // readbacks and urgent safety calls ahead of the landing clearance.
+    const answering=w.own.phase==="final"&&w.pending?.station===this.tuned&&
+      w.pending.priority>=8&&w.pending.at-w.now<=.85;
+    return this.queue.filter(q=>q.station===this.tuned && q.at<=w.now && (answering?q.priority>=8:q.priority>=5||w.now>=this.window))
       .sort((a,b)=>b.priority-a.priority || a.at-b.at || a.serial-b.serial)[0];
   }
   sweep(){

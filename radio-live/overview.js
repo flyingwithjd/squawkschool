@@ -2,8 +2,8 @@
 // The inset uses the same projection and contact list as the main view.
 // Dragging freezes its frame until release, so the viewport never runs
 // away from the pointer as a far-away aircraft flies out of the area.
-import {airspaceRing,aspect,toScreen,toWorld} from "./map-camera.js?v=d20f1b508d";
-import {box,line,dot,clamp} from "./aerodrome.js?v=d20f1b508d";
+import {airspaceRing,aspect,toScreen,toWorld} from "./map-camera.js?v=a9a436c6c2";
+import {box,line,dot,clamp} from "./aerodrome.js?v=a9a436c6c2";
 
 function bounds(f,contacts,cam,W,H){
   let l=-f.end-135,r=f.end+135,t=Math.min(f.down,f.ramp.v)-65,b=Math.max(f.down,f.center)+65;

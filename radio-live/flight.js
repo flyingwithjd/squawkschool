@@ -1,17 +1,17 @@
 // A flight is a brief plus a record of what actually flew. The brief never
 // sets a clearance, a route, the expected words or the student's intentions.
-import {ComRadio,mhz} from "./com.js?v=d20f1b508d";
-import {listenToWeather} from "./weather.js?v=d20f1b508d";
-import {FlyingWorld} from "./operations.js?v=d20f1b508d";
-import {distanceNM,sector} from "./routes.js?v=d20f1b508d";
-import {liveCue} from "./cues.js?v=d20f1b508d";
-import {crossingClear} from "./world.js?v=d20f1b508d";
-import {airportById,frequencyFields,localRunway} from "../radio/data/frequency-calls.js?v=d20f1b508d";
-import {intention} from "../radio/js/frequency-pilot.js?v=d20f1b508d";
-import {objective,phaseLabels} from "../radio/js/frequency-guide.js?v=d20f1b508d";
-import {inboundStart,flightPosition} from "../radio/js/frequency-arrivals.js?v=d20f1b508d";
-import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=d20f1b508d";
-import {point} from "../radio/js/frequency-motion.js?v=d20f1b508d";
+import {ComRadio,mhz} from "./com.js?v=a9a436c6c2";
+import {listenToWeather} from "./weather.js?v=a9a436c6c2";
+import {FlyingWorld} from "./operations.js?v=a9a436c6c2";
+import {distanceNM,sector} from "./routes.js?v=a9a436c6c2";
+import {liveCue} from "./cues.js?v=a9a436c6c2";
+import {crossingClear} from "./world.js?v=a9a436c6c2";
+import {airportById,frequencyFields,localRunway} from "../radio/data/frequency-calls.js?v=a9a436c6c2";
+import {intention} from "../radio/js/frequency-pilot.js?v=a9a436c6c2";
+import {objective,phaseLabels} from "../radio/js/frequency-guide.js?v=a9a436c6c2";
+import {inboundStart,flightPosition} from "../radio/js/frequency-arrivals.js?v=a9a436c6c2";
+import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=a9a436c6c2";
+import {point} from "../radio/js/frequency-motion.js?v=a9a436c6c2";
 
 export {frequencyFields,airportById,phaseLabels,validTail,AIRCRAFT_TYPES};
 export const directions=["north","northeast","east","southeast","south","southwest","west","northwest","straight"];
@@ -59,12 +59,13 @@ export function missionTitle(m,d){
 }
 export function locationOf(w,a=w.own){
   const p=a.phase,f=w.field;
+  if(a===w.own&&w.upwind&&p==="climb")return "Extending upwind";
   if(f.delta&&(p==="overhead"||p==="outbound"&&a===w.own&&(w.transition||w.leavingAsked||w.need==="released"))&&w.frame.outside(a.p))
     return distanceNM(a).toFixed(1)+" NM "+sector(w,a)+" · Clear of Class D";
   const here=a===w.own&&w.entry?.direct&&["entry","approaching"].includes(p)?(p==="entry"?"Direct midfield":"Outside pattern"):{
     orbit:"360 for spacing",runup:"Run-up area",initialClimb:"Runway heading",radarTransit:"Radar traffic",radarCrossing:"Crossing traffic",
     leaving:"Leaving · "+distanceNM(a).toFixed(1)+" NM "+sector(w,a),
-    request:"South of "+f.short,transit:distanceNM(a).toFixed(1)+" NM "+sector(w,a),
+    request:(a.southbound?"North of ":"South of ")+f.short,transit:distanceNM(a).toFixed(1)+" NM "+sector(w,a),
     overhead:distanceNM(a)<.48?"Over midfield":distanceNM(a).toFixed(1)+" NM "+sector(w,a),
     transition:distanceNM(a)<.5?"Over "+f.short:distanceNM(a).toFixed(1)+" NM "+sector(w,a),
     returning:"Returning to "+f.short,reposition:"Inbound • "+f.short,vectors:distanceNM(a).toFixed(1)+" NM "+sector(w,a),
@@ -76,13 +77,13 @@ export function locationOf(w,a=w.own){
   }[p]||phaseLabels[p]||"In flight";
   if(a===w.own&&w.transition&&p==="outbound")return distanceNM(a)<.5?"Over "+f.short:distanceNM(a).toFixed(1)+" NM "+sector(w,a);
   if(p==="downwind"){
-    if(Math.abs(a.p.u-w.frame.end)<35)return "Abeam RWY "+f.rw;
-    if(Math.abs(a.p.u)<90)return "Midfield "+f.side+" downwind";
-    if(a.p.u>w.frame.end+58)return "Extended "+f.side+" downwind";
+    if(w.frame.abeam(a.p))return "Abeam RWY "+f.rw;
+    if(w.frame.midfield(a.p))return "Midfield "+f.side+" downwind";
+    if(a.p.u>w.frame.turnAt+25)return "Extended "+f.side+" downwind";
   }
   if(p==="final"&&!(a===w.own&&w.straightFinal)){
-    const nm=(a.p.u-w.frame.end)/90;
-    if(nm<.4)return nm<0?"Over RWY "+f.rw:"Short final • RWY "+f.rw;
+    const nm=w.frame.finalMiles(a.p);
+    if(nm<.6)return nm<0?"Over RWY "+f.rw:"Short final • RWY "+f.rw;
     return nm.toFixed(1)+" NM final • RWY "+f.rw;
   }
   const s=a===w.own?flightPosition(w,here):here;
@@ -100,19 +101,16 @@ const nearJoin=a=>isDownwindEntry(a)||a.phase==="downwind"&&a.age<20||a.phase===
 // keeps its voice, track, parking slot and runway checks. A background
 // call can only be sent by a pilot actually doing that on this field.
 function replenish(w){
-  const retired=new Map();
-  let prior=new Set(),lastCross=-Infinity,lastDeparture=0,lastArrival=0;
+  let lastCross=-Infinity,lastDeparture=0,lastArrival=0;
   const update=()=>{
     const planes=[...w.planes.values()],now=w.now;
-    for(const id of prior)if(!w.planes.has(id))retired.set(id,now);
-    prior=new Set(w.planes.keys());
     if(planes.some(a=>["overhead","request","transit"].includes(a.phase)))lastCross=now;
     if(planes.some(a=>surface.has(a.phase)))lastDeparture=now;
     if(planes.some(a=>a.phase==="arriving"))lastArrival=now;
     // Keep a deliberate previous-departure gap for a possible line-up.
     if(now>16 && !(w.departingLead && (!w.departureUntil||now<w.departureUntil))){
-      const free=w.fleet.filter(a=>!w.planes.has(a.id)&&now-(retired.get(a.id)??-Infinity)>76);
-      const dep=free.find(a=>retired.has(a.id));
+      const free=w.fleet.filter(a=>w.traffic.canVisit(a));
+      const dep=w.fleet.find(a=>w.traffic.visits.has(a.id)&&w.traffic.canVisit(a,true));
       if(dep && !groundStop.has(w.own.phase) && now-lastDeparture>22 && !planes.some(a=>a.phase==="rollout"||a.phase==="final"&&a.remaining<25)){
         w.traffic.fromRamp(dep);lastDeparture=now;
       }else if(free.length && now-lastCross>72 && now>90 && planes.length<4){
@@ -139,7 +137,6 @@ export class Flight {
     this.com=w.com=new ComRadio(w,field=>new Flight({field,mission:"touch",tail:c.tail,type:c.type,
       seed:(c.seed^Math.imul(field.charCodeAt(3),27983))>>>0},true));
     this.maneuvers=[];
-    this.requestedOption=false;
     this.began=0;
     this.previous=w.own.phase;
     this.wasOption=false;
@@ -226,6 +223,7 @@ export class Flight {
       const p=w.own.phase;
       if(this.previous!==p){
         const action=completion[p];
+        if(p==="around")this.goFromFinal=this.previous==="final";
         if(action&&(p==="around"||this.previous==="final")){
           this.maneuvers.push({plan:action,at:w.now,option:this.wasOption,voluntary:action==="go"&&!!w.goReported});
         }
@@ -239,12 +237,14 @@ export class Flight {
     const w=this.world;
     if(this.monitoring||w.receivingWeather||w.done||w.air.active||!String(text).trim())return {busy:true};
     if(!this.com.onChannel)return this.com.transmit(String(text).trim());
-    const phase=w.own.phase;
+    const phase=w.air.atKey?.own.phase??w.own.phase;
     const answer=w.send(text,options);
     if(!answer.busy){
       this.visits.push({phase,act:answer.act,plan:answer.plan,depart:answer.depart,at:w.now,issue:!!answer.issue});
-      if(answer.plan==="option"&&!answer.issue)this.requestedOption=true;
-      if(answer.act==="go" && phase==="final")this.pilotFinalGo=true;
+      // The runway can become unavailable while another aircraft is
+      // transmitting. Count the pilot's actual report of that go-around
+      // even if the airplane started climbing before the mic was free.
+      if(answer.act==="go"&&(phase==="final"||phase==="around"&&this.goFromFinal))this.pilotFinalGo=true;
     }
     return answer;
   }
@@ -271,7 +271,9 @@ export class Flight {
   }
   get intended(){
     const m=this.mission;
-    if(m.plan==="option")return this.requestedOption?"full":"option";
+    // An approach can be discontinued before Tower ever grants the
+    // option. A request by itself does not complete that objective.
+    if(m.plan==="option")return this.maneuvers.some(a=>a.option)?"full":"option";
     if(!m.count)return "full";
     return this.maneuvers.filter(a=>a.plan===m.plan).length<m.count?m.plan:"full";
   }

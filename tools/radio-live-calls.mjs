@@ -12,6 +12,7 @@ import {extraLines} from "../radio-live/lines.js";
 const hash=data=>createHash("sha256").update(data).digest("hex");
 // Keep the chosen takes consistent across offline rebuilds.
 const selected={
+  "KSQM/tr-bonanza.fromTower.cancel": 59,
   "KSQA/tr-bonanza.aroundV": 31,
   "KSQA/tr-diamond.radio": 31,
   "KSQA/tr-mooney.radioAlt": 31,

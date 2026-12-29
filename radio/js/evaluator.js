@@ -3,12 +3,12 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=d20f1b508d";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=d20f1b508d";
-import {requestedPart} from "./clarifications.js?v=d20f1b508d";
-import {departureBearing,departureChecks} from "./departure.js?v=d20f1b508d";
-import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=d20f1b508d";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=d20f1b508d";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=a9a436c6c2";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=a9a436c6c2";
+import {requestedPart} from "./clarifications.js?v=a9a436c6c2";
+import {departureBearing,departureChecks} from "./departure.js?v=a9a436c6c2";
+import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=a9a436c6c2";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=a9a436c6c2";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -394,7 +394,7 @@ function parseNumbers(words,callsign,raw,airfield) {
     // Neither connector is a digit of a reported altitude or callsign.
     const preceding=words.slice(i-2,i).join(" "),following=words.slice(i+1,i+5).join(" ");
     if (/\b(?:45|forty five|four five)$/.test(preceding) &&
-        /^(?:(?:the )?(?:left |right )?(?:downwind|pattern|traffic)|enter|join|runway)\b/.test(following))return true;
+        /^(?:(?:the )?(?:midfield )?(?:left |right )?(?:downwind|pattern|traffic)|enter|join|runway)\b/.test(following))return true;
     if (/\b(?:teardrop|tear drop|back|midfield|overhead|inbound|turning)$/.test(preceding) &&
         /^(?:45|forty five|four five)\b/.test(following))return true;
     if (w==="to" && words[i-1]==="outside" && words[i+1]==="get")return true;
@@ -1104,9 +1104,9 @@ export function evaluateTransmission(rawText, spec, ctx) {
       const reports=positions(body.digitText);
       if(!reports.length)omittedDetail="position";
       const ok=reports.length>0 && reports.every(m=>m[1]===distance && m[2]===bearing);
-      checkItem(ok,kw.label,Boolean(kw.critical),`Give your distance and direction together. Your position is ${position} of the field.`);
+      checkItem(ok,kw.label,Boolean(kw.critical),`Give your distance and direction together. Your position is ${position.replace(/^1 miles /,"1 mile ")} of the field.`);
       if (!ok) polishTips.push(reports.length
-        ? "Check the position. I heard "+reports.map(m=>m[1]+" miles "+m[2]).join(" and ")+"."
+        ? "Check the position. I heard "+reports.map(m=>m[1]+(m[1]==="1"?" mile ":" miles ")+m[2]).join(" and ")+"."
         : "Give your distance and direction from the airport together.");
       return;
     }

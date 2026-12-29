@@ -1,7 +1,8 @@
-import {AirChannel} from "../radio/js/frequency-channel.js?v=d20f1b508d";
-import {frequencyTakes} from "../radio/data/frequency-audio.js?v=d20f1b508d";
-import {liveTakes} from "./takes.js?v=d20f1b508d";
-import {extraLines} from "./lines.js?v=d20f1b508d";
+import {resolveCall} from "./transmission.js?v=a9a436c6c2";
+import {AirChannel} from "../radio/js/frequency-channel.js?v=a9a436c6c2";
+import {frequencyTakes} from "../radio/data/frequency-audio.js?v=a9a436c6c2";
+import {liveTakes} from "./takes.js?v=a9a436c6c2";
+import {extraLines} from "./lines.js?v=a9a436c6c2";
 
 export function takeFor(field,key){
   const id=field.id+"/"+key;
@@ -23,6 +24,7 @@ export class LiveChannel extends AirChannel{
     super(w);
     this.alts=new Map();
     this.inProgress=new Map();
+    this.nextCarrier=new Map();
     this.missed=null;
     this.turns=new Map();
     for(const line of extraLines(w.field).values()){
@@ -39,6 +41,12 @@ export class LiveChannel extends AirChannel{
   }
   get tuned(){return this.offline?null:this.w.tuned;}
   begin(q){
+    const replacement=resolveCall(this.w,q);
+    if(replacement&&replacement!==q.key){
+      const line=this.book.get(replacement);
+      if(!line||q.station!==line.station||q.target!==line.target||q.who!==line.who)throw Error("Invalid radio substitution "+replacement);
+      Object.assign(q,line,{instruction:line.alternateFor||line.key});
+    }
     if(q.tag!=="courtesy")return super.begin(q);
     // A radio check with someone else doesn't establish contact with
     // the controlling facility or authorize a shorter callsign there.
@@ -104,12 +112,15 @@ export class LiveChannel extends AirChannel{
     for(const [station,q] of this.inProgress){
       if(this.remaining(q)>0)continue;
       this.inProgress.delete(station);
+      // Leave the same mic-release gap on an unmonitored channel.
+      // Otherwise a new pilot beats the readback by a single tick.
+      this.nextCarrier.set(station,w.now+.32);
       if(!w.done)q.end?.();
     }
     const other=new Map();
     this.queue=this.queue.filter(q=>q.expires>=w.now&&(!q.valid||q.valid()));
     for(const q of this.queue){
-      if(q.station===this.tuned||q.at>w.now||this.inProgress.has(q.station))continue;
+      if(q.station===this.tuned||q.at>w.now||this.inProgress.has(q.station)||w.now<this.nextCarrier.get(q.station))continue;
       const prior=other.get(q.station);
       if(!prior||q.priority>prior.priority||q.priority===prior.priority&&q.at<prior.at)other.set(q.station,q);
     }
@@ -124,7 +135,7 @@ export class LiveChannel extends AirChannel{
   }
   take(){
     const w=this.w;
-    if(this.busy||w.done||w.now<this.gapUntil)return null;
+    if(this.busy||w.done||w.now<this.gapUntil||w.now<this.nextCarrier.get(this.tuned))return null;
     const remote=w.com?.remote?.world;
     if(remote){
       const call=remote.air.take();
@@ -164,5 +175,14 @@ export class LiveChannel extends AirChannel{
     if(active?.serial===id&&active.own&&(!active.offset||active.offset<.25)&&
         (active.repeat||active===this.lastOwn))this.missed=null;
     super.finish(id);
+    // The old frequency needs the same release gap if the student
+    // switches COM immediately. A queued pilot must get to read back
+    // the clearance before an unrelated caller starts on that channel.
+    if(active?.serial===id&&!active.remote)
+      this.nextCarrier.set(active.station,Math.max(this.w.now+.3,this.gapUntil));
+    // An extended CTAF exchange can cover the entire turn to final.
+    // Give that report one usable gap before more routine traffic.
+    if(active?.serial===id&&active.station==="ctaf"&&this.w.need==="final"&&!this.w.hadOpening)
+      this.reserve(9.5);
   }
 }

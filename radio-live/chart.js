@@ -1,11 +1,11 @@
-import {overview} from "./overview.js?v=d20f1b508d";
-import {airspaceRing,camera,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=d20f1b508d";
-import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=d20f1b508d";
-import {mapInput} from "./map-input.js?v=d20f1b508d";
-import {terrain} from "./terrain.js?v=d20f1b508d";
-import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=d20f1b508d";
-import {plane,beacon} from "./aircraft.js?v=d20f1b508d";
-import {radioAircraft} from "../radio/js/callsign.js?v=d20f1b508d";
+import {overview} from "./overview.js?v=a9a436c6c2";
+import {airspaceRing,camera,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=a9a436c6c2";
+import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=a9a436c6c2";
+import {mapInput} from "./map-input.js?v=a9a436c6c2";
+import {terrain} from "./terrain.js?v=a9a436c6c2";
+import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=a9a436c6c2";
+import {plane,beacon} from "./aircraft.js?v=a9a436c6c2";
+import {radioAircraft} from "../radio/js/callsign.js?v=a9a436c6c2";
 
 const amber="#ffbd58",green="#7aebbf",sky="#9edbff",dark="#0e1a26";
 const round=n=>Math.round(n);
@@ -35,8 +35,24 @@ function labelRing(c,ring,{W,H,avoid},compact){
     if(b.x<6||b.x+w>W-6||b.y<6||b.y+h>H-6||avoid.some(o=>cross(b,o,4)))continue;
     box(c,b.x,b.y,w,h,"#0c1b2cf7",4);
     ink(c,text,px,py+.3,size,"#8bc1ff");
+    avoid.push(b);
     break;
   }
+}
+// Calibrate the map against the same nautical mile used by every call.
+// Let contacts, markings and the surface-area label take precedence.
+function distanceScale(c,{W,H,avoid},pixels,compact){
+  const max=compact?68:91;
+  const nm=[10,5,2,1,.5,.25,.1].find(n=>n*pixels<=max);
+  if(!nm||nm*pixels<26||H<170)return;
+  const length=nm*pixels;
+  const w=Math.max(60,length+12),h=27;
+  const b={x:W<560?W-w-10:12,y:H-h-10,w,h};
+  if(avoid.some(o=>cross(b,o,4)))return;
+  const x=b.x+w/2,y=b.y+20;
+  box(c,b.x,b.y,w,h,"#0c1824c9",4);
+  ink(c,nm+" NM",x,b.y+9,compact?10:11,"#bdd0e1");
+  line(c,[[x-length/2,y-4],[x-length/2,y],[x+length/2,y],[x+length/2,y-4]],"#a2b8c9",1.3);
 }
 function tag(c,b,owner,live,compact){
   const color=owner?amber:live?green:sky;
@@ -203,9 +219,10 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     const a=w.own;
     if(a.p.ft<5){if(a.phase==="ramp"||a.phase==="hold"){ownTrack.length=0;lastPos=null;}return;}
     if(flight.monitoring||!a.track)return;
-    if(lastPos&&Math.hypot(lastPos.u-a.p.u,lastPos.v-a.p.v)<6)return;
+    // Store a useful distance of history at any airport scale.
+    if(lastPos&&Math.hypot(lastPos.u-a.p.u,lastPos.v-a.p.v)<.015*w.frame.nm)return;
     lastPos={...a.p};ownTrack.push(lastPos);
-    if(ownTrack.length>330)ownTrack.shift();
+    if(ownTrack.length>600)ownTrack.shift();
   }
   function draw(dt=0,force=false){
     if(hidden||!size())return;
@@ -272,6 +289,10 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
       const [x,y]=project({u:sign*(p.half-17),v:p.y});
       avoid.push({x:x-18*k,y:y-.51*p.width*ky,w:36*k,h:p.width*ky});
     }
+    if(k<.5){
+      const [left,y]=project({u:-p.half,v:p.y});
+      avoid.push({x:left-2,y:y-p.width*ky/2-2,w:2*p.half*k+4,h:p.width*ky+4});
+    }
     const current=w.air.active;
     const talker=current?.who?.id||current?.target;
     const markers=[],outside=[];
@@ -327,7 +348,9 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
       const low=own||zoom?"":"  GND";
       const alt=high?"  "+feet(a.p.ft).toLocaleString("en-US")+"′":low;
       let b=pickLabel(c,m,name+alt,layout,compact);
-      if(!b&&high)b=pickLabel(c,m,(a.actor.tail||"TFC")+alt,layout,compact);
+      // Ownship has no traffic actor. When the long label doesn't fit
+      // alongside another plane, fall back to YOU rather than a tail.
+      if(!b&&high&&!own)b=pickLabel(c,m,(a.actor.tail||"TFC")+alt,layout,compact);
       if(!b)b=pickLabel(c,m,own?name:a.actor.tail||name,layout,compact);
       if(!b)continue;
       avoid.push(b);hits.push({...b,a});
@@ -342,6 +365,7 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     for(const b of edge){c.globalAlpha=b.m.opacity;paintEdge(c,b,compact);hits.push(b);}
     c.globalAlpha=1;
     labelRing(c,ring,layout,compact);
+    if(k<.8)distanceScale(c,layout,k*w.frame.nm,compact);
     compass(c,w,W,compact);
     mini?.paint(cam,all,talker,tracked,W,H,dpr);
   }

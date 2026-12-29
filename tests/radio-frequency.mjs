@@ -137,12 +137,32 @@ function flight(options){
 // Distances on the map agree with the first spoken position report.
 {
   const {w,heard,advance}=flight({start:"arrival",mix:"final"});
-  assert.equal(w.ahead.p.u-w.frame.end,90);
+  const mile=2*w.frame.end*1852/.3048/w.airport.runways[0].footLength;
+  assert.ok(Math.abs(w.ahead.p.u-w.frame.end-mile)<.01);
   advance(1);
   assert.match(heard[0].text,/one mile final/i);
   advance(3);
   const cross=[...w.planes.values()].find(a=>a.phase==="request");
-  assert.ok(Math.abs(Math.hypot(cross.p.u,cross.p.v-w.frame.center)-540)<2);
+  const range=()=>Math.hypot(cross.p.u,cross.p.v-w.frame.center)/mile;
+  const from=range();
+  assert.equal(Math.round(from),6);
+  advance(8);
+  assert.ok(Math.abs((from-range())*3600/8-90)<1);
+}
+
+// No room for the one-mile report. The first arrival still needs a
+// clearance and readback. It must not claim to be a mile out later.
+{
+  const {w,heard,advance,until}=flight({start:"arrival",mix:"final"});
+  const a=w.ahead;
+  assert.ok(w.air.key());
+  advance(23);
+  assert.ok(!a.authorized&&w.frame.finalMiles(a.p)<.61);
+  w.air.unkey();
+  until(()=>a.phase==="rollout",45);
+  const radio=heard.filter(q=>q.target===a.id||q.who===a.actor);
+  assert.deepEqual(radio.map(q=>q.key),[a.id+".fromTower.land",a.id+".toTower.land"]);
+  assert.equal(w.runway,a.id);
 }
 
 // A type, a tail and the requested position are independent. An
@@ -314,7 +334,7 @@ for(const [start,need,first] of [
   ["inbound","entryWeather","Liberty Tower Skyhawk 198TX ten southeast twenty five hundred inbound to land"],
   ["ramp","atis","Liberty Ground Skyhawk 198TX at the FBO ramp request taxi"]
 ]){
-  const {w,tx,heard,waitFor,advance}=flight({start});
+  const {w,tx,heard,waitFor,until}=flight({start});
   tx(first);
   waitFor(need);
   assert.match(heard.at(-1).text,/information Foxtrot/);
@@ -332,8 +352,10 @@ for(const [start,need,first] of [
   assert.equal(assignment,"tower.enterStraight");
   assert.ok(w.preview("straight in 32 cleared to land will report 3 mile final Skyhawk 8TX").issue);
   tx("Skyhawk 8TX say again");
-  advance(1);
-  waitFor("entryInstruction");
+  // A clearance to traffic on final can precede the repeat. Wait for
+  // the actual reply to this pilot, not just a break in the frequency.
+  until(()=>heard.at(-1)?.own&&heard.at(-1).repeat&&!w.air.busy,36);
+  assert.equal(w.need,"entryInstruction");
   assert.equal(heard.at(-1).key,assignment);
   tx();
   assert.equal(w.own.phase,"straightIn");
@@ -373,7 +395,7 @@ for(const [start,need,first] of [
   until(()=>w.need==="continueOne"&&!w.air.busy);
   assert.equal(w.passes,1);
   tx();waitFor("oneFinal");
-  assert.ok(Math.abs(w.own.p.u-w.frame.end-90)<10);
+  assert.ok(Math.abs(w.own.p.u-w.frame.end-w.frame.nm)<.1*w.frame.nm);
   until(()=>w.own.phase==="around");
   assert.equal(w.passes,2);
   assert.notEqual(w.runway,"own");

@@ -10,7 +10,6 @@ import {moreCalls} from "../radio-live/cues.js";
 import {extraLines} from "../radio-live/lines.js";
 import {liveTakes} from "../radio-live/takes.js";
 import {takeFor} from "../radio-live/channel.js";
-import {NM} from "../radio/js/frequency-motion.js";
 import {distanceNM} from "../radio-live/routes.js";
 
 const track=(s,n,choice)=>s.drive(w=>w.need===n,choice);
@@ -197,16 +196,17 @@ console.log("Verified",inventory.size,"local recordings and speakers");
 }
 console.log("Ground, runway protection, radar readbacks, traffic calls and amended instructions passed");
 
-// Use the same direction from three very different points. An upwind
-// instruction may still be playing at the original crosswind turn.
+// The aircraft can turn through north while the pilot is transmitting.
+// Tower must use the heading on which it receives the request.
 for(const phase of ["climb","crosswind","joiningDownwind","downwind"]){
   const s=free(0,"hold"),{w}=s,words=ack("request a northbound departure");
   s.drive(w=>w.own.phase===phase&&w.own.remaining>3&&w.preview(words).act==="reroute");
   s.send(words);
+  const receivedOn=w.own.hdg;
   s.until(()=>!s.air.busy&&!w.pending);
   assert.equal(w.need,"amendRoute");
   const side=w.changeSide;
-  assert.equal(side,phase==="downwind"||phase==="joiningDownwind"?"left":"right");
+  assert.equal(side,diff(receivedOn,0)<0?"left":"right",[phase,receivedOn].join(" "));
   bad(w,side==="right"?"left turnout":"right turnout");
   s.advance(8);
   s.until(()=>!s.air.busy);
@@ -278,8 +278,8 @@ for(const accept of [true,false]){
   const s=free(0,"inbound"),{w}=s;
   const {frame:f,field:{delta:{radius,top}}}=w;
   assert.equal(f.range({u:0,v:f.center}),0);
-  assert.equal(f.outside({u:radius*NM,v:f.center,ft:top}),false);
-  assert.equal(f.outside({u:radius*NM+.01,v:f.center,ft:top}),true);
+  assert.equal(f.outside({u:radius*f.nm,v:f.center,ft:top}),false);
+  assert.equal(f.outside({u:radius*f.nm+.01,v:f.center,ft:top}),true);
   assert.equal(f.outside({u:0,v:f.center,ft:top+1}),true);
   s.send(s.flight.help().example.replace(/inbound.*/,"request a southbound transition over the field."));
   track(s,"outsideAck");
@@ -306,7 +306,8 @@ for(const accept of [true,false]){
 }
 for(const field of ["KSQA","KSQT"]){
   for(const give of [false,true]){
-    const s=free(11,"hold",field),{w,flight}=s;
+    // Here a straight-out departure is still at Alpha Four at midfield.
+    const s=free(5,"hold",field),{w,flight}=s;
     s.drive(w=>w.question?.kind==="space");
     const other=w.question.actor;
     assert.equal(other.phase,"hold");
@@ -317,7 +318,8 @@ for(const field of ["KSQA","KSQT"]){
     s.drive(w=>w.parkings>0);
     assert.ok(s.heard.every(q=>q.who&&!q.own));
   }
-  const s=free(1,"inbound",field),{w}=s;
+  // This inbound meets traffic established on the 45 at both fields.
+  const s=free(2,"inbound",field),{w}=s;
   s.drive(w=>w.question?.kind==="merge");
   const other=w.question.actor;
   assert.equal(other.phase,"arriving");

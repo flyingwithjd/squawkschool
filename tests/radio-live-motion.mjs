@@ -9,7 +9,7 @@ let sampled=0;
 for(const field of ["KSQM","KSQA","KSQT"]){
   const f=new Flight({field,mission:"touch",seed:100}),w=f.world,frame=w.frame;
   for(const [course,heading] of Object.entries({...directions,straight:frame.hdg})){
-    const plane=new TrackedAircraft(w,null,{u:-frame.end-40,v:frame.center,ft:725,hdg:frame.hdg},"climb");
+    const plane=new TrackedAircraft(w,null,{...frame.climbOut,hdg:frame.hdg},"climb");
     plane.move("outbound",frame.flyOut(course),39);
     let outside=false;
     for(let i=1;i<=39*20;i++){

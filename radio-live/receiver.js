@@ -1,7 +1,7 @@
-import {createRadioAudio} from "../radio/js/audio.js?v=d20f1b508d";
-import {pilotSpeech} from "../radio/js/pilot-speech.js?v=d20f1b508d";
-import {takeFor} from "./channel.js?v=d20f1b508d";
-import {overlapGate} from "../radio/js/overlap.js?v=d20f1b508d";
+import {createRadioAudio} from "../radio/js/audio.js?v=a9a436c6c2";
+import {pilotSpeech} from "../radio/js/pilot-speech.js?v=a9a436c6c2";
+import {takeFor} from "./channel.js?v=a9a436c6c2";
+import {overlapGate} from "../radio/js/overlap.js?v=a9a436c6c2";
 
 // Only one live transmission, mic capture, stepped-on call or log replay
 // owns the audio at a time. Late async completions have no authority.

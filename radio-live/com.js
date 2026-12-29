@@ -1,8 +1,8 @@
 // The receiver and the controller responsible for the aircraft are
 // independent. Selecting a frequency cannot accept an ATC instruction.
-import {frequencyFields} from "../radio/data/frequency-calls.js?v=d20f1b508d";
-import {createAirport} from "../radio/data/airports.js?v=d20f1b508d";
-import {radarName,radarFrequency} from "./radar-lines.js?v=d20f1b508d";
+import {frequencyFields} from "../radio/data/frequency-calls.js?v=a9a436c6c2";
+import {createAirport} from "../radio/data/airports.js?v=a9a436c6c2";
+import {radarName,radarFrequency} from "./radar-lines.js?v=a9a436c6c2";
 
 const services={ground:"Ground",tower:"Tower",departure:"Departure",atis:"ATIS",ctaf:"CTAF",awos:"AWOS"};
 const codes={ground:"GND",tower:"TWR",departure:"DEP",atis:"ATIS",ctaf:"CTAF",awos:"AWOS"};
@@ -110,7 +110,7 @@ export class ComRadio{
     entry.act="otherFrequency";
     const words=text.toLowerCase();
     const check=/\b(?:radio|comm?|mic|transmission) check\b|\bhow (?:do you|are you) (?:hear|read|copy)\b/.test(words);
-    let response;
+    let response,valid;
     const operational=/\b(?:taxi|climb|ready|descending|descend|cleared|line up|hold(?:ing)? short|takeoff|land|maintain|squawk)\b/.test(words);
     if(!operational&&s.station&&s.station!=="ctaf"){
       const one=/\baltimeter\b/.test(words)?"altimeter":
@@ -120,10 +120,13 @@ export class ComRadio{
       if(one)response=s.station+"."+one;
     }else if(check&&s.station==="ctaf"){
       const pilot=[...source.planes.values()].find(a=>!["entering","rolling","rollout","final"].includes(a.phase));
-      if(pilot)response=pilot.id+".radio";
+      if(pilot){
+        response=pilot.id+".radio";
+        valid=()=>source.planes.get(pilot.id)===pilot&&!["entering","rolling","rollout","final"].includes(pilot.phase);
+      }
     }
     if(response&&source.air.book.has(response)){
-      source.air.put(response,{delay:.7,priority:5,tag:"courtesy",life:6});
+      source.air.put(response,{delay:.7,priority:5,tag:"courtesy",life:6,valid});
       return {act:entry.act};
     }
     const target=this.find(this.expected);

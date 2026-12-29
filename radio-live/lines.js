@@ -1,10 +1,10 @@
 // Simulator-only additions to the school's frequency library. An alternate
 // take can change the wording, never a runway, restriction, route or pilot.
 // A request, approval and readback each have their own key.
-import {radioFleet,callName,localRunway} from "../radio/data/frequency-calls.js?v=d20f1b508d";
-import {pilotVoicesByModel} from "../radio/js/traffic-voices.js?v=d20f1b508d";
-import {radarLines,radarName} from "./radar-lines.js?v=d20f1b508d";
-import {spellString} from "../radio/js/callsign.js?v=d20f1b508d";
+import {radioFleet,callName,localRunway} from "../radio/data/frequency-calls.js?v=a9a436c6c2";
+import {pilotVoicesByModel} from "../radio/js/traffic-voices.js?v=a9a436c6c2";
+import {radarLines,radarName} from "./radar-lines.js?v=a9a436c6c2";
+import {spellString} from "../radio/js/callsign.js?v=a9a436c6c2";
 
 const ground={
   radio:["loud and clear.","reading you five by five.","I hear you loud and clear."],
@@ -39,6 +39,12 @@ const tower={
   altimeter:["Liberty altimeter three zero zero one."],
   active:["Runway three two in use, right traffic."],
   immediate:["are you able an immediate departure?","can you take an immediate departure?"],
+  holdOnRunway:["hold position."],
+  lineup:["Runway three two, line up and wait."],
+  holdLine:["hold short of Runway three two. I’ll call you back."],
+  cancelHold:["cancel takeoff clearance for traffic. Hold short of Runway three two."],
+  cancelOnRunway:["cancel takeoff clearance for traffic. Hold position."],
+  continueIn:["Runway three two, continue. Expect a late landing clearance."],
   unableNow:["hold short of Runway three two. Advise when ready."],
   askLocal:["are you staying in the pattern, or departing the area?","verify closed traffic or departing."],
   askAfter:["say intentions after the touch and go.","are you staying in the pattern after the touch and go?"],
@@ -187,9 +193,18 @@ export function extraLines(field){
       ctaf("patternCheck",`aircraft on downwind, are you full stop or staying in the pattern`);
       ctaf("distanceCheck",`holding short of ${rw}. Aircraft on final, what’s your distance`,"howFar");
       ctaf("followUp",`we’ll wait for you, holding short of ${rw}`,"wait");
+      ctaf("fromNorth","six miles north, southbound at two thousand five hundred, will cross midfield");
+      ctaf("fromSouth","six miles south, northbound at two thousand five hundred, will cross midfield");
+      ctaf("midfieldSouth","over midfield at two thousand five hundred, southbound");
+      ctaf("outSouth","five miles south, clear of the area");
       ctaf("crossingV","crossing midfield northbound at two thousand five hundred","overhead");
       ctaf("landingAgain",`turning ${side} base ${rw} for a full stop`);
+      ctaf("fullOnBase",`${side} base for ${rw}, full stop`);
+      ctaf("shortTouch",`short final ${rw}, touch and go`);
+      ctaf("mileTouch",`one mile final ${rw}, touch and go`);
+      ctaf("touchOnBase",`${side} base for ${rw}, touch and go`);
       ctaf("touchBase",`turning ${side} base ${rw}, touch and go`);
+      ctaf("rollout",`rolling out on ${rw}, still on the runway`);
       ctaf("rollingAfter",`departing ${rw} after the touch and go, staying in the pattern`);
       ctaf("waitingFor",`we’ll stay clear of ${rw} until you’re down`);
       add(a.id+".radio",a,"ctaf",`${id}, loud and clear.`);
@@ -197,8 +212,10 @@ export function extraLines(field){
     }else{
       const pilot=(station,key,text,alt)=>add(a.id+".to"+station+"."+key,a,station.toLowerCase(),text,null,false,alt?a.id+".to"+station+"."+alt:null);
       const atc=(station,key,text,alt)=>add(a.id+".from"+station+"."+key,null,station.toLowerCase(),n+", "+text+".",a.id,false,alt?a.id+".from"+station+"."+alt:null);
+      add("tower.onBase-"+a.id,null,"tower",`traffic, ${a.short} on right base. Report in sight.`,"own",true);
       pilot("Tower","readyV",`Liberty Tower, ${id}, ready to go, Runway three two at Mike, straight out.`,"ready");
       pilot("Tower","readyClosedV",`Liberty Tower, ${id}, holding short at Mike, Runway three two, requesting right traffic.`,"readyClosed");
+      pilot("Tower","onFinal",`${id}, on final for Runway three two, full stop.`);
       pilot("Tower","mileV",`${id}, one mile final for three two.`,"mile");
       pilot("Tower","downwindV",`Liberty Tower, ${id} on right downwind Runway three two, full stop.`,"downwind");
       pilot("Tower","takeoffV",`cleared for takeoff three two, ${id}.`,"takeoff");
@@ -206,7 +223,11 @@ export function extraLines(field){
       pilot("Tower","holdV",`holding short of Runway three two, ${id}.`,"hold");
       pilot("Tower","baseV",`${id}, turning right base, Runway three two.`,"base");
       pilot("Tower","touchDown",`${id}, midfield right downwind, Runway three two, request touch and go.`);
+      pilot("Tower","touchLeg",`Liberty Tower, ${id}, right downwind for Runway three two, request touch and go.`);
       pilot("Tower","turnTouch",`right base, runway three two, cleared touch and go, ${id}.`);
+      pilot("Tower","pastMidfield",`past midfield, two thousand five hundred, ${id}.`);
+      pilot("Tower","fromNorth",`Liberty Tower, ${id}, six miles north, two thousand five hundred, request southbound transition overhead.`);
+      atc("Tower","enterSouth","Liberty Tower, southbound transition approved, at or above two thousand five hundred, report midfield");
       pilot("Tower","windCheck",`Liberty Tower, ${id}, wind check please.`);
       pilot("Tower","trafficThanks",`roger, ${id}.`);
       pilot("Tower","northReady",`Liberty Tower, ${id}, ready at Mike for Runway three two, northbound.`);
@@ -216,6 +237,11 @@ export function extraLines(field){
       atc("Tower","north","right turnout approved, Runway three two, cleared for takeoff");
       atc("Tower","south","left turnout approved, Runway three two, cleared for takeoff");
       atc("Tower","turnTouch","turn right base now, Runway three two, cleared touch and go");
+      atc("Tower","contact","contact Ground one two one point seven");
+      atc("Tower","holdLine","hold short of Runway three two");
+      atc("Tower","cancel","cancel takeoff clearance for traffic. Hold short of Runway three two");
+      atc("Ground","bayExit","Runway three two, taxi via Bravo, Mike. Contact Tower one one eight point one");
+      pilot("Ground","bayExit",`Runway three two via Bravo, Mike, over to Tower one one eight point one, ${id}.`);
       atc("Tower","holdV","landing traffic, hold short of Runway three two","hold");
       atc("Tower","clearV","right at Foxtrot, contact Ground one two one point seven","clear");
       for(const [i,wind] of ["three two zero at five","three one zero at seven","three three zero at six"].entries())

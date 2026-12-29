@@ -1,5 +1,5 @@
-import {gold,blue,warn,quiet,mint,paper,draw,fill,group,pos,label,box,arrow,ring,track,aircraft,art,field,many} from "./call-art.js?v=d20f1b508d";
-import {sidePlane,cloud} from "./flight-illustrations.js?v=d20f1b508d";
+import {gold,blue,warn,quiet,mint,paper,draw,fill,group,pos,label,box,arrow,ring,track,aircraft,art,field,many} from "./call-art.js?v=a9a436c6c2";
+import {sidePlane,cloud} from "./flight-illustrations.js?v=a9a436c6c2";
 
 const dark='<rect width="540" height="360" fill="#0a1521"/><rect width="540" height="360" fill="url(#call-grid)"/>';
 const radar=dark+ring(270,180,167,"#284052",1.5)+ring(270,180,112,"#284052",1.5)+ring(270,180,57,"#284052",1.5)+

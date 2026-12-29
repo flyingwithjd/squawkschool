@@ -1,6 +1,6 @@
-import {esc} from "../js/core/util.js?v=d20f1b508d";
-import {locationOf} from "./flight.js?v=d20f1b508d";
-import {line,ink,dot} from "./aerodrome.js?v=d20f1b508d";
+import {esc} from "../js/core/util.js?v=a9a436c6c2";
+import {locationOf} from "./flight.js?v=a9a436c6c2";
+import {line,ink,dot} from "./aerodrome.js?v=a9a436c6c2";
 
 export {esc};
 export const $=id=>document.getElementById(id);
@@ -123,12 +123,16 @@ export function heightTrace(){
       c.width=Math.round(b*d);c.height=Math.round(h*d);
     }
     const g=c.getContext("2d");
-    const max=Math.max(1300,...points.map(p=>p.ft+200));
+    const max=Math.max(1300,w.own.p.ft+200,...points.map(p=>p.ft+200));
     const y=ft=>h-10-(h-19)*ft/max;
     const x=s=>Math.max(95,b-26-(t-s)*(b-121)/160);
     g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,b,h);
-    line(g,[[94,y(1000)],[b-12,y(1000)]],"#7ccbea",1.08,[4,5]);
-    ink(g,"TPA 1,000′",17,Math.max(10,y(1000)),11,"#94d8ff","left");
+    // Labels must still be distinct at radar altitudes on a phone.
+    // During the collapse animation clear the canvas before they collide.
+    if(h<36)return;
+    const labelY=Math.max(10,Math.min(y(1000),h-25));
+    line(g,[[94,labelY],[104,y(1000)],[b-12,y(1000)]],"#7ccbea",1.08,[4,5]);
+    ink(g,"TPA 1,000′",17,labelY,11,"#94d8ff","left");
     line(g,[[94,y(0)],[b-12,y(0)]],"#4d6377",1);
     ink(g,"GROUND",17,h-10,10.5,"#8ca4b9","left");
     const path=points.map(p=>[x(p.t),y(p.ft)]);

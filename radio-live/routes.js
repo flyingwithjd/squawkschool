@@ -1,7 +1,7 @@
-import {point,NM} from "../radio/js/frequency-motion.js?v=d20f1b508d";
-import {inboundRange,assignEntry,startApproach} from "../radio/js/frequency-arrivals.js?v=d20f1b508d";
-import {draw} from "./channel.js?v=d20f1b508d";
-import {trackHeading} from "./radar.js?v=d20f1b508d";
+import {point} from "../radio/js/frequency-motion.js?v=a9a436c6c2";
+import {inboundRange,assignEntry,startApproach} from "../radio/js/frequency-arrivals.js?v=a9a436c6c2";
+import {draw} from "./channel.js?v=a9a436c6c2";
+import {trackHeading} from "./radar.js?v=a9a436c6c2";
 
 const rad=Math.PI/180;
 const sectors=["north","northeast","east","southeast","south","southwest","west","northwest"];
@@ -12,7 +12,7 @@ export function radial(w,a=w.own){
 export function sector(w,a=w.own){return sectors[Math.round(radial(w,a)/45)%8];}
 export const distanceNM=(a)=>a.w.frame.range(a.p);
 export const compassName=degrees=>String(Math.round(degrees)%360||360).padStart(3,"0");
-const pointAt=(w,d,b,ft)=>w.frame.fromField(d*NM*Math.sin(b*rad),-d*NM*Math.cos(b*rad),ft);
+const pointAt=(w,d,b,ft)=>w.frame.fromField(d*w.frame.nm*Math.sin(b*rad),-d*w.frame.nm*Math.cos(b*rad),ft);
 
 // Free flight keeps the original clock and traffic after departure.
 // With no controller contact the aircraft stays outside, including when
@@ -20,8 +20,9 @@ const pointAt=(w,d,b,ft)=>w.frame.fromField(d*NM*Math.sin(b*rad),-d*NM*Math.cos(
 export function orbitOutside(w){
   const a=w.own;
   const course=(a.hdg-w.frame.angle)*rad;
-  const clockwise=a.p.u*Math.sin(course)-(a.p.v-w.frame.center)*Math.cos(course)>=0?1:-1;
-  const radius=45,route=[];
+  // Put the center of the turn on the side farther from the field.
+  const clockwise=a.p.u*Math.cos(course)+(a.p.v-w.frame.center)*Math.sin(course)>=0?1:-1;
+  const radius=w.frame.nm*.5,route=[];
   for(let i=1;i<=80;i++){
     const angle=i*Math.PI/40;
     const fwd=radius*Math.sin(angle),right=clockwise*radius*(1-Math.cos(angle));
@@ -34,7 +35,7 @@ function checkIn(w,handedOff){
   const a=w.own,f=w.frame,field=w.field;
   w.returning=false;
   w.outbound=false;
-  const straight=!!field.tower&&a.p.u>f.end&&Math.abs(a.p.v-f.center)<170;
+  const straight=!!field.tower&&a.p.u>f.end&&Math.abs(a.p.v-f.center)<1.85*f.nm;
   const overhead=!field.tower&&(a.p.v-f.center)*f.side<0;
   w.entry={sector:sector(w),straight,overhead,returning:true};
   w.contact=w.air.short=false;
@@ -86,8 +87,8 @@ export function returningEntry(w){
   if(!w.entry?.returning||w.entry.straight){startApproach(w);return;}
   const a=w.own,f=w.frame,far=w.entry.overhead;
   const origin=radial(w);
-  const gate=far?point(0,-f.side*782,2500):point(-228,f.down+f.side*551,2500);
-  const {x,z}=f.world(gate);
+  const gate=far?point(0,f.center-f.side*5*f.nm,2500):point(-f.nm,f.down+f.side*3*f.nm,2500);
+  const {x,z}=f.relative(gate);
   const aim=Math.atan2(x,-z)/rad;
   const turn=(aim-origin+540)%360-180;
   const steps=Math.max(1,Math.round(Math.abs(turn)/10));
@@ -103,7 +104,7 @@ export function returningEntry(w){
 }
 export function updateEntry(w){
   if(w.own.phase!=="inbound")return;
-  if(w.entry?.returning)w.entry.sector=sector(w);
+  if(w.entry)w.entry.sector=sector(w);
   if(w.outsideUntil&&w.now>=w.outsideUntil&&!w.air.busy&&!w.pending){
     w.outsideUntil=null;
     assignEntry(w);

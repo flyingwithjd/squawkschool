@@ -1,9 +1,9 @@
-import {transitionCue,transitionRequest} from "./transition.js?v=d20f1b508d";
-import {localRunway} from "../radio/data/frequency-calls.js?v=d20f1b508d";
-import {radarCue} from "./radar.js?v=d20f1b508d";
-import {trafficCue} from "./advisory.js?v=d20f1b508d";
-import {towerCue} from "./tower.js?v=d20f1b508d";
-import {radarName} from "./radar-lines.js?v=d20f1b508d";
+import {transitionCue,transitionRequest} from "./transition.js?v=a9a436c6c2";
+import {localRunway} from "../radio/data/frequency-calls.js?v=a9a436c6c2";
+import {radarCue} from "./radar.js?v=a9a436c6c2";
+import {trafficCue} from "./advisory.js?v=a9a436c6c2";
+import {towerCue} from "./tower.js?v=a9a436c6c2";
+import {radarName} from "./radar-lines.js?v=a9a436c6c2";
 
 // Only Help displays an example. The radio evaluator knows the
 // current clearance, never the example or the original goal.

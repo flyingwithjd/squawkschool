@@ -2,12 +2,12 @@
 // AIM 4-1-18 and 4-2. JO 7110.65 5-6, 5-8, 7-6 and 7-7.
 // Readbacks are checked against the instruction received on this frequency.
 // Flight director targets change only after the pilot accepts that instruction.
-import {point,TrackedAircraft} from "../radio/js/frequency-motion.js?v=d20f1b508d";
-import {trafficStatus} from "../radio/js/pilot-meaning.js?v=d20f1b508d";
-import {directions} from "../radio/js/frequency-pilot.js?v=d20f1b508d";
-import {altitudeWords} from "../radio/js/altitude-coach.js?v=d20f1b508d";
-import {draw} from "./channel.js?v=d20f1b508d";
-import {radarCodes,radarFrequency,radarName,vectorHeights,levels,turnAmounts,firstHeadings,headingText,headingWords,numberWords,departingTraffic} from "./radar-lines.js?v=d20f1b508d";
+import {point,TrackedAircraft} from "../radio/js/frequency-motion.js?v=a9a436c6c2";
+import {trafficStatus} from "../radio/js/pilot-meaning.js?v=a9a436c6c2";
+import {directions} from "../radio/js/frequency-pilot.js?v=a9a436c6c2";
+import {altitudeWords} from "../radio/js/altitude-coach.js?v=a9a436c6c2";
+import {draw} from "./channel.js?v=a9a436c6c2";
+import {radarCodes,radarFrequency,radarName,vectorHeights,levels,turnAmounts,firstHeadings,headingText,headingWords,numberWords,departingTraffic} from "./radar-lines.js?v=a9a436c6c2";
 
 const vfr=/\bv ?f ?r\b/;
 const service=/\b(?:flight follow(?:ing)?|(?:traffic|radar|flight) (?:advisory|advisories|following|service|information)|(?:radar )?vectors?(?: for| to| please|$)|request (?:squawk|a code))\b/;
@@ -181,7 +181,7 @@ export function readRadar(w,c){
     if(!heading&&/\b(?:heading|turn|right|left)\b/.test(words))return deny("Keep the current heading. Read back the altitude change.");
     if(!altitude&&(/\b(?:climb|descend|maintain|altitude)\b/.test(words.replace(/\bmaintain v ?f ?r\b/g,""))||/\b\d{4}\b/.test(digits)))
       return deny("That was a heading change only. Keep your assigned altitude.");
-    if(change==="hold"&&/\b(?:climb|climbing|descend|descending)\b/.test(words))return deny("Departure wants you to maintain your current altitude.");
+    if(change==="hold"&&/\b(?:climb|climbing|descend|descending)\b/.test(words))return deny("Read back the altitude with “maintain.”");
     if(change==="down"&&/\b(?:climb(?:ing)?|up to)\b/.test(words)||change==="up"&&/\b(?:descend(?:ing)?|down to)\b/.test(words))
       return deny("Check the direction of the altitude change.","repeatAltitude");
     const spec={...(heading?{heading:headingText(heading)}:{}),...(altitude?{altitude,climb:change==="up"}:{})};
@@ -192,6 +192,7 @@ export function readRadar(w,c){
     return {act:"present"};
   }
   if(need==="reportReaching"){
+    if(standBy.test(words))return {act:"copyLater"};
     if(!future.test(words)||conflict)return deny("Acknowledge the report you’ll make at your assigned altitude.");
     if(/\b\d{4}\b/.test(digits))return verified({altitude:r.altitude},{act:"willReport"});
     return {act:"willReport"};
@@ -238,9 +239,9 @@ export function trackHeading(w,phase,heading,height,{seconds=180,end,rate=19,spe
   const delta=deltaHeading(h,heading);
   for(let t=1;t<=seconds;t++){
     const q=a.hdg+Math.sign(delta)*Math.min(Math.abs(delta),t*3.7);
-    const angle=((h+q)*.5-f.angle)*rad;
-    u+=Math.sin(angle)*speed;
-    v-=Math.cos(angle)*speed;
+    const angle=((h+q)*.5-f.angle)*rad,step=f.nm*speed/90;
+    u+=Math.sin(angle)*step;
+    v-=Math.cos(angle)*step;
     ft+=Math.sign(height-ft)*Math.min(Math.abs(height-ft),rate);
     if(t===seconds||t<Math.abs(delta)/3.7+2||Math.abs(height-ft)<rate&&Math.abs(height-ft)>0||
         route.length===0||t%5===0)route.push(point(u,v,ft));
@@ -276,10 +277,10 @@ export function beforeDeparture(w){
 export function startRadarClimb(w){
   w.takingOff=false;w.release();
   const f=w.frame;
-  w.own.move("climb",[point(-f.end-40,f.center,725)],13,()=>{
+  w.own.move("climb",[f.climbOut],13,()=>{
     w.outbound=true;
     trackHeading(w,"initialClimb",f.hdg,2000,{rate:29,speed:5.2});
-    w.order("radarRelease","toDeparture",{delay:1.6});
+    w.order("radarRelease","toDeparture",{delay:1.6,priority:7});
   });
 }
 function schedule(w,seconds=5){
@@ -303,8 +304,15 @@ function heightChange(w,altitude){
 }
 function turn(w,heading){
   const from=w.own.hdg;
+  // While the previous turn continues, the nose may pass through the
+  // requested heading before the pilot can read back a direction.
+  // A definite heading still requires acceptance, even if straight ahead.
+  const change=Math.abs(deltaHeading(from,heading));
+  if(change<3||change>177||Math.abs(deltaHeading(from,w.radar.heading))>1.5){
+    assign(w,"fly"+heading,{heading});
+    return;
+  }
   const side=sideTo(from,heading);
-  if(Math.abs(deltaHeading(from,heading))<3){w.aside("roger");return;}
   assign(w,side+heading,{side,heading});
 }
 function buildSequence(w){
@@ -346,11 +354,15 @@ function readback(w){
 // altogether waits until the flight clears the simulated surface area.
 function endService(w){
   if(!w.frame.outside(w.own.p)){schedule(w,1.5);return;}
-  w.order(w.radar.cancel?"cancelRadar":"terminate","radarEnd");
+  w.order(w.radar.cancel?"cancelRadar":"terminate","radarEnd",{
+    valid:()=>w.frame.outside(w.own.p),
+    expired:()=>schedule(w,1.5)
+  });
 }
 function release(w,cancel=false){
   const r=w.radar;
   r.cancel=cancel;
+  r.returnRequested=false;
   r.awaitLevel=false;
   r.order=null;
   r.due=null;
@@ -361,7 +373,10 @@ function ackResume(w){
   const r=w.radar;
   r.resuming=true;
   r.heading=directions[w.depart]??w.frame.hdg;
-  r.altitude=2500;
+  // The simulated terrain is at sea level. After the restriction ends
+  // keep a compatible altitude. Above 3,000 AGL use the VFR cruising
+  // altitude for the planned magnetic course (14 CFR 91.159).
+  if(r.altitude>3000)r.altitude=r.heading%360<180?3500:4500;
   trackHeading(w,"outbound",r.heading,r.altitude);
   if(r.cancel)endService(w);
   else schedule(w,Math.max(12,Math.abs(deltaHeading(w.own.hdg,r.heading))/3.5+3));
@@ -370,27 +385,33 @@ function advisory(w){
   const r=w.radar;
   if(w.own.p.ft>3550||w.own.p.ft<1900)return false;
   const idx=choice(w,"target",[0,1,2,3]),t=departingTraffic[idx];
-  // The unknown aircraft isn't a local pilot and can't be called on
-  // this frequency. Set up the crossing relative to the actual nose.
+  // Locate the crossing relative to the actual track at transmission,
+  // after any outstanding calls and receiver gap. A cancelled traffic
+  // call must not create a phantom target or a "no factor" follow-up.
+  r.due=null;
+  w.order("traffic"+idx,"radarTraffic",{delay:.1,priority:6,life:5,
+    valid:()=>w.radar===r&&!r.resuming&&!w.returning,
+    begin:()=>crossing(w,r,t),expired:()=>schedule(w,1)});
+  return true;
+}
+function crossing(w,r,t){
   const h=(w.own.hdg-w.frame.angle)*rad;
   const origin=w.own.p;
-  const dx=270*Math.sin(t.delta*rad),dy=270*Math.cos(t.delta*rad);
+  const offset=3*w.frame.nm,speed=w.frame.nm*6.4/90;
+  const dx=offset*Math.sin(t.delta*rad),dy=offset*Math.cos(t.delta*rad);
   const pt=(right,forward)=>point(origin.u+right*Math.cos(h)+forward*Math.sin(h),
     origin.v+right*Math.sin(h)-forward*Math.cos(h),t.alt);
   const actor={call:"Traffic",id:"radar-target",short:"Traffic",model:"c172",tail:""};
   const a=new TrackedAircraft(w,actor,pt(dx,dy),"radarCrossing");
   const life=92;
-  a.move("radarCrossing",[pt(dx-Math.sign(dx)*life*6.4,dy)],life,()=>{
+  a.move("radarCrossing",[pt(dx-Math.sign(dx)*life*speed,dy)],life,()=>{
     w.traffic.leave(a,false);
   });
   w.traffic.offFrequency.delete(a.id);
   w.planes.set(a.id,a);
   r.target=a;
   r.watching=r.followUp=false;
-  r.past=w.now+Math.abs(dx)/6.4+12;
-  w.order("traffic"+idx,"radarTraffic",{delay:.1,priority:6,life:5,
-    valid:()=>w.now<r.past&&w.planes.get(a.id)===a,expired:()=>{r.past=null;schedule(w,1);}});
-  return true;
+  r.past=w.now+Math.abs(dx)/speed+12;
 }
 function sequence(w){
   const r=w.radar,atLevel=Math.abs(w.own.p.ft-r.altitude)<12;
@@ -414,9 +435,9 @@ function sequence(w){
       const by=choice(w,"change-"+r.heading,[20,30,40,50]);
       const next=Math.abs(diff)<15?by*(draw(w,"route",w.legs)<.5?-1:1):
         Math.sign(diff)*Math.min(by,Math.round(Math.abs(diff)/10)*10);
-      const heading=(r.heading+next+360)%360||360;
+      const heading=(Math.round((r.heading+next)/10)*10+360)%360||360;
       const degrees=Math.abs(next),side=next<0?"left":"right";
-      if(turnAmounts[degrees]&&draw(w,"relative-"+r.heading,w.legs)<.37)
+      if(r.heading%10===0&&turnAmounts[degrees]&&draw(w,"relative-"+r.heading,w.legs)<.37)
         assign(w,"by"+side+degrees,{degrees,side,heading});
       else turn(w,heading);
       return;
@@ -427,11 +448,55 @@ function sequence(w){
   }
 }
 
+// A turn back immediately after departure can put the pilot over
+// Liberty before the handoff. Allow room for the turn, the descent to
+// the exercise's inbound altitude and a holding turn outside the Delta.
+function readyToReturn(w){
+  const descent=Math.abs(w.own.p.ft-2500)/24;
+  const room=1.1+Math.max(50,descent+1)*3.2/90;
+  return w.frame.range(w.own.p)>w.field.delta.radius+room;
+}
+function requestReturn(w){
+  const r=w.radar;
+  r.order=null;r.due=null;r.past=null;r.awaitLevel=false;
+  if(readyToReturn(w)){
+    r.returnRequested=false;
+    w.order("direct","directHome");
+    return;
+  }
+  r.returnRequested=true;
+  const {x,z}=w.frame.relative(w.own.p);
+  const outward=(Math.atan2(x,-z)/rad+360)%360;
+  // Give an actual vector if the current assignment leads back over
+  // the field. Otherwise keep the acknowledged assignment in effect.
+  if(Math.abs(deltaHeading(w.own.hdg,outward))>65)
+    turn(w,Math.round(outward/10)*10||360);
+  else w.order("unableVector","flyPresent");
+}
+
 export function radarMonitor(w){
   const r=w.radar;
   if(!r||w.returning||w.returnHandoff||w.station!=="departure"||w.pending||w.done||w.air.busy||!r.identified)return;
+  // If a pilot waits through the assigned altitude, the last climb
+  // or descent is no longer possible. Amend it on the next open mic.
+  if(w.need==="vector"&&r.order?.altitude&&!r.order.heading){
+    const {altitude,change}=r.order,diff=altitude-w.own.p.ft;
+    if(change==="up"&&diff< -25||change==="down"&&diff>25||change==="hold"&&Math.abs(diff)>125){
+      heightChange(w,altitude);return;
+    }
+  }
+  // The climb or descent continues during the acknowledgement.
+  // Once level the actual report takes the place of a promise to report.
+  if(w.need==="reportReaching"&&Math.abs(w.own.p.ft-r.altitude)<12){
+    w.expect("radarLevel");return;
+  }
+  if(r.returnRequested&&w.need==="listen"){
+    if(readyToReturn(w))requestReturn(w);
+    return;
+  }
   if(r.past&&w.now>=r.past&&["listen","radarTraffic"].includes(w.need)){
     r.past=null;
+    r.watching=false;
     w.order("noFactor","listen",{end:()=>schedule(w,2)});
     return;
   }
@@ -497,24 +562,23 @@ export function processRadar(w,p){
     case "readyToCopy":{
       const {key,need}=r.deferred;
       r.deferred=null;
-      w.order(key,need);
+      if(need==="reportReaching"&&Math.abs(w.own.p.ft-r.altitude)<12)w.order("altitude","altitudeCheck");
+      else w.order(key,need);
       break;
     }
     case "noPreference":heightChange(w,choice(w,"replacement",vectorHeights.filter(n=>n!==r.altitude)));break;
     case "declineVector":
       if(p.counter){
         w.note("Amended request","The previous instruction is on hold. Listen for the reply before changing course or altitude.");
-        if(p.counter.act==="newHeading"&&Math.abs(deltaHeading(w.own.hdg,p.counter.heading))<3)
-          w.order("unableVector","flyPresent");
-        else processRadar(w,p.counter);
+        processRadar(w,p.counter);
         break;
       }
       r.order=null;r.awaitLevel=false;r.past=null;
       w.note("Unable","You told Departure you couldn’t comply. Listen for the amended instruction.");
       w.order("unableVector","flyPresent");break;
     case "present":
-      r.heading=Math.round(w.own.hdg/10)*10||360;
-      r.altitude=toHundred(w.own.p.ft);
+      r.order=null;
+      r.heading=Math.round(w.own.hdg)%360||360;
       targetChanged(w);
       r.agenda=["height","turn"];
       schedule(w,6);
@@ -522,10 +586,18 @@ export function processRadar(w,p){
     case "willReport":
       w.expect("listen");r.awaitLevel=true;r.due=null;break;
     case "checkRadar":schedule(w,4);break;
-    case "radarSight":
-      w.note("Traffic advisory",p.sight==="sighted"?"You reported traffic in sight.":"You reported negative contact. Departure kept watching the crossing.");
+    case "radarSight":{
+      w.note("Traffic advisory",p.sight==="sighted"?"You reported traffic in sight.":"You reported negative contact.");
       r.watching=p.sight!=="sighted";
-      w.order(r.watching?"look":"thanks","listen");break;
+      // A readback can span the end of a crossing. Leave enough time to
+      // finish "keep looking" before the traffic is no longer a factor.
+      // If that window closes, radarMonitor gives the current status.
+      const target=r.target;
+      w.order(r.watching?"look":"thanks","listen",{
+        valid:()=>w.planes.get(target.id)===target&&w.now<r.past-(r.watching?4:0)
+      });
+      break;
+    }
     case "newHeading":if(r.resuming||r.past)w.aside("unable");else turn(w,p.heading);break;
     case "newHeight":if(r.resuming||r.past)w.aside("unable");else heightChange(w,p.altitude);break;
     case "unavailable":w.aside("unable");break;
@@ -536,9 +608,7 @@ export function processRadar(w,p){
       w.code="1200";w.radar=null;w.radarClearance=null;
       w.note("Radar service ended","You returned to 1200 and acknowledged the frequency change.");
       w.finish("Radar departure complete");break;
-    case "returnRadar":
-      r.order=null;r.due=null;r.past=null;r.awaitLevel=false;
-      w.order("direct","directHome");break;
+    case "returnRadar":requestReturn(w);break;
     case "directHome":w.beginReturn(true);break;
     case "tuneBack":w.expect("tune");break;
     default:return false;
@@ -577,7 +647,7 @@ export function radarCue(w,words){
       const o=r.order;
       if(o.degrees)return cue("Turn by "+o.degrees+" degrees","This is a change from your current heading. Read back the amount and direction of turn.",
         ack("turn "+turnAmounts[o.degrees]+" degrees "+o.side),ask("unable"));
-      const turn=o.heading?"turn "+o.side+" heading "+headingWords(o.heading):"";
+      const turn=o.heading?(o.side?"turn "+o.side:"fly")+" heading "+headingWords(o.heading):"";
       const height=o.altitude?(o.change==="up"?"climb and maintain ":o.change==="down"?"descend and maintain ":"maintain ")+altitudeWords(o.altitude)+", maintain VFR":"";
       return cue(o.heading&&o.altitude?"Heading and altitude":o.heading?"Read back the heading":"Read back the altitude","Read the assigned numbers back, including the turn direction if given. Watch the airplane follow the new assignment. Say “unable” if you can’t comply.",
         ack([turn,height].filter(Boolean).join(", ")),ask("unable"));
@@ -595,6 +665,7 @@ export function radarCue(w,words){
     case "radarEnd":return cue("End radar service","Acknowledge the code and the frequency change. You’re still flying VFR.",ack("squawk VFR, frequency change approved, thanks"));
   }
   if(w.station==="departure"&&w.need==="listen"&&r){
+    if(r.returnRequested)return cue("Return requested","Keep the current assignment while Departure arranges your return. Wait for the turn back toward Liberty.");
     if(r.awaitLevel)return cue("Report at "+r.altitude.toLocaleString("en-US")+" ft","Watch the altimeter and wait until you’re level.");
     if(r.past)return cue("Watch the traffic","Stay on your assigned heading and altitude. Report visual contact if you see the traffic outside.",r.watching?ask("traffic in sight"):null);
     if(r.due!=null&&r.started&&!r.resuming)return cue("Monitor Departure","You can request a change of heading, altitude or destination, or cancel flight following.",

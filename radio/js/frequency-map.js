@@ -1,7 +1,7 @@
 // The overview and the outside view share real track positions. The map
 // is aligned to the active runway like the study cards, not north-up.
-import {phaseLabels} from "./frequency-guide.js?v=d20f1b508d";
-import {point} from "./frequency-motion.js?v=d20f1b508d";
+import {phaseLabels} from "./frequency-guide.js?v=a9a436c6c2";
+import {point} from "./frequency-motion.js?v=a9a436c6c2";
 const gold="#ffc265",sky="#89dafa",mint="#85e6c0",ink="#0b1724";
 const tau=Math.PI*2;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -133,6 +133,7 @@ function airfield(c,w,project,k,setup,metrics){
     stroke(c,tone,weight,[[a,0],[a,lane+rad],[a,lane,a+rad,lane],[b-rad,lane],[b,lane,b,lane+rad],[b,0]]);
     for(const u of joins.slice(1,-1))stroke(c,tone,weight,[[at(u),0],[at(u),lane]]);
     stroke(c,tone,weight,[[apron,ramp],[apron,lane]]);
+    stroke(c,tone,weight,f.rampIn.map(p=>[at(p.u),lane+(p.v-f.lane)*k]));
   }
   box(c,apron-40*k,ramp-18*k,91*k,34*k,3,"#3f5361");
   for(let n=-2;n<3;n++){

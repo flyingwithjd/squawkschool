@@ -10,14 +10,15 @@ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,[a,b]);
 {
   const f=pilot({field:"KSQM",mission:"transit",seed:100}).w.frame;
   const other=pilot({field:"KSQA",mission:"touch",seed:100}).w.frame;
-  const project=p=>toScreen({k:.64,u:12,v:-30},640,440,p);
+  const cam={k:266/(4.5*f.nm),u:12,v:-30};
+  const project=p=>toScreen(cam,640,440,p);
   const ctx={beginPath(){},ellipse(){},save(){},restore(){},setLineDash(){},stroke(){}};
   assert.equal(airspaceRing(ctx,other,project,640,440),undefined);
   const {x,y,rx,ry,top}=airspaceRing(ctx,f,project,640,440);
   assert.equal(top,2500);
   for(let i=0;i<36;i++){
     const t=i*Math.PI/18;
-    const p=toWorld({k:.64,u:12,v:-30},640,440,x+rx*Math.cos(t),y+ry*Math.sin(t));
+    const p=toWorld(cam,640,440,x+rx*Math.cos(t),y+ry*Math.sin(t));
     close(f.range(p),4.5);
   }
 }
@@ -79,7 +80,7 @@ for(let i=0;i<120;i++){
       assert.ok(!w.planes.has(a.id));
       if(prior.on)seen++;
       prior.on=false;
-      assert.ok(Math.hypot(a.p.u-prior.last.u,a.p.v-prior.last.v)<175);
+      assert.ok(Math.hypot(a.p.u-prior.last.u,a.p.v-prior.last.v)<.95*w.frame.nm);
     }
     prior.last=a.p;
   }
@@ -87,5 +88,5 @@ for(let i=0;i<120;i++){
 assert.ok(seen>1);
 const transit=[...groups.keys()].find(a=>a.id==="tr-bonanza");
 assert.ok(transit&&groups.get(transit).on===false);
-assert.ok(Math.hypot(transit.p.u,transit.p.v)>90*10);
+assert.ok(s.w.frame.range(transit.p)>10);
 console.log({points,edges,departedTracks:seen});

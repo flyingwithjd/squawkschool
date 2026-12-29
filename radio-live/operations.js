@@ -1,12 +1,13 @@
-import {readTransition,processTransition,checkTransition} from "./transition.js?v=d20f1b508d";
-import {readAdvisory,answerAdvisory} from "./advisory.js?v=d20f1b508d";
-import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=d20f1b508d";
-import {LiveWorld} from "./world.js?v=d20f1b508d";
-import {draw} from "./channel.js?v=d20f1b508d";
-import {readSurface,processSurface,bravoOccupied,taxiOrder} from "./surface.js?v=d20f1b508d";
-import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=d20f1b508d";
-import {radarName,radarFrequency} from "./radar-lines.js?v=d20f1b508d";
-import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=d20f1b508d";
+import {readTransition,processTransition,checkTransition} from "./transition.js?v=a9a436c6c2";
+import {readAdvisory,answerAdvisory} from "./advisory.js?v=a9a436c6c2";
+import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=a9a436c6c2";
+import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=a9a436c6c2";
+import {LiveWorld} from "./world.js?v=a9a436c6c2";
+import {draw} from "./channel.js?v=a9a436c6c2";
+import {readSurface,processSurface,bravoOccupied,taxiOrder} from "./surface.js?v=a9a436c6c2";
+import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=a9a436c6c2";
+import {radarName,radarFrequency} from "./radar-lines.js?v=a9a436c6c2";
+import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=a9a436c6c2";
 
 function interpret(w,c){
   const {words,unsafe,rolling,initial,verified,ground,tower,need,facility,deny}=c;
@@ -74,7 +75,6 @@ export class FlyingWorld extends LiveWorld{
   interpret(w,c){return interpret(w,c);}
   snapshot(){
     const snap=super.snapshot();
-    snap.air.lastOwn=this.air.lastOwn;
     snap.own.hdg=this.own.hdg;
     snap.own.remaining=this.own.remaining;
     if(this.radar)snap.radar={...this.radar};
@@ -84,8 +84,11 @@ export class FlyingWorld extends LiveWorld{
     if(p.act==="radioCheck"){
       if(this.field.tower)this.aside("radio");
       else{
-        const actor=[...this.planes.values()].find(a=>!["parking","request","entering","rolling","rollout","final"].includes(a.phase));
-        if(actor)this.traffic.offer(actor,"",draw(this,"radio",this.calls)<.5?"radio":"radioAlt",{priority:5,delay:.78,life:8});
+        const canAnswer=a=>!["parking","request","entering","rolling","rollout","final"].includes(a.phase);
+        const actor=[...this.planes.values()].find(canAnswer);
+        if(actor)this.traffic.offer(actor,"",draw(this,"radio",this.calls)<.5?"radio":"radioAlt",{
+          priority:5,delay:.78,life:8,valid:()=>canAnswer(actor)
+        });
         else this.note("Radio check","Nobody answered. A quiet frequency can’t confirm your transmitter or a clear runway.");
       }
       return true;
@@ -109,6 +112,76 @@ export class FlyingWorld extends LiveWorld{
     super.questionFrom(a,phase);
     if(this.question?.actor===a)this.question.kind=kind||(a.wantsPlan?"intent":"position");
   }
+  repeat(slow=false,automatic=false){
+    const a=this.lead,last=this.air.lastOwn;
+    const reply={repeat:true,slow};
+    if(!this.pending&&this.station==="tower"&&["crossReport","clearDelta"].includes(this.need)){
+      this.aside("position",reply);return;
+    }
+    // The original aircraft, hazard or traffic description can expire
+    // without cancelling the instruction the pilot still has to copy.
+    if(!this.pending&&last?.valid&&!last.valid()){
+      if(this.station==="ground"&&this.need==="yieldGround"){this.aside("hold",reply);return;}
+      if(this.station==="departure"&&this.need==="radarTraffic"){this.aside("trafficQuery",reply);return;}
+      if(this.station==="tower"){
+        if(this.need==="immediate"){this.departureInstruction();return;}
+        if(this.need==="hold"){this.aside("short",reply);return;}
+        if(this.need==="land"){
+          // A landing clearance can no longer be confirmed if the only
+          // exit is still blocked on short final. Discontinue promptly.
+          if(this.own.phase==="final")this.goAround("conflict");
+          else{this.release();this.offerLanding(true);}
+          return;
+        }
+        if(this.need==="continueOne"){
+          // Already near the requested point. Give a current clearance
+          // or a continuation instead of requesting a report in the past.
+          this.reportOne=false;
+          this.offerLanding(true);
+          return;
+        }
+        if(this.need==="continue"){this.aside("continueIn",reply);return;}
+        if(this.need==="lineup"){
+          const hold=()=>{this.release();this.order("correctShort","hold",{priority:9});};
+          const safe=()=>this.slot==="own"&&!this.blocked&&!this.arrivalSoon()&&!this.ahead;
+          if(!safe()){hold();return;}
+          this.order("lineup","lineup",{valid:safe,priority:7,expired:hold});
+          this.pending.slow=slow;
+          return;
+        }
+      }
+    }
+    if(!this.pending&&this.station==="tower"){
+      // The approach can move from base to final between the traffic
+      // call and a request to repeat it. Keep the same airplane.
+      if(a&&["traffic","follow"].includes(this.need)&&["base","final"].includes(a.phase)){
+        const key=this.need==="traffic"?(a.phase==="base"?"trafficBase-":"traffic-"):
+          a.phase==="base"?"followingBase-":"follow-";
+        this.aside(key+a.id,{repeat:true,slow});
+        return;
+      }
+      if(this.exitTurn&&["exit","exitOnly"].includes(this.need)){
+        // An exit that was ahead when Tower first spoke can already
+        // be behind us when the student asks for a repeat.
+        const afterTurn=()=>{
+          this.exitTurn=false;
+          if(this.stayWithTower){
+            // Ask for the parking destination as soon as we're clear.
+            this.reportClear=false;
+            this.exitAck=true;
+            this.expect("listen");
+          }else this.order("handoff","exit");
+        };
+        if(!beforeExitTurn(this.frame,this.own))afterTurn();
+        else{
+          this.order("exit","exit",{priority:7,valid:()=>beforeExitTurn(this.frame,this.own),expired:afterTurn});
+          this.pending.slow=slow;
+        }
+        return;
+      }
+    }
+    super.repeat(slow,automatic);
+  }
   taxiClearance(){
     if(!onRadarTaxi(this)&&!taxiOrder(this))super.taxiClearance();
   }
@@ -123,6 +196,12 @@ export class FlyingWorld extends LiveWorld{
     super.expect(name==="tune"&&this.stayWithTower?"listen":name);
   }
   order(key,need,options){
+    if(need==="outboundRead"){
+      // A transmission ahead of us can last past the boundary. Once
+      // outside, there is no future exit to ask the pilot to report.
+      options={...options,valid:()=>!this.frame.outside(this.own.p),
+        expired:()=>this.order("released","released")};
+    }
     if(need==="released"){
       const a=this.own;
       if(this.done||a.phase!=="outbound"||this.need==="released"||this.pending?.instruction==="tower.released")return;
@@ -130,14 +209,14 @@ export class FlyingWorld extends LiveWorld{
       // after a course change that kept the flight inside Liberty's Delta.
       // Keep flying while the student finishes the exchange.
       if(this.leavingAsked||this.need==="outboundRead"||this.pending?.instruction==="tower.outboundCheck"){
-        if(!a.track)trackHeading(this,"outbound",a.hdg,2500,{speed:10});
+        if(!a.track)trackHeading(this,"outbound",a.hdg,this.frame.localDepartureFt,{speed:10});
         return;
       }
       if(!this.frame.outside(a.p)||this.need==="vfr"||this.pending?.instruction==="tower.squawkVFR"){
-        trackHeading(this,"outbound",a.hdg,2500,{speed:10,seconds:4,end:()=>this.order(key,need,options)});
+        trackHeading(this,"outbound",a.hdg,this.frame.localDepartureFt,{speed:10,seconds:4,end:()=>this.order(key,need,options)});
         return;
       }
-      if(!a.track)trackHeading(this,"outbound",a.hdg,2500,{speed:10});
+      if(!a.track)trackHeading(this,"outbound",a.hdg,this.frame.localDepartureFt,{speed:10});
     }
     if(need==="takeoff"){
       key=rollClearance(this,key);
@@ -152,7 +231,11 @@ export class FlyingWorld extends LiveWorld{
       key=this.reportClear?"readyExit":"exitOnly";
       need="exitOnly";
     }
-    if(key==="handoff"&&this.stayWithTower){this.exitTurn=true;return;}
+    if(key==="handoff"&&this.stayWithTower){
+      // The requested exit was never transmitted. The pilot is already
+      // clear. Use a plain handoff instead of inventing an exit readback.
+      this.stayWithTower=this.reportClear=this.exitTurn=false;
+    }
     if(key==="downwindPlan"&&draw(this,"intent",this.laps)<.44)key="sayApproach";
     super.order(key,need,options);
   }
@@ -169,7 +252,7 @@ export class FlyingWorld extends LiveWorld{
       // Give the pilot time to acknowledge a reporting instruction
       // before even a straight-out departure reaches the boundary.
       if(this.free&&this.field.tower&&this.depart!=="closed"&&!this.delayTurn&&this.code==="1200"&&draw(this,"delta-call",this.legs)<.5)
-        this.order("outboundCheck","outboundRead",{delay:2.4});
+        this.order("outboundCheck","outboundRead",{delay:5.6});
     }
   }
   departureEnd(closed){
@@ -217,7 +300,7 @@ export class FlyingWorld extends LiveWorld{
       question:null,entry:null,merge:null,lead:null,taxiPlan:null,afterTouch:null,
       exitAck:false,exitTurn:false,taxiWait:false,taxiQueue:false,progressive:false,
       verifyBay:false,waitOnBravo:false,goReported:false,sequenced:false,accepted:false,
-      waiting:false,standby:false,askDeparture:false,upwind:false,leftCall:false,outbound:false,
+      waiting:false,standby:false,askDeparture:false,upwind:false,crossReadyAt:null,leftCall:false,outbound:false,
       following:false,continuing:false,extending:false,callBase:false,straightFinal:false,
       takingOff:false,patternAck:false,departureUntil:0,departingLead:null,short:false,
       requestedBack:false,delayTurn:false,immediateAsked:false,newAfter:null,leavingAsked:false,changeTo:null,changeSide:null,afterClimb:null,stayWithTower:false,

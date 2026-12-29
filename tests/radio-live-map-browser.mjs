@@ -73,7 +73,9 @@ try {
   const d=world(start).map((x,i)=>x-world(next)[i]);
   assert.ok(Math.hypot(...d)<1,"Zoom anchor moved "+d);
   await p.mouse.down();await p.mouse.move(r.x+pt.x-170,r.y+pt.y+34,{steps:9});await p.mouse.up();
-  await p.waitForFunction(n=>scene.cam.u>n+1,next.u);
+  // WebKit may coalesce pointer moves into the next animation frame.
+  // Wait for the full drag to be painted before measuring its endpoint.
+  await p.waitForFunction(({u,k})=>Math.abs((scene.cam.u-u)*k-170)<2,next);
   assert.ok(Math.abs(((await camera(p)).u-next.u)*next.k-170)<2);
   await map.focus();
   await p.keyboard.press("ArrowLeft");

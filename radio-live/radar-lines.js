@@ -1,6 +1,6 @@
-import {spellString} from "../radio/js/callsign.js?v=d20f1b508d";
-import {altitudeWords} from "../radio/js/altitude-coach.js?v=d20f1b508d";
-import {radioFleet,callName} from "../radio/data/frequency-calls.js?v=d20f1b508d";
+import {spellString} from "../radio/js/callsign.js?v=a9a436c6c2";
+import {altitudeWords} from "../radio/js/altitude-coach.js?v=a9a436c6c2";
+import {radioFleet,callName} from "../radio/data/frequency-calls.js?v=a9a436c6c2";
 
 export const radarCodes=["4263","5312","2641","4516"];
 export const vectorHeights=[2500,3000,3500];
@@ -19,6 +19,14 @@ export const departingTraffic=[
   {alt:4500,from:"one",direction:"right to left",delta:30}
 ];
 
+// At the two modeled crossing angles the clock position changes
+// fastest inside one mile. Include every bearing for the close pass.
+const clock=["","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+const updates=[
+  {range:0,words:"less than a mile",hours:clock.slice(1).map((_,i)=>i+1)},
+  {range:1,words:"one mile",hours:[10,11,12,1,2,4,8]},
+  {range:2,words:"two miles",hours:[10,11,12,1,2]}
+];
 export function radarLines(add){
   function own(station,id,line,alternate){
     const key=station+"."+id;
@@ -81,6 +89,7 @@ export function radarLines(add){
     able:"can you accept a vector for spacing?",
     level:"report reaching your assigned altitude.",
     unable:"unable, maintain present heading and altitude.",
+    continueAssigned:"unable, continue as assigned.",
     unableVector:"roger, maintain V F R, fly present heading.",
     resume:"resume own navigation, resume appropriate V F R altitudes.",
     resume2:"proceed on course, resume appropriate V F R altitudes.",
@@ -108,6 +117,7 @@ export function radarLines(add){
     }
   }
   for(let h=10;h<=360;h+=10){
+    dep("fly"+h,`fly heading ${headingWords(h)}.`);
     for(const side of ["left","right"])dep(side+h,`turn ${side} heading ${headingWords(h)}.`);
   }
   for(const [degrees,amount] of Object.entries(turnAmounts))
@@ -119,6 +129,9 @@ export function radarLines(add){
   }
   for(const [index,t] of departingTraffic.entries()){
     dep("traffic"+index,`traffic ${t.from} o’clock, three miles, ${t.direction}, type unknown, ${altitudeWords(t.alt)}. Report in sight.`);
+  }
+  for(const {range,words,hours} of updates)for(const hour of hours){
+    dep("update"+hour+"-"+range,`traffic now ${clock[hour]} o’clock, ${words}, crossing, four thousand five hundred. Report in sight.`);
   }
   // These aircraft check in on the radar frequency only while actually
   // on the outer track. Their type and ID are distinct from our traffic call.

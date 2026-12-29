@@ -1,8 +1,8 @@
 // Initial calls and pattern entries for the shared frequency. The exercise
-// fields are at sea level. Distances, like the other traffic tracks, use
-// the airport model's compressed scale, not a real navigation display.
+// fields are at sea level. Distances are measured from either midfield
+// or the arrival threshold, depending on the report being requested.
 // FAA AIM 4-1-9, 4-2-3. AC 90-66C App A and Fig 2. JO 7110.65 3-10-1.
-import {point,NM} from "./frequency-motion.js?v=d20f1b508d";
+import {point} from "./frequency-motion.js?v=a9a436c6c2";
 
 export function inboundStart(w){
   const {field,frame:f}=w;
@@ -14,7 +14,7 @@ export function inboundStart(w){
   const station=straight?f.node("inbound_10mi"):field.tower?f.local(636,-636,2500):
     f.node(overhead?"far_side":"inbound_ne");
   const radius=Math.hypot(station.u,station.v);
-  const at=nm=>point(station.u*nm*NM/radius,f.center+station.v*nm*NM/radius,2500);
+  const at=nm=>point(station.u*nm*f.nm/radius,f.center+station.v*nm*f.nm/radius,2500);
   w.entry={sector,straight,overhead};
   w.expect("inbound");
   w.own.p=at(10);
@@ -32,7 +32,7 @@ export const inboundRange=w=>Math.round(w.frame.range(w.own.p));
 export function flightPosition(w,fallback){
   if(w.own.phase==="inbound")return inboundRange(w)+" NM "+w.entry.sector;
   if(w.own.phase==="straightIn"||w.straightFinal){
-    const nm=(w.own.p.u-w.frame.end)/90;
+    const nm=(w.own.p.u-w.frame.end)/w.frame.nm;
     return nm>0?nm.toFixed(1)+" NM final":"Over runway";
   }
   return fallback;
@@ -70,7 +70,9 @@ export function entryCue(w,{stage,first,ack,tw,ctaf,rw,pattern}){
   if(w.need==="overhead")return stage("Crossing above midfield","Report 1,500 ft and the teardrop to "+pattern+". Stay high until clear of the pattern.",
     ctaf("crossing midfield at one thousand five hundred, teardrop for "+pattern+" "+rw));
   if(w.need==="giveSpace"){
-    const where=w.merge?.on45?"on the forty-five":"entering downwind";
+    const other=w.planes.get(w.merge?.actor.id);
+    const where=other?.phase==="arriving"?"on the forty-five":other?.phase==="downwind"?"on downwind":
+      other?.phase==="joiningDownwind"?"joining downwind":"in the pattern";
     return stage("Give way on the 45°","Give the "+w.merge.actor.short+" room. Tell traffic you’re staying outside.",
       ctaf("staying outside the pattern for traffic "+where+", "+rw));
   }
@@ -102,20 +104,38 @@ export function startApproach(w){
   w.expect("listen");
   if(e.straight){
     w.note("Straight-in","You were assigned a three-mile report. Runway traffic still determines when Tower can clear you to land.");
-    const intercept=Math.min(686,(p.p.u+f.end+270)*.5);
-    p.move("straightIn",[point(intercept,f.center,1600),point(f.end+270,f.center,980)],69,()=>{
+    const intercept=Math.min(f.end+5*f.nm,(p.p.u+f.end+3*f.nm)*.5);
+    p.move("straightIn",[point(intercept,f.center,1600),point(f.end+3*f.nm,f.center,995)],69,()=>{
       w.straightFinal=true;
       w.expect("threeFinal");
       w.updateFinal(66);
     });
     return;
   }
-  const turn=point(-252,f.down+f.side*252,1000);
-  const outer=point(-335,f.down+f.side*335,1000);
+  const turn=point(-.85*f.nm,f.down+f.side*.85*f.nm,1000);
+  const outer=point(-1.22*f.nm,f.down+f.side*1.22*f.nm,1000);
+  // The first airplane on the 45 may be followed by a second one
+  // climbing out from a touch-and-go. Check the merge again while still
+  // outside. A diagram gap at this instant need not be a gap at midfield.
+  const joinTime=a=>{
+    switch(a.phase){
+      case "arriving":case "joiningDownwind":return a.remaining;
+      case "crosswind":return a.remaining+27;
+      case "around":return a.remaining+44;
+      case "climb":return a.closed?a.remaining+44:0;
+      case "rolling":return a.closed?a.remaining+56:0;
+      case "final":return a.touch||a.balk?a.remaining+(a.touch?67:76):0;
+      default:return 0;
+    }
+  };
+  const spacing=()=>Math.max(0,...[...w.planes.values()].map(a=>{
+    const eta=joinTime(a);
+    return eta>0&&eta<55?eta+25-35:0;
+  }));
   const join=()=>{
     w.merge=null;
     if(!w.field.tower)w.expect("on45");
-    p.move("entry",[point(-30,f.down+f.side*30,1000),point(0,f.down,1000),point(31,f.down,1000)],35,()=>{
+    p.move("entry",[point(-.16*f.nm,f.down+f.side*.16*f.nm,1000),point(0,f.down,1000),point(.06*f.nm,f.down,1000)],35+spacing(),()=>{
       if(w.need==="on45")w.missed("45° entry");
       w.beginDownwind(true);
     });
@@ -126,7 +146,7 @@ export function startApproach(w){
     const traffic=[...w.planes.values()].find(a=>["arriving","joiningDownwind","crosswind","around"].includes(a.phase)||
       a.closed&&["climb","rolling"].includes(a.phase));
     if(traffic){
-      w.merge={actor:traffic.actor,on45:traffic.phase==="arriving"};
+      w.merge={actor:traffic.actor};
       w.note("Merge delayed",traffic.actor.call+" was already entering. You left room to join behind it.");
       if(w.field.tower){
         // Establish spacing while still en route to the assigned leg.
@@ -139,7 +159,7 @@ export function startApproach(w){
       // causes a turn back through the inbound track.
       const outside=Array.from({length:48},(_,i)=>{
         const a=(i+1)*Math.PI/24;
-        const across=48*(1-Math.cos(a)),along=48*Math.sin(a);
+        const across=.18*f.nm*(1-Math.cos(a)),along=.18*f.nm*Math.sin(a);
         return point(outer.u+across+along,outer.v+f.side*(across-along),1000);
       });
       p.move("outside",[...outside,turn],42,()=>{
@@ -150,22 +170,21 @@ export function startApproach(w){
     }else p.move("approaching",[turn],10,join);
   };
   if(!e.overhead){
-    p.move("approaching",[point(-234,outer.v+f.side*172,1430),point(-434,outer.v+f.side*99,1000),outer],58,check);
+    p.move("approaching",[point(-.95*f.nm,outer.v+f.side*1.2*f.nm,1430),point(-1.64*f.nm,outer.v+f.side*.42*f.nm,1000),outer],58,check);
     return;
   }
   w.note("Far-side arrival","You planned to cross above the pattern, descend outside and return on the 45°.");
-  const high=u=>point(0,f.side*u,1500);
-  p.move("approaching",[f.node("approach_high"),high(-65)],62,()=>{
+  const high=d=>point(0,f.center+f.side*d*f.nm,1500);
+  p.move("approaching",[high(-2),high(-.22)],62,()=>{
     w.expect("overhead");
-    p.move("crossing",[high(99)],20,()=>{
+    p.move("crossing",[high(.27)],20,()=>{
       if(w.need==="overhead")w.missed("midfield crossing");
       w.expect("listen");
       // Stay high past downwind. Complete the descent and fly level
       // before bending back onto the same 45 as a near-side arrival.
-      const v=f.side*696;
-      p.move("teardrop",[f.node("beyond_pattern"),point(0,f.side*575,1000),
-        point(0,v,1000),point(-135,v+f.side*80,1000),point(-338,v,1000),
-        point(-397,f.side*562,1000),outer],83,check);
+      const level=(u,d)=>point(u*f.nm,f.center+f.side*d*f.nm,1000);
+      p.move("teardrop",[high(2),level(0,2.55),level(0,2.78),level(-.43,3.05),
+        level(-1.18,2.92),level(-1.51,2.19),outer],83,check);
     });
   });
 }

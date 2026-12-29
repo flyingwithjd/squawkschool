@@ -1,5 +1,5 @@
-import {point} from "../radio/js/frequency-motion.js?v=d20f1b508d";
-import {draw} from "./channel.js?v=d20f1b508d";
+import {point} from "../radio/js/frequency-motion.js?v=a9a436c6c2";
+import {draw} from "./channel.js?v=a9a436c6c2";
 
 const route=taxiways=>({taxiways,taxiCritical:true});
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|that s right|correct|you bet|sure|we do|i do)\b/;

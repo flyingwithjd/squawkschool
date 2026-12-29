@@ -1,10 +1,11 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {evaluateTransmission} from "./evaluator.js?v=d20f1b508d";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=d20f1b508d";
-import {inboundRange} from "./frequency-arrivals.js?v=d20f1b508d";
-import {PHONETIC} from "./callsign.js?v=d20f1b508d";
-import {departureBearing} from "./departure.js?v=d20f1b508d";
+import {ownReport,positionMismatch} from "./frequency-position.js?v=a9a436c6c2";
+import {evaluateTransmission} from "./evaluator.js?v=a9a436c6c2";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=a9a436c6c2";
+import {inboundRange} from "./frequency-arrivals.js?v=a9a436c6c2";
+import {PHONETIC} from "./callsign.js?v=a9a436c6c2";
+import {departureBearing} from "./departure.js?v=a9a436c6c2";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});
@@ -38,6 +39,7 @@ export function positionQuery(words,digits,field){
   return {type,tail,leg,called:withoutField};
 }
 export function addressedTraffic(query,planes,runway){
+  if(query.recipient!==undefined)return planes.get(query.recipient)||null;
   const {type,tail,leg,called}=query;
   const matches=[...planes.values()].filter(p=>
     (!type || namedTraffic(called,p.actor.short,false)===true) &&
@@ -117,12 +119,24 @@ export function readPilot(w,text,voice=false,interpret){
     const station=words.includes(f.short.toLowerCase()+" traffic");
     const direct=!station && (query.type||query.tail) && !/\b(?:tower|butler county|twin star|liberty|\w+ traffic)\b/.test(words);
     // "Mooney seven seven X-ray" is a tail, never a runway.
-    const checkRunway=!query.tail || /\brunway\b/.test(words);
+    // "Aircraft on the runway" addresses a pilot by location. It
+    // doesn't assert a runway number. Still verify any number supplied.
+    const generic=/\b(?:on|of) (?:the )?runway\b/.test(words)&&!/\brunway \d/.test(digits);
+    const checkRunway=!generic&&(!query.tail||/\brunway\b/.test(words));
     return verified({...direct?{}:facility,...checkRunway?optional:{}},result("query",{...query,direct}));
   }
   if(need==="tune")return concern("Switch to the assigned frequency before calling the next station.");
   if(traffic && has(words,/\b(?:cleared|clearance|tower|ground control|any traffic (?:in the area )?(?:please )?advise)\b/))
     return concern("Self-announce your position and intentions on CTAF. Nobody here issues clearances.");
+  const mismatch=positionMismatch(w,words,digits);
+  if(mismatch)return deny(mismatch,"position");
+  // Resolve verification before the flight-specific takeoff
+  // readbacks. Asking for confirmation never starts a takeoff roll.
+  if(w.station==="tower"&&["hold","lined"].includes(phase)){
+    const checking=has(words,/\b(?:confirm|check(?:ing)?|verify|are we|am i|did you|still waiting|waiting for)\b/)&&
+      has(words,/\b(?:position|takeoff|clearance|line up|depart|runway|cleared)\b/);
+    if(checking && !rolling)return result("checkDeparture");
+  }
   // A live flight can add context-specific exchanges after the normal
   // address, station, go-around and repeat checks. Preview stays pure.
   if(interpret){
@@ -137,9 +151,6 @@ export function readPilot(w,text,voice=false,interpret){
     if(need!=="ramp")return result("progressive");
   }
   if(tower && !ground&&["hold","lined"].includes(phase)){
-    const checking=has(words,/\b(?:confirm|check(?:ing)?|verify|are we|am i|did you|still waiting|waiting for)\b/)&&
-      has(words,/\b(?:position|takeoff|clearance|line up|depart|runway|cleared)\b/);
-    if(checking && !rolling)return result("checkDeparture");
     if(more&&!unsafe&&!rolling&&need!=="inPosition")return result("more");
   }
   if(wrongSide)return deny("Check the circuit direction. This runway uses "+f.side+" traffic.",phase==="hold"&&tower?"askRight":null);
@@ -166,7 +177,7 @@ export function readPilot(w,text,voice=false,interpret){
     }
     if(tower&&need==="report"&&sight==="sighted"&&w.ahead&&namedTraffic(words,w.ahead.actor.short,false)===false)
       return concern("That’s a different airplane. Report your own position first.");
-    if(phase==="final"&&plan==="low"&&w.finishPlan!=="low"&&!unsafe&&!(w.plan==="option"&&w.straightFinal&&w.accepted))
+    if(phase==="final"&&plan==="low"&&w.finishPlan!=="low"&&!unsafe&&!w.canChoose)
       return concern("Request a low approach before starting final. If you can’t continue safely, go around.");
     if(tower&&w.plan==="option"&&w.accepted&&stated&&plan!=="option"&&!unsafe&&!conflict)
       return verified(optional,result("chooseOption",{plan}));
@@ -335,9 +346,9 @@ export function readPilot(w,text,voice=false,interpret){
     case "report":case "base":case "final":case "crosswind":case "leaving":{
       const leg=need==="report"?"downwind":need;
       const patternCall=need==="leaving"?has(words,/\b(?:departing|leaving|exiting|clear of)\b/):
-        new RegExp("\\b"+leg+"\\b").test(words);
+        new RegExp("\\b"+leg+"\\b").test(ownReport(w,words));
       const notEstablished=has(words,/\b(?:not (?:yet |on |on (?:the )?)?(?:midfield |left |right )*(?:downwind|crosswind|base|final)|negative (?:left |right )?(?:downwind|crosswind|base|final)|(?:will |please |request(?:ing)? (?:to )?|inbound to |like to |plan to )(?:enter|join|turn|make)|inbound for (?:the )?(?:left |right )?(?:downwind|base))\b/);
-      if(!patternCall || notEstablished || (onFinal && need!=="final" && !has(words,/\b(?:for|behind|following) (?:the )?\w+ on final\b/)) ||
+      if(!patternCall || notEstablished ||
          has(words,/\b(?:cleared|will report|call you|planning (?:to|on) (?:turning|joining)|not yet)\b/))
         return deny("Report your present position. You’re "+(need==="leaving"?"leaving the pattern.":"on "+leg+"."),"position");
       if(need==="report"&&has(words,/\b(?:entering|joining|for|approaching) (?:the )?(?:midfield |left |right )*downwind\b/))
@@ -378,7 +389,8 @@ export function readPilot(w,text,voice=false,interpret){
       return concern("Acknowledge the go-around and stay in right traffic.","goConfirm");
     case "exit":
       if(w.exitTurn && (!has(words,/\b(?:foxtrot|f)\b/)||has(words,/\bleft\b/)))return concern("Include the assigned right exit at Foxtrot.");
-      return verified({freq:"121.7"},result("exit"));
+      // Ground 121.7 contains digits that aren't a runway number.
+      return verified({...has(words,/\brunway\b/)?runway:{},freq:"121.7"},result("exit"));
     case "clear":{
       if(!has(words,/\b(?:clear(?:ed)? (?:of|runway)|vacated|off (?:of )?(?:the )?runway|off (?:three two|two four|three zero)|clear at|clear on)\b/) ||conflict||unsafe)
         return deny("Say you’re clear of the runway and include your location.","position");

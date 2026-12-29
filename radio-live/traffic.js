@@ -1,9 +1,10 @@
 // Visitors use the same runway and traffic clock as the student. Their
 // first call, readback and flight path refer to the same intent.
-import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=d20f1b508d";
-import {point,NM} from "../radio/js/frequency-motion.js?v=d20f1b508d";
-import {askForSpace} from "./advisory.js?v=d20f1b508d";
-import {draw} from "./channel.js?v=d20f1b508d";
+import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=a9a436c6c2";
+import {point} from "../radio/js/frequency-motion.js?v=a9a436c6c2";
+import {askForSpace} from "./advisory.js?v=a9a436c6c2";
+import {positionLine} from "./transmission.js?v=a9a436c6c2";
+import {draw} from "./channel.js?v=a9a436c6c2";
 
 export class Visitors extends LocalTraffic{
   constructor(w){
@@ -13,14 +14,22 @@ export class Visitors extends LocalTraffic{
     this.rampLife=48;
     this.visits=new Map();
   }
+  // A tail that went to parking must taxi out before it can call
+  // inbound again. A flight that left the area must fly back and land
+  // before it can call from the ramp. This also applies off frequency.
+  canVisit(actor,fromRamp=false){
+    if(!this.available(actor))return false;
+    const last=this.visits.get(actor.id);
+    return !last||last.parked===fromRamp&&last.ready<=this.w.now;
+  }
   spawn(actor,p,phase){
     this.offFrequency.delete(actor.id);
     const a=super.spawn(actor,p,phase);
     a.appeared=this.w.now;
-    a.visit=(this.visits.get(a.id)||0)+1;
+    a.visit=(this.visits.get(a.id)?.count||0)+1;
     a.circuits=0;
     if(!this.w.field.tower&&phase==="arriving"&&this.choice(a,"inboundTouch")<.29)a.touch=true;
-    this.visits.set(a.id,a.visit);
+    this.visits.set(a.id,{count:a.visit});
     return a;
   }
   leave(a,nextVisit=true){
@@ -30,11 +39,15 @@ export class Visitors extends LocalTraffic{
     // is still visible on its last course. This extra leg has no runway,
     // sequencing or radio privileges and never depends on the camera.
     const airborne=a.p.ft>5;
-    super.leave(a,nextVisit);
+    if(a.visit)this.visits.set(a.id,{
+      count:a.visit,parked:!airborne,ready:w.now+(airborne?106:76),
+      north:w.frame.relative(a.p).z<0
+    });
+    super.leave(a,nextVisit&&airborne);
     if(!airborne)return;
     const theta=(a.hdg-w.frame.angle)*Math.PI/180;
     const duration=55;
-    const distance=duration*(a.phase==="outbound"?12:a.phase==="radarTransit"?8.4:11);
+    const distance=duration*w.frame.nm/90*(a.phase==="outbound"?12:a.phase==="radarTransit"?8.4:11);
     const end=point(a.p.u+distance*Math.sin(theta),a.p.v-distance*Math.cos(theta),a.p.ft);
     this.offFrequency.set(a.id,a);
     a.move("leaving",[end],duration,()=>{
@@ -47,7 +60,7 @@ export class Visitors extends LocalTraffic{
   }
   waitForDeparture(actor,closed,delay,plane){
     const w=this.w;
-    if(!plane&&actor&&w.planes.has(actor.id))return;
+    if(!plane&&!this.canVisit(actor,true))return;
     if(!plane&&actor&&w.field.tower&&w.start==="ramp"&&w.now<15&&
        draw(w,"early-visitor")<.64&&!w.planes.has(actor.id)&&w.own.phase!=="taxi"&&
        !["bay","via","taxiLimit","first","limit"].includes(w.need)&&!w.pending&&!w.taxiPlan){
@@ -65,15 +78,17 @@ export class Visitors extends LocalTraffic{
   }
   crossField(actor){
     const w=this.w;
+    if(!this.canVisit(actor))return;
     if(w.transition||w.own.phase==="transition"){
       w.after(32,()=>this.crossField(actor));
       return;
     }
-    super.crossField(actor);
+    // Return from the side of the field where this pilot last left.
+    super.crossField(actor,!!this.visits.get(actor.id)?.north);
   }
   arrive(actor){
     const w=this.w;
-    if(!actor||w.planes.has(actor.id))return;
+    if(!this.canVisit(actor))return;
     super.arrive(actor);
     const a=w.planes.get(actor.id);
     if(!a||w.field.tower||!w.free||a.touch||this.choice(a,"merge-check")>.62)return;
@@ -90,7 +105,7 @@ export class Visitors extends LocalTraffic{
   }
   fromRamp(actor){
     const w=this.w;
-    if(!actor||w.planes.has(actor.id))return;
+    if(!this.canVisit(actor,true))return;
     if(w.own.phase==="runup"||w.own.phase==="rollout"||w.own.phase==="final"&&w.own.remaining<27||
       [...w.planes.values()].some(p=>p.phase==="rollout"||p.phase==="final"&&p.remaining<18)){
       w.after(18,()=>this.fromRamp(actor));return;
@@ -103,11 +118,13 @@ export class Visitors extends LocalTraffic{
       this.offer(a,"","runup",{valid:()=>a.phase==="runup",life:8});
   }
   exchange(a,station,pilot,controller,response,options={}){
+    if(station==="Ground"&&controller==="mike")controller=response="bayExit";
     if(station==="Ground"&&pilot==="taxi"&&this.choice(a,"ask")<.46){
       return super.exchange(a,station,"location","askRunup","needRunup",{...options,
         end:()=>super.exchange(a,station,null,controller,response,options)});
     }
     if(station==="Tower"){
+      if(a.southbound&&controller==="enter"){pilot="fromNorth";controller="enterSouth";}
       if(!a.closed&&["north","south"].includes(a.direction)){
         if(pilot==="ready")pilot=a.direction+"Ready";
         if(controller==="takeoff"){controller=a.direction;response=a.direction+"Read";}
@@ -123,6 +140,11 @@ export class Visitors extends LocalTraffic{
   offer(a,side,key,options={}){
     const w=this.w;
     if(!w.field.tower){
+      if(key==="transit")key=a.southbound?"fromNorth":"fromSouth";
+      if(a.southbound){
+        if(key==="overhead")key="midfieldSouth";
+        if(key==="out")key="outSouth";
+      }
       if(key==="depart"&&a.spacingUntil>w.now)key="thanks";
       if(key==="extend"&&a.extend&&!a.touch&&a.p.u<=0&&this.choice(a,"behind")<.45)key="followDownwind";
       if(a.touch){
@@ -159,31 +181,46 @@ export class Visitors extends LocalTraffic{
   approach(a){
     const w=this.w;
     if(!w.field.tower&&!a.touch&&!a.distanceReport&&a.phase==="final"){
-      const nm=(a.p.u-w.frame.end)/90;
+      const nm=(a.p.u-w.frame.end)/w.frame.nm;
       if(nm>1.75&&nm<2.15&&a.age>7&&this.choice(a,"long")<.46){
         a.distanceReport=true;
-        this.offer(a,"","longFinal",{valid:()=>a.phase==="final"&&a.p.u>w.frame.end+140,life:4});
+        this.offer(a,"","longFinal",{valid:()=>a.phase==="final"&&a.p.u>w.frame.end+1.5*w.frame.nm,life:4});
       }
     }
     super.approach(a);
   }
   position(a){
-    if(!a)return false;
-    if(a.phase==="arriving"){
-      this.offer(a,"","inbound",{priority:5,life:7,valid:()=>a.phase==="arriving"});
+    const w=this.w,f=w.frame;
+    if(!a||w.field.tower)return false;
+    // Keep the mic free through the flare. A landing aircraft can
+    // answer once rolling out, never with an old distance on final.
+    if(a.phase==="final"&&!a.touch&&f.finalMiles(a.p)<.04){
+      if(a.remaining>6)return false;
+      w.after(a.remaining+.3,()=>{
+        if(w.planes.get(a.id)===a&&a.phase==="rollout")this.position(a);
+      });
       return true;
     }
-    if(a.phase==="runup"||a.phase==="hold"){
-      this.offer(a,"",a.phase==="hold"?"holding":"runup",{priority:5,life:7,valid:()=>["runup","hold"].includes(a.phase)});
-      return true;
+    if(a.phase==="clear"){
+      // Use the exit announcement that will start this pilot taxiing.
+      // Two copies would sound like separate runway crossings.
+      const exit=w.air.queue.find(q=>q.who===a.actor&&q.instruction===a.id+".clear");
+      if(exit){exit.positionReply=true;return true;}
     }
-    if(a.phase==="final"&&!a.touch){
-      const miles=(a.p.u-this.w.frame.end)/90;
-      const key=miles<.65?"short":miles<1.48?"mile":miles<2.5?"longFinal":"final";
-      this.offer(a,"",key,{priority:5,life:6,valid:()=>a.phase==="final"});
-      return true;
-    }
-    return super.position(a);
+    const key=positionLine(f,a);
+    if(!key)return false;
+    const q=this.offer(a,"",key,{tag:"position-"+a.id,priority:5,life:7,
+      valid:()=>!!positionLine(f,a),
+      begin:()=>{
+        // The reply also serves as this leg's self-announcement. Keep
+        // any queued transmission that drives an action, e.g. taxiing.
+        w.air.queue=w.air.queue.filter(call=>call.who!==a.actor||call.end||call.begin||
+          !/\.(?:inbound|inboundTouch|downwind|touchDownwind|touchIntent|touchOnBase|base|landingAgain|touchBase|final|touchFinal|short|longFinal|around|rolling|crosswind)$/.test(call.instruction));
+        if(a.phase==="final"&&f.finalMiles(a.p)<.6)a.mile=true;
+      }
+    });
+    q.positionReply=true;
+    return true;
   }
   land(a){
     if(!a.touch)return super.land(a);
@@ -195,7 +232,7 @@ export class Visitors extends LocalTraffic{
     w.runway=w.slot=a.id;
     a.move("rolling",[point(-45,f.center)],11,()=>{
       this.release(a);
-      a.move("climb",[point(-f.end-40,f.center,725)],12,()=>this.pattern(a));
+      a.move("climb",[f.climbOut],12,()=>this.pattern(a));
       if(!w.field.tower)this.offer(a,"","rollingAfter",{life:8,valid:()=>a.phase==="climb"});
     });
   }
@@ -205,7 +242,10 @@ export class Visitors extends LocalTraffic{
     if(w.field.tower&&!a.windChecked&&this.choice(a,"wind")<.36&&a.nextCheck<=w.now&&
       (a.asked||w.own.phase==="observer")&&runwayBlock(w,a,true)){
       a.windChecked=true;
-      this.exchange(a,"Tower","windCheck","wind"+w.info,"trafficThanks",{valid:()=>a.phase==="hold",life:9});
+      this.exchange(a,"Tower","windCheck","wind"+w.info,"trafficThanks",{
+        valid:()=>a.phase==="hold",life:9,requestBegin:()=>{a.nextCheck=Infinity;},
+        end:()=>{a.nextCheck=w.now+2;}
+      });
       a.nextCheck=w.now+13;
       return;
     }
@@ -218,7 +258,7 @@ export class Visitors extends LocalTraffic{
     // The initial visits are already scheduled. Prefer a pilot who is
     // free for the whole transit over preempting a local departure.
     const schedules=[28,18,4,w.mix==="departing"?98:54,79,w.entry?.overhead?150:132];
-    const idle=w.fleet.filter((p,i)=>!w.planes.has(p.id)&&!this.offFrequency.has(p.id)&&
+    const idle=w.fleet.filter((p,i)=>this.canVisit(p)&&
       (this.visits.has(p.id)||w.now>schedules[i]||schedules[i]>w.now+84));
     if(!idle.length)return;
     const actor=idle[Math.floor(draw(w,"radarVisitor",Math.round(this.nextRadar))*idle.length)];
@@ -226,18 +266,19 @@ export class Visitors extends LocalTraffic{
     // A higher flight checks in and later terminates its advisories. It
     // travels west to east, independent of the pilot's assigned heading.
     const {x,z}=w.frame.relative(own.p);
-    const line=(z<0?-1:1)*Math.max(Math.abs(z)+350,(w.field.delta.radius+.5)*NM);
-    const a=this.spawn(actor,w.frame.fromField(x-330,line,5500),"radarTransit");
+    const mile=w.frame.nm;
+    const line=(z<0?-1:1)*Math.max(Math.abs(z)+3.9*mile,(w.field.delta.radius+.5)*mile);
+    const a=this.spawn(actor,w.frame.fromField(x-3.67*mile,line,5500),"radarTransit");
     const valid=()=>a.phase==="radarTransit"&&w.planes.get(a.id)===a;
     const leave=()=>{
       if(!valid())return;
       const inProgress=q=>q?.who?.id===a.id||q?.target===a.id;
       if(a.readback||inProgress(w.air.active)||w.air.queue.some(inProgress)){
         const p=w.frame.world(a.p);
-        a.move("radarTransit",[w.frame.local(p.x+50,p.z,5500)],6,leave);
+        a.move("radarTransit",[w.frame.local(p.x+.56*mile,p.z,5500)],6,leave);
       }else this.leave(a,false);
     };
-    a.move("radarTransit",[w.frame.fromField(x+360,line,5500)],82,leave);
+    a.move("radarTransit",[w.frame.fromField(x+4*mile,line,5500)],82,leave);
     this.exchange(a,"Departure","level","radar","copy",{valid,delay:3,life:24});
     w.after(52,()=>{
       if(valid())this.exchange(a,"Departure","off","release","out",{valid,life:18});
