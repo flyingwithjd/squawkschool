@@ -15,6 +15,8 @@ for (const [w, hh] of [[1440, 900], [390, 844], [320, 844]]) {
   await pg.locator('[data-viz="structure"] .fus-lab.pick').first().waitFor();
   await pg.evaluate(() => { const v = document.querySelector('[data-viz="structure"] .viz'); window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 90); }); await pg.waitForTimeout(1500);
   const viz = pg.locator('[data-viz="structure"] .viz');
+  ok(await viz.locator(".stage").getAttribute("data-sel")==="spar","The lesson opens on the wing spar");
+  await viz.locator('.chip[data-v="truss"]').click();
   if(w>1000){
     const label=viz.locator('.fus-lab[data-k="lon"]');
     await label.hover();

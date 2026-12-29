@@ -18,7 +18,7 @@ export function caller(map,X,Y,track,scale=1){
   topPlane(plane,{stroke:gold,w:14,fill:"#98662c"}).setAttribute("transform","scale(.046)");
 }
 
-export function fieldBase(map,northY=22) {
+export function fieldBase(map,northY=22,fieldTransform="") {
   const rect=(x,y,width,height,fill,rx=0)=>s("rect",{x,y,width,height,fill,rx},map);
   const path=(d,stroke,width=1,attrs={})=>s("path",{d,stroke,fill:"none","stroke-width":width,...attrs},map);
   // Field geometry is fixed in earth coordinates even when traffic reverses.
@@ -31,6 +31,7 @@ export function fieldBase(map,northY=22) {
     river(creek,2.6)+
     road(townRoad,2)+road(accessRoad,1.4)+town(281,10,.62,4);
   s("g",{},map).innerHTML=compassNorth(333,northY,.87);
+  if(fieldTransform) map=s("g",{transform:fieldTransform},map);
   // A parallel taxiway, apron and three small hangars on the north side.
   rect(147,73,74,26,blue,2);
   const taxi = "M109 126 V105 Q109 100 114 100 H246 Q251 100 251 105 V126 M196 124 V100";
@@ -50,7 +51,7 @@ export function fieldBase(map,northY=22) {
   rect(94,121,172,26,"#344b65",1);
   for(const y of [123,145]) path(`M95 ${y}H265`,muted,.8);
   path("M125 134H235",ink,1.2,{"stroke-dasharray":"9 5"});
-  s("g",{},map).innerHTML=paintNumber("9",105,134,90,.21,ink)+paintNumber("27",255,134,-90,.21,ink);
+  s("g",{},map).innerHTML=paintNumber(fieldTransform?"18":"9",105,134,90,.21,ink)+paintNumber(fieldTransform?"36":"27",255,134,-90,.21,ink);
   for(const x of [96,259]) for(const side of [-1,1]){
     for(let i=0;i<4;i++)rect(x,133.32+side*(2+i*2.15),5,1.36,ink);
     rect(x<180?130:223,132.6+6.7*side,7,2.8,ink);

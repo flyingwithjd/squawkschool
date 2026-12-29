@@ -690,7 +690,7 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 @media (max-width:700px){.viz.as3d .stage{aspect-ratio:4/4.2}}
 
 .viz.stab3d .stage{aspect-ratio:16/8}
-@media (max-width:700px){.viz.stab3d .stage{aspect-ratio:4/2.9}}
+@media (max-width:700px){.viz.stab3d .stage{aspect-ratio:4/2.9;max-height:clamp(158px,100svh - 410px,350px)}}
 @media (max-width:560px){.fr3-tag{font-size:10px!important;letter-spacing:.07em!important;padding:3px 5px!important}.fr3-tag.big{font-size:11px!important;letter-spacing:.1em!important}}
 .viz .stage svg.lab3d{position:absolute;inset:0;pointer-events:none;z-index:2}
 .viz.carb3d .stage{aspect-ratio:16/9}
@@ -1311,6 +1311,21 @@ button.rd-tile,button.rd-seg{cursor:pointer}
   linear-gradient(to bottom, #49698720 1px, transparent 1px) center / 24px 24px;
   margin:-6px auto 16px; max-width:450px; }
 .sc-art svg { display:block; width:100%; height:auto; font-family:var(--mono); font-weight:500; }
+.sc-art { position:relative; }
+.sc-art .base-trace { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  /* Trace the plan first, then the actual path. Hold the finished picture
+     for two seconds before the next comparison. No timer between scenes. */
+  .sc-art .base-trace { display:inline; fill:none; stroke-width:6; stroke-linecap:round; stroke-dasharray:5 95; }
+  .base-trace path { animation:base-turn-trace 6s linear infinite both; animation-play-state:var(--trace-state,paused); }
+  .base-trace path + path { animation-delay:2.05s; }
+  @keyframes base-turn-trace {
+    0% { stroke-dashoffset:0; opacity:0; }
+    3%,28% { opacity:1; }
+    32%,100% { stroke-dashoffset:-95; opacity:0; }
+  }
+
+}
 .sc-index { display:flex; gap:12px; align-items:center; justify-content:space-between; margin-bottom:13px; }
 .sc-index .hv-tag { color:var(--acc); }
 .sc-steps { display:flex; gap:4px; }

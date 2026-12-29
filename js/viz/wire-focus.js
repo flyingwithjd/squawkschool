@@ -80,7 +80,7 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
     // Pointerup clears hover just before the click handler selects a
     // part. Start from what was actually on screen in the last frame.
     // A click holds the wire at full strength. A correct answer can
-    // change only the color (all three gear choices point at the wheels).
+    // change only the color (for example when confirming a hovered part).
     const confirming = next.size > 0 && [...next].every(k=>paintedHover.has(k));
     if (!confirming && ![...parts.values()].some(p=>
       p.to!==Number(next.has(p.key)) || (p.to && p.tentative!==tentative))) return;

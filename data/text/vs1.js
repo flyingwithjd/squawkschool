@@ -74,7 +74,7 @@ export default {
     { id: "approach", label: "Approach · AFH Ch 9", title: "Which speed belongs on final?",
       first: { more:"Approach targets, gusts and other airplanes", text: "The 172S normal approach range with full flaps is 60–70 KIAS. The short-field chart uses 61 KIAS at 50 ft. Can you count on that distance if you cross 50 ft at 69 KIAS?" },
       body: `<p>For a normal approach the example 172S handbook calls for <strong>60–70 KIAS</strong> with full flaps or <strong>65–75 KIAS</strong> with flaps up. For a short field, the maximum-weight chart assumes <strong>61 KIAS at 50 ft</strong> with full flaps.</p>
-<p>At 69 KIAS you’re 8 knots fast for the short-field chart. You may float past the intended touchdown point. If the approach becomes unstable, go around. <span class="src">172SPHAUS-04 p. 4-22, Fig 5-11 · AFH 9</span></p>
+<p>At 69 KIAS you’re 8 knots fast for the short-field chart. You may float past the intended touchdown point. If the approach becomes unstable, go around. That means you stop trying to land and climb away using the airplane’s go-around procedure. <span class="src">172SPHAUS-04 p. 4-22, Fig 5-11 · AFH 9</span></p>
 <p>Why does a little extra speed matter? At the same weight, 10% more <strong>groundspeed at touchdown</strong> means 21% more horizontal kinetic energy to lose. Square the speed ratio to see why (1.1 × 1.1 = 1.21). Use the handbook for landing distance. Braking and runway conditions matter too. <span class="src">PHAK 11 · AFH 9</span></p>`,
       viz: { type: "speeds", opts: { mode: "final" } },
       body2: `<h3>Choose a target before the turn</h3>
@@ -97,7 +97,7 @@ export default {
 export const reasoning = {
   "dial": {
     initial: {focus:"vs0"},
-    question: "For the same wings-level stall with full flaps, a 172S chart lists 40 KIAS and 48 KCAS. Why do those numbers differ?",
+    question: "At the same stall, one chart lists 40 knots indicated and 48 knots calibrated. Which number should match the needle in this 172S?",
     why: "The example 172S stall chart gives both indicated and calibrated speed. With full flaps at maximum weight, the chart gives about 40 KIAS or 48 KCAS. Instrument and position errors account for the difference. The dial reads indicated speed.",
     change: "The green arc begins at 48 on the 172S dial. Does it mark the full-flap stall at 48 KCAS?",
     answer: "That 48 is indicated. It marks the flaps-up reference at maximum weight and forward CG. The 48 calibrated value in the example describes the landing configuration.",
@@ -242,7 +242,7 @@ export const reasoning = {
     source: "PHAK 5 · 172SPHAUS-04 Fig 2-1, p. 4-5 · FAA SAIB CE-11-17",
   },
   "approach": {
-    question: "You cross 50 ft at 69 KIAS in a 2,550 lb 172S with full flaps. Why can that fit the normal 60–70 KIAS range and still spoil a short-field landing-distance calculation based on 61 KIAS?",
+    question: "You’re 50 ft above the runway at 69 KIAS, full flaps, in a 2,550 lb 172S. That fits the normal approach range. Can you count on the short-field landing distance?",
     why: "The normal range covers 60–70 KIAS. The short-field distance example assumes 61 KIAS at 50 ft. Extra speed can carry you farther before touchdown and leave more energy to lose on the ground.",
     change: "If the airspeed stays the same and a headwind dies away, what changes over the runway?",
     answer: "In the new steady condition you have more groundspeed. Even at the same indicated airspeed, the airplane covers more pavement each second. Recheck wind and runway margin. Go around if the approach becomes unstable.",

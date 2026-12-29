@@ -12,15 +12,22 @@ import { existsSync } from "node:fs";
 import { reports, positions, traffic } from "../js/viz/call-map.js";
 import { voiceParts, pilotVoices } from "../radio/js/voice-pack.js";
 
+// Expected locations in flight order from crosswind to final.
+// Explicit map positions keep the test independent of the drawing transforms.
+const byRunway = {
+  9:  { left: ["northeast","north","northwest","west"], right: ["southeast","south","southwest","west"] },
+  18: { left: ["southeast","east","northeast","north"], right: ["southwest","west","northwest","north"] },
+  27: { left: ["southwest","south","southeast","east"], right: ["northwest","north","northeast","east"] },
+  36: { left: ["northwest","west","southwest","south"], right: ["northeast","east","southeast","south"] }
+};
+const runways = [9,18,27,36];
 const all=[];
-for(const n of [9,27]) for(const side of ["left","right"]) {
+for(const n of runways) for(const side of ["left","right"]) {
   const heading=n*10, turn=side==="left"?-90:90;
   for(const [i,key] of ["crosswind","downwind","base","final"].entries()){
     const t=traffic(n,side,key);
     assert.equal(t.track,(heading+(i+1)*turn+360)%360);
-    assert.deepEqual(t.where, t.leg==="final" ? (n===9?"west":"east") :
-      ((n===9)===(side==="left")?"north":"south")+
-        (t.leg==="downwind"?"": (n===9)===(key==="base")?"west":"east"));
+    assert.equal(t.where,byRunway[n][side][i]);
     for(const voice of Object.keys(pilotVoices)) {
       const clips=voiceParts(t.text,"pilot",voice);
       assert.ok(clips?.length,voice+" "+t.text);
@@ -59,6 +66,11 @@ try {
     const v=p.locator(".call-exercise"), field=v.locator("svg");
     const btn=name=>v.getByRole("button",{name,exact:true});
     await v.waitFor();
+    const chart=p.locator(".study-ask .check-image");
+    assert.match(await chart.getAttribute("alt"),/RP 18/);
+    await chart.scrollIntoViewIfNeeded();
+    await chart.evaluate(img=>img.decode());
+    assert.ok(await chart.evaluate(img=>img.naturalWidth>0 && img.getBoundingClientRect().right<=innerWidth+1));
     const check=async()=>{
       const issues=await v.evaluate(v=>{
         const issues=[];
@@ -76,7 +88,7 @@ try {
       });
       assert.deepEqual(issues,[],String(width));
     };
-    for(const rwy of [9,27])for(const side of ["Left","Right"]){
+    for(const rwy of runways)for(const side of ["Left","Right"]){
       await start(btn(String(rwy)));await start(btn(side));
       for(const leg of ["Base","Downwind","Crosswind","Final"]){
         await start(btn(leg));
@@ -122,7 +134,7 @@ try {
       await start(v.locator(".call-location").first());
       await v.locator(".call-next").waitFor();
     }
-    console.log(width, "16 pattern states, 14 calls, map and text choices", useAudio?"+ audio and offline":"");
+    console.log(width, all.length+" pattern states, "+reports.length+" calls, map and text choices", useAudio?"+ audio and offline":"");
     await p.close();
   }
   assert.deepEqual(errors,[]);

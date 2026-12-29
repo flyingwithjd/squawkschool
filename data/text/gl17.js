@@ -8,7 +8,7 @@ export default {
 <p><strong>Which birthday matters?</strong> Use your age on the examination date. For ordinary third-class privileges, count <strong>60 calendar months</strong> if under 40 or <strong>24</strong> if 40 or older. The first month you count is the month after your examination.</p>
 <p>If you were 39 on March 10, 2026, the ordinary period runs through March 31, 2031. At 40 on exam day, it would run through March 31, 2028. Check your certificate for any earlier limit. <span class="src">14 CFR 61.23(d)</span></p>
 <p><strong>Flying under sport pilot privileges?</strong> For eligible daytime operations, you may be able to use a valid U.S. driver’s license. Follow its restrictions and any applicable driving orders. If you’ve applied for an FAA medical, you must have qualified for at least a third-class medical on your most recent application. Check with an AME about any suspension or revocation of your last medical or withdrawal of your last special issuance. Sport pilots need additional training, an endorsement and a medical certificate or BasicMed to fly at night. <span class="src">PHAK 17-2 and MOSAIC addendum · 14 CFR 61.23(c), 61.53, 61.303, 61.329</span></p>`,
-      viz: [{type:"medexpiry"},{type:"basicmed"}],
+      viz: [{type:"medexpiry",opts:{initial:{month:2,year:2026}}},{type:"basicmed"}],
       body2: `<h3>What changed since the exam?</h3>
 <p>Suppose a new treatment makes you dizzy. [[Self-grounding]] applies even with current paperwork. If the operation requires a medical, don’t act as PIC or a required pilot crewmember when you know or have reason to know a condition prevents you from meeting the required medical standard. The same applies if medication or treatment prevents meeting it.</p>
 <p>When relying on a U.S. driver’s license, including BasicMed, stay grounded if you know or have reason to know of a condition that would keep you from operating safely. Ask an AME when unsure. <span class="src">14 CFR 61.53 · AIM 8-1</span></p>
@@ -214,7 +214,7 @@ export default {
 
 export const reasoning = {
   "med": {
-    question: "Your third-class medical exam is March 10, 2026. You turn 40 on March 11. Which age determines the usual period for private flying?",
+    question: "You pass your third-class medical exam on March 10, 2026, at age 39. You turn 40 in April. Will that birthday shorten the time you can use the certificate for private flying?",
     why: "Use your age on the exam date. For private pilot privileges, an unrestricted third-class medical issued from an exam at 39 normally runs through the end of the 60th month after the exam month. The birthday doesn’t shorten it.",
     change: "Suppose you turned 40 on March 9, 2026, one day before your third-class exam. What is the usual last day for private privileges?",
     answer: "March 31, 2028. You were 40 at the exam. Count 24 calendar months from the end of March 2026. An earlier limit on the certificate controls. You still need to be fit for each flight.",
@@ -392,7 +392,7 @@ export const reasoning = {
   },
   "hyp": {
     question: "How can oxygen still make up a fifth of the air while a pilot struggles to think?",
-    why: "A smaller total pressure gives oxygen a smaller partial pressure. Less oxygen reaches the blood. The brain can lose the very judgment the pilot needs to notice the change.",
+    why: "About one in five molecules in dry air is oxygen. As air pressure falls, so does oxygen’s share of that pressure, its partial pressure. Less oxygen reaches your blood. Your judgment can suffer before you realize you’re in trouble.",
     change: "After ten minutes at 13,000 ft, your normally sharp copilot misses two calls and laughs it off. Can the oxygen timer rule out hypoxia?",
     answer: "No. The timer describes the regulatory minimum. Maintain control, use oxygen, verify delivery and descend to a safe lower altitude. Seek help promptly.",
     find: "hypoxia,euphoria,partial pressure,oxygen percentage,oxygen saturation,TUC",

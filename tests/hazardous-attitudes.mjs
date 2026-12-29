@@ -16,6 +16,7 @@ await diagramTest(async ({p,open,fit,press})=>{
       seen.add(pic);
       svg.add(await card.locator(".att-picture svg").innerHTML());
       assert.equal(await all.count(),count);
+      assert.equal(await all.locator("small").count(),id==="gl16"?5:0);
       assert.equal(await card.locator(".att-next").count(),0);
       assert.equal(await card.locator(".mn-row .on").count(),0);
       await fit(card);

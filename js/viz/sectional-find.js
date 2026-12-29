@@ -111,22 +111,77 @@ export function mount(host,{draft={},set,initial}={}){
   const prompt=h("h3");
   const hit=h("span",{class:"find-target","aria-hidden":"true",hidden:true});
   const surface=h("button",{type:"button",class:"find-surface"});
+  const crop=h("span",{class:"find-crop"});
+  surface.append(h("span",{class:"find-window"},crop));
+  const zoom=h("button",{type:"button",class:"btn find-zoom","aria-label":"Zoom chart","aria-pressed":"false"},"Zoom");
   const feedback=h("p",{class:"find-feedback",role:"status","aria-atomic":"true"});
   const reveal=h("button",{type:"button",class:"btn"});
   const next=h("button",{type:"button",class:"btn"});
   const source=h("a",{target:"_blank",rel:"noopener"});
   root.append(h("div",{class:"find-row"},menu,count),prompt,surface,
-    h("div",{class:"find-row"},reveal,next),feedback,
+    h("div",{class:"find-row find-actions"},reveal,zoom,next),feedback,
     h("figcaption",{class:"src"},source," · Historical practice chart only"));
   host.append(root);
   const scale=(v,max)=>100*v/max+"%";
+  const instruction=()=>enlarged?"Drag or use the arrow keys to move the chart. Tap a feature to try it.":"Tap the chart to try it. Show me reveals the answer.";
   let available=false,w,hgt,l,t;
+  // Magnify the same chart around its center. A hidden target must
+  // never affect the pan position or the initial view of a new clue.
+  let enlarged=false, factor=2, ox=0,oy=0,drag=null,moved=false;
+  function pan(x,y){
+    const limit=(factor-1)/2;
+    ox=Math.max(-limit,Math.min(limit,x));
+    oy=Math.max(-limit,Math.min(limit,y));
+    crop.style.transform=enlarged?`translate(${100*ox}%,${100*oy}%) scale(${factor})`:"";
+  }
+  function frameAnswer(){
+    // Keep a multi-line chart note and its outline entirely in view.
+    const [x,y,a,b]=cases[index][3];
+    factor=Math.min(2,.86*w/a,.86*hgt/b);
+    pan(factor*(.5-(x-l)/w),factor*(.5-(y-t)/hgt));
+  }
+  function magnify(on){
+    enlarged=on;
+    factor=2;
+    drag=null;
+    moved=false;
+    surface.classList.toggle("enlarged",on);
+    zoom.setAttribute("aria-pressed",String(on));
+    if(on && draft.shown)frameAnswer();
+    else pan(0,0);
+  }
+  zoom.onclick=e=>{
+    const ready=feedback.textContent===instruction();
+    magnify(!enlarged);
+    if(ready)feedback.textContent=instruction();
+    if(!e.detail)surface.focus({preventScroll:true});
+  };
+  surface.onpointerdown=e=>{
+    if(!enlarged || !e.isPrimary || e.button!==0)return;
+    moved=false;
+    drag={x:e.clientX,y:e.clientY,ox,oy,id:e.pointerId};
+    surface.setPointerCapture(e.pointerId);
+  };
+  surface.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!moved && Math.hypot(dx,dy)<5)return;
+    moved=true;
+    pan(drag.ox+dx/surface.clientWidth,drag.oy+dy/surface.clientHeight);
+  };
+  surface.onlostpointercapture=()=>{drag=null;};
+  surface.onkeydown=e=>{
+    if(!enlarged || !e.key.startsWith("Arrow"))return;
+    e.preventDefault();
+    pan(ox+({ArrowLeft:.2,ArrowRight:-.2}[e.key]||0),oy+({ArrowUp:.2,ArrowDown:-.2}[e.key]||0));
+  };
   function show(on,found=false) {
     draft.shown=on;
     hit.hidden=!available||!on;
+    if(enlarged && on)frameAnswer();
     reveal.textContent=on?"Hide answer":"Show me";
     reveal.setAttribute("aria-expanded",String(on));
-    feedback.textContent=on?(found?"You found it. ":"")+cases[index][6]:available?"Tap the chart to try it. Show me reveals the answer.":"Opening the chart…";
+    feedback.textContent=on?(found?"You found it. ":"")+cases[index][6]:available?instruction():"Opening the chart…";
   }
   function update(){
     const [n,name,view,[x,y,a,b],question]=cases[index];
@@ -145,12 +200,13 @@ export function mount(host,{draft={},set,initial}={}){
     Object.assign(hit.style,{left:scale(x-l-a/2,w),top:scale(y-t-b/2,hgt),width:scale(a,w),height:scale(b,hgt)});
     surface.setAttribute("aria-label",name+". "+question+" Press to show the location and answer.");
     available=false;
-    surface.disabled=true;
-    surface.replaceChildren(h("span",{class:"find-crop"},img,hit));
+    zoom.disabled=surface.disabled=true;
+    magnify(false);
+    crop.replaceChildren(img,hit);
     img.onload=()=>{
       if(!surface.contains(img))return;
       available=true;
-      surface.disabled=false;
+      zoom.disabled=surface.disabled=false;
       show(!!draft.shown);
     };
     img.onerror=()=>{
@@ -164,7 +220,10 @@ export function mount(host,{draft={},set,initial}={}){
   }
   surface.onclick=e=>{
     if(!e.detail)return show(true);
-    const rect=surface.getBoundingClientRect();
+    if(moved)return;
+    // Read positions in the transformed crop. This also scales the
+    // fingertip allowance without letting adjacent chart rows overlap.
+    const rect=crop.getBoundingClientRect();
     const [x,y,a,b]=cases[index][3];
     const dx=Math.abs(l+(e.clientX-rect.left)*w/rect.width-x),dy=Math.abs(t+(e.clientY-rect.top)*hgt/rect.height-y);
     // The four COE rows sit close enough for a thumb to overlap two.
@@ -184,7 +243,10 @@ export function mount(host,{draft={},set,initial}={}){
     if(dx<=Math.max(a*.6,20*w/rect.width)&&dy<=Math.max(b*.6,20*hgt/rect.height))return show(true,true);
     if(!draft.shown)feedback.textContent=cases[index][5];
   };
-  reveal.onclick=()=>show(!draft.shown);
+  reveal.onclick=()=>{
+    if(draft.shown)magnify(false);
+    show(!draft.shown);
+  };
   function go(i){ index=i;draft.shown=false;update(); }
   menu.onchange=()=>go(Number(menu.value));
   next.onclick=()=>go((index+1)%cases.length);

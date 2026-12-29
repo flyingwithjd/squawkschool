@@ -42,12 +42,24 @@ await diagramTest(async({p,open,press,touch})=>{
     assert.deepEqual(await geometry(),before,"Answer should keep airplane and controls in place");
   };
   const feedback=()=>root.locator(".ramp-feedback").textContent();
-  const empty=async()=>{
+  const unanswered=async(partShown)=>{
     assert.equal(await choices.locator('[aria-pressed="true"]').count(),0);
     assert.equal(await feedback(),"");
-    if(flat)assert.equal(await root.locator(".ramp-static .lit,.ramp-static .preview").count(),0);
+    if(flat){
+      assert.equal(await root.locator(".ramp-static .preview").count(),0);
+      assert.equal(await root.locator(".ramp-static .lit").count(),0,partShown+" revealed before a guess");
+      assert.equal(await root.locator(".ramp-deflection").isVisible(),false);
+    }
   };
-  await empty();
+  await unanswered("ailerons");
+  const yoke=root.locator(".ramp-yoke");
+  await press(yoke);
+  if(flat)assert.equal(await root.locator("svg.right-yoke").count(),0);
+  await unanswered("ailerons");
+  await press(yoke);
+  if(flat)assert.equal(await root.locator("svg.right-yoke").count(),1);
+  await unanswered("ailerons");
+  await press(yoke);
   if(flat){
     // Aim outboard on the stabilizer. The fin covers its center.
     const stab=part("hstab").locator("path").last();
@@ -57,6 +69,8 @@ await diagramTest(async({p,open,press,touch})=>{
     else await stab.click({position});
   }else await press(buttons.nth(2));
   await chosen("tail","hstab",false);
+  assert.equal(await yoke.textContent(),"Turn yoke right");
+  if(flat)assert.equal(await root.locator("svg.right-yoke").count(),0);
   assert.match(await feedback(),/^Look again/);
   const result=root.locator(".ramp-result");
   assert.match(await result.textContent(),/Hint/);
@@ -71,6 +85,7 @@ await diagramTest(async({p,open,press,touch})=>{
   await press(buttons.first());
   await chosen("flaps","flaps",false);
   if(flat&&!touch){
+    assert.equal(await root.locator(".ramp-deflection").isVisible(),false);
     await buttons.nth(1).hover();
     assert.equal(await stroke(part("ailerons")),ivory);
     assert.notEqual(await stroke(part("flaps")),ivory);
@@ -78,19 +93,23 @@ await diagramTest(async({p,open,press,touch})=>{
   }
   await answer(1);
   await chosen("ailerons","ailerons",true);
+  if(flat){
+    assert.equal(await root.locator("svg.right-yoke").count(),1);
+    assert.ok(await root.locator(".ramp-deflection").isVisible());
+  }
   assert.match(await feedback(),/^Right/);
   assert.match(await result.textContent(),/Correct/);
   await press(result);
   assert.ok(await visibleReply(),"Explanation is visible on request");
   assert.ok(await next.evaluate(b=>b===document.activeElement));
   await press(next);
-  await empty();
+  await unanswered("fin");
   await press(buttons.nth(2));
   await chosen("engine","cowling",false);
   await press(root.locator(".ramp-reveal"));
   await chosen("tail","hstab",true);
   await press(next);
-  await empty();
+  await unanswered("gear");
   // Pointing at a wheel doesn't explain the type of gear.
   if(flat){
     await press(part("gear").locator("rect").last());
@@ -100,11 +119,12 @@ await diagramTest(async({p,open,press,touch})=>{
     assert.equal(await next.isVisible(),false);
   }
   await answer(0);
-  await chosen("tailwheel","gear",false);
+  await chosen("tailwheel","fin",false);
   await answer(1);
-  await chosen("tandem","gear",false);
+  await chosen("wingtip","wing",false);
   await answer(2);
   await chosen("gear","gear",true);
+  assert.match(await feedback(),/tricycle landing gear/);
   await press(next);
   assert.equal(await root.locator(".tour-text h3").textContent(),"Fuselage");
   // The five part buttons should not follow each part's varying copy.
@@ -160,7 +180,7 @@ await diagramTest(async({p,open,press,touch})=>{
   await press(root.locator(".ramp-switch"));
   await chosen("gear","gear",true);
   await press(root.getByRole("button", {name:"Try again"}));
-  await empty();
+  await unanswered("gear");
 },{prepare: async p=>{
   if(flat)await p.route("**/viz/plane3d.js*",r=>r.abort());
 }});

@@ -18,6 +18,9 @@ assert.equal(duration(2026,1,true).through,"February 29, 2028");
 if(process.env.BROWSER)await diagramTest(async({open,press,fit})=>{
   const cal=await open("gl17/med",".med-calendar");
   const year=+(await cal.locator('[aria-label="Exam year"]').inputValue());
+  assert.equal(year,2026);
+  assert.equal(await cal.locator('[aria-label="Exam month"]').inputValue(),"2");
+  assert.ok((await cal.locator("svg.full").textContent()).includes("March 31, 2031"));
   for(const older of [true,false]){
     await press(cal.locator('[data-v="'+(older?"o":"u")+'"]'));
     for(const month of [1,2,8,11]){

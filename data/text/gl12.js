@@ -25,7 +25,7 @@ export default {
 
 export const reasoning = {
   "what": {
-    question: "Does a three-hour TEMPO group mean three hours of bad weather?",
+    question: "A forecast shows TEMPO 1223/1302, from 2300 UTC on the 12th to 0200 UTC on the 13th. Should you expect three straight hours of the temporary weather?",
     why: "No. In this NWS forecast, each change can last up to an hour. Together they’re expected to last less than 90 minutes of the three-hour window. You can’t tell which minutes will be affected. If the change would close off the arrival, plan for it before leaving.",
     change: "The airport is clear at 2250Z on the 12th. The forecast includes TEMPO 1223/1302 3SM BR BKN009. Does the clear report rule out a low ceiling at 2340Z?",
     answer: "No. The observation precedes the forecast window. An arrival at 2340Z falls inside it. Check the latest observations and forecast, and leave enough time and fuel to use another airport or stay put.",
@@ -33,7 +33,7 @@ export const reasoning = {
     source: "AWH 27.4.2.10.2 · NWSI 10-813 App. B §2.9.3 · 14 CFR 91.155",
   },
   "how": {
-    question: "Why can a perfectly level flight path run out of room under a level cloud base?",
+    question: "You’re following a valley at a steady altitude. The cloud base stays level, but the ground rises. How can you run out of room even before you reach the ridge?",
     why: "The altimeter and cloud base can stay constant while the ground rises. The space between ground and cloud has to accommodate obstacles, required clearances and room to maneuver. A turn needs space across the valley as well.",
     change: "A ridge in Class E rises to 4,100 ft MSL. With a 4,500 ft MSL cloud base, could a climb clear the ridge while keeping 500 ft below cloud?",
     answer: "No. In this Class E example the highest altitude that preserves that gap is 4,000 ft MSL. That is already below the ridge, even before allowing any terrain clearance. Choose a different route before entering.",

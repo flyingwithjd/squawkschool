@@ -9,7 +9,7 @@ export const available = {
     const off=[0,900,1500][start], feet=5000-off-cut;
     return {art:cutback(5000,off,cut),desc:`5,000 ft runway. ${num(off)} ft behind and ${num(cut)} ft closed ahead.`,
       title:`${num(feet)} ft · ${feet<3200?"below your minimum":"meets your distance minimum"}`,
-      why:`You need 3,200 ft. From 5,000 ft, subtract ${num(off)} ft behind you and ${num(cut)} ft closed ahead. ${feet<3200?"Decline this departure.":"Check climb and obstacle clearance separately."} ATC can give you the distance to the runway end. Check the NOTAM and declared distances yourself.`};
+      why:`You need 3,200 ft. From 5,000 ft, subtract ${num(off)} ft behind you and ${num(cut)} ft closed ahead. ${feet<3200?"Decline this departure.":"Check climb and obstacle clearance separately."} The controller can give you the distance to the runway end. Check airport notices (NOTAMs) and published takeoff distances before counting on all of it.`};
   },
   check(n) {
     const full=5000+(n%4)*300+50*(Math.floor(n/12)%10), off=n%2?900:1500, cut=[800,1000,1200][n%3];

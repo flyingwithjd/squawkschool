@@ -37,7 +37,7 @@ export default {
 
 export const reasoning = {
   "pic": {
-    question: "Why read the statement above an inspector’s signature before you accept the airplane?",
+    question: "Your mechanic signed yesterday’s annual inspection entry. How can you tell whether the signature means the airplane was approved to fly?",
     why: "An inspector signs both approvals and disapprovals. Find the actual determination and follow any discrepancy forward to its resolution. You still make a fresh check of the airplane before and during the flight.",
     change: "The annual inspection entry approves return to service. During preflight, the yoke catches each time you turn it. How does that change your decision?",
     answer: "Stop and have the restriction resolved before flight. The owner or operator must maintain the airplane. As PIC you must determine it is safe for this flight.",
@@ -45,7 +45,7 @@ export const reasoning = {
     source: "14 CFR 43.11, 91.7, 91.403, 91.407",
   },
   "docs": {
-    question: "The inlet covers on a 172S winterization kit are placarded for removal above 20°F. It’s 26°F outside. How do the placard and the approved supplement affect your decision?",
+    question: "This 172S has covers on the engine air inlets for cold weather. A placard, a label on the airplane, says to remove them above 20 °F. It’s 26 °F. Where would you check that limit?",
     why: "The 26°F outside air temperature exceeds the kit’s 20°F limit. Have the kit removed before flight. The placards put the warning on each inlet cover and on the panel. Supplement 4 specifies both the limit and where the warnings must appear. Check the supplement for the actual installation.",
     change: "You know the winterization kit must come off above 20°F, but a required placard is unreadable. Is knowing the limit enough?",
     answer: "Have the required placard restored before operating. The next pilot also needs the limit in the required location.",
@@ -53,7 +53,7 @@ export const reasoning = {
     source: "14 CFR 91.9 · 172SIMAUS-03 §9 · Supplement 4, S4-4",
   },
   "insp": {
-    question: "Why can two identical trainers, each with a paid instructor aboard, have different 100-hour requirements?",
+    question: "You hire a flight school for a lesson in your own airplane. Tomorrow you’ll fly the school’s trainer with the same instructor. Why could the inspection requirements change?",
     why: "On a normal annual inspection program, the school supplying both the trainer and paid instruction triggers the 100-hour rule. An owner hiring a CFI to teach in the owner’s own airplane doesn’t trigger it by that fact alone.",
     change: "A school provides the trainer and paid instruction. The airplane has flown 60 hours since last month’s annual. Can that annual satisfy the 100-hour inspection rule for today’s one-hour lesson?",
     answer: "Yes, if approved for return to service. An annual can satisfy the 100-hour requirement. A 100-hour inspection alone can’t replace an annual. Check the other records and the airplane’s condition too.",

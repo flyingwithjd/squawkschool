@@ -139,7 +139,7 @@ export default {
 
 export const reasoning = {
   "rules": {
-    question: "Why would you change cruising altitude if the nose still points in the same direction?",
+    question: "A crosswind makes you aim the nose east of south while your route runs west of south. Which direction counts when you choose a VFR cruising altitude?",
     why: "The magnetic course sets the altitude group. Wind correction can put the nose on the other side of 180°. First check the height above the surface, then use the course for level VFR cruise.",
     change: "You’re in level VFR cruise at 4,500 ft MSL over terrain at 1,500 ft MSL on a magnetic course of 095°. Does the odd-plus-500 rule apply right here?",
     answer: "No. Subtract the terrain elevation. At exactly 3,000 ft AGL you haven’t crossed the threshold. Over lower ground at this altitude, check again before continuing.",
@@ -179,7 +179,7 @@ export const reasoning = {
     source: "AIM 7-6-5 · AIM 3-5-4",
   },
   "other/3": {
-    question: "Why can an earlier departure still put you inside an active TFR?",
+    question: "A wildfire has prompted a temporary flight restriction (TFR). If you take off before it starts, are you sure you’ll be clear in time?",
     why: "The relevant times are when you enter and leave the affected airspace. Compare the whole interval with the notice, including its horizontal and vertical limits. Recheck if timing or the notice changes.",
     change: "At your altitude a restriction starts at 1400Z. You expect to enter at 1347Z and exit at 1359Z. Does a two-minute delay matter?",
     answer: "Yes. Now you expect to leave at 1401Z, after activation. A one-minute margin was fragile even before the delay. Change the route or timing.",
@@ -187,7 +187,7 @@ export const reasoning = {
     source: "AIM 3-5-3 · 14 CFR 91.137",
   },
   "sua": {
-    question: "Can you decide whether to cross from the color of a hatched boundary?",
+    question: "You see short slanted marks, called hatching, along an airspace boundary on the chart. Can you decide whether to cross from the color alone?",
     why: "No. Blue hatching can outline a prohibited, restricted or warning area. Read the label, then check the limits, hours, current status and authority for entry. Hazards such as firing can be invisible from the cockpit.",
     change: "A second blue boundary is offshore with a W instead of an R. Does W itself require advance permission to enter?",
     answer: "No. It warns of potentially hazardous activity over water. Check conditions and other restrictions before deciding whether the risk is worth it.",
@@ -203,7 +203,7 @@ export const reasoning = {
     source: "AIM 3-4-9 · 14 CFR 73.13",
   },
   "wx": {
-    question: "How can eight miles of visibility still leave you too close to a cloud?",
+    question: "You can see eight miles straight ahead. A cloud is just above you. Which two things do you need to check before you can say you meet the weather rules for visual flight?",
     why: "Flight visibility measures what you can see ahead. An airplane can emerge from the cloud above, beneath or beside you. Each direction has its own clearance test, even on a day you can see for miles.",
     change: "In Class E at 9,500 ft MSL you are 700 ft above the tops. Would the same gap below a cloud give the same result?",
     answer: "No. You need 1,000 ft above the tops. A 700 ft gap below a cloud meets the 500 ft below requirement at this altitude. Check visibility and the other distances separately.",
@@ -243,7 +243,7 @@ export const reasoning = {
     source: "14 CFR 91.155(e) · AIM 3-2-6 · FAA Chart User’s Guide",
   },
   "overview": {
-    question: "How can I be under Bravo and still in controlled airspace?",
+    question: "Pilots call Class B airspace “Bravo.” If you fly under the floor of Bravo, are you outside all controlled airspace?",
     why: "The colored steps show only Bravo. Below a raised floor there can be another controlled class, such as E, with different weather and equipment rules.",
     change: "You’re at 2,500 ft MSL below a solid blue shelf marked 100 over 30. Are you still below Bravo if you climb to 3,000 ft MSL?",
     answer: "No. The floor is included. Plan a margin below it or get a Bravo clearance before reaching it. Also check what lies below you.",
@@ -275,7 +275,7 @@ export const reasoning = {
     source: "14 CFR 91.130(c) · 91.129(i) · AIM 3-2-4 · AIM 4-1-9",
   },
   "classes": {
-    question: "Does hearing “stand by” mean I have to stay outside?",
+    question: "You call before entering an airport’s airspace. The controller says “stand by.” Did the controller answer you specifically? Why does that matter?",
     why: "The key is who answered, whom they addressed and what the class requires. At Charlie or Delta, the right facility answering with your identification establishes two-way contact. At Bravo you also need explicit clearance.",
     change: "Tower says “Skyhawk Three Alpha Bravo, remain outside Delta.” You heard your call sign. May you cross?",
     answer: "Stay outside. Contact is established but the controller gave you a specific instruction. Acknowledge it and stay clear until ATC permits entry.",

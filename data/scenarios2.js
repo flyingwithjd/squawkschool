@@ -66,10 +66,10 @@ export const SCEN2 = {
   ],
   gl3: [
     { id: "base", t: "Overshooting final", reading: "gl3/load", acs: ["PA.IV.B.R5", "PA.VII.D.R1"], src: "AFH 5, 8, 9 · PHAK 5",
-      set: "A tailwind on base carries you past the extended runway centerline. You’re low and slow, still turning, and it would take a sharp correction to line up.",
+      set: "Trace the blue turn. From base you turn onto final, lined up with the runway. Now follow the gold path. A tailwind on base has carried you past the extended centerline. You’re low, slow and still turning. It would take a sharp correction to line up.",
       steps: [
         { q: "What’s the next move?", o: [
-          ["Go around and set up again.", "best", "Use the normal go-around procedure. Stay coordinated and watch for traffic as you rejoin the pattern."],
+          ["Go around and climb away.", "best", "Break off the landing and climb away using the airplane’s go-around procedure. Stay coordinated and watch for traffic as you rejoin the pattern."],
           ["Tighten the bank and pull.", "poor", "Pulling to tighten the turn at low speed can put the wing at its critical angle of attack."],
           ["Use rudder to finish the turn.", "poor", "Extra inside rudder yaws the nose toward the runway faster than the airplane turns. That’s a skid."]] },
         { q: "In the debrief, imagine using inside rudder and opposite aileron to hold the bank. What could happen if you stall in that skid?", o: [

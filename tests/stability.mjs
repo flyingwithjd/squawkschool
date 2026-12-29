@@ -9,6 +9,9 @@ await diagramTest(async ({p,open,press,fit}) => {
   const pitch = p.locator('.sec [data-viz="stability"]');
   const slider = pitch.locator("input[type=range]");
   const before = await slider.inputValue();
+  // The opening question uses the forward limit, also used in the worked example.
+  assert.equal(Number(before), 0);
+  assert.deepEqual((await pitch.locator(".readout b").allTextContents()).slice(0,3), ["2,114 lb","164 lb","1,950 lb"]);
   for (const from of ["left", "right", "left"]) {
     const other = from === "left" ? "right" : "left";
     const button = comparison.getByRole("button", {name:"From " + from});
@@ -27,13 +30,18 @@ await diagramTest(async ({p,open,press,fit}) => {
   assert.equal(await slider.inputValue(), before);
   const gust=pitch.getByRole("button",{name:"Gust", exact:true});
   for (const [value,wing,tail] of [["0","2,114 lb","164 lb"],["1","1,984 lb","34 lb"]]) {
-    await slider.fill(value);
+    const button=pitch.getByRole("button",{name:value==="0"?"Forward limit":"Aft limit",exact:true});
+    await press(button);
+    assert.equal(await slider.inputValue(), value);
+    assert.equal(await button.getAttribute("aria-pressed"), "true");
+    assert.equal(await slider.getAttribute("aria-valuetext"),value==="0"?"35.0 inches":"47.3 inches");
     assert.deepEqual((await pitch.locator(".readout b").allTextContents()).slice(0,3),[wing,tail,"1,950 lb"]);
     await press(gust);
     assert.ok((await pitch.locator(".pitch-result").innerText()).length>26);
     await fit(pitch,39.99);
   }
   await slider.fill("1.01");
+  assert.equal(await pitch.locator('.pitch-trial [aria-pressed="true"]').count(),0);
   assert.ok(await gust.isDisabled());
   await slider.fill(".4");
   await press(gust);

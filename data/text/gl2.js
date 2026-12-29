@@ -62,7 +62,8 @@ export default {
       kdr: { k: "Gravity feeds the 172S reservoir. The engine-driven pump normally supplies pressure for fuel injection.", d: "Follow fuel from the left wing to one cylinder. Where does replacement air enter the tanks?", r: "Even full tanks can starve the engine if blocked vents keep air from replacing the fuel that leaves.", codes: ["PA.I.G.K1e"] } },
     { id: "elec", label: "Electrical · POH 7", title: "How the alternator and battery share the load",
       first: { more: "When the alternator stops contributing", text: `The alternator normally powers the equipment and charges the battery. If the alternator fails, the radio might still work. How can you tell which source is carrying the load?` },
-      body: `<p>This 172S uses a 24-volt battery and a 28-volt [[DC|direct current]] system. The battery powers the starter. Once the engine turns the belt-driven [[alternator]] fast enough, its regulated voltage lets it supply equipment and push current back into the battery. <span class="src">PHAK 7 · 172SPHBUS-04 p. 7-47</span></p>
+      body: `<p>Think of <strong>voltage</strong> as the push that can move electric charge. <strong>Current</strong> is the rate at which charge flows, measured in amps. The airplane uses [[direct current]] (DC). Watch the battery ammeter to see whether current is flowing into or out of the battery.</p>
+<p><strong>Why two voltages?</strong> This 172S uses a 24-volt battery to power the starter. Once the engine turns the belt-driven [[alternator]] fast enough, the voltage regulator holds the system near 28 volts. That higher voltage lets the alternator supply equipment and push current back into the battery. <span class="src">PHAK 7 · 172SPHBUS-04 p. 7-47</span></p>
 <p>A [[bus bar]] distributes power. Radios, pitot heat and [[strobe lights]] add to the demand. [[Circuit breakers|circuit breaker]] protect wiring from excessive current. Resetting one can re-energize a fault. Leave a tripped breaker out in flight unless the approved procedure explicitly calls for a reset or safety of flight absolutely requires it. <span class="src"><a href="https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-80B_Ed_Upd_%283-19-25%29.pdf#page=18" target="_blank" rel="noopener">FAA AC 120-80B § 17 ↗</a> · aircraft POH</span></p>
 <p><strong>Why might the battery discharge during a long taxi?</strong> At idle, equipment such as lights and pitot heat can draw more than the charging system supplies. The battery makes up the difference. Many older airplanes use a DC [[generator]], especially limited at low engine speeds. An alternator generally does better at low RPM. It produces AC and converts it to DC for the bus. A discharging battery during a low-power taxi can mean the alternator is supplying some of the demand. A failed alternator supplies none. <span class="src">PHAK 7-30 · 172SPHBUS-04 pp. 3-19, 7-54, 7-55</span></p>
 <h3>Where is the meter connected?</h3>
@@ -107,8 +108,8 @@ export default {
       first: { more: "Read the colored arcs", text: `On approach at 100 KIAS, you’re above the 172S white arc’s 85 KIAS upper end. Can you select 10° of flaps? What about 20°?` },
       body: `<p><strong>Match the marking to the configuration.</strong> The white arc is the full-flap range, from the maximum-weight landing stall marking ([[VS0]], 40 [[KIAS]]) to 85 KIAS. Section 2 lists a separate [[VFE]] of 110 KIAS at 10°. At 100 KIAS, 10° is within the listed speed limit. Now check the normal landing procedure in Section 4. To select more than 10°, slow <strong>below</strong> 85 KIAS first. <span class="src">172SIM Fig 2-1, pp. 2-5, 4-17</span></p>`,
       viz: { type: "vspeeds", opts: {} },
-      body2: `<p><strong>Read the units.</strong> The green arc runs from 48 KIAS to [[VNO]] at 129 KIAS. The yellow arc above that is for smooth air only. Fly there with caution. The red line at 163 KIAS marks [[VNE]]. The very same limit is 160 [[KCAS]] after correction for position and instrument errors. Use the indicated column with your airspeed indicator. <span class="src">172SIM Figs 2-1, 2-2, p. 2-5</span></p>
-<p><strong>Maneuvering speed ([[VA]])</strong> changes when the airplane gets lighter. At the same speed the wing can still make about the same maximum lift. Divide that lift by a smaller weight and you get more g. The same pull can now reach the load limit sooner. <span class="src">PHAK 5</span></p>
+      body2: `<p><strong>Read the units.</strong> The green arc runs from 48 KIAS to [[VNO]] at 129 KIAS. The yellow arc above that is for smooth air only. Fly there with caution. The red line at 163 KIAS marks [[VNE]]. The very same limit is 160 knots calibrated airspeed ([[KCAS]]) after correction for position and instrument errors. Use the indicated column with your airspeed indicator. <span class="src">172SIM Figs 2-1, 2-2, p. 2-5</span></p>
+<p><strong>Maneuvering speed ([[VA]])</strong> is a limit to check before making abrupt control inputs. In straight and level flight the wings support the airplane’s weight. That’s a load factor of 1 g. At 2 g they’re carrying twice that load. At the same speed the wing can still make about the same maximum lift. Divide that lift by a smaller weight and you get more g. The same pull can now reach the load limit sooner. <span class="src">PHAK 5</span></p>
 <p>The 172S table gives 105 KIAS at 2,550 lb, 98 at 2,200 and 90 at 1,900. Avoid full or abrupt movements above today’s VA. Rapid reversals, repeated or combined inputs can cause damage even below it. <span class="src">172SIM Fig 2-1, p. 2-4 · PHAK 5</span></p>
 <p><strong>Flaps and load.</strong> At normal maximum weight the flaps-up limits are +3.8 g and −1.52 g. With flaps down the positive limit falls to +3 g. At its lower utility-category maximum weight of 2,200 lb, the flaps-up limits are +4.4 g and −1.76 g. Check all utility loading restrictions before using those limits. <span class="src">172SPHAUS-04 p. 2-11</span></p>
 <p><strong>What about crosswind?</strong> Section 4 of the example Nav III handbook lists a maximum demonstrated crosswind of 15 knots for takeoff or landing. That tells you what was demonstrated in testing. Check the operating limits for your airplane and any lower limits you and your instructor have set. <span class="src">172SPHAUS-04 p. 4-5</span></p>
@@ -173,7 +174,7 @@ export const reasoning = {
     source: "PHAK 7 · 172SPHAUS-04 pp. 4-29, 7-34–7-35",
   },
   "starting": {
-    question: "Why might a battery show a large charge just after a normal start?",
+    question: "The engine has caught and you’ve let go of the key. How can you tell whether the starter let go too?",
     why: "The starter drew a large current to turn the engine. Once the engine drives the alternator and the starter disconnects, current can flow back into the battery. Check the direction and whether the indication settles.",
     change: "What if the meter shows a sustained heavy discharge instead and the starter warning stays on?",
     answer: "The starter may still be drawing current even though you released the key. Shut down immediately for a stuck starter and have the fault resolved before further operation.",
@@ -189,7 +190,7 @@ export const reasoning = {
     source: "PHAK 7 · C172S POH 7",
   },
   "induct": {
-    question: "Why might carburetor ice be hard to catch on descent?",
+    question: "A carburetor mixes fuel with air on its way into the engine. If ice starts choking off that air, which gauge will tip you off?",
     why: "With the throttle already partly closed, a little ice takes up a large share of the remaining opening. The pilot already expects low power, so the loss can go unnoticed until the next power change.",
     change: "The propeller governor is holding the selected RPM. Where else might the loss show?",
     answer: "Watch for falling manifold pressure. While the governor can change blade angle, RPM can stay steady even as the flow of air into the engine falls.",
@@ -198,7 +199,7 @@ export const reasoning = {
   },
   "mixture": {
     initial: {panel:"g1000",setting:"rec"},
-    question: "In a G1000 172S, Lean Assist shows the exhaust gas temperature 50 °F below peak. Does that reading alone tell you whether the mixture is richer or leaner than at peak?",
+    question: "Think of the fuel and air going into the engine. Adding fuel for the same amount of air makes the mixture richer. What will the exhaust temperature do as you lean it?",
     why: "Both adding and removing fuel from peak can lower EGT by 50 °F. Hold the other conditions steady and compare fuel flow with the value at the first cylinder’s peak. The recommended cruise setting in this example is on the higher fuel flow side.",
     change: "In this 172S at 65% power, the engine runs rough at best economy. Which way do you move from peak?",
     answer: "Enrich toward the recommended 50 °F rich of peak setting. This handbook does not approve leaning beyond the first cylinder’s peak. For persistent roughness, use the appropriate checklist.",
@@ -216,8 +217,8 @@ export const reasoning = {
   },
   "oilcool": {
     initial: {situation:"sender"},
-    question: "In a cruising 172S, oil pressure falls from 70 to 15 psi while oil temperature stays at 190 °F. Does the normal temperature rule out a lubrication problem?",
-    why: "No. The oil already in the engine takes time to heat up. A sender fault is possible, but the example 172SPHBUS-04 checklist still calls for landing at the nearest airport when pressure is low and temperature remains normal.",
+    question: "You’re in cruise when oil pressure drops. The temperature gauge still looks normal. Could the engine already be in trouble?",
+    why: "Yes. The oil pump can lose pressure before the oil has time to heat up. A faulty sensor is possible, but you can’t count on that. For low pressure with normal temperature, the handbook for this 172S calls for landing at the nearest airport.",
     change: "A 172S now shows zero oil pressure and oil temperature rising past 245 °F. Why might aiming for the nearest airport no longer be enough?",
     answer: "Prepare for imminent engine failure. Maintain control, reduce power immediately, pick a suitable forced landing site and use only the power necessary to reach it. An airport may be out of reach.",
     find: "low oil pressure normal temperature,zero pressure,oil sender,oil pressure warning",
@@ -249,7 +250,7 @@ export const reasoning = {
     source: "172SPHAUS-04 §§2, 7",
   },
   "fuellim/2": {
-    question: "In level cruise with LEFT selected, the 172S left tank is down to its last 1.5 gallons, all unusable. The right tank still has usable fuel. Why could the engine quit?",
+    question: "You have fuel in the right wing and the left tank is down to its last 1.5 gallons, all unusable. How could the engine quit with fuel still on board?",
     why: "Each tank has its own feed. If LEFT is selected and the left supply is gone, fuel in the right wing has no path through the selector. The engine can be starved even with plenty on board.",
     change: "In a slip with BOTH selected, why does one dry wing still matter?",
     answer: "If fuel in the remaining tank moves away from its outlet, there is no supply from the other wing. The 172S limits slips or skids to 30 seconds with one tank dry. Plan to avoid that condition.",
@@ -266,8 +267,8 @@ export const reasoning = {
   },
   "pitot": {
     initial: {fault:"static",position:"return"},
-    question: "Your only static port froze at 4,500 ft and the pitot tube is clear. After climbing to 4,700 ft, you descend through 4,600. Why does airspeed still read low?",
-    why: "Where the blockage happened matters. If you descend from 4,700 to 4,600 ft after the port blocked at 4,500, the trapped pressure is still higher than outside. The diaphragm sees too little pressure difference. The needle reads low.",
+    question: "A small opening called the static port samples outside air pressure. The pitot tube faces into the airflow. Which instrument needs both readings?",
+    why: "The airspeed indicator compares pressure from the forward-facing pitot tube with outside pressure from the static port. Block the port and it keeps the pressure from 4,500 ft. Above that level it subtracts too much, even on the way back down. Below it, the error reverses.",
     change: "You continue descending below the 4,500 ft static blockage altitude. At 4,300 ft, will airspeed still read low?",
     answer: "At the blockage altitude, the trapped pressure matches the outside air again. Below it, outside pressure is higher than the trapped value. The diaphragm sees too much difference and the indicated speed reads high.",
     find: "static port iced,blocked static airspeed,descent high or low,pitot drain,pitot icing,pitot heat,open drain hole",
@@ -275,7 +276,7 @@ export const reasoning = {
   },
   "gyro": {
     initial: {fail:"vac"},
-    question: "In a round-gauge 172S, suction falls and the attitude indicator looks level, but the electric turn coordinator shows a right turn. Which indication is independent of vacuum?",
+    question: "In this round-gauge 172S, suction spins two of the instrument gyros. If the vacuum pump quits, which two instruments could mislead you together?",
     why: "The turn coordinator runs on electricity. The two vacuum gyros can drift as they slow down. Cross-check the outside horizon when visible and other independent instruments. The turn coordinator cannot show pitch.",
     change: "Now the alternator fails but the battery is still supplying power. Is the turn coordinator already lost?",
     answer: "It can still run from the energized circuit. Check the electrical indications and follow the checklist. If its electrical supply is lost, the turn gyro winds down. The slip and skid ball still moves independently.",
@@ -283,7 +284,7 @@ export const reasoning = {
     source: "PHAK 8 · POH 7",
   },
   "elec": {
-    question: "Why can a busy panel have a battery ammeter reading of zero?",
+    question: "An ammeter measures electrical current in amps. This one watches the battery. Can it read zero with the lights and radios on?",
     why: "The meter is in the battery branch. If the alternator delivers exactly what the loads demand, the panel works and almost no current flows through the battery. An alternator loadmeter can still show a substantial load.",
     change: "Now the alternator supplies 8 amps and the loads need 13. What does the battery meter show?",
     answer: "About −5 amps. The battery is making up the difference. This can happen briefly at idle. In cruise a continuing discharge and low voltage require the appropriate abnormal checklist even while the radios work.",
@@ -291,7 +292,7 @@ export const reasoning = {
     source: "PHAK 7 · POH 3, 7",
   },
   "airframe": {
-    question: "Two airplanes both start to turn right on rollout. Why is the tailwheel airplane more likely to keep turning?",
+    question: "After touchdown you’re still rolling along the runway. During this rollout, why can a small swerve tighten more quickly in a tailwheel airplane?",
     why: "The tires resist sideways motion. On the tailwheel airplane the main tires push ahead of the center of gravity, turning the nose farther into the swerve. On the tricycle airplane that force acts behind the center of gravity and tends to oppose the swerve. Both need active steering.",
     change: "Now you’re taxiing slowly in the 172. Which brake helps tighten a left turn?",
     answer: "A little braking on the left main wheel slows that side and turns the nose left. The pedals also steer the nosewheel through a spring. Keep the speed low and follow the airplane procedure.",
@@ -356,7 +357,7 @@ export const reasoning = {
     source: "AIM 7-6-15 · AC 91-74B · POH 4",
   },
   "ap": {
-    question: "You’re climbing toward 6,500 ft at 500 ft per minute with green VS and white ALTS on the GFC 700. Why hasn’t the autopilot begun leveling off yet?",
+    question: "The autopilot can be flying one instruction while it waits to start another. How can you tell which one it’s flying right now?",
     why: "White ALTS is armed. Green VS still commands the climb. As you approach the target, capture becomes active and pitch adjusts to ease into level flight. Look for green ALT and check that the altitude is actually holding.",
     change: "At 6,500 ft the 172S autopilot shows ALT in green. If you reduce power, will it hold airspeed too?",
     answer: "This 172S has no autothrottle. The autopilot can pitch up to protect altitude as airspeed decays. Monitor speed, control power and be ready to take over.",
@@ -364,7 +365,7 @@ export const reasoning = {
     source: "PHAK 6 · 172SPHBUS-04 pp. 2-21, 3-22 · Garmin Nav III CRG §6",
   },
   "oxygen": {
-    question: "How can a flight that meets the oxygen rule still cost you night vision?",
+    question: "When the air in the cabin has the same pressure as standard air at 13,000 ft, the cabin pressure altitude is 13,000 ft. How long can the crew fly there before oxygen is required?",
     why: "The pressure of oxygen falls as the cabin climbs. Night vision can suffer as low as 5,000 ft. A healthy pilot can be affected well below the first legal threshold.",
     change: "Your only time above 12,500 ft cabin pressure altitude is 40 minutes at 13,000 ft. How would required crew oxygen use change if all 40 minutes were at 14,500 ft?",
     answer: "Required crew use rises from the last 10 minutes to all 40. Above 14,000 ft there’s no waiting period.",
@@ -372,7 +373,7 @@ export const reasoning = {
     source: "14 CFR 91.211 · AIM 8-1-2",
   },
   "press": {
-    question: "The airplane holds 20,000 ft but cabin altitude climbs from 8,000 toward 20,000 ft. What is losing pressure?",
+    question: "You’re flying at 20,000 ft. The air inside the cabin feels like the air at 8,000 ft. If cabin pressure starts falling, which way will cabin altitude move?",
     why: "The cabin. Air is escaping faster than the supply replaces it. At the same flight altitude, the differential falls while the cabin altitude climbs.",
     change: "At 28,000 ft the system is already holding its maximum pressure difference of 6.1 psi. Why does cabin altitude rise during the climb to 30,000 ft even without a leak?",
     answer: "The example is already at maximum differential. As outside pressure falls, inside pressure has to fall too. Here the differential stays at the limit.",
@@ -397,7 +398,7 @@ export const reasoning = {
   },
   "limits": {
     initial: {focus:"va"},
-    question: "Why does a fixed marking work for the red line but fail for maneuvering speed?",
+    question: "The red line on your airspeed indicator means never exceed this speed. Can one fixed mark also show the maneuvering speed for every weight?",
     why: "This handbook gives one never-exceed speed. Maneuvering speed falls as the airplane gets lighter because the same lift produces a higher load factor.",
     change: "A 172S weighs 2,200 lb after unloading instead of 2,550 lb. Which changes, the 163 KIAS never-exceed speed or the 105 KIAS maximum-weight maneuvering speed?",
     answer: "VA goes from 105 to 98 KIAS. VNE remains 163 KIAS. Stay smooth even below VA because rapid reversals can still overload the airframe.",
@@ -406,7 +407,7 @@ export const reasoning = {
   },
   "catlim": {
     initial: {weight:2200},
-    question: "At 2,200 lb with flaps up, a 172S model shows a +3.8 g normal limit and a +4.4 g utility limit. Why can these limits differ while the stall curve stays the same?",
+    question: "Hold the weight at 2,200 lb and leave the flaps up. If the airplane qualifies for a higher load limit in the utility category, will its wing also stall at a different speed?",
     why: "The category changes the permitted load. At the same weight, wing and flap setting the simplified wing model reaches its critical angle at the same speed for a given load.",
     change: "A 2,200 lb 172S has empty rear seats and baggage compartment. Its CG is 41 inches aft of datum. Does it meet the 40.5-inch aft limit for utility loading?",
     answer: "No. The aft CG limit for utility is 40.5 inches. Compare the actual loading with the complete envelope before choosing maneuvers.",
@@ -416,16 +417,16 @@ export const reasoning = {
   "koel": {
     lessonStart: true,
     initial: {item:"ai",flight:"day"},
-    question: "The standby attitude indicator fails in a 172S Nav III with a GFC 700. The day VFR column in Section 2 shows zero required, but Section 6 marks the installed instrument “R” for required. Can you depart based on the zero?",
-    why: "No. The standby attitude indicator row shows one for IFR and zero for VFR. Section 6 separately lists the installed instrument as required (34-02-R). That rules out deferral under § 91.213(d) even for day VFR.",
+    question: "Your standby attitude indicator, the backup instrument that shows pitch and bank, has failed. Which flights require it on this Skyhawk?",
+    why: "This Skyhawk needs the installed backup for both flights. The flight-type table shows one for IFR and zero for VFR. But Section 6 of the handbook marks that instrument 34-02-R. The R means required, so § 91.213(d) doesn’t let you put off the repair for day VFR.",
     change: "A position light fails on the 172S. The day VFR equipment list shows zero required. Does that entry change for day IFR?",
     answer: "No. Both day entries are zero. Check the other rules, the actual time of return and the whole inoperative equipment process. Sunset can arrive before the end of civil twilight.",
     find: "day IFR, position lights, KOEL, standby attitude indicator, approved operations, 34-02-R, equipment list",
     source: "172SPHBUS-04 pp. 2-15–2-16, 6-22 · 14 CFR 91.205, 91.209, 91.213",
   },
   "koel/2": {
-    question: "A light is optional for today’s flight, but its switch feels hot and smells burnt. Why might this still ground the airplane?",
-    why: "An optional light can share wiring or power with something essential. A hot switch can signal an electrical fault. Stop and have maintenance investigate before deciding whether the light can be left inoperative.",
+    question: "If one list says you need zero of an item for this flight, what else could keep you on the ground?",
+    why: "A zero in one column only answers that one question. The aircraft’s equipment list, operating rules or a mandatory directive can still require the item. Even when none of those requires it, the fault itself could make the airplane unsafe.",
     change: "A failed light carries an INOPERATIVE placard. Its switch feels hot and smells burnt. Can you depart based on the placard?",
     answer: "No. An unresolved electrical hazard defeats the safety determination. Stop and involve maintenance.",
     find: "can I fly with broken equipment,inoperative equipment,deactivation,placarding",

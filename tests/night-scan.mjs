@@ -14,7 +14,23 @@ if(process.env.BROWSER)await diagramTest(async({p,open,press,fit})=>{
       const svg=r.locator("svg");
       assert.match(await svg.getAttribute("aria-label"),view==="at"?/at the fovea/:/left of the fovea/);
       assert.equal(await svg.locator("circle[stroke-dasharray]").getAttribute("cx"),view==="at"?"219":"143");
-      if(mode==="dark")assert.equal(await svg.locator("circle[cx='219'][cy='73'][r='2.1']").count(),Number(view==="off"));
+      assert.equal(await svg.locator(".gaze-time").count(),Number(view==="hold"));
+      if(mode==="dark"){
+        const light=svg.locator("circle[cx='219'][cy='73'][r='2.1']");
+        assert.equal(await light.count(),Number(view!=="at"));
+        if(view==="hold"){
+          const opacity=await svg.locator(".gaze-fade").evaluate(el=>{
+            const anim=el.getAnimations()[0];
+            if(!anim)return [getComputedStyle(el).opacity];
+            anim.pause();
+            return [1600,3000].map(t=>{
+              anim.currentTime=t;
+              return getComputedStyle(el).opacity;
+            });
+          });
+          assert.deepEqual(opacity,process.env.MOTION?["1","0"]:["0"]);
+        }
+      }
       await fit(r,44);
     }
   }

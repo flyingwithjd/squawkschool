@@ -21,6 +21,13 @@ await diagramTest(async({open,press,fit})=>{
   const ranges=()=>exercise.locator(".sight-range").allTextContents();
   for(let i=0;i<4;i++){
     const start=await extent();
+    const skip=exercise.locator(".lookout-step");
+    for(const t of [5,10,15,20,0]){
+      await press(skip);
+      assert.equal(await seconds.inputValue(),String(t));
+      assert.equal(await skip.innerText(),t===20?"Reset":"+5 s");
+      assert.doesNotMatch(await seconds.getAttribute("aria-valuetext"),/nautical miles/);
+    }
     assert.deepEqual(await ranges(),["",""]);
     const steady=Math.abs(relative(i,-1,20).bearing-relative(i,-1,0).bearing)<.01?0:1;
     await press(exercise.locator(".chip").nth(steady));

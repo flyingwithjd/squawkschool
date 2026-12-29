@@ -175,8 +175,8 @@ export const reasoning = {
     source: "PHAK 2 · AFH 5",
   },
   "auto": {
-    question: "The airplane flies straight past the turn. How could both screens still show the right route?",
-    why: "The navigator can display a route while the autopilot holds a selected heading. Compare the active and armed modes with the actual turn or track, especially after a source change.",
+    question: "The autopilot is holding 090°. The GPS route turns to 120°. How can you tell whether the airplane will follow the turn?",
+    why: "On this display, green shows what’s steering now. White GPS means it’s armed, waiting to take over. When GPS turns green, check that the airplane actually turns and follows the intended track.",
     change: "With the autopilot engaged, you see white GPS beside green HDG. ATC wants you to stay on this heading. Could the airplane turn without another button press?",
     answer: "Yes. HDG is steering now, but armed GPS can capture when conditions are met. Maintain the assigned heading and use your system’s procedure to remove unwanted capture. Verify the result.",
     find: "autopilot, automation bias, mode awareness, active versus armed, flight mode annunciator, ROL, GFC 700, heading bug, GPS capture",
@@ -233,8 +233,8 @@ export const reasoning = {
     source: "RMH 6 · AIM 2-3",
   },
   "att": {
-    question: "Two pilots plan to land above their personal crosswind limits. One says, “Watch me.” The other says, “It always works out for me.” How do their reasons differ?",
-    why: "One wants to show off. The other thinks an accident couldn’t happen to them. Ask the first pilot, “Would you try this if nobody were watching?” Ask the second, “What makes you sure it couldn’t happen today?” Both can wait or use a runway within their limits.",
+    question: "Two pilots take the same risk. One wants to impress someone. The other thinks an accident could never happen to them. Would you give them the same advice?",
+    why: "Listen for the reason. For macho, try “What would I do if nobody were watching?” For invulnerability, try “It could happen to me.” We call that reminder an antidote. Then do something about the risk, such as waiting for the wind to ease.",
     change: "The pilot says the passenger has already made the decision. What thought would help?",
     answer: "That sounds like resignation. Identify one choice the pilot still controls, such as delaying the flight. Explain that choice to the passenger.",
     find: "macho vs invulnerability,impulsivity,anti authority,resignation,five hazardous attitudes and antidotes",
@@ -257,7 +257,7 @@ export const reasoning = {
     source: "PHAK 2",
   },
   "three": {
-    question: "Clouds hide a ridge ahead. A diversion keeps you in clear air but adds 14 minutes. Why start the 3P check again as soon as you turn?",
+    question: "Clouds hide the ridge ahead. You turn toward clear air. You’ve dealt with the ridge, so why take another look at your fuel?",
     why: "You avoided the ridge. The extra 14 minutes will use fuel you might have counted on for a second diversion. Recheck your fuel margin and the conditions along the new route.",
     change: "You divert, then discover the headwind is stronger on the new route. What now?",
     answer: "Check the latest groundspeed and usable fuel against a nearer suitable option. Decide while you can still reach it. The headwind is the next change to work through.",
@@ -265,7 +265,7 @@ export const reasoning = {
     source: "PHAK 2 · RMH 4",
   },
   "pave": {
-    question: "Your crosswind limit is 10 kt. With wind from 270° magnetic at 12 kt, compare runways pointing 360° and 300° magnetic. Why does only one meet your limit?",
+    question: "You’re taking a friend to a wedding. You set a 10 kt crosswind limit. The forecast starts at 9 kt from the west and rises to 12. Would a different runway help?",
     why: "The part blowing across the runway depends on the angle. At 90° you get all 12 kt across the runway. At 30° only 6 kt blows across. The rest acts along the runway.",
     change: "How does a 12 kt wind 30° off the tail compare with a 12 kt wind 30° off the nose?",
     answer: "The crosswind component is still 6 kt, but now you also have about 10 kt of tailwind. Recheck limits and performance and look for a suitable runway into wind.",

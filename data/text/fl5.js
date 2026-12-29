@@ -31,7 +31,7 @@ export default {
 
 export const reasoning = {
   "what": {
-    question: "Why can a crab and a forward slip look alike on the map?",
+    question: "Look down on the airplane. Its nose points to one side of the path it’s flying. Is it compensating for wind or trying to lose height? What else would you want to see?",
     why: "Both can show the nose off the ground track. In the crab you fly coordinated into the wind. In the forward slip the lowered wing and opposite rudder put the fuselage at an angle to the airflow and add drag.",
     change: "You’re high on a practice approach in calm air. Which maneuver can still help you lose height, a crab or a forward slip?",
     answer: "A planned forward slip can still add drag. There is no longer any wind drift to cancel with a crab.",

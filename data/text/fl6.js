@@ -36,7 +36,7 @@ export default {
 
 export const reasoning = {
   "point": {
-    question: "Why does the circle tighten if you leave downwind bank in as you turn upwind?",
+    question: "You’re trying to stay the same distance from a barn as you circle it. If you hold the bank you used with the wind behind you, what happens as you turn into the wind?",
     why: "Your speed through the air stays about the same but you cover less ground each second. The turning force that bent the fast downwind path now bends the slower ground path too sharply.",
     change: "Your first turn would already require excessive bank. What can you change before trying again?",
     answer: "Exit safely and choose a larger radius. At the same speed a wider path takes less bank. Clear the area again, confirm a safe altitude and keep the scan going.",
@@ -45,7 +45,7 @@ export const reasoning = {
   },
   "rect": {
     initial: {mode:"s"},
-    question: "How can you cross the road at right angles twice and still draw a lopsided S?",
+    question: "Your airplane crosses a road at right angles. You turn back and cross it at right angles again. Does that prove your two half-circles on either side of the road matched?",
     why: "The crossing direction only tells you what happened at the road. If the bank stays fixed while groundspeed changes, one part of the path can grow much wider than the other. Watch the distance from the road as well as the crossing.",
     change: "You’re flying S-turns across a north–south road in a west wind. You cross heading east first, then west. How does bank change after the second crossing?",
     answer: "You start the second arc going west, into the wind. Reverse smoothly through wings level at the road, then use increasing bank as groundspeed rises. Roll out in time for the next crossing.",
@@ -53,7 +53,7 @@ export const reasoning = {
     source: "AFH 7 · ACS PA.V.B",
   },
   "emer": {
-    question: "Why might a field at the very edge of the glide circle be a poor first choice?",
+    question: "In a glide, a field looks just close enough to reach if you fly straight to it. How much height will you have left to turn and line up for landing?",
     why: "The line on paper can use all the height just getting there. Turning, maneuvering around obstacles and arranging a landing also use height. A headwind or sinking air can erase the remaining margin.",
     change: "You start 3,000 ft above a field and glide at 60 kt over the ground. How far can you glide if the sink rate rises from 600 to 750 ft/min?",
     answer: "The glide now lasts 4 minutes instead of 5. At 1 NM per minute the straight-line range falls from 5 to 4 NM. Recheck the field early and keep flying the airplane.",

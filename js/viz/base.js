@@ -31,10 +31,10 @@ const PAIRED = new Set(`
 const FULL_DEBRIEF = new Set(`
   structure vg mtr vfr-routes suachart sua-crossing airchart sectional convoutlook shelf-flight
   forces3d engine4 combustion flaptypes magcheck carbice fuel-entry mixture prop fuel3d elecsys
-  standby pitotstatic heat3d icing3d cabinheat icing ap3d pressurization aoa loadfactor stability densalt pattern
-  holdmarks lahso segcircle readback tower-final wind-chart lee air-mile bounce lightgun climb-plan cruise-table perf slip groundref perfchart parcel
-  front fbcalc gfa vfrmins equipment pic-condition emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage asrsgate near-pass seat-swap costshare currency steepturn altimeter vsilag gyro turncoord attind compasserr oatcheck turn180
-  earth-grid latlong windtri wind-plot taxi-turn nose-gear e6b navlog charlie-calls taxi-change taxi-corner trim-pressure frost briefing-time runup-limits wind-axis landing-length leg-wind vor bearing-card dme nightvision poslights nightclock vision-systems night-field pilot-ratings radar-shadow sky-scan obstruction oxygen-types hypervent earblock sinus spatialdis turnsense scanblock blindspot cabin-clues stresscurve sleep-log ramp-health alcohol medicine divewait medexpiry basicmed workload flight-ready diversion runway-choice`.trim().split(/\s+/));
+  pitotstatic heat3d icing3d cabinheat icing ap3d pressurization loadfactor stability densalt pattern
+  holdmarks lahso segcircle readback tower-final lee air-mile bounce lightgun climb-plan cruise-table perf groundref perfchart parcel
+  front fbcalc gfa vfrmins equipment pic-condition emergency-report safe-altitude solo-route turn-cost landing-choice crashenergy sunset-light maintenance ad-parts hangar-damage asrsgate near-pass costshare currency steepturn altimeter vsilag gyro turncoord attind compasserr oatcheck turn180
+  earth-grid latlong windtri wind-plot taxi-turn nose-gear e6b navlog charlie-calls taxi-change taxi-corner briefing-time runup-limits wind-axis landing-length leg-wind vor bearing-card dme nightvision poslights nightclock vision-systems night-field pilot-ratings radar-shadow sky-scan obstruction oxygen-types hypervent earblock sinus spatialdis turnsense scanblock blindspot cabin-clues stresscurve sleep-log ramp-health alcohol medicine divewait medexpiry basicmed workload flight-ready diversion runway-choice`.trim().split(/\s+/));
 
 function pairControls(type, root, stage, ctrl, cap, ex) {
   if (stage.parentElement !== root || !ctrl.children.length && !root.querySelector(".ctrl-live")) return;
@@ -221,6 +221,40 @@ export function tween(from, to, dur, onUpdate, done) {
 }
 export const fmt = { kt: (v) => `${Math.round(v)} kt`, deg: (v) => `${Math.round(v)}°`, ft: (v) => `${Math.round(v).toLocaleString()} ft`, lb: (v) => `${Math.round(v).toLocaleString()} lb` };
 export const D2R = Math.PI / 180;
+
+// When a learner has scrolled down to Play, the action can take place
+// entirely behind the lesson toolbar. Move only a cropped lesson picture,
+// on a deliberate playback request. Never follow a slider or an auto-loop.
+export function showPlayback(stage) {
+  if(!stage.closest(".page-visual"))return;
+  const rail=stage.closest(".reader")?.querySelector(":scope > .prog");
+  if(!rail)return;
+  const top=rail.getBoundingClientRect().bottom, rect=stage.getBoundingClientRect();
+  if(rect.top+20<top){
+    stage.scrollIntoView({block:rect.height>innerHeight-top?"center":"start",behavior:"instant"});
+  }
+}
+
+// A pause button for repeating CSS traces. The picture stays readable
+// with no animation. There is no JS frame loop, even while playing.
+export function traceControl(scene, slot, name) {
+  const toggle=h("button",{class:"trace-control",type:"button"});
+  let inView=false, paused=false;
+  function update(){
+    scene.style.setProperty("--trace-state",inView && !paused?"running":"paused");
+    toggle.classList.toggle("stopped",paused);
+    toggle.setAttribute("aria-label",(paused?"Resume ":"Pause ")+name);
+  }
+  toggle.onclick=()=>{paused=!paused;update();};
+  const observer=new IntersectionObserver(entries=>{
+    inView=entries[entries.length-1].isIntersecting;
+    update();
+  });
+  observer.observe(scene);
+  update();
+  slot.append(toggle);
+  return {toggle,destroy:()=>observer.disconnect()};
+}
 
 // Animation loop that only runs while the visual is on screen and motion is allowed.
 // fn(now, dt) may return false to stop. Returns { start, stop }.

@@ -185,7 +185,7 @@ export default {
 
 export const reasoning = {
   "priv": {
-    question: "Why can two pilots offering the same price per seat face different rules?",
+    question: "You and two friends split the cost of flying to a race. Would the same price per seat make it okay to advertise rides to strangers?",
     why: "A split bill shows who paid. It cannot show why the pilot was going or whether transport was offered to the public. Check the purpose, the offer and the eligible expenses separately.",
     change: "A friend offers half the rental for a ride to a meeting. You have no reason to go there. Does paying half yourself solve that?",
     answer: "No. The passenger needs a ride but you lack your own reason to go there. Don’t offer this under the private expense-sharing exception.",
@@ -194,7 +194,7 @@ export const reasoning = {
   },
   "current": {
     initial: {mode:"pax",night:true},
-    question: "Why could a delay make a passenger flight a problem even after three recent daytime landings?",
+    question: "You’ve had a flight review and practiced landings. Your passenger is late, so you’ll fly after dark. What do you need to check again?",
     why: "The one-hour-after-sunset threshold applies while carrying passengers. It can arrive in the middle of a flight. Daytime experience alone won’t meet the separate night rule.",
     change: "Sunset is 18:10. You logged three takeoffs and full stops at 18:45 yesterday with the same sunset. Can those alone cover a passenger arrival at 19:25 tonight?",
     answer: "No. At 18:45 you were still 25 minutes short of the 19:10 start of the night passenger window. Check for three qualifying takeoffs and full stops within the night window in the preceding 90 days. Plan around delays before departing.",
@@ -210,7 +210,7 @@ export const reasoning = {
     source: "14 CFR 91.103",
   },
   "course": {
-    question: "Why take a passing test report back to your instructor?",
+    question: "You passed the knowledge test. Why does your instructor still want to see the codes on your score report?",
     why: "The overall score can hide a gap in a single decision. Each missed code points to a subject to review before the practical test. Your instructor checks your understanding and the examiner covers those deficiencies.",
     change: "Your knowledge test report lists PA.IV.B.K3, wind correction on approach and landing. What would show you understand the subject now?",
     answer: "Draw the expected drift, explain a correction and reverse the wind. Then practice maintaining the centerline with your instructor. The code points to wind correction on approach and landing.",
@@ -226,7 +226,7 @@ export const reasoning = {
     source: "14 CFR 61.87, 61.89, 61.93",
   },
   "ntsb": {
-    question: "How can a safe landing still require an immediate NTSB call?",
+    question: "The cabin fire is out, everyone is safe and the pilot lands. Why might the operator still need to notify the National Transportation Safety Board (NTSB) immediately?",
     why: "Some events tell investigators about a hazard even when nobody is injured and only minor repairs are needed. An in-flight fire qualifies on the event alone. For the written report, see if there was also an accident.",
     change: "No fire and no damage. A passenger breaks a wrist in turbulence but goes home the same day. Is this only an incident?",
     answer: "No. That fracture is a serious injury. The operator must notify the NTSB immediately and file the written accident report within 10 days. Hospitalization is a separate test.",
@@ -242,7 +242,7 @@ export const reasoning = {
     source: "49 CFR 830.2, 830.5",
   },
   "asrs": {
-    question: "Why save a NASA receipt if ground control already has the recording?",
+    question: "You filed a voluntary safety report with NASA after a taxi mistake. Ground Control has a recording of the call. Why keep your receipt from NASA?",
     why: "A recording might establish a violation independently. The receipt can help prove timely submission for a waiver of a civil penalty or suspension. The proof and the finding serve different purposes.",
     change: "You reported a hazard to NASA last year. You’ve never had an FAA violation finding. Does the five-year condition rule you out?",
     answer: "No. A voluntary report by itself is different from a qualifying violation finding in an FAA enforcement action. Check all the conditions for this event.",
@@ -274,7 +274,7 @@ export const reasoning = {
     source: "14 CFR 43.3, 43.7, 91.407 · Part 43 App. A(c)",
   },
   "ad": {
-    question: "Why can a directive come due before the next scheduled inspection?",
+    question: "The airplane passed its annual inspection. An airworthiness directive (AD) also calls for a check every 50 hours in service. When did that 50-hour clock last start?",
     why: "The directive runs on its own terms. Find the last action that actually satisfied it. A mechanic looking at the airplane during the annual may have had no reason to repeat that particular action.",
     change: "An AD inspection repeats every 50 hours in service. It was last done at 1,405 hours. You’re at 1,452.5. How much extra time would a 2.5-hour flight leave?",
     answer: "Zero. You would arrive exactly at 1,455. Any extra time in service would put you over. Change the schedule to leave a margin or have the work done first.",
@@ -290,7 +290,7 @@ export const reasoning = {
     source: "14 CFR 39.15, 39.17, 39.19",
   },
   "pic": {
-    question: "Why can an airplane have a current annual inspection and still be unsafe to fly?",
+    question: "Yesterday a mechanic signed off the yearly inspection, called an annual. Today the elevator catches when you move the yoke. Is the airplane ready to fly?",
     why: "The signature records what was found during the inspection. It can’t tell you about damage since then. The owner or operator maintains the airplane. The pilot in command has to judge its condition for this flight.",
     change: "The airplane flies normally. There is no evidence of compliance with an applicable directive that was due yesterday. Does normal handling settle it?",
     answer: "No. Check the actual directive and compliance records before flight. Normal handling alone cannot establish conformity or satisfy a required action.",

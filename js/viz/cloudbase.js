@@ -28,7 +28,10 @@ function plot(key,t,d,res,temp) {
   const {k,height,top,endTemp,endDew}=res;
   const base=key==="c"?5:10;
   const step=Math.max(base,5*Math.ceil((t-endDew+base*1.5)/20));
-  const first=t-4*step+Math.ceil(base/2);
+  // Keep the marks fixed through small temperature changes so the gold
+  // dot moves on the chart. Leave room to the left for the falling dew point.
+  const last=Math.ceil((t+2)/base)*base;
+  const first=last-4*step;
   const x=f=>60+(f-first)*270/(4*step);
   const scale=grid(60,68,270,148,4,4)+many(5,i=>
     label(50,221-37*i,num(i*3000),dim,"end",13)+

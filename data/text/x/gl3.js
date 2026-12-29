@@ -2,7 +2,7 @@
 export default {
   sections: [
     { id: "atmo", at: "^", label: "The atmosphere · PHAK 4", title: "The standard atmosphere",
-      body: `<p>A normally aspirated engine takes in roughly the same volume of air each stroke. Why does it lose power as you climb, even though the air is still about 21% oxygen?</p>
+      body: `<p>A normally aspirated engine takes in roughly the same volume of air on each intake stroke at full throttle. Why does it lose power as you climb, even though the air is still about 21% oxygen?</p>
 <p>Dry air in the lower atmosphere is about <strong>78% nitrogen, 21% oxygen and 1% other gases</strong>. Climb and there is less air weighing down on each square inch. The pressure falls. In the standard atmosphere the air thins and each cylinder takes in fewer oxygen molecules. <span class="src">PHAK 4, 7</span></p>
 <h3>What does “standard” mean?</h3>
 <p>The International Standard Atmosphere (ISA) is a common reference for comparing conditions. It starts at sea level with <strong>15 °C</strong> (59 °F) and <strong>29.92 inHg</strong> (about 1,013.2 hPa or 14.7 psi). Temperature falls about 2 °C per 1,000 ft up to roughly 36,000 ft. Real temperatures vary. An inversion can even bring warmer air as you climb.</p>

@@ -3,7 +3,7 @@ export default {
     { id: "comp", label: "Components · PHAK 11", title: "Headwind, tailwind and crosswind components",
       body: `<p><strong>Split the wind along and across the runway.</strong> At the same airspeed, a headwind slows your progress over the ground and a tailwind speeds you up. The part across the runway pushes you sideways unless you correct for it. A quartering wind has both components.</p>
 <p>Set a wind of 20 kt from 300° on a runway pointing 270°. The wind comes from 30° to your right. Half its speed, 10 kt, acts across the runway and pushes you left. If the 20 kt wind comes from 240° instead, it’s 30° to your left. The same 10 kt across the runway now pushes you right.</p>
-<p><strong>Use one north reference.</strong> U.S. coded METAR winds use true north. Tower winds normally use magnetic north. Apply local variation as needed so the wind and runway use the same reference. Use the actual runway bearing when available because runway numbers are rounded. <span class="src">AIM 4-3-6 · AWH 24.4.3.5 · PHAK 16</span></p>`,
+<p><strong>Use one north reference.</strong> The wind in a coded U.S. airport weather report (METAR) uses true north. Tower winds normally use magnetic north. Apply local variation as needed so the wind and runway use the same reference. Use the actual runway bearing when available because runway numbers are rounded. <span class="src">AIM 4-3-6 · AWH 24.4.3.5 · PHAK 16</span></p>`,
       viz: [{ type: "xwind", opts: { rwy: 270, wind: 300, kt: 20 } }, {type:"wind-chart"}],
       body2: `<p><strong>Read a component chart.</strong> Your runway points 270° and the wind is from 310° at 20 kt. That’s 40° from the right. Follow the 40° line from the corner to the curved 20 kt line. Read down for crosswind (about 13 kt) and left for headwind (about 15 kt). Keep track of the side yourself. The chart gives the same numbers for wind 40° from the left.</p>
 <p><strong>Crossing north?</strong> Your runway points 350° and the wind is from 020° at 20 kt. Count 10° to north and 20° beyond it. That’s 30° from the right, giving you a 10 kt crosswind.</p>
@@ -34,7 +34,7 @@ export default {
 
 export const reasoning = {
   "comp": {
-    question: "A crosswind is too strong. Would switching to the opposite end solve it?",
+    question: "Picture a wind blowing partly across the runway and partly down it. If you turn around and use the other end, will the push from the side get any smaller?",
     why: "No. Turn around on the same strip and a 10 kt crosswind from the right becomes 10 kt from the left. Any headwind becomes a tailwind.",
     change: "A second strip points directly into the same wind. How do the components change?",
     answer: "The crosswind falls to zero and all the wind becomes headwind. Now check the other strip’s surface, length, traffic and availability.",
@@ -50,8 +50,8 @@ export const reasoning = {
     source: "PHAK 11",
   },
   "lim": {
-    question: "Could a wind below the handbook’s demonstrated value still be too much?",
-    why: "The pilots who demonstrated it did so in a particular airplane and configuration. They didn’t test your skill, today’s surface or the variation in today’s wind. A solo endorsement can restrict you further.",
+    question: "A test pilot demonstrated a 15 kt crosswind landing. You and your instructor agreed on a 12 kt limit. Which number should you use to plan your flight?",
+    why: "Use your 12 kt limit, or a lower one if conditions or an aircraft limitation call for it. A demonstrated value records what test pilots showed with that airplane. It doesn’t tell you what you can handle on this runway today.",
     change: "You have an 8 kt limit. Wind is 30° off the runway at 12 gusting to 20. How does the gust affect your plan?",
     answer: "Half the wind blows across the runway. That gives 6 kt steady and up to 10 kt in a gust, above your 8 kt limit. Choose another runway, wait or divert.",
     find: "demonstrated crosswind, personal minimums, gusts, solo restrictions, POH crosswind value, crosswind number",

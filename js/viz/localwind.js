@@ -69,7 +69,7 @@ function ridge(east) {
 }
 
 export function mount(host,{initial}={}){
-  const {F,draw}=weatherWindow(host,"local-wind","Local winds",220,"Side view");
+  const {F,draw}=weatherWindow(host,"local-wind","Local winds",220,"Side view","wind animation");
   const place=chips(F.ctrl,[["coast","Coast"],["valley","Valley"],["ridge","Ridge"]],initial?.place??"coast",update,{label:"Terrain"});
   const day=chips(F.ctrl,[["day","Day"],["night","Night"]],initial?.time??"day",update,{label:"Time of day"});
   const direction=chips(F.ctrl,[["west","From west"],["east","From east"]],"west",update,{label:"Wind direction"});

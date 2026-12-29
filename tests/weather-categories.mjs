@@ -43,6 +43,14 @@ if(process.env.BROWSER){
   const {diagramTest}=await import("./viz-driver.mjs");
   await diagramTest(async ({p,open,press,fit})=>{
     const fig=await open("gl8/catgame",".viz.wxg");
+    // The lesson asks students to change only coverage before mixed practice.
+    assert.match(await fig.locator(".wg-rep").innerText(),/10SM SCT008/);
+    await press(fig.getByRole("button",{name:"VFR",exact:true}));
+    assert.match(await fig.locator(".wg-out strong").innerText(),/Correct · VFR/);
+    await press(fig.locator(".wg-more button"));
+    assert.match(await fig.locator(".wg-rep").innerText(),/10SM BKN008/);
+    await press(fig.getByRole("button",{name:"IFR",exact:true}));
+    assert.match(await fig.locator(".wg-out strong").innerText(),/Correct · IFR/);
     await press(fig.locator("[data-v=taf]"));
     await press(fig.locator(".wg-key summary"));
     await fit(fig);

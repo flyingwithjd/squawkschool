@@ -56,7 +56,7 @@ export default {
 
 export const reasoning = {
   "eq": {
-    question: "Why can a fixed-gear 172S fly without a gear position indicator while a retractable needs one?",
+    question: "One trainer’s wheels stay down all the time. In the other, the pilot can retract them after takeoff. Which one needs an indicator to tell the pilot the position of the landing gear?",
     why: "There is no position change for the pilot to confirm on fixed gear. On a retractable, a lever position alone cannot show that the gear reached the commanded position. Read the actual conditions in the day VFR rule.",
     change: "The landing light has failed before a personal night trip. Does the phrase “for hire” settle the decision?",
     answer: "It answers one part of §91.205. Check every other applicable requirement and the inoperative-equipment process, then decide whether you can use the runway safely. Waiting for repair may be the right choice.",
@@ -82,7 +82,7 @@ export const reasoning = {
   },
   "alc": {
     initial: 1,
-    question: "Why does IMSAFE ask about drinking in the past 24 hours if the rule sets an eight-hour wait after alcohol?",
+    question: "The rule mentions eight hours after drinking. Why does the pilot’s personal fitness checklist, IMSAFE, ask you to think about the past 24 hours?",
     why: "Elapsed time can rule a flight out. It can’t prove that alcohol concentration, impairment, sleep or fitness are acceptable. Judgment and coordination may still be affected.",
     change: "A pilot has had no alcohol but feels drowsy after taking cold medicine. Is it safe or legal to serve as a crewmember?",
     answer: "Stay on the ground. The same rule covers drugs that impair safe performance. The illness itself can also affect fitness. Consult an aviation medical examiner before flying.",
@@ -90,7 +90,7 @@ export const reasoning = {
     source: "14 CFR 91.17 · AIM 8-1-1 · PHAK 2",
   },
   "alt": {
-    question: "Why can a tower well to one side of your course set the minimum altitude over a city?",
+    question: "Your course goes over a town. A tall radio tower is off to one side. How could its height still determine the lowest altitude you may fly here?",
     why: "The congested-area rule looks for the highest obstacle within a horizontal radius of 2,000 ft. Add at least 1,000 ft to its top elevation, keeping both figures on the same altitude reference.",
     change: "You’re over open water. From a boat’s nearest point you are 300 feet up and 300 feet to the side. Is that far enough?",
     answer: "No. The straight-line distance is √(300² + 300²), about 424 ft. You need at least 500 feet from the vessel. Also leave a safe emergency landing option and plan generous margin.",

@@ -33,7 +33,7 @@ export default {
 
 export const reasoning = {
   "fly": {
-    question: "Your 2,550 lb 172S is gliding at 68 KIAS with flaps up and the propeller windmilling. A field was just within reach in still air. What could put it out of reach?",
+    question: "The airflow is turning the propeller even though the engine has quit. That’s windmilling. You’ve set up the glide and the field is just within reach in still air. What would a headwind change?",
     why: "The glide chart assumes still air and a particular configuration. A headwind reduces groundspeed. Time spent turning or adding drag can consume some of the height you counted on for the approach.",
     change: "With four minutes of glide left, a headwind reduces your groundspeed from 60 kt to 45 kt. How much straight-line range do you lose?",
     answer: "One nautical mile. Four minutes at 60 kt gives 4 NM. At 45 kt it gives 3 NM. Both numbers assume steady conditions and leave nothing for turning, obstacles or a safe approach.",
@@ -41,7 +41,7 @@ export const reasoning = {
     source: "AFH 3, 18 · 172SIM §3",
   },
   "to": {
-    question: "Why does lifting off just a few feet change what you do first if the engine quits?",
+    question: "The engine quits as you start raising the nose on takeoff. Why does it matter whether the wheels are still carrying the airplane’s weight?",
     why: "On the ground the tires can slow the airplane. Once airborne, holding climb pitch after losing thrust can cost airspeed quickly. Lower the nose for the appropriate glide while choosing the safest path ahead.",
     change: "The engine quits just after liftoff with runway left. The 172S has 10° of flap. Does the 68 KIAS maximum glide figure set the target here?",
     answer: "Use the immediate-after-takeoff procedure. Both example 172S handbooks call for 65 KIAS with 10° of flap. Control the airplane and land on the runway ahead if you can do so safely.",
@@ -49,7 +49,7 @@ export const reasoning = {
     source: "AFH 18 · 172SIM §3 · 172SPHBUS-04 §3",
   },
   "restart": {
-    question: "Why might the engine get no fuel with both tanks full and BOTH selected?",
+    question: "You’re gliding toward a suitable field with time to try a restart. Both tanks have fuel and the selector is on BOTH. Where else could the fuel be shut off?",
     why: "The selector chooses the tank source. A separate shutoff downstream can block both tanks. Even with an open supply path, fuel still needs pressure and the mixture must allow it to reach the cylinders.",
     change: "At altitude the propeller is windmilling and the engine starts running again. Fuel flow drops to zero the instant you turn off the electric pump. What did that change reveal?",
     answer: "The electric pump may have been the only source of pressure. The example checklist calls for turning it back on immediately. Suspect the engine-driven pump and keep a landing option in reach.",
@@ -57,7 +57,7 @@ export const reasoning = {
     source: "172SIM §3, 7",
   },
   "forced": {
-    question: "The engine has stopped and there’s no sign of fire. Why keep the master on until landing is assured?",
+    question: "Your 172S has lost engine power. There’s no fire. You’ve chosen a field and given up on a restart. What electrical equipment might you still need before you’re sure of reaching it?",
     why: "The battery can still power the flap motor and radio. An early electrical shutdown could cost you both. Follow the checklist for this emergency. Fire or an electrical fault can change which systems you need to isolate immediately.",
     change: "The field looks long enough, but you can’t see its far end. Can you use the 20° flap inspection procedure before landing without power?",
     answer: "No. That inspection belongs to a precautionary landing with engine power. In a forced glide choose a reachable area with a usable approach and room to stop. You cannot plan on climbing away to try again.",

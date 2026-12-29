@@ -2,7 +2,7 @@
 export default {
   sections: [
     { id: "terms", label: "Weight & balance terms · PHAK 10", title: "Weight distribution, arm and moment",
-      body: `<p>A 2,000 lb airplane, including a 15 lb bag, balances 42.28 inches aft of its reference point. Move the bag from station 40 to station 100, a distance of 60 inches. The airplane weighs exactly as much as before. Why does it balance farther aft?</p>
+      body: `<p>A 2,000 lb airplane, including a 15 lb bag, balances 42.28 inches aft of its reference point. Station 40 means 40 inches behind that reference. Move the bag to station 100, a distance of 60 inches. The airplane weighs exactly as much as before. Why does it balance farther aft?</p>
 <p>Think of a seesaw. A weight farther out has more leverage. Its <strong>[[moment]]</strong> measures that turning effect. Multiply the weight by its <strong>[[arm]]</strong>, the horizontal distance from the manufacturer’s reference plane, the [[datum]].</p>
 <p><strong>Use the units to check the answer.</strong> Pounds times inches gives a moment in <strong>pound-inches</strong> (lb-in). Divide total moment by total weight to find the [[center of gravity]] (CG). The pounds cancel, leaving inches from the datum. If the chart uses a [[moment index]], restore the scale before dividing. <span class="src">PHAK 10</span></p>
 <p>In this 172S the datum is at the lower front face of the firewall. A station number gives the arm in inches. Aft arms are positive. A load ahead of the datum contributes a negative moment. For example, 10 lb at −20 in gives −200 lb-in. <span class="src">172SPHBUS-04 p. 2-9, Fig 6-5</span></p>
@@ -59,7 +59,7 @@ export default {
 <p>The 2,550 lb Skyhawk needs 655 ft of roll <strong>after touchdown</strong>. Switch to <strong>Flaps up</strong>. Is the runway still long enough if you cross the threshold at 50 ft?</p>`,
       viz: [{ type: "perf" }, {type:"landing-length"}],
       body2: `<p><strong>Keep track of the starting point.</strong> With full flaps, the table gives 1,460 ft from 50 ft to a stop, including the 655 ft roll. With the flaps up, add 9 KIAS to the 61 KIAS approach speed and 35% to the distances. That makes 1,971 ft total. You are 71 ft short even before adding a safety margin. <span class="src">172SPHAUS-04 Fig 5-11</span></p>
-<p><strong>How much runway can you count on?</strong> The aircraft handbook tells you how much you need. Look up the <strong>declared distances</strong> for your runway end in the Chart Supplement. For landing, compare your plan with the published <strong>landing distance available</strong> ([[LDA]]). It can be shorter than the pavement beyond the threshold. Check current NOTAMs too. <span class="src">AIM 4-3-6</span></p>
+<p><strong>How much runway can you count on?</strong> The aircraft handbook tells you how much you need. Look up the <strong>declared distances</strong> for your runway end in the Chart Supplement. For landing, compare your plan with the published <strong>landing distance available</strong> ([[LDA]]). It can be shorter than the pavement beyond the threshold. The same entry may list <strong>[[ASDA]]</strong>, accelerate-stop distance available. That tells you how much distance is available to accelerate and stop during a rejected takeoff. Use [[LDA]] for the landing. Check current NOTAMs too. <span class="src">AIM 4-3-6</span></p>
 <p><strong>Tables assume specific conditions.</strong> This handbook uses an airplane and engine in good condition. Match weight, configuration, technique, pressure altitude and outside temperature. The starting figures here assume calm wind and a dry, paved, level runway. The landing chart calls for maximum braking. A late touchdown or gentler braking uses up more pavement. <span class="src">172SPHAUS-04 p. 5-3, Fig 5-11 · ACS PA.I.F.R3</span></p>
 <p><strong>Do the book numbers include the trees?</strong> The takeoff ground roll ends at liftoff. The total distance includes the climb to the stated height. Compare it with the distance to the obstacle, and check for higher terrain or obstacles beyond it.</p>
 <p><strong>Read each note.</strong> For takeoff at 2,000 ft pressure altitude and 20 °C the 2,550 lb chart shows 1,195 ft of roll and 2,035 ft to clear 50 ft. A 9 kt headwind reduces both distances by 10%. A tailwind adds 10% for every 2 kt, up to the chart’s 10 kt tailwind limit. On dry grass, add 15% of ground roll for takeoff or 45% of ground roll for landing. Standing water? Get applicable data or change the plan. <span class="src">172SPHAUS-04 Figs 5-5, 5-11</span></p>
@@ -74,7 +74,7 @@ export default {
 
 export const reasoning = {
   "tochart": {
-    question: "Why can two pilots trace the same chart correctly up to the wind panel and still disagree by hundreds of feet?",
+    question: "You’ve followed the line for temperature, weight and wind. Did you just find where the wheels leave the runway or where the airplane clears a 50 ft obstacle?",
     why: "Check the last axis. On the practice chart the result already includes the climb to 50 ft. On FAA Figure 40 there is a separate obstacle panel. Its zero-height edge gives the ground roll.",
     change: "You get 1,375 ft of roll and 2,300 ft total. There is a 50 ft tree line 2,000 ft from brake release. Can you count on the 625 ft past liftoff to climb clear?",
     answer: "No. You need 925 ft beyond liftoff in this example. The 625 ft remaining leaves you 300 ft short of the distance needed, before any safety margin.",
@@ -108,8 +108,8 @@ export const reasoning = {
   },
   "perf": {
     initial: {pa:2000,runways:[{rwy:2300,wind:-4},{rwy:2100,wind:9}]},
-    question: "Could a longer runway be the worse choice for takeoff?",
-    why: "Consider 2,300 ft to a 50 ft obstacle with 4 kt of tailwind, or 2,100 ft with a 9 kt headwind and the same obstacle. For the 2,035 ft calm-wind example, the handbook gives 2,442 ft with the tailwind and 1,832 ft with the headwind. Only the shorter runway clears that first check. Compare the margins and every other condition before deciding.",
+    question: "How can the same 172S run out of runway on a strip that looked long enough? Check what changes with flap setting on landing and wind on takeoff.",
+    why: "The flaps-up landing takes 1,971 ft, more than the 1,900 ft available. Now compare takeoffs at 2,000 ft pressure altitude and 20 °C. You have 2,300 ft to a 50 ft tree with a 4 kt tailwind or 2,100 ft with a 9 kt headwind. Start with 2,035 ft in calm air. That becomes 2,442 ft with the tailwind and 1,832 ft with the headwind. Only the shorter runway passes the distance check. Now apply your safety margin.",
     change: "Your personal rule adds 20% to the required takeoff distance. One runway offers 2,100 ft and needs 1,832 ft. Another offers 2,300 ft and needs 2,442 ft. Does either meet your rule?",
     answer: "No. The 2,300 ft runway is short before any margin. For the other runway multiply 1,832 by 1.20 and round up to 2,199 ft. The 2,100 ft runway falls 99 ft short of your personal minimum. Delay or change the plan.",
     find: "short field,wind components,runway available,tailwind vs headwind,runway performance,personal minimums",
@@ -149,7 +149,7 @@ export const reasoning = {
     source: "PHAK 4, 11 · FAA Figure 8",
   },
   "speeds": {
-    question: "The faster airplane gets to the fence first. Which one crosses it higher?",
+    question: "Two airplanes start climbing together. One reaches a fence a mile away first. Does that tell you which one will clear the fence by more?",
     why: "The slower airplane is 75 ft higher at the fence. At 60 kt it takes a minute to cover 1 NM, so it gains 600 ft. At 80 kt the trip takes 45 seconds. Even at 700 ft/min, that’s only 525 ft.",
     change: "Now look at both airplanes after one minute. Which one is higher? Which one went farther?",
     answer: "Now the faster airplane is 100 ft higher. It’s also about a third of a nautical mile past the fence. That’s the difference between gaining the most height in a minute and gaining it in a mile.",
@@ -166,8 +166,8 @@ export const reasoning = {
   },
   "terms": {
     initial: {arm:100},
-    question: "A 2,000 lb airplane includes a 15 lb bag. Why does moving that bag 60 inches move the CG only 0.45 inch?",
-    why: "The bag accounts for 15 of the 2,000 pounds. The shift is that same fraction of the distance the bag travels. The bag adds 900 lb-in of moment without adding any weight.",
+    question: "The balance point of this 2,000 lb airplane is marked CG. You slide a 15 lb bag 60 inches toward the tail. Will the CG move the full 60 inches too?",
+    why: "Only 15 of the 2,000 lb moved. That’s 0.75% of the weight, so the center of gravity moves 0.75% of the distance. That’s 0.45 inch aft. You changed the moment by 900 lb-in without adding any weight.",
     change: "You move a 15 lb bag from station 37 to 95, measured in inches. The airplane weighs 2,175 lb including the bag. How far does the CG move?",
     answer: "The arm increases by 58 in. The moment change is 15 × 58 = 870 lb-in. Divide by 2,175 lb for a shift of 0.40 in aft.",
     find: "moment,moments,moment arm,weight distribution,weight and balance,weight times arm,leverage,moving a bag,change arm,center of gravity,calculate moment,arm and moment,calculate center of gravity,moment formula,moment units,pound inches,lb in,measure moment",
@@ -175,24 +175,24 @@ export const reasoning = {
   },
   "calc": {
     initial: {taxiLb:4},
-    question: "How could the loading meet the ramp limit but fail the takeoff check?",
-    why: "Ramp includes the fuel you plan to use before takeoff. From 2,558 lb you have to use at least 8 lb in this example to reach the 2,550 lb limit. If only 4 lb are used, takeoff weight is 2,554 lb.",
+    question: "Your 172S weighs 2,558 lb on the ramp, before you start and taxi. That’s within the ramp limit. Why check the weight again for takeoff?",
+    why: "There are two limits. At the 2,558 lb ramp limit you’re counting on using 8 lb of fuel before takeoff to get down to 2,550 lb. Use just 4 lb and you’d weigh 2,554 lb at takeoff. Check the actual load and stay within both limits.",
     change: "Your airplane is 20 lb above the ramp weight limit. Would moving a 20 lb bag from the rear compartment to the front solve that problem?",
     answer: "No. The moment and CG change. The extra weight is still aboard. Reduce the load and check fuel needs, compartment limits, takeoff weight and balance through landing.",
     find: "taxi burn,ramp weight,maximum takeoff weight,takeoff CG,excess baggage",
     source: "172SPHBUS-04 p. 2-8, Fig 6-3",
   },
   "wbgraph": {
-    question: "Your partner reads 11.52 for the fuel and 104.81 for the whole airplane. Why are both answers useful?",
-    why: "The first is one load’s contribution. The second includes all loads and the empty airplane. Plot the total index against total weight. The graph shows where the point sits relative to the limits.",
+    question: "The numbers on these graphs are moments divided by 1,000. The fuel gives you 11.52. Why would plotting 11.52 on the airplane’s balance chart put you in the wrong place?",
+    why: "11.52 is the fuel’s share. Add it to the empty airplane, people and bags to get a total moment index of 104.81. That’s what goes on the bottom scale of graph 2, paired with 2,452 lb on the side.",
     change: "Your airplane weighs 2,452 lb. Its total moment divided by 1,000 is 104.81. What do you plot if the chart needs CG in inches?",
     answer: "Restore the moment by multiplying by 1,000. Divide 104,810 lb-in by 2,452 lb. Use 42.74 in on that chart. Keep the same weight on the vertical axis.",
     find: "loading graph,moment index,CG envelope,scale,pounds of fuel",
     source: "172SPHBUS-04 Figs 6-4, 6-7, 6-8 · PHAK 10",
   },
   "shift": {
-    question: "Why can’t you use the same shortcut for adding a bag and moving it?",
-    why: "Moving a bag already aboard changes the moment alone. Adding a bag changes both the moment and the total weight in the denominator. Divide by the new total weight.",
+    question: "You and a friend each put a 40 lb bag in the back. Your bag came from the front seat. Theirs came from the car. Why can’t you use the same shortcut for both changes?",
+    why: "With your bag, only its location changed. The airplane weighs the same, so you can divide the change in moment by the original weight to get the CG shift. Your friend added weight. Recalculate total moment and divide by the new total weight.",
     change: "A mechanic removes a 15 lb item mounted 8 in ahead of the datum. How do total weight and moment change?",
     answer: "Weight drops 15 lb. Subtracting a negative moment increases total moment by 120 lb-in. On an airplane with the CG behind the datum, this removal shifts the CG aft. Update the records and check loading.",
     find: "adding weight,removing weight,shifting weight,weight shift,negative arm,new total weight",

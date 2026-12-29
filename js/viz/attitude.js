@@ -29,6 +29,14 @@ export const THOUGHTS = [
   ["My passenger insists on continuing. I guess I have no choice.", "res", "passenger",
     "Explain the limits and offer a safe alternative. The decision is yours as pilot in command."]
 ];
+// Pair the FAA terms with the thought a new student is learning to recognize.
+const cues = {
+  anti:"Resisting rules",
+  imp:"Acting too fast",
+  inv:"It won’t happen to me",
+  macho:"Proving myself",
+  res:"Giving up"
+};
 const reasons = {
   anti:"The pilot dismisses a rule or procedure.",
   imp:"A need to act immediately takes the place of checking the problem.",
@@ -100,13 +108,13 @@ export function mount(host, {draft={},counter=false,teaching=false}={}) {
         if (id===correct) right++;
         explain();
         revealInPlace(out,{focus:null,preview:true});
-      }},name));
+      }},name,counter?null:h("small",{},cues[id])));
     }
     wrapper.replaceChildren(question,row,out);
     if (choice) explain();
     if (focus) revealInPlace(question);
   }
-  F.explain(counter?"Pick the thought that directly counters the pilot’s reasoning. Then name one action you would take.":"Identify the thought, say the antidote and decide what you’d do next.");
+  F.explain(counter?"Pick the thought that directly counters the pilot’s reasoning. Then name one action you would take.":"Listen for the reason behind the choice. What would you say to yourself to break that train of thought?");
   draw();
   return {destroy(){ Object.assign(draft,{deck,i,right,choice,pair}); F.destroy(); }};
 }

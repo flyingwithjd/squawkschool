@@ -3,11 +3,11 @@ export default {
   sections: [
     { id: "parts", label: "Five major components · PHAK 3", title: "The five major components",
       body: `<h3>The body and the wings</h3>
-<p>Picture yourself in the pilot’s seat of a Skyhawk. The fuselage surrounds you, the wings are above you, the tail is behind you and the landing gear is below. Ahead is the fifth group, the powerplant, which includes the engine and propeller.</p>
+<p>Picture yourself in the pilot’s seat of a Cessna 172, also called a Skyhawk. The fuselage surrounds you, the wings are above you, the tail is behind you and the landing gear is below. Ahead is the fifth group, the powerplant, which includes the engine and propeller.</p>
 <p>The <strong>[[fuselage]]</strong> carries the people and baggage. It also joins the wings to the tail. Look at the diagonal brace under each wing. That [[lift strut]] transfers some of the wing’s load to the fuselage.</p>
-<p>The <strong>[[wings|Wing]]</strong> make most of the lift. The back edge of each wing is the [[trailing edge]]. Look for two kinds of movable panels there.</p>
-<ul><li>Near the tips, the <strong>[[ailerons]]</strong> move in opposite directions. Turn the [[yoke]] (also called the control wheel) right and the right aileron goes up while the left goes down. In flight, that starts a [[roll]] to the right.</li>
-<li>Near the cabin, the <strong>[[flaps]]</strong> extend together. They increase lift at a given angle of attack and add drag, helping you fly a slower approach.</li></ul>
+<p>Look up at the <strong>[[wings|Wing]]</strong>. In straight, level flight they provide most of the upward force that holds you up. Pilots call that force <strong>lift</strong>. The back edge of each wing is the [[trailing edge]]. Look for two kinds of movable panels there.</p>
+<ul><li>Near the tips, the <strong>[[ailerons]]</strong> move in opposite directions. Turn the [[yoke]] (also called the control wheel) right and the right aileron goes up while the left goes down. In flight the right wing starts down and the left wing starts up. That’s a [[roll]] to the right.</li>
+<li>Follow the trailing edge in toward the cabin. The inner panels are the <strong>[[flaps]]</strong>. Watch both move down together. They help the Skyhawk fly more slowly as you come in to land.</li></ul>
 <h3>What moves on the tail?</h3>
 <p>The entire tail group is the <strong>[[empennage]]</strong>. The fixed [[vertical stabilizer]] is the upright fin. The [[rudder]] hinged to it swings the nose left or right. At the back of the fixed [[horizontal stabilizer]], the [[elevator]] pitches the nose up or down.</p>
 <details class="worked extra-reading"><summary>How does trim change what you feel?</summary><p>The ailerons, rudder and elevator are the [[primary flight controls]]. Flaps and trim tabs are [[secondary controls]]. The <strong>[[elevator trim tab|Trim tab]]</strong> is the small hinged panel on the back edge of the elevator. Adjusting it relieves the pressure you need to hold on the yoke. <span class="src">PHAK 3, 6</span></p></details>
@@ -15,7 +15,7 @@ export default {
 <p>The <strong>[[landing gear]]</strong> supports the airplane on the ground. The Skyhawk has two main wheels and a steerable [[nosewheel]]. This is <strong>[[tricycle gear]]</strong>. The airplane’s balance point, or center of gravity, sits ahead of the main wheels. That helps the airplane track straight.</p>
 <details class="worked extra-reading"><summary>Why does a tailwheel airplane behave differently?</summary><p>A [[tailwheel|Conventional gear]] airplane has <strong>[[conventional gear]]</strong>. Its center of gravity sits behind the mains, so a swerve can tighten into a [[ground loop]].</p></details>
 <h3>How the airplane moves forward</h3>
-<p>The <strong>[[powerplant]]</strong> includes the engine and propeller. The engine turns the propeller, which pushes air back to produce thrust. A [[firewall]] separates the engine compartment from the cabin.</p>
+<p>The <strong>[[powerplant]]</strong> includes the engine and propeller. The engine turns the propeller. It pushes air backward and the air pushes the airplane forward. That forward push is <strong>thrust</strong>. A [[firewall]] separates the engine compartment from the cabin.</p>
 <details class="worked extra-reading"><summary>What powers the spark plugs and instruments?</summary><p>Two [[magnetos]] fire the spark plugs independently of the airplane’s [[electrical system]]. In a normal battery start, power flows from the battery to the starter, which turns the engine. Once the starter disengages, the 172S engine keeps turning the [[crankshaft]]. A belt carries that motion to the [[alternator]]. With enough output, it powers the airplane’s electrical equipment and recharges the battery. Some airplanes use an engine-driven [[vacuum|Vacuum system]] pump for instruments. <span class="src">PHAK 3, 7 · C172S POH 3, 7</span></p></details>
 <details class="worked extra-reading"><summary>Other aircraft · T-tails, canards and different landing gear</summary>
 <p>On a [[stabilator]], the entire horizontal tail pivots. An [[antiservo tab]] moves in the same direction to increase control feel and can also provide trim. A [[T-tail]] has its horizontal tail high on the fin, where it may get less propeller slipstream at low speeds. At very high angles of attack the wing’s wake can also cover that tail and make pitch control ineffective, a risk of [[deep stall]] on some designs.</p>
@@ -40,11 +40,12 @@ export default {
       kdr: { k: "In a semimonocoque fuselage, the skin shares loads with the frames and stringers.", d: "Sketch a wing from above. Draw one spar and one rib, then explain what each does.", r: "A wrinkle in the skin can signal structural damage. Report it and have it checked before flight.", codes: "PA.II.A.K3c" } },
     { id: "c172", label: "The trainer · C172S POH 1, 2, 7", title: "Meet the Cessna 172S",
       first: { more: "How to recognize the Skyhawk", text: `Two details help you spot a Skyhawk from across the ramp. Look at where the wings meet the cabin and how the wheels are arranged.` },
-      body: `<p>The wings sit above the cabin. Two main wheels and a nosewheel make up the fixed <strong>tricycle gear</strong>. The conventional-panel 172S in this example has four seats, one 180 hp engine and a two-blade, fixed-pitch propeller. Check numbers against the handbook and placards for your specific airplane. Equipment, capacities and limits can vary.</p>
+      body: `<p>The wings sit above the cabin. Two main wheels and a nosewheel make up the fixed <strong>tricycle gear</strong>. Our example has round gauges, four seats and a 180 horsepower (hp) engine. Look at the two propeller blades. Their angle is fixed, so the pilot can’t change the blade angle in flight.</p>
+      <p><strong>Try using the table.</strong> Find the fuel capacity. Can you use it all? For a real flight, check the Pilot’s Operating Handbook (POH) and the labels, or placards, on your airplane. Equipment and limits can vary.</p>
       <div class="tablewrap"><table><tr><th>Feature</th><th>Cessna 172S</th></tr>
       <tr><td>Layout</td><td>All-metal, four seats, high wing, single engine</td></tr>
-      <tr><td>Wing</td><td>Braced by [[lift struts|Lift strut]], 174 sq ft, maximum wing loading 14.7 lb/sq ft</td></tr>
-      <tr><td>Engine</td><td>Lycoming IO-360-L2A, four cylinders, horizontally opposed, air-cooled, [[fuel-injected|Fuel injection]], 180 [[hp|horsepower]] at 2,700 RPM</td></tr>
+      <tr><td>Wing</td><td>Braced by [[lift struts|Lift strut]], 174 sq ft, maximum wing loading (airplane weight divided by wing area) 14.7 lb/sq ft</td></tr>
+      <tr><td>Engine</td><td>Lycoming IO-360-L2A, four cylinders, horizontally opposed, air-cooled, [[fuel-injected|Fuel injection]], 180 [[hp|horsepower]] at 2,700 revolutions per minute (RPM)</td></tr>
       <tr><td>Propeller</td><td>Two blades, [[fixed pitch|Fixed pitch]], 76 in diameter</td></tr>
       <tr><td>Oil</td><td>[[Wet sump|Wet sump]], 8 quarts capacity. The example handbook sets a minimum of 5 quarts and calls for 8 on extended flights</td></tr>
       <tr><td>Fuel</td><td>Two vented integral wing tanks, 56.0 gal total, 53.0 gal usable</td></tr>
@@ -52,25 +53,25 @@ export default {
       <tr><td>[[Flaps|Flaps]]</td><td>Electric, single-slot, stops at 10°, 20° and 30°</td></tr>
       <tr><td>Landing gear</td><td>Fixed tricycle: steerable [[nose wheel|Nosewheel]] (about 10° each side via the [[rudder|Rudder]] pedals), spring-steel main gear, air/oil nose [[strut|Strut]]</td></tr>
       <tr><td>Brakes</td><td>Toe pedals operate the [[hydraulic|Hydraulic]] disc brakes on the main wheels. Gentle braking on the inside wheel tightens a taxi turn.</td></tr>
-      <tr><td>Electrical</td><td>28-volt [[DC|direct current]], 60-amp [[alternator|Alternator]] and 24-volt battery in this example</td></tr>
+      <tr><td>Electrical</td><td>28-volt [[direct current]] (DC) system, 60-amp [[alternator|Alternator]] and 24-volt battery in this example</td></tr>
       <tr><td>Size</td><td>Span 36 ft 1 in; length 27 ft 2 in; wheelbase 65 in</td></tr></table></div>
       <p class="src">C172S POH Sec 1, 2, 7 (Information Manual)</p>
       <h3>Why can’t I plan on all 56 gallons?</h3>
-<p>Fuel can remain in a tank where it cannot reliably reach the engine in all intended flight conditions. Full tanks hold 56 gallons, but 3 gallons are unusable. Start with 56 − 3 = 53 usable gallons. Allow for starting, taxiing, the flight and reserves. Never count those last three gallons as your reserve.</p>
+<p>Fuel can remain in a tank where it cannot reliably reach the engine in all intended flight conditions. Full tanks hold 56 gallons, but 3 gallons are unusable. Start with 56 − 3 = 53 usable gallons. Allow for starting, taxiing (moving on the ground under engine power), the flight and reserves. Never count those last three gallons as your reserve.</p>
 <h3>Which panel is in your airplane?</h3>
-      <div class="note">Many 172S airplanes have the Garmin [[G1000]] glass flight deck instead of the conventional "six-pack" instruments. The [[airframe|Airframe]] may look familiar even when the panel and electrical system differ. Check the handbook and supplements for the airplane you fly.</div>
+      <div class="note">Look for six round instruments grouped in two rows. Pilots call them the “six-pack.” Many 172S airplanes use large screens to show the same information. You’ll see one of these glass flight decks, the Garmin [[G1000]], throughout the course. The [[airframe|Airframe]] may look familiar even when the panel and electrical system differ. Check the handbook and supplements for the airplane you fly.</div>
       <p>Later in this lesson you'll look inside the engine at what happens in each cylinder.</p>`,
       viz: { type: "plane3d", opts: { mode: "tour" } },
       kdr: { k: "Full tanks on this 172S hold 56 gallons. Base your fuel plan on the 53 usable gallons.", d: "The tanks hold 56 gallons, including 3 unusable. You start full and burn 10 gallons. How much usable fuel remains before setting aside reserves?", r: "Only 43 usable gallons remain. Counting the three unusable gallons as reserve leaves you short.", codes: "PA.I.G.K1c, PA.I.G.K1e" } },
     { id: "engine", label: "Inside the engine · PHAK 7", title: "How a reciprocating engine works",
-      first: { more: "What turns the propeller?", text: `On the 172S the cylinders lie on their sides. Each piston slides back and forth between the cylinder head and the crankshaft. The top of its stroke is the end closest to the spark plugs.` },
+      first: { more: "What turns the propeller?", text: `On the 172S the cylinders lie on their sides. Each piston slides back and forth between the cylinder head and the crankshaft. Pilots still call the point closest to the spark plugs <strong>top dead center</strong> ([[TDC]]), even with the cylinder lying on its side.` },
       body: `<p>In a <strong>[[reciprocating engine]]</strong>, pistons move back and forth. A connecting rod links each piston to the crankshaft. The crankshaft turns the propeller. On this Skyhawk, four cylinders share the work. Follow one piston through four strokes. Each stroke turns the crankshaft half a turn, so the full cycle takes two revolutions.</p>
-      <ol><li><strong>Intake.</strong> The intake valve opens. The piston moves away from the cylinder head and draws in air and fuel.</li>
+      <ol><li><strong>Intake.</strong> The intake valve opens. The piston moves away from the cylinder head and draws in air and fuel. You’ll hear that fresh mixture called the <strong>charge</strong>.</li>
       <li><strong>Compression.</strong> The piston moves back toward the head, squeezing the mixture with both valves closed. The spark plugs fire near the end of this stroke.</li>
       <li><strong>Power.</strong> The burning gases expand and push the piston away from the head. This is the stroke that drives the crankshaft.</li>
       <li><strong>Exhaust.</strong> The exhaust valve opens. The returning piston pushes the spent gases out. <span class="src">PHAK 7</span></li></ol>
       <h3>Why two spark plugs?</h3>
-      <p>Each cylinder has two plugs. Separate [[magnetos]] fire them. Two sparks help the mixture burn evenly, and one ignition system can keep the engine running if the other fails. During run-up, the magneto check tests each system separately. <span class="src">PHAK 7</span></p>
+      <p>Each cylinder has two spark plugs. The engine turns two small generators called [[magnetos]]. Each magneto fires one plug in every cylinder without drawing power from the battery. Two sparks help the mixture burn evenly, and one ignition system can keep the engine running if the other fails. During run-up, the magneto check tests each system separately. <span class="src">PHAK 7</span></p>
       <h3>Two ways a burn can go wrong</h3>
       <p>In a <strong>normal burn</strong>, a flame spreads from each spark plug. Pressure builds smoothly. In <strong>detonation</strong>, part of the unburned mixture ignites abruptly after the spark. In <strong>preignition</strong>, a hot spot ignites the mixture before the spark. Both can damage the engine. <span class="src">PHAK 7</span></p>`,
       viz: [{ type: "engine4" }, { type: "combustion" }],
@@ -97,7 +98,7 @@ export default {
       <h4>The standard you are held to</h4>
       <p>The practical test is graded against the <strong>[[Airman Certification Standards]]</strong> (ACS), currently FAA-S-ACS-6C for private pilot airplane. Every task lists what you must <strong>know</strong> (knowledge), how you <strong>manage the risk</strong> (risk management), and what you must <strong>do</strong> (skills). This course tags each section with the matching ACS elements.</p>`,
       viz: { type: "pilotpath", after: "p:nth-of-type(2)" },
-      body2: `<p><strong>Can a friend come on your first solo?</strong> No. As a student pilot acting as pilot in command, you can’t carry a passenger. A solo endorsement doesn’t change that. <span class="src">14 CFR 61.89(a)(1)</span></p>`,
+      body2: `<p><strong>Can a friend come on your first solo?</strong> No. Solo means you’re the only person aboard. You’re the [[pilot in command|PIC]] (PIC), the person responsible for the flight. A student pilot acting as PIC can’t carry a passenger, even with a solo endorsement. <span class="src">14 CFR 61.89(a)(1)</span></p>`,
       kdr: { k: "Your instructor gives the pre-solo knowledge test and reviews every missed question with you before solo.", d: "Which test can come before or after your first solo, the instructor’s pre-solo test or the FAA private pilot knowledge test?", r: "A current solo endorsement has limits. Check the date, the airplane’s make and model and your instructor’s restrictions.", codes: "PA.I.A.K1, PA.I.A.R1" } },
     { id: "scn", label: "Flight decisions", title: "Would you take this airplane?",
       body: `<p>Before you get in, decide whether a missing document or a broken light changes the flight.</p>`,
@@ -125,7 +126,7 @@ export const reasoning = {
     source: "PHAK 3 · POH 7",
   },
   "axes": {
-    question: "In cruise, a Skyhawk pilot turns the yoke right. Why does the right wing begin to drop?",
+    question: "You’re flying straight with the wings level. Turn the yoke right. Why does the right wing start down?",
     why: "The panels near the wingtips are ailerons. In ordinary flight the right one moves up, reducing lift on that side. The left one moves down, adding lift. The difference starts a roll around a line through the nose and tail.",
     change: "What if the nose swings right while the wings stay level?",
     answer: "That movement is yaw, about the vertical axis. Watch the nose against the horizon to see yaw and compare the two wingtips with the horizon to see roll.",
@@ -133,8 +134,8 @@ export const reasoning = {
     source: "PHAK 3, 6",
   },
   "aero": {
-    question: "You add power in straight, level cruise and hold altitude. Why doesn’t the airplane instantly reach its new speed?",
-    why: "A net forward force starts an acceleration. Speed builds over time. In level cruise the faster airplane usually meets more drag, so the gap between thrust and drag shrinks until the speed settles.",
+    question: "You’re flying straight at a steady speed. You add power and hold the same altitude. Why does it take time to speed up?",
+    why: "At first the propeller pulls forward harder than the air pushes back. The airplane speeds up. As airspeed builds, the opposing force grows. Your speed levels off when the two forces balance again.",
     change: "If thrust and drag match again, how fast is the airplane moving?",
     answer: "That match tells you the speed is steady in straight, level flight. It cannot tell you which speed. Start with the airspeed indicator to find that out.",
     find: "thrust drag balance,forces equal,acceleration,steady level flight",
@@ -161,16 +162,16 @@ export const reasoning = {
     },
   },
   "engine": {
-    question: "Why does a four-stroke engine turn twice for just one power stroke in a cylinder?",
-    why: "The piston draws in a charge as it moves away from the head. It returns to compress it. Expanding gas drives it away again, then it returns to clear the exhaust. Each trip uses half a revolution. The other cylinders take their turns making power.",
+    question: "The piston slides back and forth inside a cylinder. Each trip from one end of its travel to the other is one stroke. How many turns does the crankshaft make in four strokes?",
+    why: "Each trip turns the crankshaft half a revolution. The piston draws in fuel and air, squeezes the mixture, gets pushed back by the burning gases and clears the exhaust. Four strokes make two turns. Only one is a power stroke in this cylinder.",
     change: "A four-cylinder, four-stroke engine turns 2,400 times a minute. How many power strokes per minute should each cylinder make?",
     answer: "Each cylinder makes 1,200 power strokes per minute. The four cylinders together deliver 4,800 per minute. That works out to two power strokes per revolution, which helps the propeller turn smoothly.",
     find: "four stroke cycle,how pistons work,crankshaft revolutions,intake compression power exhaust",
     source: "PHAK 7",
   },
   "engine/2": {
-    question: "In a normal engine the spark comes just before the piston reaches the end of its compression stroke. Why start the burn early?",
-    why: "A normal flame takes time to spread from the plugs. Starting the burn shortly before the piston reaches the cylinder head lets pressure peak as the piston begins moving away on the power stroke.",
+    question: "The spark plugs fire while the piston is still squeezing the fuel and air. Why start the burn before the piston reaches the top?",
+    why: "The flame needs time to spread. The spark comes just before the top of the compression stroke. Pressure peaks just after the piston turns back, when the expanding gases can drive it along on the power stroke.",
     change: "What if a glowing deposit lights the mixture well before the scheduled spark?",
     answer: "That is preignition. Pressure and temperature can rise while the piston is still coming up, working against it and risking serious damage. Detonation involves the sudden combustion of remaining mixture after ignition begins.",
     find: "spark timing,why before top dead center,preignition vs detonation,flame front",
@@ -185,7 +186,7 @@ export const reasoning = {
     source: "PHAK 3 · AFH 2",
   },
   "build": {
-    question: "Why can a dent in the outer skin matter when the frame looks straight?",
+    question: "Run your eye along the metal skin of the fuselage. If the frame underneath looks straight, why might a dent in that skin still matter?",
     why: "On a semimonocoque airplane the skin, frames and lengthwise stiffeners share loads. A dent can change how a thin sheet resists buckling or transfers force to its neighbors. Assess it using the applicable maintenance data.",
     change: "On a fabric-covered truss airplane, would a tear have the same structural meaning?",
     answer: "The truss carries most of the body’s structural loads, so the load path differs. The covering still matters for shape, airflow and protection. A tear needs evaluation too.",
@@ -195,16 +196,17 @@ export const reasoning = {
   "insts": {
     initial: {sit:"nose"},
     question: "The nose rises. How can you tell whether the airplane is actually climbing?",
-    why: "Pitch tells you where the nose points. Inertia keeps the flight path from changing instantly. Compare the attitude indication with the altimeter trend and vertical speed as they settle. Watch airspeed to see what energy the change costs.",
+    why: "The attitude indicator shows pitch and bank. To see whether you’re climbing, watch the altimeter. Are the numbers going up? Check the vertical speed indicator (VSI) for the rate in feet per minute. Give it a moment to catch up after a pitch change.",
     change: "In slow flight the attitude indicator shows 5° nose up, airspeed is 60 knots and vertical speed is 400 ft per minute down. Can those readings all be right?",
-    answer: "Yes. The airplane can be moving down through the air while the nose points up. The wing can be close to its critical angle of attack in that descent. Cross-check the outside picture and instruments and recognize the risk of a stall.",
+    answer: "Yes. You can be losing height with the nose above the horizon. Here the altimeter is unwinding and the VSI shows a descent. To judge how close the wing is to a stall, remember that the airflow can meet the wing at a steep angle even with just 5° of nose-up pitch.",
     find: "pitch vs flight path,control performance instruments,nose up descending,vertical speed lag",
     source: "PHAK 3, 8 · AFH 5",
   },
   "build/2": {
+    lessonStart: true,
     initial: {type:"semi",sel:"spar"},
     question: "Why does a wing need both spars and ribs?",
-    why: "Lift tries to bend the wing upward. A spar acts like a beam from the root toward the tip. Ribs keep the curved airfoil shape across the chord and pass loads into the spars.",
+    why: "Lift bends the wing upward. The long beams running toward the tip are spars. They carry much of that bending load. Ribs run from front to back, give the wing its curved shape and pass loads to the spars.",
     change: "A different airplane has no external lift struts. Where does the bending load go?",
     answer: "A cantilever wing uses its internal structure and root attachments to transfer the loads into the fuselage. Removing the outside brace changes how the wing carries the load.",
     find: "wing spar,wing ribs,wing stringers,metal wing,wing skeleton,chord,wing structure,cantilever",
@@ -406,7 +408,7 @@ export const reasoning = {
     source: "AFH 2 · PHAK 7",
   },
   "wind": {
-    question: "A 172S taxis north, then turns east. The wind stays out of the northwest. Why must the yoke move from left to right?",
+    question: "Point the nose north. The wind is coming from the northwest. Taxi around a right turn until you face east. Which side of the airplane feels the wind now?",
     why: "Facing north, the wind comes from your left front. Turn the yoke left and keep the elevator neutral. Facing east, it comes from your left rear. Turn right and push forward to lower the left aileron and elevator. Air from behind is less able to get under the lowered surface.",
     change: "The wind is now from the right rear. Where should the yoke go in this 172?",
     answer: "Forward and left. Check that the right aileron and elevator are down. Reassess the wind relative to the airplane as the nose turns.",
@@ -414,7 +416,7 @@ export const reasoning = {
     source: "AFH 2",
   },
   "runup": {
-    question: "A 172S handbook allows a magneto drop of 150 RPM per side and a 50 RPM difference. Why do drops of 70 and 130 RPM fail the check?",
+    question: "You check one magneto at a time. Engine speed drops 70 RPM on one and 130 on the other. Each drop is under the 150 RPM limit. What else do you need to check?",
     why: "Each drop is under 150 RPM, but 130 − 70 = 60 RPM. That’s 10 RPM over the allowed difference. Investigate a rough or abnormal check before departure.",
     change: "The engine runs smoothly with magneto drops of 90 and 130 RPM. Do they meet the 150 RPM limit per side and 50 RPM limit on the difference?",
     answer: "Both drops are within 150 RPM. Their difference is 40 RPM, within 50. The numbers pass these two tests. Follow the rest of the checklist for this airplane.",
@@ -422,8 +424,8 @@ export const reasoning = {
     source: "POH 4 · AFH 2",
   },
   "runup/2": {
-    question: "After the before-takeoff checklist, a CIGARS cross-check reveals the trim is set for landing. What should you recheck before departure?",
-    why: "Stop the sequence. Correct the trim using the airplane’s checklist and recheck the affected items. A memory aid can flag a missed step but cannot supply the required setting.",
+    question: "You’ve finished the before-takeoff checklist. On one last look, you spot the trim set for landing. What do you do?",
+    why: "Pause. Check the flaps and trim against the airplane’s checklist and correct any missed setting. A memory aid can prompt the check. The checklist gives you the settings.",
     change: "Everything checks out and tower says “line up and wait.” Ready to take off?",
     answer: "Enter the assigned runway and line up after checking for conflicts. Hold there. Starting the takeoff roll requires a separate takeoff clearance from tower.",
     find: "CIGARS check,lights camera action,line up and wait,takeoff clearance",

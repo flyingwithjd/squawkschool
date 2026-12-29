@@ -34,7 +34,7 @@ export const reasoning = {
   },
   "how": {
     question: "Your limit is 12 kt across Runway 18, heading 180°. Gusts peak at 16 kt. How does the crosswind change as the wind shifts from 240° to 210°? Use magnetic directions.",
-    why: "The angle changes. At 60° off Runway 18 the gust puts about 13.9 kt across it. At 30° the sideways component falls to 8 kt. The exercise limit is 12 kt.",
+    why: "Imagine looking down Runway 18. The wind swings closer to the nose. At 60° off the runway, about 13.9 kt of the 16 kt gust blows across it. At 30°, only half the gust blows across it, or 8 kt. Now Airport B fits your 12 kt limit.",
     change: "You have 66 minutes of fuel at a steady burn. Airport B takes 16 minutes and home takes 24, including landing. Which would leave at least 45 minutes of fuel?",
     answer: "Home takes 24 minutes, leaving 42. B takes 16, leaving 50. If B’s crosswind also exceeds your limit, look for another suitable option and seek help early. A fuel target never makes an unsafe landing safe.",
     find: "crosswind component,gusts,wind angle,personal minimums,runway choice,diversion,recalculate fuel",

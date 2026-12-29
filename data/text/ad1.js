@@ -60,9 +60,9 @@ export const reasoning = {
     source: "PHAK 2",
   },
   "att": {
-    question: "Two pilots would exceed a crosswind limit. One says, “I’ll impress my friends.” The other says, “I’ll never lose control.” Why do they need different reminders?",
-    why: "“I have nothing to prove” counters the macho attitude. “It could happen to me” counters invulnerability. Both pilots can wait for less wind.",
-    change: "A third pilot says the club has no business setting a limit. What’s the trap now?",
+    question: "Two pilots want to land above their crosswind limit. One says, “I’ll impress my friends.” The other says, “I’ll never lose control.” Which pilot needs to hear “It could happen to me”?",
+    why: "The second pilot is counting on being immune to the risk. “It could happen to me” counters invulnerability. The first wants to show off. “I have nothing to prove” can break that train of thought. Both can wait for less wind.",
+    change: "A third pilot says the club has no business setting a wind limit. What’s the trap now?",
     answer: "Anti-authority. The pilot objects to being told what to do. Follow the restriction and discuss any concerns with the club before the flight.",
     find: "hazardous attitudes, antidotes, anti authority, macho, invulnerability, resignation, impulsivity",
     source: "PHAK 2 Fig 2-4",

@@ -32,7 +32,7 @@ export default {
 
 export const reasoning = {
   "eng": {
-    question: "Why commit to a forced landing if the engine fire seems to be out?",
+    question: "You’ve followed the engine fire checklist and the flames seem to be out. What could happen if you let fuel flow into the engine again?",
     why: "The fire may have stopped because you cut off the fuel supply. A restart could feed the same leak or hot area again. Continue flying toward the landing area.",
     change: "A fire starts while you’re cranking a Nav III 172S on the ground. The engine catches. Which part of the fire checklist applies?",
     answer: "Use the fire during start checklist. In the Nav III example, the engine-starts branch calls for 1,800 RPM for a few minutes, then shutdown and inspection for damage. Don’t resume the normal start flow.",
@@ -40,7 +40,7 @@ export const reasoning = {
     source: "172SPHBUS-04 §3",
   },
   "elec": {
-    question: "In a Nav III 172S with G1000 displays and GFC 700, how could wiring still be powered with both halves of the master off?",
+    question: "A round-gauge Skyhawk and a G1000 Skyhawk both have a split master switch. Why can part of the G1000 airplane’s wiring still have power with both halves off?",
     why: "In the example G1000 installation the standby battery can feed essential equipment independently. The electrical fire checklist isolates that supply first. The magnetos make their own ignition power.",
     change: "After confirming the fire is out, you can reach the nearest suitable field without electrical power. Should you restore the radios to make a routine call?",
     answer: "Leave power off in this example. The checklist has a separate restoration branch only if electricity is necessary to reach a suitable landing area. Reconnecting a faulty circuit could bring the fire back.",

@@ -36,7 +36,7 @@ export default {
 
 export const reasoning = {
   "shear": {
-    question: "Tower reports a light headwind at the threshold and a microburst on two-mile final. How can both reports be true?",
+    question: "Tower reports a light headwind at the start of the runway. Two miles out on final another pilot reports a microburst, a powerful rush of air down and out. Can both reports be right?",
     why: "A narrow column of sinking air spreads out near the ground. It can produce a sharp change along final while the wind sensor farther down the runway sees only a light breeze. Stay clear and advise ATC.",
     change: "The pilot ahead reports a sudden 15 kt gain in airspeed near a microburst. Why might the next change be a loss?",
     answer: "An airplane can first meet the near edge as a headwind. Farther across the outflow, the same spreading air moves away from it. The gain can vanish as fast as it arrived.",
@@ -45,7 +45,7 @@ export const reasoning = {
   },
   "mech": {
     initial: 1,
-    question: "Your headwind increases from 8 kt gusting to 18 to 16 kt gusting to 26. If you add half the gust spread to your approach speed, does that addition double?",
+    question: "First you hear “8 knots gusting to 18.” Now it’s “16 gusting to 26.” The steady wind doubled. Did the difference between the steady wind and the peak gust double too?",
     why: "Both winds have a 10 kt spread. If the airplane’s guidance supports the technique, the addition remains 5 kt. The stronger steady headwind changes your groundspeed.",
     change: "With a 16 kt headwind gusting to 30 kt, how much would the half-gust technique add to approach speed?",
     answer: "The spread becomes 14 kt. Half of that is 7 kt. Recheck the airplane’s guidance, your limits and the available landing distance before deciding to continue.",

@@ -1,7 +1,7 @@
 import { revealInPlace } from "./reveal-in-place.js?v=0df2eb1fd4";
 import { h, s, shuffle } from "../core/util.js?v=0df2eb1fd4";
 import { caller, circuit, fieldBase } from "./traffic-map.js?v=0df2eb1fd4";
-import { traffic, reports, positions } from "./call-map.js?v=0df2eb1fd4";
+import { traffic, reports, positions, fieldScale } from "./call-map.js?v=0df2eb1fd4";
 import { lessonVoice } from "./lesson-voice.js?v=0df2eb1fd4";
 
 const gold = "#ffbf5f", ink = "#ebf3fd", muted = "#a7bbd2";
@@ -17,7 +17,8 @@ function draw(map,t,hidden,options,choose) {
     node.textContent=msg;
     return node;
   };
-  fieldBase(map);
+  const field=t.vertical ? `translate(180 134) rotate(90) scale(${fieldScale}) translate(-180 -134)` : "";
+  fieldBase(map,22,field);
   if (hidden) {
     map.setAttribute("aria-label","North-up diagram. Runway 9 lands east and Runway 27 lands west. Choose one of the three marked locations.");
     // The keyboard and screen reader equivalents are the labeled buttons.
@@ -32,7 +33,7 @@ function draw(map,t,hidden,options,choose) {
   }
 
   const {x,y,X,Y,track}=t;
-  const transform=`translate(180 134) scale(${x} ${y}) translate(-180 -134)`;
+  const transform=`${field} translate(180 134) scale(${x} ${y}) translate(-180 -134)`;
   path(circuit,"#7092b7",1.7,{transform,"stroke-dasharray":"5 4"});
   const segments = {crosswind:"M294 134 Q318 134 318 110 V70",downwind:"M277 46 H86",
     base:"M66 46 Q42 46 42 70 V110",final:"M42 110 Q42 134 66 134 H94"};
@@ -40,9 +41,17 @@ function draw(map,t,hidden,options,choose) {
   for (const d of ["M282 130l6 4-6 4","M314 79l4-7 4 7","M238 42l-7 4 7 4","M38 100l4 7 4-7","M78 130l6 4-6 4"])
     path(d,"#bfdaef",1.9,{transform});
   caller(map,X,Y,track);
-  const captionY=y===1?208:37;
-  label(180,captionY, `${title(t.leg)} · ${title(t.along)}bound`,gold,15);
-  label(180,captionY+21, `${title(t.where)} of the field`,muted,14);
+  if(t.vertical) {
+    const cx = y===1 ? 72 : 288;
+    label(cx,101,title(t.leg),gold,15);
+    label(cx,122,title(t.along)+"bound",gold,15);
+    label(cx,154,title(t.where),muted);
+    label(cx,174,"of the field",muted);
+  } else {
+    const captionY=y===1?208:37;
+    label(180,captionY, `${title(t.leg)} · ${title(t.along)}bound`,gold,15);
+    label(180,captionY+21, `${title(t.where)} of the field`,muted,14);
+  }
   map.setAttribute("aria-label", `North up. ${t.hand} traffic, Runway ${t.rwy}. ${title(t.leg)}, flying ${t.along} on the ${t.where} side.`);
 }
 
@@ -123,10 +132,11 @@ export function mount(host,{find=false,draft={},teaching=false,initial}={}) {
     });
   } else {
     for(const [key,caption,items] of [
-      ["rwy","Runway",[9,27]],["hand","Traffic",["left","right"]],
+      ["rwy","Runway",[9,27,18,36]],["hand","Traffic",["left","right"]],
       ["leg","Leg",["crosswind","downwind","base","final"]]
     ]) {
       const group=h("div",{class:"call-switch",role:"group","aria-label":caption});
+      if(key==="rwy")group.classList.add("call-runways");
       for(const value of items) {
         const btn=h("button",{type:"button","aria-pressed":String(t[key]===value)},title(String(value)));
         btn.addEventListener("click",()=>{

@@ -35,7 +35,7 @@ export default {
 
 export const reasoning = {
   "elig": {
-    question: "Your student pilot certificate has no expiration date. What could still time out before tomorrow’s solo?",
+    question: "Your student pilot certificate has no expiration date. Your instructor’s written permission to fly solo, called an endorsement, does. What else should you check before tomorrow’s flight?",
     why: "Look up your training and endorsement dates. A solo endorsement dated 94 days ago is outside the 90-day window even if the airplane matches. Check your medical separately. Its duration runs in calendar months.",
     change: "You passed your third-class medical exam at 39 and turned 40 yesterday. Does your birthday change how long that medical covers student flying?",
     answer: "The birthday doesn’t shorten that medical. Age at the examination controls its normal duration. For this student solo, the under-40 period runs through the end of the 60th calendar month after the exam month.",
@@ -60,7 +60,7 @@ export const reasoning = {
     source: "14 CFR 61.1, 61.93",
   },
   "lim": {
-    question: "You have 4 miles of visibility and 3 miles would meet the daytime student rule. Why might you still have to wait?",
+    question: "You’re planning a daytime solo. Four miles of visibility would meet the rule for this airspace. Your instructor wrote a five-mile minimum in your logbook. Can you go?",
     why: "Check all applicable limits. A 5-mile instructor minimum is enough to stop the flight. Even meeting the numbers leaves cloud clearance, visual reference and changing weather to consider.",
     change: "Your instructor allows 3 miles and you have 4. You have the needed night training and endorsements. Can you depart at night?",
     answer: "No. The student night minimum is 5 statute miles. Instructor limits can narrow the conditions you may use, and the federal minimum still applies.",

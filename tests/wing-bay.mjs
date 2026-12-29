@@ -17,7 +17,11 @@ await diagramTest(async({open,p,press,width})=>{
     assert.equal(await chip(key).getAttribute("aria-pressed"),"true");
     assert.equal(await stage.locator(".fus-lab").count(),4);
   };
-  await chip("truss").waitFor();
+  // The question asks about spars before the learner touches a control.
+  await check("spar");
+  await press(chip("all"));
+  assert.equal(await stage.getAttribute("data-detail"),"airplane");
+  await press(chip("truss"));
   await press(chip("semi"));
   await turn.fill("39");
   await press(chip("spar"));

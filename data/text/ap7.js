@@ -15,7 +15,7 @@ export default {
       body: `<p>Which runway fits the wind, your airplane and the traffic? Runway 27 points west, about 270° magnetic. Wind from 300° magnetic reaches you from 30° to the right of the nose, giving you a headwind and a crosswind. On eastbound Runway 9, that wind comes from behind on your left. If the wind reverses to 120°, Runway 9 gets the headwind.</p>
 <p>Check the windsock, listen and look for aircraft already flying the pattern. Normally use the runway they’re using if it’s safe for you. With no traffic, favor an open runway most nearly aligned into the wind. Check usable distance, surface, obstacles, local procedures and your limits.</p>
 <p>If you check the field from above the pattern, fly well clear before descending to pattern altitude. If the runway in use is too short or the wind is beyond your limits, stay clear of that traffic. Coordinate any change of runway. Wait or divert if the two operations would conflict. <span class="src">AC 90-66C 9.11, 11.2, 11.5</span></p>`,
-      viz: { type: "segcircle", opts: { wind: 300 } },
+      viz: { type: "segcircle", opts: { wind: 300, predict: true } },
       kdr: { k: "With no traffic or local preference, favor the suitable runway pointing most directly into the wind.", d: "Set the wind to 060° magnetic. Which end of 9/27 gets a headwind, and from which side?", r: "After a wind shift, pilots may still be using the other end. Coordinate any change and stay clear of conflicts.", codes: ["PA.III.B.K1", "PA.III.B.S1", "PA.III.B.R2"] } },
     { id: "entry", label: "Pattern entry · AC 90-66C 11.3", title: "Joining downwind on the 45°",
       body: `<p>Check the published pattern altitude and turn direction. Reach that altitude well clear of traffic. Look both ways, then join downwind in level flight at a 45° angle opposite the runway midpoint. On downwind you fly parallel to the runway, opposite the direction of landing.</p>
@@ -37,7 +37,7 @@ export default {
 
 export const reasoning = {
   "ctaf": {
-    question: "How could you hear every radio call and still miss an airplane?",
+    question: "The common traffic advisory frequency (CTAF) is where pilots share their positions and plans at this airport. Could you hear every call and still miss an airplane?",
     why: "CTAF gives you clues about pilots who transmit on that frequency. A pilot can be on a different channel or flying without a radio. Build a picture from the calls and verify it outside.",
     change: "You hear “final Two Seven” but miss both airport names. Your field also has a 27. What would you do?",
     answer: "Check final, listen and ask for clarification. A nearby airport may share both the frequency and the runway number. Keep clear until you can resolve the conflict.",
@@ -61,7 +61,7 @@ export const reasoning = {
     source: "AFH 8",
   },
   "twr": {
-    question: "You’re parked beside an empty taxiway in the movement area. How does your taxi call change when the tower is open versus closed?",
+    question: "You’re about to leave the ramp for a taxiway that Ground controls when the tower is open. Who do you call for permission? What changes when the tower closes?",
     why: "When the tower is open, call the assigned controller, usually Ground, and wait for authorization before entering the taxiway. With the tower closed and no flight service station operating, announce your plans to traffic on the published advisory frequency and check for conflicts.",
     change: "Nobody answers Ground. Can you change to CTAF and taxi onto a movement area?",
     answer: "Silence doesn’t confirm the tower has closed. Hold position, check the frequency, radio setup and operating hours, and resolve the uncertainty before moving.",

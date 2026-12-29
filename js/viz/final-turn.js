@@ -1,7 +1,7 @@
 // Base to final (AFH 5, 7, 9 and PHAK 5). Same coordinated level
 // turn each time. The air mass drifts east (+) or west (−) at a steady
 // speed. Finish when the *ground track* points north, not the nose.
-import {frame,row,chips,slider} from "./base.js?v=0df2eb1fd4";
+import {frame,row,chips,slider,loop,showPlayback} from "./base.js?v=0df2eb1fd4";
 import {s,h} from "../core/util.js?v=0df2eb1fd4";
 import {line,path,label,dot,poly,many,arrow,box,group,deg,ink,dim,blue,gold,green} from "./plot.js?v=0df2eb1fd4";
 import {overhead,edge,steel,shadow} from "./drafting.js?v=0df2eb1fd4";
@@ -46,7 +46,7 @@ function strip(){
     arrow(14,y,52,y,ink,1.6,5)+label(14,y-12,"Base",ink,"start",15);
 }
 const point=({east,north})=>[x+k*east,y-k*north];
-const track=turn=>poly(Array.from({length:41},(_,i)=>point(turn.at(turn.duration*i/40))));
+const track=(turn,t=turn.duration)=>poly(Array.from({length:41},(_,i)=>point(turn.at(t*i/40))));
 const calm=finalTurn(0,0), reference=track(calm);
 const when=shift=>shift<0?"Earlier":shift>0?"Later":"Usual";
 
@@ -55,17 +55,70 @@ export function mount(host,{initial,teaching=false}={}){
   f.stage.style.aspectRatio="340 / 247";
   const svg=s("svg",{viewBox:"0 0 340 247",class:"full",role:"img"},f.stage);
   svg.innerHTML=strip();
-  const curve=s("g",{},svg);
+  const overlay=s("g",{},svg);
+  const curve=s("g",{},overlay);
   const wind=chips(row(f.ctrl,"Wind on base"),[[-15,"Headwind"],[0,"Calm"],[15,"Tailwind"]],
     [-15,0,15].includes(initial?.wind)?initial.wind:15,draw,{label:"Wind on base"});
-  const start=slider(f.ctrl,{label:"Turn point",min:-500,max:500,step:10,value:initial?.shift??0,fmt:when,oninput:draw});
+  const controls=row(f.ctrl);
+  controls.classList.add("turn-options");
+  const start=slider(controls,{label:"Turn point",min:-500,max:500,step:10,value:initial?.shift??0,fmt:when,oninput:draw});
   const status=h("div",{role:"status",class:"sr-only","aria-atomic":"true"});
   f.ctrl.append(status);
-  const model="GS is groundspeed on base. HDG is the heading on rollout. This level turn omits roll time. The airplane and runway are enlarged.";
+  // A student can always see the complete prediction. Only move the
+  // airplane when asked, using the same wind triangle as the result.
+  const media=matchMedia("(prefers-reduced-motion: reduce)");
+  const fly=h("button",{class:"chip turn-play",type:"button"});
+  controls.append(fly);
+  const plane=s("g",{class:"turn-plane"},overlay);
+  plane.innerHTML=dot(0,0,18,"#0a1a2ae6")+overhead(0,0,55);
+  let turn, elapsed, playing, trace, readout, rollout;
+  function place(){
+    const pos=turn.at(elapsed), [cx,cy]=point(pos);
+    plane.setAttribute("transform",`translate(${cx} ${cy}) rotate(${pos.heading})`);
+    readout.textContent="HDG "+deg(Math.round(pos.heading));
+    trace.setAttribute("d",track(turn,elapsed));
+    rollout.setAttribute("visibility",elapsed===turn.duration?"visible":"hidden");
+  }
+  function updateButton(){
+    fly.textContent=media.matches?"Step":playing?"Pause":elapsed===turn.duration?"Fly 5×":"Resume";
+    fly.setAttribute("aria-label",media.matches?"Step through turn":playing?"Pause turn":elapsed===turn.duration?"Fly turn at 5× speed":"Resume turn");
+  }
+  const clock=loop(f,(_,dt)=>{
+    elapsed=Math.min(turn.duration,elapsed+dt*5/1000);
+    place();
+    if(elapsed===turn.duration){
+      playing=false;
+      status.textContent="Rollout. "+svg.getAttribute("aria-label");
+      updateButton();
+      return false;
+    }
+  });
+  fly.onclick=()=>{
+    if(!playing)showPlayback(f.stage);
+    if(media.matches){
+      const next=elapsed===turn.duration?0:Math.round(elapsed/turn.duration*4)+1;
+      elapsed=turn.duration*next/4;
+      place();
+      status.textContent=(next===4?"Rollout. ":next===0?"Turn point. ":next*25+"% through turn. ")+readout.textContent;
+      return;
+    }
+    if(elapsed===turn.duration){elapsed=0;place();}
+    playing=!playing;
+    if(playing)clock.start();
+    else{clock.stop();status.textContent="Paused. "+readout.textContent;}
+    updateButton();
+  };
+  media.addEventListener("change",draw);
+  f.on(()=>media.removeEventListener("change",draw));
+  const model="GS is groundspeed on base. HDG shows where the nose points. This level turn omits roll time. The airplane and runway are enlarged.";
   if(teaching)f.ctrl.append(h("div",{class:"assumptions"},model));
   function draw(){
     const kt=wind.value, shift=start.value;
-    const turn=finalTurn(kt,shift);
+    clock.stop();
+    playing=false;
+    turn=finalTurn(kt,shift);
+    elapsed=turn.duration;
+    updateButton();
     const [end,high]=point(turn.end);
     const launch=point(turn.at(0))[0];
     const distance=Math.round(Math.abs(turn.end.east)/10)*10;
@@ -85,16 +138,20 @@ export function mount(host,{initial,teaching=false}={}){
     curve.innerHTML=box(6,8,127,107,"#091524ef",edge,6)+flow+
       label(kt?63:16,32,breeze,blue,"start",16)+
       label(17,54,"Base GS",dim,"start",14)+label(17,78,gs,ink,"start",18)+
-      label(17,102,"HDG "+heading,ink,"start",15)+
+      '<g class="turn-heading">'+label(17,102,"",ink,"start",15)+'</g>'+
       line(16,135,42,135,blue,1.7,"5 3")+label(51,140,"Calm path",blue,"start",14)+
       // The dotted path is the original ground track. The gold path always
       // starts at the chosen marker, even if it leaves the reference early.
       `<path d="${reference}" fill="none" stroke="${blue}" stroke-width="2" stroke-dasharray="5 4"/>`+
-      line(53,y,launch,y,gold,2)+path(track(turn),gold,2.65)+
-      arrow(end,high,end,60,distance?gold:green,2.2,6)+
+      line(53,y,launch,y,gold,2)+path(track(turn),gold+"50",2.65)+
+      '<path class="turn-trace" fill="none" stroke="'+gold+'" stroke-width="2.65" stroke-linecap="round"/>'+
+      '<g class="turn-out">'+arrow(end,high,end,60,distance?gold:green,2.2,6)+'</g>'+
       dot(launch,y,5.2,shadow,gold,2.3)+line(launch,y+6,launch,y+13,gold,1.5)+
-      label(launch,238,"Turn point",gold,"middle",15)+
-      dot(end,high,18,"#0a1a2ae6")+overhead(end,high,55,turn.end.heading);
+      label(launch,240,"Turn point",gold,"middle",15);
+    trace=curve.querySelector(".turn-trace");
+    readout=curve.querySelector(".turn-heading text");
+    rollout=curve.querySelector(".turn-out");
+    place();
     f.caption("Track at rollout",teaching?"Compare with the centerline":result);
     const why=distance?(side==="right"?
       "The airplane rolls out past the line. Move the turn point left to begin sooner on base.":

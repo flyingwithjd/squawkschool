@@ -214,9 +214,9 @@ export const SETS = {
       "You review fuel remaining and choose an appropriate power setting to protect endurance. Which step is that?"]
   ] },
   tvmdc: { name: "TVMDC", what: "Apply wind first. Then take true heading to the compass.", src: "PHAK Ch 16 · training aid", items: [
-    ["T", "True course",
-      "Measured on the chart. Add or subtract the wind correction angle to get a true heading.",
-      "You have drawn a line between two checkpoints and measured its angle from true north. What is it before wind correction?"],
+    ["T", "True heading",
+      "Measure true course on the chart, then correct for wind. The direction the nose needs to point, measured from true north, is true heading.",
+      "You’ve just corrected your charted course for wind. Which heading do you have before applying variation?"],
     ["V", "Variation",
       "To go from true to magnetic, subtract east variation or add west. Reverse that rule if starting from magnetic.",
       "Which difference comes from true north and magnetic north being in different directions?"],

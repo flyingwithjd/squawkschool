@@ -1,7 +1,7 @@
 // Four separate causes, four controlled comparisons (PHAK 5). Positions
 // and angles are exaggerated. No summing forces or prescribing a rudder input.
 import {s} from "../core/util.js?v=0df2eb1fd4";
-import {frame,chips,slider,tween} from "./base.js?v=0df2eb1fd4";
+import {frame,chips,slider,tween,traceControl} from "./base.js?v=0df2eb1fd4";
 import {gold,ink,dim,blue,bg,red,box,dot,path,poly,group,line,label,arrow,many,tick,rad} from "./plot.js?v=0df2eb1fd4";
 import {tailView,overhead,edge,steel,metal,ridges,aircraft,hangar,pine,halo} from "./drafting.js?v=0df2eb1fd4";
 
@@ -23,6 +23,26 @@ function torque(power){
 function torqueNote(){
   return ["Torque acts about the nose-to-tail axis","The engine twists the propeller clockwise. The opposite torque tends to lower the left wing. On the ground, the left tire can carry extra load and add drag on that side."];
 }
+// A clockwise helix as seen from the cockpit. In the overhead view
+// the near portions cross to the right. Dim the far portions beneath
+// the airplane, then follow the airflow into the left side of the fin.
+const wash=[
+  "M0 -68Q22 -60 22 -52",
+  "C22 -42 -21 -32 -21 -20",
+  "C-21 -9 20 1 20 12",
+  "C20 24 -18 32 -18 44",
+  "Q-18 51 -4 59"
+];
+function slipstream(airframe,ratio,length){
+  const width=1.4+1.6*ratio;
+  const below="M22 -52"+wash[1]+"M20 12"+wash[3];
+  const above=wash[0]+"M-21 -20"+wash[2]+"M-18 44"+wash[4];
+  return path(below,"#c8974e",width)+airframe+
+    path(above,bg,width+2.4)+path(above,gold,width)+
+    arrow(-13,53,-4,59,gold,1.7,5)+
+    arrow(1,60,29+length,60,gold,2.4,7)+tick(0,59,4,gold)+
+    `<g class="wash-flow"><path pathLength="100" d="${wash.join("")}"/><path pathLength="100" d="M1 60H${28+length}"/></g>`;
+}
 function topView(slip,power,angle){
   const ratio=slip?power/100:angle/15;
   const yaw=-13*ratio;
@@ -33,9 +53,7 @@ function topView(slip,power,angle){
   // defined from the cockpit, so the right blade is the descending one.
   let airplane=overhead(0,0,232)+line(-22,-66,22,-66,ink,2.3);
   if(slip) {
-    airplane+=path("M0 -69C68 -35 -61 -29 0 4S-58 28 -5 59",gold,1+ratio*2)+
-      arrow(-20,48,-4,59,gold,1.7,5)+
-      arrow(1,60,29+length,60,gold,2.4,7)+tick(0,59,4,gold);
+    airplane=slipstream(airplane,ratio,length);
   }else{
     airplane+=arrow(-15,-69,-15,-97+length*.5,blue,2.4,6)+
       arrow(15,-69,15,-97-length*.5,gold,2.4,6)+
@@ -102,6 +120,8 @@ export function mount(host,{initial,goAround=false}={}){
   const F=frame(host,{cls:"prop-effects principle capin",heading:true,corners:{tl:"Overhead",tr:"PHAK 5"}});
   const chart=s("svg",{viewBox:"0 0 360 245",class:"full",role:"img"},F.stage);
   let mode=initial?.mode??"slip";
+  const motion=traceControl(F.stage,F.root.querySelector(".viz-heading"),"slipstream animation");
+  F.on(motion.destroy);
   const modes=[["torque","Torque"],["slip","Slipstream"],["pf","P-factor"],["gyro","Precession"]];
   if(goAround)modes.unshift(["trim","Landing trim"]);
   const effects=chips(F.ctrl,modes,mode,v=>{mode=v;draw();},{label:"Power effects"});
@@ -129,6 +149,7 @@ export function mount(host,{initial,goAround=false}={}){
   }
   function draw(){
     stop?.();
+    motion.toggle.hidden=mode!=="slip";
     const trim=mode==="trim";
     if(compare)compare.el.style.display=trim?"":"none";
     const gyro=mode==="gyro", pf=mode==="pf", roll=mode==="torque";

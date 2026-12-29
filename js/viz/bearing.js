@@ -2,7 +2,7 @@
 // velocities in kt, no wind, constant tracks, same altitude. The targets
 // are deliberately magnified so a closing target is visible on a phone.
 import { h, s, reduced } from "../core/util.js?v=0df2eb1fd4";
-import { frame, slider } from "./base.js?v=0df2eb1fd4";
+import { frame, slider, showPlayback } from "./base.js?v=0df2eb1fd4";
 import { ridges, flip, steel, edge, shadow } from "./drafting.js?v=0df2eb1fd4";
 import { dot, path, line, group, many } from "./plot.js?v=0df2eb1fd4";
 const own = 96, end = 20, focal = 383;
@@ -100,15 +100,21 @@ export function mount(host,{initial=0,draft={}}={}) {
   });
   let scene=draft.scene??initial, t=draft.t??0, raf=0, pick=draft.pick??null;
   const controls = h("div",{class:"lookout-time"});
-  const watch = h("button",{type:"button",class:"btn"}, "Play");
+  const watch = h("button",{type:"button",class:"btn lookout-watch"}, "Play");
+  const skip = h("button",{type:"button",class:"btn lookout-step",onclick:()=>{
+    pause();
+    showPlayback(F.stage);
+    t=t===end?0:Math.min(end, Math.round(t*10)/10+5);
+    draw();
+  }}, "+5 s");
   const bar = slider(controls, {label:"Time",value:0,min:0,max:end,step:.1,fmt:v=>v.toFixed(1)+" s",
     oninput:v=>{pause(); t=v; draw();}});
   const next = h("button",{type:"button",class:"btn ghost",onclick:()=>{
     pause(); scene=(scene+1)%cases.length; t=0; pick=null; draw(); update();
   }},"New view");
-  controls.prepend(watch);
+  controls.prepend(watch,skip);
   const guesses = h("div",{class:"btns",role:"group","aria-label":"Which traffic stays on one bearing?"});
-  const idle = () => reduced() ? (t===end ? "Reset" : "+5 s") : (t===end ? "Replay" : "Play");
+  const idle = () => t===end ? "Replay" : "Play";
   const choices = sides.map(side=>h("button",{class:"chip",type:"button",onclick:()=>{
     pause(); t=end; pick=side; draw(); update();
   }},name(side)));
@@ -119,7 +125,7 @@ export function mount(host,{initial=0,draft={}}={}) {
   function draw() {
     bar.set(t,false);
     const lines = sides.map((side,i)=>{
-      const q=relative(scene,side,t), x0=relative(scene,side,0).cx;
+      const q=relative(scene,side,t), start=relative(scene,side,0), x0=start.cx;
       const {plane, trail, label, range} = markers[i];
       const color = pick && side===cases[scene][0] ? gold : ice;
       const deg = Math.abs(q.bearing).toFixed(1);
@@ -134,12 +140,18 @@ export function mount(host,{initial=0,draft={}}={}) {
       label.setAttribute("x",q.cx);
       label.setAttribute("fill",color);
       label.textContent = (side===-1?"L ":"R ")+deg+"°";
-      return `${name(side)} traffic ${deg} degrees from the nose, ${q.distance.toFixed(2)} nautical miles away`;
+      // Give the same bearing and apparent-size clues in text. Hold
+      // the actual ranges back until the student picks a side.
+      const size=(start.distance/q.distance).toFixed(1);
+      const cue=pick?`${q.distance.toFixed(2)} nautical miles away`:
+        t===0?"starting size":`about ${size} times its initial size`;
+      return `${name(side)} traffic ${deg} degrees from the nose, ${cue}`;
     });
     const alt = lines.join(". ");
     g.setAttribute("aria-label",alt);
     bar.input.setAttribute("aria-valuetext",t.toFixed(1)+" seconds. "+alt);
     if (!raf) watch.textContent = idle();
+    skip.textContent = t===end ? "Reset" : "+5 s";
   }
   function pause() {
     cancelAnimationFrame(raf); raf=0;
@@ -149,7 +161,7 @@ export function mount(host,{initial=0,draft={}}={}) {
     const steady = cases[scene][0];
     choices.forEach((b,i)=>b.setAttribute("aria-pressed",String(sides[i]===pick)));
     if (!pick) {
-      F.explain((reduced() ? "Use +5 s or drag through 20 seconds." : "Drag through 20 seconds or play the 5× replay.")+" The dashed marks show where each airplane started. Both are level at your altitude. Pick a side to reveal the distances.");
+      F.explain((reduced() ? "Use +5 s or drag through 20 seconds." : "Use +5 s for a step or Play for a 5× replay.")+" The dashed marks show where each airplane started. Both are level at your altitude. Pick a side to reveal the distances.");
       return;
     }
     const first = relative(scene,steady,0), last = relative(scene,steady,end);
@@ -157,10 +169,10 @@ export function mount(host,{initial=0,draft={}}={}) {
   }
   watch.onclick = () => {
     if (raf) { pause(); return; }
-    if (t===end) { t=0; if(reduced()) { draw(); return; } }
-    // Four seconds for the replay. Reduced motion users can step through
-    // the same observations on demand with no automatic playback.
-    if(reduced()) { t=Math.min(end,t+5); draw(); return; }
+    if (reduced()) return;
+    showPlayback(F.stage);
+    if (t===end) t=0;
+    // Four seconds for the full replay. Skip or drag to pause at any point.
     const start=performance.now()-200*t;
     const step=now=>{
       t=Math.max(0,Math.min(end,(now-start)/200));
@@ -171,7 +183,16 @@ export function mount(host,{initial=0,draft={}}={}) {
     raf=requestAnimationFrame(step);
   };
   const observer = new IntersectionObserver(([entry])=>{ if(!entry.isIntersecting) pause(); });
-  observer.observe(F.root);
+  observer.observe(F.stage);
+  const motion=matchMedia("(prefers-reduced-motion: reduce)");
+  const change=()=>{pause();update();};
+  motion.addEventListener("change",change);
   draw(); update();
-  return {destroy(){ observer.disconnect(); pause(); Object.assign(draft,{scene,t,pick}); F.destroy(); }};
+  return {destroy(){
+    observer.disconnect();
+    motion.removeEventListener("change",change);
+    pause();
+    Object.assign(draft,{scene,t,pick});
+    F.destroy();
+  }};
 }

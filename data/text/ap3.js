@@ -4,7 +4,7 @@ export default {
       body: `<p><strong>Taxiing out.</strong> [[Runway holding position markings]] are four yellow lines across your path. Approaching the runway from a taxiway, you reach two solid lines first, then two dashed lines. Hold short with the whole airplane behind them. With the tower operating, you need explicit clearance to enter or cross the runway, even if your assigned taxi route continues on the other side. Without a tower, check both approaches and the runway for aircraft, vehicles and people. Ensure adequate separation even if the radio is quiet.</p>
 <p><strong>Exiting.</strong> You reach the dashed lines first. Unless ATC directs otherwise, keep moving until the entire airplane is beyond all four lines. The tail can still be over the marking after the main wheels have crossed. With the tower operating, hold there unless ATC has given you further instructions. Never turn onto another runway without authorization.</p>
 <p>You might also see these lines <em>on</em> a runway before an intersection. If you’re taxiing on one runway, hold there unless ATC has cleared you across the next one. <span class="src">AIM 2-3-5 · AIM 4-3-21</span></p>
-<p><strong>What if there’s no runway ahead?</strong> A taxiway can cross an approach path. If Ground says “hold short of the Runway 15 approach area,” find the red <code>15-APCH</code> sign and stop before the yellow ladder. Your tail could get in the way of a landing airplane. If Ground says to hold short of the [[ILS]] critical area, look for the same ladder beside a red ILS sign. Stopping there protects the landing guidance signal. On the way out, wait until the tail and every other part of the airplane have passed the ladder before reporting clear. <span class="src">AIM 2-3-5 · AIM 2-3-8 · AC 150/5340-1M</span></p>
+<p><strong>What if there’s no runway ahead?</strong> A taxiway can cross an approach path. If Ground says “hold short of the Runway 15 approach area,” find the red <code>15-APCH</code> sign and stop before the yellow ladder. Your tail could get in the way of a landing airplane. If Ground says to hold short of the [[ILS]] critical area, look for the same ladder beside a red ILS sign. The instrument landing system (ILS) sends radio signals that guide a pilot toward the runway. Taxiing too close can interfere with that guidance. On the way out, wait until the tail and every other part of the airplane have passed the ladder before reporting clear. <span class="src">AIM 2-3-5 · AIM 2-3-8 · AC 150/5340-1M</span></p>
 <p>A single dashed yellow line across a taxiway marks where to hold for an intersecting taxiway when instructed. If there’s no line, leave room for crossing traffic, including wingtips. White roadway edges or a white zipper pattern on the apron warn you to look for vehicles. <span class="src">AIM 2-3-5 · AIM 2-3-6</span></p>`,
       viz: { type: "holdmarks" },
       kdr: { k: "On exit, the dashed lines come first. Normally, taxi the whole airplane past all four lines. At a towered field, hold there unless ATC directs you farther.", d: "Your main wheels have just crossed all four lines on a runway exit. Which part of the airplane could still be over the marking?", r: "The propeller can cross the line before the nosewheel reaches it. Leave room for the whole nose.", codes: ["PA.II.D.K3", "PA.II.D.S8", "PA.II.D.R4"] } },
@@ -53,7 +53,7 @@ export const reasoning = {
     source: "AIM 2-3-4 · AIM 2-3-5",
   },
   "hs": {
-    question: "Your airport has parallel Runways 36L and 36R. How can the compass show 360° even though you’re lined up with the wrong runway?",
+    question: "You’ve been assigned Runway 36L. Heading north checks out for both runways on this diagram. What could help you catch a wrong turn before you line up?",
     why: "Parallel runways share a direction. An Arrival Alert Notice can help you spot a misleading strip of pavement before you fly. Confirm the runway number, letter and position on approach.",
     change: "You expected 36R but see a clear 36L ahead. Can you land there under the 36R clearance?",
     answer: "No. Go around if alignment is wrong or uncertain, advise ATC and confirm your assignment. Heading alone cannot distinguish left and right.",
@@ -69,7 +69,7 @@ export const reasoning = {
     source: "FAA Runway Safety · Airport Hot Spots · AIM 4-3-18",
   },
   "lahso": {
-    question: "How can a pilot stop well before the end and still violate a landing clearance?",
+    question: "Tower asks a pilot to land on Runway 36 and hold short of the crossing runway. Why can’t the pilot count all 6,000 ft when planning the stop?",
     why: "A hold-short limit reserves the intersection for another operation. Distance beyond the limit cannot count toward your stopping plan.",
     change: "Tower offers a land-and-hold-short clearance with 2,800 ft available. You expect to need 2,500 ft from threshold to stop. As a student pilot, what do you say?",
     answer: "“Unable land and hold short, request full length,” with your call sign. Students should decline even with 300 ft to spare. Touching down 400 ft farther along with the same ground roll would take you 100 ft past the limit. Wait for a new clearance.",

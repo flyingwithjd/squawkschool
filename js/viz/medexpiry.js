@@ -53,7 +53,7 @@ export function mount(host,{initial={}}={}){
   F.ctrl.append(row);
   const m=select(row,"Exam month",months.map((v,i)=>[i,v]),initial.month??today.getMonth(),render);
   // Keep the date in a study question selectable after it ages out of
-  // the usual seven-year range. Use the device date for ordinary lessons.
+  // the usual seven-year range. Other examples can still use the device date.
   const years=Array.from({length:7},(_,i)=>yr-i);
   if(initial.year && !years.includes(initial.year))years.push(initial.year);
   const y=select(row,"Exam year",years.map(n=>[n,n]),initial.year??yr-1,render);

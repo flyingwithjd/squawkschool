@@ -29,7 +29,7 @@ export default {
 
 export const reasoning = {
   "seg": {
-    question: "Can two airports have exactly the same wind and different base-to-final turns?",
+    question: "The windsock tells you which way the wind blows. Does it tell you which way to turn in the traffic pattern?",
     why: "Yes. Wind helps you assess the landing direction. The pattern markers may put traffic on a different side at each field. On 27 a southbound base turns right to face west. A northbound base turns left to face west.",
     change: "A wind shift favors Runway 9 instead of 27. Both patterns are north of the runway. Will the turn from base to final still be a right turn?",
     answer: "Yes. You still fly southbound base, now at the west end. Turn left to face east. Check the indicator for that approach end and verify the traffic flow before joining.",
@@ -37,7 +37,7 @@ export const reasoning = {
     source: "AIM 4-3-4 · 14 CFR 91.126(b)",
   },
   "gun": {
-    question: "Why can the same flashing green light mean taxi and return for landing?",
+    question: "You lose radio contact and the tower flashes a green light at you. What does the controller expect if you’re on the ground? What if you’re still in the air?",
     why: "Your location is part of the message. Flashing green clears you to taxi on the ground or tells you to return in flight. For takeoff or landing, look for steady green directed at you.",
     change: "You’re airborne. Tower changes flashing green to steady green. How does that change what you may do?",
     answer: "You now have landing clearance. Continue only when safe. In daylight, acknowledge when safe by rocking the wings. At night, blink the landing or navigation lights.",

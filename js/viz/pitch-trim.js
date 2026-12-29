@@ -14,11 +14,19 @@ export function levelTrim(v) {
   return {station,wingArm,tailArm,down,wing:airplaneWeight+down,outside:v<0 || v>1};
 }
 
-// Illustrate two stable responses to the same nose-up disturbance, and let
-// the amplitude decay through multiple cycles, including each zero crossing.
+// Demonstrate the same pitch displacement, then let go. The coefficients
+// exaggerate the comparison for teaching. These are not measured 172S rates.
+export const gustPeak=.8, gustWindow=8;
+export const gustEnd=v=>5+3*v;
+const smooth=u=>u*u*(3-2*u);
 export function gustResponse(v,t) {
-  if (levelTrim(v).outside) return null;
-  const envelope=8*Math.exp(-(1.5-.98*v)*t);
-  if (envelope<.08) return 0;
-  return envelope*Math.cos((3.2-v)*t);
+  if(v<0 || v>1)return null;
+  const end=gustEnd(v);
+  if(t<=0 || t>=end)return 0;
+  if(t<=gustPeak)return 8*smooth(t/gustPeak);
+  // The nose has zero pitch rate at the peak. Each subsequent crossing of
+  // trim is part of the swing, so the animation ends by time, not by angle.
+  const dt=t-gustPeak, damp=1.04-.54*v, w=3.13-.78*v;
+  const wave=Math.cos(w*dt)+damp/w*Math.sin(w*dt);
+  return 8*wave*Math.exp(-damp*dt)*smooth(Math.min(1,(end-t)/.6));
 }

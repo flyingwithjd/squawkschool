@@ -1,7 +1,7 @@
 export default {
   sections: [
     { id: "tech", label: "Technique · AIM 4-2-2, 4-2-3", title: "Listen, plan and make the call",
-      body: `<p><strong>Listen first.</strong> A pause between a clearance and its readback can sound like a gap. Let that exchange finish. For a short request, say who you’re calling, who you are, where you are and what you want. On the ground, name your exact location. In the air, include your position or altitude as appropriate.</p>
+      body: `<p><strong>Listen first.</strong> A pause between a clearance and its readback can sound like a gap. A readback is the pilot repeating the key parts of the clearance so the controller can catch a mistake. Let that exchange finish. For a short request, say who you’re calling, who you are, where you are and what you want. On the ground, name your exact location. In the air, include your position or altitude as appropriate.</p>
 <p>Imagine you’re a student pilot in Skyhawk <code>N172SP</code>. You’re at the fuel ramp and have heard the airport’s recorded information, identified as Charlie. Try this first call. “Squawk Ground, Skyhawk One Seven Two Sierra Papa, student pilot, at the fuel ramp with information Charlie, ready to taxi.” The letter tells Ground which automatic terminal information service (ATIS) broadcast you heard. The FAA encourages students to identify themselves on first contact with each controller. <span class="src">AIM 4-2-2 to 4-2-4</span></p>
 <p>Press the transmit button, pause briefly, speak clearly and release. Include your call sign when you answer ATC. Missed a word? Ask right away. “Say again runway, Skyhawk One Seven Two Sierra Papa.” If you heard the instruction but can’t safely comply, say “unable,” explain why and ask for an alternative. If a clearance needs to change, get the amendment from ATC. In an emergency, keep the airplane safe and advise ATC as soon as possible. <span class="src">AIM 4-2 · 14 CFR 91.123</span></p>`,
       viz: [{ type: "worked", opts: { example: "rc1/tech" } }, {type:"handoff"}],
@@ -41,7 +41,7 @@ export default {
 
 export const reasoning = {
   "tech": {
-    question: "Why listen through the readback if you can already hear a quiet gap?",
+    question: "Ground has just told another pilot where to taxi. The radio goes quiet. Why wait for that pilot to repeat the instructions, the readback, before you call?",
     why: "A pilot may need a moment to respond. If you transmit over the answer, Ground could miss a wrong runway number or another pilot could miss the correction.",
     change: "You have a routine taxi request. A pilot reads back a different runway from the one Ground assigned. What should you leave room for?",
     answer: "Wait for Ground and the pilot to resolve the discrepancy. If you believe there is immediate danger, speak up with clear, specific information.",
@@ -57,7 +57,7 @@ export const reasoning = {
     source: "AIM 4-2-3",
   },
   "phon": {
-    question: "Why do you say the same digits differently in a call sign and an altitude?",
+    question: "On the radio, why would you say the digits in N172SP one by one, but use the word “thousand” when reporting 4,500 ft?",
     why: "Digits identify a particular airplane. In an altitude report the words “thousand” and “hundred” carry place value and help distinguish the altitude from a heading or code.",
     change: "You’re N4500 at 4,500 feet. Say the airplane and altitude, using Skyhawk.",
     answer: "“Skyhawk four five zero zero, four thousand five hundred.” One group identifies you. The other tells the controller how high you are.",
@@ -65,15 +65,15 @@ export const reasoning = {
     source: "AIM 4-2-4, 4-2-7, 4-2-9",
   },
   "call": {
-    question: "What can a pilot picture from “left downwind Two Seven, full stop”?",
-    why: "The runway points west. In this left pattern you’re south of the runway flying east. After turning left to base, you’ll turn left again to final and plan to stay on the ground.",
+    question: "At Squawk Field you hear “left downwind Two Seven, full stop.” Where would you look for that airplane, and what will it do after landing?",
+    why: "Runway 27 points west. On left downwind the pilot is south of the runway, flying east. Expect a left turn onto base, then another left onto final. “Full stop” means the pilot plans to finish the landing and taxi clear. In a touch-and-go, they’d take off again on the same runway.",
     change: "At the same airport, compare left downwind for Runway 27 with right downwind for Runway 9. What changes about your location and direction?",
     answer: "You’re still south of the runway, now flying west. Right turns take you toward the other threshold. Report the new direction and runway so pilots look the right way.",
     find: "position report, downwind, runway number, CTAF radio calls, traffic pattern",
     source: "AIM 4-1-9 · AFH 8",
   },
   "lost": {
-    question: "If the tower can hear you clearly, why might you still need a light signal?",
+    question: "You press the transmit button and Tower hears you. You hear nothing back. Which half of your radio might have failed, and how could Tower answer you?",
     why: "If your receiver failed, Tower can hear you but you cannot hear its answer. Ask for light signals, report your intentions and keep visual contact.",
     change: "Your transmitter fails on arrival at a Class D airport. You can hear Tower but it can’t hear you. Is monitoring still useful?",
     answer: "Yes. Listen for landing and traffic information, determine the traffic flow and watch the tower for light signals. You still need a landing clearance.",

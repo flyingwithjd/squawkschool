@@ -1,6 +1,6 @@
 // A side view of the two balancing moments about the moving center of gravity.
-import { levelTrim, gustResponse, airplaneWeight, wingStation, tailStation } from "./pitch-trim.js?v=0df2eb1fd4";
-import { frame, slider, readout } from "./base.js?v=0df2eb1fd4";
+import { levelTrim, gustResponse, gustPeak, gustWindow, gustEnd, airplaneWeight, wingStation, tailStation } from "./pitch-trim.js?v=0df2eb1fd4";
+import { frame, slider, readout, showPlayback } from "./base.js?v=0df2eb1fd4";
 import { placeProjected } from "./label-layout.js?v=0df2eb1fd4";
 import { planeStage } from "./planestage.js?v=0df2eb1fd4";
 import { h, reduced } from "../core/util.js?v=0df2eb1fd4";
@@ -40,19 +40,25 @@ export function mount(host,{initial}={}) {
   const set=readout(F.ctrl,[["up","Wing lift"],["down","Tail down"],["w","Weight"],["st","Stability"]]);
   const format=n=>Math.round(n).toLocaleString("en-US")+" lb";
   const gust=h("button",{class:"chip",type:"button"},"Gust");
-  const result=h("span",{class:"pitch-result",role:"status"});
+  const trace=pitchTrace(), cues=gustCues(F.stage,S);
   const pos=initial?.cg;
-  let cg=Number.isFinite(pos)&&pos>=0&&pos<=1?Math.round(pos*100)/100:.4,t0=null;
+  let cg=Number.isFinite(pos)&&pos>=0&&pos<=1?Math.round(pos*100)/100:.4,trial=null;
   function level() {
-    t0=null;
+    trial=null;
+    cues.hide();
     S.setAttitude({pitch:0,bank:0,yaw:0});
-    aLift.visible=aT.visible=true;
-    tLift.e.hidden=tT.e.hidden=false;
+    aLift.visible=aT.visible=aW.visible=true;
+    tLift.e.hidden=tT.e.hidden=tW.e.hidden=false;
   }
   function upd(v) {
     cg=v;
     level();
     const {station,down,wing,outside}=levelTrim(v);
+    position.input.setAttribute("aria-valuetext",outside?"Beyond the aft limit":station.toFixed(1)+" inches");
+    points.forEach((button,index)=>{
+      button.classList.toggle("on",index===v);
+      button.setAttribute("aria-pressed",String(index===v));
+    });
     const xc=XV(station), fwd=v<.35, aft=v>.7;
     S.setCGStation(xc);
     // The CG displacement and tail arrow are enlarged. The readout carries
@@ -70,7 +76,7 @@ export function mount(host,{initial}={}) {
     set("up",format(wing));
     set("st",outside?"Unknown":fwd?"Greater":aft?"Reduced":"Positive");
     gust.disabled=outside;
-    result.textContent="";
+    trace.root.hidden=true;
     F.caption(outside?"Outside the envelope":fwd?"Forward CG":aft?"Aft CG":"Mid-range CG",
       outside?"Do not fly":fwd?"More tail force":aft?"Less restoring tendency":"Pitch in balance");
     const detail=outside?
@@ -81,33 +87,140 @@ export function mount(host,{initial}={}) {
     F.explain(detail+' <span class="dim">Illustrative forces at 1,950 lb in level flight. CG travel and the tail arrow are enlarged.</span>');
     S.kick();
   }
-  slider(F.ctrl,{label:"CG · fwd → aft",min:0,max:1.15,step:.01,value:cg,
+  const position = slider(F.ctrl,{label:"CG · fwd → aft",min:0,max:1.15,step:.01,value:cg,
     fmt:v=>v>1?"Beyond aft":levelTrim(v).station.toFixed(1)+" in",oninput:upd});
-  F.ctrl.append(gust,result);
+  // Keep a single slider value for the exercise. The approved aft limit
+  // is inside the travel, so give touch users a way to hit it exactly.
+  const points = [[0,"Forward limit"],[1,"Aft limit"]].map(([v,text])=>{
+    const button=h("button",{type:"button",class:"chip"},text);
+    button.addEventListener("click",()=>position.set(v));
+    return button;
+  });
+  F.ctrl.prepend(h("div",{class:"pitch-trial"}, ...points, gust),trace.root);
   gust.addEventListener("click",()=>{
-    const tendency=cg<.35?"The nose settles quickly after the gust.":
-      cg>.7?"The same gust leaves the nose oscillating longer in this example.":
-      "The nose tends to return toward trim. Each pitch swing is smaller.";
-    result.textContent=tendency;
-    if (reduced()) return;
-    // These forces describe trim only. Weight stays vertical through the CG.
-    aLift.visible=aT.visible=false;
-    tLift.e.hidden=tT.e.hidden=true;
-    t0=performance.now();
+    level();
+    trace.begin(cg);
+    if(reduced()){
+      trace.finish(cg);
+      trace.root.scrollIntoView({block:"nearest",behavior:"instant"});
+      return;
+    }
+    // The force arrows describe a trimmed airplane. During the disturbance
+    // compare the live pitch axis with the fixed line through the CG instead.
+    aLift.visible=aT.visible=aW.visible=false;
+    tLift.e.hidden=tT.e.hidden=tW.e.hidden=true;
+    showPlayback(F.stage);
+    trial={time:0,prev:null};
     S.kick();
   });
   upd(cg);
   fit();
   S.animate(now=>{
-    if (t0!=null) {
-      const t=Math.max(0,(now-t0)/1000), pitch=gustResponse(cg,t);
-      if (pitch===0 || pitch===null) level();
-      else S.setAttitude({pitch,bank:0,yaw:0});
+    if(trial){
+      // A tab switch or a slow frame must not skip the first excursion.
+      if(trial.prev!=null)trial.time+=Math.max(0,Math.min(.09,(now-trial.prev)/1000));
+      trial.prev=now;
+      const t=trial.time;
+      if(t>=gustEnd(cg) || reduced()){
+        level();
+        trace.finish(cg);
+      }else{
+        const pitch=gustResponse(cg,t);
+        S.setAttitude({pitch,bank:0,yaw:0});
+        cues.show(t,pitch);
+        trace.draw(t,pitch);
+      }
     }
-    placeTags();
-    return t0!=null;
+    if(!trial)placeTags();
+    return trial!==null;
   },{idle:true});
   return { destroy() { tags.forEach((t) => t.e.remove()); S.destroy(); F.destroy(); } };
+}
+
+// Trace the live model over the previous response at the same scale.
+// Keep the reference even if the learner switched CG before it settled.
+function pitchTrace() {
+  const tag=h("span",{class:"pitch-now"});
+  const other=h("span",{class:"pitch-last"});
+  const label=h("div",{class:"pitch-key"},h("strong",{},"Pitch"),tag,other);
+  const plot=h("div",{class:"pitch-plot","aria-hidden":"true"});
+  plot.innerHTML=`<svg viewBox="0 0 320 76" preserveAspectRatio="none" fill="none">
+    <path d="M0 43H320" stroke="#9bb4d1" stroke-opacity=".55" stroke-dasharray="3 4"/>
+    <path class="previous" stroke="#99d5ff" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+    <path class="current" stroke="#ffbd53" stroke-width="2.4" vector-effect="non-scaling-stroke"/>
+  </svg><i></i><span>Trim</span>`;
+  const prev=plot.querySelector(".previous"), current=plot.querySelector(".current");
+  const dot=plot.querySelector("i");
+  const result=h("span",{class:"pitch-result",role:"status"});
+  const root=h("div",{class:"pitch-record",hidden:true},label,plot,result);
+  const name=v=>v===0?"Forward":v===1?"Aft":levelTrim(v).station.toFixed(1)+" in";
+  const path=v=>Array.from({length:161},(_,i)=>
+    (i?"L":"M")+i*2+" "+(43-4.6*gustResponse(v,i*gustWindow/160)).toFixed(2)).join("");
+  let last=null,previous=null;
+  function begin(v){
+    if(last!==null && v!==last) previous=last;
+    last=v;
+    other.hidden=previous===null || v===previous;
+    other.textContent=other.hidden?"":name(previous);
+    tag.textContent=name(v);
+    prev.setAttribute("d",other.hidden?"":path(previous));
+    current.setAttribute("d",path(v));
+    result.textContent="Watch the nose cross the dashed line as it swings back toward trim.";
+    root.hidden=false;
+    dot.hidden=false;
+    draw(0,0);
+  }
+  function draw(t,pitch){
+    const progress=t/gustWindow;
+    current.style.clipPath=`inset(0 ${100*(1-progress)}% 0 0)`;
+    dot.style.left=progress*100+"%";
+    dot.style.top=(43-4.6*pitch)*100/76+"%";
+  }
+  function finish(v){
+    // Finish the level part of a short trace without jumping the marker.
+    dot.hidden=true;
+    current.style.clipPath="none";
+    result.textContent=v<.35?"The nose dips past trim, then the swings fade quickly in this example.":
+      v>.7?"The nose takes longer to swing back. Notice how much of the next swing remains.":
+      "The nose swings above and below trim. Each swing is smaller than the last.";
+  }
+  return {root,begin,draw,finish};
+}
+
+// Project the reference independently of the pitching airplane. At rest
+// we use the space for the force diagram, with no overlay or animation.
+function gustCues(stage,S) {
+  const root=h("div",{class:"gust-cues","aria-hidden":"true",hidden:true});
+  root.innerHTML=`<svg width="100%" height="100%" fill="none">
+    <path class="gust-level" stroke="#abd6fc" stroke-width="1.5" stroke-dasharray="5 5" opacity=".8"/>
+    <path class="gust-axis" stroke="#ffbd53" stroke-width="1.8" stroke-linecap="round"/>
+    <g class="gust-air" stroke="#80d6ff" stroke-linecap="round" stroke-width="2.2">
+      <path d="M-26 44Q-26 18 -12 0M-21 3L-12 0 -11 9"/>
+      <path d="M-5 55Q-6 20 10 -6M1 -2L10 -6 12 4"/>
+      <path d="M15 50Q15 24 29 4M20 7L29 4 30 13"/>
+    </g>
+  </svg><span></span><span class="gust-key">Trim</span>`;
+  stage.append(root);
+  const base=root.querySelector(".gust-level"), axis=root.querySelector(".gust-axis");
+  const air=root.querySelector(".gust-air"), note=root.querySelector("span");
+  const line=(a,b)=>`M${a.x} ${a.y}L${b.x} ${b.y}`;
+  const nose=[8,YB,0],tail=[XT,YB,0];
+  let passedTrim=false, settling=false;
+  function show(t,pitch){
+    if(t===0)passedTrim=settling=false;
+    root.hidden=false;
+    const left=S.project(nose,false), right=S.project(tail,false);
+    base.setAttribute("d",line(left,right));
+    axis.setAttribute("d",line(S.project(nose),S.project(tail)));
+    const f=Math.min(1,t/gustPeak), scale=(right.x-left.x)/308;
+    air.setAttribute("opacity",Math.sin(f*Math.PI));
+    air.setAttribute("transform",`translate(${left.x+(50+25*f)*scale} ${left.y+(85-145*f)*scale}) scale(${scale})`);
+    if(pitch<0)passedTrim=true;
+    if(passedTrim && pitch>0)settling=true;
+    const text=t<gustPeak?"Gust ↑":settling?"Settling":passedTrim?"Below trim":"Nose high";
+    if(note.textContent!==text)note.textContent=text;
+  }
+  return {show,hide:()=>{root.hidden=true;}};
 }
 
 // Both views keep the pilot's left on the left. Mirror the force and the

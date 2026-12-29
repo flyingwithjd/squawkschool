@@ -375,6 +375,9 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     const choices=illustration?.querySelectorAll(".switch-lesson-view button");
     ask = h("div",{class:"study-ask",role:"group","aria-label":"Check yourself"},
       h("div",{}, title,subject,question));
+    if (spec.checkImage) {
+      question.before(h("img",{...spec.checkImage, class:"check-image", loading:"lazy"}));
+    }
     const links=h("div",{class:"study-links"});
     const findButton=h("button",{type:"button"},"Find in text");
     const viewButton=h("button",{type:"button",onclick:()=>jump(illustration,viewButton)});

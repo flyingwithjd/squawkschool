@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
-await diagramTest(async({p:pg,open,width:w,fit})=>{
+await diagramTest(async({p:pg,open,width:w,fit,press})=>{
   const figure=await open("ap6/seg",".viz.segc");
   await fit(figure,44);
   const res = await pg.evaluate(() => {
@@ -95,4 +95,35 @@ await diagramTest(async({p:pg,open,width:w,fit})=>{
     return { probs: [...new Set(probs)], checks };
   });
   assert.deepEqual(res.probs,[],w+" px "+res.checks+" states "+res.probs.slice(0,5).join(", "));
+
+  // The runway-choice exercise opens with evidence only. Keep the other
+  // lesson and the controls live after a choice, including after a miss.
+  const pick=await open("ap7/rwy",".viz.segc");
+  const wind=pick.locator(".seg-svg");
+  const choose=name=>press(pick.getByRole("button",{name,exact:true}));
+  const neutral=async dir=>{
+    await pick.locator(".seg-predict strong").waitFor();
+    assert.ok((await wind.getAttribute("aria-label")).includes("from "+dir));
+    assert.doesNotMatch(await wind.getAttribute("aria-label"),/Showing Runway/);
+    assert.ok(await pick.locator(".seg-wind").isVisible());
+    assert.ok(await pick.locator(".seg-aircraft").isHidden());
+    assert.ok(await pick.locator(".seg-ro").isHidden());
+    const paints=await wind.locator("g[color]").evaluateAll(ends=>ends.map(el=>el.getAttribute("color")));
+    assert.equal(paints.length,2);
+    assert.equal(paints[0],paints[1]);
+    await fit(pick,44);
+  };
+  await neutral(300);
+  await choose("Runway 9");
+  assert.match(await pick.locator(".seg-response").innerText(),/10 kt tailwind/);
+  assert.ok(await pick.locator(".seg-aircraft").isVisible());
+  assert.equal(await pick.locator("[data-k=rw] b").innerText(),"27");
+  await choose("Reverse wind");
+  await neutral(120);
+  await choose("Runway 9");
+  assert.match(await pick.locator(".seg-response").innerText(),/10 kt headwind/);
+  assert.equal(await pick.locator("[data-k=rw] b").innerText(),"9");
+  await pick.getByRole("slider",{name:"Wind speed"}).fill("0");
+  assert.match(await pick.locator(".caption").innerText(),/Calm wind/);
+  await fit(pick,44);
 },{widths:"320,390,744,1024,1440"});

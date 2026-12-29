@@ -1,15 +1,17 @@
 // One view of the atmosphere and a separate, readable account of what changed.
 // Keep the whole scene available on phones and leave the controls in the same place.
-import { frame } from "./base.js?v=0df2eb1fd4";
+import { frame, traceControl } from "./base.js?v=0df2eb1fd4";
 import { s, h } from "../core/util.js?v=0df2eb1fd4";
 
 import { path, line, many, box, group, dot, gold, blue, dim } from "./plot.js?v=0df2eb1fd4";
 import { halo, pine, hangar, shadow, metal, steel, edge } from "./drafting.js?v=0df2eb1fd4";
 import { sea } from "./weather-art.js?v=0df2eb1fd4";
 
-export function weatherWindow(host,cls,heading,height=220,ref="PHAK 12") {
+export function weatherWindow(host,cls,heading,height=220,ref="PHAK 12",motionLabel) {
   const F=frame(host,{cls:"wx-view "+cls,heading:true,corners:{tl:heading,tr:ref}});
   F.stage.style.aspectRatio="360 / "+height;
+  const trace=motionLabel && traceControl(F.stage,F.root.querySelector(".viz-heading"),motionLabel);
+  if(trace) F.on(trace.destroy);
   const svg=s("svg",{class:"full",viewBox:`0 0 360 ${height}`,role:"img"},F.stage);
   const title=h("h3"), desc=h("p"), tip=h("p",{class:"assumptions"});
   F.explainEl.style.display="block";
@@ -17,6 +19,7 @@ export function weatherWindow(host,cls,heading,height=220,ref="PHAK 12") {
   return {F,svg,draw(art,alt,headline,detail,action) {
     svg.setAttribute("aria-label",alt);
     svg.innerHTML=art;
+    if(trace)trace.toggle.hidden=!svg.querySelector(".stream");
     for (const head of svg.querySelectorAll("[data-at]")) {
       const flow=head.parentNode.firstElementChild, at=Number(head.dataset.at)*flow.getTotalLength();
       const a=flow.getPointAtLength(at), b=flow.getPointAtLength(at+1);
@@ -29,7 +32,8 @@ export function weatherWindow(host,cls,heading,height=220,ref="PHAK 12") {
 }
 
 // Solid arrowheads identify the path even in a still or reduced-motion view.
-// Animation is a short CSS dash pass. No animation loop runs in the background.
+// Wind and fog can be followed continuously. One-off events like ear
+// pressure equalization use a single dash pass.
 export const stream=(d,heads,color=blue)=>"<g>"+path(d,color+"67",1.55)+
   `<path class="stream" d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-dasharray="6 17" stroke-linecap="round"/>`+
   heads.map(f=>`<path d="M-7 -4L3 0 -7 4 -5 0Z" stroke="${color}" fill="${color}" data-at="${f}"/>`).join("")+"</g>";

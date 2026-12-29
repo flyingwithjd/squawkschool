@@ -25,7 +25,7 @@ export default {
 
 export const reasoning = {
   "da": {
-    question: "Your airport elevation is 5,000 ft. The local setting is 30.10 inHg. Why does the pressure altitude come out lower than the field?",
+    question: "Your altimeter reads the field elevation of 5,000 ft with the local setting of 30.10 inches of mercury (inHg). Why would you get a lower reading if you set 29.92 to find pressure altitude?",
     why: "At this field the pressure is higher than standard for 5,000 ft. It matches the pressure found lower in the standard atmosphere. Subtract roughly 180 ft for the 0.18 inch difference from 29.92.",
     change: "The pressure at an airport stays the same as the afternoon warms up. Which changes, pressure altitude or density altitude?",
     answer: "Pressure altitude stays put. Density altitude rises as the air warms and becomes less dense. Use pressure altitude and temperature when those are the inputs the chart asks for.",
@@ -42,7 +42,7 @@ export const reasoning = {
   },
   "eff": {
     initial: {pa:5000,t:30},
-    question: "The 172S short-field chart says 2,975 ft total to clear 50 feet. You have 3,000 ft. What has the calculation left out?",
+    question: "Your chart says you need 2,975 ft from the start of the takeoff roll to clear a 50 ft obstacle. You have 3,000 ft. How much room does that leave for a less-than-perfect takeoff?",
     why: "Only 25 ft remains on paper. Differences in technique, actual wind, the surface and airplane condition can consume that margin. Reconsider the plan and calculate again with more room.",
     change: "At 5,000 ft pressure altitude on dry pavement with no wind, a 2,550 lb 172S needs 2,975 ft to clear 50 ft at 30 °C and 2,545 ft at 10 °C. How much distance does the cooler air save?",
     answer: "The 2,550 lb paved and dry example drops to 2,545 ft, a reduction of 430 ft. Recheck the assumptions and your safety margin before deciding.",

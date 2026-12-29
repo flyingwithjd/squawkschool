@@ -24,15 +24,15 @@ export default {
 <p>The dashed gold line follows the lifted air. Lower pressure lets it expand. This [[adiabatic cooling]] is about 3 °C per 1,000 ft while the parcel is unsaturated. Descending air compresses and warms by [[adiabatic heating]].</p>
 <p><strong>Change only the moisture.</strong> When the parcel is saturated, [[condensation]] releases heat. It cools more slowly as it rises. For a saturated parcel starting at 20 °C, assume 1.5 °C of cooling per 1,000 ft. After a 3,000 ft rise the parcel is at 15.5 °C, warmer than the surrounding 14 °C air. The actual rate varies. If the saturated parcel rises on its own after release while the unsaturated one sinks back, the layer is <strong>conditionally unstable</strong>. <span class="src">AWH 12, 13</span></p>
 <h3>What would you see outside?</h3>
-<p>Stable air often means a smoother ride. If temperature increases with height, you have an [[inversion]]. That stable layer can trap haze, smoke or fog near the ground. With enough moisture, stable air forced upward may form sheets of stratus.</p>
-<p>Heating from below can make air unstable. Look for building cumulus, showers and bumps. Check observations and pilot reports for conditions between the clouds too. <span class="src">PHAK 12</span></p>`,
+<p>Stable air often means a smoother ride. If temperature increases with height, you have an [[inversion]]. That stable layer can trap haze, smoke or fog near the ground. Lift moist, stable air and you may see a flat layer of cloud called stratus.</p>
+<p>Heating from below can make air unstable. Look for puffy clouds growing upward (cumulus), showers and bumps. Check observations and pilot reports for conditions between the clouds too. <span class="src">PHAK 12</span></p>`,
       kdr: { k: "A lifted parcel tends to keep rising if it’s warmer than the surrounding air at the same height.", d: "Set the surrounding air to cool 2 °C per 1,000 ft. Which model parcel keeps rising after release?", r: "Smooth air can come with poor visibility. An inversion can trap smoke near the runway.", codes: ["PA.I.C.K3a", "PA.I.C.K3c"] } },
     { id: "moist", label: "Dew point and cloud base · PHAK 12", title: "Dew point and cloud base",
-      body: `<p>At the surface it’s 72 °F. The [[dew point]] is 61 °F. As a thermal rises, the air cools, but its dew point also falls. How far must that air rise before a cloud could form?</p>
-<p><strong>Track the gap.</strong> Every 1,000 ft of lift cools unsaturated air about 5.4 °F. The dew point drops about 1 °F. The gap closes by 4.4 °F. An 11 °F spread needs about 2,500 ft of lift. That estimates a cumulus [[cloud base]] <strong>above the ground</strong>. <span class="src">PHAK 12</span></p>`,
-      viz: { type: "cloudbase" },
+      body: `<p>Start with the gold and blue dots on the ground. The air temperature is 72 °F and the [[dew point]] is 61 °F. The 11 °F difference is called the spread. Now follow a pocket of warm air rising from the surface. Pilots call that rising air a thermal.</p>
+<p><strong>Track the gap.</strong> Every 1,000 ft the air rises, it cools about 5.4 °F until it reaches saturation. Its dew point falls about 1 °F. The two lines close by 4.4 °F per 1,000 ft. Divide 11 by 4.4 and you get 2.5 thousand feet. Where the lines meet, a cumulus [[cloud base]] could form about <strong>2,500 ft above the ground</strong>. <span class="src">PHAK 12</span></p>`,
+      viz: { type: "cloudbase", opts: {t:72, d:61} },
       body2: `<h3>Use a weather report</h3>
-<p>In a METAR, <strong>24/16</strong> gives air temperature and dew point in Celsius. In the rising air they fall about 3 °C and 0.5 °C per 1,000 ft, so the gap closes by about 2.5 °C. That’s roughly 400 ft per degree. Multiply the 8 °C spread by 400 for <strong>3,200 ft AGL</strong>. At a 1,300 ft field that’s about 4,500 ft MSL. Both unit shortcuts use rounded rates. <span class="src">AWH 12, 24</span></p>
+<p>Choose <strong>METAR · °C</strong> for a different observation. In a METAR, <strong>24/16</strong> means an air temperature of 24 °C and a dew point of 16 °C. In the rising air they fall about 3 °C and 0.5 °C per 1,000 ft, so the gap closes by about 2.5 °C. That’s roughly 400 ft per degree. Multiply the 8 °C spread by 400 for <strong>3,200 ft AGL</strong>. At a 1,300 ft field that’s about 4,500 ft MSL. Both shortcuts use rounded rates. Change just the field elevation. The height above the field stays the same, but the altitude above sea level changes. <span class="src">AWH 12, 24</span></p>
 <p><strong>Where the estimate stops.</strong> This assumes air rising from the surface. A layer drifting in from the coast can have a different base. Use reports to find the actual layers, coverage and ceiling.</p>
 <h3>Can humidity increase without adding water?</h3>
 <p>Yes. [[Relative humidity]] compares the actual water vapor pressure with saturation vapor pressure at the current temperature. Cooling lowers that saturation value. Cool the air to its dew point at constant pressure and it reaches 100% relative humidity. Watch a shrinking spread near sunset for possible fog.</p>
@@ -136,7 +136,7 @@ export const reasoning = {
     source: "AWH 11",
   },
   "front": {
-    question: "Which air rises at a cold front? Does that change at a warm front?",
+    question: "A front is the boundary between two air masses. Which air gets lifted as cold air advances? Now let the warm air advance instead.",
     why: "Warm air rises in both. A cold wedge can force it up abruptly. At a warm front the advancing warmer air climbs a gentler slope that can extend well ahead of the boundary.",
     change: "The rain eases and the air turns cooler. Does that settle the decision to depart?",
     answer: "No. A wind shift and gusts can leave a stronger crosswind. Recheck storms, outflow, the latest wind and runway options along with ceilings and visibility.",
@@ -170,7 +170,7 @@ export const reasoning = {
     source: "AWH 18, 24 · PHAK 12",
   },
   "precip": {
-    question: "The station can see a mile but Runway 27 has an RVR of 2,400 ft. Which report is wrong?",
+    question: "The station reports one mile of visibility. Runway 27 reports a runway visual range (RVR) of 2,400 ft. Could both be right?",
     why: "Both can be right. The station describes the local surface conditions while RVR estimates the view along one runway. A patch of fog can affect one part of the airport much more than another.",
     change: "Two miles away you can see fields below, but rain has hidden the hills ahead. Does the airport report tell you your flight visibility?",
     answer: "No. It’s the forward horizontal view from your cockpit that matters. Keep good visual references and change the plan while you still have safe options.",
@@ -186,7 +186,7 @@ export const reasoning = {
     source: "AWH 14, 20, 22",
   },
   "cloud": {
-    question: "Can a ceiling appear without any change in cloud height?",
+    question: "The cloud base stays at 1,800 ft above the airport. How could the report change from no ceiling to a ceiling at 1,800 ft?",
     why: "Yes. At four eighths the layer is scattered. Increase coverage to five eighths and the same layer becomes broken, setting the ceiling if no lower ceiling exists. Cloud clearance still matters either way.",
     change: "The next report replaces the cloud group with VV003. Can you count on being in the clear 300 feet above the station?",
     answer: "No. It means the observer or sensor can see 300 feet upward into a sky obscuration. The report gives an indefinite ceiling. It leaves the top unknown.",
@@ -211,7 +211,7 @@ export const reasoning = {
     source: "AWH 24 · 14 CFR 91.155",
   },
   "stab": {
-    question: "How can the same layer resist one rising parcel and encourage another?",
+    question: "Imagine lifting a small pocket of air, called a parcel, and letting go. Will it sink back or keep rising? Compare its temperature with the air beside it.",
     why: "At the same height, compare each parcel’s temperature with the surrounding air. Condensation releases heat. A saturated parcel may remain warm enough to rise where an unsaturated parcel would cool faster than the environment and sink back.",
     change: "A saturated parcel and its surroundings start at 20 °C. For every 1,000 ft of rise the parcel cools 1.5 °C while the air around it warms 1 °C. Will the parcel tend to keep rising on its own after 3,000 ft?",
     answer: "No. It cools 4.5 °C to 15.5 °C. The air around it warms 3 °C to 23 °C. The parcel is 7.5 °C colder and tends to sink. That inversion resists mixing and can trap smoke.",
@@ -219,8 +219,8 @@ export const reasoning = {
     source: "AWH 12, 13 · PHAK 12",
   },
   "moist": {
-    question: "How can a field on a plateau have the same estimated cumulus base as a field by the sea?",
-    why: "If both places have the same temperature spread, surface air needs about the same rise to reach saturation. That gives the same height AGL. Your altimeter with the local setting uses a sea-level reference, so add field elevation for the estimated MSL base.",
+    question: "Picture clouds forming above two airports, one in a valley and one on a plateau. How could both pilots report the same cloud height above the runway but different altitudes above sea level?",
+    why: "With the same gap between air temperature and dew point, the estimate gives the same height above ground level (AGL). Add the elevation of each airport to get altitude above mean sea level (MSL). At a field 1,300 ft above sea level, a base 2,500 ft above the runway is at 3,800 ft MSL.",
     change: "A station at 2,000 ft MSL reports 22/17. The spread suggests cumulus about 2,000 ft AGL. A layer is already moving in lower than that. Which height do you use to plan?",
     answer: "Use the observed layers and forecast along your route. The estimate of 4,000 ft MSL assumes air rising from that field. A layer arriving from elsewhere may have formed in completely different air.",
     find: "cloud base estimate,dewpoint spread,temperature dew point spread,cumulus base,humidity,400 ft per degree Celsius,4.4 Fahrenheit,AGL to MSL",
@@ -229,22 +229,22 @@ export const reasoning = {
   "local": {
     initial: {place:"valley",time:"night"},
     question: "Why could the valley floor be foggy at dawn while the slopes above it are clear?",
-    why: "After sunset, denser air can drain off the cooled slopes. It pools near the valley floor. If that air cools to saturation, fog may cover the runway first. A report from a higher airport could miss it.",
+    why: "After sunset, denser air can drain off the cooled slopes. It pools near the valley floor. If the air cools enough for water vapor to condense into tiny droplets, fog can cover the runway first. A report from a higher airport could miss it.",
     change: "After sunrise a strong wind develops from the west across the ridge. Is the eastern slope a good place to count on upslope lift?",
     answer: "No. The east side is now downwind. Strong flow over the ridge can produce sink and rotors there even in sunshine. Review winds and pilot reports and keep room to turn away.",
     find: "mountain breeze,valley breeze,downslope wind,upslope wind,diurnal,katabatic drainage,lee side,ridge crossing,terrain winds",
     source: "AWH 10, 16, 18 · AIM 7-6-7",
   },
   "press": {
-    question: "What would you miss by looking at just the upper right of a station plot?",
-    why: "The chart key tells you whether that space holds pressure or ceiling. On the aviation plot, pair the ceiling with visibility below the circle. A flight under a cloud layer can still run into poor visibility.",
+    question: "Each circle on this weather chart represents a reporting station. On two different charts you see 110 beside the same circle. Does it mean the same thing on both?",
+    why: "Check the chart key before you use a number. On this general chart, 110 means a sea-level pressure of 1,011.0 millibars. On the aviation chart, 110 means a ceiling of 11,000 ft above the ground. Look below the circle for visibility.",
     change: "At 15Z the station reports 1,011.0 mb, a ceiling of 11,000 ft AGL and 10 SM visibility. At 18Z the general plot reads 086 at upper right. The WPC aviation plot shows 18 at upper right and 3 below the circle. What changed?",
     answer: "Sea-level pressure fell to 1,008.6 mb. The ceiling fell from 11,000 to 1,800 ft AGL and visibility dropped from 10 to 3 SM. Check current reports, trends, terrain and an escape route before proceeding.",
     find: "station model,station plot,decode surface analysis,WPC,ceiling symbol,sky cover,pressure code,SLP,pressure tendency",
     source: "AWH 25",
   },
   "circ": {
-    question: "The windsock and the forecast aloft point in different directions. Could both be right?",
+    question: "The windsock shows what the air is doing near the ground. Why might a forecast for a few thousand feet overhead show wind from a different direction?",
     why: "Compare Surface and Aloft. Friction near the ground slows the wind and weakens the sideways deflection due to Earth’s rotation. The pressure gradient still pushes the air across the isobars toward lower pressure. Higher up, wind tends to follow them more closely.",
     change: "In this Northern Hemisphere example, which side of a high would you check first for a tailwind flying east above the friction layer?",
     answer: "The north side. Trace the clockwise flow there. It’s moving east. Try Fly east, then reverse the flight. Use actual winds aloft and check for hazards before selecting a route.",

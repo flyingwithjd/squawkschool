@@ -37,6 +37,9 @@ await diagramTest(async({p,open})=>{
   await p.mouse.move(2,2);
   await p.waitForTimeout(1140);
   const bare=await frame();
+  // A few gold pixels belong to the parking marks under the airplane.
+  const unmarked=(s)=>assert.ok(s.gold<s.context*.004,"No gold answer before a choice");
+  unmarked(bare);
   const hold=async key=>{
     await p.waitForTimeout(140);
     assert.equal(await hovered(),key);
@@ -95,6 +98,7 @@ await diagramTest(async({p,open})=>{
   await tour.locator(".ramp-feedback .btn, .ramp-panel .btn.pri").first().click();
   await p.mouse.move(2,2);
   await p.waitForTimeout(1410);
+  unmarked(await frame());
   const rect=await cv.boundingBox();
   let found=false;
   for(const x of [.72,.27,.22,.76,.79,.24,.74,.7,.3,.68,.32]){
@@ -112,12 +116,12 @@ await diagramTest(async({p,open})=>{
   console.log({direct,end});
   assert.ok(end.gold>20&&direct.gold>=end.gold*.93,"Canvas click must retain focus");
   assert.ok(direct.context<=end.context+10);
-  // All three gear choices identify the same geometry. Only the final
-  // click changes the wire color. Use the keyboard to confirm it without
-  // a pointer preview that might otherwise obscure a stale color.
+  // Each location gets a distinct preview. Only the correct location
+  // turns gold, even when confirmed from the keyboard.
   await tour.locator(".ramp-panel .btn.pri").click();
   await p.mouse.move(2,2);
   await p.waitForTimeout(1200);
+  unmarked(await frame());
   await choices.nth(0).click();
   await p.mouse.move(2,2);
   await p.waitForTimeout(550);
@@ -125,14 +129,17 @@ await diagramTest(async({p,open})=>{
   await choices.nth(1).focus();
   await p.keyboard.press("Enter");
   await p.waitForTimeout(310);
-  assert.deepEqual(await frame(),wrongGear);
+  const wrongWing=await frame();
+  unmarked(wrongGear);
+  unmarked(wrongWing);
+  assert.notDeepEqual(wrongWing,wrongGear,"Wingtip and tail previews should differ");
   assert.equal(await color(choices.nth(1)),ivory);
   await choices.nth(2).focus();
   await p.keyboard.press("Enter");
   await p.waitForTimeout(300);
   const solvedGear=await frame();
   console.log({wrongGear,solvedGear});
-  assert.ok(wrongGear.ivory>solvedGear.ivory && wrongGear.gold<solvedGear.gold);
+  assert.ok(solvedGear.gold>20 && wrongGear.gold<solvedGear.gold && wrongWing.gold<solvedGear.gold);
   assert.equal(await color(choices.nth(2)),gold);
 
   // Hovering a detail within a gold assembly must change the wires, not

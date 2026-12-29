@@ -160,7 +160,7 @@ export const reasoning = {
     source: "AFH 11 · C172S POH 3, 7",
   },
   "equip": {
-    question: "The left position light is out. Why can a spare flashlight solve the problem of reading your chart but leave the airplane unfit for tonight’s flight?",
+    question: "The left wingtip light is out. You brought a spare flashlight. What could the flashlight do for you, and what would another pilot still be missing?",
     why: "A flashlight is a backup for the pilot. The airplane’s required position lights help other pilots work out which way it’s moving. The equipment check covers both your ability to see and their ability to see you.",
     change: "Your position lights work, but a passenger is dazzled by the strobes reflecting off low cloud. Which lights can the pilot turn off in the interest of safety?",
     answer: "The pilot in command may switch off the anticollision lights when conditions make that safer. Keep the required position lights on.",
@@ -168,7 +168,7 @@ export const reasoning = {
     source: "14 CFR 91.205(c), 91.209",
   },
   "land": {
-    question: "How could you be lined up on the correct heading and still be aiming at a taxiway?",
+    question: "Two parallel rows of lights lead toward the airport. Even with the right heading, how could you be lining up on a taxiway?",
     why: "Parallel surfaces point in the same direction. The color and arrangement of the lights, the thresholds and the airport diagram help you tell the surfaces apart.",
     change: "The beacon is visible, but neither bright strip matches the diagram. Would descending to get a closer look solve the problem?",
     answer: "Stay at a safe altitude and verify the identification clear of terrain and traffic. On final, go around if unsure. Brightness tells you very little about what is below.",
@@ -219,7 +219,7 @@ export const reasoning = {
   },
   "def": {
     initial: {time:75},
-    question: "Why can a flight logged entirely as day still require position lights?",
+    question: "The sun has set but there’s still light in the sky. Why might you need the airplane’s position lights before you can log any night flying?",
     why: "In the contiguous US the lights rule starts at sunset. There is still civil twilight left, and that time counts as day for logging.",
     change: "Sunset is 19:30 and you intend to be parked by 20:20 with a passenger. You have day currency only. What could a 15-minute delay change?",
     answer: "The delay could put you in the 20:30 passenger window while still flying. Plan enough margin or change the flight so you are certain to stay outside that window unless you have the required recent experience.",
@@ -253,7 +253,7 @@ export const reasoning = {
   "poslights": {
     lessonStart: true,
     initial: {heading:180},
-    question: "A green light appears left of a red one on traffic straight ahead. Why consider a head-on encounter?",
+    question: "You’re looking out the windshield at two lights straight ahead. Green is on your left and red is on your right. Which way might the other airplane be flying?",
     why: "Each wing keeps its own color. Facing the other airplane puts its right wing on your left. If you are approaching head-on or nearly so, both pilots turn right. Check bearing and closure as you scan.",
     change: "You see just one white point straight ahead. Can you conclude that you are overtaking?",
     answer: "No. It may be a tail light, a landing light or something on the ground. Keep well clear and cross-check other cues. If you confirm an overtake, give way and alter course right to pass well clear.",

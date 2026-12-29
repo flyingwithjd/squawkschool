@@ -31,14 +31,25 @@ function skyline(number){
 
 function plan(number="36"){
   return box(0,138,360,181,shadow,"none",0)+line(0,138,360,138,edge)+line(179,138,179,319,edge)+
-    box(68,139,42,67,"#293c53",steel,0)+
-    line(89,139,89,157,ink,2,"7 4")+paintNumber(number,89,185,0,.38,ink)+
-    many(8,i=>line(76+(i+(i>=4?1:0))*3.25,191,76+(i+(i>=4?1:0))*3.25,202,ink,2))+
-    line(89,208,89,311,blue,2,"5 4")+label(10,162,"TOP",dim,"start",14)+
+    box(68,139,42,51,"#293c53",steel,0)+
+    line(89,139,89,147,ink,2)+paintNumber(number,89,173,0,.35,ink)+
+    many(8,i=>line(76+(i+(i>=4?1:0))*3.25,178,76+(i+(i>=4?1:0))*3.25,187,ink,2))+
+    line(89,192,89,315,blue,2,"5 4")+label(10,162,"TOP",dim,"start",14)+
+    label(9,309,"Track",blue,"start",14)+line(55,304,84,304,blue,1.25)+
     label(192,162,"PROFILE",dim,"start",14)+
     line(191,287,355,287,steel,1.3)+box(294,282,66,5,metal,"none",0)+
     many(4,i=>pine(214+i*14,287,.53+.24*(i%3)))+
     line(194,222,325,281,steel,1.5,"5 4");
+}
+
+// The dashed track stays on the extended centerline. Draw the heading
+// from just ahead of the prop so even a small crab angle is legible.
+function noseGuide(heading){
+  const angle=rad(heading), left=heading<0, color=heading?gold:green;
+  const px=89+Math.sin(angle)*59, py=264-Math.cos(angle)*59;
+  return group(arrow(0,-37,0,-68,color,2.6,7),89,264,heading)+
+    line(left?48:130,204,px+(left?-5:5),py,color,1.2)+
+    label(left?9:169,209,"Nose",color,left?"start":"end",14);
 }
 
 // Keep the rear view tied to the calculated component. A runway outside
@@ -126,17 +137,15 @@ export function mount(host,{mode="side",draft={},conditions}={}){
     const up=offset(wing),nose=heading?offset(heading)+(crab?" "+Math.round(Math.abs(heading))+"°":""):"Aligned";
     F.corner("tr",wind);
     const thumb=kt?arrow(180+Math.sign(kt)*45,16,180-Math.sign(kt)*45,16,gold,2.5,8):"";
-    const trail=heading?arrow(89,258,89+Math.sin(rad(heading))*51,258-Math.cos(rad(heading))*51,gold,1.9,6):
-      arrow(89,259,89,208,green,2.4,7);
     const [wx,wy]=mainTireOffset(wing,bank,.94,3.5);
     live.innerHTML=thumb+tailView(180,74,bank,.94,null,null,heading)+
       (wing&&!fwd?group(halo(0,3,11,gold)+dot(0,0,6.5,"none",gold,1.3),180+wx,74+wy):"")+
-      trail+overhead(89,259,142,heading)+
+      overhead(89,264,130,heading)+noseGuide(heading)+
       (fwd?path("M222 206L254 239Q266 254 285 263",gold,2.2)+
         path("M285 263L325 281",blue,2)+dot(267,253,2.7,gold)+
         path("M267 247L309 229V222",steel,1.2)+label(309,213,"Recover",ink,"middle",14)
         :line(217,232.36,325,281,blue,2))+
-      aircraft(225,fwd?196:227,77,fwd?-7:0).repeat(2)+
+      aircraft(225,fwd?196:227,77,fwd?-7:0)+
       label(271,310,fwd?"Steeper descent":"Normal descent",fwd?gold:blue);
     const metrics=[["Wings",wing?up+" low":"Level"],["Rudder",offset(rudder)||"Coordinated"],["Nose",nose]];
     info.replaceChildren(...metrics.map(([title,value])=>h("div",{},h("span",{},title),h("b",{},value))));

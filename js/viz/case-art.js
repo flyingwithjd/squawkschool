@@ -97,10 +97,19 @@ function baseTurn(second) {
       path("M32 140H116Q189 140 212 60",gold,1.7,"none","6 4")+
       plane(211,67,123,-16)+path("M227 19Q180 7 144 37M145 23L144 37L158 36",gold,2.2)+
       text(13,23,"Debrief",ice,15,"start")+text(15,85,"Inside",gold,15,"start")+text(15,105,"rudder",gold,15,"start");
-    return runway(176,47,77,-90)+path("M176 49V163",ice,1.5,"none","5 5")+
-      path("M4 119H180Q224 119 245 90",gold,2.4)+plane(246,89,103,37)+
-      arrow(32,52,0,74)+text(18,32,"Tailwind",gold,15,"start")+
-      text(20,145,"Base",ice,16,"start")+text(343,145,"Past centerline",pale,15,"end");
+  // Show the intended roll-out and the overshoot at the same scale. Keep
+  // both paths readable with the trace paused or reduced motion enabled.
+  const plan="M8 114 H98 C137 114 162 93 162 53 V33";
+  const actual="M8 114 H189 C219 114 243 102 262 78";
+  const sky="#83d2ff";
+  return runway(162,35,68,-90)+path("M162 35V154",ice,1.4,"none","5 5")+
+    path(plan,sky,2.6,"none","7 4")+path("M156 54L162 45L168 54",sky,2.6)+
+    path(actual,gold,2.8)+path("M57 109L66 114L57 119",gold,2.3)+
+    `<g class="base-trace"><path d="${plan}" stroke="${sky}" pathLength="100"/><path d="${actual}" stroke="${gold}" pathLength="100"/></g>`+
+    plane(262,78,91,38)+arrow(21,48,0,73)+
+    text(15,30,"Tailwind",gold,15,"start")+text(180,53,"Final",sky,16,"start")+
+    text(20,140,"Base",ice,16,"start")+text(346,142,"Past centerline",pale,15,"end");
+
 }
 function climbWarning(briefing) {
   const sky = path("M0 117L37 100L63 105L80 95L119 108L184 83L228 110L289 93L324 108L360 85V145H0Z","#334e6a",1,"#102336")+
@@ -413,7 +422,7 @@ export function sketch(unit,id,step) {
 export function sceneArt(unit,id,step) {
   const art=sketch(unit,id,step);
   if(!art)return null;
-  const wrap=h("div",{class:"sc-art","aria-hidden":"true"});
-  wrap.innerHTML=`<svg viewBox="0 0 360 156" focusable="false">${art}</svg>`;
+  const wrap=h("div",{class:"sc-art"});
+  wrap.innerHTML=`<svg viewBox="0 0 360 156" focusable="false" aria-hidden="true">${art}</svg>`;
   return wrap;
 }

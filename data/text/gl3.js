@@ -11,13 +11,14 @@ export default {
     { id: "lift", label: "Lift and angle of attack · PHAK 5", title: "How close is the wing to a stall?",
       first: { more:"Why lift changes and how a stall begins", text:"Imagine testing a wing at a fixed airspeed. As you tilt its leading edge higher into the airflow, will it always make more lift?" },
       body: `<p>[[Angle of attack]] (AOA) compares the wing’s [[chord line]] with the [[relative wind]], the airflow meeting the wing. The horizon helps you see pitch. To judge AOA you also need the airplane’s path through the air. <span class="src">PHAK 5</span></p>
-<p>Lift grows with AOA up to a peak when speed, air density, wing area and configuration stay fixed. Beyond the [[critical angle of attack]], airflow separates over enough of the wing that the lift coefficient falls. That’s a [[stall]]. Lift can still be substantial.</p>
+<p>Lift grows with AOA up to a peak when speed, air density, wing area and configuration stay fixed. At the peak you’ve reached the [[critical angle of attack]]. Increase the angle any further and airflow separates over enough of the wing that lift drops. That’s a [[stall]]. The wing can still be producing substantial lift.</p>
+<p><strong>What does the curve measure?</strong> The <strong>lift coefficient</strong> is a number that tells you how much lift the wing produces for a given airspeed, air density and wing area. With those three held constant, doubling the coefficient doubles the lift. The peak of the curve marks the highest coefficient for that configuration.</p>
 <p><strong>Try zero degrees.</strong> With the wing chord parallel to the airflow, the angle of attack is zero. In this example, a symmetric wing section produces no lift at that angle. A section with an upward curve in its middle, called positive camber, still produces some. Raise the angle a few degrees and both produce upward lift. On a lifting wing, higher flow speed above much of the wing accompanies lower static pressure ([[Bernoulli's principle]]). The pressure distribution also turns the airflow downward. The reaction is the same lift described by Newton’s third law. <span class="src">PHAK 4 · NASA Glenn, Bernoulli and Newton</span></p>
-<p><strong>Now slow down.</strong> Lift also depends on air density, wing area and the square of true airspeed. At the same density and configuration, slowing down in level flight requires a higher lift coefficient. You normally get it by increasing angle of attack. With each increase you use some of the margin to the critical angle.</p>`,
+<p><strong>Now slow down.</strong> True airspeed is your speed through the surrounding air. Lift also depends on air density, wing area and the square of true airspeed. At the same density and configuration, slowing down in level flight requires a higher lift coefficient. You normally get it by increasing angle of attack. With each increase you use some of the margin to the critical angle.</p>`,
       viz: [{ type: "aoa" }, { type: "experiment", opts: { id: "angle" } }],
       body2: `<p><strong>Why can a stall warning surprise you in a turn?</strong> In a steeper level turn, the wing must produce more lift. At the same speed you’re closer to the critical AOA. A properly calibrated [[angle of attack indicator]] can show that shrinking margin even with the airspeed steady. <span class="src">PHAK 5-26–5-27 · PHAK 8-22–8-23</span></p>
 <p>The example 172S has a pneumatic stall warning horn that normally sounds 5 to 10 knots above the stall in all configurations. Treat an unexpected warning as a cue to reduce angle of attack immediately. A nose drop alone can’t confirm recovery. Pull too hard or too soon and you can stall the wing again. <span class="src">C172S POH 4, 7 · AFH 5</span></p>
-<p><strong>Draw two lines in the flare.</strong> One follows the chord. The other follows the airplane’s motion through the air. At 3° chord-up with a 4° descent through still air, the angle between them is about 7°. Raising the chord to 5° as the path levels leaves about 5°. More nose-up and less angle of attack can occur together. The wing’s mounting angle means the chord and the airplane’s pitch reference can differ.</p><p>Air flowing over and under a wing has no requirement to meet up again at the trailing edge. A longer path by itself cannot explain lift.</p>`,
+<p><strong>Draw two lines in the flare.</strong> The flare is the part of the landing just above the runway where you raise the nose to slow your descent. One follows the chord. The other follows the airplane’s motion through the air. At 3° chord-up with a 4° descent through still air, the angle between them is about 7°. Raising the chord to 5° as the path levels leaves about 5°. More nose-up and less angle of attack can occur together. The wing’s mounting angle means the chord and the airplane’s pitch reference can differ.</p><p>Air flowing over and under a wing has no requirement to meet up again at the trailing edge. A longer path by itself cannot explain lift.</p>`,
       kdr: { k: "A wing stalls when its critical angle of attack is exceeded.", d: "In still air, sketch a chord 3° above the horizon and a 4° descent. Label the angle of attack.", r: "You can exceed the critical angle of attack while descending with the nose below the horizon.", codes: ["PA.VII.C.K1", "PA.VII.A.K1", "PA.VII.B.K1"] } },
     { id: "drag", label: "Drag · PHAK 5", title: "Parasite and induced drag",
       body: `<p>Imagine slowing from 120 kt in steady level flight with the same weight, configuration and air density. In this example total drag falls until you reach 100 kt. Keep slowing and it starts to <em>rise</em>. Why?</p>
@@ -99,7 +100,7 @@ export default {
       viz: { type: "groundeffect" },
       kdr: { k: "Close to the runway, less downwash means less induced drag for the same lift.", d: "A wing with a 36 ft span is 9 ft above the runway. What fraction of the span is that? Explain why extra speed prolongs float.", r: "Lifting off too slowly can leave you unable to climb out of ground effect.", codes: ["PA.IV.C.K4"] } },
     { id: "scn", label: "Flight decisions", title: "When the wing is close to its limit",
-      body: `<p>Picture what the wing is doing before you move a control.</p>`,
+      body: `<p>Before you move a control, picture what you’re asking the wing to do.</p>`,
       viz: { type: "scenario", opts: { set: "gl3" } },
       kdr: { k: "An unstable turn to final calls for a go-around. Pulling harder costs stall margin.", d: "A tailwind on base carries you past final. Why would extra inside rudder make a stall especially dangerous?", r: "Even the green arc can include speeds above the handbook’s rough-air recommendation for your current weight.", codes: ["PA.V.A.R5", "PA.VII.B.R5", "PA.VII.A.R4", "PA.I.F.R2"] } },
   ],
@@ -116,7 +117,7 @@ export const reasoning = {
     source: "PHAK 4, 5",
   },
   "lift": {
-    question: "Could you stall with the nose below the horizon?",
+    question: "You’re pointing the nose downhill. Could the wing still reach the angle of attack that makes it stall?",
     why: "Compare the wing with the oncoming air. If you pull hard out of a dive, the nose can swing up faster than the flight path bends. The angle between the chord and the relative wind can reach the stall angle while you’re still descending.",
     change: "Two airplanes show the same pitch attitude. One flies level and one descends steeply. With the same wing setting, which has the greater angle of attack?",
     answer: "The descending airplane. Its flight path points farther below its nose. With the same pitch and wing incidence, the greater gap means a larger angle of attack.",
@@ -133,7 +134,7 @@ export const reasoning = {
   },
   "drag": {
     initial: {speed:62},
-    question: "Why can it take more power to fly slower?",
+    question: "Imagine flying level. You slow down, then have to add power to keep from sinking. Where does the extra drag come from?",
     why: "In level flight the wing still has to support the load. With less airspeed it needs a higher lift coefficient, usually from a higher angle of attack. Induced drag grows. Far enough down the slow side of the power curve, that cost outweighs the drop in parasite drag.",
     change: "You slow down from fast cruise while holding altitude. Does required power rise immediately?",
     answer: "Usually it falls at first. Parasite drag falls quickly as speed drops. The reversal comes below the speed for minimum power, which is slower than the speed for minimum drag in this propeller example.",
@@ -150,7 +151,7 @@ export const reasoning = {
   },
   "vortex": {
     initial: {mode:"xw"},
-    question: "Why might a light crosswind make one runway edge more dangerous after a large airplane lands?",
+    question: "A jet has just landed. Two tubes of spinning air trail from its wings. How can a light crosswind keep one of them over your runway?",
     why: "The two vortices descend, then tend to spread out near the ground. A light crosswind can oppose the outward motion of the upwind vortex, leaving it over the pavement. The other one may travel toward a parallel runway.",
     change: "The wind is now from the right. Which vortex could linger on the runway?",
     answer: "The right, upwind vortex. Wind blowing left opposes its motion to the right. Position is uncertain, so allow spacing and stay clear of the wake path.",
@@ -176,15 +177,17 @@ export const reasoning = {
     source: "PHAK 5",
   },
   "stab": {
-    question: "In steady level flight a 1,950 lb trainer’s tail pushes down with 164 lb. How much lift must the wing supply, and why?",
-    why: "The tail pushes down to balance the nose-down moment from lift behind the CG. The wing carries the airplane’s weight plus the tail’s downforce, or 1,950 + 164 = 2,114 lb. Move the CG forward and the wing force gets a longer arm. The tail must work harder to balance it.",
+    lessonStart: true,
+    initial: {cg:0},
+    question: "This 1,950 lb trainer is flying level. With the balance point at the forward limit, the tail pushes down with about 164 lb of force. How much lift do the wings have to make?",
+    why: "The wings have to support the airplane and balance the downward push of the tail. Add 1,950 + 164 to get 2,114 lb of lift. Why the push at the tail? The wings lift just behind the center of gravity, tending to tip the nose down. Pushing down on the tail balances that turning effect.",
     change: "If the airplane is trimmed hands-off, does that prove it will return to its original attitude after a gust?",
     answer: "No. Trim says the moments balance now. Static stability asks which way the airplane initially responds after a disturbance. Dynamic stability asks what happens to the motion over time.",
     find: "trim vs stability,wing lifts more than weight,center of gravity pivot,why tail downforce,static vs dynamic stability,aft cg control",
     source: "PHAK 5, 10 · POH 6",
   },
   "plan": {
-    question: "A designer stretches a rectangular wing from 36 to 54 ft while keeping its area at 162 square feet. What happens to its chord, aspect ratio and induced drag for the same lift and speed?",
+    question: "Can you make this rectangular wing longer without increasing its area? If the wing still has to produce the same lift at the same airspeed, what might that do to induced drag?",
     why: "The chord of this rectangular wing shrinks from 4.5 to 3 ft. The aspect ratio rises from 8 to 18. Spreading the same lift across a longer span reduces downwash and the rearward tilt of the lift force. That reduces induced drag.",
     change: "At the same lift, speed, air density and span efficiency, going from a 36 ft to a 54 ft span cuts induced drag by 56%. Would the whole airplane have 56% less drag?",
     answer: "No. The comparison holds lift, airspeed, air density and span efficiency fixed. It only covers the drag from making lift. The fuselage, landing gear and wing surfaces still contribute parasite drag.",

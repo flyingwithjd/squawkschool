@@ -204,11 +204,11 @@ if (process.env.BROWSER) {
       assert.equal(await page.locator(".inop-check .hv-step").count(),0);
       await page.goto(home+"/lesson/gl4/see");
       const screen=page.locator(".lookout"), time=screen.locator('input[type="range"]');
-      const timer=screen.locator(".lookout-time button");
+      const timer=screen.locator(".lookout-watch");
       await time.waitFor();
       for (const side of targets) {
         assert.equal(await time.inputValue(),"0");
-        await tap(timer);
+        await tap(screen.locator(".lookout-step"));
         assert.equal(await time.inputValue(),"5");
         assert.match(await time.getAttribute("aria-valuetext"),/5\.0 seconds.*Left traffic.*Right traffic/);
         await time.press("End");

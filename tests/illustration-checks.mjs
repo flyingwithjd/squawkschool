@@ -2,6 +2,7 @@
 // reopening a check after switching examples or consulting the reading.
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
+import {citationLinks} from "../js/core/publications.js";
 import {LESSON_INFO} from "../data/references.js";
 import {mergeSections} from "../js/views/merge-sections.js";
 import {PAGE_ORDER} from "../data/order.js";
@@ -20,7 +21,15 @@ for (const [id,l] of Object.entries(LESSON_INFO)) {
       const check=illustrationCheck(key,types,i,PROMPTS[key],ANSWERS[key],reason);
       assert(check.question && check.answer && reason.source, key+"/"+kind);
       if(check.question===CHECKS[key+"/"+kind]?.[0]) used.add(key+"/"+kind);
-      return {...check,change:reason.change,reason:reason.answer,source:reason.source};
+      // A study copy can display the same panel name for different
+      // chapters. Check every link on the selected pane, down to the page.
+      const refs=citationLinks(reason.source);
+      const book=refs.find(r=>r.book==="Cessna");
+      const source=book && refs.every(r=>r.book==="POH" || r.host===book.host)
+        ? "172S handbook · "+book.panel : reason.source;
+      const urls=refs.filter(r=>r.url).map(r=>r.url);
+      assert(urls.length,key+"/"+kind);
+      return {...check,change:reason.change,reason:reason.answer,source,urls};
     });
     assert.equal(new Set(checks.map(c=>c.question)).size,types.length,key);
     assert.equal(checks.filter(c=>c.question===PROMPTS[key][0] && c.answer===ANSWERS[key]).length,1,key);
@@ -67,7 +76,8 @@ try {
         expect(answer.textContent===check.answer,"answer");
         const sources=document.querySelector(".why-reading .reason-source");
         expect(sources.querySelector(".answer-ref a,summary").textContent.replace(/ ↗$/,"")===check.source,"source");
-        expect(sources.querySelector('a[target="_blank"][rel="noopener"][href^="https://"]'),"direct source");
+        const links=[...sources.querySelectorAll('a[target="_blank"][rel="noopener"][href^="https://"]')];
+        expect(links.length===check.urls.length && links.every((l,j)=>l.getAttribute("href")===check.urls[j]),"source links");
         toggle.click();
         expect(!answer.hidden&&!change.hidden,"reveal");
         expect(change.querySelector("p").textContent===check.change&&details.querySelector("p").textContent===check.reason,"application");

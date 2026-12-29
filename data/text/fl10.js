@@ -55,7 +55,7 @@ export default {
 
 export const reasoning = {
   "poweroff": {
-    question: "Does the test instruction to recover after a full stall apply on an actual approach?",
+    question: "A pilot practices recovering from a full stall at altitude with an instructor. What should that pilot do if the warning horn sounds unexpectedly on final?",
     why: "On approach, respond to an unexpected warning immediately. A planned full stall is a supervised exercise at altitude, with the area cleared and recovery briefed.",
     change: "During single-engine stall practice the terrain rises from 700 to 1,200 ft MSL. To finish at least 1,500 ft above the higher ground, what minimum altitude must you allow in feet MSL?",
     answer: "At 2,700 ft MSL. Start with extra room to finish the entire task at least 1,500 ft above the terrain. Allow for altitude loss during recovery.",
@@ -72,7 +72,7 @@ export const reasoning = {
     source: "PHAK 5 · AFH 5",
   },
   "other": {
-    question: "Why do opposite aileron and rudder inputs sometimes help on final and sometimes lead to trouble?",
+    question: "You’ve used opposite aileron and rudder to land in a crosswind. Why could those same crossed controls be dangerous if you’re skidding through a turn close to a stall?",
     why: "In a crosswind sideslip, bank stops drift and rudder keeps the nose aligned. In a skidding turn, excess inside rudder forces the nose around. Opposite aileron and a pull at high angle of attack can lead to a sudden wing drop.",
     change: "You’re about to overshoot final and feel tempted to use more rudder and back pressure. What can you do instead?",
     answer: "Go around early while the airplane is under control. If there is already a stall warning, reduce angle of attack immediately and follow the recovery procedure.",

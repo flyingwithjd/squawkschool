@@ -48,7 +48,18 @@ await diagramTest(async({p,open,fit,press,touch})=>{
     await fit(f);
     const box=await surface.boundingBox(), m=await marker.boundingBox();
     assert(m.x>=box.x+5 && m.x+m.width<box.x+box.width-5 && m.y>=box.y+5 && m.y+m.height<box.y+box.height-5);
+    // In a close-up even an edge target should be fully in the crop.
+    const zoom=f.locator(".find-zoom");
+    await press(zoom);
+    const detail=await marker.boundingBox();
+    const viewport=await surface.boundingBox();
+    assert.ok(detail.x>=viewport.x && detail.x+detail.width<=viewport.x+viewport.width);
+    assert.ok(detail.y>=viewport.y && detail.y+detail.height<=viewport.y+viewport.height);
+    assert.ok(detail.width>m.width && detail.width<=2*m.width+1);
+    if(m.width<viewport.width*.4)assert.ok(Math.abs(detail.width-2*m.width)<1);
+    await fit(f);
     await press(f.locator("button.btn").last());
+    assert.equal(await zoom.getAttribute("aria-pressed"),"false");
   }
   assert.equal(new Set(charts).size,4);
   await f.locator("img").evaluate(el=>el.decode());

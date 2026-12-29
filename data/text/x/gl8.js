@@ -14,14 +14,14 @@ export default {
     { id: "catgame", at: "taf", label: "Flight category drill · AIM 7-1 · AWH", title: "VFR, MVFR, IFR or LIFR?",
       body: `<p>Which airport has the bigger problem? One reports <code>10SM OVC004</code>. Another reports <code>2SM BR SCT008</code>. Compare the <strong>[[ceiling|Ceiling]]</strong> and <strong>prevailing visibility</strong> separately. The more restrictive one sets the [[flight category|Flight category]].</p>
 <p>At the first airport you can see ten miles horizontally but the cloud deck starts at 400 ft AGL. That gives [[LIFR]]. At the second, scattered clouds leave gaps and give no ceiling. Mist limits visibility to two miles, putting it in the [[IFR]] band.</p>`,
-      viz: { type: "wxgame" },
+      viz: { type: "wxgame", opts: {initial:{cloudPair:true}} },
       body2: `<p><strong>Read the colors on a U.S. weather map.</strong> Work from the most restrictive category up. Stop at the first one that fits. Heights are feet AGL and visibility is in statute miles.</p>
 <ul><li><strong>Purple · LIFR.</strong> Below 500 ft or below 1 SM.</li>
 <li><strong>Red · IFR.</strong> 500 to less than 1,000 ft or 1 to less than 3 SM.</li>
 <li><strong>Blue · [[MVFR]].</strong> 1,000 through 3,000 ft or 3 through 5 SM.</li>
 <li><strong>Green · [[VFR]].</strong> Over 5 SM and either no ceiling or one above 3,000 ft. <span class="src">AWH 3.4.2.14</span></li></ul>
 <p><strong>In a TAF</strong>, check the day and time of arrival. Each <code>FM</code> starts a new prevailing forecast. Check any overlapping <code>TEMPO</code> or <code>PROB30</code> period separately. <span class="src">AWH 27 · NWSI 10-813</span></p>
-<p><strong>Would a green dot clear a ridge?</strong> The color describes one point. Check where the clouds sit relative to the terrain, what you can see along the route and the flight rules for the airspace. Even a low scattered layer can force a change of plan. <span class="src">14 CFR 91.155</span></p>`,
+<p><strong>Would a green dot clear a ridge?</strong> The color describes one point. Check where the clouds sit relative to the terrain, what you can see along the route and the flight rules for the airspace. Even a low scattered layer can force a change of plan. To decide whether you’ll be in [[visual meteorological conditions|VMC (weather)]] (VMC), compare visibility, distance from clouds and any required ceiling with the minimums where you’ll fly. <span class="src">14 CFR 91.155</span></p>`,
       kdr: { k: "Compare ceiling and visibility separately. The more restrictive category sets the airport’s color.", d: "With 10SM SCT008, change just SCT to BKN. Predict the new color and explain what changed.", r: "A green dot can hide low scattered clouds. Check cloud clearance and terrain along the route.", codes: ["PA.I.C.K2a", "PA.I.C.K2b"] } },
     { id: "fbcalc", at: "fb", label: "Winds aloft to groundspeed · PHAK 13 · AWH", title: "Will that tailwind save you time?",
       body: `<p>Use a forecast level to compare winds before choosing a legal cruise altitude. Try the same 60 NM leg both ways at 110 kt [[TAS]]. At the 12,000 ft forecast level <code>2742-03</code> means wind <em>from</em> 270° true at 42 kt. Going east you make 152 kt over the ground. Returning west you make just 68 kt. Predict whether those times will cancel out.</p>

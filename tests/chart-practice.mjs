@@ -49,6 +49,37 @@ await diagramTest(async({p,open,fit,press,touch})=>{
     assert(m.x>=box.x+5 && m.x+m.width<box.x+box.width-5 && m.y>=box.y+5 && m.y+m.height<box.y+box.height-5);
     await press(f.locator("button.btn").last());
   }
+  // At 2× the chart starts at its midpoint. Moving the picture does
+  // not count as a guess, and the original mark must follow the ink.
+  const zoom=f.getByRole("button",{name:"Zoom chart"}),crop=f.locator(".find-crop");
+  await zoom.waitFor();
+  await f.locator("img").evaluate(el=>el.decode());
+  await press(zoom);
+  await surface.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+  const frame=await surface.boundingBox();
+  const rect=await crop.boundingBox();
+  assert.ok(Math.abs(rect.width-2*frame.width)<1);
+  assert.ok(Math.abs(rect.x-frame.x+frame.width/2)<1);
+  assert.ok(await marker.isHidden());
+  const drag=(x,y)=>p.mouse.move(frame.x+x*frame.width,frame.y+y*frame.height,{steps:6});
+  await drag(.64,.49);
+  await p.mouse.down();
+  await drag(.44,.59);
+  await p.mouse.up();
+  const moved=await crop.boundingBox();
+  assert.ok(moved.x<rect.x-.17*frame.width && moved.y>rect.y+.07*frame.height);
+  assert.ok(await marker.isHidden());
+  assert.match(await f.locator(".find-feedback").innerText(),/^Drag/);
+  await surface.press("ArrowLeft");
+  assert.ok((await crop.boundingBox()).x>moved.x+.17*frame.width);
+  const [x,y]=targets[0], after=await crop.boundingBox();
+  await act((after.x-frame.x+x*after.width)/frame.width,(after.y-frame.y+y*after.height)/frame.height);
+  await marker.waitFor();
+  assert.match(await f.locator(".find-feedback").innerText(),/^You found it/);
+  await fit(f,44);
+  await press(f.getByRole("button",{name:"Hide answer"}));
+  assert.ok(await marker.isHidden());
+  assert.equal(await zoom.getAttribute("aria-pressed"),"false");
   await press(p.locator(".switch-lesson-view button").first());
   assert.equal(await menu.inputValue(),"iso");
 });

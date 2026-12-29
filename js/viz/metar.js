@@ -13,7 +13,7 @@ const EX = {
 };
 const PR = {
   UA: ["Type", "UA is routine. Urgent reports use UUA for hazards such as severe turbulence, severe icing or volcanic ash."],
-  "/OV": ["Location", "This position is 20 NM out on the 090° radial of the example ABC VOR. Reports can also reference an airport or a route segment."],
+  "/OV": ["Location", "The pilot was 20 nautical miles east of the ABC station. Read 090° from the station to the airplane. That’s the radial. It tells you where the airplane was, whichever way it was flying."],
   "/TM": ["Time", "The encounter was at 1645 UTC. The pilot may have called later."],
   "/FL": ["Altitude", "The encounter altitude is 6,500 ft MSL. Read 065 in hundreds of feet. The /TB group gives its own layer farther down the descent."],
   "/TP": ["Aircraft type", "A Cessna 172. Compare with an aircraft like yours. The same air can feel very different in a jet."],

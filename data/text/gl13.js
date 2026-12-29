@@ -164,7 +164,7 @@ export const reasoning = {
   },
   "compass": {
     initial: {page:"read"},
-    question: "You see 33 to the right of north on the float compass. If you turn right, will you end up heading 330°?",
+    question: "On a float compass the numbers are printed on a moving card. You see 33, meaning 330°, to the right of N. Would you turn right from north to fly 330°?",
     why: "A right turn from north takes the nose toward east. The numbers on the near side of the drum decrease to your right. Read the mark under the fixed line after the card settles.",
     change: "In the Northern Hemisphere, how does a magnetic compass respond as you begin a right turn from south?",
     answer: "It leads the turn in the Northern Hemisphere. Starting from north it lags and may initially appear to turn the other way. Compare with a correctly set heading indicator.",
@@ -182,7 +182,7 @@ export const reasoning = {
   },
   "gyro": {
     initial: {mode:"rig"},
-    question: "What keeps the reference steady when the instrument case banks?",
+    question: "Picture a spinning wheel inside the instrument. If you bank the airplane and tilt the instrument case, will the wheel tilt with it?",
     why: "The gimbals pivot around the spinning rotor. The rotor resists changes to its orientation. The more slowly it spins, the easier it is to disturb that reference.",
     change: "In the round-gauge 172S here, one vacuum pump warning comes on. Why might the suction gauge still look normal?",
     answer: "Each pump feeds a common manifold. A check valve prevents backflow and the remaining pump may maintain suction. A normal gauge alone can hide lost redundancy. Use the aircraft checklist.",
@@ -190,7 +190,7 @@ export const reasoning = {
     source: "PHAK 8 · C172S POH §7",
   },
   "turn": {
-    question: "Two airplanes make steady, coordinated right turns in level flight. Both turn coordinators show standard rate. Must the bank angles match?",
+    question: "Two airplanes each turn 3° per second, called a standard-rate turn. One is flying faster. Should the pilots expect to see the same bank angle?",
     why: "Both steady turns change heading at 3° per second. At the same weight, a faster airplane needs a greater sideways force for that same rate. In coordinated level flight it needs more bank.",
     change: "Bank stays fixed. You add too much right rudder in a right turn. Which way does the ball move?",
     answer: "Left, to the outside. The turn is too fast for the bank. Ease off the excess right rudder and restore coordination. Avoid trying to save an overshoot by forcing the nose around.",
@@ -199,7 +199,7 @@ export const reasoning = {
   },
   "vsi": {
     initial: {seconds:12},
-    question: "Two seconds after starting to level off, the nose is steady and the altimeter has almost stopped moving. Why might the VSI still show a climb?",
+    question: "You’re leveling off after a climb. The altimeter has nearly stopped moving. Why might the vertical speed indicator (VSI) still show a climb?",
     why: "The diaphragm feels the present pressure. Air passes slowly through the restriction into or out of the case. The needle can still be responding to the last part of the climb.",
     change: "You push the nose lower until the VSI reaches zero. What could the altimeter show next?",
     answer: "A descent. You may have pitched below the attitude needed to hold altitude while the pressure was still equalizing. Cross-check the attitude, airspeed and altitude trend.",
@@ -236,7 +236,7 @@ export const reasoning = {
     source: "PHAK 8 · C172S POH §§3, 5, 7",
   },
   "alt": {
-    question: "How can an altimeter read correctly at the airport and high a few miles later?",
+    question: "You set the altimeter at the airport and it reads the field elevation. A few miles away it shows more height above sea level than you really have. How could that happen?",
     why: "The setting ties the pressure at the airport to a known height there. A change in local pressure shifts that reference. Cold air can also compress the distance between pressure levels above the station. Both can eat into terrain clearance.",
     change: "At 3,000 ft indicated, you turn the setting from 29.94 to the current 29.69 inHg. What changes first?",
     answer: "The hands drop about 250 ft to 2,750 ft. Your true altitude has not changed just because you turned the knob. Check the new reading and the clearance you actually need. Cold air can still leave you lower than the corrected indication.",

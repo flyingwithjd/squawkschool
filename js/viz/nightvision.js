@@ -1,6 +1,6 @@
 // PHAK 17 · AFH 11. A schematic demonstration of sensitivity, not a test
 // of the user's screen or eyesight. Change the gaze while the scene stays put.
-import {frame,chips} from "./base.js?v=0df2eb1fd4";
+import {frame,chips,showPlayback} from "./base.js?v=0df2eb1fd4";
 import {s} from "../core/util.js?v=0df2eb1fd4";
 import {ink,dim,blue,gold,box,group,line,many,dot,path,poly,label,arrow} from "./plot.js?v=0df2eb1fd4";
 import {halo,steel,metal,edge,shadow,badge} from "./drafting.js?v=0df2eb1fd4";
@@ -32,17 +32,21 @@ function landscape(mode){
 function horizon(mode,view){
   const direct=view==="at",day=mode==="sun",x=direct?target:target-76;
   const c=day?shadow:ink;
-  const fade=mode==="dark"&&view!=="off";
+  const hold=view==="hold", night=mode==="dark";
   // The visual angle is schematic. 7.6 view
   // units per degree, with a central zone eight degrees across.
   const light=day?group((direct?path("M-12 -1H12M0 -5V2M-3 2H3",shadow,1.9):line(-6,0,6,0,edge,1.4))+dot(0,0,2.2,direct?shadow:edge),
-    target,level):fade?"":halo(target,level,14,ink);
+    target,level):night && direct?"":halo(target,level,14,ink);
+  // The light is fixed. Only its visibility changes during a long stare.
+  // Leave a completed ring and the final view if motion is reduced.
+  const signal=night && hold?`<g class="gaze-fade" opacity="0">${light}</g>`:light;
+  const timer=hold?`<circle class="gaze-time" cx="${x}" cy="${level}" r="25" fill="none" stroke="${day?shadow:gold}" stroke-width="2" pathLength="100" transform="rotate(-90 ${x} ${level})"/>`:"";
   const gaze=`<circle cx="${x}" cy="${level}" r="30.4" stroke="${day?"#193756":gold}" stroke-dasharray="4 4" stroke-width="1.4" fill="none"/>`+
     group(many(4,i=>group(line(0,-15,0,-7,c,1.7),0,0,i*90)),x,level)+
-    line(x,33,x,43,c,1.2)+badge(x,24,"Gaze",gold,66);
+    line(x,33,x,43,c,1.2)+badge(x,24,hold?"Stare":"Gaze",gold,66);
   const measure=direct?"":
     path(`M${x} 99V104H${target}V99`,c,1.4)+badge((x+target)/2,123,"10°",ink,55);
-  return landscape(mode)+light+gaze+measure+box(0,132,360,4,shadow,"none",0);
+  return landscape(mode)+signal+gaze+timer+measure+box(0,132,360,4,shadow,"none",0);
 }
 
 function receptor(i,cone,active){
@@ -77,8 +81,10 @@ const message={
   sun:["Fine detail","Cones in the center resolve the airplane best in bright light. Compare a direct look with a glance to the side. Off center the image falls away from the area of sharpest vision."],
   dusk:["Less contrast","Both rods and cones contribute in twilight. You can still see some color, but fine detail is harder to pick out. A long stare is a poor search strategy."],
   at:["Light can vanish","The faint light falls on the cone-rich center, where there are no rods. Move your gaze about 10° to the left. Watch the light, then see where its image falls."],
-  off:["Light returns","The target stays put. Looking to the left shifts its image off the center onto a region rich in sensitive rods. Now try holding that same gaze."],
-  hold:["Light fades again","Even off center, a steady image can fade if you stare. Move your gaze every 2–3 seconds or sooner. Choose the short glance again."]
+  off:["Light returns","The target stays put. Looking to the left shifts its image onto a region rich in sensitive rods. Try Stare and watch the same spot as the ring fills."],
+  sunHold:["Look directly for detail","Holding your gaze off to the side won’t sharpen the airplane’s outline. Try Direct. In daylight, you can pick out more detail at the center of your vision."],
+  duskHold:["The light is still there","At twilight, rods and cones are both working. Keep Stare selected and switch to Dark sky. Watch the light as the ring fills."],
+  hold:["Light fades again","Even off center, a faint light can fade if you stare. Keep shifting your gaze every 2–3 seconds or sooner. Try Glance to pick it up again."]
 };
 
 export function mount(host,{initial={}}={}){
@@ -87,14 +93,15 @@ export function mount(host,{initial={}}={}){
   const svg=s("svg",{class:"full",viewBox:"0 0 360 276",role:"img"},F.stage);
   let mode=initial.mode??"dark",view=initial.view??"at";
   chips(F.ctrl,Object.entries(lightNames),mode,v=>{mode=v;draw();},{label:"Light level"});
-  chips(F.ctrl,[["at","Direct"],["off","Glance 10° left"],["hold","Stare 10° left"]],view,v=>{view=v;draw();},{label:"Where you look"});
+  chips(F.ctrl,[["at","Direct"],["off","Glance 10° left"],["hold","Stare 10° left"]],view,v=>{view=v;if(v==="hold")showPlayback(F.stage);draw();},{label:"Where you look"});
   function draw(){
-    const [result,why]=message[mode==="dark"?view:mode];
+    const key=mode==="dark"?view:view==="hold"?mode+"Hold":mode;
+    const [result,why]=message[key];
     const name=mode==="sun"?"Photopic":mode==="dusk"?"Mesopic":"Scotopic";
     svg.innerHTML=horizon(mode,view)+cutaway(mode,view);
     svg.setAttribute("aria-label",lightNames[mode]+", "+directions[view]+". "+result+". The image falls "+(view==="at"?"at the fovea":"to the left of the fovea")+".");
     F.caption(name,result);
-    F.explain(`<p>${why}</p><p class="assumptions">The ring follows your gaze. The lower drawing highlights the cells used at this light level. This is a model of vision. <span class="src">PHAK 17 · AFH 11</span></p>`);
+    F.explain(`<p>${why}</p><p class="assumptions">${view==="hold"?"The solid ring shows a three-second stare.":"The dashed ring follows your gaze."} The lower drawing highlights the cells used at this light level. This is a model of vision. <span class="src">PHAK 17 · AFH 11</span></p>`);
   }
   draw();
   return {destroy(){F.destroy();}};

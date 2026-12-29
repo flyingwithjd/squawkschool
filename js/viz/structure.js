@@ -46,9 +46,9 @@ const PARTS = {
     ["str", "Stringers", "Lighter, more numerous lengthwise members. They stiffen the skin, help it keep its shape and carry some of the load."],
     ["form", "Formers", "Ring frames spaced along the fuselage. They give the shape and tie the stringers and longerons together."],
     ["bulk", "Bulkhead", "A former that is also a wall across the fuselage, like the firewall between the engine and the cabin."],
-    ["spar", "Wing spars", "The main spanwise beams of the wing, front and rear. They carry most of the wing's bending loads into the fuselage."],
-    ["rib", "Wing ribs", "Chordwise pieces that give the wing its airfoil shape and tie the spars and skin together."],
-    ["wstr", "Wing stringers", "Light spanwise members that stiffen the wing skin between the ribs."]],
+    ["spar", "Wing spars", "These beams run from the wing root toward the tip. That direction is called spanwise. The spars carry most of the wing’s bending load into the fuselage."],
+    ["rib", "Wing ribs", "Ribs run from the front of the wing toward the back, a direction called chordwise. They hold the skin in the curved shape of the airfoil and attach it to the spars."],
+    ["wstr", "Wing stringers", "These lighter strips run in the same direction as the spars. They help keep the thin skin from buckling between ribs."]],
 };
 const ALL_DESC = "Amber highlights the main load path. Choose a part to isolate it.";
 const DENT_LABEL = ["DENT", "shell can buckle", true, "dent", "t"];

@@ -26,6 +26,20 @@ await diagramTest(async({open,fit,press,p})=>{
   const f=await open("gl14/calc",".e6b-face");
   const pick=k=>press(f.locator("[data-v='"+k+"']"));
   const read=()=>f.locator(".caption").innerText();
+  // Recreate the two checkpoint times, then compare fuel for the same 90 NM.
+  const adjust=(i,value)=>f.locator("input:visible").nth(i).fill(String(value));
+  assert.match(await read(),/24 NM in 16 min/i);
+  assert.match(await read(),/90 kt/);
+  await adjust(1,12);
+  assert.match(await read(),/120 kt/);
+  await adjust(1,16);
+  await pick("fuel");
+  assert.match(await read(),/8 gal \+ 4 gal/);
+  await adjust(0,120);
+  assert.match(await read(),/6 gal \+ 4 gal/);
+  // The decimal-hours example uses a different leg and fuel flow.
+  for(const [i,value] of [100,120,8.5].entries())await adjust(i,value);
+  await pick("time");
   assert.match(await read(),/1 h 12 min/);
   await fit(f);
   await pick("fuel");

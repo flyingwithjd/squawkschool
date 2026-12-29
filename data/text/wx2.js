@@ -1,7 +1,7 @@
 export default {
   sections: [
     { id: "wca", label: "Wind triangle · PHAK 16", title: "Wind correction angle and the wind triangle",
-      body: `<p>Pick two landmarks on a northbound line. A wind from the right pushes you left. To fly a course through both points, aim a little right of north. The airplane’s <strong>heading</strong> is where the nose points. Its [[track]] shows where it actually goes over the ground.</p>
+      body: `<p>Pick a lake and a bridge directly north of it. These landmarks are your <strong>checkpoints</strong>. You’ll use them to tell whether you’re holding your course. A wind from the right pushes you left. To fly a course through both points, aim a little right of north. The airplane’s <strong>heading</strong> is where the nose points. Its [[track]] shows where it actually goes over the ground.</p>
 <p>The difference you plan between course and heading is the [[wind correction angle|WCA]]. In the triangle, the white line shows motion through the air and the amber line adds the wind. The blue result is your ground track and speed. Try a direct headwind. The amber wind arrow now points against the white one. Subtract the wind from true airspeed for groundspeed. With a direct tailwind, add it. <span class="src">PHAK 16</span></p>`,
       body2: `<p><strong>How much correction?</strong> Try a northbound course, wind from 090° at 10 kt and a true airspeed of 100 kt. The wind carries you west at 10 kt. Point far enough east of north to cancel that drift.</p>
 <p>For small angles, estimate the correction in degrees with <strong>60 × crosswind ÷ [[TAS]]</strong>. Here, 60 × 10 ÷ 100 gives 6°. Six degrees clockwise from 360° takes you past north to 006°. A flight computer gives about 5.7° of correction.</p>
@@ -29,8 +29,8 @@ export default {
 export const reasoning = {
   "wca": {
     initial: {from:90},
-    question: "Why can a direct crosswind make the trip take a little longer even after you cancel all the drift?",
-    why: "Some of your motion through the air has to carry you upwind. That leaves a little less forward speed along the course. Check the blue side of the wind triangle against the white one.",
+    question: "You want to fly due north over the ground. If you point the nose north and the wind blows from the right, where will you end up?",
+    why: "You’ll drift west. To keep your track over the ground going north, aim the nose a little east, into the wind. Part of your airspeed now carries you upwind. That leaves a little less speed along your route, even with a direct crosswind.",
     change: "At 100 kt TAS, how fast do you cover the ground while holding a course perpendicular to a 20 kt wind?",
     answer: "About 98 kt over the ground. Of your 100 kt through the air, 20 kt acts sideways to cancel drift. Those speeds form a right triangle, so the forward speed is the square root of 100² − 20². Check it in the wind triangle.",
     find: "crab angle, drift, heading, track, wind triangle, WCA, groundspeed",

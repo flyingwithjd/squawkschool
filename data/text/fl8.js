@@ -64,7 +64,7 @@ export default {
 
 export const reasoning = {
   "normal": {
-    question: "Why stop for a dead airspeed indication when the airplane feels fast?",
+    question: "You feel the airplane accelerating down the runway, but the airspeed needle hasn’t moved. Why stop while you still have room?",
     why: "Noise, vibration and ground passing by can all increase while the wing still lacks enough airspeed. A missing indication takes away a key check on acceleration and rotation.",
     change: "The airspeed is rising, but the engine won’t develop the expected power. Does a live airspeed needle clear you to continue?",
     answer: "Reject the takeoff while you can stop. Airspeed alone doesn’t tell you whether you have the climb performance you planned for.",
@@ -88,7 +88,7 @@ export const reasoning = {
     source: "AFH 9 · ACS PA.IV.B",
   },
   "stab": {
-    question: "Why does the airplane touch beyond a marking that held still on final?",
+    question: "Pick a spot on the runway that stays still in your windshield on final. If that’s your aiming point, why do the wheels touch down beyond it?",
     why: "The marking shows where the original descent path meets the runway. The roundout makes the path flatter, so you travel farther before reaching the surface.",
     change: "Cross the threshold with extra speed. Should you push the airplane down to save the touchdown point?",
     answer: "Extra speed can lengthen the float. Pushing down risks a bounce or a nosewheel arrival. Go around promptly when the landing is in doubt.",
@@ -96,7 +96,7 @@ export const reasoning = {
     source: "AFH 9 · ACS PA.IV.B",
   },
   "stab/2": {
-    question: "Why use the actual landing checklist even when you remember GUMPS?",
+    question: "A pilot says “GUMPS” as a last check before landing. Which parts of that reminder would be different in a Skyhawk and a retractable-gear airplane?",
     why: "This 172S has fixed gear and a fixed-pitch propeller. There’s no gear lever or propeller control to set. GUMPS prompts a check. The airplane’s own checklist gives the actual items, settings and indications.",
     change: "Now switch to a retractable. Could the gear handle be down and the airplane still be unsafe to land?",
     answer: "A selector movement sends a command. Verify the correct indications for down and locked. If the gear position is uncertain, maintain control and use the airplane’s abnormal procedure.",
@@ -104,7 +104,7 @@ export const reasoning = {
     source: "AFH 9, 18 · C172S POH Sec 4, 7",
   },
   "short": {
-    question: "Why can a faster climb leave you closer to the trees?",
+    question: "You need to clear trees just beyond a short runway. Does climbing the most feet per minute also put you highest when you reach the trees?",
     why: "A high rate of climb measures height per minute. A faster airplane can reach the trees sooner. Check the height gained over the horizontal distance and the procedure that produced the handbook numbers.",
     change: "In a short-field takeoff you’ve cleared the last trees and the climb path ahead is clear. Is there still a reason to hold the obstacle speed?",
     answer: "With the path clear, transition toward best rate. Check the climb, speed and handbook requirements before reconfiguring. Your objective now is height gained per minute.",
@@ -112,7 +112,7 @@ export const reasoning = {
     source: "AFH 6 · ACS PA.IV.E",
   },
   "soft": {
-    question: "What changes in the instant the wheels lift off soft ground?",
+    question: "The wheels lift off a soft grass runway. What has stopped slowing the airplane down? Why might it still be too early to climb away?",
     why: "The wheels stop plowing through the surface. Induced drag is still low in ground effect, so you can accelerate. You may have enough speed to lift off and still be too slow to climb away.",
     change: "The surface was dry when you planned. It’s now deeply rutted. Does a soft-field technique make the old distance usable?",
     answer: "The ruts change wheel resistance and braking. Check reliable data for the actual surface. Delay or choose another strip if you can’t establish the margins.",

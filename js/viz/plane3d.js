@@ -136,10 +136,11 @@ export async function mount(host, opts = {}) {
         previewButtons:S.previewButtons,
         turn:S.viewTurn,
         restoreTurn:v => S.viewCtl?.set(v, true),
+        deflect: pose => animatePose(pose, reduced() ? 1 : 540),
         show(parts, pose, {view, tentative, restoring} = {}) {
           cur = null;
           showCowl();
-          S.focus(parts, 240, {tentative});
+          S.focus(parts, parts.length ? 240 : 0, {tentative});
           if (view) { band(); S.setView(view, restoring ? 1 : 620); }
           animatePose(pose, reduced() ? 1 : 620);
         },

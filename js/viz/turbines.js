@@ -3,6 +3,7 @@
 // stationary. Single representative gas generator. Internal spool layouts,
 // bearings and inlets vary considerably by installation. PHAK Ch 7.
 import {h,s} from "../core/util.js?v=0df2eb1fd4";
+import { traceControl } from "./base.js?v=0df2eb1fd4";
 const kinds={
   fan:["Turbofan","Air around the core","Follow the outer path. The fan sends some air through the core and some around it. In a high-bypass engine that outer stream supplies much of the thrust and helps reduce exhaust noise."],
   jet:["Turbojet","A fast exhaust jet","Here the air goes through the core. After the turbine takes enough energy to drive the compressor, the nozzle accelerates the hot gas to produce thrust."],
@@ -74,6 +75,7 @@ export function mount(host,{initial}={}){
   const stage=h("div",{class:"stage"});
   const svg=s("svg",{role:"img","aria-label":"Air travels left to right through a compressor, a combustion chamber and a turbine."});
   stage.append(svg);
+  const trace=traceControl(stage,stage,"airflow animation");
   const tabs=h("div",{class:"machine-input",role:"group","aria-label":"Engine type"});
   const heading=h("span",{class:"label"},"Power path · PHAK 7");
   const title=h("h3"),description=h("p");
@@ -91,5 +93,5 @@ export function mount(host,{initial}={}){
     section(svg,id);
   }
   select(Object.hasOwn(kinds,initial?.kind) ? initial.kind : "fan");
-  return {destroy:()=>root.remove()};
+  return {destroy(){trace.destroy();root.remove();}};
 }

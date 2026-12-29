@@ -30,7 +30,7 @@ export default {
 export const reasoning = {
   "what": {
     question: "You planned 90 kt over the ground and 9 gallons per hour. Now you’re making 75 kt at the same fuel flow. Why will you need more fuel to fly the same leg?",
-    why: "Yes. A headwind can cut your groundspeed without changing fuel flow. Reaching the same place takes more minutes. Each extra minute at 9 gallons per hour uses another 0.15 gallon.",
+    why: "You burn fuel by the hour. At 75 kt you cover fewer miles in that hour, so you need more time and fuel for the same leg. At 9 gallons per hour, each extra minute costs 0.15 gallon.",
     change: "You’re 30 NM away and the groundspeed drops from 90 to 60 kt. At a steady 9 gallons per hour, what does the delay cost?",
     answer: "Time increases from 20 to 30 minutes. The extra ten minutes use 1.5 gallons. Recheck usable fuel, the landing margin and the time of darkness while you have choices.",
     find: "late arrival, fuel burn, groundspeed, headwind, twilight, arrival delay, ETA",
@@ -46,7 +46,7 @@ export const reasoning = {
   },
   "how": {
     initial: 1,
-    question: "You need a lighted runway after dark. Cedar has 5,200 ft of pavement but reports MIRL U/S. Why might a shorter lighted runway be a better choice?",
+    question: "You need a lighted runway tonight. Cedar has 5,200 ft of pavement with runway lights listed in the directory. How would you check whether you can use them?",
     why: "Cedar’s medium-intensity runway lights are out of service. The lighted taxiway may be easier to see than the runway. Verify the other field’s lighting, landing distance and conditions before choosing it.",
     change: "Another pilot says the lights worked yesterday. An active notice lists them out during your arrival. Which changes your plan?",
     answer: "Use the current notice. Check for updates from an appropriate source and verify another suitable lighted field. An earlier observation doesn’t establish present availability.",

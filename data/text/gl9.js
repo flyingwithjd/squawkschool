@@ -132,7 +132,7 @@ export const reasoning = {
     source: "AFH Ch 18 · 172SIM §7",
   },
   "imc": {
-    question: "Why can a VFR pilot lose control in clear air over dark water?",
+    question: "It’s a clear night over dark water. You can’t see where the water ends and the sky begins. How could you start turning without realizing it?",
     why: "Visibility can be good while sky and water merge. Without a horizon a shallow bank can go unnoticed and become a descending turn.",
     change: "The town lights fade and your body says you’re level. A reliable attitude indicator shows a bank. What do you trust?",
     answer: "Use the instrument to level the wings and cross-check pitch and airspeed. Treat the loss of reliable visual references as an emergency. Ask ATC for help as soon as able.",
@@ -140,7 +140,7 @@ export const reasoning = {
     source: "AFH Ch 18 · AIM 6-2",
   },
   "help": {
-    question: "Why might a pilot in distress keep an assigned transponder code?",
+    question: "The engine quits while you’re talking to Approach. You’re flying the glide and you’ve picked a field. Why might you leave both the radio frequency and the transponder code alone?",
     why: "An established contact already connects the aircraft and controller. An unnecessary code or frequency change can disrupt that link.",
     change: "Now you’re in distress, starting on 1200 and unable to establish immediate contact. What changes?",
     answer: "Squawk 7700 with altitude reporting if equipped. Keep trying to get help, using 121.5 MHz if necessary. Stay in control and give the essential details first.",
@@ -148,7 +148,7 @@ export const reasoning = {
     source: "AIM 6-3-2",
   },
   "descent": {
-    question: "Why can a safe recovery altitude over the valley be too low over the ridge?",
+    question: "In an emergency descent, you need room to stop descending and return to level flight. Why could an altitude that works over the valley be too low over the next ridge?",
     why: "The altimeter gives altitude above a reference level. It can’t show rising terrain eating into your recovery space. A descent also takes time to arrest.",
     change: "Your indicated altitude is 6,500 ft. Terrain rises from 2,500 to 5,500 ft. What happens to the room below?",
     answer: "Height above terrain shrinks from 4,000 to 1,000 ft. Check terrain along the path and start recovery with a margin for the airplane’s response.",
@@ -193,7 +193,7 @@ export const reasoning = {
   "systems": {
     lessonStart: true,
     initial: {case:"Static source"},
-    question: "Why would a restricted static line make you appear high and fast in a descent?",
+    question: "You’re descending. The line that carries outside air pressure to the instruments is partly blocked. If the gauges are slow to feel the change, can you trust the altitude and airspeed?",
     why: "Outside pressure rises as you descend. Pressure in a restricted line can lag low. That means too much indicated altitude and too large a difference between pitot and static pressure.",
     change: "A partly blocked static line responds slowly in a climb. With a clear pitot inlet, how will altitude and airspeed read?",
     answer: "Static pressure in the line lags high as outside pressure falls. Altitude and indicated airspeed can both read low. Maintain control and use the applicable procedure.",
@@ -212,8 +212,8 @@ export const reasoning = {
   },
   "kinds": {
     initial: {failure:1,surface:"airport"},
-    question: "Can a landing on a runway still be forced?",
-    why: "Yes. The reason for landing decides the urgency. If an engine failure makes continued flight impossible, reaching pavement does not make the landing precautionary.",
+    question: "One pilot lands in a field with the engine still running. Another reaches a paved runway after the engine quits. Which pilot had no choice about coming down?",
+    why: "The second pilot had to come down. A forced landing means the airplane can’t keep flying. A precautionary landing means it could, but the pilot judges it unwise. Either can happen on or off an airport.",
     change: "A pilot with ample fuel and power lands early at the same airport because the ceiling ahead is falling. Which kind is that?",
     answer: "Precautionary. Landing early keeps choices open while usable weather, power and fuel remain.",
     find: "forced landing, precautionary landing, ditching, losing power, mental traps",
@@ -230,7 +230,7 @@ export const reasoning = {
   },
   "safety": {
     initial: {impact:75},
-    question: "Why can the same indicated airspeed give two different impact energies?",
+    question: "Two identical airplanes touch down at the same indicated airspeed. One faces a headwind, the other a tailwind. Which one has more energy to lose before it stops?",
     why: "In the same air density, a tailwind increases groundspeed for the same true airspeed. The horizontal energy to lose on the ground grows with groundspeed squared.",
     change: "One airplane touches down at 60 kt groundspeed. Another of equal mass touches down at 90 kt. How much more horizontal energy does it carry?",
     answer: "The speed ratio is 1.5. Square it and you get 2.25 times as much energy. Preserve the required flying speed and consider wind in site selection.",
@@ -238,7 +238,7 @@ export const reasoning = {
     source: "AFH 18",
   },
   "terrain": {
-    question: "Why can a field within best glide range still be unusable?",
+    question: "You can glide as far as the near edge of a field. What else needs to fit between you and a safe stop?",
     why: "The estimate can use every foot of height just to reach the field. You also need a path clear of obstacles and space to set up, touch down and stop.",
     change: "You have three minutes of glide before reaching field elevation. At 70 kt through the air into a 20 kt headwind, can you cover the 3 NM to the field?",
     answer: "Groundspeed is 50 kt, so three minutes covers 2.5 NM. You would run out of height half a mile short even before allowing for setup.",
@@ -254,7 +254,7 @@ export const reasoning = {
     source: "AFH 18",
   },
   "eft": {
-    question: "Why lower the nose while already close to the ground?",
+    question: "You’ve just lifted off. The engine stops while the nose is still up for the climb. Why might lowering the nose be the most urgent thing you do?",
     why: "At climb pitch, losing thrust costs airspeed very quickly. Changing pitch promptly keeps the wing flying so you can control the landing.",
     change: "The engine fails on the takeoff roll with the wheels still on the ground. What changes?",
     answer: "Close the throttle and stop under control using the airplane’s procedure. Brief the ground and airborne actions separately before departure.",

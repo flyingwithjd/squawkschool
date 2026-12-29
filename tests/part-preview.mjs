@@ -35,8 +35,8 @@ await diagramTest(async({p,width,touch,open,press})=>{
   await wait();
   if(!touch){
     await centre(cv);
-    // The vertical fin sits about a quarter of the way across the ramp.
-    await point("tail",[[.26,.49],[.26,.52],[.25,.56]]);
+    // Look down the centerline from behind, on the tailplane or fin.
+    await point("tail",[[.5,.72],[.5,.76],[.5,.81],[.5,.88],[.5,.67],[.5,.62]]);
     const tail=await cv.screenshot();
     await p.mouse.move(5,10);
     await p.waitForTimeout(140);

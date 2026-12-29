@@ -8,44 +8,48 @@ import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=0df2eb1fd
 
 // Orbit near the wing spar so the nearer wingtip doesn't force a distant
 // camera. A longer lens keeps both wingtips legible on a wide, short stage.
-const wing = { tg: [-1.6, 3.65, 0], az: 153, el: 15, fov: 25, d: 27, fitAll: true };
+const wing = { tg: [-1.6, 3.65, 0], az: 180, el: 33, fov: 24, d: 27, fitAll: true };
 const side = { tg: [-4.25, 3.9, 0], az: -74, el: 10, fov: 18, d: 27, fitAll: true };
 const nose = { tg: [-3.2, 4, 0], az: -19, el: 5, fov: 18, d: 27, fitAll: true };
 const stations = [
   {
     ask: "The pilot turns the yoke (control wheel) to the right. Which panels move in opposite directions?",
-    view: wing, answer: "ailerons", hits: ["ailerons"],
+    description: "Looking from behind, a panel beyond each wing strut tilts. The right one rises and the left one drops.",
+    pose: {ail: 20},
+    view: wing, answer: "ailerons",
     options: [["flaps", "Inner wing panels"], ["ailerons", "Outer wing panels"], ["tail", "Tail surfaces"]],
     feedback: {
       flaps: "These are flaps. Both go down together when you extend them. Look farther out along the back of each wing.",
       tail: "The elevator and rudder live here. Look for a pair of panels near the wingtips.",
-      ailerons: "The ailerons. As seen from the pilot’s seat, the right goes up and the left goes down. In flight this starts a roll to the right."
+      ailerons: "These are the ailerons. From the pilot’s seat, the right one goes up and the left one goes down. In flight, the airplane starts to roll. The right wing drops and the left wing rises."
     }
   },
   {
-    ask: "Your instructor points to the empennage. Where are they pointing?",
+    ask: "Find the upright fin and the small horizontal surfaces beside it. Which part of the airplane do they belong to?",
+    description: "The fin and horizontal surfaces are together at the back of the airplane.",
     view: side, answer: "tail", hits: ["fin", "rudder", "hstab", "elevator", "trimtab"],
     options: [["tail", "Tail group"], ["fuselage", "Main body"], ["engine", "Powerplant"]],
     feedback: {
-      tail: "The empennage is the whole tail group. On this Skyhawk, the rudder sits on the vertical fin and the elevator hinges behind the horizontal stabilizer.",
+      tail: "Pilots call the whole tail group the empennage. The rudder moves left and right behind the fin. The elevator moves up and down behind the horizontal stabilizer.",
       fuselage: "This is the fuselage. Follow it back past the cabin.",
       engine: "The engine is under the cowling at the nose. Look at the other end of the airplane."
     }
   },
   {
-    ask: "Follow the wheels. What kind of landing gear does this airplane have?",
-    view: nose, answer: "gear", hits: ["gear"],
-    options: [["tailwheel", "Tailwheel"], ["tandem", "Tandem"], ["gear", "Tricycle"]],
+    ask: "Two main wheels sit side by side under the cabin. Where is the third wheel?",
+    description: "The third wheel sits directly below the propeller.",
+    view: nose, answer: "gear",
+    options: [["tailwheel", "Under the tail"], ["wingtip", "Under a wingtip"], ["gear", "Under the nose"]],
     feedback: {
       tailwheel: "A tailwheel sits behind the main wheels. Here, look under the nose.",
-      tandem: "Tandem gear has the main gear in line along the body. Here the two mains sit side by side.",
-      gear: "Two main wheels and one nosewheel make tricycle gear. Look for the nosewheel beneath the engine."
+      wingtip: "Look in the middle, directly below the propeller. That wheel sits farther forward than the two under the cabin.",
+      gear: "One nosewheel ahead of two main wheels makes tricycle landing gear. Picture a tricycle with its single wheel out front."
     }
   }
 ];
 const tied = { empennage:"tail", fin:"tail", hstab:"tail", elevator:"tail", rudder:"tail", trimtab:"tail",
   cowling:"engine", propeller:"engine", fairing:"fuselage" };
-const highlight = { tail: stations[1].hits, tailwheel:["gear"], tandem:["gear"], engine:["cowling","propeller"] };
+const highlight = { tail: stations[1].hits, tailwheel:stations[1].hits, wingtip:["wing"], engine:["cowling","propeller"] };
 
 export function ramp(F, model, {resume, onProgress} = {}) {
   let at = Number.isInteger(resume?.at) && stations[resume.at] ? resume.at : 0;
@@ -80,13 +84,19 @@ export function ramp(F, model, {resume, onProgress} = {}) {
     // Keep the view the learner chose and reuse the three answer buttons.
     correct = false;
     resetAnswers();
-    model.show([], {});
+    demonstrate();
     refreshDiagram();
     remember();
     answers.firstElementChild.focus({preventScroll:true});
   } }, "Try again");
-  const hint = h("span",{class:"ramp-assist"},"Unscored practice");
-  const actions = h("div", {class:"ramp-actions"}, previous, hint, repeat, reveal, next);
+  // Compare the real control deflections with neutral without committing a guess.
+  let turned=true;
+  const yoke=h("button",{type:"button",class:"tour-back ramp-yoke",onclick:()=>{
+    turned=!turned;
+    yoke.textContent=turned?"Center yoke":"Turn yoke right";
+    model.deflect(turned ? stations[0].pose : {});
+  }});
+  const actions = h("div", {class:"ramp-actions"}, previous, yoke, repeat, reveal, next);
   const panel = h("div", { class:"ramp-panel" }, answers, actions, reply);
   F.root.classList.add("ramp-figure");
   F.stage.before(bar, question);
@@ -217,7 +227,9 @@ export function ramp(F, model, {resume, onProgress} = {}) {
       button.setAttribute("aria-pressed", String(button.dataset.part === key));
       button.setAttribute("aria-disabled", String(correct));
     }
-    const pose = key === "ailerons" ? { ail: 20 } : key === "flaps" ? { flap: 25 } : {};
+    // Keep the selected yoke position on a guess. Confirm the movement
+    // on a correct answer or a reveal, even if the learner centered it.
+    const pose = (correct || turned) && q.pose ? q.pose : {};
     model.show(highlight[key] || [key], pose, {tentative: !correct});
     reply.textContent = (revealAnswer ? "" : correct ? "Right. " : "Look again. ") + q.feedback[key];
     status.hidden = true;
@@ -227,7 +239,7 @@ export function ramp(F, model, {resume, onProgress} = {}) {
     panel.classList.toggle("solved", correct);
     next.hidden = !correct;
     reveal.hidden = correct;
-    hint.hidden = correct || at > 0;
+    yoke.hidden = correct || at > 0;
     repeat.hidden = !correct;
     if (restoring) return;
     attempts[at] = {key, revealAnswer};
@@ -240,7 +252,9 @@ export function ramp(F, model, {resume, onProgress} = {}) {
     status.hidden = false;
     next.hidden = repeat.hidden = true;
     reveal.hidden = false;
-    hint.hidden = at > 0;
+    yoke.hidden = at > 0;
+    turned = true;
+    yoke.textContent = "Center yoke";
     panel.classList.remove("solved");
     reply.textContent = "";
     for (const button of answers.children) {
@@ -248,6 +262,13 @@ export function ramp(F, model, {resume, onProgress} = {}) {
       button.setAttribute("aria-pressed","false");
       button.removeAttribute("aria-disabled");
     }
+  }
+  // The pose is evidence. Only an answer or an explicit reveal earns gold.
+  // On a retry leave the student's camera alone.
+  function demonstrate(options) {
+    const q = stations[at];
+    clearButtons();
+    model.show([], q.pose || {}, options);
   }
   function draw(focus = false) {
     active = true;
@@ -258,7 +279,7 @@ export function ramp(F, model, {resume, onProgress} = {}) {
     const q = stations[at];
     swap.textContent = "Explore parts";
     status.textContent = `Try it · ${at + 1} / 3`;
-    question.textContent = q.ask;
+    question.replaceChildren(q.ask, h("span",{class:"sr-only"}," "+q.description));
     if (at === stations.length-1) {
       next.replaceChildren(h("span",{},h("span",{},"Meet the "),"five parts"));
       next.setAttribute("aria-label","Meet the five parts");
@@ -270,7 +291,7 @@ export function ramp(F, model, {resume, onProgress} = {}) {
       type:"button", "data-part":key, onclick: () => choose(key)
     }, label)));
     resetAnswers();
-    model.show([], {}, {view: q.view, restoring: !focus && !!resume});
+    demonstrate({view: q.view, restoring: !focus && !!resume});
     refreshDiagram();
     const attempt = attempts[at];
     if (attempt) choose(attempt.key, attempt.revealAnswer, true);
@@ -303,7 +324,7 @@ export function ramp(F, model, {resume, onProgress} = {}) {
       if (part && MAP[part]) tour(MAP[part]);
       return true;
     }
-    // Identifying a wheel by pointing does not answer what type it is.
+    // Tapping a wheel lets students inspect it before choosing its location.
     if (part && at < 2) choose(tied[part] || part);
     if (part === "gear" && at === 2 && !correct) model.show(["gear"], {}, {tentative:true});
     return true;
@@ -351,7 +372,9 @@ export function staticRamp(host, opts) {
         <circle cx="117" cy="60" r="2"/><circle cx="243" cy="60" r="2"/>
       </g>
       <g data-part="flaps"><path d="M92 71H164V83H92Z M196 71H268V83H196Z"/></g>
-      <g data-part="ailerons"><path d="M24 71H92V83H24Z M268 71H336V83H268Z"/></g>
+      <g data-part="ailerons"><path d="M24 71H92V83H24Z"/><path d="M268 71H336V83H268Z"/></g>
+      <path class="ramp-deflection" d="M58 89V110 M52 104L58 110 64 104 M302 47V26 M296 32L302 26 308 32"
+        stroke="#ffda65" stroke-width="2" fill="none" pointer-events="none"/>
       <g data-part="hstab"><path d="M126 156L178 150 234 156V167H126Z"/></g>
       <path data-part="elevator" d="M126 167H176V177H128Z M184 167H234L232 177H184Z"/>
       <path data-part="trimtab" d="M188 172H213V177H188Z"/>
@@ -398,11 +421,13 @@ export function staticRamp(host, opts) {
       return partButtons(group,resolve,show,controller.signal,"button,[data-clickable]");
     },
     explore(key) { this.show(PARTS[key].hl,{}, {view:key==="gear"?nose:wing}); },
+    deflect(pose) { above.classList.toggle("right-yoke", !!pose.ail); },
     show(keys, pose, {tentative=false,view} = {}) {
       if(view){
         const svg=view===nose?front:above;
         if(stage.firstElementChild!==svg)stage.replaceChildren(svg);
       }
+      this.deflect(pose);
       for (const part of stage.querySelectorAll("[data-part]")) {
         const selected = keys.includes(part.dataset.part);
         part.classList.toggle("lit", selected);

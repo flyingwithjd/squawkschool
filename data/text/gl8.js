@@ -26,7 +26,7 @@ export default {
       kdr: { k: "The lowest broken or overcast layer sets the ceiling. If the sky is obscured, look for vertical visibility.", d: "Read FEW008 SCT015 BKN028 OVC060 aloud. Give the lowest base and the ceiling in feet above the field.", r: "A newer SPECI can undo an hourly METAR’s good news. Check the station and observation time.", codes: ["PA.I.C.K2a", "PA.I.C.R2b"] } },
     { id: "taf", label: "TAF · PHAK 13", title: "Reading a TAF",
       body: `<p><strong>Start with your arrival time in UTC.</strong> A routine U.S. [[TAF]] forecasts conditions within 5 statute miles of the center of an airport’s runway complex, usually for 24 or 30 hours. Check for amendments (<code>AMD</code>) and use other products along the route.</p>
-<p>The issue time ends in Z. Read the day-hour pairs in <code>1112/1212</code> as 12Z on day 11 through 12Z on day 12. An ending hour of 24 means midnight at the <em>end</em> of that day.</p>
+<p>Find your estimated time of arrival ([[ETA]]) in UTC. The issue time ends in Z. Read the day-hour pairs in <code>1112/1212</code> as 12Z on day 11 through 12Z on day 12. An ending hour of 24 means midnight at the <em>end</em> of that day.</p>
 <p><strong>Find the prevailing conditions.</strong> Start with the first wind group. Each <code>FM</code> replaces the prevailing forecast at a particular minute. <code>FM111500</code> starts at 1500Z on the 11th. <code>P6SM</code> means visibility over 6 statute miles. Read the same cloud heights as a METAR. <code>CB</code> marks cumulonimbus. <span class="src">AWH 27</span></p>
 <p><strong>Check what could overlap.</strong> In a National Weather Service (NWS) forecast, <code>TEMPO</code> warns of short changes, each up to one hour, together covering less than half the window. If the group lists rain and clouds but leaves out wind, keep the prevailing wind. Even a brief drop in visibility could cover your whole approach.</p>
 <p>For example, <code>10006KT P6SM SCT020 TEMPO 1112/1114 3SM BR BKN008</code> gives a prevailing wind from 100° true at 6 kt, over 6 SM and scattered clouds at 2,000 ft. From 12Z to 14Z on the 11th, allow for temporary mist, 3 SM and an 800 ft ceiling. The wind stays the same. At <code>FM111500 16012G22KT P6SM SCT040 BKN090</code> the new wind is from 160° true at 12 kt gusting to 22.</p>
@@ -60,7 +60,8 @@ export default {
       kdr: { k: "Between G-AIRMET forecasts, plan for hazards shown on either map along your route unless more precise timing is given.", d: "Moderate turbulence is forecast west of the ridge at 15Z and over it at 18Z. How would you plan for a 17Z crossing?", r: "A Convective SIGMET can expire while storms still block the route. Check the next bulletin and current reports.", codes: ["PA.I.C.K2g", "PA.I.C.K2d", "PA.I.C.R1c"] } },
     { id: "pirep", label: "PIREPs and in-cockpit weather · PHAK 13", title: "PIREPs: pilot weather reports",
       body: `<p>You’re considering a 5,000 ft crossing. A nearby pilot report ([[PIREP]]) includes <code>/OV ABC090020 /TM 1645 /FL065 /TP C172</code> and <code>/TB LGT-MOD 040-060</code>. Should you ignore it because that’s 1,500 ft higher? Find the <code>/TB</code> group before you decide.</p>
-<p>Locate <code>/OV</code> for position, <code>/TM</code> for encounter time, <code>/FL</code> for initial encounter altitude and <code>/TP</code> for aircraft type. At 1645 UTC this Skyhawk was 20 NM out on the 090° radial of the example <code>ABC</code> VOR, descending from 6,500 ft MSL. The call could come later. The <strong>turbulence layer</strong> runs from 4,000 to 6,000 ft MSL, right through your planned altitude. <span class="src">AWH 24.5</span></p>
+<p>Locate <code>/OV</code> for position, <code>/TM</code> for encounter time, <code>/FL</code> for initial encounter altitude and <code>/TP</code> for aircraft type. Start at the ground radio station ([[VOR]]) marked <code>ABC</code>. Trace the line going east from the station. That direction, <code>090</code> degrees magnetic, names the [[radial]]. The last three digits, <code>020</code>, put the pilot 20 nautical miles along it. The airplane could be heading any direction.</p>
+<p>At 1645 UTC this Skyhawk was descending from 6,500 ft MSL. The call could come later. Other reports can give a position relative to an airport or along a route. The <strong>turbulence layer</strong> runs from 4,000 to 6,000 ft MSL, right through your planned altitude. <span class="src">AWH 24.5</span></p>
 <p>Compare the bases too. In this report, <code>/SK BKN035-TOP055</code> puts the broken layer between 3,500 and 5,500 ft MSL. A nearby METAR gives heights above the station. Check the terrain and your way out before you commit to a crossing.</p>
 <h3>What would help the next pilot?</h3>
 <p>You can report turbulence from a light airplane. Include the type. A Cessna 172 and a transport jet may experience the same air differently. Tell ATC or Flight Service what happened in plain language. Try this separate example. “Ten miles west of Summit at 1630 Zulu, Skyhawk, moderate turbulence between four and six thousand on descent.” Add how long it lasted and what it did to the airplane. Even a smooth ride in an area of forecast turbulence is worth reporting.</p>
@@ -101,7 +102,7 @@ export const reasoning = {
     source: "PHAK 16 · AWH 27.2 · 14 CFR 91.159",
   },
   "catgame": {
-    question: "Why can an airport with clouds at 800 ft still show green?",
+    question: "You’ve got 10 statute miles of visibility and scattered clouds at 800 ft. What category would you expect on a weather map? What if those clouds fill more of the sky?",
     why: "The station color uses the ceiling and visibility. Few or scattered clouds leave at least half the sky open and don’t set a ceiling. You still have to avoid the clouds.",
     change: "Your report changes from 10SM SCT008 to 10SM BKN008. Where would the dot move on the color scale?",
     answer: "From green VFR to red IFR. Visibility hasn’t changed, but the broken layer now puts the ceiling at 800 ft AGL. Recheck your route and legal limits before flying.",
@@ -117,7 +118,7 @@ export const reasoning = {
     source: "AWH 15.2.5, 22.8.1",
   },
   "atcwx": {
-    question: "Can a gap between radar echoes or an ATC vector still lead a VFR pilot into cloud?",
+    question: "A controller offers a heading, called a vector, through a gap between radar echoes. Could that heading still take you into a cloud?",
     why: "A precipitation echo tells you what reflected radar energy. You still need outside references and cloud clearance. A controller can miss the cloud that blocks your view.",
     change: "An assigned vector is taking you toward a lowering cloud deck. What can you do while the way back is clear?",
     answer: "Tell ATC you’re unable to accept the heading due to weather and request a change or a return. Act early enough to stay in visual conditions. Use emergency authority if necessary.",
@@ -133,7 +134,7 @@ export const reasoning = {
     source: "AWH 11, 25, 27",
   },
   "pirep": {
-    question: "A descending pilot reports /FL065 and /TB LGT-MOD 040-060. Why would someone at 5,000 ft care?",
+    question: "A Skyhawk starts a descent at 6,500 ft and reports turbulence. You plan to fly at 5,000 ft. Which part of the pilot report tells you whether you’ll cross the rough layer?",
     why: "A report can cover several layers and the call can come later. The initial altitude was 6,500 ft MSL. The turbulence group puts light to moderate turbulence between 4,000 and 6,000 ft MSL, including 5,000 ft.",
     change: "Two aircraft report different rides at the same spot. A jet was smooth at 15,000 ft. A Skyhawk at 5,000 ft reports moderate turbulence ten minutes later. You fly a trainer at 5,500 ft. Which carries more weight?",
     answer: "The recent trainer report is closer in altitude, time and aircraft type. Plan for a rough ride in that region and look for safer options. One smooth report higher up cannot resolve the risk below.",
@@ -158,7 +159,7 @@ export const reasoning = {
   },
   "adv": {
     initial: 1,
-    question: "You’ll cross a ridge at 17Z. The 15Z G-AIRMET shows turbulence west of the ridge. Why check the 18Z forecast too?",
+    question: "You’re crossing a ridge at 17Z. A graphical weather advisory (G-AIRMET) shows turbulence west of the ridge at 15Z. Why check the 18Z forecast too?",
     why: "An area of turbulence shown over your route at 18Z may already be there at 17Z. Compare the location and altitude on both forecasts. Unless the advisory gives more precise times, plan for the hazard between them.",
     change: "A turbulence advisory covers 5,000 to 12,000 ft MSL. Would simply descending to 4,500 ft solve the problem over a ridge?",
     answer: "No. First check terrain and obstacle margins, clouds, winds, downdrafts, pilot reports and escape options. The forecast boundary gives no promise of smooth air just outside it. Delay or reroute if needed.",
@@ -166,15 +167,15 @@ export const reasoning = {
     source: "AWH 26 · AIM 7-1 · NWS SCN 26-85",
   },
   "adv/2": {
-    question: "A 1355Z Convective SIGMET covers your river crossing until 1455Z. You’re still on the ramp. Would you fly direct if your crossing slipped from 1445Z to 1500Z?",
-    why: "Moving your crossing from 1445Z to 1500Z puts it five minutes past the end of the 1355Z bulletin. The storms could still block your route. Plan a way around the whole area or delay the flight while you can still decide on the ground.",
+    question: "A Convective SIGMET warns of dangerous thunderstorm activity along your route. It expires at 1455Z. Would a 1500Z crossing put you clear of the storms?",
+    why: "The bulletin has an expiration time. The thunderstorms don’t. Check the next advisory and the weather trend. While you’re on the ground, plan how to stay well clear of the whole area or delay the flight.",
     change: "The latest Convective SIGMET leaves your river crossing outside its outline. A pilot just reported a thunderstorm at the crossing. Would you fly direct?",
     answer: "No. A single storm can block the crossing even without an advisory. Stay well clear, get current reports and check the detour. If you can’t keep a wide margin, wait on the ground.",
     find: "Convective SIGMET, VALID UNTIL, 1355Z, 1455Z, 1500Z, routine bulletin, thunderstorm avoidance, delay, detour",
     source: "NWS SCN 26-85 · Aviation Weather Center · AIM 7-1-27 · AC 91-92 §8.2",
   },
   "sources": {
-    question: "The display just updated. Where was the weather when it was measured?",
+    question: "The radar picture just refreshed on your screen. Did the radar scan that storm just now?",
     why: "The scan, the combined picture and cockpit reception happen at different times. The display can receive a brand-new transmission carrying a return from much earlier.",
     change: "The display age resets to zero when a mosaic is built at 1609Z. The storm was scanned at 1600Z. How old is the radar return at that moment?",
     answer: "It’s already nine minutes old. The cell could have moved or grown since the scan. Compare times, seek current reports and divert well clear before options narrow.",
@@ -200,7 +201,7 @@ export const reasoning = {
   "metar": {
     lessonStart: true,
     initial: {series:"ceiling"},
-    question: "At Des Moines (KDSM), the ceiling drops from 4,000 to 1,200 ft in an hour. Both cloud bases stay put. How can that happen?",
+    question: "A METAR tells you what an airport observed. At Des Moines (KDSM) the ceiling drops from 4,000 to 1,200 ft in an hour. How can that happen when neither layer moves down?",
     why: "At 1253Z, SCT012 means scattered clouds at 1,200 ft. The first broken layer is up at 4,000 ft. At 1353Z, BKN012 tells you the lower layer now covers at least five eighths of the sky. That makes it the ceiling.",
     change: "KDSM reports 10SM BKN012 BKN040 at 1353Z, then 2SM BR SCT012 BKN040 at 1453Z. Has the whole picture improved?",
     answer: "The ceiling improved to 4,000 ft, but the visibility is now poor. Cloud clearance still matters at 1,200 ft. Recheck the complete observation and your plan before relying on one improvement.",
@@ -208,8 +209,8 @@ export const reasoning = {
     source: "AWH 24",
   },
   "taf": {
-    question: "Your 13Z arrival on the 11th has prevailing P6SM SCT020. The TAF also says TEMPO 1112/1114 3SM BR BKN008. Why plan an alternative?",
-    why: "There can be two forecasts to account for at one instant. The prevailing line gives the baseline. A temporary group can put mist or an unexpectedly low ceiling over the airport just when you need it.",
+    question: "Your airport forecast, or TAF, looks good for 1300 UTC on the 11th. Then you spot TEMPO, a temporary change. Could you arrive during the worse weather?",
+    why: "Yes. Normally the forecast calls for more than 6 statute miles and scattered clouds at 2,000 ft. At 13Z you could find 3 miles in mist and a broken ceiling at 800 ft. Plan for both possibilities before heading there.",
     change: "You’ll arrive at 1430Z on day 11. The TAF reads 10006KT P6SM SCT020 TEMPO 1112/1114 3SM BR BKN008 FM111500 16012G22KT P6SM SCT040 BKN090. Which conditions apply?",
     answer: "The 12–14Z temporary window has ended. The first wind still applies until 15Z, so use 100° true at 6 kt, over 6 SM and scattered clouds at 2,000 ft. Check observations and updates too.",
     find: "TAF issue time vs valid time, TAF PROB30, change groups, FM time, forecast at arrival, temporary window, temporary forecast, TEMPO group",
@@ -224,10 +225,10 @@ export const reasoning = {
     source: "AWH 27",
   },
   "fb": {
-    question: "You fly 90 NM into a steady 21 kt headwind and return with a 21 kt tailwind at the same true airspeed. Do the minutes lost and saved cancel?",
-    why: "No. The slower leg lasts longer, so you spend more time fighting the wind. At 110 kt true airspeed a direct 21 kt wind gives 89 kt out and 131 kt back.",
+    question: "At 9,000 ft over Denver the forecast wind is coded 2321. Which part gives you the direction and which part tells you how much wind to plan for?",
+    why: "Read 23 as “from 230° true” and 21 as 21 knots. The −04 is the temperature, −4 °C. If you’re flying at 110 kt true airspeed directly into that wind, you’ll make 89 kt over the ground. Turn around and you’ll make 131 kt.",
     change: "Fly two 90 NM legs at 110 kt true airspeed, first into a 21 kt headwind and then with a 21 kt tailwind. Ignoring climb and descent, is that faster or slower than 180 NM in calm air?",
-    answer: "Slower. Allow about 61 minutes out plus 41 back, roughly 102 minutes. In calm air 180 NM at 110 kt takes about 98 minutes. Recalculate the fuel for both legs.",
+    answer: "Slower. You spend more time fighting the wind than it spends helping you. Allow about 61 minutes out plus 41 back, roughly 102 minutes. In calm air 180 NM at 110 kt takes about 98 minutes. Recalculate the fuel for both legs.",
     find: "FB winds aloft, winds and temperatures aloft, headwind versus tailwind, 9900, wind forecast, groundspeed time",
     source: "AWH 27 · PHAK 16",
   },

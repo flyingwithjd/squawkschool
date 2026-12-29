@@ -33,6 +33,12 @@ export function mount(host, opts = {}) {
   const F = frame(host, { heading:true, cls: "segc capin", corners: { tl: "Example airport", tr: "AIM 4-3-4" } });
   let wdir = ((opts.wind ?? 240) % 360) || 360, wkt = opts.speed ?? 12, showTet = !!opts.initial?.tetrahedron, use = choose(wdir, wkt, "27").use, st = null;
   let south = opts.initial?.field==="B";
+  // Only the runway-choice lesson asks for a prediction. The segmented
+  // circle lesson and the related examples remain live demonstrations.
+  const draft=opts.draft || {};
+  let asking=!!opts.predict && !draft.picked;
+  let feedback="";
+
   const turn = k => (k==="27")!==south ? "right" : "left";
   let compact,L=null,el=null,E={};
   // ---------- scene ----------
@@ -123,6 +129,12 @@ export function mount(host, opts = {}) {
     // north arrow
     const nx = L.W - 50, ny = L.H - 60; s("line", { x1: nx, y1: ny + 30, x2: nx, y2: ny - 26, stroke: INK, "stroke-opacity": 0.5, "stroke-width": 3, "marker-end": defUrl(root,"ahw") }, root); T(root, nx - 22, ny + 12, "N", { anchor: "end", size: L.lab, op: 0.5 });
     E.path = null; E.legNow = "";
+    if(opts.predict){
+      E.ends=s("g",{"aria-hidden":"true"},root);
+      const arrow=path("M-64 0H55M35 -18L55 0 35 18","#94b6d3",5);
+      E.ends.innerHTML=group(arrow,rx0-104,ry)+group(arrow,rx1+104,ry,180);
+      T(E.ends,mid-97,L.dy+L.lab*.35,"Wind",{anchor:"end",size:L.lab,op:.9});
+    }
   }
   // closed pattern for the active runway: final -> runway -> upwind -> crosswind -> downwind -> base, rounded corners
   function pattern(u) {
@@ -148,8 +160,8 @@ export function mount(host, opts = {}) {
   // ---------- controls: fixed rows (readouts, sliders, chips) so nothing reflows as values change ----------
   const rowR = h("div", { class: "seg-ro" }), rowS = h("div", { class: "seg-sl" }), rowC = h("div", { class: "seg-ch" }); F.ctrl.append(rowR, rowS, rowC);
   const RO = {}; for (const k of ["rw", "hw", "xw", "tp"]) { const b = h("b", {}, "–"), sp = h("span", {}, ""); rowR.append(h("div", { "data-k": k }, b, sp)); RO[k] = (v, lab) => { if (b.textContent !== v) b.textContent = v; if (sp.textContent !== lab) sp.textContent = lab; }; }
-  const sDir = slider(rowS, { label: "Wind from", min: 10, max: 360, step: 5, value: wdir, fmt: (v) => String(v).padStart(3, "0") + "°", oninput: (v) => { wdir = v; update(); } });
-  const sSpd = slider(rowS, { label: "Wind speed", min: 0, max: 25, value: wkt, fmt: (v) => v + " kt", oninput: (v) => { wkt = v; update(); } });
+  const sDir = slider(rowS, { label: "Wind from", min: 10, max: 360, step: 5, value: wdir, fmt: (v) => String(v).padStart(3, "0") + "°", oninput: (v) => { wdir = v; feedback=""; update(); } });
+  const sSpd = slider(rowS, { label: "Wind speed", min: 0, max: 25, value: wkt, fmt: (v) => v + " kt", oninput: (v) => { wkt = v; feedback=""; update(); } });
   sDir.el.dataset.k = "dir"; sSpd.el.dataset.k = "spd";
   rowC.append(h("span", { class: "seg-lab" }, "Indicators"));
   chips(rowC, [["0", "Wind sock"], ["1", "+ Tetrahedron"]], showTet?"1":"0", (v) => { showTet = v === "1"; update(); }, { label: "Indicators" });
@@ -161,26 +173,80 @@ export function mount(host, opts = {}) {
     build();
     update();
   },{label:"Airfield pattern layout"});
+  const predict=opts.predict?predictionControls():null;
+  function predictionControls(){
+    const prediction=h("div",{class:"seg-predict"});
+    const prompt=h("strong",{}), answer=h("div",{class:"seg-ch"});
+    const response=h("div",{class:"seg-response",role:"status"});
+    const reverse=h("button",{type:"button",class:"chip"},"Reverse wind");
+    const choices=h("div",{class:"chips",role:"group","aria-label":"Which runway has a headwind?"});
+    for(const end of ["9","27"]){
+      choices.append(h("button",{type:"button",class:"chip",onclick:()=>{
+        feedback=end===use?`Yes. Runway ${end} gives you a ${st.hd} kt headwind.`:
+          `Runway ${end} has a ${st.hd} kt tailwind. On ${use} it’s a headwind.`;
+        asking=false;
+        draft.picked=true;
+        update();
+        reverse.focus({preventScroll:true});
+      }},"Runway "+end));
+    }
+    answer.append(choices);
+    const hint=h("span",{class:"dim"},"The wide end of the windsock faces the wind. The white wind arrow shows which way the air moves.");
+    prediction.append(prompt,answer,hint,response,reverse);
+    F.ctrl.prepend(prediction);
+    reverse.onclick=()=>{
+      asking=true;
+      draft.picked=false;
+      // Use the two winds in the worked example, even after exploring
+      // calm air, the direct crosswind or the landing direction indicator.
+      sDir.set(wdir===120?300:120,false);
+      sSpd.set(12,false);
+      wdir=sDir.value;
+      wkt=sSpd.value;
+      update();
+      choices.firstElementChild.focus({preventScroll:true});
+    };
+    return wind=>{
+      F.root.classList.toggle("seg-asking",asking);
+      for(const node of [rowR,rowS,rowC,airports,reverse])node.hidden=asking;
+      prompt.hidden=answer.hidden=hint.hidden=!asking;
+      response.textContent=asking?"":feedback||wind;
+      prompt.textContent=`Wind from ${wdir}° at ${wkt} kt. Which runway gives you a headwind?`;
+      reverse.textContent=(wdir===120||wdir===300)&&wkt===12?"Reverse wind":wdir===120?"Try 300° at 12 kt":"Try 120° at 12 kt";
+      for(const node of [E.pat,E.trace,E.plane,...Object.values(E.legs)])node.style.display=asking?"none":"";
+      E.ends.style.display=asking?"":"none";
+      if(asking){
+        el.setAttribute("aria-label",wind+" Runway 9 heads east. Runway 27 heads west.");
+        F.caption("","");
+        F.explain("");
+      }
+    };
+  }
   // ---------- update (on change only) ----------
   function update() {
     st = choose(wdir, wkt, use); use = st.use; const lab = turn(use);
     F.root.dataset.field=south?"B":"A";
     const wind=wkt?`Wind from ${wdir} degrees at ${wkt} knots.`:"Calm wind. The sock hangs limp.";
-    const direction=showTet?` Tetrahedron pointing ${use==="27"?"west":"east"}.`:"";
+    const tetra=showTet && !asking;
+    const direction=tetra?` Tetrahedron pointing ${use==="27"?"west":"east"}.`:"";
     el.setAttribute("aria-label",`Field ${south?"B":"A"}. ${wind} Showing Runway ${use}, ${lab} traffic, downwind on the ${south?"south":"north"} side.${direction}`);
     F.root.dataset.rw = use; F.root.dataset.state = st.state; F.root.dataset.hd = st.hd; F.root.dataset.xd = st.xd;
+    predict?.(wind);
+    const selected=asking?null:use;
     // highlight: active runway number + its indicator; everything else stays white
-    E.n27.setAttribute("color", use === "27" ? ACC : INK); E.n9.setAttribute("color", use === "9" ? ACC : INK);
-    for (const k of ["27", "9"]) { const on = k === use; E.ind[k].forEach((l) => { l.setAttribute("stroke", on ? ACC : FAINT2); on ? l.setAttribute("filter", defUrl(l,"gw")) : l.removeAttribute("filter"); }); E.ind[k].t.setAttribute("fill", on ? ACC : INK); E.ind[k].t.setAttribute("opacity", on ? 1 : 0.6); }
+    E.n27.setAttribute("color", selected === "27" ? ACC : INK); E.n9.setAttribute("color", selected === "9" ? ACC : INK);
+    for (const k of ["27", "9"]) { const on = k === selected; E.ind[k].forEach((l) => { l.setAttribute("stroke", on ? ACC : FAINT2); on ? l.setAttribute("filter", defUrl(l,"gw")) : l.removeAttribute("filter"); }); E.ind[k].t.setAttribute("fill", on ? ACC : INK); E.ind[k].t.setAttribute("opacity", on ? 1 : 0.6); }
     if (!E.path || E.path.u !== use) { E.path = pattern(use); E.path.u = use; E.pat.setAttribute("d", E.path.d); placeLegs(); E.legNow = ""; }
     // sock + tetrahedron placement (tetrahedron takes the circle's center when shown)
-    const sockAt = showTet ? [L.cx-115,(L.ry+L.dy)/2] : [L.cx,L.cy];
+    const sockAt = tetra ? [L.cx-115,(L.ry+L.dy)/2] : [L.cx,L.cy];
     E.sock.setAttribute("transform", `translate(${sockAt[0]} ${sockAt[1]})`); drawSock(0);
-    E.tet.style.display = E.tetT.style.display = showTet ? "" : "none";
+    E.tet.style.display = E.tetT.style.display = tetra ? "" : "none";
     E.tet.setAttribute("transform", `translate(${L.cx} ${L.cy}) rotate(${use === "27" ? 180 : 0}) scale(${L.tetS})`); E.tetT.setAttribute("x", L.cx); E.tetT.setAttribute("y", L.cy + (south?-L.R-L.lab*.72:L.R+L.lab*1.52));
     // Wind and the matching sock move toward the same end of the airport.
     E.wrot.style.display = wkt > 0 ? "" : "none"; E.wrot.setAttribute("transform", `translate(${L.W / 2} ${L.H / 2}) rotate(${wdir + 90})`);
-    vectors(); readouts(lab); words(lab); frameFn(performance.now(), !running || reduced());
+    vectors();
+    if(!asking){readouts(lab);words(lab);}
+    frameFn(performance.now(),!running||reduced());
   }
   function placeLegs() { const { bx0, bx1, ry, dy, rx0, rx1 } = L, east = use === "27";
     const bx = east ? bx1 : bx0, ax = east ? rx1 : rx0;
@@ -198,14 +264,14 @@ export function mount(host, opts = {}) {
     set(E.legs.final, (bx + ax) / 2 + (east ? 18 : -18), ry + (south?-L.rw/2-L.leg*.56:L.rw/2+L.leg*1.4)); }
   function set(t, x, y) { t.setAttribute("x", x); t.setAttribute("y", y); }
   function vectors(){
-    const [wx,wy]=pt(wdir+180,wkt?Math.max(21,wkt*L.vs):0);
-    const d=Math.hypot(wx,wy),ox=L.cx+(showTet?80:0),oy=(L.dy+L.ry)/2;
+    const [wx,wy]=pt(wdir+180,asking?132:wkt?Math.max(21,wkt*L.vs):0);
+    const d=Math.hypot(wx,wy),ox=L.cx+(showTet&&!asking?80:0),oy=asking?L.dy:(L.dy+L.ry)/2;
     const x=ox-wx/2,y=oy-wy/2;
     const guides=Math.min(Math.abs(wx),Math.abs(wy))>9?
       path(`M${x} ${y}h${wx}v${wy}`,"#81a2c1",3):"";
-    const tip=Math.min(16,d*.4);
+    const tip=asking?25:Math.min(16,d*.4);
     E.wind.innerHTML=wkt?guides+group(
-      line(0,0,d-tip*.74,0,INK,4)+dot(0,0,3.8,INK)+
+      line(0,0,d-tip*.74,0,INK,asking?7:4)+dot(0,0,asking?7:3.8,INK)+
       path(`M${d-tip} ${-tip*.58}L${d} 0L${d-tip} ${tip*.58}Z`,INK,1,INK),x,y,wdir+90):"";
   }
   function readouts(lab) {

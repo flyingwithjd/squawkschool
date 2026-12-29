@@ -238,7 +238,7 @@ export function mount(host,{draft={},teaching=false,initial}={}){
       deck=shuffle(conditions.map((_,i)=>i).filter(i=>i!==first));
     }
   }
-  if(teaching && !current && mode==="metar") current=cloudExample(false);
+  if((teaching || initial?.cloudPair) && !current && mode==="metar") current=cloudExample(false);
   if(current) draw(); else deal();
   F.on(()=>Object.assign(draft,{mode,deck,current,choice,right,total}));
   return F;

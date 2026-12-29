@@ -2,7 +2,7 @@ export default {
   sections: [
     { id: "dec", label: "The decision · AFH 9", title: "Deciding to go around",
       body: `<p>You’re fast and high. You know the runway well. You tell yourself, “I can fix this in the flare.” That’s <strong>landing expectancy</strong>. Pride can turn the decision into a test of whether you can pull it off. Decide what a safe approach looks like <em>before</em> you turn final.</p>
-<p><strong>Check the trend.</strong> Are speed, descent, alignment and configuration within the limits you briefed? Is the touchdown point still within reach with normal corrections? In [[visual conditions|VMC (weather)]], 500 ft above airport elevation is the usual stabilization check. In instrument conditions the usual point is 1,000 ft above airport elevation. Use the applicable procedure and your instructor’s criteria. <span class="src">AFH 9</span></p>
+<p><strong>Check the trend.</strong> Are speed, descent, alignment and configuration within the limits you briefed? Is the touchdown point still within reach with normal corrections? In [[visual meteorological conditions|VMC (weather)]] (VMC), 500 ft above airport elevation is the usual stabilization check. In [[instrument meteorological conditions|IMC]] (IMC) the usual point is 1,000 ft above airport elevation. Use the applicable procedure and your instructor’s criteria. <span class="src">AFH 9</span></p>
 <p>Anything that makes a safe landing doubtful can end the approach. Go around promptly for an unstable approach, a runway conflict or a tower instruction. In a typical piston traffic pattern, a loss of stability below 300 ft AGL calls for an immediate go-around. Never wait for 300 ft if a safe landing is already in doubt. <span class="src">AFH 9</span></p>`,
       viz: [{ type: "worked", opts: { example: "fl4/dec" } }, {type:"bounce"}],
       body2: `<p><strong>What if the airplane bounces?</strong> When the mains hit hard, the tail can keep moving down. That sudden increase in [[angle of attack|Angle of attack]] can add enough lift to put you back in the air. How much the airplane pitches up and how much speed it still has both matter.</p>
@@ -41,7 +41,7 @@ export default {
 
 export const reasoning = {
   "dec": {
-    question: "You’re outside your height and speed limits at the 500 ft visual check. Why go around even if the runway is clear?",
+    question: "You agreed to be on speed and on the right path by 500 ft above the airport. You’re high and 10 kt over the top of your range. Why climb away if the runway is clear?",
     why: "A high approach can put the touchdown farther down the runway. Extra speed can lengthen the float. Go around at the agreed limit while you still have room to fly a normal climb.",
     change: "You’re stable at the visual check. At 200 ft AGL a gust pushes you far outside your limits. Does the earlier check still count?",
     answer: "Reassess now. Start the go-around immediately. The earlier check only described the approach at that moment.",
@@ -58,7 +58,7 @@ export const reasoning = {
   },
   "exec": {
     initial: {mode:"trim"},
-    question: "Why might you need forward pressure as you add go-around power in a 172 trimmed for landing?",
+    question: "The airplane is trimmed to descend for landing. You’ve decided to go around. As you add power, why might you need to push forward even though you want to climb?",
     why: "The airplane was trimmed for a slow descent. Power can lift the nose so rapidly that the angle of attack gets too high. Controlling that rise lets the airplane gain or keep the speed for climb.",
     change: "In a 172 go-around, you’ve stopped the nose from pitching up, but it starts to swing left. Would more forward pressure solve that?",
     answer: "Use the right rudder needed to control yaw. Set pitch for the climb and relieve control pressure with trim when the attitude is established.",

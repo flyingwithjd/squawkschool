@@ -52,7 +52,7 @@ export default {
 export const reasoning = {
   "cp": {
     initial: {maneuver:"Drift"},
-    question: "You were assigned 4,500 ft and heading 120°. Your wings are level and you’re holding 120°, but the altimeter reads 4,700 ft. How could you have missed the climb?",
+    question: "You’ve been assigned 4,500 ft and a heading of 120°. The wings are level and the heading is right. What else would you check before saying you’re holding altitude?",
     why: "Level wings tell you about bank. You could still be climbing. Your last pitch or power change may have started a slow climb. Include altitude, speed and their trends as you return to attitude.",
     change: "Your eyes keep moving between attitude, heading and altitude in a climb. You miss airspeed. Which scan error is that?",
     answer: "That’s an omission. You kept scanning but missed a key instrument. Sample airspeed to see if you’re trading away too much speed for the climb.",
@@ -60,7 +60,7 @@ export const reasoning = {
     source: "IFH 6",
   },
   "man": {
-    question: "Two trainers turn at 3° per second and roll level at the same rate. Why would the one at 120 kt true airspeed need more lead than the one at 80 kt?",
+    question: "Two pilots turn at 3° per second. Both roll their wings level at the same rate. Why would the faster airplane need to start rolling out farther ahead of the target heading?",
     why: "Holding the same turn rate at a higher true airspeed needs more bank. If you remove bank at the same number of degrees per second, you spend longer turning as you level the wings.",
     change: "You roll out faster while keeping the same entry speed, bank and lead. How does the final heading change?",
     answer: "You turn through fewer degrees as the bank comes off, so you may finish short. The amount of lead depends on the particular rollout. Check the result and adjust on the next turn.",
@@ -78,7 +78,7 @@ export const reasoning = {
   },
   "ua": {
     initial: {panel:2},
-    question: "Why can pulling harder in a steep nose-low turn make the recovery more difficult?",
+    question: "The nose is low, the airplane is banked steeply and the airspeed is increasing. What will a hard pull do while the wings are still tilted?",
     why: "With the lift vector tilted, part of the extra lift tightens the turn. Pulling hard also increases load while the airspeed is building. Manage power and bank before smoothly easing out of the dive.",
     change: "The wings are level now, but altitude keeps falling rapidly and airspeed is increasing. Is the recovery complete?",
     answer: "No. Level wings tell you about bank. Check pitch and performance together. Follow the aircraft’s recovery procedure, control the load and airspeed, then verify that the trends stabilize.",

@@ -22,8 +22,8 @@ export default {
 export const reasoning = {
   "what": {
     initial: 2,
-    question: "Why does moving a bag forward help with balance but leave an overweight airplane overweight?",
-    why: "Moving the same bag reduces its arm and moment. The scale would still show exactly the same number of pounds.",
+    question: "You’re within 15 lb of the takeoff limit. Your passenger brings a 30 lb bag. Could you solve the problem by putting it in the front seat?",
+    why: "The 30 lb bag puts you 15 lb over the 2,550 lb limit. Moving it forward changes the arm, moment and balance point. It still weighs 30 lb. Reduce the load, then check the balance and the remaining fuel for the trip.",
     change: "Your takeoff weight is 2,565 lb against a 2,550 lb limit. You remove 2.5 gallons of avgas at 6 lb per gallon. Which check does that solve?",
     answer: "Only takeoff weight. The 15 lb reduction brings you to 2,550 lb. Rework fuel needs, reserves, CG, baggage limits, landing weight and performance before accepting that plan.",
     find: "takeoff weight,baggage limits,weight vs balance,fuel for baggage,excess baggage,overweight with baggage,too much baggage,over gross weight",
@@ -31,7 +31,7 @@ export const reasoning = {
   },
   "how": {
     initial: 1,
-    question: "You lift off 1,260 ft along a 2,000 ft runway. You need 2,160 ft total to reach 50 ft. Why won’t the remaining 740 ft get you over 50 ft trees at the end?",
+    question: "With a tailwind you can lift off in 1,260 ft, but you need 2,160 ft to climb to 50 ft. The runway is 2,000 ft long with 50 ft trees at the far end. Will you clear them?",
     why: "With the tailwind, you lift off at 1,260 ft and need 2,160 ft to reach tree height. The climb alone takes 900 ft of horizontal distance. With only 740 ft to the trees, you’re 160 ft short.",
     change: "In calm air you reach 50 ft after 1,800 ft. Trees 50 ft tall stand 2,000 ft from the start of the roll. Does that give you 200 ft of height above them?",
     answer: "No. In the calm example the airplane reaches 50 ft with 200 ft of horizontal distance left. Check the actual conditions, climb performance, terrain and your margin before choosing a runway.",

@@ -23,7 +23,7 @@ export default {
 export const reasoning = {
   "learn": {
     initial: {group:"same",sign:"toff"}, lessonStart: true,
-    question: "You see 22 in yellow on black, in black with an arrow on yellow and in white on red. What does each sign tell you?",
+    question: "One sign tells you where you are. Another points the way. A third marks a place to hold. How do you tell them apart if all three say 22?",
     why: "Yellow numerals on black identify Runway 22 under you. Black numerals with an arrow on yellow point along a route toward 22. White numerals on red mark a mandatory instruction at a boundary.",
     change: "A white 2 on black passes your wing during rollout on 22. What changed?",
     answer: "You just passed a distance sign indicating about 2,000 ft remaining. Confirm your stopping limit separately, especially if you have accepted LAHSO.",

@@ -107,7 +107,7 @@ const types={
 };
 export function mount(host,{initial}={}){
   const selection=initial?.mode??"rad";
-  const {F,draw}=weatherWindow(host,"fogt","Fog at the field",220,"AWH 18");
+  const {F,draw}=weatherWindow(host,"fogt","Fog at the field",220,"AWH 18","fog animation");
   function show(key) {
     const [,make,title,detail,tip]=types[key];
     draw(make(),title+". "+detail,title,detail,tip);

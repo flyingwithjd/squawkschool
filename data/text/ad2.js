@@ -47,7 +47,7 @@ export default {
 
 export const reasoning = {
   "p3": {
-    question: "At another airport, wind is from the north. Runway 9 has 3,600 ft available and Runway 36 has 2,000 ft. What would you gain and lose by switching from 9 to 36?",
+    question: "You’re getting ready for takeoff. The wind is from the north. Runway 9 has 3,600 ft available and Runway 36 has 2,000 ft. What would you gain and lose by switching to 36?",
     why: "Runway 36 points into the wind, so the crosswind drops. You also lose 1,600 ft of runway. Run the 3Ps again and check takeoff distance, obstacles and margins before you commit.",
     change: "The into-wind runway has just reopened after work but is shorter than your takeoff distance with a safety margin. What now?",
     answer: "Stop and review performance with the current conditions and usable length. Keep the margin. Wait for a suitable runway or change the plan.",

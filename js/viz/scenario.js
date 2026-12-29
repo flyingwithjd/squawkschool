@@ -3,7 +3,7 @@
 // never write an answer or a due date in the scored question bank.
 import { revealInPlace } from "./reveal-in-place.js?v=0df2eb1fd4";
 import { htmlScene } from "./kit.js?v=0df2eb1fd4";
-import { chips } from "./base.js?v=0df2eb1fd4";
+import { chips, traceControl } from "./base.js?v=0df2eb1fd4";
 import { sceneArt } from "./case-art.js?v=0df2eb1fd4";
 import { h, shuffle } from "../core/util.js?v=0df2eb1fd4";
 import { autoTerms } from "../core/rich.js?v=0df2eb1fd4";
@@ -34,6 +34,8 @@ export function mount(host, opts={}) {
   const {F,body}=htmlScene(host,{cls:"scen ctrl-top"});
   F.root.insertBefore(F.ctrl,F.stage);
   const draft=opts.draft || {};
+  let trace;
+  F.on(()=>trace?.destroy());
   const sessions=draft.sessions ||= list.map(attempt);
   let active=draft.active ?? 0, tabs, select;
   const complete = i => sessions[i].answers.length === list[i].steps.length;
@@ -126,7 +128,10 @@ export function mount(host, opts={}) {
       h("span",{class:"hv-tag"},"Decision "+(index+1)+" of "+item.steps.length),
       h("span",{class:"sc-steps","aria-hidden":"true"},
         item.steps.map((_,i)=>h("i",{class:i<=index?"on":""}))));
-    const left=h("div",{class:"sc-context"},sceneArt(opts.set,item.id,index));
+    trace?.destroy();
+    const art=sceneArt(opts.set,item.id,index);
+    trace=art?.querySelector(".base-trace")?traceControl(art,art,"path animation"):null;
+    const left=h("div",{class:"sc-context"},art);
     // Decisions often change just one fact. Keep the starting evidence in
     // view so the pilot can compare it with the update without opening history.
     const start=prose("sc-set",item.set);

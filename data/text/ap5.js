@@ -35,7 +35,7 @@ export default {
 
 export const reasoning = {
   "papi": {
-    question: "While you’re lined up with the runway, a white PAPI lamp turns red. Why can that happen without moving left or right?",
+    question: "Look at the four lights beside the runway. You stay on the centerline and one white light turns red. What changed about your view?",
     why: "Each PAPI lamp changes color at a different vertical angle. Drop your eye below one transition and that lamp looks red. The runway edges still give you your line left and right.",
     change: "Two PAPIs aim at 3°. At a viewing angle of 2.80°, why might four lamps show three red while two lamps still show one of each?",
     answer: "Try 2.80° in both views. In the four-light example, a third light has already turned red at about 2.83°. In the two-light example, the last white light stays white until about 2.75°. Both systems aim at 3°.",
@@ -43,7 +43,7 @@ export const reasoning = {
     source: "AIM 2-1-2 · PHAK 14 · AC 150/5340-30J Tables 7-2 and 7-3",
   },
   "vasi": {
-    question: "On a two-bar VASI, how can identical lamps in the near and far bars show different colors to the same pilot?",
+    question: "This runway has two bars of lights, one farther down the runway than the other. From the same seat, how can you see one bar red and the other white?",
     why: "The near and far bars sit at different distances. On path, your eye is above the near bar’s transition and below the far bar’s. That is why the far bar looks red above a white near bar.",
     change: "You see red over white on a two-bar VASI, then sink below both bars’ color-change angles. Which bar changes color?",
     answer: "The near bar turns red. The far bar was already red. Check stability right away and go around if the approach is unstable.",
@@ -69,7 +69,7 @@ export const reasoning = {
   },
   "bcn": {
     initial: {inUse:true},
-    question: "You see pilot-controlled runway lights already on. Why might you still activate them by radio before final?",
+    question: "Another pilot used the radio to turn on the runway lights. They’re still on. Why might you key your own microphone before final?",
     why: "The first pilot may have activated the lights almost 15 minutes ago. Keying as published near the airport starts a fresh period when you need it most. Use the frequency listed for the installation.",
     change: "You see a bright white and green beacon but no runway lights. Does the beacon mean you keyed the right frequency?",
     answer: "No. The beacon helps identify the airport. Verify the lighting frequency, system and operating notes separately. A receiver may also require you to be close to the airport.",

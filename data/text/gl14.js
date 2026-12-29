@@ -37,20 +37,21 @@ export default {
 <p><strong>Use groundspeed for time and fuel.</strong> Divide nautical miles by knots to get estimated time en route (ETE) in hours. Multiply hours by gallons per hour for the fuel you’ll burn on that leg. Allow for wind, forecast weather and all flight phases. For VFR in an airplane plan to reach the first intended landing point with at least another 30 minutes by day or 45 at night at normal cruise. <span class="src">14 CFR 91.151</span></p>`,
       kdr: { k: "To hold course in a crosswind, the nose points upwind of the intended track.", d: "Sketch an eastbound leg with wind from the south. Which side of east should the nose point?", r: "A wind from the south blows north. Pointing north of east would add to the drift instead of canceling it.", codes: ["PA.VI.A.K5a", "PA.VI.A.K5b", "PA.VI.A.K5c", "PA.I.D.K3c"] } },
     { id: "calc", label: "Time, speed, distance and fuel · PHAK 16 · 14 CFR 91.151", title: "Time, speed, distance and fuel",
-      first: { more: "Fuel requirements, reserves and unit conversions", text: `You cross two landmarks 18 NM apart in 12 minutes. Change minutes to hours first. <strong>12 ÷ 60 = 0.2 hours</strong>, so your groundspeed is 18 ÷ 0.2 = <strong>90 knots</strong>. Now reverse it. With 45 NM left at 90 knots, the time is 45 ÷ 90 = half an hour. At 8 gallons per hour that takes 4 gallons. Allow for wind, forecast weather, all flight phases and contingencies. For VFR in an airplane, plan to reach the first intended landing point with at least 30 more minutes by day or 45 at night at normal cruising speed.` },
-      body: `<p><strong>Use groundspeed</strong> because the checkpoints stay fixed to the ground. A headwind increases the time and fuel for the same leg even if the airspeed stays steady. <span class="src">PHAK 16</span></p>
-<ul><li><strong>Estimated time en route (ETE).</strong> Divide distance by groundspeed. At 100 knots, 120 NM takes 1.2 hours. The extra 0.2 hour equals 0.2 × 60 = 12 minutes, so the trip takes 72 minutes.</li>
-<li><strong>Check the speed.</strong> Cover 24 NM in 16 minutes and you have 24 × 60 ÷ 16 = 90 knots. Use 90 knots to update the next estimate if course, wind and airspeed stay the same.</li>
-<li><strong>Fuel for the leg.</strong> Multiply hours by the hourly fuel flow. A 72-minute leg takes 72 ÷ 60 = 1.2 hours. At 8.5 gal/h that’s 1.2 × 8.5 = 10.2 gallons.</li></ul>`,
+      first: { more: "Fuel requirements, reserves and unit conversions", text: `Think in nautical miles per minute. You planned to fly 24 NM in 12 minutes. That’s 2 NM a minute, or 120 knots. Taking 16 minutes means you’re covering only 1½ NM a minute. That’s 90 knots. What happened to your fuel margin?` },
+      body: `<p><strong>Use groundspeed</strong> because the checkpoints stay fixed to the ground. A stronger headwind can slow you down over the ground while your airspeed and hourly fuel flow stay the same. <span class="src">PHAK 16</span></p>
+<ol>
+<li><strong>Check the speed.</strong> Cover 24 NM in 16 minutes and you have 24 × 60 ÷ 16 = 90 knots. Use that for the next leg if course, wind and airspeed stay the same.</li>
+<li><strong>Estimated time en route (ETE).</strong> Divide the distance left by your groundspeed. You planned on 90 ÷ 120 = 0.75 hour, or 45 minutes. At 90 knots the same 90 NM takes a full hour.</li>
+<li><strong>Fuel for the leg.</strong> Multiply hours by the hourly fuel flow. The original plan used 0.75 × 8 = 6 gallons. One hour uses 8 gallons. You can check that in your head. Fifteen extra minutes is a quarter of an hour. A quarter of 8 gallons is 2 gallons.</li></ol>`,
       viz: { type: "e6b" },
       body2: `<h3>Read the flight computer</h3>
 <p>The [[E6B]] has a circular slide rule on one side and a wind calculator on the other. Find the 60 arrow on the rotating disk. That’s your minutes scale, even on a model with a separate ring for hours. Set 60 under your hourly rate on the outer scale. Each distance or fuel quantity on the outside now lines up with a time in minutes. To find an unknown speed, match distance with elapsed minutes and look above 60.</p>
-<p><strong>Place the decimal.</strong> The 12 on the dial could mean 12 or 120. Estimate first. At 100 kt a trip of 120 NM takes a bit over an hour. Eighteen minutes is 18 ÷ 60 = 0.30 hours. Typing 0.18 at 8 gal/h would hide almost a gallon. Match units, too. Multiply knots by about 1.151 for statute miles per hour. <span class="src">PHAK 16</span></p>
+<p><strong>Place the decimal.</strong> The 12 on the dial could mean 12 or 120. Estimate first. Try a new leg. At 100 kt, 120 NM should take just over an hour. The exact time is 1.2 hours. Convert the decimal part to minutes. 0.2 × 60 gives 12 minutes, so you’ll need 72 minutes in all. Eighteen minutes is 18 ÷ 60 = 0.30 hours. Typing 0.18 at 8 gal/h would hide almost a gallon. Match units, too. Multiply knots by about 1.151 for statute miles per hour. <span class="src">PHAK 16</span></p>
 <h3>How far out should you start down?</h3>
 <p>You want to lose 2,000 ft in five minutes. That takes an average descent of <strong>2,000 ÷ 5 = 400 ft/min</strong>. At 90 knots groundspeed, you travel 1½ NM each minute. Five minutes uses 7½ NM.</p>
 <p>Now the groundspeed climbs to 120 knots. You need 10 NM for that same descent. Start with a safe level-off point and work back from it. Check terrain and airspace along the way and leave room to level off and get settled. <span class="src">PHAK 16 · ACS PA.I.D.K3a</span></p>
 <h3>Plan beyond the destination</h3>
-<p>Before a VFR airplane flight, consider wind and forecast weather. Plan to reach the first intended landing point and then fly at normal cruise for at least <strong>30 minutes by day, 45 at night</strong>. At 8.5 gal/h, that adds 4.25 gallons by day or 6.375 at night. A 72-minute leg at that rate uses 10.2 gallons. Add the day reserve for a total of 14.45 usable gallons. Budget separately for start, taxi, climb, deviations and delays. Use the actual airplane’s performance and leave a cushion. <span class="src">14 CFR 91.151 · PHAK 16</span></p>
+<p>Before a VFR airplane flight, consider wind and forecast weather. Plan to reach the first intended landing point and then fly at normal cruise for at least <strong>30 minutes by day, 45 at night</strong>. For that 72-minute example, set Fuel needed to 120 NM, 100 kt and 8.5 gal/h. The leg uses 1.2 × 8.5 = 10.2 gallons. At that same rate, add 4.25 gallons by day or 6.375 at night. The leg plus the day reserve comes to 14.45 usable gallons. Budget separately for start, taxi, climb, deviations and delays. Use the actual airplane’s performance and leave a cushion. <span class="src">14 CFR 91.151 · PHAK 16</span></p>
 <p class="note">For the FAA knowledge test, practice with a mechanical flight computer or an accepted aviation calculator. Clear stored data in the test administrator’s presence before and after the test. Leave your phone, tablet and personal notes outside. Check the testing center’s instructions. <span class="src">FAA Order 8080.6H</span></p>`,
       kdr: { k: "Divide nautical miles by groundspeed in knots to get hours. Multiply those hours by gallons per hour for fuel.", d: "Estimate cruise fuel for 50 NM at 100 kt groundspeed and 9 gal/h. Check with the E6B.", r: "That half hour uses 4.5 gallons. Budget separately for start, taxi, climb, delays and the required reserve.", codes: ["PA.I.D.K3c", "PA.VI.A.K5b", "PA.VI.A.K5c", "PA.I.D.K3a"] } },
     { id: "plan", label: "Pilotage, dead reckoning, planning · PHAK 16", title: "Pilotage and dead reckoning",
@@ -80,21 +81,22 @@ export default {
 <p><strong>Identify the signal.</strong> Check availability, tune the charted frequency (108.00–117.95 MHz) and verify the transmitted Morse identifier, recorded VOR voice ID or a positive receiver decode of the transmitted ID. A database can show the expected name with no usable signal. Reject an unidentified or testing facility. The signal travels line of sight, so terrain can block it. <span class="src">AIM 1-1-3</span></p>
 <p><strong>Read the course.</strong> Turn the course selector ([[OBS]]) until the course deviation needle ([[CDI]]) centers with FROM to read your radial. To track back on the same line, select the reciprocal (180° in this case) and look for a centered TO. At a fixed position, turning the nose alone changes neither indication. TO and FROM refer to the selected course, even if you’re flying the opposite way.</p>`,
       viz: [{ type: "vor" }, { type: "experiment", opts: { id: "radial" } }, { type: "bearing-card" }],
-      body2: `<p><strong>Intercept the line.</strong> On the 004° radial with 360° selected, you’re 4° east of course. Facing north, the needle is two dots left. With your heading close to the selected course, turn toward the needle to converge, turn onto course as it centers and correct for wind. Flying opposite the selected course invites [[reverse sensing]].</p>
+      body2: `<p><strong>Intercept the line.</strong> On the 004° radial with 360° selected, you’re 4° east of course. Facing north, the needle is two dots left. With your heading close to the selected course, turn toward the needle to converge, turn onto course as it centers and correct for wind. <strong>Now turn the selector 180° without moving the airplane.</strong> Look at the needle and the TO/FROM flag. With the opposite course selected, the needle switches sides. If you’re still flying the original course, steering toward the needle would take you farther away. That’s [[reverse sensing]]. Check the selected course and the flag before correcting.</p>
 <p><strong>Read the course arrow.</strong> A [[horizontal situation indicator|Horizontal situation indicator]] (HSI) puts your heading at the top of a rotating card. If you’re heading 060° and select 090°, the course arrow points 30° right of the nose. The gap between the arrow and its movable center bar shows how far off course you are.</p>
-<p><strong>Why did the needle race across?</strong> One dot on a conventional VOR indicator is about 2°. That’s roughly a mile sideways at 30 NM and only 0.17 NM at 5 NM. Close to passage, hold your heading through the brief swings in the [[cone of confusion]]. Confirm a steady FROM and check the outbound course. <span class="src">PHAK 16 · IFH 9</span></p>
+<p><strong>Why did the needle race across?</strong> Picture the spokes getting closer together near the station. Each dot represents 2° on this indicator. The two dots in our example put you about 2.1 NM off course at 30 NM from the station, but only 0.35 NM off at 5 NM. Close to passage, hold your heading through the brief swings in the [[cone of confusion]]. Confirm a steady FROM and check the outbound course. <span class="src">PHAK 16 · IFH 9</span></p>
 <p><strong>Reading a [[bearing pointer]].</strong> On a fixed-card [[ADF]], the pointer shows the direction of the identified [[NDB]] relative to the nose. With a 070° magnetic heading and 030° on the pointer, the bearing to the beacon is 100° magnetic. An [[RMI]] with a synchronized heading card shows 100° directly. Keeping the needle on the nose is [[homing]]. In a crosswind, that can bend your ground track. Hold a wind correction to track straight.</p>
 <p><strong>Where does the distance come from?</strong> A [[VORTAC]] pairs a VOR with a military TACAN station. A VOR receiver gives you the radial. If you also have [[DME]], the TACAN supplies the distance signal. <a href="/lesson/gl14/gps/view/3">Try flying directly over the station</a> and predict the distance reading. <span class="src">AIM 1-1-6, 1-1-7</span></p>
 <details class="worked"><summary>How do you check a VOR receiver for IFR use?</summary><p>To use VOR navigation under IFR, the equipment needs a satisfactory operational check within the preceding 30 days unless it’s maintained, checked and inspected under an approved procedure. With a centered [[VOT]] signal, expect 360° FROM or 180° TO within 4°. Published checkpoints allow ±4° on the ground or ±6° airborne. Two qualifying independent receivers may differ by up to 4° when checking the same station. Record date, place, bearing error and signature. See the rule for methods and additional requirements. <span class="src">14 CFR 91.171 · AIM 1-1-4</span></p></details><details class="worked"><summary>Can you estimate distance without a distance display?</summary><p>In a still-air exercise, with the identified station initially off the wing, a 10° bearing change takes 60 seconds at a constant heading. Read the change on a radio magnetic indicator or time successive centered bearings with a course deviation indicator. For a rough estimate of time to the station, divide the seconds flown by the change in bearing in degrees. The result is in minutes. Here 60 ÷ 10 gives 6 minutes. At 100 knots that’s about 10 NM. Wind and geometry affect the result. Treat it as a rough cross-check. <span class="src">PHAK 16 · AIM 1-1</span></p></details>`,
       kdr: { k: "A VOR radial runs outward from the station. With a centered needle, the FROM course names your radial.", d: "On an identified VOR, the needle centers with 330° selected and TO. Sketch the radial you’re on.", r: "You’re on the 150° radial. The TO flag can still show with the nose pointed away.", codes: ["PA.VI.B.K1", "PA.VI.B.S2", "PA.VI.B.S3", "PA.VI.B.S4", "PA.VIII.F.K2"] } },
     { id: "gps", label: "DME, RNAV, GPS · PHAK 16 · AIM 1-1-7, 1-1-17", title: "DME, RNAV and GPS",
       body: `<p><strong>A perfect signal to the wrong place.</strong> You’re crossing a bridge. Old Mill should be 15 NM east. Your [[GPS]] puts the mill on a bearing of 271°. Keep flying a safe path while you check your location, the waypoint identifier, the active leg, the bearing and the distance. A receiver can pass its checks and still be guiding you to the wrong place.</p>
-<p><strong>Two screens agree. The river is on the wrong side.</strong> A panel and tablet can share one position source. [[GPS jamming]] can block signals. [[GPS spoofing]] can produce a convincing false position. Maintain control and clearance, stay in visual conditions and use independent evidence such as landmarks, heading, time or an identified VOR. Advise ATC promptly of unexpected anomalies and ask for assistance early. In a known GPS testing area covered by a NOTAM, report interference to ATC only if you need assistance. <span class="src">AIM 1-1-13, 1-2-4</span></p>
+<p><strong>Two screens agree. The river is on the wrong side.</strong> A panel and tablet can share one position source. [[GPS jamming]] can block signals. [[GPS spoofing]] can produce a convincing false position. Fly the airplane, keep clear of terrain and stay in [[visual meteorological conditions|VMC (weather)]] (VMC). Check your position with independent evidence such as landmarks, heading, time or an identified VOR. Advise ATC promptly of unexpected anomalies and ask for assistance early. In a known GPS testing area covered by a NOTAM, report interference to ATC only if you need assistance. <span class="src">AIM 1-1-13, 1-2-4</span></p>
 <p><strong>What do you say on the radio?</strong> A VFR waypoint has a five-letter identifier starting with VP. A four-point star marks a stand-alone one. A flag marks a visual checkpoint. Where they coincide, enter the code in the receiver but say the geographic name, such as “Old Mill.” A stand-alone code has no spoken ATC name. Watch for converging traffic. At a mountain pass, a waypoint can mark an entry. Connecting two of those points with a straight line can take you into terrain. <span class="src">AIM 1-1-17</span></p>`,
       body2: `<p><strong>DME measures</strong> [[slant range]] to a ground antenna. At 6,076 ft above it, directly overhead, the receiver shows about 1 NM. Move 1 NM horizontally at that height. The range is now the diagonal of a right triangle with two 1 NM sides, or √(1² + 1²) ≈ 1.4 NM.</p>
 <p>Fly a level circle centered on the antenna and your range stays constant. DME estimates speed from the change in range, so it can show zero even at 100 kt over the ground. Use the speed or time estimate when flying directly toward or away from the station, well clear of overhead. <span class="src">PHAK 16 · AIM 1-1-7</span></p>
 <p><strong>What defines the route?</strong> [[RNAV]] allows a leg between waypoints away from ground stations. Older VOR/DME RNAV creates a waypoint from a station radial and range. GPS uses satellite signals to locate the airplane. Check the source and lateral scale. The same needle movement can mean less distance near the airport.</p>
-<details class="worked"><summary>What does a GPS integrity check cover?</summary><p>Where fitted, [[RAIM]] looks for inconsistent satellite data. Fault detection normally needs at least five satellites, or four with barometric aiding, and suitable geometry. An unavailable check leaves you without that assurance. [[WAAS]] supplies corrections and integrity information. Neither can verify the route you meant to load. Use the properly set aircraft altimeter for altitude. <span class="src">AIM 1-1-17, 1-1-18</span></p></details>
+<p>One way a GPS receiver checks its own position is <strong>receiver autonomous integrity monitoring</strong> ([[RAIM]]). It compares satellite measurements to see whether they agree. It can’t tell you whether you picked the right airport.</p>
+<details class="worked"><summary>What does a GPS integrity check cover?</summary><p>Fault detection normally needs at least five satellites, or four with barometric aiding, and suitable geometry. An unavailable check leaves you without that assurance. [[WAAS]] supplies corrections and integrity information. Neither can verify the route you meant to load. Use the properly set aircraft altimeter for altitude. <span class="src">AIM 1-1-17, 1-1-18</span></p></details>
 <p><strong>Try a screen failure on the ground.</strong> Check navigation notices. Load the route on a tablet, then put it away. Find your next fix and frequency using an independent backup. Verify your electronic flight bag (EFB) has current, appropriate data offline. Plan for heat and power loss. Avoid heads-down programming in traffic. <span class="src">AC 91-78A · AIM 1-1-17</span></p>`,
       viz: [{ type: "worked", opts: { example: "gl14/gps" } }, { type: "experiment", opts: { id: "fix" } }, { type: "dme" }],
       kdr: { k: "Check the active GPS leg against your chart. Two nearby waypoints can have almost identical bearings and distances.", d: "The chart puts Old Mill 15 NM away. Your GPS shows 1.5 NM. Compare travel times at 90 kt groundspeed.", r: "One minute instead of ten calls for a waypoint check. Two screens sharing a receiver can repeat the same error.", codes: ["PA.VI.B.K2", "PA.VI.B.R1", "PA.VI.B.R3", "PA.VI.B.R4", "PA.VIII.F.K2", "PA.I.D.R7", "PA.II.B.K3", "PA.VI.B.R2", "PA.VI.B.R5", "PA.I.D.K1a"] } },
@@ -186,16 +188,16 @@ export const reasoning = {
   },
   "gps/3": {
     initial: {leg:"arc"},
-    question: "How can DME show zero speed during a 100 kt turn?",
-    why: "It times the change in distance to the antenna. Fly a level circle centered on the antenna and that distance stays constant.",
+    question: "Distance measuring equipment (DME) shows how far you are from a ground antenna. How could its speed readout show zero while you’re flying at 100 kt over the ground?",
+    why: "The speed readout uses the change in your distance from the antenna. Fly a level circle centered on the antenna and that distance stays constant. You’re moving across the ground, but you’re getting no closer.",
     change: "You fly directly over a DME antenna, 3,038 ft above it. With about 6,076 ft in a nautical mile, what distance should you expect?",
     answer: "About 0.5 NM. The horizontal component has gone to zero. The vertical one remains.",
     find: "DME groundspeed,slant range,DME arc,time to station,distance measuring equipment",
     source: "PHAK 16 · AIM 1-1-7",
   },
   "vor": {
-    question: "On a VOR indicator each dot means 2° off course. Why does a two-dot error represent less sideways distance at 5 NM from the station than at 30 NM?",
-    why: "The selected course is a line through the station. Its error is an angle. At 4° off course the distance to the line is about 2.1 NM at 30 NM, but only 0.35 NM at 5 NM.",
+    question: "Picture a radio station at the center of a wheel. Each spoke is a direction from the station, called a radial. Can turning the airplane’s nose alone put it on a different spoke?",
+    why: "A VOR tells you which direction you are from the station. Turn the nose in place and your radial stays the same. Reverse the selected course instead and the same offset shows on the opposite side of this CDI. The TO/FROM flag reverses too.",
     change: "At a steady groundspeed, what happens if you keep the same intercept angle as the range decreases?",
     answer: "The needle crosses the display faster. Shallow the intercept before it centers and verify the flag after station passage.",
     find: "CDI sensitivity,reverse sensing,intercept a radial,VOR receiver check,TO FROM flag,course deviation indicator,omni bearing selector",
@@ -203,16 +205,16 @@ export const reasoning = {
   },
   "vor/2": {
     initial: {to:1},
-    question: "The OBS reads 240° with a centered TO. Why are you on the 060° radial?",
-    why: "The radial starts at the station. A centered TO gives the course back to the station. Reverse that course to name your position.",
+    question: "The VOR course selector (OBS) is set to 240°. The needle is centered and TO is showing. Which radial are you on?",
+    why: "You’re northeast of the station on the 060° radial. A centered TO indication with 240° selected puts the station southwest of you. The radial points back out from the station, 180° the other way.",
     change: "You’re heading west. The course selector reads 240°, the VOR needle is centered and TO shows. Which radial are you on?",
     answer: "Still 060°. Neither turning the airplane in place nor changing the selected course moves the airplane to a different spoke.",
     find: "find VOR radial,reciprocal,station passage,cone of confusion,radio navigation",
     source: "PHAK 16 · IFH 9",
   },
   "vor/3": {
-    question: "Flying 070° magnetic, your fixed-card ADF shows 030° and the synchronized RMI reads 100°. How can both needles point to the same beacon?",
-    why: "The ADF card here starts at the nose. The RMI card puts the current heading under the top index. Both point at the same beacon.",
+    question: "A beacon lies 30° to the right of your nose. You’re heading 070° magnetic. Why would one instrument point to 030° and another to 100°?",
+    why: "The fixed card on this automatic direction finder (ADF) starts at the nose. The radio magnetic indicator (RMI) uses magnetic north. Add 30° right to your heading of 070° and you get the same beacon at 100° magnetic.",
     change: "Heading 350°, the beacon is 30° to the right. What should the synchronized RMI read?",
     answer: "020° magnetic. Add 30° to 350° and subtract 360° as you pass north. The fixed card still reads 030° relative.",
     find: "relative bearing,magnetic bearing to station,automatic direction finder,NDB homing,radio magnetic indicator",
@@ -220,8 +222,8 @@ export const reasoning = {
   },
   "fp": {
     initial: 2,
-    question: "Your VFR flight plan shows a 1645Z arrival. The tower sees you land at 1638Z. Why could a search still start at 1715Z?",
-    why: "The destination tower saw the airplane. The service tracking your active flight plan still has an ETA and needs your arrival report.",
+    question: "You’re talking to ATC after takeoff. Later, the tower sees you land. Does either conversation tell you whether Flight Service opened or closed your VFR flight plan?",
+    why: "No. For this domestic VFR flight you filed without automatic activation. Confirm the plan is open with Flight Service, update your ETA and close the plan after landing. Even if Tower saw you land at 16:38Z, leaving it open could start a search 30 minutes after the 16:45Z ETA.",
     change: "You stop at an earlier field for fuel. The flight plan is still open. What should you report?",
     answer: "Tell Flight Service where you actually landed and give the original destination so they can match the plan. Confirm it’s closed and file for the next leg.",
     find: "close a flight plan,activate VFR flight plan,flight following,search and rescue,ICAO 7233-4,amend ETA,assumed departure",
@@ -229,7 +231,7 @@ export const reasoning = {
   },
   "plan": {
     initial: {leg:1},
-    question: "Your route crosses three roads. Only one crosses a river near your course. Why use that bridge as a checkpoint?",
+    question: "You expect a bridge ten minutes after the lake. Three roads cross your route. What will you look for before deciding you’ve reached your checkpoint?",
     why: "A bend or crossing confirms the positions of two features together. The road, the river and the expected crossing time give you independent checks that a single stretch of pavement can’t.",
     change: "The lake is hard to pick out and the expected bridge time passes with no crossing. Keep going?",
     answer: "The second missing clue weakens the position estimate. Verify the last fix, heading and time, protect the terrain and airspace margins and ask for help early.",
@@ -254,11 +256,12 @@ export const reasoning = {
     source: "PHAK 16",
   },
   "calc": {
-    initial: {mode:"speed"},
-    question: "You cover 24 NM in 16 minutes instead of 12. Why check more than the arrival time?",
-    why: "You made 90 kt instead of 120. At the same hourly fuel flow every remaining mile now takes more fuel. Recalculate before you lose diversion options.",
-    change: "With 90 NM to go and fuel flow at 8 gal/h, how much more fuel would you need at 90 kt groundspeed than at the planned 120 kt?",
-    answer: "At 120 kt the leg takes 45 minutes and 6 gallons. At 90 kt it takes an hour and 8 gallons. That uses 2 extra gallons before reserve.",
+    lessonStart: true,
+    initial: {mode:"speed",observed:24,elapsed:16,dist:90,gs:90,gph:8},
+    question: "You expected to fly 24 NM between two checkpoints in 12 minutes. It took 16. With 90 NM still to go, how much extra fuel will you need if this groundspeed holds?",
+    why: "You planned on 120 kt but made 90 kt. At 8 gallons per hour, the next 90 NM will take 8 gallons instead of 6. That’s 2 extra gallons. Check what you’ll have left at landing while you still have options.",
+    change: "On a different flight, you have 60 NM left. How much extra fuel will you need at 90 kt instead of 120 kt if you burn 9 gallons per hour?",
+    answer: "At 120 kt it takes 30 minutes. At 90 kt it takes 40. Ten extra minutes is one-sixth of an hour. At 9 gallons per hour that’s 1.5 extra gallons, before reserve.",
     find: "E6B,rate arrow,flight computer,ETE,decimal hours,nautical to statute miles,groundspeed,day night VFR fuel reserves,usable gallons",
     source: "PHAK 16 · 14 CFR 91.151",
   },
@@ -288,8 +291,8 @@ export const reasoning = {
     source: "PHAK 8, 16",
   },
   "latlong": {
-    question: "Near 60° north, one leg spans 18 one-minute longitude marks across the map or 9 one-minute latitude marks along the side. Which scale gives nautical miles?",
-    why: "The side runs along a meridian. Its one-minute latitude ticks each span about a nautical mile. At 60° north the one-minute longitude marks are only about half that far apart.",
+    question: "The marks on the chart are minutes of angle. There are 60 in a degree. If you count 18 marks north and then 18 east, have you measured the same distance both ways?",
+    why: "One minute of latitude north or south spans about one nautical mile. The lines of longitude that run from pole to pole get closer together as you move north from the equator. At 60° north, 18′ east covers about 9 NM, half the distance of 18′ north.",
     change: "If you keep the longitude span at 18′ and move the leg to the equator, what happens?",
     answer: "The meridians spread farther apart. At the equator the same east–west span covers about 18 NM.",
     find: "plotter,longitude tick marks,meridian convergence,chart ruler,minute of latitude,nautical mile,parallel,latitude and longitude",
@@ -305,7 +308,7 @@ export const reasoning = {
   },
   "charts": {
     initial: {tac:true},
-    question: "The same leg covers two inches on a 1:500,000 sectional and four inches on a 1:250,000 terminal area chart. Should you double the fuel estimate?",
+    question: "The same route measures two inches on a sectional and four inches on a terminal area chart. Did the flight get twice as long, or did the scale change?",
     why: "At 1:250,000, the same ground takes twice the paper length as at 1:500,000. Check the route against each scale bar. The airplane covers the same distance.",
     change: "You enlarge a screenshot until the airport names are easy to read. Is an inch still 6.86 NM?",
     answer: "Use the scale bar that grew with the chart or minutes of latitude. A ruler alone can’t tell how much the screen image grew.",

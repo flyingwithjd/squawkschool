@@ -29,7 +29,7 @@ export default {
 
 export const reasoning = {
   "types": {
-    question: "Why can’t you identify an instrument approach by looking for aiming point blocks?",
+    question: "You see a pair of wide white blocks near the runway’s landing end. They’re the aiming point. Can you tell from those two blocks alone what kind of approach the runway has?",
     why: "The same white blocks can appear on several runway types, including a visual runway used by jets. They give a visual reference to a pilot landing there.",
     change: "You see touchdown zone bars and side stripes. Can you assume the precision approach is working today?",
     answer: "Those markings suggest a precision layout. Check the published procedure, current notices and equipment status before relying on any guidance.",
@@ -55,7 +55,7 @@ export const reasoning = {
   },
   "disp": {
     initial: {mark:"disp"},
-    question: "Why might pavement with white arrows leading to a displaced threshold support a takeoff but be unavailable for touchdown from that end?",
+    question: "You’re lined up to land. There’s pavement ahead with white arrows, then a wide white bar. Where can your wheels first touch down from this direction?",
     why: "A displaced threshold can protect the approach path over an obstacle. The white arrows lead to the start of the available landing area from that direction. The pavement behind it may still support ground operations.",
     change: "Instead you see yellow chevrons. Can you start the takeoff there?",
     answer: "No. Exclude that pavement from your taxi, takeoff and landing plans. Check published distances and current notices.",

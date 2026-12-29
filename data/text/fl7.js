@@ -28,8 +28,8 @@ export default {
 export const reasoning = {
   "what": {
     initial: 1,
-    question: "How could a steady heading hide a mistake on a rectangular course?",
-    why: "Your nose can stay parallel to the road as the wind moves the whole airplane sideways. Watch the spacing change against a second landmark. A heading into the wind can keep the track parallel.",
+    question: "You’re trying to fly parallel to a tree line. The heading hasn’t changed, but the trees are getting farther from your wingtip. What would you tell your instructor is happening?",
+    why: "Your nose can stay parallel to the tree line as the wind moves the whole airplane sideways. Watch the spacing change against a second landmark. A heading into the wind can keep the track parallel.",
     change: "You crab into a crosswind to stay parallel to a road, then turn onto a leg with a direct tailwind. Should you keep the same crab?",
     answer: "Check where the wind is coming from on the new leg. A direct tailwind calls for no crab, but higher groundspeed changes when you’ll reach the next turn.",
     find: "rectangular course,wind correction,drift,planning a practice flight",
