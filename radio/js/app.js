@@ -1,16 +1,16 @@
-import {towerStations} from "./controller-voices.js?v=15ac8eca3c";
-import {pilotSpeech} from "./pilot-speech.js?v=15ac8eca3c";
-import {course} from "../data/directory.js?v=15ac8eca3c";
-import {bindPracticeLibrary,bindGuide} from "./practice-library.js?v=15ac8eca3c";
-import {runwayPlan} from "../data/runways.js?v=15ac8eca3c";
-import {localClips} from "./voice.js?v=15ac8eca3c";
-import {nextFlight, stageOf, welcome, audioSettings, library, bindTraining, stageBrowser, randomPanel} from "./training.js?v=15ac8eca3c";
-import {whenUnlocked, watchStartup, retryStartup} from "../../js/gate.js?v=15ac8eca3c";
-import {esc} from "../../js/core/util.js?v=15ac8eca3c";
-import {AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail} from "./callsign.js?v=15ac8eca3c";
-import {pilotVoices, validPilotVoice} from "./voice-info.js?v=15ac8eca3c";
-import {createRadioAudio} from "./audio.js?v=15ac8eca3c";
-import {initTermPopovers} from "./terms.js?v=15ac8eca3c";
+import {towerStations} from "./controller-voices.js?v=51bc0a944e";
+import {pilotSpeech} from "./pilot-speech.js?v=51bc0a944e";
+import {course} from "../data/directory.js?v=51bc0a944e";
+import {bindPracticeLibrary,bindGuide} from "./practice-library.js?v=51bc0a944e";
+import {runwayPlan} from "../data/runways.js?v=51bc0a944e";
+import {localClips} from "./voice.js?v=51bc0a944e";
+import {nextFlight, stageOf, welcome, audioSettings, library, bindTraining, stageBrowser, randomPanel} from "./training.js?v=51bc0a944e";
+import {whenUnlocked, watchStartup, retryStartup} from "../../js/gate.js?v=51bc0a944e";
+import {esc} from "../../js/core/util.js?v=51bc0a944e";
+import {AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail} from "./callsign.js?v=51bc0a944e";
+import {pilotVoices, validPilotVoice} from "./voice-info.js?v=51bc0a944e";
+import {createRadioAudio} from "./audio.js?v=51bc0a944e";
+import {initTermPopovers} from "./terms.js?v=51bc0a944e";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -118,7 +118,10 @@ function renderHub(previous) {
   if(!previous?.id || !Array.isArray(previous.ids))previous=null;
   if(previous?.view==="scenario")return openStudyGuide(previous);
   const url=new URL(location.href);
-  if(["study","scenarios","listening","practice"].includes(url.searchParams.get("training"))){
+  if(["study","scenarios","listening","practice","frequency"].includes(url.searchParams.get("training"))){
+    if(url.searchParams.get("training")==="frequency"){
+      for(const key of ["field","start","seed","density"])url.searchParams.delete(key);
+    }
     for(const name of ["training","case","call","taxi"])url.searchParams.delete(name);
     history.replaceState(null,"",url);
   }
@@ -215,8 +218,8 @@ function renderHub(previous) {
     let dependencies;
     try {
       dependencies=await Promise.all([
-        import("../data/school.js?v=15ac8eca3c"),import("../data/cross-country.js?v=15ac8eca3c"),
-        import("../data/airports.js?v=15ac8eca3c")
+        import("../data/school.js?v=51bc0a944e"),import("../data/cross-country.js?v=51bc0a944e"),
+        import("../data/airports.js?v=51bc0a944e")
       ]);
     } catch(error) { if(host.isConnected && !host.hidden)retryStartup(error,false); return; }
     if(!host.isConnected || host.hidden)return;
@@ -419,7 +422,7 @@ function renderHub(previous) {
     refreshCallsignPreview();
     showAircraft();
     if (!store.light && !navigator.connection?.saveData && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      stage??=import("../../js/views/hero172.js?v=15ac8eca3c").then(async m=>{
+      stage??=import("../../js/views/hero172.js?v=51bc0a944e").then(async m=>{
         if(!preview.isConnected)return;
         const view=await m.mountHero172(preview,true,store.model);
         if(view)poster.remove();
@@ -502,8 +505,8 @@ async function openFlight(options) {
   try {
     if (!session.launch || (!store.light && !session.createAirportScene)) {
       const [{launch},scene]=await Promise.all([
-        import("./flight.js?v=15ac8eca3c"),
-        store.light ? null : import("./scene3d.js?v=15ac8eca3c").catch(()=>{
+        import("./flight.js?v=51bc0a944e"),
+        store.light ? null : import("./scene3d.js?v=51bc0a944e").catch(()=>{
           if (pendingLaunch===ready) showToast("3D unavailable. Switched to the airport map.");
         })
       ]);
@@ -514,7 +517,7 @@ async function openFlight(options) {
     if (options.link) {
       const query = new URLSearchParams(location.search);
       if (query.has("lesson") && !query.has("lab")) {
-        options.fromLesson = await import("../../js/core/lesson-return.js?v=15ac8eca3c")
+        options.fromLesson = await import("../../js/core/lesson-return.js?v=51bc0a944e")
           .then(m=>m.lessonReturn(query.get("lesson"))).catch(()=>null);
         if (pendingLaunch!==ready) return;
       }
@@ -531,6 +534,24 @@ async function openFlight(options) {
   }
 }
 
+async function openFrequency(){
+  if(pendingLaunch)return;
+  const ready=pendingLaunch=watchStartup();
+  clearActive();
+  delete window.__rd;
+  clips.clear();
+  audio.setMuted(false);
+  try{
+    const {mountFrequency}=await import("./frequency.js?v=51bc0a944e");
+    if(pendingLaunch!==ready)return;
+    document.title="Busy frequency · Radio Trainer · Squawk School";
+    window.scrollTo({top:0,behavior:"instant"});
+    session.cleanup=mountFrequency(session);
+    ready();
+  }catch(error){if(pendingLaunch===ready)retryStartup(error,false)}
+  finally{if(pendingLaunch===ready)releaseHub()}
+}
+
 async function openStudyGuide(initial){
   if(pendingLaunch)return;
   const ready=pendingLaunch=watchStartup();
@@ -539,7 +560,7 @@ async function openStudyGuide(initial){
   clips.clear();
   audio.setMuted(false);
   try{
-    const {mountStudyGuide}=await import("./study-guide.js?v=15ac8eca3c");
+    const {mountStudyGuide}=await import("./study-guide.js?v=51bc0a944e");
     if(pendingLaunch!==ready)return;
     document.title="Radio call study guide · Radio Trainer · Squawk School";
     window.scrollTo({top:0,behavior:"instant"});
@@ -554,6 +575,7 @@ initTermPopovers();
 whenUnlocked(()=>{
   const query=new URL(location.href).searchParams;
   if(query.has("flight"))return openFlight({link:true});
+  if(query.get("training")==="frequency")return openFrequency();
   if(["study","scenarios"].includes(query.get("training")))return openStudyGuide();
   renderHub();
   const tab={listening:3,practice:7}[query.get("training")];

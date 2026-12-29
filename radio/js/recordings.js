@@ -1,14 +1,14 @@
 // Each role has a small, independently cached index. Fetch only the MP3s for
 // the current line. Older recordings remain the fallback for unusual scripts.
-import {towerBank,groundVoice} from "./controller-voices.js?v=15ac8eca3c";
-import {interruptedCall} from "./reception.js?v=15ac8eca3c";
-import {recordings} from "../data/recordings.js?v=15ac8eca3c";
-import {marius} from "../data/marius.js?v=15ac8eca3c";
-import {phrases} from "../data/phrases.js?v=15ac8eca3c";
-import {weatherVoice} from "../data/weather-voice.js?v=15ac8eca3c";
-import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=15ac8eca3c";
+import {towerBank,groundVoice} from "./controller-voices.js?v=51bc0a944e";
+import {interruptedCall} from "./reception.js?v=51bc0a944e";
+import {recordings} from "../data/recordings.js?v=51bc0a944e";
+import {marius} from "../data/marius.js?v=51bc0a944e";
+import {phrases} from "../data/phrases.js?v=51bc0a944e";
+import {weatherVoice} from "../data/weather-voice.js?v=51bc0a944e";
+import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=51bc0a944e";
 
-import {isTrafficCall,recordingKey} from "./voice-info.js?v=15ac8eca3c";
+import {isTrafficCall,recordingKey} from "./voice-info.js?v=51bc0a944e";
 export {isTrafficCall,recordingKey};
 
 const indexes=new Map();
@@ -66,8 +66,14 @@ export async function prepareTransmission(context,options,signal) {
   return atSpeed(context,original,options.speed);
 }
 
-async function loadTransmission(context,{text,role,pilotVoice,controllerVoice,trafficSlot,recordingOnly,breakup},signal) {
+async function loadTransmission(context,{text,role,pilotVoice,controllerVoice,trafficSlot,recordingOnly,breakup,frequencyTake},signal) {
   const name=indexFor(role,pilotVoice,controllerVoice,trafficSlot);
+  if(frequencyTake){
+    const {address,id}=frequencyTake;
+    const prefix=address?recordedLine(await loadBank(name,signal),address,role):[];
+    if(!id||!prefix)throw Error("Radio transmission not available");
+    return composeVoice(context,[...prefix,id],signal);
+  }
   const traffic=isTrafficCall(role,text);
   recordingOnly ||= traffic || breakup;
   let line;

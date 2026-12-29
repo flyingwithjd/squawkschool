@@ -1,7 +1,7 @@
 // Each study diagram is a schematic with the runway oriented for
 // legibility. Geographic bearing is only used on charts with a north arrow.
 // All symbols share a 540 x 360 canvas. Angles are degrees clockwise from up.
-import {esc} from "../../js/core/util.js?v=15ac8eca3c";
+import {esc} from "../../js/core/util.js?v=51bc0a944e";
 export const gold="#ffc165",blue="#8adcff",warn="#ffa38a",paper="#f4f5ee",quiet="#a5bdd2",mint="#8de1c1";
 export const draw=(d,stroke,width=2,dash="",more="")=>'<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" '+(dash?'stroke-dasharray="'+dash+'" ':"")+more+'/>';
 export const fill=(d,tone,more="")=>'<path d="'+d+'" fill="'+tone+'" '+more+'/>';
@@ -10,7 +10,7 @@ export const group=(transform,inside,attributes="")=>'<g transform="'+transform+
 export const pos=(x,y,angle=0,size=1)=>'translate('+x+' '+y+') rotate('+angle+') scale('+size+')';
 export const flip=(right,body)=>right?group("translate(540 0) scale(-1 1)",body):body;
 export const many=(count,fn)=>Array.from({length:count},(_,i)=>fn(i)).join("");
-export const label=(x,y,text,tone=paper,size=19,anchor="middle",halo=5)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+tone+'" text-anchor="'+anchor+'" font-weight="600" style="font-family:var(--mono);paint-order:stroke;stroke:#0a1522;stroke-width:'+halo+'px;stroke-linejoin:round">'+esc(text)+'</text>';
+export const label=(x,y,text,tone=paper,size=19,anchor="middle",halo=3.6)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+tone+'" text-anchor="'+anchor+'" font-weight="600" style="font-family:var(--mono);paint-order:stroke;stroke:#0a1522;stroke-width:'+halo+'px;stroke-linejoin:round">'+esc(text)+'</text>';
 export function box(x,y,text,tone=paper,size=18){
   const w=text.length*size*.61+24,h=size+14;
   return '<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="7" fill="#091420" stroke="'+tone+'" stroke-opacity=".52" stroke-width="1.25"/>'+label(x,y+size*.34,text,tone,size,"middle",0);
@@ -19,30 +19,43 @@ export const arrow=(x,y,heading,tone=blue,size=1)=>group(pos(x,y,heading,size),
   fill("M0 -11L8 8L0 4L-8 8Z",tone,'stroke="#0d1a28" stroke-width="1.7"'));
 export const track=(d,tone,dashed=false,w=4.6)=>draw(d,"#07121e",w+4,"",'opacity=".72"')+draw(d,tone,w,dashed?"10 9":"");
 export const dot=(x,y,tone=blue)=>ring(x,y,6,tone,3.5,"#0b1623");
+// A shared plan view for the student and other traffic. The nose, wing,
+// tailplane and navigation lights still read at the smallest mobile scale.
 export function aircraft(x,y,hdg,size=1,color=gold,radiate=true){
-  const plane=fill("M1 -31C5 -30 5 -22 5 -12L33 -9Q36 -8 36 -5V0L5 0L3 21L13 24L13 28L2 27L0 31L-2 27L-13 28L-13 24L-3 21L-5 0L-36 0V-5Q-36 -8 -33 -9L-5 -12Q-5 -30 1 -31Z","url(#call-wing)",'stroke="#081524" stroke-width="1.4"')+
-    fill("M-4 -18Q0 -21 4 -18L5 -12L-5 -12ZM-4 2H4L3 6L-3 6Z","#274662")+
-    fill("M-34 -8H-29V-1H-35V-6ZM34 -8H29V-1H35V-6ZM-2 8H2L1 24H-1Z",color)+
-    draw("M-11 -31H11M-25 -2H-7M7 -2H25","#71859b",1.1)+draw("M0 -27V-23M0 19V29",color,2.5);
-  return group(pos(x,y,hdg,size),
-    (radiate?ring(0,0,40,color,1.3,"#ffb24211")+ring(0,0,36,"none",0,"url(#call-glow)")+
-      draw("M14 -34Q20 -31 24 -26M17 -43Q26 -39 32 -31",color,3):"")+
-    group("translate(2 4)",fill("M-4 -22H4L5 -9L36 -6V2H4L2 23L12 26V30H-12V26L-2 23L-4 2H-36V-6L-5 -9Z","#04101a88"))+plane);
+  const own=radiate;
+  const wing="M-36 -9Q-36 -12 -32 -12L-10 -14H10L32 -12Q36 -12 36 -9V-3L21 -1H-21L-36 -3Z";
+  const fuse="M0 -30Q4.7 -30 5 -21L5 -4Q4.8 6 2.5 19L13 22V27L1.6 26L0 30L-1.6 26L-13 27V22L-2.5 19Q-4.8 6 -5 -4L-5 -21Q-4.7 -30 0 -30Z";
+  const interior=own?"url(#call-wing)":"#bde3f4",edge="#061622";
+  const plane=group("translate(1.7 3.1)",fill(fuse+wing,"#0309108c"))+
+    draw("M-11 -30H11","#8facc4",1.35)+
+    fill(fuse,interior,'stroke="'+edge+'" stroke-width="1.9"')+
+    fill("M-4 -20Q0 -23 4 -20L4 -13H-4ZM-4 -2H4L2.7 4H-2.7Z","#163551")+
+    draw("M0 -24V-28M0 7V24",color,2.7)+
+    fill(wing,interior,'stroke="'+edge+'" stroke-width="1.8" stroke-linejoin="round"')+
+    draw("M-34 -6H-6M6 -6H34M-16 -6V-2M16 -6V-2M-10 24H-2M2 24H10","#607e98",.85)+
+    fill("M-35 -8Q-35 -11 -32 -11H-30V-3.4L-35 -4ZM35 -8Q35 -11 32 -11H30V-3.4L35 -4Z",color)+
+    draw("M-4 -13V-3M4 -13V-3M-2 8L0 20L2 8","#56748d",.8)+
+    draw("M0 17V27",color,2.55)+ring(-35,-9,1.25,"#451f1c",.6,"#f68372")+ring(35,-9,1.25,"#163433",.6,"#90efbb");
+  const focus=own?ring(0,0,40,"none",0,"url(#call-glow)")+
+    draw("M-31 -23Q-20 -37 -7 -37M7 -37Q21 -37 31 -23M-28 26Q-20 35 -9 37M9 37Q20 35 28 26",color,1.9):"";
+  return group(pos(x,y,hdg,size),focus+plane,own?'data-own-plane=""':'data-other-plane=""');
 }
+
+// Subdued topography. The middle stays open for the actual call. Low
+// contrast roads never share the weight or color of a flight path.
 const terrain=
   '<rect width="540" height="360" fill="url(#call-land)"/>'+
-  fill("M-5 -5H182Q153 49 108 58T70 101Q63 120 12 121L-5 140ZM549 201L494 212Q455 220 453 261T386 306L348 365H549Z","#18313b")+
-  many(9,i=>group("translate("+(i*6)+" "+(i*8)+")",draw("M-100 60Q3 84 28 37C37 18 98 41 111 -8S147 -63 195 -99","#2a4652",1.1)))+
-  many(11,i=>group("translate("+(-i*5)+" "+(i*10)+")",draw("M620 181Q540 174 525 211Q520 241 486 253Q474 258 490 289C517 330 408 322 401 384","#2a4551",1.1)))+
-  draw("M345 -9C366 26 441 6 454 48S432 100 485 124S521 197 561 206M-10 226C35 217 32 267 88 278S132 292 143 369","#213f55",13)+
-  draw("M-20 103L222 147L274 14L375 -8M439 380L355 271L128 288L9 360M333 307L532 167L576 161M424 -24L468 96L560 83M53 -10L25 111M53 249L85 126L173 150","#415568",2.7,"",'opacity=".48"')+
-  many(14,i=>'<rect x="'+(7+(i%4)*17)+'" y="'+(167+Math.floor(i/4)*16)+'" width="'+(8+i%5)+'" height="9" ry="1" fill="#2b4051" transform="rotate(13 12 161)"/>')+
+  fill("M0 0H123Q114 23 84 28T44 58Q39 80 0 88ZM540 236Q519 253 513 283T470 312T416 360H540Z","#152e39")+
+  many(9,i=>group("translate("+(-i*7)+" "+(-i*6)+")",draw("M-7 89Q36 84 44 58T84 28T128 -17","#233e4d",.95)))+
+  many(10,i=>group("translate("+(i*7)+" "+(i*6)+")",draw("M556 227Q518 249 513 283T470 312T412 369","#233e4d",.95)))+
+  draw("M328 -48C320 -6 406 11 440 4S514 36 522 67S546 99 579 109M-42 265C21 245 1 317 76 315S136 334 175 390","#1a364a",9)+
+  draw("M-20 170L71 176L153 18L217 -8M515 405L352 278L135 320L76 370M379 299L506 210L563 219M400 -24L439 81L549 144","#203242",1.7)+
   '<rect width="540" height="360" fill="url(#call-grid)"/>';
 const defs='<defs>'+
   '<linearGradient id="call-land" x2="1" y2="1"><stop stop-color="#10212d"/><stop offset="1" stop-color="#0f1a29"/></linearGradient>'+
   '<linearGradient id="call-wing" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fcfdff"/><stop offset=".38" stop-color="#eef3fc"/><stop offset=".5" stop-color="#b6c9d9"/><stop offset="1" stop-color="#f1f7ff"/></linearGradient>'+
-  '<radialGradient id="call-glow"><stop stop-color="#ffb543" stop-opacity=".34"/><stop offset="1" stop-color="#ffb543" stop-opacity="0"/></radialGradient>'+
-  '<pattern id="call-grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#5792b6" stroke-width=".95" opacity=".14"/></pattern>'+
+  '<radialGradient id="call-glow"><stop stop-color="#ffb543" stop-opacity=".27"/><stop offset="1" stop-color="#ffb543" stop-opacity="0"/></radialGradient>'+
+  '<pattern id="call-grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#5792b6" stroke-width=".95" opacity=".108"/></pattern>'+
   '</defs>';
 export function art(name,desc,body,back=terrain){
   return '<svg class="sc-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" role="img" aria-label="'+esc(name+". "+desc)+'" focusable="false">'+
@@ -55,8 +68,8 @@ export function runway(number,y=194,right=false,x=86,width=368){
   function threshold(n){
     const left=n.slice(0,2),side=n.slice(2);
     return many(6,i=>draw("M7 "+(-12+i*4.8)+"h14","#d2deed",2.8))+
-      group("translate(34 0) rotate(90)",label(0,side?11:6,left,"#f6f8fb",side?17:20,"middle",0)+
-        (side?label(0,-7,side,paper,13,"middle",0):""))+
+      group("translate(34 0) rotate(90)",label(0,side?15:6,left,"#f6f8fb",side?16:20,"middle",0)+
+        (side?label(0,-10,side,paper,12,"middle",0):""))+
       draw("M65 -10h18M65 10h18","#c8d6e6",4);
   }
   return group(pos(x,y),'<rect x="-4" y="-21" width="'+(width+8)+'" height="42" rx="2" fill="#182533"/>'+

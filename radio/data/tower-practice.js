@@ -1,6 +1,6 @@
-import {practice,item,runway,land,takeoff,moving,hold,position} from "./practice-kit.js?v=15ac8eca3c";
-import {cherokee,skyhawk,bonanza,skyhawk512} from "./traffic.js?v=15ac8eca3c";
-import {canAbbreviate,spellString} from "../js/callsign.js?v=15ac8eca3c";
+import {practice,item,runway,land,takeoff,moving,hold,position} from "./practice-kit.js?v=51bc0a944e";
+import {cherokee,skyhawk,bonanza,skyhawk512} from "./traffic.js?v=51bc0a944e";
+import {canAbbreviate,spellString} from "../js/callsign.js?v=51bc0a944e";
 
 const municipal="KSQM",regional="KSQR",international="KSQI";
 const tower=(config,script)=>practice({station:"tower",airportId:municipal,established:true,...config},script);

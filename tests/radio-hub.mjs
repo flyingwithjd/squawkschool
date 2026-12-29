@@ -70,7 +70,8 @@ try {
    assert.ok(await p.isHidden("#school-course"));
    assert.ok(await p.isHidden("#rd-cs-rand"));
    assert.equal(await p.locator("a[href='?training=study']").count(),1);
-   assert.equal(await p.locator(".rd-paths > *").count(),3);
+   assert.equal(await p.locator(".rd-paths > *").count(),4);
+   assert.equal(await p.locator("a[href='?training=frequency']").count(),1);
    await p.click("#audio-open");
    assert.ok(await p.isVisible("#rd-cs-rand"));
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

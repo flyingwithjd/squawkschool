@@ -1,10 +1,12 @@
+import {holdingMark} from "./runway-plate.js?v=51bc0a944e";
+import {pathReplay} from "./call-motion.js?v=51bc0a944e";
 // A clearance-sized chart. Use the live airfield's real coordinates and the
 // route of this single instruction. Later legs never appear as cleared.
-import {gold,blue,paper,warn,quiet,mint,draw,fill,group,pos,label,box,arrow,track,aircraft,art,dot} from "./call-art.js?v=15ac8eca3c";
+import {gold,blue,paper,warn,quiet,mint,draw,fill,group,pos,label,box,arrow,track,aircraft,art,dot} from "./call-art.js?v=51bc0a944e";
 
-import {bayLane} from "./pavement.js?v=15ac8eca3c";
+import {bayLane} from "./pavement.js?v=51bc0a944e";
 
-const background='<rect width="540" height="360" fill="#101e2c"/><rect width="540" height="360" fill="url(#call-grid)"/>';
+const background='<rect width="540" height="360" fill="url(#call-land)"/><rect width="540" height="360" fill="url(#call-grid)"/>';
 const len=([x,y],[a,b])=>Math.hypot(a-x,b-y);
 const angle=([x,y],[a,b])=>Math.atan2(a-x,y-b)*180/Math.PI;
 const mid=([x,y],[a,b],u=.5)=>[x+(a-x)*u,y+(b-y)*u];
@@ -18,7 +20,7 @@ const line=(a,b)=>"M"+a.join(" ")+"L"+b.join(" ");
 function project(pts){
   const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
   const a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);
-  const k=Math.min(4.8,392/(b-a||1),176/(d-c||1));
+  const k=Math.min(4.8,382/(b-a||1),167/(d-c||1));
   return {k,at:([x,y])=>[270+k*(x-(a+b)/2),152+k*(y-(c+d)/2)]};
 }
 
@@ -28,20 +30,25 @@ function pavement(airport,{k,at}){
     const [x,y]=at(point(ap));
     out+=group(pos(x,y,ap.angleDeg||0,k),'<rect x="'+(-ap.w/2)+'" y="'+(-ap.h/2)+'" width="'+ap.w+'" height="'+ap.h+'" rx="3" fill="#273949" stroke="#526273" stroke-width="1.2"/>');
   }
-  let edges="",centers="";
+  let edges="",centers="",shoulder="";
   for(const taxi of airport.taxiways){
     for(const [x,y,u,v] of taxi.segments){
       const d=line(at([x,y]),at([u,v]));
-      edges+=draw(d,"#304459",Math.max(10,Math.min(35,k*taxi.width)));
-      centers+=draw(d,"#987d43",1.6);
+      const weight=Math.max(11,Math.min(43,k*taxi.width));
+      shoulder+=draw(d,"#223644",weight+4);
+      edges+=draw(d,"#364b5f",weight);
+      centers+=draw(d,"#b29653",Math.min(1.9,weight*.095));
     }
   }
-  out+=edges+centers;
+  out+=shoulder+edges+centers;
   for(const r of airport.runways){
     const d=line(at([r.x1,r.z1]),at([r.x2,r.z2]));
     const w=Math.max(20,Math.min(66,r.width*k));
-    out+=draw(d,"#8496ad",w,"",'style="stroke-linecap:butt"')+
-      draw(d,"#445469",w-2.6,"",'style="stroke-linecap:butt"')+draw(d,"#bdcbdc",2,"12 12");
+    const [a,b]=[at([r.x1,r.z1]),at([r.x2,r.z2])],length=len(a,b);
+    const side=w*.42,style='style="stroke-linecap:butt"';
+    out+=draw(d,"#1c2e40",w+4,"",style)+draw(d,"#45576b",w,"",style)+
+      group(pos(...a,angle(a,b)-90),draw("M0 "+side+"H"+length+"M0 "+(-side)+"H"+length,"#b3c9da",1.3,"",style)+
+        draw("M0 0H"+length,"#dce8f2",Math.min(2.7,w*.072),"14 12",style));
   }
   return out;
 }
@@ -75,7 +82,7 @@ function signs(airport,ids,raw,at,more=[]){
     }
     if(!best)continue;
     reserved.push([...best.p,25]);
-    content+=draw(line(center,best.p),gold,1.5)+box(...best.p,id,gold,21);
+    content+=draw(line(center,best.p),gold,1.5)+box(...best.p,id,gold,20);
   }
   return content;
 }
@@ -142,20 +149,42 @@ export function taxiGraphic(item,scene,call,i){
   // Only the authorized crossing is blue. The remaining route is amber.
   const runway=airport.runways.find(r=>r.ends.includes(crossing));
   const onCrossing=p=>runway&&distance(p,[runway.x1,runway.z1],[runway.x2,runway.z2])<=Math.max(27,runway.width);
-  let linework="";
-  for(let j=1;j<pts.length;j++){
-    const a=pts[j-1],b=pts[j];
-    const color=onCrossing(mid(raw[j-1],raw[j]))?blue:gold;
-    linework+=track(line(a,b),color,false,5.6);
-    if(len(a,b)>70)linework+=arrow(...mid(a,b,.56),angle(a,b),color,.9);
+  // Follow the centerlines through a tangent arc. Highlight one
+  // clearance only, preserving the distinction between a taxiway hold
+  // (one dashed stripe) and a runway hold (two solid, two dashed).
+  const pathParts=[],marks=[];
+  const points=pts.filter((p,j)=>!j||len(p,pts[j-1])>.01);
+  let previous=points[0],trace="M"+previous.join(" ");
+  for(let j=1;j<points.length;j++){
+    const a=points[j-1],b=points[j],c=points[j+1];
+    const radius=c?Math.min(len(a,b)*.30,len(b,c)*.30,13):0;
+    const before=c?mid(b,a,radius/len(a,b)):b,after=c?mid(b,c,radius/len(b,c)):b;
+    const turn=c?"Q"+b.join(" ")+" "+after.join(" "):"";
+    const fragment="L"+before.join(" ")+turn;
+    const half=mid(a,b);
+    const actual=[raw[0][0]+(half[0]-start[0])/frame.k,raw[0][1]+(half[1]-start[1])/frame.k];
+    const color=onCrossing(actual)?blue:gold;
+    pathParts.push(draw("M"+previous.join(" ")+fragment,color,5.4));
+    if(len(previous,before)>65)marks.push(arrow(...mid(previous,before,.58),angle(a,b),color,.92));
+    trace+=fragment;previous=after;
   }
-  const stop=limit?group(pos(...end,angle(pts.at(-2),end)),
-    draw("M-20 0H20","#1f1522",12)+draw("M-20 0H20",warn,7)):dot(...end,mint);
+  const linework=draw(trace,"#0a1725",9)+pathParts.join("")+marks.join("");
+  const to=points.at(-1),from=points.at(-2)||start;
+  const heading=len(from,to)>.1?angle(from,to):node.hdg;
+  const stopPosition=airport.holdLines.find(m=>m.nodeId===path.at(-1));
+  const rotation=heading-180;
+  const width=Math.max(22,Math.min(40,(stopPosition?.width||12)*frame.k));
+  const ahead=mid(to,from,-Math.max(8,Math.min(17,frame.k*8))/Math.max(len(to,from),.1));
+  const stop=!limit?dot(...end,mint):letter?
+    group(pos(...ahead,rotation),draw("M-18 0H18","#132029",7)+
+        draw("M-18 0H18","#f8d454",3.5,"6 4",'style="stroke-linecap:butt"'),'data-hold-mark="taxiway"'):
+    holdingMark(...ahead,width,rotation);
   const [x,y]=near?at(junction):[];
-  const offset=near?(y>150?-48:48):0;
-  const show=near && len(end,[x,y+offset])>32 && len(start,[x,y+offset])>62 && (x<472||y+offset>78);
+  const offset=near?(y>150?-58:58):0;
+  const show=near && len(end,[x,y+offset])>32 && len(ahead,[x,y+offset])>48 && len(start,[x,y+offset])>62 && (x<472||y+offset>78);
   const sign=show?draw(line([x,y],[x,y+offset]),warn,1.8)+box(x,y+offset,letter,warn,21):"";
   const labels=sign+signs(airport,[...new Set([spec.crossAt,...via].filter(Boolean))],raw,at,show?[[x,y+offset,28]]:[]);
   const desc=ribbon.map(t=>t[0]).join(", ")+". North up.";
-  return art(node.area,desc,base+linework+labels+stop+aircraft(...start,node.hdg,.76)+footer(ribbon),background);
+  return art(node.area,desc,base+linework+labels+stop+aircraft(...start,node.hdg,.76)+
+    pathReplay(trace,{kind:"taxi",time:Math.min(7800,3500+points.length*380)})+footer(ribbon),background);
 }

@@ -29,7 +29,7 @@ const CSS = path.join(ROOT, "css/app.css"), HTML = path.join(ROOT, "index.html")
 const RCSS = path.join(ROOT, "radio/css/radio.css"), RHTML = path.join(ROOT, "radio/index.html");
 const LCSS = path.join(ROOT, "landing/style.css"), LHTML = path.join(ROOT, "landing/index.html");
 const extra = [
-  RCSS, path.join(ROOT, "radio/css/school.css"), RHTML, LCSS, LHTML, path.join(ROOT, "assets/brand/squawk-mark.svg"),
+  RCSS, path.join(ROOT, "radio/css/school.css"), path.join(ROOT, "radio/css/frequency.css"), RHTML, LCSS, LHTML, path.join(ROOT, "assets/brand/squawk-mark.svg"),
   ...["activities", "ground", "learn", "study-path", "flight-lab", "checklists"].map(name => path.join(ROOT, `css/${name}.css`)),
 ].filter(f => fs.existsSync(f));
 const strip = (t) => t.replace(/\?v=[0-9a-f]+/g, "").replace(/<meta name="build" content="[^"]*">\n?/, "");
@@ -84,7 +84,7 @@ if (fs.existsSync(RHTML)) {
   let rhtml = strip(fs.readFileSync(RHTML, "utf8"));
   rhtml = rhtml
     .replace(/href="\.\.\/css\/app\.css"/, `href="../css/app.css${Q}"`)
-    .replace(/href="\.\/css\/(radio|school)\.css"/g, `href="./css/$1.css${Q}"`)
+    .replace(/href="\.\/css\/(radio|school|frequency)\.css"/g, `href="./css/$1.css${Q}"`)
     .replace(/src="\.\/js\/app\.js"/, `src="./js/app.js${Q}"`)
     .replace(/("three":\s*"[^"]+?\.js)"/, `$1${Q}"`)
     .replace(/<meta name="build" content="[^"]*">\n?/, "")

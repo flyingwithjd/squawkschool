@@ -1,5 +1,5 @@
-import {speakRunway} from "../js/callsign.js?v=15ac8eca3c";
-import {diamond,twin as twinStar} from "./traffic.js?v=15ac8eca3c";
+import {speakRunway} from "../js/callsign.js?v=51bc0a944e";
+import {diamond,twin as twinStar} from "./traffic.js?v=51bc0a944e";
 
 export function runwayNumber(value, fallback) {
   return Number.isInteger(value) && value>=1 && value<=36 ? value : fallback;

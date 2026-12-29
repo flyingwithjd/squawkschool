@@ -1,5 +1,17 @@
 # Radio Trainer · What changes the pilot’s next move?
 
+## Practicing on a busy frequency
+
+Start with coaching and captions on. Choose **Start flight**, listen for a gap, then hold the talk button or the space bar. Typing works too. The trainer flies the airplane. Pause to check an instruction or review a call in the log. Turn coaching or captions off in Pause for another pass.
+
+* **[Two ways to answer Tower](../radio/?training=frequency&field=KSQM&start=arrival&seed=101)**. Check in on right downwind for a full stop. If you see the traffic, identify it. On another run, report negative contact. Compare what Tower asks you to do and who calls the base turn. Say “lost sight” if you lose visual contact.
+* **[At Mike](../radio/?training=frequency&field=KSQM&start=hold&seed=100)**. Give a departure direction and listen to the airplane ahead. Compare [the three study diagrams](../radio/?training=study&case=lineup-check). A hold-short instruction keeps you behind the marking. A [line up and wait instruction](https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/glossary-l.html) authorizes entry and alignment on the assigned runway. Wait there for a separate takeoff clearance. Ask Tower if in doubt.
+* **[Ten miles out](../radio/?training=frequency&field=KSQM&start=inbound&seed=101)**. Listen for the assigned entry and the reporting point. Read them back. Call again when you reach the point. If Tower says “continue,” listen for a separate landing clearance. Try [another direction](../radio/?training=frequency&field=KSQM&start=inbound&seed=100) and compare the instructions.
+* **[CTAF at Butler County](../radio/?training=frequency&field=KSQA&start=hold&seed=101)**. Listen for traffic on final. If the picture is unclear, ask a particular pilot for their position. Silence alone never tells you the runway is clear.
+* **[Across midfield at Twin Star](../radio/?training=frequency&field=KSQT&start=inbound&seed=101)**. In this exercise the light-aircraft pattern is at 1,000 feet above a sea-level field. Stay at 1,500 feet over the pattern, descend well outside, then join at pattern altitude. Watch for other aircraft joining. Compare the [pattern-side entry](../radio/?training=frequency&field=KSQT&start=inbound&seed=100). Discuss the [FAA’s entry guidance](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_90-66C.pdf) with your instructor before applying it to a particular field.
+
+Choose **End flight** and review **What changed**. **Same traffic** repeats the starting conditions. Vary the timing or the request to see how the sequence changes. **New traffic** changes the mix. These are fictional U.S. airports and simulated, recorded exchanges. The trainer recognizes a range of expressions for the supported calls. An unexpected phrase can still prompt a retry. Timing, distances and the automatic flight path are teaching aids for radio work. Use current charts, procedures, traffic observations and instructor guidance for actual flying.
+
 ## Instructor notes
 
 Try these as a pair. In **Check the sign**, Ground has the right runway and the wrong intersection. Ask the student to identify the mismatch and make the clarification call. Then start **Which lights are you following?** and ask them to compare the intended landing surface with what they see. In the debrief, ask which cue changed their plan and what they would have done if the frequency was busy.

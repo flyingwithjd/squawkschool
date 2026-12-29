@@ -1,7 +1,7 @@
-import {controllerScript} from "./controller-calls.js?v=15ac8eca3c";
-import {bonanza,bonanza44,cherokee,mooney,skyhawk,skyhawk512,vision,visitors,localTraffic,spacingArrival,trafficAt,pickTraffic} from "./traffic.js?v=15ac8eca3c";
-import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding,weatherReport} from "./regional.js?v=15ac8eca3c";
-import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=15ac8eca3c";
+import {controllerScript} from "./controller-calls.js?v=51bc0a944e";
+import {bonanza,bonanza44,cherokee,mooney,skyhawk,skyhawk512,vision,visitors,localTraffic,spacingArrival,trafficAt,pickTraffic} from "./traffic.js?v=51bc0a944e";
+import {departureInfo,departureHandoff,approachCode,approachTransfer,approachCheckIn,towerAtis,afterLanding,weatherReport} from "./regional.js?v=51bc0a944e";
+import {airspaceMissions,normalPattern,enroute} from "./airspace.js?v=51bc0a944e";
 // 9 Generic Aviation Radio Missions + Dynamic Random Flight Generator.
 // - 5 Towered Class C missions at KSQR (Squawk Regional, Squawk Regional ID)
 // - 4 Non-Towered CTAF missions at KSQF (Squawk Field Airport, Squawk Field ID — Right Traffic Rwy 30!)

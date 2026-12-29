@@ -1,7 +1,7 @@
-import {deviceGap,receiverNoise} from "./reception.js?v=15ac8eca3c";
-import {trafficPilot} from "./traffic-voices.js?v=15ac8eca3c";
-import {DIGITS_TTS} from "./callsign.js?v=15ac8eca3c";
-import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=15ac8eca3c";
+import {deviceGap,receiverNoise} from "./reception.js?v=51bc0a944e";
+import {trafficPilot} from "./traffic-voices.js?v=51bc0a944e";
+import {DIGITS_TTS} from "./callsign.js?v=51bc0a944e";
+import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=51bc0a944e";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -430,7 +430,7 @@ export function createRadioAudio() {
   }
 
   let lastSpeechOk = null; // null = unknown, true = a voice started, false = no voice played
-  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, controllerVoice, transmitter=null, audioUrl = null, recordingOnly=false, breakup=false, onStart = null, onEnd = null, onNoVoice = null } = {}) {
+  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, controllerVoice, transmitter=null, audioUrl = null, recordingOnly=false, breakup=false, frequencyTake=null, onStart = null, onEnd = null, onNoVoice = null } = {}) {
     const wasSpeaking = !unlockPending && "speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     stop();
     const mySeq = speechSeq;
@@ -442,12 +442,12 @@ export function createRadioAudio() {
     const devicePilot=assigned && !assigned.recorded;
 
     // Each route can fall back once. Never bounce between two failed routes.
-    if (!muted && audioUrl!==false && !devicePilot) {
+    if (!muted && audioUrl!==false && (frequencyTake || !devicePilot)) {
       const started=()=>{
         if(caller)pilotSources.set(caller,{recorded:true});
         onStart?.();
       };
-      const options={text,role,pilotVoice,controllerVoice,trafficSlot:pilot?.slot,volume,speed,clean,realism,transmitter,onStart:started,onEnd,onNoVoice,recordingOnly,breakup};
+      const options={text,role,pilotVoice,controllerVoice,trafficSlot:pilot?.slot,volume,speed,clean,realism,transmitter,onStart:started,onEnd,onNoVoice,recordingOnly,breakup,frequencyTake};
       const fallback=()=>{
         if(!recordingOnly && (!caller || (!assigned && reserveDevicePilot(caller)))){
           return speak({volume,speed,clean,text,role,realism,transmitter,audioUrl:false,onStart,onEnd,onNoVoice,breakup});
@@ -596,7 +596,7 @@ export function createRadioAudio() {
     if(!c)return Promise.resolve(null);
     const abort=new AbortController();
     const timeout=setTimeout(()=>abort.abort(),5000);
-    preparing=import("./overlap.js?v=15ac8eca3c")
+    preparing=import("./overlap.js?v=51bc0a944e")
       .then(({overlapExamples})=>overlapExamples(c,abort.signal))
       .then(samples=>examples=samples,()=>null)
       .finally(()=>{clearTimeout(timeout);preparing=null});
@@ -651,7 +651,7 @@ export function createRadioAudio() {
       activeTimer=setTimeout(fail,9000);
       // Unlock the audio context on the gesture as before. Only fetch the
       // phrase indexes when there is actually a transmission to play.
-      const transmission=options.clip || import("./recordings.js?v=15ac8eca3c").then(({prepareTransmission})=>
+      const transmission=options.clip || import("./recordings.js?v=51bc0a944e").then(({prepareTransmission})=>
         done ? null : prepareTransmission(c,options,abort.signal));
       Promise.all([transmission,waitForOutput(c,abort.signal)])
         .then(async ([buf])=>{

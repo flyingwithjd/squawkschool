@@ -1,10 +1,10 @@
 // Focused instruments and plan views for first calls, taxi limits and
 // radar requests. Every panel uses the same schematic scale as the guide.
-import {gold,blue,paper,quiet,warn,mint,draw,fill,ring,box,group,pos,label,arrow,track,aircraft,art,runway,many,flip} from "./call-art.js?v=15ac8eca3c";
-import {climb,sidePlane} from "./flight-illustrations.js?v=15ac8eca3c";
-import {entryGraphic} from "./entry-illustrations.js?v=15ac8eca3c";
-import {handoff,replyCode,checkIn,transition} from "./radar-illustrations.js?v=15ac8eca3c";
-import {taxiGraphic} from "./taxi-illustrations.js?v=15ac8eca3c";
+import {gold,blue,paper,quiet,warn,mint,draw,fill,ring,box,group,pos,label,arrow,track,aircraft,art,runway,many,flip} from "./call-art.js?v=51bc0a944e";
+import {climb,sidePlane} from "./flight-illustrations.js?v=51bc0a944e";
+import {entryGraphic} from "./entry-illustrations.js?v=51bc0a944e";
+import {handoff,replyCode,checkIn,transition} from "./radar-illustrations.js?v=51bc0a944e";
+import {taxiGraphic} from "./taxi-illustrations.js?v=51bc0a944e";
 
 const ft=n=>n.toLocaleString("en-US")+" ft";
 const header=(text,extra,tone=gold)=>label(23,38,text,tone,21,"start")+label(517,38,extra,paper,18,"end");
@@ -67,7 +67,7 @@ function backTaxi(scene){
     header("Back-taxi","RWY "+r,warn)+apron("M39 92H481M300 92V222",18)+runway(r,222,false,53,426)+
     box(347,115,"A2",gold,17)+box(99,121,"A",quiet,17)+
     track("M419 222H321Q300 222 300 202V139",gold)+arrow(300,141,0,gold)+
-    aircraft(414,222,270,.9)+label(178,183,"Still on runway",warn,18)+
+    aircraft(378,222,270,.82)+label(178,183,"Still on runway",warn,18)+
     footer("Landing →","Back to Alpha 2",gold));
 }
 
@@ -205,7 +205,7 @@ function holdingForGap(scene,c){
     header("Stay outside",ft(c.node.altFt)+" AGL",warn)+
     runway(r,239,true,76,378)+track("M46 165H473",blue)+arrow(448,165,90,blue)+
     track("M87 53L165 131",gold)+draw("M156 140L174 122",warn,4)+
-    aircraft(118,84,135,.77)+visitor(262,165,90)+label(355,123,"Right downwind",blue,18)+
+    aircraft(126,97,135,.75)+visitor(262,165,90)+label(355,123,"Right downwind",blue,18)+
     footer("RWY "+r,"Join behind"));
 }
 
@@ -275,7 +275,7 @@ function restrictedLanding(scene,c,i){
     draw("M190 132V310","#06101e",42)+draw("M190 132V310","#45556a",35)+
     draw("M175 115V305M205 115V305","#afbdcd",1.8)+draw("M190 224V300",paper,2,"9 7")+
     many(6,k=>draw("M"+(178+k*4.8)+" 121v12",paper,2.9))+
-    label(190,152,r.slice(0,2),paper,18,"middle",0)+label(190,167,r.slice(2),paper,14,"middle",0)+
+    label(190,148,r.slice(0,2),paper,16,"middle",0)+label(190,168,r.slice(2),paper,13,"middle",0)+
     runway(other,215,true,32,474)+
     draw("M173 195V235H207V195Z","#45556a",1)+fill("M173 195H207V235H173Z","#45556a")+
     draw("M165 215H215",paper,2,"9 7")+draw("M190 192V239",paper,2,"9 7")+

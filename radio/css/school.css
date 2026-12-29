@@ -531,8 +531,8 @@
 .sc-strip{padding:12px 20px;background:#0c1621;border-top:1px solid var(--sc-edge);color:#b6c7db;font-size:13px;letter-spacing:.035em;gap:6px 12px;flex-wrap:wrap}
 .sc-strip span{overflow-wrap:anywhere}
 .sc-channel b{color:var(--sc-blue);font-weight:600;margin-left:6px}
-.sc-school button.sc-surface{min-height:36px;font-size:13px;letter-spacing:0;text-transform:none;color:var(--sc-blue);padding:5px 10px;font-family:var(--sans)}
-.sc-strip:has(.sc-surface){padding-top:6px;padding-bottom:6px}
+.sc-school button:is(.sc-surface,.sc-motion){min-height:36px;font-size:13px;letter-spacing:0;text-transform:none;color:var(--sc-blue);padding:5px 10px;font-family:var(--sans)}
+.sc-strip:has(.sc-surface,.sc-motion){padding-top:6px;padding-bottom:6px}
 .sc-lines{min-width:0;border-left:1px solid #2e4054;padding:clamp(18px,1.9vw,30px);background:linear-gradient(141deg,#162333,#101925);display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere}
 .sc-lines>section+section{margin-top:16px;padding-top:14px;border-top:1px solid #354558}
 .sc-lines p{font-weight:470;line-height:1.55;font-size:clamp(16px,1.19vw,18px);color:#d1dcea;text-wrap:pretty}
@@ -585,7 +585,7 @@
  .sc-lesson{grid-template-columns:minmax(0,1.28fr) minmax(290px,1fr)}
  .sc-school .sc-sequence button{font-size:13px;padding-left:10px;padding-right:10px}
  .sc-chart-title,.sc-map-foot,.sc-strip{font-size:12px;padding-left:13px;padding-right:13px}
- .sc-strip:has(.sc-surface)>span:last-child{display:none}
+ .sc-strip:has(.sc-surface,.sc-motion)>span:last-child{display:none}
 }
 @media(max-width:995px){
  .sc-layout{display:block}
@@ -673,4 +673,19 @@
   .rd-debrief .sc-review .sc-figure{border-right:0}
   .rd-debrief .sc-review .sc-art{max-height:330px}
   .rd-debrief .sc-review .sc-strip{flex-wrap:wrap;gap:6px}
+}
+
+.sc-school button.sc-motion{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sc-school button.sc-motion[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#2b231a}
+.sc-art[data-replaying]:not([data-replaying="taxi"]) [data-own-plane]{visibility:hidden}
+
+.sc-strip:has(.sc-motion + .sc-surface)>span:last-child{display:none}
+.sc-strip:has(.sc-motion + .sc-surface){gap:6px;flex-wrap:wrap}
+.sc-strip:has(.sc-motion + .sc-surface) .sc-channel{margin-right:auto}
+@media(max-width:585px),(min-width:861px) and (max-width:1160px){
+  .sc-strip:has(.sc-motion + .sc-surface){gap:3px;padding-inline:9px}
+  .sc-school .sc-strip:has(.sc-motion + .sc-surface) button{padding-inline:7px;font-size:12px}
+}
+@media(max-width:380px){
+  .sc-strip:has(.sc-motion + .sc-surface) .sc-motion svg{display:none}
 }

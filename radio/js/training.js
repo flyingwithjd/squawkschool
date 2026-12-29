@@ -1,14 +1,14 @@
-import {towerStations} from "./controller-voices.js?v=15ac8eca3c";
-import {validPilotVoice} from "./voice-info.js?v=15ac8eca3c";
-import {buildCallsign} from "./callsign.js?v=15ac8eca3c";
-import {horizon,rose} from "../../js/views/illustrations.js?v=15ac8eca3c";
-import {runwayPlan} from "../data/runways.js?v=15ac8eca3c";
-import { lessons } from "../data/decisions.js?v=15ac8eca3c";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=15ac8eca3c";
-import { esc } from "../../js/core/util.js?v=15ac8eca3c";
-import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=15ac8eca3c";
-import {practiceLibrary} from "./practice-library.js?v=15ac8eca3c";
-import {flightSelection} from "../data/selection.js?v=15ac8eca3c";
+import {towerStations} from "./controller-voices.js?v=51bc0a944e";
+import {validPilotVoice} from "./voice-info.js?v=51bc0a944e";
+import {buildCallsign} from "./callsign.js?v=51bc0a944e";
+import {horizon,rose} from "../../js/views/illustrations.js?v=51bc0a944e";
+import {runwayPlan} from "../data/runways.js?v=51bc0a944e";
+import { lessons } from "../data/decisions.js?v=51bc0a944e";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=51bc0a944e";
+import { esc } from "../../js/core/util.js?v=51bc0a944e";
+import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=51bc0a944e";
+import {practiceLibrary} from "./practice-library.js?v=51bc0a944e";
+import {flightSelection} from "../data/selection.js?v=51bc0a944e";
 
 export const {stageOf,nextFlight}=flightSelection(stages,course,journey);
 
@@ -179,6 +179,8 @@ export function library(store) {
       '<path d="M12 6c-3-2-6-2-10-2v14c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v14"/>')}
     ${option('id="find-situation" data-tab="7" aria-controls="situations"',"Practice a call","Find a situation or phrase",
       '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>')}
+    ${option('href="?training=frequency" id="frequency-open"',"Busy frequency","Fly with moving traffic",
+      '<path d="M2 11v2m4-6v10m4-14v18m4-13v8m4-11v14m4-9v4"/>')}
     ${option('data-tab="3" aria-controls="drill-list"',"Listening drills","Pick out details on frequency",
       '<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="12" width="5" height="8" rx="2"/><rect x="16" y="12" width="5" height="8" rx="2"/>')}
   </nav>
@@ -377,7 +379,7 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
       status.textContent="Loading calls…";
       status.hidden=false;
       try{
-        replies=await import("./reply-round.js?v=15ac8eca3c");
+        replies=await import("./reply-round.js?v=51bc0a944e");
         if(!status.isConnected || token!==attempt)return;
       }catch{
         if(status.isConnected&&token===attempt)status.textContent="Couldn’t load these calls. Try again when you’re connected.";

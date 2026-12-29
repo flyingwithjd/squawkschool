@@ -1,4 +1,5 @@
-import {gold,blue,warn,quiet,paper,draw,flip,label,box,arrow,track,aircraft,field,runwayTag,windName,art,dot,ring} from "./call-art.js?v=15ac8eca3c";
+import {pathReplay} from "./call-motion.js?v=51bc0a944e";
+import {gold,blue,warn,quiet,paper,draw,flip,label,box,arrow,track,aircraft,field,runwayTag,windName,art,dot,ring} from "./call-art.js?v=51bc0a944e";
 
 // The airplane is always at the moment of the selected radio call. Do not
 // advance it on a timer while the student is reading or listening.
@@ -42,7 +43,8 @@ export function entryGraphic(item,scene,call){
       plane(270,282,0,1.13)+
       mirror(draw("M316 281h23",gold,2))+
       label(X(427),277,"Direct midfield",gold,20)+
-      label(X(427),304,"1,000 ft AGL",gold,18));
+      label(X(427),304,"1,000 ft AGL",gold,18)+
+      pathReplay("M270 282V123Q270 83 230 83H76",{flip:right}));
   }
   if(over){
     const high=atMidfield?gold:"#8aa5b9";
@@ -53,6 +55,8 @@ export function entryGraphic(item,scene,call){
       (atMidfield?"":draw("M270 209V188",high,3));
     return art(atMidfield?"Over midfield":"On the 45°",desc+"Cross above at 1,500 feet, fly well beyond the pattern, descend and level at 1,000 feet outside the pattern before turning back to the 45°.",
       airfield+runwayTag(rwy,right,337)+
+      pathReplay(atMidfield?"M270 286V72A54 54 0 1 1 362 110L282 190Q271 201 251 201H76":
+        "M328 144L282 190Q271 201 251 201H76",{flip:right,time:atMidfield?8400:4250,scale:.76})+
       mirror(draw("M504 201H52",quiet,2,"7 9")+
         track("M270 87V72A54 54 0 1 1 362 110",on45?"#66849a":blue,on45,on45?3:4.6)+
         track("M362 110L282 190Q271 201 251 201H61",on45?gold:blue)+
@@ -79,8 +83,9 @@ export function entryGraphic(item,scene,call){
     (waiting?
       plane(471,48,225,.92)+aircraft(X(326),145,right?-225:225,.63,blue,false)+
       label(X(249),45,"Stay outside",warn,21)+label(X(249),73,"1,200 ft",warn,18)+
-      label(X(261),115,"Cherokee",paper,18):
+      draw("M"+X(300)+" 111L"+X(319)+" 126",blue,1.6)+label(X(246),111,"Cherokee",paper,18):
       plane(353,118,225,.98)+label(X(203),68,"45° entry",gold,21)+label(X(203),96,"1,000 ft AGL",gold,18)+
+      pathReplay("M353 118L284 187Q270 201 250 201H76",{flip:right,time:4550})+
       (traffic?aircraft(X(35),256,180,.58,blue,false):"")));
 }
 

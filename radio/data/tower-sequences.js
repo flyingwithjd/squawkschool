@@ -1,7 +1,7 @@
 // Tower can change sequencing, the clearance or the reporting point.
 // Distinguish future reports, current position and permission to land.
-import {practice,item,moving,runway,land,takeoff} from "./practice-kit.js?v=15ac8eca3c";
-import {cherokee,skyhawk,bonanza,cirrus} from "./traffic.js?v=15ac8eca3c";
+import {practice,item,moving,runway,land,takeoff} from "./practice-kit.js?v=51bc0a944e";
+import {cherokee,skyhawk,bonanza,cirrus} from "./traffic.js?v=51bc0a944e";
 
 const municipal="KSQM",regional="KSQR",international="KSQI";
 const sequence="JO 7110.65 3-8-1 · 3-10-1 · AIM 4-3-2";
