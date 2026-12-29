@@ -1,10 +1,10 @@
 // View from above. At the bottom of the loop a clockwise (right) turn
 // initially moves the wall left, so fluid relative to the wall moves right.
 // The size of the displacement is exaggerated. PHAK 17, figures 17-3 and 17-4.
-import {chips} from "./base.js?v=f818a7bc6f";
-import {weatherWindow} from "./weather-window.js?v=f818a7bc6f";
-import {overhead,bearing,steel,edge,shadow,metal} from "./drafting.js?v=f818a7bc6f";
-import {box,dot,line,group,path,label,arrow,many,gold,blue,ink,dim} from "./plot.js?v=f818a7bc6f";
+import {chips} from "./base.js?v=9f2f476199";
+import {weatherWindow} from "./weather-window.js?v=9f2f476199";
+import {overhead,bearing,steel,edge,shadow,metal} from "./drafting.js?v=9f2f476199";
+import {box,dot,line,group,path,label,arrow,many,gold,blue,ink,dim} from "./plot.js?v=9f2f476199";
 
 const steps={
   straight:["Before","Straight","No turn felt","No change in rotation","The canal moves with your head. Its fluid is at rest relative to the walls, so the sensing hairs have no turn signal to send."],

@@ -1,9 +1,9 @@
 // Vertical sections through a coast, valley and ridge. West is always on the left.
-import { chips } from "./base.js?v=f818a7bc6f";
-import { weatherWindow, stream, shore, nightSky, sunshine } from "./weather-window.js?v=f818a7bc6f";
-import { label, path, line, group, many, gold, blue, ink } from "./plot.js?v=f818a7bc6f";
-import { pine, hangar, steel, edge, ridges, flip, badge } from "./drafting.js?v=f818a7bc6f";
-import { cumulus, valleyStrip } from "./weather-art.js?v=f818a7bc6f";
+import { chips } from "./base.js?v=9f2f476199";
+import { weatherWindow, stream, shore, nightSky, sunshine } from "./weather-window.js?v=9f2f476199";
+import { label, path, line, group, many, gold, blue, ink } from "./plot.js?v=9f2f476199";
+import { pine, hangar, steel, edge, ridges, flip, badge } from "./drafting.js?v=9f2f476199";
+import { cumulus, valleyStrip } from "./weather-art.js?v=9f2f476199";
 
 export const flows={
   day:["Sea breeze · onshore","Land warms faster than water. Air rises over the warmer land. Cooler air moves inland at the surface and a return flow develops aloft."],

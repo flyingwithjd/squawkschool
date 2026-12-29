@@ -1,10 +1,10 @@
 // 172SPHAUS §7, PHAK 8. The pitot-static exercise and this panel share
 // the same climb and pressure calculation. All faults are separate snapshots.
-import {frame, chips, row} from "./base.js?v=f818a7bc6f";
-import {h,s} from "../core/util.js?v=f818a7bc6f";
-import {asi,ai,alt} from "./round-gauges.js?v=f818a7bc6f";
-import {readings} from "./pitotstatic.js?v=f818a7bc6f";
-import {ink,dim,green,blue,gold,red,bg,muted,fine,many,path,line,dot,box,label,group} from "./plot.js?v=f818a7bc6f";
+import {frame, chips, row} from "./base.js?v=9f2f476199";
+import {h,s} from "../core/util.js?v=9f2f476199";
+import {asi,ai,alt} from "./round-gauges.js?v=9f2f476199";
+import {readings} from "./pitotstatic.js?v=9f2f476199";
+import {ink,dim,green,blue,gold,red,bg,muted,fine,many,path,line,dot,box,label,group} from "./plot.js?v=9f2f476199";
 
 const cases=[
   ["normal","Normal","Three separate faces","Here each standby instrument agrees with the primary flight display. Which two use the same outside air pressures as the air data computer?"],

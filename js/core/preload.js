@@ -1,7 +1,7 @@
 // A direct link already has its first imports in the document head. On
 // subsequent views the browser would discover nested imports one file at
 // a time. Start only dependencies of the module we're about to use.
-import { imports } from "../../data/start.js?v=f818a7bc6f";
+import { imports } from "../../data/start.js?v=9f2f476199";
 
 export const version = new URL(import.meta.url).searchParams.get("v");
 const started = new Set();

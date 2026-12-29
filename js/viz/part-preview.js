@@ -1,6 +1,6 @@
 // Hover and activation use the same visible geometry. A preview never
 // replaces the selection, moves the camera or changes the lesson.
-import { h } from "../core/util.js?v=f818a7bc6f";
+import { h } from "../core/util.js?v=9f2f476199";
 
 // Within a selected assembly, isolate its hovered detail in gold by
 // turning the other selected parts ivory. Unrelated previews still use

@@ -1,11 +1,11 @@
 // Same-runway comparisons (AIM 7-4-4, 7-4-6). The side profiles overlay
 // two paths at different times. They do not depict longitudinal spacing.
 // The rear section is a qualitative snapshot, never a separation clock.
-import { s } from "../core/util.js?v=f818a7bc6f";
-import { frame,slider,chips,sceneClock } from "./base.js?v=f818a7bc6f";
-import { responsive } from "./phone.js?v=f818a7bc6f";
-import { path,box,dot,group,many,line,arrow,poly,label,tick,blue,dim,gold,ink,red,bg,rad } from "./plot.js?v=f818a7bc6f";
-import { metal,steel,edge,halo,hangar,ridges,pine,aircraft,flip } from "./drafting.js?v=f818a7bc6f";
+import { s } from "../core/util.js?v=9f2f476199";
+import { frame,slider,chips,sceneClock } from "./base.js?v=9f2f476199";
+import { responsive } from "./phone.js?v=9f2f476199";
+import { path,box,dot,group,many,line,arrow,poly,label,tick,blue,dim,gold,ink,red,bg,rad } from "./plot.js?v=9f2f476199";
+import { metal,steel,edge,halo,hangar,ridges,pine,aircraft,flip } from "./drafting.js?v=9f2f476199";
 
 const choices=[["land","Both land"],["dep","Both depart"],["after","Land after takeoff"],["miss","Go-around"],["xw","Crosswind"]];
 const cases={

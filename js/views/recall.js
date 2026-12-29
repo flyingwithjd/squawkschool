@@ -1,18 +1,18 @@
-import { preloadImports } from "../core/preload.js?v=f818a7bc6f";
+import { preloadImports } from "../core/preload.js?v=9f2f476199";
 // Let a one-click lesson review stay one click. Only show a choice when
 // there's more than one way to practice, or nothing is due yet.
-import { page } from "./layout.js?v=f818a7bc6f";
-import { practiceButton } from "./work-button.js?v=f818a7bc6f";
-import { get } from "../core/srs.js?v=f818a7bc6f";
-import { QUESTIONS } from "../../data/catalog.js?v=f818a7bc6f";
-import { studyInfo } from "./studyhelp.js?v=f818a7bc6f";
-import { esc, reviewTime } from "../core/util.js?v=f818a7bc6f";
-import { blindSummary, dueIds, nextDue, REVIEW_SIZE } from "../core/progress.js?v=f818a7bc6f";
-import { nextStep } from "../core/flow.js?v=f818a7bc6f";
-import { labReviews } from "../core/lab-reviews.js?v=f818a7bc6f";
-import { mapBackground, runwayIcon } from "../viz/map-ink.js?v=f818a7bc6f";
-import { compass, overhead } from "../viz/drafting.js?v=f818a7bc6f";
-import { blue, gold, dot, line, path } from "../viz/plot.js?v=f818a7bc6f";
+import { page } from "./layout.js?v=9f2f476199";
+import { practiceButton } from "./work-button.js?v=9f2f476199";
+import { get } from "../core/srs.js?v=9f2f476199";
+import { QUESTIONS } from "../../data/catalog.js?v=9f2f476199";
+import { studyInfo } from "./studyhelp.js?v=9f2f476199";
+import { esc, reviewTime } from "../core/util.js?v=9f2f476199";
+import { blindSummary, dueIds, nextDue, REVIEW_SIZE } from "../core/progress.js?v=9f2f476199";
+import { nextStep } from "../core/flow.js?v=9f2f476199";
+import { labReviews } from "../core/lab-reviews.js?v=9f2f476199";
+import { mapBackground, runwayIcon } from "../viz/map-ink.js?v=9f2f476199";
+import { compass, overhead } from "../viz/drafting.js?v=9f2f476199";
+import { blue, gold, dot, line, path } from "../viz/plot.js?v=9f2f476199";
 
 function routeArt(){
   return `<svg aria-hidden="true" focusable="false" class="recall-chart" viewBox="0 0 360 208" fill="none">
@@ -112,7 +112,7 @@ export async function prepareReview(){
   if(due.length&&!lab.trips.length&&!lab.checks.length) {
     preloadImports("js/views/queues");
     preloadImports("js/views/quiz-engine");
-    return (await import("./queues.js?v=f818a7bc6f")).prepareReviewQuestions();
+    return (await import("./queues.js?v=9f2f476199")).prepareReviewQuestions();
   }
   return host=>board(host,lab,due);
 }

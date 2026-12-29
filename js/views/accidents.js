@@ -1,10 +1,10 @@
 // Real cases. Give the student the facts available at the decision point
 // before showing the outcome, NTSB findings and course discussion.
-import { h, esc } from "../core/util.js?v=f818a7bc6f";
-import { rich, autoTerms } from "../core/rich.js?v=f818a7bc6f";
-import { ACCIDENTS, ACC_AT } from "../../data/accidents.js?v=f818a7bc6f";
-import { pagesOf } from "../core/flow.js?v=f818a7bc6f";
-import { LESSONS } from "../../data/catalog.js?v=f818a7bc6f";
+import { h, esc } from "../core/util.js?v=9f2f476199";
+import { rich, autoTerms } from "../core/rich.js?v=9f2f476199";
+import { ACCIDENTS, ACC_AT } from "../../data/accidents.js?v=9f2f476199";
+import { pagesOf } from "../core/flow.js?v=9f2f476199";
+import { LESSONS } from "../../data/catalog.js?v=9f2f476199";
 const pgName = (x) => { const [l, s] = x.split("/"), pg = pagesOf(l).find((q) => q.id === s), L = LESSONS[l]; return `${L ? L.code || l.toUpperCase() : l} · ${pg ? String(pg.title || pg.label).split(" · ")[0] : s}`; };
 const meta = (a) => `${a.year} · ${esc(a.state)} · ${esc(a.type)}`;
 const list = (items) => items.map((t) => `<li>${rich(t)}</li>`).join("");

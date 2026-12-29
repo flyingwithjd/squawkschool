@@ -1,6 +1,6 @@
-import { h, shuffle, fmtDue, loadPart } from "../core/util.js?v=f818a7bc6f";
-import { lookup, abilities } from "../../data/investigations.js?v=f818a7bc6f";
-import { history, nextCase, recordCheck } from "../core/transfer.js?v=f818a7bc6f";
+import { h, shuffle, fmtDue, loadPart } from "../core/util.js?v=9f2f476199";
+import { lookup, abilities } from "../../data/investigations.js?v=9f2f476199";
+import { history, nextCase, recordCheck } from "../core/transfer.js?v=9f2f476199";
 
 export async function loadModel(id) {
   const info = lookup(id);

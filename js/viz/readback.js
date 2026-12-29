@@ -1,11 +1,11 @@
 // A single taxi clearance followed through the holding positions, one
 // transmission at a time. Clicking a wrong answer never moves the airplane.
-import {practiceCalls} from "./radio-choice.js?v=f818a7bc6f";
-import {frame,svg,loop} from "./base.js?v=f818a7bc6f";
-import {h,s,reduced} from "../core/util.js?v=f818a7bc6f";
-import {lessonVoice} from "./lesson-voice.js?v=f818a7bc6f";
-import {paintNumber} from "./number-paint.js?v=f818a7bc6f";
-import {box,line,path,label,group,dot,plane,many,ink,bg,gold,dim,grid} from "./plot.js?v=f818a7bc6f";
+import {practiceCalls} from "./radio-choice.js?v=9f2f476199";
+import {frame,svg,loop} from "./base.js?v=9f2f476199";
+import {h,s,reduced} from "../core/util.js?v=9f2f476199";
+import {lessonVoice} from "./lesson-voice.js?v=9f2f476199";
+import {paintNumber} from "./number-paint.js?v=9f2f476199";
+import {box,line,path,label,group,dot,plane,many,ink,bg,gold,dim,grid} from "./plot.js?v=9f2f476199";
 
 const me="Skyhawk Eight Three One Foxtrot Whiskey";
 const ground={role:"ground",speaker:"af_river"};

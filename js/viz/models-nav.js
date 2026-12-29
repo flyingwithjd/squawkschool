@@ -1,7 +1,7 @@
-import { ink, dim, gold, blue, green, red, num, digits, deg, many, line, path, box, dot, group, label, plane, tick, choice, range, trial } from "./plot.js?v=f818a7bc6f";
-import { metal, steel, edge, shadow, badge } from "./drafting.js?v=f818a7bc6f";
-import { nightWindow,vorFace,modesDisplay,plumbing,screw } from "./instrument-art.js?v=f818a7bc6f";
-import { river, road, town, hills, runwayIcon, mapBackground, compassNorth } from "./map-ink.js?v=f818a7bc6f";
+import { ink, dim, gold, blue, green, red, num, digits, deg, many, line, path, box, dot, group, label, plane, tick, choice, range, trial } from "./plot.js?v=9f2f476199";
+import { metal, steel, edge, shadow, badge } from "./drafting.js?v=9f2f476199";
+import { nightWindow,vorFace,modesDisplay,plumbing,screw } from "./instrument-art.js?v=9f2f476199";
+import { river, road, town, hills, runwayIcon, mapBackground, compassNorth } from "./map-ink.js?v=9f2f476199";
 
 // The two maps stay registered. A second GPS can isolate a receiver
 // problem, but interference can affect both. The bridge stays put.

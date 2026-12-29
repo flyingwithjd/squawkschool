@@ -1,10 +1,10 @@
 // C172S Nav III example, 172SPHAUS §5 Fig 5-7, 2,550 lb. Totals in
 // minutes, US gallons and still-air NM FROM SEA LEVEL, 1,000 ft steps.
 // Fuel is in tenths internally so row subtraction is exact.
-import { h } from "../core/util.js?v=f818a7bc6f";
-import { frame, chips, slider } from "./base.js?v=f818a7bc6f";
-import { gold, dim, blue, line, path, dot, poly, group, grid, label, num } from "./plot.js?v=f818a7bc6f";
-import { aircraft } from "./drafting.js?v=f818a7bc6f";
+import { h } from "../core/util.js?v=9f2f476199";
+import { frame, chips, slider } from "./base.js?v=9f2f476199";
+import { gold, dim, blue, line, path, dot, poly, group, grid, label, num } from "./plot.js?v=9f2f476199";
+import { aircraft } from "./drafting.js?v=9f2f476199";
 
 const rows=[
   [0,0,0], [1,4,2], [3,8,4], [4,12,6], [6,15,8], [8,19,10],

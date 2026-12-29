@@ -1,8 +1,8 @@
 // Build up the FAA Figure 36 construction before showing the projections.
-import {frame,slider,svg,chips} from "./base.js?v=f818a7bc6f";
-import {h,s} from "../core/util.js?v=f818a7bc6f";
-import {blue,green,gold,muted,dim,bg,dot,tick,many,rad,label,line,path,group} from "./plot.js?v=f818a7bc6f";
-import {windTriangle} from "./wind-math.js?v=f818a7bc6f";
+import {frame,slider,svg,chips} from "./base.js?v=9f2f476199";
+import {h,s} from "../core/util.js?v=9f2f476199";
+import {blue,green,gold,muted,dim,bg,dot,tick,many,rad,label,line,path,group} from "./plot.js?v=9f2f476199";
+import {windTriangle} from "./wind-math.js?v=9f2f476199";
 
 const x=58,y=276,k=7.5;
 const pt=(angle,r)=>[x+r*Math.sin(rad(angle)),y-r*Math.cos(rad(angle))];

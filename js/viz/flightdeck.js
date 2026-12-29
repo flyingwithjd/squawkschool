@@ -1,7 +1,7 @@
 // The panel is one texture shared by the three-dimensional deck and the 2D
 // fallback. Hit targets and artwork use the same logical, top-left coordinates.
-import {readings,pressure,heading,frequency,openings} from "../core/skyhawk.js?v=f818a7bc6f";
-import {airspeedAngle, tachAngle} from "./dial-scales.js?v=f818a7bc6f";
+import {readings,pressure,heading,frequency,openings} from "../core/skyhawk.js?v=9f2f476199";
+import {airspeedAngle, tachAngle} from "./dial-scales.js?v=9f2f476199";
 export const W=1500,H=604;
 export const bays={
   all:["Panel",750,225,1570,873],

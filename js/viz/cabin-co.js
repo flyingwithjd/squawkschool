@@ -1,8 +1,8 @@
 // Shared by the 3D view and the low-graphics diagram.
 // The alert threshold is for the detector described in 172SPHBUS-04 §3.
 // Readings illustrate a trend. They are not an exposure or ventilation model.
-import { chips, row } from "./base.js?v=f818a7bc6f";
-import { h, reduced } from "../core/util.js?v=f818a7bc6f";
+import { chips, row } from "./base.js?v=9f2f476199";
+import { h, reduced } from "../core/util.js?v=9f2f476199";
 
 export const ALARM=50;
 export function cleanCabin(){

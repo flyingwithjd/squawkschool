@@ -1,17 +1,17 @@
-import { studyInfo } from "./studyhelp.js?v=f818a7bc6f";
+import { studyInfo } from "./studyhelp.js?v=9f2f476199";
 // "Review blind spots": one flow that rereads the exact pages behind your open blind spots, then asks only those blind
 // spots. The 12-hour rule holds: a blind spot is asked only once its wait is over; the pages can be reread any time.
-import { h, reviewTime, fmtDue, loadPart } from "../core/util.js?v=f818a7bc6f";
-import { navigate, replacePath } from "../core/route.js?v=f818a7bc6f";
-import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=f818a7bc6f";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=f818a7bc6f";
-import { blindList, blindSummary, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=f818a7bc6f";
-import { pagesOf } from "../core/flow.js?v=f818a7bc6f";
-import { destroyAll } from "../viz/index.js?v=f818a7bc6f";
-import { loadLesson } from "./lesson-content.js?v=f818a7bc6f";
-import { withQuestions } from "./practice.js?v=f818a7bc6f";
-import { pageInfo } from "../core/study.js?v=f818a7bc6f";
-import { progressMenu } from "./progmenu.js?v=f818a7bc6f";
+import { h, reviewTime, fmtDue, loadPart } from "../core/util.js?v=9f2f476199";
+import { navigate, replacePath } from "../core/route.js?v=9f2f476199";
+import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=9f2f476199";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=9f2f476199";
+import { blindList, blindSummary, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=9f2f476199";
+import { pagesOf } from "../core/flow.js?v=9f2f476199";
+import { destroyAll } from "../viz/index.js?v=9f2f476199";
+import { loadLesson } from "./lesson-content.js?v=9f2f476199";
+import { withQuestions } from "./practice.js?v=9f2f476199";
+import { pageInfo } from "../core/study.js?v=9f2f476199";
+import { progressMenu } from "./progmenu.js?v=9f2f476199";
 const MAXP = 6;
 // Prioritize missed questions as in Review, then work through their
 // teaching pages in course order. Keep the remaining pages one tap away.

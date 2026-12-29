@@ -1,9 +1,9 @@
 // A top-down cutaway of the cabin, nose to the left. The longitudinal
 // coordinate is in inches aft of the firewall. Width and detail are
 // schematic. C172S NAV III 172SPHAUS, section 6, Fig 6-5.
-import { stationLoads, digits } from "./weight.js?v=f818a7bc6f";
-import { box, path, line, dot, group, many, label, gold, dim } from "./plot.js?v=f818a7bc6f";
-import { metal, steel, shadow, edge } from "./drafting.js?v=f818a7bc6f";
+import { stationLoads, digits } from "./weight.js?v=9f2f476199";
+import { box, path, line, dot, group, many, label, gold, dim } from "./plot.js?v=9f2f476199";
+import { metal, steel, shadow, edge } from "./drafting.js?v=9f2f476199";
 
 function cabin(active,loads){
   const stroke=k=>active===k?gold:loads[k].w?metal:edge;

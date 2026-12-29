@@ -1,8 +1,8 @@
 // A short, ungraded decision. Keep the scene in view when a student
 // changes their answer. Explanations stay open on returning to the page.
-import { chips } from "./base.js?v=f818a7bc6f";
-import { h } from "../core/util.js?v=f818a7bc6f";
-import { weatherWindow } from "./weather-window.js?v=f818a7bc6f";
+import { chips } from "./base.js?v=9f2f476199";
+import { h } from "../core/util.js?v=9f2f476199";
+import { weatherWindow } from "./weather-window.js?v=9f2f476199";
 
 export function crewChoice(host,draft,{topic,source,cases,paint}){
   const {F,draw}=weatherWindow(host,"crew-choice",topic,192,source);

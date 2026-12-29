@@ -1,8 +1,8 @@
 // A low, forward-quarter view makes both openings visible. Their size
 // is exaggerated for inspection. The instrument lesson and the airplane
 // checklist share these views, including the location of each opening.
-import {path,line,box,group,dot,many,label} from "./plot.js?v=f818a7bc6f";
-import {steel,edge,metal,shadow} from "./drafting.js?v=f818a7bc6f";
+import {path,line,box,group,dot,many,label} from "./plot.js?v=9f2f476199";
+import {steel,edge,metal,shadow} from "./drafting.js?v=9f2f476199";
 
 const blue="#17283b",slate="#314b65",light="#6e8eae",gold="#ffd066",warn="#ff966c";
 const part=(d,fill=slate,stroke=metal,w=1.2)=>path(d,stroke,w,fill);
