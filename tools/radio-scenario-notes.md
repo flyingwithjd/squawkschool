@@ -78,6 +78,14 @@ These are report-based adaptations. No audio from the incidents was used. The ai
 
 Use **Find a call** in [Radio Trainer](../radio/). There are 155 short situations alongside 26 full flights. A student can search an expression they heard, fly one situation or use **Practice 3**. Under **Compare three situations**, ask them to explain what changed before each call. **Reference** plays sample calls using the selected aircraft and tail number. **Listening** tests the decision. Use **Single calls** when only one part needs another try.
 
+### Radio call study guide
+
+Open [Study guide](../radio/?training=study) for 46 examples across eight topics. The 127 standard pilot calls each have a diagram, a description of when to transmit and the complete words in spoken form. Select a call to see exactly where the aircraft is when the pilot speaks. **Listen** plays one transmission. **Play exchange** includes the other speakers. The guide requires no microphone, answer entry or grading. **Practice this flight** starts the separate simulator.
+
+Compare [a direct entry](../radio/?training=study&case=direct-midfield) with [the overhead teardrop](../radio/?training=study&case=teardrop-45). In the latter, compare the crossing altitude with the altitude [on the 45°](../radio/?training=study&case=teardrop-45&call=2). The drawings show the example's reporting points. Distances, altitudes and frequencies belong to the simulated airports.
+
+On [the west ramp](../radio/?training=study&case=west-ramp&call=2), read the complete instruction and trace its limit on the picture. Compare [progressive directions](../radio/?training=study&case=west-ramp&taxi=early&call=2). Blue shows an authorized crossing, amber shows the taxi route and a coral bar marks where to stop. Open **Airport map** to place the current clearance on the full diagram.
+
 ### Practice the same decision in different situations
 
 The 40 new scenarios give the student 112 pilot transmissions on the standard paths. Five Ground exercises also have progressive routes. Frequencies, traffic, runway assignments and altitudes here belong to the simulated airports. Sample words are one way to communicate the decision. The instructor can ask for a different phrasing and listen for the same meaning.
@@ -149,6 +157,7 @@ In [When Tower shortens your callsign](../radio/?flight=radio-last-three), start
 
 [JO 7110.65, 2-4-9 and 2-4-20](https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap2_section_4.html) give the controller format. Use [AIM 4-2-4](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_2.html) for the pilot examples. The standard abbreviation retains the prefix. The trainer also recognizes a suffix alone after that controller has shortened a distinct ID.
 
+- Run `node tests/radio-scenario-lessons.mjs` for the study guide’s spoken lines, captions, identifiers and taxi routes. Set `RADIO_URL` to the local `/radio/` URL for `node tests/radio-study-guide-browser.mjs`. It checks every guide control and the return trip from the simulator without WebGL.
 - Run `node tests/radio-real-phrases.mjs`, `node tests/radio-abbreviations.mjs` and `node tests/radio-callsign-sweep.mjs` for spoken and typed forms, wrong IDs, different runways and changed intentions.
 - Set `RADIO_URL` to the local `/radio/` URL for `tests/radio-follow-ups.mjs` and `tests/radio-practice-library.mjs`. Add `WEBKIT=1` for the WebKit pass. These exercise student controls, navigation, questions, retries and branches in a browser.
 - With the same `RADIO_URL`, run `node tests/radio-clarification-audio.mjs --situations` to send the new short exercises’ examples through the on-device recognizer and the grader, including the last three after ATC abbreviates. This uses the actual example recordings. Include live student checks when testing microphones.

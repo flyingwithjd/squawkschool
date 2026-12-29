@@ -1,14 +1,14 @@
-import {towerStations} from "./controller-voices.js?v=ec6c4cd733";
-import {validPilotVoice} from "./voice-info.js?v=ec6c4cd733";
-import {buildCallsign} from "./callsign.js?v=ec6c4cd733";
-import {horizon,rose} from "../../js/views/illustrations.js?v=ec6c4cd733";
-import {runwayPlan} from "../data/runways.js?v=ec6c4cd733";
-import { lessons } from "../data/decisions.js?v=ec6c4cd733";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=ec6c4cd733";
-import { esc } from "../../js/core/util.js?v=ec6c4cd733";
-import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=ec6c4cd733";
-import {practiceLibrary} from "./practice-library.js?v=ec6c4cd733";
-import {flightSelection} from "../data/selection.js?v=ec6c4cd733";
+import {towerStations} from "./controller-voices.js?v=08a68103ae";
+import {validPilotVoice} from "./voice-info.js?v=08a68103ae";
+import {buildCallsign} from "./callsign.js?v=08a68103ae";
+import {horizon,rose} from "../../js/views/illustrations.js?v=08a68103ae";
+import {runwayPlan} from "../data/runways.js?v=08a68103ae";
+import { lessons } from "../data/decisions.js?v=08a68103ae";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=08a68103ae";
+import { esc } from "../../js/core/util.js?v=08a68103ae";
+import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=08a68103ae";
+import {practiceLibrary} from "./practice-library.js?v=08a68103ae";
+import {flightSelection} from "../data/selection.js?v=08a68103ae";
 
 export const {stageOf,nextFlight}=flightSelection(stages,course,journey);
 
@@ -42,6 +42,7 @@ export function welcome(store) {
     <div class="rd-airframe" aria-hidden="true">${horizon()}${rose()}</div>
     <div class="btns rd-launch">
       <button class="btn pri arrow" id="launch">${resume?"Resume flight":"Start flight"}</button>
+      <a class="btn" id="sc-open" href="?training=study">Study guide</a>
       <button class="btn ghost" id="choose-flight" aria-controls="school-course">All flights</button>
       <button class="btn ghost" id="find-situation" aria-controls="situations">Find a call</button>
     </div>
@@ -163,7 +164,9 @@ export function library(store) {
   </div></section>
   ${randomPanel(store)}
   <nav class="rd-tabs" aria-label="Practice library">
-    ${[[0,"Flight course","Course"],[7,"Situations","Scenarios"],[3,"Listening","Listen"],[4,"Single calls","Calls"],[6,"Reference","Guide"]].map(([i,t,short])=>`<button class="chip" data-tab="${i}"><span>${t}</span><span>${short}</span></button>`).join("")}
+    <button class="chip" data-tab="0"><span>Flight course</span><span>Course</span></button>
+    <a class="chip" href="?training=study"><span>Study guide</span><span>Study guide</span></a>
+    ${[[7,"Find a call","Search"],[3,"Listening","Listen"],[4,"Single calls","Calls"],[6,"Reference","Phrases"]].map(([i,t,short])=>`<button class="chip" data-tab="${i}"><span>${t}</span><span>${short}</span></button>`).join("")}
   </nav>
   ${practiceLibrary(store)}
   <section id="drill-list" hidden>

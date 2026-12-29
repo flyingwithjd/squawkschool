@@ -1,24 +1,24 @@
-import {assignControllers} from "./controller-voices.js?v=ec6c4cd733";
-import {liveFlight} from "./live-flight.js?v=ec6c4cd733";
-import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=ec6c4cd733";
-import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=ec6c4cd733";
-import {controllerDelivery} from "../data/controller-calls.js?v=ec6c4cd733";
-import {progressiveTaxi} from "../data/progressive-taxi.js?v=ec6c4cd733";
-import {flightVariation} from "../data/practice-topics.js?v=ec6c4cd733";
-import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=ec6c4cd733";
-import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=ec6c4cd733";
-import {clarifications,isShortAnswer,repeatParts} from "./clarifications.js?v=ec6c4cd733";
-import {runwayPlan} from "../data/runways.js?v=ec6c4cd733";
-import {readingDifference} from "./voice.js?v=ec6c4cd733";
-import {createMapScene} from "./map-scene.js?v=ec6c4cd733";
-import {esc} from "../../js/core/util.js?v=ec6c4cd733";
-import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=ec6c4cd733";
-import {journey, secondLeg, pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=ec6c4cd733";
-import {towerAtis} from "../data/regional.js?v=ec6c4cd733";
-import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=ec6c4cd733";
-import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=ec6c4cd733";
-import {createAirportDiagram} from "./diagram.js?v=ec6c4cd733";
-import {termify} from "./terms.js?v=ec6c4cd733";
+import {assignControllers} from "./controller-voices.js?v=08a68103ae";
+import {liveFlight} from "./live-flight.js?v=08a68103ae";
+import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=08a68103ae";
+import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=08a68103ae";
+import {controllerDelivery} from "../data/controller-calls.js?v=08a68103ae";
+import {progressiveTaxi} from "../data/progressive-taxi.js?v=08a68103ae";
+import {flightVariation} from "../data/practice-topics.js?v=08a68103ae";
+import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=08a68103ae";
+import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=08a68103ae";
+import {clarifications,isShortAnswer,repeatParts} from "./clarifications.js?v=08a68103ae";
+import {runwayPlan} from "../data/runways.js?v=08a68103ae";
+import {readingDifference} from "./voice.js?v=08a68103ae";
+import {createMapScene} from "./map-scene.js?v=08a68103ae";
+import {esc} from "../../js/core/util.js?v=08a68103ae";
+import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=08a68103ae";
+import {journey, secondLeg, pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=08a68103ae";
+import {towerAtis} from "../data/regional.js?v=08a68103ae";
+import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=08a68103ae";
+import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=08a68103ae";
+import {createAirportDiagram} from "./diagram.js?v=08a68103ae";
+import {termify} from "./terms.js?v=08a68103ae";
 
 // Same review threshold as in the P6/P7 comparison. Confidence decides whether to
 // verify the transcript, never how many points a transmission earns.
@@ -202,7 +202,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       <!-- Layer 1: Slim Floating Top Bar -->
       <div class="fs-top">
         <div class="fs-pillrow">
-          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg?v=ec6c4cd733" alt="Squawk School home" width="40" height="14"></a>
+          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg?v=08a68103ae" alt="Squawk School home" width="40" height="14"></a>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-exit" title="Back to Radio" aria-label="Back to Radio">← <span>Radio</span></button>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-reset" title="Restart lesson" aria-label="Restart lesson">↺ <span>Restart</span></button>
         </div>
@@ -2277,7 +2277,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
             ? `<button type="button" class="btn pri arrow" id="rd-next-rand">Next random situation</button>`
             : !nextMeta ? "" : `<button type="button" class="btn pri arrow" id="rd-next-m">${meta.variationFor?"Next flight":"Next"} · ${esc(nextField+nextMeta.title)}</button>`}
           <button class="btn${single || failure || (!meta.isRandom && !nextMeta)?" pri":""}" id="restart-top">${single?"Repeat call":"Restart lesson"}</button>
-          <button class="btn ghost" id="rd-back-hub">${meta.fromLab?"Back to Flight Lab":fromLesson?"Back to lesson":practice?.view==="guide"?"Back to reference":practice?.view==="single"?"Back to single calls":practice?"Back to situations":"Flight library"}</button>
+          <button class="btn ghost" id="rd-back-hub">${meta.fromLab?"Back to Flight Lab":fromLesson?"Back to lesson":practice?.view==="scenario"?"Back to study guide":practice?.view==="guide"?"Back to reference":practice?.view==="single"?"Back to single calls":practice?"Back to situations":"Flight library"}</button>
         </div>
         <div class="rd-card">
           <span class="label">Coaching notes</span>
@@ -2335,7 +2335,8 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     }
     const nextMBtn = main.querySelector("#rd-next-m");
     if (nextMBtn && nextMeta) {
-      nextMBtn.addEventListener("click", () => startMission(session,nextMeta));
+      nextMBtn.addEventListener("click", () => practice?.view==="scenario" ?
+        renderHub({...practice,id:nextMeta.id,index:0,method:"full"}) : startMission(session,nextMeta));
     }
   }
 
