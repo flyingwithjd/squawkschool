@@ -1,6 +1,6 @@
 // The same FAA letter and digit contours as the radio trainer. In that
 // coordinate system +Y points up the runway. SVG grows downward.
-import {designator} from "../../radio/js/runway-markings.js?v=826de2cfe4";
+import {designator} from "../../radio/js/runway-markings.js?v=0df2eb1fd4";
 export function paintNumber(name,x,y,angle,scale,color){
   const {shapes}=designator(name);
   const ink=shapes.map(glyph=>glyph.map(ring=>{

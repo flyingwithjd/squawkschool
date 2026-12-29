@@ -1,9 +1,9 @@
 // PHAK 10. A fictional trainer on the ground. Only the two passengers
 // change stations. All other loads (including the pilot) stay in place.
-import {chips} from "./base.js?v=826de2cfe4";
-import {weatherWindow} from "./weather-window.js?v=826de2cfe4";
-import {box,label,path,dot,line,group,many,arrow,dim,gold,ink,blue,bg} from "./plot.js?v=826de2cfe4";
-import {metal,edge,steel,shadow} from "./drafting.js?v=826de2cfe4";
+import {chips} from "./base.js?v=0df2eb1fd4";
+import {weatherWindow} from "./weather-window.js?v=0df2eb1fd4";
+import {box,label,path,dot,line,group,many,arrow,dim,gold,ink,blue,bg} from "./plot.js?v=0df2eb1fd4";
+import {metal,edge,steel,shadow} from "./drafting.js?v=0df2eb1fd4";
 
 const front=37,rear=73;
 const fixedWeight=1680, fixedMoment=fixedWeight*42;

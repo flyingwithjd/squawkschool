@@ -1,11 +1,11 @@
 // One wing, C172S 172SIMAUS-03 §7 fuel indicating system and reduced
 // tank capacity. The liquid height is schematic. A dipstick or the
 // aircraft's own calibrated references are needed at the actual wing.
-import { frame, row, chips, slider } from "./base.js?v=826de2cfe4";
-import { s } from "../core/util.js?v=826de2cfe4";
-import { ink, dim, gold, blue, bg, red, line, path, box, dot, group, label, many, grid } from "./plot.js?v=826de2cfe4";
-import { steel, metal, edge, bracket } from "./drafting.js?v=826de2cfe4";
-import { CAP, UNUSE, usableFuel } from "./fuel-state.js?v=826de2cfe4";
+import { frame, row, chips, slider } from "./base.js?v=0df2eb1fd4";
+import { s } from "../core/util.js?v=0df2eb1fd4";
+import { ink, dim, gold, blue, bg, red, line, path, box, dot, group, label, many, grid } from "./plot.js?v=0df2eb1fd4";
+import { steel, metal, edge, bracket } from "./drafting.js?v=0df2eb1fd4";
+import { CAP, UNUSE, usableFuel } from "./fuel-state.js?v=0df2eb1fd4";
 
 const TAB=17.5+UNUSE, MAX=24, STOP=MAX+UNUSE;
 const options=[["zero","Red zero",UNUSE],["tab","At tab",TAB],["limit","Float limit",STOP],["full","Full",CAP]];

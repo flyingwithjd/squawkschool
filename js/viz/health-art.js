@@ -1,6 +1,6 @@
 // Shared details for the ground lesson and its two-step case sketches.
-import {path,line,box,label,group,dot,many,gold,ink,blue,dim,red} from "./plot.js?v=826de2cfe4";
-import {shadow,metal,steel,edge} from "./drafting.js?v=826de2cfe4";
+import {path,line,box,label,group,dot,many,gold,ink,blue,dim,red} from "./plot.js?v=0df2eb1fd4";
+import {shadow,metal,steel,edge} from "./drafting.js?v=0df2eb1fd4";
 
 export function medicinePack(known=true){
   const carton=path("M17 16L31 8H99L87 16Z",metal,1,"#29445d")+

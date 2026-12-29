@@ -1,9 +1,9 @@
 // The same controls appear in the checklist and in emergency practice.
 // Each drawing fits a 420 × 220 window. The gold cue follows the selected
 // control. In particular a vent and a push-pull knob are separate actions.
-import { yokeMark } from "./yoke.js?v=826de2cfe4";
-import {path,box,line,dot,label,group,many,ink,dim,muted,blue,red,bg,gold,arrow} from "./plot.js?v=826de2cfe4";
-import {aircraft,metal,steel,shadow,edge} from "./drafting.js?v=826de2cfe4";
+import { yokeMark } from "./yoke.js?v=0df2eb1fd4";
+import {path,box,line,dot,label,group,many,ink,dim,muted,blue,red,bg,gold,arrow} from "./plot.js?v=0df2eb1fd4";
+import {aircraft,metal,steel,shadow,edge} from "./drafting.js?v=0df2eb1fd4";
 
 const face="#1e3046", shade="#142235", amber="#574124";
 const tag=(x,y,t,c=ink,size=18)=>label(x,y,t,c,"middle",size);

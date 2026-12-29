@@ -1,12 +1,12 @@
 // PHAK 8. A coordinated turn is calculated from TAS and bank in level
 // flight. The two off-center examples exaggerate differences for comparison.
 // No flight director or pitch/bank information comes from the turn gyro.
-import {slider,chips} from "./base.js?v=826de2cfe4";
-import {h} from "../core/util.js?v=826de2cfe4";
-import {tc} from "./round-gauges.js?v=826de2cfe4";
-import {weatherWindow} from "./weather-window.js?v=826de2cfe4";
-import {tailView,edge,steel,pine,hangar,shadow} from "./drafting.js?v=826de2cfe4";
-import {box,line,path,label,many,dim,ink,gold,blue} from "./plot.js?v=826de2cfe4";
+import {slider,chips} from "./base.js?v=0df2eb1fd4";
+import {h} from "../core/util.js?v=0df2eb1fd4";
+import {tc} from "./round-gauges.js?v=0df2eb1fd4";
+import {weatherWindow} from "./weather-window.js?v=0df2eb1fd4";
+import {tailView,edge,steel,pine,hangar,shadow} from "./drafting.js?v=0df2eb1fd4";
+import {box,line,path,label,many,dim,ink,gold,blue} from "./plot.js?v=0df2eb1fd4";
 
 const degrees=180/Math.PI,kt=1852/3600;
 export const standardBank=tas=>Math.atan(3/degrees*tas*kt/9.80665)*degrees;

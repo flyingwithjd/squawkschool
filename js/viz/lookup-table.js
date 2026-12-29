@@ -1,4 +1,4 @@
-import { h } from "../core/util.js?v=826de2cfe4";
+import { h } from "../core/util.js?v=0df2eb1fd4";
 
 // Keep lookup exercises solvable before the explanation and offline.
 // The linked publication stays available even when reasoning is hidden.

@@ -1,7 +1,7 @@
-import { classEWeather } from "./lesson-tables.js?v=826de2cfe4";
+import { classEWeather } from "./lesson-tables.js?v=0df2eb1fd4";
 // Original examples for comparing different conditions. Figures are schematic.
 // These values are for reasoning practice, never aircraft performance data.
-import { phakUrl, afhUrl, aimUrl, regulationUrl } from "./source-links.js?v=826de2cfe4";
+import { phakUrl, afhUrl, aimUrl, regulationUrl } from "./source-links.js?v=0df2eb1fd4";
 const FAA = "https://www.faa.gov/";
 const phak = n => ["PHAK · Ch " + n, phakUrl(n)];
 const afh = n => ["AFH · Ch " + n, afhUrl(n)];

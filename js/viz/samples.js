@@ -1,6 +1,6 @@
 // Observation first. No score, no saved attempts and no authorization to fly.
-import { h, s } from "../core/util.js?v=826de2cfe4";
-import { sampleArt } from "./sample-art.js?v=826de2cfe4";
+import { h, s } from "../core/util.js?v=0df2eb1fd4";
+import { sampleArt } from "./sample-art.js?v=0df2eb1fd4";
 
 export const samples=[
   {

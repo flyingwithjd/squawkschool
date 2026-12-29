@@ -1,10 +1,10 @@
 // Unfiltered instantaneous slant range and its rate of change. PHAK 16.
 // A triangle uses equal horizontal and vertical scales, including overhead.
 // Airplane, antenna and the surrounding scenery are schematic.
-import {s} from "../core/util.js?v=826de2cfe4";
-import {frame,slider,chips} from "./base.js?v=826de2cfe4";
-import {ink,dim,gold,blue,green,grid,box,line,path,group,label,dot,many,arrow} from "./plot.js?v=826de2cfe4";
-import {steel,edge,shadow,metal,aircraft,tailView,ridges,pine,hangar,halo} from "./drafting.js?v=826de2cfe4";
+import {s} from "../core/util.js?v=0df2eb1fd4";
+import {frame,slider,chips} from "./base.js?v=0df2eb1fd4";
+import {ink,dim,gold,blue,green,grid,box,line,path,group,label,dot,many,arrow} from "./plot.js?v=0df2eb1fd4";
+import {steel,edge,shadow,metal,aircraft,tailView,ridges,pine,hangar,halo} from "./drafting.js?v=0df2eb1fd4";
 const x0=52,y0=161,scale=61,kt=100,feet=h=>Math.round(h*6076.12).toLocaleString("en-US")+" ft";
 export function reading(nm,h,leg){
   const range=Math.hypot(nm,h);

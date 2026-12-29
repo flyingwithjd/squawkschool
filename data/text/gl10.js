@@ -1,5 +1,5 @@
 // GL10 lesson text · Airspace. Sources: PHAK Ch 15; AIM Ch 3; 14 CFR 91.117, 91.126–91.135, 91.155–91.159, 91.215, 91.225, 61.89, 61.95; FAA Chart Users' Guide.
-import { regulationUrl } from "../source-links.js?v=826de2cfe4";
+import { regulationUrl } from "../source-links.js?v=0df2eb1fd4";
 export default {
   sections: [
     { id: "overview", label: "Airspace overview · PHAK 15 · AIM 3-1", title: "What airspace are you in?",

@@ -1,4 +1,4 @@
-import { regulationUrl } from "../source-links.js?v=826de2cfe4";
+import { regulationUrl } from "../source-links.js?v=0df2eb1fd4";
 // GL11 lesson text · Regulations. Sources: PHAK Ch 1; 14 CFR Parts 1, 21 (21.197), 39, 43, 61, 71, 91, 141; 49 CFR 830; FAA-S-ACS-6C.
 export default {
   sections: [

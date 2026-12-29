@@ -1,18 +1,18 @@
 // Small situation sketches, built from the same orthographic 172S renders
 // as the lessons. All numbers and cues are repeated in the accessible text.
 // Schematic only. No distances or clearance limits are derived from the art.
-import { landingCase, hover } from "./case-landing.js?v=826de2cfe4";
-import { fieldCase } from "./case-field.js?v=826de2cfe4";
-import { weatherCase } from "./case-weather.js?v=826de2cfe4";
-import { decisionCase } from "./case-decisions.js?v=826de2cfe4";
-import { powerLoss, panelSmoke } from "./flight-window.js?v=826de2cfe4";
-import { sampleCup } from "./sample-cup.js?v=826de2cfe4";
-import { bracket, halo, hangar } from "./drafting.js?v=826de2cfe4";
-import { navigationCase } from "./case-navigation.js?v=826de2cfe4";
-import { fitnessCase } from "./case-health.js?v=826de2cfe4";
-import { nightCase } from "./case-night.js?v=826de2cfe4";
-import { instruments } from "./case-instruments.js?v=826de2cfe4";
-import { esc, h } from "../core/util.js?v=826de2cfe4";
+import { landingCase, hover } from "./case-landing.js?v=0df2eb1fd4";
+import { fieldCase } from "./case-field.js?v=0df2eb1fd4";
+import { weatherCase } from "./case-weather.js?v=0df2eb1fd4";
+import { decisionCase } from "./case-decisions.js?v=0df2eb1fd4";
+import { powerLoss, panelSmoke } from "./flight-window.js?v=0df2eb1fd4";
+import { sampleCup } from "./sample-cup.js?v=0df2eb1fd4";
+import { bracket, halo, hangar } from "./drafting.js?v=0df2eb1fd4";
+import { navigationCase } from "./case-navigation.js?v=0df2eb1fd4";
+import { fitnessCase } from "./case-health.js?v=0df2eb1fd4";
+import { nightCase } from "./case-night.js?v=0df2eb1fd4";
+import { instruments } from "./case-instruments.js?v=0df2eb1fd4";
+import { esc, h } from "../core/util.js?v=0df2eb1fd4";
 
 const top = new URL("../../assets/skyhawk-overhead.png", import.meta.url).href;
 const side = new URL("../../assets/skyhawk-small.png", import.meta.url).href;

@@ -1,12 +1,12 @@
 // 172SIM Rev. 5, Figs 2-2 and 5-3. Flaps up at the forward CG limit.
 // Compare the same indicated speed in separate snapshots. A power-off
 // airplane cannot sustain both speed and altitude. Never interpolate KIAS.
-import {frame, row, chips} from "./base.js?v=826de2cfe4";
-import {h, s} from "../core/util.js?v=826de2cfe4";
-import {airspeedGauge, airspeedBands} from "./round-gauges.js?v=826de2cfe4";
-import {airspeedAngle} from "./dial-scales.js?v=826de2cfe4";
-import {tailView, edge, shadow, bearing} from "./drafting.js?v=826de2cfe4";
-import {line, path, group, label, box, rad, arrow, dim, ink, gold, blue} from "./plot.js?v=826de2cfe4";
+import {frame, row, chips} from "./base.js?v=0df2eb1fd4";
+import {h, s} from "../core/util.js?v=0df2eb1fd4";
+import {airspeedGauge, airspeedBands} from "./round-gauges.js?v=0df2eb1fd4";
+import {airspeedAngle} from "./dial-scales.js?v=0df2eb1fd4";
+import {tailView, edge, shadow, bearing} from "./drafting.js?v=0df2eb1fd4";
+import {line, path, group, label, box, rad, arrow, dim, ink, gold, blue} from "./plot.js?v=0df2eb1fd4";
 
 const needle=68;
 const rows=[
