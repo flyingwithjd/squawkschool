@@ -1,10 +1,10 @@
-import {controllerCalls} from "./controller-calls.js?v=5345620dc9";
-import {towerChallenges} from "./tower-challenges.js?v=5345620dc9";
-import {busyPattern,fieldChallenges} from "./field-challenges.js?v=5345620dc9";
+import {controllerCalls} from "./controller-calls.js?v=15ac8eca3c";
+import {towerChallenges} from "./tower-challenges.js?v=15ac8eca3c";
+import {busyPattern,fieldChallenges} from "./field-challenges.js?v=15ac8eca3c";
 // Each random draw keeps its original teaching objective, but places it in a
 // longer sequence. The flight seed fixes the choices for Restart lesson.
-import {AIRPORTS} from "./airports.js?v=5345620dc9";
-import {arrivals,pickTraffic,spacingArrival,trafficAt,visitors} from "./traffic.js?v=5345620dc9";
+import {AIRPORTS} from "./airports.js?v=15ac8eca3c";
+import {arrivals,pickTraffic,spacingArrival,trafficAt,visitors} from "./traffic.js?v=15ac8eca3c";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const check=(...keys)=>keys.map(k=>({label:k.split("|")[0],any:k.split("|"),critical:true}));
 const right={runway:"28R",runwayCritical:true};

@@ -14,11 +14,27 @@ try{
   const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});
   page.setDefaultTimeout(10500);
   page.on("pageerror",e=>failures.push(String(e)));
-  await page.route("**/radio/audio/**/*.mp3",r=>r.abort());
   await page.addInitScript(()=>{
     localStorage.setItem("sqs.access","1");
     localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N816CM",type:"Skyhawk",mode:"practice",light:true}));
-    speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
+    // This walkthrough checks navigation and grading with a fast, simulated
+    // radio. Fail the audio fetch in this tab so each constituent word and
+    // its retry do not queue thousands of Playwright network round trips.
+    const originalFetch=window.fetch.bind(window);
+    window.fetch=(resource,options)=>{
+      const path=new URL(resource.url??resource,location.href).pathname;
+      if(path.includes("/radio/audio/")&&path.endsWith(".mp3"))
+        return Promise.reject(new TypeError("Test uses device speech"));
+      return originalFetch(resource,options);
+    };
+    // WebKit may recreate the speechSynthesis wrapper between calls.
+    // Install the fake on window for the entire life of this document.
+    const voices=Array.from({length:7},(_,i)=>({lang:"en-US",name:"Test speaker "+i}));
+    Object.defineProperty(window,"SpeechSynthesisUtterance",{value:class {constructor(text){this.text=text}}});
+    Object.defineProperty(window,"speechSynthesis",{value:{
+      getVoices:()=>voices,cancel(){},
+      speak(u){u.onstart?.();setTimeout(()=>u.onend?.(),10)}
+    }});
   });
   const items=scenarios;
   for(const item of items){
@@ -102,7 +118,10 @@ try{
     }catch(e){
       const state=await page.evaluate(()=>{
         const r=window.__rd;
-        return [r?.step?.id,r?.state.activeFreq,r?.state.feedback?.title,r?.state.attempts.map(a=>a.score)];
+        const s=r?.state;
+        return {step:r?.step?.id,freq:s?.activeFreq,feedback:s?.feedback?.title,marks:s?.attempts.map(a=>a.score),
+          moving:s?.moving,waiting:s?.waitingForContinue,speaking:s?.pendingExchange?.speaking,
+          busy:s?.pendingExchange?.busy,button:document.getElementById("fs-continue-btn")?.textContent};
       }).catch(()=>[]);
       console.error(item.id,e.message.slice(0,200),state);
       failures.push(item.id);

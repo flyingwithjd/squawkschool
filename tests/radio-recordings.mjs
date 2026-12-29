@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
-import {transmissions} from "../tools/radio-transmissions.mjs";
+import {transmissions,recordedTails} from "../tools/radio-transmissions.mjs";
 import {weatherCalls} from "../tools/radio-weather-calls.mjs";
 import {checkCast,trafficPilot,pilotVoicesByModel} from "../radio/js/traffic-voices.js";
 import {recordings} from "../radio/data/recordings.js";
@@ -10,7 +10,7 @@ import {questions,drillRole} from "../radio/js/drills.js";
 import {prepareBank,recordedLine,recordingKey,indexFor,isTrafficCall} from "../radio/js/recordings.js";
 import {voiceParts,spokenRadio,pilotVoices} from "../radio/js/voice-pack.js";
 import {assignControllers,towerStations} from "../radio/js/controller-voices.js";
-import {buildCallsign,RANDOM_TAILS,AIRCRAFT_TYPES,radioPrefixes} from "../radio/js/callsign.js";
+import {buildCallsign,AIRCRAFT_TYPES,radioPrefixes} from "../radio/js/callsign.js";
 import {course} from "../radio/data/school.js";
 import {createAirport,randomWeather} from "../radio/data/airports.js";
 import {runwayPlan} from "../radio/data/runways.js";
@@ -143,7 +143,7 @@ for(const [airportId,voice] of Object.entries({KSQM:"James",KSQR:"Jeffrey",KSQI:
       confirm(recordedLine(bank,changed,"tower"),changed,"tower");
     }
   }
-  for(const tail of RANDOM_TAILS){
+  for(const tail of recordedTails){
     const cs=buildCallsign(tail);
     const n=buildCallsign(tail,"November");
     for(const text of [cs.fullTts,cs.abbrevTts,n.fullTts,n.abbrevTts,n.slangTts,n.fullTts+", "+towerStations[airportId].preview]){
@@ -202,7 +202,7 @@ for(const meta of course) {
   assert.equal(parts.length,towered?5:4,text);
   weather++;
 }
-for(const tail of RANDOM_TAILS){
+for(const tail of recordedTails){
   const address=buildCallsign(tail);
   for(const name of ["tower","ground","departure","approach",...Object.keys(pilotVoices)]){
     if(subset.length && !subset.includes(name))continue;

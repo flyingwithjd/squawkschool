@@ -13,6 +13,10 @@ import {drillRole,identificationRound,questions} from "../radio/js/drills.js";
 import {spokenExample,spokenPilotCall} from "../radio/js/phraseology.js";
 import {clarifications,repeatParts} from "../radio/js/clarifications.js";
 
+// Keep the ID from the Bravo 16 example natural across every station.
+// A recording for a selected tail does not change the random ID drills.
+export const recordedTails=[...RANDOM_TAILS,"N816CM"];
+
 // Draw from the actual school decks so levels, airport assignments and
 // encounter branches stay in sync with the random-situation button.
 function encounters() {

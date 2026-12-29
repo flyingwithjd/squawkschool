@@ -1,4 +1,4 @@
-import {gold,blue,warn,paper,quiet,mint,draw,fill,group,pos,many,label,box,ring,arrow,track,dot,aircraft,art,runway,runwayTag,birds,reciprocal} from "./call-art.js?v=5345620dc9";
+import {gold,blue,warn,paper,quiet,mint,draw,fill,group,pos,many,label,box,ring,arrow,track,dot,aircraft,art,runway,runwayTag,birds,reciprocal} from "./call-art.js?v=15ac8eca3c";
 
 function atLine(x,y){
   return group(pos(x,y),draw("M-17 0H17M-17 5H17","#fdd56b",2.25)+

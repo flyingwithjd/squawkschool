@@ -2,10 +2,10 @@
 import {createHash} from "node:crypto";
 import {recordingKey as keyOf,trafficBank} from "../radio/js/recordings.js";
 import {groundVoice} from "../radio/js/controller-voices.js";
-import {transmissions} from "./radio-transmissions.mjs";
+import {transmissions,recordedTails} from "./radio-transmissions.mjs";
 import {checkCast,trafficPilot,pilotVoicesByModel} from "../radio/js/traffic-voices.js";
 import {weatherCalls} from "./radio-weather-calls.mjs";
-import {buildCallsign,spellString,RANDOM_TAILS,DIGITS_TTS,PHONETIC,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
+import {buildCallsign,spellString,DIGITS_TTS,PHONETIC,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
 import {spokenRadio,voiceParts} from "../radio/js/voice-pack.js";
 import {marius} from "../radio/data/marius.js";
 
@@ -36,13 +36,16 @@ function record(voice,role,words){
   if(!key || keys.has(voice+"|"+key))return;
   const text=words.trim().replace(/^[,. ]+/,"").replace(/\b(fbo|ifr|vfr|atc)\b/ig,m=>m.toUpperCase().split("").join(" ")).replace(/\balfa\b/ig,"Alpha");
   if(!text || /[0-9]/.test(text))throw Error("Unexpanded digits in "+text);
-  const seed=retakes.get(key)??7;
-  const recipe=(role==="awos" || role==="atis")?"weather-2":"radio-1";
-  const hash=createHash("sha256").update([recipe,voice,role,text,seed].join("|")).digest("hex").slice(0,14);
+  const seed=voice==="Greggy"&&key==="six charlie mike"?11:retakes.get(key)??7;
+  // A phrase-initial Six sounds like "zigs" in this voice. Record the
+  // onset in context and remove the lead-in at the start of the S.
+  const pickup=voice==="am_eric"&&key==="six charlie mike"?{leadIn:"Ready, ",trimStart:.385}:null;
+  const recipe=pickup?"radio-pickup-"+pickup.trimStart:(role==="awos" || role==="atis")?"weather-2":"radio-1";
+  const hash=createHash("sha256").update([recipe,voice,role,(pickup?.leadIn||"")+text,seed].join("|")).digest("hex").slice(0,14);
   const id=(voice==="marius"?"mt":"rt")+hash;
   if(ids.has(id))throw Error("ID collision");
   keys.add(voice+"|"+key);
-  ids.set(id,{id,voice,role,key,text,seed});
+  ids.set(id,{id,voice,role,key,text,seed,...pickup});
 }
 const lines=transmissions({byAirport:true});
 for(const {role,text,drill,airportId} of lines){
@@ -58,7 +61,7 @@ for(const {role,text,drill,airportId} of lines){
     if(!Object.hasOwn(marius,keyOf(body)))record("marius",role,body);
   }
 }
-for(const tail of RANDOM_TAILS){
+for(const tail of recordedTails){
   const address=buildCallsign(tail);
   for(const words of [address.fullTts,address.abbrevTts]){
     if(!Object.hasOwn(marius,keyOf(words)))record("marius","tower",words+",");
@@ -73,7 +76,7 @@ for (const [role,voice] of stations) {
     record(voice,role,words);
     if(own.test(words))record(voice,role,words.replace(own,""));
   }
-  for(const tail of RANDOM_TAILS){
+  for(const tail of recordedTails){
     const address=buildCallsign(tail),n=buildCallsign(tail,"November");
     for(const words of [address.fullTts,address.abbrevTts,address.slangTts,n.fullTts,n.abbrevTts])
       record(voice,role,words+",");
@@ -95,7 +98,7 @@ for(const [voice,retakes] of Object.entries(pilotRetakes)){
   record(voice,"pilot","Wind check.");
   record(voice,"pilot","Diamond,");
   record(voice,"pilot","Piper,");
-  for(const tail of RANDOM_TAILS){
+  for(const tail of recordedTails){
     const address=buildCallsign(tail),n=buildCallsign(tail,"November");
     for(const words of [address.fullTts,address.abbrevTts,n.fullTts,n.abbrevTts])record(voice,"pilot",words+",");
     // All other models can share a continuous registration after the type.

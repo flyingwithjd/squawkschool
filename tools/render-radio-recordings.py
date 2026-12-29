@@ -40,7 +40,7 @@ if args.kokoro:
             return station.render(job["text"])
         voice = presets.get(job["voice"],job["voice"])
         speed = 1.07
-        return model.create(job["text"],voice=voice,speed=speed,lang="en-us")
+        return model.create(job.get("leadIn", "")+job["text"],voice=voice,speed=speed,lang="en-us")
 else:
     import torch
     from pocket_tts import TTSModel
@@ -63,6 +63,11 @@ for i, job in enumerate(jobs):
         raise ValueError(job)
     if job["role"] not in ("atis","awos"):
         y = y[max(0,span[0]-650):span[-1]+1450]
+    if job.get("trimStart"):
+        y = y[round(job["trimStart"]*sr):].copy()
+        fade = round(.006*sr)
+        y[:fade] *= np.linspace(0,1,fade)
+        y = np.pad(y,(round(.035*sr),0))
     y *= .86 / np.max(np.abs(y))
     tmp = dest.with_suffix(f'.{os.getpid()}.tmp.mp3')
     tempo = 1.0 if args.kokoro else 1.14
