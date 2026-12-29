@@ -29,6 +29,7 @@ try {
         const key=width+" / "+mode+" / "+s.title;
         const ui=await p.evaluate(()=>({
           title:document.querySelector(".lab-task h2").textContent,
+          prompt:document.querySelector(".lab-task > p").innerText,
           options:Array.from(document.querySelectorAll("[data-option]"),e=>e.lastChild.textContent),
           note:document.querySelector(".lab-update")?.textContent,
           data:Array.from(document.querySelectorAll(".lab-readings dd"),e=>e.textContent),
@@ -37,6 +38,7 @@ try {
             [...document.querySelectorAll(".lab-chart,.lab-options button,.lab-header,.lab-update")].some(e=>e.scrollWidth>e.clientWidth+1)
         }));
         assert.equal(ui.title,s.title,key);
+        assert(ui.prompt.includes(s.question),key+" missing question");
         assert.deepEqual(ui.options,s.options,key);
         assert.equal(ui.note,s.note,key);
         assert.deepEqual(ui.data,s.evidence?.rows.map(([,value])=>String(value)) || [], key);

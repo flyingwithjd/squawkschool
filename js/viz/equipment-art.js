@@ -1,9 +1,9 @@
 // Visual discrepancies in the 172S Nav III GFC 700 example. The single
 // landing/taxi assembly in this example is on the left leading edge.
 // Snapshot during a check, not a suggested switch configuration for flight.
-import {ink,dim,blue,gold,red,green,line,box,dot,path,label,many,grid,group} from "./plot.js?v=0e62e41bda";
-import {metal,steel,edge,shadow,bracket,overhead,halo} from "./drafting.js?v=0e62e41bda";
-import {attitude,screw} from "./instrument-art.js?v=0e62e41bda";
+import {ink,dim,blue,gold,red,green,line,box,dot,path,label,many,grid,group} from "./plot.js?v=826de2cfe4";
+import {metal,steel,edge,shadow,bracket,overhead,halo} from "./drafting.js?v=826de2cfe4";
+import {attitude,screw} from "./instrument-art.js?v=826de2cfe4";
 
 const fault=(x,y,r=10)=>dot(x,y,r,shadow,red,1.6)+
   group(path("M-4 -4L4 4M-4 4L4 -4",red,2.3),x,y,0,r/10);

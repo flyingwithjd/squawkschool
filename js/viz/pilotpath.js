@@ -1,9 +1,9 @@
 // The FAA knowledge test can come before or after first solo. The two
 // tracks have to meet at the practical test. Single-engine airplane example.
-import {frame} from "./base.js?v=0e62e41bda";
-import {h,s} from "../core/util.js?v=0e62e41bda";
-import {ink,gold,blue,dim,line,box,path,dot,label,arrow,group,many} from "./plot.js?v=0e62e41bda";
-import {metal,steel,edge,shadow,aircraft,hangar,mast} from "./drafting.js?v=0e62e41bda";
+import {frame} from "./base.js?v=826de2cfe4";
+import {h,s} from "../core/util.js?v=826de2cfe4";
+import {ink,gold,blue,dim,line,box,path,dot,label,arrow,group,many} from "./plot.js?v=826de2cfe4";
+import {metal,steel,edge,shadow,aircraft,hangar,mast} from "./drafting.js?v=826de2cfe4";
 
 const steps=[
   ["stu","Student certificate","Before solo","A dual flight lesson can come first. For an airplane student certificate, be at least 16 and meet the English requirement. Apply early with your instructor. Check medical eligibility separately.","14 CFR 61.83, 61.23"],

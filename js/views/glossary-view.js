@@ -1,8 +1,9 @@
-import pageIndex from "../../data/pageindex.js?v=0e62e41bda";
-import { visitState } from "../core/navigation.js?v=0e62e41bda";
-import { h, esc, loadPart } from "../core/util.js?v=0e62e41bda";
-import { dictionary, findDefinition, loadDictionary } from "../core/dictionary.js?v=0e62e41bda";
-import { page } from "./layout.js?v=0e62e41bda";
+import { sourceDetails } from "../core/publications.js?v=826de2cfe4";
+import pageIndex from "../../data/pageindex.js?v=826de2cfe4";
+import { visitState } from "../core/navigation.js?v=826de2cfe4";
+import { h, esc, loadPart } from "../core/util.js?v=826de2cfe4";
+import { dictionary, findDefinition, loadDictionary } from "../core/dictionary.js?v=826de2cfe4";
+import { page } from "./layout.js?v=826de2cfe4";
 
 const references = () => Promise.all([
   loadDictionary(), loadPart(import.meta.url,"./examples.js").catch(()=>null)
@@ -73,7 +74,7 @@ function glossary(host, focus, terms, examples) {
     const link = lesson ? `<a class="glossary-lesson" id="read-g-${esc(slug(key))}" href="/lesson/${esc(page)}" aria-label="${esc(lesson)}. Read about ${esc(term)}"><span>${esc(lesson)}</span><span aria-hidden="true">→</span></a>` : "";
     return `<article class="row grow${key===exact?" hit":""}" id="g-${esc(slug(key))}">
       <h2 class="t">${esc(term)}</h2><div class="s">${def}</div>
-      <div class="glossary-detail">${src?`<span class="src">${esc(src)}</span>`:""}${link}</div>
+      <div class="glossary-detail">${sourceDetails(src)}${link}</div>
     </article>`;
   }
   function append(n) {

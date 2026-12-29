@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {existsSync} from "node:fs";
 import index from "../data/pageindex.js";
 import {
-  circuitStops, decisionCount, flightModes, flightVariants, newLabFlight, resumeCircuit,
+  circuitStops, decisionCount, flightModes, flightVariants, heading, newLabFlight, resumeCircuit,
   situations, validCircuit
 } from "../js/core/circuit.js";
 import {planFlight} from "../js/core/flight-plan.js";
@@ -61,6 +61,11 @@ function check(lab) {
     assert.equal(answer(5),"Forward and "+side);
     assert(answer(7).startsWith("Full "+side));
     assert.equal(answer(8).startsWith("Tailwind"),plan.angle>0);
+    const exit = plan.steps[10];
+    assert(exit.question.includes(heading(plan.wind)), "Missing exit wind direction for seed "+lab.seed);
+    assert(exit.question.includes(" "+plan.kt+" kt"), "Missing exit wind speed for seed "+lab.seed);
+    assert(exit.question.includes(heading(plan.runway*10+180)), "Missing taxi heading for seed "+lab.seed);
+    assert.equal(answer(10),plan.angle>0 ? "Left rear" : "Right rear");
   }
   outcomes.add(plan.conflict);
   for (const step of plan.steps) {
@@ -80,6 +85,11 @@ function check(lab) {
   }
   return plan;
 }
+
+// The exit panel has no wind readout. These same-runway starts need opposite answers.
+const turnoffs = [0,1000].map(seed => check({...newLabFlight(null,"weather",9),seed}).steps[10]);
+assert.notEqual(turnoffs[0].options[turnoffs[0].correct],turnoffs[1].options[turnoffs[1].correct]);
+assert.notEqual(turnoffs[0].question,turnoffs[1].question);
 
 function roundTrip(lab) {
   const plan = planFlight(lab);

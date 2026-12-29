@@ -1,5 +1,6 @@
-import { GLOSSARY } from "../../data/glossary.js?v=0e62e41bda";
-import { esc } from "./util.js?v=0e62e41bda";
+import { sourceDetails } from "./publications.js?v=826de2cfe4";
+import { GLOSSARY } from "../../data/glossary.js?v=826de2cfe4";
+import { esc } from "./util.js?v=826de2cfe4";
 const norm = (k) => k.toLowerCase().replace(/[’']/g, "'").trim();
 export const G = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) => [norm(k), { term: k, ...v }]));
 // Other spellings that point at one entry (VSO is often written VS0; ACS is the short name).
@@ -97,7 +98,7 @@ function initPopovers(pop) {
     const current = b.closest("[data-reading-page]")?.dataset.readingPage;
     const lesson = current && g.page && current !== g.page
       ? ["/lesson/"+g.page, "Open lesson"] : !current ? g.more : null;
-    pop.innerHTML = `<span class="label">${esc(g.term)}</span><div class="pdef">${g.def}</div>${g.src ? `<span class="src">${esc(g.src)}</span>` : ""}<span class="plinks"><a href="${glossaryHref(k)}">Full glossary entry</a>${lesson ? `<a href="${esc(lesson[0])}">${esc(lesson[1])} →</a>` : ""}</span>`;
+    pop.innerHTML = `<span class="label">${esc(g.term)}</span><div class="pdef">${g.def}</div><span class="plinks"><a href="${glossaryHref(k)}">Full glossary entry</a>${lesson ? `<a href="${esc(lesson[0])}">${esc(lesson[1])} →</a>` : ""}</span>${sourceDetails(g.src)}`;
     const diagram = illustrations.get(b.closest(".sec"));
     const part = diagram?.names.get(k);
     if (part && diagram.figure.isConnected) {
@@ -152,6 +153,10 @@ function initPopovers(pop) {
     document.addEventListener("mouseover", (e) => { const b = e.target.closest(".gl"); if (b && !pinned) { clearTimeout(tClose); if (open !== b) { clearTimeout(tOpen); tOpen = setTimeout(() => show(b, false), 180); } } else if (e.target.closest("#pop")) clearTimeout(tClose); });
     document.addEventListener("mouseout", (e) => { const from = e.target.closest(".gl, #pop"); const to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".gl, #pop"); if (!from || (to && (to === open || to.id === "pop"))) return; clearTimeout(tOpen); if (open && !pinned) tClose = setTimeout(() => close(), 220); });
   }
+  // A compound reference can grow after the popover was positioned.
+  pop.addEventListener("toggle", event => {
+    if (open && event.target.matches(".answer-refs")) place(open);
+  }, true);
   // Safari can blur the term before a mouse click focuses a popover action.
   pop.addEventListener("pointerdown", () => { if (open) { clearTimeout(tClose); pinned = true; } });
   // Keyboard: focusing a term opens it; moving focus out of both the term and the popover closes it.
@@ -170,10 +175,11 @@ function initPopovers(pop) {
       clearTimeout(tClose);
       pinned = true;
       action.focus();
-    } else if (e.target.closest?.("#pop .plinks")) {
+    } else if (e.target.closest?.("#pop")) {
       // Safari can skip ordinary links between focusable controls. Step
       // through the visible actions in both directions, without trapping Tab.
-      const next = e.shiftKey ? e.target.previousElementSibling : e.target.nextElementSibling;
+      const controls = [...pop.querySelectorAll(".plinks > *, .answer-ref a, .answer-refs > summary, .answer-refs[open] a")];
+      const next = controls[controls.indexOf(e.target) + (e.shiftKey ? -1 : 1)];
       if (next) {
         e.preventDefault();
         next.focus();

@@ -1,16 +1,16 @@
-import { studyInfo } from "./studyhelp.js?v=0e62e41bda";
-import { drawing } from "./illustrations.js?v=0e62e41bda";
-import { labReviews } from "../core/lab-reviews.js?v=0e62e41bda";
-import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=0e62e41bda";
-import { esc, pct, reviewTime } from "../core/util.js?v=0e62e41bda";
-import { replacePath } from "../core/route.js?v=0e62e41bda";
-import { get, nextReviewAt } from "../core/srs.js?v=0e62e41bda";
-import { STAGES } from "../../data/course.js?v=0e62e41bda";
-import { LESSONS, QUESTIONS, secKey } from "../../data/catalog.js?v=0e62e41bda";
-import { stats, classify, topicList, blindSummary } from "../core/progress.js?v=0e62e41bda";
-import { nextStep, pagesOf, skillPractice } from "../core/flow.js?v=0e62e41bda";
-import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=0e62e41bda";
-import { page, meter, foot } from "./layout.js?v=0e62e41bda";
+import { studyInfo } from "./studyhelp.js?v=826de2cfe4";
+import { drawing } from "./illustrations.js?v=826de2cfe4";
+import { labReviews } from "../core/lab-reviews.js?v=826de2cfe4";
+import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=826de2cfe4";
+import { esc, pct, reviewTime } from "../core/util.js?v=826de2cfe4";
+import { replacePath } from "../core/route.js?v=826de2cfe4";
+import { get, nextReviewAt } from "../core/srs.js?v=826de2cfe4";
+import { STAGES } from "../../data/course.js?v=826de2cfe4";
+import { LESSONS, QUESTIONS, secKey } from "../../data/catalog.js?v=826de2cfe4";
+import { stats, classify, topicList, blindSummary } from "../core/progress.js?v=826de2cfe4";
+import { nextStep, pagesOf, skillPractice } from "../core/flow.js?v=826de2cfe4";
+import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=826de2cfe4";
+import { page, meter, foot } from "./layout.js?v=826de2cfe4";
 
 // Blind spots (/map): only what you have studied. Topics you haven't started are never listed (a long list of "never seen"
 // is stressful, not useful); instead one gentle "Up next" pointer. Topics that need another look come first, the rest is folded.
@@ -129,7 +129,7 @@ export function guide(host, key) {
       return rs.length ? `<details class="check-pages sg-stage" id="sg-${s.id}"><summary>${esc(s.title)}</summary><ul class="sg-list">${rs.map(listRow).join("")}</ul></details>` : "";
     }).join("")}
     <details class="check-pages sg-sources"><summary>About these references</summary>
-      <p>The skills follow the knowledge areas in <a href="https://www.law.cornell.edu/cfr/text/14/61.105" target="_blank" rel="noopener">14 CFR 61.105 ↗</a>. Exercises are original study examples. For aircraft limits and procedures, use the approved handbook and supplements for the airplane you fly.</p>
+      <p>The skills follow the knowledge areas in <a href="https://www.ecfr.gov/current/title-14/section-61.105" target="_blank" rel="noopener">14 CFR 61.105 ↗</a>. Exercises are original study examples. For aircraft limits and procedures, use the approved handbook and supplements for the airplane you fly.</p>
       ${["PHAK","AFH","AWH","IFH","RMH","AIM","CFR"].map(b => `<p><b>${b}</b> ${esc(BOOKS[b])}</p>`).join("")}</details></section>${foot()}`;
   const select = p.querySelector("#study-skill");
   const target = p.querySelector("#skill-steps");

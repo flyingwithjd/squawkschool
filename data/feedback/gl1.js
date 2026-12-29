@@ -213,8 +213,8 @@ export default {
     "Hydraulic pressure expands shoes inside a drum": "The fluid pressure is right. Picture the difference at the wheel. Drum shoes push outward, while the 172S brake pads pinch the two faces of a disc that turns with the wheel."
   },
   "gl1x-19": {
-    "Lift": "Lift points up in this diagram and balances weight. Look along the flight path for thrust’s partner. At constant speed, drag pulls back just as hard as thrust pulls forward.",
-    "Weight": "Weight pulls toward Earth. To find the force opposing forward thrust in this diagram, follow the airplane’s path backward. The aerodynamic force in that direction is drag."
+    "Lift": "In straight, level cruise, lift points upward and balances weight. Along the flight path, drag balances forward thrust at constant speed.",
+    "Weight": "Weight pulls toward Earth. In straight, level cruise the force opposing forward thrust acts horizontally toward the tail. That’s drag."
   },
   "gl1x-20": {
     "Yoke right, elevator neutral": "Right yoke and neutral elevator fit a wind from the right front. Now the gust reaches the trailing edges first. Turn the yoke left to lower the right aileron and push forward to lower the elevator.",

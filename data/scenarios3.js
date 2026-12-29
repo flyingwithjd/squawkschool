@@ -170,7 +170,7 @@ export const SCEN3 = {
   ],
   wx3: [
     { id: "micro", t: "A sudden gain on final", reading: "wx3/shear", acs: ["PA.III.B.R3", "PA.VII.A.R4"], src: "AWH 19, 22 · AIM 7-1-24 · AFH 9 · Aircraft POH",
-      set: "On final near a building shower, rain streaks evaporate before reaching the ground. Your airspeed suddenly gains 15 knots and the airplane rises above the approach path.",
+      set: "On final near a growing rain shower, you see streaks of rain evaporating before they reach the ground. Your airspeed suddenly gains 15 knots and the airplane rises above the approach path.",
       steps: [
         { q: "If you’ve just entered a microburst, what could follow that first gain?", o: [
           ["A downdraft, then a shift to tailwind.", "best", "The initial headwind can raise airspeed before the downdraft and tailwind take it away. Discontinue the approach and immediately use the wind shear escape procedure for your airplane."],
@@ -228,7 +228,7 @@ export const SCEN3 = {
           ["“You’d still be a passenger. I have to fly solo.”", "best", "A student pilot acting as pilot in command can’t carry a passenger. Asking a friend to scan for traffic doesn’t change that."],
           ["“You can fly with me if I cover all the costs.”", "poor", "Even a friend who pays nothing is a passenger. The rule applies regardless of payment."],
           ["“You can fly with me if my instructor approves.”", "poor", "Your instructor can add limits on your solo flights, but can’t waive the passenger restriction."]] },
-        { q: "Your last solo endorsement and training in this make and model were 95 days ago. What do you need for another local solo?", o: [
+        { q: "You return after a break. Your last solo endorsement and training in a Cessna 172S were 95 days ago. What do you need for another local solo in a 172S?", o: [
           ["Updated training and an instructor’s endorsement.", "best", "Review the flight with an authorized instructor, complete the required training and get the logbook update for this make and model. The rule uses 90 days."],
           ["A solo booking before the end of this month.", "poor", "Count back 90 days from the flight. The end of a calendar month doesn’t extend the period."],
           ["A recent solo endorsement in a similar model.", "poor", "A similar airplane may handle much the same, but the endorsement has to cover this make and model."]] }],
@@ -250,11 +250,11 @@ export const SCEN3 = {
     { id: "night45", t: "Night fuel", reading: "rg3/fuel", acs: ["PA.I.D.R6", "PA.VI.A.R3"], src: "14 CFR 91.151 · PHAK 16",
       set: "For a night VFR airplane flight, you allow 90 minutes to the first planned landing, including wind. For this calculation, use a constant normal cruise fuel rate and 120 minutes of usable fuel at takeoff.",
       steps: [
-        { q: "How does that compare with the required fuel at departure?", o: [
+        { q: "With 120 minutes of usable fuel, how does a 90-minute night VFR trip in an airplane compare with the legal minimum at departure?", o: [
           ["Short by 15 minutes.", "best", "Allow 90 minutes to the first landing and 45 more at normal cruising speed. That’s 135 minutes against 120 aboard. Add fuel within limits or plan an earlier stop."],
           ["Exactly at minimum.", "poor", "That would use the 30-minute day rule. This flight is at night."],
           ["Ahead by 15 minutes.", "poor", "The night reserve must still be available in the plan after flying to the first landing point."]] },
-        { q: "On the same 90-minute leg, you want 60 minutes of fuel left at touchdown. What’s the minimum endurance for that target at the same burn rate?", o: [
+        { q: "For a 90-minute night flight at a constant fuel burn, you want 60 minutes of fuel left at touchdown. What’s the minimum endurance for that target?", o: [
           ["2 hours 30 minutes.", "best", "Add the full hour you want left to the 90-minute trip. That’s 150 minutes, or 2 hours 30 minutes. Check loading and the actual burn for each phase before leaving."],
           ["2 hours 15 minutes.", "poor", "Two hours fifteen meets the simplified legal calculation. The personal target adds another quarter hour."],
           ["2 hours 45 minutes.", "poor", "That would leave 75 minutes. It’s more than the chosen target, and any extra fuel needs a weight check."]] }],
@@ -262,7 +262,7 @@ export const SCEN3 = {
     { id: "eltx", t: "Out-of-date checks", reading: "rg2/insp", acs: ["PA.I.B.K1b", "PA.II.B.R2"], src: "14 CFR 91.207 · 14 CFR 91.413 · 14 CFR 91.215",
       set: "The required emergency locator transmitter (ELT) passed inspection two months ago. Its battery replacement date was last month. No exception applies to this flight.",
       steps: [
-        { q: "What would resolve the battery issue for departure?", o: [
+        { q: "The required ELT passed inspection two months ago, but its battery replacement date was last month. What must happen before departure?", o: [
           ["Service the battery and document the new date.", "best", "Arrange replacement or recharge as applicable. Verify the new date on the transmitter and in the maintenance record. The separate 12-calendar-month ELT inspection doesn’t extend battery life."],
           ["Obtain a successful ELT self-test today.", "poor", "A brief test doesn’t establish enough battery endurance for a search. The replacement date still applies."],
           ["Verify the last inspection covered corrosion.", "poor", "The inspection includes checks such as battery corrosion. Passing it doesn’t extend the marked replacement date."]] },

@@ -1,13 +1,13 @@
-import { tripLink } from "../core/lab-reviews.js?v=0e62e41bda";
-import { retryHint } from "../core/trips/coaching.js?v=0e62e41bda";
-import { labNav } from "./lab-nav.js?v=0e62e41bda";
-import { esc, reviewTime, shuffle } from "../core/util.js?v=0e62e41bda";
-import { abilities, lookup } from "../../data/investigations.js?v=0e62e41bda";
-import { loadTrip, trips, tripInfo } from "../core/trips/catalog.js?v=0e62e41bda";
-import { newTrip, resumeTrip, tripStatus, tripQueue, writeTrip, results, independent, markFor, isRight, itinerary, advance, submit } from "../core/trips/progress.js?v=0e62e41bda";
-import { gal, pad, reference, zulu } from "../core/trips/brief.js?v=0e62e41bda";
-import { cover, exhibit, picture } from "../viz/trip-art.js?v=0e62e41bda";
-import { routeImage, routeCaption } from "../viz/trip-chart.js?v=0e62e41bda";
+import { tripLink } from "../core/lab-reviews.js?v=826de2cfe4";
+import { retryHint } from "../core/trips/coaching.js?v=826de2cfe4";
+import { labNav } from "./lab-nav.js?v=826de2cfe4";
+import { esc, reviewTime, shuffle } from "../core/util.js?v=826de2cfe4";
+import { abilities, lookup } from "../../data/investigations.js?v=826de2cfe4";
+import { loadTrip, trips, tripInfo } from "../core/trips/catalog.js?v=826de2cfe4";
+import { newTrip, resumeTrip, tripStatus, tripQueue, writeTrip, results, independent, markFor, isRight, itinerary, advance, submit } from "../core/trips/progress.js?v=826de2cfe4";
+import { gal, pad, reference, zulu } from "../core/trips/brief.js?v=826de2cfe4";
+import { cover, exhibit, picture } from "../viz/trip-art.js?v=826de2cfe4";
+import { routeImage, routeCaption } from "../viz/trip-chart.js?v=826de2cfe4";
 
 const url="/flight/trips";
 // Preserve what was entered. Rounding here can make a miss look correct.

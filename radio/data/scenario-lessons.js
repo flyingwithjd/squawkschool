@@ -1,13 +1,13 @@
 // The study guide is an index into the live Radio Trainer exercises.
 // The diagram, recorded example and simulator all use the same script.
-import {practiceCases,withFlightSeed,resumedTraffic} from "./school.js?v=08a68103ae";
-import {createAirport,randomWeather} from "./airports.js?v=08a68103ae";
-import {runwayPlan} from "./runways.js?v=08a68103ae";
-import {controllerDelivery} from "./controller-calls.js?v=08a68103ae";
-import {progressiveTaxi} from "./progressive-taxi.js?v=08a68103ae";
-import {buildCallsign} from "../js/callsign.js?v=08a68103ae";
-import {beforeCall} from "../js/call-navigation.js?v=08a68103ae";
-import {spokenPilotCall,spokenExample} from "../js/phraseology.js?v=08a68103ae";
+import {practiceCases,withFlightSeed,resumedTraffic} from "./school.js?v=81b973d36b";
+import {createAirport,randomWeather} from "./airports.js?v=81b973d36b";
+import {runwayPlan} from "./runways.js?v=81b973d36b";
+import {controllerDelivery} from "./controller-calls.js?v=81b973d36b";
+import {progressiveTaxi} from "./progressive-taxi.js?v=81b973d36b";
+import {buildCallsign} from "../js/callsign.js?v=81b973d36b";
+import {beforeCall} from "../js/call-navigation.js?v=81b973d36b";
+import {spokenPilotCall,spokenExample} from "../js/phraseology.js?v=81b973d36b";
 
 const lessons=[
   ["Joining the pattern","Non-towered",[

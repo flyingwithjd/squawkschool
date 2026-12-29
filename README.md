@@ -79,6 +79,7 @@ node tests/session-path.mjs
 node tests/topic-recovery.mjs
 node tests/guided-path.mjs
 node tests/knowledge-areas.mjs
+node tests/source-links.mjs
 node tests/answer-bias.mjs
 node tests/choice-explanations.mjs
 node tests/application-data.mjs

@@ -1,9 +1,9 @@
-import { S, exportJSON } from "./core/store.js?v=0e62e41bda";
-import { h, download } from "./core/util.js?v=0e62e41bda";
-import { unlockedAtLoad, whenUnlocked, watchStartup, retryStartup } from "./gate.js?v=0e62e41bda";
-import { destroyAll } from "./viz/index.js?v=0e62e41bda";
-import { beginVisit, initNavigation } from "./core/navigation.js?v=0e62e41bda";
-import { normalizePath, interceptLinks, routePath } from "./core/route.js?v=0e62e41bda";
+import { S, exportJSON } from "./core/store.js?v=826de2cfe4";
+import { h, download } from "./core/util.js?v=826de2cfe4";
+import { unlockedAtLoad, whenUnlocked, watchStartup, retryStartup } from "./gate.js?v=826de2cfe4";
+import { destroyAll } from "./viz/index.js?v=826de2cfe4";
+import { beginVisit, initNavigation } from "./core/navigation.js?v=826de2cfe4";
+import { normalizePath, interceptLinks, routePath } from "./core/route.js?v=826de2cfe4";
 const main = document.getElementById("main");
 const VIZ_HOST = ".viz, .figv, .hero172";
 function blockVizSelect(e) { if (e.target && e.target.closest && e.target.closest(VIZ_HOST)) e.preventDefault(); }
@@ -69,14 +69,14 @@ async function resolvePage(path) {
     const match = path.match(pattern);
     if (!match) continue;
     if (name === "home" && !Object.keys(S().lessons).length && !Object.keys(S().items).length && !S().studyPlan?.length) {
-      return {nav, mount:(await import("./views/welcome.js?v=0e62e41bda")).welcome};
+      return {nav, mount:(await import("./views/welcome.js?v=826de2cfe4")).welcome};
     }
     const args = match.slice(1);
     if (name === "prepareGlossary") args[0] = new URLSearchParams(location.search).get("term") || "";
     if (name === "acs" && !args[0]) args[0] = new URLSearchParams(location.search).get("q") || "";
     // A view imports its own controls. Racing those imports here doubles
     // some requests in WebKit and loads definitions on pages without terms.
-    const view = await import(`./views/${file}.js?v=0e62e41bda`);
+    const view = await import(`./views/${file}.js?v=826de2cfe4`);
     const mount = name.startsWith("prepare")
       ? await view[name](...args) : host => view[name](host, ...args);
     return {nav, mount};

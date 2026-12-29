@@ -1,10 +1,11 @@
-import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=0e62e41bda";
-import { drawing } from "./illustrations.js?v=0e62e41bda";
-import { h, toast, download } from "../core/util.js?v=0e62e41bda";
-import { navigate } from "../core/route.js?v=0e62e41bda";
-import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=0e62e41bda";
-import { ktHistory, ktDay } from "../core/kthist.js?v=0e62e41bda";
-import { page, foot } from "./layout.js?v=0e62e41bda";
+import { regulationUrl, studyManuals } from "../../data/source-links.js?v=826de2cfe4";
+import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=826de2cfe4";
+import { drawing } from "./illustrations.js?v=826de2cfe4";
+import { h, toast, download } from "../core/util.js?v=826de2cfe4";
+import { navigate } from "../core/route.js?v=826de2cfe4";
+import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=826de2cfe4";
+import { ktHistory, ktDay } from "../core/kthist.js?v=826de2cfe4";
+import { page, foot } from "./layout.js?v=826de2cfe4";
 
 export function tools(host) {
   const p = page(host); const sims = (S().sims || []).filter(s => /^s[1-4]$/.test(s.stage)); const kt = ktHistory(), last = kt[kt.length - 1];
@@ -74,7 +75,6 @@ export function about(host) {
   const books = FAA+"regulations_policies/handbooks_manuals/aviation/";
   const test = FAA+"training_testing/testing/";
   const faaFiles = FAA+"sites/faa.gov/files/";
-  const eCFR = "https://www.ecfr.gov/current/title-";
   p.innerHTML = `<section class="hero"><span class="label">About Squawk School</span>
     <h1>Sources and licenses</h1>
     <p>Use the short references in each lesson to check the original material. The study guide matches the pages you’re working on to the right chapters.</p>
@@ -105,15 +105,21 @@ export function about(host) {
     ["C172S","Skyhawk specifications from Textron Aviation","https://cessna.txtav.com/en/piston/cessna-skyhawk"]
   ]);
   sources("Rules and guidance",[
-    ["14 CFR 61","Pilot certificates and qualifications",eCFR+"14/part-61"],
-    ["14 CFR 91","Operating and flight rules",eCFR+"14/part-91"],
-    ["49 CFR 830","Accident and incident reporting",eCFR+"49/part-830"],
+    ["14 CFR 61","Pilot certificates and qualifications",regulationUrl("61")],
+    ["14 CFR 91","Operating and flight rules",regulationUrl("91")],
+    ["14 CFR 91.155","Basic VFR visibility and cloud clearance",regulationUrl("91.155")],
+    ["49 CFR 830","Accident and incident reporting",regulationUrl("830",49)],
     ["AC","FAA advisory circulars by number and subject",FAA+"regulations_policies/advisory_circulars"]
+  ]);
+  sources("Cessna 172S study copies",[
+    ["Round gauges","172SIM, revision 5 · Fly Kentucky",studyManuals.round.url],
+    ["Nav III","172SIMAUS-03 with 172SPHAUS-04 · Oregon State Flying Club",studyManuals.nav.url],
+    ["GFC 700","172SPHBUS-04 · MFU Pilotenclub",studyManuals.gfc.url]
   ]);
   p.insertAdjacentHTML("beforeend", `<div class="prose">
     <h2>Using this course</h2>
     <p>Squawk School is an independent study aid. Practice questions are for learning. They don’t predict a test score or confer training credit or endorsements. The FAA testing figures are historical examples. Use current publications for flight.</p>
-    <p>POH means Pilot’s Operating Handbook. Use the approved manual, supplements and checklist for the specific airplane you fly. Confirm procedures and decisions with your instructor.</p>
+    <p>POH means Pilot’s Operating Handbook. The linked copies are for studying the examples. Two Skyhawks can have different equipment, procedures or limits. For flight, use the approved manual, supplements and checklist for your specific airplane. Confirm procedures and decisions with your instructor.</p>
     <p>Squawk School has no affiliation with the FAA or Textron Aviation. Cessna and Skyhawk are trademarks of their owner.</p></div>`);
   sources("Credits and license notices",[
     ["3D graphics","three.js · MIT","/LICENSES/three.js-LICENSE.txt"],

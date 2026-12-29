@@ -3,7 +3,7 @@ const CFI = `<p class="note"><strong>In the airplane:</strong> confirm the detai
 export default {
   sections: [
     { id: "asi", label: "Pitot-static and airspeed · PHAK 8", title: "Pitot-static system and airspeed",
-      first: { more: "How to read the arcs and choose a speed", text: `The <strong>airspeed indicator</strong> compares total pressure from the pitot tube with ambient pressure from the static port. The altimeter and vertical speed indicator use only static pressure.</p><p>The needle is in the green at <strong>90 KIAS</strong>. Compare 10° and 30° of flaps. Which setting would exceed a limit? The small pointer on the rim is a study aid. Use your own airplane’s approved speeds in flight.` },
+      first: { more: "How to read the arcs and choose a speed", text: `The <strong>airspeed indicator</strong> compares total pressure from the pitot tube with ambient pressure from the static port. The altimeter and vertical speed indicator use only static pressure.</p><p>The needle is in the green at <strong>90 KIAS</strong>. In this 172S the limit is 110 KIAS for 10° of flaps and 85 KIAS for 30°. Which setting would exceed a limit? The small pointer on the rim is a study aid. Use your own airplane’s approved speeds in flight.` },
       body: `<p><strong>What makes the needle move?</strong> A forward-facing [[pitot tube]] senses total pressure. The [[static port]] samples ambient pressure. In a mechanical indicator, pitot pressure acts inside a capsule and static pressure acts outside it. As the pressure difference grows, the capsule expands and the needle shows a higher speed. <span class="src">PHAK 8</span></p>
 <h3>What do the colored arcs tell you?</h3>
 <ul><li><strong>White</strong> runs from the landing-configuration stall reference ([[VS0]]) to the full-flap limit ([[VFE]]). In this 172S that is 40–85 KIAS. The limit for 10° is 110 KIAS. At 90 KIAS you’re within the limit for 10° but 5 knots too fast for 30°.</li>
@@ -17,13 +17,14 @@ export default {
 <li><strong>Groundspeed ([[GS]])</strong> includes the wind. Divide remaining distance by groundspeed to estimate time. <span class="src">PHAK 8 · AIM Appendix 4</span></li></ul>
 <div class="btns mt"><a class="btn arrow" href="/lesson/vs1">Explore V-speeds on the dial</a></div>`,
       viz: [{ type:"asi" },{type:"worked",opts:{example:"gl13/asi"}}],
-      body2: `<p><strong>What’s the magenta line?</strong> A [[trend vector]] projects where the speed will be if its present rate of change continues. The second view uses a six-second projection. Watch the tip and the actual speed separately. <span class="src">PHAK 8-14–8-15</span></p>`,
-      kdr: { k: "In this 172S, the limit is 110 KIAS at 10° of flaps and 85 KIAS beyond 10°.", d: "Set 100 KIAS on the dial. How far from each flap limit is the needle?", r: "A headwind can lower groundspeed while indicated airspeed stays too high for full flaps.", codes: ["PA.I.G.K1h"] } },
+      body2: `<p><strong>Follow one speed through the calculation.</strong> With flaps up and the normal static source, the Nav III 172S handbook converts 90 KIAS to 87 knots calibrated. At 6,000 ft pressure altitude on a standard day, the 2% shortcut gives 87 × 1.12, about 97 kt true. A flight computer using the air temperature of 3 °C gives a closer estimate of 95 kt. Subtract a direct 20 kt headwind and you get about 75 kt over the ground. <span class="src">172SPHAUS Figure 5-1 · PHAK 8</span></p>
+<p><strong>What’s the magenta line?</strong> A [[trend vector]] projects where speed will be if the present rate of change continues. On this display the tip shows a six-second projection. If you slow by 1 kt each second from 90 KIAS, the tip points to 84 while the tape still reads 90. <span class="src">PHAK 8-14–8-15</span></p>`,
+      kdr: { k: "In this 172S, the limit is 110 KIAS at 10° of flaps and 85 KIAS beyond 10°.", d: "A 172S allows 110 KIAS with 10° of flaps and 85 KIAS at 30°. At 100 KIAS, how far are you from each limit?", r: "A headwind can lower groundspeed while indicated airspeed stays too high for full flaps.", codes: ["PA.I.G.K1h"] } },
     { id: "alt", label: "Altimeter · PHAK 8 · 14 CFR 91.121", title: "Altimeter and altimeter errors",
-      first: {more:"Read the hands and check the setting",text:`Your altimeter reads <strong>3,000 ft</strong>. The old setting is 29.94 inHg. The next station reports 29.69. If you keep the hands pointing at 3,000, what happens to your clearance over the hills?</p><p>Try <strong>Freeze plane</strong> first. Then switch to <strong>Follow dial</strong>. The instrument reacts to pressure. Your control inputs change the flight path.`},
+      first: {more:"Read the hands and check the setting",text:`Your altimeter reads <strong>3,000 ft</strong>. The old setting is 29.94 inHg. The next station reports 29.69. If you keep the hands pointing at 3,000, what happens to your clearance over the hills?</p><p>With <strong>Freeze plane</strong>, you hold true altitude and let the hands move. With <strong>Follow dial</strong>, you change height to keep the indicated altitude fixed. In both cases leave the old setting in place first.`},
       body: `<p>A mechanical [[altimeter]] is an [[aneroid barometer]]. When static pressure falls, sealed wafers expand and the hands indicate a climb. The instrument has no way to know whether you climbed or flew into lower pressure.</p>
 <p><strong>Read all three hands.</strong> The long hand makes a turn every 1,000 ft. Each big number adds 100 ft. The short, wide hand shows thousands. The thin pointer with a triangle shows tens of thousands. Look for the setting on the [[barometric scale]]. <span class="src">PHAK 8</span></p>
-<p><strong>High pressure to low.</strong> At the same height, lower pressure looks like a climb. With the old, higher setting the dial reads high. Descend to hold the original indication and you end up <strong>lower than indicated</strong>. A 0.25 inHg difference is roughly 250 ft.</p>
+<p><strong>High pressure to low.</strong> At the same height, lower pressure looks like a climb. With the old, higher setting the dial reads high. Descend to hold the original indication and you end up <strong>lower than indicated</strong>. For example, leaving 29.94 inHg set when local pressure is 29.69 puts the setting 0.25 inHg too high. At roughly 10 ft per hundredth, 3,000 ft indicated means about 2,750 ft true, assuming standard temperatures.</p>
 <p><strong>Hot to cold.</strong> Picture flying from warm air into colder air at the same indicated altitude. Cold shrinks the spacing between pressure levels. Above the reporting station, if the air is colder than standard, a given pressure level sits lower. Even with the local setting, true altitude is lower than indicated. In mountains, allow room for substantial altimeter errors and downdrafts. <span class="src">PHAK 8 · AIM 7-3</span></p>`,
       viz: {type:"altimeter"},
       body2: `<h3>Set it, then check it</h3>
@@ -40,9 +41,10 @@ export default {
       body: `<p>The VSI compares two samples of <strong>the same static pressure</strong>. One reaches the diaphragm directly. The other reaches the case around it through a tiny restriction called a <strong>calibrated leak</strong>.</p>
 <p>Start a climb. Pressure falls inside the diaphragm first. The higher pressure in the case squeezes it, moving the needle up. Descend and the diaphragm expands instead. Hold altitude and the pressures equalize, bringing the needle back toward zero.</p>
 <p>Read the <strong>trend</strong> right away. A steady <strong>rate</strong> normally takes 6–9 seconds to appear. Turbulence or abrupt control movements can extend that lag. An [[instantaneous VSI|IVSI]] uses accelerometers to respond sooner. <span class="src">PHAK 8</span></p>
+<p>Suppose you climb at 500 ft/min and start leveling off after ten seconds. Two seconds later, the airplane in this exercise is climbing at only 10 ft/min. The conventional needle still shows about 260 ft/min. Check the attitude and altitude trend before lowering the nose any farther.</p>
 <p><strong>Before leaving the ramp and again before takeoff,</strong> look for near zero. A slight, steady offset can serve as your zero reference. Investigate a large or changing error before flight.</p>`,
       viz: [{ type: "vsilag" }, { type: "worked", opts: { example: "gl13/vsi" } }],
-      kdr: { k: "A restriction delays pressure changes in the case, so a conventional VSI shows the trend before the rate settles.", d: "Choose “Descent.” At 12 seconds, which is closer to zero, the needle or the actual rate?", r: "Chasing a lagging descent indication can turn a good level-off into a climb.", codes: ["PA.I.G.K1h"] } },
+      kdr: { k: "A restriction delays pressure changes in the case, so a conventional VSI shows the trend before the rate settles.", d: "Two seconds into leveling off from a steady descent, which is usually closer to zero, the conventional VSI or your actual descent rate?", r: "Chasing a lagging descent indication can turn a good level-off into a climb.", codes: ["PA.I.G.K1h"] } },
     { id: "block", label: "Blockages · PHAK 8 · C172S POH", title: "Pitot-static blockages",
       body: `<p>You’re climbing in clear air when the altimeter stops and the vertical speed indicator returns to zero. Would you trust the airspeed? Trace the static line. Ice, water, dirt or insects can take away <strong>one input shared by three instruments</strong>. <span class="src">PHAK 8</span></p>
 <ul><li><strong>Pitot inlet blocked, drain open.</strong> With the static port clear, pressure in the pitot line bleeds away. Airspeed falls toward zero. Altitude and vertical speed still work.</li>
@@ -61,7 +63,7 @@ export default {
       viz: { type: "gyro" },
       body2: `<p><strong>Why might two gyro instruments become unreliable at once?</strong> Check their power. In many trainers the [[vacuum system]] drives both attitude and heading gyros. As suction falls they can slow down and give believable but false indications. An electric turn coordinator on a working circuit still gives turn information.</p>
 <p>This round-gauge 172S has two engine-driven vacuum pumps. A check valve can isolate a failed pump while the other supplies the system. Check warnings as well as the [[suction gauge]]. Its normal green arc is 4.5–5.5 inHg. Verify the equipment and limits for your airplane. <span class="src">PHAK 8 · C172S POH §§2, 7</span></p>${CFI}`,
-      kdr: { k: "On a spinning gyro, the tilt appears a quarter turn around the rim from the push, following the spin.", d: "Press at 12 o’clock on the diagram. Where does the rim tilt away with each spin direction?", r: "Low suction can slow both attitude and heading gyros while their indications still look convincing.", codes: ["PA.I.G.K1h", "PA.IX.C.K2b"] } },
+      kdr: { k: "On a spinning gyro, the tilt appears a quarter turn around the rim from the push, following the spin.", d: "Face the spinning rotor and press the rim away at 12 o’clock. Where will it tilt away for clockwise spin? For counterclockwise spin?", r: "Low suction can slow both attitude and heading gyros while their indications still look convincing.", codes: ["PA.I.G.K1h", "PA.IX.C.K2b"] } },
     { id: "turn", label: "Turn instruments · PHAK 8", title: "Turn coordinator and the ball",
       body: `<p>The <strong>turn coordinator</strong> has two separate parts. Read the miniature airplane for <strong>how fast you’re turning</strong> and the ball for <strong>how well you’re coordinated</strong>.</p>
 <p>The tilted gyro responds to roll as you enter. Once bank steadies, it shows <strong>turn rate</strong>. On this two-minute dial, line the low wing up with the lower mark for 3° per second. That’s 90° in 30 seconds. A faster airplane needs more bank for the same rate. The symbol cannot tell you pitch or actual bank angle. The needle on an older [[turn-and-slip indicator]] shows the direction and rate of turn. It doesn’t respond to roll. Both instruments have a ball to show coordination.</p>
@@ -98,7 +100,7 @@ export default {
 <p><strong>Check before flight.</strong> With a fluid compass check for leaks, bubbles and free movement. Compare a known direction with the settled reading and correction card. Even a switch can matter. This 172S handbook warns of compass errors up to 25° with the alternator side of the master off. <span class="src">C172S POH §3 · IFH 5</span></p>
 <p><strong>What if the card keeps swinging?</strong> First check that you’re straight and level at a steady speed. If the card swings evenly from 355° to 005°, the middle of that short arc is north. Use the average between the swings as your reference. Apply any needed compass correction before setting a free heading gyro. <span class="src">PHAK 8-27 · IFH 5</span></p>
 <p><strong>Why does the vertical card swing less?</strong> Its moving magnets induce small electrical currents in a nearby metal cup or disk. Their field opposes the motion. This eddy current damping reduces oscillation, but magnetic errors still matter. <span class="src">PHAK 8</span></p>`,
-      kdr: { k: "In the Northern Hemisphere, a magnetic compass lags a turn from north and leads a turn from south.", d: "Compare the diagram’s left turns from north and south. Which can look like a right turn at first?", r: "Even with wings level, changing speed on an east or west heading can swing the compass.", codes: ["PA.I.G.K1h", "PA.VI.A.K2"] } },
+      kdr: { k: "In the Northern Hemisphere, a magnetic compass lags a turn from north and leads a turn from south.", d: "In the Northern Hemisphere you turn left from north, then try a left turn from south. Which can look like a right turn at first?", r: "Even with wings level, changing speed on an east or west heading can swing the compass.", codes: ["PA.I.G.K1h", "PA.VI.A.K2"] } },
     { id: "oat", label: "OAT and the instrument check · PHAK 8", title: "OAT gauge and the instrument check",
       body: `<p><strong>Why look outside first?</strong> A covered pitot tube and a clear one can give exactly the same reading on the ramp. Some problems show up only when you move.</p>
 <ol><li><strong>Preflight.</strong> Remove the cover and inspect the pitot inlet, drain and static openings. Compare the outside air temperature ([[OAT]]) with local conditions.</li>
@@ -110,7 +112,7 @@ export default {
 <p><strong>Same pressure altitude, warmer air.</strong> The air is less dense, so [[density altitude]] rises. To get the same calibrated airspeed, you must move faster through that air. True airspeed rises too. <span class="src">PHAK 8, 11</span></p>
 <p>Watch for icing risk too. Air just above freezing can surround a wing still cold enough to freeze water after descent. A carburetor can cool its own air well below outside temperature. <span class="src">AWH 20 · PHAK 7</span></p>${CFI}`,
       viz: { type: "oatcheck" },
-      kdr: { k: "On a calm ramp, a clear pitot tube and a covered one can both give you zero airspeed.", d: "Compare “Roll A” and “Roll B.” Which airspeed indication calls for rejecting the takeoff, and why?", r: "Trying to diagnose missing airspeed during the roll uses up runway you may need to stop.", codes: ["PA.I.G.K1h", "PA.II.A.K3"] } },
+      kdr: { k: "On a calm ramp, a clear pitot tube and a covered one can both give you zero airspeed.", d: "On one takeoff roll airspeed rises from 35 to 45 kt. On another it stays at zero well past the expected first indication. Which calls for a rejected takeoff?", r: "Trying to diagnose missing airspeed during the roll uses up runway you may need to stop.", codes: ["PA.I.G.K1h", "PA.II.A.K3"] } },
     { id: "scn", label: "Flight decisions", title: "Which indication can you trust?",
       body: `<p>Trace the problem to a shared pressure source, then decide which cues will help you fly.</p>`,
       viz: { type: "scenario", opts: { set: "gl13" } },
@@ -122,25 +124,25 @@ export const reasoning = {
   "asi/2": {
     initial: 2,
     question: "What changes on the tape if you fly the same indicated speed into a 20 kt headwind?",
-    why: "Switch between Headwind and 6,000 ft. Both passes show 90 KIAS. In this 172S example that converts to 87 knots calibrated and about 95 knots through the air. Each hour, the wind takes 20 NM off your progress. You cover about 75 NM each hour over the ground.",
-    change: "Reverse the wind. How long does a 115 NM leg take at the same power, airspeed and altitude with a direct 20 kt tailwind?",
+    why: "At 6,000 ft pressure altitude on a standard day, you hold 90 KIAS in calm air and again into a 20 kt headwind. In this 172S example that converts to 87 knots calibrated and about 95 knots through the air. Each hour, the wind takes 20 NM off your progress. You cover about 75 NM each hour over the ground.",
+    change: "At 95 kt true airspeed with a direct 20 kt tailwind, how long will a 115 NM leg take?",
     answer: "About an hour. Now the air carries you along at 20 kt, so 95 kt through the air becomes about 115 kt over the ground. The airspeed indicator still shows 90 kt.",
     find: "same indicated speed,indicated calibrated true ground speed,airspeed calibration,wind and groundspeed,airspeed trend vector",
     source: "PHAK 8 · C172S POH §5",
   },
   "vsi/2": {
     question: "You see zero on the VSI. Which other needles help you tell level flight from a bad static source?",
-    why: "Compare Level with Climb B. A zero rate can mean the airplane is level or the trapped pressure has stopped changing. During a confirmed climb, an altimeter that stays put and an airspeed reading that falls unexpectedly point to their shared static line.",
-    change: "One instrument still reads zero in a sustained climb. Altitude keeps increasing and airspeed looks right for the pitch and power. Does a completely blocked shared line fit?",
+    why: "The VSI can read zero in level flight or when the pressure in a blocked line stops changing. During a confirmed climb, an altimeter that stays put and an airspeed reading that falls unexpectedly point to their shared static line.",
+    change: "The VSI reads zero in a sustained climb. Altitude keeps increasing and airspeed looks right for the pitch and power. Does a completely blocked shared line fit?",
     answer: "A completely blocked line would freeze that altimeter too. Suspect the VSI or its own connection. Maintain control with reliable references and follow the checklist.",
     find: "vertical speed cross check,VSI reads zero,static pressure instruments,altimeter stuck in climb",
     source: "PHAK 8 · IFH 5",
   },
   "block/2": {
     question: "How much confidence should you put in two matching altimeters if they share one static port?",
-    why: "Select Blocked and trace both lines back to the same port. The displays are different, but both are responding to one trapped pressure. Change the actual altitude. Both keep showing the altitude where the line blocked, even when you are lower than that.",
-    change: "Leave the port blocked and set actual altitude to 3,000 ft. Both displays now look right. How can you expose the fault in this model?",
-    answer: "Move the slider another 100 ft. A working system follows the new pressure. These displays agree with reality only as you pass the blockage altitude. In flight, use independent cues and your airplane’s checklist.",
+    why: "A single blocked port can trap the same pressure at both altimeters. If it blocks at 3,000 ft, both can keep showing 3,000 ft as you descend below that altitude.",
+    change: "In a simulator the shared port blocked at 3,000 ft. You’re back at 3,000 ft and both altimeters look right. What would a simulated 100 ft climb show?",
+    answer: "Both stay at 3,000 ft when a working system would show 3,100 ft. They agree with reality only as you pass the blockage altitude. In flight, use independent cues and your airplane’s checklist.",
     find: "standby altimeter,backup altimeter,matching altimeters,shared static plumbing,shared static source,common mode failure",
     source: "PHAK 8 · IFH 5",
   },
@@ -164,14 +166,14 @@ export const reasoning = {
     initial: {page:"read"},
     question: "You see 33 to the right of north on the float compass. If you turn right, will you end up heading 330°?",
     why: "A right turn from north takes the nose toward east. The numbers on the near side of the drum decrease to your right. Read the mark under the fixed line after the card settles.",
-    change: "What happens to the compass when you begin that right turn from south instead?",
+    change: "In the Northern Hemisphere, how does a magnetic compass respond as you begin a right turn from south?",
     answer: "It leads the turn in the Northern Hemisphere. Starting from north it lags and may initially appear to turn the other way. Compare with a correctly set heading indicator.",
     find: "float compass,whiskey compass,vertical card,magnetic dip,compass reading backward,ANDS,UNOS,turn from north,variation and deviation",
     source: "PHAK 8 · IFH 5",
   },
   "aihi": {
     initial: {bank:20},
-    question: "You start a right turn. Why does the horizon bar tilt left while the miniature airplane stays put?",
+    question: "You bank right. Why does the horizon bar rise on the right while the miniature airplane stays put?",
     why: "The instrument case and miniature airplane move with you. The gyro provides a stable horizon. Read the tilt between the horizon and the two wings. In a right bank the right wing is lower relative to the horizon than the left. Pitch up far enough and both tips can sit above the line.",
     change: "The wiring diagram shows that two displays share one AHRS. Both screens show 20° of right bank. What have you verified?",
     answer: "Only that both displays show the same data. Find an independent attitude source and cross-check it against the turn, heading and other performance indications.",
@@ -188,12 +190,12 @@ export const reasoning = {
     source: "PHAK 8 · C172S POH §7",
   },
   "turn": {
-    question: "Two airplanes show the right wing on the standard-rate mark. Must their real wings be at the same bank angle?",
+    question: "Two airplanes make steady, coordinated right turns in level flight. Both turn coordinators show standard rate. Must the bank angles match?",
     why: "Both steady turns change heading at 3° per second. At the same weight, a faster airplane needs a greater sideways force for that same rate. In coordinated level flight it needs more bank.",
     change: "Bank stays fixed. You add too much right rudder in a right turn. Which way does the ball move?",
     answer: "Left, to the outside. The turn is too fast for the bank. Ease off the excess right rudder and restore coordination. Avoid trying to save an overshoot by forcing the nose around.",
     find: "rate of turn,turn coordinator,coordinated turn,skid,slip,inclinometer,step on the ball,standard rate,taxi turn",
-    source: "PHAK 8 · AFH 4",
+    source: "PHAK 5, 8 · AFH 3 Fig 3-13",
   },
   "vsi": {
     initial: {seconds:12},
@@ -213,17 +215,19 @@ export const reasoning = {
     find: "blocked static line,airspeed reads low,alternate static source,adc,air data computer,frozen static port",
     topics: {
       pitot: {
+        task: "Select Level. Compare the airspeed reading with Inlet blocked and with Inlet + drain.",
         question: "If ice blocks the pitot inlet, why does the drain hole matter?",
         why: "With the drain open, the pressure in the pitot line bleeds away. The pressures on the two sides of the diaphragm become nearly equal. The needle falls toward zero even though the airplane is still moving.",
-        change: "Now select Inlet + drain and Climb. Why does indicated airspeed rise at a steady reference airspeed?",
+        change: "The pitot inlet and drain are both sealed but the static port is clear. Why does the needle rise during a climb at constant airspeed?",
         answer: "Total pressure is trapped while outside static pressure falls. The diaphragm expands. The indication follows altitude instead of responding normally to a speed change.",
         find: "frozen pitot,pitot freezes,pitot icing,blocked pitot tube,blocked pitot inlet,blocked pitot open drain,airspeed zero",
         source: "PHAK 8",
       },
       pitotdrain: {
+        task: "Keep Inlet + drain selected. Try Slow down, then Climb. Compare the needle with the airplane’s actual speed.",
         question: "The pitot inlet and drain both freeze. Can the first reading look right?",
         why: "Total pressure stays trapped. At the same altitude, the static pressure can stay the same too. Select Slow down. The indicated airspeed can stay at 100 knots while the reference speed falls to 75.",
-        change: "Now try Below. The reference speed is back at 100 knots, so why is the indicated speed lower?",
+        change: "The pitot inlet and drain sealed at 100 kt. You descend below that altitude at the same speed with a clear static port. Why does the needle read lower?",
         answer: "Below the blockage altitude, outside static pressure is higher. It pushes on the airspeed diaphragm from the outside. A smaller pressure difference gives a lower indication.",
         find: "pitot drain blocked,blocked pitot closed drain,pitot and drain blocked,trapped pitot pressure,pitot behaves like altimeter,airspeed indicator acts like altimeter",
         source: "PHAK 8",

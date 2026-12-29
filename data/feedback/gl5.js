@@ -24,7 +24,7 @@ export default {
     "8.35 lb per gallon": "A US gallon of water weighs about 8.35 lb. Avgas is lighter. Use 6 lb per gallon for the planning calculation when you lack an actual weight."
   },
   "gl5-06": {
-    "Exactly at the takeoff limit": "Reaching 2,550 lb from the ramp limit takes the full 8 lb reduction in the example. Only half has come off. Resolve the remaining 4 lb excess before takeoff.",
+    "Exactly at the takeoff limit": "At 2,558 lb on the ramp, you needed to lose 8 lb to meet the 2,550 lb limit. Burning 4 lb of fuel gets you halfway there. Resolve the remaining 4 lb excess before takeoff.",
     "4 lb under the takeoff limit": "The airplane started 8 lb above the takeoff limit. Using 4 lb closes half that gap, leaving 2,554 lb. That’s still 4 lb too heavy to take off.",
     "8 lb over the takeoff limit": "Eight pounds was the excess on the ramp. Credit the 4 lb actually used. The airplane now weighs 2,554 lb, so it still needs to lose 4 lb before takeoff."
   },
@@ -116,7 +116,7 @@ export default {
     "3,230 ft": "Adding the columns counts the runway roll twice. Think of the total as two parts. The wheels cover 1,195 ft and the climb accounts for the other 840 ft."
   },
   "gl5-25": {
-    "2,239 ft": "That figure adds 10%. A headwind lets you reach liftoff airspeed at a lower groundspeed. Take 10% off 2,035 ft for this chart, then round 1,831.5 up to 1,832 ft.",
+    "2,239 ft": "Adding 10% would give 2,239 ft. The 172S chart calls for a 10% reduction for a 9 kt headwind. Take 10% off 2,035 ft, then round 1,831.5 up to 1,832 ft.",
     "2,035 ft": "The starting distance assumes calm air. All 9 kt are along the runway from ahead, so the chart allows one 10% reduction. That leaves 1,831.5 ft, rounded up to 1,832 ft.",
     "1,628 ft": "A 20% reduction would take two 9 kt increments. You have one. Keep 90% of 2,035 ft and round up to 1,832 ft before adding your planning margin."
   },
@@ -386,7 +386,7 @@ export default {
   },
   "gl5p-07": {
     "1,320 ft": "The extra 120 ft comes from one 10% increment. You’ve already followed the guide for all 4 kt of tailwind, so keep the graph’s 1,200 ft before any separate planning margin.",
-    "1,440 ft": "A 20% increase fits a 4 kt tailwind when you start with the calm-wind table. This graph already includes the wind. Keep 1,200 ft and check the remaining chart notes."
+    "1,440 ft": "The separate table adds 10% per 2 kt of tailwind to calm-air distances. You already traced the full 4 kt on the graph. The halfway mark between 1,000 and 1,400 ft is 1,200 ft."
   },
   "gl5p-08": {
     "It shrinks as engine output increases": "The warmer air carries less oxygen into each cylinder on each intake stroke. The 172S has less power to accelerate, so the 30 °C takeoff needs more runway.",
@@ -421,7 +421,7 @@ export default {
   },
   "fg34-1": {
     "Normal and utility": "Check the top of the dashed outline first. Utility ends at 2,000 lb. At 2,050 lb you’re already 50 lb above it, while index 85 is comfortably inside the solid normal outline.",
-    "Neither of the two": "Use the bottom graph for the loaded airplane. Go halfway between 2,000 and 2,100 lb, then across to 85. That point sits between the normal boundaries, about 73 and 97, and above the utility envelope."
+    "Neither of the two": "Use the bottom graph in Figure 34 for the loaded airplane. Go halfway between 2,000 and 2,100 lb, then across to 85. That point sits between the normal boundaries, about 73 and 97, and above the utility envelope."
   },
   "fg34-2": {
     "Inside normal, outside utility": "The weight fits the normal category on its own. At 2,200 lb, follow the line right to the first solid boundary near 82. An index of 75 falls short, so the CG is too far forward.",
@@ -444,32 +444,32 @@ export default {
     "An altitude outside the published range": "The chart still provides speeds and fuel flows there. Note 2 marks the rows that use full throttle. The boundary starts lower in warmer air, at 10,000 ft instead of 12,000 ft on a standard day."
   },
   "fg37-1": {
-    "68 kt": "The example uses a heavier airplane. You’ll also see 68 kt at 2,800 lb. Move down one row to the 2,600 lb landing weight. The knots column gives 65 at 50 ft.",
+    "68 kt": "Figure 37 lists 68 kt at 2,800 lb. At your landing weight of 2,600 lb, the knots column gives 65 kt at 50 ft.",
     "63 kt": "Reading across from 2,400 lb gives 63 kt. The heavier 2,600 lb airplane uses a slightly higher approach speed. Move one row up to find 65 kt at 50 ft.",
     "75 kt": "Both numbers in the 2,600 lb row describe the same speed at 50 ft. The 75 is in miles per hour. Read one column left under kts for 65 kt."
   },
   "fg37-2": {
-    "It stays the same because the runway is dry": "A dry runway satisfies one condition. Look down two more lines in the conditions list. These distances also assume maximum braking. With gentler braking from the same touchdown speed, the airplane rolls farther.",
+    "It stays the same because the runway is dry": "Figure 37 assumes both a dry runway and maximum braking. With gentler braking from the same touchdown speed, the airplane rolls farther.",
     "It shortens because the tires slip less": "Avoiding a skid helps preserve braking effectiveness. The chart already assumes maximum braking. Using only gentle pressure means less deceleration and a longer roll from the same touchdown speed.",
     "It shortens by the headwind correction": "The wind panel accounts for how wind affects groundspeed. The chart separately assumes maximum braking. Keep the same wind and use gentler braking, and the airplane needs more distance to stop."
   },
   "fg38-1": {
-    "1,195 ft": "The 1,195 ft total assumes zero wind. Note 1 allows 10% less for every 4 kt of headwind. With 8 kt, subtract 20% or 239 ft, leaving 956 ft before a margin.",
+    "1,195 ft": "At 5,000 ft, Figure 38 gives 1,195 ft in calm air at standard temperature. Note 1 allows 10% less per 4 kt of headwind. With 8 kt, subtract 20% or 239 ft, leaving 956 ft before a margin.",
     "1,075 ft": "The 1,075 ft total belongs to the sea-level column. Start at 1,195 ft for 5,000 ft. With 8 kt of headwind, double the 10% reduction allowed for 4 kt. That leaves 80% of 1,195 ft, or 956 ft.",
     "1,434 ft": "Adding 20% would give 1,434 ft. A headwind reduces the groundspeed for a given approach airspeed. Apply the chart’s 20% reduction for 8 kt to the 1,195 ft total. That leaves 956 ft."
   },
   "fg38-2": {
-    "564 ft": "Adding 20% of the roll gives 564 ft. Note 3 uses the total to calculate the correction for both columns. Take 20% of 1,135 ft and add those 227 ft to 470 ft for a 697 ft roll.",
+    "564 ft": "Adding 20% of the roll gives 564 ft. Note 3 in Figure 38 uses the total distance for both dry grass corrections. Take 20% of 1,135 ft and add those 227 ft to 470 ft for a 697 ft roll.",
     "470 ft": "The 470 ft roll assumes a hard surface. For dry grass, Note 3 adds one fifth of the total over 50 ft. That’s 1,135 ÷ 5 = 227 ft more, bringing the roll to 697 ft.",
     "1,362 ft": "The 1,362 ft result includes the distance in the air. For the ground roll alone, use the same grass allowance of 227 ft, which is 20% of 1,135 ft. Add it to 470 ft to get 697 ft."
   },
   "fg40-1": {
     "About 625 ft more than the required distance": "You do have 625 ft between the predicted liftoff point and the trees. The climb to 50 ft needs another 925 ft after liftoff. That leaves the plan 300 ft short. Change the departure plan.",
-    "About 300 ft more than the required distance": "The red trace already includes the 9 kt headwind. A second reduction would count it twice. The airplane needs 2,300 ft to reach 50 ft in this example. With 2,000 ft available, you’re 300 ft short.",
+    "About 300 ft more than the required distance": "The red trace in Figure 40 already includes the 9 kt headwind. A second reduction would count it twice. The airplane needs 2,300 ft to reach 50 ft. With 2,000 ft available, you’re 300 ft short.",
     "About 625 ft short of the required distance": "The 625 ft is the distance left after the 1,375 ft roll. Follow the last sloping guide to 50 ft. The predicted total is 2,300 ft and the trees are 2,000 ft away. You’re 300 ft short."
   },
   "fg40-2": {
-    "66 kt and 72 kt": "The printed example uses 2,950 lb. For a lighter takeoff, look up 2,400 lb in the table at the top. The knots columns give 61 at liftoff and 66 at 50 ft.",
+    "66 kt and 72 kt": "The printed example in Figure 40 uses 2,950 lb. For your takeoff, find the 2,400 lb row at the top. The knots columns give 61 at liftoff and 66 at 50 ft.",
     "63 kt and 68 kt": "The 63 and 68 kt pair is one row up, at 2,600 lb. Move down to 2,400 lb and read the first column in each pair. The speeds drop to 61 and 66 kt.",
     "70 kt and 76 kt": "The row is right. Both speeds are in miles per hour. Read the column just to the left of each MPH entry to get 61 kt at liftoff and 66 kt at 50 ft."
   },

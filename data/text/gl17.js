@@ -3,7 +3,7 @@
 export default {
   sections: [
     { id: "med", label: "Medical certificates · 14 CFR 61.23, 61.53", title: "Medical certificates and BasicMed",
-      first: {more:"Which medical, which date and which flight",text:`You pass a third-class medical exam on March 10 at age 39 and turn 40 in April. Does your birthday shorten the certificate’s usual five-year period for private flying? <strong>Use your age on exam day.</strong> Then count to the end of the last calendar month. Check your fitness again for every flight.`},
+      first: {more:"Which medical, which date and which flight",text:`You pass a third-class medical exam on March 10, 2026, at age 39 and turn 40 in April. Does your birthday shorten the certificate’s usual five-year period for private flying? <strong>Use your age on exam day.</strong> Then count to the end of the last calendar month. Check your fitness again for every flight.`},
       body: `<p>For a typical student solo or private flight in a trainer, one common route is a [[third-class medical certificate|Third-class medical certificate]] from an [[aviation medical examiner|AME]]. Eligible pilots may have other options, including [[BasicMed]]. <span class="src">14 CFR 61.23</span></p>
 <p><strong>Which birthday matters?</strong> Use your age on the examination date. For ordinary third-class privileges, count <strong>60 calendar months</strong> if under 40 or <strong>24</strong> if 40 or older. The first month you count is the month after your examination.</p>
 <p>If you were 39 on March 10, 2026, the ordinary period runs through March 31, 2031. At 40 on exam day, it would run through March 31, 2028. Check your certificate for any earlier limit. <span class="src">14 CFR 61.23(d)</span></p>
@@ -40,7 +40,7 @@ export default {
 <h3>Checking an [[over-the-counter medication|Over-the-counter medication]]</h3>
 <p><strong>Read the active ingredients.</strong> A cold remedy can combine several drugs. A pilot who feels alert can still have slower reactions. Congestion itself can cause a painful ear or sinus block on descent. Postpone the flight if the illness or treatment could affect your ability to fly safely.</p>
 <p>Check the <a href="https://www.faa.gov/pilots/medical_certification/media/OTCMedicationsforPilots.pdf" target="_blank" rel="noopener">FAA guide to over-the-counter medicines ↗</a> and ask an aviation medical examiner (AME) about the specific product. For a new medicine, the FAA calls for at least a 48-hour [[ground trial|Ground trial]] without side effects. There can be longer restrictions or a need for medical review.</p>
-<h3>Why the dose interval can mislead you</h3><p>For a medicine on the FAA guide’s [[NO GO list|Over-the-counter medication]], or one that caused side effects before, the guide calls for waiting at least five dose intervals after the last dose. Use the longest listed interval. Check for longer, drug-specific waits first. For example, the guide lists <strong>60 hours</strong> for [[diphenhydramine|Diphenhydramine]] and <strong>5 days</strong> for chlorpheniramine.</p><p>A waiting period alone cannot establish fitness. Check the condition, any combination ingredients and the <a href="https://www.faa.gov/ame_guide/media/AllergyAntihistamineImmunotherapyMedication.pdf" target="_blank" rel="noopener">FAA’s antihistamine guidance ↗</a> with an AME. Some products are incompatible with flying.</p>
+<h3>Why the dose interval can mislead you</h3><p>For a medicine on the FAA guide’s [[NO GO list|Over-the-counter medication]], or one that caused side effects before, the guide calls for waiting at least five dose intervals after the last dose. Use the longest listed interval. Check for longer, drug-specific waits first.</p><p>Suppose both packages say “every 4 to 6 hours.” Five times the longer interval gives 30 hours. That falls short for both products in this exercise. The FAA guide lists at least <strong>60 hours</strong> after the last dose of [[diphenhydramine|Diphenhydramine]] in Product A and <strong>5 days</strong> for chlorpheniramine in Product B.</p><p>A waiting period alone cannot establish fitness. Check the condition, any combination ingredients and the <a href="https://www.faa.gov/ame_guide/media/AllergyAntihistamineImmunotherapyMedication.pdf" target="_blank" rel="noopener">FAA’s antihistamine guidance ↗</a> with an AME. Some products are incompatible with flying.</p>
 <p class="src">14 CFR 61.53 and 91.17 · AIM 8-1 · FAA medication guide</p>
 <p>A state’s permission to use <strong>marijuana</strong> doesn’t establish FAA medical eligibility. Discuss use, including medical marijuana, with an AME. <span class="src">FAA Guide for Aviation Medical Examiners · Do Not Issue</span></p>`,
       kdr: { k: "A hangover can slow your reactions even after your body has cleared the alcohol.", d: "Eight hours have passed since the last drink. What two alcohol restrictions still apply to crew duties?", r: "A familiar cold remedy can contain several drugs. Check FAA guidance for every active ingredient.", codes: ["PA.I.H.K2", "PA.I.H.K3"] } },
@@ -61,7 +61,7 @@ export default {
 <li><strong>Above 14,000 ft</strong> the required flight crew must have and use it the entire time.</li>
 <li><strong>Above 15,000 ft</strong> provide oxygen to every occupant. Required crew must keep using it. The rule doesn’t require passengers to use it.</li></ul>
 <p>The AIM recommends using oxygen above <strong>10,000 ft by day</strong> and above <strong>5,000 ft at night</strong>. Plan ahead for the flight and the people on board. <span class="src">14 CFR 91.211(a) · AIM 8-1-2</span></p>`,
-      kdr: { k: "As cabin pressure falls, less oxygen reaches your blood even though oxygen still makes up about 21% of dry air.", d: "In the 40-minute example at 13,000 ft cabin pressure altitude, when must the required flight crew use oxygen?", r: "Unusual confidence and missed calls can signal hypoxia. Act immediately, even before the rule requires oxygen.", codes: ["PA.I.H.K1a", "PA.I.H.R1", "PA.I.H.S1"] } },
+      kdr: { k: "As cabin pressure falls, less oxygen reaches your blood even though oxygen still makes up about 21% of dry air.", d: "A flight reaches 13,000 ft cabin pressure altitude and spends 40 minutes total above 12,500 ft, including climb and descent. For how many minutes must the required crew use oxygen?", r: "Unusual confidence and missed calls can signal hypoxia. Act immediately, even before the rule requires oxygen.", codes: ["PA.I.H.K1a", "PA.I.H.R1", "PA.I.H.S1"] } },
 
     { id: "types", label: "Four kinds of hypoxia · PHAK 17", title: "Four kinds of hypoxia",
       first: { more: "Oxygen transport, combined risks and cabin gases", text: `Two pilots feel lightheaded. One has climbed high without oxygen. The other is breathing engine exhaust through a leaking heater at low altitude. Where does the oxygen supply fail in each case?</p><p>Follow the gold pairs. A climb changes what enters the blood. Carbon monoxide changes what the blood can carry.` },
@@ -100,7 +100,7 @@ export default {
       first: { more: "Why the signals can disagree", text: `It’s dark. Your wings feel level, but the attitude indicator shows a right bank and your heading keeps increasing. As you roll level it suddenly feels like a left bank. Would you roll right again?</p><p><strong>Cross-check reliable instruments.</strong> A gradual bank can go unnoticed. The quicker correction can fool you into putting the bank right back in. Compare the airplane with what the pilot feels.` },
       body: `<p>[[Spatial disorientation]] can be convincing. Your eyes usually give you the best reference, but an obscured or false horizon can take it away. Your [[postural sense]] measures pressure on your body. You can feel pressed straight into your seat even in a coordinated turn.</p>
 <h3>Inside the inner ear</h3>
-<p>Each of the three [[semicircular canals|Semicircular canal]] detects changes in rotation in a different plane. When the turn starts, fluid inside a canal lags and bends a partition over tiny sensory hairs. In a long, steady turn the fluid catches up. The turn can feel as if it stopped. Try <strong>Turn sensor</strong> to see what happens when you roll out. <span class="src">PHAK 17, figs. 17-3 and 17-4</span></p>
+<p>Each of the three [[semicircular canals|Semicircular canal]] detects changes in rotation in a different plane. When the turn starts, fluid inside a canal lags and bends a partition over tiny sensory hairs. In a long, steady turn the fluid catches up. The turn can feel as if it stopped. As you roll out of a steady right turn, the fluid keeps moving briefly. You may feel a left turn even as your wings come level. <span class="src">PHAK 17, figs. 17-3 and 17-4</span></p>
 <ul><li><strong>[[The leans]].</strong> A gradual bank can escape notice. An abrupt roll back to level can feel like a bank the other way.</li>
 <li><strong>[[Graveyard spiral]].</strong> A sustained turn can feel like wings-level flight. If you lose altitude, pulling back while still banked can tighten the descending turn.</li>
 <li><strong>[[Coriolis illusion]].</strong> Looking down quickly during a prolonged turn can stimulate another canal. You may feel as though you’re tumbling. Minimize sudden head movements. <span class="src">AIM 8-1-5</span></li></ul>`,
@@ -158,13 +158,13 @@ export default {
 <p>You might notice a missed call or a repeated checklist item before you <em>feel</em> tired. Consider what your performance is telling you. <span class="src">AIM 8-1-1</span></p>
 <ul><li>[[Acute fatigue]] can follow a long flight, hard work or one short night. You need rest and restorative sleep.</li>
 <li>[[Skill fatigue]] can disrupt timing. A smooth sequence of movements becomes a series of separate corrections. You may concentrate on the center of your view and miss traffic at the edges.</li>
-<li><strong>Persistent fatigue</strong> can build over days without enough recovery. Even eight hours in bed can include long stretches awake. [[Chronic fatigue]] may have a medical cause. Get an evaluation if rest doesn’t help. <span class="src">PHAK 17 · FAA Fatigue in Aviation</span></li></ul>
+<li><strong>Persistent fatigue</strong> can build over days without enough recovery. One pilot spent eight hours in bed Thursday but slept only six, in short stretches. Another slept eight hours each of four nights but still feels exhausted. Neither pilot can judge fitness from Thursday’s total alone. [[Chronic fatigue]] may have a medical cause. Get an evaluation if rest doesn’t help. <span class="src">PHAK 17 · FAA Fatigue in Aviation</span></li></ul>
 <p><strong>Make the decision on the ramp.</strong> If you’re drowsy and keep losing your place in a checklist, postpone the flight, rest and reassess before you fly.</p>`,
-      kdr: { k: "Fatigue can show up as skipped checklist items or missed calls before you feel tired.", d: "In the Overload example, name two things the pilot misses while concentrating on the radio.", r: "Eight hours in bed can include long stretches awake. If you’re drowsy at preflight, postpone and rest.", codes: ["PA.I.H.K1g", "PA.I.H.K1h"] } },
+      kdr: { k: "Fatigue can show up as skipped checklist items or missed calls before you feel tired.", d: "While tuning the radio, you drift into a right bank and miss traffic off the right wing. Which two checks would have caught those changes?", r: "Eight hours in bed can include long stretches awake. If you’re drowsy at preflight, postpone and rest.", codes: ["PA.I.H.K1g", "PA.I.H.K1h"] } },
 
     { id: "dehyd", label: "Dehydration, heat, cold and nutrition · PHAK 17 · FAA Aeromedical Advisory", title: "Dehydration, heat, cold and nutrition",
       first: { more: "Recognizing heat and cold hazards", text: `You finish loading in the sun, tired and headachy. You’ve barely touched the water you brought. Is the cockpit the right place to find out how you’ll feel in another hour?</p><p><strong>Pause before starting the engine.</strong> Heat and hard work can leave you short of fluids before you feel thirsty. Try the ramp situations and decide when someone needs emergency help.` },
-      body: `<p><strong>Plan for shade, water and breaks</strong> before the trip. Bring enough for a delay. Fatigue, cramps, dizziness and headache can signal [[dehydration]] or heat illness. Get out of the heat and seek appropriate care. Stay grounded if you feel unwell. <span class="src">PHAK 17 · CDC</span></p>
+      body: `<p><strong>Plan for shade, water and breaks</strong> before the trip. Bring enough for a delay. Fatigue, cramps, dizziness and headache can signal [[dehydration]] or heat illness. Get out of the heat and seek appropriate care. Stay grounded if you feel unwell. <span class="src">PHAK 17 · CDC heat stroke</span></p>
 <p><strong>Confusion or collapse after heat exposure is an emergency.</strong> Suspect [[heatstroke]] even if the person is still sweating. On the ramp, call 911, move them to a cooler place and start rapid cooling, such as soaking their skin and clothing with cool water and circulating air. Stay with them until help arrives. Don’t give anything to drink to someone with suspected heatstroke. <span class="src">CDC heat stroke</span></p>`,
       viz: {type:"ramp-health"},
       body2: `<h3>Plan for time on the ground</h3>
@@ -189,7 +189,7 @@ export default {
 <ul><li><strong>Daylight.</strong> Cones give [[photopic vision]] fine detail and color. Look directly at the target.</li>
 <li><strong>Twilight.</strong> Rods and cones share the work in [[mesopic vision]]. Color and detail fade.</li>
 <li><strong>Very dim light.</strong> Rods give [[scotopic vision]] sensitivity with little detail or color. Look 5° to 10° off center for a faint light. The [[night blind spot]] comes from a lack of rods at the center of vision. Allow at least 30 minutes in darkness for full adaptation. <span class="src">PHAK 17 · AIM 8-1-6</span></li></ul>`,
-      kdr: { k: "Scan in steps of 10° or less, pausing at least a second in each patch of sky.", d: "In sector 6, compare Centered with Lean left. What shifts against the background, and what stays put?", r: "On a steady heading, traffic that grows larger without moving across your windshield is an urgent collision warning.", codes: ["PA.I.H.K1k", "PA.I.H.R3"] } },
+      kdr: { k: "Scan in steps of 10° or less, pausing at least a second in each patch of sky.", d: "A post hides an airplane just right of the nose. If you lean left, which shifts more against the distant hills, the post or the traffic?", r: "On a steady heading, traffic that grows larger without moving across your windshield is an urgent collision warning.", codes: ["PA.I.H.K1k", "PA.I.H.R3"] } },
 
     { id: "dcs", label: "Scuba diving and DCS · PHAK 17 · AIM 8-1-2", title: "Scuba diving and decompression sickness",
       first: {more:"Diving, flight altitude and symptoms",text:`Your passenger went scuba diving yesterday. How long ago did they surface? Did the dive require a decompression stop? Check the highest <strong>actual flight altitude above mean sea level</strong> on your route, even if the airplane is pressurized.`},
@@ -214,26 +214,26 @@ export default {
 
 export const reasoning = {
   "med": {
-    question: "You turn 40 the day after a third-class medical exam. Which age do you use on this calendar?",
+    question: "Your third-class medical exam is March 10, 2026. You turn 40 on March 11. Which age determines the usual period for private flying?",
     why: "Use your age on the exam date. For private pilot privileges, an unrestricted third-class medical issued from an exam at 39 normally runs through the end of the 60th month after the exam month. The birthday doesn’t shorten it.",
-    change: "Keep the same exam month and year, but move your birthday to the day before the exam. What happens to the last day?",
-    answer: "You were 40 at the exam. The normal period ends on the last day of the 24th month after the exam month. An earlier limit on the certificate controls. You still need to be fit for each flight.",
+    change: "Suppose you turned 40 on March 9, 2026, one day before your third-class exam. What is the usual last day for private privileges?",
+    answer: "March 31, 2028. You were 40 at the exam. Count 24 calendar months from the end of March 2026. An earlier limit on the certificate controls. You still need to be fit for each flight.",
     find: "third class medical certificate expiration,turning 40,age at exam,calendar months,medical duration,AME,self-grounding",
     source: "14 CFR 61.23(d), 61.53",
   },
   "alc": {
     question: "At 05:00 it’s been eight hours since the last drink. What has the clock actually established?",
     why: "Only the elapsed time. Nothing on that clock tells you the pilot’s alcohol concentration, alertness or ability to fly. A hangover can still slow reactions.",
-    change: "Move the clock to 12 hours. A separate test shows an alcohol concentration of exactly 0.04. Can this pilot serve as a crewmember?",
+    change: "Twelve hours after the last drink, a test shows an alcohol concentration of exactly 0.04. Can this pilot serve as a crewmember?",
     answer: "No. The rule includes 0.04 itself. More time on the clock cannot override that result or any other disqualifying condition.",
     find: "bottle to throttle,alcohol concentration,hangover,8 hours,0.04,91.17,alcohol and flying,alcohol waiting period,duration after drinking,fly after drinking,hours after drinking",
     source: "14 CFR 91.17(a) · AIM 8-1-1",
   },
   "stress": {
     initial: {phase:"busy"},
-    question: "You have the new frequency dialed in. What did you stop noticing while you got it right?",
-    why: "Compare Cruise with Overload. Attention narrows to the radio. The bank changes and traffic is still outside. A correct number on the display can hide a much bigger error.",
-    change: "A passenger asks a question just as you notice the bank. What can wait?",
+    question: "You’re tuning the radio while answering a passenger. Your attention stays inside. What could you miss about the airplane and nearby traffic?",
+    why: "In this example you drift into a right bank and miss traffic on your right. Attention has narrowed to the radio. A correct number on the display can hide a much bigger error.",
+    change: "You notice a right bank developing while a passenger asks about your arrival time. What can wait?",
     answer: "Defer the conversation. Regain control, check the flight path and look for traffic. If you need more time for a radio task, say so as workload permits.",
     find: "task saturation,overloaded,missed calls,work stress,tunnel vision,stress and performance,fixation",
     source: "PHAK 2, 17 · AIM 8-1-1",
@@ -250,7 +250,7 @@ export const reasoning = {
     initial: {where:"cheek"},
     question: "On descent your ears clear, but your upper teeth start to ache. How could cabin pressure be involved?",
     why: "The cheek sinus sits above the upper teeth. If swelling blocks its opening, increasing cabin pressure can cause pain there or in the teeth, even when the middle ears equalize.",
-    change: "Move the pain to just above an eyebrow. Does that rule out a sinus block?",
+    change: "On descent the pain is just above an eyebrow. Does that rule out a sinus block?",
     answer: "No. A blocked forehead sinus can hurt there. Avoid flying with congestion and see a physician if a block doesn’t clear shortly after landing.",
     find: "sinus block,frontal sinus,maxillary sinus,brow pain,upper toothache,teeth hurt on descent,sinus pressure",
     source: "AIM 8-1-2 · PHAK 17",
@@ -265,7 +265,7 @@ export const reasoning = {
     source: "PHAK 17 · AIM 8-1-5",
   },
   "eyes/2": {
-    question: "Both marks are still on the screen. Why can the X disappear when you cover one eye?",
+    question: "On the ground, cover your left eye and look at a mark with your right. A second mark to its right disappears at one viewing distance. Why?",
     why: "At one angle its image falls where the optic nerve leaves the retina. That small area has no rods or cones. Move slightly and the image shifts onto light-sensitive cells again.",
     change: "Both eyes are open in the airplane, but a post blocks one eye’s view of a traffic target. Why move your head?",
     answer: "The other eye may have the target in its blind spot. Move your head to see around the post and scan in short steps so the target falls on a different part of the retina.",
@@ -273,8 +273,8 @@ export const reasoning = {
     source: "PHAK 17, Fig 17-15 · AIM 8-1-6",
   },
   "eyes/3": {
-    question: "Which target could grow much larger without sliding across the windshield?",
-    why: "On a steady flight path, closing traffic on a constant bearing can stay in one small patch of sky. Compare each airplane’s bearing with its starting mark as you advance time.",
+    question: "In steady flight one airplane moves sideways against the horizon. Another stays 20° right of the nose and grows larger. Which demands immediate action?",
+    why: "The growing airplane fixed 20° right of the nose is closing on a constant bearing. Act immediately to avoid a collision. Compare each airplane’s bearing with its starting mark as you advance time.",
     change: "The other airplane moves sideways in the view. Is that enough to stop watching it?",
     answer: "No. It could still pass close, and either aircraft could turn. Keep scanning, monitor both targets and take timely action to avoid a conflict.",
     find: "constant bearing,decreasing range,closing traffic,airplane getting bigger,blossom effect,collision course,relative motion",
@@ -283,23 +283,23 @@ export const reasoning = {
   "med/2": {
     initial: {seats:8,pax:1},
     question: "An airplane is authorized for eight occupants. Could you bring it within the BasicMed aircraft limits by taking just one passenger?",
-    why: "Two numbers serve different purposes. The authorization describes what the airplane can carry. The passenger count describes this trip. The airplane itself must qualify before the load matters.",
-    change: "Now use an airplane authorized for seven. Its maximum takeoff weight is 12,600 lb and today you’re at 10,800 lb. What changes?",
+    why: "No. For a private airplane trip under BasicMed, the airplane must be authorized for at most seven occupants. The separate limit of six passengers applies to the people you actually take.",
+    change: "An airplane is authorized for seven occupants. Its maximum takeoff weight is 12,600 lb and today it weighs 10,800 lb. Does it qualify for a private BasicMed flight?",
     answer: "The occupant limit works, but the authorized maximum weight is too high. Loading below 12,500 lb doesn’t change the aircraft’s maximum.",
     find: "BasicMed aircraft, BasicMed seats, maximum takeoff weight, BasicMed passenger limit, seven occupants, 7 occupants, CMEC",
     source: "14 CFR 61.113(i) · Part 68",
   },
   "dcs": {
-    question: "A passenger surfaced 15 hours ago after a single dive with no required stops. Why can a small climb change the AIM minimum?",
+    question: "A passenger surfaced 15 hours ago after one scuba dive with no required stops. How does the AIM minimum change if you fly at 8,500 ft MSL instead of 8,000 ft?",
     why: "The AIM recommends at least 12 hours up to 8,000 ft MSL in this case, and at least 24 hours above it. The FAA’s medical brochure advises at least 24 hours after any dive.",
-    change: "Your passenger remembers a required decompression stop. Does the lower route solve the timing problem?",
+    change: "A passenger surfaced 15 hours ago after a dive that required a decompression stop. Would a route at 8,000 ft MSL instead of 8,500 ft meet the AIM minimum?",
     answer: "No. After that kind of dive, the recommended minimum is 24 hours for either route. Delay and check any longer dive-specific limits.",
     find: "flying after scuba diving, decompression stop, bends, dissolved nitrogen, cabin altitude, 8000 feet",
     source: "AIM 8-1-2 · PHAK 17 · FAA altitude DCS",
   },
   "alc/2": {
-    question: "Why might the time on a cold medicine box be a poor guide for a flight?",
-    why: "The interval tells a patient when another dose may be taken. An ingredient can still affect alertness long after that point. The cold can also keep the ears from equalizing on descent.",
+    question: "A cold medicine containing diphenhydramine says “every 4 to 6 hours.” Why can’t you use that interval to schedule your next flight?",
+    why: "The interval tells a patient when another dose may be taken. The FAA lists at least 60 hours after the last dose for this ingredient, twice the 30 hours you’d get by multiplying the longest dose interval by five. The cold can also keep the ears from equalizing on descent.",
     change: "You waited out the drug-specific restriction but still have badly blocked ears. What changed?",
     answer: "The medication clock has run out. Congestion still puts you at risk of a painful block on descent. Postpone the flight until well and reassess.",
     find: "antihistamine, active ingredients, 48 hour ground trial, dose interval, OTC cold medicine, diphenhydramine, chlorpheniramine",
@@ -324,7 +324,7 @@ export const reasoning = {
   },
   "mot/2": {
     initial: {cabin:"leak"},
-    question: "Why suspect a heater leak if the cabin smells normal?",
+    question: "Soon after the cabin heat comes on, a passenger develops a headache. Why suspect an exhaust leak even if the cabin smells normal?",
     why: "You may smell other exhaust products, but carbon monoxide itself has no odor. A cracked exhaust can let CO into heated air. Once in the blood it reduces the oxygen hemoglobin can carry.",
     change: "Only one occupant feels dizzy and the detector is quiet. Does that rule out carbon monoxide?",
     answer: "No. Symptoms can be the first warning. If you suspect exposure, act at once. Maintain control, shut off heat, maximize fresh air, follow the emergency checklist, use oxygen if safe and available, land as soon as possible and get urgent medical help.",
@@ -368,7 +368,7 @@ export const reasoning = {
     initial: {scenario:"high"},
     question: "If someone is breathing quickly, how could they still be short of oxygen?",
     why: "Fast breathing can be a response to low oxygen. Breathing more than the body needs also removes too much carbon dioxide. Both processes can produce tingling and lightheadedness.",
-    change: "Your passenger is wearing an oxygen mask. Can you assume this is just anxiety?",
+    change: "At a cabin pressure altitude of 15,500 ft your passenger feels dizzy, breathes fast and reports tingling. They’re wearing an oxygen mask. Can you assume it’s anxiety?",
     answer: "No. A mask can leak or lose its supply. Maintain control, address possible hypoxia, verify delivery, descend safely and get help. A calm breathing rhythm can help with overbreathing.",
     find: "hyperventilation,rapid breathing,CO2 loss,hyperventilation versus hypoxia,tingling",
     source: "AIM 8-1-3 · PHAK 17 · AC 61-107B",
@@ -399,9 +399,9 @@ export const reasoning = {
     source: "PHAK 17 · AIM 8-1-2",
   },
   "hyp/2": {
-    question: "Where does the flight profile’s oxygen clock start?",
+    question: "Cabin pressure altitude climbs from 10,000 ft to 13,000 ft and later returns to 10,000 ft. When does the 30-minute oxygen clock start and stop?",
     why: "Count time above 12,500 through 14,000 ft of cabin pressure altitude. A climb or descent inside the band counts just as level cruise does.",
-    change: "Suppose the profile has 30 minutes level at 13,000 ft plus 4 minutes climbing and 4 descending in the band. How long must the required crew use oxygen?",
+    change: "Above 12,500 ft cabin pressure altitude, you spend 4 minutes climbing, 30 minutes level at 13,000 ft and 4 minutes descending. How long must the required crew use oxygen?",
     answer: "The total is 38 minutes in the band. The crew must use oxygen for at least the 8 minutes beyond 30. Plan for earlier use when appropriate.",
     find: "oxygen rule,crew oxygen,30 minutes,cabin pressure altitude,passenger oxygen",
     source: "14 CFR 91.211(a) · AIM 8-1-2",

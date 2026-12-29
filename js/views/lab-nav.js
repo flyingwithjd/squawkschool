@@ -1,5 +1,5 @@
-import { tripQueue } from "../core/trips/progress.js?v=0e62e41bda";
-import { ready } from "../core/transfer.js?v=0e62e41bda";
+import { tripQueue } from "../core/trips/progress.js?v=826de2cfe4";
+import { ready } from "../core/transfer.js?v=826de2cfe4";
 
 export function labNav(active) {
   const links = [["local","Local flight",""],["trips","Trips","/trips"],["checks","Skill checks","/checks"]];

@@ -1,8 +1,8 @@
 // One observation at a time, plotted both ways. FAA-H-8083-28B,
 // figures 25-10, 25-12 through 25-16. Values are for practice.
-import {chips} from "./base.js?v=0e62e41bda";
-import {weatherWindow} from "./weather-window.js?v=0e62e41bda";
-import {path,line,dot,box,group,many,label,ink,dim,gold,blue,red,green} from "./plot.js?v=0e62e41bda";
+import {chips} from "./base.js?v=826de2cfe4";
+import {weatherWindow} from "./weather-window.js?v=826de2cfe4";
+import {path,line,dot,box,group,many,label,ink,dim,gold,blue,red,green} from "./plot.js?v=826de2cfe4";
 
 const data={
   "15Z":{temp:68,dew:51,wind:15,cloud:"Broken",ceiling:110,vis:10,slp:"110",trend:12},

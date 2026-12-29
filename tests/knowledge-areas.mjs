@@ -58,10 +58,13 @@ for (const it of cited) {
     if (r.book==="POH") continue;
     if(r.id==="breathing") {
       assert.equal(r.url,"https://www.anzcor.org/home/first-aid/guideline-9-2-8-first-aid-management-of-rapid-breathing-including-panic-attack");
+    } else if (r.id==="saib-1021") {
+      assert.equal(r.url,"https://ad.easa.europa.eu/blob/SIB_201109_Pilot_Response_to_Propeller_Overspeed.pdf/SIB_2011-09_1#page=2");
     } else if (r.book==="Garmin") {
-      assert.equal(r.id,"garmin-nav-iii");
-      assert.match(r.url,/^https:\/\/static\.garmincdn\.com\/pumac\/G1000%3ACessnaNavIII_CockpitReferenceGuide_.*\.pdf#page=(?:68|81)$/);
-    } else assert.match(r.url,/^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather|ntsb)|www\.wpc\.ncep\.noaa|aviationweather|asrs\.arc\.nasa|www1\.grc\.nasa|www\.noaa|drs\.faa)\.gov\//,it.src);
+      assert.match(r.id,/^garmin-nav-iii-(1|3|6|19)$/);
+      assert.equal(Number(r.url.split("#page=")[1]),62+Number(r.id.split("-").at(-1)));
+      assert.match(r.url,/^https:\/\/static\.garmincdn\.com\/pumac\/G1000%3ACessnaNavIII_CockpitReferenceGuide_.*\.pdf#page=(?:63|65|68|81)$/);
+    } else assert.match(r.url,/^https:\/\/(?:www\.(?:faa|ecfr|fda|cdc|weather|ntsb|osha)|www\.wpc\.ncep\.noaa|aviationweather|asrs\.arc\.nasa|www1\.grc\.nasa|www\.noaa|drs\.faa)\.gov\//,it.src);
   }
   assert.equal(new Set(refs.map(r=>r.id)).size,refs.length);
 }
@@ -88,7 +91,7 @@ assert.match(vorRefs[2].url,/ifh_errata\.pdf#page=1$/);
 assert.deepEqual(sourceIDs(QUESTIONS["gl14c-28"].src),["ifh5"]);
 assert.deepEqual(sourceIDs("§§91.205, 91.213"),["cfr91.205","cfr91.213"]);
 assert.deepEqual(sourceIDs("14 CFR 61.23(c)(3) · 61.89(d) · Part 68"),["cfr61.23","cfr61.89","cfr68"]);
-assert.deepEqual(sourceIDs("14 CFR 43.3, 43.7 · Part 43 App. A(c)"),["cfr43.3","cfr43.7","cfr43"]);
+assert.deepEqual(sourceIDs("14 CFR 43.3, 43.7 · Part 43 App. A(c)"),["cfr43.3","cfr43.7","cfr43-appA"]);
 assert.deepEqual(sourceIDs("47 CFR 87.18(b), 87.89(d)(4) · FCC, Aircraft Stations"),["cfr47-87.18","cfr47-87.89"]);
 assert.deepEqual(sourceIDs("AIM 2-3-5 · 4-3-18"),["aim2-3","aim4-3"]);
 assert.deepEqual(sourceIDs("PHAK Ch 11 · Appendix A · POH 5"),["phak11","phak-app-A","poh"]);

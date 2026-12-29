@@ -1,17 +1,17 @@
-import { prepareExplanation, explanationFor, matchesMistake } from "../core/choice-explanation.js?v=0e62e41bda";
-import { parseSrc, pohLocator } from "../core/reading.js?v=0e62e41bda";
-import { allLabel } from "./practice.js?v=0e62e41bda";
-import { studyInfo, openStudyDialog } from "./studyhelp.js?v=0e62e41bda";
+import { prepareExplanation, explanationFor, matchesMistake } from "../core/choice-explanation.js?v=826de2cfe4";
+import { sourceDetails as sources } from "../core/publications.js?v=826de2cfe4";
+import { allLabel } from "./practice.js?v=826de2cfe4";
+import { studyInfo, openStudyDialog } from "./studyhelp.js?v=826de2cfe4";
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, reviewTime, toast, loadPart } from "../core/util.js?v=0e62e41bda";
-import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=0e62e41bda";
-import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=0e62e41bda";
-import { S, save } from "../core/store.js?v=0e62e41bda";
-import { TOPICS, LESSONS, secKey } from "../../data/catalog.js?v=0e62e41bda";
-import reviewPanes from "../../data/review-panes.js?v=0e62e41bda";
+import { h, esc, shuffle, reviewTime, toast, loadPart } from "../core/util.js?v=826de2cfe4";
+import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=826de2cfe4";
+import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=826de2cfe4";
+import { S, save } from "../core/store.js?v=826de2cfe4";
+import { TOPICS, LESSONS, secKey } from "../../data/catalog.js?v=826de2cfe4";
+import reviewPanes from "../../data/review-panes.js?v=826de2cfe4";
 
-import { rich, autoTerms } from "../core/rich.js?v=0e62e41bda";
-import { figViewer, walkButton } from "./figview.js?v=0e62e41bda";
+import { rich, autoTerms } from "../core/rich.js?v=826de2cfe4";
+import { figViewer, walkButton } from "./figview.js?v=826de2cfe4";
 
 // Bind the set once for this session, its report and every continuation.
 // Two open checks must never change one another's question lookup.
@@ -23,15 +23,6 @@ export function quizFor(bank) {
   };
 }
 
-// Leave the quiz open when students check a book or a regulation.
-function sources(tag) {
-  if (!tag) return "";
-  const rows = parseSrc(tag);
-  const link = (row,label) => `<a href="${esc(row.url)}" target="_blank" rel="noopener" title="${esc(row.title)}">${esc(label)} ↗</a>`;
-  if (rows.length === 1 && rows[0].url) return `<p class="src answer-ref">${link(rows[0],tag)}</p>`;
-  if (!rows.some(row=>row.url)) return `<p class="src">${esc(tag)}</p>`;
-  return `<details class="answer-refs"><summary>${esc(tag)}</summary><div class="lesson-refs">${rows.map(r=>r.url?link(r,r.chapter):r.book==="POH"?`<span class="src">${esc(pohLocator(r.secs))}</span>`:"").join("")}</div></details>`;
-}
 const KEYS = "ABCDEFG";
 // Keep indices into the original item so grading, review and history agree.
 export function choiceOrder(it, limit = it.c.length) {

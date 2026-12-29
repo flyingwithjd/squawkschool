@@ -1,7 +1,7 @@
-import { ink, dim, gold, blue, green, red, num, digits, deg, many, line, path, box, dot, group, label, plane, tick, choice, range, trial } from "./plot.js?v=0e62e41bda";
-import { metal, steel, edge, shadow, badge } from "./drafting.js?v=0e62e41bda";
-import { nightWindow,vorFace,modesDisplay,plumbing,screw } from "./instrument-art.js?v=0e62e41bda";
-import { river, road, town, hills, runwayIcon, mapBackground, compassNorth } from "./map-ink.js?v=0e62e41bda";
+import { ink, dim, gold, blue, green, red, num, digits, deg, many, line, path, box, dot, group, label, plane, tick, choice, range, trial } from "./plot.js?v=826de2cfe4";
+import { metal, steel, edge, shadow, badge } from "./drafting.js?v=826de2cfe4";
+import { nightWindow,vorFace,modesDisplay,plumbing,screw } from "./instrument-art.js?v=826de2cfe4";
+import { river, road, town, hills, runwayIcon, mapBackground, compassNorth } from "./map-ink.js?v=826de2cfe4";
 
 // The two maps stay registered. A second GPS can isolate a receiver
 // problem, but interference can affect both. The bridge stays put.
@@ -64,7 +64,7 @@ export const fix = {
       const options=[["3 NM west of the bridge","West means you still have 3 NM to fly."],
         ["Directly over the bridge","That requires covering the exact distance to the bridge."],
         ["3 NM east of the bridge","East means you’ve already passed the bridge."]];
-      return trial(art,desc,"You’ve tracked due east on the bridge route. You measured average groundspeed and time independently of GPS. Where does dead reckoning put you?",
+      return trial(art,desc,`The bridge is ${span} NM east of your last fix. You tracked east for ${minutes} minutes at ${gs} kt groundspeed, measured independently of GPS. Both maps put you ${bridgeOffset(shown)} the bridge. Where does dead reckoning put you?`,
         options[delta+1][0],`At ${gs} kt, ${minutes} min × ${gs/60} NM/min = ${distance} NM. The bridge is ${span} NM east of your last fix, so you’re ${bridgeOffset(delta)} the bridge. `+
         (shown===delta?"The maps agree. Confirm with landmarks.":`The maps differ from that estimate by ${3*Math.abs(shown-delta)} NM. Check landmarks now.`),
         ...options.filter((_,j)=>j!==delta+1));
@@ -76,13 +76,13 @@ export const fix = {
       const options=[["No GPS position agrees","Look for a symbol directly over the crossing."],
         ["One GPS position agrees","Count each receiver whose symbol sits on the crossing."],
         ["Two GPS positions agree","That takes two receivers placing you over the bridge."]];
-      return trial(art,desc,"You identify the bridge directly below. How many GPS receivers show a position that matches your sighting?",
+      return trial(art,desc,`You see the bridge directly below. GPS 1 puts you ${bridgeOffset(offset)} the bridge. ${gps2==null?"It feeds both displays.":`The tablet uses GPS 2, which puts you ${bridgeOffset(gps2)} the bridge.`} How many receivers agree with your sighting?`,
         options[count][0],(gps2==null?"Both displays use GPS 1. ":`GPS 2 puts you ${bridgeOffset(gps2)} the bridge. `)+
         `GPS 1 puts you ${bridgeOffset(offset)} the crossing. The view outside gives you an independent fix.`,
         ...options.filter((_,j)=>j!==count));
     }
     const {art,desc}=position(i%3-1,{gps2:Math.floor(i/3)%2?0:null,visual:false});
-    return trial(art,desc,"You started a stopwatch at your last known fix. If you suspect GPS interference, which pair of clues can you use independently of the receivers?",
+    return trial(art,desc,"The panel and tablet both use GPS for navigation. You started a stopwatch at your last known fix. If you suspect GPS interference, which two clues are independent of GPS?",
       "The bridge in sight and your stopwatch time",
       "Match the river and road to the chart. Compare time from your last known fix with the time you expected. Interference can affect several GPS receivers at once.",
       ["The tablet’s track and your stopwatch time","The tablet gets its track from successive GPS positions."],
@@ -111,7 +111,7 @@ const blocked = {
     const normal=["VSI tracks the change, airspeed normal","A clear pitot inlet supplies only part of the information you need."];
     const low=["VSI near zero, airspeed reads low","A low reading would fit static pressure that’s too high."];
     const high=["VSI near zero, airspeed reads high","A high reading would fit static pressure that’s too low."];
-    const ask="Altitude is changing steadily and the pitot inlet is clear. After the VSI settles, which readings fit this diagram?";
+    const ask=`You’re ${up?"climbing":"descending"} steadily from ${num(alt)} ft. ${desc} The pitot inlet is clear. After the VSI settles, which readings would you expect?`;
     if(!block)return trial(art,desc,ask,normal[0],
       "The static port is open. The VSI follows the pressure change and the airspeed indicator can compare pitot pressure with outside static pressure.",low,high);
     return trial(art,desc,ask,(up?low:high)[0],
@@ -142,7 +142,7 @@ export const modes = {
     const {art,desc}=annunciator(h,d,k);
     if(k===3) {
       const toBug=shift>0?"left":"right",away=shift>0?"right":"left";
-      return trial(art,desc,"You’re tracking the GPS leg in calm air. If you press the HDG key without moving the bug, what should the autopilot command?",
+      return trial(art,desc,`In calm air the autopilot is tracking a GPS leg on heading ${deg(d)}. The heading bug is set to ${deg(h)}. If you press the HDG key without moving the bug, what should it command?`,
         `Turn 30° to the ${toBug}`,`The heading is ${deg(d)} and the blue bug is at ${deg(h)}, 30° to the ${toBug}. HDG selects that heading. Check the new mode and the direction of turn.`,
         [`Turn 30° to the ${away}`,"Read the bug relative to the nose at the top of the arc."],
         ["Hold the present heading","The heading bug keeps its old setting when GPS takes over."]);
@@ -153,7 +153,7 @@ export const modes = {
     const why=["Only HDG appears in the lateral fields. The autopilot commands the selected heading of "+deg(h)+".",
       `HDG still commands ${deg(h)}. White GPS to its left is armed, waiting to capture the course.`,
       `GPS now supplies steering. The nose can still be at ${deg(h)} as the mode changes. Watch for the turn toward ${deg(d)}.`];
-    return trial(art,desc,"The route is loaded. Which lateral modes are active or armed right now?",options[k][0],
+    return trial(art,desc,`The GPS route is loaded. Beside AP, the lateral display shows ${["only green HDG","white GPS to the left of green HDG","only green GPS"][k]}. Which lateral modes are active or armed right now?`,options[k][0],
       "On this display the green label immediately left of AP is active. "+why[k],...options.filter((_,i)=>i!==k));
   }
 };
@@ -210,7 +210,7 @@ export const avoid = {
     const why=overlap>0?
       `From ${utc(Math.max(on,enter))} to ${utc(Math.min(off,exit))} you’d be inside an active TFR. That’s ${overlap} minutes of overlap. Reroute or change the timing.`:
       `You ${i===1?"enter "+(-overlap)+" minutes after the TFR ends":"exit "+(-overlap)+" minutes before the TFR begins"}. Allow for changes in timing.`;
-    return trial(art,desc,"How does the planned crossing fit the published times?",options[i][0],
+    return trial(art,desc,`A TFR covers your altitude from ${utc(on)} to ${utc(off)}. You plan to enter at ${utc(enter)} and exit at ${utc(exit)} the same day. How does the crossing fit the active period?`,options[i][0],
       why+" Recheck the full NOTAM for updates.",...options.filter((_,j)=>j!==i));
   }
 };
@@ -234,7 +234,7 @@ export const radial = {
   check(n) {
     const r=30+30*(n%12),to=!!((n+Math.floor(n/12))%2),obs=to?reciprocal(r):r,hdg=(r+[90,120,330,60,270][n%5])%360;
     return trial(vorFace(r,obs,hdg,false),`Heading ${deg(hdg)}, centered CDI with ${deg(obs)} ${to?"TO":"FROM"}.`,
-      "Which VOR radial are you on?",deg(r),radialReading(r,obs,to)+` The nose points ${deg(hdg)}. Changing heading alone leaves the indication unchanged.`,
+      `You’re heading ${deg(hdg)}. The VOR needle centers with ${deg(obs)} selected and ${to?"TO":"FROM"} showing. Which radial are you on?`,deg(r),radialReading(r,obs,to)+` The nose points ${deg(hdg)}. Changing heading alone leaves the indication unchanged.`,
       [deg(reciprocal(r)),"That radial is on the opposite side of the station."],[deg(hdg),"That’s the airplane’s heading."]);
   }
 };
@@ -262,7 +262,7 @@ export const horizon = {
   check(n) {
     const b=[0,-10,10,-10,0,10][n%6],s=-15+5*(n%7);
     const {art,desc}=nightPanel(b,s);
-    return trial(art,desc,"Other instruments confirm the attitude indication. Which bank angle do you see?",bankName(b),
+    return trial(art,desc,`${desc} Other instruments confirm the attitude indication. What is the airplane’s bank?`,bankName(b),
       readBank(b)+" "+(s===b&&b?"The town lights look level because they follow a slope.":"A row of lights can create a false horizon. Cross-check before making a correction."),
       ...[0,-10,10].filter(t=>t!==b).map(t=>[bankName(t),t?`A ${t>0?"right":"left"} bank would put the ${t>0?"right":"left"} wing below the white line.`:"Compare both gold wingtips with the white horizon."]));
   }
@@ -333,7 +333,7 @@ export const fuel = {
       if(option[0]!==answer&&!wrong.some(([v])=>v===option[0]))wrong.push(option);
       if(wrong.length===2)break;
     }
-    return trial(art,desc,"If this cruise continues, how much usable fuel should be left at the destination? Ignore further maneuvering.",
+    return trial(art,desc,`You covered the last 30 NM in ${t} minutes. With ${d} NM to go, you have ${gal(f)} usable and burn ${r} gal/h. At this groundspeed and fuel flow, how much should be left at the destination? Ignore further maneuvering.`,
       answer,`${d} NM takes ${blocks} × ${t} = ${min} minutes. At ${r} gal/h that uses ${gal(used)}. Subtract it from ${gal(f)} to get ${answer}. Check that against your planned reserve.`,...wrong);
   }
 };

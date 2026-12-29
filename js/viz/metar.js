@@ -1,9 +1,9 @@
 // Original U.S. report examples. The decoder covers the groups shown here.
-import { revealInPlace } from "./reveal-in-place.js?v=0e62e41bda";
-import { frame, chips } from "./base.js?v=0e62e41bda";
-import { h, esc } from "../core/util.js?v=0e62e41bda";
-import {windGroup} from "./wind-math.js?v=0e62e41bda";
-import { weatherStrip } from "./weather-strip.js?v=0e62e41bda";
+import { revealInPlace } from "./reveal-in-place.js?v=826de2cfe4";
+import { frame, chips } from "./base.js?v=826de2cfe4";
+import { h, esc } from "../core/util.js?v=826de2cfe4";
+import {windGroup} from "./wind-math.js?v=826de2cfe4";
+import { weatherStrip } from "./weather-strip.js?v=826de2cfe4";
 const EX = {
   metar: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KDSM 121653Z 14012G20KT 3SM -RA BR BKN012 OVC030 17/16 A2978 RMK AO2" },
   metar2: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KMCI 171953Z 23012KT 190V270 10SM SCT035 BKN080 24/12 A3002 RMK AO2" },
@@ -157,13 +157,13 @@ export const searches={
 // In the third hour the ceiling recovers, but visibility deteriorates.
 const ceilingSeries={
   "metar-12":["1253","10SM","SCT012","18/16","Which layer sets the ceiling even though another is lower?"],
-  "metar-13":["1353","10SM","BKN012","18/16","Which group has changed enough to lower the ceiling?"],
-  "metar-14":["1453","2SM","SCT012","17/16","Which group sets the ceiling now that the lower layer has thinned?"]
+  "metar-13":["1353","10SM","BKN012","18/16","At 1253Z the ceiling was 4,000 ft. Which group sets a lower ceiling at 1353Z?"],
+  "metar-14":["1453","2SM","SCT012","17/16","At 1353Z the ceiling was 1,200 ft. Which group sets the ceiling at 1453Z?"]
 };
 for(const [kind,[time,vis,low,temp,question]] of Object.entries(ceilingSeries)){
   const mist=vis==="2SM"?" BR":"";
   EX[kind]={...EX.metar,text:`METAR KDSM 12${time}Z 14008KT ${vis}${mist} ${low} BKN040 ${temp} A2988 RMK AO2`};
-  firstHint[kind]="Step through the hours. Each band shows sky cover through that height in eighths. What changed at 1,200 ft? Check visibility too.";
+  firstHint[kind]="Compare sky cover at 1,200 ft at 1253Z, 1353Z and 1453Z. Each band shows cover through that height in eighths. Check visibility too.";
   searches[kind]=[
     [low==="BKN012"?low:"BKN040",question,"Read upward to the first broken or overcast layer."],
     [vis,"Which group gives the prevailing visibility?","Find the distance in statute miles."],

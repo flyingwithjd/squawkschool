@@ -1,6 +1,6 @@
-import { curveAt } from "./powercurve.js?v=0e62e41bda";
-import { ink, dim, muted, fine, gold, blue, green, red, bg, rad, num, signed, many, poly, line, path, box, dot, group, label, arrow, grid, tick, choice, range, trial } from "./plot.js?v=0e62e41bda";
-import { metal, steel, edge, shadow, halo, tailView, yoke, aircraft, ridges, hangar, pine, badge } from "./drafting.js?v=0e62e41bda";
+import { curveAt } from "./powercurve.js?v=826de2cfe4";
+import { ink, dim, muted, fine, gold, blue, green, red, bg, rad, num, signed, many, poly, line, path, box, dot, group, label, arrow, grid, tick, choice, range, trial } from "./plot.js?v=826de2cfe4";
+import { metal, steel, edge, shadow, halo, tailView, yoke, aircraft, ridges, hangar, pine, badge } from "./drafting.js?v=826de2cfe4";
 
 const def = n=>n>0?"up":n<0?"down":"neutral";
 const sides = ["left","right"];
@@ -37,7 +37,7 @@ export const aileron = {
     other.splice(Math.floor(n/8)%3,1);
     const why=["Check the full range in both directions. One position can’t prove free movement.",
       "Both move in reverse.","The right one stays neutral.","The left one stays neutral."][fault];
-    return trial(art,desc,"During the control check, which ailerons move in the expected direction for this yoke input?",opts[fault],
+    return trial(art,desc,`${desc} During the control check, which ailerons move in the expected direction?`,opts[fault],
       expectAilerons(input)+" "+why+(fault?" Stop and have maintenance resolve this before flight.":""),
       ...other.map(t=>[t,"Check the trailing edge on each side."]));
   }
@@ -97,7 +97,7 @@ export const angle = {
       const [a,hint]=errors[(first+k)%errors.length];
       if(a!==alpha&&!choices.has(degrees(a)))choices.set(degrees(a),hint);
     }
-    return trial(art,desc,"What is the wing’s angle of attack in still air?",degrees(p-g),
+    return trial(art,desc,`Measured from the horizon, the wing chord is at ${degrees(p)} and the flight path is at ${degrees(g)}. What is the wing’s angle of attack in still air?`,degrees(p-g),
       `Subtract the flight path angle from the chord angle. ${angleMath(p,g)} ${p===g?"The chord is parallel to the relative wind.":p>g?"The chord points above the path.":"The chord points below the path."}`,
       ...choices);
   }
@@ -137,7 +137,7 @@ export const keel = {
     const wind=n%2, h=[1,0,-1][n%3], wing=Math.floor(n/2)%2;
     const roll=(wind?-h:h)*(wing?1:-1), {art,desc}=rolling(wind,h,false);
     const options=[["It tends to rise","Trace the push around the CG."],["No roll from this force","Check the vertical distance from the force to the CG."],["It tends to drop","Check which way the push turns the airplane."]];
-    return trial(art,desc,`What effect does this side force alone have on the ${sides[wing]} wing?`,options[roll+1][0],
+    return trial(art,desc,`${desc} What effect does this force alone have on the ${sides[wing]} wing?`,options[roll+1][0],
       rollWhy(wind,h),...options.filter((_,i)=>i!==roll+1));
   }
 };
@@ -190,7 +190,7 @@ export const power = {
       [change(drag,!power),"Check the gold power curve."],
       [change(!drag,!power),"Check which way airspeed changes."]];
     wrong.splice(Math.floor(n/5)%3,1);
-    return trial(art,desc,`You change from ${start} to ${end} kt. Once you settle into steady level flight, how have drag and power required changed?`,
+    return trial(art,desc,`You change from ${start} to ${end} kt in level flight. Drag is lowest at ${scale} kt and power required is lowest near ${Math.round(scale*pmin)} kt. Each increases away from its minimum. Once stable, how have drag and power required changed?`,
       change(drag,power),`Trace ${delta>0?"right":"left"} from the white dots. Drag is lowest at ${scale} kt and power at about ${Math.round(scale*pmin)} kt. ${drag===power?"Both speeds are on the same side of both low points.":"Between the low points, the change in speed outweighs the change in drag. Power is drag times speed."}`,
       ...wrong);
   }
@@ -251,7 +251,7 @@ export const moment = {
     // the tank can be either larger or smaller than the planned burn.
     wrong.splice(Math.floor(n/8)%3 ? (left>burn?2:0) : 1,1);
     return trial(art,`Departure weight 2,400 lb at ${cg} in includes ${aboard} lb of fuel at ${arm} in. Planned burn ${burn} lb. CG limits 38 to 47 in.`,
-      "Where will the CG be after the planned fuel burn?",opt(end),
+      `You depart at 2,400 lb with the CG at ${cg} in. That includes ${aboard} lb of fuel at an arm of ${arm} in. With limits of 38 to 47 in, where will the CG be after burning ${burn} lb?`,opt(end),
       `Subtract ${burn} × ${arm} from ${num(start)} lb-in. Divide ${num(rem)} lb-in by ${num(2400-burn)} lb to get ${end.toFixed(2)} in. The CG moves ${arm>cg?"forward":"aft"}, away from the tank.`+
       (end<38||end>47?" Revise the load before departure.":""),...wrong);
   }
@@ -307,7 +307,7 @@ export const gradient = {
       line(peak+6,top,259,top,gold,1,"3 3")+label(346,top+4,"+"+num(target)+" ft",gold,"end");
     const format=h=>Math.abs(h-target)<.5?"Level with ridge":num(Math.round(Math.abs(h-target)))+" ft "+(h>target?"above":"below");
     return trial(art,`Ridge ${miles} NM away and ${num(target)} ft higher. Horizontal airspeed ${air} kt with a ${Math.abs(wind)} kt ${type.toLowerCase()}. Planned climb ${plan} ft/min, actual climb ${rate} ft/min.`,
-      "If the present climb continues, how does your projected height compare with the ridge? Round to the nearest foot.",format(gain),
+      `The ridge is ${miles} NM ahead and ${num(target)} ft higher. Horizontal airspeed is ${air} kt with a ${Math.abs(wind)} kt ${type.toLowerCase()}. You planned ${plan} ft/min but are climbing at ${rate} ft/min. If that continues, how high will you be relative to the ridge, to the nearest foot?`,format(gain),
       `Groundspeed is ${air} ${wind>0?"+":"−"} ${Math.abs(wind)} = ${gs} kt. You gain ${rate} × 60 × ${miles} ÷ ${gs}, about ${num(Math.round(gain))} ft. The ridge is ${num(target)} ft higher. Leave a safety margin and an escape route.`,
       [format(climbFeet(rate,air,miles)),`That ignores the ${type.toLowerCase()}.`],
       [format(climbFeet(plan,gs,miles)),"That uses the planned climb rate."]);
@@ -372,7 +372,7 @@ export const glide = {
     const distance=rangeNM(alt,wind), which=distance<=near?0:distance<=far?1:2;
     const decisions=[["Neither field","Check the distance to the nearer field."],["Oak Field only","Compare both distances with the glide estimate."],["Both fields","The farther field also has to be inside the estimate."]];
     return trial(glideFields(alt,wind,near,far),`${num(alt)} ft above both fields. ${windText(wind)}. Oak Field ${near.toFixed(1)} NM away, Elm Field ${far.toFixed(1)} NM away.`,
-      "At 700 ft/min down, which fields lie inside your estimated straight glide distance to ground level?",decisions[which][0],
+      `Oak Field is ${near.toFixed(1)} NM ahead and Elm Field is ${far.toFixed(1)} NM ahead. Both are ${num(alt)} ft below you. ${windText(wind)}. At 70 kt horizontal airspeed and 700 ft/min down, which fields are inside your straight glide range?`,decisions[which][0],
       `${num(alt)} ÷ 700 gives ${alt/700} minutes. At ${70+wind} kt over the ground, you cover ${70+wind} × ${alt/700} ÷ 60, about ${distance.toFixed(1)} NM. Keep height for obstacles, turns and landing. Never stretch a glide.`,
       ...decisions.filter((_,i)=>i!==which));
   }

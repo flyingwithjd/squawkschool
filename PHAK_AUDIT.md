@@ -230,7 +230,7 @@ The incursion definition suggested another aircraft had to be in conflict. Tempo
 
 Class rules were easier to find than practical decisions near special-use airspace, jump activity or an unbroken cloud deck. New comparisons separate warning areas, controlled firing areas and national security areas. Students distinguish VFR over the top from an IFR VFR-on-top authorization and consider student pilot limits.
 
-**Practice** · `gl10m-01` · You plan to cross R-9901 at 1630Z. The schedule reads “1300–1500Z and by NOTAM.” How do you decide if you can cross?
+**Practice** · `gl10m-01` · In this exercise, R-9901 covers 3,000 to 8,000 ft MSL. You plan to cross at 5,500 ft MSL at 1630Z. The schedule reads “1300–1500Z and by NOTAM.” How do you decide if you can cross?
 
 **Next instructor exercise** · Give a time, route, chart and notices. Require a status check, a contact plan and a route around the activity. Change a voluntary avoidance request into a restriction and ask what changes.
 

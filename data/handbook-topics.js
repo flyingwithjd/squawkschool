@@ -1,7 +1,7 @@
 // Related student vocabulary and handbook headings. Links go to a teaching page, never a generic search landing page.
 export default [
   ["gl11/course", "Knowledge tests|Selecting a flight school|How to find a reputable flight program|How to choose a certificated flight instructor (CFI)|Who administers the FAA practical tests?|Role of the certificated flight instructor|Role of the designated pilot examiner|When to take the knowledge test|Knowledge examination|Becoming a pilot|Pilot certifications|Choosing a CFI|written exam|CFI|DPE examiner"],
-  ["gl11/system", "Handbooks|The role of the FAA|primary locations of the FAA|Field offices|Flight Standards Service (AFS)|Primary locations of the FAA Field offices Flight Standards District Office (FSDO)|Aviation Safety Inspector (ASI)|Obtaining assistance from the FAA|Flight publications|Pilot and aeronautical information|Safety Program Airmen Notification System (SPANS)|FAA history|History of the Federal Aviation Administration (FAA)|Airline Deregulation Act of 1978|Transcontinental air mail route|Federal certification of pilots and mechanics|The Federal Aviation Act of 1958|Department of Transportation (DOT)|Professional Air Traffic Controllers Organization (PATCO) strike|AIM|AC|aeronautical information manual|advisory circulars ACs|14 CFR|FAA|AOPA|Introduction to flying|aviation safety inspector"],
+  ["gl11/system", "How to look up a regulation|five mile visibility rule|5 mile visibility rule|friend remembers 5 miles|Handbooks|The role of the FAA|primary locations of the FAA|Field offices|Flight Standards Service (AFS)|Primary locations of the FAA Field offices Flight Standards District Office (FSDO)|Aviation Safety Inspector (ASI)|Obtaining assistance from the FAA|Flight publications|Pilot and aeronautical information|Safety Program Airmen Notification System (SPANS)|FAA history|History of the Federal Aviation Administration (FAA)|Airline Deregulation Act of 1978|Transcontinental air mail route|Federal certification of pilots and mechanics|The Federal Aviation Act of 1958|Department of Transportation (DOT)|Professional Air Traffic Controllers Organization (PATCO) strike|AIM|AC|aeronautical information manual|advisory circulars ACs|14 CFR|FAA|AOPA|Introduction to flying|aviation safety inspector"],
   ["gl4/radar", "ATC Automation|ATC data blocks|why ATC can’t see me|how to set a squawk code|transponder digits|clock position traffic|traffic at twelve o’clock"],
   ["gl1/subs", "Aircraft systems"],
   ["gl1/parts", "Powerplant"],
@@ -27,7 +27,7 @@ export default [
   ["gl1/poh", "Flight manuals and other documents|Airplane flight manuals (AFM)|preliminary pages|emergency procedures (section 3)|normal procedures (section 4)|weight and balance equipment list section 6|systems description (section 7)|Handling service and maintenance Section 8|supplements section 9|safety tips section 10|supplement conflict"],
   ["gl11/maint", "Other inspection programs|Examples of preventive maintenance|Aircraft owner operator responsibilities|airworthiness records|progressive inspection|STC|supplemental type certificates"],
   ["gl11/ad", "Recurring AD|AD compliance|airworthiness directive due"],
-  ["gl11/inop", "Minimum equipment lists (MEL) and operations with inoperative equipment|minimum equipment lists (MEL)|inop equipment"],
+  ["gl11/inop", "14 CFR 91.213|FAR 91.213|91213|Minimum equipment lists (MEL) and operations with inoperative equipment|minimum equipment lists (MEL)|inop equipment"],
   ["gl16/why", "History of ADM|decision making process|aeronautical decision making history"],
   ["gl16/risk", "Assessing risk|mitigating risk|risk controls|critical|marginal|negligible|remote|improbable|occasional|probable|catastrophic"],
   ["gl16/pave", "PAVE checklist identify hazards and personal minimums|personal minimums|P = Pilot in Command (PIC)|A = Aircraft|V = EnVironment|E = External Pressures|what is the V in PAVE|PAVE meaning"],
@@ -134,6 +134,8 @@ export default [
   ["gl4/incursion", "Runway incursion avoidance|airport operations"],
   ["gl4/see", "Clearing procedures|training operations|clearing high wing airplane|clearing low wing airplane"],
   ["rc1/tech", "Radio communications|using proper radio procedures|radio phraseology|FCC"],
+  ["gl10/wx", "14 CFR 91.155|FAR 91.155|91.155|91155|91155 cloud clearance|VFR flight visibility|visibility and cloud clearance|3 152|5 SM visibility"],
+  ["rg1/lim", "14 CFR 61.89|FAR 61.89|6189|student pilot visibility|night solo visibility|student pilot solo restrictions"],
   ["gl10/sua", "controlled firing areas CFAs|special use area status|military operation areas MOAs"],
   ["gl10/classes", "operating in the various types of airspace|Class B entry clearance"],
   ["gl10/overview", "Air Traffic Control and the National Airspace System|coordinating the use of airspace"],

@@ -1,9 +1,9 @@
 // Emergency flows: pick a scenario, choose the first action, then step through the rest. Content mirrors the lesson text (AFH 11/18, C172S POH 3).
-import { revealInPlace } from "./reveal-in-place.js?v=0e62e41bda";
-import { htmlScene } from "./kit.js?v=0e62e41bda";
-import { chips } from "./base.js?v=0e62e41bda";
-import { h, s, shuffle } from "../core/util.js?v=0e62e41bda";
-import { clue } from "./emergency-clues.js?v=0e62e41bda";
+import { revealInPlace } from "./reveal-in-place.js?v=826de2cfe4";
+import { htmlScene } from "./kit.js?v=826de2cfe4";
+import { chips } from "./base.js?v=826de2cfe4";
+import { h, s, shuffle } from "../core/util.js?v=826de2cfe4";
+import { clue } from "./emergency-clues.js?v=826de2cfe4";
 // scenario: [chip label, cue, first-step options (first is right), why, [steps...], source]
 const SETS = {
   fire: [
@@ -31,7 +31,7 @@ const SETS = {
       ["Reduce power immediately and select a suitable field.", "Use only the minimum power needed to reach that site.", "Be ready for the engine to stop. Get assistance as time permits."], "172S POH §3"],
   ],
   imc: [
-    ["Inadvertent IMC", "Cloud hides the horizon. Your instruments are working, but you feel level.", ["Level the wings by reference to the instruments", "Make a sharp turn back toward the last clear area", "Start down to look for landmarks under the cloud"], "A gradual bank can feel level. Follow reliable instruments and cross-check pitch and airspeed so a turn doesn’t tighten into a spiral.",
+    ["Inadvertent IMC", "Cloud hides the horizon. You feel level, but the attitude indicator shows a shallow right bank. Your instruments are working normally.", ["Level the wings by reference to the instruments", "Make a sharp turn back toward the last clear area", "Start down to look for landmarks under the cloud"], "A gradual bank can feel level. Follow reliable instruments and cross-check pitch and airspeed so a turn doesn’t tighten into a spiral.",
       ["Restore wings-level flight, check pitch and airspeed, and trim.", "Make small corrections. Don’t follow the sensation of turning.", "Declare the emergency to ATC. Describe your instrument experience and equipment and ask for help returning to visual conditions.", "For a necessary turn with limited instrument experience, use the shallowest practical bank, up to 10° in the handbook example.", "Avoid combining turns with altitude changes. Confirm safe terrain clearance before descending."], "AFH 18 · AIM 6-2"],
   ],
   night: [

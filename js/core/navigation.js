@@ -1,5 +1,5 @@
-import { directoryURL, navigate, replacePath, routePath } from "./route.js?v=0e62e41bda";
-import { S, save } from "./store.js?v=0e62e41bda";
+import { directoryURL, navigate, replacePath, routePath } from "./route.js?v=826de2cfe4";
+import { S, save } from "./store.js?v=826de2cfe4";
 // One small bookmark per history entry. Never keep a lesson, canvas or renderer
 // mounted while the learner follows a link. The browser owns Back and Forward.
 let current, pending, leaving, stopRestore, replaced = false, stepTarget, resume;

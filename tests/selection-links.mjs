@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import {diagramTest,navigateSchool} from "./viz-driver.mjs";
 import {reasoning as speeds} from "../data/text/vs1.js";
 import {reasoning as failures} from "../data/text/gl13.js";
+import {reasoning as airplane} from "../data/text/gl1.js";
+import {ACTIVITIES} from "../data/activities.js";
 const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press,width,fit})=>{
   await p.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async link=>{window.copied=link}}}));
@@ -46,7 +48,9 @@ await diagramTest(async({p,press,width,fit})=>{
   await press(p.locator(".teach-links a").first());
   await p.locator(".study-flow .vs-rough").waitFor();
   assert.equal(await p.locator(".why-reading p").first().innerText(),speeds.dial.topics.yel.why);
-  assert.equal(await p.locator(".why-reading a").first().getAttribute("href"),"/teach/vs1/dial/1/yel");
+  // The instrument reference and the discussion link have separate destinations.
+  assert.ok(await p.locator('.why-reading a[href^="https://www.faa.gov/"][href*="chapter-8-flight-instruments"]').count());
+  assert.equal(await p.locator(".why-reading .teach-link").getAttribute("href"),"/teach/vs1/dial/1/yel");
   await press(p.locator(".vs-chip").nth(0));
   assert.match(await p.locator(".vs-val").textContent(),/^40/);
   await p.goBack();
@@ -65,5 +69,23 @@ await diagramTest(async({p,press,width,fit})=>{
   assert.equal(await p.locator(".vs-chip.on").count(),1);
   assert.match(await p.locator(".vs-val").textContent(),/^40/);
   assert.equal((await p.locator(".teaching h1").innerText()).trim(),speeds.dial.question);
-  console.log(width,"all airspeed and pitot selections passed");
+  // The student may arrive from search with a particular question already
+  // selected. Its prompt must point at the controls in the current pane.
+  for(const [key,topics] of [["vs1/dial",speeds.dial.topics],["gl1/subs",airplane.subs.topics],["gl13/block",failures.block.topics]]) {
+    for(const [selection,example] of Object.entries(topics)) {
+      await p.goto(base+"/lesson/"+key+"/view/1/"+selection);
+      const cue=p.locator(".study-task .task-tip");
+      assert.ok(example.task,selection+" needs an instruction for the selected example");
+      assert.equal(await cue.innerText(),example.task);
+      assert.equal(await p.locator(".opening-case p:visible").innerText(),example.question);
+      if(key==="gl13/block"){
+        const buttons=p.locator(".switch-lesson-view button");
+        await press(buttons.nth(1));
+        assert.equal(await cue.innerText(),ACTIVITIES[key][1]);
+        await press(buttons.first());
+        assert.equal(await cue.innerText(),example.task);
+      }
+    }
+  }
+  console.log(width,"all airspeed, brake and pitot selections passed");
 });

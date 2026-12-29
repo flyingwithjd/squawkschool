@@ -1,13 +1,28 @@
 // One situation, several sets of evidence. Reveal the reasoning only on request.
 // No score or scheduling side effects. The student chooses what to save.
-import { h } from "../core/util.js?v=0e62e41bda";
-import { S, save } from "../core/store.js?v=0e62e41bda";
-import { CASES } from "../../data/worked.js?v=0e62e41bda";
-import { playReply } from "./play-reply.js?v=0e62e41bda";
-import { picture } from "./worked-art.js?v=0e62e41bda";
-import { revealInPlace } from "./reveal-in-place.js?v=0e62e41bda";
+import { h } from "../core/util.js?v=826de2cfe4";
+import { S, save } from "../core/store.js?v=826de2cfe4";
+import { CASES } from "../../data/worked.js?v=826de2cfe4";
+import { playReply } from "./play-reply.js?v=826de2cfe4";
+import { picture } from "./worked-art.js?v=826de2cfe4";
+import { revealInPlace } from "./reveal-in-place.js?v=826de2cfe4";
 
-export function mount(host, { example, initial = null, resume, onProgress, teaching }) {
+// Keep lookup exercises solvable before the explanation and offline.
+// The linked publication stays available even when reasoning is hidden.
+function lookupTable(data, ref, open, embedded) {
+  const {title, headings, rows, answer} = data;
+  const cells = (values, head=false) => h("tr", {}, values.map((value,i) =>
+    h(head || !i ? "th" : "td", {
+      ...(head || !i ? { scope:head ? "col" : "row" } : {}),
+      ...(open && i === answer ? { class:"is-relevant" } : {})
+    }, value)
+  ));
+  return h("table", {class:"worked-lookup"},
+    h("caption", {}, h("span",{},title), embedded ? h("span",{},ref[0]) : h("a",{href:ref[1],target:"_blank",rel:"noopener"},ref[0]+" ↗")),
+    h("thead", {}, cells(headings,true)), h("tbody", {}, rows.map(values=>cells(values))));
+}
+
+export function mount(host, { example, initial = null, resume, onProgress, teaching, embedded }) {
   const item = CASES[example];
   const unit = example.split("/")[0];
   const panel = h("section", { class:"worked-example", "aria-label": item.name });
@@ -15,19 +30,20 @@ export function mount(host, { example, initial = null, resume, onProgress, teach
   const prompt = h("p", { class:"worked-ask" });
   const caption = h("p", { class:"worked-cue" });
   const figure = h("div", { class:"worked-art" });
+  const lookup = h("div", { class:"worked-table" });
   const why = h("div", { class:"worked-reason" });
   const record = h("button", {type:"button", class:"worked-save"});
   const result = h("p", {});
   const toggle = h("button", {type:"button", class:"btn worked-toggle"});
   const source = h("a", {class:"worked-ref", href:item.source[1], target:"_blank", rel:"noopener"}, item.source[0] + " ↗");
-  const footer = h("div", { class:"worked-actions" }, teaching ? null : record, source);
+  const footer = h("div", { class:"worked-actions" }, teaching ? null : record, embedded ? null : source);
   why.append(result, footer);
   const info = h("div", { "aria-live":"polite", "aria-atomic":"true" }, caption, prompt);
   const audio=item.states.some(v=>v.clip)?playReply(()=>item.states[current].clip):null;
   const listen=audio?.button;
   const stop=()=>audio?.stop();
   const side = h("div", { class:"worked-body" }, listen, info, toggle, why);
-  const illustration = h("div", { class:"worked-illustration" }, tabs, figure);
+  const illustration = h("div", { class:"worked-illustration" }, tabs, figure, lookup);
   panel.append(h("div", { class:"worked-top" },
     h("span", { class:"label" }, "Try a change"), h("h3", {}, item.name)), illustration, side);
   host.append(panel);
@@ -45,6 +61,8 @@ export function mount(host, { example, initial = null, resume, onProgress, teach
     const open = shown.has(current);
     const state=item.states[current];
     if(changed||state.afterAlt) figure.innerHTML = picture(item.art, current, state, open);
+    if (state.table) lookup.replaceChildren(lookupTable(state.table, state.source || item.source, open, embedded));
+    else if (lookup.firstChild) lookup.replaceChildren();
     why.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
     // The teaching page also has an overall discussion prompt below this case.

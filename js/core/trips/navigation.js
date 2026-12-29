@@ -1,4 +1,4 @@
-import { feet, zulu, sheet, yes, no, calc, chart, legs, at, step, trip } from "./brief.js?v=0e62e41bda";
+import { feet, zulu, sheet, yes, no, calc, chart, legs, at, step, trip } from "./brief.js?v=826de2cfe4";
 
 // The clock, the spot on the ground and ATC's radar have separate origins.
 // Neither of the two moving maps supplies the speed used for dead reckoning.
@@ -46,12 +46,12 @@ export function bridge(seed,paths={}) {
         no("Compare the distance readouts after a tablet restart","A restart can restore the same suspect feed. Identify its source first.")
       ],[eyes,gps,air],unknown,"gl14/lost",16,"fix"),
     step("alert","decide","Put it on the frequency",
-      "You can see the distinctive crossing below. You suspect a GPS problem. You are talking to Approach.",
+      `The landmarks below match the bridge at ${gate}, but your GPS displays put you ${off} NM ${direction} of it. You’re talking to Approach.`,
       "Which call best explains the situation to Approach?",[
         yes(`Approach, Skyhawk 731SQ, two thousand five hundred, appear over ${gate} bridge, GPS unreliable. Request position check.`,"Give your best visual fix, altitude and the help you need. Report the GPS problem and any effect on navigation or surveillance. Ask whether the check uses independent radar."),
         no(`Approach, Skyhawk 731SQ, two thousand five hundred, ${off} miles ${direction} of ${gate} by both GPS displays. Request direct ${dest}.`,"The GPS position conflicts with your landmarks. Report the discrepancy and request a position check before accepting a new route."),
         no(`Approach, Skyhawk 731SQ, two thousand five hundred, GPS jamming confirmed. Request direct to the last GPS fix.`,"A bad position has several possible causes. Don’t chase a suspect map symbol.")
-      ],[air,gps],unknown,"gl14/lost","1-1-13","fix"),
+      ],[air,eyes,gps],unknown,"gl14/lost","1-1-13","fix"),
     step("speed","compute","Rebuild the nav log",
       "Approach independently identifies you over "+gate+" by ground radar. The printed chart and outside landmarks agree.",
       "What groundspeed did you actually make on that first leg?",calc(gs,"kt",
@@ -122,16 +122,16 @@ export function airspace(seed,paths={}) {
   ],"Use the estimate to tell your passenger when you expect to be over the field. Pattern and taxi time are extra.");
   return trip(r,[
     step("edge","compute","Recompute after the delay",
-      `You expect to depart ${late} minutes late. A temporary flight restriction lies on the direct route. The restriction’s center is five miles beyond its near edge.`,
+      `You expect to depart ${late} minutes late. A temporary flight restriction lies on the direct route. The center is 5 NM beyond the near edge.`,
       "How many minutes from takeoff to the near edge on the original track?",calc(t,"min",
-        `Add the two legs to the edge. (${r.first} + ${rim}) NM ÷ 2 NM per minute = ${t} minutes. The five-mile radius is already accounted for.`),
+        `Add the two legs to the edge. (${r.first} + ${rim}) NM ÷ 2 NM per minute = ${t} minutes. The distance to the near edge already accounts for the 5 NM radius.`),
       [nav,status],briefing,"gl14/plan",16,"avoid"),
     step("time","notice","The clock keeps running",
-      "You planned to reach the edge of the restricted area before the effective time. Check again with your revised takeoff time.",
+      "You planned to reach the near edge of the temporary flight restriction before it took effect. Check again with your revised takeoff time.",
       "Under the current notice, what happens on the direct flight?",[
         yes(`The edge comes at ${zulu(actual+t)}, during the restriction`,`Add ${t} minutes to ${zulu(actual)}. Plan the turn well outside the boundary and recheck the notice before launch.`),
         no(`The edge still comes at ${zulu(plan+t)}, before activation`,"That used your original departure time. A ground delay follows you down the route."),
-        no(`The edge comes at ${zulu(check)}, at the visual checkpoint`,"The checkpoint is where you can turn. The restricted area lies farther ahead.")
+        no(`The edge comes at ${zulu(check)}, at the visual checkpoint`,"The checkpoint is where you can turn. The TFR starts farther along the route.")
       ],[status,nav],briefing,"gl10/other","91.137","avoid"),
     step("plan","decide","Give yourself room",
       "You’re still on the ground. You can change the route or postpone. Your passenger asks what would keep a departure possible today.",
@@ -139,7 +139,7 @@ export function airspace(seed,paths={}) {
         yes(`Brief the ${gate} turn to ${alt} and recheck notices before takeoff`,"A known landmark, a turn clear of both boundaries and a verified destination give you a usable route. You launch with that bypass as your plan."),
         no("Keep the direct track and request traffic advisories at "+gate,"Advisories do not authorize entry into this hazard area."),
         no("Request a Bravo clearance for the direct track at 2,500 ft","That addresses one layer of airspace. The TFR is a separate restriction.")
-      ],[bravo,status],briefing,"gl10/other","91.137","avoid"),
+      ],[bravo,status,nav],briefing,"gl10/other","91.137","avoid"),
     step("standby","verify","Radar contact",
       `You leave at ${zulu(actual)} and get flight following. At ${gate} you ask about the direct route while you have plenty of space.`,
       "What does Approach’s response authorize at this point?",[

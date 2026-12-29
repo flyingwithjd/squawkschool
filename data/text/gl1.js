@@ -3,7 +3,7 @@ export default {
   sections: [
     { id: "parts", label: "Five major components · PHAK 3", title: "The five major components",
       body: `<h3>The body and the wings</h3>
-<p>Start at your seat. Find the body around you, the wings above you, the tail behind you, the landing gear below you and the engine and propeller ahead. Those are the five groups you’ll trace on the airplane.</p>
+<p>Picture yourself in the pilot’s seat of a Skyhawk. The fuselage surrounds you, the wings are above you, the tail is behind you and the landing gear is below. Ahead is the fifth group, the powerplant, which includes the engine and propeller.</p>
 <p>The <strong>[[fuselage]]</strong> carries the people and baggage. It also joins the wings to the tail. Look at the diagonal brace under each wing. That [[lift strut]] transfers some of the wing’s load to the fuselage.</p>
 <p>The <strong>[[wings|Wing]]</strong> make most of the lift. The back edge of each wing is the [[trailing edge]]. Look for two kinds of movable panels there.</p>
 <ul><li>Near the tips, the <strong>[[ailerons]]</strong> move in opposite directions. Turn the [[yoke]] (also called the control wheel) right and the right aileron goes up while the left goes down. In flight, that starts a [[roll]] to the right.</li>
@@ -30,7 +30,7 @@ export default {
       <p>In a true <strong>[[monocoque|Monocoque]]</strong> fuselage the shell carries nearly all the main loads. Rings called [[formers|Former]] maintain the shape. Stronger frames or <strong>[[bulkheads|bulkheads]]</strong> can distribute concentrated loads.</p>
       <p>A <strong>[[semimonocoque|Semimonocoque]]</strong> fuselage adds lengthwise members, including light <strong>[[stringers|stringers]]</strong> and heavier longerons. These stiffen the skin between frames and share loads with it. A dent or a loose fastener can still weaken the structure. Have new damage evaluated before flight. <span class="src">PHAK 3</span></p>
       <h4>Inside and underneath the wing</h4>
-<p>In <strong>Structure</strong>, choose <strong>Semimonocoque</strong> and then <strong>Wing spars</strong>. Trace a <strong>[[spar|spars]]</strong> from the wing root toward the tip. Like a beam, it resists the bending that lift produces. <strong>[[Ribs|Rib]]</strong> run from front to back and define the [[airfoil|Airfoil]] shape. Lighter <strong>[[stringers|Stringers]]</strong> support the skin between ribs. The spaces inside can house fuel tanks. <span class="src">PHAK 3</span></p>
+<p>Imagine looking down on a wing with its top skin removed. A <strong>[[spar|spars]]</strong> runs from the wing root, where it meets the fuselage, toward the tip. Like a beam, it resists the bending that lift produces. <strong>[[Ribs|Rib]]</strong> run from front to back and define the [[airfoil|Airfoil]] shape. Lighter <strong>[[stringers|Stringers]]</strong> support the skin between ribs. The spaces inside can house fuel tanks. <span class="src">PHAK 3</span></p>
       <p>On the Skyhawk, a <strong>[[lift strut]]</strong> runs diagonally from the lower [[fuselage]] to the underside of each wing. These external braces help carry the loads between the wing and the fuselage. This arrangement is called a <strong>[[semi-cantilever|Semi-cantilever]]</strong> wing. A full <strong>[[cantilever|Cantilever]]</strong> wing carries its loads internally with no external bracing. Wings attach high, midway up or low on the fuselage. An airplane with one set of wings is a monoplane. A biplane has two sets. <span class="src">PHAK 3</span></p>
       <h4>Damage you might miss</h4>
 <p><strong>[[Composite]] construction.</strong> Fiberglass or carbon fibers in resin can form a strong, light skin over a honeycomb core. The skin resists corrosion, but metal fittings still need inspection. Some designs use metal mesh in the skin to carry lightning current. Heat can weaken some resins, one reason you see light paint on composite airplanes. <span class="src">PHAK 3-9–3-12</span></p>
@@ -40,11 +40,11 @@ export default {
       kdr: { k: "In a semimonocoque fuselage, the skin shares loads with the frames and stringers.", d: "Sketch a wing from above. Draw one spar and one rib, then explain what each does.", r: "A wrinkle in the skin can signal structural damage. Report it and have it checked before flight.", codes: "PA.II.A.K3c" } },
     { id: "c172", label: "The trainer · C172S POH 1, 2, 7", title: "Meet the Cessna 172S",
       first: { more: "How to recognize the Skyhawk", text: `Two details help you spot a Skyhawk from across the ramp. Look at where the wings meet the cabin and how the wheels are arranged.` },
-      body: `<p>The wings sit above the cabin. Two main wheels and a nosewheel make up the fixed <strong>tricycle gear</strong>. The table describes the conventional-panel 172S example. Check numbers against the handbook and placards for your specific airplane. Equipment, capacities and limits can vary.</p>
+      body: `<p>The wings sit above the cabin. Two main wheels and a nosewheel make up the fixed <strong>tricycle gear</strong>. The conventional-panel 172S in this example has four seats, one 180 hp engine and a two-blade, fixed-pitch propeller. Check numbers against the handbook and placards for your specific airplane. Equipment, capacities and limits can vary.</p>
       <div class="tablewrap"><table><tr><th>Feature</th><th>Cessna 172S</th></tr>
       <tr><td>Layout</td><td>All-metal, four seats, high wing, single engine</td></tr>
       <tr><td>Wing</td><td>Braced by [[lift struts|Lift strut]], 174 sq ft, maximum wing loading 14.7 lb/sq ft</td></tr>
-      <tr><td>Engine</td><td>Lycoming IO-360-L2A: four cylinders, horizontally opposed, air-cooled, [[fuel-injected|Fuel injection]], 180 [[hp|horsepower]] at 2,700 RPM</td></tr>
+      <tr><td>Engine</td><td>Lycoming IO-360-L2A, four cylinders, horizontally opposed, air-cooled, [[fuel-injected|Fuel injection]], 180 [[hp|horsepower]] at 2,700 RPM</td></tr>
       <tr><td>Propeller</td><td>Two blades, [[fixed pitch|Fixed pitch]], 76 in diameter</td></tr>
       <tr><td>Oil</td><td>[[Wet sump|Wet sump]], 8 quarts capacity. The example handbook sets a minimum of 5 quarts and calls for 8 on extended flights</td></tr>
       <tr><td>Fuel</td><td>Two vented integral wing tanks, 56.0 gal total, 53.0 gal usable</td></tr>
@@ -56,15 +56,15 @@ export default {
       <tr><td>Size</td><td>Span 36 ft 1 in; length 27 ft 2 in; wheelbase 65 in</td></tr></table></div>
       <p class="src">C172S POH Sec 1, 2, 7 (Information Manual)</p>
       <h3>Why can’t I plan on all 56 gallons?</h3>
-<p>Fuel can remain in a tank where it cannot reliably reach the engine in all intended flight conditions. With full tanks, start the fuel plan at 53 usable gallons. Allow for starting, taxiing, the flight and reserves. Never count those last three gallons as your reserve.</p>
+<p>Fuel can remain in a tank where it cannot reliably reach the engine in all intended flight conditions. Full tanks hold 56 gallons, but 3 gallons are unusable. Start with 56 − 3 = 53 usable gallons. Allow for starting, taxiing, the flight and reserves. Never count those last three gallons as your reserve.</p>
 <h3>Which panel is in your airplane?</h3>
       <div class="note">Many 172S airplanes have the Garmin [[G1000]] glass flight deck instead of the conventional "six-pack" instruments. The [[airframe|Airframe]] may look familiar even when the panel and electrical system differ. Check the handbook and supplements for the airplane you fly.</div>
       <p>Later in this lesson you'll look inside the engine at what happens in each cylinder.</p>`,
       viz: { type: "plane3d", opts: { mode: "tour" } },
-      kdr: { k: "Full tanks on this 172S hold 56 gallons. Base your fuel plan on the 53 usable gallons.", d: "You started with full tanks and burned 10 gallons. How much usable fuel remains before setting aside reserves?", r: "Only 43 usable gallons remain. Counting the three unusable gallons as reserve leaves you short.", codes: "PA.I.G.K1c, PA.I.G.K1e" } },
+      kdr: { k: "Full tanks on this 172S hold 56 gallons. Base your fuel plan on the 53 usable gallons.", d: "The tanks hold 56 gallons, including 3 unusable. You start full and burn 10 gallons. How much usable fuel remains before setting aside reserves?", r: "Only 43 usable gallons remain. Counting the three unusable gallons as reserve leaves you short.", codes: "PA.I.G.K1c, PA.I.G.K1e" } },
     { id: "engine", label: "Inside the engine · PHAK 7", title: "How a reciprocating engine works",
-      first: { more: "What turns the propeller?", text: `On the 172S the cylinders lie on their sides. Watch one piston shuttle between the cylinder head and the crankshaft. The top of its stroke is the end closest to the spark plugs.` },
-      body: `<p>In a <strong>[[reciprocating engine]]</strong>, pistons move back and forth. A connecting rod links each piston to the crankshaft. The crankshaft turns the propeller. On this Skyhawk, four cylinders share the work.</p>
+      first: { more: "What turns the propeller?", text: `On the 172S the cylinders lie on their sides. Each piston slides back and forth between the cylinder head and the crankshaft. The top of its stroke is the end closest to the spark plugs.` },
+      body: `<p>In a <strong>[[reciprocating engine]]</strong>, pistons move back and forth. A connecting rod links each piston to the crankshaft. The crankshaft turns the propeller. On this Skyhawk, four cylinders share the work. Follow one piston through four strokes. Each stroke turns the crankshaft half a turn, so the full cycle takes two revolutions.</p>
       <ol><li><strong>Intake.</strong> The intake valve opens. The piston moves away from the cylinder head and draws in air and fuel.</li>
       <li><strong>Compression.</strong> The piston moves back toward the head, squeezing the mixture with both valves closed. The spark plugs fire near the end of this stroke.</li>
       <li><strong>Power.</strong> The burning gases expand and push the piston away from the head. This is the stroke that drives the crankshaft.</li>
@@ -98,7 +98,7 @@ export default {
       <p>The practical test is graded against the <strong>[[Airman Certification Standards]]</strong> (ACS), currently FAA-S-ACS-6C for private pilot airplane. Every task lists what you must <strong>know</strong> (knowledge), how you <strong>manage the risk</strong> (risk management), and what you must <strong>do</strong> (skills). This course tags each section with the matching ACS elements.</p>`,
       viz: { type: "pilotpath", after: "p:nth-of-type(2)" },
       body2: `<p><strong>Can a friend come on your first solo?</strong> No. As a student pilot acting as pilot in command, you can’t carry a passenger. A solo endorsement doesn’t change that. <span class="src">14 CFR 61.89(a)(1)</span></p>`,
-      kdr: { k: "Your instructor gives the pre-solo knowledge test and reviews every missed question with you before solo.", d: "Sketch the path to the checkride. Which knowledge test can come either before or after your first solo?", r: "A current solo endorsement has limits. Check the date, the airplane’s make and model and your instructor’s restrictions.", codes: "PA.I.A.K1, PA.I.A.R1" } },
+      kdr: { k: "Your instructor gives the pre-solo knowledge test and reviews every missed question with you before solo.", d: "Which test can come before or after your first solo, the instructor’s pre-solo test or the FAA private pilot knowledge test?", r: "A current solo endorsement has limits. Check the date, the airplane’s make and model and your instructor’s restrictions.", codes: "PA.I.A.K1, PA.I.A.R1" } },
     { id: "scn", label: "Flight decisions", title: "Would you take this airplane?",
       body: `<p>Before you get in, decide whether a missing document or a broken light changes the flight.</p>`,
       viz: { type: "scenario", opts: { set: "gl1" } },
@@ -125,7 +125,7 @@ export const reasoning = {
     source: "PHAK 3 · POH 7",
   },
   "axes": {
-    question: "The pilot turns the wheel to the right. Why does one wing go down?",
+    question: "In cruise, a Skyhawk pilot turns the yoke right. Why does the right wing begin to drop?",
     why: "The panels near the wingtips are ailerons. In ordinary flight the right one moves up, reducing lift on that side. The left one moves down, adding lift. The difference starts a roll around a line through the nose and tail.",
     change: "What if the nose swings right while the wings stay level?",
     answer: "That movement is yaw, about the vertical axis. Watch the nose against the horizon to see yaw and compare the two wingtips with the horizon to see roll.",
@@ -133,7 +133,7 @@ export const reasoning = {
     source: "PHAK 3, 6",
   },
   "aero": {
-    question: "The propeller pulls harder for a moment. Why doesn’t the airplane instantly reach its new speed?",
+    question: "You add power in straight, level cruise and hold altitude. Why doesn’t the airplane instantly reach its new speed?",
     why: "A net forward force starts an acceleration. Speed builds over time. In level cruise the faster airplane usually meets more drag, so the gap between thrust and drag shrinks until the speed settles.",
     change: "If thrust and drag match again, how fast is the airplane moving?",
     answer: "That match tells you the speed is steady in straight, level flight. It cannot tell you which speed. Start with the airspeed indicator to find that out.",
@@ -149,10 +149,11 @@ export const reasoning = {
     source: "PHAK 7 · POH 7",
     topics: {
       wheel: {
-        question: "Where’s the left main brake? Turn the view to find it.",
-        why: "The brake is on the inboard face, toward the cabin. Trace the amber hydraulic line to the blue caliper. The disc turns with the wheel. The caliper stays put and squeezes the pads against the disc when you press the toe brake.",
+        task: "Trace the hose from Brake lines to Main wheel. Find where it meets the caliper.",
+        question: "On a Skyhawk, which side of the left main wheel carries the brake, the side facing the cabin or the side facing away?",
+        why: "The brake is on the inboard face, toward the cabin. The hydraulic line ends at the brake caliper. The disc turns with the wheel. The caliper stays put and squeezes the pads against the disc when you press the toe brake.",
         change: "There’s a fresh wet streak at the left caliper. Could a firm right brake pedal rule out a leak on the left?",
-        answer: "No. Choose Brake lines and trace the two paths. Each main brake has its own line and master cylinder. A leak on one side can leave the other working and make the airplane pull to one side. Get the leak checked before taxi.",
+        answer: "No. Each main brake has its own line and master cylinder. A leak on one side can leave the other working and make the airplane pull to one side. Get the leak checked before taxi.",
         find: "main wheel brake,wheel brake location,inboard brake,brake disc,brake disk,disc and caliper,brake caliper,brake pads,brake rotor,brake line,where are the brakes",
         source: "POH 7 · AFH 2",
       },
@@ -167,8 +168,8 @@ export const reasoning = {
     source: "PHAK 7",
   },
   "engine/2": {
-    question: "Why light the mixture before the piston reaches the very top?",
-    why: "A normal flame takes time to spread from the plugs. The spark starts the burn early enough for pressure to build as the piston comes over the top. The expanding gases can then push it down on the power stroke.",
+    question: "In a normal engine the spark comes just before the piston reaches the end of its compression stroke. Why start the burn early?",
+    why: "A normal flame takes time to spread from the plugs. Starting the burn shortly before the piston reaches the cylinder head lets pressure peak as the piston begins moving away on the power stroke.",
     change: "What if a glowing deposit lights the mixture well before the scheduled spark?",
     answer: "That is preignition. Pressure and temperature can rise while the piston is still coming up, working against it and risking serious damage. Detonation involves the sudden combustion of remaining mixture after ignition begins.",
     find: "spark timing,why before top dead center,preignition vs detonation,flame front",
@@ -194,8 +195,8 @@ export const reasoning = {
     initial: {sit:"nose"},
     question: "The nose rises. How can you tell whether the airplane is actually climbing?",
     why: "Pitch tells you where the nose points. Inertia keeps the flight path from changing instantly. Compare the attitude indication with the altimeter trend and vertical speed as they settle. Watch airspeed to see what energy the change costs.",
-    change: "Choose Slow flight. The nose is high but altitude is falling and airspeed is low. Which indication must be wrong?",
-    answer: "They can all agree. The airplane can be moving down through the air while the nose points up. The wing can be close to its critical angle of attack in that descent. Cross-check the outside picture and instruments and recognize the risk of a stall.",
+    change: "In slow flight the attitude indicator shows 5° nose up, airspeed is 60 knots and vertical speed is 400 ft per minute down. Can those readings all be right?",
+    answer: "Yes. The airplane can be moving down through the air while the nose points up. The wing can be close to its critical angle of attack in that descent. Cross-check the outside picture and instruments and recognize the risk of a stall.",
     find: "pitch vs flight path,control performance instruments,nose up descending,vertical speed lag",
     source: "PHAK 3, 8 · AFH 5",
   },
@@ -220,23 +221,23 @@ export const reasoning = {
     initialFinding: "cords",
     topics: {
       rail: {
-        question: "The seat clicked into place. What else matters at this pin?",
-        why: "The pin has barely caught the worn hole. If the seat slides back on takeoff the pilot can lose reach of the pedals or pull on the yoke. Stop and have the rail and lock checked.",
+        question: "The seat clicked into place, but the locking pin barely catches the edge of a worn rail hole. What could happen at liftoff?",
+        why: "If the seat slides back on takeoff the pilot can lose reach of the pedals or pull on the yoke. Stop and have the rail and lock checked.",
         change: "The seat belt is snug. Does that secure the seat to the track?",
         answer: "The belt restrains the occupant. The lock holds the seat on the track. Check both.",
         find: "seat rail,seat track,seat lock,seat pin,seat slides back,oval seat hole",
         source: "AFH 2 · C172S POH Sec 4"
       },
       startup: {
-        question: "When is a red X on the screen a reason to stop?",
+        question: "A red X covers a flight instrument as its display powers up, then clears and the reading checks out. What would make you stop?",
         why: "During initialization a display may have no valid input yet. Here the X clears and the readings pass their checks. A flag that stays or returns needs investigation.",
-        change: "The X clears but the altitude makes no sense. Is the display ready?",
+        change: "The red X clears, but with the correct local setting the altimeter reads hundreds of feet above the airport elevation. Is the display ready?",
         answer: "A plausible indication is part of the check. Compare the setting, field elevation and independent instrument. Resolve the discrepancy before flight.",
         find: "red X on startup,first power up,glass cockpit red cross,display initialization,red x on display",
         source: "AFH 2 · C172S POH Sec 4"
       },
       compass: {
-        question: "Why worry about the bubble if there’s a correction card?",
+        question: "You see a large air bubble in the liquid compass. Why can’t the compass correction card solve that problem?",
         why: "The card records a known heading error from the airplane’s own magnetic fields. It cannot correct a loss of damping fluid or make a cloudy compass readable. Report the condition before flight.",
         change: "The compass looks clear but sticks when the airplane turns. Would the card help?",
         answer: "No. A card cannot make a stuck compass move. Have the instrument checked before relying on it.",
@@ -244,7 +245,7 @@ export const reasoning = {
         source: "AFH 2 · PHAK 8"
       },
       fin: {
-        question: "Where does the crack end compared with the repair?",
+        question: "A fin-tip crack used to end at a drilled hole. It now extends past the hole. What does that tell you?",
         why: "The line extends past the hole. Whatever the earlier repair accomplished, the crack has grown. Keep the airplane on the ground and have maintenance evaluate the change.",
         change: "A mechanic signed off the repair last week. Does that cover the new growth?",
         answer: "The entry describes the work and condition at that time. Show maintenance where the crack now ends.",
@@ -252,7 +253,7 @@ export const reasoning = {
         source: "AFH 2 · 14 CFR 91.7"
       },
       repaired: {
-        question: "What makes this small hole useful evidence?",
+        question: "An approved repair record shows a crack ending at a drilled hole. It still ends there and you see no new damage. How does that comparison help?",
         why: "The record identifies the repair and the old picture shows where the crack ended. The line still stops there. With the documented return to service and no new damage visible, continue the inspection.",
         change: "The picture matches but nobody can confirm the repair was approved for return to service. Now what?",
         answer: "Stop and verify the records. A hole or an old photo cannot supply the missing approval.",
@@ -260,7 +261,7 @@ export const reasoning = {
         source: "AFH 2 · 14 CFR 91.407"
       },
       oxide: {
-        question: "Why follow a dark trail to the rivet head?",
+        question: "A dark trail begins at a rivet head and runs back across the skin. What could be happening at the joint?",
         why: "Tiny movements can rub the metal and leave a dark oxide trail. That can be a sign of a loose fastener. Show the pattern to maintenance before flight.",
         change: "The residue wipes off. Has that settled the question?",
         answer: "Cleaning changes what you see. It cannot restore the fit of a loose fastener. The attachment still needs a check.",
@@ -268,7 +269,7 @@ export const reasoning = {
         source: "AFH 2 · C172S POH Sec 4"
       },
       stain: {
-        question: "What could leave a blue trail on a dry wing?",
+        question: "A dry blue trail runs from beneath a wing tank filled with 100LL. Why investigate if nothing is dripping?",
         why: "Blue 100LL can leave dye behind as it evaporates. The location under the tank makes a leak possible. Have it investigated, even if there’s no fresh drip.",
         change: "The fuel sample is clean. Can that clear the stain?",
         answer: "The sample checks what came out of a drain. It cannot show whether the tank or a fitting is leaking.",
@@ -276,15 +277,15 @@ export const reasoning = {
         source: "AFH 2 · C172S POH Sec 4"
       },
       vent: {
-        question: "Which way did the air move when the cap came off?",
-        why: "Here air rushed into the tank. Fuel leaving a tank needs replacement air. A vent restriction could let a pressure difference build and slow fuel flow. Find the cause before flight.",
+        question: "When you lift the fuel cap, air rushes into the tank. Why check the vent before flying?",
+        why: "Fuel leaving a tank needs replacement air. A vent restriction could let a pressure difference build and slow fuel flow. Find the cause before flight.",
         change: "The tank is almost full. Can the engine still be starved of fuel?",
         answer: "Yes. Adequate quantity does not guarantee delivery. Check the vent system and resolve the restriction.",
         find: "air rushes in,filler cap hisses,tank vacuum,negative tank pressure,fuel cap hiss",
         source: "AFH 2 · C172S POH Sec 7"
       },
       secured: {
-        question: "What can’t this secure cap tell you about the fuel?",
+        question: "The fuel cap is latched, the seal is intact and the vent looks clear. What do you still need to check about the fuel?",
         why: "The latch, seal and vent look good. That check says little about what has settled to the bottom of the tank. Check quantity and grade and sample each required drain.",
         change: "The first sample is clear. Can you skip the other drains?",
         answer: "Water or debris can collect at another low point. Follow the checklist through every sampling location.",
@@ -292,7 +293,7 @@ export const reasoning = {
         source: "AFH 2 · C172S POH Sec 4"
       },
       gear: {
-        question: "The tire is holding air. Why follow the hose behind it?",
+        question: "A tire holds pressure, but there’s a fresh drop at a brake hose fitting behind the wheel. Why stop before taxi?",
         why: "The tire supports a load with air. The brake transmits pedal force through fluid. A leak at this fitting could reduce braking on one wheel and cause a swerve. Get help before taxi.",
         change: "The drop is gone when you return. Is the brake ready?",
         answer: "A drop can fall away while the fault remains. Report what you saw and resolve the leak before moving the airplane.",
@@ -300,7 +301,7 @@ export const reasoning = {
         source: "AFH 2 · C172S POH Sec 7"
       },
       even: {
-        question: "Does a complete look at the tread finish this wheel check?",
+        question: "You’ve checked the entire tire tread, including the part that was against the pavement. It looks even. What’s left to check at the wheel?",
         why: "The exposed patch looks like the rest of the tread. Continue with the sidewalls, pressure, valve stem, wheel and brake checks. Tread alone gives no pressure reading.",
         change: "The rubber looks fine but there is fresh fluid at the brake. Can you taxi?",
         answer: "Stop and have the leak evaluated. The tire and brake do different jobs and need separate checks.",
@@ -308,7 +309,7 @@ export const reasoning = {
         source: "AFH 2 · C172S POH Sec 4"
       },
       propeller: {
-        question: "Why does a tiny nick deserve attention near the blade tip?",
+        question: "Why does a tiny nick near the tip of a propeller blade need attention before flight?",
         why: "A sharp notch concentrates stress in metal that flexes and spins. A crack can start there. Stay clear of the propeller and have the damage evaluated.",
         change: "The engine is off. Is it safe to move the blade for a closer look?",
         answer: "Treat the propeller as live. A failed ignition ground can leave a magneto capable of firing. Ask for qualified help.",
@@ -316,7 +317,7 @@ export const reasoning = {
         source: "AFH 2 · PHAK 7"
       },
       twigs: {
-        question: "What might be hiding behind these few strands of grass?",
+        question: "A few strands of grass stick out of an engine cooling inlet. What could be hidden inside the cowling?",
         why: "Nesting material can extend beyond the visible inlet. It can obstruct cooling air or burn near hot parts. Have the full area checked and cleared before starting.",
         change: "The airplane flew yesterday. Can a new obstruction already be there?",
         answer: "Yes. Look into the openings on this inspection. Yesterday’s temperatures cannot tell you what is inside today.",
@@ -324,7 +325,7 @@ export const reasoning = {
         source: "AFH 2 · C172S POH Sec 4"
       },
       spinner: {
-        question: "Why trace the line back to this spinner screw?",
+        question: "A fine line starts at a screw on the cone covering the propeller hub. Why is that spot on the spinner worth checking?",
         why: "A fastener hole is a place for a crack to start. Rotation loads the spinner and a crack can spread. Stay clear and have maintenance identify the line before flight.",
         change: "All the screws are present. What else are you checking?",
         answer: "Look at the material around each screw and the condition of the spinner. A complete set of screws can still be holding damaged material.",
@@ -332,15 +333,15 @@ export const reasoning = {
         source: "AFH 2 · C172S POH Sec 4"
       },
       oil: {
-        question: "Does this dipstick tell you enough for the planned flight?",
-        why: "The cold reading on level ground is six quarts. It clears this example’s five-quart operating minimum. For an extended flight the 172S handbook calls for eight. Check the plan as well as the level.",
+        question: "A cold 172S on level ground shows six quarts on the dipstick. Its handbook gives a five-quart operating minimum and calls for eight on extended flights. Is six enough for your extended trip?",
+        why: "No. Six is one quart above the operating minimum but two short of the eight specified for the trip. Check the plan as well as the level.",
         change: "The airplane is parked across a slope. Can you trust the same mark?",
         answer: "The oil surface stays level while the engine tilts. Recheck under the handbook’s specified conditions before deciding.",
         find: "six quarts of oil,oil minimum,extended flight oil,dipstick level,how many quarts of oil,172S oil quantity",
         source: "C172S POH Sec 4 · C172S POH Sec 7"
       },
       exhaust: {
-        question: "Why look for a pale trail near the exhaust?",
+        question: "You see a pale streak at an exhaust joint. Why could a leak there affect someone in the cabin?",
         why: "Residue can mark a leak. Exhaust contains carbon monoxide, which can enter the cabin. Have the exhaust system checked before flight.",
         change: "Nobody smells fumes. Does that rule out carbon monoxide?",
         answer: "No. You cannot smell carbon monoxide. A quiet cabin or a lack of odor cannot clear a suspected exhaust leak.",
@@ -348,7 +349,7 @@ export const reasoning = {
         source: "AFH 2 · PHAK 17"
       },
       wing: {
-        question: "How much can you tell from the outline of a small dent?",
+        question: "A small dent changes the shape of the wing’s leading edge. What can’t you tell from the outside?",
         why: "The outline shows a change in the leading edge. It cannot show the condition of a rib or attachment beneath it. Have the damage assessed before flight.",
         change: "Would intact paint rule out a problem under the skin?",
         answer: "No. The paint can remain intact over bent metal. Look for changes in contour and report the damage.",
@@ -356,15 +357,15 @@ export const reasoning = {
         source: "AFH 2 · C172S POH Sec 4"
       },
       spar: {
-        question: "Why look along the whole row of rivets?",
+        question: "The wing skin ripples between rivets in a row over the spar. Why have the area checked?",
         why: "The row follows the spar, which carries major wing loads. Changes in the skin along that line can reveal a problem beneath it. Stop for an assessment.",
-        change: "The rivet heads are all there. What still looks different?",
+        change: "A student counts the rivet heads above the wing spar and finds none missing. What could counting alone miss?",
         answer: "The skin between them no longer follows a smooth line. Counting heads would miss the change in shape.",
         find: "spar ripples,wrinkles over spar,wing skin waves,distortion along rivets,spar damage",
         source: "AFH 2 · C172S POH Sec 4"
       },
       smooth: {
-        question: "The opening is clear. What still needs to be tested?",
+        question: "The stall warning inlet in a 172S wing looks clear. Why does the handbook still call for a functional check?",
         why: "As the angle of attack increases, low pressure at this opening draws air through the horn. The tube and horn still have to work. Check the system as the handbook directs.",
         change: "The inlet looks clear but the warning does not sound during its check. What next?",
         answer: "Stop and resolve the failed check. A clear opening alone cannot verify the air path and warning device.",
@@ -372,7 +373,7 @@ export const reasoning = {
         source: "C172S POH Sec 4 · C172S POH Sec 7"
       }
     },
-    question: "What can the pavement hide on a tire?",
+    question: "The visible tire tread looks sound. What might be hidden where the tire meets the pavement?",
     why: "A cut, flat spot or worn patch can sit against the pavement even if the rest of the tire looks good. Exposed fabric cords mean the tire needs attention before flight. Inspect the remaining tread using the approved procedure with your instructor.",
     change: "The tread is sound but there is a wet line near a brake fitting. Ready to taxi?",
     answer: "Stop and identify the leak. If a brake loses hydraulic pressure the airplane could pull to one side or fail to stop.",
@@ -388,9 +389,9 @@ export const reasoning = {
     source: "POH 4 · AFH 2",
   },
   "ground/2": {
-    question: "Your nosewheel clears a post in a right turn. What else could reach it?",
-    why: "The left wingtip is farther from the center of the turn. It sweeps a wider arc than the wheels. Trace the gold path over the proposed light pole site.",
-    change: "Now turn left. Can a tighter turn guarantee clearance?",
+    question: "As you taxi right around a corner, the nosewheel clears a light pole on the outside of the turn. Which wingtip could still hit it?",
+    why: "The left wingtip is farther from the center of the turn. It sweeps a wider arc than the wheels. The pole can be clear of the nosewheel’s path but directly in the path of the left wingtip.",
+    change: "In a left taxi turn near a hangar, can a tighter turn guarantee clearance?",
     answer: "The right wingtip is now on the outside. Inside braking can tighten the turn, but only a clearance check can tell you there’s room for the whole airplane. Stop if unsure.",
     find: "steering,steerable nosewheel,nose wheel steering,turning radius,steering bungee,inside brake,differential braking,wingtip clearance,wingtip sweep,taxi turn",
     source: "C172S POH 1, 7 · AFH 2",
@@ -404,23 +405,23 @@ export const reasoning = {
     source: "AFH 2 · PHAK 7",
   },
   "wind": {
-    question: "Why can the same wind require opposite yoke positions after a taxi turn?",
-    why: "With wind from the left front, turn left to raise the upwind aileron. With wind from the left rear, lower that aileron by turning right. Air from behind is less able to get under the lowered surface.",
+    question: "A 172S taxis north, then turns east. The wind stays out of the northwest. Why must the yoke move from left to right?",
+    why: "Facing north, the wind comes from your left front. Turn the yoke left and keep the elevator neutral. Facing east, it comes from your left rear. Turn right and push forward to lower the left aileron and elevator. Air from behind is less able to get under the lowered surface.",
     change: "The wind is now from the right rear. Where should the yoke go in this 172?",
     answer: "Forward and left. Check that the right aileron and elevator are down. Reassess the wind relative to the airplane as the nose turns.",
     find: "taxi controls,dive away,quartering tailwind,quartering headwind",
     source: "AFH 2",
   },
   "runup": {
-    question: "How can both magneto drops be below the limit and the check still fail?",
-    why: "This 172S example has two limits. Check each drop against the maximum of 150 RPM, then compare the drops. A difference above 50 RPM is also outside limits. Investigate a rough or abnormal check before departure.",
-    change: "Both sides run smoothly. The drops are 90 and 130 RPM. Do the numbers pass?",
+    question: "A 172S handbook allows a magneto drop of 150 RPM per side and a 50 RPM difference. Why do drops of 70 and 130 RPM fail the check?",
+    why: "Each drop is under 150 RPM, but 130 − 70 = 60 RPM. That’s 10 RPM over the allowed difference. Investigate a rough or abnormal check before departure.",
+    change: "The engine runs smoothly with magneto drops of 90 and 130 RPM. Do they meet the 150 RPM limit per side and 50 RPM limit on the difference?",
     answer: "Both drops are within 150 RPM. Their difference is 40 RPM, within 50. The numbers pass these two tests. Follow the rest of the checklist for this airplane.",
     find: "mag drop,magneto check,150 rpm,50 rpm differential",
     source: "POH 4 · AFH 2",
   },
   "runup/2": {
-    question: "You finish the memory aid and notice the trim is set for landing. Where do you restart?",
+    question: "After the before-takeoff checklist, a CIGARS cross-check reveals the trim is set for landing. What should you recheck before departure?",
     why: "Stop the sequence. Correct the trim using the airplane’s checklist and recheck the affected items. A memory aid can flag a missed step but cannot supply the required setting.",
     change: "Everything checks out and tower says “line up and wait.” Ready to take off?",
     answer: "Enter the assigned runway and line up after checking for conflicts. Hold there. Starting the takeoff roll requires a separate takeoff clearance from tower.",
@@ -438,14 +439,14 @@ export const reasoning = {
   "papers/2": {
     question: "Why could the same airplane need a 100-hour inspection for one lesson and not another?",
     why: "For ordinary paid instruction, ask who provides the airplane. If the school supplies both instruction and airplane, the rule applies. Paying an instructor to teach in your own airplane does not by itself trigger it. Check the annual separately.",
-    change: "The school’s trainer is at 103 hours. Can the next student use the extra ten for a local lesson?",
+    change: "A school provides the airplane and instructor for a paid lesson. The trainer has 103 hours in service since its last annual or 100-hour inspection. Does the 10-hour allowance cover a local lesson?",
     answer: "No. The allowance is for reaching a place that can do the inspection. Any extra time used counts toward the next interval. An annual can meet the 100-hour requirement, but a 100-hour inspection alone cannot replace the annual.",
     find: "100 hour inspection,aircraft rental,annual vs 100 hour,inspection extension",
     source: "14 CFR 91.409",
   },
   "poh": {
-    question: "Why can a takeoff chart give you a distance for a flight you cannot make?",
-    why: "The chart answers a performance question under stated assumptions. Separate limitations govern the airplane. Check weight, balance, configuration and every applicable limit before relying on the distance.",
+    question: "A 172S takeoff chart gives a distance at 2,550 lb. Your planned takeoff weight is 2,580 lb and the approved limit is 2,550 lb. Does a long runway solve the problem?",
+    why: "No. You’re 30 lb over the takeoff limit, and the chart describes a lighter airplane. Separate limitations govern the airplane. Check weight, balance, configuration and every applicable limit before relying on the distance.",
     change: "A new installation changes the approved limits. Where would you check first?",
     answer: "Match the installed equipment to the airplane’s current approved supplements. Apply any changed limits and procedures. Verify the actual empty weight and equipment list as well.",
     find: "POH limitations,section 5,approved flight manual,airplane supplements",
@@ -454,21 +455,21 @@ export const reasoning = {
   "cert": {
     question: "Why doesn’t passing the FAA knowledge test clear you for solo?",
     why: "The FAA test checks knowledge across private pilot topics. Before solo your instructor checks local rules and airplane knowledge, observes your flying and must endorse you for the specific make and model. Pilot and medical qualifications also apply.",
-    change: "Your endorsement is 40 days old. Can you use it for another model?",
+    change: "Your student solo endorsement for a Cessna 172S is 40 days old. Does it also cover a Cessna 152?",
     answer: "An endorsement can be current by date and still be wrong for the airplane. Check the make, model, restrictions and required training with your instructor before any solo flight.",
     find: "solo endorsement,student pilot,90 days,pre solo knowledge test,Part 141",
     source: "14 CFR 61.87, 61.89, 61.103",
   },
   "certs/2": {
-    question: "Which changes affect your pilot rating? Start with a switch from nosewheel to tailwheel.",
-    why: "Both examples are single-engine land airplanes. A new private pilot still needs tailwheel training and a logbook endorsement before acting as pilot in command. The small wheel changes the ground handling.",
+    question: "A new private pilot moves from a single-engine nosewheel landplane to a single-engine tailwheel landplane. Does the pilot need a new class rating?",
+    why: "No. Both examples are single-engine land airplanes. A new private pilot still needs tailwheel training and a logbook endorsement before acting as pilot in command. The small wheel changes the ground handling.",
     change: "Now replace the wheels with straight floats. Would a tailwheel endorsement cover the flight?",
     answer: "No. The category is still airplane, but the class changes to single-engine sea. A tailwheel endorsement does not grant that rating.",
     find: "category and class,aircraft ratings,airplane single engine land,ASEL,ASES,tailwheel endorsement,floatplane,rotorcraft,glider,helicopter,gyroplane,powered lift,lighter than air aircraft,airship,balloon,powered parachute,weight shift control",
     source: "14 CFR 1.1, 61.5, 61.31, 61.63",
   },
   "certs": {
-    question: "Four seats, two friends. Why could one pilot take them and another have to say no?",
+    question: "Two friends want a ride in a four-seat airplane. How do sport, recreational and private pilot privileges affect the answer?",
     why: "Count passengers separately from seats. Sport and recreational privileges allow one passenger at most. A qualified and current private pilot can consider taking both, subject to airplane limits and the other flight requirements.",
     change: "One friend stays home. Does a student pilot’s solo endorsement cover the other friend?",
     answer: "No. A student acting as pilot in command cannot carry passengers. For a student’s solo, even the front seat next to the pilot stays empty.",

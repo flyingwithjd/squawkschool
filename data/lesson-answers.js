@@ -39,8 +39,8 @@ export const ANSWERS = {
   "gl2/oilcool": "Treat the warning as real and follow the low oil pressure procedure. This handbook calls for landing at the nearest airport. A faulty sender is possible, but pressure can fall before the oil heats up.",
   "gl2/prop": "The governor increases blade angle so the blades absorb more power and RPM comes back down. Once the blades reach the high-pitch stop, the governor can’t increase the angle any farther.",
   "gl2/fuel": "Fuel flows from the wing tanks through the selector to a reservoir, then through pumps and metering equipment to the injectors. Without replacement air, tank pressure can fall enough to interrupt fuel flow.",
-  "gl2/fuellim": "Double both amounts. That’s 56 gallons total and 3 unusable, leaving 53 usable before start. Fuel that can’t reliably reach the engine can’t count toward your reserve.",
-  "gl2/refuel": "The whole sample could be water. Even blue fuel can contain jet fuel. Verify the grade, check each drain as the handbook directs and resolve any doubt before flight.",
+  "gl2/fuellim": "Two full 28-gallon tanks hold 56 gallons total. Subtract 1.5 unusable per side, leaving 53 usable before start. Fuel that can’t reliably reach the engine can’t count toward your reserve.",
+  "gl2/refuel": "The whole sample could be water. Even blue fuel can contain jet fuel. Verify the grade, check each drain as the handbook directs and resolve any doubt before engine start.",
   "gl2/elec": "A center-zero battery ammeter shows current into or out of the battery. A healthy alternator can carry the whole load with a fully charged battery. A negative reading means the battery is supplying current.",
   "gl2/pitot": "The altimeter stays at the blockage altitude. The vertical speed indicator settles at zero. Above the blockage, the airspeed indicator reads low because trapped static pressure is higher than it should be.",
   "gl2/gyro": "On this conventional panel, the heading indicator shares the attitude indicator’s vacuum source. The turn coordinator uses electrical power.",
@@ -55,12 +55,12 @@ export const ANSWERS = {
   "gl2/catlim": "No. This 172S requires an empty rear seat and an empty baggage compartment for utility loading. If you remove the bag, recalculate weight and balance. Check the handbook for the additional maneuvers permitted.",
   "gl2/koel": "Check the planned operation against the equipment list and the rules. In the contiguous U.S., position lights must be on from sunset to sunrise, even during twilight. A zero in the day column alone never clears a failed item for flight.",
 
-  "vs1/dial": "The dial marks the flap and normal operating ranges, the caution range and the never-exceed speed. Look up speeds such as best angle, best rate, best glide and maneuvering speed in the airplane’s handbook.",
-  "vs1/marked": "The low end marks the maximum-weight stall speed in landing configuration. The high end marks the full-flap speed limit. Check the flap-specific limits for partial extension.",
+  "vs1/dial": "The white arc ends at the full-flap limit. The red line marks never-exceed speed. Look up best rate of climb and any separate partial-flap limits in the aircraft handbook.",
+  "vs1/marked": "On the 172S, 40 KIAS marks the maximum-weight stall speed in landing configuration. The 85 KIAS upper end marks the full-flap speed limit. Check the flap-specific limits for partial extension.",
   "vs1/unmarked": "Best angle, VX, gains the most height per horizontal mile. Best rate, VY, gains the most height per minute. For an actual obstacle departure, use the handbook procedure and performance chart for the configuration.",
   "vs1/va": "Divide lift by weight. Here lift is twice the weight, so the load factor is 2 g. At 1,900 lb that same lift gives almost 2.7 g. A lighter airplane can reach its load limit at a lower speed.",
   "vs1/approach": "Identify the airplane, loading, flap setting and kind of landing. Check wind and gusts, then use the applicable handbook guidance and the technique you’ve briefed with your instructor.",
-  "vs1/table": "Check the VFE row. You’re below the 110 KIAS limit for 10° but above the 85 KIAS limit for greater extension. Slow below 85 KIAS before selecting more than 10°.",
+  "vs1/table": "VFE is the maximum flap extended speed for a specified setting. You’re below the 110 KIAS limit for 10° but above the 85 KIAS limit for greater extension. Slow below 85 KIAS before selecting more than 10°.",
 
   "gl3/forces": "Holding altitude lets the airplane accelerate to a faster cruise as drag catches up to thrust. With the controls left alone, this model settles into a climb near its original airspeed. Check how the actual airplane responds.",
   "gl3/lift": "Lift increases up to the critical angle of attack. Beyond it, airflow separates over more of the wing and lift falls. A stalled wing can still produce considerable lift.",
@@ -93,7 +93,7 @@ export const ANSWERS = {
   "gl4/incursion": "Check the tail too. The whole airplane must be past the holding position marking and clear of the runway. Keep clear of any other runway ahead and query ATC early if there isn’t room.",
   "gl4/kinds": "Start with the Chart Supplement for published airport details. Check current NOTAMs for a temporary closure or a change since publication.",
 
-  "ap1/num": "Runway 34. A half-turn changes the number by 18. For 16, add 2 to the tens digit and subtract 2 from the ones. Or use 16 + 20 − 2 = 34. Reverse the signs to go back. Confirm the pair on the airport diagram.",
+  "ap1/num": "Runway 34. A half-turn is 180°, so the runway numbers differ by 18. Add 18 to 16, or use 16 + 20 − 2 = 34. Subtract 18 to go back. Confirm the pair on the airport diagram.",
   "ap1/par": "Runway 13L. A half turn gives 31 − 20 + 2 = 13. Face the other way and the strip on your right is now on your left. A center runway stays C.",
   "ap1/prep": "Trace from your present position to the assigned runway. Mark turns, complex intersections, hot spots, runway crossings and every place you must hold short.",
 
@@ -103,7 +103,7 @@ export const ANSWERS = {
 
   "ap3/hold": "You reach the dashed pair first. Keep going until the entire airplane, including the tail, has passed the solid pair and is clear of the runway. Stay clear of other runways.",
   "ap3/twy": "Look for a yellow ladder, two solid lines joined by pairs of short bars. Stop before it. A runway holding position has four parallel yellow lines, two solid and two dashed.",
-  "ap3/hs": "At HS 1, find the first runway crossing and check your clearance. For 36R, find the runway on your right and verify its marking. Both runways point the same way.",
+  "ap3/hs": "Hold short of 36R until you have explicit clearance to cross it. A taxi route to 36L alone doesn’t grant that permission. For 36R, find the runway on your right and verify its marking. Both runways point the same way.",
   "ap3/lahso": "The distance begins at the landing threshold and ends at the designated hold-short point. A student should decline. Try “Unable land and hold short, request full length,” followed by your call sign.",
 
   "ap4/learn": "The yellow B on black confirms you’re on Bravo. The black C and arrow on yellow point toward Charlie. Use your taxi instructions and diagram to decide whether to turn.",
@@ -129,7 +129,7 @@ export const ANSWERS = {
 
   "wx1/comp": "It’s from the right. Count 10° to north and another 20° past it. At 30° the crosswind is half the wind speed, so 10 kt blows across the runway from the right.",
   "wx1/lim": "It records a crosswind demonstrated in testing. For this 172S it isn’t an operating limit or a personal target. Compare the actual component, gusts, surface, pilot proficiency and applicable limits.",
-  "wx1/perf": "A 9 kt headwind saves 10%, or 224 ft, giving 2,016 ft. For a tailwind this chart adds 10% per 2 kt up to 10 kt. At 9 kt add 45%, giving 3,248 ft. That exceeds the example’s 3,000 ft runway.",
+  "wx1/perf": "A 9 kt headwind saves 10%, or 224 ft, giving 2,016 ft. For a tailwind this chart adds 10% per 2 kt up to 10 kt. At 9 kt add 45%, giving 3,248 ft. You have 984 ft to spare in the headwind. With the tailwind you’re 248 ft short, even before adding a safety margin.",
 
   "wx2/wca": "Try about 006°, into the wind. For a small correction, multiply the crosswind by 60 and divide by true airspeed. Here 10 × 60 ÷ 100 gives 6°. Check the actual track and adjust.",
   "wx2/crab": "Bring the nose left with rudder to align it with the runway. Lower the right wing just enough to stop drift. If you can’t maintain both alignment and track, go around.",
@@ -228,7 +228,7 @@ export const ANSWERS = {
 
   "rg2/pic": "The pilot in command has final authority and responsibility. If an unairworthy mechanical, electrical or structural condition occurs, the pilot must discontinue the flight.",
   "rg2/docs": "The second R is the aircraft radio station license. A voluntary installation used only for domestic flights and communications usually qualifies for FCC licensing by rule. International trips can require an individual license.",
-  "rg2/insp": "Count 12 calendar months. The annual normally covers you through March 31 this year. A 100-hour inspection alone doesn’t reset the annual date. An annual can satisfy both inspections.",
+  "rg2/insp": "Count 12 calendar months. The annual normally covers you through March 31, 2026. A 100-hour inspection alone doesn’t reset the annual date. An annual can satisfy both inspections.",
 
   "rg3/eq": "The night VFR equipment rule requires an electric landing light for hire. Verify the rest of the day and night equipment too. Check the airplane’s equipment list and limitations for additional requirements.",
   "rg3/pre": "The remaining pavement is 2,250 ft. Verify the usable distances and compare takeoff and landing needs separately for the current weight, wind and surface. Include room for a safety margin.",
@@ -276,7 +276,7 @@ export const ANSWERS = {
   "gl12/what": "The window runs from 23Z on the 12th through 02Z on the 13th. It includes your arrival. Mist could cut visibility to 3 SM. The 900 ft broken ceiling would fall below the 1,000 ft minimum for that basic VFR arrival.",
   "gl12/how": "Add the field elevation and ceiling height to get 4,500 ft MSL at the airport. That puts both on the same scale. Check conditions over the ridge itself, terrain clearance, cloud clearance and room to turn back.",
 
-  "gl13/asi": "Add roughly 2% per 1,000 ft to calibrated speed. Adding 12% to 87 gives about 97 kt true. The flight computer gives a closer 95 kt here. Subtract 20 from 95 for about 75 kt over the ground. The wind alone doesn’t change the indicated speed.",
+  "gl13/asi": "Add roughly 2% per 1,000 ft to calibrated speed. Adding 12% to 87 gives about 97 kt true. A flight computer using 3 °C at 6,000 ft gives a closer 95 kt. Subtract the 20 kt headwind for about 75 kt over the ground. The wind alone doesn’t change the indicated speed.",
   "gl13/alt": "About 250 ft. The setting is 0.25 inHg too high. Each hundredth is roughly 10 ft, so the altimeter reads about 250 ft high. You’re lower than indicated. Update the setting as you go.",
   "gl13/vsi": "The altimeter responds to changing static pressure. The VSI compares that pressure with a slower change through a calibrated leak. The trend appears promptly, but a steady rate typically takes 6 to 9 seconds to show.",
   "gl13/block": "With the drain open, the reading falls toward zero. If the inlet and drain are both sealed and the static source is clear, trapped pressure makes the indication rise in a climb and fall in a descent.",

@@ -1,9 +1,9 @@
 // Scenario sketches. True north up on the route. Runway inset uses magnetic
 // north so that the runway numbers and the wind vector can be compared.
-import {bg,blue,dim,gold,ink,green,red,muted,arrow,box,dot,grid,group,label,line,many,path,poly} from "./plot.js?v=0e62e41bda";
-import {aircraft,overhead,badge,bearing,compass,edge,metal,steel,shadow,ridges,hangar,pine} from "./drafting.js?v=0e62e41bda";
-import {cumulus} from "./weather-art.js?v=0e62e41bda";
-import {hills,town,lake,river,road,mastIcon,compassNorth,runwayIcon} from "./map-ink.js?v=0e62e41bda";
+import {bg,blue,dim,gold,ink,green,red,muted,arrow,box,dot,grid,group,label,line,many,path,poly} from "./plot.js?v=826de2cfe4";
+import {aircraft,overhead,badge,bearing,compass,edge,metal,steel,shadow,ridges,hangar,pine} from "./drafting.js?v=826de2cfe4";
+import {cumulus} from "./weather-art.js?v=826de2cfe4";
+import {hills,town,lake,river,road,mastIcon,compassNorth,runwayIcon} from "./map-ink.js?v=826de2cfe4";
 
 const magenta="#f399dc";
 const field=grid(0,0,360,180,12,6);

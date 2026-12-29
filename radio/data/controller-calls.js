@@ -1,4 +1,4 @@
-import {buildCallsign,canAbbreviate} from "../js/callsign.js?v=08a68103ae";
+import {buildCallsign,canAbbreviate} from "../js/callsign.js?v=81b973d36b";
 
 // AIM 4-2-4. Each controller first identifies the aircraft in full. Only a
 // later transmission from that controller can introduce a shorter address.

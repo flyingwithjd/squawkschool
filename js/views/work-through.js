@@ -1,16 +1,16 @@
 // Optional, unscored practice after a miss or an uncertain answer. Load only
 // on request. Closing the sheet returns to the same explanation and scroll.
-import { h, shuffle, loadPart } from "../core/util.js?v=0e62e41bda";
-import { parseSrc, pohLocator } from "../core/reading.js?v=0e62e41bda";
-import { mathIndex } from "../../data/math-index.js?v=0e62e41bda";
-import { reviewSkill, reviewRunways } from "../../data/math-review.js?v=0e62e41bda";
-import { icon } from "./study-tools.js?v=0e62e41bda";
-import { revealStudyPanel } from "./studyhelp.js?v=0e62e41bda";
-import { mathPractice } from "./math-practice.js?v=0e62e41bda";
-import { loadPractice, loadLesson } from "./lesson-content.js?v=0e62e41bda";
-import { pagesOf } from "../core/flow.js?v=0e62e41bda";
-import { answerEntry, revealAnswer } from "../core/answer-entry.js?v=0e62e41bda";
-import { runwayFields } from "../core/runway-math.js?v=0e62e41bda";
+import { h, shuffle, loadPart } from "../core/util.js?v=826de2cfe4";
+import { citationLinks, pohLocator } from "../core/publications.js?v=826de2cfe4";
+import { mathIndex } from "../../data/math-index.js?v=826de2cfe4";
+import { reviewSkill, reviewRunways } from "../../data/math-review.js?v=826de2cfe4";
+import { icon } from "./study-tools.js?v=826de2cfe4";
+import { revealStudyPanel } from "./studyhelp.js?v=826de2cfe4";
+import { mathPractice } from "./math-practice.js?v=826de2cfe4";
+import { loadPractice, loadLesson } from "./lesson-content.js?v=826de2cfe4";
+import { pagesOf } from "../core/flow.js?v=826de2cfe4";
+import { answerEntry, revealAnswer } from "../core/answer-entry.js?v=826de2cfe4";
+import { runwayFields } from "../core/runway-math.js?v=826de2cfe4";
 
 function summary(symbol,title) {
   const el=h("summary",{});
@@ -21,7 +21,7 @@ function summary(symbol,title) {
 
 function citations(value) {
   const list=h("div",{class:"lesson-refs"});
-  for (const row of parseSrc(value || "")) {
+  for (const row of citationLinks(value || "")) {
     if (row.url) list.append(h("a",{target:"_blank",rel:"noopener",href:row.url,title:row.title},row.chapter+" ↗"));
     else if(row.book==="POH")list.append(h("span",{class:"src"},pohLocator(row.secs)));
   }

@@ -400,14 +400,14 @@ export default {
     "A trough": "A trough usually appears as a dashed line tracing an elongated area of low pressure. The red semicircles here show warm air advancing into cooler air along a warm front."
   },
   "gl8p-12": {
-    "Rain will be heavier at A": "Dark green means at least a 55% chance of measurable rain. The rain itself could still be light. Use radar and reports to check intensity as the time approaches.",
-    "Visibility will be better at B": "The light green area has a lower chance of measurable rain, but fog alone could cut visibility there. Check visibility separately even though rain is more likely in the darker area.",
+    "Rain will be heavier at A": "Dark green at A on the surface forecast means at least a 55% chance of measurable rain. The rain itself could still be light. Use radar and reports to check intensity as the time approaches.",
+    "Visibility will be better at B": "Light green at B means a lower chance of measurable rain than dark green at A. Fog alone could cut visibility at B. Check visibility separately even though rain is more likely in the darker area.",
     "The front has passed B already": "Follow the front’s line and symbols to locate the boundary. The greens show rain probability at the valid time, from 25% to under 55% in light green and at least 55% in dark green."
   },
   "gl8p-13": {
-    "5,500 ft above the field, or 9,500 ft MSL": "A METAR cloud group would give height above the station. This chart uses the same sea-level reference as field elevation. Read 055 as 5,500 ft MSL, then subtract 4,000 ft for about 1,500 ft above the field.",
-    "550 ft above the field, or 4,550 ft MSL": "Each unit on this chart represents 100 ft. Multiply 55 by 100 to get 5,500 ft above sea level. The field already sits 4,000 ft above sea level, leaving about 1,500 ft between field and cloud.",
-    "550 ft MSL, well below the field": "Sea level is the right reference. Check the scale when a base seems to be underground. The chart uses hundreds of feet, so 55 × 100 gives 5,500 ft MSL, about 1,500 ft above this field."
+    "5,500 ft above the field, or 9,500 ft MSL": "A METAR gives cloud height above the station. The static Aviation Clouds Forecast uses mean sea level. Read 055 as 5,500 ft MSL, then subtract 4,000 ft for about 1,500 ft above the field.",
+    "550 ft above the field, or 4,550 ft MSL": "The static Aviation Clouds Forecast uses hundreds of feet MSL. Multiply 55 by 100 to get 5,500 ft above sea level. The field already sits 4,000 ft above sea level, leaving about 1,500 ft between field and cloud.",
+    "550 ft MSL, well below the field": "Sea level is the right reference. The static Aviation Clouds Forecast uses hundreds of feet, so 055 means 5,500 ft MSL. Subtract the 4,000 ft field elevation to get 1,500 ft above the field."
   },
   "gl8p-14": {
     "Rely on the last hour that shows all of your chosen layers": "The short-range slider stops at 18 hours. Weather can change before you fly back. Switch to extended range, select tomorrow evening and check which layers have forecasts for that time.",

@@ -1,4 +1,4 @@
-import { fmt, lb, feet, gal, zulu, sheet, yes, no, calc, chart, legs, at, step, trip } from "./brief.js?v=0e62e41bda";
+import { fmt, lb, feet, gal, zulu, sheet, yes, no, calc, chart, legs, at, step, trip } from "./brief.js?v=826de2cfe4";
 
 // One aircraft record through loading, a change in wind, the takeoff check,
 // an in-flight weather update and the landing at the student's chosen field.
@@ -71,7 +71,7 @@ export function payload(seed,paths={},takeoff=840) {
         no("Aft CG limit","Compare the calculated arm with the 47-inch aft limit.")
       ],[limits,all.card],before,"gl5/calc",10,"moment"),
     step("load","decide","One car is still here",
-      "A friend has room in the car. You’ve agreed to keep all the planned fuel.",
+      `A friend has room in the car. The new passenger weighs ${lb(guest)} and is included in the rear seat total. Keep all the planned fuel.`,
       "Which change gets you under the takeoff limit? Choose a plan to check.",[
         yes("Send all 70 lb of bags by road","Everyone flies. The new manifest removes 70 lb from the aft station. Check the moment as well as the weight.","bags"),
         yes("Send the new passenger by road","Three people and the bags will fly. Recheck the balance with just one rear passenger.","guest"),

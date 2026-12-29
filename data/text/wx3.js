@@ -5,7 +5,7 @@ export default {
 <p>On a clear night, cool air can settle near the ground beneath warmer air. With this temperature inversion, the windsock may hang limp while a strong wind blows just above it. Descending through that boundary can cost you a headwind in seconds. Fronts and thunderstorms can also produce shear.</p>
 <p>In a <strong>microburst</strong>, air can plunge at 6,000 feet per minute. A column usually less than a mile wide aloft fans out across as much as about 2½ miles near the ground. <span class="src">PHAK Ch 12 · AIM 7-1-24</span></p>`,
       viz: { type: "worked", opts: { example: "wx3/shear" } },
-      body2: `<p>Along one path through the outflow, the air first rushes toward you, increasing airspeed. A downdraft and a sudden shift to tailwind can quickly follow. Your speed over the ground changes slowly, but the airflow over the wings can drop in seconds. A ring of blowing dust or rain evaporating before it reaches the ground may be your only visual clue. Stay clear. More bursts can follow the first.</p>
+      body2: `<p>Along one path through a microburst, air spreading out near the ground first rushes toward you, increasing airspeed. A downdraft and a sudden shift to tailwind can quickly follow. Your speed over the ground changes slowly, but the airflow over the wings can drop in seconds. A ring of blowing dust or rain evaporating before it reaches the ground may be your only visual clue. Stay clear. More bursts can follow the first.</p>
 <p><strong>“Runway 18 arrival, microburst alert, 30 knot loss, two mile final, threshold wind 170 at 12.”</strong> The 30 kt describes potential airspeed loss on final. The threshold wind is a separate observation. If you hear this before joining final, stay clear of the affected area and tell ATC you need another plan. Adding 30 kt to your target speed won’t make this approach safe.</p>
 <p>If you encounter shear, fly the airplane first and follow the escape procedure for your aircraft. As soon as it’s safe, tell ATC about any escape maneuver and report the location, altitude and airspeed gain or loss. “Wind shear, lost 15 knots at 400 feet on final” is clearer than “negative wind shear,” which can sound like no shear at all. <span class="src">AIM 7-1-22, 7-1-24</span></p>`,
       kdr: { k: "A sudden loss of headwind can cut airspeed and lift before groundspeed changes much.", d: "At 65 kt groundspeed, compare airspeed with a 10 kt headwind and a 10 kt tailwind.", r: "Wind at the threshold can stay light during a microburst on final. Extra speed won’t make the approach safe.", codes: ["PA.I.C.K3b", "PA.I.C.K3h", "PA.III.B.R3"] } },
@@ -19,7 +19,7 @@ export default {
       kdr: { k: "Wind spilling over hangars can tumble into the touchdown zone, even under a clear sky.", d: "With a headwind of 12 kt gusting to 20, what would the half-gust technique add if your handbook allows it?", r: "Using half the peak wind instead of half the gust spread can add excess speed and eat up runway.", codes: ["PA.I.C.K3g", "PA.IV.B.S7"] } },
     { id: "wake", label: "Wake turbulence · AIM 7-4", title: "Wake turbulence",
       body: `<p>As the wings produce lift, they leave two spinning trails of air called vortices. Picture them from rotation through touchdown. Wake is strongest when the airplane is <strong>heavy, clean and slow</strong>. Clean here means the flaps and landing gear are retracted. A large airplane’s vortices can sink several hundred feet per minute and roll a trainer harder than its ailerons can counter. <span class="src">AIM 7-4-2 to 7-4-4</span></p>
-<p>Pick a situation in the diagram. Mark where the jet rotates or touches down. Then trace where its wake could drift.</p>
+<p>Imagine following a large jet on the same runway. Note where its nose comes up for takeoff or its wheels touch down on landing. These points mark where its trail of wake begins or ends. Then allow for the wind to move that wake.</p>
 <ul><li><strong>Both landing on the same runway.</strong> Stay at or above the jet’s approach path. Land beyond its touchdown point only if you have room to stop. Otherwise go around early, clear of the wake.</li>
 <li><strong>Both taking off.</strong> Can you rotate at your normal speed before the jet’s rotation point and climb above its path until you turn clear? If either looks doubtful, wait for more spacing.</li>
 <li><strong>Landing after a departure.</strong> Plan to land well before the jet’s rotation point. If you can’t keep clear of the wake, arrange more spacing.</li></ul>
@@ -30,7 +30,7 @@ export default {
     { id: "scn", label: "Flight decisions", title: "Air you can’t see",
       body: `<p>Imagine the runway is empty but a jet just went around. Where might its wake have drifted? Use the wind, the jet’s path and any alerts to decide whether to continue.</p>`,
       viz: { type: "scenario", opts: { set: "wx3" } },
-      kdr: { k: "A jet that goes around keeps producing lift, so its wake can still settle onto the runway.", d: "You missed the departing jet’s rotation point. Practice a short radio call asking Tower for more spacing.", r: "A successful landing ahead of you can’t rule out another microburst. Stay clear while alerts continue.", codes: ["PA.III.B.R3", "PA.VII.A.R4"] } },
+      kdr: { k: "A jet that goes around keeps producing lift, so its wake can still settle onto the runway.", d: "You’re next for takeoff but missed where the departing jet rotated. Practice a short radio call asking Tower for more spacing.", r: "A successful landing ahead of you can’t rule out another microburst. Stay clear while alerts continue.", codes: ["PA.III.B.R3", "PA.VII.A.R4"] } },
   ],
 };
 
@@ -38,24 +38,24 @@ export const reasoning = {
   "shear": {
     question: "Tower reports a light headwind at the threshold and a microburst on two-mile final. How can both reports be true?",
     why: "A narrow column of sinking air spreads out near the ground. It can produce a sharp change along final while the wind sensor farther down the runway sees only a light breeze. Stay clear and advise ATC.",
-    change: "The pilot ahead reports a gain of 15 knots. Why might the next change be a loss?",
+    change: "The pilot ahead reports a sudden 15 kt gain in airspeed near a microburst. Why might the next change be a loss?",
     answer: "An airplane can first meet the near edge as a headwind. Farther across the outflow, the same spreading air moves away from it. The gain can vanish as fast as it arrived.",
     find: "microburst alert,wind shear report,LLWS,wind shear PIREP,negative wind shear",
     source: "AIM 7-1-22, 7-1-24 · PHAK 12",
   },
   "mech": {
     initial: 1,
-    question: "The headwind increases from 8 gusting 18 to 16 gusting 26. Does the half-gust addition double?",
+    question: "Your headwind increases from 8 kt gusting to 18 to 16 kt gusting to 26. If you add half the gust spread to your approach speed, does that addition double?",
     why: "Both winds have a 10 kt spread. If the airplane’s guidance supports the technique, the addition remains 5 kt. The stronger steady headwind changes your groundspeed.",
-    change: "What if the wind instead becomes 16 gusting 30?",
+    change: "With a 16 kt headwind gusting to 30 kt, how much would the half-gust technique add to approach speed?",
     answer: "The spread becomes 14 kt. Half of that is 7 kt. Recheck the airplane’s guidance, your limits and the available landing distance before deciding to continue.",
     find: "gust factor,half gust,wind additive,approach speed gusts",
     source: "AFH 9",
   },
   "mech/2": {
-    question: "Would changing to the opposite end of this same runway put it on the other side of the hangar’s wake?",
+    question: "The wind blows over a hangar toward the runway. Would landing in the opposite direction move the rough air off the runway?",
     why: "The air still crosses the hangar and reaches the same strip of pavement. Reversing your approach can change where along the flight you meet the disturbance. It cannot move the disturbance upwind.",
-    change: "Which change actually moves the lee side?",
+    change: "A west wind creates eddies east of a hangar. What wind change would move the rough air west of the hangar?",
     answer: "Reverse the wind across the obstacle. The air now leaves the opposite face, so look there for disturbed flow.",
     find: "mechanical turbulence,leeward side,obstruction turbulence,lee downdraft,ridge wind",
     source: "PHAK 12",
@@ -64,7 +64,7 @@ export const reasoning = {
     initial: {mode:"miss"},
     question: "The jet ahead goes around without touching down. Can it still leave a wake across the runway?",
     why: "Yes. The wings still made lift as the jet flew over the runway. Its vortices can sink and drift. Allow at least two minutes after a larger aircraft’s missed approach and increase the interval whenever needed.",
-    change: "The next jet lands long instead. Can you just land short of its touchdown point?",
+    change: "A large jet lands well down your runway. Can you avoid its wake by touching down before the spot where it landed?",
     answer: "You could fly through wake below its path. Stay at or above the jet’s approach and land beyond its touchdown only with adequate spacing and stopping distance. Otherwise go around clear of the wake.",
     find: "wake turbulence,touch and go wake,quartering tailwind,wake after missed approach,larger aircraft spacing,avoid wake turbulence,wake avoidance,wake separation",
     source: "AIM 7-4-4, 7-4-6",

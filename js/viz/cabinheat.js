@@ -1,10 +1,10 @@
 // 172S NAV III §§3 and 7. A wall separates the airstreams. The alert
 // follows cabin gas concentration while the exposure history persists.
-import {ALARM, cleanCabin, airControls, airStep, coNote} from "./cabin-co.js?v=0e62e41bda";
-import {frame, loop} from "./base.js?v=0e62e41bda";
-import {s, reduced} from "../core/util.js?v=0e62e41bda";
-import {ink,dim,gold,blue,bg,red,line,path,box,dot,arrow,label,many,grid} from "./plot.js?v=0e62e41bda";
-import {steel,metal,edge,bracket,halo} from "./drafting.js?v=0e62e41bda";
+import {ALARM, cleanCabin, airControls, airStep, coNote} from "./cabin-co.js?v=826de2cfe4";
+import {frame, loop} from "./base.js?v=826de2cfe4";
+import {s, reduced} from "../core/util.js?v=826de2cfe4";
+import {ink,dim,gold,blue,bg,red,line,path,box,dot,arrow,label,many,grid} from "./plot.js?v=826de2cfe4";
+import {steel,metal,edge,bracket,halo} from "./drafting.js?v=826de2cfe4";
 
 const stream=(d,c)=>`<path d="${d}" stroke="${c}" stroke-width="3" stroke-linecap="round" fill="none" stroke-dasharray="4 12" class="air-dots"/>`;
 const channel=(d,c=edge,w=17)=>path(d,steel,w+2.5)+path(d,bg,w)+path(d,c+"25",w-2);

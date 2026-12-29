@@ -9,7 +9,7 @@ export default {
 <p><strong>“Hold short of the Runway 15 approach area.”</strong> Look for a red sign marked <strong>15-APCH</strong> beside the yellow ladder marking. You can still be on a taxiway with no runway pavement ahead. Keep the entire airplane short of the line until ATC lets you proceed. A tall tail here could interfere with a landing airplane. <span class="src">PHAK Appendix C · AIM 2-3-5, 2-3-8 · AC 150/5340-1M</span></p>
 <p><strong>Leaving a protected area.</strong> The same ladder can also protect an ILS critical area. Match the red sign to ATC’s instruction. If told to hold short of it, stop before the yellow ladder and wait for clearance. On exit, a black ladder on yellow can help you recognize that boundary from the other side. For a runway, look for two solid bars <em>above</em> two dashed rows on yellow. The dashes are nearest you on the pavement. Cross until the last part of the airplane is past the applicable marking. Stay clear of any other runway and advise ATC if space is tight. <span class="src">AIM 2-3-9 · AC 150/5340-18H Fig 1-11</span></p>`,
       viz: { type: "signs", opts: { mode: "learn" } },
-      kdr: { k: "Yellow letters on black identify your taxiway. Black letters and arrows on yellow point to connecting taxiways.", d: "Compare the three signs for Runway 22. Which confirms your location, which points the way and which marks a limit?", r: "A white number on black can look like a runway number. It shows thousands of feet remaining.", codes: ["PA.II.D.K3", "PA.II.D.S7", "PA.II.D.R2"] } },
+      kdr: { k: "Yellow letters on black identify your taxiway. Black letters and arrows on yellow point to connecting taxiways.", d: "Three signs read 22. One has yellow numbers on black, one has black numbers and an arrow on yellow, one has white numbers on red. Which marks your location, a route or a limit?", r: "A white number on black can look like a runway number. It shows thousands of feet remaining.", codes: ["PA.II.D.K3", "PA.II.D.S7", "PA.II.D.R2"] } },
     { id: "drill", label: "Meaning and action drill", title: "Airport sign drill",
       body: `<p><strong>“Taxi via Bravo, Charlie.”</strong> Picture a yellow B on a black panel. The arrow beside A points left and the arrow beside C points right. Say your next turn out loud. “I’m on Bravo. Right on Charlie.” If the signs don’t fit your instructions, stop clear of the conflict and ask.</p>
 <p>Read the branches clockwise from the first one on your left. In an array like this, left turns appear left of the black location panel. Straight and right turns appear to its right. Direction signs normally stand on the left before the junction. A runway exit sign sits on the side of the exit. <span class="src">AIM 2-3-10</span></p>
@@ -22,7 +22,7 @@ export default {
 
 export const reasoning = {
   "learn": {
-    question: "How can three signs all say 22 and mean different things?",
+    question: "You see 22 in yellow on black, in black with an arrow on yellow and in white on red. What does each sign tell you?",
     why: "Yellow numerals on black identify Runway 22 under you. Black numerals with an arrow on yellow point along a route toward 22. White numerals on red mark a mandatory instruction at a boundary.",
     change: "A white 2 on black passes your wing during rollout on 22. What changed?",
     answer: "You just passed a distance sign indicating about 2,000 ft remaining. Confirm your stopping limit separately, especially if you have accepted LAHSO.",
@@ -31,7 +31,7 @@ export const reasoning = {
   },
   "drill": {
     question: "How do you find the next turn without trying to read a whole line of signs at once?",
-    why: "Start with the black location panel. In the multi-branch example, look to its left for the left turn and its right for the right turn. Match the arrow and letter with your clearance and the airport diagram.",
+    why: "Start with the black location panel. For example, a yellow B on black puts you on Bravo. An A with a left arrow points to Alpha, and a C with a right arrow points to Charlie. Match the arrow and letter with your clearance and the airport diagram.",
     change: "Ground says “taxi via Bravo, Charlie.” You see a yellow B on black between A pointing left and C pointing right. Does that clear you to cross Runway 15 on Charlie?",
     answer: "No. Turn right onto Charlie if the way is clear. Hold short of Runway 15 unless ATC specifically clears you to cross. If you’re unsure, stop and ask Ground.",
     find: "taxiway sign array, left and right arrows, direction signs, runway crossing, readable taxi instructions, taxiway direction sign, taxi route arrows",

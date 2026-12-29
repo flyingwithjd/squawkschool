@@ -1,17 +1,17 @@
 // Same proposed departure, different calls to Flight Service. Times are
 // expressed as hours from 00Z on the first date so midnight stays in order.
-import { frame,row,chips } from "./base.js?v=0e62e41bda";
-import { s } from "../core/util.js?v=0e62e41bda";
-import { onRamp,edge,shadow,steel,halo,pine,hangar,mast,ridges } from "./drafting.js?v=0e62e41bda";
-import { cumulus } from "./weather-art.js?v=0e62e41bda";
-import { path,label,box,dot,line,many,blue,dim,gold,ink } from "./plot.js?v=0e62e41bda";
+import { frame,row,chips } from "./base.js?v=826de2cfe4";
+import { s } from "../core/util.js?v=826de2cfe4";
+import { onRamp,edge,shadow,steel,halo,pine,hangar,mast,ridges } from "./drafting.js?v=826de2cfe4";
+import { cumulus } from "./weather-art.js?v=826de2cfe4";
+import { path,label,box,dot,line,many,blue,dim,gold,ink } from "./plot.js?v=826de2cfe4";
 
 const departure=26;
 const calls=[
   [19,"You’re deciding whether the trip looks possible. You haven’t checked the weather yet."],
-  [20,"The trip is exactly six hours away. You want a first look at the route."],
+  [20,"You want a first look at weather along the route."],
   [23,"You need a full briefing. So far you’ve had only a planning outlook."],
-  [25,"You got a full briefing from Flight Service at 23Z. You just need changes on the route."]
+  [25,"You had a full briefing at 23Z on the 14th. You need only the changes along the route."]
 ];
 const kinds=[["standard","Standard"],["abbreviated","Abbreviated"],["outlook","Outlook"]];
 const zulu=hour=>String(hour%24).padStart(2,"0");
@@ -68,8 +68,8 @@ export function mount(host,{start=0,draft={}}={}){
     clock.innerHTML=timePlot(now,hours);
     svg.setAttribute("aria-label",`Flight Service call on day ${now<24?14:15} at ${zulu(now)}00Z. Departure day 15 at 0200Z. ${hours} hour${hours===1?"":"s"} until departure.`);
     status.dataset.result=!chosen?"":correct?"match":"change";
-    f.caption(!chosen?"Your call":correct?"That fits":"Try again",need);
-    const why=!chosen?"Which briefing fits? Check the time to departure and what you already know."
+    f.caption(!chosen?"Your call":correct?"That fits":"Try again",`It’s ${zulu(now)}Z on the ${now<24?"14th":"15th"}. Departure is at 02Z on the 15th. ${need}`);
+    const why=!chosen?"Which Flight Service briefing fits your timing and the information you need?"
       : kind==="outlook"?`From ${zulu(now)}Z to midnight is ${24-now} hours. Add two more to reach 02Z. At six hours or more, ask for an outlook for planning. Get a full briefing closer to departure.`
       : kind==="standard"?"You’re three hours from departure. An outlook helped you plan. Now you need the full picture, so request a standard briefing."
       :"Ask for an abbreviated briefing. Give the source and time of your earlier briefing and say what you need updated. If this were your first call and you needed the full picture, you’d ask for a standard briefing.";

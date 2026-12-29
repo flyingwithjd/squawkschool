@@ -1,4 +1,4 @@
-import { heading } from "./circuit.js?v=0e62e41bda";
+import { heading } from "./circuit.js?v=826de2cfe4";
 
 const aim = "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/";
 const afh = "https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/";
@@ -162,7 +162,7 @@ export function airfieldSteps(plan, variant, pick, decision) {
   const remaining = pick([1,2]);
   const exit = [
     [{...groundWind,title:"Turn off in wind",
-      question:`After clearing, you’ll taxi along Alfa toward the ramp on a heading of ${heading(hdg+180)}. Which quarter will the wind come from on that segment?`,
+      question:`The wind is from ${heading(wind)} magnetic at ${kt} kt. After clearing the runway, you’ll taxi toward the ramp on Alfa, heading ${heading(hdg+180)}. Which quarter will the wind come from?`,
       explanation:`The airplane will be pointing opposite the landing direction. A wind from the ${side} front on approach now comes from the ${opposite} rear. Set the controls for each new heading as you taxi.`},
       [`${opposite} rear`,`${side} front`,`${side} rear`].map(s=>s[0].toUpperCase()+s.slice(1))],
     [{...signs,title:"Read the last distance board",sign:[["distance",String(remaining)]],

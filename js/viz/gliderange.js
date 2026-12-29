@@ -1,9 +1,9 @@
 // Constant sink, horizontal airspeed and wind over flat ground. The
 // arithmetic illustrates drift and range. This isn't a POH glide chart.
-import { h, s } from "../core/util.js?v=0e62e41bda";
-import { frame, chips, slider } from "./base.js?v=0e62e41bda";
+import { h, s } from "../core/util.js?v=826de2cfe4";
+import { frame, chips, slider } from "./base.js?v=826de2cfe4";
 
-import {ridges,hangar,pine} from "./drafting.js?v=0e62e41bda";
+import {ridges,hangar,pine} from "./drafting.js?v=826de2cfe4";
 const plane=new URL("../../assets/skyhawk-small.png",import.meta.url).href;
 const sink=600, horizontal=72, field=6;
 export function footprint(height,wind) {
@@ -87,12 +87,12 @@ export function mount(host) {
     chart.setAttribute("aria-label",`Gliding from ${ft(h)} above the field, ${speed} kt over the ground, ${duration} aloft, ${distance} traveled. The field is 6 NM away.`);
     height.input.setAttribute("aria-valuetext",ft(h)+" above the field");
     title.textContent=distance+" · "+duration+" aloft";
-    explanation.textContent=(delta===0?"That reaches the field with no height to spare." :
-      delta<0 ? `That’s ${difference} NM short of the field.` :
-      `That’s ${difference} NM beyond the field in a straight line.`)
-      +" "+(w ? `At ${speed} kt groundspeed, compare the gold path with the dashed calm path.` :
+    explanation.textContent=`The field is ${field} NM away. `+(delta===0?"You reach it with no height to spare." :
+      delta<0 ? `You fall ${difference} NM short.` :
+      `In a straight glide you can go ${difference} NM beyond it.`)
+      +" "+(w ? `A ${Math.abs(w)} kt ${w<0?"headwind":"tailwind"} gives ${speed} kt groundspeed. Compare with ${decimal(footprint(h,0).nm)} NM in calm air.` :
       "Try a headwind. Does the time aloft change?");
-    compare.textContent=`One ring per minute. ${ft(h)} ÷ 600 ft/min gives ${duration}. At ${speed} kt over the ground that’s ${distance}. Model only. Horizontal airspeed 72 kt, flat terrain, no turns or approach allowance. Use the aircraft’s glide chart and leave margin.`;
+    compare.textContent=`Each ring marks one minute. Start ${ft(h)} above the field. At 600 ft/min, you have ${duration}. At ${speed} kt over the ground that’s ${distance}. Model only. Horizontal airspeed 72 kt, flat terrain, no turns or approach allowance. Use the aircraft’s glide chart and leave margin.`;
     draw();
   }
   const observer=new ResizeObserver(draw);
