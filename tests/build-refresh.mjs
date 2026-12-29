@@ -55,3 +55,37 @@ await diagramTest(async ({p})=>{
   assert.equal(docs.length,3);
   assert.equal(count,5);
 }, {widths:"390"});
+
+// Simulate a cached HTML shell after a deployment. Its gate tag uses the
+// previous version, while the new app imports the current gate. Both must
+// share startup even if the release marker takes longer than the retry.
+await diagramTest(async ({p})=>{
+  const url = base+"/lesson/gl3/load/?keep=1";
+  const html = readFileSync(new URL("../lesson/gl3/load/index.html",import.meta.url),"utf8")
+    .replaceAll(current,changed);
+  const docs = [];
+  p.on("request", r=>{ if (r.isNavigationRequest()) docs.push(r.url()); });
+  await p.route(url,r=>r.fulfill({contentType:"text/html",body:html}),{times:1});
+  let release;
+  const marker = new Promise(resolve => { release=resolve; });
+  await p.route("**/build.txt?*",async r=>{
+    await marker;
+    await r.fulfill({body:current+"\n",contentType:"text/plain"});
+  });
+  const check = p.waitForRequest("**/build.txt?*");
+  const drawing = p.locator("[data-viz=loadfactor] > *").first();
+  try {
+    await p.goto(url);
+    await drawing.waitFor();
+    await check;
+    await p.waitForTimeout(850);
+    assert.deepEqual(docs,[url],"An orphaned gate must not retry a successful lesson");
+    assert.ok(await p.locator("#startup").isHidden());
+  } finally {
+    release();
+  }
+  await p.waitForFunction(build=>document.querySelector('meta[name="build"]')?.content===build,current);
+  await drawing.waitFor();
+  assert.deepEqual(docs,[url,url+"&b="+current]);
+  assert.equal(p.url(),url);
+}, {widths:"390"});

@@ -23,98 +23,109 @@ const unlocked = () => { try { return localStorage.getItem(GATE_KEY) === "1"; } 
 
 // A successful visit goes straight from the form to the requested page.
 // The recovery banner stays out of the layout unless a request stalls or fails.
-const root = document.documentElement, gate = document.getElementById("gate");
-clearTimeout(window.sqsGateTimer);
-root.classList.remove("boot-slow");
-const retryKey = () => "sqs.retry." + (location.pathname.replace(/\/(?:index\.html)?$/, "") || "/");
-export const unlockedAtLoad = unlocked();
-let approved = !gate || unlockedAtLoad, start, failed = false, slow, retrying;
+// A cached page and a fresh app can load this module under different
+// version URLs. They must share one form, one startup timer and one retry.
+export const { unlockedAtLoad, whenUnlocked, watchStartup, retryStartup } =
+  document.documentElement.sqsGate ??= installGate();
 
-export function watchStartup() {
-  clearTimeout(slow);
-  clearTimeout(retrying);
-  root.classList.remove("boot-slow", "boot-error");
-  const timer = slow = setTimeout(() => root.classList.add("boot-slow"), 6000);
-  return () => {
-    if (timer !== slow) return;
-    clearTimeout(timer);
-    root.classList.remove("boot-slow");
-    try { sessionStorage.removeItem(retryKey()); } catch {}
-  };
-}
-
-// Failed modules stay failed in this document. Retry once, only when
-// access has been saved and a reload won't lose a pending code.
-export function retryStartup(error, retry = true) {
-  clearTimeout(slow);
+function installGate() {
+  const root = document.documentElement, gate = document.getElementById("gate");
+  clearTimeout(window.sqsGateTimer);
   root.classList.remove("boot-slow");
-  try {
-    if (retry && unlocked() && navigator.onLine && !sessionStorage.getItem(retryKey())) {
-      sessionStorage.setItem(retryKey(), "1");
-      // A successful navigation cancels the pending retry in watchStartup.
-      retrying = setTimeout(() => location.reload(), 600);
-      return;
+  // A successful load may only clear the retry for its own build. An older
+  // gate cached before the shared handler shipped can still have one pending.
+  const version = new URL(import.meta.url).searchParams.get("v") || "dev";
+  const retryKey = () => "sqs.retry." + version + "." + (location.pathname.replace(/\/(?:index\.html)?$/, "") || "/");
+  const unlockedAtLoad = unlocked();
+  let approved = !gate || unlockedAtLoad, start, failed = false, slow, retrying;
+
+  function watchStartup() {
+    clearTimeout(slow);
+    clearTimeout(retrying);
+    root.classList.remove("boot-slow", "boot-error");
+    const timer = slow = setTimeout(() => root.classList.add("boot-slow"), 6000);
+    return () => {
+      if (timer !== slow) return;
+      clearTimeout(timer);
+      root.classList.remove("boot-slow", "boot-error");
+      try { sessionStorage.removeItem(retryKey()); } catch {}
+    };
+  }
+
+  // Failed modules stay failed in this document. Retry once, only when
+  // access has been saved and a reload won't lose a pending code.
+  function retryStartup(error, retry = true) {
+    clearTimeout(slow);
+    root.classList.remove("boot-slow");
+    try {
+      if (retry && unlocked() && navigator.onLine && !sessionStorage.getItem(retryKey())) {
+        sessionStorage.setItem(retryKey(), "1");
+        // A successful navigation cancels the pending retry in watchStartup.
+        retrying = setTimeout(() => location.reload(), 600);
+        return;
+      }
+    } catch { /* Manual retry works without storage. */ }
+    if (error) console.error("Page unavailable", error);
+    root.classList.add("boot-error");
+  }
+
+  let ready = approved ? watchStartup() : null;
+  async function openPage() {
+    if (!approved) return;
+    if (failed) return retryStartup();
+    if (!start) return;
+    // Allow layout and canvas sizing behind the accepted form until the
+    // requested view has mounted. No empty header between Enter and content.
+    root.classList.remove("locked");
+    try {
+      await start();
+      ready();
+      if (gate) gate.hidden = true;
+    } catch (error) {
+      retryStartup(error);
     }
-  } catch { /* Manual retry works without storage. */ }
-  if (error) console.error("Page unavailable", error);
-  root.classList.add("boot-error");
-}
-
-let ready = approved ? watchStartup() : null;
-async function openPage() {
-  if (!approved) return;
-  if (failed) return retryStartup();
-  if (!start) return;
-  // Allow layout and canvas sizing behind the accepted form until the
-  // requested view has mounted. No empty header between Enter and content.
-  root.classList.remove("locked");
-  try {
-    await start();
-    ready();
-    if (gate) gate.hidden = true;
-  } catch (error) {
-    retryStartup(error);
   }
-}
 
-function scriptError(event) {
-  if (event.target instanceof HTMLScriptElement && (event.target.type === "module" || event.target.defer)) failed = true;
-}
-window.addEventListener("error", scriptError, true);
-document.addEventListener("DOMContentLoaded", () => {
-  window.removeEventListener("error", scriptError, true);
-  // An aborted import can prevent the entry script running at all.
-  if (!start) {
-    failed = true;
+  function scriptError(event) {
+    if (event.target instanceof HTMLScriptElement && (event.target.type === "module" || event.target.defer)) failed = true;
+  }
+  window.addEventListener("error", scriptError, true);
+  document.addEventListener("DOMContentLoaded", () => {
+    window.removeEventListener("error", scriptError, true);
+    // An aborted import can prevent the entry script running at all.
+    if (!start) {
+      failed = true;
+      openPage();
+    }
+  }, {once:true});
+
+  function whenUnlocked(run) {
+    start = run;
     openPage();
   }
-}, {once:true});
 
-export function whenUnlocked(run) {
-  start = run;
-  openPage();
-}
-
-if (approved) openPage();
-else {
-  root.classList.add("locked");
-  gate.hidden = false;
-  const form = gate.querySelector("form"), inp = gate.querySelector("input"), err = gate.querySelector(".gate-err");
-  inp.addEventListener("input", () => { err.textContent = ""; inp.removeAttribute("aria-invalid"); });
-  function submit() {
-    if (approved) return;
-    if (!checkCode(inp.value)) { err.textContent = "That code didn't work. Try again."; inp.setAttribute("aria-invalid", "true"); inp.select(); return; }
-    try { localStorage.setItem(GATE_KEY, "1"); } catch {}
-    inp.value = "";
-    inp.disabled = form.querySelector("button").disabled = true;
-    err.textContent = "Access granted.";
-    gate.classList.add("approved");
-    approved = true;
-    document.dispatchEvent(new Event("sqs:approved"));
-    ready = watchStartup();
-    openPage();
+  if (approved) openPage();
+  else {
+    root.classList.add("locked");
+    gate.hidden = false;
+    const form = gate.querySelector("form"), inp = gate.querySelector("input"), err = gate.querySelector(".gate-err");
+    inp.addEventListener("input", () => { err.textContent = ""; inp.removeAttribute("aria-invalid"); });
+    function submit() {
+      if (approved) return;
+      if (!checkCode(inp.value)) { err.textContent = "That code didn't work. Try again."; inp.setAttribute("aria-invalid", "true"); inp.select(); return; }
+      try { localStorage.setItem(GATE_KEY, "1"); } catch {}
+      inp.value = "";
+      inp.disabled = form.querySelector("button").disabled = true;
+      err.textContent = "Access granted.";
+      gate.classList.add("approved");
+      approved = true;
+      document.dispatchEvent(new Event("sqs:approved"));
+      ready = watchStartup();
+      openPage();
+    }
+    form.onsubmit = event => { event.preventDefault(); submit(); };
+    if (form.dataset.pending) submit();
+    if (!approved) inp.focus();
   }
-  form.onsubmit = event => { event.preventDefault(); submit(); };
-  if (form.dataset.pending) submit();
-  if (!approved) inp.focus();
+  return { unlockedAtLoad, whenUnlocked, watchStartup, retryStartup };
 }

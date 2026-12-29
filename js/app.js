@@ -1,4 +1,4 @@
-import { preloadImports } from "./core/preload.js?v=f818a7bc6f";
+import { preloadImports, version as moduleBuild } from "./core/preload.js?v=f818a7bc6f";
 import { S, exportJSON } from "./core/store.js?v=f818a7bc6f";
 import { h, download } from "./core/util.js?v=f818a7bc6f";
 import { unlockedAtLoad, whenUnlocked, watchStartup, retryStartup } from "./gate.js?v=f818a7bc6f";
@@ -149,7 +149,9 @@ whenUnlocked(() => {
   }
   // Don't replace a page while someone is typing the code or just after
   // their first sign-in. Check on their next visit or return to this tab.
-  if (unlockedAtLoad) setTimeout(check, 1500);
+  // A stale document can request an old entry URL but receive a new app.
+  // Check that combination immediately, before the old gate retries startup.
+  if (unlockedAtLoad) setTimeout(check, moduleBuild && moduleBuild !== current ? 0 : 1500);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && !document.documentElement.classList.contains("locked")) check();
   });
