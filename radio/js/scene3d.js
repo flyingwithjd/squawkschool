@@ -1,13 +1,13 @@
-import {addRunwaySystems} from './runway-systems.js?v=51bc0a944e';
-import {pairTrafficLeg,pathTools} from "./motion.js?v=51bc0a944e";
-import {pavement} from "./pavement.js?v=51bc0a944e";
-import {addHorizon,horizonFor} from "./horizon.js?v=51bc0a944e";
-import {populateValley} from "./valley.js?v=51bc0a944e";
+import {addRunwaySystems} from './runway-systems.js?v=b195fa0acb';
+import {pairTrafficLeg,pathTools} from "./motion.js?v=b195fa0acb";
+import {pavement} from "./pavement.js?v=b195fa0acb";
+import {addHorizon,horizonFor} from "./horizon.js?v=b195fa0acb";
+import {populateValley} from "./valley.js?v=b195fa0acb";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=51bc0a944e";
-import {trafficLocation} from "./diagram.js?v=51bc0a944e";
-import { buildAircraftModel } from "./aircraft-models.js?v=51bc0a944e";
+import {trafficModel} from "../data/traffic.js?v=b195fa0acb";
+import {trafficLocation} from "./diagram.js?v=b195fa0acb";
+import { buildAircraftModel } from "./aircraft-models.js?v=b195fa0acb";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the
@@ -666,7 +666,7 @@ function makeFuelTruck(glows) {
   }};
 }
 
-export function createAirportScene(container, airport, weather = null) {
+export function createAirportScene(container, airport, weather = null, {layoutTraffic} = {}) {
   const canvas = document.createElement("canvas");
   container.prepend(canvas);
 
@@ -841,7 +841,7 @@ export function createAirportScene(container, airport, weather = null) {
       else if(!speakerFocus)focusSpeaker({trafficId:id,watchTraffic:true,inspect:true});
     };
     container.append(button);
-    return {button,detail,name,label,width:144};
+    return {button,detail,name,label,id,width:144};
   }
 
   const projected=new THREE.Vector3();
@@ -893,6 +893,7 @@ export function createAirportScene(container, airport, weather = null) {
     // A line of aircraft on final can project onto the same edge. Keep
     // 6px between 144x44 tags, splitting into columns on short screens.
     if(!visibleTags.length)return;
+    if(layoutTraffic)return layoutTraffic(visibleTags,w,h);
     const rows=1+Math.floor((bottom-8)/50);
     let width=144;
     if(visibleTags.length>rows){

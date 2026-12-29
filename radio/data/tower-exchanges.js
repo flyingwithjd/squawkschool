@@ -1,7 +1,7 @@
 // Short flights with a change of instruction or a second pilot decision.
 // The same scripts feed the practice pool, recordings and worked examples.
-import {practice,item,runway,land,takeoff,hold,moving} from "./practice-kit.js?v=51bc0a944e";
-import {cherokee,skyhawk,bonanza,cirrus} from "./traffic.js?v=51bc0a944e";
+import {practice,item,runway,land,takeoff,hold,moving} from "./practice-kit.js?v=b195fa0acb";
+import {cherokee,skyhawk,bonanza,cirrus} from "./traffic.js?v=b195fa0acb";
 const local="KSQM",regional="KSQR";
 const first=["easy","medium"],mixed=["medium","hard"],hard=["hard"];
 const surface="AIM 4-3-18 · JO 7110.65 3-7-2";

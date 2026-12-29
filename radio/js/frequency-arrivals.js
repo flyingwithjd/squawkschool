@@ -2,7 +2,7 @@
 // fields are at sea level. Distances, like the other traffic tracks, use
 // the airport model's compressed scale, not a real navigation display.
 // FAA AIM 4-1-9, 4-2-3. AC 90-66C App A and Fig 2. JO 7110.65 3-10-1.
-import {point} from "./frequency-motion.js?v=51bc0a944e";
+import {point} from "./frequency-motion.js?v=b195fa0acb";
 
 export function inboundStart(w){
   const {field,frame:f}=w;

@@ -1,9 +1,9 @@
 // Short, airport-specific radio exchanges use the same flight, COM, traffic,
 // replay and grading engine as the course. Text is authored in the common
 // runway frame and rotated once by runwayPlan, just like the full flights.
-import {AIRPORTS} from "./airports.js?v=51bc0a944e";
-import {controllerCalls} from "./controller-calls.js?v=51bc0a944e";
-import {pickTraffic,trafficAt} from "./traffic.js?v=51bc0a944e";
+import {AIRPORTS} from "./airports.js?v=b195fa0acb";
+import {controllerCalls} from "./controller-calls.js?v=b195fa0acb";
+import {pickTraffic,trafficAt} from "./traffic.js?v=b195fa0acb";
 
 export const item=(label,words,hint)=>({label,any:words.split("|"),critical:true,hint});
 export const runway={runway:"28R",runwayCritical:true};

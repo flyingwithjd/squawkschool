@@ -1,11 +1,11 @@
-import {esc} from "../../js/core/util.js?v=51bc0a944e";
-import {frequencyFields,airportById} from "../data/frequency-calls.js?v=51bc0a944e";
-import {frequencyTakes} from "../data/frequency-audio.js?v=51bc0a944e";
-import {createFrequency} from "./frequency-world.js?v=51bc0a944e";
-import {movingMap} from "./frequency-map.js?v=51bc0a944e";
-import {flightPosition} from "./frequency-arrivals.js?v=51bc0a944e";
-import {phaseLabels,objective} from "./frequency-guide.js?v=51bc0a944e";
-import {overlapGate} from "./overlap.js?v=51bc0a944e";
+import {esc} from "../../js/core/util.js?v=b195fa0acb";
+import {frequencyFields,airportById} from "../data/frequency-calls.js?v=b195fa0acb";
+import {frequencyTakes} from "../data/frequency-audio.js?v=b195fa0acb";
+import {createFrequency} from "./frequency-world.js?v=b195fa0acb";
+import {movingMap,trafficButtons} from "./frequency-map.js?v=b195fa0acb";
+import {flightPosition} from "./frequency-arrivals.js?v=b195fa0acb";
+import {phaseLabels,objective} from "./frequency-guide.js?v=b195fa0acb";
+import {overlapGate} from "./overlap.js?v=b195fa0acb";
 
 const icons={
   back:"M14 6l-6 6 6 6",next:"M10 6l6 6-6 6",
@@ -381,10 +381,12 @@ export function mountFrequency(session){
         $("view").disabled=true;
         $("view").querySelector("span").textContent="Opening…";
         try{
-          const mod=await import("./scene3d.js?v=51bc0a944e");
+          const mod=await import("./scene3d.js?v=b195fa0acb");
           if(destroyed)return;
           $("three").hidden=false;
-          scene=mod.createAirportScene($("three"),w.airport,{...w.weather,aircraft:store.model});
+          scene=mod.createAirportScene($("three"),w.airport,{...w.weather,aircraft:store.model},{
+            layoutTraffic:(tags,width,height)=>trafficButtons(w,tags,width,height)
+          });
           scene.placeAtNode(w.own.phase==="downwind"?(w.field.tower?"dw_mid":"dw_30"):"ramp");
           scene.setTraffic([]);
         }catch{
@@ -402,7 +404,7 @@ export function mountFrequency(session){
       $("view").innerHTML=icon(showScene?"map":"view")+`<span>${showScene?"Map":"3D"}</span>`;
       scene.setPaused(!showScene||paused);
       updateScene();
-      if(!showScene)stage.draw(true);
+      if(!showScene){scene.clearSpeakerFocus();stage.draw(true);}
     }
     // One playback owns an air slot. Stop, pause, end, and late network
     // completions are idempotent. The clock uses captions if audio fails.

@@ -1,7 +1,7 @@
 // The overview and the outside view share real track positions. The map
 // is aligned to the active runway like the study cards, not north-up.
-import {phaseLabels} from "./frequency-guide.js?v=51bc0a944e";
-import {point} from "./frequency-motion.js?v=51bc0a944e";
+import {phaseLabels} from "./frequency-guide.js?v=b195fa0acb";
+import {point} from "./frequency-motion.js?v=b195fa0acb";
 const gold="#ffc265",sky="#89dafa",mint="#85e6c0",ink="#0b1724";
 const tau=Math.PI*2;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -235,6 +235,41 @@ function icon(c,x,y,a,k,color,hot,clock){
   c.shadowBlur=0;c.shadowColor="transparent";c.fillStyle="#173043";
   c.fillRect(-1.65,-8,3.3,3.7);c.fillRect(-1.25,.8,2.5,2.2);
   c.restore();
+}
+
+// Use the frame edges as a traffic strip. The middle remains clear
+// even with all six aircraft in view on a phone. Keep the button order
+// stable while the bearing to each moving airplane changes.
+export function trafficButtons(w,tags,width,height){
+  if(!tags.length||!width||!height)return;
+  const gap=6,wide=width>=600;
+  const rows=tags.length*(wide?140:115)+gap<=width?1:2;
+  const perRow=Math.ceil(tags.length/rows);
+  const active=w.air.active;
+  for(let i=0;i<tags.length;i++){
+    const tag=tags[i],{button,id,inspecting}=tag;
+    const n=i<perRow?perRow:tags.length-perRow;
+    const span=Math.min(inspecting?230:144,Math.floor((width-gap*(n+1))/n));
+    const left=Math.round((width-n*(span+gap)+gap)*.5+(i%perRow)*(span+gap));
+    const top=i<perRow?gap:height-36-gap;
+    const name=inspecting?tag.label+" · Back to me":span<128?tag.label.split(" ").at(-1):tag.label;
+    const angle=inspecting?180:Math.round(Math.atan2(tag.py-top-18,tag.px-left-16)*180/Math.PI);
+    const plane=w.planes.get(id);
+    const detail=plane?phaseLabels[plane.phase]+" · "+feet(plane.p):"";
+    const label=inspecting?"Return to my aircraft":"View "+tag.label+" · "+detail;
+    const onAir=active?.who?.id===id||active?.target===id;
+    if(tag.detail.hidden===false)tag.detail.hidden=true;
+    if(tag.name.textContent!==name)tag.name.textContent=name;
+    if(button.title!==label){
+      button.title=label;
+      button.setAttribute("aria-label",label);
+    }
+    if(tag.hot!==onAir)button.classList.toggle("fq-speaking",onAir);
+    if(tag.width!==span||!button.style.width)button.style.width=span+"px";
+    if(tag.angle!==angle)button.style.setProperty("--bearing",angle+"deg");
+    if(tag.left!==left||tag.top!==top)button.style.transform=`translate(${left}px,${top}px)`;
+    Object.assign(tag,{left,top,width:span,angle,hot:onAir});
+  }
 }
 
 export function movingMap(canvas,w,{setup=false,coaching=()=>false}={}){

@@ -1,14 +1,14 @@
 // The simulation clock is independent of speech recognition and UI. A
 // seed controls the initial traffic picture. The radio and the aircraft
 // then respond to the student's actual calls and to one another.
-import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=51bc0a944e";
-import {createAirport} from "../data/airports.js?v=51bc0a944e";
-import {buildCallsign,canAbbreviate} from "./callsign.js?v=51bc0a944e";
-import {flightFrame,point,TrackedAircraft} from "./frequency-motion.js?v=51bc0a944e";
-import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=51bc0a944e";
-import {AirChannel} from "./frequency-channel.js?v=51bc0a944e";
-import {LocalTraffic,leadTraffic,runwayBlock} from "./frequency-traffic.js?v=51bc0a944e";
-import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=51bc0a944e";
+import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=b195fa0acb";
+import {createAirport} from "../data/airports.js?v=b195fa0acb";
+import {buildCallsign,canAbbreviate} from "./callsign.js?v=b195fa0acb";
+import {flightFrame,point,TrackedAircraft} from "./frequency-motion.js?v=b195fa0acb";
+import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=b195fa0acb";
+import {AirChannel} from "./frequency-channel.js?v=b195fa0acb";
+import {LocalTraffic,leadTraffic,runwayBlock} from "./frequency-traffic.js?v=b195fa0acb";
+import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=b195fa0acb";
 
 const landingClearance={full:"land",option:"option",tng:"touch",low:"low",stopgo:"stopGo"};
 const turningClearance={full:"baseFull",option:"baseOption",tng:"baseTouch",low:"baseLow",stopgo:"baseStopGo"};

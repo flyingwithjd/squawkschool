@@ -330,6 +330,13 @@ body.in-sim.fq-running{overflow:auto;overscroll-behavior:auto;width:auto;height:
   .fq-room *{transition:none!important;animation:none!important}
 }
 
+.fq-room .fs-traffic:not([hidden]){
+  height:36px;padding:0 8px;column-gap:5px;background:#091523ec;border:1px solid #45647b;
+  color:#addef6;grid-template-rows:1fr;border-radius:8px;font:600 12px/1.3 var(--mono)
+}
+.fq-room .fs-traffic::before{grid-row:1;width:7px;height:7px}
+.fq-room .fs-traffic.fq-speaking{color:#93f5cb;background:#103229ef;border-color:#63c4a2}
+.fq-room .fs-traffic:is(:hover,:focus-visible){background:#30251a;border-color:var(--amber);color:var(--amber)}
 .fq-3d .fq-overlay{top:auto;bottom:11px;left:auto;right:14px}
 .fq-3d .fq-traffic-status{padding-right:96px}
 @media(max-width:860px){

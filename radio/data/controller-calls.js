@@ -1,5 +1,5 @@
-import {buildCallsign,canAbbreviate} from "../js/callsign.js?v=51bc0a944e";
-import {spokenExample} from "../js/phraseology.js?v=51bc0a944e";
+import {buildCallsign,canAbbreviate} from "../js/callsign.js?v=b195fa0acb";
+import {spokenExample} from "../js/phraseology.js?v=b195fa0acb";
 
 // AIM 4-2-4. Each controller first identifies the aircraft in full. Only a
 // later transmission from that controller can introduce a shorter address.

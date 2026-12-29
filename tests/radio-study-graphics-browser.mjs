@@ -16,10 +16,42 @@ try{
     const {scenarios,buildScenario}=await import("./data/scenario-lessons.js");
     const {studyGraphic}=await import("./js/scenario-visual.js");
     const {attachMotion}=await import("./js/call-motion.js");
-    const {pavementMetrics}=await import("./js/frequency-map.js");
+    const {pavementMetrics,trafficButtons}=await import("./js/frequency-map.js");
     const {createFrequency}=await import("./js/frequency-world.js");
     const issues=[],entries=[],moves={},labels=[];
-    const frame=createFrequency({seed:100,start:"hold"}).frame;
+    const w=createFrequency({seed:100,start:"hold"}),frame=w.frame;
+    const strip=document.createElement("section");
+    strip.className="fq-room";
+    strip.style.cssText="position:fixed;left:0;top:0;padding:0;pointer-events:none";
+    document.body.append(strip);
+    await document.fonts.ready;
+    const tags=w.fleet.map((a,i)=>{
+      const button=document.createElement("button"),name=document.createElement("span"),detail=document.createElement("small");
+      button.className="fs-traffic";
+      button.append(name,detail);strip.append(button);
+      return {id:a.id,label:a.call,button,name,detail,px:i*150,py:i%2?640:-240};
+    });
+    for(const [width,height] of [[288,146],[300,171],[370,200],[620,315],[768,590]]){
+      for(let i=1;i<=tags.length;i++){
+        const shown=tags.slice(0,i);
+        trafficButtons(w,shown,width,height);
+        for(const [j,t] of shown.entries()){
+          const h=t.button.offsetHeight;
+          if(t.left<0||t.top<0||t.left+t.button.offsetWidth>width||t.top+h>height||
+             t.top<height/2+24&&t.top+h>height/2-24||t.name.scrollWidth>t.name.clientWidth+1||
+             shown.slice(j+1).some(b=>b.top===t.top&&t.left+t.button.offsetWidth>b.left)){
+            issues.push("3D traffic overlaps at "+width+" / "+i+" / "+t.label);
+          }
+        }
+      }
+    }
+    for(const t of tags){
+      t.inspecting=true;
+      trafficButtons(w,[t],288,146);
+      if(!t.name.textContent.includes(t.label)||t.name.scrollWidth>t.name.clientWidth+1||
+          t.button.getAttribute("aria-label")!=="Return to my aircraft")issues.push("Inspection control "+t.label);
+    }
+    strip.remove();
     for(const compact of [false,true])for(let k=.1;k<4.5;k+=.025){
       const m=pavementMetrics(frame,k,compact);
       if(m.stop-m.mark-2*m.step-m.scale*16<4)issues.push("Hold line touches aircraft at "+k);
