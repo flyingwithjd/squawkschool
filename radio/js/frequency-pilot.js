@@ -1,10 +1,10 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {evaluateTransmission} from "./evaluator.js?v=b195fa0acb";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=b195fa0acb";
-import {inboundRange} from "./frequency-arrivals.js?v=b195fa0acb";
-import {PHONETIC} from "./callsign.js?v=b195fa0acb";
-import {departureBearing} from "./departure.js?v=b195fa0acb";
+import {evaluateTransmission} from "./evaluator.js?v=33d76644fd";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=33d76644fd";
+import {inboundRange} from "./frequency-arrivals.js?v=33d76644fd";
+import {PHONETIC} from "./callsign.js?v=33d76644fd";
+import {departureBearing} from "./departure.js?v=33d76644fd";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});
@@ -137,7 +137,7 @@ export function readPilot(w,text,voice=false){
     return deny("State one plan, either closed traffic or your direction of departure.","direction");
   if(tower&&phase==="hold"&&!["takeoff","lineup"].includes(need)&&(unsafe||rolling))
     return deny("Remain behind the hold line. Only Tower can clear you for takeoff.","negativeTakeoff");
-  if(tower&&["hold","entering","lined"].includes(phase)&&need!=="takeoff"&&need!=="lineup"&&
+  if(tower&&!w.takingOff&&["hold","entering","lined"].includes(phase)&&need!=="takeoff"&&need!=="lineup"&&
       (unsafe||rolling))return concern("Only a separate takeoff clearance authorizes the takeoff roll.",
         phase==="lined"?"waitInPosition":null);
   if(FLYING.includes(phase)){

@@ -2,7 +2,7 @@
 // fields are at sea level. Distances, like the other traffic tracks, use
 // the airport model's compressed scale, not a real navigation display.
 // FAA AIM 4-1-9, 4-2-3. AC 90-66C App A and Fig 2. JO 7110.65 3-10-1.
-import {point} from "./frequency-motion.js?v=b195fa0acb";
+import {point} from "./frequency-motion.js?v=33d76644fd";
 
 export function inboundStart(w){
   const {field,frame:f}=w;
@@ -101,7 +101,8 @@ export function startApproach(w){
   w.expect("listen");
   if(e.straight){
     w.note("Straight-in","You were assigned a three-mile report. Runway traffic still determines when Tower can clear you to land.");
-    p.move("straightIn",[point(686,f.center,1600),point(f.end+270,f.center,980)],69,()=>{
+    const intercept=Math.min(686,(p.p.u+f.end+270)*.5);
+    p.move("straightIn",[point(intercept,f.center,1600),point(f.end+270,f.center,980)],69,()=>{
       w.straightFinal=true;
       w.expect("threeFinal");
       w.updateFinal(66);
@@ -132,9 +133,15 @@ export function startApproach(w){
         return;
       }
       w.expect("giveSpace");
-      const v=outer.v+f.side*83;
-      p.move("outside",[point(-441,v,1000),point(-510,v-f.side*65,1000),
-        point(-470,outer.v,1000),turn],42,()=>{
+      // Remain well outside the pattern at the same altitude. Tangents
+      // at both endpoints point along the 45, so the merge delay never
+      // causes a turn back through the inbound track.
+      const outside=Array.from({length:48},(_,i)=>{
+        const a=(i+1)*Math.PI/24;
+        const across=48*(1-Math.cos(a)),along=48*Math.sin(a);
+        return point(outer.u+across+along,outer.v+f.side*(across-along),1000);
+      });
+      p.move("outside",[...outside,turn],42,()=>{
         if(w.need==="giveSpace")w.missed("spacing");
         w.expect("listen");
         join();
@@ -142,7 +149,7 @@ export function startApproach(w){
     }else p.move("approaching",[turn],10,join);
   };
   if(!e.overhead){
-    p.move("approaching",[point(-206,outer.v+f.side*131,1430),outer],58,check);
+    p.move("approaching",[point(-234,outer.v+f.side*172,1430),point(-434,outer.v+f.side*99,1000),outer],58,check);
     return;
   }
   w.note("Far-side arrival","You planned to cross above the pattern, descend outside and return on the 45°.");

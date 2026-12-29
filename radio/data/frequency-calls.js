@@ -2,9 +2,9 @@
 // station are distinct: a controller talking to a visitor is still the
 // controller. Only the exact selected aircraft's identifier is spliced in.
 // AIM 4-1-9, 4-2, 4-3; JO 7110.65 3-7 through 3-10.
-import {cherokee,bonanza,mooney,cirrus,skyhawk,diamond} from "./traffic.js?v=b195fa0acb";
-import {spellString,speakRunway} from "../js/callsign.js?v=b195fa0acb";
-import {pilotVoicesByModel} from "../js/traffic-voices.js?v=b195fa0acb";
+import {cherokee,bonanza,mooney,cirrus,skyhawk,diamond} from "./traffic.js?v=33d76644fd";
+import {spellString,speakRunway} from "../js/callsign.js?v=33d76644fd";
+import {pilotVoicesByModel} from "../js/traffic-voices.js?v=33d76644fd";
 
 export const frequencyFields=[
   {id:"KSQM",short:"Liberty",name:"Liberty Municipal",side:"right",rw:"32",hold:"Mike",exit:"Foxtrot",tower:true,station:"tower",freq:"118.1"},

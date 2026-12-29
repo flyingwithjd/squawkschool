@@ -1,6 +1,6 @@
-import {entryCue} from "./frequency-arrivals.js?v=b195fa0acb";
-import {intention,clearedWords,turnSide} from "./frequency-pilot.js?v=b195fa0acb";
-import {localRunway} from "../data/frequency-calls.js?v=b195fa0acb";
+import {entryCue} from "./frequency-arrivals.js?v=33d76644fd";
+import {intention,clearedWords,turnSide} from "./frequency-pilot.js?v=33d76644fd";
+import {localRunway} from "../data/frequency-calls.js?v=33d76644fd";
 
 export const phaseLabels={
   entering:"Lining up",lined:"Stopped on runway",stopped:"Stopped on runway",braking:"Landing roll",low:"Low approach",
@@ -115,7 +115,10 @@ export function objective(w){
   if(p.phase==="stopped"||p.phase==="braking")return stage("Stop and go","Stop on the runway before taking off again. Advise Tower or traffic of any delay.");
   if(p.phase==="low")return stage("Low approach","Stay airborne and continue in the pattern.");
   if(w.taxiWait||w.taxiQueue)return stage("Wait for traffic","Remain stopped until the way ahead is open.");
-  if(p.phase==="entering")return stage("Line up and stop","Taxi onto the runway. Stop on the centerline facing the departure direction.");
+  if(p.phase==="entering"&&w.takingOff)return stage("Departing "+rw,f.tower?
+    "Tower cleared you for takeoff. Listen for your next instruction.":
+    "You announced your departure. Keep watching and listening for other traffic.");
+  if(p.phase==="entering")return stage("Line up and wait","Stop on the runway centerline and wait for a separate takeoff clearance.");
   if(p.phase==="lined")return stage("Wait on the centerline","You’re stopped on the runway. Listen for takeoff clearance. Verify with Tower if unsure.",tw("in position "+rw+", verify takeoff clearance"));
   if(w.waiting)return stage("Hold short","Tower will call when there’s room. Stay behind the line.");
   if(p.phase==="taxi"||p.phase==="parking")return stage("Monitor "+w.label,"Follow the taxi route and watch for traffic.");

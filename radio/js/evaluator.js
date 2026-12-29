@@ -3,12 +3,12 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=b195fa0acb";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=b195fa0acb";
-import {requestedPart} from "./clarifications.js?v=b195fa0acb";
-import {departureBearing,departureChecks} from "./departure.js?v=b195fa0acb";
-import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=b195fa0acb";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=b195fa0acb";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=33d76644fd";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=33d76644fd";
+import {requestedPart} from "./clarifications.js?v=33d76644fd";
+import {departureBearing,departureChecks} from "./departure.js?v=33d76644fd";
+import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=33d76644fd";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=33d76644fd";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -1348,7 +1348,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
     }
     answer=answer.replace(/\baircraftid\b/g,"").trim();
     const confirm=spec.verifyAtis && /^(?:affirmative|affirm|yes)(?: we have it| i have it)?$/.test(answer);
-    needsAtis=!!spec.verifyAtis && /^(?:(?:negative|no)(?: atis)?|(?:we |i )?(?:don t|do not|dont) have (?:it|(?:the )?atis))$/.test(answer);
+    needsAtis=!!spec.verifyAtis && /^(?:(?:negative|no)(?: atis)?|(?:negative )?(?:we |i )?(?:don t|do not|dont) have (?:it|(?:the )?(?:atis|(?:current )?information)))$/.test(answer);
     // A negative reply is valid as a request for the current information.
     // The exchange stays open until the pilot returns with the actual code.
     const hasLetter=needsAtis || (!denied && !/\bnegative\b/.test(spoken) &&

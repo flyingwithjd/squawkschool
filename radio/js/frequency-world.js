@@ -1,14 +1,14 @@
 // The simulation clock is independent of speech recognition and UI. A
 // seed controls the initial traffic picture. The radio and the aircraft
 // then respond to the student's actual calls and to one another.
-import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=b195fa0acb";
-import {createAirport} from "../data/airports.js?v=b195fa0acb";
-import {buildCallsign,canAbbreviate} from "./callsign.js?v=b195fa0acb";
-import {flightFrame,point,TrackedAircraft} from "./frequency-motion.js?v=b195fa0acb";
-import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=b195fa0acb";
-import {AirChannel} from "./frequency-channel.js?v=b195fa0acb";
-import {LocalTraffic,leadTraffic,runwayBlock} from "./frequency-traffic.js?v=b195fa0acb";
-import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=b195fa0acb";
+import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=33d76644fd";
+import {createAirport} from "../data/airports.js?v=33d76644fd";
+import {buildCallsign,canAbbreviate} from "./callsign.js?v=33d76644fd";
+import {flightFrame,point,TrackedAircraft,takeoffTrack} from "./frequency-motion.js?v=33d76644fd";
+import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=33d76644fd";
+import {AirChannel} from "./frequency-channel.js?v=33d76644fd";
+import {LocalTraffic,leadTraffic,runwayBlock} from "./frequency-traffic.js?v=33d76644fd";
+import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=33d76644fd";
 
 const landingClearance={full:"land",option:"option",tng:"touch",low:"low",stopgo:"stopGo"};
 const turningClearance={full:"baseFull",option:"baseOption",tng:"baseTouch",low:"baseLow",stopgo:"baseStopGo"};
@@ -25,8 +25,8 @@ function different(cs,a){
   return canAbbreviate({...cs,body:"0"+cs.body},[a]);
 }
 export function createFrequency(options={}){return new FrequencyWorld(options);}
-class FrequencyWorld{
-  constructor(options){
+export class FrequencyWorld{
+  constructor(options,Traffic=LocalTraffic){
     const {field="KSQM",seed=Math.floor(Math.random()*0xffffffff),start="arrival",tail="N198TX",type="Skyhawk",density="busy"}=options;
     const f=this.field=airportById(field);
     this.cs=buildCallsign(tail,type,f.id);
@@ -62,7 +62,7 @@ class FrequencyWorld{
     this.planes=new Map();
     this.runway=this.slot=null;
     this.air=new AirChannel(this);
-    this.traffic=new LocalTraffic(this);
+    this.traffic=new Traffic(this,options);
     const frame=this.frame;
     const p=this.start==="arrival"?{...point(-65,frame.down,1000),hdg:(frame.hdg+180)%360}:frame[this.start]||point(0,0,2500);
     this.own=new TrackedAircraft(this,null,p,this.start==="arrival"?"downwind":this.start);
@@ -366,7 +366,7 @@ class FrequencyWorld{
           own.place("lined");
           own.hdg=frame.hdg;
           this.readyAt=Math.max(this.departureUntil||0,this.now+2.4);
-        },"brake");
+        },"align");
         break;
       }
       case "checkDeparture":
@@ -635,16 +635,16 @@ class FrequencyWorld{
     this.note("Clearance cancelled","An arrival closed the gap before you rolled. Tower cancelled the takeoff clearance.");
   }
   launch(){
-    const p=this.own,f=this.frame;
+    const p=this.own;
+    this.takingOff=true;
     this.expect("listen");
     this.waiting=false;
     this.runway=this.slot="own";
     this.note("Departure",this.depart==="closed"?"You’re staying in "+this.field.side+" traffic.":"You’re leaving the pattern "+(this.depart==="straight"?"straight out.":this.depart+"bound."));
-    const lined=p.phase==="lined";
-    const path=lined?[point(-45,f.center)]:[point(f.hold.u,f.center),f.line,point(-45,f.center)];
-    p.move("rolling",path,lined?12:15,()=>this.climb(),"roll");
+    takeoffTrack(p,()=>this.climb());
   }
   climb(){
+    this.takingOff=false;
     this.release();
     const p=this.own,f=this.frame;
     const closed=this.depart==="closed";

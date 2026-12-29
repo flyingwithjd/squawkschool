@@ -1,0 +1,208 @@
+import {createRadioAudio} from "../radio/js/audio.js?v=33d76644fd";
+import {pilotSpeech} from "../radio/js/pilot-speech.js?v=33d76644fd";
+import {frequencyTakes} from "../radio/data/frequency-audio.js?v=33d76644fd";
+import {overlapGate} from "../radio/js/overlap.js?v=33d76644fd";
+
+// Only one live transmission, mic capture, stepped-on call or log replay
+// owns the audio at a time. Late async completions have no authority.
+export class Receiver {
+  constructor(prefs,ui){
+    this.prefs=prefs;
+    this.ui=ui;
+    this.audio=createRadioAudio();
+    this.input=pilotSpeech();
+    this.generation=0;
+    this.paused=true;
+    this.state="";
+    this.fallback=0;
+    this.lost=false;
+    this.input.watch(()=>ui.changed());
+  }
+  setFlight(flight){
+    this.pause();
+    this.flight=flight;
+    this.w=flight.world;
+    this.gate=overlapGate(this.w.random);
+    this.lost=false;
+    this.audio.resetTrafficVoices(this.w.seed);
+  }
+  get voice(){return this.input.ready&&!this.input.denied;}
+  get muted(){return this.audio.isMuted();}
+  pause(){
+    this.paused=true;
+    this.generation++;
+    this.audio.stop();
+    this.input.cancel();
+    this.audio.setMicActive(false);
+    if(this.w?.air.keyed)this.w.air.unkey();
+    this.state="";
+    this.fallback=0;
+  }
+  resume(){
+    this.paused=false;
+    this.audio.unlock();
+    if(this.prefs.overlap!=="off"&&!this.muted)this.audio.prepareOverlap()?.catch(()=>{});
+    if(this.w.air.active)this.receive(this.w.air.active);
+  }
+  mute(next){
+    this.audio.setMuted(next);
+    if(!next)this.audio.unlock();
+    if(!this.paused&&this.w.air.active)this.receive(this.w.air.active);
+    this.ui.changed();
+  }
+  weather(){
+    if(!this.flight.weather())return false;
+    this.generation++;this.fallback=0;this.lost=false;
+    this.audio.stop();this.audio.unlock();
+    this.ui.changed();
+    return true;
+  }
+  play(q){
+    const w=this.w,source=w.air.book.get(q.key);
+    if(source?.station===this.w.observation.station&&!this.muted){
+      return this.audio.speak({role:source.role,text:source.tts,recordingOnly:true,realism:"real",
+        volume:this.prefs.volume,clean:this.prefs.clean,speed:this.prefs.rate});
+    }
+    const id=frequencyTakes[w.field.id+"/"+q.key];
+    if(!source||!id||this.muted)return Promise.resolve({spoken:false});
+    return this.audio.speak({role:source.role,text:q.text,recordingOnly:true,realism:"real",
+      clean:this.prefs.clean,volume:this.prefs.volume*(source.who?.89:1),controllerVoice:"James",
+      speed:q.slow?.76:this.prefs.rate,frequencyTake:{id,address:q.address}});
+  }
+  receive(q){
+    const w=this.w,air=w.air,serial=++this.generation;
+    this.fallback=0;
+    const valid=()=>serial===this.generation&&!this.paused&&q===air.active;
+    const fallback=()=>{
+      if(!valid())return;
+      if(!this.muted)this.lost=true;
+      this.fallback=w.now+air.duration(q);
+      this.ui.changed();
+    };
+    if(this.muted){fallback();return;}
+    this.play(q).then(res=>{
+      if(!valid())return;
+      if(!res?.spoken){fallback();return;}
+      this.lost=false;
+      air.finish(q.serial);
+      this.ui.changed();
+    },fallback);
+    this.ui.changed();
+  }
+  advance(delta,typing){
+    if(this.paused)return;
+    const w=this.w,air=w.air;
+    // Listening, transmitting and readbacks always run at real speed.
+    // Compress only an empty stretch of travel, if explicitly requested.
+    const quiet=!air.busy&&!w.pending&&!w.question&&!w.canChoose&&w.need==="listen"&&!typing&&!w.repair;
+    this.flight.tick(delta*(quiet&&this.prefs.fast&&!this.flight.monitoring?3:1));
+    if(w.done)return;
+    if(air.active&&this.fallback&&w.now>=this.fallback){
+      air.finish(air.active.serial);
+      this.fallback=0;
+    }
+    const next=air.take();
+    if(next)this.receive(next);
+  }
+  key(){
+    const w=this.w,air=w.air;
+    if(this.paused||this.w.receivingWeather||this.flight.monitoring||this.state||w.done)return false;
+    this.audio.unlock();
+    if(!air.key()){
+      this.ui.alert("Frequency busy. Wait for a gap.",2.4);return false;
+    }
+    // There must actually be a second pilot trying to get on this
+    // channel. Calling late or asking a question is never itself an error.
+    const rival=air.queue.find(q=>q.station===w.station&&q.who&&!q.own&&q.at<=w.now+.87&&q.expires>w.now&&(!q.valid||q.valid()));
+    if(!this.muted&&rival&&this.gate(this.prefs.overlap,rival.serial,w.calls)){
+      const playback=this.audio.playOverlap(this.prefs.volume*.74);
+      if(playback){
+        const token=++this.generation;
+        this.state="blocked";
+        w.note("Blocked transmission","Another pilot keyed up at the same time. Your call didn’t get through.");
+        this.ui.changed();
+        const release=()=>{
+          if(token!==this.generation)return;
+          this.state="";air.unkey();
+          this.ui.alert("Blocked transmission. Listen, then try again.",5);
+          this.ui.changed();
+        };
+        playback.then(release,release);
+        return false;
+      }
+    }
+    this.ui.alert("");
+    return true;
+  }
+  send(words,voice=false){
+    const text=words.trim();
+    if(!text||!voice&&!this.key())return false;
+    const result=this.flight.send(text,{voice});
+    if(result.busy){this.w.air.unkey();return false;}
+    if(result.changed)this.ui.alert("The situation changed during your call. Check your position.",5);
+    if(result.issue&&!this.w.field.tower)this.ui.alert("Check your transmission in Help.",5);
+    this.ui.changed();
+    return true;
+  }
+  start(meter){
+    if(!this.voice||!this.key())return;
+    const token=++this.generation,w=this.w;
+    this.state="opening";this.released=false;
+    this.audio.playKeyDown(this.prefs.volume);
+    this.audio.setMicActive(true);
+    this.ui.changed();
+    const valid=()=>token===this.generation&&!this.paused&&!!this.state;
+    const failure=()=>{
+      if(!valid())return;
+      this.cancel();
+      if(this.input.denied)this.ui.edit("","Microphone unavailable. Type your call instead.");
+      else this.ui.alert("No clear audio. Hold the mic while you speak or type your call.",6);
+    };
+    this.input.start({
+      airborneCTAF:!w.field.tower&&w.own.p.ft>5,meter,
+      onReady:()=>{
+        if(!valid())return;
+        this.state="talking";
+        if(this.released)this.input.stop();
+        this.ui.changed();
+      },
+      onRelease:()=>{
+        if(!valid())return;
+        this.state="reading";
+        this.audio.setMicActive(false);
+        this.audio.playSquelchTail(.09*this.prefs.volume);
+        this.ui.changed();
+      },
+      onError:failure,
+      onEnd:(best,alternatives,meta)=>{
+        if(!valid())return;
+        const text=best?.trim();
+        if(!text){failure();return;}
+        this.state="";
+        this.audio.setMicActive(false);
+        const parsed=w.preview(text,true);
+        // Never replace the transcript with the most convenient result.
+        if(meta?.confidence<.79||parsed.issue&&meta?.choices?.some(t=>!w.preview(t,true).issue)){
+          w.air.unkey();
+          this.ui.edit(text,"Check what the mic heard. Edit and send, or try the mic again.");
+        }else this.send(text,true);
+        this.ui.changed();
+      }
+    }).catch(failure);
+  }
+  release(){
+    if(!["opening","talking"].includes(this.state)||this.released)return;
+    this.released=true;
+    if(this.state==="talking")this.input.stop();
+  }
+  cancel(){
+    if(!this.state)return;
+    this.generation++;
+    this.state="";
+    this.input.cancel();
+    this.audio.stop();
+    this.audio.setMicActive(false);
+    if(this.w.air.keyed)this.w.air.unkey();
+    this.ui.changed();
+  }
+}

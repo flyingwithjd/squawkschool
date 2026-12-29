@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d13">
+<meta name="build" content="33d76644fd">
+<script>window.sqsGateTimer=setTimeout(()=>document.documentElement.classList.add("boot-slow"),6000)</script>
+<meta name="robots" content="noindex, nofollow">
+<script>try{if(localStorage.getItem("sqs.access")!=="1")document.documentElement.classList.add("locked")}catch(e){document.documentElement.classList.add("locked")}</script>
+<style>html.locked body>:not(#gate):not(#startup){display:none!important}html:not(.locked) #gate:not(.approved){display:none!important}</style>
+<meta name="description" content="Fly a goal-based radio session at a simulated U.S. airfield. Listen to traffic, talk to controllers or make your own CTAF calls.">
+<title>Squawk Radio · Squawk School</title>
+<link rel="preload" href="../fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/Inter-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/IBMPlexMono-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/app.css?v=33d76644fd">
+<link rel="stylesheet" href="./live.css?v=33d76644fd">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script type="module" src="../js/gate.js?v=33d76644fd" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="./main.js?v=33d76644fd" onerror="document.documentElement.classList.add('boot-error')"></script>
+</head>
+<body class="squawk-radio">
+<div id="gate" class="gate">
+  <form class="gate-box" autocomplete="off" onsubmit="this.dataset.pending='1';return false">
+    <svg class="gate-mark" viewBox="2 35 98 34" aria-hidden="true" focusable="false"><mask id="sqgap1" maskUnits="userSpaceOnUse" x="0" y="30" width="110" height="45"><rect x="0" y="30" width="110" height="45" fill="#fff"/><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="none" stroke="#000" stroke-width="0.8"/></mask><g mask="url(#sqgap1)"><path d="M68 42 L86 42 L71 48 Z" fill="#F2F1EC"/><path d="M67.75 51 L84 61 L63.6 58.6 Z" fill="#F2F1EC"/></g><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="#F2F1EC"/><circle cx="59" cy="46" r="3.4" fill="#090d13"/><path d="M88.09 46.12 A10 10 0 0 1 88.09 57.88" fill="none" stroke="#ffda65" stroke-width="5" stroke-linecap="round"/><path d="M93.75 42.01 A17 17 0 0 1 93.75 61.99" fill="none" stroke="#ffad42" stroke-width="5" stroke-linecap="round"/></svg>
+    <div class="gate-word mono">Squawk School</div>
+    <h1 class="gate-h">Learn it. Squawk it.</h1>
+    <label class="label" for="gate-code">Access code</label>
+    <div class="gate-row"><input id="gate-code" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" autofocus required><button class="btn pri" type="submit">Enter</button></div>
+    <p class="gate-err" role="status" aria-live="polite"></p>
+  </form>
+</div>
+<aside id="startup" role="status" hidden><span class="startup-error">This page couldn’t open.</span><span class="startup-slow">Still waiting for a connection.</span><button type="button" class="btn" onclick="location.reload()">Reload page</button></aside>
+<a href="#flight" class="skip">Skip to the radio</a>
+<header class="mast"><div class="shell">
+  <div class="identity"><a class="brand" href="/" aria-label="Squawk School home"><svg class="brand-m" viewBox="2 35 98 34" aria-hidden="true" focusable="false"><mask id="sqgap2" maskUnits="userSpaceOnUse" x="0" y="30" width="110" height="45"><rect x="0" y="30" width="110" height="45" fill="#fff"/><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="none" stroke="#000" stroke-width="0.8"/></mask><g mask="url(#sqgap2)"><path d="M68 42 L86 42 L71 48 Z" fill="#F2F1EC"/><path d="M67.75 51 L84 61 L63.6 58.6 Z" fill="#F2F1EC"/></g><path d="M4 64 C22 52 42 38 58 38 C68 38 73 46 70 54 C67 61 58 64 46 65 C32 66 16 66 4 64 Z" fill="#F2F1EC"/><circle cx="59" cy="46" r="3.4" fill="#090d13"/><path d="M88.09 46.12 A10 10 0 0 1 88.09 57.88" fill="none" stroke="#ffda65" stroke-width="5" stroke-linecap="round"/><path d="M93.75 42.01 A17 17 0 0 1 93.75 61.99" fill="none" stroke="#ffad42" stroke-width="5" stroke-linecap="round"/></svg><span class="brand-n">Squawk School</span></a><span class="product">Radio</span></div>
+  <nav aria-label="Flight controls">
+    <button class="icon" type="button" id="sound" title="Mute radio" aria-label="Mute radio" data-icon="volume"></button>
+    <button class="icon" type="button" id="settings" title="Radio settings" aria-label="Radio settings" data-icon="settings"></button>
+    <button class="button outline small" type="button" id="new"><i data-icon="plus"></i>New flight</button>
+  </nav>
+</div></header>
+<main id="flight" tabindex="-1" class="shell">
+  <div class="brief">
+    <div class="goal">
+      <div class="eyebrow warm"><i data-icon="flag"></i><span id="goal-caption">Flight goal</span></div>
+      <h1 id="goal"></h1>
+    </div>
+    <div class="access">
+      <button class="button bare" id="pause" type="button" hidden><i data-icon="pause"></i><time id="elapsed">00:00</time></button>
+      <button class="button help" id="help" type="button"><i data-icon="help"></i>Help</button>
+    </div>
+  </div>
+
+  <section class="console" aria-label="Flight and radio">
+    <section class="scene" aria-label="Moving airport chart">
+      <div class="fieldline">
+        <h2 id="airport"></h2>
+        <div class="wx" id="weather"></div>
+      </div>
+      <div class="chart">
+        <canvas id="map" role="img" aria-label="Simulated airport and traffic"></canvas>
+        <button id="view" type="button" class="map-ctrl" title="Change view"></button>
+        <div class="view-list" id="views" hidden>
+          <button data-view="follow" type="button"><i data-icon="locate"></i>Follow me</button>
+          <button data-view="field" type="button"><i data-icon="runway"></i>Airport</button>
+          <button data-view="pattern" type="button"><i data-icon="map"></i>Pattern</button>
+        </div>
+        <div id="traffic-key" aria-hidden="true" hidden></div>
+        <div class="notice" id="notice" role="status" hidden></div>
+      </div>
+      <div class="instruments">
+        <div class="ident"><i data-icon="plane"></i><b id="callsign"></b></div>
+        <div id="position"></div>
+        <div class="alt" id="alt"></div>
+      </div>
+      <div id="profile" hidden>
+        <canvas id="history" role="img" aria-label="Altitude above ground and reference pattern altitude"></canvas>
+      </div>
+    </section>
+
+    <section id="radio" aria-label="Radio receiver">
+      <div class="receiver">
+        <div class="freq-line">
+          <div class="station">
+            <b id="station"></b>
+            <div class="tuned"><strong id="freq"></strong><span>MHz</span></div>
+          </div>
+          <div class="signal" id="signal"><i data-icon="radio"></i><span>COM 1</span></div>
+        </div>
+        <div class="dial" aria-hidden="true"></div>
+      </div>
+      <div class="preflight" id="ready">
+        <div class="brief-text">
+          <div class="eyebrow" id="where"></div>
+          <h2 id="location"></h2>
+          <p id="intro"></p>
+        </div>
+        <div class="action">
+          <button id="start" class="button primary wide" type="button"><i data-icon="play"></i>Start flight</button>
+          <button id="listen" class="button wide secondary" type="button"><i data-icon="headset"></i>Just listen</button>
+        </div>
+      </div>
+      <div class="on-air" id="on-air" hidden>
+        <div class="tape-menu">
+          <span class="eyebrow" id="log-label">On frequency</span>
+          <div>
+            <button id="cc" class="icon" type="button" aria-label="Toggle captions" data-icon="cc" title="Captions"></button>
+            <button id="log" class="icon" type="button" aria-label="Radio log" data-icon="log" title="Radio log"></button>
+          </div>
+        </div>
+        <div class="calls" id="calls" aria-live="polite" aria-relevant="additions text"></div>
+        <div class="controls" id="controls">
+          <div class="interaction" id="interaction" hidden></div>
+          <div id="join" hidden>
+            <button class="button primary wide" type="button" id="join-btn"><i data-icon="plane"></i><span>Join flight</span></button>
+            <small id="join-note"></small>
+          </div>
+          <div id="work">
+            <div id="voice-row">
+              <button class="button primary" type="button" id="ptt"><i data-icon="mic"></i><span id="key-label">Hold to talk</span><kbd>Space</kbd></button>
+              <button class="button secondary" id="keyboard" type="button" aria-label="Type a call" title="Type a call" data-icon="keyboard"></button>
+            </div>
+            <form id="type-row" hidden>
+              <textarea id="words" rows="2" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type your call…" aria-label="Your transmission" maxlength="490"></textarea>
+              <button id="send" class="button primary" type="submit" aria-label="Transmit call" title="Transmit call" data-icon="send"></button>
+            </form>
+            <div class="mic-foot">
+              <small id="status" role="status"></small>
+              <button class="text" id="back-mic" type="button" hidden><i data-icon="mic"></i>Use mic</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+  <footer class="foot">
+    <span id="field-note"></span>
+    <button id="finish" class="text" hidden type="button">End flight</button>
+  </footer>
+</main>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head">
+    <h2 id="sheet-title"></h2>
+    <button class="icon" type="button" id="close" aria-label="Close panel" data-icon="close"></button>
+  </div>
+  <div id="sheet-body"></div>
+</dialog>
+<noscript>Squawk Radio needs JavaScript to run.</noscript>
+</body>
+</html>

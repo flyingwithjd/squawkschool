@@ -1,4 +1,4 @@
-import {PHONETIC} from "../js/callsign.js?v=b195fa0acb";
+import {PHONETIC} from "../js/callsign.js?v=33d76644fd";
 
 // Every entry names the actual turn and a stopping point on the incoming
 // taxiway. Never infer a runway crossing or move on the pilot's request.

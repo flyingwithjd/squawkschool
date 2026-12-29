@@ -19,16 +19,21 @@ if ((!section || section === "radio") && fs.existsSync(path.join(ROOT,"radio")))
   writeDirectory();
 }
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".js") ? [path.join(d, e.name)] : []));
+// The stand-alone trainer shares radio recordings, traffic and grading.
+const liveDir = path.join(ROOT, "radio-live");
+const liveEntries = ["index.html", "models/index.html"].map(f => path.join(liveDir, f)).filter(f => fs.existsSync(f));
 const files = [
   ...walk(path.join(ROOT, "js")),
   ...walk(path.join(ROOT, "data")),
   ...walk(path.join(ROOT, "landing")),
+  ...(fs.existsSync(liveDir) ? walk(liveDir) : []),
   ...(fs.existsSync(path.join(ROOT, "radio")) ? walk(path.join(ROOT, "radio")) : []),
 ].sort();
 const CSS = path.join(ROOT, "css/app.css"), HTML = path.join(ROOT, "index.html");
 const RCSS = path.join(ROOT, "radio/css/radio.css"), RHTML = path.join(ROOT, "radio/index.html");
 const LCSS = path.join(ROOT, "landing/style.css"), LHTML = path.join(ROOT, "landing/index.html");
 const extra = [
+  ...liveEntries, path.join(liveDir,"live.css"), path.join(liveDir,"models/views.css"),
   RCSS, path.join(ROOT, "radio/css/school.css"), path.join(ROOT, "radio/css/frequency.css"), RHTML, LCSS, LHTML, path.join(ROOT, "assets/brand/squawk-mark.svg"),
   ...["activities", "ground", "learn", "study-path", "flight-lab", "checklists"].map(name => path.join(ROOT, `css/${name}.css`)),
 ].filter(f => fs.existsSync(f));
@@ -48,7 +53,7 @@ const V = hash.digest("hex").slice(0, 10), Q = "?v=" + V;
 const sectionDir = section && path.join(ROOT, section) + path.sep;
 let changed = 0;
 const put = (f, t) => {
-  if (sectionDir && !f.startsWith(sectionDir)) return;
+  if (sectionDir && !f.startsWith(sectionDir) && !(section === "radio" && f.startsWith(liveDir + path.sep))) return;
   if (!fs.existsSync(f) || fs.readFileSync(f, "utf8") !== t) { fs.writeFileSync(f, t); changed++; }
 };
 for (const f of files) { let t = strip(fs.readFileSync(f, "utf8"));
@@ -90,6 +95,12 @@ if (fs.existsSync(RHTML)) {
     .replace(/<meta name="build" content="[^"]*">\n?/, "")
     .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`);
   put(RHTML, stampMenu(rhtml));
+}
+for (const entry of liveEntries) {
+  const stamped = strip(fs.readFileSync(entry, "utf8"))
+    .replace(/((?:src|href)="[^"]+?\.(?:css|js))"/g, `$1${Q}"`)
+    .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`);
+  put(entry, stamped);
 }
 const landing = strip(fs.readFileSync(LHTML, "utf8"))
   .replace(/((?:src|href)="[^"]+?\.(?:css|js))"/g, `$1${Q}"`)

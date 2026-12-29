@@ -1,4 +1,4 @@
-import {TrackedAircraft,point} from "./frequency-motion.js?v=b195fa0acb";
+import {TrackedAircraft,point,takeoffTrack} from "./frequency-motion.js?v=33d76644fd";
 
 const flyingIn=new Set(["arriving","downwind","base","final"]);
 const airborne=p=>p && flyingIn.has(p.phase);
@@ -311,7 +311,7 @@ export class LocalTraffic{
     const valid=()=>a.phase==="ramp";
     const taxi=()=>{
       if(!valid())return;
-      a.move("taxi",[f.turn,point(f.hold.u-52,f.lane),f.node("runup")],38,()=>this.atRunup(a));
+      a.move("taxi",[f.turn,...f.bayPath.slice(0,25)],38,()=>this.atRunup(a));
     };
     if(w.field.tower)this.exchange(a,"Ground","taxi","runup","runup",{valid,end:taxi});
     else this.offer(a,"","taxi",{valid,end:taxi});
@@ -324,7 +324,7 @@ export class LocalTraffic{
       ![...w.planes.values()].some(b=>b!==a&&["hold","joining","ready"].includes(b.phase));
     const valid=()=>a.phase==="runup"&&room();
     const enter=()=>{
-      if(valid())a.move("joining",[point(f.hold.u-23,f.lane),...f.toHold],9,()=>this.waitForDeparture(a.actor,a.closed,1,a));
+      if(valid())a.move("joining",[...f.bayPath.slice(25),...f.toHold],9,()=>this.waitForDeparture(a.actor,a.closed,1,a));
     };
     const proceed=()=>{
       if(a.phase!=="runup")return;
@@ -408,7 +408,7 @@ export class LocalTraffic{
   launch(a){
     const w=this.w,f=w.frame;
     w.runway=a.id;
-    a.move("rolling",[point(f.hold.u,f.center),f.line,point(-45,f.center)],16,()=>{
+    takeoffTrack(a,()=>{
       this.release(a);
       if(a===w.departingLead)w.departureUntil=w.now+32;
       a.move("climb",[point(-f.end-40,f.center,725)],11,()=>{
@@ -416,7 +416,7 @@ export class LocalTraffic{
         a.move("outbound",f.flyOut("straight"),37,()=>this.leave(a));
         if(!w.field.tower)this.offer(a,"","away",{valid:()=>a.phase==="outbound"});
       });
-    },"roll");
+    });
   }
   pattern(a){
     const w=this.w;

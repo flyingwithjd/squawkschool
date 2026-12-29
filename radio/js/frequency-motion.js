@@ -25,7 +25,15 @@ export function flightFrame(field,airport){
   const end=T?250:210,corner=end+105,touch=T?145:135;
   const baseUp=-end-100;
   const world=p=>({x:cos*p.u-sin*p.v,y:p.ft/22,z:p.u*sin+p.v*cos});
-  return {angle,cos,sin,local,node,world,side,hold,exit,ramp,turn,line,center,lane,down,end,touch,corner,baseUp,
+  // Both the taxi path and the painted bay use these tangents. The
+  // aircraft stops straight at the top, pointing toward the exit.
+  const bay=node("runup"),reach=Math.min(26,hold.u-bay.u-13);
+  const bayPath=Array.from({length:49},(_,i)=>{
+    const t=(i-24)/24;
+    const ease=.5+.5*Math.cos(Math.max(0,Math.abs(t)-.15)*Math.PI/.85);
+    return point(bay.u+t*reach,lane+(bay.v-lane)*ease);
+  });
+  return {angle,cos,sin,local,node,world,side,hold,exit,ramp,turn,line,center,lane,down,end,touch,corner,baseUp,bayPath,
     hdg:Number(field.rw)*10,rampOut:[turn,point(exit.u-14,lane)],
     toHold:[point(hold.u,lane),hold],toExit:[point(exit.u,center),exit],
     toPark:[point(exit.u,lane),turn,ramp],
@@ -50,6 +58,19 @@ export function flightFrame(field,airport){
   };
 }
 
+// A takeoff clearance can arrive on the taxiway or while already lined
+// up. Only a taxiway start needs the centerline turn. The takeoff roll
+// is a separate straight track in both cases, for our plane and traffic.
+export function takeoffTrack(plane,climb){
+  const f=plane.w.frame;
+  const run=()=>{
+    plane.hdg=f.hdg;
+    plane.move("rolling",[point(-45,f.center)],14,climb,"accelerate");
+  };
+  if(plane.phase==="lined"){run();return;}
+  plane.move("entering",[point(f.hold.u,f.center),f.line],7,run,"align");
+}
+
 // A quadratic fillet keeps a single turn tangent to both taxiways or legs.
 // The arclength table also provides a continuous heading for the 3-D view.
 function curve(points){
@@ -60,13 +81,18 @@ function curve(points){
   }
   for(let i=1;i<points.length-1;i++){
     const a=points[i-1],b=points[i],c=points[i+1],ab=distance(a,b),bc=distance(b,c);
-    const radius=Math.min(ab*.87,bc*.47,b.ft>30?53:8);
+    const air=b.ft>30;
+    const radius=Math.min(ab*(i===1?.88:.49),bc*(i===points.length-2?.89:.49),air?62:10.25);
     if(radius<.5 || Math.abs(diff(bearing(a,b),bearing(b,c)))<4){add(b);continue;}
     const from=lerp(b,a,radius/ab),to=lerp(b,c,radius/bc);
     add(from);
-    for(let j=1;j<=20;j++){
-      const t=j/20;
-      add(lerp(lerp(from,b,t),lerp(b,to,t),t));
+    // Circular fillets on the ground avoid the sudden yaw at the apex
+    // of an ordinary quadratic. The rational weight preserves tangency.
+    const weight=air?1:Math.cos(diff(bearing(a,b),bearing(b,c))*rad*.5);
+    for(let j=1;j<=32;j++){
+      const t=j/32, a0=(1-t)**2,a1=2*(1-t)*t*weight,a2=t*t;
+      const blend=k=>(a0*from[k]+a1*b[k]+a2*to[k])/(a0+a1+a2);
+      add(point(blend("u"),blend("v"),blend("ft")));
     }
   }
   add(points.at(-1));
@@ -110,8 +136,23 @@ export class TrackedAircraft{
     this.w.changed();
   }
   move(phase,route,seconds,onArrival,pace="even"){
+    // The next instruction may arrive halfway through a turn. Begin
+    // the new route along the actual heading, even for a go-around.
+    const pos=this.p;
+    const inFlight=pos.ft>10&&this.trail.length;
+    if(inFlight&&route.length){
+      const old=this.hdg-this.w.frame.angle;
+      const turn=Math.abs(diff(old,bearing(pos,route[0])));
+      const handle=Math.min(88,distance(pos,route[0])*.36);
+      if(turn>4&&turn<137&&handle>2){
+        const lead=point(pos.u+handle*Math.sin(old*rad),pos.v-handle*Math.cos(old*rad),pos.ft);
+        route=[lead,...route];
+      }
+    }
+    const bank=this.bank,pitch=this.pitch;
     this.place(phase);
-    const path=curve([this.p,...route]);
+    if(inFlight){this.bank=bank;this.pitch=pitch;}
+    const path=curve([pos,...route]);
     this.until=this.w.now+Math.max(.1,seconds);
     this.track={path,onArrival,pace,seconds};
     this.update(0);
@@ -120,19 +161,21 @@ export class TrackedAircraft{
   update(dt){
     if(!this.track)return;
     const {path,seconds,onArrival,pace}=this.track;
-    const t=Math.min(this.age/seconds,1);
-    const fraction=pace==="roll"?t*(.35+.65*t):pace==="brake"?t*(1.64-.64*t):t;
+    // Avoid one duplicate endpoint frame when 60 Hz steps sum to 13.999999…
+    const t=this.age+1e-7>=seconds?1:this.age/seconds;
+    const fraction=pace==="accelerate"?t*t:pace==="align"?t*t*(3-2*t):
+      pace==="roll"?t*(.35+.65*t):pace==="brake"?t*(1.64-.64*t):t;
     const d=fraction*path.length;
     const p=path.at(d),air=p.ft>1;
-    const step=air?5:1.2;
+    const step=air?4:.68;
     const prev=path.at(d-step),next=path.at(d+step);
     const hdg=(bearing(prev,next)+this.w.frame.angle+360)%360;
     const slope=(next.ft-prev.ft)/22/Math.max(distance(prev,next),.03);
     const turn=diff(bearing(path.at(d-12),p),bearing(p,path.at(d+12)));
-    const smooth=(a,b)=>mix(a,b,Math.min(1,dt*2));
+    const smooth=(a,b)=>mix(a,b,1-Math.exp(-dt*3));
     this.bank=smooth(this.bank,air&&d>2&&d<path.length-2?Math.max(-24,Math.min(24,turn)):0);
     this.pitch=smooth(this.pitch,air?Math.max(-4,Math.min(8,36*slope)):0);
-    this.hdg=dt?((this.hdg+diff(this.hdg,hdg)*Math.min(1,dt*(air?3:5))+360)%360):hdg;
+    this.hdg=dt&&air?((this.hdg+diff(this.hdg,hdg)*Math.min(1,dt*3)+360)%360):hdg;
     this.p=p;
     if(!this.trail.length||distance(this.trail.at(-1),p)>(air?8:4)){
       this.trail.push(p);if(this.trail.length>21)this.trail.shift();
