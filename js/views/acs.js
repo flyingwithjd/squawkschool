@@ -1,9 +1,9 @@
-import { replacePath, routePath } from "../core/route.js?v=0df2eb1fd4";
+import { replacePath, routePath } from "../core/route.js?v=dacae2cad9";
 // A reading index, never an estimate of practical test proficiency.
-import { taskStudy } from "../core/task-study.js?v=0df2eb1fd4";
-import { h } from "../core/util.js?v=0df2eb1fd4";
-import { ACS_AREAS, ACS_TASKS } from "../../data/acs.js?v=0df2eb1fd4";
-import { lookup, pageName } from "../core/acs-index.js?v=0df2eb1fd4";
+import { taskStudy } from "../core/task-study.js?v=dacae2cad9";
+import { h } from "../core/util.js?v=dacae2cad9";
+import { ACS_AREAS, ACS_TASKS } from "../../data/acs.js?v=dacae2cad9";
+import { lookup, pageName } from "../core/acs-index.js?v=dacae2cad9";
 const documentURL = "https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf";
 const codeText = code => h("span", { class:"code" }, code);
 const toPage = key => h("a", {href:"/lesson/"+key}, pageName(key));

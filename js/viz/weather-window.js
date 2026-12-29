@@ -1,11 +1,11 @@
 // One view of the atmosphere and a separate, readable account of what changed.
 // Keep the whole scene available on phones and leave the controls in the same place.
-import { frame, traceControl } from "./base.js?v=0df2eb1fd4";
-import { s, h } from "../core/util.js?v=0df2eb1fd4";
+import { frame, traceControl } from "./base.js?v=dacae2cad9";
+import { s, h } from "../core/util.js?v=dacae2cad9";
 
-import { path, line, many, box, group, dot, gold, blue, dim } from "./plot.js?v=0df2eb1fd4";
-import { halo, pine, hangar, shadow, metal, steel, edge } from "./drafting.js?v=0df2eb1fd4";
-import { sea } from "./weather-art.js?v=0df2eb1fd4";
+import { path, line, many, box, group, dot, gold, blue, dim } from "./plot.js?v=dacae2cad9";
+import { halo, pine, hangar, shadow, metal, steel, edge } from "./drafting.js?v=dacae2cad9";
+import { sea } from "./weather-art.js?v=dacae2cad9";
 
 export function weatherWindow(host,cls,heading,height=220,ref="PHAK 12",motionLabel) {
   const F=frame(host,{cls:"wx-view "+cls,heading:true,corners:{tl:heading,tr:ref}});

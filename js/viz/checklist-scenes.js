@@ -1,9 +1,9 @@
 // Exterior and emergency detail views. A selection changes the picture,
 // including an unhelpful selection. No animation or sound is required.
-import {toeBrakes} from "./cockpit-details.js?v=0df2eb1fd4";
-import {box,dot,path,line,group,many,label,arrow,ink,gold,blue,cloud} from "./plot.js?v=0df2eb1fd4";
-import {aircraft,onRamp,overhead,bracket,steel,metal,shadow,edge,ice,hangar} from "./drafting.js?v=0df2eb1fd4";
-import {wingRib,edgeSkin} from "./wing-rib.js?v=0df2eb1fd4";
+import {toeBrakes} from "./cockpit-details.js?v=dacae2cad9";
+import {box,dot,path,line,group,many,label,arrow,ink,gold,blue,cloud} from "./plot.js?v=dacae2cad9";
+import {aircraft,onRamp,overhead,bracket,steel,metal,shadow,edge,ice,hangar} from "./drafting.js?v=dacae2cad9";
+import {wingRib,edgeSkin} from "./wing-rib.js?v=dacae2cad9";
 
 const face="#1b2d44", amber="#654623", orange="#ff956c";
 const tag=(x,y,t,c=metal,size=14)=>label(x,y,t,c,"middle",size);

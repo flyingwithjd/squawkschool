@@ -1,10 +1,10 @@
 // Change heading, hold the wind fixed and see the same yoke from the seat.
 // The two pictures show the straight segments either side of the turn.
-import { frame, row, chips } from "./base.js?v=0df2eb1fd4";
-import { s } from "../core/util.js?v=0df2eb1fd4";
-import { drawYoke } from "./cockpit-inputs.js?v=0df2eb1fd4";
-import { overhead, edge, halo, shadow, steel } from "./drafting.js?v=0df2eb1fd4";
-import { grid, path, group, dot, box, many, arrow, line, label, gold, dim, ink, blue } from "./plot.js?v=0df2eb1fd4";
+import { frame, row, chips } from "./base.js?v=dacae2cad9";
+import { s } from "../core/util.js?v=dacae2cad9";
+import { drawYoke } from "./cockpit-inputs.js?v=dacae2cad9";
+import { overhead, edge, halo, shadow, steel } from "./drafting.js?v=dacae2cad9";
+import { grid, path, group, dot, box, many, arrow, line, label, gold, dim, ink, blue } from "./plot.js?v=dacae2cad9";
 
 const directions={NW:315, NE:45, SE:135, SW:225};
 export function taxiInputs(heading,wind){

@@ -1,19 +1,19 @@
 // Prepare the question sets before swapping the current view out.
-import { studyInfo } from "./studyhelp.js?v=0df2eb1fd4";
-import { drawing } from "./illustrations.js?v=0df2eb1fd4";
-import { currentSession, reviewLeft } from "../core/study-session.js?v=0df2eb1fd4";
-import { goBack } from "../core/navigation.js?v=0df2eb1fd4";
-import { SKILLS } from "../../data/skills.js?v=0df2eb1fd4";
-import { h, esc, reviewTime, shuffle } from "../core/util.js?v=0df2eb1fd4";
-import { navigate } from "../core/route.js?v=0df2eb1fd4";
-import { get, nextReviewAt } from "../core/srs.js?v=0df2eb1fd4";
-import { MODULES } from "../../data/course.js?v=0df2eb1fd4";
-import { QUESTIONS, LESSONS, TOPICS, lessonItems, secKey } from "../../data/catalog.js?v=0df2eb1fd4";
-import { allIds as allCourseIds, blindSummary, buildQueue, topicIds, dueIds, nextDue, nextChunk, blindList, onlyReached, reviewSet } from "../core/progress.js?v=0df2eb1fd4";
-import { prepareQuiz } from "./practice.js?v=0df2eb1fd4";
-import { nextStep, pagesOf, wrapPool, skillPractice } from "../core/flow.js?v=0df2eb1fd4";
-import { T5 } from "../core/today.js?v=0df2eb1fd4";
-import { page } from "./layout.js?v=0df2eb1fd4";
+import { studyInfo } from "./studyhelp.js?v=dacae2cad9";
+import { drawing } from "./illustrations.js?v=dacae2cad9";
+import { currentSession, reviewLeft } from "../core/study-session.js?v=dacae2cad9";
+import { goBack } from "../core/navigation.js?v=dacae2cad9";
+import { SKILLS } from "../../data/skills.js?v=dacae2cad9";
+import { h, esc, reviewTime, shuffle } from "../core/util.js?v=dacae2cad9";
+import { navigate } from "../core/route.js?v=dacae2cad9";
+import { get, nextReviewAt } from "../core/srs.js?v=dacae2cad9";
+import { MODULES } from "../../data/course.js?v=dacae2cad9";
+import { QUESTIONS, LESSONS, TOPICS, lessonItems, secKey } from "../../data/catalog.js?v=dacae2cad9";
+import { allIds as allCourseIds, blindSummary, buildQueue, topicIds, dueIds, nextDue, nextChunk, blindList, onlyReached, reviewSet } from "../core/progress.js?v=dacae2cad9";
+import { prepareQuiz } from "./practice.js?v=dacae2cad9";
+import { nextStep, pagesOf, wrapPool, skillPractice } from "../core/flow.js?v=dacae2cad9";
+import { T5 } from "../core/today.js?v=dacae2cad9";
+import { page } from "./layout.js?v=dacae2cad9";
 
 async function prepareSession(opts, pool = opts.queue) {
   const { session } = await prepareQuiz(pool);

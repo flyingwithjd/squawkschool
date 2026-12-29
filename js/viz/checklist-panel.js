@@ -2,8 +2,8 @@
 // Each line is an independent example. Indication colors and labels follow
 // 172SIM rev 5 and 172SPHBUS-04 §§2, 4, 7 and the Garmin Cessna Nav III
 // Pilot's Guide 190-00498-08. Crops leave unrelated indications out.
-import {box,dot,path,line,group,many,label,ink,gold,green} from "./plot.js?v=0df2eb1fd4";
-import {edge,steel,metal,shadow,halo,bearing} from "./drafting.js?v=0df2eb1fd4";
+import {box,dot,path,line,group,many,label,ink,gold,green} from "./plot.js?v=dacae2cad9";
+import {edge,steel,metal,shadow,halo,bearing} from "./drafting.js?v=dacae2cad9";
 
 const face="#18293c", light="#7392b0", red="#ff6966", pink="#ff83f7", cyan="#75deff";
 const tag=(x,y,t,c=metal,size=14)=>label(x,y,t,c,"middle",size);

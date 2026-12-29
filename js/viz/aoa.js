@@ -2,10 +2,10 @@
 // supplies the sign, arrow length and readout at fixed dynamic pressure.
 // The smoke traces illustrate attachment and separation, not a CFD solution.
 // PHAK 4–5, AFH 5 and NASA Glenn (Inclination Effects on Lift).
-import {frame,slider,row,chips,sceneClock} from "./base.js?v=0df2eb1fd4";
-import {s,clamp} from "../core/util.js?v=0df2eb1fd4";
-import {bg,ink,dim,gold,blue,red,green,fine,muted,label,arrow,grid,line,path,poly,group,rad,box,dot,many} from "./plot.js?v=0df2eb1fd4";
-import {steel,metal,edge,bracket} from "./drafting.js?v=0df2eb1fd4";
+import {frame,slider,row,chips,sceneClock} from "./base.js?v=dacae2cad9";
+import {s,clamp} from "../core/util.js?v=dacae2cad9";
+import {bg,ink,dim,gold,blue,red,green,fine,muted,label,arrow,grid,line,path,poly,group,rad,box,dot,many} from "./plot.js?v=dacae2cad9";
+import {steel,metal,edge,bracket} from "./drafting.js?v=dacae2cad9";
 
 const MIN=-4, MAX=22, PEAK=16;
 const coords=fn=>Array.from({length:49},(_,i)=>fn((1-Math.cos(Math.PI*i/48))/2));

@@ -1,17 +1,17 @@
 // Optional practice test. The mix and question wording are Squawk School’s.
 // Format reference: FAA Airman Knowledge Testing Matrix, PAR.
-import { SKILLS } from "../../data/skills.js?v=0df2eb1fd4";
-import { h, esc, shuffle } from "../core/util.js?v=0df2eb1fd4";
-import { navigate } from "../core/route.js?v=0df2eb1fd4";
-import { canAsk } from "../core/srs.js?v=0df2eb1fd4";
-import { QUESTIONS, LESSONS, secKey } from "../../data/index.js?v=0df2eb1fd4";
-import { ACS_AREAS } from "../../data/acs.js?v=0df2eb1fd4";
-import { TP } from "../../data/acspages.js?v=0df2eb1fd4";
-import { reachedSet, isReached } from "../core/progress.js?v=0df2eb1fd4";
-import { pagesOf } from "../core/flow.js?v=0df2eb1fd4";
-import { session } from "./quiz.js?v=0df2eb1fd4";
-import { ktHistory, recordAttempt, ktDay, PAR_TITLE } from "../core/kthist.js?v=0df2eb1fd4";
-import { autoTerms } from "../core/rich.js?v=0df2eb1fd4";
+import { SKILLS } from "../../data/skills.js?v=dacae2cad9";
+import { h, esc, shuffle } from "../core/util.js?v=dacae2cad9";
+import { navigate } from "../core/route.js?v=dacae2cad9";
+import { canAsk } from "../core/srs.js?v=dacae2cad9";
+import { QUESTIONS, LESSONS, secKey } from "../../data/index.js?v=dacae2cad9";
+import { ACS_AREAS } from "../../data/acs.js?v=dacae2cad9";
+import { TP } from "../../data/acspages.js?v=dacae2cad9";
+import { reachedSet, isReached } from "../core/progress.js?v=dacae2cad9";
+import { pagesOf } from "../core/flow.js?v=dacae2cad9";
+import { session } from "./quiz.js?v=dacae2cad9";
+import { ktHistory, recordAttempt, ktDay, PAR_TITLE } from "../core/kthist.js?v=dacae2cad9";
+import { autoTerms } from "../core/rich.js?v=dacae2cad9";
 export const KT = { n: 60, minutes: 120, pass: 0.7, title: PAR_TITLE };
 // Our target number per area for a complete 60-question session.
 const W = { I: 27, II: 4, III: 4, IV: 3, V: 1, VI: 8, VII: 3, VIII: 3, IX: 4, XI: 2, XII: 1 };

@@ -1,7 +1,7 @@
 // Lessons keep their small, synchronous vocabulary. Only the glossary and
 // students who actually search request the extended reference vocabulary.
-import { loadPart } from "./util.js?v=0df2eb1fd4";
-import { G, term } from "./rich.js?v=0df2eb1fd4";
+import { loadPart } from "./util.js?v=dacae2cad9";
+import { G, term } from "./rich.js?v=dacae2cad9";
 
 export const dictionary = new Map(Object.entries(G));
 const names = new Map();

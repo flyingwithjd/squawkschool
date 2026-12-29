@@ -1,17 +1,17 @@
-import { studyInfo } from "./studyhelp.js?v=0df2eb1fd4";
+import { studyInfo } from "./studyhelp.js?v=dacae2cad9";
 // "Review blind spots": one flow that rereads the exact pages behind your open blind spots, then asks only those blind
 // spots. The 12-hour rule holds: a blind spot is asked only once its wait is over; the pages can be reread any time.
-import { h, reviewTime, fmtDue } from "../core/util.js?v=0df2eb1fd4";
-import { navigate, replacePath } from "../core/route.js?v=0df2eb1fd4";
-import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=0df2eb1fd4";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=0df2eb1fd4";
-import { blindList, blindSummary, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=0df2eb1fd4";
-import { pagesOf } from "../core/flow.js?v=0df2eb1fd4";
-import { destroyAll } from "../viz/index.js?v=0df2eb1fd4";
-import { loadLesson, renderPage } from "./lesson.js?v=0df2eb1fd4";
-import { withQuestions } from "./practice.js?v=0df2eb1fd4";
-import { pageInfo } from "../core/study.js?v=0df2eb1fd4";
-import { progressMenu } from "./progmenu.js?v=0df2eb1fd4";
+import { h, reviewTime, fmtDue } from "../core/util.js?v=dacae2cad9";
+import { navigate, replacePath } from "../core/route.js?v=dacae2cad9";
+import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=dacae2cad9";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=dacae2cad9";
+import { blindList, blindSummary, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=dacae2cad9";
+import { pagesOf } from "../core/flow.js?v=dacae2cad9";
+import { destroyAll } from "../viz/index.js?v=dacae2cad9";
+import { loadLesson, renderPage } from "./lesson.js?v=dacae2cad9";
+import { withQuestions } from "./practice.js?v=dacae2cad9";
+import { pageInfo } from "../core/study.js?v=dacae2cad9";
+import { progressMenu } from "./progmenu.js?v=dacae2cad9";
 const MAXP = 6;
 // Prioritize missed questions as in Review, then work through their
 // teaching pages in course order. Keep the remaining pages one tap away.

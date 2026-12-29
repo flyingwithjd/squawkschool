@@ -1,11 +1,11 @@
 // One ordinary cell in vertical section. Arrows remain readable without
 // motion. Rebuild the section only at phase boundaries or on a selection.
-import { chips, sceneClock } from "./base.js?v=0df2eb1fd4";
-import { reduced } from "../core/util.js?v=0df2eb1fd4";
-import { weatherWindow } from "./weather-window.js?v=0df2eb1fd4";
-import { path, line, many, group, dot, label, gold, blue, dim, red } from "./plot.js?v=0df2eb1fd4";
-import { steel, metal, badge } from "./drafting.js?v=0df2eb1fd4";
-import { strip, snow, drop } from "./weather-art.js?v=0df2eb1fd4";
+import { chips, sceneClock } from "./base.js?v=dacae2cad9";
+import { reduced } from "../core/util.js?v=dacae2cad9";
+import { weatherWindow } from "./weather-window.js?v=dacae2cad9";
+import { path, line, many, group, dot, label, gold, blue, dim, red } from "./plot.js?v=dacae2cad9";
+import { steel, metal, badge } from "./drafting.js?v=dacae2cad9";
+import { strip, snow, drop } from "./weather-art.js?v=dacae2cad9";
 
 const stages={
   cu:["Cumulus","Updrafts feed the tower",

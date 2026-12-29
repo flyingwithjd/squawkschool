@@ -1,12 +1,12 @@
 // Fictional field. Only surface hot spots belong on the airport diagram.
 // The Arrival Alert Notice is a separate approach picture (FAA CS 23-09).
-import {frame,chips} from "./base.js?v=0df2eb1fd4";
-import {s} from "../core/util.js?v=0df2eb1fd4";
-import {box,label,line,group,path,poly,many,grid,arrow,dot,dim,blue,ink,gold,red} from "./plot.js?v=0df2eb1fd4";
-import {taxiTrainer} from "./runway-boundary.js?v=0df2eb1fd4";
-import {shadow,steel,edge,ridges,hangar,controlTower,pine} from "./drafting.js?v=0df2eb1fd4";
-import {paintNumber} from "./number-paint.js?v=0df2eb1fd4";
-import {runwayView} from "./runway-view.js?v=0df2eb1fd4";
+import {frame,chips} from "./base.js?v=dacae2cad9";
+import {s} from "../core/util.js?v=dacae2cad9";
+import {box,label,line,group,path,poly,many,grid,arrow,dot,dim,blue,ink,gold,red} from "./plot.js?v=dacae2cad9";
+import {taxiTrainer} from "./runway-boundary.js?v=dacae2cad9";
+import {shadow,steel,edge,ridges,hangar,controlTower,pine} from "./drafting.js?v=dacae2cad9";
+import {paintNumber} from "./number-paint.js?v=dacae2cad9";
+import {runwayView} from "./runway-view.js?v=dacae2cad9";
 
 const spots=[
   ["circle","Circle","Runway crossing","The taxi route crosses 18L/36R before reaching the parallel runway. Trace the first set of hold lines. With a tower operating, stop there unless you have explicit clearance to cross."],

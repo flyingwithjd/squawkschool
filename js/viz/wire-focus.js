@@ -4,10 +4,10 @@ import * as T from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { ivoryParts } from "./part-preview.js?v=0df2eb1fd4";
-import { reduced } from "../core/util.js?v=0df2eb1fd4";
+import { ivoryParts } from "./part-preview.js?v=dacae2cad9";
+import { reduced } from "../core/util.js?v=dacae2cad9";
 
-import { GOLD, IVORY, NAVY } from "./wire-palette.js?v=0df2eb1fd4";
+import { GOLD, IVORY, NAVY } from "./wire-palette.js?v=dacae2cad9";
 const surface = new T.Color(0x101721);
 const navy = new T.Color(NAVY);
 const ease = value => {

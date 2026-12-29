@@ -1,9 +1,9 @@
-import { ORDER } from "../../data/catalog.js?v=0df2eb1fd4";
-import { searchCourse, loadSearchText, searchComplete, handbookPage, normalizeQuery, lookupTarget, readingResult } from "../core/course-search.js?v=0df2eb1fd4";
-import { sourceDetails } from "../core/publications.js?v=0df2eb1fd4";
-import { dictionary } from "../core/dictionary.js?v=0df2eb1fd4";
-import { esc, loadPart } from "../core/util.js?v=0df2eb1fd4";
-import { openStudyDialog } from "./studyhelp.js?v=0df2eb1fd4";
+import { ORDER } from "../../data/catalog.js?v=dacae2cad9";
+import { searchCourse, loadSearchText, searchComplete, handbookPage, normalizeQuery, lookupTarget, readingResult } from "../core/course-search.js?v=dacae2cad9";
+import { sourceDetails } from "../core/publications.js?v=dacae2cad9";
+import { dictionary } from "../core/dictionary.js?v=dacae2cad9";
+import { esc, loadPart } from "../core/util.js?v=dacae2cad9";
+import { openStudyDialog } from "./studyhelp.js?v=dacae2cad9";
 
 function resultRow(x) {
   const contents = `<span class="code">${x.k}</span><span><span class="t">${esc(x.t)}</span><span class="s">${esc(x.s)}</span></span>`;

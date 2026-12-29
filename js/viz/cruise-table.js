@@ -1,7 +1,7 @@
 // A single pressure altitude, three columns from 172SPHAUS Fig 5-8.
 // The last column is a calculation, never an extra published setting.
-import { h } from "../core/util.js?v=0df2eb1fd4";
-import { frame, chips, slider } from "./base.js?v=0df2eb1fd4";
+import { h } from "../core/util.js?v=dacae2cad9";
+import { frame, chips, slider } from "./base.js?v=dacae2cad9";
 const source=[
   [2650, [83,122,11.1],[77,122,10.4],[72,121,9.8]],
   [2600, [78,120,10.6],[73,119,9.9],[68,118,9.4]],

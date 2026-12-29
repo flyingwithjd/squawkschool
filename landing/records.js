@@ -1,4 +1,4 @@
-import {encode,fromToken,maxBytes,token,version} from './recording.js?v=0df2eb1fd4'
+import {encode,fromToken,maxBytes,token,version} from './recording.js?v=dacae2cad9'
 
 const total=score=>score ? score.approach+score.landing : 0
 const points=score=>total(score).toLocaleString('en-US')

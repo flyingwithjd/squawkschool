@@ -1,4 +1,4 @@
-import { h } from "../core/util.js?v=0df2eb1fd4";
+import { h } from "../core/util.js?v=dacae2cad9";
 
 export const page = (host) => { const p = h("div", { class: "page" }); host.append(p); return p; };
 export const meter = (x, big) => `<div class="meter${big ? " big" : ""}"><i style="width:${x * 100}%"></i></div>`;

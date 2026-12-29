@@ -1,10 +1,10 @@
-import { h } from "../core/util.js?v=0df2eb1fd4";
-import { navigate } from "../core/route.js?v=0df2eb1fd4";
-import { taskStudy } from "../core/task-study.js?v=0df2eb1fd4";
-import { REFLECTION } from "../../data/acs-reflection.js?v=0df2eb1fd4";
-import { page } from "./layout.js?v=0df2eb1fd4";
-import { prepareQuiz } from "./practice.js?v=0df2eb1fd4";
-import { sessionList } from "./study-session.js?v=0df2eb1fd4";
+import { h } from "../core/util.js?v=dacae2cad9";
+import { navigate } from "../core/route.js?v=dacae2cad9";
+import { taskStudy } from "../core/task-study.js?v=dacae2cad9";
+import { REFLECTION } from "../../data/acs-reflection.js?v=dacae2cad9";
+import { page } from "./layout.js?v=dacae2cad9";
+import { prepareQuiz } from "./practice.js?v=dacae2cad9";
+import { sessionList } from "./study-session.js?v=dacae2cad9";
 
 export async function prepareTask(code,mode) {
   const task=taskStudy(code);
