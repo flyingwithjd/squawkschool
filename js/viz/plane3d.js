@@ -17,11 +17,13 @@ export async function mount(host, opts = {}) {
   // Dimensions sit top-right on two lines, clear of the part title at bottom-left at every width.
   const SPEC = "Span 36 ft 1 in\nLength 27 ft 2 in".replace(/ /g, "\u00a0");   // each line stays whole on narrow phones
   const F = frame(host, { cls: "capin p3cap", corners: { tl: "Cessna 172S", tr: SPEC } });   // caption under the stage, so it never covers the model on a phone
+  const focus=clues&&Object.hasOwn(opts.inspection,opts.focus)?opts.focus:null;
   let cur = null; const groups = [];
   // Tap a part on the model to select it; tap empty space to clear back to the default view.
   if (mode === "tour" || mode === "systems") F.stage.classList.add("p3-" + mode);
-  let pickRamp;
+  let pickRamp, pickFeature;
   function describePick(part) {
+    if (pickFeature) return pickFeature.preview(part);
     if (pickRamp && F.root.classList.contains("on-ramp")) return pickRamp.preview(part);
     const name = MAP[part];
     if (!name) return null;
@@ -29,7 +31,8 @@ export async function mount(host, opts = {}) {
   }
   const S = planeStage(F.stage, {
     view:"iso", ground:Boolean(opts.ramp), maxFps:mode==="systems"?30:64, describePick, onPreview:showCowl,
-    onPick:mode==="explore" ? p=>pickRamp?.(p) || (p && MAP[p] ? select(MAP[p]) : !p && cur && reset()) : null
+    onPick:mode==="tour" ? p=>pickFeature(p) :
+      mode==="explore" ? p=>pickRamp?.(p) || (p && MAP[p] ? select(MAP[p]) : !p && cur && reset()) : null
   });
   // Corner labels (type top-left, dimensions top-right) live in a band above the canvas, never over the model.
   let bandW = 0, bandB = 0;   // the band only grows at a given width (a shorter tour label must not resize the canvas)
@@ -44,7 +47,7 @@ export async function mount(host, opts = {}) {
   function animatePose(to, dur = reduced() ? 1 : 1400) {
     const from = curPose;
     const keys = [...new Set([...Object.keys(from), ...Object.keys(to)])];
-    // Most questions change the wire color alone. Cancel a prior tween
+    // Some selections change only the wire color. Cancel a prior tween
     // without spending another half second rendering the same geometry.
     if (!keys.some(k => (from[k] || 0) !== (to[k] || 0))) {
       S.animate(null);
@@ -85,8 +88,15 @@ export async function mount(host, opts = {}) {
   function showSubs(major) { const g = groups[1]; if (!g) return; const list = SUBS[major] || []; g.el.querySelectorAll(".chip").forEach((b) => (b.style.display = list.includes(b.dataset.v) ? "" : "none"));
     if (subHint) subHint.textContent = !major ? "Pick a component to see its parts" : list.length ? "" : "Tap another component to see its parts"; if (subHint) subHint.style.display = subHint.textContent ? "" : "none"; }
   const markChip = (key) => { const major = key ? PARENT[key] || key : null; if (groups[0]) groups[0].set(major); if (groups[1]) groups[1].set(PARENT[key] ? key : null); showSubs(major); };
-  const INTRO = clues ? ["Preflight inspection", "Find a clue", "Pick <b>Landing gear</b> to look behind the wheel. What could go wrong on the ground? Look at the detail before revealing the risk."] : ["Five major components", "Try the wings", "Which parts move in opposite directions when you turn the yoke? Choose <b>Wings</b>, then <b>Ailerons</b> to test your prediction. Compare them with <b>Flaps</b>. Move the View slider to rotate the airplane."];
-  function reset() { cur = null; markChip(null); showCowl(); S.highlight([]); S.setView("iso"); animatePose({}); F.caption(INTRO[0], INTRO[1]); F.explain(INTRO[2]); }
+  const INTRO = clues ? ["Preflight inspection", "Would you take this airplane?", "Select a component on the Skyhawk. Inspect the close-up and decide what you’d do before starting the engine."] : ["Five major components", "Try the wings", "Which parts move in opposite directions when you turn the yoke? Choose <b>Wings</b>, then <b>Ailerons</b> to test your prediction. Compare them with <b>Flaps</b>. Move the View slider to rotate the airplane."];
+  function reset() {
+    // A link to a specific finding always needs a close-up for its question.
+    if (clues && (opts.teaching || focus)) return;
+    cur = null;
+    markChip(null); showCowl(); S.highlight([]); S.setView("iso"); animatePose({});
+    F.caption(INTRO[0], INTRO[1]); F.explain(INTRO[2]);
+    if (clues) opts.onFinding?.(null);
+  }
   function select(key) {
     const P = PARTS[key];
     if (!P) return;
@@ -101,7 +111,7 @@ export async function mount(host, opts = {}) {
     if (!opts.ramp) {
       const option = key => [key, PARTS[key].name];
       groups.push(chips(F.ctrl, majors.map(option), null, key => {
-        if (key === cur && !(clues && opts.teaching)) { reset(); if(clues)opts.onFinding?.(null); }
+        if (key === cur) reset();
         else select(key);
       }, {label:"Major components"}));
       const r2 = h("div", {class:"p3subs"});
@@ -140,13 +150,12 @@ export async function mount(host, opts = {}) {
         previewButtons:S.previewButtons,
         turn:S.viewTurn,
         restoreTurn:v => S.viewCtl?.set(v, true),
-        deflect: pose => animatePose(pose, reduced() ? 1 : 540),
-        show(parts, pose, {view, tentative, restoring} = {}) {
+        show(parts, pose, {view, restoring} = {}) {
           cur = null;
           showCowl();
-          S.focus(parts, parts.length ? 240 : 0, {tentative});
+          S.focus(parts, parts.length ? 220 : 0);
           if (view) { band(); S.setView(view, restoring ? 1 : 620); }
-          animatePose(pose, reduced() ? 1 : 620);
+          animatePose(pose, restoring || reduced() ? 1 : 520);
         },
         explore(key, restoring) {
           const part = PARTS[key];
@@ -180,45 +189,99 @@ export async function mount(host, opts = {}) {
     });
     F.on(stop);
   } else {
-    // "tour": the 172's key facts all at once, as labels on one view (gl1-fix13: replaces a 7-stop click-through tour that
-    // repeated the spec table on the same page). Static scene: no frames while idle.
-
+    // Keep the airplane in the same attitude when moving between features.
+    // The labels and the meshes drive the same selection, even on touch.
     const TG = tags3d(F.stage);
-    // Keep three labels above the model and three below. The horizontal
-    // spread follows the part through the center without flipping edges.
+    const features = {
+      wing: {
+        title:"Wing clearance", hl:["wing","struts"],
+        text:"The wing sits above your eye level. When you taxi past a hangar, the nose can clear a post while a wingtip still hits it. Check both tips before you turn."
+      },
+      engine: {
+        title:"Rated power",
+        text:"This engine is rated at 180 horsepower at 2,700 revolutions per minute (RPM). A similar-looking 172 may have a different engine. Use the handbook for the airplane you’re flying."
+      },
+      propeller: {
+        title:"Fixed-pitch propeller",
+        text:"The blades sweep a circle 76 inches across. Before starting, make sure the whole arc is clear, even if the blades are vertical."
+      },
+      flaps: {
+        title:"Electric flaps",
+        text:"An electric motor moves both flaps. Check the indicator and look at both wings. The switch position alone can’t tell you whether the flaps moved together."
+      },
+      fuel: {
+        title:"53 gallons usable",
+        text:"Each wing holds 28 gallons. Of those, 1½ gallons may not reach the engine. Subtract 3 from 56 before you budget fuel for taxi, the flight and your reserve."
+      },
+      gear: {
+        title:"Steering on the ground",
+        text:"A steerable nosewheel lets you turn with the rudder pedals. A tailwheel airplane sits nose high, so the nose can hide part of the taxiway ahead."
+      }
+    };
+    // The two outer callouts track their anchors on the left and right.
+    // Keep the middle leader between the outer two on narrow screens.
     const labels = [
-      // Text, model anchor, side, horizontal spread, horizontal offset
-      ["High wing · struts", [-1.6, 7.25, -12.5], -1, .32, 0],
-      ["180 hp engine", [5.2, 5.0, -1.0], 1, .48, -72],
-      ["76 in prop", [7.25, 7.4, 0], -1, 1.22, 0],
-      ["Electric flaps", [-3.75, 6.7, -5.8], 1, .55, 20],
-      ["56 gal in wings", [-0.4, 7.0, 7.5], -1, .22, 24],
-      ["Tricycle gear", S.P.noseWheel, 1, .36, 78],
-    ].map(([text, at, side, spread, dx]) => ({ t: TG.add(text), at, side, spread, dx }));
+      ["wing", "High wing", [-1.6, 7.25, -12.5], -1, 1],
+      ["engine", "180 hp", [5.2, 5.0, -1.0], 1, -1],
+      ["propeller", "76 in prop", [7.25, 7.4, 0], -1, -1],
+      ["flaps", "Flaps", [-3.75, 6.7, -5.8], 1, 1],
+      ["fuel", "56 gal total", [-0.4, 7.0, 7.5], -1, 0],
+      ["gear", "Landing gear", S.P.noseWheel, 1, 0],
+    ].map(([key,text,at,side,slot]) => {
+      const t = TG.add(text,{button:true});
+      S.pickDot(t.dot,key);
+      t.el.dataset.feature=key;
+      t.el.onclick=()=>feature(cur===key ? null : key);
+      return {key,t,at,side,slot};
+    });
+    const featureFor = part => part==="struts" ? "wing" : part==="cowling" ? "engine" : MAP[part];
+    const targets = key => features[key]?.hl || PARTS[key]?.hl;
+    const describe = key => key && {name:key, targets:targets(key)};
+    const clearButtons=S.previewButtons(F.stage,b=>targets(b.dataset.feature),b=>describe(b.dataset.feature));
+    function feature(key) {
+      clearButtons();
+      cur=key;
+      for(const {key:id,t} of labels){
+        t.el.setAttribute("aria-pressed",String(id===key));
+        t.ln.classList.toggle("on",id===key);
+        t.dot.classList.toggle("on",id===key);
+      }
+      const part=PARTS[key], detail=features[key];
+      showCowl();
+      S.focus(targets(key)||[],220);
+      animatePose(part?.pose||{},reduced()?1:500);
+      if (part) {
+        F.caption(part.name,detail?.title||part.group);
+        F.explain(detail?.text||part.text);
+      } else {
+        F.caption("Walkaround", "Cessna 172S");
+        F.explain("Select a label or a part on the airplane. Use View to compare what you can see from different angles.");
+      }
+    }
+    pickFeature=part=>feature(featureFor(part)||null);
+    pickFeature.preview=part=>describe(featureFor(part));
+    F.explainEl.setAttribute("role","status");
     const center = [-3.4, 3.1, 0];
-    S.highlight([]);
+    feature(Object.hasOwn(PARTS,draft.cur) ? draft.cur : null);
     S.setView({ tg: center, az: -38, el: 20, d: 51, fitAll: true }, 1);
     S.setOverlay(() => {
       const c = S.project(center), top = bandB + 6, bottom = F.stage.clientHeight - 6;
-      const span = c.y - top;
       const above = [], below = [];
-      let high = c.y, low = c.y;
-      for (const {t, at, side, spread, dx} of labels) {
+      const half = F.stage.clientWidth / 2;
+      const h = labels[0].t.el.offsetHeight;
+      for (const {t, at, side, slot} of labels) {
         const q = S.project(at);
-        high = Math.min(high, q.y);
-        low = Math.max(low, q.y);
-        const x = q.x + (q.x - c.x) * spread + dx;
-        const y = c.y + side * span * .58;
+        const x = slot
+          ? half + slot * Math.max(half * .66, slot * (q.x - half) * 1.2)
+          : half + (q.x - half) * Math.min(.24, Math.max(0, (half - 190) / 400));
+        const y = side < 0 ? top + h : bottom - h;
         (side < 0 ? above : below).push({t, q, center: {x, y}});
       }
-      // Reserve enough room to stack all three on a narrow or end-on view.
-      const room = 3 * labels[0].t.el.offsetHeight + 12;
-      TG.place(above, top, Math.max(top + room, high - 12));
-      TG.place(below, Math.min(bottom - room, low + 12), bottom);
+      // Each bank can pack into two rows without covering the airframe.
+      TG.place(above.reverse(), top, top + 2*h + 6);
+      TG.place(below, bottom - 2*h - 6, bottom);
     });
-    F.caption("Four seats · high wing", "Cessna 172S"); F.explain("Use the View slider to turn the Skyhawk. Compare its features with the specifications in the lesson.");
   }
-  const focus=clues&&Object.hasOwn(opts.inspection,opts.focus)?opts.focus:null;
   if(clues)F.root.classList.add("component-inspection");
   if(clues && (focus||opts.teaching))F.root.classList.add("inspection-focus");
   const initial=draft.cur || focus || (opts.teaching&&opts.inspection?.gear?"gear":null);

@@ -12,8 +12,9 @@ const steps=[
   ["ppl","Practical test","Private pilot · Age 17+","Check the knowledge test, required training and experience, endorsements and other eligibility. The examiner evaluates knowledge, risk management and flight skills against the ACS.","14 CFR 61.103, 61.109 · FAA-S-ACS-6C"]
 ];
 function drawing(sel) {
-  const c=k=>sel===k?gold:metal, node=(k,x,y,art,scale=1)=>
-    dot(x,y,30,sel===k?"#463626":"#152638",c(k),1.4)+group(art,x,y,0,scale);
+  const c=k=>sel===k?gold:metal;
+  const node=(k,x,y,art,title)=>`<g data-step="${k}">`+
+    dot(x,y,30,sel===k?"#463626":"#152638",c(k),1.4)+group(art,x,y)+title+"</g>";
   const card=box(-19,-13,38,26,shadow,c("stu"),4)+
     dot(-10,-2,3,steel)+path("M-15 7Q-10 -3 -5 7Z",steel,1,steel)+
     line(0,-6,14,-6,c("stu"),1.6)+line(0,-1,10,-1,c("stu"))+line(0,4,7,4,c("stu"));
@@ -26,11 +27,10 @@ function drawing(sel) {
     arrow(91,78,135,78,dim,1.5)+
     path("M200 78H226L259 120H270",dim,1.4)+arrow(260,120,270,120,dim,1.5,6)+
     path("M107 194H220L259 155H270",dim,1.4)+arrow(259,155,270,155,dim,1.5,6)+
-    node("stu",58,78,card)+node("solo",167,78,aircraft(0,0,49,9))+
-    node("know",75,194,book)+node("ppl",295,141,landing)+
-    label(58,129,"Student",c("stu"))+label(167,129,"First solo",c("solo"))+
-    label(295,79,"Practical",c("ppl"))+label(295,100,"test",c("ppl"))+
-    label(75,246,"FAA test",c("know"))+
+    node("stu",58,78,card,label(58,129,"Student",c("stu")))+
+    node("solo",167,78,aircraft(0,0,49,9),label(167,129,"First solo",c("solo")))+
+    node("know",75,194,book,label(75,246,"FAA test",c("know")))+
+    node("ppl",295,141,landing,label(295,79,"Practical",c("ppl"))+label(295,100,"test",c("ppl")))+
     label(169,209,"Before or",ink,"middle",14)+label(169,229,"after solo",ink,"middle",14)+
     hangar(251,242,1.1)+mast(313,242,.9)+line(233,242,346,242,edge,1.5)+
     label(14,156,"Ground study",blue,"start",14)+line(143,151,229,151,edge,.82);
@@ -63,6 +63,11 @@ export function mount(host,{draft={}}={}) {
     details.textContent=body;
     src.textContent=source;
   }
+  // The four buttons provide the keyboard equivalent of the drawing.
+  svg.onclick=event=>{
+    const step=event.target.closest("[data-step]");
+    if(step)choose(step.dataset.step);
+  };
   choose(draft.sel||"stu");
   return F;
 }

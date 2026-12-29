@@ -162,7 +162,7 @@ export function mount(host,{draft={},initial}={}){
     const side=mode==="bump",shake=mode==="shimmy";
     draw(box(5,5,198,240,"#0c1725",edge,5)+bracket(5,5,198,240,9,steel)+
       (side?bump():overhead(shake))+trace(mode),"",
-      side?"Which part gets shorter?":shake?"A shake reverses direction":"Follow the right pedal",
+      side?"How the strut absorbs a bump":shake?"A shake reverses direction":"Follow the right pedal",
       side?"Air in the strut acts like a spring. Oil slows the motion. The links fold like scissors so the wheel can rise and still point where you steer it.":
       shake?"Even with steady pedals, the wheel can shake left and right. The shimmy damper resists that rapid motion. Report shaking and have the gear checked. Several faults can cause it.":
         "The pedal moves a spring-loaded bungee. It turns the steering collar and the links turn the fork. The wheel can turn about 10° either way on pedals alone in this 172S.",

@@ -2,7 +2,7 @@
 // Reference links live with each page under Recap and sources.
 export const ANSWERS = {
   "gl1/parts": "Turn the yoke right and the right aileron goes up while the left goes down. Look near the wingtips for those panels. The flaps, closer to the cabin, extend together.",
-  "gl1/c172": "Look for a high wing with a diagonal strut on each side, one propeller at the nose and fixed landing gear with a nosewheel. Those clues narrow it down, but similar trainers share them.",
+  "gl1/c172": "You have 45 usable gallons left. Start with 56 gallons aboard, subtract the 3 unusable gallons, then subtract the 8 you burned. You still need to set aside a reserve.",
   "gl1/axes": "The elevator controls pitch about the lateral axis. That axis runs from wingtip to wingtip through the center of gravity.",
   "gl1/aero": "Thrust increases first. With thrust greater than drag, the airplane accelerates. At the new steady speed, drag has risen to match thrust.",
   "gl1/subs": "With enough output, the engine-driven alternator powers the radios and recharges the battery. A bus is a common connection that distributes power to the individual circuits.",

@@ -1,4 +1,4 @@
-// Walk the actual cockpit detour with a bookmarked ramp answer, selected
+// Walk the actual cockpit detour with a saved control input, selected
 // subcomponent and camera angle. Exercise browser history and our own Back.
 import assert from "node:assert/strict";
 import { diagramTest } from "./viz-driver.mjs";
@@ -16,9 +16,8 @@ await diagramTest(async ({p,press}) => {
   const read = () => p.evaluate(() => JSON.parse(localStorage.getItem("ppg.v1")).lessons.gl1.read);
   await p.goto(base+"/lesson/gl1");
   await inLesson();
-  await click('.ramp-answers [data-part=ailerons]');
-  await click(".ramp-panel .btn.pri");
-  await click('.ramp-answers [data-part=fuselage]');
+  await click('.ramp-inputs [data-part=ailerons]');
+  if(!flat) await turn(-24);
   await click(".ramp-switch");
   await click('.tour-nav [data-v=wing]');
   await click('.tour-detail [data-v=ailerons]');
@@ -71,17 +70,16 @@ await diagramTest(async ({p,press}) => {
   await p.reload();
   await restore();
   await click(".ramp-switch");
-  assert.match(await one(".ramp-bar").textContent(),/2 \/ 3/);
-  assert.match(await one(".ramp-feedback").textContent(),/Look again/);
-  await press(one(".ramp-panel .tour-back").first());
-  assert.match(await one(".ramp-feedback").textContent(),/Right/);
+  assert.equal(await one(".ramp-inputs [aria-pressed=true]").getAttribute("data-part"),"ailerons");
+  if(!flat)assert.equal(await one(".viewctl input").inputValue(),"-24");
+  assert.match(await one('.ramp-feedback [aria-hidden=false]').textContent(),/right aileron/i);
   await click(".pg.next");
   await p.waitForURL("**/lesson/gl1/1/");
   await one(".sec h2").waitFor();
   assert.deepEqual(await read(),["parts"]);
   await click("#page-back");
   await inLesson();
-  assert.match(await one(".ramp-feedback").textContent(),/Right/);
+  assert.match(await one('.ramp-feedback [aria-hidden=false]').textContent(),/right aileron/i);
   assert.deepEqual(await read(),["parts"]);
   await p.goForward();
   await p.waitForURL("**/lesson/gl1/1/");

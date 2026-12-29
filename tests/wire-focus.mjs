@@ -1,6 +1,6 @@
 // With motion ON, a mouse-down must keep the ivory preview. The first
 // selected frames must honor the result without brightening the airframe.
-// Wrong picks stay ivory. Only a correct pick or Show me earns gold.
+// A click, tap or keyboard selection turns the chosen parts gold.
 // Test the rendered canvas rather than just a class name or a timer.
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
@@ -10,7 +10,7 @@ const software=!!process.env.SOFT;
 await diagramTest(async({p,open})=>{
   const tour=await open("gl1/parts",".ramp-figure");
   const cv=tour.locator("canvas").first();
-  const choices=tour.locator(".ramp-answers button");
+  const choices=tour.locator(".ramp-inputs button");
   const hovered=()=>cv.getAttribute("data-hover-part");
   const frame=async()=>{
     const png=await cv.screenshot();
@@ -23,14 +23,19 @@ await diagramTest(async({p,open})=>{
       const ctx=c.getContext("2d");
       ctx.drawImage(image,0,0);
       const pixels=ctx.getImageData(0,0,c.width,c.height).data;
-      let gold=0,ivory=0,context=0;
+      let gold=0,ivory=0,context=0,wheelGold=0;
       for(let i=0;i<pixels.length;i+=4){
         const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
-        if(r>138&&g>110&&b<r*.72)gold++;
+        if(r>138&&g>110&&b<r*.72){
+          gold++;
+          // Only the wheels sit below the fuselage in the opening view.
+          // A gold rudder alone must never pass the wheel regression.
+          if(Math.floor(i/4/c.width)>c.height*.5+c.width*.045)wheelGold++;
+        }
         if(r>148&&b>148)ivory++;
         if(b>88&&r<=b&&b>=g)context++;
       }
-      return {gold,ivory,context};
+      return {gold,ivory,context,wheelGold};
     },png.toString("base64"));
   };
   await cv.waitFor();
@@ -54,97 +59,63 @@ await diagramTest(async({p,open})=>{
     return frame();
   };
   const color=el=>el.evaluate(b=>getComputedStyle(b).borderTopColor);
-  const ivory="rgb(242, 241, 236)", gold="rgb(255, 218, 101)";
-  // Selecting a wrong choice should leave the preview exactly as drawn,
-  // even after the pointer leaves the choice and the animation settles.
-  await choices.nth(2).hover();
-  await p.waitForTimeout(180);
-  const hint=await frame();
-  const tail=await hold("tail");
+  const gold="rgb(255, 218, 101)";
+  const gear=choices.nth(3);
+  const rect=await cv.boundingBox();
+  // Pick the tire itself, using its location relative to the wingspan.
+  await p.mouse.move(rect.x+.403*rect.width,rect.y+rect.height/2+.065*rect.width);
+  await p.waitForTimeout(165);
+  const peek=await frame();
+  assert.ok(peek.ivory>20);
+  assert.equal(peek.wheelGold,0);
+  const direct=await hold("gear");
   await p.mouse.move(2,2);
-  await p.waitForTimeout(1350);
-  const settled=await frame();
-  console.log({bare,tail,settled});
-  assert.deepEqual(tail,hint,"No second reveal or gold on a miss");
-  assert.deepEqual(settled,hint,"Missed target stays ivory on leave");
-  assert.ok(tail.ivory>20);
-  assert.equal(await color(choices.nth(2)),ivory);
-  assert.equal(await tour.locator(".ramp-panel .btn.pri").isVisible(),false);
-  assert.ok(tail.context<=settled.context+10,"No brightening on release");
-  // Confirm the actual correct choice. The ailerons move, but they must
-  // stay highlighted as the incorrect preview clears.
-  await choices.nth(1).hover();
+  await p.waitForTimeout(900);
+  const selected=await frame();
+  console.log({bare,peek,direct,selected});
+  assert.equal(await color(gear),gold);
+  assert.equal(await gear.getAttribute("aria-pressed"),"true");
+  assert.ok(direct.wheelGold>20&&selected.wheelGold>20,"The wheels must turn gold on release and stay gold");
+  assert.ok(direct.gold>=selected.gold*.7,"No delayed confirmation");
+  // A temporary preview should leave the selected wheels alone.
+  await choices.first().hover();
   await p.waitForTimeout(150);
-  const second=await frame();
-  assert.ok(second.ivory<tail.ivory,"A second preview must replace the first");
+  const both=await frame();
+  assert.ok(both.ivory>selected.ivory && both.wheelGold===selected.wheelGold);
   await p.mouse.move(2,2);
-  await p.waitForTimeout(125);
-  assert.deepEqual(await frame(),hint,"Restore the last guess when no other part is hovered");
-  await choices.nth(1).hover();
+  await p.waitForTimeout(140);
+  assert.deepEqual(await frame(),selected,"Hovering another control must not change the selection");
+  await choices.first().hover();
   const right=await hold("ailerons");
-  assert.equal(await color(choices.nth(1)),gold);
-  assert.equal(await choices.nth(1).getAttribute("aria-pressed"),"true");
   await p.waitForTimeout(950);
-  const correct=await frame();
-  console.log({right,correct});
-  assert.ok(right.gold>=correct.gold*.7&&correct.gold>10);
-  // Keep most of the unselected structure legible, with enough separation
-  // to distinguish the selected surfaces from the surrounding wires.
-  for (const stage of [right,correct]) {
+  const rolled=await frame();
+  console.log({right,rolled});
+  assert.equal(await color(choices.first()),gold);
+  assert.ok(right.gold>=rolled.gold*.7&&rolled.gold>10&&rolled.wheelGold===0);
+  // Keep the airframe legible whenever a control is selected.
+  for (const stage of [direct,selected,right,rolled]) {
     const retained=stage.context/bare.context;
     assert.ok(retained>.63 && retained<.95,"Airframe context during selection: "+retained);
   }
-  // Direct picking has its own pointerup path.
-  await tour.locator(".ramp-feedback .btn, .ramp-panel .btn.pri").first().click();
   await p.mouse.move(2,2);
-  await p.waitForTimeout(1410);
-  unmarked(await frame());
-  const rect=await cv.boundingBox();
-  let found=false;
-  for(const x of [.72,.27,.22,.76,.79,.24,.74,.7,.3,.68,.32]){
-    for(const y of [.47,.5,.45,.55,.42,.53,.58]){
-      await p.mouse.move(rect.x+x*rect.width,rect.y+y*rect.height);
-      await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-      if(await hovered()==="tail"){found=true;break}
-    }
-    if(found)break;
+  for(const [i,id] of ["flaps","elevator","gear"].entries()){
+    const key=choices.nth(i+1);
+    await key.focus();
+    await p.keyboard.press("Enter");
+    await p.waitForTimeout(640);
+    const active=await frame();
+    assert.equal(await color(key),gold);
+    assert.ok(active.gold>10,id+" did not highlight");
+    if(id==="gear")assert.ok(active.wheelGold>20,"Keyboard selection must also light the wheels");
   }
-  assert.ok(found,"Tail should be reachable on the model");
-  const direct=await hold("tail");
-  await p.waitForTimeout(1300);
-  const end=await frame();
-  console.log({direct,end});
-  assert.ok(end.gold>20&&direct.gold>=end.gold*.93,"Canvas click must retain focus");
-  assert.ok(direct.context<=end.context+10);
-  // Each location gets a distinct preview. Only the correct location
-  // turns gold, even when confirmed from the keyboard.
-  await tour.locator(".ramp-panel .btn.pri").click();
+  await tour.locator(".ramp-reset").click();
   await p.mouse.move(2,2);
-  await p.waitForTimeout(1200);
+  await p.waitForTimeout(740);
   unmarked(await frame());
-  await choices.nth(0).click();
-  await p.mouse.move(2,2);
-  await p.waitForTimeout(550);
-  const wrongGear=await frame();
-  await choices.nth(1).focus();
-  await p.keyboard.press("Enter");
-  await p.waitForTimeout(310);
-  const wrongWing=await frame();
-  unmarked(wrongGear);
-  unmarked(wrongWing);
-  assert.notDeepEqual(wrongWing,wrongGear,"Wingtip and tail previews should differ");
-  assert.equal(await color(choices.nth(1)),ivory);
-  await choices.nth(2).focus();
-  await p.keyboard.press("Enter");
-  await p.waitForTimeout(300);
-  const solvedGear=await frame();
-  console.log({wrongGear,solvedGear});
-  assert.ok(solvedGear.gold>20 && wrongGear.gold<solvedGear.gold && wrongWing.gold<solvedGear.gold);
-  assert.equal(await color(choices.nth(2)),gold);
 
   // Hovering a detail within a gold assembly must change the wires, not
   // just the label. Keep only the detail gold and the explanation in place.
-  await tour.locator(".ramp-panel .btn.pri").click();
+  await tour.locator(".ramp-switch").click();
   await tour.locator('.tour-nav [data-v=powerplant]').click();
   await p.mouse.move(2,2);
   await p.waitForTimeout(1750);

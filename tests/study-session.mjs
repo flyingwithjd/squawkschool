@@ -13,7 +13,7 @@ await diagramTest(async({p,press,fit})=>{
   assert.equal(await p.locator(".session-stops li").count(),4);
   await fit(p.locator(".study-session"));
   await click(next);
-  await p.locator(".ramp-reveal").waitFor();
+  await p.locator(".ramp-inputs").waitFor();
   const frozen=(await saved()).studySession;
   assert.deepEqual((await saved()).lessons.gl1.read,[]);
   await click(".pg.next");

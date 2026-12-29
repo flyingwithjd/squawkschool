@@ -210,7 +210,7 @@ export const reasoning = {
         source: "AFH 2 · C172S POH Sec 4"
       }
     },
-    question: "The last pilot said the brakes felt fine. Why investigate a fresh drop at a brake fitting behind one wheel?",
+    question: "The last pilot said the brakes felt fine. What do you see that could change your mind about taxiing?",
     why: "A flight tells you how the brakes worked earlier. A fresh drop at the fitting now could mean hydraulic fluid is escaping. A leak on one side could leave the airplane pulling to the other side when you brake.",
     change: "The tire looks dry and firm. You trace a wet streak back to the brake line. Does a good tire settle it?",
     answer: "No. The tire can hold air while the brake loses fluid. Stop the preflight and get the leak evaluated before taxi. Look at each wheel from both sides when you can.",

@@ -36,13 +36,13 @@ try {
     try {
       await start();
       await click("#begin");
-      await one(".ramp-reveal").waitFor();
+      await one(".ramp-inputs").waitFor();
       await page.evaluate(()=>document.fonts.ready);
       assert(await page.evaluate(()=>{
-        const bounds=document.querySelector(".ramp-answers").getBoundingClientRect();
+        const bounds=document.querySelector(".ramp-inputs").getBoundingClientRect();
         const nav=document.querySelector("#nav");
         return bounds.bottom <= (getComputedStyle(nav).position==="fixed"?nav.getBoundingClientRect().top:innerHeight)+1;
-      }),"First answers must be visible at "+width);
+      }),"Flight controls must be visible at "+width);
       await shot("ramp");
       await click(".prog-trig");
       if(compact) {
@@ -116,7 +116,9 @@ try {
           await click(".next-btns .pri");
           break;
         }
-        await click(".next-btns .pri");
+        // After a miss, the primary action may offer a practice problem.
+        // Follow the explicit continuation to exercise the next lesson page.
+        await click('.next-btns button:has-text("Continue ·")');
       }
       assert.equal(pages,18);
       assert.equal(done.size,6);

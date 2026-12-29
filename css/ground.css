@@ -479,7 +479,7 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 .viz.pf-roll > .ctrl .chip { min-height:44px; font-size:14px; white-space:normal; padding-inline:7px; }
 .viz.pf-roll .tf-sub { color:var(--acc); }
 .viz.pf-roll .tf-title { border-bottom:0; }
-.viz.pf .stage{aspect-ratio:4/3.2;max-height:none}
+.viz.pf .stage{aspect-ratio:4/3.2;min-height:296px;max-height:none}
 .tw-ytxt{font-size:14px;line-height:1.4;color:var(--ink2);text-align:center;min-height:4.2em;max-width:220px}
 .tw-yoke{pointer-events:none}
 .tw-yshort{display:none}.tw-ycol{display:contents}
@@ -1031,9 +1031,26 @@ button.rd-tile,button.rd-seg{cursor:pointer}
 }
 .ctrl-row[hidden] { display: none !important; }
 /* plane3d / walkaround: caption right under the stage with room for a two-line headline, so the chip rows never move */
-.viz.p3cap .p3-tour { min-height: 380px; }
+.viz.p3cap .p3-tour { min-height:clamp(380px,62vw,420px); }
+.pf .stage button.t3-tag.pick { min-height:42px; border-color:var(--line2); padding:5px 6px; background:#14202f; }
+.pf .stage button.t3-tag.pick:is(:hover,:focus-visible) { border-color:var(--ink); }
+.pf .stage button.t3-tag.pick.on { border-color:var(--gold); color:var(--gold); background:#352913; }
+.p3-tour button.t3-tag {
+  min-height:42px; padding:6px 10px; color:var(--ink); border-color:var(--line2);
+  font-size:clamp(11px,1vw,13px); letter-spacing:.04em; background:#14202f;
+}
+@media(max-width:560px) {
+  .p3-tour button.t3-tag { font-size:11px; padding:5px 7px; }
+}
+.p3-tour button.t3-tag:is(:focus-visible,:hover) { border-color:var(--ink); }
+.p3-tour button.t3-tag[aria-pressed=true] { color:var(--gold); border-color:var(--gold); background:#352913; }
+.p3-tour .t3-lines line.on { stroke:var(--gold); }
+.p3-tour .t3-lines circle.on { fill:var(--gold); }
 /* Allow up to twelve electrical labels to stack when the wings line up. */
 .viz.p3cap .p3-systems, .viz.elec3d .stage { min-height: 352px; }
+.p3-systems button.t3-tag.pick { min-height:42px; padding:5px 7px; color:#d6e6f8; background:#131e2d; border-color:#405269; }
+.p3-systems button.t3-tag.pick:is(:hover,:focus-visible) { border-color:var(--ink); }
+.p3-systems button.t3-tag.pick.on { color:var(--gold); border-color:var(--gold); background:#352913; }
 .viz.p3cap > .caption { min-height: 104px; box-sizing: border-box; }
 @media (min-width: 701px) { .viz.p3cap > .caption { min-height: 96px; } }
 .sys-sub[hidden] { display: none; } .sys-sub { margin-top: 6px; }

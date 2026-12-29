@@ -1,5 +1,5 @@
 // Quiet Wire. Depth masks keep the visible strokes distinct from the far side.
-// Gold confirms a part. Ivory previews a part or holds an unconfirmed answer.
+// Gold confirms a part. Ivory is reserved for a temporary preview.
 import * as T from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
@@ -54,7 +54,7 @@ function surfaceColors(model, parts) {
 
 export function wireFocus(model, ink, inkLines, resolution, kick) {
   const parts = new Map(Object.entries(model.parts).map(([key,part])=>[key,{
-    key,part,color:GOLD,tentative:false,faces:[],materials:new Map(),from:0,to:0,level:0,last:-1,lastDim:-1
+    key,part,color:GOLD,faces:[],materials:new Map(),from:0,to:0,level:0,last:-1,lastDim:-1
   }]));
   const quiet=!!ink.focus;
   // A thin airframe has no filled surfaces to keep the silhouette readable.
@@ -75,22 +75,18 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
       obj.add(path);
     });
   }
-  function select(names, ms=1450, {tentative=false}={}) {
+  function select(names, ms=1450) {
     const next = new Set([].concat(names||[]).filter(n=>parts.has(n)));
     // Pointerup clears hover just before the click handler selects a
     // part. Start from what was actually on screen in the last frame.
-    // A click holds the wire at full strength. A correct answer can
-    // change only the color (for example when confirming a hovered part).
+    // Clicking a hovered part should change its color without dimming it.
     const confirming = next.size > 0 && [...next].every(k=>paintedHover.has(k));
-    if (!confirming && ![...parts.values()].some(p=>
-      p.to!==Number(next.has(p.key)) || (p.to && p.tentative!==tentative))) return;
+    if (!confirming && ![...parts.values()].some(p=>p.to!==Number(next.has(p.key)))) return;
     selected = next;
     ivory = ivoryParts(selected, hovering);
     let moving=false;
     for (const p of parts.values()) {
       p.to = Number(next.has(p.key));
-      // Keep the old hue while receding. A missed part must never flash gold.
-      if (p.to) p.tentative=tentative;
       p.from = confirming ? p.last : p.level;
       if(p.from!==p.to)moving=true;
     }
@@ -122,8 +118,7 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
     for (const p of parts.values()) {
       p.level = p.from + (p.to-p.from)*amount;
       const preview = hovering.has(p.key);
-      // While comparing guesses, show one ivory target at a time.
-      const lit = preview ? 1 : (p.tentative && hovering.size ? 0 : p.level);
+      const lit = preview ? 1 : p.level;
       const muted = fade*(1-lit);
       if (lit!==p.last || muted!==p.lastDim) {
         for (const set of p.faces) set(muted*.93,lit*.996);
@@ -132,7 +127,7 @@ export function wireFocus(model, ink, inkLines, resolution, kick) {
       }
       // Hold the last hue through fade-out. Clicking a gold detail must
       // not flash its ivory neighbors back to gold as they recede.
-      if (p.to || preview) p.color = p.tentative || ivory.has(p.key) ? IVORY : GOLD;
+      if (p.to || preview) p.color = ivory.has(p.key) ? IVORY : GOLD;
       if(quiet)ink.focus(p.key,lit,p.color);
       if (lit>.001 && !p.wire) lines(p);
       if (!p.wire) continue;

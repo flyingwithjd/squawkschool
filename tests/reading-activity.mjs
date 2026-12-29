@@ -36,11 +36,11 @@ await diagramTest(async ({p,press,width})=>{
   assert.ok(await get(".study-ask").evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight));
   await tap(play);
   assert.ok(await get(".study-activity").evaluate(n=>n.getBoundingClientRect().top>=document.querySelector(".prog").getBoundingClientRect().bottom-1));
-  await tap(".ramp-answers [data-part=ailerons]");
+  await tap(".ramp-inputs [data-part=ailerons]");
   await tap(read);
   assert.match(await get(".study-focus").textContent(),/body and the wings/i);
   await tap(".study-jump");
-  assert.match(await get(".ramp-feedback").textContent(),/Right/);
+  assert.match(await get('.ramp-feedback [aria-hidden=false]').textContent(),/right aileron/i);
   const link = ".study-part";
   const y = await aim(get(link));
   await tap(link);
@@ -49,7 +49,7 @@ await diagramTest(async ({p,press,width})=>{
   await back(link,y);
   assert.deepEqual(await path(),start);
   await tap(".ramp-switch");
-  assert.match(await get(".ramp-feedback").textContent(),/Right/);
+  assert.match(await get('.ramp-feedback [aria-hidden=false]').textContent(),/right aileron/i);
   const find = ".study-links button:first-child";
   const where = await aim(get(find));
   await tap(find);
@@ -70,7 +70,7 @@ await diagramTest(async ({p,press,width})=>{
     await tap(button);
     await get(".ramp-figure").waitFor();
     await p.waitForFunction(([s,y])=>Math.abs(document.querySelector(s).getBoundingClientRect().top-y)<3,[mark,top]);
-    assert.match(await get(".ramp-feedback").textContent(),/Right/);
+    assert.match(await get('.ramp-feedback [aria-hidden=false]').textContent(),/right aileron/i);
   }
   await goto("gl1/build",".switch-lesson-view button:nth-child(3)");
   await tap(".switch-lesson-view button:nth-child(3)");

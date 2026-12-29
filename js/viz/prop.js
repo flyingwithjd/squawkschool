@@ -169,7 +169,7 @@ export function mount(host, {initial} = {}) {
   const r1 = row(F.ctrl, "Blade"); chips(r1, [["tw", "Twisted"], ["flat", "No twist"]], twist ? "tw" : "flat", (k) => { twist = k !== "flat"; glide(...views[twist ? "fixed" : "flat"]); upd(); }, { label: "Blade" });
   const r5 = row(F.ctrl, "Station"); chips(r5, [["0", "Hub"], ["1", "Mid"], ["2", "Tip"]], String(stn), (k) => { if (k == null) return; stn = +k; showBand(); redraw(); }, { label: "Blade station" });
   const previews = new AbortController();
-  partButtons(r5, b=>[Number(b.dataset.v)], keys=>{
+  partButtons(r5, b=>Number(b.dataset.v)===stn ? null : [Number(b.dataset.v)], keys=>{
     preview = keys[0] ?? null;
     showBand();
   }, previews.signal);

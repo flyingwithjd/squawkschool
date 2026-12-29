@@ -95,10 +95,30 @@ function trimWheel(parent, { onchange }) {
   parent.append(box); draw(); return { set, box };
 }
 
-function surfaceCues(stage,S){
+function surfaceCues(stage,S,select){
   const tags=tags3d(stage);
+  // From behind, the cabin can hide the nose. Compare the airplane's
+  // projected axis with its original direction, not a scripted heading.
+  const direction=s("g",{class:"pf-direction","stroke-linecap":"round"}, stage.querySelector(".t3-lines"));
+  const reference=s("path",{stroke:"#93aec8","stroke-width":1.5,"stroke-dasharray":"3 5"},direction);
+  const heading=s("path",{stroke:"var(--gold)","stroke-width":2,fill:"none"},direction);
+  const axis=ft=>[S.CG.x+ft,S.CG.y,S.CG.z];
+  const from=axis(10),to=axis(34);
+  let compare=false;
+  function nose(){
+    // A turn of the View slider is a request to inspect the surfaces.
+    // Only the rear view has a clear line of sight for this comparison.
+    const opacity=compare ? clamp(1-Math.abs(S.viewTurn())/12,0,1) : 0;
+    direction.style.opacity=opacity;
+    if(!opacity)return;
+    const a=S.project(from,false), b=S.project(to,false);
+    const c=S.project(from), d=S.project(to);
+    reference.setAttribute("d",`M${a.x} ${a.y}L${b.x} ${b.y}`);
+    heading.setAttribute("transform",`translate(${d.x} ${d.y}) rotate(${Math.atan2(c.y-d.y,c.x-d.x)*180/Math.PI-90})`);
+    heading.setAttribute("d",`M0 ${Math.hypot(c.x-d.x,c.y-d.y)}V1M-4 8L0 1L4 8`);
+  }
   const mark=(key,at,x,y,idle,negative,positive,axis)=>({
-    t:tags.add(idle,{dx:x,dy:y,tight:true}),project:surfaceLabel(S,key,at),idle,negative,positive,axis
+    t:tags.add(idle,{dx:x,dy:y,tight:true,button:true}),project:surfaceLabel(S,key,at),idle,negative,positive,axis
   });
   const hints=[
     mark("aileronsL",[-3,6.97,-13.4],-12,-42,"Aileron","Left up","Left down","ail"),
@@ -106,6 +126,15 @@ function surfaceCues(stage,S){
     mark("elevatorSurf",[-17.55,4.62,-3.5],-11,36,"Elevator","Elevator up","Elevator down","elev"),
     mark("rudderSurf",[-18.77,7.55,0],14,-39,"Rudder","Rudder left","Rudder right","rud")
   ];
+  const parts={ail:"ailerons",elev:"elevator",rud:"rudder"};
+  const describe=part=>Object.values(parts).includes(part) ? {name:part,targets:[part]} : null;
+  for(const {t,axis} of hints){
+    S.pickDot(t.dot,parts[axis]);
+    t.el.dataset.surface=parts[axis];
+    t.el.onclick=()=>select(parts[axis]);
+  }
+  S.enablePicking({describe,pick:part=>{if(describe(part))select(part);}});
+  S.previewButtons(stage,b=>describe(b.dataset.surface)?.targets,b=>describe(b.dataset.surface));
   // Reserve air above the highest wingtip and below the lowest tire.
   // At a side view the two ailerons can project onto almost the same
   // point. Split the labels horizontally, keeping each leader attached.
@@ -113,6 +142,7 @@ function surfaceCues(stage,S){
     [-1,0,-4.1],[-1,0,4.1],[-17,4.6,5.7],[-17,4.6,-5.7]];
   S.setOverlay(()=>{
     const w=stage.clientWidth,h=stage.clientHeight;
+    nose();
     const items=hints.map(({t,project})=>({t,q:project()}));
     const ys=outline.map(p=>S.project(p).y).concat(items.map(a=>a.q.y));
     function pair(a,b,y){
@@ -126,17 +156,25 @@ function surfaceCues(stage,S){
       }
       a.center={x:left,y}; b.center={x:right,y};
     }
-    pair(items[0],items[1],Math.max(18,Math.min(...ys)-36));
-    pair(items[2],items[3],Math.min(h-18,Math.max(...ys)+32));
-    tags.place(items,5);
+    // Each pair already has its own horizontal clearance. A vertical
+    // stack would push the second button over a wingtip in a steep bank.
+    const top=Math.max(26,Math.min(...ys)-41);
+    const bottom=Math.min(h-26,Math.max(...ys)+41);
+    pair(items[0],items[1],top);
+    pair(items[2],items[3],bottom);
+    tags.place(items.slice(0,2),top-21,top+21);
+    tags.place(items.slice(2),bottom-21,bottom+21);
   });
   return (st,active)=>{
+    compare=active&&Math.abs(st.elev)<=.15;
     for(const {t,idle,negative,positive,axis} of hints){
       const v=st[axis];
-      const label=active?Math.abs(v)>.15?v<0?negative:positive:"":idle;
+      const moved=Math.abs(v)>.15;
+      const label=moved?(v<0?negative:positive):idle;
       t.on=!!label;
       if(t.el.textContent!==label)t.el.textContent=label;
-      t.el.classList.toggle("on",!!active&&t.on);
+      t.el.classList.toggle("on",moved);
+      t.el.setAttribute("aria-pressed",String(moved));
     }
   };
 }
@@ -144,12 +182,12 @@ export function mount(host, { mode = "primary", initial } = {}) {
   const F = frame(host, { cls: "tall", corners: { tl: mode === "primary" ? "Primary flight controls" : "Trim and flaps", tr: mode === "primary" ? "Drag the yoke and pedals" : "PHAK 6 · POH 7" } });
   // Allow 30 ft of vertical travel at the pivot for a banked wingtip.
   // On a phone the wingspan sets the distance instead.
-  const primaryView = { tg: [-1.9, 4.35, 0], az: 180, el: 20, d: 85, fov: 20, fitAll: true };
+  const primaryView = { tg: [-1.9, 4.35, 0], az: 180, el: 20, d: 103, fov: 20, fitAll: true };
   const S = planeStage(F.stage, { view: mode === "primary" ? primaryView : "tailR", orbit: mode === "primary" });   // trim/flaps keeps its fixed close-ups of the tab and flap
   let st = { ail: 0, elev: 0, rud: 0 }, att = { pitch: 0, bank: 0, yaw: 0 };
   const cleanup = [];
   if (mode === "primary") {
-    S.highlight(["ailerons", "elevator", "rudder"]);
+    S.highlight([]);
     // title band above, the 3D view with the cockpit controls right beside it (below it on phones), words band under them
     F.root.classList.add("tf", "pf","pf-roll");
     const title = h("div", { class: "tf-title" }), chain = h("p", { class: "tf-chain", "aria-live": "polite" });
@@ -157,7 +195,13 @@ export function mount(host, { mode = "primary", initial } = {}) {
     F.root.insertBefore(title, F.stage); F.root.insertBefore(body, F.stage); body.append(col, F.stage); body.after(chain); if (S.viewCtl) F.stage.after(S.viewCtl.el);   // the View slider stays right under the picture (see .pf-body > .viewctl)
     const name=h("span",{}),yawLabel=h("span",{class:"tf-sub"});
     title.append(name,yawLabel);
-    const cues=surfaceCues(F.stage,S);
+    const cues=surfaceCues(F.stage,S,part=>{
+      // Isolate a single input. The yoke and pedals use their normal
+      // setters so every view, including the nose position, stays in sync.
+      const center=(part==="ailerons"&&st.ail)||(part==="elevator"&&st.elev)||(part==="rudder"&&st.rud);
+      yoke.set(!center&&part==="ailerons"?1:0,!center&&part==="elevator"?1:0);
+      ped.set(!center&&part==="rudder"?1:0);
+    });
     const yoke=yokeCtl(col,{onmove(x,y){st.ail=x;st.elev=-y;update();}});
     const ped=pedalsCtl(col,{onmove(x){st.rud=x;update();}});
     cleanup.push(yoke.destroy,ped.destroy);
@@ -196,18 +240,18 @@ export function mount(host, { mode = "primary", initial } = {}) {
         else if(nose===other)lines.push("Extra drag on the rising "+other+" wing pulls the nose "+other+".");
         else lines.push("The pedal input outweighs the adverse yaw. The nose swings "+turn+".");
       }else if(rudder)lines.push("The nose swings "+nose+".");
-      const words=lines.join(" ")||"Try a right roll with the yoke alone. Then add rudder and compare the nose movement.";
+      const words=lines.join(" ")||"Select a surface to see which control moves it. Compare a right roll with and without rudder. Watch the nose as the roll starts.";
       if(words!==chain.textContent)chain.textContent=words;
       const surfaces=[roll&&"ailerons",pitch&&"elevator",rudder&&"rudder"].filter(Boolean);
       const focus=surfaces.join();
       cues(st,surfaces.length);
       if(focus!==lastFocus){
         lastFocus=focus;
-        S.focus(focus?surfaces:["ailerons","elevator","rudder"],155);
+        S.focus(surfaces,155);
       }
       wake();
     }
-    F.explain('This shows the start of a roll. The amount of rudder needed varies with airspeed and aileron movement. Drag the yoke left or right to roll, down to pull back or up to push forward. Press a pedal to yaw. You can also use the arrow keys and press 0 to center a control. <span class="src">PHAK 6 · Motion exaggerated</span>');
+    F.explain('From behind, the gold arrow shows where the nose points as a roll starts. The dashes mark the original direction. The rudder needed varies with airspeed and aileron movement. Drag the yoke left or right to roll, down to pull back or up to push forward. Press a pedal to yaw. You can also use the arrow keys and press 0 to center a control. <span class="src">PHAK 6 · Motion exaggerated</span>');
     // The same illustrative response at 30, 60 and 120 Hz. Stop drawing
     // after settling, including when a keyboard input remains selected.
     let running=false,last=0;
@@ -219,7 +263,7 @@ export function mount(host, { mode = "primary", initial } = {}) {
       for(const key in att){
         const delta=next[key]-att[key];
         if(Math.abs(delta)<.085)att[key]=next[key];
-        else {att[key]+=delta*(1-Math.exp(-dt*(key==="bank" ? .9 : 1.45)));moving=true;}
+        else {att[key]+=delta*(1-Math.exp(-dt*(key==="bank" ? 2.5 : 3.2)));moving=true;}
       }
       S.setAttitude(att);
       if(!moving){running=false;S.animate(null);}

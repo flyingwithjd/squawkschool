@@ -2,9 +2,10 @@
 // Fig 11-4 and 14 CFR 91.113. A teaching model of level flight. Real
 // installations have overlap, masking and additional kinds of lights.
 import {frame,slider,chips} from "./base.js?v=9f2f476199";
-import {s} from "../core/util.js?v=9f2f476199";
+import {lightReading} from "./light-reading.js?v=9f2f476199";
+import {h,s} from "../core/util.js?v=9f2f476199";
 import {ink,gold,dim,box,dot,grid,line,group,label,many,path,plane} from "./plot.js?v=9f2f476199";
-import {overhead,bearing,halo,edge,metal,shadow,steel} from "./drafting.js?v=9f2f476199";
+import {ridges,overhead,bearing,halo,edge,metal,shadow,steel} from "./drafting.js?v=9f2f476199";
 import {lamps,profileProject,trafficProfile} from "./traffic-profile.js?v=9f2f476199";
 import {bearing as headingText} from "./wind-math.js?v=9f2f476199";
 
@@ -45,29 +46,66 @@ function plan(hdg,lights){
     label(14,152,"Ahead",dim,"start",14)+label(14,174,"360°",ink,"start",16);
 }
 
-function observer(hdg,lights,outline){
+function observer(hdg,lights,outline,practice=false){
   const project=profileProject(hdg);
   const pts=lights.map(key=>[...project(lamps[key]),key]);
+  const y=practice?146:269;
+  return group((outline?trafficProfile(hdg):"")+
+    pts.map(([x,y,key])=>halo(x,y,22,colors[key])+dot(x,y,3.2,colors[key])).join(""),180,y)+
+    pts.map(([x,v,key])=>
+      line(180+x,y+(outline?24:v+11),180+x,y+31,colors[key],1.1)+
+      label(180+x,y+49,key.toUpperCase(),colors[key],"middle",14)).join("");
+}
+
+function windshield(hdg,lights,outline){
   return box(0,204,360,124,shadow,"none",0)+line(0,204,360,204,edge)+
     label(14,226,"Through the windshield",metal,"start",14)+
     many(18,i=>dot((i*61+9)%360,236+((i*41)%54),i%2?.8:.55,steel))+
-    group((outline?trafficProfile(hdg):"")+
-      pts.map(([x,y,key])=>halo(x,y,22,colors[key])+dot(x,y,3.2,colors[key])).join(""),180,269)+
-    pts.map(([x,y,key])=>
-      line(180+x,outline?293:Math.max(279,269+y+9),180+x,300,colors[key],1.1)+
-      label(180+x,318,key.toUpperCase(),colors[key],"middle",14)).join("");
+    observer(hdg,lights,outline);
 }
-export function mount(host,{initial}={}){
+
+// One windshield, no top-down view or traffic heading until the reveal.
+let serial=0;
+function sighting(id){
+  return `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#070d19"/><stop offset=".6" stop-color="#0e1f33"/><stop offset="1" stop-color="#33516e"/></linearGradient></defs>`+
+    box(0,0,360,273,"url(#"+id+")","none",0)+
+    many(57,i=>dot((i*41+9)%360,50+((i*53+i*i*19)%157),i%5?.58:.95,i%3?steel:metal))+
+    ridges(268,51)+box(0,268,360,60,"#0d1927","none",0)+
+    many(34,i=>dot((i*31+21)%360,269+(i*17)%16,.55+i%3*.17,i%3?"#a88657":steel))+
+    path("M0 315Q78 279 180 283Q285 279 360 315V328H0Z",edge,1.6,shadow)+
+    path("M10 316Q95 280 180 291Q268 280 350 316",steel,.8)+
+    many(15,i=>line(75+15*i,325,75+15*i,i%5===2?313:319,steel,1.2))+
+    box(149,288,62,30,shadow,steel,4)+label(180,309,"360°",gold,"middle",17)+
+    label(180,36,"Traffic straight ahead",ink,"middle",16);
+}
+export function mount(host,{initial,draft={}}={}){
   const F=frame(host,{cls:"wx-view aspect-lights capin",heading:true,corners:{tl:"Position lights",tr:"Wings level"}});
   F.stage.style.aspectRatio="360 / 328";
   const svg=s("svg",{class:"full",viewBox:"0 0 360 328",role:"img"},F.stage);
-  const heading=slider(F.ctrl,{label:"Traffic heading",min:0,max:345,step:15,value:initial?.heading??270,fmt:headingText,oninput:draw});
-  const mode=chips(F.ctrl,[["frame","With outline"],["lamps","Lights only"]],"frame",draw,{label:"Windshield view"});
+  const sky=sighting("traffic-sky-"+(++serial));
+  const heading=slider(F.ctrl,{label:"Traffic heading",min:0,max:345,step:15,value:draft.heading??initial?.heading??270,fmt:headingText,oninput:draw});
+  const mode=chips(F.ctrl,[["frame","With outline"],["lamps","No outline"]],draft.outline??"frame",draw,{label:"Windshield view"});
+  const read=lightReading("Show traffic",()=>{
+    const cases=[0,90,180,270];
+    return {cases,current:cases.find(v=>positionView(v).title===positionView(heading.value).title)};
+  },draw,draft.round);
+  F.ctrl.prepend(h("div",{class:"sighting-options"},mode.el,read.el));
+  F.root.querySelector(".caption").setAttribute("role","status");
   function draw(){
-    const h=heading.value,{lights,title,why}=positionView(h),t=lights.join(" · ");
-    svg.innerHTML=plan(h,lights)+observer(h,lights,mode.value==="frame");
+    const round=read.round;
+    const h=round?.value??heading.value,{lights,title,why}=positionView(h),t=lights.join(" · ");
+    Object.assign(draft,{round,heading:heading.value,outline:mode.value});
+    heading.el.hidden=mode.el.hidden=!!round;
+    if(round&&!round.shown){
+      svg.innerHTML=sky+observer(h,lights,false,true);
+      svg.setAttribute("aria-label","Traffic straight ahead. Your heading is north. Lights from left to right: "+t+".");
+      F.caption("Position lights","Which way could the traffic be facing?");
+      F.explain("You’re looking north. Use the steady lights to picture the wings and tail, then check your view from above.");
+      return;
+    }
+    svg.innerHTML=plan(h,lights)+windshield(h,lights,!!round||mode.value==="frame");
     svg.setAttribute("aria-label","Traffic ahead at heading "+headingText(h)+". From your viewpoint, "+t+". "+title+".");
-    F.caption(t,title);
+    F.caption(round?"One possible view · "+t:t,title);
     F.explain(`<p>${why}</p><p class="assumptions">The arcs show the main directions of steady position lights. Real beams can overlap. Other lights and bank angle can change the picture. <span class="src">AFH 11 · 14 CFR 91.113</span></p>`);
   }
   draw();

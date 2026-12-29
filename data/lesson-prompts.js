@@ -3,7 +3,7 @@
 // A scenario already asks the learner to make a decision.
 export const PROMPTS = {
   "gl1/parts": ["On a Skyhawk’s wings, which panels move for a right roll? What moves when you extend the flaps?", "Near the tips"],
-  "gl1/c172": ["Which features could you use to recognize this Skyhawk from across the ramp?", "The wings sit above"],
+  "gl1/c172": ["You start with full tanks in this 172S and burn 8 gallons. How much fuel can the engine still use?", "Full tanks hold 56 gallons"],
   "gl1/axes": ["Which control surface moves the nose up or down, and which axis does the airplane rotate around?", "Lateral axis"],
   "gl1/aero": ["You add power in level cruise and hold altitude. Which force increases first? How does airspeed change as the airplane settles down?", "Thrust is"],
   "gl1/subs": ["On a 172S, what supplies power to the radios once the engine is running? How does that power reach several circuits?", "A common connection"],

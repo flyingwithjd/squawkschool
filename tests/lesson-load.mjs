@@ -20,7 +20,7 @@ await diagramTest(async ({p}) => {
   } finally {
     release();
   }
-  await p.locator(".ramp-figure .ramp-answers").waitFor();
+  await p.locator(".ramp-figure .ramp-inputs").waitFor();
   const after = await measure();
   assert.ok(Math.abs(after[0] - before[0]) < 2, "Lesson navigation moved");
   assert.ok(Math.abs(after[1] - before[1]) < 2, "Start of the ramp moved");
@@ -43,7 +43,7 @@ await diagramTest(async ({p}) => {
   assert.ok(await reading.isVisible());
   outage=false;
   await retry.click();
-  await p.locator(".ramp-figure .ramp-answers").waitFor();
+  await p.locator(".ramp-figure .ramp-inputs").waitFor();
   assert.equal(await retry.count(),0);
   assert.ok(await reading.isVisible(),"Restore the drawing without reloading the lesson.");
   await p.locator(".secnav .pg.next").click();

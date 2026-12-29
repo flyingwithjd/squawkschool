@@ -58,7 +58,7 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
   const wires = wireFocus(P, inkMat, inkLines, res, kick);
   let preview = null;
   function highlight(names) { preview?.clear(); wires.select(names); }
-  function focus(names, dur = 320, options) { preview?.clear(); wires.select(names,dur,options); }
+  function focus(names, dur = 320) { preview?.clear(); wires.select(names,dur); }
   const grid = ground ? groundGrid(140, 28, INK, .07) : null;
   if (grid) scene.add(grid);
   // camera state (spherical around a target), eased transitions
@@ -126,11 +126,43 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
     return partButtons(group,resolve,show,picks.signal);
   }
   const down = new Set(); let multi = false;
+  // A projected label can point to something thinner than a finger, or
+  // hidden just behind another surface. Let its dot select that same part.
+  const pickDots = new Map();
+  function pickDot(dot, part) { pickDots.set(dot,part); }
+  function nearDot(e) {
+    const rect=stage.getBoundingClientRect();
+    const x=e.clientX-rect.left, y=e.clientY-rect.top;
+    let hit, best=e.pointerType==="touch"?12:5;
+    for(const [dot,part] of pickDots) {
+      if(dot.style.opacity!=="1")continue;
+      const d=Math.hypot(dot.cx.baseVal.value-x,dot.cy.baseVal.value-y);
+      if(d<best){ hit=part; best=d; }
+    }
+    return hit;
+  }
   function enablePicking({pick,describe,hover=wires.hover,intersect}){
     const hitTest = e => {
+      const part=pickDots.size && nearDot(e);
+      if(part)return {part};
       const r = canvas.getBoundingClientRect();
       if (!r.width || !r.height) return null;
-      ndc.set((e.clientX - r.left) * 2 / r.width - 1, 1 - (e.clientY - r.top) * 2 / r.height);
+      const x=e.clientX-r.left, y=e.clientY-r.top;
+      const direct=cast(r,x,y);
+      // Fins and fairings can be only a few pixels wide on a phone.
+      // Prefer an exact hit. Only on a completed tap with no usable
+      // target, check a small area under the finger for a nearby wire.
+      if(e.pointerType!=="touch" || !describe || intersect || direct && describe(direct.part,direct.tag))return direct;
+      for(const offset of [4,8]){
+        for(const [dx,dy] of [[offset,0],[-offset,0],[0,offset],[0,-offset]]){
+          const near=cast(r,x+dx,y+dy);
+          if(near && describe(near.part,near.tag))return near;
+        }
+      }
+      return direct;
+    };
+    function cast(r,x,y){
+      ndc.set(x*2/r.width-1,1-y*2/r.height);
       ray.setFromCamera(ndc, camera);
       if(intersect)return intersect(ray);
       // A wire-only cowling can be picked around the exposed engine.
@@ -151,7 +183,7 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
         }
       }
       return shell;
-    };
+    }
     if (describe) preview=partPreview({stage,canvas,hover,hitTest,describe,signal:picks.signal});
     hit.addEventListener("pointerdown", (e) => {
       down.add(e.pointerId);
@@ -284,7 +316,7 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
       set color(c) { ln.obj.material.color.setHex(c); hm.color.setHex(c); },
       set opacity(o) { op = o; ln.opacity = o; hm.opacity = o; cone.visible = vis && o > 0.004; }, set visible(v) { vis = v; ln.visible = v && op > 0.004; cone.visible = v && op > 0.004; kick(); } };
   }
-  return { THREE, P, scene, camera, renderer, pivot, CG, viewCtl: vctl, viewTurn: () => azOff, highlight, focus, previewButtons, enablePicking, setView, setAttitude, pose, project, kick, setTopBand, parts: Object.keys(P.parts), inkLines, cueLine, cueArrow, cueGroup: cueG, setCGStation, grid,
+  return { THREE, P, scene, camera, renderer, pivot, CG, viewCtl: vctl, viewTurn: () => azOff, highlight, focus, previewButtons, enablePicking, pickDot, setView, setAttitude, pose, project, kick, setTopBand, parts: Object.keys(P.parts), inkLines, cueLine, cueArrow, cueGroup: cueG, setCGStation, grid,
     setOverlay(fn) { overlay = fn; kick(); },
     animate(fn, { idle = false } = {}) { extra = fn; extraIdle = idle; kick(); }, setFlow, flowPhase: () => flowPhase, setInkOpacity(o) { wires.opacity(o); kick(); },
     destroy() { if(!alive)return; alive = false; stopRestore?.(); picks.abort(); document.removeEventListener("visibilitychange", onVis); cancelAnimationFrame(raf); raf = 0; ro.disconnect(); io.disconnect(); vctl && vctl.el.remove();

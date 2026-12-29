@@ -1,5 +1,5 @@
 // All component previews must use the same targets as activation. A pointer
-// cannot answer a warm-up without a click, or change a saved lesson choice.
+// can preview a control without activating it or changing a saved choice.
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
@@ -35,29 +35,29 @@ await diagramTest(async({p,width,touch,open,press})=>{
   await wait();
   if(!touch){
     await centre(cv);
-    // Look down the centerline from behind, on the tailplane or fin.
-    await point("tail",[[.5,.72],[.5,.76],[.5,.81],[.5,.88],[.5,.67],[.5,.62]]);
-    const tail=await cv.screenshot();
+    const r=await cv.boundingBox();
+    await point("gear",[[.403,.5+.065*r.width/r.height],[.58,.5+.06*r.width/r.height]]);
+    const gear=await cv.screenshot();
     await p.mouse.move(5,10);
     await p.waitForTimeout(140);
     const idle=await cv.screenshot();
-    const choices=tour.locator(".ramp-answers button");
+    const choices=tour.locator(".ramp-inputs button");
     const pictures=[];
     for (const button of await choices.all()){
       await button.hover();
       await p.waitForTimeout(160);
       pictures.push(await cv.screenshot());
-      assert.ok(!(await tag.isVisible()),"An answer choice must not give away a name");
+      assert.ok(await tag.isVisible(),"A control preview names the moving part");
       assert.equal(await button.getAttribute("aria-pressed"),"false");
     }
     assert.ok(pictures.every(png=>!png.equals(idle)),"Each choice previews a part");
     assert.ok(!pictures[0].equals(pictures[1]),"Inner and outer panels must differ");
-    assert.ok(pictures[2].equals(tail),"Tail button and tail geometry must show the same preview");
+    assert.ok(pictures[3].equals(gear),"Pedal and landing gear must show the same preview");
     await p.mouse.move(5,10);
     await p.waitForTimeout(140);
     assert.ok((await cv.screenshot()).equals(idle),"The preview must clear on leave");
-    assert.equal(await tag.isVisible(),false,"Keep the answer hidden");
-    assert.equal(await tour.locator(".ramp-feedback").textContent(),"");
+    assert.equal(await tag.isVisible(),false,"Dismiss the part label on leave");
+    assert.equal(await tour.locator(".ramp-inputs [aria-pressed=true]").count(),0);
     await p.mouse.move(5,10);
     assert.equal(await hovered(),null);
   }

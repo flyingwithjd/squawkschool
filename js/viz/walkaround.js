@@ -196,12 +196,33 @@ export function mount(host, {resume, onProgress, teaching, embedded, initial, fo
     if (fi+1===STATIONS[si].f.length) return go((si+1)%STATIONS.length);
     fi++; show(); remember();
   };
-  S.previewButtons(st.el,b=>STATIONS[b.dataset.v]?.hl);
+  // Pick the actual side of the airplane. A left wing and a right wing
+  // share one wire group, but each has its own mesh tag and findings.
+  function stationFor(part,tag) {
+    // Any of the wheels opens the gear inspection, which starts at the left main.
+    if(part==="gear")return STATIONS.find(s=>s.k==="gear");
+    if(["wing","ailerons","flaps","struts","fuel"].includes(part) && /[LR]$/.test(tag)){
+      const side=tag.endsWith("L") ? "lwing" : "rwing";
+      return STATIONS.find(s=>s.k===side);
+    }
+    return STATIONS.find(s=>s.hl.includes(part));
+  }
+  const target=s=>s.k==="gear"?["gear"]:s.hl;
+  const describe=s=>s && {name:s.k,targets:target(s),text:s.t};
+  S.enablePicking({
+    describe:(part,tag)=>describe(stationFor(part,tag)),
+    pick:(part,tag)=>{
+      const i=STATIONS.indexOf(stationFor(part,tag));
+      if(i>=0 && i!==si)go(i);
+    }
+  });
+  S.previewButtons(st.el,b=>target(STATIONS[b.dataset.v]),b=>describe(STATIONS[b.dataset.v]));
   function go(i, finding = 0, restoring = false) {
     si = i; fi = finding; st.set(String(i));
     const s = STATIONS[i];
     F.root.dataset.reading = ["rwing","lwing"].includes(s.k) ? "fuel" : s.k;
-    S.highlight(s.hl);
+    // At the wheel the detailed inspection model replaces the outline.
+    S.focus(s.hl,240);
     F.caption(`Station ${i + 1} of 6`, s.k==="gear" ? "Left main · Fairing hidden" : s.t);
     F.explain(`${rich(s.check)} <span class="src">AFH 2 · your POH</span>`);
     show(restoring);

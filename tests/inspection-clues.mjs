@@ -158,8 +158,25 @@ await diagramTest(async ({p, width, open, press, fit})=>{
     await p.goto(base+"/lesson/"+target);
     await root.locator(".inspection-art").waitFor();
     assert.match(await root.locator(".inspection-art").getAttribute("aria-label"),pattern);
+    assert.equal(await p.locator(".study-task:visible").count(),0,"No instructions for another part on a direct inspection link");
     await firstScreen(root);
-    if(target.endsWith("/compass"))await press(buttons.last());
+    if (target.endsWith("/gear")) {
+      // Tapping clear sky or the selected chip should not lose the
+      // evidence on a link to a specific question.
+      await press(pre.locator(".ctrl [data-v=gear]"));
+      await pre.locator(".stage canvas").click({position:{x:8,y:8}});
+      assert.equal(await pre.locator(".inspection-art").count(),1);
+      assert.equal(await p.locator(".opening-case p:visible").innerText(),flight.pre.question);
+      assert.equal(await p.locator(".teach-link").getAttribute("href"),"/teach/fl1/pre/1/gear");
+    }
+    if (target.endsWith("/compass")) {
+      await press(buttons.last());
+      const tabs=p.locator(".switch-lesson-view button");
+      await press(tabs.first());
+      assert.equal(await p.locator(".study-task:visible").count(),1);
+      await press(tabs.last());
+      assert.equal(await p.locator(".study-task:visible").count(),0);
+    }
   }
   await open("gl1/walk/view/2",".walk.p3cap");
   assert.equal(await walk.locator(".wk-f > b").innerText(),findings[0].title);

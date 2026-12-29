@@ -22,9 +22,8 @@ export default {
     "Both move upward": "You’d see both flaps come up when the pilot retracts them. Extending them bends the back of each wing downward, adding lift and drag for a slower approach."
   },
   "gl1-06": {
-    "Conventional landing gear": "On conventional gear the balance point lies behind the mains, so a wheel supports the tail. Here it’s ahead of the mains. The third wheel goes under the nose, giving you tricycle gear.",
-    "Tandem landing gear": "Picture a tandem bicycle with one wheel behind the other. Here the two main wheels sit side by side. Add the nosewheel and the three contact points form the triangle of a tricycle.",
-    "Amphibious float gear": "Amphibious floats support the airplane on water and carry wheels for land. Here the clues are two mains behind the balance point and a wheel under the nose. That’s a tricycle layout."
+    "The center of gravity is behind the main wheels": "That’s the usual tailwheel arrangement. The weight behind the main wheels can carry the tail farther out in a swerve. On a Skyhawk, the main wheels sit behind the center of gravity.",
+    "The rudder pedals steer both main wheels": "On the Skyhawk the pedals steer the nosewheel. The main wheels point straight ahead. Having those wheels behind the balance point helps the airplane track straight."
   },
   "gl1-07": {
     "The cowling": "The cowling is the cover you see from outside. Picture taking it off. The barrier still standing between the engine and the people in the cabin is the firewall.",

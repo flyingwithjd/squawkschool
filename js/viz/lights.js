@@ -4,6 +4,7 @@ import { chips, slider } from "./base.js?v=9f2f476199";
 import { pxScene } from "./kit.js?v=9f2f476199";
 import { h,s } from "../core/util.js?v=9f2f476199";
 import {beamSection,placeEye,papiColors} from "./light-beams.js?v=9f2f476199";
+import { lightReading } from "./light-reading.js?v=9f2f476199";
 import { responsive } from "./phone.js?v=9f2f476199";
 import { approach, beacon, beacons, colors, pilotControlled, runwayLights, taxiLights } from "./airport-lights.js?v=9f2f476199";
 
@@ -16,6 +17,16 @@ const positions = {
   above:["white","white","Above glidepath","Both bars are white."]
 };
 const levels = { 7:[1,"High"], 5:[.58,"Medium"], 3:[.27,"Low"] };
+
+const countWhite=pattern=>pattern.filter(c=>c==="white").length;
+const papiSignal=pattern=>countWhite(pattern)+" white · "+(pattern.length-countWhite(pattern))+" red";
+const vasiSignal=([far,near])=>"Far "+far+" · Near "+near;
+function papiState(pattern){
+  const deviation=countWhite(pattern)-pattern.length/2;
+  if(deviation===0)return "On glidepath";
+  const side=deviation>0?"High":"Low";
+  return pattern.length===4&&Math.abs(deviation)===1?"Slightly "+side.toLowerCase():side;
+}
 
 export const mount = responsive(build);
 function build(host, opts, _phone, saved) {
@@ -33,8 +44,17 @@ function build(host, opts, _phone, saved) {
   const key = h("div",{class:"lt-key viz-key"},h("span",{}),h("b",{}));
   // Keep the mode switch in place while the angle diagram and controls change.
   const profile=s("svg",{viewBox:"0 0 360 133",class:"lt-section","aria-hidden":"true"});
+  const read=lightReading("Show path",()=>{
+    if(mode==="vasi")return {cases:Object.keys(positions),current:values.vasi};
+    // One view for each possible pattern on the selected installation.
+    const cases=values.units==="4"?[2.35,2.8,3,3.25,3.65]:[2.35,3,3.65];
+    const n=countWhite(papiColors(values.units,values.papi));
+    return {cases,current:cases[n]};
+  },()=>choose(mode),saved.round);
+  key.firstChild.after(read.el);
   F.stage.after(key);
-  chips(F.ctrl,Object.entries(NAMES),mode,choose,{label:"Lighting"});
+  const tabs=chips(F.ctrl,Object.entries(NAMES),mode,choose,{label:"Lighting"});
+  F.root.querySelector(".caption").setAttribute("role","status");
   F.ctrl.append(profile,control);
   F.on(()=>clearTimeout(timer));
 
@@ -46,10 +66,13 @@ function build(host, opts, _phone, saved) {
   function paint(g,W,H){
     switch(mode) {
       case "papi":
-        guide=approach(g,W,H,mode,values.papi,papiColors(values.units,values.papi));
+      case "vasi": {
+        const point=read.round?.value??values[mode];
+        const papi=mode==="papi";
+        const angle=papi?point:{below:2.3,on:3,above:3.7}[point];
+        guide=approach(g,W,H,mode,angle,papi?papiColors(values.units,point):positions[point]);
         break;
-      case "vasi":
-        approach(g,W,H,mode,{below:2.3,on:3,above:3.7}[values.vasi],positions[values.vasi]); break;
+      }
       case "runway":
         runwayLights(g,W,H,values.runway); break;
       case "taxi":
@@ -66,19 +89,41 @@ function build(host, opts, _phone, saved) {
     const moved=values.papi!==a;
     values.papi=a;
     const pattern=papiColors(values.units,a);
-    const n=pattern.filter(c=>c==="white").length;
-    const half=pattern.length/2;
-    const state=n===half?"On glidepath":(n>half?"High":"Low");
-    if(moved&&guide)guide.aim(a);
+    if(moved)guide?.aim(a);
     placeEye(profile,true,a,pattern);
+    const n=countWhite(pattern);
     if(white===n)return;
     white=n;
     guide?.lamps.forEach((unit,i)=>{
       unit.dataset.color=pattern[i];
       unit.setAttribute("fill",colors[pattern[i]]);
     });
-    status("Pilot view",n+" white · "+(pattern.length-n)+" red");
-    F.caption("PAPI",half===2&&Math.abs(n-half)===1?"Slightly "+state.toLowerCase():state);
+    status("Pilot view",papiSignal(pattern));
+    F.caption("PAPI",papiState(pattern));
+  }
+
+  function readPath({value,shown}){
+    const papi=mode==="papi";
+    const pattern=papi?papiColors(values.units,value):positions[value].slice(0,2);
+    // Make the colors available to screen readers before revealing their meaning.
+    status("Pilot view",papi?papiSignal(pattern):vasiSignal(pattern));
+    if(!shown){
+      F.caption(NAMES[mode],"Low, on path or high?");
+      F.explain(papi?"How would the lights change as you descend below this path?":"Which bar changes color as you drop below the glidepath?");
+      return;
+    }
+    placeEye(profile,papi,value,pattern);
+    if(papi){
+      F.caption("PAPI · "+value.toFixed(2)+"°",papiState(pattern));
+      const n=countWhite(pattern),red=pattern.length-n;
+      const detail=n===0?"All the lights are red. You’re low, but the lights can’t tell you how far below the path you are.":
+        n===pattern.length?"All the lights are white. As you get lower, one turns red when your eye crosses the top line in the side view.":
+        n+" white and "+red+" red. Follow your eye down in the side view. Each time it crosses a line, another light turns red.";
+      F.explain(detail+' <span class="src">AIM 2-1-2</span>');
+    }else{
+      F.caption("Two-bar VASI",positions[value][2]);
+      F.explain(positions[value][3]+' The near bar changes from white to red as you drop below the glidepath. The far bar is already red by then. <span class="src">AIM 2-1-2</span>');
+    }
   }
   function choose(next) {
     clearTimeout(timer);
@@ -90,10 +135,17 @@ function build(host, opts, _phone, saved) {
       chips(control,options,values[mode],v=>{values[mode]=v;change(v);scene.redraw()}, {label});
       change(values[mode]);
     };
-    const angled=mode==="papi"||mode==="vasi";
+    const angled=mode==="papi"||mode==="vasi",round=read.round;
+    read.el.hidden=!angled;
+    key.firstChild.hidden=angled;
+    key.lastChild.hidden=!!round;
+    tabs.el.hidden=!!round;
+    F.ctrl.hidden=!!round&&!round.shown;
     profile.style.display=angled?"block":"none";
     profile.innerHTML=angled?beamSection(mode==="papi",values.units):"";
-    if(mode==="papi"){
+    if(round){
+      readPath(round);
+    }else if(mode==="papi"){
       slider(control,{label:"Viewing angle",min:2,max:4.2,step:.05,value:values.papi,fmt:a=>a.toFixed(2)+"°",oninput:setAngle});
       const configure=u=>{
         values.units=u;
@@ -110,7 +162,7 @@ function build(host, opts, _phone, saved) {
       picks([["below","Low"],["on","On"],["above","High"]],"Position",id=>{
         const [far,near,name,text]=positions[id];
         placeEye(profile,false,id,[far,near]);
-        status("Pilot view","Far "+far+" · Near "+near);
+        status("Pilot view",vasiSignal([far,near]));
         F.caption("Two-bar VASI",name);
         F.explain(text+' The eye sees white above each transition line and red below it. Find the eye relative to the near and far beams. Check published restrictions. <span class="src">AIM 2-1-2</span>');
       });
@@ -206,5 +258,5 @@ function build(host, opts, _phone, saved) {
     timer=setTimeout(tick,Math.max(10,ms-(left-1)*1000));
   }
   choose(mode);
-  return { snapshot:()=>({mode,values,pcl}), destroy:()=>F.destroy() };
+  return { snapshot:()=>({mode,values,pcl,round:read.round}), destroy:()=>F.destroy() };
 }

@@ -27,8 +27,10 @@ export function tags3d(stage) {
     dot: s("circle", { r: 3, class: cls }, svg)
   });
 
-  function add(text, { cls = "", dx = 40, dy = -40, extras = 0, extraCls = [], tight = false } = {}) {
-    const el = h("div", { class: "t3-tag " + cls }, text);
+  function add(text, { cls = "", dx = 40, dy = -40, extras = 0, extraCls = [], tight = false, button = false } = {}) {
+    const el = button
+      ? h("button", {type:"button", class:"t3-tag pick " + cls}, text)
+      : h("div", {class:"t3-tag " + cls}, text);
     stage.append(el);
     const primary = leader(cls);
     const extra = Array.from({ length: extras }, (_, i) => leader(extraCls[i] || cls));

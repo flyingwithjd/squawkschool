@@ -33,6 +33,18 @@ await diagramTest(async({p,width,open,press,fit})=>{
     assert.equal(await b.getAttribute("aria-pressed"),"true");
   };
   await tag(["Wing","Strut","Tail","Fuselage"]);
+  const part=key=>fig.locator('.stage button[data-part="'+key+'"]');
+  const checkPart=async(key,text)=>{
+    await press(part(key));
+    assert.equal(await part(key).getAttribute("aria-pressed"),"true");
+    assert.equal(await fig.locator(".t3-tag.on").count(),1);
+    assert.match(await fig.locator(".explain").innerText(),text);
+    await fit(fig);
+  };
+  for(const [key,text] of [["wing",/cabin roof/],["body",/people and bags/],["tail",/leverage/],["struts",/diagonal/i]])
+    await checkPart(key,text);
+  await press(part("struts"));
+  assert.equal(await fig.locator(".t3-tag.on").count(),0);
   await choose("brk");
   await tag(["Left cylinder","Right cylinder","Toe brakes"]);
   await choose("lines");
@@ -57,10 +69,14 @@ await diagramTest(async({p,width,open,press,fit})=>{
   await choose("lights");
   await tag(["Landing / taxi","Nav · green","Nav · red","Nav · white","Strobe","Strobe","Beacon","Pitot heat"]);
   await choose("ctl");
-  for(const [k,t] of [["ail","Aileron"],["elev","Elevator"],["rud","Rudder"],["flap","Flap"]]){
+  for(const [k,t] of [["ail","Aileron"],["elev","Elevator"],["rud","Rudder"],["trim","Trim tab"],["flap","Flap"]]){
     await choose(k);
     await tag(["Aileron","Elevator","Rudder","Flap","Trim tab"]);
     assert.equal(await fig.locator(".t3-tag.on").textContent(),t);
+  }
+  for(const [key,text] of [["trim",/right elevator/],["ail",/yoke right/],["elev",/tail down/],["rud",/tail left/],["flap",/lower together/]]) {
+    await checkPart(key,text);
+    assert.equal(await fig.locator(".sys-sub:not([hidden]) .chip.on").getAttribute("data-v"),key);
   }
   for(const [k,l] of [["brk","wheel"],["elec","lights"],["ctl","flap"]]){
     await choose(k);

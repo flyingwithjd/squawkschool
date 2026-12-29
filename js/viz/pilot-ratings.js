@@ -8,8 +8,8 @@ import { profile } from "./rating-art.js?v=9f2f476199";
 
 const pairs=[
   ["nose","tail","same","Two landplanes, one rating",
-    "Move the little wheel from the nose to the tail. The main wheels move forward and the airplane sits nose high. Both airplanes still have one engine and land on wheels.",
-    "A new private pilot needs tailwheel training and a logbook endorsement to act as PIC. See § 61.31(i) for the prior-experience exception."],
+    "Both are single-engine land airplanes. The main wheels sit farther forward on the tailwheel airplane. That changes how you steer it on the ground, but your category and class stay the same.",
+    "If you’ve only flown nosewheel airplanes, you’ll need tailwheel training and a logbook endorsement before acting as pilot in command. See § 61.31(i)."],
   ["nose","floats","class","One engine, different surfaces",
     "The airplane category stays the same. Trading wheels for straight floats changes the class from single-engine land to single-engine sea.",
     "For a private pilot, a tailwheel endorsement won’t add a seaplane rating. Look for single-engine sea on the certificate."],
@@ -34,8 +34,8 @@ const names={
   tilt:["Tiltrotor"],balloon:["Hot-air","balloon"],airship:["Airship"],glider:["Glider"],trike:["Weight-shift","trike"],chute:["Powered","parachute"]
 };
 const description={
-  nose:"One propeller, two mains and a smaller wheel under the nose.",
-  tail:"One propeller, mains farther forward and a small wheel under the tail.",
+  nose:"A single-engine airplane with two main wheels and a nosewheel.",
+  tail:"A single-engine airplane with the main wheels farther forward and a tailwheel.",
   floats:"One propeller and pontoons on the water.",
   helicopter:"A powered main rotor and a small tail rotor.",
   gyro:"A rotor above the cabin and a pusher propeller behind it.",
@@ -76,15 +76,15 @@ export function mount(host,{draft={}}={}) {
       class:"Check whether the category stays the same. ",
       same:"Look again at what supports each aircraft. "
     }[pick];
-    result.textContent=pick?feedback+answer:"How do the pilot ratings differ?";
+    result.textContent=pick?feedback+answer:"What changes on your pilot certificate?";
     result.classList.toggle("matched",pick===key);
     result.classList.toggle("retry",!!pick&&pick!==key);
     const alt=[a,b].map(k=>names[k].join(" ")+". "+description[k]).join(" ");
     const art='<g opacity=".48">'+grid(0,0,360,228,16,10)+'</g>'+line(0,114,360,114,muted,1)+
       line(0,114,12,114,gold,2)+row(a,1)+row(b,115);
-    draw(art,alt,pick?title:"Look for the family first",
-      pick?why:"Start with the broad family, or category. If that stays the same, check the class within it. Look at what supports each aircraft and how it moves.",
-      pick?remember:"The gold highlights mark clues. The pictures use different scales.");
+    draw(art,alt,pick?title:"Compare the two aircraft",
+      pick?why:"Start with the category, such as airplane or rotorcraft. If it stays the same, check the class. What supports each aircraft in flight, and how does it land?",
+      pick?remember:"A pilot can hold the right rating and still need additional training. The drawings use different scales.");
   }
   render();
   return F;

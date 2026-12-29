@@ -12,7 +12,7 @@
 // Coordinates are the model's (x forward, y up, z right; firewall x 3.62 = FS 0, mains x -1.22, track 4.1 ft each side).
 // Exact routing of wires and lines is schematic; locations of the parts follow the POH.
 import { chips } from "./base.js?v=9f2f476199";
-import { tags3d } from "./tags3d.js?v=9f2f476199";
+import { tags3d, surfaceLabel } from "./tags3d.js?v=9f2f476199";
 import { glowSprite, lightPulse } from "./lightglow.js?v=9f2f476199";
 import { buildPitot } from "./pitot3d.js?v=9f2f476199";
 import { rich } from "../core/rich.js?v=9f2f476199";
@@ -73,10 +73,33 @@ export function systems(S, F, { draft = {}, initial, cowl, top, animatePose, set
   }
   // ---- labels ----
   const CTL = { ail: [-2.9, 7.0, -13.4], flap: [-3.7, 6.75, -5.7], elev: [-17.6, 4.62, -3.6], rud: [-18.85, 6.6, 0], trim: [-17.55, 4.62, 1.75] };
-  const TG = tags3d(F.stage); const T = (txt, at, dx, dy, grp, cls = "", tight = false) => ({ t: TG.add(txt, { dx, dy, cls: (tight ? "tight " : "") + cls, tight }), at, grp });
+  const TG = tags3d(F.stage);
+  const T = (txt, at, dx, dy, grp, cls = "", tight = false) =>
+    ({t:TG.add(txt,{dx,dy,cls:(tight?"tight ":"")+cls,tight}),at,grp});
+
+  // Only put a button on an anchor when there is a specific part to
+  // inspect. Its leader, label and mesh all select the same lesson.
+  const parts = [];
+  const hinges={ail:"aileronsL",flap:"flapsL",elev:"elevatorSurf",rud:"rudderSurf",trim:"trimTab"};
+  function part(key,grp,name,at,dx,dy,targets,detail) {
+    const t=TG.add(name,{dx,dy,button:true});
+    t.el.dataset.part=key;
+    t.el.setAttribute("aria-pressed","false");
+    S.pickDot(t.dot,targets[0]);
+    const project=hinges[key] && surfaceLabel(S,hinges[key],at);
+    const item={key,grp,name,at,t,targets,detail,project};
+    parts.push(item);
+    return item;
+  }
   const LBL = [
-    T("Wing",[-.4,7,10],-17,-37,"air"), T("Strut",[.1,5.5,-6],45,41,"air"),
-    T("Fuselage",[-2,4.2,-1.3],-50,62,"air"), T("Tail",[-17,7,0],25,-40,"air"),
+    part("wing","air","Wing",[-.4,7,10],-17,-37,["wing"],
+      "Air pushes up on the wing in flight. Follow the wing inboard to the cabin roof, then look for a second connection below the wing."),
+    part("struts","air","Strut",[.1,5.5,-6],45,41,["struts"],
+      "The diagonal lift strut carries part of the wing load down to the lower fuselage. The wing attachment at the cabin roof carries load too."),
+    part("body","air","Fuselage",[-2,4.2,-1.3],-50,62,["fuselage","fairing"],
+      "The fuselage holds the people and bags. Look at where the wings and struts attach. Those connections let the wings support the cabin in flight."),
+    part("tail","air","Tail",[-17,7,0],25,-40,["fin","hstab","elevator","rudder","trimtab"],
+      "The tail surfaces are a long way behind the airplane’s balance point. That distance gives even a small force at the tail plenty of leverage to turn the nose."),
     T("Battery",BAT,-17,-66,"power"), T("Alternator",ALT,-32,-46,"power"),
     T("Starter",STR,-46,44,"power"), T("Master + breakers",BUS,42,52,"power"),
     T("Avionics",AV,46,-49,"power"),
@@ -100,8 +123,16 @@ export function systems(S, F, { draft = {}, initial, cowl, top, animatePose, set
     T("Right line",rightLine[1],56,-38,"lines"),
     T("Left main",WC,-13,42,"lines"),T("Right main",rightLine[0],17,41,"lines"),
     T("Toe brakes",[3.04,3.95,-.85],-40,-42,"pedals"),T("Left cylinder",leftMaster,-41,45,"pedals"),T("Right cylinder",rightMaster,57,73,"pedals"),
-    T("Aileron",CTL.ail,-20,-34,"ctl"), T("Flap",CTL.flap,-14,-40,"ctl"),
-    T("Elevator",CTL.elev,-20,30,"ctl"),T("Rudder",CTL.rud,22,-30,"ctl"), T("Trim tab",CTL.trim,26,26,"ctl")
+    part("ail","ctl","Aileron",CTL.ail,-20,-34,["ailerons"],
+      "Turn the yoke right. The right [[aileron|Ailerons]] goes up and the left one goes down. The difference in lift starts a roll to the right."),
+    part("flap","ctl","Flap",CTL.flap,-14,-40,["flaps"],
+      "Watch the panels closer to the cabin. Both [[flaps]] lower together. The extra lift allows a slower approach, and added drag helps you descend."),
+    part("elev","ctl","Elevator",CTL.elev,-20,30,["elevator"],
+      "Pull back on the yoke. The [[elevator]] rises. In flight the airflow pushes the tail down, pitching the nose up."),
+    part("rud","ctl","Rudder",CTL.rud,22,-30,["rudder"],
+      "Push the right pedal. The [[rudder]] swings right. In flight, air pushes the tail left and the nose swings right."),
+    part("trim","ctl","Trim tab",CTL.trim,26,26,["trimtab"],
+      "Look at the small tab on the right elevator. Once you’ve set the pitch with the yoke, adjust trim. Airflow over the [[trim tab]] helps hold the elevator in position so you can ease the pressure on the yoke.")
   ];
   LBL.forEach((l) => (l.t.on = false));
   // Use the aircraft's render clock for controls, lights and labels. A
@@ -138,9 +169,24 @@ export function systems(S, F, { draft = {}, initial, cowl, top, animatePose, set
     glows.land.set(LDG, on ? 1 : 0); glows.navL.set(TIPL, on ? 0.95 : 0); glows.navR.set(TIPR, on ? 0.95 : 0); glows.navT.set(TAIL, on ? 0.8 : 0);
     glows.beacon.set(BCN, on ? lightPulse(t, "beacon") : 0); const fl = on ? lightPulse(t, "strobe") : 0; glows.strobesL.set(STBL, fl); glows.strobesR.set(STBR, fl);
     updateWheelSide();
-    TG.place(LBL.map(({ t, at, ats }) => ({
-      t, q: t.on ? S.project(at) : null, qs: t.on && ats ? ats.map(p => S.project(p)) : []
-    })), Math.max(40,top()));
+    const padding=Math.max(40,top());
+    const items=LBL.map(({t,at,ats,project})=>({
+      t, q:t.on ? project?.() || S.project(at) : null,
+      qs:t.on && ats ? ats.map(p=>S.project(p)) : []
+    }));
+    // Keep clickable labels off the wingtips as the student rotates the
+    // airplane. The dots themselves follow each hinge through its travel.
+    if (live?.[0]==="ctl" || live?.[0]==="air") {
+      const w=F.stage.clientWidth, h=F.stage.clientHeight;
+      const high=padding+40, low=h-47;
+      for(const item of items) {
+        if (!item.q) continue;
+        const {q,t}=item;
+        const x=w/2+(q.x-w/2)*1.22+t.dx*1.6;
+        item.center={x,y:t.dy<0?high:low};
+      }
+    }
+    TG.place(items,padding);
   });
   const systemName={
     air:"Wing, supporting strut, fuselage and tail of the Skyhawk.",
@@ -167,10 +213,19 @@ export function systems(S, F, { draft = {}, initial, cowl, top, animatePose, set
     S.setFlow(keys.includes("lights"),null);
     S.kick();
   };
-  // Flight controls: each surface in turn deflects and returns, smoothly, over and over while on screen (setFlow keeps the
-  // loop alive; off-screen it stops). Ailerons move opposite each other; elevator up and down; rudder left and right;
-  // flaps down and back up. The caption names the surface that is moving and the axis it works.
-  const CYC = [["ail", "Ailerons · roll", 22], ["elev", "Elevator · pitch", 20], ["rud", "Rudder · yaw", 22], ["flap", "Flaps · extra lift", 30]], SEG = 2600;
+  const CYC = [
+    ["ail","Ailerons · roll",22], ["elev","Elevator · pitch",-20],
+    ["rud","Rudder · yaw",22], ["flap","Flaps · lift and drag",30],
+    ["trim","Trim tab · yoke pressure",12]
+  ];
+  const SEG = 2600;
+  function focus(item) {
+    S.highlight(item?.targets||[]);
+    for(const p of parts){
+      p.t.el.classList.toggle("on",p===item);
+      p.t.el.setAttribute("aria-pressed",String(p===item));
+    }
+  }
   let ctlPose = {}, ctlI = -1, ctlT0 = 0;
   const deflect=(i,v)=>{
     const [key,cap]=CYC[i];
@@ -179,8 +234,7 @@ export function systems(S, F, { draft = {}, initial, cowl, top, animatePose, set
     if(i===ctlI)return;
     ctlI=i;
     F.caption("Flight controls",cap);
-    S.highlight([["ailerons","elevator","rudder","flaps"][i]]);
-    LBL.forEach(l=>l.grp==="ctl"&&l.t.el.classList.toggle("on",l.at===CTL[key]));
+    focus(parts.find(p=>p.key===key));
   };
   const cycle=now=>{
     if(!ctlT0)ctlT0=now;
@@ -244,14 +298,33 @@ export function systems(S, F, { draft = {}, initial, cowl, top, animatePose, set
       const i=CYC.findIndex(([k])=>k===v);
       deflect(i,CYC[i][2]);
     }
-    explain("Turn the yoke and the [[ailerons]] move opposite each other to roll the airplane. Push or pull for pitch with the [[elevator]]. Use the pedals for yaw with the [[rudder]]. Flaps move together to change lift and drag. The [[trim tab]] relieves pressure on the yoke.","PHAK 3, 6");
+    explain(run
+      ? "Watch the outer panels on the wings move in opposite directions. Which pair moves together? Select any surface to hold it in position."
+      : parts.find(p=>p.key===v).detail,"PHAK 3, 6");
   }
+  const describe = part => parts.find(p=>p.grp===live?.[0] && p.targets.includes(part));
+  function airframe(item) {
+    focus(item);
+    draft.airframe=item?.key;
+    F.caption("Airframe",item?.name||"Where do the loads go?");
+    explain(item?.detail||"Lift acts on the wings. How does it support the people in the cabin? Select the wing, the strut and the fuselage to trace the connections.","PHAK 3");
+  }
+  function inspect(item) {
+    if (!item || live?.[0]!==item.grp) return;
+    if (item.grp==="air") return airframe(draft.airframe===item.key?null:item);
+    views.ctl.control.set(item.key);
+    controlsView(item.key);
+  }
+  for (const item of parts) item.t.el.onclick=()=>inspect(item);
+  S.enablePicking({describe,pick:key=>inspect(describe(key))});
+  const label=b=>parts.find(p=>p.key===(b.dataset.part||b.dataset.v) && p.grp===live?.[0]);
+  S.previewButtons(F.root,b=>label(b)?.targets,label);
   function pick(k){
     F.root.dataset.reading=k;
     for(const [key,item] of Object.entries(views))item.el.hidden=k!==key;
     cowl(k!=="elec",k==="elec");
     S.setInkOpacity(.5);
-    S.highlight([]);
+    focus(null);
     if(k!=="ctl"){
       setPoseNow(ctlPose);
       ctlPose={};
@@ -265,10 +338,8 @@ export function systems(S, F, { draft = {}, initial, cowl, top, animatePose, set
       return controlsView(views.ctl.control.value);
     }
     show(["air"]);
-    S.highlight(["fuselage","fairing","wing","fin","hstab","struts"]);
     S.setView("iso");
-    F.caption("Airframe","Where do the loads go?");
-    explain("Follow a lift strut from the wing down to the fuselage. The strut and the wing attachment help transfer the flight loads into the fuselage that carries the people and bags.","PHAK 3");
+    airframe(parts.find(p=>p.grp==="air" && p.key===draft.airframe));
   }
   const system=chips(F.ctrl,systems,draft.system||initial||"air",pick,{label:"System"});
   const views={

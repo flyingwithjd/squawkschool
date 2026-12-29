@@ -11,9 +11,10 @@ export default {
 <h3>What moves on the tail?</h3>
 <p>The entire tail group is the <strong>[[empennage]]</strong>. The fixed [[vertical stabilizer]] is the upright fin. The [[rudder]] hinged to it swings the nose left or right. At the back of the fixed [[horizontal stabilizer]], the [[elevator]] pitches the nose up or down.</p>
 <details class="worked extra-reading"><summary>How does trim change what you feel?</summary><p>The ailerons, rudder and elevator are the [[primary flight controls]]. Flaps and trim tabs are [[secondary controls]]. The <strong>[[elevator trim tab|Trim tab]]</strong> is the small hinged panel on the back edge of the elevator. Adjusting it relieves the pressure you need to hold on the yoke. <span class="src">PHAK 3, 6</span></p></details>
-<h3>Where is the third wheel?</h3>
-<p>The <strong>[[landing gear]]</strong> supports the airplane on the ground. The Skyhawk has two main wheels and a steerable [[nosewheel]]. This is <strong>[[tricycle gear]]</strong>. The airplane’s balance point, or center of gravity, sits ahead of the main wheels. That helps the airplane track straight.</p>
-<details class="worked extra-reading"><summary>Why does a tailwheel airplane behave differently?</summary><p>A [[tailwheel|Conventional gear]] airplane has <strong>[[conventional gear]]</strong>. Its center of gravity sits behind the mains, so a swerve can tighten into a [[ground loop]].</p></details>
+<h3>How do you steer on the ground?</h3>
+<p>As you taxi the Skyhawk, you steer with your feet. Press the right rudder pedal and a spring linkage turns the [[nosewheel]] to the right. Pressing the <em>top</em> of that pedal applies the right main wheel brake. That helps you turn more tightly.</p>
+<p>The steerable nosewheel and the two main wheels are the Skyhawk’s <strong>[[landing gear]]</strong>. In this arrangement, called <strong>[[tricycle gear]]</strong>, the airplane’s balance point (center of gravity) sits ahead of the main wheels. If the nose swerves, the main tires resist the sideways motion behind that balance point. That tends to straighten the airplane, though you still need to steer.</p>
+<details class="worked extra-reading"><summary>Why does a tailwheel airplane behave differently?</summary><p>A [[tailwheel|Conventional gear]] airplane has <strong>[[conventional gear]]</strong>. Its center of gravity sits behind the main wheels. Once the nose starts to swerve, the weight behind the wheels can carry the tail farther out. The turn can tighten into a [[ground loop]].</p></details>
 <h3>How the airplane moves forward</h3>
 <p>The <strong>[[powerplant]]</strong> includes the engine and propeller. The engine turns the propeller. It pushes air backward and the air pushes the airplane forward. That forward push is <strong>thrust</strong>. A [[firewall]] separates the engine compartment from the cabin.</p>
 <details class="worked extra-reading"><summary>What powers the spark plugs and instruments?</summary><p>Two [[magnetos]] fire the spark plugs independently of the airplane’s [[electrical system]]. In a normal battery start, power flows from the battery to the starter, which turns the engine. Once the starter disengages, the 172S engine keeps turning the [[crankshaft]]. A belt carries that motion to the [[alternator]]. With enough output, it powers the airplane’s electrical equipment and recharges the battery. Some airplanes use an engine-driven [[vacuum|Vacuum system]] pump for instruments. <span class="src">PHAK 3, 7 · C172S POH 3, 7</span></p></details>
@@ -39,9 +40,9 @@ export default {
       viz: [{ type: "cutaway" }, { type: "structure" }, { type: "worked", opts: { example: "gl1/build" } }],
       kdr: { k: "In a semimonocoque fuselage, the skin shares loads with the frames and stringers.", d: "Sketch a wing from above. Draw one spar and one rib, then explain what each does.", r: "A wrinkle in the skin can signal structural damage. Report it and have it checked before flight.", codes: "PA.II.A.K3c" } },
     { id: "c172", label: "The trainer · C172S POH 1, 2, 7", title: "Meet the Cessna 172S",
-      first: { more: "How to recognize the Skyhawk", text: `Two details help you spot a Skyhawk from across the ramp. Look at where the wings meet the cabin and how the wheels are arranged.` },
+      first: { more: "How to recognize the Skyhawk", text: `A high wing and a nosewheel narrow down which airplane you’re looking at. You’ll need the handbook for that particular airplane to check its engine, fuel capacity and limits.` },
       body: `<p>The wings sit above the cabin. Two main wheels and a nosewheel make up the fixed <strong>tricycle gear</strong>. Our example has round gauges, four seats and a 180 horsepower (hp) engine. Look at the two propeller blades. Their angle is fixed, so the pilot can’t change the blade angle in flight.</p>
-      <p><strong>Try using the table.</strong> Find the fuel capacity. Can you use it all? For a real flight, check the Pilot’s Operating Handbook (POH) and the labels, or placards, on your airplane. Equipment and limits can vary.</p>
+      <p>If you’re used to a different Skyhawk, check the figures for this one before you plan a flight. The Pilot’s Operating Handbook (POH) and the labels in the airplane, called placards, tell you which limits apply.</p>
       <div class="tablewrap"><table><tr><th>Feature</th><th>Cessna 172S</th></tr>
       <tr><td>Layout</td><td>All-metal, four seats, high wing, single engine</td></tr>
       <tr><td>Wing</td><td>Braced by [[lift struts|Lift strut]], 174 sq ft, maximum wing loading (airplane weight divided by wing area) 14.7 lb/sq ft</td></tr>
@@ -118,12 +119,12 @@ export const reasoning = {
     source: "PHAK 3",
   },
   "c172": {
-    question: "Why does the 172 sit nearly level when some airplanes park nose high?",
-    why: "Look for the third wheel. On the 172 it supports the nose, and the main wheels sit just behind the balance point. A small wheel under the tail lets the tail sit low. That changes what the pilot can see straight ahead.",
-    change: "Could you identify the landing gear just by seeing a high wing?",
-    answer: "No. Both wheel arrangements appear on high-wing airplanes. Look for the wheel ahead of the mains or the small wheel under the tail.",
-    find: "cessna skyhawk,how to identify a 172,high wing,tricycle vs conventional gear,nose wheel",
-    source: "PHAK 3 · POH 7",
+    question: "Two Skyhawks look alike. Can you use the same fuel figures for both?",
+    why: "Different versions of the Skyhawk can have different tanks and engines. Check the handbook for the airplane you’re flying. This 172S holds 56 gallons, of which 53 are usable.",
+    change: "Can you count those last three gallons as your reserve?",
+    answer: "No. The engine may not be able to draw that fuel out of the tanks. Your reserve comes out of the 53 usable gallons.",
+    find: "cessna skyhawk,how to identify a 172,high wing,usable fuel,fuel capacity,nose wheel",
+    source: "C172S POH 1, 2, 7",
   },
   "axes": {
     question: "You’re flying straight with the wings level. Turn the yoke right. Why does the right wing start down?",
@@ -152,8 +153,8 @@ export const reasoning = {
     topics: {
       wheel: {
         task: "Trace the hose from Brake lines to Main wheel. Find where it meets the caliper.",
-        question: "On a Skyhawk, which side of the left main wheel carries the brake, the side facing the cabin or the side facing away?",
-        why: "The brake is on the inboard face, toward the cabin. The hydraulic line ends at the brake caliper. The disc turns with the wheel. The caliper stays put and squeezes the pads against the disc when you press the toe brake.",
+        question: "Where would you look for a brake leak?",
+        why: "Look on the inboard side of the wheel, toward the cabin. Follow the hydraulic line to the brake caliper and check for fluid along the line and around the fitting. The disc turns with the wheel. The caliper stays put and squeezes the pads against the disc when you press the toe brake.",
         change: "There’s a fresh wet streak at the left caliper. Could a firm right brake pedal rule out a leak on the left?",
         answer: "No. Each main brake has its own line and master cylinder. A leak on one side can leave the other working and make the airplane pull to one side. Get the leak checked before taxi.",
         find: "main wheel brake,wheel brake location,inboard brake,brake disc,brake disk,disc and caliper,brake caliper,brake pads,brake rotor,brake line,where are the brakes",

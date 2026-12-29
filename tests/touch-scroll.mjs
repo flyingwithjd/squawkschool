@@ -22,7 +22,11 @@ async function visit(route) {
     if(await structure.getAttribute("aria-pressed")!=="true") await structure.tap();
   }
 }
-async function open(route, sel) { await visit(route); await pg.waitForTimeout(1500); await pg.waitForSelector(sel, { timeout: 8000 });
+async function open(route, sel) {
+  await visit(route);
+  if (route==="/lesson/fw1/start" && sel.endsWith(".sf-panel"))
+    await pg.locator(".sf-phases").getByRole("button",{name:/Set up/i}).tap();
+  await pg.waitForTimeout(1500); await pg.waitForSelector(sel, { timeout: 8000 });
   await pg.evaluate((s) => { const v = document.querySelector(s); window.scrollTo(0, v.getBoundingClientRect().top + scrollY - 120); }, sel); await pg.waitForTimeout(700); }
 const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
 if (!process.argv.includes("--audit-only")) {
@@ -39,6 +43,11 @@ if (!process.argv.includes("--audit-only")) {
   r = await pg.locator(".viz.startflow .sf-panel").boundingBox(); ok((await swipeFrom(r.x + r.width * 0.42, r.y + r.height * 0.4)) > 100, "GL1 start flow: swipe on the panel scrolls the page");
   await open("/lesson/gl1/ground", ".viz.startflow .sf-panel");
   r = await pg.locator('.viz.startflow .sf-c[aria-label="the throttle"]').boundingBox(); ok((await swipeFrom(r.x + r.width / 2, r.y + r.height / 2)) > 100, "GL1 start flow: swipe starting on a control scrolls the page");
+  // Before start opens on a close-up. Swipe on it, then use Set up to
+  // exercise the full panel and its controls as in the other flows.
+  await open("/lesson/fw1/start", ".sf-viewport[data-view=detail] .sf-closeup");
+  r = await pg.locator(".sf-viewport .sf-closeup").boundingBox();
+  ok((await swipeFrom(r.x+r.width/2,r.y+r.height/2))>100,"FW1 before start: swipe on the close-up scrolls the page");
   // The other flow trainers (FW1 Before start and Securing, GL1 run-up and walk-around): swipe from the middle of the picture
   for (const [route, name] of [["/lesson/fw1/start", "FW1 before start flow"], ["/lesson/fw1/sec", "FW1 securing flow"], ["/lesson/gl1/runup", "GL1 run-up flow"], ["/lesson/gl1/walk", "GL1 walk-around flow"]]) {
     const picture=route.endsWith("/walk")?".cl-walk .cl-art":".viz.startflow .sf-panel";

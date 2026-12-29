@@ -13,14 +13,14 @@ function pin(left,txt,c,u,v,base){
 }
 const checks={
   tread:[
-    "Which part of the tread haven’t you seen?",
+    "Would you accept this tire after one look?",
     ["The tire hides part of its tread against the pavement.",
      "The gold stripe marks the tire near the pavement. Turn the wheel to inspect the rubber underneath."],
     ["Worn rubber exposes fabric cords as the tire turns.",
      "Those threads are reinforcing cords. With cords showing, the tire is unairworthy. Stop and get maintenance help."]
   ],
   disc:[
-    "Which part turns with the wheel?",
+    "How can a stationary caliper slow a spinning wheel?",
     ["A gold dot on the disc and a blue dot on the caliper.",
      "Move the slider. Follow the gold dot on the disc and the blue dot on the caliper."],
     ["The dot on the disc turns. The caliper stays in place.",

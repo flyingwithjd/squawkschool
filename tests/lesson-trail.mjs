@@ -25,7 +25,7 @@ await diagramTest(async ({p,press}) => {
   await get("#cq").fill("Introduction to the airplane");
   await click('a.srow[href="/lesson/gl1"]');
   await check("/lesson/gl1","0","Course");
-  await get(".ramp-answers").waitFor();
+  await get(".ramp-inputs").waitFor();
   await click(".pg.next");
   await check("/lesson/gl1/1","1","Page 1");
   await click(".pg.prev");

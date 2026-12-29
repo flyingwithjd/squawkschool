@@ -55,11 +55,26 @@ await diagramTest(async({p,open,fit,press})=>{
     return fig.locator(".t3-lines circle").evaluateAll(points=>
       points.slice(0,2).map(t=>Number(t.getAttribute("cx"))));
   };
+  const headingOffset=()=>fig.locator(".pf-direction").evaluate(g=>{
+    const [reference,arrow]=g.querySelectorAll("path");
+    const end=reference.getPointAtLength(reference.getTotalLength());
+    const tip=arrow.getPointAtLength(arrow.getTotalLength()-Math.hypot(4,7));
+    return tip.matrixTransform(arrow.getScreenCTM()).x-end.matrixTransform(reference.getScreenCTM()).x;
+  });
   const left=await pose("roll");
+  assert.ok(await headingOffset()<-1,"The gold nose marker should move left of the reference");
   assert.equal(await fig.locator(".tf-sub").innerText(),"Yaw left");
   assert.match(await fig.locator(".tf-chain").innerText(),/rising left wing pulls the nose left/);
   assert.equal(await pedals.getAttribute("aria-valuenow"),"0.00");
   const balanced=await pose("balance");
+  assert.ok(Math.abs(await headingOffset())<1,"The gold marker should line up with the reference");
+  await fig.locator(".viewctl input").fill("60");
+  await settle();
+  const arrow=fig.locator(".pf-direction");
+  assert.equal(await arrow.evaluate(n=>n.style.opacity),"0");
+  await fig.locator(".viewctl input").fill("0");
+  await settle();
+  assert.equal(await arrow.evaluate(n=>n.style.opacity),"1");
   assert.equal(await fig.locator(".tf-sub").innerText(),"Yaw balanced");
   assert.match(await fig.locator(".tf-chain").innerText(),/rudder offsets the extra drag/);
   assert.ok(Number(await pedals.getAttribute("aria-valuenow"))>0);

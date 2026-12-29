@@ -112,8 +112,20 @@ export function mount(host, {resume, onProgress} = {}) {
   const play = h("button", { type:"button", class:"chip", "aria-pressed":"false" }, "Play demo");
   const sliderBox = h("div", { class:"axis-slider" }, h("div", {}, left, right), input);
   const switches = h("div", { class:"axis-mode" });
-  S.previewButtons(switches,b=>AX[b.dataset.v]?.hl);
+
   const axes = chips(switches, [["roll", "Roll"], ["pitch", "Pitch"], ["yaw", "Yaw"]], "roll", set, { label:"Axis" });
+  // The surface a student points to is another way to choose the axis.
+  // Leave a demonstration or a held input alone on a repeat tap.
+  const surfaceAxis={ailerons:"roll",elevator:"pitch",rudder:"yaw"};
+  const describe = k => k && {name:k,targets:AX[k].hl,text:AX[k].surface};
+  S.enablePicking({
+    describe:part=>describe(surfaceAxis[part]),
+    pick:part=>{
+      const axis=surfaceAxis[part];
+      if(axis && axis!==key){ axes.set(axis); set(axis); }
+    }
+  });
+  S.previewButtons(switches,b=>AX[b.dataset.v]?.hl,b=>describe(b.dataset.v));
   const tools = h("div", { class:"axis-tools" }, sliderBox, center, play);
   F.ctrl.append(switches, tools);
   function remember() { onProgress?.({key, value:+input.value, turn:S.viewTurn(), paused}); }

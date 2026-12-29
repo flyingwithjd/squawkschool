@@ -4,7 +4,7 @@ import { h } from "../core/util.js?v=9f2f476199";
 
 // Within a selected assembly, isolate its hovered detail in gold by
 // turning the other selected parts ivory. Unrelated previews still use
-// ivory, so hovering cannot give away the answer to a ramp question.
+// ivory, preserving the selection until a click or tap.
 export function ivoryParts(selected, hovered) {
   if (!hovered.size) return hovered;
   const detail = hovered.size < selected.size && [...hovered].every(key=>selected.has(key));
@@ -58,7 +58,7 @@ export function partPreview({stage,canvas,hover,hitTest,describe,signal}) {
     frame=requestAnimationFrame(()=>{
       frame=0;
       const hit=hitTest(pending);
-      const choice=hit && describe(hit.part);
+      const choice=hit && describe(hit.part,hit.tag);
       if(choice)preview(choice.name,choice.targets,choice.text);
       else preview(null);
     });
@@ -84,8 +84,8 @@ export function partPreview({stage,canvas,hover,hitTest,describe,signal}) {
 
 
 // Button previews use the same part lists as canvas picks, without running
-// a click handler, changing the camera, or revealing an answer. Delegate
-// from the stable group so replacing a row of questions needs no rebinding.
+// a click handler, changing the camera or committing a selection. Delegate
+// from the stable group so replacing a row of choices needs no rebinding.
 export function partButtons(group,resolve,show,signal,selector="button,[role=button]") {
   let current=null, press=null;
   function clear(){
@@ -100,7 +100,7 @@ export function partButtons(group,resolve,show,signal,selector="button,[role=but
       if(!b.matches(":focus-visible"))return;
     }else{
       if(!hoverPointer(e)||e.buttons)return;
-      // A layout change (e.g. Skip to parts) can move a different
+      // A layout change (e.g. Explore parts) can move a different
       // button under the resting mouse. Wait for deliberate movement.
       if(press&&(press.button===b||press.x===e.clientX&&press.y===e.clientY))return;
       press=null;

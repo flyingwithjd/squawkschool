@@ -370,7 +370,7 @@ export function mount(host, {draft = {}, initial} = {}) {
   function watchParts(parent) {
     partButtons(parent,b=>{
       const key=b.dataset.k||b.dataset.v;
-      return parts[key]?[key]:null;
+      return parts[key] && key!==sel ? [key] : null;
     },keys=>showPreview(keys[0]||null),previews.signal);
   }
   // Use the same view control for a cut section of the wing. Keep

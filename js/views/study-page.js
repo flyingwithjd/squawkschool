@@ -251,19 +251,23 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     if (actions && !onRamp && !isDecision) {
       const tip = h("span",{class:"task-tip"});
       const banner = h("div",{class:"study-task"},label("pointer","Try it"),tip);
+      // An inspection link already has a question about the exact finding.
+      // Never pair that close-up with directions for the default part.
+      const focusedInspection = reasons.map(item=>!!(item?.inspection || item?.initialFinding && item.focus));
       const switcher = illustration.querySelector(".switch-lesson-view");
       if (switcher) {
         // Put the changing instruction after its selector so it never
         // moves the button a student just pressed.
         const showTip = () => {
           const index = [...switcher.children].findIndex(b=>b.getAttribute("aria-pressed")==="true");
+          banner.hidden = focusedInspection[index] || false;
           tip.textContent = actions[index] || actions[0];
         };
         showTip();
         tip.setAttribute("aria-live","polite");
         illustration.addEventListener("lesson-pane",showTip);
         switcher.after(banner);
-      } else {
+      } else if (!focusedInspection[0]) {
         tip.textContent = actions[0];
         activity.append(banner);
       }

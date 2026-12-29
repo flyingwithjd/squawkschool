@@ -40,16 +40,16 @@ try {
       await page.screenshot({path:shots+"/"+width+"-"+name+".png"});
     };
 
-    await visit("lesson/gl1/parts",".ramp-reveal");
-    await click("Inner wing panels");
-    assert.match(await page.locator(".on-ramp").innerText(), /Look again/);
-    await click("Show me");
+    await visit("lesson/gl1/parts",".ramp-inputs");
+    await click("Yoke right");
+    assert.match(await page.locator(".on-ramp").innerText(), /right aileron/i);
+    await click("Lower flaps");
+    assert.match(await page.locator(".on-ramp").innerText(), /move down together/);
+    await click("Right pedal");
+    assert.match(await page.locator(".on-ramp").innerText(), /nosewheel right/);
     await check("ramp",".on-ramp");
-    await click("Next view");
-    await click("Tail group");
-    await click("Next view");
-    await click("Show me");
-    await click("Meet the five parts");
+    await click("Reset");
+    await click("Explore parts");
     const guide = page.locator(".part-guide");
     const current = guide.locator("h3");
     for (const part of ["Fuselage","Wings","Empennage","Landing gear","Powerplant"]) {
@@ -71,8 +71,8 @@ try {
     }
     await check("powerplant",".ramp-figure");
     assert.equal(await page.locator(".sec details .prose").count(),0);
-    await click("Back to ramp");
-    assert.ok(await page.locator(".ramp-question").isVisible());
+    await click("Back to controls");
+    assert.ok(await page.locator(".ramp-inputs").isVisible());
     await visit("lesson/gl1/axes",".axis-input");
     assert.match(await page.locator(".axis-key").textContent(),/Longitudinal axis · Ailerons/);
     await click("Pitch",".manual-axis");

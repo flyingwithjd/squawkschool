@@ -1,108 +1,67 @@
-// First lesson. The same short exercise works with the live Skyhawk
-// or with a vector drawing when WebGL is unavailable.
+// Match a control input to the surfaces it moves. Picking a component on
+// the Skyhawk and using a button share the same state, including in 2D.
 import { h } from "../core/util.js?v=9f2f476199";
 
 import { partButtons, ivoryParts } from "./part-preview.js?v=9f2f476199";
 import { illustrateTerms } from "../core/rich.js?v=9f2f476199";
 import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=9f2f476199";
 
-// Orbit near the wing spar so the nearer wingtip doesn't force a distant
-// camera. A longer lens keeps both wingtips legible on a wide, short stage.
-const wing = { tg: [-1.6, 3.65, 0], az: 180, el: 33, fov: 24, d: 27, fitAll: true };
-const side = { tg: [-4.25, 3.9, 0], az: -74, el: 10, fov: 18, d: 27, fitAll: true };
-const nose = { tg: [-3.2, 4, 0], az: -19, el: 5, fov: 18, d: 27, fitAll: true };
-const stations = [
-  {
-    ask: "The pilot turns the yoke (control wheel) to the right. Which panels move in opposite directions?",
-    description: "Looking from behind, a panel beyond each wing strut tilts. The right one rises and the left one drops.",
-    pose: {ail: 20},
-    view: wing, answer: "ailerons",
-    options: [["flaps", "Inner wing panels"], ["ailerons", "Outer wing panels"], ["tail", "Tail surfaces"]],
-    feedback: {
-      flaps: "These are flaps. Both go down together when you extend them. Look farther out along the back of each wing.",
-      tail: "The elevator and rudder live here. Look for a pair of panels near the wingtips.",
-      ailerons: "These are the ailerons. From the pilot’s seat, the right one goes up and the left one goes down. In flight, the airplane starts to roll. The right wing drops and the left wing rises."
-    }
+// Keep one viewing angle while comparing inputs. The student's View
+// adjustment survives centering the controls and visiting the parts tour.
+const rampView = {tg:[-2.3,3.8,0], az:-164, el:4, fov:20, d:27, fitAll:true};
+const controls = {
+  ailerons: {
+    label:"Yoke right", title:"Ailerons", pose:{ail:22},
+    text:"The right aileron moves up and the left one drops. In flight, the left wing makes more lift and the airplane starts rolling right."
   },
-  {
-    ask: "Find the upright fin and the small horizontal surfaces beside it. Which part of the airplane do they belong to?",
-    description: "The fin and horizontal surfaces are together at the back of the airplane.",
-    view: side, answer: "tail", hits: ["fin", "rudder", "hstab", "elevator", "trimtab"],
-    options: [["tail", "Tail group"], ["fuselage", "Main body"], ["engine", "Powerplant"]],
-    feedback: {
-      tail: "Pilots call the whole tail group the empennage. The rudder moves left and right behind the fin. The elevator moves up and down behind the horizontal stabilizer.",
-      fuselage: "This is the fuselage. Follow it back past the cabin.",
-      engine: "The engine is under the cowling at the nose. Look at the other end of the airplane."
-    }
+  flaps: {
+    label:"Lower flaps", title:"Flaps", pose:{flap:30},
+    text:"Both flaps move down together. The extra lift lets you fly more slowly. The added drag helps you descend without speeding up."
   },
-  {
-    ask: "Two main wheels sit side by side under the cabin. Where is the third wheel?",
-    description: "The third wheel sits directly below the propeller.",
-    view: nose, answer: "gear",
-    options: [["tailwheel", "Under the tail"], ["wingtip", "Under a wingtip"], ["gear", "Under the nose"]],
-    feedback: {
-      tailwheel: "A tailwheel sits behind the main wheels. Here, look under the nose.",
-      wingtip: "Look in the middle, directly below the propeller. That wheel sits farther forward than the two under the cabin.",
-      gear: "One nosewheel ahead of two main wheels makes tricycle landing gear. Picture a tricycle with its single wheel out front."
-    }
+  elevator: {
+    label:"Yoke back", title:"Elevator", pose:{elev:-23},
+    text:"The back edge of the horizontal tail moves up. In flight, that pushes the tail down and raises the nose."
+  },
+  gear: {
+    label:"Right pedal", title:"Rudder and landing gear", pose:PARTS.gear.pose, targets:["gear","rudder"],
+    text:"As you taxi, the right pedal moves the rudder and steers the nosewheel right. Pressing the top applies the right main brake."
   }
-];
-const tied = { empennage:"tail", fin:"tail", hstab:"tail", elevator:"tail", rudder:"tail", trimtab:"tail",
-  cowling:"engine", propeller:"engine", fairing:"fuselage" };
-const highlight = { tail: stations[1].hits, tailwheel:stations[1].hits, wingtip:["wing"], engine:["cowling","propeller"] };
+};
+const intro = {
+  title:"Compare the wing controls",
+  text:"Turn the control wheel (yoke) right, then lower the flaps. Which panels move together?"
+};
 
 export function ramp(F, model, {resume, onProgress} = {}) {
-  let at = Number.isInteger(resume?.at) && stations[resume.at] ? resume.at : 0;
-  let active = true, correct = false, part = null;
-  const attempts = stations.map((q, i) => {
-    const a = resume?.attempts?.[i];
-    return a && q.options.some(([key]) => key === a.key) ? a : null;
-  });
+  let active = true, part = null;
+  let input = Object.hasOwn(controls,resume?.input) ? resume.input : "";
+  let controlTurn = Number.isFinite(resume?.controlTurn) && Math.abs(resume.controlTurn)<=180 ? resume.controlTurn : 0;
   function remember() {
-    onProgress?.({at, attempts, part, turn:model.turn?.() || 0});
+    const turn = model.turn?.() || 0;
+    if (active) controlTurn = turn;
+    onProgress?.({input, part, turn, controlTurn});
   }
-  F.root.querySelector(".viewctl input")?.addEventListener("input", remember);
-  const bar = h("div", { class: "ramp-bar" });
-  const status = h("span", { class: "label" });
-  const swap = h("button", { type: "button", class: "ramp-switch" });
-  // The answer can be just below the fold. Signal the result at the top
-  // of the same card without scrolling (or moving the model) on a guess.
-  const result = h("button", {type:"button", class:"ramp-result", hidden:true, onclick:()=>{
-    (correct ? next : answers.querySelector(".chosen"))?.focus({preventScroll:true});
-    reply.scrollIntoView({block:"nearest",behavior:"instant"});
-  }});
-  bar.append(status, result, swap);
-  const question = h("h3", { class:"ramp-question", tabindex:"-1" });
-  const answers = h("div", { class: "ramp-answers" });
-  const reply = h("div", { class: "ramp-feedback", role:"status" });
-  const next = h("button", { class: "btn pri arrow", type:"button", hidden:true });
-  const reveal = h("button", { type:"button", class:"ramp-reveal", onclick: () => choose(stations[at].answer, true) }, "Show me");
-  const previous = h("button", { type:"button", class:"tour-back", "aria-label":"Previous view", onclick: () => { at--; draw(true); } },
-    "← ",h("span",{},"Previous view"));
-  const repeat = h("button", { type:"button", class:"tour-back", onclick: () => {
-    attempts[at] = null;
-    // Keep the view the learner chose and reuse the three answer buttons.
-    correct = false;
-    resetAnswers();
-    demonstrate();
-    refreshDiagram();
-    remember();
-    answers.firstElementChild.focus({preventScroll:true});
-  } }, "Try again");
-  // Compare the real control deflections with neutral without committing a guess.
-  let turned=true;
-  const yoke=h("button",{type:"button",class:"tour-back ramp-yoke",onclick:()=>{
-    turned=!turned;
-    yoke.textContent=turned?"Center yoke":"Turn yoke right";
-    model.deflect(turned ? stations[0].pose : {});
-  }});
-  const actions = h("div", {class:"ramp-actions"}, previous, yoke, repeat, reveal, next);
-  const panel = h("div", { class:"ramp-panel" }, answers, actions, reply);
+  F.root.querySelector(".viewctl input")?.addEventListener("input",remember);
+  const status = h("span",{class:"label"});
+  const reset = h("button",{type:"button", class:"ramp-reset",onclick:()=>{
+    const from=input;
+    activate("");
+    actions.querySelector(`[data-part="${from}"]`)?.focus({preventScroll:true});
+  }},"Reset");
+  const swap = h("button",{type:"button",class:"ramp-switch"});
+  const bar = h("div",{class:"ramp-bar"},status,reset,swap);
+  const actions = h("div",{class:"ramp-inputs",role:"group","aria-label":"Skyhawk controls"});
+  const reply = h("div",{class:"ramp-feedback","aria-live":"polite","aria-atomic":"true"});
+  // Superimpose the alternatives so a longer explanation never moves the
+  // aircraft or the controls. The inactive entries are hidden from AT.
+  for (const [key,item] of Object.entries({"":intro,...controls})) {
+    reply.append(h("div",{"data-response":key},h("h3",{},item.title),h("p",{},item.text)));
+    if (key) actions.append(h("button",{type:"button","data-part":key,
+      onclick:()=>activate(input===key?"":key)},item.label));
+  }
   F.root.classList.add("ramp-figure");
-  F.stage.before(bar, question);
-  // Feedback grows below the controls. Keep the same order for the
-  // camera, answers and actions in the tab sequence and on screen.
-  (F.root.querySelector(".viewctl") || F.stage).after(panel);
+  F.stage.before(bar,reply);
+  (F.root.querySelector(".viewctl") || F.stage).after(actions);
   const nav = h("div",{class:"tour-nav",role:"group","aria-label":"Five major components"});
   const heading = h("h3",{tabindex:"-1"});
   const copy = h("p");
@@ -136,26 +95,26 @@ export function ramp(F, model, {resume, onProgress} = {}) {
     const start = parseFloat(getComputedStyle(F.root).scrollMarginTop) || 84;
     if (top < start - 12 || top > start + 30) window.scrollTo({top:scrollY+top-start,behavior:"instant"});
   }
-  function preview(part) {
-    const name = tied[part] || part;
-    if (correct || !stations[at].feedback[name]) return null;
-    return {name, targets: highlight[name] || [name]};
+  function preview(id) {
+    const key = id === "rudder" ? "gear" : id;
+    const control = controls[key];
+    if (control) return {name:key,targets:control.targets||[key],text:control.title};
+    const name = MAP[id];
+    if (name) return {name,targets:PARTS[name].hl,text:PARTS[name].name};
   }
   const clearButtons=model.previewButtons(F.root,b=>{
-    if(active)return b.dataset.part?preview(b.dataset.part)?.targets:null;
+    if(active) return preview(b.dataset.part)?.targets;
     const key=b===step?b.dataset.next:b.dataset.v||MAP[b.dataset.part];
     return PARTS[key]?.hl;
   },b=>{
-    if(active)return preview(b.dataset.part);
+    if(active) return preview(b.dataset.part);
     const name=b===step?b.dataset.next:b.dataset.v;
     return {name,text:PARTS[name].name};
   });
   function refreshDiagram() {
     if (!model.flat) return;
-    for (const node of F.stage.querySelectorAll("[data-part]")) {
-      const part = node.dataset.part;
-      node.toggleAttribute("data-clickable", !!(active ? preview(part) : MAP[part]));
-    }
+    for (const node of F.stage.querySelectorAll("[data-part]"))
+      node.toggleAttribute("data-clickable", !!MAP[node.dataset.part]);
   }
   function tour(key,focus=false,restoring=false) {
     part = key;
@@ -167,10 +126,9 @@ export function ramp(F, model, {resume, onProgress} = {}) {
     const index = majors.indexOf(major);
     const last = index === majors.length - 1;
     F.root.classList.remove("on-ramp");
-    status.hidden = false;
-    result.hidden = true;
+    reset.hidden = true;
     status.textContent = `Part ${index+1} of ${majors.length}`;
-    swap.textContent = returnToReading ? "Back to reading" : "Back to ramp";
+    swap.textContent = returnToReading ? "Back to reading" : "Back to controls";
     heading.textContent = p.name;
     copy.innerHTML = p.text;
     for(const btn of nav.children) btn.setAttribute("aria-pressed",String(btn.dataset.v===major));
@@ -212,125 +170,47 @@ export function ramp(F, model, {resume, onProgress} = {}) {
       if (rect.top + rect.height / 2 < 60) F.root.scrollIntoView({block:"start",behavior:"instant"});
     }
   }
-  function choose(key, revealAnswer = false, restoring = false) {
-    if (!active || correct) return;
-    const q = stations[at];
-    if (!q.feedback[key]) {
-      reply.textContent = "Try one of the choices below the airplane.";
-      return;
-    }
-    correct = key === q.answer;
-    F.root.dataset.reading = ["wing", "empennage", "gear"][at];
-    refreshDiagram();
-    for (const button of answers.children) {
-      button.classList.toggle("chosen", button.dataset.part === key);
-      button.setAttribute("aria-pressed", String(button.dataset.part === key));
-      button.setAttribute("aria-disabled", String(correct));
-    }
-    // Keep the selected yoke position on a guess. Confirm the movement
-    // on a correct answer or a reveal, even if the learner centered it.
-    const pose = (correct || turned) && q.pose ? q.pose : {};
-    model.show(highlight[key] || [key], pose, {tentative: !correct});
-    reply.textContent = (revealAnswer ? "" : correct ? "Right. " : "Look again. ") + q.feedback[key];
-    status.hidden = true;
-    result.hidden = false;
-    result.textContent = revealAnswer ? "See why ↓" : correct ? "Correct · See why ↓" : "Try again · Hint ↓";
-    result.classList.toggle("right",correct);
-    panel.classList.toggle("solved", correct);
-    next.hidden = !correct;
-    reveal.hidden = correct;
-    yoke.hidden = correct || at > 0;
-    repeat.hidden = !correct;
-    if (restoring) return;
-    attempts[at] = {key, revealAnswer};
-    remember();
-    if (revealAnswer) next.focus({preventScroll:true});
-  }
-  function resetAnswers() {
-    delete F.root.dataset.reading;
-    result.hidden = true;
-    status.hidden = false;
-    next.hidden = repeat.hidden = true;
-    reveal.hidden = false;
-    yoke.hidden = at > 0;
-    turned = true;
-    yoke.textContent = "Center yoke";
-    panel.classList.remove("solved");
-    reply.textContent = "";
-    for (const button of answers.children) {
-      button.classList.remove("chosen");
-      button.setAttribute("aria-pressed","false");
-      button.removeAttribute("aria-disabled");
-    }
-  }
-  // The pose is evidence. Only an answer or an explicit reveal earns gold.
-  // On a retry leave the student's camera alone.
-  function demonstrate(options) {
-    const q = stations[at];
+  function activate(key, {enter=false,restoring=false} = {}) {
     clearButtons();
-    model.show([], q.pose || {}, options);
-  }
-  function draw(focus = false) {
-    active = true;
     part = null;
-    correct = false;
-    previous.hidden = !at;
+    active = true;
+    input = key;
     F.root.classList.add("on-ramp");
-    const q = stations[at];
-    swap.textContent = "Explore parts";
-    status.textContent = `Try it · ${at + 1} / 3`;
-    question.replaceChildren(q.ask, h("span",{class:"sr-only"}," "+q.description));
-    if (at === stations.length-1) {
-      next.replaceChildren(h("span",{},h("span",{},"Meet the "),"five parts"));
-      next.setAttribute("aria-label","Meet the five parts");
-    } else {
-      next.textContent = "Next view";
-      next.removeAttribute("aria-label");
-    }
-    answers.replaceChildren(...q.options.map(([key, label]) => h("button", {
-      type:"button", "data-part":key, onclick: () => choose(key)
-    }, label)));
-    resetAnswers();
-    demonstrate({view: q.view, restoring: !focus && !!resume});
+    if (input) F.root.dataset.reading = PARENT[input] || input;
+    else delete F.root.dataset.reading;
+    status.textContent="On the ramp";
+    reset.hidden = !input;
+    swap.textContent="Explore parts";
+    for (const b of actions.children) b.setAttribute("aria-pressed",String(b.dataset.part===key));
+    for (const el of reply.children) el.setAttribute("aria-hidden",String(el.dataset.response!==key));
+    const control=controls[key];
+    model.show(control?.targets || (key ? [key] : []),control?.pose || {},
+      {view:enter ? rampView : null,restoring});
+    if (enter) model.restoreTurn?.(controlTurn);
     refreshDiagram();
-    const attempt = attempts[at];
-    if (attempt) choose(attempt.key, attempt.revealAnswer, true);
-    if (focus) {
-      remember();
-      focusView(question);
-    }
+    if (!restoring) remember();
   }
-  next.onclick = () => {
-    if (at === stations.length-1) return tour(majors[0],true);
-    at++;
-    draw(true);
-  };
-  swap.onclick = () => {
-    if (returnToReading) {
-      const goBack = returnToReading;
-      returnToReading = null;
-      swap.textContent = "Back to ramp";
+  swap.onclick=()=>{
+    if(returnToReading){
+      const goBack=returnToReading;
+      returnToReading=null;
+      swap.textContent="Back to controls";
       goBack();
-      return;
-    }
-    if (active) return tour(majors[0],true);
-    draw(true);
+    } else if(active) tour(PARENT[input]||input||majors[0],true);
+    else { activate(input,{enter:true}); focusView(swap); }
   };
-  if (Object.hasOwn(PARTS, resume?.part)) tour(resume.part, false, true);
-  else draw();
-  if (Number.isFinite(resume?.turn) && Math.abs(resume.turn) <= 180) model.restoreTurn?.(resume.turn);
-  const pick = part => {
-    if (!active) {
-      if (part && MAP[part]) tour(MAP[part]);
-      return true;
-    }
-    // Tapping a wheel lets students inspect it before choosing its location.
-    if (part && at < 2) choose(tied[part] || part);
-    if (part === "gear" && at === 2 && !correct) model.show(["gear"], {}, {tentative:true});
+  if(Object.hasOwn(PARTS,resume?.part)){
+    tour(resume.part,false,true);
+    if(Number.isFinite(resume.turn)&&Math.abs(resume.turn)<=180) model.restoreTurn?.(resume.turn);
+  } else activate(input,{enter:true,restoring:true});
+  const pick=id=>{
+    if(!id||!MAP[id])return true;
+    const key=preview(id).name;
+    if(active&&Object.hasOwn(controls,key)) activate(key);
+    else tour(MAP[id]);
     return true;
   };
-  // Show what can be tapped without naming the answer in the warm-up.
-  pick.preview = preview;
+  pick.preview=preview;
   return pick;
 }
 
@@ -375,20 +255,22 @@ export function staticRamp(host, opts) {
       <g data-part="ailerons"><path d="M24 71H92V83H24Z"/><path d="M268 71H336V83H268Z"/></g>
       <path class="ramp-deflection" d="M58 89V110 M52 104L58 110 64 104 M302 47V26 M296 32L302 26 308 32"
         stroke="#ffda65" stroke-width="2" fill="none" pointer-events="none"/>
+      <path class="ramp-flap-dirs" d="M127 92V110M121 104L127 110 133 104M233 92V110M227 104L233 110 239 104" stroke="#ffda65" stroke-width="2" fill="none" pointer-events="none"/>
+      <path class="ramp-elev-dirs" d="M144 145V125M138 131L144 125 150 131M216 145V125M210 131L216 125 222 131" stroke="#ffda65" stroke-width="2" fill="none" pointer-events="none"/>
       <g data-part="hstab"><path d="M126 156L178 150 234 156V167H126Z"/></g>
       <path data-part="elevator" d="M126 167H176V177H128Z M184 167H234L232 177H184Z"/>
       <path data-part="trimtab" d="M188 172H213V177H188Z"/>
       <path data-part="fin" d="M177 168L182 122 188 120 184 168Z"/>
       <path data-part="rudder" d="M184 168L188 120 191 121 189 178 181 183Z"/>
     </g></svg>`;
-  // Looking down would hide the nosewheel. Use the front view for the
-  // landing gear question and inspection, including after a missed guess.
+  // A front view keeps the steerable nosewheel visible in the 2D diagram.
   const above=stage.firstElementChild;
   const template=document.createElement("template");
-  template.innerHTML=`<svg viewBox="0 0 360 210" role="img" aria-label="Trainer from the front. Two wheels spread out to either side. A third wheel sits below the propeller.">
+  template.innerHTML=`<svg viewBox="0 0 360 210" role="img" aria-label="Skyhawk from the front. The pilot’s right is on your left.">
     <g stroke="#a6b8cd" stroke-width="1.3" fill="#182536" stroke-linejoin="round">
       <path d="M16 162H344" stroke="#435469" stroke-dasharray="5 5"/>
       <path data-part="fin" d="M174 64L178 35H182L186 64Z"/>
+      <path data-part="rudder" d="M179 36H181L183 62H177Z"/>
       <path data-part="hstab" d="M127 92L180 90 233 92 231 96H129Z"/>
       <g data-part="wing">
         <path d="M10 51L145 57H215L350 51V58L218 68H142L10 58Z"/>
@@ -400,9 +282,15 @@ export function staticRamp(host, opts) {
         <path d="M161 113L128 146 133 149 169 116Z M199 113L232 146 227 149 191 116Z M177 120H183V147H177Z"/>
         <rect x="121" y="139" width="14" height="23" rx="5"/>
         <rect x="225" y="139" width="14" height="23" rx="5"/>
-        <rect x="174" y="142" width="12" height="20" rx="5"/>
+        <rect x="174" y="140" width="12" height="22" rx="5"/>
+        <path class="ramp-tread" pointer-events="none" d="M178 142V160M182 142V160" stroke-width=".75"/>
+        <ellipse class="ramp-turn" pointer-events="none" cx="185" cy="151" rx="2" ry="8"/>
       </g>
       <path data-part="cowling" d="M155 94Q180 86 205 94L201 115Q180 130 159 115Z"/>
+      <g class="ramp-turn" pointer-events="none">
+        <path d="M191 177Q175 177 159 168M161 176L159 168 168 167" stroke="#ffda65" fill="none" stroke-width="2"/>
+        <text x="180" y="199" text-anchor="middle" fill="#cedcec" stroke="none" font-size="13">Front view · pilot’s right is to your left</text>
+      </g>
       <g data-part="propeller">
         <path d="M140 76L182 100 220 130 178 106Z"/><circle cx="180" cy="103" r="5"/>
       </g>
@@ -420,18 +308,17 @@ export function staticRamp(host, opts) {
       };
       return partButtons(group,resolve,show,controller.signal,"button,[data-clickable]");
     },
-    explore(key) { this.show(PARTS[key].hl,{}, {view:key==="gear"?nose:wing}); },
-    deflect(pose) { above.classList.toggle("right-yoke", !!pose.ail); },
-    show(keys, pose, {tentative=false,view} = {}) {
-      if(view){
-        const svg=view===nose?front:above;
-        if(stage.firstElementChild!==svg)stage.replaceChildren(svg);
-      }
-      this.deflect(pose);
+    explore(key) { this.show(PARTS[key].hl, PARTS[key].pose || {}); },
+    show(keys,pose) {
+      const svg=keys.includes("gear")?front:above;
+      if(stage.firstElementChild!==svg)stage.replaceChildren(svg);
+      svg.classList.toggle("right-yoke", !!pose.ail);
+      svg.classList.toggle("flaps-down", !!pose.flap);
+      svg.classList.toggle("yoke-back", !!pose.elev);
+      svg.classList.toggle("pedal-right", !!pose.steer);
       for (const part of stage.querySelectorAll("[data-part]")) {
         const selected = keys.includes(part.dataset.part);
         part.classList.toggle("lit", selected);
-        part.classList.toggle("tentative", selected && tentative);
       }
     }
   }, opts);
@@ -439,6 +326,5 @@ export function staticRamp(host, opts) {
     const part=e.target.closest("[data-clickable]")?.dataset.part;
     if (part) pick(part);
   });
-  root.append(h("figcaption", { class: "dim" }, "Diagram view · The controls are shown in their neutral position."));
   return {destroy(){controller.abort();root.remove()}};
 }
