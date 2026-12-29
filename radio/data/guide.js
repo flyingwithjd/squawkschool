@@ -14,6 +14,8 @@ export const radioGuide=[
     "For a planned pattern exit after takeoff, normally continue straight out or turn 45° toward the traffic side once beyond the departure end at pattern altitude. Check local procedures."],
   ["turnout-request","Request a right turnout",
     "At a towered field, include the turn you want with your departure request. Wait for the clearance and listen for any restriction on when to turn."],
+  ["bravo-sixteen","“When able, squawk VFR”",
+    "In this U.S. departure, return to code 1200 with altitude reporting on as soon as workload permits. Keep listening on Tower. Changing a transponder code does not change your radio frequency.",2],
   ["say-direction","“Say direction of flight”",
     "Tower wants to know which way you’re headed. If the question comes with a takeoff clearance, read back the runway and clearance and give your direction in the same call.",1],
   ["extend-upwind","“I’ll call your crosswind”",

@@ -179,6 +179,18 @@ function reportBaseAck(text) {
 // Return undefined to leave unmatched topics to the lesson's phrase list.
 export function pilotMeaning(text, digits, kw, spec) {
   const terms = kw.any;
+  // “Taking two four” still announces runway entry. The runway number
+  // and departure plan are checked independently.
+  if(spec.ctafClosing && terms.includes("taking runway")){
+    if(/\b(?:not|never|negative|unable to) (?:taking|departing|rolling)\b/.test(text))return false;
+    if(/\btaking \d{1,2}\b/.test(digits))return true;
+  }
+  // Include the short “clear two four at Alpha Two” while retaining
+  // separate runway, exit and negative-status checks.
+  if(spec.ctafClosing && spec.exitTaxiway && terms.includes("clear of")){
+    if(/\b(?:not (?:yet )?clear|still on|unable to (?:exit|clear))\b/.test(text))return false;
+    if(/\bclear \d{1,2}\b/.test(digits))return true;
+  }
   if (terms.includes("continue") && /\b(?:not|cannot|negative|unable|won t) (?:to )?continu(?:e|ing)\b/.test(text)) return false;
   if (terms.includes("this frequency")) {
     if (/\b(?:not|negative|cannot|unable|won t|ground|switch(?:ing)?|changing|leav(?:e|ing) (?:this |the )?frequency)\b/.test(text)) return false;

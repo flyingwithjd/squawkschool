@@ -25,6 +25,7 @@ try {
     await p.goto(home);
     assert.equal(await p.locator(".rd-runways").count(),0);
     for(const [id,mission,runway,freq,side] of airports){
+      await p.click("#choose-flight");
       const select=p.locator("#choose-stage");
       await select.waitFor({state:"attached"});
       if(await select.isVisible())await select.selectOption(id);

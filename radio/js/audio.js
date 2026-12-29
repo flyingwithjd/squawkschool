@@ -1,7 +1,7 @@
-import {deviceGap,receiverNoise} from "./reception.js?v=b896ed2d67";
-import {trafficPilot} from "./traffic-voices.js?v=b896ed2d67";
-import {DIGITS_TTS} from "./callsign.js?v=b896ed2d67";
-import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=b896ed2d67";
+import {deviceGap,receiverNoise} from "./reception.js?v=5345620dc9";
+import {trafficPilot} from "./traffic-voices.js?v=5345620dc9";
+import {DIGITS_TTS} from "./callsign.js?v=5345620dc9";
+import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=5345620dc9";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -586,6 +586,34 @@ export function createRadioAudio() {
     });
   }
 
+  // Decode away from the talk button. If the sample is still loading, the
+  // normal microphone path wins. The listening drill can wait for a download.
+  let examples=null,preparing=null,variant=0;
+  function prepareOverlap(){
+    if(examples)return Promise.resolve(examples);
+    if(preparing)return preparing;
+    const c=ensureCtx();
+    if(!c)return Promise.resolve(null);
+    const abort=new AbortController();
+    const timeout=setTimeout(()=>abort.abort(),5000);
+    preparing=import("./overlap.js?v=5345620dc9")
+      .then(({overlapExamples})=>overlapExamples(c,abort.signal))
+      .then(samples=>examples=samples,()=>null)
+      .finally(()=>{clearTimeout(timeout);preparing=null});
+    return preparing;
+  }
+  function playOverlap(volume,preview=false){
+    if(muted || !volume || (!preview && (!examples || transmitting || ctx?.state!=="running")))return null;
+    stop();
+    const clip=prepareOverlap().then(buffers=>{
+      if(!buffers)throw Error("Overlap unavailable");
+      return buffers[variant++ % buffers.length];
+    });
+    // The clip is already filtered. Share the normal stop, mute and watchdog
+    // lifecycle, with no device voice fallback if a sample fails to load.
+    return playNatural(null,{clip,clean:true,volume:Math.min(1,volume)},()=>({spoken:false}));
+  }
+
   function playNatural(prof,options,fallback) {
     const c=ensureCtx();
     if (!c) return fallback();
@@ -623,7 +651,7 @@ export function createRadioAudio() {
       activeTimer=setTimeout(fail,9000);
       // Unlock the audio context on the gesture as before. Only fetch the
       // phrase indexes when there is actually a transmission to play.
-      const transmission=import("./recordings.js?v=b896ed2d67").then(({prepareTransmission})=>
+      const transmission=options.clip || import("./recordings.js?v=5345620dc9").then(({prepareTransmission})=>
         done ? null : prepareTransmission(c,options,abort.signal));
       Promise.all([transmission,waitForOutput(c,abort.signal)])
         .then(async ([buf])=>{
@@ -686,6 +714,7 @@ export function createRadioAudio() {
 
   return {
     unlock,
+    playOverlap, prepareOverlap,
     resetTrafficVoices(seed=0){
       trafficSeed=seed;
       pilotSources.clear();

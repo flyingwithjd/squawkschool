@@ -82,6 +82,7 @@ const open=async (id,query="")=>{
   await p.waitForSelector("#launch");
   assert.equal(await p.getAttribute("[data-realism=learn]","aria-pressed"),"true");
   await p.click("[data-realism=checkride]");
+  if(id.startsWith("[data-mission"))await p.click("#choose-flight");
   await p.click(id);
   await ready();
 };

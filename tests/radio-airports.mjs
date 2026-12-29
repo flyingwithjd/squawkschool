@@ -1,7 +1,7 @@
+import {arrivals} from "../radio/data/cross-country.js";
 // Exercise the same airport adaptation as a fresh launch in Radio Practice.
 import assert from "node:assert/strict";
 import {course,practiceCases,randomPractice,stages,nextFlight,flightLink} from "../radio/data/school.js";
-import {secondLeg} from "../radio/data/missions.js";
 import {AIRPORTS,randomWeather,createAirport} from "../radio/data/airports.js";
 import {runwayPlan} from "../radio/data/runways.js";
 import {buildCallsign,validTail,randomTail} from "../radio/js/callsign.js";
@@ -77,13 +77,14 @@ let seed=0x575851;
 try {
   Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   for(const mode of ["guided","real"]){
-    for(const m of [...course,secondLeg,...practiceCases])check(m,mode);
+    for(const m of [...course,...arrivals,...practiceCases])check(m,mode);
     for(const level of ["easy","medium","hard"]){
       for(const scope of ["nontowered","towered","any"]){
         const store={level};
         for(let i=0;i<24;i++){
           const m=randomPractice(store,scope);
-          if(scope!=="any")assert.equal(AIRPORTS[m.airportId].type,scope,m.id);
+          // Check how the field is operating in this flight, including part-time towers.
+          if(scope!=="any")assert.equal(createAirport(m.airportId,m.runways).type,scope,m.id);
           assert.equal(m.runway,runwayPlan(m.airportId,m.runways).number,m.id);
           check(m,mode);
         }

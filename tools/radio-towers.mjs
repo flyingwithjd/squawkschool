@@ -16,9 +16,11 @@ for(const [airportId,{name:voice}] of Object.entries(towerStations)){
   function record(words){
     const key=recordingKey(words);
     if(!key || jobs.has(role+"|"+key))return;
-    const text=words.trim().replace(/^[,. ]+/,"").replace(/\b(fbo|ifr|vfr|atc)\b/ig,m=>m.toUpperCase().split("").join(" ")).replace(/\balfa\b/ig,"Alpha");
+    const text=words.trim().replace(/^[,. ]+/,"").replace(/\b(fbo|ifr|vfr|atc)\b/ig,m=>m.toUpperCase().split("").join(" ")).replace(/\balfa\b/ig,"Alpha")
+      // The imperative "read" is pronounced like "reed". Keep the human text as the bank key.
+      .replace(/\bread back hold short instructions\b/ig,"reed back hold short instructions");
     if(!text || /[0-9]/.test(text))throw Error("Unexpanded digits in "+text);
-    const seed=17;
+    const seed=key==="your readback was blocked read back hold short instructions"?24:17;
     const id="tc"+createHash("sha256").update([voice,text,seed].join("|")).digest("hex").slice(0,14);
     jobs.set(role+"|"+key,{id,voice,role,key,text,seed});
   }

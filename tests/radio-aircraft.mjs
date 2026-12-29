@@ -52,6 +52,7 @@ try{
     const width=[1280,390,820,320,1366,360][i++];
     await p.setViewportSize({width,height:860});
     await p.goto(base);
+    await p.click("#audio-open");
     assert.ok(await p.isVisible("#rd-aircraft"));
     if(i===1)assert.equal(await p.inputValue("#rd-aircraft"),"c172");
     await p.selectOption("#rd-aircraft",model);

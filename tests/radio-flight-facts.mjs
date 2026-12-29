@@ -1,3 +1,4 @@
+import {arrivals} from "../radio/data/cross-country.js";
 import assert from "node:assert/strict";
 import {AIRPORTS} from "../radio/data/airports.js";
 import {buildEncounter} from "../radio/data/encounters.js";
@@ -122,7 +123,7 @@ const original=Math.random;
 try {
   let seed=971;
   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-  for(const meta of [...course,secondLeg,...practiceCases]){
+  for(const meta of [...course,...arrivals,...practiceCases]){
     checkPlans(meta);
     checkPlans(meta,["tng","full"]);
   }

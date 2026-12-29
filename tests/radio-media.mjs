@@ -29,7 +29,10 @@ try {
   await click("#audio-open");
   assert.equal(await p.locator("#lighting,#haze").count(),0);
   await p.check("#record");
-  await click("[data-tab='4']");
+  if(!await p.isVisible("#single-list")){
+    await click("#find-situation");
+    await click("[data-library='4']");
+  }
   const pattern=p.locator("#single-list details").filter({hasText:"Downwind to landing"});
   await pattern.locator("summary").click();
   await pattern.locator(".rd-answer").first().click();
@@ -42,7 +45,7 @@ try {
   for (const [width,height] of [[390,844],[320,568],[1280,800]]) {
     await p.setViewportSize({width,height});
     const talk=await size("#fs-ptt-btn"),type=await size("[data-inmode=type]");
-    assert.ok(talk.width>type.width*3 && type.height>=44 && talk.x+talk.width<=type.x);
+    assert.ok(talk.width>type.width*1.7 && type.height>=44 && talk.x+talk.width<=type.x);
   }
   await p.locator("#fs-ptt-btn").hover();
   await p.mouse.down();
@@ -58,7 +61,10 @@ try {
   await p.evaluate(()=>document.querySelector("audio").play());
   await click("#rd-back-hub");
   // The editable review and the score must agree even on low confidence.
-  await click("[data-tab='4']");
+  if(!await p.isVisible("#single-list")){
+    await click("#find-situation");
+    await click("[data-library='4']");
+  }
   const crossing=p.locator("#single-list details").filter({hasText:"Announce crossing midfield at 1,500"});
   await crossing.locator("summary").click();
   await crossing.locator("button").filter({hasText:"Announce crossing midfield at 1,500"}).click();

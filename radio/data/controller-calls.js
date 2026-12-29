@@ -1,5 +1,5 @@
-import {buildCallsign,canAbbreviate} from "../js/callsign.js?v=b896ed2d67";
-import {spokenExample} from "../js/phraseology.js?v=b896ed2d67";
+import {buildCallsign,canAbbreviate} from "../js/callsign.js?v=5345620dc9";
+import {spokenExample} from "../js/phraseology.js?v=5345620dc9";
 
 // AIM 4-2-4. Each controller first identifies the aircraft in full. Only a
 // later transmission from that controller can introduce a shorter address.
@@ -85,7 +85,7 @@ export function controllerDelivery(run,cs,{seed=0,guided=false}={}){
       // Learn models the formal abbreviation first. On busier exchanges
       // keep some prefixed calls, in a repeatable order for each station.
       const formalAt=1+((seed>>>stationBits[station])&1);
-      const formal=guided ? shortCount!==1 : shortCount%3===formalAt;
+      const formal=msg.preferPrefix || (guided ? shortCount!==1 : shortCount%3===formalAt);
       name=formal?atc.abbrevSpoken:atc.slangSpoken;
       shortCount++;
     }

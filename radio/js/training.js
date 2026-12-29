@@ -1,14 +1,14 @@
-import {towerStations} from "./controller-voices.js?v=b896ed2d67";
-import {validPilotVoice} from "./voice-info.js?v=b896ed2d67";
-import {buildCallsign} from "./callsign.js?v=b896ed2d67";
-import {horizon,rose} from "../../js/views/illustrations.js?v=b896ed2d67";
-import {runwayPlan} from "../data/runways.js?v=b896ed2d67";
-import { lessons } from "../data/decisions.js?v=b896ed2d67";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=b896ed2d67";
-import { esc } from "../../js/core/util.js?v=b896ed2d67";
-import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=b896ed2d67";
-import {practiceLibrary} from "./practice-library.js?v=b896ed2d67";
-import {flightSelection} from "../data/selection.js?v=b896ed2d67";
+import {towerStations} from "./controller-voices.js?v=5345620dc9";
+import {validPilotVoice} from "./voice-info.js?v=5345620dc9";
+import {buildCallsign} from "./callsign.js?v=5345620dc9";
+import {horizon,rose} from "../../js/views/illustrations.js?v=5345620dc9";
+import {runwayPlan} from "../data/runways.js?v=5345620dc9";
+import { lessons } from "../data/decisions.js?v=5345620dc9";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=5345620dc9";
+import { esc } from "../../js/core/util.js?v=5345620dc9";
+import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=5345620dc9";
+import {practiceLibrary} from "./practice-library.js?v=5345620dc9";
+import {flightSelection} from "../data/selection.js?v=5345620dc9";
 
 export const {stageOf,nextFlight}=flightSelection(stages,course,journey);
 
@@ -17,41 +17,34 @@ export function welcome(store) {
   const resume=mission.id===store.resume?.id && store.mode!=="checkride";
   const complete=course.filter(m=>store.missions[m.id]?.done).length;
   const plan=runwayPlan(mission.airportId,resume?store.resume.runways:undefined);
-  const field=AIRPORTS[mission.airportId];
+  const field=AIRPORTS[resume && store.resume.airportId || mission.airportId];
   const label=resume?"Resume · Step "+(store.resume.stepIdx+1):complete===course.length?"Fly again":complete?"Up next":"Start here";
-  return `<div class="rd-heading">
-    <div>
-      <div class="label acc">${complete} of ${course.length} flights complete</div>
-      <h1>Radio practice</h1>
-    </div>
-    <section class="rd-modes" aria-label="Training mode">
+  return `<section class="rd-modes" aria-label="Training mode">
       <div role="group" aria-label="Training mode">
         ${[["learn","Learn"],["practice","Practice"],["checkride","Checkride"]].map(([id,name])=>
           `<button type="button" data-realism="${id}" aria-pressed="${store.mode===id}" aria-describedby="rd-realism-desc">${name}</button>`).join("")}
       </div>
       <p id="rd-realism-desc" aria-live="polite"></p>
     </section>
-  </div>
-  ${audioSetup()}
   <section class="rd-opening" aria-labelledby="next-title">
     <div class="rd-brief">
-      <div class="label">${label} · ${esc(field.name)} · ${esc(resume && store.resume.aircraft?.tail || mission.duration)}</div>
+      <div class="label"><span class="rd-start-label">${label} · </span>${esc(field.name)} · ${esc(resume && store.resume.aircraft?.tail || mission.duration)}</div>
       <h2 id="next-title">${esc(plan.text(mission.title))}</h2>
       <p id="brief-copy">${esc(plan.text(mission.short))}</p>
     </div>
     <div class="rd-airframe" aria-hidden="true">${horizon()}${rose()}</div>
     <div class="btns rd-launch">
       <button class="btn pri arrow" id="launch">${resume?"Resume flight":"Start flight"}</button>
-      <a class="btn" id="sc-open" href="?training=study">Study guide</a>
-      <button class="btn ghost" id="choose-flight" aria-controls="school-course">All flights</button>
-      <button class="btn ghost" id="find-situation" aria-controls="situations">Find a call</button>
+      <button class="btn" id="choose-flight" data-tab="0" aria-controls="school-course" aria-expanded="false">All flights</button>
+      <span class="rd-count">${complete} of ${course.length} complete</span>
     </div>
-  </section>`;
+  </section>
+  ${audioSetup()}`;
 }
 
 export function stageBrowser(store) {
   const selected=stageOf(nextFlight(store));
-  const name=s=>AIRPORTS[s.id]?.name || "Twin Star to Regional";
+  const name=s=>AIRPORTS[s.id]?.name || "Twin Star ↔ Regional";
   return `<section id="school-course" class="rd-course" aria-label="Flight course">
     <nav aria-label="Airport progression">
     ${stages.map((s,i)=>{
@@ -71,7 +64,7 @@ export function stageBrowser(store) {
       const runways=s.id==="KSQI"?"22R/C/L · 13L/R":s.id==="KSQR"?"28L/R":ap?.activeRunway;
       return `<section class="rd-group" id="stage-${s.id}" ${selected===s?"":"hidden"}>
         <div class="rd-apt-title"><h2>${s.title}</h2>
-          <span class="mono">${ap?esc(ap.id+" · RWY "+runways+" · "+(freq.ctaf?"CTAF "+freq.ctaf.freq:"TWR "+freq.tower.freq)):"KSQT → KSQR"}</span>
+          <span class="mono">${ap?esc(ap.id+" · RWY "+runways+" · "+(freq.ctaf?"CTAF "+freq.ctaf.freq:"TWR "+freq.tower.freq)):"KSQT ↔ KSQR"}</span>
         </div>
         <p class="rd-group-desc">${s.desc}</p>
         <div class="rd-missions" data-group="${s.id}"></div>
@@ -115,7 +108,7 @@ function audioSetup(){
       <g stroke-linejoin="round"><circle cx="18" cy="18" r="14"/><path d="m11.5 18 4 4 9-9"/></g>
     </svg>
     <div class="rd-asr-copy">
-      <div role="status">
+      <div role="status" aria-live="polite">
         <strong id="pilot-title">Voice pack</strong>
         <p id="pilot-status">Checking this device…</p>
       </div>
@@ -125,11 +118,11 @@ function audioSetup(){
       </div>
       <div id="mic-status" role="status"></div>
     </div>
-    <button type="button" id="pilot-asr" aria-describedby="pilot-status" disabled>
+    <button type="button" id="pilot-asr" title="Download the voice pack for on-device speech recognition" aria-describedby="pilot-status" disabled>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
       </svg>
-      <span>Download voice pack · 57 MB</span>
+      <span>Add voice · 57 MB</span>
     </button>
     <button type="button" id="mic-test" hidden>Test mic</button>
   </section>
@@ -148,11 +141,16 @@ function finder(id,label){
   <p class="rd-results" role="status" hidden></p>`;
 }
 
-export function library(store) {
-  const review=questions.filter(q=>store.drills[q.id]===false).length;
+export function audioSettings(store) {
   return `<div class="rd-settings">
     <label>Controller speed <select id="rate">${[.75,.9,1,1.15].map(v=>`<option value="${v}" ${store.rate===v?"selected":""}>${v}×</option>`).join("")}</select></label>
     <label>Mic <select id="press"><option value="hold">Hold to talk</option><option value="tap" ${store.tap?"selected":""}>Tap to talk</option></select></label>
+    <label>Blocked calls
+      <select id="overlap" aria-describedby="rd-overlap-note">
+        ${[["off","Off"],["occasional","Occasional"],["busy","Busy frequency"],["next","Next call only"]].map(([value,label])=>`<option value="${value}" ${store.overlap===value?"selected":""}>${label}</option>`).join("")}
+      </select>
+    </label>
+    <small id="rd-overlap-note">In Practice, another pilot can key up just as you press Talk. You can retry without losing points. Clear audio turns this off.</small>
     <label><input type="checkbox" id="clean" ${store.clean?"checked":""}> Clear audio</label>
     <label><input type="checkbox" id="light" ${store.light?"checked":""}> Map only</label>
     <label><input type="checkbox" id="left" ${store.left?"checked":""}> Left-handed</label>
@@ -161,21 +159,53 @@ export function library(store) {
     <label><input type="checkbox" id="record" ${store.record?"checked":""}> Record my calls for this session</label>
     <small>Recordings and call transcripts stay in memory for this flight and its debrief. You can resume your progress without saving your calls. <a href="./asr/p1/credits.txt" target="_blank" rel="noopener">Speech model credits</a></small>
     ${store.resume?'<button class="rd-mini-btn" id="discard">Forget unfinished flight</button>':""}
-  </div></section>
-  ${randomPanel(store)}
-  <nav class="rd-tabs" aria-label="Practice library">
-    <button class="chip" data-tab="0"><span>Flight course</span><span>Course</span></button>
-    <a class="chip" href="?training=study"><span>Study guide</span><span>Study guide</span></a>
-    ${[[7,"Find a call","Search"],[3,"Listening","Listen"],[4,"Single calls","Calls"],[6,"Reference","Phrases"]].map(([i,t,short])=>`<button class="chip" data-tab="${i}"><span>${t}</span><span>${short}</span></button>`).join("")}
+  </div>
+  <button type="button" id="settings-done" class="btn">Done</button>`;
+}
+
+export function library(store) {
+  const review=questions.filter(q=>store.drills[q.id]===false).length+
+    Object.keys(store.drills).filter(k=>k.startsWith("reply:")&&store.drills[k]===false).length;
+  const option=(attrs,title,hint,icon)=>{
+    const tag=attrs.startsWith("href")?"a":"button";
+    return `<${tag} ${attrs}>
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
+      <span><strong>${title}</strong><small>${hint}</small></span>
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+    </${tag}>`;
+  };
+  return `<nav class="rd-paths" aria-label="Radio training">
+    ${option('href="?training=study" id="sc-open"',"Study guide","See and hear example calls",
+      '<path d="M12 6c-3-2-6-2-10-2v14c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v14"/>')}
+    ${option('id="find-situation" data-tab="7" aria-controls="situations"',"Practice a call","Find a situation or phrase",
+      '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>')}
+    ${option('data-tab="3" aria-controls="drill-list"',"Listening drills","Pick out details on frequency",
+      '<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="12" width="5" height="8" rx="2"/><rect x="16" y="12" width="5" height="8" rx="2"/>')}
+  </nav>
+  <div class="rd-section-bar" hidden>
+    <h2 id="rd-section-title" tabindex="-1"></h2>
+    <button type="button" id="rd-collapse" class="rd-mini-btn">Close</button>
+  </div>
+  <nav class="rd-tabs" aria-label="Call practice" hidden>
+    ${[[7,"Situations","situations"],[4,"Single calls","single-list"],[6,"Phrasebook","phrasebook"]].map(([i,t,target])=>`<button class="chip" data-library="${i}" aria-controls="${target}">${t}</button>`).join("")}
   </nav>
   ${practiceLibrary(store)}
   <section id="drill-list" hidden>
+  <section class="rd-overlap-demo" aria-labelledby="rd-overlap-title">
+    <div>
+      <h3 id="rd-overlap-title">Stepped-on calls</h3>
+      <p>Two pilots key up together. A listener may hear a squeal or garbled voices, even if neither pilot notices.</p>
+      <p role="status" id="overlap-status">If your call was blocked, release the mic, listen for a gap and try again.</p>
+    </div>
+    <button class="btn" id="overlap-preview" type="button">Hear overlap</button>
+  </section>
+  <p id="drill-status" role="status" hidden></p>
   <div class="rd-drill-start">
-    <h2>Listening drills</h2>
     ${review?`<button class="btn pri" data-drill="review">Review ${review} missed</button>`:""}
     <button class="btn ${review?"":"pri"}" data-drill="mix">Start 5 mixed calls</button>
   </div>
   <div class="rd-missions">
+  <button class="rd-mcard" data-drill="reply"><strong>What would you say?</strong><span>5 decisions · ATC and CTAF</span></button>
   <button class="rd-mcard" data-drill="identity"><strong>Was that for you?</strong><span>5 calls · Your aircraft</span></button>
   <button class="rd-mcard" data-drill="phonetic"><strong>Phonetics and numbers</strong><span>5 random groups</span></button>
   ${lessons.map(([name,,items],i)=>`<button class="rd-mcard" data-drill="${i}"><strong>${esc(name)}</strong><span>${items.filter((_,j)=>store.drills[i+"-"+j]).length} / ${items.length} correct</span></button>`).join("")}</div></section>
@@ -250,58 +280,128 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
   stages.forEach(b=>b.onclick=()=>chooseStage(b.dataset.stage));
   el("choose-stage").onchange=e=>chooseStage(e.target.value);
   bindFinder(el("single-list"));
-  const tabs=main.querySelectorAll("[data-tab]");
+  const tabs=main.querySelectorAll("[data-tab],[data-library]");
+  const sample=el("overlap-preview");
+  const statusLine=el("overlap-status");
+  const guidance=statusLine.textContent;
+  sample.onclick=async()=>{
+    if(sample.dataset.playing){audio.stop();return}
+    audio.unlock();
+    const volume=Math.min(store.trafficVolume,store.radioVolume);
+    if(!volume){statusLine.textContent="Turn up ATC and traffic volume in Settings to hear the example.";return}
+    sample.dataset.playing="true";
+    sample.textContent="Stop";
+    statusLine.textContent="Listen for the second voice cutting in.";
+    try{
+      const result=await audio.playOverlap(volume,true);
+      statusLine.textContent=result?.spoken || result?.cancelled ? guidance : "Audio unavailable. Check your connection and try again.";
+    }finally{
+      delete sample.dataset.playing;
+      sample.textContent="Hear overlap";
+    }
+  };
+  const heading=el("rd-section-title");
+  const bar=heading.parentElement;
+  const calls=main.querySelector(".rd-tabs");
+  const random=main.querySelector(".rd-random");
+  let current=null,attempt=0,replies;
+  const group=n=>[4,6].includes(n)?7:n;
   function select(n) {
-    tabs.forEach(b=>{b.classList.toggle("on",+b.dataset.tab===n);b.setAttribute("aria-pressed",String(+b.dataset.tab===n))});
+    attempt++;
+    const category=group(n);
+    for(const b of tabs){
+      if(b.hasAttribute("data-library")){
+        b.classList.toggle("on",+b.dataset.library===n);
+        b.setAttribute("aria-pressed",String(+b.dataset.library===n));
+      }else b.setAttribute("aria-expanded",String(+b.dataset.tab===category));
+    }
+    if(n!==3 && sample.dataset.playing)audio.stop();
+    current=n;
+    bar.hidden=n===null;
+    random.hidden=n!==null;
+    calls.hidden=category!==7;
+    heading.textContent=({0:"All flights",7:"Practice a call",3:"Listening drills"})[category] || "";
     el("school-course").hidden=n!==0;
     el("situations").hidden=n!==7;
     el("drill-list").hidden=n!==3;
     el("single-list").hidden=n!==4;
-    main.querySelector(".rd-slang-sec").hidden=n!==6;
+    el("phrasebook").hidden=n!==6;
     if(n===6)guide.show();
     else guide.stop();
     if(n===4)singles(el("single-list"));
-    main.querySelector(".rd-fict").hidden=![0,7].includes(n);
+    main.querySelector(".rd-fict").hidden=![null,0,7].includes(n);
   }
+  function closePanel(){
+    const opener=main.querySelector(`[data-tab="${group(current)}"]`);
+    select(null);
+    opener?.focus({preventScroll:true});
+    opener?.scrollIntoView({block:"nearest"});
+  }
+  el("rd-collapse").onclick=closePanel;
   tabs.forEach(b=>b.onclick=()=>{
-    select(+b.dataset.tab);
-    b.parentElement.scrollIntoView({block:"start"});
+    const nested=b.hasAttribute("data-library");
+    const n=Number(b.dataset.library ?? b.dataset.tab);
+    if(!nested && current===n)return closePanel();
+    select(n);
+    // A keyboard user can start searching immediately. On a phone keep
+    // the on-screen keyboard out of the way until a field is tapped.
+    if(n===7 && !matchMedia("(pointer:coarse)").matches)el("situations-search").focus({preventScroll:true});
+    else if(!nested)heading.focus({preventScroll:true});
+    bar.scrollIntoView({block:"start"});
   });
-  select(0);
-  el("find-situation").onclick=()=>{
-    select(7);
-    el("situations-search").focus({preventScroll:true});
-    main.querySelector(".rd-tabs").scrollIntoView({block:"start"});
-  };
-  el("choose-flight").onclick=()=>{
-    select(0);
-    tabs[0].focus({preventScroll:true});
-    main.querySelector(".rd-tabs").scrollIntoView({block:"start"});
-  };
-  el("audio-open").onclick=()=>{
-    const settings=el("rd-settings");
-    settings.hidden=!settings.hidden;
-    el("audio-open").setAttribute("aria-expanded",String(!settings.hidden));
-  };
+  select(null);
+  const settings=el("rd-settings"),toggle=el("audio-open");
+  function showSettings(open){
+    settings.hidden=!open;
+    toggle.setAttribute("aria-expanded",String(open));
+    if(!open)toggle.focus();
+  }
+  toggle.onclick=()=>showSettings(settings.hidden);
+  el("settings-done").onclick=()=>showSettings(false);
+  settings.onkeydown=e=>{if(e.key==="Escape")showSettings(false)};
   function openDrills(){
     home();
     const tab=main.querySelector('[data-tab="3"]');
     tab.click();
-    tab.focus({preventScroll:true});
+
   }
-  function practice(key){
-    let queue=key==="identity"?identificationRound(store):key==="phonetic"?phoneticRound():questions.filter(q=>key==="review"?store.drills[q.id]===false:key==="mix" || q.group===+key);
+  async function practice(key,previous=[]){
+    const token=++attempt;
+    recognizer.cancel();
+    audio.setMicActive(false);
+    audio.unlock();
+    const review=key==="review";
+    const needsReplies=key==="reply" || (review&&Object.keys(store.drills).some(k=>k.startsWith("reply:")&&store.drills[k]===false));
+    if(needsReplies&&!replies){
+      const status=el("drill-status");
+      status.textContent="Loading calls…";
+      status.hidden=false;
+      try{
+        replies=await import("./reply-round.js?v=5345620dc9");
+        if(!status.isConnected || token!==attempt)return;
+      }catch{
+        if(status.isConnected&&token===attempt)status.textContent="Couldn’t load these calls. Try again when you’re connected.";
+        return;
+      }finally{
+        if(status.textContent==="Loading calls…")status.hidden=true;
+      }
+    }
+    let queue;
+    if(key==="reply")queue=replies.replyRound(store,previous);
+    else if(key==="identity")queue=identificationRound(store);
+    else if(key==="phonetic")queue=phoneticRound();
+    else{
+      queue=questions.filter(q=>review?store.drills[q.id]===false:key==="mix"||q.group===+key);
+      if(review&&needsReplies)queue.push(...replies.missedReplies(store));
+    }
     if (key==="mix" || key==="identity") {
       for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}
       queue=queue.slice(0,5);
     }
-    recognizer.cancel();
-    audio.setMicActive(false);
-    audio.unlock();
-    const next=lessons[+key+1] ? String(+key+1) : "mix";
+    const next=key==="reply"?"reply":lessons[+key+1] ? String(+key+1) : "mix";
     startDrill({queue,main,store,save,audio,home:openDrills,
-      nextLabel:next==="mix"?"5 more mixed calls":"Next drill · "+lessons[+next][0],
-      nextRound:()=>practice(next)});
+      nextLabel:next==="reply"?"5 more decisions":next==="mix"?"5 more mixed calls":"Next drill · "+lessons[+next][0],
+      nextRound:()=>practice(next,queue)});
   }
   main.querySelectorAll("[data-drill]").forEach(b=>b.onclick=()=>practice(b.dataset.drill));
   el("rd-voice-sel").onchange=e=>{
@@ -346,6 +446,11 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
   bindVoicePreview(el("rd-voice-test"),"pilot",call=>"Twin Star traffic, "+call+", right downwind runway three zero, Twin Star.");
   el("controller-name").onchange=()=>{audio.stop();towerStatus.textContent=towerHint};
   bindVoicePreview(el("natural-test"),"tower",call=>call+", "+towerStations[el("controller-name").value].preview);
+  el("overlap").onchange=e=>{
+    store.overlap=e.target.value;
+    if(store.overlap==="next"&&!store.clean){audio.unlock();audio.prepareOverlap()}
+    save(store);
+  };
   el("rate").onchange=e=>{store.rate=+e.target.value;save(store)};
   el("press").onchange=e=>{store.tap=e.target.value==="tap";updateVoicePanel()};
   for(const k of ["radioVolume","trafficVolume"]) el(k).oninput=e=>{store[k]=Number(e.target.value);save(store)};
@@ -363,10 +468,10 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
     panel.dataset.phase=phase;
     const [title,note]={
       checking:["Voice pack","Checking this device…"],
-      needed:[store.tap?"Practice with Tap to Talk":"Practice with Hold to Talk","Your voice stays on this device."],
+      needed:["Voice input","Type now or use your mic. Speech stays on this device."],
       restoring:["Voice pack downloaded","Preparing speech recognition…"],
       loading:["Downloading voice pack",recognizer.progress===100?"Preparing speech recognition…":"You can type your calls while you wait."],
-      ready:["Voice pack ready","Your calls are transcribed on this device. In lessons, the mic can wait on standby. Recording starts when you press Talk."],
+      ready:[store.tap?"Tap to talk":"Hold to talk","Calls are transcribed on this device. Recording starts when you press Talk."],
       unavailable:["Voice unavailable","This browser can’t run voice practice. You can still type your calls."],
       error:["Voice pack unavailable","Try again or type your calls for now."]
     }[phase];
@@ -377,7 +482,7 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
     progress.value=recognizer.progress;
     download.hidden=ready || !supported || phase==="restoring" || phase==="loading";
     download.disabled=phase!=="needed" && phase!=="error";
-    if(!download.hidden)download.querySelector("span").textContent=phase==="error"?"Retry download · 57 MB":"Download voice pack · 57 MB";
+    if(!download.hidden)download.querySelector("span").textContent=phase==="error"?"Retry download · 57 MB":"Add voice · 57 MB";
     mic.hidden=!ready;
     el("record").disabled=!ready;
   }

@@ -109,6 +109,7 @@ try {
   await p.click("#audio-open");
   assert.equal(await sel.inputValue(),"am_onyx");
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.click("#choose-flight");
   await p.selectOption("#choose-stage","KSQT");
   await p.click("[data-mission='sqf-busy-saturday']");
   await p.waitForFunction(()=>window.started>0);

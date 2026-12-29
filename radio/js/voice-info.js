@@ -1,6 +1,6 @@
 // Voice selection, speech formatting and identification do not require the recording indexes.
-import {spellString,speakFreq} from "./callsign.js?v=b896ed2d67";
-import {spokenExample,altitudeWords} from "./phraseology.js?v=b896ed2d67";
+import {spellString,speakFreq} from "./callsign.js?v=5345620dc9";
+import {spokenExample,altitudeWords} from "./phraseology.js?v=5345620dc9";
 
 export const pilotVoices = Object.freeze({
   pilot: "Heart", am_eric: "Eric", af_bella: "Bella", am_onyx: "Onyx"

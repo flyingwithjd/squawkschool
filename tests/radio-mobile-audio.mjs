@@ -112,6 +112,7 @@ async function check(device){
     await p.waitForSelector("#fs-ptt-btn");
     assert.ok(await p.isVisible("#fs-sayagain"));
   } else {
+    await p.tap("#choose-flight");
     await p.tap("[data-mission=sqf-pattern-first]");
     await p.waitForSelector("#fs-dock");
     assert.ok(await p.isVisible("#hear-example"));

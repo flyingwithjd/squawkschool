@@ -1,5 +1,5 @@
-import {gold,blue,warn,quiet,mint,paper,draw,fill,group,pos,label,box,arrow,ring,track,aircraft,art,field,many} from "./call-art.js?v=b896ed2d67";
-import {sidePlane,cloud} from "./flight-illustrations.js?v=b896ed2d67";
+import {gold,blue,warn,quiet,mint,paper,draw,fill,group,pos,label,box,arrow,ring,track,aircraft,art,field,many} from "./call-art.js?v=5345620dc9";
+import {sidePlane,cloud} from "./flight-illustrations.js?v=5345620dc9";
 
 const dark='<rect width="540" height="360" fill="#0a1521"/><rect width="540" height="360" fill="url(#call-grid)"/>';
 const radar=dark+ring(270,180,167,"#284052",1.5)+ring(270,180,112,"#284052",1.5)+ring(270,180,57,"#284052",1.5)+
@@ -9,41 +9,41 @@ const north=label(498,75,"N",quiet,18)+arrow(498,33,0,paper,.85)+draw("M498 42V5
 const panel=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="11" stroke="#435974" stroke-width="1.5" fill="#162638"/>'+
   '<rect x="'+(x+9)+'" y="'+(y+9)+'" width="'+(w-18)+'" height="'+(h-18)+'" rx="5" fill="#07131e"/>';
 const freq=(name,number,x,tone)=>panel(x-98,113,196,141)+label(x,161,name,tone,18)+label(x,216,number,paper,38);
-export function handoff(station,from,to,number){
-  return art("Frequency change",station+" "+from+" to "+to+" "+number+". Read back before switching.",
-    label(270,58,"Frequency change",paper,22)+
+export function handoff(station,from,to,number,monitor=false){
+  return art("Frequency change",station+" "+from+" to "+to+" "+number+(monitor?". Tune and listen for the next call.":". Read back before switching."),
+    label(270,58,monitor?"Monitor "+to:"Frequency change",paper,22)+
     freq(station,from,126,quiet)+freq(to,number,414,gold)+
     draw("M233 183H298",gold,4)+arrow(298,183,90,gold)+
-    label(126,302,"Current",quiet,19)+label(414,302,"Next",gold,19),dark);
+    label(126,302,"Current",quiet,19)+label(414,302,monitor?"Tune and listen":"Next",gold,19),dark);
 }
-function replyCode(code,info){
+export function replyCode(code,info){
   return art("Squawk "+code,info,
     label(270,59,"Transponder",quiet,22)+panel(64,96,412,161)+
     label(119,188,"ALT",mint,20)+
     many(4,i=>label(195+i*69,200,code[i],gold,57))+
     label(270,306,info,blue,19),dark);
 }
-function checkIn(current,target,descend=false,request=false){
+export function checkIn(current,target,descend=false,request=false,planned=false){
   const from=current.toLocaleString("en-US")+" ft",to=target.toLocaleString("en-US")+" ft";
   const y=descend?104:237,z=descend?237:104;
   return art(request?"Request lower":descend?"Descending":"Climbing",
-    "Current altitude "+from+" MSL. "+(request?"Requested":"Assigned")+" altitude "+to+" MSL.",
+    "Current altitude "+from+" MSL. "+(request?"Requested":planned?"Planned":"Assigned")+" altitude "+to+" MSL.",
     (descend?cloud(337,120,.8)+cloud(452,117,.93)+cloud(512,98,.7):
       fill("M0 316L122 301L180 310L254 285L377 298L452 269L540 289V360H0Z","#1e3543"))+
     draw("M21 "+z+"H521",blue,2,"6 7")+draw("M21 "+y+"H120",gold,2)+
     track("M131 "+y+"H182Q219 "+y+" 243 "+(descend?131:210)+"L333 "+(descend?217:124)+"Q359 "+z+" 388 "+z+"H511",blue,request,4)+
     arrow(490,z,90)+sidePlane(151,y,request?0:descend?7:-9,.99)+
-    label(121,y-49,from,gold,25)+label(121,y+61,descend?"Current":"Passing",gold,18)+
-    label(414,z-37,to,blue,25)+label(414,z+49,request?"Requested":descend?"Assigned":"Climbing to",blue,18)+
+    label(121,y-49,from,gold,25)+label(121,y+61,descend||planned?"Current":"Passing",gold,18)+
+    label(414,z-37,to,blue,25)+label(414,z+49,request?"Requested":planned?"Planned":descend?"Assigned":"Climbing to",blue,18)+
     label(270,336,"Altitude MSL",quiet,17),dark);
 }
-function transition(klass,i){
+export function transition(klass,i,altitude){
   const bravo=klass==="B",color=bravo?"#6bb5fc":"#f2a6e9";
   const cleared=i===(bravo?3:1);
   const x=bravo?169:158,y=bravo?210:178;
   const planeX=bravo?358:402,planeY=bravo?92:180;
   const title=cleared?(bravo?"Cleared through":"Proceed west"):(bravo&&!i?"Request only":"Remain outside");
-  const note=bravo?(cleared?"Maintain 4,500 ft":"20 NM NE · 4,500 ft"):(cleared?"At or below 2,500 ft":"2,000 ft");
+  const note=altitude|| (bravo?(cleared?"Maintain 4,500 ft":"20 NM NE · 4,500 ft"):(cleared?"At or below 2,500 ft":"2,000 ft"));
   const path=bravo?"M358 92L92 258":"M402 180H47";
   return art("Class "+klass+" · "+title,note+". "+(cleared?"Transition authorized.":"Aircraft remains outside."),
     ring(x,y,111,color,2.4,bravo?"#1a3657":"#3a2844")+ring(x,y,69,color,1.35,"none","5 6")+

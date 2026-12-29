@@ -84,6 +84,7 @@ try {
    await p.waitForSelector("#fs-continue-btn");
    // Explicitly choosing Type in one flight must not affect the next one.
    await p.click("#fs-exit");
+   await p.click("#choose-flight");
    await p.click("[data-mission=sqf-pattern-first]");
    await p.waitForSelector("#fs-ptt-btn:enabled");
    assert.equal(await p.getAttribute("[data-inmode=type]","aria-pressed"),"false");

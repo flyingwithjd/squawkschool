@@ -1,6 +1,8 @@
 // A clearance-sized chart. Use the live airfield's real coordinates and the
 // route of this single instruction. Later legs never appear as cleared.
-import {gold,blue,paper,warn,quiet,mint,draw,fill,group,pos,label,box,arrow,track,aircraft,art,dot} from "./call-art.js?v=b896ed2d67";
+import {gold,blue,paper,warn,quiet,mint,draw,fill,group,pos,label,box,arrow,track,aircraft,art,dot} from "./call-art.js?v=5345620dc9";
+
+import {bayLane} from "./pavement.js?v=5345620dc9";
 
 const background='<rect width="540" height="360" fill="#101e2c"/><rect width="540" height="360" fill="url(#call-grid)"/>';
 const len=([x,y],[a,b])=>Math.hypot(a-x,b-y);
@@ -95,16 +97,32 @@ const north=label(511,58,"N",quiet,17)+arrow(511,26,0,paper,.78)+draw("M511 34V3
 export function taxiGraphic(item,scene,call,i){
   const {airport}=scene,{node,step}=call,spec=step.evalSpec;
   const request=step.progressiveRequest||!step.replyPath?.length||call.incoming.some(m=>m.breakup);
-  const route=request?[]:step.replyPath.map(id=>airport.nodes[id]);
-  const raw=[node,...route].map(point);
-  const frame=project(raw),{at}=frame,pts=raw.map(at);
+  // Ground can shorten a clearance en route. Show the route just issued,
+  // even if the simulation will pause partway for a new instruction.
+  const path=step.routeHint?.length ? step.routeHint : step.replyPath;
+  const route=request?[]:path.slice(path[0]===call.nodeId?1:0).map(id=>airport.nodes[id]);
+  // Trace the same curved path through the run-up pad as the airplane.
+  const raw=[point(node)];
+  for(const [j,next] of route.entries()){
+    const from=j?route[j-1]:node;
+    if(from.bay)raw.push(...bayLane(from,true,next).map(point));
+    if(next.bay)raw.push(...bayLane(next,false).map(point));
+    raw.push(point(next));
+  }
+  // Frame the actual intersection beyond a taxiway hold. Never extend
+  // the amber track past the red line to make room for a label.
+  const letter=!request&&spec.holdTaxiway?.[0];
+  const ends=letter&&airport.taxiways.find(t=>t.id===letter)?.segments.flatMap(([x,z,a,b])=>[[x,z],[a,b]]);
+  const junction=ends?.length&&ends.sort((a,b)=>len(a,raw.at(-1))-len(b,raw.at(-1)))[0];
+  const near=junction&&len(junction,raw.at(-1))<60;
+  const frame=project(near?[...raw,junction]:raw),{at}=frame,pts=raw.map(at);
   const start=pts[0],end=pts.at(-1);
   const base=pavement(airport,frame)+north;
   if(request){
     const here=call.nodeId==="twy_b_f"?"Bravo & Foxtrot":call.nodeId==="west_ramp"?"West ramp":
       call.nodeId==="ramp"?"FBO ramp":node.area;
     const intent=step.progressiveRequest||/request progressive/i.test(call.example)?"Request progressive taxi":
-      item.id==="west-ramp"?"Request Zulu ramp":"Hold position";
+      item.id==="west-ramp"?"Request Zulu ramp":step.study?.focus||"Hold position";
     return art(here,intent+". Stationary. No taxi clearance shown.",
       base+aircraft(...start,node.hdg,1.04)+box(270,48,here,gold,18)+
       draw("M270 66V105",gold,1.8)+label(270,244,"Stopped",warn,19)+
@@ -120,6 +138,7 @@ export function taxiGraphic(item,scene,call,i){
   if(limit)ribbon.push(["Hold short "+limit,warn]);
   else if(["ramp","cargo"].includes(step.replyPath.at(-1)))ribbon.push([step.replyPath.at(-1)==="cargo"?"Zulu ramp":"FBO",mint]);
   else if(crossing)ribbon.push(["Clear of "+crossing,mint]);
+  else if(step.replyPath.at(-1)==="runup")ribbon.push(["Run-up",mint]);
   // Only the authorized crossing is blue. The remaining route is amber.
   const runway=airport.runways.find(r=>r.ends.includes(crossing));
   const onCrossing=p=>runway&&distance(p,[runway.x1,runway.z1],[runway.x2,runway.z2])<=Math.max(27,runway.width);
@@ -132,7 +151,11 @@ export function taxiGraphic(item,scene,call,i){
   }
   const stop=limit?group(pos(...end,angle(pts.at(-2),end)),
     draw("M-20 0H20","#1f1522",12)+draw("M-20 0H20",warn,7)):dot(...end,mint);
-  const labels=signs(airport,[...new Set([spec.crossAt,...via].filter(Boolean))],raw,at);
+  const [x,y]=near?at(junction):[];
+  const offset=near?(y>150?-48:48):0;
+  const show=near && len(end,[x,y+offset])>32 && len(start,[x,y+offset])>62 && (x<472||y+offset>78);
+  const sign=show?draw(line([x,y],[x,y+offset]),warn,1.8)+box(x,y+offset,letter,warn,21):"";
+  const labels=sign+signs(airport,[...new Set([spec.crossAt,...via].filter(Boolean))],raw,at,show?[[x,y+offset,28]]:[]);
   const desc=ribbon.map(t=>t[0]).join(", ")+". North up.";
   return art(node.area,desc,base+linework+labels+stop+aircraft(...start,node.hdg,.76)+footer(ribbon),background);
 }

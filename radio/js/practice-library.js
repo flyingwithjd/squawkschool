@@ -1,9 +1,9 @@
-import {esc} from "../../js/core/util.js?v=b896ed2d67";
-import {AIRPORTS,practiceCases,exampleById,cueById} from "../data/directory.js?v=b896ed2d67";
-import {assignControllers} from "./controller-voices.js?v=b896ed2d67";
-import {radioGuide} from "../data/guide.js?v=b896ed2d67";
-import {buildCallsign} from "./callsign.js?v=b896ed2d67";
-import {radioDefinition,termify,lookupPhrase} from "./terms.js?v=b896ed2d67";
+import {esc} from "../../js/core/util.js?v=5345620dc9";
+import {AIRPORTS,practiceCases,exampleById,cueById} from "../data/directory.js?v=5345620dc9";
+import {assignControllers} from "./controller-voices.js?v=5345620dc9";
+import {radioGuide} from "../data/guide.js?v=5345620dc9";
+import {buildCallsign} from "./callsign.js?v=5345620dc9";
+import {radioDefinition,termify,lookupPhrase} from "./terms.js?v=5345620dc9";
 
 // A student may know a phrase they heard without knowing the lesson name.
 // Keep this small enough to search without loading the flight simulator.
@@ -13,6 +13,19 @@ const topicOptions=()=>topics.map(t=>`<option value="${t}">${esc(labels[t] || t)
 // Three short, related situations let the student hear the change in
 // circumstances and decide how it changes the next call.
 export const comparisons=[
+  ["Non-towered basics","Start on the ramp at Butler County. Practice a departure, then fly from downwind to the runway exit.","ramp","depart","first-circuit"],
+  ["Towered basics","Call Ground at Liberty, ask Tower for closed traffic, then report downwind for a full stop.","student-pilot","closed","finish"],
+  ["When Tower closes","At Liberty, 118.1 serves two purposes. Are you calling a controller or talking directly to traffic?","liberty-away","closed-tower-taxi","closed-tower-gap"],
+  ["One lap three ways","Compare left traffic at Butler County with a Liberty circuit during and after Tower hours.","county-solo","liberty-solo","closed-tower-lap"],
+  ["From ten miles out","Fly to parking on CTAF, with Tower, and after Tower closes. Who decides how you enter?","county-home","liberty-home","closed-tower-inbound"],
+  ["Who goes first?","Are you still looking for traffic, following a specific airplane, or waiting for Tower to call your turn?","not-in-sight","traffic-acquired","call-my-base"],
+  ["After a handoff","What do you do if the next controller answers, stays silent or asks you to report back?","lineup-departure","missed-handoff","off-for-atis"],
+  ["Permission to cross","Where is the next hold line? Are you authorized to cross, should you verify, or do you stop at a taxiway?","cross-after-landing","verify-crossing","hold-on-foxtrot"],
+  ["Runway availability","Do you have enough runway, another airplane in the way, or a clearance to go?","ask-distance","follow-departure","bravo-sixteen"],
+  ["Same CTAF, different traffic","Which airport is the call for? Where is the aircraft right now?","shared-frequency","silent-arrival","extend-for-final"],
+  ["Handoffs","Who needs the next call and what do they already know?","radar-to-ctaf","ctaf-to-radar","handoff-to-tower"],
+  ["Speak up","What do you need from the controller before you can continue?","missed-exit-ground","request-base","request-slower"],
+  ["Change on final","What changed since your last report?","traffic-goes-around","continue-after-clearance","bounce-go"],
   ["Crosswind","Are you staying in the pattern, announcing a departure, or asking Tower for one?","crosswind","crosswind-departure","crosswind-request"],
   ["Departure path","Where will you be when you make your first turn?","straight-out","forty-five-out","downwind-departure"],
   ["Pattern entries","Are you crossing above the pattern, crossing at pattern altitude, or already on the 45°?","teardrop-45","direct-midfield","taking-the-45"],
@@ -150,11 +163,11 @@ const phraseTags={
 };
 function describe(m){
   const field=AIRPORTS[m.airportId];
-  const type=field.freqs.ctaf?"nontowered ctaf uncontrolled":"towered atc controlled";
+  const type=m.runways?.towerClosed||field.freqs.ctaf?"nontowered ctaf uncontrolled":"towered atc controlled";
   const key=m.id.slice("radio-".length);
   const guide=radioGuide.find(([k])=>k===key);
   const title=words([m.title,guide?.[1],phraseTags[key]].join(" "));
-  const extra=words([m.find,m.topic,labels[m.topic],m.airportId,field.name,m.badge,type,m.runways?.field || field.activeRunway,
+  const extra=words([m.find,m.topic,labels[m.topic],m.airportId,field.name,m.badge,type,m.runways?.field || m.runways?.tower || field.activeRunway,
     exampleById[key],cueById[key]?.[2]].join(" ").replace(/\{(?:full|short)\}/g,""));
   return {title,heading:words(guide?.[1]||"").join(" "),tokens:title.concat(extra),aliases:" "+words(phraseTags[key]||"").join(" ")+" "};
 }
@@ -163,7 +176,9 @@ export function matchingCases({search="",airport="",topic=""}={}){
   index??=new Map(practiceCases.map(m=>[m.id,describe(m)]));
   const terms=queryWords(search);
   const set=comparison(topic)?.slice(2).map(k=>"radio-"+k);
-  const items=practiceCases.filter(m=>(!airport || airport===m.airportId) && (set?set.includes(m.id):!topic || topic===m.topic));
+  const environment=airport==="nontowered" || airport==="towered";
+  const atField=m=>environment ? !!(m.runways?.towerClosed||AIRPORTS[m.airportId].freqs.ctaf)===(airport==="nontowered") : !airport || airport===m.airportId;
+  const items=practiceCases.filter(m=>atField(m) && (set?set.includes(m.id):!topic || topic===m.topic));
   if(set)items.sort((a,b)=>set.indexOf(a.id)-set.indexOf(b.id));
   return ranked(items,terms,m=>index.get(m.id));
 }
@@ -193,8 +208,16 @@ export function practiceLibrary(store){
       </select>
       <select id="situations-field" aria-label="Filter situations by airport">
         <option value="">All airports</option>
+        <option value="nontowered">Non-towered</option>
+        <option value="towered">Towered</option>
+        <optgroup label="Specific airport">
         ${[...new Set(practiceCases.map(m=>m.airportId))].map(id=>`<option value="${id}">${esc(AIRPORTS[id].name)}</option>`).join("")}
+        </optgroup>
       </select>
+    </div>
+    <div class="rd-starts"><span>First time?</span>
+      <button type="button" data-first="0">Non-towered basics</button>
+      <button type="button" data-first="1">Towered basics</button>
     </div>
     <div class="rd-set-row">
       <div><p class="rd-results" role="status">${done} of ${practiceCases.length} complete</p>
@@ -217,6 +240,7 @@ export function practiceLibrary(store){
           ${status?`<span class="rd-case-status ${status.toLowerCase()}">${status==="Done"?"✓ ":""}${status}</span>`:""}
           <span class="rd-case-topic">${esc(m.topic)}</span>
         </button>
+        <a class="rd-case-study" href="?training=study&amp;case=${m.id.slice(6)}" aria-label="Study ${title}">Study</a>
         <button class="rd-share" type="button" data-share="${m.id}" aria-label="Copy link to ${title}" title="Copy situation link">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"/>
@@ -242,6 +266,7 @@ export function bindPracticeLibrary(host,store,launch,previous){
     matches=matchingCases(selection());
     displayRows(container,byId.values(),matches.map(m=>byId.get(m.id)));
     const active=query.value.trim() || field.value || topic.value;
+    host.querySelector(".rd-starts").hidden=!!active;
     const n=matches.length,completed=matches.filter(m=>store.missions[m.id]?.done).length;
     const explained=explainPhrase(host,query.value);
     result.textContent=n?(active?n+(n===1?" match":" matches")+" · "+completed+" complete":completed+" of "+n+" complete"):
@@ -256,8 +281,13 @@ export function bindPracticeLibrary(host,store,launch,previous){
   }
   const begin=(id,ids,set=false)=>launch(id,{...selection(),ids,set});
   for(const b of rows) b.onclick=()=>begin(b.dataset.situation,matches.map(m=>m.id));
+  for(const button of host.querySelectorAll("[data-first]"))button.onclick=()=>{
+    topic.value="compare-"+comparisons[+button.dataset.first][0];
+    update();
+    start.focus({preventScroll:true});
+  };
   start.onclick=()=>{
-    const ids=practiceSet(matches,store);
+    const ids=comparison(topic.value)?matches.map(m=>m.id):practiceSet(matches,store);
     if(ids.length)begin(ids[0],ids,true);
   };
   query.oninput=field.onchange=topic.onchange=update;

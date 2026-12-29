@@ -2,7 +2,8 @@
 // Keep the original punctuation, spelling and speaker, even for near duplicates.
 import {course,practiceCases,randomPractice} from "../radio/data/school.js";
 import {ATIS_LETTERS,createAirport,randomWeather} from "../radio/data/airports.js";
-import {pickAmbientChatter,secondLeg} from "../radio/data/missions.js";
+import {arrivals} from "../radio/data/cross-country.js";
+import {pickAmbientChatter} from "../radio/data/missions.js";
 import {runwayPlan} from "../radio/data/runways.js";
 import {taxiLegs,initialGuidance} from "../radio/data/progressive-taxi.js";
 import {visitors} from "../radio/data/traffic.js";
@@ -45,6 +46,10 @@ export function transmissions({byAirport=false}={}) {
   function pilot(hint){
     add("pilot",spokenPilotCall(hint,cs));
   }
+  const duplicateTails=new Map([
+    ["county-go-around","N412M"],["twin-departure-gap","N412M"],
+    ["radio-shared-frequency","N77X"],["radio-local-or-lakeside","N509K"]
+  ]);
   function collect(meta){
     airportId=meta.airportId;
     const id=meta.airportId,selection=meta.runways || {crosswindBank:meta.crosswindBank};
@@ -53,8 +58,8 @@ export function transmissions({byAirport=false}={}) {
     // A student with the usual visitor's registration gets a different
     // traffic aircraft. Include its calls without changing the student ID
     // used to build all of the other recordings.
-    if(meta.id==="county-go-around" || meta.id==="twin-departure-gap"){
-      const alternate=meta.build(buildCallsign("N412M","Cherokee"),weather,"guided",{});
+    if(duplicateTails.has(meta.id)){
+      const alternate=meta.build(buildCallsign(duplicateTails.get(meta.id),"Cherokee"),weather,"guided",{});
       for(const step of alternate.steps){
         if(step.broadcast?.role?.startsWith("traffic"))broadcast(plan.scenario(step.broadcast));
       }
@@ -116,7 +121,7 @@ export function transmissions({byAirport=false}={}) {
   let seed=159;
   try {
     Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-    for(const meta of [...course,secondLeg,...practiceCases,...encounters()])collect(meta);
+    for(const meta of [...course,...arrivals,...practiceCases,...encounters()])collect(meta);
     // Exclude each previous actor to walk every eligible background call.
     for(const id of new Set(course.map(m=>m.airportId))){
       airportId=id;

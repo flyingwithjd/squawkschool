@@ -91,13 +91,15 @@ if (process.argv.includes("--corpus")) {
 }
 const recorded = new Map();
 if (process.argv.includes("--situations")) {
-  const situations = new Set(practiceCases.filter(m=>m.local).map(m=>m.id));
+  const situations = new Set(practiceCases.map(m=>m.id));
   const corpus=collectP7Corpus();
   const turns = corpus.filter(t=>t.id.startsWith("practice/") && situations.has(t.scenario));
   assert.equal(new Set(turns.map(t=>t.scenario)).size, situations.size);
   const guidance=corpus.filter(t=>t.id.startsWith("progressive"));
   for(const key of ["progressiveInitial","canProgressive","crossOnly"])assert.ok(guidance.some(t=>t.spec[key]),key);
-  turns.push(...guidance);
+  const returning=corpus.filter(t=>t.id.startsWith("course/") && t.scenario==="regional-to-twin");
+  assert.equal(returning.length,15);
+  turns.push(...guidance,...returning);
   const voices = process.env.P7_VOICE ? [process.env.P7_VOICE] : Object.keys(pilotVoices);
   for (const voice of voices) {
     assert.ok(Object.hasOwn(pilotVoices,voice),voice);

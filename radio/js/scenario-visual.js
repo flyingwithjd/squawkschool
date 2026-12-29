@@ -1,11 +1,12 @@
-import {createAirportDiagram} from "./diagram.js?v=b896ed2d67";
-import {esc} from "../../js/core/util.js?v=b896ed2d67";
+import {exchangeGraphic} from "./exchange-art.js?v=5345620dc9";
+import {createAirportDiagram} from "./diagram.js?v=5345620dc9";
+import {esc} from "../../js/core/util.js?v=5345620dc9";
 
-import {entryGraphic} from "./entry-illustrations.js?v=b896ed2d67";
-import {flightGraphic} from "./flight-illustrations.js?v=b896ed2d67";
-import {runwayGraphic} from "./runway-illustrations.js?v=b896ed2d67";
-import {radarGraphic,repeatGraphic,handoff} from "./radar-illustrations.js?v=b896ed2d67";
-import {taxiGraphic} from "./taxi-illustrations.js?v=b896ed2d67";
+import {entryGraphic} from "./entry-illustrations.js?v=5345620dc9";
+import {flightGraphic} from "./flight-illustrations.js?v=5345620dc9";
+import {runwayGraphic,intersectionDeparture} from "./runway-illustrations.js?v=5345620dc9";
+import {radarGraphic,repeatGraphic,handoff} from "./radar-illustrations.js?v=5345620dc9";
+import {taxiGraphic} from "./taxi-illustrations.js?v=5345620dc9";
 
 function map(host,scene,call){
   const {airport}=scene,node=call.node;
@@ -13,7 +14,8 @@ function map(host,scene,call){
   const complex=airport.runways.length>2;
   // Never extend a taxi hint beyond this clearance. The student still
   // has to wait for Ground to issue each subsequent crossing.
-  const {replyPath,evalSpec:spec}=call.step;
+  const {routeHint,evalSpec:spec}=call.step;
+  const replyPath=routeHint?.length?routeHint:call.step.replyPath;
   const surfaceLeg=node.ground && replyPath?.length && replyPath.every(id=>airport.nodes[id]?.ground);
   const cleared=surfaceLeg && !call.step.progressiveRequest && !call.incoming.some(m=>m.breakup);
   const path=cleared?replyPath:null;
@@ -44,7 +46,9 @@ function map(host,scene,call){
 
 
 export function mountScenarioVisual(host,item,scene,call,index){
-  if(item.group===0)host.innerHTML=entryGraphic(item,scene,call);
+  if(item.group>=8)host.innerHTML=exchangeGraphic(item,scene,call,index);
+  else if(item.id==="bravo-sixteen")host.innerHTML=intersectionDeparture(scene,call,index);
+  else if(item.group===0)host.innerHTML=entryGraphic(item,scene,call);
   else if(item.group===6||item.id==="tower-departure-vector"&&index)host.innerHTML=radarGraphic(item,scene,call,index);
   else if(item.group===7&&!(item.id==="taxi-again"&&index))host.innerHTML=repeatGraphic(item,call,index);
   else if(item.group===3&&/^Tower 118\.1/i.test(call.example))host.innerHTML=handoff("Ground",call.channel.freq,"Tower","118.1");
@@ -52,8 +56,11 @@ export function mountScenarioVisual(host,item,scene,call,index){
     const lesson=call.node.ground?runwayGraphic:flightGraphic;
     host.innerHTML=lesson(item,scene,call,index);
   }else{
-    const graphic=taxiGraphic(item,scene,call,index);
-    host.innerHTML=graphic;
+    host.innerHTML=taxiGraphic(item,scene,call,index);
+  }
+  if(call.node.ground&&(item.group===3||item.id==="combined"||item.id==="taxi-again"&&index||
+      call.channel?.short==="GND"&&!call.step.evalSpec.freq)){
+    const graphic=host.innerHTML;
     const toggle=document.createElement("button");
     toggle.className="sc-surface";
     toggle.type="button";

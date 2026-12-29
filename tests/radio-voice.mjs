@@ -68,7 +68,8 @@ try {
  await say("scott field traffic skyhawk 1 foxtrot whiskey turning left base 30 rockfield");
  assert.equal(await p.locator("#fs-continue-btn").count(),0);
  await p.click("#fs-exit");
- await p.click("[data-tab='4']");
+ await p.click("#find-situation");
+ await p.click("[data-library='4']");
  const departure=p.locator('#single-list details:has([data-call="sqf-dep/ctaf-depart"])');
  await departure.locator("summary").click();
  await departure.locator('[data-call="sqf-dep/ctaf-depart"]').click();

@@ -1,3 +1,4 @@
+import {checkExchanges} from "./radio-exchange-phrases.mjs";
 // Student wording from the flight context, independent of each scripted example.
 // The value that changes between a good and a bad response must affect grading.
 import assert from "node:assert/strict";
@@ -409,6 +410,16 @@ check("west-ramp-3","cross 22L at Victor via Zulu hold short of 13R %","cross 22
 check("west-ramp-4","cross 13R at Zulu taxi via Zulu holding short 13L %","cross 13L at Zulu via Zulu hold short 13R %;cross 13R at Zulu via Zulu %");
 check("west-ramp-5","cross runway 13 left at Zulu taxi to the ramp via Zulu %",
   "cross 13R at Zulu via Zulu %;cross 13L at Zulu ramp via Bravo %;cross 13L at Zulu west ramp via zulu %");
+{
+  const t=turns.get("where-on-downwind-2");
+  const grade=(position,voice)=>evaluateTransmission(t.text.replace("abeam the numbers",position),t.spec,{...t.context,voice});
+  for(const fragment of ["to beam","to be in","a beam"]){
+    assert.equal(grade(fragment+" the numbers",true).score,100);
+    assert.ok(!grade(fragment+" the numbers",false).passed);
+    assert.ok(!grade(fragment+" the pattern",true).passed);
+  }
+}
+checkExchanges(check);
 assert.deepEqual([...turns.keys()],[]);
 {
   const t=rows.find(r=>r.id.endsWith("/report-final-1"));

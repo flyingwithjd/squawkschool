@@ -1,3 +1,4 @@
+import {arrivals} from "../radio/data/cross-country.js";
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 import {course,practiceCases} from "../radio/data/school.js";
@@ -9,8 +10,8 @@ import {replayTranscripts} from "./fixtures/radio-transcripts.mjs";
 
 const cs=buildCallsign("N172SP");
 let stops=0;
-for(const meta of [...course,...practiceCases]){
-  const plan=meta.crosswindBank?{crosswindBank:true}:{};
+for(const meta of [...course,...arrivals,...practiceCases]){
+  const plan=meta.runways || (meta.crosswindBank?{crosswindBank:true}:{});
   const airport=createAirport(meta.airportId,plan);
   const weather=randomWeather(meta.airportId,airport);
   const run=runwayPlan(meta.airportId,plan).scenario(meta.build(cs,weather,"real",{intents:[]}));

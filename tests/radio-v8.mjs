@@ -48,7 +48,7 @@ async function minFont() {
 }
 
 await pg.goto("http://127.0.0.1:8765/radio/");
-await pg.waitForSelector("[data-mission]");
+await pg.waitForSelector("#launch");
 ok((await pg.locator("[data-landing]").count()) === 0, "no Full Stop / Touch-and-Go selector on the hub");
 const hubText = await pg.evaluate(() => document.body.innerText);
 ok(!/boise|caldwell|aviation academy|kboi|keul|jackson jet/i.test(hubText), "hub has no real airport names");
@@ -60,7 +60,8 @@ await pg.waitForFunction(() => window.__spoken.some(t=>t.trim()));
 ok(await pg.evaluate(() => window.__spoken.some((t) => /right downwind/i.test(t))), "Test voice sends speech after the tap (unlock + speak)");
 const firstCard = await pg.locator(".rd-missions[data-group=KSQA] .rd-mcard strong").first().textContent();
 ok(firstCard === "From the ramp to the pattern", `first non-towered mission includes the ramp and pattern (${firstCard})`);
-await pg.click("[data-tab='6']");
+await pg.click("#find-situation");
+await pg.click("[data-library='6']");
 ok((await pg.locator(".rd-slang-sec .rd-term").count()) > 5, "hub has tappable terms");
 await pg.locator(".rd-slang-sec .rd-term").first().click();
 ok(await pg.locator(".rd-pop:not([hidden])").count() === 1, "tapping a term opens a definition");
@@ -74,6 +75,7 @@ await shot("hub");
 
 async function startMission(id) {
   await pg.goto("http://127.0.0.1:8765/radio/");
+  await pg.click("#choose-flight");
   await pg.waitForSelector("[data-mission]");
   const card = pg.locator("[data-mission="+id+"]");
   const airport = await card.evaluate(el=>el.closest("[data-group]").dataset.group);

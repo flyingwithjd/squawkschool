@@ -1,4 +1,4 @@
-import {gold,blue,warn,paper,quiet,mint,draw,fill,group,pos,many,label,box,ring,arrow,track,dot,aircraft,art,runway,runwayTag,birds,reciprocal} from "./call-art.js?v=b896ed2d67";
+import {gold,blue,warn,paper,quiet,mint,draw,fill,group,pos,many,label,box,ring,arrow,track,dot,aircraft,art,runway,runwayTag,birds,reciprocal} from "./call-art.js?v=5345620dc9";
 
 function atLine(x,y){
   return group(pos(x,y),draw("M-17 0H17M-17 5H17","#fdd56b",2.25)+
@@ -42,6 +42,41 @@ function hold(item,call,i,scene){
     (!active&&!take&&(!lineup||ready)?draw("M434 152H490",warn,5)+label(452,43,"Holding",warn,19):"")+
     box(270,312,clearance,take?blue:lineup||truck||arrival||birdsHere?warn:gold,20));
 }
+// The northbound plan is an answer to a question, not a heading or
+// turnout instruction. Draw only the path Tower has actually cleared.
+export function intersectionDeparture(scene,call,i){
+  const rwy=scene.airport.activeRunway;
+  const pavement="M41 69H488M85 69V206M185 69V206M350 69V206M466 69V206";
+  if(i===2){
+    const code=Array.from("1200",(digit,k)=>{
+      const x=226+k*56;
+      return '<rect x="'+x+'" y="226" width="49" height="64" rx="6" fill="#081722" stroke="#344854"/>'+
+        label(x+24,274,digit,mint,45,"middle",0);
+    }).join("");
+    return art("Climbing out","Squawk VFR when able. Set 1200 with altitude reporting and stay on Tower.",
+      runway(rwy,109,true,279,243)+track("M524 109H34",gold)+arrow(42,109,270,gold)+
+      aircraft(150,109,270,1.03)+label(139,42,"Climbing · "+call.node.altFt+" ft",gold,18)+
+      label(401,54,"Runway "+rwy,quiet,18)+
+      '<rect x="56" y="183" width="428" height="126" rx="13" fill="#142632" stroke="#40536a" stroke-width="2"/>'+
+      label(85,215,"TRANSPONDER",paper,15,"start",0)+
+      box(125,258,"ALT",mint,23)+code+
+      label(270,340,"Stay on Tower "+call.channel.freq,blue,17));
+  }
+  return art(i?"Cleared for takeoff":"Holding short","Runway "+rwy+" at Bravo Sixteen. "+
+    (i?"Depart on the runway. Northbound is your plan.":"Hold at B16 until Tower clears you."),
+    draw(pavement,"#32495c",28)+draw(pavement,"#f7c569",1.8)+
+    atLine(85,148)+atLine(185,148)+atLine(350,148)+atLine(466,148)+
+    runway(rwy,210,true,33,474)+
+    label(132,41,"Taxiway Bravo",quiet,16)+label(348,37,"Bravo 16",gold,19)+
+    box(292,123,"B16",gold,18)+box(419,156,rwy+"–"+reciprocal(rwy),warn,16)+
+    (i?track("M350 111V178Q350 210 316 210H101",blue)+arrow(101,210,270,blue):
+      draw("M326 148H374",warn,5)+draw("M148 138H245L322 148",warn,1.7)+label(176,118,"Hold short",warn,18))+
+    aircraft(350,105,180,.89)+
+    label(131,265,"← RWY "+rwy,paper,20)+
+    label(349,265,i?"Cleared for takeoff":"At the hold line",i?blue:gold,18)+
+    box(270,317,i?"Plan · Northbound":"Ready for departure",i?blue:gold,20));
+}
+
 function taxi(id,i,rwy){
   const clear=id==="long-final",back=id==="taxi-back-ctaf",away=id==="birds-hold";
   const reverse=id==="backtaxi-full",intersection=id==="intersection-ctaf";

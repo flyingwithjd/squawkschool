@@ -44,7 +44,7 @@ function add(speaker,voice,phrases) {
 // Mirror complete pattern groups at Butler County for the same cadence.
 const leftTraffic=["inbound left downwind","left downwind","left base","left crosswind","turning left base","turning left crosswind","turning left downwind"];
 positions.push(...leftTraffic,"on alfa two","on alfa three");
-add("pilot","af_heart",[...common,...positions,...tails,...ATIS_LETTERS.map(a=>"with information "+a.word)]);
+add("pilot","af_heart",[...common,...positions,...tails,...ATIS_LETTERS.flatMap(a=>["with information "+a.word,"information "+a.word])]);
 add("control","am_fenrir",[...common,...tails]);
 for(const [role,voice,ids] of [
   ["bonanza","am_michael",["Bonanza four four bravo","Bonanza eight eight bravo","three mile straight in","on alfa thanks for the spacing","thanks for the spacing",
@@ -185,6 +185,7 @@ add("pilot","af_heart",[
   "due to clouds","descending to"
 ]);
 add("pilot","af_heart",[
+  "at Bravo one six","northbound",
   "from Alfa Three","for full length","at midfield","unable to exit","teardrop to the forty-five"
 ]);
 // Keep a preposition with its number, especially for a custom tail where
@@ -195,6 +196,42 @@ add("pilot","af_heart",[
   "climbing to four thousand five hundred","descending to three thousand five hundred",
   "at or below two thousand five hundred",
   "clear of runway two four on alfa two","back taxiing runway two four to alfa two"
+]);
+// Short reusable phrases for a change of plan on CTAF.
+add("pilot","af_heart",[
+  "taxiing from the ramp to the run up area for runway two four via alfa",
+  "taxiing from the run up area back to the ramp via alfa",
+  "will exit at alfa two","still on runway three zero","exiting at alfa two",
+  "overflying the field heading northeast","heading northeast","continuing northeast","crossing midfield","holding short runway three zero for departing traffic",
+  "leaving the area northeastbound"
+]);
+// The aircraft, station and ATIS are composed independently so a custom
+// registration never forces a change of speaker.
+add("pilot","af_heart",[
+  "fbo ramp","request taxi for closed traffic","ten miles southeast","inbound full stop",
+  "six miles northwest of twin star","request flight following to butler county",
+  "five mile final runway two eight right","at the run up area","request taxi back to the fbo",
+  "request change of destination to butler county","negative","will advise when ready","northwestbound",
+  "number one","request base turn now","request descent to two thousand five hundred",
+  "request to come back for a full stop","request the run up area","run up area","ready to taxi",
+  "run up area via bravo","say runway length available at bravo one six",
+  "holding on bravo short of foxtrot","verify the turn","straight in runway three two",
+  "will report two mile final","say again squawk code","slow please","unable intersection","request full length"
+]);
+add("pilot","af_heart",[
+  "left downwind abeam the numbers runway two four","making short approach","request touch and go instead","turning base"
+]);
+add("pilot","af_heart",[
+  "extending upwind runway two four for spacing","inbound runway three zero","traffic on the forty-five","say position","traffic still on runway three zero"
+]);
+add("pilot","af_heart",[
+  "request frequency change","will report back","request off frequency for atis","request frequency change for atis",
+  "unable to contact departure","verify frequency"
+]);
+add("pilot","af_heart",[
+  "liberty traffic","liberty","taxiing to runway three two via bravo mike","six miles northwest","departing to the northwest",
+  "ten miles north","inbound for right downwind runway three two","on the forty-five for right downwind runway three two",
+  "holding short of runway three two at mike for landing traffic","right crosswind runway three two"
 ]);
 add("pilot","af_heart",teaching.keys());
 for (const voice of ["am_eric","af_bella","am_onyx"]) add(voice,voice,Object.keys(parts.pilot));

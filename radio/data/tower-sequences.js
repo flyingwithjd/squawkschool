@@ -1,7 +1,7 @@
 // Tower can change sequencing, the clearance or the reporting point.
 // Distinguish future reports, current position and permission to land.
-import {practice,item,moving,runway,land,takeoff} from "./practice-kit.js?v=b896ed2d67";
-import {cherokee,skyhawk,bonanza,cirrus} from "./traffic.js?v=b896ed2d67";
+import {practice,item,moving,runway,land,takeoff} from "./practice-kit.js?v=5345620dc9";
+import {cherokee,skyhawk,bonanza,cirrus} from "./traffic.js?v=5345620dc9";
 
 const municipal="KSQM",regional="KSQR",international="KSQI";
 const sequence="JO 7110.65 3-8-1 · 3-10-1 · AIM 4-3-2";
@@ -26,6 +26,40 @@ function landingClearance(reply,path=landing){
 }
 
 export const towerSequences=[
+  // In this rotated practice layout, the source runway and northeast
+  // destination become Runway 21 and north. Stay on Tower after liftoff.
+  tower({id:"bravo-sixteen",title:"Departure from Bravo 16",topic:"Departures",start:"hs_b16",
+    established:false,runways:{tower:21,intersection:"B16"},ref:"AIM 4-3-10 · 4-1-20 · JO 7110.65 3-9-10",
+    find:"tower holding short ready to go ready for departure intersection Bravo sixteen Bravo one six B16 runway 21 cleared for takeoff state direction of departure northeastbound squawk vfr when able after liftoff 1200",
+    why:"An intersection departure starts partway down the runway. You’ve checked that the remaining length is sufficient. Listen past “cleared for takeoff” for the question. Your direction of flight is your plan, not an assigned heading."},
+    ({call,reply})=>{
+      call("Ground brought you to Bravo 16 for an intersection departure. You’ve checked the available runway and are ready. Call Tower.",
+        "holding short Runway 28R at Bravo one six, ready for departure",
+        {...ready,readyAt:"Bravo",departurePoint:"B16",outbound:{ifGiven:"northeast",readback:true}},{
+          goal:"At Bravo 16. Depart to the northeast. A local transponder code is set.",
+          answer:"Squawk Tower, Runway 28R at Bravo one six, cleared for takeoff, state direction of departure",
+          also:"holding short of Runway 28R at Bravo sixteen, ready to go",
+          coach:"Include the intersection. Tower needs to know which part of the runway you’ll use."
+        });
+      const liftoff=reply("Read back the clearance and answer Tower’s question. Your destination is northeast of the airport.",
+        "Runway 28R at Bravo one six, cleared for takeoff, northeastbound",
+        {...runway,departurePoint:"B16",keywords:[takeoff],travel:"northeast",
+          forbid:[...noTakeoff,"turn approved","runway heading","closed traffic","touch and go","frequency change approved"]},{
+          goal:"Depart to the northeast.",
+          path:["b16_lu",...lift],
+          also:"cleared for takeoff Runway 28R, we’ll be northeastbound",
+          coach:"Give the runway, clearance and direction together. If you hear an intersection, include it in your readback.",
+          answer:"when able, squawk VFR"
+        });
+      liftoff.atcReply.preferPrefix=true;
+      reply("You’re climbing out on a local code. Acknowledge Tower’s transponder instruction.",
+        "squawk VFR",{keywords:[item("VFR code","squawk vfr|squawk v f r|squawk 1200","Confirm VFR or one two zero zero.")],
+          forbid:["ident","standby","frequency change","changing frequency","switching","contact departure","radar service terminated"]},{
+          goal:"Climbing out. Stay on Tower.",
+          also:"squawk one two zero zero",
+          coach:"Fly the aircraft first. When able, set 1200 with altitude reporting on. Tower hasn’t told you to change frequency."
+        });
+    }),
   tower({id:"base-entry",title:"Enter directly on right base",topic:"Arrivals",start:"base_gate",
     find:"tower arrival assigned right base enter report base position call straight in runway landing clearance",
     why:"Tower can assign a base entry. Read back the assignment now and make the position report once you’re actually established on base. Wait for a separate landing clearance."},

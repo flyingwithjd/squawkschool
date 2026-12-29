@@ -108,6 +108,10 @@ const guide={
     ["Request a later exit","You’re rolling too fast to make Charlie safely. Foxtrot is the next suitable exit."],
     ["Exit at Foxtrot","Tower has approved the later exit and given you Ground’s frequency."]],
   combined:[["Clear at Foxtrot","You’ve exited on Foxtrot. Bravo is the taxiway to parking, and Tower is handling ground traffic too."]],
+  "bravo-sixteen":[
+    ["Ready at B16","You’re holding short of Runway 21 at Bravo 16. You’ve checked the remaining runway length. Tell Tower where you are and that you’re ready."],
+    ["Takeoff","Tower cleared you for takeoff and asked where you’re going. Include your northbound plan in the same readback."],
+    ["Climb-out","Tower wants you off the local transponder code. Acknowledge the call and set 1200 when able. Keep altitude reporting on and stay on Tower."]],
   "lineup-check":[
     ["Line up","Tower has authorized you to enter the runway, line up and wait. Stop in position."],
     ["Check with Tower","You’ve been waiting longer than expected. Stay in position while you check with Tower."],takeoff],
@@ -179,6 +183,7 @@ export function guideSteps(item,scene){
   const rows=guide[item.id];
   const request=scene.calls.findIndex(c=>c.step.progressiveRequest);
   return scene.calls.map((call,index)=>{
+    if(call.step.study&&!call.step.progressiveRequest)return call.step.study;
     const [name,when]=request>=0&&index>=request?progressive(call):rows[index];
     return {name,when};
   });

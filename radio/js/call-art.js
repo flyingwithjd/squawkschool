@@ -1,7 +1,7 @@
 // Each study diagram is a schematic with the runway oriented for
 // legibility. Geographic bearing is only used on charts with a north arrow.
 // All symbols share a 540 x 360 canvas. Angles are degrees clockwise from up.
-import {esc} from "../../js/core/util.js?v=b896ed2d67";
+import {esc} from "../../js/core/util.js?v=5345620dc9";
 export const gold="#ffc165",blue="#8adcff",warn="#ffa38a",paper="#f4f5ee",quiet="#a5bdd2",mint="#8de1c1";
 export const draw=(d,stroke,width=2,dash="",more="")=>'<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" '+(dash?'stroke-dasharray="'+dash+'" ':"")+more+'/>';
 export const fill=(d,tone,more="")=>'<path d="'+d+'" fill="'+tone+'" '+more+'/>';
@@ -46,7 +46,7 @@ const defs='<defs>'+
   '</defs>';
 export function art(name,desc,body,back=terrain){
   return '<svg class="sc-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" role="img" aria-label="'+esc(name+". "+desc)+'" focusable="false">'+
-    '<title>'+esc(name)+'</title><desc>'+esc(desc)+'</desc>'+defs+back+body+'</svg>';
+    '<desc>'+esc(desc)+'</desc>'+defs+back+body+'</svg>';
 }
 export const reciprocal=r=>String(((parseInt(r,10)+17)%36)+1).padStart(2,"0")+({L:"R",R:"L",C:"C"}[r.slice(-1)]||"");
 export function runway(number,y=194,right=false,x=86,width=368){
@@ -55,8 +55,8 @@ export function runway(number,y=194,right=false,x=86,width=368){
   function threshold(n){
     const left=n.slice(0,2),side=n.slice(2);
     return many(6,i=>draw("M7 "+(-12+i*4.8)+"h14","#d2deed",2.8))+
-      group("translate(34 0) rotate(90)",label(0,6,left,"#f6f8fb",20,"middle",0)+
-        (side?label(0,-11,side,paper,14,"middle",0):""))+
+      group("translate(34 0) rotate(90)",label(0,side?11:6,left,"#f6f8fb",side?17:20,"middle",0)+
+        (side?label(0,-7,side,paper,13,"middle",0):""))+
       draw("M65 -10h18M65 10h18","#c8d6e6",4);
   }
   return group(pos(x,y),'<rect x="-4" y="-21" width="'+(width+8)+'" height="42" rx="2" fill="#182533"/>'+

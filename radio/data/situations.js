@@ -1,11 +1,11 @@
-import {controllerCalls} from "./controller-calls.js?v=b896ed2d67";
-import {buildEncounter,towerTraffic} from "./encounters.js?v=b896ed2d67";
-import {towerChallenges} from "./tower-challenges.js?v=b896ed2d67";
-import {fieldChallenges} from "./field-challenges.js?v=b896ed2d67";
+import {controllerCalls} from "./controller-calls.js?v=5345620dc9";
+import {buildEncounter,towerTraffic} from "./encounters.js?v=5345620dc9";
+import {towerChallenges} from "./tower-challenges.js?v=5345620dc9";
+import {fieldChallenges} from "./field-challenges.js?v=5345620dc9";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=b896ed2d67";
-import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,spacingArrival,trafficAt} from "./traffic.js?v=b896ed2d67";
+import {AIRPORTS} from "./airports.js?v=5345620dc9";
+import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,spacingArrival,trafficAt} from "./traffic.js?v=5345620dc9";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const kw=(...items)=>items.map(item=>{
   const any=item.split("|");
@@ -484,7 +484,8 @@ const families={
 };
 const family=new Map(Object.entries(families).flatMap(([name,list])=>list.split(" ").map(k=>["radio-"+k,name])));
 for(const m of challenges)family.set(m.id,m.family);
-const goAround=new Set(["radio-unstable","radio-occupied","radio-around","radio-go-pattern",
+const goAround=new Set(["radio-bounce-go","radio-continue-after-clearance","radio-late-runway-traffic",
+  "radio-unstable","radio-occupied","radio-around","radio-go-pattern",
   "radio-missed-exit","radio-pattern-change","radio-parallel-check","radio-occupied-on-final","radio-birds-final","radio-pilot-around"]);
 const slowArrival=new Set(["radio-inbound","radio-overfly","radio-spacing","radio-late-merge","radio-late-straight","radio-wait"]);
 const trafficReport=m=>m?.id==="radio-sighted" || m?.id==="radio-searching";
@@ -498,7 +499,7 @@ function exercise(m){
   if(m.id==="radio-expedite-unable")return "radio-need-a-minute";
   return m.id;
 }
-const isField=m=>AIRPORTS[m.airportId].type==="nontowered";
+const isField=m=>!!m.runways?.towerClosed||AIRPORTS[m.airportId].type==="nontowered";
 const category=m=>family.get(m.id) || m.topic;
 
 function chooseFlight(pool,recent) {

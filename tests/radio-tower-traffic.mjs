@@ -14,8 +14,8 @@ const tower=m=>["KSQM","KSQR","KSQI"].includes(m.airportId);
 let tracks=0;
 function validate(meta,build=meta.build){
   const {id,airportId}=meta;
-  const ap=createAirport(airportId),nodes=ap.nodes;
-  const run=runwayPlan(airportId).scenario(build(cs,randomWeather(airportId,ap),"real",{}));
+  const ap=createAirport(airportId,meta.runways),nodes=ap.nodes;
+  const run=runwayPlan(airportId,meta.runways).scenario(build(cs,randomWeather(airportId,ap),"real",{}));
   const trace=new Map();
   let actors,position=run.startNode,lastCall,lastInstruction,previousChannel;
   function stage(list){
@@ -51,7 +51,10 @@ function validate(meta,build=meta.build){
         assert.ok(lastInstruction?.text.includes("proceed direct "+ap.name),key+" lacks destination");
         assert.equal(position,"outside_hold",key+" clearance before flying the hold");
       }
-      if(previousChannel==="approach" && step.freqKey==="tower"){
+      if(previousChannel==="approach" && step.freqKey==="tower" && position==="straight_5mi"){
+        assert.ok(spec.facility && spec.reportFinal===5 && spec.atis && spec.runway==="28R",key+" missing straight-in check-in");
+        assert.match(step.hint,/five mile final/i);
+      }else if(previousChannel==="approach" && step.freqKey==="tower"){
         assert.equal(position,"inbound_5mi",key+" premature handoff");
         assert.ok(!spec.altitude && !spec.atis,key+" repeats Approach information");
         assert.doesNotMatch(step.hint,/miles|information|[0-9],[0-9]{3}/i,key);
@@ -63,7 +66,7 @@ function validate(meta,build=meta.build){
     // The aircraft must already be there when ATC points it out.
     const advisory=(step.atcReply || step.broadcast)?.text || "";
     const at=pattern=>assert.ok([...actors.values()].some(node=>pattern.test(node)),key+" "+advisory);
-    if(/two mile final/i.test(advisory))at(/^final_2mi$/);
+    if(/two mile final/i.test(advisory.replace(/\breport two mile final\b/ig,"")))at(/^final_2mi$/);
     else if(/on final|landing traffic|traffic landing/i.test(advisory))at(/^final_/);
     if(/traffic departing|jet departing/i.test(advisory))at(/^rwy_.*_lu$/);
     // A request for the student to report later is different from
@@ -72,7 +75,12 @@ function validate(meta,build=meta.build){
     if(/fuel truck/i.test(advisory))assert.equal(actors.get("fuel-truck"),"clear_f",key);
     const own=choice?.path || step.replyPath || [];
     for(const node of own)assert.ok(nodes[node],key+" missing "+node);
-    if(position==="extend_28r" && own.length)assert.deepEqual(own.slice(0,3),["wide_base","final_2mi","final_28r"],key);
+    if(position==="extend_28r" && own.length){
+      // Tower may clear the turn first and issue a landing clearance on base.
+      const rest=run.steps[run.steps.indexOf(step)+1]?.replyPath||[];
+      if(own.length===1)assert.match(step.atcReply?.text||"",/cleared to land/i,key);
+      assert.deepEqual([...own,...rest].slice(0,3),["wide_base","final_2mi","final_28r"],key);
+    }
     const moves=choice?.trafficMoves || step.trafficMoves || [];
     for(const move of moves){
       const from=actors.get(move.id);

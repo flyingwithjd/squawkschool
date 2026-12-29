@@ -80,7 +80,8 @@ const variations={
   "international-cargo":["yield-foxtrot","blocked"],
   "international-verify":["blocked","yield-foxtrot"],
   "international-taxi":["expedite-unable","yield-foxtrot"],
-  "field-to-regional":["flight-following","cancel-following"]
+  "field-to-regional":["flight-following","cancel-following"],
+  "regional-to-twin":["radar-to-ctaf","busy-overhead"]
 };
 export function flightVariation(meta,attempts,store,situations){
   const options=variations[meta.id];

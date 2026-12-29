@@ -1,4 +1,4 @@
-# Radio School · What changes the pilot’s next move?
+# Radio Trainer · What changes the pilot’s next move?
 
 ## Instructor notes
 
@@ -76,11 +76,13 @@ These are report-based adaptations. No audio from the incidents was used. The ai
 
 ## Short scenarios for dual practice
 
-Use **Find a call** in [Radio Trainer](../radio/). There are 155 short situations alongside 26 full flights. A student can search an expression they heard, fly one situation or use **Practice 3**. Under **Compare three situations**, ask them to explain what changed before each call. **Reference** plays sample calls using the selected aircraft and tail number. **Listening** tests the decision. Use **Single calls** when only one part needs another try.
+[Practice a call](../radio/?training=practice) has 244 situations across the simulated airports. The filter groups 96 as non-towered and 148 as towered, including radar services. Four exercises use Liberty Municipal when Tower is closed. Choose **Non-towered basics** or **Towered basics** for a short first session. **All skills** includes 44 sets of three related exercises. Use **Practice 3** and ask what changed before each transmission. There are also 27 full flights.
 
 ### Radio call study guide
 
-Open [Study guide](../radio/?training=study) for 46 examples across eight topics. The 127 standard pilot calls each have a diagram, a description of when to transmit and the complete words in spoken form. Select a call to see exactly where the aircraft is when the pilot speaks. **Listen** plays one transmission. **Play exchange** includes the other speakers. The guide requires no microphone, answer entry or grading. **Practice this flight** starts the separate simulator.
+Start at [Butler County](../radio/?training=study&case=county-solo) and repeat the circuit at [Liberty](../radio/?training=study&case=liberty-solo). All 244 situations are organized in 29 topics. The 647 standard pilot calls each have a visual, the position of the aircraft when it transmits, and the model reply. **Listen** plays one call. **Play exchange** includes the other speakers. **Play all** follows the entire scenario. Study requires no microphone, answer entry or grading. **Practice this flight** takes the same situation into the simulator.
+
+After a practice situation, expand a call in the debrief and choose **Study this call**. The diagram and sample use the actual exercise, including the traffic, runway, ATIS and progressive taxi path. **Practice this call** lets the student try only that exchange.
 
 Compare [a direct entry](../radio/?training=study&case=direct-midfield) with [the overhead teardrop](../radio/?training=study&case=teardrop-45). In the latter, compare the crossing altitude with the altitude [on the 45°](../radio/?training=study&case=teardrop-45&call=2). The drawings show the example's reporting points. Distances, altitudes and frequencies belong to the simulated airports.
 
@@ -88,7 +90,9 @@ On [the west ramp](../radio/?training=study&case=west-ramp&call=2), read the com
 
 ### Practice the same decision in different situations
 
-The 40 new scenarios give the student 112 pilot transmissions on the standard paths. Five Ground exercises also have progressive routes. Frequencies, traffic, runway assignments and altitudes here belong to the simulated airports. Sample words are one way to communicate the decision. The instructor can ask for a different phrasing and listen for the same meaning.
+Seventeen situations support progressive taxi. Compare a complete readback with requesting directions at the points listed in **Taxi example**. Seven also let you ask on the initial call. Try requesting help [before crossing 13R](../radio/?training=study&case=west-ramp&taxi=after-west-ramp-4&call=5) after following the first part of the route. The 34 additional paths include 235 pilot turns, counting steps shared between paths. Sample words are one way to communicate the decision. Ask for a different phrasing and listen for the same meaning.
+
+[Listening drills](../radio/?training=listening) includes **What would you say?** The student hears one transmission, chooses a response and can then hear the pilot’s reply or open the diagram. Give the student a moment to answer aloud before selecting. Each set draws five decisions from 24 ATC and 24 CTAF examples and alternates environments. Missed calls are available for review.
 
 | Try these together | What to ask the student | Reference |
 |---|---|---|
@@ -100,6 +104,15 @@ The 40 new scenarios give the student 112 pilot transmissions on the standard pa
 | [Hold outside Charlie](../radio/?flight=radio-charlie-limit), [Bravo transition](../radio/?flight=radio-bravo-transition) and [request lower](../radio/?flight=radio-bravo-lower) | What permission and altitude have you actually received? Compare an explicit airspace clearance with identification and an instruction to stay outside. | [AIM 3-2](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html), [JO 7110.65, 7-8](https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap7_section_8.html) and [7-9](https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap7_section_9.html) |
 | [Traffic vector](../radio/?flight=radio-traffic-vector) and [declining a turn toward clouds](../radio/?flight=radio-weather-turn) | Can you see the traffic? Can you safely fly the assigned heading in VFR conditions? State what you need or cannot accept, then listen for the new heading or release. | [AIM 4-1-15 and 4-1-17](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_1.html) |
 | [Wildlife on final](../radio/?flight=radio-birds-final), [birds before departure](../radio/?flight=radio-birds-hold) and [reporting to Tower](../radio/?flight=radio-wildlife-tower) | Who needs to know where the birds are? Compare the decision to go around, the decision to wait and a request for help from Tower. | [AIM 7-5-4](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_5.html) |
+
+### From a clearance to a self-announcement
+
+* Fly [Twin Star to Regional](../radio/?flight=field-to-regional) for the transition from CTAF through radar services to a Class C arrival. On the [return trip](../radio/?flight=regional-to-twin), copy Regional ATIS, depart Runway 10R and stay with Departure until released. The exercise compresses the time between the radar release and Twin Star weather. Listen to local traffic and give the ten-mile report. Cross midfield above the pattern, descend clear of it, rejoin on the 45° and finish with the runway exit. Both legs share one debrief. See [AIM 3-2-4](https://www.faa.gov/air_traffic/publications/atpubs/AIM_html/chap3_section_2.html) and [AIM 4-1-9](https://www.faa.gov/air_traffic/publications/atpubs/AIM_html/chap4_section_1.html).
+* At [Bravo 16](../radio/?training=study&case=bravo-sixteen), the pilot reports ready at the intersection. Tower clears the aircraft on Runway 21 and asks which way it will depart. The reply includes the northbound plan. Later, “squawk VFR” is a transponder instruction. The U.S. example returns to code 1200 with altitude reporting on and stays on Tower. The trainer uses the student’s aircraft and the controller introduces the abbreviated ID. See [AIM 4-2-4](https://www.faa.gov/air_traffic/publications/atpubs/AIM_html/chap4_section_2.html) and [AIM 4-1-20](https://www.faa.gov/air_traffic/publications/atpubs/AIM_html/chap4_section_1.html).
+* Compare [an arrival while Liberty Tower is open](../radio/?training=study&case=liberty-home) and [one after it closes](../radio/?training=study&case=closed-tower-inbound). In the simulated airport publication the frequency is 118.1 in both cases. Only the closed scenario uses it as CTAF. Silence alone never establishes that Tower has closed. Check published hours, airspace, frequencies and current information for the actual airport.
+* Compare [a clipped instruction](../radio/?training=study&case=blocked) with [a blocked pilot call](../radio/?training=study&case=tower-blocked). In the first, stay stopped and ask Tower to repeat. In the second, listen for a gap and repeat your own call. Use **Listening drills → Hear overlap** for the receiver sound. [FAA Safety Briefing, November/December 2024](https://www.faa.gov/sites/faa.gov/files/NovDec2024.pdf#page=15) discusses why simultaneous transmissions can be hard for the transmitting pilots to notice.
+
+In **Practice**, use **Settings → Blocked calls → Next call only** to demonstrate a double transmission. The trainer plays the sound a receiver may hear. It does not capture or score that attempt. The student releases Talk, listens and retries. **Occasional** and **Busy frequency** space the interruptions out. Set **Off** to remove them. Random interference is disabled for Learn, Checkride, typed answers, clear audio, and the scripted reception exercises.
 
 ### Instructor retest
 

@@ -1,13 +1,18 @@
+import {afterHours} from "./after-hours.js?v=5345620dc9";
+import {foundations} from "./foundations.js?v=5345620dc9";
+import {serviceExchanges} from "./service-exchanges.js?v=5345620dc9";
+import {groundExchanges,towerExchanges,towerFlights,towerJourneys} from "./tower-exchanges.js?v=5345620dc9";
+import {fieldExchanges,fieldFlights,fieldJourneys} from "./field-exchanges.js?v=5345620dc9";
 // The study guide is an index into the live Radio Trainer exercises.
 // The diagram, recorded example and simulator all use the same script.
-import {practiceCases,withFlightSeed,resumedTraffic} from "./school.js?v=b896ed2d67";
-import {createAirport,randomWeather} from "./airports.js?v=b896ed2d67";
-import {runwayPlan} from "./runways.js?v=b896ed2d67";
-import {controllerDelivery} from "./controller-calls.js?v=b896ed2d67";
-import {progressiveTaxi} from "./progressive-taxi.js?v=b896ed2d67";
-import {buildCallsign} from "../js/callsign.js?v=b896ed2d67";
-import {beforeCall} from "../js/call-navigation.js?v=b896ed2d67";
-import {spokenPilotCall,spokenExample} from "../js/phraseology.js?v=b896ed2d67";
+import {practiceCases,withFlightSeed,resumedTraffic} from "./school.js?v=5345620dc9";
+import {createAirport,randomWeather} from "./airports.js?v=5345620dc9";
+import {runwayPlan} from "./runways.js?v=5345620dc9";
+import {controllerDelivery} from "./controller-calls.js?v=5345620dc9";
+import {progressiveTaxi} from "./progressive-taxi.js?v=5345620dc9";
+import {buildCallsign} from "../js/callsign.js?v=5345620dc9";
+import {beforeCall} from "../js/call-navigation.js?v=5345620dc9";
+import {spokenPilotCall,spokenExample} from "../js/phraseology.js?v=5345620dc9";
 
 const lessons=[
   ["Joining the pattern","Non-towered",[
@@ -52,6 +57,7 @@ const lessons=[
     ["combined","Taxi to parking with Tower"]
   ]],
   ["Working with Tower","Tower",[
+    ["bravo-sixteen","Departure from Bravo 16"],
     ["lineup-check","Silence after line up and wait"],
     ["delayed-ready","Wait for a runway inspection"],
     ["wildlife-tower","Report birds to Tower"],
@@ -71,7 +77,21 @@ const lessons=[
     ["blocked","Tower breaks up"],
     ["taxi-again","A missing taxiway"],
     ["say-again-code","Missing squawk digits"]
-  ]]
+  ]],
+  ["More local flights","Non-towered",fieldExchanges.map(m=>[m.id.slice(6),m.title])],
+  ["Changes on the ground","Towered",groundExchanges.map(m=>[m.id.slice(6),m.title])],
+  ["Through the circuit","Towered",towerExchanges.map(m=>[m.id.slice(6),m.title])],
+  ["Changing frequencies","Radar & local",serviceExchanges.map(m=>[m.id.slice(6),m.title])],
+  ...foundations,
+  ["Listening on CTAF","Non-towered",fieldFlights.filter(m=>m.id!=="radio-county-solo").map(m=>[m.id.slice(6),m.title])],
+  ["Changes from ATC","Towered",towerFlights.filter(m=>m.id!=="radio-liberty-solo").map(m=>[m.id.slice(6),m.title])],
+  ["Your first circuit","Start here",[
+    ["county-solo","Non-towered circuit"],
+    ["liberty-solo","Towered circuit"]
+  ]],
+  ["Returning to the field","Non-towered",fieldJourneys.map(m=>[m.id.slice(6),m.title])],
+  ["From taxi to arrival","Towered",towerJourneys.map(m=>[m.id.slice(6),m.title])],
+  ["When Tower is closed","Non-towered",afterHours.map(m=>[m.id.slice(6),m.title])]
 ];
 const explanation={
   blocked:"A runway number alone gives you no instruction to move. Stay stopped and ask Tower to say again with your callsign.",
@@ -80,9 +100,17 @@ const explanation={
 };
 const catalog=new Map(practiceCases.map(m=>[m.id.slice(6),m]));
 export const scenarioTopics=lessons.map(([title,station,rows],group)=>({
-  title,station,group,items:rows.map(([id,label])=>({id,label,group,meta:catalog.get(id)}))
+  title,station,group,items:rows.map(([id,label,captions,why])=>({id,label,group,meta:catalog.get(id),captions:captions?.split("|"),why}))
 }));
 export const scenarios=scenarioTopics.flatMap(topic=>topic.items);
+// Keep the diagram groups stable while putting a whole flight before
+// the individual skills. Both pickers and Next follow this progression.
+export const guideTopics=[
+  25,12,16,7,                    // First flights, basic calls and repetition
+  13,0,26,14,1,2,15,8,23,28,           // Non-towered
+  3,17,9,5,18,19,4,10,20,24,27,    // Towered
+  21,6,22,11                     // Airspace and radar
+].map(group=>scenarioTopics[group]);
 export const findScenario=id=>scenarios.find(row=>row.id===id || row.meta.id===id);
 
 export function buildScenario(item,store,method="full",seed=1217){
@@ -90,6 +118,8 @@ export function buildScenario(item,store,method="full",seed=1217){
   const plan=runwayPlan(airport.id,meta.runways);
   const callsign=buildCallsign(store.tail,store.type,airport.id);
   const weather=withFlightSeed(seed,()=>randomWeather(airport.id,airport));
+  if(meta.departureRunway)weather.departureRunway=meta.departureRunway;
+  if(meta.lahso)airport.lahso=weather.lahso=true;
   const base=()=>withFlightSeed(seed,()=>meta.build(callsign,weather,store.realism||"guided",{}));
   function exchange(request){
     const raw=base();
@@ -97,20 +127,44 @@ export function buildScenario(item,store,method="full",seed=1217){
     return controllerDelivery(plan.scenario(raw),callsign,{seed,guided:store.realism!=="real"});
   }
   const normal=exchange();
-  const first=normal.steps.find(s=>s.evalSpec?.progressiveInitial);
-  const eligible=normal.steps.filter(s=>s.evalSpec?.canProgressive);
-  const after=eligible.find(s=>method==="after-"+s.id)||eligible[0];
-  const request=method==="early"?first:method.startsWith("after")?after:null;
-  const run=request?exchange(request):normal;
-  run.why ||= explanation[item.id];
+  const standard=normal.steps.filter(s=>s.evalSpec);
+  const taxiOptions=[];
+  // A pilot can first need help partway through a long clearance. List
+  // every available stopping point, using the original (unsplit) sequence.
+  let late=false;
+  for(const [index,step] of standard.entries()){
+    const {progressiveInitial,canProgressive,crossRunway}=step.evalSpec;
+    if(progressiveInitial)taxiOptions.push({value:"early",label:"Progressive · Request taxi",id:step.id,index});
+    if(!canProgressive)continue;
+    const limit=crossRunway||standard[index-1]?.evalSpec.holdTaxiway;
+    const location=limit?"Before "+limit:late?"Call "+(index+1):"After instructions";
+    taxiOptions.push({value:late?"after-"+step.id:"after",label:"Progressive · "+location,id:step.id,index});
+    late=true;
+  }
+  const requested=taxiOptions.find(o=>o.value===method||o.value!=="early"&&method==="after-"+o.id);
+  const run=requested?exchange(requested):normal;
+  return {...scenarioFromRun(item,{airport,run,callsign,weather,seed}),after:late,early:taxiOptions.some(o=>o.value==="early"),
+    taxiOptions,method:requested?.value||"full",requestIndex:requested?.index??0};
+}
+
+// A debrief uses the original exchange, including the traffic, ATIS,
+// callsign, controller wording and any progressive taxi request.
+export function scenarioFromRun(item,{airport,run,callsign,weather,seed}){
+  run={...run,why:run.why||item.why||explanation[item.id]};
   const calls=[],pending=[];
+  let captionIndex=0;
   for(const [node,alt] of Object.entries(run.altitudeOverride||{})){
     if(airport.nodes[node])airport.nodes[node].altFt=alt;
   }
-  for(const [n,step] of run.steps.entries()){
-    if(step.broadcast?.text)pending.push(step.broadcast);
+  for(const [n,source] of run.steps.entries()){
+    const step={...source};
+    if(step.broadcast?.text)pending.push(step.pauseMs?{...step.broadcast,pauseMs:step.pauseMs}:step.broadcast);
     if(step.evalSpec){
       const {nodeId,abbrevAllowed}=beforeCall(run,n);
+      const name=step.progressiveLeg?null:item.captions?.[captionIndex++];
+      if(name&&!step.progressiveRequest&&!step.progressiveLeg){
+        step.study={name,focus:name,when:step.prompt};
+      }
       const example=step.progressiveRequest?step.progressiveExample:step.hint;
       const node=airport.nodes[nodeId];
       const traffic=step.stageTraffic || resumedTraffic(run,n);
@@ -120,10 +174,10 @@ export function buildScenario(item,store,method="full",seed=1217){
     }
     for(const msg of [step.atcReply||step.atcConfirm,step.arrivalAtc])if(msg?.text)pending.push(msg);
   }
-  return {airport,weather,seed,run,calls,callsign,after:!!after,early:!!first,closing:pending};
+  return {airport,weather,seed,run,calls,callsign,closing:pending};
 }
 export function radioLine(msg){
-  return {text:msg.tts||spokenExample(msg.text),role:msg.voiceRole||msg.role,breakup:msg.breakup,
+  return {text:msg.tts||spokenExample(msg.text),role:msg.voiceRole||msg.role,breakup:msg.breakup,pace:msg.pace,pauseMs:msg.pauseMs,
     label:msg.role.startsWith("traffic")?"Traffic":msg.role,
     transcript:msg.text};
 }

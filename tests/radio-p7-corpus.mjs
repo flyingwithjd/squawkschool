@@ -1,3 +1,4 @@
+import {arrivals} from "../radio/data/cross-country.js";
 // node tests/radio-p7-corpus.mjs --json > corpus.json
 // Only "spoken" goes to a speech synthesizer. The evaluation spec and context
 // are available to a separate grader by importing collectP7Corpus().
@@ -6,7 +7,6 @@ import {readFileSync} from "node:fs";
 import {gunzipSync} from "node:zlib";
 import {pathToFileURL} from "node:url";
 import {course,practiceCases,randomPractice} from "../radio/data/school.js";
-import {secondLeg} from "../radio/data/missions.js";
 import {createAirport,randomWeather} from "../radio/data/airports.js";
 import {runwayPlan} from "../radio/data/runways.js";
 import {progressiveTaxi} from "../radio/data/progressive-taxi.js";
@@ -66,7 +66,7 @@ export function collectP7Corpus() {
   let seed=0x575851;
   try {
     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
-    const missions=[...course,secondLeg];
+    const missions=[...course,...arrivals];
     for(const m of missions)turns.push(...flight(m,"course"));
     for(const m of practiceCases)turns.push(...flight(m,"practice"));
     for(const level of ["easy","medium","hard"]){
@@ -114,7 +114,7 @@ export function collectP7Corpus() {
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const turns=collectP7Corpus();
   assert.equal(new Set(turns.map(t=>t.id)).size,turns.length);
-  for(const m of [...course,secondLeg,...practiceCases]){
+  for(const m of [...course,...arrivals,...practiceCases]){
     assert.ok(turns.some(t=>t.airport===m.airportId && t.scenario===m.id),m.id);
   }
   // The legacy radio.json has a different word list. Read the patch exactly

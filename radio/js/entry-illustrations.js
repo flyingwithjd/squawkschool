@@ -1,4 +1,4 @@
-import {gold,blue,warn,quiet,paper,draw,flip,label,box,arrow,track,aircraft,field,runwayTag,windName,art,dot,ring} from "./call-art.js?v=b896ed2d67";
+import {gold,blue,warn,quiet,paper,draw,flip,label,box,arrow,track,aircraft,field,runwayTag,windName,art,dot,ring} from "./call-art.js?v=5345620dc9";
 
 // The airplane is always at the moment of the selected radio call. Do not
 // advance it on a timer while the student is reading or listening.
@@ -10,7 +10,7 @@ export function entryGraphic(item,scene,call){
   const plane=(x,y,h,scale=1)=>aircraft(X(x),y,right?-h:h,scale);
   const leg=call.nodeId;
   const direct=["direct-midfield","midfield-right"].includes(item.id);
-  const over=["teardrop-45","teardrop-right","busy-overhead"].includes(item.id);
+  const over=["teardrop-45","teardrop-right","busy-overhead","twin-overhead"].includes(item.id);
   const touchdown=/touch and go/i.test(call.spoken)?"Touch and go":"Full stop";
   const on45=leg==="entry_45";
   const joined=leg==="dw_30";
@@ -45,24 +45,28 @@ export function entryGraphic(item,scene,call){
       label(X(427),304,"1,000 ft AGL",gold,18));
   }
   if(over){
-    const crop=atMidfield?gold:"#67839a";
+    const high=atMidfield?gold:"#8aa5b9";
+    // The outbound leg crosses ABOVE the downwind. Leave a narrow gap
+    // in the lower line even when reviewing the dashed, earlier leg.
+    const crossing=draw("M270 216V178","#08131f",15)+
+      track("M270 361V87",high,!atMidfield,atMidfield?4.8:3)+
+      (atMidfield?"":draw("M270 209V188",high,3));
     return art(atMidfield?"Over midfield":"On the 45°",desc+"Cross above at 1,500 feet, fly well beyond the pattern, descend and level at 1,000 feet outside the pattern before turning back to the 45°.",
       airfield+runwayTag(rwy,right,337)+
       mirror(draw("M504 201H52",quiet,2,"7 9")+
-        track("M270 361V87",crop,!atMidfield,atMidfield?4.6:3)+
         track("M270 87V72A54 54 0 1 1 362 110",on45?"#66849a":blue,on45,on45?3:4.6)+
         track("M362 110L282 190Q271 201 251 201H61",on45?gold:blue)+
-        (on45?track("M251 201H61",blue):""))+
-      a(270,146,0,crop)+a(371,46,150,on45?quiet:blue)+a(115,201,270)+
-      label(X(150),180,hand,blue,18)+
+        (on45?track("M251 201H61",blue):"")+crossing)+
+      a(270,146,0,high)+a(371,46,150,on45?quiet:blue)+a(115,201,270)+
+      label(X(147),151,hand,blue,18)+label(X(147),177,"1,000 ft AGL",blue,17)+
       label(X(132),53,"Teardrop",on45?quiet:blue,20)+
-      label(X(132),80,"Level at 1,000 ft",on45?quiet:blue,17)+
+      label(X(132),80,"Level before turn",on45?quiet:blue,16)+
       mirror(draw("M204 48H236L270 62",on45?quiet:blue,1.7))+
       (atMidfield?
         a(322,150,225)+plane(270,286,0,.98)+label(X(428),151,"45° entry",blue,19)+
         label(X(414),335,"1,500 ft AGL",gold,20)+mirror(draw("M298 313l16 16h18",gold,2)):
         plane(328,144,225,.88)+label(X(449),145,"45° entry",gold,19)+
-        label(X(449),171,"1,000 ft",gold,18)+label(X(410),336,"Midfield",quiet,17)));
+        label(X(449),171,"1,000 ft",gold,18)+label(X(410),336,"1,500 ft AGL",high,17)));
   }
   const waiting=leg==="approaching_45";
   const traffic=item.id==="defer-entry";

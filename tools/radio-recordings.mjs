@@ -106,7 +106,11 @@ for(const [voice,retakes] of Object.entries(pilotRetakes)){
   }
   for(const {role,text} of lines)if(role==="pilot"){
     const words=spokenRadio(text,role);
-    record(voice,role,words);
+    // This voice can swallow the last phonetic word without a pause.
+    // Preserve the entire ID and the original lookup key.
+    const take=voice==="am_eric" && keyOf(words)==="right downwind runway three two report midfield skyhawk one seven two sierra papa"
+      ? "Right downwind runway three two, report midfield. Skyhawk one seven two Sierra Papa." : words;
+    record(voice,role,take);
     for(const part of words.split(own)){
       if(!keyOf(part))continue;
       const fallback=voiceParts(part,role,voice);

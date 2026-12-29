@@ -1,4 +1,4 @@
-import {gold,blue,warn,paper,quiet,mint,draw,fill,group,pos,flip,many,label,box,ring,arrow,track,dot,aircraft,art,field,runwayTag,birds} from "./call-art.js?v=b896ed2d67";
+import {gold,blue,warn,paper,quiet,mint,draw,fill,group,pos,flip,many,label,box,ring,arrow,track,dot,aircraft,art,field,runwayTag,birds} from "./call-art.js?v=5345620dc9";
 
 function clouds(){
   const d="M-56 3Q-55 -13 -40 -13Q-45 -34 -22 -33Q-5 -66 18 -34Q43 -36 44 -13Q60 -13 59 3Z";
@@ -60,7 +60,7 @@ function approach(item,call,i,rwy){
     draw("M"+x+" 276V308M322 280V308M"+x+" 293H322",quiet,2)+
     label((x+322)/2,329,mile+" NM",paper,19)+label(428,312,"RWY "+rwy,paper,20),hills);
 }
-function climb(call,rwy,reason,straight){
+export function climb(call,rwy,reason,straight){
   const b=reason==="Birds";
   const name=straight?(reason?"Climbing":"Straight out"):"Going around";
   const ht=elevation(call.node.altFt);
@@ -72,6 +72,7 @@ function climb(call,rwy,reason,straight){
     draw("M"+x+" "+(y+13)+"V242",gold,1.8,"3 6")+
     sidePlane(x,y,-12,1.03)+
     label(straight?121:154,55,name,gold,22)+label(straight?121:154,85,ht+" AGL",gold,18)+
+    (reason==="Runway occupied"?sidePlane(450,233,0,.51):"")+
     (b?birds(411,220)+label(418,183,"Birds",warn,20):"")+
     (reason&&reason!=="Birds"?box(381,168,reason,blue,17):"")+
     label(straight?149:413,309,"RWY "+rwy,paper,21),hills);

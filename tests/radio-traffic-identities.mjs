@@ -45,7 +45,11 @@ function checkCalls(run,cs){
     if(step.stageTraffic)actors=step.stageTraffic;
     for(const message of [step.broadcast,step.atcReply,step.arrivalAtc,...(step.choices||[]).map(c=>c.atcScold)]){
       if(!message?.role?.startsWith("traffic"))continue;
-      const actor=actors.find(a=>a.id===message.trafficId);
+      if(message.remote){
+        assert.ok(!message.trafficId && !actors.some(a=>a.label===message.speaker));
+        assert.ok(message.text.startsWith(message.remote.airport+" traffic,") && message.text.endsWith(", "+message.remote.airport+"."));
+      }
+      const actor=message.remote || actors.find(a=>a.id===message.trafficId);
       assert.ok(actor,message.text);
       const tail=actor.label.split(" ").at(-1);
       assert.notEqual(tail,cs.body,message.text);

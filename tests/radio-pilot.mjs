@@ -46,9 +46,9 @@ try{
  await p.waitForSelector(".rd-asr[data-phase=needed]");
  assert.ok(await p.isHidden("#rd-settings"));
  assert.equal(assets.length,0);
- assert.match(await p.innerText("#pilot-title"),/Hold to Talk/);
+ assert.match(await p.innerText("#pilot-title"),/Voice input/);
  assert.match(await p.innerText("#pilot-status"),/on this device/);
- assert.match(await p.innerText("#pilot-asr"),/Download voice pack.*57 MB/);
+ assert.match(await p.innerText("#pilot-asr"),/Add voice.*57 MB/);
  assert.ok(await p.isHidden("#mic-test"));
  await p.evaluate(()=>{
    const progress=document.querySelector("#pilot-progress");
@@ -87,6 +87,7 @@ try{
  await p.click("#audio-open");
  await p.selectOption("#press","tap");
  await p.check("#record");
+ await p.click("#choose-flight");
  await p.locator('[data-mission="sqf-pattern-first"]').first().click();
  const practice=runway=>say("#fs-ptt-btn",["butler county traffic","skyhawk one seven two sierra papa","left downwind",runway,"butler county"]);
  await practice("runway one two");
@@ -111,7 +112,7 @@ try{
  await other.waitForSelector(".rd-asr[data-phase=ready]");
  assert.ok(await other.isHidden("#rd-settings"));
  assert.ok(await other.isHidden("#pilot-asr"));
- assert.match(await other.innerText("#pilot-title"),/Voice pack ready/);
+ assert.match(await other.innerText("#pilot-title"),/Hold to talk/);
  assert.ok(await other.isVisible("#mic-test"));
  assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
  assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);

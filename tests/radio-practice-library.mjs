@@ -3,6 +3,7 @@
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 import {course,practiceCases,linkedPractice,randomPractice} from "../radio/data/school.js";
+import {arrivalFor} from "../radio/data/cross-country.js";
 import {flightVariation} from "../radio/data/practice-topics.js";
 import {comparisons,matchingCases,practiceSet} from "../radio/js/practice-library.js";
 import {radioDefinition,termify} from "../radio/js/terms.js";
@@ -15,7 +16,7 @@ for(const flight of course){
   const suggest=attempts=>flightVariation(flight,attempts,store,practiceCases);
   for(let i=0;i<2;i++){
     const other=suggest([]);
-    assert.equal(other?.airportId,flight.id==="field-to-regional"?"KSQR":flight.airportId,flight.id);
+    assert.equal(other?.airportId,arrivalFor(flight.id)?.airportId || flight.airportId,flight.id);
     store.missions[other.id]={done:true};
   }
   assert.equal(suggest([]),undefined);
@@ -92,6 +93,13 @@ assert.ok(find("contact ground").includes("radio-contact-ground"));
 assert.ok(find("monitor ground").includes("radio-monitor-ground"));
 assert.equal(matchingCases({topic:"Tower",airport:"KSQA"}).length,0);
 assert.equal(matchingCases().length,practiceCases.length);
+const fields=matchingCases({airport:"nontowered"}),controlled=matchingCases({airport:"towered"});
+assert.equal(fields.length+controlled.length,practiceCases.length);
+assert.ok(fields.length>=72 && controlled.length>=124);
+assert.ok(fields.every(m=>["KSQT","KSQA"].includes(m.airportId)||m.airportId==="KSQM"&&m.runways?.towerClosed));
+assert.equal(fields.filter(m=>m.runways?.towerClosed).length,4);
+assert.ok(controlled.every(m=>!m.runways?.towerClosed));
+assert.ok(controlled.every(m=>["KSQM","KSQR","KSQI"].includes(m.airportId)));
 for(const [key,,...ids] of comparisons)assert.deepEqual(
   matchingCases({topic:"compare-"+key}).map(m=>m.id),ids.map(k=>"radio-"+k),key);
 const weak="radio-crosswind-departure",done="radio-right-crosswind-departure";
@@ -109,7 +117,7 @@ try{
   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
   for(const level of ["easy","medium","hard"]){
     const store={level},seen=new Set();
-    for(let i=0;i<100;i++){
+    for(let i=0;i<practiceCases.length*2;i++){
       const m=randomPractice(store);
       if(seen.has(m.id))break;
       seen.add(m.id);
@@ -121,7 +129,7 @@ try{
         const last=store.recentFlights?.at(-1);
         const m=randomPractice(store,scope);
         assert.notEqual(m.id,last);
-        if(scope!=="any")assert.equal(["KSQA","KSQT"].includes(m.airportId),scope==="nontowered");
+        if(scope!=="any")assert.equal(["KSQA","KSQT"].includes(m.airportId) || !!m.runways?.towerClosed,scope==="nontowered");
       }
     }
   }
@@ -161,6 +169,17 @@ try{
   await p.click("#find-situation");
   const search=p.locator("#situations-search");
   assert.ok(await search.evaluate(el=>document.activeElement===el));
+  for(const [key,first] of [["0","ramp"],["1","student-pilot"]]){
+    await p.click('[data-first="'+key+'"]');
+    assert.equal(await p.locator(".rd-case:visible").count(),3);
+    assert.equal(await p.locator(".rd-case-study:visible").first().getAttribute("href"),"?training=study&case="+first);
+    await p.click("#start-set");
+    await p.waitForSelector("#fs-exit");
+    assert.equal(await p.evaluate(()=>window.__rd.meta.id),"radio-"+first);
+    await p.click("#fs-exit");
+    await search.waitFor();
+    await p.click("#clear-search");
+  }
   await search.fill("Do I have to say Skyhawk?");
   assert.match(await p.innerText(".rd-definition:visible"),/last three alone/);
   assert.ok(await p.isVisible('[data-situation="radio-last-three"]'));
@@ -205,7 +224,7 @@ try{
   assert.equal(await p.inputValue("#situations-topic"),"compare-Crosswind");
   await p.click("#clear-search");
   assert.ok(!await p.isVisible(".rd-compare-question"));
-  await p.click('[data-tab="6"]');
+  await p.click('[data-library="6"]');
   const term=p.locator(".rd-slang-sec input");
   const guideTopic=p.locator(".rd-slang-sec select");
   await term.fill("Go ahead");
@@ -233,6 +252,7 @@ try{
   assert.match(await p.innerText(".rd-pop:visible"),/authorizes takeoff/);
   await p.keyboard.press("Escape");
   assert.ok(await p.isHidden(".rd-pop"));
+  await p.click("#audio-open");
   await p.fill("#rd-cs-tail","N316MF");
   await p.locator("#rd-cs-tail").blur();
   assert.match(await example.innerText(),/Six Mike Foxtrot/i);
@@ -277,7 +297,7 @@ try{
   await term.waitFor();
   assert.equal(await term.inputValue(),"last 3");
   assert.equal(await guideTopic.inputValue(),"Tower");
-  await p.click('[data-tab="4"]');
+  await p.click('[data-library="4"]');
   await p.fill("#single-list-search","When Tower shortens");
   await p.locator("#single-list details:visible").first().waitFor();
   await p.locator("#single-list .rd-answer:visible").last().click();
