@@ -1,15 +1,16 @@
+import {leaveMetroStand} from "./visitor-ground.js?v=16d70d56b2";
 // Visitors use the same runway and traffic clock as the student. Their
 // first call, readback and flight path refer to the same intent.
-import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=312a9326a0";
-import {turnSide} from "../radio/js/frequency-pilot.js?v=312a9326a0";
-import {curve,point} from "../radio/js/frequency-motion.js?v=312a9326a0";
-import {sharesRoad,parkingRoad} from "./ground-routes.js?v=312a9326a0";
-import {askForSpace,readPilotQuestion} from "./advisory.js?v=312a9326a0";
-import {closeSector} from "./ctaf-lines.js?v=312a9326a0";
-import {sector} from "./routes.js?v=312a9326a0";
-import {positionLine} from "./transmission.js?v=312a9326a0";
-import {vectorSpeed} from "./radar.js?v=312a9326a0";
-import {draw} from "./channel.js?v=312a9326a0";
+import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=16d70d56b2";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=16d70d56b2";
+import {curve,point} from "../radio/js/frequency-motion.js?v=16d70d56b2";
+import {sharesRoad,parkingRoad} from "./ground-routes.js?v=16d70d56b2";
+import {askForSpace,readPilotQuestion} from "./advisory.js?v=16d70d56b2";
+import {closeSector} from "./ctaf-lines.js?v=16d70d56b2";
+import {sector} from "./routes.js?v=16d70d56b2";
+import {positionLine} from "./transmission.js?v=16d70d56b2";
+import {vectorSpeed} from "./radar.js?v=16d70d56b2";
+import {draw} from "./channel.js?v=16d70d56b2";
 
 const visibleAfterExit=55,transitSpeed=11/90;
 
@@ -80,7 +81,7 @@ export class Visitors extends LocalTraffic{
     const airborne=a.p.ft>5;
     if(a.visit)this.visits.set(a.id,{
       count:a.visit,parked:!airborne,ready:w.now+(airborne?106:76),
-      stand:w.free&&w.field.tower&&a.phase==="parking"?{...a.p,hdg:(a.hdg+180)%360}:null,
+      stand:w.field.tower&&a.phase==="parking"?{...a.p,hdg:(a.hdg+180)%360}:null,
       north:w.frame.relative(a.p).z<0
     });
     super.leave(a,nextVisit&&airborne);
@@ -343,23 +344,29 @@ export class Visitors extends LocalTraffic{
   // Once the pilot calls, the normal Ground and runway queues apply even
   // if the student changes frequency or starts a flight mid-exchange.
   taxiWhileParked(planes){
-    const w=this.w,f=w.frame;
+    const w=this.w;
     if(!w.free||!w.field.tower||w.own.phase!=="ramp"||w.need!=="ramp"||w.own.age<300||
        w.pending||w.air.keyed||w.taxiPlan||w.surfaceRoute||w.runway||w.slot||w.stripTraffic)return false;
-    // Summit's other arrival stands are across active runways from
-    // their departure bays. A single-lane taxi clearance can't get there.
-    const east=w.field.id==="KSQX"&&w.northRamp&&["32L","32R"].includes(w.field.rw);
-    if(w.field.id!=="KSQM"&&!east)return false;
-    if(planes.some(a=>a.p.ft<1||["base","final"].includes(a.phase)))return false;
+    if(w.field.metro&&!w.northRamp)return false;
+    // At Summit a crew on the far-side apron is on a physically
+    // separate taxiway. A parked jet there needn't block a visitor
+    // leaving another apron, even during the opening rush.
+    const independent=w.field.metro&&!["32L","32R"].includes(w.field.rw);
+    if(planes.some(a=>a.p.ft<1&&(!independent||!a.gate)||["base","final"].includes(a.phase)))return false;
     const parked=w.fleet.filter(a=>this.visits.get(a.id)?.stand&&this.canVisit(a,true));
     const readyAt=a=>this.visits.get(a.id).ready;
     const actor=parked.sort((a,b)=>readyAt(a)-readyAt(b))[0];
-    if(!actor)return false;
+    return actor?this.fromStand(actor):false;
+  }
+  fromStand(actor){
+    const w=this.w,f=w.frame,stand=this.visits.get(actor.id).stand;
+    if(w.field.metro&&!["32L","32R"].includes(w.field.rw))
+      return leaveMetroStand(this,actor,stand);
     // Reverse the visitor driveway to the taxiway. At Summit's east
     // terminal the outbound lead runs through the apron to Tango.
-    const driveway=east&&w.field.rw==="32R"?
+    const driveway=w.field.metro&&w.field.rw==="32R"?
       [f.visitorPark.at(-2),f.ramp,f.turn]:f.visitorPark.slice(1,-1).reverse();
-    const a=this.spawn(actor,this.visits.get(actor.id).stand,"ramp");
+    const a=this.spawn(actor,stand,"ramp");
     a.fromStand=true;
     a.closed=this.choice(a,"pattern")<.38;
     this.exchange(a,"Ground","taxi","runup","runup",{
@@ -374,6 +381,14 @@ export class Visitors extends LocalTraffic{
     if(w.own.phase==="runup"||w.own.phase==="rollout"||w.own.phase==="final"&&w.own.remaining<27||
       [...w.planes.values()].some(p=>p.phase==="rollout"||p.phase==="final"&&p.remaining<18)){
       w.after(18,()=>this.fromRamp(actor));return;
+    }
+    if(this.visits.get(actor.id)?.stand){
+      // Replenishment also runs after the student leaves the apron.
+      // Never fall back to spawning a parked tail on another apron.
+      if(["ramp","taxi","hold","ready","junction","clear","parking","joining","entering","lined"].includes(w.own.phase)||
+          [...w.planes.values()].some(a=>!a.gate&&a.p.ft<1))return;
+      this.fromStand(actor);
+      return;
     }
     super.fromRamp(actor);
   }

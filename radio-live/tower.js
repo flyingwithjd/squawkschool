@@ -1,15 +1,15 @@
 // Controller-initiated questions are separate turns, never movement
 // authority. A plan can change while a runway is still unavailable.
-import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=312a9326a0";
-import {namesExitRunway} from "../radio/js/frequency-position.js?v=312a9326a0";
-import {clearAtExit} from "./taxi-readback.js?v=312a9326a0";
-import {planExitCrossing,withBravoRequest,useBravoRequest} from "./exit-crossing.js?v=312a9326a0";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=312a9326a0";
-import {point} from "../radio/js/frequency-motion.js?v=312a9326a0";
-import {sector} from "./routes.js?v=312a9326a0";
-import {trackHeading} from "./radar.js?v=312a9326a0";
-import {draw} from "./channel.js?v=312a9326a0";
-import {checkDepartureWait} from "./departure-queue.js?v=312a9326a0";
+import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=16d70d56b2";
+import {namesExitRunway} from "../radio/js/frequency-position.js?v=16d70d56b2";
+import {clearAtExit} from "./taxi-readback.js?v=16d70d56b2";
+import {planExitCrossing,withBravoRequest,useBravoRequest} from "./exit-crossing.js?v=16d70d56b2";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=16d70d56b2";
+import {point} from "../radio/js/frequency-motion.js?v=16d70d56b2";
+import {sector} from "./routes.js?v=16d70d56b2";
+import {trackHeading} from "./radar.js?v=16d70d56b2";
+import {draw} from "./channel.js?v=16d70d56b2";
+import {checkDepartureWait} from "./departure-queue.js?v=16d70d56b2";
 
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|able|ready|we can|can do|that works|wilco|correct|sure|accept|we will|we ll take it|i can|we are)\b/;
 const no=/\b(?:negative|no|nope|unable|cannot|can t|won t|not ready|not able|need (?:more|a minute|another)|stand by)\b/;

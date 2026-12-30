@@ -1,14 +1,14 @@
-import {sharesRoad} from "./ground-routes.js?v=312a9326a0";
-import {registration} from "./contacts.js?v=312a9326a0";
-import {victorOpen} from "./weather.js?v=312a9326a0";
-import {taxiName} from "./runways.js?v=312a9326a0";
+import {sharesRoad} from "./ground-routes.js?v=16d70d56b2";
+import {registration} from "./contacts.js?v=16d70d56b2";
+import {victorOpen} from "./weather.js?v=16d70d56b2";
+import {taxiName} from "./runways.js?v=16d70d56b2";
 // Secondary traffic uses the other parallel. In the 32L flow, Victor
 // can also serve intersection departures north of 32R. Coordinate
 // these launches with each crossing and the primary traffic pattern.
-import {spellString,canAbbreviate} from "../radio/js/callsign.js?v=312a9326a0";
-import {point} from "../radio/js/frequency-motion.js?v=312a9326a0";
-import {taxiGrid as g,secondary as r} from "./fields.js?v=312a9326a0";
-import {limitName} from "./taxi-clearances.js?v=312a9326a0";
+import {spellString,canAbbreviate} from "../radio/js/callsign.js?v=16d70d56b2";
+import {point} from "../radio/js/frequency-motion.js?v=16d70d56b2";
+import {taxiGrid as g,secondary as r} from "./fields.js?v=16d70d56b2";
+import {limitName} from "./taxi-clearances.js?v=16d70d56b2";
 
 function crew(name,tail,model,role,rw,variation=0,voiceSlot=-1){
   const jet=rw==="32R",west=rw==="5L";
@@ -129,7 +129,8 @@ export function metroTrafficPosition(a){
 // asks for a repeat or waits before reading it back.
 function available(w,departure){
   const {rw}=departure.gate;
-  if((w.stripTraffic&&w.stripTraffic!==departure)||w.surfaceRoute?.reserved===rw)return false;
+  if((w.stripTraffic&&w.stripTraffic!==departure)||w.surfaceRoute?.reserved===rw||
+      [...w.planes.values()].some(a=>a.fromMetro?.reserved===rw))return false;
   // An arrival on the left runway can be turning right crosswind by
   // the time a parallel departure finishes its readback and climbs.
   // Protect that turn from base through a possible go-around, low

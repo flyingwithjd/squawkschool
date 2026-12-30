@@ -1,10 +1,10 @@
-import {libertyLinks,metroLanes,strips} from "./fields.js?v=312a9326a0";
+import {libertyLinks,metroLanes,strips} from "./fields.js?v=16d70d56b2";
 // Compact field reference while looking at one small part of the chart.
 // The inset uses the same projection and contact list as the main view.
 // Dragging freezes its frame until release, so the viewport never runs
 // away from the pointer as a far-away aircraft flies out of the area.
-import {airspaceRing,aspect,toScreen,toWorld} from "./map-camera.js?v=312a9326a0";
-import {box,line,dot,clamp} from "./aerodrome.js?v=312a9326a0";
+import {airspaceRing,aspect,toScreen,toWorld} from "./map-camera.js?v=16d70d56b2";
+import {box,line,dot,clamp} from "./aerodrome.js?v=16d70d56b2";
 
 function bounds(f,contacts,cam,W,H){
   let l=-f.end-135,r=f.end+135,t=Math.min(f.down,f.ramp.v)-65,b=Math.max(f.down,f.center)+65;

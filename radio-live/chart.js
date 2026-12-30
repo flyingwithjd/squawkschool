@@ -1,12 +1,12 @@
-import {drawMetro,metroPlan,junctionBoard,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=312a9326a0";
-import {overview} from "./overview.js?v=312a9326a0";
-import {airspaceRing,camera,keepInView,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=312a9326a0";
-import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=312a9326a0";
-import {mapInput} from "./map-input.js?v=312a9326a0";
-import {terrain} from "./terrain.js?v=312a9326a0";
-import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=312a9326a0";
-import {plane,beacon} from "./aircraft.js?v=312a9326a0";
-import {radioAircraft} from "../radio/js/callsign.js?v=312a9326a0";
+import {drawMetro,metroPlan,junctionBoard,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=16d70d56b2";
+import {overview} from "./overview.js?v=16d70d56b2";
+import {airspaceRing,camera,keepInView,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=16d70d56b2";
+import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=16d70d56b2";
+import {mapInput} from "./map-input.js?v=16d70d56b2";
+import {terrain} from "./terrain.js?v=16d70d56b2";
+import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=16d70d56b2";
+import {plane,beacon} from "./aircraft.js?v=16d70d56b2";
+import {radioAircraft} from "../radio/js/callsign.js?v=16d70d56b2";
 
 const amber="#ffbd58",green="#7aebbf",sky="#9edbff",dark="#0e1a26";
 const round=n=>Math.round(n);
@@ -127,9 +127,9 @@ function pickLabel(c,marker,str,layout,compact){
     return l;
   }
   // A crossing can occupy both axes through the airplane. Search
-  // beyond the hold signs for the student and the traffic ahead.
-  // Use the compact tail for the latter to preserve the runway paint.
-  if(marker.own||marker.runwayTraffic&&str===marker.a.actor.tail){
+  // beyond the hold signs for the student, the traffic ahead and
+  // closely spaced contacts. Use short IDs to preserve runway paint.
+  if(marker.own||(marker.runwayTraffic||marker.close)&&str===marker.a.actor.tail){
     for(let reach=34;reach<=132;reach+=10)for(let i=0;i<16;i++){
       const t=i*Math.PI/8;
       const l={x:round(x-w/2+reach*Math.cos(t)),y:round(y-h/2+reach*Math.sin(t)),w,h,str};
@@ -377,15 +377,12 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     const talker=current?.who?.id||current?.target;
     const markers=[],outside=[];
     const zoom=k>1.78;
-    const lead=p.upper&&view==="field"&&w.own.phase==="hold"&&w.planes.get(w.runway);
-    let gap=Infinity;
-    if(lead&&lead.p.ft<5){
-      const [x,y]=airbornePoint(lead.p),[u,v]=airbornePoint(w.own.p);
-      gap=Math.hypot(x-u,y-v);
-    }
-    for(const a of all){
-      const own=a===w.own;
+    const positions=all.map(a=>{
       const [x,y]=airbornePoint(a.p);
+      return {a,x,y};
+    });
+    for(const {a,x,y} of positions){
+      const own=a===w.own;
       const live=a.id===talker||w.radar?.target===a&&!!w.radar?.past;
       const focus=a===tracked;
       const size=own?(compact?27:37):compact?18:24;
@@ -399,23 +396,32 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
       const surface=a.p.ft<2;
       let span=atBar?Math.min(spanAtScale,Math.max(own?16:12,13*k)):
         surface?Math.min(spanAtScale,Math.max(own?18:13,14*k)):spanAtScale;
-      // At tiny airport scales the two planes can be only six pixels
-      // apart. Match the inset's position dots instead of painting an
-      // amber ring across the wing of the departure already lined up.
-      const paired=gap<Infinity&&(own||a===lead);
-      const limit=gap*(own?.48:.4),pin=paired&&gap<11;
-      if(paired&&!pin)span=Math.min(span,(limit-1)/.61);
-      const r=pin?limit:span*.61,pad=Math.min(12,r*.63);
+      // On the airport diagram two occupied ramps can be only a few
+      // pixels apart. Share the available space, including the radio
+      // halo, without moving either aircraft or reducing the tap area.
+      const hit=Math.max(9,span*.61);
+      let gap=Infinity,room=Infinity;
+      if(surface)for(const b of positions){
+        if(b.a===a||b.a.p.ft>=2)continue;
+        const d=Math.hypot(x-b.x,y-b.y);
+        gap=Math.min(gap,d);
+        room=Math.min(room,d*(own?.53:b.a===w.own?.43:.48));
+      }
+      // Reserve the full pulse where it fits. At close quarters the
+      // speaker keeps its steady ring or a colored position dot.
+      const pin=gap<13,close=room<span*.61*1.42+1;
+      if(!pin)span=Math.min(span,(room-1)/.61);
+      const r=pin?Math.min(own?5:4.5,room):span*.61,pad=Math.min(12,r*.63);
       const visible=x>=pad&&x<=W-pad&&y>=pad&&y<=H-pad&&
         !obstacles.some(b=>cross(b,{x:x-pad,y:y-pad,w:2*pad,h:2*pad}));
       const opacity=a.phase==="leaving"?.45+.38*clamp(a.remaining/7,0,1):1;
       const runwayTraffic=w.own.phase==="hold"&&(a.id===w.runway||a.id===w.slot||
         a===w.stripTraffic&&a.gate.parallel);
-      const m={a,x,y,span,r,pin,live,own,focus,opacity,runwayTraffic,heading:angle(a,w)};
+      const m={a,x,y,span,r,pin,close,live,own,focus,opacity,runwayTraffic,heading:angle(a,w)};
       if(!visible){outside.push(m);continue;}
       if(!own&&a.p.ft>2)trail(c,[...a.trail.slice(-10),a.p],airbornePoint,live?green:sky,false);
       markers.push(m);
-      hits.push({a,x,y,r:Math.max(9,r)});
+      hits.push({a,x,y,r:hit});
       const rect={x:x-r,y:y-r,w:r*2,h:r*2};
       avoid.push(rect);layout.tools.push(rect);
     }
@@ -432,7 +438,8 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
       const {a,x,y,span,r,own,live,heading}=m;
       c.globalAlpha=m.opacity;
       if(m.pin){
-        dot(c,x,y,Math.max(.5,r-.5),own?amber:live?green:sky,"#08131f",1);
+        const stroke=Math.min(1,r*.35);
+        dot(c,x,y,Math.max(.75,r-stroke*.5),own?amber:live?green:sky,"#08131f",stroke);
         continue;
       }
       const type=own?model:a.actor.model;
@@ -448,7 +455,7 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
         const g=c.createRadialGradient(x,y,0,x,y,r*1.36);
         g.addColorStop(0,color+"55");g.addColorStop(1,color+"00");
         dot(c,x,y,r*1.36,g);
-        beacon(c,x,y,r,color,flat.matches?0:w.now,own);
+        beacon(c,x,y,r,color,flat.matches||m.close?0:w.now,own);
       }
       plane(c,x,y,heading,span,{model:type,own,speaking:live,bank:a.bank});
     }

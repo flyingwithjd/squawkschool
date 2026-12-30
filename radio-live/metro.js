@@ -1,12 +1,13 @@
-import {timeForCheck} from "./cadence.js?v=312a9326a0";
+import {standRoad} from "./visitor-ground.js?v=16d70d56b2";
+import {timeForCheck} from "./cadence.js?v=16d70d56b2";
 // Maneuvers on Summit's north apron share traffic and a running radio
 // clock with the primary runway. Each clearance ends at a physical stop.
-import {curve} from "../radio/js/frequency-motion.js?v=312a9326a0";
-import {draw} from "./channel.js?v=312a9326a0";
-import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=312a9326a0";
-import {taxiName} from "./runways.js?v=312a9326a0";
-import {readMetro} from "./taxi-readback.js?v=312a9326a0";
-import {secondary} from "./fields.js?v=312a9326a0";
+import {curve} from "../radio/js/frequency-motion.js?v=16d70d56b2";
+import {draw} from "./channel.js?v=16d70d56b2";
+import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=16d70d56b2";
+import {taxiName} from "./runways.js?v=16d70d56b2";
+import {readMetro} from "./taxi-readback.js?v=16d70d56b2";
+import {secondary} from "./fields.js?v=16d70d56b2";
 
 export {readMetro};
 const onParallel=a=>["ramp","taxi","runup","joining"].includes(a.phase);
@@ -54,10 +55,21 @@ export function groundRoute(w){
   // student is passing, and protect the actual crossing or hold ahead.
   const blocks=a=>r.kind==="out"||plan.needsBay?onParallel(a):a.phase==="taxi"||a.phase==="joining"||leavingBay(a);
   const busy=traffic.some(blocks),queue=outbound&&!plan.needsBay&&traffic.some(atEntry);
-  const item=clearance(r.legs,i,{progressive:w.progressive,busy,queue});
+  const visitors=traffic.filter(a=>a.fromMetro);
+  const routes=visitors.map(standRoad).filter(Boolean);
+  let item=clearance(r.legs,i,{progressive:w.progressive,busy,queue});
+  // A distant conflict needn't keep the student on the north ramp.
+  // Use the existing first taxiway hold if that segment is clear.
+  // Resume normal instructions at the stop unless the pilot requests
+  // progressive taxi. Never shorten an instruction already on air.
+  if(i===0&&r.kind==="out"&&item.until>1&&routes.some(path=>sharesRoad(w,path,item.until))&&
+     !routes.some(path=>sharesRoad(w,path,1))){
+    item=clearance(r.legs,0,{progressive:true});
+  }
   // A runway exit or secondary stand can still feed the same taxiway.
   // Respect a queued Ground call all the way through the pilot's reply.
-  const occupied=traffic.some(a=>{
+  const occupied=routes.some(path=>sharesRoad(w,path,item.until))||traffic.some(a=>{
+    if(cross&&a.fromMetro?.reserved===cross)return true;
     if(a.parkingAssigned&&["clear","parking"].includes(a.phase))
       return sharesRoad(w,parkingRoad(w.frame,a),item.until);
     return a.gate&&["apron","toStrip"].includes(a.phase)&&sharesRoad(w,[a.gate.stand,...a.gate.route],item.until);

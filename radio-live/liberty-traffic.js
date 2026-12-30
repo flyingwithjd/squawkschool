@@ -1,13 +1,13 @@
 // The opposite parallel has its own apron and a light-aircraft departure
 // in place of an ordinary ramp visit. Reuse that strip's recorded calls,
 // keeping the actor, station and original voice on every transmission.
-import {channelBook,radioFleet} from "../radio/data/frequency-calls.js?v=312a9326a0";
-import {airportById,libertyEnds} from "./fields.js?v=312a9326a0";
-import {point} from "../radio/js/frequency-motion.js?v=312a9326a0";
-import {draw} from "./random.js?v=312a9326a0";
-import {callTower} from "./metro-traffic.js?v=312a9326a0";
-import {extraLines} from "./lines.js?v=312a9326a0";
-import {operatingField,taxiName} from "./runways.js?v=312a9326a0";
+import {channelBook,radioFleet} from "../radio/data/frequency-calls.js?v=16d70d56b2";
+import {airportById,libertyEnds} from "./fields.js?v=16d70d56b2";
+import {point} from "../radio/js/frequency-motion.js?v=16d70d56b2";
+import {draw} from "./random.js?v=16d70d56b2";
+import {callTower} from "./metro-traffic.js?v=16d70d56b2";
+import {extraLines} from "./lines.js?v=16d70d56b2";
+import {operatingField,taxiName} from "./runways.js?v=16d70d56b2";
 
 const aliases={
   "toGround.stripBay":"runup","fromGround.stripBay":"runup",

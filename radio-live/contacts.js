@@ -1,8 +1,8 @@
 // FAA AIM 4-2-4 and JO 7110.65 2-4-9. The last three belong to one
 // registration, with one controller, for one visit. A pilot requesting
 // taxi after landing has to check in with Ground again.
-import {canAbbreviate,spellString,buildCallsign} from "../radio/js/callsign.js?v=312a9326a0";
-import {draw} from "./random.js?v=312a9326a0";
+import {canAbbreviate,spellString,buildCallsign} from "../radio/js/callsign.js?v=16d70d56b2";
+import {draw} from "./random.js?v=16d70d56b2";
 
 const firstContact=new Set(["ramp","clear","exitGround","exitReport","inbound","departure","report","radarContact"]);
 export function initialCall(w){

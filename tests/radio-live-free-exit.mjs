@@ -16,13 +16,20 @@ function session(wind,seed,start){
   const rw=w.field.rw,across=w.field.parallel.rw;
   assert.equal(rw,wind===50?"5R":"23L");
   const log=s.log={rw,across,waiting:0};
+  // Observe the runway at the instant of the decision. A departing
+  // aircraft can clear its reservation later in the same clock step.
+  const touchdown=w.touchdown.bind(w);
+  w.touchdown=()=>{
+    const occupied=w.stripTraffic?.gate.rw===across||[...w.planes.values()].some(b=>
+      b.gate?.rw===across&&b.p.ft===0);
+    touchdown();
+    if(w.own.phase==="rollout")log.parallel=occupied;
+  };
   flight.tick=dt=>{
     tick(dt);
     const a=w.own,x=w.exitCrossing,r=w.surfaceRoute;
     if(a.phase==="rollout"&&!log.landed){
       log.landed=true;
-      log.parallel=w.stripTraffic?.gate.rw===across||[...w.planes.values()].some(b=>
-        b.gate?.rw===across&&b.p.ft===0);
       assert.equal(w.stayWithTower,log.parallel);
       assert.ok(!x);
     }
@@ -70,11 +77,14 @@ function checkBack(w,prefix,runway,wrong){
   }
 }
 
-for(const [wind,seed,start,offer] of [
+for(const [wind,seed,start,offer,lateExit] of [
   [50,16,"ramp","clearTower"],[50,16,"arrival","exitOnly"],
   [230,0,"arrival","clearTower"],[230,2,"ramp","exitOnly"],
-  // A pilot reading back an extension occupies Tower past our turn.
-  [50,18,"ramp","parkWithTower"]
+  [50,22,"ramp","clearTower"],
+  // A departure lets us hear the exit before the turn. In the next
+  // flight, a Diamond reading back an extension occupies Tower past it.
+  [50,18,"ramp","parkWithTower",false],
+  [50,240,"ramp","parkWithTower",true]
 ]){
   const s=session(wind,seed,start),{w,log}=s;
   const {rw,across}=log;
@@ -118,8 +128,13 @@ for(const [wind,seed,start,offer] of [
   const calls=towerCalls(s);
   assert.equal(calls.filter(key=>key==="tower.parkQuery").length,Number(offer==="parkWithTower"));
   if(offer==="parkWithTower"){
-    assert.ok(log.busyExit);
-    assert.ok(!calls.includes("tower.readyExit")&&!calls.includes("tower.exitOnly"));
+    if(lateExit){
+      assert.ok(log.busyExit);
+      assert.ok(!calls.includes("tower.readyExit")&&!calls.includes("tower.exitOnly"));
+    }else{
+      assert.ok(calls.indexOf("tower.readyExit")>=0);
+      assert.ok(calls.indexOf("tower.readyExit")<calls.indexOf("tower.parkQuery"));
+    }
   }
   assert.deepEqual(calls.slice(-3),["tower.exitHold","tower.exitCross","tower.parkGround"]);
   const home=w.surfaceHistory.at(-1);

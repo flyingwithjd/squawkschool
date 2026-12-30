@@ -1,7 +1,7 @@
-import {atNorth,wantsProgressive,checkTaxiReadback,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=312a9326a0";
-import {point} from "../radio/js/frequency-motion.js?v=312a9326a0";
-import {reportsClear} from "../radio/js/frequency-position.js?v=312a9326a0";
-import {draw} from "./channel.js?v=312a9326a0";
+import {atNorth,wantsProgressive,checkTaxiReadback,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=16d70d56b2";
+import {point} from "../radio/js/frequency-motion.js?v=16d70d56b2";
+import {reportsClear} from "../radio/js/frequency-position.js?v=16d70d56b2";
+import {draw} from "./channel.js?v=16d70d56b2";
 
 const route=taxiways=>({taxiways,taxiCritical:true});
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|that s right|correct|you bet|sure|we do|i do)\b/;

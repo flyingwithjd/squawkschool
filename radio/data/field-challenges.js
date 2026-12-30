@@ -1,7 +1,7 @@
 // Hard CTAF encounters share the same radio, flight paths and recordings as
 // the short drills. Choose the pilots and the interruptions at build time so
 // Restart and Previous call reproduce what the student actually heard.
-import {patternTraffic,pickTraffic,trafficAt,visitors,spacingArrival} from "./traffic.js?v=312a9326a0";
+import {patternTraffic,pickTraffic,trafficAt,visitors,spacingArrival} from "./traffic.js?v=16d70d56b2";
 
 export const fieldChallenges={
   "second-arrival":{title:"Two in the pattern",family:"hold"},

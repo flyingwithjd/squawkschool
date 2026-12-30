@@ -1,19 +1,20 @@
-import {addLibertyLines} from "./liberty-traffic.js?v=312a9326a0";
-import {addCtafLines} from "./ctaf-lines.js?v=312a9326a0";
-import {addQueueLines} from "./departure-queue.js?v=312a9326a0";
-import {addExitLines} from "./exit-crossing.js?v=312a9326a0";
-import {metroTrafficLines} from "./metro-traffic.js?v=312a9326a0";
-import {routePhrases} from "./ground-routes.js?v=312a9326a0";
-import {prepareTraffic,castController} from "./contacts.js?v=312a9326a0";
+import {addStandLines} from "./visitor-ground.js?v=16d70d56b2";
+import {addLibertyLines} from "./liberty-traffic.js?v=16d70d56b2";
+import {addCtafLines} from "./ctaf-lines.js?v=16d70d56b2";
+import {addQueueLines} from "./departure-queue.js?v=16d70d56b2";
+import {addExitLines} from "./exit-crossing.js?v=16d70d56b2";
+import {metroTrafficLines} from "./metro-traffic.js?v=16d70d56b2";
+import {routePhrases} from "./ground-routes.js?v=16d70d56b2";
+import {prepareTraffic,castController} from "./contacts.js?v=16d70d56b2";
 // One script for captions, live transmissions and the offline voice
 // inventory. Work on the *base* field's phrase book so that a callsign,
 // transponder code, altitude or compass heading can never become a runway.
-import {channelBook,conditions,radioFleet,callName} from "../radio/data/frequency-calls.js?v=312a9326a0";
-import {speakRunway,spellString} from "../radio/js/callsign.js?v=312a9326a0";
-import {extraLines} from "./lines.js?v=312a9326a0";
-import {airportById} from "./fields.js?v=312a9326a0";
-import {headingWords} from "./radar-lines.js?v=312a9326a0";
-import {headingError,initialHeading,taxiName} from "./runways.js?v=312a9326a0";
+import {channelBook,conditions,radioFleet,callName} from "../radio/data/frequency-calls.js?v=16d70d56b2";
+import {speakRunway,spellString} from "../radio/js/callsign.js?v=16d70d56b2";
+import {extraLines} from "./lines.js?v=16d70d56b2";
+import {airportById} from "./fields.js?v=16d70d56b2";
+import {headingWords} from "./radar-lines.js?v=16d70d56b2";
+import {headingError,initialHeading,taxiName} from "./runways.js?v=16d70d56b2";
 
 function mainText(f,{key,text}){
   const {ops,baseRw}=f;
@@ -131,6 +132,7 @@ function scripts(f){
       if(book.get(key)?.text===text)continue;
       book.set(key,{...book.get("ground.northSpot"),key,text,take:"taxi/"+key});
     }
+    addStandLines(f,book);
   }
   if(f.ops){
     if(f.tower){
