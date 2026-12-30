@@ -1,34 +1,48 @@
-import {timeForCheck} from "./cadence.js";
+import {timeForCheck} from "./cadence.js?v=9d820b70d9";
 // Maneuvers on Summit's north apron share traffic and a running radio
 // clock with the primary runway. Each clearance ends at a physical stop.
-import {curve} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
-import {draw} from "./channel.js?v=bd57d5d5b4";
-import {taxiRoute,routes,taxiName,limitName,clearance} from "./taxi-clearances.js?v=bd57d5d5b4";
-import {readMetro} from "./taxi-readback.js?v=bd57d5d5b4";
-import {secondary,crossingAxes} from "./fields.js?v=bd57d5d5b4";
+import {curve} from "../radio/js/frequency-motion.js?v=9d820b70d9";
+import {draw} from "./channel.js?v=9d820b70d9";
+import {traceRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=9d820b70d9";
+import {taxiName} from "./runways.js?v=9d820b70d9";
+import {readMetro} from "./taxi-readback.js?v=9d820b70d9";
+import {secondary} from "./fields.js?v=9d820b70d9";
 
 export {readMetro};
-const onBravo=a=>["ramp","taxi","runup","joining"].includes(a.phase);
-const atMike=a=>["ready","hold","entering"].includes(a.phase)||a.phase==="rolling"&&a.age<5;
+const onParallel=a=>["ramp","taxi","runup","joining"].includes(a.phase);
+const leavingBay=a=>a.phase==="runup"&&a.readback?.controller==="bayExit";
+const atEntry=a=>leavingBay(a)||["ready","hold","joining","entering"].includes(a.phase)||a.phase==="rolling"&&a.age<5;
 const atRunway=(w,id)=>w.stripTraffic?.gate.rw===id;
 function waitFor(w,r,limit){
   if(!r.waiting){
     r.waiting=limit;
     w.expect("listen");
-    w.note("Short of "+limitName(limit),"Remain stopped. Ground will call when the way is clear.");
+    if(w.own.phase==="ramp"){
+      w.aside("standbyTaxi");
+      w.note("North ramp","Stay on the ramp. Ground will call when the taxiway is clear.");
+    }else w.note("Short of "+limitName(limit),"Remain stopped. Ground will call when the way is clear.");
   }
   w.after(1.25,()=>{if(r.waiting&&r===w.surfaceRoute&&!w.done)groundRoute(w);});
 }
 
 export function groundRoute(w){
   if(!w.northRamp)return false;
+  w.waitOnBravo=false;
   const plan=w.taxiPlan||={};
   if(!w.surfaceRoute){
-    const id=routes[Math.floor(draw(w,"north-apron",w.legs)*routes.length)];
-    w.surfaceRoute={...taxiRoute(id,!!plan.needsBay),at:0,issued:null,until:0,copied:[],crossed:[]};
+    const {ops}=w.field,kind=plan.home?"home":plan.back?"back":"out";
+    const choices=optionsFor(ops,kind,!!plan.needsBay);
+    const id=choices[Math.floor(draw(w,kind==="out"?"north-apron":"arrival-route",w.legs)*choices.length)];
+    const route=traceRoute(ops,id,kind,!!plan.needsBay);
+    const {fromChart}=w.frame;
+    for(const l of route.legs){
+      l.stop=fromChart(l.stop);
+      if(l.bend)l.bend=fromChart(l.bend);
+    }
+    w.surfaceRoute={...route,at:0,issued:null,until:0,copied:[],crossed:[]};
   }
   const r=w.surfaceRoute,i=r.at;
-  const {letter,cross}=r.legs[i];
+  const {letter,cross,entry,via}=r.legs[i];
   // A runway in use requires a hold acknowledgment. After that reply
   // the student keeps listening until the actual departure climbs clear.
   if(cross&&atRunway(w,cross)){
@@ -39,16 +53,36 @@ export function groundRoute(w){
     return true;
   }
   const traffic=[...w.planes.values()];
-  const busy=traffic.some(onBravo),queue=!plan.needsBay&&traffic.some(atMike);
-  if(letter==="B"&&busy||letter==="M"&&queue){
-    waitFor(w,r,letter);return true;
+  const outbound=r.kind!=="home";
+  // A stationary visitor in a recessed run-up bay cannot obstruct a
+  // northbound taxi to parking. Keep that visitor in its bay while a
+  // student is passing, and protect the actual crossing or hold ahead.
+  const blocks=a=>r.kind==="out"?onParallel(a):a.phase==="taxi"||a.phase==="joining"||leavingBay(a);
+  const busy=traffic.some(blocks),queue=outbound&&!plan.needsBay&&traffic.some(atEntry);
+  const item=clearance(r.legs,i,{progressive:w.progressive,busy,queue});
+  // A runway exit or secondary stand can still feed the same taxiway.
+  // Respect a queued Ground call all the way through the pilot's reply.
+  const occupied=traffic.some(a=>{
+    if(a.parkingAssigned&&["clear","parking"].includes(a.phase))
+      return sharesRoad(w,parkingRoad(w.frame,a),item.until);
+    return a.gate&&["apron","toStrip"].includes(a.phase)&&sharesRoad(w,[a.gate.stand,...a.gate.route],item.until);
+  });
+  if(i===0&&r.kind!=="out"&&(busy||occupied)){
+    if(!r.held){
+      r.held=true;
+      w.order("exitHold","surfaceHold");
+    }else waitFor(w,r,letter);
+    return true;
+  }
+  if(occupied||outbound&&(letter===via&&busy||letter===entry&&i===r.legs.length-1&&queue)){
+    waitFor(w,r,cross||letter);return true;
   }
   r.waiting=null;
-  const item=clearance(r.legs,i,{progressive:w.progressive,busy,queue});
+  r.clearedTo=item.until;
   // Lock the crossing before queuing the call. A busy frequency can
   // delay its first word and the readback independently.
   r.reserved=item.cross;
-  r.joining=letter==="M"||item.route.includes("B");
+  r.joining=r.kind!=="out"||item.route.includes(via)||r.legs.slice(item.until).every(l=>l.letter===entry);
   w.order(item.key,"taxiRead",{begin:()=>{r.issued=item;r.until=item.until;}});
   return true;
 }
@@ -72,6 +106,7 @@ export function monitorTaxi(w){
 function atLimit(w,r){
   const a=w.own;
   r.moving=false;
+  r.clearedTo=r.at;
   r.issued=null;
   if(r.at<r.legs.length){
     a.place("junction");
@@ -79,21 +114,24 @@ function atLimit(w,r){
     return;
   }
   w.northRamp=false;
-  if(w.taxiPlan.needsBay){
+  if(r.kind==="home"){
+    a.place("parked");
+    w.finish("Back at the north ramp");
+  }else if(w.taxiPlan.needsBay){
     a.place("runup");
     w.expect("runupReady");
     w.note("Run-up area","You’re in the bay. Tell Ground when you’re ready for the last leg.");
   }else{
     a.place("hold");
     if(w.taxiOnly){
-      w.note("Holding short at Mike","You crossed 5L, 5R and 32R and stopped short of 32L.");
+      w.note("Holding short at "+w.field.hold,"You stopped short of Runway "+w.field.rw+".");
       w.finish("Taxi complete");
     }else w.order(w.squawkAssigned?"towerCode":"tower","switch");
   }
 }
 function leg(w,r,i){
   const {stop,bend,bay,hold}=r.legs[i];
-  const end=hold==="32L"?[w.frame.hold]:bay?w.frame.bayPath.slice(0,25):[stop];
+  const end=bay?w.frame.bayPath.slice(0,25):[stop];
   return bend?[bend,...end]:end;
 }
 // Only paint legs the student has actually read back. The current arc
@@ -127,14 +165,28 @@ function follow(w,r){
   },stop?"brake":"even");
 }
 export function processRoute(w,p){
+  if(w.field.metro&&p.act==="metroTaxi"){
+    if(w.surfaceRoute)(w.surfaceHistory??=[]).push(w.surfaceRoute);
+    if(p.back){
+      w.resetLeg();
+      w.note("Taxi back","Check each crossing and read back the next hold. You’ll need a new takeoff clearance.");
+    }
+    w.surfaceRoute=null;
+    w.northRamp=true;
+    w.progressive=!!p.progressive;
+    w.taxiPlan={back:p.back,home:!p.back,asked:true};
+    groundRoute(w);
+    return true;
+  }
   const r=w.surfaceRoute;
   if(!r)return false;
   if(!w.northRamp){
     // Leaving the run-up bay uses the usual Ground exchange.
     if(r.legs.at(-1).bay&&!r.bayDone){
-      if(p.act==="second")r.copied.push({route:"B",hold:"M"});
+      const {via,entry,rw}=w.field.ops;
+      if(p.act==="second")r.copied.push({route:via,hold:entry});
       if(p.act==="leaveBay"||p.act==="last"){
-        r.copied.push({route:p.act==="last"?"M":"BM",hold:"32L"});
+        r.copied.push({route:p.act==="last"?entry:via+entry,hold:rw});
         r.bayDone=true;
       }
     }
@@ -152,12 +204,20 @@ export function processRoute(w,p){
     w.note("Stand by","You’re stopped. Finish copying, then read back the instructions or request progressive taxi.");
     return true;
   }
+  if(p.act==="repeat"&&r.moving&&r.until>r.at+1){
+    // Finish the current leg, including any runway crossing. Give a
+    // fresh clearance from that stop, omitting turns already behind us.
+    r.clearedTo=r.until=r.at+1;
+    w.aside("standby");
+    w.note("Taxi instructions","Stop at the next junction. Ground will give the rest of your route from there.");
+    return true;
+  }
   if(p.act==="taxiHelp"){
     w.progressive=true;
     w.note("Progressive taxi","Ground will give you one turn at a time. Each hold is a firm stop.");
     if(r.moving){
       // Never interrupt a crossing, even if a request arrives mid-runway.
-      r.until=r.at+1;
+      r.clearedTo=r.until=r.at+1;
       w.aside("roger");
     }else if(!r.waiting)groundRoute(w);
     else w.aside("roger");
@@ -188,13 +248,14 @@ export function metroPosition(w){
   if(r.moving){
     const a=w.own.p;
     if(cross){
-      const {axis,value}=crossingAxes.find(rw=>rw.id===cross);
-      if(Math.abs(a[axis]-value)<secondary.hold+6)return "Crossing RWY "+cross+" at "+name;
+      const {axis,value}=runwayAxes(w.field.ops).find(rw=>rw.id===cross);
+      if(Math.abs(w.frame.toChart(a)[axis]-value)<secondary.hold+6)return "Crossing RWY "+cross+" at "+name;
     }
     const turning=bend&&Math.hypot(a.u-bend.u,a.v-bend.v)<11;
-    const before=bend&&Math.hypot(a.u-r.legs[i-1].stop.u,a.v-r.legs[i-1].stop.v)<6;
+    const before=i>0&&bend&&Math.hypot(a.u-r.legs[i-1].stop.u,a.v-r.legs[i-1].stop.v)<6;
     return turning?"Turning onto "+name:"Taxiing on "+(before?taxiName[r.legs[i-1].letter]:name);
   }
+  if(w.own.phase==="clear")return "Clear of "+w.field.rw+" at "+w.field.exit;
   return cross?"Holding short of RWY "+cross+" at "+name:"Short of "+name;
 }
 export function metroHelp(w){
@@ -209,20 +270,24 @@ export function metroHelp(w){
   }
   if(w.need==="spot")return {title:"Confirm your ramp",detail:"Find the north ramp by Alpha. The FBO is on the other side of the airport.",example:id+", on the north ramp."};
   if(!r)return;
+  if(r.waiting&&w.own.phase==="ramp")return {title:"Stand by on the north ramp",detail:"Keep listening. Ground will call with your taxi route."};
+  if(r.waiting&&w.own.phase==="clear")return {title:"Hold position on "+w.field.exit,
+    detail:"Remain clear of Runway "+w.field.rw+". Ground will call when your route is clear."};
   if(r.waiting)return {title:"Hold short of "+limitName(r.waiting),detail:"Keep listening. Stay stopped until Ground gives a new clearance.",
     alternative:id+", still holding short of "+limitName(r.waiting)+", ready to continue."};
   if(r.moving)return {title:metroPosition(w),detail:"The dotted line ends at your next stop. A runway crossing applies only to the runway Ground named.",alternative:w.progressive?null:ask};
   if(w.need!=="taxiRead"||!r.issued)return;
-  const {text,cross,via,hold,bay,wait}=r.issued;
+  const {text,cross,via,hold,bay,wait,parking}=r.issued;
   if(r.holdDue===r.issued)return {title:"Read back the hold point",
     detail:"Ground has the route. Say where you’ll stop, or ask for the entire instruction again.",
     example:"Hold short of "+limitName(hold)+", "+id+".",alternative:id+", say again slowly."};
   if(wait)return {title:"Stay short of Runway "+hold,detail:"Repeat the hold instruction, including the side. Wait for a separate crossing clearance.",
     example:"Holding short of "+limitName(hold)+", "+id+".",
     alternative:w.progressive?null:"Holding short of "+limitName(hold)+", request progressive taxi, "+id+"."};
-  const title=cross?"Read back the crossing at "+taxiName[via]:bay?"Read back the route to run-up":"Read back the hold at "+limitName(hold);
-  const detail=cross?"Say the crossing runway, its side and the taxiway. Read back the rest of the route and where you’ll stop.":
-    hold==="32L"?"Stop at Mike. You need a separate clearance to enter Runway 32L.":
+  const title=parking&&!cross?"Read back the route to parking":cross?"Read back the crossing at "+taxiName[via]:bay?"Read back the route to run-up":"Read back the hold at "+limitName(hold);
+  const detail=parking?"Read back the route to the north ramp"+(cross?" and the crossing runway, side and intersection.":"."):
+    cross?"Say the crossing runway, its side and the taxiway. Read back the rest of the route and where you’ll stop.":
+    hold===w.field.rw?"Stop at "+w.field.hold+". You need a separate clearance to enter Runway "+hold+".":
     "For this exercise, read back each taxiway in order. At a runway, stop before the solid lines until you have clearance to cross.";
   const phrase=text[0].toUpperCase()+text.slice(1,-1);
   const reminder=r.queried===r.issued?"Ground is waiting for your readback. Say “stand by” with your call sign if you need time to copy.":detail;

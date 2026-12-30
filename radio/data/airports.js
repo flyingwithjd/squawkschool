@@ -1,5 +1,5 @@
-import {LEAD_RADIUS} from "../js/pavement.js?v=bd57d5d5b4";
-import {runwayPlan,courseRunways} from "./runways.js?v=bd57d5d5b4";
+import {LEAD_RADIUS} from "../js/pavement.js?v=9d820b70d9";
+import {runwayPlan,courseRunways} from "./runways.js?v=9d820b70d9";
 // Fictional training airports. Distances in the scene are compressed, so the
 // pavement artist uses the published dimensions of the simulated strips below.
 // Local X follows the reciprocal runway heading. Local Z points to its right.

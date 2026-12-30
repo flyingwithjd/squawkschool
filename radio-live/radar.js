@@ -1,13 +1,14 @@
+import {initialHeading} from "./runways.js?v=9d820b70d9";
 // Optional terminal radar advisories at the simulated Liberty field.
 // AIM 4-1-18 and 4-2. JO 7110.65 5-6, 5-8, 7-6 and 7-7.
 // Readbacks are checked against the instruction received on this frequency.
 // Flight director targets change only after the pilot accepts that instruction.
-import {point,TrackedAircraft} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
-import {trafficStatus} from "../radio/js/pilot-meaning.js?v=bd57d5d5b4";
-import {directions} from "../radio/js/frequency-pilot.js?v=bd57d5d5b4";
-import {altitudeWords} from "../radio/js/altitude-coach.js?v=bd57d5d5b4";
-import {draw} from "./channel.js?v=bd57d5d5b4";
-import {radarCodes,radarFrequency,radarName,vectorHeights,levels,turnAmounts,firstHeadings,headingText,headingWords,numberWords,departingTraffic} from "./radar-lines.js?v=bd57d5d5b4";
+import {point,TrackedAircraft} from "../radio/js/frequency-motion.js?v=9d820b70d9";
+import {trafficStatus} from "../radio/js/pilot-meaning.js?v=9d820b70d9";
+import {directions} from "../radio/js/frequency-pilot.js?v=9d820b70d9";
+import {altitudeWords} from "../radio/js/altitude-coach.js?v=9d820b70d9";
+import {draw} from "./channel.js?v=9d820b70d9";
+import {radarCodes,radarFrequency,radarName,vectorHeights,levels,turnAmounts,firstHeadings,headingText,headingWords,numberWords,departingTraffic} from "./radar-lines.js?v=9d820b70d9";
 
 const vfr=/\bv ?f ?r\b/;
 const service=/\b(?:flight follow(?:ing)?|(?:traffic|radar|flight) (?:advisory|advisories|following|service|information)|(?:radar )?vectors?(?: for| to| please|$)|request (?:squawk|a code))\b/;
@@ -78,9 +79,8 @@ export function readRadar(w,c){
     }
     if(phase==="hold"&&["departure","direction"].includes(need)&&asking&&!bad){
       if(!oneDirection||depart==="closed")return deny("For flight following, give a direction out of the area. For pattern work request closed traffic.");
-      if(need==="departure"&&(!ready||!/\b(?:holding short|hold short|at (?:taxiway )?mike|short of)\b/.test(words)))
+      if(need==="departure"&&(!ready||!c.atHold))
         return verified({...initial,...optional},{act:"requestRadar",depart:leaving,waiting:true});
-      if(/\bat (?:taxiway )?(?:alpha|bravo|charlie|delta|foxtrot)\b/.test(words))return deny("Check your position at Mike.","position");
       return verified(need==="direction"?optional:{...initial,...runway},{act:"requestRadar",depart:leaving});
     }
     if(need==="takeoff"&&w.radarClearance){
@@ -108,6 +108,7 @@ export function readRadar(w,c){
     return;
   }
   if(bad||/\b(?:landing clearance|ready for departure)\b/.test(words))return deny("You’re with Departure. Check the active instruction.");
+  const pausing=c.copyPause||standBy.test(words);
   const alt=toHundred(w.own.p.ft),hdg=headingText(Math.round(w.own.hdg)%360);
   if(need==="radarContact"){
     if(/^(?:(?:squawk )?departure|good (?:morning|afternoon|evening)|hello|with you| )+$/.test(words)&&!/\d/.test(digits))
@@ -136,12 +137,12 @@ export function readRadar(w,c){
     return {act:"ident"};
   }
   if(need==="resumeCopy"){
-    if(standBy.test(words))return {act:"copyLater"};
+    if(pausing)return {act:"copyLater"};
     if(!readyToCopy.test(words)||conflict)return deny("Tell Departure when you’re ready to copy the instruction.");
     return {act:"readyToCopy"};
   }
   if(need==="altitudeRequest"){
-    if(standBy.test(words))return {act:"copyLater"};
+    if(pausing)return {act:"copyLater"};
     if(/\b(?:no preference|your choice|whatever works|no request)\b/.test(words))return {act:"noPreference"};
     const wanted=changeRequest(w,words,digits);
     if(conflict||wanted.act!=="newHeight")return deny("Give one requested altitude in 500-foot steps from 2,000 to 4,500 ft. Wait for the assignment.");
@@ -161,7 +162,7 @@ export function readRadar(w,c){
   }
   if(need==="vector"){
     const {side,heading,altitude,change,degrees}=r.order;
-    if(standBy.test(words))return {act:"copyLater"};
+    if(pausing)return {act:"copyLater"};
     if(decline){
       const counter=request.test(words)&&changeRequest(w,words.split(request).at(-1),digits.split(request).at(-1));
       return {act:"declineVector",counter:counter&&counter.act!=="unavailable"?counter:null};
@@ -192,7 +193,7 @@ export function readRadar(w,c){
     return {act:"present"};
   }
   if(need==="reportReaching"){
-    if(standBy.test(words))return {act:"copyLater"};
+    if(pausing)return {act:"copyLater"};
     if(!future.test(words)||conflict)return deny("Acknowledge the report you’ll make at your assigned altitude.");
     if(/\b\d{4}\b/.test(digits))return verified({altitude:r.altitude},{act:"willReport"});
     return {act:"willReport"};
@@ -233,7 +234,8 @@ export function markRadarRequest(w,p,words){
 // occupied. Turn at a bounded rate through north along the shorter arc.
 // The exercise's airport and surrounding terrain are at simulated sea level.
 const rad=Math.PI/180;
-export function trackHeading(w,phase,heading,height,{seconds=180,end,rate=19,speed=4.2}={}){
+export const vectorSpeed=4.2;
+export function trackHeading(w,phase,heading,height,{seconds=180,end,rate=19,speed=vectorSpeed}={}){
   const a=w.own,f=w.frame,route=[];
   let {u,v,ft}=a.p,h=a.hdg;
   const delta=deltaHeading(h,heading);
@@ -329,9 +331,9 @@ function buildSequence(w){
   if(chance("desired",.36))r.agenda.splice(r.agenda.indexOf("turn")+1,1,"request");
 }
 function firstVector(w){
-  const h=choice(w,"heading",firstHeadings),altitude=choice(w,"height",vectorHeights);
+  const key=choice(w,"heading",firstHeadings),h=initialHeading(w.field,key),altitude=choice(w,"height",vectorHeights);
   buildSequence(w);
-  assign(w,"initial"+h+"-"+altitude,{side:sideTo(w.frame.hdg,h),heading:h,altitude,change:"up"});
+  assign(w,"initial"+key+"-"+altitude,{side:sideTo(w.frame.hdg,h),heading:h,altitude,change:"up"});
 }
 function targetChanged(w){
   const r=w.radar;
@@ -632,7 +634,7 @@ export function radarCue(w,words){
       if(w.radarClearance)return cue("Read back the departure","Keep the VFR ceiling and runway heading in the readback. The trainer will level at 2,000 ft if there’s no new altitude.",
         ack("fly runway heading, maintain VFR at or below two thousand, "+rw+", cleared for takeoff"),ask("unable, need more time"));
       return;
-    case "toDeparture":return cue("Contact Departure","Read back the frequency, then switch and check in with your full call sign.",ack(departure));
+    case "toDeparture":return cue("Read back Departure’s frequency","Then switch and check in with your full callsign.",ack(departure));
     case "radarContact":return cue("Check in with Departure","Give your current altitude and, if still climbing, your planned level-off. Watch the altimeter as you key the mic.",
       first(ft<2000?"leaving "+altitudeWords(ft)+", climbing to two thousand":"level two thousand"));
     case "ident":return cue("Acknowledge IDENT","The trainer will send the IDENT pulse when you acknowledge the request. Keep your assigned code.",ask("ident"));
@@ -661,7 +663,7 @@ export function radarCue(w,words){
     case "radarTraffic":return cue("Look for crossing traffic","Clock positions are relative to the nose. Report what you see outside. A target on a display alone isn’t visual contact.",ask("negative contact"),ask("traffic in sight"));
     case "resumeNav":return cue("Resume own navigation","Acknowledge the end of the vector. You are still on Departure.",ack("resume own navigation, VFR altitudes"));
     case "directHome":return cue("Return to "+w.field.short,"Acknowledge direct "+w.field.short+". Keep monitoring Departure until the handoff.",ack("direct "+w.field.short+", maintain VFR"));
-    case "fromRadar":return cue("Switch to Tower","Read the frequency back, then switch and report your position.",ack(w.field.short+" Tower one one eight point "+(w.field.metro?"three":"one")));
+    case "fromRadar":return cue("Read back Tower’s frequency","Then switch and report your position.",ack(w.field.short+" Tower one one eight point "+(w.field.metro?"three":"one")));
     case "radarEnd":return cue("End radar service","Acknowledge the code and the frequency change. You’re still flying VFR.",ack("squawk VFR, frequency change approved, thanks"));
   }
   if(w.station==="departure"&&w.need==="listen"&&r){

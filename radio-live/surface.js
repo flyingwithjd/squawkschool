@@ -1,6 +1,7 @@
-import {atNorth,wantsProgressive} from "./taxi-readback.js?v=bd57d5d5b4";
-import {point} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
-import {draw} from "./channel.js?v=bd57d5d5b4";
+import {atNorth,wantsProgressive,checkTaxiReadback,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=9d820b70d9";
+import {point} from "../radio/js/frequency-motion.js?v=9d820b70d9";
+import {reportsClear} from "../radio/js/frequency-position.js?v=9d820b70d9";
+import {draw} from "./channel.js?v=9d820b70d9";
 
 const route=taxiways=>({taxiways,taxiCritical:true});
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|that s right|correct|you bet|sure|we do|i do)\b/;
@@ -9,7 +10,6 @@ const bay=/\b(?:run ?ups?|run ?up (?:area|pad)|run ?up bay|run it up|run our che
 const finished=/\b(?:ready (?:to (?:go|taxi|roll)|for (?:departure|takeoff))|already (?:did|done)|all set|(?:checks?|run ?up) (?:is |are )?(?:complete[d]?|done|finished)|(?:completed|did|finished|done with) (?:the |our |my )?run ?up)\b/;
 const parked=/\b(?:fbo|f b o|ramp|parking|park|tie ?down|apron|hangar)\b/;
 const again=/\b(?:taxi(?:ing)? back|back (?:out|to (?:the )?runway)|another (?:trip|lap|departure|circuit|takeoff|one)|for (?:takeoff|departure)|back for (?:closed|pattern)|do it again)\b/;
-const clear=/\b(?:clear (?:of|runway|at|on)|vacated|off (?:of )?(?:the )?(?:runway|three two|two four|three zero|32|24|30))\b/;
 const hold=/\bhold(?:ing)? (?:short|position)\b/;
 const dangerous=/\b(?:cross(?:ing)?|through|past|beyond|enter(?:ing)? (?:the )?runway|line up|cleared)\b/;
 
@@ -28,9 +28,31 @@ export function readSurface(w,c){
   if(!ground&&!traffic)return;
   const atRamp=w.northRamp?atNorth(words):parked.test(words),taxi=/\b(?:taxi(?:ing)?|progressive|ready to roll)\b/.test(words);
   const progressive=wantsProgressive(words);
-  const dangerousMove=unsafe||rolling||dangerous.test(words);
+  // Summit's explicit crossings have already been checked by readMetro.
+  // A taxi route or frequency readback here never grants runway access.
+  const entering=ground?runwayMovement(words):dangerous.test(words);
+  if(ground&&(entering||/\b(?:rolling|take ?off)\b/.test(words.replace(/\bfor (?:another )?take ?off\b/g," "))))
+    return deny("Stay clear of the runway. Read back only the movement or frequency Ground assigned.");
+  const short=/\bhold(?:ing)? short\b/.test(words);
+  if(ground&&short&&["ramp","bayHold","surfaceHold"].includes(need))
+    return deny("Stay where you are. Ground hasn’t issued a taxi route yet.");
+  if(ground&&need==="switch"&&short&&!grade({holdShort:w.field.rw}).passed)
+    return deny("You’re holding short of Runway "+w.field.rw+". Check the runway before switching to Tower.");
+  const dangerousMove=unsafe||rolling||entering;
   const badRead=dangerousMove||conflict||ask;
   const hasBay=bay.test(words),back=again.test(words);
+  // A correct list of taxiways can still include a wrong turn. From
+  // the runway exit, parking and another departure use opposite turns.
+  if(ground&&!w.field.metro&&["via","limit","proceed","bay","taxiLimit","bayExit","taxiBack","park"].includes(need)){
+    const f=w.field;
+    for(const [,side,name] of words.matchAll(/\b(left|right)(?: turn)? (?:on(?:to)? |at |to )?(?:taxiway )?(\w+)\b/g)){
+      const is=t=>name===t.toLowerCase()||name===t[0].toLowerCase();
+      if(is(f.hold)&&side!==f.entryHand)return deny("Check the turn onto "+f.hold+".");
+      const turn=need==="taxiBack"?f.entryHand:f.apronHand;
+      if(is(f.taxiway)&&side!==turn&&(phase==="ramp"||phase==="clear"))
+        return deny("Turn "+turn+" onto "+f.taxiway+".");
+    }
+  }
   if(need==="ramp"){
     if(dangerousMove||(!taxi&&!hasBay&&!(ground&&progressive)))return;
     if(wrongSide||new Set(direction).size>1||pattern&&leaving)return deny("Give one departure plan. Check the traffic pattern on the strip.");
@@ -66,8 +88,8 @@ export function readSurface(w,c){
   }
   if(need==="bay"){
     if(progressive&&!dangerousMove)return {act:"progressive"};
-    if(!hasBay||badRead||hold.test(words))return deny("Read back Bravo and the run-up area. Stop there.");
-    return verified({...route(["B"]),...optional},{act:"toBay"});
+    if(!hasBay||badRead||hold.test(words))return deny("Read back "+w.field.taxiway+" and the run-up area. Stop there.");
+    return verified({...route([w.field.ops.via]),...optional},{act:"toBay"});
   }
   if(need==="runupReady"){
     if(traffic){
@@ -75,49 +97,78 @@ export function readSurface(w,c){
       return verified({...facility,...runway,...route(["A"])},{act:"leaveBay"});
     }
     if(dangerousMove||hold.test(words))return deny("Remain in the run-up area until Ground gives you the rest of the route.");
-    if(more||/\b(?:still|not (?:done|finished|complete)|another minute|more time)\b/.test(words))return {act:"bayWait"};
-    if(!finished.test(words)&&!ready&&!taxi&&!(w.verifyBay&&yes.test(words)))
+    if(more||c.copyPause||/\b(?:still|not (?:done|finished|complete)|another minutes?|more time|almost ready|nearly ready)\b/.test(words)||
+        w.verifyBay&&/\b(?:negative|no|nope)\b/.test(words))return {act:"bayWait"};
+    if(unassignedMove(c))return deny("Stay stopped. Report when the run-up is complete before taxiing.");
+    // Asking for directions (even “ready to copy”) says nothing about
+    // the engine checks. Confirm readiness before giving the next leg.
+    const conditional=/\b(?:when|once|after|if|almost|nearly)\b/.test(words);
+    const report=finished.test(words)||ready&&!/\bready (?:to (?:copy|get|receive)|for (?:the )?(?:instructions|directions|progressive))\b/.test(words);
+    const complete=!conditional&&(report||w.verifyBay&&yes.test(words));
+    if(progressive&&!complete)return verified(optional,{act:"bayVerify"});
+    if(!complete&&(!taxi||conditional))
       return deny("Report run-up complete and ready to taxi when you’re ready.");
     return verified(optional,{act:"bayReady",progressive});
   }
   if(need==="bayHold"||need==="surfaceHold"){
-    if(dangerousMove||conflict||!/\bhold(?:ing)? (?:our |my |in )?(?:position|here|on the ramp|on foxtrot|in the run ?up area)\b/.test(words))
+    const readback=new RegExp("\\bhold(?:ing)? (?:our |my |in )?(?:position|here|(?:at|on) (?:the )?(?:(?:north|fbo) )?(?:ramp|"+w.field.exit+")|in the run ?up (?:area|bay|pad))\\b","i");
+    if(unassignedMove(c)||!readback.test(words))
       return deny("Read back “hold position” and remain stopped.");
-    return {act:"waitTaxi"};
+    return {act:"waitTaxi",progressive};
   }
-  if(need==="bayExit"||need==="taxiLimit"){
+  const directTaxi=ground&&!w.field.metro&&(need==="via"||need==="proceed");
+  if(need==="bayExit"||need==="taxiLimit"||directTaxi){
     if(progressive&&!dangerousMove&&!conflict&&!hold.test(words))return {act:"progressive"};
-    if(badRead||!/\bhold(?:ing)? short\b/.test(words))return deny("Read back Bravo, Mike and hold short of Runway "+w.field.rw+".","repeatHold");
-    return verified({...runway,...route(["B","M"]),holdShort:w.field.rw},{act:need==="bayExit"?"leaveBay":"via"},"repeatHold");
+    if(directTaxi&&badRead)return deny("Confirm the assigned runway and taxi route, or request progressive taxi.","again");
+    if(!directTaxi&&(badRead||!short))return deny("Read back "+w.field.taxiway+", "+w.field.hold+" and hold short of Runway "+w.field.rw+".","repeatHold");
+    const act=need==="bayExit"?"leaveBay":"via";
+    if(!w.field.metro){
+      // The assigned and hold-short runway are the same at Liberty.
+      // “Bravo, Mike, hold short 32” supplies both, once. Check the
+      // order, turns and every runway number before starting the taxi.
+      const f=w.field;
+      const parsed=checkTaxiReadback({assign:true,rw:f.rw,hold:short?f.rw:"",bay:false,
+        route:f.ops.via+f.ops.entry,turns:[phase==="foxtrot"?"":f.apronHand,f.entryHand]},
+        {...c,words:words.replace(/^liberty ground /,"")});
+      return parsed.issue?deny(parsed.hint,directTaxi?"again":"repeatHold"):{act};
+    }
+    return verified({...runway,...route([w.field.ops.via,w.field.ops.entry]),holdShort:w.field.rw},{act},"repeatHold");
   }
   if(need==="clear"||need==="parkingChoice"){
-    if(dangerousMove||conflict)return deny("Report clear and where you want to taxi. Stay off the runway.","position");
+    if(ground?unassignedMove(c):dangerousMove||conflict)
+      return deny("Report clear and where you want to taxi. Stay off the runway.","position");
     const parking=atRamp&&!/\b(?:back to (?:the )?runway|for (?:takeoff|departure))\b/.test(words);
     const redepart=back&&!parking;
     if(need==="clear"){
-      if(!clear.test(words))return;
       if(traffic){
-        if(!redepart)return;
-        if(!/\balpha\b/.test(words))return deny("Include Alpha Two and tell traffic you’ll taxi back via Alpha.");
+        if(!reportsClear(words)||!redepart)return;
+        if(!/\b(?:alpha|alfa|a)\b/.test(words))return deny("Include "+w.field.exit+" and tell traffic you’ll taxi back via Alpha.");
         return verified({...facility,...runway},{act:"returnToHold"});
       }
-      if(!/\b(?:foxtrot|f)\b/.test(words))return deny("Report clear at Foxtrot.","position");
-      if(parking)return;
-      return verified({...initial,...runway},{act:redepart?"taxiBack":"parkingQuery"});
+      if(!clearAtExit(w,c.digits))return deny("Report clear of Runway "+w.field.rw+" at "+w.field.exit+".","position");
+      if(parking)return verified({...initial,...runway},{act:progressive?"progressive":"clear"});
+      return verified({...initial,...runway},{act:redepart?"taxiBack":"parkingQuery",progressive});
     }
     if(!parking&&!redepart)return deny("Tell Ground if you want to park at the FBO or taxi back for departure.","backOrPark");
-    return verified(optional,{act:parking?"parkRequest":"taxiBack"});
+    const turns=progressive||w.taxiPlan?.progressivePark;
+    return verified(optional,{act:parking?turns?"progressive":"parkRequest":"taxiBack"});
   }
-  if(need==="park"&&back&&!atRamp&&!dangerousMove&&ask)return verified(optional,{act:"taxiBack"});
+  if(need==="park"){
+    if(back&&!atRamp&&!dangerousMove&&ask)return verified(optional,{act:"taxiBack"});
+    // The ramp clearance contains no runway movement. A correct
+    // taxiway cannot validate an extra crossing or runway entry.
+    if(dangerousMove||hold.test(words)||/\b(?:runway|\d{1,2}[lrc]?)\b/.test(words))
+      return deny("Read back only the assigned route to the ramp. Remain clear of the runway.");
+  }
   if(need==="taxiBack"){
     if(atRamp&&ask&&!dangerousMove)return {act:"parkRequest"};
-    if(badRead||hold.test(words))return deny("Confirm the runway and the route via Bravo and Mike. Stay short of the runway.");
-    return verified({...runway,...route(["B","M"])},{act:"returnToHold"});
+    if(badRead||hold.test(words))return deny("Confirm the runway and the route via "+w.field.taxiway+" and "+w.field.hold+". Stay short of the runway.");
+    return verified({...runway,...route([w.field.ops.via,w.field.ops.entry])},{act:"returnToHold"});
   }
 }
 
 // Use the same points for the aircraft and the paint. A run-up detour
-// rejoins the taxiway before Mike / Alpha Four, never on the runway.
+// rejoins the parallel taxiway before the runway entrance.
 function waitBehind(w,onward){
   const occupied=[...w.planes.values()].some(a=>["hold","ready","joining","entering"].includes(a.phase)||a.phase==="rolling"&&a.age<5);
   w.taxiQueue=occupied;
@@ -178,10 +229,15 @@ export function processSurface(w,p){
       w.taxiClearance();break;
     case "toBay":taxiToBay(w);break;
     case "bayWait":w.order("bayWait","runupReady");break;
+    case "bayVerify":
+      w.progressive=true;
+      w.verifyBay=true;
+      w.order("verifyReady","runupReady");break;
     case "bayReady":
       w.progressive||=p.progressive;
       w.taxiClearance();break;
     case "waitTaxi":
+      w.progressive||=p.progressive;
       w.expect("listen");w.waitOnBravo=true;break;
     case "second":
       if(w.own.phase!=="runup")return false;
@@ -192,7 +248,9 @@ export function processSurface(w,p){
       },"brake"));
       break;
     case "leaveBay":taxiFrom(w,true);break;
-    case "parkingQuery":w.order("backOrPark","parkingChoice");break;
+    case "parkingQuery":
+      (w.taxiPlan??={}).progressivePark=p.progressive;
+      w.order("backOrPark","parkingChoice");break;
     case "parkRequest":
       if(w.taxiPlan)w.taxiPlan.back=false;
       w.order("park","park");break;

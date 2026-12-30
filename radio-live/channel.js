@@ -1,29 +1,33 @@
-import {endTurn,mayStart} from "./cadence.js";
-import {resolveCall} from "./transmission.js?v=bd57d5d5b4";
-import {AirChannel} from "../radio/js/frequency-channel.js?v=bd57d5d5b4";
-import {frequencyTakes} from "../radio/data/frequency-audio.js?v=bd57d5d5b4";
-import {liveTakes} from "./takes.js?v=bd57d5d5b4";
-import {metro} from "./fields.js?v=bd57d5d5b4";
-import {extraLines} from "./lines.js?v=bd57d5d5b4";
+import {endTurn,mayStart} from "./cadence.js?v=9d820b70d9";
+import {resolveCall} from "./transmission.js?v=9d820b70d9";
+import {AirChannel} from "../radio/js/frequency-channel.js?v=9d820b70d9";
+import {frequencyTakes} from "../radio/data/frequency-audio.js?v=9d820b70d9";
+import {liveTakes} from "./takes.js?v=9d820b70d9";
+import {metro} from "./fields.js?v=9d820b70d9";
+import {addressTraffic} from "./contacts.js?v=9d820b70d9";
+import {flightBook,scriptFor} from "./runway-lines.js?v=9d820b70d9";
+import {windTakes} from "./wind-takes.js?v=9d820b70d9";
 
-export function takeFor(field,key){
-  const id=field.id+"/"+key;
+export function prefixFor({address,voice}){
+  return address&&windTakes["address/"+voice+"/"+address];
+}
+
+export function takeFor(field,key,call){
+  // A voice, runway or callsign variant must never play the generic
+  // recording if the specific take is missing. Weather also passes
+  // an explicit take, including legacy ATIS keys without slashes.
+  const take=call?call.take:field.ops?scriptFor(field,key)?.take:null;
+  const id=field.id+"/"+(take||key);
+  if((take||key).includes("/"))return windTakes[id];
   if(field.id===metro.id&&!liveTakes[id]){
-    const common="KSQM/"+key;
+    const common="KSQM/"+(take||key);
     return liveTakes[common]??frequencyTakes[common];
   }
   return liveTakes[id]??frequencyTakes[id];
 }
 
-// Independent draws keep the forecast, runway sequence and control choices
-// reproducible. Playing a repeat or asking for wind doesn't reroll traffic.
-export function draw(w,name,index=0){
-  let h=(w.seed^0x811c9dc5)>>>0;
-  for(const c of name+"#"+index)h=Math.imul(h^c.charCodeAt(0),16777619);
-  h=Math.imul(h^(h>>>16),0x7feb352d);
-  h=Math.imul(h^(h>>>15),0x846ca68b);
-  return ((h^(h>>>16))>>>0)/4294967296;
-}
+import {draw} from "./random.js?v=9d820b70d9";
+export {draw};
 
 export class LiveChannel extends AirChannel{
   constructor(w){
@@ -31,11 +35,11 @@ export class LiveChannel extends AirChannel{
     this.alts=new Map();
     this.inProgress=new Map();
     this.nextCarrier=new Map();
+    this.breathe=new Map();
     this.missed=null;
     this.turns=new Map();
-    const lines=w.field.metro?new Map([...extraLines({...w.field,metro:false}),...extraLines(w.field)]):extraLines(w.field);
-    for(const line of lines.values()){
-      this.book.set(line.key,line);
+    this.book=flightBook(w.field);
+    for(const line of this.book.values()){
       if(!line.alternateFor)continue;
       const base=line.alternateFor;
       if(!this.alts.has(base))this.alts.set(base,[base]);
@@ -47,7 +51,20 @@ export class LiveChannel extends AirChannel{
     }
   }
   get tuned(){return this.offline?null:this.w.tuned;}
-  canStart(q){return super.canStart(q)&&mayStart(this,q);}
+  pendingCorrection(station=this.tuned){
+    // Other asides (e.g. a wind check) share this tag. Protect the
+    // instructor's response to a readback error and requested repeats.
+    return this.queue.find(q=>q.station===station&&q.own&&q.at<=this.w.now+.85&&
+      (q.repeat||this.w.repair&&q.tag==="correction"));
+  }
+  repeatDue(station){return !!this.pendingCorrection(station)?.repeat;}
+  canStart(q){
+    // Don't fill the first gap with a routine call or a courtesy
+    // "we'll wait". Runway exit and urgent calls retain priority.
+    if(this.awaitGoGap&&q.station==="ctaf"&&
+       (q.priority<5||q.priority===5&&/\.(?:wait|waitingFor)$/.test(q.instruction)))return false;
+    return super.canStart(q)&&mayStart(this,q);
+  }
   transmit(text){
     if(this.reply?.station===this.tuned)this.reply=null;
     return super.transmit(text);
@@ -57,13 +74,32 @@ export class LiveChannel extends AirChannel{
     if(replacement&&replacement!==q.key){
       const line=this.book.get(replacement);
       if(!line||q.station!==line.station||q.target!==line.target||q.who!==line.who)throw Error("Invalid radio substitution "+replacement);
-      Object.assign(q,line,{instruction:line.alternateFor||line.key});
+      Object.assign(q,line,{take:line.take,instruction:line.alternateFor||line.key});
+    }
+    addressTraffic(this.w,q);
+    // Keep the rest of the frequency at its usual pace. Freeze this
+    // choice on the actual transmission, including retunes and replays.
+    if(q.own&&this.studentPilot&&q.station===this.w.station&&q.priority<9)q.studentPilot=true;
+    if(q.station==="ctaf"&&q.who){
+      const a=this.w.planes.get(q.who.id);
+      if(a?.phase==="final"){
+        a.lastFinal=this.w.now;
+        if(this.w.frame.finalMiles(a.p)<=.6)a.mile=true;
+      }
     }
     if(q.tag!=="courtesy"){
+      const previous=this.short;
       super.begin(q);
-      // A repeat may use a different recording as traffic changes.
-      // Link it to this order without replacing the order or its ID.
-      if(q.own&&q.repeat&&this.lastOwn?.station===q.station)q.repeatOf=this.lastOwn.serial;
+      if(q.own){
+        // A repeat may use a different recording as traffic changes.
+        // Link it to this order without replacing the order or its ID.
+        if(q.repeat&&this.lastOwn?.station===q.station)q.repeatOf=this.lastOwn.serial;
+        // Starting an unmonitored transmission must not unlock the
+        // short form in Help, the evaluator or the next readback.
+        q.shortID=this.short&&q.address===this.w.cs.abbrevSpoken;
+        this.short=previous;
+        if(q.key.endsWith(".sayFull"))this.short=this.w.contact=false;
+      }
       return;
     }
     // A radio check with someone else doesn't establish contact with
@@ -77,7 +113,12 @@ export class LiveChannel extends AirChannel{
   // The operational station changes only after a handoff. COM 1 can
   // already be on that station, including during another pilot's call.
   tune(station){
-    if(station!==this.tuned)return super.tune(station);
+    if(station!==this.tuned){
+      if(!super.tune(station))return false;
+      this.studentPilot=false;
+      return true;
+    }
+    this.studentPilot=false;
     this.w.station=station;
     this.lastOwn=this.missed=null;
     this.short=false;
@@ -85,8 +126,8 @@ export class LiveChannel extends AirChannel{
     return true;
   }
   put(key,options={}){
-    // Resolve ATIS aliases before choosing a voice take. Preserve the
-    // original instruction, including wind, on "say again" and replay.
+    // Keep the original instruction, including the wind observation,
+    // on "say again" and replay.
     const base=this.book.get(key)?.key||key,choices=this.alts.get(base);
     let selected=base;
     if(!options.repeat&&choices){
@@ -101,7 +142,11 @@ export class LiveChannel extends AirChannel{
   }
   // On a receiver change the transmitter keeps talking. Keep its actual
   // clock, callbacks and readback intact, independent of the speaker.
+  duration(q){
+    return this.receiverTime?.(this.w,q)??super.duration(q);
+  }
   park(q){
+    q.seconds??=this.duration(q);
     if(q===this.lastOwn)this.missed=q;
     this.inProgress.set(q.station,q);
   }
@@ -133,7 +178,11 @@ export class LiveChannel extends AirChannel{
       // Leave the same mic-release gap on an unmonitored channel.
       // Otherwise a new pilot beats the readback by a single tick.
       this.nextCarrier.set(station,w.now+.32);
+      const serial=this.serial;
       if(!w.done)q.end?.();
+      // Frequency selection changes the speaker, not the controller’s
+      // turn or the pause between exchanges on the other channel.
+      endTurn(this,q,serial,draw);
     }
     const other=new Map();
     this.queue=this.queue.filter(q=>q.expires>=w.now&&(!q.valid||q.valid()));
@@ -142,10 +191,17 @@ export class LiveChannel extends AirChannel{
       // together. In particular, don't start a 15-second intersection
       // exchange in the fraction of a second before a landing clearance.
       // Pilot readbacks and urgent calls keep their normal priority.
-      if(w.field.metro&&q.at<=w.now&&/\.(?:toTower\.(?:transit|fromNorth|windCheck|intersection)|fromTower\.launchStrip)$/.test(q.instruction)&&
-        (w.own.phase==="final"&&!w.accepted||[...w.planes.values()].some(a=>
-          a.phase==="base"&&!a.authorized||a.phase==="final"&&(!a.authorized||a.balk))))q.at=w.now+.45;
+      // Protect the final even when the inbound or transition request
+      // is finished and only Tower's answer is queued. Both airports
+      // can keep these pilots circling outside the Delta.
+      if(q.at<=w.now&&q.station==="tower"&&
+          (/\.(?:toTower\.(?:inbound\w+|transit|fromNorth)|fromTower\.(?:joinPattern|enter(?:South)?))$/.test(q.instruction)||
+           w.field.metro&&/\.(?:toTower\.(?:windCheck|intersection)|fromTower\.launchStrip)$/.test(q.instruction))&&
+          ((w.own.phase==="base"||w.own.phase==="final")&&!w.accepted||
+            [...w.planes.values()].some(a=>a.phase==="base"&&!a.authorized||a.phase==="final"&&(!a.authorized||a.balk))))
+        q.at=w.now+.45;
       if(q.station===this.tuned||q.at>w.now||this.inProgress.has(q.station)||w.now<this.nextCarrier.get(q.station))continue;
+      if(!mayStart(this,q))continue;
       const prior=other.get(q.station);
       if(!prior||q.priority>prior.priority||q.priority===prior.priority&&q.at<prior.at)other.set(q.station,q);
     }
@@ -184,6 +240,8 @@ export class LiveChannel extends AirChannel{
   }
   log(q){
     const entry=super.log(q);
+    if(q.studentPilot)entry.studentPilot=true;
+    entry.take=q.take;entry.voice=q.voice;
     if(q.repeatOf!=null)entry.repeatOf=q.repeatOf;
     entry.visit=this.w.com?.visit||0;
     entry.frequency=this.w.freq;
@@ -198,9 +256,18 @@ export class LiveChannel extends AirChannel{
   }
   finish(id){
     const active=this.active;
-    // A late retune cuts the start of the log even for a short offset.
-    if(active?.serial===id&&active.own&&!active.offset&&
-        (active===this.lastOwn||active.repeatOf!=null&&active.repeatOf===this.lastOwn?.serial))this.missed=null;
+    // The log clips the opening for any nonzero offset. Only hearing
+    // the complete call can resolve a missed order or authorize a new ID.
+    if(active?.own&&active.serial===id&&!active.offset){
+      const repeated=active.repeatOf!=null&&active.repeatOf===this.lastOwn?.serial;
+      if(active===this.lastOwn||repeated)this.missed=null;
+      // Once the student hears the clearance again, use the normal
+      // response window for this order. Keep any previous reminder.
+      const route=this.w.surfaceRoute;
+      if(repeated&&this.w.need==="taxiRead"&&route?.copying&&route.copying===route.issued)
+        route.copying=null;
+      if(active.station===this.w.station&&active.shortID)this.short=true;
+    }
     const serial=this.serial;
     super.finish(id);
     if(active?.serial===id)endTurn(this,active,serial,draw);

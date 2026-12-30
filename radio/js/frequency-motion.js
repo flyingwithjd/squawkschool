@@ -11,11 +11,59 @@ const lerp=(a,b,p)=>point(mix(a.u,b.u,p),mix(a.v,b.v,p),mix(a.ft,b.ft,p));
 const distance=(a,b)=>Math.hypot(a.u-b.u,a.v-b.v,(a.ft-b.ft)/22);
 
 const feetPerNM=1852/.3048;
-export function flightFrame(field,airport){
+// The crosswind leg and a 45-degree arrival share a midfield merge.
+// A long inbound from outside the Delta can now reach that point at
+// the same time as a closed-traffic departure. Give the inbound traffic
+// time to turn and make the downwind report before following it.
+export function downwindInterval(w,plane,minimum,after=0){
+  const others=[w.own,...w.planes.values()].filter(a=>a!==plane);
+  let interval=Math.max(minimum,...others.filter(a=>a.phase==="joiningDownwind").map(a=>a.remaining-after+23));
+  for(const a of others){
+    const eta=a.remaining-after;
+    // A go-around can reach midfield during the student's 360.
+    // Make room on the join, before the tracks meet on downwind.
+    if(a===w.own&&a.phase==="orbit"&&a.track)interval=Math.max(interval,eta+12);
+    if(a.phase==="arriving"&&a.joinedPattern&&eta<=interval+14)
+      interval=Math.max(interval,eta+18);
+  }
+  return interval;
+}
+// Keep the previous interval through a series of extended downwinds.
+// The leader may slow for a readback at the end of its current leg.
+// Re-evaluate at each extension, using distance along the track. These
+// buffers belong to the accelerated exercise clock.
+function downwindTime(a,end,seconds){
+  const w=a.w,f=w.frame;
+  if(!w.field.ops||end<=a.p.u)return seconds;
+  for(const b of [w.own,...w.planes.values()]){
+    if(a===b||!b.track||!["downwind","orbit"].includes(b.phase))continue;
+    const finish=b.track.path.at(b.track.path.length).u;
+    const circling=b.phase==="orbit";
+    const start=circling?finish:b.p.u;
+    if(start<=a.p.u)continue;
+    const gap=Math.min(.38*f.nm,start-a.p.u),extensionSpeed=106/22;
+    // Reserve the exit through the 360. If this track continues past
+    // it, allow time for the lead to fly the next extension as well.
+    if(circling){
+      // A gap already at the buffer leaves no extra room. Never divide
+      // by a near-zero distance and strand the follower on downwind.
+      const room=start-a.p.u-gap,leg=end-a.p.u;
+      if(room>0)seconds=Math.max(seconds,Math.min(b.remaining*leg/room,b.remaining+leg/extensionSpeed));
+    }else if(finish<=start)continue;
+    const target=end+gap;
+    const time=!circling&&target<=finish?b.remaining*(target-start)/(finish-start):
+      b.remaining+(target-finish)/extensionSpeed;
+    seconds=Math.max(seconds,time);
+  }
+  return seconds;
+}
+
+export function flightFrame(field,airport,layout){
   const heading=parseInt(field.rw,10)*10;
-  const angle=airport.rotDeg, cos=Math.cos(angle*rad),sin=Math.sin(angle*rad);
+  const angle=layout?.angle??airport.rotDeg, cos=Math.cos(angle*rad),sin=Math.sin(angle*rad);
   const local=(x,z,ft)=>point(x*cos+z*sin,-x*sin+z*cos,ft);
   const node=id=>{
+    if(layout?.nodes[id])return layout.nodes[id];
     const p=airport.nodes[id];
     return {...local(p.x,p.z,p.altFt),hdg:p.hdg};
   };
@@ -23,17 +71,17 @@ export function flightFrame(field,airport){
   const hold=node(T?"hs_28r":"hs_30"),exit=node(T?"clear_f":"clear_mid");
   // A full-stop visitor can take the earlier exit while a student
   // occupies Foxtrot. Both exits lead to the same parallel taxiway.
-  const golf=field.metro?point(node("rwy_28r_c").u,exit.v):null;
+  const golf=layout?layout.golf:field.metro?point(node("rwy_28r_c").u,exit.v):null;
   const line=node(T?"rwy_28r_lu":"rwy_30_lu");
   const ramp=node("ramp"),turn=node(T?"twy_b_w":"twy_a_w");
   const center=line.v,lane=turn.v;
-  const end=T?250:210,touch=T?145:135;
-  const nm=2*end*feetPerNM/airport.runways[0].footLength;
+  const end=layout?.end??(T?250:210),touch=end-(T?105:75);
+  const nm=2*end*feetPerNM/(layout?.length??airport.runways[0].footLength);
   // Pattern tracks are based on the landing direction. Reserve the last
   // part of each leg for the turn onto the next one.
   // Local departures plan to level below the 2,500 ft crossing route.
   // This is a scenario altitude. Assigned radar vectors have their own.
-  const localDepartureFt=2000;
+  const localDepartureFt=2000,outboundSpeed=nm/7.5;
   const down=center+side*.68*nm;
   const turnAt=end+.52*nm,corner=end+.7*nm;
   const climbOut=point(-end-.66*nm,center,725),baseUp=-end-.84*nm;
@@ -45,19 +93,21 @@ export function flightFrame(field,airport){
   });
   const glide=u=>Math.max(50,Math.min(1000,50+315*(u-end)/nm));
   const world=p=>({x:cos*p.u-sin*p.v,y:p.ft/22,z:p.u*sin+p.v*cos});
-  // The legacy pavement coordinate origin is offset from RWY 32. Use
-  // runway midfield as the reference for every airport-relative report.
+  // Airport-relative bearings, Delta boundaries and transit tracks
+  // share one fixed reference, even when the active strip is offset.
+  // Final distances and pattern legs still use the assigned runway.
+  const deltaCenter=layout?.deltaCenter??point(0,center);
   const fromField=(x,z,ft)=>{
     const p=local(x,z,ft);
-    return point(p.u,p.v+center,ft);
+    return point(p.u+deltaCenter.u,p.v+deltaCenter.v,ft);
   };
-  const relative=p=>world({...p,v:p.v-center});
-  const range=p=>Math.hypot(p.u,p.v-center)/nm;
+  const relative=p=>world({u:p.u-deltaCenter.u,v:p.v-deltaCenter.v,ft:p.ft});
+  const range=p=>Math.hypot(p.u-deltaCenter.u,p.v-deltaCenter.v)/nm;
   const outside=p=>!field.delta||range(p)>field.delta.radius||p.ft>field.delta.top;
   // Both the taxi path and the painted bay use these tangents. The
   // aircraft stops straight at the top, pointing toward the exit.
   const bay=node("runup"),reach=Math.min(26,hold.u-bay.u-13);
-  const bayPath=Array.from({length:49},(_,i)=>{
+  const bayPath=layout?.bayPath??Array.from({length:49},(_,i)=>{
     const t=(i-24)/24;
     const ease=.5+.5*Math.cos(Math.max(0,Math.abs(t)-.15)*Math.PI/.85);
     return point(bay.u+t*reach,lane+(bay.v-lane)*ease);
@@ -66,22 +116,22 @@ export function flightFrame(field,airport){
   // a pilot stopped on the parallel taxiway head-on. Visitors turn the
   // other way on Bravo / Alpha and use the second entrance to the apron.
   const gate=exit.u+24;
-  const visitorPark=[point(exit.u,lane),point(gate,lane),point(gate,lane-14),point(ramp.u+18,ramp.v+6)];
+  const visitorPark=layout?.visitorPark??[point(exit.u,lane),point(gate,lane),point(gate,lane-14),point(ramp.u+18,ramp.v+6)];
   // The line on the pavement follows the same tangent as the taxi track.
   const access=curve([exit,...visitorPark]);
   const parkingPath=Array.from({length:91},(_,i)=>access.at(i*access.length/90));
   // The track curves back toward the ramp after Bravo / Alpha. Clip
   // only the first section shared with the runway exit.
   const rampIn=parkingPath.slice(parkingPath.findIndex(p=>p.u>exit.u+11));
-  return {angle,cos,sin,local,node,world,fromField,relative,range,outside,localDepartureFt,delta:field.delta,side,hold,exit,golf,ramp,turn,line,center,lane,down,end,touch,corner,baseUp,bayPath,nm,climbOut,turnAt,visitorPark,rampIn,gate,
+  return {angle,cos,sin,local,node,deltaCenter,world,fromField,relative,range,outside,localDepartureFt,outboundSpeed,delta:field.delta,side,hold,exit,golf,ramp,turn,line,center,lane,down,end,touch,corner,baseUp,bayPath,nm,climbOut,turnAt,visitorPark,rampIn,gate,earlyPark:layout?.earlyPark,
     // Use one reporting window for the map, examples and radio. "Abeam"
     // is relative to the approach numbers, distinct from midfield.
     midfield:p=>Math.abs(p.u)<=.43*end,
     abeam:p=>Math.abs(p.u-end)<=.25*end,
     finalMiles:p=>(p.u-end)/nm,
     hdg:heading,rampOut:[turn,point(exit.u-14,lane)],
-    toHold:[point(hold.u,lane),hold],toExit:[point(exit.u,center),exit],
-    toPark:[point(exit.u,lane),turn,ramp],
+    toHold:layout?.toHold??[point(hold.u,lane),hold],toExit:[point(exit.u,center),exit],
+    toPark:layout?.toPark??[point(exit.u,lane),turn,ramp],
     turningOntoLeg:a=>Math.abs(diff(heading+(a.phase==="base"?180:0),a.hdg))<75,
     // Finish the turn and roll out on the extended runway centerline
     // before a pilot, the map or the Help sheet says "on final".
@@ -123,7 +173,7 @@ export function flightFrame(field,airport){
         length+=Math.hypot(p.u-start.u,p.v-start.v);
         start=p;
       }
-      return Math.max(minimum,length*7.5/nm);
+      return Math.max(minimum,length/outboundSpeed);
     },
     flyOut(name){
       const dir={north:0,northeast:45,east:90,southeast:135,south:180,southwest:225,west:270,northwest:315}[name]??heading;
@@ -230,6 +280,7 @@ export class TrackedAircraft{
     // The next instruction may arrive halfway through a turn. Begin
     // the new route along the actual heading, even for a go-around.
     const pos=this.p;
+    if(phase==="downwind"&&route.length)seconds=downwindTime(this,route.at(-1).u,seconds);
     const inFlight=pos.ft>10&&this.trail.length;
     // Do not project the last bit of bank back off a centerline that
     // the aircraft just intercepted. The final path is already tangent.

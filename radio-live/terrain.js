@@ -1,6 +1,6 @@
 // A Scaled, runway-up field chart. The scenery is deterministic so the
 // roads, water and neighbouring farms remain tied to a given airport.
-import {box,line,dot,TAU} from "./aerodrome.js?v=bd57d5d5b4";
+import {box,line,dot,TAU} from "./aerodrome.js?v=9d820b70d9";
 
 function ribbon(c,pts,width,outer,inner,mid){
   line(c,pts,outer,width+1.4);
@@ -130,7 +130,9 @@ const roads=[
 
 export function terrain(c,p,bounds,k){
   const {u,v,width,height}=bounds;
-  const seed=p.tower?1:p.start===-90?2:3;
+  // Butler and Twin Star now have full-length parallel taxiways.
+  // Keep their landmarks distinct and stable when the runway reverses.
+  const seed=p.secondary?4:p.tower?1:p.field==="KSQA"?2:3;
   const fill=c.createLinearGradient(u,v,u+width*.4,v+height);
   fill.addColorStop(0,"#152934");fill.addColorStop(1,"#101d2b");
   box(c,u-1,v-1,width+2,height+2,fill);
@@ -164,7 +166,7 @@ export function terrain(c,p,bounds,k){
   const top=p.secondary?-533:ramp.y-58,bottom=p.secondary?145:y+40;
   const west=p.secondary?-492:-h-32;
   const loop=p.secondary?[[west,top+15],[west,top,west+16,top],[153,top],[347,-326],
-    [347,-92],[h+28,y+26],[h+28,y+40,h+5,y+40],[10,y+40],[-60,bottom],[-379,bottom],
+    [347,35],[347,65,315,72],[29,72],[14,bottom],[-379,bottom],
     [west,-68],[west,top+15]]:[[-h-32,top+14],[-h-32,top,-h-13,top],[h-88,top],[h+28,rail-35],[h+28,bottom-21],[h+28,bottom,h+5,bottom],[-h-28,bottom],[-h-32,bottom-16],[-h-32,top+14]];
   c.beginPath();c.moveTo(...loop[0]);
   for(const a of loop.slice(1))if(a.length===4)c.quadraticCurveTo(...a);else c.lineTo(...a);

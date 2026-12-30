@@ -1,7 +1,7 @@
 // A busy frequency can delay a pilot or controller. Resolve moving facts
 // just before transmission. Use an actual take by the same speaker with
 // the same recipient and expected response.
-import {approachTraffic,turningOff} from "../radio/js/frequency-traffic.js?v=bd57d5d5b4";
+import {approachTraffic,turningOff} from "../radio/js/frequency-traffic.js?v=9d820b70d9";
 
 const departing=a=>["entering","lined","rolling","climb"].includes(a.phase);
 const landing=a=>["base","final","straightIn","downwind","arriving","entry"].includes(a.phase);
@@ -188,6 +188,10 @@ export function resolveCall(w,q){
     if(line==="base"||line==="spacing"&&!traffic.some(b=>b.phase==="final"||b.phase==="straightIn"))return id+"base";
   }
   if(line==="crosswind")return f.turningOntoLeg(actor)?key:id+"crosswindV";
+  if(["mileTouch","shortTouch"].includes(line)&&actor.phase==="final"&&actor.touch){
+    const d=f.finalMiles(actor.p);
+    return id+(d<.6?"shortTouch":d<1.5?"mileTouch":"touchFinal");
+  }
   if(["mile","longFinal","short"].includes(line)&&actor.phase==="final"&&!actor.touch){
     const miles=f.finalMiles(actor.p);
     const match=miles<.6?"short":miles<1.5?"mile":miles<2.5?"longFinal":"final";

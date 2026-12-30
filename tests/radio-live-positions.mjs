@@ -5,8 +5,10 @@ import {pilot} from "./radio-live-driver.mjs";
 import {recordedSeconds} from "./radio-live-duration.mjs";
 
 let checks=0;
-function setup(field,mission,seed,need){
-  const s=pilot({field,mission,seed,direction:"north"});
+// Keep the original position-specific regressions on their known
+// pavement. The reciprocals are exercised separately.
+function setup(field,mission,seed,need,wind=field==="KSQA"?240:320){
+  const s=pilot({field,mission,seed,wind,direction:"north"});
   s.drive(w=>w.need===need);
   s.check=(from,to,reason)=>{
     const example=s.flight.help().example;
@@ -250,26 +252,49 @@ for(const [seed,leg,remaining,reply] of [[0,"base",18,"fullOnBase"],[1,"base",18
 }
 // A student switches to Ground just as Tower finishes telling another
 // airplane to continue. Tower's release gap still belongs to that pilot.
-{
-  const s=pilot({field:"KSQM",mission:"around",seed:32,direction:"east"});
-  const {w,air}=s,begin=air.begin.bind(air),tower=[];
-  air.duration=q=>recordedSeconds(w,q,.9);
+for(const wind of [320,140]){
+  const s=pilot({field:"KSQM",mission:"departure",seed:0,wind,direction:"east"},1);
+  const {w,air,flight}=s,begin=air.begin.bind(air),tower=[];
+  air.duration=q=>recordedSeconds(w,q,.8);
   air.begin=q=>{
     begin(q);
-    if(q.station==="tower")tower.push([q.instruction,w.station]);
+    if(q.station==="tower")tower.push([q.instruction,w.tuned]);
   };
-  s.complete();
-  const index=tower.findIndex(([k])=>k==="tr-skyhawk.fromTower.continue");
-  assert.ok(index>=0);
-  assert.deepEqual(tower[index+1],["tr-skyhawk.toTower.continue","ground"]);
-  assert.ok(tower.slice(index+2).some(([k])=>k==="tr-skyhawk.toTower.around"));
+  // The lead departure starts its roll. Introduce a following pilot on
+  // final who will go around. Tune away while Tower has the mic.
+  s.until(()=>[...w.planes.values()].some(a=>a.phase==="rolling"));
+  const actor=w.fleet.findLast(b=>w.traffic.available(b));
+  const f=w.frame;
+  const traffic=w.traffic.spawn(actor,{u:f.end+f.nm,v:f.center,hdg:f.hdg,ft:365},"final");
+  traffic.balk=true;
+  w.traffic.final(traffic,42);
+  const id=actor.id+".";
+  s.until(()=>air.active?.instruction===id+"fromTower.continue",24);
+  const q=air.active;
+  const index=tower.length-1;
+  s.advance(air.duration(q)-.35);
+  assert.equal(air.active,q);
+  assert.ok(flight.changeStation("ground"));
+  s.until(()=>tower.length>=index+2,6);
+  assert.deepEqual(tower[index+1],[id+"toTower.continue","ground"]);
+  s.until(()=>tower.slice(index+2).some(([k])=>k===id+"toTower.around"),70);
   checks++;
 }
 
+// Join a real traffic sequence, with a slow arrival still on the
+// runway. A delay at the mic or a different pilot voice should not
+// decide whether this regression reaches the intended turnoff.
+function behindLanding(seed,seconds,wind=320){
+  const s=pilot({field:"KSQM",mission:"arrival",seed,wind,direction:"north"},1);
+  s.until(()=>[...s.w.planes.values()].some(a=>a.phase==="rollout"&&a.remaining<=seconds));
+  s.join();
+  s.drive(w=>w.need==="continue");
+  return s;
+}
 // A request to clarify is a response. Tower should never end the
 // approach for silence while still repeating the current instruction.
 {
-  const s=setup("KSQM","stop",8,"continue");
+  const s=behindLanding(8,19);
   s.until(()=>s.w.hadOpening&&s.w.replyTime>=12&&!s.air.busy,46);
   assert.equal(s.w.need,"continue");
   assert.equal(s.send(s.w.cs.fullSpoken+", say again slowly").act,"repeat");
@@ -285,7 +310,7 @@ for(const [seed,leg,remaining,reply] of [[0,"base",18,"fullOnBase"],[1,"base",18
 // actual landing clearance as the lead clears. Silence never accepts it.
 // A second call must still address our aircraft, with the same runway.
 {
-  const s=setup("KSQM","stop",21,"continue");
+  const s=behindLanding(21,16);
   const {air,w}=s;
   assert.equal(air.lastOwn.key,"tower.exiting");
   assert.ok(w.runway&&w.runway!=="own");
@@ -453,18 +478,22 @@ for(const defer of [false,true]){
 // Use the actual speech lengths. A readback that started on one leg
 // may still be on the air when the plane turns to the next leg.
 for(const [mission,seed,start,end,bad] of [
-  ["touch",9,"downwind","base",false],["stop",13,"base","final",false],
-  ["touch",9,"downwind","base",true],["stop",13,"base","final",true]
+  ["touch",2,"downwind","base",false],["stop",1,"base","final",false],
+  ["touch",2,"downwind","base",true],["stop",1,"base","final",true]
 ]){
-  const s=pilot({field:"KSQM",mission,seed,direction:"north"});
+  const s=pilot({field:"KSQM",mission,wind:320,seed,direction:"north"});
   const {w,air,flight}=s;
   air.duration=q=>recordedSeconds(w,q,1);
   s.drive(w=>w.need==="land"&&w.continuing);
-  s.advance(Math.max(0,w.own.remaining-2.25));
+  // A crossing pilot may be reporting overhead during the last
+  // seconds of base. Start on an actual gap in the same leg.
+  s.advance(Math.max(0,w.own.remaining-8));
+  s.until(()=>!air.busy,8);
   assert.equal(w.own.phase,start);
   const good=flight.help().example;
-  assert.ok(air.key());
-  s.advance(5);
+  const duration=Math.max(5,w.own.remaining+.75);
+  assert.ok(duration<=8.76&&air.key());
+  s.advance(duration);
   assert.equal(w.own.phase,end);
   const result=flight.send(bad?good.replace(/runway three two/i,"runway one eight"):good);
   if(bad){
@@ -482,7 +511,10 @@ for(const [mission,seed,start,end,bad] of [
 // Exiting the runway or rolling into crosswind does not invalidate
 // a handoff or a request to report midfield downwind.
 for(const [mission,need,to,act] of [["laps","exit","clear","exit"],["stop","reportNext","crosswind","pattern"]]){
-  const s=setup("KSQM",mission,mission==="laps"?1:2,need);
+  // With the recorded voices this stop-and-go has an open crosswind,
+  // so Tower asks for midfield before the pilot reaches the turn.
+  const s=setup("KSQM",mission,mission==="laps"?0:4,need);
+  if(need==="reportNext")assert.equal(s.w.own.phase,"climb");
   const {w,air,flight}=s;
   s.advance(Math.max(0,w.own.remaining-3));
   const good=flight.help().example;
@@ -532,6 +564,32 @@ for(const wait of [false,true]){
   assert.equal(w.need,wait?"altitudeCheck":"reportReaching");
   if(wait)assert.match(s.flight.help().example,/level at/);
   s.complete();
+  checks++;
+}
+// A touch-and-go announcement and the later short-final report
+// describe two positions. A delayed first report can cover both.
+for(const field of ["KSQA","KSQT"])for(const late of [true,false]){
+  const {w,air}=pilot({field,mission:"arrival",seed:1});
+  const f=w.frame,t=w.traffic;
+  air.queue=[];w.planes.clear();
+  const at=miles=>({u:f.end+miles*f.nm,v:f.center,ft:350});
+  const a=t.spawn(w.fleet[0],at(late?.41:1.3),"final");
+  a.touch=true;
+  t.offer(a,"","final",{delay:0});
+  const first=air.take();
+  assert.ok(first?.key.endsWith(".touchFinal"));
+  assert.match(first.text,/touch and go/i);
+  air.finish(first.serial);
+  w.now+=late?6:14;
+  a.p=at(.25);
+  t.offer(a,"","short",{delay:0});
+  const short=air.take();
+  if(late)assert.equal(short,null);
+  else{
+    assert.ok(short?.key.endsWith(".shortTouch"));
+    assert.match(short.text,/short final/i);
+    assert.notEqual(first.text,short.text);
+  }
   checks++;
 }
 console.log(checks+" position variants, moving reports, delayed readbacks, interrupted departures and amended vectors passed.");

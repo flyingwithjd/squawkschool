@@ -1,12 +1,13 @@
 // Controller-initiated questions are separate turns, never movement
 // authority. A plan can change while a runway is still unavailable.
-import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=bd57d5d5b4";
-import {reportsClear} from "../radio/js/frequency-position.js?v=bd57d5d5b4";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=bd57d5d5b4";
-import {point} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
-import {sector} from "./routes.js?v=bd57d5d5b4";
-import {trackHeading} from "./radar.js?v=bd57d5d5b4";
-import {draw} from "./channel.js?v=bd57d5d5b4";
+import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=9d820b70d9";
+import {namesExitRunway} from "../radio/js/frequency-position.js?v=9d820b70d9";
+import {clearAtExit} from "./taxi-readback.js?v=9d820b70d9";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=9d820b70d9";
+import {point} from "../radio/js/frequency-motion.js?v=9d820b70d9";
+import {sector} from "./routes.js?v=9d820b70d9";
+import {trackHeading} from "./radar.js?v=9d820b70d9";
+import {draw} from "./channel.js?v=9d820b70d9";
 
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|able|ready|we can|can do|that works|wilco|correct|sure|accept|we will|we ll take it|i can|we are)\b/;
 const no=/\b(?:negative|no|nope|unable|cannot|can t|won t|not ready|not able|need (?:more|a minute|another)|stand by)\b/;
@@ -98,19 +99,30 @@ export function readTower(w,c){
       return deny("Report your present position. Listen for a separate landing clearance.","repeatLeg");
     return verified(optional,{act:"atPoint",plan:c.stated?plan:null});
   }
+  const {exit,ops}=w.field;
+  const off=()=>new RegExp("\\b(?:"+exit.toLowerCase()+"|"+ops.off.toLowerCase()+")\\b").test(words);
+  // An exit or handoff gives no onward route. A pilot may confirm
+  // they will hold short or turn off without crossing another runway.
+  if(["exit","exitOnly","clearTower","parkWithTower"].includes(need)){
+    const movement=words.replace(/\bwithout (?:crossing|entering)\b/g," ");
+    if(/\b(?:cross(?:ing)?|across|(?:re ?)?enter(?:ing)?|line up|cleared|back ?taxi|taxi(?:ing)? (?:via|on|onto))\b/.test(movement))
+      return deny("Stay clear after exiting. Wait for Ground to issue a taxi route or crossing clearance.");
+  }
+  const reportedClear=()=>phase==="clear"&&clearAtExit(w,c.digits.replace(/\b(?:(?:liberty|summit(?: metro)?) )?tower\b/g," "));
   if(need==="exitOnly"){
-    if(conflict||unsafe||!/\b(?:foxtrot|f)\b/.test(words)||/\b(?:left|ground|switching|one two one)\b/.test(words))
-      return deny("Read back the right exit at Foxtrot. Stay on Tower.");
-    return verified(optional,{act:"stayTower",reportedClear:phase==="clear"&&reportsClear(words)});
+    if(conflict||!off()||/\b(?:ground|switching|one two one)\b/.test(words)||
+       (ops.hand==="left"?/\bright\b/:/\bleft\b/).test(words))
+      return deny("Read back the "+ops.hand+" exit at "+exit+". Stay on Tower.");
+    return verified(namesExitRunway(c.digits)?runway:{},{act:"stayTower",reportedClear:reportedClear()});
   }
   if(need==="parkWithTower"){
     if(bad||conflict||!parking.test(words)&&!back.test(words))return deny("Tell Tower if you’re going to the ramp or taxiing back.","parkQuery");
     return verified(optional,{act:"parkWithTower",back:back.test(words)&&!parking.test(words)});
   }
   if(need==="clearTower"){
-    if(!/\b(?:clear|off|vacated)\b/.test(words)||conflict||unsafe||!/\bfoxtrot\b/.test(words))
-      return deny("Report clear at Foxtrot and stay with Tower until the handoff.");
-    return verified(optional,{act:"clearTower"});
+    if(conflict||!reportedClear()||/\b(?:ground|switching|one two one)\b/.test(words))
+      return deny("Report clear at "+exit+" and stay with Tower until the handoff.");
+    return verified(namesExitRunway(c.digits)?runway:{},{act:"clearTower"});
   }
   if(need==="listen"&&w.plan==="tng"&&["base","downwind"].includes(phase)&&!bad&&!conflict&&
       (leaving||remain.test(words))&&/\b(?:after|following|then|depart|turnout|stay(?:ing)?|remain(?:ing)?)\b/.test(words)&&
@@ -162,7 +174,7 @@ function amendedDeparture(w,d){
 }
 
 function extraCircuit(w){
-  const f=w.frame,p=w.own;
+  const f=w.frame,p=w.own,downAt=w.downAt;
   const radius=.44*f.nm,route=[];
   for(let i=1;i<=64;i++){
     const a=i*Math.PI/32;
@@ -177,6 +189,9 @@ function extraCircuit(w){
     // on downwind, just like any other approach.
     w.expect("backDownwind");
     w.flyDownwind(end,38);
+    // This was a spacing turn, not a new lap. Someone who reached
+    // midfield during the turn is still following this aircraft.
+    w.downAt=downAt;
   });
   w.note("Extra spacing","You made a left 360 outside the right-hand pattern. Report back on downwind.");
 }
@@ -432,8 +447,8 @@ export function towerMonitor(w){
   }
 }
 export function towerCue(w,{cue,ack,ask,rw}){
-  const n=w.need;
-  if(w.stayWithTower&&n==="listen"&&w.own.phase==="rollout")return cue("Exit right at Foxtrot","Stay on Tower. Report only once clear if requested.");
+  const n=w.need,{exit,ops}=w.field;
+  if(w.stayWithTower&&n==="listen"&&w.own.phase==="rollout")return cue("Exit "+ops.hand+" at "+exit,"Stay on Tower. Report only once clear if requested.");
   if(w.awaitReport&&n==="listen")return cue(w.reportPoint==="base"?"Report turning right base":"Report abeam the numbers","Keep listening. Make the position report when you reach the reporting point.");
   if(w.own.phase==="orbit"&&n==="listen")return cue("Making one left 360","Report when you’re back on the right downwind.");
   switch(n){
@@ -465,9 +480,9 @@ export function towerCue(w,{cue,ack,ask,rw}){
       cue("Report your current position","You’ve passed the numbers. Tell Tower where you are now.",ask("right downwind past the numbers, "+rw)):
       cue("Back on downwind","The turn is complete. Recheck the sequence and tell Tower you’re back.",ask("back on right downwind "+rw));
     case "exitOnly":return w.own.phase==="clear"?
-      cue("Stay on Tower","Report clear at Foxtrot and wait for Tower’s handoff.",ack("clear of "+rw+" at Foxtrot, staying with you")):
-      cue("Stay on Tower","Read back the exit. Wait for a handoff before switching to Ground.",ack("right at Foxtrot, "+(w.reportClear?"will report clear":"staying with you")));
-    case "clearTower":return cue("Report clear to Tower","Your airplane is clear at Foxtrot. You’re still on Tower.",ask("clear of "+rw+" at Foxtrot"));
-    case "parkWithTower":return cue("Where are you parking?","Tell Tower if you’re heading to the FBO or want to go again.",ask("FBO ramp"),ask("request taxi back for departure"));
+      cue("Stay on Tower","Report clear at "+exit+" and wait for Tower’s handoff.",ack("clear of "+rw+" at "+exit+", staying with you")):
+      cue("Stay on Tower","Read back the exit. Wait for a handoff before switching to Ground.",ack(ops.hand+" at "+exit+", "+(w.reportClear?"will report clear":"staying with you")));
+    case "clearTower":return cue("Report clear to Tower","Your airplane is clear at "+exit+". You’re still on Tower.",ask("clear of "+rw+" at "+exit));
+    case "parkWithTower":return cue("Where are you parking?","Tell Tower your parking destination or request another departure.",ask(w.field.metro?"north ramp":"FBO ramp"),ask("request taxi back for departure"));
   }
 }

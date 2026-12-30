@@ -1,7 +1,7 @@
-import {deviceGap,receiverNoise} from "./reception.js?v=bd57d5d5b4";
-import {trafficPilot} from "./traffic-voices.js?v=bd57d5d5b4";
-import {DIGITS_TTS} from "./callsign.js?v=bd57d5d5b4";
-import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=bd57d5d5b4";
+import {deviceGap,receiverNoise} from "./reception.js?v=9d820b70d9";
+import {trafficPilot} from "./traffic-voices.js?v=9d820b70d9";
+import {DIGITS_TTS} from "./callsign.js?v=9d820b70d9";
+import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=9d820b70d9";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -430,7 +430,7 @@ export function createRadioAudio() {
   }
 
   let lastSpeechOk = null; // null = unknown, true = a voice started, false = no voice played
-  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, controllerVoice, transmitter=null, audioUrl = null, recordingOnly=false, breakup=false, frequencyTake=null, onStart = null, onEnd = null, onNoVoice = null } = {}) {
+  function speak({ volume=1,speed=1, clean=false, text, role = "ground", realism = "guided", pilotVoice, controllerVoice, transmitter=null, audioUrl = null, recordingOnly=false, breakup=false, frequencyTake=null, playbackOffset=0, onStart = null, onEnd = null, onNoVoice = null } = {}) {
     const wasSpeaking = !unlockPending && "speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     stop();
     const mySeq = speechSeq;
@@ -447,7 +447,7 @@ export function createRadioAudio() {
         if(caller)pilotSources.set(caller,{recorded:true});
         onStart?.(seconds);
       };
-      const options={text,role,pilotVoice,controllerVoice,trafficSlot:pilot?.slot,volume,speed,clean,realism,transmitter,onStart:started,onEnd,onNoVoice,recordingOnly,breakup,frequencyTake};
+      const options={text,role,pilotVoice,controllerVoice,trafficSlot:pilot?.slot,volume,speed,clean,realism,transmitter,onStart:started,onEnd,onNoVoice,recordingOnly,breakup,frequencyTake,playbackOffset};
       const fallback=()=>{
         if(!recordingOnly && (!caller || (!assigned && reserveDevicePilot(caller)))){
           return speak({volume,speed,clean,text,role,realism,transmitter,audioUrl:false,onStart,onEnd,onNoVoice,breakup});
@@ -596,7 +596,7 @@ export function createRadioAudio() {
     if(!c)return Promise.resolve(null);
     const abort=new AbortController();
     const timeout=setTimeout(()=>abort.abort(),5000);
-    preparing=import("./overlap.js?v=bd57d5d5b4")
+    preparing=import("./overlap.js?v=9d820b70d9")
       .then(({overlapExamples})=>overlapExamples(c,abort.signal))
       .then(samples=>examples=samples,()=>null)
       .finally(()=>{clearTimeout(timeout);preparing=null});
@@ -651,7 +651,7 @@ export function createRadioAudio() {
       activeTimer=setTimeout(fail,9000);
       // Unlock the audio context on the gesture as before. Only fetch the
       // phrase indexes when there is actually a transmission to play.
-      const transmission=options.clip || import("./recordings.js?v=bd57d5d5b4").then(({prepareTransmission})=>
+      const transmission=options.clip || import("./recordings.js?v=9d820b70d9").then(({prepareTransmission})=>
         done ? null : prepareTransmission(c,options,abort.signal));
       Promise.all([transmission,waitForOutput(c,abort.signal)])
         .then(async ([buf])=>{
@@ -668,8 +668,8 @@ export function createRadioAudio() {
           gain.connect(c.destination);
           source=c.createBufferSource();
           source.buffer=buf;
-          // The recording already has the student's playback speed.
-          // Only the existing real-radio effect changes the pitch.
+          // The live receiver has already applied its complete cadence
+          // in atSpeed. Keep the older lesson preset's playback rate.
           const station=prof===ROLE_PROFILES.atis || prof===ROLE_PROFILES.awos;
           source.playbackRate.value=realism==="real"&&!station?1.07:1;
           if(clean || mobileOutput) source.connect(gain);
@@ -684,7 +684,7 @@ export function createRadioAudio() {
           // A COM receiver joining a transmission in progress only hears
           // its remaining audio. Offset is elapsed time at playback speed.
           const duration=buf.duration/source.playbackRate.value;
-          const offset=Math.min(duration,Math.max(0,options.frequencyTake?.offset||0));
+          const offset=Math.min(duration,Math.max(0,options.frequencyTake?.offset||options.playbackOffset||0));
           source.start(c.currentTime+(clean?0:.055),offset*source.playbackRate.value);
           // An interrupted device can stop advancing without firing onended.
           // Never leave the radio busy forever or replay a partial call over itself.

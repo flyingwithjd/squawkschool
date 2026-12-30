@@ -4,7 +4,9 @@
 // Sample the aircraft when the mic opens, including stations the student
 // isn't listening to. A transcript by itself can't expose a late report.
 import assert from "node:assert/strict";
-import {secondary,crossingAxes} from "../radio-live/fields.js";
+import {secondary,strips} from "../radio-live/fields.js";
+import {taxiName} from "../radio-live/runways.js";
+import {speakRunway} from "../radio/js/callsign.js";
 import {pilot,readbacks} from "./radio-live-driver.mjs";
 import {recordedSeconds} from "./radio-live-duration.mjs";
 import {frequencyFields,available,directions,locationOf} from "../radio-live/flight.js";
@@ -43,7 +45,15 @@ function auditCall(w,q){
     if(order!=="roger"){
       const reply={key:station.replace(/^from/,"to")+"."+(readbacks[order]||order)};
       waiting.set(a,reply);
-      w.after(22,()=>check(waiting.get(a)!==reply||w.planes.get(a.id)!==a));
+      // A full N-number, altitude restriction and reporting point take
+      // up to 14s at the slow setting. Start the pilot timer on key-up,
+      // leaving room for a higher-priority go-around and its answer.
+      const end=q.end;
+      q.end=()=>{
+        end?.();
+        w.after(12,()=>check(waiting.get(a)!==reply||w.planes.get(a.id)!==a));
+      };
+      w.after(30,()=>check(waiting.get(a)!==reply||w.planes.get(a.id)!==a));
     }
   }
   if(q.who&&expected){
@@ -63,7 +73,7 @@ function auditCall(w,q){
   }
   if(call==="toGround.runup"){at("ramp");later(14,()=>a.phase==="taxi");}
   if(call==="toGround.bayExit"){at("runup");later(16,()=>["joining","hold","ready","entering"].includes(a.phase));}
-  if(call==="toGround.park"){at("clear");later(14,()=>a.phase==="parking"||a.phase==="parked");}
+  if(call==="toGround.park"||call==="toGround.parkGolf"){at("clear");later(14,()=>a.phase==="parking"||a.phase==="parked");}
   if(call==="fromTower.extend"){at("downwind");check(!extensions.has(a));}
   if(call==="toTower.extend"){at("downwind");extensions.add(a);}
   if(call==="fromTower.turn"||call==="fromTower.turnTouch"||call==="fromTower.turnContinue"){
@@ -75,10 +85,6 @@ function auditCall(w,q){
     check(extensions.delete(a));
   }
   if(call==="toTower.turn"||call==="toTower.turnTouch"||call==="toTower.turnContinue")later(16,()=>["base","final","around"].includes(a.phase));
-  if(call==="toTower.northRead"||call==="toTower.southRead"){
-    const heading=call==="toTower.northRead"?0:180;
-    later(70,()=>Math.abs(yaw(a.hdg,heading))<25);
-  }
   if(call==="fromTower.continue")check(w.runway&&w.runway!==a.id);
   if(call==="fromTower.contact")at("clear");
   if(call==="fromTower.clear"){at("rollout");check(!a.golf);}
@@ -86,7 +92,7 @@ function auditCall(w,q){
     at("rollout");check(a.golf&&p.u>f.golf.u+10&&Math.abs(p.v-f.center)<1);
   }
   if(call==="toGround.clearGolf"){
-    at("clear");check(a.golf&&locationOf(w,a)==="Clear at Golf");
+    at("clear");check(a.golf&&locationOf(w,a)==="Clear at "+taxiName[w.field.ops.early]);
     total.golf=(total.golf||0)+1;
   }
   if(call==="tower.reportAbeam"){at("downwind");check(p.u<f.end);}
@@ -124,7 +130,14 @@ function auditCall(w,q){
     at("overhead");
     check(range>=.48&&p.ft===2500&&(f.relative(p).z>0)===a.southbound);
   }
-  if(/six miles (north|south)/i.test(text)){
+  if(call.startsWith("toTower.inbound")){
+    const {x,z}=f.relative(p),direction=Math.atan2(x,-z)*180/Math.PI;
+    const sector=Math.round(direction/90);
+    const word=["north","east","south","west"][(sector+4)%4];
+    check(Math.abs(range-6)<.5&&p.ft===2000&&!a.joinedPattern);
+    check(Math.abs(direction-sector*90)<22.5&&text.includes("six miles "+word));
+    check(text.includes("inbound with "+w.weather.atisWord)&&/^\w+ Tower, November /.test(text));
+  }else if(/six miles (north|south)/i.test(text)){
     const fromNorth=/six miles north/i.test(text);
     check(Math.abs(range-6)<.5&&fromNorth===(f.relative(p).z<0)&&p.ft===2500);
     check(text.includes(fromNorth?"southbound":"northbound")&&a.southbound===fromNorth);
@@ -151,7 +164,7 @@ function auditCall(w,q){
   if(q.who&&/turning (?:left|right) crosswind/i.test(text))at("crosswind");
   if(q.who&&/going around/i.test(text))at("around");
   if(q.who&&/rolling out|turning off/i.test(text))at("rollout");
-  if(q.who&&/turning off/i.test(text))check(p.u<f.exit.u+.1*f.nm);
+  if(q.who&&/turning off/i.test(text))check(p.u<(a.golf?f.golf:f.exit).u+.1*f.nm);
   // Check against the actual extended centerline, independently of
   // the simulator's phase. A plane finishing base can be 90 degrees off.
   if(q.who&&phase==="final"&&/\bfinal\b/i.test(text)){
@@ -210,7 +223,15 @@ function auditCall(w,q){
         check(w.air.queue.some(next=>w.field.tower?
           next.target===a.id&&next.key.endsWith(".fromTower.cancel"):
           next.who===a.actor&&next.key.endsWith(".holding")));
-      }else check(["entering","rolling"].includes(a.phase)&&w.runway===a.id);
+      }else{
+        check(["entering","rolling"].includes(a.phase)&&w.runway===a.id);
+        // Check the heading after a real departure. A pilot ordered to
+        // cancel and hold must stay put until issued a new clearance.
+        if(call==="toTower.northRead"||call==="toTower.southRead"){
+          const heading=call==="toTower.northRead"?0:180;
+          later(64,()=>Math.abs(yaw(a.hdg,heading))<25);
+        }
+      }
       total.departures++;
     };
   }
@@ -219,14 +240,16 @@ function auditCall(w,q){
     at("base","downwind","final");
     check(w.slot===a.id);
   }
-  if(/(?:right (?:turn )?at|turn right (?:on|at)) Foxtrot/i.test(text)){
+  if(!a.golf&&/(?:^|, |turn )(?:left|right)(?: turn)? at (?:Foxtrot|Hotel|Echo|Bravo|Delta|Papa)\b/i.test(text)){
     at("rollout");check(p.u>f.exit.u+10&&Math.abs(p.v-f.center)<1);
+    check(new RegExp("\\b"+w.field.ops.hand+"(?: turn)? at "+w.field.exit+"\\b","i").test(text));
     total.foxtrot++;
   }
-  if(q.who&&!/stay clear/i.test(text)&&/(?:clear of (?:Runway )?|off Runway )(?:two four|three two|three zero)/i.test(text)){
+  if(q.who&&!/stay clear/i.test(text)&&/(?:clear of (?:Runway )?|off Runway )(?:one|two|three|five|six)/i.test(text)){
     const exit=a.golf?f.golf:f.exit;
     at("clear");check(!p.ft&&w.runway!==a.id&&Math.hypot(p.u-exit.u,p.v-exit.v)<1);
-    if(w.field.metro)check(a.golf?/at Golf/i.test(text):/at Foxtrot/i.test(text));
+    check(text.toLowerCase().includes(speakRunway(w.field.rw).toLowerCase()));
+    if(w.field.metro)check(text.includes("at "+(a.golf?taxiName[w.field.ops.early]:w.field.exit)));
   }
   if(q.who&&/\b(?:at|from) the ramp/i.test(text))at("ramp");
   if(q.who&&/run-up complete|in the run-up area/i.test(text))at("runup");
@@ -235,20 +258,20 @@ function auditCall(w,q){
     const b=w.planes.get(w.runway);
     check(b?.phase==="rollout"&&b.p.u<(b.golf?f.golf:f.exit).u+.1*f.nm);
   }
-  if(/traffic on Bravo/i.test(text))check(other.some(b=>!b.p.ft&&Math.abs(b.p.v-f.lane)<6));
-  if(/traffic at Mike/i.test(text))check(inPhase("hold","ready","joining","entering","taxi"));
+  if(text.includes("traffic on "+w.field.taxiway))check(other.some(b=>!b.p.ft&&Math.abs(b.p.v-f.lane)<6));
+  if(text.includes("traffic at "+w.field.hold))check(inPhase("hold","ready","joining","entering","taxi"));
   if(/landing traffic/i.test(text))check(inPhase("arriving","entry","downwind","base","final","straightIn"));
   if(/traffic on short final/i.test(text))check(other.some(b=>b.phase==="final"&&f.finalMiles(b.p)>=0&&f.finalMiles(b.p)<.65));
   if(q.station==="ctaf"&&/number two|for the traffic ahead/i.test(text))
     check(other.some(b=>["base","final"].includes(b.phase)||b.phase==="downwind"&&b.p.u>p.u));
   if(/traffic on downwind/i.test(text))check(inPhase("downwind"));
   if(/traffic (?:on|for the traffic on) final/i.test(text))check(inPhase("final"));
-  if(/^ground\.wait(?:5L|5R|32R)$/.test(key)){
+  if(/^ground\.wait\d+[LR]$/.test(key)){
     check(w.stripTraffic&&key==="ground.wait"+w.stripTraffic.gate.rw);
   }else if(/departing traffic|traffic departing/i.test(text)){
     const parallel=w.stripTraffic;
     check(inPhase("hold","ready","lined","entering","rolling","climb","outbound")||
-      parallel?.gate.jet&&["atStrip","ontoStrip","onStrip","departStrip"].includes(parallel.phase));
+      parallel?.gate.parallel&&["atStrip","ontoStrip","onStrip","departStrip"].includes(parallel.phase));
   }
   if(q.key.includes("-tr-")){
     const lead=w.planes.get(q.key.slice(q.key.indexOf("tr-")));
@@ -289,7 +312,8 @@ function auditCall(w,q){
 }
 
 function positions(w){
-  const all=[w.own,...w.planes.values()].filter(a=>a.phase!=="observer");
+  // A pilot who has changed frequencies still occupies the sky.
+  const all=[w.own,...w.planes.values(),...w.traffic.offFrequency.values()].filter(a=>a.phase!=="observer");
   const f=w.frame;
   for(const [i,a] of all.entries()){
     const {phase,p}=a;
@@ -303,8 +327,11 @@ function positions(w){
       assert.notEqual(w.surfaceRoute?.reserved,a.gate.rw);
     }
     if(w.northRamp&&a===w.own){
-      for(const {id,axis,value} of crossingAxes){
-        if(Math.abs(p[axis]-value)>secondary.hold)continue;
+      const chart=f.toChart(p);
+      for(const {id:base,opposite,axis,at,start,end} of strips){
+        const along=chart[axis==="u"?"v":"u"];
+        if(Math.abs(chart[axis]-at)>secondary.hold||along<start||along>end)continue;
+        const id=[140,230].includes(w.field.ops.heading)?opposite:base;
         assert.equal(w.surfaceRoute?.reserved,id,"Entering "+id+" without permission");
         assert.equal(w.surfaceRoute.copied.at(-1)?.cross,id,"Entering "+id+" before readback");
         assert.notEqual(w.stripTraffic?.gate.rw,id,"Entering an occupied runway");
@@ -315,7 +342,10 @@ function positions(w){
     if(phase==="crossing")assert.equal(p.ft,1500);
     if(phase==="lined")assert.ok(!a.track&&Math.abs(p.v-f.center)<1&&Math.abs(yaw(f.hdg,a.hdg))<1);
     if(phase==="rolling")assert.ok(Math.abs(p.v-f.center)<1&&Math.abs(yaw(f.hdg,a.hdg))<1);
-    if(w.field.tower&&["downwind","base","final","crosswind","arriving","joiningDownwind"].includes(phase))assert.ok(!f.outside(p),[a.id,phase,Math.round(a.p.u),Math.round(a.p.v),a.age,w.now].join(" / "));
+    if(w.field.tower&&phase==="arriving"&&a.joinedPattern!=null){
+      if(!a.joinedPattern)assert.ok(f.outside(p)&&p.ft===2000,"Inbound before Tower response");
+      else if(f.range(p)<1.5)assert.equal(p.ft,1000);
+    }else if(w.field.tower&&["downwind","base","final","crosswind","arriving","joiningDownwind"].includes(phase))assert.ok(!f.outside(p),[a.id,phase,Math.round(a.p.u),Math.round(a.p.v),a.age,w.now].join(" / "));
     // Detect stacked tracks and overlapping ground traffic in the model.
     // These thresholds are regression tolerances, not separation minima.
     for(let j=i+1;j<all.length;j++){
@@ -417,7 +447,7 @@ function fly(field,mission,seed,listen,rate,start){
   try{
     if(listen){s.advance(Number(process.env.REALISM_SECONDS||780));total.listens++;}
     else if(exitPause&&w.field.metro&&start==="arrival"){
-      // Wait clear at Foxtrot. If Golf is used, ask for a taxi-back
+      // Wait clear of the assigned runway. If Golf is used, ask for a taxi-back
       // either just before or just after Ground starts the visitor.
       s.drive(w=>w.need==="clear");
       const until=w.now+exitPause;
@@ -432,9 +462,9 @@ function fly(field,mission,seed,listen,rate,start){
         s.until(()=>!air.busy&&!w.pending);
         s.send(flight.help().alternative);
         if(seed%3===1){
-          // Delay *after* Ground has assigned eastbound Bravo, while a
-          // second pilot is waiting at Golf to taxi the other way.
-          s.drive(w=>w.need==="taxiBack");
+          // Delay *after* receiving the first taxi segment, including
+          // cases with a visitor waiting to use the same pavement.
+          s.drive(w=>w.need==="taxiRead");
           s.advance(exitPause*.65);
         }
         s.drive(w=>w.own.phase==="hold");

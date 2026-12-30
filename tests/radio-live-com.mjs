@@ -78,6 +78,36 @@ for(const leaveAt of ["pending","active","after"]){
   sent(f);
   assert.ok(["rolling","entering"].includes(w.own.phase),w.own.phase);
 }
+// The first shortened address can start just as the student retunes.
+// Even a 230 ms offset clips the log. Wait for a complete repeat before
+// allowing the suffix, and continue to accept the full registration.
+{
+  const f=new Flight({...config,wind:140,tail:"N816CM"}),w=f.world,a=w.air,cs=w.cs;
+  sent(f,"Liberty Tower, "+cs.fullSpoken+", radio check.");
+  const first=waitFor(f,q=>q.own);
+  assert.equal(first.address,cs.fullSpoken);
+  a.finish(first.serial);
+  sent(f);
+  const order=waitFor(f,q=>q.own);
+  assert.equal(order.address,cs.abbrevSpoken);
+  const full=f.help().example,short=full.replace(cs.fullSpoken,cs.abbrevSpoken);
+  assert.notEqual(short,full);
+  f.tick(.1);assert.ok(f.changeStation("ground"));
+  f.tick(.13);assert.ok(f.changeStation("tower"));
+  const resumed=a.take();
+  assert.ok(Math.abs(resumed.offset-.23)<.001);
+  assert.match(a.received.at(-1).text,/^…/);
+  a.finish(resumed.serial);
+  assert.ok(!a.short);
+  assert.equal(w.preview(short).reply,"sayFull");
+  assert.equal(w.preview(full).act,"takeoff");
+  assert.match(f.help().example,/say again/i);
+  assert.equal(sent(f).act,"repeat");
+  const repeated=waitFor(f,q=>q.repeat);
+  a.finish(repeated.serial);
+  assert.ok(a.short&&!a.missed);
+  for(const text of [full,short])assert.equal(w.preview(text).act,"takeoff");
+}
 // A standby edit, a frequency transfer and an ATC handoff are distinct.
 {
   const f=new Flight(config),w=f.world,a=w.air,c=w.com;
@@ -136,7 +166,7 @@ for(const {id:field} of frequencyFields){
     const q=waitFor(f,()=>true,65);
     assert.equal(q.station,s.id);
     assert.equal(w.freq,s.freq);
-    if(!s.weather)assert.ok(takeFor({id:s.field},q.key));
+    if(!s.weather)assert.ok(takeFor({id:s.field},q.key,q));
     if(!s.local){
       assert.equal(q.remote,s.field);
       assert.ok(!q.who&&!q.target);
@@ -163,7 +193,7 @@ for(const {id:field} of frequencyFields){
         assert.equal(q.station,w.tuned);
         if(q.offset)partial++;
         if(q.remote)remote++;
-        assert.ok(q.tag==="weather"||takeFor({id:q.remote||field},q.key));
+        assert.ok(q.tag==="weather"||takeFor({id:q.remote||field},q.key,q));
         assert.ok(!q.own);
         if(last!==undefined&&q.serial!==last){
           a.finish(last);assert.equal(a.active,q);

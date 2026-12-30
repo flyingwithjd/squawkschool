@@ -3,15 +3,21 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=bd57d5d5b4";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=bd57d5d5b4";
-import {requestedPart} from "./clarifications.js?v=bd57d5d5b4";
-import {departureBearing,departureChecks} from "./departure.js?v=bd57d5d5b4";
-import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=bd57d5d5b4";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=bd57d5d5b4";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=9d820b70d9";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=9d820b70d9";
+import {requestedPart} from "./clarifications.js?v=9d820b70d9";
+import {departureBearing,departureChecks} from "./departure.js?v=9d820b70d9";
+import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=9d820b70d9";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=9d820b70d9";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
+const joinedPrefix=new RegExp("\\b("+aircraftNames+"|sky hawk|nov)(?=\\d)","gi");
+const livePrefix="(?:"+aircraftNames+"|sky hawk|nov|n)";
+const idNumber="(?:\\d{1,5}|"+[...Object.keys(WORD_TO_DIGIT),...Object.keys(COMPOUND_NUMS)].join("|")+")";
+const idNM=new RegExp("\\b("+livePrefix+"\\s*\\d{1,3})nm\\b","gi");
+const idLetters=new RegExp("\\b("+livePrefix+"\\s*"+idNumber+"(?:\\s+"+idNumber+"){0,4})"+
+  "\\s+([a-hj-np-z])(?:\\s+([a-hj-np-z]))?\\b(?![-\\s]ray\\b)","gi");
 const initialType=new RegExp("(?:^|\\b(?:tower|ground|approach|departure|traffic) )("+aircraftNames+")$");
 const aircraftRegistration=new RegExp(aircraftPrefix.source+" \\d+[a-z]{0,2}\\b","g");
 const aircraftModels=new Map(RADIO_AIRCRAFT.flatMap(a=>a.names.map(name=>[name.toLowerCase(),a.model])));
@@ -537,7 +543,7 @@ function signOff(words,parts){
   return {id,start,end,labeled:false};
 }
 
-function matchesCallsign(norm, callsign, allowAbbrev = true, taxiReadback = false) {
+function matchesCallsign(norm, callsign, allowAbbrev = true, taxiReadback = false, liveID = false) {
   // Match whole registration tokens. A wrong full ID must never count as a valid suffix.
   const parts = norm.compactTokens;
   const ids = [];
@@ -573,28 +579,37 @@ function matchesCallsign(norm, callsign, allowAbbrev = true, taxiReadback = fals
       }
       if (/^\d+[a-z]{0,2}$/.test(next) && !/[a-z]$/.test(id) ||
           /^[a-z]$/.test(next) && !/[a-z]{2}$/.test(id) && norm.words[i+1]!=="a" ||
-          /^[a-z]{2}$/.test(next) && next===callsign.bodyLower.slice(-2)) id+=parts[++i];
+          // AT in “Alfa Tango at the ramp” must not be appended twice.
+          // Equally, “816 at the ramp” doesn't identify 816AT.
+          /^\d+$/.test(id) && /^[a-z]{2}$/.test(next) && next===callsign.bodyLower.slice(-2) &&
+          (!liveID || !parts[i+2] || /^(?:at|with|from|on|holding|request)$/.test(norm.words[i+2]) ||
+           suffixLength(norm.words,i+1)===2)) id+=parts[++i];
       else break;
-    }
-    // A corrected registration supersedes the earlier one. Corrections
-    // confined to a runway, heading or altitude do not erase the callsign.
-    const correction = norm.words.lastIndexOf("correction",i);
-    if (/\d[a-z]{1,2}$/.test(id) && correction>lastCorrection) {
-      ids.length=0;
-      lastCorrection=correction;
     }
     // A frequency, heading, squawk or distance alone cannot identify a
     // numeric-tail aircraft even when the digits match its last three.
     const before=norm.words[start-1];
-    const labeled=parts[start].startsWith("n") || aircraftPrefix.test(before || "") ||
+    const labeled=parts[start].startsWith("n") || aircraftPrefix.test(before || "") || liveID&&/^(?:n|nov)$/.test(before) ||
       norm.words.slice(Math.max(0,start-2),start).join(" ")===callsign.typeLower;
+    // A corrected registration supersedes the earlier one, including
+    // “correction, November 12345”. A corrected heading, altitude or
+    // runway does not replace the aircraft identification.
+    const correction = norm.words.lastIndexOf("correction",i);
+    if ((/\d[a-z]{1,2}$/.test(id)||liveID&&labeled) && correction>lastCorrection) {
+      ids.length=0;
+      lastCorrection=correction;
+    }
     // A three-digit sign-off in “birds on the runway, 345” cannot be
     // the runway. Keep the usual guard after an actual runway cue.
     const afterRunway=before==="runway" && !(norm.words[start-2]==="the" && id.length>=3);
     const repeatSignoff=before==="squawk" && id.length===3 &&
       /(?:\bsay again|\brepeat)(?: the)?$/.test(norm.words.slice(0,start-1).join(" "));
+    // “Resume own navigation, VFR altitudes, 263” has no assigned
+    // altitude. The last digits may be an authorized pilot sign-off.
+    const navSignoff=liveID&&allowAbbrev&&id.length===3&&before==="altitude"&&
+      norm.words.slice(0,start).join(" ").endsWith("resume own navigation vfr altitude");
     if (/^\d+$/.test(id) && !labeled &&
-       (afterRunway || !repeatSignoff && /^(?:point|decimal|level|squawk|squawking|code|maintain|altitude|at|through)$/.test(before) ||
+       (afterRunway || !repeatSignoff && !navSignoff && /^(?:point|decimal|level|squawk|squawking|code|maintain|altitude|at|through)$/.test(before) ||
         before==="heading" && norm.words[start-2]!=="runway" ||
         /^(?:thousand|hundred|miles?|feet|ft)$/.test(norm.words[i+1]))) continue;
     ids.push({id,start,end:i+1,labeled});
@@ -870,7 +885,21 @@ function repairClippedPapa(text) {
 }
 
 export function interpretTransmission(text,spec,ctx) {
+  // Preserve the registration suffix before normalizing ranges.
+  // “N816NM, 6NM north” contains just one distance.
+  if(ctx.liveID)text=text.replace(idNM,"$1 November Mike");
+  if(ctx.liveID&&ctx.abbrevAllowed)
+    text=text.replace(/(^|,\s*)(\d)nm(?=\s*(?:,|\.?$))/gi,"$1$2 November Mike");
   text = normalizePosition(text);
+  // Preserve typed or dictated prefixes joined directly to the digits.
+  // A compact N-number already has its own token in matchesCallsign.
+  if(ctx.liveID)text=text.replace(joinedPrefix,"$1 ")
+    // Separate letters from dictation can otherwise read as units or
+    // articles, e.g. “N 738 K T” or “November nine one four C A”.
+    .replace(idLetters,(phrase,prefix,a,b,offset,raw)=>{
+      if(!b&&a.toLowerCase()==="a"&&/^\s+(?:student|local|training|flight|single|twin)\b/i.test(raw.slice(offset+phrase.length)))return phrase;
+      return prefix+" "+spellString(a+(b||""));
+    });
   // "Say again the taxiing instructions" describes the instructions.
   // Keep a separate "taxiing via ..." as a conflicting movement.
   if(spec.requestRepeat)text=text.replace(/\btaxiing (?=instructions?\b)/gi,"taxi ");
@@ -879,7 +908,7 @@ export function interpretTransmission(text,spec,ctx) {
   // as "seven" or "um". Repair only the initial station address.
   if(ctx.airport?.id==="KSQX"){
     text=text.replace(/^(?:seven|um(?: at)?|summit metro) (?=ground\b|tower\b)/i,"Summit ")
-      .replace(/\bnorthwest(?:bound)? (?=ramp\b)/gi,"north ");
+      .replace(/\b(?:(?:north )?northwest(?:bound)?|northwest north) (?=ramp\b)/gi,"north ");
   }
   // In a downwind position report the decoder may split “abeam” into
   // separate sounds. Require both the leg and the landmark.
@@ -935,7 +964,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
   const ctaf=airport?.type==="nontowered" && !spec.radarService;
   const allowShort=ctaf || (towered ? abbrevAllowed ?? spec.allowAbbrev ?? false : spec.allowAbbrev ?? abbrevAllowed);
   const norm=normalizeAviationText(interpretTransmission(rawText,spec,ctx),callsign,allowShort?airport:null);
-  const cs=spec.callsign!==false && matchesCallsign(norm,callsign,allowShort,!!spec.taxiways);
+  const cs=spec.callsign!==false && matchesCallsign(norm,callsign,allowShort,!!spec.taxiways,ctx.liveID);
   // Keep a boundary where the registration was. Its digits and phonetic
   // suffix must not double as an ATIS code, taxiway, runway or vector.
   const identified=cs && (cs.ok || cs.earlyAbbrev);
@@ -944,10 +973,19 @@ export function evaluateTransmission(rawText, spec, ctx) {
   // In “we have the Cherokee, Two Sierra Papa” the type names the
   // traffic. In “traffic in sight, Cherokee Two Sierra Papa” it is ours.
   if(identified){
+    // Some decoders return “N 816 CM”. Interpret a separate N only
+    // immediately before the matched registration, never in the route.
+    if(ctx.liveID&&/^(?:n|nov)$/.test(prefix.at(-1)))prefix[prefix.length-1]="november";
     const length=aircraftPrefix.test(prefix.at(-1)||"")?1:/^(?:twin star|vision jet)$/.test(prefix.slice(-2).join(" "))?2:0;
     const prior=prefix.at(-length-1);
     const lookingFor=prior==="for" && /^(?:looking|searching|watching)$/.test(prefix.at(-length-2));
-    if(length && !lookingFor && !/^(?:the|that|a|see|spotted|following|follow|behind|got|have)$/.test(prior) &&
+    // In “hold short of November, N816CM” the registration already
+    // includes N. A lone “November Six Charlie Mike” is just the ID,
+    // even after “hold short of the”, and cannot supply a hold limit.
+    const taxiNovember=ctx.taxiReadback && prefix.at(-1)==="november";
+    const aircraftName=taxiNovember?!/^n\d/.test(norm.words[cs.start]):
+      !/^(?:the|that|a|see|spotted|following|follow|behind|got|have)$/.test(prior);
+    if(length && !lookingFor && aircraftName &&
        !(prefix.at(-1)==="star" && /^(?:to|direct|at|for|from|over|of)$/.test(prior))) {
       namedType=prefix.splice(-length).join(" ");
       // Either order of "Skyhawk November" uses two prefixes. Limit
@@ -1899,6 +1937,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
     // Live-frequency decisions need the same corrected, ID-free words
     // that the evaluator checked. Never treat a tail as a runway or ATIS.
     ...(ctx.includeBody ? {spoken,digits:body.digitText} : {}),
+    ...(ctx.liveID ? {labeledID:!!(cs?.labeled||namedType)} : {}),
   };
 }
 

@@ -13,7 +13,10 @@ export function endTurn(air,q,serial,draw){
     const item=w.need==="taxiRead"?w.surfaceRoute?.issued:null;
     const words=q.text.split(/\s+/).length;
     const extra=draw(w,"response-"+q.key,w.calls);
-    const seconds=item?10:
+    // A clearance received late on final needs an uninterrupted
+    // readback before the simulated approach reaches the threshold.
+    const late=w.need==="land"&&w.own.phase==="final";
+    const seconds=item||q.studentPilot||late?10:
       Math.min(8,5+Math.max(0,words-10)*.17+extra);
     air.reply={station:q.station,until:w.now+seconds,item};
     return;
@@ -34,7 +37,7 @@ export function endTurn(air,q,serial,draw){
   if(!next){
     // Keep a conversational pace within an exchange, then leave a
     // natural break before another aircraft starts a fresh request.
-    air.breathe={station:q.station,until:w.now+1.1+draw(w,"next-"+q.station,q.serial)*1.35};
+    air.breathe.set(q.station,w.now+1.1+draw(w,"next-"+q.station,q.serial)*1.35);
   }
 }
 
@@ -42,7 +45,11 @@ export function mayStart(air,q){
   if(q.own||urgent(q)||q.station==="ctaf")return true;
   const {reply,breathe,w}=air;
   if(reply?.station===q.station&&w.now<reply.until)return false;
-  if(breathe?.station===q.station&&w.now<breathe.until)return false;
+  if(w.now<breathe.get(q.station))return false;
+  // Keep this turn open for a repeat or readback correction. A routine
+  // call during the controller's key-up delay can take all of short final.
+  // Preserve readbacks already in progress and critical transmissions.
+  if(q.priority<7&&air.pendingCorrection(q.station))return false;
   return true;
 }
 

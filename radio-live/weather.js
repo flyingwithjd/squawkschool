@@ -1,5 +1,6 @@
-import {conditions} from "../radio/data/frequency-calls.js?v=bd57d5d5b4";
-import {towerAtis,weatherReport} from "../radio/data/regional.js?v=bd57d5d5b4";
+import {speakRunway} from "../radio/js/callsign.js?v=9d820b70d9";
+import {conditions} from "../radio/data/frequency-calls.js?v=9d820b70d9";
+import {towerAtis,weatherReport} from "../radio/data/regional.js?v=9d820b70d9";
 
 const surface={observedUTC:"1853",temp:19,dew:6,altimeter:"30.01",ceiling:null};
 // The complete weather take follows the same observed wind as Tower.
@@ -15,28 +16,42 @@ export function metroAtis(f,index){
     tts:line(report.tts,"three two left","three two right","five left","five right"),take:"atis."+index};
 }
 
+// Victor lies north of both 32s. Do not send departures back through
+// their intersections or assign the 5s with a tailwind.
+export const victorOpen=f=>f.rw==="32L"&&f.report.wind>=320;
+export function fieldBroadcast(f,wx){
+  const role=f.tower?"atis":"awos";
+  const report=weatherReport(wx,role);
+  const take=f.rw+"/"+role+"."+f.report.info;
+  if(!f.tower){
+    const intro=f.name+" automated weather observation. ";
+    return {text:intro+report.text,tts:intro+report.tts,...f.rw===f.baseRw?{}:{take}};
+  }
+  if(victorOpen(f))return metroAtis(f,f.report.info);
+  if(!f.metro){
+    const {text,tts}=towerAtis(wx,f.name).broadcast;
+    // The original Liberty phrase bank has only Bravo and Foxtrot on
+    // Runway 32. Use a full take for Hotel, as for all reciprocal reports.
+    const segmented=f.rw==="32"&&["Bravo","Foxtrot"].includes(wx.atisWord);
+    return {text:text.replace("runway 32","runway "+f.rw),
+      tts:tts.replace("runway three two","runway "+speakRunway(f.rw)),...segmented?{}:{take}};
+  }
+  const line=(wxText,rw,other)=>`${f.name} information ${wx.atisWord}. ${wxText} Visual approaches in use. Landing Runway ${rw}. Departures on Runways ${rw} and ${other}. Read back all runway hold short instructions. Advise on initial contact you have information ${wx.atisWord}.`;
+  return {text:line(report.text,f.rw,f.parallel.rw),tts:line(report.tts,speakRunway(f.rw),speakRunway(f.parallel.rw)),take};
+}
+export function recordedWeather(f,report){
+  const wx={...surface,windDir:report.wind,windSpd:report.speed,atisWord:report.word};
+  return {...fieldBroadcast({...f,report},wx),voice:f.tower?"atis":"awos"};
+}
+
 // The observation, field strip, readback checks, wind checks and recording
 // all describe the same simulated conditions. The pilot can leave the
 // broadcast at any point. Traffic keeps moving on the other frequencies.
 export function observation(w){
   const f=w.field,wx=w.weather,key=f.tower?"atis":"awos";
-  if(f.tower&&!f.metro&&wx.atisWord==="Hotel"){
-    // Only use letters covered by both the municipal ATIS and controllers.
-    // Keep the wind group and its recorded wind-check response intact.
-    const index=w.seed%2,book=w.air.book;
-    wx.atisWord=index?"Foxtrot":"Bravo";wx.atisCode=wx.atisWord[0];
-    for(const prefix of ["ground.code","tower.check"])book.set(prefix+w.info,book.get(prefix+index));
-  }
   Object.assign(wx,surface,{windSpd:wx.windSpeed});
   const station=w.airport.freqs[key];
-  const broadcast=()=>{
-    if(f.metro)return metroAtis(f,w.info);
-    if(f.tower)return towerAtis(wx,f.name).broadcast;
-    const conditions=weatherReport(wx,"awos");
-    const intro=f.name+" automated weather observation. ";
-    return {text:intro+conditions.text,tts:intro+conditions.tts};
-  };
-  const line={...broadcast(),role:key,station:key,speaker:station.label,key:"weather."+key};
+  const line={...fieldBroadcast(f,wx),role:key,station:key,speaker:station.label,key:"weather."+key};
   w.air.book.set(line.key,line);
   return {...line,freq:station.freq};
 }

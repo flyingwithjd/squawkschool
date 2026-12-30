@@ -14,6 +14,7 @@ export function pilot(options,idle=0){
   const heard=[],phases=new Set(),seen=new Set(),stations=new Set();
   let end=0,checkAt=0;
   function advance(t=.25){
+    assert.ok(Number.isFinite(t)&&t>=0,"Invalid duration in "+w.own.phase);
     while(t>.001&&!w.done){
       const delta=Math.min(.25,t);
       t-=delta;
@@ -46,7 +47,7 @@ export function pilot(options,idle=0){
         const a=q.own?w.own:w.planes.get(q.target||q.who?.id);
         assert.ok(a&&w.frame.outside(a.p),q.key+" inside the Delta at "+(a&&w.frame.range(a.p))+" NM");
       }
-      assert.ok(takeFor(w.field,q.key),q.key);
+      assert.ok(takeFor(w.field,q.key,q),q.key);
       if(!w.field.tower)assert.ok(!q.own&&q.who);
       if(q.key.startsWith("tower.lineup-"))assert.equal(w.runway,null);
       if(q.who)assert.equal(w.planes.get(q.who.id)?.actor,q.who);

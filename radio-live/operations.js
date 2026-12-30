@@ -1,18 +1,58 @@
-import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=bd57d5d5b4";
-import {readTransition,processTransition,checkTransition} from "./transition.js?v=bd57d5d5b4";
-import {readAdvisory,answerAdvisory} from "./advisory.js?v=bd57d5d5b4";
-import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=bd57d5d5b4";
-import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=bd57d5d5b4";
-import {LiveWorld} from "./world.js?v=bd57d5d5b4";
-import {draw} from "./channel.js?v=bd57d5d5b4";
-import {readSurface,processSurface,bravoOccupied,taxiOrder} from "./surface.js?v=bd57d5d5b4";
-import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=bd57d5d5b4";
-import {radarName,radarFrequency} from "./radar-lines.js?v=bd57d5d5b4";
-import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=bd57d5d5b4";
+import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=9d820b70d9";
+import {readTransition,processTransition,checkTransition} from "./transition.js?v=9d820b70d9";
+import {readAdvisory,answerAdvisory} from "./advisory.js?v=9d820b70d9";
+import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=9d820b70d9";
+import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=9d820b70d9";
+import {LiveWorld} from "./world.js?v=9d820b70d9";
+import {draw} from "./channel.js?v=9d820b70d9";
+import {wantsProgressive} from "./taxi-readback.js?v=9d820b70d9";
+import {readSurface,processSurface,bravoOccupied,taxiOrder} from "./surface.js?v=9d820b70d9";
+import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=9d820b70d9";
+import {radarName,radarFrequency} from "./radar-lines.js?v=9d820b70d9";
+import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=9d820b70d9";
+
+// These describe the reception of an instruction. “Unable to copy” must
+// never decline an assigned vector, and “the crossing” isn't a readback.
+// Match the whole request so that extra numbers or movements still fail.
+const missed=/\b(?:unable (?:to )?copy|can(?:not| t) (?:copy|hear)|(?:did|could)(?:n t|nt| not) (?:copy|hear|catch|get)|(?:negative|no) copy|missed(?= (?:that|it|the|your|crossing|hold short)\b))\b/;
+const subject=/^(?:(?:the|that|your) )?(?:last )?(?:(?:taxi |crossing |hold short )?(?:instructions?|clearance)|crossing|hold(?: short| point)?|(?:taxi )?route|call|transmission|heading|altitude|vector|that|it)$/;
+const slower=/\b(?:(?:(?:speak|talk|(?:say|read|give) (?:that|it|the route|the (?:taxi )?instructions)(?: back| again)?) )?(?:a (?:little|bit) )?(?:slower|(?:more )?slowly)|slow (?:it |that |things )?down(?: a (?:little|bit))?)\b/;
+const pause=/\b(?:(?:(?:give (?:me|us)|need) (?:a |another |one )?|(?:just )?(?:a |one ))(?:moment|second|minutes?)|(?:need |request )?(?:a little )?more time)(?: to (?:copy(?: that)?|write(?: (?:that|it) down)?))?\b|\b(?:let (?:me|us) write (?:that|it) down|still copying)\b/;
 
 function interpret(w,c){
   const {words,unsafe,rolling,initial,verified,ground,tower,need,facility,deny}=c;
   if(w.pending)return deny("Let "+(ground?"Ground":w.station==="departure"?"Departure":"Tower")+" finish the reply to your airplane.");
+  if(ground&&w.northRamp&&(need==="taxiRead"||w.surfaceRoute?.moving)&&wantsProgressive(words)){
+    // Keep the hold, crossing, and route checks. A request to hear
+    // shorter instructions can never be a clearance to move.
+    if(c.repeatCall&&w.surfaceRoute.issued?.wait)return c.repeatCall;
+    return readMetro(w,c);
+  }
+  if(c.repeatCall)return c.repeatCall;
+  if(tower&&w.air.lastOwn?.station===w.station){
+    // The identity parser retains aircraft types after “that” for
+    // traffic reports. Only remove the type next to the pilot's own ID.
+    const body=c.digits.endsWith("that "+w.cs.typeLower+" aircraftid")?words.slice(0,-w.cs.typeLower.length):words;
+    const request=body.replace(/\b(?:please|uh|um|ah)\b/g," ").replace(/ +/g," ").trim()
+      .replace(/^(?:(?:liberty|summit(?: metro)?|squawk) )?(ground|tower|departure) /,(name,station)=>station===w.station?"":name)
+      .replace(/^(?:(?:could|can|would) you|i(?: m| am)?|we(?: re| are)?) /,"");
+    const failed=request.match(missed),speed=request.match(slower);
+    if(failed||speed){
+      const part=failed&&request.slice(failed[0].length).trim();
+      if(speed?.[0]===request)return {act:"repeat",slow:true};
+      if(failed?.index===0&&(!part||subject.test(part)))return {act:"repeat",slow:false};
+      return deny("Ask for the instruction again separately from a readback.");
+    }
+    const waiting=request.match(pause);
+    if(waiting?.[0]===request){
+      if(w.station==="tower"&&["takeoff","lineup","hold"].includes(need))return {act:"more"};
+      c={...c,copyPause:true};
+    }else if((waiting||/\b(?:stand ?by|hold on|not ready)\b/.test(request))&&
+        (unsafe||rolling||/\b(?:cross(?:ing)?|taxi via|heading|climb|descend|maintain|(?:don t|not|no|never) (?:need|give|stand ?by))\b/.test(words)||
+          (need==="vector"||need==="taxiRead")&&/\d{2,}/.test(c.digits))){
+      return deny("Ask for more time separately from a readback.");
+    }
+  }
   if(!unsafe&&!rolling){
     if(/\b(?:radio (?:check|test)|how (?:do|can) you (?:read|hear|copy)|(?:read|hear) (?:me|us)|comm? check|check (?:my |our )?(?:radio|transmitter))\b/.test(words))
       return verified(tower?initial:facility,{act:"radioCheck"});
@@ -43,11 +83,12 @@ export class FlyingWorld extends LiveWorld{
     super(config);
     this.free=config.mission==="free";
     this.taxiOnly=config.mission==="taxi";
+    this.taxiPractice=this.taxiOnly||config.mission==="taxi-in";
     this.legs=0;
     this.parkings=0;
     if(this.field.tower)this.airport={...this.airport,freqs:{...this.airport.freqs,departure:{freq:radarFrequency,label:radarName,short:"DEP"}}};
   }
-  get separateApron(){return this.northRamp&&!this.surfaceRoute?.joining&&!this.surfaceRoute?.crossed.includes("32R");}
+  get separateApron(){return this.northRamp&&this.field.rw==="32L"&&!this.surfaceRoute?.joining&&!this.surfaceRoute?.crossed.includes("32R");}
   get freq(){return this.com?.active.freq??super.freq;}
   get label(){return this.station==="departure"?"Departure":super.label;}
   get handoff(){
@@ -84,6 +125,13 @@ export class FlyingWorld extends LiveWorld{
     if(this.northRamp&&this.surfaceRoute)snap.surfaceRoute={...this.surfaceRoute};
     return snap;
   }
+  requestStillApplies(start,parsed){
+    // The mic can be held across a stop. The next Ground order is
+    // still unspoken. Only carry the request, never an old readback.
+    return parsed.act==="taxiHelp"&&start.station==="ground"&&this.station==="ground"&&
+      start.surfaceRoute?.moving&&start.surfaceRoute.legs===this.surfaceRoute?.legs&&
+      this.northRamp&&this.need==="listen"&&this.own.phase==="junction"&&!this.air.lastOwn;
+  }
   onReadbackError(parsed){
     // Store partial credit only on transmission. A preview, a low
     // confidence alternative or an old clearance cannot release a hold.
@@ -92,6 +140,11 @@ export class FlyingWorld extends LiveWorld{
       r.holdDue=parsed.missingHold===r.issued.key?r.issued:null;
   }
   handleCall(p){
+    if(p.studentPilot){
+      this.air.studentPilot=true;
+      this.note("Student pilot","You identified yourself to "+this.label+". In this exercise that controller will speak a little slower to you and leave more time to answer.");
+    }
+    if(p.act==="getWeather")this.observation.received=false;
     if(p.act==="atis"&&p.progressive)this.progressive=true;
     if(p.act==="radioCheck"){
       if(this.field.tower)this.aside("radio");
@@ -307,6 +360,7 @@ export class FlyingWorld extends LiveWorld{
   }
   goAround(reason){
     this.awaitReport=this.stayWithTower=false;
+    this.following=this.continuing=this.extending=false;
     this.reportPoint=this.afterTouch=this.newAfter=null;
     this.depart="closed";
     super.goAround(reason);
@@ -341,10 +395,13 @@ export class FlyingWorld extends LiveWorld{
     }
     if(!incomplete&&this.free&&this.own.phase==="parked"){
       this.parkings++;
+      const north=this.surfaceRoute?.kind==="home";
+      if(this.surfaceRoute)(this.surfaceHistory??=[]).push(this.surfaceRoute);
       this.resetLeg();
+      this.northRamp=north;
       this.own.place("ramp");
-      this.contact=this.air.short=false;
-      this.note("Parked at the FBO","Keep listening, call for another flight or end the flight for a recap.");
+      this.contact=this.air.short=this.air.studentPilot=false;
+      this.note(north?"Parked at the north ramp":"Parked at the FBO","Keep listening, call for another flight or end the flight for a recap.");
       this.expect("ramp");return;
     }
     super.finish(title,incomplete);

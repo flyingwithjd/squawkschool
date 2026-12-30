@@ -1,10 +1,12 @@
-import {rehearsal,bindRehearsal} from "./rehearsal.js";
-import {exampleParts} from "./example.js";
-import {firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js";
-import {spellString} from "../radio/js/callsign.js";
-import {moreCalls} from "./cues.js?v=bd57d5d5b4";
-import {available,airportById,frequencyFields,configuration,directions,directionName,missionTitle,seedFromBrowser,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=bd57d5d5b4";
-import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=bd57d5d5b4";
+import {callParts} from "./call-parts.js?v=9d820b70d9";
+import {rehearsal,bindRehearsal} from "./rehearsal.js?v=9d820b70d9";
+import {exampleParts} from "./example.js?v=9d820b70d9";
+import {offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=9d820b70d9";
+import {spellString} from "../radio/js/callsign.js?v=9d820b70d9";
+import {forecasts,degrees,ends} from "./runways.js?v=9d820b70d9";
+import {moreCalls} from "./cues.js?v=9d820b70d9";
+import {available,airportById,frequencyFields,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=9d820b70d9";
+import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=9d820b70d9";
 
 const options=(list,selected)=>list.map(([v,label])=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(label)}</option>`).join("");
 const select=(id,label,list,value)=>`<label class="select-row">${label}<select id="${id}">${options(list,value)}</select></label>`;
@@ -12,7 +14,7 @@ const toggle=(id,label,yes)=>`<label class="row toggle"><span>${label}</span><in
 const blurb=s=>`<p>${esc(s)}</p>`;
 const eyebrow=s=>`<div class="eyebrow">${esc(s)}</div>`;
 const action=(label="Resume")=>`<div class="actionbar">${button("resume",label,"","primary wide")}</div>`;
-const starts=[["hold","Runway"],["ramp","Ramp"],["inbound","Inbound"],["arrival","Downwind"]];
+const starts=[["hold","Runway"],["ramp","Ramp"],["inbound","Inbound"],["arrival","Arrival"]];
 
 export function sheets(app){
   const {rx,prefs} = app;
@@ -20,17 +22,26 @@ export function sheets(app){
   let selected="",previousFocus,playing=null,epoch=0,restoreMute=false;
   const samples=new Map();
   let trial;
-  function demonstration(text,w,primary=false,optional=false){
+  function listen(text,label){
     const clips=exampleParts(text);
+    if(!clips)return "";
     const k=samples.size;
+    samples.set(k,{text,clips});
+    return `<button type="button" class="playback" data-sample="${k}" aria-pressed="false" aria-label="${esc(label)}" title="${esc(label)}">${icon("volume",16)}</button>`;
+  }
+  function demonstration(text,w,primary=false,optional=false){
     const id=[w.cs.fullSpoken,w.cs.abbrevSpoken].find(name=>text.includes(name));
     // Keep the whole sentence selectable. Highlight the callsign so
     // students can spot it whether it comes at the beginning or end.
     const line=id?text.split(id).map(esc).join(`<strong>${esc(id)}</strong>`):esc(text);
-    if(clips)samples.set(k,{text,clips});
-    const label=primary?"Listen to the example":"Listen to this response";
-    const play=clips?`<button type="button" class="playback" data-sample="${k}" aria-pressed="false" aria-label="${label}" title="${label}">${icon("volume",16)}</button>`:"";
-    return primary?`<div class="example"><div class="sample-label">${eyebrow(optional?"Optional call":"One way to say it")}${play}</div><p>“${line}”</p></div>`:
+    const play=listen(text,primary?"Listen to the example":"Listen to this response");
+    const parts=primary&&callParts(w,text);
+    const study=parts?`<button type="button" class="text" id="split-call" aria-expanded="false" aria-controls="call-parts">Break it down</button>
+      <dl id="call-parts" hidden>${parts.map(([role,words])=>`<div>
+        <dt>${esc(role)}${listen(words,"Listen to “"+words+"”")}</dt>
+        <dd>${words===id?`<strong>${esc(words)}</strong>`:esc(words)}</dd>
+      </div>`).join("")}</dl>`:"";
+    return primary?`<div class="example"><div class="sample-label">${eyebrow(optional?"Optional call":"One way to say it")}${play}</div><p>“${line}”</p>${study}</div>`:
       `<div class="short-example"><p>“${line}”</p>${play}</div>`;
   }
   const selectOn=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
@@ -43,6 +54,9 @@ export function sheets(app){
     rx.audio.stop();
     if(restoreMute){rx.mute(true);restoreMute=false;}
   }
+  // A dismissed recap starts the same fresh attempt as Fly again. Only
+  // Restart flight deliberately reuses the original traffic and weather.
+  const nextAttempt=f=>newFlight({...f.config,tail:prefs.tail,type:prefs.type},f.world.field);
   function close(resume=true){
     if(!dialog.open)return;
     trial?.dispose();trial=null;
@@ -94,11 +108,22 @@ export function sheets(app){
     const tryCall=h.example&&f.com.onChannel&&!w.pending&&!w.done&&!w.receivingWeather&&
       !w.air.active?.own&&!w.preview(h.example).issue;
     const altLabel=/request progressive taxi/i.test(h.alternative)?"Request progressive taxi":
-      /say again slowly/i.test(h.alternative)?"Ask for a slower repeat":optional?"Optional call":"Another response";
+      /say again slowly/i.test(h.alternative)?"Ask for a slower repeat":
+      /request flight following/i.test(h.alternative)?"Ask for flight following":
+      /request taxi back/i.test(h.alternative)?"Taxi back for departure":
+      /to the run-up area/i.test(h.alternative)?"Use the run-up area":
+      /going around/i.test(h.alternative)?"Go around":optional?"Optional call":"Another response";
     const alt=h.alternative?`<details><summary>${altLabel}</summary>${demonstration(h.alternative,w)}</details>`:"";
     const recoveries=recoveryCalls(w,h);
     const recovery=recoveries.map(({title,text})=>`<details><summary>${title}</summary>${demonstration(text,w)}</details>`).join("");
     const tip=h.example&&firstCallTip(w);
+    const wx=offerWeather(w)?button("help-wx","Tune "+w.observation.station.toUpperCase()+" "+channel(w.observation.freq),"volume","text wx-shortcut"):"";
+    const detail=tip&&w.need==="ramp"&&w.field.tower?
+      "Give Ground your full callsign, where you’re parked and what you want to do.":h.detail;
+    const checkIn=h.example?.replace(cs.fullSpoken,cs.fullSpoken+", student pilot");
+    const student=checkIn&&checkIn!==h.example&&w.field.tower&&!w.contact&&
+      !w.air.missed&&w.preview(checkIn).studentPilot?
+      `<details id="student-id"><summary>Tell ATC you’re a student</summary>${blurb("You can add “student pilot” on first contact with each controller. In this trainer, that controller will speak a little slower to you and leave you more time to reply.")}${demonstration(checkIn,w)}</details>`:"";
     const practice=(!app.live||tip)&&w.field.tower&&h.example?
       toggle("pause-coach","Pause for help after ATC calls me",prefs.pauseReplies):"";
     const suggestions=moreCalls(f,h,recoveries.map(r=>r.text));
@@ -115,27 +140,47 @@ export function sheets(app){
       ${blurb("This is a simulated U.S. airport. Times and distances are compressed. The chart is for orientation only.")}
     </details>`;
     header("Help",eyebrow(stationName(w)+" · "+channel(w.freq)+(app.live?" · Paused":""))+
-      `<h3>${esc(h.title)}</h3>${blurb(h.detail)}${tip?blurb(tip):""}${advice}${extra}${cue}${tryCall?rehearsal():""}${compare}${practice}${alt}${recovery}${more}${map}${notes}`+action(app.live?"Back to flight":"Got it"));
-    if(tryCall)trial=bindRehearsal(rx,h.example,stop);
+      `<h3>${esc(h.title)}</h3>${blurb(detail)}${tip?blurb(tip):""}${wx}${advice}${extra}${cue}${tryCall?rehearsal():""}${compare}${practice}${student}${alt}${recovery}${more}${map}${notes}`+action(app.live?"Back to flight":"Got it"));
+    selectOn("split-call",event=>{
+      const b=event.currentTarget,split=$("call-parts").hidden;
+      if(!split&&playing?.closest("#call-parts"))stop();
+      b.setAttribute("aria-expanded",split);
+      b.textContent=split?"Show full call":"Break it down";
+      body.querySelector(".example p").hidden=split;
+      show("call-parts",split);
+      if(split)b.closest(".example").scrollIntoView({block:"nearest"});
+    });
+    if(wx)selectOn("help-wx",()=>{
+      close();app.tuneWeather();
+      $("back-freq")?.focus({preventScroll:true});
+      $("interaction").scrollIntoView({block:"nearest"});
+    });
+    if(tryCall)trial=bindRehearsal(rx,h.example,stop,app.live);
     if(practice)$("pause-coach").onchange=e=>{prefs.pauseReplies=e.target.checked;app.save();};
   }
   function choose(f,w){
-    let field=f.config.field,mission=f.mission,start=f.config.start,dir=f.config.direction;
+    const group=start=>start==="clear"?"arrival":start;
+    let field=f.config.field,mission=f.mission,start=group(f.config.start),dir=f.config.direction;
+    let wind=f.config.wind||"";
+    const forecast=()=>[["","Vary each flight"],...forecasts(field).map(r=>[r.wind,degrees(r.wind)+"° at "+r.speed+" kt"])];
+    const label=a=>a.metro?"4 runways":"RWY "+ends[a.id].map(t=>t.rw).sort((a,b)=>a-b).join("/");
     header("New flight",
-      `<div id="field" aria-label="Airport" role="group">${[true,false].map(tower=>
+      `<div id="flight-options"><div id="field" aria-label="Airport" role="group">${[true,false].map(tower=>
         `<div class="airports">${eyebrow(tower?"Towered":"Non-towered")}${frequencyFields.filter(a=>!!a.tower===tower).map(a=>
-          `<button type="button" data-field="${a.id}" class="flight-card"><strong>${esc(a.name)}</strong><span>${cap(a.density)} · ${a.metro?"4 runways":"RWY "+a.rw}</span></button>`).join("")}</div>`).join("")}</div>`+
-      `<div class="group">${eyebrow("Start at")}<div class="segments">${starts.map(([id,name])=>`<button class="choice" data-start="${id}" type="button">${name}</button>`).join("")}</div></div>
+          `<button type="button" data-field="${a.id}" class="flight-card"><strong>${esc(a.name)}</strong><span>${cap(a.density)} · ${label(a)}</span></button>`).join("")}</div>`).join("")}</div>`+
+      `${select("wind","Wind",forecast(),wind)}
+      <div class="group">${eyebrow("Start at")}<div class="segments">${starts.map(([id,name])=>`<button class="choice" data-start="${id}" type="button">${name}</button>`).join("")}</div></div>
       <div class="group">${eyebrow("Flight goal")}<div id="missions"></div></div>
       <div id="dir">${select("direction","Direction of flight",directions.map(d=>[d,cap(directionName(d))]),dir)}</div>
+      <small class="fine">Each new flight gets fresh traffic.</small></div>
       <div class="actionbar">${button("random","Surprise me","retry")}${button("new-go","Use this flight","next","primary")}</div>
-      <small class="fine">${app.live&&!w.done?"Choosing a flight ends the current session. ":""}Each new flight gets fresh traffic.</small>`);
+      ${app.live&&!w.done?'<small class="fine">Choosing a flight ends this session.</small>':""}`);
     function draw(){
       for(const b of body.querySelectorAll("[data-field]"))b.setAttribute("aria-pressed",b.dataset.field===field);
       for(const b of body.querySelectorAll("[data-start]"))b.setAttribute("aria-pressed",b.dataset.start===start);
-      const list=available(field).filter(m=>m.free||m.start===start);
+      const list=available(field).filter(m=>m.free||group(m.start)===start);
       if(!list.includes(mission))mission=list[0];
-      $("missions").innerHTML=list.map(m=>`<button type="button" class="flight-card" data-flight="${m.id}" aria-pressed="${m===mission}"><span>${esc(m.free?"Free flight · Choose as you fly":missionTitle(m,dir))}</span>${m===mission?icon("check",17):""}</button>`).join("");
+      $("missions").innerHTML=list.map(m=>`<button type="button" class="flight-card" data-flight="${m.id}" aria-pressed="${m===mission}"><span>${esc(m.free?"Free flight · Choose as you fly":missionTitle(m,dir,airportById(field)))}</span>${m===mission?icon("check",17):""}</button>`).join("");
       show("dir",!!mission.away);
     }
     draw();
@@ -143,6 +188,8 @@ export function sheets(app){
       const b=e.target.closest("[data-field]");
       if(!b||b.dataset.field===field)return;
       field=b.dataset.field;
+      wind="";
+      $("wind").innerHTML=options(forecast(),wind);
       const airport=airportById(field);
       if(airport.metro){
         start="ramp";
@@ -152,6 +199,7 @@ export function sheets(app){
       $("direction").value=dir;
       draw();
     };
+    $("wind").onchange=e=>{wind=Number(e.target.value)||"";};
     $("direction").onchange=e=>{dir=e.target.value;draw();};
     body.querySelector(".segments").onclick=e=>{const b=e.target.closest("[data-start]");if(b){start=b.dataset.start;draw();}};
     $("missions").onclick=e=>{
@@ -162,7 +210,7 @@ export function sheets(app){
       }
     };
     function chooseNew(){
-      switchFlight({field,mission:mission.id,start:mission.free?start:mission.start,direction:dir,seed:seedFromBrowser(),type:prefs.type,tail:prefs.tail});
+      switchFlight(newFlight({field,mission:mission.id,start:mission.free?start:mission.start,direction:dir,wind,type:prefs.type,tail:prefs.tail},w.field));
     }
     selectOn("new-go",chooseNew);
     selectOn("random",()=>{
@@ -187,7 +235,7 @@ export function sheets(app){
       select("rate","Voice speed",[[.8,"0.8×"],[.9,"0.9×"],[1,"Normal"],[1.1,"1.1×"]],prefs.rate)+
       select("overlap","Overlapping transmissions",[["off","Off"],["occasional","Occasional"],["busy","More frequent"]],prefs.overlap)+
       toggle("clean","Clear audio without radio effects",prefs.clean)+
-      toggle("captions",w.taxiOnly?"Show captions for this exercise":"Show captions",app.captions())+
+      toggle("captions",w.taxiPractice?"Show captions for this exercise":"Show captions",app.captions())+
       toggle("fast","Shorten quiet gaps in flight",prefs.fast)+
       action("Save settings")+`<small class="fine">Speech is recognized on this device. Your mic audio isn’t saved.</small>`);
     selectOn("resume",()=>{
@@ -217,20 +265,27 @@ export function sheets(app){
     requestAnimationFrame(()=>{if(selected==="log")body.scrollTop=body.scrollHeight;});
   }
   function review(f,w){
-    const title=w.done.incomplete?"Flight incomplete":f.goalResult==="met"?"Goal reached":"Flight recap";
+    const title=w.done.manual?"Flight recap":w.done.incomplete?"Flight incomplete":f.goalResult==="met"?"Goal reached":"Flight recap";
     const summary=`${time(w.now-f.began)} · ${w.calls} pilot calls · ${w.retries} retr${w.retries===1?"y":"ies"} · ${w.passes} missed`;
     const notes=w.notes.map(q=>`<li><time>${time(q.time)}</time><div><b>${esc(q.title)}</b>${blurb(q.text)}</div></li>`).join("");
     const pad=$("scratch").value.trim();
-    const copies=w.surfaceRoute?.copied||[];
-    const strips=copies.map(({assign,cross,via,route,hold,bay})=>
-      [assign&&"RWY 32L",cross&&"Cross "+cross+" at "+via,route.slice(cross?1:0).split("").join(" → "),hold&&"Hold short "+hold,bay&&"Run-up"].filter(Boolean).join(" · "));
+    const copies=[...w.surfaceHistory||[],w.surfaceRoute].flatMap(r=>r?.copied||[]);
+    const strips=copies.map(({assign,cross,via,route,hold,bay,rw,parking})=>
+      [assign&&"RWY "+rw,cross&&"Cross "+cross+" at "+via,route.slice(cross?1:0).split("").join(" → "),hold&&"Hold short "+hold,bay&&"Run-up",parking&&"North ramp"].filter(Boolean).join(" · "));
     const route=strips.length?`<div class="route-recap">${eyebrow("Taxi readbacks")}${strips.map(s=>`<div>${esc(s)}</div>`).join("")}</div>`:"";
+    const retry=w.air.received.findLast(q=>q.revisit);
+    const original=retry&&w.air.received.find(q=>q.serial===retry.revisit.instruction&&q.own&&!q.cut&&!q.offset);
+    const revisit=retry?`<details id="revisit"><summary>Review one call · ${time(retry.time)}</summary>
+      ${original?entry(original,{replay:true}):""}
+      ${eyebrow("Your call")}${blurb("“"+retry.text+"”")}<p class="repair">${esc(retry.hint)}</p>
+      ${eyebrow("Example for that call")}${demonstration(retry.revisit.example,w)}
+    </details>`:"";
     header(title,eyebrow(w.field.name)+`<h3>${esc(f.outcome)}</h3>${blurb(summary)}${route}
       ${pad?`<div class="note-recap">${eyebrow("Your notes")}<div>${esc(pad)}</div></div>`:""}
       <div class="actionbar">${button("again","Fly again","retry")}${button("next","New flight","plus","primary")}</div>
-      <div class="row">${eyebrow("What happened")}<button id="review-log" class="text">Radio log ${icon("next")}</button></div>
-      <ol class="events">${notes||"<li>No flight events recorded.</li>"}</ol>`);
-    selectOn("again",()=>switchFlight({...f.config,tail:prefs.tail,type:prefs.type,seed:seedFromBrowser()}));
+      ${revisit}<div class="row">${notes?eyebrow("What happened"):""}<button id="review-log" class="text">Radio log ${icon("next")}</button></div>
+      ${notes?`<ol class="events">${notes}</ol>`:""}`);
+    selectOn("again",()=>switchFlight(nextAttempt(f)));
     selectOn("next",()=>open("new"));
     selectOn("review-log",()=>open("log"));
   }
@@ -257,7 +312,7 @@ export function sheets(app){
     if(which==="end"){
       header("End this flight?",blurb("You can review your calls and see how the flight unfolded.")+
         `<div class="actionbar">${button("resume","Keep flying")}${button("debrief","End and review","","primary")}</div>`);
-      selectOn("debrief",()=>{w.finish(w.free?"Free flight complete":"Flight ended",!w.free);open("review");});
+      selectOn("debrief",()=>{w.finish(w.free?"Free flight complete":"Flight ended",!w.free);w.done.manual=true;open("review");});
     }
     if(!dialog.open)dialog.showModal();
     // Hidden dialogs retain their scroll position in some mobile browsers.
@@ -284,10 +339,13 @@ export function sheets(app){
     rx.audio.unlock();playing=b;b.setAttribute("aria-pressed","true");
     const result=await (sample?rx.playExample(sample.text,sample.clips):rx.play(q)).catch(()=>null);
     if(count!==epoch)return;
-    const row=b.closest(".call,.example,.short-example");
+    const row=b.closest("#call-parts > div")?.querySelector("dd")||b.closest(".call,.example,.short-example");
     if(result?.spoken)row.querySelector(".audio-error")?.remove();
-    else if(!row.querySelector(".audio-error"))
-      row.insertAdjacentHTML("beforeend",'<small class="audio-error">Recording unavailable. The transcript is shown above.</small>');
+    else{
+      if(!row.querySelector(".audio-error"))
+        row.insertAdjacentHTML("beforeend",'<small class="audio-error" role="status">Recording unavailable. The transcript is shown above.</small>');
+      row.querySelector(".audio-error").scrollIntoView({block:"nearest"});
+    }
     stop();
   });
   selectOn("close",()=>close());

@@ -1,6 +1,6 @@
-import {whenUnlocked} from "../../js/gate.js?v=bd57d5d5b4";
-import {frequencyTakes} from "../../radio/data/frequency-audio.js?v=bd57d5d5b4";
-import {Flight} from "../flight.js?v=bd57d5d5b4";
+import {whenUnlocked} from "../../js/gate.js?v=9d820b70d9";
+import {frequencyTakes} from "../../radio/data/frequency-audio.js?v=9d820b70d9";
+import {createFrequency} from "../../radio/js/frequency-world.js?v=9d820b70d9";
 
 const $=id=>document.getElementById(id);
 const captions={
@@ -97,13 +97,14 @@ function select(next,update){
 }
 whenUnlocked(async()=>{
   await document.fonts.ready;
-  const w=new Flight({mission:"touch",seed:100}).world;
+  // These clips and labels use the original fixed Runway 32 demonstration.
+  const w=createFrequency({field:"KSQM",start:"hold",tail:"N172SP",seed:100});
   const lead=w.departingLead.actor;
   lines=[lead.id+".fromTower.takeoff",lead.id+".toTower.takeoff","tr-cirrus.toTower.mile"].map(k=>w.air.book.get(k));
   $("label2").textContent=lead.call;
   try{
     if(!window.WebGL2RenderingContext)throw new Error("WebGL 2 is unavailable");
-    const {createScene}=await import("./scene.js?v=bd57d5d5b4");
+    const {createScene}=await import("./scene.js?v=9d820b70d9");
     render=createScene(canvas,w);
   }catch(e){console.warn("Static aircraft previews in use",e);}
   canvas.addEventListener("webglcontextlost",()=>{

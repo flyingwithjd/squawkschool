@@ -23,7 +23,7 @@ for(const hz of [16000,22050,24000,44100,48000]){
   const copy=input.slice();
   assert.equal(atSpeed(context,original),original);
   assert.equal(atSpeed(context,original,1),original);
-  for(const rate of [.75,.9,1.15]){
+  for(const rate of [.75,.76*1.07,.8*1.07,.9,1.07,1.15,1.1*1.07]){
     const output=atSpeed(context,original,rate).getChannelData();
     assert.equal(output.length,Math.round(input.length/rate));
     assert.ok(output.every(x=>Number.isFinite(x)&&Math.abs(x)<=.81));

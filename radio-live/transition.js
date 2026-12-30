@@ -1,12 +1,11 @@
 // Through flight in Liberty's simulated Class D. AIM 3-2-5.
 // The pilot reports a position and a route. A nearby crossing can keep
 // the student outside. An aircraft passing through never gets a landing slot.
-import {inboundRange} from "../radio/js/frequency-arrivals.js?v=bd57d5d5b4";
-import {directions} from "../radio/js/frequency-pilot.js?v=bd57d5d5b4";
-import {point} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
-import {distanceNM,sector} from "./routes.js?v=bd57d5d5b4";
-import {trackHeading} from "./radar.js?v=bd57d5d5b4";
-import {draw} from "./channel.js?v=bd57d5d5b4";
+import {inboundRange} from "../radio/js/frequency-arrivals.js?v=9d820b70d9";
+import {directions} from "../radio/js/frequency-pilot.js?v=9d820b70d9";
+import {distanceNM,sector} from "./routes.js?v=9d820b70d9";
+import {trackHeading} from "./radar.js?v=9d820b70d9";
+import {draw} from "./channel.js?v=9d820b70d9";
 
 const through=/\b(?:transit(?:ing)?|transition(?:ing)?|pass(?:ing)? through|through (?:the |your )?(?:class )?delta|overfl(?:ight|y|ying)|cross (?:over |through )?(?:the )?(?:airport|field|delta|airspace))\b/;
 const overhead=/\b(?:airport|field|overhead|over (?:the )?(?:airport|field)|midfield|mid field)\b/;
@@ -92,7 +91,7 @@ export function processTransition(w,p){
       w.depart=t.direction;
       t.accepted=true;
       w.note("Transition approved","You’ll cross the field at 2,500 ft MSL. Report overhead to Tower.");
-      a.move("transition",[point(0,w.frame.center,2500)],Math.max(36,distanceNM(a)*9),()=>{
+      a.move("transition",[w.frame.fromField(0,0,2500)],Math.max(36,distanceNM(a)*9),()=>{
         w.outbound=true;
         trackHeading(w,"outbound",directions[t.direction],2500,{speed:7.4});
         w.expect("crossReport");

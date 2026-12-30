@@ -33,14 +33,14 @@ if args.kokoro:
     model = Kokoro.from_session(session, str(args.kokoro / "voices.bin"))
     if args.voice in ("atis", "awos"):
         from radio_weather import WeatherReader
-        station = WeatherReader(model, args.voice)
+        stations = {k: WeatherReader(model, args.voice, runway_joins=k) for k in (False, True)}
     presets = {"pilot":"af_heart"}
     def render(job):
         if job["role"] in ("atis", "awos"):
-            return station.render(job["text"])
+            return stations[bool(job.get("runwayJoins"))].render(job["text"])
         voice = presets.get(job["voice"],job["voice"])
         speed = 1.07
-        return model.create(job.get("leadIn", "")+job["text"],voice=voice,speed=speed,lang="en-us")
+        return model.create(job.get("leadIn", "")+job.get("pronunciation", job["text"]),voice=voice,speed=speed,lang="en-us")
 else:
     import torch
     from pocket_tts import TTSModel

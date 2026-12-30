@@ -1,12 +1,12 @@
-import {nextStep} from "./guidance.js";
-import {tuner} from "./tuner.js?v=bd57d5d5b4";
-import {whenUnlocked} from "../js/gate.js?v=bd57d5d5b4";
-import {Flight,configuration,locationOf} from "./flight.js?v=bd57d5d5b4";
-import {compassName} from "./routes.js?v=bd57d5d5b4";
-import {createChart} from "./chart.js?v=bd57d5d5b4";
-import {Receiver} from "./receiver.js?v=bd57d5d5b4";
-import {sheets} from "./sheets.js?v=bd57d5d5b4";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=bd57d5d5b4";
+import {nextStep} from "./guidance.js?v=9d820b70d9";
+import {tuner} from "./tuner.js?v=9d820b70d9";
+import {whenUnlocked} from "../js/gate.js?v=9d820b70d9";
+import {Flight,configuration,locationOf} from "./flight.js?v=9d820b70d9";
+import {compassName} from "./routes.js?v=9d820b70d9";
+import {createChart} from "./chart.js?v=9d820b70d9";
+import {Receiver} from "./receiver.js?v=9d820b70d9";
+import {sheets} from "./sheets.js?v=9d820b70d9";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=9d820b70d9";
 
 const key="sqs.radio.live.v1";
 function read(name){
@@ -24,7 +24,7 @@ whenUnlocked(()=>{
   document.querySelectorAll("[data-icon]").forEach(el=>el.innerHTML=icon(el.dataset.icon));
   const prefs=preferences();
   const query=new URLSearchParams(location.search);
-  const initial={field:query.get("field"),mission:query.get("flight"),start:query.get("start"),seed:query.get("seed"),
+  const initial={field:query.get("field"),mission:query.get("flight"),start:query.get("start"),seed:query.get("seed"),wind:query.get("wind"),
     direction:query.get("direction"),type:prefs.type,tail:prefs.tail};
   let flight,w,chart,trace,live=false,typed=false,dirty=true,rev="",lastTime=0,noticeTimer,queued=false;
   const changed=()=>{dirty=true;};
@@ -38,10 +38,17 @@ whenUnlocked(()=>{
     show("notice",message);
     if(message)noticeTimer=setTimeout(()=>show("notice",false),seconds*1000);
   }
+  // Only bring the radio into view for a deliberate step into the
+  // controls. A live transmission or a COM change must not move the map.
+  function revealControls(){
+    if(matchMedia("(max-width:860px)").matches&&!document.body.classList.contains("map-open"))
+      $("controls").scrollIntoView({block:"nearest"});
+  }
   function switchEntry(value,focus=true){
     typed=value;
     changed();render();
     if(focus)$(typed?"words":"ptt").focus({preventScroll:true});
+    if(focus&&typed)revealControls();
   }
   function edit(words,message){
     if(words)$("words").value=words;
@@ -64,12 +71,18 @@ whenUnlocked(()=>{
   function tune(next){
     const from=w.tuned;
     if(!next||from===next)return;
+    // A weather selection on active COM starts the broadcast just like
+    // the airport speaker. Start listening on the current station first
+    // so the weather button can return to it, even after a standby swap.
+    const startWeather=!live&&flight.com.find(next)?.weather;
+    if(startWeather)listen();
     alert("");
     if(!rx.tune(next))return;
     queued=false;
     if($("words").value)drafts.set(from,$("words").value);else drafts.delete(from);
     $("words").value=drafts.get(w.tuned)||"";
     changed();render();
+    if(startWeather)revealControls();
   }
   const radio=tuner({getCom:()=>flight.com,tune,changed});
   function enter(config,action="brief"){
@@ -88,14 +101,16 @@ whenUnlocked(()=>{
     w=flight.world;rx.setFlight(flight);
     $("map").closest(".scene").classList.toggle("metro",!!w.field.metro);
     $("scratch").value="";
-    taxiCaptions=w.taxiOnly&&!flight.monitoring?false:null;
-    notepad(w.taxiOnly&&!flight.monitoring);
+    taxiCaptions=w.taxiPractice&&!flight.monitoring?false:null;
+    notepad(w.taxiPractice&&!flight.monitoring);
     trace=heightTrace();
     const url=new URL(location.href);
     url.searchParams.set("field",w.field.id);
     url.searchParams.set("flight",flight.mission.id);
     if(flight.mission.free&&w.start!=="ramp")url.searchParams.set("start",w.start);
     else url.searchParams.delete("start");
+    if(flight.config.wind)url.searchParams.set("wind",flight.config.wind);
+    else url.searchParams.delete("wind");
     // A shared seed reproduces a specific traffic picture. An ordinary
     // visit or new flight should get a different one even on refresh.
     if(config.seed!=null&&String(config.seed)===url.searchParams.get("seed"))url.searchParams.set("seed",w.seed);
@@ -117,7 +132,8 @@ whenUnlocked(()=>{
     dirty=true;render();
   }
   const panels=sheets({prefs,save,rx,captions,setCaptions(v){if(taxiCaptions===null)prefs.cc=v;else taxiCaptions=v;},get flight(){return flight;},get live(){return live;},
-    enter,begin,changed,refresh(){lastTime=0;dirty=true;render();}});
+    enter,begin,changed,tuneWeather:()=>{tuneWeather();revealControls();},
+    refresh(){lastTime=0;dirty=true;render();}});
   function open(id){
     radio.close();closeViews();alert("");
     panels.open(id);
@@ -178,6 +194,9 @@ whenUnlocked(()=>{
   }
   function micStatus(){
     const p=rx.input,active=w.air.active;
+    // The student may deny permission during an off-air check, after
+    // the flight has already started. Keep the typed radio usable.
+    if(p.denied)typed=true;
     const need=p.supported&&!rx.voice;
     const state=rx.state;
     show("type-row",typed);show("voice-row",!typed);
@@ -206,7 +225,9 @@ whenUnlocked(()=>{
     const com=flight.com;
     if(w.receivingWeather){
       const dest=com.find(flight.returnStation);
-      box=button("back-freq","Return to "+(dest.local?dest.name:dest.label)+" "+channel(dest.freq),"swap");
+      const copy=w.field.tower?"Listen for the letter, runway and wind.":"Listen for the wind and altimeter.";
+      if(prefs.hints&&!w.observation.received)box='<p class="wx-hint">'+copy+'</p>';
+      box+=button("back-freq","Return to "+(dest.local?dest.name:dest.label)+" "+channel(dest.freq),"swap");
     }else if(!flight.monitoring&&w.need==="tune"){
       const dest=com.find(com.expected);
       box=button("tune","Tune "+dest.name+" "+channel(dest.freq),"swap");
@@ -227,7 +248,7 @@ whenUnlocked(()=>{
     text("elapsed",time(w.now));
     show("pause",live&&!w.done);show("finish",live&&!w.done);
     text("finish",monitor?"Stop listening":"End flight");
-    show("preview-call",prefs.hints&&w.free&&!live);
+    show("preview-call",prefs.hints&&!live&&flight.com.onChannel);
     show("ready",!live);show("on-air",live);
     document.body.classList.toggle("active",live);
     attr("sound","aria-pressed",rx.muted);
@@ -306,11 +327,12 @@ whenUnlocked(()=>{
   }
   function join(){
     if(!flight.join())return;
-    if(w.taxiOnly){notepad(true);taxiCaptions=false;}
+    if(w.taxiPractice){notepad(true);taxiCaptions=false;}
     queued=false;
     chart.home();
     dirty=true;
     render();
+    revealControls();
   }
   function step(now){
     const delta=lastTime?Math.max(0,Math.min(.28,(now-lastTime)/1000)):0;
@@ -337,7 +359,7 @@ whenUnlocked(()=>{
   }
 
   const on=(id,fn)=>$(id).addEventListener("click",fn);
-  on("start",begin);
+  on("start",()=>{begin();revealControls();});
   for(const id of ["preview-call","next-step"])on(id,()=>open("help"));
   on("free",()=>enter({...flight.config,mission:"free",start:"ramp",seed:null}));
   function listen(){
@@ -349,11 +371,10 @@ whenUnlocked(()=>{
     changed();render();
   }
   on("listen",listen);
-  $("weather").onclick=e=>{
-    if(!e.target.closest("#wx-tune"))return;
-    if(!live&&!w.receivingWeather)listen();
+  function tuneWeather(){
     tune(w.receivingWeather?flight.returnStation:w.observation.station);
-  };
+  }
+  $("weather").onclick=e=>{if(e.target.closest("#wx-tune"))tuneWeather();};
   on("join-btn",()=>{if(w.receivingWeather)tune(flight.returnStation);queued=!queued;if(queued&&flight.canJoin&&!w.air.busy)join();changed();});
   for(const id of ["help","settings","pause","log","new"])on(id,()=>open(id));
   on("finish",()=>{if(flight.monitoring)enter(flight.config);else open("end");});

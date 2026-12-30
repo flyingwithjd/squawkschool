@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {speakRunway} from "../radio/js/callsign.js";
 import {pilot} from "./radio-live-driver.mjs";
 import {headingWords,levels} from "../radio-live/radar-lines.js";
 import {recordedSeconds} from "./radio-live-duration.mjs";
@@ -87,7 +88,8 @@ for(const open of [false,true])for(let seed=0;seed<24;seed++){
   air.duration=q=>recordedSeconds(w,q,[1,.8,1.1][seed%3]);
   if(open)s.until(()=>!w.blocked&&!w.arrivalSoon()&&w.now>=(w.departureUntil||0)&&!air.busy);
   const id=w.cs.fullSpoken;
-  const tx=s.send("Liberty Tower, good evening, "+id+", holding short of three two at Mike, ready to go.");
+  const rw=speakRunway(w.field.rw);
+  const tx=s.send("Liberty Tower, good evening, "+id+", holding short of "+rw+" at "+w.field.hold+", ready to go.");
   assert.equal(tx.act,"depart");
   s.until(()=>!air.busy&&!w.pending&&w.need!=="listen");
   assert.equal(w.own.phase,"hold");
@@ -100,8 +102,8 @@ for(const open of [false,true])for(let seed=0;seed<24;seed++){
     assert.ok(open);
     assert.equal(w.runway,null);
     assert.match(air.lastOwn.text,/cleared for takeoff.*say direction/i);
-    assert.ok(w.preview("Runway three two cleared for takeoff, "+id).issue);
-    const answer=s.send("Cleared for takeoff for three two, we’ll be northbound, "+id);
+    assert.ok(w.preview("Runway "+rw+" cleared for takeoff, "+id).issue);
+    const answer=s.send("Cleared for takeoff for "+rw+", we’ll be northbound, "+id);
     assert.equal(answer.act,"takeoff");
     assert.equal(w.depart,"north");
   }else assert.ok(["immediate","hold","lineup"].includes(w.need),w.need);

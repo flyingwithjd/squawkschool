@@ -2,16 +2,17 @@
 // fields are at sea level. Distances are measured from either midfield
 // or the arrival threshold, depending on the report being requested.
 // FAA AIM 4-1-9, 4-2-3. AC 90-66C App A and Fig 2. JO 7110.65 3-10-1.
-import {point} from "./frequency-motion.js?v=bd57d5d5b4";
+import {point} from "./frequency-motion.js?v=9d820b70d9";
+import {entryLocation} from "./frequency-position.js?v=9d820b70d9";
 
 export function inboundStart(w){
   const {field,frame:f}=w;
   const opposite=!!(w.seed%2);
   const straight=field.tower && opposite;
   const overhead=!field.tower && opposite;
-  const sector=field.tower?(straight?"southeast":"northeast"):
+  const sector=field.arrivalSector?field.arrivalSector(straight,overhead):field.tower?(straight?"southeast":"northeast"):
     field.side==="right"?(overhead?"southwest":"northeast"):(overhead?"northwest":"southeast");
-  const station=straight?f.node("inbound_10mi"):field.tower?f.local(636,-636,2500):
+  const station=field.arrivalSector?straight?point(1,0):point(0,f.side*(overhead?-1:1)):straight?f.node("inbound_10mi"):field.tower?f.local(636,-636,2500):
     f.node(overhead?"far_side":"inbound_ne");
   const radius=Math.hypot(station.u,station.v);
   const at=nm=>point(station.u*nm*f.nm/radius,f.center+station.v*nm*f.nm/radius,2500);
@@ -76,7 +77,7 @@ export function entryCue(w,{stage,first,ack,tw,ctaf,rw,pattern}){
     return stage("Give way on the 45°","Give the "+w.merge.actor.short+" room. Tell traffic you’re staying outside.",
       ctaf("staying outside the pattern for traffic "+where+", "+rw));
   }
-  if(w.need==="on45")return stage("Report the 45°","You’re level at 1,000 ft. Give the entry, direction of downwind and runway.",
+  if(w.need==="on45")return stage("Report the 45°",entryLocation(w)+". Give the entry, direction of downwind and runway.",
     ctaf("on the forty-five for "+pattern+" "+rw));
   if(w.need!=="listen")return;
   if(w.merge)return stage("Spacing for the "+w.merge.actor.short,
@@ -108,16 +109,29 @@ export function startApproach(w){
     p.move("straightIn",[point(intercept,f.center,1600),point(f.end+3*f.nm,f.center,995)],69,()=>{
       w.straightFinal=true;
       w.expect("threeFinal");
-      w.updateFinal(66);
+      // In Live the clearance and the pilot's report occupy the radio
+      // in real time. Fly the three miles at about 105 knots, giving a
+      // normal pilot exchange room to finish near the reporting point.
+      w.updateFinal(w.field.ops?105:66);
     });
     return;
   }
+  // A later arrival can be cleared onto the same 45 before we reach
+  // the traffic check. Reserve time for a possible extension at that
+  // check as well as the turn to midfield. Once on the turn the
+  // extension is already counted in the aircraft's remaining time.
+  const extendedLeg=44,entryLeg=35;
+  e.toMidfield=extendedLeg+entryLeg;
   const turn=point(-.85*f.nm,f.down+f.side*.85*f.nm,1000);
-  const outer=point(-1.22*f.nm,f.down+f.side*1.22*f.nm,1000);
+  // For a Tower-assigned downwind, close on the 45 from its outside
+  // edge. Leave room for a visitor already established on that line.
+  const outer=point(-1.22*f.nm,f.down+f.side*(w.field.tower&&w.field.ops?1.68:1.22)*f.nm,1000);
+  const waitingBehind=a=>a.phase==="arriving"&&(a.joinedPattern===false||a.followsEntry===e);
   // The first airplane on the 45 may be followed by a second one
   // climbing out from a touch-and-go. Check the merge again while still
   // outside. A diagram gap at this instant need not be a gap at midfield.
   const joinTime=a=>{
+    if(waitingBehind(a))return 0;
     switch(a.phase){
       case "arriving":case "joiningDownwind":return a.remaining;
       case "crosswind":return a.remaining+27;
@@ -130,27 +144,30 @@ export function startApproach(w){
   };
   const spacing=()=>Math.max(0,...[...w.planes.values()].map(a=>{
     const eta=joinTime(a);
-    return eta>0&&eta<55?eta+25-35:0;
+    return eta>0&&eta<55?eta+25-entryLeg:0;
   }));
   const join=()=>{
     w.merge=null;
+    e.toMidfield=0;
     if(!w.field.tower)w.expect("on45");
-    p.move("entry",[point(-.16*f.nm,f.down+f.side*.16*f.nm,1000),point(0,f.down,1000),point(.06*f.nm,f.down,1000)],35+spacing(),()=>{
+    p.move("entry",[point(-.16*f.nm,f.down+f.side*.16*f.nm,1000),point(0,f.down,1000),point(.06*f.nm,f.down,1000)],entryLeg+spacing(),()=>{
       if(w.need==="on45")w.missed("45° entry");
       w.beginDownwind(true);
     });
   };
   const check=()=>{
+    e.toMidfield=entryLeg;
     // A pilot already on the 45 or joining from crosswind has priority.
     // Do the waiting *outside*, well clear of pattern traffic.
-    const traffic=[...w.planes.values()].find(a=>["arriving","joiningDownwind","crosswind","around"].includes(a.phase)||
-      a.closed&&["climb","rolling"].includes(a.phase));
+    const traffic=[...w.planes.values()].find(a=>!waitingBehind(a)&&(
+      ["arriving","joiningDownwind","crosswind","around"].includes(a.phase)||
+      a.closed&&["climb","rolling"].includes(a.phase)));
     if(traffic){
       w.merge={actor:traffic.actor};
       w.note("Merge delayed",traffic.actor.call+" was already entering. You left room to join behind it.");
       if(w.field.tower){
         // Establish spacing while still en route to the assigned leg.
-        p.move("approaching",[turn],44,join);
+        p.move("approaching",[turn],extendedLeg,join);
         return;
       }
       w.expect("giveSpace");

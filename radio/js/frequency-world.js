@@ -1,14 +1,14 @@
 // The simulation clock is independent of speech recognition and UI. A
 // seed controls the initial traffic picture. The radio and the aircraft
 // then respond to the student's actual calls and to one another.
-import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=bd57d5d5b4";
-import {createAirport} from "../data/airports.js?v=bd57d5d5b4";
-import {buildCallsign,canAbbreviate} from "./callsign.js?v=bd57d5d5b4";
-import {flightFrame,point,TrackedAircraft,takeoffTrack} from "./frequency-motion.js?v=bd57d5d5b4";
-import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=bd57d5d5b4";
-import {AirChannel} from "./frequency-channel.js?v=bd57d5d5b4";
-import {LocalTraffic,leadTraffic,runwayBlock,beforeExitTurn,turningOff} from "./frequency-traffic.js?v=bd57d5d5b4";
-import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=bd57d5d5b4";
+import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=9d820b70d9";
+import {createAirport} from "../data/airports.js?v=9d820b70d9";
+import {buildCallsign,canAbbreviate} from "./callsign.js?v=9d820b70d9";
+import {flightFrame,point,TrackedAircraft,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=9d820b70d9";
+import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=9d820b70d9";
+import {AirChannel} from "./frequency-channel.js?v=9d820b70d9";
+import {LocalTraffic,leadTraffic,runwayBlock,beforeExitTurn,turningOff} from "./frequency-traffic.js?v=9d820b70d9";
+import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=9d820b70d9";
 
 const landingClearance={full:"land",option:"option",tng:"touch",low:"low",stopgo:"stopGo"};
 const turningClearance={full:"baseFull",option:"baseOption",tng:"baseTouch",low:"baseLow",stopgo:"baseStopGo"};
@@ -31,9 +31,9 @@ export class FrequencyWorld{
     const f=this.field=options.fieldSpec||airportById(field);
     this.cs=buildCallsign(tail,type,f.id);
     this.airport=options.airfield||createAirport(f.id);
-    this.frame=flightFrame(f,this.airport);
-    this.start=["arrival","hold","ramp","inbound"].includes(start)?start:"arrival";
-    this.station=f.tower?this.start==="ramp"?"ground":"tower":"ctaf";
+    this.frame=options.flightFrame||flightFrame(f,this.airport);
+    this.start=f.metro&&start==="clear"?"clear":["arrival","hold","ramp","inbound"].includes(start)?start:"arrival";
+    this.station=f.tower?["ramp","clear"].includes(this.start)?"ground":"tower":"ctaf";
     this.seed=seed>>>0;
     this.random=stream(seed);
     this.density=density;
@@ -42,10 +42,14 @@ export class FrequencyWorld{
     this.squawkAssigned=f.tower&&this.start==="ramp"&&this.seed%3===1;
     this.code="1200";
     this.info=Math.floor(this.random()*conditions.length);
-    const report=conditions[this.info];
-    this.weather={atisWord:report.word,atisCode:report.word[0],windDir:parseInt(f.rw,10)*10+(report.wind-320),windSpeed:report.speed,
-      wind:{dir:parseInt(f.rw,10)*10+(report.wind-320),speed:report.speed},visibility:10,ceiling:4500};
-    this.fleet=radioFleet.filter(a=>different(this.cs,a));
+    // Live flights draw an observation before selecting an operating
+    // runway. Preserve the shared lesson clock and its original reports.
+    if(f.report)this.info=f.report.info;
+    const report=f.report||conditions[this.info];
+    const dir=f.report?report.wind:parseInt(f.rw,10)*10+(report.wind-320);
+    this.weather={atisWord:report.word,atisCode:report.word[0],windDir:dir,windSpeed:report.speed,
+      wind:{dir,speed:report.speed},visibility:10,ceiling:4500};
+    this.fleet=(options.fleet||radioFleet).filter(a=>different(this.cs,a));
     for(let i=this.fleet.length-1;i>0;i--){
       const j=Math.floor(this.random()*(i+1));
       [this.fleet[i],this.fleet[j]]=[this.fleet[j],this.fleet[i]];
@@ -64,11 +68,11 @@ export class FrequencyWorld{
     this.air=new Channel(this);
     this.traffic=new Traffic(this,options);
     const frame=this.frame;
-    const p=this.start==="arrival"?{...point(-65,frame.down,1000),hdg:(frame.hdg+180)%360}:frame[this.start]||point(0,0,2500);
+    const p=this.start==="clear"?{...frame.exit}:this.start==="arrival"?{...point(-65,frame.down,1000),hdg:(frame.hdg+180)%360}:frame[this.start]||point(0,0,2500);
     this.own=new TrackedAircraft(this,null,p,this.start==="arrival"?"downwind":this.start);
     if(this.start==="inbound")inboundStart(this);
     else if(this.start==="arrival")this.beginDownwind();
-    else this.expect(this.start==="hold"?"departure":"ramp");
+    else this.expect(this.start==="clear"?"clear":this.start==="hold"?"departure":"ramp");
     this.traffic.start();
   }
   get freq(){return this.station==="ground"?this.airport.freqs.ground.freq:this.field.freq;}
@@ -222,7 +226,7 @@ export class FrequencyWorld{
     // clearance. Finish copying the same instruction across the turn.
     const sameOrder=start?.air.lastOwn&&start.air.lastOwn===this.air.lastOwn&&start.need===this.need&&this.need!=="listen";
     if(start && !sameOrder && (start.need!==this.need || start.own.phase!==this.own.phase || start.question!==this.question) &&
-      !["wind","query","repeat"].includes(parsed.act) &&
+      !["wind","query","repeat"].includes(parsed.act) && !this.requestStillApplies?.(start,parsed) &&
       !(parsed.act==="go"&&(landing(this.own.phase)||this.own.phase==="around"))){
       entry.changed=true;
       if(!parsed.issue){
@@ -584,7 +588,7 @@ export class FrequencyWorld{
     if(p==="ramp"){
       if(this.progressive){this.order("first","first");return;}
       if(conflict){
-        this.note("Taxi limit","An arrival needs Foxtrot to exit. Ground split your taxi route.");
+        this.note("Taxi limit","An arrival needs "+this.field.exit+" to exit. Ground split your taxi route.");
         this.order("limit","limit");
       }else this.order("taxi","via");
     }else if(p==="foxtrot"){
@@ -695,7 +699,7 @@ export class FrequencyWorld{
     p.move("climb",[f.climbOut],13,()=>this.departureEnd(closed));
     if(!closed&&this.field.tower&&this.code!=="1200")this.order("squawkVFR","vfr",{delay:5.6});
     if(closed&&this.field.tower){
-      this.upwind=[...this.planes.values()].some(a=>a.phase==="joiningDownwind"||a.phase==="crosswind"||a.phase==="arriving"&&a.remaining<25);
+      this.upwind=[...this.planes.values()].some(a=>a.phase==="joiningDownwind"||a.phase==="crosswind"||a.phase==="arriving"&&(a.joinedPattern||a.remaining<25));
       this.order(this.upwind?"extendUp":"downwind",this.upwind?"extendUp":"reportNext",{delay:4.5});
     }
   }
@@ -720,8 +724,7 @@ export class FrequencyWorld{
     p.move("crosswind",path,21,()=>{
       if(this.need==="crosswind")this.missed("crosswind");
       const course=wide?[point(p.p.u,f.down,1000),f.join.at(-1)]:f.join;
-      const merging=[...w.planes.values()].filter(b=>b.phase==="joiningDownwind");
-      const interval=Math.max(29,...merging.map(b=>b.remaining+23));
+      const interval=downwindInterval(w,p,29);
       p.move("joiningDownwind",course,interval,()=>this.beginDownwind());
     });
   }
@@ -867,11 +870,10 @@ export class FrequencyWorld{
         // A busy frequency can delay the clearance to short final.
         // Ease the compressed clock toward 60 knots for the readback.
         // The airplane keeps flying. A conflict still forces a go-around.
-        const a=this.own;
-        if(a.phase==="final"&&a.remaining<20){
-          const seconds=(a.p.u-this.frame.touch)*60/this.frame.nm;
-          if(seconds>a.remaining+.25)this.updateFinal(Math.min(20,seconds));
-        }
+        // In Live the reply window starts at the end of the real radio
+        // recording. Budget for a complete transmission and readback.
+        const cap=this.field.ops?40:20;
+        if(this.own.phase==="final")this.easeFinal(cap);
       },
       expired:()=>{this.release();this.offerLanding();}});
   }
@@ -889,7 +891,7 @@ export class FrequencyWorld{
   }
   questionFrom(a,phase){
     if(this.own.phase!==phase)return;
-    this.question={actor:a,phase};
+    this.question={actor:a,phase,speaker:a.actor.call};
     this.air.reserve(3);
     this.changed();
   }
@@ -921,6 +923,9 @@ export class FrequencyWorld{
       const length=25+Math.min(19,Math.max(0,p.p.u-f.corner)/7);
       const route=f.finalFrom(p.p,this.finishPlan==="low");
       p.move("final",route,length,()=>this.touchdown());
+      // Tower may have started the landing clearance on base. Apply
+      // the same readback time as a clearance started on final.
+      if(this.field.ops&&this.field.tower&&this.need==="land"&&!this.accepted)this.easeFinal(40);
     });
   }
   requestOne(){
@@ -928,6 +933,14 @@ export class FrequencyWorld{
       valid:()=>this.own.phase==="final"&&this.own.remaining>30,
       expired:()=>{if(this.own.phase==="final")this.offerLanding(true);}
     });
+  }
+  easeFinal(cap){
+    // Reduce only simulated time compression. Never extend past
+    // real-time travel at 60 kt from the current position to touchdown.
+    const a=this.own;
+    if(a.remaining>=cap)return;
+    const seconds=Math.min(cap,(a.p.u-this.frame.touch)*60/this.frame.nm);
+    if(seconds>a.remaining+.25)this.updateFinal(seconds);
   }
   updateFinal(seconds=this.own.remaining){
     // Rebuild only the remaining part of final if the student
@@ -1086,7 +1099,8 @@ export class FrequencyWorld{
         // On the last mile a saturated frequency may need to fit a
         // position report, clearance and readback. Ease time compression
         // without pausing the aircraft while it waits for an opening.
-        if(this.field.metro&&p.remaining<40)this.updateFinal(40);
+        if(this.field.ops)this.easeFinal(50);
+        else if(this.field.metro)this.easeFinal(40);
         this.expect("oneFinal");
       }
       if(!this.air.keyed && this.need==="oneFinal" && nm<.45){

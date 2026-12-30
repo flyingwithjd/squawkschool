@@ -2,7 +2,7 @@
 // taxiway stations and holding positions from the airport file. Widths
 // are exaggerated, like the airplane symbols on a sectional diagram.
 // FAA AIM 2-3 and AC 150/5340-1M (see also runway-markings.js).
-import {designator,runwayPlan,runwayPaint} from "../radio/js/runway-markings.js?v=bd57d5d5b4";
+import {designator,runwayPlan,runwayPaint} from "../radio/js/runway-markings.js?v=9d820b70d9";
 
 export const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const TAU=Math.PI*2;
@@ -32,12 +32,41 @@ export function ink(c,text,x,y,size,color,align="center",font='"IBM Plex Mono",m
   c.font=weight+" "+size+"px "+font;c.fillStyle=color;c.textAlign=align;c.textBaseline="middle";
   c.fillText(text,x,y);
 }
+// The chart deliberately enlarges runway numbers relative to pavement.
+// Fit the stripes, letters and first dash together before painting. On
+// short entries (Twin Star) the threshold needs to compress, while the
+// doubled row on a parallel runway needs extra clear space after it.
+export function runwayArt(r,half,width,entry){
+  const profile=runwayPlan(r);
+  const sx=half*2/profile.length,sy=width/profile.width;
+  const endIds=r.ends.map((name,i)=>({name,...designator(name),sign:i?1:-1}));
+  const rows=endIds[0].height/60;
+  const room=entry-2,original=profile.designationStart*sx;
+  const start=Math.min(original,room-Math.min(.5*room,.46*width*rows));
+  const height=Math.min(.57*width,(room-start)/rows);
+  const clear=start+rows*height+1.6;
+  const paint=[];
+  for(const [offset,pos,w,length] of runwayPaint(r,profile,{length:2*half,crossings:[]})){
+    let a=pos*sx,b=(pos+length)*sx;
+    if(!offset){
+      a=Math.max(clear,a);b=Math.min(2*half-clear,b);
+    }else if(pos+length<=profile.designationStart){
+      a*=start/original;b*=start/original;
+    }else if(pos>=profile.length-profile.designationStart){
+      a=2*half-(2*half-a)*start/original;
+      b=2*half-(2*half-b)*start/original;
+    }
+    if(b-a>length*sx*.25)paint.push([offset*sy,a,w*sy,b-a]);
+  }
+  return {profile,sx,sy,paint,endIds,designationStart:start,designationHeight:height};
+}
+
 // The registration, location panel, red runway sign and runway glyphs all
 // come from the same field, including the different left/right patterns.
 export function surfacePlan(w){
-  const {airport:a,frame:f}=w;
+  const {airport:a}=w,f=w.chartFrame||w.frame;
   const at=({x,z})=>{const {u,v}=f.local(x,z);return {x:Math.round(u),y:Math.round(v)};};
-  const r=a.runways[0],profile=runwayPlan(r);
+  const r=a.runways[0];
   const tower=!!w.field.tower;
   const connectors=a.holdLines.map(p=>({...at(p),id:p.twy,rw:p.rwy}));
   const lane=a.taxiways[0],seg=lane.segments[0];
@@ -45,13 +74,15 @@ export function surfacePlan(w){
   const y=Math.round(f.center),rail=Math.round(f.lane);
   // At the departure end leave space between the last part of the runway
   // number and the curving lead-on line, including at field scale.
-  const half=tower?f.end+14:f.end+3;
+  const half=w.field.metro?f.end:tower?f.end+14:f.end+3;
   const width=tower?22:17,tw=tower?10.5:9;
-  const sx=half*2/profile.length,sy=width/profile.width;
-  const paint=[...runwayPaint(r,profile,{length:2*half,crossings:[]})];
-  const endIds=r.ends.map((name,i)=>({name,...designator(name),sign:i?1:-1}));
-  return {secondary:w.field.metro?a.runways.slice(1):null,r,profile,width,tw,half,endIds,sx,sy,paint,connectors,rail,y,tower,parallel:lane.id,bayPath:f.bayPath,rampIn:f.rampIn.map(p=>[p.u,p.v]),gate:f.gate,
-    start:Math.round(f.local(seg[0],seg[1]).u),finish:Math.round(f.local(seg[2],seg[3]).u),
+  const finish=Math.round(f.local(seg[2],seg[3]).u);
+  const art=runwayArt(r,half,width,half-Math.abs(finish));
+  return {field:w.field.id,active:w.field.rw,off:w.field.ops?.hand,exit:f.mapPoint?.(w.frame.exit),
+    reciprocal:f.reciprocal,secondary:w.field.metro?a.runways.slice(1):null,
+    r,...art,width,tw,half,connectors,rail,y,tower,parallel:lane.id,bayPath:f.bayPath,
+    rampIn:f.rampIn.map(p=>[p.u,p.v]),gate:f.gate,
+    start:w.field.metro?-38:Math.round(f.local(seg[0],seg[1]).u),finish,
     lead:Math.round(f.turn.u),ramp:{...ramp,...at(ramp)},bay:{...bay,...at(bay)},
     buildings:a.buildings.map(b=>({...b,...at(b)})),wind:w.weather.windDir-f.hdg};
 }
@@ -87,9 +118,11 @@ function arrow(c,x,y,h,left){
 }
 // Render a bank of real sign faces. Location is black/yellow, direction
 // is yellow/black, mandatory runway instructions are white on red.
+const boardCells=(h,faces)=>faces.map(([kind,label,dir])=>h*(kind==="boundary"?1.45:
+    Math.max(1,.48+label.length*.48+(kind==="dir"?dir==="both"?1.72:.86:0))));
+export const boardWidth=(h,faces)=>boardCells(h,faces).reduce((a,b)=>a+b);
 export function signBoard(c,x,y,h,faces,anchor="center"){
-  const widths=faces.map(([kind,label])=>h*(kind==="boundary"?1.45:
-    Math.max(1,.48+label.length*.48+(kind==="dir"?.86:0))));
+  const widths=boardCells(h,faces);
   const width=widths.reduce((a,b)=>a+b);
   const left=x-(anchor==="center"?width/2:anchor==="right"?width:0);
   let u=left;
@@ -97,6 +130,7 @@ export function signBoard(c,x,y,h,faces,anchor="center"){
   // Never show half of a runway number at the edge of a zoomed chart.
   if(left*matrix.a+matrix.e<2||(left+width)*matrix.a+matrix.e>c.canvas.width-2)return null;
   const top=y-h/2;
+  if(top*matrix.d+matrix.f<1||(top+h)*matrix.d+matrix.f>c.canvas.height-1)return null;
   box(c,u-.1*h,top-.1*h,width+.22*h,h*1.37,"#08151a99",.12*h);
   for(const offset of [.23,.77])box(c,u+offset*width-.05*h,top+h,.1*h,.24*h,"#8696a0");
   box(c,u-.085*h,top-.08*h,width+.17*h,h*1.16,"#071011",.07*h);
@@ -114,8 +148,11 @@ export function signBoard(c,x,y,h,faces,anchor="center"){
         line(c,[[u+h*.1,v],[u+size-h*.1,v]],"#191913",.098*h,n>=2?[.25*h,.09*h]:[]);
       }
     }else{
-      const shift=kind==="dir"?(dir==="left"?.43:-.43)*h:0;
-      if(kind==="dir")arrow(c,u+(dir==="left"?.54*h:size-.54*h),y,.78*h,dir==="left");
+      const shift=kind==="dir"&&dir!=="both"?(dir==="left"?.43:-.43)*h:0;
+      if(kind==="dir"){
+        if(dir!=="right")arrow(c,u+.54*h,y,.78*h,true);
+        if(dir!=="left")arrow(c,u+size-.54*h,y,.78*h,false);
+      }
       ink(c,label,u+size/2+shift,y+.014*h,.69*h,loc?gold:red?"#fffaf5":"#141513","center",'"Inter",sans-serif',800);
     }
     u+=size;
@@ -125,7 +162,7 @@ export function signBoard(c,x,y,h,faces,anchor="center"){
 }
 
 export function runway(c,p,k){
-  const {half:h,y,width:w,profile:pr,sy,sx}=p;
+  const {half:h,y,width:w,sy}=p;
   c.save();c.translate(0,y);
   const asphalt=c.createLinearGradient(0,-.52*w,0,.52*w);
   asphalt.addColorStop(0,"#485967");asphalt.addColorStop(.38,"#415160");
@@ -151,22 +188,21 @@ export function runway(c,p,k){
       for(let j=1;j<n*2;j++){
         const x=(j-n)*h/n;
         if(p.intersections?.some(u=>Math.abs(x-u)<12))continue;
-        if(side<0&&p.connectors.some(t=>Math.abs(t.x-x)<p.tw*.67))continue;
+        if(p.connectors.some(t=>Math.abs(t.x-x)<p.tw*.67&&(t.side??-1)===side))continue;
         lamp(c,x,side*(w/2+.98),k,"#e7f3ff");
       }
       for(let j=0;j<4;j++)lamp(c,side*(h+1),w*(j%2?.35:-.35)+Math.sign(j-1.5)*1.1,k,"#58edb0");
     }
   }
   for(const [offset,pos,width,length] of p.paint){
-    const size=Math.max(width*sy,offset===0?1.2/k:.48/k);
-    box(c,-h+pos*sx,offset*sy-size/2,length*sx,size,white);
+    const size=Math.max(width,offset===0?1.2/k:.48/k);
+    box(c,-h+pos,offset-size/2,length,size,white);
   }
   // Outlines from the same foot-grid glyphs as the school runway art.
   for(const end of p.endIds){
     const s=end.sign;
     c.fillStyle=white;
-    const x=h-pr.designationStart*sx;
-    const height=Math.min(w*.57, h-Math.abs(p.finish)-pr.designationStart*sx-2);
+    const x=h-p.designationStart,height=p.designationHeight;
     const scaleY=Math.min(.78*w/end.width,sy*1.09);
     for(const shape of end.shapes){
       c.beginPath();
@@ -206,9 +242,26 @@ function taxiways(c,p,k){
     const b=pad===bay;
     box(c,pad.x-pad.w/2,pad.y-pad.h/2,pad.w,pad.h+(b?5:0),b?taxi:"#465b68",b?5:2.4);
   }
+  const returns=[];
+  if(p.reciprocal){
+    const {ramp:other,bayPath,drive}=p.reciprocal;
+    returns.push(bayPath.map(q=>[q.u,q.v]),drive);
+    if(tower){
+      const x=other.u;
+      box(c,x-26,other.v-17,57,29,"#465b68",2.4);
+      returns.push([[x,other.v],[x,rail-9],[x,rail,x-9,rail]]);
+      if(k>1.6){
+        for(const u of [x+12,x+24]){
+          line(c,[[u-4,other.v-4],[u-4,other.v-13],[u+4,other.v-13],[u+4,other.v-4]],"#dce6ef83",.25);
+          line(c,[[u,other.v-4],[u,other.v-10]],yellow,.26);
+        }
+        ink(c,"FBO",x+17,other.v+5,3.4,"#d0dbe3");
+      }
+    }
+  }
   const paved=[
     [[start,rail],[finish,rail]],[[lead,ramp.y],[lead,rail]],p.rampIn,
-    ...p.connectors.map(t=>[[t.x,rail],[t.x,y]]),...upper,...lower];
+    ...p.connectors.map(t=>[[t.x,rail],[t.x,y]]),...upper,...lower,...returns];
   c.lineJoin="round";c.lineCap="round";
   if(k>1.8)for(const path of paved.slice(2))line(c,path,"#1e333e",tw+.92);
   for(const path of paved)line(c,path,taxi,tw);
@@ -219,7 +272,9 @@ function taxiways(c,p,k){
     // Blue taxiway edge lights, with gaps at open junctions.
     for(const sign of [-1,1])for(let x=start;x<finish-7;x+=9){
       if(sign>0&&p.connectors.some(t=>Math.abs(t.x-x)<11))continue;
-      if(sign<0&&p.secondary&&(Math.abs(x-48)<11||Math.abs(x-112)<11))continue;
+      if(sign<0&&p.reciprocal&&(Math.abs(x-p.reciprocal.bayPath[24].u)<34||
+        Math.abs(x-p.reciprocal.ramp.u)<22||
+        p.reciprocal.drive.some(([u,v])=>rail-v<tw&&Math.abs(x-u)<9)))continue;
       if(sign<0&&(Math.abs(x-lead)<10||Math.abs(x-p.gate)<10||Math.abs(x-bay.x)<bay.w*.5+4))continue;
       lamp(c,x,rail+(ht+.84)*sign,k,"#74caff");
     }
@@ -240,9 +295,9 @@ function taxiways(c,p,k){
       line(c,[[lead-ht,pos+.65],[lead+ht,pos+.65]],yellow,.27,[1.23,.6]);
     }
     // Intermediate taxiway limit, a single broken yellow stripe.
-    if(tower)for(const id of ["F","M"]){
+    if(tower)for(const id of ["F","M","D","W"]){
       const t=p.connectors.find(t=>t.id===id);
-      const x=t.x-(id==="F"?9:18);
+      const x=t.x+("DW".includes(id)?1:-1)*("FD".includes(id)?9:18);
       line(c,[[x,rail-ht],[x,rail+ht]],yellow,.35,[1.5,.63]);
     }
   }
@@ -250,7 +305,7 @@ function taxiways(c,p,k){
   line(c,[[lead,ramp.y+3],[lead,rail-8]],yellow,stripe);
   line(c,p.rampIn,yellow,stripe);
   line(c,p.bayPath.map(p=>[p.u,p.v]),yellow,stripe);
-  for(const path of upper)line(c,path,yellow,stripe);
+  for(const path of [...upper,...returns])line(c,path,yellow,stripe);
   for(const t of p.connectors){
     line(c,[[t.x,startInner],[t.x,y-10]],yellow,stripe);
     if(tower&&k>1.7)for(const s of [-1,1]){
@@ -265,35 +320,52 @@ function taxiways(c,p,k){
   return lower;
 }
 
-function signs(c,p,k,exitView,boxes){
+function signs(c,p,k,exitView,boxes,controls){
   if(k<.86)return;
   const {tw,rail,parallel:id}=p;
   const h=clamp(16/k,4.43,8.1);
-  const sign=(...args)=>{const bounds=signBoard(c,...args);if(bounds)boxes.push(bounds);};
+  const sign=(x,y,h,faces,anchor)=>{
+    const w=boardWidth(h,faces),l=x-(anchor==="left"?0:anchor==="right"?w:w/2);
+    if(controls.some(([a,b,u,v])=>l<a+u&&l+w>a&&y-h*.6<b+v&&y+h*.8>b))return;
+    const bounds=signBoard(c,x,y,h,faces,anchor);
+    if(bounds)boxes.push(bounds);
+    return bounds;
+  };
+  // All letters and arrows are from the cockpit. A departure from
+  // the opposite end reverses the direction of taxi on the parallel.
+  const toStart=p.active===p.endIds[0].name;
+  const turn=toStart?"left":"right",side=toStart?1:-1;
+  const lead=p.tower&&toStart?p.reciprocal.ramp.u:p.lead;
   for(const t of p.connectors){
-    const atEnd=t.x===p.finish;
-    // Faces on a pilot's left approaching from the parallel. When
-    // exiting, the reverse face instead depicts the runway boundary.
+    // When exiting, the reverse face instead depicts the boundary.
     const back=exitView&&t.x===exitView;
     const face=back?[["loc",t.id],["boundary",""]]:[["loc",t.id],["rw",t.rw]];
-    sign(t.x+tw/2+2.03,t.y,h,face,"left");
-    if(k>1.6){
-      if(!atEnd&&t.x!==p.start){
-        // Leave room for the runway exit sign on the verge.
-        sign(t.x+tw/2+1.94,p.y-p.width/2-3.25,Math.min(2.54,12/k+.94),[["dir",t.id,"right"]],"left");
-      }
-      if(t.x>p.start&&Math.abs(t.x-p.lead)>17){
-        const size=clamp(14/k,3.55,5.23);
-        // At the run-up bay place the sign clear of its paved edge.
-        const x=atEnd?t.x+tw/2+2.25:t.x-tw/2-2.8;
-        sign(x,rail-tw/2-size*.78,size,[["loc",id],["dir",t.id,"right"]],atEnd?"left":"right");
-      }
+    if(!sign(t.x+tw/2+2.03,t.y,h,face,"left"))
+      sign(t.x-tw/2-2.03,t.y,h,face,"right");
+    if(k<=1.6)continue;
+    const atEnd=t.x===p.finish||t.x===p.start;
+    if(!atEnd){
+      // Exit signs go on the side of the exit, before the turn.
+      sign(t.x-side*(tw/2+1.94),p.y-p.width/2-3.25,Math.min(2.54,12/k+.94),
+        [["dir",t.id,turn]],toStart?"right":"left");
     }
+    if(t.x*side>=lead*side-17)continue;
+    const size=clamp(14/k,3.55,5.23);
+    const faces=[["loc",id],["dir",t.id,turn]];
+    if(toStart)faces.reverse();
+    // Keep the board on the approach side. A large run-up bay can
+    // occupy the upper verge immediately before the final turn.
+    const verge=atEnd||toStart?1:-1;
+    sign(t.x+side*(tw/2+2.8),rail+verge*(tw/2+size*.84),size,
+      faces,toStart?"left":"right");
   }
   if(k>1.5){
-    sign(p.lead+tw/2+2,rail-15,clamp(12/k,3.1,5.1),[["dir",id,"left"]],"left");
-    sign(p.lead-tw/2-2,rail+10,clamp(12/k,2.76,5),[["dir","FBO","right"]],"right");
-  }else sign(p.lead+15,rail-14,h,[["loc",id]],"center");
+    sign(lead-side*(tw/2+2),rail-15,clamp(12/k,3.1,5.1),
+      [["dir",id,toStart?"right":"left"]],toStart?"right":"left");
+    const west=p.tower&&toStart;
+    sign(lead+(west?1:-1)*(tw/2+2),rail+10,clamp(12/k,2.76,5),
+      [["dir","FBO",west?"left":"right"]],west?"left":"right");
+  }else sign(lead+15,rail-14,h,[["loc",id]],"center");
 }
 
 function hangar(c,b,k){
@@ -341,7 +413,7 @@ function sock(c,b,p){
   }
   c.restore();
 }
-function facilities(c,p,k){
+export function facilities(c,p,k){
   for(const b of p.buildings){
     if(b.type==="hangar")hangar(c,b,k);
     else if(b.type==="tower")tower(c,b,k);
@@ -353,7 +425,7 @@ function facilities(c,p,k){
     ink(c,"FBO",ramp.x-17,ramp.y+7,3.45,"#c7d8ded4");
   }
 }
-export function drawAirport(c,p,k,exitView,{showSigns=true}={}){
+export function drawAirport(c,p,k,exitView,{showSigns=true,controls=[]}={}){
   const {tw}=p;
   const boxes=[];
   const lower=taxiways(c,p,k);
@@ -367,7 +439,7 @@ export function drawAirport(c,p,k,exitView,{showSigns=true}={}){
     c.lineTo(x+turn*12,end[1]);c.lineWidth=Math.max(.31,.82/k);c.strokeStyle=yellow;c.stroke();
   }
   facilities(c,p,k);
-  if(showSigns)signs(c,p,k,exitView,boxes);
+  if(showSigns)signs(c,p,k,exitView,boxes,controls);
   for(const t of p.connectors)boxes.push([t.x-tw/2-1,t.y-2.4,tw+2,4.8]);
   return boxes;
 }

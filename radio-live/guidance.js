@@ -17,15 +17,25 @@ const prompts={
   surfaceHold:"Confirm the hold",bayHold:"Confirm the hold",exit:"Read back the exit",
   released:"Acknowledge the change",reportNext:"Confirm where to report"
 };
+// Weather is a suggestion before the first ramp call. Keep push to
+// talk available. Once the pilot has left the ramp, only suggest a
+// frequency change if the controller is expecting a weather check.
+export function offerWeather(w){
+  if(w.observation.received||w.pending||w.done||w.receivingWeather||!w.com.onChannel)return false;
+  return w.gettingWeather||w.need==="ramp"&&!w.calls&&!w.air.lastOwn;
+}
+
 export function nextStep(flight){
   const w=flight.world,{field,need,air}=w;
   if(flight.monitoring||w.done||w.receivingWeather||need==="tune"||w.canChoose)return;
   if(!flight.com.onChannel)return ["Check COM","Return to "+flight.com.find(flight.com.expected).name];
   if(air.active?.own)return ["Listen",w.label+" is calling you"];
   if(air.active)return ["Listen","Wait for a gap"];
+  const correction=air.pendingCorrection();
+  if(!flight.goAroundDue&&correction)return ["Listen",correction.repeat?"Wait for the repeat":"Wait for the correction"];
   if(air.missed&&air.missed===air.lastOwn)return ["Your turn","Ask for the call again"];
   if(w.pending)return ["Listen","Wait for "+w.label];
-  if(w.gettingWeather&&!w.observation.received)return ["Weather","Tune ATIS for the letter"];
+  if(offerWeather(w))return ["Weather",field.tower?"Listen to ATIS for the letter":"Check the wind on AWOS"];
   // A CTAF final call or a late landing clearance can coincide with
   // the requested go-around. Match the call currently shown in Help.
   if(flight.goAroundDue)return ["Your turn","Report the go-around"];
@@ -97,11 +107,29 @@ export function recoveryCalls(w,h){
   return choices;
 }
 
+// A partial call can open a conversation on the live radio. In
+// rehearsal explain the follow-up, so "accepted" never implies that
+// Ground has all it needs for a taxi clearance.
+export function incompleteCheckIn(w,p){
+  if(!w.field.tower||p.issue)return;
+  if(p.act==="groundStart"&&!p.atRamp)
+    return "Ground will ask where you are. Say “at the "+(w.northRamp?"north":"FBO")+" ramp.”";
+  if(p.atis===false&&(["inbound","groundStart","taxiRequest"].includes(p.act)||
+      p.act==="spot"&&!w.taxiPlan?.atis)){
+    const name=p.act==="inbound"?"Tower":"Ground";
+    return name+" will ask which ATIS you have. "+
+      (w.observation.received?"Add “information "+w.weather.atisWord+".”":"Listen to ATIS and give the letter you hear.");
+  }
+}
+
 export function firstCallTip(w){
   if(w.calls||w.air.lastOwn||w.pending||w.receivingWeather||!w.com.onChannel)return "";
-  if(!w.field.tower)return "Give your callsign and say the airport name at the start and end.";
-  if(w.need==="ramp")return (w.observation.received?"":"Listen to ATIS first. ")+
-    "Give your full callsign. “Information "+w.weather.atisWord+"” tells Ground which report you heard.";
+  if(!w.field.tower)return w.need==="ramp"?
+    "You’re talking to nearby pilots on CTAF. Name the airport at both ends of the call.":
+    "Give your callsign and say the airport name at the start and end.";
+  if(w.need==="ramp")return w.observation.received?
+    "“Information "+w.weather.atisWord+"” tells Ground which weather report you heard.":
+    "Listen to ATIS for the weather and runway. Tell Ground the letter you heard.";
   if(w.need==="clear")return "Start with Ground and your full callsign. Include the runway and exit taxiway.";
   if(["departure","inbound","report"].includes(w.need))return "Start with Tower and your full callsign.";
   return "";

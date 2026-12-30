@@ -3,6 +3,7 @@
 // moving during readbacks and tests never set a clearance or move an airplane.
 import assert from "node:assert/strict";
 import {readFileSync,existsSync} from "node:fs";
+import {audioFile} from "../radio/js/voice-pack.js";
 import {createHash} from "node:crypto";
 import {pilot} from "./radio-live-driver.mjs";
 import {Flight,frequencyFields,locationOf} from "../radio-live/flight.js";
@@ -13,8 +14,10 @@ import {takeFor} from "../radio-live/channel.js";
 import {distanceNM} from "../radio-live/routes.js";
 
 const track=(s,n,choice)=>s.drive(w=>w.need===n,choice);
-const free=(seed=0,start="ramp",field="KSQM")=>pilot({field,mission:"free",seed,start});
-const departure=(seed=32)=>pilot({field:"KSQM",mission:"vectors",seed,direction:"north"});
+// These are the original scripted readback examples for Runway 32,
+// including exact assigned vectors. Vary wind in the all-field sweeps.
+const free=(seed=0,start="ramp",field="KSQM")=>pilot({field,mission:"free",seed,start,wind:field==="KSQM"?320:undefined});
+const departure=(seed=32)=>pilot({field:"KSQM",mission:"vectors",seed,wind:320,direction:"north"});
 const id="Skyhawk One Seven Two Sierra Papa";
 const ack=t=>t+", "+id;
 const bad=(w,...texts)=>{
@@ -35,18 +38,18 @@ for(const field of frequencyFields){
     const k=field.id+"/atis."+i;
     inventory.add(k);
     const id=takeFor(field,"atis."+i);
-    const data=readFileSync(new URL("../radio/audio/"+id+".mp3",import.meta.url));
-    assert.ok(data.length>60000&&id==="takes/rt"+createHash("sha256").update(data).digest("hex").slice(0,16));
+    const data=readFileSync(new URL("../radio/audio/"+audioFile(id),import.meta.url));
+    assert.ok(data.length>24000&&id==="takes/op"+createHash("sha256").update(data).digest("hex").slice(0,16));
   }
   for(const line of extraLines(field).values()){
     const key=field.id+"/"+line.key;
     inventory.add(key);
     const id=takeFor(field,line.key);
     assert.ok(id&&id===liveTakes[key],key);
-    const file=new URL("../radio/audio/"+id+".mp3",import.meta.url);
+    const file=new URL("../radio/audio/"+audioFile(id),import.meta.url);
     assert.ok(existsSync(file),key);
     const bytes=readFileSync(file);
-    assert.ok(bytes.length>=2400&&id==="takes/rt"+createHash("sha256").update(bytes).digest("hex").slice(0,16),key);
+    assert.ok(bytes.length>=700&&id==="takes/op"+createHash("sha256").update(bytes).digest("hex").slice(0,16),key);
     if(!field.tower)assert.ok(line.who&&!line.own&&line.station==="ctaf");
     else if(!line.who)assert.equal(line.voice,{ground:"af_kore",tower:"James",departure:"Greggy"}[line.station]);
   }
@@ -284,10 +287,11 @@ for(const accept of [true,false]){
 {
   const s=free(0,"inbound","KSQX"),{w}=s;
   const {frame:f,field:{delta:{radius,top}}}=w;
-  assert.equal(f.range({u:0,v:f.center}),0);
-  assert.equal(f.outside({u:radius*f.nm,v:f.center,ft:top}),false);
-  assert.equal(f.outside({u:radius*f.nm+.01,v:f.center,ft:top}),true);
-  assert.equal(f.outside({u:0,v:f.center,ft:top+1}),true);
+  const {u,v}=f.deltaCenter;
+  assert.equal(f.range(f.fromField(0,0,0)),0);
+  assert.equal(f.outside({u:u+radius*f.nm,v,ft:top}),false);
+  assert.equal(f.outside({u:u+radius*f.nm+.01,v,ft:top}),true);
+  assert.equal(f.outside({u,v,ft:top+1}),true);
   s.send(s.flight.help().example.replace(/inbound.*/,"request a southbound transition over the field."));
   track(s,"outsideAck");
   assert.equal(w.own.phase,"inbound");
@@ -332,6 +336,12 @@ for(const field of ["KSQA","KSQT"]){
   s.drive(w=>w.question?.kind==="merge");
   const other=w.question.actor;
   assert.equal(other.phase,"arriving");
+  assert.equal(s.flight.help().title,"Report to "+other.actor.call);
+  for(const kind of ["intent","position"]){
+    w.question.kind=kind;
+    assert.equal(s.flight.help().title,"Answer "+other.actor.call);
+  }
+  w.question.kind="merge";
   s.send();
   s.drive(w=>w.parkings>0);
   assert.ok(s.heard.some(q=>q.key===other.id+".passFirst"));

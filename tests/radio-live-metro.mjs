@@ -6,15 +6,22 @@ import {sameSummitRequest} from "../radio-live/receiver.js";
 import {pilot} from "./radio-live-driver.mjs";
 import {recordedSeconds} from "./radio-live-duration.mjs";
 import {available,frequencyFields,locationOf} from "../radio-live/flight.js";
-import {crossingAxes,north,secondary} from "../radio-live/fields.js";
+import {dispatch} from "../radio-live/runways.js";
+import {crossingAxes,north,secondary,metro} from "../radio-live/fields.js";
 import {taxiRoute,routes,limitName,clearance,taxiName} from "../radio-live/taxi-clearances.js";
 import {clearedPath} from "../radio-live/metro.js";
 
-const field="KSQX",mission="taxi",runways=["5L","5R","32R"];
+// The three-crossing regression is specific to 32L with Victor open.
+// Exercise independent dispatch seeds for this runway through the same
+// wind selector as the UI. The other seven ends are covered separately.
+const field="KSQX",mission="taxi",wind=320,runways=["5L","5R","32R"];
+function* departures(){
+  for(let seed=0;;seed++)if(dispatch(metro,{wind,seed}).rw==="32L")yield seed;
+}
 // Offline voice recognition can split “Summit” into “um at”. Only
 // accept variants of the same first contact, never an uncertain hold.
 {
-  const s=pilot({field,mission,seed:32}),{w}=s;
+  const s=pilot({field,mission,wind,seed:32}),{w}=s;
   const message="um ground skyhawk one seven two sierra papa at the north ramp with information bravo request taxi for departure";
   const split=message.replace("um","um at"),alt=message.replace("north","northwest");
   const parsed=w.preview(message,true),same=choices=>sameSummitRequest(w,parsed,message,choices);
@@ -28,7 +35,7 @@ const field="KSQX",mission="taxi",runways=["5L","5R","32R"];
   assert.equal(same([split,alt]),false);
 }
 {
-  const {w}=pilot({field,mission:"departure",direction:"north",seed:32});
+  const {w}=pilot({field,mission:"departure",direction:"north",wind,seed:32});
   const text="um tower skyhawk one seven two sierra papa holding short of runway three two left at mike ready for departure northbound";
   const parsed=w.preview(text,true);
   assert.equal(parsed.act,"depart");
@@ -37,6 +44,54 @@ const field="KSQX",mission="taxi",runways=["5L","5R","32R"];
     assert.equal(sameSummitRequest(w,parsed,text,[text.replace(word,alt)]),false);
 }
 
+// The saved microphone readings agreed on every movement and the
+// registration. Only the facility token and “north ramp” diverged.
+// An uncertainty in the readback itself must still open review.
+{
+  const s=pilot({field,mission:"taxi-in",seed:3,wind:140}),{w,flight}=s;
+  const initial="um ground november one seven two sierra papa clear of runway one four right at hotel taxi to the north ramp";
+  const parsed=w.preview(initial,true);
+  assert.equal(parsed.act,"metroTaxi");
+  const agrees=(text,choices)=>sameSummitRequest(w,w.preview(text,true),text,choices);
+  const alias=initial.replace("north ramp","northwest ramp");
+  assert.ok(agrees(initial,[initial.replace("um ","um at "),alias]));
+  assert.ok(agrees(alias,[initial,alias.replace("northwest","north northwest")]));
+  const guided=initial.replace("taxi to","guide me to");
+  const double=guided.replace("north ramp","north northwest ramp");
+  assert.ok(w.preview(double,true).progressive&&agrees(double,[guided]));
+  assert.ok(w.preview(initial+" or the fbo",true).issue);
+  assert.equal(agrees(initial,[double]),false);
+  for(const [a,b] of [["um","liberty"],["right","left"],["hotel","echo"],["north","west"],
+    ["two sierra","three sierra"],["clear","almost clear"],["taxi to","request progressive taxi to"]])
+    assert.ok(!agrees(initial,[alias,initial.replace(a,b)]),a);
+  s.drive(w=>w.need==="taxiRead"&&w.surfaceRoute.issued?.parking);
+  const copy=flight.help().example.toLowerCase().replace(/[.,]/g,"");
+  assert.match(copy,/cross runway two three right at charlie.*north ramp/);
+  const variant=copy.replace("north","northwest");
+  assert.ok(agrees(copy,[variant]));
+  // The decoder can duplicate the compass word on either side.
+  assert.ok(agrees(copy,[variant,copy.replace("north","northwest north")]));
+  assert.ok(!agrees(copy,[copy.replace("north","northwest north").replace("right","left")]));
+  for(const [a,b] of [["two three","one four"],["right","left"],["charlie","kilo"],
+    ["cross","hold short of"],["charlie kilo","kilo charlie"],["alpha",""],["north","west"],["papa","tango"]]){
+    assert.ok(copy.includes(a),copy);
+    assert.ok(!agrees(copy,[variant,copy.replace(a,b)]),a);
+  }
+  assert.ok(!agrees(variant,[copy]));
+}
+
+{
+  const s=pilot({field,mission:"taxi-in",seed:3,wind:140}),{w,flight}=s;
+  s.drive(w=>w.need==="taxiRead",(_w,h)=>h.example.replace(/\.$/,", request progressive taxi."));
+  const turn=flight.help().example.toLowerCase().replace(/[.,]/g,"");
+  assert.match(turn,/^turn left on bravo hold short of echo/);
+  const short=turn.replace(" on "," ");
+  const agrees=(text,choices)=>sameSummitRequest(w,w.preview(text,true),text,choices);
+  assert.ok(agrees(turn,[short]));
+  assert.ok(agrees(short,[turn]));
+  for(const [a,b] of [["left","right"],["bravo","kilo"],["echo","alpha"],["hold short","cross"],["papa","tango"]])
+    assert.ok(!agrees(turn,[short,short.replace(a,b)]),a);
+}
 const diff=(a,b)=>Math.hypot(a.u-b.u,a.v-b.v);
 const seen=new Set(),waits=new Set(),crossed=new Set(),allKeys=new Set();
 let frames=0,checks=0,flights=0;
@@ -62,7 +117,7 @@ for(const id of routes)for(const bay of [false,true]){
   }
 }
 function setup(seed,extra={},idle=0){
-  const s=pilot({field,mission,seed,...extra},idle),{w,flight,air}=s;
+  const s=pilot({field,mission,wind,seed,...extra},idle),{w,flight,air}=s;
   if(process.env.METRO_CLOCK!=="estimate")air.duration=q=>recordedSeconds(w,q,[1,.88,1.08][seed%3]);
   assert.equal(w.airport.runways.length,4);
   assert.equal(w.frame.hdg,320);
@@ -190,7 +245,9 @@ function finished(s){
   for(const l of r.copied)if(l.wait)waits.add(l.hold);
   seen.add(r.id);flights++;
 }
-for(let seed=0;seed<trials;seed++)for(const mode of ["copy","progressive","ask","bay","bayProgressive","spot"]){
+const found=departures();
+const seeds=Array.from({length:trials},()=>found.next().value);
+for(const seed of seeds)for(const mode of ["copy","progressive","ask","bay","bayProgressive","spot"]){
   const s=setup(seed),{w,flight}=s;
   assert.equal(locationOf(w),"North ramp");
   assert.equal(w.station,"ground");
@@ -218,6 +275,18 @@ for(let seed=0;seed<trials;seed++)for(const mode of ["copy","progressive","ask",
   if(mode==="ask"||mode==="progressive")assert.ok(w.progressive&&w.surfaceRoute.copied.length>=10);
   finished(s);
 }
+// A new FBO visit during each progressive stop used to strand
+// this pilot in the bay for over eight minutes behind other traffic.
+{
+  const s=setup(499),{w}=s;
+  s.drive(w=>w.need==="runupReady",(w,h)=>w.need==="ramp"?
+    h.alternative.replace(/\.$/,", request the run-up area."):h.example,700);
+  const ready=w.now;
+  s.complete();
+  assert.ok(w.now-ready<180,"New traffic cut in line at the bay");
+  assert.ok(w.progressive&&w.surfaceRoute.bayDone);
+  finished(s);
+}
 if(trials>=30){
   assert.deepEqual([...crossed].sort(),[...runways].sort());
   assert.deepEqual([...waits].sort(),[...runways].sort());
@@ -227,7 +296,7 @@ if(trials>=30){
 // A missing limit can be supplied separately only after the pilot
 // correctly transmits the complete route and any runway crossing.
 for(const cross of ["","5L","5R","32R"]){
-  const s=setup(66),{w,flight,air}=s;
+  const s=setup(9),{w,flight,air}=s;
   s.drive(w=>w.need==="taxiRead"&&w.surfaceRoute.issued?.cross===cross);
   const r=w.surfaceRoute,item=r.issued,before=r.copied.length;
   const phrase=flight.help().example;
@@ -267,7 +336,7 @@ for(const cross of ["","5L","5R","32R"]){
 // The student can ask for time. Ground prompts once, without changing
 // the clearance. A negative answer replays the same route.
 for(const [cross,request] of [["","Stand by one"],["5L","Give me a moment to write that down"]]){
-  const s=setup(66),{w,flight,air}=s;
+  const s=setup(9),{w,flight,air}=s;
   s.drive(w=>w.need==="taxiRead"&&w.surfaceRoute.issued?.cross===cross);
   const r=w.surfaceRoute,item=r.issued,original=air.lastOwn;
   const check="ground."+(cross?"copyCross":"copyRoute");
@@ -346,7 +415,7 @@ for(const [cross,request] of [["","Stand by one"],["5L","Give me a moment to wri
   s.complete();finished(s);
 }
 {
-  const s=setup(3),{w,flight}=s;
+  const s=setup(15),{w,flight}=s;
   s.drive(w=>w.need==="taxiRead"&&w.surfaceRoute.issued?.wait);
   const hold=w.surfaceRoute.issued.hold,example=flight.help().alternative;
   assert.match(example,/request progressive taxi/);
@@ -359,13 +428,14 @@ for(const [cross,request] of [["","Stand by one"],["5L","Give me a moment to wri
   good(w,"Ready to continue taxi","taxiCheck");
   good(w,"Holding short of "+limitName(hold)+" at "+taxiName[w.surfaceRoute.legs[w.surfaceRoute.at].letter],"taxiCheck");
   bad(w,"Holding short of Runway five right, ready to cross");
+  bad(w,"Holding short of Runway five, ready to cross");
   bad(w,"Cross Runway five left");
   bad(w,"Holding short of Runway five left at Sierra, ready to cross");
   assert.ok(!w.surfaceRoute.reserved);
   s.complete();finished(s);
 }
 {
-  const s=setup(66),{w,flight}=s;
+  const s=setup(15),{w,flight}=s;
   s.drive(w=>!!w.surfaceRoute?.waiting);
   const before=w.surfaceRoute.copied.length;
   const {alternative}=flight.help();
@@ -393,8 +463,8 @@ for(const idle of [185,770,1800]){
 // takeoff, landing, circuit, hold or taxi-back readback for 32L.
 let parallelChecks=0;
 for(const goal of ["depart-ramp","touch","pattern","arrival","departure","straight"]){
-  for(const seed of [3,18,32]){
-    const s=pilot({field,mission:goal,seed,direction:"north"});
+  for(const seed of [3,25,32]){
+    const s=pilot({field,mission:goal,wind,seed,direction:"north"});
     s.drive(w=>w.done,(w,h)=>{
       if(w.need==="taxiRead"||!/\b(?:three two left|32L)\b/i.test(h.example))return h.example;
       for(const runway of ["three two right","32R","three two","five left"]){

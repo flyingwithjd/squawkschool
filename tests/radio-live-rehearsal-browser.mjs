@@ -23,6 +23,7 @@ try{
     window.uses=0;
     const getUserMedia=async()=>{
       window.uses++;
+      if(window.deny)throw new DOMException("Permission denied","NotAllowedError");
       const ctx=window.ctx??=new AudioContext();
       await ctx.resume();
       window.line=ctx.createMediaStreamDestination();
@@ -46,7 +47,7 @@ try{
     await route.fulfill({response:r,body:(await r.text()).replace("w=flight.world;","$&window.sim={w,rx,flight};")});
   });
   const home=new URL("../radio-live/",process.env.RADIO_URL||"http://127.0.0.1:8765/radio/");
-  await page.goto(home+"?field=KSQX&flight=free&seed=249");
+  await page.goto(home+"?field=KSQX&flight=taxi-in&wind=140&seed=3");
   await page.waitForFunction(()=>window.sim);
   const snapshot=()=>page.evaluate(()=>{
     const {w,rx,flight}=sim;
@@ -57,10 +58,10 @@ try{
   await page.click("#help");
   const before=await snapshot();
   const model=await page.evaluate(()=>sim.flight.help().example);
-  assert.match(model,/at the north ramp/);
+  assert.match(model,/one four right at Hotel/);
   await page.click("#trial summary");
   await page.click("#trial-type");
-  for(const [text,expected] of [[model.replace("One Seven Two","One Seven Three"),"retry"],[model,"good"]]){
+  for(const [text,expected] of [[model.replace("one four right","one four left"),"retry"],[model,"good"]]){
     await page.fill("#trial-entry textarea",text);
     await page.click("#trial-entry button");
     assert.equal(await page.getAttribute("#trial-result","data-kind"),expected);
@@ -68,9 +69,9 @@ try{
   }
   assert.equal(await page.evaluate(()=>window.uses),0);
   await page.click("#trial-type");
-  await page.click(".example [data-sample]");
+  await page.click(".sample-label [data-sample]");
   await page.waitForFunction(()=>window.example);
-  if(await page.getAttribute(".example [data-sample]","aria-pressed")==="true")await page.click(".example [data-sample]");
+  if(await page.getAttribute(".sample-label [data-sample]","aria-pressed")==="true")await page.click(".sample-label [data-sample]");
   await page.waitForFunction(()=>sim.rx.voice||sim.rx.input.phase==="needed");
   if(!await page.evaluate(()=>sim.rx.voice))await page.click("#trial-mic");
   await page.waitForFunction(()=>sim.rx.voice,null,{timeout:120000});
@@ -98,6 +99,22 @@ try{
   await page.waitForSelector("#sheet",{state:"hidden"});
   assert.deepEqual(await page.evaluate(()=>[sim.rx.input.isListening(),line.stream.getTracks().every(t=>t.readyState==="ended")]),[false,true]);
   assert.deepEqual(await snapshot(),before);
+  // A permission decision inside Help must also update the live
+  // transmitter, without losing a draft or showing a stuck load button.
+  await page.click("#start");
+  await page.click("#help");
+  await page.click("#trial summary");
+  await page.evaluate(()=>{window.deny=true;});
+  await mic.focus();
+  await page.keyboard.down("Space");
+  await page.waitForFunction(()=>sim.rx.input.denied);
+  await page.keyboard.up("Space");
+  assert.ok(await page.isVisible("#trial-entry textarea"));
+  await page.click("#close");
+  await page.waitForSelector("#words:visible");
+  assert.ok(!await page.isVisible("#ptt"));
+  assert.equal(await page.inputValue("#words"),"");
+  assert.equal(await page.evaluate(()=>sim.w.calls),0);
   assert.deepEqual(errors,[]);
   assert.deepEqual(posts,[]);
   console.log("Off-air typed and spoken checks, quiet COM, unchanged flight data, abort and no uploads passed.");

@@ -1,13 +1,47 @@
-import {airportById,liveAirport,north,secondary} from "./fields.js?v=bd57d5d5b4";
-import {LiveChannel} from "./channel.js?v=bd57d5d5b4";
-import {FrequencyWorld} from "../radio/js/frequency-world.js?v=bd57d5d5b4";
-import {Visitors} from "./traffic.js?v=bd57d5d5b4";
-import {point} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
-import {entryMismatch} from "../radio/js/frequency-position.js?v=bd57d5d5b4";
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=bd57d5d5b4";
-import {landingIntent} from "../radio/js/pilot-meaning.js?v=bd57d5d5b4";
-import {observation} from "./weather.js?v=bd57d5d5b4";
-import {localRunway} from "../radio/data/frequency-calls.js?v=bd57d5d5b4";
+import {dispatch,arrivalSector} from "./runways.js?v=9d820b70d9";
+import {registration} from "./contacts.js?v=9d820b70d9";
+import {liveFrame} from "./pavement.js?v=9d820b70d9";
+import {airportById,liveAirport} from "./fields.js?v=9d820b70d9";
+import {LiveChannel} from "./channel.js?v=9d820b70d9";
+import {FrequencyWorld} from "../radio/js/frequency-world.js?v=9d820b70d9";
+import {Visitors} from "./traffic.js?v=9d820b70d9";
+import {point} from "../radio/js/frequency-motion.js?v=9d820b70d9";
+import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=9d820b70d9";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=9d820b70d9";
+import {landingIntent} from "../radio/js/pilot-meaning.js?v=9d820b70d9";
+import {observation} from "./weather.js?v=9d820b70d9";
+import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=9d820b70d9";
+
+// AIM 4-2-4. A student can identify on the initial call to each
+// controller. Remove only the self-description, then run every normal
+// identity, position, intention and runway check on the remaining words.
+const firstContact=new Set(["ramp","clear","inbound","departure","report","radarContact"]);
+function studentCheckIn(w,text,voice){
+  if(!w.field.tower||w.contact||w.pending||!firstContact.has(w.need)||!w.com?.onChannel)return;
+  const phrase=/\b(?:(?:i(?:’|'| a)m|we(?:’|'| a)re) (?:a )?)?student[ -]+pilot\b/i;
+  const match=text.match(phrase);
+  if(!match||/\bcorrection\b/i.test(text.slice(match.index+match[0].length)))return;
+  // The unedited call must already contain a complete registration.
+  // Never mend a split callsign, altitude, runway or left/right pair
+  // by joining words on opposite sides of the declaration.
+  const id=evaluateTransmission(text,{callsign:true,requestRepeat:true},{
+    airport:w.airport,callsign:w.cs,weather:w.weather,abbrevAllowed:false,liveID:true,voice,includeBody:true
+  });
+  if(!id.passed||!id.labeledID||id.earlyAbbrev)return;
+  const digitPhrase=/\b(?:(?:i (?:m|am)|we (?:re|are)) (?:a )?)?student pilot\b/;
+  const parts=id.digits.split(digitPhrase);
+  if(parts.length!==2)return;
+  const [left,right]=parts.map(s=>s.trim());
+  const afterID=/\baircraftid$/.test(left);
+  const beforeID=/^aircraftid\b/.test(right)&&(!left||/\b(?:ground|tower|departure)$/.test(left));
+  if(!afterID&&!beforeID&&right)return;
+  const otherPilot=/\b(?:traffic|following)$/.test(left)&&!/\b(?:flight following|(?:closed|left|right) traffic)$/.test(left);
+  if(otherPilot||/\b(?:not|negative|other|another|no|for|behind|of|with|that|the|a)$/.test(left)||
+    /^(?:ahead|traffic|in sight|on final|in the pattern)\b/.test(right))return;
+  const rest=(text.slice(0,match.index).replace(/[ ,]+$/,"")+" "+text.slice(match.index+match[0].length).replace(/^[ ,]+/,"")).trim();
+  if(!rest||phrase.test(rest))return;
+  return rest;
+}
 
 // Alternate midfield entry is a *quiet field* exercise. Cross at pattern
 // altitude, give the pattern and any arrival on the 45 priority. Never
@@ -79,12 +113,16 @@ class AirfieldTraffic extends Visitors {
 
 export class LiveWorld extends FrequencyWorld {
   constructor(config){
-    const field=airportById(config.field);
-    super({...config,fieldSpec:field,airfield:liveAirport(field)},AirfieldTraffic,LiveChannel);
-    if(field.metro)this.frame.secondary=secondary;
+    const field=dispatch(airportById(config.field),config),airfield=liveAirport(field);
+    field.arrivalSector=(straight,overhead)=>arrivalSector(field,straight,overhead);
+    const {frame,chart,extent}=liveFrame(field,airfield);
+    const fleet=field.tower?radioFleet.map(registration):radioFleet;
+    super({...config,fieldSpec:field,airfield,fleet,flightFrame:frame},AirfieldTraffic,LiveChannel);
+    this.chartFrame=chart;
+    this.patternExtent=extent;
     if(field.metro&&this.start==="ramp"){
       this.northRamp=true;
-      this.own.p={...north};this.own.hdg=north.hdg;
+      this.own.p={...frame.north};this.own.hdg=frame.north.hdg;
     }
     this.observation=observation(this);
     this.direct=config.mission==="midfield"&&!this.field.tower;
@@ -107,11 +145,16 @@ export class LiveWorld extends FrequencyWorld {
   }
   directCue(){
     const f=this.field;
-    return {title:"Direct midfield entry",detail:"Use this alternate entry only with a quiet pattern. Stay level at 1,000 ft and yield to pattern traffic and arrivals on the 45°.",
+    return {title:"Direct midfield entry",detail:entryLocation(this)+". Use this entry only in a quiet pattern. Stay level and yield to pattern traffic and arrivals on the 45°.",
       example:`${f.short} traffic, ${this.cs.fullSpoken}, making a direct midfield entry for ${f.side} downwind ${localRunway(f)}, ${f.short}.`};
   }
   preview(text,voice=false){
-    const base=super.preview(text,voice);
+    // A typed call copied from Help can include its quotation marks.
+    // Remove only the outer punctuation so the station still comes first.
+    if(!voice)text=String(text??"").trim().replace(/^[“"‘'](.+)[”"’']$/s,"$1").trim();
+    const declared=studentCheckIn(this,text,voice);
+    const base=super.preview(declared||text,voice);
+    if(declared&&!base.issue&&base.act!=="repeat")return {...base,studentPilot:true};
     if(this.need!=="direct"||base.act==="query")return base;
     const f=this.field;
     const leg=f.side+" downwind";

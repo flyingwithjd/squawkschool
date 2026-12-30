@@ -4,15 +4,77 @@
 import {createHash} from "node:crypto";
 import {readFileSync,writeFileSync} from "node:fs";
 import {recordingKey} from "../radio/js/voice-info.js";
+import {radioFleet} from "../radio/data/frequency-calls.js";
+import {routePhrases,limitName} from "../radio-live/ground-routes.js";
+import {ends,taxiName} from "../radio-live/runways.js";
 import {installTakes} from "./install-live-audio.mjs";
 
 const lines=JSON.parse(readFileSync(new URL("./radio-help-lines.json",import.meta.url)));
+// Keep each long readback in one breath. Custom registrations are
+// attached separately by the same pilot. Exclude controller-only text.
+const clauses=new Set(lines.map(recordingKey));
+function add(text){
+  const k=recordingKey(text);
+  if(clauses.has(k))return;
+  clauses.add(k);
+  lines.push(text[0].toUpperCase()+text.slice(1));
+}
+for(const end of ends.KSQX){
+  for(const [key,text] of routePhrases(end)){
+    if(!/^(keep|wait)/.test(key))add(text);
+  }
+}
+for(const field of ["KSQM","KSQX"]){
+  const ramp=field==="KSQX"?"north ramp":"FBO ramp";
+  for(const code of ["Bravo","Foxtrot","Hotel"]){
+    const at="at the "+ramp+" with information "+code+", ";
+    add(at+"request taxi for departure.");
+    add(at+"request progressive taxi.");
+    if(field==="KSQM")add("at the FBO ramp with "+code+", request progressive taxi.");
+  }
+  for(const {rw,entry,off} of ends[field]){
+    const exit="clear of "+limitName(rw)+" at "+taxiName[off]+", ";
+    add(exit+"taxi to the "+ramp+".");
+    add(exit+"request taxi back for departure.");
+    const report="holding short of "+limitName(rw)+" at "+taxiName[entry]+", ready for departure";
+    add(report+".");
+    add(report+", request right closed traffic.");
+    for(const heading of ["north","east","south","west"]){
+      add(report+", "+heading+"bound.");
+      add(report+", "+heading+"bound, request flight following.");
+    }
+  }
+}
+// The optional study view separates the starting point from the
+// intended taxi route. Keep the uninterrupted full call as well.
+add("Taxiing from the ramp.");
+// Twin Star traffic is the airport. A DA42 at this particular field
+// identifies as Diamond to keep the pilot and station unmistakable.
+for(const text of ["Diamond.","Say altimeter.","Then departing eastbound.",
+  "Request return to Liberty for landing.","Request return to Summit for landing."])add(text);
+for(const field of ["KSQT","KSQA"])for(const {rw} of ends[field]){
+  const side=field==="KSQT"?"right":"left";
+  add("Extending "+side+" downwind "+limitName(rw)+" for spacing.");
+}
+for(const type of new Set(Object.values(radioFleet).map(a=>a.short))){
+  for(const leg of ["downwind","base","final"])for(const topic of ["position","intentions"])
+    add(type+" on "+leg+", say "+topic+".");
+}
+// Keep the most common first-contact introductions at a natural cadence.
+// Other registrations still use their own complete type and number.
+for(const station of ["Liberty Ground","Summit Ground","Liberty Tower","Summit Tower",
+  "Squawk Departure","Butler County traffic","Twin Star traffic"]){
+  for(const type of ["Skyhawk","November"]){
+    add(station+", "+type+" One Seven Two Sierra Papa.");
+  }
+}
 const keys=new Set();
 const jobs=lines.map(text=>{
   const key=recordingKey(text);
   if(!key||keys.has(key))throw Error("Duplicate pilot example "+key);
   keys.add(key);
-  const pronunciation=text.replace(/\bFBO\b/g,"F B O");
+  const pronunciation=text.replace(/\bFBO\b/g,"F B O")
+    .replace(/\bLima\b/g,"Lee mah");
   const id="help"+createHash("sha256").update("Heart|"+pronunciation).digest("hex").slice(0,14);
   return {id,voice:"pilot",role:"squawk",text,pronunciation,key,seed:7};
 });

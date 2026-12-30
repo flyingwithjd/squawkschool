@@ -1,10 +1,42 @@
 // Visitors use the same runway and traffic clock as the student. Their
 // first call, readback and flight path refer to the same intent.
-import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=bd57d5d5b4";
-import {point} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
-import {askForSpace} from "./advisory.js?v=bd57d5d5b4";
-import {positionLine} from "./transmission.js?v=bd57d5d5b4";
-import {draw} from "./channel.js?v=bd57d5d5b4";
+import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=9d820b70d9";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=9d820b70d9";
+import {curve,point} from "../radio/js/frequency-motion.js?v=9d820b70d9";
+import {sharesRoad,parkingRoad} from "./ground-routes.js?v=9d820b70d9";
+import {askForSpace} from "./advisory.js?v=9d820b70d9";
+import {positionLine} from "./transmission.js?v=9d820b70d9";
+import {vectorSpeed} from "./radar.js?v=9d820b70d9";
+import {draw} from "./channel.js?v=9d820b70d9";
+
+const visibleAfterExit=55,transitSpeed=11/90;
+
+// A visitor calling from six miles can be circling while the tower
+// finishes a long exchange. Don't place that airplane on top of a
+// departure turning through the entry at the same altitude. This is
+// a scheduling margin for the simulation, not an ATC separation rule.
+function inboundBusy(w,entry){
+  const {own,frame:f}=w;
+  for(const a of [own,...w.planes.values(),...w.traffic.offFrequency.values()]){
+    // During takeoff the next turn depends on a clearance and its
+    // readback. If it will go through the entry side of the circuit,
+    // wait for the actual outbound track before introducing the arrival.
+    const going=["entering","rolling","climb"].includes(a.phase)||
+      a.id===w.slot&&["hold","lined","ready"].includes(a.phase);
+    if(going&&f.range(a.p)<7){
+      const direction=a===own?w.depart:a.closed?null:a.direction;
+      if(direction&&turnSide(w,direction)===w.field.side)return true;
+    }
+    if(!a.track||!["outbound","initialClimb","vectors","leaving"].includes(a.phase))continue;
+    const {path,distance=0,seconds}=a.track;
+    const last=Math.min(path.length,distance+70*path.length/seconds);
+    for(let d=distance;d<=last;d+=.2*f.nm){
+      const p=path.at(d);
+      if(Math.abs(p.ft-entry.ft)<350&&Math.hypot(p.u-entry.u,p.v-entry.v)<1.25*f.nm)return true;
+    }
+  }
+  return false;
+}
 
 export class Visitors extends LocalTraffic{
   constructor(w){
@@ -12,6 +44,9 @@ export class Visitors extends LocalTraffic{
     this.nextRadar=0;
     this.offFrequency=new Map();
     this.rampLife=48;
+    // Allow for a full registration, parallel runway and direction in
+    // both halves of the exchange at the slowest normal voice speed.
+    this.departureBuffer=w.field.tower?65:52;
     this.visits=new Map();
   }
   // A tail that went to parking must taxi out before it can call
@@ -36,7 +71,7 @@ export class Visitors extends LocalTraffic{
     const w=this.w;
     if(w.planes.get(a.id)!==a)return;
     // Retire the radio actor on schedule. An airplane changing frequency
-    // is still visible on its last course. This extra leg has no runway,
+    // stays visible and can still avoid approaching traffic. This leg has no runway,
     // sequencing or radio privileges and never depends on the camera.
     const airborne=a.p.ft>5;
     if(a.visit)this.visits.set(a.id,{
@@ -46,11 +81,17 @@ export class Visitors extends LocalTraffic{
     super.leave(a,nextVisit&&airborne);
     if(!airborne)return;
     const theta=(a.hdg-w.frame.angle)*Math.PI/180;
-    const duration=55;
-    const distance=duration*w.frame.nm/90*(a.phase==="outbound"?12:a.phase==="radarTransit"?8.4:11);
+    const duration=visibleAfterExit;
+    const speed=a.phase==="outbound"||a.phase==="departStrip"?a.followSpeed??w.frame.outboundSpeed:
+      w.frame.nm*(a.phase==="radarTransit"?8.4/90:transitSpeed);
+    const distance=duration*speed;
     const end=point(a.p.u+distance*Math.sin(theta),a.p.v-distance*Math.cos(theta),a.p.ft);
     this.offFrequency.set(a.id,a);
-    a.move("leaving",[end],duration,()=>{
+    a.exitSpeed=speed;
+    a.lastCourse=w.own.track;
+    const offset=this.exitOffset(a,duration);
+    if(offset)a.turnUntil=w.now+6;
+    a.move("leaving",offset??[end],duration,()=>{
       this.offFrequency.delete(a.id);
       w.changed();
     });
@@ -61,6 +102,10 @@ export class Visitors extends LocalTraffic{
   waitForDeparture(actor,closed,delay,plane){
     const w=this.w;
     if(!plane&&!this.canVisit(actor,true))return;
+    // A spoken clearance can reserve the last leg well before the
+    // student's airplane reaches it. Don't preload a second aircraft
+    // there, even while the student is still copying on the ramp.
+    if(!plane&&w.surfaceRoute?.joining&&w.northRamp)return;
     if(!plane&&actor&&w.field.tower&&w.start==="ramp"&&w.now<15&&
        ![...w.planes.values()].some(b=>["ramp","taxi","runup","joining"].includes(b.phase))&&
        draw(w,"early-visitor")<.64&&!w.planes.has(actor.id)&&w.own.phase!=="taxi"&&
@@ -85,7 +130,155 @@ export class Visitors extends LocalTraffic{
       return;
     }
     // Return from the side of the field where this pilot last left.
-    super.crossField(actor,!!this.visits.get(actor.id)?.north);
+    // An airplane released by Tower can still be outbound through
+    // the next pilot's six-mile reporting point at 2,500 ft.
+    const north=!!this.visits.get(actor.id)?.north;
+    if([...this.offFrequency.values()].some(a=>a.southbound===!north&&w.frame.range(a.p)<7.5)||
+       this.transitBusy(north)){
+      w.after(12,()=>this.crossField(actor));
+      return;
+    }
+    super.crossField(actor,north);
+  }
+  // Follow the planned turn rather than extending the current heading.
+  // On a long return the turn ends before the separate leg back to
+  // the ten-mile check-in. Include that leg even before it starts.
+  crossingTrack(t){
+    const {own,frame:f}=this.w,track=own.track;
+    if(!track)return own.p;
+    const p=track.path.at((track.distance||0)+t*track.path.length/track.seconds);
+    if(t<=own.remaining||own.phase!=="returning")return p;
+    const d=f.range(p);
+    if(d<=10.45)return p;
+    const {x,z}=f.relative(p),ratio=Math.max(10,d-(t-own.remaining)/9)/d;
+    return f.fromField(x*ratio,z*ratio,p.ft);
+  }
+  transitBusy(north){
+    const {frame:f}=this.w;
+    // Test the six-mile orbit and the corridor through midfield on the
+    // accelerated exercise clock (roughly five seconds per mile). The
+    // buffers here are for scheduling simulated traffic.
+    for(let t=0;t<=90;t+=2){
+      const p=this.crossingTrack(t);
+      if(Math.abs(p.ft-2500)>300)continue;
+      const {x,z}=f.relative(p),along=(north?-z:z)/f.nm;
+      // The request may wait in an orbit east of the six-mile point.
+      // Airplanes clear of the corridor by the earliest possible
+      // midfield crossing shouldn't hold up another transit.
+      if(along>7.2||along < -6.5)continue;
+      if(along>4.4&&x>-.8*f.nm&&x<1.4*f.nm)return true;
+      if(Math.abs(x)<.8*f.nm&&t>=(5-along)*5)return true;
+    }
+    return false;
+  }
+  // The return arc can cross a transit outside the Delta while the
+  // pilot is still waiting for a frequency change. Keep both routes
+  // intact. Allow a slower arc if it gives the transit room to pass.
+  spaceTransit(a){
+    const {frame:f,own}=this.w;
+    if(a.phase!=="overhead"||!a.track||!own.track||a.lastCourse===own.track||!f.outside(a.p))return;
+    const {path,seconds}=a.track;
+    if(f.range(path.at(path.length))<f.delta.radius+1)return;
+    const sign=a.southbound?1:-1,start=sign*f.relative(a.p).z;
+    const before=path.length/seconds,after=f.nm*transitSpeed;
+    let nearest=0,delay=1;
+    for(const factor of [1,1.2,1.4,1.6,2,3,4]){
+      let separation=Infinity;
+      for(let t=.5;t<=Math.min(visibleAfterExit,own.remaining*factor);t+=.5){
+        const {x,z}=f.relative(this.crossingTrack(t/factor));
+        // Release can happen anywhere in this interval. Check both
+        // exercise speeds and every possible handoff between them.
+        const along=sign*z-start;
+        const gap=Math.max(0,before*t-along,along-after*t);
+        separation=Math.min(separation,Math.hypot(x,gap));
+      }
+      if(separation>nearest){nearest=separation;delay=factor;}
+      if(nearest>=.85*f.nm)break;
+    }
+    if(delay>1){
+      const {path,distance,onArrival}=own.track;
+      own.move("reposition",path.points.filter(p=>p.d>distance),own.remaining*delay,onArrival);
+    }
+    a.lastCourse=own.track;
+  }
+  // A later return clearance can put the student head-on with an
+  // aircraft already released by Tower. Leave the radio exchange and
+  // midfield track intact. Only offset the visible leg if it converges.
+  exitOffset(a,seconds){
+    const {frame:f,own}=this.w,margin=.8*f.nm;
+    const speed=a.exitSpeed,heading=(a.hdg-f.angle)*Math.PI/180;
+    // The inbound leg after a slow reversal can be substantially faster
+    // than the current turn. Check the whole projected path.
+    if(!own.track||seconds<2)return;
+    const course=side=>{
+      let {u,v,ft}=a.p,nearest=Infinity;
+      const route=[];
+      for(let t=1;t<=Math.ceil(seconds);t++){
+        // Roll out on the new course after six seconds at 3 degrees/s.
+        const theta=heading+side*Math.min(t-1,6)*Math.PI/60;
+        const distance=speed*Math.min(1,seconds-t+1);
+        u+=distance*Math.sin(theta);v-=distance*Math.cos(theta);
+        if(t<=6||t>=seconds)route.push(point(u,v,ft));
+        const p=this.crossingTrack(Math.min(t,seconds));
+        if(Math.abs(p.ft-ft)<=300)nearest=Math.min(nearest,Math.hypot(p.u-u,p.v-v));
+      }
+      return {route,nearest};
+    };
+    const straight=course(0);
+    if(straight.nearest>=margin)return;
+    const right=course(1);
+    if(right.nearest>=margin)return right.route;
+    // A crossing airplane may be on our right. Don't turn toward it.
+    const left=course(-1);
+    const safer=right.nearest>=left.nearest?right:left;
+    if(safer.nearest>straight.nearest+.01*f.nm)return safer.route;
+  }
+  // An inbound visitor calls outside the Delta before it joins the
+  // pattern. The 45 is relative to the active runway. Hold outside if
+  // the channel is busy and finish a spacing turn before rolling in.
+  inboundCall(actor){
+    const w=this.w,f=w.frame,nm=f.nm,s=nm*Math.SQRT1_2;
+    const at=(along,across=0,alt=2000)=>point(-.12*nm-(along+across)*s,f.down-(along-across)*s,alt);
+    // The 45 joins the active *runway*, but six miles is measured
+    // from the airport. Adjust for the offset between the two centers.
+    const offset=6-f.range(at(6));
+    if(inboundBusy(w,at(5.92+offset))){
+      w.after(12,()=>this.arrive(actor));
+      return;
+    }
+    const a=this.spawn(actor,at(6.32+offset),"arriving");
+    a.joinedPattern=false;
+    let cleared=false,turning=false;
+    const proceed=()=>{
+      a.joinedPattern=true;
+      let seconds=43+f.range(a.p)*4;
+      // After a long wait outside, the student may already be ahead
+      // on the same entry. Follow that flight instead of catching it
+      // before midfield. Tie the sequence to this particular arrival.
+      const lead=w.own;
+      if(lead.phase==="entry"||lead.phase==="approaching"&&f.range(lead.p)<6){
+        a.followsEntry=w.entry;
+        seconds=Math.max(seconds,lead.remaining+(w.entry?.toMidfield??0)+28);
+      }
+      a.move("arriving",[at(2.4,0,1200),at(1.5,0,1000),at(0,0,1000),point(-.06*nm,f.down,1000)],
+        seconds,()=>this.downwind(a));
+    };
+    const circle=gate=>{
+      turning=true;
+      const loop=Array.from({length:64},(_,i)=>{
+        const t=(i+1)*Math.PI/32;
+        return at(gate-.24*Math.sin(t),.24*(1-Math.cos(t)));
+      });
+      a.move("arriving",loop,61,()=>cleared?proceed():circle(gate));
+    };
+    const drift=gate=>a.move("arriving",[at(gate)],Math.hypot(a.p.u-at(gate).u,a.p.v-at(gate).v)*42/nm,()=>circle(gate));
+    drift(5.98+offset);
+    this.exchange(a,"Tower","inbound"+w.weather.atisWord,"joinPattern","joinPattern",{
+      valid:()=>a.phase==="arriving",priority:3,life:Infinity,
+      requestBegin:()=>{if(!turning)drift(5.36+offset);},
+      end:()=>{cleared=true;if(!turning)proceed();}
+    });
+    return a;
   }
   arrive(actor){
     const w=this.w;
@@ -128,13 +321,17 @@ export class Visitors extends LocalTraffic{
       this.offer(a,"","runup",{valid:()=>a.phase==="runup",life:8});
   }
   waitToPark(a){
-    if(!a.golf)return false;
-    // From Golf the visitor needs westbound Bravo. Keep them off
-    // Bravo until an already issued eastbound taxi-back has passed.
     const w=this.w;
-    if(w.own.phase==="clear"&&w.taxiPlan?.back||
-        w.own.phase==="taxi"&&w.own.p.u<w.frame.golf.u+20)return true;
-    a.golfToRamp=true;
+    if(!w.field.metro)return false;
+    // A student waiting at the next runway can still be directly in
+    // front of the driveway. Delay the call until the pavement is clear.
+    if(w.northRamp&&sharesRoad(w,parkingRoad(w.frame,a)))return true;
+    if(a.golf){
+      if(!w.northRamp&&(w.own.phase==="clear"&&w.taxiPlan?.back||
+          w.own.phase==="taxi"&&w.own.p.u<w.frame.golf.u+20))return true;
+      a.golfToRamp=true;
+    }
+    a.parkingAssigned=true;
     return false;
   }
   exchange(a,station,pilot,controller,response,options={}){
@@ -144,7 +341,10 @@ export class Visitors extends LocalTraffic{
     if(this.w.field.metro){
       if(station==="Ground"&&pilot==="clear"){
         options={...options,priority:5};
-        if(a.golf)pilot="clearGolf";
+        if(a.golf){
+          pilot="clearGolf";
+          if(this.w.field.rw==="32R")controller=response="parkGolf";
+        }
       }
       if(a.golf&&station==="Tower"&&controller==="clear")controller=response="golf";
       if(station==="Tower"&&pilot==="downwind")options={...options,priority:4};
@@ -185,8 +385,16 @@ export class Visitors extends LocalTraffic{
         if(key==="inbound")key="inboundTouch";
         if(key==="downwind")key=this.choice(a,"wording")<.52?"touchDownwind":"touchIntent";
         if(["base","spacing"].includes(key))key="touchBase";
-        if(["final","short","mile"].includes(key))key="touchFinal";
+        if(key==="final")key="touchFinal";
+        if(key==="short")key="shortTouch";
+        if(key==="mile")key="mileTouch";
       }else if(key==="base"&&this.choice(a,"base")<.4)key="landingAgain";
+      if(key==="short"||key==="shortTouch"){
+        // A busy frequency can delay the first report to short final.
+        // Do not transmit another call just a few seconds later.
+        const current=options.valid;
+        options={...options,valid:()=>w.now-(a.lastFinal??-Infinity)>10&&(!current||current())};
+      }
       if(key==="ready"){
         const final=()=>w.own.phase==="final"||[...w.planes.values()].some(b=>b.phase==="final");
         if(final()){
@@ -209,8 +417,39 @@ export class Visitors extends LocalTraffic{
     a.touch=!!a.touch||!a.circuits&&(a.closed||this.w.field.tower)&&this.choice(a,"touch")<(a.closed?.72:.34);
     a.circuits++;
     a.continued=false;
+    a.lastFinal=null;
     a.nextCheck=0;
     super.downwind(a);
+  }
+  // A Tower-directed 360 buys time outside the right-hand pattern
+  // when an extended downwind would carry a visitor beyond the Delta.
+  // Preserve arrival order and the existing “I’ll call your base”.
+  spaceDownwind(a,resume){
+    const w=this.w,f=w.frame;
+    if(!w.field.tower||f.range(a.p)<2.55||a.authorized||a.readback||
+       !w.air.book.has(a.id+".fromTower.spaceLeft"))return false;
+    // Reserve enough room behind the aircraft for the turn and rejoin.
+    // Never circle into an aircraft already using this part of downwind.
+    for(const b of [w.own,...w.planes.values()]){
+      if(a===b||b.p.ft<700||b.p.ft>1300||b.p.v>f.down+.25*f.nm)continue;
+      const d=(b.p.u-a.p.u)/f.nm;
+      if(d>-1.26&&d<.89)return false;
+    }
+    const valid=()=>a.phase==="downwind"&&!a.authorized;
+    const drift=()=>a.move("downwind",[point(a.p.u+.14*f.nm,f.down,1000)],11,drift);
+    drift();
+    this.exchange(a,"Tower",null,"spaceLeft","spaceLeft",{valid,life:Infinity,priority:7,end:()=>{
+      const radius=.34*f.nm,start=a.p;
+      const track=Array.from({length:64},(_,i)=>{
+        const angle=(i+1)*Math.PI/32;
+        return point(start.u+radius*Math.sin(angle),start.v-radius*(1-Math.cos(angle)),1000);
+      });
+      a.move("orbit",track,53,()=>{
+        a.place("downwind");
+        resume();
+      });
+    }});
+    return true;
   }
   approach(a){
     const w=this.w;
@@ -249,7 +488,7 @@ export class Visitors extends LocalTraffic{
         // The reply also serves as this leg's self-announcement. Keep
         // any queued transmission that drives an action, e.g. taxiing.
         w.air.queue=w.air.queue.filter(call=>call.who!==a.actor||call.end||call.begin||
-          !/\.(?:inbound|inboundTouch|downwind|touchDownwind|touchIntent|touchOnBase|base|landingAgain|touchBase|final|touchFinal|short|longFinal|around|rolling|crosswind)$/.test(call.instruction));
+          !/\.(?:inbound|inboundTouch|downwind|touchDownwind|touchIntent|touchOnBase|base|landingAgain|touchBase|final|touchFinal|short|shortTouch|mileTouch|mile|longFinal|around|rolling|crosswind)$/.test(call.instruction));
         if(a.phase==="final"&&f.finalMiles(a.p)<.6)a.mile=true;
       }
     });
@@ -272,6 +511,15 @@ export class Visitors extends LocalTraffic{
   }
   departure(a){
     const w=this.w;
+    // An extended upwind is still in use even with an empty runway.
+    // A straight-out visitor can catch the student waiting for Tower.
+    // A turn through the circuit can also cross the long return leg.
+    if(w.upwind&&!a.closed){
+      const side=turnSide(w,a.direction),{own,frame:f}=w;
+      if(!side&&own.phase==="climb")return;
+      if(side===w.field.side&&(own.phase==="climb"||own.phase==="crosswind"||
+         own.phase==="joiningDownwind"&&own.p.u<f.baseUp))return;
+    }
     if(askForSpace(w,a))return;
     if(w.field.tower&&!a.windChecked&&this.choice(a,"wind")<.36&&a.nextCheck<=w.now&&
       (a.asked||w.own.phase==="observer")&&runwayBlock(w,a,true)){
@@ -284,6 +532,34 @@ export class Visitors extends LocalTraffic{
       return;
     }
     super.departure(a);
+  }
+  // A radar departure can stay on its last heading for as long as the
+  // student needs. Visitors normally use a faster exercise clock. If
+  // that would run down a flight on the same course, match its pace
+  // instead, including after the visitor leaves the frequency.
+  spaceDeparture(a,route,seconds){
+    const {frame:f,own,planes,radar}=this.w;
+    const turn=route.at(-2),end=route.at(-1);
+    const length=Math.hypot(end.u-turn.u,end.v-turn.v);
+    const u=(end.u-turn.u)/length,v=(end.v-turn.v)/length;
+    let pace=f.outboundSpeed;
+    for(const b of [own,...planes.values(),...this.offFrequency.values()]){
+      if(!b.track||!(b.followSpeed||b===own&&radar&&["initialClimb","vectors","outbound"].includes(b.phase)))continue;
+      if(b===own&&Math.min(b.p.ft,radar.altitude)>f.localDepartureFt+500)continue;
+      const theta=(b.hdg-f.angle)*Math.PI/180;
+      const aligned=u*Math.sin(theta)-v*Math.cos(theta);
+      const du=b.p.u-turn.u,dv=b.p.v-turn.v;
+      const ahead=du*u+dv*v;
+      if(aligned<.98||ahead<=0||Math.abs(du*v-dv*u)>f.nm)continue;
+      // The student's clock slows at the first vector, even if the
+      // amended instruction is to continue on the present heading.
+      const speed=aligned*(b.followSpeed??Math.min(vectorSpeed*f.nm/90,b.track.path.length/b.track.seconds));
+      const gap=ahead+speed*(seconds+visibleAfterExit)-length-pace*visibleAfterExit;
+      if(gap<f.nm)pace=Math.min(pace,speed);
+    }
+    if(pace>=f.outboundSpeed)return seconds;
+    a.followSpeed=pace;
+    return Math.max(seconds,curve([a.p,...route]).length/pace);
   }
   radarVisit(){
     const w=this.w,own=w.own;
@@ -320,7 +596,22 @@ export class Visitors extends LocalTraffic{
   }
   update(){
     super.update();
-    for(const a of this.offFrequency.values())a.update(Math.max(0,this.w.now-(this.lastUpdate||0)));
+    const w=this.w;
+    if(w.field.tower&&w.own.phase==="reposition")
+      for(const a of w.planes.values())this.spaceTransit(a);
+    for(const a of this.offFrequency.values()){
+      a.update(Math.max(0,w.now-(this.lastUpdate||0)));
+      // A new vector or a return request can create a conflict after
+      // release. Recheck only on a course change, never restart the
+      // 55-second visibility clock or interrupt an avoidance turn.
+      if(!a.track||a.lastCourse===w.own.track||w.now<a.turnUntil)continue;
+      a.lastCourse=w.own.track;
+      const offset=this.exitOffset(a,a.remaining);
+      if(offset){
+        a.turnUntil=w.now+6;
+        a.move("leaving",offset,a.remaining,a.track.onArrival);
+      }
+    }
     this.lastUpdate=this.w.now;
     this.radarVisit();
   }

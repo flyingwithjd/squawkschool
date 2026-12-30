@@ -1,6 +1,6 @@
 // Tappable plain-language terms for the Radio Trainer (same look as the main course's glossary popovers).
-import { RADIO_TERMS, TERM_PATTERNS } from "../data/terms.js?v=bd57d5d5b4";
-import { esc } from "../../js/core/util.js?v=bd57d5d5b4";
+import { RADIO_TERMS, TERM_PATTERNS } from "../data/terms.js?v=9d820b70d9";
+import { esc } from "../../js/core/util.js?v=9d820b70d9";
 
 const COMBINED = new RegExp(TERM_PATTERNS.map(([, re]) => `(${re.source})`).join("|"), "gi");
 

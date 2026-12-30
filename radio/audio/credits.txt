@@ -2,7 +2,7 @@ SQUAWK SCHOOL   /   RADIO
 Voice credits
 
 The recordings use synthetic speech. We trimmed silence, normalized levels,
-filtered the audio, adjusted the speed and encoded it to MP3. The radio
+filtered the audio, adjusted the speed and encoded it to MP3 or Ogg Opus. The radio
 effect adds compression and filtering in the browser.
 
 POCKET TTS
@@ -26,8 +26,9 @@ KYUTAI TTS
 Kyutai TTS 1.6B by Kyutai, CC BY 4.0
 https://huggingface.co/kyutai/tts-1.6b-en_fr
 https://creativecommons.org/licenses/by/4.0/
-We used an 8-bit conversion for local synthesis. The Tower voices are
-Jamie (James preset) at Liberty Municipal, Jeffrey at Squawk Regional and Nick at
+We used an 8-bit conversion for local synthesis. Squawk Radio Tower uses
+Nick or Jamie (James preset). Guided Tower voices include
+Jamie at Liberty Municipal, Jeffrey at Squawk Regional and Nick at
 Squawk International. Approach and Departure
 use 3973 and Greggy. Traffic uses Glenn, Allen, Lara, Jeremy Q (Jeremy_Q),
 Roscoe, Hannah, LC, Sir TJ (Sir_TJ), Jim (Hillbilly_Jim) and MrHat.
@@ -36,7 +37,8 @@ https://huggingface.co/kyutai/tts-voices/tree/main/voice-donations
 https://creativecommons.org/publicdomain/zero/1.0/
 
 KOKORO
-Ground uses Kore at every airport. AWOS uses Michael. ATIS uses Liam.
+Squawk Radio Ground uses Onyx or Kore. Guided Ground uses Kore.
+AWOS uses Michael. ATIS uses Liam.
 Traffic uses Jessica (af_jessica) and Aoede (af_aoede).
 Kokoro-82M v1.0 by hexgrad, Apache 2.0
 https://huggingface.co/hexgrad/Kokoro-82M

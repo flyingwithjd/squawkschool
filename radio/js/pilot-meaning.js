@@ -122,11 +122,13 @@ export function conflictingReadback(text) {
 export function positions(digitText) {
   // Keep distance and sector in one report. “East of the field, twelve
   // miles out” also works. “Ten miles ... departing east” does not.
-  const text = digitText.replace(/\b((?:north|south)?(?:east|west)|north|south) (?:of (?:the )?(?:airport|field|airfield|station) )?(\d+) miles?\b/g, "$2 miles $1");
+  // Keep the decimal with its leading digit. A 1.8 NM position on
+  // the 45 must never turn into a claim to be eight miles out.
+  const text = digitText.replace(/\b((?:north|south)?(?:east|west)|north|south) (?:of (?:the )?(?:airport|field|airfield|station) )?(\d+(?:\.\d+)?) miles?\b/g, "$2 miles $1");
   // In a local call, “eight southwest, two thousand, northeast” is
   // position, altitude, then direction of flight. Three or more digits
   // require an explicit unit before we treat them as another distance.
-  return [...text.matchAll(/\b(\d+) (?:miles? )?(?:(?:out|off) )?(?:(?:to|on) (?:the |your )?|due |directly )?((?:north|south)?(?:east|west)|north|south)\b/g)]
+  return [...text.matchAll(/\b(\d+(?:\.\d+)?) (?:miles? )?(?:(?:out|off) )?(?:(?:to|on) (?:the |your )?|due |directly )?((?:north|south)?(?:east|west)|north|south)\b/g)]
     .filter(([phrase,digits])=>digits.length<=2 || /\bmiles?\b/.test(phrase));
 }
 

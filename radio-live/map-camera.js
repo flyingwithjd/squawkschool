@@ -1,7 +1,7 @@
 // The chart, hit targets and gestures all use CSS pixels. Aircraft positions
 // stay in the runway frame as the camera moves over them.
-import {north,taxiGrid as g} from "./fields.js?v=bd57d5d5b4";
-import {clamp} from "./aerodrome.js?v=bd57d5d5b4";
+import {north} from "./fields.js?v=9d820b70d9";
+import {clamp} from "./aerodrome.js?v=9d820b70d9";
 
 export const aspect=.90;
 export function toScreen(cam,W,H,{u,v}){
@@ -11,9 +11,10 @@ export function toScreen(cam,W,H,{u,v}){
 // the slight vertical map compression the circular boundary is an ellipse.
 export function airspaceRing(c,f,project,W,H,mini=false){
   if(!f.delta)return;
-  const [x,y]=project({u:0,v:f.center});
+  const origin=f.deltaCenter||{u:0,v:f.center};
+  const [x,y]=project(origin);
   const d=f.delta.radius*f.nm;
-  const [u,v]=project({u:d,v:f.center+d});
+  const [u,v]=project({u:origin.u+d,v:origin.v+d});
   const rx=u-x,ry=v-y;
   const near=Math.hypot((clamp(x,0,W)-x)/rx,(clamp(y,0,H)-y)/ry);
   const far=Math.hypot(Math.max(x,W-x)/rx,Math.max(y,H-y)/ry);
@@ -28,10 +29,16 @@ export function airspaceRing(c,f,project,W,H,mini=false){
 export function toWorld(cam,W,H,x,y){
   return {u:cam.u+(x-W/2)/cam.k,v:cam.v+(y-H/2)/(cam.k*aspect)};
 }
-export function limits(W,H,planes){
+const mapped=(frame,a)=>frame?.mapPoint?frame.mapPoint(a.p):a.p;
+export function limits(W,H,planes,frame){
   // Include distant radar contacts and the airport, even on a narrow phone.
   let radius=1750;
-  for(const a of planes)radius=Math.max(radius,Math.abs(a.p.u)+170,Math.abs(a.p.v)+170);
+  for(const a of planes){
+    // Use the same fixed chart as pan, contact selection and Fit. A
+    // crossing runway offsets and rotates even very distant traffic.
+    const p=mapped(frame,a);
+    radius=Math.max(radius,Math.abs(p.u)+170,Math.abs(p.v)+170);
+  }
   return {min:Math.min(W,H/aspect)/(2.6*radius),max:16,radius};
 }
 export function transform(cam,W,H,from,to,factor,bounds){
@@ -47,7 +54,8 @@ export function fitTraffic(frame,W,H,planes){
   const {center,end,ramp}=frame;
   let left=-end-18,right=end+18,top=ramp.v-28,bottom=center+23;
   if(frame.secondary){left=north.u-36;right=frame.secondary.end+14;top=frame.secondary.top-16;bottom=frame.secondary.bottom+12;}
-  for(const {p} of planes){
+  for(const plane of planes){
+    const p=mapped(frame,plane);
     left=Math.min(left,p.u);right=Math.max(right,p.u);
     top=Math.min(top,p.v);bottom=Math.max(bottom,p.v);
   }
@@ -70,6 +78,26 @@ export function trackingZoom(a,W,H){
 }
 
 const eased=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+// Only the followed aircraft gets this correction. Leave an uninterrupted
+// view of the airframe even on a short phone with the toolbar on one side
+// and zoom buttons on the other. Fade the margin outside a control's edge
+// so a downwind leg never snaps as it passes underneath a corner.
+export function keepInView(cam,W,H,point,controls,pad){
+  const [x,y]=toScreen(cam,W,H,point);
+  const px=clamp(x,pad,W-pad);
+  let top=0,bottom=H;
+  for(const b of controls){
+    const distance=Math.max(b.x-px,px-b.x-b.w);
+    if(distance>=pad+26)continue;
+    const strength=1-eased((distance-pad)/26);
+    if(b.y+b.h/2<H/2)top=Math.max(top,(b.y+b.h)*strength);
+    else bottom=Math.min(bottom,H-(H-b.y)*strength);
+  }
+  const margin=Math.min(pad,(bottom-top)/2);
+  const py=clamp(y,top+margin,bottom-margin);
+  if(x===px&&y===py)return cam;
+  return {u:cam.u+(x-px)/cam.k,v:cam.v+(y-py)/(cam.k*aspect),k:cam.k};
+}
 const between=(a,b,t)=>({u:a.u+(b.u-a.u)*t,v:a.v+(b.v-a.v)*t,k:a.k+(b.k-a.k)*t});
 const onPavement=new Set(["taxi","junction","ramp","mike","foxtrot","parking","parked","clear","lined","entering","hold","ready","runup","joining","braking","stopped"]);
 // Tween only button and selection changes. Shifting the field of view
@@ -85,14 +113,29 @@ export function camera(flight,view,width,height){
   const w=flight.world,f=w.frame,a=w.own;
   const sy=aspect;
   const field={u:0,v:f.center-45,k:Math.min(width/(2*f.end+80),height/260)};
+  const shallow=height<194&&width>=270;
+  if(shallow&&!f.secondary){
+    // A short chart has controls above and below its left threshold.
+    // Leave space beside it for the runway end and direction tag.
+    field.k=Math.min(field.k,(width-100)/(2*f.end+28));
+  }
   if(f.secondary){
     // The north stand is close to the upper-left controls on a phone.
     // Reserve a physical area, including space for the wings and halo.
-    const top=Math.min(height*.42,height<310?67:80);
-    const bottom=height<310?26:30;
+    // Fit the 23R/23L tag between the taller touch toolbar and an
+    // aircraft waiting at Zulu, even on the narrowest chart.
+    const top=shallow?31:height<310?79:84;
+    const bottom=shallow?32:30;
     const {top:start,bottom:end}=f.secondary;
-    field.k=Math.min((width-42)/824,(height-top-bottom)/((end-start)*sy));
-    field.u=-78;field.v=(start+end)/2+(bottom-top)/(2*field.k*sy);
+    field.k=Math.min((width-(shallow?204:42))/824,(height-top-bottom)/((end-start)*sy));
+    // In landscape, put the north end beside the controls instead
+    // of shrinking four runways into a sliver between them.
+    const shift=shallow?Math.max(0,154+(Math.abs(north.u)-78)*field.k-width/2):0;
+    field.u=-78-shift/field.k;field.v=(start+end)/2+(bottom-top)/(2*field.k*sy);
+  }
+  if(w.field.metro||w.field.baseRw&&w.field.rw!==w.field.baseRw){
+    if(view==="field")return field;
+    return fixedChartCamera(flight,view,width,height,field);
   }
   const overview=()=>{
     const d=f.down-f.center;
@@ -134,16 +177,6 @@ export function camera(flight,view,width,height){
   const {u,v}=a.p;
   const short={u:f.hold.u-16,v:f.center-24,k:detail};
   if(["hold","entering","lined"].includes(a.phase))return short;
-  if(w.northRamp){
-    // Start with the entire airport visible. On contact, follow the north
-    // apron and keep the next junction ahead of the airplane in view.
-    if(a.phase==="ramp"&&!w.surfaceRoute)return field;
-    const area={u:-336,v:-410,k:Math.min((width-14)/307,(height-16)/(sy*234))};
-    area.v=Math.min(area.v,north.v+(height/2-Math.min(76,height*.48))/(sy*area.k));
-    const moving={u:u+27,v:v+6,k:Math.min(width/176,height/(sy*137))};
-    const smooth=between(area,moving,eased((v-north.v-9)/68+(u-g.A)/104));
-    return between(smooth,short,eased((u-f.hold.u+74)/74)*eased((v-g.B+36)/36));
-  }
   if(["ramp","parked"].includes(a.phase)){
     return {u:f.ramp.u+10,v:(f.ramp.v+f.lane)/2-6,k:Math.min(width/155,height/(sy*115))};
   }
@@ -164,6 +197,64 @@ export function camera(flight,view,width,height){
     return {u:short.u*(1-t),v:short.v*(1-t)+wider.v*t,
       k:1/((1-t)/short.k+t/wider.k)};
   }
-  if(a.phase==="rollout")return between(overview(),exit,eased((f.touch-u+f.center-v)/(f.touch-f.exit.u+32)));
+  if(a.phase==="rollout"){
+    const wide=overview(),t=eased((f.touch-u+f.center-v)/(f.touch-f.exit.u+32));
+    return {...between(wide,exit,t),k:1/((1-t)/wide.k+t/exit.k)};
+  }
   return overview();
+}
+
+// Fit a vertical, horizontal or reciprocal pattern without rotating the
+// world underneath the student. Manual pan, zoom, tracking and the inset
+// all remain in this same map frame during a station change or taxi-back.
+function fixedChartCamera(flight,view,W,H,field){
+  const w=flight.world,a=w.own,f=w.frame,chart=w.chartFrame;
+  const p=f.toChart(a.p);
+  const extent=w.patternExtent;
+  const u=extent.map(q=>q.u),v=extent.map(q=>q.v);
+  let left=Math.min(...u)-66,right=Math.max(...u)+66;
+  let top=Math.min(...v)-60,bottom=Math.max(...v)+60;
+  if(w.field.metro){
+    left=Math.min(left,-495);right=Math.max(right,346);
+    top=Math.min(top,-533);bottom=Math.max(bottom,154);
+  }else top=Math.min(top,chart.ramp.v-54);
+  if(!flight.monitoring){
+    left=Math.min(left,p.u-48);right=Math.max(right,p.u+48);
+    top=Math.min(top,p.v-60);bottom=Math.max(bottom,p.v+60);
+  }
+  const cap=H<285?38:48;
+  const zoom=Math.min((W-38)/(right-left),(H-2*cap)/aspect/(bottom-top));
+  const overview={u:(left+right)/2,v:(top+bottom)/2,k:Math.max(.018,zoom)};
+  if(view==="pattern"||flight.monitoring)return overview;
+  if(w.station==="departure"&&!["inbound","returning"].includes(a.phase)){
+    return {u:p.u,v:p.v,k:Math.min((W-54)/7.4,(H-36)/(7*aspect))/f.nm};
+  }
+  if(w.northRamp&&a.phase==="ramp"&&!w.surfaceRoute)return field;
+  const hold=f.toChart(f.hold),line=f.toChart(f.line),exit=f.toChart(f.exit);
+  const short={u:(hold.u+line.u)/2,v:(hold.v+line.v)/2,k:Math.min(W/137,H/(aspect*110))};
+  if(["hold","entering","lined"].includes(a.phase))return short;
+  const near={u:p.u,v:p.v,k:Math.min(W/179,H/(aspect*142))};
+  if(a.phase==="rolling"&&a.track?.pace==="accelerate"){
+    const t=clamp((f.line.u-a.p.u)/(f.line.u+45),0,1);
+    return {...between(short,overview,t),k:1/((1-t)/short.k+t/overview.k)};
+  }
+  if(a.phase==="rollout"){
+    const t=eased((f.touch-a.p.u+Math.abs(f.center-a.p.v))/(f.touch-f.exit.u+34));
+    const focus={...near,u:exit.u*.4+p.u*.6,v:exit.v*.4+p.v*.6};
+    return {...between(overview,focus,t),k:1/((1-t)/overview.k+t/focus.k)};
+  }
+  if(a.phase==="ramp"||a.phase==="parked"&&w.field.metro){
+    return {u:p.u+(w.northRamp?39:0),v:p.v+20,k:Math.min(W/237,H/(aspect*171))};
+  }
+  if(onPavement.has(a.phase)||a.phase==="junction"||a.phase==="parked"){
+    // Keep the next sign in front of the airplane. Don't pan toward a
+    // turn the pilot hasn't acknowledged yet.
+    if(a.track){
+      const {path,distance}=a.track;
+      const lead=f.toChart(path.at(Math.min(path.length,distance+25)));
+      near.u+=(lead.u-p.u)*.62;near.v+=(lead.v-p.v)*.62;
+    }
+    return near;
+  }
+  return overview;
 }

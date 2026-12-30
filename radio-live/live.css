@@ -154,6 +154,10 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 #radio {display:flex;flex-direction:column;min-height:0;position:relative;background:linear-gradient(158deg,#141f2c 0%,#111b27 50%,#101a26 100%)}
 .preflight {flex:1;display:flex;flex-direction:column;padding:var(--cell);justify-content:space-between;gap:12px;min-height:0}
 .brief-text {margin-block:auto}
+.brief-links {display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
+.brief-links #free {color:var(--sub)}
+.wx-hint {margin:0 0 7px;color:var(--sub);font-size:14px}
+#sheet-body .text.wx-shortcut {margin:0 0 5px;min-height:36px}
 .brief-text h2 {margin-top:12px;font-size:clamp(22px,1.68vw,27px);letter-spacing:-.033em;line-height:1.23;text-wrap:balance}
 .brief-text p {max-width:38ch;font-size:16px;line-height:1.6;color:var(--sub);margin:11px 0 8px;letter-spacing:-.01em}
 .action {display:grid;gap:10px}
@@ -227,6 +231,46 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 #sheet-body .actionbar .button.wide {height:48px}
 #sheet-body .actionbar+.actionbar {margin-top:9px}
 #sheet-body .actionbar+.row {margin-top:18px}
+/* Only the flight choices scroll. The action row stays outside the list,
+   clear of the last goal on short landscape and portrait screens. */
+#sheet[data-panel="new"] #sheet-body {
+  display:flex;flex-direction:column;overflow:hidden;padding:0;--flight-gutter:25px;
+}
+#flight-options {
+  min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:10px;
+  padding:20px var(--flight-gutter) 14px;
+}
+#flight-options>.select-row {
+  flex-direction:row;align-items:center;gap:16px;margin:14px 0 0;
+}
+#flight-options>.select-row select {flex:1}
+/* Native WebKit selects ignore min-height inside a flex row. */
+#flight-options select {height:46px}
+@media(pointer:coarse){
+  #flight-options .choice {min-height:44px}
+}
+#sheet #flight-options .group {margin-top:15px}
+#sheet[data-panel="new"] #sheet-body>.actionbar {
+  flex:none;margin-top:0;padding:14px var(--flight-gutter) 18px;border-top:1px solid var(--fine);
+}
+#sheet[data-panel="new"] #sheet-body>.fine {
+  flex:none;margin-top:-6px;padding:0 var(--flight-gutter) 12px;
+}
+@media(max-width:580px){
+  #sheet[data-panel="new"] #sheet-body {--flight-gutter:17px}
+  #flight-options {padding-block:16px}
+  #sheet[data-panel="new"] #sheet-body>.actionbar {padding-block:12px 14px}
+}
+@media(max-width:355px){
+  #sheet[data-panel="new"] .actionbar .button svg {display:none}
+}
+@media(max-height:430px){
+  #sheet[data-panel="new"] {max-height:calc(100svh - 12px)}
+  #sheet[data-panel="new"] .sheet-head {padding-block:5px}
+  #flight-options {padding-block:10px}
+  #sheet[data-panel="new"] #sheet-body>.actionbar {padding-block:8px}
+  #sheet[data-panel="new"] #sheet-body>.fine {margin-top:0;padding-bottom:7px}
+}
 #sheet-body .row {min-height:42px;gap:15px}
 #sheet-body .row .eyebrow {margin:0}
 #sheet .call {padding:11px 0 14px;opacity:1}
@@ -616,7 +660,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 #sheet [data-field] strong {font-weight:600;font-size:15px;letter-spacing:-.02em}
 #sheet [data-field] span {font:500 12px/1.35 var(--mono);color:var(--sub)}
 #sheet [data-field][aria-pressed=true] span {color:#f9c975}
-#sheet #field+.group {margin-top:18px}
 #sheet .route-recap,#sheet .note-recap {font:500 14px/1.5 var(--mono);color:var(--golden);padding:13px 0;border-top:1px solid var(--fine)}
 #sheet .note-recap div:last-child {color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
 #sheet .route-recap .eyebrow,#sheet .note-recap .eyebrow {margin-bottom:4px}
@@ -632,6 +675,11 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   /* A bottom-scrolled clearance still needs its speaker, callsign and first
      instruction. Keep the height steady as the live indicator changes. */
   .active:not(.map-open) #radio:has(#cc[aria-pressed=true]) .calls {min-height:112px}
+  /* Fit the wind and ATIS letter above the longer runway briefing.
+     Leave the map its usual space on other frequencies. */
+  .active:not(.map-open) #radio:has(#cc[aria-pressed=true]):has([data-quick=atis][aria-pressed=true]) .calls {
+    min-height:clamp(132px,360px - 40vw,222px);
+  }
   .active:not(.map-open) #radio .call {padding-block:5px}
   .active:not(.map-open) #radio .call p {font-size:14px;line-height:1.33;margin-top:3px}
 }
@@ -644,7 +692,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   #sheet [data-field] strong {font-size:14px}
   #sheet [data-field] span {font-size:11px}
   #sheet #field .eyebrow {font-size:10px;letter-spacing:.09em}
-  #sheet #field~.group {margin-top:14px}
 }
 @media(max-width:355px){
   #sheet [data-field] span {font-size:10px}
@@ -698,18 +745,28 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   #next-step b {font-size:10px}
 }
 
-#sheet .sample-label,#sheet .short-example {display:flex;align-items:center;gap:12px;justify-content:space-between}
+#sheet .sample-label {display:flex;align-items:center;gap:12px;justify-content:space-between}
 #sheet .sample-label .eyebrow {margin:0;line-height:1.4}
 #sheet .sample-label .playback,#sheet .short-example .playback {
   width:36px;height:34px;flex:none;color:var(--golden);border:1px solid #84633c;border-radius:7px
 }
-#sheet .short-example {padding-bottom:13px}
+#sheet .short-example {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding-bottom:13px}
+#sheet .short-example .audio-error {grid-column:1/-1}
 #sheet-body .short-example p {margin:0}
 #sheet .playback[aria-pressed=true] {background:#593f1f;color:#fff2d6}
 #sheet :is(.example,.short-example) strong {font-weight:600;color:var(--cold)}
 #sheet .audio-error {display:block;color:var(--golden);margin-top:4px}
 #sheet-body .example {padding-block:12px 15px}
 #sheet-body .example p {margin-top:5px}
+#split-call {margin:4px 0 -6px;font-size:14px}
+#call-parts {margin:6px 0 2px;line-height:1.42}
+#call-parts > div {position:relative;border-top:1px solid #324353;padding:8px 44px 8px 0}
+#call-parts > div:last-child {padding-bottom:2px}
+#call-parts dt {font-size:13px;color:var(--sub)}
+#call-parts dd {margin:2px 0 0;font-weight:500;color:#fff8eb;font-size:17px;overflow-wrap:anywhere}
+#call-parts .playback {position:absolute;right:-4px;top:50%;transform:translateY(-50%);height:44px;width:44px;border-radius:8px;color:var(--cold)}
+#call-parts .playback[aria-pressed=true] {color:var(--golden)}
+#call-parts .audio-error {font-size:13px}
 
 /* The off-air mic shares Help’s scroll area and never obscures COM. */
 #sheet-body #trial {padding:12px 0 14px}
@@ -719,7 +776,7 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 #trial-type {height:44px;width:46px}
 #trial-mic[data-keyed] {color:#072519;background:#80e4c0}
 #trial-info:not([hidden]) {display:block;margin-top:7px;color:#abbdcd}
-#trial-entry {margin:10px 0 0;display:grid;gap:8px}
+#trial-entry {margin:10px 0 0;display:grid;gap:8px;scroll-margin-block:8px}
 #trial-entry textarea {width:100%;background:#0b1721;color:#e8f2f7;border:1px solid var(--line2);padding:9px 12px;font:inherit;font-size:16px;line-height:1.48;border-radius:8px;resize:vertical}
 #trial-result {padding:10px 12px;margin-top:10px;background:#0c1621;border-radius:8px;font-size:14px;line-height:1.5;color:#ffcf89}
 #trial-result[data-kind=good] {color:#80e4c0}

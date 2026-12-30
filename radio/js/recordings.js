@@ -1,14 +1,14 @@
 // Each role has a small, independently cached index. Fetch only the MP3s for
 // the current line. Older recordings remain the fallback for unusual scripts.
-import {towerBank,groundVoice} from "./controller-voices.js?v=bd57d5d5b4";
-import {interruptedCall} from "./reception.js?v=bd57d5d5b4";
-import {recordings} from "../data/recordings.js?v=bd57d5d5b4";
-import {marius} from "../data/marius.js?v=bd57d5d5b4";
-import {phrases} from "../data/phrases.js?v=bd57d5d5b4";
-import {weatherVoice} from "../data/weather-voice.js?v=bd57d5d5b4";
-import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=bd57d5d5b4";
+import {towerBank,groundVoice} from "./controller-voices.js?v=9d820b70d9";
+import {interruptedCall} from "./reception.js?v=9d820b70d9";
+import {recordings} from "../data/recordings.js?v=9d820b70d9";
+import {marius} from "../data/marius.js?v=9d820b70d9";
+import {phrases} from "../data/phrases.js?v=9d820b70d9";
+import {weatherVoice} from "../data/weather-voice.js?v=9d820b70d9";
+import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=9d820b70d9";
 
-import {isTrafficCall,recordingKey} from "./voice-info.js?v=bd57d5d5b4";
+import {isTrafficCall,recordingKey} from "./voice-info.js?v=9d820b70d9";
 export {isTrafficCall,recordingKey};
 
 const indexes=new Map();
@@ -22,6 +22,7 @@ export function trafficBank(role,slot){
 export function indexFor(role,pilotVoice,controllerVoice,trafficSlot=0) {
   if(role.startsWith("traffic"))return trafficBank(role,trafficSlot);
   if(role==="tower")return towerBank(controllerVoice);
+  if(role==="ground"&&controllerVoice==="am_onyx")return "am_onyx";
   return role==="pilot"?validPilotVoice(pilotVoice):role;
 }
 
@@ -70,11 +71,14 @@ async function loadTransmission(context,{text,role,pilotVoice,controllerVoice,tr
   const name=indexFor(role,pilotVoice,controllerVoice,trafficSlot);
   if(frequencyTake){
     if(role==="pilot"&&frequencyTake.example?.length)
-      return composeVoice(context,frequencyTake.example,signal,frequencyTake.decode);
+      return composeVoice(context,frequencyTake.example,signal,frequencyTake.decode,frequencyTake.pauses);
     const {address,id}=frequencyTake;
-    const prefix=address?recordedLine(await loadBank(name,signal),address,role):[];
+    // Regular traffic has a continuous full or shortened address in
+    // the controller’s voice. Student-selected IDs can use the phrase bank.
+    const prefix=frequencyTake.prefix?[frequencyTake.prefix]:
+      address?recordedLine(await loadBank(name,signal),address,role):[];
     if(!id||!prefix)throw Error("Radio transmission not available");
-    return composeVoice(context,[...prefix,id],signal);
+    return composeVoice(context,[...prefix,id],signal,frequencyTake.decode);
   }
   const traffic=isTrafficCall(role,text);
   recordingOnly ||= traffic || breakup;

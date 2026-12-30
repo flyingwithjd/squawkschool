@@ -20,12 +20,15 @@ async function pageFor(phone){
   // Only the isolated test page has these inspection hooks.
   for(const [module,anchor,snippet] of [
     ["main","w=flight.world;","window.sim={w,rx,flight,render,changed,get chart(){return chart;}};"],
+    ["metro-chart","layout.tools.push(b);","window.activeEnd=id;window.trackUnderTag=window.renderedTrack;"],
     ["chart","compass(c,w,W,compact);","window.scene={cam,hits,all,W,H,edge,tools:obstacles};"]
   ])await page.route("**/radio-live/"+module+".js*",async route=>{
     const r=await route.fetch();
-    await route.fulfill({response:r,body:(await r.text()).replace(anchor,anchor+snippet)});
+    let body=(await r.text()).replace(anchor,anchor+snippet);
+    if(module==="chart")body=body.replace("if(samples.length<2)return;","$&if(own)window.renderedTrack=true;");
+    await route.fulfill({response:r,body});
   });
-  await page.goto(home+"?field=KSQM&flight=vectors&seed=32&direction=north");
+  await page.goto(home+"?field=KSQM&flight=vectors&seed=32&direction=north&wind=110");
   await page.waitForFunction(()=>window.sim&&window.scene);
   await page.evaluate(()=>document.fonts.ready);
   return page;
@@ -33,18 +36,23 @@ async function pageFor(phone){
 const camera=p=>p.evaluate(()=>({...scene.cam,mode:sim.chart.view}));
 const settled=p=>p.waitForFunction(()=>!sim.chart.moving);
 const choose=async(p,id)=>{await p.click(id);await settled(p);};
-const tick=(p,t)=>p.evaluate(t=>{
+const tick=(p,t,until)=>p.evaluate(({t,until})=>{
   const {w,rx,flight,changed,render,chart}=sim;
   rx.pause();
   const air=w.air;
   let end=air.active?air.active.time+air.duration(air.active):0;
+  // Stop at the actual position. Call duration varies by pilot and controller.
   while(w.now<t){
+    const b=chart.tracked;
+    if(until==="midfield"&&b?.phase==="overhead"&&w.frame.range(b.p)<.3)break;
+    if(until==="clear"&&b?.phase==="overhead"&&w.frame.outside(b.p))break;
+    if(until==="handoff"&&b?.phase==="leaving")break;
     flight.tick(.125);
     if(air.active&&w.now>=end)air.finish(air.active.serial);
     const next=air.take();if(next)end=w.now+air.duration(next);
   }
   changed();render();chart.draw(.28,true);
-},t);
+},{t,until});
 const checkLayout=async(p,allVisible=false)=>{
   const {gap,missed,edge,height,controls,screen,tools}=await p.evaluate(()=>{
     const map=document.getElementById("map").getBoundingClientRect();
@@ -59,6 +67,99 @@ const checkLayout=async(p,allVisible=false)=>{
   assert.deepEqual(missed,[]);
   if(allVisible)assert.deepEqual(edge,[]);
   if(await p.locator("body.map-open").count())assert.ok(controls<=screen+2,"Radio offscreen "+controls+" "+screen);
+};
+// Read the label actually drawn on this frame, even after a viewport resize.
+const checkRunway=async(p,airborne=false)=>{
+  const [displayed,assigned,trackUnderTag]=await p.evaluate(()=>{
+    window.activeEnd="";window.renderedTrack=window.trackUnderTag=false;
+    sim.chart.draw(0,true);
+    return [window.activeEnd,sim.w.field.rw,window.trackUnderTag];
+  });
+  assert.equal(displayed,assigned);
+  if(airborne)assert.ok(trackUnderTag,"The aircraft track obscures the runway tag");
+  assert.ok((await p.getAttribute("#map","aria-label")).includes("Runway "+assigned+"."));
+};
+const checkNewFlight=async m=>{
+  await m.tap("#new");
+  await m.tap('[data-start="arrival"]');
+  await m.tap('[data-flight="taxi-in"]');
+  await m.selectOption("#wind","140");
+  for(const [width,height] of [[390,844],[320,568],[375,667],[568,320],[667,375],[740,360],[844,390],[768,1024],[390,844]]){
+    await m.setViewportSize({width,height});
+    await m.waitForFunction(w=>innerWidth===w,width);
+    const issues=await m.evaluate(()=>{
+      const problems=[];
+      const el=s=>document.querySelector(s),list=el("#flight-options"),box=list.getBoundingClientRect();
+      if(list.scrollWidth>list.clientWidth+1)problems.push("horizontal overflow");
+      if(el("#wind").getBoundingClientRect().height<44)problems.push("wind selector too short");
+      if(box.bottom>el("#new-go").getBoundingClientRect().top)problems.push("action overlaps choices");
+      function reachable(sel,bounds={left:0,top:0,right:innerWidth,bottom:innerHeight}){
+        const e=el(sel),r=e.getBoundingClientRect();
+        if(r.top<bounds.top-1||r.bottom>bounds.bottom+1||r.left<bounds.left-1||r.right>bounds.right+1||
+          !e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))problems.push(sel);
+      }
+      for(const choice of ["#wind","[data-flight=taxi-in]","[data-flight=around]"]){
+        el(choice).scrollIntoView({block:"center"});
+        reachable(choice,box);
+        for(const s of ["#close","#new-go","#random","#sheet-body>.fine"])reachable(s);
+      }
+      return problems;
+    });
+    assert.deepEqual(issues,[],`New flight ${width}×${height}: ${issues.join(", ")}`);
+  }
+  await m.tap("#new-go");
+  await m.waitForFunction(()=>sim.flight.mission.id==="taxi-in"&&!document.getElementById("sheet").open);
+  const rw=await m.evaluate(()=>sim.w.field.rw);
+  assert.match(rw,/^14[LR]$/);
+  assert.equal(await m.innerText("#goal"),"Taxi from "+(rw==="14R"?"Hotel":"Echo")+" to the north ramp.");
+  assert.match(await m.innerText("#weather"),/140°/);
+  await m.tap("#view");await m.tap('[data-view="field"]');await settled(m);await checkRunway(m);
+  await m.tap("#new");
+  assert.equal(await m.evaluate(()=>document.getElementById("flight-options").scrollTop),0);
+  assert.equal(await m.getAttribute('[data-flight="taxi-in"]',"aria-pressed"),"true");
+  assert.equal(await m.inputValue("#wind"),"140");
+  assert.equal(await m.locator("#sheet-body>.fine").count(),0);
+  await m.tap("#close");await m.tap("#start");
+  assert.equal(await m.inputValue("#scratch"),"");
+  assert.equal(await m.getAttribute("#cc","aria-pressed"),"false");
+};
+// Freeze an actual long crossing clearance, then check the live receiver and
+// the finished caption with Notes open and closed on both phone sizes.
+const checkClearance=async m=>{
+  await m.setViewportSize({width:320,height:568});
+  await m.goto(home+"?field=KSQX&flight=taxi-in&seed=3&wind=140");
+  await m.waitForFunction(()=>window.sim&&window.scene);
+  await m.evaluate(()=>document.fonts.ready);
+  await m.tap("#sound");await m.tap("#start");
+  await m.evaluate(()=>{
+    const {flight,w,rx,changed,render}=sim;
+    while(w.now<120&&!w.done){
+      rx.advance(.2,"");
+      if(w.air.active?.own&&/cross Runway one four left/i.test(w.air.active.text))break;
+      if(!w.air.busy&&!w.pending&&w.need!=="listen")rx.send(flight.help().example);
+    }
+    rx.pause();changed();render();
+  });
+  assert.match(await m.innerText("#calls .call:last-child[data-live][data-own] p"),/cross Runway one four left.*hold short/i);
+  for(const [width,height] of [[320,568],[390,844]]){
+    await m.setViewportSize({width,height});
+    await m.waitForFunction(w=>innerWidth===w,width);
+    for(const notes of [true,false]){
+      if(await m.isVisible("#scratch")!==notes)await m.tap("#pad-toggle");
+      const fits=await m.evaluate(()=>{
+        const controls=document.getElementById("controls");
+        controls.scrollIntoView({block:"nearest"});
+        const box=document.getElementById("calls").getBoundingClientRect();
+        const row=document.querySelector("#calls .call:last-child").getBoundingClientRect();
+        return row.top>=Math.max(0,box.top)-1&&row.bottom<=box.bottom+1&&controls.getBoundingClientRect().bottom<=innerHeight+1;
+      });
+      assert.ok(fits,`${width}px crossing clearance or controls cut off with Notes ${notes?"open":"closed"}`);
+    }
+    if(width===320){
+      await m.evaluate(()=>{sim.w.air.finish(sim.w.air.active.serial);sim.changed();sim.render();});
+      if(await m.isVisible("#keyboard"))await m.tap("#keyboard");
+    }
+  }
 };
 try {
   const p=await pageFor(false);
@@ -105,15 +206,15 @@ try {
   await choose(p,'#calls [data-follow="tr-bonanza"]');
   assert.equal(await p.evaluate(()=>sim.chart.tracked?.id),"tr-bonanza");
   const initial=await camera(p);
-  await tick(p,77);
+  await tick(p,102,"midfield");
   assert.ok(Math.abs((await camera(p)).u-initial.u)>200,"Camera did not follow the Bonanza");
   assert.match(await p.innerText("#position"),/midfield/i);
-  await tick(p,120);
+  await tick(p,148,"clear");
   assert.match(await p.innerText("#position"),/clear of class D/i);
   assert.match(await p.innerText("#callsign"),/Bonanza/i);
-  await tick(p,130);
+  await tick(p,170,"handoff");
   assert.equal(await p.evaluate(()=>sim.chart.tracked?.phase),"leaving");
-  await tick(p,190);await settled(p);
+  await tick(p,214);await settled(p);
   assert.equal((await camera(p)).mode,"pattern");
   await p.close();
   console.log("Cursor anchor, keyboard, overview, radio link, follow and handoff passed.");
@@ -175,15 +276,17 @@ try {
   assert.equal((await camera(m)).mode,"follow");
   // A four-runway layout and the longest ATIS name have to fit with
   // the expand button, wind and runway number on a narrow phone.
-  await m.goto(home+"?field=KSQX&flight=taxi&seed=23");
+  await m.goto(home+"?field=KSQX&flight=taxi&seed=23&wind=310");
   await m.waitForFunction(()=>window.sim&&window.scene);
   await m.evaluate(()=>document.fonts.ready);
   assert.match(await m.innerText("#wx-tune"),/Foxtrot/i);
+  assert.match(await m.innerText("#weather"),/32L\s+310°/);
   for(const [width,height] of [[320,568],[360,780],[374,812],[375,667],[390,844],[412,915],[514,820],[515,900],[768,1024],[1024,768],[390,844]]){
     await m.setViewportSize({width,height});
     await m.waitForFunction(()=>scene.W===document.getElementById("map").clientWidth);
     await settled(m);
     await checkLayout(m);
+    await checkRunway(m);
     const issues=await m.evaluate(()=>{
       const problems=[];
       const bounds=sel=>document.querySelector(sel).getBoundingClientRect();
@@ -210,6 +313,35 @@ try {
   await m.tap("#pad-toggle");await m.tap("#pad-toggle");
   assert.equal(await m.inputValue("#scratch"),"32L / A C L D / HS 5L");
   await checkLayout(m);
+  await checkNewFlight(m);
+  await checkClearance(m);
+  console.log("Wind, runway labels, flight choices, Taxi in and mobile crossing captions passed.");
+  // The same traffic ID uses the full registration at Liberty and the
+  // short one on Butler's CTAF. Pin both traffic draws to that aircraft.
+  await m.goto(home+"?field=KSQM&flight=inbound&seed=2&wind=110");
+  await m.waitForFunction(()=>window.sim&&window.scene);
+  const diamond=m.locator('#contacts [data-aircraft="tr-diamond"]');
+  await m.tap("#view");
+  assert.equal(await diamond.locator("span").innerText(),"Diamond 2536D");
+  await m.tap("#new");await m.tap('[data-field="KSQA"]');await m.selectOption("#wind","60");
+  await m.evaluate(()=>{
+    const random=Math.random;
+    try{Math.random=()=>2/0x100000000;document.getElementById("new-go").click();}
+    finally{Math.random=random;}
+  });
+  await m.tap("#view");
+  assert.match(await diamond.getAttribute("aria-label"),/Follow Diamond 36D,/);
+  assert.equal(await diamond.locator("span").innerText(),"Diamond 36D");
+  // The amber track must pass behind the parallel suffix. On mobile
+  // the 23R arrow fits between the Airport button and the Zulu hold.
+  await m.goto(home+"?field=KSQX&flight=transit&seed=3&wind=230");
+  await m.waitForFunction(()=>window.sim&&window.scene);
+  await m.evaluate(()=>document.fonts.ready);
+  await m.tap("#sound");await m.tap("#start");
+  await m.tap("#view");await m.tap('[data-view="field"]');await settled(m);
+  await tick(m,3);
+  assert.equal(await m.evaluate(()=>sim.w.field.rw),"23R");
+  await checkRunway(m,true);
   await m.close();
   assert.deepEqual(errors,[]);
   console.log("Phone hit targets, camera presets, eight sizes and joining live traffic passed.");

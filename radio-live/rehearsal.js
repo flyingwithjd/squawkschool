@@ -1,4 +1,5 @@
-import {$,icon} from "./ui.js";
+import {incompleteCheckIn} from "./guidance.js?v=9d820b70d9";
+import {$,icon} from "./ui.js?v=9d820b70d9";
 
 // Practice stays in the Help sheet. It uses the same local speech
 // recognizer as COM, but only previews a call against the paused world.
@@ -21,7 +22,7 @@ export function rehearsal(){
   </details>`;
 }
 
-export function bindRehearsal(rx,example,stopPlayback){
+export function bindRehearsal(rx,example,stopPlayback,live){
   const panel=$("trial"),mic=$("trial-mic"),type=$("trial-type"),info=$("trial-info");
   const result=$("trial-result"),form=$("trial-entry"),input=form.querySelector("textarea");
   const {input:speech,w}=rx,model=w.preview(example);
@@ -57,9 +58,29 @@ export function bindRehearsal(rx,example,stopPlayback){
     const heard=voice?text:"";
     if(uncertain)return show("Check what the mic heard and try again.","retry",heard);
     if(parsed.issue)return show(parsed.hint||"Check the example and try again.","retry",heard);
+    const gap=incompleteCheckIn(w,parsed);
+    // When Ground asks only where you are parked, answering that
+    // question is a complete response. The ATIS check comes next.
+    if(gap&&parsed.act==="spot"&&!/\b(?:with|information|atis)\b/i.test(text))
+      return show("That gives Ground your position. Expect a question about the ATIS letter next.","good",heard);
+    if(gap)return show(gap,"retry",heard);
+    if(parsed.act==="service"&&parsed.line==="goAhead")
+      return show("That opens the conversation. Wait for “go ahead,” then give your position and request.","other",heard);
+    // Asking for clarification is a useful response in its own right.
+    // Be explicit about what the student still needs to do afterwards.
+    if(parsed.act==="repeat"&&w.air.lastOwn)
+      return show("That asks for "+(parsed.slow?"a slower repeat":"a repeat")+". Listen again before you answer.","good",heard);
+    if(parsed.act==="copyTime")
+      return show("That gives you time to write. Stay stopped until you’ve read back the clearance.","good",heard);
+    if(parsed.act==="copyLater")
+      return show("That gives you more time. Tell Departure when you’re ready to copy.","good",heard);
+    if(parsed.act==="taxiHelp"||parsed.act==="progressive"||parsed.progressive)
+      return show("That requests progressive taxi. Listen for the next instruction and read it back before moving.","good",heard);
     if(!parsed.act||parsed.act!==model.act||parsed.plan&&model.plan&&parsed.plan!==model.plan)
       return show("That’s a different request. Compare it with the example above.","other",heard);
-    show("That works here. Close Help to make your call when the frequency is clear.","good",heard);
+    const next=!live?"Start the flight when you’re ready to make the call.":
+      w.air.active?"Wait for the current transmission to finish before you call.":"Close Help and wait for a gap to make your call.";
+    show("That works here. "+next,"good",heard);
   }
   function cancel(){
     ++serial;
@@ -123,8 +144,12 @@ export function bindRehearsal(rx,example,stopPlayback){
     cancel();
     form.hidden=!form.hidden;
     refresh();
-    if(!form.hidden)input.focus();
+    if(!form.hidden){
+      input.focus({preventScroll:true});
+      form.scrollIntoView({block:"nearest"});
+    }
   };
+  input.oninput=()=>{result.hidden=true;};
   form.onsubmit=e=>{
     e.preventDefault();
     cancel();stopPlayback();

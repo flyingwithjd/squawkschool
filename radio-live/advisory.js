@@ -1,10 +1,10 @@
 // CTAF is a shared advisory frequency. A waiting pilot can ask what
 // you're doing or arrange spacing. No pilot issues a runway clearance.
-import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=bd57d5d5b4";
-import {localRunway} from "../radio/data/frequency-calls.js?v=bd57d5d5b4";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=bd57d5d5b4";
-import {finalReport} from "../radio/js/frequency-position.js?v=bd57d5d5b4";
-import {draw} from "./channel.js?v=bd57d5d5b4";
+import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=9d820b70d9";
+import {localRunway} from "../radio/data/frequency-calls.js?v=9d820b70d9";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=9d820b70d9";
+import {finalReport} from "../radio/js/frequency-position.js?v=9d820b70d9";
+import {draw} from "./channel.js?v=9d820b70d9";
 
 const extend=/\b(?:extend(?:ing)?|make room|go long|widen(?:ing)?|continue downwind)\b/;
 const no=/\b(?:unable|negative|cannot|can t|not able|no|can not)\b/;
@@ -100,11 +100,11 @@ export function trafficCue(w,{cue,first,rw}){
   const q=w.question,side=w.field.side;
   if(!q||q.phase!==w.own.phase||w.field.tower||w.need!=="listen")return;
   const down=side+" downwind "+rw;
-  if(q.kind==="space")return cue("Can you extend?","The other pilot is waiting at Alpha Four. You decide whether there’s room. Keep monitoring before turning base.",
+  if(q.kind==="space")return cue("Can you extend?","The other pilot is waiting at "+w.field.hold+". You decide whether there’s room. Keep monitoring before turning base.",
     first("we’ll extend "+down+" for traffic"),first("unable to extend, "+down+", "+intention(w.plan)));
-  if(q.kind==="merge")return cue("Report to "+q.actor.call,"An airplane is joining on the 45. Give your leg, runway and intentions.",
+  if(q.kind==="merge")return cue("Report to "+q.speaker,"An airplane is joining on the 45. Give your leg, runway and intentions.",
     first(down+", "+intention(w.plan)));
-  if(q.kind==="intent")return cue("Answer "+q.actor.call,"Tell the waiting pilot where you are and what to expect.",
+  if(q.kind==="intent")return cue("Answer "+q.speaker,"Tell the waiting pilot where you are and what to expect.",
     first(down+", "+intention(w.plan)),first(down+", "+(w.plan==="full"?"touch and go":"full stop")));
   if(q.phase==="final"){
     const report=finalReport(w.frame,w.own.p);

@@ -10,8 +10,9 @@ DIGIT_GAP = .145
 
 
 class WeatherReader:
-    def __init__(self, synth, role):
+    def __init__(self, synth, role, *, runway_joins=False):
         self.synth = synth
+        self.runway_joins = runway_joins
         self.atis = role == "atis"
         self.voice = "am_liam" if self.atis else "am_michael"
 
@@ -41,6 +42,14 @@ class WeatherReader:
             x = x[-round(sr * (.315 if self.atis else .225)):]
         elif self.atis and words == "wind":
             x = x[:round(sr * .32)]
+        elif self.atis and self.runway_joins:
+            # In the parallel-runway ATIS, isolated Liam fragments can
+            # include a trailing "s" at the splice ("runways", "ends").
+            # Stop after the last consonant in each fixed recording.
+            end = {("landing runway", False): 1.009, ("right", True): .412,
+                   ("right and", False): .678}.get((words, final))
+            if end:
+                x = x[:round(sr * end)]
         # Preserve soft consonants and fade just the joins.
         span = np.flatnonzero(abs(x) > .006)
         x = x[max(0, span[0]-round(sr*.009)):span[-1]+round(sr*.012)].copy()

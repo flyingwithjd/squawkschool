@@ -1,7 +1,7 @@
 // The live exercises have their own selection and traffic schedules.
 // Keep the older guided lessons on their published airfields.
-import {frequencyFields as original} from "../radio/data/frequency-calls.js?v=bd57d5d5b4";
-import {createAirport} from "../radio/data/airports.js?v=bd57d5d5b4";
+import {frequencyFields as original} from "../radio/data/frequency-calls.js?v=9d820b70d9";
+import {createAirport} from "../radio/data/airports.js?v=9d820b70d9";
 
 const [municipal,county,twin]=original;
 export const metro={...municipal,id:"KSQX",short:"Summit",name:"Summit Metro",metro:true,
@@ -28,18 +28,79 @@ export function localWords(field,text){
 // Both parallels are farther apart than 1,300 ft at this field.
 export const north={u:-426,v:-474,ft:0,hdg:230};
 export const secondary={u:-218,east:-82,top:-492,bottom:110,parallel:-233,end:309,hold:25,stop:37};
-export const taxiGrid={A:north.u,L:-350,K:-290,N:-150,C:-405,D:-338,E:78,J:135,B:-96,M:225,V:-282,S:274};
+export const taxiGrid={A:north.u,L:-350,K:-274,N:-150,C:-405,D:-338,E:78,J:135,B:-96,M:274,V:-282,S:274,
+  F:-8,G:50,H:108,W:-249,T:-285,P:-155,Z:-467,R:85};
 export const crossingAxes=[
   {id:"5L",reciprocal:"23R",axis:"u",value:secondary.u},
   {id:"5R",reciprocal:"23L",axis:"u",value:secondary.east},
   {id:"32R",reciprocal:"14L",axis:"v",value:secondary.parallel}
 ];
 
+// The overview, airport detail and ground-track tests use this same
+// network. U runs southeast, V southwest. The fourth and fifth values
+// are inclusive endpoints, not lengths.
+function airportLanes(g,r){
+  const along=(id,y1,y2)=>[id,g[id],y1,g[id],y2];
+  const across=(id,x1,x2)=>[id,x1,g[id],x2,g[id]];
+  return [
+    across("B",g.L,g.M),along("A",north.v,g.D),along("L",g.Z,g.R),
+    along("K",g.Z,g.R),along("N",g.Z,g.R),
+    across("Z",g.L,-8),across("R",g.L,-8),across("P",g.L,r.u),
+    across("T",g.L,g.K),across("T",g.E,g.S),
+    across("C",g.A,g.J),across("D",g.A,154),
+    along("E",g.C,g.B),along("J",g.C,g.B),
+    across("V",r.u,r.east),along("S",g.T,-152),along("W",r.parallel,-175),
+    ...["F","G","H"].map(id=>along(id,g.B,-42)),along("M",g.B,34)
+  ];
+}
+export const metroLanes=airportLanes(taxiGrid,secondary);
+export const strips=[
+  {id:"32L",opposite:"14R",axis:"v",at:-42,start:-secondary.end,end:secondary.end},
+  {id:"32R",opposite:"14L",axis:"v",at:secondary.parallel,start:-secondary.end,end:secondary.end},
+  {id:"5L",opposite:"23R",axis:"u",at:secondary.u,start:secondary.top,end:secondary.bottom},
+  {id:"5R",opposite:"23L",axis:"u",at:secondary.east,start:secondary.top,end:secondary.bottom}
+];
+// A bar faces each inbound taxiway. Order each sign's two thresholds
+// as seen from the cockpit. Threshold entries may use the single end.
+export const runwayHolds=[];
+for(const [twy,x,y,x2,y2] of metroLanes){
+  const horizontal=y===y2,axis=horizontal?"u":"v",along=horizontal?y:x;
+  for(const strip of strips){
+    if(axis!==strip.axis||along<strip.start||along>strip.end)continue;
+    const {at,id,opposite}=strip;
+    const [a,b]=horizontal?[x,x2]:[y,y2];
+    if(at<a||at>b)continue;
+    for(const side of [-1,1]){
+      if((side<0?a:b)===at)continue;
+      const dist=id==="32L"&&side<0&&"FGHM".includes(twy)?22:secondary.hold;
+      const u=horizontal?at+side*dist:x,v=horizontal?y:at+side*dist;
+      const label=along-strip.start<39?opposite:
+        strip.end-along<39?id:"";
+      const forward=horizontal?side>0:side<0;
+      const rwy=label||(forward?id+"-"+opposite:opposite+"-"+id);
+      runwayHolds.push({twy,u,v,rwy,side,horizontal,strip,along,dist});
+    }
+  }
+}
+
 export function liveAirport(field){
-  if(!field.metro)return createAirport(field.id);
+  if(!field.metro){
+    const ap=createAirport(field.id);
+    // Butler's original exercise stopped Alpha at the apron. Connect the
+    // other threshold for six departures in both views of the same field.
+    if(field.id==="KSQA"){
+      const a=ap.rotDeg*Math.PI/180;
+      const xy=(u,v)=>[u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a)];
+      const [x,z]=xy(-195,-20);
+      ap.holdLines=[{twy:"A1",rwy:"6",x,z},...ap.holdLines];
+      ap.taxiways=[{...ap.taxiways[0],segments:[[...xy(-195,-56),...xy(195,-56)]]},
+        ...ap.taxiways.slice(1),{id:"A1",label:"A1",segments:[[...xy(-195,-56),...xy(-195,0)]]}];
+    }
+    return ap;
+  }
   const ap=createAirport(municipal.id),r=secondary,g=taxiGrid;
   Object.assign(ap,{id:field.id,shortName:field.short,name:field.name,
-    description:"Two intersecting pairs of parallel runways. Right traffic for Runway 32L."});
+    description:"Two intersecting pairs of parallel runways. Right traffic on the assigned runway."});
   for(const [station,freq] of Object.entries({atis:field.atis,ground:field.ground,tower:field.freq})){
     ap.freqs[station]={...ap.freqs[station],freq,label:localWords(field,ap.freqs[station].label)};
   }
@@ -53,37 +114,29 @@ export function liveAirport(field){
       footWidth:width,footLength,approach:width===150?"nonprecision":"visual"};
   }
   ap.runways=[
-    strip(["14R","32L"],[-250,-42],[250,-42],7200,150),
+    strip(["14R","32L"],[-r.end,-42],[r.end,-42],8900,150),
     strip(["5L","23R"],[r.u,r.bottom],[r.u,r.top],8670),
     strip(["5R","23L"],[r.east,r.bottom],[r.east,r.top],8670),
     strip(["14L","32R"],[-r.end,r.parallel],[r.end,r.parallel],8900,150)
   ];
-  // Arrivals exit at Foxtrot to the FBO. No path to or from this apron
-  // ever crosses a runway without the corresponding authorization.
+  // South apron and the two principal exits serving the FBO.
   for(const [key,u,v] of [
     ["ramp",-38,-148],["ramp_edge",-38,-122],["twy_b_w",-38,g.B],["twy_b_join",-22,g.B],
     ["twy_b_f",-8,g.B],["hs_28r_f",-8,-72],["twy_b_c",50,g.B],
     ["twy_b_d",108,g.B],["b_before_d",84,g.B],["rwy_28r_ex",-8,-42],
-    ["rwy_28r_c",50,-42],["clear_f",-8,-76]
+    ["rwy_28r_c",50,-42],["clear_f",-8,-76],["runup",g.M-43,-114],
+    ["hs_28r",g.M,-76],["rwy_28r_lu",g.M-12,-42],["twy_b_m",g.M,g.B]
   ])Object.assign(ap.nodes[key],pt(u,v));
-  const apron=[["F",-8],["G",50],["H",108],["M",g.M]];
-  ap.holdLines=apron.map(([twy,u])=>({...pt(u,-64),twy,rwy:twy==="M"?"32L":"32L-14R"}));
-  const lanes=[
-    ["B",-38,g.B,g.M,g.B],...apron.map(([id,u])=>[id,u,g.B,u,-42]),
-    ["A",g.A,north.v,g.A,g.D],["L",g.L,r.top+25,g.L,r.bottom-25],
-    ["K",g.K,g.C,g.K,g.D],["N",g.N,g.C,g.N,g.D],
-    ["C",g.A,g.C,g.J,g.C],["D",g.A,g.D,154,g.D],
-    ["E",g.E,g.C,g.E,g.B],["J",g.J,g.C,g.J,g.B],
-    ["V",r.u,g.V,r.east,g.V],["S",g.S,-147,g.S,r.parallel]
-  ];
-  ap.taxiways=lanes.map(([id,u,v,x,y])=>({id,label:id,segments:[[...xy(u,v),...xy(x,y)]]}));
+  ap.holdLines=runwayHolds.map(({twy,u,v,rwy})=>({...pt(u,v),twy,rwy}));
+  ap.taxiways=metroLanes.map(([id,u,v,x,y])=>({id,label:id,segments:[[...xy(u,v),...xy(x,y)]]}));
   Object.assign(ap.aprons[0],pt(-19,-154),{w:72});
+  Object.assign(ap.aprons[1],pt(g.M-43,-108));
   ap.buildings=ap.buildings.filter(b=>b.type!=="hangar");
   Object.assign(ap.buildings.find(b=>b.type==="tower"),pt(42,-146));
-  for(const [u,v,w,d] of [[-38,-181,31,10],[-2,-181,32,10],[104,-153,24,14],
+  for(const [u,v,w,d] of [[-38,-181,31,10],[-2,-181,32,10],[97,-167,19,12],
       [-456,-504,33,12],[-411,-504,39,12],[-372,-504,33,12],
-      [-28,-454,64,20],[50,-454,66,20],[132,-454,41,17],
-      [242,-127,46,14],[295,-127,46,14]]){
+      [-26,-445,58,15],[50,-454,66,20],[132,-454,41,17],
+      [190,-137,36,14],[297,-119,33,14]]){
     ap.buildings.push({type:"hangar",...pt(u,v),w,d});
   }
   return ap;

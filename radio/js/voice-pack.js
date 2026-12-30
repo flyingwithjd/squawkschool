@@ -1,12 +1,12 @@
-import {controllerClip} from "./controller-voices.js?v=bd57d5d5b4";
-import {marius} from "../data/marius.js?v=bd57d5d5b4";
-import {phrases} from "../data/phrases.js?v=bd57d5d5b4";
-import {clipsByText} from "../data/natural.js?v=bd57d5d5b4";
-import {weatherVoice} from "../data/weather-voice.js?v=bd57d5d5b4";
-import {trafficBanks,visitors} from "../data/traffic.js?v=bd57d5d5b4";
+import {controllerClip} from "./controller-voices.js?v=9d820b70d9";
+import {marius} from "../data/marius.js?v=9d820b70d9";
+import {phrases} from "../data/phrases.js?v=9d820b70d9";
+import {clipsByText} from "../data/natural.js?v=9d820b70d9";
+import {weatherVoice} from "../data/weather-voice.js?v=9d820b70d9";
+import {trafficBanks,visitors} from "../data/traffic.js?v=9d820b70d9";
 
-import {validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=bd57d5d5b4";
-export {pilotVoices,validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=bd57d5d5b4";
+import {validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=9d820b70d9";
+export {pilotVoices,validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=9d820b70d9";
 
 // Match the entire spoken message in a single voice. Never substitute a similar
 // callsign or an adjacent runway when one piece of a recording is unavailable.
@@ -87,18 +87,19 @@ async function loadPart(c,id,signal,decode) {
 
 // Decode before keying the mic. One buffer keeps the radio effect continuous,
 // even on mobile and even if one of the clips was slow to download.
-export async function composeVoice(c,clips,signal,decode) {
+export async function composeVoice(c,clips,signal,decode,pauses) {
   const loaded=new Map();
   const parts=await Promise.all(clips.map(id=>{
     if(!loaded.has(id))loaded.set(id,loadPart(c,id,signal,decode));
     return loaded.get(id);
   }));
   if(parts.length===1) return parts[0];
-  const line=c.createBuffer(1,parts.reduce((n,p)=>n+p.length,0),c.sampleRate);
+  const gaps=pauses?.map(seconds=>Math.round(seconds*c.sampleRate));
+  const line=c.createBuffer(1,parts.reduce((n,p,i)=>n+p.length+(gaps?.[i]||0),0),c.sampleRate);
   let offset=0;
-  for(const part of parts) {
+  for(const [i,part] of parts.entries()) {
     line.copyToChannel(part.getChannelData(0),0,offset);
-    offset+=part.length;
+    offset+=part.length+(gaps?.[i]||0);
   }
   if(!hasVoice(line))throw Error("silent transmission");
   return line;

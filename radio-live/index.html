@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090d13">
-<meta name="build" content="bd57d5d5b4">
+<meta name="build" content="9d820b70d9">
 <script>window.sqsGateTimer=setTimeout(()=>document.documentElement.classList.add("boot-slow"),6000)</script>
 <meta name="robots" content="noindex, nofollow">
 <script>try{if(localStorage.getItem("sqs.access")!=="1")document.documentElement.classList.add("locked")}catch(e){document.documentElement.classList.add("locked")}</script>
@@ -14,13 +14,13 @@
 <link rel="preload" href="../fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/Inter-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/IBMPlexMono-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/app.css?v=bd57d5d5b4">
-<link rel="stylesheet" href="./live.css?v=bd57d5d5b4">
-<link rel="stylesheet" href="./com.css?v=bd57d5d5b4">
+<link rel="stylesheet" href="../css/app.css?v=9d820b70d9">
+<link rel="stylesheet" href="./live.css?v=9d820b70d9">
+<link rel="stylesheet" href="./com.css?v=9d820b70d9">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script type="module" src="../js/gate.js?v=bd57d5d5b4" onerror="document.documentElement.classList.add('boot-error')"></script>
-<script type="module" src="./main.js?v=bd57d5d5b4" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="../js/gate.js?v=9d820b70d9" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="./main.js?v=9d820b70d9" onerror="document.documentElement.classList.add('boot-error')"></script>
 </head>
 <body class="squawk-radio">
 <div id="gate" class="gate">
@@ -130,8 +130,10 @@
           <div class="eyebrow" id="where"></div>
           <h2 id="location"></h2>
           <p id="intro"></p>
-          <button class="text" id="preview-call" type="button" hidden>Preview your first call <i data-icon="next"></i></button>
-          <button class="text" id="free" type="button" hidden>Switch to free flight <i data-icon="next"></i></button>
+          <div class="brief-links">
+            <button class="text" id="preview-call" type="button" hidden>Preview your first call <i data-icon="next"></i></button>
+            <button class="text" id="free" type="button" aria-label="Switch to free flight" hidden>Free flight <i data-icon="next"></i></button>
+          </div>
         </div>
         <div class="action">
           <button id="start" class="button primary wide" type="button"><i data-icon="play"></i><span id="start-label">Start flight</span></button>

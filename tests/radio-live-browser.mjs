@@ -33,17 +33,109 @@ try{
     const r=await route.fetch();
     await route.fulfill({response:r,body:(await r.text()).replace("w=flight.world;","w=flight.world;window.sim={w,rx,flight,render,changed};")});
   });
-  const start=async (field,mission,seed=100)=>{
-    await p.goto(home+"?field="+field+"&flight="+mission+"&seed="+seed);
+  const start=async (field,mission,seed,wind)=>{
+    await p.goto(home+"?field="+field+"&flight="+mission+"&seed="+seed+(wind?"&wind="+wind:""));
     await p.waitForFunction(()=>window.sim&&document.getElementById("goal").textContent);
   };
-  for(const [field,mission,seed,weather,returnTo] of [
-    ["KSQM","pattern",101,"atis","ground"],["KSQM","touch",100,"atis","tower"],
-    ["KSQX","taxi",32,"atis","ground"],["KSQA","touch",100,"awos","ctaf"],["KSQT","inbound",4,"awos","ctaf"]]){
-    await start(field,mission,seed);
+  // New flight preserves a selected observation until the airport changes.
+  // Tower may switch parallels, but not the heading that faces the wind.
+  const conditions=()=>p.evaluate(()=>{
+    const {field,weather}=sim.w;
+    return [field.rw,weather.windDir,weather.windSpeed,new URL(location.href).searchParams.get("wind")];
+  });
+  // Only an explicit restart should keep the original traffic and runway.
+  // Closing the recap, like Fly again, keeps any wind chosen in the link.
+  await start("KSQX","taxi-in",3,140);
+  const link=p.url(),original=await conditions();
+  await p.click("#sound");await p.click("#start");await p.click("#pause");await p.click("#restart");
+  assert.equal(p.url(),link);
+  assert.equal(await p.evaluate(()=>sim.w.seed),3);
+  assert.deepEqual(await conditions(),original);
+  const end=async()=>{await p.click("#start");await p.click("#finish");await p.click("#debrief");};
+  await end();await p.click("#close");
+  assert.equal(new URL(p.url()).searchParams.has("seed"),false);
+  assert.deepEqual(await conditions(),[original[0]==="14R"?"14L":"14R",140,8,"140"]);
+  await p.click("#new");await p.selectOption("#wind","");await p.click("#new-go");
+  const [previous,windBefore]=await conditions();
+  await end();await p.keyboard.press("Escape");
+  await p.waitForFunction(()=>!document.getElementById("sheet").open);
+  const [nextRunway,nextWind,,selection]=await conditions();
+  assert.notEqual(nextRunway,previous);
+  assert.notEqual(nextWind,windBefore);
+  assert.equal(selection,null);
+  await start("KSQM","pattern",101,320);
+  await p.click("#new");
+  assert.equal(await p.locator("[data-field]").count(),4);
+  assert.equal(await p.inputValue("#wind"),"320");
+  await p.click('[data-field="KSQX"]');
+  assert.equal(await p.getAttribute('[data-flight="taxi"]',"aria-pressed"),"true");
+  assert.equal(await p.inputValue("#wind"),"");
+  assert.equal(await p.locator("#wind option").count(),13);
+  await p.click("#new-go");
+  await p.waitForFunction(()=>sim.w.field.id==="KSQX"&&sim.w.taxiOnly);
+  await p.click("#new");
+  await p.click('[data-start="arrival"]');
+  await p.click('[data-flight="taxi-in"]');
+  await p.selectOption("#wind","140");
+  await p.click("#new-go");
+  const [first]=await conditions();
+  assert.match(first,/^14[LR]$/);
+  assert.deepEqual(await conditions(),[first,140,8,"140"]);
+  assert.ok(await p.evaluate(()=>sim.w.taxiPractice&&sim.w.own.phase==="clear"&&sim.w.tuned==="ground"));
+  assert.equal(await p.innerText("#goal"),"Taxi from "+(first==="14R"?"Hotel":"Echo")+" to the north ramp.");
+  await p.click("#new");
+  assert.equal(await p.getAttribute('[data-start="arrival"]',"aria-pressed"),"true");
+  assert.equal(await p.getAttribute('[data-flight="taxi-in"]',"aria-pressed"),"true");
+  assert.equal(await p.inputValue("#wind"),"140");
+  await p.click("#new-go");
+  assert.deepEqual(await conditions(),[first==="14L"?"14R":"14L",140,8,"140"]);
+  for(let i=0;i<2;i++){
+    const [rw,wind]=await conditions();
+    await p.click("#new");
+    if(i===0)await p.selectOption("#wind","");
+    assert.equal(await p.inputValue("#wind"),"");
+    await p.click("#new-go");
+    const [next,observation,,query]=await conditions();
+    assert.notEqual(next,rw);
+    assert.notEqual(observation,wind);
+    assert.equal(query,null);
+  }
+  for(const [field,wind,speed,rw] of [["KSQA",60,7,"6"],["KSQT",120,7,"12"],["KSQM",140,8,"14"]]){
+    await p.click("#new");
+    await p.click('[data-field="'+field+'"]');
+    assert.equal(await p.inputValue("#wind"),"");
+    assert.equal(await p.locator("#wind option").count(),7);
+    await p.click('[data-start="arrival"]');
+    assert.equal(await p.locator('[data-flight="taxi-in"]').count(),0);
+    await p.click('[data-start="hold"]');await p.click('[data-flight="touch"]');
+    await p.selectOption("#wind",String(wind));
+    await p.click("#new-go");
+    assert.deepEqual(await conditions(),[rw,wind,speed,String(wind)]);
+    assert.match(await p.innerText("#weather"),new RegExp(String(wind).padStart(3,"0")+"°"));
+    assert.equal(await p.evaluate(()=>sim.w.tuned),field==="KSQM"?"tower":"ctaf");
+    await p.click("#help");
+    const identity=p.locator("#sheet details").filter({hasText:"Using your callsign"});
+    await identity.locator("summary").click();
+    const guidance=await identity.innerText();
+    if(field==="KSQM"){
+      assert.match(guidance,/November One Seven Two Sierra Papa/);
+      assert.match(guidance,/controller to shorten/i);
+    }else{
+      assert.match(guidance,/airport name/i);
+      assert.doesNotMatch(guidance,/controller/i);
+    }
+    await p.click("#close");
+  }
+  console.log("Airport selection, automatic wind, parallel assignment and reciprocal runways OK");
+
+  for(const [field,mission,seed,weather,returnTo,wind] of [
+    ["KSQM","pattern",101,"atis","ground",320],["KSQM","touch",100,"atis","tower",310],
+    ["KSQX","taxi",32,"atis","ground",320],["KSQX","taxi-in",3,"atis","ground",140],
+    ["KSQA","touch",100,"awos","ctaf",240],["KSQT","inbound",4,"awos","ctaf",300]]){
+    await start(field,mission,seed,wind);
     await p.click("#wx-tune");
     await p.waitForFunction(()=>played.some(a=>a.key==="weather."+sim.w.tuned&&a.duration>7)||sim.rx.lost);
-    assert.equal(await p.evaluate(()=>sim.rx.lost),false,"Missing "+field+" "+weather+" voice");
+    assert.equal(await p.evaluate(()=>sim.rx.lost),false,"Missing "+field+" "+weather+" voice for "+mission+" wind "+wind);
     const q=await p.evaluate(()=>[sim.w.tuned,sim.w.air.active.key,sim.w.freq,
       document.getElementById("freq").textContent,sim.flight.returnStation,sim.flight.monitoring]);
     assert.deepEqual(q,[weather,"weather."+weather,q[2],(+q[2]).toFixed(3),returnTo,true]);
@@ -56,9 +148,9 @@ try{
     await p.waitForFunction(()=>!sim.flight.monitoring);
     assert.equal(await p.evaluate(()=>sim.w.tuned),returnTo);
     assert.ok(await p.locator("#work").isVisible());
-    console.log(field,weather,returnTo,"decoded, tuned back and joined");
+    console.log(field,mission,weather,wind,returnTo,"decoded, tuned back and joined");
   }
-  await start("KSQM","touch");
+  await start("KSQM","touch",100,310);
   await p.click("#listen");
   await p.waitForFunction(()=>played.some(a=>a.key?.endsWith("fromTower.takeoff")));
   const t0=await p.evaluate(()=>sim.w.now);
@@ -85,15 +177,8 @@ try{
 
   // A student's notes never share a buffer with the transmitter.
   // Leave in the middle of an actual recorded Ground clearance.
-  await start("KSQM","pattern");
-  await p.click("#new");
-  assert.equal(await p.locator("[data-field]").count(),4);
-  await p.click('[data-field="KSQX"]');
-  assert.equal(await p.getAttribute('[data-flight="taxi"]',"aria-pressed"),"true");
-  await p.click("#new-go");
-  await p.waitForFunction(()=>sim.w.field.id==="KSQX"&&sim.w.taxiOnly);
   await p.setViewportSize({width:390,height:844});
-  await start("KSQX","taxi",32);
+  await start("KSQX","taxi",32,320);
   await p.click("#start");
   assert.equal(await p.getAttribute("#cc","aria-pressed"),"false");
   assert.ok(await p.locator("#scratch").isVisible());
@@ -120,25 +205,43 @@ try{
   await p.waitForFunction(()=>document.querySelector("#cc").getAttribute("aria-pressed")==="true");
   assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth&&!sim.w.own.track));
   await p.setViewportSize({width:1250,height:840});
-  console.log("Airport selection, real taxi audio, live frequency change and mobile notes OK");
+  console.log("Real taxi audio, live frequency change and mobile notes OK");
 
   // Jump the quiet intervals in the fixture. Use the real UI to transmit.
-  for(const [field,goal] of [["KSQM","pattern"],["KSQM","touch"],["KSQX","taxi"],["KSQX","depart-ramp"],["KSQA","overfly"],["KSQT","midfield"]]){
-    await start(field,goal);
+  for(const [field,goal,seed,wind,recap] of [
+    ["KSQM","pattern",100,320],["KSQM","touch",100,140],
+    ["KSQX","taxi",32,320,/Cross 5L.*Cross 5R.*Cross 32R.*Hold short 32L/s],
+    ["KSQX","taxi",0,50,/Cross 5L at C.*Cross 32R at N.*Cross 32L at N.*Hold short 5R/s],
+    ["KSQX","taxi-in",3,140,/Cross 14L at E.*Cross 23L at C.*Cross 23R at C.*North ramp/s],
+    ["KSQX","taxi-in",0,230,/Cross 14L at N.*Cross 23R at D.*North ramp/s],
+    ["KSQX","depart-ramp",100,320],["KSQA","overfly",100,60],["KSQT","midfield",100,120]]){
+    await start(field,goal,seed,wind);
+    const [rw]=await conditions();
+    const note=goal==="taxi-in"?rw+" · clear <"+await p.evaluate(()=>sim.w.field.exit)+"> & north ramp":rw+" · hold <5L> & copy";
     await p.click("#sound");
     await p.click("#start");
     if(await p.locator("#keyboard").isVisible())await p.click("#keyboard");
-    if(goal==="taxi"){
+    if(recap){
       assert.equal(await p.inputValue("#scratch"),"");
-      await p.fill("#scratch","32L · hold <5L> & copy");
+      await p.fill("#scratch",note);
     }
-    const steps=await p.evaluate(async()=>{
+    // Send the alternate call shown in Help and handle each taxiway in turn.
+    let firstCall="";
+    if(goal==="taxi"&&rw==="5R"){
+      await p.click("#help");
+      const progressive=p.locator("#sheet details").filter({has:p.locator("summary",{hasText:"Request progressive taxi"})});
+      await progressive.locator("summary").click();
+      firstCall=await progressive.locator("p").innerText();
+      assert.match(firstCall,/request progressive taxi/i);
+      await p.click("#close");
+    }
+    const steps=await p.evaluate(async firstCall=>{
       const {flight,w,rx,changed,render}=sim;
       const id=s=>document.getElementById(s),calls=[];
       function redraw(){changed();render();}
       while(!w.done&&w.now<1400){
         const route=w.surfaceRoute;
-        if(w.taxiOnly&&route?.moving&&route.at===route.legs.length-1&&w.own.remaining<1){
+        if(w.taxiPractice&&route?.moving&&route.at===route.legs.length-1&&w.own.remaining<1){
           // Let the normal browser frame open the end-of-flight recap.
           await new Promise(resolve=>setTimeout(resolve,80));
           continue;
@@ -148,7 +251,7 @@ try{
         if(w.need==="tune"){redraw();id("tune").click();continue;}
         if(w.need==="listen"&&!w.question)continue;
         if(!w.field.tower&&w.need==="departure"&&(w.blocked||w.ahead))continue;
-        const ex=flight.help().example;
+        const ex=firstCall&&calls.length===0?firstCall:flight.help().example;
         if(!ex)throw Error("No transmission for "+w.need);
         calls.push(ex);
         id("words").value=ex;
@@ -158,17 +261,24 @@ try{
         if(w.retries)throw Error("Could not use "+ex);
       }
       redraw();
-      return {calls:calls.length,goal:flight.goalResult,notes:w.notes.slice(-2)};
-    });
+      return {calls:calls.length,goal:flight.goalResult,progressive:w.progressive,notes:w.notes.slice(-2)};
+    },firstCall);
+    if(firstCall)assert.ok(steps.progressive&&steps.calls>=10,JSON.stringify(steps));
     assert.equal(steps.goal,"met",JSON.stringify(steps));
     assert.ok(steps.calls>2);
-    if(goal==="taxi"){
+    if(recap){
       assert.equal(await p.innerText("#sheet-title"),"Goal reached");
       const strip=await p.innerText(".route-recap");
-      assert.match(strip,/Cross 5L[\s\S]*Cross 5R[\s\S]*Cross 32R[\s\S]*Hold short 32L/);
-      assert.ok((await p.innerText(".note-recap")).includes("32L · hold <5L> & copy"));
+      assert.match(strip,recap);
+      assert.ok((await p.innerText(".note-recap")).includes(note));
+      await p.click("#again");
+      const [next,observation]=await conditions();
+      assert.notEqual(next,rw);
+      assert.equal(parseInt(next),parseInt(rw));
+      assert.equal(observation,wind);
+      assert.equal(await p.inputValue("#scratch"),"");
     }
-    console.log(field,goal,steps.calls,"typed calls");
+    console.log(field,goal,rw,steps.calls,"typed calls");
   }
   assert.deepEqual(errors,[]);
 }finally{await b.close();}

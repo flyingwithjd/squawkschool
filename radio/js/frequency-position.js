@@ -1,4 +1,4 @@
-import {positions} from "./pilot-meaning.js?v=bd57d5d5b4";
+import {positions} from "./pilot-meaning.js?v=9d820b70d9";
 
 // A position is a statement about the aircraft at push-to-talk. A request
 // to enter a leg and a readback promising a future report aren't positions.
@@ -36,18 +36,27 @@ function wrongFinal(f,p,report){
 }
 
 const bearings=["north","northeast","east","southeast","south","southwest","west","northwest"];
+function airportPosition(f,p){
+  const {x,z}=f.relative(p),bearing=(Math.atan2(x,-z)*180/Math.PI+360)%360;
+  const range=f.range(p);
+  const where=range<.35?"over the field":range.toFixed(1)+" NM "+bearings[Math.round(bearing/45)%8];
+  return {bearing,range,where};
+}
+export function entryLocation(w){
+  const {p}=w.own,{where}=airportPosition(w.frame,p);
+  return where[0].toUpperCase()+where.slice(1)+" · "+Math.round(p.ft).toLocaleString("en-US")+" ft MSL";
+}
 function airportReport(f,p,report){
   if(!/\bmiles?\b/.test(report))return;
   // A compass report is relative to the airport. A plain "mile final"
   // is relative to the threshold. Don't compare it with both.
   const reports=positions(report.replace(/\brunway \d+\b/g,"runway")).filter(m=>/\bmiles?\b/.test(m[0]));
   if(!reports.length)return;
-  const {x,z}=f.relative(p),bearing=(Math.atan2(x,-z)*180/Math.PI+360)%360;
-  const range=f.range(p);
+  const {bearing,range,where}=airportPosition(f,p);
   for(const [_,distance,sector] of reports){
     const error=Math.abs((bearings.indexOf(sector)*45-bearing+540)%360-180);
     if(Math.abs(+distance-range)>.6||error>40&&range>.35)
-      return "Check your position. You’re "+(range<.35?"over the field":range.toFixed(1)+" NM "+bearings[Math.round(bearing/45)%8]+" of the field")+".";
+      return "Check your position. You’re "+where+(range<.35?"":" of the field")+".";
   }
 }
 
@@ -69,7 +78,22 @@ export function reportsClear(words){
   const current=words
     .replace(/\b(?:turn(?:ing)?|right|left|coming) off\b/g," ")
     .replace(/\b(?:report|call|advise|once|when|until|after|will|ll|going to|about to|not|negative)(?: (?:i|we|am|are|re|m|be|you|i m|we re|yet|well))* (?:clear|off|vacated)\b/g," ");
-  return /\b(?:clear of|clear (?:at|on|runway|three two|two four|three zero)|(?:runway|now|re|am|are) clear|vacated|exited|off (?:of )?(?:(?:the )?runway|three two|two four|three zero|at|on))\b/.test(current);
+  return /\b(?:clear of|(?:clear|off)(?: of)? (?:at|on|(?:the )?runway|three two|two four|three zero|one four|one two|six|five|two three|\d{1,2}[lrc]?)|(?:runway|now|re|am|are) clear|vacated|exited)\b/.test(current);
+}
+
+// “When clear of the runway” need not name a number. A runway
+// actually read back still needs its side. Ignore 121.9, 21.9 and .9.
+export const namesExitRunway=digits=>/(?:^| )\d{1,2}[lrc]?\b(?!\.)/.test(digits);
+
+// Spoken “Alfa Three”, a typed “A3”, and “taxiway A 3” describe
+// the same place. The number belongs to the intersection, not the runway.
+function namedTaxiway(digits){
+  const name=digits.match(/\b(?:at|on|via) (?:the )?(?:taxiway )?(alpha|alfa|bravo|charlie|delta|echo|foxtrot|golf|hotel|juliett?|kilo|lima|mike|november|papa|romeo|sierra|tango|victor|whiskey|yankee|zulu|[a-hj-npr-tv-z]) ?(\d+)?\b/);
+  return name?name[1][0].toUpperCase()+(name[2]||""):null;
+}
+export function reportsAtHold(field,words,digits){
+  return /\b(?:hold(?:ing)? short|ready (?:on|at)|short of)\b/.test(words)||
+    /\b(?:at|on)\b/.test(words)&&namedTaxiway(digits)===(field.ops?.entry||field.hold[0]);
 }
 
 export function positionMismatch(w,words,digits){
@@ -82,18 +106,32 @@ export function positionMismatch(w,words,digits){
     return "You’re holding short at "+w.field.hold+". Report that position.";
   if(phase==="lined"&&/\b(?:holding short|behind the (?:line|hold))\b/.test(words))
     return "You’re already lined up on the runway. Remain stopped until cleared for takeoff.";
-  if((need==="bayHold"||need==="surfaceHold")&&
-      (/\b(?:on|at) (?:the )?ramp\b/.test(words)||need==="bayHold"&&/\bon foxtrot\b/.test(words)||need==="surfaceHold"&&/\brun ?up (?:area|bay|pad)\b/.test(words)))
-    return "Hold position "+(phase==="runup"?"in the run-up area.":"on Foxtrot.");
+  if(need==="bayHold"||need==="surfaceHold"){
+    const location=digits.split(/\b(?:traffic|giv(?:e|ing) way)\b/)[0];
+    const named=namedTaxiway(location);
+    const ramp=/\b(?:on|at) (?:the )?(?:(?:north|fbo) )?(?:ramp|apron)\b/.test(location);
+    const bay=/\brun ?up (?:area|bay|pad)\b/.test(location);
+    if(ramp&&phase!=="ramp"||bay&&phase!=="runup"||named&&(phase!=="clear"||named!==w.field.ops?.off))
+      return "Hold position "+(phase==="ramp"?"on the ramp.":phase==="runup"?"in the run-up area.":"on "+w.field.exit+".");
+  }
   if(need==="ramp"&&phase==="ramp"&&/\b(?:holding short|just landed|vacated (?:the )?runway|(?:at|on) (?:the )?(?:runway|run up (?:area|pad)))\b/.test(words))
     return "You’re at the "+(w.northRamp?"north":"FBO")+" ramp. Give your starting location and your taxi request.";
   if(need==="departure"&&phase==="hold"&&/\b(?:vacated|just landed|clear of (?:the )?runway)\b/.test(words)&&!/\b(?:stay(?:ing)?|holding|remain(?:ing)?) clear\b/.test(words))
     return "You’re holding short for departure. Check your position before transmitting.";
+  if(w.field.tower&&["hold","clear","rollout"].includes(phase)&&
+      ["departure","direction","exit","exitOnly","clear","clearTower"].includes(need)){
+    const expected=phase==="hold"?w.field.hold:w.field.exit;
+    // “Right at Foxtrot, 121.7” contains a frequency, not F121.
+    // Leave actual intersection numbers in place for the position check.
+    const position=need==="exit"?digits.replace(/\b1?21\.?\d{1,3}\b/g," "):digits;
+    const named=namedTaxiway(position),code=phase==="hold"?w.field.ops?.entry:w.field.ops?.off;
+    if(named&&named!==(code||expected[0].toUpperCase()))return (phase==="hold"?"You’re holding short at ":"Check the assigned exit at ")+expected+".";
+  }
   if(!w.field.tower&&["clear","departure"].includes(need)){
-    const place=digits.match(/\b(?:at|via|on|off at) (?:taxiway )?(alpha|bravo|mike|foxtrot|a) ?(\d+)?\b/);
-    const expected=need==="clear"?2:4;
-    if(place&&(!/^(?:a|alpha)$/.test(place[1])||place[2]&&+place[2]!==expected))
-      return need==="clear"?"You exited at Alpha Two. Report clear there.":"You’re holding at Alpha Four. Check the intersection.";
+    const place=namedTaxiway(digits);
+    const expected=need==="clear"?w.field.ops?.off||"A2":w.field.ops?.entry||"A4";
+    if(place&&place!=="A"&&place!==expected)
+      return need==="clear"?"You exited at "+w.field.exit+". Report clear there.":"You’re holding at "+w.field.hold+". Check the intersection.";
   }
   // Keep readbacks, coordination about another airplane and future
   // intentions out of the check. An omitted distance is not a wrong one.

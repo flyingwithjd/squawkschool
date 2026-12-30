@@ -1,21 +1,23 @@
-import {startMetroTraffic,metroTrafficPosition} from "./metro-traffic.js?v=bd57d5d5b4";
-import {draw} from "./channel.js?v=bd57d5d5b4";
-import {metroHelp,metroPosition} from "./metro.js?v=bd57d5d5b4";
+import {lastInstruction} from "./guidance.js?v=9d820b70d9";
+import {startMetroTraffic,metroTrafficPosition} from "./metro-traffic.js?v=9d820b70d9";
+import {draw} from "./channel.js?v=9d820b70d9";
+import {metroHelp,metroPosition} from "./metro.js?v=9d820b70d9";
 // A flight is a brief plus a record of what actually flew. The brief never
 // sets a clearance, a route, the expected words or the student's intentions.
-import {ComRadio,mhz} from "./com.js?v=bd57d5d5b4";
-import {listenToWeather} from "./weather.js?v=bd57d5d5b4";
-import {FlyingWorld} from "./operations.js?v=bd57d5d5b4";
-import {distanceNM,sector} from "./routes.js?v=bd57d5d5b4";
-import {liveCue} from "./cues.js?v=bd57d5d5b4";
-import {crossingClear} from "./world.js?v=bd57d5d5b4";
-import {airportById,frequencyFields,north} from "./fields.js?v=bd57d5d5b4";
-import {localRunway} from "../radio/data/frequency-calls.js?v=bd57d5d5b4";
-import {intention} from "../radio/js/frequency-pilot.js?v=bd57d5d5b4";
-import {objective,phaseLabels} from "../radio/js/frequency-guide.js?v=bd57d5d5b4";
-import {inboundStart,flightPosition} from "../radio/js/frequency-arrivals.js?v=bd57d5d5b4";
-import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=bd57d5d5b4";
-import {point} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
+import {ComRadio,mhz} from "./com.js?v=9d820b70d9";
+import {listenToWeather} from "./weather.js?v=9d820b70d9";
+import {FlyingWorld} from "./operations.js?v=9d820b70d9";
+import {distanceNM,sector} from "./routes.js?v=9d820b70d9";
+import {liveCue} from "./cues.js?v=9d820b70d9";
+import {crossingClear} from "./world.js?v=9d820b70d9";
+import {forecasts,arrivalSector,taxiName,dispatch} from "./runways.js?v=9d820b70d9";
+import {airportById,frequencyFields} from "./fields.js?v=9d820b70d9";
+import {localRunway} from "../radio/data/frequency-calls.js?v=9d820b70d9";
+import {intention} from "../radio/js/frequency-pilot.js?v=9d820b70d9";
+import {objective,phaseLabels} from "../radio/js/frequency-guide.js?v=9d820b70d9";
+import {inboundStart,flightPosition} from "../radio/js/frequency-arrivals.js?v=9d820b70d9";
+import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=9d820b70d9";
+import {point} from "../radio/js/frequency-motion.js?v=9d820b70d9";
 
 export {frequencyFields,airportById,phaseLabels,validTail,AIRCRAFT_TYPES};
 export const directions=["north","northeast","east","southeast","south","southwest","west","northwest","straight"];
@@ -23,16 +25,17 @@ export const directionName=d=>d==="straight"?"straight out":d+"bound";
 export const seedFromBrowser=()=>Math.floor(Math.random()*0x100000000);
 export const missions=[
   {id:"free",label:"Free flight",free:true,start:"ramp",title:"Choose your route on the radio."},
-  {id:"taxi",label:"Complex taxi",start:"ramp",title:"Taxi to Runway 32L and hold short.",metro:true},
+  {id:"taxi",label:"Complex taxi",start:"ramp",title:"Taxi to the assigned runway and hold short.",metro:true},
   {id:"touch",label:"Touch and go",start:"hold",title:"Make one touch-and-go, then land.",plan:"tng",count:1},
   {id:"vectors",label:"Radar departure",start:"hold",away:true,tower:true,radar:true},
   {id:"transit",label:"Airspace transition",start:"inbound",title:"Fly through the Class D and report overhead.",tower:true,through:true},
   {id:"departure",label:"Local departure",start:"hold",away:true},
   {id:"depart-ramp",label:"Taxi and depart",start:"ramp",away:true},
   {id:"pattern",label:"One circuit",start:"ramp",title:"Fly one circuit, then taxi back to the ramp."},
+  {id:"taxi-in",metro:true,start:"clear",label:"Taxi in",title:"Taxi from the runway exit to the north ramp."},
   {id:"arrival",label:"Full stop",start:"arrival",title:"Land and taxi to the FBO."},
   {id:"inbound",label:"Fly in",start:"inbound",title:"Join the pattern and land.",parity:0},
-  {id:"straight",label:"Straight-in arrival",start:"inbound",title:"Fly in from the southeast and land.",tower:true,parity:1},
+  {id:"straight",label:"Straight-in arrival",start:"inbound",title:"Fly a straight-in approach and land.",tower:true,parity:1},
   {id:"overfly",label:"Teardrop entry",start:"inbound",title:"Overfly midfield, return on the 45° and land.",tower:false,parity:1},
   {id:"midfield",label:"Direct midfield",start:"inbound",title:"Cross midfield at pattern altitude and land.",tower:false},
   {id:"return",label:"Inbound pattern work",start:"inbound",title:"Fly in for a touch-and-go, then land.",plan:"tng",count:1},
@@ -55,10 +58,28 @@ export function configuration(opts={}){
   const direction=directions.includes(opts.direction)?opts.direction:(f.tower?"north":"straight");
   const tail=validTail(opts.tail)?sanitizeTail(opts.tail):"N172SP";
   const type=AIRCRAFT_TYPES.find(t=>t.id===opts.type)?.id||"Skyhawk";
-  return {field:f.id,mission:mission.id,seed,type,tail,direction,start,density:f.density};
+  const wind=forecasts(f.id).find(wx=>wx.wind===Number(opts.wind))?.wind;
+  return {field:f.id,mission:mission.id,seed,type,tail,direction,start,density:f.density,...wind?{wind}:{}};
 }
 
-export function missionTitle(m,d){
+// Preserve shared seeds. When a student asks for fresh conditions,
+// avoid an immediate repeat of the last runway. A selected observation
+// stays in force and can still use the other equal-heading parallel.
+export function newFlight(options,previous){
+  const base=airportById(options.field);
+  const first=seedFromBrowser();
+  for(let i=0;;i++){
+    const c=configuration({...options,seed:(first+2*i)>>>0});
+    if(!previous||previous.id!==base.id||c.wind&&!base.metro||i===48)return c;
+    const next=dispatch(base,c);
+    if(next.rw!==previous.rw&&(c.wind||next.report.wind!==previous.report.wind))return c;
+  }
+}
+export function missionTitle(m,d,f){
+  if(m.id==="taxi"&&f?.ops)return "Taxi to Runway "+f.rw+" and hold short.";
+  if(m.id==="taxi-in"&&f?.ops)return "Taxi from "+f.exit+" to the north ramp.";
+  if(m.id==="straight"&&f?.ops)return "Fly in from the "+arrivalSector(f,true,false)+" and land.";
+  if(m.id==="arrival"&&f?.metro)return "Land and taxi to the north ramp.";
   if(m.radar)return "Depart "+directionName(d)+" with flight following.";
   return m.away?(m.start==="ramp"?"Taxi out and depart ":"Depart ")+directionName(d)+".":m.title;
 }
@@ -72,14 +93,16 @@ export function locationOf(w,a=w.own){
   const here=a===w.own&&w.entry?.direct&&["entry","approaching"].includes(p)?(p==="entry"?"Direct midfield":"Outside pattern"):{
     orbit:"360 for spacing",runup:"Run-up area",initialClimb:"Runway heading",radarTransit:"Radar traffic",radarCrossing:"Crossing traffic",
     leaving:"Leaving · "+distanceNM(a).toFixed(1)+" NM "+sector(w,a),
+    arriving:distanceNM(a).toFixed(1)+" NM "+sector(w,a)+" · Inbound",
     request:(a.southbound?"North of ":"South of ")+f.short,transit:distanceNM(a).toFixed(1)+" NM "+sector(w,a),
     overhead:distanceNM(a)<.48?"Over midfield":distanceNM(a).toFixed(1)+" NM "+sector(w,a),
     transition:distanceNM(a)<.5?"Over "+f.short:distanceNM(a).toFixed(1)+" NM "+sector(w,a),
     returning:"Returning to "+f.short,reposition:"Inbound • "+f.short,vectors:distanceNM(a).toFixed(1)+" NM "+sector(w,a),
-    hold:"Holding short at "+f.hold,ready:"Holding short at "+f.hold,clear:"Clear at "+(a.golf?"Golf":f.exit),
+    foxtrot:"Short of "+f.exit,mike:"Short of "+f.hold,
+    hold:"Holding short at "+f.hold,ready:"Holding short at "+f.hold,clear:"Clear at "+(a.golf?taxiName[f.ops.early]:f.exit),
     entering:(a===w.own&&!w.takingOff?"Lining up":"Entering")+" • RWY "+f.rw,lined:"Lined up • RWY "+f.rw,downwind:f.side+" downwind",crosswind:f.side+" crosswind",
     base:f.side+" base",outbound:a===w.own?"Departing "+directionName(w.depart):"Departing",
-    taxi:Math.abs(a.p.u-w.frame.hold.u)<7?"Taxiing on "+f.hold:Math.abs(a.p.v-w.frame.lane)<7?"Taxiing on "+(f.tower?"Bravo":"Alpha"):"Taxiing",
+    taxi:Math.abs(a.p.u-w.frame.hold.u)<7?"Taxiing on "+f.hold:Math.abs(a.p.v-w.frame.lane)<7?"Taxiing on "+f.taxiway:"Taxiing",
     final:"Final • RWY "+f.rw,observer:"Monitoring",crossing:"Over midfield"
   }[p]||phaseLabels[p]||"In flight";
   if(a===w.own&&w.transition&&p==="outbound")return distanceNM(a)<.5?"Over "+f.short:distanceNM(a).toFixed(1)+" NM "+sector(w,a);
@@ -100,7 +123,10 @@ export function locationOf(w,a=w.own){
 const completion={rolling:"tng",braking:"stopgo",low:"low",rollout:"full",around:"go"};
 const airborne=new Set(["crosswind","arriving","joiningDownwind","base","downwind","final","around","entry"]);
 const surface=new Set(["taxi","hold","ready","joining","ramp","runup","parking","clear"]);
-const groundStop=new Set(["runup","ramp","hold","foxtrot","mike","clear","taxi","parking"]);
+// A stopped taxi segment is still part of the student's taxi. Don't
+// launch a return visitor from the FBO into the same single-space
+// run-up queue each time the pilot pauses for the next instruction.
+const groundStop=new Set(["runup","ramp","hold","foxtrot","mike","clear","taxi","junction","parking"]);
 const isDownwindEntry=a=>["arriving","entry","joiningDownwind","crosswind","around"].includes(a.phase);
 const nearJoin=a=>isDownwindEntry(a)||a.phase==="downwind"&&a.age<20||a.phase==="climb"&&a.closed;
 
@@ -139,9 +165,9 @@ export class Flight {
     this.config=configuration(options);
     const c=this.config;
     this.mission=missions.find(m=>m.id===c.mission);
-    this.title=missionTitle(this.mission,c.direction);
     this.monitoring=monitor;
     const w=this.world=new FlyingWorld(c);
+    this.title=missionTitle(this.mission,c.direction,w.field);
     this.com=w.com=new ComRadio(w,field=>new Flight({field,mission:"touch",tail:c.tail,type:c.type,
       seed:(c.seed^Math.imul(field.charCodeAt(3),27983))>>>0},true));
     this.maneuvers=[];
@@ -177,6 +203,8 @@ export class Flight {
     const w=this.world,planes=[...w.planes.values()];
     if(!this.monitoring)return true;
     if(w.direct)return crossingClear(w);
+    if(w.start==="clear")return !planes.some(a=>["rollout","clear","parking"].includes(a.phase)||
+      a.phase==="final"&&a.remaining<21);
     if(w.start==="hold")return !planes.some(a=>["hold","ready","joining","entering"].includes(a.phase)||a.phase==="rolling"&&a.age<5);
     if(w.start==="ramp")return w.northRamp||!planes.some(a=>a.phase==="ramp"||a.phase==="parking"||a.phase==="taxi"&&a.age<10);
     if(w.start==="arrival")return !planes.some(nearJoin);
@@ -186,17 +214,22 @@ export class Flight {
     const w=this.world;
     if(!this.monitoring||!this.canJoin||w.done)return false;
     if(w.receivingWeather)this.weather();
-    const target=w.field.tower?w.start==="ramp"?"ground":"tower":"ctaf";
+    const target=w.field.tower?["ramp","clear"].includes(w.start)?"ground":"tower":"ctaf";
     if(w.station!==target&&!this.changeStation(target))return false;
     if(w.field.metro)startMetroTraffic(w,draw,true);
     w.own.trail=[];
     if(w.direct)w.startMidfield();
     else if(w.start==="inbound")inboundStart(w);
-    else if(w.start==="arrival"){
+    else if(w.start==="clear"){
+      w.own.p={...w.frame.exit};
+      w.own.hdg=w.frame.exit.hdg;
+      w.own.place("clear");
+      w.expect("clear");
+    }else if(w.start==="arrival"){
       w.own.p=point(-65,w.frame.down,1000);
       w.beginDownwind();
     }else{
-      const start=w.northRamp?north:w.frame[w.start];
+      const start=w.northRamp?w.frame.north:w.frame[w.start];
       w.own.p={...start};
       w.own.hdg=start.hdg;
       w.own.place(w.start);
@@ -233,6 +266,13 @@ export class Flight {
       const p=w.own.phase;
       if(this.previous!==p){
         const action=completion[p];
+        // On the practice go-around, a CTAF exchange can span the
+        // entire compressed final. Fly this approach closer to real
+        // time without changing the pilot's plan or the safety checks.
+        if(!w.field.tower&&this.goAroundDue){
+          w.easeFinal(50);
+          w.air.awaitGoGap=true;
+        }
         if(p==="around")this.goFromFinal=this.previous==="final";
         if(action&&(p==="around"||this.previous==="final")){
           this.maneuvers.push({plan:action,at:w.now,option:this.wasOption,voluntary:action==="go"&&!!w.goReported});
@@ -240,6 +280,8 @@ export class Flight {
         if(p==="downwind")this.wasOption=false;
         this.previous=p;
       }
+      // End the protected gap after one opening, a report or a new plan.
+      if(w.air.awaitGoGap&&(p!=="final"||w.need!=="final"||w.quiet>=11))w.air.awaitGoGap=false;
       if(w.accepted&&w.plan==="option")this.wasOption=true;
     }
   }
@@ -248,7 +290,17 @@ export class Flight {
     if(this.monitoring||w.receivingWeather||w.done||w.air.active||!String(text).trim())return {busy:true};
     if(!this.com.onChannel)return this.com.transmit(String(text).trim());
     const phase=w.air.atKey?.own.phase??w.own.phase;
+    // A retry can change the instruction or shorten the address. Save
+    // only the example that actually applied when the call was made.
+    // The temporary radio log already owns the student's transcript.
+    const example=!w.pending&&w.need!=="listen"&&w.need!=="tune"&&
+      (!w.air.atKey||w.need===w.air.atKey.need)&&this.help().example;
+    const instruction=example&&w.air.lastOwn&&lastInstruction(w)?.serial;
     const answer=w.send(text,options);
+    if(answer.issue&&!answer.changed&&example){
+      const q=w.air.received.at(-1);
+      if(q?.key==="pilot"&&q.hint)q.revisit={example,instruction};
+    }
     if(!answer.busy){
       this.visits.push({phase,act:answer.act,plan:answer.plan,depart:answer.depart,at:w.now,issue:!!answer.issue});
       // The runway can become unavailable while another aircraft is
@@ -264,7 +316,10 @@ export class Flight {
     if(w.transition)return w.transition.direction?"Transition "+directionName(w.transition.direction):"Overflight request";
     if(w.returning)return "Returning to "+field.short;
     if(w.station==="departure")return w.need==="tune"?"Returning to "+field.short:"Radar advisories";
-    if(w.northRamp)return w.progressive?"Progressive taxi · Runway 32L":"Taxi from the north ramp";
+    if(w.northRamp){
+      const target=w.surfaceRoute?.kind==="home"?"North ramp":"Runway "+field.rw;
+      return w.progressive?"Progressive taxi · "+target:w.taxiPlan?.home?"Taxi to the north ramp":"Taxi to "+target;
+    }
     if(a.phase==="ramp")return w.parkings?"Back at the ramp":"Choose your route on the radio.";
     if(a.phase==="runup")return "Run-up area";
     if(w.radar?.set)return "Departure with flight following";
@@ -292,8 +347,9 @@ export class Flight {
     const w=this.world,m=this.mission;
     if(!w.done||w.done.incomplete)return "incomplete";
     if(m.free)return "free";
-    if(w.taxiOnly)return w.surfaceRoute?.crossed.length===3&&w.own.phase==="hold"?"met":"incomplete";
+    if(w.taxiOnly)return w.surfaceRoute&&w.surfaceRoute.at===w.surfaceRoute.legs.length&&w.own.phase==="hold"?"met":"incomplete";
     const parked=w.own.phase==="parked";
+    if(m.id==="taxi-in")return parked&&w.surfaceRoute?.kind==="home"?"met":"changed";
     if(m.through)return w.crossings?"met":"changed";
     if(m.radar&&!w.notes.some(n=>n.title==="Radar service ended"))return "changed";
     if(m.away)return !parked&&w.depart===this.config.direction?"met":"changed";
@@ -306,14 +362,17 @@ export class Flight {
     const w=this.world;
     const counts=id=>this.maneuvers.filter(a=>a.plan===id).length;
     const legs=[];
-    if(w.taxiOnly&&w.own.phase==="hold")return "Crossed 5L, 5R and 32R · Holding short of 32L";
+    if(w.taxiOnly&&w.own.phase==="hold"){
+      const crossed=w.surfaceRoute.crossed;
+      return (crossed.length?"Crossed "+crossed.join(", ")+" · ":"")+"Holding short of "+w.field.rw+" at "+w.field.hold;
+    }
     for(const [id,name] of [["tng","touch-and-go"],["stopgo","stop-and-go"],["go","go-around"],["low","low approach"]]){
       const n=counts(id);
       if(n)legs.push(n+" "+name+(n===1?"":id==="low"?"es":"s"));
     }
     if(w.crossings)legs.push(w.crossings+" airspace transition"+(w.crossings===1?"":"s"));
     if(w.free&&counts("full"))legs.push(counts("full")+" full stop"+(counts("full")===1?"":"s"));
-    if(w.own.phase==="parked"||w.parkings&&w.own.phase==="ramp")legs.push("Full stop • FBO ramp");
+    if(w.own.phase==="parked"||w.parkings&&w.own.phase==="ramp")legs.push("Full stop • "+(w.surfaceRoute?.kind==="home"||w.northRamp?"North":"FBO")+" ramp");
     else if(w.outbound)legs.push("Departed "+directionName(w.depart));
     return legs.join(" · ")||w.done?.title||"In progress";
   }
@@ -341,6 +400,8 @@ export class Flight {
     const extra=metroHelp(w)||liveCue(this);
     if(extra)return extra;
     const h={...objective(w)};
+    if(!f.tower&&n==="departure"&&h.alternative)
+      h.alternative=h.alternative.replace("say your position","say position");
     if(w.gettingWeather&&this.weatherAvailable&&!w.pending){
       if(w.observation.received){
         h.title="Confirm the ATIS letter";
@@ -350,10 +411,15 @@ export class Flight {
     const swap=()=>{[h.example,h.alternative]=[h.alternative,h.example];};
     if(n==="inbound"&&f.tower&&w.free)h.detail+=" For a through flight, request a transition and give your direction instead.";
     if(n==="clear"){
-      h.alternative=f.tower?`${f.short} Ground, ${w.cs.fullSpoken}, clear of ${rw} at Foxtrot, request taxi back for departure.`:
-        `${f.short} traffic, ${w.cs.fullSpoken}, clear of ${rw} at Alpha Two, taxiing back via Alpha for departure, ${f.short}.`;
-      h.detail+=" You can taxi back for another departure.";
-      if(w.requestedBack)swap();
+      h.alternative=f.tower?`${f.short} Ground, ${w.cs.fullSpoken}, clear of ${rw} at ${f.exit}, request taxi back for departure.`:
+        `${f.short} traffic, ${w.cs.fullSpoken}, clear of ${rw} at ${f.exit}, taxiing back via Alpha for departure, ${f.short}.`;
+      if(w.requestedBack){
+        swap();
+        h.title="Call Ground for taxi back";
+        h.detail="Tell Ground which runway you cleared and where you exited. Request taxi back for another departure.";
+      }
+      if(f.metro)h.detail+=" Use the notepad or request progressive taxi.";
+      if(!w.requestedBack)h.detail+=" You can taxi back for another departure.";
     }
     if(n==="ramp"&&!f.tower)h.alternative=`${f.short} traffic, ${w.cs.fullSpoken}, taxiing from the ramp via Alpha to the run-up area for ${rw}, ${f.short}.`;
     const requested=m.away?directionName(this.config.direction):"request right closed traffic";

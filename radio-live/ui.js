@@ -1,6 +1,7 @@
-import {esc} from "../js/core/util.js?v=bd57d5d5b4";
-import {locationOf} from "./flight.js?v=bd57d5d5b4";
-import {line,ink,dot} from "./aerodrome.js?v=bd57d5d5b4";
+import {degrees} from "./runways.js?v=9d820b70d9";
+import {esc} from "../js/core/util.js?v=9d820b70d9";
+import {locationOf} from "./flight.js?v=9d820b70d9";
+import {line,ink,dot} from "./aerodrome.js?v=9d820b70d9";
 
 export {esc};
 export const $=id=>document.getElementById(id);
@@ -52,18 +53,21 @@ export function setBrief(flight){
   show("free",!w.free);
   text("start-label",w.free?"Start free flight":"Start flight");
   text("airport",f.name);
-  html("weather",`<span>RWY <b>${f.rw}</b></span><span>${icon("wind")}${w.weather.windDir}° / ${w.weather.windSpeed} kt</span>`+
+  html("weather",`<span>RWY <b>${f.rw}</b></span><span>${icon("wind")}${degrees(w.weather.windDir)}° / ${w.weather.windSpeed} kt</span>`+
     `<button class="wx-button" type="button" id="wx-tune" aria-label="Listen to ${f.tower?"ATIS":"AWOS"} on ${channel(w.observation.freq)}">${f.tower?"ATIS <b>"+w.weather.atisWord+"</b>":"AWOS"}${icon("volume",14)}</button>`);
   text("where",(f.tower?"Towered":"Non-towered")+" · "+(w.direct?"Quiet":cap(f.density))+" traffic");
   text("location",locationOf(w)+(w.start==="hold"?" • Runway "+f.rw:""));
   const inbound=w.direct?"Quiet pattern. ":w.start==="inbound"?"At 2,500 ft MSL. ":"";
   const stage=flight.mission.away?"":cap(f.side)+" traffic, 1,000 ft AGL. ";
-  const tip=w.free?(w.start==="ramp"?(f.tower?"Call Ground to taxi. You can ask for the run-up area.":"Announce your taxi on CTAF. Other pilots are listening."):
-    w.start==="hold"?"Stay in the pattern or depart the area.":
+  const tip=w.free?(w.start==="hold"?"Stay in the pattern or depart the area.":
     w.start==="inbound"&&f.tower?"Ask to land or request a transition across the field.":"Pick a landing, fly another circuit or go around."):"The airplane flies the route. You handle the radio.";
-  const taxi=w.taxiOnly?"Copy Ground’s taxiways and hold points. For one turn at a time, ask for progressive taxi.":
-    "Call Ground from the north ramp. Copy the taxiways and hold limits, or request progressive taxi.";
-  text("intro",w.northRamp?taxi:inbound+stage+tip);
+  let intro=inbound+stage+tip;
+  if(w.start==="clear")intro="You’re clear of Runway "+f.rw+". Tell Ground where you are and where you’re parking. Copy the route or ask for progressive taxi.";
+  else if(w.northRamp)intro=w.taxiOnly?"Copy Ground’s taxiways and hold points. For one turn at a time, ask for progressive taxi.":
+    "Listen to ATIS, then call Ground from the north ramp. Ask for progressive taxi if you want one turn at a time.";
+  else if(w.free&&w.start==="ramp")intro="You handle the radio. The simulator flies the airplane. "+
+    (f.tower?"Listen to ATIS for the weather, then ask Ground to taxi.":"Check the wind on AWOS. On CTAF, tell nearby pilots where you’ll taxi.");
+  text("intro",intro);
   text("field-note","Simulated U.S. airport · Training only");
 }
 export function entry(q,{cc=true,current=false,replay=false,contact=null}={}){

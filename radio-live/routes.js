@@ -1,7 +1,7 @@
-import {point} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
-import {inboundRange,assignEntry,startApproach} from "../radio/js/frequency-arrivals.js?v=bd57d5d5b4";
-import {draw} from "./channel.js?v=bd57d5d5b4";
-import {trackHeading} from "./radar.js?v=bd57d5d5b4";
+import {point} from "../radio/js/frequency-motion.js?v=9d820b70d9";
+import {inboundRange,assignEntry,startApproach} from "../radio/js/frequency-arrivals.js?v=9d820b70d9";
+import {draw} from "./channel.js?v=9d820b70d9";
+import {trackHeading} from "./radar.js?v=9d820b70d9";
 
 const rad=Math.PI/180;
 const sectors=["north","northeast","east","southeast","south","southwest","west","northwest"];
@@ -21,7 +21,8 @@ export function orbitOutside(w){
   const a=w.own;
   const course=(a.hdg-w.frame.angle)*rad;
   // Put the center of the turn on the side farther from the field.
-  const clockwise=a.p.u*Math.cos(course)+(a.p.v-w.frame.center)*Math.sin(course)>=0?1:-1;
+  const {u,v}=w.frame.deltaCenter;
+  const clockwise=(a.p.u-u)*Math.cos(course)+(a.p.v-v)*Math.sin(course)>=0?1:-1;
   const radius=w.frame.nm*.5,route=[];
   for(let i=1;i<=80;i++){
     const angle=i*Math.PI/40;

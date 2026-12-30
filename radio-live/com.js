@@ -1,7 +1,7 @@
 // The receiver and the controller responsible for the aircraft are
 // independent. Selecting a frequency cannot accept an ATC instruction.
-import {frequencyFields,liveAirport} from "./fields.js?v=bd57d5d5b4";
-import {radarName,radarFrequency} from "./radar-lines.js?v=bd57d5d5b4";
+import {frequencyFields,liveAirport} from "./fields.js?v=9d820b70d9";
+import {radarName,radarFrequency} from "./radar-lines.js?v=9d820b70d9";
 
 const services={ground:"Ground",tower:"Tower",departure:"Departure",atis:"ATIS",ctaf:"CTAF",awos:"AWOS"};
 const codes={ground:"GND",tower:"TWR",departure:"DEP",atis:"ATIS",ctaf:"CTAF",awos:"AWOS"};
@@ -87,6 +87,7 @@ export class ComRadio{
       if(!this.sources.has(next.field))this.sources.set(next.field,this.startFeed(next.field));
       this.remote=this.sources.get(next.field);
       const feed=this.remote.world;
+      feed.air.receiverTime=air.receiverTime;
       feed.air.offline=false;
       if(next.station!==feed.tuned)this.remote.changeStation(next.station);
     }

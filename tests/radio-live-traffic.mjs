@@ -55,7 +55,8 @@ function listen(seed,mission,rate,seconds){
   if(seed===32&&mission==="vectors"){
     const i=ids.indexOf("tr-bonanza.fromTower.enter");
     assert.ok(i>=0&&heard[i].time<60);
-    assert.match(heard[i+1].text,/at or above two thousand five hundred, report midfield, Bonanza Eight Eight Bravo/i);
+    assert.match(heard[i].text,/^November Five Two Eight Eight Bravo,/i);
+    assert.match(heard[i+1].text,/at or above two thousand five hundred, report midfield, November Five Two Eight Eight Bravo/i);
   }
   sessions++;
 }

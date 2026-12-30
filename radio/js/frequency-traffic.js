@@ -1,12 +1,22 @@
-import {TrackedAircraft,point,takeoffTrack} from "./frequency-motion.js?v=bd57d5d5b4";
+import {TrackedAircraft,point,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=9d820b70d9";
 
 const flyingIn=new Set(["arriving","downwind","base","final"]);
 const airborne=p=>p && flyingIn.has(p.phase);
-const inboundTime=p=>p.phase==="final"?p.remaining:p.phase==="base"?p.remaining+25:p.phase==="downwind"?p.remaining+46:Infinity;
+// TrackedAircraft clears the finished track just before it calls land().
+// At touchdown this aircraft has zero seconds to go, even with a
+// second airplane still on final behind it.
+const inboundTime=p=>p.phase==="final"?(p.remaining===Infinity?0:p.remaining):
+  p.phase==="base"?p.remaining+25:p.phase==="downwind"?p.remaining+46:Infinity;
 const ready=p=>p && ["hold","ready"].includes(p.phase);
 const assignedExit=(f,a)=>a.golf?f.golf:f.exit;
 export const beforeExitTurn=(f,a)=>a.phase==="rollout"&&a.p.u>assignedExit(f,a).u+15&&Math.abs(a.p.v-f.center)<1;
-export const turningOff=(f,a)=>a.phase==="rollout"&&a.p.u<assignedExit(f,a).u+.21*(f.touch-assignedExit(f,a).u);
+export function turningOff(f,a){
+  if(a.phase!=="rollout")return false;
+  const turn=assignedExit(f,a).u;
+  // A long rollout to a distant high-speed exit can leave the aircraft
+  // hundreds of feet short of the turn at the same fraction of the roll.
+  return a.p.u<turn+Math.min(.1*f.nm,.21*(f.touch-turn));
+}
 export const finalMiles=(f,a)=>f.finalMiles(a.p);
 export const approachTraffic=(w,other)=>[w.own,...w.planes.values()].filter(a=>a!==other&&(
   airborne(a)||a.phase==="straightIn"||a.phase==="joiningDownwind"||a.phase==="entry"));
@@ -37,7 +47,7 @@ export function runwayBlock(w,plane,takeoff=false){
   // At Summit a right turn off 32L can cross the parallel departure
   // path. Let the 32R jet start its roll before releasing the next 32L
   // departure. Its clearance is reserved through the readback.
-  if(takeoff&&w.stripTraffic?.gate.jet&&["atStrip","ontoStrip"].includes(w.stripTraffic.phase))return "departing";
+  if(takeoff&&w.stripTraffic?.gate.parallel&&["atStrip","ontoStrip","onStrip"].includes(w.stripTraffic.phase))return "departing";
   if(w.runway && w.runway!==id)return "occupied";
   if(w.slot && w.slot!==id)return "assigned";
   if(other.some(p=>p.phase==="climb" && p.age<5 || p.phase==="around" && (takeoff||p.age<12)))return "departing";
@@ -66,6 +76,9 @@ function merging(a){
     case "entry":case "outside":case "arriving":case "crosswind":
     case "joiningDownwind":case "around":return true;
     case "downwind":return a.age<20;
+    // A CTAF touch-and-go is already committed to the next circuit.
+    // Reserve its return to downwind during the roll as well as the climb.
+    case "rolling":return !a.w.field.tower&&a.closed&&a.circuits>0;
     case "climb":return a.id==="own"?a.w.depart==="closed":a.closed;
     // Protect both sides of the decision at the end of the teardrop.
     // No one may appear on the 45 between the traffic check and entry.
@@ -301,6 +314,7 @@ export class LocalTraffic{
     if(queue||merging(w.own)||active.some(merging)){
       w.after(14,()=>this.arrive(actor));return;
     }
+    if(w.field.tower&&this.inboundCall)return this.inboundCall(actor);
     const p=point(-1.02*f.nm,f.down+f.side*f.nm,1000);
     const a=this.spawn(actor,p,"arriving");
     if(!w.field.tower)this.offer(a,"","inbound",{life:10});
@@ -309,8 +323,11 @@ export class LocalTraffic{
   downwind(a){
     const w=this.w,f=w.frame;
     a.arrivalOrder=w.now;
-    const ownAhead=w.own.phase==="downwind";
-    const extended=ownAhead || [...w.planes.values()].some(b=>b!==a && b.phase==="downwind" && b.p.u>a.p.u);
+    // A go-around may return to midfield while the lead is making a
+    // 360. Tower still owes the trailing pilot an extension.
+    const ownAhead=w.own.phase==="downwind"||w.own.phase==="orbit";
+    const extended=ownAhead || [...w.planes.values()].some(b=>b!==a&&(
+      b.phase==="orbit"||b.phase==="downwind"&&b.p.u>a.p.u));
     const valid=()=>a.phase==="downwind";
     a.reported=false;
     a.extend=extended;
@@ -337,7 +354,9 @@ export class LocalTraffic{
         ["rolling","braking","stopped"].includes(w.own.phase));
       if(departureGap)a.spacingDeparture=true;
       const tooClose=departureGap||others.some(b=>{
-        if(b.phase==="downwind"){
+        // A 360 for spacing does not move the lead airplane to the
+        // back of the line. Keep its turn to base ahead of ours.
+        if(b.phase==="downwind"||b.phase==="orbit"){
           const before=b.id==="own"?w.downAt:b.arrivalOrder;
           return before<a.arrivalOrder;
         }
@@ -355,6 +374,7 @@ export class LocalTraffic{
         return b.phase==="base";
       });
       if(tooClose){
+        if(extensionCopied&&!others.some(b=>b.phase==="rolling")&&this.spaceDownwind?.(a,travel))return;
         if(!a.extend){
           a.extend=true;
           if(w.field.tower)extend(null);
@@ -364,10 +384,14 @@ export class LocalTraffic{
       }
       if(a.extend && w.field.tower){
         const block=runwayBlock(w,a);
-        if(extensionCopied&&block==="exit"&&w.air.book.has(a.id+".fromTower.turnContinue")){
-          // No usable exit yet. Turn in sequence rather than extending
-          // beyond the Delta. This is NOT a landing clearance. Approach
+        const occupant=w.runway==="own"?w.own:w.planes.get(w.runway);
+        const vacating=occupant?.phase==="rollout"||block==="departing"&&
+          others.some(b=>b.phase==="climb"&&b.age<5);
+        if(extensionCopied&&(block==="exit"||vacating)&&w.air.book.has(a.id+".fromTower.turnContinue")){
+          // An airplane rolling out or just airborne can delay the
+          // landing clearance without holding the base turn. “Continue”
           // still requires a separate clearance or a go-around.
+          a.continued=true;
           const keepGoing=()=>a.move("downwind",[point(a.p.u+55,f.down,1000)],10,keepGoing);
           keepGoing();
           this.exchange(a,"Tower",null,"turnContinue","turnContinue",{
@@ -375,7 +399,10 @@ export class LocalTraffic{
           });
           return;
         }
-        if(!extensionCopied||block){a.move("downwind",[point(a.p.u+72,f.down,1000)],11,travel);return;}
+        if(!extensionCopied||block){
+          if(extensionCopied&&this.spaceDownwind?.(a,travel))return;
+          a.move("downwind",[point(a.p.u+72,f.down,1000)],11,travel);return;
+        }
         w.slot=a.id;
         this.exchange(a,"Tower",null,"turn","turn",{valid,priority:5,begin:()=>{a.authorized=true;},end:()=>this.base(a)});
         a.move("downwind",[point(a.p.u+112,f.down,1000)],18,()=>{
@@ -495,7 +522,7 @@ export class LocalTraffic{
     const valid=()=>a.phase==="clear";
     const taxi=()=>{
       if(!valid())return;
-      const path=a.golf?[point(f.golf.u,f.lane),...f.visitorPark.slice(1)]:f.visitorPark;
+      const path=a.golf?f.earlyPark??[point(f.golf.u,f.lane),...f.visitorPark.slice(1)]:f.visitorPark;
       a.move("parking",path,a.golf?19:15,()=>this.leave(a));
     };
     const report=()=>{
@@ -543,7 +570,13 @@ export class LocalTraffic{
   atRunup(a){
     const w=this.w,f=w.frame;
     a.place("runup");
-    const room=()=>!ready(w.own)&&(w.separateApron||w.northRamp&&!w.surfaceRoute?.joining||!["mike","taxi","entering"].includes(w.own.phase))&&
+    // A pilot waiting at the final junction can already own the taxiway
+    // in front of the bay. Do not clear another airplane into that gap
+    // between the last two progressive instructions.
+    const open=()=>w.northRamp&&w.surfaceRoute?.kind!=="home"
+      ? !w.surfaceRoute?.joining
+      : w.separateApron||!["mike","taxi","entering"].includes(w.own.phase);
+    const room=()=>!ready(w.own)&&open()&&
       ![...w.planes.values()].some(b=>b!==a&&["hold","joining","ready"].includes(b.phase));
     const valid=()=>a.phase==="runup"&&room();
     const enter=()=>{
@@ -614,8 +647,8 @@ export class LocalTraffic{
     // busy circuit the first opening can vanish while a pilot speaks.
     // These buffers are for this compressed clock, not real-world minima.
     const room=seconds=>![...w.planes.values(),own].some(b=>b!==a&&(inboundTime(b)<seconds||
-      b.phase==="downwind"&&b.extend&&b.age>92));
-    const buffer=w.field.tower?58:48;
+      spacingTurn(b)||b.phase==="downwind"&&b.extend&&w.now-b.arrivalOrder>92));
+    const buffer=this.departureBuffer??(w.field.tower?58:48);
     if(!room(buffer+(w.field.tower&&a.first?8:0)))return;
     a.place("ready");
     w.slot=a.id;
@@ -668,7 +701,8 @@ export class LocalTraffic{
       a.move("climb",[f.climbOut],11,()=>{
         if(a.closed){this.pattern(a);return;}
         const route=f.flyOut(a.direction||"straight");
-        a.move("outbound",route,f.outboundSeconds(a.p,route,37),()=>this.leave(a));
+        const seconds=f.outboundSeconds(a.p,route,37);
+        a.move("outbound",route,this.spaceDeparture?.(a,route,seconds)??seconds,()=>this.leave(a));
         if(!w.field.tower)this.offer(a,"","away",{valid:()=>a.phase==="outbound"});
       });
     });
@@ -678,14 +712,22 @@ export class LocalTraffic{
     // An airplane already turning from an extended upwind may take
     // longer to get to the shared downwind. Stay on the crosswind side
     // until it passes the point where the two tracks meet.
-    const first=[w.own,...w.planes.values()].filter(b=>b!==a&&b.phase==="crosswind");
+    const {baseUp,join}=w.frame;
+    const first=[w.own,...w.planes.values()].filter(b=>b!==a&&(b.phase==="crosswind"||
+      b.phase==="joiningDownwind"&&b.p.u<baseUp));
     const crossTime=Math.max(17,...first.map(b=>{
-      const extra=Math.max(0,w.frame.baseUp-b.p.u);
-      return b.remaining+12+29*extra/(extra+Math.abs(w.frame.baseUp));
+      const turning=b.phase==="crosswind";
+      const wait=turning?b.remaining:0;
+      const path=b.track?.path;
+      const start=turning&&path?path.at(path.length):b.p;
+      const extra=Math.max(0,baseUp-start.u);
+      // A visitor on the 45 can lengthen the lead pilot's downwind.
+      // Protect the near corner as well as the later midfield report.
+      const seconds=turning?downwindInterval(w,b,b===w.own?29:27,wait):b.remaining;
+      return wait+12+seconds*extra/(extra+join.at(-1).u-baseUp);
     }));
     a.move("crosswind",w.frame.crossFrom(a.p),crossTime,()=>{
-      const before=[w.own,...w.planes.values()].filter(b=>b!==a&&b.phase==="joiningDownwind");
-      const interval=Math.max(27,...before.map(b=>b.remaining+23));
+      const interval=downwindInterval(w,a,27);
       a.move("joiningDownwind",w.frame.join,interval,()=>this.downwind(a));
     });
     if(!w.field.tower)this.offer(a,"","crosswind",{valid:()=>a.phase==="crosswind"});

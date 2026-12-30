@@ -2,10 +2,11 @@
 // voice library is shared unmodified. Run from the project root.
 // node tools/radio-live-calls.mjs > "$stage/jobs.json"
 // Use the school's offline voice workflow, package in the staging folder,
-// then node tools/radio-live-calls.mjs --install "$stage"
-import {readFileSync,writeFileSync,existsSync,copyFileSync} from "node:fs";
+// python3 tools/pack-live-opus.py "$stage" "$compact"
+// node tools/radio-live-calls.mjs --install "$compact"
+import {writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
-import {resolve} from "node:path";
+import {installTakes} from "./install-live-audio.mjs";
 import {frequencyFields} from "../radio-live/fields.js";
 import {metroAtis} from "../radio-live/weather.js";
 import {conditions,channelBook} from "../radio/data/frequency-calls.js";
@@ -150,17 +151,7 @@ for(const field of frequencyFields){
   }
 }
 if(process.argv[2]==="--install"){
-  const audio=resolve(process.argv[3],"radio/audio/");
-  const name=JSON.parse(readFileSync(resolve(process.argv[3],"radio/data/recordings.js"),"utf8").split(" = ")[1].split(";")[0]).squawk;
-  const records=JSON.parse(readFileSync(resolve(audio,name+".json"),"utf8"));
-  if(Object.keys(records).length!==jobs.length)throw Error("Unexpected count");
-  for(const job of jobs){
-    const id=records[job.key];
-    if(!/^takes\/rt[a-f0-9]{16}$/.test(id))throw Error("No take for "+job.key);
-    const file=resolve(audio,id+".mp3");
-    if(!id.endsWith(hash(readFileSync(file)).slice(0,16)))throw Error("Check "+id);
-    if(!existsSync("radio/audio/"+id+".mp3"))copyFileSync(file,"radio/audio/"+id+".mp3");
-  }
+  const {records}=installTakes(jobs,process.argv[3]);
   writeFileSync("radio-live/takes.js","// Generated from tools/radio-live-calls.mjs · "+hash(JSON.stringify(jobs))+"\nexport const liveTakes = "+JSON.stringify(records,null,2)+";\n");
   console.log(jobs.length,"transmissions installed");
 }else console.log(JSON.stringify(jobs));

@@ -1,4 +1,4 @@
-import {decodeOpus} from "./opus.js";
+import {decodeOpus} from "./opus.js?v=9d820b70d9";
 
 // These full takes are 24 kHz mono MPEG-2 Layer III. Read the encoder’s
 // delay and padding while the buffer still belongs to us (decodeAudioData

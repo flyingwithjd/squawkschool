@@ -1,7 +1,7 @@
-import {entryCue} from "./frequency-arrivals.js?v=bd57d5d5b4";
-import {intention,clearedWords,turnSide} from "./frequency-pilot.js?v=bd57d5d5b4";
-import {finalReport} from "./frequency-position.js?v=bd57d5d5b4";
-import {localRunway} from "../data/frequency-calls.js?v=bd57d5d5b4";
+import {entryCue} from "./frequency-arrivals.js?v=9d820b70d9";
+import {intention,clearedWords,turnSide} from "./frequency-pilot.js?v=9d820b70d9";
+import {finalReport} from "./frequency-position.js?v=9d820b70d9";
+import {localRunway} from "../data/frequency-calls.js?v=9d820b70d9";
 
 export const phaseLabels={
   entering:"Lining up",lined:"Stopped on runway",stopped:"Stopped on runway",braking:"Landing roll",low:"Low approach",
@@ -26,7 +26,7 @@ export function objective(w){
   const hold=`hold short of ${rw}`,lead=w.lead?.actor?.short||"traffic";
   const pattern=side+" downwind",intent=intention(w.plan);
   const straight=w.depart==="straight"?"straight out":w.depart+"bound";
-  const ready=`holding short of ${rw} at Mike, ready for departure`;
+  const ready=`holding short of ${rw} at ${f.hold}, ready for departure`;
   const report=`${w.frame.midfield(p.p)?"midfield ":""}${pattern} ${rw}`;
   const self=words=>f.tower?first(words):ctaf(words);
   const delayed=!!w.ahead||!!w.blocked;
@@ -45,13 +45,13 @@ export function objective(w){
         ctaf("taxiing from the ramp to "+rw+" via Alpha"));
     case "atis":return stage("Confirm the ATIS","Check the current information letter on your briefing strip.",tw("we have information "+w.weather.atisWord));
     case "via":case "proceed":return stage("Read back the taxi route","Repeat the assigned runway and each taxiway in order.",
-      ack(rw+", taxi via Bravo, Mike"),tw("request progressive taxi"));
+      ack(rw+", taxi via "+(f.taxiway||"Bravo")+", "+f.hold),tw("request progressive taxi"));
     case "limit":return stage("Read back the taxi limit","Give the runway, route and the point where you’ll stop.",
-      ack(rw+", via Bravo, hold short of Foxtrot"),tw("request progressive taxi"));
-    case "first":return stage("Acknowledge the first turn","Include where you’ll stop.",ack("left on Bravo, hold short of Foxtrot"));
-    case "yieldGround":return stage("Give way at Foxtrot","Repeat the hold limit and remain stopped for the arrival.",ack("hold short of Foxtrot"));
-    case "second":return stage("Read back the next segment","Repeat your taxiway and the new limit.",ack("continue on Bravo, hold short of Mike"));
-    case "last":return stage("Read back the runway hold","Repeat the turn, hold instruction and runway.",ack("right on Mike, "+hold));
+      ack(rw+", via "+(f.taxiway||"Bravo")+", hold short of "+f.exit),tw("request progressive taxi"));
+    case "first":return stage("Acknowledge the first turn","Include where you’ll stop.",ack((f.apronHand||"left")+" on "+(f.taxiway||"Bravo")+", hold short of "+f.exit));
+    case "yieldGround":return stage("Give way at "+f.exit,"Repeat the hold limit and remain stopped for the arrival.",ack("hold short of "+f.exit));
+    case "second":return stage("Read back the next segment","Repeat your taxiway and the new limit.",ack("continue on "+(f.taxiway||"Bravo")+", hold short of "+f.hold));
+    case "last":return stage("Read back the runway hold","Repeat the turn, hold instruction and runway.",ack((f.entryHand||"right")+" on "+f.hold+", "+hold));
     case "switch":return w.squawkAssigned?
       stage("Read back code and frequency","Ground assigned a discrete code before the handoff.",ack("squawk four two six three, Tower one one eight point "+(f.metro?"three":"one"))):stage("Read back Tower’s frequency","Acknowledge the handoff before tuning.",ack("Tower one one eight point "+(f.metro?"three":"one")));
     case "tune":return stage("Switch to "+w.nextChannel,"Use the frequency switch, then check in with your full callsign.");
@@ -61,7 +61,7 @@ export function objective(w){
       if(delayed){
         const someone=w.ahead;
         return stage("Watch the runway","You’re holding short. You can ask a specific pilot for position, or listen until there’s room.",
-          ctaf("holding short of "+rw+" at Alpha Four for traffic"),
+          ctaf("holding short of "+rw+" at "+f.hold+" for traffic"),
           someone?ctaf(someone.actor.short+" on "+someone.phase+", say your position"):null);
       }
       return stage("Announce your departure","Scan for traffic first. Choose straight out or another circuit.",
@@ -104,16 +104,21 @@ export function objective(w){
     case "go":return stage("Report the go-around","Fly the airplane first. Let the frequency know you’re going around.",
       f.tower?tw("going around, right traffic"):ctaf("going around "+rw+", staying in the pattern"));
     case "exit":return p.phase==="clear"&&w.exitTurn?
-      stage("Read back the handoff","You’re clear at Foxtrot. Confirm the Ground frequency before switching.",
-        ack("clear at Foxtrot, Ground one two one point "+(f.metro?"niner":"seven"))):
+      stage("Read back the handoff","You’re clear at "+f.exit+". Confirm the Ground frequency before switching.",
+        ack("clear at "+f.exit+", Ground one two one point "+(f.metro?"niner":"seven"))):
       stage("Read back the handoff","Repeat the exit if assigned, then the Ground frequency. Switch once clear.",
-        ack((w.exitTurn?"right at Foxtrot, ":"")+"Ground one two one point "+(f.metro?"niner":"seven")));
+        ack((w.exitTurn?(f.ops?.hand||"right")+" at "+f.exit+", ":"")+"Ground one two one point "+(f.metro?"niner":"seven")));
     case "clear":return f.tower?
-      stage("Call Ground for parking","Give your position clear of the runway and where you want to go.",first("clear of "+rw+" at Foxtrot, taxi to the FBO ramp")):
-      stage("Report clear of the runway","You’re past the hold line. Tell traffic where you exited.",ctaf("clear of "+rw+" on Alpha Two"));
-    case "park":return stage("Read back the route to parking","Include the assigned taxiway.",ack("to the FBO ramp via Bravo"));
+      stage("Call Ground for parking","Give your position clear of the runway and where you want to go.",first("clear of "+rw+" at "+f.exit+", taxi to the "+(f.metro?"north":"FBO")+" ramp")):
+      stage("Report clear of the runway","You’re past the hold line. Tell traffic where you exited.",ctaf("clear of "+rw+" on "+f.exit));
+    case "park":{
+      const turns=f.ops&&w.air.lastOwn?.key.startsWith("ground.parkFirst");
+      const lane=f.taxiway||"Bravo";
+      return stage("Read back the route to parking",turns?"Repeat the turn onto "+lane+" and your destination.":"Include the assigned taxiway.",
+        ack(turns?f.apronHand+" on "+lane+" to the FBO ramp":"to the FBO ramp via "+lane),f.ops&&!turns?tw("request progressive taxi"):undefined);
+    }
   }
-  if(w.question && p.phase===w.question.phase)return stage("Answer "+w.question.actor.call,"Give your current position so the other pilot can plan.",
+  if(w.question && p.phase===w.question.phase)return stage("Answer "+w.question.speaker,"Give your current position so the other pilot can plan.",
     ctaf(p.phase==="final"?finalReport(w.frame,p.p)+" "+rw:report));
   if(w.canChoose)return stage("Cleared for the option","Choose your maneuver now. Let Tower know early if you’ll need extra time on the runway.",tw("we’ll make this a "+intention(w.optionPlan)),tw("going around"));
   if(p.phase==="stopped"||p.phase==="braking")return stage("Stop and go","Stop on the runway before taking off again. Advise Tower or traffic of any delay.");

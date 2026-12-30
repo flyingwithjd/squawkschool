@@ -1,23 +1,74 @@
-import {createRadioAudio} from "../radio/js/audio.js?v=bd57d5d5b4";
-import {pilotSpeech} from "../radio/js/pilot-speech.js?v=bd57d5d5b4";
-import {takeFor} from "./channel.js?v=bd57d5d5b4";
-import {decodeTake} from "./clip-time.js";
-import {overlapGate} from "../radio/js/overlap.js?v=bd57d5d5b4";
+import {incompleteCheckIn} from "./guidance.js?v=9d820b70d9";
+import {examplePauses} from "./example.js?v=9d820b70d9";
+import {createRadioAudio} from "../radio/js/audio.js?v=9d820b70d9";
+import {pilotSpeech} from "../radio/js/pilot-speech.js?v=9d820b70d9";
+import {takeFor,prefixFor} from "./channel.js?v=9d820b70d9";
+import {decodeTake} from "./clip-time.js?v=9d820b70d9";
+import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=9d820b70d9";
+import {overlapGate} from "../radio/js/overlap.js?v=9d820b70d9";
 
-// The offline decoder may split “Summit” into “um at”. Accept that
-// variation on a request from the north ramp or the departure hold
-// only when every other word agrees. Never bypass a readback review.
+function sameMeaning(w,parsed,choice){
+  const other=w.preview(choice,true);
+  return Object.keys(other).length===Object.keys(parsed).length&&
+    Object.keys(parsed).every(k=>Object.hasOwn(other,k)&&other[k]===parsed[k]);
+}
+
+// A first call can start with "Summit Tower" or simply "Tower" in
+// the recognizer's options. Keep the best reading verbatim. The
+// controller name, full registration and entire rest of the call
+// have to agree, including the student's self-identification.
+function sameCheckIn(w,parsed,text,choices){
+  if(!w.com.onChannel||!choices?.length||w.contact||w.pending||parsed.issue||
+      !["ground","tower"].includes(w.station)||!["KSQM","KSQX"].includes(w.field.id))return false;
+  const first={ramp:"groundStart",clear:"metroTaxi",departure:"depart",report:"report",inbound:"inbound"};
+  if(!Object.hasOwn(first,w.need))return false;
+  if(parsed.act!==first[w.need]&&!(parsed.act==="service"&&parsed.line==="goAhead"))return false;
+  const prefix=w.field.metro?/^(?:um(?: at)?|seven|summit(?: metro)?) /:/^liberty /;
+  const clean=t=>t.trim().toLowerCase().replace(prefix,"");
+  const whole=clean(text);
+  return whole.startsWith(w.station+" ")&&choices.every(t=>clean(t)===whole&&sameMeaning(w,parsed,t));
+}
+
+// The offline vocabulary can split “Summit” into “um at” and
+// “north ramp” into “north northwest ramp”. Compare the complete
+// readings. Never choose a different transcript or repair a runway,
+// taxiway, callsign, crossing, hold, or direction of flight.
 export function sameSummitRequest(w,parsed,text,choices){
-  if(!w.field.metro||!w.com.onChannel||!choices?.length)return false;
+  if(!w.field.metro||!w.com.onChannel||!choices?.length||parsed.issue)return false;
   const ramp=w.northRamp&&w.need==="ramp"&&parsed.act==="groundStart"&&parsed.atRamp;
   const tower=w.own.phase==="hold"&&w.need==="departure"&&parsed.act==="depart";
-  if(!ramp&&!tower)return false;
-  const normalize=t=>t.trim().toLowerCase()
-    .replace(/^(?:um(?: at)?|seven|summit(?: metro)?) (?=ground |tower )/,"")
-    .replace(/\bnorthwest(?:bound)? ramp\b/g,"north ramp");
-  const first=normalize(text);
-  return (ramp?/^ground /.test(first)&&/\bnorth ramp\b/.test(first):/^tower /.test(first))&&
-    choices.every(t=>normalize(t)===first);
+  const parking=w.need==="clear"&&parsed.act==="metroTaxi"&&!parsed.back;
+  const order=w.surfaceRoute?.issued;
+  const home=w.need==="taxiRead"&&parsed.act==="taxiCopy"&&order?.parking&&
+    w.surfaceRoute.kind==="home"&&order.key===parsed.key&&!order.hold;
+  // “Turn right Mike” and “turn right on Mike” are the same
+  // single turn. Keep every taxiway, hold and runway word intact.
+  const turn=w.need==="taxiRead"&&parsed.act==="taxiCopy"&&order?.route?.length===1&&
+    order.key===parsed.key&&order.turns?.[0]&&!order.cross&&/^turn (?:right|left) /i.test(text);
+  if(!ramp&&!tower&&!parking&&!home&&!turn)return false;
+  const north=/\bnorth ramp\b/;
+  const first=text.trim().toLowerCase();
+  // Only a fully correct last leg whose best reading names the actual
+  // destination can pass. There is no “northwest ramp” at Summit.
+  if(home&&!north.test(first))return false;
+  if(parking&&![first,...choices].some(t=>north.test(t)))return false;
+  const normalize=t=>{
+    let words=t.trim().toLowerCase();
+    if(turn)words=words.replace(/^(turn (?:left|right)) on /,"$1 ");
+    if(!home&&!turn)words=words.replace(/^(?:um(?: at)?|seven|summit(?: metro)?) (?=ground |tower )/,"");
+    if(!tower&&(!turn||home))words=words.replace(/\b(?:(?:north )?northwest(?:bound)?|northwest north) ramp\b/g,"north ramp");
+    return words;
+  };
+  const clean=normalize(first);
+  if(ramp||parking){
+    if(!/^ground /.test(clean)||!north.test(clean))return false;
+  }else if(tower&&!/^tower /.test(clean))return false;
+  return choices.every(t=>{
+    if(normalize(t)!==clean)return false;
+    // Even a seemingly minor extra “north” can change a parsed
+    // departure request. Require the same intent and all its fields.
+    return sameMeaning(w,parsed,t);
+  });
 }
 
 // Only one live transmission, mic capture, stepped-on call or log replay
@@ -37,8 +88,10 @@ export class Receiver {
   }
   setFlight(flight){
     this.pause();
+    this.playhead=null;
     this.flight=flight;
     this.w=flight.world;
+    this.w.air.receiverTime=(w,q)=>transmissionSeconds(w,q,this.prefs.rate);
     this.gate=overlapGate(this.w.random);
     this.lost=false;
     this.audio.resetTrafficVoices(this.w.seed);
@@ -88,41 +141,54 @@ export class Receiver {
     // key the mic, log a transmission or run a clearance callback.
     if(!this.paused||!example?.length)return Promise.resolve({spoken:false});
     return this.audio.speak({text,role:"pilot",recordingOnly:true,volume:this.prefs.volume,
-      clean:true,speed:Math.min(1,this.prefs.rate),frequencyTake:{example,decode:decodeTake}});
+      clean:true,speed:Math.min(1,this.prefs.rate),frequencyTake:{example,pauses:examplePauses(text,example),decode:decodeTake}});
   }
-  play(q,onStart){
+  play(q,onStart,offset=q.offset,rate=this.prefs.rate){
     const w=this.w,source=q.origin||w.air.book.get(q.key);
     if(source?.station===this.w.observation.station&&!source.take&&!this.muted){
       return this.audio.speak({role:source.role,text:source.tts,recordingOnly:true,realism:"real",
-        volume:this.prefs.volume,clean:this.prefs.clean,speed:this.prefs.rate});
+        volume:this.prefs.volume,clean:this.prefs.clean,speed:rate,onStart,playbackOffset:offset});
     }
-    const id=takeFor(q.remote?{id:q.remote}:w.field,source?.take||q.key);
+    const id=takeFor(q.remote?{id:q.remote}:w.field,q.key,q);
     if(!source||!id||this.muted)return Promise.resolve({spoken:false});
-    return this.audio.speak({role:source.role,text:q.text,recordingOnly:true,realism:"real",
-      clean:this.prefs.clean,volume:this.prefs.volume*(source.who?.89:1),controllerVoice:"James",
-      speed:q.slow?.76:this.prefs.rate,onStart,frequencyTake:{id,address:q.address,offset:q.offset}});
+    return this.audio.speak({role:source.role,text:q.text,recordingOnly:true,realism:"live",
+      clean:this.prefs.clean,volume:this.prefs.volume*(source.who?.89:1),
+      controllerVoice:q.voice||source.voice,transmitter:source.who||null,
+      speed:voiceSpeed(q,rate),onStart,frequencyTake:{id,address:q.address,prefix:prefixFor(q),offset,decode:decodeTake}});
   }
   receive(q){
     const w=this.w,air=w.air,serial=++this.generation;
     this.fallback=0;
     const valid=()=>serial===this.generation&&!this.paused&&q===air.active;
-    const fallback=()=>{
-      if(!valid())return;
-      if(!this.muted)this.lost=true;
-      this.fallback=w.now+Math.max(.05,(q.seconds??air.duration(q))-(q.offset||0));
-      this.ui.changed();
-    };
-    if(this.muted){fallback();return;}
-    this.play(q,seconds=>{
+    // Help freezes the simulation clock. A mute switch keeps it running.
+    // Resume from the last audible position in both cases, without
+    // changing q.offset (the part missed by tuning in late). A retune
+    // gives even the same transmission a new serial and a fresh offset.
+    const prev=this.playhead;
+    const same=prev?.call===q&&prev.serial===q.serial;
+    const offset=same?(prev.started?Math.max(prev.offset,w.now-q.time):prev.offset):q.offset||0;
+    const rate=same?prev.rate:this.prefs.rate;
+    const head=this.playhead={call:q,serial:q.serial,offset,rate,started:false};
+    const start=seconds=>{
       if(!valid()||!seconds)return;
+      head.started=true;
       q.seconds=seconds;
-      q.time=w.now-(q.offset||0);
+      q.time=w.now-offset;
       const source=w.com.remote?.world;
       if(q.remote&&source?.air.active){
         source.air.active.seconds=seconds;
-        source.air.active.time=source.now-(q.offset||0);
+        source.air.active.time=source.now-offset;
       }
-    }).then(res=>{
+    };
+    const fallback=()=>{
+      if(!valid())return;
+      if(!this.muted)this.lost=true;
+      if(!head.started)start(q.seconds??air.duration(q));
+      this.fallback=w.now+Math.max(.05,air.remaining(q));
+      this.ui.changed();
+    };
+    if(this.muted){fallback();return;}
+    this.play(q,start,offset,rate).then(res=>{
       if(!valid())return;
       if(!res?.spoken){fallback();return;}
       this.lost=false;
@@ -193,7 +259,8 @@ export class Receiver {
   assessVoice(text,meta){
     const w=this.w;
     const parsed=w.com.onChannel?w.preview(text,true):{};
-    const uncertain=meta?.confidence<.79&&!sameSummitRequest(w,parsed,text,meta.choices)||
+    const uncertain=meta?.confidence<.79&&(!!incompleteCheckIn(w,parsed)||
+      !sameCheckIn(w,parsed,text,meta.choices)&&!sameSummitRequest(w,parsed,text,meta.choices))||
       parsed.issue&&meta?.choices?.some(t=>!w.preview(t,true).issue);
     return {parsed,uncertain};
   }
