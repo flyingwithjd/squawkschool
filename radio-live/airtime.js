@@ -1,9 +1,9 @@
 // A transmission can start while the student is listening elsewhere.
 // Use the same address, take and speed as the audible receiver so tuning
 // in halfway does not skip the readback or replay a completed clearance.
-import {takeFor,prefixFor} from "./channel.js?v=9d820b70d9";
-import {clipMs,wordMs} from "./wind-takes.js?v=9d820b70d9";
-import {indexFor,recordedLine} from "../radio/js/recordings.js?v=9d820b70d9";
+import {takeFor,prefixFor} from "./channel.js?v=eec503802a";
+import {clipMs,wordMs} from "./wind-takes.js?v=eec503802a";
+import {indexFor,recordedLine} from "../radio/js/recordings.js?v=eec503802a";
 
 function prefixTime(q){
   if(!q.address)return 0;

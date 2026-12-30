@@ -1,7 +1,7 @@
-import {degrees} from "./runways.js?v=9d820b70d9";
-import {esc} from "../js/core/util.js?v=9d820b70d9";
-import {locationOf} from "./flight.js?v=9d820b70d9";
-import {line,ink,dot} from "./aerodrome.js?v=9d820b70d9";
+import {degrees} from "./runways.js?v=eec503802a";
+import {esc} from "../js/core/util.js?v=eec503802a";
+import {locationOf} from "./flight.js?v=eec503802a";
+import {line,ink,dot} from "./aerodrome.js?v=eec503802a";
 
 export {esc};
 export const $=id=>document.getElementById(id);

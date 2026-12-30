@@ -1,16 +1,16 @@
-import {dispatch,arrivalSector} from "./runways.js?v=9d820b70d9";
-import {registration} from "./contacts.js?v=9d820b70d9";
-import {liveFrame} from "./pavement.js?v=9d820b70d9";
-import {airportById,liveAirport} from "./fields.js?v=9d820b70d9";
-import {LiveChannel} from "./channel.js?v=9d820b70d9";
-import {FrequencyWorld} from "../radio/js/frequency-world.js?v=9d820b70d9";
-import {Visitors} from "./traffic.js?v=9d820b70d9";
-import {point} from "../radio/js/frequency-motion.js?v=9d820b70d9";
-import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=9d820b70d9";
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=9d820b70d9";
-import {landingIntent} from "../radio/js/pilot-meaning.js?v=9d820b70d9";
-import {observation} from "./weather.js?v=9d820b70d9";
-import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=9d820b70d9";
+import {dispatch,arrivalSector} from "./runways.js?v=eec503802a";
+import {registration} from "./contacts.js?v=eec503802a";
+import {liveFrame} from "./pavement.js?v=eec503802a";
+import {airportById,liveAirport} from "./fields.js?v=eec503802a";
+import {LiveChannel} from "./channel.js?v=eec503802a";
+import {FrequencyWorld} from "../radio/js/frequency-world.js?v=eec503802a";
+import {Visitors} from "./traffic.js?v=eec503802a";
+import {point} from "../radio/js/frequency-motion.js?v=eec503802a";
+import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=eec503802a";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=eec503802a";
+import {landingIntent} from "../radio/js/pilot-meaning.js?v=eec503802a";
+import {observation} from "./weather.js?v=eec503802a";
+import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=eec503802a";
 
 // AIM 4-2-4. A student can identify on the initial call to each
 // controller. Remove only the self-description, then run every normal

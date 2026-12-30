@@ -1,23 +1,23 @@
-import {lastInstruction} from "./guidance.js?v=9d820b70d9";
-import {startMetroTraffic,metroTrafficPosition} from "./metro-traffic.js?v=9d820b70d9";
-import {draw} from "./channel.js?v=9d820b70d9";
-import {metroHelp,metroPosition} from "./metro.js?v=9d820b70d9";
+import {lastInstruction} from "./guidance.js?v=eec503802a";
+import {startMetroTraffic,metroTrafficPosition} from "./metro-traffic.js?v=eec503802a";
+import {draw} from "./channel.js?v=eec503802a";
+import {metroHelp,metroPosition} from "./metro.js?v=eec503802a";
 // A flight is a brief plus a record of what actually flew. The brief never
 // sets a clearance, a route, the expected words or the student's intentions.
-import {ComRadio,mhz} from "./com.js?v=9d820b70d9";
-import {listenToWeather} from "./weather.js?v=9d820b70d9";
-import {FlyingWorld} from "./operations.js?v=9d820b70d9";
-import {distanceNM,sector} from "./routes.js?v=9d820b70d9";
-import {liveCue} from "./cues.js?v=9d820b70d9";
-import {crossingClear} from "./world.js?v=9d820b70d9";
-import {forecasts,arrivalSector,taxiName,dispatch} from "./runways.js?v=9d820b70d9";
-import {airportById,frequencyFields} from "./fields.js?v=9d820b70d9";
-import {localRunway} from "../radio/data/frequency-calls.js?v=9d820b70d9";
-import {intention} from "../radio/js/frequency-pilot.js?v=9d820b70d9";
-import {objective,phaseLabels} from "../radio/js/frequency-guide.js?v=9d820b70d9";
-import {inboundStart,flightPosition} from "../radio/js/frequency-arrivals.js?v=9d820b70d9";
-import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=9d820b70d9";
-import {point} from "../radio/js/frequency-motion.js?v=9d820b70d9";
+import {ComRadio,mhz} from "./com.js?v=eec503802a";
+import {listenToWeather} from "./weather.js?v=eec503802a";
+import {FlyingWorld} from "./operations.js?v=eec503802a";
+import {distanceNM,sector} from "./routes.js?v=eec503802a";
+import {liveCue} from "./cues.js?v=eec503802a";
+import {crossingClear} from "./world.js?v=eec503802a";
+import {forecasts,arrivalSector,taxiName,dispatch} from "./runways.js?v=eec503802a";
+import {airportById,frequencyFields} from "./fields.js?v=eec503802a";
+import {localRunway} from "../radio/data/frequency-calls.js?v=eec503802a";
+import {intention} from "../radio/js/frequency-pilot.js?v=eec503802a";
+import {objective,phaseLabels} from "../radio/js/frequency-guide.js?v=eec503802a";
+import {inboundStart,flightPosition} from "../radio/js/frequency-arrivals.js?v=eec503802a";
+import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=eec503802a";
+import {point} from "../radio/js/frequency-motion.js?v=eec503802a";
 
 export {frequencyFields,airportById,phaseLabels,validTail,AIRCRAFT_TYPES};
 export const directions=["north","northeast","east","southeast","south","southwest","west","northwest","straight"];

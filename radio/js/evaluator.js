@@ -3,12 +3,12 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=9d820b70d9";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=9d820b70d9";
-import {requestedPart} from "./clarifications.js?v=9d820b70d9";
-import {departureBearing,departureChecks} from "./departure.js?v=9d820b70d9";
-import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=9d820b70d9";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=9d820b70d9";
+import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=eec503802a";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=eec503802a";
+import {requestedPart} from "./clarifications.js?v=eec503802a";
+import {departureBearing,departureChecks} from "./departure.js?v=eec503802a";
+import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=eec503802a";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=eec503802a";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -904,11 +904,11 @@ export function interpretTransmission(text,spec,ctx) {
   // Keep a separate "taxiing via ..." as a conflicting movement.
   if(spec.requestRepeat)text=text.replace(/\btaxiing (?=instructions?\b)/gi,"taxi ");
   if(!ctx.voice)return text;
-  // The local speech model often decodes the fictional station's name
-  // as "seven" or "um". Repair only the initial station address.
+  // A hesitation before a bare "Ground" or "Tower" is still a bare
+  // address. Keep the name, if any, from the original transcript.
+  text=text.replace(stationHesitation,"");
   if(ctx.airport?.id==="KSQX"){
-    text=text.replace(/^(?:seven|um(?: at)?|summit metro) (?=ground\b|tower\b)/i,"Summit ")
-      .replace(/\b(?:(?:north )?northwest(?:bound)?|northwest north) (?=ramp\b)/gi,"north ");
+    text=text.replace(/\b(?:(?:north )?northwest(?:bound)?|northwest north) (?=ramp\b)/gi,"north ");
   }
   // In a downwind position report the decoder may split “abeam” into
   // separate sounds. Require both the leg and the landmark.
@@ -1254,6 +1254,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
   if(localOpening || localClosing)positiveNotes.push("You’ll hear “Butler” locally. “Butler County” at both ends helps visiting pilots identify the field.");
   const libertyCTAF=!!(spec.ctafClosing && airport?.towerClosed && airport?.id==="KSQM");
   const address=spoken
+      .replace(/^(?:morning|afternoon|evening) (?=(?:[a-z]+ ){0,2}(?:ground|tower|approach|departure)\b)/,"")
       .replace(/^[a-z]+(?: [a-z]+)? (?:tower|ground|departure|approach) correction (?=[a-z]+(?: [a-z]+)? (?:tower|ground|departure|approach)\b)/,"")
       .replace(/^liberty municipal (?=traffic\b)/,m=>libertyCTAF?"liberty ":m)
       .replace(/^summit metro (?=(?:tower|ground)\b)/,"summit ")

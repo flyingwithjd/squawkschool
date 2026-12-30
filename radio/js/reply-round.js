@@ -1,7 +1,7 @@
 // Listening and speaking use the same exchange. Refer to the pilot step by
 // ID so inserting an ATC call cannot silently change the student’s example.
-import {findScenario,buildScenario,radioLine} from "../data/scenario-lessons.js?v=9d820b70d9";
-import {assignControllers} from "./controller-voices.js?v=9d820b70d9";
+import {findScenario,buildScenario,radioLine} from "../data/scenario-lessons.js?v=eec503802a";
+import {assignControllers} from "./controller-voices.js?v=eec503802a";
 
 // The context supplies only what the pilot knows before the transmission.
 // Choices are intentions. Show the actual words only after the decision.

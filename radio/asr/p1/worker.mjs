@@ -2,6 +2,7 @@
 import * as ort from './ort.wasm.bundle.min.mjs';
 import {rankWords} from './ctc.mjs?v=10';
 import {recognizeP8,runwayRetry} from './phrases.mjs?v=2';
+import {stationEvidence,restoreStation} from './station.mjs?v=2';
 import {speechWindow} from './signal.mjs?v=1';
 ort.env.wasm.numThreads=1;
 const files={
@@ -155,6 +156,10 @@ async function init(cachedOnly){
   bytes.set(patch.subarray(headerStart+headerSize),headOffset);
   engine=await ort.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
 }
+function finish(passes){
+  const reading=recognizeP8(words,context,language,passes);
+  return restoreStation(reading,passes.map(beam=>beam.address));
+}
 async function decode(pcm){
   const speech=speechWindow(pcm);
   if(!speech)return {text:'',confidence:0};
@@ -164,7 +169,7 @@ async function decode(pcm){
   // syllables land in different frames. Reuse the same model and cap work
   // on slow devices and long calls. No extra microphone access.
   if(firstPass[0].total>=.90 || performance.now()-start>1200 || speech.length>12*16000){
-    return recognizeP8(words,context,language,[firstPass]);
+    return finish([firstPass]);
   }
   function shifted(offset){
     const pcm=new Float32Array(speech.length+offset);
@@ -181,7 +186,7 @@ async function decode(pcm){
   if(third && performance.now()-start<800 && runwayRetry(words,passes)){
     passes.push(await shifted(320));
   }
-  return recognizeP8(words,context,language,passes);
+  return finish(passes);
 }
 async function listen(pcm){
   const audio_signal=features(pcm);
@@ -189,7 +194,9 @@ async function listen(pcm){
   const out=await engine.run({audio_signal,length});
   const p=out[engine.outputNames[0]];
   if(p.dims[2]!==words.length)throw Error('Vocabulary mismatch');
-  return rankWords(p.data,words.length,24,.0003);
+  const beam=rankWords(p.data,words.length,24,.0003);
+  beam.address=stationEvidence(p.data,words);
+  return beam;
 }
 self.onmessage=async({data})=>{
   try{

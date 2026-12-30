@@ -1,12 +1,17 @@
-import {incompleteCheckIn} from "./guidance.js?v=9d820b70d9";
-import {examplePauses} from "./example.js?v=9d820b70d9";
-import {createRadioAudio} from "../radio/js/audio.js?v=9d820b70d9";
-import {pilotSpeech} from "../radio/js/pilot-speech.js?v=9d820b70d9";
-import {takeFor,prefixFor} from "./channel.js?v=9d820b70d9";
-import {decodeTake} from "./clip-time.js?v=9d820b70d9";
-import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=9d820b70d9";
-import {overlapGate} from "../radio/js/overlap.js?v=9d820b70d9";
+import {stationHesitation} from "../radio/js/radio-lexicon.js?v=eec503802a";
+import {incompleteCheckIn} from "./guidance.js?v=eec503802a";
+import {examplePauses} from "./example.js?v=eec503802a";
+import {createRadioAudio} from "../radio/js/audio.js?v=eec503802a";
+import {pilotSpeech} from "../radio/js/pilot-speech.js?v=eec503802a";
+import {takeFor,prefixFor} from "./channel.js?v=eec503802a";
+import {decodeTake} from "./clip-time.js?v=eec503802a";
+import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=eec503802a";
+import {overlapGate} from "../radio/js/overlap.js?v=eec503802a";
 
+function bareStation(words,metro){
+  const name=metro?/^summit(?: metro)? (?=ground |tower )/:/^liberty (?=ground |tower )/;
+  return words.replace(stationHesitation,"").replace(name,"");
+}
 function sameMeaning(w,parsed,choice){
   const other=w.preview(choice,true);
   return Object.keys(other).length===Object.keys(parsed).length&&
@@ -23,8 +28,7 @@ function sameCheckIn(w,parsed,text,choices){
   const first={ramp:"groundStart",clear:"metroTaxi",departure:"depart",report:"report",inbound:"inbound"};
   if(!Object.hasOwn(first,w.need))return false;
   if(parsed.act!==first[w.need]&&!(parsed.act==="service"&&parsed.line==="goAhead"))return false;
-  const prefix=w.field.metro?/^(?:um(?: at)?|seven|summit(?: metro)?) /:/^liberty /;
-  const clean=t=>t.trim().toLowerCase().replace(prefix,"");
+  const clean=t=>bareStation(t.trim().toLowerCase(),w.field.metro);
   const whole=clean(text);
   return whole.startsWith(w.station+" ")&&choices.every(t=>clean(t)===whole&&sameMeaning(w,parsed,t));
 }
@@ -55,7 +59,7 @@ export function sameSummitRequest(w,parsed,text,choices){
   const normalize=t=>{
     let words=t.trim().toLowerCase();
     if(turn)words=words.replace(/^(turn (?:left|right)) on /,"$1 ");
-    if(!home&&!turn)words=words.replace(/^(?:um(?: at)?|seven|summit(?: metro)?) (?=ground |tower )/,"");
+    if(!home&&!turn)words=bareStation(words,true);
     if(!tower&&(!turn||home))words=words.replace(/\b(?:(?:north )?northwest(?:bound)?|northwest north) ramp\b/g,"north ramp");
     return words;
   };

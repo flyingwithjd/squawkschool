@@ -1,7 +1,7 @@
 // Replay a single authorized maneuver on demand. The still diagram
 // always shows the moment being taught and is restored on navigation.
 // The route lives in the same SVG coordinate system as the artwork.
-import {esc} from "../../js/core/util.js?v=9d820b70d9";
+import {esc} from "../../js/core/util.js?v=eec503802a";
 
 export function pathReplay(path,{flip=false,kind="flight",time=5400,scale=.85}={}){
   return `<path d="${esc(path)}" data-replay-path="${kind}" data-flip="${flip}" data-time="${time}" data-scale="${scale}" fill="none" stroke="none" pointer-events="none"/>`;

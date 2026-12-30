@@ -1,4 +1,7 @@
-import {decodeRadioIntents} from "./radio-intent.js?v=9d820b70d9";
+import {decodeRadioIntents} from "./radio-intent.js?v=eec503802a";
+
+// A hesitation before a station is not evidence of an airport name.
+export const stationHesitation=/^(?:um(?: at)?|uh|ah) (?=ground\b|tower\b)/i;
 
 // Shared speech vocabulary. Choose by airport environment, never by the answer
 // key. Each row is a spoken phrase followed by its common dictation variants.

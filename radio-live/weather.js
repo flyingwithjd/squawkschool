@@ -1,6 +1,6 @@
-import {speakRunway} from "../radio/js/callsign.js?v=9d820b70d9";
-import {conditions} from "../radio/data/frequency-calls.js?v=9d820b70d9";
-import {towerAtis,weatherReport} from "../radio/data/regional.js?v=9d820b70d9";
+import {speakRunway} from "../radio/js/callsign.js?v=eec503802a";
+import {conditions} from "../radio/data/frequency-calls.js?v=eec503802a";
+import {towerAtis,weatherReport} from "../radio/data/regional.js?v=eec503802a";
 
 const surface={observedUTC:"1853",temp:19,dew:6,altimeter:"30.01",ceiling:null};
 // The complete weather take follows the same observed wind as Tower.

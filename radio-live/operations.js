@@ -1,15 +1,15 @@
-import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=9d820b70d9";
-import {readTransition,processTransition,checkTransition} from "./transition.js?v=9d820b70d9";
-import {readAdvisory,answerAdvisory} from "./advisory.js?v=9d820b70d9";
-import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=9d820b70d9";
-import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=9d820b70d9";
-import {LiveWorld} from "./world.js?v=9d820b70d9";
-import {draw} from "./channel.js?v=9d820b70d9";
-import {wantsProgressive} from "./taxi-readback.js?v=9d820b70d9";
-import {readSurface,processSurface,bravoOccupied,taxiOrder} from "./surface.js?v=9d820b70d9";
-import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=9d820b70d9";
-import {radarName,radarFrequency} from "./radar-lines.js?v=9d820b70d9";
-import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=9d820b70d9";
+import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=eec503802a";
+import {readTransition,processTransition,checkTransition} from "./transition.js?v=eec503802a";
+import {readAdvisory,answerAdvisory} from "./advisory.js?v=eec503802a";
+import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=eec503802a";
+import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=eec503802a";
+import {LiveWorld} from "./world.js?v=eec503802a";
+import {draw} from "./channel.js?v=eec503802a";
+import {wantsProgressive} from "./taxi-readback.js?v=eec503802a";
+import {readSurface,processSurface,bravoOccupied,taxiOrder} from "./surface.js?v=eec503802a";
+import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=eec503802a";
+import {radarName,radarFrequency} from "./radar-lines.js?v=eec503802a";
+import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=eec503802a";
 
 // These describe the reception of an instruction. “Unable to copy” must
 // never decline an assigned vector, and “the crossing” isn't a readback.
@@ -60,8 +60,8 @@ function interpret(w,c){
       if(/\b(?:altimeter|altimet[er]+ setting|pressure setting)\b/.test(words)&&!/\b(?:taxi|ready|inbound|with information)\b/.test(words))return verified(initial,{act:"service",line:"altimeter"});
       if(/\b(?:runway in use|active runway|which runway|what (?:is |s )?(?:the )?(?:active|runway)|landing (?:and|or) departing (?:which|what)|runway (?:are you|are we) using)\b/.test(words))
         return verified(initial,{act:"service",line:"active"});
-      const greeting=words.match(/\bgood (morning|afternoon|evening)\b/);
-      if(!words.replace(/\b(?:liberty|summit(?: metro)?|ground|tower|good (?:morning|afternoon|evening)|hello|hi|howdy|with a request|request|over)\b/g,"").trim()&&
+      const greeting=words.match(/\b(?:good )?(morning|afternoon|evening)\b/);
+      if(!words.replace(/\b(?:liberty|summit(?: metro)?|ground|tower|(?:good )?(?:morning|afternoon|evening)|hello|hi|howdy|with a request|request|over)\b/g,"").trim()&&
           ["ramp","departure","inbound","report","clear"].includes(need)){
         return verified(initial,{act:"service",line:greeting?"hello"+["morning","afternoon","evening"].indexOf(greeting[1]):"goAhead"});
       }

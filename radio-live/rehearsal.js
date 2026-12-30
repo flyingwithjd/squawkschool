@@ -1,5 +1,5 @@
-import {incompleteCheckIn} from "./guidance.js?v=9d820b70d9";
-import {$,icon} from "./ui.js?v=9d820b70d9";
+import {incompleteCheckIn} from "./guidance.js?v=eec503802a";
+import {$,icon} from "./ui.js?v=eec503802a";
 
 // Practice stays in the Help sheet. It uses the same local speech
 // recognizer as COM, but only previews a call against the paused world.

@@ -174,13 +174,23 @@ for(const field of ["KSQX","KSQM"])for(const mission of ["free","inbound","arriv
   const hello=best.split("student pilot")[0]+"student pilot";
   for(const call of [best,hello]){
     const bare=call.slice(name.length+1);
-    const alternatives=[bare,...(field==="KSQX"?["um "+bare,"um at "+bare,"seven "+bare]:[])];
+    const alternatives=[bare,...(field==="KSQX"?["um "+bare,"um at "+bare,"uh "+bare]:[])];
+    for(const greeting of ["hello","good morning","morning","evening"]){
+      const addressed=greeting+" "+call;
+      for(const mic of [true,false]){
+        const initial=w.preview(addressed,mic);
+        assert.ok(initial.studentPilot&&!initial.issue,addressed);
+        assert.ok(w.preview(greeting+" "+(field==="KSQX"?"liberty ":"summit ")+bare,mic).issue);
+      }
+    }
+    assert.ok(w.preview("seven "+bare,true).issue);
+    assert.ok(w.preview((field==="KSQX"?"liberty ":"summit ")+bare,true).issue);
     const assess=choices=>Receiver.prototype.assessVoice.call({w},call,{choices,confidence:.67});
     const {uncertain,parsed}=assess(alternatives);
     assert.ok(!uncertain&&parsed.studentPilot&&!parsed.issue,call);
     if(call===hello)assert.equal(parsed.line,"goAhead");
     for(const other of [
-      bare.replace("six","five"),bare.replace("student pilot","").trim(),
+      "seven "+bare,bare.replace("six","five"),bare.replace("student pilot","").trim(),
       bare.replace(w.station,w.station==="ground"?"tower":"ground"),
       (field==="KSQX"?"liberty ":"summit ")+bare,bare+" hold short"
     ])assert.ok(assess([...alternatives,other]).uncertain,other);
