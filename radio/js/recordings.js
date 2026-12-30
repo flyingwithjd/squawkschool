@@ -69,6 +69,8 @@ export async function prepareTransmission(context,options,signal) {
 async function loadTransmission(context,{text,role,pilotVoice,controllerVoice,trafficSlot,recordingOnly,breakup,frequencyTake},signal) {
   const name=indexFor(role,pilotVoice,controllerVoice,trafficSlot);
   if(frequencyTake){
+    if(role==="pilot"&&frequencyTake.example?.length)
+      return composeVoice(context,frequencyTake.example,signal,frequencyTake.decode);
     const {address,id}=frequencyTake;
     const prefix=address?recordedLine(await loadBank(name,signal),address,role):[];
     if(!id||!prefix)throw Error("Radio transmission not available");

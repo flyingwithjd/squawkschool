@@ -1,3 +1,4 @@
+import {nextStep} from "./guidance.js";
 import {tuner} from "./tuner.js?v=bd57d5d5b4";
 import {whenUnlocked} from "../js/gate.js?v=bd57d5d5b4";
 import {Flight,configuration,locationOf} from "./flight.js?v=bd57d5d5b4";
@@ -14,7 +15,7 @@ function read(name){
 function preferences(){
   const prior=read("sqs.radio.v1"),p=read(key);
   const start=configuration({tail:p.tail??prior.tail,type:p.type??prior.type,seed:100});
-  return {tail:start.tail,type:start.type,cc:p.cc!==false,fast:p.fast===true,clean:(p.clean??prior.clean)===true,
+  return {tail:start.tail,type:start.type,hints:p.hints!==false,pauseReplies:p.pauseReplies===true,cc:p.cc!==false,fast:p.fast===true,clean:(p.clean??prior.clean)===true,
     volume:Math.max(.1,Math.min(1,Number(p.volume??prior.radioVolume)||.84)),
     overlap:["off","busy"].includes(p.overlap??prior.overlap)?p.overlap??prior.overlap:"occasional",
     rate:[.8,.9,1,1.1].includes(p.rate??prior.rate)?p.rate??prior.rate:1};
@@ -49,6 +50,7 @@ whenUnlocked(()=>{
   }
   const rx=new Receiver(prefs,{changed,alert,edit});
   const drafts=new Map();
+  let shownReply;
   // Notes never enter the PTT buffer, even on a frequency change. They
   // belong to this flight and remain available for the flight review.
   let taxiCaptions=null;
@@ -71,12 +73,14 @@ whenUnlocked(()=>{
   }
   const radio=tuner({getCom:()=>flight.com,tune,changed});
   function enter(config,action="brief"){
-    drafts.clear();
+    drafts.clear();shownReply=null;
     radio.close();
     rx.pause();chart?.destroy();
     expand(false);
     queued=false;typed=false;live=false;
     $("words").value="";
+    // Traffic IDs recur across fields, but the displayed callsigns can change.
+    $("contacts").replaceChildren();
     $("calls").replaceChildren();
     $("calls")._html="";
     alert("");closeViews();
@@ -223,6 +227,7 @@ whenUnlocked(()=>{
     text("elapsed",time(w.now));
     show("pause",live&&!w.done);show("finish",live&&!w.done);
     text("finish",monitor?"Stop listening":"End flight");
+    show("preview-call",prefs.hints&&w.free&&!live);
     show("ready",!live);show("on-air",live);
     document.body.classList.toggle("active",live);
     attr("sound","aria-pressed",rx.muted);
@@ -275,6 +280,15 @@ whenUnlocked(()=>{
     const signal=rx.state?"tx":rx.muted?"muted":rx.lost?"lost":w.air.active?"rx":"";
     radio.render(live,signal);
     if(!live)return;
+    const step=prefs.hints&&nextStep(flight);
+    show("next-step",!!step);
+    if(step){
+      const [label,task]=step;
+      text("step-label",label);text("step-text",task);
+      $("next-step").toggleAttribute("data-ready",label==="Your turn");
+      $("next-step").disabled=!!rx.state;
+      attr("next-step","aria-label",label+". "+task+". Pause for help with this call.");
+    }
     show("join",monitor);show("work",!monitor&&!w.receivingWeather);
     if(monitor){
       text("join-note",queued?"Waiting for a safe opening in traffic.":flight.title);
@@ -305,7 +319,18 @@ whenUnlocked(()=>{
       rx.advance(delta,$("words").value);
       if(queued&&!w.air.busy&&flight.canJoin)join();
       if(w.done){open("review");render();}
-      else if(!document.hidden)chart.draw(delta);
+      else{
+        // Students can choose to study their own calls at a standstill.
+        // Count the actual end of a transmission once, even on replay,
+        // and never pause for a nearby pilot or a different frequency.
+        const reply=w.air.reply;
+        if(shownReply!==reply){
+          shownReply=reply;
+          if(prefs.pauseReplies&&reply&&w.com.onChannel&&!w.pending&&!w.air.busy&&
+             !flight.monitoring&&reply.station===w.tuned&&!rx.state)open("help");
+        }
+        if(!document.hidden)chart.draw(delta);
+      }
     }else if(chart.moving&&!document.hidden)chart.draw(delta);
     if(live||dirty)render();
     requestAnimationFrame(step);
@@ -313,6 +338,7 @@ whenUnlocked(()=>{
 
   const on=(id,fn)=>$(id).addEventListener("click",fn);
   on("start",begin);
+  for(const id of ["preview-call","next-step"])on(id,()=>open("help"));
   on("free",()=>enter({...flight.config,mission:"free",start:"ramp",seed:null}));
   function listen(){
     const {active,standby}=flight.com,{returnStation}=flight;

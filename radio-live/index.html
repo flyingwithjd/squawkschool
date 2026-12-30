@@ -130,6 +130,7 @@
           <div class="eyebrow" id="where"></div>
           <h2 id="location"></h2>
           <p id="intro"></p>
+          <button class="text" id="preview-call" type="button" hidden>Preview your first call <i data-icon="next"></i></button>
           <button class="text" id="free" type="button" hidden>Switch to free flight <i data-icon="next"></i></button>
         </div>
         <div class="action">
@@ -150,6 +151,9 @@
             <small id="join-note"></small>
           </div>
           <div id="work">
+            <button id="next-step" type="button" aria-haspopup="dialog" hidden>
+              <b id="step-label"></b><span id="step-text"></span><i data-icon="help"></i>
+            </button>
             <div id="voice-row">
               <button class="button primary" type="button" id="ptt"><i data-icon="mic"></i><span id="key-label">Hold to talk</span><kbd>Space</kbd></button>
               <button class="button secondary" id="keyboard" type="button" aria-label="Type a call" title="Type a call" data-icon="keyboard"></button>

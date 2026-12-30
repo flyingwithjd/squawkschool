@@ -1,6 +1,7 @@
 import {createRadioAudio} from "../radio/js/audio.js?v=bd57d5d5b4";
 import {pilotSpeech} from "../radio/js/pilot-speech.js?v=bd57d5d5b4";
 import {takeFor} from "./channel.js?v=bd57d5d5b4";
+import {decodeTake} from "./clip-time.js";
 import {overlapGate} from "../radio/js/overlap.js?v=bd57d5d5b4";
 
 // The offline decoder may split “Summit” into “um at”. Accept that
@@ -81,6 +82,13 @@ export class Receiver {
     if(speaking)this.ui.alert("Frequency changed. Your transmission stopped.",4);
     this.ui.changed();
     return true;
+  }
+  playExample(text,example){
+    // Only the paused help sheet can demonstrate a pilot reply. Don't
+    // key the mic, log a transmission or run a clearance callback.
+    if(!this.paused||!example?.length)return Promise.resolve({spoken:false});
+    return this.audio.speak({text,role:"pilot",recordingOnly:true,volume:this.prefs.volume,
+      clean:true,speed:Math.min(1,this.prefs.rate),frequencyTake:{example,decode:decodeTake}});
   }
   play(q,onStart){
     const w=this.w,source=q.origin||w.air.book.get(q.key);

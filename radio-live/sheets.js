@@ -1,3 +1,6 @@
+import {exampleParts} from "./example.js";
+import {firstCallTip,lastInstruction,recoveryCalls} from "./guidance.js";
+import {spellString} from "../radio/js/callsign.js";
 import {moreCalls} from "./cues.js?v=bd57d5d5b4";
 import {available,airportById,frequencyFields,configuration,directions,directionName,missionTitle,seedFromBrowser,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=bd57d5d5b4";
 import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=bd57d5d5b4";
@@ -13,7 +16,21 @@ const starts=[["hold","Runway"],["ramp","Ramp"],["inbound","Inbound"],["arrival"
 export function sheets(app){
   const {rx,prefs} = app;
   const dialog=$("sheet"),body=$("sheet-body");
-  let selected="",previousFocus,playing=null,epoch=0;
+  let selected="",previousFocus,playing=null,epoch=0,restoreMute=false;
+  const samples=new Map();
+  function demonstration(text,w,primary=false){
+    const clips=exampleParts(text);
+    const k=samples.size;
+    const id=[w.cs.fullSpoken,w.cs.abbrevSpoken].find(name=>text.includes(name));
+    // Keep the whole sentence selectable. Highlight the callsign so
+    // students can spot it whether it comes at the beginning or end.
+    const line=id?text.split(id).map(esc).join(`<strong>${esc(id)}</strong>`):esc(text);
+    if(clips)samples.set(k,{text,clips});
+    const label=primary?"Listen to the example":"Listen to this response";
+    const play=clips?`<button type="button" class="playback" data-sample="${k}" aria-pressed="false" aria-label="${label}" title="${label}">${icon("volume",16)}</button>`:"";
+    return primary?`<div class="example"><div class="sample-label">${eyebrow("One way to say it")}${play}</div><p>“${line}”</p></div>`:
+      `<div class="short-example"><p>“${line}”</p>${play}</div>`;
+  }
   const selectOn=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
   function stop(){
     epoch++;
@@ -22,6 +39,7 @@ export function sheets(app){
       playing=null;
     }
     rx.audio.stop();
+    if(restoreMute){rx.mute(true);restoreMute=false;}
   }
   function close(resume=true){
     if(!dialog.open)return;
@@ -40,19 +58,25 @@ export function sheets(app){
   function header(name,html){
     text("sheet-title",name);
     body.innerHTML=html;
-    body.scrollTop=0;
     selectOn("resume",()=>close());
   }
   function help(f,w){
     const delta=w.field.delta;
-    const map=`<details><summary>Using COM 1</summary>
+    const {cs}=w;
+    const full="November "+spellString(cs.body);
+    const first=cs.fullSpoken===full?"“"+full+"”":"“"+full+"” or “"+cs.fullSpoken+"”";
+    const identity=w.com.source.field.tower?
+      blurb("Use your full callsign on first contact with each controller. For your airplane, say "+first+".")+
+      blurb("Wait for that controller to shorten your callsign first. If another aircraft sounds similar, keep using your full ID."):
+      blurb("Give your aircraft type and registration so nearby pilots can identify you. Include the airport name at the beginning and end of your traffic call.");
+    const map=`<details><summary>Using your callsign</summary>${identity}</details><details><summary>Using COM 1</summary>
       ${blurb("Tap a station key to tune immediately, even during a call. Tap the blue frequency for the full list, including other airports. The map stays with your own flight.")}
       ${blurb("Tap STBY to prepare a frequency while you listen. Press the arrows to swap. You can also enter a frequency in 25 kHz steps. Unassigned channels are silent.")}
       ${blurb("Changing frequencies stops your transmission. You still need to answer instructions on the right frequency. If you missed part of a call, ask for it again.")}
     </details><details><summary>Using the map</summary>
       ${blurb("Drag to pan. Pinch or scroll to zoom. Tap a plane, an edge arrow or a pilot’s name on the radio to follow that aircraft. Open the view menu to see all nearby callsigns.")}
       ${blurb("Fit traffic keeps the airport and every active plane in view. Use the target to return to your own plane. Expand beside the weather for more space. On larger maps, drag the small overview to move across the field.")}
-      ${delta?blurb("The dashed blue line marks "+w.field.short+"’s simulated Class D, "+delta.radius+" NM from midfield, from the surface through "+delta.top.toLocaleString("en-US")+" ft MSL. Actual boundaries vary by airport.")+blurb("Report midfield when requested. Stay with Tower through the crossing unless ATC authorizes a change or hands you off."):""}
+      ${delta?blurb("The dashed blue line marks "+w.field.short+"’s simulated Class D, "+delta.radius+" NM from the airport center, from the surface through "+delta.top.toLocaleString("en-US")+" ft MSL. Actual boundaries vary by airport.")+blurb("Report midfield when requested. Stay with Tower through the crossing unless ATC authorizes a change or hands you off."):""}
       ${blurb("With the map focused, use the arrow keys, + and −. F fits traffic and Home resets the view.")}</details>`;
     if(f.monitoring&&!w.receivingWeather){
       header("Listening to traffic",blurb("The green aircraft is transmitting or being addressed. Its position appears below the map. Tap a plane to keep following it while other pilots talk.")+
@@ -60,11 +84,16 @@ export function sheets(app){
         map+action("Keep listening"));return;
     }
     const h=f.help();
-    const last=[...w.air.received].reverse().find(e=>e.own&&e.station===w.tuned&&e.visit===w.com.visit&&!e.cut);
-    const extra=last&&w.field.tower?eyebrow("Last call to you")+entry(last,{replay:true}):"";
-    const cue=h.example?`<div class="example">${eyebrow("One way to say it")}<p>“${esc(h.example)}”</p></div>`:"";
-    const altLabel=/request progressive taxi/i.test(h.alternative)?"Request progressive taxi":"Another response";
-    const alt=h.alternative?`<details><summary>${altLabel}</summary>${blurb(h.alternative)}</details>`:"";
+    const last=lastInstruction(w);
+    const extra=last?eyebrow(last.serial===w.air.lastOwn?.serial?"Your instruction":"Last call to you")+entry(last,{replay:true}):"";
+    const cue=h.example?demonstration(h.example,w,true):"";
+    const altLabel=/request progressive taxi/i.test(h.alternative)?"Request progressive taxi":
+      /say again slowly/i.test(h.alternative)?"Ask for a slower repeat":"Another response";
+    const alt=h.alternative?`<details><summary>${altLabel}</summary>${demonstration(h.alternative,w)}</details>`:"";
+    const recovery=recoveryCalls(w,h).map(({title,text})=>`<details><summary>${title}</summary>${demonstration(text,w)}</details>`).join("");
+    const tip=h.example&&firstCallTip(w);
+    const practice=!app.live&&w.field.tower&&h.example?
+      toggle("pause-coach","Pause for help after ATC calls me",prefs.pauseReplies):"";
     const suggestions=f.com.onChannel?moreCalls(f,h):[];
     const more=suggestions.length?`<details><summary>Other calls to try</summary>${suggestions.map(s=>blurb("“"+s+"”")).join("")}</details>`:"";
     const advice=w.repair?`<p class="repair">${esc(w.repair)}</p>`:"";
@@ -75,8 +104,9 @@ export function sheets(app){
       ${w.field.tower?blurb(w.field.short+" simulates a towered airport with terminal radar service. Ask Ground or Tower for flight following on departure. Stay VFR and say “unable” if an assignment won’t work."):""}
       ${blurb("This is a simulated U.S. airport. Times and distances are compressed. The chart is for orientation only.")}
     </details>`;
-    header("Help",eyebrow(stationName(w)+" · "+channel(w.freq))+
-      `<h3>${esc(h.title)}</h3>${blurb(h.detail)}${advice}${cue}${alt}${more}${extra}${map}${notes}`+action(app.live?"Back to flight":"Got it"));
+    header("Help",eyebrow(stationName(w)+" · "+channel(w.freq)+(app.live?" · Paused":""))+
+      `<h3>${esc(h.title)}</h3>${blurb(tip||h.detail)}${advice}${extra}${cue}${practice}${alt}${recovery}${more}${map}${notes}`+action(app.live?"Back to flight":"Got it"));
+    if(practice)$("pause-coach").onchange=e=>{prefs.pauseReplies=e.target.checked;app.save();};
   }
   function choose(f,w){
     let field=f.config.field,mission=f.mission,start=f.config.start,dir=f.config.direction;
@@ -138,6 +168,9 @@ export function sheets(app){
       `<div class="aircraft-form">${select("type","Radio name",AIRCRAFT_TYPES.map(a=>[a.id,a.label]),prefs.type)}
         <label class="select-row">Tail number<input type="text" id="tail" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(prefs.tail)}" maxlength="6"></label></div>
       <p id="tail-error" class="repair" role="alert" hidden></p>`+
+      eyebrow("Practice support")+
+      toggle("hints","Show next-call hints",prefs.hints)+
+      toggle("pause-replies","Pause for help after ATC calls me",prefs.pauseReplies)+
       eyebrow("Receiver")+
       `<label class="row volume">Volume<input id="volume" type="range" min="10" max="100" value="${Math.round(prefs.volume*100)}"></label>`+
       select("rate","Voice speed",[[.8,"0.8×"],[.9,"0.9×"],[1,"Normal"],[1.1,"1.1×"]],prefs.rate)+
@@ -154,7 +187,7 @@ export function sheets(app){
       const type=$("type").value,tail=next.startsWith("N")?next:"N"+next;
       app.setCaptions($("captions").checked);
       Object.assign(prefs,{tail,type,volume:+$("volume").value/100,rate:+$("rate").value,
-        overlap:$("overlap").value,fast:$("fast").checked,clean:$("clean").checked});
+        hints:$("hints").checked,pauseReplies:$("pause-replies").checked,overlap:$("overlap").value,fast:$("fast").checked,clean:$("clean").checked});
       app.save();
       if(!active&&(tail!==w.cs.tail||type!==w.cs.type))switchFlight({...f.config,tail,type});
       else close();
@@ -194,6 +227,7 @@ export function sheets(app){
     const f=app.flight,w=f.world;
     if(!dialog.open)previousFocus=document.activeElement;
     rx.pause();stop();
+    samples.clear();
     selected=which;
     dialog.dataset.panel=which;
     if(which==="settings")settings(f,w);
@@ -214,11 +248,13 @@ export function sheets(app){
       selectOn("debrief",()=>{w.finish(w.free?"Free flight complete":"Flight ended",!w.free);open("review");});
     }
     if(!dialog.open)dialog.showModal();
+    // Hidden dialogs retain their scroll position in some mobile browsers.
+    body.scrollTop=0;
     $("close").focus({preventScroll:true});
   }
   dialog.oncancel=e=>{e.preventDefault();close();};
   dialog.addEventListener("click",async e=>{
-    const b=e.target.closest("[data-replay]");
+    const b=e.target.closest("[data-replay],[data-sample]");
     if(!b){
       if(e.target===dialog&&!selected.startsWith("review")){
         const r=dialog.getBoundingClientRect();
@@ -226,16 +262,18 @@ export function sheets(app){
       }
       return;
     }
+    const sample=samples.get(Number(b.dataset.sample));
     const q=app.flight.world.air.received.find(m=>m.serial===Number(b.dataset.replay));
     const prior=playing;stop();
-    if(prior===b||!q)return;
+    if(prior===b||!q&&!sample)return;
     const count=epoch;
-    if(rx.muted)rx.mute(false);
+    if(rx.muted){restoreMute=true;rx.mute(false);}
     rx.audio.unlock();playing=b;b.setAttribute("aria-pressed","true");
-    const result=await rx.play(q).catch(()=>null);
+    const result=await (sample?rx.playExample(sample.text,sample.clips):rx.play(q)).catch(()=>null);
     if(count!==epoch)return;
-    if(!result?.spoken&&!b.closest(".call").querySelector(".audio-error"))
-      b.closest(".call").insertAdjacentHTML("beforeend",'<small class="audio-error">Recording unavailable. The transcript is shown above.</small>');
+    const row=b.closest(".call,.example,.short-example");
+    if(!result?.spoken&&!row.querySelector(".audio-error"))
+      row.insertAdjacentHTML("beforeend",'<small class="audio-error">Recording unavailable. The transcript is shown above.</small>');
     stop();
   });
   selectOn("close",()=>close());

@@ -629,6 +629,14 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   #notepad {padding:5px 12px;gap:10px}
   .squawk-radio #scratch {height:47px}
   .active .calls:has(+ #notepad:not([hidden])) {flex-basis:74px}
+  /* A bottom-scrolled clearance still needs its speaker, callsign and first
+     instruction. Keep the height steady as the live indicator changes. */
+  .active:not(.map-open) #radio:has(#cc[aria-pressed=true]) .calls {min-height:112px}
+  .active:not(.map-open) #radio .call {padding-block:5px}
+  .active:not(.map-open) #radio .call p {font-size:14px;line-height:1.33;margin-top:3px}
+}
+@media(max-width:355px){
+  .active:not(.map-open) #radio:has(#cc[aria-pressed=true]) .calls {min-height:128px}
 }
 @media(max-width:440px){
   #sheet #field {gap:7px}
@@ -666,3 +674,39 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .fieldline .wx-button b {grid-column:1}
   .fieldline .wx-button:has(b) svg {grid-column:2;grid-row:1 / span 2}
 }
+
+/* An optional prompt stays with the mic. Use the same space while
+   listening and answering so a finger never has to chase the PTT. */
+.squawk-radio #next-step {
+  display:flex;align-items:center;gap:10px;width:100%;min-height:38px;
+  margin:-9px 0 6px;padding:3px 0;background:none;border:0;
+  color:var(--sub);text-align:left;line-height:1.32;cursor:pointer
+}
+#next-step b {font:600 11.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--cold);white-space:nowrap}
+#next-step[data-ready] b {color:var(--pass)}
+#next-step span {font-size:14px;font-weight:500;letter-spacing:-.008em}
+#next-step i {margin-left:auto;display:flex;color:var(--cold)}
+#next-step svg {width:18px;height:18px}
+@media (hover:hover){.squawk-radio #next-step:enabled:hover {color:#fff}}
+@media (max-width:860px){
+  .squawk-radio #next-step {gap:8px;margin:-6px 0 5px;min-height:34px}
+  #next-step b {font-size:11px}
+  #next-step span {font-size:13px}
+}
+@media(max-width:355px){
+  .squawk-radio #next-step {gap:6px}
+  #next-step b {font-size:10px}
+}
+
+#sheet .sample-label,#sheet .short-example {display:flex;align-items:center;gap:12px;justify-content:space-between}
+#sheet .sample-label .eyebrow {margin:0;line-height:1.4}
+#sheet .sample-label .playback,#sheet .short-example .playback {
+  width:36px;height:34px;flex:none;color:var(--golden);border:1px solid #84633c;border-radius:7px
+}
+#sheet .short-example {padding-bottom:13px}
+#sheet-body .short-example p {margin:0}
+#sheet .playback[aria-pressed=true] {background:#593f1f;color:#fff2d6}
+#sheet :is(.example,.short-example) strong {font-weight:600;color:var(--cold)}
+#sheet .audio-error {display:block;color:var(--golden);margin-top:4px}
+#sheet-body .example {padding-block:12px 15px}
+#sheet-body .example p {margin-top:5px}

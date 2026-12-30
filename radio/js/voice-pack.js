@@ -66,13 +66,16 @@ function cleanEight(c,part) {
   return clean;
 }
 
-async function loadPart(c,id,signal) {
-  const url=new URL("../audio/"+id+".mp3",import.meta.url);
+export const audioFile=id=>id+(id.startsWith("takes/op")?".ogg":".mp3");
+
+async function loadPart(c,id,signal,decode) {
+  const url=new URL("../audio/"+audioFile(id),import.meta.url);
   for(let attempt=0;;attempt++) {
     try {
       const response=await fetch(url,{signal,cache:attempt?"reload":"default"});
       if(!response.ok)throw Error("clip unavailable");
-      const part=await c.decodeAudioData(await response.arrayBuffer());
+      const bytes=await response.arrayBuffer();
+      const part=await (decode?decode(c,bytes):c.decodeAudioData(bytes));
       const clip=roughEights.has(id) && part.duration>.3 ? cleanEight(c,part) : part;
       if(!hasVoice(clip))throw Error("silent clip");
       return clip;
@@ -84,10 +87,10 @@ async function loadPart(c,id,signal) {
 
 // Decode before keying the mic. One buffer keeps the radio effect continuous,
 // even on mobile and even if one of the clips was slow to download.
-export async function composeVoice(c,clips,signal) {
+export async function composeVoice(c,clips,signal,decode) {
   const loaded=new Map();
   const parts=await Promise.all(clips.map(id=>{
-    if(!loaded.has(id))loaded.set(id,loadPart(c,id,signal));
+    if(!loaded.has(id))loaded.set(id,loadPart(c,id,signal,decode));
     return loaded.get(id);
   }));
   if(parts.length===1) return parts[0];
@@ -107,7 +110,8 @@ export async function composeVoice(c,clips,signal) {
 // Radio transmissions are mono. Normal playback does no extra work.
 export function atSpeed(context,buffer,speed=1){
   if(speed===1 || !Number.isFinite(speed) || buffer.duration<.09)return buffer;
-  speed=Math.max(.75,Math.min(1.15,speed));
+  // Live COM can request 1.1× the base 1.07× radio cadence.
+  speed=Math.max(.75,Math.min(1.18,speed));
   const hz=buffer.sampleRate;
   const input=buffer.getChannelData(0);
   const result=context.createBuffer(1,Math.round(input.length/speed),hz);
