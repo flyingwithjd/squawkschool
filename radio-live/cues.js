@@ -1,11 +1,11 @@
-import {transitionCue,transitionRequest} from "./transition.js?v=6644f9879f";
-import {localRunway} from "../radio/data/frequency-calls.js?v=6644f9879f";
-import {radarCue} from "./radar.js?v=6644f9879f";
-import {trafficCue} from "./advisory.js?v=6644f9879f";
-import {ctafUpdate,ctafSpacing,trafficName} from "./ctaf.js?v=6644f9879f";
-import {queueCue} from "./departure-queue.js?v=6644f9879f";
-import {towerCue} from "./tower.js?v=6644f9879f";
-import {radarName} from "./radar-lines.js?v=6644f9879f";
+import {transitionCue,transitionRequest} from "./transition.js?v=12b6b359d5";
+import {localRunway} from "../radio/data/frequency-calls.js?v=12b6b359d5";
+import {radarCue} from "./radar.js?v=12b6b359d5";
+import {trafficCue} from "./advisory.js?v=12b6b359d5";
+import {ctafUpdate,ctafSpacing,trafficName} from "./ctaf.js?v=12b6b359d5";
+import {queueCue} from "./departure-queue.js?v=12b6b359d5";
+import {towerCue} from "./tower.js?v=12b6b359d5";
+import {radarName} from "./radar-lines.js?v=12b6b359d5";
 
 // Only Help displays an example. The radio evaluator knows the
 // current clearance, never the example or the original goal.

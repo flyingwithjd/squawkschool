@@ -1,6 +1,6 @@
 // One identity follows an aircraft through the script, voice pack, traffic
 // tracks and both displays. Keep the registration separate from runway text.
-import {spellString} from "../js/callsign.js?v=6644f9879f";
+import {spellString} from "../js/callsign.js?v=12b6b359d5";
 
 function pilot(id,short,tail,model,role){
   return {id:"tr-"+id,short,tail,model,role,call:short+" "+tail,

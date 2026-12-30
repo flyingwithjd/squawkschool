@@ -1,12 +1,12 @@
-import {timeForCheck} from "./cadence.js?v=6644f9879f";
+import {timeForCheck} from "./cadence.js?v=12b6b359d5";
 // Maneuvers on Summit's north apron share traffic and a running radio
 // clock with the primary runway. Each clearance ends at a physical stop.
-import {curve} from "../radio/js/frequency-motion.js?v=6644f9879f";
-import {draw} from "./channel.js?v=6644f9879f";
-import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=6644f9879f";
-import {taxiName} from "./runways.js?v=6644f9879f";
-import {readMetro} from "./taxi-readback.js?v=6644f9879f";
-import {secondary} from "./fields.js?v=6644f9879f";
+import {curve} from "../radio/js/frequency-motion.js?v=12b6b359d5";
+import {draw} from "./channel.js?v=12b6b359d5";
+import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=12b6b359d5";
+import {taxiName} from "./runways.js?v=12b6b359d5";
+import {readMetro} from "./taxi-readback.js?v=12b6b359d5";
+import {secondary} from "./fields.js?v=12b6b359d5";
 
 export {readMetro};
 const onParallel=a=>["ramp","taxi","runup","joining"].includes(a.phase);

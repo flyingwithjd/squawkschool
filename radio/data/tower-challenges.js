@@ -1,9 +1,9 @@
 // Multi-stage hard draws. Use the same recorded exchanges, taxi limits and
 // airport frames as the individual drills. Sample only while building the
 // script so a retry and a traffic-in-sight branch keep the same surprises.
-import {departureInfo,departureHandoff} from "./regional.js?v=6644f9879f";
-import {internationalFlights} from "./airspace.js?v=6644f9879f";
-import {arrivals,pickTraffic,trafficAt} from "./traffic.js?v=6644f9879f";
+import {departureInfo,departureHandoff} from "./regional.js?v=12b6b359d5";
+import {internationalFlights} from "./airspace.js?v=12b6b359d5";
+import {arrivals,pickTraffic,trafficAt} from "./traffic.js?v=12b6b359d5";
 
 const right={runway:"28R",runwayCritical:true};
 const keyword=(...any)=>({label:any[0],any,critical:true});

@@ -2,8 +2,8 @@
 // fields are at sea level. Distances are measured from either midfield
 // or the arrival threshold, depending on the report being requested.
 // FAA AIM 4-1-9, 4-2-3. AC 90-66C App A and Fig 2. JO 7110.65 3-10-1.
-import {point} from "./frequency-motion.js?v=6644f9879f";
-import {entryLocation} from "./frequency-position.js?v=6644f9879f";
+import {point} from "./frequency-motion.js?v=12b6b359d5";
+import {entryLocation} from "./frequency-position.js?v=12b6b359d5";
 
 export function inboundStart(w){
   const {field,frame:f}=w;

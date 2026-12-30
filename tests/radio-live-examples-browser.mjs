@@ -62,12 +62,19 @@ try{
     assert.equal(await page.evaluate(()=>voices.length),starts);
     assert.deepEqual(await state(),before);
   }
+  async function fits(button){
+    const bounds=await button.boundingBox();
+    assert.ok(bounds&&bounds.width>=44&&bounds.height>=44,"Small playback target: "+JSON.stringify(bounds));
+    assert.ok(bounds.x>=0&&bounds.x+bounds.width<=page.viewportSize().width);
+    assert.ok(await page.locator("#sheet-body").evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+  }
   async function firstReply(request){
     await page.click("#start");
     if(await page.isVisible("#keyboard"))await page.click("#keyboard");
     await page.fill("#words",request);
     await page.click("#send");
     await page.waitForSelector('#sheet[open][data-panel="help"] [data-replay]');
+    await fits(page.locator('#sheet[open] [data-replay]').first());
     const paused=await state();
     assert.equal(paused[0],1);
     assert.deepEqual(paused.slice(3),[false,true,true]);
@@ -137,6 +144,7 @@ try{
     await page.click(mission==="free"?"#preview-call":"#help");
     const panel=page.locator("#sheet-body");
     const button=panel.locator(".sample-label [data-sample]");
+    await fits(button);
     const model=await panel.locator(".example p").innerText();
     assert.match(model,/Eight One Six Charlie Mike/);
     if(full){
@@ -173,6 +181,7 @@ try{
   await page.click("#split-call");
   await page.click("#student-id summary");
   const alternate=page.locator("#student-id .short-example");
+  await fits(alternate.locator("[data-sample]"));
   const size=await alternate.locator("p").boundingBox();
   await failPlayback(alternate,"**/radio/audio/takes/*");
   assert.ok((await alternate.locator("p").boundingBox()).width>=size.width-1);

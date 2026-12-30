@@ -1,8 +1,8 @@
-import {controllerScript} from "./controller-calls.js?v=6644f9879f";
+import {controllerScript} from "./controller-calls.js?v=12b6b359d5";
 // Runway 30 and right traffic are the reference frame for CTAF calls.
 // runwayPlan mirrors the pattern at Butler County and rotates the spoken
 // runway, radio messages and grading criteria together for all four fields.
-import {bonanza,cherokee,trafficAt} from "./traffic.js?v=6644f9879f";
+import {bonanza,cherokee,trafficAt} from "./traffic.js?v=12b6b359d5";
 
 const keyword=(label,...any)=>({label,any,critical:true});
 const runway={runway:"28R",runwayCritical:true};

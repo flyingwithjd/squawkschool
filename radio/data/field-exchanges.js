@@ -1,7 +1,7 @@
 // CTAF flights start at a decision point. The other airplane's position,
 // rather than the presence or absence of a radio call, determines the gap.
-import {practice,item,moving,position} from "./practice-kit.js?v=6644f9879f";
-import {spacingArrival,bonanza,cherokee,cirrus,cub,mooney,skyhawk} from "./traffic.js?v=6644f9879f";
+import {practice,item,moving,position} from "./practice-kit.js?v=12b6b359d5";
+import {spacingArrival,bonanza,cherokee,cirrus,cub,mooney,skyhawk} from "./traffic.js?v=12b6b359d5";
 
 const county="KSQA",twin="KSQT";
 const ref="AIM 4-1-9 · AC 90-66C, paragraphs 9–11";
