@@ -49,8 +49,9 @@ export function liveCue(flight){
 
 // A small, optional discovery list. Build it only when Help opens. Hide
 // examples that no longer make sense for this pilot, channel or traffic.
-export function moreCalls(flight,current){
+export function moreCalls(flight,current,offered=[]){
   const w=flight.world,f=w.field,n=w.need,p=w.own.phase;
+  if(!w.com.onChannel||w.air.missed&&w.air.missed===w.air.lastOwn)return [];
   if(!w.free&&!flight.mission.radar||w.pending||w.receivingWeather||w.gettingWeather||w.done||n==="tune")return [];
   const name=w.station==="departure"?radarName:f.short+" "+w.label;
   const id=w.air.short?w.cs.abbrevSpoken:w.cs.fullSpoken;
@@ -84,5 +85,9 @@ export function moreCalls(flight,current){
     if(n==="report")examples.push(first(f.side+" downwind "+localRunway(f)+", touch and go, then departing eastbound"));
   }
   if(f.tower&&w.air.lastOwn)examples.push(ask("say again slowly"));
-  return examples.filter(t=>t!==current.example&&t!==current.alternative&&!w.preview(t).issue).slice(0,3);
+  // Don’t list a duplicate of a recovery already in Help. A shortened
+  // weather acknowledgement can express the same request as the example.
+  const exclude=new Set([current.example,current.alternative,...offered].filter(Boolean)
+    .map(t=>t.replace(/ with information /i," with ")));
+  return examples.filter(t=>!exclude.has(t.replace(/ with information /i," with "))&&!w.preview(t).issue).slice(0,3);
 }

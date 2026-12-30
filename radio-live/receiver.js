@@ -33,7 +33,7 @@ export class Receiver {
     this.state="";
     this.fallback=0;
     this.lost=false;
-    this.input.watch(()=>ui.changed());
+    this.input.watch(()=>{ui.changed();this.onVoiceChange?.();});
   }
   setFlight(flight){
     this.pause();
@@ -188,6 +188,15 @@ export class Receiver {
     this.ui.changed();
     return true;
   }
+  // Use one confidence rule in the paused rehearsal and on COM. Preview
+  // is read-only. Never choose a more convenient alternative transcript.
+  assessVoice(text,meta){
+    const w=this.w;
+    const parsed=w.com.onChannel?w.preview(text,true):{};
+    const uncertain=meta?.confidence<.79&&!sameSummitRequest(w,parsed,text,meta.choices)||
+      parsed.issue&&meta?.choices?.some(t=>!w.preview(t,true).issue);
+    return {parsed,uncertain};
+  }
   start(meter){
     if(!this.voice||!this.key())return;
     const token=++this.generation,w=this.w;
@@ -224,10 +233,8 @@ export class Receiver {
         if(!text){failure();return;}
         this.state="";
         this.audio.setMicActive(false);
-        const parsed=w.com.onChannel?w.preview(text,true):{};
-        // Never replace the transcript with the most convenient result.
-        const uncertain=meta?.confidence<.79&&!sameSummitRequest(w,parsed,text,meta.choices);
-        if(uncertain||parsed.issue&&meta?.choices?.some(t=>!w.preview(t,true).issue)){
+        const {uncertain}=this.assessVoice(text,meta);
+        if(uncertain){
           w.air.unkey();
           this.ui.edit(text,"Check what the mic heard. Edit and send, or try the mic again.");
         }else this.send(text,true);

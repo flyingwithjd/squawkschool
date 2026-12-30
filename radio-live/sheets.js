@@ -1,5 +1,6 @@
+import {rehearsal,bindRehearsal} from "./rehearsal.js";
 import {exampleParts} from "./example.js";
-import {firstCallTip,lastInstruction,recoveryCalls} from "./guidance.js";
+import {firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js";
 import {spellString} from "../radio/js/callsign.js";
 import {moreCalls} from "./cues.js?v=bd57d5d5b4";
 import {available,airportById,frequencyFields,configuration,directions,directionName,missionTitle,seedFromBrowser,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=bd57d5d5b4";
@@ -18,7 +19,8 @@ export function sheets(app){
   const dialog=$("sheet"),body=$("sheet-body");
   let selected="",previousFocus,playing=null,epoch=0,restoreMute=false;
   const samples=new Map();
-  function demonstration(text,w,primary=false){
+  let trial;
+  function demonstration(text,w,primary=false,optional=false){
     const clips=exampleParts(text);
     const k=samples.size;
     const id=[w.cs.fullSpoken,w.cs.abbrevSpoken].find(name=>text.includes(name));
@@ -28,7 +30,7 @@ export function sheets(app){
     if(clips)samples.set(k,{text,clips});
     const label=primary?"Listen to the example":"Listen to this response";
     const play=clips?`<button type="button" class="playback" data-sample="${k}" aria-pressed="false" aria-label="${label}" title="${label}">${icon("volume",16)}</button>`:"";
-    return primary?`<div class="example"><div class="sample-label">${eyebrow("One way to say it")}${play}</div><p>“${line}”</p></div>`:
+    return primary?`<div class="example"><div class="sample-label">${eyebrow(optional?"Optional call":"One way to say it")}${play}</div><p>“${line}”</p></div>`:
       `<div class="short-example"><p>“${line}”</p>${play}</div>`;
   }
   const selectOn=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
@@ -43,10 +45,11 @@ export function sheets(app){
   }
   function close(resume=true){
     if(!dialog.open)return;
+    trial?.dispose();trial=null;
     stop();dialog.close();
     const ended=!!app.flight.world.done;
     selected="";
-    if(resume&&ended)app.enter(app.flight.config);
+    if(resume&&ended)app.enter(nextAttempt(app.flight));
     else if(resume&&app.live)rx.resume();
     if(resume)app.refresh();
     if(previousFocus?.isConnected&&resume&&!ended)previousFocus.focus({preventScroll:true});
@@ -86,17 +89,24 @@ export function sheets(app){
     const h=f.help();
     const last=lastInstruction(w);
     const extra=last?eyebrow(last.serial===w.air.lastOwn?.serial?"Your instruction":"Last call to you")+entry(last,{replay:true}):"";
-    const cue=h.example?demonstration(h.example,w,true):"";
+    const optional=w.need==="listen"&&!w.question&&!f.goAroundDue;
+    const cue=h.example?demonstration(h.example,w,true,optional):"";
+    const tryCall=h.example&&f.com.onChannel&&!w.pending&&!w.done&&!w.receivingWeather&&
+      !w.air.active?.own&&!w.preview(h.example).issue;
     const altLabel=/request progressive taxi/i.test(h.alternative)?"Request progressive taxi":
-      /say again slowly/i.test(h.alternative)?"Ask for a slower repeat":"Another response";
+      /say again slowly/i.test(h.alternative)?"Ask for a slower repeat":optional?"Optional call":"Another response";
     const alt=h.alternative?`<details><summary>${altLabel}</summary>${demonstration(h.alternative,w)}</details>`:"";
-    const recovery=recoveryCalls(w,h).map(({title,text})=>`<details><summary>${title}</summary>${demonstration(text,w)}</details>`).join("");
+    const recoveries=recoveryCalls(w,h);
+    const recovery=recoveries.map(({title,text})=>`<details><summary>${title}</summary>${demonstration(text,w)}</details>`).join("");
     const tip=h.example&&firstCallTip(w);
-    const practice=!app.live&&w.field.tower&&h.example?
+    const practice=(!app.live||tip)&&w.field.tower&&h.example?
       toggle("pause-coach","Pause for help after ATC calls me",prefs.pauseReplies):"";
-    const suggestions=f.com.onChannel?moreCalls(f,h):[];
-    const more=suggestions.length?`<details><summary>Other calls to try</summary>${suggestions.map(s=>blurb("“"+s+"”")).join("")}</details>`:"";
-    const advice=w.repair?`<p class="repair">${esc(w.repair)}</p>`:"";
+    const suggestions=moreCalls(f,h,recoveries.map(r=>r.text));
+    const more=suggestions.length?`<details><summary>Other calls to try</summary>${suggestions.map(s=>demonstration(s,w)).join("")}</details>`:"";
+    const attempt=previousAttempt(w);
+    const issue=attempt?.hint||w.repair;
+    const advice=issue?`<p class="repair">${esc(issue)}</p>`:"";
+    const compare=attempt?`<details id="retry-call"><summary>Review your last call</summary><p>“${esc(attempt.text)}”</p></details>`:"";
     const notes=`<details><summary>How this flight works</summary>
       ${w.northRamp?blurb("Use the pencil for private notes and CC for captions. For this exercise, read back the taxiways in order, including each runway side, crossing and hold point. If you lose your place, ask Ground to say again or request progressive taxi."):""}
       ${blurb("Wait for a gap. Hold the mic or Space while you speak, or use the keyboard to type. The airplane flies automatically. Your calls and traffic affect what happens next.")}
@@ -105,7 +115,8 @@ export function sheets(app){
       ${blurb("This is a simulated U.S. airport. Times and distances are compressed. The chart is for orientation only.")}
     </details>`;
     header("Help",eyebrow(stationName(w)+" · "+channel(w.freq)+(app.live?" · Paused":""))+
-      `<h3>${esc(h.title)}</h3>${blurb(tip||h.detail)}${advice}${extra}${cue}${practice}${alt}${recovery}${more}${map}${notes}`+action(app.live?"Back to flight":"Got it"));
+      `<h3>${esc(h.title)}</h3>${blurb(h.detail)}${tip?blurb(tip):""}${advice}${extra}${cue}${tryCall?rehearsal():""}${compare}${practice}${alt}${recovery}${more}${map}${notes}`+action(app.live?"Back to flight":"Got it"));
+    if(tryCall)trial=bindRehearsal(rx,h.example,stop);
     if(practice)$("pause-coach").onchange=e=>{prefs.pauseReplies=e.target.checked;app.save();};
   }
   function choose(f,w){
@@ -226,6 +237,7 @@ export function sheets(app){
   function open(which){
     const f=app.flight,w=f.world;
     if(!dialog.open)previousFocus=document.activeElement;
+    trial?.dispose();trial=null;
     rx.pause();stop();
     samples.clear();
     selected=which;
@@ -264,6 +276,7 @@ export function sheets(app){
     }
     const sample=samples.get(Number(b.dataset.sample));
     const q=app.flight.world.air.received.find(m=>m.serial===Number(b.dataset.replay));
+    trial?.cancel();
     const prior=playing;stop();
     if(prior===b||!q&&!sample)return;
     const count=epoch;
@@ -272,7 +285,8 @@ export function sheets(app){
     const result=await (sample?rx.playExample(sample.text,sample.clips):rx.play(q)).catch(()=>null);
     if(count!==epoch)return;
     const row=b.closest(".call,.example,.short-example");
-    if(!result?.spoken&&!row.querySelector(".audio-error"))
+    if(result?.spoken)row.querySelector(".audio-error")?.remove();
+    else if(!row.querySelector(".audio-error"))
       row.insertAdjacentHTML("beforeend",'<small class="audio-error">Recording unavailable. The transcript is shown above.</small>');
     stop();
   });

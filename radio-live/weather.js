@@ -44,7 +44,12 @@ export function listenToWeather(w){
   const q=w.observation;
   const repeat=delay=>{
     if(w.tuned!==q.station||w.done)return;
-    w.air.put(q.key,{tag:"weather",priority:3,delay,life:40,end:()=>repeat(1.3)});
+    // A frequency change cuts the weather call without running its end
+    // callback. Only a complete report advances the coaching prompt.
+    w.air.put(q.key,{tag:"weather",priority:3,delay,life:40,end:()=>{
+      q.received=true;
+      repeat(1.3);
+    }});
   };
   repeat(.1);
 }

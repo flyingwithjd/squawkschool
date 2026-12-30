@@ -710,3 +710,18 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 #sheet .audio-error {display:block;color:var(--golden);margin-top:4px}
 #sheet-body .example {padding-block:12px 15px}
 #sheet-body .example p {margin-top:5px}
+
+/* The off-air mic shares Help’s scroll area and never obscures COM. */
+#sheet-body #trial {padding:12px 0 14px}
+#sheet-body #trial p {margin:8px 0 11px;font-size:14px;overflow-wrap:anywhere}
+.trial-controls {display:flex;gap:9px}
+#trial-mic {flex:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#trial-type {height:44px;width:46px}
+#trial-mic[data-keyed] {color:#072519;background:#80e4c0}
+#trial-info:not([hidden]) {display:block;margin-top:7px;color:#abbdcd}
+#trial-entry {margin:10px 0 0;display:grid;gap:8px}
+#trial-entry textarea {width:100%;background:#0b1721;color:#e8f2f7;border:1px solid var(--line2);padding:9px 12px;font:inherit;font-size:16px;line-height:1.48;border-radius:8px;resize:vertical}
+#trial-result {padding:10px 12px;margin-top:10px;background:#0c1621;border-radius:8px;font-size:14px;line-height:1.5;color:#ffcf89}
+#trial-result[data-kind=good] {color:#80e4c0}
+#trial-result[data-kind=other] {color:var(--cold)}
+#sheet-body #trial-result p {margin:0 0 8px}

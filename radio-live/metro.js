@@ -220,7 +220,7 @@ export function metroHelp(w){
   if(wait)return {title:"Stay short of Runway "+hold,detail:"Repeat the hold instruction, including the side. Wait for a separate crossing clearance.",
     example:"Holding short of "+limitName(hold)+", "+id+".",
     alternative:w.progressive?null:"Holding short of "+limitName(hold)+", request progressive taxi, "+id+"."};
-  const title=cross?"Cross "+cross+" at "+taxiName[via]:bay?"Taxi to the run-up area":"Hold short of "+limitName(hold);
+  const title=cross?"Read back the crossing at "+taxiName[via]:bay?"Read back the route to run-up":"Read back the hold at "+limitName(hold);
   const detail=cross?"Say the crossing runway, its side and the taxiway. Read back the rest of the route and where you’ll stop.":
     hold==="32L"?"Stop at Mike. You need a separate clearance to enter Runway 32L.":
     "For this exercise, read back each taxiway in order. At a runway, stop before the solid lines until you have clearance to cross.";

@@ -59,7 +59,13 @@ export class LiveChannel extends AirChannel{
       if(!line||q.station!==line.station||q.target!==line.target||q.who!==line.who)throw Error("Invalid radio substitution "+replacement);
       Object.assign(q,line,{instruction:line.alternateFor||line.key});
     }
-    if(q.tag!=="courtesy")return super.begin(q);
+    if(q.tag!=="courtesy"){
+      super.begin(q);
+      // A repeat may use a different recording as traffic changes.
+      // Link it to this order without replacing the order or its ID.
+      if(q.own&&q.repeat&&this.lastOwn?.station===q.station)q.repeatOf=this.lastOwn.serial;
+      return;
+    }
     // A radio check with someone else doesn't establish contact with
     // the controlling facility or authorize a shorter callsign there.
     q.time=this.w.now;
@@ -178,6 +184,7 @@ export class LiveChannel extends AirChannel{
   }
   log(q){
     const entry=super.log(q);
+    if(q.repeatOf!=null)entry.repeatOf=q.repeatOf;
     entry.visit=this.w.com?.visit||0;
     entry.frequency=this.w.freq;
     if(q.remote){entry.origin=q.origin;entry.remote=q.remote;}
@@ -191,8 +198,9 @@ export class LiveChannel extends AirChannel{
   }
   finish(id){
     const active=this.active;
-    if(active?.serial===id&&active.own&&(!active.offset||active.offset<.25)&&
-        (active.repeat||active===this.lastOwn))this.missed=null;
+    // A late retune cuts the start of the log even for a short offset.
+    if(active?.serial===id&&active.own&&!active.offset&&
+        (active===this.lastOwn||active.repeatOf!=null&&active.repeatOf===this.lastOwn?.serial))this.missed=null;
     const serial=this.serial;
     super.finish(id);
     if(active?.serial===id)endTurn(this,active,serial,draw);

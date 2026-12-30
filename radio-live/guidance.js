@@ -25,18 +25,24 @@ export function nextStep(flight){
   if(air.active)return ["Listen","Wait for a gap"];
   if(air.missed&&air.missed===air.lastOwn)return ["Your turn","Ask for the call again"];
   if(w.pending)return ["Listen","Wait for "+w.label];
-  if(w.gettingWeather)return ["Weather","Listen for the ATIS letter"];
-  if(need==="listen"&&!w.question){
-    if(flight.mission.around&&w.own.phase==="final"&&!flight.pilotFinalGo)return ["Your turn","Report the go-around"];
-    return ["Listen",field.tower?"Monitor "+w.label:"Monitor traffic"];
-  }
-  if(w.repair)return ["Try again","Review the last call"];
+  if(w.gettingWeather&&!w.observation.received)return ["Weather","Tune ATIS for the letter"];
+  // A CTAF final call or a late landing clearance can coincide with
+  // the requested go-around. Match the call currently shown in Help.
+  if(flight.goAroundDue)return ["Your turn","Report the go-around"];
+  if(need==="listen"&&!w.question)return ["Listen",field.tower?"Monitor "+w.label:"Monitor traffic"];
   let action=prompts[need];
   if(need==="taxiRead"){
     const r=w.surfaceRoute,item=r?.issued;
-    action=item?.wait||r?.holdDue===item?"Read back the hold":
-      item?.cross?"Read back the crossing":"Read back the route";
+    if(item&&(item.wait||r.holdDue===item))action="Read back the hold point";
+    else action=(item?.cross?"Read back the crossing":"Read back the route")+(item?.hold?" and hold point":"");
   }
+  if(["bayExit","taxiLimit","limit"].includes(need))action="Read back route and hold point";
+  if(need==="entryWeather")action="Confirm the ATIS letter";
+  if(need==="runupReady"&&!field.tower)action="Announce taxi from run-up";
+  if(need==="switch")action=w.squawkAssigned?"Read back code and frequency":"Read back Tower’s frequency";
+  if(need==="exit")action=w.exitTurn?"Read back exit and frequency":"Read back Ground’s frequency";
+  if(need==="exitOnly")action=w.own.phase==="clear"?"Report clear to Tower":"Read back the exit";
+  if(need==="takeoff"&&w.askDeparture)action="Read back and give direction";
   if(need==="ramp")action=field.tower?"Request taxi":"Announce your taxi";
   if(need==="clear")action=field.tower?"Call Ground for taxi":"Report clear of the runway";
   if(need==="inbound")action=field.tower?"Call Tower with your position":"Announce your arrival";
@@ -49,7 +55,7 @@ export function nextStep(flight){
     if(!h.example)return ["Listen",field.tower?"Monitor "+w.label:"Monitor traffic"];
     action=h.title;
   }
-  return ["Your turn",action];
+  return [w.repair?"Try again":"Your turn",action];
 }
 
 // A follow-up such as “Did you copy?” is not the clearance. Surface
@@ -60,8 +66,10 @@ export function lastInstruction(w){
   const current=w.air.lastOwn;
   if(current){
     if(w.air.missed===current)return;
-    const issued=w.air.received.findLast(q=>q.serial===current.serial&&relevant(q));
-    return issued||w.air.received.findLast(q=>q.key===current.key&&q.time>=current.time&&relevant(q));
+    // Prefer the latest complete repeat, including a changed traffic
+    // report or a newly shortened address. A reminder has no such link.
+    return w.air.received.findLast(q=>relevant(q)&&(q.serial===current.serial||
+      q.repeatOf===current.serial&&q.serial!==w.air.active?.serial));
   }
   return w.air.received.findLast(relevant);
 }
@@ -72,6 +80,7 @@ export function lastInstruction(w){
 export function recoveryCalls(w,h){
   if(!w.field.tower||!w.com.onChannel||w.receivingWeather||!w.air.lastOwn||
       w.pending||w.done||["listen","tune"].includes(w.need))return [];
+  if(w.air.missed===w.air.lastOwn)return [];
   const id=w.air.short?w.cs.abbrevSpoken:w.cs.fullSpoken;
   const choices=[];
   function suggest(title,words,act){
@@ -90,10 +99,20 @@ export function recoveryCalls(w,h){
 
 export function firstCallTip(w){
   if(w.calls||w.air.lastOwn||w.pending||w.receivingWeather||!w.com.onChannel)return "";
-  if(!w.field.tower)return w.need==="ramp"?"Start and end with the airport name. Give your callsign, where you are and the route you’ll taxi. Listen for other traffic.":"";
-  if(w.need==="ramp")return "Listen to ATIS first. “Information "+w.weather.atisWord+"” tells Ground which report you heard. Give your full callsign, location and request.";
-  if(w.need==="inbound")return "Start with Tower and your full callsign. Give your position, altitude and intentions.";
-  if(w.need==="clear")return "Tell Ground which runway you left, your exit taxiway and where you want to park.";
-  if(w.need==="departure")return "Give Tower your full callsign, runway and taxiway. Say you’re ready and give your departure plan.";
+  if(!w.field.tower)return "Give your callsign and say the airport name at the start and end.";
+  if(w.need==="ramp")return (w.observation.received?"":"Listen to ATIS first. ")+
+    "Give your full callsign. “Information "+w.weather.atisWord+"” tells Ground which report you heard.";
+  if(w.need==="clear")return "Start with Ground and your full callsign. Include the runway and exit taxiway.";
+  if(["departure","inbound","report"].includes(w.need))return "Start with Tower and your full callsign.";
   return "";
+}
+
+// Compare only the student's last transmission on this visit. An old
+// error must not follow a student through a handoff or a later clearance.
+export function previousAttempt(w){
+  if(!w.com.onChannel||w.done||w.receivingWeather)return;
+  const q=w.air.received.findLast(q=>q.key==="pilot");
+  if(!q?.hint||q.changed||q.visit!==w.com.visit||q.station!==w.tuned)return;
+  const last=w.air.lastOwn;
+  if(w.repair===q.hint||last?.key==="tower.correctShort"&&q.serial<last.serial&&w.need==="hold")return q;
 }

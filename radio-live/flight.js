@@ -317,6 +317,9 @@ export class Flight {
     else if(w.outbound)legs.push("Departed "+directionName(w.depart));
     return legs.join(" · ")||w.done?.title||"In progress";
   }
+  get goAroundDue(){
+    return this.mission.around&&!this.pilotFinalGo&&this.world.own.phase==="final"&&this.world.need!=="go";
+  }
   // Contextual examples are only for the Help sheet. The receiver and
   // recognizer don't see this text, even if the brief has changed.
   help(){
@@ -326,13 +329,25 @@ export class Flight {
     if(!this.com.onChannel)return {title:"Check your frequency",detail:"COM 1 is on "+this.com.active.label+". Tune "+target.label+" "+mhz(target.kHz)+" for your flight. You can tap the active frequency or swap with standby."};
     if(w.air.missed&&w.air.missed===w.air.lastOwn&&n!=="tune")return {title:"You missed part of a call",detail:"Ask for the instruction again before acting on it.",example:`${target.label}, ${w.cs.fullSpoken}, say again.`};
     if(n==="direct")return w.directCue();
+    const rw=localRunway(f);
+    if(this.goAroundDue&&!w.pending)return {title:"Go around on final",
+      detail:"Fly the airplane first. Let "+(f.tower?"Tower":"traffic")+" know you’re going around.",
+      example:f.tower?(w.air.short?w.cs.abbrevSpoken:w.cs.fullSpoken)+", going around.":
+        f.short+" traffic, "+w.cs.fullSpoken+", going around "+rw+", staying in the pattern, "+f.short+"."};
+    // "Lost sight" on downwind lets Tower extend that leg. Once the
+    // airplane has turned base, that instruction no longer applies.
+    if(n==="listen"&&!w.pending&&w.following&&["base","final"].includes(w.own.phase))
+      return {title:"Listen for landing clearance",detail:"Watch the traffic ahead. If you can’t maintain safe spacing, go around."};
     const extra=metroHelp(w)||liveCue(this);
     if(extra)return extra;
     const h={...objective(w)};
-    if(w.gettingWeather&&this.weatherAvailable)
-      h.detail="Select ATIS on the airport panel, listen for the information letter, then return to "+w.label+" and check in.";
+    if(w.gettingWeather&&this.weatherAvailable&&!w.pending){
+      if(w.observation.received){
+        h.title="Confirm the ATIS letter";
+        h.detail="Tell "+w.label+" you have information "+w.weather.atisWord+".";
+      }else return {title:"Check the ATIS",detail:"Select ATIS on the airport panel, listen for the information letter, then return to "+w.label+" and check in."};
+    }
     const swap=()=>{[h.example,h.alternative]=[h.alternative,h.example];};
-    const rw=localRunway(f);
     if(n==="inbound"&&f.tower&&w.free)h.detail+=" For a through flight, request a transition and give your direction instead.";
     if(n==="clear"){
       h.alternative=f.tower?`${f.short} Ground, ${w.cs.fullSpoken}, clear of ${rw} at Foxtrot, request taxi back for departure.`:
@@ -367,13 +382,6 @@ export class Flight {
       const full=h.example.replace(/touch and go|stop and go|the option|low approach/,"full stop");
       h.example=full.replace("full stop",intention(intended));
       h.alternative=full;
-    }
-    if(m.around&&w.own.phase==="final"&&!this.pilotFinalGo&&n!=="go"){
-      h.title="Go around on final";
-      h.detail="Fly the airplane first. Let "+(f.tower?"Tower":"traffic")+" know you’re going around.";
-      h.example=f.tower?(w.air.short?w.cs.abbrevSpoken:w.cs.fullSpoken)+", going around.":
-        f.short+" traffic, "+w.cs.fullSpoken+", going around "+rw+", staying in the pattern, "+f.short+".";
-      h.alternative=null;
     }
     return h;
   }

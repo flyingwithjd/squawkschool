@@ -45,14 +45,18 @@ function readLimit(phrase,order){
   // "Hold short of 5L at Delta" may repeat the last taxiway.
   const suffix=rest.trim().replace(/^(?:at|on) (?:taxiway )?(\w+)\b/, (s,word)=>
     letter(word)===(order.route.at(-1)||order.via)?"":s);
-  return routeOf(suffix)===""&&!/\b(?:turn|left|right|taxi|via|runway|runup)\b/.test(suffix);
+  // A corrected hold cannot include another movement after the limit.
+  return /^(?:(?:and )?wait ?)?(?:(?:roger|wilco|thanks|thank you(?: very much)?|good day|summit|ground|over) ?)*$/.test(suffix.trim());
 }
-export function checkTaxiReadback(order,c){
+export function checkTaxiReadback(order,c,allowHoldOnly=false){
   const {words,deny}=c;
   // “For departing traffic” explains the hold, not an intention to
   // depart. Accept it only as a complete trailing reason. A stand-alone
   // “departing” and any extra movement are still rejected.
-  let body=normalize(words);
+  let body=normalize(words)
+    .replace(/\b(?:we (?:ll|will)|i (?:ll|will)) go (?=hold short\b)/g,"")
+    .replace(/\bgoing to hold short\b/g,"hold short")
+    .replace(/\b(?:we (?:ll|will|re|are)|i (?:ll|will|m|am)) (?=hold(?:ing)? short\b)/g,"");
   if(order.hold)body=body.replace(/ for (?:the )?(?:(?:departing|landing|crossing|arriving) )?traffic$/,"");
   // Pilots sometimes put the departure assignment at the end:
   // “...hold short five left for three two left”. Preserve both roles.
@@ -66,10 +70,13 @@ export function checkTaxiReadback(order,c){
     return deny(order.hold?"Read back “hold short” with the exact "+(taxiName[order.hold]?"taxiway":"runway number and side")+" where you’ll stop.":"Your clearance ends in the run-up area. Check the route again.");
   }
   let via=lead.trim();
-  if(order.wait){
-    if(!/^(?:(?:summit|metro|ground|roger|wilco|will) ?)*$/.test(via))return deny("You’re still holding short. Ground has not issued a crossing clearance.");
+  // Once Ground has the entire route, accept the remaining hold with
+  // the same phrasing as an ordinary hold. Validate the limit above,
+  // and send any additional route back through all the checks below.
+  const holdOnly=/^(?:(?:summit|metro|ground|roger|wilco|will) ?)*$/.test(via);
+  if(order.wait&&!holdOnly)return deny("You’re still holding short. Ground has not issued a crossing clearance.");
+  if(order.wait||allowHoldOnly&&order.hold&&!missing&&holdOnly)
     return {act:"taxiCopy",key:order.key};
-  }
   if(order.cross){
     const crossing=via.match(/^(?:(?:summit |metro |ground |roger |wilco )*)cross(?:ing)? (?:the )?(?:runway )?(5[lr]|32[lr]) (?:(?:at|on|via) )?(?:taxiway )?(\w+)\b(.*)$/);
     if(!crossing||crossing[1].toUpperCase()!==order.cross||letter(crossing[2])!==order.via)
@@ -165,9 +172,7 @@ export function readMetro(w,c){
   }
   if(need==="taxiRead"&&taxi.issued){
     const order=taxi.issued;
-    if(taxi.holdDue===order&&/^(?:(?:summit |metro |ground |roger |wilco |will )*)hold(?:ing)? short\b/.test(words))
-      return checkTaxiReadback({key:order.key,wait:true,hold:order.hold,via:order.route.at(-1),route:""},c);
-    return checkTaxiReadback(order,c);
+    return checkTaxiReadback(order,c,taxi.holdDue===order);
   }
   if(taxi.moving||taxi.waiting)return deny(taxi.waiting?
     "Keep holding short of "+limitName(taxi.waiting)+". Ground will call when the taxiway is available.":
