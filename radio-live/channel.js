@@ -1,3 +1,4 @@
+import {endTurn,mayStart} from "./cadence.js";
 import {resolveCall} from "./transmission.js?v=bd57d5d5b4";
 import {AirChannel} from "../radio/js/frequency-channel.js?v=bd57d5d5b4";
 import {frequencyTakes} from "../radio/data/frequency-audio.js?v=bd57d5d5b4";
@@ -46,6 +47,11 @@ export class LiveChannel extends AirChannel{
     }
   }
   get tuned(){return this.offline?null:this.w.tuned;}
+  canStart(q){return super.canStart(q)&&mayStart(this,q);}
+  transmit(text){
+    if(this.reply?.station===this.tuned)this.reply=null;
+    return super.transmit(text);
+  }
   begin(q){
     const replacement=resolveCall(this.w,q);
     if(replacement&&replacement!==q.key){
@@ -187,7 +193,9 @@ export class LiveChannel extends AirChannel{
     const active=this.active;
     if(active?.serial===id&&active.own&&(!active.offset||active.offset<.25)&&
         (active.repeat||active===this.lastOwn))this.missed=null;
+    const serial=this.serial;
     super.finish(id);
+    if(active?.serial===id)endTurn(this,active,serial,draw);
     // The old frequency needs the same release gap if the student
     // switches COM immediately. A queued pilot must get to read back
     // the clearance before an unrelated caller starts on that channel.

@@ -48,6 +48,7 @@ export class AirChannel{
   reserve(seconds){this.window=Math.max(this.window,this.w.now+seconds);}
   get busy(){return !!this.active || this.keyed;}
   get tuned(){return this.w.station;}
+  canStart(q){return q.priority>=5||this.w.now>=this.window;}
   get due(){
     const w=this.w;
     // A routine release shouldn't start a whole exchange in the half
@@ -55,7 +56,7 @@ export class AirChannel{
     // readbacks and urgent safety calls ahead of the landing clearance.
     const answering=w.own.phase==="final"&&w.pending?.station===this.tuned&&
       w.pending.priority>=8&&w.pending.at-w.now<=.85;
-    return this.queue.filter(q=>q.station===this.tuned && q.at<=w.now && (answering?q.priority>=8:q.priority>=5||w.now>=this.window))
+    return this.queue.filter(q=>q.station===this.tuned && q.at<=w.now && (!answering||q.priority>=8)&&this.canStart(q))
       .sort((a,b)=>b.priority-a.priority || a.at-b.at || a.serial-b.serial)[0];
   }
   sweep(){

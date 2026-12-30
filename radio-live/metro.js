@@ -1,3 +1,4 @@
+import {timeForCheck} from "./cadence.js";
 // Maneuvers on Summit's north apron share traffic and a running radio
 // clock with the primary runway. Each clearance ends at a physical stop.
 import {curve} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
@@ -59,13 +60,12 @@ export function monitorTaxi(w){
   const r=w.surfaceRoute,item=r?.issued;
   if(!w.northRamp||!item||w.need!=="taxiRead"||r.moving||r.holdDue===item||
       r.prompted===item||!w.com.onChannel||w.air.busy)return;
-  const delay=r.copying===item?32:14;
-  if(w.replyTime<delay)return;
-  r.prompted=item;
+  const due=()=>w.com.onChannel&&w.need==="taxiRead"&&w.surfaceRoute===r&&
+    r.issued===item&&r.holdDue!==item&&!r.moving&&timeForCheck(w.air,item,r.copying===item);
+  if(!due()||w.air.queue.some(q=>q.tag==="correction"))return;
   const key=item.wait?"repeatHold":item.cross?"copyCross":"copyRoute";
-  w.air.put("ground."+key,{priority:6,tag:"correction",life:15,
-    valid:()=>w.com.onChannel&&w.need==="taxiRead"&&r.issued===item&&w.replyTime>=delay,
-    begin:()=>{r.queried=item;}
+  w.air.put("ground."+key,{priority:8,delay:.15,tag:"correction",life:Infinity,
+    valid:due,begin:()=>{r.prompted=r.queried=item;}
   });
 }
 

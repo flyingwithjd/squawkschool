@@ -148,7 +148,7 @@ export class Receiver {
     // There must actually be a second pilot trying to get on this
     // channel. Calling late or asking a question is never itself an error.
     const source=w.com.source;
-    const rival=source.air.queue.find(q=>q.station===source.tuned&&q.who&&!q.own&&q.at<=source.now+.87&&q.expires>source.now&&(!q.valid||q.valid()));
+    const rival=source.air.queue.find(q=>q.station===source.tuned&&q.who&&!q.own&&source.air.canStart(q)&&q.at<=source.now+.87&&q.expires>source.now&&(!q.valid||q.valid()));
     if(!this.muted&&rival&&this.gate(this.prefs.overlap,rival.serial,w.calls)){
       const playback=this.audio.playOverlap(this.prefs.volume*.74);
       if(playback){

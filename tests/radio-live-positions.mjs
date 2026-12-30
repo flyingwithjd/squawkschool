@@ -253,7 +253,7 @@ for(const [seed,leg,remaining,reply] of [[0,"base",18,"fullOnBase"],[1,"base",18
 {
   const s=pilot({field:"KSQM",mission:"around",seed:32,direction:"east"});
   const {w,air}=s,begin=air.begin.bind(air),tower=[];
-  air.duration=q=>recordedSeconds(w,q,.8);
+  air.duration=q=>recordedSeconds(w,q,.9);
   air.begin=q=>{
     begin(q);
     if(q.station==="tower")tower.push([q.instruction,w.station]);
@@ -453,8 +453,8 @@ for(const defer of [false,true]){
 // Use the actual speech lengths. A readback that started on one leg
 // may still be on the air when the plane turns to the next leg.
 for(const [mission,seed,start,end,bad] of [
-  ["touch",9,"downwind","base",false],["stop",1,"base","final",false],
-  ["touch",9,"downwind","base",true],["stop",1,"base","final",true]
+  ["touch",9,"downwind","base",false],["stop",13,"base","final",false],
+  ["touch",9,"downwind","base",true],["stop",13,"base","final",true]
 ]){
   const s=pilot({field:"KSQM",mission,seed,direction:"north"});
   const {w,air,flight}=s;
