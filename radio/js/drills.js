@@ -1,9 +1,9 @@
-import {towerStations} from "./controller-voices.js?v=dacae2cad9";
-import {buildCallsign, spellString, VALID_LETTERS} from "./callsign.js?v=dacae2cad9";
-import {trafficPilot} from "./traffic-voices.js?v=dacae2cad9";
-import { lessons } from "../data/decisions.js?v=dacae2cad9";
-import {termify} from "./terms.js?v=dacae2cad9";
-import { esc } from "../../js/core/util.js?v=dacae2cad9";
+import {towerStations} from "./controller-voices.js?v=352907c997";
+import {buildCallsign, spellString, VALID_LETTERS} from "./callsign.js?v=352907c997";
+import {trafficPilot} from "./traffic-voices.js?v=352907c997";
+import { lessons } from "../data/decisions.js?v=352907c997";
+import {termify} from "./terms.js?v=352907c997";
+import { esc } from "../../js/core/util.js?v=352907c997";
 
 // Use the station voices for actual Tower calls within the listening
 // drills. General narration, traffic and other frequencies stay separate.
@@ -109,8 +109,8 @@ export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound
       transcript.textContent=show?"Hide transcript":"Show transcript";
     }
     reveal(!volume || !audio.speechSupported() || audio.isMuted() || store.mode==="learn");
-    const play=()=>audio.speak({text:q.text,controllerVoice:towerStations[q.towerId]?.name,transmitter:model?{model,call:model}:null,role,
-      realism:store.realism,clean:store.clean,speed:store.rate,volume,onNoVoice:()=>reveal(true)});
+    const play=()=>audio.speak({text:q.spoken||q.text,breakup:q.breakup,controllerVoice:q.controllerVoice||towerStations[q.towerId]?.name,transmitter:model?{model,call:model}:null,role,
+      realism:store.realism,clean:store.clean&&!q.breakup,speed:(store.rate||1)*(q.pace||1),volume,onNoVoice:()=>reveal(true)});
     el("listen").onclick=()=>{audio.unlock();play()};
     transcript.onclick=()=>reveal(block.hidden);
     const answers=main.querySelectorAll("[data-choice]");
@@ -132,6 +132,13 @@ export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound
       const last=index+1===queue.length;
       el("coach").innerHTML=`<p><b>${good?"Correct.":"Review this one."}</b> ${termify(q.why)}
           <a href="${url}" target="_blank" rel="noopener">${book==="aim"?"AIM":"FAA ATC"} ${chapter}–${section} ↗</a></p>
+        ${q.reply?`<section class="rd-reply" aria-label="Example reply">
+          <div><strong>What you could say</strong>
+          <button class="btn ghost" type="button" id="hear-reply">Hear pilot</button></div>
+          <p>${esc(q.reply.text)}</p>
+          <a target="_blank" rel="noopener" href="${esc(q.reply.href)}" id="study-reply">See the diagram ↗</a>
+          <span id="reply-status" role="status"></span>
+        </section>`:""}
         ${last?`<h2>${queue.length-errors.length} of ${queue.length} correct</h2>`:""}
         <div class="btns">
           ${last && errors.length?`<button class="btn pri" id="again">Practice ${errors.length} missed</button>`:""}
@@ -141,6 +148,17 @@ export function startDrill({queue,main,store,save,audio,home,nextLabel,nextRound
           ${errors.map(e=>`<article class="rd-card"><h3>${esc(e.prompt)}</h3><p>${esc(e.text)}</p>
             <b>${esc(e.answer)}</b><p class="dim">${esc(e.why)}</p></article>`).join("")}
         </details>`:""}`;
+      if(q.reply){
+        const status=el("reply-status");
+        el("hear-reply").onclick=()=>{
+          audio.unlock();
+          status.textContent="";
+          audio.speak({text:q.reply.spoken,role:"pilot",pilotVoice:store.pilotVoice,
+            clean:true,speed:store.rate,volume:store.radioVolume,
+            onNoVoice:()=>{status.textContent="Pilot audio unavailable."}});
+        };
+        el("study-reply").onclick=()=>audio.stop();
+      }
       const next=el("next"),again=el("again");
       next.onclick=last?nextRound:()=>{index++;render()};
       if(again)again.onclick=()=>startDrill({queue:errors,main,store,save,audio,home,nextLabel,nextRound,trafficSeed});

@@ -11,7 +11,7 @@ import {existsSync,statSync} from "node:fs";
 import {weatherVoice} from "../radio/data/weather-voice.js";
 
 // Verify both spoken inputs and the actual recording inventory, including
-// pressure rollovers, single runways, parallel designators and both CTAFs.
+// pressure rollovers, single runways, parallel designators and tower closures.
 const canonical=s=>s.toLowerCase().replace(/[,.!?:]/g," ").replace(/\s+/g," ").trim();
 const wordsByFile=new Map();
 for(const bank of Object.values(weatherVoice)){
@@ -34,13 +34,16 @@ const active={
 const hotelAtis="Landing runway 13 Left, departing runway 13 Right.";
 const centerAtis="Landing runway 22 Right, departing runway 22 Center.";
 const lahsoAtis="Landing runway 13 Left, departing runway 22 Center. LAHSO in effect.";
-for(const [id,station,crosswindBank=false,overrides={},operations=active[id]] of [
+for(const [id,station,crosswindBank=false,overrides={},operations=active[id],config={crosswindBank}] of [
   ...Object.entries(expected),
+  ["KSQR",expected.KSQR,false,{},"Landing and departing runways 10 Right and 10 Left.",{tower:10}],
+  ["KSQM",expected.KSQM,false,{},"Landing and departing runway 21.",{tower:21,intersection:"B16"}],
+  ["KSQM",expected.KSQM,false,{},null,{towerClosed:true}],
   ["KSQI",expected.KSQI,true,{},hotelAtis],
   ["KSQI",expected.KSQI,false,{departureRunway:"22C"},centerAtis],
   ["KSQI",expected.KSQI,true,{departureRunway:"22C",lahso:true},lahsoAtis]
 ]){
-  const ap=createAirport(id,{crosswindBank}),plan=runwayPlan(id,{crosswindBank});
+  const ap=createAirport(id,config),plan=runwayPlan(id,config);
   assert.equal(ap.name,station);
   if(crosswindBank)assert.equal(ap.defaultWind.dir,130);
   for(let i=0;i<120;i++){
@@ -87,7 +90,7 @@ for(let n=1;n<=36;n++){
   assert.equal(voiceParts(msg.tts,msg.role).map(key=>wordsByFile.get(key)).join(" "),canonical(msg.tts));
 }
 const {chromium,webkit,devices}=createRequire(import.meta.url)("playwright-core");
-const base=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
+const base=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/classic.html";
 const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]

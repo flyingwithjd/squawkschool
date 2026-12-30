@@ -1,11 +1,11 @@
 // One night training flight in a single-engine airplane. The two checks use
 // the whole trip and the original departure, respectively. 14 CFR 61.109(a)(2)
 // and §61.1(b), Cross-country time (ii). All stops are landings.
-import {frame, chips, row} from "./base.js?v=4b124b0b31";
-import {s} from "../core/util.js?v=4b124b0b31";
-import {box, dot, group, label, line, path, ink, blue, dim, gold} from "./plot.js?v=4b124b0b31";
-import {shadow, edge, bracket} from "./drafting.js?v=4b124b0b31";
-import {hills, river, road, lake, town, runwayIcon, compassNorth} from "./map-ink.js?v=4b124b0b31";
+import {frame, chips, row} from "./base.js?v=352907c997";
+import {s} from "../core/util.js?v=352907c997";
+import {box, dot, group, label, line, path, ink, blue, dim, gold} from "./plot.js?v=352907c997";
+import {shadow, edge, bracket} from "./drafting.js?v=352907c997";
+import {hills, river, road, lake, town, runwayIcon, compassNorth} from "./map-ink.js?v=352907c997";
 
 // Use the exact distances given in the exercise. Display rounding must
 // never turn an airport on the ring into a landing beyond it.

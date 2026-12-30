@@ -5,7 +5,7 @@ import {diagramTest, navigateSchool} from "./viz-driver.mjs";
 const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 await diagramTest(async ({p, press}) => {
   // A stalled menu must not hold the HTML parser above <main>.
-  for (const [path,selector] of [["/", "#begin"], ["/radio/", "#rd-aircraft"], ["/landing/", ".course-card"]]) {
+  for (const [path,selector] of [["/", "#begin"], ["/radio/classic.html", "#audio-open"], ["/landing/", ".course-card"]]) {
     const ready = p.locator(selector).first();
     await p.route("**/js/activities.js*", async r => {
       try { await ready.waitFor(); }

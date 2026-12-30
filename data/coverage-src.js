@@ -1,7 +1,7 @@
 // Build-time source. Stable unit/section keys survive changes to page order and wording.
-import { LESSONS, ORDER, QUESTIONS, secKey } from "./index.js?v=4b124b0b31";
-import { PAGE_ORDER } from "./order.js?v=4b124b0b31";
-import { mergeSections } from "../js/views/merge-sections.js?v=4b124b0b31";
+import { LESSONS, ORDER, QUESTIONS, secKey } from "./index.js?v=352907c997";
+import { PAGE_ORDER } from "./order.js?v=352907c997";
+import { mergeSections } from "../js/views/merge-sections.js?v=352907c997";
 const clean = s => s.replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, "$1").replace(/<[^>]*>/g, "").trim();
 
 export async function buildCoverage() {

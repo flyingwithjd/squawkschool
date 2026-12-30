@@ -1,6 +1,6 @@
-import {speakRunway,speakFreq,spellString} from "./callsign.js?v=dacae2cad9";
+import {speakRunway,speakFreq,spellString} from "./callsign.js?v=352907c997";
 
-import {altitudeWords} from "./altitude-coach.js?v=dacae2cad9";
+import {altitudeWords} from "./altitude-coach.js?v=352907c997";
 export {altitudeWords};
 
 // A review should demonstrate the choice the pilot actually made. Some
@@ -8,6 +8,7 @@ export {altitudeWords};
 export function reviewExample(step,result,cs) {
   const {hint,evalSpec}=step;
   const address=evalSpec.allowAbbrev ? cs.abbrevSpoken : cs.fullSpoken;
+  if(result.progressive && step.progressiveExample)return step.progressiveExample;
   if(result.declined && evalSpec.runwayChange)return step.also;
   if(result.declined)return `Unable short approach, request normal pattern, ${address}.`;
   if(result.contact==="sighted" && step.sightedReadback)return `${step.sightedReadback}, ${address}.`;

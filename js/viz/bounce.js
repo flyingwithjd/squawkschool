@@ -1,9 +1,9 @@
 // Side elevation for AFH 9, figs. 9-35 and 9-36. The drawings compare the
 // order of events. No height, time or pitch is a procedural threshold.
-import {frame,loop,chips,svg} from "./base.js?v=4b124b0b31";
-import {h,s} from "../core/util.js?v=4b124b0b31";
-import {group,box,label,dot,line,path,poly,many,rad,ink,blue,dim,gold,red,arrow} from "./plot.js?v=4b124b0b31";
-import {pine,hangar,controlTower,ridges,edge,steel,metal,shadow} from "./drafting.js?v=4b124b0b31";
+import {frame,loop,chips,svg} from "./base.js?v=352907c997";
+import {h,s} from "../core/util.js?v=352907c997";
+import {group,box,label,dot,line,path,poly,many,rad,ink,blue,dim,gold,red,arrow} from "./plot.js?v=352907c997";
+import {pine,hangar,controlTower,ridges,edge,steel,metal,shadow} from "./drafting.js?v=352907c997";
 
 const floor=169, pivot=218, base=48, mainR=6.55, noseR=5.45;
 const clamp=x=>Math.max(0,Math.min(1,x));

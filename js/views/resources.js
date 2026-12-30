@@ -1,11 +1,11 @@
-import { regulationUrl, studyManuals } from "../../data/source-links.js?v=4b124b0b31";
-import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=4b124b0b31";
-import { drawing } from "./illustrations.js?v=4b124b0b31";
-import { h, toast, download } from "../core/util.js?v=4b124b0b31";
-import { navigate } from "../core/route.js?v=4b124b0b31";
-import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=4b124b0b31";
-import { ktHistory, ktDay } from "../core/kthist.js?v=4b124b0b31";
-import { page, foot } from "./layout.js?v=4b124b0b31";
+import { regulationUrl, studyManuals } from "../../data/source-links.js?v=352907c997";
+import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=352907c997";
+import { drawing } from "./illustrations.js?v=352907c997";
+import { h, toast, download } from "../core/util.js?v=352907c997";
+import { navigate } from "../core/route.js?v=352907c997";
+import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=352907c997";
+import { ktHistory, ktDay } from "../core/kthist.js?v=352907c997";
+import { page, foot } from "./layout.js?v=352907c997";
 
 export function tools(host) {
   const p = page(host); const sims = (S().sims || []).filter(s => /^s[1-4]$/.test(s.stage)); const kt = ktHistory(), last = kt[kt.length - 1];
@@ -28,7 +28,7 @@ export function tools(host) {
   </div>
   <div class="tools-group" id="tools-radio">
     <span class="label tools-head">Radio</span>
-    <a class="tool-feat" id="radio-tile" href="/radio/">${drawing("tower")}<span class="label">3D Radio Trainer</span><h2>Radio practice</h2><p>Practice one call, try a listening drill or fly from a non-towered field into Class C.</p><span class="go btn pri arrow">Open Radio</span></a>
+    <a class="tool-feat" id="radio-tile" href="/radio/">${drawing("tower")}<span class="label">Radio Trainer</span><h2>Radio practice</h2><p>Listen to traffic or fly a route at a towered or non-towered airport.</p><span class="go btn pri arrow">Open Radio</span></a>
   </div>
   <div class="tools-group" id="tools-proc">
     <span class="label tools-head">Procedures</span>

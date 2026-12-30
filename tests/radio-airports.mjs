@@ -1,7 +1,7 @@
+import {arrivals} from "../radio/data/cross-country.js";
 // Exercise the same airport adaptation as a fresh launch in Radio Practice.
 import assert from "node:assert/strict";
 import {course,practiceCases,randomPractice,stages,nextFlight,flightLink} from "../radio/data/school.js";
-import {secondLeg} from "../radio/data/missions.js";
 import {AIRPORTS,randomWeather,createAirport} from "../radio/data/airports.js";
 import {runwayPlan} from "../radio/data/runways.js";
 import {buildCallsign,validTail,randomTail} from "../radio/js/callsign.js";
@@ -36,8 +36,11 @@ for(const [id,active,strips,holds] of [
 const callsign=buildCallsign("N172SP");
 let flights=0,hints=0;
 function check(mission,mode){
-  const airport=mission.crosswindBank?createAirport(mission.airportId,{crosswindBank:true}):AIRPORTS[mission.airportId],weather=randomWeather(airport.id,airport);
-  const run=runwayPlan(airport.id).scenario(mission.build(callsign,weather,mode,{}));
+  const selection=mission.runways || {crosswindBank:mission.crosswindBank};
+  const airport=createAirport(mission.airportId,selection),weather=randomWeather(airport.id,airport);
+  const run=runwayPlan(airport.id,selection).scenario(mission.build(callsign,weather,mode,{}));
+  if(mission.id==="radio-direct-midfield")assert.equal(airport.activeRunway,"12");
+  if(mission.id==="radio-yankee-tango")assert.equal(airport.activeRunway,"13L");
   const label=[mode,airport.id,mission.id].join(" ");
   const node=id=>assert.ok(airport.nodes[id],label+" missing node "+id);
   node(run.startNode);
@@ -74,14 +77,15 @@ let seed=0x575851;
 try {
   Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   for(const mode of ["guided","real"]){
-    for(const m of [...course,secondLeg,...practiceCases])check(m,mode);
+    for(const m of [...course,...arrivals,...practiceCases])check(m,mode);
     for(const level of ["easy","medium","hard"]){
       for(const scope of ["nontowered","towered","any"]){
         const store={level};
         for(let i=0;i<24;i++){
           const m=randomPractice(store,scope);
-          if(scope!=="any")assert.equal(AIRPORTS[m.airportId].type,scope,m.id);
-          assert.equal(m.runway,runwayPlan(m.airportId).number,m.id);
+          // Check how the field is operating in this flight, including part-time towers.
+          if(scope!=="any")assert.equal(createAirport(m.airportId,m.runways).type,scope,m.id);
+          assert.equal(m.runway,runwayPlan(m.airportId,m.runways).number,m.id);
           check(m,mode);
         }
       }

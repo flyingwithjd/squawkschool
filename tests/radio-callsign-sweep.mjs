@@ -22,10 +22,10 @@ try {
   for(const tail of tails){
     const callsign=buildCallsign(tail);
     for(const m of list){
-      const airport=createAirport(m.airportId);
+      const airport=createAirport(m.airportId,m.runways);
       if(airport.type!=="towered")continue;
       const weather=randomWeather(m.airportId,airport);
-      const run=runwayPlan(m.airportId).scenario(m.build(callsign,weather,"real",{intents:["full"]}));
+      const run=runwayPlan(m.airportId,m.runways).scenario(m.build(callsign,weather,"real",{intents:["full"]}));
       for(const [i,s] of run.steps.entries()){
         if(!s.evalSpec)continue;
         const {abbrevAllowed}=beforeCall(run,i);

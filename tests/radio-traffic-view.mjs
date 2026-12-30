@@ -18,7 +18,7 @@ try {
     localStorage.setItem("sqs.access","1");
     localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N923EH",resume,mode:"practice"}));
   });
-  await page.goto(process.env.RADIO_URL || "http://127.0.0.1:8765/radio/");
+  await page.goto(process.env.RADIO_URL || "http://127.0.0.1:8765/radio/classic.html");
   await page.click("#launch");
   await page.waitForSelector("#fs-canvas canvas");
   await page.evaluate(()=>window.__rd.scene.setTraffic([

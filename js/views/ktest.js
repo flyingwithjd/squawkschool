@@ -1,19 +1,19 @@
 // Optional practice test. The mix and question wording are Squawk School’s.
 // Format reference: FAA Airman Knowledge Testing Matrix, PAR.
-import { SKILLS } from "../../data/skills.js?v=4b124b0b31";
-import { h, esc, shuffle } from "../core/util.js?v=4b124b0b31";
-import { navigate } from "../core/route.js?v=4b124b0b31";
-import { canAsk } from "../core/srs.js?v=4b124b0b31";
-import { QUESTIONS, secKey } from "../../data/catalog.js?v=4b124b0b31";
-import { duplicates, exclude, figures } from "../../data/test-index.js?v=4b124b0b31";
-import { ACS_AREAS } from "../../data/acs.js?v=4b124b0b31";
-import { TP } from "../../data/acspages.js?v=4b124b0b31";
-import { reachedSet, isReached } from "../core/progress.js?v=4b124b0b31";
-import { withExam } from "./practice.js?v=4b124b0b31";
-import { studyRecs, recsHtml } from "./test-results.js?v=4b124b0b31";
+import { SKILLS } from "../../data/skills.js?v=352907c997";
+import { h, esc, shuffle } from "../core/util.js?v=352907c997";
+import { navigate } from "../core/route.js?v=352907c997";
+import { canAsk } from "../core/srs.js?v=352907c997";
+import { QUESTIONS, secKey } from "../../data/catalog.js?v=352907c997";
+import { duplicates, exclude, figures } from "../../data/test-index.js?v=352907c997";
+import { ACS_AREAS } from "../../data/acs.js?v=352907c997";
+import { TP } from "../../data/acspages.js?v=352907c997";
+import { reachedSet, isReached } from "../core/progress.js?v=352907c997";
+import { withExam } from "./practice.js?v=352907c997";
+import { studyRecs, recsHtml } from "./test-results.js?v=352907c997";
 export { studyRecs, recsHtml };
-import { ktHistory, recordAttempt, ktDay, PAR_TITLE } from "../core/kthist.js?v=4b124b0b31";
-import { autoTerms } from "../core/rich.js?v=4b124b0b31";
+import { ktHistory, recordAttempt, ktDay, PAR_TITLE } from "../core/kthist.js?v=352907c997";
+import { autoTerms } from "../core/rich.js?v=352907c997";
 export const KT = { n: 60, minutes: 120, pass: 0.7, title: PAR_TITLE };
 // Our target number per area for a complete 60-question session.
 const W = { I: 27, II: 4, III: 4, IV: 3, V: 1, VI: 8, VII: 3, VIII: 3, IX: 4, XI: 2, XII: 1 };

@@ -1,4 +1,4 @@
-import {centers} from "../viz/airframe-centers.js?v=4b124b0b31";
+import {centers} from "../viz/airframe-centers.js?v=352907c997";
 // C172S round and G1000 panels. A stationary training rig, not a flight or engine
 // dynamics model. All units on this boundary are the ones printed on the panel.
 // Source for the panel, run-up and markings: 172S POH §§2, 4 and 7, Fig 7-2.

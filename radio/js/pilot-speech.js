@@ -122,7 +122,7 @@ export function pilotSpeech() {
     progress=0;
     update(cachedOnly?"restoring":"loading");
     try {
-      const instance=new Worker(new URL("worker.mjs?setup=13",dir),{type:"module"});
+      const instance=new Worker(new URL("worker.mjs?setup=14",dir),{type:"module"});
       worker=instance;
       // Fetch the vocabulary in parallel with the voice model, only on
       // devices that actually use local speech recognition.
@@ -132,7 +132,7 @@ export function pilotSpeech() {
         clearTimeout(loading);
         update("ready");
       };
-      import("./radio-lexicon.js?v=dacae2cad9").then(vocabulary=>{
+      import("./radio-lexicon.js?v=352907c997").then(vocabulary=>{
         repairPilotSpeech=vocabulary.repairPilotSpeech;
         ready();
       },()=>{if(worker===instance)broken()});

@@ -1,9 +1,9 @@
 // Short, airport-specific radio exchanges use the same flight, COM, traffic,
 // replay and grading engine as the course. Text is authored in the common
 // runway frame and rotated once by runwayPlan, just like the full flights.
-import {AIRPORTS} from "./airports.js?v=dacae2cad9";
-import {controllerCalls} from "./controller-calls.js?v=dacae2cad9";
-import {pickTraffic,trafficAt} from "./traffic.js?v=dacae2cad9";
+import {AIRPORTS} from "./airports.js?v=352907c997";
+import {controllerCalls} from "./controller-calls.js?v=352907c997";
+import {pickTraffic,trafficAt} from "./traffic.js?v=352907c997";
 
 export const item=(label,words,hint)=>({label,any:words.split("|"),critical:true,hint});
 export const runway={runway:"28R",runwayCritical:true};
@@ -13,21 +13,29 @@ export const position=(miles,direction)=>item("Position",miles+" miles "+directi
 export const hold=item("Hold position","hold position|holding position|holding here|stopping here","Confirm you’re stopping where you are.");
 export const moving=(id,path,durationMs=4800)=>({id,path,durationMs});
 
-export function practice({id,title,airportId,start,station="ctaf",topic,find,why,ref,levels=[],established=false},script){
-  const field=station==="ctaf";
-  const frequency=AIRPORTS[airportId].freqs[station];
+export function practice({id,title,airportId,start,station="ctaf",topic,find,why,ref,levels=[],established=false,runways,lahso,departureRunway},script){
+  const localService=runways?.advisories;
+  const closed=airportId==="KSQM" && runways?.towerClosed;
+  const fieldName=closed?"Liberty":"Squawk Field";
+  const frequency=closed?{...AIRPORTS[airportId].freqs.tower,short:"CTAF"}:
+    AIRPORTS[airportId].freqs[station] || (localService&&AIRPORTS.KSQR.freqs[station]);
   return {
-    id:"radio-"+id,title,airportId,topic,find,levels,local:true,situation:true,badge:frequency.short,
+    id:"radio-"+id,title,airportId,topic,find,levels,runways,local:true,situation:true,badge:frequency.short,
+    ...(lahso&&{lahso}),...(departureRunway&&{departureRunway}),
     build(cs,w,realism,options={}){
       const steps=[], initialTraffic=[];
       const run={startNode:start,startFreq:frequency.freq,steps,initialTraffic,altitudeOverride:{},why,ref};
       let channel=station;
-      const base=field?AIRPORTS.KSQF:AIRPORTS.KSQR;
-      const stationName=()=>base.freqs[channel].label;
+      const stationName=()=>(channel==="ctaf"?AIRPORTS.KSQF:AIRPORTS.KSQR).freqs[channel].label;
       const instruction=text=>({role:channel,speaker:stationName(),text:cs.fullSpoken+", "+text+(/[.!?]$/.test(text)?"":".")});
       const add=step=>{
         step.id=id+"-"+steps.length;
         step.freqKey=channel;
+        // Let two pilots sharing CTAF finish before opening the student's
+        // mic. Replaying or revisiting the turn must include both calls.
+        const prior=steps.at(-1);
+        if(channel==="ctaf"&&step.kind==="listen"&&prior?.kind==="listen"&&prior.freqKey===channel)
+          prior.trafficSequence=true;
         steps.push(step);
         return step;
       };
@@ -45,20 +53,23 @@ export function practice({id,title,airportId,start,station="ctaf",topic,find,why
         const actor=track(node,pool,key);
         const report=(prompt,line)=>add({kind:"listen",prompt,broadcast:{
           role:actor.role,trafficId:key,speaker:actor.call,
-          text:`Squawk Field traffic, ${actor.spoken}, ${line}, Squawk Field.`
+          text:`${fieldName} traffic, ${actor.spoken}, ${line}, ${fieldName}.`
         }});
         report.type=actor.short;
         return report;
       }
-      function speak(kind,prompt,line,spec,{answer,path,moves,cue,goal,coach,also,change,route}={}){
-        const first=kind==="transmit";
-        const name=field?"Squawk Field":stationName();
+      function speak(kind,prompt,line,spec,{answer,path,moves,cue,goal,coach,also,change,route,study}={}){
+        const first=kind==="transmit",field=channel==="ctaf";
+        const name=field?fieldName:stationName();
         const phrase=text=>(field?[name+" traffic",cs.fullSpoken,text,name]:
           first?[name,cs.fullSpoken,text]:[text,cs.fullSpoken]).join(", ")+".";
         const step=add({kind:kind==="update"?"transmit":kind,prompt,hint:phrase(line),ref,
           evalSpec:{callsign:true,allowAbbrev:false,
             ...(first && {facility:field?[name]:[name,channel],facilityCritical:true}),
-            ...(field && {ctafClosing:true,runway:"30",runwayCritical:true}),...spec}});
+            ...(field && {ctafClosing:true,runway:closed?"28R":"30",runwayCritical:true}),...spec}});
+        // These short captions keep the study diagram and simulator in sync.
+        if(localService && !field)step.evalSpec.radarService=true;
+        if(study)step.study={name:study[0],focus:study[1],when:study[2]||prompt};
         if(answer)step.atcReply=instruction(answer);
         if(path)step.replyPath=path;
         if(moves)Object.assign(step,{trafficMoves:moves,trafficCue:cue,waitForTraffic:true});
@@ -76,7 +87,7 @@ export function practice({id,title,airportId,start,station="ctaf",topic,find,why
         call:(...args)=>speak("transmit",...args),reply:(...args)=>speak("readback",...args),
         update:(...args)=>speak("update",...args)});
       if(established)run.establishedOn=station;
-      return field?run:controllerCalls(run,cs);
+      return station==="ctaf" && !localService?run:controllerCalls(run,cs);
     }
   };
 }

@@ -1,5 +1,5 @@
-import {speakRunway} from "../js/callsign.js?v=dacae2cad9";
-import {diamond,twin as twinStar} from "./traffic.js?v=dacae2cad9";
+import {speakRunway} from "../js/callsign.js?v=352907c997";
+import {diamond,twin as twinStar} from "./traffic.js?v=352907c997";
 
 export function runwayNumber(value, fallback) {
   return Number.isInteger(value) && value>=1 && value<=36 ? value : fallback;
@@ -54,6 +54,10 @@ export function runwayPlan(id, selection={}) {
       .replace(/\b(northeast|northwest|southeast|southwest|north|south|east|west)(bound)?\b(?! ramp\b)/gi,direction);
     if (!field) {
       if(municipal)s=s
+        // ATIS starts in Liberty’s normal frame. Return just the operations
+        // sentence to the common frame so the alternate runway rotates too.
+        .replace(/(landing and departing runway )32\b/i,(_,lead)=>lead+"28 Right")
+        .replace(/(landing and departing runway )three two\b/i,"$1two eight right")
         .replace(/runways (?:28 right and 28 left|two eight right and two eight left)/gi,m=>
           m.includes("28")?"runway 28 Right":"runway two eight right")
         .replace(/with the parallel designator/gi,"including the runway number")

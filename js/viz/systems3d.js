@@ -11,13 +11,13 @@
 //    tops of the pedals.
 // Coordinates are the model's (x forward, y up, z right; firewall x 3.62 = FS 0, mains x -1.22, track 4.1 ft each side).
 // Exact routing of wires and lines is schematic; locations of the parts follow the POH.
-import { chips } from "./base.js?v=4b124b0b31";
-import { tags3d, surfaceLabel } from "./tags3d.js?v=4b124b0b31";
-import { glowSprite, lightPulse } from "./lightglow.js?v=4b124b0b31";
-import { buildPitot } from "./pitot3d.js?v=4b124b0b31";
-import { rich } from "../core/rich.js?v=4b124b0b31";
-import { h, reduced } from "../core/util.js?v=4b124b0b31";
-import { leftMain, XM, WZ } from "./main-wheel.js?v=4b124b0b31";
+import { chips } from "./base.js?v=352907c997";
+import { tags3d, surfaceLabel } from "./tags3d.js?v=352907c997";
+import { glowSprite, lightPulse } from "./lightglow.js?v=352907c997";
+import { buildPitot } from "./pitot3d.js?v=352907c997";
+import { rich } from "../core/rich.js?v=352907c997";
+import { h, reduced } from "../core/util.js?v=352907c997";
+import { leftMain, XM, WZ } from "./main-wheel.js?v=352907c997";
 const ACC = 0xffad42;
 
 export function systems(S, F, { draft = {}, initial, cowl, top, animatePose, setPoseNow }) {

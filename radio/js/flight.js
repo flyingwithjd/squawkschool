@@ -1,23 +1,26 @@
-import {assignControllers} from "./controller-voices.js?v=dacae2cad9";
-import {liveFlight} from "./live-flight.js?v=dacae2cad9";
-import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=dacae2cad9";
-import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=dacae2cad9";
-import {controllerDelivery} from "../data/controller-calls.js?v=dacae2cad9";
-import {flightVariation} from "../data/practice-topics.js?v=dacae2cad9";
-import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=dacae2cad9";
-import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=dacae2cad9";
-import {clarifications,isShortAnswer,repeatParts} from "./clarifications.js?v=dacae2cad9";
-import {runwayPlan} from "../data/runways.js?v=dacae2cad9";
-import {readingDifference} from "./voice.js?v=dacae2cad9";
-import {createMapScene} from "./map-scene.js?v=dacae2cad9";
-import {esc} from "../../js/core/util.js?v=dacae2cad9";
-import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=dacae2cad9";
-import {journey, secondLeg, pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=dacae2cad9";
-import {towerAtis} from "../data/regional.js?v=dacae2cad9";
-import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=dacae2cad9";
-import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=dacae2cad9";
-import {createAirportDiagram} from "./diagram.js?v=dacae2cad9";
-import {termify} from "./terms.js?v=dacae2cad9";
+import {arrivalFor} from "../data/cross-country.js?v=352907c997";
+import {overlapGate} from "./overlap.js?v=352907c997";
+import {assignControllers} from "./controller-voices.js?v=352907c997";
+import {liveFlight} from "./live-flight.js?v=352907c997";
+import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=352907c997";
+import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=352907c997";
+import {controllerDelivery} from "../data/controller-calls.js?v=352907c997";
+import {progressiveTaxi} from "../data/progressive-taxi.js?v=352907c997";
+import {flightVariation} from "../data/practice-topics.js?v=352907c997";
+import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=352907c997";
+import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=352907c997";
+import {clarifications,isShortAnswer,repeatParts} from "./clarifications.js?v=352907c997";
+import {runwayPlan} from "../data/runways.js?v=352907c997";
+import {readingDifference} from "./voice.js?v=352907c997";
+import {createMapScene} from "./map-scene.js?v=352907c997";
+import {esc} from "../../js/core/util.js?v=352907c997";
+import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=352907c997";
+import {pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=352907c997";
+import {towerAtis} from "../data/regional.js?v=352907c997";
+import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=352907c997";
+import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=352907c997";
+import {createAirportDiagram} from "./diagram.js?v=352907c997";
+import {termify} from "./terms.js?v=352907c997";
 
 // Same review threshold as in the P6/P7 comparison. Confidence decides whether to
 // verify the transcript, never how many points a transmission earns.
@@ -57,12 +60,12 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   // way to respond even while the local voice model is unavailable.
   let inputMode=!recognizer.supported || recognizer.denied || (live && !recognizer.ready) ? "type" : "ptt";
   if(!carry) clips.clear();
-  if (resume?.arrival) meta=secondLeg;
+  if (resume?.arrival) meta=arrivalFor(resume.id);
   let unable=resume?.unable || single?.startsWith("normal-") || false;
   clearActive();
   if (!meta) return renderHub();
 
-  const runways=resume?.runways || restart?.runways || carry?.runways || (meta.crosswindBank?{crosswindBank:true}:{});
+  const runways=resume?.runways || restart?.runways || carry?.runways || meta.runways || (meta.crosswindBank?{crosswindBank:true}:{});
   const plan=runwayPlan(meta.airportId,runways);
   const airport=createAirport(meta.airportId,runways);
   const aircraft=resume?.aircraft || restart?.aircraft || carry?.aircraft || {model:store.model,type:store.type,tail:meta.practiceTail || store.tail};
@@ -78,9 +81,11 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   if(!carry)audio.resetTrafficVoices(trafficSeed);
   const demoShort=meta.id==="radio-last-three";
   const delivery={seed:runSeed,guided:guided && !demoShort};
+  const taxiRequests=new Set(resume?.taxiRequests || restart?.taxiRequests || []);
   function buildRun(intents,contact) {
-    const run=withFlightSeed(runSeed,()=>plan.scenario(meta.build(callsign, weather, store.realism, { intents, unable, contact })));
-    return controllerDelivery(run,callsign,delivery);
+    const raw=withFlightSeed(runSeed,()=>meta.build(callsign, weather, store.realism, { intents, unable, contact }));
+    if(airport.type==="towered")progressiveTaxi(raw,callsign,taxiRequests);
+    return controllerDelivery(plan.scenario(raw),callsign,delivery);
   }
   const replayLap=Number(single?.match(/-l(\d+)-/)?.[1] || 0);
   const source = (single && restart?.script) || buildRun(resume?.intents || Array(replayLap).fill("tng"));
@@ -105,7 +110,9 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     }
     shortCallAllowed=entry.abbrevAllowed;
     run.initialTraffic=resumedTraffic(run,start);
-    const selected={...run.steps[index],atcReply:null,atcConfirm:null,decide:false};
+    const target=run.steps[index];
+    const selected={...target,atcReply:target.evalSpec?.requestRepeat || target.progressiveRequest ? target.atcReply : null,
+      atcConfirm:null,decide:false};
     const next=run.steps[index+1];
     const action=next?.choices?.find(c=>c.correct);
     // Let the student watch the result without adding another exchange.
@@ -179,7 +186,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   const priorLeg=carry?.conditions || resume?.priorLeg;
   function logAttempt(attempt,leadIn){
     state.attempts.push(attempt);
-    rehearsals.set(attempt,{...conditions,script:{...source},leadIn});
+    rehearsals.set(attempt,{...conditions,script:{...source},taxiRequests:[...taxiRequests],leadIn});
   }
   const freqEntries = Object.entries(airport.freqs).filter(([station,f])=>
     !f.optional || source.steps.some(step=>step.freqKey===station));
@@ -189,11 +196,15 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     <div class="fs-app" id="fs-app" data-mode="${esc(store.mode)}">
       <!-- Layer 0: Full-bleed 3D World -->
       <div class="fs-canvas" id="fs-canvas"></div>
+      <div class="fs-altitude" hidden>
+        <span class="fs-alt-scale" aria-hidden="true"></span>
+        <div><span class="fs-flight-phase">Airborne</span> <strong></strong> <span>FT MSL</span></div>
+      </div>
 
       <!-- Layer 1: Slim Floating Top Bar -->
       <div class="fs-top">
         <div class="fs-pillrow">
-          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg?v=dacae2cad9" alt="Squawk School home" width="40" height="14"></a>
+          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg?v=352907c997" alt="Squawk School home" width="40" height="14"></a>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-exit" title="Back to Radio" aria-label="Back to Radio">← <span>Radio</span></button>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-reset" title="Restart lesson" aria-label="Restart lesson">↺ <span>Restart</span></button>
         </div>
@@ -280,6 +291,9 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   const canvasHost = main.querySelector("#fs-canvas");
   const gpsMapHost = main.querySelector("#fs-gps-map");
   const gpsTelemEl = main.querySelector("#fs-gps-telem");
+  const altitudeEl=main.querySelector(".fs-altitude");
+  const altitudeValue=altitudeEl.querySelector("strong");
+  const phaseLabel=altitudeEl.querySelector(".fs-flight-phase");
   const positionEl = main.querySelector("#fs-position");
   const spkPillEl = main.querySelector("#fs-spk-pill");
   const stepPillEl = main.querySelector("#fs-step-pill");
@@ -475,6 +489,19 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       }
     }
     const altFt = computeDisplayAlt(s);
+    // Show ownship altitude only in the student's chase view. Traffic and
+    // tower cameras may be thousands of feet away from the student.
+    altitudeEl.hidden=mapOnly || s.onGround || !!scene3d.getSpeakerFocus?.() || state.standby;
+    if(!altitudeEl.hidden){
+      const value=altFt.toLocaleString("en-US");
+      const phase=currentStep()?.evalSpec?.climbReport || s.departing || s.pitch>1 ? "Climbing" :
+        s.pitch < -1 ? "Descending" : "Airborne";
+      if(altitudeValue.textContent!==value){
+        altitudeValue.textContent=value;
+        altitudeEl.style.setProperty("--alt-offset",(altFt%500)/10+"px");
+      }
+      if(phaseLabel.textContent!==phase)phaseLabel.textContent=phase;
+    }
     const hdgStr = String(Math.round(((s.hdg % 360) + 360) % 360) || 360).padStart(3, "0");
     const landingRunway=state.moving && currentStep()?.evalSpec?.runwayChange && !unable
       ? currentStep().evalSpec.runway : airport.activeRunway;
@@ -600,9 +627,9 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   }
 
   function restartLesson() {
-    const firstLeg=meta===secondLeg && !single;
+    const firstLeg=meta.arrival && !single;
     const settings=firstLeg ? priorLeg || {runways,aircraft,trafficSeed} : single ? {...conditions,script:source} : conditions;
-    startMission(session,firstLeg?course.find(m=>m.id===journey.id):meta,null,single,null,settings,fromLesson);
+    startMission(session,firstLeg?flightLink(meta.id):meta,null,single,null,settings,fromLesson);
   }
   main.querySelector("#fs-reset").onclick=()=>openModal("reset");
   panel.querySelector(".fs-map-preview").onclick=()=>openModal("diagram");
@@ -748,6 +775,12 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     clock?.clear();
     // Muted speech still lasts for the reading time of each transmission.
     if(step.trafficSequence && audio.isMuted())state.showTranscript=true;
+    if(step.pauseMs){
+      // Stand by is a listening turn. Keep PTT closed during the short
+      // quiet gap, including when captions replace audio.
+      await new Promise(resolve=>setTimeout(resolve,step.pauseMs));
+      if(state.finished || currentStep()!==step || state.activeFreq!==airport.freqs[step.freqKey]?.freq)return;
+    }
     await playBroadcast(step.broadcast);
     if (!live && !leadsToReply(state.stepIdx)) return;
     // Replay may have replaced the first playback, or the pilot tuned away.
@@ -782,13 +815,53 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     speakerReturnTimer = setTimeout(returnToAircraft, holdMs);
   }
 
-  let receiving=null;
+  let receiving=null,overlapPlayback=null,repeatBlocked=null;
+  const collision=overlapGate();
+  const overlapVolume=Math.min(store.radioVolume,store.trafficVolume);
+  const canOverlap=()=>store.mode==="practice" && store.overlap!=="off" && !store.clean &&
+    overlapVolume>0 && !audio.isMuted() && !/^(?:radio-)?(?:blocked|tower-blocked|taxi-again|say-again-code|missed-handoff)$/.test(meta.id);
+
+  // A training cue represents the signal at a receiver, not a guarantee
+  // that a transmitting pilot will hear the double. Intercept *before*
+  // opening the mic or touching the student's draft, attempts or clearance.
+  function interruptedAtKey(step){
+    if(!canOverlap() || state.feedback || state.reviewVoice || state.partial || state.micFailure ||
+        state.lastAtc?.breakup || state.attempts.some(a=>sameCall(a,step)) ||
+        !collision(store.overlap,step.id,state.attempts.filter(a=>a.passed).length))return false;
+    const playback=audio.playOverlap(overlapVolume);
+    if(!playback)return false;
+    if(store.overlap==="next"){store.overlap="off";saveStore(store)}
+    receiving=overlapPlayback=playback;
+    ledEl.className="rd-com-led rx";
+    syncReception();
+    playback.then(result=>{
+      if(overlapPlayback!==playback)return;
+      overlapPlayback=null;
+      if(receiving!==playback)return;
+      receiving=null;
+      if(!dockEl.isConnected)return;
+      ledEl.className="rd-com-led";
+      if(currentStep()===step && result?.spoken){
+        repeatBlocked=step;
+        showToast("Frequency clear. Repeat the full call. No points lost.");
+      }
+      syncReception();
+    });
+    return true;
+  }
+
   // Hold-to-talk is unavailable while we hear the other end. Show that
   // state immediately, including pre-roll, replays and a “say altitude”
   // follow-up. Keep the mic warm so a reply can start at the squelch tail.
   function syncReception(){
     const button=actions.querySelector("#fs-ptt-btn");
     if(!button || state.pttLive)return;
+    const blocked=overlapPlayback && receiving===overlapPlayback;
+    button.querySelector(".fs-rx-label").textContent=blocked?"Blocked · Listen…":"Receiving…";
+    button.classList.toggle("fs-blocked",!!blocked);
+    if(repeatBlocked && repeatBlocked===currentStep() && !state.reviewVoice){
+      button.querySelector("span:last-child").textContent=store.tap?"Tap to retry":"Hold to retry";
+    }
     if(receiving && !audio.isMuted())button.setAttribute("aria-disabled","true");
     else button.removeAttribute("aria-disabled");
   }
@@ -811,6 +884,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     // Log and play the part ATC repeated. Keep the original message
     // for Replay, the transcript and a second, different question.
     addLog(msg.speaker, repeatText || msg.text, alert ? "warn" : "atc");
+    if(msg.breakup && (audio.isMuted() || !store.radioVolume))state.showTranscript=true;
     renderAtcPill();
     const muted = audio.isMuted();
     const role=msg.voiceRole || msg.role || "ground";
@@ -821,9 +895,10 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     beginSpeakerVisualFocus(msg, sender);
     const playback=audio.speak({
       text: msg.tts || spokenExample(repeatText || msg.text),
+      breakup:msg.breakup,
       role,controllerVoice:state.controllers[role],
       transmitter:fromPilot ? {model:sender?.kind || msg.spawn?.model,call:sender?.label || msg.speaker || role} : null,
-      realism: store.realism, speed:slow ? .75 : live ? 1 : store.rate, clean:store.clean,
+      realism: store.realism, speed:slow ? .75 : (live ? 1 : store.rate)*(msg.pace||1), clean:store.clean,
       volume:(msg.trafficId || /traffic|ambient/.test(role)) ? store.trafficVolume : store.radioVolume,
       onStart: () => { ledEl.className = "rd-com-led rx"; },
       onNoVoice: () => {
@@ -957,7 +1032,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     if(!callerStillPresent(state.lastChannel?.msg))state.lastChannel=null;
     if (!live && !single && !meta.isRandom && !meta.situation) {
       const {nodeId,activeFreq,abbrevAllowed,attempts,incursions,radioLog,kb,intents,tngCount,lastAtc}=state;
-      store.resume=checkpoint(JSON.parse(JSON.stringify({id:meta.id,airportId:meta.airportId,...conditions,priorLeg,arrival:!!meta.arrival,unable,stepId:step.id,stepIdx:idx,nodeId,activeFreq,abbrevAllowed,attempts,incursions,radioLog,kb,intents,tngCount,lastAtc,tips:[...state.tipsCollected],traffic:scene3d.getTrafficPositions({checkpoint:true}).map(t=>({...t,model:t.kind}))})));
+      store.resume=checkpoint(JSON.parse(JSON.stringify({id:meta.id,airportId:meta.airportId,...conditions,priorLeg,arrival:!!meta.arrival,unable,taxiRequests:[...taxiRequests],stepId:step.id,stepIdx:idx,nodeId,activeFreq,abbrevAllowed,attempts,incursions,radioLog,kb,intents,tngCount,lastAtc,tips:[...state.tipsCollected],traffic:scene3d.getTrafficPositions({checkpoint:true}).map(t=>({...t,model:t.kind}))})));
       saveStore(store);
     }
     updateRouteHint();
@@ -1040,6 +1115,10 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   function handlePilotTransmission(rawText,voice=false,localResult=null) {
     const step = currentStep();
     if (!step || (step.kind !== "transmit" && step.kind !== "readback")) return;
+    if(overlapPlayback && receiving===overlapPlayback){
+      showToast("Wait for the frequency to clear.");
+      return;
+    }
     if (!rawText || !rawText.trim()) {
       showToast("Say or type your call first.");
       return;
@@ -1047,8 +1126,9 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     if(live && (!clock.tick() || receiving || state.waitingForContinue || state.finished))return;
     if (!checkCorrectFreq(step)) return;
 
+    repeatBlocked=null;
     if (dockEl.querySelector(".fs-hint [data-playing]")) audio.stop();
-    if (audio.isTransmitting() && !audio.isMuted() && airport.type === "nontowered") {
+    if (audio.isTransmitting() && !audio.isMuted() && step.freqKey === "ctaf") {
       audio.playAlert("warn");
       state.feedback = {
         kind: "warn",
@@ -1096,7 +1176,8 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
        res.omittedDetail && !res.earlyAbbrev && res.missingCritical.length===1 && !res.missingStandard.length){
       const q=clarifications(step,weather,callsign,state.abbrevAllowed,registration).find(q=>q.key===res.omittedDetail);
       if(q){
-        const query={...q,intent:res.intent,contact:res.contact,tips:res.polishTips,leadIn:[rawText],checks:res.checklist};
+        const query={...q,intent:res.intent,contact:res.contact,progressive:res.pendingProgressive,
+          tips:res.polishTips,leadIn:[rawText],checks:res.checklist};
         return q.key==="atis" && res.withoutAtis ? adviseAtis(query) : ask(query);
       }
     }
@@ -1152,7 +1233,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       }
       state.feedback = {
         kind: "ok",
-        title: airport.type==="towered"?"Asked ATC to say again":"Listen again",
+        title: airport.type==="towered" || step.freqKey==="approach"?"Asked ATC to say again":"Listen again",
         body: repeatText?`Repeating the ${res.repeatPart}${slow?" at 0.75× speed":""}. Read back both parts when ready.`:
           slow?"Replaying at 0.75× speed.":res.polishTips[0],
         checklist: [],
@@ -1170,11 +1251,25 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     if(partial && res.passed) {
       res.intent=state.partial.intent;
       res.contact=state.partial.contact;
+      res.progressive=!!state.partial.progressive;
       res.polishTips=[...new Set([...state.partial.tips,...res.polishTips])];
       res.score=Math.min(res.score,90);
       res.perfect=false;
       const name=state.partial.name;
       res.summary=name[0].toUpperCase()+name.slice(1)+" clarification received. Include "+(name==="ATIS"?"the ATIS code":"your "+name)+" on the initial call next time.";
+    }
+    if(res.passed && (step.evalSpec.canProgressive || step.evalSpec.progressiveInitial) && res.progressive!==taxiRequests.has(step.id)){
+      if(res.progressive)taxiRequests.add(step.id);
+      else taxiRequests.delete(step.id);
+      const branch=buildRun(state.intents);
+      // A single replay may switch between reading back the route and
+      // requesting help. Never move on the request itself.
+      if(single)run.steps[state.stepIdx]=branch.steps.find(s=>s.id===step.id);
+      else{
+        run.steps=branch.steps;
+        state.stepIdx=run.steps.findIndex(s=>s.id===step.id);
+      }
+      updateCallNav();
     }
     if (res.passed && spec.trafficReport==="sequence" && !single) {
       // Reuse the flight seed so weather, runway and subsequent events stay put.
@@ -1300,7 +1395,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
   // Follow the scripted route, traffic and ATC response on a skip too.
   // Never invent a student transmission or claim a visual contact.
   function completeExchange(liveStep,res,rawText,voice) {
-    const reply = single ? null : liveStep.atcReply || liveStep.atcConfirm;
+    const reply = single && !liveStep.progressiveRequest && !liveStep.evalSpec?.requestRepeat ? null : liveStep.atcReply || liveStep.atcConfirm;
     const moves = liveStep.trafficMoves;
     // A touch-and-go can finish back at its starting point.
     const path = liveStep.replyPath;
@@ -1512,7 +1607,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     if (!step) return;
 
     // During a movement keep listening to the controller who issued it.
-    const towered=airport.type==="towered";
+    const towered=airport.type==="towered" || step.freqKey==="approach";
     const channel=step.freqKey || (towered && step.kind==="taxi" &&
       run.steps.slice(0,state.stepIdx).findLast(s=>s.freqKey)?.freqKey);
     const freqNeeded = airport.freqs[channel];
@@ -1644,6 +1739,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
         </div>
         ${initialID?`<p class="fs-coach">“${esc(registration.fullSpoken)}” identifies the same plane.</p>`:""}
         ${step.coach && !state.partial?`<p class="fs-coach">${esc(step.coach)}</p>`:""}
+        ${step.progressiveExample && !state.partial?`<p class="fs-coach"><strong>Unsure of the route?</strong> “${esc(spokenExample(step.progressiveExample))}” Ground will guide you one instruction at a time.</p>`:""}
         ${alternate && !state.partial?`<p class="fs-coach"><strong>${esc(step.alsoWhen || "Also works")}</strong> “${esc(spokenExample(alternate))}”</p>`:""}
         ${shortReply?`<p class="fs-coach">ATC shortened your ID. The FAA example keeps the prefix. You may hear just “${esc(callsign.slangSpoken)}” here, too.</p>
           <button type="button" class="rd-mini-btn" id="hear-short">Hear shorter reply</button>`:""}` : "";
@@ -1671,6 +1767,10 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     if(!live && towered && isComms && step.freqKey==="ground"){
       if(step.kind==="transmit" && step.evalSpec?.atis && !step.evalSpec.taxiways){
         cue+=" Ground will assign the route.";
+      }else if(step.progressiveLeg){
+        cue=step.prompt;
+      }else if(step.evalSpec?.canProgressive){
+        cue="Read back the route and any restrictions. If unsure, stay stopped and request progressive taxi.";
       }else if(!guided && step.kind==="readback" && step.evalSpec?.taxiways?.length){
         cue="Read back Ground’s route in order, including any runway restrictions. Use Replay to hear it again.";
       }
@@ -1684,6 +1784,9 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       }
     }
     if(state.partial)cue=state.partial.cue;
+    if(!live && step.evalSpec?.requestRepeat && state.lastAtc?.breakup){
+      cue="The call broke up. Stay stopped and transmit “say again” with your callsign. Replay has the same gap.";
+    }
     if(state.moving){
       const leg=step.choices?.find(c=>c.correct);
       const destination=airport.nodes[state.movePath.at(-1)]?.area;
@@ -1744,13 +1847,13 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
         <div class="fs-controls fs-inputs">
           <button type="button" class="fs-ptt" id="fs-download" title="Voice requires the aviation speech recognition download. Calls are transcribed on this device." hidden></button>
           <button type="button" class="fs-ptt" id="fs-ptt-btn" disabled>
-            <span class="fs-rx-label">Receiving…</span>
+            <span class="fs-rx-label" role="status">Receiving…</span>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
               <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>
             </svg>
             <span>${state.reviewVoice?"Record again":store.tap?"Tap to talk":"Hold to Talk"}<small hidden>Standby · Not recording</small></span>
           </button>
-          <button type="button" class="fs-sidebtn ${inputMode === "type" ? "on" : ""}" data-inmode="type" aria-pressed="${inputMode==="type"}">Type</button>
+          <button type="button" class="fs-sidebtn ${inputMode === "type" ? "on" : ""}" data-inmode="type" aria-pressed="${inputMode==="type"}">${inputMode==="type"?"Close typing":"Type call"}</button>
         </div>
       `;
     }
@@ -1959,13 +2062,14 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
         download.hidden=ready;
         download.disabled=phase!=="needed" && phase!=="error";
         if(ready){
+          if(canOverlap())audio.prepareOverlap();
           if(inputMode==="ptt" && !state.modal && !state.reviewVoice && !wrongFreq){
             recognizer.warm?.(active=>{standbyNote.hidden=!active});
           }
           return;
         }
-        download.textContent=phase==="needed"?"Download Voice · 57 MB":
-          phase==="error"?"Retry Voice · 57 MB":
+        download.textContent=phase==="needed"?"Add voice · 57 MB":
+          phase==="error"?"Retry voice · 57 MB":
           phase==="loading" && progress<100?"Downloading · "+progress+"%":"Starting Voice…";
       });
       const beginPtt = (e) => {
@@ -1974,7 +2078,8 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
         if(dockEl.querySelector(".fs-hint [data-playing]"))audio.stop();
         if (receiving && !audio.isMuted()) {showToast("Frequency busy. Listen for the end of the call.");return}
         audio.unlock();
-        if (!checkCorrectFreq(step)) return;
+        if (!checkCorrectFreq(step) || interruptedAtKey(step)) return;
+        repeatBlocked=null;
         inputMode="ptt";
         const type=actions.querySelector("[data-inmode=type]");
         type.classList.remove("on");
@@ -2137,7 +2242,8 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       actions.querySelector("#skip-last").onclick=()=>audio.stop();
       if (!await waitForRadio()) return;
     }
-    if (!failure && meta.id===journey.id && !meta.arrival && !single) return startMission(session,secondLeg,null,null,{...state,conditions,rehearsals},null,fromLesson);
+    const destination=!failure && !single && !meta.arrival && arrivalFor(meta.id);
+    if (destination) return startMission(session,destination,null,null,{...state,conditions,rehearsals},null,fromLesson);
     clearActive();
     audio.playAlert(failure?"warn":"ok");
 
@@ -2173,6 +2279,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     const variation=!failure && !skipped && !live && !single && !meta.isRandom && !meta.situation && !origin &&
       flightVariation(meta,first,store,situations);
     const ordered = meta.variationFor ? course : practice?practice.ids.map(id=>situations.find(m=>m.id===id)).filter(Boolean):meta.situation?situations:course;
+    const canStudy=!meta.fromLab&&(!meta.isRandom||meta.local)&&situations.some(m=>m.id===meta.id&&m.airportId===airport.id);
     const curIdx = ordered.findIndex((m) => m.id === (meta.variationFor || meta.id));
     const nextMeta = curIdx >= 0 ? ordered[curIdx+1] : null;
     const nextField=nextMeta && nextMeta.airportId!==airport.id ? AIRPORTS[nextMeta.airportId].name+" · " : "";
@@ -2224,7 +2331,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
             ? `<button type="button" class="btn pri arrow" id="rd-next-rand">Next random situation</button>`
             : !nextMeta ? "" : `<button type="button" class="btn pri arrow" id="rd-next-m">${meta.variationFor?"Next flight":"Next"} · ${esc(nextField+nextMeta.title)}</button>`}
           <button class="btn${single || failure || (!meta.isRandom && !nextMeta)?" pri":""}" id="restart-top">${single?"Repeat call":"Restart lesson"}</button>
-          <button class="btn ghost" id="rd-back-hub">${meta.fromLab?"Back to Flight Lab":fromLesson?"Back to lesson":practice?.view==="guide"?"Back to reference":practice?.view==="single"?"Back to single calls":practice?"Back to situations":"Flight library"}</button>
+          <button class="btn ghost" id="rd-back-hub">${meta.fromLab?"Back to Flight Lab":fromLesson?"Back to lesson":practice?.view==="scenario"?"Back to study guide":practice?.view==="guide"?"Back to reference":practice?.view==="single"?"Back to single calls":practice?"Back to situations":"Flight library"}</button>
         </div>
         <div class="rd-card">
           <span class="label">Coaching notes</span>
@@ -2253,10 +2360,53 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
           <p class="label">Example</p><p>${esc(spokenExample(a.example))}</p>
           <div class="rd-checks">${a.checks.map(c=>`<span class="rd-chk ${c.ok?"ok":"miss"}">${c.ok?"✓":"×"} ${esc(c.label)}</span>`).join("")}</div>
           ${a.notes?.length?`<ul class="rd-tips-list">${a.notes.map(note=>`<li>${esc(note)}</li>`).join("")}</ul>`:""}
-          <button class="btn" data-repeat="${i}">Practice this call</button></details>`).join("")}
+          <div class="rd-rehearse"><button class="btn" data-repeat="${i}">Practice this call</button>
+          ${canStudy?`<button type="button" class="btn ghost" data-study="${i}" aria-expanded="false" aria-controls="rd-study-${i}">Study this call</button>`:""}</div>
+          ${canStudy?`<div hidden id="rd-study-${i}"></div>`:""}</details>`).join("")}
         </section>
       </div>
     `;
+    // Keep the student's recording and place in the practice set intact.
+    // One open example also ensures there is only one active audio player.
+    if(canStudy){
+      let shown;
+      function hideExample(){
+        if(!shown)return;
+        shown.release?.();
+        shown.panel.hidden=true;
+        shown.panel.replaceChildren();
+        shown.button.setAttribute("aria-expanded","false");
+        shown.button.textContent="Study this call";
+        shown=null;
+      }
+      session.cleanup=hideExample;
+      for(const button of main.querySelectorAll("[data-study]")){
+        const panel=document.getElementById(button.getAttribute("aria-controls"));
+        const row=button.closest("details");
+        row.addEventListener("toggle",()=>{if(!row.open&&shown?.button===button)hideExample()});
+        button.onclick=async()=>{
+          const open=shown?.button===button;
+          hideExample();
+          if(open)return;
+          const view=shown={button,panel};
+          const a=state.attempts[+button.dataset.study];
+          const script=rehearsals.get(a)?.script||source;
+          button.setAttribute("aria-expanded","true");
+          button.textContent="Hide example";
+          panel.hidden=false;
+          try{
+            const {reviewExchange}=await import("./study-guide.js?v=352907c997");
+            if(view!==shown||!panel.isConnected)return;
+            view.release=reviewExchange(panel,{meta,flight:{airport,run:script,callsign,weather,seed:runSeed},
+              stepId:a.step,store,audio,roster:state.controllers});
+            if(!view.release)throw new Error("Call no longer available");
+            if(panel.getBoundingClientRect().bottom>innerHeight)button.scrollIntoView({block:"start"});
+          }catch{
+            if(view===shown){hideExample();showToast("Couldn’t open the diagram. Your call and score are still here.")}
+          }
+        };
+      }
+    }
     main.querySelector("#restart-top").onclick=restartLesson;
     if(variation)main.querySelector("#rd-variation").onclick=()=>startMission(session,{...variation,variationFor:meta.id});
     for(const button of main.querySelectorAll("[data-review-call]"))button.onclick=()=>{
@@ -2269,10 +2419,10 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     main.querySelectorAll("[data-clip]").forEach(player=>clips.attach(player,+player.dataset.clip));
     main.querySelectorAll("[data-repeat]").forEach(btn=>btn.onclick=()=>{
       const a=state.attempts[+btn.dataset.repeat];
-      const departure=meta===secondLeg && !a.arrival;
+      const departure=meta.arrival && !a.arrival;
       const replay=rehearsals.get(a) || (departure ? priorLeg :
         source.steps.some(s=>s.id===a.step) ? {...conditions,script:source} : conditions);
-      startMission(session,departure?course.find(m=>m.id===journey.id):meta,null,a.step,null,replay,fromLesson);
+      startMission(session,departure?flightLink(meta.id):meta,null,a.step,null,replay,fromLesson);
     });
     const nextRandBtn = main.querySelector("#rd-next-rand");
     if (nextRandBtn) {
@@ -2282,7 +2432,8 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
     }
     const nextMBtn = main.querySelector("#rd-next-m");
     if (nextMBtn && nextMeta) {
-      nextMBtn.addEventListener("click", () => startMission(session,nextMeta));
+      nextMBtn.addEventListener("click", () => practice?.view==="scenario" ?
+        renderHub({...practice,id:nextMeta.id,index:0,method:"full"}) : startMission(session,nextMeta));
     }
   }
 
@@ -2337,7 +2488,7 @@ export function launch(session, {id,resume,single,selection,random,link,fromLess
   if (random) return startRandomSituation(session,random);
   if (!link) {
     const flight=resume ? nextFlight(session.store) :
-      single && id===secondLeg.id ? secondLeg : flightLink(id);
+      single && selection?.arrival ? arrivalFor(id) : flightLink(id);
     return startMission(session,flight,resume,single,null,selection);
   }
   const url=new URL(location.href);

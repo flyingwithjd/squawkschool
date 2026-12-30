@@ -13,7 +13,7 @@ function expected(text,name,role){
   const bank=JSON.parse(readFileSync(new URL("../radio/audio/"+recordings[name]+".json",import.meta.url)));
   return recordedLine(prepareBank(name,bank),text,role);
 }
-const base=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
+const base=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/classic.html";
 for(const {text} of questions) {
   // CTAF drills use the same full pilot transmissions as flight traffic.
   if(isTrafficCall("traffic1",text)){
@@ -109,6 +109,7 @@ try {
   await p.click("#audio-open");
   assert.equal(await sel.inputValue(),"am_onyx");
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.click("#choose-flight");
   await p.selectOption("#choose-stage","KSQT");
   await p.click("[data-mission='sqf-busy-saturday']");
   await p.waitForFunction(()=>window.started>0);

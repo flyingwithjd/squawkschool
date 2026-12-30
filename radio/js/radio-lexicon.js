@@ -1,4 +1,7 @@
-import {decodeRadioIntents} from "./radio-intent.js?v=dacae2cad9";
+import {decodeRadioIntents} from "./radio-intent.js?v=352907c997";
+
+// A hesitation before a station is not evidence of an airport name.
+export const stationHesitation=/^(?:um(?: at)?|uh|ah) (?=ground\b|tower\b)/i;
 
 // Shared speech vocabulary. Choose by airport environment, never by the answer
 // key. Each row is a spoken phrase followed by its common dictation variants.
@@ -38,7 +41,7 @@ const common=[
   ["student pilot"],["traffic pattern"],["nautical miles"]
 ];
 const field=[
-  ["Squawk Field traffic"],["Butler County traffic"],["Twin Star traffic"],
+  ["Squawk Field traffic"],["Butler County traffic"],["Twin Star traffic"],["Liberty traffic"],["Liberty Municipal traffic"],
   ["Butler County"],["Twin Star"],
   ["Squawk Field"],["remaining in the pattern"],["departing the pattern"]
 ];
@@ -194,6 +197,16 @@ export function repairManeuverLinks(text){
     });
 }
 
+// Speech only. U.S. altitude reports use flight levels above 17,999 ft
+// (AIM 4-2-9). "Climbing two four thousand" can be "climbing TO four
+// thousand". Require a complete unit on the right and an explicit climb
+// or an altitude being passed on the left. Preserve "one two thousand",
+// "two thousand four hundred", explicit flight levels and typed numbers.
+const smallAltitude="(?:one|two|three|four|five|six|seven|eight|nine|niner)";
+const climbingTo=new RegExp("\\b(climbing|descending) two(?= "+smallAltitude+" thousand\\b)","gi");
+const passingFor=new RegExp("\\b((?:passing|leaving|through|out of) (?:"+smallAltitude+
+  "(?: thousand "+smallAltitude+" hundred| thousand| hundred)|(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen) hundred)) four(?= "+smallAltitude+" thousand\\b)","gi");
+
 // The worker never receives the scenario. Use only the radio environment
 // and the pilot's own words to separate a clipped leg from a runway crossing.
 // In a mic test there is no aircraft state, so require an addressed pattern call.
@@ -213,10 +226,13 @@ export function repairPilotSpeech(text,airborneCTAF){
   // and other numeric fields alone, regardless of the expected distance.
   text=text.replace(/\b(ten)\s+zero(?=\s+(?:nautical\s+)?miles?\s+(?:(?:out|off)\s+)?(?:(?:to the|to your|to|due|directly)\s+)?(?:north|south|(?:north|south)?(?:east|west))\b)/gi,
     (match,ten,offset,input)=>/\b(?:hundred|point|decimal|runway|heading|frequency|squawk)\s+$/i.test(input.slice(0,offset)) ? match : ten);
-  text=repairManeuverLinks(text);
+  text=repairManeuverLinks(text).replace(climbingTo,"$1 to").replace(passingFor,"$1 for");
   if(airborneCTAF===false || /\b(?:ground|tower|taxi\w*|hold|holding|short|ramp|parking|via|cleared|crossing runway)\b/i.test(text))return text;
-  if(airborneCTAF==null && !/\b(?:field|butler county|twin star) traffic\b/i.test(text))return text;
-  const report=text.replace(/\b(remain(?:ing)?|stay(?:ing)?)(?: in)?(?: the)? (traffic )?pattern\b/gi,
+  if(airborneCTAF==null && !/\b(?:field|butler county|twin star|liberty(?: municipal)?) traffic\b/i.test(text))return text;
+  // The recognizer sometimes repeats the first syllable of
+  // “intentions”. Limit this to a direct CTAF question.
+  const report=text.replace(/\bsay in intentions\b/gi,"say intentions")
+    .replace(/\b(remain(?:ing)?|stay(?:ing)?)(?: in)?(?: the)? (traffic )?pattern\b/gi,
     (_,verb,traffic)=>verb+" in the "+(traffic||"")+"pattern");
   if(/\b(?:not|no|never|negative|unable|cancel|without)\b/i.test(report))return report;
   if(!airborneCTAF && !/\b(?:turning|in the (?:traffic )?pattern|closed traffic)\b/i.test(report))return report;

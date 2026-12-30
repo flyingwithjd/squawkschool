@@ -26,7 +26,10 @@ await diagramTest(async({p,press})=>{
   await follow("Flight Lab","/flight/");
   await follow("Checklists","/procedures/");
   await follow("Radio Trainer","radio/");
-  await p.locator("#radio-main > *").first().waitFor();
+  await p.locator("#launch [data-airport]").first().waitFor();
+  assert.equal(await p.locator("#launch [data-airport]").count(),4);
+  await press(p.getByRole("link",{name:"Squawk School home"}));
+  await p.locator("#main > *").first().waitFor();
   await follow("Landing Challenge","landing/");
   await p.locator("#courses").waitFor();
   async function checkHeader(picking){

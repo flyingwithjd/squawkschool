@@ -1,8 +1,40 @@
 # Radio voice pack
 
-## Full transmissions
+## Squawk Radio
 
-The local trainer uses a stable synthetic cast. Tower uses Jamie (James preset) at Liberty Municipal, Jeffrey at Squawk Regional and Nick at Squawk International. International Ground uses Kore from Kokoro. Ground at the other airports uses Javert from Pocket TTS. Approach and Departure use Kyutai TTS with donated voice presets 3973 and Greggy. See [voice credits](credits.txt). Check the separate permissions for legacy speakers before commercial distribution.
+The separate [Squawk Radio](../../radio-live/) simulator assigns one Tower voice and one Ground voice per flight at each towered airport. Tower uses Nick or Jamie (the James preset), Ground uses Onyx or Kore, and Departure keeps its own voice. Each visitor has a stable pilot voice. The seed keeps the crew consistent through retunes. The rotation favors Nick (71% of shifts) and Onyx (67%). These weights are training preferences.
+
+[The live inventory](../../tools/radio-wind-calls.mjs) covers runway and wind variants, short and full traffic calls, controller addresses and taxi routes. A controller’s spoken address and instruction use the same voice. Tower’s frequency releases and short acknowledgments to traffic and to the default Skyhawk use one uninterrupted recording of the exact full or abbreviated address and message. Timing and replay use the same take. The address book for other student-selected registrations is shared with the guided trainer. The client loads the recordings it hears on demand. Timing data keep other frequencies running silently and allow a receiver to join an exchange already in progress.
+
+To update this inventory, export the jobs, review the scripts, and render the changed IDs into an isolated working directory using the existing speaker kit. For a job marked `cue`, record the indicated guide and cut inside the following silence. Check the final take for leading fragments, missing words, correct numbers and runway sides. The stored seed identifies the preferred reading. A repeated ID can supply multiple keys.
+
+```sh
+node tools/radio-wind-calls.mjs > "$WORK/jobs.json"
+node tests/radio-live-voice-map.mjs --scripts
+```
+
+After rendering, package in a scratch directory. Set `WORK` to an absolute path. Run from the repository root, with the same FFmpeg and Python dependencies as the other banks.
+
+```sh
+root="$PWD"
+mkdir -p "$WORK/pack/radio/data" "$WORK/pack/radio/audio/takes"
+(cd "$WORK/pack" && python3 "$root/tools/package-radio-recordings.py" "$WORK/jobs.json" "$WORK/takes")
+python3 tools/pack-live-opus.py "$WORK/pack" "$WORK/compact"
+node tools/radio-wind-calls.mjs --install "$WORK/compact"
+node tests/radio-live-voice-map.mjs
+node tests/radio-live-airtime.mjs
+node tests/radio-live-contacts.mjs
+node tests/radio-live-weather.mjs
+node tests/radio-live-taxi-in.mjs
+```
+
+The live receiver uses 16 kHz mono Opus in an Ogg container for its own calls. Files beginning with `op` carry a 16-character content hash. Keep the staged MP3 masters for re-encoding. The shared address book and guided recordings still use MP3. To update the original live bank separately, use `node tools/radio-live-calls.mjs` for its job list and `node tools/radio-live-calls.mjs --install "$WORK/compact"` after the same packaging steps. Give each bank its own staging directory. The installers validate the script keys, hashes and sample counts. After installing both banks, run `node tools/stamp-version.mjs --radio` and repeat the checks above.
+
+Browsers try native decoding first. Older browsers can use the local [opus-decoder](https://github.com/eshaz/wasm-audio-decoders) fallback. The vendored file comes from `opus-decoder@0.7.12` on npm (tarball SHA-256 `da533b53ee80a0c98c58f2ea9e37221c21025145f0b0037def38ae1a31c3d5dc`). The browser bundle has its final source map comment removed and the `.mjs` extension. Keep the file byte-for-byte when copying it. See [license notices](../../LICENSES/Opus-Decoder.txt). Exercise native and fallback playback with `tests/radio-live-opus-browser.mjs` and timing with `tests/radio-live-airtime-browser.mjs`.
+
+## Guided trainer transmissions
+
+The local trainer uses a stable synthetic cast. Tower uses Jamie (James preset) at Liberty Municipal, Jeffrey at Squawk Regional and Nick at Squawk International. Ground uses Kore from Kokoro at every field, including for custom registrations and phrase fallback. Approach and Departure use Kyutai TTS with donated voice presets 3973 and Greggy. See [voice credits](credits.txt). Check the separate permissions for legacy speakers before commercial distribution.
 
 Traffic uses twelve voices across nine aircraft types. [traffic-voices.js](../js/traffic-voices.js) identifies each caller and lists the permitted voices by aircraft type. A saved flight seed chooses between Roscoe and Allen for the Vision Jet, Hannah and Jeremy Q for the Skyhawk, and Jessica and Lara for the Mooney. Other types have one dedicated voice each. A second Skyhawk gets the opposite choice, and background traffic excludes scripted types for the entire flight. Listening drills use their own seed and keep it on retries.
 
@@ -17,9 +49,7 @@ Generate the script inventory from the current missions, encounters, drills, pre
 ```sh
 mkdir -p "$WORK/takes"
 node tools/radio-recordings.mjs > "$WORK/jobs.json"
-for voice in marius javert; do
-  "$POCKET_PY" tools/render-radio-recordings.py "$WORK/jobs.json" "$WORK/takes" --voice "$voice"
-done
+"$POCKET_PY" tools/render-radio-recordings.py "$WORK/jobs.json" "$WORK/takes" --voice marius
 for voice in pilot af_bella af_kore af_jessica af_aoede am_eric am_onyx atis awos; do
   "$KOKORO_PY" tools/render-radio-recordings.py "$WORK/jobs.json" "$WORK/takes" --voice "$voice" --kokoro "$KOKORO_DIR"
 done
@@ -46,10 +76,17 @@ After packaging the general library above, merge the three airport banks and run
 
 ```sh
 python3 tools/package-radio-recordings.py "$WORK/towers.json" "$WORK/tower-takes" --merge
+node tools/build-radio-drill-audio.mjs
 node tests/radio-recordings.mjs
 node tests/radio-recording-fallback.mjs
 node tests/radio-natural.mjs
 ```
+
+### Interrupted calls
+
+An interrupted call uses the same complete instruction as the clear repeat. The trainer joins the current callsign to the instruction and masks only the missing words before changing playback speed. The transcript and device speech both use the masked wording.
+
+After replacing an affected Ground or Tower take, align its gap in [reception.js](../js/reception.js). The start and end are seconds before the final sample whose absolute amplitude reaches 0.04. This keeps MP3 padding and the length of the student's callsign from moving the gap. Listen to the first call and the clear repeat at both normal and slow speed. Run `node tests/radio-interference.mjs` with the local server and `node tools/build-radio-drill-audio.mjs --check` to verify the listening drill clips.
 
 Each flight, airport preview and Tower drill uses the assigned station. A custom ID uses the same station for its address and instruction. If a file is unavailable, the trainer can fall back to a complete legacy transmission.
 

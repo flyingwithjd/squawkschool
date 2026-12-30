@@ -1,10 +1,10 @@
 // Aircraft column of 14 CFR 91.125. AIM 4-2-13 distinguishes arrivals
 // from departures when acknowledging the tower in daylight.
-import { frame, chips, svg } from "./base.js?v=4b124b0b31";
-import { h, s, shuffle } from "../core/util.js?v=4b124b0b31";
-import { aircraft, halo, controlTower, shadow, steel, edge, pine, hangar } from "./drafting.js?v=4b124b0b31";
-import { path, line, box, dot, many, dim, ink, group } from "./plot.js?v=4b124b0b31";
-import { responsive } from "./phone.js?v=4b124b0b31";
+import { frame, chips, svg } from "./base.js?v=352907c997";
+import { h, s, shuffle } from "../core/util.js?v=352907c997";
+import { aircraft, halo, controlTower, shadow, steel, edge, pine, hangar } from "./drafting.js?v=352907c997";
+import { path, line, box, dot, many, dim, ink, group } from "./plot.js?v=352907c997";
+import { responsive } from "./phone.js?v=352907c997";
 
 const red="#ff656b",green="#66f5a3",white="#fff6da";
 const signals = {

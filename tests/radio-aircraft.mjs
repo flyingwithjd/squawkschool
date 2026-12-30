@@ -37,7 +37,7 @@ for(const id of names)assert.ok(existsSync(new URL("../radio/audio/"+id+".mp3",i
 
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
-const base=process.env.RADIO_URL||"http://127.0.0.1:8765/radio/";
+const base=process.env.RADIO_URL||"http://127.0.0.1:8765/radio/classic.html";
 try{
   const p=await browser.newPage();
   p.setDefaultTimeout(12000);
@@ -52,6 +52,7 @@ try{
     const width=[1280,390,820,320,1366,360][i++];
     await p.setViewportSize({width,height:860});
     await p.goto(base);
+    await p.click("#audio-open");
     assert.ok(await p.isVisible("#rd-aircraft"));
     if(i===1)assert.equal(await p.inputValue("#rd-aircraft"),"c172");
     await p.selectOption("#rd-aircraft",model);

@@ -197,6 +197,59 @@ export function populateValley(root,random,clearRadius,airport) {
     }
   }
 
+  // Small residential blocks alongside the departure corridor. Use the
+  // local runway frame so the same ground references work on rotated
+  // departures. Keep structures out of the approach light corridor.
+  function neighborhoods(){
+    const r=airport.runways[0];
+    const len=Math.hypot(r.x2-r.x1,r.z2-r.z1);
+    const u=(r.x1-r.x2)/len,v=(r.z1-r.z2)/len;
+    const point=(x,z,y=0)=>[r.x1+u*x-v*z,y,r.z1+v*x+u*z];
+    const road=(x,z,w,d)=>{
+      const y=-.055;
+      face(0x30394b,point(x,z,y),point(x+w,z,y),point(x+w,z+d,y),point(x,z+d,y));
+    };
+    // Pitched roofs and a few lit windows give the blocks a human scale.
+    function house(x,z){
+      const w=1.4+random(),d=1.5+random(),h=1+random()*1.5;
+      const a=point(x-w,z-d,h),b=point(x+w,z-d,h),c=point(x+w,z+d,h),e=point(x-w,z+d,h);
+      const roof=point(x,z,h+.85);
+      face(0x19273a,a,b,point(x+w,z-d),point(x-w,z-d));
+      face(0x263950,b,c,point(x+w,z+d),point(x+w,z-d));
+      face(0x1d2f46,c,e,point(x-w,z+d),point(x+w,z+d));
+      face(0x2b4057,e,a,point(x-w,z-d),point(x-w,z+d));
+      face(0x3d5065,a,b,roof);
+      face(0x263850,b,c,roof);
+      face(0x26354c,c,e,roof);
+      face(0x364961,e,a,roof);
+      if(random()<.66)line(point(x-w-.04,z-.8,h*.65),point(x-w-.04,z+.5,h*.65),0xd4a16a);
+    }
+    road(223,-330,4,520);
+    for(let z=-330;z<190;z+=13)light(point(225,z,.24),random()<.5?0xcf9c68:0xa8a588);
+    for(const side of [-1,1]){
+      const along=side>0?248:275;
+      const lateral=side>0?60:205;
+      road(227,lateral*side-1.6,along+345-227,3.2);
+      for(let col=0;col<5;col++){
+        const x=along+col*69;
+        road(x,side*lateral-(side<0?118:0),2,118);
+        for(let row=0;row<4;row++){
+          const z=side*(lateral+row*30);
+          road(x,z-.9,68,1.8);
+          light(point(x+2,z,.35),0xcda675);
+          const park=random()<.18;
+          for(let i=0;i<8;i++){
+            const lot=x+6+i*8;
+            if(!park){
+              house(lot,z+side*(5+random()*2));
+              if(row<3 && random()<.75)house(lot,z+side*(22+random()*3));
+            }
+            if(park || random()<.65)prism(point(lot+random()*4,z+side*(11+random()*7)),2,3+random()*4,0,5,0,0x1b3841);
+          }
+        }
+      }
+    }
+  }
   function regional(){
     // A divided highway wraps around the valley. Each bulb is a vertex.
     const radius=a=>clearRadius+214+98*Math.sin(a*3*rad)+36*Math.sin(a*8*rad);
@@ -283,6 +336,7 @@ export function populateValley(root,random,clearRadius,airport) {
 
   const build={KSQA:county,KSQT:twin,KSQF:twin,KSQM:liberty,KSQR:regional,KSQI:international};
   (build[airport.id] || county)();
+  if(airport.id==="KSQR" || airport.id==="KSQM")neighborhoods();
   function geometry(batch){
     const mesh=new THREE.BufferGeometry();
     mesh.setAttribute("position",new THREE.Float32BufferAttribute(batch.points,3));

@@ -1,11 +1,11 @@
-import { visitState } from "../core/navigation.js?v=4b124b0b31";
-import { replacePath } from "../core/route.js?v=4b124b0b31";
-import { mathIndex,mathGroups,mathMatches } from "../../data/math-index.js?v=4b124b0b31";
-import { drills } from "../core/mental-math.js?v=4b124b0b31";
-import { answerEntry,revealAnswer } from "../core/answer-entry.js?v=4b124b0b31";
-import { h,shuffle } from "../core/util.js?v=4b124b0b31";
-import { mathSketch } from "../viz/math-sketch.js?v=4b124b0b31";
-import { page,foot } from "./layout.js?v=4b124b0b31";
+import { visitState } from "../core/navigation.js?v=352907c997";
+import { replacePath } from "../core/route.js?v=352907c997";
+import { mathIndex,mathGroups,mathMatches } from "../../data/math-index.js?v=352907c997";
+import { drills } from "../core/mental-math.js?v=352907c997";
+import { answerEntry,revealAnswer } from "../core/answer-entry.js?v=352907c997";
+import { h,shuffle } from "../core/util.js?v=352907c997";
+import { mathSketch } from "../viz/math-sketch.js?v=352907c997";
+import { page,foot } from "./layout.js?v=352907c997";
 
 const action=(text,fn,cls="")=>h("button",{type:"button",class:"math-action "+cls,onclick:fn},text);
 

@@ -1,10 +1,10 @@
 // One small view of the practical work the student actually tried. Reading
 // these indexes must never load a chart, start a trip, or reschedule a check.
-import { investigations } from "../../data/investigations.js?v=4b124b0b31";
-import { history, ready } from "./transfer.js?v=4b124b0b31";
-import { trips, tripInfo } from "./trips/catalog.js?v=4b124b0b31";
-import { tripQueue, tripStatus } from "./trips/progress.js?v=4b124b0b31";
-import { S } from "./store.js?v=4b124b0b31";
+import { investigations } from "../../data/investigations.js?v=352907c997";
+import { history, ready } from "./transfer.js?v=352907c997";
+import { trips, tripInfo } from "./trips/catalog.js?v=352907c997";
+import { tripQueue, tripStatus } from "./trips/progress.js?v=352907c997";
+import { S } from "./store.js?v=352907c997";
 
 export const skillLink = id => "/flight/checks/" + id;
 // Starting a due flight is explicit. Plain trip links keep the old debrief.

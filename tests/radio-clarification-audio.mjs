@@ -91,9 +91,15 @@ if (process.argv.includes("--corpus")) {
 }
 const recorded = new Map();
 if (process.argv.includes("--situations")) {
-  const situations = new Set(practiceCases.filter(m=>m.local).map(m=>m.id));
-  const turns = collectP7Corpus().filter(t=>t.id.startsWith("practice/") && situations.has(t.scenario));
+  const situations = new Set(practiceCases.map(m=>m.id));
+  const corpus=collectP7Corpus();
+  const turns = corpus.filter(t=>t.id.startsWith("practice/") && situations.has(t.scenario));
   assert.equal(new Set(turns.map(t=>t.scenario)).size, situations.size);
+  const guidance=corpus.filter(t=>t.id.startsWith("progressive"));
+  for(const key of ["progressiveInitial","canProgressive","crossOnly"])assert.ok(guidance.some(t=>t.spec[key]),key);
+  const returning=corpus.filter(t=>t.id.startsWith("course/") && t.scenario==="regional-to-twin");
+  assert.equal(returning.length,15);
+  turns.push(...guidance,...returning);
   const voices = process.env.P7_VOICE ? [process.env.P7_VOICE] : Object.keys(pilotVoices);
   for (const voice of voices) {
     assert.ok(Object.hasOwn(pilotVoices,voice),voice);
@@ -124,7 +130,7 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage();
-  await page.goto(process.env.RADIO_URL || "http://127.0.0.1:8765/radio/");
+  await page.goto(process.env.RADIO_URL || "http://127.0.0.1:8765/radio/classic.html");
   const transcripts = await page.evaluate(async sets => {
     const worker = new Worker("./asr/p1/worker.mjs", { type: "module" });
     const post = message => new Promise((resolve, reject) => {

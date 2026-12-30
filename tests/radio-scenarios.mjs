@@ -14,7 +14,7 @@ try {
    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N831FW",light:true}));
    speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });
- for (const [flight,branch] of [["sqr-cold-dep"],["sqr-holdshort-hs1"],["sqr-standby-trap"],["municipal-departure"],["municipal-arrival"],["international-arrival"],["international-hotel"],["international-taxi"],["international-lahso"],["international-correction"],["international-cargo"],["international-alignment"],["international-verify"],["county-go-around"],["twin-departure-gap"],["liberty-full-stop"],["regional-revision"],["sqr-pattern-slang","unable"],["sqf-pattern-first","early intent"],["sqf-pattern-first","low approach"],["sqf-pattern-first","stop and go"],["field-to-regional"],["sqr-arrival","clarify"]]) {
+ for (const [flight,branch] of [["regional-to-twin"],["sqr-cold-dep"],["sqr-holdshort-hs1"],["sqr-standby-trap"],["municipal-departure"],["municipal-arrival"],["international-arrival"],["international-hotel"],["international-taxi"],["international-lahso"],["international-correction"],["international-cargo"],["international-alignment"],["international-verify"],["county-go-around"],["twin-departure-gap"],["liberty-full-stop"],["regional-revision"],["sqr-pattern-slang","unable"],["sqf-pattern-first","early intent"],["sqf-pattern-first","low approach"],["sqf-pattern-first","stop and go"],["field-to-regional"],["sqr-arrival","clarify"]]) {
    await p.goto("http://127.0.0.1:8765/radio/?flight="+flight);
    await p.waitForSelector("#fs-dock");
    const seen=[];
@@ -77,6 +77,7 @@ try {
    if(["international-hotel","international-taxi"].includes(flight))assert.ok(seen.includes("scan-final"));
    if(flight==="international-hotel")assert.ok(seen.includes("taxi-hotel") && seen.includes("november-turn"));
    if(flight==="international-taxi")assert.deepEqual(seen.slice(-10),["crossing-clearance","clear-parallel","center-clearance","kilo-decision","handoff","tower-luaw-call","readback-hold","wait-intersection","lineup-readback","lineup"]);
+   if(flight==="regional-to-twin")assert.ok(seen.includes("ack-release")&&seen.includes("awos")&&seen.includes("twin-overhead-7"));
    if(flight==="field-to-regional") assert.ok(seen.includes("following")&&seen.includes("taxi-to-fbo"));
    assert.equal(errors.length,0);
    console.log(flight,branch || "",seen.length,"steps passed");

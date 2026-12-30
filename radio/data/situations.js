@@ -1,11 +1,11 @@
-import {controllerCalls} from "./controller-calls.js?v=dacae2cad9";
-import {buildEncounter,towerTraffic} from "./encounters.js?v=dacae2cad9";
-import {towerChallenges} from "./tower-challenges.js?v=dacae2cad9";
-import {fieldChallenges} from "./field-challenges.js?v=dacae2cad9";
+import {controllerCalls} from "./controller-calls.js?v=352907c997";
+import {buildEncounter,towerTraffic} from "./encounters.js?v=352907c997";
+import {towerChallenges} from "./tower-challenges.js?v=352907c997";
+import {fieldChallenges} from "./field-challenges.js?v=352907c997";
 // Short radio exchanges, in teaching order. All distances, positions and runway
 // references use the same airport frame as the full flights (runwayPlan).
-import {AIRPORTS} from "./airports.js?v=dacae2cad9";
-import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,spacingArrival,trafficAt} from "./traffic.js?v=dacae2cad9";
+import {AIRPORTS} from "./airports.js?v=352907c997";
+import {bonanza,cherokee,arrivals,patternTraffic,pickTraffic,spacingArrival,trafficAt} from "./traffic.js?v=352907c997";
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const kw=(...items)=>items.map(item=>{
   const any=item.split("|");
@@ -106,6 +106,7 @@ function situation(id,title,airportId,startNode,freqKey,script) {
         const broadcast={role,speaker:actor?.call||freq.label,text:actor?text:call+", "+text+"."};
         if(actor) broadcast.trafficId="visitor";
         steps.push({kind:"listen",freqKey,prompt,broadcast});
+        return broadcast;
       }
       function hear(node,phrase,prompt) {
         const actor=visitor||pickTraffic(node==="final_3mi"?arrivals:patternTraffic,[cs.displayFull,...excludeTraffic]);
@@ -259,8 +260,18 @@ ground("taxi","Taxi from the FBO","ramp",({say,info})=>{
 });
 ground("unfamiliar","Lost on the taxi diagram","twy_b_f",({say})=>{
   say("Stopped at Bravo and Foxtrot, uncertain of the route. Tell Ground where you are and ask for progressive taxi.",
-    "at Bravo and Foxtrot, request progressive taxi",{keywords:kw("bravo","foxtrot","progressive|directions|taxi instructions")},"hold position");
-  say("Confirm you’ll stay put while Ground checks.","holding position",{keywords:kw(wait)});
+    "at Bravo and Foxtrot, request progressive taxi",{keywords:kw("bravo","foxtrot","progressive|directions|taxi instructions"),
+      forbid:["crossing","continuing","taxiing now","turning around"]},"hold position");
+  say("Confirm you’ll stay put while Ground checks.","holding position",{keywords:kw(wait),
+    forbid:["crossing","continuing","taxiing","turning"]},"taxi via Bravo, hold short of Mike");
+  const first=say("Read back the taxiway and where to stop. Wait there for Ground.",
+    "taxi via Bravo, hold short of Mike",{taxiways:["B"],taxiCritical:true,holdTaxiway:"Mike"},"Runway 28R, taxi via Mike");
+  first.progressiveLeg=true;
+  first.replyPath=["twy_b_c","twy_b_d","b_before_m"];
+  const last=say("You’re stopped on Bravo. Confirm the turn and departure runway. Stay short of the runway.",
+    "Runway 28R, taxi via Mike",{...rwy,taxiways:["M"],taxiCritical:true,forbid:["cross","crossing","entering","cleared","taking off"]});
+  last.progressiveLeg=true;
+  last.replyPath=["twy_b_m","hs_28r"];
 });
 ground("give-way","An unexpected stop","twy_b_join",({listen,say})=>{
   listen("You’re on Bravo, taxiing for departure. Ground has a change.","hold position, give way to the fuel truck");
@@ -352,8 +363,13 @@ tower("straight","Your turn is delayed","hs_28r",({listen,say})=>{
     {...rwy,straightOut:true,keywords:kw(takeoff,"runway heading"),forbid:["turning right","turning left"]});
 });
 tower("blocked","A blocked transmission","hs_28r",({listen,say})=>{
-  listen("You’re holding short. A second transmission covers the end of Tower’s call.","Runway 28R");
-  say("You missed the instruction. Ask for a repeat.","say again",{requestRepeat:true,keywords:kw("say again|repeat|missed|blocked")},"hold short Runway 28R");
+  const first=listen("You’re stopped at the hold line. Listen for Tower’s instruction.","hold short Runway 28R");
+  first.breakup="instruction";
+  const request=say("Tower broke up. Hold position and ask for a repeat using your callsign.","say again",
+    {requestRepeat:true,keywords:kw("say again|repeat|missed|blocked|did not copy|didn t copy"),
+      forbid:["rolling","cleared","crossing","taking off","line up","entering","wilco"]},"hold short Runway 28R");
+  request.pilotGoal="You heard the runway but missed the instruction. Stay put and ask Tower to repeat it.";
+  request.coach="Say “say again” with your callsign. Wait for the complete clearance before acting.";
   say("Now read back the complete restriction.","hold short Runway 28R",{holdShort:"28R"});
 });
 tower("option","Requesting the option","dw_mid",({say})=>{
@@ -468,8 +484,9 @@ const families={
 };
 const family=new Map(Object.entries(families).flatMap(([name,list])=>list.split(" ").map(k=>["radio-"+k,name])));
 for(const m of challenges)family.set(m.id,m.family);
-const goAround=new Set(["radio-unstable","radio-occupied","radio-around","radio-go-pattern",
-  "radio-missed-exit","radio-pattern-change","radio-parallel-check","radio-occupied-on-final"]);
+const goAround=new Set(["radio-bounce-go","radio-continue-after-clearance","radio-late-runway-traffic",
+  "radio-unstable","radio-occupied","radio-around","radio-go-pattern",
+  "radio-missed-exit","radio-pattern-change","radio-parallel-check","radio-occupied-on-final","radio-birds-final","radio-pilot-around"]);
 const slowArrival=new Set(["radio-inbound","radio-overfly","radio-spacing","radio-late-merge","radio-late-straight","radio-wait"]);
 const trafficReport=m=>m?.id==="radio-sighted" || m?.id==="radio-searching";
 // A change of difficulty can give a familiar series of calls a new title.
@@ -482,7 +499,7 @@ function exercise(m){
   if(m.id==="radio-expedite-unable")return "radio-need-a-minute";
   return m.id;
 }
-const isField=m=>AIRPORTS[m.airportId].type==="nontowered";
+const isField=m=>!!m.runways?.towerClosed||AIRPORTS[m.airportId].type==="nontowered";
 const category=m=>family.get(m.id) || m.topic;
 
 function chooseFlight(pool,recent) {

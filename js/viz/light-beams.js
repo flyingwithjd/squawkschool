@@ -1,8 +1,8 @@
 // FAA AC 150/5340-30J tables 7-2 and 7-3, standard installation.
 // The PAPI boxes share a station. A two-bar VASI has two separate origins.
 // The section exaggerates height to resolve small changes on a phone.
-import {line,box,label,dot,path,ink,dim,rad} from "./plot.js?v=4b124b0b31";
-import {aircraft,edge,halo} from "./drafting.js?v=4b124b0b31";
+import {line,box,label,dot,path,ink,dim,rad} from "./plot.js?v=352907c997";
+import {aircraft,edge,halo} from "./drafting.js?v=352907c997";
 
 const tan=a=>Math.tan(rad(a));
 const eyeX=48, referenceX=286;

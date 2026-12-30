@@ -1,3 +1,4 @@
+import {arrivals} from "../radio/data/cross-country.js";
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 import {course,practiceCases} from "../radio/data/school.js";
@@ -9,8 +10,8 @@ import {replayTranscripts} from "./fixtures/radio-transcripts.mjs";
 
 const cs=buildCallsign("N172SP");
 let stops=0;
-for(const meta of [...course,...practiceCases]){
-  const plan=meta.crosswindBank?{crosswindBank:true}:{};
+for(const meta of [...course,...arrivals,...practiceCases]){
+  const plan=meta.runways || (meta.crosswindBank?{crosswindBank:true}:{});
   const airport=createAirport(meta.airportId,plan);
   const weather=randomWeather(meta.airportId,airport);
   const run=runwayPlan(meta.airportId,plan).scenario(meta.build(cs,weather,"real",{intents:[]}));
@@ -31,7 +32,7 @@ const {chromium}=createRequire(import.meta.url)("playwright-core");
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH ||
   (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]});
-const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
+const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/classic.html";
 try{
   const p=await b.newPage({viewport:{width:390,height:844}});
   p.setDefaultTimeout(8000);

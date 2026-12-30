@@ -1,4 +1,4 @@
-import {DIGITS_TTS,spellString} from "../js/callsign.js?v=dacae2cad9";
+import {DIGITS_TTS,spellString} from "../js/callsign.js?v=352907c997";
 
 // Each receiver plays one consistent station voice. Record whole observations
 // with their labels and a quiet interval between digits. Small pieces are retained
@@ -17,10 +17,10 @@ function inventory(atis){
   for(let n=4;n<=9;n++)add("dew"+n,"dew point zero "+digits(n));
   for(let n=2992;n<=3019;n++)add("pressure"+n,"altimeter "+digits(n));
   // One uninterrupted wind group for each station's normal range.
-  for(const [heading,min] of (atis?[[130,9],[220,9],[280,9],[320,5]]:[[240,4],[300,8]])){
+  for(const [heading,min] of (atis?[[100,9],[130,9],[210,5],[220,9],[280,9],[320,5]]:[[240,4],[300,8],[320,5]])){
     for(const dir of [heading-10,heading,heading+10]){
       for(let spd=min;spd<min+5;spd++){
-        add("wind"+dir+"-"+spd,"wind "+digits(dir)+" at "+digits(spd));
+        add("wind"+dir+"-"+spd,"wind "+digits(String(dir).padStart(3,"0"))+" at "+digits(spd));
       }
     }
   }
@@ -38,9 +38,10 @@ function inventory(atis){
     add("split13C","landing runway one three left departing runway two two center");
     add("split22C","landing runway two two right departing runway two two center");
     add("lahso","land and hold short operations in effect");
-    for(const n of [22,28]){
+    for(const n of [10,22,28]){
       add("parallel"+n,"landing and departing runways "+digits(n)+" right and "+digits(n)+" left");
     }
+    add("single21","landing and departing runway two one");
     add("single32","landing and departing runway three two");
     add("parallel","landing and departing runways");
     add("single","landing and departing runway");
@@ -48,6 +49,7 @@ function inventory(atis){
     add("left","left");
     add("hold","read back all runway hold short instructions");
   }else{
+    add("liberty","liberty municipal automated weather observation");
     add("butler","butler county automated weather observation");
     add("twin","twin star automated weather observation");
     add("field","squawk field automated weather observation");

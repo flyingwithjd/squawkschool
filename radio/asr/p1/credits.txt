@@ -30,6 +30,9 @@ P8 uses the same P7 acoustic model. It ranks complete readings with a
 new grouped four-word language model trained on the training portion of
 the radio and practice data. It compares timings and checks for competing
 readings before raising confidence. No student recordings were used.
+A small opening-word classifier adds Summit to the P8 transcript from
+acoustic evidence before Ground or Tower. It was trained on generated
+practice calls, including hesitations, other names and bare addresses.
 No lesson answers are used. No endorsement by the authors is implied.
 
 Radio data · Creative Commons Attribution 4.0 International

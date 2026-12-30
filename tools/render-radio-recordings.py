@@ -17,7 +17,7 @@ parser.add_argument('--threads', type=int, default=2)
 parser.add_argument('--kokoro', type=Path)
 args = parser.parse_args()
 jobs = [job for job in json.loads(args.jobs.read_text()) if job["voice"] == args.voice]
-allowed = {"pilot","af_bella","af_kore","af_jessica","af_aoede","am_eric","am_onyx","atis","awos"} if args.kokoro else {"marius","javert"}
+allowed = {"pilot","af_bella","af_kore","af_jessica","af_aoede","am_eric","am_onyx","atis","awos"} if args.kokoro else {"marius"}
 if args.voice not in allowed or not jobs:
     parser.error("Select a voice in the job list for this renderer. Donor jobs use the separate MLX renderer.")
 if args.threads < 1 or not 0 <= args.shard < args.shards:
@@ -33,14 +33,14 @@ if args.kokoro:
     model = Kokoro.from_session(session, str(args.kokoro / "voices.bin"))
     if args.voice in ("atis", "awos"):
         from radio_weather import WeatherReader
-        station = WeatherReader(model, args.voice)
+        stations = {k: WeatherReader(model, args.voice, runway_joins=k) for k in (False, True)}
     presets = {"pilot":"af_heart"}
     def render(job):
         if job["role"] in ("atis", "awos"):
-            return station.render(job["text"])
+            return stations[bool(job.get("runwayJoins"))].render(job["text"])
         voice = presets.get(job["voice"],job["voice"])
         speed = 1.07
-        return model.create(job["text"],voice=voice,speed=speed,lang="en-us")
+        return model.create(job.get("leadIn", "")+job.get("pronunciation", job["text"]),voice=voice,speed=speed,lang="en-us")
 else:
     import torch
     from pocket_tts import TTSModel
@@ -63,9 +63,14 @@ for i, job in enumerate(jobs):
         raise ValueError(job)
     if job["role"] not in ("atis","awos"):
         y = y[max(0,span[0]-650):span[-1]+1450]
+    if job.get("trimStart"):
+        y = y[round(job["trimStart"]*sr):].copy()
+        fade = round(.006*sr)
+        y[:fade] *= np.linspace(0,1,fade)
+        y = np.pad(y,(round(.035*sr),0))
     y *= .86 / np.max(np.abs(y))
     tmp = dest.with_suffix(f'.{os.getpid()}.tmp.mp3')
-    tempo = 1.0 if args.kokoro else 1.14 if args.voice == "marius" else 1.09
+    tempo = 1.0 if args.kokoro else 1.14
     subprocess.run(["ffmpeg","-loglevel","error","-y","-f","f32le","-ar",str(sr),"-i","pipe:0",
                     "-af",f"highpass=f=100,lowpass=f=8000,atempo={tempo}","-b:a","64k",str(tmp)],
                    input=y.astype('float32').tobytes(),check=True)

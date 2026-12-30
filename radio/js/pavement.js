@@ -4,10 +4,19 @@ export const LEAD_RADIUS=12, TAXI_RADIUS=8;
 
 // A through lane stays straight past the bay. Only an aircraft stopping
 // for checks follows its painted lead-in and lead-out, tangent at both ends.
-export function bayLane(node,exit) {
+export function bayLane(node,exit,next) {
   const {depth,reach}=node.bay;
   const h=node.hdg*Math.PI/180,dx=Math.sin(h),dz=-Math.cos(h);
   const lane=[];
+  // A return to parking goes the other way along the parallel taxiway.
+  // Turn within the open pad, then join the centerline facing the ramp.
+  if(exit&&next&&(next.x-node.x)*dx+(next.z-node.z)*dz<0){
+    for(let i=1;i<=24;i++){
+      const arc=i*Math.PI/24,along=depth*.5*Math.sin(arc),across=depth*.5*(1-Math.cos(arc));
+      lane.push({x:node.x+dx*along-dz*across,z:node.z+dz*along+dx*across,y:0,ground:true});
+    }
+    return lane;
+  }
   for(let i=0;i<=20;i++){
     const t=(exit?i:20-i)/20;
     const along=(exit?1:-1)*(3+(reach-3)*t);

@@ -5,7 +5,7 @@ import {practiceCases as situations} from "../radio/data/school.js";
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 const {chromium,webkit,devices}=createRequire(import.meta.url)("playwright-core");
-const base=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
+const base=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/classic.html";
 const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]
@@ -112,6 +112,7 @@ async function check(device){
     await p.waitForSelector("#fs-ptt-btn");
     assert.ok(await p.isVisible("#fs-sayagain"));
   } else {
+    await p.tap("#choose-flight");
     await p.tap("[data-mission=sqf-pattern-first]");
     await p.waitForSelector("#fs-dock");
     assert.ok(await p.isVisible("#hear-example"));

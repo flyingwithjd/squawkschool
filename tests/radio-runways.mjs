@@ -2,7 +2,7 @@ import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
-const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
+const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/classic.html";
 const airports=[
   ["KSQA","sqf-pattern-first","24","122.7","left"],
   ["KSQT","sqf-inbound","30","122.8","right"],
@@ -25,6 +25,7 @@ try {
     await p.goto(home);
     assert.equal(await p.locator(".rd-runways").count(),0);
     for(const [id,mission,runway,freq,side] of airports){
+      await p.click("#choose-flight");
       const select=p.locator("#choose-stage");
       await select.waitFor({state:"attached"});
       if(await select.isVisible())await select.selectOption(id);

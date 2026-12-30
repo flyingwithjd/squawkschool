@@ -1,6 +1,6 @@
 // Tappable plain-language terms for the Radio Trainer (same look as the main course's glossary popovers).
-import { RADIO_TERMS, TERM_PATTERNS } from "../data/terms.js?v=dacae2cad9";
-import { esc } from "../../js/core/util.js?v=dacae2cad9";
+import { RADIO_TERMS, TERM_PATTERNS } from "../data/terms.js?v=352907c997";
+import { esc } from "../../js/core/util.js?v=352907c997";
 
 const COMBINED = new RegExp(TERM_PATTERNS.map(([, re]) => `(${re.source})`).join("|"), "gi");
 
@@ -24,6 +24,8 @@ const aliases={
   "say your position":"say position","say your altitude":"say altitude","say your intentions":"say intentions",
   "say your parking":"say parking","say your direction of flight":"say direction of flight",
   "hold short line":"hold short","holding short":"hold short","the 45":"45°","45 degree exit":"45° exit",
+  "alternate midfield entry":"direct midfield","45 entry":"45°","the forty five":"45°","forty five entry":"45°",
+  "tear drop":"teardrop","teardrop to the 45":"teardrop","teardrop to 45":"teardrop","teardrop to the forty five":"teardrop",
   "no joy":"negative contact","looking for traffic":"negative contact","call sign":"callsign","tail number":"callsign",
   "short callsign":"callsign","last three":"callsign","last 3":"callsign","class delta":"Class D","class charlie":"Class C",
   "full callsign":"callsign","abbreviated callsign":"callsign","shorten callsign":"callsign",
@@ -98,6 +100,7 @@ export function initTermPopovers() {
   popEl.setAttribute("aria-label", "Definition");
   popEl.hidden = true;
   document.body.appendChild(popEl);
+  let anchor;
   const close = () => { popEl.hidden = true; if (openBtn) openBtn.setAttribute("aria-expanded", "false"); openBtn = null; };
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-rterm]");
@@ -114,6 +117,7 @@ export function initTermPopovers() {
     b.setAttribute("aria-controls",popEl.id);
     b.setAttribute("aria-expanded", "true");
     const r = b.getBoundingClientRect();
+    anchor = r;
     const pw = Math.min(360, innerWidth - 24);
     popEl.style.width = pw + "px";
     popEl.style.left = Math.min(innerWidth - pw - 12, Math.max(12, r.left + r.width / 2 - pw / 2)) + "px";
@@ -134,6 +138,12 @@ export function initTermPopovers() {
       close();
     }
   },true);
-  window.addEventListener("scroll", e=>{if(e.target!==popEl)close()}, {capture:true,passive:true});
+  // Mobile browsers may deliver a queued scroll event after the tap.
+  // Dismiss the definition only when its term actually moves out from under it.
+  window.addEventListener("scroll", e=>{
+    if(!openBtn || e.target===popEl)return;
+    const r=openBtn.getBoundingClientRect();
+    if(!openBtn.isConnected || r.left!==anchor.left || r.top!==anchor.top)close();
+  }, {capture:true,passive:true});
   window.addEventListener("resize",close);
 }

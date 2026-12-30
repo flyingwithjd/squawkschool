@@ -1,8 +1,7 @@
 // Offline recording list for the default school and practice runways.
-// A station has 15 winds × 48 temperature/dew-point pairs × 28 pressures.
-// With two AWOS stations and six ATIS configurations (eight letters each),
-// that gives 1,008,000 broadcasts. Record at complete sentence boundaries
-// instead, keeping all runway instructions and the closing letter together.
+// Include each station as it operates in the scenario. A different
+// runway or an after-hours AWOS can change the recording at one airport.
+// Use complete sentence boundaries to keep related instructions together.
 import {ATIS_LETTERS, createAirport} from "../radio/data/airports.js";
 import {buildAwosBroadcast} from "../radio/data/missions.js";
 import {towerAtis} from "../radio/data/regional.js";
@@ -12,12 +11,15 @@ import {course, practiceCases} from "../radio/data/school.js";
 export function weatherCalls() {
   const seen = new Set();
   const calls = new Map();
-  for (const {airportId, crosswindBank, departureRunway, lahso} of [...course, ...practiceCases]) {
-    const key = JSON.stringify([airportId, crosswindBank, departureRunway, lahso]);
+  for (const meta of [...course, ...practiceCases]) {
+    const {airportId,departureRunway,lahso}=meta;
+    const config=meta.runways || {crosswindBank:meta.crosswindBank};
+    const {crosswindBank}=config;
+    const key = JSON.stringify([airportId, config, departureRunway, lahso]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const airport = createAirport(airportId, {crosswindBank});
-    const plan = runwayPlan(airportId, {crosswindBank});
+    const airport = createAirport(airportId, config);
+    const plan = runwayPlan(airportId, config);
     const towered = airport.type === "towered";
     const {dir, speed} = airport.defaultWind;
     const base = {

@@ -1,10 +1,10 @@
 // Fictional plan views. Hatch direction and color follow the FAA
 // Aeronautical Chart User's Guide, VFR terms and symbols, pp. 17–20.
-import {chips} from "./base.js?v=4b124b0b31";
-import {weatherWindow} from "./weather-window.js?v=4b124b0b31";
-import {mapBackground} from "./map-ink.js?v=4b124b0b31";
-import {overhead,shadow} from "./drafting.js?v=4b124b0b31";
-import {line,path,label,box,dot,many,grid,group,gold,ink,poly} from "./plot.js?v=4b124b0b31";
+import {chips} from "./base.js?v=352907c997";
+import {weatherWindow} from "./weather-window.js?v=352907c997";
+import {mapBackground} from "./map-ink.js?v=352907c997";
+import {overhead,shadow} from "./drafting.js?v=352907c997";
+import {line,path,label,box,dot,many,grid,group,gold,ink,poly} from "./plot.js?v=352907c997";
 
 const blue="#80c5ff",magenta="#ff9ed7";
 const types={

@@ -1,6 +1,6 @@
-import { ink, dim, gold, blue, green, red, bg, rad, num, digits, deg, many, poly, line, path, box, dot, group, label, arrow, tick, choice, range, trial } from "./plot.js?v=4b124b0b31";
-import { metal, steel, edge, shadow, aircraft, ridges, hangar, pine, compass } from "./drafting.js?v=4b124b0b31";
-import { cumulus,layer,mist,sea,drop,snow } from "./weather-art.js?v=4b124b0b31";
+import { ink, dim, gold, blue, green, red, bg, rad, num, digits, deg, many, poly, line, path, box, dot, group, label, arrow, tick, choice, range, trial } from "./plot.js?v=352907c997";
+import { metal, steel, edge, shadow, aircraft, ridges, hangar, pine, compass } from "./drafting.js?v=352907c997";
+import { cumulus,layer,mist,sea,drop,snow } from "./weather-art.js?v=352907c997";
 
 // AWH 25.2.3.4.5. The station is at the foot of the shaft. The pennant
 // goes at the far end. Leave a space before a lone half-barb.

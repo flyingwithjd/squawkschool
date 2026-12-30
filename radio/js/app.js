@@ -1,16 +1,16 @@
-import {towerStations} from "./controller-voices.js?v=dacae2cad9";
-import {pilotSpeech} from "./pilot-speech.js?v=dacae2cad9";
-import {course} from "../data/directory.js?v=dacae2cad9";
-import {bindPracticeLibrary,bindGuide} from "./practice-library.js?v=dacae2cad9";
-import {runwayPlan} from "../data/runways.js?v=dacae2cad9";
-import {localClips} from "./voice.js?v=dacae2cad9";
-import {nextFlight, stageOf, welcome, library, bindTraining, stageBrowser} from "./training.js?v=dacae2cad9";
-import {whenUnlocked, watchStartup, retryStartup} from "../../js/gate.js?v=dacae2cad9";
-import {esc} from "../../js/core/util.js?v=dacae2cad9";
-import {AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail} from "./callsign.js?v=dacae2cad9";
-import {pilotVoices, validPilotVoice} from "./voice-info.js?v=dacae2cad9";
-import {createRadioAudio} from "./audio.js?v=dacae2cad9";
-import {initTermPopovers} from "./terms.js?v=dacae2cad9";
+import {towerStations} from "./controller-voices.js?v=352907c997";
+import {pilotSpeech} from "./pilot-speech.js?v=352907c997";
+import {course} from "../data/directory.js?v=352907c997";
+import {bindPracticeLibrary,bindGuide} from "./practice-library.js?v=352907c997";
+import {runwayPlan} from "../data/runways.js?v=352907c997";
+import {localClips} from "./voice.js?v=352907c997";
+import {nextFlight, stageOf, welcome, audioSettings, library, bindTraining, stageBrowser, randomPanel} from "./training.js?v=352907c997";
+import {whenUnlocked, watchStartup, retryStartup} from "../../js/gate.js?v=352907c997";
+import {esc} from "../../js/core/util.js?v=352907c997";
+import {AIRCRAFT_TYPES, RADIO_AIRCRAFT, radioAircraft, buildCallsign, randomTail, sanitizeTail, validTail} from "./callsign.js?v=352907c997";
+import {pilotVoices, validPilotVoice} from "./voice-info.js?v=352907c997";
+import {createRadioAudio} from "./audio.js?v=352907c997";
+import {initTermPopovers} from "./terms.js?v=352907c997";
 
 const STORE_KEY = "sqs.radio.v1";
 
@@ -23,6 +23,7 @@ function loadStore() {
       const aircraft=radioAircraft(parsed);
       return {
         tail: validTail(parsed.tail)?sanitizeTail(parsed.tail):"N172SP",
+        overlap:["off","busy","next"].includes(parsed.overlap)?parsed.overlap:"occasional",
         scope:["towered","nontowered"].includes(parsed.scope)?parsed.scope:"any",
         previousTail:parsed.previousTail,
         model: aircraft.model,
@@ -43,7 +44,7 @@ function loadStore() {
     }
   } catch (e) {}
   return {
-    scope:"any",
+    scope:"any",overlap:"occasional",
     tail: "N172SP",
     model: "c172", type: "Skyhawk",
     realism: "guided",
@@ -115,6 +116,15 @@ function clearActive() {
 // ==================== HUB VIEW ====================
 function renderHub(previous) {
   if(!previous?.id || !Array.isArray(previous.ids))previous=null;
+  if(previous?.view==="scenario")return openStudyGuide(previous);
+  const url=new URL(location.href);
+  if(["study","scenarios","listening","practice","frequency"].includes(url.searchParams.get("training"))){
+    if(url.searchParams.get("training")==="frequency"){
+      for(const key of ["field","start","seed","density"])url.searchParams.delete(key);
+    }
+    for(const name of ["training","case","call","taxi"])url.searchParams.delete(name);
+    history.replaceState(null,"",url);
+  }
   // An import can't be aborted. Release the controls and ignore its eventual
   // result if Activities returns here before the flight opens.
   if (pendingLaunch) {
@@ -133,7 +143,14 @@ function renderHub(previous) {
 
   main.innerHTML = `
     <div class="rd-hub school">
-      ${welcome(store)}
+      <div class="rd-heading">
+        <h1>Radio Trainer</h1>
+        <button type="button" id="audio-open" class="btn" aria-controls="rd-settings" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9" cy="7" r="2.6"/><circle cx="15" cy="17" r="2.6"/></svg>
+          <span id="rd-identity"></span> Settings
+        </button>
+      </div>
+      <section class="rd-prefs" id="rd-settings" aria-label="Radio settings" hidden>
       <section aria-label="Your aircraft" class="rd-plane">
         <label>Aircraft
           <select id="rd-aircraft">
@@ -149,13 +166,8 @@ function renderHub(previous) {
             Random
           </button>
         </div>
-        <button type="button" id="audio-open" aria-controls="rd-settings" aria-expanded="false">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9" cy="7" r="2.6"/><circle cx="15" cy="17" r="2.6"/></svg>
-          Audio &amp; settings
-        </button>
         <small id="tail-note" role="status"></small>
       </section>
-      <section class="rd-prefs" id="rd-settings" aria-label="Radio settings" hidden>
         <div class="rd-setup">
           <section>
             <label class="label" for="rd-cs-type">Radio callsign</label>
@@ -181,10 +193,14 @@ function renderHub(previous) {
         </section>
       </div>
 
+        ${audioSettings(store)}
+      </section>
+      ${welcome(store)}
       ${library(store)}
       ${stageBrowser(store)}
+      ${randomPanel(store)}
       <p class="rd-fict">Fictional practice airports. Check current publications and review local procedures with your instructor.</p>
-      <section class="rd-slang-sec" hidden aria-labelledby="guide-title">
+      <section id="phrasebook" class="rd-slang-sec" hidden aria-labelledby="guide-title">
         <div class="rd-finder">
           <h2 id="guide-title">What you’ll hear</h2>
           <input type="search" placeholder="Find a phrase" aria-label="Find a phrase in the guide" autocomplete="off">
@@ -202,16 +218,16 @@ function renderHub(previous) {
     let dependencies;
     try {
       dependencies=await Promise.all([
-        import("../data/school.js?v=dacae2cad9"),import("../data/missions.js?v=dacae2cad9"),
-        import("../data/airports.js?v=dacae2cad9")
+        import("../data/school.js?v=352907c997"),import("../data/cross-country.js?v=352907c997"),
+        import("../data/airports.js?v=352907c997")
       ]);
     } catch(error) { if(host.isConnected && !host.hidden)retryStartup(error,false); return; }
     if(!host.isConnected || host.hidden)return;
-    const [{course,practiceCases,withFlightSeed},{journey,secondLeg},{randomWeather}]=dependencies;
+    const [{course,practiceCases,withFlightSeed},{arrivals},{randomWeather,createAirport}]=dependencies;
     host.querySelectorAll("details").forEach(d=>d.remove());
     const aircraft=buildCallsign(store.tail,store.type);
     const atTwinStar=buildCallsign(store.tail,store.type,"KSQT");
-    const lessons=[...course.filter(m=>m.id!==journey.id),secondLeg].sort((a,b)=>a.order-b.order);
+    const lessons=[...course.filter(m=>m.id!=="field-to-regional"),...arrivals].sort((a,b)=>a.order-b.order);
     const list=document.createDocumentFragment();
     const reviewBtn=host.querySelector("#review-only");
     for (const meta of [...lessons,...practiceCases]) {
@@ -219,14 +235,15 @@ function renderHub(previous) {
       const group=document.createElement("details");
       group.className="rd-prefs";
       group.dataset.airport=meta.airportId;
-      const plan=runwayPlan(meta.airportId,meta.crosswindBank?{crosswindBank:true}:{});
-      group.innerHTML="<summary>"+esc(meta.local?meta.title:plan.text(meta.title))+"</summary>";
-      const weather=randomWeather(meta.airportId);
+      const plan=runwayPlan(meta.airportId,meta.runways || (meta.crosswindBank?{crosswindBank:true}:{}));
+      const leg=meta.id==="regional-to-twin"?(meta.arrival?" · Arrival":" · Departure"):"";
+      group.innerHTML="<summary>"+esc((meta.local?meta.title:plan.text(meta.title))+leg)+"</summary>";
+      const weather=randomWeather(meta.airportId,createAirport(meta.airportId,meta.runways));
       if(meta.lahso)weather.lahso=true;
       if(meta.departureRunway)weather.departureRunway=meta.departureRunway;
       const seed=(Math.random()*2**31)|0;
       const run=withFlightSeed(seed,()=>plan.scenario(meta.build(cs,weather,store.realism)));
-      for(const step of run.steps.filter(s=>s.evalSpec && s.hint && (!meta.arrival || ["following","transponder","traffic","release"].includes(s.id)))) {
+      for(const step of run.steps.filter(s=>s.evalSpec && s.hint && (meta.id!=="field-to-regional" || ["following","transponder","traffic","release"].includes(s.id)))) {
         const btn=document.createElement("button");
         btn.className="rd-answer";
         btn.dataset.call=meta.id+"/"+step.id;
@@ -235,7 +252,7 @@ function renderHub(previous) {
         btn.textContent=(review?"Review · ":"")+step.prompt;
         btn.onclick=()=>{
           audio.unlock();
-          openFlight({id:meta.id,single:step.id,selection:{seed,weather},practice:{view:"single",ids:[meta.id],call:btn.dataset.call,
+          openFlight({id:meta.id,single:step.id,selection:{seed,weather,arrival:!!meta.arrival},practice:{view:"single",ids:[meta.id],call:btn.dataset.call,
             search:host.querySelector("input").value,airport:host.querySelector("select").value,
             review:reviewBtn.getAttribute("aria-pressed")==="true"}});
         };
@@ -302,6 +319,7 @@ function renderHub(previous) {
     if(!main.querySelector(".rd-slang-sec").hidden)guide.show();
     const c = buildCallsign(store.tail, store.type);
 
+    main.querySelector("#rd-identity").textContent=store.type+" "+store.tail;
     previewEl.innerHTML = `
       <span class="mono">Initial call (full · AIM 4-2-4)</span>
       <div><b>"${esc(c.fullSpoken)}"</b></div>
@@ -315,9 +333,9 @@ function renderHub(previous) {
 
   function refreshRealismDesc() {
     realismDesc.textContent={
-      learn:"Follow examples as the aircraft flies each leg for you.",
-      practice:"Make your own calls. Open Example for help.",
-      checkride:"Timed calls in real time. No hints or pauses."
+      learn:"Follow the examples on each leg.",
+      practice:"Make your own calls with hints on request.",
+      checkride:"Timed calls without hints or pauses."
     }[store.mode];
   }
 
@@ -371,10 +389,10 @@ function renderHub(previous) {
   refreshRealismDesc();
   renderMissionGrid();
   if(previous?.view==="single"){
-    main.querySelector('[data-tab="4"]').click();
+    main.querySelector('[data-library="4"]').click();
   }else if(previous){
     const fromGuide=previous.view==="guide";
-    main.querySelector(fromGuide?'[data-tab="6"]':'[data-tab="7"]').click();
+    main.querySelector(fromGuide?'[data-library="6"]':'[data-tab="7"]').click();
     const row=main.querySelector(`[data-${fromGuide?"guide-practice":"situation"}="${previous.id}"]`);
     row?.focus({preventScroll:true});
     row?.scrollIntoView({block:"nearest"});
@@ -404,7 +422,7 @@ function renderHub(previous) {
     refreshCallsignPreview();
     showAircraft();
     if (!store.light && !navigator.connection?.saveData && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      stage??=import("../../js/views/hero172.js?v=dacae2cad9").then(async m=>{
+      stage??=import("../../js/views/hero172.js?v=352907c997").then(async m=>{
         if(!preview.isConnected)return;
         const view=await m.mountHero172(preview,true,store.model);
         if(view)poster.remove();
@@ -487,8 +505,8 @@ async function openFlight(options) {
   try {
     if (!session.launch || (!store.light && !session.createAirportScene)) {
       const [{launch},scene]=await Promise.all([
-        import("./flight.js?v=dacae2cad9"),
-        store.light ? null : import("./scene3d.js?v=dacae2cad9").catch(()=>{
+        import("./flight.js?v=352907c997"),
+        store.light ? null : import("./scene3d.js?v=352907c997").catch(()=>{
           if (pendingLaunch===ready) showToast("3D unavailable. Switched to the airport map.");
         })
       ]);
@@ -499,7 +517,7 @@ async function openFlight(options) {
     if (options.link) {
       const query = new URLSearchParams(location.search);
       if (query.has("lesson") && !query.has("lab")) {
-        options.fromLesson = await import("../../js/core/lesson-return.js?v=dacae2cad9")
+        options.fromLesson = await import("../../js/core/lesson-return.js?v=352907c997")
           .then(m=>m.lessonReturn(query.get("lesson"))).catch(()=>null);
         if (pendingLaunch!==ready) return;
       }
@@ -516,5 +534,50 @@ async function openFlight(options) {
   }
 }
 
+async function openFrequency(){
+  if(pendingLaunch)return;
+  const ready=pendingLaunch=watchStartup();
+  clearActive();
+  delete window.__rd;
+  clips.clear();
+  audio.setMuted(false);
+  try{
+    const {mountFrequency}=await import("./frequency.js?v=352907c997");
+    if(pendingLaunch!==ready)return;
+    document.title="Busy frequency · Radio Trainer · Squawk School";
+    window.scrollTo({top:0,behavior:"instant"});
+    session.cleanup=mountFrequency(session);
+    ready();
+  }catch(error){if(pendingLaunch===ready)retryStartup(error,false)}
+  finally{if(pendingLaunch===ready)releaseHub()}
+}
+
+async function openStudyGuide(initial){
+  if(pendingLaunch)return;
+  const ready=pendingLaunch=watchStartup();
+  clearActive();
+  delete window.__rd;
+  clips.clear();
+  audio.setMuted(false);
+  try{
+    const {mountStudyGuide}=await import("./study-guide.js?v=352907c997");
+    if(pendingLaunch!==ready)return;
+    document.title="Radio call study guide · Radio Trainer · Squawk School";
+    window.scrollTo({top:0,behavior:"instant"});
+    session.cleanup=mountStudyGuide(main,{store,audio,initial,
+      launch:(id,practice,selection)=>openFlight({id,practice,selection})});
+    ready();
+  }catch(error){if(pendingLaunch===ready)retryStartup(error,false)}
+  finally{if(pendingLaunch===ready)releaseHub()}
+}
+
 initTermPopovers();
-whenUnlocked(() => new URL(location.href).searchParams.has("flight") ? openFlight({link:true}) : renderHub());
+whenUnlocked(()=>{
+  const query=new URL(location.href).searchParams;
+  if(query.has("flight"))return openFlight({link:true});
+  if(query.get("training")==="frequency")return openFrequency();
+  if(["study","scenarios"].includes(query.get("training")))return openStudyGuide();
+  renderHub();
+  const tab={listening:3,practice:7}[query.get("training")];
+  if(typeof tab==="number")main.querySelector(`[data-tab="${tab}"]`)?.click();
+});

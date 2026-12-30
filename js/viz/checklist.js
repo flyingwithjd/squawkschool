@@ -1,10 +1,10 @@
 // One open-book rehearsal in the tool, the GL1 preflight and Flight Lab.
 // There is no score. Opening a location is navigation, never evidence of inspection.
-import { h, esc } from "../core/util.js?v=4b124b0b31";
-import { rememberPanel } from "../core/skyhawk.js?v=4b124b0b31";
-import { checklistStyle, checklistState, aircraft, readPhase, writePhase, selectedScenario, walkExample, nextWalk } from "../core/checklists.js?v=4b124b0b31";
-import { book, emergencies, edition, scenarios, nextPhase, afh, gumpsRef } from "../../data/checklists/catalog.js?v=4b124b0b31";
-import { plan, illustration, samples } from "./checklist-art.js?v=4b124b0b31";
+import { h, esc } from "../core/util.js?v=352907c997";
+import { rememberPanel } from "../core/skyhawk.js?v=352907c997";
+import { checklistStyle, checklistState, aircraft, readPhase, writePhase, selectedScenario, walkExample, nextWalk } from "../core/checklists.js?v=352907c997";
+import { book, emergencies, edition, scenarios, nextPhase, afh, gumpsRef } from "../../data/checklists/catalog.js?v=352907c997";
+import { plan, illustration, samples } from "./checklist-art.js?v=352907c997";
 
 const chevron = `<svg viewBox="0 0 16 16" aria-hidden="true" class="cl-v"><path d="m3 6 5 5 5-5"/></svg>`;
 const check = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.5 8 4 4 7-8"/></svg>`;
@@ -26,9 +26,9 @@ export async function mount(host,opts={}){
   const uid="cl-"+(++serial);
   const loader=h("div",{class:"cl-loading",role:"status"},"Opening checklist…");
   host.append(loader);
-  const make = walk ? (await import("../../data/checklists/preflight.js?v=4b124b0b31")).preflight :
-    urgent ? (await import("../../data/checklists/emergency.js?v=4b124b0b31")).emergency :
-    (await import("../../data/checklists/normal.js?v=4b124b0b31")).normal;
+  const make = walk ? (await import("../../data/checklists/preflight.js?v=352907c997")).preflight :
+    urgent ? (await import("../../data/checklists/emergency.js?v=352907c997")).emergency :
+    (await import("../../data/checklists/normal.js?v=352907c997")).normal;
   if(!host.isConnected)return;
   const q=s=>root.querySelector(s);
   const phone=matchMedia("(max-width: 460px)");

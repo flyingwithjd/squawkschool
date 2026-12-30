@@ -48,7 +48,8 @@ function check(meta,flight,airport) {
       const at=positions.get(trafficId);
       if(/short final/i.test(text))assert.equal(at,"short_fin",label);
       if(/three[ -]mile (?:straight|final)/i.test(text))assert.equal(at,"final_3mi",label);
-      if(/(?:right|left) downwind/i.test(text))assert.equal(at,"dw_30",label);
+      if(/on the forty-five for (?:right|left) downwind/i.test(text))assert.equal(at,"entry_45",label);
+      else if(/(?:right|left) downwind/i.test(text))assert.equal(at,"dw_30",label);
       if(/(?:right|left) base/i.test(text))assert.equal(at,"base_30",label);
       if(/still on Runway/i.test(text))assert.equal(at,"rwy_30_mid",label);
       if(/clear of Runway/i.test(text))exit(at,text,label);
@@ -62,7 +63,10 @@ function check(meta,flight,airport) {
       previousSpeaker=speaker;
     }
     if(step.evalSpec){
-      if(!airport.nodes[position].ground)assert.notEqual(position,previousCall,label+" repeated call without flying");
+      if(!airport.nodes[position].ground && position===previousCall){
+        assert.ok(step.freqKey!==previousLeg?.freqKey || step.kind==="readback" && previousLeg?.atcReply,
+          label+" repeated call without flying or receiving a new instruction");
+      }
       if(step.id==="circuit-1")assert.match(step.prompt,/touch-and-go/i,label);
       if(/^clear_/.test(position)){
         const id=exit(position,step.hint,label);
@@ -76,8 +80,11 @@ function check(meta,flight,airport) {
         assert.equal(position,"dw_30",label);
         assert.ok(["short_fin","final_3mi"].includes(positions.get("visitor")),label+" follow target off final");
       }
-      if(/extending/i.test(step.hint))awaitingExtension=true;
+      if(/extending upwind/i.test(step.hint)){
+        assert.deepEqual(step.replyPath,["long_upwind","late_cross_30"],label+" turned too early");
+      }else if(/extending/i.test(step.hint))awaitingExtension=true;
       previousCall=position;
+      if(meta.runways?.advisories)previousLeg=step;
     }
     const choice=step.choices?.find(c=>c.correct);
     const path=step.replyPath || choice?.path || [];
@@ -86,9 +93,15 @@ function check(meta,flight,airport) {
       assert.ok(moves.length && step.trafficCue,label);
     }
     if(position==="hs_30" && (!path.length || path.at(-1)===position) && moves.length){
-      const turn=moves.find(m=>m.path.includes("rwy_30_td")||m.path.includes("rwy_30_ex"));
+      const turn=moves.find(m=>m.path.includes("rwy_30_rot")||m.path.includes("rwy_30_td")||m.path.includes("rwy_30_ex"));
       if(turn?.path.includes("rwy_30_rot"))assert.equal(turn.path.at(-1),"upwind_30",label);
-      else assert.ok(turn?.path.at(-1)==="clear_mid",label+" should show the full exit");
+      else if(!turn&&positions.get("visitor")==="upwind_30"){
+        // A go-around clears the runway in the air. The second airplane
+        // must already be beyond the hold markings before its taxi back.
+        assert.equal(positions.get("rolling"),"clear_mid");
+        assert.ok(moves.find(m=>m.id==="visitor").path.includes("cross_30"));
+        assert.equal(moves.find(m=>m.id==="rolling").path.at(-1),"ramp");
+      }else assert.ok(turn?.path.at(-1)==="clear_mid",label+" should show the full exit");
       assert.ok(step.trafficMoves || step.waitForTraffic,label+" must wait at hold line");
       holds++;
     }
@@ -157,11 +170,12 @@ try {
       }
     }
     for(const meta of [...course.filter(m=>m.kind==="nontowered"),...drills]){
-      const id=meta.airportId,airport=createAirport(id,{field}),plan=runwayPlan(id,{field});
+      const id=meta.airportId,selection={...meta.runways,field},airport=createAirport(id,selection),plan=runwayPlan(id,selection);
       const flight=plan.scenario(meta.build(pilot,randomWeather(id,airport)));
       if(meta.situation){
         const end=flight.steps.at(-1);
-        assert.ok(end.replyPath || end.trafficMoves,meta.id+" has no closing movement");
+        if(end.freqKey==="approach")assert.ok(end.atcReply?.text.includes("radar contact"),meta.id+" missing identification");
+        else assert.ok(end.replyPath || end.trafficMoves,meta.id+" has no closing movement");
         if(meta.id==="radio-wait" || meta.id==="radio-merge")assert.equal(end.replyPath,undefined);
         if(meta.id==="radio-distance")assert.equal(end.trafficMoves,undefined);
         if(meta.id==="radio-occupied")assert.equal(end.replyPath[0],"low_30");

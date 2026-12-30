@@ -1,4 +1,4 @@
-import {LEAD_RADIUS,TAXI_RADIUS,bayLane} from "./pavement.js?v=dacae2cad9";
+import {LEAD_RADIUS,TAXI_RADIUS,bayLane} from "./pavement.js?v=352907c997";
 // Plan speed against distance once per leg. A time-compressed straight can
 // run quickly, but the same groundspeed through a taxi corner looks like a skid.
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -283,13 +283,13 @@ export function buildShapedWaypoints(startWp, targetNodes) {
     const cur = rawWps[i];
     if(prev.ground && cur.ground && prev!==cur) {
       if(prev.bay){
-        shaped.push(...bayLane(prev,true));
+        shaped.push(...bayLane(prev,true,cur));
         shaped.at(-1).bayExit=true;
       }
       if(cur.bay)shaped.push(...bayLane(cur,false));
     }
     // Give a course reversal room to develop outside the pattern.
-    for(const point of cur.via||[])shaped.push({...point,y:cur.y,ground:false});
+    for(const point of cur.via||[])shaped.push({...point,y:cur.y,ground:!!cur.ground});
     // Finish lining up tangent to the runway even when stopping to wait.
     if (cur.lineUp && prev.ground && !prev.onRunway) {
       const forward=unit(cur.hdg), r=LEAD_RADIUS;

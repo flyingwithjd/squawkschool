@@ -1,4 +1,5 @@
-import {buildCallsign,canAbbreviate} from "../js/callsign.js?v=dacae2cad9";
+import {buildCallsign,canAbbreviate} from "../js/callsign.js?v=352907c997";
+import {spokenExample} from "../js/phraseology.js?v=352907c997";
 
 // AIM 4-2-4. Each controller first identifies the aircraft in full. Only a
 // later transmission from that controller can introduce a shorter address.
@@ -46,6 +47,23 @@ export function controllerCalls(run,cs){
   return run;
 }
 
+// Apply this after the airport has supplied its runway number. Keep the
+// intact instruction for matching the recording, but send only what the
+// pilot heard to device speech, the transcript, replays and the radio log.
+function lostWords(msg){
+  const kind=msg?.breakup;
+  if(typeof kind!=="string")return;
+  const comma=msg.text.indexOf(",");
+  const body=msg.text.slice(comma+1).trim();
+  const instruction=spokenExample(body);
+  const heard=kind==="squawk" ? body.replace(/(squawk \w+) \w+ \w+ /i,"$1 [static] "):
+    kind==="taxiway" ? body.replace(/(taxi via )\w+/i,"$1[static]"):
+    body.replace(/^hold short /i,"[static] ");
+  if(!heard.includes("[static]"))throw Error("No dropout cue for "+instruction);
+  msg.text=msg.text.slice(0,comma+1)+" "+heard;
+  msg.breakup={kind,instruction};
+}
+
 // JO 7110.65 2-4-20 and 2-4-9. Use November with the full registration
 // and in formal abbreviations. In real traffic, students also hear just
 // the last three. Resolve the wording once so text, audio and replay agree.
@@ -67,7 +85,7 @@ export function controllerDelivery(run,cs,{seed=0,guided=false}={}){
       // Learn models the formal abbreviation first. On busier exchanges
       // keep some prefixed calls, in a repeatable order for each station.
       const formalAt=1+((seed>>>stationBits[station])&1);
-      const formal=guided ? shortCount!==1 : shortCount%3===formalAt;
+      const formal=msg.preferPrefix || (guided ? shortCount!==1 : shortCount%3===formalAt);
       name=formal?atc.abbrevSpoken:atc.slangSpoken;
       shortCount++;
     }
@@ -79,6 +97,7 @@ export function controllerDelivery(run,cs,{seed=0,guided=false}={}){
       shortCount=0;
     }
     address(step.broadcast);
+    lostWords(step.broadcast);
     address(step.atcReply || step.atcConfirm);
     address(step.arrivalAtc);
     address(step.readbackChallenge,true);

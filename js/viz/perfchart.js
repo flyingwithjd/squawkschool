@@ -1,8 +1,8 @@
 // Practice nomograph. The relationships are illustrative, never approved
 // performance data. Each close-up uses the same scale and trace as the overview.
-import { frame,slider,chips,svg } from "./base.js?v=4b124b0b31";
-import { h } from "../core/util.js?v=4b124b0b31";
-import { gold,blue,ink,dim,bg,path,poly,line,dot,box,label,many,num } from "./plot.js?v=4b124b0b31";
+import { frame,slider,chips,svg } from "./base.js?v=352907c997";
+import { h } from "../core/util.js?v=352907c997";
+import { gold,blue,ink,dim,bg,path,poly,line,dot,box,label,many,num } from "./plot.js?v=352907c997";
 
 const START={oat:25,pa:4000,w:2400,v:10};
 const byAir=(pa,oat)=>1050*Math.exp((pa+118.8*(oat-15+.002*pa))/9500);

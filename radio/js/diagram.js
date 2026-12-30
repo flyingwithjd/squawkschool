@@ -1,5 +1,5 @@
-import {coursePlan,buildShapedWaypoints} from "./motion.js?v=dacae2cad9";
-import {pavement} from "./pavement.js?v=dacae2cad9";
+import {coursePlan,buildShapedWaypoints} from "./motion.js?v=352907c997";
+import {pavement} from "./pavement.js?v=352907c997";
 // Moving map and airport diagram for the radio trainer.
 // Supports true-heading rotated runways (10L/28R, 10R/28L, 12/30), Class C 5 NM magenta ring,
 // dynamic 10 NM auto-framing, live-moving choreographed ADS-B traffic, and pulsing active-speaker rings.
@@ -536,6 +536,15 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
     if(view==="airport")vb=VB_GROUND;
     if(banks[view])vb=banks[view];
     if(view==="follow")vb={x:x-161,y:z-161,w:322,h:322};
+    // In a guided readback the student needs both ends of the current
+    // clearance. Keep even the last hold line inside the usable map.
+    if(view==="route" && guideNodes.length>1){
+      const xs=[x,...guideNodes.map(p=>p.x)],zs=[z,...guideNodes.map(p=>p.z)];
+      const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...zs),bottom=Math.max(...zs);
+      const ratio=rect.width/Math.max(rect.height,1)||1;
+      const h=Math.max(200,(right-left+158)/ratio,bottom-top+158),w=h*ratio;
+      vb={x:(left+right-w)/2,y:(top+bottom-h)/2,w,h};
+    }
     svg.setAttribute("viewBox", `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
     fitTexts(vb,rect);
 
@@ -550,7 +559,8 @@ export function createAirportDiagram(host, airport, { compact = false, preview =
       patternLine.setAttribute("opacity", onGround ? "0.18" : "0.78");
       patternLine.setAttribute("stroke-width", (onGround ? 1.8 : 2.6 * Math.min(1.8, curIconScale)).toFixed(1));
     }
-    routePath.setAttribute("stroke-width", (onGround ? 3.4 : 4.2 * Math.min(1.8, curIconScale)).toFixed(1));
+    routePath.setAttribute("stroke-width", (view==="route" ? 4.2/pxPerUnit :
+      onGround ? 3.4 : 4.2 * Math.min(1.8, curIconScale)).toFixed(1));
 
     if (!onGround) {
       gpsLine.setAttribute("x1", x.toFixed(1));

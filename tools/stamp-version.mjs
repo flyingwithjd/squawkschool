@@ -26,17 +26,22 @@ if (!section) {
   if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== source) fs.writeFileSync(file, source);
 }
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".js") ? [path.join(d, e.name)] : []));
+// The stand-alone trainer shares radio recordings, traffic and grading.
+const liveDir = path.join(ROOT, "radio-live");
+const liveEntries = ["index.html", "models/index.html"].map(f => path.join(liveDir, f)).filter(f => fs.existsSync(f));
 const files = [
   ...walk(path.join(ROOT, "js")),
   ...walk(path.join(ROOT, "data")),
   ...walk(path.join(ROOT, "landing")),
+  ...(fs.existsSync(liveDir) ? walk(liveDir) : []),
   ...(fs.existsSync(path.join(ROOT, "radio")) ? walk(path.join(ROOT, "radio")) : []),
 ].sort();
 const CSS = path.join(ROOT, "css/app.css"), HTML = path.join(ROOT, "index.html");
-const RCSS = path.join(ROOT, "radio/css/radio.css"), RHTML = path.join(ROOT, "radio/index.html");
+const RCSS = path.join(ROOT, "radio/css/radio.css"), RHTML = path.join(ROOT, "radio/classic.html");
 const LCSS = path.join(ROOT, "landing/style.css"), LHTML = path.join(ROOT, "landing/index.html");
 const extra = [
-  RCSS, path.join(ROOT, "radio/css/school.css"), RHTML, LCSS, LHTML, path.join(ROOT, "assets/brand/squawk-mark.svg"),
+  ...liveEntries, path.join(liveDir,"live.css"), path.join(liveDir,"home.css"), path.join(liveDir,"com.css"), path.join(liveDir,"models/views.css"),
+  RCSS, path.join(ROOT, "radio/css/school.css"), path.join(ROOT, "radio/css/frequency.css"), RHTML, LCSS, LHTML, path.join(ROOT, "assets/brand/squawk-mark.svg"),
   ...["activities", "ground", "learn", "study-path", "flight-lab", "checklists"].map(name => path.join(ROOT, `css/${name}.css`)),
 ].filter(f => fs.existsSync(f));
 // The generated links are part of the stamped build, including the home page.
@@ -58,8 +63,9 @@ const V = hash.digest("hex").slice(0, 10), Q = "?v=" + V;
 const sectionDir = section && path.join(ROOT, section) + path.sep;
 let changed = 0;
 const put = (f, t) => {
-  if (sectionDir && !f.startsWith(sectionDir)) return;
-  if (skipRadio && f.startsWith(path.join(ROOT, "radio") + path.sep)) return;
+  const radioFile = f.startsWith(path.join(ROOT, "radio") + path.sep) || f.startsWith(liveDir + path.sep);
+  if (sectionDir && !f.startsWith(sectionDir) && !(section === "radio" && radioFile)) return;
+  if (skipRadio && radioFile) return;
   if (!fs.existsSync(f) || fs.readFileSync(f, "utf8") !== t) { fs.writeFileSync(f, t); changed++; }
 };
 for (const f of files) { let t = strip(fs.readFileSync(f, "utf8"));
@@ -96,12 +102,37 @@ if (!skipRadio && fs.existsSync(RHTML)) {
   let rhtml = strip(fs.readFileSync(RHTML, "utf8"));
   rhtml = rhtml
     .replace(/href="\.\.\/css\/app\.css"/, `href="../css/app.css${Q}"`)
-    .replace(/href="\.\/css\/(radio|school)\.css"/g, `href="./css/$1.css${Q}"`)
+    .replace(/href="\.\/css\/(radio|school|frequency)\.css"/g, `href="./css/$1.css${Q}"`)
     .replace(/src="\.\/js\/app\.js"/, `src="./js/app.js${Q}"`)
     .replace(/("three":\s*"[^"]+?\.js)"/, `$1${Q}"`)
     .replace(/<meta name="build" content="[^"]*">\n?/, "")
     .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`);
   put(RHTML, stampMenu(rhtml));
+}
+for (const entry of liveEntries) {
+  const stamped = strip(fs.readFileSync(entry, "utf8"))
+    .replace(/((?:src|href)="[^"]+?\.(?:css|js))"/g, `$1${Q}"`)
+    .replace(/(<meta name="theme-color"[^>]*>\n)/, `$1<meta name="build" content="${V}">\n`);
+  put(entry, stamped);
+  // Keep the established address for the new trainer. Old lesson and
+  // Flight Lab links still require the original missions and return path.
+  if (!skipRadio && entry === path.join(liveDir,"index.html")) {
+    const {missions} = await import("../radio-live/plans.js");
+    const route = `<!-- Generated from /radio-live/index.html by tools/stamp-version.mjs -->
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const live = ${JSON.stringify(missions.map(m=>m.id))};
+  if (["training","legacy","classic","lab","lesson"].some(k=>q.has(k)) ||
+      (q.has("flight") && !q.has("field") && !live.includes(q.get("flight")))) {
+    location.replace("./classic.html" + location.search + location.hash);
+  }
+})();
+</script>`;
+    put(path.join(ROOT,"radio/index.html"), stamped
+      .replace(/(href|src)="\.\//g, '$1="../radio-live/')
+      .replace('<meta charset="utf-8">', '$&\n'+route));
+  }
 }
 const landing = strip(fs.readFileSync(LHTML, "utf8"))
   .replace(/((?:src|href)="[^"]+?\.(?:css|js))"/g, `$1${Q}"`)

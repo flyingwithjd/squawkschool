@@ -1,13 +1,13 @@
-import {addRunwaySystems} from './runway-systems.js?v=dacae2cad9';
-import {pairTrafficLeg,pathTools} from "./motion.js?v=dacae2cad9";
-import {pavement} from "./pavement.js?v=dacae2cad9";
-import {addHorizon,horizonFor} from "./horizon.js?v=dacae2cad9";
-import {populateValley} from "./valley.js?v=dacae2cad9";
+import {addRunwaySystems} from './runway-systems.js?v=352907c997';
+import {pairTrafficLeg,pathTools} from "./motion.js?v=352907c997";
+import {pavement} from "./pavement.js?v=352907c997";
+import {addHorizon,horizonFor} from "./horizon.js?v=352907c997";
+import {populateValley} from "./valley.js?v=352907c997";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=dacae2cad9";
-import {trafficLocation} from "./diagram.js?v=dacae2cad9";
-import { buildAircraftModel } from "./aircraft-models.js?v=dacae2cad9";
+import {trafficModel} from "../data/traffic.js?v=352907c997";
+import {trafficLocation} from "./diagram.js?v=352907c997";
+import { buildAircraftModel } from "./aircraft-models.js?v=352907c997";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the
@@ -620,7 +620,7 @@ function buildAirportGeometry(airport, glows) {
     }
   }
 
-  return { root, skyGroup, beaconObj, updateAirportLights, windsocks, towerRadioWaves, towerLabel };
+  return { root, skyGroup, grid, beaconObj, updateAirportLights, windsocks, towerRadioWaves, towerLabel };
 }
 
 // The ramp vehicle uses the same paths and heading convention as traffic
@@ -666,7 +666,7 @@ function makeFuelTruck(glows) {
   }};
 }
 
-export function createAirportScene(container, airport, weather = null) {
+export function createAirportScene(container, airport, weather = null, {layoutTraffic} = {}) {
   const canvas = document.createElement("canvas");
   container.prepend(canvas);
 
@@ -841,7 +841,7 @@ export function createAirportScene(container, airport, weather = null) {
       else if(!speakerFocus)focusSpeaker({trafficId:id,watchTraffic:true,inspect:true});
     };
     container.append(button);
-    return {button,detail,name,label,width:144};
+    return {button,detail,name,label,id,width:144};
   }
 
   const projected=new THREE.Vector3();
@@ -893,6 +893,7 @@ export function createAirportScene(container, airport, weather = null) {
     // A line of aircraft on final can project onto the same edge. Keep
     // 6px between 144x44 tags, splitting into columns on short screens.
     if(!visibleTags.length)return;
+    if(layoutTraffic)return layoutTraffic(visibleTags,w,h);
     const rows=1+Math.floor((bottom-8)/50);
     let width=144;
     if(visibleTags.length>rows){
@@ -1610,6 +1611,9 @@ export function createAirportScene(container, airport, weather = null) {
 
     applyAircraftTransform(planeWrap, state);
     updateFootprint(shadow,state);
+    // Keep the taxi grid at pavement level. From pattern height the
+    // landmarks below the wing give a much stronger sense of distance.
+    env.grid.material.opacity=.46-.405*smootherstep(state.y/32);
     state.flap=flaps(state,dt);
     beamMesh.material.opacity=.024*(1-smootherstep(state.y/9));
     beamMesh.visible=state.y<9;
@@ -1737,7 +1741,10 @@ export function createAirportScene(container, airport, weather = null) {
       const ease=1-Math.exp(-2.8*dt);
       watchBlend+=(weight-watchBlend)*ease;
       watchAngle+=(weight*bearing-watchAngle)*ease;
-      const offset=orbit+lateral*(1-watchBlend)+watchAngle;
+      // Look across the fuselage and down over the wing after departure.
+      // Blend out before the pattern turns and keep final straight ahead.
+      const outbound=climb*smootherstep((beyond-175)/230)*smootherstep((along-.75)/.25);
+      const offset=orbit+lateral*(1-watchBlend)+watchAngle+side*31*outbound;
       // In a spacing 360 keep the view aligned with the airfield. The
       // aircraft should turn in front of the student, not carry the
       // horizon all the way around with it. Ease back in on rollout.
@@ -1752,8 +1759,8 @@ export function createAirportScene(container, airport, weather = null) {
         : desiredYaw;
       const axis=hdgToVec(followYaw);
       const back=Math.max(18.8+5*climb,(16+5*signView+6*crossingView)/Math.max(.45,camera.aspect))*Math.max(.74+.26*signView,spanScale)+watchBlend*9+9*widen;
-      const tilt=.33+.06*signView+.25*pattern*(circling?1:phase)+.05*climb;
-      const lead=back*(.55-.18*pattern);
+      const tilt=.33+.06*signView+.25*pattern*(circling?1:phase)+.05*climb+.045*outbound;
+      const lead=back*(.55-.18*pattern+.22*outbound);
       targetCamPos.set(state.x-axis.x*back,state.y+1.2+back*tilt,state.z-axis.z*back);
       targetCamLook.set(state.x+axis.x*lead,state.y+1.1-lead*(tilt-.21-.13*pattern*(circling?1:phase)),state.z+axis.z*lead);
     }

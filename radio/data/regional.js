@@ -1,7 +1,7 @@
-import {speakAltimeter,speakRunway,spellString} from "../js/callsign.js?v=dacae2cad9";
+import {speakAltimeter,speakRunway,spellString} from "../js/callsign.js?v=352907c997";
 // Squawk Regional's fictional Class C procedures. Ground also handles VFR
 // departure information here. A frequency assignment isn't a handoff.
-// AIM 3-2-4, 4-2-3, 4-3-14, 4-3-18 and 4-3-20.
+// AIM 3-2-4, 4-2-3, 4-3-14, 4-3-18 and 4-3-21.
 const station={
   approach:["Squawk Approach","124.6"],
   departure:["Squawk Departure","125.2"],
@@ -120,7 +120,7 @@ export function afterLanding(steps,cs,name,realism,handoffId="readback-point-sev
   steps.push(
     readback(handoffId,"tower","Acknowledge the Ground handoff on Tower before changing frequency.",
       short?"Ground point seven":"Ground 121.7",cs,{freq:"121.7",allowAbbrev:true}),
-    {id:callId,kind:"transmit",freqKey:"ground",ref:"AIM 4-3-20",
+    {id:callId,kind:"transmit",freqKey:"ground",ref:"AIM 4-3-21",
       prompt:"You’re clear of Runway 28R on Foxtrot. Call Ground with your location and request taxi to the FBO.",
       hint:ground+", "+cs.fullSpoken+", clear of Runway 28 Right on Foxtrot, taxi to the FBO.",
       evalSpec:{facility:[ground,"ground"],callsign:true,allowAbbrev:false,runway:"28R",runwayCritical:true,

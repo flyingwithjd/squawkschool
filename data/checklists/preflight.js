@@ -2,7 +2,7 @@
 // §4 Fig 4-1, §§7–8 (fuel drains), AFH 2 and the aircraft records lesson.
 // "at" is a locator on the shared 360 × 252 Skyhawk plan, not a dimension.
 // Match the visible probe on the left wing in both the cover and heat checks.
-import { row as r, group, doIt, set, toggle, inspect, selector, sump, tie, noProp } from "./items.js?v=4b124b0b31";
+import { row as r, group, doIt, set, toggle, inspect, selector, sump, tie, noProp } from "./items.js?v=352907c997";
 
 const pitotAt = [109,79];
 const brake = r("brake","brake","Parking brake","Set",

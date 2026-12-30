@@ -17,7 +17,7 @@ try{
     }});
     window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
   });
-  await p.goto(process.env.RADIO_URL||"http://127.0.0.1:8765/radio/");
+  await p.goto(process.env.RADIO_URL||"http://127.0.0.1:8765/radio/classic.html");
   const result=await p.evaluate(async()=>{
     const {createRadioAudio}=await import("./js/audio.js");
     const effects=createRadioAudio();

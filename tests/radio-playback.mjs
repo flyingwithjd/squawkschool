@@ -64,7 +64,7 @@ try{
  await p.evaluate(()=>window.hold=true);
  await send("Traffic in sight, Skyhawk 576Y");
  await p.click("#fs-continue-btn");
- await p.waitForTimeout(360);
+ await p.waitForFunction(()=>window.said.length>=2&&window.current);
  assert.equal((await log()).length,2);
  assert.match((await log())[1],/^traffic in sight, Skyhawk Five Seven Six Yankee/i);
  await end();
@@ -78,8 +78,12 @@ try{
  await p.waitForSelector("#fs-type-in");
  await p.evaluate(()=>window.hold=true);
  await send("Negative contact, Skyhawk 576Y");
+ // Retry deliberately cancels queued audio. Exercise cancellation
+ // during speech even if the failed recording request is still loading.
+ await p.waitForFunction(()=>window.said.length>=2&&window.current);
+ assert.match((await log())[1],/^negative contact, Skyhawk Five Seven Six Yankee/i);
  await p.click("#fs-retry-btn");
- await p.waitForTimeout(390);
+ await p.waitForSelector("#fs-type-in");
  assert.equal((await log()).length,2);
  await p.evaluate(()=>window.hold=false);
  await send("Negative contact, Skyhawk 576Y");

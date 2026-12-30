@@ -65,11 +65,25 @@ try {
    await p.click('#activity-list [data-nav="radio"]');
    await p.waitForSelector("#random-situation");
    assert.deepEqual(await p.locator("[data-stage] strong").allTextContents(),
-     ["Butler County","Twin Star","Liberty Municipal","Squawk Regional","Squawk International","Twin Star to Regional"]);
+     ["Butler County","Twin Star","Liberty Municipal","Squawk Regional","Squawk International","Twin Star ↔ Regional"]);
    assert.equal(await p.inputValue("#rd-cs-tail"),"N831FW");
+   assert.ok(await p.isHidden("#school-course"));
+   assert.ok(await p.isHidden("#rd-cs-rand"));
+   assert.equal(await p.locator("a[href='?training=study']").count(),1);
+   assert.equal(await p.locator(".rd-paths > *").count(),4);
+   assert.equal(await p.locator("a[href='?training=frequency']").count(),1);
+   await p.click("#audio-open");
    assert.ok(await p.isVisible("#rd-cs-rand"));
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await p.click("#settings-done");
+   await p.click("#choose-flight");
    assert.deepEqual(await p.locator("[data-mission]:visible").evaluateAll(list=>list.map(el=>el.dataset.mission)),
      ["sqf-first-flight","sqf-pattern-first","sqf-dep","county-go-around"]);
+   await p.locator("#choose-stage").selectOption("trip",{force:true});
+   assert.deepEqual(await p.locator("[data-mission]:visible").evaluateAll(list=>list.map(el=>el.dataset.mission)),
+     ["field-to-regional","regional-to-twin"]);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await p.locator("#choose-stage").selectOption("KSQA",{force:true});
    const share=p.locator("[data-share=sqf-pattern-first]");
    await p.waitForTimeout(400);
    await p.screenshot({path:"/tmp/hub"+width+".png"});
@@ -79,6 +93,9 @@ try {
    assert.equal(await p.evaluate(()=>window.copied),url);
    await share.focus();
    await p.keyboard.press("Enter");
+   assert.ok(await p.locator("#school-course").isVisible());
+   await p.click("#rd-collapse");
+   assert.equal(await p.evaluate(()=>document.activeElement.id),"choose-flight");
    assert.ok(await p.locator("#random-situation").isVisible());
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    await p.click("[data-tab='7']");

@@ -1,13 +1,22 @@
+import {returnTrip} from "./cross-country.js?v=352907c997";
+import {afterHours} from "./after-hours.js?v=352907c997";
+import {serviceExchanges} from "./service-exchanges.js?v=352907c997";
+import {groundExchanges,towerExchanges,towerFlights,towerJourneys} from "./tower-exchanges.js?v=352907c997";
+import {fieldExchanges,fieldFlights,fieldJourneys} from "./field-exchanges.js?v=352907c997";
 // Stable mission IDs are shared with saved progress, Flight Lab and instructor links.
 // Geometry and phraseology are transformed together by runwayPlan at launch.
-import {flightSelection} from "./selection.js?v=dacae2cad9";
-import {MISSION_CATALOG, journey} from "./missions.js?v=dacae2cad9";
-import {situations as authored, drawSituation} from "./situations.js?v=dacae2cad9";
-import {fieldPractice} from "./field-practice.js?v=dacae2cad9";
-import {towerPractice} from "./tower-practice.js?v=dacae2cad9";
-import {radarPractice} from "./radar-practice.js?v=dacae2cad9";
-import {practiceTopic} from "./practice-topics.js?v=dacae2cad9";
-import {buildEncounter} from "./encounters.js?v=dacae2cad9";
+import {flightSelection} from "./selection.js?v=352907c997";
+import {MISSION_CATALOG, journey} from "./missions.js?v=352907c997";
+import {situations as authored, drawSituation} from "./situations.js?v=352907c997";
+import {fieldPractice} from "./field-practice.js?v=352907c997";
+import {patternEntries} from "./pattern-entries.js?v=352907c997";
+import {advancedGround} from "./advanced-ground.js?v=352907c997";
+import {towerSequences} from "./tower-sequences.js?v=352907c997";
+import {towerPractice} from "./tower-practice.js?v=352907c997";
+import {radarPractice} from "./radar-practice.js?v=352907c997";
+import {radarSequences} from "./radar-sequences.js?v=352907c997";
+import {practiceTopic} from "./practice-topics.js?v=352907c997";
+import {buildEncounter} from "./encounters.js?v=352907c997";
 
 // A call selected from a list, a retry and a change of intention all need
 // the same traffic and instructions. Keep the random sequence synchronous.
@@ -22,11 +31,11 @@ export function withFlightSeed(seed,build) {
   };
   try {return build()} finally {Math.random=random}
 }
-import {localFlights} from "./local-flights.js?v=dacae2cad9";
-import {internationalFlights} from "./airspace.js?v=dacae2cad9";
-import {towerAtis} from "./regional.js?v=dacae2cad9";
-import {AIRPORTS} from "./airports.js?v=dacae2cad9";
-import {runwayPlan} from "./runways.js?v=dacae2cad9";
+import {localFlights} from "./local-flights.js?v=352907c997";
+import {internationalFlights} from "./airspace.js?v=352907c997";
+import {towerAtis} from "./regional.js?v=352907c997";
+import {AIRPORTS} from "./airports.js?v=352907c997";
+import {runwayPlan} from "./runways.js?v=352907c997";
 
 export const stages = [
   {id:"KSQA",type:"Non-towered",title:"Left traffic",desc:"Start with the weather. Then make your own calls as you taxi, fly a left pattern and depart.",
@@ -39,8 +48,8 @@ export const stages = [
     lessons:["sqr-cold-dep","sqr-holdshort-hs1","sqr-arrival","sqr-pattern-slang","sqr-standby-trap","regional-revision"]},
   {id:"KSQI",type:"Towered",title:"Class B",desc:"Five runways in two directions. Get a Bravo clearance, then work up to a departure across three parallels.",
     lessons:["international-arrival","international-correction","international-lahso","international-alignment","international-hotel","international-cargo","international-verify","international-taxi"]},
-  {id:"trip",type:"Cross-country",title:"Full flight",desc:"Depart Twin Star and transition from CTAF to a Class C arrival.",
-    lessons:[journey.id]}
+  {id:"trip",type:"Cross-country",title:"Cross-country flights",desc:"Fly either direction between Twin Star and Regional. Each trip has two airports and one debrief.",
+    lessons:[journey.id,returnTrip.id]}
 ];
 
 const departure={
@@ -56,10 +65,11 @@ const departure={
     return run;
   }
 };
-const catalog=[...MISSION_CATALOG,departure,...localFlights,...internationalFlights];
+const catalog=[...MISSION_CATALOG,returnTrip,departure,...localFlights,...internationalFlights];
 export const course=stages.flatMap(s=>s.lessons.map(id=>{
   const m=catalog.find(item=>item.id===id);
   if(!m)throw new Error("Unknown flight in Radio School: "+id);
+  if(m===returnTrip)return returnTrip;
   if(m===journey)return {...m,airportId:"KSQT",title:"Twin Star to Regional",badge:"KSQT → KSQR"};
   return {...m,airportId:s.id};
 }));
@@ -103,9 +113,10 @@ function fieldFor(m,level){
 }
 function place(m,id){
   const stage=stages.find(s=>s.id===id);
-  return {...m,airportId:id,badge:stage.title+" · "+m.badge};
+  return {...m,airportId:id,badge:(m.runways?.towerClosed?"Tower closed":stage.title)+" · "+m.badge};
 }
-const exchanges=[...fieldPractice,...towerPractice,...radarPractice];
+const multiCall=[...patternEntries,...advancedGround,...towerSequences,...radarSequences,...fieldExchanges,...groundExchanges,...towerExchanges,...serviceExchanges,...fieldFlights,...towerFlights,...fieldJourneys,...towerJourneys,...afterHours];
+const exchanges=[...fieldPractice,...towerPractice,...radarPractice,...multiCall];
 // Keep isolated repetitions in the library. Random situations should
 // have an exchange and a next decision.
 const linkedIds=new Set([
@@ -115,18 +126,19 @@ const linkedIds=new Set([
   "delta-transition","delta-outside","request-short","full-stop-taxi-back","short-approach","back-taxi",
   "similar-callsigns","on-the-go","wind-check","say-direction","say-parking","extend-upwind","report-final",
   "expedite-unable","traffic-update","spacing-turn","maintain-visual","lost-traffic","wake-delay","ask-final",
-  "parallel-change","missed-turn","new-service","departure-check"
+  "parallel-change","missed-turn","new-service","departure-check","taxi-again",
+  ...multiCall.filter(m=>m.levels.length).map(m=>m.id.slice(6))
 ]);
 export const linkedPractice=exchanges.filter(m=>linkedIds.has(m.id.slice(6)));
 export const practiceCases=[...authored,...exchanges].map((m,i)=>{
   const id=fieldFor(m);
-  return practiceTopic(place({...m,order:m.order || i+1},id),runwayPlan(id));
+  return practiceTopic(place({...m,order:m.order || i+1},id),runwayPlan(id,m.runways));
 })
   .sort((a,b)=>stages.indexOf(stageOf(a))-stages.indexOf(stageOf(b))||a.order-b.order);
 export function randomPractice(store,scope){
   const m=drawSituation(store,scope,linkedPractice);
   const id=fieldFor(m,m.level);
-  return {...place(m,id),runway:runwayPlan(id).number};
+  return {...place(m,id),runway:runwayPlan(id,m.runways).number};
 }
 export function flightLink(id,lab){
   if(lab)return authored.find(m=>m.id===id && m.airportId==="KSQF");

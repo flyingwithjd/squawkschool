@@ -1,16 +1,16 @@
 // 3D part explorer and feature tour for the C172S wireframe.
-import { frame, chips } from "./base.js?v=4b124b0b31";
-import { planeStage } from "./planestage.js?v=4b124b0b31";
-import { h, reduced, loadPart } from "../core/util.js?v=4b124b0b31";
-import { tags3d } from "./tags3d.js?v=4b124b0b31";
-import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=4b124b0b31";
+import { frame, chips } from "./base.js?v=352907c997";
+import { planeStage } from "./planestage.js?v=352907c997";
+import { h, reduced, loadPart } from "../core/util.js?v=352907c997";
+import { tags3d } from "./tags3d.js?v=352907c997";
+import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=352907c997";
 export async function mount(host, opts = {}) {
   const { mode = "explore", draft = {} } = opts;
   // The introductory ramp, systems tour and inspection overlay are separate
   // lessons. Keep optional controls out of every other 3D view.
   const [systemsView, clues, rampView] = await Promise.all([
-    mode === "systems" ? import("./systems3d.js?v=4b124b0b31") : null,
-    opts.inspection ? import("./inspection-art.js?v=4b124b0b31") : null,
+    mode === "systems" ? import("./systems3d.js?v=352907c997") : null,
+    opts.inspection ? import("./inspection-art.js?v=352907c997") : null,
     opts.ramp ? loadPart(import.meta.url, "./ramp.js") : null
   ]);
   if (!host.isConnected) return null;

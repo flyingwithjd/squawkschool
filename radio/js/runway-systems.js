@@ -1,7 +1,7 @@
 import * as T from "three";
-import {runwaySections} from "./pavement.js?v=dacae2cad9";
-import {designator,runwayPlan,runwayPaint,lahsoPaint,taxiPaint} from "./runway-markings.js?v=dacae2cad9";
-import {airportLights,taxiEdgeLights} from "./runway-lights.js?v=dacae2cad9";
+import {runwaySections} from "./pavement.js?v=352907c997";
+import {designator,runwayPlan,runwayPaint,lahsoPaint,taxiPaint} from "./runway-markings.js?v=352907c997";
+import {airportLights,taxiEdgeLights} from "./runway-lights.js?v=352907c997";
 
 // Batch all opaque markings, sign frames, blue light posts and guard heads.
 // The trainer expands pavement widths for readability. Stations along the
@@ -112,7 +112,7 @@ function runway(strip,rwy,layout,art,lights){
 // surface signs legible even at the larger, more complex fields.
 function signFaces(root,airport){
   const W=320,H=96,cols=4;
-  const badges=airport.type==="towered"?airport.holdLines:[];
+  const badges=airport.type==="towered"||airport.towerClosed?airport.holdLines:[];
   const items=[...airport.signs,...badges.map(h=>({type:"hold",text:h.rwy}))];
   const key=s=>[s.type,s.loc,s.text].join("|");
   const unique=new Map(items.map(s=>[key(s),s]));
@@ -189,7 +189,7 @@ function guideSigns(airport,art,atlas){
 }
 
 function holds(airport,art,lights,atlas){
-  const controlled=airport.type==="towered";
+  const controlled=airport.type==="towered"||airport.towerClosed;
   for(const h of airport.holdLines){
     const at=frame(h),w=h.width;
     // Pattern A. Approach from the two solid lines, dashes on runway side.

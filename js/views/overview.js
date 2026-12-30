@@ -1,19 +1,19 @@
-import { readingBookmark } from "../core/navigation.js?v=4b124b0b31";
-import { upcoming, entryTarget } from "../core/study.js?v=4b124b0b31";
-import { icon } from "./study-tools.js?v=4b124b0b31";
-import { PATH } from "../../data/path.js?v=4b124b0b31";
-import { studyInfo } from "./studyhelp.js?v=4b124b0b31";
-import { h, esc, pct, reviewTime, loadPart } from "../core/util.js?v=4b124b0b31";
-import { S } from "../core/store.js?v=4b124b0b31";
-import { nextReviewAt } from "../core/srs.js?v=4b124b0b31";
-import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=4b124b0b31";
-import { LESSONS, ORDER } from "../../data/catalog.js?v=4b124b0b31";
-import { readingProgress, stageProgress, dueIds, nextDue, lessonDone, blindList, blindSummary } from "../core/progress.js?v=4b124b0b31";
-import { nextStep, readingLink, pagesOf } from "../core/flow.js?v=4b124b0b31";
-import { ktHistory, ktDay } from "../core/kthist.js?v=4b124b0b31";
-import { REVIEW_SIZE } from "../core/progress.js?v=4b124b0b31";
-import { page, meter, foot } from "./layout.js?v=4b124b0b31";
-import { startHero, finishHome } from "./welcome.js?v=4b124b0b31";
+import { readingBookmark } from "../core/navigation.js?v=352907c997";
+import { upcoming, entryTarget } from "../core/study.js?v=352907c997";
+import { icon } from "./study-tools.js?v=352907c997";
+import { PATH } from "../../data/path.js?v=352907c997";
+import { studyInfo } from "./studyhelp.js?v=352907c997";
+import { h, esc, pct, reviewTime, loadPart } from "../core/util.js?v=352907c997";
+import { S } from "../core/store.js?v=352907c997";
+import { nextReviewAt } from "../core/srs.js?v=352907c997";
+import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=352907c997";
+import { LESSONS, ORDER } from "../../data/catalog.js?v=352907c997";
+import { readingProgress, stageProgress, dueIds, nextDue, lessonDone, blindList, blindSummary } from "../core/progress.js?v=352907c997";
+import { nextStep, readingLink, pagesOf } from "../core/flow.js?v=352907c997";
+import { ktHistory, ktDay } from "../core/kthist.js?v=352907c997";
+import { REVIEW_SIZE } from "../core/progress.js?v=352907c997";
+import { page, meter, foot } from "./layout.js?v=352907c997";
+import { startHero, finishHome } from "./welcome.js?v=352907c997";
 
 const curStage = (lesson = nextStep().lid) => STAGES.find(s => s.n === (LESSONS[lesson]?.stage || 4)) || STAGES[0];
 

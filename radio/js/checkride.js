@@ -110,6 +110,7 @@ export function missionFacts(step,meta,node,run,weather,plan){
     "regional-revision":"Ready to taxi for departure.",
     "field-to-regional":meta.arrival ? (id==="following"?"Flight following to Regional.":"") : "Northbound departure for Regional.",
     "sqr-cold-dep":"VFR departure to the west.",
+    "regional-to-twin":"VFR departure to the west for Twin Star.",
     "sqf-busy-saturday":id==="ctaf-sequence" ? "You see the straight-in traffic. You’ll follow it." : "",
     "radio-intersection":"You need the full runway for performance."
   };

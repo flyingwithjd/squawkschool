@@ -1,11 +1,11 @@
 // One line of sight in two views. AWH §§15.2.5 and 22.8.1. Deliberately
 // keep the radar picture identical for both worlds behind a strong return.
-import { chips } from "./base.js?v=4b124b0b31";
-import { h } from "../core/util.js?v=4b124b0b31";
-import { box, ink, gold, line, path, many, group, label, dot, blue, bg } from "./plot.js?v=4b124b0b31";
-import { edge, metal, steel, shadow, ridges } from "./drafting.js?v=4b124b0b31";
-import { cumulus } from "./weather-art.js?v=4b124b0b31";
-import { weatherWindow } from "./weather-window.js?v=4b124b0b31";
+import { chips } from "./base.js?v=352907c997";
+import { h } from "../core/util.js?v=352907c997";
+import { box, ink, gold, line, path, many, group, label, dot, blue, bg } from "./plot.js?v=352907c997";
+import { edge, metal, steel, shadow, ridges } from "./drafting.js?v=352907c997";
+import { cumulus } from "./weather-art.js?v=352907c997";
+import { weatherWindow } from "./weather-window.js?v=352907c997";
 
 const nearX=141,farX=271;
 function aircraft(){

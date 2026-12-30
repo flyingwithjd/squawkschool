@@ -1,12 +1,12 @@
 // A teaching link or a diagram in quiz feedback shares the lesson display,
 // but needs none of the progress menus, checklists or question controls.
-import { visitState } from "../core/navigation.js?v=4b124b0b31";
-import { h } from "../core/util.js?v=4b124b0b31";
-import { save, lessonState } from "../core/store.js?v=4b124b0b31";
-import { LESSONS } from "../../data/catalog.js?v=4b124b0b31";
-import { loadLesson } from "./lesson-content.js?v=4b124b0b31";
-import { keepInputs } from "../viz/input-state.js?v=4b124b0b31";
-import { mountViz } from "../viz/index.js?v=4b124b0b31";
+import { visitState } from "../core/navigation.js?v=352907c997";
+import { h } from "../core/util.js?v=352907c997";
+import { save, lessonState } from "../core/store.js?v=352907c997";
+import { LESSONS } from "../../data/catalog.js?v=352907c997";
+import { loadLesson } from "./lesson-content.js?v=352907c997";
+import { keepInputs } from "../viz/input-state.js?v=352907c997";
+import { mountViz } from "../viz/index.js?v=352907c997";
 
 // Discussion follows the selected illustration, including a direct teaching link.
 export function pageCases(lesson, page, target) {

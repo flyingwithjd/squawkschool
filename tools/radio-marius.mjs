@@ -8,6 +8,25 @@ import {phrases} from "../radio/data/phrases.js";
 import {arrivals} from "../radio/data/traffic.js";
 
 const lines=[
+  "Squawk Approach, roger","frequency change approved, report back on this frequency",
+  "proceed westbound through Charlie airspace, maintain three thousand five hundred","resume appropriate VFR altitudes",
+  "remain outside the Class Delta airspace, I will call you back","say direction of departure",
+  "try Departure again on one two five point two","cross Runway two eight right at Foxtrot, hold short of taxiway Bravo",
+  "leaving my airspace, frequency change approved","monitor Ground one two one point seven","remain this frequency",
+  "traffic now one mile final, report in sight","turn right at Foxtrot, hold short of taxiway Bravo",
+  "hold short of taxiway Delta","your transmission was blocked","say again","can you accept Runway two eight left",
+  "traffic two mile final","report in sight","unable touch and go","full stop only",
+  "your readback was blocked","read back hold short instructions",
+  "airport twelve o’clock, one zero miles, report airport in sight",
+  "maintain three thousand five hundred for traffic","six miles northwest of Twin Star",
+  "roger, remain on present beacon code, say altitude","stand by","taxi to the ramp via Bravo",
+  "Runway two one at Bravo one six, intersection departure, three thousand six hundred feet available",
+  "can you accept Runway two one at Bravo one six","vehicle crossing ahead",
+  "taxi to the run up area via Bravo, advise when ready","turn right on Foxtrot","vehicle clear",
+  "make straight in Runway three two, report two mile final","are you ready for departure",
+  "number two, follow traffic on final, continue","say intentions on this pass",
+  "straight out approved, remain this frequency","traffic ahead is going around, you’re number one",
+  "turn base now","contact Ground one two one point seven when clear",
   "Change to","Turn right on Charlie",
   "Liberty Approach","eight miles northeast of Liberty Municipal",
   "Traffic on a two mile final, report in sight.",
@@ -124,7 +143,15 @@ const lines=[
   "unable transition, remain outside the Class Delta airspace, traffic in the pattern",
   "unable transition","remain outside the class","airspace traffic in the pattern",
   "negative","say intentions this time","this time","after the touch and go",
-  "report Squawk Regional in sight","say intentions","vectors Squawk Regional"
+  "report Squawk Regional in sight","say intentions","vectors Squawk Regional",
+  "taxi via","taxi to the cargo ramp via Zulu","taxi via Sierra Delta","taxi via Alfa Foxtrot",
+  "vehicle on the runway","continue, report one mile final","birds are clear","enter right base","report right base",
+  "number three, follow that traffic","on departure turn right heading","traffic on right base, report in sight",
+  "turn right at Charlie","unable stop and go",
+  "cleared through Bravo airspace, maintain","while in Bravo airspace","descend and maintain",
+  "proceed westbound through Charlie airspace","maintain VFR at or below","remain outside Charlie airspace and standby",
+  "at Bravo one six","state direction of departure","when able, squawk VFR",
+  "expect two minutes","for traffic","taxi to the Zulu ramp via","taxi to the ramp via Zulu"
 ];
 const bank={},jobs=[];
 for (const line of lines) {

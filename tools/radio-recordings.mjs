@@ -1,11 +1,11 @@
 // Build this offline. Only finished MP3s and an exact text index reach the browser.
 import {createHash} from "node:crypto";
 import {recordingKey as keyOf,trafficBank} from "../radio/js/recordings.js";
-import {internationalGround} from "../radio/js/controller-voices.js";
-import {transmissions} from "./radio-transmissions.mjs";
+import {groundVoice} from "../radio/js/controller-voices.js";
+import {transmissions,recordedTails} from "./radio-transmissions.mjs";
 import {checkCast,trafficPilot,pilotVoicesByModel} from "../radio/js/traffic-voices.js";
 import {weatherCalls} from "./radio-weather-calls.mjs";
-import {buildCallsign,spellString,RANDOM_TAILS,DIGITS_TTS,PHONETIC,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
+import {buildCallsign,spellString,DIGITS_TTS,PHONETIC,AIRCRAFT_TYPES} from "../radio/js/callsign.js";
 import {spokenRadio,voiceParts} from "../radio/js/voice-pack.js";
 import {marius} from "../radio/data/marius.js";
 
@@ -36,13 +36,16 @@ function record(voice,role,words){
   if(!key || keys.has(voice+"|"+key))return;
   const text=words.trim().replace(/^[,. ]+/,"").replace(/\b(fbo|ifr|vfr|atc)\b/ig,m=>m.toUpperCase().split("").join(" ")).replace(/\balfa\b/ig,"Alpha");
   if(!text || /[0-9]/.test(text))throw Error("Unexpanded digits in "+text);
-  const seed=retakes.get(key)??7;
-  const recipe=(role==="awos" || role==="atis")?"weather-2":"radio-1";
-  const hash=createHash("sha256").update([recipe,voice,role,text,seed].join("|")).digest("hex").slice(0,14);
+  const seed=voice==="Greggy"&&key==="six charlie mike"?11:retakes.get(key)??7;
+  // A phrase-initial Six sounds like "zigs" in this voice. Record the
+  // onset in context and remove the lead-in at the start of the S.
+  const pickup=voice==="am_eric"&&key==="six charlie mike"?{leadIn:"Ready, ",trimStart:.385}:null;
+  const recipe=pickup?"radio-pickup-"+pickup.trimStart:(role==="awos" || role==="atis")?"weather-2":"radio-1";
+  const hash=createHash("sha256").update([recipe,voice,role,(pickup?.leadIn||"")+text,seed].join("|")).digest("hex").slice(0,14);
   const id=(voice==="marius"?"mt":"rt")+hash;
   if(ids.has(id))throw Error("ID collision");
   keys.add(voice+"|"+key);
-  ids.set(id,{id,voice,role,key,text,seed});
+  ids.set(id,{id,voice,role,key,text,seed,...pickup});
 }
 const lines=transmissions({byAirport:true});
 for(const {role,text,drill,airportId} of lines){
@@ -58,23 +61,22 @@ for(const {role,text,drill,airportId} of lines){
     if(!Object.hasOwn(marius,keyOf(body)))record("marius",role,body);
   }
 }
-for(const tail of RANDOM_TAILS){
+for(const tail of recordedTails){
   const address=buildCallsign(tail);
   for(const words of [address.fullTts,address.abbrevTts]){
     if(!Object.hasOwn(marius,keyOf(words)))record("marius","tower",words+",");
   }
 }
 const stations=[
-  ["ground","javert"],["approach","3973"],["departure","Greggy"],
-  ["ground",internationalGround.voice,"KSQI",internationalGround.bank]
+  ["ground",groundVoice],["approach","3973"],["departure","Greggy"]
 ];
-for (const [channel,voice,airportId,role=channel] of stations) {
-  for(const line of lines.filter(line=>line.role===channel && (!airportId || airportId===line.airportId))){
-    const words=spokenRadio(line.text,channel);
+for (const [role,voice] of stations) {
+  for(const line of lines.filter(line=>line.role===role)){
+    const words=spokenRadio(line.text,role);
     record(voice,role,words);
     if(own.test(words))record(voice,role,words.replace(own,""));
   }
-  for(const tail of RANDOM_TAILS){
+  for(const tail of recordedTails){
     const address=buildCallsign(tail),n=buildCallsign(tail,"November");
     for(const words of [address.fullTts,address.abbrevTts,address.slangTts,n.fullTts,n.abbrevTts])
       record(voice,role,words+",");
@@ -96,7 +98,7 @@ for(const [voice,retakes] of Object.entries(pilotRetakes)){
   record(voice,"pilot","Wind check.");
   record(voice,"pilot","Diamond,");
   record(voice,"pilot","Piper,");
-  for(const tail of RANDOM_TAILS){
+  for(const tail of recordedTails){
     const address=buildCallsign(tail),n=buildCallsign(tail,"November");
     for(const words of [address.fullTts,address.abbrevTts,n.fullTts,n.abbrevTts])record(voice,"pilot",words+",");
     // All other models can share a continuous registration after the type.
@@ -107,7 +109,11 @@ for(const [voice,retakes] of Object.entries(pilotRetakes)){
   }
   for(const {role,text} of lines)if(role==="pilot"){
     const words=spokenRadio(text,role);
-    record(voice,role,words);
+    // This voice can swallow the last phonetic word without a pause.
+    // Preserve the entire ID and the original lookup key.
+    const take=voice==="am_eric" && keyOf(words)==="right downwind runway three two report midfield skyhawk one seven two sierra papa"
+      ? "Right downwind runway three two, report midfield. Skyhawk one seven two Sierra Papa." : words;
+    record(voice,role,take);
     for(const part of words.split(own)){
       if(!keyOf(part))continue;
       const fallback=voiceParts(part,role,voice);

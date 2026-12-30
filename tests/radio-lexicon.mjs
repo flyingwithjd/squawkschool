@@ -20,6 +20,40 @@ assert.equal(repairPilotSpeech("Liberty Tower, diameter eight three one foxtrot 
 assert.equal(repairPilotSpeech("diameter one seven two feet"),"diameter one seven two feet");
 assert.equal(repairPilotSpeech("twin star traffic diameter unknown"),"twin star traffic diameter unknown");
 
+// The phrase-bank fallback produced both of these in the on-device recognizer.
+// Distinguish a linking word from the digits of an altitude, squawk or ID.
+{
+  const context={...ctx,callsign:buildCallsign("N172SP","Skyhawk")};
+  const report={callsign:true,facility:["Squawk Departure"],facilityCritical:true,climbReport:{leaving:1200,target:3000}};
+  const vector={callsign:true,allowAbbrev:true,heading:"270",climb:true,altitude:4000};
+  const passing="squawk departure skyhawk one seven two sierra papa passing one thousand two hundred four three thousand";
+  const climbing="heading two seven zero climbing two four thousand skyhawk two sierra papa";
+  for(const [text,spec,link,replacement,errors] of [
+    [passing,report,"hundred four","hundred for",[
+      ["two hundred","five hundred"],["three thousand","two thousand"],["passing","passing flight level"],
+      ["one thousand two hundred four",""],["four three thousand",""],["one seven two","one seven three"]
+    ]],
+    [climbing,vector,"climbing two","climbing to",[
+      ["two four thousand","two thousand"],["two four thousand","two five thousand"],
+      ["two four thousand","flight level two four zero"],["two four thousand","twenty four thousand"],
+      ["two four thousand","24000"],["two four thousand","one four thousand"],["seven zero","six zero"]
+    ]]
+  ]){
+    assert.equal(repairPilotSpeech(text,false),text.replace(link,replacement));
+    assert.equal(evaluateTransmission(text,spec,context).score,100,text);
+    assert.ok(!evaluateTransmission(text,spec,{...context,voice:false}).passed,text);
+    for(const [from,to] of errors){
+      const wrong=text.replace(from,to);
+      assert.ok(!evaluateTransmission(wrong,spec,context).passed,wrong);
+    }
+  }
+  for(const text of ["climbing two thousand four hundred","climbing two four hundred",
+    "climbing one two thousand","climbing to two four thousand","passing one thousand four hundred",
+    "heading two four zero","flight level two four zero","maintain two four thousand",
+    "squawk two four three zero","passing four thousand","two four thousand feet"])
+    assert.equal(repairPilotSpeech(text,false),text);
+}
+
 // Twin Star inbound. Replay the mic output both through the editable transcript
 // and directly through the voice grader. The scenario randomizes the altitude.
 {

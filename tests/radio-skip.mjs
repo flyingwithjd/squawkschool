@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { replayTranscripts } from "./fixtures/radio-transcripts.mjs";
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome")});
-const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
+const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/classic.html";
 try {
   const p=await b.newPage({viewport:{width:320,height:568}});
   p.setDefaultTimeout(6500);
@@ -88,14 +88,20 @@ try {
   for(const live of ["","&live"]){
     await begin("radio-unfamiliar"+live);
     if(live)assert.equal(await p.locator("#fs-next-call").count(),0);
-    await say("silence");
-    await p.click("#fs-skip-call");
-    await p.waitForFunction(()=>window.__rd.step?.kind==="readback");
-    assert.equal(await p.locator("#fs-skip-call").count(),0);
-    await say("silence");
-    await p.click("#fs-skip-call");
-    await p.waitForSelector(".rd-debrief");
-    assert.match(await p.innerText(".rd-debrief"),/2 calls skipped/);
+    for(const [i,node] of ["twy_b_f","twy_b_f","twy_b_f","b_before_m"].entries()){
+      // Live mode runs the taxi animation and the next instruction in
+      // real time, even for a skipped call. Practice has a skip button.
+      await p.waitForFunction(id=>window.__rd.step?.id===id && !window.__rd.state.moving,"unfamiliar-"+i,
+        {timeout:live && i===3 ? 120000 : 15000});
+      await p.waitForSelector("#fs-ptt-btn:enabled");
+      assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),node);
+      assert.equal(await p.locator("#fs-skip-call").count(),0);
+      await say("silence");
+      await p.click("#fs-skip-call");
+      if(i>=2 && !live)await p.click("#fs-skip-anim");
+    }
+    await p.waitForSelector(".rd-debrief",{timeout:40000});
+    assert.match(await p.innerText(".rd-debrief"),/4 calls skipped/);
     assert.match(await p.innerText(".rd-stats"),/—/);
     assert.doesNotMatch(await p.innerText(".rd-debrief"),/passed|100%|Clean flight|0 of 0/);
     if(live)assert.match(await p.innerText(".rd-debrief-h"),/unscored/i);

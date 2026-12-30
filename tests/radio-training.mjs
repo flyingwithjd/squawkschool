@@ -15,11 +15,11 @@ try {
       localStorage.setItem("sqs.radio.v1", JSON.stringify({tail:"N831FW",inputMode:"type",light:innerWidth!==1366}));
       speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
     });
-    await p.goto("http://127.0.0.1:8765/radio/");
+    await p.goto("http://127.0.0.1:8765/radio/classic.html");
     const click=s=>p.locator(s).first().click();
     const backToHub=async()=>{await click("#activities");await click("#rd-hub-btn")};
     const shot=async tag=>{await p.waitForTimeout(450);await p.screenshot({path:` /tmp/sqs-${width}-${tag}.png`.trim()})};
-    await p.waitForSelector("[data-mission]");
+    await p.waitForSelector("#launch");
     await shot("home");
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await click("[data-tab='3']");
@@ -40,6 +40,7 @@ try {
     assert.equal(await p.evaluate(()=>window.__rd.state.nodeId),"ramp");
     assert.equal(await p.evaluate(()=>window.__rd.step.id),"awos");
     await click("#fs-exit");
+    await click("#choose-flight");
     await click("[data-mission=sqf-pattern-first]");
     await shot("flight");
     assert.equal(await p.locator("#fs-type-in").count(),0);
@@ -61,7 +62,8 @@ try {
     await p.waitForSelector(".fs-action-bar [data-inmode=type]");
     assert.equal(await p.evaluate(()=>window.__rd.step.id),"pf-base");
     await click("#fs-exit");
-    await click("[data-tab='4']");
+    await click("#find-situation");
+    await click("[data-library='4']");
     await click("#single-list summary");
     await click("#single-list .rd-answer");
     assert.equal(await p.locator("#fs-type-in").count(),0);

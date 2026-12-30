@@ -33,7 +33,29 @@ export function pilotPhrases(text) {
     .replace(/\b(?:extend(?:ing)?|continu(?:e|ing)(?: on)?) (?:the |our |my |this )?(?=(?:(?:right|left) )?downwind\b)/g, "extend ")
     .replace(/\b(?:stay(?:ing)?|remain(?:ing)?) (?:well )?clear of (?=(?:the )?(?:(?:class )?(?:bravo|charlie|delta)|airspace)\b)/g, "remain outside ")
     .replace(/\b(?:overfly|overflying|crossing) (?:the )?(?:middle|center) of (?:the )?field\b/g, "crossing midfield")
+    .replace(/\b(?:tear|tier) drop\b/g,"teardrop")
     .replace(/\bapron\b/g, "ramp");
+}
+
+// These calls can all contain "midfield" and "downwind". Identify what
+// the pilot is doing now, separately from the leg they intend to join.
+export function patternEntry(text,phase){
+  const midfield=/\bmidfield\b/.test(text);
+  const crossing=/\b(?:(?:cross(?:ing)?|over|overfly(?:ing)?|overhead|passing over) (?:the )?(?:field|midfield)|midfield (?:crossing|crosswind)|overhead)\b/.test(text);
+  const direct=/\b(?:direct(?:ly)? (?:to )?(?:a )?midfield|midfield (?:entry|direct)|(?:entering|joining) (?:the )?(?:(?:left|right) )?downwind (?:direct(?:ly)? )?at midfield)\b/.test(text);
+  const angle=/\b(?:45|forty five|four five)\b/.test(text);
+  const tear=/\bteardrop(?:ping)?\b/.test(text);
+  if(/\b(?:negative|not|unable|cannot|won t|departing|leaving|straight in|turning base|on final|go around)\b/.test(text))return false;
+  switch(phase){
+    case "direct": return (direct || crossing && midfield) && !angle && !tear && !/\b(?:above|descending|overfly|overflying)\b/.test(text);
+    case "overhead": return (crossing || midfield) && (tear || angle) && !direct &&
+      !/\b(?:(?:inbound to|will|plan to|going to) (?:cross|overfly|pass|be over)|approaching|before|descending|on (?:the )?(?:45|forty five))\b/.test(text);
+    case "diagonal": return angle && !direct && !crossing &&
+      !/\b(?:will enter|will join|plan to|inbound for|descending|already on)\b/.test(text);
+    case "established": return !direct && !angle && !crossing && !tear &&
+      !/\b(?:joining|entering|to join|to enter|inbound|for (?:the )?(?:(?:left|right) )?downwind)\b/.test(text);
+    default:return false;
+  }
 }
 
 export function landingIntent(phrases) {
@@ -97,14 +119,24 @@ export function conflictingReadback(text) {
   return actions.length > 0 && /\b(?:confirm|verify|are we|am i|were we|was i|(?:can|could|may) (?:we|i)|did you say|request(?:ing)? (?:permission|clearance|(?:to be )?cleared)|(?:not|never|no|negative|unable|cannot|cancel(?:led|ed)?) (?:yet |been |to )?(?:cleared|line up|go around|hold(?:ing)?|cross(?:ing)?))\b/.test(text);
 }
 
+// Only use this in an explicit above-field plan. Express relative
+// crossing heights in the same units as the published pattern altitude.
+export function patternHeights(text,tpa){
+  return text.replace(/\b(\d{3,5})(?: (?:ft|feet))? above (?:the )?(?:traffic )?(?:pattern(?: altitude)?|tpa|t p a)\b/g,
+    (_,n)=>String(Number(n)+tpa))
+    .replace(/\bat (?:the )?(?:traffic )?(?:pattern altitude|tpa|t p a)\b/g,"at "+tpa);
+}
+
 export function positions(digitText) {
   // Keep distance and sector in one report. “East of the field, twelve
   // miles out” also works. “Ten miles ... departing east” does not.
-  const text = digitText.replace(/\b((?:north|south)?(?:east|west)|north|south) (?:of (?:the )?(?:airport|field|airfield|station) )?(\d+) miles?\b/g, "$2 miles $1");
+  // Keep the decimal with its leading digit. A 1.8 NM position on
+  // the 45 must never turn into a claim to be eight miles out.
+  const text = digitText.replace(/\b((?:north|south)?(?:east|west)|north|south) (?:of (?:the )?(?:airport|field|airfield|station) )?(\d+(?:\.\d+)?) miles?\b/g, "$2 miles $1");
   // In a local call, “eight southwest, two thousand, northeast” is
   // position, altitude, then direction of flight. Three or more digits
   // require an explicit unit before we treat them as another distance.
-  return [...text.matchAll(/\b(\d+) (?:miles? )?(?:(?:out|off) )?(?:(?:to|on) (?:the |your )?|due |directly )?((?:north|south)?(?:east|west)|north|south)\b/g)]
+  return [...text.matchAll(/\b(\d+(?:\.\d+)?) (?:miles? )?(?:(?:out|off) )?(?:(?:to|on) (?:the |your )?|due |directly )?((?:north|south)?(?:east|west)|north|south)\b/g)]
     .filter(([phrase,digits])=>digits.length<=2 || /\bmiles?\b/.test(phrase));
 }
 
@@ -115,7 +147,7 @@ export function callOrderTip(text, spec) {
   const [before,after]=text.split(/\s*\baircraftid\b\s*/);
   // “Low approach” and “ready for departure” are operations. The presence
   // of a station name, not a final word in isolation, identifies a call-up.
-  if (spec.facility || spec.ctafClosing || /^(?:(?:squawk|liberty|international) )?(?:tower|approach|departure|ground)$/.test(before.trim())) {
+  if (spec.facility || spec.ctafClosing || /^(?:(?:squawk|liberty|summit|international) )?(?:tower|approach|departure|ground)$/.test(before.trim())) {
     if (/\b(?:ramp|fbo|parking|miles?|inbound|request(?:ing)?|taxi|hold(?:ing)?|ready|runway|downwind|base|final|departing|information|thousand)\b/.test(before)) {
       return "Give your callsign right after the station name, then your position and request.";
     }
@@ -157,6 +189,18 @@ function reportBaseAck(text) {
 // Return undefined to leave unmatched topics to the lesson's phrase list.
 export function pilotMeaning(text, digits, kw, spec) {
   const terms = kw.any;
+  // “Taking two four” still announces runway entry. The runway number
+  // and departure plan are checked independently.
+  if(spec.ctafClosing && terms.includes("taking runway")){
+    if(/\b(?:not|never|negative|unable to) (?:taking|departing|rolling)\b/.test(text))return false;
+    if(/\btaking \d{1,2}\b/.test(digits))return true;
+  }
+  // Include the short “clear two four at Alpha Two” while retaining
+  // separate runway, exit and negative-status checks.
+  if(spec.ctafClosing && spec.exitTaxiway && terms.includes("clear of")){
+    if(/\b(?:not (?:yet )?clear|still on|unable to (?:exit|clear))\b/.test(text))return false;
+    if(/\bclear \d{1,2}\b/.test(digits))return true;
+  }
   if (terms.includes("continue") && /\b(?:not|cannot|negative|unable|won t) (?:to )?continu(?:e|ing)\b/.test(text)) return false;
   if (terms.includes("this frequency")) {
     if (/\b(?:not|negative|cannot|unable|won t|ground|switch(?:ing)?|changing|leav(?:e|ing) (?:this |the )?frequency)\b/.test(text)) return false;
@@ -168,7 +212,7 @@ export function pilotMeaning(text, digits, kw, spec) {
   if (terms.includes("midfield") && /\b(?:(?:not|won t|unable to|cannot) (?:report|call)(?:ing)?|already midfield)\b/.test(text)) return false;
   if (terms.includes("closed traffic") && /\b(?:leave|leaving|exit|exiting|departing) (?:the )?pattern\b/.test(text)) return false;
   if (terms.includes("base") && /\b(?:left base|unable to report|cannot report|not reporting|not turning)\b/.test(text)) return false;
-  if (spec.positionNow && (terms.includes("base") || terms.includes("midfield"))) {
+  if (spec.positionNow && (terms.includes("base") || terms.includes("right base") || terms.includes("midfield"))) {
     if (towerHasBase.test(text) || pilotWillReport.test(text) ||
         /\b(?:will|ll|going to|before|until|waiting|next|not yet|almost|call midfield|report midfield)\b/.test(text)) return false;
   }

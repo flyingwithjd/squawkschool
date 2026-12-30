@@ -2,14 +2,20 @@
 // Keep the original punctuation, spelling and speaker, even for near duplicates.
 import {course,practiceCases,randomPractice} from "../radio/data/school.js";
 import {ATIS_LETTERS,createAirport,randomWeather} from "../radio/data/airports.js";
-import {pickAmbientChatter,secondLeg} from "../radio/data/missions.js";
+import {arrivals} from "../radio/data/cross-country.js";
+import {pickAmbientChatter} from "../radio/data/missions.js";
 import {runwayPlan} from "../radio/data/runways.js";
+import {taxiLegs,initialGuidance} from "../radio/data/progressive-taxi.js";
 import {visitors} from "../radio/data/traffic.js";
 import {buildCallsign,RANDOM_TAILS} from "../radio/js/callsign.js";
 import {towerStations} from "../radio/js/controller-voices.js";
 import {drillRole,identificationRound,questions} from "../radio/js/drills.js";
 import {spokenExample,spokenPilotCall} from "../radio/js/phraseology.js";
 import {clarifications,repeatParts} from "../radio/js/clarifications.js";
+
+// Keep the ID from the Bravo 16 example natural across every station.
+// A recording for a selected tail does not change the random ID drills.
+export const recordedTails=[...RANDOM_TAILS,"N816CM"];
 
 // Draw from the actual school decks so levels, airport assignments and
 // encounter branches stay in sync with the random-situation button.
@@ -44,16 +50,20 @@ export function transmissions({byAirport=false}={}) {
   function pilot(hint){
     add("pilot",spokenPilotCall(hint,cs));
   }
+  const duplicateTails=new Map([
+    ["county-go-around","N412M"],["twin-departure-gap","N412M"],
+    ["radio-shared-frequency","N77X"],["radio-local-or-lakeside","N509K"]
+  ]);
   function collect(meta){
     airportId=meta.airportId;
-    const id=meta.airportId,selection={crosswindBank:meta.crosswindBank};
+    const id=meta.airportId,selection=meta.runways || {crosswindBank:meta.crosswindBank};
     const plan=runwayPlan(id,selection),airport=createAirport(id,selection);
     const weather=randomWeather(id,airport);
     // A student with the usual visitor's registration gets a different
     // traffic aircraft. Include its calls without changing the student ID
     // used to build all of the other recordings.
-    if(meta.id==="county-go-around" || meta.id==="twin-departure-gap"){
-      const alternate=meta.build(buildCallsign("N412M","Cherokee"),weather,"guided",{});
+    if(duplicateTails.has(meta.id)){
+      const alternate=meta.build(buildCallsign(duplicateTails.get(meta.id),"Cherokee"),weather,"guided",{});
       for(const step of alternate.steps){
         if(step.broadcast?.role?.startsWith("traffic"))broadcast(plan.scenario(step.broadcast));
       }
@@ -75,7 +85,23 @@ export function transmissions({byAirport=false}={}) {
         unable:i%2===1,contact:[undefined,"searching","sighted"][i%3]};
       // Practice and Checkride both use the real-time script.
       const run=meta.build(cs,weather,i%2?"real":"guided",opts);
-      for(const step of run.steps){
+      for(const [index,step] of run.steps.entries()){
+        if(step.evalSpec?.taxiways && step.freqKey==="ground"){
+          const branch=taxiLegs(run.steps,index,cs);
+          if(branch){
+            const initial=initialGuidance(run.steps[index-1],step,branch);
+            if(initial){
+              pilot(plan.text(initial.example));
+              broadcast(plan.scenario(initial.message));
+              pilot(plan.text(initial.readback.hint));
+            }
+            pilot(branch.request);
+            for(const {message,readback} of branch.legs){
+              broadcast(plan.scenario(message));
+              pilot(plan.text(readback.hint));
+            }
+          }
+        }
         for(const msg of [step.broadcast,step.atcReply,step.atcConfirm,step.readbackChallenge,step.arrivalAtc]){
           if(msg)broadcast(plan.scenario(msg));
         }
@@ -99,7 +125,7 @@ export function transmissions({byAirport=false}={}) {
   let seed=159;
   try {
     Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-    for(const meta of [...course,secondLeg,...practiceCases,...encounters()])collect(meta);
+    for(const meta of [...course,...arrivals,...practiceCases,...encounters()])collect(meta);
     // Exclude each previous actor to walk every eligible background call.
     for(const id of new Set(course.map(m=>m.airportId))){
       airportId=id;

@@ -1,3 +1,4 @@
+import {arrivals} from "../radio/data/cross-country.js";
 // node tests/radio-p7-corpus.mjs --json > corpus.json
 // Only "spoken" goes to a speech synthesizer. The evaluation spec and context
 // are available to a separate grader by importing collectP7Corpus().
@@ -6,9 +7,9 @@ import {readFileSync} from "node:fs";
 import {gunzipSync} from "node:zlib";
 import {pathToFileURL} from "node:url";
 import {course,practiceCases,randomPractice} from "../radio/data/school.js";
-import {secondLeg} from "../radio/data/missions.js";
 import {createAirport,randomWeather} from "../radio/data/airports.js";
 import {runwayPlan} from "../radio/data/runways.js";
+import {progressiveTaxi} from "../radio/data/progressive-taxi.js";
 import {AIRCRAFT_TYPES,buildCallsign,randomTail} from "../radio/js/callsign.js";
 import {pilotVoices,voiceParts} from "../radio/js/voice-pack.js";
 import {spokenPilotCall} from "../radio/js/phraseology.js";
@@ -24,19 +25,29 @@ export function normalizeP7Text(text) {
 
 function* flight(m,variant,options={},callsign=buildCallsign("N172SP")) {
   const airport=m.airportId, scenario=m.id;
-  const selection=m.crosswindBank?{crosswindBank:true}:{};
+  const selection=m.runways || (m.crosswindBank?{crosswindBank:true}:{});
   const field=createAirport(airport,selection);
   const weather=randomWeather(airport,field);
   if(m.departureRunway)weather.departureRunway=m.departureRunway;
   if(m.lahso)field.lahso=weather.lahso=true;
-  const run=runwayPlan(airport,selection).scenario(m.build(callsign,weather,"real",options));
+  const raw=m.build(callsign,weather,"real",options);
+  const progressive=variant.startsWith("progressive");
+  if(progressive){
+    progressiveTaxi(raw,callsign,new Set());
+    const key=variant==="progressive-initial"?"progressiveInitial":"canProgressive";
+    const first=raw.steps.find(s=>s.evalSpec?.[key]);
+    if(!first)return;
+    progressiveTaxi(raw,callsign,new Set([first.id]));
+  }
+  const run=runwayPlan(airport,selection).scenario(raw);
   let node=run.startNode, freq=run.startFreq, abbrevAllowed=false;
   for(const step of run.steps) {
     const nextFreq=field.freqs[step.freqKey]?.freq;
     if(nextFreq && nextFreq!==freq){freq=nextFreq;abbrevAllowed=false}
-    if(step.kind==="transmit" || step.kind==="readback"){
+    if((step.kind==="transmit" || step.kind==="readback") &&
+        (!progressive || step.progressiveLeg || step.progressiveRequest)){
       const id=[variant,airport,scenario,step.id].join("/");
-      const text=step.hint;
+      const text=step.progressiveRequest ? step.progressiveExample : step.hint;
       assert.ok(text && step.evalSpec,id);
       const spoken=spokenPilotCall(text,callsign);
       assert.doesNotMatch(spoken,/\d/,id);
@@ -55,7 +66,7 @@ export function collectP7Corpus() {
   let seed=0x575851;
   try {
     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
-    const missions=[...course,secondLeg];
+    const missions=[...course,...arrivals];
     for(const m of missions)turns.push(...flight(m,"course"));
     for(const m of practiceCases)turns.push(...flight(m,"practice"));
     for(const level of ["easy","medium","hard"]){
@@ -91,6 +102,9 @@ export function collectP7Corpus() {
       const callsign=buildCallsign(randomTail(),type.id);
       add([flight(inbound,"type-"+type.id,{},callsign).next().value]);
     }
+    // Exercise the words the student actually hears on the alternate path.
+    for(const m of [...missions,...practiceCases])add(flight(m,"progressive"));
+    for(const m of [...missions,...practiceCases])add(flight(m,"progressive-initial"));
   } finally {
     Math.random=original;
   }
@@ -100,7 +114,7 @@ export function collectP7Corpus() {
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const turns=collectP7Corpus();
   assert.equal(new Set(turns.map(t=>t.id)).size,turns.length);
-  for(const m of [...course,secondLeg,...practiceCases]){
+  for(const m of [...course,...arrivals,...practiceCases]){
     assert.ok(turns.some(t=>t.airport===m.airportId && t.scenario===m.id),m.id);
   }
   // The legacy radio.json has a different word list. Read the patch exactly

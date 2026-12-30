@@ -1,9 +1,9 @@
-import {esc} from "../../js/core/util.js?v=dacae2cad9";
-import {AIRPORTS,practiceCases,exampleById,cueById} from "../data/directory.js?v=dacae2cad9";
-import {assignControllers} from "./controller-voices.js?v=dacae2cad9";
-import {radioGuide} from "../data/guide.js?v=dacae2cad9";
-import {buildCallsign} from "./callsign.js?v=dacae2cad9";
-import {radioDefinition,termify,lookupPhrase} from "./terms.js?v=dacae2cad9";
+import {esc} from "../../js/core/util.js?v=352907c997";
+import {AIRPORTS,practiceCases,exampleById,cueById} from "../data/directory.js?v=352907c997";
+import {assignControllers} from "./controller-voices.js?v=352907c997";
+import {radioGuide} from "../data/guide.js?v=352907c997";
+import {buildCallsign} from "./callsign.js?v=352907c997";
+import {radioDefinition,termify,lookupPhrase} from "./terms.js?v=352907c997";
 
 // A student may know a phrase they heard without knowing the lesson name.
 // Keep this small enough to search without loading the flight simulator.
@@ -13,21 +13,46 @@ const topicOptions=()=>topics.map(t=>`<option value="${t}">${esc(labels[t] || t)
 // Three short, related situations let the student hear the change in
 // circumstances and decide how it changes the next call.
 export const comparisons=[
+  ["Non-towered basics","Start on the ramp at Butler County. Practice a departure, then fly from downwind to the runway exit.","ramp","depart","first-circuit"],
+  ["Towered basics","Call Ground at Liberty, ask Tower for closed traffic, then report downwind for a full stop.","student-pilot","closed","finish"],
+  ["When Tower closes","At Liberty, 118.1 serves two purposes. Are you calling a controller or talking directly to traffic?","liberty-away","closed-tower-taxi","closed-tower-gap"],
+  ["One lap three ways","Compare left traffic at Butler County with a Liberty circuit during and after Tower hours.","county-solo","liberty-solo","closed-tower-lap"],
+  ["From ten miles out","Fly to parking on CTAF, with Tower, and after Tower closes. Who decides how you enter?","county-home","liberty-home","closed-tower-inbound"],
+  ["Who goes first?","Are you still looking for traffic, following a specific airplane, or waiting for Tower to call your turn?","not-in-sight","traffic-acquired","call-my-base"],
+  ["After a handoff","What do you do if the next controller answers, stays silent or asks you to report back?","lineup-departure","missed-handoff","off-for-atis"],
+  ["Permission to cross","Where is the next hold line? Are you authorized to cross, should you verify, or do you stop at a taxiway?","cross-after-landing","verify-crossing","hold-on-foxtrot"],
+  ["Runway availability","Do you have enough runway, another airplane in the way, or a clearance to go?","ask-distance","follow-departure","bravo-sixteen"],
+  ["Same CTAF, different traffic","Which airport is the call for? Where is the aircraft right now?","shared-frequency","silent-arrival","extend-for-final"],
+  ["Handoffs","Who needs the next call and what do they already know?","radar-to-ctaf","ctaf-to-radar","handoff-to-tower"],
+  ["Speak up","What do you need from the controller before you can continue?","missed-exit-ground","request-base","request-slower"],
+  ["Change on final","What changed since your last report?","traffic-goes-around","continue-after-clearance","bounce-go"],
   ["Crosswind","Are you staying in the pattern, announcing a departure, or asking Tower for one?","crosswind","crosswind-departure","crosswind-request"],
   ["Departure path","Where will you be when you make your first turn?","straight-out","forty-five-out","downwind-departure"],
+  ["Pattern entries","Are you crossing above the pattern, crossing at pattern altitude, or already on the 45°?","teardrop-45","direct-midfield","taking-the-45"],
+  ["Joining traffic","Can you safely join, or do you need to make space before you turn?","midfield-right","teardrop-right","defer-entry"],
   ["Turn approval","Did Tower ask for your direction, approve the turn, or tell you to wait?","say-direction","turnout-request","delayed-turnout"],
   ["Callsigns","Who shortened the callsign? Has the frequency changed or is there a similar ID?","last-three","contact-ground","similar-callsigns"],
   ["After landing","Should you call Ground, listen for Ground, or stay with Tower?","contact-ground","monitor-ground","combined"],
   ["Landing plans","What will you do after the wheels touch?","on-the-go","stop-and-go","full-stop-taxi-back"],
   ["Reporting points","Are you acknowledging a future report or making that report now?","report-midfield","base-report","report-final"],
+  ["Arriving at Tower","Which leg should you join, and who decides when you turn?","base-entry","unable-short","continue-one"],
+  ["Changes to the plan","Do you need more time, a different exit, or another trip around the pattern?","option-delay","exit-unable","pilot-around"],
   ["Final distance","Who needs the distance? Are you already at the reporting point?","ask-final","answer-final","report-final"],
   ["Turns for spacing","Did ATC assign an orbit, a compass heading or a longer downwind?","spacing-turn","heading-check","base"],
   ["Following traffic","Can you actually keep the traffic in sight and leave room behind it?","maintain-visual","lost-traffic","wake-delay"],
   ["Traffic in sight","What have you actually seen out the window?","sighted","searching","traffic-update"],
   ["Landing clearance","Did Tower clear you to land? What do you do if there’s any doubt?","continue","confirm-landing","around"],
   ["Parallel runways","Which runway may you use? Which one must stay clear?","crossing","parallel-change","missed-turn"],
+  ["Long taxi routes","Which taxiway comes next, and where do you have to stop? You can ask Ground for progressive taxi.","yankee-tango","parallel-taxi","taxi-in-crossings"],
+  ["Holding points","Does the hold apply to a taxiway, a parallel runway or a crossing runway ahead?","taxiway-limit","parallel-taxi","west-ramp"],
+  ["Back-taxi or taxi back","Will you stay on the pavement with the runway numbers or use the parallel taxiway?","backtaxi-full","back-taxi","taxi-back-ctaf"],
+  ["Runway conflicts","Are you short of the runway, on it or on approach? Who needs to hear from you?","opposite-final","runway-alert","late-go-around"],
   ["Runway access","May you cross the line? If you can enter, may you take off?","short","crossing","lineup"],
+  ["Waiting to depart","What changes if you see a hazard, hear a hold or are already on the runway?","wildlife-tower","delayed-ready","lineup-check"],
   ["Get clarification","Which part of the transmission do you need to verify?","blocked","taxi-again","verify-altitude"],
+  ["Lost words","Was it the whole clearance, a taxi route or just a number that cut out?","blocked","taxi-again","say-again-code"],
+  ["Crossing airspace","Did you hear a restriction, an amended route or an explicit Bravo clearance?","delta-transition","charlie-limit","bravo-transition"],
+  ["Changing course","Is the heading safe to fly? When do you need to request a change?","traffic-vector","weather-turn","bravo-lower"],
   ["Airspace entry","What must you hear before entering this airspace?","entry-ksqm","entry-ksqr","entry-ksqi"],
   ["Flight following","How busy is the frequency? What if the controller can’t take you?","flight-following","single-call-following","following-unavailable"],
   ["Changing frequency","Did the controller hand you off, release you, or end radar service?","departure-check","new-service","cancel-following"],
@@ -45,6 +70,8 @@ const words=text=>text.toLowerCase()
   .replace(/[-–—/]+/g," ").replace(/[^a-z0-9 ]/g,"")
   .replace(/\b(north|south) +(east|west)\b/g,"$1$2")
   .replace(/\b(cross|down|up) +wind\b/g,"$1wind")
+  .replace(/\bmid +field\b/g,"midfield").replace(/\btear +drop\b/g,"teardrop")
+  .replace(/\bprogressives\b|\bprogressive taxi instructions\b/g,"progressive taxi")
   .replace(/\bcall +sign/g,"callsign").replace(/\bturn +out/g,"turnout")
   .replace(/\b(?:left|right) hand\b/g,side=>side.split(" ")[0])
   .replace(/\b(?:leaving|leave|departing|depart) (?:the )?pattern\b/g,"depart pattern")
@@ -97,10 +124,11 @@ function ranked(items,terms,describe){
   const phrase=" "+terms.join(" ")+" ";
   const matches=[];
   for(const item of items){
-    const {title,tokens,aliases}=describe(item);
+    const {title,heading,tokens,aliases}=describe(item);
     if(terms.every(term=>tokens.some(t=>matchesToken(t,term)))){
       const exact=terms.length>1 && aliases.includes(phrase);
-      const weight=terms.filter(term=>title.some(t=>matchesToken(t,term))).length+Number(exact);
+      const primary=terms.length>1 && heading===terms.join(" ");
+      const weight=terms.filter(term=>title.some(t=>matchesToken(t,term))).length+Number(exact)+Number(primary);
       matches.push({item,weight});
     }
   }
@@ -124,7 +152,8 @@ const phraseTags={
   "crosswind-departure":"depart pattern crosswind departure",
   "copy-code":"say again code say again frequency departure frequency",
   "closed":"ready for takeoff tower","downwind-departure":"depart downwind",
-  "unfamiliar":"progressive taxi","inbound":"position report",
+  "unfamiliar":"progressive taxi unfamiliar","inbound":"position report",
+  "direct-midfield":"direct midfield entry","teardrop-45":"teardrop to 45",
   base:"extend downwind","after-the-touch":"left base",
   "forty-five-out":"45 departure","right-forty-five":"45 departure",
   "turnout-request":"tower right turnout ready","straight-out":"straight out departure",
@@ -134,20 +163,22 @@ const phraseTags={
 };
 function describe(m){
   const field=AIRPORTS[m.airportId];
-  const type=field.freqs.ctaf?"nontowered ctaf uncontrolled":"towered atc controlled";
+  const type=m.runways?.towerClosed||field.freqs.ctaf?"nontowered ctaf uncontrolled":"towered atc controlled";
   const key=m.id.slice("radio-".length);
   const guide=radioGuide.find(([k])=>k===key);
   const title=words([m.title,guide?.[1],phraseTags[key]].join(" "));
-  const extra=words([m.find,m.topic,labels[m.topic],m.airportId,field.name,m.badge,type,field.activeRunway,
+  const extra=words([m.find,m.topic,labels[m.topic],m.airportId,field.name,m.badge,type,m.runways?.field || m.runways?.tower || field.activeRunway,
     exampleById[key],cueById[key]?.[2]].join(" ").replace(/\{(?:full|short)\}/g,""));
-  return {title,tokens:title.concat(extra),aliases:" "+words(phraseTags[key]||"").join(" ")+" "};
+  return {title,heading:words(guide?.[1]||"").join(" "),tokens:title.concat(extra),aliases:" "+words(phraseTags[key]||"").join(" ")+" "};
 }
 let index;
 export function matchingCases({search="",airport="",topic=""}={}){
   index??=new Map(practiceCases.map(m=>[m.id,describe(m)]));
   const terms=queryWords(search);
   const set=comparison(topic)?.slice(2).map(k=>"radio-"+k);
-  const items=practiceCases.filter(m=>(!airport || airport===m.airportId) && (set?set.includes(m.id):!topic || topic===m.topic));
+  const environment=airport==="nontowered" || airport==="towered";
+  const atField=m=>environment ? !!(m.runways?.towerClosed||AIRPORTS[m.airportId].freqs.ctaf)===(airport==="nontowered") : !airport || airport===m.airportId;
+  const items=practiceCases.filter(m=>atField(m) && (set?set.includes(m.id):!topic || topic===m.topic));
   if(set)items.sort((a,b)=>set.indexOf(a.id)-set.indexOf(b.id));
   return ranked(items,terms,m=>index.get(m.id));
 }
@@ -177,8 +208,16 @@ export function practiceLibrary(store){
       </select>
       <select id="situations-field" aria-label="Filter situations by airport">
         <option value="">All airports</option>
+        <option value="nontowered">Non-towered</option>
+        <option value="towered">Towered</option>
+        <optgroup label="Specific airport">
         ${[...new Set(practiceCases.map(m=>m.airportId))].map(id=>`<option value="${id}">${esc(AIRPORTS[id].name)}</option>`).join("")}
+        </optgroup>
       </select>
+    </div>
+    <div class="rd-starts"><span>First time?</span>
+      <button type="button" data-first="0">Non-towered basics</button>
+      <button type="button" data-first="1">Towered basics</button>
     </div>
     <div class="rd-set-row">
       <div><p class="rd-results" role="status">${done} of ${practiceCases.length} complete</p>
@@ -201,6 +240,7 @@ export function practiceLibrary(store){
           ${status?`<span class="rd-case-status ${status.toLowerCase()}">${status==="Done"?"✓ ":""}${status}</span>`:""}
           <span class="rd-case-topic">${esc(m.topic)}</span>
         </button>
+        <a class="rd-case-study" href="?training=study&amp;case=${m.id.slice(6)}" aria-label="Study ${title}">Study</a>
         <button class="rd-share" type="button" data-share="${m.id}" aria-label="Copy link to ${title}" title="Copy situation link">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"/>
@@ -226,6 +266,7 @@ export function bindPracticeLibrary(host,store,launch,previous){
     matches=matchingCases(selection());
     displayRows(container,byId.values(),matches.map(m=>byId.get(m.id)));
     const active=query.value.trim() || field.value || topic.value;
+    host.querySelector(".rd-starts").hidden=!!active;
     const n=matches.length,completed=matches.filter(m=>store.missions[m.id]?.done).length;
     const explained=explainPhrase(host,query.value);
     result.textContent=n?(active?n+(n===1?" match":" matches")+" · "+completed+" complete":completed+" of "+n+" complete"):
@@ -240,8 +281,13 @@ export function bindPracticeLibrary(host,store,launch,previous){
   }
   const begin=(id,ids,set=false)=>launch(id,{...selection(),ids,set});
   for(const b of rows) b.onclick=()=>begin(b.dataset.situation,matches.map(m=>m.id));
+  for(const button of host.querySelectorAll("[data-first]"))button.onclick=()=>{
+    topic.value="compare-"+comparisons[+button.dataset.first][0];
+    update();
+    start.focus({preventScroll:true});
+  };
   start.onclick=()=>{
-    const ids=practiceSet(matches,store);
+    const ids=comparison(topic.value)?matches.map(m=>m.id):practiceSet(matches,store);
     if(ids.length)begin(ids[0],ids,true);
   };
   query.oninput=field.onchange=topic.onchange=update;
@@ -327,7 +373,7 @@ export function bindGuide(host,{store,audio,launch,showToast},previous){
       const m=practiceCases.find(m=>m.id==="radio-"+radioGuide[i][0]);
       const {tokens,aliases}=describe(m);
       const [key,title]=radioGuide[i];
-      return {row,skill:m.topic,aliases,title:words([title,phraseTags[key]].join(" ")),
+      return {row,skill:m.topic,aliases,heading:words(title).join(" "),title:words([title,phraseTags[key]].join(" ")),
         tokens:tokens.concat(words(row.textContent))};
     });
     filter();

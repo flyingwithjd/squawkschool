@@ -6,7 +6,7 @@ import {replayTranscripts} from "./fixtures/radio-transcripts.mjs";
 import {randomSituations as situations} from "../radio/data/situations.js";
 import {linkedPractice} from "../radio/data/school.js";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
-const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
+const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/classic.html";
 const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
   executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),
   args:["--enable-unsafe-swiftshader"]

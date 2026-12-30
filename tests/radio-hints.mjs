@@ -5,7 +5,7 @@ import {speakRunway,buildCallsign} from "../radio/js/callsign.js";
 import {practiceCases as situations} from "../radio/data/school.js";
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
-const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/";
+const home=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/classic.html";
 try {
   // Exercise the real Random button, with only the taxi encounter left in the bag.
   const history=situations.map(s=>s.id).filter(id=>id!=="radio-taxi");

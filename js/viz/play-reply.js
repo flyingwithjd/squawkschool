@@ -1,6 +1,6 @@
 // Single Radio Trainer takes. Nothing downloads until a deliberate press.
 // Keep the text usable if playback is unavailable or the connection drops.
-import { h } from "../core/util.js?v=4b124b0b31";
+import { h } from "../core/util.js?v=352907c997";
 
 export function playReply(currentClip,name="Play reply"){
   const idle="▶  "+name;

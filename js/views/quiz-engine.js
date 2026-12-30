@@ -1,18 +1,18 @@
-import { prepareExplanation, explanationFor, matchesMistake } from "../core/choice-explanation.js?v=4b124b0b31";
-import { sourceDetails as sources } from "../core/publications.js?v=4b124b0b31";
-import { lookupTable } from "../viz/lookup-table.js?v=4b124b0b31";
-import { allLabel, practiceButton } from "./practice.js?v=4b124b0b31";
-import { studyInfo } from "./studyhelp.js?v=4b124b0b31";
+import { prepareExplanation, explanationFor, matchesMistake } from "../core/choice-explanation.js?v=352907c997";
+import { sourceDetails as sources } from "../core/publications.js?v=352907c997";
+import { lookupTable } from "../viz/lookup-table.js?v=352907c997";
+import { allLabel, practiceButton } from "./practice.js?v=352907c997";
+import { studyInfo } from "./studyhelp.js?v=352907c997";
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=4b124b0b31";
-import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=4b124b0b31";
-import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=4b124b0b31";
-import { S, save } from "../core/store.js?v=4b124b0b31";
-import { TOPICS, LESSONS, secKey } from "../../data/catalog.js?v=4b124b0b31";
-import reviewPanes from "../../data/review-panes.js?v=4b124b0b31";
+import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=352907c997";
+import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=352907c997";
+import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=352907c997";
+import { S, save } from "../core/store.js?v=352907c997";
+import { TOPICS, LESSONS, secKey } from "../../data/catalog.js?v=352907c997";
+import reviewPanes from "../../data/review-panes.js?v=352907c997";
 
-import { rich, autoTerms } from "../core/rich.js?v=4b124b0b31";
-import { figViewer, walkButton } from "./figview.js?v=4b124b0b31";
+import { rich, autoTerms } from "../core/rich.js?v=352907c997";
+import { figViewer, walkButton } from "./figview.js?v=352907c997";
 
 // Bind the set once for this session, its report and every continuation.
 // Two open checks must never change one another's question lookup.

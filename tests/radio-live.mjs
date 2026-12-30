@@ -6,7 +6,7 @@ import {responseClock} from "../radio/js/checkride.js";
 import {linkedPractice} from "../radio/data/school.js";
 import {randomSituations} from "../radio/data/situations.js";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
-const home=process.env.RADIO_URL||"http://127.0.0.1:8765/radio/";
+const home=process.env.RADIO_URL||"http://127.0.0.1:8765/radio/classic.html";
 let elapsed=0,expired=0;
 const clock=responseClock({classList:{toggle(){},remove(){}}},()=>expired++,()=>elapsed);
 clock.start({kind:"readback"},false);
@@ -82,6 +82,7 @@ const open=async (id,query="")=>{
   await p.waitForSelector("#launch");
   assert.equal(await p.getAttribute("[data-realism=learn]","aria-pressed"),"true");
   await p.click("[data-realism=checkride]");
+  if(id.startsWith("[data-mission"))await p.click("#choose-flight");
   await p.click(id);
   await ready();
 };

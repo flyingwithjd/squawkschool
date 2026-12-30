@@ -2,10 +2,10 @@
 // Selected supply paths after loss of charging. Avionics BUS 1 is off
 // throughout, so the alternate feeds to the PFD and NAV 1 are omitted.
 // A live circuit says nothing about the load's switch position or run time.
-import {frame, chips} from "./base.js?v=4b124b0b31";
-import {s} from "../core/util.js?v=4b124b0b31";
-import {box, dot, group, label, line, path, arrow, many, dim, gold, ink, blue, green, muted} from "./plot.js?v=4b124b0b31";
-import {edge, steel, shadow} from "./drafting.js?v=4b124b0b31";
+import {frame, chips} from "./base.js?v=352907c997";
+import {s} from "../core/util.js?v=352907c997";
+import {box, dot, group, label, line, path, arrow, many, dim, gold, ink, blue, green, muted} from "./plot.js?v=352907c997";
+import {edge, steel, shadow} from "./drafting.js?v=352907c997";
 
 const views=[
   ["before","BUS 2 on","One battery, three buses",
