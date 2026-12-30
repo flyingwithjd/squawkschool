@@ -607,3 +607,62 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .map-open .mic-foot {min-height:18px;padding-top:2px}
   .active.map-open .controls {padding-block:5px}
 }
+
+/* Keep both traffic choices in view at each type of field. */
+#sheet #field {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#field .airports {display:grid;grid-template-rows:auto repeat(2,1fr);gap:7px;min-width:0}
+#sheet #field .eyebrow {margin:1px 0 2px}
+#sheet [data-field].flight-card {display:grid;justify-content:stretch;align-content:center;gap:4px;padding:12px}
+#sheet [data-field] strong {font-weight:600;font-size:15px;letter-spacing:-.02em}
+#sheet [data-field] span {font:500 12px/1.35 var(--mono);color:var(--sub)}
+#sheet [data-field][aria-pressed=true] span {color:#f9c975}
+#sheet #field+.group {margin-top:18px}
+#sheet .route-recap,#sheet .note-recap {font:500 14px/1.5 var(--mono);color:var(--golden);padding:13px 0;border-top:1px solid var(--fine)}
+#sheet .note-recap div:last-child {color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+#sheet .route-recap .eyebrow,#sheet .note-recap .eyebrow {margin-bottom:4px}
+.squawk-radio #pad-toggle[aria-expanded=true] {color:var(--golden);background:#392d20}
+#notepad {flex:none;display:flex;align-items:baseline;gap:12px;border-top:1px solid var(--fine);background:#0c151f;padding:10px var(--cell)}
+#notepad label {font:500 11px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#ffc772}
+.squawk-radio #scratch {flex:1;width:0;min-width:0;min-height:0;height:70px;resize:none;font:500 16px/1.45 var(--mono);background:repeating-linear-gradient(transparent 0 22px,#263543 22px 23.2px);border:0;border-radius:3px;outline-offset:3px;color:#f6e7cb;padding:0;caret-color:var(--golden)}
+#scratch::placeholder {color:#92a5b9;font:400 14px/1.65 var(--sans)}
+@media(max-width:860px){
+  #notepad {padding:5px 12px;gap:10px}
+  .squawk-radio #scratch {height:47px}
+  .active .calls:has(+ #notepad:not([hidden])) {flex-basis:74px}
+}
+@media(max-width:440px){
+  #sheet #field {gap:7px}
+  #sheet [data-field].flight-card {padding:10px 8px}
+  #sheet [data-field] strong {font-size:14px}
+  #sheet [data-field] span {font-size:11px}
+  #sheet #field .eyebrow {font-size:10px;letter-spacing:.09em}
+  #sheet #field~.group {margin-top:14px}
+}
+@media(max-width:355px){
+  #sheet [data-field] span {font-size:10px}
+  #sheet [data-field] strong {font-size:13px}
+}
+
+
+/* A four-runway chart needs room for the ends of both pairs on a
+   narrow phone. Expanded map view still uses all available space. */
+@media (max-width:534px) and (orientation:portrait) {
+  body:not(.map-open) .scene.metro .chart {min-height:204px}
+  .scene.metro + #radio .preflight {padding-block:14px;gap:12px}
+  .scene.metro + #radio .action {grid-template-columns:1.13fr 1fr}
+  .scene.metro + #radio .action .button {font-size:14px;gap:4px;padding-inline:4px}
+  .scene.metro + #radio .brief-text h2 {margin-top:3px}
+  .scene.metro + #radio .brief-text p {line-height:1.4}
+}
+
+@media (max-width:374px) {
+  .scene.metro + #radio .action .button {font-size:13px}
+  .fieldline .wx {gap:9px}
+  .fieldline .wx span:nth-child(2) svg {display:none}
+  .squawk-radio .fieldline .wx-button:has(b) {
+    display:grid;grid-template-columns:auto auto;align-items:center;
+    column-gap:6px;row-gap:2px;text-align:left;padding:6px 8px
+  }
+  .fieldline .wx-button b {grid-column:1}
+  .fieldline .wx-button:has(b) svg {grid-column:2;grid-row:1 / span 2}
+}

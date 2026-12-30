@@ -1,6 +1,6 @@
 // A Scaled, runway-up field chart. The scenery is deterministic so the
 // roads, water and neighbouring farms remain tied to a given airport.
-import {box,line,dot,TAU} from "./aerodrome.js?v=a9a436c6c2";
+import {box,line,dot,TAU} from "./aerodrome.js?v=bd57d5d5b4";
 
 function ribbon(c,pts,width,outer,inner,mid){
   line(c,pts,outer,width+1.4);
@@ -161,8 +161,11 @@ export function terrain(c,p,bounds,k){
 
   const {y,half:h,rail,ramp,lead}=p;
   // Airport perimeter and service road. Do not draw a road through a runway.
-  const top=ramp.y-58,bottom=y+40;
-  const loop=[[-h-32,top+14],[-h-32,top,-h-13,top],[h-88,top],[h+28,rail-35],[h+28,bottom-21],[h+28,bottom,h+5,bottom],[-h-28,bottom],[-h-32,bottom-16],[-h-32,top+14]];
+  const top=p.secondary?-533:ramp.y-58,bottom=p.secondary?145:y+40;
+  const west=p.secondary?-492:-h-32;
+  const loop=p.secondary?[[west,top+15],[west,top,west+16,top],[153,top],[347,-326],
+    [347,-92],[h+28,y+26],[h+28,y+40,h+5,y+40],[10,y+40],[-60,bottom],[-379,bottom],
+    [west,-68],[west,top+15]]:[[-h-32,top+14],[-h-32,top,-h-13,top],[h-88,top],[h+28,rail-35],[h+28,bottom-21],[h+28,bottom,h+5,bottom],[-h-28,bottom],[-h-32,bottom-16],[-h-32,top+14]];
   c.beginPath();c.moveTo(...loop[0]);
   for(const a of loop.slice(1))if(a.length===4)c.quadraticCurveTo(...a);else c.lineTo(...a);
   c.fillStyle="#1b343b";c.fill();
@@ -170,9 +173,9 @@ export function terrain(c,p,bounds,k){
   c.save();c.clip();
   const grass=c.createLinearGradient(-h,top,h,bottom);
   grass.addColorStop(0,"#1b383c");grass.addColorStop(.52,"#173234");grass.addColorStop(1,"#1b343a");
-  box(c,-h-35,top,2*h+70,bottom-top,grass);
+  box(c,west-3,top,h+(p.secondary?100:38)-west,bottom-top,grass);
   // Directional mowing bands make scale legible without overpowering paint.
-  for(let i=-h-160;i<h+40;i+=9)line(c,[[i,top],[i+96,bottom]],"#5987750e",4.5);
+  for(let i=west-128;i<h+40;i+=9)line(c,[[i,top],[i+96,bottom]],"#5987750e",4.5);
   line(c,loop,"#273f44",3.2);
   line(c,loop,"#5b717343",.53,[.86,.9]);c.restore();
   ribbon(c,[[lead-12,top-102],[lead-10,top-20],[lead-10,top+6,lead+10,top+6],[h-145,top+6]],3.4,"#192e37","#385058","#67777b");

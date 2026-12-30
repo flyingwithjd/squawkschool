@@ -1,7 +1,7 @@
-import {point} from "../radio/js/frequency-motion.js?v=a9a436c6c2";
-import {inboundRange,assignEntry,startApproach} from "../radio/js/frequency-arrivals.js?v=a9a436c6c2";
-import {draw} from "./channel.js?v=a9a436c6c2";
-import {trackHeading} from "./radar.js?v=a9a436c6c2";
+import {point} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
+import {inboundRange,assignEntry,startApproach} from "../radio/js/frequency-arrivals.js?v=bd57d5d5b4";
+import {draw} from "./channel.js?v=bd57d5d5b4";
+import {trackHeading} from "./radar.js?v=bd57d5d5b4";
 
 const rad=Math.PI/180;
 const sectors=["north","northeast","east","southeast","south","southwest","west","northwest"];
@@ -70,7 +70,7 @@ export function beginReturn(w,handedOff=false){
   w.lead=w.question=w.merge=w.entry=null;
   w.accepted=w.sequenced=w.reported=w.waiting=w.takingOff=false;
   w.plan=w.afterTouch=null;
-  w.note(handedOff?"Direct Liberty":"Practice area",handedOff?"You asked for a return. Watch for the handoff back to Tower.":
+  w.note(handedOff?"Direct "+w.field.short:"Practice area",handedOff?"You asked for a return. Watch for the handoff back to Tower.":
     "You left the airport area. The airplane will turn back for a fresh inbound call. End flight whenever you like.");
   if(handedOff||distanceNM(a)>8.3)turnHome(w,handedOff);
   else{

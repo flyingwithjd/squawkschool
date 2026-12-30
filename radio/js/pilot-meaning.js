@@ -137,7 +137,7 @@ export function callOrderTip(text, spec) {
   const [before,after]=text.split(/\s*\baircraftid\b\s*/);
   // “Low approach” and “ready for departure” are operations. The presence
   // of a station name, not a final word in isolation, identifies a call-up.
-  if (spec.facility || spec.ctafClosing || /^(?:(?:squawk|liberty|international) )?(?:tower|approach|departure|ground)$/.test(before.trim())) {
+  if (spec.facility || spec.ctafClosing || /^(?:(?:squawk|liberty|summit|international) )?(?:tower|approach|departure|ground)$/.test(before.trim())) {
     if (/\b(?:ramp|fbo|parking|miles?|inbound|request(?:ing)?|taxi|hold(?:ing)?|ready|runway|downwind|base|final|departing|information|thousand)\b/.test(before)) {
       return "Give your callsign right after the station name, then your position and request.";
     }

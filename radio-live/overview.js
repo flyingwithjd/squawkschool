@@ -1,12 +1,14 @@
+import {taxiGrid as g,north} from "./fields.js?v=bd57d5d5b4";
 // Compact field reference while looking at one small part of the chart.
 // The inset uses the same projection and contact list as the main view.
 // Dragging freezes its frame until release, so the viewport never runs
 // away from the pointer as a far-away aircraft flies out of the area.
-import {airspaceRing,aspect,toScreen,toWorld} from "./map-camera.js?v=a9a436c6c2";
-import {box,line,dot,clamp} from "./aerodrome.js?v=a9a436c6c2";
+import {airspaceRing,aspect,toScreen,toWorld} from "./map-camera.js?v=bd57d5d5b4";
+import {box,line,dot,clamp} from "./aerodrome.js?v=bd57d5d5b4";
 
 function bounds(f,contacts,cam,W,H){
   let l=-f.end-135,r=f.end+135,t=Math.min(f.down,f.ramp.v)-65,b=Math.max(f.down,f.center)+65;
+  if(f.secondary){l=-477;t=Math.min(t,f.secondary.top-15);b=f.secondary.bottom+32;}
   for(const p of [...contacts.map(a=>a.p),cam]){
     l=Math.min(l,p.u);r=Math.max(r,p.u);t=Math.min(t,p.v);b=Math.max(b,p.v);
   }
@@ -58,7 +60,14 @@ export function overview(button,frame,move,fit){
     }
     airspaceRing(c,f,xy,W,H,true);
     box(c,left-3,lane-4,right-left+6,y-lane+8,"#234042",2);
-    line(c,[[left,y],[left,lane],[right,lane],[right,y]],"#c39d50",1);
+    if(f.secondary){
+      const r=f.secondary;
+      for(const u of [r.u,r.east])line(c,[uv(u,r.top),uv(u,r.bottom)],"#8a9faf",Math.max(2,cam.k*14));
+      line(c,[uv(-r.end,r.parallel),uv(r.end,r.parallel)],"#99acb9",Math.max(2.2,cam.k*17));
+      for(const y of [g.C,g.D])line(c,[uv(g.A,y),uv(g.J,y)],"#c39d50",1);
+      for(const x of [g.A,g.K,g.L,g.N,g.E,g.J])line(c,[uv(x,x===g.A?north.v:g.C),uv(x,x>0?g.B:g.D)],"#c39d50",1);
+      line(c,[uv(f.turn.u,g.B),uv(g.M,g.B),uv(g.M,f.center)],"#c39d50",1);
+    }else line(c,[[left,y],[left,lane],[right,lane],[right,y]],"#c39d50",1);
     line(c,[[left,y],[right,y]],"#99acb9",Math.max(2.2,cam.k*17));
     line(c,[[left+1,y],[right-1,y]],"#e5eff8",.8,[3,3]);
     const [x0,y0]=xy(main);

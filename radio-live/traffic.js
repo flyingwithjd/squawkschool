@@ -1,10 +1,10 @@
 // Visitors use the same runway and traffic clock as the student. Their
 // first call, readback and flight path refer to the same intent.
-import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=a9a436c6c2";
-import {point} from "../radio/js/frequency-motion.js?v=a9a436c6c2";
-import {askForSpace} from "./advisory.js?v=a9a436c6c2";
-import {positionLine} from "./transmission.js?v=a9a436c6c2";
-import {draw} from "./channel.js?v=a9a436c6c2";
+import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=bd57d5d5b4";
+import {point} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
+import {askForSpace} from "./advisory.js?v=bd57d5d5b4";
+import {positionLine} from "./transmission.js?v=bd57d5d5b4";
+import {draw} from "./channel.js?v=bd57d5d5b4";
 
 export class Visitors extends LocalTraffic{
   constructor(w){
@@ -62,6 +62,7 @@ export class Visitors extends LocalTraffic{
     const w=this.w;
     if(!plane&&!this.canVisit(actor,true))return;
     if(!plane&&actor&&w.field.tower&&w.start==="ramp"&&w.now<15&&
+       ![...w.planes.values()].some(b=>["ramp","taxi","runup","joining"].includes(b.phase))&&
        draw(w,"early-visitor")<.64&&!w.planes.has(actor.id)&&w.own.phase!=="taxi"&&
        !["bay","via","taxiLimit","first","limit"].includes(w.need)&&!w.pending&&!w.taxiPlan){
       const a=this.spawn(actor,{...w.frame.bayPath[24],hdg:(w.frame.angle+90)%360},"runup");
@@ -89,6 +90,15 @@ export class Visitors extends LocalTraffic{
   arrive(actor){
     const w=this.w;
     if(!this.canVisit(actor))return;
+    // Don't keep feeding new arrivals into a queue at Mike. Let
+    // existing pattern traffic finish and leave the next departure a
+    // gap. Only meter an aircraft that hasn't checked in or appeared.
+    const queue=w.own.phase==="runup"||["B","M"].includes(w.surfaceRoute?.waiting);
+    if(w.field.metro&&[...w.planes.values()].some(b=>b.phase==="ready"||
+        b.phase==="hold"&&(b.age>30||queue)||queue&&(b.phase==="joining"||b.phase==="runup"))){
+      w.after(12,()=>this.arrive(actor));
+      return;
+    }
     super.arrive(actor);
     const a=w.planes.get(actor.id);
     if(!a||w.field.tower||!w.free||a.touch||this.choice(a,"merge-check")>.62)return;
@@ -117,7 +127,30 @@ export class Visitors extends LocalTraffic{
     if(!this.w.field.tower&&this.choice(a,"pad")<.57)
       this.offer(a,"","runup",{valid:()=>a.phase==="runup",life:8});
   }
+  waitToPark(a){
+    if(!a.golf)return false;
+    // From Golf the visitor needs westbound Bravo. Keep them off
+    // Bravo until an already issued eastbound taxi-back has passed.
+    const w=this.w;
+    if(w.own.phase==="clear"&&w.taxiPlan?.back||
+        w.own.phase==="taxi"&&w.own.p.u<w.frame.golf.u+20)return true;
+    a.golfToRamp=true;
+    return false;
+  }
   exchange(a,station,pilot,controller,response,options={}){
+    // Let aircraft at runway exits get onto Bravo before
+    // entertaining another fresh taxi request. A go-around supersedes
+    // a landing readback and needs the same priority as that readback.
+    if(this.w.field.metro){
+      if(station==="Ground"&&pilot==="clear"){
+        options={...options,priority:5};
+        if(a.golf)pilot="clearGolf";
+      }
+      if(a.golf&&station==="Tower"&&controller==="clear")controller=response="golf";
+      if(station==="Tower"&&pilot==="downwind")options={...options,priority:4};
+      if(station==="Tower"&&controller==="extend"&&!pilot)options={...options,priority:5};
+      if(station==="Tower"&&pilot==="around")options={...options,priority:8,delay:0};
+    }
     if(station==="Ground"&&controller==="mike")controller=response="bayExit";
     if(station==="Ground"&&pilot==="taxi"&&this.choice(a,"ask")<.46){
       return super.exchange(a,station,"location","askRunup","needRunup",{...options,
@@ -139,6 +172,7 @@ export class Visitors extends LocalTraffic{
   }
   offer(a,side,key,options={}){
     const w=this.w;
+    if(w.field.metro&&side==="toTower"&&key==="base")options={...options,priority:5};
     if(!w.field.tower){
       if(key==="transit")key=a.southbound?"fromNorth":"fromSouth";
       if(a.southbound){

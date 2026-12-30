@@ -3,12 +3,12 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=a9a436c6c2";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=a9a436c6c2";
-import {requestedPart} from "./clarifications.js?v=a9a436c6c2";
-import {departureBearing,departureChecks} from "./departure.js?v=a9a436c6c2";
-import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=a9a436c6c2";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=a9a436c6c2";
+import {matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=bd57d5d5b4";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=bd57d5d5b4";
+import {requestedPart} from "./clarifications.js?v=bd57d5d5b4";
+import {departureBearing,departureChecks} from "./departure.js?v=bd57d5d5b4";
+import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=bd57d5d5b4";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=bd57d5d5b4";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -416,7 +416,7 @@ function parseNumbers(words,callsign,raw,airfield) {
     if (/^(?:decimal|point)$/.test(words[i-2]) && /^(?:decimal|point)$/.test(words[i+2])) return true;
     // A complete altitude followed by a destination is two separate
     // groups, e.g. "4500 to Butler County", including in typed calls.
-    if (/^\d{3,5}$/.test(words[i-1]) && /^(?:butler|twin|squawk|liberty|regional|international|kilo|ksq[a-z])$/.test(words[i+1])) return true;
+    if (/^\d{3,5}$/.test(words[i-1]) && /^(?:butler|twin|squawk|liberty|summit|regional|international|kilo|ksq[a-z])$/.test(words[i+1])) return true;
     if (/^\d{3,5}$/.test(words[i-1]) && /^\d+$/.test(digit(words[i+1]))) return true;
     if (w==="for" && /^(?:clearance|departure|landing|around|departing|mike|foxtrot)$/.test(words[i-1])) return true;
     // Conversational answers like "ready to go" or "ready for immediate
@@ -435,7 +435,7 @@ function parseNumbers(words,callsign,raw,airfield) {
     // “Two thousand, to Butler County” ends the altitude. The connector
     // is not another digit, even if no pause survives transcription.
     if(/^(?:hundred|thousand|feet|ft)$/.test(words[i-1]) &&
-        /^(?:butler|liberty|squawk|international|twin|ksq[afimrt])$/.test(words[i+1]))return true;
+        /^(?:butler|liberty|summit|squawk|international|twin|ksq[afimrtx])$/.test(words[i+1]))return true;
     if (/^(?:downwind|base|final|crosswind|departing|hundred|thousand|feet|ft|climbing|descending|maintain|ground|tower|over|switching)$/.test(words[i-1]) &&
         /^(?:\d+|\.|point|decimal)$/.test(COMPOUND_NUMS[words[i+1]] ?? digit(words[i+1]))) return true;
     if (w==="to" && /^(?:left|right|turn|turning)$/.test(words[i-1])) return true;
@@ -875,6 +875,12 @@ export function interpretTransmission(text,spec,ctx) {
   // Keep a separate "taxiing via ..." as a conflicting movement.
   if(spec.requestRepeat)text=text.replace(/\btaxiing (?=instructions?\b)/gi,"taxi ");
   if(!ctx.voice)return text;
+  // The local speech model often decodes the fictional station's name
+  // as "seven" or "um". Repair only the initial station address.
+  if(ctx.airport?.id==="KSQX"){
+    text=text.replace(/^(?:seven|um(?: at)?|summit metro) (?=ground\b|tower\b)/i,"Summit ")
+      .replace(/\bnorthwest(?:bound)? (?=ramp\b)/gi,"north ");
+  }
   // In a downwind position report the decoder may split “abeam” into
   // separate sounds. Require both the leg and the landmark.
   if(spec.ctafClosing)text=text.replace(/\bdownwind (?:to beam|a beam|to be in) the numbers\b/gi,"downwind abeam the numbers");
@@ -1212,6 +1218,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
   const address=spoken
       .replace(/^[a-z]+(?: [a-z]+)? (?:tower|ground|departure|approach) correction (?=[a-z]+(?: [a-z]+)? (?:tower|ground|departure|approach)\b)/,"")
       .replace(/^liberty municipal (?=traffic\b)/,m=>libertyCTAF?"liberty ":m)
+      .replace(/^summit metro (?=(?:tower|ground)\b)/,"summit ")
       .replace(/^liberty municipal (?=(?:tower|ground)\b)/,"liberty ")
       .replace(/^squawk regional (?=tower|ground|departure|approach)/,"squawk ")
       .replace(/^squawk (?=(?:international|municipal) (?:tower|ground|approach))/,"");
@@ -1239,7 +1246,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
   } else if (airport?.type==="towered" && airport.freqs && spec.runway && !spec.freq) {
     // Already on frequency, a pilot can leave the station off. An explicit
     // address to another field is different. Ignore destinations and handoffs.
-    const station=address.match(/^(?:squawk(?: field)?|liberty|international|butler county|twin star) (?:tower|ground|approach|departure|traffic)\b/)?.[0];
+    const station=address.match(/^(?:squawk(?: field)?|liberty|summit|international|butler county|twin star) (?:tower|ground|approach|departure|traffic)\b/)?.[0];
     if (station && !Object.values(airport.freqs).some(f=>f.label?.toLowerCase()===station))
       checkItem(false,"Check the airport name",true,"Check the station name on the radio before transmitting.");
   }
@@ -1377,7 +1384,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
     // destination, however, must agree with the clearance just issued.
     const dest=spec.directTo.toLowerCase();
     const route=spoken.split(/\bcorrection\b/).at(-1);
-    const names=[...route.matchAll(/\bdirect (?:to )?(?:the )?((?:squawk )?(?:international|regional)|liberty(?: municipal)?|squawk field|butler county|twin star|runway|tower)\b/g)];
+    const names=[...route.matchAll(/\bdirect (?:to )?(?:the )?((?:squawk )?(?:international|regional)|liberty(?: municipal)?|summit(?: metro)?|squawk field|butler county|twin star|runway|tower)\b/g)];
     const wrong=names.some(([,name])=>name!==dest && name!==dest.replace(/^squawk /,""));
     if(wrong || /\b(?:not|negative|unable(?: to)?|cancel) (?:proceed )?direct\b/.test(route)){
       checkItem(false,`Direct ${spec.directTo}`,true,"Check the destination in the direct clearance.");
@@ -1727,7 +1734,7 @@ export function evaluateTransmission(rawText, spec, ctx) {
   }
   // Crossing one runway and holding short of the next are compatible.
   // Still check for refusals, requests and unrelated conflicting clearances.
-  const conflictText=crossThenHold ? spoken.replace(/\b(cross(?:ing)?) (?:the )?runway\b/g,"$1") :
+  const conflictText=crossThenHold || spec.separateLimits ? spoken.replace(/\b(cross(?:ing)?) (?:the )?runway\b/g,"$1") :
     spec.crossRunway ? spoken.replace(/\bcross(?:ing)?\b(?: (?:the )?runway\b)?/g,"cross runway") : spoken;
   const conflict=!clarification && conflictingReadback(spec.declineLAHSO
     ? conflictText.replace(/\b(?:unable|negative|cannot) (?:to )?hold short\b/g,"unable")

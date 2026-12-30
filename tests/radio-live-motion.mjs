@@ -6,7 +6,7 @@ import {directions} from "../radio/js/frequency-pilot.js";
 import {takeoffTrack,TrackedAircraft} from "../radio/js/frequency-motion.js";
 const yaw=(a,b)=>(b-a+540)%360-180;
 let sampled=0;
-for(const field of ["KSQM","KSQA","KSQT"]){
+for(const field of ["KSQM","KSQX","KSQA","KSQT"]){
   const f=new Flight({field,mission:"touch",seed:100}),w=f.world,frame=w.frame;
   for(const [course,heading] of Object.entries({...directions,straight:frame.hdg})){
     const plane=new TrackedAircraft(w,null,{...frame.climbOut,hdg:frame.hdg},"climb");
@@ -61,4 +61,4 @@ while(w.now<36){
   last=a.p.u;num++;
 }
 assert.deepEqual([...phases],["lined","rolling","climb","outbound"]);
-console.log("Checked",sampled+num,"frames. Three fields, direct takeoff, staged line-up and live lead aircraft.");
+console.log("Checked",sampled+num,"frames. Four fields, direct takeoff, staged line-up and live lead aircraft.");

@@ -6,12 +6,22 @@
 import {readFileSync,writeFileSync,existsSync,copyFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {resolve} from "node:path";
-import {frequencyFields,channelBook} from "../radio/data/frequency-calls.js";
+import {frequencyFields} from "../radio-live/fields.js";
+import {metroAtis} from "../radio-live/weather.js";
+import {conditions,channelBook} from "../radio/data/frequency-calls.js";
 import {extraLines} from "../radio-live/lines.js";
 
 const hash=data=>createHash("sha256").update(data).digest("hex");
 // Keep the chosen takes consistent across offline rebuilds.
 const selected={
+  "KSQX/tr-skylane4kv.toGround.toStrip": 31,
+  "KSQX/tr-visionjet19z.toGround.rampCall": 31,
+  "KSQX/tr-bonanza.toTower.turnTouch": 31,
+  "KSQX/tr-visionjet7bw.toTower.launchStrip": 43,
+  "KSQX/tr-skylane8qv.toGround.toStrip": 59,
+  "KSQX/tr-cirrus.toTower.takeoffV": 59,
+  "KSQX/tr-bonanza.toGround.mike": 31,
+  "KSQX/departure.direct": 43,
   "KSQM/tr-bonanza.fromTower.cancel": 59,
   "KSQA/tr-bonanza.aroundV": 31,
   "KSQA/tr-diamond.radio": 31,
@@ -116,16 +126,24 @@ const selected={
 const jobs=[];
 for(const field of frequencyFields){
   const original=channelBook(field),extra=extraLines(field);
+  if(field.metro){
+    for(const line of extraLines({...field,metro:false}).values())original.set(line.key,line);
+    for(const i of conditions.keys()){
+      const {take,tts}=metroAtis(field,i);
+      extra.set(take,{key:take,text:tts,voice:"atis"});
+    }
+  }
   for(const line of extra.values()){
-    if(original.has(line.key))throw Error("Overwriting "+line.key);
+    if(!field.metro&&original.has(line.key))throw Error("Overwriting "+line.key);
     if(line.alternateFor){
-      const orig=original.get(line.alternateFor)||extra.get(line.alternateFor);
+      const orig=extra.get(line.alternateFor)||original.get(line.alternateFor);
       if(!orig||orig.station!==line.station||orig.voice!==line.voice||orig.target!==line.target||orig.who!==line.who)
         throw Error("Wrong speaker for "+line.key);
     }
     const key=field.id+"/"+line.key;
     const {voice}=line;
-    const text=line.text.replaceAll("’","'").replace(/\bCirrus six\b/ig,"Cirrus, six").replace(/\bread back/ig,"reed back");
+    const script=key==="KSQX/departure.direct"?line.text.replace(/\bresume\b/gi,"ree-zoom"):line.text;
+    const text=script.replaceAll("’","'").replace(/\bCirrus six\b/ig,"Cirrus, six").replace(/\bread back/ig,"reed back");
     const seed=selected[key]??(voice==="James"?17:7);
     const id="live"+hash([voice,text,seed].join("|")).slice(0,14);
     jobs.push({id,voice,role:"squawk",text,key,seed});

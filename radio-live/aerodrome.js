@@ -2,7 +2,7 @@
 // taxiway stations and holding positions from the airport file. Widths
 // are exaggerated, like the airplane symbols on a sectional diagram.
 // FAA AIM 2-3 and AC 150/5340-1M (see also runway-markings.js).
-import {designator,runwayPlan,runwayPaint} from "../radio/js/runway-markings.js?v=a9a436c6c2";
+import {designator,runwayPlan,runwayPaint} from "../radio/js/runway-markings.js?v=bd57d5d5b4";
 
 export const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const TAU=Math.PI*2;
@@ -50,13 +50,13 @@ export function surfacePlan(w){
   const sx=half*2/profile.length,sy=width/profile.width;
   const paint=[...runwayPaint(r,profile,{length:2*half,crossings:[]})];
   const endIds=r.ends.map((name,i)=>({name,...designator(name),sign:i?1:-1}));
-  return {r,profile,width,tw,half,endIds,sx,sy,paint,connectors,rail,y,tower,parallel:lane.id,bayPath:f.bayPath,rampIn:f.rampIn.map(p=>[p.u,p.v]),gate:f.gate,
+  return {secondary:w.field.metro?a.runways.slice(1):null,r,profile,width,tw,half,endIds,sx,sy,paint,connectors,rail,y,tower,parallel:lane.id,bayPath:f.bayPath,rampIn:f.rampIn.map(p=>[p.u,p.v]),gate:f.gate,
     start:Math.round(f.local(seg[0],seg[1]).u),finish:Math.round(f.local(seg[2],seg[3]).u),
     lead:Math.round(f.turn.u),ramp:{...ramp,...at(ramp)},bay:{...bay,...at(bay)},
     buildings:a.buildings.map(b=>({...b,...at(b)})),wind:w.weather.windDir-f.hdg};
 }
 
-function lamp(c,x,y,k,color){
+export function lamp(c,x,y,k,color){
   const r=clamp(1.12/k,.23,.96);
   if(k>2.2){
     dot(c,x,y,r*3.8,color+"22");
@@ -64,7 +64,7 @@ function lamp(c,x,y,k,color){
   }
   dot(c,x,y,r,color);
 }
-function hold(c,p,t,k){
+export function hold(c,p,t,k){
   const {x,y}=t,half=p.tw/2;
   const pitch=clamp(1.8/k,.58,1.1),sw=pitch*.61;
   // From ramp to runway (+v) the first pair is solid. Do not paint
@@ -124,7 +124,7 @@ export function signBoard(c,x,y,h,faces,anchor="center"){
   return [left-.12*h,top-.1*h,width+.24*h,1.45*h];
 }
 
-function runway(c,p,k){
+export function runway(c,p,k){
   const {half:h,y,width:w,profile:pr,sy,sx}=p;
   c.save();c.translate(0,y);
   const asphalt=c.createLinearGradient(0,-.52*w,0,.52*w);
@@ -150,6 +150,7 @@ function runway(c,p,k){
       const n=Math.round(h/11);
       for(let j=1;j<n*2;j++){
         const x=(j-n)*h/n;
+        if(p.intersections?.some(u=>Math.abs(x-u)<12))continue;
         if(side<0&&p.connectors.some(t=>Math.abs(t.x-x)<p.tw*.67))continue;
         lamp(c,x,side*(w/2+.98),k,"#e7f3ff");
       }
@@ -213,11 +214,12 @@ function taxiways(c,p,k){
   for(const path of paved)line(c,path,taxi,tw);
   c.lineCap="butt";
   const stripe=Math.max(.35,.89/k),startInner=rail+8;
-  const throughStart=p.connectors.some(t=>t.x===start)?start+10:start;
+  const throughStart=p.connectors.some(t=>t.x===start)||start===lead?start+10:start;
   if(k>2){
     // Blue taxiway edge lights, with gaps at open junctions.
     for(const sign of [-1,1])for(let x=start;x<finish-7;x+=9){
       if(sign>0&&p.connectors.some(t=>Math.abs(t.x-x)<11))continue;
+      if(sign<0&&p.secondary&&(Math.abs(x-48)<11||Math.abs(x-112)<11))continue;
       if(sign<0&&(Math.abs(x-lead)<10||Math.abs(x-p.gate)<10||Math.abs(x-bay.x)<bay.w*.5+4))continue;
       lamp(c,x,rail+(ht+.84)*sign,k,"#74caff");
     }

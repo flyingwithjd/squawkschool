@@ -1,10 +1,10 @@
 // CTAF is a shared advisory frequency. A waiting pilot can ask what
 // you're doing or arrange spacing. No pilot issues a runway clearance.
-import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=a9a436c6c2";
-import {localRunway} from "../radio/data/frequency-calls.js?v=a9a436c6c2";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=a9a436c6c2";
-import {finalReport} from "../radio/js/frequency-position.js?v=a9a436c6c2";
-import {draw} from "./channel.js?v=a9a436c6c2";
+import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=bd57d5d5b4";
+import {localRunway} from "../radio/data/frequency-calls.js?v=bd57d5d5b4";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=bd57d5d5b4";
+import {finalReport} from "../radio/js/frequency-position.js?v=bd57d5d5b4";
+import {draw} from "./channel.js?v=bd57d5d5b4";
 
 const extend=/\b(?:extend(?:ing)?|make room|go long|widen(?:ing)?|continue downwind)\b/;
 const no=/\b(?:unable|negative|cannot|can t|not able|no|can not)\b/;

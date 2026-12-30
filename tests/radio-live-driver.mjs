@@ -41,7 +41,7 @@ export function pilot(options,idle=0){
       if(air.active&&w.now>=end)air.finish(air.active.serial);
       const q=air.take();
       if(!q)continue;
-      assert.equal(w.station,q.station);
+      assert.equal(w.tuned,q.station);
       if(/frequency change approved/i.test(q.text)){
         const a=q.own?w.own:w.planes.get(q.target||q.who?.id);
         assert.ok(a&&w.frame.outside(a.p),q.key+" inside the Delta at "+(a&&w.frame.range(a.p))+" NM");
@@ -79,8 +79,14 @@ export function pilot(options,idle=0){
     assert.ok(!w.done&&w.now>=idle);
     assert.ok(heard.every(q=>!q.own));
     if(idle>300){
-      assert.ok(heard.length>idle/(w.station==="ground"?42:23),heard.length+" calls in "+idle+" seconds");
-      assert.ok(heard.at(-1).time>idle-134);
+      // Quiet fields have fewer movements. Check the entire recording
+      // for dead air, including the gaps before the first and last calls.
+      const ground=w.station==="ground",quiet=w.field.density==="quiet";
+      const period=quiet?(ground?65:32):(ground?42:23);
+      const maxGap=quiet?(ground?400:280):(ground?260:155);
+      assert.ok(heard.length>idle/period,heard.length+" calls in "+idle+" seconds");
+      const times=[0,...heard.map(q=>q.time),idle];
+      for(let i=1;i<times.length;i++)assert.ok(times[i]-times[i-1]<maxGap,"Stalled "+w.station+" after "+times[i-1]);
     }
     until(()=>flight.canJoin&&!air.busy,260);
     const traffic=[...w.planes.values()];

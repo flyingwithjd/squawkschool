@@ -1,4 +1,4 @@
-import {positions} from "./pilot-meaning.js?v=a9a436c6c2";
+import {positions} from "./pilot-meaning.js?v=bd57d5d5b4";
 
 // A position is a statement about the aircraft at push-to-talk. A request
 // to enter a leg and a readback promising a future report aren't positions.
@@ -86,7 +86,7 @@ export function positionMismatch(w,words,digits){
       (/\b(?:on|at) (?:the )?ramp\b/.test(words)||need==="bayHold"&&/\bon foxtrot\b/.test(words)||need==="surfaceHold"&&/\brun ?up (?:area|bay|pad)\b/.test(words)))
     return "Hold position "+(phase==="runup"?"in the run-up area.":"on Foxtrot.");
   if(need==="ramp"&&phase==="ramp"&&/\b(?:holding short|just landed|vacated (?:the )?runway|(?:at|on) (?:the )?(?:runway|run up (?:area|pad)))\b/.test(words))
-    return "You’re at the FBO ramp. Give your starting location and your taxi request.";
+    return "You’re at the "+(w.northRamp?"north":"FBO")+" ramp. Give your starting location and your taxi request.";
   if(need==="departure"&&phase==="hold"&&/\b(?:vacated|just landed|clear of (?:the )?runway)\b/.test(words)&&!/\b(?:stay(?:ing)?|holding|remain(?:ing)?) clear\b/.test(words))
     return "You’re holding short for departure. Check your position before transmitting.";
   if(!w.field.tower&&["clear","departure"].includes(need)){

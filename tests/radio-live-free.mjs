@@ -31,6 +31,13 @@ const nextCall=(s,regex)=>{
 const diff=(a,b)=>(b-a+540)%360-180;
 const inventory=new Set();
 for(const field of frequencyFields){
+  if(field.metro)for(let i=0;i<3;i++){
+    const k=field.id+"/atis."+i;
+    inventory.add(k);
+    const id=takeFor(field,"atis."+i);
+    const data=readFileSync(new URL("../radio/audio/"+id+".mp3",import.meta.url));
+    assert.ok(data.length>60000&&id==="takes/rt"+createHash("sha256").update(data).digest("hex").slice(0,16));
+  }
   for(const line of extraLines(field).values()){
     const key=field.id+"/"+line.key;
     inventory.add(key);
@@ -275,7 +282,7 @@ for(const accept of [true,false]){
   assert.ok(s.heard.some(q=>q.own&&q.instruction==="tower.released"));
 }
 {
-  const s=free(0,"inbound"),{w}=s;
+  const s=free(0,"inbound","KSQX"),{w}=s;
   const {frame:f,field:{delta:{radius,top}}}=w;
   assert.equal(f.range({u:0,v:f.center}),0);
   assert.equal(f.outside({u:radius*f.nm,v:f.center,ft:top}),false);
@@ -307,7 +314,9 @@ for(const accept of [true,false]){
 for(const field of ["KSQA","KSQT"]){
   for(const give of [false,true]){
     // Here a straight-out departure is still at Alpha Four at midfield.
-    const s=free(5,"hold",field),{w,flight}=s;
+    // Twin Star has longer gaps. Join during the next departure wave.
+    const s=pilot({field,mission:"free",seed:5,start:"hold"},field==="KSQT"?560:0),{w,flight}=s;
+    s.join();
     s.drive(w=>w.question?.kind==="space");
     const other=w.question.actor;
     assert.equal(other.phase,"hold");

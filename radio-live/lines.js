@@ -1,10 +1,13 @@
 // Simulator-only additions to the school's frequency library. An alternate
 // take can change the wording, never a runway, restriction, route or pilot.
 // A request, approval and readback each have their own key.
-import {radioFleet,callName,localRunway} from "../radio/data/frequency-calls.js?v=a9a436c6c2";
-import {pilotVoicesByModel} from "../radio/js/traffic-voices.js?v=a9a436c6c2";
-import {radarLines,radarName} from "./radar-lines.js?v=a9a436c6c2";
-import {spellString} from "../radio/js/callsign.js?v=a9a436c6c2";
+import {localWords} from "./fields.js?v=bd57d5d5b4";
+import {metroTrafficLines} from "./metro-traffic.js?v=bd57d5d5b4";
+import {taxiPhrases} from "./taxi-clearances.js?v=bd57d5d5b4";
+import {radioFleet,callName,localRunway,channelBook} from "../radio/data/frequency-calls.js?v=bd57d5d5b4";
+import {pilotVoicesByModel} from "../radio/js/traffic-voices.js?v=bd57d5d5b4";
+import {radarLines,radarName} from "./radar-lines.js?v=bd57d5d5b4";
+import {spellString} from "../radio/js/callsign.js?v=bd57d5d5b4";
 
 const ground={
   radio:["loud and clear.","reading you five by five.","I hear you loud and clear."],
@@ -128,7 +131,7 @@ export function extraLines(field){
   const lines=new Map();
   const add=(key,who,station,text,target=null,own=false,alternateFor=null)=>{
     if(lines.has(key))throw Error("Duplicate radio line "+key);
-    const voice=who?pilotVoicesByModel[who.model].at(-1):station==="tower"?"James":station==="departure"?"Greggy":"af_kore";
+    const voice=who?pilotVoicesByModel[who.model].at(who.voiceSlot??-1):station==="tower"?"James":station==="departure"?"Greggy":"af_kore";
     const speaker=who?who.call:station==="departure"?radarName:field.short+" "+(station==="ground"?"Ground":"Tower");
     lines.set(key,{key,who,station,voice,text,target,own,role:who?who.role:station,speaker,alternateFor});
   };
@@ -256,6 +259,32 @@ export function extraLines(field){
       atc("Ground","runupV","taxi via Bravo to the run-up area","runup");
       atc("Ground","parkV","taxi via Bravo to the F B O ramp","park");
     }
+  }
+  if(field.metro){
+    // Only record lines with a changed airport name, handoff or taxi
+    // instruction. Identical takes share their original files.
+    for(const [key,line] of [...channelBook(field),...lines]){
+      const text=key==="ground.active"?"expect Runway three two left for departure.":
+        key==="tower.active"?"Runway three two left for arrivals, right traffic. Expect parallel departures.":
+        key==="departure.active"?"Summit is landing Runway three two left.":localWords(field,line.text);
+      if(text===line.text)lines.delete(key);
+      else lines.set(key,{...line,text});
+    }
+    // A second marked exit keeps the parallel moving when a pilot
+    // stopped at Foxtrot is still working out a taxi clearance.
+    for(const a of radioFleet){
+      const id=callName(a),n="November "+spellString(a.tail);
+      add(a.id+".fromTower.golf",null,"tower",`${n}, right at Golf, contact Ground point niner.`,a.id);
+      add(a.id+".toTower.golf",a,"tower",`Right at Golf, over to Ground point niner, ${id}.`);
+      add(a.id+".toGround.clearGolf",a,"ground",`Summit Ground, ${id}, clear of three two left at Golf, taxi to the ramp.`);
+      add(a.id+".fromTower.turnContinue",null,"tower",`${n}, turn right base now, continue.`,a.id);
+      add(a.id+".toTower.turnContinue",a,"tower",`Right base, continuing, ${id}.`);
+    }
+    add("ground.copyRoute",null,"ground","did you copy your taxi instructions?","own",true);
+    add("ground.copyCross",null,"ground","did you copy the runway crossing clearance?","own",true);
+    add("ground.waitGolf",null,"ground","hold position on Foxtrot. I’ll call you for taxi.","own",true);
+    metroTrafficLines(add);
+    for(const [name,text] of taxiPhrases())add("ground."+name,null,"ground",text,"own",true);
   }
   return lines;
 }

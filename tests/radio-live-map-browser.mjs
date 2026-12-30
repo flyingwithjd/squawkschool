@@ -95,7 +95,8 @@ try {
   await p.keyboard.press("Escape");
   assert.equal(await p.getAttribute("#expand","aria-pressed"),"false");
   await choose(p,"#recenter");
-  await p.click("#sound");await p.click("#listen");await tick(p,24);
+  // On the quiet schedule this pilot calls in at 24 s, then transits.
+  await p.click("#sound");await p.click("#listen");await tick(p,27);
   assert.equal(await p.evaluate(()=>sim.chart.tracked),null);
   assert.match(await p.innerText("#callsign"),/Bonanza/i);
   assert.match(await p.innerText("#position"),/south/i);
@@ -104,10 +105,10 @@ try {
   await choose(p,'#calls [data-follow="tr-bonanza"]');
   assert.equal(await p.evaluate(()=>sim.chart.tracked?.id),"tr-bonanza");
   const initial=await camera(p);
-  await tick(p,64);
+  await tick(p,77);
   assert.ok(Math.abs((await camera(p)).u-initial.u)>200,"Camera did not follow the Bonanza");
   assert.match(await p.innerText("#position"),/midfield/i);
-  await tick(p,106);
+  await tick(p,120);
   assert.match(await p.innerText("#position"),/clear of class D/i);
   assert.match(await p.innerText("#callsign"),/Bonanza/i);
   await tick(p,130);
@@ -172,6 +173,43 @@ try {
   await m.waitForFunction(()=>!sim.flight.monitoring);
   await settled(m);await checkLayout(m);
   assert.equal((await camera(m)).mode,"follow");
+  // A four-runway layout and the longest ATIS name have to fit with
+  // the expand button, wind and runway number on a narrow phone.
+  await m.goto(home+"?field=KSQX&flight=taxi&seed=23");
+  await m.waitForFunction(()=>window.sim&&window.scene);
+  await m.evaluate(()=>document.fonts.ready);
+  assert.match(await m.innerText("#wx-tune"),/Foxtrot/i);
+  for(const [width,height] of [[320,568],[360,780],[374,812],[375,667],[390,844],[412,915],[514,820],[515,900],[768,1024],[1024,768],[390,844]]){
+    await m.setViewportSize({width,height});
+    await m.waitForFunction(()=>scene.W===document.getElementById("map").clientWidth);
+    await settled(m);
+    await checkLayout(m);
+    const issues=await m.evaluate(()=>{
+      const problems=[];
+      const bounds=sel=>document.querySelector(sel).getBoundingClientRect();
+      const wx=bounds("#wx-tune");
+      for(const sel of [".fieldline h2",".wx>span:nth-child(1)",".wx>span:nth-child(2)","#expand"]){
+        const range=document.createRange();
+        range.selectNodeContents(document.querySelector(sel));
+        const r=sel===".fieldline h2"?range.getBoundingClientRect():bounds(sel);
+        if(r.top<wx.bottom&&r.bottom>wx.top&&r.left<wx.right&&r.right>wx.left)
+          problems.push(sel+" overlaps ATIS by "+Math.min(wx.right-r.left,r.right-wx.left));
+      }
+      for(const id of ["start","listen","wx-tune"]){
+        const btn=document.getElementById(id);
+        if(btn.scrollWidth>btn.clientWidth+1||btn.scrollHeight>btn.clientHeight+1)
+          problems.push("cropped "+id);
+      }
+      return problems;
+    });
+    assert.deepEqual(issues,[],"Summit Metro "+width+"px "+issues.join(", "));
+  }
+  await m.tap("#start");
+  await m.waitForFunction(()=>!document.getElementById("notepad").hidden);
+  await m.locator("#scratch").fill("32L / A C L D / HS 5L");
+  await m.tap("#pad-toggle");await m.tap("#pad-toggle");
+  assert.equal(await m.inputValue("#scratch"),"32L / A C L D / HS 5L");
+  await checkLayout(m);
   await m.close();
   assert.deepEqual(errors,[]);
   console.log("Phone hit targets, camera presets, eight sizes and joining live traffic passed.");

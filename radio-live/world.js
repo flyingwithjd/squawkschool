@@ -1,12 +1,13 @@
-import {LiveChannel} from "./channel.js?v=a9a436c6c2";
-import {FrequencyWorld} from "../radio/js/frequency-world.js?v=a9a436c6c2";
-import {Visitors} from "./traffic.js?v=a9a436c6c2";
-import {point} from "../radio/js/frequency-motion.js?v=a9a436c6c2";
-import {entryMismatch} from "../radio/js/frequency-position.js?v=a9a436c6c2";
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=a9a436c6c2";
-import {landingIntent} from "../radio/js/pilot-meaning.js?v=a9a436c6c2";
-import {observation} from "./weather.js?v=a9a436c6c2";
-import {localRunway} from "../radio/data/frequency-calls.js?v=a9a436c6c2";
+import {airportById,liveAirport,north,secondary} from "./fields.js?v=bd57d5d5b4";
+import {LiveChannel} from "./channel.js?v=bd57d5d5b4";
+import {FrequencyWorld} from "../radio/js/frequency-world.js?v=bd57d5d5b4";
+import {Visitors} from "./traffic.js?v=bd57d5d5b4";
+import {point} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
+import {entryMismatch} from "../radio/js/frequency-position.js?v=bd57d5d5b4";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=bd57d5d5b4";
+import {landingIntent} from "../radio/js/pilot-meaning.js?v=bd57d5d5b4";
+import {observation} from "./weather.js?v=bd57d5d5b4";
+import {localRunway} from "../radio/data/frequency-calls.js?v=bd57d5d5b4";
 
 // Alternate midfield entry is a *quiet field* exercise. Cross at pattern
 // altitude, give the pattern and any arrival on the 45 priority. Never
@@ -24,7 +25,15 @@ class AirfieldTraffic extends Visitors {
   }
   start(){
     const w=this.w;
-    if(!this.quietEntry){super.start();return;}
+    if(!this.quietEntry){
+      super.start();
+      // An independent FBO departure shares the Ground channel. The
+      // assigned north-ramp route stops before the two paths merge.
+      if(w.field.metro&&w.start==="ramp")w.after(1.4,()=>this.fromRamp(w.fleet[4]));
+      if(w.field.tower&&w.density==="quiet"&&w.start==="hold")
+        w.after(33,()=>{if(w.own.phase==="observer")this.fromRamp(w.fleet[1]);});
+      return;
+    }
     // Don't preload inbound or departing traffic at this particular
     // entry. It can start returning as soon as the student is established.
     const [first,second,third]=w.fleet;
@@ -36,8 +45,32 @@ class AirfieldTraffic extends Visitors {
     };
     w.after(20,afterJoin);
   }
+  // On the quieter fields, stagger the return visits as well as the
+  // initial contacts. Never silence an exchange or remove an airplane
+  // that has already joined the circuit.
+  sparse(){
+    const w=this.w;
+    if(this.quietEntry||w.density!=="quiet"||w.now<80)return false;
+    return w.now<(this.nextLocal||0)||w.planes.size>=2;
+  }
+  spawn(actor,p,phase){
+    const a=super.spawn(actor,p,phase);
+    const w=this.w;
+    if(w.density==="quiet"&&w.now>=80&&["arriving","ramp","transit","request"].includes(phase))
+      this.nextLocal=w.now+90+Math.floor((w.seed%9+Math.floor(w.now))%27);
+    return a;
+  }
+  fromRamp(actor){
+    if(this.sparse())return;
+    super.fromRamp(actor);
+  }
+  crossField(actor){
+    if(this.sparse())return;
+    super.crossField(actor);
+  }
   arrive(actor){
     const w=this.w;
+    if(this.sparse())return;
     if(this.quietEntry&&w.own.phase!=="observer"&&!w.laps)return;
     return super.arrive(actor);
   }
@@ -46,7 +79,13 @@ class AirfieldTraffic extends Visitors {
 
 export class LiveWorld extends FrequencyWorld {
   constructor(config){
-    super(config,AirfieldTraffic,LiveChannel);
+    const field=airportById(config.field);
+    super({...config,fieldSpec:field,airfield:liveAirport(field)},AirfieldTraffic,LiveChannel);
+    if(field.metro)this.frame.secondary=secondary;
+    if(field.metro&&this.start==="ramp"){
+      this.northRamp=true;
+      this.own.p={...north};this.own.hdg=north.hdg;
+    }
     this.observation=observation(this);
     this.direct=config.mission==="midfield"&&!this.field.tower;
     if(this.direct)this.startMidfield();

@@ -1,20 +1,22 @@
-import {TrackedAircraft,point,takeoffTrack} from "./frequency-motion.js?v=a9a436c6c2";
+import {TrackedAircraft,point,takeoffTrack} from "./frequency-motion.js?v=bd57d5d5b4";
 
 const flyingIn=new Set(["arriving","downwind","base","final"]);
 const airborne=p=>p && flyingIn.has(p.phase);
 const inboundTime=p=>p.phase==="final"?p.remaining:p.phase==="base"?p.remaining+25:p.phase==="downwind"?p.remaining+46:Infinity;
 const ready=p=>p && ["hold","ready"].includes(p.phase);
-export const beforeExitTurn=(f,a)=>a.phase==="rollout"&&a.p.u>f.exit.u+15&&Math.abs(a.p.v-f.center)<1;
-export const turningOff=(f,a)=>a.phase==="rollout"&&a.p.u<f.exit.u+.21*(f.touch-f.exit.u);
+const assignedExit=(f,a)=>a.golf?f.golf:f.exit;
+export const beforeExitTurn=(f,a)=>a.phase==="rollout"&&a.p.u>assignedExit(f,a).u+15&&Math.abs(a.p.v-f.center)<1;
+export const turningOff=(f,a)=>a.phase==="rollout"&&a.p.u<assignedExit(f,a).u+.21*(f.touch-assignedExit(f,a).u);
 export const finalMiles=(f,a)=>f.finalMiles(a.p);
 export const approachTraffic=(w,other)=>[w.own,...w.planes.values()].filter(a=>a!==other&&(
   airborne(a)||a.phase==="straightIn"||a.phase==="joiningDownwind"||a.phase==="entry"));
-// The depicted field has one usable runway exit. A plane past the
-// holding marking has vacated the runway, but can still block that exit.
+// A plane beyond the holding marking has vacated the runway but can
+// still block that exit. At Summit, use Golf when Foxtrot is occupied.
+const useGolf=(w,a)=>!!w.frame.golf&&a!==w.own&&w.own.phase==="clear";
 export function exitInUse(w,plane,forLanding=false){
   const {exit}=w.frame;
   return [w.own,...w.planes.values()].some(b=>{
-    if(b===plane)return false;
+    if(b===plane||b===w.own&&useGolf(w,plane))return false;
     // Even the shortest full-stop rollout takes 16 seconds. A pilot
     // taxiing to parking, reading back Ground's parking clearance or
     // about to move on CTAF will be clear before we get there. Don't
@@ -32,6 +34,10 @@ export function exitInUse(w,plane,forLanding=false){
 export function runwayBlock(w,plane,takeoff=false){
   const id=plane.id;
   const other=[...w.planes.values(),w.own].filter(p=>p!==plane);
+  // At Summit a right turn off 32L can cross the parallel departure
+  // path. Let the 32R jet start its roll before releasing the next 32L
+  // departure. Its clearance is reserved through the readback.
+  if(takeoff&&w.stripTraffic?.gate.jet&&["atStrip","ontoStrip"].includes(w.stripTraffic.phase))return "departing";
   if(w.runway && w.runway!==id)return "occupied";
   if(w.slot && w.slot!==id)return "assigned";
   if(other.some(p=>p.phase==="climb" && p.age<5 || p.phase==="around" && (takeoff||p.age<12)))return "departing";
@@ -357,7 +363,19 @@ export class LocalTraffic{
         a.move("downwind",[point(a.p.u+55,f.down,1000)],10,travel);return;
       }
       if(a.extend && w.field.tower){
-        if(!extensionCopied||runwayBlock(w,a)){a.move("downwind",[point(a.p.u+72,f.down,1000)],11,travel);return;}
+        const block=runwayBlock(w,a);
+        if(extensionCopied&&block==="exit"&&w.air.book.has(a.id+".fromTower.turnContinue")){
+          // No usable exit yet. Turn in sequence rather than extending
+          // beyond the Delta. This is NOT a landing clearance. Approach
+          // still requires a separate clearance or a go-around.
+          const keepGoing=()=>a.move("downwind",[point(a.p.u+55,f.down,1000)],10,keepGoing);
+          keepGoing();
+          this.exchange(a,"Tower",null,"turnContinue","turnContinue",{
+            valid,priority:7,life:Infinity,end:()=>this.base(a,true)
+          });
+          return;
+        }
+        if(!extensionCopied||block){a.move("downwind",[point(a.p.u+72,f.down,1000)],11,travel);return;}
         w.slot=a.id;
         this.exchange(a,"Tower",null,"turn","turn",{valid,priority:5,begin:()=>{a.authorized=true;},end:()=>this.base(a)});
         a.move("downwind",[point(a.p.u+112,f.down,1000)],18,()=>{
@@ -372,12 +390,13 @@ export class LocalTraffic{
     const length=extended?Math.max(48,(turnAt-a.p.u)/9.3):36;
     a.move("downwind",[point(turnAt,f.down,1000)],length,travel);
   }
-  base(a){
+  base(a,reported=false){
     const w=this.w,f=w.frame;
+    a.reported=reported;
     const valid=()=>a.phase==="base";
     a.move("base",f.baseFrom(a.p),20,()=>this.final(a,25));
     if(!w.field.tower)this.offer(a,"",a.extend?"spacing":"base",{valid});
-    else if(!a.authorized)this.offer(a,"toTower","base",{valid,end:()=>{a.reported=true;}});
+    else if(!a.authorized&&!reported)this.offer(a,"toTower","base",{valid,end:()=>{a.reported=true;}});
   }
   final(a,seconds,initial=false){
     const w=this.w,f=w.frame;
@@ -460,7 +479,9 @@ export class LocalTraffic{
   rollout(a){
     const w=this.w,f=w.frame;
     const time=a.slow?31:16;
-    a.move("rollout",f.toExit,time,()=>this.clear(a),"brake");
+    a.golf=useGolf(w,a);
+    const path=a.golf?[point(f.golf.u,f.center),f.golf]:f.toExit;
+    a.move("rollout",path,time,()=>this.clear(a),"brake");
     if(w.field.tower)this.exchange(a,"Tower",null,"clear","clear",{
       priority:6,valid:()=>beforeExitTurn(f,a),begin:()=>{a.exitAssigned=true;}
     });
@@ -474,7 +495,8 @@ export class LocalTraffic{
     const valid=()=>a.phase==="clear";
     const taxi=()=>{
       if(!valid())return;
-      a.move("parking",f.visitorPark,15,()=>this.leave(a));
+      const path=a.golf?[point(f.golf.u,f.lane),...f.visitorPark.slice(1)]:f.visitorPark;
+      a.move("parking",path,a.golf?19:15,()=>this.leave(a));
     };
     const report=()=>{
       if(!valid()||w.planes.get(a.id)!==a)return;
@@ -488,6 +510,7 @@ export class LocalTraffic{
             begin:()=>{a.exitAssigned=true;}});
           return;
         }
+        if(this.waitToPark?.(a)){w.after(1,report);return;}
         this.exchange(a,"Ground","clear","park","park",{valid,delay:2,life:Infinity,end:taxi});
       }else{
         // No Ground clearance on CTAF. Don't keep the airplane parked
@@ -502,7 +525,7 @@ export class LocalTraffic{
   fromRamp(actor){
     const w=this.w,f=w.frame;
     if(!this.available(actor))return;
-    if(["ramp","foxtrot","taxi","mike","clear","parking"].includes(w.own.phase) ||
+    if((!w.separateApron&&["ramp","foxtrot","taxi","mike","clear","parking","junction"].includes(w.own.phase)) ||
       [...w.planes.values()].some(p=>["ramp","taxi","ready","clear","parking","runup","joining"].includes(p.phase))){
       w.after(24,()=>this.fromRamp(actor));return;
     }
@@ -520,7 +543,7 @@ export class LocalTraffic{
   atRunup(a){
     const w=this.w,f=w.frame;
     a.place("runup");
-    const room=()=>!ready(w.own)&&!["mike","taxi","entering"].includes(w.own.phase)&&
+    const room=()=>!ready(w.own)&&(w.separateApron||w.northRamp&&!w.surfaceRoute?.joining||!["mike","taxi","entering"].includes(w.own.phase))&&
       ![...w.planes.values()].some(b=>b!==a&&["hold","joining","ready"].includes(b.phase));
     const valid=()=>a.phase==="runup"&&room();
     const enter=()=>{

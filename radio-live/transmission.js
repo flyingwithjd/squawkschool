@@ -1,7 +1,7 @@
 // A busy frequency can delay a pilot or controller. Resolve moving facts
 // just before transmission. Use an actual take by the same speaker with
 // the same recipient and expected response.
-import {approachTraffic,turningOff} from "../radio/js/frequency-traffic.js?v=a9a436c6c2";
+import {approachTraffic,turningOff} from "../radio/js/frequency-traffic.js?v=bd57d5d5b4";
 
 const departing=a=>["entering","lined","rolling","climb"].includes(a.phase);
 const landing=a=>["base","final","straightIn","downwind","arriving","entry"].includes(a.phase);

@@ -14,7 +14,7 @@ for(const f of frequencyFields)for(const m of available(f.id).filter(m=>!m.free)
     sim.complete();
     assert.equal(sim.flight.goalResult,"met",sim.flight.outcome+" / "+JSON.stringify(sim.flight.maneuvers));
     assert.equal(sim.w.retries,0);
-    if(f.tower&&m.start==="ramp")assert.deepEqual([...sim.stations],["ground","tower"]);
+    if(f.tower&&m.start==="ramp")assert.deepEqual([...sim.stations],m.metro?["ground"]:["ground","tower"]);
     flown++;
   }catch(e){
     failures++;
@@ -24,10 +24,10 @@ for(const f of frequencyFields)for(const m of available(f.id).filter(m=>!m.free)
 }
 console.log(flown,"complete flights,",failures,"failures");
 assert.equal(failures,0);
-for(const field of ["KSQM","KSQA","KSQT"])for(const mission of ["touch","arrival","pattern"]){
+for(const field of frequencyFields.map(f=>f.id))for(const mission of ["touch","arrival","pattern"]){
   const sim=pilot({field,seed:100,mission},1800);
   sim.join();
   sim.complete();
   assert.equal(sim.flight.goalResult,"met");
 }
-console.log("All 9 half-hour listening sessions joined and completed.");
+console.log("All 12 half-hour listening sessions joined and completed.");

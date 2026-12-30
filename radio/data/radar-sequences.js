@@ -1,8 +1,8 @@
 // Short VFR exchanges where identification, an instruction, and an actual
 // clearance arrive at different times. All distances are in the school chart.
-import {practice,item,moving,position} from "./practice-kit.js?v=a9a436c6c2";
-import {cherokee,skyhawk} from "./traffic.js?v=a9a436c6c2";
-import {departureAssignment} from "./regional.js?v=a9a436c6c2";
+import {practice,item,moving,position} from "./practice-kit.js?v=bd57d5d5b4";
+import {cherokee,skyhawk} from "./traffic.js?v=bd57d5d5b4";
+import {departureAssignment} from "./regional.js?v=bd57d5d5b4";
 
 const radar=(cfg,script)=>practice({station:"approach",airportId:"KSQR",topic:"Radar",established:true,
   levels:["medium","hard"],start:"radar_east",ref:"AIM 4-1-15 · AIM 4-1-17 · JO 7110.65 5-6",...cfg},script);

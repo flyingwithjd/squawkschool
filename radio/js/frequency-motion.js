@@ -12,6 +12,7 @@ const distance=(a,b)=>Math.hypot(a.u-b.u,a.v-b.v,(a.ft-b.ft)/22);
 
 const feetPerNM=1852/.3048;
 export function flightFrame(field,airport){
+  const heading=parseInt(field.rw,10)*10;
   const angle=airport.rotDeg, cos=Math.cos(angle*rad),sin=Math.sin(angle*rad);
   const local=(x,z,ft)=>point(x*cos+z*sin,-x*sin+z*cos,ft);
   const node=id=>{
@@ -20,6 +21,9 @@ export function flightFrame(field,airport){
   };
   const T=!!field.tower,side=field.side==="right"?-1:1;
   const hold=node(T?"hs_28r":"hs_30"),exit=node(T?"clear_f":"clear_mid");
+  // A full-stop visitor can take the earlier exit while a student
+  // occupies Foxtrot. Both exits lead to the same parallel taxiway.
+  const golf=field.metro?point(node("rwy_28r_c").u,exit.v):null;
   const line=node(T?"rwy_28r_lu":"rwy_30_lu");
   const ramp=node("ramp"),turn=node(T?"twy_b_w":"twy_a_w");
   const center=line.v,lane=turn.v;
@@ -69,16 +73,16 @@ export function flightFrame(field,airport){
   // The track curves back toward the ramp after Bravo / Alpha. Clip
   // only the first section shared with the runway exit.
   const rampIn=parkingPath.slice(parkingPath.findIndex(p=>p.u>exit.u+11));
-  return {angle,cos,sin,local,node,world,fromField,relative,range,outside,localDepartureFt,delta:field.delta,side,hold,exit,ramp,turn,line,center,lane,down,end,touch,corner,baseUp,bayPath,nm,climbOut,turnAt,visitorPark,rampIn,gate,
+  return {angle,cos,sin,local,node,world,fromField,relative,range,outside,localDepartureFt,delta:field.delta,side,hold,exit,golf,ramp,turn,line,center,lane,down,end,touch,corner,baseUp,bayPath,nm,climbOut,turnAt,visitorPark,rampIn,gate,
     // Use one reporting window for the map, examples and radio. "Abeam"
     // is relative to the approach numbers, distinct from midfield.
     midfield:p=>Math.abs(p.u)<=.43*end,
     abeam:p=>Math.abs(p.u-end)<=.25*end,
     finalMiles:p=>(p.u-end)/nm,
-    hdg:Number(field.rw)*10,rampOut:[turn,point(exit.u-14,lane)],
+    hdg:heading,rampOut:[turn,point(exit.u-14,lane)],
     toHold:[point(hold.u,lane),hold],toExit:[point(exit.u,center),exit],
     toPark:[point(exit.u,lane),turn,ramp],
-    turningOntoLeg:a=>Math.abs(diff(Number(field.rw)*10+(a.phase==="base"?180:0),a.hdg))<75,
+    turningOntoLeg:a=>Math.abs(diff(heading+(a.phase==="base"?180:0),a.hdg))<75,
     // Finish the turn and roll out on the extended runway centerline
     // before a pilot, the map or the Help sheet says "on final".
     baseFrom(p,short=false){
@@ -122,8 +126,8 @@ export function flightFrame(field,airport){
       return Math.max(minimum,length*7.5/nm);
     },
     flyOut(name){
-      const dir={north:0,northeast:45,east:90,southeast:135,south:180,southwest:225,west:270,northwest:315}[name]??Number(field.rw)*10;
-      const delta=diff(Number(field.rw)*10,dir);
+      const dir={north:0,northeast:45,east:90,southeast:135,south:180,southwest:225,west:270,northwest:315}[name]??heading;
+      const delta=diff(heading,dir);
       const start=point(-end-.97*nm,center,1000),path=[start];
       // Clear the pattern before turning back on a reciprocal course.
       // A full Delta radius of crosswind would send southbound traffic
@@ -160,7 +164,7 @@ export function takeoffTrack(plane,climb){
 
 // A quadratic fillet keeps a single turn tangent to both taxiways or legs.
 // The arclength table also provides a continuous heading for the 3-D view.
-function curve(points){
+export function curve(points){
   const list=[{...points[0],d:0}];
   function add(p){
     const last=list.at(-1),d=distance(last,p);
@@ -191,7 +195,7 @@ function curve(points){
     while(k-i>1){const j=(k+i)>>1;if(list[j].d<=d)i=j;else k=j;}
     return lerp(list[i],list[k],(d-list[i].d)/(list[k].d-list[i].d));
   }
-  return {length,at};
+  return {length,at,points:list};
 }
 
 export class TrackedAircraft{
@@ -256,6 +260,7 @@ export class TrackedAircraft{
     const fraction=pace==="accelerate"?t*t:pace==="align"?t*t*(3-2*t):
       pace==="roll"?t*(.35+.65*t):pace==="brake"?t*(1.64-.64*t):t;
     const d=fraction*path.length;
+    this.track.distance=d;
     const p=path.at(d),air=p.ft>1;
     const step=air?4:.68;
     const prev=path.at(d-step),next=path.at(d+step);

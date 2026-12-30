@@ -1,26 +1,26 @@
-import {arrivalFor} from "../data/cross-country.js?v=a9a436c6c2";
-import {overlapGate} from "./overlap.js?v=a9a436c6c2";
-import {assignControllers} from "./controller-voices.js?v=a9a436c6c2";
-import {liveFlight} from "./live-flight.js?v=a9a436c6c2";
-import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=a9a436c6c2";
-import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=a9a436c6c2";
-import {controllerDelivery} from "../data/controller-calls.js?v=a9a436c6c2";
-import {progressiveTaxi} from "../data/progressive-taxi.js?v=a9a436c6c2";
-import {flightVariation} from "../data/practice-topics.js?v=a9a436c6c2";
-import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=a9a436c6c2";
-import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=a9a436c6c2";
-import {clarifications,isShortAnswer,repeatParts} from "./clarifications.js?v=a9a436c6c2";
-import {runwayPlan} from "../data/runways.js?v=a9a436c6c2";
-import {readingDifference} from "./voice.js?v=a9a436c6c2";
-import {createMapScene} from "./map-scene.js?v=a9a436c6c2";
-import {esc} from "../../js/core/util.js?v=a9a436c6c2";
-import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=a9a436c6c2";
-import {pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=a9a436c6c2";
-import {towerAtis} from "../data/regional.js?v=a9a436c6c2";
-import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=a9a436c6c2";
-import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=a9a436c6c2";
-import {createAirportDiagram} from "./diagram.js?v=a9a436c6c2";
-import {termify} from "./terms.js?v=a9a436c6c2";
+import {arrivalFor} from "../data/cross-country.js?v=bd57d5d5b4";
+import {overlapGate} from "./overlap.js?v=bd57d5d5b4";
+import {assignControllers} from "./controller-voices.js?v=bd57d5d5b4";
+import {liveFlight} from "./live-flight.js?v=bd57d5d5b4";
+import {responseClock, missionFacts, landingPlan} from "./checkride.js?v=bd57d5d5b4";
+import {beforeCall, callNavigation, exchangeStart, leadsToReply as pairedListen} from "./call-navigation.js?v=bd57d5d5b4";
+import {controllerDelivery} from "../data/controller-calls.js?v=bd57d5d5b4";
+import {progressiveTaxi} from "../data/progressive-taxi.js?v=bd57d5d5b4";
+import {flightVariation} from "../data/practice-topics.js?v=bd57d5d5b4";
+import {course, nextFlight, practiceCases as situations, randomPractice, flightLink, resumedTraffic, withFlightSeed} from "../data/school.js?v=bd57d5d5b4";
+import {spokenExample, spokenPilotCall, reviewExample} from "./phraseology.js?v=bd57d5d5b4";
+import {clarifications,isShortAnswer,repeatParts} from "./clarifications.js?v=bd57d5d5b4";
+import {runwayPlan} from "../data/runways.js?v=bd57d5d5b4";
+import {readingDifference} from "./voice.js?v=bd57d5d5b4";
+import {createMapScene} from "./map-scene.js?v=bd57d5d5b4";
+import {esc} from "../../js/core/util.js?v=bd57d5d5b4";
+import {AIRPORTS, createAirport, FEET_PER_UNIT, randomWeather} from "../data/airports.js?v=bd57d5d5b4";
+import {pickAmbientChatter, buildAwosBroadcast} from "../data/missions.js?v=bd57d5d5b4";
+import {towerAtis} from "../data/regional.js?v=bd57d5d5b4";
+import {radioAircraft, buildCallsign, randomTail} from "./callsign.js?v=bd57d5d5b4";
+import {interpretTransmission, evaluateTransmission, transcriptEdits} from "./evaluator.js?v=bd57d5d5b4";
+import {createAirportDiagram} from "./diagram.js?v=bd57d5d5b4";
+import {termify} from "./terms.js?v=bd57d5d5b4";
 
 // Same review threshold as in the P6/P7 comparison. Confidence decides whether to
 // verify the transcript, never how many points a transmission earns.
@@ -204,7 +204,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
       <!-- Layer 1: Slim Floating Top Bar -->
       <div class="fs-top">
         <div class="fs-pillrow">
-          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg?v=a9a436c6c2" alt="Squawk School home" width="40" height="14"></a>
+          <a class="fs-home" href="/"><img src="../assets/brand/squawk-mark.svg?v=bd57d5d5b4" alt="Squawk School home" width="40" height="14"></a>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-exit" title="Back to Radio" aria-label="Back to Radio">← <span>Radio</span></button>
           <button type="button" class="fs-iconbtn fs-nav-btn" id="fs-reset" title="Restart lesson" aria-label="Restart lesson">↺ <span>Restart</span></button>
         </div>
@@ -2395,7 +2395,7 @@ function startMission(session, meta, resume=null, single=null, carry=null, resta
           button.textContent="Hide example";
           panel.hidden=false;
           try{
-            const {reviewExchange}=await import("./study-guide.js?v=a9a436c6c2");
+            const {reviewExchange}=await import("./study-guide.js?v=bd57d5d5b4");
             if(view!==shown||!panel.isConnected)return;
             view.release=reviewExchange(panel,{meta,flight:{airport,run:script,callsign,weather,seed:runSeed},
               stepId:a.step,store,audio,roster:state.controllers});

@@ -1,9 +1,9 @@
-import {transitionCue,transitionRequest} from "./transition.js?v=a9a436c6c2";
-import {localRunway} from "../radio/data/frequency-calls.js?v=a9a436c6c2";
-import {radarCue} from "./radar.js?v=a9a436c6c2";
-import {trafficCue} from "./advisory.js?v=a9a436c6c2";
-import {towerCue} from "./tower.js?v=a9a436c6c2";
-import {radarName} from "./radar-lines.js?v=a9a436c6c2";
+import {transitionCue,transitionRequest} from "./transition.js?v=bd57d5d5b4";
+import {localRunway} from "../radio/data/frequency-calls.js?v=bd57d5d5b4";
+import {radarCue} from "./radar.js?v=bd57d5d5b4";
+import {trafficCue} from "./advisory.js?v=bd57d5d5b4";
+import {towerCue} from "./tower.js?v=bd57d5d5b4";
+import {radarName} from "./radar-lines.js?v=bd57d5d5b4";
 
 // Only Help displays an example. The radio evaluator knows the
 // current clearance, never the example or the original goal.
@@ -63,15 +63,15 @@ export function moreCalls(flight,current){
       examples.push(ask("request heading "+(w.radar.heading===340?"zero one zero":"three four zero")),
         ask(w.radar.altitude<4000?"request higher":"request lower"),ask("request resume own navigation"));
     }
-    if(n==="radarLevel"||n==="altitudeCheck")examples.push(ask("request return to Liberty for landing"));
+    if(n==="radarLevel"||n==="altitudeCheck")examples.push(ask("request return to "+f.short+" for landing"));
   }else if(f.tower){
     if(n==="ramp"){
-      const at="at the FBO ramp with "+w.weather.atisWord+", ";
+      const at="at the "+(w.northRamp?"north":"FBO")+" ramp with "+w.weather.atisWord+", ";
       examples.push(first(at+"request taxi to the run-up area"),first(at+"request progressive taxi"),first("radio check"));
     }
     if(n==="inbound")examples.push(transitionRequest(w,first));
-    if(n==="departure")examples.push(first("holding short of Runway three two at Mike, ready to go, westbound"),first("radio check"));
-    if(n==="report")examples.push(first("right downwind Runway three two, request the option"));
+    if(n==="departure")examples.push(first("holding short of "+localRunway(f)+" at Mike, ready to go, westbound"),first("radio check"));
+    if(n==="report")examples.push(first("right downwind "+localRunway(f)+", request the option"));
     if(n==="listen"&&w.plan==="tng"&&w.accepted)examples.push(ask("request eastbound departure after the touch and go"));
     if(["climb","crosswind","joiningDownwind"].includes(p)&&!w.radar)examples.push(ask("request westbound departure"));
     if(["departure","inbound","ramp","report"].includes(n)||n==="listen"&&w.accepted)

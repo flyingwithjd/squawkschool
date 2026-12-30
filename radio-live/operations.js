@@ -1,13 +1,14 @@
-import {readTransition,processTransition,checkTransition} from "./transition.js?v=a9a436c6c2";
-import {readAdvisory,answerAdvisory} from "./advisory.js?v=a9a436c6c2";
-import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=a9a436c6c2";
-import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=a9a436c6c2";
-import {LiveWorld} from "./world.js?v=a9a436c6c2";
-import {draw} from "./channel.js?v=a9a436c6c2";
-import {readSurface,processSurface,bravoOccupied,taxiOrder} from "./surface.js?v=a9a436c6c2";
-import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=a9a436c6c2";
-import {radarName,radarFrequency} from "./radar-lines.js?v=a9a436c6c2";
-import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=a9a436c6c2";
+import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=bd57d5d5b4";
+import {readTransition,processTransition,checkTransition} from "./transition.js?v=bd57d5d5b4";
+import {readAdvisory,answerAdvisory} from "./advisory.js?v=bd57d5d5b4";
+import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=bd57d5d5b4";
+import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=bd57d5d5b4";
+import {LiveWorld} from "./world.js?v=bd57d5d5b4";
+import {draw} from "./channel.js?v=bd57d5d5b4";
+import {readSurface,processSurface,bravoOccupied,taxiOrder} from "./surface.js?v=bd57d5d5b4";
+import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=bd57d5d5b4";
+import {radarName,radarFrequency} from "./radar-lines.js?v=bd57d5d5b4";
+import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=bd57d5d5b4";
 
 function interpret(w,c){
   const {words,unsafe,rolling,initial,verified,ground,tower,need,facility,deny}=c;
@@ -20,7 +21,7 @@ function interpret(w,c){
       if(/\b(?:runway in use|active runway|which runway|what (?:is |s )?(?:the )?(?:active|runway)|landing (?:and|or) departing (?:which|what)|runway (?:are you|are we) using)\b/.test(words))
         return verified(initial,{act:"service",line:"active"});
       const greeting=words.match(/\bgood (morning|afternoon|evening)\b/);
-      if(!words.replace(/\b(?:liberty|ground|tower|good (?:morning|afternoon|evening)|hello|hi|howdy|with a request|request|over)\b/g,"").trim()&&
+      if(!words.replace(/\b(?:liberty|summit(?: metro)?|ground|tower|good (?:morning|afternoon|evening)|hello|hi|howdy|with a request|request|over)\b/g,"").trim()&&
           ["ramp","departure","inbound","report","clear"].includes(need)){
         return verified(initial,{act:"service",line:greeting?"hello"+["morning","afternoon","evening"].indexOf(greeting[1]):"goAhead"});
       }
@@ -30,7 +31,7 @@ function interpret(w,c){
     if(c.conflict||unsafe||!(/\b(?:remain(?:ing)?|stay(?:ing)?|hold(?:ing)?) (?:clear of|outside)\b/.test(words)))return deny("Confirm that you’ll stay outside the Delta until Tower calls back.");
     return {act:"outsideAck"};
   }
-  const radar=readRadar(w,c)||readTransition(w,c);
+  const radar=readMetro(w,c)||readRadar(w,c)||readTransition(w,c);
   if(radar)return radar;
   const surface=readSurface(w,c);
   if(surface)return markRadarRequest(w,surface,words);
@@ -41,10 +42,12 @@ export class FlyingWorld extends LiveWorld{
   constructor(config){
     super(config);
     this.free=config.mission==="free";
+    this.taxiOnly=config.mission==="taxi";
     this.legs=0;
     this.parkings=0;
     if(this.field.tower)this.airport={...this.airport,freqs:{...this.airport.freqs,departure:{freq:radarFrequency,label:radarName,short:"DEP"}}};
   }
+  get separateApron(){return this.northRamp&&!this.surfaceRoute?.joining&&!this.surfaceRoute?.crossed.includes("32R");}
   get freq(){return this.com?.active.freq??super.freq;}
   get label(){return this.station==="departure"?"Departure":super.label;}
   get handoff(){
@@ -78,9 +81,18 @@ export class FlyingWorld extends LiveWorld{
     snap.own.hdg=this.own.hdg;
     snap.own.remaining=this.own.remaining;
     if(this.radar)snap.radar={...this.radar};
+    if(this.northRamp&&this.surfaceRoute)snap.surfaceRoute={...this.surfaceRoute};
     return snap;
   }
+  onReadbackError(parsed){
+    // Store partial credit only on transmission. A preview, a low
+    // confidence alternative or an old clearance cannot release a hold.
+    const r=this.surfaceRoute;
+    if(this.need==="taxiRead"&&r?.issued)
+      r.holdDue=parsed.missingHold===r.issued.key?r.issued:null;
+  }
   handleCall(p){
+    if(p.act==="atis"&&p.progressive)this.progressive=true;
     if(p.act==="radioCheck"){
       if(this.field.tower)this.aside("radio");
       else{
@@ -94,7 +106,7 @@ export class FlyingWorld extends LiveWorld{
       return true;
     }
     if(p.act==="service"){this.aside(p.line);return true;}
-    if(processTransition(this,p)||answerAdvisory(this,p)||processRadar(this,p)||processSurface(this,p)||processTower(this,p)||handleEntry(this,p))return true;
+    if(processRoute(this,p)||processTransition(this,p)||answerAdvisory(this,p)||processRadar(this,p)||processSurface(this,p)||processTower(this,p)||handleEntry(this,p))return true;
     if(p.act==="report"&&p.plan==="tng"&&p.after){
       if(this.field.tower)this.newAfter=p.after;
       else this.afterTouch=p.after;
@@ -115,6 +127,12 @@ export class FlyingWorld extends LiveWorld{
   repeat(slow=false,automatic=false){
     const a=this.lead,last=this.air.lastOwn;
     const reply={repeat:true,slow};
+    const hold=this.surfaceRoute?.issued;
+    // Repeat the hold itself. By the time a busy channel opens for
+    // this response the departing aircraft might already be airborne.
+    if(!this.pending&&this.need==="taxiRead"&&hold?.wait){
+      this.aside("keep"+hold.hold,reply);return;
+    }
     if(!this.pending&&this.station==="tower"&&["crossReport","clearDelta"].includes(this.need)){
       this.aside("position",reply);return;
     }
@@ -183,7 +201,7 @@ export class FlyingWorld extends LiveWorld{
     super.repeat(slow,automatic);
   }
   taxiClearance(){
-    if(!onRadarTaxi(this)&&!taxiOrder(this))super.taxiClearance();
+    if(!onRadarTaxi(this)&&!groundRoute(this)&&!taxiOrder(this))super.taxiClearance();
   }
   taxiToHold(){
     if(this.own.phase==="runup")processSurface(this,{act:"leaveBay"});
@@ -295,6 +313,7 @@ export class FlyingWorld extends LiveWorld{
   }
   resetLeg(){
     this.legs++;
+    this.northRamp=false;this.surfaceRoute=null;
     this.release();
     Object.assign(this,{plan:null,depart:null,optionPlan:"full",reported:false,
       question:null,entry:null,merge:null,lead:null,taxiPlan:null,afterTouch:null,
@@ -337,6 +356,7 @@ export class FlyingWorld extends LiveWorld{
     if(this.pending)return;
     radarMonitor(this);
     towerMonitor(this);
+    if(this.northRamp)monitorTaxi(this);
     if(this.waitOnBravo&&!bravoOccupied(this))this.taxiClearance();
     if(this.need==="runupReady"&&this.field.tower&&!this.air.busy&&this.own.age>45&&!this.verifyBay){
       this.verifyBay=true;

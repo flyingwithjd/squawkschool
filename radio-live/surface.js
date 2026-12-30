@@ -1,5 +1,6 @@
-import {point} from "../radio/js/frequency-motion.js?v=a9a436c6c2";
-import {draw} from "./channel.js?v=a9a436c6c2";
+import {atNorth,wantsProgressive} from "./taxi-readback.js?v=bd57d5d5b4";
+import {point} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
+import {draw} from "./channel.js?v=bd57d5d5b4";
 
 const route=taxiways=>({taxiways,taxiCritical:true});
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|that s right|correct|you bet|sure|we do|i do)\b/;
@@ -25,13 +26,13 @@ export function readSurface(w,c){
   const {ground,traffic,phase,need,words,unsafe,conflict,rolling,ready,more,wrongSide,
     direction,depart,pattern,leaving,ask,grade,verified,deny,facility,initial,runway,optional}=c;
   if(!ground&&!traffic)return;
-  const atRamp=parked.test(words),taxi=/\b(?:taxi(?:ing)?|progressive|ready to roll)\b/.test(words);
-  const progressive=/\b(?:progressive(?:ly)?|step by step)\b/.test(words);
+  const atRamp=w.northRamp?atNorth(words):parked.test(words),taxi=/\b(?:taxi(?:ing)?|progressive|ready to roll)\b/.test(words);
+  const progressive=wantsProgressive(words);
   const dangerousMove=unsafe||rolling||dangerous.test(words);
   const badRead=dangerousMove||conflict||ask;
   const hasBay=bay.test(words),back=again.test(words);
   if(need==="ramp"){
-    if(dangerousMove||(!taxi&&!hasBay))return;
+    if(dangerousMove||(!taxi&&!hasBay&&!(ground&&progressive)))return;
     if(wrongSide||new Set(direction).size>1||pattern&&leaving)return deny("Give one departure plan. Check the traffic pattern on the strip.");
     if(traffic){
       if(!hasBay||bayChoice(words)!==true)return;
@@ -86,7 +87,7 @@ export function readSurface(w,c){
   }
   if(need==="bayExit"||need==="taxiLimit"){
     if(progressive&&!dangerousMove&&!conflict&&!hold.test(words))return {act:"progressive"};
-    if(badRead||!/\bhold(?:ing)? short\b/.test(words))return deny("Read back Bravo, Mike and hold short of Runway 32.","repeatHold");
+    if(badRead||!/\bhold(?:ing)? short\b/.test(words))return deny("Read back Bravo, Mike and hold short of Runway "+w.field.rw+".","repeatHold");
     return verified({...runway,...route(["B","M"]),holdShort:w.field.rw},{act:need==="bayExit"?"leaveBay":"via"},"repeatHold");
   }
   if(need==="clear"||need==="parkingChoice"){
@@ -128,7 +129,8 @@ function taxiFrom(w,bay){
   w.expect("listen");
   const finish=()=>{
     a.place("hold");
-    if(w.field.tower)w.order(w.squawkAssigned?"towerCode":"tower","switch");
+    if(w.taxiOnly)w.finish("Taxi complete");
+    else if(w.field.tower)w.order(w.squawkAssigned?"towerCode":"tower","switch");
     else w.expect("departure");
   };
   if(bay){
@@ -156,11 +158,12 @@ export function processSurface(w,p){
     case "groundStart":
       w.taxiPlan={radar:p.radar,asked:p.wants!==null,needsBay:p.wants,advised:p.advised,atis:p.atis};
       w.progressive=p.progressive;
-      if(!p.atRamp)w.order("saySpot","spot");
+      if(!p.atRamp)w.order(w.northRamp?"northSpot":"saySpot","spot");
       else if(!p.atis)w.order("code"+w.info,"atis");
       else w.taxiClearance();
       break;
     case "spot":
+      w.progressive||=!!p.progressive;
       if(!p.atis&&!w.taxiPlan.atis)w.order("code"+w.info,"atis");
       else w.taxiClearance();
       break;
@@ -190,7 +193,9 @@ export function processSurface(w,p){
       break;
     case "leaveBay":taxiFrom(w,true);break;
     case "parkingQuery":w.order("backOrPark","parkingChoice");break;
-    case "parkRequest":w.order("park","park");break;
+    case "parkRequest":
+      if(w.taxiPlan)w.taxiPlan.back=false;
+      w.order("park","park");break;
     case "taxiBack":
       w.taxiPlan={back:true};
       w.taxiClearance();break;
@@ -199,8 +204,10 @@ export function processSurface(w,p){
   }
   return true;
 }
+const fromGolf=w=>[...w.planes.values()].some(a=>a.golfToRamp&&a.p.v>w.frame.lane-16);
 export function bravoOccupied(w){
   const p=w.own.phase;
+  if(p==="clear"&&fromGolf(w))return true;
   return [...w.planes.values()].some(a=>{
     if(p==="runup")return ["hold","ready","joining","entering"].includes(a.phase);
     if(p==="clear")return ["taxi","joining"].includes(a.phase)&&a.p.u<w.frame.hold.u-22;
@@ -240,7 +247,7 @@ export function taxiOrder(w){
     return true;
   }
   if(phase==="clear"&&plan.back){
-    if(bravoOccupied(w))w.order("exitHold","surfaceHold");
+    if(bravoOccupied(w))w.order(fromGolf(w)?"waitGolf":"exitHold","surfaceHold");
     else w.order("taxiBack","taxiBack");
     return true;
   }

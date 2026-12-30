@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import {existsSync,readFileSync} from "node:fs";
 import {Flight,frequencyFields} from "../radio-live/flight.js";
+import {takeFor} from "../radio-live/channel.js";
 import {recordings} from "../radio/data/recordings.js";
 import {prepareBank,recordedLine} from "../radio/js/recordings.js";
 const clips=new Map();
@@ -21,7 +22,8 @@ for(const field of frequencyFields)for(let seed=0;seed<32;seed++){
     for(const prefix of ["ground.code","tower.check"])
       assert.ok(air.book.get(prefix+w.info).text.includes("information "+wx.atisWord));
   }
-  const keys=recordedLine(clips.get(o.role),o.tts,o.role);
+  assert.ok(o.text.includes(field.name));
+  const keys=o.take?[takeFor(field,o.take)]:recordedLine(clips.get(o.role),o.tts,o.role);
   assert.ok(keys?.length,o.tts);
   for(const k of keys)assert.ok(existsSync(source(k+".mp3")),k);
   heard.add(o.text);
@@ -40,7 +42,7 @@ for(const field of frequencyFields)for(let seed=0;seed<32;seed++){
   assert.ok(!air.active&&!air.queue.some(q=>q.tag==="weather"));
   assert.ok(!w.calls&&!w.retries);
 }
-console.log(heard.size,"recorded weather variations and 96 round trips on the receiver passed");
+console.log(heard.size,"recorded weather variations and 128 round trips on the receiver passed");
 for(const mission of ["pattern","inbound"]){
   const flight=new Flight({field:"KSQM",mission,seed:100}),w=flight.world,{air}=w;
   const station=w.station,word=w.weather.atisWord;

@@ -1,11 +1,12 @@
-import {overview} from "./overview.js?v=a9a436c6c2";
-import {airspaceRing,camera,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=a9a436c6c2";
-import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=a9a436c6c2";
-import {mapInput} from "./map-input.js?v=a9a436c6c2";
-import {terrain} from "./terrain.js?v=a9a436c6c2";
-import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=a9a436c6c2";
-import {plane,beacon} from "./aircraft.js?v=a9a436c6c2";
-import {radioAircraft} from "../radio/js/callsign.js?v=a9a436c6c2";
+import {drawMetro,metroPlan,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=bd57d5d5b4";
+import {overview} from "./overview.js?v=bd57d5d5b4";
+import {airspaceRing,camera,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=bd57d5d5b4";
+import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=bd57d5d5b4";
+import {mapInput} from "./map-input.js?v=bd57d5d5b4";
+import {terrain} from "./terrain.js?v=bd57d5d5b4";
+import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=bd57d5d5b4";
+import {plane,beacon} from "./aircraft.js?v=bd57d5d5b4";
+import {radioAircraft} from "../radio/js/callsign.js?v=bd57d5d5b4";
 
 const amber="#ffbd58",green="#7aebbf",sky="#9edbff",dark="#0e1a26";
 const round=n=>Math.round(n);
@@ -78,6 +79,14 @@ function pickLabel(c,marker,str,layout,compact){
       candidates.push([left,y-d-1-h],[left,y+d+1],[left,y-d-2*h-4],[left,y+d+h+4]);
     }
   }
+  if(layout.apron&&!marker.own&&marker.a.p.ft<10&&str===marker.a.actor.tail){
+    // A narrow infield can fit the aircraft but not its tag. Try the
+    // open side of the airport, retaining a leader to the actual point.
+    const [left,right]=layout.apron;
+    const outward=x<(left+right)/2?[left-6-w,right+6]:[right+6,left-6-w];
+    for(const dx of outward)for(const dy of [0,-1,1,-2,2])
+      candidates.push([dx,y-h/2+dy*(h+5)]);
+  }
   if(!marker.own)candidates.unshift(...candidates.splice(2,2));
   const previous=layout.preferred.get(marker.a?.id);
   const order=candidates.map((_,i)=>i);
@@ -118,6 +127,7 @@ function trail(c,samples,project,color,own){
 
 export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
   const w=flight.world,p=surfacePlan(w),c=canvas.getContext("2d",{alpha:false});
+  if(p.secondary)metroPlan(p);
   const base=document.createElement("canvas");
   const bg=base.getContext("2d",{alpha:false});
   const model=radioAircraft(flight.config).model;
@@ -256,11 +266,21 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
       bg.setTransform(dpr*k,0,0,dpr*ky,dpr*(W/2-u*k),dpr*(H/2-v*ky));
       const bounds={u:u-W/2/k,v:v-H/2/ky,width:W/k,height:H/ky};
       terrain(bg,p,bounds,k);
-      const near=bounds.u<p.half+66&&bounds.u+bounds.width>-p.half-66&&bounds.v<p.y+36&&bounds.v+bounds.height>p.ramp.y-55;
-      boxes=near?drawAirport(bg,p,k,exit):[];
+      const near=p.secondary?bounds.u<351&&bounds.u+bounds.width>-497&&bounds.v<152&&bounds.v+bounds.height>-540:bounds.u<p.half+66&&bounds.u+bounds.width>-p.half-66&&bounds.v<p.y+36&&bounds.v+bounds.height>p.ramp.y-55;
+      boxes=near?(p.secondary?drawMetro:drawAirport)(bg,p,k,exit):[];
       bg.setTransform(dpr,0,0,dpr,0,0);
       if(near&&k>1){
-        for(const offset of [-1,1]){
+        if(p.secondary){
+          for(const [u,v,angle] of terminalStands){
+            const [x,y]=project({u,v});
+            plane(bg,x,y,angle,k*14.25,{park:true,model:"sf50"});
+          }
+          for(const u of [-458,-394,-362,-40,8,54,106]){
+            const [x,y]=project({u,v:u<-300?-480:-432});
+            plane(bg,x,y,Math.PI,k*(u<-300?8.1:11),{park:true,model:u<-300?"pa28":"c172"});
+          }
+        }
+        for(const offset of p.secondary?[1]:[-1,1]){
           const [x,y]=project({u:p.lead+offset*24,v:p.ramp.y-8});
           plane(bg,x,y,Math.PI+(offset<0?.08:-.08),k*8,{park:true,model:offset<0?"pa28":"c172"});
         }
@@ -272,6 +292,8 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     c.setTransform(1,0,0,1,0,0);c.drawImage(base,0,0);
     c.setTransform(dpr,0,0,dpr,0,0);
     const ring=airspaceRing(c,w.frame,project,W,H);
+    const diagram=p.secondary&&(view==="field"||view==="follow"&&w.northRamp&&scale===null);
+    if(p.secondary&&!flight.monitoring)drawClearance(c,w,project,k,diagram);
     const avoid=boxes.map(([x,y,width,height])=>{
       const [a,b]=project({u:x,v:y});
       return {x:a,y:b,w:width*k,h:height*ky};
@@ -318,6 +340,8 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     }
     const edge=edgeContacts(outside,layout,compact);
     avoid.push(...edge);
+    if(p.secondary)stripLabels(c,layout,project,k,compact,cross);
+    if(diagram)taxiLabels(c,layout,project,k,cross);
     snapshot();
     if(!flight.monitoring&&w.own.p.ft>=2)trail(c,[...ownTrack,w.own.p],project,amber,true);
     for(const m of markers.sort((a,b)=>a.a.p.ft-b.a.p.ft||Number(a.own)-Number(b.own))){
@@ -341,6 +365,11 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
       plane(c,x,y,heading,span,{model:type,own,speaking:live,bank:a.bank});
     }
     c.globalAlpha=1;
+    if(p.secondary&&k>=.17&&k<1.48){
+      const strips=runwayBounds(p,project);
+      avoid.push(...strips);
+      if(k<.5)layout.apron=[strips[0].x,strips[0].x+strips[0].w];
+    }
     for(const m of markers.sort((a,b)=>Number(b.own)-Number(a.own)||Number(b.focus)-Number(a.focus)||Number(b.live)-Number(a.live))){
       const {a,x,y,r,own,live}=m;
       const high=a.p.ft>=10;

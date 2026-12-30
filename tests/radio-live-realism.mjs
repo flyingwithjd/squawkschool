@@ -4,11 +4,13 @@
 // Sample the aircraft when the mic opens, including stations the student
 // isn't listening to. A transcript by itself can't expose a late report.
 import assert from "node:assert/strict";
+import {secondary,crossingAxes} from "../radio-live/fields.js";
 import {pilot,readbacks} from "./radio-live-driver.mjs";
 import {recordedSeconds} from "./radio-live-duration.mjs";
 import {frequencyFields,available,directions,locationOf} from "../radio-live/flight.js";
 
 const yaw=(h,b)=>(b-h+540)%360-180;
+const exitPause=Number(process.env.REALISM_EXIT_PAUSE||0);
 const repeat=process.env.REALISM_REPEAT==="1",waiting=new WeakMap();
 const total={flights:0,readbacks:0,actions:0,free:0,listens:0,radio:0,student:0,midfield:0,final:0,foxtrot:0,releases:0,advisories:0,positions:0,departures:0,returnVisits:0};
 const keys=new Set(),channels=new Set(),extensions=new WeakSet();
@@ -64,18 +66,29 @@ function auditCall(w,q){
   if(call==="toGround.park"){at("clear");later(14,()=>a.phase==="parking"||a.phase==="parked");}
   if(call==="fromTower.extend"){at("downwind");check(!extensions.has(a));}
   if(call==="toTower.extend"){at("downwind");extensions.add(a);}
-  if(call==="fromTower.turn"||call==="fromTower.turnTouch"){
+  if(call==="fromTower.turn"||call==="fromTower.turnTouch"||call==="fromTower.turnContinue"){
+    if(call==="fromTower.turnContinue"){
+      check(!a.authorized&&w.slot!==a.id);
+      total.lateClearance=(total.lateClearance||0)+1;
+    }
     at("downwind");
     check(extensions.delete(a));
   }
-  if(call==="toTower.turn"||call==="toTower.turnTouch")later(16,()=>["base","final","around"].includes(a.phase));
+  if(call==="toTower.turn"||call==="toTower.turnTouch"||call==="toTower.turnContinue")later(16,()=>["base","final","around"].includes(a.phase));
   if(call==="toTower.northRead"||call==="toTower.southRead"){
     const heading=call==="toTower.northRead"?0:180;
     later(70,()=>Math.abs(yaw(a.hdg,heading))<25);
   }
   if(call==="fromTower.continue")check(w.runway&&w.runway!==a.id);
   if(call==="fromTower.contact")at("clear");
-  if(call==="fromTower.clear")at("rollout");
+  if(call==="fromTower.clear"){at("rollout");check(!a.golf);}
+  if(call==="fromTower.golf"){
+    at("rollout");check(a.golf&&p.u>f.golf.u+10&&Math.abs(p.v-f.center)<1);
+  }
+  if(call==="toGround.clearGolf"){
+    at("clear");check(a.golf&&locationOf(w,a)==="Clear at Golf");
+    total.golf=(total.golf||0)+1;
+  }
   if(call==="tower.reportAbeam"){at("downwind");check(p.u<f.end);}
   if(call==="tower.reportBase"||call==="tower.askShort"||call==="tower.leftOrbit")at("downwind");
   if(call==="tower.holdOnRunway"||call==="tower.waitInPosition")at("lined");
@@ -158,15 +171,33 @@ function auditCall(w,q){
 
   // A slot is not occupancy. Hold-short, lineup, turnoff and handoff
   // each describe a different physical location.
-  if(/cleared for takeoff/i.test(text)){
+  if(a.gate){
+    const {hold,rw}=a.gate;
+    if(/cleared for takeoff|holding short|contact Summit Tower/i.test(text)||call==="fromTower.queueStrip"){
+      at("atStrip");
+      check(Math.hypot(p.u-hold.u,p.v-hold.v)<.05);
+    }
+    if(/cleared for takeoff/i.test(text)){
+      check(w.stripTraffic===a&&w.surfaceRoute?.reserved!==rw);
+      if(q.who){
+        const end=q.end;
+        q.end=()=>{end?.();check(a.phase==="ontoStrip"&&!!a.track);total.departures++;};
+      }
+    }
+    if(call==="toGround.toStrip"){
+      at("apron");
+      const end=q.end;
+      q.end=()=>{end?.();check(a.phase==="toStrip"&&!!a.track);};
+    }
+  }else if(/cleared for takeoff/i.test(text)){
     at("ready","lined","hold");
     check(w.slot===a.id&&(!w.runway||w.runway===a.id));
   }
-  if(q.station!=="ground"&&/\b(?:hold|holding) short (?:of )?(?:Runway|at Alpha)/i.test(text)){
+  if(!a.gate&&q.station!=="ground"&&/\b(?:hold|holding) short (?:of )?(?:Runway|at Alpha)/i.test(text)){
     at("hold","ready");
     check(Math.hypot(p.u-f.hold.u,p.v-f.hold.v)<1);
   }
-  if(q.who&&(/cleared for takeoff/i.test(text)||q.station==="ctaf"&&
+  if(!a.gate&&q.who&&(/cleared for takeoff/i.test(text)||q.station==="ctaf"&&
       /(?:taking|departing) runway/i.test(text)&&!/after the touch/i.test(text))){
     // The reason for a pilot remaining at the hold line must be audible.
     // Once the pilot finishes a normal readback the plane has to move.
@@ -193,14 +224,16 @@ function auditCall(w,q){
     total.foxtrot++;
   }
   if(q.who&&!/stay clear/i.test(text)&&/(?:clear of (?:Runway )?|off Runway )(?:two four|three two|three zero)/i.test(text)){
-    at("clear");check(!p.ft&&w.runway!==a.id&&Math.hypot(p.u-f.exit.u,p.v-f.exit.v)<1);
+    const exit=a.golf?f.golf:f.exit;
+    at("clear");check(!p.ft&&w.runway!==a.id&&Math.hypot(p.u-exit.u,p.v-exit.v)<1);
+    if(w.field.metro)check(a.golf?/at Golf/i.test(text):/at Foxtrot/i.test(text));
   }
   if(q.who&&/\b(?:at|from) the ramp/i.test(text))at("ramp");
   if(q.who&&/run-up complete|in the run-up area/i.test(text))at("runup");
   if(/(?:traffic on the runway|runway occupied)/i.test(text))check(w.runway&&w.runway!==a.id);
   if(/traffic turning off/i.test(text)){
     const b=w.planes.get(w.runway);
-    check(b?.phase==="rollout"&&b.p.u<f.exit.u+.1*f.nm);
+    check(b?.phase==="rollout"&&b.p.u<(b.golf?f.golf:f.exit).u+.1*f.nm);
   }
   if(/traffic on Bravo/i.test(text))check(other.some(b=>!b.p.ft&&Math.abs(b.p.v-f.lane)<6));
   if(/traffic at Mike/i.test(text))check(inPhase("hold","ready","joining","entering","taxi"));
@@ -210,7 +243,13 @@ function auditCall(w,q){
     check(other.some(b=>["base","final"].includes(b.phase)||b.phase==="downwind"&&b.p.u>p.u));
   if(/traffic on downwind/i.test(text))check(inPhase("downwind"));
   if(/traffic (?:on|for the traffic on) final/i.test(text))check(inPhase("final"));
-  if(/departing traffic|traffic departing/i.test(text))check(inPhase("hold","ready","lined","entering","rolling","climb","outbound"));
+  if(/^ground\.wait(?:5L|5R|32R)$/.test(key)){
+    check(w.stripTraffic&&key==="ground.wait"+w.stripTraffic.gate.rw);
+  }else if(/departing traffic|traffic departing/i.test(text)){
+    const parallel=w.stripTraffic;
+    check(inPhase("hold","ready","lined","entering","rolling","climb","outbound")||
+      parallel?.gate.jet&&["atStrip","ontoStrip","onStrip","departStrip"].includes(parallel.phase));
+  }
   if(q.key.includes("-tr-")){
     const lead=w.planes.get(q.key.slice(q.key.indexOf("tr-")));
     check(lead);
@@ -259,12 +298,24 @@ function positions(w){
       assert.ok(!w.runway||w.runway===a.id);
     }
     if(phase==="request"||phase==="inbound")assert.ok(f.outside(p));
+    if(a.gate&&["onStrip","ontoStrip"].includes(phase)){
+      assert.equal(a,w.stripTraffic);
+      assert.notEqual(w.surfaceRoute?.reserved,a.gate.rw);
+    }
+    if(w.northRamp&&a===w.own){
+      for(const {id,axis,value} of crossingAxes){
+        if(Math.abs(p[axis]-value)>secondary.hold)continue;
+        assert.equal(w.surfaceRoute?.reserved,id,"Entering "+id+" without permission");
+        assert.equal(w.surfaceRoute.copied.at(-1)?.cross,id,"Entering "+id+" before readback");
+        assert.notEqual(w.stripTraffic?.gate.rw,id,"Entering an occupied runway");
+      }
+    }
     if(phase==="transition")assert.ok(p.ft>=2500);
     if(phase==="entry")assert.equal(p.ft,1000);
     if(phase==="crossing")assert.equal(p.ft,1500);
     if(phase==="lined")assert.ok(!a.track&&Math.abs(p.v-f.center)<1&&Math.abs(yaw(f.hdg,a.hdg))<1);
     if(phase==="rolling")assert.ok(Math.abs(p.v-f.center)<1&&Math.abs(yaw(f.hdg,a.hdg))<1);
-    if(w.field.tower&&["downwind","base","final","crosswind","arriving","joiningDownwind"].includes(phase))assert.ok(!f.outside(p),phase);
+    if(w.field.tower&&["downwind","base","final","crosswind","arriving","joiningDownwind"].includes(phase))assert.ok(!f.outside(p),[a.id,phase,Math.round(a.p.u),Math.round(a.p.v),a.age,w.now].join(" / "));
     // Detect stacked tracks and overlapping ground traffic in the model.
     // These thresholds are regression tolerances, not separation minima.
     for(let j=i+1;j<all.length;j++){
@@ -297,7 +348,7 @@ function freeFlight(s,seed){
     if(["immediate","radarOffer","shortQuestion","orbitQuestion","fullQuestion"].includes(need)&&seed%2)return h.alternative;
     if(need==="vector"&&w.radar.started&&!changed&&seed%7===0){
       changed=true;
-      return w.cs.fullSpoken+", request return to Liberty for landing";
+      return w.cs.fullSpoken+", request return to "+w.field.short+" for landing";
     }
     if(need==="report"&&!lap&&seed%3===1){lap=true;return h.example.replace("full stop","touch and go");}
     if(need==="clear"&&!back&&seed%5===2){back=true;return h.alternative;}
@@ -365,7 +416,31 @@ function fly(field,mission,seed,listen,rate,start){
   };
   try{
     if(listen){s.advance(Number(process.env.REALISM_SECONDS||780));total.listens++;}
-    else if(start)freeFlight(s,seed);
+    else if(exitPause&&w.field.metro&&start==="arrival"){
+      // Wait clear at Foxtrot. If Golf is used, ask for a taxi-back
+      // either just before or just after Ground starts the visitor.
+      s.drive(w=>w.need==="clear");
+      const until=w.now+exitPause;
+      const wantBack=seed%3!==0;
+      while(w.now<until){
+        s.advance(.5);
+        if(wantBack&&[...w.planes.values()].some(a=>a.golf&&
+          (seed%3===1?a.phase==="rollout":a.golfToRamp)))break;
+      }
+      assert.equal(w.own.phase,"clear");
+      if(wantBack){
+        s.until(()=>!air.busy&&!w.pending);
+        s.send(flight.help().alternative);
+        if(seed%3===1){
+          // Delay *after* Ground has assigned eastbound Bravo, while a
+          // second pilot is waiting at Golf to taxi the other way.
+          s.drive(w=>w.need==="taxiBack");
+          s.advance(exitPause*.65);
+        }
+        s.drive(w=>w.own.phase==="hold");
+      }else s.drive(w=>w.parkings>0);
+      total.free++;
+    }else if(start)freeFlight(s,seed);
     else{
       if(repeat&&w.field.tower){
         const asked=new Set();
@@ -389,14 +464,15 @@ function fly(field,mission,seed,listen,rate,start){
 }
 
 const seeds=Array.from({length:Number(process.env.REALISM_SEEDS||6)},(_,i)=>i+Number(process.env.REALISM_START||0));
-for(const f of frequencyFields)for(const seed of seeds){
+for(const f of frequencyFields.filter(f=>!process.env.REALISM_FIELD||f.id===process.env.REALISM_FIELD))for(const seed of seeds){
   // Vary workload and queue delays without slowing down the real tests.
   const rate=[1,.8,1.1,0,.9][seed%5];
+  if(exitPause&&f.metro){fly(f.id,"free",seed,false,rate,"arrival");continue;}
   for(const m of available(f.id))if(!m.free)fly(f.id,m.id,seed,false,rate);
   for(const start of ["ramp","hold","arrival","inbound"])fly(f.id,"free",seed,false,rate,start);
   for(const m of f.tower?["touch","vectors","arrival","depart-ramp"]:["touch","inbound","arrival"])
     fly(f.id,m,seed,true,rate);
 }
-assert.deepEqual([...channels].sort(),["ctaf","departure","ground","tower"]);
-for(const [key,value] of Object.entries(total))if(key!=="advisories"||seeds.length>5)assert.ok(value>0,key);
+if(!process.env.REALISM_FIELD)assert.deepEqual([...channels].sort(),["ctaf","departure","ground","tower"]);
+if(!process.env.REALISM_FIELD)for(const [key,value] of Object.entries(total))if(key!=="advisories"||seeds.length>5)assert.ok(value>0,key);
 console.log({...total,distinctRecordings:keys.size});

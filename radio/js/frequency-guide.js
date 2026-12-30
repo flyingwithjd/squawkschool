@@ -1,7 +1,7 @@
-import {entryCue} from "./frequency-arrivals.js?v=a9a436c6c2";
-import {intention,clearedWords,turnSide} from "./frequency-pilot.js?v=a9a436c6c2";
-import {finalReport} from "./frequency-position.js?v=a9a436c6c2";
-import {localRunway} from "../data/frequency-calls.js?v=a9a436c6c2";
+import {entryCue} from "./frequency-arrivals.js?v=bd57d5d5b4";
+import {intention,clearedWords,turnSide} from "./frequency-pilot.js?v=bd57d5d5b4";
+import {finalReport} from "./frequency-position.js?v=bd57d5d5b4";
+import {localRunway} from "../data/frequency-calls.js?v=bd57d5d5b4";
 
 export const phaseLabels={
   entering:"Lining up",lined:"Stopped on runway",stopped:"Stopped on runway",braking:"Landing roll",low:"Low approach",
@@ -53,7 +53,7 @@ export function objective(w){
     case "second":return stage("Read back the next segment","Repeat your taxiway and the new limit.",ack("continue on Bravo, hold short of Mike"));
     case "last":return stage("Read back the runway hold","Repeat the turn, hold instruction and runway.",ack("right on Mike, "+hold));
     case "switch":return w.squawkAssigned?
-      stage("Read back code and frequency","Ground assigned a discrete code before the handoff.",ack("squawk four two six three, Tower one one eight point one")):stage("Read back Tower’s frequency","Acknowledge the handoff before tuning.",ack("Tower one one eight point one"));
+      stage("Read back code and frequency","Ground assigned a discrete code before the handoff.",ack("squawk four two six three, Tower one one eight point "+(f.metro?"three":"one"))):stage("Read back Tower’s frequency","Acknowledge the handoff before tuning.",ack("Tower one one eight point "+(f.metro?"three":"one")));
     case "tune":return stage("Switch to "+w.nextChannel,"Use the frequency switch, then check in with your full callsign.");
     case "departure":{
       if(f.tower)return stage("Call Tower when ready","Report where you’re holding. Choose your departure direction or request closed traffic.",
@@ -105,9 +105,9 @@ export function objective(w){
       f.tower?tw("going around, right traffic"):ctaf("going around "+rw+", staying in the pattern"));
     case "exit":return p.phase==="clear"&&w.exitTurn?
       stage("Read back the handoff","You’re clear at Foxtrot. Confirm the Ground frequency before switching.",
-        ack("clear at Foxtrot, Ground one two one point seven")):
+        ack("clear at Foxtrot, Ground one two one point "+(f.metro?"niner":"seven"))):
       stage("Read back the handoff","Repeat the exit if assigned, then the Ground frequency. Switch once clear.",
-        ack((w.exitTurn?"right at Foxtrot, ":"")+"Ground one two one point seven"));
+        ack((w.exitTurn?"right at Foxtrot, ":"")+"Ground one two one point "+(f.metro?"niner":"seven")));
     case "clear":return f.tower?
       stage("Call Ground for parking","Give your position clear of the runway and where you want to go.",first("clear of "+rw+" at Foxtrot, taxi to the FBO ramp")):
       stage("Report clear of the runway","You’re past the hold line. Tell traffic where you exited.",ctaf("clear of "+rw+" on Alpha Two"));

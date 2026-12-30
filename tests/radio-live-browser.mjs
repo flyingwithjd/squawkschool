@@ -39,7 +39,7 @@ try{
   };
   for(const [field,mission,seed,weather,returnTo] of [
     ["KSQM","pattern",101,"atis","ground"],["KSQM","touch",100,"atis","tower"],
-    ["KSQA","touch",100,"awos","ctaf"],["KSQT","inbound",4,"awos","ctaf"]]){
+    ["KSQX","taxi",32,"atis","ground"],["KSQA","touch",100,"awos","ctaf"],["KSQT","inbound",4,"awos","ctaf"]]){
     await start(field,mission,seed);
     await p.click("#wx-tune");
     await p.waitForFunction(()=>played.some(a=>a.key==="weather."+sim.w.tuned&&a.duration>7)||sim.rx.lost);
@@ -83,17 +83,66 @@ try{
   assert.ok(await p.locator("#sheet").isHidden());
   console.log("Monitor, audio, CC, join, pause, map and replay controls OK");
 
+  // A student's notes never share a buffer with the transmitter.
+  // Leave in the middle of an actual recorded Ground clearance.
+  await start("KSQM","pattern");
+  await p.click("#new");
+  assert.equal(await p.locator("[data-field]").count(),4);
+  await p.click('[data-field="KSQX"]');
+  assert.equal(await p.getAttribute('[data-flight="taxi"]',"aria-pressed"),"true");
+  await p.click("#new-go");
+  await p.waitForFunction(()=>sim.w.field.id==="KSQX"&&sim.w.taxiOnly);
+  await p.setViewportSize({width:390,height:844});
+  await start("KSQX","taxi",32);
+  await p.click("#start");
+  assert.equal(await p.getAttribute("#cc","aria-pressed"),"false");
+  assert.ok(await p.locator("#scratch").isVisible());
+  if(await p.locator("#keyboard").isVisible())await p.click("#keyboard");
+  await p.fill("#words",await p.evaluate(()=>sim.flight.help().example));
+  await p.click("#send");
+  await p.waitForFunction(()=>played.some(a=>a.key?.startsWith("ground.route")&&a.duration>2)||sim.rx.lost);
+  assert.equal(await p.evaluate(()=>sim.rx.lost),false);
+  await p.click('[data-quick="tower"]');
+  assert.ok(await p.evaluate(()=>sim.w.tuned==="tower"&&sim.w.air.received.some(q=>q.cut&&q.key.startsWith("ground.route"))));
+  await p.click("#scratch");
+  await p.keyboard.type("32L A C L D");
+  await p.keyboard.press("Enter");
+  await p.keyboard.type("HS 5L");
+  await p.keyboard.press("Escape");
+  await p.click("#pad-toggle");
+  assert.ok(await p.locator("#scratch").isHidden());
+  await p.click("#pad-toggle");
+  await p.click('[data-quick="ground"]');
+  assert.equal(await p.inputValue("#scratch"),"32L A C L D\nHS 5L");
+  assert.equal(await p.inputValue("#words"),"");
+  assert.equal(await p.evaluate(()=>sim.w.calls),1);
+  await p.click("#cc");
+  await p.waitForFunction(()=>document.querySelector("#cc").getAttribute("aria-pressed")==="true");
+  assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth&&!sim.w.own.track));
+  await p.setViewportSize({width:1250,height:840});
+  console.log("Airport selection, real taxi audio, live frequency change and mobile notes OK");
+
   // Jump the quiet intervals in the fixture. Use the real UI to transmit.
-  for(const [field,goal] of [["KSQM","pattern"],["KSQM","touch"],["KSQA","overfly"],["KSQT","midfield"]]){
+  for(const [field,goal] of [["KSQM","pattern"],["KSQM","touch"],["KSQX","taxi"],["KSQX","depart-ramp"],["KSQA","overfly"],["KSQT","midfield"]]){
     await start(field,goal);
     await p.click("#sound");
     await p.click("#start");
     if(await p.locator("#keyboard").isVisible())await p.click("#keyboard");
+    if(goal==="taxi"){
+      assert.equal(await p.inputValue("#scratch"),"");
+      await p.fill("#scratch","32L · hold <5L> & copy");
+    }
     const steps=await p.evaluate(async()=>{
       const {flight,w,rx,changed,render}=sim;
       const id=s=>document.getElementById(s),calls=[];
       function redraw(){changed();render();}
       while(!w.done&&w.now<1400){
+        const route=w.surfaceRoute;
+        if(w.taxiOnly&&route?.moving&&route.at===route.legs.length-1&&w.own.remaining<1){
+          // Let the normal browser frame open the end-of-flight recap.
+          await new Promise(resolve=>setTimeout(resolve,80));
+          continue;
+        }
         rx.advance(.25,"");
         if(w.air.busy||w.pending||w.done)continue;
         if(w.need==="tune"){redraw();id("tune").click();continue;}
@@ -113,6 +162,12 @@ try{
     });
     assert.equal(steps.goal,"met",JSON.stringify(steps));
     assert.ok(steps.calls>2);
+    if(goal==="taxi"){
+      assert.equal(await p.innerText("#sheet-title"),"Goal reached");
+      const strip=await p.innerText(".route-recap");
+      assert.match(strip,/Cross 5L[\s\S]*Cross 5R[\s\S]*Cross 32R[\s\S]*Hold short 32L/);
+      assert.ok((await p.innerText(".note-recap")).includes("32L · hold <5L> & copy"));
+    }
     console.log(field,goal,steps.calls,"typed calls");
   }
   assert.deepEqual(errors,[]);

@@ -2,12 +2,12 @@
 // AIM 4-1-18 and 4-2. JO 7110.65 5-6, 5-8, 7-6 and 7-7.
 // Readbacks are checked against the instruction received on this frequency.
 // Flight director targets change only after the pilot accepts that instruction.
-import {point,TrackedAircraft} from "../radio/js/frequency-motion.js?v=a9a436c6c2";
-import {trafficStatus} from "../radio/js/pilot-meaning.js?v=a9a436c6c2";
-import {directions} from "../radio/js/frequency-pilot.js?v=a9a436c6c2";
-import {altitudeWords} from "../radio/js/altitude-coach.js?v=a9a436c6c2";
-import {draw} from "./channel.js?v=a9a436c6c2";
-import {radarCodes,radarFrequency,radarName,vectorHeights,levels,turnAmounts,firstHeadings,headingText,headingWords,numberWords,departingTraffic} from "./radar-lines.js?v=a9a436c6c2";
+import {point,TrackedAircraft} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
+import {trafficStatus} from "../radio/js/pilot-meaning.js?v=bd57d5d5b4";
+import {directions} from "../radio/js/frequency-pilot.js?v=bd57d5d5b4";
+import {altitudeWords} from "../radio/js/altitude-coach.js?v=bd57d5d5b4";
+import {draw} from "./channel.js?v=bd57d5d5b4";
+import {radarCodes,radarFrequency,radarName,vectorHeights,levels,turnAmounts,firstHeadings,headingText,headingWords,numberWords,departingTraffic} from "./radar-lines.js?v=bd57d5d5b4";
 
 const vfr=/\bv ?f ?r\b/;
 const service=/\b(?:flight follow(?:ing)?|(?:traffic|radar|flight) (?:advisory|advisories|following|service|information)|(?:radar )?vectors?(?: for| to| please|$)|request (?:squawk|a code))\b/;
@@ -15,7 +15,7 @@ const unable=/\b(?:negative|no|nope|unable|can t|cannot|not able|decline|no than
 const able=/\b(?:affirm(?:ative)?|yes|sure|please|we would|we do|i do|we can|will take|would like|able|correct)\b/;
 const future=/\b(?:will|we ll|report|advise|when|reaching|call you)\b/;
 const request=/\b(?:request(?:ing)?|can (?:we|i)|could (?:we|i)|would like|like to|looking for|how about|able to get)\b/;
-const returning=/\b(?:return(?:ing)?|back|inbound|go back|turn back|direct) (?:to |for )?(?:the )?(?:liberty|field|airport|pattern|land(?:ing)?|full stop)\b/;
+const returning=/\b(?:return(?:ing)?|back|inbound|go back|turn back|direct) (?:to |for )?(?:the )?(?:liberty|summit|field|airport|pattern|land(?:ing)?|full stop)\b/;
 const toHundred=ft=>Math.round(ft/100)*100;
 const choice=(w,key,array)=>array[Math.floor(draw(w,"radar-"+key,w.legs)*array.length)];
 const deltaHeading=(from,to)=>(to-from+540)%360-180;
@@ -124,7 +124,7 @@ export function readRadar(w,c){
   }
   if(need==="fromRadar"){
     if(conflict||/\b(?:monitor|ground|approach)\b/.test(words))return deny("Read back Tower’s frequency.");
-    return verified({freq:"118.1"},{act:"tuneBack"});
+    return verified({freq:w.field.freq},{act:"tuneBack"});
   }
   if(need==="radarEnd"){
     if(conflict||!/\b(?:squawk(?:ing)? )?(?:v ?f ?r|1200)\b/.test(digits)||times(digits,/\b(\d{4})\b/g).some(n=>n!==1200))
@@ -216,11 +216,11 @@ export function readRadar(w,c){
     return {act:"resumeRadar"};
   }
   if(need==="directHome"){
-    if(conflict||!/\b(?:direct|returning|proceed(?:ing)? to)\b/.test(words)||!/\bliberty\b/.test(words))
-      return deny("Read back direct Liberty and maintain VFR.");
+    if(conflict||!/\b(?:direct|returning|proceed(?:ing)? to)\b/.test(words)||!words.split(" ").includes(w.field.short.toLowerCase()))
+      return deny("Read back direct "+w.field.short+" and maintain VFR.");
     return {act:"directHome"};
   }
-  return deny("Maintain the last assignment. You can request an altitude, a heading, a return to Liberty or cancellation of flight following.");
+  return deny("Maintain the last assignment. You can request an altitude, a heading, a return to "+w.field.short+" or cancellation of flight following.");
 }
 
 export function markRadarRequest(w,p,words){
@@ -660,15 +660,15 @@ export function radarCue(w,words){
         ask(w.need==="radarVerify"?"assigned "+altitudeWords(r.altitude):"level at "+altitudeWords(ft)));
     case "radarTraffic":return cue("Look for crossing traffic","Clock positions are relative to the nose. Report what you see outside. A target on a display alone isn’t visual contact.",ask("negative contact"),ask("traffic in sight"));
     case "resumeNav":return cue("Resume own navigation","Acknowledge the end of the vector. You are still on Departure.",ack("resume own navigation, VFR altitudes"));
-    case "directHome":return cue("Return to Liberty","Acknowledge direct Liberty. Keep monitoring Departure until the handoff.",ack("direct Liberty, maintain VFR"));
-    case "fromRadar":return cue("Switch to Tower","Read the frequency back, then switch and report your position.",ack("Liberty Tower one one eight point one"));
+    case "directHome":return cue("Return to "+w.field.short,"Acknowledge direct "+w.field.short+". Keep monitoring Departure until the handoff.",ack("direct "+w.field.short+", maintain VFR"));
+    case "fromRadar":return cue("Switch to Tower","Read the frequency back, then switch and report your position.",ack(w.field.short+" Tower one one eight point "+(w.field.metro?"three":"one")));
     case "radarEnd":return cue("End radar service","Acknowledge the code and the frequency change. You’re still flying VFR.",ack("squawk VFR, frequency change approved, thanks"));
   }
   if(w.station==="departure"&&w.need==="listen"&&r){
-    if(r.returnRequested)return cue("Return requested","Keep the current assignment while Departure arranges your return. Wait for the turn back toward Liberty.");
+    if(r.returnRequested)return cue("Return requested","Keep the current assignment while Departure arranges your return. Wait for the turn back toward "+w.field.short+".");
     if(r.awaitLevel)return cue("Report at "+r.altitude.toLocaleString("en-US")+" ft","Watch the altimeter and wait until you’re level.");
     if(r.past)return cue("Watch the traffic","Stay on your assigned heading and altitude. Report visual contact if you see the traffic outside.",r.watching?ask("traffic in sight"):null);
     if(r.due!=null&&r.started&&!r.resuming)return cue("Monitor Departure","You can request a change of heading, altitude or destination, or cancel flight following.",
-      ask("request return to Liberty for landing"),ask("request cancel flight following"));
+      ask("request return to "+w.field.short+" for landing"),ask("request cancel flight following"));
   }
 }

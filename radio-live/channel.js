@@ -1,11 +1,16 @@
-import {resolveCall} from "./transmission.js?v=a9a436c6c2";
-import {AirChannel} from "../radio/js/frequency-channel.js?v=a9a436c6c2";
-import {frequencyTakes} from "../radio/data/frequency-audio.js?v=a9a436c6c2";
-import {liveTakes} from "./takes.js?v=a9a436c6c2";
-import {extraLines} from "./lines.js?v=a9a436c6c2";
+import {resolveCall} from "./transmission.js?v=bd57d5d5b4";
+import {AirChannel} from "../radio/js/frequency-channel.js?v=bd57d5d5b4";
+import {frequencyTakes} from "../radio/data/frequency-audio.js?v=bd57d5d5b4";
+import {liveTakes} from "./takes.js?v=bd57d5d5b4";
+import {metro} from "./fields.js?v=bd57d5d5b4";
+import {extraLines} from "./lines.js?v=bd57d5d5b4";
 
 export function takeFor(field,key){
   const id=field.id+"/"+key;
+  if(field.id===metro.id&&!liveTakes[id]){
+    const common="KSQM/"+key;
+    return liveTakes[common]??frequencyTakes[common];
+  }
   return liveTakes[id]??frequencyTakes[id];
 }
 
@@ -27,7 +32,8 @@ export class LiveChannel extends AirChannel{
     this.nextCarrier=new Map();
     this.missed=null;
     this.turns=new Map();
-    for(const line of extraLines(w.field).values()){
+    const lines=w.field.metro?new Map([...extraLines({...w.field,metro:false}),...extraLines(w.field)]):extraLines(w.field);
+    for(const line of lines.values()){
       this.book.set(line.key,line);
       if(!line.alternateFor)continue;
       const base=line.alternateFor;
@@ -120,6 +126,13 @@ export class LiveChannel extends AirChannel{
     const other=new Map();
     this.queue=this.queue.filter(q=>q.expires>=w.now&&(!q.valid||q.valid()));
     for(const q of this.queue){
+      // Keep the end of the base report and the controller's answer
+      // together. In particular, don't start a 15-second intersection
+      // exchange in the fraction of a second before a landing clearance.
+      // Pilot readbacks and urgent calls keep their normal priority.
+      if(w.field.metro&&q.at<=w.now&&/\.(?:toTower\.(?:transit|fromNorth|windCheck|intersection)|fromTower\.launchStrip)$/.test(q.instruction)&&
+        (w.own.phase==="final"&&!w.accepted||[...w.planes.values()].some(a=>
+          a.phase==="base"&&!a.authorized||a.phase==="final"&&(!a.authorized||a.balk))))q.at=w.now+.45;
       if(q.station===this.tuned||q.at>w.now||this.inProgress.has(q.station)||w.now<this.nextCarrier.get(q.station))continue;
       const prior=other.get(q.station);
       if(!prior||q.priority>prior.priority||q.priority===prior.priority&&q.at<prior.at)other.set(q.station,q);

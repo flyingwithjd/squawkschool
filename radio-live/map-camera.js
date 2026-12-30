@@ -1,6 +1,7 @@
 // The chart, hit targets and gestures all use CSS pixels. Aircraft positions
 // stay in the runway frame as the camera moves over them.
-import {clamp} from "./aerodrome.js?v=a9a436c6c2";
+import {north,taxiGrid as g} from "./fields.js?v=bd57d5d5b4";
+import {clamp} from "./aerodrome.js?v=bd57d5d5b4";
 
 export const aspect=.90;
 export function toScreen(cam,W,H,{u,v}){
@@ -45,6 +46,7 @@ export function fitTraffic(frame,W,H,planes){
   // controls and edge of the chart. Distant contacts can reframe the view.
   const {center,end,ramp}=frame;
   let left=-end-18,right=end+18,top=ramp.v-28,bottom=center+23;
+  if(frame.secondary){left=north.u-36;right=frame.secondary.end+14;top=frame.secondary.top-16;bottom=frame.secondary.bottom+12;}
   for(const {p} of planes){
     left=Math.min(left,p.u);right=Math.max(right,p.u);
     top=Math.min(top,p.v);bottom=Math.max(bottom,p.v);
@@ -69,7 +71,7 @@ export function trackingZoom(a,W,H){
 
 const eased=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 const between=(a,b,t)=>({u:a.u+(b.u-a.u)*t,v:a.v+(b.v-a.v)*t,k:a.k+(b.k-a.k)*t});
-const onPavement=new Set(["taxi","ramp","mike","foxtrot","parking","parked","clear","lined","entering","hold","ready","runup","joining","braking","stopped"]);
+const onPavement=new Set(["taxi","junction","ramp","mike","foxtrot","parking","parked","clear","lined","entering","hold","ready","runup","joining","braking","stopped"]);
 // Tween only button and selection changes. Shifting the field of view
 // in world units avoids a violent sideways rush between far-apart planes.
 export function transition(start,end,W,H,progress){
@@ -83,9 +85,19 @@ export function camera(flight,view,width,height){
   const w=flight.world,f=w.frame,a=w.own;
   const sy=aspect;
   const field={u:0,v:f.center-45,k:Math.min(width/(2*f.end+80),height/260)};
+  if(f.secondary){
+    // The north stand is close to the upper-left controls on a phone.
+    // Reserve a physical area, including space for the wings and halo.
+    const top=Math.min(height*.42,height<310?67:80);
+    const bottom=height<310?26:30;
+    const {top:start,bottom:end}=f.secondary;
+    field.k=Math.min((width-42)/824,(height-top-bottom)/((end-start)*sy));
+    field.u=-78;field.v=(start+end)/2+(bottom-top)/(2*field.k*sy);
+  }
   const overview=()=>{
     const d=f.down-f.center;
     let u1=f.baseUp-100,u2=f.corner+100,v1=Math.min(f.center,f.down,f.lane)-88,v2=Math.max(f.center,f.down)+89;
+    if(f.secondary){v1=Math.min(v1,f.secondary.top-54);v2=Math.max(v2,f.secondary.bottom+35);}
     if(flight.monitoring){u1-=55;u2+=55;}
     else if(a.p.ft>1||!onPavement.has(a.phase)){
       u1=Math.min(u1,a.p.u-100);u2=Math.max(u2,a.p.u+100);
@@ -122,6 +134,16 @@ export function camera(flight,view,width,height){
   const {u,v}=a.p;
   const short={u:f.hold.u-16,v:f.center-24,k:detail};
   if(["hold","entering","lined"].includes(a.phase))return short;
+  if(w.northRamp){
+    // Start with the entire airport visible. On contact, follow the north
+    // apron and keep the next junction ahead of the airplane in view.
+    if(a.phase==="ramp"&&!w.surfaceRoute)return field;
+    const area={u:-336,v:-410,k:Math.min((width-14)/307,(height-16)/(sy*234))};
+    area.v=Math.min(area.v,north.v+(height/2-Math.min(76,height*.48))/(sy*area.k));
+    const moving={u:u+27,v:v+6,k:Math.min(width/176,height/(sy*137))};
+    const smooth=between(area,moving,eased((v-north.v-9)/68+(u-g.A)/104));
+    return between(smooth,short,eased((u-f.hold.u+74)/74)*eased((v-g.B+36)/36));
+  }
   if(["ramp","parked"].includes(a.phase)){
     return {u:f.ramp.u+10,v:(f.ramp.v+f.lane)/2-6,k:Math.min(width/155,height/(sy*115))};
   }

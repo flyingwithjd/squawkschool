@@ -1,14 +1,14 @@
 // The simulation clock is independent of speech recognition and UI. A
 // seed controls the initial traffic picture. The radio and the aircraft
 // then respond to the student's actual calls and to one another.
-import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=a9a436c6c2";
-import {createAirport} from "../data/airports.js?v=a9a436c6c2";
-import {buildCallsign,canAbbreviate} from "./callsign.js?v=a9a436c6c2";
-import {flightFrame,point,TrackedAircraft,takeoffTrack} from "./frequency-motion.js?v=a9a436c6c2";
-import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=a9a436c6c2";
-import {AirChannel} from "./frequency-channel.js?v=a9a436c6c2";
-import {LocalTraffic,leadTraffic,runwayBlock,beforeExitTurn,turningOff} from "./frequency-traffic.js?v=a9a436c6c2";
-import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=a9a436c6c2";
+import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=bd57d5d5b4";
+import {createAirport} from "../data/airports.js?v=bd57d5d5b4";
+import {buildCallsign,canAbbreviate} from "./callsign.js?v=bd57d5d5b4";
+import {flightFrame,point,TrackedAircraft,takeoffTrack} from "./frequency-motion.js?v=bd57d5d5b4";
+import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=bd57d5d5b4";
+import {AirChannel} from "./frequency-channel.js?v=bd57d5d5b4";
+import {LocalTraffic,leadTraffic,runwayBlock,beforeExitTurn,turningOff} from "./frequency-traffic.js?v=bd57d5d5b4";
+import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=bd57d5d5b4";
 
 const landingClearance={full:"land",option:"option",tng:"touch",low:"low",stopgo:"stopGo"};
 const turningClearance={full:"baseFull",option:"baseOption",tng:"baseTouch",low:"baseLow",stopgo:"baseStopGo"};
@@ -28,9 +28,9 @@ export function createFrequency(options={}){return new FrequencyWorld(options);}
 export class FrequencyWorld{
   constructor(options,Traffic=LocalTraffic,Channel=AirChannel){
     const {field="KSQM",seed=Math.floor(Math.random()*0xffffffff),start="arrival",tail="N198TX",type="Skyhawk",density="busy"}=options;
-    const f=this.field=airportById(field);
+    const f=this.field=options.fieldSpec||airportById(field);
     this.cs=buildCallsign(tail,type,f.id);
-    this.airport=createAirport(f.id);
+    this.airport=options.airfield||createAirport(f.id);
     this.frame=flightFrame(f,this.airport);
     this.start=["arrival","hold","ramp","inbound"].includes(start)?start:"arrival";
     this.station=f.tower?this.start==="ramp"?"ground":"tower":"ctaf";
@@ -43,8 +43,8 @@ export class FrequencyWorld{
     this.code="1200";
     this.info=Math.floor(this.random()*conditions.length);
     const report=conditions[this.info];
-    this.weather={atisWord:report.word,atisCode:report.word[0],windDir:+f.rw*10+(report.wind-320),windSpeed:report.speed,
-      wind:{dir:+f.rw*10+(report.wind-320),speed:report.speed},visibility:10,ceiling:4500};
+    this.weather={atisWord:report.word,atisCode:report.word[0],windDir:parseInt(f.rw,10)*10+(report.wind-320),windSpeed:report.speed,
+      wind:{dir:parseInt(f.rw,10)*10+(report.wind-320),speed:report.speed},visibility:10,ceiling:4500};
     this.fleet=radioFleet.filter(a=>different(this.cs,a));
     for(let i=this.fleet.length-1;i>0;i--){
       const j=Math.floor(this.random()*(i+1));
@@ -71,7 +71,7 @@ export class FrequencyWorld{
     else this.expect(this.start==="hold"?"departure":"ramp");
     this.traffic.start();
   }
-  get freq(){return this.station==="ground"?"121.7":this.field.freq;}
+  get freq(){return this.station==="ground"?this.airport.freqs.ground.freq:this.field.freq;}
   get label(){return this.station==="ctaf"?"CTAF":this.station==="tower"?"Tower":"Ground";}
   get finishPlan(){return this.plan==="option"?this.optionPlan:this.plan;}
   get canChoose(){
@@ -241,6 +241,7 @@ export class FrequencyWorld{
       return {act:"updated",changed:true};
     }
     const fail=(hint,reply)=>{
+      if(!this.pending)this.onReadbackError?.(parsed);
       this.repair=hint;
       this.resetResponseTime();
       this.retries++;
@@ -608,7 +609,8 @@ export class FrequencyWorld{
     const time=plane.phase==="mike"?9:plane.phase==="ramp"?44:35;
     const atHold=()=>{
       plane.place("hold");
-      if(this.field.tower)this.order(this.squawkAssigned?"towerCode":"tower","switch");
+      if(this.taxiOnly)this.finish("Taxi complete");
+      else if(this.field.tower)this.order(this.squawkAssigned?"towerCode":"tower","switch");
       else this.expect("departure");
     };
     const enter=()=>{
@@ -1081,6 +1083,10 @@ export class FrequencyWorld{
       }
       if(this.reportOne && nm<=1){
         this.reportOne=false;
+        // On the last mile a saturated frequency may need to fit a
+        // position report, clearance and readback. Ease time compression
+        // without pausing the aircraft while it waits for an opening.
+        if(this.field.metro&&p.remaining<40)this.updateFinal(40);
         this.expect("oneFinal");
       }
       if(!this.air.keyed && this.need==="oneFinal" && nm<.45){
@@ -1091,7 +1097,9 @@ export class FrequencyWorld{
     }
     if((p.phase==="final"||p.phase==="base") && tower && this.continuing&&!this.accepted&&!this.pending &&
        this.need==="listen" && this.now>=this.checkAt && (p.phase==="base"||p.remaining>14) && !runwayBlock(this,p))this.offerLanding(true);
-    if(p.phase==="final"&&p.remaining<9){
+    // When the approach slows, nine seconds to touchdown can already
+    // be over the numbers. Use distance to the threshold as well.
+    if(p.phase==="final"&&(p.remaining<9||this.frame.finalMiles(p.p)<=.12)){
       const block=runwayBlock(this,p);
       const readingBack=this.need==="land"&&this.air.keyed&&this.air.atKey?.need==="land"&&
         this.frame.finalMiles(p.p)>.12&&p.remaining>5;

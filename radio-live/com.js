@@ -1,8 +1,7 @@
 // The receiver and the controller responsible for the aircraft are
 // independent. Selecting a frequency cannot accept an ATC instruction.
-import {frequencyFields} from "../radio/data/frequency-calls.js?v=a9a436c6c2";
-import {createAirport} from "../radio/data/airports.js?v=a9a436c6c2";
-import {radarName,radarFrequency} from "./radar-lines.js?v=a9a436c6c2";
+import {frequencyFields,liveAirport} from "./fields.js?v=bd57d5d5b4";
+import {radarName,radarFrequency} from "./radar-lines.js?v=bd57d5d5b4";
 
 const services={ground:"Ground",tower:"Tower",departure:"Departure",atis:"ATIS",ctaf:"CTAF",awos:"AWOS"};
 const codes={ground:"GND",tower:"TWR",departure:"DEP",atis:"ATIS",ctaf:"CTAF",awos:"AWOS"};
@@ -26,12 +25,13 @@ function stations(w){
   const result=[];
   for(const field of [w.field,...frequencyFields.filter(f=>f.id!==w.field.id)]){
     const local=field.id===w.field.id;
-    const list=local?w.airport.freqs:createAirport(field.id).freqs;
+    const list=local?w.airport.freqs:liveAirport(field).freqs;
     for(const station of field.tower?["ground","tower","departure","atis"]:["ctaf","awos"]){
       // The non-towered exercises reuse one AWOS channel. Only the local
       // field's weather is relevant to that simulated flight.
       if(!local&&wx.has(station))continue;
       const freq=station==="departure"?radarFrequency:list[station].freq;
+      if(station==="departure"&&result.some(s=>s.station==="departure"))continue;
       const label=station==="departure"?radarName:field.short+" "+services[station];
       const id=local?station:field.id+"."+station;
       result.push({id,field:field.id,station,label,short:codes[station],name:services[station],

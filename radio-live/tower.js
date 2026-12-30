@@ -1,12 +1,12 @@
 // Controller-initiated questions are separate turns, never movement
 // authority. A plan can change while a runway is still unavailable.
-import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=a9a436c6c2";
-import {reportsClear} from "../radio/js/frequency-position.js?v=a9a436c6c2";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=a9a436c6c2";
-import {point} from "../radio/js/frequency-motion.js?v=a9a436c6c2";
-import {sector} from "./routes.js?v=a9a436c6c2";
-import {trackHeading} from "./radar.js?v=a9a436c6c2";
-import {draw} from "./channel.js?v=a9a436c6c2";
+import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=bd57d5d5b4";
+import {reportsClear} from "../radio/js/frequency-position.js?v=bd57d5d5b4";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=bd57d5d5b4";
+import {point} from "../radio/js/frequency-motion.js?v=bd57d5d5b4";
+import {sector} from "./routes.js?v=bd57d5d5b4";
+import {trackHeading} from "./radar.js?v=bd57d5d5b4";
+import {draw} from "./channel.js?v=bd57d5d5b4";
 
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|able|ready|we can|can do|that works|wilco|correct|sure|accept|we will|we ll take it|i can|we are)\b/;
 const no=/\b(?:negative|no|nope|unable|cannot|can t|won t|not ready|not able|need (?:more|a minute|another)|stand by)\b/;

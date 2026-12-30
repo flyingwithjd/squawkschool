@@ -133,7 +133,7 @@ for(const [need,delay] of [["crossReport",52],["crossReport",110],["outboundRead
   s.complete();
 }
 {
-  const s=setup("KSQM","pattern",1,"extendUp");
+  const s=setup("KSQM","pattern",2,"extendUp");
   s.drive(w=>w.need==="cross");
   s.advance(12);
   assert.equal(s.w.own.phase,"climb");
@@ -251,7 +251,7 @@ for(const [seed,leg,remaining,reply] of [[0,"base",18,"fullOnBase"],[1,"base",18
 // A student switches to Ground just as Tower finishes telling another
 // airplane to continue. Tower's release gap still belongs to that pilot.
 {
-  const s=pilot({field:"KSQM",mission:"around",seed:101,direction:"east"});
+  const s=pilot({field:"KSQM",mission:"around",seed:32,direction:"east"});
   const {w,air}=s,begin=air.begin.bind(air),tower=[];
   air.duration=q=>recordedSeconds(w,q,.8);
   air.begin=q=>{
@@ -269,7 +269,7 @@ for(const [seed,leg,remaining,reply] of [[0,"base",18,"fullOnBase"],[1,"base",18
 // A request to clarify is a response. Tower should never end the
 // approach for silence while still repeating the current instruction.
 {
-  const s=setup("KSQM","stop",0,"continue");
+  const s=setup("KSQM","stop",8,"continue");
   s.until(()=>s.w.hadOpening&&s.w.replyTime>=12&&!s.air.busy,46);
   assert.equal(s.w.need,"continue");
   assert.equal(s.send(s.w.cs.fullSpoken+", say again slowly").act,"repeat");
@@ -285,7 +285,7 @@ for(const [seed,leg,remaining,reply] of [[0,"base",18,"fullOnBase"],[1,"base",18
 // actual landing clearance as the lead clears. Silence never accepts it.
 // A second call must still address our aircraft, with the same runway.
 {
-  const s=setup("KSQM","stop",0,"continue");
+  const s=setup("KSQM","stop",21,"continue");
   const {air,w}=s;
   assert.equal(air.lastOwn.key,"tower.exiting");
   assert.ok(w.runway&&w.runway!=="own");
@@ -453,8 +453,8 @@ for(const defer of [false,true]){
 // Use the actual speech lengths. A readback that started on one leg
 // may still be on the air when the plane turns to the next leg.
 for(const [mission,seed,start,end,bad] of [
-  ["touch",0,"downwind","base",false],["stop",1,"base","final",false],
-  ["touch",0,"downwind","base",true],["stop",1,"base","final",true]
+  ["touch",9,"downwind","base",false],["stop",1,"base","final",false],
+  ["touch",9,"downwind","base",true],["stop",1,"base","final",true]
 ]){
   const s=pilot({field:"KSQM",mission,seed,direction:"north"});
   const {w,air,flight}=s;
@@ -482,7 +482,7 @@ for(const [mission,seed,start,end,bad] of [
 // Exiting the runway or rolling into crosswind does not invalidate
 // a handoff or a request to report midfield downwind.
 for(const [mission,need,to,act] of [["laps","exit","clear","exit"],["stop","reportNext","crosswind","pattern"]]){
-  const s=setup("KSQM",mission,1,need);
+  const s=setup("KSQM",mission,mission==="laps"?1:2,need);
   const {w,air,flight}=s;
   s.advance(Math.max(0,w.own.remaining-3));
   const good=flight.help().example;

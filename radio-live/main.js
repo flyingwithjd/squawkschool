@@ -1,11 +1,11 @@
-import {tuner} from "./tuner.js?v=a9a436c6c2";
-import {whenUnlocked} from "../js/gate.js?v=a9a436c6c2";
-import {Flight,configuration,locationOf} from "./flight.js?v=a9a436c6c2";
-import {compassName} from "./routes.js?v=a9a436c6c2";
-import {createChart} from "./chart.js?v=a9a436c6c2";
-import {Receiver} from "./receiver.js?v=a9a436c6c2";
-import {sheets} from "./sheets.js?v=a9a436c6c2";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=a9a436c6c2";
+import {tuner} from "./tuner.js?v=bd57d5d5b4";
+import {whenUnlocked} from "../js/gate.js?v=bd57d5d5b4";
+import {Flight,configuration,locationOf} from "./flight.js?v=bd57d5d5b4";
+import {compassName} from "./routes.js?v=bd57d5d5b4";
+import {createChart} from "./chart.js?v=bd57d5d5b4";
+import {Receiver} from "./receiver.js?v=bd57d5d5b4";
+import {sheets} from "./sheets.js?v=bd57d5d5b4";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=bd57d5d5b4";
 
 const key="sqs.radio.live.v1";
 function read(name){
@@ -49,6 +49,16 @@ whenUnlocked(()=>{
   }
   const rx=new Receiver(prefs,{changed,alert,edit});
   const drafts=new Map();
+  // Notes never enter the PTT buffer, even on a frequency change. They
+  // belong to this flight and remain available for the flight review.
+  let taxiCaptions=null;
+  const captions=()=>taxiCaptions??prefs.cc;
+  function notepad(open){
+    show("notepad",open);
+    attr("pad-toggle","aria-expanded",open);
+    $("calls").scrollTop=$("calls").scrollHeight;
+    changed();
+  }
   function tune(next){
     const from=w.tuned;
     if(!next||from===next)return;
@@ -72,6 +82,10 @@ whenUnlocked(()=>{
     alert("");closeViews();
     flight=new Flight(config,action==="monitor");
     w=flight.world;rx.setFlight(flight);
+    $("map").closest(".scene").classList.toggle("metro",!!w.field.metro);
+    $("scratch").value="";
+    taxiCaptions=w.taxiOnly&&!flight.monitoring?false:null;
+    notepad(w.taxiOnly&&!flight.monitoring);
     trace=heightTrace();
     const url=new URL(location.href);
     url.searchParams.set("field",w.field.id);
@@ -98,7 +112,7 @@ whenUnlocked(()=>{
     rx.resume();
     dirty=true;render();
   }
-  const panels=sheets({prefs,save,rx,get flight(){return flight;},get live(){return live;},
+  const panels=sheets({prefs,save,rx,captions,setCaptions(v){if(taxiCaptions===null)prefs.cc=v;else taxiCaptions=v;},get flight(){return flight;},get live(){return live;},
     enter,begin,changed,refresh(){lastTime=0;dirty=true;render();}});
   function open(id){
     radio.close();closeViews();alert("");
@@ -268,9 +282,9 @@ whenUnlocked(()=>{
     }
     interaction();
     if(!monitor)micStatus();
-    attr("cc","aria-pressed",prefs.cc);
+    attr("cc","aria-pressed",captions()||rx.lost||rx.muted);
     $("cc").disabled=rx.muted||rx.lost;
-    renderLog(flight,{cc:prefs.cc||rx.lost||rx.muted});
+    renderLog(flight,{cc:captions()||rx.lost||rx.muted});
   }
   function textJoin(s){
     const inner=$("join-btn").querySelector("span");
@@ -278,6 +292,7 @@ whenUnlocked(()=>{
   }
   function join(){
     if(!flight.join())return;
+    if(w.taxiOnly){notepad(true);taxiCaptions=false;}
     queued=false;
     chart.home();
     dirty=true;
@@ -317,7 +332,20 @@ whenUnlocked(()=>{
   for(const id of ["help","settings","pause","log","new"])on(id,()=>open(id));
   on("finish",()=>{if(flight.monitoring)enter(flight.config);else open("end");});
   on("sound",()=>rx.mute(!rx.muted));
-  on("cc",()=>{prefs.cc=!prefs.cc;save();});
+  on("cc",()=>{
+    if(taxiCaptions===null){prefs.cc=!prefs.cc;save();}
+    else{taxiCaptions=!taxiCaptions;changed();}
+  });
+  on("pad-toggle",()=>{
+    notepad($("notepad").hidden);
+    if(!$("notepad").hidden)$("scratch").focus({preventScroll:true});
+  });
+  $("scratch").onkeydown=e=>{
+    if(e.key==="Escape"){
+      e.preventDefault();e.stopPropagation();
+      $("scratch").blur();
+    }
+  };
   $("calls").onclick=e=>{
     const button=e.target.closest("[data-follow]");
     const a=button&&flight.traffic.get(button.dataset.follow);

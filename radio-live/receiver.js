@@ -1,7 +1,23 @@
-import {createRadioAudio} from "../radio/js/audio.js?v=a9a436c6c2";
-import {pilotSpeech} from "../radio/js/pilot-speech.js?v=a9a436c6c2";
-import {takeFor} from "./channel.js?v=a9a436c6c2";
-import {overlapGate} from "../radio/js/overlap.js?v=a9a436c6c2";
+import {createRadioAudio} from "../radio/js/audio.js?v=bd57d5d5b4";
+import {pilotSpeech} from "../radio/js/pilot-speech.js?v=bd57d5d5b4";
+import {takeFor} from "./channel.js?v=bd57d5d5b4";
+import {overlapGate} from "../radio/js/overlap.js?v=bd57d5d5b4";
+
+// The offline decoder may split “Summit” into “um at”. Accept that
+// variation on a request from the north ramp or the departure hold
+// only when every other word agrees. Never bypass a readback review.
+export function sameSummitRequest(w,parsed,text,choices){
+  if(!w.field.metro||!w.com.onChannel||!choices?.length)return false;
+  const ramp=w.northRamp&&w.need==="ramp"&&parsed.act==="groundStart"&&parsed.atRamp;
+  const tower=w.own.phase==="hold"&&w.need==="departure"&&parsed.act==="depart";
+  if(!ramp&&!tower)return false;
+  const normalize=t=>t.trim().toLowerCase()
+    .replace(/^(?:um(?: at)?|seven|summit(?: metro)?) (?=ground |tower )/,"")
+    .replace(/\bnorthwest(?:bound)? ramp\b/g,"north ramp");
+  const first=normalize(text);
+  return (ramp?/^ground /.test(first)&&/\bnorth ramp\b/.test(first):/^tower /.test(first))&&
+    choices.every(t=>normalize(t)===first);
+}
 
 // Only one live transmission, mic capture, stepped-on call or log replay
 // owns the audio at a time. Late async completions have no authority.
@@ -68,11 +84,11 @@ export class Receiver {
   }
   play(q,onStart){
     const w=this.w,source=q.origin||w.air.book.get(q.key);
-    if(source?.station===this.w.observation.station&&!this.muted){
+    if(source?.station===this.w.observation.station&&!source.take&&!this.muted){
       return this.audio.speak({role:source.role,text:source.tts,recordingOnly:true,realism:"real",
         volume:this.prefs.volume,clean:this.prefs.clean,speed:this.prefs.rate});
     }
-    const id=takeFor(q.remote?{id:q.remote}:w.field,q.key);
+    const id=takeFor(q.remote?{id:q.remote}:w.field,source?.take||q.key);
     if(!source||!id||this.muted)return Promise.resolve({spoken:false});
     return this.audio.speak({role:source.role,text:q.text,recordingOnly:true,realism:"real",
       clean:this.prefs.clean,volume:this.prefs.volume*(source.who?.89:1),controllerVoice:"James",
@@ -202,7 +218,8 @@ export class Receiver {
         this.audio.setMicActive(false);
         const parsed=w.com.onChannel?w.preview(text,true):{};
         // Never replace the transcript with the most convenient result.
-        if(meta?.confidence<.79||parsed.issue&&meta?.choices?.some(t=>!w.preview(t,true).issue)){
+        const uncertain=meta?.confidence<.79&&!sameSummitRequest(w,parsed,text,meta.choices);
+        if(uncertain||parsed.issue&&meta?.choices?.some(t=>!w.preview(t,true).issue)){
           w.air.unkey();
           this.ui.edit(text,"Check what the mic heard. Edit and send, or try the mic again.");
         }else this.send(text,true);
