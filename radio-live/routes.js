@@ -1,7 +1,7 @@
-import {point} from "../radio/js/frequency-motion.js?v=16d70d56b2";
-import {inboundRange,assignEntry,startApproach} from "../radio/js/frequency-arrivals.js?v=16d70d56b2";
-import {draw} from "./channel.js?v=16d70d56b2";
-import {trackHeading} from "./radar.js?v=16d70d56b2";
+import {point} from "../radio/js/frequency-motion.js?v=434d751079";
+import {inboundRange,assignEntry,startApproach} from "../radio/js/frequency-arrivals.js?v=434d751079";
+import {draw} from "./channel.js?v=434d751079";
+import {trackHeading} from "./radar.js?v=434d751079";
 
 const rad=Math.PI/180;
 const sectors=["north","northeast","east","southeast","south","southwest","west","northwest"];

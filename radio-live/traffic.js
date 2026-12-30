@@ -1,16 +1,16 @@
-import {leaveMetroStand} from "./visitor-ground.js?v=16d70d56b2";
+import {leaveMetroStand} from "./visitor-ground.js?v=434d751079";
 // Visitors use the same runway and traffic clock as the student. Their
 // first call, readback and flight path refer to the same intent.
-import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=16d70d56b2";
-import {turnSide} from "../radio/js/frequency-pilot.js?v=16d70d56b2";
-import {curve,point} from "../radio/js/frequency-motion.js?v=16d70d56b2";
-import {sharesRoad,parkingRoad} from "./ground-routes.js?v=16d70d56b2";
-import {askForSpace,readPilotQuestion} from "./advisory.js?v=16d70d56b2";
-import {closeSector} from "./ctaf-lines.js?v=16d70d56b2";
-import {sector} from "./routes.js?v=16d70d56b2";
-import {positionLine} from "./transmission.js?v=16d70d56b2";
-import {vectorSpeed} from "./radar.js?v=16d70d56b2";
-import {draw} from "./channel.js?v=16d70d56b2";
+import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=434d751079";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=434d751079";
+import {curve,point} from "../radio/js/frequency-motion.js?v=434d751079";
+import {sharesRoad,parkingRoad} from "./ground-routes.js?v=434d751079";
+import {askForSpace,readPilotQuestion} from "./advisory.js?v=434d751079";
+import {closeSector} from "./ctaf-lines.js?v=434d751079";
+import {sector} from "./routes.js?v=434d751079";
+import {positionLine} from "./transmission.js?v=434d751079";
+import {vectorSpeed} from "./radar.js?v=434d751079";
+import {draw} from "./channel.js?v=434d751079";
 
 const visibleAfterExit=55,transitSpeed=11/90;
 

@@ -1358,6 +1358,8 @@ export const examples = {
   "we'll make this a touch and go": "takes/opfdf0c0ca0b66d2ce",
   "what number are we for departure": "takes/op4a99fe7495c1ab47",
   "which runway are you landing on": "takes/op87ac4b3b220f8b87",
+  "which runway should i expect for departure": "takes/op727819c48a135483",
+  "which runway should i expect for landing": "takes/op13a29e63e32ad1f6",
   "will report abeam the numbers": "takes/opbcb9c5a5a4000702",
   "will report clear": "takes/op13b67a74cfece3a0",
   "will report leaving the delta": "takes/op4b47a056ac15b3e6",

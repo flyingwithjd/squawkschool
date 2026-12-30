@@ -1,7 +1,7 @@
-import {atNorth,wantsProgressive,checkTaxiReadback,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=16d70d56b2";
-import {point} from "../radio/js/frequency-motion.js?v=16d70d56b2";
-import {reportsClear} from "../radio/js/frequency-position.js?v=16d70d56b2";
-import {draw} from "./channel.js?v=16d70d56b2";
+import {atNorth,wantsProgressive,checkTaxiReadback,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=434d751079";
+import {point} from "../radio/js/frequency-motion.js?v=434d751079";
+import {reportsClear} from "../radio/js/frequency-position.js?v=434d751079";
+import {draw} from "./channel.js?v=434d751079";
 
 const route=taxiways=>({taxiways,taxiCritical:true});
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|that s right|correct|you bet|sure|we do|i do)\b/;
@@ -87,7 +87,13 @@ export function readSurface(w,c){
       return verified({...facility,...optional,...route(["A"])},{act:"toBay"});
     }
     const wants=hasBay||finished.test(words)?bayChoice(words):null;
-    return verified({...initial,...optional},{act:"groundStart",progressive,wants,atRamp,
+    // “Request taxi to the active runway” leaves the assignment to
+    // Ground. If the pilot names a number or side, still check it.
+    const request=c.digits.replace(/\brunway in use\b/,"active runway");
+    const target=c.voice?request.replace(/\b((?:active|departure) runway) 4 (?=departure\b|takeoff\b)/,"$1 for"):request;
+    const generic=/\btaxi(?: (?:to|for))? (?:the )?(?:active|departure) runway\b/.test(target)&&
+      !/\d|\b(?:runway|left|right|center)\b/.test(target.replace(/\b(?:active|departure) runway\b/,""));
+    return verified(generic?initial:{...initial,...optional},{act:"groundStart",progressive,wants,atRamp,
       advised:depart,atis:grade({atis:true}).passed});
   }
   if(ground&&phase==="ramp"&&need==="spot"){

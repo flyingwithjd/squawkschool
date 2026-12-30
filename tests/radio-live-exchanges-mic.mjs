@@ -39,6 +39,16 @@ await withMicrophone("N172SP",async({p,begin,sayExample:say,ready})=>{
   assert.deepEqual(ground.slice(0,3),["ramp","ramp",true]);
   assert.match(ground[3],/expect runway one four left for departure/i);
 
+  for(const [field,station,start,question] of [
+    ["KSQM","Liberty Ground","ramp","departure"],["KSQX","Summit Tower","inbound","landing"]
+  ]){
+    await begin({field,flight:"free",start,wind:320,seed:1});
+    await say(station+", "+full+", which runway should I expect for "+question+"?","service");
+    await p.waitForFunction(()=>sim.w.air.received.some(q=>q.own&&q.key===sim.w.station+".active"));
+    const check=await p.evaluate(()=>[sim.w.need,sim.w.own.phase,!!sim.w.own.track,!!sim.w.accepted,!!sim.w.air.lastOwn]);
+    assert.deepEqual(check,[start,start,start==="inbound",false,false]);
+  }
+
   await begin({field:"KSQA",flight:"free",start:"ramp",wind:240,seed:0});
   await say("Butler County traffic, "+full+", Mooney on final, which runway are you landing on? Butler County.","query");
   await p.waitForFunction(()=>sim.w.air.received.some(q=>q.actor==="tr-mooney"&&q.time>sim.w.air.received.find(q=>q.key==="pilot").time));
@@ -50,4 +60,4 @@ await withMicrophone("N172SP",async({p,begin,sayExample:say,ready})=>{
   await begin({field:"KSQA",flight:"arrival",wind:240,seed:2});
   await say("Butler County traffic, "+full+", left downwind Runway two four, full stop, number two following November Three Six Delta on final, Butler County.","report");
 });
-console.log("Recorded pilot calls passed through PTT during a delay, hold, crossing, two runway queries and CTAF arrival.");
+console.log("Recorded pilot calls passed through PTT during a delay, hold, crossing, runway questions and CTAF arrival.");

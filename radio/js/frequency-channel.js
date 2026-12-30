@@ -1,8 +1,8 @@
 // A single half-duplex receiver. Transmissions are *intentions* until they
 // win the frequency. Re-check the aircraft, runway and receiver at key-up.
 // Never deliver a delayed clearance from a previous channel or an old lap.
-import {channelBook} from "../data/frequency-calls.js?v=16d70d56b2";
-import {canAbbreviate} from "./callsign.js?v=16d70d56b2";
+import {channelBook} from "../data/frequency-calls.js?v=434d751079";
+import {canAbbreviate} from "./callsign.js?v=434d751079";
 
 export class AirChannel{
   constructor(w){

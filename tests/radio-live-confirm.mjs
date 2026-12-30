@@ -41,6 +41,19 @@ function check(s,need,questions,act="repeat"){
       // readback. It can never trigger taxi, crossing, takeoff or landing.
       assert.ok(w.preview("Right or left, "+expected,voice).issue);
     }
+    // A complete readback may be quoted inside a question. It never
+    // accepts the instruction, including with no spoken punctuation.
+    for(const q of ["Which runway should I expect","What is the expected runway","What's the active",
+        "What is our departure runway","Which parallel should we plan on","Should we expect",
+        "What should we expect for a runway","Say the expected runway","Can you advise our landing runway",
+        "Is it","Would that be","Could that be"]){
+      const mixed=q+" "+expected;
+      // In a taxi readback the first word may be a turn, not a runway.
+      if(q==="Should we expect"&&!/^runway /i.test(expected))continue;
+      const v=w.preview(mixed,voice);
+      assert.ok(v.issue||v.act===act,mixed+" "+JSON.stringify(v));
+      checks++;
+    }
     assert.equal(w.preview(model.text,voice).act,act);
     assert.ok(w.preview("Skyhawk Eight One Six Charlie Mike, "+questions[0],voice).issue);
     assert.ok(w.preview("Confirm the last instruction",voice).issue);
@@ -154,7 +167,15 @@ for(const [field,mission,wind] of [["KSQM","taxi",140],["KSQM","delay",320],
   const requests=["which runway in use","which runway is in use","what's the active?",
     "say runway in use","which runway are you using","what runway are we using",
     "which runway are you landing","which runway are you departing","which runway for departures",
-    "confirm the active runway","can you advise which runway you are using"];
+    "confirm the active runway","can you advise which runway you are using",
+    "which runway for takeoff","which runway for landing","what runway are you landing on",
+    "which runway is the active","what runway are we departing from","what runway are you using for arrivals",
+    "what is the landing runway","what is the departure runway","which runway should I expect",
+    "what runway can we expect for departure","what runway are we expecting for arrival",
+    "which runway should we plan on","can you tell us which runway to expect",
+    "which runway should I expect for landing","which parallel should we expect",
+    "what runway will it be","which runway do you have in use","which runway is active right now",
+    "can you tell me what runway I should expect","what should I expect for a runway"];
   for(const voice of [true,false]){
     for(const words of requests){
       assert.deepEqual(w.preview(name+words,voice),{act:"service",line:"active"},name+words);
@@ -162,6 +183,8 @@ for(const [field,mission,wind] of [["KSQM","taxi",140],["KSQM","delay",320],
     }
     assert.ok(w.preview("Which runway in use",voice).issue);
     assert.ok(w.preview(name+"which runway were we cleared to cross?",voice).issue);
+    assert.ok(w.preview(name+"which runway should I taxi to?",voice).issue);
+    assert.ok(w.preview(name+"which runway are we holding short of?",voice).issue);
     assert.equal(w.preview(name+"good evening",voice).line,"hello2");
   }
   const need=w.need,here={...w.own.p};
@@ -178,7 +201,7 @@ for(const [field,mission,wind] of [["KSQM","taxi",140],["KSQM","delay",320],
   s.drive(w=>w.need==="exitCross");
   const order=air.lastOwn,id=w.cs.fullSpoken+", ";
   for(const question of ["which runway?","what runway?","which runway did you say to cross","which runway are we cleared to cross",
-      "what runway do we cross at Bravo","which runway are we holding short of"]){
+      "what runway do we cross at Bravo","which runway are we holding short of","what runway should I expect"]){
     for(const voice of [true,false]){
       assert.equal(w.preview(id+question,voice).act,"repeat",question);
       checks++;
@@ -191,5 +214,32 @@ for(const [field,mission,wind] of [["KSQM","taxi",140],["KSQM","delay",320],
   assert.equal(w.need,"exitCross");
   assert.ok(!w.exitCrossing.crossed&&!w.surfaceRoute.moving);
   assert.equal(s.send().act,"exitCross");
+}
+// A student can repeat an entire takeoff or landing clearance as a
+// question. Exercise transmission and the controller's actual reply.
+for(const [mission,seed,need,answer] of [["departure",9,"takeoff","checkDeparture"],["arrival",2,"land","repeat"]]){
+  const s=create(mission,seed),{w,air}=s;
+  s.drive(w=>w.need===need);
+  const example=s.flight.help().example,order=air.lastOwn;
+  const query=example.replace(/runway/i,"should we expect Runway").replace(/\.$/,"?");
+  assert.notEqual(query,example);
+  for(const voice of [false,true]){
+    for(const phrase of ["is it","should we expect","would that be","could it be"]){
+      const spoken=query.replace("should we expect",phrase);
+      for(const words of [spoken,spoken.replace(/runway /i,"")]){
+        assert.equal(w.preview(words,voice).act,answer,words);
+        checks++;
+      }
+    }
+  }
+  assert.equal(s.send(query,{voice:true}).act,answer);
+  s.until(()=>air.active?.own);
+  assert.equal(air.active.instruction,order.instruction);
+  assert.ok(air.active.repeat);
+  assert.ok(!w.accepted&&!w.takingOff);
+  if(need==="takeoff")assert.ok(!w.own.track&&w.own.phase==="hold");
+  s.until(()=>!air.busy&&!w.pending);
+  assert.equal(w.need,need);
+  assert.equal(s.send().act,need);
 }
 console.log("Questions preserved the hold, crossing, taxi, departure and landing instructions,",checks,"spoken and typed checks.");

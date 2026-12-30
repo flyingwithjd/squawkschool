@@ -1,18 +1,18 @@
-import {afterHours} from "./after-hours.js?v=16d70d56b2";
-import {foundations} from "./foundations.js?v=16d70d56b2";
-import {serviceExchanges} from "./service-exchanges.js?v=16d70d56b2";
-import {groundExchanges,towerExchanges,towerFlights,towerJourneys} from "./tower-exchanges.js?v=16d70d56b2";
-import {fieldExchanges,fieldFlights,fieldJourneys} from "./field-exchanges.js?v=16d70d56b2";
+import {afterHours} from "./after-hours.js?v=434d751079";
+import {foundations} from "./foundations.js?v=434d751079";
+import {serviceExchanges} from "./service-exchanges.js?v=434d751079";
+import {groundExchanges,towerExchanges,towerFlights,towerJourneys} from "./tower-exchanges.js?v=434d751079";
+import {fieldExchanges,fieldFlights,fieldJourneys} from "./field-exchanges.js?v=434d751079";
 // The study guide is an index into the live Radio Trainer exercises.
 // The diagram, recorded example and simulator all use the same script.
-import {practiceCases,withFlightSeed,resumedTraffic} from "./school.js?v=16d70d56b2";
-import {createAirport,randomWeather} from "./airports.js?v=16d70d56b2";
-import {runwayPlan} from "./runways.js?v=16d70d56b2";
-import {controllerDelivery} from "./controller-calls.js?v=16d70d56b2";
-import {progressiveTaxi} from "./progressive-taxi.js?v=16d70d56b2";
-import {buildCallsign} from "../js/callsign.js?v=16d70d56b2";
-import {beforeCall} from "../js/call-navigation.js?v=16d70d56b2";
-import {spokenPilotCall,spokenExample} from "../js/phraseology.js?v=16d70d56b2";
+import {practiceCases,withFlightSeed,resumedTraffic} from "./school.js?v=434d751079";
+import {createAirport,randomWeather} from "./airports.js?v=434d751079";
+import {runwayPlan} from "./runways.js?v=434d751079";
+import {controllerDelivery} from "./controller-calls.js?v=434d751079";
+import {progressiveTaxi} from "./progressive-taxi.js?v=434d751079";
+import {buildCallsign} from "../js/callsign.js?v=434d751079";
+import {beforeCall} from "../js/call-navigation.js?v=434d751079";
+import {spokenPilotCall,spokenExample} from "../js/phraseology.js?v=434d751079";
 
 const lessons=[
   ["Joining the pattern","Non-towered",[

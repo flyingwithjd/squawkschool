@@ -143,6 +143,8 @@ for(const field of ["KSQM","KSQX"])for(const {rw} of ends[field]){
 add("Inbound to overfly midfield.");
 add("Which runway are you landing on?");
 add("Say runway in use.");
+add("Which runway should I expect for departure?");
+add("Which runway should I expect for landing?");
 add("Staying outside the pattern for traffic joining downwind.");
 // Record the position in a single breath. A 10-mile inbound may have
 // moved closer by the time the student is ready to make the first call.

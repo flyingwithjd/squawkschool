@@ -1,9 +1,9 @@
-import {crewFor} from "./contacts.js?v=16d70d56b2";
+import {crewFor} from "./contacts.js?v=434d751079";
 // Fixed pavements and simulated observations. A weather draw belongs to
 // a flight, including a long listen before joining and any taxi-backs.
 // No active instruction can be changed by opening Help or retuning COM.
-import {draw} from "./random.js?v=16d70d56b2";
-import {spellString} from "../radio/js/callsign.js?v=16d70d56b2";
+import {draw} from "./random.js?v=434d751079";
+import {spellString} from "../radio/js/callsign.js?v=434d751079";
 
 export const taxiName={A:"Alpha",B:"Bravo",C:"Charlie",D:"Delta",E:"Echo",F:"Foxtrot",G:"Golf",
   H:"Hotel",J:"Juliet",K:"Kilo",L:"Lima",M:"Mike",N:"November",P:"Papa",R:"Romeo",S:"Sierra",

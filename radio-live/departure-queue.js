@@ -1,8 +1,8 @@
 // A departure number describes this runway's current queue. It gives
 // neither the runway to an aircraft nor permission to start moving.
-import {speakRunway} from "../radio/js/callsign.js?v=16d70d56b2";
-import {departureCheck} from "../radio/js/frequency-pilot.js?v=16d70d56b2";
-import {draw} from "./random.js?v=16d70d56b2";
+import {speakRunway} from "../radio/js/callsign.js?v=434d751079";
+import {departureCheck} from "../radio/js/frequency-pilot.js?v=434d751079";
+import {draw} from "./random.js?v=434d751079";
 
 const answers={
   queueFirst:"you’re number one for departure. I’ll call you.",

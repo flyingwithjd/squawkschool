@@ -1,12 +1,12 @@
-import {endTurn,mayStart} from "./cadence.js?v=16d70d56b2";
-import {resolveCall} from "./transmission.js?v=16d70d56b2";
-import {AirChannel} from "../radio/js/frequency-channel.js?v=16d70d56b2";
-import {frequencyTakes} from "../radio/data/frequency-audio.js?v=16d70d56b2";
-import {liveTakes} from "./takes.js?v=16d70d56b2";
-import {metro} from "./fields.js?v=16d70d56b2";
-import {addressTraffic,wholeKey} from "./contacts.js?v=16d70d56b2";
-import {flightBook,scriptFor} from "./runway-lines.js?v=16d70d56b2";
-import {windTakes} from "./wind-takes.js?v=16d70d56b2";
+import {endTurn,mayStart} from "./cadence.js?v=434d751079";
+import {resolveCall} from "./transmission.js?v=434d751079";
+import {AirChannel} from "../radio/js/frequency-channel.js?v=434d751079";
+import {frequencyTakes} from "../radio/data/frequency-audio.js?v=434d751079";
+import {liveTakes} from "./takes.js?v=434d751079";
+import {metro} from "./fields.js?v=434d751079";
+import {addressTraffic,wholeKey} from "./contacts.js?v=434d751079";
+import {flightBook,scriptFor} from "./runway-lines.js?v=434d751079";
+import {windTakes} from "./wind-takes.js?v=434d751079";
 
 export function prefixFor({address,voice}){
   return address&&windTakes["address/"+voice+"/"+address];
@@ -34,7 +34,7 @@ export function radioParts(field,q){
   return {id:takeFor(q.remote?{id:q.remote}:field,q.key,q),address:q.address,prefix:prefixFor(q)};
 }
 
-import {draw} from "./random.js?v=16d70d56b2";
+import {draw} from "./random.js?v=434d751079";
 export {draw};
 
 export class LiveChannel extends AirChannel{
@@ -60,10 +60,10 @@ export class LiveChannel extends AirChannel{
   }
   get tuned(){return this.offline?null:this.w.tuned;}
   pendingCorrection(station=this.tuned){
-    // Other asides (e.g. a wind check) share this tag. Protect the
-    // instructor's response to a readback error and requested repeats.
+    // Protect the controller’s answer during the key-up delay. Urgent
+    // traffic and readbacks can still finish their exchange first.
     return this.queue.find(q=>q.station===station&&q.own&&q.at<=this.w.now+.85&&
-      (q.repeat||this.w.repair&&q.tag==="correction"));
+      (q.repeat||q.answer||this.w.repair&&q.tag==="correction")&&(!q.valid||q.valid()));
   }
   repeatDue(station){return !!this.pendingCorrection(station)?.repeat;}
   canStart(q){
@@ -160,6 +160,16 @@ export class LiveChannel extends AirChannel{
       this.turns.set(base,{count:count+1,last:selected});
     }
     const q=super.put(selected,options);
+    // At a busy airport a single route and readback can take longer
+    // than the default 12 seconds. Keep an answer through that gap.
+    // The next student transmission, a new instruction, a change of
+    // need or a retune cancels it. Never revive it on a later visit.
+    if(q.tag==="correction"&&!q.repeat&&/\.(?:active|radio|wind[012]|altimeter|goAhead|hello[012])$/.test(base)){
+      const visit=this.w.com?.visit,valid=q.valid;
+      q.answer=true;
+      q.expires=Infinity;
+      q.valid=()=>this.w.com?.visit===visit&&(!valid||valid());
+    }
     // A pilot asks for the wording they just heard. Replay the same
     // recording while retaining the underlying instruction, even when
     // the first call used an alternate phrase.

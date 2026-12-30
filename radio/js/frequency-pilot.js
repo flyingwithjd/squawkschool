@@ -1,11 +1,11 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=16d70d56b2";
-import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=16d70d56b2";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=16d70d56b2";
-import {inboundRange} from "./frequency-arrivals.js?v=16d70d56b2";
-import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=16d70d56b2";
-import {departureBearing} from "./departure.js?v=16d70d56b2";
+import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=434d751079";
+import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=434d751079";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=434d751079";
+import {inboundRange} from "./frequency-arrivals.js?v=434d751079";
+import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=434d751079";
+import {departureBearing} from "./departure.js?v=434d751079";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});
@@ -182,30 +182,62 @@ export function addressedTraffic(query,planes,runway){
   return matches.length===1?matches[0]:null;
 }
 
-// A request for the runway in use is a weather/airport service.
-// “Which runway did you clear us to cross?” is a different question.
-// Accept only a standalone request here, never a mixed readback.
-function asksRunwayInUse(spoken,assigned,voice){
-  if(!/\b(?:runway|active)\b/.test(spoken))return false;
-  const query=spoken.replace(/\b(?:aircraftid|please|uh|um|ah)\b/g," ").replace(/ +/g," ").trim()
+// A runway expectation is airport information. “Which runway did you
+// clear us to cross?” is a request to verify the actual instruction.
+function asksRunwayInUse(identity,w,voice){
+  const {spoken,digits}=identity;
+  if(!spoken||!/\b(?:runway|parallel|active)\b/.test(spoken))return false;
+  const arrival=w.station==="tower"&&w.need==="inbound";
+  let body=(arrival?digits:spoken).replace(/\b(?:aircraftid|please|uh|um|ah)\b/g," ").replace(/ +/g," ").trim()
     .replace(/^(?:(?:liberty|summit(?: metro)?|squawk) )?(?:tower|ground|departure) /,"")
+    .replace(/^good (?:morning|afternoon|evening) /,"");
+  // A position and information letter can precede the question.
+  // Never strip a route, clearance, runway designator or hold point.
+  if(w.station==="ground"&&w.need==="ramp")
+    body=body.replace(w.northRamp?/^(?:at|on) (?:the )?north ramp /:/^(?:at|on) (?:the )?(?:(?:fbo|f b o)(?: ramp)?|ramp) /,"");
+  if(arrival)body=body
+    .replace(/^\d{1,2} miles? (?:north|south|east|west|(?:north|south)(?:east|west)) (?:(?:at )?\d{3,5} (?:feet )?)?/,"")
+    .replace(/^inbound (?:for )?(?:(?:full stop|touch and go|the option|stop and go|low approach) )?/,"");
+  const request=body.replace(/^(?:with )?(?:information )?(?:bravo|foxtrot|hotel) /,"")
     .replace(/^(?:can|could|would) you /,"")
-    .replace(/^(?:say|advise|confirm|verify|request|tell (?:me|us))(?: us| me)? /,"")
-    .replace(/^(?:what|which)(?: is| s)? /,"").replace(/^(?:the |current )+/,"");
-  // Speech normalization can render “for” as 4 immediately
-  // after “runway”. Only the complete information request qualifies.
-  if(voice&&/\b(?:which|what) runway 4 (?:departure|arrival)\b/.test(spoken)&&
-      /^runway 4 (?:departure|arrival)$/.test(query))return true;
-  if(query==="runway")return !assigned&&/\b(?:what|which) runway\b/.test(spoken);
-  if(query==="active")return /\b(?:what|which|say|advise|request|confirm|verify)\b/.test(spoken);
-  return /^(?:active runway|runway(?: is)? (?:in use|active))(?: for (?:arrivals?|departures?|landing|takeoff))?$/.test(query)||
-    /^runway (?:(?:are (?:you|we|they)|(?:you|we|they) (?:are|re)) (?:using|landing|departing)(?: (?:and|or) departing)?|for (?:departures?|arrivals?|takeoff|landing))$/.test(query);
+    .replace(/^(?:say|advise|confirm|verify|request(?:ing)?|tell (?:me|us))(?: us| me)? /,"")
+    .replace(/ (?:right now|at the moment|today)$/,"");
+  const asking=/^(?:what|which) /.test(request);
+  let query=request.replace(/^(?:what|which)(?: is| s)? /,"").replace(/^(?:the |current |our |my )+/,"");
+  // Right after “runway” a microphone transcript may turn “for”
+  // or “to” into digits. Limit this to a complete question.
+  if(voice&&asking){
+    query=query.replace(/^runway 4 (departures?|arrivals?|takeoff|landing)$/,"runway for $1")
+      .replace(/^runway 2 expect\b/,"runway to expect");
+  }
+  if(query==="active")return asking||/\b(?:say|advise|request|confirm|verify)\b/.test(body);
+  if(/^(?:landing|departure|arrival|departing|takeoff) runway$/.test(query))return asking||request!==body;
+  if(/^(?:active runway|runway(?: is)? (?:in use|(?:the )?active))(?: for (?:arrivals?|departures?|landing|takeoff))?$/.test(query))return true;
+  if(/^runway (?:(?:are (?:you|we|they)|(?:you|we|they) (?:are|re)) (?:using(?: for (?:departures?|arrivals?|takeoff|landing))?|landing(?: on| (?:and|or) departing)?|departing(?: from)?)|for (?:departures?|arrivals?|takeoff|landing)|do you have in use)$/.test(query))return true;
+  if(/^landing (?:and|or) departing (?:which|what) runway$/.test(query))return true;
+
+  // An unresolved assignment takes precedence over an expectation.
+  if(w.air.lastOwn)return false;
+  if(query==="expected runway")return asking||request!==body;
+  if(!asking)return false;
+  if(query==="runway"||/^(?:should|can|could) (?:we|i) expect for (?:a |the )?runway$/.test(query))return true;
+  const plan=query.replace(/ for (?:departures?|arrivals?|takeoff|landing)$/,"");
+  return /^(?:(?:departure|landing|arrival) )?(?:runway|parallel) (?:(?:(?:can|could|should|will|would|do) (?:we|i)|(?:we|i) (?:should|can|could)) (?:expect|plan(?: on| for)?)|to expect|(?:are we|am i) (?:expecting|planning on)|will it be)$/.test(plan);
 }
 
 // Confirmation questions can contain every word of a valid readback.
 // Resolve the question against the *outstanding* call before a route,
 // heading or runway parser gets a chance to act on those words.
-function checkingInstruction(s,text,voice,parallel){
+function checkingInstruction(s,text,voice,parallel,digits){
+  // Spoken calls have no question mark. Identify questions in either
+  // word order, even “is it three two left” without the word runway.
+  const runway=/\b(?:runway|active|parallel)\b/.test(s)||/\b\d{1,2} ?(?:left|right|[lr])\b/.test(digits);
+  const clearance=/\b(?:cleared|clearance|cross(?:ing)?|hold(?:ing)? short|line up|taxi via)\b/.test(s);
+  if(runway&&/\b(?:what|which)(?: is| s)? (?:(?:my|our|the|current|expected|active|landing|departing|departure|arrival|takeoff) )*(?:runway|parallel|active)\b/.test(s))return true;
+  if(runway||clearance){
+    if(/\b(?:is it|was it|(?:could|would|will) (?:it|that|this) be|(?:should|can|could|will|would|do) (?:i|we) (?:expect|plan on|plan for)|are we expecting|am i expecting)\b/.test(s))return true;
+    if(/\b(?:say|advise|check|tell (?:me|us)) (?:the |my |our )?(?:expected|landing|departure|arrival|active) runway\b/.test(s))return true;
+  }
   if(parallel){
     // The controller just gave both a number and a side. A pilot may
     // only be checking the one word they missed. The mic doesn't
@@ -217,8 +249,7 @@ function checkingInstruction(s,text,voice,parallel){
     if(/^(?:the )?(?:left or (?:the )?right|right or (?:the )?left)$/.test(only))return true;
   }
   if(/\b(?:are you (?:sure|certain)|just to (?:confirm|be clear)|do i understand correctly|is that (?:right|correct))\b/.test(s))return true;
-  if(/\b(?:which runway|what runway|runway (?:is )?in use|active runway)\b/.test(s)&&
-     /\b(?:cleared|clearance|cross(?:ing)?|hold(?:ing)? short|line up|taxi via)\b/.test(s))return true;
+  if(clearance&&/\b(?:runway (?:is )?in use|active runway)\b/.test(s))return true;
   if(/\b(?:verify|confirm|clarify)(?: (?:please|that|again|aircraftid))*$/.test(s))return true;
   if(/\b(?:was that|did you say|verify|confirm) (?:runway )?(?:\d{1,2}[lr]?|zero|one|two|three|four|five|six|seven|eight|niner?)\b/.test(s))return true;
   // Typed questions often put the callsign after the question mark.
@@ -226,7 +257,7 @@ function checkingInstruction(s,text,voice,parallel){
     !/\b(?:how|what|where|when|which|who|delay|sequence|number|ready|wind|progressive|say again)\b/.test(s))return true;
   if(/\b(?:was|is) (?:that|this|the (?:last )?call|that (?:last )?(?:call|transmission)) (?:meant )?for (?:us|me|(?:\w+ )?aircraftid)\b/.test(s))return true;
   if(/\b(?:what number|departure sequence|in line|how long|how many|how much longer|our place|are we next|are we number)\b/.test(s))return false;
-  return /\b(?:confirm(?:ing)?|verify|double check|just checking|are we|am i|were we|was i|was that|is that|did (?:you|we|i)|do (?:we|i) have|have (?:we|i) been|are you (?:saying|clearing)|can you clarify|(?:what|which) (?:runway|taxiway))\b/.test(s)&&
+  return /\b(?:confirm(?:ing)?|verify|double check|just checking|are we|am i|were we|was i|was that|is that|did (?:you|we|i)|do (?:we|i) have|have (?:we|i) been|are you (?:saying|clearing)|can you clarify|(?:what|which) taxiway)\b/.test(s)&&
     /\b(?:cleared|clearance|instructions?|runway|taxi(?:way| route)?|holding short|hold short|cross(?:ing)?|line up|takeoff|land(?:ing)?|touch and go|option|climb|descend|heading|altitude|maintain|frequency|handoff|turn|squawk)\b/.test(s);
 }
 function confirmInstruction(w){
@@ -265,8 +296,8 @@ export function readPilot(w,text,voice=false,interpret){
   // An identity pass cannot decide whether two different runway limits
   // conflict. The live Ground parser checks the next crossing by location.
   const identity=grade({separateLimits:need==="taxiRead"&&!!w.surfaceRoute?.issued?.cross});
-  const runwayInfo=ctx.liveID&&interpret&&asksRunwayInUse(identity.spoken||"",w.air.lastOwn,voice);
-  const question=ctx.liveID&&interpret&&!runwayInfo&&checkingInstruction(identity.spoken||"",text,voice,f.parallel);
+  const runwayInfo=ctx.liveID&&interpret&&asksRunwayInUse(identity,w,voice);
+  const question=ctx.liveID&&interpret&&!runwayInfo&&checkingInstruction(identity.spoken||"",text,voice,f.parallel,identity.digits);
   const ambiguous=identity.missingCritical?.length===1&&identity.missingCritical[0]==="Clarify conflicting instructions";
   if(!identity.passed&&!(ambiguous&&question)){
     if(ambiguous&&(!ctx.liveID||identity.labeledID&&!identity.earlyAbbrev))return concern("Give one unambiguous instruction, or ask the controller to confirm.");
@@ -408,7 +439,13 @@ export function readPilot(w,text,voice=false,interpret){
   if(repeatCall&&!(interpret&&ground&&w.northRamp&&(need==="taxiRead"||w.surfaceRoute?.moving)))return repeatCall;
   if(ctx.liveID&&!w.contact&&!w.pending&&firstCall.has(need)&&conflictingID(digits,cs))
     return concern("Two different registrations were heard. Use “"+cs.fullSpoken+"” or say “correction” before the correct ID.","sayFull");
-  if(runwayInfo&&!w.pending&&need!=="tune")return verified(initial,{act:"service",line:"active"});
+  // A pilot who also reported a position and landing plan should
+  // receive the normal entry instruction, with the runway in it.
+  // Keep all position, altitude and ATIS checks. This grants no
+  // authority to enter the pattern until the pilot responds.
+  const arrivalRequest=runwayInfo&&need==="inbound"&&stated&&/\b\d+ miles?\b/.test(digits)&&
+    /\binbound (?:for )?(?:full stop|touch and go|the option|stop and go|low approach)\b/.test(words);
+  if(runwayInfo&&!arrivalRequest&&!w.pending&&need!=="tune")return verified(initial,{act:"service",line:"active"});
   if(tower && wind)return result("wind");
   // On CTAF ask the specific pilot. An answer reports the runway
   // they are actually using and never assigns one to the student.
@@ -498,7 +535,7 @@ export function readPilot(w,text,voice=false,interpret){
   // A live flight can add context-specific exchanges after the normal
   // address, station, go-around and repeat checks. Preview stays pure.
   if(interpret){
-    const answer=interpret(w,{words,taxiWords:body,digits,grade,verified,facility,initial,optional,runway,repeatCall,
+    const answer=interpret(w,{words,taxiWords:body,digits,voice,grade,verified,facility,initial,optional,runway,repeatCall,
       phase,need,plan,stated,pattern,depart,direction,straight,leaving,wrongSide,
       conflict,unsafe,ask,rolling,ready,atHold,more,ground,traffic,tower,deny});
     if(answer)return waitReport(answer);
@@ -585,7 +622,7 @@ export function readPilot(w,text,voice=false,interpret){
       if(traffic && !overhead && has(words,/\b(?:straight in|teardrop|overhead|overfly(?:ing)?|cross midfield)\b/))
         return concern("You’re approaching from the pattern side. Plan a 45° entry to "+f.side+" downwind.");
       const position={label:"Position",any:[inboundRange(w)+" miles "+sector],critical:true};
-      return verified({...initial,...optional,altitude:2500,keywords:[position],crossingFt:overhead?1500:undefined},
+      return verified({...initial,...arrivalRequest?{}:optional,altitude:2500,keywords:[position],crossingFt:overhead?1500:undefined},
         result("inbound",{plan,atis:tower&&grade({atis:true}).passed}),"position");
     }
     case "entryWeather":

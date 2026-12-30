@@ -1,9 +1,9 @@
-import {esc} from "../js/core/util.js?v=16d70d56b2";
-import {icon} from "./icons.js?v=16d70d56b2";
-import {airportDiagram} from "./airport-diagram.js?v=16d70d56b2";
-import {airportColumns,frequencyFields,liveAirport} from "./fields.js?v=16d70d56b2";
-import {available,directions,directionName} from "./plans.js?v=16d70d56b2";
-import {degrees,ends,forecasts,flightForecasts,inUse,runwayCaption} from "./runways.js?v=16d70d56b2";
+import {esc} from "../js/core/util.js?v=434d751079";
+import {icon} from "./icons.js?v=434d751079";
+import {airportDiagram} from "./airport-diagram.js?v=434d751079";
+import {airportColumns,frequencyFields,liveAirport} from "./fields.js?v=434d751079";
+import {available,directions,directionName} from "./plans.js?v=434d751079";
+import {degrees,ends,forecasts,flightForecasts,inUse,runwayCaption} from "./runways.js?v=434d751079";
 
 const $=id=>document.getElementById(id);
 const channel=f=>(+f).toFixed(3);

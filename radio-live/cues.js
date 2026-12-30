@@ -1,11 +1,11 @@
-import {transitionCue,transitionRequest} from "./transition.js?v=16d70d56b2";
-import {localRunway} from "../radio/data/frequency-calls.js?v=16d70d56b2";
-import {radarCue} from "./radar.js?v=16d70d56b2";
-import {trafficCue} from "./advisory.js?v=16d70d56b2";
-import {ctafUpdate,ctafSpacing,trafficName} from "./ctaf.js?v=16d70d56b2";
-import {queueCue} from "./departure-queue.js?v=16d70d56b2";
-import {towerCue} from "./tower.js?v=16d70d56b2";
-import {radarName} from "./radar-lines.js?v=16d70d56b2";
+import {transitionCue,transitionRequest} from "./transition.js?v=434d751079";
+import {localRunway} from "../radio/data/frequency-calls.js?v=434d751079";
+import {radarCue} from "./radar.js?v=434d751079";
+import {trafficCue} from "./advisory.js?v=434d751079";
+import {ctafUpdate,ctafSpacing,trafficName} from "./ctaf.js?v=434d751079";
+import {queueCue} from "./departure-queue.js?v=434d751079";
+import {towerCue} from "./tower.js?v=434d751079";
+import {radarName} from "./radar-lines.js?v=434d751079";
 
 // Only Help displays an example. The radio evaluator knows the
 // current clearance, never the example or the original goal.
@@ -79,13 +79,19 @@ export function moreCalls(flight,current,offered=[]){
     }
     if(n==="radarLevel"||n==="altitudeCheck")examples.push(ask("request return to "+f.short+" for landing"));
   }else if(f.tower){
+    const askRunway=use=>{
+      const heard=w.air.received.some(q=>q.key===w.station+".active"&&q.own&&!q.cut&&!q.offset&&q.time>w.now-120);
+      if(!heard)examples.push(first("which runway should I expect for "+use).replace(/\.$/,"?"));
+    };
     if(n==="ramp"){
       const at="at the "+(w.northRamp?"north":"FBO")+" ramp with "+w.weather.atisWord+", ";
-      examples.push(first(at+"request taxi to the run-up area"),first(at+"request progressive taxi"),first("radio check"));
+      examples.push(first(at+"request taxi to the run-up area"),first(at+"request progressive taxi"));
+      askRunway("departure");
+      examples.push(first("radio check"));
     }
     if(n==="inbound"){
       examples.push(transitionRequest(w,first));
-      if(!w.observation.received)examples.push(first("say runway in use"));
+      if(!w.observation.received)askRunway("landing");
     }
     if(p==="hold"&&n==="listen"&&w.waiting&&!w.standby&&
         (w.departureReplyAt==null||w.now-w.departureReplyAt>=35))

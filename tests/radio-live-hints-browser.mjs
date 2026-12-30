@@ -151,6 +151,34 @@ async function exercise(width,height){
   assert.equal(await p.evaluate(()=>sim.w.entry.closerReported),true);
   await p.waitForFunction(()=>document.getElementById("step-label").textContent!=="Optional");
 
+  // Ground's answer to a pre-taxi question must not remove ATIS
+  // or lead a student to mistake an expectation for a taxi route.
+  await loadFlight("field=KSQX&flight=free&start=ramp&wind=320&seed=1");
+  await press("#start");
+  assert.equal(await p.innerText("#goal"),"At the north ramp");
+  await press("#help");
+  const asks=p.locator("#sheet-body .short-example").filter({hasText:"which runway should I expect for departure"});
+  assert.equal(await asks.count(),1);
+  assert.equal(await asks.locator("[data-sample]").count(),1);
+  const ask=(await asks.locator("p").textContent()).replace(/[“”]/g,"");
+  await press("#close");
+  await transmit(ask);
+  await p.evaluate(()=>{
+    const {w}=sim;
+    for(let i=0;i<350;i++){
+      advance(.2,"");
+      if(!w.air.busy&&w.air.received.some(q=>q.own&&q.key==="ground.active"))break;
+    }
+    sim.changed();sim.render();
+  });
+  await press("#help");
+  assert.match(await p.innerText("#sheet-body"),/expect Runway three two right for departure/i);
+  assert.match(await p.innerText("#sheet-body"),/Wait for a taxi clearance/i);
+  assert.ok(await p.isVisible("#help-wx"));
+  assert.equal(await asks.count(),0);
+  assert.ok(await p.evaluate(()=>sim.w.own.phase==="ramp"&&!sim.w.own.track));
+  await press("#close");
+
   // A new pilot can hear the actual broadcast from Help, cut it
   // short, then return to the same flight without losing a note.
   for(const [field,station] of [["KSQM","ATIS"],["KSQT","AWOS"]]){

@@ -1,7 +1,7 @@
 // A receiver control, separate from the sheets that pause a flight.
 // Choosing standby or browsing the list leaves the live speaker alone.
-import {$,esc,icon,html,attr,text,show} from "./ui.js?v=16d70d56b2";
-import {mhz,parseMHz,stepFrequency} from "./com.js?v=16d70d56b2";
+import {$,esc,icon,html,attr,text,show} from "./ui.js?v=434d751079";
+import {mhz,parseMHz,stepFrequency} from "./com.js?v=434d751079";
 
 export function tuner({getCom,tune,changed}){
   const dialog=$("tuner"),input=$("dial-input");
