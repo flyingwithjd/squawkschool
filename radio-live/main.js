@@ -1,12 +1,11 @@
-import {nextStep} from "./guidance.js?v=eec503802a";
-import {tuner} from "./tuner.js?v=eec503802a";
-import {whenUnlocked} from "../js/gate.js?v=eec503802a";
-import {Flight,configuration,locationOf} from "./flight.js?v=eec503802a";
-import {compassName} from "./routes.js?v=eec503802a";
-import {createChart} from "./chart.js?v=eec503802a";
-import {Receiver} from "./receiver.js?v=eec503802a";
-import {sheets} from "./sheets.js?v=eec503802a";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=eec503802a";
+import {nextStep} from "./guidance.js?v=3f063e549a";
+import {tuner} from "./tuner.js?v=3f063e549a";
+import {Flight,configuration,locationOf} from "./flight.js?v=3f063e549a";
+import {compassName} from "./routes.js?v=3f063e549a";
+import {createChart} from "./chart.js?v=3f063e549a";
+import {Receiver} from "./receiver.js?v=3f063e549a";
+import {sheets} from "./sheets.js?v=3f063e549a";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=3f063e549a";
 
 const key="sqs.radio.live.v1";
 function read(name){
@@ -20,12 +19,11 @@ function preferences(){
     overlap:["off","busy"].includes(p.overlap??prior.overlap)?p.overlap??prior.overlap:"occasional",
     rate:[.8,.9,1,1.1].includes(p.rate??prior.rate)?p.rate??prior.rate:1};
 }
-whenUnlocked(()=>{
-  document.querySelectorAll("[data-icon]").forEach(el=>el.innerHTML=icon(el.dataset.icon));
+// Created on first entry into a flight. Return to the chooser without
+// leaving a recorder, audio playback or animation loop running.
+export function createRadio(){
   const prefs=preferences();
-  const query=new URLSearchParams(location.search);
-  const initial={field:query.get("field"),mission:query.get("flight"),start:query.get("start"),seed:query.get("seed"),wind:query.get("wind"),
-    direction:query.get("direction"),type:prefs.type,tail:prefs.tail};
+  let frame=0;
   let flight,w,chart,trace,live=false,typed=false,dirty=true,rev="",lastTime=0,noticeTimer,queued=false;
   const changed=()=>{dirty=true;};
   function save(){
@@ -85,7 +83,7 @@ whenUnlocked(()=>{
     if(startWeather)revealControls();
   }
   const radio=tuner({getCom:()=>flight.com,tune,changed});
-  function enter(config,action="brief"){
+  function enter(config,action="brief",append=false){
     drafts.clear();shownReply=null;
     radio.close();
     rx.pause();chart?.destroy();
@@ -105,6 +103,7 @@ whenUnlocked(()=>{
     notepad(w.taxiPractice&&!flight.monitoring);
     trace=heightTrace();
     const url=new URL(location.href);
+    url.searchParams.delete("airport");
     url.searchParams.set("field",w.field.id);
     url.searchParams.set("flight",flight.mission.id);
     if(flight.mission.free&&w.start!=="ramp")url.searchParams.set("start",w.start);
@@ -117,7 +116,10 @@ whenUnlocked(()=>{
     else url.searchParams.delete("seed");
     if(flight.mission.away)url.searchParams.set("direction",flight.config.direction);
     else url.searchParams.delete("direction");
-    history.replaceState(null,"",url);
+    if(append){
+      url.hash="";
+      history.pushState(null,"",url);
+    }else if(url.href!==location.href)history.replaceState(null,"",url);
     setBrief(flight);
     chart=createChart($("map"),flight,{onView,inset:$("overview"),controls:[$("map-tools"),$("zoom-tools")]});
     chart.home();
@@ -246,6 +248,7 @@ whenUnlocked(()=>{
     if(!dirty&&rev===stamp)return;
     rev=stamp;dirty=false;
     text("elapsed",time(w.now));
+    show("airports",!live);
     show("pause",live&&!w.done);show("finish",live&&!w.done);
     text("finish",monitor?"Stop listening":"End flight");
     show("preview-call",prefs.hints&&!live&&flight.com.onChannel);
@@ -355,7 +358,7 @@ whenUnlocked(()=>{
       }
     }else if(chart.moving&&!document.hidden)chart.draw(delta);
     if(live||dirty)render();
-    requestAnimationFrame(step);
+    frame=requestAnimationFrame(step);
   }
 
   const on=(id,fn)=>$(id).addEventListener("click",fn);
@@ -486,6 +489,24 @@ whenUnlocked(()=>{
   // Resize the altitude plot along with its container, including after
   // the ground-to-air expansion and on portrait/landscape changes.
   new ResizeObserver(changed).observe($("profile"));
-  enter(initial);
-  requestAnimationFrame(step);
-});
+  function leave(){
+    if(!flight)return;
+    live=false;
+    queued=false;held=false;pointer=null;
+    panels.dismiss();radio.close();rx.pause();rx.input.cool();
+    cancelAnimationFrame(frame);
+    expand(false);chart.destroy();alert("");
+    document.body.classList.remove("active");
+    flight=w=chart=null;
+    lastTime=0;
+  }
+  function display(config,action="brief",append=false){
+    leave();
+    enter({...config,type:prefs.type,tail:prefs.tail},action,append);
+    // Free flight starts by monitoring local traffic. A focused
+    // exercise opens on the frequency of the pilot’s first call.
+    if(action==="monitor"&&flight.mission.free&&w.field.tower&&w.tuned!=="tower")tune("tower");
+    frame=requestAnimationFrame(step);
+  }
+  return {display,leave};
+}

@@ -3,12 +3,12 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=eec503802a";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=eec503802a";
-import {requestedPart} from "./clarifications.js?v=eec503802a";
-import {departureBearing,departureChecks} from "./departure.js?v=eec503802a";
-import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=eec503802a";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=eec503802a";
+import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=3f063e549a";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=3f063e549a";
+import {requestedPart} from "./clarifications.js?v=3f063e549a";
+import {departureBearing,departureChecks} from "./departure.js?v=3f063e549a";
+import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=3f063e549a";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=3f063e549a";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");

@@ -1,12 +1,12 @@
-import {circuitGraphic} from "./circuit-plate.js?v=eec503802a";
-import {thresholdPicture,lineupGraphic,exitPicture,holdingMark} from "./runway-plate.js?v=eec503802a";
+import {circuitGraphic} from "./circuit-plate.js?v=3f063e549a";
+import {thresholdPicture,lineupGraphic,exitPicture,holdingMark} from "./runway-plate.js?v=3f063e549a";
 // Schematics for the short, linked exchanges. Runway views turn the
 // whole airport to suit the traffic pattern. Only the en-route view is
 // north up. The current leg, traffic and altitude come from the flight.
-import {gold,blue,paper,quiet,warn,mint,draw,ring,box,group,pos,label,arrow,track,aircraft,art,runway,many} from "./call-art.js?v=eec503802a";
-import {supplement} from "./foundation-art.js?v=eec503802a";
-import {handoff,replyCode,checkIn} from "./radar-illustrations.js?v=eec503802a";
-import {taxiGraphic} from "./taxi-illustrations.js?v=eec503802a";
+import {gold,blue,paper,quiet,warn,mint,draw,ring,box,group,pos,label,arrow,track,aircraft,art,runway,many} from "./call-art.js?v=3f063e549a";
+import {supplement} from "./foundation-art.js?v=3f063e549a";
+import {handoff,replyCode,checkIn} from "./radar-illustrations.js?v=3f063e549a";
+import {taxiGraphic} from "./taxi-illustrations.js?v=3f063e549a";
 
 const ft=n=>n.toLocaleString("en-US")+" ft";
 const shade="#0a1724";

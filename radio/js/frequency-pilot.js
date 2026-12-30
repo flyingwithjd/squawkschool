@@ -1,11 +1,11 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=eec503802a";
-import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=eec503802a";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=eec503802a";
-import {inboundRange} from "./frequency-arrivals.js?v=eec503802a";
-import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=eec503802a";
-import {departureBearing} from "./departure.js?v=eec503802a";
+import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=3f063e549a";
+import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=3f063e549a";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=3f063e549a";
+import {inboundRange} from "./frequency-arrivals.js?v=3f063e549a";
+import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=3f063e549a";
+import {departureBearing} from "./departure.js?v=3f063e549a";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});

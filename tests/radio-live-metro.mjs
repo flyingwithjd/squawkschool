@@ -99,7 +99,7 @@ const trials=+(process.env.METRO_SEEDS||36);
 for(const tower of [true,false]){
   assert.deepEqual(frequencyFields.filter(f=>!!f.tower===tower).map(f=>f.density),["quiet","busy"]);
 }
-for(const f of frequencyFields)assert.equal(available(f.id).some(m=>m.id===mission),f.id===field);
+for(const f of frequencyFields)assert.equal(available(f.id).some(m=>m.id===mission&&m.metro),f.id===field);
 for(const id of routes)for(const bay of [false,true]){
   const {legs}=taxiRoute(id,bay);
   assert.deepEqual(legs.filter(l=>l.cross).map(l=>l.cross),runways);

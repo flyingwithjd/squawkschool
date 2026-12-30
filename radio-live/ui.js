@@ -1,41 +1,12 @@
-import {degrees} from "./runways.js?v=eec503802a";
-import {esc} from "../js/core/util.js?v=eec503802a";
-import {locationOf} from "./flight.js?v=eec503802a";
-import {line,ink,dot} from "./aerodrome.js?v=eec503802a";
+import {degrees} from "./runways.js?v=3f063e549a";
+import {esc} from "../js/core/util.js?v=3f063e549a";
+import {locationOf} from "./flight.js?v=3f063e549a";
+import {line,ink,dot} from "./aerodrome.js?v=3f063e549a";
 
 export {esc};
 export const $=id=>document.getElementById(id);
-const art={
-  list:"M3 5h.1M3 12h.1M3 19h.1M8 5h13M8 12h13M8 19h13",
-  radio:"M2 10v4m4-7v10m4-14v18m4-13v8m4-11v14m4-9v4",
-  volume:"M11 4 5 9H2v6h3l6 5V4Zm5 4q4 4 0 8m3-11q7 7 0 14",
-  mute:"M11 4 5 9H2v6h3l6 5V4Zm5 5 6 6m0-6-6 6",
-  settings:"M3 6h5m4 0h9M3 12h10m4 0h4M3 18h2m4 0h12M8 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
-  expand:"M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5",
-  shrink:"M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5",
-  move:"M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3m14-6 3 3-3 3M9 19l3 3 3-3",
-  fit:"M8 3H4v4m12-4h4v4M4 17v4h4m8 0h4v-4M6 12h3m6 0h3M12 8v8M10 14l2 1.5 2-1.5",
-  minus:"M5 12h14",
-  plus:"M5 12h14m-7-7v14",pause:"M7 5h3v14H7zm7 0h3v14h-3z",play:"M6 4v16l13-8z",
-  pencil:"m14 5 5 5M4 20l4.8-1L21 6.8 17.2 3 5 15.2 4 20ZM13 20h8",
-  log:"M5 5h14v15H5zM9 3v4m6-4v4M9 11h6m-6 4h5",
-  mic:"M9 6a3 3 0 0 1 6 0v6a3 3 0 1 1-6 0V6Zm-4 5v1a7 7 0 0 0 14 0v-1m-7 8v3",
-  headset:"M3 13v-1a9 9 0 1 1 18 0v4M3 13a1 1 0 0 1 1-1h3v8H5a2 2 0 0 1-2-2zm18 0a1 1 0 0 0-1-1h-3v8h2a2 2 0 0 0 2-2z",
-  swap:"M3 7h18l-4-4m4 14H3l4 4",send:"M3 4l18 8-18 8 3-8-3-8zm3 8h15",
-  close:"M6 6l12 12M6 18 18 6",down:"M6 9l6 6 6-6",next:"M10 6l6 6-6 6",
-  cc:"M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm6 5H7v4h3m7-4h-3v4h3",
-  check:"M4 12l5 5L20 6",wind:"M3 8h10a3 3 0 1 0-3-3M3 12h16a2 2 0 1 0-2-2M3 16h9a2 2 0 1 1-2 2",
-  tower:"M3 3h18l-3 6H6L3 3Zm4 6 1 12m9-12-1 12M5 21h14M8 13h8",
-  plane:"M11 4q1-4 2 0l.8 5 7 2v2l-7-.6-.6 5 2 2v1L12 20l-3.2.4v-1l2-2-.6-5-7 .6v-2l7-2Z",
-  flag:"M5 22V4c5-4 9 4 15 0v10c-6 4-10-4-15 0",
-  help:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1",
-  locate:"M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM12 12h.01",
-  runway:"M6 21V3h12v18H6Zm6-16v2m0 4v2m0 4v2",
-  keyboard:"M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12.3h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15.6h8",
-  map:"m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15M15 6v15",
-  retry:"M4 10a8 8 0 1 1 2 8M4 4v6h6"
-};
-export const icon=(key,size=19)=>`<svg class="svg-icon" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="${["pause","play"].includes(key)?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${art[key]}"/></svg>`;
+import {icon} from "./icons.js?v=3f063e549a";
+export {icon};
 export const time=s=>[Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,"0")).join(":");
 export const channel=freq=>(+freq).toFixed(3);
 export const text=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t;};
@@ -62,7 +33,9 @@ export function setBrief(flight){
   const tip=w.free?(w.start==="hold"?"Stay in the pattern or depart the area.":
     w.start==="inbound"&&f.tower?"Ask to land or request a transition across the field.":"Pick a landing, fly another circuit or go around."):"The airplane flies the route. You handle the radio.";
   let intro=inbound+stage+tip;
-  if(w.start==="clear")intro="You’re clear of Runway "+f.rw+". Tell Ground where you are and where you’re parking. Copy the route or ask for progressive taxi.";
+  if(w.start==="clear"&&!f.tower)intro="You’re clear of Runway "+f.rw+". Tell nearby traffic where you exited and that you’re taxiing to the ramp.";
+  else if(w.taxiOnly&&!f.metro)intro=f.tower?"Check ATIS, call Ground for taxi and read back the runway and route. Stop short of the runway.":"Check the wind on AWOS. Announce your taxi on CTAF and stop short of the runway.";
+  else if(w.start==="clear")intro="You’re clear of Runway "+f.rw+". Tell Ground where you are and where you’re parking. Copy the route or ask for progressive taxi.";
   else if(w.northRamp)intro=w.taxiOnly?"Copy Ground’s taxiways and hold points. For one turn at a time, ask for progressive taxi.":
     "Listen to ATIS, then call Ground from the north ramp. Ask for progressive taxi if you want one turn at a time.";
   else if(w.free&&w.start==="ramp")intro="You handle the radio. The simulator flies the airplane. "+

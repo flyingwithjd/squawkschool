@@ -1,12 +1,12 @@
-import {callParts} from "./call-parts.js?v=eec503802a";
-import {rehearsal,bindRehearsal} from "./rehearsal.js?v=eec503802a";
-import {exampleParts} from "./example.js?v=eec503802a";
-import {offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=eec503802a";
-import {spellString} from "../radio/js/callsign.js?v=eec503802a";
-import {forecasts,degrees,ends} from "./runways.js?v=eec503802a";
-import {moreCalls} from "./cues.js?v=eec503802a";
-import {available,airportById,frequencyFields,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=eec503802a";
-import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=eec503802a";
+import {callParts} from "./call-parts.js?v=3f063e549a";
+import {rehearsal,bindRehearsal} from "./rehearsal.js?v=3f063e549a";
+import {exampleParts} from "./example.js?v=3f063e549a";
+import {offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=3f063e549a";
+import {spellString} from "../radio/js/callsign.js?v=3f063e549a";
+import {forecasts,degrees,ends} from "./runways.js?v=3f063e549a";
+import {moreCalls} from "./cues.js?v=3f063e549a";
+import {available,airportById,frequencyFields,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=3f063e549a";
+import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=3f063e549a";
 
 const options=(list,selected)=>list.map(([v,label])=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(label)}</option>`).join("");
 const select=(id,label,list,value)=>`<label class="select-row">${label}<select id="${id}">${options(list,value)}</select></label>`;
@@ -349,5 +349,5 @@ export function sheets(app){
     stop();
   });
   selectOn("close",()=>close());
-  return {open};
+  return {open,dismiss:()=>close(false)};
 }

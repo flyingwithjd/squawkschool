@@ -1,4 +1,4 @@
-import {TrackedAircraft,point,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=eec503802a";
+import {TrackedAircraft,point,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=3f063e549a";
 
 const flyingIn=new Set(["arriving","downwind","base","final"]);
 const airborne=p=>p && flyingIn.has(p.phase);

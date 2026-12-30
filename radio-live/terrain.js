@@ -1,6 +1,6 @@
 // A Scaled, runway-up field chart. The scenery is deterministic so the
 // roads, water and neighbouring farms remain tied to a given airport.
-import {box,line,dot,TAU} from "./aerodrome.js?v=eec503802a";
+import {box,line,dot,TAU} from "./aerodrome.js?v=3f063e549a";
 
 function ribbon(c,pts,width,outer,inner,mid){
   line(c,pts,outer,width+1.4);

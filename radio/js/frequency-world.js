@@ -1,14 +1,14 @@
 // The simulation clock is independent of speech recognition and UI. A
 // seed controls the initial traffic picture. The radio and the aircraft
 // then respond to the student's actual calls and to one another.
-import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=eec503802a";
-import {createAirport} from "../data/airports.js?v=eec503802a";
-import {buildCallsign,canAbbreviate} from "./callsign.js?v=eec503802a";
-import {flightFrame,point,TrackedAircraft,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=eec503802a";
-import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=eec503802a";
-import {AirChannel} from "./frequency-channel.js?v=eec503802a";
-import {LocalTraffic,leadTraffic,runwayBlock,beforeExitTurn,turningOff} from "./frequency-traffic.js?v=eec503802a";
-import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=eec503802a";
+import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=3f063e549a";
+import {createAirport} from "../data/airports.js?v=3f063e549a";
+import {buildCallsign,canAbbreviate} from "./callsign.js?v=3f063e549a";
+import {flightFrame,point,TrackedAircraft,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=3f063e549a";
+import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=3f063e549a";
+import {AirChannel} from "./frequency-channel.js?v=3f063e549a";
+import {LocalTraffic,leadTraffic,runwayBlock,beforeExitTurn,turningOff} from "./frequency-traffic.js?v=3f063e549a";
+import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=3f063e549a";
 
 const landingClearance={full:"land",option:"option",tng:"touch",low:"low",stopgo:"stopGo"};
 const turningClearance={full:"baseFull",option:"baseOption",tng:"baseTouch",low:"baseLow",stopgo:"baseStopGo"};
@@ -32,12 +32,15 @@ export class FrequencyWorld{
     this.cs=buildCallsign(tail,type,f.id);
     this.airport=options.airfield||createAirport(f.id);
     this.frame=options.flightFrame||flightFrame(f,this.airport);
-    this.start=f.metro&&start==="clear"?"clear":["arrival","hold","ramp","inbound"].includes(start)?start:"arrival";
+    this.start=(f.metro||options.mission==="taxi-in")&&start==="clear"?"clear":["arrival","hold","ramp","inbound"].includes(start)?start:"arrival";
     this.station=f.tower?["ramp","clear"].includes(this.start)?"ground":"tower":"ctaf";
     this.seed=seed>>>0;
     this.random=stream(seed);
     this.density=density;
     this.mix=options.mix||["final","slow","final","around","final","rollout","open","final"][Math.floor(this.random()*8)];
+    // A single-exit airport has no alternate turnoff for an arriving
+    // aircraft. Start it on final while the learner occupies the exit.
+    if(this.start==="clear"&&!f.metro&&this.mix==="rollout")this.mix="final";
     if(!options.mix&&f.tower&&this.start==="hold"&&this.seed%4===0)this.mix="departing";
     this.squawkAssigned=f.tower&&this.start==="ramp"&&this.seed%3===1;
     this.code="1200";

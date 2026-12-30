@@ -1,15 +1,15 @@
-import {metroTrafficLines} from "./metro-traffic.js?v=eec503802a";
-import {routePhrases} from "./ground-routes.js?v=eec503802a";
-import {prepareTraffic,castController} from "./contacts.js?v=eec503802a";
+import {metroTrafficLines} from "./metro-traffic.js?v=3f063e549a";
+import {routePhrases} from "./ground-routes.js?v=3f063e549a";
+import {prepareTraffic,castController} from "./contacts.js?v=3f063e549a";
 // One script for captions, live transmissions and the offline voice
 // inventory. Work on the *base* field's phrase book so that a callsign,
 // transponder code, altitude or compass heading can never become a runway.
-import {channelBook,conditions,radioFleet,callName} from "../radio/data/frequency-calls.js?v=eec503802a";
-import {speakRunway,spellString} from "../radio/js/callsign.js?v=eec503802a";
-import {extraLines} from "./lines.js?v=eec503802a";
-import {airportById} from "./fields.js?v=eec503802a";
-import {headingWords} from "./radar-lines.js?v=eec503802a";
-import {headingError,initialHeading,taxiName} from "./runways.js?v=eec503802a";
+import {channelBook,conditions,radioFleet,callName} from "../radio/data/frequency-calls.js?v=3f063e549a";
+import {speakRunway,spellString} from "../radio/js/callsign.js?v=3f063e549a";
+import {extraLines} from "./lines.js?v=3f063e549a";
+import {airportById} from "./fields.js?v=3f063e549a";
+import {headingWords} from "./radar-lines.js?v=3f063e549a";
+import {headingError,initialHeading,taxiName} from "./runways.js?v=3f063e549a";
 
 function mainText(f,{key,text}){
   const {ops,baseRw}=f;

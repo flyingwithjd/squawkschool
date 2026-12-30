@@ -1,8 +1,8 @@
 // The controller flies every circuit in a runway-relative frame. Paint
 // the airport in a single fixed frame. Only the projection between them
 // changes, never a taxiway, threshold number, ramp or compass direction.
-import {point,flightFrame,curve} from "../radio/js/frequency-motion.js?v=eec503802a";
-import {north,taxiGrid as g,secondary as r,airportById} from "./fields.js?v=eec503802a";
+import {point,flightFrame,curve} from "../radio/js/frequency-motion.js?v=3f063e549a";
+import {north,taxiGrid as g,secondary as r,airportById} from "./fields.js?v=3f063e549a";
 
 const center=-42;
 const mid=(r.top+r.bottom)/2;
@@ -81,6 +81,7 @@ function reciprocalLayout(f,airport,project){
   const turn=point(ramp.u,2*y-lane);
   const line={...point(hold.u-12,y),hdg:f.ops.heading};
   hold.hdg=ramp.hdg=(airport.rotDeg+180+360)%360;
+  exit.hdg=(f.ops.heading+270)%360;
   const nodes={ramp,runup:at(tower?-182:-158,lane-(tower?18:16)),
     [tower?"twy_b_w":"twy_a_w"]:turn,[tower?"hs_28r":"hs_30"]:hold,
     [tower?"clear_f":"clear_mid"]:exit,[tower?"rwy_28r_lu":"rwy_30_lu"]:line};
@@ -88,7 +89,10 @@ function reciprocalLayout(f,airport,project){
   // Vacating traffic needs the other side of the junction to reach
   // the second entrance, even with the ramp in the opposite quadrant.
   const gate=exit.u+24;
-  const visitorPark=[point(exit.u,turn.v),point(gate,turn.v),point(gate,turn.v+14),point(ramp.u+18,ramp.v-6)];
+  // Aim for the near stand. On 6/12 the driveway approaches from the
+  // other side, so the far stand would cut across a departing pilot.
+  const stand=ramp.u+Math.sign(gate-ramp.u)*18;
+  const visitorPark=[point(exit.u,turn.v),point(gate,turn.v),point(gate,turn.v+14),point(stand,ramp.v-6)];
   return {nodes,angle:f.ops.heading-270,end,visitorPark,golf:null};
 }
 function alternateApron(f,airport){

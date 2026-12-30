@@ -1,9 +1,9 @@
-import {esc} from "../../js/core/util.js?v=eec503802a";
-import {scenarioTopics,guideTopics,findScenario,buildScenario,scenarioFromRun,radioLine} from "../data/scenario-lessons.js?v=eec503802a";
-import {mountScenarioVisual} from "./scenario-visual.js?v=eec503802a";
-import {guideSteps} from "../data/call-guide.js?v=eec503802a";
-import {AIRPORTS} from "../data/airports.js?v=eec503802a";
-import {assignControllers} from "./controller-voices.js?v=eec503802a";
+import {esc} from "../../js/core/util.js?v=3f063e549a";
+import {scenarioTopics,guideTopics,findScenario,buildScenario,scenarioFromRun,radioLine} from "../data/scenario-lessons.js?v=3f063e549a";
+import {mountScenarioVisual} from "./scenario-visual.js?v=3f063e549a";
+import {guideSteps} from "../data/call-guide.js?v=3f063e549a";
+import {AIRPORTS} from "../data/airports.js?v=3f063e549a";
+import {assignControllers} from "./controller-voices.js?v=3f063e549a";
 
 const arrow='<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>';
 const speaker='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q3 4 0 8M19 5q6 7 0 14"/></svg>';

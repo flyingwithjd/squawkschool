@@ -1,7 +1,7 @@
 // The chart, hit targets and gestures all use CSS pixels. Aircraft positions
 // stay in the runway frame as the camera moves over them.
-import {north} from "./fields.js?v=eec503802a";
-import {clamp} from "./aerodrome.js?v=eec503802a";
+import {north} from "./fields.js?v=3f063e549a";
+import {clamp} from "./aerodrome.js?v=3f063e549a";
 
 export const aspect=.90;
 export function toScreen(cam,W,H,{u,v}){

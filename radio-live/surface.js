@@ -1,7 +1,7 @@
-import {atNorth,wantsProgressive,checkTaxiReadback,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=eec503802a";
-import {point} from "../radio/js/frequency-motion.js?v=eec503802a";
-import {reportsClear} from "../radio/js/frequency-position.js?v=eec503802a";
-import {draw} from "./channel.js?v=eec503802a";
+import {atNorth,wantsProgressive,checkTaxiReadback,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=3f063e549a";
+import {point} from "../radio/js/frequency-motion.js?v=3f063e549a";
+import {reportsClear} from "../radio/js/frequency-position.js?v=3f063e549a";
+import {draw} from "./channel.js?v=3f063e549a";
 
 const route=taxiways=>({taxiways,taxiCritical:true});
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|that s right|correct|you bet|sure|we do|i do)\b/;
@@ -41,6 +41,21 @@ export function readSurface(w,c){
   const dangerousMove=unsafe||rolling||entering;
   const badRead=dangerousMove||conflict||ask;
   const hasBay=bay.test(words),back=again.test(words);
+  // CTAF pilots need no taxi clearance. They can omit a taxiway, but
+  // an announced route must still match the pavement they're about to use.
+  if(traffic&&taxi&&(need==="ramp"||need==="clear")){
+    if(dangerousMove)return deny("Stay off the runway. Announce your taxi route on Alpha.");
+    if(/\b(?:via|taxiway)\b/.test(words)){
+      const end=need==="ramp"?w.field.ops.entry:w.field.ops.off;
+      const points=[...c.digits.matchAll(/\b(alpha|alfa|[a-z]) ?(\d+)\b/g)];
+      const wrong=points.some(([,name,n])=>name[0].toUpperCase()+n!==end);
+      // “Via Alpha, Alpha Four” adds the correct connector to the
+      // parallel. Never let that connector mask a wrong taxiway.
+      const matches=legs=>grade({...route(legs),announceTaxi:true}).passed;
+      if(wrong||!matches(["A"])&&!(points.length&&matches(["A","A"])))
+        return deny(need==="ramp"?"Taxi via Alpha to "+w.field.hold+".":"You exited at "+w.field.exit+". Taxi via Alpha to the ramp.");
+    }
+  }
   // A correct list of taxiways can still include a wrong turn. From
   // the runway exit, parking and another departure use opposite turns.
   if(ground&&!w.field.metro&&["via","limit","proceed","bay","taxiLimit","bayExit","taxiBack","park"].includes(need)){
@@ -167,6 +182,23 @@ export function readSurface(w,c){
   }
 }
 
+// Joining a frequency does not reserve the shared ramp. Let the visitor
+// already on the taxiway pass before leaving the exit, and yield to
+// traffic using the only run-up bay or crossing our path to parking.
+export function localTaxi(w,onward,bay=false){
+  const f=w.frame,parking=w.own.phase==="clear";
+  if(w.field.metro||!parking&&(w.field.tower||w.own.phase!=="ramp"))return onward();
+  const busy=[...w.planes.values()].some(a=>{
+    if(parking)return a.phase==="ramp"||a.phase==="taxi"&&a.p.u<Math.max(f.turn.u,f.exit.u)+18;
+    if(bay&&(a.phase==="taxi"||a.phase==="runup"))return true;
+    return f.turn.u<f.exit.u&&(a.phase==="rollout"&&a.remaining<14||a.phase==="clear"||a.phase==="parking"&&a.age<8);
+  });
+  if(!busy){w.taxiQueue=false;return onward();}
+  if(!w.taxiQueue)w.expect("listen");
+  w.taxiQueue=true;
+  w.after(1,()=>localTaxi(w,onward,bay));
+}
+
 // Use the same points for the aircraft and the paint. A run-up detour
 // rejoins the parallel taxiway before the runway entrance.
 function waitBehind(w,onward){
@@ -227,7 +259,7 @@ export function processSurface(w,p){
       w.progressive||=p.progressive;
       Object.assign(w.taxiPlan,{asked:true,needsBay:p.wants});
       w.taxiClearance();break;
-    case "toBay":taxiToBay(w);break;
+    case "toBay":localTaxi(w,()=>taxiToBay(w),true);break;
     case "bayWait":w.order("bayWait","runupReady");break;
     case "bayVerify":
       w.progressive=true;

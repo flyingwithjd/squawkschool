@@ -1,9 +1,9 @@
-import {transitionCue,transitionRequest} from "./transition.js?v=eec503802a";
-import {localRunway} from "../radio/data/frequency-calls.js?v=eec503802a";
-import {radarCue} from "./radar.js?v=eec503802a";
-import {trafficCue} from "./advisory.js?v=eec503802a";
-import {towerCue} from "./tower.js?v=eec503802a";
-import {radarName} from "./radar-lines.js?v=eec503802a";
+import {transitionCue,transitionRequest} from "./transition.js?v=3f063e549a";
+import {localRunway} from "../radio/data/frequency-calls.js?v=3f063e549a";
+import {radarCue} from "./radar.js?v=3f063e549a";
+import {trafficCue} from "./advisory.js?v=3f063e549a";
+import {towerCue} from "./tower.js?v=3f063e549a";
+import {radarName} from "./radar-lines.js?v=3f063e549a";
 
 // Only Help displays an example. The radio evaluator knows the
 // current clearance, never the example or the original goal.
@@ -32,7 +32,9 @@ export function liveCue(flight){
     case "groundPlan":{
       const stay="staying in the pattern",dir=(flight.mission.away?flight.config.direction:"north");
       const leave=dir==="straight"?"straight out":dir+"bound";
-      return cue("Give your departure plan","Ground is planning the sequence. Tower will still need your departure request.",
+      const detail=w.taxiOnly&&!f.metro?"Tell Ground where you plan to fly. This exercise ends at the hold line.":
+        "Ground is planning the sequence. Tower will still need your departure request.";
+      return cue("Give your departure plan",detail,
         ask(flight.mission.away?leave:stay),ask(flight.mission.away?stay:leave));
     }
     case "bay":return cue("Taxi to the run-up area","Read back the route. Stop in the bay and check in before moving on.",ack(f.taxiway+" to the run-up area"));

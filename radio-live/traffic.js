@@ -1,13 +1,13 @@
 // Visitors use the same runway and traffic clock as the student. Their
 // first call, readback and flight path refer to the same intent.
-import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=eec503802a";
-import {turnSide} from "../radio/js/frequency-pilot.js?v=eec503802a";
-import {curve,point} from "../radio/js/frequency-motion.js?v=eec503802a";
-import {sharesRoad,parkingRoad} from "./ground-routes.js?v=eec503802a";
-import {askForSpace} from "./advisory.js?v=eec503802a";
-import {positionLine} from "./transmission.js?v=eec503802a";
-import {vectorSpeed} from "./radar.js?v=eec503802a";
-import {draw} from "./channel.js?v=eec503802a";
+import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=3f063e549a";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=3f063e549a";
+import {curve,point} from "../radio/js/frequency-motion.js?v=3f063e549a";
+import {sharesRoad,parkingRoad} from "./ground-routes.js?v=3f063e549a";
+import {askForSpace} from "./advisory.js?v=3f063e549a";
+import {positionLine} from "./transmission.js?v=3f063e549a";
+import {vectorSpeed} from "./radar.js?v=3f063e549a";
+import {draw} from "./channel.js?v=3f063e549a";
 
 const visibleAfterExit=55,transitSpeed=11/90;
 

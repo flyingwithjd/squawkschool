@@ -106,7 +106,7 @@ try{
     assert.equal(await p.inputValue("#wind"),"");
     assert.equal(await p.locator("#wind option").count(),7);
     await p.click('[data-start="arrival"]');
-    assert.equal(await p.locator('[data-flight="taxi-in"]').count(),0);
+    assert.equal(await p.locator('[data-flight="taxi-in"]').count(),1);
     await p.click('[data-start="hold"]');await p.click('[data-flight="touch"]');
     await p.selectOption("#wind",String(wind));
     await p.click("#new-go");

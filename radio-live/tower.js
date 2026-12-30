@@ -1,13 +1,13 @@
 // Controller-initiated questions are separate turns, never movement
 // authority. A plan can change while a runway is still unavailable.
-import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=eec503802a";
-import {namesExitRunway} from "../radio/js/frequency-position.js?v=eec503802a";
-import {clearAtExit} from "./taxi-readback.js?v=eec503802a";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=eec503802a";
-import {point} from "../radio/js/frequency-motion.js?v=eec503802a";
-import {sector} from "./routes.js?v=eec503802a";
-import {trackHeading} from "./radar.js?v=eec503802a";
-import {draw} from "./channel.js?v=eec503802a";
+import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=3f063e549a";
+import {namesExitRunway} from "../radio/js/frequency-position.js?v=3f063e549a";
+import {clearAtExit} from "./taxi-readback.js?v=3f063e549a";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=3f063e549a";
+import {point} from "../radio/js/frequency-motion.js?v=3f063e549a";
+import {sector} from "./routes.js?v=3f063e549a";
+import {trackHeading} from "./radar.js?v=3f063e549a";
+import {draw} from "./channel.js?v=3f063e549a";
 
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|able|ready|we can|can do|that works|wilco|correct|sure|accept|we will|we ll take it|i can|we are)\b/;
 const no=/\b(?:negative|no|nope|unable|cannot|can t|won t|not ready|not able|need (?:more|a minute|another)|stand by)\b/;

@@ -14,7 +14,7 @@ for(const f of frequencyFields)for(const m of available(f.id).filter(m=>!m.free)
     sim.complete();
     assert.equal(sim.flight.goalResult,"met",sim.flight.outcome+" / "+JSON.stringify(sim.flight.maneuvers));
     assert.equal(sim.w.retries,0);
-    if(f.tower&&m.start==="ramp")assert.deepEqual([...sim.stations],m.metro?["ground"]:["ground","tower"]);
+    if(f.tower&&m.start==="ramp")assert.deepEqual([...sim.stations],m.id==="taxi"?["ground"]:["ground","tower"]);
     flown++;
   }catch(e){
     failures++;

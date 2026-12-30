@@ -1,11 +1,11 @@
 // Through flight in Liberty's simulated Class D. AIM 3-2-5.
 // The pilot reports a position and a route. A nearby crossing can keep
 // the student outside. An aircraft passing through never gets a landing slot.
-import {inboundRange} from "../radio/js/frequency-arrivals.js?v=eec503802a";
-import {directions} from "../radio/js/frequency-pilot.js?v=eec503802a";
-import {distanceNM,sector} from "./routes.js?v=eec503802a";
-import {trackHeading} from "./radar.js?v=eec503802a";
-import {draw} from "./channel.js?v=eec503802a";
+import {inboundRange} from "../radio/js/frequency-arrivals.js?v=3f063e549a";
+import {directions} from "../radio/js/frequency-pilot.js?v=3f063e549a";
+import {distanceNM,sector} from "./routes.js?v=3f063e549a";
+import {trackHeading} from "./radar.js?v=3f063e549a";
+import {draw} from "./channel.js?v=3f063e549a";
 
 const through=/\b(?:transit(?:ing)?|transition(?:ing)?|pass(?:ing)? through|through (?:the |your )?(?:class )?delta|overfl(?:ight|y|ying)|cross (?:over |through )?(?:the )?(?:airport|field|delta|airspace))\b/;
 const overhead=/\b(?:airport|field|overhead|over (?:the )?(?:airport|field)|midfield|mid field)\b/;

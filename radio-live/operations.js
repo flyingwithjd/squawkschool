@@ -1,15 +1,15 @@
-import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=eec503802a";
-import {readTransition,processTransition,checkTransition} from "./transition.js?v=eec503802a";
-import {readAdvisory,answerAdvisory} from "./advisory.js?v=eec503802a";
-import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=eec503802a";
-import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=eec503802a";
-import {LiveWorld} from "./world.js?v=eec503802a";
-import {draw} from "./channel.js?v=eec503802a";
-import {wantsProgressive} from "./taxi-readback.js?v=eec503802a";
-import {readSurface,processSurface,bravoOccupied,taxiOrder} from "./surface.js?v=eec503802a";
-import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=eec503802a";
-import {radarName,radarFrequency} from "./radar-lines.js?v=eec503802a";
-import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=eec503802a";
+import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=3f063e549a";
+import {readTransition,processTransition,checkTransition} from "./transition.js?v=3f063e549a";
+import {readAdvisory,answerAdvisory} from "./advisory.js?v=3f063e549a";
+import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=3f063e549a";
+import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=3f063e549a";
+import {LiveWorld} from "./world.js?v=3f063e549a";
+import {draw} from "./channel.js?v=3f063e549a";
+import {wantsProgressive} from "./taxi-readback.js?v=3f063e549a";
+import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=3f063e549a";
+import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=3f063e549a";
+import {radarName,radarFrequency} from "./radar-lines.js?v=3f063e549a";
+import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=3f063e549a";
 
 // These describe the reception of an instruction. “Unable to copy” must
 // never decline an assigned vector, and “the crossing” isn't a readback.
@@ -83,7 +83,9 @@ export class FlyingWorld extends LiveWorld{
     super(config);
     this.free=config.mission==="free";
     this.taxiOnly=config.mission==="taxi";
-    this.taxiPractice=this.taxiOnly||config.mission==="taxi-in";
+    // Summit starts with the notepad open and captions off for copying.
+    // Keep the student's normal caption preference at the simpler fields.
+    this.taxiPractice=!!this.field.metro&&(this.taxiOnly||config.mission==="taxi-in");
     this.legs=0;
     this.parkings=0;
     if(this.field.tower)this.airport={...this.airport,freqs:{...this.airport.freqs,departure:{freq:radarFrequency,label:radarName,short:"DEP"}}};
@@ -258,7 +260,10 @@ export class FlyingWorld extends LiveWorld{
   }
   taxiToHold(){
     if(this.own.phase==="runup")processSurface(this,{act:"leaveBay"});
-    else super.taxiToHold();
+    else localTaxi(this,()=>super.taxiToHold());
+  }
+  park(){
+    localTaxi(this,()=>super.park());
   }
   departureInstruction(){
     if(!beforeDeparture(this)&&!beforeTakeoff(this))super.departureInstruction();
