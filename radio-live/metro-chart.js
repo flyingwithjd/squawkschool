@@ -1,12 +1,12 @@
 // Summit's taxiway centerlines, turn radii and hold lines share the
 // north-ramp route grid. All coordinates are aligned with Runway 32.
-import {groundStands} from "./pavement.js?v=12b6b359d5";
-import {ends} from "./runways.js?v=12b6b359d5";
-import {dispatchPads} from "./metro-traffic.js?v=12b6b359d5";
-import {curve,point} from "../radio/js/frequency-motion.js?v=12b6b359d5";
-import {clearedPath} from "./metro.js?v=12b6b359d5";
-import {box,line,dot,lamp,runway,runwayArt,hold,signBoard,ink,clamp,facilities,boardWidth} from "./aerodrome.js?v=12b6b359d5";
-import {secondary as r,taxiGrid as g,north,metroLanes,runwayHolds,strips} from "./fields.js?v=12b6b359d5";
+import {groundStands} from "./pavement.js?v=26aa66a91c";
+import {ends} from "./runways.js?v=26aa66a91c";
+import {dispatchPads} from "./metro-traffic.js?v=26aa66a91c";
+import {curve,point} from "../radio/js/frequency-motion.js?v=26aa66a91c";
+import {clearedPath} from "./metro.js?v=26aa66a91c";
+import {box,line,dot,lamp,runway,runwayArt,hold,signBoard,signFade,ink,clamp,facilities,boardWidth} from "./aerodrome.js?v=26aa66a91c";
+import {secondary as r,taxiGrid as g,north,metroLanes,runwayHolds,strips} from "./fields.js?v=26aa66a91c";
 
 const yellow="#ffd25b",asphalt="#354955",tw=10.5;
 const vertical=[r.u,r.east],middle=(r.bottom+r.top)/2;
@@ -23,6 +23,7 @@ export function metroPlan(p){
   p.connectors=connect("32L");
   p.pair=[left,right].map((rw,i)=>runwayModel(rw,17,(r.bottom-r.top)/2,connect(i?"5R":"5L"),[middle-r.parallel,middle-p.y]));
   p.parallelStrip=runwayModel(parallel,22,r.end,connect("32R"),vertical);
+  p.signs=signPlan(p);
 }
 
 // These stands are scenery. Parked aircraft are dim and never acquire
@@ -218,12 +219,14 @@ export function junctionBoard(w){
   const q=(a.hdg-w.chartFrame.angle)/90;
   if(Math.abs(q-Math.round(q))>.27)return;
   const [du,dv]=[[0,-1],[1,0],[0,1],[-1,0]][(Math.round(q)+8)%4];
-  let node,dist=84;
+  let node,dist=84,offset=0,behind=84;
   for(const j of mesh.nodes){
     const x=j.x-p.u,y=j.y-p.v,d=x*du+y*dv;
-    if(d<1||d>dist||Math.abs(x*dv-y*du)>3)continue;
+    const side=Math.abs(x*dv-y*du);
+    if(d>dist||side>3)continue;
+    if(d<1){behind=Math.min(behind,1-d);continue;}
     if(!(du?j.horizontal:j.vertical).includes(-du-dv))continue;
-    node=j;dist=d;
+    node=j;dist=d;offset=side;
   }
   if(!node)return;
   const current=du?node.b:node.a,other=du?node.a:node.b;
@@ -231,123 +234,135 @@ export function junctionBoard(w){
   const dir=turns.length===2?"both":turns[0]===dv-du?"left":"right";
   const faces=[["loc",current],["dir",other,dir]];
   if(dir==="left")faces.reverse();
-  return {node,du,dv,faces,key:[node.x,node.y,du,dv].join(",")};
+  const strength=signFade(Math.min((84-dist)/15,(dist-1)/9,behind/9,(3-offset)/2,
+    (.27-Math.abs(q-Math.round(q)))/.16));
+  return {node,du,dv,faces,strength,key:[node.x,node.y,du,dv,Math.round(strength*100)].join(",")};
 }
 
-// Draw mandatory signs first. Then fit the location / direction boards
-// in remaining grass, keeping all signs off the bars and taxi lines.
-function signs(c,p,k,exit,boxes,board){
-  // Cull offscreen boards before collision checks. A close taxi view
-  // normally sees only a handful of the airport's holding positions.
-  const m=c.getTransform(),left=(2-m.e)/m.a,right=(c.canvas.width-2-m.e)/m.a;
-  const top=(1-m.f)/m.d,bottom=(c.canvas.height-1-m.f)/m.d;
-  const nearby=(x,y,pad)=>x+pad>=left&&x-pad<=right&&y+pad>=top&&y-pad<=bottom;
+// Survey all the verges once. Reserve the largest footprint each board
+// can ever need, including approach arrows. Panning, zooming and passing
+// a junction must never send a sign to the far side of the pavement.
+function signPlan(p){
+  const bars=runwayHolds.map(({u,v,horizontal})=>horizontal?[u-3,v-6,6,12]:[u-6,v-3,12,6]);
+  const stops=mesh.stops.map(([u,v,horizontal])=>horizontal?[u-2,v-6,4,12]:[u-6,v-2,12,4]);
+  const boards=[],boxes=[...bars,...stops];
   const free=(x,y,w,h)=>{
     const hits=(u,v,r,s)=>x<u+r&&x+w>u&&y<v+s&&y+h>v;
     return !boxes.some(b=>hits(...b))&&!metroLanes.some(([,a,b,d,e])=>hits(a-6,b-6,d-a+12,e-b+12))&&
       !strips.some(t=>t.axis==="u"?hits(t.at-10,t.start,20,t.end-t.start):hits(t.start,t.at-12,t.end-t.start,24))&&
       !pads.some(b=>hits(...b))&&!p.driveBoxes.some(b=>hits(...b));
   };
-  const put=(faces,h,candidates)=>{
-    for(const scale of [1,.86,.73]){
+  const put=(faces,h,candidates,extra={})=>{
+    for(const scale of [1,.92,.84,.76,.68]){
       const size=h*scale;
-      const width=boardWidth(size,faces);
+      const width=extra.node?2.72*size:boardWidth(size,faces);
       for(const [x,y,anchor="center"] of candidates){
-        const start=x-(anchor==="left"?0:anchor==="right"?width:width*.5);
-        if(start<left||start+width>right||y-size/2<top||y+size/2>bottom)continue;
-        if(!free(start-size*.15,y-size*.63,width+size*.3,size*1.48))continue;
-        const b=signBoard(c,x,y,size,faces,anchor);
-        if(b){boxes.push(b);return true;}
+        const left=x-(anchor==="left"?0:anchor==="right"?width:width*.5);
+        const bounds=[left-size*.15,y-size*.63,width+size*.3,size*1.48];
+        if(!free(...bounds))continue;
+        boxes.push(bounds);
+        boards.push({x:left+width/2,y,size,faces,...extra});
+        return true;
       }
     }
     return false;
   };
-  for(const {u,v,horizontal} of runwayHolds)if(nearby(u,v,7))
-    boxes.push(horizontal?[u-3,v-6,6,12]:[u-6,v-3,12,6]);
-  if(k>1.1)for(const [u,v,horizontal] of mesh.stops)if(nearby(u,v,7))
-    boxes.push(horizontal?[u-2,v-6,4,12]:[u-6,v-2,12,4]);
   let leaving;
-  if(k>.93){
-    const h=clamp(16.8/k,3.7,7.35);
-    for(const marker of runwayHolds){
-      const {u,v,twy,side,horizontal,rwy,strip}=marker;
-      if(!nearby(u,v,48))continue;
-      // Only the sign facing the actual exit shows its reverse face.
-      // The opposite threshold remains protected by a red runway sign.
-      const back=exit===twy&&[strip.id,strip.opposite].includes(p.active)
-        &&Math.sign((horizontal?p.exit.u:p.exit.v)-strip.at)===side;
-      if(back)leaving=marker;
-      const faces=[["loc",twy],back?["boundary",""]:["rw",rwy]];
+  for(const marker of runwayHolds){
+    const {u,v,twy,side,horizontal,rwy,strip}=marker;
+    // Only the sign facing the actual exit shows its reverse face.
+    const reverse=p.exitId===twy&&[strip.id,strip.opposite].includes(p.active)
+      &&Math.sign((horizontal?p.exit.u:p.exit.v)-strip.at)===side;
+    if(reverse)leaving=marker;
+    const options=[];
+    // The lower / right verge stays clear of the Follow control even
+    // on the shortest phone map when positioned at the holding line.
+    for(const dir of horizontal?[1,-1]:[-1,1]){
+      if(horizontal){
+        for(const dist of [dir<0?12.2:13.5,17.5,22])for(const shift of [3,0,8,14])options.push([u+side*shift,v+dir*dist]);
+      }else{
+        for(const shift of [4,0,8,-4,-8])
+          options.push([u-dir*9,v+side*shift,dir<0?"left":"right"]);
+      }
+    }
+    const extra={mandatory:true,reverse:reverse?twy:null};
+    if(!put([["loc",twy],["rw",rwy]],8.5,options,extra)){
+      // Whiskey has a narrow verge between Kilo and the crossing
+      // runway. Preserve the red inscription, split off the location.
+      put([["rw",rwy]],4.4,options,extra);
+      put([["loc",twy]],7.5,options);
+    }
+  }
+  if(leaving){
+    const {side,horizontal,strip,along}=leaving;
+    const from=strip.id===p.active?1:-1;
+    const options=[9,14,19].map(d=>horizontal?
+      [strip.at+side*11.5,along+from*d,side>0?"left":"right"]:
+      [along+from*d,strip.at+side*15,from>0?"left":"right"]);
+    put([["dir",p.exitId,p.off]],5.4,options);
+  }
+  for(const node of mesh.nodes){
+    const {x,y,a,b,vertical,horizontal}=node;
+    const verge=(dv,du)=>{
       const options=[];
-      for(const dir of [side,-side]){
-        if(horizontal){
-          for(const dist of [12,17,22])for(const shift of [3,0,8,14])options.push([u+side*shift,v+dir*dist]);
-        }else{
-          for(const shift of [0,4,-4,8,-8])options.push([u-dir*8,v+side*shift,dir<0?"left":"right"]);
-        }
-      }
-      if(!put(faces,h,options)&&!back){
-        // Whiskey has a narrow verge between Kilo and the crossing
-        // runway. Preserve the entire red inscription on one face
-        // and move the optional location panel to the other verge.
-        put([["rw",rwy]],Math.min(h,3.1),options);
-        put([["loc",twy]],h,options);
-      }
+      for(const dist of [13,17,22,27])for(const dir of [dv,-dv])for(const side of [du,-du])
+        options.push([x+side*9,y+dir*dist,side<0?"right":"left"]);
+      return options;
+    };
+    const dx=horizontal.at(-1),dy=vertical[0];
+    put([["loc",a]],7.4,verge(dy,-dx),{node});
+    put([["loc",b]],7.4,verge(-dy,dx),{node});
+  }
+  put([["loc","A"]],7,[[g.A-13,north.v+26,"right"]]);
+  return {bars,stops,boards};
+}
+function signs(c,p,k,exit,boxes,board,controls){
+  const m=c.getTransform(),left=-m.e/m.a,right=(c.canvas.width-m.e)/m.a;
+  const top=-m.f/m.d,bottom=(c.canvas.height-m.f)/m.d;
+  const nearby=(x,y,pad)=>x+pad>=left&&x-pad<=right&&y+pad>=top&&y-pad<=bottom;
+  const {bars,stops,boards}=p.signs;
+  for(const b of bars)if(nearby(b[0],b[1],12))boxes.push(b);
+  if(k>1.1)for(const b of stops)if(nearby(b[0],b[1],12))boxes.push(b);
+  if(k<=.68)return;
+  const red=signFade((k-.68)/.38),detail=signFade((k-1.04)/.56);
+  const direction=board?.faces.find(([kind])=>kind==="dir");
+  for(const {x,y,size,faces,mandatory,node,reverse} of boards){
+    if(!nearby(x,y,30)||(!detail&&!mandatory))continue;
+    const h=Math.min(size,Math.max(3.6,(mandatory?18:16)/k));
+    const active=node&&board?.node===node&&direction?.[1]===faces[0][1]?board.strength:0;
+    const draw=(x,faces,opacity)=>{
+      const b=signBoard(c,x,y,h,faces,"center",{k,controls,opacity});
+      if(b)boxes.push(b);
+    };
+    const back=reverse&&exit===reverse;
+    const face=back?[...faces.slice(0,-1),["boundary",""]]:faces;
+    // Keep the taxiway letter pinned while its approach arrow fades in.
+    draw(x,face,mandatory?red:detail);
+    if(active){
+      const shift=direction[2]==="left"?-.43:direction[2]==="right"?.43:0;
+      draw(x+shift*h,[direction],detail*active);
     }
   }
   if(k>1.55){
-    if(leaving){
-      const {side,horizontal,strip,along}=leaving;
-      const from=strip.id===p.active?1:-1;
-      const options=[9,14,19].map(d=>horizontal?
-        [strip.at+side*11.5,along+from*d,side>0?"left":"right"]:
-        [along+from*d,strip.at+side*15,from>0?"left":"right"]);
-      put([["dir",exit,p.off]],clamp(14/k,2.8,5.4),options);
-    }
-    let paired;
-    if(board){
-      const {node,du,dv,faces}=board;
-      const options=[];
-      for(const side of [1,-1])for(const d of [12,17,22,28])
-        options.push(du?[node.x-du*9,node.y-side*du*d,du>0?"right":"left"]:
-          [node.x+dv*side*9,node.y-dv*d,dv*side>0?"left":"right"]);
-      if(put(faces,clamp(17.4/k,4,7.8),options))paired=node;
-    }
-    const size=clamp(15.6/k,3.6,6.3);
-    for(const node of mesh.nodes){
-      if(node===paired||!nearby(node.x,node.y,26))continue;
-      const {x,y,a,b}=node;
-      const options=[];
-      for(const dir of [-1,1])for(const sign of [-1,1])
-        for(const dist of [11,16,21])options.push([x+sign*8,y+dir*dist,sign<0?"right":"left"]);
-      // Two adjacent location plates can look like a compound taxiway.
-      // Show the location on a separate edge of each junction instead.
-      put([["loc",a]],size,options);
-      put([["loc",b]],size,options.slice(6).reverse());
-    }
-    put([["loc","A"]],size,[[g.A-9,north.v+26,"right"]]);
-    if(k>1.95){
-      ink(c,"NORTH RAMP",g.A+40,north.v+9,3.5,"#e1ebefdf");
-      ink(c,"EAST RAMP",g.S+20,-150,3.4,"#e1ebefdf");
-      ink(c,"WEST RAMP",-373,-117,2.15,"#e1ebefdf");
-    }
+    const opacity=c.globalAlpha;
+    c.globalAlpha=opacity*signFade((k-1.55)/.45);
+    ink(c,"NORTH RAMP",g.A+40,north.v+9,3.5,"#e1ebefdf");
+    ink(c,"EAST RAMP",g.S+20,-150,3.4,"#e1ebefdf");
+    ink(c,"WEST RAMP",-373,-117,2.15,"#e1ebefdf");
+    c.globalAlpha=opacity;
+    for(const {x,y} of mesh.nodes)if(nearby(x,y,6))boxes.push([x-6,y-6,12,12]);
   }
 }
 export function drawMetro(c,p,k,exit,board,controls=[]){
-  // A partly hidden mandatory sign could lose a digit or its L/R.
-  // Try a different clear patch of grass before placing the board.
-  const boxes=[...controls];
+  const boxes=[];
   c.save();
   pavement(c,p,k);
   paintLimits(c,p,k);
   facilities(c,p,k);
-  signs(c,p,k,exit,boxes,board);
-  // Keep aircraft labels clear of the yellow turn guides.
-  if(k>1.55)for(const {x,y} of mesh.nodes)boxes.push([x-6,y-6,12,12]);
+  signs(c,p,k,exit,boxes,board,controls);
   c.restore();
-  return boxes.slice(controls.length);
+  return boxes;
 }
-
 
 // At field scale, keep the grid of four runways visible behind the
 // aircraft. Labels can use the open infield or a longer leader line.
@@ -381,14 +396,23 @@ export function drawClearance(c,w,project,k,diagram=false){
 // smallest airport diagrams. Use horizontal taxiway IDs in screen space.
 // Keep them off the junctions, aircraft and end labels. No selected route
 // is exposed before the student's readback.
-export function taxiLabels(c,{W,H,avoid},project,k,overlap){
-  if(k<.15||k>1.55)return;
-  const size=k<.246?11:k<.44?13:15,d=size/2,margin=d+2;
+export function taxiLabels(c,{W,H,avoid},project,k,overlap,diagram=true){
+  const low=diagram?.10:.35;
+  if(k<=low||k>=1.55)return;
+  const size=11+2*signFade((k-.20)/.09)+2*signFade((k-.38)/.12),d=size/2,margin=d+2;
+  const opacity=c.globalAlpha,zoom=signFade((k-low)/.06)*signFade((1.55-k)/.45);
+  let strength=zoom;
   const add=(id,u,v,xoff=0,yoff=0)=>{
     const [cx,cy]=project({u,v});
-    const x=Math.round(cx+xoff-d),y=Math.round(cy+yoff-d);
+    const x=cx+xoff-d,y=cy+yoff-d;
     const b={x,y,w:size,h:size};
-    if(x<1||y<1||x+size>=W||y+size>=H||avoid.some(o=>overlap(o,b)))return;
+    let gap=Math.min(x,y,W-x-size,H-y-size);
+    for(const o of avoid){
+      if(overlap(o,b))return;
+      gap=Math.min(gap,Math.max(o.x-x-size,x-o.x-o.w,o.y-y-size,y-o.y-o.h));
+    }
+    if(gap<=0)return;
+    c.globalAlpha=opacity*strength*signFade(gap/5);
     box(c,x,y,size,size,"#08131afa",1.6);
     c.strokeStyle="#f4c557c0";c.lineWidth=.76;
     c.beginPath();c.roundRect(x+.45,y+.45,size-.9,size-.9,1.4);c.stroke();
@@ -399,8 +423,9 @@ export function taxiLabels(c,{W,H,avoid},project,k,overlap){
   add("A",g.A,mid,-margin);
   add("C",g.L+29,g.C,0,-margin);
   add("D",g.A+35,g.D,0,margin);
-  for(const id of ["L","K","N"])add(id,g[id],mid,k<.38?0:-margin-4);
-  for(const id of ["E","J"])add(id,g[id],g.D+29,k<.38?0:-margin-4);
+  const offset=(-margin-4)*signFade((k-.31)/.14);
+  for(const id of ["L","K","N"])add(id,g[id],mid,offset);
+  for(const id of ["E","J"])add(id,g[id],g.D+29,offset);
   add("B",(g.J+g.M)/2,g.B,0,-margin-4);
   add("M",g.M,g.B,margin+4,-margin);
   add("T",206,g.T,0,margin+3);
@@ -409,6 +434,7 @@ export function taxiLabels(c,{W,H,avoid},project,k,overlap){
   add("Z",g.L+42,g.Z,0,-margin-3);
   add("R",g.L+37,g.R,0,margin+3);
   if(k>.33){
+    strength=zoom*signFade((k-.33)/.09);
     for(const id of ["K","N","L"])add(id,g[id],-132,-margin-4);
     for(const id of ["E","J"])add(id,g[id],-133,margin+4);
     add("V",g.N-26,g.V,0,margin+3);
@@ -418,8 +444,10 @@ export function taxiLabels(c,{W,H,avoid},project,k,overlap){
     add("R",g.N+29,g.R,0,margin+4);
     add("Z",g.N+29,g.Z,0,-margin-4);
     for(const id of ["C","D","B"])add(id,14,g[id],0,-margin-4);
+    strength=zoom*signFade((k-.56)/.09);
     if(k>.56)for(const id of ["F","G","H"])add(id,g[id],-78,margin+5);
   }
+  c.globalAlpha=opacity;
 }
 
 // Screen-space tags stay tied to the threshold, even when a departure

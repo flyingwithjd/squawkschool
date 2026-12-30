@@ -1,17 +1,16 @@
 // A transmission can start while the student is listening elsewhere.
 // Use the same address, take and speed as the audible receiver so tuning
 // in halfway does not skip the readback or replay a completed clearance.
-import {takeFor,prefixFor} from "./channel.js?v=12b6b359d5";
-import {clipMs,wordMs} from "./wind-takes.js?v=12b6b359d5";
-import {indexFor,recordedLine} from "../radio/js/recordings.js?v=12b6b359d5";
+import {radioParts} from "./channel.js?v=26aa66a91c";
+import {clipMs,wordMs} from "./wind-takes.js?v=26aa66a91c";
+import {indexFor,recordedLine} from "../radio/js/recordings.js?v=26aa66a91c";
 
-function prefixTime(q){
-  if(!q.address)return 0;
-  const prefix=prefixFor(q);
+function prefixTime(q,{address,prefix}){
+  if(!address)return 0;
   if(prefix)return clipMs[prefix];
   const clips=wordMs[indexFor(q.role,null,q.voice)];
   if(!clips)return;
-  const parts=recordedLine({clips,words:16},q.address,q.role);
+  const parts=recordedLine({clips,words:16},address,q.role);
   return parts?.reduce((ms,n)=>ms+n,0);
 }
 
@@ -24,9 +23,10 @@ export function voiceSpeed(q,rate=1){
 }
 
 export function transmissionSeconds(w,q,rate=1){
-  const ms=clipMs[takeFor(q.remote?{id:q.remote}:w.field,q.key,q)];
+  const parts=radioParts(w.field,q);
+  const ms=clipMs[parts.id];
   if(!ms)return;
-  const prefix=prefixTime(q);
+  const prefix=prefixTime(q,parts);
   if(prefix==null)return;
   return (ms+prefix)/(1000*voiceSpeed(q,rate));
 }

@@ -59,13 +59,28 @@ async function exercise(width,height){
   await p.waitForSelector("#launch button[data-airport]");
   assert.ok(!await p.isVisible("#flight"));
   assert.deepEqual(await buttons("airport"),frequencyFields.map(f=>f.id).sort());
+  const groups=p.locator(".airport-column");
+  assert.deepEqual(await groups.locator("h2").allTextContents(),["Towered","Non-towered"]);
+  const grid=await groups.evaluateAll(cols=>cols.map(col=>[...col.querySelectorAll("button")].map(b=>{
+    const {top,right,left}=b.getBoundingClientRect();
+    const meta=b.querySelector(".tile-meta");
+    return {id:b.dataset.airport,top,right,left,fits:meta.scrollWidth<=meta.clientWidth+1};
+  })));
+  assert.deepEqual(grid.map(c=>c.map(b=>b.id)),[["KSQM","KSQX"],["KSQT","KSQA"]]);
+  for(const row of [0,1]){
+    const [tower,ctaf]=grid.map(c=>c[row]);
+    assert.ok(tower.right<ctaf.left&&Math.abs(tower.top-ctaf.top)<1);
+    assert.ok(tower.fits&&ctaf.fits,"Runway and traffic level fit at "+width);
+  }
   for(const f of frequencyFields){
     const card=p.locator(`button[data-airport="${f.id}"]`);
     assert.ok(await card.locator("svg").first().isVisible());
     const label=(await card.innerText()).replace(/\s+/g," ").toLowerCase();
     for(const word of [f.id,f.name,f.density])assert.ok(label.includes(word.toLowerCase()),label);
-    assert.match(label,/towered/);
-    assert.equal(/non[\s\-‐‑–]?towered/.test(label),!f.tower,label);
+    assert.match(label,f.metro?/4 runways/:/rwy \d+\/\d+/);
+    const name=await card.getAttribute("aria-label");
+    assert.match(name,/towered/i);
+    assert.equal(/non[\s\-‐‑–]?towered/i.test(name),!f.tower,name);
   }
   await fits();
   await press("#home-help");

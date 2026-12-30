@@ -186,6 +186,7 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 .quiet {margin:auto 0;align-self:center;display:grid;justify-items:center;text-align:center;gap:10px}
 .quiet svg {width:34px;height:34px;color:#7892a6}
 .call small {display:block;margin-top:6px;color:#eac794;font-size:13px}
+.call .id-tip {color:#acc5d7}
 .controls {padding:16px var(--cell) 12px;border-top:1px solid #2b3a4b;background:#0f1823}
 #voice-row,#type-row {display:flex;align-items:stretch;gap:9px}
 #voice-row .button {height:54px}

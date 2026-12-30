@@ -1,8 +1,8 @@
 // FAA AIM 4-2-4 and JO 7110.65 2-4-9. The last three belong to one
 // registration, with one controller, for one visit. A pilot requesting
 // taxi after landing has to check in with Ground again.
-import {canAbbreviate,spellString} from "../radio/js/callsign.js?v=12b6b359d5";
-import {draw} from "./random.js?v=12b6b359d5";
+import {canAbbreviate,spellString,buildCallsign} from "../radio/js/callsign.js?v=26aa66a91c";
+import {draw} from "./random.js?v=26aa66a91c";
 
 const firstContact=new Set(["ramp","clear","exitGround","exitReport","inbound","departure","report","radarContact"]);
 export function initialCall(w){
@@ -14,6 +14,24 @@ export function crewFor(field,seed){
   if(!field.tower)return {};
   const shift=draw({seed},"shift-"+field.id);
   return {tower:shift<.71?"Nick":"James",ground:shift>=.33?"am_onyx":"af_kore"};
+}
+
+// A short sign-off synthesized in isolation can sound like another
+// controller, even with the same speaker setting. Record the entire call
+// in one breath. The address is still selected on air, after checking
+// for similar callsigns. Never substitute another registration.
+export const wholeKey=({voice,key,address})=>voice+"/"+key+"/"+address;
+export function towerReadings(line){
+  if(line.role!=="tower"||line.who)return [];
+  if(line.addressee&&["frequency change approved.","roger."].includes(line.text)){
+    const tail=line.addressee.tail;
+    return [tail,tail.slice(-3)].map(id=>"November "+spellString(id));
+  }
+  if(line.own&&/^(?:roger\.|(?:roger, )?frequency change approved\b)/i.test(line.text)){
+    const cs=buildCallsign();
+    return [cs.fullSpoken,cs.abbrevSpoken];
+  }
+  return [];
 }
 
 const longer={"88B":"5288B","77X":"3177X","62S":"4362S","36D":"2536D"};

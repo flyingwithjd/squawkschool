@@ -132,7 +132,7 @@ export function pilotSpeech() {
         clearTimeout(loading);
         update("ready");
       };
-      import("./radio-lexicon.js?v=12b6b359d5").then(vocabulary=>{
+      import("./radio-lexicon.js?v=26aa66a91c").then(vocabulary=>{
         repairPilotSpeech=vocabulary.repairPilotSpeech;
         ready();
       },()=>{if(worker===instance)broken()});

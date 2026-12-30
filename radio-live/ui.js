@@ -1,11 +1,11 @@
-import {degrees} from "./runways.js?v=12b6b359d5";
-import {esc} from "../js/core/util.js?v=12b6b359d5";
-import {locationOf} from "./flight.js?v=12b6b359d5";
-import {line,ink,dot} from "./aerodrome.js?v=12b6b359d5";
+import {degrees} from "./runways.js?v=26aa66a91c";
+import {esc} from "../js/core/util.js?v=26aa66a91c";
+import {locationOf} from "./flight.js?v=26aa66a91c";
+import {line,ink,dot} from "./aerodrome.js?v=26aa66a91c";
 
 export {esc};
 export const $=id=>document.getElementById(id);
-import {icon} from "./icons.js?v=12b6b359d5";
+import {icon} from "./icons.js?v=26aa66a91c";
 export {icon};
 export const time=s=>[Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,"0")).join(":");
 export const channel=freq=>(+freq).toFixed(3);
@@ -53,9 +53,10 @@ export function entry(q,{cc=true,current=false,replay=false,contact=null}={}){
   const speaker=contact?`<button type="button" data-follow="${esc(contact.id)}" title="Follow ${esc(contact.actor.call)} on the map" aria-label="${esc(q.speaker)}, follow ${esc(contact.actor.call)} on the map"><b>${esc(q.speaker)}</b>${icon("locate",14)}</button>`:`<b>${esc(q.speaker)}</b>`;
   const body=heard?`<p>${esc(q.text)}</p>`:"";
   const station=replay&&q.frequency?`<small class="log-channel">${channel(q.frequency)} MHz</small>`:"";
-  const error=replay&&(q.hint||q.changed)?`<small>${esc(q.hint||"The situation changed while you were transmitting.")}</small>`:"";
+  const tip=q.tip?`<small class="id-tip">${esc(q.tip)}</small>`:"";
+  const error=(replay&&(q.hint||q.changed)||q.explainID)?`<small>${esc(q.hint||"The situation changed while you were transmitting.")}</small>`:"";
   return `<article class="call" data-n="${q.serial}" ${tx?"data-user":""} ${q.own?"data-own":""} ${current?"data-live":""}>
-    <div class="line-meta">${speaker}${tag}<time>${time(q.time)}</time>${play}</div>${station}${body}${error}
+    <div class="line-meta">${speaker}${tag}<time>${time(q.time)}</time>${play}</div>${station}${body}${tip}${error}
   </article>`;
 }
 export function renderLog(flight,options){

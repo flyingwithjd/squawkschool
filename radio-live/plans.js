@@ -1,8 +1,8 @@
 // The launcher and the radio share one source of available exercises,
 // starting positions and weather. Browsing them needs no live simulator.
-import {flightForecasts,arrivalSector,dispatch} from "./runways.js?v=12b6b359d5";
-import {airportById,frequencyFields} from "./fields.js?v=12b6b359d5";
-import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=12b6b359d5";
+import {flightForecasts,arrivalSector,dispatch} from "./runways.js?v=26aa66a91c";
+import {airportById,frequencyFields} from "./fields.js?v=26aa66a91c";
+import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=26aa66a91c";
 
 export {frequencyFields,airportById,validTail,AIRCRAFT_TYPES};
 export const directions=["north","northeast","east","southeast","south","southwest","west","northwest","straight"];

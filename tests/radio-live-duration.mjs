@@ -2,7 +2,7 @@
 // callsign prefixed to Ground, Tower and Departure instructions.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {takeFor,prefixFor} from "../radio-live/channel.js";
+import {radioParts} from "../radio-live/channel.js";
 import {exampleParts,examplePauses} from "../radio-live/example.js";
 import {audioFile} from "../radio/js/voice-pack.js";
 import {sampleWindow} from "../radio-live/clip-time.js";
@@ -45,10 +45,9 @@ export function recordedPilotSeconds(text,rate=1){
   return parts.reduce((total,file,i)=>total+length(file)+(pauses?.[i]??0),0)/rate;
 }
 export function recordedSeconds(w,q,rate=1){
-  const file=takeFor(w.field,q.key,q);
-  assert.ok(file,q.key);
-  const prefix=prefixFor(q);
-  const seconds=(prefix?length(prefix):address(q.role,q.address,q.voice))+length(file);
+  const {id,prefix,address:spoken}=radioParts(w.field,q);
+  assert.ok(id,q.key);
+  const seconds=(prefix?length(prefix):address(q.role,spoken,q.voice))+length(id);
   const speed=q.slow?.76:q.studentPilot?Math.min(rate,.86):rate;
   // Include optional receiver latency for deliberately delayed tests.
   if(process.env.RADIO_SLOW_CLOCK)return (seconds+.16)/speed;

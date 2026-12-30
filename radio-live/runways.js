@@ -1,9 +1,9 @@
-import {crewFor} from "./contacts.js?v=12b6b359d5";
+import {crewFor} from "./contacts.js?v=26aa66a91c";
 // Fixed pavements and simulated observations. A weather draw belongs to
 // a flight, including a long listen before joining and any taxi-backs.
 // No active instruction can be changed by opening Help or retuning COM.
-import {draw} from "./random.js?v=12b6b359d5";
-import {spellString} from "../radio/js/callsign.js?v=12b6b359d5";
+import {draw} from "./random.js?v=26aa66a91c";
+import {spellString} from "../radio/js/callsign.js?v=26aa66a91c";
 
 export const taxiName={A:"Alpha",B:"Bravo",C:"Charlie",D:"Delta",E:"Echo",F:"Foxtrot",G:"Golf",
   H:"Hotel",J:"Juliet",K:"Kilo",L:"Lima",M:"Mike",N:"November",P:"Papa",R:"Romeo",S:"Sierra",
@@ -21,6 +21,10 @@ export const ends={
     end("23R","Z","P","right","K"),end("23L","Z","B","right","N")
   ]
 };
+
+export function runwayCaption(field){
+  return field.metro?"4 runways":"RWY "+ends[field.id].map(e=>e.rw).sort((a,b)=>a-b).join("/");
+}
 
 // Finite observations keep ATIS, wind checks and every traffic readback
 // recorded by the same cast. Include quartering winds on both sides.

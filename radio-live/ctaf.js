@@ -1,16 +1,24 @@
 // Voluntary CTAF reports. Neither a position update nor a statement
 // about spacing moves an airplane or grants priority over another.
-import {spellString} from "../radio/js/callsign.js?v=12b6b359d5";
-import {localRunway} from "../radio/data/frequency-calls.js?v=12b6b359d5";
-import {directions,intention,positionQuery} from "../radio/js/frequency-pilot.js?v=12b6b359d5";
-import {finalReport,ownReport} from "../radio/js/frequency-position.js?v=12b6b359d5";
-import {positions,namedTraffic,patternHeights} from "../radio/js/pilot-meaning.js?v=12b6b359d5";
-import {radial,sector} from "./routes.js?v=12b6b359d5";
+import {spellString} from "../radio/js/callsign.js?v=26aa66a91c";
+import {localRunway} from "../radio/data/frequency-calls.js?v=26aa66a91c";
+import {directions,intention,positionQuery} from "../radio/js/frequency-pilot.js?v=26aa66a91c";
+import {finalReport,ownReport} from "../radio/js/frequency-position.js?v=26aa66a91c";
+import {positions,namedTraffic,patternHeights,patternEntry} from "../radio/js/pilot-meaning.js?v=26aa66a91c";
+import {crossingClear,radial,sector} from "./routes.js?v=26aa66a91c";
 
 const miles=["zero","one","two","three","four","five","six"];
 const announce=(w,body)=>w.field.short+" traffic, "+w.cs.fullSpoken+", "+body+", "+w.field.short+".";
-const spacing=/\b(?:following|behind|landing traffic in sight)\b/;
-const hasSpacing=c=>spacing.test(c.words)||/\bnumber \d+\b/.test(c.digits);
+const spacing=/\b(?:follow(?:ing)?|behind|landing traffic in sight|number (?:two|three|four|\d+) to)\b/;
+const changedPlan=/\b(?:change (?:of|our|my) plans?|changing (?:to|our plan|my plan)|make (?:that|this|it)|making (?:that|this|it)|instead|this time)\b/;
+const extending=/\b(?:extend(?:ing)?|widen(?:ing)?|make room|go long|continue downwind)\b/;
+function leadReference(s){
+  // A trailing “extending downwind” is our leg, not the lead’s.
+  if(spacing.test(s))return s.slice(s.search(spacing)).split(extending)[0].trim();
+  const forTraffic=extending.test(s)&&s.match(/\bfor (.+)$/)?.[1];
+  return forTraffic&&namedTraffic(forTraffic,"",true)===false?"behind "+forTraffic:"";
+}
+const hasSpacing=c=>!!leadReference(c.words)||/\bnumber \d+\b/.test(c.digits);
 const wrongAction=c=>c.unsafe||c.rolling||c.ready||/\b(?:hold(?:ing)? short|takeoff|go around|line up|taxi(?:ing)?)\b/.test(c.words);
 function approaching(w){
   return !w.field.tower&&w.need==="listen"&&w.own.phase==="approaching"&&w.entry&&
@@ -19,22 +27,63 @@ function approaching(w){
     !(w.entry.overhead&&(w.own.p.v-w.frame.center)*w.frame.side>0);
 }
 export function canUpdatePosition(w){
-  if(!approaching(w)||w.entry.closerReported||w.density!=="busy"||w.own.remaining<15)return false;
+  if(!approaching(w)||w.entry.closerReported||w.own.remaining<15)return false;
+  // A quiet field can still have a pilot waiting to depart or another
+  // arrival converging on the pattern. No need to prompt an empty CTAF.
+  if(w.density!=="busy"&&!(w.free&&[...w.planes.values()].some(a=>
+    ["arriving","hold","ready","downwind","base","final","crosswind","around"].includes(a.phase))))return false;
   const d=Math.round(w.frame.range(w.own.p));
   return d>=3&&d<=6;
 }
 export function ctafUpdate(w){
   if(!canUpdatePosition(w))return;
+  return positionCall(w);
+}
+export function positionCall(w){
   const d=Math.round(w.frame.range(w.own.p));
   const join=w.entry.overhead?"inbound to overfly midfield":"inbound for "+w.field.side+" downwind";
   return announce(w,miles[d]+" miles "+sector(w)+", "+join+", "+localRunway(w.field)+", "+intention(w.plan));
 }
+function currentReport(w,{digits}){
+  const ranges=digits.replace(/\b(\d+) and (?:a |1 )?half(?= miles?\b)/g,(_,n)=>String(+n+.5));
+  const d=w.frame.range(w.own.p),bearing=radial(w),reports=positions(ranges);
+  return reports.length>0&&reports.every(([,n,b])=>
+    (w.need==="inbound"?b===w.entry.sector:Math.abs((directions[b]-bearing+540)%360-180)<=40)&&
+    Math.abs(+n-d)<=(n.includes(".")?.31:.6));
+}
+const positionHint="Check the distance and direction shown by your callsign. Give your position when you start the call.";
+const wantsDirect=/\b(?:direct(?:ly)? (?:to )?(?:a )?midfield|midfield (?:entry|direct)|(?:entering|joining) (?:the )?(?:(?:left|right) )?downwind (?:direct(?:ly)? )?at midfield)\b/;
+function directReport(w,c){
+  const {words,digits,plan,deny,verified,facility,runway}=c;
+  if(!w.entry?.overhead||(w.own.p.v-w.frame.center)*w.frame.side>=0)
+    return deny("You’re on the pattern side. Announce a 45° entry to "+w.field.side+" downwind.");
+  if(!currentReport(w,c))return deny(positionHint);
+  if(!patternEntry(words,"direct")||c.conflict||wrongAction(c)||hasSpacing(c)||
+    !["full","tng","stopgo","low"].includes(plan)||
+    /\b(?:request(?:ing)?|confirm|verify|established|on (?:the )?(?:(?:left|right) )?downwind|crossing (?:the )?(?:field|midfield)|overhead|base|crosswind|final|straight in)\b/.test(words))
+    return deny("Announce the direct midfield entry you intend to make, the downwind leg, runway and landing plan.");
+  // The first altitude is where you are now. A second, if given,
+  // describes the level crossing. A descent over the field is unsafe.
+  const reports=patternHeights(digits,w.airport.tpa);
+  const [now,...later]=[...reports.matchAll(/\b(\d{3,5}|\d\.\d)\b(?! miles?\b)/g)]
+    .map(([,n])=>+n*(n.includes(".")?1000:1));
+  const before=reports.split(wantsDirect)[0];
+  if(!now||!/\b(?:\d{3,5}|\d\.\d)\b(?! miles?\b)/.test(before)||
+    Math.abs(now-w.own.p.ft)>(c.need==="inbound"?0:180)||later.length>1||later.some(ft=>ft!==1000))
+    return deny("Give your current altitude and plan to cross level at 1,000 feet.");
+  if(!crossingClear(w))return deny("Traffic has priority. Keep the higher overflight and return on the 45°.");
+  if(w.frame.range(w.own.p)<3.4)return deny("Too close to change the entry. Stay high and return on the 45°.");
+  const leg=w.field.side+" downwind";
+  return verified({...facility,...runway,keywords:[{label:leg,any:[leg],critical:true}]},
+    {act:c.need==="inbound"?"inbound":"inboundUpdate",plan,direct:true});
+}
 function inboundUpdate(w,c){
   const {words,digits,plan,deny,verified,facility,runway}=c;
-  const d=w.frame.range(w.own.p),bearing=radial(w),reports=positions(digits);
-  if(!reports.length||reports.some(([,n,b])=>Math.abs((directions[b]-bearing+540)%360-180)>40||Math.abs(+n-d)>(n.includes(".")?.31:.6)))
-    return deny("Check the distance and direction shown by your callsign. Give your position when you start the call.");
-  if(c.conflict||wrongAction(c)||hasSpacing(c)||plan&&plan!==w.plan||
+  if(!currentReport(w,c))return deny(positionHint);
+  const change=plan&&plan!==w.plan;
+  if(change&&!(w.free&&changedPlan.test(words)&&["full","tng","stopgo","low"].includes(plan)))
+    return deny(w.free?"Say “change of plans” and announce one new landing intention.":"Keep the landing plan you announced.");
+  if(c.conflict||wrongAction(c)||hasSpacing(c)||
     /\b(?:request(?:ing)?|(?:can|could) (?:we|i)|confirm|verify)\b/.test(words)||
     !/\b(?:inbound|overfly|overflying|entry|full stop|touch and go|to land)\b/.test(words)||
     /\bdownwind\b/.test(words)&&!/\b(?:to|for|join|enter|entry)\b.*\bdownwind\b/.test(words)||
@@ -50,7 +99,7 @@ function inboundUpdate(w,c){
     if(future?ft!==1500:Math.abs(ft-w.own.p.ft)>200)
       return deny(future?"Plan the midfield crossing at 1,500 feet.":"Check your current altitude before announcing it.");
   }
-  return verified({...facility,...runway},{act:"inboundUpdate"});
+  return verified({...facility,...runway},{act:"inboundUpdate",...change?{plan}:{}});
 }
 
 const legs=["downwind","base","final"];
@@ -86,18 +135,50 @@ function wrongFinalRange(w,lead,description){
   return [...description.matchAll(/\b(\d+(?:\.\d+)?) miles? (?:on )?final\b/g)]
     .some(([,n])=>Math.abs(+n-range)>(n.includes(".")?.31:.58));
 }
+const staying=/\b(?:(?:stay|remain)(?:ing)? in the pattern|(?:left|right) (?:closed )?traffic|closed traffic)\b/;
+function afterTouch(words){
+  const after=words.split(/\btouch and go\b/)[1];
+  return after&&(staying.test(after)||/\b(?:depart(?:ing|ure)?|leaving|outbound|straight out|\w+bound)\b/.test(after));
+}
+
+// A free-flight pilot may amend an earlier intention while still on
+// the same leg or include a spacing decision with the first report.
+// Never skip the scheduled leg report, change sides or enter a runway.
+function freePatternCall(w,c){
+  if(!w.free||w.question)return;
+  const {words,phase,need,plan,leaving,direction,straight,deny,verified,facility,runway}=c;
+  const onLeg=need===(phase==="downwind"?"report":phase);
+  if(!onLeg&&need!=="listen")return;
+  const extend=phase==="downwind"&&extending.test(words);
+  const departure=plan==="tng"&&afterTouch(words);
+  const revise=need==="listen"&&plan&&plan!==w.plan;
+  if(phase==="final"&&plan&&(plan==="low"||w.plan==="low")&&plan!==w.plan)
+    return deny("The low approach must be planned before final. Go around if you can’t continue.");
+  if(!departure&&!revise&&!(extend&&(onLeg||plan)))return;
+  if(c.unsafe||c.conflict||c.ready||c.rolling&&!departure||!["full","tng","stopgo","low"].includes(plan)||
+      /\b(?:request|cleared|reporting later|will report|inbound|holding short|taking off|rolling|taxiing|entering|joining|already departed|can we|may i)\b/.test(words)||
+      !ownReport(w,words).includes(phase))
+    return deny("Report your current leg, runway and one landing intention.");
+  if(departure&&(new Set(direction).size>1||straight&&direction.length||staying.test(words)===!!leaving))
+    return deny("After the touch and go, stay in the pattern or give one departure direction.");
+  const act=onLeg?need:"answer";
+  return verified({...facility,...runway},{act,plan,...departure?{after:leaving||"closed"}:{},...extend?{extend:true}:{}});
+}
+
 export function readCtaf(w,c){
   const {words,digits,need,phase,plan,deny,verified,facility,runway}=c;
-  if(approaching(w))return inboundUpdate(w,c);
-  if(!legs.includes(phase)||!hasSpacing(c))return;
-  if(wrongAction(c))return deny("Report your present leg and the traffic you’re following. You’re on "+phase+".");
+  if(w.free&&wantsDirect.test(words)&&(need==="inbound"||approaching(w)))return directReport(w,c);
+  if(need==="reviseEntry"||approaching(w))return inboundUpdate(w,c);
+  if(!legs.includes(phase))return;
+  if(!hasSpacing(c))return freePatternCall(w,c);
+  if(wrongAction(c)&&!(w.free&&plan==="tng"&&afterTouch(words)))return deny("Report your present leg and the traffic you’re following. You’re on "+phase+".");
   const aheadNow=ahead(w),lead=aheadNow[0];
   if(!lead)return deny("No aircraft is ahead of you in the pattern. Give your position and intentions.");
-  if([...digits.matchAll(/\bnumber (\d+)\b/g)].some(([,n])=>+n!==aheadNow.length+1))
+  if(/\b(?:not|negative|unable to be) number\b/.test(words)||[...digits.matchAll(/\bnumber (\d+)\b/g)].some(([,n])=>+n!==aheadNow.length+1))
     return deny("Check the traffic ahead. You can give your position and intentions without a sequence number.");
-  const description=spacing.test(digits)?digits.slice(digits.search(spacing)):"";
-  const target=positionQuery(spacing.test(words)?words.slice(words.search(spacing)):"",description,w.field);
-  const described=target.called.match(/\b(?:following|behind) (?:(?:the|a|an|that) )?(.+)/)?.[1];
+  const description=leadReference(digits);
+  const target=positionQuery(leadReference(words),description,w.field);
+  const described=target.called.match(/\b(?:follow(?:ing)?|behind|number (?:two|three|four|\d+) to) (?:(?:the|a|an|that) )?(.+)/)?.[1];
   const generic=/^(?:traffic|aircraft|airplane|plane|number|one|landing|him|her|you|them|on|in|for|to|runway|full stop|touch and go)\b/;
   if(target.leg&&target.leg!==lead.phase||namedTraffic(target.called,lead.actor.short,false)===false||
     /\b(?:behind|following) (?:the|a|an|that) (?:on|in|for|at)\b/.test(description)||
@@ -105,9 +186,11 @@ export function readCtaf(w,c){
     wrongFinalRange(w,lead,description)||
     /\b(?:not (?:following|behind)|unable to follow|cannot follow|no traffic)\b/.test(words))
     return deny("Check the airplane ahead. "+lead.actor.call+" is on "+(lead.phase==="final"?finalReport(w.frame,lead.p):lead.phase)+".");
+  const combined=freePatternCall(w,c);
+  if(combined)return combined;
   // Keep the normal runway, leg, intent and timing requirements for
   // every scheduled call, including answers and voluntary extensions.
-  if(need!=="listen"||w.question||!w.reported||/\b(?:extend|extending|widen|widening|make room|go long|continue downwind)\b/.test(words))return;
+  if(need!=="listen"||w.question||!w.reported||extending.test(words))return;
   if(!ownReport(w,words).includes(phase)||c.conflict||c.rolling||c.ask||plan==="option"||plan==="conflict")
     return deny("Announce your current leg and runway along with the traffic you’re following.");
   return verified({...facility,...runway},{act:"answer",plan});

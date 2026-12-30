@@ -1,14 +1,55 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=12b6b359d5";
-import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=12b6b359d5";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=12b6b359d5";
-import {inboundRange} from "./frequency-arrivals.js?v=12b6b359d5";
-import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=12b6b359d5";
-import {departureBearing} from "./departure.js?v=12b6b359d5";
+import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=26aa66a91c";
+import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=26aa66a91c";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=26aa66a91c";
+import {inboundRange} from "./frequency-arrivals.js?v=26aa66a91c";
+import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=26aa66a91c";
+import {departureBearing} from "./departure.js?v=26aa66a91c";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});
+// A short answer can complete a verified check-in only for the same
+// pilot, holding point and uninterrupted conversation with Tower.
+export function departureCheck(w){
+  const d=w.departureCheck;
+  if(!d||!w.free||w.need!=="departure"||w.station!=="tower"||w.own.phase!=="hold"||
+     !w.com?.onChannel||!w.contact||w.pending||d.visit!==w.com.visit||d.leg!==w.legs||
+     d.rw!==w.field.rw||d.field!==w.field.id||d.entry!==w.field.ops?.entry||d.tail!==w.cs.body)return;
+  const last=w.air.lastOwn;
+  if(last?.station==="tower"&&last.instruction==="tower."+d.ask&&last!==w.air.missed)return d;
+}
+function confirmsReady(words){
+  const answer=words.replace(/^(?:(?:liberty|summit(?: metro)?) )?tower /,"").replace(/ (?:thanks|thank you|please|now)$/,"");
+  if(/^(?:we (?:are|re) |i (?:am|m) )?(?:all set|good to go)$/.test(answer))return true;
+  if(!/^(?:affirm(?:ative)?|yes|yep|yeah)\b/.test(answer))return false;
+  const detail=answer.replace(/^\w+ ?/,"");
+  return !detail||/^(?:we are|i am|(?:(?:request|for) )?(?:(?:right |left )?closed traffic|straight out|pattern work|touch and go))$/.test(detail)||
+    /^(?:(?:we|i) (?:ll|will) be )?(?:north|south|east|west|(?:north|south)(?:east|west))bound$/.test(detail);
+}
+// An intersection is already checked by positionMismatch. It isn't a
+// second runway in “24 at Alpha Four, for one lap”.
+function multipleDepartureRunways(digits){
+  const reported=digits.replace(/\bnumber \d+\b/g," ")
+    .replace(/\b(?:at|on|via) (?:taxiway )?(?:alpha|alfa|a) ?\d+\b/g," ");
+  return new Set(reported.match(/\b\d{1,3}(?=[lrc]?\b)/g)).size>1;
+}
+// The number parser can hear “for two” as 42. Only set aside an
+// explicit count followed by a pattern maneuver, in a request, never
+// a clearance readback. Keep the original words in the radio log.
+function patternRequest(w,text){
+  if(!w.field.ops||!w.free&&w.field.tower)return text;
+  const holding=w.own.phase==="hold"&&["departure","direction"].includes(w.need);
+  const back=w.free&&["clear","exitGround","clearTower","parkWithTower","parkingChoice"].includes(w.need)&&/\btaxi(?:ing)? back\b/i.test(text);
+  if(!holding&&!back||/\b(?:heading|squawk|contact|cross(?:ing)?|cleared|line up)\b/i.test(text))return text;
+  return text.replace(/\b(for|request(?:ing)?|making|doing|flying) (?:a|another|one|two|three|four|five|six|seven|eight|nine|niner|[1-9]) (?:more )?(laps?|circuits?|touch[ -]and[ -]go(?:es|s)?)\b/gi,
+    (phrase,lead,maneuver,index)=>{
+      const before=text.slice(0,index).trim();
+      if(/\b(?:rwy|runway|taxiway|short(?: of)?|on|at|to)$/i.test(before))return phrase;
+      if(back)return /\btaxi(?:ing)? back\b/i.test(before)&&/^for$/i.test(lead)?"for another departure":phrase;
+      return lead+(/^touch/i.test(maneuver)?" touch and go":" pattern work");
+    });
+}
 // “Ready when you are” reports present readiness. “We'll call when
 // ready” and “ready in a minute” leave the departure slot available.
 function readyLater(words,digits){
@@ -146,10 +187,12 @@ export function readPilot(w,text,voice=false,interpret){
   const tower=!!f.tower,ground=w.station==="ground",traffic=!tower;
   const ctx={airport,callsign:cs,weather:w.weather,abbrevAllowed:w.air.short,voice,includeBody:true,liveID:tower&&!!f.ops,
     taxiReadback:ground&&need==="taxiRead",airborneCTAF:traffic&&w.own.p.ft>10};
-  // “What number are we” at the end of a ready call refers to
-  // sequence. “Are we cleared” is a different question entirely.
-  if(ctx.liveID&&w.station==="tower"&&need==="departure"&&/\bready\b/i.test(text))
-    text=text.replace(/\bwhat number (?:are we|am i) (?:for (?:departure|take ?off)|in (?:the )?(?:line|sequence))\b/gi,"what is our departure number");
+  text=patternRequest(w,text);
+  // A sequence question can follow a ready call or a hold readback.
+  // Keep “are we cleared” and every runway number intact.
+  if(ctx.liveID&&w.station==="tower"&&(need==="departure"&&/\bready\b/i.test(text)||
+      w.free&&need==="hold"&&/\bhold(?:ing)? short\b/i.test(text)))
+    text=text.replace(/\b(?:what number (?:are we|am i)(?: (?:for (?:departure|take ?off)|in (?:the )?(?:line|sequence)))?|(?:are we|am i) (?:still )?next)\b/gi,"what is our departure number");
   const grade=spec=>evaluateTransmission(text,{callsign:true,requestRepeat:true,...spec},ctx);
   // An identity pass cannot decide whether two different runway limits
   // conflict. The live Ground parser checks the next crossing by location.
@@ -244,17 +287,29 @@ export function readPilot(w,text,voice=false,interpret){
   const stated=plan&&Object.hasOwn(planWords,plan);
   const towerDeparture=ctx.liveID&&w.station==="tower"&&["hold","lined"].includes(phase);
   const readiness=towerDeparture?words.replace(/\bready (?:to (?:copy|taxi)|for (?:taxi|instructions))\b/g,""):words;
-  const ready=has(readiness,/\b(?:ready|set for departure|run ?up complete)\b/);
+  const split=towerDeparture&&phase==="hold"&&w.free&&need==="departure";
+  const check=split&&departureCheck(w);
+  const affirmative=check?.ask==="checkReady"&&confirmsReady(words);
+  const ready=affirmative||has(readiness,/\b(?:ready|set for departure|run ?up complete)\b/);
   const headingRead=has(words,/\b(?:right|left) (?:turn ?out|turn)\b/);
   if(tower&&!["switch","exit","toDeparture","fromRadar","radarCode"].includes(need)){
-    const named=spoken.match(/^(?:(?:liberty|summit(?: metro)?|squawk) )?(ground|tower|approach|departure)\b/);
-    if(named&&named[1]!==w.station&&(named[1]!=="departure"||/^(?:liberty|summit(?: metro)?|squawk) departure\b/.test(spoken)))
+    if(split&&has(words,f.metro?/\bliberty tower\b/:/\bsummit(?: metro)? tower\b/))
+      return concern("Check the airport. You’re on "+f.short+" Tower.");
+    const called=split?words:spoken;
+    const named=called.match(/^(?:(?:liberty|summit(?: metro)?|squawk) )?(ground|tower|approach|departure)\b/);
+    if(named&&named[1]!==w.station&&(named[1]!=="departure"||/^(?:liberty|summit(?: metro)?|squawk) departure\b/.test(called)))
       return concern("Check the active frequency. You’re on "+(ground?"Ground.":w.station==="departure"?"Departure.":"Tower."));
   }
   if(question){
     if(rolling||/\b(?:going around|taking the runway|now crossing|already crossing)\b/.test(spoken))
       return concern("Ask for confirmation separately from a report of movement.");
     return confirmInstruction(w);
+  }
+  // In “Mooney on final, are you going around?” both the leg and
+  // the maneuver belong to the other pilot, not the transmitting one.
+  if(traffic&&w.traffic?.readQuestion){
+    const reply=w.traffic.readQuestion(w,{words,digits,facility,verified,unsafe,rolling,deny,optional});
+    if(reply)return reply;
   }
   if(go){
     if(has(words,/\b(?:cleared to land|touch and go|hold short|line up|cleared for takeoff)\b/))return deny("Make the go-around unmistakable. Say “going around” with your ID.","goConfirm");
@@ -292,6 +347,17 @@ export function readPilot(w,text,voice=false,interpret){
   const mismatch=positionMismatch(w,words,digits);
   if(mismatch)return deny(mismatch,"position");
   const atHold=phase==="hold"&&reportsAtHold(f,words,digits);
+  const notAtHold=split&&/\b(?:approaching|on (?:the )?runway|lined up|(?:will|ll|going to|once|when|about to) (?:be )?hold(?:ing)? short)\b/.test(words);
+  // The pilot can give a complete position while volunteering a wait.
+  // A delay alone, a future location or a time estimate is not a fix.
+  function waitReport(answer){
+    if(!split||!["more","queueNotReady"].includes(answer.act)||!/\bholding short\b/.test(words))return answer;
+    if(notAtHold||unsafe||rolling||wrongSide||pattern&&leaving||new Set(direction).size>1||straight&&direction.length||
+       /\b(?:not|never|unable|cancel|cannot|don t|won t|can t)\b/.test(words.replace(/\bnot (?:quite )?ready\b/g,"")))return answer;
+    if(multipleDepartureRunways(digits.replace(/\b\d+ (?:(?:more|additional) )?(?:minutes?|seconds?|mins?|secs?)\b/g," ")))return answer;
+    if(!grade({...initial,holdShort:f.rw,departurePoint:f.ops.entry,departureTime:true}).passed)return answer;
+    return {...answer,position:true,depart:depart||check?.depart||null};
+  }
   // Resolve verification before the flight-specific takeoff
   // readbacks. Asking for confirmation never starts a takeoff roll.
   if(w.station==="tower"&&["hold","lined"].includes(phase)){
@@ -303,12 +369,16 @@ export function readPilot(w,text,voice=false,interpret){
     // following or a reply to “able immediate?” can accept a departure.
     if(!ready&&readiness!==words&&["immediate","direction"].includes(need))
       return deny("Tell Tower if you’re ready to depart or need more time.");
+    // A readiness reply while waiting still has to satisfy the active
+    // hold instruction. It does not withdraw the departure request.
+    const queueReply=(need==="sequenceReady"||w.free&&phase==="hold"&&
+      (need==="hold"||need==="listen"&&w.waiting&&!w.standby))&&
+      /\b(?:ready when (?:you call|called|you are)|not (?:quite )?ready)\b/.test(readiness);
     if(towerDeparture&&!w.pending&&need!=="inPosition"&&!(need==="hold"&&w.standby)&&
-        ready&&readyLater(readiness,digits)&&
-        !(need==="sequenceReady"&&(/\b(?:ready when (?:you call|called|you are)|not (?:quite )?ready)\b/.test(readiness)||
-          /^(?:(?:yes|affirmative) )?(?:we|i) (?:ll|will) be ready$/.test(readiness)))){
+        ready&&readyLater(readiness,digits)&&!queueReply&&
+        !(need==="sequenceReady"&&/^(?:(?:yes|affirmative) )?(?:we|i) (?:ll|will) be ready$/.test(readiness))){
       if(unsafe||rolling)return deny("Tell Tower you need more time separately from a clearance readback.");
-      return verified({...initial,...optional,departureTime:true},need==="immediate"?result("immediate",{can:false}):result("more"));
+      return waitReport(verified({...initial,...optional,departureTime:true},need==="immediate"?result("immediate",{can:false}):result("more")));
     }
   }
   // A live flight can add context-specific exchanges after the normal
@@ -317,7 +387,7 @@ export function readPilot(w,text,voice=false,interpret){
     const answer=interpret(w,{words,digits,grade,verified,facility,initial,optional,runway,repeatCall,
       phase,need,plan,stated,pattern,depart,direction,straight,leaving,wrongSide,
       conflict,unsafe,ask,rolling,ready,atHold,more,ground,traffic,tower,deny});
-    if(answer)return answer;
+    if(answer)return waitReport(answer);
   }
   if(tower && ground && has(words,/\bprogressive(?:s|ly)?\b|\bstep by step\b/)&&
     ["ramp","foxtrot","mike","clear"].includes(phase)&&need!=="switch"&&
@@ -326,7 +396,7 @@ export function readPilot(w,text,voice=false,interpret){
     if(need!=="ramp")return result("progressive");
   }
   if(tower && !ground&&["hold","lined"].includes(phase)){
-    if(more&&!unsafe&&!rolling&&need!=="inPosition")return result("more");
+    if(more&&!unsafe&&!rolling&&need!=="inPosition")return waitReport(result("more"));
   }
   if(wrongSide)return deny("Check the circuit direction. This runway uses "+f.side+" traffic.",phase==="hold"&&tower?"askRight":null);
   if(conflictingReadback(words)||plan==="conflict"&& !repeat)return deny("Give one unambiguous intention. Say “correction” before replacing a mistake.");
@@ -464,6 +534,8 @@ export function readPilot(w,text,voice=false,interpret){
     }
     case "departure":case "direction":{
       if(conflict||unsafe)return deny("Remain short. Report ready when you can depart.","checkReady");
+      if((split||w.free&&traffic&&rolling)&&multipleDepartureRunways(digits))
+        return deny("Confirm one runway for departure.","wrongRunway");
       if(traffic){
         const hold=has(words,/\b(?:hold(?:ing)? short|waiting|giving way|holding for|waiting for)\b/);
         if(hold&&rolling)return concern("Holding short and departing are different calls. Say what you’re doing now.");
@@ -474,6 +546,23 @@ export function readPilot(w,text,voice=false,interpret){
       if(need==="direction"){
         if(!depart)return concern("Give a direction or request right closed traffic.","direction");
         return verified(optional,result("depart",{depart}));
+      }
+      if(split){
+        // A position report and a readiness check can take two turns.
+        // Grade every runway the pilot actually names, including a
+        // repeated position after Tower has already verified it.
+        if(!ready&&readiness!==words)return concern("Tell Tower when you’re ready to depart.","checkReady");
+        if(notAtHold)
+          return concern("Report where you’re holding now.","position");
+        const position=atHold||!!check?.position,available=ready||!!check?.ready;
+        // A complete yes/no reply contains no runway. In particular
+        // the “to” in “good to go” is not a report of Runway Two.
+        const spec=affirmative?{}:{...initial,...(check?.position||!atHold?optional:runway),departurePoint:f.ops.entry};
+        const plan=depart||check?.depart||null;
+        if(position&&available)return verified(spec,result("depart",{depart:plan}));
+        if(atHold||ready)return verified(spec,result("departureCheck",{
+          ask:position?"checkReady":"position",position,ready:available,depart:plan
+        }));
       }
       if(!ready)return concern("Tell Tower you’re ready for departure, or ask for more time.","checkReady");
       if(!atHold)

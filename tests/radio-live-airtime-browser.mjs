@@ -15,7 +15,7 @@ try{
   await p.goto(home);
   const results=await p.evaluate(async()=>{
     const {Flight}=await import("./flight.js");
-    const {takeFor,prefixFor}=await import("./channel.js");
+    const {radioParts}=await import("./channel.js");
     const {decodeTake}=await import("./clip-time.js");
     const {transmissionSeconds,voiceSpeed}=await import("./airtime.js");
     const {prepareTransmission}=await import("../radio/js/recordings.js");
@@ -26,19 +26,20 @@ try{
       const w=new Flight({field:"KSQX",mission:"departure",wind:140,seed}).world;
       const custom=buildCallsign("N824XQ","Twin Star");
       for(const key of ["tower.holdHeading","ground.routeAC","departure.contact",
-          "tr-cherokee.fromTower.enter","tr-cherokee.fromGround.bayExit","tr-cherokee.toTower.base"]){
+          "tr-cherokee.fromTower.enter","tr-cherokee.fromGround.bayExit","tr-cherokee.toTower.base",
+          "tr-skylane8qv.fromTower.release","tr-mooney.fromTower.out","tr-cherokee.fromTower.roger","tower.released"]){
         const line=w.air.book.get(key),{role,voice,addressee}=line;
         const addresses=line.own?[custom.fullSpoken,w.cs.abbrevSpoken]:line.who?[null]:
           [addressee.tail,addressee.tail.slice(-3)].map(id=>"November "+spellString(id));
         for(const [i,address] of addresses.entries()){
           const speed=seed===1?1.1:seed===3?.8:1,slow=seed===7&&!!i;
           const q={...line,address,slow};
-          const id=takeFor(w.field,key,q),prefix=prefixFor(q);
+          const parts=radioParts(w.field,q);
           const predicted=transmissionSeconds(w,q,speed);
-          if(!id||!predicted||!!addressee!==!!prefix)throw Error([seed,key,voice,address,"no recording"].join(" "));
+          if(!parts.id||!predicted||!!addressee&&parts.address&&!parts.prefix)throw Error([seed,key,voice,address,"no recording"].join(" "));
           const buf=await prepareTransmission(c,{
             role,controllerVoice:voice,speed:voiceSpeed(q,speed),recordingOnly:true,
-            frequencyTake:{id,address,prefix,decode:decodeTake},text:q.text},signal);
+            frequencyTake:{...parts,decode:decodeTake},text:q.text},signal);
           results.push({seed,voice,key,address,
             predicted,duration:buf.duration,diff:Math.abs(buf.duration-predicted)});
         }

@@ -78,18 +78,9 @@ export async function withMicrophone(tail,run){
       await p.evaluate(()=>window.playing);
       await p.mouse.up();
       await p.waitForFunction(()=>!sim.rx.state);
-      // WebKit and Chromium encode the input differently. A correct
-      // but low-confidence example may require one explicit review.
-      // Only send unedited words, and check the text before authorizing it.
-      const review=await p.inputValue("#words");
-      if(example&&review){
-        const spoken=s=>s.toLowerCase().replace(/[.,?]/g,"").replace(/we['’]ll/g,"we will").trim();
-        assert.equal(spoken(review),spoken(text));
-        assert.equal(await p.evaluate(()=>sim.w.calls),before);
-        console.log("Confirmed exact transcript:",review);
-        await p.click("#send");
-        await p.click("#back-mic");
-      }
+      // A release sends exactly once, even when the decoder is unsure.
+      assert.ok(await p.isVisible("#ptt"));
+      assert.ok(!await p.isVisible("#type-row"));
       const result=await p.evaluate(()=>{
         const w=sim.w;
         const tx=w.air.received.filter(e=>e.key==="pilot").at(-1);

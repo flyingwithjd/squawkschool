@@ -1,16 +1,19 @@
-import {dispatch,arrivalSector} from "./runways.js?v=12b6b359d5";
-import {registration,initialCall} from "./contacts.js?v=12b6b359d5";
-import {liveFrame} from "./pavement.js?v=12b6b359d5";
-import {airportById,liveAirport} from "./fields.js?v=12b6b359d5";
-import {LiveChannel} from "./channel.js?v=12b6b359d5";
-import {FrequencyWorld} from "../radio/js/frequency-world.js?v=12b6b359d5";
-import {Visitors} from "./traffic.js?v=12b6b359d5";
-import {point} from "../radio/js/frequency-motion.js?v=12b6b359d5";
-import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=12b6b359d5";
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=12b6b359d5";
-import {landingIntent} from "../radio/js/pilot-meaning.js?v=12b6b359d5";
-import {observation} from "./weather.js?v=12b6b359d5";
-import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=12b6b359d5";
+import {dispatch,arrivalSector} from "./runways.js?v=26aa66a91c";
+import {registration,initialCall} from "./contacts.js?v=26aa66a91c";
+import {liveFrame} from "./pavement.js?v=26aa66a91c";
+import {airportById,liveAirport} from "./fields.js?v=26aa66a91c";
+import {LiveChannel} from "./channel.js?v=26aa66a91c";
+import {FrequencyWorld} from "../radio/js/frequency-world.js?v=26aa66a91c";
+import {positionCall} from "./ctaf.js?v=26aa66a91c";
+import {draw} from "./random.js?v=26aa66a91c";
+import {crossingClear,crossMidfield} from "./routes.js?v=26aa66a91c";
+import {Visitors} from "./traffic.js?v=26aa66a91c";
+import {point} from "../radio/js/frequency-motion.js?v=26aa66a91c";
+import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=26aa66a91c";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=26aa66a91c";
+import {landingIntent} from "../radio/js/pilot-meaning.js?v=26aa66a91c";
+import {observation} from "./weather.js?v=26aa66a91c";
+import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=26aa66a91c";
 
 // AIM 4-2-4. A student can identify on the initial call to each
 // controller. Remove only the self-description, then run every normal
@@ -42,14 +45,8 @@ function studentCheckIn(w,text,voice){
   return rest;
 }
 
-// Alternate midfield entry is a *quiet field* exercise. Cross at pattern
-// altitude, give the pattern and any arrival on the 45 priority. Never
-// turn the far-side overflight into a descending join (AC 90-66C App A).
-export function crossingClear(w){
-  return !w.field.tower&&!w.runway&&!w.slot&&![...w.planes.values()].some(a=>
-    ["arriving","crosswind","around","joiningDownwind","downwind","base","final",
-     "climb","entering","rolling","ready","hold"].includes(a.phase));
-}
+export {crossingClear};
+const directJoin=f=>"making a direct midfield entry for "+f.side+" downwind "+localRunway(f);
 
 class AirfieldTraffic extends Visitors {
   constructor(w,options){
@@ -59,9 +56,22 @@ class AirfieldTraffic extends Visitors {
     // the runway until the clearance and readback have both aired.
     if(options.mission==="delay")this.lineWait=22+(w.seed%9);
     this.quietEntry=options.mission==="midfield"&&!w.field.tower;
+    this.lull=options.mission==="free"&&w.start==="inbound"&&!w.field.tower&&
+      draw(w,"arrival-lull")<(w.density==="quiet"?.45:.18);
   }
   start(){
     const w=this.w;
+    if(this.lull){
+      // A gap between movements can occur at either airport. The next
+      // pilot's arrival time is set before the student makes a call.
+      const [transit,next,departure,local]=w.fleet,quiet=w.density==="quiet";
+      w.mix="open";
+      this.crossField(transit);
+      w.after(19+draw(w,"next-visit")*(quiet?120:76),()=>this.arrive(next));
+      w.after((quiet?148:106)+draw(w,"taxi-out")*45,()=>this.fromRamp(departure));
+      w.after(quiet?236:165,()=>this.arrive(local));
+      return;
+    }
     if(!this.quietEntry){
       super.start();
       // An independent FBO departure shares the Ground channel. The
@@ -146,10 +156,32 @@ export class LiveWorld extends FrequencyWorld {
       this.finish("Entry incomplete",true);
     });
   }
+  entryOptions(h){
+    const {entry:e,field:f,own:a}=this;
+    if(!this.free||f.tower||!e)return;
+    if(this.need==="inbound"&&e.overhead&&h.example&&crossingClear(this)){
+      h.alternative=h.example.replace("inbound to overfly midfield, "+localRunway(f),directJoin(f));
+      h.detail+=" A direct midfield entry is also possible while the pattern and 45° are clear. Cross level at 1,000 ft and yield to other traffic.";
+    }
+    if(this.need==="reviseEntry"){
+      h.title="Announce the revised entry";
+      h.detail="Yield to traffic. Announce the higher crossing at 1,500 ft and return on the 45°.";
+      h.example=positionCall(this);
+      return;
+    }
+    if(this.need!=="listen"||!e.direct)return;
+    if(a.phase==="approaching"){
+      h.title="Approach for direct midfield";
+      h.detail="Reach 1,000 ft before crossing. Keep checking the pattern and the 45°. If traffic develops, stay outside and revise the entry.";
+    }else if(a.phase==="entry"){
+      h.title="Direct midfield entry";
+      h.detail="Stay level at 1,000 ft. Yield to pattern traffic and arrivals on the 45°. Report when established on "+f.side+" downwind.";
+    }
+  }
   directCue(){
     const f=this.field;
     return {title:"Direct midfield entry",detail:entryLocation(this)+". Use this entry only in a quiet pattern. Stay level and yield to pattern traffic and arrivals on the 45°.",
-      example:`${f.short} traffic, ${this.cs.fullSpoken}, making a direct midfield entry for ${f.side} downwind ${localRunway(f)}, ${f.short}.`};
+      example:`${f.short} traffic, ${this.cs.fullSpoken}, ${directJoin(f)}, ${f.short}.`};
   }
   preview(text,voice=false){
     // A typed call copied from Help can include its quotation marks.
@@ -157,6 +189,10 @@ export class LiveWorld extends FrequencyWorld {
     if(!voice)text=String(text??"").trim().replace(/^[“"‘'](.+)[”"’']$/s,"$1").trim();
     const declared=studentCheckIn(this,text,voice);
     const base=super.preview(declared||text,voice);
+    // The PTT snapshot validates the reported position. Check live
+    // traffic too, in case another pilot joined during a long call.
+    if(base.direct&&["inbound","inboundUpdate"].includes(base.act)&&(!crossingClear(this)||this.frame.range(this.own.p)<3.4))
+      return {issue:true,hint:"Recheck traffic and distance. Keep the higher crossing and return on the 45°."};
     if(declared&&!base.issue&&base.act!=="repeat")return {...base,studentPilot:true};
     if(this.need!=="direct"||base.act==="query")return base;
     const f=this.field;
@@ -184,11 +220,7 @@ export class LiveWorld extends FrequencyWorld {
     this.calls++;
     this.plan=result.plan;
     this.expect("listen");
-    const f=this.frame;
-    this.own.move("entry",[point(0,f.center,1000),point(0,f.down,1000),point(55,f.down,1000)],59,()=>{
-      this.note("Direct midfield","You crossed level at pattern altitude with no conflicting traffic on the 45° or in the pattern.");
-      this.beginDownwind(true);
-    });
+    crossMidfield(this);
     return result;
   }
 }

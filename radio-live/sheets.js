@@ -1,12 +1,13 @@
-import {callParts} from "./call-parts.js?v=12b6b359d5";
-import {rehearsal,bindRehearsal} from "./rehearsal.js?v=12b6b359d5";
-import {exampleParts} from "./example.js?v=12b6b359d5";
-import {offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=12b6b359d5";
-import {spellString} from "../radio/js/callsign.js?v=12b6b359d5";
-import {flightForecasts,degrees,ends} from "./runways.js?v=12b6b359d5";
-import {moreCalls} from "./cues.js?v=12b6b359d5";
-import {available,airportById,frequencyFields,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=12b6b359d5";
-import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=12b6b359d5";
+import {callParts} from "./call-parts.js?v=26aa66a91c";
+import {rehearsal,bindRehearsal} from "./rehearsal.js?v=26aa66a91c";
+import {exampleParts} from "./example.js?v=26aa66a91c";
+import {offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=26aa66a91c";
+import {spellString} from "../radio/js/callsign.js?v=26aa66a91c";
+import {airportColumns} from "./fields.js?v=26aa66a91c";
+import {flightForecasts,degrees,runwayCaption} from "./runways.js?v=26aa66a91c";
+import {moreCalls} from "./cues.js?v=26aa66a91c";
+import {available,airportById,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=26aa66a91c";
+import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=26aa66a91c";
 
 const options=(list,selected)=>list.map(([v,label])=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(label)}</option>`).join("");
 const select=(id,label,list,value)=>`<label class="select-row">${label}<select id="${id}">${options(list,value)}</select></label>`;
@@ -163,11 +164,10 @@ export function sheets(app){
     let field=f.config.field,mission=f.mission,start=group(f.config.start),dir=f.config.direction;
     let wind=f.config.wind||"";
     const forecast=()=>[["","Vary each flight"],...flightForecasts(field,mission.id).map(r=>[r.wind,degrees(r.wind)+"° at "+r.speed+" kt"])];
-    const label=a=>a.metro?"4 runways":"RWY "+ends[a.id].map(t=>t.rw).sort((a,b)=>a-b).join("/");
     header("New flight",
-      `<div id="flight-options"><div id="field" aria-label="Airport" role="group">${[true,false].map(tower=>
-        `<div class="airports">${eyebrow(tower?"Towered":"Non-towered")}${frequencyFields.filter(a=>!!a.tower===tower).map(a=>
-          `<button type="button" data-field="${a.id}" class="flight-card"><strong>${esc(a.name)}</strong><span>${cap(a.density)} · ${label(a)}</span></button>`).join("")}</div>`).join("")}</div>`+
+      `<div id="flight-options"><div id="field" aria-label="Airport" role="group">${airportColumns.map(({title,fields})=>
+        `<div class="airports">${eyebrow(title)}${fields.map(a=>
+          `<button type="button" data-field="${a.id}" class="flight-card"><strong>${esc(a.name)}</strong><span>${cap(a.density)} · ${runwayCaption(a)}</span></button>`).join("")}</div>`).join("")}</div>`+
       `${select("wind","Wind",forecast(),wind)}
       <div class="group">${eyebrow("Start at")}<div class="segments">${starts.map(([id,name])=>`<button class="choice" data-start="${id}" type="button">${name}</button>`).join("")}</div></div>
       <div class="group">${eyebrow("Flight goal")}<div id="missions"></div></div>

@@ -1,15 +1,15 @@
 // Visitors use the same runway and traffic clock as the student. Their
 // first call, readback and flight path refer to the same intent.
-import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=12b6b359d5";
-import {turnSide} from "../radio/js/frequency-pilot.js?v=12b6b359d5";
-import {curve,point} from "../radio/js/frequency-motion.js?v=12b6b359d5";
-import {sharesRoad,parkingRoad} from "./ground-routes.js?v=12b6b359d5";
-import {askForSpace} from "./advisory.js?v=12b6b359d5";
-import {closeSector} from "./ctaf-lines.js?v=12b6b359d5";
-import {sector} from "./routes.js?v=12b6b359d5";
-import {positionLine} from "./transmission.js?v=12b6b359d5";
-import {vectorSpeed} from "./radar.js?v=12b6b359d5";
-import {draw} from "./channel.js?v=12b6b359d5";
+import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=26aa66a91c";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=26aa66a91c";
+import {curve,point} from "../radio/js/frequency-motion.js?v=26aa66a91c";
+import {sharesRoad,parkingRoad} from "./ground-routes.js?v=26aa66a91c";
+import {askForSpace,readPilotQuestion} from "./advisory.js?v=26aa66a91c";
+import {closeSector} from "./ctaf-lines.js?v=26aa66a91c";
+import {sector} from "./routes.js?v=26aa66a91c";
+import {positionLine} from "./transmission.js?v=26aa66a91c";
+import {vectorSpeed} from "./radar.js?v=26aa66a91c";
+import {draw} from "./channel.js?v=26aa66a91c";
 
 const visibleAfterExit=55,transitSpeed=11/90;
 
@@ -472,6 +472,20 @@ export class Visitors extends LocalTraffic{
           }
         }
       }
+      if(["where","howFar","patternCheck","spacingCheck","extendReady"].includes(key)){
+        // A question prompted by the student's flight is useful only
+        // when both aircraft can finish the exchange on the same leg.
+        // A cut-off or unmonitored call never creates a required reply.
+        const {valid,end}=options,visit=w.com?.visit;
+        const tuned=()=>w.tuned==="ctaf"&&w.com?.visit===visit;
+        const q=super.offer(a,side,key,{...options,
+          valid:()=>tuned()&&(!valid||valid())&&w.own.remaining>seconds+10&&
+            (key!=="spacingCheck"||a.remaining>seconds+9),
+          end:()=>{if(tuned())end?.();}
+        });
+        const seconds=w.air.duration(q);
+        return q;
+      }
       if(key==="behind"&&a.extend)key=this.choice(a,"follow")<.5?"second":"extended";
       if(key==="wait"&&["base","final"].includes(w.own.phase)&&w.plan==="full"&&this.choice(a,"wait")<.5)key="waitingFor";
     }
@@ -527,6 +541,7 @@ export class Visitors extends LocalTraffic{
     }
     super.approach(a);
   }
+  readQuestion(w,c){return readPilotQuestion(w,c);}
   position(a){
     const w=this.w,f=w.frame;
     if(!a||w.field.tower)return false;

@@ -1,11 +1,11 @@
-import {nextStep} from "./guidance.js?v=12b6b359d5";
-import {tuner} from "./tuner.js?v=12b6b359d5";
-import {Flight,configuration,locationOf} from "./flight.js?v=12b6b359d5";
-import {compassName} from "./routes.js?v=12b6b359d5";
-import {createChart} from "./chart.js?v=12b6b359d5";
-import {Receiver} from "./receiver.js?v=12b6b359d5";
-import {sheets} from "./sheets.js?v=12b6b359d5";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=12b6b359d5";
+import {nextStep} from "./guidance.js?v=26aa66a91c";
+import {tuner} from "./tuner.js?v=26aa66a91c";
+import {Flight,configuration,locationOf} from "./flight.js?v=26aa66a91c";
+import {compassName} from "./routes.js?v=26aa66a91c";
+import {createChart} from "./chart.js?v=26aa66a91c";
+import {Receiver} from "./receiver.js?v=26aa66a91c";
+import {sheets} from "./sheets.js?v=26aa66a91c";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=26aa66a91c";
 
 const key="sqs.radio.live.v1";
 function read(name){
@@ -48,12 +48,7 @@ export function createRadio(){
     if(focus)$(typed?"words":"ptt").focus({preventScroll:true});
     if(focus&&typed)revealControls();
   }
-  function edit(words,message){
-    if(words)$("words").value=words;
-    alert(message,8);
-    switchEntry(true);
-  }
-  const rx=new Receiver(prefs,{changed,alert,edit});
+  const rx=new Receiver(prefs,{changed,alert});
   const drafts=new Map();
   let shownReply;
   // Notes never enter the PTT buffer, even on a frequency change. They
@@ -199,6 +194,7 @@ export function createRadio(){
     // The student may deny permission during an off-air check, after
     // the flight has already started. Keep the typed radio usable.
     if(p.denied)typed=true;
+    $("keyboard").disabled=!!rx.state;
     const need=p.supported&&!rx.voice;
     const state=rx.state;
     show("type-row",typed);show("voice-row",!typed);
@@ -350,7 +346,7 @@ export function createRadio(){
     const delta=lastTime?Math.max(0,Math.min(.28,(now-lastTime)/1000)):0;
     lastTime=now;
     if(live&&!rx.paused&&!w.done){
-      rx.advance(delta,$("words").value);
+      rx.advance(delta,typed&&$("words").value);
       if(queued&&flight.canJoin)join();
       if(w.done){open("review");render();}
       else{

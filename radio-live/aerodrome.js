@@ -2,7 +2,7 @@
 // taxiway stations and holding positions from the airport file. Widths
 // are exaggerated, like the airplane symbols on a sectional diagram.
 // FAA AIM 2-3 and AC 150/5340-1M (see also runway-markings.js).
-import {designator,runwayPlan,runwayPaint} from "../radio/js/runway-markings.js?v=12b6b359d5";
+import {designator,runwayPlan,runwayPaint} from "../radio/js/runway-markings.js?v=26aa66a91c";
 
 export const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const TAU=Math.PI*2;
@@ -78,7 +78,7 @@ export function surfacePlan(w){
   const width=tower?22:17,tw=tower?10.5:9;
   const finish=Math.round(f.local(seg[2],seg[3]).u);
   const art=runwayArt(r,half,width,half-Math.abs(finish));
-  return {field:w.field.id,active:w.field.rw,off:w.field.ops?.hand,exit:f.mapPoint?.(w.frame.exit),
+  return {field:w.field.id,active:w.field.rw,off:w.field.ops?.hand,exitId:w.field.ops?.off,exit:f.mapPoint?.(w.frame.exit),
     reciprocal:f.reciprocal,secondary:w.field.metro?a.runways.slice(1):null,
     r,...art,width,tw,half,connectors,rail,y,tower,parallel:lane.id,bayPath:f.bayPath,
     rampIn:f.rampIn.map(p=>[p.u,p.v]),gate:f.gate,
@@ -121,16 +121,34 @@ function arrow(c,x,y,h,left){
 const boardCells=(h,faces)=>faces.map(([kind,label,dir])=>h*(kind==="boundary"?1.45:
     Math.max(1,.48+label.length*.48+(kind==="dir"?dir==="both"?1.72:.86:0))));
 export const boardWidth=(h,faces)=>boardCells(h,faces).reduce((a,b)=>a+b);
-export function signBoard(c,x,y,h,faces,anchor="center"){
+export function signFade(t){
+  t=clamp(t,0,1);
+  return t*t*(3-2*t);
+}
+// Clip a board as one unit so the edge of the viewport or a toolbar
+// can't turn “32R” into “32”. Fade the last few screen pixels rather
+// than moving the sign to a different patch of grass as the map pans.
+export function signBoard(c,x,y,h,faces,anchor="center",view){
   const widths=boardCells(h,faces);
   const width=widths.reduce((a,b)=>a+b);
   const left=x-(anchor==="center"?width/2:anchor==="right"?width:0);
   let u=left;
   const matrix=c.getTransform();
   // Never show half of a runway number at the edge of a zoomed chart.
-  if(left*matrix.a+matrix.e<2||(left+width)*matrix.a+matrix.e>c.canvas.width-2)return null;
   const top=y-h/2;
-  if(top*matrix.d+matrix.f<1||(top+h)*matrix.d+matrix.f>c.canvas.height-1)return null;
+  const edge=Math.min(left*matrix.a+matrix.e-2,c.canvas.width-2-(left+width)*matrix.a-matrix.e,
+    top*matrix.d+matrix.f-1,c.canvas.height-1-(top+h)*matrix.d-matrix.f);
+  if(edge<=0)return null;
+  const oldAlpha=c.globalAlpha??1;
+  if(view){
+    const {k,controls,opacity}=view,ky=k*matrix.d/matrix.a;
+    let gap=Infinity;
+    for(const [a,b,w,d] of controls){
+      gap=Math.min(gap,Math.max((a-left-width)*k,(left-a-w)*k,(b-top-h)*ky,(top-b-d)*ky));
+    }
+    if(gap<=0||opacity<=0)return null;
+    c.globalAlpha=oldAlpha*opacity*signFade(Math.min(gap/3.5,edge*k/matrix.a/10));
+  }
   box(c,u-.1*h,top-.1*h,width+.22*h,h*1.37,"#08151a99",.12*h);
   for(const offset of [.23,.77])box(c,u+offset*width-.05*h,top+h,.1*h,.24*h,"#8696a0");
   box(c,u-.085*h,top-.08*h,width+.17*h,h*1.16,"#071011",.07*h);
@@ -158,7 +176,8 @@ export function signBoard(c,x,y,h,faces,anchor="center"){
     u+=size;
     if(i<faces.length-1)box(c,u-.04*h,top,.08*h,h,"#080e10");
   }
-  return [left-.12*h,top-.1*h,width+.24*h,1.45*h];
+  if(view)c.globalAlpha=oldAlpha;
+  return [left-.12*h,top-.1*h,width+.24*h,1.45*h,faces.some(([kind])=>kind==="rw")];
 }
 
 export function runway(c,p,k){
@@ -321,15 +340,13 @@ function taxiways(c,p,k){
 }
 
 function signs(c,p,k,exitView,boxes,controls){
-  if(k<.86)return;
+  if(k<=.68)return;
   const {tw,rail,parallel:id}=p;
-  const h=clamp(16/k,4.43,8.1);
-  const sign=(x,y,h,faces,anchor)=>{
-    const w=boardWidth(h,faces),l=x-(anchor==="left"?0:anchor==="right"?w:w/2);
-    if(controls.some(([a,b,u,v])=>l<a+u&&l+w>a&&y-h*.6<b+v&&y+h*.8>b))return;
-    const bounds=signBoard(c,x,y,h,faces,anchor);
+  const h=clamp(17.5/k,4.43,8.5);
+  const mandatory=signFade((k-.68)/.38),detail=signFade((k-1.04)/.56);
+  const sign=(x,y,h,faces,opacity=detail)=>{
+    const bounds=signBoard(c,x,y,h,faces,"center",{k,controls,opacity});
     if(bounds)boxes.push(bounds);
-    return bounds;
   };
   // All letters and arrows are from the cockpit. A departure from
   // the opposite end reverses the direction of taxi on the parallel.
@@ -339,33 +356,31 @@ function signs(c,p,k,exitView,boxes,controls){
   for(const t of p.connectors){
     // When exiting, the reverse face instead depicts the boundary.
     const back=exitView&&t.x===exitView;
-    const face=back?[["loc",t.id],["boundary",""]]:[["loc",t.id],["rw",t.rw]];
-    if(!sign(t.x+tw/2+2.03,t.y,h,face,"left"))
-      sign(t.x-tw/2-2.03,t.y,h,face,"right");
-    if(k<=1.6)continue;
+    const front=[["loc",t.id],["rw",t.rw]];
+    const face=back?[["loc",t.id],["boundary",""]]:front;
+    sign(t.x+tw/2+3.4+boardWidth(8.5,front)/2,t.y,h,face,mandatory);
+    if(!detail)continue;
     const atEnd=t.x===p.finish||t.x===p.start;
     if(!atEnd){
       // Exit signs go on the side of the exit, before the turn.
-      sign(t.x-side*(tw/2+1.94),p.y-p.width/2-3.25,Math.min(2.54,12/k+.94),
-        [["dir",t.id,turn]],toStart?"right":"left");
+      sign(t.x-side*(tw/2+6),p.y-p.width/2-3.55,Math.min(3.25,11/k+.8),[["dir",t.id,turn]]);
     }
     if(t.x*side>=lead*side-17)continue;
-    const size=clamp(14/k,3.55,5.23);
+    const size=clamp(15/k,3.55,6);
     const faces=[["loc",id],["dir",t.id,turn]];
     if(toStart)faces.reverse();
     // Keep the board on the approach side. A large run-up bay can
     // occupy the upper verge immediately before the final turn.
     const verge=atEnd||toStart?1:-1;
-    sign(t.x+side*(tw/2+2.8),rail+verge*(tw/2+size*.84),size,
-      faces,toStart?"left":"right");
+    const half=boardWidth(6,faces)/2;
+    const offset=Math.min(tw/2+3.4+half,Math.abs(lead-t.x)-half-10);
+    sign(t.x+side*offset,rail+verge*12.4,size,faces);
   }
-  if(k>1.5){
-    sign(lead-side*(tw/2+2),rail-15,clamp(12/k,3.1,5.1),
-      [["dir",id,toStart?"right":"left"]],toStart?"right":"left");
+  sign(lead+side*(tw/2+10),rail-15,clamp(15/k,3.1,7.4),[["dir",id,toStart?"right":"left"]],mandatory);
+  if(detail){
     const west=p.tower&&toStart;
-    sign(lead+(west?1:-1)*(tw/2+2),rail+10,clamp(12/k,2.76,5),
-      [["dir","FBO",west?"left":"right"]],west?"left":"right");
-  }else sign(lead+15,rail-14,h,[["loc",id]],"center");
+    sign(lead+(west?1:-1)*(tw/2+12),rail+12.5,clamp(14/k,2.76,5.75),[["dir","FBO",west?"left":"right"]]);
+  }
 }
 
 function hangar(c,b,k){

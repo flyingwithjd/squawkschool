@@ -1,7 +1,7 @@
-import {point} from "../radio/js/frequency-motion.js?v=12b6b359d5";
-import {inboundRange,assignEntry,startApproach} from "../radio/js/frequency-arrivals.js?v=12b6b359d5";
-import {draw} from "./channel.js?v=12b6b359d5";
-import {trackHeading} from "./radar.js?v=12b6b359d5";
+import {point} from "../radio/js/frequency-motion.js?v=26aa66a91c";
+import {inboundRange,assignEntry,startApproach} from "../radio/js/frequency-arrivals.js?v=26aa66a91c";
+import {draw} from "./channel.js?v=26aa66a91c";
+import {trackHeading} from "./radar.js?v=26aa66a91c";
 
 const rad=Math.PI/180;
 const sectors=["north","northeast","east","southeast","south","southwest","west","northwest"];
@@ -81,11 +81,52 @@ export function beginReturn(w,handedOff=false){
   }
 }
 
+// Alternate entry (AC 90-66C, App A). A high transit alone does not
+// close the pattern. Aircraft on the 45 and in the circuit go first.
+export function crossingClear(w){
+  return !w.field.tower&&!w.runway&&!w.slot&&![...(w.addressees||w.planes).values()].some(a=>
+    ["arriving","crosswind","around","joiningDownwind","downwind","base","final",
+     "climb","entering","rolling","ready","hold","taxi","joining","runup"].includes(a.phase));
+}
+export function crossMidfield(w){
+  const f=w.frame;
+  const seconds=Math.max(59,Math.round(w.frame.range(w.own.p)*30));
+  w.own.move("entry",[point(0,f.center,1000),point(0,f.down,1000),point(55,f.down,1000)],seconds,()=>{
+    w.note("Direct midfield","You crossed level at pattern altitude with no conflicting traffic on the 45° or in the pattern.");
+    w.beginDownwind(true);
+  });
+}
+export function approachMidfield(w){
+  const {entry:e,own:a,frame:f}=w;
+  e.direct=true;e.overhead=false;
+  w.expect("listen");
+  const gate=point(0,f.center-f.side*3*f.nm,1000);
+  // The initial report doesn't reserve an entry. Reassess at about
+  // five miles, and once more before crossing at pattern altitude.
+  const check=()=>{
+    if(crossingClear(w))return true;
+    e.direct=false;e.overhead=true;e.closerReported=false;
+    startApproach(w);
+    w.note("Traffic on the entry","You yielded before midfield. Announce the revised plan to cross above the pattern at 1,500 ft and return on the 45°.");
+    w.expect("reviseEntry");
+    // This is a pilot report, never a clearance. If a call is missed,
+    // keep flying the higher route and prompt the usual overhead call.
+    w.after(29,()=>{if(w.entry===e&&w.need==="reviseEntry")w.missed("change of entry");});
+    return false;
+  };
+  const distance=f.range(a.p);
+  a.move("approaching",[gate],Math.max(23,(distance-3)*9),()=>{if(check())crossMidfield(w);});
+  if(distance>5)w.after((distance-5)*9,()=>{
+    if(w.entry===e&&e.direct&&a.phase==="approaching")check();
+  });
+}
+
 // A return starts from the actual sector of departure. Route to the
 // correct side of the airport outside the pattern before joining the
 // usual entry. No runway crossing at traffic pattern altitude.
-export function returningEntry(w){
-  if(!w.entry?.returning||w.entry.straight){startApproach(w);return;}
+export function returningEntry(w,direct=false){
+  const approach=()=>direct?approachMidfield(w):startApproach(w);
+  if(!w.entry?.returning||w.entry.straight){approach();return;}
   const a=w.own,f=w.frame,far=w.entry.overhead;
   const origin=radial(w);
   const gate=far?point(0,f.center-f.side*5*f.nm,2500):point(-f.nm,f.down+f.side*3*f.nm,2500);
@@ -100,8 +141,8 @@ export function returningEntry(w){
     path.push(pointAt(w,distance,bearing,2500));
   }
   w.expect("listen");
-  if(Math.abs(turn)<10){startApproach(w);return;}
-  a.move("reposition",path,Math.max(14,Math.abs(turn)*.77),()=>startApproach(w));
+  if(Math.abs(turn)<10){approach();return;}
+  a.move("reposition",path,Math.max(14,Math.abs(turn)*.77),approach);
 }
 export function updateEntry(w){
   if(w.own.phase!=="inbound")return;
@@ -121,7 +162,7 @@ export function handleEntry(w,p){
   switch(p.act){
     case "inbound":
       w.plan=p.plan;
-      if(!w.field.tower)returningEntry(w);
+      if(!w.field.tower)returningEntry(w,p.direct);
       else if(!p.atis)w.order("check"+w.info,"entryWeather");
       else inboundOrder(w);
       break;

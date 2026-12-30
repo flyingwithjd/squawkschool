@@ -1,4 +1,4 @@
-import {positions} from "./pilot-meaning.js?v=12b6b359d5";
+import {positions} from "./pilot-meaning.js?v=26aa66a91c";
 
 // A position is a statement about the aircraft at push-to-talk. A request
 // to enter a leg and a readback promising a future report aren't positions.
@@ -8,7 +8,11 @@ const otherTraffic=/\b(?:following|behind|watching|traffic (?:on|turning) (?:the
 
 export function ownReport(w,text){
   const station=w.field.short.toLowerCase()+" traffic";
-  return text.replace(station,"").split(otherTraffic)[0]
+  // “Number two to the Mooney on final” describes another pilot.
+  // Preserve the student's own leg before the reference. Live CTAF
+  // checks the separately named traffic against the actual sequence.
+  const report=w.free&&!w.field.tower?text.split(/\b(?:follow|number (?:[234]|two|three|four) to)\b/)[0]:text;
+  return report.replace(station,"").split(otherTraffic)[0]
     .split(/\b(?:then|after (?:the |this )?|request(?:ing)?|will (?:be |make )?|plan(?:ning)? to|inbound for)\b/)[0];
 }
 

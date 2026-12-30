@@ -1,12 +1,12 @@
-import {drawMetro,metroPlan,junctionBoard,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=12b6b359d5";
-import {overview} from "./overview.js?v=12b6b359d5";
-import {airspaceRing,camera,keepInView,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=12b6b359d5";
-import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=12b6b359d5";
-import {mapInput} from "./map-input.js?v=12b6b359d5";
-import {terrain} from "./terrain.js?v=12b6b359d5";
-import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=12b6b359d5";
-import {plane,beacon} from "./aircraft.js?v=12b6b359d5";
-import {radioAircraft} from "../radio/js/callsign.js?v=12b6b359d5";
+import {drawMetro,metroPlan,junctionBoard,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=26aa66a91c";
+import {overview} from "./overview.js?v=26aa66a91c";
+import {airspaceRing,camera,keepInView,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=26aa66a91c";
+import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=26aa66a91c";
+import {mapInput} from "./map-input.js?v=26aa66a91c";
+import {terrain} from "./terrain.js?v=26aa66a91c";
+import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=26aa66a91c";
+import {plane,beacon} from "./aircraft.js?v=26aa66a91c";
+import {radioAircraft} from "../radio/js/callsign.js?v=26aa66a91c";
 
 const amber="#ffbd58",green="#7aebbf",sky="#9edbff",dark="#0e1a26";
 const round=n=>Math.round(n);
@@ -129,7 +129,7 @@ function pickLabel(c,marker,str,layout,compact){
   // A crossing can occupy both axes through the airplane. Search
   // beyond the hold signs for the student and the traffic ahead.
   // Use the compact tail for the latter to preserve the runway paint.
-  if(!obstructed&&(marker.own||marker.runwayTraffic&&str===marker.a.actor.tail)){
+  if(marker.own||marker.runwayTraffic&&str===marker.a.actor.tail){
     for(let reach=34;reach<=132;reach+=10)for(let i=0;i<16;i++){
       const t=i*Math.PI/8;
       const l={x:round(x-w/2+reach*Math.cos(t)),y:round(y-h/2+reach*Math.sin(t)),w,h,str};
@@ -313,7 +313,7 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     const airbornePoint=p=>project(locate(p));
     const exit=["rollout","clear","parking"].includes(w.own.phase)?
       p.secondary?w.field.ops.off:Math.round(locate(w.frame.exit).u):0;
-    const board=p.secondary&&!flight.monitoring&&k>1.55?junctionBoard(w):null;
+    const board=p.secondary&&!flight.monitoring&&k>1.04?junctionBoard(w):null;
     const key=[round(u*k*2),round(v*ky*2),round(k*1000),exit,board?.key].join("/");
     if(!force&&!movedTools&&key===baseKey&&lastDraw===w.now)return;
     lastDraw=w.now;
@@ -353,12 +353,13 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     const ring=airspaceRing(c,chart,project,W,H);
     const diagram=p.secondary&&(view==="field"||view==="follow"&&w.northRamp&&scale===null);
     if(p.secondary&&!flight.monitoring)drawClearance(c,w,airbornePoint,k,diagram);
-    const avoid=boxes.map(([x,y,width,height])=>{
+    const avoid=boxes.map(([x,y,width,height,mandatory])=>{
       const [a,b]=project({u:x,v:y});
-      return {x:a,y:b,w:width*k,h:height*ky};
+      return {x:a,y:b,w:width*k,h:height*ky,mandatory};
     });
+    // Edge contacts may cover paint on a crowded phone, never a runway ID.
+    const layout={avoid,W,H,preferred,tools:[...obstacles,...avoid.filter(b=>b.mandatory)]};
     avoid.push(...obstacles);
-    const layout={avoid,W,H,preferred,tools:[...obstacles]};
     hits=[];
     for(const sign of [-1,1]){
       const [x,y]=project({u:sign*(p.half-17),v:p.y});
@@ -383,9 +384,11 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
       // The field view can put both a lined-up aircraft and one just
       // behind the hold bars in a 25 px space. Keep the silhouettes
       // separate and let the halo identify ownship at chart scale.
-      const surface=a.p.ft<2&&k<1.6;
+      // Keep taxiing wings inside the verge at intermediate phone zoom.
+      // A sign stays put even as an aircraft passes alongside it.
+      const surface=a.p.ft<2;
       const span=atBar?Math.min(spanAtScale,Math.max(own?16:12,13*k)):
-        surface?Math.min(spanAtScale,Math.max(own?18:13,21*k)):spanAtScale;
+        surface?Math.min(spanAtScale,Math.max(own?18:13,14*k)):spanAtScale;
       const r=span*.61,pad=Math.min(12,r*.63);
       const visible=x>=pad&&x<=W-pad&&y>=pad&&y<=H-pad&&
         !obstacles.some(b=>cross(b,{x:x-pad,y:y-pad,w:2*pad,h:2*pad}));
@@ -408,7 +411,7 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     stripLabels(c,layout,project,k,compact,cross,p,view==="field"||diagram);
     const edge=edgeContacts(outside,layout,compact);
     avoid.push(...edge);
-    if(p.secondary&&(diagram||k>.41))taxiLabels(c,layout,project,k,cross);
+    if(p.secondary)taxiLabels(c,layout,project,k,cross,diagram);
     for(const m of markers.sort((a,b)=>a.a.p.ft-b.a.p.ft||Number(a.own)-Number(b.own))){
       const {a,x,y,span,r,own,live,heading}=m;
       c.globalAlpha=m.opacity;

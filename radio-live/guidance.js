@@ -1,5 +1,5 @@
-import {canUpdatePosition} from "./ctaf.js?v=12b6b359d5";
-import {speakRunway} from "../radio/js/callsign.js?v=12b6b359d5";
+import {canUpdatePosition} from "./ctaf.js?v=26aa66a91c";
+import {speakRunway} from "../radio/js/callsign.js?v=26aa66a91c";
 
 // Short listening cues only. The example and the details of a clearance
 // live in Help. Nothing here sends a call, moves the airplane or grades it.

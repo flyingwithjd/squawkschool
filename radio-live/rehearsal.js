@@ -1,5 +1,5 @@
-import {incompleteCheckIn} from "./guidance.js?v=12b6b359d5";
-import {$,icon} from "./ui.js?v=12b6b359d5";
+import {incompleteCheckIn} from "./guidance.js?v=26aa66a91c";
+import {$,icon} from "./ui.js?v=26aa66a91c";
 
 // Practice stays in the Help sheet. It uses the same local speech
 // recognizer as COM, but only previews a call against the paused world.
@@ -58,6 +58,7 @@ export function bindRehearsal(rx,example,stopPlayback,live){
     const heard=voice?text:"";
     if(uncertain)return show("Check what the mic heard and try again.","retry",heard);
     if(parsed.issue)return show(parsed.hint||"Check the example and try again.","retry",heard);
+    if(parsed.tip)return show("Understood. "+parsed.tip,"good",heard);
     const gap=incompleteCheckIn(w,parsed);
     // When Ground asks only where you are parked, answering that
     // question is a complete response. The ATIS check comes next.

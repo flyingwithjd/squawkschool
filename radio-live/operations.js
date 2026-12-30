@@ -1,17 +1,18 @@
-import {explicitlyNeedsTime,processDepartureQueue,readDepartureQueue,startDelay} from "./departure-queue.js?v=12b6b359d5";
-import {readExitCrossing,processExitCrossing} from "./exit-crossing.js?v=12b6b359d5";
-import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=12b6b359d5";
-import {readTransition,processTransition,checkTransition} from "./transition.js?v=12b6b359d5";
-import {readAdvisory,answerAdvisory} from "./advisory.js?v=12b6b359d5";
-import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=12b6b359d5";
-import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=12b6b359d5";
-import {LiveWorld} from "./world.js?v=12b6b359d5";
-import {draw} from "./channel.js?v=12b6b359d5";
-import {wantsProgressive} from "./taxi-readback.js?v=12b6b359d5";
-import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=12b6b359d5";
-import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=12b6b359d5";
-import {radarName,radarFrequency} from "./radar-lines.js?v=12b6b359d5";
-import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=12b6b359d5";
+import {shortAnswer} from "./replies.js?v=26aa66a91c";
+import {explicitlyNeedsTime,processDepartureQueue,readDepartureQueue,startDelay} from "./departure-queue.js?v=26aa66a91c";
+import {readExitCrossing,processExitCrossing,keepExitTower} from "./exit-crossing.js?v=26aa66a91c";
+import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=26aa66a91c";
+import {readTransition,processTransition,checkTransition} from "./transition.js?v=26aa66a91c";
+import {readAdvisory,answerAdvisory} from "./advisory.js?v=26aa66a91c";
+import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=26aa66a91c";
+import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=26aa66a91c";
+import {LiveWorld} from "./world.js?v=26aa66a91c";
+import {draw} from "./channel.js?v=26aa66a91c";
+import {wantsProgressive} from "./taxi-readback.js?v=26aa66a91c";
+import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=26aa66a91c";
+import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=26aa66a91c";
+import {radarName,radarFrequency} from "./radar-lines.js?v=26aa66a91c";
+import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=26aa66a91c";
 
 // These describe the reception of an instruction. “Unable to copy” must
 // never decline an assigned vector, and “the crossing” isn't a readback.
@@ -131,6 +132,18 @@ export class FlyingWorld extends LiveWorld{
     return switched;
   }
   interpret(w,c){return interpret(w,c);}
+  preview(text,voice=false){
+    const reply=shortAnswer(this,text);
+    if(!reply)return super.preview(text,voice);
+    if(reply.issue||reply.act)return reply;
+    // The complete registration was matched above. Interpret the answer
+    // with the usual question-specific rules, including either/or checks.
+    const decision=super.preview(reply.answer+", "+this.cs.fullSpoken,voice);
+    if(decision.issue)return decision;
+    if(reply.tip)decision.tip=reply.tip;
+    if(voice&&reply.heard!==text)decision.heard=reply.heard;
+    return decision;
+  }
   snapshot(){
     const snap=super.snapshot();
     if(snap.addressees)for(const [id,a] of snap.addressees)a.p={...this.planes.get(id).p};
@@ -151,13 +164,19 @@ export class FlyingWorld extends LiveWorld{
       this.northRamp&&this.need==="listen"&&this.own.phase==="junction"&&!this.air.lastOwn;
   }
   onReadbackError(parsed){
+    if(parsed.explainID)this.air.received.at(-1).explainID=true;
+    if(this.need==="departure"&&["position","wrongRunway","sayFull","negativeTakeoff","askRight"].includes(parsed.reply))
+      this.departureCheck=null;
     // Store partial credit only on transmission. A preview, a low
     // confidence alternative or an old clearance cannot release a hold.
     const r=this.surfaceRoute;
     if(this.need==="taxiRead"&&r?.issued)
       r.holdDue=parsed.missingHold===r.issued.key?r.issued:null;
   }
-  handleCall(p){
+  handleCall(p,entry){
+    if(p.act==="identify"){this.repeat(false,true);return true;}
+    if(p.tip)entry.tip=p.tip;
+    if(p.heard){entry.original=entry.text;entry.text=p.heard;}
     if(p.studentPilot){
       this.air.studentPilot=true;
       this.note("Student pilot","You identified yourself to "+this.label+". In this exercise that controller will speak a little slower to you and leave more time to answer.");
@@ -188,7 +207,7 @@ export class FlyingWorld extends LiveWorld{
       if(this.depart)this.heldPlan=this.depart;
       if(this.delayExercise&&!this.departureQuery)this.delayExercise="start";
     }
-    if(processDepartureQueue(this,p))return true;
+    if(processDepartureQueue(this,p,entry?.text))return true;
     if(processExitCrossing(this,p)||processRoute(this,p)||processTransition(this,p)||answerAdvisory(this,p)||processRadar(this,p)||processSurface(this,p)||processTower(this,p)||handleEntry(this,p))return true;
     if(p.act==="report"&&p.plan==="tng"&&p.after){
       if(this.field.tower)this.newAfter=p.after;
@@ -341,8 +360,10 @@ export class FlyingWorld extends LiveWorld{
       need="exitOnly";
     }
     if(key==="handoff"&&this.stayWithTower){
-      // The requested exit was never transmitted. The pilot is already
-      // clear. Use a plain handoff instead of inventing an exit readback.
+      // The exit instruction expired before Tower could speak. Once
+      // clear at Bravo, ask where the pilot's going before deciding
+      // between a parallel crossing and a Ground handoff for taxi back.
+      if(keepExitTower(this)){key="parkQuery";need="parkWithTower";}
       this.stayWithTower=this.reportClear=this.exitTurn=false;
     }
     if(key==="downwindPlan"&&draw(this,"intent",this.laps)<.44)key="sayApproach";
@@ -414,7 +435,7 @@ export class FlyingWorld extends LiveWorld{
       waiting:false,standby:false,askDeparture:false,upwind:false,crossReadyAt:null,leftCall:false,outbound:false,
       following:false,continuing:false,extending:false,callBase:false,straightFinal:false,
       takingOff:false,patternAck:false,departureUntil:0,departingLead:null,short:false,
-      requestedBack:false,delayTurn:false,immediateAsked:false,checkedReady:false,departureQuery:false,heldPlan:null,departureReplyAt:null,newAfter:null,leavingAsked:false,changeTo:null,changeSide:null,afterClimb:null,stayWithTower:false,
+      requestedBack:false,delayTurn:false,immediateAsked:false,checkedReady:false,departureQuery:false,heldPlan:null,departureReplyAt:null,readyInquiry:null,departureCheck:null,newAfter:null,leavingAsked:false,changeTo:null,changeSide:null,afterClimb:null,stayWithTower:false,
       returnHandoff:false,returning:false,outsideUntil:null,identUntil:0,awaitReport:false,reportPoint:null,
       radar:null,radarClearance:null,radarOffered:false,code:"1200",squawkAssigned:this.field.tower&&draw(this,"code",this.legs)<.42});
   }

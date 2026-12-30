@@ -1,17 +1,76 @@
-import {PHONETIC,speakRunway} from "../radio/js/callsign.js?v=12b6b359d5";
-import {optionsFor,flightRoute,limitName,sharesRoad,parkingRoad} from "./ground-routes.js?v=12b6b359d5";
-import {checkTaxiReadback,clearAtExit,unassignedMove,wantsProgressive} from "./taxi-readback.js?v=12b6b359d5";
-import {draw} from "./random.js?v=12b6b359d5";
+import {PHONETIC,speakRunway} from "../radio/js/callsign.js?v=26aa66a91c";
+import {optionsFor,flightRoute,limitName,sharesRoad,parkingRoad} from "./ground-routes.js?v=26aa66a91c";
+import {checkTaxiReadback,clearAtExit,readMetro,unassignedMove,wantsProgressive} from "./taxi-readback.js?v=26aa66a91c";
+import {draw} from "./random.js?v=26aa66a91c";
 
 // Bravo connects these two landing ends directly to the other runway.
 // The other six exits either point away or require a turn onto a new
 // taxiway. Keep their usual Ground handoffs and clearance limits.
 const parallel={"5R":"5L","23L":"23R"};
-const otherParking=/\b(?:f ?b ?o|(?:south|east|west|cent(?:er|re)) (?:ramp|apron|parking)|terminal)\b/;
+const otherParking=/\b(?:f ?b ?o|(?:south|east|west|cent(?:er|re)) (?:ramp|apron|parking|hangars?|tie ?downs?)|terminal)\b/;
 const parking=/\b(?:ramp|apron|park(?:ing)?|hangars?|tie ?downs?)\b/;
+const anotherFlight=/\b(?:departure|take ?off|another (?:trip|circuit|lap|flight)|go again|back out|(?:taxi(?: back)?|back|return) (?:to|for) (?:the )?(?:active|runway|\d{1,2}[lr]?|five|two three))\b/;
+const directBack=/\btaxi (?:straight|direct(?:ly)?) back\b/;
+const bayRequest=words=>/\b(?:run ?ups?|run it up|engine checks?|run (?:our|my) checks|warm ?up)\b/.test(
+  words.replace(/\b(?:(?:run ?up|engine checks?) (?:is |are )?(?:complete[d]?|done|finished)|(?:completed|did|finished) (?:the |our |my )?run ?up)\b/g," "));
 const taxiways=new Set([...Object.values(PHONETIC).map(word=>word.toLowerCase()),"alpha","juliet"]);
-const eligible=w=>w.field.metro&&w.field.exit==="Bravo"&&parallel[w.field.rw]&&
-  w.station==="tower"&&w.own.phase==="clear"&&Math.hypot(w.own.p.u-w.frame.exit.u,w.own.p.v-w.frame.exit.v)<.1;
+const bravoExit=w=>w.field.metro&&w.field.exit==="Bravo"&&!!parallel[w.field.rw]&&parallel[w.field.rw]===w.field.parallel?.rw;
+const papaExit=w=>w.field.metro&&w.field.rw==="5L"&&w.field.exit==="Papa";
+const eligible=(w,bay=false)=>(bravoExit(w)||bay&&papaExit(w))&&w.station==="tower"&&w.own.phase==="clear"&&
+  Math.hypot(w.own.p.u-w.frame.exit.u,w.own.p.v-w.frame.exit.v)<.1;
+
+// At Bravo, parallel departures can meet a northbound taxi at either
+// Bravo or Charlie/Delta. Let Tower work the nearer crossing while the
+// other strip is in use. With no such traffic Ground can use November.
+export function planExitCrossing(w){
+  if(!w.free||w.finishPlan!=="full"||!bravoExit(w))return false;
+  const rw=parallel[w.field.rw],planes=[...w.planes.values()];
+  w.bravoRequest=null;
+  w.stayWithTower=w.stripTraffic?.gate.rw===rw||planes.some(a=>a.gate?.rw===rw&&
+    ["apron","toStrip","atStrip","ontoStrip","onStrip"].includes(a.phase));
+  // A primary-runway departure or arrival is waiting for our runway.
+  w.reportClear=w.stayWithTower&&planes.some(a=>!a.gate&&["hold","ready","final","straightIn"].includes(a.phase));
+  return true;
+}
+export const keepExitTower=w=>w.free&&w.stayWithTower&&eligible(w);
+
+// A destination can be volunteered in the exit readback, the report
+// clear or the answer to “where are you parking?” Keep the request
+// separate from both the exit readback and any authority to taxi.
+export function withBravoRequest(w,c,spec,answer){
+  if(!w.free||!bravoExit(w)&&!(papaExit(w)&&bayRequest(c.words)))return c.verified(spec,answer);
+  const named=namedReturn(w,c,w.field.rw);
+  if(named===false)return c.deny("Check the runway and side. The departure runway is "+w.field.rw+".");
+  const {words}=c,home=parking.test(words),needsBay=bayRequest(words);
+  const depart=needsBay||named||anotherFlight.test(words);
+  const back=depart||!home&&(directBack.test(words)||/\btaxi back\b/.test(words));
+  const hint="Give Tower your parking destination, the north ramp, or request taxi back for another departure.";
+  if(otherParking.test(words)||home&&depart)return c.deny(hint);
+  if(!home&&!back)return c.need==="parkWithTower"?undefined:c.verified(spec,answer);
+  // “Turn left at Bravo” can acknowledge the exit itself, but a
+  // destination never authorizes a subsequent turn or a crossing.
+  const movement=c.need==="exitOnly"?words.replace(/\bturn(?:ing)? (?:left|right) at (?:taxiway )?(?:bravo|b|papa|p)\b/,""):words;
+  if(unassignedMove({...c,words:movement})||/\b(?:via|onto|ground|switch(?:ing)?)\b/.test(words))
+    return c.deny("Stay at "+w.field.exit+" after exiting. Ask for a destination without adding a taxi route.");
+  const choice={back,progressive:wantsProgressive(words),needsBay};
+  return c.verified(named?{}:spec,c.need==="parkWithTower"?{...answer,...choice}:{...answer,bravoRequest:choice});
+}
+
+export function useBravoRequest(w){
+  const request=w.bravoRequest;
+  if(!request||!w.free||!eligible(w,request.needsBay))return false;
+  w.bravoRequest=null;
+  if(request.back){
+    // November is still ahead of us. No need to cross the parallel
+    // twice to get back to the departure end.
+    w.exitTurn=w.stayWithTower=w.reportClear=false;
+    w.requestedBack=true;
+    w.returnViaBay=!!request.needsBay;
+    w.progressive=request.progressive;
+    w.order("backGround","exit");
+  }else beginRoute(w,request.progressive);
+  return true;
+}
 export function addExitLines(f,book){
   const rw=parallel[f.rw];
   if(!f.metro||!rw)return;
@@ -28,18 +87,39 @@ export function startExitCrossing(w){
   return true;
 }
 
-// “Clear of 5L at Bravo, taxi back to 5R” has two different runway
-// references. Split at the request before interpreting “to five” as 25.
-function namedReturn(w,c,request){
-  const from=c.digits.split(/\b(?:taxi|back|return)\b/)[0];
+// A departure runway mentioned after the request is not a report of
+// the runway just cleared. A later answer to “where are you parking?”
+// needn't repeat the position already given to this controller.
+function reportedEnd(c,rw){
+  const from=c.digits.split(/\b(?:taxi|back|return|request(?:ing)?|run ?up|engine checks?)\b/)[0];
   const reported=[...from.matchAll(/\b(\d+) ?(left|right|l|r)?\b/g)];
-  const cleared=reported.length===1&&reported[0][2]&&
-    String(+reported[0][1])+reported[0][2][0].toUpperCase()===w.exitCrossing.runway;
-  const target=request.replace(/ (?:for (?:another )?departure|please)$/,"");
-  const rw=w.field.rw;
-  const approved=target===speakRunway(rw)||target===rw.toLowerCase()||
-    target===parseInt(rw)+" "+(rw.endsWith("L")?"left":"right");
-  return cleared&&approved;
+  if(!reported.length)return !c.ground||c.need==="parkingChoice";
+  return reported.length===1&&reported[0][2]&&String(+reported[0][1])+reported[0][2][0].toUpperCase()===rw;
+}
+
+// “Clear of 5L at Bravo, taxi back to 5R” has two different runway
+// references. Split at the request before “to five” can become 25,
+// or “to two three” can become 223 and hide a wrong runway side.
+// Return undefined if no departure runway was named.
+function namedReturn(w,c,rw){
+  if(!/\b(?:taxi|back|return)\b/.test(c.words))return;
+  const request=c.grade({}).spoken.replace(/ aircraftid$/,"")
+    .replace(/\b(?:one|1) (?:(?:taxi )?instruction |turn |step |taxiway |leg )?(?:at )?a time\b/,"")
+    .replace(/ +/g," ").trim();
+  // A correct position report does not resolve a side-only request or
+  // a request for a different, unspecified parallel.
+  const destination=request.slice(request.search(/\b(?:taxi|back|return)\b/));
+  if(/\b(?:runway (?:left|right|l|r)|(?:other|opposite|parallel|different|left|right) runway|(?:run ?up|bay|area) on (?:the )?(?:left|right))\b/.test(destination))
+    return false;
+  const named=request.match(/\b(?:taxi(?: back)?|back|return) (?:(?:to|towards?|for|on) )?(?:the )?(?:runway )?((?:\d|zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty).*)$/);
+  if(!named)return;
+  const target=named[1].replace(/ (?:please|thanks|thank you)$/,"")
+    .replace(/ for (?:another )?(?:departure|take ?off)$/,"")
+    .replace(/ (?:for|with a stop (?:in|at)) (?:a |the )?run ?up(?: (?:area|bay|pad))?$/,"")
+    .replace(/^(?:one|1) (?:four|4)\b|^fourteen\b/,"14").replace(/^(?:thirty|three|3) (?:two|2)\b/,"32")
+    .replace(/^(?:(?:oh|zero) )?five\b|^05/,"5").replace(/^(?:twenty|two|2) (?:three|3)\b/,"23")
+    .replace(/ ?(?:left|l)$/,"l").replace(/ ?(?:right|r)$/,"r");
+  return !!reportedEnd(c,rw)&&target===w.field.rw.toLowerCase();
 }
 
 function report(w,c){
@@ -53,17 +133,16 @@ function report(w,c){
   const progressive=wantsProgressive(words);
   const spec={...c.initial,runway:rw,runwayCritical:true};
   const canReturn=ground&&w.free&&w.exitCrossing.crossed;
-  // “One turn at a time” is a request for help, never a runway number.
-  const request=words.replace(/\b(?:one|1) (?:(?:taxi )?instruction |turn |step |taxiway |leg )?(?:at )?a time\b/,"").trim();
-  const named=request.match(/\b(?:taxi(?: back)?|back|return) (?:(?:to|towards?|for|on) )?(?:the )?(?:runway )?((?:\d|zero|one|two|three|four|five|six|seven|eight|nine).*)$/);
-  const back=/\b(?:for (?:another )?departure|another (?:departure|circuit|lap)|back to (?:the )?runway)\b/.test(words)||
-    named||/\btaxi back\b(?! (?:to|for) (?:the )?(?:north )?(?:parking|ramp|apron))/.test(words);
+  const named=namedReturn(w,c,rw);
+  if(named===false)return deny("You cleared Runway "+rw+" at Bravo. The departure runway is "+w.field.rw+".");
+  const back=anotherFlight.test(words)||named||directBack.test(words)&&!parking.test(words)||
+    /\btaxi back\b(?! (?:to|for) (?:the )?(?:north )?(?:parking|ramp|apron))/.test(words);
   if(canReturn&&back&&!parking.test(words)&&!otherParking.test(words)){
-    if(named&&!namedReturn(w,c,named[1]))
-      return deny("You cleared Runway "+rw+" at Bravo. The departure runway is "+w.field.rw+".");
     return verified(named?c.initial:spec,{act:"metroTaxi",afterTower:true,back:true,progressive:progressive||w.progressive});
   }
-  if(otherParking.test(words)||back||/\b(?:departure|another flight)\b/.test(words)||!parking.test(words))
+  // A request for progressive instructions can refer to the parking
+  // destination already supplied to Tower, after the crossing only.
+  if(otherParking.test(words)||back||!parking.test(words)&&!(canReturn&&progressive))
     return deny(canReturn?"Choose the north ramp or request taxi back for another departure.":"Include your parking destination, the north ramp.");
   return verified(spec,{act:ground?"exitGround":"exitReport",progressive});
 }
@@ -119,13 +198,45 @@ function readHandoff(w,c,rw){
 
 export function readExitCrossing(w,c){
   const x=w.exitCrossing;
-  if(!x&&w.free&&c.need==="parkWithTower"&&eligible(w)){
-    if(otherParking.test(c.words)||parking.test(c.words)&&/\b(?:departure|another (?:trip|circuit|lap)|go again|via|onto)\b/.test(c.words))
-      return c.deny("Give Tower your parking destination, the north ramp, or request taxi back for another departure.","parkQuery");
-    // Taxi-back requests still follow the existing handoff. Keep a
-    // request for progressive taxi made during the parking inquiry.
-    if(parking.test(c.words)&&!unassignedMove(c))
-      return c.verified(c.optional,{act:"parkWithTower",progressive:wantsProgressive(c.words)});
+  // On the direct return to 5L or 5R, Kilo or November respectively
+  // leads through the bay after crossing 32L. A Tower-managed crossing
+  // at Bravo puts the 5R bay behind us, on the other side of 5L.
+  const destination=w.field.metro&&["exitOnly","clearTower","parkWithTower","exit","clear","parkingChoice","exitGround"].includes(c.need);
+  const bay=destination&&bayRequest(c.words);
+  if(bay){
+    if(!w.free||x||!["5L","5R"].includes(w.field.rw))
+      return c.deny("The trainer has no route from here to the run-up area. Ask for the north ramp or say “request taxi back for departure.”");
+    if(c.need==="exit")
+      return c.deny("Acknowledge Tower’s instruction first. Once clear, request the run-up area from Ground.");
+  }
+  if(!x&&w.free&&c.need==="parkWithTower"&&eligible(w,bay)){
+    return withBravoRequest(w,c,c.optional,{act:"parkWithTower"});
+  }
+  if(!x&&w.free&&w.field.metro&&c.ground&&(c.need==="clear"||c.need==="parkingChoice")){
+    // Ground still needs a fresh position and destination. Preserve a
+    // request for progressive directions made on Tower before handoff.
+    const named=namedReturn(w,c,w.field.rw);
+    if(named===false)return c.deny("You cleared Runway "+w.field.rw+" at "+w.field.exit+". Check the departure runway and side.");
+    const progressive=wantsProgressive(c.words)||!!(w.requestedBack&&w.progressive);
+    const direct=directBack.test(c.words);
+    const needsBay=bay||!!(w.requestedBack&&w.returnViaBay&&!direct);
+    if(named||bay||direct&&!parking.test(c.words)&&!otherParking.test(c.words)){
+      const clear=c.need==="clear";
+      if(clear&&(!clearAtExit(w,c.digits)||!reportedEnd(c,w.field.rw)))
+        return c.deny("Report clear of Runway "+w.field.rw+" at "+w.field.exit+" before asking for taxi.");
+      if(unassignedMove(c)||parking.test(c.words)||otherParking.test(c.words)||/\b(?:via|onto)\b/.test(c.words))
+        return c.deny("Request one destination without adding a route. You’re clear at "+w.field.exit+".");
+      const spec=clear?{...c.initial,...(named?{}:c.runway)}:named?{}:c.optional;
+      return c.verified(spec,{act:"metroTaxi",back:true,progressive,needsBay});
+    }
+    if(!bravoExit(w)&&!w.returnViaBay)return;
+    const answer=readMetro(w,c);
+    if(answer.act==="parkingQuery"&&anotherFlight.test(c.words))return {act:"metroTaxi",back:true,progressive,needsBay};
+    if(answer.act==="metroTaxi"&&w.requestedBack){
+      const back=answer.back||progressive&&!parking.test(c.words);
+      return {...answer,progressive,back,needsBay:back&&needsBay};
+    }
+    return answer;
   }
   if(!x)return;
   if(c.need==="exitReport"||c.need==="exitGround")return report(w,c);
@@ -206,11 +317,11 @@ function advance(w,cross){
 }
 
 export function processExitCrossing(w,p){
-  // Tower already knows the destination on this free-flight branch.
-  // Keep the ordinary handoff when the pilot asks to taxi back.
-  if(w.free&&p.act==="parkWithTower"&&!p.back&&eligible(w)){
-    beginRoute(w,p.progressive);
-    return true;
+  if(p.bravoRequest)w.bravoRequest=p.bravoRequest;
+  if(p.act==="clearTower"&&useBravoRequest(w))return true;
+  if(w.free&&p.act==="parkWithTower"&&eligible(w,p.needsBay)){
+    w.bravoRequest={back:!!p.back,progressive:!!p.progressive,needsBay:!!p.needsBay};
+    return useBravoRequest(w);
   }
   if(!w.exitCrossing)return false;
   switch(p.act){

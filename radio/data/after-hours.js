@@ -1,8 +1,8 @@
 // The Liberty layout is unchanged after hours. Its training chart calls
 // for right traffic on 32 and lists 118.1 as CTAF when Tower is closed.
 // The user is told the verified status. Silence alone proves nothing.
-import {practice,item,position,moving} from "./practice-kit.js?v=12b6b359d5";
-import {cherokee,skyhawk,bonanza} from "./traffic.js?v=12b6b359d5";
+import {practice,item,position,moving} from "./practice-kit.js?v=26aa66a91c";
+import {cherokee,skyhawk,bonanza} from "./traffic.js?v=26aa66a91c";
 const ref="AIM 4-1-9 · 3-2-5 · AC 90-66C";
 const note="You’ve verified the published hours and current notices. Liberty Tower is closed. Use the published CTAF, 118.1.";
 const selfAnnounce=["cleared","approved","line up and wait","request taxi","requesting taxi","contact ground",

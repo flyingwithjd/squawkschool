@@ -1,12 +1,12 @@
-import {endTurn,mayStart} from "./cadence.js?v=12b6b359d5";
-import {resolveCall} from "./transmission.js?v=12b6b359d5";
-import {AirChannel} from "../radio/js/frequency-channel.js?v=12b6b359d5";
-import {frequencyTakes} from "../radio/data/frequency-audio.js?v=12b6b359d5";
-import {liveTakes} from "./takes.js?v=12b6b359d5";
-import {metro} from "./fields.js?v=12b6b359d5";
-import {addressTraffic} from "./contacts.js?v=12b6b359d5";
-import {flightBook,scriptFor} from "./runway-lines.js?v=12b6b359d5";
-import {windTakes} from "./wind-takes.js?v=12b6b359d5";
+import {endTurn,mayStart} from "./cadence.js?v=26aa66a91c";
+import {resolveCall} from "./transmission.js?v=26aa66a91c";
+import {AirChannel} from "../radio/js/frequency-channel.js?v=26aa66a91c";
+import {frequencyTakes} from "../radio/data/frequency-audio.js?v=26aa66a91c";
+import {liveTakes} from "./takes.js?v=26aa66a91c";
+import {metro} from "./fields.js?v=26aa66a91c";
+import {addressTraffic,wholeKey} from "./contacts.js?v=26aa66a91c";
+import {flightBook,scriptFor} from "./runway-lines.js?v=26aa66a91c";
+import {windTakes} from "./wind-takes.js?v=26aa66a91c";
 
 export function prefixFor({address,voice}){
   return address&&windTakes["address/"+voice+"/"+address];
@@ -26,7 +26,15 @@ export function takeFor(field,key,call){
   return liveTakes[id]??frequencyTakes[id];
 }
 
-import {draw} from "./random.js?v=12b6b359d5";
+// Use one decision for playback, log replay and the silent receiver
+// clock. A whole recording already contains the exact spoken ID.
+export function radioParts(field,q){
+  const whole=q.address&&windTakes["whole/"+wholeKey(q)];
+  if(whole)return {id:whole};
+  return {id:takeFor(q.remote?{id:q.remote}:field,q.key,q),address:q.address,prefix:prefixFor(q)};
+}
+
+import {draw} from "./random.js?v=26aa66a91c";
 export {draw};
 
 export class LiveChannel extends AirChannel{
@@ -143,7 +151,11 @@ export class LiveChannel extends AirChannel{
     let selected=base;
     if(!options.repeat&&choices){
       const {count=0,last}=this.turns.get(base)||{};
-      const pool=choices.filter(item=>item!==last);
+      // “In the pattern” only makes sense on a pattern leg. A pilot
+      // holding short or crossing the field can still be asked where.
+      const inPattern=base==="tower.position"&&this.w.own.p.ft>0&&
+        ["upwind","crosswind","downwind","base","final"].includes(this.w.own.phase);
+      const pool=choices.filter(item=>item!==last&&(item!=="tower.sayLeg"||inPattern));
       selected=pool[Math.floor(draw(this.w,base,count)*pool.length)];
       this.turns.set(base,{count:count+1,last:selected});
     }
@@ -206,10 +218,12 @@ export class LiveChannel extends AirChannel{
         q.priority=3;
       // At a non-towered field the ramp and the runway exit share a
       // taxiway. A ramp call may have waited a long time for a gap.
-      // Recheck the traffic before keying, not just when it was queued.
+      // A student waiting at the exit for this pilot to pass must
+      // leave room on frequency for the pilot to announce the taxi.
       if(q.at<=w.now&&q.station==="ctaf"&&q.who&&/\.taxiV?$/.test(q.instruction)&&
          [w.own,...w.planes.values()].some(a=>a.phase==="final"&&a.remaining<22||
-           ["rollout","clear","parking"].includes(a.phase)))q.at=w.now+.8;
+           a.phase==="clear"&&!(a===w.own&&w.taxiQueue)||
+           a.phase==="rollout"||a.phase==="parking"))q.at=w.now+.8;
       // Keep the end of the base report and the controller's answer
       // together. In particular, don't start a 15-second intersection
       // exchange in the fraction of a second before a landing clearance.

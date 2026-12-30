@@ -55,9 +55,10 @@ function fly(s,hesitate=0){
 
 const arrival={seed:338,mission:"free",start:"arrival",wind:50};
 // Previously the six-mile check-in, followed by a second arrival,
-// closed this midfield start from 291 to 619 seconds on the clock.
+// blocked this midfield start for minutes. With full Tower sign-offs
+// this pilot checks in outside the Delta at about 385 seconds.
 {
-  const s=monitor(arrival,291,.9),{w}=s;
+  const s=monitor(arrival,390,.9),{w}=s;
   const inbound=[...w.planes.values()].find(a=>a.phase==="arriving");
   assert.ok(inbound&&!inbound.joinedPattern&&w.frame.outside(inbound.p));
   fly(s,9);
@@ -65,7 +66,7 @@ const arrival={seed:338,mission:"free",start:"arrival",wind:50};
 // The same pilot receiving entry instructions can still be well out
 // of the pattern. Protect its actual merge and first 20s on downwind.
 for(const waitForMerge of [false,true]){
-  const s=monitor(arrival,291,.9),{w,flight}=s;
+  const s=monitor(arrival,390,.9),{w,flight}=s;
   const a=[...w.planes.values()].find(a=>a.phase==="arriving");
   s.until(()=>a.joinedPattern&&a.remaining>=45&&w.frame.outside(a.p));
   assert.ok(flight.canJoin);

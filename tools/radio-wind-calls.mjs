@@ -7,7 +7,7 @@ import {inventorySource} from "./radio-airtime.mjs";
 import {spellString} from "../radio/js/callsign.js";
 import {frequencyFields} from "../radio-live/fields.js";
 import {recordedWeather} from "../radio-live/weather.js";
-import {secondCrew,castController} from "../radio-live/contacts.js";
+import {secondCrew,castController,towerReadings,wholeKey} from "../radio-live/contacts.js";
 import {flightBook} from "../radio-live/runway-lines.js";
 import {operatingField,ends} from "../radio-live/runways.js";
 
@@ -48,7 +48,11 @@ function record(field,line){
 }
 // A controller's full and abbreviated addresses are each a single
 // reading. Reuse them on both ends of every runway, in that same voice.
-function addresses({voice,addressee}){
+function addresses(line){
+  const {voice,addressee}=line;
+  for(const address of towerReadings(line)){
+    record({id:"whole"},{voice,take:wholeKey({...line,address}),text:address+", "+line.text});
+  }
   if(!addressee)return;
   for(const chars of [addressee.tail,addressee.tail.slice(-3)]){
     const address="November "+spellString(chars);

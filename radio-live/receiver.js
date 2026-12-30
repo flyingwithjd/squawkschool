@@ -1,12 +1,13 @@
-import {stationHesitation} from "../radio/js/radio-lexicon.js?v=12b6b359d5";
-import {incompleteCheckIn} from "./guidance.js?v=12b6b359d5";
-import {examplePauses} from "./example.js?v=12b6b359d5";
-import {createRadioAudio} from "../radio/js/audio.js?v=12b6b359d5";
-import {pilotSpeech} from "../radio/js/pilot-speech.js?v=12b6b359d5";
-import {takeFor,prefixFor} from "./channel.js?v=12b6b359d5";
-import {decodeTake} from "./clip-time.js?v=12b6b359d5";
-import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=12b6b359d5";
-import {overlapGate} from "../radio/js/overlap.js?v=12b6b359d5";
+import {sameAnswer} from "./replies.js?v=26aa66a91c";
+import {stationHesitation} from "../radio/js/radio-lexicon.js?v=26aa66a91c";
+import {incompleteCheckIn} from "./guidance.js?v=26aa66a91c";
+import {examplePauses} from "./example.js?v=26aa66a91c";
+import {createRadioAudio} from "../radio/js/audio.js?v=26aa66a91c";
+import {pilotSpeech} from "../radio/js/pilot-speech.js?v=26aa66a91c";
+import {radioParts} from "./channel.js?v=26aa66a91c";
+import {decodeTake} from "./clip-time.js?v=26aa66a91c";
+import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=26aa66a91c";
+import {overlapGate} from "../radio/js/overlap.js?v=26aa66a91c";
 
 function bareStation(words,metro){
   const name=metro?/^summit(?: metro)? (?=ground |tower )/:/^liberty (?=ground |tower )/;
@@ -165,12 +166,12 @@ export class Receiver {
       return this.audio.speak({role:source.role,text:source.tts,recordingOnly:true,realism:"real",
         volume:this.prefs.volume,clean:this.prefs.clean,speed:rate,onStart,playbackOffset:offset});
     }
-    const id=takeFor(q.remote?{id:q.remote}:w.field,q.key,q);
-    if(!source||!id||this.muted)return Promise.resolve({spoken:false});
+    const parts=radioParts(w.field,q);
+    if(!source||!parts.id||this.muted)return Promise.resolve({spoken:false});
     return this.audio.speak({role:source.role,text:q.text,recordingOnly:true,realism:"live",
       clean:this.prefs.clean,volume:this.prefs.volume*(source.who?.89:1),
       controllerVoice:q.voice||source.voice,transmitter:source.who||null,
-      speed:voiceSpeed(q,rate),onStart,frequencyTake:{id,address:q.address,prefix:prefixFor(q),offset,decode:decodeTake}});
+      speed:voiceSpeed(q,rate),onStart,frequencyTake:{...parts,offset,decode:decodeTake}});
   }
   receive(q){
     const w=this.w,air=w.air,serial=++this.generation;
@@ -270,16 +271,16 @@ export class Receiver {
     this.ui.changed();
     return true;
   }
-  // Use one confidence rule in the paused rehearsal and on COM. Preview
-  // is read-only. Never choose a more convenient alternative transcript.
+  // The optional, paused rehearsal can flag uncertain words for practice.
+  // This never intercepts, replaces or delays a live transmission.
   assessVoice(text,meta){
     const w=this.w;
     const parsed=w.com.onChannel?w.preview(text,true):{};
     const uncertain=meta?.confidence<.79&&(!!incompleteCheckIn(w,parsed)||
       !sameCheckIn(w,parsed,text,meta.choices)&&!sameSummitRequest(w,parsed,text,meta.choices)&&
-      !samePatternEntry(w,parsed,text,meta.choices))||
+      !samePatternEntry(w,parsed,text,meta.choices)&&!sameAnswer(w,parsed,text,meta.choices))||
       parsed.issue&&meta?.choices?.some(t=>!w.preview(t,true).issue);
-    return {parsed,uncertain};
+    return {parsed,uncertain:!!uncertain};
   }
   start(meter){
     if(!this.voice||!this.key())return;
@@ -292,8 +293,11 @@ export class Receiver {
     const failure=()=>{
       if(!valid())return;
       this.cancel();
-      if(this.input.denied)this.ui.edit("","Microphone unavailable. Type your call instead.");
-      else this.ui.alert("No clear audio. Hold the mic while you speak or type your call.",6);
+      if(this.input.denied)this.ui.alert("Microphone unavailable. You can type your call.",6);
+      else{
+        w.air.reserve(4);
+        this.ui.alert("No clear audio. Hold the mic to try again.",5);
+      }
     };
     this.input.start({
       airborneCTAF:w.com.active.station==="ctaf"&&w.own.p.ft>5,meter,
@@ -311,17 +315,16 @@ export class Receiver {
         this.ui.changed();
       },
       onError:failure,
-      onEnd:(best,alternatives,meta)=>{
+      onEnd:best=>{
         if(!valid())return;
         const text=best?.trim();
-        if(!text){failure();return;}
+        if(!text||!/[a-z0-9]/i.test(text)){failure();return;}
         this.state="";
         this.audio.setMicActive(false);
-        const {uncertain}=this.assessVoice(text,meta);
-        if(uncertain){
-          w.air.unkey();
-          this.ui.edit(text,"Check what the mic heard. Edit and send, or try the mic again.");
-        }else this.send(text,true);
+        // PTT release is the send action. Let the station respond to
+        // the first transcript, even when the call is incomplete or
+        // incorrect. Keep any private keyboard draft out of this call.
+        this.send(text,true);
         this.ui.changed();
       }
     }).catch(failure);

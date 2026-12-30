@@ -1,6 +1,6 @@
-import {spellString} from "../radio/js/callsign.js?v=12b6b359d5";
-import {altitudeWords} from "../radio/js/altitude-coach.js?v=12b6b359d5";
-import {radioFleet,callName} from "../radio/data/frequency-calls.js?v=12b6b359d5";
+import {spellString} from "../radio/js/callsign.js?v=26aa66a91c";
+import {altitudeWords} from "../radio/js/altitude-coach.js?v=26aa66a91c";
+import {radioFleet,callName} from "../radio/data/frequency-calls.js?v=26aa66a91c";
 
 export const radarCodes=["4263","5312","2641","4516"];
 export const vectorHeights=[2500,3000,3500];

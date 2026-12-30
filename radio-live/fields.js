@@ -1,7 +1,7 @@
 // The live exercises have their own selection and traffic schedules.
 // Keep the older guided lessons on their published airfields.
-import {frequencyFields as original} from "../radio/data/frequency-calls.js?v=12b6b359d5";
-import {createAirport} from "../radio/data/airports.js?v=12b6b359d5";
+import {frequencyFields as original} from "../radio/data/frequency-calls.js?v=26aa66a91c";
+import {createAirport} from "../radio/data/airports.js?v=26aa66a91c";
 
 const [municipal,county,twin]=original;
 export const metro={...municipal,id:"KSQX",short:"Summit",name:"Summit Metro",metro:true,
@@ -9,6 +9,12 @@ export const metro={...municipal,id:"KSQX",short:"Summit",name:"Summit Metro",me
 export const frequencyFields=[
   {...municipal,density:"quiet"},metro,{...twin,density:"quiet"},{...county,density:"busy"}
 ];
+// Both airport pickers use the same columns and traffic order.
+export const airportColumns=[true,false].map(tower=>({
+  tower,title:tower?"Towered":"Non-towered",
+  fields:frequencyFields.filter(f=>!!f.tower===tower)
+    .sort((a,b)=>Number(a.density==="busy")-Number(b.density==="busy"))
+}));
 export const airportById=id=>frequencyFields.find(f=>f.id===id)||frequencyFields[0];
 
 // Both towers use a right-hand circuit. Only script the shared phrases

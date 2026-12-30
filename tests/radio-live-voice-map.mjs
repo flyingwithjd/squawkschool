@@ -9,7 +9,8 @@ import {frequencyFields} from "../radio-live/fields.js";
 import {ends,operatingField} from "../radio-live/runways.js";
 import {recordedWeather} from "../radio-live/weather.js";
 import {flightBook} from "../radio-live/runway-lines.js";
-import {takeFor,prefixFor} from "../radio-live/channel.js";
+import {towerReadings,wholeKey} from "../radio-live/contacts.js";
+import {takeFor,prefixFor,radioParts} from "../radio-live/channel.js";
 import {windTakes,clipMs,wordMs} from "../radio-live/wind-takes.js";
 import {audioFile} from "../radio/js/voice-pack.js";
 import {takeMs,baseTiming} from "../tools/radio-airtime.mjs";
@@ -66,6 +67,14 @@ function verify(f,line,baseline){
   const full=f.id+"/"+(take||key);
   assert.equal(line.who?line.who.role:line.station,line.role,key);
   if(!line.who&&f.crew?.[line.station])assert.equal(voice,f.crew[line.station],full);
+  for(const address of towerReadings(line)){
+    const call={...line,address},id="whole/"+wholeKey(call);
+    const job=byKey.get(id);
+    assert.equal(job?.text,address+", "+norm(line.text),id);
+    assert.equal(job.voice,voice,id);
+    if(!scripts)assert.deepEqual(radioParts(f,call),{id:windTakes[id]},id);
+    observed.add(id);
+  }
   if(line.addressee){
     const {tail}=line.addressee;
     for(const id of [tail,tail.slice(-3)]){

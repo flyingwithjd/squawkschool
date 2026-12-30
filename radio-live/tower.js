@@ -1,13 +1,15 @@
 // Controller-initiated questions are separate turns, never movement
 // authority. A plan can change while a runway is still unavailable.
-import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=12b6b359d5";
-import {namesExitRunway} from "../radio/js/frequency-position.js?v=12b6b359d5";
-import {clearAtExit} from "./taxi-readback.js?v=12b6b359d5";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=12b6b359d5";
-import {point} from "../radio/js/frequency-motion.js?v=12b6b359d5";
-import {sector} from "./routes.js?v=12b6b359d5";
-import {trackHeading} from "./radar.js?v=12b6b359d5";
-import {draw} from "./channel.js?v=12b6b359d5";
+import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=26aa66a91c";
+import {namesExitRunway} from "../radio/js/frequency-position.js?v=26aa66a91c";
+import {clearAtExit} from "./taxi-readback.js?v=26aa66a91c";
+import {planExitCrossing,withBravoRequest,useBravoRequest} from "./exit-crossing.js?v=26aa66a91c";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=26aa66a91c";
+import {point} from "../radio/js/frequency-motion.js?v=26aa66a91c";
+import {sector} from "./routes.js?v=26aa66a91c";
+import {trackHeading} from "./radar.js?v=26aa66a91c";
+import {draw} from "./channel.js?v=26aa66a91c";
+import {checkDepartureWait} from "./departure-queue.js?v=26aa66a91c";
 
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|able|ready|we can|can do|that works|wilco|correct|sure|accept|we will|we ll take it|i can|we are)\b/;
 const no=/\b(?:negative|no|nope|unable|cannot|can t|won t|not ready|not able|need (?:more|a minute|another)|stand by)\b/;
@@ -113,7 +115,7 @@ export function readTower(w,c){
     if(conflict||!off()||/\b(?:ground|switching|one two one)\b/.test(words)||
        (ops.hand==="left"?/\bright\b/:/\bleft\b/).test(words))
       return deny("Read back the "+ops.hand+" exit at "+exit+". Stay on Tower.");
-    return verified(namesExitRunway(c.digits)?runway:{},{act:"stayTower",reportedClear:reportedClear()});
+    return withBravoRequest(w,c,namesExitRunway(c.digits)?runway:{},{act:"stayTower",reportedClear:reportedClear()});
   }
   if(need==="parkWithTower"){
     if(bad||conflict||!parking.test(words)&&!back.test(words))return deny("Tell Tower if you’re going to the ramp or taxiing back.","parkQuery");
@@ -122,7 +124,7 @@ export function readTower(w,c){
   if(need==="clearTower"){
     if(conflict||!reportedClear()||/\b(?:ground|switching|one two one)\b/.test(words))
       return deny("Report clear at "+exit+" and stay with Tower until the handoff.");
-    return verified(namesExitRunway(c.digits)?runway:{},{act:"clearTower"});
+    return withBravoRequest(w,c,namesExitRunway(c.digits)?runway:{},{act:"clearTower"});
   }
   if(need==="listen"&&w.plan==="tng"&&["base","downwind"].includes(phase)&&!bad&&!conflict&&
       (leaving||remain.test(words))&&/\b(?:after|following|then|depart|turnout|stay(?:ing)?|remain(?:ing)?)\b/.test(words)&&
@@ -334,6 +336,7 @@ export function onSequence(w,sight){
 }
 
 export function beforeExit(w){
+  if(planExitCrossing(w))return;
   const variant=draw(w,"rollout",w.laps);
   w.stayWithTower=!!w.field.tower&&w.finishPlan==="full"&&variant<(w.free?.66:.26);
   w.reportClear=w.stayWithTower&&variant<.17;
@@ -342,7 +345,7 @@ function whenClear(w){
   if(w.need==="parkWithTower"||w.need==="clearTower"||w.pending)return;
   w.stayWithTower=false;w.exitTurn=false;
   if(w.reportClear)w.expect("clearTower");
-  else w.order("parkQuery","parkWithTower");
+  else if(!useBravoRequest(w))w.order("parkQuery","parkWithTower");
 }
 
 export function turnAway(w,d){
@@ -388,6 +391,7 @@ export function delayDepartureTurn(w){
 export function towerMonitor(w){
   const a=w.own;
   if(!w.field.tower||w.station!=="tower"||w.air.keyed||w.pending)return;
+  if(a.phase==="hold"){checkDepartureWait(w);return;}
   // A late readback can span the boundary. Ask for the position now
   // instead of promising a future call or repeating the expired request.
   if(a.phase==="outbound"&&w.need==="outboundRead"&&w.frame.outside(a.p)){

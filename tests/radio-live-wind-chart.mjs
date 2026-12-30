@@ -15,10 +15,10 @@ const noop=()=>{};
 function canvas(W,H,cam){
   const m={a:cam.k,d:cam.k*aspect,e:W/2-cam.u*cam.k,f:H/2-cam.v*cam.k*aspect};
   return {canvas:{width:W,height:H},getTransform:()=>m,createLinearGradient:()=>({addColorStop:noop}),
-    save:noop,restore:noop,translate:noop,rotate:noop,beginPath:noop,closePath:noop,fill:noop,
+    globalAlpha:1,save:noop,restore:noop,translate:noop,rotate:noop,scale:noop,beginPath:noop,closePath:noop,fill:noop,
     stroke:noop,arc:noop,ellipse:noop,roundRect:noop,fillRect:noop,strokeRect:noop,setLineDash:noop,
     moveTo:noop,lineTo:noop,quadraticCurveTo:noop,bezierCurveTo:noop,
-    text:[],fillText(text,x,y){this.text.push({text,x,y,color:this.fillStyle});}};
+    text:[],fillText(text,x,y){this.text.push({text,x,y,color:this.fillStyle,opacity:this.globalAlpha});}};
 }
 function controls(W,H){
   const small=W<535||H<310,d=small?44:57;
@@ -148,7 +148,7 @@ for(const [W,H] of sizes)for(const {u,v,horizontal,side,rwy,twy} of runwayHolds)
   const c=canvas(W,H,cam),m=c.getTransform();
   const tools=controls(W,H).map(b=>[(b.x-m.e)/m.a,(b.y-m.f)/m.d,b.w/m.a,b.h/m.d]);
   drawMetro(c,p,k,0,null,tools);
-  assert.ok(c.text.some(s=>s.color==="#fffaf5"&&s.text===rwy&&Math.hypot(s.x-u,s.y-v)<35),
+  assert.ok(c.text.some(s=>s.color==="#fffaf5"&&s.text===rwy&&s.opacity>=.75&&Math.hypot(s.x-u,s.y-v)<35),
     "Missing runway sign on "+twy+" at "+rwy+" "+W+"x"+H);
   holds++;
 }

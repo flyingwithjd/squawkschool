@@ -1,12 +1,12 @@
-import {timeForCheck} from "./cadence.js?v=12b6b359d5";
+import {timeForCheck} from "./cadence.js?v=26aa66a91c";
 // Maneuvers on Summit's north apron share traffic and a running radio
 // clock with the primary runway. Each clearance ends at a physical stop.
-import {curve} from "../radio/js/frequency-motion.js?v=12b6b359d5";
-import {draw} from "./channel.js?v=12b6b359d5";
-import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=12b6b359d5";
-import {taxiName} from "./runways.js?v=12b6b359d5";
-import {readMetro} from "./taxi-readback.js?v=12b6b359d5";
-import {secondary} from "./fields.js?v=12b6b359d5";
+import {curve} from "../radio/js/frequency-motion.js?v=26aa66a91c";
+import {draw} from "./channel.js?v=26aa66a91c";
+import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=26aa66a91c";
+import {taxiName} from "./runways.js?v=26aa66a91c";
+import {readMetro} from "./taxi-readback.js?v=26aa66a91c";
+import {secondary} from "./fields.js?v=26aa66a91c";
 
 export {readMetro};
 const onParallel=a=>["ramp","taxi","runup","joining"].includes(a.phase);
@@ -52,7 +52,7 @@ export function groundRoute(w){
   // A stationary visitor in a recessed run-up bay cannot obstruct a
   // northbound taxi to parking. Keep that visitor in its bay while a
   // student is passing, and protect the actual crossing or hold ahead.
-  const blocks=a=>r.kind==="out"?onParallel(a):a.phase==="taxi"||a.phase==="joining"||leavingBay(a);
+  const blocks=a=>r.kind==="out"||plan.needsBay?onParallel(a):a.phase==="taxi"||a.phase==="joining"||leavingBay(a);
   const busy=traffic.some(blocks),queue=outbound&&!plan.needsBay&&traffic.some(atEntry);
   const item=clearance(r.legs,i,{progressive:w.progressive,busy,queue});
   // A runway exit or secondary stand can still feed the same taxiway.
@@ -171,7 +171,8 @@ export function processRoute(w,p){
     w.surfaceRoute=null;
     w.northRamp=true;
     w.progressive=!!p.progressive;
-    w.taxiPlan={back:p.back,home:!p.back,afterTower:!!p.afterTower,asked:true};
+    w.returnViaBay=false;
+    w.taxiPlan={back:p.back,home:!p.back,afterTower:!!p.afterTower,asked:true,needsBay:!!p.needsBay};
     groundRoute(w);
     return true;
   }

@@ -1,9 +1,9 @@
-import {esc} from "../js/core/util.js?v=12b6b359d5";
-import {icon} from "./icons.js?v=12b6b359d5";
-import {airportDiagram} from "./airport-diagram.js?v=12b6b359d5";
-import {frequencyFields,liveAirport} from "./fields.js?v=12b6b359d5";
-import {available,directions,directionName} from "./plans.js?v=12b6b359d5";
-import {degrees,ends,forecasts,flightForecasts,inUse} from "./runways.js?v=12b6b359d5";
+import {esc} from "../js/core/util.js?v=26aa66a91c";
+import {icon} from "./icons.js?v=26aa66a91c";
+import {airportDiagram} from "./airport-diagram.js?v=26aa66a91c";
+import {airportColumns,frequencyFields,liveAirport} from "./fields.js?v=26aa66a91c";
+import {available,directions,directionName} from "./plans.js?v=26aa66a91c";
+import {degrees,ends,forecasts,flightForecasts,inUse,runwayCaption} from "./runways.js?v=26aa66a91c";
 
 const $=id=>document.getElementById(id);
 const channel=f=>(+f).toFixed(3);
@@ -76,14 +76,14 @@ function info(f){
 }
 function runwayList(f){
   if(f.metro)return "Four runways in two intersecting parallel pairs";
-  return "Runway "+ends[f.id].map(e=>+e.rw).sort((a,b)=>a-b).join("/");
+  return runwayCaption(f).replace("RWY","Runway");
 }
 function airportButton(f){
-  return `<button type="button" class="airport-tile" data-airport="${f.id}" aria-describedby="pavement-${f.id}">
+  return `<button type="button" class="airport-tile" data-airport="${f.id}" aria-label="${esc(f.name)}, ${f.id}, ${type(f)}, ${f.density} traffic" aria-describedby="pavement-${f.id}">
     ${chart(f)}
     <span class="tile-info">
       <span class="tile-name"><strong>${esc(f.name)}</strong><span class="icao">${f.id}</span></span>
-      <span class="tile-meta">${info(f)}<span class="meta-dot"></span>${activity(f)}</span>
+      <span class="tile-meta">${activity(f)}<span class="meta-dot"></span><span class="rwy-label">${runwayCaption(f)}</span></span>
       <span class="tile-arrow">${icon("arrow",22)}</span>
     </span>
     <span hidden id="pavement-${f.id}">${runwayList(f)}. ${station(f)} ${channel(f.freq)} MHz.</span>
@@ -94,7 +94,11 @@ function airports(root,navigate){
     <div><h1>Choose an airport</h1><p>Listen to traffic or pick a flight to practice.</p></div>
     <button id="first-field" type="button"><span>New to radio?</span> Try a taxi call at Liberty ${icon("arrow",16)}</button>
   </div>
-  <div class="airport-grid">${frequencyFields.map(airportButton).join("")}</div>
+  <div class="airport-grid">${airportColumns.map(({tower,title,fields})=>
+    `<section class="airport-column" aria-labelledby="kind-${tower}">
+      <h2 id="kind-${tower}">${icon(tower?"tower":"radio",18)}${title}</h2>
+      ${fields.map(airportButton).join("")}
+    </section>`).join("")}</div>
   <p class="training-note">Simulated U.S. airports · For training only</p>`;
   $("first-field").onclick=()=>navigate("KSQM",{group:"taxi",mission:"taxi"});
   for(const b of root.querySelectorAll("[data-airport]"))b.onclick=()=>navigate(b.dataset.airport);
