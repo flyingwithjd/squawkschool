@@ -1,11 +1,11 @@
-import {degrees} from "./runways.js?v=3f063e549a";
-import {esc} from "../js/core/util.js?v=3f063e549a";
-import {locationOf} from "./flight.js?v=3f063e549a";
-import {line,ink,dot} from "./aerodrome.js?v=3f063e549a";
+import {degrees} from "./runways.js?v=ffd57e6a41";
+import {esc} from "../js/core/util.js?v=ffd57e6a41";
+import {locationOf} from "./flight.js?v=ffd57e6a41";
+import {line,ink,dot} from "./aerodrome.js?v=ffd57e6a41";
 
 export {esc};
 export const $=id=>document.getElementById(id);
-import {icon} from "./icons.js?v=3f063e549a";
+import {icon} from "./icons.js?v=ffd57e6a41";
 export {icon};
 export const time=s=>[Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,"0")).join(":");
 export const channel=freq=>(+freq).toFixed(3);
@@ -35,6 +35,8 @@ export function setBrief(flight){
   let intro=inbound+stage+tip;
   if(w.start==="clear"&&!f.tower)intro="You’re clear of Runway "+f.rw+". Tell nearby traffic where you exited and that you’re taxiing to the ramp.";
   else if(w.taxiOnly&&!f.metro)intro=f.tower?"Check ATIS, call Ground for taxi and read back the runway and route. Stop short of the runway.":"Check the wind on AWOS. Announce your taxi on CTAF and stop short of the runway.";
+  else if(flight.mission.id==="delay")intro="Call Tower when ready. Read back the hold, then use a quiet moment to ask about the delay. You’ll need a separate clearance to take off.";
+  else if(flight.mission.id==="exit-crossing")intro="You’re clear of Runway "+f.rw+" on Bravo. Tower asked you to report clear. Listen for a separate runway crossing clearance and the handoff to Ground.";
   else if(w.start==="clear")intro="You’re clear of Runway "+f.rw+". Tell Ground where you are and where you’re parking. Copy the route or ask for progressive taxi.";
   else if(w.northRamp)intro=w.taxiOnly?"Copy Ground’s taxiways and hold points. For one turn at a time, ask for progressive taxi.":
     "Listen to ATIS, then call Ground from the north ramp. Ask for progressive taxi if you want one turn at a time.";

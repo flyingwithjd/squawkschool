@@ -1,10 +1,11 @@
 // CTAF is a shared advisory frequency. A waiting pilot can ask what
 // you're doing or arrange spacing. No pilot issues a runway clearance.
-import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=3f063e549a";
-import {localRunway} from "../radio/data/frequency-calls.js?v=3f063e549a";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=3f063e549a";
-import {finalReport} from "../radio/js/frequency-position.js?v=3f063e549a";
-import {draw} from "./channel.js?v=3f063e549a";
+import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=ffd57e6a41";
+import {localRunway} from "../radio/data/frequency-calls.js?v=ffd57e6a41";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=ffd57e6a41";
+import {finalReport} from "../radio/js/frequency-position.js?v=ffd57e6a41";
+import {draw} from "./channel.js?v=ffd57e6a41";
+import {readCtaf} from "./ctaf.js?v=ffd57e6a41";
 
 const extend=/\b(?:extend(?:ing)?|make room|go long|widen(?:ing)?|continue downwind)\b/;
 const no=/\b(?:unable|negative|cannot|can t|not able|no|can not)\b/;
@@ -12,8 +13,8 @@ const yes=/\b(?:affirm(?:ative)?|yes|sure|can do|we can|i can|able)\b/;
 const intent=/\b(?:what (?:is|are|s) your (?:plan|intentions?)|say (?:your )?(?:plan|intentions?)|are you (?:a |going to be a )?(?:full stop|touch and go|staying in))\b/;
 export function readAdvisory(w,c){
   const {words,digits,facility,verified,runway,optional,unsafe,rolling,traffic,phase,need,plan,deny,wrongSide}=c;
-  if(!traffic||unsafe||wrongSide)return;
-  if(intent.test(words)&&!rolling){
+  if(!traffic||wrongSide)return;
+  if(intent.test(words)&&!unsafe&&!rolling){
     const query=positionQuery(words,digits,w.field);
     if(!query.leg&&!query.type&&!query.tail||/\bany (?:aircraft|traffic)\b/.test(words))
       return deny("Address a particular airplane. Ask by call sign, type or leg.");
@@ -21,7 +22,9 @@ export function readAdvisory(w,c){
     if(query.type||query.tail)return response;
     return verified({...facility,...optional},response);
   }
-  if(phase!=="downwind"||need!=="listen"||rolling)return;
+  const report=readCtaf(w,c);
+  if(report)return report;
+  if(unsafe||phase!=="downwind"||need!=="listen"||rolling)return;
   if(w.question?.kind==="space"){
     const decline=no.test(words);
     if(!decline&&!extend.test(words)&&!yes.test(words))return deny("Let the other pilot know if you’ll extend. Say “unable” if you need to continue.");
@@ -41,6 +44,10 @@ export function readAdvisory(w,c){
 }
 export function answerAdvisory(w,p){
   if(w.field.tower)return false;
+  if(p.act==="inboundUpdate"){
+    w.entry.closerReported=true;
+    return true;
+  }
   if(p.act==="askPilot"){
     const a=addressedTraffic(p,w.planes,w.runway);
     if(!a||!["arriving","downwind","base","final","around","rollout","clear"].includes(a.phase)||!w.traffic.position(a))

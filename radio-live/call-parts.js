@@ -32,13 +32,18 @@ function opening(w,words){
       }
       break;
     }
-    case "clear":
+    case "exitReport":case "exitGround":case "clear":
       add("Where you exited",line);
-      add(f.tower?request:plan,rest.join(", "));
+      add(w.need==="exitReport"?"Where you’re parking":f.tower?request:plan,rest.join(", "));
       break;
     case "departure":
       add(/^holding/i.test(line)?position:"Departure runway",line);
       if(f.tower)add("Readiness",rest.shift());
+      add(plan,rest.join(", "));
+      break;
+    case "listen":
+      if(f.tower||w.own.phase!=="approaching"||!/\bmiles?\b/i.test(line))return;
+      add(position,line);
       add(plan,rest.join(", "));
       break;
     case "inbound":{
@@ -70,6 +75,7 @@ function readback(w,words){
   for(const s of words){
     let label;
     if(/^runway (?!heading)/i.test(s))label=w.station==="ground"?"Assigned runway":"Runway";
+    else if(w.need==="exitHold"&&/^bravo$/i.test(s))label=taxi;
     else if(/^cross runway /i.test(s))label="Where to cross";
     else if(/^hold(?:ing)? short/i.test(s))label=stop;
     else if(/^line up and wait/i.test(s))label="Stop on the centerline";

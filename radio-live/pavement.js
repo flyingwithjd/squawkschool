@@ -1,8 +1,8 @@
 // The controller flies every circuit in a runway-relative frame. Paint
 // the airport in a single fixed frame. Only the projection between them
 // changes, never a taxiway, threshold number, ramp or compass direction.
-import {point,flightFrame,curve} from "../radio/js/frequency-motion.js?v=3f063e549a";
-import {north,taxiGrid as g,secondary as r,airportById} from "./fields.js?v=3f063e549a";
+import {point,flightFrame,curve} from "../radio/js/frequency-motion.js?v=ffd57e6a41";
+import {north,taxiGrid as g,secondary as r,airportById} from "./fields.js?v=ffd57e6a41";
 
 const center=-42;
 const mid=(r.top+r.bottom)/2;

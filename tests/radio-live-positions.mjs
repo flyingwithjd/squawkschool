@@ -45,7 +45,10 @@ function longCall(s,text,act){
   s.check("midfield","two miles north",/southeast/);
   s.check("midfield","one mile southeast");
   s.check("midfield","abeam the numbers",/approach end/);
-  s.check("full stop","full stop, following the Cherokee on final");
+  assert.equal(s.w.ahead.actor.short,"Mooney");
+  s.check("full stop","full stop, following the Mooney on final");
+  s.check("full stop","full stop, following the Mooney on two mile final");
+  s.check("full stop","full stop, following the Cherokee on final",/Mooney/);
   s.drive(w=>w.need==="final");
   s.check("final","one mile final");
   s.check("final","three mile final",/approach end/);
@@ -60,7 +63,9 @@ function longCall(s,text,act){
   const s=setup("KSQA","arrival",11,"base");
   s.check("turning left base","turning left base to final");
   s.check("turning left base","left base, traffic on final in sight");
-  s.check("turning left base","left base following Cherokee, three mile final");
+  assert.equal(s.w.ahead.actor.short,"Bonanza");
+  s.check("turning left base","left base following Bonanza, short final");
+  s.check("turning left base","left base following Bonanza, three mile final",/Bonanza/);
   s.check("turning left base","on final turning left base",/on base/);
 }
 {

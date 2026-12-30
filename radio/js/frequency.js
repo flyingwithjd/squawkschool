@@ -1,11 +1,11 @@
-import {esc} from "../../js/core/util.js?v=3f063e549a";
-import {frequencyFields,airportById} from "../data/frequency-calls.js?v=3f063e549a";
-import {frequencyTakes} from "../data/frequency-audio.js?v=3f063e549a";
-import {createFrequency} from "./frequency-world.js?v=3f063e549a";
-import {movingMap,trafficButtons} from "./frequency-map.js?v=3f063e549a";
-import {flightPosition} from "./frequency-arrivals.js?v=3f063e549a";
-import {phaseLabels,objective} from "./frequency-guide.js?v=3f063e549a";
-import {overlapGate} from "./overlap.js?v=3f063e549a";
+import {esc} from "../../js/core/util.js?v=ffd57e6a41";
+import {frequencyFields,airportById} from "../data/frequency-calls.js?v=ffd57e6a41";
+import {frequencyTakes} from "../data/frequency-audio.js?v=ffd57e6a41";
+import {createFrequency} from "./frequency-world.js?v=ffd57e6a41";
+import {movingMap,trafficButtons} from "./frequency-map.js?v=ffd57e6a41";
+import {flightPosition} from "./frequency-arrivals.js?v=ffd57e6a41";
+import {phaseLabels,objective} from "./frequency-guide.js?v=ffd57e6a41";
+import {overlapGate} from "./overlap.js?v=ffd57e6a41";
 
 const icons={
   back:"M14 6l-6 6 6 6",next:"M10 6l6 6-6 6",
@@ -381,7 +381,7 @@ export function mountFrequency(session){
         $("view").disabled=true;
         $("view").querySelector("span").textContent="Opening…";
         try{
-          const mod=await import("./scene3d.js?v=3f063e549a");
+          const mod=await import("./scene3d.js?v=ffd57e6a41");
           if(destroyed)return;
           $("three").hidden=false;
           scene=mod.createAirportScene($("three"),w.airport,{...w.weather,aircraft:store.model},{

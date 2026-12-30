@@ -1,29 +1,36 @@
-import {lastInstruction} from "./guidance.js?v=3f063e549a";
-import {startMetroTraffic,metroTrafficPosition} from "./metro-traffic.js?v=3f063e549a";
-import {draw} from "./channel.js?v=3f063e549a";
-import {metroHelp,metroPosition} from "./metro.js?v=3f063e549a";
+import {lastInstruction} from "./guidance.js?v=ffd57e6a41";
+import {startMetroTraffic,metroTrafficPosition} from "./metro-traffic.js?v=ffd57e6a41";
+import {draw} from "./channel.js?v=ffd57e6a41";
+import {exitCrossingHelp,exitCrossingPosition,startExitCrossing} from "./exit-crossing.js?v=ffd57e6a41";
+import {metroHelp,metroPosition} from "./metro.js?v=ffd57e6a41";
 // A flight is a brief plus a record of what actually flew. The brief never
 // sets a clearance, a route, the expected words or the student's intentions.
-import {ComRadio,mhz} from "./com.js?v=3f063e549a";
-import {listenToWeather} from "./weather.js?v=3f063e549a";
-import {FlyingWorld} from "./operations.js?v=3f063e549a";
-import {distanceNM,sector} from "./routes.js?v=3f063e549a";
-import {liveCue} from "./cues.js?v=3f063e549a";
-import {crossingClear} from "./world.js?v=3f063e549a";
-import {taxiName} from "./runways.js?v=3f063e549a";
-import {localRunway} from "../radio/data/frequency-calls.js?v=3f063e549a";
-import {intention} from "../radio/js/frequency-pilot.js?v=3f063e549a";
-import {objective,phaseLabels} from "../radio/js/frequency-guide.js?v=3f063e549a";
-import {inboundStart,flightPosition} from "../radio/js/frequency-arrivals.js?v=3f063e549a";
-import {point} from "../radio/js/frequency-motion.js?v=3f063e549a";
+import {ComRadio,mhz} from "./com.js?v=ffd57e6a41";
+import {listenToWeather} from "./weather.js?v=ffd57e6a41";
+import {FlyingWorld} from "./operations.js?v=ffd57e6a41";
+import {distanceNM,sector} from "./routes.js?v=ffd57e6a41";
+import {liveCue} from "./cues.js?v=ffd57e6a41";
+import {crossingClear} from "./world.js?v=ffd57e6a41";
+import {taxiName} from "./runways.js?v=ffd57e6a41";
+import {localRunway} from "../radio/data/frequency-calls.js?v=ffd57e6a41";
+import {intention} from "../radio/js/frequency-pilot.js?v=ffd57e6a41";
+import {objective,phaseLabels} from "../radio/js/frequency-guide.js?v=ffd57e6a41";
+import {inboundStart,flightPosition} from "../radio/js/frequency-arrivals.js?v=ffd57e6a41";
+import {point} from "../radio/js/frequency-motion.js?v=ffd57e6a41";
 
-import {configuration,available,missionTitle,directionName} from "./plans.js?v=3f063e549a";
-export * from "./plans.js?v=3f063e549a";
+import {configuration,available,missionTitle,directionName} from "./plans.js?v=ffd57e6a41";
+export * from "./plans.js?v=ffd57e6a41";
 export {phaseLabels};
 export function locationOf(w,a=w.own){
   const p=a.phase,f=w.field;
   if(a.gate&&a.phase!=="leaving")return metroTrafficPosition(a);
+  if(a===w.own&&w.exitCrossing&&p!=="observer"){
+    const here=exitCrossingPosition(w);
+    if(here)return here;
+  }
   if(a===w.own&&w.northRamp&&p!=="observer")return metroPosition(w);
+  if(a===w.own&&p==="approaching"&&!f.tower&&!w.entry?.direct)
+    return w.frame.range(a.p).toFixed(1)+" NM "+sector(w,a);
   if(a===w.own&&w.upwind&&p==="climb")return "Extending upwind";
   if(f.delta&&(p==="overhead"||p==="outbound"&&a===w.own&&(w.transition||w.leavingAsked||w.need==="released"))&&w.frame.outside(a.p))
     return distanceNM(a).toFixed(1)+" NM "+sector(w,a)+" · Clear of Class D";
@@ -67,6 +74,25 @@ const groundStop=new Set(["runup","ramp","hold","foxtrot","mike","clear","taxi",
 const isDownwindEntry=a=>["arriving","entry","joiningDownwind","crosswind","around"].includes(a.phase);
 const nearJoin=a=>isDownwindEntry(a)||a.phase==="downwind"&&a.age<20||a.phase==="climb"&&a.closed;
 
+// An observer joining at midfield needs a gap in this part of the
+// circuit. Keep the more conservative visitor scheduler above unchanged.
+function blocksDownwindStart(w,a){
+  if(!nearJoin(a))return false;
+  if(!w.field.tower)return true;
+  const f=w.frame;
+  // An inbound pilot circling outside the Delta is still waiting for
+  // entry. Once cleared, use the time to midfield, not the orbit timer.
+  if(a.phase==="arriving"&&a.p.ft>=1500&&f.outside(a.p)&&
+      (a.joinedPattern===false||a.joinedPattern===true&&a.remaining>=45))return false;
+  // On this clock a closed-traffic departure still has a full crosswind
+  // and pattern join (at least 17 + 27 seconds) after the initial climb.
+  if(a.phase==="climb"&&a.p.ft<300&&a.remaining>=6&&Math.abs(a.p.v-f.center)<1)return false;
+  // Extending the downwind resets the segment age, not the time since
+  // that airplane passed midfield. Keep the original 20-second buffer.
+  if(a.phase==="downwind"&&a.p.u>=f.turnAt&&w.now-a.arrivalOrder>=20)return false;
+  return true;
+}
+
 // Schedule more genuine visits as the initial rush thins. An airplane
 // keeps its voice, track, parking slot and runway checks. A background
 // call can only be sent by a pilot actually doing that on this field.
@@ -104,6 +130,10 @@ export class Flight {
     this.mission=available(c.field).find(m=>m.id===c.mission);
     this.monitoring=monitor;
     const w=this.world=new FlyingWorld(c);
+    if(c.mission==="exit-crossing"){
+      w.station="tower";
+      if(!monitor)startExitCrossing(w);
+    }
     this.title=missionTitle(this.mission,c.direction,w.field);
     this.com=w.com=new ComRadio(w,field=>new Flight({field,mission:"touch",tail:c.tail,type:c.type,
       seed:(c.seed^Math.imul(field.charCodeAt(3),27983))>>>0},true));
@@ -144,14 +174,14 @@ export class Flight {
       a.phase==="final"&&a.remaining<21);
     if(w.start==="hold")return !planes.some(a=>["hold","ready","joining","entering"].includes(a.phase)||a.phase==="rolling"&&a.age<5);
     if(w.start==="ramp")return w.northRamp||!planes.some(a=>a.phase==="ramp"||a.phase==="parking"||a.phase==="taxi"&&a.age<10);
-    if(w.start==="arrival")return !planes.some(nearJoin);
+    if(w.start==="arrival")return !planes.some(a=>blocksDownwindStart(w,a));
     return true;
   }
   join(){
     const w=this.world;
     if(!this.monitoring||!this.canJoin||w.done)return false;
     if(w.receivingWeather)this.weather();
-    const target=w.field.tower?["ramp","clear"].includes(w.start)?"ground":"tower":"ctaf";
+    const target=w.field.tower?["ramp","clear"].includes(w.start)&&this.mission.id!=="exit-crossing"?"ground":"tower":"ctaf";
     // A listener may have tuned another frequency before taking over.
     // Start the exercise with the right local station on the active COM.
     if(w.tuned!==target&&!this.changeStation(target))return false;
@@ -163,7 +193,8 @@ export class Flight {
       w.own.p={...w.frame.exit};
       w.own.hdg=w.frame.exit.hdg;
       w.own.place("clear");
-      w.expect("clear");
+      if(this.mission.id==="exit-crossing")startExitCrossing(w);
+      else w.expect("clear");
     }else if(w.start==="arrival"){
       w.own.p=point(-65,w.frame.down,1000);
       w.beginDownwind();
@@ -293,9 +324,11 @@ export class Flight {
       return complete&&w.own.phase==="hold"?"met":"incomplete";
     }
     const parked=w.own.phase==="parked";
+    if(m.id==="exit-crossing")return parked&&w.surfaceRoute?.kind==="home"&&w.crossedAfterLanding===w.field.parallel?.rw?"met":"changed";
     if(m.id==="taxi-in")return parked&&(w.field.metro?w.surfaceRoute?.kind==="home":!w.legs)?"met":"changed";
     if(m.through)return w.crossings?"met":"changed";
     if(m.radar&&!w.notes.some(n=>n.title==="Radar service ended"))return "changed";
+    if(m.id==="delay"&&!w.departureQuery)return "changed";
     if(m.away)return !parked&&w.depart===this.config.direction?"met":"changed";
     if(m.around)return parked&&this.pilotFinalGo?"met":"changed";
     if(m.plan==="option")return this.maneuvers.some(a=>a.option)?"met":"changed";
@@ -310,6 +343,8 @@ export class Flight {
       const crossed=w.surfaceRoute?.crossed||[];
       return (crossed.length?"Crossed "+crossed.join(", ")+" · ":"")+"Holding short of "+w.field.rw+" at "+w.field.hold;
     }
+    if(w.crossedAfterLanding&&w.own.phase==="parked")
+      return "Crossed "+w.crossedAfterLanding+" on Bravo · North ramp";
     if(w.start==="clear"&&!w.legs&&!w.field.metro&&w.own.phase==="parked")
       return w.field.tower?"Parked at the FBO ramp":"Parked at the ramp";
     for(const [id,name] of [["tng","touch-and-go"],["stopgo","stop-and-go"],["go","go-around"],["low","low approach"]]){
@@ -343,7 +378,7 @@ export class Flight {
     // airplane has turned base, that instruction no longer applies.
     if(n==="listen"&&!w.pending&&w.following&&["base","final"].includes(w.own.phase))
       return {title:"Listen for landing clearance",detail:"Watch the traffic ahead. If you can’t maintain safe spacing, go around."};
-    const extra=metroHelp(w)||liveCue(this);
+    const extra=exitCrossingHelp(w)||metroHelp(w)||liveCue(this);
     if(extra)return extra;
     const h={...objective(w)};
     if(!f.tower&&n==="departure"&&h.alternative)
@@ -380,8 +415,11 @@ export class Flight {
     const requested=m.away?directionName(this.config.direction):"request right closed traffic";
     if(n==="departure"||n==="direction"||n==="takeoff"&&w.askDeparture){
       if(f.tower){
-        if(m.free&&w.taxiPlan?.advised&&w.taxiPlan.advised!=="closed"&&h.example){
-          h.example=h.example.replace(/northbound/,directionName(w.taxiPlan.advised));
+        const prior=w.heldPlan||(m.free&&w.taxiPlan?.advised);
+        if(prior&&prior!=="closed"&&h.example){
+          h.example=h.example.replace(/northbound/,directionName(prior));
+        }else if(prior==="closed"&&h.alternative&&n!=="takeoff"){
+          swap();
         }else if(!m.away&&h.alternative&&n!=="takeoff")swap();
         else if(h.example)h.example=h.example.replace(/we’ll be northbound|northbound/,requested);
       }else if(n==="departure"&&!w.blocked&&!w.ahead){

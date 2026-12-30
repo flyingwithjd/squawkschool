@@ -119,6 +119,14 @@ export function conflictingReadback(text) {
   return actions.length > 0 && /\b(?:confirm|verify|are we|am i|were we|was i|(?:can|could|may) (?:we|i)|did you say|request(?:ing)? (?:permission|clearance|(?:to be )?cleared)|(?:not|never|no|negative|unable|cannot|cancel(?:led|ed)?) (?:yet |been |to )?(?:cleared|line up|go around|hold(?:ing)?|cross(?:ing)?))\b/.test(text);
 }
 
+// Only use this in an explicit above-field plan. Express relative
+// crossing heights in the same units as the published pattern altitude.
+export function patternHeights(text,tpa){
+  return text.replace(/\b(\d{3,5})(?: (?:ft|feet))? above (?:the )?(?:traffic )?(?:pattern(?: altitude)?|tpa|t p a)\b/g,
+    (_,n)=>String(Number(n)+tpa))
+    .replace(/\bat (?:the )?(?:traffic )?(?:pattern altitude|tpa|t p a)\b/g,"at "+tpa);
+}
+
 export function positions(digitText) {
   // Keep distance and sector in one report. “East of the field, twelve
   // miles out” also works. “Ten miles ... departing east” does not.

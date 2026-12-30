@@ -1,6 +1,6 @@
-import {whenUnlocked} from "../../js/gate.js?v=3f063e549a";
-import {frequencyTakes} from "../../radio/data/frequency-audio.js?v=3f063e549a";
-import {createFrequency} from "../../radio/js/frequency-world.js?v=3f063e549a";
+import {whenUnlocked} from "../../js/gate.js?v=ffd57e6a41";
+import {frequencyTakes} from "../../radio/data/frequency-audio.js?v=ffd57e6a41";
+import {createFrequency} from "../../radio/js/frequency-world.js?v=ffd57e6a41";
 
 const $=id=>document.getElementById(id);
 const captions={
@@ -104,7 +104,7 @@ whenUnlocked(async()=>{
   $("label2").textContent=lead.call;
   try{
     if(!window.WebGL2RenderingContext)throw new Error("WebGL 2 is unavailable");
-    const {createScene}=await import("./scene.js?v=3f063e549a");
+    const {createScene}=await import("./scene.js?v=ffd57e6a41");
     render=createScene(canvas,w);
   }catch(e){console.warn("Static aircraft previews in use",e);}
   canvas.addEventListener("webglcontextlost",()=>{

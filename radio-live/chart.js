@@ -1,12 +1,12 @@
-import {drawMetro,metroPlan,junctionBoard,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=3f063e549a";
-import {overview} from "./overview.js?v=3f063e549a";
-import {airspaceRing,camera,keepInView,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=3f063e549a";
-import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=3f063e549a";
-import {mapInput} from "./map-input.js?v=3f063e549a";
-import {terrain} from "./terrain.js?v=3f063e549a";
-import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=3f063e549a";
-import {plane,beacon} from "./aircraft.js?v=3f063e549a";
-import {radioAircraft} from "../radio/js/callsign.js?v=3f063e549a";
+import {drawMetro,metroPlan,junctionBoard,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=ffd57e6a41";
+import {overview} from "./overview.js?v=ffd57e6a41";
+import {airspaceRing,camera,keepInView,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=ffd57e6a41";
+import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=ffd57e6a41";
+import {mapInput} from "./map-input.js?v=ffd57e6a41";
+import {terrain} from "./terrain.js?v=ffd57e6a41";
+import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=ffd57e6a41";
+import {plane,beacon} from "./aircraft.js?v=ffd57e6a41";
+import {radioAircraft} from "../radio/js/callsign.js?v=ffd57e6a41";
 
 const amber="#ffbd58",green="#7aebbf",sky="#9edbff",dark="#0e1a26";
 const round=n=>Math.round(n);
@@ -127,8 +127,9 @@ function pickLabel(c,marker,str,layout,compact){
     return l;
   }
   // A crossing can occupy both axes through the airplane. Search
-  // diagonally beyond the hold signs before dropping the pilot's tag.
-  if(marker.own&&!obstructed){
+  // beyond the hold signs for the student and the traffic ahead.
+  // Use the compact tail for the latter to preserve the runway paint.
+  if(!obstructed&&(marker.own||marker.runwayTraffic&&str===marker.a.actor.tail)){
     for(let reach=34;reach<=132;reach+=10)for(let i=0;i<16;i++){
       const t=i*Math.PI/8;
       const l={x:round(x-w/2+reach*Math.cos(t)),y:round(y-h/2+reach*Math.sin(t)),w,h,str};
@@ -389,7 +390,9 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
       const visible=x>=pad&&x<=W-pad&&y>=pad&&y<=H-pad&&
         !obstacles.some(b=>cross(b,{x:x-pad,y:y-pad,w:2*pad,h:2*pad}));
       const opacity=a.phase==="leaving"?.45+.38*clamp(a.remaining/7,0,1):1;
-      const m={a,x,y,span,r,live,own,focus,opacity,heading:angle(a,w)};
+      const runwayTraffic=w.own.phase==="hold"&&(a.id===w.runway||a.id===w.slot||
+        a===w.stripTraffic&&a.gate.parallel);
+      const m={a,x,y,span,r,live,own,focus,opacity,runwayTraffic,heading:angle(a,w)};
       if(!visible){outside.push(m);continue;}
       if(!own&&a.p.ft>2)trail(c,[...a.trail.slice(-10),a.p],airbornePoint,live?green:sky,false);
       markers.push(m);

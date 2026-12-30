@@ -86,8 +86,19 @@ async function exercise(width,height){
       await press("#toggle-diagram");
     }
     await choose("group","taxi");
-    assert.deepEqual(await buttons("practice"),["taxi","taxi-in"]);
+    assert.deepEqual(await buttons("practice"),id==="KSQX"?["exit-crossing","taxi","taxi-in"]:["taxi","taxi-in"]);
     assert.equal(await p.innerText("#listen-now"),tower?"Listen to Ground":"Listen to CTAF");
+    await choose("group","departure");
+    assert.equal((await buttons("practice")).includes("delay"),tower);
+    if(tower){
+      await choose("practice","delay");
+      assert.equal(await p.innerText("#listen-now"),"Listen to Tower");
+      await p.selectOption("#home-direction","west");
+      await press("#open-brief");await brief(id,"delay");
+      assert.deepEqual(await p.evaluate(()=>[sim.w.tuned,sim.w.own.phase,sim.flight.config.direction,sim.w.need]),
+        ["tower","hold","west","departure"]);
+      await p.goBack();await setup(id);
+    }
     await choose("group","arrival");
     assert.ok(!await p.isVisible("#home-direction"));
     const arrivals=await buttons("practice");
@@ -102,7 +113,20 @@ async function exercise(width,height){
     }
     if(id==="KSQX"){
       await choose("group","taxi");
-      assert.deepEqual(await buttons("practice"),["taxi","taxi-in"]);
+      // The late crossing starts with Tower on Bravo after leaving
+      // 5R or 23L, even though both parking drills start on Ground.
+      await p.selectOption("#home-wind","140");
+      await choose("practice","exit-crossing");
+      assert.equal(await p.inputValue("#home-wind"),"");
+      assert.equal(await p.innerText("#listen-now"),"Listen to Tower");
+      const winds=await p.locator("#home-wind option").evaluateAll(items=>items.slice(1).map(x=>+x.value));
+      assert.deepEqual(winds.sort((a,b)=>a-b),[30,50,80,200,230,250]);
+      await p.selectOption("#home-wind","230");
+      await press("#open-brief");await brief(id,"exit-crossing");
+      assert.deepEqual(await p.evaluate(()=>[sim.w.tuned,sim.w.field.rw,sim.w.need,sim.w.exitCrossing?.runway]),
+        ["tower","23L","exitReport","23R"]);
+      await p.goBack();await setup(id);
+      assert.equal(await p.inputValue("#home-wind"),"230");
       await choose("practice","taxi-in");
       await p.selectOption("#home-wind","140");
       await press("#open-brief");await brief(id,"taxi-in");

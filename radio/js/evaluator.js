@@ -3,12 +3,12 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=3f063e549a";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=3f063e549a";
-import {requestedPart} from "./clarifications.js?v=3f063e549a";
-import {departureBearing,departureChecks} from "./departure.js?v=3f063e549a";
-import {pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=3f063e549a";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=3f063e549a";
+import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=ffd57e6a41";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=ffd57e6a41";
+import {requestedPart} from "./clarifications.js?v=ffd57e6a41";
+import {departureBearing,departureChecks} from "./departure.js?v=ffd57e6a41";
+import {patternHeights,pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=ffd57e6a41";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=ffd57e6a41";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -114,7 +114,7 @@ const VOCAB = ["downwind", "crosswind", "upwind", "final", "runway", "taxiway", 
   "crossing", "extending", "number", "sequence", "altimeter", "contact", "frequency", "student", "pilot", "miles",
   "north", "south", "east", "west", "northeast", "northwest", "southeast", "southwest", "niner",
   // common radio words: listed so they are never "corrected" into something else
-  "around", "going", "unable", "standby", "request", "requesting", "following", "follow", "extend", "looking",
+  "around", "going", "unable", "standby", "standing", "request", "requesting", "following", "follow", "extend", "looking",
   "sight", "wilco", "roger", "affirmative", "negative", "altitude", "descending", "climbing", "leaving", "report", "reporting",
   "straight", "touchdown", "abeam", "numbers", "minutes", "please", "advise", "active", "taxiing", "takeoff", "clearing", "airfield",
   "zero", "three", "seven", "eight", "point", "decimal", "thirty", "twenty", "forty", "fifty", "sixty", "ninety", "eighteen"];
@@ -134,7 +134,7 @@ function editDistance(a, b) {
   return prev[b.length];
 }
 
-const NEVER_FUZZ = new Set(["left", "right", "center", "base", "final", "land", "stop", "go", "hold", "cross", "north", "south", "east", "west", "short"]);
+const NEVER_FUZZ = new Set(["left", "right", "center", "base", "final", "land", "stop", "go", "hold", "cross", "north", "south", "east", "west", "short", "might"]);
 function fuzzToken(w) {
   // A direction like “southbound” must never be approximated as “outbound”.
   if (/^(?:north|south|(?:north|south)?(?:east|west))bound$/.test(w)) return w;
@@ -424,7 +424,7 @@ function parseNumbers(words,callsign,raw,airfield) {
     // groups, e.g. "4500 to Butler County", including in typed calls.
     if (/^\d{3,5}$/.test(words[i-1]) && /^(?:butler|twin|squawk|liberty|summit|regional|international|kilo|ksq[a-z])$/.test(words[i+1])) return true;
     if (/^\d{3,5}$/.test(words[i-1]) && /^\d+$/.test(digit(words[i+1]))) return true;
-    if (w==="for" && /^(?:clearance|departure|landing|around|departing|mike|foxtrot)$/.test(words[i-1])) return true;
+    if (w==="for" && /^(?:ready|clearance|departure|landing|around|departing|mike|foxtrot)$/.test(words[i-1])) return true;
     // Conversational answers like "ready to go" or "ready for immediate
     // departure" don't contain a spoken runway number.
     if (/^(?:to|for)$/.test(w) && /^(?:ready|able|time|set|prepared|need|back|request|like|us|me)$/.test(words[i-1]) &&
@@ -1355,9 +1355,9 @@ export function evaluateTransmission(rawText, spec, ctx) {
   if(spec.crossingFt){
     // The inbound altitude and the intended crossing height are different
     // reports. Validate an explicit plan without requiring a second number.
-    const plan=body.reports.match(/\b(?:overfly|overflying|cross|crossing) (?:the )?(?:field|midfield) (?:at )?(\d{3,5}|\d\.\d)(?: (?:ft|feet))?( above (?:the )?(?:pattern|tpa))?\b/);
+    const plan=patternHeights(body.reports,airport.tpa).match(/\b(?:overfly|overflying|cross|crossing|fly over|over) (?:the )?(?:field|midfield) (?:at (?:or above )?)?(\d{3,5}|\d\.\d)\b(?! miles?\b)/);
     if(plan){
-      const ft=(plan[1].includes(".")?1000:1)*Number(plan[1])+(plan[2]?airport.tpa:0);
+      const ft=(plan[1].includes(".")?1000:1)*Number(plan[1]);
       checkItem(ft===spec.crossingFt,"Planned crossing altitude",true,
         "You’re still inbound. This crossing is planned at "+altitudeWords(spec.crossingFt)+" feet, above the traffic pattern.");
     }
@@ -1521,6 +1521,9 @@ export function evaluateTransmission(rawText, spec, ctx) {
   // “Two out on final” supplies a distance, never Runway 2. Keep both
   // numbers separate even when the callsign is all digits.
   let reportText=body.digitText;
+  // In a delayed departure report only, "need thirty seconds" does
+  // not name Runway 30. Any separate runway must still be correct.
+  if(spec.departureTime)reportText=reportText.replace(/\b\d+ (?:(?:more|additional) )?(?:minutes?|seconds?|mins?|secs?)\b/g," ");
   // A recognized shorthand range ("ten southeast") is a position, not
   // a readback of Runway 10. An explicit runway is still checked below.
   if(spec.runwayOptional && spec.keywords?.some(k=>k.any?.some(p=>/^\d+ miles (?:north|south|east|west)/i.test(p)))){

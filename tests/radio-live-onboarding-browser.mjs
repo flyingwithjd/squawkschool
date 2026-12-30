@@ -52,6 +52,44 @@ async function exercise(width,height){
     });
     await press("#sound");
   }
+  if(width===320||width===1366){
+    // Enter a free physical position while another pilot is talking.
+    // Joining must preserve the carrier, traffic and push-to-talk gate.
+    await load(new URL("?field=KSQM&flight=departure&wind=320&seed=4",url).href);
+    await press("#listen");
+    await p.evaluate(()=>{
+      sim.rx.mute(true);
+      for(let i=0;i<80&&(!sim.w.air.active||!sim.flight.canJoin);i++)advance(1);
+      window.beforeJoin=sim;
+      window.carrier=sim.w.air.active;
+    });
+    assert.ok(await p.evaluate(()=>!!carrier&&sim.flight.canJoin));
+    await press("#join-btn");
+    assert.ok(await p.evaluate(()=>sim===beforeJoin&&!sim.flight.monitoring&&sim.w.air.active===carrier&&
+      sim.w.own.phase==="hold"&&!sim.w.air.key()));
+    // A direct midfield join with conflicting traffic must still
+    // wait. Cancelling the join leaves the observed flight untouched.
+    await load(new URL("?field=KSQA&flight=midfield&wind=240&seed=92",url).href);
+    await press("#listen");
+    await p.evaluate(()=>{sim.rx.mute(true);window.beforeJoin=sim;advance(240);});
+    assert.ok(await p.evaluate(()=>sim.flight.monitoring&&!sim.flight.canJoin));
+    await press("#join-btn");
+    await p.waitForFunction(()=>document.getElementById("join-btn").innerText==="Cancel join");
+    assert.ok(!await p.isVisible("#join-now"));
+    await p.evaluate(()=>advance(55));
+    await p.waitForSelector("#join-now");
+    await press("#join-btn");
+    assert.ok(await p.evaluate(()=>sim===beforeJoin&&sim.w.own.phase==="observer"));
+    await p.waitForSelector("#join-now",{state:"hidden"});
+    await press("#join-btn");
+    await p.evaluate(()=>advance(55));
+    await p.waitForSelector("#join-now");
+    await p.locator("#controls").scrollIntoViewIfNeeded();
+    await visible("#join-btn","#join-note","#join-now");
+    await press("#join-now");
+    assert.deepEqual(await p.evaluate(()=>[sim.flight!==beforeJoin.flight,sim.rx.flight===sim.flight,sim.flight.monitoring,
+      sim.flight.mission.id,sim.w.tuned,sim.w.seed,sim.w.own.phase]),[true,true,false,"midfield","ctaf",92,"approaching"]);
+  }
   // A phone user can also select weather on COM before starting.
   // The active bank starts monitoring. A standby change alone is quiet.
   if(width===320){

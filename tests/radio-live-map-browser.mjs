@@ -21,7 +21,7 @@ async function pageFor(phone){
   for(const [module,anchor,snippet] of [
     ["main","w=flight.world;","window.sim={w,rx,flight,render,changed,get chart(){return chart;}};"],
     ["metro-chart","layout.tools.push(b);","window.activeEnd=id;window.trackUnderTag=window.renderedTrack;"],
-    ["chart","compass(c,w,W,compact);","window.scene={cam,hits,all,W,H,edge,tools:obstacles};"]
+    ["chart","compass(c,w,W,compact);","window.scene={cam,hits,all,W,H,edge,tools:obstacles,avoid:layout.avoid};"]
   ])await page.route("**/radio-live/"+module+".js*",async route=>{
     const r=await route.fetch();
     let body=(await r.text()).replace(anchor,anchor+snippet);
@@ -78,6 +78,33 @@ const checkRunway=async(p,airborne=false)=>{
   assert.equal(displayed,assigned);
   if(airborne)assert.ok(trackUnderTag,"The aircraft track obscures the runway tag");
   assert.ok((await p.getAttribute("#map","aria-label")).includes("Runway "+assigned+"."));
+};
+// At Summit the threshold, crossing and both sets of hold signs leave
+// little room to label the departure ahead, even at the initial zoom.
+const checkDeparture=async(page,seed,sizes)=>{
+  await page.goto(home+"?field=KSQX&flight=departure&wind=320&seed="+seed);
+  await page.waitForFunction(()=>window.sim&&window.scene);
+  await page.evaluate(()=>document.fonts.ready);
+  await page.click("#sound");await page.click("#start");
+  await page.evaluate(()=>sim.rx.pause());
+  for(const [width,height] of sizes){
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(()=>scene.W===document.getElementById("map").clientWidth);
+    await settled(page);
+    const result=await page.evaluate(()=>{
+      sim.chart.draw(0,true);
+      const {w}=sim,lead=w.planes.get(w.runway);
+      if(w.own.phase!=="hold"||lead?.phase!=="lined")return "Expected an aircraft ahead";
+      for(const a of [w.own,lead]){
+        const name=a===lead?a.actor.tail:"YOU";
+        const tag=scene.hits.find(h=>h.a===a&&h.str?.includes(name));
+        if(!tag)return "Missing "+name;
+        if(scene.avoid.some(q=>q.str!==tag.str&&q.x<tag.x+tag.w&&tag.x<q.x+q.w&&
+            q.y<tag.y+tag.h&&tag.y<q.y+q.h))return name+" obscures traffic, signs or pavement";
+      }
+    });
+    assert.equal(result,undefined,`${width}px seed ${seed}: ${result}`);
+  }
 };
 const checkNewFlight=async m=>{
   await m.tap("#new");
@@ -216,6 +243,7 @@ try {
   assert.equal(await p.evaluate(()=>sim.chart.tracked?.phase),"leaving");
   await tick(p,214);await settled(p);
   assert.equal((await camera(p)).mode,"pattern");
+  await checkDeparture(p,4,[[986,740]]);
   await p.close();
   console.log("Cursor anchor, keyboard, overview, radio link, follow and handoff passed.");
 
@@ -342,6 +370,7 @@ try {
   await tick(m,3);
   assert.equal(await m.evaluate(()=>sim.w.field.rw),"23R");
   await checkRunway(m,true);
+  await checkDeparture(m,12,[[390,844],[320,568]]);
   await m.close();
   assert.deepEqual(errors,[]);
   console.log("Phone hit targets, camera presets, eight sizes and joining live traffic passed.");

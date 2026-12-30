@@ -1,9 +1,9 @@
-import {crewFor} from "./contacts.js?v=3f063e549a";
+import {crewFor} from "./contacts.js?v=ffd57e6a41";
 // Fixed pavements and simulated observations. A weather draw belongs to
 // a flight, including a long listen before joining and any taxi-backs.
 // No active instruction can be changed by opening Help or retuning COM.
-import {draw} from "./random.js?v=3f063e549a";
-import {spellString} from "../radio/js/callsign.js?v=3f063e549a";
+import {draw} from "./random.js?v=ffd57e6a41";
+import {spellString} from "../radio/js/callsign.js?v=ffd57e6a41";
 
 export const taxiName={A:"Alpha",B:"Bravo",C:"Charlie",D:"Delta",E:"Echo",F:"Foxtrot",G:"Golf",
   H:"Hotel",J:"Juliet",K:"Kilo",L:"Lima",M:"Mike",N:"November",P:"Papa",R:"Romeo",S:"Sierra",
@@ -61,11 +61,19 @@ export function operatingField(field,ops){
   return {...field,baseRw:field.rw,ops,rw,parallel,reports,entryHand,apronHand,
     hold:taxiName[entry],exit:taxiName[off],taxiway:taxiName[ops.via]};
 }
+// Only the Bravo exits have a route directly across the parallel.
+// Both the chooser and the dispatcher offer winds for that runway pair.
+export function flightForecasts(id,mission){
+  const all=forecasts(id);
+  return id==="KSQX"&&mission==="exit-crossing"?
+    all.filter(r=>inUse(id,r.wind,r.speed,1).off==="B"):all;
+}
 export function dispatch(field,config){
-  const all=forecasts(field.id);
+  const all=flightForecasts(field.id,config.mission);
   const requested=all.find(wx=>wx.wind===Number(config.wind));
   const report=requested??all[Math.floor(draw(config,"observation")*all.length)];
-  const ops=inUse(field.id,report.wind,report.speed,draw(config,"parallel")<.5?0:1);
+  const parallel=field.metro&&config.mission==="exit-crossing"?1:draw(config,"parallel")<.5?0:1;
+  const ops=inUse(field.id,report.wind,report.speed,parallel);
   return {...operatingField(field,ops),report,crew:crewFor(field,config.seed)};
 }
 export function arrivalSector(field,straight,overhead){

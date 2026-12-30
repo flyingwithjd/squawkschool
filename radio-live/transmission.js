@@ -1,7 +1,8 @@
 // A busy frequency can delay a pilot or controller. Resolve moving facts
 // just before transmission. Use an actual take by the same speaker with
 // the same recipient and expected response.
-import {approachTraffic,turningOff} from "../radio/js/frequency-traffic.js?v=3f063e549a";
+import {sequenceLine} from "./departure-queue.js?v=ffd57e6a41";
+import {approachTraffic,turningOff} from "../radio/js/frequency-traffic.js?v=ffd57e6a41";
 
 const departing=a=>["entering","lined","rolling","climb"].includes(a.phase);
 const landing=a=>["base","final","straightIn","downwind","arriving","entry"].includes(a.phase);
@@ -29,6 +30,7 @@ function trafficUpdate(w){
 }
 
 function controller(w,key,q){
+  if(key.startsWith("tower.queue"))return sequenceLine(w,key);
   const planes=[...w.planes.values()],f=w.frame;
   // A repeat and a follow-up about an unsighted crossing refer to
   // the first radar track. They must never spawn another airplane.

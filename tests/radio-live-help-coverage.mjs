@@ -32,6 +32,9 @@ function check(text){
     assert.ok(existsSync(url),"Missing "+id+" from "+text);
   }
 }
+// Also exercise optional replies the default pilot never selects. In
+// particular the UI normalizes curly apostrophes before looking up clips.
+for(const text of Object.keys(examples))check(text);
 for(const end of ends.KSQX){
   for(const [key,label] of routePhrases(end)){
     if(/^(keep|wait)/.test(key))continue;

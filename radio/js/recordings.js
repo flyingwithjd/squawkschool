@@ -1,14 +1,14 @@
 // Each role has a small, independently cached index. Fetch only the MP3s for
 // the current line. Older recordings remain the fallback for unusual scripts.
-import {towerBank,groundVoice} from "./controller-voices.js?v=3f063e549a";
-import {interruptedCall} from "./reception.js?v=3f063e549a";
-import {recordings} from "../data/recordings.js?v=3f063e549a";
-import {marius} from "../data/marius.js?v=3f063e549a";
-import {phrases} from "../data/phrases.js?v=3f063e549a";
-import {weatherVoice} from "../data/weather-voice.js?v=3f063e549a";
-import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=3f063e549a";
+import {towerBank,groundVoice} from "./controller-voices.js?v=ffd57e6a41";
+import {interruptedCall} from "./reception.js?v=ffd57e6a41";
+import {recordings} from "../data/recordings.js?v=ffd57e6a41";
+import {marius} from "../data/marius.js?v=ffd57e6a41";
+import {phrases} from "../data/phrases.js?v=ffd57e6a41";
+import {weatherVoice} from "../data/weather-voice.js?v=ffd57e6a41";
+import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=ffd57e6a41";
 
-import {isTrafficCall,recordingKey} from "./voice-info.js?v=3f063e549a";
+import {isTrafficCall,recordingKey} from "./voice-info.js?v=ffd57e6a41";
 export {isTrafficCall,recordingKey};
 
 const indexes=new Map();

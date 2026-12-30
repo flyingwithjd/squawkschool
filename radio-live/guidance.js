@@ -1,6 +1,12 @@
+import {canUpdatePosition} from "./ctaf.js?v=ffd57e6a41";
+import {speakRunway} from "../radio/js/callsign.js?v=ffd57e6a41";
+
 // Short listening cues only. The example and the details of a clearance
 // live in Help. Nothing here sends a call, moves the airplane or grades it.
 const prompts={
+  sequenceQuery:"Ask where you are in line",sequenceReady:"Can you be ready when called?",timeNeeded:"Give Tower a time estimate",
+  exitReport:"Tell Tower where you exited",exitHold:"Read back the hold point",
+  exitCross:"Read back the crossing",exitGround:"Call Ground with your position",
   atis:"Confirm the ATIS letter",spot:"Give your position",bayQuery:"Do you need a run-up?",
   bayConfirm:"Confirm your run-up plan",groundPlan:"Give your departure plan",
   bay:"Read back the route",via:"Read back the route",proceed:"Read back the route",
@@ -39,6 +45,12 @@ export function nextStep(flight){
   // A CTAF final call or a late landing clearance can coincide with
   // the requested go-around. Match the call currently shown in Help.
   if(flight.goAroundDue)return ["Your turn","Report the go-around"];
+  // A controller and the pilot just addressed still share the same
+  // exchange. Keep PTT available, but don’t invite a student to step
+  // into the fraction of a second before the other pilot’s readback.
+  if(w.now<air.gapUntil&&air.queue.some(q=>q.station===w.station&&!q.own&&q.priority>=7&&q.at<=air.gapUntil&&(!q.valid||q.valid())))
+    return ["Listen","Wait for a gap"];
+  if(canUpdatePosition(w))return ["Optional","Update your position"];
   if(need==="listen"&&!w.question)return ["Listen",field.tower?"Monitor "+w.label:"Monitor traffic"];
   let action=prompts[need];
   if(need==="taxiRead"){
@@ -104,6 +116,19 @@ export function recoveryCalls(w,h){
   if(w.need==="taxiRead"&&item&&!item.wait&&w.surfaceRoute.holdDue!==item){
     suggest("Ask for time to write","stand by","copyTime");
   }else if(w.need==="vector")suggest("Ask for time to copy","stand by","copyLater");
+  // Give an uncertain pilot one way to verify the *current* limit.
+  // The full readback is still due once the controller replies.
+  const limit=w.need==="exitHold"?w.exitCrossing?.runway:w.need==="hold"?w.field.rw:
+    w.need==="taxiRead"&&!item?.cross?item?.hold:null;
+  if(limit){
+    const check=/^\d/.test(limit)?"confirm hold short of Runway "+speakRunway(limit):"verify hold short instructions";
+    suggest("Check the hold point",check,w.need==="hold"?"checkDeparture":"repeat");
+  }
+  if(w.need==="exitCross"||w.need==="taxiRead"&&item?.cross)
+    suggest("Check the crossing","verify the runway crossing","repeat");
+  if(w.need==="takeoff")suggest("Check the clearance","verify takeoff clearance","checkDeparture");
+  if(w.need==="lineup")suggest("Check the line-up instruction","verify line up and wait","checkDeparture");
+  if(w.need==="land")suggest("Check the clearance","verify landing clearance","repeat");
   return choices;
 }
 
@@ -130,7 +155,8 @@ export function firstCallTip(w){
   if(w.need==="ramp")return w.observation.received?
     "“Information "+w.weather.atisWord+"” tells Ground which weather report you heard.":
     "Listen to ATIS for the weather and runway. Tell Ground the letter you heard.";
-  if(w.need==="clear")return "Start with Ground and your full callsign. Include the runway and exit taxiway.";
+  if(w.need==="exitReport")return "Stay with Tower. Give your full callsign, runway exit and parking destination.";
+  if(w.need==="clear"||w.need==="exitGround")return "Start with Ground and your full callsign. Include the runway and exit taxiway.";
   if(["departure","inbound","report"].includes(w.need))return "Start with Tower and your full callsign.";
   return "";
 }

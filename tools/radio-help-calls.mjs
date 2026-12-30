@@ -50,6 +50,24 @@ for(const field of ["KSQM","KSQX"]){
 add("Taxiing from the ramp.");
 add("Taxiing to the ramp via Alpha.");
 add("Request progressive taxi to the FBO ramp.");
+for(const text of [
+  "What number are we for departure?", "How long is the delay?",
+  "Affirmative, ready when you are.", "Negative, we need a little more time.",
+  "About two minutes, we'll advise when ready.", "Ready now.",
+  "Request progressive taxi to the north ramp.", "North ramp."
+])add(text);
+for(const {rw} of ends.KSQX){
+  if(!["5R","23L","5L","23R"].includes(rw))continue;
+  const where="clear of "+limitName(rw)+" at Bravo";
+  if(["5R","23L"].includes(rw))add(where+", north ramp.");
+  else{
+    add("Bravo, hold short of "+limitName(rw)+".");
+    add(where+", taxi to the north ramp.");
+    add(where+", request progressive taxi to the north ramp.");
+    add("Cross "+limitName(rw)+" at Bravo.");
+  }
+  add(where+".");
+}
 // Twin Star traffic is the airport. A DA42 at this particular field
 // identifies as Diamond to keep the pilot and station unmistakable.
 for(const text of ["Diamond.","Say altimeter.","Then departing eastbound.",
@@ -61,7 +79,25 @@ for(const field of ["KSQT","KSQA"])for(const {rw} of ends[field]){
 for(const type of new Set(Object.values(radioFleet).map(a=>a.short))){
   for(const leg of ["downwind","base","final"])for(const topic of ["position","intentions"])
     add(type+" on "+leg+", say "+topic+".");
+  if(type!=="Diamond")for(const leg of ["downwind","base","final"])add("Number two behind the "+type+" on "+leg+".");
 }
+add("On base.");
+add("Say intentions.");
+for(const field of ["KSQM","KSQX"])for(const {rw} of ends[field])add("Confirm hold short of "+limitName(rw)+".");
+add("Inbound to overfly midfield.");
+// Record the position in a single breath. A 10-mile inbound may have
+// moved closer by the time the student is ready to make the first call.
+for(const sector of ["northwest","southeast","northeast","southwest"]){
+  for(const d of ["ten","niner","eight","seven","six"])add(d+" miles "+sector+", two thousand five hundred.");
+  for(const d of ["six","five","four","three"])add(d+" miles "+sector+".");
+}
+for(const sector of ["north","south"])for(const d of ["five","four"])add(d+" miles "+sector+".");
+for(const field of ["KSQT","KSQA"])for(const {rw} of ends[field]){
+  const side=field==="KSQT"?"right":"left";
+  add("Inbound for the forty-five to "+side+" downwind, "+limitName(rw)+".");
+}
+for(const question of ["Verify hold short instructions.","Verify the runway crossing.",
+  "Verify takeoff clearance.","Verify line up and wait.","Verify landing clearance."])add(question);
 // Keep the most common first-contact introductions at a natural cadence.
 // Other registrations still use their own complete type and number.
 for(const station of ["Liberty Ground","Summit Ground","Liberty Tower","Summit Tower",

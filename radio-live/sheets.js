@@ -1,12 +1,12 @@
-import {callParts} from "./call-parts.js?v=3f063e549a";
-import {rehearsal,bindRehearsal} from "./rehearsal.js?v=3f063e549a";
-import {exampleParts} from "./example.js?v=3f063e549a";
-import {offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=3f063e549a";
-import {spellString} from "../radio/js/callsign.js?v=3f063e549a";
-import {forecasts,degrees,ends} from "./runways.js?v=3f063e549a";
-import {moreCalls} from "./cues.js?v=3f063e549a";
-import {available,airportById,frequencyFields,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=3f063e549a";
-import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=3f063e549a";
+import {callParts} from "./call-parts.js?v=ffd57e6a41";
+import {rehearsal,bindRehearsal} from "./rehearsal.js?v=ffd57e6a41";
+import {exampleParts} from "./example.js?v=ffd57e6a41";
+import {offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=ffd57e6a41";
+import {spellString} from "../radio/js/callsign.js?v=ffd57e6a41";
+import {flightForecasts,degrees,ends} from "./runways.js?v=ffd57e6a41";
+import {moreCalls} from "./cues.js?v=ffd57e6a41";
+import {available,airportById,frequencyFields,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=ffd57e6a41";
+import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=ffd57e6a41";
 
 const options=(list,selected)=>list.map(([v,label])=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(label)}</option>`).join("");
 const select=(id,label,list,value)=>`<label class="select-row">${label}<select id="${id}">${options(list,value)}</select></label>`;
@@ -129,7 +129,7 @@ export function sheets(app){
     const suggestions=moreCalls(f,h,recoveries.map(r=>r.text));
     const more=suggestions.length?`<details><summary>Other calls to try</summary>${suggestions.map(s=>demonstration(s,w)).join("")}</details>`:"";
     const attempt=previousAttempt(w);
-    const issue=attempt?.hint||w.repair;
+    const issue=f.com.onChannel&&!w.receivingWeather&&(attempt?.hint||w.repair);
     const advice=issue?`<p class="repair">${esc(issue)}</p>`:"";
     const compare=attempt?`<details id="retry-call"><summary>Review your last call</summary><p>“${esc(attempt.text)}”</p></details>`:"";
     const notes=`<details><summary>How this flight works</summary>
@@ -162,7 +162,7 @@ export function sheets(app){
     const group=start=>start==="clear"?"arrival":start;
     let field=f.config.field,mission=f.mission,start=group(f.config.start),dir=f.config.direction;
     let wind=f.config.wind||"";
-    const forecast=()=>[["","Vary each flight"],...forecasts(field).map(r=>[r.wind,degrees(r.wind)+"° at "+r.speed+" kt"])];
+    const forecast=()=>[["","Vary each flight"],...flightForecasts(field,mission.id).map(r=>[r.wind,degrees(r.wind)+"° at "+r.speed+" kt"])];
     const label=a=>a.metro?"4 runways":"RWY "+ends[a.id].map(t=>t.rw).sort((a,b)=>a-b).join("/");
     header("New flight",
       `<div id="flight-options"><div id="field" aria-label="Airport" role="group">${[true,false].map(tower=>
@@ -180,6 +180,9 @@ export function sheets(app){
       for(const b of body.querySelectorAll("[data-start]"))b.setAttribute("aria-pressed",b.dataset.start===start);
       const list=available(field).filter(m=>m.free||group(m.start)===start);
       if(!list.includes(mission))mission=list[0];
+      const choices=forecast();
+      if(!choices.some(row=>row[0]===wind))wind="";
+      $("wind").innerHTML=options(choices,wind);
       $("missions").innerHTML=list.map(m=>`<button type="button" class="flight-card" data-flight="${m.id}" aria-pressed="${m===mission}"><span>${esc(m.free?"Free flight · Choose as you fly":missionTitle(m,dir,airportById(field)))}</span>${m===mission?icon("check",17):""}</button>`).join("");
       show("dir",!!mission.away);
     }
@@ -189,7 +192,6 @@ export function sheets(app){
       if(!b||b.dataset.field===field)return;
       field=b.dataset.field;
       wind="";
-      $("wind").innerHTML=options(forecast(),wind);
       const airport=airportById(field);
       if(airport.metro){
         start="ramp";

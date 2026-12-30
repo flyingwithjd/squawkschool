@@ -1,10 +1,10 @@
-import {holdingMark} from "./runway-plate.js?v=3f063e549a";
-import {pathReplay} from "./call-motion.js?v=3f063e549a";
+import {holdingMark} from "./runway-plate.js?v=ffd57e6a41";
+import {pathReplay} from "./call-motion.js?v=ffd57e6a41";
 // A clearance-sized chart. Use the live airfield's real coordinates and the
 // route of this single instruction. Later legs never appear as cleared.
-import {gold,blue,paper,warn,quiet,mint,draw,fill,group,pos,label,box,arrow,track,aircraft,art,dot} from "./call-art.js?v=3f063e549a";
+import {gold,blue,paper,warn,quiet,mint,draw,fill,group,pos,label,box,arrow,track,aircraft,art,dot} from "./call-art.js?v=ffd57e6a41";
 
-import {bayLane} from "./pavement.js?v=3f063e549a";
+import {bayLane} from "./pavement.js?v=ffd57e6a41";
 
 const background='<rect width="540" height="360" fill="url(#call-land)"/><rect width="540" height="360" fill="url(#call-grid)"/>';
 const len=([x,y],[a,b])=>Math.hypot(a-x,b-y);

@@ -51,15 +51,23 @@ export async function withMicrophone(tail,run){
         return result;
       };
     },tail);
-    async function say(text,expect,gap=.025){
-      const files=recordedLine(bank,text,"pilot");
-      assert.ok(files?.length,text);
-      await p.evaluate(async ({files,gap})=>{
+    async function say(text,expect,gap=.025,example=false){
+      const files=example?null:recordedLine(bank,text,"pilot");
+      if(!example)assert.ok(files?.length,text);
+      await p.evaluate(async ({files,gap,text})=>{
         window.playing=null;
         window.gap=gap;
         const ctx=window.ctx??=new AudioContext();
-        window.clips=await Promise.all(files.map(async file=>ctx.decodeAudioData(await(await fetch("../radio/audio/"+file+".mp3")).arrayBuffer())));
-      },{files,gap});
+        if(files){
+          window.clips=await Promise.all(files.map(async file=>ctx.decodeAudioData(await(await fetch("../radio/audio/"+file+".mp3")).arrayBuffer())));
+        }else{
+          const {exampleParts,examplePauses}=await import("./example.js");
+          const {decodeTake}=await import("./clip-time.js");
+          const {composeVoice}=await import("../radio/js/voice-pack.js");
+          const parts=exampleParts(text);
+          window.clips=[await composeVoice(ctx,parts,new AbortController().signal,decodeTake,examplePauses(text,parts))];
+        }
+      },{files,gap,text});
       const before=await p.evaluate(()=>sim.w.calls);
       const mic=p.locator("#ptt:enabled[data-mode=talk]");
       await mic.waitFor();
@@ -70,6 +78,18 @@ export async function withMicrophone(tail,run){
       await p.evaluate(()=>window.playing);
       await p.mouse.up();
       await p.waitForFunction(()=>!sim.rx.state);
+      // WebKit and Chromium encode the input differently. A correct
+      // but low-confidence example may require one explicit review.
+      // Only send unedited words, and check the text before authorizing it.
+      const review=await p.inputValue("#words");
+      if(example&&review){
+        const spoken=s=>s.toLowerCase().replace(/[.,?]/g,"").replace(/we['’]ll/g,"we will").trim();
+        assert.equal(spoken(review),spoken(text));
+        assert.equal(await p.evaluate(()=>sim.w.calls),before);
+        console.log("Confirmed exact transcript:",review);
+        await p.click("#send");
+        await p.click("#back-mic");
+      }
       const result=await p.evaluate(()=>{
         const w=sim.w;
         const tx=w.air.received.filter(e=>e.key==="pilot").at(-1);
@@ -92,7 +112,8 @@ export async function withMicrophone(tail,run){
       assert.equal(await p.evaluate(()=>sim.w.field.id),options.field);
     }
     const ready=need=>p.waitForFunction(n=>sim.w.need===n&&!sim.w.air.busy&&!sim.w.pending,need);
-    await run({p,begin,say,ready});
+    const sayExample=(words,act)=>say(words,act,0,true);
+    await run({p,begin,say,sayExample,ready});
     assert.ok(worker.length);
     assert.deepEqual(posts,[]);
     assert.deepEqual(errors,[]);

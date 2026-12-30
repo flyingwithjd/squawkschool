@@ -1,12 +1,12 @@
-import {timeForCheck} from "./cadence.js?v=3f063e549a";
+import {timeForCheck} from "./cadence.js?v=ffd57e6a41";
 // Maneuvers on Summit's north apron share traffic and a running radio
 // clock with the primary runway. Each clearance ends at a physical stop.
-import {curve} from "../radio/js/frequency-motion.js?v=3f063e549a";
-import {draw} from "./channel.js?v=3f063e549a";
-import {traceRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=3f063e549a";
-import {taxiName} from "./runways.js?v=3f063e549a";
-import {readMetro} from "./taxi-readback.js?v=3f063e549a";
-import {secondary} from "./fields.js?v=3f063e549a";
+import {curve} from "../radio/js/frequency-motion.js?v=ffd57e6a41";
+import {draw} from "./channel.js?v=ffd57e6a41";
+import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=ffd57e6a41";
+import {taxiName} from "./runways.js?v=ffd57e6a41";
+import {readMetro} from "./taxi-readback.js?v=ffd57e6a41";
+import {secondary} from "./fields.js?v=ffd57e6a41";
 
 export {readMetro};
 const onParallel=a=>["ramp","taxi","runup","joining"].includes(a.phase);
@@ -30,16 +30,11 @@ export function groundRoute(w){
   w.waitOnBravo=false;
   const plan=w.taxiPlan||={};
   if(!w.surfaceRoute){
-    const {ops}=w.field,kind=plan.home?"home":plan.back?"back":"out";
+    const {ops}=w.field,kind=plan.afterTower?"towerBack":plan.home?"home":plan.back?"back":"out";
     const choices=optionsFor(ops,kind,!!plan.needsBay);
     const id=choices[Math.floor(draw(w,kind==="out"?"north-apron":"arrival-route",w.legs)*choices.length)];
-    const route=traceRoute(ops,id,kind,!!plan.needsBay);
-    const {fromChart}=w.frame;
-    for(const l of route.legs){
-      l.stop=fromChart(l.stop);
-      if(l.bend)l.bend=fromChart(l.bend);
-    }
-    w.surfaceRoute={...route,at:0,issued:null,until:0,copied:[],crossed:[]};
+    w.surfaceRoute=flightRoute(w,id,kind,!!plan.needsBay);
+    if(plan.afterTower)w.surfaceRoute.joining=true;
   }
   const r=w.surfaceRoute,i=r.at;
   const {letter,cross,entry,via}=r.legs[i];
@@ -67,7 +62,9 @@ export function groundRoute(w){
       return sharesRoad(w,parkingRoad(w.frame,a),item.until);
     return a.gate&&["apron","toStrip"].includes(a.phase)&&sharesRoad(w,[a.gate.stand,...a.gate.route],item.until);
   });
-  if(i===0&&r.kind!=="out"&&(busy||occupied)){
+  // An amended route from the far side of Bravo starts at a junction.
+  // Its first clearance uses Kilo, away from the November exit stream.
+  if(i===0&&r.kind!=="out"&&!plan.afterTower&&(busy||occupied)){
     if(!r.held){
       r.held=true;
       w.order("exitHold","surfaceHold");
@@ -82,7 +79,7 @@ export function groundRoute(w){
   // Lock the crossing before queuing the call. A busy frequency can
   // delay its first word and the readback independently.
   r.reserved=item.cross;
-  r.joining=r.kind!=="out"||item.route.includes(via)||r.legs.slice(item.until).every(l=>l.letter===entry);
+  r.joining=plan.afterTower||r.kind!=="out"||item.route.includes(via)||r.legs.slice(item.until).every(l=>l.letter===entry);
   w.order(item.key,"taxiRead",{begin:()=>{r.issued=item;r.until=item.until;}});
   return true;
 }
@@ -174,7 +171,7 @@ export function processRoute(w,p){
     w.surfaceRoute=null;
     w.northRamp=true;
     w.progressive=!!p.progressive;
-    w.taxiPlan={back:p.back,home:!p.back,asked:true};
+    w.taxiPlan={back:p.back,home:!p.back,afterTower:!!p.afterTower,asked:true};
     groundRoute(w);
     return true;
   }

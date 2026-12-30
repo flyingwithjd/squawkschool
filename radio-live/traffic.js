@@ -1,13 +1,15 @@
 // Visitors use the same runway and traffic clock as the student. Their
 // first call, readback and flight path refer to the same intent.
-import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=3f063e549a";
-import {turnSide} from "../radio/js/frequency-pilot.js?v=3f063e549a";
-import {curve,point} from "../radio/js/frequency-motion.js?v=3f063e549a";
-import {sharesRoad,parkingRoad} from "./ground-routes.js?v=3f063e549a";
-import {askForSpace} from "./advisory.js?v=3f063e549a";
-import {positionLine} from "./transmission.js?v=3f063e549a";
-import {vectorSpeed} from "./radar.js?v=3f063e549a";
-import {draw} from "./channel.js?v=3f063e549a";
+import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=ffd57e6a41";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=ffd57e6a41";
+import {curve,point} from "../radio/js/frequency-motion.js?v=ffd57e6a41";
+import {sharesRoad,parkingRoad} from "./ground-routes.js?v=ffd57e6a41";
+import {askForSpace} from "./advisory.js?v=ffd57e6a41";
+import {closeSector} from "./ctaf-lines.js?v=ffd57e6a41";
+import {sector} from "./routes.js?v=ffd57e6a41";
+import {positionLine} from "./transmission.js?v=ffd57e6a41";
+import {vectorSpeed} from "./radar.js?v=ffd57e6a41";
+import {draw} from "./channel.js?v=ffd57e6a41";
 
 const visibleAfterExit=55,transitSpeed=11/90;
 
@@ -294,7 +296,9 @@ export class Visitors extends LocalTraffic{
     }
     super.arrive(actor);
     const a=w.planes.get(actor.id);
-    if(!a||w.field.tower||!w.free||a.touch||this.choice(a,"merge-check")>.62)return;
+    if(!a||w.field.tower)return;
+    this.closerCall(a);
+    if(!w.free||a.touch||this.choice(a,"merge-check")>.62)return;
     // A pilot approaching on the 45 can ask the aircraft already in
     // the pattern for a position. Don't issue a clearance on CTAF.
     const valid=()=>w.planes.get(a.id)===a&&a.phase==="arriving"&&a.remaining>9&&
@@ -305,6 +309,27 @@ export class Visitors extends LocalTraffic{
         if(valid())w.questionFrom(a,"downwind","merge");
       }});
     });
+  }
+  closerCall(a){
+    const w=this.w,bearing=closeSector(w.field);
+    if(!bearing||w.density!=="busy"||this.quietEntry||this.choice(a,"close-45")>.65)return;
+    // One optional update on a long 45. Skip it if this pilot has
+    // already coordinated spacing, the first call was missed, or a
+    // student or aircraft on short final needs the frequency.
+    const valid=()=>{
+      if(w.planes.get(a.id)!==a||a.phase!=="arriving"||a.remaining<12||
+        w.tuned!=="ctaf"||w.air.busy||w.quiet<2.5||w.need!=="listen"||w.pending||w.question||w.repair||
+        w.own.phase!=="observer"&&(!w.own.track||w.own.remaining<16||["base","final","rollout"].includes(w.own.phase))||
+        [...w.planes.values()].some(b=>b.phase==="final"&&b.remaining<14||b.phase==="rollout"&&b.remaining<8))return false;
+      const last=w.air.received.findLast(q=>q.actor===a.id);
+      return last&&!last.cut&&!last.offset&&last.time>=a.appeared&&last.time<=w.now-15&&
+        /\.inbound(?:V|Touch)?$/.test(last.key)&&sector(w,a)===bearing&&Math.abs(w.frame.range(a.p)-1)<.3;
+    };
+    const check=()=>{
+      if(valid())this.offer(a,"","close45",{priority:1,life:1,valid});
+      else if(w.planes.get(a.id)===a&&a.phase==="arriving"&&a.remaining>12)w.after(1,check);
+    };
+    w.after(18,check);
   }
   fromRamp(actor){
     const w=this.w;

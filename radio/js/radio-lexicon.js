@@ -1,4 +1,4 @@
-import {decodeRadioIntents} from "./radio-intent.js?v=3f063e549a";
+import {decodeRadioIntents} from "./radio-intent.js?v=ffd57e6a41";
 
 // A hesitation before a station is not evidence of an airport name.
 export const stationHesitation=/^(?:um(?: at)?|uh|ah) (?=ground\b|tower\b)/i;
@@ -229,7 +229,10 @@ export function repairPilotSpeech(text,airborneCTAF){
   text=repairManeuverLinks(text).replace(climbingTo,"$1 to").replace(passingFor,"$1 for");
   if(airborneCTAF===false || /\b(?:ground|tower|taxi\w*|hold|holding|short|ramp|parking|via|cleared|crossing runway)\b/i.test(text))return text;
   if(airborneCTAF==null && !/\b(?:field|butler county|twin star|liberty(?: municipal)?) traffic\b/i.test(text))return text;
-  const report=text.replace(/\b(remain(?:ing)?|stay(?:ing)?)(?: in)?(?: the)? (traffic )?pattern\b/gi,
+  // The recognizer sometimes repeats the first syllable of
+  // “intentions”. Limit this to a direct CTAF question.
+  const report=text.replace(/\bsay in intentions\b/gi,"say intentions")
+    .replace(/\b(remain(?:ing)?|stay(?:ing)?)(?: in)?(?: the)? (traffic )?pattern\b/gi,
     (_,verb,traffic)=>verb+" in the "+(traffic||"")+"pattern");
   if(/\b(?:not|no|never|negative|unable|cancel|without)\b/i.test(report))return report;
   if(!airborneCTAF && !/\b(?:turning|in the (?:traffic )?pattern|closed traffic)\b/i.test(report))return report;

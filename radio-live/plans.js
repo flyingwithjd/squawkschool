@@ -1,8 +1,8 @@
 // The launcher and the radio share one source of available exercises,
 // starting positions and weather. Browsing them needs no live simulator.
-import {forecasts,arrivalSector,dispatch} from "./runways.js?v=3f063e549a";
-import {airportById,frequencyFields} from "./fields.js?v=3f063e549a";
-import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=3f063e549a";
+import {flightForecasts,arrivalSector,dispatch} from "./runways.js?v=ffd57e6a41";
+import {airportById,frequencyFields} from "./fields.js?v=ffd57e6a41";
+import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=ffd57e6a41";
 
 export {frequencyFields,airportById,validTail,AIRCRAFT_TYPES};
 export const directions=["north","northeast","east","southeast","south","southwest","west","northwest","straight"];
@@ -15,9 +15,11 @@ export const missions=[
   {id:"vectors",label:"Radar departure",start:"hold",away:true,tower:true,radar:true},
   {id:"transit",label:"Airspace transition",start:"inbound",title:"Fly through the Class D and report overhead.",tower:true,through:true},
   {id:"departure",label:"Local departure",start:"hold",away:true},
+  {id:"delay",label:"Departure delay",start:"hold",tower:true,away:true},
   {id:"depart-ramp",label:"Taxi and depart",start:"ramp",away:true},
   {id:"pattern",label:"One circuit",start:"ramp",title:"Fly one circuit, then taxi back to the ramp."},
   {id:"taxi-in",metro:true,start:"clear",label:"Taxi in",title:"Taxi from the runway exit to the north ramp."},
+  {id:"exit-crossing",metro:true,only:"KSQX",start:"clear",label:"Cross after landing",title:"Cross the parallel runway with Tower and taxi to the north ramp."},
   {id:"arrival",label:"Full stop",start:"arrival",title:"Land and taxi to the FBO."},
   {id:"inbound",label:"Fly in",start:"inbound",title:"Join the pattern and land.",parity:0},
   {id:"straight",label:"Straight-in arrival",start:"inbound",title:"Fly a straight-in approach and land.",tower:true,parity:1},
@@ -39,7 +41,7 @@ const localMissions=missions.map(m=>{
 });
 export function available(field){
   const f=airportById(field);
-  return (f.metro?missions:localMissions).filter(m=>m.tower===undefined||m.tower===!!f.tower);
+  return (f.metro?missions:localMissions).filter(m=>(!m.only||m.only===field)&&(m.tower===undefined||m.tower===!!f.tower));
 }
 export function configuration(opts={}){
   const f=airportById(opts.field);
@@ -53,7 +55,7 @@ export function configuration(opts={}){
   const direction=directions.includes(opts.direction)?opts.direction:(f.tower?"north":"straight");
   const tail=validTail(opts.tail)?sanitizeTail(opts.tail):"N172SP";
   const type=AIRCRAFT_TYPES.find(t=>t.id===opts.type)?.id||"Skyhawk";
-  const wind=forecasts(f.id).find(wx=>wx.wind===Number(opts.wind))?.wind;
+  const wind=flightForecasts(f.id,mission.id).find(wx=>wx.wind===Number(opts.wind))?.wind;
   return {field:f.id,mission:mission.id,seed,type,tail,direction,start,density:f.density,...wind?{wind}:{}};
 }
 
@@ -65,7 +67,7 @@ export function newFlight(options,previous){
   const first=seedFromBrowser();
   for(let i=0;;i++){
     const c=configuration({...options,seed:(first+2*i)>>>0});
-    if(!previous||previous.id!==base.id||c.wind&&!base.metro||i===48)return c;
+    if(!previous||previous.id!==base.id||c.wind&&(!base.metro||c.mission==="exit-crossing")||i===48)return c;
     const next=dispatch(base,c);
     if(next.rw!==previous.rw&&(c.wind||next.report.wind!==previous.report.wind))return c;
   }
@@ -75,6 +77,7 @@ export function missionTitle(m,d,f){
   if(m.id==="taxi-in"&&f?.ops)return "Taxi from "+f.exit+" to the "+(f.metro?"north ":f.tower?"FBO ":"")+"ramp.";
   if(m.id==="straight"&&f?.ops)return "Fly in from the "+arrivalSector(f,true,false)+" and land.";
   if(m.id==="arrival"&&f?.metro)return "Land and taxi to the north ramp.";
+  if(m.id==="delay")return "Check your place in line and depart "+directionName(d)+".";
   if(m.radar)return "Depart "+directionName(d)+" with flight following.";
   return m.away?(m.start==="ramp"?"Taxi out and depart ":"Depart ")+directionName(d)+".":m.title;
 }

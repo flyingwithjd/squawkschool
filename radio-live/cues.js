@@ -1,9 +1,11 @@
-import {transitionCue,transitionRequest} from "./transition.js?v=3f063e549a";
-import {localRunway} from "../radio/data/frequency-calls.js?v=3f063e549a";
-import {radarCue} from "./radar.js?v=3f063e549a";
-import {trafficCue} from "./advisory.js?v=3f063e549a";
-import {towerCue} from "./tower.js?v=3f063e549a";
-import {radarName} from "./radar-lines.js?v=3f063e549a";
+import {transitionCue,transitionRequest} from "./transition.js?v=ffd57e6a41";
+import {localRunway} from "../radio/data/frequency-calls.js?v=ffd57e6a41";
+import {radarCue} from "./radar.js?v=ffd57e6a41";
+import {trafficCue} from "./advisory.js?v=ffd57e6a41";
+import {ctafUpdate,ctafSpacing,trafficName} from "./ctaf.js?v=ffd57e6a41";
+import {queueCue} from "./departure-queue.js?v=ffd57e6a41";
+import {towerCue} from "./tower.js?v=ffd57e6a41";
+import {radarName} from "./radar-lines.js?v=ffd57e6a41";
 
 // Only Help displays an example. The radio evaluator knows the
 // current clearance, never the example or the original goal.
@@ -21,7 +23,10 @@ export function liveCue(flight){
   if(w.outsideUntil)return cue("Remain outside","Keep monitoring Tower. You’ll hear from the controller when there’s an opening.");
   const radar=radarCue(w,helpers)||transitionCue(flight,helpers);
   if(radar)return radar;
-  const tw=trafficCue(w,helpers)||towerCue(w,helpers);
+  const position=ctafUpdate(w);
+  if(position)return cue("Optional position update",
+    "If it helps other pilots, give your distance and direction again. Wait for a gap. You can also keep listening until the next report.",position);
+  const tw=queueCue(w,helpers)||trafficCue(w,helpers)||towerCue(w,helpers);
   if(tw)return tw;
   const taxi=rw+", taxi via "+f.taxiway+", "+f.hold;
   switch(n){
@@ -76,6 +81,9 @@ export function moreCalls(flight,current,offered=[]){
       examples.push(first(at+"request taxi to the run-up area"),first(at+"request progressive taxi"),first("radio check"));
     }
     if(n==="inbound")examples.push(transitionRequest(w,first));
+    if(p==="hold"&&n==="listen"&&w.waiting&&!w.standby&&
+        (w.departureReplyAt==null||w.now-w.departureReplyAt>=35))
+      examples.push(ask("what number are we for departure").replace(/\.$/,"?"),ask("how long is the delay").replace(/\.$/,"?"));
     if(n==="departure")examples.push(first("holding short of "+localRunway(f)+" at "+f.hold+", ready to go, westbound"),first("radio check"));
     if(n==="report")examples.push(first("right downwind "+localRunway(f)+", request the option"));
     if(n==="listen"&&w.plan==="tng"&&w.accepted)examples.push(ask("request eastbound departure after the touch and go"));
@@ -83,8 +91,10 @@ export function moreCalls(flight,current,offered=[]){
     if(["departure","inbound","ramp","report"].includes(n)||n==="listen"&&w.accepted)
       examples.push(first("wind check"),first("say altimeter"));
   }else{
+    const spacing=ctafSpacing(w);
+    if(spacing)examples.push(spacing);
     const a=[...w.planes.values()].find(t=>["base","final","downwind"].includes(t.phase));
-    if(a)examples.push(first(a.actor.short+" on "+a.phase+", say intentions"),first(a.actor.short+" on "+a.phase+", say position"));
+    if(a)examples.push(first(trafficName(a)+" on "+a.phase+", say intentions"),first(trafficName(a)+" on "+a.phase+", say position"));
     if(n==="ramp")examples.push(first("radio check"));
     if(p==="downwind"&&w.reported)examples.push(first("extending "+f.side+" downwind "+localRunway(f)+" for spacing"));
     if(n==="report")examples.push(first(f.side+" downwind "+localRunway(f)+", touch and go, then departing eastbound"));

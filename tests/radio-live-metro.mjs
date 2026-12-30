@@ -184,7 +184,8 @@ function audit(w,h){
   assert.equal(w.preview(h.example,true).act,"taxiCopy",h.example);
   assert.ok(w.preview(phrase+", Skyhawk Eight One Niner Charlie Mike").issue);
   bad(w,phrase+" cleared for takeoff");
-  bad(w,"verify "+phrase);
+  // A question restates the order and never counts as a readback.
+  good(w,"verify "+phrase,"repeat");
   if(order.hold){
     good(w,phrase+" for traffic");
     good(w,phrase+" for the departing traffic");

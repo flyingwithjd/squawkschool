@@ -16,7 +16,7 @@ for(const field of frequencyFields){
   assert.deepEqual(ids.sort(),ends[id].map(r=>r.rw).sort(),id);
   const groups=practiceGroups(field);
   assert.deepEqual(groups.map(g=>g.id),["free","taxi","departure","pattern","arrival"]);
-  assert.deepEqual(groups[1].goals.map(m=>m.id),["taxi","taxi-in"]);
+  assert.deepEqual(groups[1].goals.map(m=>m.id),field.metro?["taxi","taxi-in","exit-crossing"]:["taxi","taxi-in"]);
   assert.deepEqual(new Set(groups.flatMap(g=>g.goals)),new Set(available(id)));
   for(const {wind,speed} of forecasts(id)){
     const flight=new Flight({field:id,wind,seed:2});
@@ -29,7 +29,7 @@ for(const field of frequencyFields){
     for(const start of m.free?["hold","arrival","ramp","inbound"]:[m.start]){
       const opts={field:id,mission:m.id,start,seed:7};
       const flight=new Flight(opts), w=flight.world;
-      const expected=field.tower?(["ramp","clear"].includes(start)?"ground":"tower"):"ctaf";
+      const expected=field.tower?(["ramp","clear"].includes(start)&&m.id!=="exit-crossing"?"ground":"tower"):"ctaf";
       assert.equal(w.start,start);
       assert.equal(w.tuned,expected);
       assert.ok(flight.help().example,id+" "+m.id);

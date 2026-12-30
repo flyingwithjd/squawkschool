@@ -215,6 +215,9 @@ function exercise(ops,seed,mission,mode="",{delay=0,wind=ops.heading,rate=[1,.88
   const done=w=>mode==="back"?w.legs>0&&w.own.phase==="hold":w.done&&!w.done.incomplete;
   s.drive(done,(w,h)=>{
     if(mission==="free"){
+      // Tower can take us across the parallel to reach the north ramp.
+      // Request taxi-back before accepting a parking route on that side.
+      if(w.need==="parkWithTower"&&mode==="back")return h.alternative;
       if(["immediate","radarOffer","shortQuestion","orbitQuestion","fullQuestion"].includes(w.need))return h.alternative;
       if(w.need==="report"&&!touch&&seed%3===1){
         touch=true;
@@ -223,6 +226,12 @@ function exercise(ops,seed,mission,mode="",{delay=0,wind=ops.heading,rate=[1,.88
     }
     if(w.need==="clear"){
       const spoken=speakRunway(rw);
+      // Help promotes the taxi-back request after an explicit answer
+      // to Tower. Exercise both calls below regardless of display order.
+      if(w.requestedBack){
+        assert.match(h.example,/request taxi back/);
+        h={example:h.alternative,alternative:h.example};
+      }
       assert.equal(w.station,"ground");
       assert.ok(h.example.includes(spoken+" at "+w.field.exit),h.example);
       for(const voice of [false,true]){

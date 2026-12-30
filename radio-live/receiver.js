@@ -1,12 +1,12 @@
-import {stationHesitation} from "../radio/js/radio-lexicon.js?v=3f063e549a";
-import {incompleteCheckIn} from "./guidance.js?v=3f063e549a";
-import {examplePauses} from "./example.js?v=3f063e549a";
-import {createRadioAudio} from "../radio/js/audio.js?v=3f063e549a";
-import {pilotSpeech} from "../radio/js/pilot-speech.js?v=3f063e549a";
-import {takeFor,prefixFor} from "./channel.js?v=3f063e549a";
-import {decodeTake} from "./clip-time.js?v=3f063e549a";
-import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=3f063e549a";
-import {overlapGate} from "../radio/js/overlap.js?v=3f063e549a";
+import {stationHesitation} from "../radio/js/radio-lexicon.js?v=ffd57e6a41";
+import {incompleteCheckIn} from "./guidance.js?v=ffd57e6a41";
+import {examplePauses} from "./example.js?v=ffd57e6a41";
+import {createRadioAudio} from "../radio/js/audio.js?v=ffd57e6a41";
+import {pilotSpeech} from "../radio/js/pilot-speech.js?v=ffd57e6a41";
+import {takeFor,prefixFor} from "./channel.js?v=ffd57e6a41";
+import {decodeTake} from "./clip-time.js?v=ffd57e6a41";
+import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=ffd57e6a41";
+import {overlapGate} from "../radio/js/overlap.js?v=ffd57e6a41";
 
 function bareStation(words,metro){
   const name=metro?/^summit(?: metro)? (?=ground |tower )/:/^liberty (?=ground |tower )/;
@@ -25,12 +25,23 @@ function sameMeaning(w,parsed,choice){
 function sameCheckIn(w,parsed,text,choices){
   if(!w.com.onChannel||!choices?.length||w.contact||w.pending||parsed.issue||
       !["ground","tower"].includes(w.station)||!["KSQM","KSQX"].includes(w.field.id))return false;
-  const first={ramp:"groundStart",clear:"metroTaxi",departure:"depart",report:"report",inbound:"inbound"};
+  const first={ramp:"groundStart",clear:"metroTaxi",exitReport:"exitReport",exitGround:"exitGround",departure:"depart",report:"report",inbound:"inbound"};
   if(!Object.hasOwn(first,w.need))return false;
   if(parsed.act!==first[w.need]&&!(parsed.act==="service"&&parsed.line==="goAhead"))return false;
   const clean=t=>bareStation(t.trim().toLowerCase(),w.field.metro);
   const whole=clean(text);
   return whole.startsWith(w.station+" ")&&choices.every(t=>clean(t)===whole&&sameMeaning(w,parsed,t));
+}
+
+// Four five and forty-five can describe the same 45° entry. Match
+// only that phrase on a CTAF arrival. Even a one-word disagreement
+// anywhere else (position, traffic side, runway, plan, ID) goes to review.
+function samePatternEntry(w,parsed,text,choices){
+  if(!w.com.onChannel||w.field.tower||w.need!=="inbound"||w.entry?.overhead||
+      w.pending||parsed.act!=="inbound"||!choices?.length)return false;
+  const entry=/\b(inbound for the )(?:four|forty) five( to (?:left|right) downwind)\b/;
+  const normalize=s=>s.replace(entry,"$1forty five$2");
+  return entry.test(text)&&choices.every(t=>normalize(t)===normalize(text)&&sameMeaning(w,parsed,t));
 }
 
 // The offline vocabulary can split “Summit” into “um at” and
@@ -41,7 +52,8 @@ export function sameSummitRequest(w,parsed,text,choices){
   if(!w.field.metro||!w.com.onChannel||!choices?.length||parsed.issue)return false;
   const ramp=w.northRamp&&w.need==="ramp"&&parsed.act==="groundStart"&&parsed.atRamp;
   const tower=w.own.phase==="hold"&&w.need==="departure"&&parsed.act==="depart";
-  const parking=w.need==="clear"&&parsed.act==="metroTaxi"&&!parsed.back;
+  const bravo=w.need==="exitReport"&&parsed.act==="exitReport"||w.need==="exitGround"&&parsed.act==="exitGround";
+  const parking=w.need==="clear"&&parsed.act==="metroTaxi"&&!parsed.back||bravo;
   const order=w.surfaceRoute?.issued;
   const home=w.need==="taxiRead"&&parsed.act==="taxiCopy"&&order?.parking&&
     w.surfaceRoute.kind==="home"&&order.key===parsed.key&&!order.hold;
@@ -54,7 +66,7 @@ export function sameSummitRequest(w,parsed,text,choices){
   const first=text.trim().toLowerCase();
   // Only a fully correct last leg whose best reading names the actual
   // destination can pass. There is no “northwest ramp” at Summit.
-  if(home&&!north.test(first))return false;
+  if((home||bravo)&&!north.test(first))return false;
   if(parking&&![first,...choices].some(t=>north.test(t)))return false;
   const normalize=t=>{
     let words=t.trim().toLowerCase();
@@ -65,7 +77,7 @@ export function sameSummitRequest(w,parsed,text,choices){
   };
   const clean=normalize(first);
   if(ramp||parking){
-    if(!/^ground /.test(clean)||!north.test(clean))return false;
+    if(!(w.need==="exitReport"?/^tower /:/^ground /).test(clean)||!north.test(clean))return false;
   }else if(tower&&!/^tower /.test(clean))return false;
   return choices.every(t=>{
     if(normalize(t)!==clean)return false;
@@ -264,7 +276,8 @@ export class Receiver {
     const w=this.w;
     const parsed=w.com.onChannel?w.preview(text,true):{};
     const uncertain=meta?.confidence<.79&&(!!incompleteCheckIn(w,parsed)||
-      !sameCheckIn(w,parsed,text,meta.choices)&&!sameSummitRequest(w,parsed,text,meta.choices))||
+      !sameCheckIn(w,parsed,text,meta.choices)&&!sameSummitRequest(w,parsed,text,meta.choices)&&
+      !samePatternEntry(w,parsed,text,meta.choices))||
       parsed.issue&&meta?.choices?.some(t=>!w.preview(t,true).issue);
     return {parsed,uncertain};
   }

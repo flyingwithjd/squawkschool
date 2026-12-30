@@ -1,4 +1,4 @@
-import {TrackedAircraft,point,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=3f063e549a";
+import {TrackedAircraft,point,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=ffd57e6a41";
 
 const flyingIn=new Set(["arriving","downwind","base","final"]);
 const airborne=p=>p && flyingIn.has(p.phase);
@@ -112,7 +112,9 @@ export class LocalTraffic{
       w.departingLead=n;
       const still=()=>n.phase==="lined";
       const launch=()=>{if(still())this.launch(n);};
-      this.exchange(n,"Tower",null,"takeoff","takeoff",{priority:6,life:45,valid:still,end:launch});
+      const clear=()=>this.exchange(n,"Tower",null,"takeoff","takeoff",{priority:6,life:Infinity,valid:still,end:launch});
+      if(this.lineWait)w.after(this.lineWait,clear);
+      else clear();
     }else if(hasLead){
       const onRoll=w.mix==="rollout";
       // The first Tower call actually reports a one-mile final. CTAF

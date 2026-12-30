@@ -1,12 +1,12 @@
-import {endTurn,mayStart} from "./cadence.js?v=3f063e549a";
-import {resolveCall} from "./transmission.js?v=3f063e549a";
-import {AirChannel} from "../radio/js/frequency-channel.js?v=3f063e549a";
-import {frequencyTakes} from "../radio/data/frequency-audio.js?v=3f063e549a";
-import {liveTakes} from "./takes.js?v=3f063e549a";
-import {metro} from "./fields.js?v=3f063e549a";
-import {addressTraffic} from "./contacts.js?v=3f063e549a";
-import {flightBook,scriptFor} from "./runway-lines.js?v=3f063e549a";
-import {windTakes} from "./wind-takes.js?v=3f063e549a";
+import {endTurn,mayStart} from "./cadence.js?v=ffd57e6a41";
+import {resolveCall} from "./transmission.js?v=ffd57e6a41";
+import {AirChannel} from "../radio/js/frequency-channel.js?v=ffd57e6a41";
+import {frequencyTakes} from "../radio/data/frequency-audio.js?v=ffd57e6a41";
+import {liveTakes} from "./takes.js?v=ffd57e6a41";
+import {metro} from "./fields.js?v=ffd57e6a41";
+import {addressTraffic} from "./contacts.js?v=ffd57e6a41";
+import {flightBook,scriptFor} from "./runway-lines.js?v=ffd57e6a41";
+import {windTakes} from "./wind-takes.js?v=ffd57e6a41";
 
 export function prefixFor({address,voice}){
   return address&&windTakes["address/"+voice+"/"+address];
@@ -26,7 +26,7 @@ export function takeFor(field,key,call){
   return liveTakes[id]??frequencyTakes[id];
 }
 
-import {draw} from "./random.js?v=3f063e549a";
+import {draw} from "./random.js?v=ffd57e6a41";
 export {draw};
 
 export class LiveChannel extends AirChannel{

@@ -1,11 +1,11 @@
-import {nextStep} from "./guidance.js?v=3f063e549a";
-import {tuner} from "./tuner.js?v=3f063e549a";
-import {Flight,configuration,locationOf} from "./flight.js?v=3f063e549a";
-import {compassName} from "./routes.js?v=3f063e549a";
-import {createChart} from "./chart.js?v=3f063e549a";
-import {Receiver} from "./receiver.js?v=3f063e549a";
-import {sheets} from "./sheets.js?v=3f063e549a";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=3f063e549a";
+import {nextStep} from "./guidance.js?v=ffd57e6a41";
+import {tuner} from "./tuner.js?v=ffd57e6a41";
+import {Flight,configuration,locationOf} from "./flight.js?v=ffd57e6a41";
+import {compassName} from "./routes.js?v=ffd57e6a41";
+import {createChart} from "./chart.js?v=ffd57e6a41";
+import {Receiver} from "./receiver.js?v=ffd57e6a41";
+import {sheets} from "./sheets.js?v=ffd57e6a41";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=ffd57e6a41";
 
 const key="sqs.radio.live.v1";
 function read(name){
@@ -24,7 +24,7 @@ function preferences(){
 export function createRadio(){
   const prefs=preferences();
   let frame=0;
-  let flight,w,chart,trace,live=false,typed=false,dirty=true,rev="",lastTime=0,noticeTimer,queued=false;
+  let flight,w,chart,trace,live=false,typed=false,dirty=true,rev="",lastTime=0,noticeTimer,queued=false,askedToJoin=0;
   const changed=()=>{dirty=true;};
   function save(){
     try{localStorage.setItem(key,JSON.stringify(prefs));}catch{}
@@ -315,7 +315,12 @@ export function createRadio(){
     }
     show("join",monitor);show("work",!monitor&&!w.receivingWeather);
     if(monitor){
-      text("join-note",queued?"Waiting for a safe opening in traffic.":flight.title);
+      const wait=w.direct?"Waiting for a gap in pattern traffic.":
+        w.start==="hold"?"Waiting for the hold point at "+w.field.hold+".":
+        w.start==="arrival"?"Waiting for a gap on downwind.":
+        w.start==="clear"?"Waiting for the exit at "+w.field.exit+".":"Waiting for space on the ramp.";
+      text("join-note",queued?wait:flight.title);
+      show("join-now",queued&&w.now-askedToJoin>=10);
       textJoin(queued?"Cancel join":"Join flight");
     }
     interaction();
@@ -329,6 +334,10 @@ export function createRadio(){
     if(inner.textContent!==s)inner.textContent=s;
   }
   function join(){
+    // A different pilot transmitting is no reason to miss a gap in
+    // traffic. Keep their call playing on the same frequency. A station
+    // change goes through the receiver so it also stops the old audio.
+    if(!flight.com.onChannel)tune(flight.com.expected);
     if(!flight.join())return;
     if(w.taxiPractice){notepad(true);taxiCaptions=false;}
     queued=false;
@@ -342,7 +351,7 @@ export function createRadio(){
     lastTime=now;
     if(live&&!rx.paused&&!w.done){
       rx.advance(delta,$("words").value);
-      if(queued&&!w.air.busy&&flight.canJoin)join();
+      if(queued&&flight.canJoin)join();
       if(w.done){open("review");render();}
       else{
         // Students can choose to study their own calls at a standstill.
@@ -378,7 +387,20 @@ export function createRadio(){
     tune(w.receivingWeather?flight.returnStation:w.observation.station);
   }
   $("weather").onclick=e=>{if(e.target.closest("#wx-tune"))tuneWeather();};
-  on("join-btn",()=>{if(w.receivingWeather)tune(flight.returnStation);queued=!queued;if(queued&&flight.canJoin&&!w.air.busy)join();changed();});
+  on("join-btn",()=>{
+    if(w.receivingWeather)tune(flight.returnStation);
+    queued=!queued;
+    if(queued){
+      askedToJoin=w.now;
+      if(flight.canJoin)join();
+    }
+    changed();
+  });
+  on("join-now",()=>{
+    if(!queued||!flight.monitoring)return;
+    enter(flight.config,"start");
+    revealControls();
+  });
   for(const id of ["help","settings","pause","log","new"])on(id,()=>open(id));
   on("finish",()=>{if(flight.monitoring)enter(flight.config);else open("end");});
   on("sound",()=>rx.mute(!rx.muted));

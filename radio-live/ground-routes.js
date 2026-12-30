@@ -1,11 +1,11 @@
 // Summit's four strips stay put. These strings are *taxiways*, never
 // permissions. Trace each segment over the actual grid to find the
 // next runway boundary in either direction, including on the way home.
-import {north,secondary as r,taxiGrid as g,crossingAxes} from "./fields.js?v=3f063e549a";
-import {point} from "../radio/js/frequency-motion.js?v=3f063e549a";
-import {taxiName} from "./runways.js?v=3f063e549a";
-import {speakRunway} from "../radio/js/callsign.js?v=3f063e549a";
-import {coordinates} from "./pavement.js?v=3f063e549a";
+import {north,secondary as r,taxiGrid as g,crossingAxes} from "./fields.js?v=ffd57e6a41";
+import {point} from "../radio/js/frequency-motion.js?v=ffd57e6a41";
+import {taxiName} from "./runways.js?v=ffd57e6a41";
+import {speakRunway} from "../radio/js/callsign.js?v=ffd57e6a41";
+import {coordinates} from "./pavement.js?v=ffd57e6a41";
 
 const west=["ACLD","ADKC","ACKD","ADLC"];
 const east=west.flatMap(first=>[first,first+"N"+first[1]].flatMap(route=>[route+"E",route+"J"]));
@@ -25,6 +25,9 @@ const departure={
 };
 const fromEcho=home.map(id=>id[0]==="E"?id:"T"+id);
 const fromPapa=[...reverse(kilo),...reverse(lima).map(id=>"P"+id)];
+// A Tower-managed crossing after landing on 5R / 23L stays on Bravo
+// past November. The normal Ground route turns before that crossing.
+const acrossBravo=reverse(kilo).map(id=>"B"+id);
 const toRamp={
   "32L":home.map(id=>"B"+id),"14R":home.map(id=>"B"+id),
   "32R":fromEcho,"14L":fromEcho,
@@ -34,8 +37,14 @@ const taxiBack={
   "32L":["BM"],"14R":["BK"],"32R":["TS"],"14L":["EDK","ECK"],
   "5L":["KR"],"23R":["KZ"],"5R":["NR"],"23L":["NZ"]
 };
-export const optionsFor=(ops,kind,bay=false)=>kind==="home"?toRamp[ops.rw]:kind==="back"?taxiBack[ops.rw]:
-  departure[ops.rw].filter(route=>!bay||route.endsWith(ops.via+ops.entry));
+export function optionsFor(ops,kind,bay=false){
+  if(kind==="tower"||kind==="towerBack"){
+    if(!["5R","23L"].includes(ops.rw))return [];
+    return kind==="tower"?acrossBravo:["K"+ops.entry];
+  }
+  return kind==="home"?toRamp[ops.rw]:kind==="back"?taxiBack[ops.rw]:
+    departure[ops.rw].filter(route=>!bay||route.endsWith(ops.via+ops.entry));
+}
 
 const physical=[...crossingAxes,{id:"32L",reciprocal:"14R",axis:"v",value:-42}];
 export function runwayAxes(ops){
@@ -65,8 +74,15 @@ function crossing(start,end,{axis,value}){
 // are necessary when one taxiway crosses both parallel runways.
 export function traceRoute(ops,id,kind="out",bay=false){
   if(!optionsFor(ops,kind,bay).includes(id))throw Error("Unknown taxi route "+ops.rw+" "+id);
+  const afterTower=kind==="towerBack";
+  if(kind==="tower")kind="home";
+  if(afterTower)kind="back";
   const [,[hu,hv],[eu,ev]]=coordinates[ops.rw];
-  const start=kind==="out"?north:point(eu,ev),destination=kind==="home"?north:point(hu,hv);
+  // A change of plans after crossing starts at the exact Bravo stop,
+  // west of the parallel. November is now behind the airplane.
+  const exit=point(eu,ev);
+  const start=afterTower?before(exit,corner("B","K")):kind==="out"?north:exit;
+  const destination=kind==="home"?north:point(hu,hv);
   const axis=runwayAxes(ops),legs=[];
   let a=start,previous=kind==="out"?"":ops.off;
   for(let i=0;i<id.length;i++){
@@ -91,6 +107,16 @@ export function traceRoute(ops,id,kind="out",bay=false){
   }
   for(const leg of legs)Object.assign(leg,{kind,rw:ops.rw,entry:ops.entry,via:ops.via});
   return {id,kind,legs};
+}
+// Transform the chart exactly once, whether Tower or Ground issues
+// the first leg. Keep the same stops and route record across a handoff.
+export function flightRoute(w,id,kind,bay=false){
+  const route=traceRoute(w.field.ops,id,kind,bay);
+  for(const l of route.legs){
+    l.stop=w.frame.fromChart(l.stop);
+    if(l.bend)l.bend=w.frame.fromChart(l.bend);
+  }
+  return {...route,at:0,issued:null,until:0,copied:[],crossed:[]};
 }
 export const limitName=id=>taxiName[id]||"Runway "+speakRunway(id);
 export function instruction(legs,at,{progressive=false,busy=false,queue=false}={}){
@@ -162,10 +188,11 @@ const banks=new Map();
 export function routePhrases(ops){
   if(banks.has(ops.rw))return banks.get(ops.rw);
   const issued=new Map();
-  for(const kind of ["out","home","back"])for(const bay of kind==="out"?[false,true]:[false]){
+  for(const kind of ["out","home","back","tower","towerBack"])for(const bay of kind==="out"?[false,true]:[false]){
     for(const id of optionsFor(ops,kind,bay)){
       const {legs}=traceRoute(ops,id,kind,bay);
-      for(let at=0;at<legs.length;at++)for(const opts of [{progressive:true},{},{busy:true},{queue:true},{queue:true,busy:true}]){
+      // The first two Bravo legs have separate Tower instructions.
+      for(let at=kind==="tower"?2:0;at<legs.length;at++)for(const opts of [{progressive:true},{},{busy:true},{queue:true},{queue:true,busy:true}]){
         const {key,text}=instruction(legs,at,opts);
         if(issued.has(key)&&issued.get(key)!==text)throw Error("Conflicting taxi instructions "+key);
         issued.set(key,text);

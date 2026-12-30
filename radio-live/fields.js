@@ -1,7 +1,7 @@
 // The live exercises have their own selection and traffic schedules.
 // Keep the older guided lessons on their published airfields.
-import {frequencyFields as original} from "../radio/data/frequency-calls.js?v=3f063e549a";
-import {createAirport} from "../radio/data/airports.js?v=3f063e549a";
+import {frequencyFields as original} from "../radio/data/frequency-calls.js?v=ffd57e6a41";
+import {createAirport} from "../radio/data/airports.js?v=ffd57e6a41";
 
 const [municipal,county,twin]=original;
 export const metro={...municipal,id:"KSQX",short:"Summit",name:"Summit Metro",metro:true,

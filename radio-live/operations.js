@@ -1,15 +1,17 @@
-import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=3f063e549a";
-import {readTransition,processTransition,checkTransition} from "./transition.js?v=3f063e549a";
-import {readAdvisory,answerAdvisory} from "./advisory.js?v=3f063e549a";
-import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=3f063e549a";
-import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=3f063e549a";
-import {LiveWorld} from "./world.js?v=3f063e549a";
-import {draw} from "./channel.js?v=3f063e549a";
-import {wantsProgressive} from "./taxi-readback.js?v=3f063e549a";
-import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=3f063e549a";
-import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=3f063e549a";
-import {radarName,radarFrequency} from "./radar-lines.js?v=3f063e549a";
-import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=3f063e549a";
+import {explicitlyNeedsTime,processDepartureQueue,readDepartureQueue,startDelay} from "./departure-queue.js?v=ffd57e6a41";
+import {readExitCrossing,processExitCrossing} from "./exit-crossing.js?v=ffd57e6a41";
+import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=ffd57e6a41";
+import {readTransition,processTransition,checkTransition} from "./transition.js?v=ffd57e6a41";
+import {readAdvisory,answerAdvisory} from "./advisory.js?v=ffd57e6a41";
+import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=ffd57e6a41";
+import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=ffd57e6a41";
+import {LiveWorld} from "./world.js?v=ffd57e6a41";
+import {draw} from "./channel.js?v=ffd57e6a41";
+import {wantsProgressive} from "./taxi-readback.js?v=ffd57e6a41";
+import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=ffd57e6a41";
+import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=ffd57e6a41";
+import {radarName,radarFrequency} from "./radar-lines.js?v=ffd57e6a41";
+import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=ffd57e6a41";
 
 // These describe the reception of an instruction. “Unable to copy” must
 // never decline an assigned vector, and “the crossing” isn't a readback.
@@ -29,6 +31,11 @@ function interpret(w,c){
     return readMetro(w,c);
   }
   if(c.repeatCall)return c.repeatCall;
+  // The pilot may already be lined up. A clearance plus a request
+  // for time is never permission to move, on either side of the hold.
+  if(w.station==="tower"&&["lined","hold"].includes(c.phase)&&(unsafe||rolling)&&
+      (c.more||explicitlyNeedsTime(words,c.digits)))
+    return deny("You said you need more time. Tell Tower separately and wait for fresh instructions.");
   if(tower&&w.air.lastOwn?.station===w.station){
     // The identity parser retains aircraft types after “that” for
     // traffic reports. Only remove the type next to the pilot's own ID.
@@ -71,7 +78,9 @@ function interpret(w,c){
     if(c.conflict||unsafe||!(/\b(?:remain(?:ing)?|stay(?:ing)?|hold(?:ing)?) (?:clear of|outside)\b/.test(words)))return deny("Confirm that you’ll stay outside the Delta until Tower calls back.");
     return {act:"outsideAck"};
   }
-  const radar=readMetro(w,c)||readRadar(w,c)||readTransition(w,c);
+  const departure=readDepartureQueue(w,c);
+  if(departure)return departure;
+  const radar=readExitCrossing(w,c)||readMetro(w,c)||readRadar(w,c)||readTransition(w,c);
   if(radar)return radar;
   const surface=readSurface(w,c);
   if(surface)return markRadarRequest(w,surface,words);
@@ -83,6 +92,7 @@ export class FlyingWorld extends LiveWorld{
     super(config);
     this.free=config.mission==="free";
     this.taxiOnly=config.mission==="taxi";
+    this.delayExercise=config.mission==="delay"?"start":null;
     // Summit starts with the notepad open and captions off for copying.
     // Keep the student's normal caption preference at the simpler fields.
     this.taxiPractice=!!this.field.metro&&(this.taxiOnly||config.mission==="taxi-in");
@@ -116,13 +126,18 @@ export class FlyingWorld extends LiveWorld{
       this.expect("inbound");
       return true;
     }
-    return super.tune();
+    const switched=super.tune();
+    if(switched&&this.station==="ground"&&this.exitCrossing?.crossed)this.expect("exitGround");
+    return switched;
   }
   interpret(w,c){return interpret(w,c);}
   snapshot(){
     const snap=super.snapshot();
+    if(snap.addressees)for(const [id,a] of snap.addressees)a.p={...this.planes.get(id).p};
     snap.own.hdg=this.own.hdg;
     snap.own.remaining=this.own.remaining;
+    snap.air.missed=this.air.missed;
+    if(this.exitCrossing)snap.exitCrossing={...this.exitCrossing};
     if(this.radar)snap.radar={...this.radar};
     if(this.northRamp&&this.surfaceRoute)snap.surfaceRoute={...this.surfaceRoute};
     return snap;
@@ -130,6 +145,7 @@ export class FlyingWorld extends LiveWorld{
   requestStillApplies(start,parsed){
     // The mic can be held across a stop. The next Ground order is
     // still unspoken. Only carry the request, never an old readback.
+    if(parsed.act==="queue"&&start.delayExercise==="waiting"&&this.need==="sequenceQuery")return true;
     return parsed.act==="taxiHelp"&&start.station==="ground"&&this.station==="ground"&&
       start.surfaceRoute?.moving&&start.surfaceRoute.legs===this.surfaceRoute?.legs&&
       this.northRamp&&this.need==="listen"&&this.own.phase==="junction"&&!this.air.lastOwn;
@@ -161,7 +177,19 @@ export class FlyingWorld extends LiveWorld{
       return true;
     }
     if(p.act==="service"){this.aside(p.line);return true;}
-    if(processRoute(this,p)||processTransition(this,p)||answerAdvisory(this,p)||processRadar(this,p)||processSurface(this,p)||processTower(this,p)||handleEntry(this,p))return true;
+    if(p.act==="confirmLimit"){
+      const limit=this.surfaceRoute?.waiting;
+      this.aside(limit&&this.air.book.has("ground.keep"+limit)?"keep"+limit:"standbyTaxi");
+      return true;
+    }
+    // Needing more time gives up the slot. Keep the most recent
+    // departure plan for Help only. A fresh call can still change it.
+    if(p.act==="more"||p.act==="immediate"&&!p.can){
+      if(this.depart)this.heldPlan=this.depart;
+      if(this.delayExercise&&!this.departureQuery)this.delayExercise="start";
+    }
+    if(processDepartureQueue(this,p))return true;
+    if(processExitCrossing(this,p)||processRoute(this,p)||processTransition(this,p)||answerAdvisory(this,p)||processRadar(this,p)||processSurface(this,p)||processTower(this,p)||handleEntry(this,p))return true;
     if(p.act==="report"&&p.plan==="tng"&&p.after){
       if(this.field.tower)this.newAfter=p.after;
       else this.afterTouch=p.after;
@@ -182,6 +210,9 @@ export class FlyingWorld extends LiveWorld{
   repeat(slow=false,automatic=false){
     const a=this.lead,last=this.air.lastOwn;
     const reply={repeat:true,slow};
+    if(!this.pending&&automatic&&this.need==="sequenceReady"&&this.station==="tower"){
+      this.aside("queueCheck",reply);return;
+    }
     const hold=this.surfaceRoute?.issued;
     // Repeat the hold itself. By the time a busy channel opens for
     // this response the departing aircraft might already be airborne.
@@ -266,6 +297,7 @@ export class FlyingWorld extends LiveWorld{
     localTaxi(this,()=>super.park());
   }
   departureInstruction(){
+    if(startDelay(this))return;
     if(!beforeDeparture(this)&&!beforeTakeoff(this))super.departureInstruction();
   }
   expect(name){
@@ -377,11 +409,11 @@ export class FlyingWorld extends LiveWorld{
     Object.assign(this,{plan:null,depart:null,optionPlan:"full",reported:false,
       question:null,entry:null,merge:null,lead:null,taxiPlan:null,afterTouch:null,
       exitAck:false,exitTurn:false,taxiWait:false,taxiQueue:false,progressive:false,
-      verifyBay:false,waitOnBravo:false,goReported:false,sequenced:false,accepted:false,
+      exitCrossing:null,crossedAfterLanding:null,verifyBay:false,waitOnBravo:false,goReported:false,sequenced:false,accepted:false,
       waiting:false,standby:false,askDeparture:false,upwind:false,crossReadyAt:null,leftCall:false,outbound:false,
       following:false,continuing:false,extending:false,callBase:false,straightFinal:false,
       takingOff:false,patternAck:false,departureUntil:0,departingLead:null,short:false,
-      requestedBack:false,delayTurn:false,immediateAsked:false,newAfter:null,leavingAsked:false,changeTo:null,changeSide:null,afterClimb:null,stayWithTower:false,
+      requestedBack:false,delayTurn:false,immediateAsked:false,checkedReady:false,departureQuery:false,heldPlan:null,departureReplyAt:null,newAfter:null,leavingAsked:false,changeTo:null,changeSide:null,afterClimb:null,stayWithTower:false,
       returnHandoff:false,returning:false,outsideUntil:null,identUntil:0,awaitReport:false,reportPoint:null,
       radar:null,radarClearance:null,radarOffered:false,code:"1200",squawkAssigned:this.field.tower&&draw(this,"code",this.legs)<.42});
   }
@@ -412,6 +444,10 @@ export class FlyingWorld extends LiveWorld{
     super.finish(title,incomplete);
   }
   monitor(){
+    // A status question can start just before the previous aircraft
+    // lifts off. Wait for the microphone before scheduling a release.
+    if(this.waiting&&this.own.phase==="hold"&&this.air.keyed&&this.tuned==="tower")
+      this.waitUntil=Math.max(this.waitUntil||0,this.now+.25);
     super.monitor();
     if(this.done||this.own.phase==="observer")return;
     if(!checkTransition(this))updateEntry(this);

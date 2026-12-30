@@ -1,9 +1,9 @@
-import {esc} from "../js/core/util.js?v=3f063e549a";
-import {icon} from "./icons.js?v=3f063e549a";
-import {airportDiagram} from "./airport-diagram.js?v=3f063e549a";
-import {frequencyFields,liveAirport} from "./fields.js?v=3f063e549a";
-import {available,directions,directionName} from "./plans.js?v=3f063e549a";
-import {degrees,ends,forecasts,inUse} from "./runways.js?v=3f063e549a";
+import {esc} from "../js/core/util.js?v=ffd57e6a41";
+import {icon} from "./icons.js?v=ffd57e6a41";
+import {airportDiagram} from "./airport-diagram.js?v=ffd57e6a41";
+import {frequencyFields,liveAirport} from "./fields.js?v=ffd57e6a41";
+import {available,directions,directionName} from "./plans.js?v=ffd57e6a41";
+import {degrees,ends,forecasts,flightForecasts,inUse} from "./runways.js?v=ffd57e6a41";
 
 const $=id=>document.getElementById(id);
 const channel=f=>(+f).toFixed(3);
@@ -12,8 +12,8 @@ const type=f=>f.tower?"Towered":"Non-towered";
 const station=f=>f.tower?"Tower":"CTAF";
 const groups=[
   ["free","Free flight",["free"]],
-  ["taxi","Taxi",["taxi","taxi-in"]],
-  ["departure","Departure",["departure","depart-ramp","vectors"]],
+  ["taxi","Taxi",["taxi","taxi-in","exit-crossing"]],
+  ["departure","Departure",["departure","depart-ramp","vectors","delay"]],
   ["pattern","Pattern",["touch","pattern","laps","around","low","stop","option"]],
   ["arrival","Arrival",["inbound","straight","overfly","midfield","arrival","return","transit","around"]]
 ];
@@ -29,8 +29,10 @@ function goalNotes(f){
   return {
     taxi:f.metro?"Copy the route and holds, or ask for progressive taxi.":f.tower?
       "Request taxi, read back the route and stop short of the runway.":"Announce your taxi and stop short of the runway.",
+    "exit-crossing":"Hold short on Bravo, cross with Tower, then switch to Ground.",
     "taxi-in":f.tower?"Start clear of the runway and request taxi to "+(f.metro?"the north ramp.":"the FBO."):"Announce you’re clear and taxi to the ramp.",
     "depart-ramp":"Taxi from "+ramp+" and fly out in a direction you choose.",
+    delay:"Ask about the wait and tell Tower when you can be ready.",
     departure:"Start holding short and state your direction of flight.",
     vectors:"Start holding short. Request radar service and work with Departure.",
     pattern:"Taxi from "+ramp+", fly one lap and park.",
@@ -97,10 +99,10 @@ function airports(root,navigate){
   $("first-field").onclick=()=>navigate("KSQM",{group:"taxi",mission:"taxi"});
   for(const b of root.querySelectorAll("[data-airport]"))b.onclick=()=>navigate(b.dataset.airport);
 }
-function windChoices(f){
-  return `<option value="">Vary each flight</option>`+forecasts(f.id).map(({wind,speed})=>{
+function windChoices(f,mission){
+  return `<option value="">Vary each flight</option>`+flightForecasts(f.id,mission).map(({wind,speed})=>{
     const heading=inUse(f.id,wind,speed).heading;
-    const runways=ends[f.id].filter(r=>r.heading===heading).map(r=>r.rw).join(" / ");
+    const runways=mission==="exit-crossing"?inUse(f.id,wind,speed,1).rw:ends[f.id].filter(r=>r.heading===heading).map(r=>r.rw).join(" / ");
     return `<option value="${wind}">${degrees(wind)}° at ${speed} kt · RWY ${runways}</option>`;
   }).join("");
 }
@@ -156,12 +158,18 @@ function setup(root,f,{settings={},openFlight,backToFields}){
       b.setAttribute("aria-pressed",picked);
     }
     $("direction-row").hidden=!goal.away;
+    const winds=windChoices(f,goal.id);
+    if(wind.innerHTML!==winds){
+      const old=wind.value;
+      wind.innerHTML=winds;
+      if([...wind.options].some(o=>o.value===old))wind.value=old;
+    }
     // Butler normally runs a busy pattern. The direct crossing exercise
     // deliberately sets up a quiet one and the brief must say so too.
     const density=goal.id==="midfield"?"quiet":f.density;
     const level=root.querySelector(".activity");
     if(level.dataset.traffic!==density)level.outerHTML=activity({...f,density});
-    const ground=f.tower&&!goal.free&&["ramp","clear"].includes(goal.start);
+    const ground=f.tower&&!goal.free&&goal.id!=="exit-crossing"&&["ramp","clear"].includes(goal.start);
     $("listen-now").innerHTML=icon("headset")+"Listen to "+(ground?"Ground":station(f));
   }
   function option(attr,id,name,note){

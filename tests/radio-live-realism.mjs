@@ -207,8 +207,14 @@ function auditCall(w,q){
     check(w.slot===a.id&&(!w.runway||w.runway===a.id));
   }
   if(!a.gate&&q.station!=="ground"&&/\b(?:hold|holding) short (?:of )?(?:Runway|at Alpha)/i.test(text)){
-    at("hold","ready");
-    check(Math.hypot(p.u-f.hold.u,p.v-f.hold.v)<1);
+    if(q.own&&w.exitCrossing&&call==="tower.exitHold"){
+      at("clear");
+      check(q.station==="tower"&&w.field.exit==="Bravo"&&w.exitCrossing.runway===w.field.parallel.rw);
+      check(Math.hypot(p.u-f.exit.u,p.v-f.exit.v)<1);
+    }else{
+      at("hold","ready");
+      check(Math.hypot(p.u-f.hold.u,p.v-f.hold.v)<1);
+    }
   }
   if(!a.gate&&q.who&&(/cleared for takeoff/i.test(text)||q.station==="ctaf"&&
       /(?:taking|departing) runway/i.test(text)&&!/after the touch/i.test(text))){

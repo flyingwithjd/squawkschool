@@ -1,21 +1,21 @@
-import {dispatch,arrivalSector} from "./runways.js?v=3f063e549a";
-import {registration} from "./contacts.js?v=3f063e549a";
-import {liveFrame} from "./pavement.js?v=3f063e549a";
-import {airportById,liveAirport} from "./fields.js?v=3f063e549a";
-import {LiveChannel} from "./channel.js?v=3f063e549a";
-import {FrequencyWorld} from "../radio/js/frequency-world.js?v=3f063e549a";
-import {Visitors} from "./traffic.js?v=3f063e549a";
-import {point} from "../radio/js/frequency-motion.js?v=3f063e549a";
-import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=3f063e549a";
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=3f063e549a";
-import {landingIntent} from "../radio/js/pilot-meaning.js?v=3f063e549a";
-import {observation} from "./weather.js?v=3f063e549a";
-import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=3f063e549a";
+import {dispatch,arrivalSector} from "./runways.js?v=ffd57e6a41";
+import {registration} from "./contacts.js?v=ffd57e6a41";
+import {liveFrame} from "./pavement.js?v=ffd57e6a41";
+import {airportById,liveAirport} from "./fields.js?v=ffd57e6a41";
+import {LiveChannel} from "./channel.js?v=ffd57e6a41";
+import {FrequencyWorld} from "../radio/js/frequency-world.js?v=ffd57e6a41";
+import {Visitors} from "./traffic.js?v=ffd57e6a41";
+import {point} from "../radio/js/frequency-motion.js?v=ffd57e6a41";
+import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=ffd57e6a41";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=ffd57e6a41";
+import {landingIntent} from "../radio/js/pilot-meaning.js?v=ffd57e6a41";
+import {observation} from "./weather.js?v=ffd57e6a41";
+import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=ffd57e6a41";
 
 // AIM 4-2-4. A student can identify on the initial call to each
 // controller. Remove only the self-description, then run every normal
 // identity, position, intention and runway check on the remaining words.
-const firstContact=new Set(["ramp","clear","inbound","departure","report","radarContact"]);
+const firstContact=new Set(["ramp","clear","exitGround","exitReport","inbound","departure","report","radarContact"]);
 function studentCheckIn(w,text,voice){
   if(!w.field.tower||w.contact||w.pending||!firstContact.has(w.need)||!w.com?.onChannel)return;
   const phrase=/\b(?:(?:i(?:’|'| a)m|we(?:’|'| a)re) (?:a )?)?student[ -]+pilot\b/i;
@@ -55,6 +55,10 @@ export function crossingClear(w){
 class AirfieldTraffic extends Visitors {
   constructor(w,options){
     super(w);
+    // Some delay drills start with another pilot already lined up,
+    // waiting for a departure gap. Keep that airplane physically on
+    // the runway until the clearance and readback have both aired.
+    if(options.mission==="delay")this.lineWait=22+(w.seed%9);
     this.quietEntry=options.mission==="midfield"&&!w.field.tower;
   }
   start(){

@@ -121,6 +121,36 @@ async function exercise(width,height){
     assert.match(text,pattern);
   }
 
+  // The pilot can choose to update their position in a gap. Help
+  // should show the same bearing as the strip, without grading silence.
+  await loadFlight("field=KSQA&flight=overfly&wind=240&seed=3");
+  await press("#start");
+  await transmit(await p.evaluate(()=>sim.flight.help().example));
+  await press("#back-mic");
+  const update=await p.evaluate(()=>{
+    const {w,flight}=sim;
+    for(let i=0;i<500&&w.need==="listen";i++){
+      advance(.2,"");
+      if(w.frame.range(w.own.p)>5||w.air.busy)continue;
+      sim.changed();sim.render();
+      if(document.querySelector("#step-label").textContent==="Optional")
+        return {text:flight.help().example,range:w.frame.range(w.own.p)};
+    }
+  });
+  assert.ok(update,"Expected a gap for a closer report");
+  assert.equal(await p.innerText("#position"),update.range.toFixed(1)+" NM northwest");
+  assert.ok(update.text.includes("miles northwest"));
+  await controls(p,"CTAF position update");
+  await press("#next-step");
+  assert.match(await p.innerText("#sheet-body h3"),/optional/i);
+  assert.ok((await p.innerText("#sheet-body .example p")).includes(update.text));
+  await press("#split-call");
+  assert.match(await p.innerText("#call-parts"),/miles northwest/i);
+  await press("#close");
+  await transmit(update.text);
+  assert.equal(await p.evaluate(()=>sim.w.entry.closerReported),true);
+  await p.waitForFunction(()=>document.getElementById("step-label").textContent!=="Optional");
+
   // A new pilot can hear the actual broadcast from Help, cut it
   // short, then return to the same flight without losing a note.
   for(const [field,station] of [["KSQM","ATIS"],["KSQT","AWOS"]]){
