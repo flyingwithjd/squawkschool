@@ -16,16 +16,23 @@ function listen(seed,mission,rate,seconds){
       assert.ok(!crossing.size,"Two simultaneous crossing clearances");
       crossing.add(q.target);
     }
-    if(q?.key.endsWith(".toTower.out"))assert.ok(crossing.delete(q.who.id));
+    const a=q&&w.planes.get(q.target||q.who?.id);
+    if(q?.key.endsWith(".toTower.out")&&!a.gate?.liberty)assert.ok(crossing.delete(q.who.id));
     if(q?.key.endsWith(".toTower.overhead")){
-      const a=w.planes.get(q.who.id);
       assert.equal(a.phase,"overhead");
       assert.equal(a.p.ft,2500);
-      furthest=Math.max(furthest,Math.hypot(a.p.u,a.p.v-w.frame.center)/w.frame.nm);
+      furthest=Math.max(furthest,w.frame.range(a.p));
     }
     if(q&&/\.(?:from|to)Tower\.out$/.test(q.key)){
-      const a=w.planes.get(q.target||q.who.id),d=Math.hypot(a.p.u,a.p.v-w.frame.center)/w.frame.nm;
-      assert.ok(d>4.5&&(w.frame.relative(a.p).z>0)===a.southbound,q.key+" at "+d+" NM");
+      const d=w.frame.range(a.p);
+      assert.ok(d>w.field.delta.radius,q.key+" at "+d+" NM");
+      if(a.gate?.liberty){
+        assert.equal(a.phase,"departStrip");
+        assert.ok(a.p.u<-w.frame.end);
+      }else{
+        assert.equal(a.phase,"overhead");
+        assert.equal(w.frame.relative(a.p).z>0,a.southbound);
+      }
       nearestRelease=Math.min(nearestRelease,d);
       if(q.target)signoffs++;
     }
@@ -65,4 +72,43 @@ for(const rate of [.8,.9,1,1.1])for(const mission of ["pattern","vectors"])for(c
   listen(seed,mission,rate,Number(process.env.DUR||1200));
 assert.ok(checked>0&&crossings>0&&signoffs>0);
 assert.ok(furthest<.6,"Delayed midpoint report at "+furthest+" NM");
-console.log({sessions,checked,crossings,furthestReportNM:furthest,signoffs,nearestReleaseNM:nearestRelease});
+// With a student blocking the apron, the last pilot used to land
+// after 20–30 minutes. Tower and CTAF then stayed silent indefinitely.
+// Wait twice, flying a complete sortie between the two stops.
+let resumed=0;
+for(const [field,start,seed] of [["KSQM","ramp",3],["KSQX","hold",1],
+  ["KSQT","ramp",4],["KSQA","hold",2]]){
+  const s=pilot({field,start,seed,mission:"free"}),{flight,w,air,heard}=s;
+  air.duration=q=>recordedSeconds(w,q);
+  const {traffic}=w,spawn=traffic.spawn.bind(traffic);
+  let flying=false,returning=false;
+  traffic.spawn=(actor,p,phase)=>{
+    if(traffic.visits.get(actor.id)?.parked){
+      if(flying&&w.own.phase!=="ramp")returning=true;
+      assert.equal(p.ft,0,"Parked aircraft reappeared in flight");
+      if(field==="KSQM"){
+        const stand=w.frame.toChart(p),ramp=w.frame.toChart(w.frame.ramp);
+        const visitor=w.frame.toChart(w.frame.visitorPark.at(-1));
+        const at=q=>Math.hypot(stand.u-q.u,stand.v-q.v)<.01;
+        assert.ok(at(ramp)||at(visitor),"Visitor moved to the wrong stand or opposite apron");
+      }
+    }
+    return spawn(actor,p,phase);
+  };
+  const wait=()=>{
+    const phase=w.own.phase;
+    if(w.field.tower&&w.tuned!=="tower")assert.ok(flight.changeStation("tower"));
+    s.advance(2600);
+    assert.equal(w.own.phase,phase);
+    assert.ok(heard.some(q=>q.who&&q.time>w.now-420),field+" went silent on "+w.tuned);
+    if(w.tuned!==w.station)assert.ok(flight.changeStation(w.station));
+  };
+  wait();
+  flying=true;
+  s.drive(w=>w.parkings>0,undefined,2100);
+  assert.ok(returning,field+" failed to resume departures");
+  flying=false;
+  wait();
+  resumed++;
+}
+console.log({sessions,checked,crossings,furthestReportNM:furthest,signoffs,nearestReleaseNM:nearestRelease,resumed});

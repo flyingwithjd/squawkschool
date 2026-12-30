@@ -1,9 +1,9 @@
-import {crewFor} from "./contacts.js?v=26aa66a91c";
+import {crewFor} from "./contacts.js?v=312a9326a0";
 // Fixed pavements and simulated observations. A weather draw belongs to
 // a flight, including a long listen before joining and any taxi-backs.
 // No active instruction can be changed by opening Help or retuning COM.
-import {draw} from "./random.js?v=26aa66a91c";
-import {spellString} from "../radio/js/callsign.js?v=26aa66a91c";
+import {draw} from "./random.js?v=312a9326a0";
+import {spellString} from "../radio/js/callsign.js?v=312a9326a0";
 
 export const taxiName={A:"Alpha",B:"Bravo",C:"Charlie",D:"Delta",E:"Echo",F:"Foxtrot",G:"Golf",
   H:"Hotel",J:"Juliet",K:"Kilo",L:"Lima",M:"Mike",N:"November",P:"Papa",R:"Romeo",S:"Sierra",
@@ -11,7 +11,10 @@ export const taxiName={A:"Alpha",B:"Bravo",C:"Charlie",D:"Delta",E:"Echo",F:"Fox
 // key, entry taxiway, usual exit, exit turn, departure parallel, earlier exit
 const end=(rw,entry,off,hand,via,early)=>({rw,entry,off,hand,via,early,heading:parseInt(rw)*10});
 export const ends={
-  KSQM:[end("32","M","F","right","B"),end("14","W","D","left","B")],
+  // The two Liberty aprons face out from between the runways. Bravo
+  // serves the southwest strip, Alpha serves the northeast strip.
+  KSQM:[end("32L","M","F","right","B"),end("32R","S","E","left","A"),
+    end("14R","W","D","left","B"),end("14L","K","H","right","A")],
   KSQA:[end("24","A4","A2","right","A"),end("6","A1","A3","left","A")],
   KSQT:[end("30","A4","A2","right","A"),end("12","A1","A3","left","A")],
   KSQX:[
@@ -23,7 +26,8 @@ export const ends={
 };
 
 export function runwayCaption(field){
-  return field.metro?"4 runways":"RWY "+ends[field.id].map(e=>e.rw).sort((a,b)=>a-b).join("/");
+  const strips=ends[field.id].length/2;
+  return strips>1?strips+" runways":"RWY "+ends[field.id].map(e=>e.rw).sort((a,b)=>a-b).join("/");
 }
 
 // Finite observations keep ATIS, wind checks and every traffic readback
@@ -59,10 +63,12 @@ export function operatingField(field,ops){
   const reports=forecasts(field.id).filter(wx=>inUse(field.id,wx.wind,wx.speed).heading===heading);
   // The west driveway feeds the reciprocal A1 departures. The same
   // turn sequence reaches Whiskey at Liberty and Romeo at Summit.
-  const rightFromApron=entry==="A1"||rw==="14"||heading===50;
+  const liberty=field.id==="KSQM";
+  const rightFromApron=liberty?ops.hand==="left":entry==="A1"||heading===50;
+  const side=liberty?(rw.endsWith("L")?"left":"right"):field.side;
   const entryHand=rightFromApron?"left":"right";
   const apronHand=rightFromApron?"right":"left";
-  return {...field,baseRw:field.rw,ops,rw,parallel,reports,entryHand,apronHand,
+  return {...field,baseRw:field.rw,ops,rw,side,parallel,reports,entryHand,apronHand,
     hold:taxiName[entry],exit:taxiName[off],taxiway:taxiName[ops.via]};
 }
 // Only the Bravo exits have a route directly across the parallel.

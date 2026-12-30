@@ -39,15 +39,63 @@ for(const field of ["KSQM","KSQX"]){
     add(exit+"request taxi back for departure.");
     const report="holding short of "+limitName(rw)+" at "+taxiName[entry]+", ready for departure";
     add(report+".");
-    add(report+", request right closed traffic.");
+    const pattern=field==="KSQM"&&rw.endsWith("L")?"left":"right";
+    add(report+", request "+pattern+" closed traffic.");
     for(const heading of ["north","east","south","west"]){
       add(report+", "+heading+"bound.");
       add(report+", "+heading+"bound, request flight following.");
     }
   }
 }
+// Preserve the runway designator in the same breath as its number.
+// The side of a pattern, an exit turn and a suffix are independent.
+for(const {rw,entry,off,hand,via} of ends.KSQM){
+  const runway=limitName(rw),lane=taxiName[via],exit=taxiName[off],hold=taxiName[entry];
+  const pattern=rw.endsWith("L")?"left":"right",fromRamp=hand==="left"?"right":"left";
+  for(const text of [
+    "Holding short of "+runway+" at "+hold+".", "Holding short of "+runway+".",
+    "Clear of "+runway+" at "+exit+".","Clear of "+runway+" at "+exit+", request progressive taxi to the FBO ramp.",
+    runway+", taxi via "+lane+", "+hold+".", runway+", taxi back via "+lane+", "+hold+".",
+    runway+", via "+lane+", hold short of "+exit+".",
+    "Taxi via "+lane+", "+hold+".", "Via "+lane+".", "Continue on "+lane+".",
+    "Hold short of "+exit+".","Hold short of "+hold+".","Holding position on "+exit+".",
+    fromRamp+" on "+lane+".", fromRamp+" on "+lane+" to the FBO ramp.",
+    hand+" on "+lane+", hold short of "+hold+".",
+    hand+" on "+hold+".", "To the FBO ramp via "+lane+".", lane+" to the run-up area.",
+    hand+" at "+exit+".","Enter "+pattern+" downwind "+runway+".",
+    "Midfield "+pattern+" downwind "+runway+".",pattern+" downwind "+runway+".",
+    "Back on "+pattern+" downwind "+runway+".","Turning "+pattern+" base "+runway+".",
+    pattern+" base "+runway+"."
+  ])add(text);
+}
+for(const phrase of ["Left closed traffic after the touch and go.",
+  "Extending left downwind, you'll call my base.","Will report turning left base.",
+  "Left crosswind, will report midfield downwind.","Will report midfield left downwind.",
+  "Left traffic, will report midfield downwind.","Going around, left traffic.",
+  "Request left closed traffic.","Left closed traffic.","Left downwind past the numbers.",
+  "One right three sixty, will report back on downwind."])add(phrase);
 // The optional study view separates the starting point from the
 // intended taxi route. Keep the uninterrupted full call as well.
+add("Say again the runway.");
+for(const phrase of ["In position.","Request cancel flight following.","Request higher.",
+  "We'll make this a full stop.","We'll make this a touch and go.",
+  "We'll make this a low approach.","We'll make this a stop and go.",
+  "Request southbound transition over the field.",
+  "Request westbound transition over the field.","Request lower.",
+  "Request northbound transition over the field.","Request eastbound transition over the field.",
+  "Still holding short of.","Ready to continue.","Extending left downwind."])add(phrase);
+// These are voluntary calls while the pilot is waiting. Keep the runway
+// side with its number and the entire request in the same recording.
+for(const {rw} of ends.KSQX){
+  const runway=limitName(rw);
+  add("In position "+runway+", verify takeoff clearance.");
+  add("In position "+runway+", ready for departure.");
+  add("Still holding short of "+runway+", ready to continue.");
+}
+for(const field of ["KSQA","KSQT"])for(const {rw} of ends[field]){
+  const leg=field==="KSQA"?"left":"right";
+  for(const reason of ["traffic","spacing"])add("Extending "+leg+" downwind "+limitName(rw)+" for "+reason+".");
+}
 add("Taxiing from the ramp.");
 add("Taxiing to the ramp via Alpha.");
 add("Request progressive taxi to the FBO ramp.");
@@ -88,7 +136,10 @@ for(const actor of radioFleet){
 }
 add("On base.");
 add("Say intentions.");
-for(const field of ["KSQM","KSQX"])for(const {rw} of ends[field])add("Confirm hold short of "+limitName(rw)+".");
+for(const field of ["KSQM","KSQX"])for(const {rw} of ends[field]){
+  add("Confirm hold short of "+limitName(rw)+".");
+  add(limitName(rw)+".");
+}
 add("Inbound to overfly midfield.");
 add("Which runway are you landing on?");
 add("Say runway in use.");

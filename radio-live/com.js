@@ -1,7 +1,7 @@
 // The receiver and the controller responsible for the aircraft are
 // independent. Selecting a frequency cannot accept an ATC instruction.
-import {frequencyFields,liveAirport} from "./fields.js?v=26aa66a91c";
-import {radarName,radarFrequency} from "./radar-lines.js?v=26aa66a91c";
+import {frequencyFields,liveAirport} from "./fields.js?v=312a9326a0";
+import {radarName,radarFrequency} from "./radar-lines.js?v=312a9326a0";
 
 const services={ground:"Ground",tower:"Tower",departure:"Departure",atis:"ATIS",ctaf:"CTAF",awos:"AWOS"};
 const codes={ground:"GND",tower:"TWR",departure:"DEP",atis:"ATIS",ctaf:"CTAF",awos:"AWOS"};

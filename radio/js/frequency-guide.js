@@ -1,7 +1,7 @@
-import {entryCue} from "./frequency-arrivals.js?v=26aa66a91c";
-import {intention,clearedWords,turnSide} from "./frequency-pilot.js?v=26aa66a91c";
-import {finalReport} from "./frequency-position.js?v=26aa66a91c";
-import {localRunway} from "../data/frequency-calls.js?v=26aa66a91c";
+import {entryCue} from "./frequency-arrivals.js?v=312a9326a0";
+import {intention,clearedWords,turnSide} from "./frequency-pilot.js?v=312a9326a0";
+import {finalReport} from "./frequency-position.js?v=312a9326a0";
+import {localRunway} from "../data/frequency-calls.js?v=312a9326a0";
 
 export const phaseLabels={
   entering:"Lining up",lined:"Stopped on runway",stopped:"Stopped on runway",braking:"Landing roll",low:"Low approach",
@@ -52,12 +52,13 @@ export function objective(w){
     case "yieldGround":return stage("Give way at "+f.exit,"Repeat the hold limit and remain stopped for the arrival.",ack("hold short of "+f.exit));
     case "second":return stage("Read back the next segment","Repeat your taxiway and the new limit.",ack("continue on "+(f.taxiway||"Bravo")+", hold short of "+f.hold));
     case "last":return stage("Read back the runway hold","Repeat the turn, hold instruction and runway.",ack((f.entryHand||"right")+" on "+f.hold+", "+hold));
+    case "groundHold":return stage("Read back the runway hold","Stay behind the two solid lines. Ground will give you Tower’s frequency again.",ack(hold));
     case "switch":return w.squawkAssigned?
       stage("Read back code and frequency","Ground assigned a discrete code before the handoff.",ack("squawk four two six three, Tower one one eight point "+(f.metro?"three":"one"))):stage("Read back Tower’s frequency","Acknowledge the handoff before tuning.",ack("Tower one one eight point "+(f.metro?"three":"one")));
     case "tune":return stage("Switch to "+w.nextChannel,"Use the frequency switch, then check in with your full callsign.");
     case "departure":{
       if(f.tower)return stage("Call Tower when ready","Report where you’re holding. Choose your departure direction or request closed traffic.",
-        first(ready+", northbound"),first(ready+", request right closed traffic"));
+        first(ready+", northbound"),first(ready+", request "+side+" closed traffic"));
       if(delayed){
         const someone=w.ahead;
         return stage("Watch the runway","You’re holding short. You can ask a specific pilot for position, or listen until there’s room.",
@@ -67,7 +68,7 @@ export function objective(w){
       return stage("Announce your departure","Scan for traffic first. Choose straight out or another circuit.",
         ctaf("departing "+rw+", straight out"),ctaf("departing "+rw+", staying in "+side+" traffic"));
     }
-    case "direction":return stage("Give your departure plan","You can leave the area or stay in the pattern.",tw("we’ll be northbound"),tw("request right closed traffic"));
+    case "direction":return stage("Give your departure plan","You can leave the area or stay in the pattern.",tw("we’ll be northbound"),tw("request "+side+" closed traffic"));
     case "hold":return stage("Read back the hold","Repeat “hold short” with the runway. Wait for a separate takeoff clearance.",ack(hold));
     case "lineup":return stage("Read back line up and wait","Enter the assigned runway, line up on the centerline and stop. Wait for separate takeoff clearance.",ack(rw+", line up and wait"),tw("unable, need a minute"));
     case "inPosition":return stage("Hold position","Stay stopped on the centerline and acknowledge Tower.",ack("holding position"));
@@ -76,13 +77,13 @@ export function objective(w){
     case "takeoff":{
       if(w.askDeparture)return stage("Read back and give direction","Tower also asked which way you’ll depart.",ack(rw+", cleared for takeoff, we’ll be northbound"));
       const turn=turnSide(w,w.depart);
-      const route=w.depart==="closed"?"right closed traffic, ":turn?turn+" turnout, ":"";
+      const route=w.depart==="closed"?side+" closed traffic, ":turn?turn+" turnout, ":"";
       return stage("Read back takeoff clearance","Include the runway and any assigned turn. If you need time, tell Tower.",ack(route+rw+", cleared for takeoff"),tw("not ready, need a minute"));
     }
     case "extendUp":return stage("Acknowledge the extension","Stay on upwind until Tower calls your turn.",ack("extending upwind, you’ll call my crosswind"));
-    case "cross":return stage("Acknowledge the turn","Repeat the turn and the next reporting point.",ack("right crosswind, will report midfield downwind"));
-    case "reportNext":return stage("Confirm where to report","Listen for the requested position. Your next report comes later.",ack("will report midfield right downwind"));
-    case "pattern":return stage("Acknowledge right traffic","Confirm the pattern and the next reporting point.",ack("right traffic, will report midfield downwind"));
+    case "cross":return stage("Acknowledge the turn","Repeat the turn and the next reporting point.",ack(side+" crosswind, will report midfield downwind"));
+    case "reportNext":return stage("Confirm where to report","Listen for the requested position. Your next report comes later.",ack("will report midfield "+pattern));
+    case "pattern":return stage("Acknowledge "+side+" traffic","Confirm the pattern and the next reporting point.",ack(side+" traffic, will report midfield downwind"));
     case "released":return stage("Acknowledge the change","Sign off with Tower.",ack("frequency change approved, good day"));
     case "crosswind":return stage("Announce crosswind","Tell other pilots where to look.",ctaf((w.frame.turningOntoLeg(p)?"turning ":"")+side+" crosswind "+rw));
     case "leaving":return stage("Announce leaving the pattern","Include your direction of flight.",ctaf("departing the pattern "+straight+", "+rw));
@@ -92,17 +93,17 @@ export function objective(w){
     case "traffic":return stage("Do you see the "+lead+"?","Report visual contact only if you see the aircraft. You can say you’re still looking.",
       tw("traffic in sight"),tw("negative contact"));
     case "follow":return stage("Read back the sequence","Acknowledge who you’re following. Listen for a landing clearance.",ack("number two, following the "+lead+", continuing "+rw),tw("lost sight of the traffic"));
-    case "extend":return stage("Acknowledge the extension","Confirm who will call the base turn.",ack("extending right downwind, you’ll call my base"));
+    case "extend":return stage("Acknowledge the extension","Confirm who will call the base turn.",ack("extending "+pattern+", you’ll call my base"));
     case "continue":return stage("Acknowledge “continue”","You still need a landing clearance.",ack(rw+", continuing"));
     case "land":return stage("Read back your clearance","Include any turn, the runway and the kind of landing Tower authorized.",
-      ack((w.short?"make short approach, ":w.callBase?"turning right base, ":"")+rw+", "+clearedWords(w.plan)),tw("going around"));
+      ack((w.short?"make short approach, ":w.callBase?"turning "+side+" base, ":"")+rw+", "+clearedWords(w.plan)),tw("going around"));
     case "base":case "final":{
       const leg=w.need==="base"?(w.frame.turningOntoLeg(p)?"turning ":"")+side+" base":"final";
       return stage("Announce "+(w.need==="base"?side+" base":"final"),"Include your runway and landing intentions. Go around if the approach isn’t working.",
         ctaf(leg+" "+rw+", "+intent),ctaf("going around "+rw+", staying in the pattern"));
     }
     case "go":return stage("Report the go-around","Fly the airplane first. Let the frequency know you’re going around.",
-      f.tower?tw("going around, right traffic"):ctaf("going around "+rw+", staying in the pattern"));
+      f.tower?tw("going around, "+side+" traffic"):ctaf("going around "+rw+", staying in the pattern"));
     case "exit":return p.phase==="clear"&&w.exitTurn?
       stage("Read back the handoff","You’re clear at "+f.exit+". Confirm the Ground frequency before switching.",
         ack("clear at "+f.exit+", Ground one two one point "+(f.metro?"niner":"seven"))):

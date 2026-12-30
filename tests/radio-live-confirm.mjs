@@ -13,6 +13,9 @@ function create(mission,seed=9,field="KSQM",wind=320){
   return s;
 }
 let checks=0;
+const sideQuestions=["was that left or right","which side?","right or left","which parallel",
+  "confirm the left please","verify the side","did you say right","did you want us on the left",
+  "the left or the right","was that the right","was that three two left or three two right"];
 function check(s,need,questions,act="repeat"){
   const {w,air,flight}=s;
   s.drive(w=>w.need===need);
@@ -27,6 +30,16 @@ function check(s,need,questions,act="repeat"){
       const v=w.preview(x,voice);
       assert.equal(v.act,act,x+" "+JSON.stringify(v));
       checks++;
+    }
+    if(w.field.parallel){
+      for(const query of sideQuestions){
+        const x=query+", "+w.cs.fullSpoken;
+        assert.equal(w.preview(x,voice).act,act,x+" / "+need);
+        checks++;
+      }
+      // “Right or left” is unresolved even beside an otherwise good
+      // readback. It can never trigger taxi, crossing, takeoff or landing.
+      assert.ok(w.preview("Right or left, "+expected,voice).issue);
     }
     assert.equal(w.preview(model.text,voice).act,act);
     assert.ok(w.preview("Skyhawk Eight One Six Charlie Mike, "+questions[0],voice).issue);
@@ -77,6 +90,12 @@ for(const wind of [50,230]){
   assert.equal(w.surfaceRoute.reserved,w.exitCrossing.runway);
   s.send();
   check(s,"taxiRead",["confirm the hold short instruction","which taxiway did you say","verify the taxi route"]);
+  s.complete();
+}
+{
+  const s=create("taxi",17);
+  check(s,"via",["left or right","confirm the right","say again which side"]);
+  assert.match(s.heard.at(-1).text,/runway three two right/i);
   s.complete();
 }
 {

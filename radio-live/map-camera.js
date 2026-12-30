@@ -1,7 +1,7 @@
 // The chart, hit targets and gestures all use CSS pixels. Aircraft positions
 // stay in the runway frame as the camera moves over them.
-import {north} from "./fields.js?v=26aa66a91c";
-import {clamp} from "./aerodrome.js?v=26aa66a91c";
+import {libertyMid,north} from "./fields.js?v=312a9326a0";
+import {clamp} from "./aerodrome.js?v=312a9326a0";
 
 export const aspect=.90;
 export function toScreen(cam,W,H,{u,v}){
@@ -53,6 +53,7 @@ export function fitTraffic(frame,W,H,planes){
   // controls and edge of the chart. Distant contacts can reframe the view.
   const {center,end,ramp}=frame;
   let left=-end-18,right=end+18,top=ramp.v-28,bottom=center+23;
+  if(frame.liberty){top=frame.liberty[1].center-18;bottom=frame.liberty[0].center+18;left=-280;right=280;}
   if(frame.secondary){left=north.u-36;right=frame.secondary.end+14;top=frame.secondary.top-16;bottom=frame.secondary.bottom+12;}
   for(const plane of planes){
     const p=mapped(frame,plane);
@@ -133,7 +134,20 @@ export function camera(flight,view,width,height){
     const shift=shallow?Math.max(0,154+(Math.abs(north.u)-78)*field.k-width/2):0;
     field.u=-78-shift/field.k;field.v=(start+end)/2+(bottom-top)/(2*field.k*sy);
   }
-  if(w.field.metro||w.field.baseRw&&w.field.rw!==w.field.baseRw){
+  if(f.liberty){
+    // Reserve room above and below both thresholds for the direction
+    // labels, controls and the traffic count on short touch screens.
+    const span=f.liberty[0].center-f.liberty[1].center+24;
+    const wide=shallow&&width>=540;
+    const top=wide?20:shallow?63:61.5,bottom=wide?20:shallow?24:61.5;
+    // A compact portrait chart has zoom controls at lower left.
+    // Put the thresholds to their right and below the Airport button.
+    const left=wide?198:shallow?140:53,right=wide?144:shallow?54:53;
+    field.k=Math.min(Math.max(60,width-left-right)/528,Math.max(35,height-top-bottom)/(span*sy));
+    field.u=-Math.max(0,left+264*field.k-width/2)/field.k;
+    field.v=libertyMid+(bottom-top)/(2*field.k*sy);
+  }
+  if(f.liberty||w.field.metro||w.field.baseRw&&w.field.rw!==w.field.baseRw){
     if(view==="field")return field;
     return fixedChartCamera(flight,view,width,height,field);
   }
@@ -217,6 +231,8 @@ function fixedChartCamera(flight,view,W,H,field){
   if(w.field.metro){
     left=Math.min(left,-495);right=Math.max(right,346);
     top=Math.min(top,-533);bottom=Math.max(bottom,154);
+  }else if(f.liberty){
+    top=Math.min(top,f.liberty[1].center-38);bottom=Math.max(bottom,f.liberty[0].center+38);
   }else top=Math.min(top,chart.ramp.v-54);
   if(!flight.monitoring){
     left=Math.min(left,p.u-48);right=Math.max(right,p.u+48);
@@ -232,6 +248,12 @@ function fixedChartCamera(flight,view,W,H,field){
   if(w.northRamp&&a.phase==="ramp"&&!w.surfaceRoute)return field;
   const hold=f.toChart(f.hold),line=f.toChart(f.line),exit=f.toChart(f.exit);
   const short={u:(hold.u+line.u)/2,v:(hold.v+line.v)/2,k:Math.min(W/137,H/(aspect*110))};
+  // The next departure can be lined up just above the student. On
+  // short phones keep both aircraft beside the map toolbar.
+  if(f.liberty&&H<194){
+    const halfTurn=Math.abs(hold.u-line.u)/2;
+    short.u-=Math.max(0,172+halfTurn*short.k-W/2)/short.k;
+  }
   if(["hold","entering","lined"].includes(a.phase))return short;
   const near={u:p.u,v:p.v,k:Math.min(W/179,H/(aspect*142))};
   if(a.phase==="rolling"&&a.track?.pace==="accelerate"){
@@ -243,8 +265,9 @@ function fixedChartCamera(flight,view,W,H,field){
     const focus={...near,u:exit.u*.4+p.u*.6,v:exit.v*.4+p.v*.6};
     return {...between(overview,focus,t),k:1/((1-t)/overview.k+t/focus.k)};
   }
-  if(a.phase==="ramp"||a.phase==="parked"&&w.field.metro){
-    return {u:p.u+(w.northRamp?39:0),v:p.v+20,k:Math.min(W/237,H/(aspect*171))};
+  if(a.phase==="ramp"||a.phase==="parked"&&(w.field.metro||f.liberty)){
+    const direction=f.liberty?Math.sign(f.toChart(f.turn).v-p.v):1;
+    return {u:p.u+(w.northRamp?39:0),v:p.v+20*direction,k:Math.min(W/237,H/(aspect*171))};
   }
   if(onPavement.has(a.phase)||a.phase==="junction"||a.phase==="parked"){
     // Keep the next sign in front of the airplane. Don't pan toward a

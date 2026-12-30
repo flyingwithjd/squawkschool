@@ -10,7 +10,7 @@ await withMicrophone("N172SP",async({p,begin,say,sayExample,ready})=>{
 
   const id="Skyhawk One Seven Two Sierra Papa";
   await begin({field:"KSQM",flight:"free",wind:140,start:"hold",seed:4});
-  await say("Liberty Tower, "+id+", holding short of Runway one four.","departureCheck",.11);
+  await say("Liberty Tower, "+id+", holding short of Runway one four left.","departureCheck",.11);
   await ready("departure");
   assert.equal(await p.evaluate(()=>sim.w.air.lastOwn.instruction),"tower.checkReady");
   await say("Ready for departure, "+id+".","depart",.11);

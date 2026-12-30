@@ -1,11 +1,11 @@
-import { liveAirport, runwayHolds } from "./fields.js?v=26aa66a91c";
+import { liveAirport, libertyMid, runwayHolds } from "./fields.js?v=312a9326a0";
 
 // Oblique strip charts. Project the same runway, ramp and taxiway coordinates
 // as the moving map, then letter the ends in screen space to keep them legible.
 const charts = {
   KSQM: {
-    matrix: [.77,.018,-.035,.588,268,144], end: 264,
-    boundary: "M-288 -75L-235 -124H-214V-209H-80L-32 -177H182L252 -121L285 -17H115L83 22H24L-11 -1H-252Z",
+    matrix: [.754,.016,-.039,.394,263,151], end: 264,
+    boundary: "M-292 -316Q-292 -334 -274 -334H255Q290 -334 290 -304V-25Q290 7 260 7H-259Q-292 7 -292 -24Z",
     water: "M405 -12C424 16 495 5 509 44S478 90 558 127",
     roads: "M-4 62L78 20L170 -9M3 187L45 152L120 152L145 166L290 184M222 -10L356 22L503 24L559 65M413 23L444 53L560 75",
     town: [[-12,27,-22,10],[353,-9,10,11],[42,148,4,8]],
@@ -73,7 +73,10 @@ function runway(length, width, stripes, aim, metro){
     end + group(`translate(${length} 0) rotate(180)`,end) + (metro?"":lights);
 }
 
-function facilities(ap,at,metro){
+// Both Liberty FBO faces use the same scale. Mirror pavement only,
+// keeping the signs and the buildings between the aprons upright.
+const bothFaces=art=>art+group(`translate(0 ${2*libertyMid}) scale(1 -1)`,art);
+function facilities(ap,at,metro,municipal){
   let pads="", roofs="", ridges="", symbols="", bays="";
   for(const apron of ap.aprons){
     const [x,y]=at(apron);
@@ -105,13 +108,14 @@ function facilities(ap,at,metro){
       '<circle r="10" fill="#1d333b" stroke="#9db9b4" stroke-width="1.4" stroke-dasharray="5 3"/>'+
       path("M0 0V-10","#aec1ca",1.5)+path("M0 -12L14 -9V-6H0Z","#ffa658")+path("M5 -11L8 -10V-6H5Z","#fff3c9"));
   }
-  return path(pads,"#425968")+path(bays,"#87a0ad",metro?2:1.15)+
+  const ramps=path(pads,"#425968")+path(bays,"#87a0ad",metro?2:1.15);
+  return (municipal?bothFaces(ramps):ramps)+
     group("translate(3 5)",path(roofs,"#102833"))+
     path(roofs,"#607989")+path(ridges,"#829aaa")+symbols;
 }
 
 function taxiways(ap,at,metro,municipal){
-  let pavement="", paint="", holds="", lights="";
+  let pavement="", paint="", holds="", lights="", aprons="";
   for(const t of ap.taxiways){
     for(const [x,z,x2,z2] of t.segments){
       const [u,v]=at({x,z}), [end,base]=at({x:x2,z:z2});
@@ -119,7 +123,8 @@ function taxiways(ap,at,metro,municipal){
       if(!metro && u===end && t.id!=="RAMP_IN"){
         for(const side of [-1,1]){
           if(Math.abs(u+side*10)>(municipal?225:195))continue;
-          paint+=`M${u} ${v+12}q0 -12 ${side*12} -12`;
+          const depth=base>v?12:-12;
+          paint+=`M${u} ${v+depth}q0 ${-depth} ${side*12} ${-depth}`;
         }
       }
       if(u!==end && (t.id==="A"||t.id==="B"||t.id==="T")){
@@ -133,17 +138,20 @@ function taxiways(ap,at,metro,municipal){
     paint+="M205 -96c13 0 13 -18 26 -18s13 18 26 18";
     for(const {u,v,horizontal} of runwayHolds)holds+=horizontal?`M${u} ${v-6}v12`:`M${u-6} ${v}h12`;
   }else{
-    pavement+=municipal?"M-91 -96V-105Q-91 -110 -96 -115L-127 -142M96 -96V-105Q96 -110 101 -115L132 -142M150 -148V-96":
+    const gates=municipal?"M-91 -96V-105Q-91 -110 -96 -115L-127 -142M96 -96V-105Q96 -110 101 -115L132 -142":
       "M-11 -56V-64Q-11 -70 -19 -76L-57 -106M61 -56V-64Q61 -70 50 -73L-93 -106";
     const [x]=at(ap.aprons[1]);
-    for(const side of [-1,1])paint+=`M${side*x-26} ${municipal?-96:-56}c13 0 13 -17 26 -17s13 17 26 17`;
+    let bays="";
+    for(const side of [-1,1])bays+=`M${side*x-26} ${municipal?-96:-56}c13 0 13 -17 26 -17s13 17 26 17`;
+    if(municipal)aprons=bothFaces(path(gates+bays,"#405668",15)+path(gates+bays,"#efc067",2));
+    else {pavement+=gates;paint+=bays;}
     for(const hold of ap.holdLines){
       const [u,v]=at(hold);
-      holds+=`M${u-6} ${v}h12m-12 -4h12`;
+      holds+=`M${u-6} ${v}h12m-12 ${hold.side===1?4:-4}h12`;
     }
   }
   return '<g stroke-linecap="round" stroke-linejoin="round">'+
-    path(pavement,"#405668",metro?14:15)+path(pavement+paint,"#efc067",metro?3.2:2)+
+    path(pavement,"#405668",metro?14:15)+aprons+path(pavement+paint,"#efc067",metro?3.2:2)+
     path(lights,"#70ceff",metro?4:3)+"</g>"+path(holds,"#ffdb83",metro?3:2.3);
 }
 
@@ -155,13 +163,14 @@ export function airportDiagram(field){
   let ground=path(chart.boundary,"#1c3d3e") + path(chart.boundary,"#304e50",2);
   if(!metro){
     const x=municipal?-228:-196, y=municipal?-84:-46;
-    ground+=path(`M${x} ${y}h${-2*x}v23H${x}Z`,"#244449");
+    const band=path(`M${x} ${y}h${-2*x}v23H${x}Z`,"#244449");
     const mow=repeat(municipal?32:28,i=>`M${x+i*14} ${y}l9 23`);
-    ground+=path(mow,"#224043",7);
+    const grass=band+path(mow,"#224043",7);
+    ground+=municipal?bothFaces(grass):grass;
   }
-  if(municipal)ground+=path(box(124,-165,57,29),"#425968")+
-    path("M158 -152v-9h8v9m4 0v-9h8v9","#87a0ad",1.15);
-  ground+=facilities(ap,at,metro)+taxiways(ap,at,metro,municipal);
+  if(municipal)ground+=bothFaces(path(box(124,-165,57,29),"#425968")+
+    path("M158 -152v-9h8v9m4 0v-9h8v9","#87a0ad",1.15));
+  ground+=facilities(ap,at,metro,municipal)+taxiways(ap,at,metro,municipal);
   let labels="";
   // At Summit the 14/32 pair carries uninterrupted paint through the intersections.
   const strips=ap.runways.map(r=>{
@@ -181,7 +190,8 @@ export function airportDiagram(field){
       const dx=cross?side*18:metro?(i?13:-42):side*16;
       const dy=cross?-side*17:side*(b*14);
       const anchor=cross?"middle":i?"start":"end";
-      labels+=`<text x="${Math.round(a*u+h*v+tx+dx)}" y="${Math.round(b*u+k*v+ty+dy)+6}" text-anchor="${anchor}">${name}</text>`;
+      const center=`translate(${Math.round(a*u+h*v+tx+dx)} ${Math.round(b*u+k*v+ty+dy)})`;
+      labels+=group(center,`<text y="6" text-anchor="${anchor}" data-end="${name}">${name}</text>`);
     }
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 168" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'+

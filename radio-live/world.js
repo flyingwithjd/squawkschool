@@ -1,19 +1,20 @@
-import {dispatch,arrivalSector} from "./runways.js?v=26aa66a91c";
-import {registration,initialCall} from "./contacts.js?v=26aa66a91c";
-import {liveFrame} from "./pavement.js?v=26aa66a91c";
-import {airportById,liveAirport} from "./fields.js?v=26aa66a91c";
-import {LiveChannel} from "./channel.js?v=26aa66a91c";
-import {FrequencyWorld} from "../radio/js/frequency-world.js?v=26aa66a91c";
-import {positionCall} from "./ctaf.js?v=26aa66a91c";
-import {draw} from "./random.js?v=26aa66a91c";
-import {crossingClear,crossMidfield} from "./routes.js?v=26aa66a91c";
-import {Visitors} from "./traffic.js?v=26aa66a91c";
-import {point} from "../radio/js/frequency-motion.js?v=26aa66a91c";
-import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=26aa66a91c";
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=26aa66a91c";
-import {landingIntent} from "../radio/js/pilot-meaning.js?v=26aa66a91c";
-import {observation} from "./weather.js?v=26aa66a91c";
-import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=26aa66a91c";
+import {dispatch,arrivalSector} from "./runways.js?v=312a9326a0";
+import {registration,initialCall} from "./contacts.js?v=312a9326a0";
+import {liveFrame} from "./pavement.js?v=312a9326a0";
+import {airportById,liveAirport} from "./fields.js?v=312a9326a0";
+import {LiveChannel} from "./channel.js?v=312a9326a0";
+import {FrequencyWorld} from "../radio/js/frequency-world.js?v=312a9326a0";
+import {positionCall} from "./ctaf.js?v=312a9326a0";
+import {draw} from "./random.js?v=312a9326a0";
+import {crossingClear,crossMidfield} from "./routes.js?v=312a9326a0";
+import {libertyDeparture} from "./liberty-traffic.js?v=312a9326a0";
+import {Visitors} from "./traffic.js?v=312a9326a0";
+import {point} from "../radio/js/frequency-motion.js?v=312a9326a0";
+import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=312a9326a0";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=312a9326a0";
+import {landingIntent} from "../radio/js/pilot-meaning.js?v=312a9326a0";
+import {observation} from "./weather.js?v=312a9326a0";
+import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=312a9326a0";
 
 // AIM 4-2-4. A student can identify on the initial call to each
 // controller. Remove only the self-description, then run every normal
@@ -103,12 +104,33 @@ class AirfieldTraffic extends Visitors {
   spawn(actor,p,phase){
     const a=super.spawn(actor,p,phase);
     const w=this.w;
-    if(w.density==="quiet"&&w.now>=80&&["arriving","ramp","transit","request"].includes(phase))
+    if(w.density==="quiet"&&w.now>=80&&["arriving","ramp","apron","transit","request"].includes(phase))
       this.nextLocal=w.now+90+Math.floor((w.seed%9+Math.floor(w.now))%27);
     return a;
   }
+  waitForDeparture(actor,closed,delay,plane){
+    const w=this.w;
+    // In a Free ramp start the scheduled first visitor can depart
+    // the other strip. In that case follow it from the FBO as well.
+    if(!plane&&!closed&&w.free&&w.start==="ramp"&&w.now<30&&libertyDeparture(this,actor))return;
+    super.waitForDeparture(actor,closed,delay,plane);
+  }
+  // One pilot must stay available for through flights. A student can
+  // stop on the shared apron while the last arrival is still landing.
+  // Count a transit already underway and its time away on the return leg.
+  holdForTransit(actor){
+    const w=this.w;
+    if(!w.free)return false;
+    return !w.fleet.some(b=>{
+      if(b.id===actor.id)return false;
+      const last=this.visits.get(b.id);
+      return !last||last.parked===false||
+        ["request","transit","overhead","radarTransit"].includes(w.planes.get(b.id)?.phase);
+    });
+  }
   fromRamp(actor){
-    if(this.sparse())return;
+    if(this.sparse()||!this.visits.has(actor.id)&&this.holdForTransit(actor))return;
+    if(libertyDeparture(this,actor))return;
     super.fromRamp(actor);
   }
   crossField(actor){
@@ -117,7 +139,7 @@ class AirfieldTraffic extends Visitors {
   }
   arrive(actor){
     const w=this.w;
-    if(this.sparse())return;
+    if(this.sparse()||this.holdForTransit(actor))return;
     if(this.quietEntry&&w.own.phase!=="observer"&&!w.laps)return;
     return super.arrive(actor);
   }

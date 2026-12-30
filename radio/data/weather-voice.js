@@ -1,4 +1,4 @@
-import {DIGITS_TTS,spellString} from "../js/callsign.js?v=26aa66a91c";
+import {DIGITS_TTS,spellString} from "../js/callsign.js?v=312a9326a0";
 
 // Each receiver plays one consistent station voice. Record whole observations
 // with their labels and a quiet interval between digits. Small pieces are retained

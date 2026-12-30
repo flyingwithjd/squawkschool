@@ -6,8 +6,8 @@ const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
 const executablePath=process.env.CHROME_PATH||(process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome");
 const home=new URL("../radio-live/",process.env.RADIO_URL||"http://127.0.0.1:8765/radio/").href;
 const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({executablePath,args:["--mute-audio","--disable-webgl"]});
-const correct="Liberty Tower, Skyhawk One Seven Two Sierra Papa, holding short of Runway three two at Mike, ready for departure, northbound.";
-const wrong=correct.replace("three two","one four");
+const correct="Liberty Tower, Skyhawk One Seven Two Sierra Papa, holding short of Runway three two right at Sierra, ready for departure, northbound.";
+const wrong=correct.replace("three two right","three two left");
 const twin="twin star traffic skyhawk one seven two sierra papa taxiing to runway one two via alpha from the ramp twin star";
 const wrongTwin=twin.replace("one two","three zero");
 const draft="My typed call, still unsent.";
@@ -46,8 +46,8 @@ try{
     document.addEventListener("focusin",e=>{if(e.target.id==="words")window.openedKeyboard++;});
   });
   const gap=()=>p.waitForFunction(()=>window.sim?.rx.voice&&!sim.w.air.busy&&!sim.w.pending&&!sim.rx.state);
-  async function begin(field="KSQM",flight="departure",wind=320){
-    await p.goto(home+"?"+new URLSearchParams({field,flight,wind,seed:4,direction:"north"}));
+  async function begin(field="KSQM",flight="departure",wind=320,start="ramp"){
+    await p.goto(home+"?"+new URLSearchParams({field,flight,wind,start,seed:4,direction:"north"}));
     await p.waitForFunction(()=>window.sim?.w.com);
     await p.evaluate(()=>document.fonts.ready);
     await p.click("#sound");
@@ -111,6 +111,23 @@ try{
     assert.deepEqual(await calls(),[[wrongTwin,null],[twin,"via"]]);
     assert.deepEqual(await p.evaluate(()=>[sim.w.calls,sim.w.retries,sim.w.own.phase]),[1,1,"taxi"]);
   }
+  // An incomplete position report must reach Tower exactly as heard,
+  // even when a lower-ranked interpretation supplies the missing detail.
+  // A follow-up answer must not bring up the keyboard either.
+  await begin("KSQM","free",140,"hold");
+  const id="Skyhawk One Seven Two Sierra Papa";
+  const position="Liberty Tower, "+id+", holding short of Runway one four left";
+  const ready="Ready for departure, "+id;
+  await talk(position,position+", ready for departure","touch",.21);
+  await stillOnMic();
+  // The Mooney on 14L can receive and read back its own takeoff
+  // clearance before Tower asks about our readiness.
+  await p.waitForFunction(()=>sim.w.air.lastOwn?.instruction==="tower.checkReady"&&!sim.w.air.busy,null,{timeout:28000});
+  await talk(ready,"Not ready, "+id,"touch",.24);
+  await stillOnMic();
+  await p.waitForFunction(()=>sim.w.need==="direction");
+  assert.deepEqual(await calls(),[[position,"departureCheck"],[ready,"depart"]]);
+  assert.equal(await p.evaluate(()=>sim.w.own.phase),"hold");
   // Retuning while the pilot is still holding Space cancels that mic
   // session. A stray final decoder result belongs to the old frequency.
   await p.setViewportSize({width:1280,height:800});

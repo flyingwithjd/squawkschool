@@ -1,12 +1,12 @@
 // Summit's taxiway centerlines, turn radii and hold lines share the
 // north-ramp route grid. All coordinates are aligned with Runway 32.
-import {groundStands} from "./pavement.js?v=26aa66a91c";
-import {ends} from "./runways.js?v=26aa66a91c";
-import {dispatchPads} from "./metro-traffic.js?v=26aa66a91c";
-import {curve,point} from "../radio/js/frequency-motion.js?v=26aa66a91c";
-import {clearedPath} from "./metro.js?v=26aa66a91c";
-import {box,line,dot,lamp,runway,runwayArt,hold,signBoard,signFade,ink,clamp,facilities,boardWidth} from "./aerodrome.js?v=26aa66a91c";
-import {secondary as r,taxiGrid as g,north,metroLanes,runwayHolds,strips} from "./fields.js?v=26aa66a91c";
+import {groundStands} from "./pavement.js?v=312a9326a0";
+import {ends} from "./runways.js?v=312a9326a0";
+import {dispatchPads} from "./metro-traffic.js?v=312a9326a0";
+import {curve,point} from "../radio/js/frequency-motion.js?v=312a9326a0";
+import {clearedPath} from "./metro.js?v=312a9326a0";
+import {box,line,dot,lamp,runway,runwayArt,hold,signBoard,signFade,ink,clamp,facilities,boardWidth} from "./aerodrome.js?v=312a9326a0";
+import {secondary as r,taxiGrid as g,north,metroLanes,runwayHolds,strips} from "./fields.js?v=312a9326a0";
 
 const yellow="#ffd25b",asphalt="#354955",tw=10.5;
 const vertical=[r.u,r.east],middle=(r.bottom+r.top)/2;
@@ -459,14 +459,15 @@ export function stripLabels(c,layout,project,k,compact,overlap,p,airport=false){
   const size=compact?10.3:11.5;
   const ends=p.secondary?strips.flatMap(({id,opposite,axis,at,start,end})=>axis==="u"?
     [[id,at,end,1,true],[opposite,at,start,-1,true]]:[[id,end,at,1],[opposite,start,at,-1]]):
-    p.endIds.map(({name,sign})=>[name,p.half*sign,p.y,sign]);
+    (p.upper?[p,p.upper]:[p]).flatMap(r=>r.endIds.map(({name,sign})=>[name,p.half*sign,r.y,sign]));
   const place=(id,u,v,side,vertical)=>{
     const [x,y]=project({u,v});
     if(x<0||y<0||x>W||y>H)return;
     const selected=id===p.active;
     const w=id.length*size*.65+9+(selected?12:0),h=size+6;
     const opts=[];
-    const limit=p.secondary?(vertical?r.east-r.u:(p.y-r.parallel)*.9)*k*.43:Math.max(56,p.width*k*.5+h);
+    const limit=p.secondary?(vertical?r.east-r.u:(p.y-r.parallel)*.9)*k*.43:
+      p.upper?(p.y-p.upper.y)*k*.39:Math.max(56,p.width*k*.5+h);
     for(const gap of [5,8,9,10,12,17]){
       for(const d of [0,5,-5,10,-10,15,-15,20,-20]){
         if(Math.abs(d)>limit)continue;
@@ -502,5 +503,5 @@ export function stripLabels(c,layout,project,k,compact,overlap,p,airport=false){
     }
   };
   place(...ends.find(([id])=>id===p.active));
-  if(k>.18)for(const end of ends)if(end[0]!==p.active)place(...end);
+  if(k>.18||p.upper&&airport)for(const end of ends)if(end[0]!==p.active)place(...end);
 }

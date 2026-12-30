@@ -100,7 +100,7 @@ try{
     assert.notEqual(observation,wind);
     assert.equal(query,null);
   }
-  for(const [field,wind,speed,rw] of [["KSQA",60,7,"6"],["KSQT",120,7,"12"],["KSQM",140,8,"14"]]){
+  for(const [field,wind,speed,rw] of [["KSQA",60,7,"6"],["KSQT",120,7,"12"],["KSQM",140,8]]){
     await p.click("#new");
     await p.click('[data-field="'+field+'"]');
     assert.equal(await p.inputValue("#wind"),"");
@@ -110,7 +110,10 @@ try{
     await p.click('[data-start="hold"]');await p.click('[data-flight="touch"]');
     await p.selectOption("#wind",String(wind));
     await p.click("#new-go");
-    assert.deepEqual(await conditions(),[rw,wind,speed,String(wind)]);
+    const [assigned,...wx]=await conditions();
+    if(field==="KSQM")assert.match(assigned,/^14[LR]$/);
+    else assert.equal(assigned,rw);
+    assert.deepEqual(wx,[wind,speed,String(wind)]);
     assert.match(await p.innerText("#weather"),new RegExp(String(wind).padStart(3,"0")+"°"));
     assert.equal(await p.evaluate(()=>sim.w.tuned),field==="KSQM"?"tower":"ctaf");
     await p.click("#help");

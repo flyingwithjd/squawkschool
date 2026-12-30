@@ -1,12 +1,12 @@
-import {endTurn,mayStart} from "./cadence.js?v=26aa66a91c";
-import {resolveCall} from "./transmission.js?v=26aa66a91c";
-import {AirChannel} from "../radio/js/frequency-channel.js?v=26aa66a91c";
-import {frequencyTakes} from "../radio/data/frequency-audio.js?v=26aa66a91c";
-import {liveTakes} from "./takes.js?v=26aa66a91c";
-import {metro} from "./fields.js?v=26aa66a91c";
-import {addressTraffic,wholeKey} from "./contacts.js?v=26aa66a91c";
-import {flightBook,scriptFor} from "./runway-lines.js?v=26aa66a91c";
-import {windTakes} from "./wind-takes.js?v=26aa66a91c";
+import {endTurn,mayStart} from "./cadence.js?v=312a9326a0";
+import {resolveCall} from "./transmission.js?v=312a9326a0";
+import {AirChannel} from "../radio/js/frequency-channel.js?v=312a9326a0";
+import {frequencyTakes} from "../radio/data/frequency-audio.js?v=312a9326a0";
+import {liveTakes} from "./takes.js?v=312a9326a0";
+import {metro} from "./fields.js?v=312a9326a0";
+import {addressTraffic,wholeKey} from "./contacts.js?v=312a9326a0";
+import {flightBook,scriptFor} from "./runway-lines.js?v=312a9326a0";
+import {windTakes} from "./wind-takes.js?v=312a9326a0";
 
 export function prefixFor({address,voice}){
   return address&&windTakes["address/"+voice+"/"+address];
@@ -34,7 +34,7 @@ export function radioParts(field,q){
   return {id:takeFor(q.remote?{id:q.remote}:field,q.key,q),address:q.address,prefix:prefixFor(q)};
 }
 
-import {draw} from "./random.js?v=26aa66a91c";
+import {draw} from "./random.js?v=312a9326a0";
 export {draw};
 
 export class LiveChannel extends AirChannel{
@@ -160,7 +160,10 @@ export class LiveChannel extends AirChannel{
       this.turns.set(base,{count:count+1,last:selected});
     }
     const q=super.put(selected,options);
-    q.instruction=base;
+    // A pilot asks for the wording they just heard. Replay the same
+    // recording while retaining the underlying instruction, even when
+    // the first call used an alternate phrase.
+    q.instruction=options.repeat&&q.alternateFor||base;
     return q;
   }
   // On a receiver change the transmitter keeps talking. Keep its actual

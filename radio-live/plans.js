@@ -1,8 +1,8 @@
 // The launcher and the radio share one source of available exercises,
 // starting positions and weather. Browsing them needs no live simulator.
-import {flightForecasts,arrivalSector,dispatch} from "./runways.js?v=26aa66a91c";
-import {airportById,frequencyFields} from "./fields.js?v=26aa66a91c";
-import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=26aa66a91c";
+import {flightForecasts,arrivalSector,dispatch} from "./runways.js?v=312a9326a0";
+import {airportById,frequencyFields} from "./fields.js?v=312a9326a0";
+import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=312a9326a0";
 
 export {frequencyFields,airportById,validTail,AIRCRAFT_TYPES};
 export const directions=["north","northeast","east","southeast","south","southwest","west","northwest","straight"];
@@ -67,7 +67,7 @@ export function newFlight(options,previous){
   const first=seedFromBrowser();
   for(let i=0;;i++){
     const c=configuration({...options,seed:(first+2*i)>>>0});
-    if(!previous||previous.id!==base.id||c.wind&&(!base.metro||c.mission==="exit-crossing")||i===48)return c;
+    if(!previous||previous.id!==base.id||c.wind&&(!previous.parallel||c.mission==="exit-crossing")||i===48)return c;
     const next=dispatch(base,c);
     if(next.rw!==previous.rw&&(c.wind||next.report.wind!==previous.report.wind))return c;
   }

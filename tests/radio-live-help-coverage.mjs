@@ -9,6 +9,7 @@ import {exampleParts,examplePauses} from "../radio-live/example.js";
 import {examples} from "../radio-live/help-takes.js";
 import {moreCalls} from "../radio-live/cues.js";
 import {recoveryCalls} from "../radio-live/guidance.js";
+import {canUpdatePosition} from "../radio-live/ctaf.js";
 import {routePhrases} from "../radio-live/ground-routes.js";
 import {ends} from "../radio-live/runways.js";
 import {recordingKey} from "../radio/js/voice-info.js";
@@ -48,7 +49,7 @@ for(const end of ends.KSQX){
     routes.add(whole);
   }
 }
-let flights=0,checks=0,parts=0;
+let flights=0,checks=0,parts=0,optional=0;
 const count=+(process.env.HELP_SEEDS||3);
 for(const {id:field} of frequencyFields)for(const {id:mission} of available(field)){
   for(let turn=0;turn<count;turn++){
@@ -64,7 +65,7 @@ for(const {id:field} of frequencyFields)for(const {id:mission} of available(fiel
     check(start);
     check(flight.help().alternative);
     if(start)assert.deepEqual(w.preview("“"+start+"”"),w.preview(start));
-    s.drive(v=>v.done||v.free&&v.parkings>0,(w,h)=>{
+    function inspect(h){
       const rows=callParts(w,h.example);
       if(h.example&&w.need==="taxiRead")assert.ok(rows,"Missing route labels for "+h.example);
       if(rows){
@@ -92,10 +93,41 @@ for(const {id:field} of frequencyFields)for(const {id:mission} of available(fiel
         const novice=h.example.replace(w.cs.fullSpoken,w.cs.fullSpoken+", student pilot");
         if(w.preview(novice).studentPilot)check(novice);
       }
+      return suggested.length;
+    }
+    // The driver skips optional transmissions. Inspect Help once per
+    // flight phase, fresh instruction or new CTAF mileage, without
+    // transmitting anything or changing the student's flight.
+    let sampled;
+    s.drive(v=>{
+      if(v.done||v.free&&v.parkings>0)return true;
+      if(v.need!=="listen"||v.question||flight.goAroundDue)return;
+      const miles=canUpdatePosition(v)?Math.round(v.frame.range(v.own.p)):"";
+      const state=[v.own.phase,v.air.lastOwn?.serial,miles].join("/");
+      if(state===sampled)return;
+      sampled=state;
+      optional+=inspect(flight.help());
+    },(w,h)=>{
+      sampled=null;
+      inspect(h);
       if(seed%3===2&&!w.progressive&&/progressive taxi/i.test(h.alternative))return h.alternative;
       return h.example;
     },1800);
     flights++;
+  }
+}
+assert.ok(optional>0,"No optional Help suggestions checked");
+// Every button changes the optional announcement after the clearance.
+{
+  const s=pilot({field:"KSQM",mission:"option",seed:1,wind:320});
+  s.drive(w=>w.need==="listen"&&w.canChoose);
+  for(const plan of ["full","tng","low","stopgo"]){
+    assert.ok(s.w.chooseOption(plan));
+    const {example}=s.flight.help();
+    const result=s.w.preview(example);
+    assert.equal(result.act,"chooseOption",example);
+    assert.equal(result.plan,plan,example);
+    check(example);
   }
 }
 // A pilot turning from crosswind can be joining downwind at the
@@ -118,4 +150,4 @@ for(const field of ["KSQM","KSQX","KSQT","KSQA"]){
 assert.ok(routes.size>500);
 for(const type of AIRCRAFT_TYPES)assert.ok(types.has(type.id),type.id);
 assert.equal(exampleParts("Taxi via an invented taxiway."),null);
-console.log(flights,"flights,",checks,"suggestions,",parts,"labelled calls,",scripts.size,"distinct examples,",routes.size,"continuous taxi routes and",files.size,"local clips passed.");
+console.log(flights,"flights,",checks,"suggestions ("+optional+" optional),",parts,"labelled calls,",scripts.size,"distinct examples,",routes.size,"continuous taxi routes and",files.size,"local clips passed.");

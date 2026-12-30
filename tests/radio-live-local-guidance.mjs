@@ -91,24 +91,27 @@ for(const [field,wind,far,diagonal] of locations)for(const mission of ["midfield
 }
 
 for(const wind of [140,320]){
-  const reverse=wind===140,exit=reverse?"Delta":"Foxtrot",entry=reverse?"Whiskey":"Mike";
-  const apron=reverse?"right":"left",onto=opposite(apron);
-  for(const runup of [false,true]){
-    const s=setup("KSQM",wind,"pattern"),{w,air,flight}=s;
+  const reverse=wind===140;
+  for(const [seed,lane,near,far] of [[17,"Alpha",["Echo","Sierra"],["Hotel","Kilo"]],
+    [3,"Bravo",["Foxtrot","Mike"],["Delta","Whiskey"]]])for(const runup of [false,true]){
+    const s=setup("KSQM",wind,"pattern",seed),{w,air,flight}=s;
+    const [exit,entry]=reverse?far:near,[wrongExit,wrongEntry]=reverse?near:far;
+    const apron=reverse===(lane==="Bravo")?"right":"left",onto=opposite(apron);
+    assert.equal(w.field.taxiway,lane);
     const firstHeading=w.own.hdg;
     let inboundTurn=false;
     s.drive(w=>!!w.done,(w,h)=>{
       const text=h.example,line=air.lastOwn?.text;
       if(w.need==="ramp")return runup?h.alternative.replace("progressive taxi","progressive taxi to the run-up area"):h.alternative;
       if(w.need==="first"){
-        for(const part of [apron+" on Bravo","hold short of "+exit])assert.ok(text.includes(part)&&line.includes(part));
+        for(const part of [apron+" on "+lane,"hold short of "+exit])assert.ok(text.includes(part)&&line.includes(part));
         s.check(text.replace(apron+" on",onto+" on"),false);
       }
       if(w.need==="second"){
         assert.equal(turn(firstHeading,w.own.hdg),apron);
         heading(w.own.hdg,(wind+180)%360);
         assert.ok(text.includes("hold short of "+entry)&&line.includes("hold short of "+entry));
-        s.check(text.replace(entry,reverse?"Mike":"Whiskey"),false);
+        s.check(text.replace(entry,wrongEntry),false);
       }
       if(w.need==="last"){
         assert.ok(text.includes(onto+" on "+entry)&&line.includes(onto+" on "+entry));
@@ -117,7 +120,7 @@ for(const wind of [140,320]){
       if(w.need==="departure"){
         heading(w.own.hdg,angle((wind+180)%360,onto));
         assert.ok(text.includes("at "+entry));
-        for(const wrong of [reverse?"Mike":"Whiskey",reverse?"M":"W","A4"])s.check(text.replace(entry,wrong),false);
+        for(const wrong of [wrongEntry,wrongEntry[0],"A4"])s.check(text.replace(entry,wrong),false);
         for(const position of ["at "+entry[0],"at taxiway "+entry,"on taxiway "+entry+" holding short of"]){
           const words="Liberty Tower, "+w.cs.fullSpoken+", "+position+" Runway "+w.field.rw+", ready for departure, northbound";
           s.check(words);
@@ -136,12 +139,12 @@ for(const wind of [140,320]){
       if(w.need==="clear"){
         heading(w.own.hdg,angle(wind,onto));
         assert.ok(text.includes("at "+exit));
-        s.check(text.replace(exit,reverse?"Foxtrot":"Delta"),false);
+        s.check(text.replace(exit,wrongExit),false);
         s.check(w.cs.fullSpoken+", request progressive taxi.",false);
         return runup?text.replace("taxi to the FBO ramp","request progressive taxi"):text.replace("taxi","request progressive taxi");
       }
       if(w.need==="park"){
-        assert.ok(line.includes(apron+" on Bravo")&&text.includes(apron+" on Bravo"));
+        assert.ok(line.includes(apron+" on "+lane)&&text.includes(apron+" on "+lane));
         s.check(text.replace(apron+" on",onto+" on"),false);
         inboundTurn=true;
       }
@@ -151,7 +154,7 @@ for(const wind of [140,320]){
     assert.equal(s.phases.has("runup"),runup);
   }
 
-  // Join while another aircraft is using Bravo. A hold at the ramp
+  // Join while another aircraft is taxiing. A hold at the ramp
   // should never be graded or described as a hold at the runway exit.
   {
     const s=setup("KSQM",wind,"depart-ramp",0,"north",1),{w,flight,air}=s;
@@ -161,8 +164,8 @@ for(const wind of [140,320]){
     s.drive(w=>w.need==="surfaceHold");
     assert.equal(w.own.phase,"ramp");
     assert.match(flight.help().example,/holding position on the ramp/);
-    s.check("Holding on the ramp for traffic on Bravo, "+w.cs.fullSpoken);
-    s.check("Holding position on "+exit+", "+w.cs.fullSpoken,false);
+    s.check("Holding on the ramp for traffic on "+w.field.taxiway+", "+w.cs.fullSpoken);
+    s.check("Holding position on "+w.field.exit+", "+w.cs.fullSpoken,false);
     s.check("Holding position in the run-up area, "+w.cs.fullSpoken,false);
     s.complete();
   }

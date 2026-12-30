@@ -1,11 +1,11 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=26aa66a91c";
-import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=26aa66a91c";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=26aa66a91c";
-import {inboundRange} from "./frequency-arrivals.js?v=26aa66a91c";
-import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=26aa66a91c";
-import {departureBearing} from "./departure.js?v=26aa66a91c";
+import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=312a9326a0";
+import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=312a9326a0";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=312a9326a0";
+import {inboundRange} from "./frequency-arrivals.js?v=312a9326a0";
+import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=312a9326a0";
+import {departureBearing} from "./departure.js?v=312a9326a0";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});
@@ -33,6 +33,31 @@ function multipleDepartureRunways(digits){
   const reported=digits.replace(/\bnumber \d+\b/g," ")
     .replace(/\b(?:at|on|via) (?:taxiway )?(?:alpha|alfa|a) ?\d+\b/g," ");
   return new Set(reported.match(/\b\d{1,3}(?=[lrc]?\b)/g)).size>1;
+}
+// A second bare side changes the assignment. “And right turnout”
+// names a maneuver instead and is checked against the actual clearance.
+function unclearParallel(digits){
+  if(/\b(?:left or (?:the )?right|right or (?:the )?left)\b/.test(digits))return true;
+  const rest=digits.matchAll(/\b\d{1,2} ?(?:left|right|center|[lrc]) (correction|or|and|then|wait|i mean|make that|sorry|negative|no) (?:on )?(?:the )?(?:runway )?(?:left|right|center|[lrc])\b/g);
+  for(const m of rest){
+    if((m[1]==="and"||m[1]==="then")&&/^ (?:turn|turnout|closed|traffic|departure|pattern|downwind|crosswind|base|on|onto)\b/.test(digits.slice(m.index+m[0].length)))continue;
+    return true;
+  }
+  return false;
+}
+// A pilot may refer back to “the left” after giving a position. A
+// matching shorthand never establishes the initial position on its own.
+// In the air, “traffic on the left” is a bearing, not a runway report.
+function otherParallel(digits,rw,departing){
+  const references=departing?
+    /\b(?:short(?: of)?|from|at|depart(?:ing)?(?: on)?|using|runway|for|(?:ready|departure|takeoff|go|now|waiting|we are|we re|aircraftid) on|^on) (?:the )?(left|right|center)\b/g:
+    /\b(?:for|runway) (?:the )?(left|right|center)\b/g;
+  for(const m of digits.matchAll(references)){
+    if(m[1][0]===rw.at(-1).toLowerCase())continue;
+    if(/^ (?:hand )?(?:turn(?: ?out)?|closed|traffic|pattern|downwind|crosswind|base|departure)\b/.test(digits.slice(m.index+m[0].length)))continue;
+    return true;
+  }
+  return false;
 }
 // The number parser can hear “for two” as 42. Only set aside an
 // explicit count followed by a pattern maneuver, in a request, never
@@ -64,6 +89,33 @@ function readyLater(words,digits){
     /\b(?:in|need|give (?:me|us)) (?:\w+ ){0,4}(?:moments?|minutes?|sec(?:ond)?s?)\b/.test(words);
 }
 const FLYING=["downwind","base","final"];
+// An occupied runway or “negative contact” can explain a go-around.
+// Keep any actual runway number for coaching.
+function withoutGoReason(digits){
+  return digits.replace(/\b(going|have|need) 2 go around\b/,"$1 to go around")
+    .replace(/\b(?:(?:unable|cannot|can t) (?:to )?(?:land|continue (?:the )?approach)|no joy|negative contact|traffic (?:is )?(?:still )?on (?:the )?runway|runway (?:is )?(?:blocked|occupied)|(?:blocked|occupied) runway)\b/g," ");
+}
+// A report about another pilot or a possible future maneuver must not
+// start a climb. Match the pilot's own present-tense report, including
+// position and sequence calls such as “short final, number two, going around”.
+function ownGoAround(f,digits,text){
+  const statement=withoutGoReason(digits);
+  if(text.includes("?")||/\b(?:if|unless|in case|as (?:needed|required|necessary)|might|maybe|possibly|should|would|could|may|when|next time|next (?:lap|pass)|later|not|never|no|cannot|can t|won t|don t|do not|negative|unable|cancel|confirm|verify|or (?:continue|land|landing|what))\b/.test(statement))return false;
+  const [before,after]=statement.split(/\bgo around\b/);
+  if(after===undefined||/\b(?:is (?:that|this|it)|are (?:we|you)|do (?:we|you|i)|am i|did (?:we|you|i))\b/.test(after))return false;
+  if(/\brequest(?:ing)?\b(?! (?:instructions|(?:left |right )?(?:closed )?traffic)\b)/.test(after))return false;
+  // “Go around Mooney” addresses another airplane. Twin Star at the
+  // end of a CTAF call is the field name, not an aircraft.
+  const subject=after.trim().replace(/^the /,"").match(/^(?:twin star|vision jet|\w+)/)?.[0]||"";
+  if(/^(?:aircraft|plane|helicopter|traffic|november|you|them)$/.test(subject)||namedTraffic(subject,"",!f.tower)===false)return false;
+  const report=before.replace(new RegExp("\\b"+f.short.toLowerCase()+"(?: metro)? (?:traffic|tower)\\b")," ")
+    .replace(/\b(?:aircraftid|tower|roger|affirmative|uh|um|now|student pilot|we (?:are|re|will|ll)|i (?:am|m|will|ll)|(?:we|i) (?:have|need) to)\b/g," ")
+    .replace(/\b(?:number \d+|traffic in sight|lost sight|unstable(?: approach)?|full stop)\b/g," ")
+    .replace(/\b(?:on (?:a )?|turning )?(?:short |long |midfield |left |right |\d+ miles? )?(?:final|downwind|base)\b/g," ")
+    .replace(/\b(?:on |over |for )?(?:runway )?\d{1,2}(?: ?(?:left|right|center|[lrc]))?\b/g," ")
+    .replace(/\b(?:going to|(?:making|executing|initiating|starting) (?:a|the))\b/," ");
+  return !report.trim();
+}
 const has=(words,re)=>re.test(words);
 const planWords={full:"full stop",tng:"touch and go",stopgo:"stop and go",low:"low approach",option:"the option"};
 export const intention=plan=>planWords[plan]||planWords.full;
@@ -153,7 +205,17 @@ function asksRunwayInUse(spoken,assigned,voice){
 // Confirmation questions can contain every word of a valid readback.
 // Resolve the question against the *outstanding* call before a route,
 // heading or runway parser gets a chance to act on those words.
-function checkingInstruction(s,text,voice){
+function checkingInstruction(s,text,voice,parallel){
+  if(parallel){
+    // The controller just gave both a number and a side. A pilot may
+    // only be checking the one word they missed. The mic doesn't
+    // supply punctuation, so also recognize a standalone either/or.
+    if(/\b(?:which|what) (?:side|parallel)\b/.test(s)||
+       /\b(?:verify|confirm|clarify|was that|is that|did you (?:say|want (?:me|us) on)) (?:the )?(?:left|right|side)\b/.test(s))return true;
+    const only=s.replace(/\b(?:aircraftid|please|uh|um|ah)\b/g," ").replace(/ +/g," ").trim()
+      .replace(/^(?:(?:liberty|summit(?: metro)?|squawk) )?(?:tower|ground|departure) /,"");
+    if(/^(?:the )?(?:left or (?:the )?right|right or (?:the )?left)$/.test(only))return true;
+  }
   if(/\b(?:are you (?:sure|certain)|just to (?:confirm|be clear)|do i understand correctly|is that (?:right|correct))\b/.test(s))return true;
   if(/\b(?:which runway|what runway|runway (?:is )?in use|active runway)\b/.test(s)&&
      /\b(?:cleared|clearance|cross(?:ing)?|hold(?:ing)? short|line up|taxi via)\b/.test(s))return true;
@@ -186,8 +248,14 @@ export function readPilot(w,text,voice=false,interpret){
   const f=w.field,airport=w.airport,need=w.need,cs=w.cs,phase=w.own.phase;
   const tower=!!f.tower,ground=w.station==="ground",traffic=!tower;
   const ctx={airport,callsign:cs,weather:w.weather,abbrevAllowed:w.air.short,voice,includeBody:true,liveID:tower&&!!f.ops,
+    surfaceTurn:!!f.ops&&(ground&&["first","last","limit","taxiBack"].includes(need)||["exit","exitOnly"].includes(need)),
     taxiReadback:ground&&need==="taxiRead",airborneCTAF:traffic&&w.own.p.ft>10};
   text=patternRequest(w,text);
+  // In “traffic in sight for three two left”, “for” can otherwise
+  // join the number as 432 and hide the pilot's conflicting runway.
+  // Preserve literal “four” and ranges such as “for five miles”.
+  if(ctx.liveID&&phase==="downwind"&&w.station==="tower"&&(need==="traffic"||w.lead))
+    text=text.replace(/\bfor (?=(?:(?:three|thirty)[ -]two|(?:two|twenty)[ -]three|one[ -]four|fourteen|(?:zero )?five|(?:14|32|23|0?5)[lrc]?)\b(?! (?:miles?|nm|minutes?|seconds?|o['’ ]?clock)\b))/gi,"for Runway ");
   // A sequence question can follow a ready call or a hold readback.
   // Keep “are we cleared” and every runway number intact.
   if(ctx.liveID&&w.station==="tower"&&(need==="departure"&&/\bready\b/i.test(text)||
@@ -198,7 +266,7 @@ export function readPilot(w,text,voice=false,interpret){
   // conflict. The live Ground parser checks the next crossing by location.
   const identity=grade({separateLimits:need==="taxiRead"&&!!w.surfaceRoute?.issued?.cross});
   const runwayInfo=ctx.liveID&&interpret&&asksRunwayInUse(identity.spoken||"",w.air.lastOwn,voice);
-  const question=ctx.liveID&&interpret&&!runwayInfo&&checkingInstruction(identity.spoken||"",text,voice);
+  const question=ctx.liveID&&interpret&&!runwayInfo&&checkingInstruction(identity.spoken||"",text,voice,f.parallel);
   const ambiguous=identity.missingCritical?.length===1&&identity.missingCritical[0]==="Clarify conflicting instructions";
   if(!identity.passed&&!(ambiguous&&question)){
     if(ambiguous&&(!ctx.liveID||identity.labeledID&&!identity.earlyAbbrev))return concern("Give one unambiguous instruction, or ask the controller to confirm.");
@@ -214,7 +282,8 @@ export function readPilot(w,text,voice=false,interpret){
   // A corrected parallel runway replaces only its designator. Keep
   // the leg, position and intent that preceded it. Other corrections
   // continue to restart the call as before.
-  const corrected=f.metro&&addressed.includes("correction")&&!identity.digits.includes("correction")?
+  const parallel=/[LR]$/i.test(f.rw);
+  const corrected=parallel&&addressed.includes("correction")&&!identity.digits.includes("correction")?
     addressed.replace(/\b(?:three two|one four|two three|(?:zero )?five|\d{1,2}) ?(?:left|right|center|[lrc]) correction (?:runway )?(?=(?:three two|one four|two three|(?:zero )?five|\d{1,2}) ?(?:left|right|center|[lrc])\b)/g,""):addressed;
   const current=corrected.split(/\bcorrection\b/).at(-1);
   const digits=identity.digits.split(/\bcorrection\b/).at(-1).trim();
@@ -232,10 +301,10 @@ export function readPilot(w,text,voice=false,interpret){
       return concern("Keep each taxiway or hold point with its instruction. Put your callsign before or after the readback.");
   }
   const body=current.replace(/\baircraftid\b/g," ").replace(/ +/g," ").trim();
-  // In "32 left, right turnout", left is part of the runway name.
-  // Ground checks the exact runway side throughout a complex taxi,
-  // including check-ins while waiting for a crossing clearance.
-  const words=f.metro&&need!=="taxiRead"&&!(ground&&w.northRamp)?body.replace(/\b(three two|one four|two three|five|32|14|23|5) (?:left|right)\b/g,"$1"):body;
+  // In “32 left, right turnout”, left names a runway, not a turn.
+  // Keep the complete words for taxi routes, and always grade the
+  // unmodified runway against the original pilot transmission.
+  const words=parallel&&need!=="taxiRead"&&!(ground&&w.northRamp)?body.replace(/\b(three two|one four|two three|five|32|14|23|5) (?:left|right)\b/g,"$1"):body;
   const verified=(spec,data,reply)=>{
     const checked=grade(spec);
     if(!checked.passed){
@@ -254,13 +323,21 @@ export function readPilot(w,text,voice=false,interpret){
   // new intent. Two unqualified choices still need clarification.
   const plan=landingIntent(words.split(/\binstead of\b/)[0]);
   const sight=trafficStatus(words);
-  const go=(FLYING.includes(phase)||phase==="around")&&has(words,/\bgo around\b/) &&
-    !has(words,/\b(?:no|not|negative|don t|never|won t|unable|should|can we|shall we|if)\b/);
+  // Correcting just the runway side does not cancel a go-around.
+  const goSpeech=f.ops&&parallel&&/\bcorrection (?:runway )?(?:left|right|center)\b/.test(identity.digits)?identity.digits:digits;
+  const mentionsGo=(FLYING.includes(phase)||phase==="around")&&has(f.ops?goSpeech:words,/\bgo around\b/);
+  const go=mentionsGo&&(f.ops?ownGoAround(f,goSpeech,text):
+    !has(words,/\b(?:no|not|negative|don t|never|won t|unable|should|can we|shall we|if)\b/));
   // Live parallel runways. A full corrected designator is already
   // normalized by the evaluator. Never silently keep the first side
   // on "32 left, correction, right" or "32 left or right".
-  if(f.metro&&!go&&!question&&/\b\d{1,2} ?(?:left|right|center|[lrc]) (?:correction|or|i mean|make that|sorry|negative|no) (?:the )?(?:left|right|center|[lrc])\b/.test(identity.digits))
-    return concern("Say one runway number and side together. If you correct it, repeat both the number and the side.");
+  if(parallel&&!go&&!question&&unclearParallel(identity.digits))
+    return concern("Say one runway number and side together. If you correct it, repeat both the number and the side.",w.station==="tower"?"wrongRunway":null);
+  // A single “right” in “three two right turnout” could describe
+  // either the runway or the turn. Never credit it as both.
+  if(parallel&&!go&&!question&&w.station==="tower"&&
+     /\b\d{1,2} (?:left|right) (?:turn ?out|turn(?! (?:left|right))|(?:hand )?(?:downwind|base|crosswind)|closed traffic|traffic(?! (?:in sight|on|at|turning|passing)))\b/.test(digits))
+    return concern("Say the runway number and side, then give the turn or pattern direction separately.","wrongRunway");
   // Before a controller shortens the ID, use a make/model or November
   // plus the entire registration. Never delay a genuine go-around.
   if(ctx.liveID&&!w.air.short&&(identity.earlyAbbrev||!identity.labeledID)&&!go){
@@ -313,8 +390,18 @@ export function readPilot(w,text,voice=false,interpret){
   }
   if(go){
     if(has(words,/\b(?:cleared to land|touch and go|hold short|line up|cleared for takeoff)\b/))return deny("Make the go-around unmistakable. Say “going around” with your ID.","goConfirm");
-    return verified(optional,result("go"));
+    if(!f.ops)return verified(optional,result("go"));
+    // A runway discrepancy is a coaching point, never a reason to
+    // continue the approach or change to a different runway.
+    const reported=grade({runway:f.rw,runwayOptional:true});
+    if(reported.missingCritical.some(label=>label!=="Runway "+f.rw))return deny(reported.retryHint,"goConfirm");
+    const named=/\b(?:runway|\d{1,2}[lrc]?)\b/.test(withoutGoReason(goSpeech));
+    if(named&&reported.checklist.some(item=>item.label==="Runway "+f.rw&&!item.ok)||parallel&&unclearParallel(identity.digits))
+      return result("go",{tip:"You’re going around from Runway "+f.rw+". "+(parallel?"Say the runway number and side together.":"Check the runway number.")});
+    if(wrongSide)return result("go",{tip:"Rejoin "+f.side+" traffic for Runway "+f.rw+"."});
+    return result("go");
   }
+  if(f.ops&&mentionsGo)return deny("To report your own go-around, say “going around” and your callsign.","goConfirm");
   const repeatCall=tower&&repeat&&result("repeat",{slow:has(words,/\bslow(?:ly|er)?\b/)});
   // “Say again, one turn at a time” changes how Ground gives the
   // route. Let the live taxi parser hear the whole request first.
@@ -346,6 +433,19 @@ export function readPilot(w,text,voice=false,interpret){
     return concern("Self-announce your position and intentions on CTAF. Nobody here issues clearances.");
   const mismatch=positionMismatch(w,words,digits);
   if(mismatch)return deny(mismatch,"position");
+  if(parallel&&towerDeparture&&otherParallel(digits,f.rw,true))
+    return deny("Check your position. You’re at Runway "+f.rw+". Give the number and side together.","wrongRunway");
+  // A taxiway or frequency readback can also include a runway. At a
+  // single hold point every runway mentioned must agree, even before
+  // a correct “hold short”. Summit crossing routes have separate limits.
+  if(parallel&&(need==="hold"||ground&&!w.northRamp&&
+      ["first","second","last","yieldGround","bayHold","surfaceHold","switch","groundHold"].includes(need))&&
+      /\b(?:runway \d{1,2}|\d{1,2} ?(?:left|right|center|[lrc]))\b/.test(digits)){
+    if(need==="first"&&/\b\d{1,2} (?:left|right) (?:turn )?(?:on|onto)\b/.test(digits))
+      return concern("Give the turn onto "+f.taxiway+" separately from the runway side.");
+    const wrong=verified({...runway,departureTime:need==="hold"},null);
+    if(wrong)return wrong;
+  }
   const atHold=phase==="hold"&&reportsAtHold(f,words,digits);
   const notAtHold=split&&/\b(?:approaching|on (?:the )?runway|lined up|(?:will|ll|going to|once|when|about to) (?:be )?hold(?:ing)? short)\b/.test(words);
   // The pilot can give a complete position while volunteering a wait.
@@ -357,6 +457,20 @@ export function readPilot(w,text,voice=false,interpret){
     if(multipleDepartureRunways(digits.replace(/\b\d+ (?:(?:more|additional) )?(?:minutes?|seconds?|mins?|secs?)\b/g," ")))return answer;
     if(!grade({...initial,holdShort:f.rw,departurePoint:f.ops.entry,departureTime:true}).passed)return answer;
     return {...answer,position:true,depart:depart||check?.depart||null};
+  }
+  // A handoff never authorizes runway entry. The pilot is still
+  // talking to Ground, which can stop them and then reissue the
+  // frequency (and any squawk) after a complete hold-short readback.
+  if(ground&&phase==="hold"&&!w.pending&&(need==="switch"||need==="groundHold")){
+    if(unsafe||rolling||has(words,/\b(?:cross(?:ing)?|enter(?:ing)?|taxi(?:ing)? onto|lining up|on the roll)\b/))
+      return deny("Stay behind the hold line. Read back the hold to Ground before switching to Tower.","short");
+    if(need==="groundHold"){
+      if(conflict||ask||depart||has(words,/\b(?:takeoff|past|beyond|through|taxi|tower|squawk|point)\b/))
+        return deny("Read back “hold short” and the full runway designation to Ground.","repeatHold");
+      return verified({holdShort:f.rw,departurePoint:f.ops?.entry},result("groundHold"),"repeatHold");
+    }
+    if(wrongSide||pattern||direction.length||headingRead)
+      return concern("Confirm the handoff with Ground. Give your departure plan to Tower.");
   }
   // Resolve verification before the flight-specific takeoff
   // readbacks. Asking for confirmation never starts a takeoff roll.
@@ -384,7 +498,7 @@ export function readPilot(w,text,voice=false,interpret){
   // A live flight can add context-specific exchanges after the normal
   // address, station, go-around and repeat checks. Preview stays pure.
   if(interpret){
-    const answer=interpret(w,{words,digits,grade,verified,facility,initial,optional,runway,repeatCall,
+    const answer=interpret(w,{words,taxiWords:body,digits,grade,verified,facility,initial,optional,runway,repeatCall,
       phase,need,plan,stated,pattern,depart,direction,straight,leaving,wrongSide,
       conflict,unsafe,ask,rolling,ready,atHold,more,ground,traffic,tower,deny});
     if(answer)return waitReport(answer);
@@ -402,7 +516,7 @@ export function readPilot(w,text,voice=false,interpret){
   if(conflictingReadback(words)||plan==="conflict"&& !repeat)return deny("Give one unambiguous intention. Say “correction” before replacing a mistake.");
   if(phase==="hold" && (pattern&&leaving || new Set(direction).size>1 || straight&&direction.length || headingRead&&need!=="takeoff"&& !direction.length))
     return deny("State one plan, either closed traffic or your direction of departure.","direction");
-  if(tower&&phase==="hold"&&!["takeoff","lineup"].includes(need)&&(unsafe||rolling))
+  if(w.station==="tower"&&phase==="hold"&&!["takeoff","lineup"].includes(need)&&(unsafe||rolling))
     return deny("Remain behind the hold line. Only Tower can clear you for takeoff.","negativeTakeoff");
   if(tower&&!w.takingOff&&["hold","entering","lined"].includes(phase)&&need!=="takeoff"&&need!=="lineup"&&
       (unsafe||rolling))return concern("Only a separate takeoff clearance authorizes the takeoff roll.",
@@ -416,7 +530,18 @@ export function readPilot(w,text,voice=false,interpret){
       if(follow&&namedTraffic(words,follow.actor.short,false)===false)return concern("That’s a different airplane. Identify the traffic Tower called, or report negative contact.","confirm");
       if(lost||sight==="searching")return result("search",{lost});
       const ack=has(words,/\b(?:follow(?:ing)?|number (?:two|2)|behind)\b/);
-      if(sight==="sighted"&&(need==="traffic"||need==="follow"&&!ack||!w.following&&need==="listen"&&w.extending))return result("visual");
+      if(sight==="sighted"&&(need==="traffic"||need==="follow"&&!ack||!w.following&&need==="listen"&&w.extending)){
+        if(ctx.liveID&&parallel){
+          if(otherParallel(digits,f.rw,false))return deny("Check the runway for the traffic Tower called. Report negative contact if you don’t see it.","wrongRunway");
+          if(/\b\d{3,} ?(?:left|right|center|[lrc])\b/.test(digits))
+            return deny("Say the runway number and side together for the traffic Tower pointed out.","wrongRunway");
+          // A clock bearing gives the direction to the aircraft. Only
+          // verify the runway when one was actually reported.
+          if(/\brunway\b|\b\d{1,2}[lrc]?\b/.test(digits.replace(/\b\d+ (?:o )?clock\b/g," ")))
+            return verified(optional,result("visual"));
+        }
+        return result("visual");
+      }
       if(need==="follow"&&ack)return verified(optional,result("follow"));
       if(!extending && !ask)return concern("Report “traffic in sight” only if you actually see it. “Negative contact” is fine.","confirm");
     }
@@ -446,7 +571,8 @@ export function readPilot(w,text,voice=false,interpret){
   const route=keys=>({taxiways:keys,taxiCritical:true});
   const lane=f.ops?.via||"B",entry=f.ops?.entry||"M",off=f.ops?.off||"F";
   const readsExit=()=>has(words,new RegExp("\\b(?:"+f.exit.toLowerCase()+"|"+off.toLowerCase()+")\\b"));
-  const closedWords=has(words,/\bright (?:closed )?(?:traffic|pattern)\b/);
+  const circuitSide=leg=>new RegExp("\\b"+f.side+" "+leg+"\\b").test(words);
+  const closedWords=circuitSide("(?:closed )?(?:traffic|pattern)");
   switch(need){
     case "inbound":{
       const {sector,overhead}=w.entry;
@@ -466,7 +592,7 @@ export function readPilot(w,text,voice=false,interpret){
       return verified({atis:true,verifyAtis:!w.gettingWeather,answering:[f.short.toLowerCase()+" "+w.station,w.station]},result("entryWeather"),"check"+w.info);
     case "entryInstruction":{
       const straightIn=has(words,/\bstraight in\b/);
-      const down=has(words,/\bright (?:hand )?downwind\b/);
+      const down=circuitSide("(?:hand )?downwind");
       const intends=has(words,/\b(?:report|reporting|call|will advise|advise)\b/);
       const target=w.entry.straight?straightIn&&!down:
         down&&!straightIn&&/\bmidfield\b/.test(words)&&!onFinal;
@@ -518,6 +644,10 @@ export function readPilot(w,text,voice=false,interpret){
     case "released":
       return has(words,/\b(?:frequency change|good day|thanks|roger|switching|over to|so long)\b/)?result("released"):concern("Acknowledge the frequency change.");
     case "second":
+      // Progressive taxi. We are already on the parallel taxiway.
+      // Turning now would put the aircraft on the wrong connector.
+      if(ctx.liveID&&ground&&!w.northRamp&&has(words,/\b(?:left|right|turn(?:ing)?)\b/))
+        return concern("Continue on "+f.taxiway+" and hold short of "+f.hold+". Wait for the next turn.");
       return verified({...route([lane]),holdTaxiway:entry},result("second"),"repeatHold");
     case "last":
       if(has(words,f.entryHand==="left"?/\bright\b/:/\bleft\b/))return concern("Check the turn onto "+f.hold+".");
@@ -544,7 +674,7 @@ export function readPilot(w,text,voice=false,interpret){
         return verified({...facility,...runway},result(hold?"yield":"depart",{depart}));
       }
       if(need==="direction"){
-        if(!depart)return concern("Give a direction or request right closed traffic.","direction");
+        if(!depart)return concern("Give a direction or request "+f.side+" closed traffic.","direction");
         return verified(optional,result("depart",{depart}));
       }
       if(split){
@@ -592,7 +722,7 @@ export function readPilot(w,text,voice=false,interpret){
         if(!depart)return concern("Include the departure direction Tower asked for, or request closed traffic.","direction");
         return verified(runway,result("takeoff",{depart}));
       }
-      if(w.depart==="closed"&&!closedWords)return concern("Include right closed traffic with the takeoff clearance.");
+      if(w.depart==="closed"&&!closedWords)return concern("Include "+f.side+" closed traffic with the takeoff clearance.");
       if(w.depart!=="closed"&&pattern||leaving&&leaving!==w.depart)return concern("This clearance was for "+w.depart+". Ask Tower before changing the departure.");
       if(side&&!new RegExp("\\b"+side+" (?:turn ?out|turn)\\b").test(words)&&leaving!==w.depart)
         return concern("Include the "+side+" turnout or your approved departure direction.");
@@ -601,8 +731,8 @@ export function readPilot(w,text,voice=false,interpret){
     }
     case "pattern":case "cross":case "extendUp":case "reportNext":{
       if(conflict||unsafe)return concern("Read back the pattern instruction or ask Tower to say it again.");
-      if(need==="pattern"&&!closedWords)return concern("Acknowledge right traffic.");
-      if(need==="cross"&&!has(words,/\bright crosswind\b/))return concern("Read back the right crosswind turn.");
+      if(need==="pattern"&&!closedWords)return concern("Acknowledge "+f.side+" traffic.");
+      if(need==="cross"&&!circuitSide("crosswind"))return concern("Read back the "+f.side+" crosswind turn.");
       if(need==="extendUp"&&(!has(words,/\bextend(?:ing)? upwind\b/)||has(words,/\b(?:we|i) (?:will |ll )?call\b/)))return concern("Read back the upwind extension. Tower will call your turn.");
       if(need!=="extendUp"&&!has(words,/\b(?:report|call|midfield|downwind)\b/))return concern("Acknowledge the request to report midfield.");
       return verified(optional,result("pattern"));
@@ -631,8 +761,8 @@ export function readPilot(w,text,voice=false,interpret){
         return concern("Acknowledge the sequence and the correct aircraft. If you lose sight, tell Tower.","confirm");
       return verified(optional,result("follow"));
     case "extend":
-      if(!has(words,/\bextend(?:ing)? (?:right )?downwind\b|\bcontinue (?:on )?(?:right )?downwind\b/) ||
-        has(words,/\b(?:(?:we|i) (?:will |ll )?call|turn(?:ing)? (?:right )?base|own base|cannot|unable|not|never)\b/))
+      if(!has(words,/\b(?:extend(?:ing)?|continue(?: on)?) (?:(?:left|right) )?downwind\b/) ||
+        has(words,/\b(?:(?:we|i) (?:will |ll )?call|turn(?:ing)? (?:(?:left|right) )?base|own base|cannot|unable|not|never)\b/))
         return concern("Acknowledge the extended downwind. Tower will call your base.");
       return verified(optional,result("extend"));
     case "continue":
@@ -646,11 +776,11 @@ export function readPilot(w,text,voice=false,interpret){
       if(!ok.test(words)||conflict||ask||has(words,/\b(?:confirm|verify|takeoff|number two|line up|am i|are we)\b/))
         return concern("Check the landing instruction. Read back “"+clearedWords(w.plan)+"” and your runway.");
       if(w.short&&!has(words,/\bshort approach\b/))return concern("Include the short approach with your landing clearance.");
-      if(w.callBase&&!has(words,/\bright base\b/))return concern("Include the right base turn Tower just assigned.");
+      if(w.callBase&&!circuitSide("base"))return concern("Include the "+f.side+" base turn Tower just assigned.");
       return verified(runway,result("land"));
     }
     case "go":
-      return concern("Acknowledge the go-around and stay in right traffic.","goConfirm");
+      return concern("Acknowledge the go-around and stay in "+f.side+" traffic.","goConfirm");
     case "exit":
       if(w.exitTurn&&(!readsExit()||has(words,f.ops?.hand==="left"?/\bright\b/:/\bleft\b/)))
         return concern("Include the assigned "+(f.ops?.hand||"right")+" exit at "+f.exit+".");

@@ -94,7 +94,9 @@ function verify(f,line,baseline){
     observed.add(full);
     if(!scripts)assert.equal(takeFor(f,key,line),windTakes[full],full);
   }else{
-    const src=baseline.get(key);
+    // The other parallel can reuse an unchanged pilot recording. Check
+    // its text and cast against the actual source clip.
+    const src=baseline.get(take||key);
     assert.ok(src,full);
     assert.equal(line.text,src.text,full);
     assert.equal(line.voice,src.voice,full);
@@ -124,7 +126,7 @@ for(const base of frequencyFields){
     }
   }
 }
-assert.equal(observed.size,byKey.size);
+assert.deepEqual([...byKey.keys()].filter(k=>!observed.has(k)),[],"Unreachable recording");
 for(const [role,voice,bank] of [["tower","Nick","tower-ksqi"],["tower","James","tower-ksqm"],
     ["ground","am_onyx","am_onyx"],["ground","af_kore","ground"],["departure","Greggy","departure"]]){
   assert.equal(indexFor(role,null,voice),bank);

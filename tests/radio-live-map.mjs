@@ -45,13 +45,13 @@ for(let i=0;i<120;i++){
   s.advance(5);
   const {flight,w}=s,all=[...flight.traffic.values(),w.own];
   for(const [W,H] of sizes){
-    const frame=fitTraffic(w.frame,W,H,all);
+    const frame=fitTraffic(w.chartFrame,W,H,all);
     const compact=W<535||H<310;
     const tools=[{x:5,y:5,w:compact?149:175,h:compact?44:52},
       {x:W-49,y:0,w:49,h:51},{x:W<560?5:W-95,y:H-54,w:90,h:51}];
     for(const a of all){
       if(a===w.own)continue;
-      const [x,y]=toScreen(frame,W,H,a.p);
+      const [x,y]=toScreen(frame,W,H,w.frame.toChart(a.p));
       assert.ok(x>8&&x<W-8&&y>8&&y<H-8);
       assert.ok(!tools.some(b=>cross(b,{x:x-6,y:y-6,w:12,h:12})),JSON.stringify([W,H,x,y]));
       points++;

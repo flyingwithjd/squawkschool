@@ -5,8 +5,8 @@ import {pilot} from "./radio-live-driver.mjs";
 import {recordedSeconds} from "./radio-live-duration.mjs";
 import {speakRunway} from "../radio/js/callsign.js";
 
-function begin(field,wind,start="hold"){
-  const s=pilot({field,wind,start,mission:"free",seed:1,tail:"N172SP"});
+function begin(field,wind,start="hold",seed=1){
+  const s=pilot({field,wind,start,mission:"free",seed,tail:"N172SP"});
   s.air.duration=q=>recordedSeconds(s.w,q,1);
   s.drive(w=>w.need===(start==="hold"?"departure":"exitGround"));
   return s;
@@ -16,14 +16,16 @@ function pattern(w,text,voice){
   assert.equal(p.act,"depart",text+" / "+p.hint);
   assert.equal(p.depart,"closed",text);
 }
-for(const [field,wind] of [["KSQM",320],["KSQX",50]]){
-  const s=begin(field,wind),{w,flight}=s;
+for(const [field,wind,seed] of [["KSQM",320,1],["KSQM",320,3],["KSQX",50,1]]){
+  const s=begin(field,wind,"hold",seed),{w,flight}=s;
   const help=flight.help().example;
+  const local="request "+w.field.side+" closed traffic";
+  assert.ok(help.includes(local),help);
   const bad=field==="KSQX"?"five left":"one four";
   for(const voice of [true,false]){
     for(const suffix of ["for two touch and goes","for one circuit","for 2 laps","for one more lap"]){
       pattern(w,help+" "+suffix,voice);
-      pattern(w,help.replace("request right closed traffic",suffix),voice);
+      pattern(w,help.replace(local,suffix),voice);
     }
     for(const request of [
       help.replace(speakRunway(w.field.rw),bad)+" for two touch and goes",

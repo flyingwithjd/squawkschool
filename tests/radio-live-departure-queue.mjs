@@ -7,6 +7,7 @@ import {nextStep} from "../radio-live/guidance.js";
 import {moreCalls} from "../radio-live/cues.js";
 import {exampleParts} from "../radio-live/example.js";
 import {queuedAhead} from "../radio-live/departure-queue.js";
+import {speakRunway} from "../radio/js/callsign.js";
 
 const id="November Eight One Six Charlie Mike";
 function create(opts={},rate=1){
@@ -49,9 +50,9 @@ const questions=["what number are we for departure","what number am I for takeof
   s.until(()=>s.gap()&&s.heard.at(-1).repeat);
   s.held();
   assert.equal(w.need,"hold");
-  assert.match(s.heard.at(-1).text,/hold short of runway three two/i);
+  assert.match(s.heard.at(-1).text,new RegExp("hold short of runway "+speakRunway(w.field.rw),"i"));
   s.send();
-  assert.match(flight.help().title,/Holding short of Runway 32/);
+  assert.ok(flight.help().title.includes("Holding short of Runway "+w.field.rw));
   assert.doesNotMatch(flight.help().detail,/moving/);
   s.wait("sequenceQuery");s.held();
   check(w,"queue",questions);
@@ -64,7 +65,7 @@ const questions=["what number are we for departure","what number am I for takeof
   s.wait("sequenceReady");s.held();
   check(w,"queueReady",["affirmative","we can","ready now","we'll be ready when you call","yes, ready for departure",
     "we will","we’ll be ready","we can do that","we're all set","yes, no problem","no problem, we're ready",
-    "ready for three two","ready on 32","ready when called","ready to go if you are"]);
+    "ready for "+speakRunway(w.field.rw),"ready on "+w.field.rw,"ready when called","ready to go if you are"]);
   check(w,"askTime",["negative","not ready","no","we need a little more time","unable","not yet",
     "we will need a little longer","I will need a little bit","we can use more time","we need to finish our checks",
     "we're not ready yet, how long is the wait","no problem, we won't be ready","we're ready except for the run-up",
@@ -75,7 +76,8 @@ const questions=["what number are we for departure","what number am I for takeof
   check(w,null,["roger","ready to copy","ready for instructions","cleared for takeoff",
     "we might be ready","we can wait","we will hold","are you ready for us","we'd like to know when to be ready",
     "will you call us when you're ready","we're ready for our run-up","ready if there's time",
-    "ready on 14","ready for one four","ready one four","ready three two right",
+    "ready on 14","ready for one four","ready one four","ready three two "+(w.field.side==="left"?"right":"left"),
+    "ready for three two","ready on 32",
     "we’re ready as long as you can wait","we are waiting to be ready","we should be ready when called",
     "affirmative, holding short of runway one four","we need a minute holding short runway one four"]);
   assert.ok(w.preview("November Eight One Five Charlie Mike, affirmative").issue);
@@ -134,9 +136,10 @@ const questions=["what number are we for departure","what number am I for takeof
   assert.equal(s.send(flight.help().example).act,"queueReady");
   s.until(()=>s.gap()&&w.waiting);
   s.held();
-  check(w,"queueAck",["roger","standing by","roger we'll stand by","holding short of runway three two",
-    "roger we'll wait","we'll hold short","we'll hold short of three two at Mike"]);
-  check(w,null,["holding short of runway one four","holding short of 32 at Whiskey","roger rolling","roger cleared for takeoff"]);
+  check(w,"queueAck",["roger","standing by","roger we'll stand by","holding short of runway "+speakRunway(w.field.rw),
+    "roger we'll wait","we'll hold short","we'll hold short of "+speakRunway(w.field.rw)+" at "+w.field.hold]);
+  check(w,null,["holding short of runway one four","holding short of 32 at "+w.field.hold,
+    "holding short of "+w.field.rw+" at Whiskey","roger rolling","roger cleared for takeoff"]);
   assert.equal(s.send("Standing by, "+id).act,"queueAck");
   assert.equal(w.waiting,true);
   s.held();
@@ -159,7 +162,7 @@ const questions=["what number are we for departure","what number am I for takeof
 }
 // Asking for time cannot also accept a clearance. An airplane already
 // lined up keeps the runway occupied until it reports ready again.
-for(const [field,seed,lined] of [["KSQX",9,false],["KSQM",4,true]]){
+for(const [field,seed,lined] of [["KSQX",9,false],["KSQM",8,true],["KSQM",12,true]]){
   const s=create({field,seed}),{w,flight,air}=s;
   s.drive(w=>w.need==="sequenceReady");
   if(field==="KSQX"){

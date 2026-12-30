@@ -35,7 +35,7 @@ function record(field,line){
   if(voice==="Jeremy_Q")pronunciation=text.replace(/\bSkylane\b/g,"Sky Lane");
   const identify=(seed,cue)=>"live"+hash([voice,pronunciation,seed,...cue?["cue"]:[]].join("|")).slice(0,14);
   // The parallel-runway ATIS uses the reviewed Liam word joins.
-  const runwayJoins=voice==="atis"&&field.metro;
+  const runwayJoins=voice==="atis"&&!!field.parallel;
   const first=guided?23:runwayJoins?8:7;
   const seed=selected[identify(first,guided)]??first,cue=guided;
   const id=identify(seed,cue);
@@ -68,7 +68,8 @@ for(const base of frequencyFields)for(const ops of ends[base.id]){
   const lines=flightBook(field);
   for(const line of lines.values()){
     if(line.readings){
-      for(const form of Object.values(line.readings))if(form.take)record(field,{...line,...form});
+      // A plain alias points to the original recording in the shared bank.
+      for(const form of Object.values(line.readings))if(form.take?.includes("/"))record(field,{...line,...form});
     }else{
       if(line.take)record(field,line);
       const alternate=castController(line,secondCrew);

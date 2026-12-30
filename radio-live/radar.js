@@ -1,14 +1,14 @@
-import {initialHeading} from "./runways.js?v=26aa66a91c";
+import {initialHeading} from "./runways.js?v=312a9326a0";
 // Optional terminal radar advisories at the simulated Liberty field.
 // AIM 4-1-18 and 4-2. JO 7110.65 5-6, 5-8, 7-6 and 7-7.
 // Readbacks are checked against the instruction received on this frequency.
 // Flight director targets change only after the pilot accepts that instruction.
-import {point,TrackedAircraft} from "../radio/js/frequency-motion.js?v=26aa66a91c";
-import {trafficStatus} from "../radio/js/pilot-meaning.js?v=26aa66a91c";
-import {directions} from "../radio/js/frequency-pilot.js?v=26aa66a91c";
-import {altitudeWords} from "../radio/js/altitude-coach.js?v=26aa66a91c";
-import {draw} from "./channel.js?v=26aa66a91c";
-import {radarCodes,radarFrequency,radarName,vectorHeights,levels,turnAmounts,firstHeadings,headingText,headingWords,numberWords,departingTraffic} from "./radar-lines.js?v=26aa66a91c";
+import {point,TrackedAircraft} from "../radio/js/frequency-motion.js?v=312a9326a0";
+import {trafficStatus} from "../radio/js/pilot-meaning.js?v=312a9326a0";
+import {directions} from "../radio/js/frequency-pilot.js?v=312a9326a0";
+import {altitudeWords} from "../radio/js/altitude-coach.js?v=312a9326a0";
+import {draw} from "./channel.js?v=312a9326a0";
+import {radarCodes,radarFrequency,radarName,vectorHeights,levels,turnAmounts,firstHeadings,headingText,headingWords,numberWords,departingTraffic} from "./radar-lines.js?v=312a9326a0";
 
 const vfr=/\bv ?f ?r\b/;
 const service=/\b(?:flight follow(?:ing)?|(?:traffic|radar|flight) (?:advisory|advisories|following|service|information)|(?:radar )?vectors?(?: for| to| please|$)|request (?:squawk|a code))\b/;
@@ -88,14 +88,14 @@ export function readRadar(w,c){
       // A new request while holding is a change of plan. Never launch
       // from it or mistake it for a readback of the old instruction.
       if(phase==="hold"&&c.ask&&depart&&!bad&&!conflict&&oneDirection)return;
-      if(!/\bcleared (?:for )?takeoff\b/.test(words)||conflict||/\b(?:hold(?:ing)? short|line up|land|verify|confirm|cross(?:ing)?|left|right turnout)\b/.test(words))
+      if(!/\bcleared (?:for )?takeoff\b/.test(words)||conflict||wrongSide||/\b(?:hold(?:ing)? short|line up|land|verify|confirm|cross(?:ing)?|(?:left|right) turn(?: ?out)?)\b/.test(words))
         return deny("Read back the runway, takeoff clearance and the departure instructions.");
       if(w.radarClearance==="pattern"){
-        if(!/\bright (?:closed )?traffic\b/.test(words)||!/\bsquawk(?:ing)? (?:v ?f ?r|1200)\b/.test(digits))
-          return deny("Include right closed traffic and the change to squawk VFR.");
+        if(!new RegExp("\\b"+w.field.side+" (?:closed )?traffic\\b").test(words)||!/\bsquawk(?:ing)? (?:v ?f ?r|1200)\b/.test(digits))
+          return deny("Include "+w.field.side+" closed traffic and the change to squawk VFR.");
         return verified(runway,{act:"takeoff"});
       }
-      if(!/\brunway heading\b/.test(words)||/\b(?:turn|turnout|closed traffic|above|at least|higher|squawk|descend)\b/.test(words)||
+      if(!/\brunway heading\b/.test(words)||/\b(?:turn|turnout|closed traffic|left|right|above|at least|higher|squawk|descend)\b/.test(words)||
           /\b(?:heading|fly) (?:of )?\d{3}\b/.test(digits)||
           !/\b(?:at or below|at or under|no higher than|not above)\b/.test(words)||!vfr.test(words))
         return deny("Include runway heading and the VFR upper limit. Keep “at or below” in the readback.");
@@ -630,7 +630,7 @@ export function radarCue(w,words){
     case "radarCode":return cue("Copy the code and frequency","Read back both. The transponder is set for you. Stay with "+w.label+" until you’re told to switch.",
       ack(departure+", squawk "+numberWords(r.assigned)),ask("say again the squawk"));
     case "takeoff":
-      if(w.radarClearance==="pattern")return cue("Change to pattern work","Confirm the change to VFR code, the circuit and takeoff clearance.",ack("right closed traffic, squawk VFR, "+rw+", cleared for takeoff"));
+      if(w.radarClearance==="pattern")return cue("Change to pattern work","Confirm the change to VFR code, the circuit and takeoff clearance.",ack(w.field.side+" closed traffic, squawk VFR, "+rw+", cleared for takeoff"));
       if(w.radarClearance)return cue("Read back the departure","Keep the VFR ceiling and runway heading in the readback. The trainer will level at 2,000 ft if there’s no new altitude.",
         ack("fly runway heading, maintain VFR at or below two thousand, "+rw+", cleared for takeoff"),ask("unable, need more time"));
       return;

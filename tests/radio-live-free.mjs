@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import {readFileSync,existsSync} from "node:fs";
 import {audioFile} from "../radio/js/voice-pack.js";
+import {speakRunway} from "../radio/js/callsign.js";
 import {createHash} from "node:crypto";
 import {pilot} from "./radio-live-driver.mjs";
 import {Flight,frequencyFields,locationOf} from "../radio-live/flight.js";
@@ -14,8 +15,8 @@ import {takeFor} from "../radio-live/channel.js";
 import {distanceNM} from "../radio-live/routes.js";
 
 const track=(s,n,choice)=>s.drive(w=>w.need===n,choice);
-// These are the original scripted readback examples for Runway 32,
-// including exact assigned vectors. Vary wind in the all-field sweeps.
+// Exercise both Liberty strips in the 320° configuration, including
+// exact assigned vectors. Vary wind in the all-field sweeps.
 const free=(seed=0,start="ramp",field="KSQM")=>pilot({field,mission:"free",seed,start,wind:field==="KSQM"?320:undefined});
 const departure=(seed=32)=>pilot({field:"KSQM",mission:"vectors",seed,wind:320,direction:"north"});
 const id="Skyhawk One Seven Two Sierra Papa";
@@ -69,16 +70,18 @@ console.log("Verified",inventory.size,"local recordings and speakers");
   track(s,"bay");
   const stopped=w.own.phase;
   assert.ok(["ramp","foxtrot"].includes(stopped));
-  bad(w,"Alpha to the run-up area","Bravo to the runway, cleared for takeoff");
+  const {taxiway,hold,rw}=w.field;
+  bad(w,(taxiway==="Alpha"?"Bravo":"Alpha")+" to the run-up area",taxiway+" to the runway, cleared for takeoff");
   assert.equal(w.own.phase,stopped);
-  s.send(ack("taxi via Bravo to the run-up area"));
+  s.send(ack("taxi via "+taxiway+" to the run-up area"));
   track(s,"runupReady");
   const here={...w.own.p};
   s.send(ack("need another minute"));
   nextCall(s,/ground.bayWait/);
   assert.deepEqual(w.own.p,here);
   track(s,"bayExit");
-  bad(w,"runway three two via Bravo Mike","runway three two via Bravo Mike hold short of runway two three");
+  const route="runway "+speakRunway(rw)+" via "+taxiway+" "+hold;
+  bad(w,route,route+" hold short of runway two three",route+" hold short of runway three two");
   s.send(ack("request progressive taxi"));
   track(s,"second");
   assert.equal(w.own.phase,"runup");
@@ -97,7 +100,7 @@ console.log("Verified",inventory.size,"local recordings and speakers");
   track(s,"departure");
   assert.ok(!s.phases.has("runup"));
   assert.equal(w.own.phase,"hold");
-  s.send("Liberty Tower, "+id+", ready at Mike runway three two, request right closed traffic");
+  s.send("Liberty Tower, "+id+", ready at "+w.field.hold+" runway "+speakRunway(w.field.rw)+", request "+w.field.side+" closed traffic");
   track(s,"takeoff");
   s.send(ack("request westbound departure instead"));
   track(s,"takeoff",w=>w.need==="radarOffer"?ack("negative"):undefined);
@@ -120,9 +123,11 @@ console.log("Verified",inventory.size,"local recordings and speakers");
   track(s,"takeoff");
   assert.equal(w.code,code);
   assert.equal(w.station,"tower");
-  bad(w,"runway 32 cleared for takeoff","runway 32 fly runway heading maintain VFR at or above 2000 cleared for takeoff",
-    "runway 32 fly runway heading maintain VFR at or below 2500 cleared for takeoff",
-    "fly runway heading maintain VFR at or below 2000 runway 32 cleared for takeoff heading 040");
+  const strip="runway "+w.field.rw;
+  bad(w,strip+" cleared for takeoff",strip+" fly runway heading maintain VFR at or above 2000 cleared for takeoff",
+    strip+" fly runway heading maintain VFR at or below 2500 cleared for takeoff",
+    "fly runway heading maintain VFR at or below 2000 "+strip+" cleared for takeoff heading 040",
+    "fly runway heading maintain VFR at or below 2000 runway 32 cleared for takeoff");
   assert.ok(!s.phases.has("rolling"));
   track(s,"toDeparture");
   assert.ok(!w.frame.outside(w.own.p),"A controller handoff is available while still inside the Delta");
@@ -235,11 +240,11 @@ for(const phase of ["climb","crosswind","joiningDownwind","downwind"]){
   const s=free(0,"hold"),{w}=s;
   track(s,"takeoff",(w,h)=>w.need==="departure"?h.alternative:h.example);
   assert.equal(w.radarClearance,"heading");
-  s.send(ack("request right closed traffic instead"));
+  s.send(ack("request "+w.field.side+" closed traffic instead"));
   track(s,"takeoff");
   assert.equal(w.own.phase,"hold");
   assert.equal(w.radarClearance,"pattern");
-  bad(w,"right closed traffic runway three two cleared for takeoff");
+  bad(w,w.field.side+" closed traffic runway "+speakRunway(w.field.rw)+" cleared for takeoff");
   s.send();
   assert.equal(w.own.phase,"entering");
   assert.equal(w.radar,null);
@@ -260,7 +265,7 @@ for(const accept of [true,false]){
   track(s,"departure");
   assert.equal(!!w.radar?.set,accept);
   if(!accept){
-    s.send("Liberty Tower, "+id+", holding short runway three two at Mike ready for departure northbound.");
+    s.send("Liberty Tower, "+id+", holding short runway "+speakRunway(w.field.rw)+" at "+w.field.hold+" ready for departure northbound.");
     track(s,"takeoff");
     assert.ok(!w.radar);
   }
@@ -270,7 +275,7 @@ for(const accept of [true,false]){
   // outbound track ends. Tower must hear that report before releasing.
   const s=free(2,"hold"),{w}=s;
   track(s,"departure");
-  s.send("Liberty Tower, "+id+", holding short runway three two at Mike ready for departure northbound.");
+  s.send("Liberty Tower, "+id+", holding short runway "+speakRunway(w.field.rw)+" at "+w.field.hold+" ready for departure northbound.");
   track(s,"outboundRead",(w,h)=>w.need==="radarOffer"?ack("negative, thanks"):h.example);
   assert.ok(!w.frame.outside(w.own.p));
   s.send();

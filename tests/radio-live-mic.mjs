@@ -114,7 +114,7 @@ export async function withMicrophone(tail,run){
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   await withMicrophone("N172SP",async({p,begin,say,ready})=>{
     for(const [field,wind,words] of [
-      ["KSQM",320,"Liberty Tower, Skyhawk One Seven Two Sierra Papa, midfield right downwind Runway three two, full stop"],
+      ["KSQM",320,"Liberty Tower, Skyhawk One Seven Two Sierra Papa, midfield right downwind Runway three two right, full stop"],
       ["KSQA",240,"Butler County traffic, Skyhawk One Seven Two Sierra Papa, left downwind Runway two four, full stop, Butler County"]
     ]){
       await begin({field,wind,flight:"arrival",seed:101});

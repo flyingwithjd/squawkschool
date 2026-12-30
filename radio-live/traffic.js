@@ -1,15 +1,15 @@
 // Visitors use the same runway and traffic clock as the student. Their
 // first call, readback and flight path refer to the same intent.
-import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=26aa66a91c";
-import {turnSide} from "../radio/js/frequency-pilot.js?v=26aa66a91c";
-import {curve,point} from "../radio/js/frequency-motion.js?v=26aa66a91c";
-import {sharesRoad,parkingRoad} from "./ground-routes.js?v=26aa66a91c";
-import {askForSpace,readPilotQuestion} from "./advisory.js?v=26aa66a91c";
-import {closeSector} from "./ctaf-lines.js?v=26aa66a91c";
-import {sector} from "./routes.js?v=26aa66a91c";
-import {positionLine} from "./transmission.js?v=26aa66a91c";
-import {vectorSpeed} from "./radar.js?v=26aa66a91c";
-import {draw} from "./channel.js?v=26aa66a91c";
+import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=312a9326a0";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=312a9326a0";
+import {curve,point} from "../radio/js/frequency-motion.js?v=312a9326a0";
+import {sharesRoad,parkingRoad} from "./ground-routes.js?v=312a9326a0";
+import {askForSpace,readPilotQuestion} from "./advisory.js?v=312a9326a0";
+import {closeSector} from "./ctaf-lines.js?v=312a9326a0";
+import {sector} from "./routes.js?v=312a9326a0";
+import {positionLine} from "./transmission.js?v=312a9326a0";
+import {vectorSpeed} from "./radar.js?v=312a9326a0";
+import {draw} from "./channel.js?v=312a9326a0";
 
 const visibleAfterExit=55,transitSpeed=11/90;
 
@@ -80,6 +80,7 @@ export class Visitors extends LocalTraffic{
     const airborne=a.p.ft>5;
     if(a.visit)this.visits.set(a.id,{
       count:a.visit,parked:!airborne,ready:w.now+(airborne?106:76),
+      stand:w.free&&w.field.tower&&a.phase==="parking"?{...a.p,hdg:(a.hdg+180)%360}:null,
       north:w.frame.relative(a.p).z<0
     });
     super.leave(a,nextVisit&&airborne);
@@ -242,7 +243,7 @@ export class Visitors extends LocalTraffic{
   // the channel is busy and finish a spacing turn before rolling in.
   inboundCall(actor){
     const w=this.w,f=w.frame,nm=f.nm,s=nm*Math.SQRT1_2;
-    const at=(along,across=0,alt=2000)=>point(-.12*nm-(along+across)*s,f.down-(along-across)*s,alt);
+    const at=(along,across=0,alt=2000)=>point(-.12*nm-(along+across)*s,f.down+f.side*(along-across)*s,alt);
     // The 45 joins the active *runway*, but six miles is measured
     // from the airport. Adjust for the offset between the two centers.
     const offset=6-f.range(at(6));
@@ -337,6 +338,36 @@ export class Visitors extends LocalTraffic{
     };
     w.after(18,check);
   }
+  // A student listening on the ramp leaves the visitor driveway free.
+  // Start a real departure only while no clearance or request is pending.
+  // Once the pilot calls, the normal Ground and runway queues apply even
+  // if the student changes frequency or starts a flight mid-exchange.
+  taxiWhileParked(planes){
+    const w=this.w,f=w.frame;
+    if(!w.free||!w.field.tower||w.own.phase!=="ramp"||w.need!=="ramp"||w.own.age<300||
+       w.pending||w.air.keyed||w.taxiPlan||w.surfaceRoute||w.runway||w.slot||w.stripTraffic)return false;
+    // Summit's other arrival stands are across active runways from
+    // their departure bays. A single-lane taxi clearance can't get there.
+    const east=w.field.id==="KSQX"&&w.northRamp&&["32L","32R"].includes(w.field.rw);
+    if(w.field.id!=="KSQM"&&!east)return false;
+    if(planes.some(a=>a.p.ft<1||["base","final"].includes(a.phase)))return false;
+    const parked=w.fleet.filter(a=>this.visits.get(a.id)?.stand&&this.canVisit(a,true));
+    const readyAt=a=>this.visits.get(a.id).ready;
+    const actor=parked.sort((a,b)=>readyAt(a)-readyAt(b))[0];
+    if(!actor)return false;
+    // Reverse the visitor driveway to the taxiway. At Summit's east
+    // terminal the outbound lead runs through the apron to Tango.
+    const driveway=east&&w.field.rw==="32R"?
+      [f.visitorPark.at(-2),f.ramp,f.turn]:f.visitorPark.slice(1,-1).reverse();
+    const a=this.spawn(actor,this.visits.get(actor.id).stand,"ramp");
+    a.fromStand=true;
+    a.closed=this.choice(a,"pattern")<.38;
+    this.exchange(a,"Ground","taxi","runup","runup",{
+      valid:()=>a.phase==="ramp",life:Infinity,
+      end:()=>a.move("taxi",[...driveway,...f.bayPath.slice(0,25)],38,()=>this.atRunup(a),"brake")
+    });
+    return true;
+  }
   fromRamp(actor){
     const w=this.w;
     if(!this.canVisit(actor,true))return;
@@ -363,6 +394,9 @@ export class Visitors extends LocalTraffic{
   }
   waitToPark(a){
     const w=this.w;
+    // A delayed Ground exchange can still leave the departing visitor
+    // in the shared driveway. Keep the arrival at its runway exit.
+    if([...w.planes.values()].some(b=>b.fromStand&&["ramp","taxi"].includes(b.phase)))return true;
     if(!w.field.metro)return false;
     // A student waiting at the next runway can still be directly in
     // front of the driveway. Delay the call until the pavement is clear.
@@ -500,7 +534,7 @@ export class Visitors extends LocalTraffic{
     a.nextCheck=0;
     super.downwind(a);
   }
-  // A Tower-directed 360 buys time outside the right-hand pattern
+  // A Tower-directed 360 buys time outside the traffic pattern
   // when an extended downwind would carry a visitor beyond the Delta.
   // Preserve arrival order and the existing “I’ll call your base”.
   spaceDownwind(a,resume){
@@ -510,7 +544,7 @@ export class Visitors extends LocalTraffic{
     // Reserve enough room behind the aircraft for the turn and rejoin.
     // Never circle into an aircraft already using this part of downwind.
     for(const b of [w.own,...w.planes.values()]){
-      if(a===b||b.p.ft<700||b.p.ft>1300||b.p.v>f.down+.25*f.nm)continue;
+      if(a===b||b.p.ft<700||b.p.ft>1300||(b.p.v-f.down)*f.side<-.25*f.nm)continue;
       const d=(b.p.u-a.p.u)/f.nm;
       if(d>-1.26&&d<.89)return false;
     }
@@ -521,7 +555,7 @@ export class Visitors extends LocalTraffic{
       const radius=.34*f.nm,start=a.p;
       const track=Array.from({length:64},(_,i)=>{
         const angle=(i+1)*Math.PI/32;
-        return point(start.u+radius*Math.sin(angle),start.v-radius*(1-Math.cos(angle)),1000);
+        return point(start.u+radius*Math.sin(angle),start.v+f.side*radius*(1-Math.cos(angle)),1000);
       });
       a.move("orbit",track,53,()=>{
         a.place("downwind");

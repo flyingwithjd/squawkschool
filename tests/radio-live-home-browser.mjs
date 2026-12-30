@@ -75,9 +75,22 @@ async function exercise(width,height){
   for(const f of frequencyFields){
     const card=p.locator(`button[data-airport="${f.id}"]`);
     assert.ok(await card.locator("svg").first().isVisible());
+    const readable=await card.evaluate(b=>{
+      const bounds=b.querySelector(".mini-chart").getBoundingClientRect();
+      const other=[b.querySelector(".icao").getBoundingClientRect()];
+      const ends=[...b.querySelectorAll(".mini-chart text")];
+      return ends.length>0&&ends.every(label=>{
+        const r=label.getBoundingClientRect();
+        if(r.left<bounds.left||r.right>bounds.right||r.top<bounds.top||r.bottom>bounds.bottom||r.height<8)return false;
+        if(other.some(s=>r.right>s.left&&s.right>r.left&&r.bottom>s.top&&s.bottom>r.top))return false;
+        other.push(r);
+        return true;
+      });
+    });
+    assert.ok(readable,f.id+" runway labels must fit separately from the identifier at "+width);
     const label=(await card.innerText()).replace(/\s+/g," ").toLowerCase();
     for(const word of [f.id,f.name,f.density])assert.ok(label.includes(word.toLowerCase()),label);
-    assert.match(label,f.metro?/4 runways/:/rwy \d+\/\d+/);
+    assert.match(label,f.metro?/4 runways/:f.id==="KSQM"?/2 runways/:/rwy \d+\/\d+/);
     const name=await card.getAttribute("aria-label");
     assert.match(name,/towered/i);
     assert.equal(/non[\s\-‐‑–]?towered/i.test(name),!f.tower,name);

@@ -1,5 +1,5 @@
-import {whenUnlocked,retryStartup} from "../js/gate.js?v=26aa66a91c";
-import {icon} from "./icons.js?v=26aa66a91c";
+import {whenUnlocked,retryStartup} from "../js/gate.js?v=312a9326a0";
+import {icon} from "./icons.js?v=312a9326a0";
 
 const $=id=>document.getElementById(id);
 const simKeys=["field","flight","start","wind","direction","seed"];
@@ -24,7 +24,7 @@ function view(flying){
 // Fetch the simulator when an airport has been picked. The audio context
 // is only unlocked by an explicit action such as "Listen to Tower".
 function prepare(){
-  return loadRadio??=import("./main.js?v=26aa66a91c");
+  return loadRadio??=import("./main.js?v=312a9326a0");
 }
 function display(options,action,append=false){
   routeNumber++;
@@ -70,7 +70,7 @@ async function route(first=false){
     return;
   }
   radio?.leave();
-  const {showHome}=await import("./home.js?v=26aa66a91c");
+  const {showHome}=await import("./home.js?v=312a9326a0");
   if(token!==routeNumber)return;
   view(false);
   const field=query.get("airport");

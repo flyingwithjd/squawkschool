@@ -1,13 +1,14 @@
-import {callParts} from "./call-parts.js?v=26aa66a91c";
-import {rehearsal,bindRehearsal} from "./rehearsal.js?v=26aa66a91c";
-import {exampleParts} from "./example.js?v=26aa66a91c";
-import {offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=26aa66a91c";
-import {spellString} from "../radio/js/callsign.js?v=26aa66a91c";
-import {airportColumns} from "./fields.js?v=26aa66a91c";
-import {flightForecasts,degrees,runwayCaption} from "./runways.js?v=26aa66a91c";
-import {moreCalls} from "./cues.js?v=26aa66a91c";
-import {available,airportById,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=26aa66a91c";
-import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=26aa66a91c";
+import {callParts} from "./call-parts.js?v=312a9326a0";
+import {rehearsal,bindRehearsal} from "./rehearsal.js?v=312a9326a0";
+import {exampleParts} from "./example.js?v=312a9326a0";
+import {offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=312a9326a0";
+import {designator,runwayPlan} from "../radio/js/runway-markings.js?v=312a9326a0";
+import {spellString,speakRunway} from "../radio/js/callsign.js?v=312a9326a0";
+import {airportColumns} from "./fields.js?v=312a9326a0";
+import {flightForecasts,degrees,runwayCaption} from "./runways.js?v=312a9326a0";
+import {moreCalls} from "./cues.js?v=312a9326a0";
+import {available,airportById,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=312a9326a0";
+import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=312a9326a0";
 
 const options=(list,selected)=>list.map(([v,label])=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(label)}</option>`).join("");
 const select=(id,label,list,value)=>`<label class="select-row">${label}<select id="${id}">${options(list,value)}</select></label>`;
@@ -17,18 +18,56 @@ const eyebrow=s=>`<div class="eyebrow">${esc(s)}</div>`;
 const action=(label="Resume")=>`<div class="actionbar">${button("resume",label,"","primary wide")}</div>`;
 const starts=[["hold","Runway"],["ramp","Ramp"],["inbound","Inbound"],["arrival","Arrival"]];
 
+// Look along the runway from final. Reuse the map’s actual runway
+// lettering and stripe count, even when the overhead map is rotated.
+function runwayPair(w,listen){
+  const {rw,parallel}=w.field;
+  if(!parallel||w.com.source.field.id!==w.field.id)return "";
+  const pair=[rw,parallel.rw].sort();
+  const strip=end=>w.airport.runways.find(r=>r.ends.includes(end));
+  const reciprocal=strip(rw).ends.find(x=>x!==rw);
+  const threshold=end=>{
+    const {width,stripes}=runwayPlan(strip(end));
+    const bars=[];
+    for(const s of [-1,1])for(let i=0;i<stripes/2;i++)
+      bars.push(`<rect x="${s*(1.5+2*i)*5.75-2.875}" y="-62" width="5.75" height="57"/>`);
+    const {shapes}=designator(end);
+    const ink=shapes.map((shape,i)=>{
+      const d=shape.map(ring=>"M"+ring.join(" ")+"Z").join("");
+      const letter=i===shapes.length-1;
+      return `<path d="${d}"${letter&&end===rw?' fill="#ffcb78"':""}/>`;
+    }).join("");
+    const title="Runway "+speakRunway(end),side=end.endsWith("L")?"Left":"Right";
+    return `<div class="threshold short-example" data-end="${end}">
+      <svg aria-hidden="true" viewBox="-100 -216 200 219" fill="#edf4fa">
+        <rect x="${-width/2}" y="-216" width="${width}" height="216" fill="#415468"/>
+        <path d="M0-216v21m0 11v14" stroke="#edf4fa" stroke-width="3"/>
+        <g fill-rule="evenodd" transform="translate(0 ${stripes?-74:-18}) scale(1 -.60)">${ink}</g>
+        ${bars.join("")}
+      </svg>
+      ${listen(title+".","Hear "+title,parseInt(end)+" "+side)}
+    </div>`;
+  };
+  const side=rw.endsWith("L")?"left":"right";
+  return `<details class="parallel-help"><summary>Which runway is ${rw}?</summary>
+    ${blurb("On final, "+rw+" is on your "+side+". From the opposite direction, that same strip is "+reciprocal+".")}
+    <div class="thresholds">${pair.map(threshold).join("")}</div>
+    ${blurb("Say the number and side together. Listen separately for the direction of a turn or traffic pattern.")}
+  </details>`;
+}
+
 export function sheets(app){
   const {rx,prefs} = app;
   const dialog=$("sheet"),body=$("sheet-body");
   let selected="",previousFocus,playing=null,epoch=0,restoreMute=false;
   const samples=new Map();
   let trial;
-  function listen(text,label){
+  function listen(text,label,caption=""){
     const clips=exampleParts(text);
     if(!clips)return "";
     const k=samples.size;
     samples.set(k,{text,clips});
-    return `<button type="button" class="playback" data-sample="${k}" aria-pressed="false" aria-label="${esc(label)}" title="${esc(label)}">${icon("volume",16)}</button>`;
+    return `<button type="button" class="playback" data-sample="${k}" aria-pressed="false" aria-label="${esc(label)}" title="${esc(label)}">${esc(caption)}${icon("volume",16)}</button>`;
   }
   function demonstration(text,w,primary=false,optional=false){
     const id=[w.cs.fullSpoken,w.cs.abbrevSpoken].find(name=>text.includes(name));
@@ -87,7 +126,7 @@ export function sheets(app){
       blurb("Use your full callsign on first contact with each controller. For your airplane, say "+first+".")+
       blurb("Wait for that controller to shorten your callsign first. If another aircraft sounds similar, keep using your full ID."):
       blurb("Give your aircraft type and registration so nearby pilots can identify you. Include the airport name at the beginning and end of your traffic call.");
-    const map=`<details><summary>Using your callsign</summary>${identity}</details><details><summary>Using COM 1</summary>
+    const map=`${runwayPair(w,listen)}<details><summary>Using your callsign</summary>${identity}</details><details><summary>Using COM 1</summary>
       ${blurb("Tap a station key to tune immediately, even during a call. Tap the blue frequency for the full list, including other airports. The map stays with your own flight.")}
       ${blurb("Tap STBY to prepare a frequency while you listen. Press the arrows to swap. You can also enter a frequency in 25 kHz steps. Unassigned channels are silent.")}
       ${blurb("Changing frequencies stops your transmission. You still need to answer instructions on the right frequency. If you missed part of a call, ask for it again.")}

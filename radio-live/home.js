@@ -1,9 +1,9 @@
-import {esc} from "../js/core/util.js?v=26aa66a91c";
-import {icon} from "./icons.js?v=26aa66a91c";
-import {airportDiagram} from "./airport-diagram.js?v=26aa66a91c";
-import {airportColumns,frequencyFields,liveAirport} from "./fields.js?v=26aa66a91c";
-import {available,directions,directionName} from "./plans.js?v=26aa66a91c";
-import {degrees,ends,forecasts,flightForecasts,inUse,runwayCaption} from "./runways.js?v=26aa66a91c";
+import {esc} from "../js/core/util.js?v=312a9326a0";
+import {icon} from "./icons.js?v=312a9326a0";
+import {airportDiagram} from "./airport-diagram.js?v=312a9326a0";
+import {airportColumns,frequencyFields,liveAirport} from "./fields.js?v=312a9326a0";
+import {available,directions,directionName} from "./plans.js?v=312a9326a0";
+import {degrees,ends,forecasts,flightForecasts,inUse,runwayCaption} from "./runways.js?v=312a9326a0";
 
 const $=id=>document.getElementById(id);
 const channel=f=>(+f).toFixed(3);
@@ -76,6 +76,7 @@ function info(f){
 }
 function runwayList(f){
   if(f.metro)return "Four runways in two intersecting parallel pairs";
+  if(f.id==="KSQM")return "Two parallel runways, 14 Left and Right or 32 Left and Right";
   return runwayCaption(f).replace("RWY","Runway");
 }
 function airportButton(f){

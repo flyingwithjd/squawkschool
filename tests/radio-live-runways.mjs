@@ -78,15 +78,35 @@ function verifySpeech(w){
   }
   contains(o.text,"information "+wx.atisWord);
   contains(o.text,"runway "+f.rw);contains(o.tts,"runway "+rw);
-  if(f.metro){
+  if(f.parallel){
     contains(o.text,"Runways "+f.rw+" and "+f.parallel.rw);
-    assert.equal(/\bintersection departures at victor\b/i.test(o.text),f.rw==="32L"&&[320,330].includes(wx.windDir));
+    contains(o.tts,"Runways "+rw+" and "+speakRunway(f.parallel.rw));
+    contains(line("ground.active"),"expect Runway "+rw+" for departure");
+    contains(line("tower.active"),"Runway "+rw+" for arrivals, "+f.side+" traffic");
+    contains(line("tower.active"),"parallel departures");
+    contains(line("departure.active"),f.short+" is landing Runway "+rw);
+    assert.equal(/\bintersection departures at victor\b/i.test(o.text),!!f.metro&&f.rw==="32L"&&[320,330].includes(wx.windDir));
   }
   for(const key of ["ground.code","tower.check"])contains(line(key+w.info),"information "+wx.atisWord);
   for(const key of ["ground.wind","tower.wind","tower.windLand","tower.windTakeoff","tower.windTouch"])
     contains(line(key+w.info),wind);
   for(const key of ["ground.active","ground.taxi","ground.last","tower.active","tower.lineup","tower.clearStraight","tower.land","tower.touch"])
     contains(line(key),"runway "+rw);
+  if(f.id==="KSQM"){
+    assert.equal(f.side,f.rw.endsWith("L")?"left":"right");
+    contains(line("ground.taxi"),"via "+f.taxiway+", "+f.hold);
+    contains(line("ground.park"),"via "+f.taxiway);
+    for(const key of ["ground.parkFirst","ground.parkFirst_v0"]){
+      contains(line(key),f.apronHand+" on "+f.taxiway);
+      assert.doesNotMatch(line(key),/straight ahead/i);
+    }
+    contains(line("ground.backFirst"),f.entryHand+" on "+f.taxiway+", hold short of "+f.hold);
+    contains(line("ground.bayFromF"),"on "+f.taxiway);
+    contains(line("ground.taxiBack"),"via "+f.taxiway+", "+f.hold);
+    contains(line("tower.leftOrbit"),(f.side==="left"?"right":"left")+" three sixty");
+    for(const key of ["tower.afterClosed","tower.askRight","tower.clearClosed","tower.goAck","tower.goSpacing"])
+      contains(line(key),f.side+" closed traffic");
+  }
   contains(line("tower.exit"),f.ops.hand+" at "+f.exit);
   contains(line("ground.exitHold"),"hold position on "+f.exit+", traffic on "+f.taxiway);
   for(const key of ["ground.last","ground.last_v0"])contains(line(key),f.entryHand+" on "+f.hold);
@@ -117,7 +137,7 @@ for(const base of frequencyFields){
     const best=Math.min(...paved.map(rw=>error(parseInt(rw)*10,wind)));
     const active=inUse(id,wind,5,parallel);
     close(error(parseInt(active.rw)*10,wind),best);
-    assert.equal(inUse(id,wind,4,parallel).rw,base.rw);
+    assert.equal(inUse(id,wind,4,parallel).rw,ends[id][0].rw);
     directions++;
   }
   const generated=new Set();
@@ -143,12 +163,12 @@ for(const base of frequencyFields){
       assert.notEqual(again.rw,f.rw);assert.notEqual(again.report.wind,wx.wind);
       const same=dispatch(base,newFlight(cfg,f));
       assert.equal(same.report.wind,wx.wind);
-      if(f.metro)assert.equal(same.rw,f.parallel.rw);
+      if(f.parallel)assert.equal(same.rw,f.parallel.rw);
       else assert.equal(same.rw,f.rw);
-      if(assigned.size===(base.metro?2:1))break;
+      if(assigned.size===(base.tower?2:1))break;
     }
-    assert.equal(assigned.size,base.metro?2:1);
+    assert.equal(assigned.size,base.tower?2:1);
   }
 }
-assert.equal(covered.size,14);
+assert.equal(covered.size,16);
 console.log({ends:covered.size,observations:trials,windDirectionsChecked:directions,turnoffCalls:exits});

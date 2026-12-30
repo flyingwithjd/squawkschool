@@ -1,14 +1,14 @@
-import {sharesRoad} from "./ground-routes.js?v=26aa66a91c";
-import {registration} from "./contacts.js?v=26aa66a91c";
-import {victorOpen} from "./weather.js?v=26aa66a91c";
-import {taxiName} from "./runways.js?v=26aa66a91c";
+import {sharesRoad} from "./ground-routes.js?v=312a9326a0";
+import {registration} from "./contacts.js?v=312a9326a0";
+import {victorOpen} from "./weather.js?v=312a9326a0";
+import {taxiName} from "./runways.js?v=312a9326a0";
 // Secondary traffic uses the other parallel. In the 32L flow, Victor
 // can also serve intersection departures north of 32R. Coordinate
 // these launches with each crossing and the primary traffic pattern.
-import {spellString,canAbbreviate} from "../radio/js/callsign.js?v=26aa66a91c";
-import {point} from "../radio/js/frequency-motion.js?v=26aa66a91c";
-import {taxiGrid as g,secondary as r} from "./fields.js?v=26aa66a91c";
-import {limitName} from "./taxi-clearances.js?v=26aa66a91c";
+import {spellString,canAbbreviate} from "../radio/js/callsign.js?v=312a9326a0";
+import {point} from "../radio/js/frequency-motion.js?v=312a9326a0";
+import {taxiGrid as g,secondary as r} from "./fields.js?v=312a9326a0";
+import {limitName} from "./taxi-clearances.js?v=312a9326a0";
 
 function crew(name,tail,model,role,rw,variation=0,voiceSlot=-1){
   const jet=rw==="32R",west=rw==="5L";
@@ -110,10 +110,14 @@ export function metroTrafficLines(add,f){
 
 export function metroTrafficPosition(a){
   if(!a.gate||a.phase==="leaving")return;
-  const {pad,rw,via}=a.gate;
+  const {pad,rw,via,lane,turn,hold}=a.gate;
   switch(a.phase){
     case "apron":return pad[0].toUpperCase()+pad.slice(1);
-    case "toStrip":return "Taxiing on "+via;
+    case "parallelBay":return "Run-up area on "+lane;
+    case "toStrip":
+      if(!lane||Math.abs(a.p.u-hold.u)<6)return "Taxiing on "+via;
+      if(Math.abs(a.p.u-turn.u)<6&&Math.abs(a.p.v-turn.v)>6)return "Leaving "+pad;
+      return "Taxiing on "+lane;
     case "atStrip":return "Holding short of "+rw+" at "+via;
     case "ontoStrip":return "Entering RWY "+rw;
     case "onStrip":return "Takeoff roll · RWY "+rw;
@@ -173,14 +177,14 @@ function launch(w,a){
   a.move("ontoStrip",[line,along(22)],6,roll,"align");
 }
 
-function callTower(w,a){
+export function callTower(w,a,ready="intersection",canGo=available,depart=launch){
   const t=w.traffic;
   const present=()=>a.phase==="atStrip"&&w.planes.get(a.id)===a;
   // Decide when the opening call ends, then reserve the departure until
   // it climbs clear. A delayed pilot reply cannot unlock the crossing.
   const issue=(held=false)=>{
     if(!present())return;
-    if(!available(w,a)){
+    if(!canGo(w,a)){
       const retry=()=>w.after(1.5,()=>issue(true));
       if(held)retry();
       else t.exchange(a,"Tower",null,"queueStrip","queueStrip",{priority:6,life:Infinity,end:retry});
@@ -194,17 +198,18 @@ function callTower(w,a){
     const valid=()=>{
       if(issued)return true;
       if(stale)return false;
-      if(present()&&available(w,a))return true;
+      if(present()&&canGo(w,a))return true;
       stale=true;
       if(w.stripTraffic===a)w.stripTraffic=null;
       if(present())w.after(.25,()=>issue(held));
       return false;
     };
     t.exchange(a,"Tower",null,"launchStrip","launchStrip",{
-      priority:held?4:7,life:Infinity,valid,begin:()=>{issued=true;},end:()=>launch(w,a)
+      priority:held?4:7,life:Infinity,valid,begin:()=>{issued=true;},end:()=>depart(w,a)
     });
   };
-  t.offer(a,"toTower","intersection",{delay:1.4,life:Infinity,priority:2,valid:present,end:()=>issue()});
+  if(!ready){w.after(1.5,()=>issue(true));return;}
+  t.offer(a,"toTower",ready,{delay:1.4,life:Infinity,priority:2,valid:present,end:()=>issue()});
 }
 
 function handoff(w,a){

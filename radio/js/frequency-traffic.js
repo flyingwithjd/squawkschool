@@ -1,4 +1,4 @@
-import {TrackedAircraft,point,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=26aa66a91c";
+import {TrackedAircraft,point,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=312a9326a0";
 
 const flyingIn=new Set(["arriving","downwind","base","final"]);
 const airborne=p=>p && flyingIn.has(p.phase);
@@ -47,7 +47,10 @@ export function runwayBlock(w,plane,takeoff=false){
   // At Summit a right turn off 32L can cross the parallel departure
   // path. Let the 32R jet start its roll before releasing the next 32L
   // departure. Its clearance is reserved through the readback.
-  if(takeoff&&w.stripTraffic?.gate.parallel&&["atStrip","ontoStrip","onStrip"].includes(w.stripTraffic.phase))return "departing";
+  // Liberty also protects the first climb against a conflicting
+  // turnout, until its controller releases the parallel reservation.
+  if(takeoff&&w.stripTraffic?.gate.parallel&&
+    (w.stripTraffic.gate.liberty||["atStrip","ontoStrip","onStrip"].includes(w.stripTraffic.phase)))return "departing";
   if(w.runway && w.runway!==id)return "occupied";
   if(w.slot && w.slot!==id)return "assigned";
   if(other.some(p=>p.phase==="climb" && p.age<5 || p.phase==="around" && (takeoff||p.age<12)))return "departing";

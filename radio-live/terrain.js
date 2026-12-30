@@ -1,6 +1,6 @@
 // A Scaled, runway-up field chart. The scenery is deterministic so the
 // roads, water and neighbouring farms remain tied to a given airport.
-import {box,line,dot,TAU} from "./aerodrome.js?v=26aa66a91c";
+import {box,line,dot,TAU} from "./aerodrome.js?v=312a9326a0";
 
 function ribbon(c,pts,width,outer,inner,mid){
   line(c,pts,outer,width+1.4);
@@ -163,11 +163,11 @@ export function terrain(c,p,bounds,k){
 
   const {y,half:h,rail,ramp,lead}=p;
   // Airport perimeter and service road. Do not draw a road through a runway.
-  const top=p.secondary?-533:ramp.y-58,bottom=p.secondary?145:y+40;
+  const top=p.secondary?-533:p.upper?p.upper.y-45:ramp.y-58,bottom=p.secondary?145:y+(p.upper?66:40);
   const west=p.secondary?-492:-h-32;
   const loop=p.secondary?[[west,top+15],[west,top,west+16,top],[153,top],[347,-326],
     [347,35],[347,65,315,72],[29,72],[14,bottom],[-379,bottom],
-    [west,-68],[west,top+15]]:[[-h-32,top+14],[-h-32,top,-h-13,top],[h-88,top],[h+28,rail-35],[h+28,bottom-21],[h+28,bottom,h+5,bottom],[-h-28,bottom],[-h-32,bottom-16],[-h-32,top+14]];
+    [west,-68],[west,top+15]]:[[-h-32,top+14],[-h-32,top,-h-13,top],[h-88,top],[h+28,(p.upper?.y??rail)-35],[h+28,bottom-21],[h+28,bottom,h+5,bottom],[-h-28,bottom],[-h-32,bottom-16],[-h-32,top+14]];
   c.beginPath();c.moveTo(...loop[0]);
   for(const a of loop.slice(1))if(a.length===4)c.quadraticCurveTo(...a);else c.lineTo(...a);
   c.fillStyle="#1b343b";c.fill();

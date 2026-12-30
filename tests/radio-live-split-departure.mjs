@@ -43,11 +43,14 @@ function atTower(start="hold",field="KSQM",seed=4,wind=140){
   return s;
 }
 
-// Exact Liberty 14 report. If no plan was given, Tower needs the
-// direction, not the same position a second time.
+// Liberty now has two Runway 14s. Once the position includes the
+// side, Tower needs the direction rather than the position again.
 for(const start of ["ramp","hold"])for(const voice of [true,false]){
   const s=atTower(start),{w,air}=s;
-  s.begin("liberty tower skyhawk one seven two sierra papa holding short of runway one four","checkReady",voice);
+  const bare="liberty tower skyhawk one seven two sierra papa holding short of runway one four";
+  assert.ok(w.preview(bare,voice).issue);
+  assert.ok(w.preview(bare+" "+(w.field.side==="left"?"right":"left"),voice).issue);
+  s.begin(bare+" "+w.field.side,"checkReady",voice);
   assert.match(air.lastOwn.text,/are you ready to go/i);
   for(const answer of ["affirmative "+id,"affirmative "+body,"yes "+id])
     assert.equal(w.preview(answer,voice).act,"depart",answer);
@@ -62,6 +65,65 @@ for(const start of ["ramp","hold"])for(const voice of [true,false]){
   assert.equal(w.depart,"north");
   assert.ok(!w.retries&&!s.heard.some(q=>q.own&&q.instruction==="tower.position"));
   assert.equal(s.send().act,"takeoff");
+}
+
+// Reproduce the two-turn Liberty exchange on each parallel. An
+// incomplete position is not saved, even when the rest of the call
+// was good. A fresh ready report must be paired with an exact runway.
+for(const seed of [1,3])for(const problem of ["first","reply","ambiguous","turn"]){
+  const s=atTower("hold","KSQM",seed,140),{w}=s;
+  const base="liberty tower skyhawk one seven two sierra papa holding short of runway one four";
+  const position=base+" "+w.field.side;
+  const other=w.field.side==="left"?"right":"left";
+  if(problem!=="first")s.begin(position);
+  const call=problem==="first"?base:
+    (problem==="reply"?base:position+(problem==="ambiguous"?" or "+other:" closed traffic"))+", ready for departure";
+  for(const voice of [false,true])assert.equal(w.preview(call,voice).reply,"wrongRunway",call);
+  s.send(call,{issue:true,voice:true});
+  s.until(s.gap);
+  s.stopped();
+  assert.ok(!w.departureCheck&&!w.depart);
+  assert.equal(s.send(ready,{voice:true}).ask,"position");
+  s.until(()=>s.gap()&&w.need==="departure");
+  s.stopped();
+  assert.ok(w.preview(base,true).issue);
+  assert.equal(s.send(position+" northbound",{voice:true}).depart,"north");
+  assert.equal(w.depart,"north");
+}
+
+// A shorthand runway reference can contradict a verified position.
+// “Left turnout” is a maneuver and never changes the runway.
+for(const seed of [1,3])for(const wind of [320,140]){
+  const s=atTower("hold","KSQM",seed,wind),{w}=s;
+  const {side,hold,rw}=w.field,other=side==="left"?"right":"left";
+  const position=s.station+" "+s.position+" at "+hold+", request northbound departure";
+  s.begin(position);
+  const wrong="ready now, holding short of the "+other+", "+id;
+  for(const voice of [true,false]){
+    for(const text of ["ready from the "+other,"ready for departure on the "+other+" now",
+        "ready to depart on the "+other,"ready to go on the "+other,"short of the "+other+" and ready",
+        "ready for departure at the "+other])
+      assert.equal(w.preview(text+", "+id,voice).reply,"wrongRunway",text);
+    for(const text of ["ready for departure, holding short of the "+side,"ready for departure on the "+side])
+      assert.equal(w.preview(text+", "+id,voice).depart,"north",text);
+    for(const text of ["ready for "+side+" closed traffic","ready for departure, request "+side+" traffic"])
+      assert.equal(w.preview(text+", "+id,voice).depart,"closed",text);
+    for(const [toward,direction] of [["left",wind===320?"west":"east"],["right",wind===320?"east":"west"]])
+      assert.equal(w.preview("ready for "+toward+" turnout "+direction+"bound, "+id,voice).depart,direction);
+  }
+  s.send(wrong,{voice:true,issue:true});
+  s.until(s.gap);
+  s.stopped();
+  assert.ok(!w.departureCheck&&!w.depart);
+  assert.equal(s.send(ready,{voice:true}).ask,"position");
+  s.until(s.gap);
+  s.stopped();
+  assert.equal(s.send(position,{voice:true}).depart,"north");
+  s.drive(w=>w.need==="takeoff");
+  assert.equal(s.send().act,"takeoff");
+  s.until(()=>w.own.phase==="climb");
+  assert.equal(w.field.rw,rw);
+  assert.equal(w.retries,1);
 }
 
 // The reverse order. Explicit readiness still requires a real location,
@@ -109,7 +171,8 @@ for(const [field,start,phrase,act] of [
   for(const voice of [false,true]){
     assert.ok(w.preview(text,voice).position,text);
     assert.ok(!w.preview(text.replace("holding short","we will be holding short"),voice).position);
-    assert.ok(w.preview(text.replace(s.position,"holding short of runway three two"),voice).issue);
+    assert.ok(w.preview(text.replace(s.position,"holding short of runway three two left"),voice).issue);
+    assert.ok(w.preview(text.replace(s.position,s.position.replace(/ (left|right)$/,"")),voice).issue);
     assert.ok(!w.departureCheck);
   }
   assert.equal(s.send(text,{voice:true}).act,act);

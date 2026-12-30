@@ -6,9 +6,10 @@ import {withMicrophone} from "./radio-live-mic.mjs";
 await withMicrophone("N172SP",async({p,begin,sayExample:say,ready})=>{
   const full="Skyhawk One Seven Two Sierra Papa",short="Skyhawk Two Sierra Papa";
   await begin({field:"KSQM",flight:"delay",seed:3,wind:320,direction:"north"});
-  await say("Liberty Tower, "+full+", holding short of Runway three two at Mike, ready for departure, northbound.","depart");
+  assert.equal(await p.evaluate(()=>sim.w.field.rw),"32L");
+  await say("Liberty Tower, "+full+", holding short of Runway three two left at Mike, ready for departure, northbound.","depart");
   await ready("hold");
-  await say("Hold short of Runway three two, "+full+".","hold");
+  await say("Hold short of Runway three two left, "+full+".","hold");
   await ready("sequenceQuery");
   await say(full+", what number are we for departure?","queue");
   await ready("sequenceReady");
@@ -36,7 +37,7 @@ await withMicrophone("N172SP",async({p,begin,sayExample:say,ready})=>{
   await p.waitForFunction(()=>sim.w.air.received.some(q=>q.key==="ground.active"));
   const ground=await p.evaluate(()=>[sim.w.need,sim.w.own.phase,!sim.w.own.track,sim.w.air.received.find(q=>q.key==="ground.active").text]);
   assert.deepEqual(ground.slice(0,3),["ramp","ramp",true]);
-  assert.match(ground[3],/runway one four/i);
+  assert.match(ground[3],/expect runway one four left for departure/i);
 
   await begin({field:"KSQA",flight:"free",start:"ramp",wind:240,seed:0});
   await say("Butler County traffic, "+full+", Mooney on final, which runway are you landing on? Butler County.","query");

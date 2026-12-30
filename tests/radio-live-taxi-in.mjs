@@ -413,12 +413,17 @@ console.log({flights,frames,secondaryStands:gates.size,earlyExitEncounters:encou
 // Follow normal and progressive clearances from the ramp to Tower,
 // fly the pattern, re-establish contact on Ground and taxi to parking.
 for(const wind of [320,140]){
-  const needs=new Set();
-  for(const [seed,mode] of [[0,"limit"],[1,"direct"],[3,"bay"],[3,"progressive"]]){
+  const visited=new Map();
+  for(const [seed,mode] of [[0,"limit"],[1,"direct"],[1,"bay"],[1,"progressive"],
+    [5,"limit"],[3,"direct"],[3,"bay"],[3,"progressive"]]){
     const s=pilot({field:"KSQM",mission:"pattern",wind,seed}),{w,air}=s;
     if(process.env.METRO_CLOCK!=="estimate")air.duration=q=>recordedSeconds(w,q);
-    const {rw,exit,hold}=w.field,other=rw==="32"?"14":"32";
-    assert.equal(rw,String(wind/10));
+    const {rw,exit,hold,taxiway,parallel,apronHand,entryHand}=w.field;
+    const other=parallel.rw,bare=String(wind/10),wrongLane=taxiway==="Alpha"?"Bravo":"Alpha";
+    assert.equal(rw.slice(0,-1),bare);
+    assert.notEqual(rw,other);
+    if(!visited.has(rw))visited.set(rw,new Set());
+    const needs=visited.get(rw);
     s.drive(w=>w.done,(w,h)=>{
       if(w.station!=="ground")return h.example;
       const id=w.air.short?w.cs.abbrevSpoken:w.cs.fullSpoken;
@@ -432,43 +437,66 @@ for(const wind of [320,140]){
       needs.add(w.need);
       for(const action of ["crossing "+other,"across the active","enter "+rw])
         check(h.example.replace(/\.$/,"")+", "+action);
+      if(["first","second","last","switch","bayHold","surfaceHold"].includes(w.need)){
+        for(const extra of [other,"Runway "+speakRunway(other),"Runway "+bare])
+          check(extra+", "+h.example);
+        check("Runway "+speakRunway(rw)+", "+h.example,w.preview(h.example).act);
+      }
       if(w.need==="ramp"&&mode==="progressive")return h.example.replace("request taxi","request progressive taxi");
       if(w.need==="bayQuery")return mode==="bay"?h.example:h.alternative;
       if(["bayExit","taxiLimit","via"].includes(w.need)){
         const required=w.need!=="via",act=w.need==="bayExit"?"leaveBay":"via";
-        const route="Bravo, "+hold;
+        const route=taxiway+", "+hold;
         const compact=(required?route+", hold short "+rw:"Runway "+rw+", "+route)+", "+id;
         check(compact,act);
-        check(compact.replace(route,hold+", Bravo"));
+        check(compact.replace(route,hold+", "+taxiway));
+        check(compact.replace(taxiway,wrongLane));
         check(compact.replace(hold,"Lima"));
         check(compact.replace(rw,other));
+        check(compact.replace(rw,bare));
+        check(compact.replace(rw,speakRunway(rw)+" or "+speakRunway(other).split(" ").at(-1)));
         if(required){
           check(route+", "+id);
           check("Runway "+other+", "+compact);
           check("We'll taxi "+route+" and hold short "+speakRunway(rw)+", "+id,act);
+        }else{
+          check("Runway "+rw+" "+apronHand+" on "+taxiway+", "+entryHand+" on "+hold+", "+id,act);
+          check("Runway "+rw+" "+entryHand+" on "+taxiway+", "+entryHand+" on "+hold+", "+id);
         }
         return compact;
+      }
+      if(w.need==="last"){
+        const turn=entryHand+" on "+hold+", hold short of Runway "+speakRunway(rw)+", "+id;
+        check(turn,"last");
+        check(turn.replace(entryHand,apronHand));
+        check(turn.replace(speakRunway(rw),speakRunway(other)));
+        check(turn.replace(speakRunway(rw),bare));
       }
       if(w.need==="switch"){
         check(h.example,"switch");
         check(h.example+", holding short of "+other);
+        check(h.example+", holding short of "+bare);
       }
       if(w.need==="clear"){
         const call="Liberty Ground, "+w.cs.fullSpoken+", clear "+rw+" at "+exit+", taxi to the FBO ramp";
         check(call,"clear");
+        check(call.replace("taxi to the FBO ramp","for FBO parking"),"clear");
+        check(call.replace(exit,exit+" Four"));
+        check(call.replace(rw,other));
+        check(call.replace(rw,bare));
         check(call.replace("clear ","almost clear "));
         check(call.replace("clear ","we'll be clear "));
         check(call.replace(exit,exit+", actually at Lima"));
-        check(call.replace("taxi to","taxiing on Bravo to"));
+        check(call.replace("taxi to","taxiing on "+taxiway+" to"));
         return call;
       }
       if(w.need==="park"){
-        for(const phrase of ["via Bravo","Bravo to the ramp","taxi via Bravo","to FBO via Bravo"])
+        for(const phrase of ["via "+taxiway,taxiway+" to the ramp","taxi via "+taxiway,"to FBO via "+taxiway])
           check(phrase+", "+id,"park");
-        for(const phrase of ["taxi via Echo","Bravo then Delta to the ramp","via Bravo and enter "+rw,
-          "taxi via Bravo after crossing "+other,"via Bravo across runway "+rw,"via Bravo and hold short of "+rw])
+        for(const phrase of ["taxi via "+wrongLane,taxiway+" then Delta to the ramp","via "+taxiway+" and enter "+rw,
+          "taxi via "+taxiway+" after crossing "+other,"via "+taxiway+" across runway "+rw,"via "+taxiway+" and hold short of "+rw])
           check(phrase+", "+id);
-        return "Taxi via Bravo, "+id;
+        return "Taxi via "+taxiway+", "+id;
       }
       return h.example;
     });
@@ -476,10 +504,11 @@ for(const wind of [320,140]){
     assert.equal(w.own.phase,"parked");
     assert.ok(s.stations.has("ground")&&s.stations.has("tower"));
   }
-  for(const need of ["taxiLimit","via","bayExit","first","second","last","switch","clear","park"])
-    assert.ok(needs.has(need),wind/10+" "+need);
+  assert.equal(visited.size,2);
+  for(const [rw,needs] of visited)for(const need of ["taxiLimit","via","bayExit","first","second","last","switch","clear","park"])
+    assert.ok(needs.has(need),rw+" "+need);
 }
-console.log("Liberty 32/14 taxi, hold, progressive, handoff and parking readbacks passed");
+console.log("Liberty 32L/R and 14L/R taxi, hold, progressive, handoff and parking readbacks passed");
 
 // Tower can either hand the pilot off directly or ask for a report
 // first. Neither instruction authorizes another movement after the exit.

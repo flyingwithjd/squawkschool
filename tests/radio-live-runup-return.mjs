@@ -28,9 +28,10 @@ function watch(s){
   return ()=>{flight.tick=tick;return parallel;};
 }
 
-for(const field of ["KSQA","KSQT","KSQM"])for(const {heading:wind} of ends[field]){
-  const s=pilot({mission:"free",field,start:"arrival",wind,seed:1});
+for(const field of ["KSQA","KSQT","KSQM"])for(const {heading:wind,rw,via} of ends[field]){
+  const s=pilot({mission:"free",field,start:"arrival",wind,seed:via==="B"?3:1});
   const {w,air,flight}=s,f=w.frame,tower=w.field.tower;
+  assert.equal(w.field.rw,rw);
   air.duration=q=>recordedSeconds(w,q);
   s.drive(w=>w.need==="clear");
   assert.equal(w.own.phase,"clear");
@@ -51,11 +52,12 @@ for(const field of ["KSQA","KSQT","KSQM"])for(const {heading:wind} of ends[field
     const progressive=wind===140;
     s.send(progressive?request.replace("request taxi","request progressive taxi"):request);
     s.drive(w=>w.need==="bay");
-    assert.match(w.air.lastOwn.text,/taxi to the run-up area via Bravo/i);
+    const lane=w.field.taxiway;
+    assert.match(w.air.lastOwn.text,new RegExp("taxi to the run-up area via "+lane,"i"));
     const r=flight.help().example;
-    assert.equal(w.preview(r.replace("Bravo",w.field.entryHand+" on Bravo")).act,"toBay");
-    for(const bad of [wrongHand+" on Bravo","Bravo, "+w.field.hold,"Bravo, ramp"])
-      assert.ok(w.preview(r.replace("Bravo",bad)).issue,bad);
+    assert.equal(w.preview(r.replace(lane,w.field.entryHand+" on "+lane)).act,"toBay");
+    for(const bad of [wrongHand+" on "+lane,lane+", "+w.field.hold,lane+", ramp",lane==="Alpha"?"Bravo":"Alpha"])
+      assert.ok(w.preview(r.replace(lane,bad)).issue,bad);
     assert.equal(w.legs,0);
     assert.ok(distance(w.own.p,f.exit)<.01);
     s.send(r);
@@ -120,4 +122,4 @@ for(const bay of [false,true]){
     assert.equal(flight.goalResult,"met");
   }
 }
-console.log("Return to run-up passed on both ends of all three local fields, including progressive and shared taxiways.");
+console.log("Return to run-up passed on all eight local runway ends, including progressive and shared taxiways.");

@@ -37,7 +37,7 @@ for(const field of ["KSQX","KSQM"]){
       if(q){
         assert.equal(a.phase,"downwind");
         assert.ok(q.shortID);
-        assert.match(q.text,/left three sixty/i);
+        assert.match(q.text,f.side===1?/right three sixty/i:/left three sixty/i);
         q.seconds=recordedSeconds(w,q,rate);
         heard.push(q.key);
       }
@@ -45,7 +45,7 @@ for(const field of ["KSQX","KSQM"]){
         if(!turnAt)turnAt=a.track.path.at(0);
         assert.equal(heard.length,2);
         assert.ok(!air.active);
-        assert.ok(a.p.v<=f.down+.01);
+        assert.ok((a.p.v-f.down)*f.side>=-.01,"Turned into the pattern");
         if(previous)assert.ok(Math.hypot(a.p.u-previous.u,a.p.v-previous.v)<.01*f.nm);
         previous=a.p;frames++;
       }
@@ -79,8 +79,8 @@ for(const field of ["KSQM","KSQX"])for(const ops of ends[field]){
   {
     const w=fresh(),{frame:f,own,traffic}=w;
     w.entry={straight:false,overhead:false};
-    own.p=point(0,f.center-10*f.nm,2500);
-    own.hdg=(f.hdg+270)%360;
+    own.p=point(0,f.center+f.side*10*f.nm,2500);
+    own.hdg=(f.hdg+f.side*90+360)%360;
     startApproach(w);
     let visitor,first,interval=Infinity,behind;
     traffic.exchange=(_a,_s,_p,_c,_r,opts)=>opts.end();
@@ -114,7 +114,8 @@ for(const field of ["KSQM","KSQX"])for(const ops of ends[field]){
   // and a straight-out overtake independently of the recording lengths.
   for(const direction of ["north","south","straight"]){
     const w=fresh(),{frame:f,own,traffic}=w;
-    const throughPattern=direction===(f.hdg<180?"south":"north");
+    const leftTurn=((direction==="north"?0:180)-f.hdg+540)%360<180;
+    const throughPattern=direction!=="straight"&&leftTurn===(f.side===1);
     own.place("climb");own.p={...f.climbOut};own.hdg=f.hdg;
     w.upwind=true;w.depart="closed";
     w.departureEnd(true);

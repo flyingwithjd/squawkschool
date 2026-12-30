@@ -1,14 +1,14 @@
 // The simulation clock is independent of speech recognition and UI. A
 // seed controls the initial traffic picture. The radio and the aircraft
 // then respond to the student's actual calls and to one another.
-import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=26aa66a91c";
-import {createAirport} from "../data/airports.js?v=26aa66a91c";
-import {buildCallsign,canAbbreviate} from "./callsign.js?v=26aa66a91c";
-import {flightFrame,point,TrackedAircraft,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=26aa66a91c";
-import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=26aa66a91c";
-import {AirChannel} from "./frequency-channel.js?v=26aa66a91c";
-import {LocalTraffic,leadTraffic,runwayBlock,beforeExitTurn,turningOff} from "./frequency-traffic.js?v=26aa66a91c";
-import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=26aa66a91c";
+import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=312a9326a0";
+import {createAirport} from "../data/airports.js?v=312a9326a0";
+import {buildCallsign,canAbbreviate} from "./callsign.js?v=312a9326a0";
+import {flightFrame,point,TrackedAircraft,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=312a9326a0";
+import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=312a9326a0";
+import {AirChannel} from "./frequency-channel.js?v=312a9326a0";
+import {LocalTraffic,leadTraffic,runwayBlock,beforeExitTurn,turningOff} from "./frequency-traffic.js?v=312a9326a0";
+import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=312a9326a0";
 
 const landingClearance={full:"land",option:"option",tng:"touch",low:"low",stopgo:"stopGo"};
 const turningClearance={full:"baseFull",option:"baseOption",tng:"baseTouch",low:"baseLow",stopgo:"baseStopGo"};
@@ -253,7 +253,10 @@ export class FrequencyWorld{
       this.resetResponseTime();
       this.retries++;
       entry.hint=hint;
-      if(reply==="negativeTakeoff" && this.field.tower && this.own.phase==="hold" && this.need!=="hold"){
+      if(reply==="short"&&this.station==="ground"&&this.own.phase==="hold"&&this.need==="switch"){
+        this.order("short","groundHold",{priority:9,delay:.2});
+        this.repair=hint;
+      }else if(reply==="negativeTakeoff" && this.station==="tower" && this.own.phase==="hold" && this.need!=="hold"){
         // A pilot who assumes runway entry must be able to comply with
         // the corrective instruction, even before declaring a departure.
         this.release();
@@ -353,6 +356,9 @@ export class FrequencyWorld{
         own.move("taxi",[point(frame.hold.u-24,frame.lane)],30,()=>{own.place("mike");this.taxiClearance();});
         break;
       case "via":case "last":this.taxiToHold();break;
+      case "groundHold":
+        this.order(this.squawkAssigned?"towerCode":"tower","switch");
+        break;
       case "switch":
         if(this.squawkAssigned)this.code="4263";
         this.expect("tune");

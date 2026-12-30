@@ -1,6 +1,6 @@
-import {speakRunway} from "../radio/js/callsign.js?v=26aa66a91c";
-import {conditions} from "../radio/data/frequency-calls.js?v=26aa66a91c";
-import {towerAtis,weatherReport} from "../radio/data/regional.js?v=26aa66a91c";
+import {speakRunway} from "../radio/js/callsign.js?v=312a9326a0";
+import {conditions} from "../radio/data/frequency-calls.js?v=312a9326a0";
+import {towerAtis,weatherReport} from "../radio/data/regional.js?v=312a9326a0";
 
 const surface={observedUTC:"1853",temp:19,dew:6,altimeter:"30.01",ceiling:null};
 // The complete weather take follows the same observed wind as Tower.
@@ -18,7 +18,7 @@ export function metroAtis(f,index){
 
 // Victor lies north of both 32s. Do not send departures back through
 // their intersections or assign the 5s with a tailwind.
-export const victorOpen=f=>f.rw==="32L"&&f.report.wind>=320;
+export const victorOpen=f=>!!f.metro&&f.rw==="32L"&&f.report.wind>=320;
 export function fieldBroadcast(f,wx){
   const role=f.tower?"atis":"awos";
   const report=weatherReport(wx,role);
@@ -28,7 +28,7 @@ export function fieldBroadcast(f,wx){
     return {text:intro+report.text,tts:intro+report.tts,...f.rw===f.baseRw?{}:{take}};
   }
   if(victorOpen(f))return metroAtis(f,f.report.info);
-  if(!f.metro){
+  if(!f.parallel){
     const {text,tts}=towerAtis(wx,f.name).broadcast;
     // The original Liberty phrase bank has only Bravo and Foxtrot on
     // Runway 32. Use a full take for Hotel, as for all reciprocal reports.

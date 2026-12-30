@@ -1,13 +1,14 @@
-import {metroLanes,strips} from "./fields.js?v=26aa66a91c";
+import {libertyLinks,metroLanes,strips} from "./fields.js?v=312a9326a0";
 // Compact field reference while looking at one small part of the chart.
 // The inset uses the same projection and contact list as the main view.
 // Dragging freezes its frame until release, so the viewport never runs
 // away from the pointer as a far-away aircraft flies out of the area.
-import {airspaceRing,aspect,toScreen,toWorld} from "./map-camera.js?v=26aa66a91c";
-import {box,line,dot,clamp} from "./aerodrome.js?v=26aa66a91c";
+import {airspaceRing,aspect,toScreen,toWorld} from "./map-camera.js?v=312a9326a0";
+import {box,line,dot,clamp} from "./aerodrome.js?v=312a9326a0";
 
 function bounds(f,contacts,cam,W,H){
   let l=-f.end-135,r=f.end+135,t=Math.min(f.down,f.ramp.v)-65,b=Math.max(f.down,f.center)+65;
+  if(f.liberty){t=Math.min(t,f.liberty[1].center-30);b=Math.max(b,f.liberty[0].center+30);}
   if(f.secondary){l=-477;t=Math.min(t,f.secondary.top-15);b=f.secondary.bottom+32;}
   for(const p of [...contacts.map(a=>f.mapPoint(a.p)),cam]){
     l=Math.min(l,p.u);r=Math.max(r,p.u);t=Math.min(t,p.v);b=Math.max(b,p.v);
@@ -59,7 +60,8 @@ export function overview(button,frame,move,fit){
       line(c,[[0,H*i/5],[W,H*i/5]],"#1c3546",.65);
     }
     airspaceRing(c,f,xy,W,H,true);
-    box(c,left-3,lane-4,right-left+6,y-lane+8,"#234042",2);
+    const edge=f.liberty?uv(0,f.liberty[1].center)[1]:lane;
+    box(c,left-3,edge-4,right-left+6,y-edge+8,"#234042",2);
     if(f.secondary){
       for(const [,x,y,u,v] of metroLanes)line(c,[uv(x,y),uv(u,v)],"#c39d50",.88);
       // The dashed centerline belongs to the selected strip, including
@@ -68,6 +70,15 @@ export function overview(button,frame,move,fit){
         const path=axis==="u"?[uv(at,start),uv(at,end)]:[uv(start,at),uv(end,at)];
         const active=id===f.active||opposite===f.active;
         line(c,path,active?"#bbcad5":"#8297a8",Math.max(active?2.5:1.65,cam.k*(axis==="u"?14:17)));
+        if(active)line(c,path,"#f5fbff",.95,[3,3]);
+      }
+    }else if(f.liberty){
+      for(const strip of f.liberty){
+        const active=strip.ends.includes(f.active);
+        line(c,[uv(libertyLinks[0],strip.lane),uv(libertyLinks.at(-1),strip.lane)],"#c39d50",.85);
+        for(const x of libertyLinks)line(c,[uv(x,strip.lane),uv(x,strip.center)],"#c39d50",.75);
+        const path=[uv(-f.end,strip.center),uv(f.end,strip.center)];
+        line(c,path,active?"#bbcad5":"#8297a8",Math.max(active?2.5:1.65,cam.k*17));
         if(active)line(c,path,"#f5fbff",.95,[3,3]);
       }
     }else{

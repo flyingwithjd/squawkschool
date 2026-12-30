@@ -1,5 +1,5 @@
-import {canUpdatePosition} from "./ctaf.js?v=26aa66a91c";
-import {speakRunway} from "../radio/js/callsign.js?v=26aa66a91c";
+import {canUpdatePosition} from "./ctaf.js?v=312a9326a0";
+import {speakRunway} from "../radio/js/callsign.js?v=312a9326a0";
 
 // Short listening cues only. The example and the details of a clearance
 // live in Help. Nothing here sends a call, moves the airplane or grades it.
@@ -10,9 +10,9 @@ const prompts={
   atis:"Confirm the ATIS letter",spot:"Give your position",bayQuery:"Do you need a run-up?",
   bayConfirm:"Confirm your run-up plan",groundPlan:"Give your departure plan",
   bay:"Read back the route",via:"Read back the route",proceed:"Read back the route",
-  first:"Confirm the first turn",second:"Read back the next turn",last:"Read back the hold",
+  first:"Confirm the first turn",second:"Read back the route and hold point",last:"Read back the hold",
   bayExit:"Read back the hold",taxiLimit:"Read back the hold",limit:"Read back the hold",
-  parkingChoice:"Choose parking or taxi back",taxiBack:"Read back the route",
+  parkingChoice:"Choose parking or taxi back",taxiBack:"Read back the route",backFirst:"Read back the turn and hold point",
   runupReady:"Report when ready",switch:"Confirm the handoff",direction:"Give your departure plan",
   hold:"Read back the hold",lineup:"Confirm line up and wait",inPosition:"Confirm you’ll wait",
   takeoff:"Read back the clearance",land:"Read back the clearance",go:"Report the go-around",
@@ -20,7 +20,7 @@ const prompts={
   follow:"Confirm who you’ll follow",extend:"Confirm the extension",
   vector:"Read back the assignment",radarTraffic:"Report whether you see traffic",
   crosswind:"Announce crosswind",base:"Announce base",final:"Announce final",
-  surfaceHold:"Confirm the hold",bayHold:"Confirm the hold",exit:"Read back the exit",
+  groundHold:"Read back the runway hold",surfaceHold:"Confirm the hold",bayHold:"Confirm the hold",exit:"Read back the exit",
   released:"Acknowledge the change",reportNext:"Confirm where to report"
 };
 // Weather is a suggestion before the first ramp call. Keep push to
@@ -118,12 +118,15 @@ export function recoveryCalls(w,h){
   }else if(w.need==="vector")suggest("Ask for time to copy","stand by","copyLater");
   // Give an uncertain pilot one way to verify the *current* limit.
   // The full readback is still due once the controller replies.
-  const limit=w.need==="exitHold"?w.exitCrossing?.runway:w.need==="hold"?w.field.rw:
-    w.need==="taxiRead"&&!item?.cross?item?.hold:null;
+  const limit=w.need==="exitHold"?w.exitCrossing?.runway:["hold","groundHold"].includes(w.need)?w.field.rw:
+    w.need==="backFirst"?w.field.ops.entry:w.need==="taxiRead"&&!item?.cross?item?.hold:null;
   if(limit){
     const check=/^\d/.test(limit)?"confirm hold short of Runway "+speakRunway(limit):"verify hold short instructions";
     suggest("Check the hold point",check,w.need==="hold"?"checkDeparture":"repeat");
   }
+  if(w.field.parallel&&["via","proceed","taxiLimit","bayExit","last"].includes(w.need)&&
+      /\brunway\b/i.test(w.air.lastOwn.text))
+    suggest("Check the assigned runway","say again the runway","repeat");
   if(w.need==="exitCross"||w.need==="taxiRead"&&item?.cross)
     suggest("Check the crossing","verify the runway crossing","repeat");
   if(w.need==="takeoff")suggest("Check the clearance","verify takeoff clearance","checkDeparture");

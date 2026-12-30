@@ -779,6 +779,11 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 #sheet-body .example {padding-block:12px 15px}
 #sheet-body .example p {margin-top:5px}
 #split-call {margin:4px 0 -6px;font-size:14px}
+#sheet .thresholds {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:#142a30;border:1px solid #324b56;border-radius:10px;overflow:hidden;padding:0 8px 9px}
+#sheet .thresholds .threshold {display:flex;flex-direction:column;gap:6px;padding:0}
+#sheet .threshold > svg {display:block;height:116px;max-width:100%}
+#sheet .threshold .playback {min-width:0;width:100%;max-width:148px;gap:6px;color:#e2ecf4;background:#15222f;border:1px solid #41596c;font-size:15px}
+#sheet .threshold .playback:hover,#sheet .threshold .playback[aria-pressed=true] {border-color:var(--golden);color:var(--golden)}
 #call-parts {margin:6px 0 2px;line-height:1.42}
 #call-parts > div {position:relative;border-top:1px solid #324353;padding:8px 44px 8px 0}
 #call-parts > div:last-child {padding-bottom:2px}

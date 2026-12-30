@@ -155,6 +155,8 @@ for(const field of ["KSQA","KSQT","KSQM","KSQX"]){
 {
   const s=pilot({field:"KSQM",mission:"vectors",seed:0}),{w,flight}=s;
   s.drive(w=>w.need==="toDeparture");
+  // A traffic call can already be in progress when we reach the handoff.
+  s.until(()=>!s.air.busy&&w.now>=s.air.gapUntil);
   assert.match(step(s)[1],/Read back Departure.*frequency/);
   assert.ok(flight.changeStation("departure"));
   assert.deepEqual(step(s),["Check COM","Return to Tower"]);

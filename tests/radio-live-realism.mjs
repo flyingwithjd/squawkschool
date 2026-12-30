@@ -197,6 +197,12 @@ function auditCall(w,q){
         q.end=()=>{end?.();check(a.phase==="ontoStrip"&&!!a.track);total.departures++;};
       }
     }
+    if(call==="toGround.stripBay"||call==="toGround.stripEnd"){
+      const bay=call==="toGround.stripBay";
+      at(bay?"apron":"parallelBay");
+      const end=q.end;
+      q.end=()=>{end?.();check(a.phase==="toStrip"&&!!a.track);};
+    }
     if(call==="toGround.toStrip"){
       at("apron");
       const end=q.end;
@@ -258,7 +264,7 @@ function auditCall(w,q){
     if(w.field.metro)check(text.includes("at "+(a.golf?taxiName[w.field.ops.early]:w.field.exit)));
   }
   if(q.who&&/\b(?:at|from) the ramp/i.test(text))at("ramp");
-  if(q.who&&/run-up complete|in the run-up area/i.test(text))at("runup");
+  if(q.who&&/run-up complete|in the run-up area/i.test(text))at(a.gate?.liberty?"parallelBay":"runup");
   if(/(?:traffic on the runway|runway occupied)/i.test(text))check(w.runway&&w.runway!==a.id);
   if(/traffic turning off/i.test(text)){
     const b=w.planes.get(w.runway);
@@ -458,7 +464,12 @@ function fly(field,mission,seed,listen,rate,start){
     else if(exitPause&&w.field.metro&&start==="arrival"){
       // Wait clear of the assigned runway. If Golf is used, ask for a taxi-back
       // either just before or just after Ground starts the visitor.
-      s.drive(w=>w.need==="clear");
+      // Tower may retain this aircraft for the Bravo crossing. In
+      // that case the first Ground call is at the far junction.
+      s.drive(w=>w.need==="clear"||w.need==="exitGround");
+      const crossed=w.need==="exitGround",stop={...w.own.p};
+      assert.equal(w.station,"ground");
+      if(crossed)assert.equal(w.crossedAfterLanding,w.field.parallel.rw);
       const until=w.now+exitPause;
       const wantBack=seed%3!==0;
       while(w.now<until){
@@ -466,7 +477,8 @@ function fly(field,mission,seed,listen,rate,start){
         if(wantBack&&[...w.planes.values()].some(a=>a.golf&&
           (seed%3===1?a.phase==="rollout":a.golfToRamp)))break;
       }
-      assert.equal(w.own.phase,"clear");
+      assert.equal(w.own.phase,crossed?"junction":"clear");
+      assert.deepEqual(w.own.p,stop);
       if(wantBack){
         s.until(()=>!air.busy&&!w.pending);
         s.send(flight.help().alternative);

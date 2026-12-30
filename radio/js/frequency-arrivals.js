@@ -2,8 +2,8 @@
 // fields are at sea level. Distances are measured from either midfield
 // or the arrival threshold, depending on the report being requested.
 // FAA AIM 4-1-9, 4-2-3. AC 90-66C App A and Fig 2. JO 7110.65 3-10-1.
-import {point} from "./frequency-motion.js?v=26aa66a91c";
-import {entryLocation} from "./frequency-position.js?v=26aa66a91c";
+import {point} from "./frequency-motion.js?v=312a9326a0";
+import {entryLocation} from "./frequency-position.js?v=312a9326a0";
 
 export function inboundStart(w){
   const {field,frame:f}=w;
@@ -60,7 +60,7 @@ export function entryCue(w,{stage,first,ack,tw,ctaf,rw,pattern}){
   if(w.need==="entryInstruction")return straight?
     stage("Read back the straight-in","Include the runway and where you’ll report. Listen for a separate landing clearance.",
       ack("straight in "+rw+", will report three mile final")):
-    stage("Read back the entry","Include the assigned leg, runway and reporting point.",ack("enter right downwind "+rw+", will report midfield"));
+    stage("Read back the entry","Include the assigned leg, runway and reporting point.",ack("enter "+pattern+" "+rw+", will report midfield"));
   if(w.need==="threeFinal")return stage("Report three-mile final","Report your position and runway. Listen for landing clearance.",
     tw("three mile final "+rw),tw("going around"));
   if(w.need==="continueOne")return stage("Read back the report","Continue and tell Tower where you’ll call again.",

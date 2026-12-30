@@ -1,8 +1,8 @@
 // A departure number describes this runway's current queue. It gives
 // neither the runway to an aircraft nor permission to start moving.
-import {speakRunway} from "../radio/js/callsign.js?v=26aa66a91c";
-import {departureCheck} from "../radio/js/frequency-pilot.js?v=26aa66a91c";
-import {draw} from "./random.js?v=26aa66a91c";
+import {speakRunway} from "../radio/js/callsign.js?v=312a9326a0";
+import {departureCheck} from "../radio/js/frequency-pilot.js?v=312a9326a0";
+import {draw} from "./random.js?v=312a9326a0";
 
 const answers={
   queueFirst:"you’re number one for departure. I’ll call you.",
@@ -118,9 +118,9 @@ export function readDepartureQueue(w,c){
   const delay=explicitlyNeedsTime(words,c.digits)||c.more||negative.test(words)||declined;
   const estimate=estimated(words,c.digits)||callback.test(words)||/\bstand ?by\b/.test(words);
   const waiting=need==="listen"&&(w.waiting||w.delayExercise==="waiting")&&!w.standby;
-  // “32 right” at Liberty is not a strip. A following “right turnout”
-  // or “right away” is a different use of the same word.
-  if((waiting||need==="sequenceReady"||need==="timeNeeded"||w.free&&need==="departure")&&!w.field.metro&&
+  // On a single strip, reject invented sides without confusing
+  // a subsequent “right turnout” or “right away” with a designator.
+  if((waiting||need==="sequenceReady"||need==="timeNeeded"||w.free&&need==="departure")&&!/[LR]$/i.test(w.field.rw)&&
       /\b\d{1,2} ?(?:left|right|center|[lrc])(?:$| (?:at|aircraftid|holding|ready)\b)/.test(c.digits))
     return deny("Check the runway. You’re holding short of Runway "+w.field.rw+".","wrongRunway");
   if(waiting&&!busy&&!conflict){

@@ -36,7 +36,7 @@ for(const [field,start,seed,question,key] of [
   ["KSQX","hold",4,"What number are we for departure?","queueSecond"],
   ["KSQM","hold",1,"Are we next?","queueLanding"],
   ["KSQX","ramp",4,"How long is the wait?","queueEstimate"],
-  ["KSQM","ramp",29,"Any idea how much longer?","queueEstimate"]
+  ["KSQM","ramp",22,"Any idea how much longer?","queueEstimate"]
 ]){
   const s=startFlight(field,start,seed),{w,flight,air}=s;
   const report=flight.help().example+" "+question;
@@ -73,7 +73,8 @@ for(const [field,start,seed] of [["KSQM","hold",1],["KSQX","ramp",63]]){
   assert.match(air.active.text,/ready when I call/i);
   s.wait("sequenceReady");s.held();
   for(const voice of [false,true]){
-    for(const phrase of ["ready now northbound and southbound","ready for left closed traffic","we didn't say we're ready"])
+    const opposite=w.field.side==="left"?"right":"left";
+    for(const phrase of ["ready now northbound and southbound","ready for "+opposite+" closed traffic","we didn't say we're ready"])
       assert.ok(w.preview(id+", "+phrase,voice).issue,phrase);
     assert.equal(w.preview(id+", ready now if we can finish our checks",voice).act,"askTime");
   }

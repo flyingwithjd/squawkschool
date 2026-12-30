@@ -3,12 +3,12 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=26aa66a91c";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=26aa66a91c";
-import {requestedPart} from "./clarifications.js?v=26aa66a91c";
-import {departureBearing,departureChecks} from "./departure.js?v=26aa66a91c";
-import {patternHeights,pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=26aa66a91c";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=26aa66a91c";
+import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=312a9326a0";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=312a9326a0";
+import {requestedPart} from "./clarifications.js?v=312a9326a0";
+import {departureBearing,departureChecks} from "./departure.js?v=312a9326a0";
+import {patternHeights,pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=312a9326a0";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=312a9326a0";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -405,6 +405,10 @@ function parseNumbers(words,callsign,raw,airfield) {
         /^(?:45|forty five|four five)\b/.test(following))return true;
     if (w==="to" && words[i-1]==="outside" && words[i+1]==="get")return true;
     if (w==="for" && /^(?:birds|wildlife|geese|gulls|weather|clouds|traffic)$/.test(words[i+1]))return true;
+    // “Clear at Echo for FBO parking” is an exit and a destination.
+    // Keep a literal “Echo Four” as the intersection the pilot named.
+    if(w==="for" && phoneticLetter(words[i-1]) && /^(?:at|via|on|taxiway)$/.test(words[i-2]) &&
+        /^(?:fbo|f b o)\b/.test(following))return true;
     // “Squawk five one four two FOR one nine eight Tango X-ray.”
     // A code has exactly four digits. Preserve a literal FOUR and never
     // use the assigned code or registration to decide where to split.
@@ -1561,7 +1565,11 @@ export function evaluateTransmission(rawText, spec, ctx) {
     const numbered=/[lrc]$/i.test(spec.runway)?assigned:
       assigned.replace(/\b(?:left|right) (?:hand(?:ed)? )?(?:closed(?: traffic)?|traffic|pattern|turn(?: ?out)?|crosswind|downwind|base|45|departure)\b/g,"");
     const runwayReports = brief ? numbered.replace(/\bgo around (?:on |over )?(?=\d{1,2}\b)/g,"runway ") : numbered;
-    const ambiguous=/\b\d{1,2}\s*(?:left|right|center|l|r|c)\s+(?:on the )?(?:left|right|center|l|r|c)\b(?!\s+(?:closed|traffic|turn(?:out)?|departure|pattern|downwind|crosswind|base)\b)/.test(runwayReports);
+    // In “32 right, left on Sierra” the second side is a taxi turn.
+    // Only exempt it during a surface turn with a named taxiway.
+    const designators=ctx.surfaceTurn ? runwayReports.replace(/\b(left|right) (?:at|on|onto) (?:taxiway )?(\w+)\b/g,
+      (phrase,side,name)=>phoneticLetter(name)?"taxi turn":phrase) : runwayReports;
+    const ambiguous=/\b\d{1,2}\s*(?:left|right|center|l|r|c)\s+(?:on the )?(?:left|right|center|l|r|c)\b(?!\s+(?:closed|traffic|turn(?:out)?|departure|pattern|downwind|crosswind|base)\b)/.test(designators);
     // A parallel runway read back without "runway" still names a side.
     // Exclude crossing instructions, which can legitimately name two strips.
     const parallelConflict=/[lrc]$/i.test(spec.runway) && !spec.crossRunway &&

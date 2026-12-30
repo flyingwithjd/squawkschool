@@ -1,18 +1,18 @@
-import {shortAnswer} from "./replies.js?v=26aa66a91c";
-import {explicitlyNeedsTime,processDepartureQueue,readDepartureQueue,startDelay} from "./departure-queue.js?v=26aa66a91c";
-import {readExitCrossing,processExitCrossing,keepExitTower} from "./exit-crossing.js?v=26aa66a91c";
-import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=26aa66a91c";
-import {readTransition,processTransition,checkTransition} from "./transition.js?v=26aa66a91c";
-import {readAdvisory,answerAdvisory} from "./advisory.js?v=26aa66a91c";
-import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=26aa66a91c";
-import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=26aa66a91c";
-import {LiveWorld} from "./world.js?v=26aa66a91c";
-import {draw} from "./channel.js?v=26aa66a91c";
-import {wantsProgressive} from "./taxi-readback.js?v=26aa66a91c";
-import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=26aa66a91c";
-import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=26aa66a91c";
-import {radarName,radarFrequency} from "./radar-lines.js?v=26aa66a91c";
-import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=26aa66a91c";
+import {shortAnswer} from "./replies.js?v=312a9326a0";
+import {explicitlyNeedsTime,processDepartureQueue,readDepartureQueue,startDelay} from "./departure-queue.js?v=312a9326a0";
+import {readExitCrossing,processExitCrossing,keepExitTower} from "./exit-crossing.js?v=312a9326a0";
+import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=312a9326a0";
+import {readTransition,processTransition,checkTransition} from "./transition.js?v=312a9326a0";
+import {readAdvisory,answerAdvisory} from "./advisory.js?v=312a9326a0";
+import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=312a9326a0";
+import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=312a9326a0";
+import {LiveWorld} from "./world.js?v=312a9326a0";
+import {draw} from "./channel.js?v=312a9326a0";
+import {wantsProgressive} from "./taxi-readback.js?v=312a9326a0";
+import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=312a9326a0";
+import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=312a9326a0";
+import {radarName,radarFrequency} from "./radar-lines.js?v=312a9326a0";
+import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=312a9326a0";
 
 // These describe the reception of an instruction. “Unable to copy” must
 // never decline an assigned vector, and “the crossing” isn't a readback.

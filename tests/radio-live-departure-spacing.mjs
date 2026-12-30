@@ -109,7 +109,7 @@ for(const rate of [.8,.9,1,1.1]){
 }
 let entryGates=0;
 for(const [field,wind] of [["KSQM",140],["KSQM",320],...[50,140,230,320].map(d=>["KSQX",d])]){
-  for(const seed of (field==="KSQX"?[0,7]:[0])){
+  for(const seed of [0,7]){
     const {world:w}=new Flight({field,wind,mission:"departure",seed});
     const {frame:f,own,traffic}=w;
     w.planes.clear();
@@ -229,15 +229,17 @@ for(const sign of [-1,1]){
 // verify that traffic on the far side doesn't delay the student.
 let returns=0;
 for(const field of ["KSQM","KSQX"])for(const wind of [320,140]){
-  for(const release of [5,18,24.4])for(const opposite of [false,true]){
-    const {world:w}=new Flight({field,wind,mission:"free",start:"ramp",seed:84});
+  for(const seed of field==="KSQM"?[84,0]:[84])for(const release of [5,18,24.4])for(const opposite of [false,true]){
+    const {world:w}=new Flight({field,wind,mission:"free",start:"ramp",seed});
     const {own,frame:f,traffic}=w;
     w.planes.clear();w.air.queue=[];w.timers=[];
     const at=(miles,heading)=>{
       const theta=heading*Math.PI/180;
       return f.fromField(f.nm*miles*Math.sin(theta),-f.nm*miles*Math.cos(theta),2500);
     };
-    const side=wind===320?0:180;
+    // The inbound 45 moves to the opposite side when Liberty assigns
+    // the other strip. Put the oncoming transit in the actual turn.
+    const side=(wind===320)===(f.side===-1)?0:180;
     own.place("inbound");
     own.p=at(7.27,side-28.9);
     own.hdg=side+61;
@@ -256,7 +258,7 @@ for(const field of ["KSQM","KSQX"])for(const wind of [320,140]){
     assert.ok(own.remaining<initial*1.6);
     const finish=own.until;
     let nearest=Infinity;
-    for(let i=1;i<900&&own.phase==="reposition";i++){
+    for(let i=1;i<=Math.ceil(finish*10)+1&&own.phase==="reposition";i++){
       w.now=i/10;
       const prev=own.p;
       own.update(.1);

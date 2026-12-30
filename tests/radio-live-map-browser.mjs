@@ -21,7 +21,7 @@ async function pageFor(phone){
   for(const [module,anchor,snippet] of [
     ["main","w=flight.world;","window.sim={w,rx,flight,render,changed,get chart(){return chart;}};"],
     ["metro-chart","layout.tools.push(b);","window.activeEnd=id;window.trackUnderTag=window.renderedTrack;"],
-    ["chart","compass(c,w,W,compact);","window.scene={cam,hits,all,W,H,edge,tools:obstacles,avoid:layout.avoid};"]
+    ["chart","compass(c,w,W,compact);","window.scene={cam,hits,all,W,H,edge,markers,tools:obstacles,avoid:layout.avoid};"]
   ])await page.route("**/radio-live/"+module+".js*",async route=>{
     const r=await route.fetch();
     let body=(await r.text()).replace(anchor,anchor+snippet);
@@ -79,10 +79,10 @@ const checkRunway=async(p,airborne=false)=>{
   if(airborne)assert.ok(trackUnderTag,"The aircraft track obscures the runway tag");
   assert.ok((await p.getAttribute("#map","aria-label")).includes("Runway "+assigned+"."));
 };
-// At Summit the threshold, crossing and both sets of hold signs leave
-// little room to label the departure ahead, even at the initial zoom.
-const checkDeparture=async(page,seed,sizes)=>{
-  await page.goto(home+"?field=KSQX&flight=departure&wind=320&seed="+seed);
+// Check the departing lead and the hold-short sign at Summit and
+// both mirrored Liberty taxiways at the initial and airport zooms.
+const checkDeparture=async(page,seed,sizes,field="KSQX",wind=320)=>{
+  await page.goto(home+"?field="+field+"&flight=departure&wind="+wind+"&seed="+seed);
   await page.waitForFunction(()=>window.sim&&window.scene);
   await page.evaluate(()=>document.fonts.ready);
   await page.click("#sound");await page.click("#start");
@@ -103,7 +103,23 @@ const checkDeparture=async(page,seed,sizes)=>{
             q.y<tag.y+tag.h&&tag.y<q.y+q.h))return name+" obscures traffic, signs or pavement";
       }
     });
-    assert.equal(result,undefined,`${width}px seed ${seed}: ${result}`);
+    assert.equal(result,undefined,`${field} ${width}px seed ${seed}: ${result}`);
+  }
+  if(field==="KSQM"){
+    await page.evaluate(()=>sim.chart.setView("field"));
+    await settled(page);await checkRunway(page);
+    const pair=await page.evaluate(()=>{
+      const {w}=sim;
+      return scene.markers.filter(m=>m.own||m.a.id===w.runway).map(m=>{
+        const tag=scene.hits.find(h=>h.a===m.a&&h.str);
+        return {x:m.x,y:m.y,r:m.pin?m.r:m.own?m.r+1:m.span*.525,label:tag?.str};
+      });
+    });
+    assert.equal(pair.length,2);
+    assert.ok(pair.every(m=>m.label),"Both adjacent flights need a tag");
+    const [a,b]=pair;
+    assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>a.r+b.r,"A wing or halo covers a neighboring plane");
+    return page.evaluate(()=>sim.w.field.rw);
   }
 };
 const checkNewFlight=async m=>{
@@ -371,6 +387,10 @@ try {
   assert.equal(await m.evaluate(()=>sim.w.field.rw),"23R");
   await checkRunway(m,true);
   await checkDeparture(m,12,[[390,844],[320,568]]);
+  const liberty=[];
+  for(const wind of [320,140])for(const seed of [4,12])
+    liberty.push(await checkDeparture(m,seed,[[390,844],[320,568]],"KSQM",wind));
+  assert.deepEqual(liberty.sort(),["14L","14R","32L","32R"]);
   await m.close();
   assert.deepEqual(errors,[]);
   console.log("Phone hit targets, camera presets, eight sizes and joining live traffic passed.");

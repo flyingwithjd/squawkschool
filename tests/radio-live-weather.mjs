@@ -45,10 +45,10 @@ function broadcast(w){
       const letters=[...text.matchAll(/information (\w+)/gi)].map(m=>m[1]);
       assert.deepEqual(letters,[word,word]);
     }
-    const active=(rw,other)=>f.metro?"Landing Runway "+rw+". Departures on Runways "+rw+" and "+other+".":
+    const active=(rw,other)=>f.parallel?"Landing Runway "+rw+". Departures on Runways "+rw+" and "+other+".":
       "landing and departing runway "+rw+".";
     assert.ok(o.text.toLowerCase().includes(active(f.rw,f.parallel?.rw).toLowerCase()),o.text);
-    assert.ok(o.tts.toLowerCase().includes(active(speakRunway(f.rw),f.metro&&speakRunway(f.parallel.rw)).toLowerCase()),o.tts);
+    assert.ok(o.tts.toLowerCase().includes(active(speakRunway(f.rw),f.parallel&&speakRunway(f.parallel.rw)).toLowerCase()),o.tts);
     for(const prefix of ["ground.code","tower.check"]){
       const key=prefix+info,q=air.book.get(key);
       assert.equal(q.key,key);
@@ -168,7 +168,7 @@ function firstContact(flight){
 // End the registration in the same letter so it cannot count as ATIS.
 let combinations=0,contacts=0;
 for(const field of frequencyFields)for(const wx of forecasts(field.id)){
-  const count=field.metro?2:1,covered=new Set();
+  const count=field.tower?2:1,covered=new Set();
   for(let seed=0;seed<64&&covered.size<count;seed++){
     const cfg={field:field.id,mission:"free",seed,wind:wx.wind,tail:"N162"+wx.word[0]};
     const {rw}=dispatch(field,cfg);

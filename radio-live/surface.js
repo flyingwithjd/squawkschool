@@ -1,7 +1,7 @@
-import {atNorth,wantsProgressive,checkTaxiReadback,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=26aa66a91c";
-import {point} from "../radio/js/frequency-motion.js?v=26aa66a91c";
-import {reportsClear} from "../radio/js/frequency-position.js?v=26aa66a91c";
-import {draw} from "./channel.js?v=26aa66a91c";
+import {atNorth,wantsProgressive,checkTaxiReadback,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=312a9326a0";
+import {point} from "../radio/js/frequency-motion.js?v=312a9326a0";
+import {reportsClear} from "../radio/js/frequency-position.js?v=312a9326a0";
+import {draw} from "./channel.js?v=312a9326a0";
 
 const route=taxiways=>({taxiways,taxiCritical:true});
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|that s right|correct|you bet|sure|we do|i do)\b/;
@@ -10,6 +10,7 @@ const bay=/\b(?:run ?ups?|run ?up (?:area|pad)|run ?up bay|run it up|run our che
 const finished=/\b(?:ready (?:to (?:go|taxi|roll)|for (?:departure|takeoff))|already (?:did|done)|all set|(?:checks?|run ?up) (?:is |are )?(?:complete[d]?|done|finished)|(?:completed|did|finished|done with) (?:the |our |my )?run ?up)\b/;
 const parked=/\b(?:fbo|f b o|ramp|parking|park|tie ?down|apron|hangar)\b/;
 const again=/\b(?:taxi(?:ing)? back|back (?:out|to (?:the )?runway)|another (?:trip|lap|departure|circuit|takeoff|one)|for (?:takeoff|departure)|back for (?:closed|pattern)|do it again)\b/;
+const departureEnd=/\b(?:back to (?:the )?runway|for (?:takeoff|departure))\b/;
 const hold=/\bhold(?:ing)? (?:short|position)\b/;
 const dangerous=/\b(?:cross(?:ing)?|through|past|beyond|enter(?:ing)? (?:the )?runway|line up|cleared)\b/;
 
@@ -43,6 +44,11 @@ export function readSurface(w,c){
   const hasBay=bay.test(words),back=again.test(words);
   const returning=phase==="clear"&&!w.field.metro;
   const toBay=returning&&hasBay&&bayChoice(words)===true;
+  const libertyFree=ground&&w.free&&w.field.id==="KSQM";
+  if(libertyFree&&returning&&atRamp&&departureEnd.test(words))
+    return deny("Give one destination, parking at the FBO or taxi back for departure.");
+  if(libertyFree&&need==="last"&&(atRamp||hasBay))
+    return deny("Read back the turn onto "+w.field.hold+" and hold short of Runway "+w.field.rw+".","repeatHold");
   // CTAF pilots need no taxi clearance. They can omit a taxiway, but
   // an announced route must still match the pavement they're about to use.
   if(traffic&&taxi&&(need==="ramp"||need==="clear")){
@@ -107,7 +113,7 @@ export function readSurface(w,c){
   }
   // A request from an exit is distinct from a clearance to taxi
   // all the way to the departure runway. The bay is reached first.
-  if(toBay&&["clear","parkingChoice","park","taxiBack"].includes(need)){
+  if(toBay&&["clear","parkingChoice","park","taxiBack","backFirst"].includes(need)){
     const f=w.frame;
     if(!f.bayPath?.[24]||f.exit.u>=f.bayPath[0].u||Math.abs(f.lane-f.bayPath[0].v)>.1)
       return deny("There’s no route to the run-up area from this exit. Choose parking or taxi back to the departure end.");
@@ -123,12 +129,12 @@ export function readSurface(w,c){
     if(need==="clear"&&!clearAtExit(w,c.digits))
       return deny("Report clear of Runway "+w.field.rw+" at "+w.field.exit+" and ask for the run-up area.","position");
     return verified(need==="clear"?{...initial,...runway}:optional,
-      {act:"taxiBack",needsBay:true,progressive:progressive||!!w.taxiPlan?.progressivePark});
+      {act:"taxiBack",needsBay:true,progressive:progressive||need==="backFirst"||!!w.taxiPlan?.progressivePark});
   }
   if(need==="bay"){
     if(returning){
       if(ask&&!unassignedMove(c)&&!hasBay&&(back||atRamp))
-        return verified(optional,{act:atRamp?"parkRequest":"taxiBack"});
+        return verified(optional,{act:atRamp?"parkRequest":"taxiBack",progressive:progressive||!!w.taxiPlan?.progressive});
       if(atRamp||/\b(?:from|leaving) (?:the )?run ?up\b/.test(words))
         return deny("You’re still at "+w.field.exit+". Read back the route to the run-up area.");
       if(progressive&&!unassignedMove(c))
@@ -170,12 +176,17 @@ export function readSurface(w,c){
     const act=need==="bayExit"?"leaveBay":"via";
     if(!w.field.metro){
       // The assigned and hold-short runway are the same at Liberty.
-      // “Bravo, Mike, hold short 32” supplies both, once. Check the
+      // “Bravo, Mike, hold short 32L” supplies both, once. Check the
       // order, turns and every runway number before starting the taxi.
       const f=w.field;
+      // The run-up lead-out curves back onto the parallel. The
+      // clearance continues along it, with a turn only at the entry.
+      const through=phase==="foxtrot"||phase==="runup";
+      if(phase==="runup"&&new RegExp("\\bturn(?:ing)? (?:on(?:to)? |at |to )?(?:taxiway )?(?:"+f.taxiway+"|"+f.ops.via+")\\b","i").test(words))
+        return deny("Continue on "+f.taxiway+". Turn "+f.entryHand+" onto "+f.hold+".");
       const parsed=checkTaxiReadback({assign:true,rw:f.rw,hold:short?f.rw:"",bay:false,
-        route:f.ops.via+f.ops.entry,turns:[phase==="foxtrot"?"":f.apronHand,f.entryHand]},
-        {...c,words:words.replace(/^liberty ground /,"")});
+        route:f.ops.via+f.ops.entry,turns:[through?"":f.apronHand,f.entryHand]},
+        {...c,words:(c.taxiWords||words).replace(/^liberty ground /,"")});
       return parsed.issue?deny(parsed.hint,directTaxi?"again":"repeatHold"):{act};
     }
     return verified({...runway,...route([w.field.ops.via,w.field.ops.entry]),holdShort:w.field.rw},{act},"repeatHold");
@@ -183,7 +194,7 @@ export function readSurface(w,c){
   if(need==="clear"||need==="parkingChoice"){
     if(ground?unassignedMove(c):dangerousMove||conflict)
       return deny("Report clear and where you want to taxi. Stay off the runway.","position");
-    const parking=atRamp&&!/\b(?:back to (?:the )?runway|for (?:takeoff|departure))\b/.test(words);
+    const parking=atRamp&&!departureEnd.test(words);
     const redepart=back&&!parking;
     if(need==="clear"){
       if(traffic){
@@ -197,17 +208,33 @@ export function readSurface(w,c){
     }
     if(!parking&&!redepart)return deny("Tell Ground if you want to park at the FBO or taxi back for departure.","backOrPark");
     const turns=progressive||w.taxiPlan?.progressivePark;
-    return verified(optional,{act:parking?turns?"progressive":"parkRequest":"taxiBack"});
+    return verified(optional,{act:parking?turns?"progressive":"parkRequest":"taxiBack",progressive:!!turns});
   }
   if(need==="park"){
-    if(back&&!atRamp&&!dangerousMove&&ask)return verified(optional,{act:"taxiBack"});
+    if(back&&!atRamp&&ask&&!unassignedMove(c))return verified(optional,{act:"taxiBack",progressive});
     // The ramp clearance contains no runway movement. A correct
     // taxiway cannot validate an extra crossing or runway entry.
     if(dangerousMove||hold.test(words)||/\b(?:runway|\d{1,2}[lrc]?)\b/.test(words))
       return deny("Read back only the assigned route to the ramp. Remain clear of the runway.");
   }
-  if(need==="taxiBack"){
-    if(atRamp&&ask&&!dangerousMove)return {act:"parkRequest"};
+  if(need==="taxiBack"||need==="backFirst"){
+    if(atRamp&&ask&&!unassignedMove(c))return verified(optional,{act:"parkRequest",progressive});
+    if(libertyFree&&progressive){
+      if(unassignedMove(c)||hold.test(words))return deny("Stay stopped. Ask for progressive taxi separately from a readback.");
+      // “One turn at a time” is a request for help, not Runway 1.
+      const named=/\brunway\b|\d/.test(c.digits.replace(/\b1 (?=(?:turn|step|instruction|taxiway|leg|taxi instruction|at|a)\b)/,""));
+      return verified(named?optional:{},need==="backFirst"?{act:"repeat"}:{act:"taxiBack",progressive:true});
+    }
+    if(need==="backFirst"){
+      // The first stop is a taxiway, not the runway. A readback of
+      // the earlier full route cannot release this shorter clearance.
+      const f=w.field;
+      const parsed=checkTaxiReadback({kind:"back",hold:f.ops.entry,bay:false,
+        route:f.ops.via,turns:[f.entryHand]}, {...c,words:(c.taxiWords||words).replace(/^liberty ground /,"")});
+      if(parsed.issue||badRead||!short)
+        return deny("Read back the turn "+f.entryHand+" onto "+f.taxiway+" and hold short of "+f.hold+".","repeatHold");
+      return {act:"backFirst"};
+    }
     if(badRead||hold.test(words))return deny("Confirm the runway and the route via "+w.field.taxiway+" and "+w.field.hold+". Stay short of the runway.");
     return verified({...runway,...route([w.field.ops.via,w.field.ops.entry])},{act:"returnToHold"});
   }
@@ -240,7 +267,7 @@ function waitBehind(w,onward){
   if(occupied)w.after(1.5,()=>waitBehind(w,onward));
   else onward();
 }
-function taxiFrom(w,bay){
+function taxiFrom(w,bay,progressive=false){
   const a=w.own,f=w.frame;
   w.expect("listen");
   const finish=()=>{
@@ -253,10 +280,20 @@ function taxiFrom(w,bay){
     waitBehind(w,()=>a.move("taxi",[...f.bayPath.slice(25),...f.toHold],10,finish,"brake"));
   }else{
     w.resetLeg();
-    w.note("Taxi back","You’re going back to the departure end. The local traffic and weather continue.");
-    a.move("taxi",[point(f.exit.u,f.lane),point(f.hold.u-25,f.lane)],w.field.tower?35:23,()=>{
-      waitBehind(w,()=>a.move("taxi",f.toHold,8,finish,"brake"));
-    });
+    const path=[point(f.exit.u,f.lane),point(f.hold.u-(progressive?24:25),f.lane)];
+    if(progressive){
+      w.progressive=true;
+      w.note("Progressive taxi back","Stop on "+w.field.taxiway+" before "+w.field.hold+". Ground will give you the next turn.");
+      a.move("taxi",path,35,()=>{
+        a.place("mike");
+        waitBehind(w,()=>w.taxiClearance());
+      },"brake");
+    }else{
+      w.note("Taxi back","You’re going back to the departure end. The local traffic and weather continue.");
+      a.move("taxi",path,w.field.tower?35:23,()=>{
+        waitBehind(w,()=>a.move("taxi",f.toHold,8,finish,"brake"));
+      });
+    }
   }
 }
 function taxiToBay(w){
@@ -313,7 +350,7 @@ export function processSurface(w,p){
       w.taxiClearance();break;
     case "waitTaxi":
       w.progressive||=p.progressive;
-      if(w.own.phase==="clear"&&w.taxiPlan?.needsBay&&p.progressive)w.taxiPlan.progressive=true;
+      if(w.own.phase==="clear"&&w.taxiPlan?.back&&p.progressive)w.taxiPlan.progressive=true;
       w.expect("listen");w.waitOnBravo=true;break;
     case "second":
       if(w.own.phase!=="runup")return false;
@@ -329,10 +366,12 @@ export function processSurface(w,p){
       w.order("backOrPark","parkingChoice");break;
     case "parkRequest":
       if(w.taxiPlan)w.taxiPlan.back=w.taxiPlan.needsBay=false;
-      w.order("park","park");break;
+      if(w.field.id==="KSQM"&&w.free)w.requestedBack=false;
+      w.order(p.progressive&&w.free&&w.field.id==="KSQM"?"parkFirst":"park","park");break;
     case "taxiBack":
       w.taxiPlan={back:true,needsBay:!!p.needsBay,progressive:!!p.progressive};
       w.taxiClearance();break;
+    case "backFirst":taxiFrom(w,false,true);break;
     case "returnToHold":taxiFrom(w,false);break;
     default:return false;
   }
@@ -344,6 +383,9 @@ export function bravoOccupied(w){
   if(p==="clear"&&fromGolf(w))return true;
   return [...w.planes.values()].some(a=>{
     if(p==="runup")return ["hold","ready","joining","entering"].includes(a.phase);
+    // A visitor checking in from the second stand has the driveway
+    // reserved through the readback, before its taxi track starts.
+    if(p==="ramp"&&a.fromStand&&a.phase==="ramp")return true;
     if(p==="clear"&&w.taxiPlan?.needsBay)return bayTraffic(a);
     if(p==="clear")return ["taxi","joining"].includes(a.phase)&&a.p.u<w.frame.hold.u-22;
     return ["taxi","joining","runup"].includes(a.phase);
@@ -384,6 +426,7 @@ export function taxiOrder(w){
   if(phase==="clear"&&plan.back){
     if(bravoOccupied(w))w.order(fromGolf(w)?"waitGolf":"exitHold","surfaceHold");
     else if(plan.needsBay)w.order("bay","bay");
+    else if(plan.progressive&&w.free&&w.field.id==="KSQM")w.order("backFirst","backFirst");
     else w.order("taxiBack","taxiBack");
     return true;
   }

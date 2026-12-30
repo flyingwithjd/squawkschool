@@ -1,26 +1,27 @@
 // Controller-initiated questions are separate turns, never movement
 // authority. A plan can change while a runway is still unavailable.
-import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=26aa66a91c";
-import {namesExitRunway} from "../radio/js/frequency-position.js?v=26aa66a91c";
-import {clearAtExit} from "./taxi-readback.js?v=26aa66a91c";
-import {planExitCrossing,withBravoRequest,useBravoRequest} from "./exit-crossing.js?v=26aa66a91c";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=26aa66a91c";
-import {point} from "../radio/js/frequency-motion.js?v=26aa66a91c";
-import {sector} from "./routes.js?v=26aa66a91c";
-import {trackHeading} from "./radar.js?v=26aa66a91c";
-import {draw} from "./channel.js?v=26aa66a91c";
-import {checkDepartureWait} from "./departure-queue.js?v=26aa66a91c";
+import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=312a9326a0";
+import {namesExitRunway} from "../radio/js/frequency-position.js?v=312a9326a0";
+import {clearAtExit} from "./taxi-readback.js?v=312a9326a0";
+import {planExitCrossing,withBravoRequest,useBravoRequest} from "./exit-crossing.js?v=312a9326a0";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=312a9326a0";
+import {point} from "../radio/js/frequency-motion.js?v=312a9326a0";
+import {sector} from "./routes.js?v=312a9326a0";
+import {trackHeading} from "./radar.js?v=312a9326a0";
+import {draw} from "./channel.js?v=312a9326a0";
+import {checkDepartureWait} from "./departure-queue.js?v=312a9326a0";
 
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|able|ready|we can|can do|that works|wilco|correct|sure|accept|we will|we ll take it|i can|we are)\b/;
 const no=/\b(?:negative|no|nope|unable|cannot|can t|won t|not ready|not able|need (?:more|a minute|another)|stand by)\b/;
-const remain=/\b(?:stay(?:ing)?|remain(?:ing)?|closed traffic|in the pattern|right traffic|another (?:one|lap|circuit)|pattern work)\b/;
+const remain=/\b(?:stay(?:ing)?|remain(?:ing)?|closed traffic|in the pattern|(?:left|right) traffic|another (?:one|lap|circuit)|pattern work)\b/;
 const hold=/\bhold(?:ing)? short\b/;
 const promise=/\b(?:report(?:ing)?|call(?:ing)?|advise|let you know|wilco)\b/;
 const abeam=/\b(?:abeam|a beam|abea?m)\b/;
 const endWords=/\b(?:numbers|approach end|threshold|runway|touchdown zone)\b/;
 const parking=/\b(?:ramp|park(?:ing)?|tie ?down|fbo|f b o|hangar)\b/;
 const back=/\b(?:taxi(?:ing)? back|another (?:trip|circuit|lap|departure)|back (?:out|to (?:the )?runway)|go again)\b/;
-const label=direction=>direction==="straight"?"straight out":direction==="closed"?"right closed traffic":direction+"bound";
+const outsideTurn=w=>w.field.side==="right"?"left":"right";
+const label=(w,direction)=>direction==="straight"?"straight out":direction==="closed"?w.field.side+" closed traffic":direction+"bound";
 const rollingUp=p=>["climb","crosswind","joiningDownwind","downwind"].includes(p);
 
 export function readTower(w,c){
@@ -38,12 +39,12 @@ export function readTower(w,c){
   }
   if(tower&&phase==="hold"&&["listen","takeoff"].includes(need)&&ask&&depart&&
       (w.waiting||need==="takeoff")&&!bad&&!hold.test(words)&&!conflict){
-    if(either)return deny("Choose one direction or request right closed traffic.");
+    if(either)return deny("Choose one direction or request "+w.field.side+" closed traffic.");
     return verified(optional,{act:"changeDeparture",depart});
   }
   if(need==="takeoff"&&w.delayTurn&&!c.more){
     if(!/\bcleared (?:for )?takeoff\b/.test(words)||!/\brunway heading\b/.test(words)||conflict||
-       /\b(?:hold short|line up|turnout|turning|right traffic|closed traffic|verify|confirm|cross|landing)\b/.test(words))
+       /\b(?:hold short|line up|turnout|turning|(?:left|right|closed) traffic|verify|confirm|cross|landing)\b/.test(words))
       return deny("Read back runway heading and the takeoff clearance. Tower will call your turn.");
     return verified(runway,{act:"takeoff"});
   }
@@ -54,7 +55,7 @@ export function readTower(w,c){
     const closed=d==="closed",turn=side&&new RegExp("\\b"+side+" (?:turn ?out|turn)\\b|\\bturn(?:ing)? "+side+"\\b").test(words);
     if(conflict||unsafe||mismatch||wrongSide||leaving&&leaving!==d&&!(leaving==="straight"&&!side)||
         (closed?!remain.test(words):!turn&&leaving!==d&&(side||!c.straight)))
-      return deny("Acknowledge the approved "+(closed?"right closed traffic":side?side+" turnout":"straight-out departure")+".");
+      return deny("Acknowledge the approved "+(closed?w.field.side+" closed traffic":side?side+" turnout":"straight-out departure")+".");
     return verified(optional,{act:need});
   }
   if(need==="afterTouch"){
@@ -74,7 +75,7 @@ export function readTower(w,c){
     // different during a turn. An optional heading must be plausible.
     if(direction.some(d=>d!==w.depart&&d!==sector(w)&&
         Math.abs((directions[d]-w.own.hdg+540)%360-180)>30))
-      return deny("Check your direction of flight. You’re leaving the Delta "+label(w.depart)+".","position");
+      return deny("Check your direction of flight. You’re leaving the Delta "+label(w,w.depart)+".","position");
     return {act:"atBoundary"};
   }
   if(need==="shortQuestion"||need==="fullQuestion"||need==="orbitQuestion"){
@@ -85,13 +86,16 @@ export function readTower(w,c){
     return /\brunway\b/.test(words)?verified(optional,reply):reply;
   }
   if(need==="orbitRead"){
-    if(bad||conflict||!/\bleft\b/.test(words)||!/\b(?:360|three sixty|three six zero|orbit|circle)\b/.test(words)||/\bright (?:three|360|turn|circle)\b/.test(words))
-      return deny("Acknowledge one left 360 for spacing. You’ll report back on downwind.");
+    // The circle is outside the circuit, away from the runway.
+    const outside=w.field.side==="right"?"left":"right";
+    if(bad||conflict||!new RegExp("\\b"+outside+"\\b").test(words)||!/\b(?:360|three sixty|three six zero|orbit|circle)\b/.test(words)||
+       new RegExp("\\b"+w.field.side+" (?:three|360|turn|circle|orbit)\\b").test(words))
+      return deny("Acknowledge one "+outside+" 360 for spacing. You’ll report back on downwind.");
     // “One left three sixty” carries a count and an angle, never a runway.
     return /\brunway\b/.test(words)?verified(optional,{act:"orbitRead"}):{act:"orbitRead"};
   }
   if(need==="reportPoint"){
-    const mark=w.reportPoint==="base"?/\b(?:turning )?(?:right )?base\b/.test(words):abeam.test(words)&&endWords.test(words);
+    const mark=w.reportPoint==="base"?/\bbase\b/.test(words):abeam.test(words)&&endWords.test(words);
     if(conflict||unsafe||wrongSide||!promise.test(words)||!mark)return deny("Acknowledge the reporting point Tower requested. The position call will come later.");
     return verified(optional,{act:"reportPoint"});
   }
@@ -164,7 +168,7 @@ function offerAfter(w,d){
   w.order(d==="closed"?"afterClosed":side==="left"?"afterLeft":side?"afterRight":"afterStraight","afterRoute");
 }
 function amendedDeparture(w,d){
-  w.note("Departure changed","You asked for "+label(d)+".");
+  w.note("Departure changed","You asked for "+label(w,d)+".");
   w.depart=d;w.askDeparture=false;
   if(w.radar&&d!=="closed")w.radar.direction=d;
   w.immediateAsked=true;
@@ -180,7 +184,7 @@ function extraCircuit(w){
   const radius=.44*f.nm,route=[];
   for(let i=1;i<=64;i++){
     const a=i*Math.PI/32;
-    route.push(point(p.p.u+radius*Math.sin(a),p.p.v-radius*(1-Math.cos(a)),1000));
+    route.push(point(p.p.u+radius*Math.sin(a),p.p.v+f.side*radius*(1-Math.cos(a)),1000));
   }
   w.expect("listen");
   w.sequenced=false;
@@ -195,7 +199,7 @@ function extraCircuit(w){
     // midfield during the turn is still following this aircraft.
     w.downAt=downAt;
   });
-  w.note("Extra spacing","You made a left 360 outside the right-hand pattern. Report back on downwind.");
+  w.note("Extra spacing","Fly one "+outsideTurn(w)+" 360 outside the "+w.field.side+"-hand pattern. Report back on downwind.");
 }
 
 export function processTower(w,p){
@@ -261,7 +265,7 @@ export function processTower(w,p){
       break;
     case "afterRoute":
       w.afterTouch=w.newAfter;w.newAfter=null;
-      w.note("After the touch and go","Next you’ll fly "+label(w.afterTouch)+".");
+      w.note("After the touch and go","Next you’ll fly "+label(w,w.afterTouch)+".");
       if(w.accepted)w.expect("listen");else w.sequence();
       break;
     case "reportPoint":
@@ -371,7 +375,7 @@ export function turnAway(w,d){
     w.leftCall=true;
     w.traffic.hear("outbound");
   }
-  w.note("On course","The airplane turned "+label(d)+".");
+  w.note("On course","The airplane turned "+label(w,d)+".");
   let course=directions[d]??w.frame.hdg;
   if(d==="straight"&&phase!=="climb")course=w.own.hdg;
   const seconds=55+Math.round(Math.abs((w.own.hdg-course+540)%360-180)/4);
@@ -451,17 +455,17 @@ export function towerMonitor(w){
   }
 }
 export function towerCue(w,{cue,ack,ask,rw}){
-  const n=w.need,{exit,ops}=w.field;
+  const n=w.need,{exit,ops,side:pattern}=w.field;
   if(w.stayWithTower&&n==="listen"&&w.own.phase==="rollout")return cue("Exit "+ops.hand+" at "+exit,"Stay on Tower. Report only once clear if requested.");
-  if(w.awaitReport&&n==="listen")return cue(w.reportPoint==="base"?"Report turning right base":"Report abeam the numbers","Keep listening. Make the position report when you reach the reporting point.");
-  if(w.own.phase==="orbit"&&n==="listen")return cue("Making one left 360","Report when you’re back on the right downwind.");
+  if(w.awaitReport&&n==="listen")return cue(w.reportPoint==="base"?"Report turning "+pattern+" base":"Report abeam the numbers","Keep listening. Make the position report when you reach the reporting point.");
+  if(w.own.phase==="orbit"&&n==="listen")return cue("Making one "+outsideTurn(w)+" 360","Report when you’re back on the "+pattern+" downwind.");
   switch(n){
     case "immediate":return cue("Ready to go immediately?","Answer honestly and hold short. You still need a separate takeoff clearance.",ask("affirmative, ready for immediate departure"),ask("unable, we need another minute"));
     case "takeoff":if(w.delayTurn)return cue("Fly runway heading","Repeat the heading instruction and takeoff clearance. Tower will call your turn.",ack("fly runway heading, "+rw+", cleared for takeoff"));return;
     case "turnOnCourse":case "afterRoute":case "amendRoute":{
       const d=n==="afterRoute"?w.newAfter:n==="amendRoute"?w.changeTo:w.depart;
       const side=n==="amendRoute"?w.changeSide:turnSide(w,d);
-      const route=d==="closed"?"right closed traffic":side?side+" turnout":"straight out";
+      const route=d==="closed"?pattern+" closed traffic":side?side+" turnout":"straight out";
       return cue("Confirm the route",n==="afterRoute"?"This is the plan after the touch and go. Listen for your landing clearance.":"Confirm the new route before turning.",ack(route+(n==="afterRoute"?" after the touch and go":d==="closed"?", will report midfield downwind":"")));
     }
     case "afterTouch":return cue("After the touch and go","Stay for another circuit or tell Tower where you want to depart.",ask("staying in the pattern"),ask("northbound after the touch and go"));
@@ -469,20 +473,20 @@ export function towerCue(w,{cue,ack,ask,rw}){
     case "clearDelta":{
       const d=w.frame.range(w.own.p);
       const position=d>w.field.delta.radius+.6?
-        "clear of the Delta, "+Math.round(d)+" miles "+sector(w):"leaving the Delta "+label(w.depart);
+        "clear of the Delta, "+Math.round(d)+" miles "+sector(w):"leaving the Delta "+label(w,w.depart);
       return cue("Report clear of the Delta","Give your position now and listen for a frequency change.",ask(position));
     }
     case "shortQuestion":return cue("Can you make a short approach?","If you can, say so. If you need the regular pattern, tell Tower.",ask("affirmative, we can make a short approach"),ask("unable short approach"));
     case "fullQuestion":return cue("Can you make a full stop?","A full stop changes this flight. Say unable if you’d like to wait for another opportunity.",ask("affirmative, full stop"),ask("unable, request touch and go"));
     case "orbitQuestion":return cue("Can you make a 360?","Tower wants extra spacing. Say whether you can accept and wait for instructions.",ask("affirmative, able"),ask("unable"));
-    case "orbitRead":return cue("Acknowledge the 360","Include the direction. Wait until you’ve completed the turn to report downwind.",ack("one left three sixty, will report back on downwind"));
-    case "reportPoint":return cue("Acknowledge the reporting point","You’ll make the position report later. Listen for landing clearance.",ack("will report "+(w.reportPoint==="base"?"turning right base":"abeam the numbers")+", "+rw));
+    case "orbitRead":return cue("Acknowledge the 360","Include the direction. Wait until you’ve completed the turn to report downwind.",ack("one "+outsideTurn(w)+" three sixty, will report back on downwind"));
+    case "reportPoint":return cue("Acknowledge the reporting point","You’ll make the position report later. Listen for landing clearance.",ack("will report "+(w.reportPoint==="base"?"turning "+pattern+" base":"abeam the numbers")+", "+rw));
     case "markAbeam":return cue("Abeam the numbers","You’re alongside the approach end. Give Tower your position.",ask("abeam the numbers, "+rw));
-    case "markBase":return cue("Report right base","Give your position and listen for a separate landing clearance.",
-      ask((w.frame.turningOntoLeg(w.own)?"turning ":"")+"right base "+rw));
+    case "markBase":return cue("Report "+pattern+" base","Give your position and listen for a separate landing clearance.",
+      ask((w.frame.turningOntoLeg(w.own)?"turning ":"")+pattern+" base "+rw));
     case "backDownwind":return w.reportPoint==="abeam"?
-      cue("Report your current position","You’ve passed the numbers. Tell Tower where you are now.",ask("right downwind past the numbers, "+rw)):
-      cue("Back on downwind","The turn is complete. Recheck the sequence and tell Tower you’re back.",ask("back on right downwind "+rw));
+      cue("Report your current position","You’ve passed the numbers. Tell Tower where you are now.",ask(pattern+" downwind past the numbers, "+rw)):
+      cue("Back on downwind","The turn is complete. Recheck the sequence and tell Tower you’re back.",ask("back on "+pattern+" downwind "+rw));
     case "exitOnly":return w.own.phase==="clear"?
       cue("Stay on Tower","Report clear at "+exit+" and wait for Tower’s handoff.",ack("clear of "+rw+" at "+exit+", staying with you")):
       cue("Stay on Tower","Read back the exit. Wait for a handoff before switching to Ground.",ack(ops.hand+" at "+exit+", "+(w.reportClear?"will report clear":"staying with you")));

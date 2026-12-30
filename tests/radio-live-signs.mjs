@@ -52,13 +52,30 @@ function edgeCheck(p,sign){
   }
 }
 let views=0,visible=0,approaches=0;
-for(const [field,wind,seed] of [["KSQX",320,3],["KSQX",50,4],["KSQM",320,3],["KSQT",300,2],["KSQA",60,1]]){
+for(const [field,wind,seed] of [["KSQX",320,3],["KSQX",50,4],["KSQM",320,3],["KSQM",320,1],
+    ["KSQM",140,3],["KSQM",140,1],["KSQT",300,2],["KSQA",60,1]]){
   const {flight,w,drive}=pilot({field,wind,seed,start:"ramp",mission:field==="KSQX"?"taxi":"free"});
   const p=surfacePlan(w);
   if(p.secondary)metroPlan(p);
   const expected=full(p,1.7);
   assert.ok(expected.length>=(p.secondary?100:5));
   edgeCheck(p,expected.find(b=>/\d/.test(b.text)));
+  if(p.upper){
+    const mandatory=expected.filter(b=>/\d/.test(b.text));
+    assert.equal(mandatory.length,10);
+    for(const strip of [p,p.upper]){
+      const dir=strip.inverted?-1:1;
+      for(const t of strip.connectors){
+        const sign=mandatory.find(b=>b.text===t.id+t.rw);
+        assert.ok(sign,"Missing runway ID at "+t.id);
+        assert.ok(Math.abs(sign.y-t.y)<1e-6&&dir*(sign.x-t.x)>p.tw/2+sign.w/2);
+        if(t.id===w.field.ops.entry){
+          assert.equal(t.rw,w.field.rw);
+          edgeCheck(p,sign);
+        }
+      }
+    }
+  }
   const anchors=expected.map(key).sort();
   for(const k of [1.1,1.54,1.56,1.8,1.96,2.4,3.2,4.8,6]){
     const current=full(p,k);

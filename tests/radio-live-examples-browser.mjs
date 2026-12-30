@@ -137,6 +137,33 @@ try{
     assert.equal(await page.locator('#call-parts [aria-pressed=true]').count(),0);
     assert.deepEqual(await state(),before);
   }
+  async function compareRunways(){
+    const pair=page.locator(".parallel-help");
+    const [active,other,reverse]=await page.evaluate(()=>{
+      const {field:f,airport}=sim.w;
+      const ends=airport.runways.find(r=>r.ends.includes(f.rw)).ends;
+      return [f.rw,f.parallel?.rw,ends.find(end=>end!==f.rw)];
+    });
+    if(!other){assert.equal(await pair.count(),0);return;}
+    await pair.locator("summary").click();
+    assert.ok((await pair.locator("summary").innerText()).includes(active));
+    assert.ok((await pair.locator("p").first().innerText()).includes(reverse));
+    const buttons=pair.locator(".threshold");
+    assert.deepEqual(await buttons.evaluateAll(a=>a.map(s=>s.dataset.end)),[active,other].sort());
+    const before=await state();
+    for(const r of [active,other]){
+      const button=pair.locator(`[data-end="${r}"] .playback`);
+      await fits(button);
+      const n=await page.evaluate(()=>voices.length);
+      await button.click();
+      await page.waitForFunction(()=>sim.rx.muted);
+      assert.equal(await pair.locator(".audio-error").count(),0);
+      assert.equal(await page.evaluate(()=>voices.length),n+1);
+      assert.equal(await page.evaluate(()=>sim.w.field.rw),active);
+      assert.deepEqual(await state(),before);
+    }
+    await pair.locator("summary").click();
+  }
   async function preview(field,mission,wind,seed,full){
     await page.goto(home+"?field="+field+"&flight="+mission+"&wind="+wind+"&seed="+seed);
     await page.waitForFunction(()=>window.sim);
@@ -164,6 +191,7 @@ try{
     assert.deepEqual(await state(),ready);
     assert.ok(await page.evaluate(()=>voices[0]>2.5));
     if(full)await practicePhrase();
+    await compareRunways();
     await button.click();
     await page.click("#close");
     assert.deepEqual(await state(),ready);
@@ -179,6 +207,7 @@ try{
   await page.click("#split-call");
   await failPlayback(page.locator("#call-parts > div").first(),"**/radio/audio/takes/*");
   await page.click("#split-call");
+  await compareRunways();
   await page.click("#student-id summary");
   const alternate=page.locator("#student-id .short-example");
   await fits(alternate.locator("[data-sample]"));

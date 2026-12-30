@@ -1,11 +1,11 @@
-import {transitionCue,transitionRequest} from "./transition.js?v=26aa66a91c";
-import {localRunway} from "../radio/data/frequency-calls.js?v=26aa66a91c";
-import {radarCue} from "./radar.js?v=26aa66a91c";
-import {trafficCue} from "./advisory.js?v=26aa66a91c";
-import {ctafUpdate,ctafSpacing,trafficName} from "./ctaf.js?v=26aa66a91c";
-import {queueCue} from "./departure-queue.js?v=26aa66a91c";
-import {towerCue} from "./tower.js?v=26aa66a91c";
-import {radarName} from "./radar-lines.js?v=26aa66a91c";
+import {transitionCue,transitionRequest} from "./transition.js?v=312a9326a0";
+import {localRunway} from "../radio/data/frequency-calls.js?v=312a9326a0";
+import {radarCue} from "./radar.js?v=312a9326a0";
+import {trafficCue} from "./advisory.js?v=312a9326a0";
+import {ctafUpdate,ctafSpacing,trafficName} from "./ctaf.js?v=312a9326a0";
+import {queueCue} from "./departure-queue.js?v=312a9326a0";
+import {towerCue} from "./tower.js?v=312a9326a0";
+import {radarName} from "./radar-lines.js?v=312a9326a0";
 
 // Only Help displays an example. The radio evaluator knows the
 // current clearance, never the example or the original goal.
@@ -53,7 +53,10 @@ export function liveCue(flight){
       return cue("Hold position","Stay "+where+". Ground will call you back when traffic is clear.",ack("holding position "+where));
     }
     case "parkingChoice":return cue("Park or go again?","Let Ground know which way to send you.",ask(f.metro?"to the north ramp":"to the FBO ramp"),ask("request taxi back for departure"));
-    case "taxiBack":return cue("Taxi back to the runway","Repeat both taxiways and the runway. You’ll stop at the hold line for a fresh clearance.",ack(rw+", taxi back via "+f.taxiway+", "+f.hold));
+    case "taxiBack":return cue("Taxi back to the runway","Repeat both taxiways and the runway. You’ll stop at the hold line for a fresh clearance.",
+      ack(rw+", taxi back via "+f.taxiway+", "+f.hold),w.free&&f.id==="KSQM"?ask("request progressive taxi"):undefined);
+    case "backFirst":return cue("Read back the first turn","Stop on "+f.taxiway+" before "+f.hold+". Wait for Ground to give you the next turn.",
+      ack(f.entryHand+" on "+f.taxiway+", hold short of "+f.hold));
   }
 }
 
@@ -88,7 +91,7 @@ export function moreCalls(flight,current,offered=[]){
         (w.departureReplyAt==null||w.now-w.departureReplyAt>=35))
       examples.push(ask("what number are we for departure").replace(/\.$/,"?"),ask("how long is the delay").replace(/\.$/,"?"));
     if(n==="departure")examples.push(first("holding short of "+localRunway(f)+" at "+f.hold+", ready to go, westbound"),first("radio check"));
-    if(n==="report")examples.push(first("right downwind "+localRunway(f)+", request the option"));
+    if(n==="report")examples.push(first(f.side+" downwind "+localRunway(f)+", request the option"));
     if(n==="listen"&&w.plan==="tng"&&w.accepted)examples.push(ask("request eastbound departure after the touch and go"));
     if(["climb","crosswind","joiningDownwind"].includes(p)&&!w.radar)examples.push(ask("request westbound departure"));
     if(["departure","inbound","ramp","report"].includes(n)||n==="listen"&&w.accepted)

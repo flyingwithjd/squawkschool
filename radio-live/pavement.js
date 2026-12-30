@@ -1,8 +1,8 @@
 // The controller flies every circuit in a runway-relative frame. Paint
 // the airport in a single fixed frame. Only the projection between them
 // changes, never a taxiway, threshold number, ramp or compass direction.
-import {point,flightFrame,curve} from "../radio/js/frequency-motion.js?v=26aa66a91c";
-import {north,taxiGrid as g,secondary as r,airportById} from "./fields.js?v=26aa66a91c";
+import {point,flightFrame,curve} from "../radio/js/frequency-motion.js?v=312a9326a0";
+import {libertyEnds,libertyMid,libertyStrips,north,taxiGrid as g,secondary as r,airportById} from "./fields.js?v=312a9326a0";
 
 const center=-42;
 const mid=(r.top+r.bottom)/2;
@@ -31,7 +31,8 @@ export function projection(f){
   const offset=f.ops.heading-parseInt(f.baseRw)*10;
   const c=Math.round(Math.cos(offset*Math.PI/180)),s=Math.round(Math.sin(offset*Math.PI/180));
   const y=f.tower?center:0;
-  const [u,v]=f.metro?coordinates[f.rw][0]:[0,y];
+  const liberty=f.id==="KSQM"&&libertyEnds[f.rw];
+  const [u,v]=f.metro?coordinates[f.rw][0]:[0,liberty?liberty.line.v:y];
   const toChart=p=>point(u+c*p.u-s*(p.v-y),v+s*p.u+c*(p.v-y),p.ft);
   const fromChart=p=>point(c*(p.u-u)+s*(p.v-v),y-s*(p.u-u)+c*(p.v-v),p.ft);
   return {toChart,fromChart};
@@ -48,6 +49,16 @@ function bayTrack(bay,lane,start,along){
     const ease=.5+.5*Math.cos(Math.max(0,Math.abs(t)-.15)*Math.PI/.85);
     return {...point(0,0),[axis]:bay[axis]+direction*t*reach,[other]:lane+(bay[other]-lane)*ease};
   });
+}
+
+function libertyLayout(rw,project){
+  const points=libertyEnds[rw];
+  const at=p=>({...project(p),hdg:p.hdg});
+  const nodes={hs_28r:at(points.hold),clear_f:at(points.exit),rwy_28r_lu:at(points.line),
+    ramp:at(points.ramp),twy_b_w:at(points.turn),runup:at(points.bay)};
+  return {nodes,angle:points.line.hdg-270,end:250,length:4800,deltaCenter:project(point(0,libertyMid)),
+    bayPath:points.bayPath.map(project),visitorPark:points.visitorPark.map(project),
+    toHold:points.toHold.map(project),golf:null};
 }
 
 function metroLayout(f,airport,project){
@@ -102,7 +113,7 @@ function alternateApron(f,airport){
   const rev=p=>point(-p.u,2*y-p.v);
   const reverse={...f,rw:f.tower?"14":f.id==="KSQT"?"12":"6"};
   reverse.ops={heading:parseInt(reverse.rw)*10};
-  const layout=reciprocalLayout(reverse,airport,rev);
+  const layout=f.id==="KSQM"?libertyLayout("14R",rev):reciprocalLayout(reverse,airport,rev);
   const frame=flightFrame(reverse,airport,layout);
   const path=curve([frame.exit,...frame.visitorPark].map(rev));
   const lane=rev(frame.turn).v;
@@ -112,14 +123,21 @@ function alternateApron(f,airport){
 }
 export function liveFrame(f,airport){
   const {fromChart,toChart}=projection(f);
-  const layout=f.metro?metroLayout(f,airport,fromChart):f.rw!==f.baseRw?reciprocalLayout(f,airport,fromChart):null;
+  const liberty=f.id==="KSQM"&&libertyEnds[f.rw];
+  const layout=liberty?libertyLayout(f.rw,fromChart):f.metro?metroLayout(f,airport,fromChart):
+    f.rw!==f.baseRw?reciprocalLayout(f,airport,fromChart):null;
   const frame=flightFrame(f,airport,layout);
   // Leave the entire aircraft symbol behind the two solid stripes,
   // even in the compact approach view on a phone.
   if(!layout)frame.hold.v=f.tower?-76:-32;
   const base=airportById(f.id);
-  const mapLayout=f.metro?metroLayout({...base,ops:{heading:320}},airport,p=>p):null;
-  const chart=f.rw===f.baseRw?frame:flightFrame(base,airport,mapLayout);
+  const mapLayout=liberty?libertyLayout("32L",p=>p):
+    f.metro?metroLayout({...base,ops:{heading:320}},airport,p=>p):null;
+  const chart=!liberty&&f.rw===f.baseRw?frame:flightFrame(base,airport,mapLayout);
+  if(liberty){
+    chart.liberty=frame.liberty=libertyStrips;
+    chart.down=toChart(point(0,frame.down)).v;
+  }
   if(f.metro){
     chart.secondary=frame.secondary=r;
     frame.north={...fromChart(north),hdg:north.hdg};
@@ -128,7 +146,7 @@ export function liveFrame(f,airport){
   chart.active=f.rw;
   chart.mapPoint=toChart;
   chart.deltaCenter=toChart(frame.deltaCenter);
-  // The right-traffic circuit is flown relative to the active direction.
+  // The circuit is flown relative to the active runway and traffic side.
   // The map and inset use these bounds even for a vertical runway.
   const extent=[point(-frame.baseUp,frame.center),point(frame.baseUp,frame.center),
     point(-frame.baseUp,frame.down),point(frame.baseUp,frame.down)].map(toChart);

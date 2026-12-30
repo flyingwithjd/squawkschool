@@ -153,7 +153,8 @@ for(const [need,delay] of [["crossReport",52],["crossReport",110],["outboundRead
   s.drive(w=>w.need==="report");
   s.advance(21);
   s.until(()=>!s.air.busy);
-  s.check("right downwind","midfield right downwind",/past midfield/);
+  const side=s.w.field.side;
+  s.check(side+" downwind","midfield "+side+" downwind",/past midfield/);
   s.complete();
 }
 
@@ -352,13 +353,14 @@ for(const [seed,need] of [[1,"exit"],[2,"exitOnly"]]){
 for(const [seed,need] of [[1,"exit"],[2,"exitOnly"]]){
   const s=setup("KSQM","arrival",seed,need);
   assert.equal(s.w.own.phase,"rollout");
-  s.check("right at","clear of runway three two at",/still on/);
-  s.check("right at","turning right off runway three two at");
-  s.check("right at","will report clear at");
+  const turn=s.w.field.ops.hand,rw=s.w.field.rw;
+  s.check(turn+" at","clear of runway "+rw+" at",/still on/);
+  s.check(turn+" at","turning "+turn+" off runway "+rw+" at");
+  s.check(turn+" at","will report clear at");
   s.until(()=>s.w.own.phase==="clear"&&!s.air.busy);
   const h=s.flight.help();
-  assert.match(h.example,/clear .*Foxtrot/);
-  assert.doesNotMatch(h.example,/will report|right at/);
+  assert.match(h.example,new RegExp("clear .*"+s.w.field.exit));
+  assert.doesNotMatch(h.example,/will report|(?:^|, )(?:left|right) at/);
   if(need==="exit")s.check("clear at","clear of runway one six at",/three two/);
   s.send();
   assert.notEqual(s.w.need,"clearTower");
@@ -368,7 +370,7 @@ for(const [seed,need] of [[1,"exit"],[2,"exitOnly"]]){
 }
 {
   const s=setup("KSQM","vectors",4,"departure");
-  s.check("holding short","at the ramp",/holding short at Mike/);
+  s.check("holding short","at the ramp",new RegExp("holding short at "+s.w.field.hold));
 }
 // Repeating a traffic advisory must follow the same target. Compute the
 // relative bearing independently of the recording selector.
@@ -418,7 +420,8 @@ for(const message of ["negative contact","say again","traffic in sight"]){
 // With Tower, both cancellation and readback must be heard. On CTAF,
 // the pilot stays short and updates traffic without an ATC instruction.
 for(const field of ["KSQM","KSQA"]){
-  const s=pilot({field,mission:field==="KSQM"?"vectors":"touch",seed:32},1);
+  // Use a primary-strip visitor. The other strip has its own slot.
+  const s=pilot({field,mission:field==="KSQM"?"vectors":"touch",seed:field==="KSQM"?5:32},1);
   const {w,air}=s;
   s.until(()=>air.active?.who&&((air.active.station==="tower"&&air.active.text.includes("cleared for takeoff"))||
      air.active.station==="ctaf"&&/departing Runway|taking Runway/.test(air.active.text))&&
@@ -521,7 +524,7 @@ for(const [mission,seed,start,end,bad] of [
 for(const [mission,need,to,act] of [["laps","exit","clear","exit"],["stop","reportNext","crosswind","pattern"]]){
   // With the recorded voices this stop-and-go has an open crosswind,
   // so Tower asks for midfield before the pilot reaches the turn.
-  const s=setup("KSQM",mission,mission==="laps"?0:4,need);
+  const s=setup("KSQM",mission,mission==="laps"?0:18,need);
   if(need==="reportNext")assert.equal(s.w.own.phase,"climb");
   const {w,air,flight}=s;
   s.advance(Math.max(0,w.own.remaining-3));
