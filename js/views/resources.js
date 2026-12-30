@@ -1,11 +1,11 @@
-import { regulationUrl, studyManuals } from "../../data/source-links.js?v=9f2f476199";
-import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=9f2f476199";
-import { drawing } from "./illustrations.js?v=9f2f476199";
-import { h, toast, download } from "../core/util.js?v=9f2f476199";
-import { navigate } from "../core/route.js?v=9f2f476199";
-import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=9f2f476199";
-import { ktHistory, ktDay } from "../core/kthist.js?v=9f2f476199";
-import { page, foot } from "./layout.js?v=9f2f476199";
+import { regulationUrl, studyManuals } from "../../data/source-links.js?v=4b124b0b31";
+import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=4b124b0b31";
+import { drawing } from "./illustrations.js?v=4b124b0b31";
+import { h, toast, download } from "../core/util.js?v=4b124b0b31";
+import { navigate } from "../core/route.js?v=4b124b0b31";
+import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=4b124b0b31";
+import { ktHistory, ktDay } from "../core/kthist.js?v=4b124b0b31";
+import { page, foot } from "./layout.js?v=4b124b0b31";
 
 export function tools(host) {
   const p = page(host); const sims = (S().sims || []).filter(s => /^s[1-4]$/.test(s.stage)); const kt = ktHistory(), last = kt[kt.length - 1];

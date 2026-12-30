@@ -1,17 +1,17 @@
 // Optional, unscored practice after a miss or an uncertain answer. Load only
 // on request. Closing the sheet returns to the same explanation and scroll.
-import { h, shuffle, loadPart } from "../core/util.js?v=9f2f476199";
-import { citationLinks, pohLocator } from "../core/publications.js?v=9f2f476199";
-import { lookupTable } from "../viz/lookup-table.js?v=9f2f476199";
-import { mathIndex } from "../../data/math-index.js?v=9f2f476199";
-import { reviewSkill, reviewRunways } from "../../data/math-review.js?v=9f2f476199";
-import { icon } from "./study-tools.js?v=9f2f476199";
-import { revealStudyPanel } from "./studyhelp.js?v=9f2f476199";
-import { mathPractice } from "./math-practice.js?v=9f2f476199";
-import { loadPractice, loadLesson } from "./lesson-content.js?v=9f2f476199";
-import { pagesOf } from "../core/flow.js?v=9f2f476199";
-import { answerEntry, revealAnswer } from "../core/answer-entry.js?v=9f2f476199";
-import { runwayFields } from "../core/runway-math.js?v=9f2f476199";
+import { h, shuffle, loadPart } from "../core/util.js?v=4b124b0b31";
+import { citationLinks, pohLocator } from "../core/publications.js?v=4b124b0b31";
+import { lookupTable } from "../viz/lookup-table.js?v=4b124b0b31";
+import { mathIndex } from "../../data/math-index.js?v=4b124b0b31";
+import { reviewSkill, reviewRunways } from "../../data/math-review.js?v=4b124b0b31";
+import { icon } from "./study-tools.js?v=4b124b0b31";
+import { revealStudyPanel } from "./studyhelp.js?v=4b124b0b31";
+import { mathPractice } from "./math-practice.js?v=4b124b0b31";
+import { loadPractice, loadLesson } from "./lesson-content.js?v=4b124b0b31";
+import { pagesOf } from "../core/flow.js?v=4b124b0b31";
+import { answerEntry, revealAnswer } from "../core/answer-entry.js?v=4b124b0b31";
+import { runwayFields } from "../core/runway-math.js?v=4b124b0b31";
 
 function summary(symbol,title) {
   const el=h("summary",{});

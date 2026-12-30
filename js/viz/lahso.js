@@ -1,11 +1,11 @@
 // AIM 4-3-11. Longitudinal distances to scale. The sight line marks the
 // stopping limit of the airplane, not a wheel location or a clearance.
-import {frame,chips,slider} from "./base.js?v=9f2f476199";
-import {s} from "../core/util.js?v=9f2f476199";
-import {box,label,line,group,path,many,grid,dim,red,ink,gold,num} from "./plot.js?v=9f2f476199";
-import {shadow,steel,edge} from "./drafting.js?v=9f2f476199";
-import {taxiTrainer} from "./runway-boundary.js?v=9f2f476199";
-import {paintNumber} from "./number-paint.js?v=9f2f476199";
+import {frame,chips,slider} from "./base.js?v=4b124b0b31";
+import {s} from "../core/util.js?v=4b124b0b31";
+import {box,label,line,group,path,many,grid,dim,red,ink,gold,num} from "./plot.js?v=4b124b0b31";
+import {shadow,steel,edge} from "./drafting.js?v=4b124b0b31";
+import {taxiTrainer} from "./runway-boundary.js?v=4b124b0b31";
+import {paintNumber} from "./number-paint.js?v=4b124b0b31";
 const ALD=2800,RWY=6000;
 const y=ft=>241-ft*228/RWY;
 const hy=y(ALD);

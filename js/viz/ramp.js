@@ -1,10 +1,10 @@
 // Match a control input to the surfaces it moves. Picking a component on
 // the Skyhawk and using a button share the same state, including in 2D.
-import { h } from "../core/util.js?v=9f2f476199";
+import { h } from "../core/util.js?v=4b124b0b31";
 
-import { partButtons, ivoryParts } from "./part-preview.js?v=9f2f476199";
-import { illustrateTerms } from "../core/rich.js?v=9f2f476199";
-import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=9f2f476199";
+import { partButtons, ivoryParts } from "./part-preview.js?v=4b124b0b31";
+import { illustrateTerms } from "../core/rich.js?v=4b124b0b31";
+import { PARTS, MAP, SUBS, PARENT, majors } from "./skyhawk-parts.js?v=4b124b0b31";
 
 // Keep one viewing angle while comparing inputs. The student's View
 // adjustment survives centering the controls and visiting the parts tour.

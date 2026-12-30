@@ -1,9 +1,9 @@
 // Two climbs, same scales, no wind. Horizontal speeds and rates are
 // invented for arithmetic. The surrounding lesson has the 172S data.
-import { h,s } from "../core/util.js?v=9f2f476199";
-import { frame, chips } from "./base.js?v=9f2f476199";
-import { gold,dim,ink,blue,bg,line,box,path,dot,label,many } from "./plot.js?v=9f2f476199";
-import { aircraft,ridges,hangar,pine } from "./drafting.js?v=9f2f476199";
+import { h,s } from "../core/util.js?v=4b124b0b31";
+import { frame, chips } from "./base.js?v=4b124b0b31";
+import { gold,dim,ink,blue,bg,line,box,path,dot,label,many } from "./plot.js?v=4b124b0b31";
+import { aircraft,ridges,hangar,pine } from "./drafting.js?v=4b124b0b31";
 export function climbs(sameTime){
   return [[60,600],[80,700]].map(([kt,rate])=>{
     const min=sameTime ? 1 : 60/kt;

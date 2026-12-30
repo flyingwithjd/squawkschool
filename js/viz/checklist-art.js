@@ -1,16 +1,16 @@
 // Lightweight line drawings. All motion follows input, with no render loop.
 // Text equivalents of instrument readings and discrepancies are in the card.
-import { yokeMark } from "./yoke.js?v=9f2f476199";
-import {water,iceEdge,surface,tail,tieDown,airplane,braking,taxiIn} from "./checklist-scenes.js?v=9f2f476199";
+import { yokeMark } from "./yoke.js?v=4b124b0b31";
+import {water,iceEdge,surface,tail,tieDown,airplane,braking,taxiIn} from "./checklist-scenes.js?v=4b124b0b31";
 import {standbySwitch,eltRemote,breakers,alerts,electrical,engineGauge,ammeter,airspeed,tachometer,calibration,
-  barometer,flightDirector,display,radios} from "./checklist-panel.js?v=9f2f476199";
-import {pitot, fitting} from "./pressure-openings.js?v=9f2f476199";
-import {controlLock,fuelSelector,fuelShutoff,ventilation,windshield,restraints,seatBack,cabinAccess,extinguisher} from "./cockpit-details.js?v=9f2f476199";
-import { sampleCup as cup } from "./sample-cup.js?v=9f2f476199";
-import {alphaSign,holdLines,taxiTrainer} from "./runway-boundary.js?v=9f2f476199";
-import {mainWheel,noseWheel,rearTire} from "./wheel-detail.js?v=9f2f476199";
-import {tankCheck,fuelIndications} from "./fuel-check.js?v=9f2f476199";
-import { esc } from "../core/util.js?v=9f2f476199";
+  barometer,flightDirector,display,radios} from "./checklist-panel.js?v=4b124b0b31";
+import {pitot, fitting} from "./pressure-openings.js?v=4b124b0b31";
+import {controlLock,fuelSelector,fuelShutoff,ventilation,windshield,restraints,seatBack,cabinAccess,extinguisher} from "./cockpit-details.js?v=4b124b0b31";
+import { sampleCup as cup } from "./sample-cup.js?v=4b124b0b31";
+import {alphaSign,holdLines,taxiTrainer} from "./runway-boundary.js?v=4b124b0b31";
+import {mainWheel,noseWheel,rearTire} from "./wheel-detail.js?v=4b124b0b31";
+import {tankCheck,fuelIndications} from "./fuel-check.js?v=4b124b0b31";
+import { esc } from "../core/util.js?v=4b124b0b31";
 const planePath=new URL("../../assets/skyhawk-plan.webp",import.meta.url).href;
 const rampPath=new URL("../../assets/skyhawk-ramp.webp",import.meta.url).href;
 const sidePath=new URL("../../assets/skyhawk-side.webp",import.meta.url).href;

@@ -1,10 +1,10 @@
 // The second picture carries the consequences forward, including the
 // risks that remain after a pilot removes a single source of pressure.
-import {ink,dim,gold,red,green,blue,bg,box,line,path,label,dot,many,group,arrow} from "./plot.js?v=9f2f476199";
-import {edge,shadow,metal,steel,aircraft,overhead,hangar,ridges,pine,halo} from "./drafting.js?v=9f2f476199";
-import {profile} from "./pilot-profile.js?v=9f2f476199";
-import {cumulus,layer} from "./weather-art.js?v=9f2f476199";
-import {runwayIcon,hills,town,river,road} from "./map-ink.js?v=9f2f476199";
+import {ink,dim,gold,red,green,blue,bg,box,line,path,label,dot,many,group,arrow} from "./plot.js?v=4b124b0b31";
+import {edge,shadow,metal,steel,aircraft,overhead,hangar,ridges,pine,halo} from "./drafting.js?v=4b124b0b31";
+import {profile} from "./pilot-profile.js?v=4b124b0b31";
+import {cumulus,layer} from "./weather-art.js?v=4b124b0b31";
+import {runwayIcon,hills,town,river,road} from "./map-ink.js?v=4b124b0b31";
 
 const navy="#15273c";
 const title=(x,y,what,c=ink)=>label(x,y,what,c,"middle",15);

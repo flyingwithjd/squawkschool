@@ -1,10 +1,10 @@
 // The flight instruments in six-pack order plus tachometer and CDI, grouped the way PHAK Ch 3 groups them. Group chips ligh
 // one group; situation chips change attitude or power: the control instruments (attitude, tachometer) move first and the
 // performance instruments follow a moment later (PHAK 3 / AFH attitude flying). Readings are examples, not POH numbers.
-import { asi, alt, vsi, ai, hi, tc, tach, cdi } from "./round-gauges.js?v=9f2f476199";
-import { frame, chips } from "./base.js?v=9f2f476199";
-import { h, reduced } from "../core/util.js?v=9f2f476199";
-import { rich } from "../core/rich.js?v=9f2f476199";
+import { asi, alt, vsi, ai, hi, tc, tach, cdi } from "./round-gauges.js?v=4b124b0b31";
+import { frame, chips } from "./base.js?v=4b124b0b31";
+import { h, reduced } from "../core/util.js?v=4b124b0b31";
+import { rich } from "../core/rich.js?v=4b124b0b31";
 
 // Situations: control instruments change first, performance instruments follow (example readings).
 const SIT = {

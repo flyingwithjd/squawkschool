@@ -1,9 +1,9 @@
 // Solo route checks for a private pilot student, §61.93. The distance
 // from home is measured to the airport or turn point, not along the track.
-import {chips} from "./base.js?v=9f2f476199";
-import {weatherWindow,stream} from "./weather-window.js?v=9f2f476199";
-import {path,box,group,dot,grid,label,line,many,dim,ink,gold,bg,blue} from "./plot.js?v=9f2f476199";
-import {halo,edge,shadow} from "./drafting.js?v=9f2f476199";
+import {chips} from "./base.js?v=4b124b0b31";
+import {weatherWindow,stream} from "./weather-window.js?v=4b124b0b31";
+import {path,box,group,dot,grid,label,line,many,dim,ink,gold,bg,blue} from "./plot.js?v=4b124b0b31";
+import {halo,edge,shadow} from "./drafting.js?v=4b124b0b31";
 
 export const routes=[
   ["Pattern",0,"Stay in the home pattern","The student will fly circuits at the training airport. Check the local solo training and endorsement, the airplane, the date and every limit. This plan alone adds no destination or distance requirement under §61.93."],

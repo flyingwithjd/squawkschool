@@ -1,13 +1,13 @@
 // Visual pilotage, a VORTAC cross-check and a diversion on the same
 // fictional sectional used earlier in Navigation. All geometry in 0.5 NM.
-import {frame,chips} from "./base.js?v=9f2f476199";
-import {s,h} from "../core/util.js?v=9f2f476199";
-import {line,group,dot,path,ink,gold,green,plane} from "./plot.js?v=9f2f476199";
-import {shadow} from "./drafting.js?v=9f2f476199";
-import {chart,features} from "./sectional.js?v=9f2f476199";
-import {fieldStrip,FIELDS} from "./chart-key.js?v=9f2f476199";
-import {AP,VOR,OBS,TALL,LAKE,RST,CLSD_R,riverY,hwyY,railX,selected} from "./nav-map.js?v=9f2f476199";
-import {bearing,circle} from "./wind-math.js?v=9f2f476199";
+import {frame,chips} from "./base.js?v=4b124b0b31";
+import {s,h} from "../core/util.js?v=4b124b0b31";
+import {line,group,dot,path,ink,gold,green,plane} from "./plot.js?v=4b124b0b31";
+import {shadow} from "./drafting.js?v=4b124b0b31";
+import {chart,features} from "./sectional.js?v=4b124b0b31";
+import {fieldStrip,FIELDS} from "./chart-key.js?v=4b124b0b31";
+import {AP,VOR,OBS,TALL,LAKE,RST,CLSD_R,riverY,hwyY,railX,selected} from "./nav-map.js?v=4b124b0b31";
+import {bearing,circle} from "./wind-math.js?v=4b124b0b31";
 const VAR=6,GS=110,GPH=8.5;
 const SRC='<span class="src">FAA Aeronautical Chart User’s Guide · PHAK 16</span>';
 const item={

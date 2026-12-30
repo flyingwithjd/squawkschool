@@ -1,10 +1,10 @@
-import { preloadImports, version as moduleBuild } from "./core/preload.js?v=9f2f476199";
-import { S, exportJSON } from "./core/store.js?v=9f2f476199";
-import { h, download } from "./core/util.js?v=9f2f476199";
-import { unlockedAtLoad, whenUnlocked, watchStartup, retryStartup } from "./gate.js?v=9f2f476199";
-import { destroyAll } from "./viz/index.js?v=9f2f476199";
-import { beginVisit, initNavigation } from "./core/navigation.js?v=9f2f476199";
-import { normalizePath, interceptLinks, routePath, routes } from "./core/route.js?v=9f2f476199";
+import { preloadImports, version as moduleBuild } from "./core/preload.js?v=4b124b0b31";
+import { S, exportJSON } from "./core/store.js?v=4b124b0b31";
+import { h, download } from "./core/util.js?v=4b124b0b31";
+import { unlockedAtLoad, whenUnlocked, watchStartup, retryStartup } from "./gate.js?v=4b124b0b31";
+import { destroyAll } from "./viz/index.js?v=4b124b0b31";
+import { beginVisit, initNavigation } from "./core/navigation.js?v=4b124b0b31";
+import { normalizePath, interceptLinks, routePath, routes } from "./core/route.js?v=4b124b0b31";
 const main = document.getElementById("main");
 const VIZ_HOST = ".viz, .figv, .hero172";
 function blockVizSelect(e) { if (e.target && e.target.closest && e.target.closest(VIZ_HOST)) e.preventDefault(); }
@@ -31,7 +31,7 @@ async function resolvePage(path) {
     const match = path.match(pattern);
     if (!match) continue;
     if (name === "home" && !Object.keys(S().lessons).length && !Object.keys(S().items).length && !S().studyPlan?.length) {
-      return {nav, mount:(await import("./views/welcome.js?v=9f2f476199")).welcome};
+      return {nav, mount:(await import("./views/welcome.js?v=4b124b0b31")).welcome};
     }
     preloadImports("js/views/"+file);
     if (file==="lesson" || file==="teach") preloadImports(file+"/"+match[1]);
@@ -40,7 +40,7 @@ async function resolvePage(path) {
     if (name === "acs" && !args[0]) args[0] = new URLSearchParams(location.search).get("q") || "";
     // A view imports its own controls. Racing those imports here doubles
     // some requests in WebKit and loads definitions on pages without terms.
-    const view = await import(`./views/${file}.js?v=9f2f476199`);
+    const view = await import(`./views/${file}.js?v=4b124b0b31`);
     const mount = name.startsWith("prepare")
       ? await view[name](...args) : host => view[name](host, ...args);
     return {nav, mount};

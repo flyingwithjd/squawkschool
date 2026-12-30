@@ -1,8 +1,8 @@
-import {chips} from "./base.js?v=9f2f476199";
-import {weatherWindow} from "./weather-window.js?v=9f2f476199";
-import {path,many,label,dot,group,box,ink,gold,dim,red,green} from "./plot.js?v=9f2f476199";
-import {edge,steel,shadow} from "./drafting.js?v=9f2f476199";
-import {oxygenStage} from "./oxygen-route.js?v=9f2f476199";
+import {chips} from "./base.js?v=4b124b0b31";
+import {weatherWindow} from "./weather-window.js?v=4b124b0b31";
+import {path,many,label,dot,group,box,ink,gold,dim,red,green} from "./plot.js?v=4b124b0b31";
+import {edge,steel,shadow} from "./drafting.js?v=4b124b0b31";
+import {oxygenStage} from "./oxygen-route.js?v=4b124b0b31";
 
 const cases=[
   ["Normal","Air to tissue","Oxygen moves from the lungs into the blood. Hemoglobin carries it, circulating blood delivers it and the tissues use it. Select a cause to change one link.","Normal transfer","Oxygen reaches the tissues."],

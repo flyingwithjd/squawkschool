@@ -1,9 +1,9 @@
 // Shared exterior geometry for the home banner and Radio. Coordinates in the station
 // tables are feet aft of the spinner, height, and distance to starboard.
 // These are display models, independent of the trainer's articulated airframe.
-import {EDGE as ink,RIB as seam,RIM as rim} from "./airframe-wire.js?v=9f2f476199";
-import {cabinCurve,section,sectionWidth} from "./cabin-curve.js?v=9f2f476199";
-import {exteriorBatches} from "./skyhawk-skin.js?v=9f2f476199";
+import {EDGE as ink,RIB as seam,RIM as rim} from "./airframe-wire.js?v=4b124b0b31";
+import {cabinCurve,section,sectionWidth} from "./cabin-curve.js?v=4b124b0b31";
+import {exteriorBatches} from "./skyhawk-skin.js?v=4b124b0b31";
 
 const {PI,sin,cos,sqrt,abs}=Math, tau=2*PI;
 const sides=[-1,1],mix=(a,b,t)=>a+(b-a)*t;

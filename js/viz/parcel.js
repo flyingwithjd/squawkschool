@@ -1,10 +1,10 @@
 // AWH 12–13. Idealized constant rates, no mixing. Compare both
 // temperatures at one height and keep those readings still during motion.
-import {slider, chips, sceneClock} from "./base.js?v=9f2f476199";
-import {weatherWindow} from "./weather-window.js?v=9f2f476199";
-import {reduced} from "../core/util.js?v=9f2f476199";
-import {line,path,label,box,arrow,blue,gold,dim,ink,many,dot,green} from "./plot.js?v=9f2f476199";
-import {hangar,pine,edge,halo} from "./drafting.js?v=9f2f476199";
+import {slider, chips, sceneClock} from "./base.js?v=4b124b0b31";
+import {weatherWindow} from "./weather-window.js?v=4b124b0b31";
+import {reduced} from "../core/util.js?v=4b124b0b31";
+import {line,path,label,box,arrow,blue,gold,dim,ink,many,dot,green} from "./plot.js?v=4b124b0b31";
+import {hangar,pine,edge,halo} from "./drafting.js?v=4b124b0b31";
 
 const surface=20, lift=3; // °C, thousands of feet
 const x=t=>130+(t+5)*5.85;

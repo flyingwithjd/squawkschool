@@ -1,10 +1,10 @@
-import { preloadImports } from "../core/preload.js?v=9f2f476199";
-import { sourceDetails } from "../core/publications.js?v=9f2f476199";
-import pageIndex from "../../data/pageindex.js?v=9f2f476199";
-import { visitState } from "../core/navigation.js?v=9f2f476199";
-import { h, esc, loadPart } from "../core/util.js?v=9f2f476199";
-import { dictionary, findDefinition, loadDictionary } from "../core/dictionary.js?v=9f2f476199";
-import { page } from "./layout.js?v=9f2f476199";
+import { preloadImports } from "../core/preload.js?v=4b124b0b31";
+import { sourceDetails } from "../core/publications.js?v=4b124b0b31";
+import pageIndex from "../../data/pageindex.js?v=4b124b0b31";
+import { visitState } from "../core/navigation.js?v=4b124b0b31";
+import { h, esc, loadPart } from "../core/util.js?v=4b124b0b31";
+import { dictionary, findDefinition, loadDictionary } from "../core/dictionary.js?v=4b124b0b31";
+import { page } from "./layout.js?v=4b124b0b31";
 
 const references = () => Promise.all([
   loadDictionary(), loadPart(import.meta.url,"./examples.js").catch(()=>null)

@@ -1,6 +1,6 @@
-import { secKey } from "../../data/catalog.js?v=9f2f476199";
-import { openStudyDialog } from "./studyhelp.js?v=9f2f476199";
-import { h, loadPart } from "../core/util.js?v=9f2f476199";
+import { secKey } from "../../data/catalog.js?v=4b124b0b31";
+import { openStudyDialog } from "./studyhelp.js?v=4b124b0b31";
+import { h, loadPart } from "../core/util.js?v=4b124b0b31";
 
 // A quiz already has the question. Review can offer the same unscored
 // exercise using only its catalog entry until the student asks for it.

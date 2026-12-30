@@ -9,11 +9,11 @@
 // airplane master also remove autopilot power. Default modes on engage (roll and pitch hold) follow the GFC 700; the
 // sped-up time, turn rate and climb rate shown here are illustrative.
 // The servos lit here are the generic idea (roll servo -> ailerons, pitch servo -> elevator, trim servo -> trim tab).
-import {verticalModes,climbStep} from "./afcs.js?v=9f2f476199";
-import { frame, chips, row } from "./base.js?v=9f2f476199";
-import { h } from "../core/util.js?v=9f2f476199";
-import { planeStage } from "./planestage.js?v=9f2f476199";
-import { tags3d, surfaceLabel } from "./tags3d.js?v=9f2f476199";
+import {verticalModes,climbStep} from "./afcs.js?v=4b124b0b31";
+import { frame, chips, row } from "./base.js?v=4b124b0b31";
+import { h } from "../core/util.js?v=4b124b0b31";
+import { planeStage } from "./planestage.js?v=4b124b0b31";
+import { tags3d, surfaceLabel } from "./tags3d.js?v=4b124b0b31";
 const tw = (v, t, s) => (Math.abs(t - v) <= s ? t : v + Math.sign(t - v) * s);
 const STEPS = [["grasp", "1 · Grasp wheel"], ["disc", "2 · Hold A/P DISC"], ["trim", "3 · Trim by hand"], ["cb", "4 · Pull AP breaker"], ["rel", "5 · Release DISC"]];
 const SAY = {

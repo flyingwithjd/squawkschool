@@ -8,7 +8,7 @@ export function yokeMark(x,y,width) {
 // self-contained so a dropped request cannot leave both wheels blank.
 export function cockpitMarkURL() {
   const symbol=document.getElementById("squawk");
-  if(!symbol)return new URL("../../assets/brand/squawk-mark.svg?v=9f2f476199",import.meta.url).href;
+  if(!symbol)return new URL("../../assets/brand/squawk-mark.svg?v=4b124b0b31",import.meta.url).href;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="294" height="102" viewBox="${symbol.getAttribute("viewBox")}">${symbol.innerHTML}</svg>`;
   return "data:image/svg+xml,"+encodeURIComponent(svg);
 }

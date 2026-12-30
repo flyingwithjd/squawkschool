@@ -1,13 +1,13 @@
 // Optional cockpit drills for the lessons and checklist library.
 // Sources: C172S POH 4 (round-gauge and NAV III), AFH 1 and 2, PHAK 2.
-import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=9f2f476199";
-import { equipmentIds } from "./practice-controls.js?v=9f2f476199";
-import { procedureDeck } from "./procedure-deck.js?v=9f2f476199";
-import { propSafety } from "./prop-safety.js?v=9f2f476199";
-import { frame, chips, row } from "./base.js?v=9f2f476199";
-import { h, s, esc, reduced } from "../core/util.js?v=9f2f476199";
-import { rich as linkedTerms, plainTerms } from "../core/rich.js?v=9f2f476199";
-import { DRILLS } from "./normal-drills.js?v=9f2f476199";
+import { preferredPanel,rememberPanel } from "../core/skyhawk.js?v=4b124b0b31";
+import { equipmentIds } from "./practice-controls.js?v=4b124b0b31";
+import { procedureDeck } from "./procedure-deck.js?v=4b124b0b31";
+import { propSafety } from "./prop-safety.js?v=4b124b0b31";
+import { frame, chips, row } from "./base.js?v=4b124b0b31";
+import { h, s, esc, reduced } from "../core/util.js?v=4b124b0b31";
+import { rich as linkedTerms, plainTerms } from "../core/rich.js?v=4b124b0b31";
+import { DRILLS } from "./normal-drills.js?v=4b124b0b31";
 const MASTER = ["malt", "mbat"];
 const AVN = (pn) => (pn === "g" ? ["bus1", "bus2"] : "avn");
 // ---------- engine start (shared by GL1 Start and taxi and FW1 Before start) ----------

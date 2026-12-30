@@ -1,2 +1,2 @@
-import {mount as instrument} from "./vor.js?v=9f2f476199";
+import {mount as instrument} from "./vor.js?v=4b124b0b31";
 export const mount=host=>instrument(host,{beacon:true});

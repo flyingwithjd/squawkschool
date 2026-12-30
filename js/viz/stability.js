@@ -1,9 +1,9 @@
 // A side view of the two balancing moments about the moving center of gravity.
-import { levelTrim, gustResponse, gustPeak, gustWindow, gustEnd, airplaneWeight, wingStation, tailStation } from "./pitch-trim.js?v=9f2f476199";
-import { frame, slider, readout, showPlayback } from "./base.js?v=9f2f476199";
-import { placeProjected } from "./label-layout.js?v=9f2f476199";
-import { planeStage } from "./planestage.js?v=9f2f476199";
-import { h, reduced } from "../core/util.js?v=9f2f476199";
+import { levelTrim, gustResponse, gustPeak, gustWindow, gustEnd, airplaneWeight, wingStation, tailStation } from "./pitch-trim.js?v=4b124b0b31";
+import { frame, slider, readout, showPlayback } from "./base.js?v=4b124b0b31";
+import { placeProjected } from "./label-layout.js?v=4b124b0b31";
+import { planeStage } from "./planestage.js?v=4b124b0b31";
+import { h, reduced } from "../core/util.js?v=4b124b0b31";
 const XF = 3.62, X = (fs) => XF - fs / 12;          // model x (ft, +x nose) from a fuselage station in inches (firewall = FS 0)
 const XCOL=X(wingStation), XV=fs=>XCOL+(X(fs)-XCOL)*3;
 const YB=4.6, XT=X(tailStation), YT=4.62, ACC=0xffad42;

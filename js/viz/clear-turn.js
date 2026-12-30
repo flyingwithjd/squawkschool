@@ -1,10 +1,10 @@
 // AIM 4-4-15. A section through the seating position viewed from aft.
 // Hold the eye and the traffic fixed while rotating the airframe. Resolve
 // occlusion in aircraft coordinates against the two edges of the wing.
-import { frame,chips } from "./base.js?v=9f2f476199";
-import { s } from "../core/util.js?v=9f2f476199";
-import { label,group,path,line,dot,many,grid,rad,dim,blue,gold,ink,green,red } from "./plot.js?v=9f2f476199";
-import { metal,steel,edge,shadow,aircraft,halo,bracket } from "./drafting.js?v=9f2f476199";
+import { frame,chips } from "./base.js?v=4b124b0b31";
+import { s } from "../core/util.js?v=4b124b0b31";
+import { label,group,path,line,dot,many,grid,rad,dim,blue,gold,ink,green,red } from "./plot.js?v=4b124b0b31";
+import { metal,steel,edge,shadow,aircraft,halo,bracket } from "./drafting.js?v=4b124b0b31";
 const cx=251,cy=117;
 function shape(high){
   return high?[[-19,-18],[-175,-29],[-175,-23],[-19,-7]]:

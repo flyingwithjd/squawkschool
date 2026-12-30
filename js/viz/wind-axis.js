@@ -1,11 +1,11 @@
 // PHAK 11, component chart. AFH 9, crab on final. Both references are
 // magnetic. The wind and runway are fixed when the measurement rotates.
-import {frame,chips} from "./base.js?v=9f2f476199";
-import {s} from "../core/util.js?v=9f2f476199";
-import {windTriangle,bearing} from "./wind-math.js?v=9f2f476199";
-import {overhead,edge,steel,shadow,halo,badge} from "./drafting.js?v=9f2f476199";
-import {arrow,box,dim,dot,gold,grid,ink,label,line,many,num,path,rad,blue} from "./plot.js?v=9f2f476199";
-import {paintNumber} from "./number-paint.js?v=9f2f476199";
+import {frame,chips} from "./base.js?v=4b124b0b31";
+import {s} from "../core/util.js?v=4b124b0b31";
+import {windTriangle,bearing} from "./wind-math.js?v=4b124b0b31";
+import {overhead,edge,steel,shadow,halo,badge} from "./drafting.js?v=4b124b0b31";
+import {arrow,box,dim,dot,gold,grid,ink,label,line,many,num,path,rad,blue} from "./plot.js?v=4b124b0b31";
+import {paintNumber} from "./number-paint.js?v=4b124b0b31";
 
 const course=360,tas=65;
 const weather=[[30,15],[330,15],[30,26]];

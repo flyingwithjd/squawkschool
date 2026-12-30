@@ -1,13 +1,13 @@
 // The aircraft stays on the ramp while the pilot marks the first clearance.
 // The second call replaces it before the wheels turn. A wrong answer can
 // never move the airplane onto either runway. AIM 2-3-3, 2-3-5 and 4-3-18.
-import {frame, chips} from "./base.js?v=9f2f476199";
-import {h, s} from "../core/util.js?v=9f2f476199";
-import {lessonVoice} from "./lesson-voice.js?v=9f2f476199";
-import {revealInPlace} from "./reveal-in-place.js?v=9f2f476199";
-import {paintNumber} from "./number-paint.js?v=9f2f476199";
-import {overhead, bracket, shadow, edge, steel} from "./drafting.js?v=9f2f476199";
-import {box, dot, group, label, line, path, grid, many, ink, dim, blue, gold} from "./plot.js?v=9f2f476199";
+import {frame, chips} from "./base.js?v=4b124b0b31";
+import {h, s} from "../core/util.js?v=4b124b0b31";
+import {lessonVoice} from "./lesson-voice.js?v=4b124b0b31";
+import {revealInPlace} from "./reveal-in-place.js?v=4b124b0b31";
+import {paintNumber} from "./number-paint.js?v=4b124b0b31";
+import {overhead, bracket, shadow, edge, steel} from "./drafting.js?v=4b124b0b31";
+import {box, dot, group, label, line, path, grid, many, ink, dim, blue, gold} from "./plot.js?v=4b124b0b31";
 
 const me="Skyhawk One Seven Two Sierra Papa";
 export const station={role:"ground",speaker:"george"};
