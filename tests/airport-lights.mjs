@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 
-await diagramTest(async({open,press,fit})=>{
+await diagramTest(async({p,open,press,fit})=>{
   const fig=await open("ap5/papi",".viz.airport-lighting");
   const pick=v=>press(fig.locator('button[data-v="'+v+'"]'));
   const angle=fig.locator("input[type=range]");
@@ -36,7 +36,7 @@ await diagramTest(async({open,press,fit})=>{
   await angle.fill("2.8");
   assert.deepEqual(await lamps(".lt-guide"),["white","red","red","red"]);
   await pick("2");
-  const lampsWithControls=await fig.evaluate(el=>{
+  const lampsWithControls=()=>fig.evaluate(el=>{
     const nav=document.querySelector(".nav");
     const top=Math.max(...[".top",".reader > .prog"].map(sel=>{
       const n=document.querySelector(sel);
@@ -46,7 +46,7 @@ await diagramTest(async({open,press,fit})=>{
     const lamp=Math.min(...[...el.querySelectorAll(".lt-guide")].map(n=>n.getBoundingClientRect().top));
     return el.querySelector(".lt-ctrl").getBoundingClientRect().bottom-lamp <= bottom-top;
   });
-  assert.ok(lampsWithControls,"PAPI controls and the actual lamps should fit between the bars");
+  assert.ok(await lampsWithControls(),"PAPI controls and the actual lamps should fit between the bars");
   for(const [a,pair] of [[2.8,["white","red"]],[3.3,["white","white"]],[2.65,["red","red"]]]){
     await angle.fill(String(a));
     await stable();
@@ -57,7 +57,10 @@ await diagramTest(async({open,press,fit})=>{
   await pick("vasi");
   for(const [v,far,near] of [["on","red","white"],["below","red","red"],["above","white","white"]]){
     await pick(v);
+    const target={on:"3",below:"2.1",above:"3.8"}[v];
+    await p.waitForFunction(expected=>document.querySelector(".lt-ctrl input").value===expected,target);
     await stable();
+    assert.ok(await lampsWithControls(),"VASI controls and the actual lamps should fit between the bars");
     assert.deepEqual(await lamps(".lt-guide"),[far,far,near,near]);
     const rows=await fig.locator(".lt-guide").evaluateAll(list=>list.map(n=>n.getBoundingClientRect().top));
     assert.ok(rows[0]<rows[2]);
@@ -124,7 +127,10 @@ await diagramTest(async({open,press,fit})=>{
   for(const [id,reduction] of [["out",0],["one",1.4],["qtr",23.5],["tenth",47.6]]){
     await press(ge.locator('[data-v="'+id+'"]'));
     await fit(ge,44);
-    const length=await ge.locator(".ge-track").evaluate(track=>track.firstChild.getBoundingClientRect().width / track.getBoundingClientRect().width);
+    const length=await ge.locator(".ge-track").evaluate(async track=>{
+      await Promise.all(track.firstChild.getAnimations().map(animation=>animation.finished));
+      return track.firstChild.getBoundingClientRect().width / track.getBoundingClientRect().width;
+    });
     assert.ok(Math.abs(length-(1-reduction/100))<.002,id+" remaining drag");
   }
 });

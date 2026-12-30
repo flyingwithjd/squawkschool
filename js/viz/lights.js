@@ -1,26 +1,33 @@
 // Airport lighting (AIM 2-1 and PHAK 14). Positions and lamp sizes in the
 // approach sketches are illustrative. The colors are the teaching signal.
-import { chips, slider } from "./base.js?v=9f2f476199";
+import { chips, slider, tween } from "./base.js?v=9f2f476199";
 import { pxScene } from "./kit.js?v=9f2f476199";
 import { h,s } from "../core/util.js?v=9f2f476199";
-import {beamSection,placeEye,papiColors} from "./light-beams.js?v=9f2f476199";
+import {beamSection,placeEye,pathLights} from "./light-beams.js?v=9f2f476199";
 import { lightReading } from "./light-reading.js?v=9f2f476199";
 import { responsive } from "./phone.js?v=9f2f476199";
-import { approach, beacon, beacons, colors, pilotControlled, runwayLights, taxiLights } from "./airport-lights.js?v=9f2f476199";
+import { approach, beacon, beacons, pilotControlled, runwayLights, taxiLights } from "./airport-lights.js?v=9f2f476199";
 
 const NAMES = {
   papi:"PAPI", vasi:"VASI", runway:"Runway", taxi:"Taxiway", beacon:"Beacon", pcl:"Pilot-controlled"
 };
-const positions = {
-  below:["red","red","Below glidepath","Both bars are red."],
-  on:["red","white","On glidepath","Red over white. The far bar is red and the near bar is white."],
-  above:["white","white","Above glidepath","Both bars are white."]
-};
+// Indexed by the number of white bars, in order of increasing eye height.
+const vasiViews = [
+  {id:"below",label:"Low",angle:2.1,title:"Below glidepath",text:"Both bars are red."},
+  {id:"on",label:"On",angle:3,title:"On glidepath",text:"Red over white. The far bar is red and the near bar is white."},
+  {id:"above",label:"High",angle:3.8,title:"Above glidepath",text:"Both bars are white."}
+];
 const levels = { 7:[1,"High"], 5:[.58,"Medium"], 3:[.27,"Low"] };
 
-const countWhite=pattern=>pattern.filter(c=>c==="white").length;
-const papiSignal=pattern=>countWhite(pattern)+" white · "+(pattern.length-countWhite(pattern))+" red";
-const vasiSignal=([far,near])=>"Far "+far+" · Near "+near;
+const countWhite=pattern=>pattern.filter(light=>light.color==="white").length;
+const pink=pattern=>pattern.findIndex(light=>light.color==="pink");
+function papiSignal(pattern){
+  const white=countWhite(pattern);
+  if(pink(pattern)<0)return white+" white · "+(pattern.length-white)+" red";
+  const red=pattern.length-white-1;
+  return [white&&white+" white","1 pink",red&&red+" red"].filter(Boolean).join(" · ");
+}
+const vasiSignal=([far,near])=>"Far "+far.color+" · Near "+near.color;
 function papiState(pattern){
   const deviation=countWhite(pattern)-pattern.length/2;
   if(deviation===0)return "On glidepath";
@@ -30,14 +37,18 @@ function papiState(pattern){
 
 export const mount = responsive(build);
 function build(host, opts, _phone, saved) {
-  const values = {papi:opts.initial?.papi??3,units:"4",vasi:"on",runway:"1",taxi:"stop",beacon:"land",...saved.values};
+  const values = {papi:opts.initial?.papi??3,units:"4",vasi:3,runway:"1",taxi:"stop",beacon:"land",...saved.values};
   // On the night arrival another pilot activated the lamps. A late
   // arrival can see their intensity but has no countdown in the cockpit.
   const inUse=opts.initial?.inUse??opts.inUse;
   const pcl = saved.pcl ?? { start:0, count:0, level:inUse?5:0,
     until:inUse?performance.now()+64000:0, inherited:!!inUse };
   let mode = saved.mode ?? opts.mode ?? "papi";
-  let lights, timer, count, jump, clock, white, guide;
+  let lights, timer, count, jump, clock, lastSignal, guide, presets, stopSweep;
+  function cancelSweep(){
+    stopSweep?.();
+    stopSweep=null;
+  }
   const scene = pxScene(host, { cls:"airport-lighting", corners:{tl:"Airport lighting",tr:"AIM 2-1"} }, paint);
   const {F} = scene;
   const control = h("div",{class:"lt-ctrl"});
@@ -45,18 +56,19 @@ function build(host, opts, _phone, saved) {
   // Keep the mode switch in place while the angle diagram and controls change.
   const profile=s("svg",{viewBox:"0 0 360 133",class:"lt-section","aria-hidden":"true"});
   const read=lightReading("Show path",()=>{
-    if(mode==="vasi")return {cases:Object.keys(positions),current:values.vasi};
-    // One view for each possible pattern on the selected installation.
-    const cases=values.units==="4"?[2.35,2.8,3,3.25,3.65]:[2.35,3,3.65];
-    const n=countWhite(papiColors(values.units,values.papi));
-    return {cases,current:cases[n]};
+    // Use unambiguous patterns in the quiz. Restore the exact viewing
+    // angle, even in a transition, when returning to Explore.
+    const cases=mode==="vasi"?vasiViews.map(v=>v.angle):
+      values.units==="4"?[2.35,2.8,3,3.25,3.65]:[2.35,3,3.65];
+    const pattern=signal(values[mode]);
+    return {cases,current:pink(pattern)<0?cases[countWhite(pattern)]:undefined};
   },()=>choose(mode),saved.round);
   key.firstChild.after(read.el);
   F.stage.after(key);
   const tabs=chips(F.ctrl,Object.entries(NAMES),mode,choose,{label:"Lighting"});
   F.root.querySelector(".caption").setAttribute("role","status");
   F.ctrl.append(profile,control);
-  F.on(()=>clearTimeout(timer));
+  F.on(()=>{clearTimeout(timer);cancelSweep()});
 
   function status(left,right) {
     key.firstChild.textContent=left;
@@ -67,10 +79,8 @@ function build(host, opts, _phone, saved) {
     switch(mode) {
       case "papi":
       case "vasi": {
-        const point=read.round?.value??values[mode];
-        const papi=mode==="papi";
-        const angle=papi?point:{below:2.3,on:3,above:3.7}[point];
-        guide=approach(g,W,H,mode,angle,papi?papiColors(values.units,point):positions[point]);
+        const angle=read.round?.value??values[mode];
+        guide=approach(g,W,H,mode,angle,signal(angle));
         break;
       }
       case "runway":
@@ -85,26 +95,40 @@ function build(host, opts, _phone, saved) {
         break;
     }
   }
+  function signal(angle){
+    return pathLights(mode==="papi",values.units,angle);
+  }
   function setAngle(a){
-    const moved=values.papi!==a;
-    values.papi=a;
-    const pattern=papiColors(values.units,a);
-    if(moved)guide?.aim(a);
-    placeEye(profile,true,a,pattern);
-    const n=countWhite(pattern);
-    if(white===n)return;
-    white=n;
-    guide?.lamps.forEach((unit,i)=>{
-      unit.dataset.color=pattern[i];
-      unit.setAttribute("fill",colors[pattern[i]]);
-    });
-    status("Pilot view",papiSignal(pattern));
-    F.caption("PAPI",papiState(pattern));
+    const papi=mode==="papi",pattern=signal(a);
+    values[mode]=a;
+    guide?.(a,pattern);
+    placeEye(profile,papi,a,pattern);
+    // The tint changes throughout a transition. Update the spoken
+    // description only when the student reaches a different indication.
+    const description=papi?papiSignal(pattern):vasiSignal(pattern);
+    const changing=pink(pattern);
+    if(!papi)presets.set(changing<0?vasiViews[countWhite(pattern)].id:null);
+    if(lastSignal===description)return;
+    lastSignal=description;
+    status("Pilot view",description);
+    if(papi){
+      F.caption("PAPI",changing<0?papiState(pattern):"Light in transition");
+      F.explain((changing<0?(values.units==="2"?"One white and one red":"Two whites and two reds")+
+        " mark this 3° path. Move the slider slowly. Each light passes through a narrow band of pink as it changes color.":
+        "Your eye is crossing one lamp’s beam line. Move a little higher and that lamp turns white. Move lower and it turns red.")+
+        ' Confirm runway alignment separately. <span class="src">AIM 2-1-2</span>');
+    }else{
+      const view=vasiViews[countWhite(pattern)];
+      F.caption("Two-bar VASI",changing<0?view.title:(changing?"Near":"Far")+" bar in transition");
+      const text=changing<0?view.text+" Watch the gold dot as you change the angle. Each bar looks pink as your eye crosses its beam line.":
+        changing?"The near bar looks pink. A little lower and both bars will be red.":"The far bar looks pink. A little lower and you’ll see red over white.";
+      F.explain(text+' These angles are for this example. <span class="src">AIM 2-1-2</span>');
+    }
   }
 
   function readPath({value,shown}){
     const papi=mode==="papi";
-    const pattern=papi?papiColors(values.units,value):positions[value].slice(0,2);
+    const pattern=signal(value);
     // Make the colors available to screen readers before revealing their meaning.
     status("Pilot view",papi?papiSignal(pattern):vasiSignal(pattern));
     if(!shown){
@@ -121,13 +145,15 @@ function build(host, opts, _phone, saved) {
         n+" white and "+red+" red. Follow your eye down in the side view. Each time it crosses a line, another light turns red.";
       F.explain(detail+' <span class="src">AIM 2-1-2</span>');
     }else{
-      F.caption("Two-bar VASI",positions[value][2]);
-      F.explain(positions[value][3]+' The near bar changes from white to red as you drop below the glidepath. The far bar is already red by then. <span class="src">AIM 2-1-2</span>');
+      const view=vasiViews[countWhite(pattern)];
+      F.caption("Two-bar VASI",view.title);
+      F.explain(view.text+' The near bar changes from white to red as you drop below the glidepath. The far bar is already red by then. <span class="src">AIM 2-1-2</span>');
     }
   }
   function choose(next) {
     clearTimeout(timer);
-    guide=null; lights=null; white=null;
+    cancelSweep();
+    guide=null; lights=null; lastSignal=null; presets=null;
     mode=next;
     control.replaceChildren();
     F.root.dataset.lighting=mode;
@@ -145,27 +171,34 @@ function build(host, opts, _phone, saved) {
     profile.innerHTML=angled?beamSection(mode==="papi",values.units):"";
     if(round){
       readPath(round);
-    }else if(mode==="papi"){
-      slider(control,{label:"Viewing angle",min:2,max:4.2,step:.05,value:values.papi,fmt:a=>a.toFixed(2)+"°",oninput:setAngle});
-      const configure=u=>{
-        values.units=u;
-        white=null;
-        guide=null;
-        profile.innerHTML=beamSection(true,u);
-        setAngle(values.papi);
-        F.explain((u==="2"?"One white and one red":"Two whites and two reds")+
-          ' bracket this 3° path. Each line marks a different lamp’s color change. Above it you see white, below it red. Confirm alignment with the runway before descending. <span class="src">AIM 2-1-2</span>');
-      };
-      chips(control,[["4","Four lights"],["2","Two lights"]],values.units,u=>{configure(u);scene.redraw();},{label:"PAPI installation"});
-      configure(values.units);
-    }else if(mode==="vasi"){
-      picks([["below","Low"],["on","On"],["above","High"]],"Position",id=>{
-        const [far,near,name,text]=positions[id];
-        placeEye(profile,false,id,[far,near]);
-        status("Pilot view",vasiSignal([far,near]));
-        F.caption("Two-bar VASI",name);
-        F.explain(text+' The eye sees white above each transition line and red below it. Find the eye relative to the near and far beams. Check published restrictions. <span class="src">AIM 2-1-2</span>');
-      });
+    }else if(angled){
+      const angle=slider(control,{label:"Viewing angle",min:2,max:4.2,step:.01,value:values[mode],
+        fmt:a=>a.toFixed(2)+"°",oninput:a=>{cancelSweep();setAngle(a)}});
+      if(mode==="vasi"){
+        // Sweep through the actual beams on a preset change. A drag or key
+        // input takes over immediately, even halfway through a sweep.
+        angle.input.addEventListener("pointerdown",cancelSweep);
+        presets=chips(control,vasiViews.map(v=>[v.id,v.label]),null,id=>{
+          cancelSweep();
+          const start=angle.value,end=vasiViews.find(v=>v.id===id).angle;
+          if(start===end)return;
+          stopSweep=tween({a:start},{a:end},Math.max(360,550*Math.abs(end-start)),({a})=>{
+            angle.set(a.toFixed(2),false);
+            setAngle(angle.value);
+          });
+        },{label:"Position"});
+        setAngle(angle.value);
+      }else{
+        const configure=u=>{
+          values.units=u;
+          lastSignal=null;
+          guide=null;
+          profile.innerHTML=beamSection(true,u);
+          setAngle(angle.value);
+        };
+        chips(control,[["4","Four lights"],["2","Two lights"]],values.units,u=>{configure(u);scene.redraw();},{label:"PAPI installation"});
+        configure(values.units);
+      }
     }else if(mode==="runway"){
       picks([["1","6,000 ft"],["short","3,000 ft"],["0","Visual"]],"Instrument runway length or visual runway",id=>{
         const instrument=id!=="0";

@@ -56,11 +56,15 @@ function perspective(g,W,H,mode) {
   const field=s("g",{},g);
   g=field;
   // Keep lamps round and text upright as the runway foreshortens.
+  // The same geometry is reused until the scene is resized or replaced.
+  let centers;
   const aim=a=>{
+    centers??=Array.from(g.querySelectorAll(".lt-lamp, text"),unit=>({
+      unit,y:Number((unit.firstElementChild||unit).getAttribute(unit.tagName==="text"?"y":"cy"))
+    }));
     const k=Math.tan(a*Math.PI/180)/Math.tan(3*Math.PI/180);
     g.setAttribute("transform",`translate(0 ${horizon*(1-k)}) scale(1 ${k})`);
-    for(const unit of g.querySelectorAll(".lt-lamp, text")){
-      const y=Number((unit.firstElementChild||unit).getAttribute(unit.tagName==="text"?"y":"cy"));
+    for(const {unit,y} of centers){
       unit.setAttribute("transform",`translate(0 ${y*(1-1/k)}) scale(1 ${1/k})`);
     }
   };
@@ -106,22 +110,32 @@ export function approach(g,W,H,mode,angle,pattern) {
   const {line,side,aim,field,depth}=perspective(g,W,H,mode);
   g=field;
   const papi=mode==="papi", size=Math.min(9,W*.021);
-  function bar(at,caption,lamps){
+  const lenses=[];
+  function bar(at,caption,indices){
     const y=line(at), x=side(-1,at)-W*.077;
     const step=Math.min(42,W*.084);
-    const from=x-step*(lamps.length-1);
+    const from=x-step*(indices.length-1);
     L(g,from-9,y,x+9,y,{stroke:"#4c627a",w:1});
     T(g,(from+x)/2,y-size-12,caption,{size:12,fill:INK,anchor:"middle",weight:550})
       .setAttribute("style","paint-order:stroke;stroke:#0f1d30;stroke-width:3px");
-    lamps.forEach((c,i)=>lamp(g,from+i*step,y,c,size,"lt-guide"));
+    indices.forEach((index,i)=>lenses.push({index,el:lamp(g,from+i*step,y,"white",size,"lt-guide")}));
   }
-  if(papi) bar(depth(950),"PAPI",pattern);
+  if(papi) bar(depth(950),"PAPI",pattern.map((_,i)=>i));
   else {
-    bar(depth(1450),"Far bar",[pattern[0],pattern[0]]);
-    bar(depth(420),"Near bar",[pattern[1],pattern[1]]);
+    // The two lamps in each VASI bar share one beam.
+    bar(depth(1450),"Far bar",[0,0]);
+    bar(depth(420),"Near bar",[1,1]);
   }
-  aim(angle);
-  return {aim,lamps:g.querySelectorAll(".lt-guide")};
+  function update(a,lights){
+    aim(a);
+    for(const {index,el} of lenses){
+      const {color,fill}=lights[index];
+      if(el.dataset.color!==color)el.dataset.color=color;
+      if(el.getAttribute("fill")!==fill)el.setAttribute("fill",fill);
+    }
+  }
+  update(angle,pattern);
+  return update;
 }
 
 export function pilotControlled(g,W,H) {

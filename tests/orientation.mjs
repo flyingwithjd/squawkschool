@@ -35,7 +35,7 @@ try {
     ["gl5/da","densalt",[],[2600,29.72,0]],
     ["ap5/bcn","lights",["beacon","mil"]],
     ["ap5/papi","lights",["papi"],[2.4]],
-    ["ap5/vasi","lights",["vasi","above"]]
+    ["ap5/vasi","lights",["vasi","above"],[3.45]]
   ];
   const controls = async v=>v.evaluate(el=>({
     ranges:[...el.querySelectorAll("input,select")].map(i=>i.value),

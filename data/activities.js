@@ -124,7 +124,7 @@ export const ACTIVITIES = {
   "ap4/drill": ["Before you select Show choices, brief the sign out loud. What does it tell you, and what would you do next?"],
   // AP5 · Airport Lighting
   "ap5/papi": ["Try 2.80° on both the four-light and two-light systems. Does the same approach look low on both? Use Test yourself to read a new set of lights."],
-  "ap5/vasi": ["As you drop below the glidepath, which bar changes color? Compare On and Low. Then use Test yourself to read the lights without the side view."],
+  "ap5/vasi": ["Start at 3° and slowly lower the viewing angle. Which bar turns red as you go below the glidepath? Then use Test yourself to read the lights without the side view."],
   "ap5/rwy": ["Red runway entrance lights contradict your crossing clearance. May you cross once they go dark if you haven’t spoken to Ground again?", "Compare 6,000 ft and 3,000 ft. Where does the yellow start on each? Then find the taxiway edges."],
   "ap5/bcn": ["Press Jump 5 min. Keying the mic means pressing and releasing the transmit button. Do that seven times in five seconds, then jump again. What changed? Try Beacon to compare the flashes."],
   // AP6 · Wind Indicators & Light Signals

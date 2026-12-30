@@ -2668,6 +2668,11 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .light-reading button:hover { background:#212b39; }
 .light-reading .light-reveal { color:var(--ink); background:#192330; border:1px solid var(--line2); }
 .lt-key:has(.light-reading:not([hidden])) { padding:0 12px 0 6px; }
+.lt-key .light-mode { white-space:nowrap; }
+@container (max-width:330px) {
+  .viz.airport-lighting .lt-key .light-mode { font-size:13px; padding-inline:4px; }
+  .viz.airport-lighting .lt-key:has(.light-reading:not([hidden])) b { font-size:11px; text-wrap:balance; }
+}
 .lt-key .light-reading:has(.light-reveal:not([hidden])) { width:100%; justify-content:space-between; }
 .sighting-options { display:flex; justify-content:space-between; gap:5px; width:100%; }
 .sighting-options .light-reading { flex:1; justify-content:flex-end; }
@@ -2695,7 +2700,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.airport-lighting .lt-ctrl .chips {display:grid;width:100%;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
 .viz.airport-lighting .lt-ctrl .chips .chip {font-size:13px}
 .viz.airport-lighting .lt-ctrl .slider {width:100%;flex:1 1 100%;grid-template-columns:1fr auto;grid-template-rows:auto auto}
-.viz.airport-lighting .lt-ctrl .slider input {grid-row:2;grid-column:1/-1;width:100%;margin:0;min-height:44px}
+.viz.airport-lighting .lt-ctrl .slider input {grid-row:2;grid-column:1/-1;width:100%;margin:0;min-height:44px;outline-offset:-1px}
 .viz.airport-lighting .lt-ctrl .slider output {grid-column:2;grid-row:1}
 .viz.airport-lighting .lt-ctrl .mic {min-height:48px;padding-inline:14px;color:var(--gold);white-space:nowrap;font-weight:600;touch-action:manipulation}
 .viz.airport-lighting .lt-ctrl .mic:active {color:#0a131e;background:var(--gold)}
