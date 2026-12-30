@@ -542,6 +542,23 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .flight-data {font-size:10.5px;gap:4px}
   #position {max-width:46%}
 }
+/* Keep the mic still as the airplane passes midfield and the numbers.
+   At phone widths a longer position must not push the altitude to a
+   new row on its own. Let the position use the full width if needed. */
+@media (min-width:390px) and (max-width:580px) {
+  .active:not(.map-open) .instruments:has(.flight-data:not([hidden])) #position {
+    display:grid;place-items:center;min-height:2lh
+  }
+}
+@media (max-width:389px) {
+  .active:not(.map-open) .instruments:has(.flight-data:not([hidden])) {
+    display:grid;grid-template-columns:minmax(0,1fr) auto
+  }
+  .active:not(.map-open) .instruments:has(.flight-data:not([hidden])) #position {
+    grid-area:2 / 1 / 3 / -1;max-width:none
+  }
+  .instruments :is(.flight-data,#contact-strip) {grid-column:1 / -1}
+}
 @media (max-width:356px) { .flight-data {font-size:9px} }
 
 /* Expanded chart keeps the live receiver and the same flight in place.

@@ -1,25 +1,26 @@
-import {lastInstruction} from "./guidance.js?v=ffd57e6a41";
-import {startMetroTraffic,metroTrafficPosition} from "./metro-traffic.js?v=ffd57e6a41";
-import {draw} from "./channel.js?v=ffd57e6a41";
-import {exitCrossingHelp,exitCrossingPosition,startExitCrossing} from "./exit-crossing.js?v=ffd57e6a41";
-import {metroHelp,metroPosition} from "./metro.js?v=ffd57e6a41";
+import {lastInstruction} from "./guidance.js?v=6644f9879f";
+import {startMetroTraffic,metroTrafficPosition} from "./metro-traffic.js?v=6644f9879f";
+import {draw} from "./channel.js?v=6644f9879f";
+import {exitCrossingHelp,exitCrossingPosition,startExitCrossing} from "./exit-crossing.js?v=6644f9879f";
+import {metroHelp,metroPosition} from "./metro.js?v=6644f9879f";
 // A flight is a brief plus a record of what actually flew. The brief never
 // sets a clearance, a route, the expected words or the student's intentions.
-import {ComRadio,mhz} from "./com.js?v=ffd57e6a41";
-import {listenToWeather} from "./weather.js?v=ffd57e6a41";
-import {FlyingWorld} from "./operations.js?v=ffd57e6a41";
-import {distanceNM,sector} from "./routes.js?v=ffd57e6a41";
-import {liveCue} from "./cues.js?v=ffd57e6a41";
-import {crossingClear} from "./world.js?v=ffd57e6a41";
-import {taxiName} from "./runways.js?v=ffd57e6a41";
-import {localRunway} from "../radio/data/frequency-calls.js?v=ffd57e6a41";
-import {intention} from "../radio/js/frequency-pilot.js?v=ffd57e6a41";
-import {objective,phaseLabels} from "../radio/js/frequency-guide.js?v=ffd57e6a41";
-import {inboundStart,flightPosition} from "../radio/js/frequency-arrivals.js?v=ffd57e6a41";
-import {point} from "../radio/js/frequency-motion.js?v=ffd57e6a41";
+import {ComRadio,mhz} from "./com.js?v=6644f9879f";
+import {listenToWeather} from "./weather.js?v=6644f9879f";
+import {FlyingWorld} from "./operations.js?v=6644f9879f";
+import {distanceNM,sector} from "./routes.js?v=6644f9879f";
+import {liveCue} from "./cues.js?v=6644f9879f";
+import {crossingClear} from "./world.js?v=6644f9879f";
+import {taxiName} from "./runways.js?v=6644f9879f";
+import {localRunway} from "../radio/data/frequency-calls.js?v=6644f9879f";
+import {intention} from "../radio/js/frequency-pilot.js?v=6644f9879f";
+import {downwindPoint} from "../radio/js/frequency-position.js?v=6644f9879f";
+import {objective,phaseLabels} from "../radio/js/frequency-guide.js?v=6644f9879f";
+import {inboundStart,flightPosition} from "../radio/js/frequency-arrivals.js?v=6644f9879f";
+import {point} from "../radio/js/frequency-motion.js?v=6644f9879f";
 
-import {configuration,available,missionTitle,directionName} from "./plans.js?v=ffd57e6a41";
-export * from "./plans.js?v=ffd57e6a41";
+import {configuration,available,missionTitle,directionName} from "./plans.js?v=6644f9879f";
+export * from "./plans.js?v=6644f9879f";
 export {phaseLabels};
 export function locationOf(w,a=w.own){
   const p=a.phase,f=w.field;
@@ -51,9 +52,12 @@ export function locationOf(w,a=w.own){
   }[p]||phaseLabels[p]||"In flight";
   if(a===w.own&&w.transition&&p==="outbound")return distanceNM(a)<.5?"Over "+f.short:distanceNM(a).toFixed(1)+" NM "+sector(w,a);
   if(p==="downwind"){
-    if(w.frame.abeam(a.p))return "Abeam RWY "+f.rw;
-    if(w.frame.midfield(a.p))return "Midfield "+f.side+" downwind";
+    const fix=downwindPoint(w.frame,a.p);
+    if(fix==="midfield")return "Midfield "+f.side+" downwind";
     if(a.p.u>w.frame.turnAt+25)return "Extended "+f.side+" downwind";
+    if(!f.tower&&fix&&a===w.own)
+      return (f.side==="left"?"Left":"Right")+" downwind · "+fix+" the numbers";
+    if(fix==="abeam")return "Abeam RWY "+f.rw;
   }
   if(p==="final"&&!(a===w.own&&w.straightFinal)){
     const nm=w.frame.finalMiles(a.p);
@@ -236,12 +240,13 @@ export class Flight {
       const p=w.own.phase;
       if(this.previous!==p){
         const action=completion[p];
-        // On the practice go-around, a CTAF exchange can span the
-        // entire compressed final. Fly this approach closer to real
-        // time without changing the pilot's plan or the safety checks.
-        if(!w.field.tower&&this.goAroundDue){
-          w.easeFinal(50);
-          w.air.awaitGoGap=true;
+        // A position report followed by a runway exit can span the
+        // entire compressed final. Fly this leg nearer to real time
+        // and keep all runway occupancy and go-around checks active.
+        if(!w.field.tower&&p==="final"){
+          const go=this.goAroundDue;
+          w.easeFinal(go?50:37);
+          if(go)w.air.awaitGoGap=true;
         }
         if(p==="around")this.goFromFinal=this.previous==="final";
         if(action&&(p==="around"||this.previous==="final")){

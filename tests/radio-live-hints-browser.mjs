@@ -297,6 +297,34 @@ async function exercise(width,height){
   await controls(p,"CTAF");
   await help("#next-step",/^Twin Star traffic.*direct midfield.*right downwind.*one two.*Twin Star/i);
 
+  // Moving through the downwind landmarks must not move the mic
+  // under a student's thumb. Both COM labels must show the service.
+  await loadFlight("field=KSQA&flight=arrival&wind=240&seed=0");
+  await press("#start");
+  const landmarks=await p.evaluate(()=>{
+    const {w,flight,render,changed}=sim;
+    w.air.key();flight.send(flight.help().example);
+    w.questionFrom([...w.planes.values()].find(a=>a.phase==="hold"),"downwind","position");
+    const ptt=document.getElementById("ptt"),position=document.getElementById("position");
+    const pt=w.own.p,results=[];
+    for(const ratio of [0,.58,1,1.55]){
+      w.own.p={...pt,u:w.frame.end*ratio};
+      changed();render();
+      const {top,bottom}=ptt.getBoundingClientRect();
+      results.push({top,bottom,location:position.innerText,example:flight.help().example});
+    }
+    return results;
+  });
+  for(const [i,mark] of ["midfield","approaching","abeam","past"].entries()){
+    const entry=landmarks[i];
+    assert.ok(entry.location.toLowerCase().includes(mark)&&entry.example.includes(mark));
+    assert.ok(Math.abs(entry.top-landmarks[0].top)<=1&&entry.bottom<=height+1,JSON.stringify(landmarks));
+  }
+  for(const id of ["station","stby-station"]){
+    assert.ok(await p.locator("#"+id).evaluate(e=>e.scrollWidth<=e.clientWidth),id+" clipped");
+  }
+  await help("#next-step",/^Butler County traffic.*left downwind Runway two four, past the numbers/i);
+
   // This traffic sequence includes a visitor calling Ground for parking.
   await loadFlight("field=KSQM&flight=free&wind=110&seed=2");
   const taxi=await help("#preview-call",/^Liberty Ground.*Foxtrot.*request taxi/i);

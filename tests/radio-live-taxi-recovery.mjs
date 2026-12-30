@@ -3,11 +3,11 @@
 import assert from "node:assert/strict";
 import {pilot} from "./radio-live-driver.mjs";
 import {recordedSeconds} from "./radio-live-duration.mjs";
-function start(mission="taxi",seed=7){
+function start(mission="taxi",seed=7,waitForReadback=true){
   const s=pilot({field:"KSQX",mission,seed,wind:320,tail:"N172SP"});
   const {air,w}=s;
   air.duration=q=>recordedSeconds(w,q,1);
-  if(seed===7)s.drive(w=>w.need==="taxiRead");
+  if(waitForReadback)s.drive(w=>w.need==="taxiRead");
   return s;
 }
 for(const mission of ["taxi","taxi-in"]){
@@ -41,7 +41,8 @@ for(const mission of ["taxi","taxi-in"]){
   {
     // The pilot starts the request on the last leg of a clearance.
     // A junction stop while holding PTT must not discard that request.
-    const s=start(mission),{w,air,flight}=s;
+    // Start with a clear frequency on this leg at both playback speeds.
+    const s=start(mission,8),{w,air,flight}=s;
     const r=w.surfaceRoute;
     s.send();
     s.until(()=>r.at===r.until-1&&w.own.remaining<=1.5&&!air.busy);
@@ -74,8 +75,9 @@ for(const mission of ["taxi","taxi-in"]){
   }
 }
 {
-  const s=start("taxi-in",3),{w}=s;
-  s.advance(135);
+  const s=start("taxi-in",3,false),{w}=s;
+  // Request parking while the other taxi is still using the exit route.
+  s.advance(115);
   s.drive(w=>w.need==="surfaceHold");
   assert.equal(w.own.phase,"clear");
   const id=w.cs.fullSpoken+", ";

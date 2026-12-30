@@ -60,6 +60,10 @@ function start(wind,seed=0,{idle=0,rate=1,mission="exit-crossing"}={}){
       assert.notEqual(w.stripTraffic?.gate.rw,runway);
     }
     if(!crossed){
+      // The active runway’s run-up bay is well away from Bravo.
+      // Taxiing to or through this hold must not cancel Ground's
+      // clearance for a visitor already reading back a bay exit.
+      assert.ok(w.traffic.bayExitOpen());
       assert.equal(w.station,"tower");
       assert.ok(!w.crossedAfterLanding);
       if(p.u<=strip.u+strip.hold){

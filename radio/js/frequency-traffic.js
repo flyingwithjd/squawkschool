@@ -1,4 +1,4 @@
-import {TrackedAircraft,point,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=ffd57e6a41";
+import {TrackedAircraft,point,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=6644f9879f";
 
 const flyingIn=new Set(["arriving","downwind","base","final"]);
 const airborne=p=>p && flyingIn.has(p.phase);
@@ -565,30 +565,41 @@ export class LocalTraffic{
       if(!valid())return;
       a.move("taxi",[f.turn,...f.bayPath.slice(0,25)],38,()=>this.atRunup(a));
     };
-    if(w.field.tower)this.exchange(a,"Ground","taxi","runup","runup",{valid,end:taxi});
-    else this.offer(a,"","taxi",{valid,end:taxi});
-    w.after(this.rampLife||22,()=>{if(valid()&&!a.readback)this.leave(a);});
+    const request={valid,end:taxi,life:this.rampLife};
+    if(w.field.tower)this.exchange(a,"Ground","taxi","runup","runup",request);
+    else this.offer(a,"","taxi",request);
+    if(this.rampLife!==Infinity)
+      w.after(this.rampLife||22,()=>{if(valid()&&!a.readback)this.leave(a);});
+  }
+  bayExitOpen(){
+    const w=this.w;
+    // A pilot waiting at the final junction can already own the taxiway
+    // in front of the bay between two progressive instructions.
+    return w.northRamp?!w.surfaceRoute?.joining:
+      w.separateApron||!["mike","taxi","entering"].includes(w.own.phase);
   }
   atRunup(a){
     const w=this.w,f=w.frame;
     a.place("runup");
-    // A pilot waiting at the final junction can already own the taxiway
-    // in front of the bay. Do not clear another airplane into that gap
-    // between the last two progressive instructions.
-    const open=()=>w.northRamp&&w.surfaceRoute?.kind!=="home"
-      ? !w.surfaceRoute?.joining
-      : w.separateApron||!["mike","taxi","entering"].includes(w.own.phase);
-    const room=()=>!ready(w.own)&&open()&&
+    const room=()=>!ready(w.own)&&this.bayExitOpen()&&
       ![...w.planes.values()].some(b=>b!==a&&["hold","joining","ready"].includes(b.phase));
     const valid=()=>a.phase==="runup"&&room();
     const enter=()=>{
       if(valid())a.move("joining",[...f.bayPath.slice(25),...f.toHold],9,()=>this.waitForDeparture(a.actor,a.closed,1,a));
     };
+    const speaking=q=>q?.station==="ground"&&(q.who?.id===a.id||q.target===a.id);
     const proceed=()=>{
-      if(a.phase!=="runup")return;
+      if(a.phase!=="runup"||w.planes.get(a.id)!==a)return;
       if(!room()){w.after(9,proceed);return;}
       if(!w.field.tower){enter();return;}
-      this.exchange(a,"Ground","checked","mike","mike",{valid,end:enter,life:15});
+      // A single complete exchange can last longer than the old
+      // request timeout. Keep our place until the frequency opens,
+      // including a pilot on Ground while the user listens to Tower.
+      const air=w.air;
+      if(a.readback||speaking(air.active)||speaking(air.inProgress?.get("ground"))||air.queue.some(speaking)){
+        w.after(9,proceed);return;
+      }
+      this.exchange(a,"Ground","checked","mike","mike",{valid,end:enter,life:Infinity});
       w.after(47,proceed);
     };
     w.after(13,proceed);
@@ -680,8 +691,11 @@ export class LocalTraffic{
     const w=this.w;
     this.release(a);
     a.place("hold");
-    a.first=!reason;
-    a.asked=!!reason;
+    // An unspoken departure slot expiring doesn't erase an earlier
+    // hold readback. That pilot is still waiting for Tower to call.
+    const acknowledged=w.field.tower&&a.first===false;
+    a.first=!reason&&!acknowledged;
+    a.asked=!a.first;
     a.nextCheck=w.now+8;
     if(!reason)return;
     const valid=()=>a.phase==="hold";

@@ -342,9 +342,12 @@ for(const [cross,request] of [["","Stand by one"],["5L","Give me a moment to wri
   const r=w.surfaceRoute,item=r.issued,original=air.lastOwn;
   const check="ground."+(cross?"copyCross":"copyRoute");
   assert.equal(s.send(ack(w,request)).act,"copyTime");
+  const copying=w.now;
   s.advance(20);
   assert.equal(r.queried,undefined);
-  s.until(()=>air.active?.key===check);
+  s.until(()=>air.active?.key===check,65);
+  assert.ok(w.now-copying>=32,"Ground cut the requested writing time short");
+  assert.ok(w.quiet>=4.5,"No chance to read back before the reminder");
   assert.equal(air.lastOwn,original);
   assert.equal(r.issued,item);
   assert.ok(!w.own.track&&!r.moving);
@@ -417,6 +420,8 @@ for(const [cross,request] of [["","Stand by one"],["5L","Give me a moment to wri
 }
 {
   const s=setup(15),{w,flight}=s;
+  // Time the arrival at 5L during the departure even with a slow receiver.
+  s.advance(6);
   s.drive(w=>w.need==="taxiRead"&&w.surfaceRoute.issued?.wait);
   const hold=w.surfaceRoute.issued.hold,example=flight.help().alternative;
   assert.match(example,/request progressive taxi/);
@@ -437,6 +442,8 @@ for(const [cross,request] of [["","Stand by one"],["5L","Give me a moment to wri
 }
 {
   const s=setup(15),{w,flight}=s;
+  // Time the arrival at 5L during the departure even with a slow receiver.
+  s.advance(6);
   s.drive(w=>!!w.surfaceRoute?.waiting);
   const before=w.surfaceRoute.copied.length;
   const {alternative}=flight.help();

@@ -6,6 +6,7 @@ import {pilot} from "./radio-live-driver.mjs";
 import {ctafSpacing,ctafUpdate} from "../radio-live/ctaf.js";
 import {moreCalls} from "../radio-live/cues.js";
 import {localRunway} from "../radio/data/frequency-calls.js";
+import {exampleParts} from "../radio-live/example.js";
 import {sector} from "../radio-live/routes.js";
 
 const options={field:"KSQA",mission:"free",start:"ramp"};
@@ -173,5 +174,68 @@ for(const wind of [60,240])for(const seed of [1,2]){
   assert.equal(w.frame.finalMiles(saved.p),range);
   assert.equal(flight.send(call,{voice:true}).act,"base");
   rejects(w,call);
+}
+// A waiting pilot asked where we are on downwind. The instrument
+// strip, spoken example and evaluation must all use this runway end.
+for(const [field,wind] of [["KSQA",60],["KSQA",240],["KSQT",120],["KSQT",300]]){
+  const s=pilot({field,wind,mission:"arrival",seed:0}),{w,air,flight}=s;
+  s.send();
+  const waiting=[...w.planes.values()].find(a=>a.phase==="hold")||w.ahead;
+  assert.ok(waiting);
+  w.questionFrom(waiting,"downwind","position");
+  const point=w.own.p;
+  const reportAt=ratio=>{
+    w.own.p={...point,u:w.frame.end*ratio};
+    return flight.help().example;
+  };
+  const past=reportAt(1.55),abeam=reportAt(1),approach=reportAt(.58),mid=reportAt(0);
+  for(const [ratio,example,mark,invalid] of [
+    [0,mid,"midfield",[past,past.replace("past","pass"),abeam,abeam.replace("abeam","a beam")]],
+    [.58,approach,"approaching",[past,abeam,mid]],
+    [1,abeam,"abeam",[mid]],
+    [1.55,past,"past",[mid,approach,abeam]]
+  ]){
+    assert.equal(reportAt(ratio),example);
+    assert.ok(locationOf(w).toLowerCase().includes(mark));
+    assert.ok(example.includes(mark)&&example.includes(w.field.side+" downwind"));
+    assert.ok(exampleParts(example)?.length);
+    for(const voice of [false,true])assert.equal(w.preview(example,voice).act,"answer",example);
+    rejects(w,...invalid,example.replace(w.field.side+" downwind",w.field.side==="left"?"right downwind":"left downwind"));
+    w.question.kind="intent";
+    const h=flight.help();
+    for(const answer of [h.example,h.alternative]){
+      assert.ok(exampleParts(answer)?.length);
+      assert.equal(w.preview(answer).act,"answer");
+    }
+    w.question.kind="position";
+  }
+  reportAt(1);
+  assert.ok(air.key());
+  reportAt(1.55);
+  assert.equal(flight.send(abeam,{voice:true}).act,"answer");
+  assert.equal(w.retries,0);
+}
+// A single pilot can report the runway they are using on CTAF.
+// Silence or that report leave our own taxi/entry decision unchanged.
+for(const [field,wind] of [["KSQA",60],["KSQA",240],["KSQT",120],["KSQT",300]]){
+  const s=pilot({field,wind,seed:0,mission:"free",start:"ramp"}),{flight,w,air}=s;
+  const calls=()=>moreCalls(flight,flight.help()).find(t=>t.includes("which runway are you landing on"));
+  const ask=calls(),a=[...w.planes.values()].find(a=>a.phase==="final");
+  assert.ok(a&&ask&&exampleParts(ask)?.length);
+  const target=a.actor.short+" on final";
+  rejects(w,ask.replace(target,"any traffic"),ask.replace(target,"all traffic"),
+    ask.replace(target+", ",""),ask.replace("which runway","cleared for takeoff, which runway"));
+  for(const words of [ask,ask.replace("which runway are you landing on","what runway are you using"),ask.replace("landing on","landing")]){
+    for(const voice of [true,false])assert.equal(w.preview(words,voice).act,"query");
+  }
+  const initial=w.need;
+  assert.equal(s.send(ask).recipient,a.id);
+  s.until(()=>air.active?.positionReply,20);
+  assert.equal(air.active.who,a.actor);
+  assert.ok(air.active.text.includes(localRunway(w.field)));
+  s.until(()=>!air.busy);
+  assert.equal(calls(),undefined);
+  assert.equal(w.need,initial);
+  assert.ok(!w.own.track&&!w.takingOff&&!w.accepted);
 }
 console.log("CTAF closer reports, optional spacing, reciprocal runways and key-up traffic passed.");

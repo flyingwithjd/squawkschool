@@ -1,11 +1,11 @@
-import {transitionCue,transitionRequest} from "./transition.js?v=ffd57e6a41";
-import {localRunway} from "../radio/data/frequency-calls.js?v=ffd57e6a41";
-import {radarCue} from "./radar.js?v=ffd57e6a41";
-import {trafficCue} from "./advisory.js?v=ffd57e6a41";
-import {ctafUpdate,ctafSpacing,trafficName} from "./ctaf.js?v=ffd57e6a41";
-import {queueCue} from "./departure-queue.js?v=ffd57e6a41";
-import {towerCue} from "./tower.js?v=ffd57e6a41";
-import {radarName} from "./radar-lines.js?v=ffd57e6a41";
+import {transitionCue,transitionRequest} from "./transition.js?v=6644f9879f";
+import {localRunway} from "../radio/data/frequency-calls.js?v=6644f9879f";
+import {radarCue} from "./radar.js?v=6644f9879f";
+import {trafficCue} from "./advisory.js?v=6644f9879f";
+import {ctafUpdate,ctafSpacing,trafficName} from "./ctaf.js?v=6644f9879f";
+import {queueCue} from "./departure-queue.js?v=6644f9879f";
+import {towerCue} from "./tower.js?v=6644f9879f";
+import {radarName} from "./radar-lines.js?v=6644f9879f";
 
 // Only Help displays an example. The radio evaluator knows the
 // current clearance, never the example or the original goal.
@@ -80,7 +80,10 @@ export function moreCalls(flight,current,offered=[]){
       const at="at the "+(w.northRamp?"north":"FBO")+" ramp with "+w.weather.atisWord+", ";
       examples.push(first(at+"request taxi to the run-up area"),first(at+"request progressive taxi"),first("radio check"));
     }
-    if(n==="inbound")examples.push(transitionRequest(w,first));
+    if(n==="inbound"){
+      examples.push(transitionRequest(w,first));
+      if(!w.observation.received)examples.push(first("say runway in use"));
+    }
     if(p==="hold"&&n==="listen"&&w.waiting&&!w.standby&&
         (w.departureReplyAt==null||w.now-w.departureReplyAt>=35))
       examples.push(ask("what number are we for departure").replace(/\.$/,"?"),ask("how long is the delay").replace(/\.$/,"?"));
@@ -94,7 +97,15 @@ export function moreCalls(flight,current,offered=[]){
     const spacing=ctafSpacing(w);
     if(spacing)examples.push(spacing);
     const a=[...w.planes.values()].find(t=>["base","final","downwind"].includes(t.phase));
-    if(a)examples.push(first(trafficName(a)+" on "+a.phase+", say intentions"),first(trafficName(a)+" on "+a.phase+", say position"));
+    if(a){
+      const target=trafficName(a)+" on "+a.phase+", ";
+      // Ask a specific pilot if we haven't heard their runway. Skip
+      // the suggestion when they just broadcast that information.
+      const heard=w.air.received.some(q=>q.actor===a.id&&q.time>w.now-30&&!q.cut&&/\brunway\b/i.test(q.text));
+      if(!heard&&["ramp","inbound","departure"].includes(n))
+        examples.push(first(target+"which runway are you landing on").replace(" on,"," on?"));
+      examples.push(first(target+"say intentions"),first(target+"say position"));
+    }
     if(n==="ramp")examples.push(first("radio check"));
     if(p==="downwind"&&w.reported)examples.push(first("extending "+f.side+" downwind "+localRunway(f)+" for spacing"));
     if(n==="report")examples.push(first(f.side+" downwind "+localRunway(f)+", touch and go, then departing eastbound"));

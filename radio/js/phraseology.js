@@ -1,6 +1,6 @@
-import {speakRunway,speakFreq,spellString} from "./callsign.js?v=ffd57e6a41";
+import {speakRunway,speakFreq,spellString} from "./callsign.js?v=6644f9879f";
 
-import {altitudeWords} from "./altitude-coach.js?v=ffd57e6a41";
+import {altitudeWords} from "./altitude-coach.js?v=6644f9879f";
 export {altitudeWords};
 
 // A review should demonstrate the choice the pilot actually made. Some

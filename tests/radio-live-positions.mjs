@@ -32,8 +32,11 @@ function longCall(s,text,act){
   const {air,w}=s;
   assert.ok(air.key());
   const miles=w.frame.finalMiles(w.own.p);
+  // A busy CTAF final runs nearer to real time. Exercise a real
+  // change of position on both approaches before releasing the mic.
   s.advance(11);
-  assert.ok(Math.abs(w.frame.finalMiles(w.own.p)-miles)>.3);
+  s.until(()=>Math.abs(w.frame.finalMiles(w.own.p)-miles)>.3,10);
+  assert.ok(!w.done&&w.own.phase==="final");
   assert.equal(s.flight.send(text).act,act);
   assert.equal(w.retries,0);
 }

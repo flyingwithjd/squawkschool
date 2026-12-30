@@ -98,6 +98,11 @@ for(const {id:field} of frequencyFields)for(const {id:mission} of available(fiel
     flights++;
   }
 }
+// A pilot turning from crosswind can be joining downwind at the
+// moment the student reaches the 45, even before becoming established.
+for(const where of ["on downwind","on the forty-five","in the pattern","joining downwind"]){
+  check("Butler County traffic, Skyhawk One Seven Two Sierra Papa, staying outside the pattern for traffic "+where+", Runway two four, Butler County.");
+}
 // An inbound position changes even if the student never transmits.
 for(const field of ["KSQM","KSQX","KSQT","KSQA"]){
   for(const mission of field==="KSQM"||field==="KSQX"?["inbound","transit"]:["inbound"]){

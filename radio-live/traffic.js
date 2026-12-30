@@ -1,15 +1,15 @@
 // Visitors use the same runway and traffic clock as the student. Their
 // first call, readback and flight path refer to the same intent.
-import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=ffd57e6a41";
-import {turnSide} from "../radio/js/frequency-pilot.js?v=ffd57e6a41";
-import {curve,point} from "../radio/js/frequency-motion.js?v=ffd57e6a41";
-import {sharesRoad,parkingRoad} from "./ground-routes.js?v=ffd57e6a41";
-import {askForSpace} from "./advisory.js?v=ffd57e6a41";
-import {closeSector} from "./ctaf-lines.js?v=ffd57e6a41";
-import {sector} from "./routes.js?v=ffd57e6a41";
-import {positionLine} from "./transmission.js?v=ffd57e6a41";
-import {vectorSpeed} from "./radar.js?v=ffd57e6a41";
-import {draw} from "./channel.js?v=ffd57e6a41";
+import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=6644f9879f";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=6644f9879f";
+import {curve,point} from "../radio/js/frequency-motion.js?v=6644f9879f";
+import {sharesRoad,parkingRoad} from "./ground-routes.js?v=6644f9879f";
+import {askForSpace} from "./advisory.js?v=6644f9879f";
+import {closeSector} from "./ctaf-lines.js?v=6644f9879f";
+import {sector} from "./routes.js?v=6644f9879f";
+import {positionLine} from "./transmission.js?v=6644f9879f";
+import {vectorSpeed} from "./radar.js?v=6644f9879f";
+import {draw} from "./channel.js?v=6644f9879f";
 
 const visibleAfterExit=55,transitSpeed=11/90;
 
@@ -45,7 +45,9 @@ export class Visitors extends LocalTraffic{
     super(w);
     this.nextRadar=0;
     this.offFrequency=new Map();
-    this.rampLife=48;
+    // A delayed request is still valid while the pilot is parked. A
+    // busy channel must never make a waiting airplane disappear.
+    this.rampLife=Infinity;
     // Allow for a full registration, parallel runway and direction in
     // both halves of the exchange at the slowest normal voice speed.
     this.departureBuffer=w.field.tower?65:52;
@@ -285,12 +287,16 @@ export class Visitors extends LocalTraffic{
   arrive(actor){
     const w=this.w;
     if(!this.canVisit(actor))return;
-    // Don't keep feeding new arrivals into a queue at Mike. Let
-    // existing pattern traffic finish and leave the next departure a
-    // gap. Only meter an aircraft that hasn't checked in or appeared.
-    const queue=w.own.phase==="runup"||["B","M"].includes(w.surfaceRoute?.waiting);
+    // Leave a gap for a departure with a student queued behind it.
+    // Check the actual parallel taxiway and entry for this runway,
+    // including the last leg already cleared up to the hold point.
+    // Only delay visitors that haven't appeared or checked in yet.
+    const r=w.surfaceRoute,ops=w.field.ops;
+    const queue=w.own.phase==="runup"||w.northRamp&&r&&r.kind!=="home"&&
+      (w.taxiPlan?.needsBay||r.joining||r.crossed.length>0||
+       r.legs.slice(r.at,r.at+3).some(l=>l.letter===ops.via||l.letter===ops.entry));
     if(w.field.metro&&[...w.planes.values()].some(b=>b.phase==="ready"||
-        b.phase==="hold"&&(b.age>30||queue)||queue&&(b.phase==="joining"||b.phase==="runup"))){
+        b.phase==="hold"&&(b.age>30||queue)||queue&&["ramp","taxi","joining","runup"].includes(b.phase))){
       w.after(12,()=>this.arrive(actor));
       return;
     }
@@ -340,6 +346,16 @@ export class Visitors extends LocalTraffic{
     }
     super.fromRamp(actor);
   }
+  bayExitOpen(){
+    const {w}=this,r=w.surfaceRoute;
+    if(!w.northRamp||r?.kind!=="home")return super.bayExitOpen();
+    // A pilot taxiing to parking may be several intersections away
+    // from the run-up bay. Check the actual route, including upcoming
+    // turns, so starting a taxi on Bravo during a Ground readback
+    // cannot strand an aircraft already cleared out of a distant bay.
+    const f=w.frame;
+    return !sharesRoad(w,[...f.bayPath.slice(24),...f.toHold],r.legs.length);
+  }
   atRunup(a){
     super.atRunup(a);
     if(!this.w.field.tower&&this.choice(a,"pad")<.57)
@@ -376,10 +392,17 @@ export class Visitors extends LocalTraffic{
       if(station==="Tower"&&controller==="extend"&&!pilot)options={...options,priority:5};
       if(station==="Tower"&&pilot==="around")options={...options,priority:8,delay:0};
     }
-    if(station==="Ground"&&controller==="mike")controller=response="bayExit";
+    if(station==="Ground"&&controller==="mike"){
+      controller=response="bayExit";
+      // Give a pilot who has completed the run-up the same place
+      // in the queue as a departure requesting taxi from another ramp.
+      if(this.w.field.metro)options={...options,priority:3};
+    }
     if(station==="Ground"&&pilot==="taxi"&&this.choice(a,"ask")<.46){
       return super.exchange(a,station,"location","askRunup","needRunup",{...options,
-        end:()=>super.exchange(a,station,null,controller,response,options)});
+        // “Affirmative, we need a run-up” is still part of the
+        // original request. Ground owes that pilot a taxi instruction.
+        end:()=>super.exchange(a,station,null,controller,response,{...options,priority:7,life:Infinity})});
     }
     if(station==="Tower"){
       if(a.southbound&&controller==="enter"){pilot="fromNorth";controller="enterSouth";}
@@ -429,8 +452,25 @@ export class Visitors extends LocalTraffic{
         }
         else if(this.choice(a,"wait")<.6)key="holding";
       }
-      if(key==="where"&&this.choice(a,"intent")<.62){
-        key="patternCheck";a.wantsPlan=true;
+      if(key==="where"||key==="howFar"){
+        // A waiting pilot can ask for a position or plan, but leave
+        // time to answer before the next turn. Don't ask for the
+        // same information just broadcast on this leg.
+        const current=options.valid;
+        const reports=key==="where"?["report","answer","plan"]:["final","answer","plan"];
+        const latest=()=>w.air.received.findLast(q=>q.key==="pilot"&&reports.includes(q.act));
+        const last=latest(),delay=Math.max(options.delay??.2,(last?.time??-Infinity)+10-w.now);
+        options={...options,delay,valid:()=>w.own.remaining>=20&&!w.question&&
+          (!current||current())&&latest()===last};
+        if(key==="where"){
+          // A pilot who was already holding for the report usually
+          // has the landing plan. A new arrival at the hold may not.
+          const listening=last&&a.since<=last.time;
+          if(listening&&this.choice(a,"check-position")>(w.density==="busy"?.55:.3))return;
+          if(this.choice(a,"intent")<(listening?.18:.62)){
+            key="patternCheck";a.wantsPlan=true;
+          }
+        }
       }
       if(key==="behind"&&a.extend)key=this.choice(a,"follow")<.5?"second":"extended";
       if(key==="wait"&&["base","final"].includes(w.own.phase)&&w.plan==="full"&&this.choice(a,"wait")<.5)key="waitingFor";

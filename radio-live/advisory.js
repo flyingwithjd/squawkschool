@@ -1,11 +1,11 @@
 // CTAF is a shared advisory frequency. A waiting pilot can ask what
 // you're doing or arrange spacing. No pilot issues a runway clearance.
-import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=ffd57e6a41";
-import {localRunway} from "../radio/data/frequency-calls.js?v=ffd57e6a41";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=ffd57e6a41";
-import {finalReport} from "../radio/js/frequency-position.js?v=ffd57e6a41";
-import {draw} from "./channel.js?v=ffd57e6a41";
-import {readCtaf} from "./ctaf.js?v=ffd57e6a41";
+import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=6644f9879f";
+import {localRunway} from "../radio/data/frequency-calls.js?v=6644f9879f";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=6644f9879f";
+import {finalReport,downwindPoint} from "../radio/js/frequency-position.js?v=6644f9879f";
+import {draw} from "./channel.js?v=6644f9879f";
+import {readCtaf} from "./ctaf.js?v=6644f9879f";
 
 const extend=/\b(?:extend(?:ing)?|make room|go long|widen(?:ing)?|continue downwind)\b/;
 const no=/\b(?:unable|negative|cannot|can t|not able|no|can not)\b/;
@@ -107,12 +107,20 @@ export function trafficCue(w,{cue,first,rw}){
   const q=w.question,side=w.field.side;
   if(!q||q.phase!==w.own.phase||w.field.tower||w.need!=="listen")return;
   const down=side+" downwind "+rw;
+  if(q.phase==="downwind"&&(q.kind==="position"||q.kind==="intent")){
+    const point=downwindPoint(w.frame,w.own.p);
+    const where=point==="midfield"?"midfield "+down:point?down+", "+point+" the numbers":down;
+    const title="Answer "+q.speaker;
+    if(q.kind==="position")return cue(title,
+      "Place yourself on downwind. The numbers are at the approach end of "+rw+".",
+      first(where));
+    return cue(title,"Tell the waiting pilot where you are and whether you’ll stay in the pattern.",
+      first(where+", "+intention(w.plan)),first(where+", "+(w.plan==="full"?"touch and go":"full stop")));
+  }
   if(q.kind==="space")return cue("Can you extend?","The other pilot is waiting at "+w.field.hold+". You decide whether there’s room. Keep monitoring before turning base.",
     first("we’ll extend "+down+" for traffic"),first("unable to extend, "+down+", "+intention(w.plan)));
   if(q.kind==="merge")return cue("Report to "+q.speaker,"An airplane is joining on the 45. Give your leg, runway and intentions.",
     first(down+", "+intention(w.plan)));
-  if(q.kind==="intent")return cue("Answer "+q.speaker,"Tell the waiting pilot where you are and what to expect.",
-    first(down+", "+intention(w.plan)),first(down+", "+(w.plan==="full"?"touch and go":"full stop")));
   if(q.phase==="final"){
     const report=finalReport(w.frame,w.own.p);
     return cue("Report your distance","Use your distance from the approach end of "+localRunway(w.field)+".",first(report+" "+rw+", "+intention(w.plan)));

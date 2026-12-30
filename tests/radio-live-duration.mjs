@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {takeFor,prefixFor} from "../radio-live/channel.js";
+import {exampleParts,examplePauses} from "../radio-live/example.js";
 import {audioFile} from "../radio/js/voice-pack.js";
 import {sampleWindow} from "../radio-live/clip-time.js";
 import {opusTrack} from "../radio-live/opus.js";
@@ -36,6 +37,12 @@ function address(role,text,voice){
     prefixes.set(key,ids.reduce((s,id)=>s+length(id),0));
   }
   return prefixes.get(key);
+}
+export function recordedPilotSeconds(text,rate=1){
+  const parts=exampleParts(text);
+  assert.ok(parts?.length,"Missing example audio for "+text);
+  const pauses=examplePauses(text,parts);
+  return parts.reduce((total,file,i)=>total+length(file)+(pauses?.[i]??0),0)/rate;
 }
 export function recordedSeconds(w,q,rate=1){
   const file=takeFor(w.field,q.key,q);

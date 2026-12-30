@@ -1,11 +1,11 @@
-import {nextStep} from "./guidance.js?v=ffd57e6a41";
-import {tuner} from "./tuner.js?v=ffd57e6a41";
-import {Flight,configuration,locationOf} from "./flight.js?v=ffd57e6a41";
-import {compassName} from "./routes.js?v=ffd57e6a41";
-import {createChart} from "./chart.js?v=ffd57e6a41";
-import {Receiver} from "./receiver.js?v=ffd57e6a41";
-import {sheets} from "./sheets.js?v=ffd57e6a41";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=ffd57e6a41";
+import {nextStep} from "./guidance.js?v=6644f9879f";
+import {tuner} from "./tuner.js?v=6644f9879f";
+import {Flight,configuration,locationOf} from "./flight.js?v=6644f9879f";
+import {compassName} from "./routes.js?v=6644f9879f";
+import {createChart} from "./chart.js?v=6644f9879f";
+import {Receiver} from "./receiver.js?v=6644f9879f";
+import {sheets} from "./sheets.js?v=6644f9879f";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=6644f9879f";
 
 const key="sqs.radio.live.v1";
 function read(name){

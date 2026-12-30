@@ -398,7 +398,10 @@ function fly(field,mission,seed,listen,rate,start){
   if(rate)air.duration=q=>recordedSeconds(w,q,rate);
   const last=new Map(),traffic=w.traffic,spawn=traffic.spawn.bind(traffic),leave=traffic.leave.bind(traffic);
   traffic.leave=(a,...args)=>{
-    if(w.planes.get(a.id)===a)last.set(a.id,{p:a.p,time:w.now});
+    if(w.planes.get(a.id)===a){
+      assert.notEqual(a.phase,"ramp",a.id+" disappeared waiting for a taxi clearance");
+      last.set(a.id,{p:a.p,time:w.now});
+    }
     return leave(a,...args);
   };
   traffic.spawn=(actor,p,phase)=>{

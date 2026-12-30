@@ -65,6 +65,12 @@
   .active #quick-freq [data-quick] span {display:none}
   .active #quick-freq button b {display:block}
 }
+/* Keep both the airport and the service visible on the receiver.
+   “Butler County” alone cannot distinguish CTAF from AWOS. */
+@container (max-width:490px) {
+  .squawk-radio .radio-bank {padding-inline:2cqw}
+  .channel-name {font-size:clamp(10.5px,2.95cqw,14px);gap:2px}
+}
 @container (max-width:355px) {
   .receiver {padding:8px 8px 6px}
   .squawk-radio .radio-bank {padding:4px 5px}
@@ -77,7 +83,7 @@
   .squawk-radio #radio-tools .icon {width:32px}
   .radio-bank strong {font-size:7.22cqw}
   .radio-bank .band {font-size:10px}
-  .channel-name {font-size:11px;gap:2px}
+  .channel-name {font-size:10.5px}
   .channel-name svg {width:11px}
 }
 @media(max-width:860px),(max-height:721px) {
@@ -146,9 +152,9 @@
   .squawk-radio #quick-freq button b {font-size:11px}
   .squawk-radio #quick-freq #frequencies,.squawk-radio #radio-tools .icon {width:31px;flex-basis:31px}
   .squawk-radio .radio-bank {padding-inline:4px}
+  .squawk-radio .radio-bank .channel-name i {display:none}
 }
 @container (max-width:281px) {
-  .squawk-radio .radio-bank .channel-name svg {display:none}
   .radio-bank strong {font-size:19px}
   .radio-bank .band {font-size:9px;gap:5px}
   #signal {font-size:9px}

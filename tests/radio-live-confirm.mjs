@@ -126,4 +126,51 @@ for(const field of ["KSQA","KSQT"]){
   const {w}=create("departure",4,field,field==="KSQA"?240:300);
   assert.ok(w.preview(w.field.short+" traffic, "+w.cs.fullSpoken+", verify takeoff clearance, "+w.field.short).issue);
 }
+// A runway report is information only. Asking which runway was
+// assigned is a different request, especially between parallel runways.
+for(const [field,mission,wind] of [["KSQM","taxi",140],["KSQM","delay",320],
+    ["KSQX","taxi",230],["KSQX","exit-crossing",50]]){
+  const s=create(mission,17,field,wind),{w,air}=s;
+  const name=w.field.short+" "+w.station+", "+w.cs.fullSpoken+", ";
+  const requests=["which runway in use","which runway is in use","what's the active?",
+    "say runway in use","which runway are you using","what runway are we using",
+    "which runway are you landing","which runway are you departing","which runway for departures",
+    "confirm the active runway","can you advise which runway you are using"];
+  for(const voice of [true,false]){
+    for(const words of requests){
+      assert.deepEqual(w.preview(name+words,voice),{act:"service",line:"active"},name+words);
+      checks++;
+    }
+    assert.ok(w.preview("Which runway in use",voice).issue);
+    assert.ok(w.preview(name+"which runway were we cleared to cross?",voice).issue);
+    assert.equal(w.preview(name+"good evening",voice).line,"hello2");
+  }
+  const need=w.need,here={...w.own.p};
+  assert.equal(s.send(name+"which runway in use").line,"active");
+  s.until(()=>air.active?.own);
+  assert.equal(air.active.instruction,w.station+".active");
+  s.until(()=>!air.busy);
+  assert.equal(w.need,need);
+  assert.deepEqual(w.own.p,here);
+  assert.ok(!w.own.track&&!w.takingOff&&!air.lastOwn);
+}
+{
+  const s=create("exit-crossing",44,"KSQX",230),{w,air}=s;
+  s.drive(w=>w.need==="exitCross");
+  const order=air.lastOwn,id=w.cs.fullSpoken+", ";
+  for(const question of ["which runway?","what runway?","which runway did you say to cross","which runway are we cleared to cross",
+      "what runway do we cross at Bravo","which runway are we holding short of"]){
+    for(const voice of [true,false]){
+      assert.equal(w.preview(id+question,voice).act,"repeat",question);
+      checks++;
+    }
+  }
+  assert.equal(s.send(id+"which runway is in use").line,"active");
+  s.until(()=>air.active?.own);
+  s.until(()=>!air.busy);
+  assert.equal(air.lastOwn,order);
+  assert.equal(w.need,"exitCross");
+  assert.ok(!w.exitCrossing.crossed&&!w.surfaceRoute.moving);
+  assert.equal(s.send().act,"exitCross");
+}
 console.log("Questions preserved the hold, crossing, taxi, departure and landing instructions,",checks,"spoken and typed checks.");

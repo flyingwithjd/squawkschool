@@ -4,6 +4,7 @@
 import {createHash} from "node:crypto";
 import {readFileSync,writeFileSync} from "node:fs";
 import {recordingKey} from "../radio/js/voice-info.js";
+import {trafficName} from "../radio-live/ctaf.js";
 import {radioFleet} from "../radio/data/frequency-calls.js";
 import {routePhrases,limitName} from "../radio-live/ground-routes.js";
 import {ends,taxiName} from "../radio-live/runways.js";
@@ -76,15 +77,22 @@ for(const field of ["KSQT","KSQA"])for(const {rw} of ends[field]){
   const side=field==="KSQT"?"right":"left";
   add("Extending "+side+" downwind "+limitName(rw)+" for spacing.");
 }
-for(const type of new Set(Object.values(radioFleet).map(a=>a.short))){
+for(const actor of radioFleet){
+  const type=actor.short;
   for(const leg of ["downwind","base","final"])for(const topic of ["position","intentions"])
     add(type+" on "+leg+", say "+topic+".");
-  if(type!=="Diamond")for(const leg of ["downwind","base","final"])add("Number two behind the "+type+" on "+leg+".");
+  for(const leg of ["downwind","base","final"]){
+    if(type!=="Diamond")add("Number two behind the "+type+" on "+leg+".");
+    add(trafficName({actor})+" on "+leg+", which runway are you landing on?");
+  }
 }
 add("On base.");
 add("Say intentions.");
 for(const field of ["KSQM","KSQX"])for(const {rw} of ends[field])add("Confirm hold short of "+limitName(rw)+".");
 add("Inbound to overfly midfield.");
+add("Which runway are you landing on?");
+add("Say runway in use.");
+add("Staying outside the pattern for traffic joining downwind.");
 // Record the position in a single breath. A 10-mile inbound may have
 // moved closer by the time the student is ready to make the first call.
 for(const sector of ["northwest","southeast","northeast","southwest"]){
@@ -95,6 +103,8 @@ for(const sector of ["north","south"])for(const d of ["five","four"])add(d+" mil
 for(const field of ["KSQT","KSQA"])for(const {rw} of ends[field]){
   const side=field==="KSQT"?"right":"left";
   add("Inbound for the forty-five to "+side+" downwind, "+limitName(rw)+".");
+  for(const where of ["approaching","abeam","past"])
+    add(side+" downwind "+limitName(rw)+", "+where+" the numbers.");
 }
 for(const question of ["Verify hold short instructions.","Verify the runway crossing.",
   "Verify takeoff clearance.","Verify line up and wait.","Verify landing clearance."])add(question);

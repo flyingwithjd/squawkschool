@@ -1,12 +1,12 @@
-import {timeForCheck} from "./cadence.js?v=ffd57e6a41";
+import {timeForCheck} from "./cadence.js?v=6644f9879f";
 // Maneuvers on Summit's north apron share traffic and a running radio
 // clock with the primary runway. Each clearance ends at a physical stop.
-import {curve} from "../radio/js/frequency-motion.js?v=ffd57e6a41";
-import {draw} from "./channel.js?v=ffd57e6a41";
-import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=ffd57e6a41";
-import {taxiName} from "./runways.js?v=ffd57e6a41";
-import {readMetro} from "./taxi-readback.js?v=ffd57e6a41";
-import {secondary} from "./fields.js?v=ffd57e6a41";
+import {curve} from "../radio/js/frequency-motion.js?v=6644f9879f";
+import {draw} from "./channel.js?v=6644f9879f";
+import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=6644f9879f";
+import {taxiName} from "./runways.js?v=6644f9879f";
+import {readMetro} from "./taxi-readback.js?v=6644f9879f";
+import {secondary} from "./fields.js?v=6644f9879f";
 
 export {readMetro};
 const onParallel=a=>["ramp","taxi","runup","joining"].includes(a.phase);
@@ -197,6 +197,7 @@ export function processRoute(w,p){
   }
   if(p.act==="copyTime"&&r.issued){
     r.copying=r.issued;
+    r.copyAt=w.now;
     w.resetResponseTime();
     w.note("Stand by","You’re stopped. Finish copying, then read back the instructions or request progressive taxi.");
     return true;
@@ -223,6 +224,9 @@ export function processRoute(w,p){
   if(p.act!=="taxiCopy")return false;
   if(!r.issued||r.issued.key!==p.key||r.moving)return true;
   w.expect("listen");
+  // The end of a taxi readback is the end of an exchange, just as
+  // it is for the other pilots. Leave a beat before a new request.
+  w.air.reserve(1.1+draw(w,"taxi-readback",w.calls)*1.35);
   r.holdDue=null;
   r.copied.push(r.issued);
   if(r.issued.wait){

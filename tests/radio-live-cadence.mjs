@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import {nextStep} from "../radio-live/guidance.js";
 import {pilot} from "./radio-live-driver.mjs";
-import {recordedSeconds} from "./radio-live-duration.mjs";
+import {ctafSpacing} from "../radio-live/ctaf.js";
+import {recordedSeconds,recordedPilotSeconds} from "./radio-live-duration.mjs";
 import {Receiver} from "../radio-live/receiver.js";
 
 function crossing(seed=249,idle=0){
@@ -23,7 +24,10 @@ for(const [seed,idle,copyThenRepeat] of [[249,0],[249,2],[7,0],[249,0,true]]){
     // only when Ground has finished restating this same instruction.
     s.advance(1);
     assert.equal(s.send(w.cs.abbrevSpoken+", stand by.").act,"copyTime");
+    // Stand by releases the frequency. Another pilot may take it
+    // before the student decides to ask for the repeat.
     s.advance(.4);
+    s.until(()=>!air.busy&&!air.queue.some(q=>q.station===w.station&&q.priority>=7&&q.at<=w.now+.65),40);
     assert.equal(s.send(w.cs.abbrevSpoken+", say again slowly.").act,"repeat");
     s.until(()=>air.active?.repeat,2);
     assert.equal(air.active.repeatOf,last.serial);
@@ -78,7 +82,10 @@ for(const [seed,idle,copyThenRepeat] of [[249,0],[249,2],[7,0],[249,0,true]]){
 // must not squeeze into Ground's key-up delay and split both exchanges.
 {
   const s=crossing(),{air,w,flight}=s;
-  s.advance(6.5);
+  // Key up just before the end of the reply window. That puts
+  // the pilot exiting behind us in the queue at either speech rate.
+  s.advance(9.5);
+  assert.ok(!air.busy);
   s.send(flight.help().example.replace(/, hold short of [^,]+/i,""),{issue:true});
   assert.equal(w.surfaceRoute.holdDue,w.surfaceRoute.issued);
   assert.ok(!air.repeatDue(),"A correction is not a requested repeat");
@@ -157,4 +164,51 @@ for(const away of [0,1,8.75]){
   s.advance(9.5);
   assert.equal(s.send().act,"taxiCopy");
 }
+// Use the entire example transmission, even when it spans a turn.
+// A student needs a continuous opening, not six one-second breaks.
+function slowReport(s,rate=.8,wait=5.5){
+  const {w,air,flight}=s;
+  s.until(()=>!air.busy&&(w.need!=="listen"||w.question)&&w.quiet>=wait,75);
+  const position=w.need,words=ctafSpacing(w)||flight.help().example;
+  assert.ok(air.key());
+  s.advance(recordedPilotSeconds(words,rate)+.35);
+  const result=flight.send(words,{voice:true});
+  assert.ok(!result.issue,result.hint);
+  return position;
+}
+for(const [mission,wind,seed] of [["overfly",240,2],["overfly",240,23],["overfly",240,35],["inbound",60,5]]){
+  const s=pilot({field:"KSQA",mission,wind,seed,tail:"N172SP"}),{w,air}=s;
+  air.duration=q=>recordedSeconds(w,q,.8);
+  assert.equal(slowReport(s),"inbound");
+  assert.ok(air.received.find(q=>q.key==="pilot").time<36,"First CTAF call too late");
+  assert.equal(w.passes,0);
+}
+for(const [field,wind] of [["KSQT",120],["KSQA",240]]){
+  for(const seed of [0,10,22,25,43,55]){
+    const s=pilot({field,mission:"arrival",wind,seed,tail:"N172SP"}),{w,air}=s;
+    air.duration=q=>recordedSeconds(w,q,.8);
+    const reports=[];
+    for(let i=0;i<7&&reports.at(-1)!=="clear";++i)reports.push(slowReport(s));
+    assert.deepEqual(reports.filter(n=>n!=="listen"),["report","base","final","clear"],field+" "+seed);
+    assert.equal(w.passes,0);
+    assert.ok(!w.notes.some(n=>n.title==="Frequency busy"));
+  }
+}
+// A communication opportunity with time to spare should still happen.
+// A holding aircraft can ask where the student is, or ask about plans.
+const questions=new Set();
+for(const seed of [0,3,4,6,9,12,18,22]){
+  const s=pilot({field:"KSQA",mission:"arrival",wind:240,seed,tail:"N172SP"}),{w,air}=s;
+  air.duration=q=>recordedSeconds(w,q,1);
+  assert.equal(slowReport(s,1,2.4),"report");
+  const end=w.now;
+  s.until(()=>w.question||w.own.phase!=="downwind");
+  if(!w.question)continue;
+  const q=s.heard.at(-1);
+  assert.ok(q.time-end>=9.99);
+  assert.ok(w.own.remaining>9,"Late question before turning base");
+  questions.add(w.question.kind);
+}
+assert.ok(questions.has("position")&&questions.has("intent"));
+
 console.log("First reply, one intervening exchange, ten-second follow-up, long readback and cancellation passed.");

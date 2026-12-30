@@ -1,12 +1,12 @@
-import {endTurn,mayStart} from "./cadence.js?v=ffd57e6a41";
-import {resolveCall} from "./transmission.js?v=ffd57e6a41";
-import {AirChannel} from "../radio/js/frequency-channel.js?v=ffd57e6a41";
-import {frequencyTakes} from "../radio/data/frequency-audio.js?v=ffd57e6a41";
-import {liveTakes} from "./takes.js?v=ffd57e6a41";
-import {metro} from "./fields.js?v=ffd57e6a41";
-import {addressTraffic} from "./contacts.js?v=ffd57e6a41";
-import {flightBook,scriptFor} from "./runway-lines.js?v=ffd57e6a41";
-import {windTakes} from "./wind-takes.js?v=ffd57e6a41";
+import {endTurn,mayStart} from "./cadence.js?v=6644f9879f";
+import {resolveCall} from "./transmission.js?v=6644f9879f";
+import {AirChannel} from "../radio/js/frequency-channel.js?v=6644f9879f";
+import {frequencyTakes} from "../radio/data/frequency-audio.js?v=6644f9879f";
+import {liveTakes} from "./takes.js?v=6644f9879f";
+import {metro} from "./fields.js?v=6644f9879f";
+import {addressTraffic} from "./contacts.js?v=6644f9879f";
+import {flightBook,scriptFor} from "./runway-lines.js?v=6644f9879f";
+import {windTakes} from "./wind-takes.js?v=6644f9879f";
 
 export function prefixFor({address,voice}){
   return address&&windTakes["address/"+voice+"/"+address];
@@ -26,7 +26,7 @@ export function takeFor(field,key,call){
   return liveTakes[id]??frequencyTakes[id];
 }
 
-import {draw} from "./random.js?v=ffd57e6a41";
+import {draw} from "./random.js?v=6644f9879f";
 export {draw};
 
 export class LiveChannel extends AirChannel{
@@ -65,9 +65,20 @@ export class LiveChannel extends AirChannel{
        (q.priority<5||q.priority===5&&/\.(?:wait|waitingFor)$/.test(q.instruction)))return false;
     return super.canStart(q)&&mayStart(this,q);
   }
+  reserveReport(){
+    // The next report can become due during a quiet turn to base
+    // or while the pilot is still answering another aircraft. Start
+    // the gap from the later of that turn and releasing the mic.
+    const w=this.w;
+    if(!w.field.tower&&w.now>0&&["on45","giveSpace","overhead","direct","report","base","final","crosswind"].includes(w.need))
+      this.reserve(6.5);
+  }
   transmit(text){
     if(this.reply?.station===this.tuned)this.reply=null;
-    return super.transmit(text);
+    const turned=this.atKey&&this.atKey.need!==this.w.need;
+    const entry=super.transmit(text);
+    if(turned)this.reserveReport();
+    return entry;
   }
   begin(q){
     const replacement=resolveCall(this.w,q);
@@ -187,6 +198,18 @@ export class LiveChannel extends AirChannel{
     const other=new Map();
     this.queue=this.queue.filter(q=>q.expires>=w.now&&(!q.valid||q.valid()));
     for(const q of this.queue){
+      // The satellite ramps generate several staggered departures.
+      // After waiting through a normal exchange, the local pilot
+      // competes by request time with those departures. Readbacks,
+      // runway exits and handoffs still take precedence.
+      if(w.field.metro&&q.station==="ground"&&q.who&&q.priority===2&&w.now-q.at>=28)
+        q.priority=3;
+      // At a non-towered field the ramp and the runway exit share a
+      // taxiway. A ramp call may have waited a long time for a gap.
+      // Recheck the traffic before keying, not just when it was queued.
+      if(q.at<=w.now&&q.station==="ctaf"&&q.who&&/\.taxiV?$/.test(q.instruction)&&
+         [w.own,...w.planes.values()].some(a=>a.phase==="final"&&a.remaining<22||
+           ["rollout","clear","parking"].includes(a.phase)))q.at=w.now+.8;
       // Keep the end of the base report and the controller's answer
       // together. In particular, don't start a 15-second intersection
       // exchange in the fraction of a second before a landing clearance.

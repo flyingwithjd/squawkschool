@@ -1,17 +1,17 @@
-import {explicitlyNeedsTime,processDepartureQueue,readDepartureQueue,startDelay} from "./departure-queue.js?v=ffd57e6a41";
-import {readExitCrossing,processExitCrossing} from "./exit-crossing.js?v=ffd57e6a41";
-import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=ffd57e6a41";
-import {readTransition,processTransition,checkTransition} from "./transition.js?v=ffd57e6a41";
-import {readAdvisory,answerAdvisory} from "./advisory.js?v=ffd57e6a41";
-import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=ffd57e6a41";
-import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=ffd57e6a41";
-import {LiveWorld} from "./world.js?v=ffd57e6a41";
-import {draw} from "./channel.js?v=ffd57e6a41";
-import {wantsProgressive} from "./taxi-readback.js?v=ffd57e6a41";
-import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=ffd57e6a41";
-import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=ffd57e6a41";
-import {radarName,radarFrequency} from "./radar-lines.js?v=ffd57e6a41";
-import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=ffd57e6a41";
+import {explicitlyNeedsTime,processDepartureQueue,readDepartureQueue,startDelay} from "./departure-queue.js?v=6644f9879f";
+import {readExitCrossing,processExitCrossing} from "./exit-crossing.js?v=6644f9879f";
+import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=6644f9879f";
+import {readTransition,processTransition,checkTransition} from "./transition.js?v=6644f9879f";
+import {readAdvisory,answerAdvisory} from "./advisory.js?v=6644f9879f";
+import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=6644f9879f";
+import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=6644f9879f";
+import {LiveWorld} from "./world.js?v=6644f9879f";
+import {draw} from "./channel.js?v=6644f9879f";
+import {wantsProgressive} from "./taxi-readback.js?v=6644f9879f";
+import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=6644f9879f";
+import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=6644f9879f";
+import {radarName,radarFrequency} from "./radar-lines.js?v=6644f9879f";
+import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=6644f9879f";
 
 // These describe the reception of an instruction. “Unable to copy” must
 // never decline an assigned vector, and “the crossing” isn't a readback.
@@ -69,7 +69,7 @@ function interpret(w,c){
         return verified(initial,{act:"service",line:"active"});
       const greeting=words.match(/\b(?:good )?(morning|afternoon|evening)\b/);
       if(!words.replace(/\b(?:liberty|summit(?: metro)?|ground|tower|(?:good )?(?:morning|afternoon|evening)|hello|hi|howdy|with a request|request|over)\b/g,"").trim()&&
-          ["ramp","departure","inbound","report","clear"].includes(need)){
+          ["ramp","departure","inbound","report","clear","exitReport","exitGround"].includes(need)){
         return verified(initial,{act:"service",line:greeting?"hello"+["morning","afternoon","evening"].indexOf(greeting[1]):"goAhead"});
       }
     }
@@ -302,6 +302,7 @@ export class FlyingWorld extends LiveWorld{
   }
   expect(name){
     super.expect(name==="tune"&&this.stayWithTower?"listen":name);
+    this.air.reserveReport();
   }
   order(key,need,options){
     if(need==="outboundRead"){

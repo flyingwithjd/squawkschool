@@ -1,7 +1,7 @@
-import {PHONETIC,speakRunway} from "../radio/js/callsign.js?v=ffd57e6a41";
-import {optionsFor,flightRoute,limitName,sharesRoad,parkingRoad} from "./ground-routes.js?v=ffd57e6a41";
-import {checkTaxiReadback,clearAtExit,unassignedMove,wantsProgressive} from "./taxi-readback.js?v=ffd57e6a41";
-import {draw} from "./random.js?v=ffd57e6a41";
+import {PHONETIC,speakRunway} from "../radio/js/callsign.js?v=6644f9879f";
+import {optionsFor,flightRoute,limitName,sharesRoad,parkingRoad} from "./ground-routes.js?v=6644f9879f";
+import {checkTaxiReadback,clearAtExit,unassignedMove,wantsProgressive} from "./taxi-readback.js?v=6644f9879f";
+import {draw} from "./random.js?v=6644f9879f";
 
 // Bravo connects these two landing ends directly to the other runway.
 // The other six exits either point away or require a turn onto a new

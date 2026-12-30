@@ -57,6 +57,8 @@ function variants(s,pause){
 
 for(const stage of ["first","cross","repeated","partial","prompt","wait"]){
   const s=training({seed:stage==="wait"?15:9}),{w,air,flight}=s;
+  // Let the 5L departure call before our taxi request at both audio speeds.
+  if(stage==="wait")s.advance(6);
   s.drive(w=>w.need==="taxiRead"&&(stage==="first"||(
     stage==="wait"?w.surfaceRoute.issued.wait:w.surfaceRoute.issued.cross)));
   const r=w.surfaceRoute,order=r.issued,here={...w.own.p},key=air.lastOwn.key;
@@ -136,6 +138,7 @@ for(const stage of ["first","cross","repeated","partial","prompt","wait"]){
 // hear the next in full. Only the last may appear in Help.
 {
   const s=training({seed:15}),{w,air,flight}=s;
+  s.advance(6);
   s.drive(w=>w.need==="taxiRead");
   s.send();
   s.until(()=>air.active?.key==="ground.wait5L");

@@ -1,4 +1,4 @@
-import {positions} from "./pilot-meaning.js?v=ffd57e6a41";
+import {positions} from "./pilot-meaning.js?v=6644f9879f";
 
 // A position is a statement about the aircraft at push-to-talk. A request
 // to enter a leg and a readback promising a future report aren't positions.
@@ -10,6 +10,16 @@ export function ownReport(w,text){
   const station=w.field.short.toLowerCase()+" traffic";
   return text.replace(station,"").split(otherTraffic)[0]
     .split(/\b(?:then|after (?:the |this )?|request(?:ing)?|will (?:be |make )?|plan(?:ning)? to|inbound for)\b/)[0];
+}
+
+// Track the approach numbers along the active runway, even on a
+// reciprocal. The map, CTAF answer and readback check share this fix.
+export function downwindPoint(f,p){
+  if(f.midfield(p))return "midfield";
+  if(f.abeam(p))return "abeam";
+  if(p.u>f.end)return "past";
+  if(p.u>0)return "approaching";
+  return "";
 }
 
 export function finalReport(f,p){
@@ -153,10 +163,15 @@ export function positionMismatch(w,words,digits){
   if(/\b(?:overhead|over (?:the )?(?:field|airport|midfield)|crossing midfield)\b/.test(present))
     return "You’re on "+phase+". Give your present leg and runway.";
   if(phase==="downwind"){
-    if(/\bmid ?field\b/.test(present)&&!f.midfield(p))
+    const point=downwindPoint(f,p);
+    if(/\bmid ?field\b/.test(present)&&point!=="midfield")
       return "You’re past midfield. Report "+w.field.side+" downwind and the runway.";
-    if(/\babeam (?:the )?(?:numbers|approach end|threshold|runway|\d+)\b/.test(present)&&!f.abeam(p))
+    if(/\ba ?beam (?:the )?(?:numbers|approach end|threshold|runway|\d+)\b/.test(present)&&point!=="abeam")
       return "Abeam the numbers is alongside the approach end. Give your present downwind position.";
+    if(/\b(?:past|pass(?:ed)?|beyond) (?:the )?(?:numbers|approach end|threshold)\b/.test(present)&&p.u<f.end)
+      return "You haven’t passed the approach end yet. Give your current downwind position.";
+    if(/\bapproaching (?:the )?(?:numbers|approach end|threshold)\b/.test(present)&&point==="past")
+      return "You’re past the numbers on downwind. Report where you are now.";
     if(/\bon (?:the )?(?:45|forty five)\b/.test(present))
       return "You’re established on downwind. Report the leg you’re flying.";
   }
