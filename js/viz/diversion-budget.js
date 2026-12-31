@@ -53,10 +53,13 @@ function route({pastA,traffic,nm,back}){
     tag(180,155,322,nm+" NM home · "+back+" min at "+inbound+" kt",blue);
 }
 
-function timeline({trip,landing,fuel,left}){
+function timeline({trip,landing,fuel,left,later,traffic}){
   // One local hour starting at A. Mark the end of evening civil twilight,
   // independent of when the pilot turns or how much fuel is left.
   const at=m=>18+m*5.4, dusk=at(night-start), x=at(trip);
+  // Keep the immediate, no-delay return visible as the baseline.
+  const extra=later+traffic, baseline=at(trip-extra);
+  const difference=extra?line(baseline,39,x,39,gold,2.2)+dot(baseline,39,3.5,ink,shadow):"";
   const marker=group(line(0,32,0,52,shadow,5)+line(0,32,0,52,gold,2.6)+
     path("M0 49l-6 8h12Z",gold,1,gold),x,0);
   return group(box(0,0,360,115,shadow,"none",0)+line(0,0,360,0,edge)+
@@ -64,8 +67,8 @@ function timeline({trip,landing,fuel,left}){
     label(344,23,time(start+60),dim,"end",16)+
     box(18,33,dusk-18,13,"#795032","none",2)+box(dusk,33,342-dusk,13,"#293e65","none",2)+
     many(13,i=>line(at(5*i),36,at(5*i),44,dim,1))+
-    line(dusk,28,dusk,51,ink,2)+'<g class="landing-time">'+marker+'</g>'+
-    label(16,76,"Land at home",dim,"start",16)+label(344,76,"Usable fuel left",dim,"end",16)+
+    line(dusk,28,dusk,51,ink,2)+difference+'<g class="landing-time">'+marker+'</g>'+
+    label(16,76,extra?"Home · +"+extra+" min":"Land at home",dim,"start",16)+label(344,76,"Usable fuel left",dim,"end",16)+
     label(16,105,landing,gold,"start",22)+label(344,105,fuel+" gal · "+left+" min",ink,"end",20),0,170);
 }
 
@@ -95,7 +98,8 @@ export function mount(host,{teaching=false}={}){
       traffic?"Seven minutes of traffic cost 1.05 gal. Remove the delay and try flying seven minutes farther toward Birch instead.":
         "The wind that slows you to 75 kt toward Birch gives you 105 kt going home. You need 20 minutes to get back, plus 8 to turn and land.";
     chart.innerHTML=route(plan)+timeline(plan);
-    const summary="Estimated landing at "+landing+" with "+fuel+" usable gallons or "+left+" minutes left. "+result+".";
+    const comparison=later+traffic?" This is "+(later+traffic)+" minutes later than turning at A with no delay.":"";
+    const summary="Estimated landing at "+landing+" with "+fuel+" usable gallons or "+left+" minutes left."+comparison+" "+result+".";
     chart.setAttribute("aria-label","Birch has no runway lights and Cedar’s are out. You reach A at 19:27. A 15-knot headwind gives you 75 knots toward Birch. "+
       (pastA?"Turn after "+pastA+" more minutes toward Birch. ":"Turn back at A. ")+
       "The "+nm+" nautical miles to a lighted home field at 105 knots take "+back+" minutes. Allow 8 minutes for the turn and arrival, plus "+
@@ -103,6 +107,7 @@ export function mount(host,{teaching=false}={}){
     status.textContent=summary;
     f.caption("Personal goal · 60 min at landing",result);
     f.explain("<p>"+why+(margin<0?" Ask ATC early about closer lighted fields.":"")+
+      (later+traffic?" The white dot marks the arrival if you turn at A with no delay.":"")+
       "</p>"+(teaching?"":"<p class='assumptions'>"+setup+"</p>"));
   }
   draw();

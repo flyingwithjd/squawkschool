@@ -20,7 +20,7 @@ function map(){
     grid(3,48,230,184,10,8)+
     line(12,18,31,18,gold,2.6)+label(38,23,"Your turn",gold,"start",14)+
     line(140,18,163,18,blue,2,"4 3")+label(171,23,"90 KTAS",blue,"start",14)+
-    path("M193 192V156L189 165L193 161L197 165L193 156",steel,1.3,steel)+label(193,147,"N",ink,"middle",13)+
+    path("M214 192V156L210 165L214 161L218 165L214 156",steel,1.3,steel)+label(214,147,"N",ink,"middle",13)+
     line(0,34,360,34,edge)+line(232,34,232,254,edge)+
     path(`M149 225v5h${k*1000}v-5`,dim,1.5)+label(172,247,"1,000 ft",dim,"middle",13);
 }
@@ -38,7 +38,11 @@ export function mount(host,opts={}){
     const radius=ft(p.feet),rate=p.deg.toFixed(1)+"°/s",time=p.seconds.toFixed(1)+" s";
     const change=Math.round(Math.abs(p.feet/ref.feet-1)*100);
     const title=v===90?"Both paths coincide at 90 kt":`${change}% ${v>90?"more":"less"} radius at ${v} kt`;
-    overlay.innerHTML=path(`M${start} ${bottom}H${x}V${y}`,dim,1.3,"none")+
+    // The square corner is the center of this turn. Connect it to the
+    // path at both ends without implying either line is a flight path.
+    overlay.innerHTML=line(start,bottom,x,bottom,dim,1.3,"3 3")+
+      line(x,bottom,x,y,dim,1.3,"3 3")+
+      path(`M${x-6} ${bottom}v-6h6`,gold,1.35)+
       path(arc(r),gold,2.8)+
       `<g stroke-dasharray="4 4">${path(arc(ref.feet*k),blue,2.2)}</g>`+
       overhead(start,bottom,51)+overhead(x+11,y,52,90)+
@@ -47,7 +51,7 @@ export function mount(host,opts={}){
       [["Radius",radius],["Turn rate",rate],["90° turn",time]].map(([key,val],i)=>
         label(296,137+43*i,key,dim,"middle",13)+label(296,159+43*i,val,i?ink:gold,"middle",16)).join("");
     plot.setAttribute("aria-label",`${v} knots true, ${a}° of bank. Radius ${radius}, rate ${rate}, 90° in ${time}. ${title}.`);
-    F.explain(`<b>${title}</b><p>At ${a}° of bank the blue turn has a radius of ${ft(ref.feet)}. Changing speed leaves the sideways acceleration the same, so a faster airplane takes longer and travels farther to change direction.</p><p class="assumptions">Steady, coordinated level turns in still air. Bank is already set. Aircraft enlarged for visibility.</p>`);
+    F.explain(`<b>${title}</b><p>The small square marks the center of your turn. The distance from there to the gold curve is your radius. ${v===90?"Change the airspeed and see how the gold path moves.":`At ${a}° of bank, compare ${radius} at ${v} kt with ${ft(ref.feet)} at 90 kt.`}</p><p class="assumptions">Steady, coordinated level turns in still air. Bank is already set. Aircraft enlarged for visibility.</p>`);
   }
   draw();
   return {destroy(){

@@ -32,7 +32,7 @@ export default {
       viz: [{ type: "worked", opts: { example: "gl10/classes" } }, { type: "charlie-calls" }, { type: "tower-final" }],
       kdr: { k: "Normal VFR entry into Charlie or Delta requires two-way contact with the right controller. Bravo requires explicit clearance.", d: "You’re Skyhawk 831FW. Liberty Tower replies “Aircraft calling, stand by,” then “Skyhawk Eight Three One Foxtrot Whiskey, stand by.” Which reply identifies you?", r: "Hearing your call sign can distract you from “remain outside.” That instruction still applies.", codes: ["PA.I.E.K1", "PA.III.A.K4", "PA.I.E.R1"] } },
     { id: "eg", label: "Class E and G · AIM 3-2-6, 3-3", title: "Class E and Class G airspace",
-      body: `<p>Follow the airplane from the map strip to the side view at <strong>4,900 ft MSL</strong>. The ground stays at 4,000 ft MSL, so you are 900 ft above it. The open circle marks the other side at the same altitude. The gold bracket shows how far the airplane is from the Class E floor. Switch from <strong>West</strong> to <strong>East</strong> without climbing. Why do the daytime cloud rules change?</p>
+      body: `<p>Follow the airplane from the map strip to the side view at <strong>4,900 ft MSL</strong>. The ground stays at 4,000 ft MSL, so you are 900 ft above it. The open circle marks the other side at the same altitude. Below the map, compare the basic VFR flight visibility minimums for those two positions. The gold bracket shows how far the airplane is from the Class E floor. Switch from <strong>West</strong> to <strong>East</strong> without climbing. Why do the daytime cloud rules change?</p>
 <p>On the west side, [[Class E airspace]] starts at 1,200 ft AGL. On the east side a [[magenta vignette|Magenta vignette]] brings the floor down to 700 ft AGL. You go from uncontrolled <strong>Class G</strong> into controlled <strong>Class E</strong> at the same altitude. Under basic VFR, Class E alone requires no call or clearance. Equipment, weather and local rules still apply. <span class="src">AIM 3-2-6, 3-3 · FAA Aeronautical Chart User's Guide</span></p>
 <p>Try <strong>4,700 ft MSL</strong> on the east side, then move up one tick. Exactly at the base, use the weather minimums for the airspace directly below. This example is away from airport surface areas and traffic patterns. It only compares weather rules. Allow room for terrain, obstacles, altitude error and changing weather. <span class="src">14 CFR 91.155(e) · 61.89</span></p>
 <h3>Other Class E floors and equipment</h3>
@@ -78,7 +78,7 @@ export default {
 <p>[[Special VFR]] requires an <strong>ATC clearance</strong>. It can apply below 10,000 ft MSL within the lateral limits of controlled airspace extending to the surface for an airport. Check for fixed-wing exclusions in Part 91 Appendix D, section 3. In an airplane stay clear of clouds with at least 1 SM flight visibility. For takeoff or landing, reported ground visibility must also be at least 1 SM. If it’s unreported, use flight visibility. A Part 91 pilot may use the view from the cockpit in takeoff position for this test only at a satellite airport without weather reporting capability.</p>
 <p>For special VFR in an airplane between sunset and sunrise, you must meet the applicable Part 61 instrument flight requirements and the airplane must be IFR equipped. In Alaska, those extra requirements apply when the sun is more than 6° below the horizon.</p>
 <p><strong>Can a student depart solo in 2 SM by day with a special VFR clearance?</strong> No. A clearance can’t lower the 3 SM student minimum. Wait for conditions that meet the rules, your endorsement limits and your own margins. <span class="src">14 CFR 91.157 · 91.205(d) · 61.89</span></p>`,
-      kdr: { k: "Below 10,000 ft MSL inside Class E, basic VFR requires at least 500 ft below clouds and 1,000 ft above.", d: "Sketch the Class E example at 4,500 ft MSL with clouds at 4,900 ft MSL. How much clearance is missing?", r: "Descending for cloud clearance can leave too little room above terrain. Plan another route early.", codes: ["PA.I.E.K1", "PA.I.E.K4"] } },
+      kdr: { k: "Below 10,000 ft MSL inside Class E, basic VFR requires at least 500 ft below clouds and 1,000 ft above.", d: "You’re in Class E at 4,500 ft MSL. The cloud base overhead is at 4,900 ft MSL. How far short of the required vertical clearance are you?", r: "Descending for cloud clearance can leave too little room above terrain. Plan another route early.", codes: ["PA.I.E.K1", "PA.I.E.K4"] } },
     { id: "sua", label: "Special use airspace · AIM 3-4", title: "Special use airspace",
       body: `<p><strong>Read the label.</strong> Two blue hatched boundaries cross your route. One reads R- and the other P-. Does the same decision apply? [[Special use airspace|SUA]] confines certain activities, limits other flights or does both. Color narrows the choices. Read the identifier to decide what to do.</p>
 <p>Two types are <strong>regulatory</strong>. A [[prohibited area]] (P-) protects a security or national interest. Remain outside unless the using agency has authorized you. A [[restricted area]] (R-) can protect you from invisible hazards such as artillery fire. Check the area, altitudes and times. If restrictions apply, get advance permission from the using or controlling agency or stay clear. <span class="src">14 CFR 73.13, 73.83, 91.133</span></p>
@@ -155,7 +155,7 @@ export const reasoning = {
     source: "14 CFR 91.215, 91.225 · AIM 4-1-20",
   },
   "other": {
-    question: "Could you encounter military traffic two miles before the line on your chart?",
+    question: "You’re two miles short of a military training route marked on the chart. Could you already be inside the route?",
     why: "Yes. The line is the center of a route that can extend several miles on either side. Check the actual segment width, timing and altitudes in use. Start the scan early.",
     change: "You’re at 5,500 ft MSL over 4,300 ft terrain. Does a four-digit military training route such as VR1207 guarantee all training traffic is below you?",
     answer: "No. You are only 1,200 ft AGL, within the possible height band. Four digits put every segment at or below 1,500 ft AGL. Get current information for this segment.",
@@ -203,8 +203,8 @@ export const reasoning = {
     source: "AIM 3-4-9 · 14 CFR 73.13",
   },
   "wx": {
-    question: "You can see eight miles straight ahead. A cloud is just above you. Which two things do you need to check before you can say you meet the weather rules for visual flight?",
-    why: "Flight visibility measures what you can see ahead. An airplane can emerge from the cloud above, beneath or beside you. Each direction has its own clearance test, even on a day you can see for miles.",
+    question: "In Class E at 4,500 ft MSL you can see eight miles ahead. The clouds are 400 ft above you. Does that meet basic VFR weather minimums?",
+    why: "No. Eight miles exceeds the 3 statute miles of flight visibility required here, but you need at least 500 ft below the cloud base. You’re 100 ft short. Check the gaps above and beside other clouds too.",
     change: "In Class E at 9,500 ft MSL you are 700 ft above the tops. Would the same gap below a cloud give the same result?",
     answer: "No. You need 1,000 ft above the tops. A 700 ft gap below a cloud meets the 500 ft below requirement at this altitude. Check visibility and the other distances separately.",
     find: "vfr cloud clearance, 3 152, 500 below 1000 above, visibility minimums",
@@ -235,8 +235,8 @@ export const reasoning = {
     source: "FAA Chart User’s Guide · AIM 3-2-4",
   },
   "eg": {
-    question: "Which side of the fuzzy magenta line has the lower Class E floor?",
-    why: "From above, follow the fading color. On that side Echo begins at 700 ft AGL. Compare your height above the ground there with that floor. The same altitude above sea level can put you in a different class.",
+    question: "Look at the magenta band on the map. Does the Class E floor drop on the sharp side of the band or the faded side?",
+    why: "It drops on the faded side, east in this example. At 4,900 ft MSL you’re 900 ft above the ground. That puts you below the 1,200 ft floor in the west and above the 700 ft floor in the east, all without climbing.",
     change: "On the east side, terrain is at 4,000 ft MSL. Class G extends up to a Class E floor of 700 ft AGL. In daylight, which basic VFR weather minimums apply to an airplane at 4,700 ft MSL? What changes at 4,800 ft?",
     answer: "4,000 + 700 puts the Class E floor at 4,700 ft MSL. Right at the floor, § 91.155(e) uses the Class G minimums below it. By day, that’s 1 statute mile of flight visibility and clear of clouds. At 4,800 ft in Class E you need 3 miles and cloud clearance of 500 ft below, 1,000 ft above and 2,000 ft horizontally. Student solo limits apply separately.",
     find: "Class G vs E, faded magenta, vignette, Class E floor, 700 AGL, transition area, boundary",

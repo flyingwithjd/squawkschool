@@ -69,8 +69,8 @@ export const reasoning = {
     source: "AFH 3 · PHAK 8",
   },
   "turn": {
-    question: "You’ve just made a level turn at 30° of bank in still air. Fly it faster with the same bank. Will you need more room?",
-    why: "No. At 30° of bank the turn radius grows from about 1,240 ft to 2,210 ft. The sideways acceleration stays the same. More speed means more time to change heading and more distance covered each second. A small speed increase can use a surprising amount of room.",
+    question: "You make a level turn at 90 knots in still air. Repeat it at 120 knots, keeping the same 30° bank. Will you need more room?",
+    why: "Yes. The radius grows from about 1,240 ft at 90 knots to 2,210 ft at 120 knots. You cover more ground each second, and at the same bank you also take longer to turn through 90°. Together those effects make the radius about 78% larger.",
     change: "You fly base at your usual airspeed and bank angle, but now you have a tailwind. What happens if you start turning toward final at your usual point?",
     answer: "You can overshoot the extended runway centerline. The turn through the air can stay the same size, but the wind carries you farther across the ground. Allow for the drift early and go around if the approach becomes unstable.",
     find: "turn radius,turn rate,overbanking,rollout lead,base tailwind,speed squared,coordinated turn,turn coordination,turn with rudder",

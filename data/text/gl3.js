@@ -10,15 +10,19 @@ export default {
       kdr: { k: "In this model of steady, straight-and-level cruise, lift balances weight and thrust balances drag.", d: "Add power to a trainer trimmed for level cruise. Compare holding altitude with leaving the controls alone in this example. Which response increases speed? Which increases altitude?", r: "A steady climb can have balanced forces, too. Check whether speed or direction is changing.", codes: ["PA.I.G.K1a"] } },
     { id: "lift", label: "Lift and angle of attack · PHAK 5", title: "How close is the wing to a stall?",
       first: { more:"Why lift changes and how a stall begins", text:"Imagine testing a wing at a fixed airspeed. As you tilt its leading edge higher into the airflow, will it always make more lift?" },
-      body: `<p>[[Angle of attack]] (AOA) compares the wing’s [[chord line]] with the [[relative wind]], the airflow meeting the wing. The horizon helps you see pitch. To judge AOA you also need the airplane’s path through the air. <span class="src">PHAK 5</span></p>
-<p>Lift grows with AOA up to a peak when speed, air density, wing area and configuration stay fixed. At the peak you’ve reached the [[critical angle of attack]]. Increase the angle any further and airflow separates over enough of the wing that lift drops. That’s a [[stall]]. The wing can still be producing substantial lift.</p>
+      body: `<p>Picture a straight line from the front edge of the wing to the back. That’s the [[chord line]]. In the wind tunnel it’s gold. The horizontal dashed line shows the direction of the oncoming air, or [[relative wind]]. The angle between those two lines is the [[angle of attack]] (AOA). <span class="src">PHAK 5</span></p>
+<p>In this wind tunnel, hold airspeed, air density and wing shape fixed. Raise the angle to 16°. Lift reaches its peak. That’s the [[critical angle of attack]] for this example. Other wings can reach it at different angles.</p>
+<p>Go one degree farther. Airflow separates over enough of the upper surface that lift drops. That’s a [[stall]]. Look at the dot on the graph. The wing still produces lift, just less than it did at the peak.</p>
 <p><strong>What does the curve measure?</strong> The <strong>lift coefficient</strong> is a number that tells you how much lift the wing produces for a given airspeed, air density and wing area. With those three held constant, doubling the coefficient doubles the lift. The peak of the curve marks the highest coefficient for that configuration.</p>
-<p><strong>Try zero degrees.</strong> With the wing chord parallel to the airflow, the angle of attack is zero. In this example, a symmetric wing section produces no lift at that angle. A section with an upward curve in its middle, called positive camber, still produces some. Raise the angle a few degrees and both produce upward lift. On a lifting wing, higher flow speed above much of the wing accompanies lower static pressure ([[Bernoulli's principle]]). The pressure distribution also turns the airflow downward. The reaction is the same lift described by Newton’s third law. <span class="src">PHAK 4 · NASA Glenn, Bernoulli and Newton</span></p>
-<p><strong>Now slow down.</strong> True airspeed is your speed through the surrounding air. Lift also depends on air density, wing area and the square of true airspeed. At the same density and configuration, slowing down in level flight requires a higher lift coefficient. You normally get it by increasing angle of attack. With each increase you use some of the margin to the critical angle.</p>`,
+<p><strong>Try zero degrees.</strong> With the wing chord parallel to the airflow, the angle of attack is zero. A symmetric wing section produces no lift at that angle. Switch to <strong>Cambered</strong>. The middle of this section curves upward, so the wing can turn air downward and produce lift even at 0°. Raise the angle a few degrees and both produce upward lift. On a lifting wing, higher flow speed above much of the wing accompanies lower static pressure ([[Bernoulli's principle]]). The pressure distribution also turns the airflow downward. The reaction is the same lift described by Newton’s third law. <span class="src">PHAK 4 · NASA Glenn, Bernoulli and Newton</span></p>
+<p><strong>Now slow down.</strong> True airspeed is your speed through the surrounding air. Lift depends on the <em>square</em> of that speed. Cut the speed in half without changing the wing, angle of attack or air density and you get just a quarter of the lift. To stay level as you slow, you need a higher lift coefficient. You normally get it by increasing angle of attack. With each increase you use some of the margin to the critical angle.</p>`,
       viz: [{ type: "aoa" }, { type: "experiment", opts: { id: "angle" } }],
       body2: `<p><strong>Why can a stall warning surprise you in a turn?</strong> In a steeper level turn, the wing must produce more lift. At the same speed you’re closer to the critical AOA. A properly calibrated [[angle of attack indicator]] can show that shrinking margin even with the airspeed steady. <span class="src">PHAK 5-26–5-27 · PHAK 8-22–8-23</span></p>
 <p>The example 172S has a pneumatic stall warning horn that normally sounds 5 to 10 knots above the stall in all configurations. Treat an unexpected warning as a cue to reduce angle of attack immediately. A nose drop alone can’t confirm recovery. Pull too hard or too soon and you can stall the wing again. <span class="src">C172S POH 4, 7 · AFH 5</span></p>
-<p><strong>Draw two lines in the flare.</strong> The flare is the part of the landing just above the runway where you raise the nose to slow your descent. One follows the chord. The other follows the airplane’s motion through the air. At 3° chord-up with a 4° descent through still air, the angle between them is about 7°. Raising the chord to 5° as the path levels leaves about 5°. More nose-up and less angle of attack can occur together. The wing’s mounting angle means the chord and the airplane’s pitch reference can differ.</p><p>Air flowing over and under a wing has no requirement to meet up again at the trailing edge. A longer path by itself cannot explain lift.</p>`,
+<p><strong>Draw two lines in the flare.</strong> Just above the runway, you raise the nose to slow your descent. That’s the flare. Picture one line along the wing chord and a second along your flight path through still air.</p>
+<ul><li><strong>Before the flare</strong>, the chord points 3° above the horizon and your path slopes 4° below it. The two lines are 3° + 4° = 7° apart.</li>
+<li><strong>As the path levels out</strong>, the chord points 5° up and your path is horizontal. The angle between them is now 5°.</li></ul>
+<p>The nose came up, yet the angle of attack went down. Your path changed more than the wing’s angle to the horizon. The wing can also be mounted at an angle to the fuselage, so the airplane’s pitch and the angle of its chord to the horizon can differ.</p>`,
       kdr: { k: "A wing stalls when its critical angle of attack is exceeded.", d: "In still air, sketch a chord 3° above the horizon and a 4° descent. Label the angle of attack.", r: "You can exceed the critical angle of attack while descending with the nose below the horizon.", codes: ["PA.VII.C.K1", "PA.VII.A.K1", "PA.VII.B.K1"] } },
     { id: "drag", label: "Drag · PHAK 5", title: "Parasite and induced drag",
       body: `<p>Imagine slowing from 120 kt in steady level flight with the same weight, configuration and air density. In this example total drag falls until you reach 100 kt. Keep slowing and it starts to <em>rise</em>. Why?</p>
@@ -41,7 +45,7 @@ export default {
 <p>Because air has [[viscosity]], the air touching the skin moves with it. In a thin [[boundary layer]] above the skin, the speed changes until it matches the outside flow. Smooth [[laminar flow]] has less skin friction. A turbulent layer mixes faster air down toward the skin, adding friction but helping the flow stay attached longer.</p>
 <p>Imagine a rough strip of frost near the leading edge. It can disrupt that thin layer and cause earlier [[flow separation]]. Even a light coating can cost lift and add drag. Start with a clean wing. <span class="src">PHAK 4-2 · PHAK 5-46–5-47 · PHAK Ch 11</span></p>
 <details class="worked"><summary>Why can slower and faster both cause buffet?</summary><p>On a high-altitude jet, slowing increases the angle of attack needed to support the weight. Speeding up can bring local airflow over the wing to the speed of sound. A shock wave can separate that flow. The gap between low-speed and high-speed buffet can shrink with altitude, weight and maneuvering load.</p><p>Mach compares true airspeed with the local speed of sound, which falls in colder air. High-speed designs may use powered controls or a movable stabilizer as control loads and pressure patterns change. In your trainer, fly by its marked limits and approved speeds. <span class="src">PHAK 5</span></p></details>
-<p><strong>Where is the speed of sound?</strong> Subsonic flow stays below it. Transonic flow can have regions on both sides. Above it the flow is supersonic. Around Mach 5 and faster, heating becomes important enough to talk about hypersonic flight. <span class="src">PHAK 5</span></p>`,
+<p><strong>How do we describe airflow near the speed of sound?</strong> Subsonic flow stays below it. Transonic flow can have regions on both sides. Above it the flow is supersonic. Around Mach 5 and faster, heating becomes important enough to talk about hypersonic flight. <span class="src">PHAK 5</span></p>`,
       kdr: { k: "In level flight at the same weight and configuration, slowing reduces parasite drag but increases induced drag.", d: "As you slow from 100 to 90 kt in level flight, drag rises by 2%. Why does the power needed to hold altitude still fall?", r: "The curves use an imaginary airplane. After a power loss, check your airplane’s procedure for that phase of flight.", codes: ["PA.VII.A.K1"] } },
     { id: "load", label: "Stalls and load factor · PHAK 5", title: "Load factor and stall speed in turns",
       body: `<p>You’re holding altitude at 60° of bank. What happens if you ease the pull until lift equals weight, a load of 1 g? Only half that lift points up. You can keep the bank, but the airplane starts to accelerate downward.</p>
@@ -134,7 +138,7 @@ export const reasoning = {
   },
   "drag": {
     initial: {speed:62},
-    question: "Imagine flying level. You slow down, then have to add power to keep from sinking. Where does the extra drag come from?",
+    question: "You’re holding altitude in slow flight. You slow down a little more and have to add power. Why?",
     why: "In level flight the wing still has to support the load. With less airspeed it needs a higher lift coefficient, usually from a higher angle of attack. Induced drag grows. Far enough down the slow side of the power curve, that cost outweighs the drop in parasite drag.",
     change: "You slow down from fast cruise while holding altitude. Does required power rise immediately?",
     answer: "Usually it falls at first. Parasite drag falls quickly as speed drops. The reversal comes below the speed for minimum power, which is slower than the speed for minimum drag in this propeller example.",
@@ -144,7 +148,7 @@ export const reasoning = {
   "climb": {
     question: "Can you gain altitude without adding power?",
     why: "Try trading airspeed for height. Raising the nose can give a short climb while the airplane slows. A sustained climb at constant speed needs excess power, the power left after overcoming drag.",
-    change: "What if you hold a steady climb at constant airspeed and constant climb angle? Must the forces still be unbalanced?",
+    change: "You settle into a straight climb with steady airspeed and a steady climb angle. Is there still a net force pulling you forward?",
     answer: "No. The velocity is constant. Along the flight path, thrust must now balance drag and the downhill component of weight. The excess power goes into altitude.",
     find: "energy trade,zoom climb,excess thrust,constant airspeed climb,climb force balance",
     source: "PHAK 5, 11",
@@ -162,7 +166,7 @@ export const reasoning = {
     initial: {bank:60},
     question: "For a 2,550 lb 172S at forward CG with flaps up and power off, the wings-level stall speed is about 48 KIAS. Why does it rise to 68 KIAS in a steady, coordinated 60° level turn?",
     why: "In a steady, coordinated 60° bank at constant altitude, only half the lift points up. The wing must make twice as much lift. At the critical angle of attack that takes twice the dynamic pressure. Since dynamic pressure rises with speed squared, multiply the calibrated stall speed by √2. In this flaps-up example the result is 53 × 1.414, or about 75 calibrated knots. The handbook gives the corresponding indicated speeds as 48 and 68 knots.",
-    change: "A 2,550 lb 172S at forward CG, flaps up and power off, stalls near 68 KIAS in a level 60° bank at 2 g. If you keep the bank and ease the pull to 1 g, is the stall speed still 68 KIAS?",
+    change: "Keep the same 60° bank but ease the pull from 2 G to 1 G. What happens to stall speed? Can you still hold altitude?",
     answer: "It returns to about 48 knots indicated at the same weight and configuration. At 1 G the tilted lift can no longer hold altitude. The 2 G result depended on holding a level turn.",
     find: "accelerated stall,bank angle stall speed,load factor stall speed,square root,two g,60 degree steep turn,altitude loss in a turn,steep turns,wing loading in turns",
     source: "PHAK 5 · POH 5",
@@ -182,7 +186,7 @@ export const reasoning = {
     question: "This 1,950 lb trainer is flying level. With the balance point at the forward limit, the tail pushes down with about 164 lb of force. How much lift do the wings have to make?",
     why: "The wings have to support the airplane and balance the downward push of the tail. Add 1,950 + 164 to get 2,114 lb of lift. Why the push at the tail? The wings lift just behind the center of gravity, tending to tip the nose down. Pushing down on the tail balances that turning effect.",
     change: "If the airplane is trimmed hands-off, does that prove it will return to its original attitude after a gust?",
-    answer: "No. Trim says the moments balance now. Static stability asks which way the airplane initially responds after a disturbance. Dynamic stability asks what happens to the motion over time.",
+    answer: "No. Trim lets you hold the current condition without steady pressure on the controls. After a gust, watch which way the nose first tends to move. That tells you about static stability. Whether each swing gets smaller, stays the same or grows tells you about dynamic stability.",
     find: "trim vs stability,wing lifts more than weight,center of gravity pivot,why tail downforce,static vs dynamic stability,aft cg control",
     source: "PHAK 5, 10 · POH 6",
   },
@@ -221,7 +225,7 @@ export const reasoning = {
   "lift/2": {
     initial: {path:-6},
     question: "In still air the wing chord points 4° above the horizon while the flight path slopes 6° below it. What’s the angle of attack?",
-    why: "The relative wind comes from the direction the airplane is moving through the air. The wing chord sits 4° above the horizon and the flight path sits 6° below it. The separation is 10°. Both lines matter.",
+    why: "It’s 10°. Draw the horizon between the two lines. From the flight path up to the horizon is 6°. From the horizon up to the chord is another 4°. Add them to get the angle between the chord and the oncoming air.",
     change: "The chord stays 4° above the horizon, but now you’re climbing at 2° through still air. What’s the angle of attack?",
     answer: "It drops to 2°. Both lines are above the horizon, so the difference is 4° minus 2°. Use the path through the air, especially if the air is moving.",
     find: "flight path angle,relative wind,wing chord,angle of attack calculation",
@@ -252,10 +256,10 @@ export const reasoning = {
     source: "PHAK 4, 11",
   },
   "newton/2": {
-    question: "How can you tell a straight chord from a mean camber line?",
-    why: "Connect the leading and trailing edges directly to draw the chord. For the mean line, trace points midway between the surfaces. On the curved section the two lines separate even with the chord aligned with the airflow.",
+    question: "Both surfaces of this wing curve. Could the wing still have zero camber?",
+    why: "Yes. Select Symmetric and move the blue dot. It stays halfway between the upper and lower surfaces, tracing the mean camber line. Every point lands on the straight chord. Switch to Cambered and the same halfway points sit above the chord.",
     change: "A symmetric wing section makes no lift at zero angle of attack. Can you make it lift without changing its shape?",
-    answer: "Yes. On a symmetric section the mean camber line and chord coincide, and at zero angle the forces balance. A small positive angle changes how the flow turns. The upper and lower pressures now differ, even though the shape is unchanged.",
+    answer: "Yes. Give the symmetric section a small positive angle of attack. It now turns the air downward and the air pushes the wing upward. The shape stays the same.",
     find: "airfoil section, mean camber line, chord vs camber, symmetric airfoil, can a flat wing make lift",
     source: "PHAK 4, 5 · NASA Glenn, Wing Geometry",
   },

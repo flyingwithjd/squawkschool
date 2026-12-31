@@ -6,7 +6,7 @@ import {h} from "../core/util.js?v=352907c997";
 import {ai,tc} from "./round-gauges.js?v=352907c997";
 import {weatherWindow} from "./weather-window.js?v=352907c997";
 import {aircraft,tailView,edge,steel,shadow,pine} from "./drafting.js?v=352907c997";
-import {box,line,dot,path,label,group,grid,many,dim,ink,gold,blue} from "./plot.js?v=352907c997";
+import {box,line,dot,path,label,group,grid,many,dim,ink,gold,blue,rad} from "./plot.js?v=352907c997";
 export {drawAI} from "./round-gauges.js?v=352907c997";
 
 const roll=b=>b?Math.abs(b)+"° "+(b<0?"left":"right"):"Level";
@@ -16,17 +16,23 @@ function insert(svg,face,x,y,size){
   svg.append(face);
 }
 function compare(pitch,bank){
-  const rear=box(-70,-71,140,142,"#152941",edge,5)+
-    path("M-69 5H69V68H-69Z",edge,.7,"#162b33")+
+  // The aircraft rolls relative to a fixed horizon in the rear view.
+  // Rotate the whole model about the wing line so the cue meets the tip.
+  const side=Math.sign(bank),r=63;
+  const arc=bank?path(`M${side*r} 0A${r} ${r} 0 0 ${bank>0?1:0} ${side*r*Math.cos(rad(bank))} ${r*Math.abs(Math.sin(rad(bank)))}`,gold,1.7):"";
+  const rear=box(-70,-70,140,140,"#152941",edge,5)+
+    path("M-69 0H69V66H-69Z",edge,.7,"#162b33")+
     path("M-69 60L-38 21 20 28 67 23M-30 66L-12 15M24 63L20 28M-69 14H68",edge,.85)+
     many(6,i=>pine(19+i*9,39+i*2,.35+i%4*.08))+
-    line(-69,5,69,5,steel,1.3,"5 4")+
-    group(line(-61,0,61,0,gold,1.5),0,0,bank)+tailView(0,4,bank,.374);
-  const profile=box(-70,-39,140,79,"#13243a",edge,5)+
-    line(-69,0,69,0,steel,1.2,"4 4")+
-    group(line(-64,0,64,0,gold,1.6),0,0,-pitch)+aircraft(0,0,106,pitch)+dot(0,0,2.2,gold);
-  return grid(0,0,200,238,8,9)+group(rear,284,76)+group(profile,284,195)+
-    label(101,229,"ATTITUDE",dim,"middle",14)+
+    line(-69,0,69,0,ink,1.25,"5 4")+arc+
+    group(tailView(0,5,0,.354)+(bank?dot(57*side,0,3,gold,shadow,1):""),0,0,bank)+
+    label(0,-53,"Rear view",dim,"middle",13);
+  const profile=box(-70,-45,140,90,"#13243a",edge,5)+
+    label(0,-27,"Side view",dim,"middle",13)+
+    line(-69,4,69,4,ink,1.2,"4 4")+
+    group(line(-64,0,64,0,gold,1.6),0,4,-pitch)+aircraft(0,4,106,pitch)+dot(0,4,2.2,gold);
+  return grid(0,0,200,238,8,9)+group(rear,284,73)+group(profile,284,193)+
+    label(101,229,"Pilot view",dim,"middle",14)+
     line(0,243,360,243,edge)+label(10,267,"BANK",dim,"start",14)+label(165,268,roll(bank),ink,"end",18)+
     line(180,250,180,272,edge)+label(194,267,"PITCH",dim,"start",14)+label(348,268,nose(pitch),ink,"end",18);
 }
@@ -40,13 +46,17 @@ function attitude(host,draft,initial){
     const pitch=p.value,bank=b.value;
     Object.assign(draft,{pitch,bank});
     const side=bank>0?"right":"left";
-    const what=bank?`The ${side} wing is lower. The horizon tilts the opposite way. This dial’s white pointer moves with the horizon.`:
-      "The gold wings sit parallel to the horizon when the real wings are level.";
-    const how=pitch?` With the nose ${pitch>0?"up":"down"}, the horizon lies ${pitch>0?"below":"above"} the gold center dot.`:
-      " The horizon passes through the center dot at zero pitch.";
-    draw(compare(pitch,bank),`Bank ${roll(bank)}. Pitch ${nose(pitch)}.`+how,bank?`${bank>0?"Right":"Left"} wing low`:
-      pitch?`Nose ${pitch>0?"above":"below"} the horizon`:"Start with one change",what+how,
-      "The rear view isolates bank. The side view isolates pitch. Each short pitch mark is 5°. Use airspeed and altitude trends to check what the airplane is doing.");
+    const what=bank?`From behind, the ${side} wing is low. From the pilot’s seat, the ${side} end of the white horizon bar is high.`:
+      "The gold wings are parallel to the white horizon bar. That’s how you know the wings are level.";
+    const how=pitch?` The gold dot sits ${pitch>0?"above":"below"} the bar, so the nose is ${pitch>0?"up":"down"}.`:
+      " The bar crosses the gold dot at zero pitch.";
+    // The tips on this dial sit 62 face units from center. Pitch moves
+    // the card 3.2 units per degree along its rotated vertical axis.
+    const both=bank&&Math.abs(pitch)*3.2>62*Math.abs(Math.sin(rad(bank)));
+    const clue=both?`Both gold tips are ${pitch>0?"above":"below"} the bar, but the bar still tilts. Hold the pitch and roll back to level to see the difference.`:
+      "Change bank to see the bar tilt. Change pitch to move it past the dot. The short pitch marks are 5° apart.";
+    draw(compare(pitch,bank),`Bank ${roll(bank)}. Pitch ${nose(pitch)}. `+what+how,
+      bank?`${bank>0?"Right":"Left"} wing low`:pitch?`Wings level, nose ${pitch>0?"up":"down"}`:"Wings level, zero pitch",what+how,clue);
     insert(svg,ai(pitch,bank),4,18,194);
   }
   render();

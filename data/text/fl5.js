@@ -1,7 +1,8 @@
 export default {
   sections: [
     { id: "what", label: "Slips · AFH 9", title: "How a slip differs from a crab",
-      body: `<p>Look down the fuselage, then follow the path over the ground. In an intentional <strong>slip</strong> you use opposite aileron and rudder inputs. Air strikes the airplane at an angle. The fuselage presents more area to the airflow, which increases drag.</p>
+      body: `<p>Start with the view from above. The dashed blue line shows your path over the ground. The arrow ahead of the propeller shows where the nose points. Now check the view from behind. Which wing is lower?</p>
+<p>In an intentional <strong>slip</strong> you use opposite aileron and rudder inputs. Air meets the side of the fuselage, increasing drag.</p>
 <p>A [[sideslip]] on landing lets you move through the air toward the low wing just enough to cancel drift. The nose stays aligned with the runway. In a <strong>forward slip</strong> you yaw the nose away from the ground track to steepen the descent. In a <strong>crab</strong> the nose also points away from the track, but the wings are level and the airplane flies coordinated. <span class="src">AFH 9</span></p>`,
       viz: { type: "slip", opts: { mode: "crab" } },
       body2: `<p><strong>Where do the wheels meet the ground?</strong> For the private pilot forward slip task, touch down on the specified point or up to 400 ft beyond it. Use the proper pitch attitude, over and aligned with the centerline or landing path, with no sideways drift. A landing 50 ft short still misses that window. Go around if the landing is unsafe. <span class="src">ACS PA.IV.M.S8</span></p>`,
@@ -31,8 +32,8 @@ export default {
 
 export const reasoning = {
   "what": {
-    question: "Look down on the airplane. Its nose points to one side of the path it’s flying. Is it compensating for wind or trying to lose height? What else would you want to see?",
-    why: "Both can show the nose off the ground track. In the crab you fly coordinated into the wind. In the forward slip the lowered wing and opposite rudder put the fuselage at an angle to the airflow and add drag.",
+    question: "The airplane is tracking the centerline, but its nose points off to one side. How would you tell a crab from a forward slip?",
+    why: "Look at the wings and rudder. In a steady crab the wings are level and the nose points into the wind. In a forward slip one wing is low and you use opposite rudder. The air hits the side of the fuselage, so the extra drag lets you descend more steeply.",
     change: "You’re high on a practice approach in calm air. Which maneuver can still help you lose height, a crab or a forward slip?",
     answer: "A planned forward slip can still add drag. There is no longer any wind drift to cancel with a crab.",
     find: "crab, sideslip, forward slip, ground track, drag",

@@ -37,7 +37,7 @@ export default {
 export const reasoning = {
   "point": {
     question: "You’re trying to stay the same distance from a barn as you circle it. If you hold the bank you used with the wind behind you, what happens as you turn into the wind?",
-    why: "Your speed through the air stays about the same but you cover less ground each second. The turning force that bent the fast downwind path now bends the slower ground path too sharply.",
+    why: "You turn too tightly and move closer to the barn. Your airspeed stays about the same, but your groundspeed falls. To keep the same distance from the barn, gradually shallow the bank as you turn into the wind.",
     change: "Your first turn would already require excessive bank. What can you change before trying again?",
     answer: "Exit safely and choose a larger radius. At the same speed a wider path takes less bank. Clear the area again, confirm a safe altitude and keep the scan going.",
     find: "turns around a point, ground reference, bank, wind drift, downwind entry, steeper turns with a tailwind, wind and bank angle",

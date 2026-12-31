@@ -240,24 +240,27 @@ export const radial = {
 };
 
 const bankName=b=>b===0?"Wings level":Math.abs(b)+"° "+(b>0?"right":"left")+" bank";
-function nightPanel(bank,slope) {
+function nightPanel(bank,slope,reference=false) {
   const tilt=slope-bank;
   const lights=tilt?`Town lights ${tilt<0?"rise":"fall"} ${Math.abs(tilt)}° to the right.`:"Town lights appear level.";
   const bar=bank?`The white horizon ${bank>0?"rises":"falls"} ${Math.abs(bank)}° to the right relative to the fixed gold wings.`:
     "The white horizon is parallel to the fixed gold wings.";
-  return {art:nightWindow(bank,slope),desc:lights+" "+bar};
+  return {art:nightWindow(bank,slope,reference),desc:lights+" "+bar+(reference?" The dashed horizon guide is parallel to the white bar.":"")};
 }
 const readBank=b=>b?`The ${b>0?"right":"left"} gold wing is below the white horizon. That’s a ${bankName(b)}.`:
   "Both gold wings line up with the white horizon. The wings are level.";
 export const horizon = {
-  source:"PHAK 17 · AIM 8-1-5 · Read slopes from left to right. The gold wings stay fixed on this attitude indicator.",
-  controls:[range("slope","Town slope when level",-15,15,5,-10,v=>v===0?"Level":Math.abs(v)+(v>0?"° down":"° up")),
-    range("bank","Actual bank",-15,15,5,0,bankName)],
-  scene({bank,slope}) {
-    const why=bank&&slope===bank?"The lights look level because you banked to match the hillside. Cross-check heading and performance.":
-      bank===0&&slope?`Matching the lights would put you in a ${slope>0?"right":"left"} bank. Try it here and compare the two views.`:
-      "A sloping line of lights can create a false horizon. Cross-check the other instruments and maintain adequate outside references for VFR.";
-    return {...nightPanel(bank,slope),title:bankName(bank),why:readBank(bank)+" "+why};
+  source:"PHAK 17 · AIM 8-1-5 · The blue guide is a teaching aid. In darkness you may have no visible horizon.",
+  controls:[range("slope","Road slope",-15,15,5,-10,v=>v===0?"Level":Math.abs(v)+(v>0?"° down to right":"° up to right")),
+    range("bank","Actual bank",-15,15,5,0,bankName),
+    choice("reference","Outside view",["Lights only","Show horizon"])],
+  scene({bank,slope,reference}) {
+    const why=bank&&slope===bank?"The road looks level because you’ve banked to match the hillside.":
+      bank===0&&slope?`The lights follow a hillside. Bank ${Math.abs(slope)}° ${slope>0?"right":"left"} and the lights will look level.`:
+      !slope?"This road runs level. Change the road slope and watch what happens to the instrument.":
+      "The lights follow the slope of the road. Check the attitude indicator against your other instruments.";
+    const guide=reference?" The dashed blue horizon stays parallel to the white bar.":"";
+    return {...nightPanel(bank,slope,reference),title:bankName(bank),why:readBank(bank)+" "+why+guide};
   },
   check(n) {
     const b=[0,-10,10,-10,0,10][n%6],s=-15+5*(n%7);

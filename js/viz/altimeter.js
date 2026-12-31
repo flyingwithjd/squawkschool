@@ -1,7 +1,7 @@
 // Compare two snapshots. Setting the altimeter changes the reference.
 // Only the "Follow dial" pilot changes the path to regain the target.
 // PHAK 8 (29.94 / 29.69 example), AIM 7-2 and TBL 7-3-1.
-import { chips, slider, row } from "./base.js?v=352907c997";
+import { chips, slider } from "./base.js?v=352907c997";
 import { h } from "../core/util.js?v=352907c997";
 import { weatherWindow } from "./weather-window.js?v=352907c997";
 import { alt } from "./round-gauges.js?v=352907c997";
@@ -67,24 +67,45 @@ export function mount(host,{draft={},initial}={}){
     h("button",{type:"button",class:"chip",onclick:()=>setting.set(local.value)},"Set local"),
     h("button",{type:"button",class:"chip",onclick:()=>{local.set(29.69,false);setting.set(29.94);}},"Restore example"));
   F.ctrl.append(quick);
-  const tempRow=row(F.ctrl,"Airport temperature"), heightRow=row(F.ctrl,"Indicated ft above airport");
-  chips(tempRow,[0,-10,-20,-30].map(t=>[String(t),t+"°C"]),String(temp),v=>{temp=+v;render();},{label:"Reported temperature at the field"});
-  chips(heightRow,heights.map(h=>[String(h),num(h)]),String(above),v=>{above=+v;render();},{label:"Indicated height above the airport in feet"});
+  // Use the headers as the two controls, so students can follow the
+  // lookup in AIM Table 7-3-1 without leaving the altitude picture.
+  const temps=[0,-10,-20,-30];
+  const pick=(value,text,name,select)=>h("button",{class:"chip",type:"button","data-v":value,
+    "aria-label":name,onclick(){select(value);render();}},text);
+  const heightButtons=heights.map(v=>pick(v,num(v),feet(v)+" above airport",n=>above=n));
+  const tempButtons=temps.map(v=>pick(v,v+"°C","Airport temperature "+v+"°C",n=>temp=n));
+  const cells=temps.map(v=>coldErrors[v].map(error=>h("td",{},error)));
+  const table=h("table",{class:"alt-cold"},
+    h("caption",{},"Choose the airport temperature and height above the airport. The table shows the estimated error in feet."),
+    h("thead",{},h("tr",{},h("th",{scope:"col"},"°C / ft"),heightButtons.map(b=>h("th",{scope:"col"},b)))),
+    h("tbody",{},temps.map((_,i)=>h("tr",{},h("th",{scope:"row"},tempButtons[i]),cells[i]))));
+  F.ctrl.append(table);
 
   function render(){
     const cold=mode==="cold", fixed=mode==="fixed";
     for(const el of [local.el,setting.el,quick])el.hidden=cold;
-    tempRow.hidden=heightRow.hidden=!cold;
+    table.hidden=!cold;
+    if(cold){
+      const r=temps.indexOf(temp),c=heights.indexOf(above);
+      for(const [buttons,index] of [[tempButtons,r],[heightButtons,c]])buttons.forEach((b,i)=>{
+        b.setAttribute("aria-pressed",String(i===index));
+        b.classList.toggle("on",i===index);
+      });
+      cells.forEach((row,i)=>row.forEach((cell,j)=>{
+        cell.classList.toggle("along",i===r||j===c);
+        cell.classList.toggle("intersection",i===r&&j===c);
+      }));
+    }
     const reported=cold?29.92:local.value, dial=cold?reported:setting.value;
     const state=profile(mode,reported,dial,temp,above), {error,shown,actual}=state;
     const delta=feet(Math.abs(error));
     const difference=error?delta+(error>0?" below indicated":" above indicated"):"Setting matches";
     const detail=cold?
-      `At ${temp} °C, read the ${num(above)} ft column in the cold temperature table. Plan for about ${delta} of error. The local setting is correct, but the pressure levels are closer together in this cold air.`:
-      fixed?`The airplane is fixed at 3,000 ft MSL. ${!error?"With matched settings the dial agrees here.":error>0?"The window is set too high. The instrument reads high.":"The window is set too low. The instrument reads low."} Changing the setting alone moves the hands.`:
+      `The airport is at 1,000 ft. Subtract that from ${feet(shown)} indicated to find the ${feet(above)} column. Read across from ${temp} °C. You could be ${delta} lower than the dial shows, even with the correct setting.`:
+      fixed?`The airplane stays at 3,000 ft above sea level. ${!error?"The dial now agrees with the airplane’s altitude.":"The dial setting is too "+(error>0?"high":"low")+", so the altimeter reads "+delta+" too "+(error>0?"high":"low")+". Choose Set local and watch the hands."}`:
       !error?"With the local setting and standard temperatures, the dial agrees with your height above sea level in this example. Try cold air.":
-      `The window is ${Math.abs(dial-reported).toFixed(2)} inHg too ${error>0?"high":"low"}. To hold 3,000 ft on the dial, you would ${error>0?"descend and lose clearance":"climb"}. Freeze the plane to see the error before you respond.`;
-    const note=cold?"Use the height above the airport. The table gives an estimate. Keep the local setting and follow published procedures in flight. AIM Table 7‑3‑1.":
+      `The dial setting is ${Math.abs(dial-reported).toFixed(2)} inHg too ${error>0?"high":"low"}. To hold 3,000 ft on the dial, you would ${error>0?"descend and lose clearance":"climb"}. Freeze the plane to see the error before you respond.`;
+    const note=cold?"Cold air brings pressure levels closer together. Keep the local altimeter setting. This excerpt from AIM Table 7‑3‑1 illustrates the error.":
       "The dashed line follows the dial. The airplane shows estimated true altitude. Assume standard temperatures and about 1,000 ft per inHg.";
     draw(flight(state,dial,reported,cold),`Dial ${mercury(dial)}, local ${mercury(reported)}. ${feet(shown)} indicated. Approximately ${feet(actual)} true. ${difference}.`,
       difference,detail,note);

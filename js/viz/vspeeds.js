@@ -122,7 +122,7 @@ export function mount(host, opts = {}) {
     cur_k = k; Object.entries(btn).forEach(([kk, b]) => { b.classList.toggle("on", kk === k); b.setAttribute("aria-pressed", kk === k); });
     notes.hidden = !k;
     if (!k) { el.setAttribute("aria-label","Airspeed indicator with the 172S markings"); paint(null); showTick(null); setNeedle(30); val.textContent = ""; unit.textContent = "";
-      card.innerHTML = `<span class="label">Tap a speed</span><p class="vs-lead">Try the end of the white arc. Then select 10° of flap. Is the second number marked on this dial?</p><p class="src">C172S POH Sec 2, Sec 4</p>`; return; }
+      card.innerHTML = `<span class="label">Tap a speed</span><p class="vs-lead">Choose a speed to find it on the dial. The gold line is a teaching aid. Which speeds have a permanent marking?</p><p class="src">C172S POH Sec 2, Sec 4</p>`; return; }
     const d = VS[k]; let v = d.v, where = d.where, vh = "";
     if (d.variants) { const sel = varSel[k] || d.variants.def; const o = d.variants.opts.find((x) => x[0] === sel); v = o[2]; if (o[3]) where = o[3];
       vh = `<div class="vs-var"><span class="label">${esc(d.variants.label)}</span><div class="chips" role="group" aria-label="${esc(d.variants.label)}">${d.variants.opts.map((x) => `<button type="button" class="chip${x[0] === sel ? " on" : ""}" aria-pressed="${x[0] === sel}" data-var="${esc(x[0])}">${esc(x[1])}</button>`).join("")}</div></div>`; }

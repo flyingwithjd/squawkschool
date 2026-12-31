@@ -1,5 +1,6 @@
 // PHAK 12, convective cloud bases. Stop both dry-parcel traces at saturation.
 // The temperature axis widens for large spreads so the dew-point line stays on the page.
+import { h } from "../core/util.js?v=352907c997";
 import { slider, chips } from "./base.js?v=352907c997";
 import { weatherWindow } from "./weather-window.js?v=352907c997";
 import { gold, blue, green, dim, line, label, dot, many, num, grid, tick } from "./plot.js?v=352907c997";
@@ -48,6 +49,12 @@ function plot(key,t,d,res,temp) {
 }
 export function mount(host,opts={}) {
   const {F,draw}=weatherWindow(host,"cloud-base","Rising air",251);
+  // The plot measures height from the field. Keep that scale fixed when
+  // elevation changes and show the conversion directly beneath the traces.
+  const agl=h("b"), fieldMSL=h("b"), baseMSL=h("b");
+  const metric=(name,value)=>h("div",{},h("span",{},name),value);
+  F.stage.after(h("div",{class:"viz-key axes-strip"},
+    metric("Base AGL",agl),metric("+ Field MSL",fieldMSL),metric("= Base MSL",baseMSL)));
   const saved=opts.draft?.state || {};
   let active=saved.active??"f",fieldFt=saved.fieldFt??1300;
   const values=saved.values??{f:[opts.t??examples.f.t,Math.min(opts.t??examples.f.t,opts.d??examples.f.d)],c:[examples.c.t,examples.c.d]};
@@ -55,6 +62,9 @@ export function mount(host,opts={}) {
   const update=()=>{
     const [t,d]=values[active],res=estimate(active,t,d);
     const {spread,k,height}=res;
+    agl.textContent=feet(height);
+    fieldMSL.textContent=feet(fieldFt);
+    baseMSL.textContent=feet(fieldFt+height);
     const point=k ? `About ${feet(height)} AGL` : "Saturated at the surface";
     const math=active==="c"?`${temp(spread)} spread × 400`:`${temp(spread)} spread ÷ 4.4 × 1,000`;
     draw(plot(active,t,d,res,temp),
@@ -62,7 +72,7 @@ export function mount(host,opts={}) {
       point,
       k ? `${math} ≈ ${feet(height)}. ${fieldFt ? `Add the ${feet(fieldFt)} field elevation for about ${feet(fieldFt+height)} MSL.` : `At sea level that’s about ${feet(height)} MSL.`}` :
         `The spread is zero at the field (${feet(fieldFt)} MSL). Check the reported visibility and ceiling before assuming fog.`,
-      !k ? "Try raising the temperature. Watch how much farther the air has to rise to reach saturation." :
+      !k ? "Dew point can’t rise above the air temperature here. Raise the temperature and watch how far the air has to rise to reach saturation." :
       active==="c" ? `Try a METAR group such as 24/16. The spread closes about 2.5 °C per 1,000 ft. Check the sky condition group for the actual ceiling.` :
         "This estimates where rising surface air could form cumulus. Check the METAR for an observed ceiling.");
   };

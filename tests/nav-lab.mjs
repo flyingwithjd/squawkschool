@@ -111,6 +111,18 @@ if(process.env.BROWSER)await diagramTest(async({p,open,press,fit})=>{
     return root;
   };
   const chart=root=>root.getByRole("img").getAttribute("aria-label");
+  const nightLab=await lab("horizon");
+  const guide=nightLab.getByRole("button",{name:"Show horizon"});
+  await nightLab.getByRole("slider",{name:"Actual bank"}).fill("-10");
+  assert.match(await chart(nightLab),/lights appear level.*falls 10°/);
+  await press(guide);
+  assert.match(await chart(nightLab),/dashed horizon guide/);
+  await nightLab.getByRole("slider",{name:"Road slope"}).fill("10");
+  assert.match(await chart(nightLab),/lights fall 20°.*falls 10°/);
+  await fit(nightLab,44);
+  await press(nightLab.getByRole("button",{name:"Lights only"}));
+  assert.doesNotMatch(await chart(nightLab),/dashed horizon guide/);
+
   const title=root=>root.locator(".expt-result strong").innerText();
   const gps=await lab("fix");
   assert.match(await chart(gps),/GPS 1.*3 NM east.*GPS 1.*3 NM east/);

@@ -27,7 +27,7 @@ await diagramTest(async({p,press,fit})=>{
   const button=(f,name)=>press(f.getByRole("button",{name,exact:true}));
 
   await visit("fl11/ua",".unusual-lab",/40° left bank, pitch 15° down/);
-  await visit("fl11/t180",".lost-horizon",/090°.*heading 270°/);
+  await visit("fl11/t180",".lost-horizon",/Calm.*090°.*heading 270°.*1.65 NM south/);
   const tac=await visit("gl14/charts",".sectional",/terminal area chart at 1:250,000/);
   await press(tac.locator('[data-v="sec"]'));
   await check(tac,/sectional at 1:500,000/);

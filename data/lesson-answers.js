@@ -238,7 +238,7 @@ export const ANSWERS = {
 
   "gl9/kinds": "It’s precautionary because flight can continue but you judge it unwise. If the problem gets worse and continued flight becomes impossible, you face a forced landing. Choosing early preserves options.",
   "gl9/safety": "Square the speed ratio. Twice the groundspeed means 2 × 2 = 4 times the horizontal kinetic energy. A tailwind can add energy at touchdown even at the same indicated airspeed.",
-  "gl9/terrain": "A wire can be almost invisible between the poles. Reassess while you still have alternatives. Keep control and choose a reachable approach with room to clear obstacles and stop.",
+  "gl9/terrain": "About 480 ft. At 50 kt, the 3 NM takes 3 × 60 ÷ 50 = 3.6 minutes. You lose 700 × 3.6 = 2,520 ft. That leaves 480 ft above the field before allowing for turns or obstacles.",
   "gl9/eft": "Reaction time and the turn cost height. In still air a half-circle leaves you offset, so lining up costs more. Avoid a low turnback as a student. Protect airspeed and use the landing options ahead you briefed before takeoff.",
   "gl9/descent": "Monitor airspeed against the airplane’s limits for the configuration and conditions. Cross-check attitude, bank, altitude and descent rate so you have room to recover above terrain.",
   "gl9/fire": "An acrid smell of burning insulation or smoke at the panel suggests an electrical source. Smoke or flames from the cowling suggest an engine fire. Keep control and use the aircraft’s applicable emergency checklist.",
@@ -280,7 +280,7 @@ export const ANSWERS = {
   "gl13/alt": "About 250 ft. The setting is 0.25 inHg too high. Each hundredth is roughly 10 ft, so the altimeter reads about 250 ft high. You’re lower than indicated. Update the setting as you go.",
   "gl13/vsi": "The altimeter responds to changing static pressure. The VSI compares that pressure with a slower change through a calibrated leak. The trend appears promptly, but a steady rate typically takes 6 to 9 seconds to show.",
   "gl13/block": "With the drain open, the reading falls toward zero. If the inlet and drain are both sealed and the static source is clear, trapped pressure makes the indication rise in a climb and fall in a descent.",
-  "gl13/gyro": "The gyro responds as if the push acted 90° farther around in the direction of rotation. A conventional turn coordinator uses this effect, called precession.",
+  "gl13/gyro": "The right edge, at 3 o’clock. Trace a quarter turn (90°) counterclockwise from 6. A mechanical turn coordinator uses this effect, called precession, to sense a turn.",
   "gl13/turn": "The ball is outside the turn, so you’re skidding. A rate indication alone can’t confirm coordination. At 3° per second, a 90° change takes about 30 seconds.",
   "gl13/aihi": "About every 15 minutes, compare it with the magnetic compass in straight, level, unaccelerated flight. Account for deviation before adjusting. Turning or accelerating can make the compass itself misleading.",
   "gl13/compass": "Variation is the local difference between true and magnetic north. Deviation comes from magnetic influences in the airplane and can change with heading. Use the airplane’s compass correction card.",
@@ -310,7 +310,7 @@ export const ANSWERS = {
   "gl15/equip": "Pack a flashlight, spare batteries and accessible charts. Check day equipment plus required lights, electrical supply and applicable spare fuses. Night VFR for hire requires an electric landing light. Check the airplane’s limits too.",
   "gl15/prep": "Look for a recognizable pattern of town lights, a lit obstruction, busy highways or an airport beacon. Verify each against your planned direction, distance and another cue. An unlit landmark may vanish at night.",
   "gl15/ground": "Hold short. The taxi instruction doesn’t authorize crossing Runway 9/27. Check your position on the diagram, get and read back an explicit crossing clearance, and look both ways and along final before crossing.",
-  "gl15/climb": "Acceleration can create that sensation. Use the attitude indicator and cross-check climb airspeed, heading, altitude and vertical speed. Pushing the nose down on the strength of the sensation alone could put you back on the ground.",
+  "gl15/climb": "Read bank from the tilt of the white bar relative to the gold wings. For pitch, compare the center dot with that bar. Cross-check climb airspeed, heading, altitude and vertical speed before reacting to a misleading sight or sensation.",
   "gl15/land": "Check the runway orientation and number, threshold and edge lights, and your position against the airport diagram. The beacon helps locate the airport but doesn’t identify your runway.",
   "gl15/emerg": "Lights can suggest roads, buildings and obstacles. Darkness can hide wires, trees, water or rough ground. Use what you know about the terrain and avoid treating an unlit patch as proof of a clear field.",
 

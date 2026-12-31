@@ -64,7 +64,7 @@ export const PROMPTS = {
   "vs1/table": ["The 172S flap limits are 110 KIAS at 10° and 85 KIAS beyond 10°. At 95 KIAS, which flap settings are within limits? Which V-speed names those limits?", "Maximum flap"],
 
   "gl3/forces": ["You add power to a trimmed airplane. In this model, how does the result differ if you hold altitude or leave the controls alone?", "Choose Add power"],
-  "gl3/lift": ["Keep airspeed and wing configuration fixed. What happens to lift as angle of attack increases through the stall?", "Lift grows"],
+  "gl3/lift": ["Keep airspeed and wing configuration fixed. What happens to lift as angle of attack increases through the stall?", "In this wind tunnel, hold airspeed"],
   "gl3/newton": ["Which way does the wing turn the airflow, and how does the air push back?", "On a lifting wing"],
   "gl3/drag": ["You slow down in level flight without changing configuration. Why does one kind of drag fall while the other rises?", "Parasite drag comes from"],
   "gl3/climb": ["In a steady climb with thrust along the flight path, why does the propeller need to overcome more than drag?", "Weight always"],
@@ -239,7 +239,7 @@ export const PROMPTS = {
 
   "gl9/kinds": ["The engine runs rough but still holds altitude. You land early at a suitable site. What kind of landing is that? What could change it?", "Could flight continue?"],
   "gl9/safety": ["At the same weight, how would doubling touchdown groundspeed change the horizontal energy you have to dissipate?", "Speed matters"],
-  "gl9/terrain": ["Gliding toward a field, you see poles on either side of the approach path. What could you be missing, and how does it affect your choice?", "Reassess"],
+  "gl9/terrain": ["You’re 3,000 ft above a field 3 NM away, gliding at 50 kt groundspeed and descending at 700 ft/min. About how much height will you have left over the field?", "Try a straight glide"],
   "gl9/eft": ["The engine fails just after liftoff. Why could a student pilot lose too much height trying to turn 180° back to the runway?", "The turn back"],
   "gl9/descent": ["Which indications would you monitor to keep the emergency descent within limits?", "Watch the altitude"],
   "gl9/fire": ["What clues would help you distinguish an electrical fire from an engine fire?", "Electrical fire"],
@@ -281,7 +281,7 @@ export const PROMPTS = {
   "gl13/alt": ["Your altimeter is set to 29.94 inHg. The current setting is 29.69. Roughly how far off is the reading, and in which direction?", "High pressure to low"],
   "gl13/vsi": ["The altimeter has started rising but the conventional vertical speed indicator hasn’t settled. Why might both be working normally?", "The VSI compares", 1],
   "gl13/block": ["With the pitot inlet blocked, how does the airspeed indication depend on whether the drain is open?", "Pitot and drain"],
-  "gl13/gyro": ["When you press on a spinning gyro, where does the effect appear? Which instrument uses this?", "precession"],
+  "gl13/gyro": ["A gyro spins counterclockwise as you face it. You press the rim away from you at 6 o’clock. Which edge tips away? Which instrument uses this effect?", "precession"],
   "gl13/turn": ["You’re in a steady right turn at standard rate with the ball left of center. What does that tell you? How long would 90° take?", "The tilted gyro responds"],
   "gl13/aihi": ["When and how would you check a conventional unslaved heading indicator for drift?", "Compare a conventional unslaved indicator", 1],
   "gl13/compass": ["Which compass correction depends on where you are, and which depends on the airplane?", "Deviation"],
@@ -311,7 +311,7 @@ export const PROMPTS = {
   "gl15/equip": ["Which items belong in your personal night kit, and which belong on the airplane’s equipment list?", "The airplane."],
   "gl15/prep": ["Which checkpoints would you expect to recognize after dark, and why?", "Plan your checkpoints."],
   "gl15/ground": ["At night, Ground says “Continue taxi via Bravo.” A red 9–27 sign appears beside Bravo. What do you do at the holding position?", "Before crossing, verify"],
-  "gl15/climb": ["Just after takeoff into darkness you feel the nose pitching too high. How can you check before reacting?", "With nothing visible"],
+  "gl15/climb": ["At night the town lights slope up to the right, and acceleration makes the nose feel high. Which part of the attitude indicator shows bank? How can you check the pitch?", "With nothing visible"],
   "gl15/land": ["After finding the beacon, what would confirm that you have the intended runway?", "Positively identify"],
   "gl15/emerg": ["What could the presence or absence of lights tell you about a possible landing site at night?", "If you know"],
 

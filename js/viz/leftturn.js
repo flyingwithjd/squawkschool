@@ -3,7 +3,7 @@
 import {s} from "../core/util.js?v=352907c997";
 import {frame,chips,slider,tween,traceControl} from "./base.js?v=352907c997";
 import {gold,ink,dim,blue,bg,red,box,dot,path,poly,group,line,label,arrow,many,tick,rad} from "./plot.js?v=352907c997";
-import {tailView,overhead,edge,steel,metal,ridges,aircraft,hangar,pine,halo} from "./drafting.js?v=352907c997";
+import {tailView,overhead,edge,steel,metal,shadow,ridges,aircraft,hangar,pine,halo} from "./drafting.js?v=352907c997";
 
 const rotorTurns=(x,y,r,a,b,c)=>{
   const at=k=>[x+r*Math.sin(rad(k)),y-r*Math.cos(rad(k))];
@@ -68,26 +68,37 @@ function topView(slip,power,angle){
       label(18,24,"Rising",blue,"start",14)+label(342,24,"Descending",gold,"end",14)+
       label(180,233,angle?"More thrust on the right":"Thrust balanced",gold,"middle",14));
 }
+// Look at the same propeller first from the cockpit, then from above.
+// Gold marks the pitch input, blue the yaw tendency a quarter turn around.
 function precession(pitch){
-  const forward=pitch>0, rate=Math.abs(pitch)/10;
-  const mark=(x,y,c,away)=>dot(x,y,11,bg,c,1.6)+(away?
-    path(`M${x-4} ${y-4}l8 8m0 -8l-8 8`,c,2):dot(x,y,3.7,c));
-  const dir=pitch>0?"left":pitch<0?"right":"";
+  const rate=pitch/10, direction=rate>0?"forward":"back";
   const blade=path("M-3 -5L-6 -42Q-4 -64 1 -66Q5 -67 5 -61L3 -6Z",metal,1.3,"#27425c")+
     line(-4,-58,5,-58,gold,3);
-  return dot(180,126,72,"#0a1726",edge,1.1)+
-    many(36,i=>group(line(0,-71,0,i%9?-67:-63,steel,1.3),180,126,i*10))+
-    group(blade,180,126,-35)+group(blade,180,126,145)+
-    dot(180,126,8,steel,metal,1.5)+dot(180,126,3,bg)+
-    rotorTurns(180,126,84,10,79,blue)+
-    label(247,61,"90°",blue,"middle",14)+
-    label(180,21,!pitch?"Axis steady":forward?"Top moves forward":"Top moves back",ink,"middle",14)+
-    (pitch?mark(180,54,ink,forward)+mark(252,126,gold,forward)+
-      label(274,125,forward?"Forward":"Back",gold,"start",14)+
-      arrow(73,131,73-Math.sign(pitch)*(15+34*rate),131,gold,2.4,6):"")+
-    label(180,227,pitch?`Nose yaws ${dir}`:"No gyroscopic yaw",gold,"middle",15);
+  const mark=(x,y,n,c)=>dot(x,y,13,bg,c,1.8)+label(x,y+5,n,c,"middle",15);
+  const disk=dot(0,0,71,"#0a1726",edge,1.1)+
+    many(36,i=>group(line(0,-71,0,i%9?-67:-63,steel,1.3),0,0,i*10))+
+    group(blade,0,0,-35)+group(blade,0,0,145)+
+    (rate?path("M0 0V-71A71 71 0 0 1 71 0Z","none",0,gold+"25")+
+      line(0,0,0,-57,gold,1.5)+line(0,0,58,0,blue,1.5)+
+      rotorTurns(0,0,69,13,75,gold)+label(30,-25,"90°",gold,"middle",15)+
+      mark(0,-71,"12",gold)+mark(71,0,"3",blue):
+      rotorTurns(0,0,69,13,75,dim))+
+    dot(0,0,8,steel,metal,1.5)+dot(0,0,3,bg);
+  const plane=path("M-7 -40Q0 -46 7 -40L9 -9 2 38 16 40Q20 44 18 48L2 47Q0 52 -2 47L-18 48Q-20 44 -16 40L-2 38 -9 -9Z",metal,1.4,"#253b52")+
+    path("M-6 -32L0 -35 6 -32V-27H-6Z",steel,1,shadow)+
+    path("M-62 -23Q-70 -23 -70 -15V-5L-11 -4 -6 -7H6L11 -4 70 -5V-15Q70 -23 62 -23Z",metal,1.4,"#253b52")+
+    path("M-66 -10H-34V-5M66 -10H34V-5M-8 -23V-5M8 -23V-5M0 -6V47",steel,1)+
+    line(-15,-44,15,-44,ink,2)+dot(0,-44,2.8,metal,bg)+
+    (rate?arrow(15,-44,15,-44-Math.sign(rate)*(12+14*Math.abs(rate)),blue,2.3,5)+dot(15,-44,3.5,blue,bg):"");
+  return line(184,12,184,232,edge)+
+    label(92,23,rate?"Top moves "+direction:"Top steady",rate?gold:ink,"middle",14)+group(disk,92,126)+
+    label(92,225,rate?"Right side "+direction:"Axis steady",rate?blue:dim,"middle",14)+
+    label(272,23,"From above",ink,"middle",14)+
+    line(272,41,272,194,steel,1.2,"5 4")+
+    (rate?rotorTurns(272,131,83,0,-Math.sign(rate)*(10+19*Math.abs(rate)),blue):"")+
+    group(plane,272,131,-23*rate)+
+    label(272,225,rate?"Nose yaws "+(rate>0?"left":"right"):"No gyroscopic yaw",rate?blue:dim,"middle",14);
 }
-
 
 // AFH 9. Compare the same instant in two responses to adding power.
 // The flight path cannot rotate as quickly as the fuselage. These
@@ -170,18 +181,18 @@ export function mount(host,{initial,goAround=false}={}){
       return;
     }
     const p=power.value, a=angle.value, v=pitch.value;
-    const view=gyro?"Propeller from cockpit":roll?"From behind":"Overhead";
+    const view=gyro?"Propeller · pilot view":roll?"From behind":"Overhead";
     const [title,description]=roll?torqueNote():gyro?
       [!v?"No change in pitch":v>0?"Tail rises, nose yaws left":"Tail drops, nose yaws right",
         !v?"With the propeller axis steady, there’s no gyroscopic yaw from pitch change. Try raising the tail, then lower it.":
-        `The spinning disc responds 90° around its rim. With clockwise rotation, the response to moving the top ${v>0?"forward":"back"} appears on the right. Faster pitch changes produce a larger moment. A cross points away from you and a dot points toward you.`]:
+        `As the tail ${v>0?"rises":"drops"}, the top of the propeller disc moves ${v>0?"forward":"back"}. Trace 90° clockwise from 12 to 3. Imagine ${v>0?"pushing the right side forward":"pulling the right side back"}. That turns the nose ${v>0?"left":"right"}. Move the tail faster and the yawing tendency gets stronger.`]:
       pf?[a?"The descending blade pulls harder":"P-factor fades with alignment",
         a?"At high power, tilting the shaft up into the oncoming airflow shifts thrust toward the pilot’s right. Imagine pulling the right wingtip forward. The nose swings left.":
         "Both blades meet the oncoming air at a similar angle. Thrust is centered. Switch to Slipstream to see why the airplane can still yaw."]:
       ["Airflow pushes the tail right","At low airspeed the propeller’s spiraling wash strikes the left side of the fin. Add power to make that sideways push stronger. The nose swings left."];
     F.corner("tl",view);
     chart.innerHTML=roll?torque(p):gyro?precession(v):topView(!pf,p,a);
-    chart.setAttribute("aria-label",view+". "+title+". "+active.input.getAttribute("aria-valuetext")+".");
+    chart.setAttribute("aria-label",view+". "+title+". "+active.input.getAttribute("aria-valuetext")+"."+(gyro?" "+description:""));
     F.explain(`<div aria-live="polite"><b>${title}</b><p>${description}</p></div><p class="assumptions">${gyro?"Tailwheel example.":"Trainer at low airspeed."} Clockwise propeller as seen by the pilot. One effect at a time, exaggerated for clarity.</p>`);
   }
   draw();

@@ -35,6 +35,16 @@ if(process.env.BROWSER)await diagramTest(async({open,press,fit})=>{
   await pick("fly");
   await check(/3,000 ft indicated.*4,000 ft true/);
   await pick("cold");
+  const table=f.getByRole("table");
+  for(const [t,...row] of rows){
+    await pick(t);
+    for(const [i,error] of row.entries()){
+      await pick((i+1)*1000);
+      assert.equal(await table.locator("td.intersection").textContent(),String(error));
+      assert.equal(await table.locator("button[aria-pressed=true]").count(),2);
+      assert.ok((await shown()).includes(((i+2)*1000-error).toLocaleString("en-US")+" ft true"));
+    }
+  }
   assert.equal(await f.locator(".slider:visible,.alt-quick:visible").count(),0);
   await pick("-30");
   await pick("1000");

@@ -72,10 +72,18 @@ export function mount(host,{beacon=false,initial={}}={}){
   const position=slider(F.ctrl,{label:beacon?"Bearing to NDB":"Radial",min:1,max:360,value:beacon?initial.bearing??100:initial.radial??4,fmt:deg,oninput:draw});
   const course=beacon?null:slider(F.ctrl,{label:"OBS course",min:1,max:360,value:initial.course??360,fmt:deg,oninput:draw});
   const heading=slider(F.ctrl,{label:"Heading",min:1,max:360,value:initial.heading??(beacon?70:360),fmt:deg,oninput:draw});
+  let center;
   if(course){
+    // A touch slider may cover more than one degree per pixel. Give the
+    // student an exact OBS setting on the current side of the station.
+    center=h("button",{class:"chip",type:"button"},"Center needle");
     const flip=h("button",{class:"chip",type:"button"},"Reverse course");
+    center.addEventListener("click",()=>{
+      const r=position.value;
+      course.set(indication(r,course.value).flag==="TO"?shift(r):r);
+    });
     flip.addEventListener("click",()=>course.set(shift(course.value)));
-    F.ctrl.querySelector(".chips").append(flip);
+    course.el.after(h("div",{class:"chips",role:"group","aria-label":"Adjust OBS course"},center,flip));
   }
   // Clicking the rose and using the slider update the same restorable input.
   svg.addEventListener("click",event=>{
@@ -91,6 +99,7 @@ export function mount(host,{beacon=false,initial={}}={}){
   function draw(){
     const mode=type.value,r=position.value,hdg=heading.value,c=course?.value;
     const {flag,needle}=beacon?{flag:"",needle:0}:indication(r,c);
+    if(center)center.disabled=!needle;
     const relative=norm(r-hdg),fixed=mode==="ADF",cdi=mode==="CDI";
     const left=beacon?"To NDB "+deg(r):"Radial "+deg(r);
     const right=beacon?(fixed?"Rel "+rel(relative):"Mag "+deg(r)):deg(c)+" "+(flag||"—");
@@ -101,21 +110,22 @@ export function mount(host,{beacon=false,initial={}}={}){
     const head=beacon?"NDB "+dir:!flag?"No TO/FROM":cdi?read:(!needle?"Centered":Math.abs(needle)===10?"At the limit":Math.abs(needle)+"° off course");
     const msg=beacon?(fixed?"The fixed card puts the nose at the top. Read clockwise to the point of the needle.":"The RMI turns the card to put your magnetic heading at the top. Read the magnetic bearing at the arrowhead.")+
       " Heading "+deg(hdg)+" + relative bearing "+rel(relative)+" gives "+deg(r)+" magnetic.":
-      !flag?"The airplane is on the boundary between TO and FROM for this course. Turn the selector 90° to center the needle. This model assumes a valid signal.":
-      cdi?(!needle?"The same line runs both ways. Reverse the course and watch the flag change while the needle stays centered.":
-        "The course line lies "+side+" when you face "+deg(c)+". "+(Math.abs(norm(hdg-c+180)-180)>90?
+      !flag?"The selected course is perpendicular to your radial. The flag is between TO and FROM. Turn the selector 90° either way, or use Center needle to see the FROM course.":
+      !needle?(flag==="FROM"?"A centered FROM names your radial. You’re on the "+deg(r)+" radial. Reverse the course to see the way back to the station.":
+        "The "+deg(c)+" course leads back to the station. Your position is still on the "+deg(r)+" radial. Change Heading and watch what happens to the flag."):
+      cdi?"The course line lies "+side+" when you face "+deg(c)+". "+(Math.abs(norm(hdg-c+180)-180)>90?
           "You’re facing the other way. Select the intended direction of travel before using the needle to correct.":
-          "Reverse the course. The needle moves to the other side even though the airplane hasn’t moved.")):
-      "The gold airplane faces up. The green arrow shows the course relative to the nose. "+(needle?"The bar lies "+side+" of the arrow’s shaft as you look toward its tip.":"The bar lines up with the arrow.")+" Turn the heading and watch the card move around the airplane.";
+          "Try Center needle. It turns the course selector while your position and heading stay the same."):
+      "The gold airplane faces up. Looking toward the green arrowhead, the bar is "+side+" of the shaft. Change Heading to turn the card around the airplane.";
     dyn.innerHTML=label(89,17,left,blue)+label(269,17,mode+" · "+right,ink,"middle",14)+
       group(rose(r,hdg,c,beacon),89,115)+group(instrument(mode,hdg,c,flag,needle,relative),269,115)+
       label(89,227,"HDG "+deg(hdg),dim)+label(269,227,head,gold,"middle",14);
-    const title=beacon?(fixed?"Fixed card":"Heading card"):flag==="FROM"?"Selected outbound":flag==="TO"?"Selected inbound":"Between sectors";
-    const desc=beacon?(fixed?"Nose at top":"Heading at top"):cdi?"2° per dot":"Heading at top";
+    const title=beacon?(fixed?"Fixed card":"Heading card"):"To center the needle";
+    const desc=beacon?(fixed?"Nose at top":"Heading at top"):deg(r)+" FROM · "+deg(shift(r))+" TO";
     svg.setAttribute("aria-label",left+". Heading "+deg(hdg)+". "+mode+" "+right+". "+head+".");
     for(const q of [position,heading,course])if(q)q.input.setAttribute("aria-valuetext",deg(q.value));
     F.caption(title,desc);
-    F.explain("<p>"+msg+"</p><p class='assumptions'>Tap the left plot to move the airplane. Magnetic north is up on the plot. "+(beacon?"The nose is always at the top of both instrument views.":"The course is gold on the plot. Both instruments reach full scale at 10° here.")+"</p>");
+    F.explain("<p>"+msg+"</p><p class='assumptions'>Tap the left plot to move the airplane. Magnetic north is up on the plot. "+(beacon?"The nose is always at the top of both instrument views.":"Gold marks the selected course. "+(cdi?"Each dot is 2°. ":"")+"Full scale is 10° here.")+"</p>");
   }
   draw();
   return F;

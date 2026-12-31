@@ -49,15 +49,15 @@ export const reasoning = {
   "p3": {
     question: "You’re getting ready for takeoff. The wind is from the north. Runway 9 has 3,600 ft available and Runway 36 has 2,000 ft. What would you gain and lose by switching to 36?",
     why: "Runway 36 points into the wind, so the crosswind drops. You also lose 1,600 ft of runway. Run the 3Ps again and check takeoff distance, obstacles and margins before you commit.",
-    change: "The into-wind runway has just reopened after work but is shorter than your takeoff distance with a safety margin. What now?",
-    answer: "Stop and review performance with the current conditions and usable length. Keep the margin. Wait for a suitable runway or change the plan.",
+    change: "Runway 36 points into the wind, but you need 2,200 ft for takeoff with your planned margin. It has 2,000 ft available. How does that affect your choice?",
+    answer: "Runway 36 falls 200 ft short of your target. Check whether the longer runway works for the wind, airplane and pilot. If neither runway meets your limits, wait or change the plan.",
     find: "3P, PAVE CARE TEAM, mitigate, eliminate, risk management, runway change",
     source: "PHAK 2",
   },
   "dec": {
     question: "Low clouds block your route home. The nearest airport is closed and a more distant runway is open. Why choose a safe outcome before picking a route?",
     why: "If your goal is to land in clear weather with fuel to spare, an open runway is only the first test. Check the route, weather, performance and fuel before you choose it.",
-    change: "Your new route avoids the weather, but the next fuel check predicts less than your planned landing reserve. Which step catches that?",
+    change: "Your new route avoids the clouds, but you now expect to land with less fuel than you planned. Which step of DECIDE asks you to check whether the diversion is working?",
     answer: "Evaluate the result against the whole goal. Reassess the time and remaining fuel, verify a suitable closer field and act while you have options.",
     find: "DECIDE steps, worked example, real life example, diversion, verification, time pressure, plan continuation, safe outcome",
     source: "PHAK 2 Fig 2-14",

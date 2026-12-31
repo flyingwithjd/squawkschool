@@ -113,16 +113,23 @@ function build(host, opts, _phone, saved) {
     status("Pilot view",description);
     if(papi){
       F.caption("PAPI",changing<0?papiState(pattern):"Light in transition");
-      F.explain((changing<0?(values.units==="2"?"One white and one red":"Two whites and two reds")+
-        " mark this 3° path. Move the slider slowly. Each light passes through a narrow band of pink as it changes color.":
-        "Your eye is crossing one lamp’s beam line. Move a little higher and that lamp turns white. Move lower and it turns red.")+
-        ' Confirm runway alignment separately. <span class="src">AIM 2-1-2</span>');
+      const n=countWhite(pattern);
+      const text=changing>=0?"One lamp looks pink because your eye is crossing its red/white boundary. Move a little higher to see it turn white, or lower to see it turn red.":
+        n===0?"Your eye is below every beam boundary. Raise the viewing angle. The leftmost lamp turns white first.":
+        n===pattern.length?"Your eye is above every beam boundary. Lower the viewing angle. The rightmost lamp turns red first.":
+        n===pattern.length/2?"In the striped area, you see both colors at once. Your eye is above the boundary for "+(n===1?"the left lamp and below it for the right lamp.":"the two left lamps and below it for the two right lamps."):
+        n===1?"You’re still in the striped area, but only the leftmost lamp looks white. Raise the viewing angle until the next lamp turns white.":
+          "You’re still in the striped area, but only the rightmost lamp looks red. Lower the viewing angle until the next lamp turns red.";
+      F.explain(text+' Check runway alignment separately. <span class="src">AIM 2-1-2</span>');
     }else{
       const view=vasiViews[countWhite(pattern)];
       F.caption("Two-bar VASI",changing<0?view.title:(changing?"Near":"Far")+" bar in transition");
-      const text=changing<0?view.text+" Watch the gold dot as you change the angle. Each bar looks pink as your eye crosses its beam line.":
-        changing?"The near bar looks pink. A little lower and both bars will be red.":"The far bar looks pink. A little lower and you’ll see red over white.";
-      F.explain(text+' These angles are for this example. <span class="src">AIM 2-1-2</span>');
+      const text=changing>=0?
+        (changing?"The near bar looks pink. A little lower and both bars will be red.":"The far bar looks pink. A little lower and you’ll see red over white."):
+        view.id==="on"?"Follow both lines from the gold dot. In the striped area, your eye is above the near bar’s color boundary (white) and below the far bar’s (red).":
+        view.id==="above"?"Both bars look white. Lower your eye toward the striped area. The far bar turns red first.":
+          "Both bars look red. Raise your eye toward the striped area. The near bar turns white first.";
+      F.explain(text+' <span class="src">AIM 2-1-2</span>');
     }
   }
 

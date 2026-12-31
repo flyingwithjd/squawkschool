@@ -6,6 +6,11 @@ import { diagramTest } from "./viz-driver.mjs";
 await diagramTest(async({open,press,fit,p})=>{
   const lab=await open("gl13/aihi",".attitude-lab");
   const frame=f=>f.locator("svg.full");
+  await lab.getByRole("slider",{name:"Bank"}).fill("20");
+  await lab.getByRole("slider",{name:"Pitch"}).fill("10");
+  assert.match(await lab.locator(".explain").innerText(),/Both gold tips are above/);
+  await lab.getByRole("slider",{name:"Pitch"}).fill("0");
+  assert.doesNotMatch(await lab.locator(".explain").innerText(),/Both gold tips/);
   const ref=async(f,k)=>(await f.locator('[data-pointer="'+k+'"]').getAttribute("transform"));
   for(const [b,a] of [[0,0],[60,15],[-60,-15],[25,-5],[-35,10]]){
     await lab.locator("input").first().fill(String(b));

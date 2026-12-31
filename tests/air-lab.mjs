@@ -169,6 +169,7 @@ if(process.env.BROWSER)await diagramTest(async({p,open,press,fit})=>{
   const wind=glide.getByRole("slider",{name:"Along-track wind"});
   const alt=glide.getByRole("slider",{name:"Height above fields"});
   await key(wind,"ArrowLeft",4);
+  assert.match(await glide.getByRole("img").getAttribute("aria-label"),/480 ft, Short, Short/);
   assert.match(await title(glide),/^3.6 NM/);
   await key(alt,"ArrowLeft",5);
   assert.match(await title(glide),/^2.98 NM/);

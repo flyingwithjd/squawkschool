@@ -12,7 +12,7 @@ for(const curved of [true,false]){
     assert.equal(value>liftState(a-1,curved).value,a<=16);
   }
 }
-await diagramTest(async({open,press,fit,p})=>{
+await diagramTest(async({open,press,fit,p,touch})=>{
   const root=await open("gl3/lift",".foil-lab");
   const wind=root.locator(".tunnel-flow").first();
   const shape=async name=>press(root.locator('[data-v="'+name+'"]'));
@@ -45,10 +45,24 @@ await diagramTest(async({open,press,fit,p})=>{
   await open("gl3/newton",".principle");
   await press(p.getByRole("button",{name:"Wing section",exact:true}));
   const foil=p.locator(".foil-parts");
-  await fit(foil);
-  await press(foil.locator('[data-v="symmetric"]'));
-  assert.match(await foil.locator("svg").textContent(),/Lines coincide/);
-  await fit(foil);
+  const point=foil.getByRole("slider",{name:"Point along chord"});
+  const drawing=foil.getByRole("img");
+  const surface=foil.locator(".section-sample"),area=await surface.boundingBox();
+  const position={x:area.width*.62,y:area.height*.5};
+  if(touch)await surface.tap({position});
+  else await surface.click({position});
+  assert.ok(Math.abs(Number(await point.inputValue())-62)<=1);
+  for(const shape of ["curved","symmetric"]){
+    await press(foil.locator('[data-v="'+shape+'"]'));
+    assert.match(await drawing.textContent(),/Mean camber line/);
+    assert.match(await drawing.textContent(),shape==="symmetric"?/Lines coincide/:/Midpoint above chord/);
+    for(const pos of [10,40,80]){
+      await point.fill(String(pos));
+      assert.ok((await drawing.getAttribute("aria-label")).includes(pos+"% back"));
+      assert.match(await point.getAttribute("aria-valuetext"),shape==="symmetric"?/on the chord/:/above the chord/);
+      await fit(foil);
+    }
+  }
   await press(p.getByRole("button",{name:"Venturi",exact:true}));
   assert.ok(await p.locator(".principle").isVisible());
 });

@@ -87,7 +87,7 @@ export default {
 <p><strong>Reading a [[bearing pointer]].</strong> On a fixed-card [[ADF]], the pointer shows the direction of the identified [[NDB]] relative to the nose. With a 070° magnetic heading and 030° on the pointer, the bearing to the beacon is 100° magnetic. An [[RMI]] with a synchronized heading card shows 100° directly. Keeping the needle on the nose is [[homing]]. In a crosswind, that can bend your ground track. Hold a wind correction to track straight.</p>
 <p><strong>Where does the distance come from?</strong> A [[VORTAC]] pairs a VOR with a military TACAN station. A VOR receiver gives you the radial. If you also have [[DME]], the TACAN supplies the distance signal. <a href="/lesson/gl14/gps/view/3">Try flying directly over the station</a> and predict the distance reading. <span class="src">AIM 1-1-6, 1-1-7</span></p>
 <details class="worked"><summary>How do you check a VOR receiver for IFR use?</summary><p>To use VOR navigation under IFR, the equipment needs a satisfactory operational check within the preceding 30 days unless it’s maintained, checked and inspected under an approved procedure. With a centered [[VOT]] signal, expect 360° FROM or 180° TO within 4°. Published checkpoints allow ±4° on the ground or ±6° airborne. Two qualifying independent receivers may differ by up to 4° when checking the same station. Record date, place, bearing error and signature. See the rule for methods and additional requirements. <span class="src">14 CFR 91.171 · AIM 1-1-4</span></p></details><details class="worked"><summary>Can you estimate distance without a distance display?</summary><p>In a still-air exercise, with the identified station initially off the wing, a 10° bearing change takes 60 seconds at a constant heading. Read the change on a radio magnetic indicator or time successive centered bearings with a course deviation indicator. For a rough estimate of time to the station, divide the seconds flown by the change in bearing in degrees. The result is in minutes. Here 60 ÷ 10 gives 6 minutes. At 100 knots that’s about 10 NM. Wind and geometry affect the result. Treat it as a rough cross-check. <span class="src">PHAK 16 · AIM 1-1</span></p></details>`,
-      kdr: { k: "A VOR radial runs outward from the station. With a centered needle, the FROM course names your radial.", d: "On an identified VOR, the needle centers with 330° selected and TO. Sketch the radial you’re on.", r: "You’re on the 150° radial. The TO flag can still show with the nose pointed away.", codes: ["PA.VI.B.K1", "PA.VI.B.S2", "PA.VI.B.S3", "PA.VI.B.S4", "PA.VIII.F.K2"] } },
+      kdr: { k: "A VOR radial runs outward from the station. With a centered needle, the FROM course names your radial.", d: "You’ve identified the VOR. The needle is centered with 330° selected and TO showing. Which radial are you on? Reverse the course to check.", r: "You’re on the 150° radial. The TO flag can still show with the nose pointed away.", codes: ["PA.VI.B.K1", "PA.VI.B.S2", "PA.VI.B.S3", "PA.VI.B.S4", "PA.VIII.F.K2"] } },
     { id: "gps", label: "DME, RNAV, GPS · PHAK 16 · AIM 1-1-7, 1-1-17", title: "DME, RNAV and GPS",
       body: `<p><strong>A perfect signal to the wrong place.</strong> You’re crossing a bridge. Old Mill should be 15 NM east. Your [[GPS]] puts the mill on a bearing of 271°. Keep flying a safe path while you check your location, the waypoint identifier, the active leg, the bearing and the distance. A receiver can pass its checks and still be guiding you to the wrong place.</p>
 <p><strong>Two screens agree. The river is on the wrong side.</strong> A panel and tablet can share one position source. [[GPS jamming]] can block signals. [[GPS spoofing]] can produce a convincing false position. Fly the airplane, keep clear of terrain and stay in [[visual meteorological conditions|VMC (weather)]] (VMC). Check your position with independent evidence such as landmarks, heading, time or an identified VOR. Advise ATC promptly of unexpected anomalies and ask for assistance early. In a known GPS testing area covered by a NOTAM, report interference to ATC only if you need assistance. <span class="src">AIM 1-1-13, 1-2-4</span></p>
@@ -198,8 +198,8 @@ export const reasoning = {
   "vor": {
     question: "Picture a radio station at the center of a wheel. Each spoke is a direction from the station, called a radial. Can turning the airplane’s nose alone put it on a different spoke?",
     why: "A VOR tells you which direction you are from the station. Turn the nose in place and your radial stays the same. Reverse the selected course instead and the same offset shows on the opposite side of this CDI. The TO/FROM flag reverses too.",
-    change: "At a steady groundspeed, what happens if you keep the same intercept angle as the range decreases?",
-    answer: "The needle crosses the display faster. Shallow the intercept before it centers and verify the flag after station passage.",
+    change: "You intercept a VOR course at the same angle and groundspeed on two flights. On which flight will the needle move faster, 5 NM from the station or 30 NM away?",
+    answer: "At 5 NM. Each dot covers the same angle, but the spokes are closer together near the station. You cross the gap between them in less time.",
     find: "CDI sensitivity,reverse sensing,intercept a radial,VOR receiver check,TO FROM flag,course deviation indicator,omni bearing selector",
     source: "PHAK 16 · IFH 9 · AIM 1-1-3",
   },
@@ -258,8 +258,8 @@ export const reasoning = {
   "calc": {
     lessonStart: true,
     initial: {mode:"speed",observed:24,elapsed:16,dist:90,gs:90,gph:8},
-    question: "You expected to fly 24 NM between two checkpoints in 12 minutes. It took 16. With 90 NM still to go, how much extra fuel will you need if this groundspeed holds?",
-    why: "You planned on 120 kt but made 90 kt. At 8 gallons per hour, the next 90 NM will take 8 gallons instead of 6. That’s 2 extra gallons. Check what you’ll have left at landing while you still have options.",
+    question: "Your 24 NM leg took 16 minutes instead of 12. At 8 gallons per hour, how much extra fuel will the next 90 NM take if this groundspeed holds?",
+    why: "You planned on 120 kt but made 90 kt. The next 90 NM will take an hour instead of 45 minutes. That extra quarter hour at 8 gallons per hour costs 2 gallons. Check what you’ll have left at landing while you still have options.",
     change: "On a different flight, you have 60 NM left. How much extra fuel will you need at 90 kt instead of 120 kt if you burn 9 gallons per hour?",
     answer: "At 120 kt it takes 30 minutes. At 90 kt it takes 40. Ten extra minutes is one-sixth of an hour. At 9 gallons per hour that’s 1.5 extra gallons, before reserve.",
     find: "E6B,rate arrow,flight computer,ETE,decimal hours,nautical to statute miles,groundspeed,day night VFR fuel reserves,usable gallons",
@@ -275,8 +275,8 @@ export const reasoning = {
     source: "PHAK 16",
   },
   "wind/3": {
-    question: "You want to track east at 120 kt true airspeed. Draw the wind from 045° at 40 kt as an arrow from E toward 225°, ending at W. Which end should the airspeed ruler pivot on?",
-    why: "Use W, the downwind end. In an hour the whole air mass moves 40 NM toward 225°. From that moving reference you can fly 120 NM through the air. Aim just north of east to finish on the course line.",
+    question: "Imagine a balloon drifting from your starting point E to point W in an hour. Why measure your airplane’s travel through the air from W?",
+    why: "Both the airplane and the balloon move with the air. At 120 kt true airspeed you also fly 120 NM through that air in one hour. Measure those miles from W to P, your final position. Measure from E to P for the distance over the ground.",
     change: "At 120 kt true airspeed, a wind from 045° at 40 kt calls for 14° of left correction to track east. If the wind switches to 225° at 40 kt, how does the correction change?",
     answer: "The crosswind has the same strength but pushes the other way. Correct about 14° right instead of left. With a tailwind component, your groundspeed rises from about 88 to 145 knots.",
     find: "draw a wind triangle,wind triangle step by step,wind vector,plot true course,E to W,airspeed line,plotting wind,headwind and tailwind,wind from vs wind to,wind triangle step 1,wind triangle step 2,wind triangle step 3,wind triangle step 4",
@@ -291,7 +291,7 @@ export const reasoning = {
     source: "PHAK 8, 16",
   },
   "latlong": {
-    question: "The marks on the chart are minutes of angle. There are 60 in a degree. If you count 18 marks north and then 18 east, have you measured the same distance both ways?",
+    question: "Near 60° north, compare 18 minutes of latitude with 18 minutes of longitude. Would the northbound and eastbound legs cover the same distance?",
     why: "One minute of latitude north or south spans about one nautical mile. The lines of longitude that run from pole to pole get closer together as you move north from the equator. At 60° north, 18′ east covers about 9 NM, half the distance of 18′ north.",
     change: "If you keep the longitude span at 18′ and move the leg to the equator, what happens?",
     answer: "The meridians spread farther apart. At the equator the same east–west span covers about 18 NM.",
@@ -308,9 +308,9 @@ export const reasoning = {
   },
   "charts": {
     initial: {tac:true},
-    question: "The same route measures two inches on a sectional and four inches on a terminal area chart. Did the flight get twice as long, or did the scale change?",
+    question: "The same route measures two inches on a sectional and four on a terminal area chart. How can you check the distance on each one?",
     why: "At 1:250,000, the same ground takes twice the paper length as at 1:500,000. Check the route against each scale bar. The airplane covers the same distance.",
-    change: "You enlarge a screenshot until the airport names are easy to read. Is an inch still 6.86 NM?",
+    change: "One inch on a printed sectional represents about 6.86 NM. Does that still hold if you zoom in on a screenshot?",
     answer: "Use the scale bar that grew with the chart or minutes of latitude. A ruler alone can’t tell how much the screen image grew.",
     find: "sectional scale,TAC,chart scale bar,terminal area chart,map distance,chart currency",
     source: "PHAK 16 · FAA Chart Users' Guide",

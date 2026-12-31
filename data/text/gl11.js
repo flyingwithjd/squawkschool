@@ -202,10 +202,10 @@ export const reasoning = {
     source: "14 CFR 61.56, 61.57",
   },
   "system": {
-    question: "Why read the start of a rule if you already found the paragraph with the numbers?",
-    why: "The first lines set the scope. In §91.103, the condition about a trip away from the airport sits in paragraph (a). The runway and performance checks in (b) apply to any flight.",
-    change: "You cancel a cross-country and plan three trips around the pattern instead. Can you skip checking runway lengths?",
-    answer: "No. A local flight still comes under paragraph (b). Check distances for the aircraft and conditions too.",
+    question: "You’re flying VFR and staying in the traffic pattern. Which checks does the preflight rule, §91.103, still require?",
+    why: "The opening sentence requires the pilot in command to learn all available information about the flight. Paragraph (b) calls for runway lengths and takeoff and landing distance information for every flight, even one that stays in the pattern.",
+    change: "Now you’re planning a VFR cross-country. Which part of §91.103 spells out what to check for a flight away from the airport?",
+    answer: "Paragraph (a) covers flights away from the vicinity of an airport and all IFR flights. Check weather reports and forecasts, fuel requirements, alternatives and known delays ATC has advised you about. The runway and performance checks still apply.",
     find: "preflight action, CFR lookup, flight rules, applicability",
     source: "14 CFR 91.103",
   },
@@ -282,7 +282,7 @@ export const reasoning = {
     source: "14 CFR 39.7, 91.409, 91.417",
   },
   "ad/2": {
-    question: "Why would a directive matter after replacing a part with a newer one?",
+    question: "A mechanic replaces a part covered by an airworthiness directive. How can you tell if the directive also covers the replacement?",
     why: "The replacement can have a model and serial number in the affected range. Check the installed hardware and the actual applicability statement, including any exceptions, before relying on the records.",
     change: "A modification prevents the shop from inspecting a part as its airworthiness directive requires. Can the shop use its own substitute method?",
     answer: "No. A modification does not erase applicability. Check for an applicable FAA-approved alternative or obtain approval for one before relying on it.",

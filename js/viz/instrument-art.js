@@ -25,7 +25,7 @@ export function attitude(x,y,bank,r=61) {
     dot(0,0,46,"none","#e4f7ff21",1.1)+marker+
     dot(0,57,6,shadow,muted)+line(-2,56,3,56,dim,.8),x,y,0,r/63);
 }
-export function nightWindow(bank,slope) {
+export function nightWindow(bank,slope,reference=false) {
   // The sky rolls with the world, the town follows the hillside, and
   // the windshield frame and miniature airplane stay fixed in the cabin.
   const stars=many(66,i=>{
@@ -49,11 +49,15 @@ export function nightWindow(bank,slope) {
     path("M-84 -2L-66 -11 -49 -16 -31 -7 -12 -12 10 -10 29 -6 48 -16 70 -13 83 -6 83 7 71 11 53 14 38 4 9 13 -21 18 -39 8 -57 16 -81 10Z","none",0,"#0d1826")+
     path("M-62 -8L-49 13M-82 8L-40 3M-6 -6L7 15M40 9L49 -12M38 6L74 8","#1d2b3a",.9)+
     houses+road,101,90,slope-bank);
+  // A teaching overlay only. It rolls with the sky, independently of
+  // the grade of the road. The horizon is always hidden during a check.
+  const level=reference?group(line(-89,0,89,0,shadow,3)+line(-89,0,89,0,blue,1.7,"6 3")+
+    dot(-89,0,2,blue)+dot(89,0,2,blue),101,90,-bank):"";
   return box(5,17,192,158,"#070f1e",edge,8)+stars+
-    lights+path("M5 159Q51 139 97 139T197 157L197 174H5Z",steel,1.1,"#111c2c")+
+    lights+level+path("M5 159Q51 139 97 139T197 157L197 174H5Z",steel,1.1,"#111c2c")+
     path("M9 163Q51 145 97 145T193 161 M22 168Q95 149 173 167",edge,.8)+
     bracket(11,24,180,140,9,steel)+
-    attitude(280,96,bank,70)+label(101,192,"Town lights",dim)+label(280,192,"Attitude",dim);
+    attitude(280,96,bank,70)+label(101,192,reference?"Horizon guide":"Town lights",reference?blue:dim)+label(280,192,"Attitude",dim);
 }
 export function vorFace(angle,obs,hdg,show=true) {
   const from=angle===obs;

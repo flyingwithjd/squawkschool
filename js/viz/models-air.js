@@ -215,6 +215,7 @@ function envelope(cg,arm,burn) {
     many(7,i=>line(toX(38)+i*17,169,toX(38)+i*17+21,83,"#90d4b528",.9))+
     [38,47].map(c=>label(toX(c),192,c+" in",green)).join("")+
     label(76,192,"Fwd",dim)+label(337,192,"Aft",dim)+
+    line(start,83,start,169,ink+"8d",1,"3 3")+
     line(start,83,last,y,gold,2.4)+dot(start,83,burn?4:7.5,bg,ink,1.8)+halo(last,y,13)+tick(last,y,5,gold)+
     label(8,89,"2,400",dim,"start")+label(8,174,"2,040",dim,"start")+label(8,131,"lb",dim,"start"),
     desc:`CG limits 38 to 47 inches from 2,040 to 2,400 lb. White point at 2,400 lb, CG ${cg} inches. After using ${burn} lb at station ${arm}, the gold point is at ${num(2400-burn)} lb and ${end.toFixed(2)} inches.`};
@@ -226,7 +227,7 @@ export const moment = {
     const arm=tank?60:30, end=balance(cg,arm,burn);
     return {...envelope(cg,arm,burn),title:`${end.toFixed(2)} in · ${limits(end)}`,
       why:!burn?"The white departure point and gold CG coincide. Predict which way the gold point will move as the tank gets lighter.":
-      `Burning fuel moves the CG away from the tank, ${tank?"forward":"aft"} here. Subtract ${num(burn*arm)} lb-in of moment and ${burn} lb of weight. Divide the remaining ${num(cg*2400-burn*arm)} lb-in by ${num(2400-burn)} lb.`+
+      `The tank is ${tank?"behind":"ahead of"} the starting CG (white dot). Burn ${burn} lb and the CG moves ${Math.abs(end-cg).toFixed(2)} in ${tank?"forward":"aft"}, away from the tank. After subtracting ${num(burn*arm)} lb-in and ${num(burn)} lb, the new CG is ${num(cg*2400-burn*arm)} lb-in ÷ ${num(2400-burn)} lb.`+
       (end<38||end>47?" Revise this load before flight.":"")};
   },
   check(n) {
@@ -315,24 +316,34 @@ export const gradient = {
 };
 
 const fields=[3,6,9];
-const rangeNM=(alt,wind)=>alt*(70+wind)/(700*60);
+const glideFeetPerHour=700*60;
+const rangeNM=(alt,wind)=>alt*(70+wind)/glideFeetPerHour;
 const windText=w=>w?Math.abs(w)+" kt "+(w<0?"headwind":"tailwind"):"Calm";
 function windArrow(w,y) {
   return (w?arrow(w<0?195:117,y, w<0?117:195,y,blue,2):"")+label(346,y+5,windText(w),w?blue:dim,"end");
 }
 function reach(alt,wind,distance,shown) {
   const x=r=>46+r*29.6, y=157-alt*.0245;
+  // Evaluate the glide at each field before rounding for display. A
+  // field at the endpoint has no height left for a turn or a flare.
+  const heights=fields.map(r=>alt-glideFeetPerHour*r/(70+wind));
+  const remaining=n=>n<0?"Short":num(Math.round(n))+" ft";
   return {art:grid(46,54,296,103,10,4)+ridges(157,22)+
-    fields.map(r=>hangar(x(r)+10,157,.53)+pine(x(r)-24,157,.63)+pine(x(r)-16,157,.46)+
-      box(x(r)-10,156,20,4,green)+label(x(r),190,`${r} NM`,green)).join("")+
+    fields.map((r,i)=>{
+      const v=heights[i],tint=v>0?blue:v===0?gold:dim;
+      return hangar(x(r)+10,157,.53)+pine(x(r)-24,157,.63)+pine(x(r)-16,157,.46)+
+        (v>0?line(x(r),157-v*.0245,x(r),155,blue,1.4,"3 2"):"")+
+        box(x(r)-10,156,20,4,tint)+label(x(r),177,`${r} NM`,ink,"middle",13)+
+        label(x(r),195,remaining(v),tint,"middle",13);
+    }).join("")+
     line(6,160,354,160,steel,1)+line(46,y,46,166,dim,1,"2 5")+
-    many(11,i=>line(x(i),162,x(i),i%3?167:171,i%3?edge:ink,1))+
-    label(46,190,"0",ink)+label(12,21,`${num(alt)} ft above fields`,ink,"start")+
+    many(11,i=>line(x(i),161,x(i),i%3?163:165,i%3?edge:ink,1))+
+    label(46,177,"Field",dim,"middle",13)+label(46,195,"Height",dim,"middle",13)+label(12,21,`${num(alt)} ft above fields`,ink,"start")+
     label(347,21,`${70+wind} kt GS`,blue,"end")+windArrow(wind,43)+
     path(`M46 ${y}L${x(distance)} 157H46Z`,"none",0,"#fbbe540e")+
     line(46,y,x(distance),157,"#101b29",4)+line(46,y,x(distance),157,gold,2.2,"5 3")+
     aircraft(46,y-10,82,-4)+tick(x(distance),157,5),
-    desc:`Fields at 3, 6 and 9 nautical miles, ${num(alt)} feet below. ${windText(wind)}. Groundspeed ${70+wind} knots. The gold glide path reaches ${shown} NM.`};
+    desc:`Fields at 3, 6 and 9 nautical miles, ${num(alt)} feet below. ${windText(wind)}. Groundspeed ${70+wind} knots. The gold glide path reaches ${shown} NM. Height left at each field, in order: ${heights.map(remaining).join(", ")}.`};
 }
 function glideFields(alt,wind,near,far) {
   // Space the fields by distance, moving only the captions for close pairs.
@@ -356,13 +367,13 @@ export const glide = {
     const close=fields.find(d=>Math.abs(distance-d)<.05);
     const margin=close===distance?`At ${distance} NM you’d have no height left.`:
       close?`The ${close} NM field is just ${close<distance?"inside":"outside"} the estimate.`:
-      ["All fields are beyond reach.","Only 3 NM is inside the estimate.","3 and 6 NM are inside the estimate.","All three fields are inside the estimate."][inside.length];
+      ["All fields are beyond reach.","Only the nearest field is within gliding distance.","You can reach the first two fields in this example.","All three fields are within gliding distance."][inside.length];
     const shown=distance.toFixed(close&&close!==distance?2:1);
     const speed=wind?`(70 ${wind>0?"+":"−"} ${Math.abs(wind)})`:"70";
     const distanceMath=gs===60?"A 10 kt headwind leaves 60 kt over the ground, or 1 NM per minute.":
       `Multiply the time by ${speed} kt and divide by 60.`;
     return {...reach(alt,wind,distance,shown),title:`${shown} NM to ground level`,
-      why:`At 700 ft/min down you have about ${num(alt/700)} min. ${distanceMath} ${margin} Keep extra height for turns, obstacles and landing.`};
+      why:`At 700 ft/min, you have about ${(alt/700).toFixed(2)} minutes to glide. ${distanceMath} ${margin} Keep extra height for turns, obstacles and landing.`};
   },
   check(n) {
     // Cross each pair with all three heights and five winds. None of the

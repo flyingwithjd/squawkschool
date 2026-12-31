@@ -31,7 +31,7 @@ export const reasoning = {
   },
   "how": {
     initial: 1,
-    question: "With a tailwind you can lift off in 1,260 ft, but you need 2,160 ft to climb to 50 ft. The runway is 2,000 ft long with 50 ft trees at the far end. Will you clear them?",
+    question: "With a tailwind you can lift off in 1,260 ft. The runway is 2,000 ft long with 50 ft trees at the far end. What else do you need to know before you go?",
     why: "With the tailwind, you lift off at 1,260 ft and need 2,160 ft to reach tree height. The climb alone takes 900 ft of horizontal distance. With only 740 ft to the trees, you’re 160 ft short.",
     change: "In calm air you reach 50 ft after 1,800 ft. Trees 50 ft tall stand 2,000 ft from the start of the roll. Does that give you 200 ft of height above them?",
     answer: "No. In the calm example the airplane reaches 50 ft with 200 ft of horizontal distance left. Check the actual conditions, climb performance, terrain and your margin before choosing a runway.",

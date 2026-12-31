@@ -48,6 +48,11 @@ export function mount(host,{initial}={}) {
   const datum=path("",soft,1.4,"4 4"), leader=path("",amber,1.5,"3 4");
   const zero=label(soft,"end"), size=label(amber,"start"), load=label(amber,"start");
   const armLine=path("",amber,1.8), scale=path("",soft,1.4);
+  // Project the balance station onto the same ruler as the luggage.
+  // The offset leader keeps the label clear as the bag crosses the CG.
+  const balance=path("",pale,1.3),pin=s("path",{fill:amber,stroke:"#0a1521","stroke-width":1.3},diagram);
+  const cgLabel=label(amber,"start");
+  cgLabel.textContent="CG";
   const ref=s("g",{stroke:soft,"stroke-width":1.5,"stroke-dasharray":"3 3",fill:"none"},diagram);
   s("rect",{x:-13,y:-9,width:26,height:18,rx:3},ref);
   const bag=s("g",{stroke:amber,"stroke-width":1.6,"stroke-linejoin":"round",fill:"#513512"},diagram);
@@ -85,7 +90,12 @@ export function mount(host,{initial}={}) {
     value.textContent=delta?`${before.toFixed(3)} → ${cg.toFixed(3)} in`:cg.toFixed(3)+" in";
     set(mark,{transform:`translate(${barX(cg)} 0)`});
     set(old,{cx:barX(before)});set(distance,{x1:barX(before),x2:barX(cg)});
-    set(leader,{d:`M${x} 11V${ruler}`});
+    const cx=x0+cg*step, cy=ruler-25;
+    const pointerX=x0+100*step+18;
+    set(leader,{d:`M${x} 11V${cy-5}M${x} ${cy+6}V${ruler}`});
+    set(balance,{d:`M${cx} ${cy}H${pointerX}`});
+    set(pin,{d:`M${cx} ${cy-7}l7 7 -7 7 -7 -7Z`});
+    set(cgLabel,{x:pointerX+6,y:cy+5});
     set(armLine,{d:`M${x0} ${ruler}H${x}m-6 -4l6 4 -6 4`});
     set(size,{x:x+9,y:ruler+5});
     set(load,{x:x+6,y:21});
@@ -98,7 +108,7 @@ export function mount(host,{initial}={}) {
     weight.input.setAttribute("aria-valuetext",w+" pounds");
     result.textContent=`${w} lb × ${a} in = ${format(moment)} lb-in`;
     effect.textContent=delta ? `Moving the same bag ${a-start} inches aft adds ${format(delta)} lb-in of moment. Total weight stays the same.` :
-      "Try an arm of 100 inches. What will change if the same bag moves farther back?";
+      "Weight × arm gives the bag’s moment. Move the bag aft. Watch the diamond on the enlarged scale to see how far the airplane’s balance point moves.";
     shift.textContent=delta ? `With ${format(total)} lb total, the center of gravity shifts ${Number(travel.toFixed(3))} in aft (${format(delta)} ÷ ${format(total)}).` :
       `The rest of the airplane weighs 1,985 lb at 42.30 in. With this bag the total is ${format(total)} lb.`;
   }

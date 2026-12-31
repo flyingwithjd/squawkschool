@@ -72,7 +72,7 @@ export const reasoning = {
     source: "AFH 6 · C172S 172SIMAUS-03 §4",
   },
   "xwind": {
-    question: "Why can you get a tailwind after switching runway ends and still have the same crosswind magnitude?",
+    question: "Switch from Runway 27 to Runway 09. Why does the headwind become a tailwind while the crosswind stays just as strong?",
     why: "The wind vector stays put. Turning around swaps left and right and reverses the component along the runway. Neither component changes length.",
     change: "Wind from 310° at 15 kt gives a 9.6 kt crosswind on Runway 27. You’ve briefed a 10 kt limit and no tailwind. Would switching to 09 help?",
     answer: "No. You still have 9.6 kt across, now from the left. You also pick up about 11.5 kt of tailwind, outside this exercise’s brief.",
@@ -81,7 +81,7 @@ export const reasoning = {
   },
   "xwind/2": {
     question: "How can the airplane track the centerline and still have its wheels pointing the wrong way for touchdown?",
-    why: "A crab aims the nose into the wind to cancel drift. The ground track can be straight down the runway even with the wheels turned across that track. Use wing-low correction to get both right before contact.",
+    why: "A crab aims the nose into the wind to cancel drift. You can move straight along the centerline with the wheels still pointed into the wind. Before touchdown, lower the upwind wing enough to stop drift and use opposite rudder to align the nose with the runway.",
     change: "Hold Runway 27 and change the wind from 310° to 230° at 15 kt. What changes for touchdown?",
     answer: "The wind is now from the left. Left wing low stops drift and right rudder aligns the nose. The left main normally touches first. Go around if you can’t keep both alignment and track.",
     find: "upwind wheel,side load,crab to slip,crosswind correction,wing low",

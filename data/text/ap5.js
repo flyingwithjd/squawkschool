@@ -2,12 +2,12 @@ export default {
   sections: [
     { id: "papi", label: "PAPI · PHAK Fig 14-30", title: "PAPI glidepath lights",
       body: `<p>A precision approach path indicator sits in a <strong>single row</strong> beside the runway, usually on the left. It helps you judge whether you’re high or low on approach. A four-light [[PAPI]] shows two white and two red on path. A two-light PAPI shows one of each. More white means high. More red means low.</p>
-<p><strong>What changes as you descend?</strong> Each lamp sends white light above a particular angle and red below it. The lamps are aimed at slightly different angles, so they turn red one by one as your eye drops. In this example, both systems aim at 3°. As your viewing angle drops, a third lamp turns red at about 2.83° on the four-light system. On the two-light system the last white lamp stays white until about 2.75°. Check the published angle at your airport.</p>
+<p><strong>Follow the gold dot.</strong> It marks your eye in the side view. Each time it drops through a beam boundary, one more lamp turns red. The striped area covers every mix of red and white. Only an equal split indicates the glidepath. Here both installations are set for 3°. As your viewing angle drops, a third lamp turns red at about 2.83° on the four-light system. On the two-light system the last white lamp stays white until about 2.75°. Check the published angle at your airport.</p>
 <p>You could see two red and two white while lined up with a parallel taxiway. The PAPI shows how high your eyes are relative to the glidepath. Before descending on those lights, identify the runway and line up with it visually. The usual obstacle protection on the path extends 3.4 NM from the threshold, within 10° either side of the extended centerline. Check the Chart Supplement and NOTAMs for local limits. <span class="src">AIM 2-1-2 · PHAK Fig 14-30</span></p>`,
       viz: { type: "lights", opts: { mode: "papi" } },
       kdr: { k: "Equal numbers of red and white PAPI lights put your eyes on the indicated path. More red means low.", d: "At 3° both systems show half red. As you descend, the next lamp turns red at 2.83° on the four-light PAPI and 2.75° on the two-light PAPI. What do you see at 2.80°?", r: "You can see an on-path PAPI while lined up with a taxiway. Verify runway alignment before descending on those lights.", codes: ["PA.XI.A.K2", "PA.IV.B.S6", "PA.IV.B.R1"] } },
     { id: "vasi", label: "VASI · AIM 2-1-2", title: "VASI glidepath lights",
-      body: `<p>A two-bar visual approach slope indicator (VASI) has two rows of lights beside the runway. The farther bar appears above the nearer one as you approach. <strong>Far red over near white</strong> puts you on the indicated path. White over white is high. Red over red is low. Each unit sends white light above its transition and red below it.</p>
+      body: `<p>A two-bar visual approach slope indicator (VASI) has two rows of lights beside the runway. The farther bar appears above the nearer one as you approach. <strong>Far red over near white</strong> puts you on the indicated path. White over white is high. Red over red is low. As you sink below the path, the near bar changes from white through a brief band of pink to red. The far bar stays red.</p>
 <p>You may see the lights well before reaching the protected area. A VASI normally provides obstacle clearance within 10° either side of the extended centerline out to 4 NM from the threshold. Verify local restrictions in the Chart Supplement and NOTAMs. Establish visual alignment with the runway before descending on the lights. If the approach becomes unstable, go around. <span class="src">AIM 2-1-2 · AFH 9</span></p>
 <p><strong>Seeing just one light?</strong> Check which system is installed. A tri-color VASI shows amber high, green on path and red low. As you descend from green toward red, you may briefly see dark amber. That flash can fool you into thinking you’re high when you’re actually going low. A pulsating system flashes white when high, shows steady white or alternating red and white on path, steady red slightly low and pulsing red farther below. <span class="src">AIM 2-1-2</span></p>
 <p><strong>Three bars?</strong> The near and middle bars give the usual lower path. The middle and far bars define a higher path for high-cockpit aircraft, whose wheels hang farther below the pilot’s eyes. <span class="src">AIM 2-1-2</span></p>`,
@@ -36,7 +36,7 @@ export default {
 export const reasoning = {
   "papi": {
     question: "Look at the four lights beside the runway. You stay on the centerline and one white light turns red. What changed about your view?",
-    why: "Each PAPI lamp changes color at a different vertical angle. Drop your eye below one transition and that lamp looks red. The runway edges still give you your line left and right.",
+    why: "Your viewing angle got lower. Each lamp sends white light above a dividing line and red below it. Because the lamps aim at different angles, you can see white from some lamps and red from others at the same time.",
     change: "Two PAPIs aim at 3°. At a viewing angle of 2.80°, why might four lamps show three red while two lamps still show one of each?",
     answer: "Try 2.80° in both views. In the four-light example, a third light has already turned red at about 2.83°. In the two-light example, the last white light stays white until about 2.75°. Both systems aim at 3°.",
     find: "two light PAPI,four box,three red one white,angle of sight",
@@ -44,7 +44,7 @@ export const reasoning = {
   },
   "vasi": {
     question: "This runway has two bars of lights, one farther down the runway than the other. From the same seat, how can you see one bar red and the other white?",
-    why: "The near and far bars sit at different distances. On path, your eye is above the near bar’s transition and below the far bar’s. That is why the far bar looks red above a white near bar.",
+    why: "Each bar shines white above its dividing line and red below it. Look at the gold dot in the striped area. Your eye is above the near bar’s line and below the far bar’s line, so you see white from the near bar and red from the far bar.",
     change: "You see red over white on a two-bar VASI, then sink below both bars’ color-change angles. Which bar changes color?",
     answer: "The near bar turns red. The far bar was already red. Check stability right away and go around if the approach is unstable.",
     find: "red over white,visual approach slope indicator,near and far bars",

@@ -22,7 +22,7 @@ export function layerAt(msl, east, night) {
 export function mount(host,{initial}={}) {
   const F = frame(host, { cls:"efloor", heading:true, corners:{tl:"Class E floor",tr:"Profile · MSL"} });
   const chart = s("svg", {class:"full", role:"img"}, F.stage);
-  const alt = slider(F.ctrl, { label:"Altitude", min:4400, max:5600, step:100, value:initial?.msl??4900, fmt:feet, oninput:draw });
+  const alt = slider(F.ctrl, { label:"Altitude MSL", min:4400, max:5600, step:100, value:initial?.msl??4900, fmt:feet, oninput:draw });
   const side = chips(F.ctrl,[["west","West"],["east","East"]],initial?.side??"west",draw,{label:"Position along the route"});
   const time = chips(F.ctrl,[["day","Day"],["night","Night"]],"day",draw,{label:"Time of day"});
   const where = h("h3",{}), rule=h("p",{}), minimum=h("p",{class:"ef-student"});
@@ -32,7 +32,8 @@ export function mount(host,{initial}={}) {
   const amber="#ffbf5e",blue="#b4d8ff",light="#f2f5f9",pink="#ffa4d1";
   function draw(){
     const east=side.value === "east", night=time.value === "night";
-    const msl=alt.value, {agl,delta,weather,visibility,clear,student}=layerAt(msl,east,night);
+    const msl=alt.value, westSide=layerAt(msl,false,night), eastSide=layerAt(msl,true,night);
+    const {agl,delta,weather,visibility,clear,student}=east?eastSide:westSide;
     const rel=delta ? feet(Math.abs(delta))+(delta>0 ? " above" : " below") : "at";
     const position=(east?"East":"West")+ " at "+feet(msl)+" MSL, "+feet(agl)+" AGL, "+rel+" the Class E floor.";
     alt.input.setAttribute("aria-valuetext",feet(msl)+" MSL, "+feet(agl)+" AGL");
@@ -42,11 +43,12 @@ export function mount(host,{initial}={}) {
       (clear?"clear of clouds.":"500 ft below clouds, 1,000 ft above and 2,000 ft horizontally.");
     minimum.textContent="Student solo requires at least "+student+" SM flight and surface visibility, visual reference to the surface and compliance with any stricter limits from your instructor.";
     const W=Math.max(256,F.stage.clientWidth), H=F.stage.clientHeight || 240;
-    const strip=72, mid=W/2,base=H-30, y=ft=>base-ft*(base-strip-10)/1800;
+    const strip=88, mid=W/2,base=H-30, y=ft=>base-ft*(base-strip-10)/1800;
     const x=east?W*.70:W*.30, py=y(agl);
     chart.replaceChildren();
     chart.setAttribute("viewBox",`0 0 ${W} ${H}`);
-    chart.setAttribute("aria-label",position+" The hollow ring marks the other side at the same altitude."+" The chart band fades east. Class E starts at 5,200 ft MSL in the west and 4,700 ft MSL in the east. Flat terrain at 4,000 ft MSL.");
+    const minimumLabel=side=>side.weather+" rules · "+side.visibility+" SM";
+    chart.setAttribute("aria-label",position+" The hollow ring marks the other side at the same altitude. Minimum flight visibility in the west under Class "+minimumLabel(westSide)+", east under Class "+minimumLabel(eastSide)+". The chart band fades east. Class E starts at 5,200 ft MSL in the west and 4,700 ft MSL in the east. Flat terrain at 4,000 ft MSL.");
     const path=(d,stroke,fill="none",w=1,dash="")=>s("path",{d,stroke,fill,"stroke-width":w,"stroke-dasharray":dash},chart);
     const label=(xx,yy,text,color,anchor="middle",size=13) => {
       s("text",{x:xx,y:yy,fill:color,"text-anchor":anchor,"font-size":size,
@@ -95,12 +97,16 @@ export function mount(host,{initial}={}) {
       `<circle cx="${other}" cy="43" r="5" stroke="${amber}" fill="#122131" stroke-width="1.7"/>`+
       overhead(x,43,47,90));
     path(`M${W*.91-7} 38l7 5 -7 5`,amber,"none",2);
-    for(const [xx,word,c] of [[.25,"WEST",east?blue:amber],[.75,"EAST",east?amber:blue]]){
+    // Compare both minima at one altitude. At the exact Class E base the
+    // lower class's weather rules apply, so label rules rather than airspace.
+    s("rect",{y:65,width:W,height:22,fill:"#0c1726"},chart);
+    for(const [xx,word,c,limits] of [[.25,"WEST",east?blue:amber,westSide],[.75,"EAST",east?amber:blue,eastSide]]){
       label(W*xx,16,word,c);
       const el=chart.lastChild;
       el.setAttribute("stroke","#0b1727");
       el.setAttribute("stroke-width","4");
       el.setAttribute("paint-order","stroke");
+      label(W*xx,81,minimumLabel(limits),c,"middle",W<320?12:13);
     }
     s("circle",{cx:x,cy:py,r:3,fill:light,stroke:"#563210"},chart);
   }

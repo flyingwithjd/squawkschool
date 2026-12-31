@@ -78,7 +78,7 @@ export default {
 
 export const reasoning = {
   "outlook": {
-    question: "Could an airport report a thunderstorm even if your detour stays south of every numbered area?",
+    question: "Your detour stays outside all the numbered severe weather areas on the outlook. Could you still encounter thunderstorms along the route?",
     why: "The outlook ranks the risk of severe weather across a region over many hours. Even a thunderstorm below those thresholds can make the airport unusable.",
     change: "Your friend sees 15% on a Day 1 hail probability chart. Does that limit the affected part of your route to 15%?",
     answer: "No. It means a 15% chance of severe hail within 25 statute miles of a point during the forecast period. Trace the entire route, check the discussion and update before flying.",
@@ -86,8 +86,8 @@ export const reasoning = {
     source: "AWH 27.17.1 · NWSI 10-512 §§2–3 · AIM 7-1-27",
   },
   "gfa": {
-    question: "A low cloud deck is moving from Airport A toward the pass on your route. Why might waiting for the airport to turn green on the weather map leave you with worse conditions at the pass?",
-    why: "A moving layer can leave the airport and settle against higher ground farther along. Compare the weather and the terrain at the place and time you expect to be there.",
+    question: "At 18Z both airports show VFR. How can the pass between them still be in cloud?",
+    why: "The pass rises to 6,000 ft MSL. Over the pass the forecast cloud layer starts at 5,500 ft MSL. Both airports can be clear of that layer while the terrain on your route reaches into it.",
     change: "You’ll cross a 6,000 ft MSL pass. The forecast cloud base rises from 5,500 ft MSL at 18Z to 6,600 ft MSL at 20Z. Is that enough to call the later crossing safe?",
     answer: "The projected base has risen to 6,600 ft MSL. That leaves only 600 ft over the pass. You still have to account for cloud clearance, terrain, visibility, wind and space to turn around. Change the plan.",
     find: "cloud base MSL versus AGL, mountain obscuration, terrain clearance, valid time slider, forecast route",
@@ -126,7 +126,7 @@ export const reasoning = {
     source: "AIM 7-1-12 · 14 CFR 91.123, 91.155",
   },
   "charts": {
-    question: "If the front is still west of A, why think twice about a trip from A to B and back?",
+    question: "The latest surface analysis places a front west of Airport A. Why check a forecast for the return leg before you leave A for B?",
     why: "A surface analysis is tied to one time. The return crosses the same ground hours later. Movement of the front can put a wind shift or a band of rain between two airports that were both clear on departure.",
     change: "Your prog puts the front west of A until 00Z. At 21Z, A reports a wind shift, falling temperature and rising pressure. Which should you check first?",
     answer: "Look at new reports either side of A and the latest analysis. The front may have arrived early. Update the return plan while you can still stay on the clear side.",
@@ -183,7 +183,7 @@ export const reasoning = {
     source: "AIM 4-2-14 · AIM 7-1-9 · NTSB SA-017",
   },
   "brief/2": {
-    question: "It’s 20Z. You plan to depart at 02Z tomorrow. Is that inside the six-hour window?",
+    question: "It’s 20Z and you plan to depart at 02Z the next day. Is departure still far enough away for an outlook briefing?",
     why: "It’s exactly six hours. Count four hours to midnight, then two more to departure. An outlook briefing fits at six hours or more. It’s for planning, so follow up before you leave.",
     change: "You received a standard briefing earlier, and now your departure is delayed. How do you ask for only the changes?",
     answer: "Request an abbreviated briefing. Give the source and time of your previous briefing, your revised schedule and what you need checked.",
@@ -191,8 +191,8 @@ export const reasoning = {
     source: "AIM 7-1-5",
   },
   "brief": {
-    question: "Could you end up stuck away from home on a sunny day?",
-    why: "The weather that lets you depart may be gone by your return. Check both legs at the actual flight times. Choose where to stop and when to change the plan while you still have options.",
+    question: "The sky is clear now. You plan to be home at 18Z. What in the forecast could keep you from getting back?",
+    why: "The forecast warns of mist, 2 miles of visibility and an 800 ft ceiling at times between 17Z and 19Z. Your 18Z return falls inside that window. Decide before leaving where you could wait it out.",
     change: "You need a 3,000 ft ceiling to return at 18Z. A low deck was forecast from 19Z, but a special report at 17Z already shows BKN008. Can you count on getting home ahead of the low clouds?",
     answer: "No. The lower ceiling is already there. Check the latest conditions and forecasts against terrain, legal limits and your own margins. Stay put or choose a suitable alternative if the return won’t work.",
     find: "return flight, VFR not recommended, standard abbreviated outlook briefing, self-brief",
@@ -209,8 +209,8 @@ export const reasoning = {
     source: "AWH 24",
   },
   "taf": {
-    question: "Your airport forecast, or TAF, looks good for 1300 UTC on the 11th. Then you spot TEMPO, a temporary change. Could you arrive during the worse weather?",
-    why: "Yes. Normally the forecast calls for more than 6 statute miles and scattered clouds at 2,000 ft. At 13Z you could find 3 miles in mist and a broken ceiling at 800 ft. Plan for both possibilities before heading there.",
+    question: "You plan to arrive at 13Z on the 11th. The airport forecast includes TEMPO 1112/1114 3SM BR BKN008. What could you encounter at arrival time?",
+    why: "The 12Z to 14Z window includes your arrival. The prevailing forecast calls for over 6 statute miles and scattered clouds at 2,000 ft. For a time, you could find 3 miles in mist and a broken ceiling at 800 ft. Plan for both possibilities before heading there.",
     change: "You’ll arrive at 1430Z on day 11. The TAF reads 10006KT P6SM SCT020 TEMPO 1112/1114 3SM BR BKN008 FM111500 16012G22KT P6SM SCT040 BKN090. Which conditions apply?",
     answer: "The 12–14Z temporary window has ended. The first wind still applies until 15Z, so use 100° true at 6 kt, over 6 SM and scattered clouds at 2,000 ft. Check observations and updates too.",
     find: "TAF issue time vs valid time, TAF PROB30, change groups, FM time, forecast at arrival, temporary window, temporary forecast, TEMPO group",
@@ -225,7 +225,7 @@ export const reasoning = {
     source: "AWH 27",
   },
   "fb": {
-    question: "At 9,000 ft over Denver the forecast wind is coded 2321. Which part gives you the direction and which part tells you how much wind to plan for?",
+    question: "The forecast for Denver at 9,000 ft reads 2321-04. How would you read the wind direction, speed and temperature aloud?",
     why: "Read 23 as “from 230° true” and 21 as 21 knots. The −04 is the temperature, −4 °C. If you’re flying at 110 kt true airspeed directly into that wind, you’ll make 89 kt over the ground. Turn around and you’ll make 131 kt.",
     change: "Fly two 90 NM legs at 110 kt true airspeed, first into a 21 kt headwind and then with a 21 kt tailwind. Ignoring climb and descent, is that faster or slower than 180 NM in calm air?",
     answer: "Slower. You spend more time fighting the wind than it spends helping you. Allow about 61 minutes out plus 41 back, roughly 102 minutes. In calm air 180 NM at 110 kt takes about 98 minutes. Recalculate the fuel for both legs.",

@@ -17,7 +17,8 @@ export function plotState(from,dir,heading){
   // Snap to the exact geometric intersection at the closest marked degree.
   const angle=aligned?exact.heading:heading;
   const P=point(...W,angle,length);
-  return {W,P,aligned,angle,valid,gs:exact.gs,offset:(P[1]-E[1])/unit};
+  const track=circle(Math.atan2(P[0]-E[0],E[1]-P[1])*180/Math.PI);
+  return {W,P,aligned,angle,valid,track,gs:exact.gs,offset:(P[1]-E[1])/unit};
 }
 function sheet(){
   const [x,y]=E;
@@ -49,7 +50,8 @@ function drawing(paper,state,chosen){
   const color=valid||!chosen?blue:red;
   const guide=aligned?path(poly([E,W,P])+"Z","none",0,"#86c9fc18")+
     arrow(...E,P[0]-12,P[1],gold,2.4,7)+line(...P,P[0],255,green,1.25,"4 3")+
-    dot(P[0],255,3.5,green,shadow):"";
+    dot(P[0],255,3.5,green,shadow):valid?
+    line(...E,...P,green,1.7)+arrow(...E,E[0]+.65*(P[0]-E[0]),E[1]+.65*(P[1]-E[1]),green,1.7,7):"";
   const mark=(p,t,c)=>dot(...p,11,shadow,c,1.3)+label(p[0],p[1]+5,t,c,"middle",15);
   const windLine=chosen?line(...E,...W,color,2.2)+arrow(...E,(E[0]+2*W[0])/3,(E[1]+2*W[1])/3,color,2.35,8)+mark(W,"W",color):"";
   const windOptions=chosen?"": [45,225].map(d=>{
@@ -118,24 +120,24 @@ export function mount(host,{draft={}}={}){
     const drawingText=drawing(paper,state,chosen);
     const range=Math.round(gs)+" NM";
     const windText="Wind from "+bearing(from)+" at 40 kt. ";
-    const alt=windText+"E starts the eastbound course. "+(!chosen?"Two possible wind tips lie northeast and southwest.":"The arrow to W points toward "+bearing(+dir.value)+".");
+    const alt=windText+"E is the starting point. The gold line runs due east. "+(!chosen?"Two possible wind tips lie northeast and southwest.":"The arrow to W points toward "+bearing(+dir.value)+".");
     if(!valid){
       status.textContent=chosen?"That points into the wind. Try again.":"Which way should the wind arrow point?";
-      draw(drawingText,alt,"Start at E and follow the air",
+      draw(drawingText,alt,"E is your starting point",
         chosen?"A forecast names where the wind comes from. Picture a balloon released at E. Which way would it drift?":
-          "You want to track due east for one hour. Before you fly, move the air mass. Mark where the wind alone would carry you.",
-        "Each small grid square is 10 NM. The blue wind line will be 40 NM long.");
+          "Imagine releasing a balloon at E. Which blue line shows where the wind would carry it in an hour? Choose a direction to mark that spot W.",
+        "Each small square is 10 NM. A 40 kt wind carries the balloon four squares in an hour.");
       return;
     }
     const side=offset>0?"south":"north";
     status.textContent=aligned?bearing(gyro.value)+" true · "+Math.round(gs)+" kt over the ground":
-      "P is "+Math.abs(offset).toFixed(1)+" NM "+side+" of course";
-    const summary=alt+" The 120 NM ruler starts at W. "+status.textContent+".";
-    draw(drawingText,summary,aligned?"Read the ground distance":"Swing the ruler to meet the course",
+      "Track "+bearing(state.track)+" · "+Math.abs(offset).toFixed(1)+" NM "+side+" of course";
+    const summary=alt+" The 120 NM ruler starts at W. P is your airplane’s position after one hour. "+status.textContent+".";
+    draw(drawingText,summary,aligned?"Read the ground distance":"Drag P onto the gold course line",
       aligned?"From E to P you made "+range+" east in an hour. From W to P you flew 120 NM through the air. "+
         (from===45?"Pointing north of east cancels drift to the south. The headwind still slows you down.":"Pointing south of east cancels drift to the north. The tailwind adds to your progress."):
-        "Drag P or change the heading until P sits on the gold line. The white ruler pivots at the wind tip W. Its length stays at 120 NM, the distance you fly through the air in an hour.",
-      aligned?"Reverse the wind. Predict what happens to your heading and groundspeed.":"The dashed line shows the gap. Will turning left or right close the gap?");
+        "W is where the balloon ends up. P is where your airplane ends up. You’ve both moved with the wind, but you’ve also flown 120 NM through the air. That’s why the white ruler starts at W.",
+      aligned?"Reverse the wind. Predict what happens to your heading and groundspeed.":"The green arrow shows your track over the ground. Drag P or adjust True heading until that arrow follows the gold line.");
   }
   render();
   return F;

@@ -39,30 +39,50 @@ export function pathLights(papi,units,angle){
 export function papiColors(units,angle){
   return pathLights(true,units,angle).map(light=>light.color);
 }
+// Each lamp has its own red/white boundary. Between two boundaries,
+// different lamps are visible in different colors, not a single pink beam.
+// Stripe that common area. Only an individual lamp's transition is pink.
+let sectionId=0;
 export function beamSection(papi,units){
   const from=papi?installations[units]:[near,far];
   const {x:xFar,height:top}=from.at(-1),{x:xNear,height:bottom}=from[0];
+  const id="lt-mixed-"+(++sectionId);
   const baseline=
+    `<defs><pattern id="${id}" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <rect width="11" height="11" fill="#6a3f49"/><rect width="5.5" height="11" fill="#706776"/>
+    </pattern></defs>`+
     box(0,0,360,133,"#0b1522")+
-    path(`M${eyeX} ${top}L${xFar} 108H360V0H${eyeX}Z`,"none",0,"#283b50")+
-    path(`M${eyeX} ${bottom}L${xNear} 108H${eyeX}Z`,"none",0,"#452c35")+
+    path(`M${eyeX} ${top}L${xFar} 108H360V0H${eyeX}Z`,"none",0,"#2b4057")+
+    path(`M${eyeX} ${bottom}L${xNear} 108H${eyeX}Z`,"none",0,"#482733")+
+    path(`M${eyeX} ${top}L${xFar} 108H${xNear}L${eyeX} ${bottom}Z`,"none",0,`url(#${id})`)+
     path("M0 123L69 115 123 119 149 113 182 115 217 109H360V133H0Z",edge,1,"#152338")+
     line(201,109,360,109,dim,2.3)+
-    from.map(({x,height,aim,width},i)=>
-      path(`M${eyeX} ${y(aim-width/2,x)}L${x} 108L${eyeX} ${y(aim+width/2,x)}Z`,"none",0,"#ffabb84d")+
-      line(eyeX,height,x,108,i===0?"#e9908a":i===from.length-1?white.fill:dim,1)).join("")+
+    from.map(({x,height},i)=>
+      line(eyeX,height,x,108,i===0?"#ff8680":i===from.length-1?white.fill:"#1a2231",1)).join("")+
     line(eyeX,12,eyeX,107,dim,1,"2 5")+
-    label(345,18,"Side view · height expanded",ink,"end",13)+
+    label(346,18,"Side view · height enlarged",dim,"end",13)+
+    label(340,59,"All white",white.fill,"end",14)+
+    path("M160 41H149L131 65",ink,1)+dot(131,65,2.6,ink,"#0b1522",1)+
+    label(165,45,"Red + white",ink,"start",14)+
+    label(60,101,"All red","#ffaaa5","start",14)+
     box(4,111,111,21,"#0b1522","none",3)+dot(14,121,3.2,"#ffca55")+
     label(24,126,"Eye height",ink,"start",14)+
     (papi?label(referenceX,126,"PAPI",ink,"middle",13):
       label(xNear,126,"Near",ink,"middle",13)+label(xFar,126,"Far",ink,"middle",13));
-  // Put the beam reference at the front window of the side profile.
-  return baseline+`<g class="lt-section-plane">${aircraft(36,2.4,72)+dot(eyeX,0,3.5,"#ffca55","#0a101b",1.1)}</g><g class="lt-section-units"/>`;
+  // A side view puts all the PAPI lamps on the same sightline. Interleave
+  // their colors along that line. The two VASI bars have distinct lines.
+  const ray=(x,attrs)=>`<line x1="${eyeX}" x2="${x}" y2="108" ${attrs}/>`;
+  const rays=(papi?[from[0]]:bars).map(({x})=>ray(x,'stroke="#0b1522" stroke-width="4"')).join("")+
+    (papi?from:bars).map(({x},i)=>ray(x,`class="lt-ray" stroke-width="2.3"
+      ${papi?`stroke-dasharray="7 ${8*from.length-7}" stroke-dashoffset="${-8*i}"`:""}`)).join("");
+  return baseline+`<g class="lt-rays">${rays}</g><g class="lt-section-plane">${aircraft(36,2.4,72)+dot(eyeX,0,3.5,"#ffca55","#0a101b",1.1)}</g><g class="lt-section-units"/>`;
 }
 
 export function placeEye(panel,papi,value,lights){
-  panel.querySelector(".lt-section-plane").setAttribute("transform",`translate(0 ${y(value)})`);
+  const height=y(value);
+  panel.querySelector(".lt-section-plane").setAttribute("transform",`translate(0 ${height})`);
+  panel.querySelectorAll(".lt-rays line").forEach(ray=>ray.setAttribute("y1",height));
+  panel.querySelectorAll(".lt-ray").forEach((ray,i)=>ray.setAttribute("stroke",lights[i].fill));
   const lamps=panel.querySelector(".lt-section-units");
   const key=papi?"row":lights.map(light=>light.fill).join("-");
   if(lamps.dataset.seq!==key){

@@ -22,7 +22,7 @@ export default {
 <p>In <strong>Turn to final</strong>, compare the gold path in a tailwind with the dashed blue path in calm air. Start the turn at the calm-air point and you can overshoot final. Start earlier and you can roll out tracking north with the nose pointed slightly west to offset the drift.</p>
 <p>Real turns take time to roll into and out of. Judge your ground track, allow for traffic and keep the turn coordinated. If you overshoot final, go around. Forcing the nose around with extra inside rudder can lead to a skidding stall and spin close to the ground. <span class="src">AFH 5, 7, 8, 9</span></p>`,
       viz: [{ type: "groundref", opts: { mode: "rect" } }, { type: "final-turn" }],
-      kdr: { k: "A tailwind on base carries you toward the centerline faster and keeps pushing you through the turn.", d: "Starting your turn at the usual calm-air point on base, how would a headwind affect where you roll out on final?", r: "Extra inside rudder after an overshoot can lead to a skidding stall and spin. A go-around is safer.", codes: ["PA.III.B.S3", "PA.III.B.R2"] } },
+      kdr: { k: "A tailwind on base carries you toward the centerline faster and keeps pushing you through the turn.", d: "Keep your usual turn point and switch from calm wind to a headwind on base. Where do you roll out relative to the extended runway centerline?", r: "Extra inside rudder after an overshoot can lead to a skidding stall and spin. A go-around is safer.", codes: ["PA.III.B.S3", "PA.III.B.R2"] } },
   ],
 };
 
@@ -45,8 +45,8 @@ export const reasoning = {
     source: "AFH 9",
   },
   "pat/2": {
-    question: "I flew my usual airspeed and bank on base. Why did I overshoot final with a tailwind?",
-    why: "The wind carries the whole turn sideways. Look at where your track crosses the extended centerline, even when the airspeed and bank stay the same.",
+    question: "You start the turn to final at your usual spot, with your usual airspeed and bank. Why does a tailwind on base carry you past the centerline?",
+    why: "The tailwind increases your groundspeed on base. As you turn, that same wind keeps carrying you across the ground toward final. Compare the two tracks where they reach the extended centerline.",
     change: "With wind from the west, you fly east on base, then turn left to track the centerline of Runway 36. Why is the nose still pointing left of the runway?",
     answer: "The wind from the west that helped you along on base now blows across final from your left. Pointing a little into it cancels drift. Your track can run straight north with a heading just west of north.",
     find: "turning final, overshooting final, tailwind on base, late turn, traffic pattern, extended centerline, wind correction on final, track vs heading",

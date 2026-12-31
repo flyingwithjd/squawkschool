@@ -110,7 +110,7 @@ export default {
       viz: { type: "experiment", opts: { id: "taxi" } },
       kdr: { k: "With the tower open, you need explicit clearance to cross each runway on your taxi route.", d: "Sketch the four yellow lines on Bravo. Where should the nose stop if Ground says to hold short?", r: "Stopping the wheels short can leave the nose over the line. Keep the entire airplane behind the solid lines.", codes: ["PA.XI.A.K6", "PA.XI.A.R4", "PA.XI.A.R2"] } },
     { id: "climb", label: "Takeoff, climb and navigation · AFH 11", title: "Night takeoff, climb and navigation",
-      first: { more: "Check the surface, climb and visibility ahead", text: `A row of lights rises to the right. Is that the horizon, or a town built on a hillside?</p><p>In the exercise, the gold wings on the attitude indicator stay fixed. When you bank left to make the rising lights look level, the left gold wing drops below the white instrument horizon. The lights can look level during a real turn.` },
+      first: { more: "Check the surface, climb and visibility ahead", text: `A row of lights rises to the right. Is that the horizon, or a town built on a hillside?</p><p>In the exercise, the gold wings on the attitude indicator stay fixed. As you bank left, the white horizon bar rises above the left gold wing. Select Show horizon. The dashed line shows where the real horizon would be if you could see it. Compare its tilt with the white bar.` },
       body: `<p><strong>Before adding power</strong>, identify the runway by number, lights, markings and heading. A clearance for Runway 27 and a checked heading of 185° disagree. Hold position and resolve it with ATC. Adjust panel lighting so you can read the instruments without obscuring the outside view. <span class="src">AFH 11 · AIM 4-3-18</span></p>
 <p><strong>With nothing visible ahead</strong>, acceleration can feel like excessive pitch. Lowering the nose based on that sensation can send the airplane back toward the ground. After liftoff, cross-check attitude, climb airspeed, heading and the trends on the altimeter and VSI. An attitude indicator shows pitch and bank. It cannot confirm a climb on its own.</p>
 <p>Keep tracking the runway centerline, correcting for wind and the airplane’s turning tendencies. In the 172, relaxing right rudder too early can let the nose swing left. Keep a safe climb and reach a safe maneuvering altitude before turning. A sloping row of lights can create a [[false horizon]]. <span class="src">AFH 11 · PHAK 17</span></p>`,
@@ -193,10 +193,10 @@ export const reasoning = {
     source: "AIM 2-3-5 · 4-3-18 · AFH 11",
   },
   "climb": {
-    question: "Why might matching your wings to a row of lights actually put you in a turn?",
-    why: "The lights may trace a sloping road or a hillside. Bank in the same direction as that slope and the lights can look horizontal even as the airplane turns.",
-    change: "The row looks level and only your heading seems to be changing. What else should you check?",
-    answer: "Cross-check attitude and turn indications against heading trend, altitude and airspeed. Establish a safe flight path and keep adequate outside references for VFR. A single distant line can mislead you.",
+    question: "After takeoff at night, the town lights slope up to your right. Does that mean your right wing is low?",
+    why: "You can see that slope with the wings level if the road climbs a hill. Roll left to make those lights look level and you’ll put the airplane in a left bank. That misleading line of lights is a false horizon.",
+    change: "The town lights now look level, but your heading is changing. How can you tell whether you’re turning?",
+    answer: "Read the bank on the attitude indicator. Cross-check the turn coordinator and the direction your heading is changing. Check altitude and airspeed as well. For VFR you still need adequate outside references.",
     find: "night departure,positive climb,lights disappearing,night haze,sloping town,false horizon",
     source: "AFH 11 · PHAK 17",
   },
@@ -212,7 +212,7 @@ export const reasoning = {
   "equip/2": {
     question: "A truck is crossing the runway. Why might the runway still look clear on a synthetic vision display?",
     why: "A synthetic display uses an aircraft position and stored terrain to draw the runway. A temporary vehicle can be absent even when the map and the calculated position are accurate.",
-    change: "The sensor picture also looks empty. Is that enough evidence to keep descending when your outside references disappear on a VFR flight?",
+    change: "You switch from the computer-generated runway to the sensor view and still see no truck. On a VFR approach, can you keep descending if you lose sight of the runway outside?",
     answer: "No. Contrast and sensor limits can hide hazards too. Maintain VFR, and if the runway or the approach is in doubt, go around while you still have a safe way out.",
     find: "synthetic vision,SVS,infrared,enhanced flight vision,EFVS,night equipment,FLAPS",
     source: "PHAK 17 · AIM 5-4-22 · 14 CFR 91.155",

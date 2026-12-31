@@ -1,8 +1,8 @@
 // PHAK 8, figures 8-18 and 8-19. View the free rotor face-on.
 // The applied force is perpendicular to the disk, never radial.
-import {slider,chips} from "./base.js?v=352907c997";
+import {slider,chips,tween} from "./base.js?v=352907c997";
 import {weatherWindow} from "./weather-window.js?v=352907c997";
-import {path,line,dot,box,label,group,many,grid,gold,dim,blue,bg,ink} from "./plot.js?v=352907c997";
+import {path,line,dot,box,label,group,many,grid,gold,dim,blue,bg,ink,rad} from "./plot.js?v=352907c997";
 import {bearing,bracket,tailView,steel,metal,shadow,edge} from "./drafting.js?v=352907c997";
 
 const hours=["12","3","6","9"];
@@ -25,28 +25,63 @@ function rotation(r,start,amount,forward,c,w){
   const end=start+(forward?amount:-amount);
   const pos=a=>bearing(0,0,a,r);
   return path("M"+pos(start)+"A"+r+" "+r+" 0 "+(amount>180?1:0)+" "+(forward?1:0)+" "+pos(end),c,w)+
-    group(path("M-8 -4L2 0L-8 4Z",c,1,c),...pos(end),end+(forward?0:180));
+    group(path("M-12 -6L1 0L-12 6Z",c,1,c),...pos(end),end+(forward?0:180));
 }
 function tile(x,y,key,value,c){
   return label(x,y,key,dim,"middle",13)+label(x,y+23,value,c,"middle",16);
 }
+// Slice the rotor through the two edges that move most. Looking in from
+// 6 o’clock (or 9 for a vertical diameter), the viewer is below the disk.
+// The numbers refer to fixed positions on the face, not individual spokes.
+function edgeView(next){
+  const right=next%2?1:0, left=right+2;
+  const end=i=>dot(0,0,12,i===next?"#153956":bg,i===next?blue:steel,1.6)+
+    label(0,5,hours[i],i===next?blue:ink,"middle",14);
+  return label(296,142,"EDGE VIEW",dim,"middle",13)+
+    group(line(-50,0,50,0,metal,1.1,"4 3")+
+      '<g data-disc>'+box(-39,-5,78,10,"#2d4760",metal,3)+
+      line(-37,2,37,2,steel)+box(-4,-21,8,42,"#20354b",metal,2)+
+      dot(0,0,7,bg,steel)+dot(0,0,3,ink)+'</g>'+
+      '<g data-end="-1" transform="translate(-39 0)">'+end(left)+'</g><g data-end="1">'+end(right)+'</g>',296,182)+
+    path("M264 227Q274 215 284 227Q274 239 264 227Z",dim,1.4)+
+    dot(274,227,3.6,dim)+label(306,232,"You",ink,"middle",14);
+}
 function precession(index,cw,next){
-  const quarter=index*90+(cw?45:-45);
-  const [x,y]=bearing(0,0,quarter,47);
-  return group(mountPlate+rotor+
-    rotation(84,index*90+(cw?16:-16),57,cw,gold,3.6)+
-    rotation(35,index*90+(cw?116:-116),117,cw,blue,2.1)+
-    dot(x,y,17,bg,edge)+label(x,y+5,"90°",gold,"middle",14)+
+  const start=index*90, dir=cw?1:-1;
+  const [x,y]=bearing(0,0,start+dir*45,46);
+  const sector=path(`M0 0L${point(index,85)}A85 85 0 0 ${cw?1:0} ${point(next,85)}Z`,"none",0,gold+"30")+
+    line(0,0,...point(index,65),gold,1.6)+line(0,0,...point(next,65),blue,1.6)+
+    group(path(`M0 -13h${dir*13}v13`,ink,1.5),0,0,start);
+  return group(mountPlate+'<g data-rotor>'+rotor+'</g>'+sector+
+    '<g data-push>'+dot(...point(index,86),25,"none",gold,1.8)+'</g>'+
+    rotation(82,start+dir*16,55,cw,gold,3.6)+
+    box(x-18,y-11,36,22,bg,edge,6)+label(x,y+5,"90°",gold,"middle",15)+
     many(4,i=>{
       const [a,b]=point(i,86),color=i===next?blue:i===index?gold:steel;
       return dot(a,b,21,shadow,color,i===next||i===index?2.4:1.3)+dot(a,b,17,i===next?"#153956":i===index?"#513514":"#162638");
     }),118,125)+
     line(236,15,236,235,edge,1)+
-    tile(296,34,"PUSH IN",hours[index]+" o’clock",gold)+
-    line(252,75,340,75,edge)+
-    tile(296,98,"TILTS AWAY",hours[next]+" o’clock",blue)+
-    line(252,141,340,141,edge)+label(296,166,"SPIN",dim,"middle",13)+
-    group(rotation(21,200,270,cw,blue,2.8)+dot(0,0,4,ink),296,201);
+    tile(296,31,"PUSH IN",hours[index]+" o’clock",gold)+
+    line(252,65,340,65,edge)+
+    tile(296,86,"TIPS AWAY",hours[next]+" o’clock",blue)+
+    line(252,121,340,121,edge)+edgeView(next);
+}
+// A brief demonstration on each press. The tilt starts with the push,
+// independent of how far the wheel has spun. Keep the final pose on screen.
+function showPush(svg,cw,next){
+  const face=svg.querySelector("[data-rotor]"), disc=svg.querySelector("[data-disc]");
+  const push=svg.querySelector("[data-push]"),ends=svg.querySelectorAll("[data-end]");
+  return tween({opacity:1},{opacity:0},1800,({opacity},t)=>{
+    push.setAttribute("opacity",opacity);
+    const spin=(cw?270:-270)*t;
+    const angle=(next<2?-1:1)*26*(1-(1-Math.min(t*2.5,1))**2);
+    face.setAttribute("transform",`rotate(${spin})`);
+    disc.setAttribute("transform",`rotate(${angle})`);
+    for(const el of ends){
+      const r=39*Number(el.dataset.end);
+      el.setAttribute("transform",`translate(${r*Math.cos(rad(angle))} ${r*Math.sin(rad(angle))})`);
+    }
+  });
 }
 function rigidity(bank){
   const axle=box(-6,-72,12,144,"#253d52",metal,3)+line(-2,-66,-2,64,steel,1.3);
@@ -75,7 +110,7 @@ function rigidity(bank){
     tile(294,208,"BANK",bank?Math.abs(bank)+"° "+(bank>0?"right":"left"):"Level",gold);
 }
 export function mount(host,{draft={},initial}={}){
-  const {F,draw}=weatherWindow(host,"gyro-lab","Gyroscope",250,"PHAK 8");
+  const {F,svg,draw}=weatherWindow(host,"gyro-lab","Gyroscope",250,"PHAK 8");
   let mode=draft.mode??initial?.mode??"pre", index=draft.index??0,cw=draft.cw??true;
   const ring=chips(F.stage,hours,hours[index],k=>{index=hours.indexOf(k);render();},{label:"Push the rim into the page"});
   ring.el.classList.add("rim-points");
@@ -88,7 +123,10 @@ export function mount(host,{draft={},initial}={}){
   chips(F.ctrl,[["pre","Precession"],["rig","Rigidity"]],mode,k=>{mode=k;render();},{label:"Property"});
   const spin=chips(F.ctrl,[["cw","Clockwise"],["ccw","Counterclockwise"]],cw?"cw":"ccw",k=>{cw=k==="cw";render();},{label:"Spin direction"});
   const tilt=slider(F.ctrl,{label:"Bank",min:-45,max:45,step:1,value:draft.bank??20,fmt:v=>v?Math.abs(v)+"° "+(v<0?"left":"right"):"Level",oninput:render});
+  let stop;
+  F.on(()=>stop?.());
   function render(){
+    stop?.();
     const bank=tilt.value,pre=mode==="pre",next=responseIndex(index,cw);
     ring.el.hidden=spin.el.hidden=!pre;
     tilt.el.hidden=pre;
@@ -96,10 +134,12 @@ export function mount(host,{draft={},initial}={}){
     const backdrop=grid(0,0,360,250,12,10)+bracket(5,5,350,240,8,edge);
     if(pre){
       const spinName=cw?"clockwise":"counterclockwise";
-      const note=`Press the rim into the page at ${hours[index]} o’clock. With ${spinName} spin, the rim tilts away from you at ${hours[next]} o’clock.`;
+      const away=hours[next], near=hours[(next+2)%4];
+      const note=`Press the rim away from you at ${hours[index]} o’clock. Trace a quarter turn ${spinName} on the dial. The rim tips away from you at ${away} o’clock and toward you at ${near} o’clock.`;
       [...ring.el.children].forEach((el,i)=>el.classList.toggle("effect",i===next));
-      draw(backdrop+precession(index,cw,next),note,"Follow the spin a quarter turn",note+" A turn coordinator uses this response to sense a turn.",
-        "Reverse the spin. The 90° measures where the tilt appears around the rim. There’s no wait for the rotor to turn that far.");
+      draw(backdrop+precession(index,cw,next),note,"The tilt starts as you press",note,
+        `The 90° tells you where to look. Keep the push at ${hours[index]} and reverse the spin. Which side tips away now?`);
+      stop=showPush(svg,cw,next);
     }else{
       const state=bank?Math.abs(bank)+"° "+(bank>0?"right":"left"):"level";
       draw(backdrop+rigidity(bank),"Airplane and case "+state+". The rotor axis stays vertical.","Tilt the case, watch the axis",

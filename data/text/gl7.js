@@ -26,7 +26,7 @@ export default {
 <h3>What would you see outside?</h3>
 <p>Stable air often means a smoother ride. If temperature increases with height, you have an [[inversion]]. That stable layer can trap haze, smoke or fog near the ground. Lift moist, stable air and you may see a flat layer of cloud called stratus.</p>
 <p>Heating from below can make air unstable. Look for puffy clouds growing upward (cumulus), showers and bumps. Check observations and pilot reports for conditions between the clouds too. <span class="src">PHAK 12</span></p>`,
-      kdr: { k: "A lifted parcel tends to keep rising if it’s warmer than the surrounding air at the same height.", d: "Set the surrounding air to cool 2 °C per 1,000 ft. Which model parcel keeps rising after release?", r: "Smooth air can come with poor visibility. An inversion can trap smoke near the runway.", codes: ["PA.I.C.K3a", "PA.I.C.K3c"] } },
+      kdr: { k: "A lifted parcel tends to keep rising if it’s warmer than the surrounding air at the same height.", d: "Set the surrounding air to cool 2 °C per 1,000 ft. Switch between Unsaturated and Saturated. Which parcel stays warmer than the air around it?", r: "Smooth air can come with poor visibility. An inversion can trap smoke near the runway.", codes: ["PA.I.C.K3a", "PA.I.C.K3c"] } },
     { id: "moist", label: "Dew point and cloud base · PHAK 12", title: "Dew point and cloud base",
       body: `<p>Start with the gold and blue dots on the ground. The air temperature is 72 °F and the [[dew point]] is 61 °F. The 11 °F difference is called the spread. Now follow a pocket of warm air rising from the surface. Pilots call that rising air a thermal.</p>
 <p><strong>Track the gap.</strong> Every 1,000 ft the air rises, it cools about 5.4 °F until it reaches saturation. Its dew point falls about 1 °F. The two lines close by 4.4 °F per 1,000 ft. Divide 11 by 4.4 and you get 2.5 thousand feet. Where the lines meet, a cumulus [[cloud base]] could form about <strong>2,500 ft above the ground</strong>. <span class="src">PHAK 12</span></p>`,
@@ -37,7 +37,7 @@ export default {
 <h3>Can humidity increase without adding water?</h3>
 <p>Yes. [[Relative humidity]] compares the actual water vapor pressure with saturation vapor pressure at the current temperature. Cooling lowers that saturation value. Cool the air to its dew point at constant pressure and it reaches 100% relative humidity. Watch a shrinking spread near sunset for possible fog.</p>
 <p>Moisture can also reach the air by [[evaporation]] from a wet ramp, or rain evaporating below a cloud. Snow shrinking directly into vapor is [[sublimation]]. Vapor turning directly to ice on a cold wing is [[deposition]]. <span class="src">PHAK 12 · AWH 6</span></p>`,
-      kdr: { k: "For surface-based cumulus, estimate 400 ft above the field per degree Celsius between temperature and dew point.", d: "Hold the temperature spread steady and raise field elevation. Which base estimate changes, AGL or MSL?", r: "A layer drifting in can sit well below your estimate. Check the reported cloud layers for the actual ceiling.", codes: ["PA.I.C.K3d"] } },
+      kdr: { k: "For surface-based cumulus, estimate 400 ft above the field per degree Celsius between temperature and dew point.", d: "Leave both temperatures alone and raise the field 1,000 ft. What changes about the estimated cloud base above the runway? What about above sea level?", r: "A layer drifting in can sit well below your estimate. Check the reported cloud layers for the actual ceiling.", codes: ["PA.I.C.K3d"] } },
     { id: "fog", label: "Fog and frost · PHAK 12", title: "Fog and frost",
       body: `<p><strong>How did the air reach saturation?</strong> If you know what cooled the air or added the moisture, you can make a better guess about whether the fog will persist.</p>
 <ul><li><strong>Radiation fog.</strong> The ground loses heat to a clear night sky. The air next to it cools to its dew point. Watch low ground in light winds. Sunlight and mixing may clear it, but check before counting on that.</li>
@@ -52,7 +52,7 @@ export default {
 <p>Compare looking straight down through 80 ft of fog with looking toward the runway just 3° below the horizon. Light from the runway travels through more fog to reach your eye. Droplets scatter the light and wash out the markings. The angle in the picture is where you’re looking, independent of your flight path. Check the latest surface report and trend. Keep a clear route out and divert early if necessary. <span class="src">AWH 18 · AWH Fig 24-3</span></p>
 <h3>What if the field is clear but the wing isn’t?</h3>
 <p>On a clear night the wing itself can cool below the reported air temperature. Water vapor may deposit directly as [[frost]] on the cold skin. Even a thin rough coating disrupts airflow, reduces lift and increases drag. Inspect the whole surface and remove all frost before flight. <span class="src">PHAK 12</span></p>`,
-      kdr: { k: "Fog can form when cooling or added moisture brings air near the ground to saturation.", d: "Trace the 90° and 3° views through the same fog. Why might runway markings vanish on final?", r: "Even in above-freezing air, a wing can get cold enough for frost. Check the whole surface.", codes: ["PA.I.C.K3j", "PA.I.C.K3k"] } },
+      kdr: { k: "Fog can form when cooling or added moisture brings air near the ground to saturation.", d: "Look straight down through the fog, then look along a 3° approach. Why might the runway markings disappear on final?", r: "Even in above-freezing air, a wing can get cold enough for frost. Check the whole surface.", codes: ["PA.I.C.K3j", "PA.I.C.K3k"] } },
     { id: "cloud", label: "Clouds and ceilings · PHAK 12", title: "Cloud cover, cloud types and ceilings",
       body: `<p>A single layer at 1,800 ft above the station changes from four eighths of the sky (<code>SCT018</code>) to five eighths (<code>BKN018</code>). The report goes from no ceiling to a ceiling at 1,800 ft. <strong>How much sky is covered?</strong></p>
 <p>Observers describe [[cloud cover]] in eighths, or oktas. From the field, imagine dividing the sky into eight equal parts.</p>
@@ -82,7 +82,7 @@ export default {
 <p>In the warm front example the front stays west of the field from 15Z to 18Z. Even so, the ceiling falls from 2,500 to 600 ft above the field and visibility drops from 6 to 2 SM.</p>
 <p>A wind shift also changes your drift correction en route. Check pressure along the trip. Flying toward lower pressure with the old higher altimeter setting puts you lower than indicated. <span class="src">PHAK 8, 12</span></p>`,
       viz: [{ type: "front" }, { type: "front-chart" }],
-      kdr: { k: "Ahead of a warm front, rising air can lower ceilings long before the surface boundary reaches the airport.", d: "The warm front stays west of the field. The report changes from OVC025 at 15Z to OVC006 at 18Z. How far did the ceiling fall?", r: "Even after the rain stops, a wind shift and gusts can leave you with too much crosswind.", codes: ["PA.I.C.K3e"] } },
+      kdr: { k: "Ahead of a warm front, rising air can lower ceilings long before the surface boundary reaches the airport.", d: "The warm front stays west of the field. The overcast drops from OVC025 to OVC006. Each number gives hundreds of feet above the airport. How far did the ceiling fall?", r: "Even after the rain stops, a wind shift and gusts can leave you with too much crosswind.", codes: ["PA.I.C.K3e"] } },
     { id: "ts", label: "Thunderstorms and icing · PHAK 12", title: "Thunderstorms and icing",
       body: `<p><strong>Watch the air inside one cell.</strong> Lift starts moist air rising. Instability lets it keep going. An updraft builds a towering cloud in the cumulus stage.</p>
 <p>Falling precipitation drags air down. Evaporation cools the air, strengthening the descent. Now rising and sinking air meet in the <strong>mature stage</strong>, usually the most violent. Downdrafts eventually cut off the supply of warm, moist air. Even a dissipating cell can send a [[gust front]] across the airport. That leading edge of outflow can shift the runway wind suddenly, before a drop of rain falls. <span class="src">PHAK 12 · AWH 22</span></p>
@@ -103,8 +103,8 @@ export default {
 export const reasoning = {
   "ts": {
     initial: {mode:"di"},
-    question: "The rain is retreating. Why did the windsock just swing around?",
-    why: "Evaporation helps cool the descending air. When that dense air hits the ground, it spreads sideways. Its leading edge can reach the airport while the rain is still miles away.",
+    question: "A thunderstorm is still miles from the runway. Why might the windsock swing around before the rain arrives?",
+    why: "As rain evaporates, it cools the air in the storm’s downdraft. When that air hits the ground, it spreads out. Its leading edge, the gust front, can reach the runway well ahead of the rain.",
     change: "You can see the field through a bright gap under the anvil. What could still cross your route?",
     answer: "Hail and turbulent air can reach well beyond the visible cloud. Keep at least 20 NM away and allow more room for a growing or moving storm. If you can’t do that, wait or take a different route.",
     find: "cumulus mature dissipating stages, gust front, anvil, storm avoidance distance, thunderstorm outflow, funnel cloud, thunderstorm avoidance distance, storm separation",
@@ -195,7 +195,7 @@ export const reasoning = {
   },
   "cloud/2": {
     initial: {mode:"tcu"},
-    question: "What would make you change your route even if the ceiling report stayed the same?",
+    question: "The airport ceiling hasn’t changed. What might you see in the clouds along your route that would make you turn back?",
     why: "A growing tower can signal strong lift and turbulence. A low layer sliding over a pass can hide terrain. Both can happen beyond the airport sensor’s view. Compare what you see with current reports and trends.",
     change: "A smooth, lens-shaped cloud over a ridge appears motionless. Is the air still?",
     answer: "A smooth lens can stay in one place while air moves rapidly through a standing wave. Expect the possibility of turbulence and strong sink. Check ridge winds and pilot reports and leave room to turn away.",
@@ -236,7 +236,7 @@ export const reasoning = {
     source: "AWH 10, 16, 18 · AIM 7-6-7",
   },
   "press": {
-    question: "Each circle on this weather chart represents a reporting station. On two different charts you see 110 beside the same circle. Does it mean the same thing on both?",
+    question: "At 15Z, switch between the general and aviation charts. Both show 110 at the upper right of the station circle. What does it tell you on each chart?",
     why: "Check the chart key before you use a number. On this general chart, 110 means a sea-level pressure of 1,011.0 millibars. On the aviation chart, 110 means a ceiling of 11,000 ft above the ground. Look below the circle for visibility.",
     change: "At 15Z the station reports 1,011.0 mb, a ceiling of 11,000 ft AGL and 10 SM visibility. At 18Z the general plot reads 086 at upper right. The WPC aviation plot shows 18 at upper right and 3 below the circle. What changed?",
     answer: "Sea-level pressure fell to 1,008.6 mb. The ceiling fell from 11,000 to 1,800 ft AGL and visibility dropped from 10 to 3 SM. Check current reports, trends, terrain and an escape route before proceeding.",

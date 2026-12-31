@@ -30,9 +30,13 @@ function map(bank,wind,deg,p){
   const [cx,cy]=at(p);
   const trace=(n,w)=>poly(Array.from({length:Math.ceil(n/2)+1},(_,i)=>at(reversal(bank,w,Math.min(i*2,n)))));
   const [ex,ey]=at(reversal(bank,wind,180));
-  const [,ref]=at(reversal(bank,0,180));
-  const drift=wind?line(54,ey,ex,ey,blue,1.2,"3 3")+line(54,ref,ex,ref,steel,1.3,"3 3")+
-    arrow(54,ref,54,ey,blue,2,5):"";
+  // Show the drift accumulated so far, matching the readout as the student
+  // changes heading. The rest of the turn is only a faint preview.
+  const [,ref]=at(reversal(bank,0,deg));
+  const driftPixels=Math.abs(cy-ref);
+  const drift=driftPixels>=1?
+    line(42,cy,cx-18,cy,blue,1.2,"3 3")+line(42,ref,cx-18,ref,steel,1.3,"3 3")+
+    arrow(42,ref,42,cy,blue,2,Math.min(5,driftPixels*.65)):"";
   const swath="M-12 103L41 107 69 91 127 107 171 81 215 86";
   return box(0,0,210,260,"#0c1a2b","none",0)+
     path("M18 0L31 58 46 75 68 75 115 124 139 178 183 198 202 224 M158 0V60L199 97 M2 160L57 167 123 154 162 160 210 125 M124 226L149 203 198 208",edge+"8c",1)+
@@ -40,7 +44,7 @@ function map(bank,wind,deg,p){
     grid(0,0,209,242,9,11)+
     // Wind acts on entry too, while the nose is still pointing east.
     arrow(6,y-82*wind/speed,x-10,y-10*wind/speed,dim,1.8,6)+
-    dot(x,y,3,gold)+path(trace(180,wind),gold+"59",3)+
+    label(12,20,"Start",ink,"start",14)+dot(x,y,3,gold)+path(trace(180,wind),gold+"59",3)+
     (wind?`<path d="${trace(180,0)}" stroke="${dim}" stroke-width="1.45" fill="none" stroke-dasharray="4 4"/>`:"")+
     drift+dot(ex,ey,3,gold)+
     (deg?path(trace(deg,wind),gold,3.3):"")+
@@ -51,7 +55,7 @@ function map(bank,wind,deg,p){
 }
 export function mount(host,{draft={},initial}={}){
   const {F,draw,svg}=weatherWindow(host,"lost-horizon","Track in a turn",308,"AFH 18");
-  let bank=draft.bank??10,wind=draft.wind??16;
+  let bank=draft.bank??10,wind=draft.wind??initial?.wind??16;
   const progress=slider(F.ctrl,{label:"Heading change",min:0,max:180,step:5,value:draft.degrees??initial?.degrees??90,fmt:v=>v+"°",oninput:render});
   chips(F.ctrl,[[5,"5° bank"],[10,"10° bank"]],bank,v=>{bank=v;render();},{label:"Established right bank"});
   chips(F.ctrl,[16,0,-16].map(w=>[w,windText(w)]),wind,v=>{wind=v;render();},{label:"Wind blowing from"});
@@ -60,7 +64,7 @@ export function mount(host,{draft={},initial}={}){
     Object.assign(draft,{bank,wind,degrees});
     const south=nm(p.south),shift=moves(p.drift);
     const art=map(bank,wind,degrees,p)+
-      line(210,0,210,255,edge)+label(285,163,hdg,ink,"middle",21)+
+      line(210,0,210,255,edge)+label(285,163,"HDG "+hdg,ink,"middle",18)+
       label(285,190,speed+" KT TAS",dim,"middle",15)+
       label(285,213,"R "+bank+"° BANK",dim,"middle",15)+
       label(285,237,p.deg.toFixed(2)+"°/s",gold,"middle",18)+
@@ -69,9 +73,15 @@ export function mount(host,{draft={},initial}={}){
         const a=[49,171,298][i];
         return label(a,275,key,dim,"middle",14)+label(a,298,val,i===1?blue:ink,"middle",17);
       }).join("");
-    const headline=degrees===180?"Opposite heading, different track":degrees===0?"A turn needs room":"Watch the heading and track";
-    const detail=degrees===180?`At ${hdg} you’re ${south} south of the turn entry. Even in calm air the turn moves you two radii sideways. You still need a safe route to visual conditions.`:
-      "The airplane starts eastbound at 090°. Gold traces the ground track. "+(wind?"The dashed line shows calm air. The blue arrow measures drift by the end of the turn.":"Try adding wind. It shifts your path even with the same bank and heading change.");
+    const headline=degrees===180?"Facing west, on a new track":degrees===90?"Halfway around, facing south":`090° + ${degrees}° = ${hdg}`;
+    const calm=nm(reversal(bank,0,180).south);
+    const detail=degrees===180?
+      `At 270° you’re ${south} south of the start. `+(wind?
+        `The dashed path ends ${calm} south in calm air. Wind from the ${wind>0?"north":"south"} moved you ${nm(p.drift)} ${wind>0?"farther south":"back north"}.`:
+        "That’s the width of the half-circle. Add a crosswind and compare where you finish."):
+      (degrees===90?"You’ve turned 90° from east (090°) to south (180°). You still have 90° to turn before you face west (270°).":
+        "Start facing east at 090°. Turn right through 180° to face west at 270°.")+
+      (wind?" The dashed line shows the calm-air path.":" Gold traces your path over the ground.");
     draw(art,`${windText(wind)}. From 090° in a ${bank}° right bank. After ${Math.round(p.seconds)} seconds, heading ${hdg}, ${nm(p.east)} east and ${south} ${p.south<0?"north":"south"} of the start. Displacement due to wind ${shift}.`,
       headline,detail,"Assume a safe route confirmed for this example. Level, coordinated turn at 100 kt true airspeed. Roll-in and rollout time excluded.");
     const face=hi(p.heading);

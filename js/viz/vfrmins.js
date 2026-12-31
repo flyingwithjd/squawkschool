@@ -48,11 +48,12 @@ export function mount(host,{initial}={}){
       label(348,249,"Min "+vis+" SM",gold,"end",17);
     const lower=high?"1,000":"500", horiz=high?"1 SM":"2,000 ft";
     const title=`Class ${k} · ${vis} SM${clear?" and clear of clouds":""}`;
-    let text=clear?"Keep the airplane clear of every cloud. No fixed distance is specified in this row.":
-      `Stay ${lower} ft below the base overhead and 1,000 ft above the tops underneath. Allow ${horiz} horizontally beside a cloud.`;
+    let text=clear?"Stay clear of clouds. There’s no fixed distance to measure here.":
+      `Keep at least ${lower} ft below a cloud base, 1,000 ft above a cloud top and ${horiz} from the side of a cloud.`;
     if(low&&night)text+=" Below 1,200 ft AGL only, see the narrow night pattern exception in the reading.";
-    if(low&&!night)text+=" This row still applies at exactly 1,200 ft AGL.";
-    if(k==="G"&&high)text+=" Both the AGL and MSL tests matter here.";
+    if(low&&!night)text+=" In Class G by day, that includes exactly 1,200 ft above the ground.";
+    if(k==="G"&&high)text+=" Here you’re both above 1,200 ft AGL and at or above 10,000 ft MSL.";
+    if(k==="E")text+=high?" In Class E the larger distances start at exactly 10,000 ft MSL.":" Compare this with Class C or D. The same distances apply.";
     const solo=`Solo student? Check both flight and surface visibility. You need at least ${night?5:3} SM ${night?"at night":"by day"}${vis===5&&!night?", and this airspace requires 5 SM in flight":""}. Keep the surface in sight and follow your endorsement limits.`;
     draw(sky(clear,high,night)+visibility,
       title+". "+text+" Distances shown schematically.",title,text,solo);

@@ -15,17 +15,17 @@ const terms = (html) => rich(html.replace(/\b(upwind|downwind|ailerons|aileron|e
   (t) => `[[${t}|${({ aileron: "Ailerons", tailwheel: "Conventional gear", nosewheel: "Tricycle gear", "prop blast": "Propeller slipstream" })[t.toLowerCase()] || t}]]`));
 export const CASES = {
   hl: { a: -45, name: "Left quartering headwind", ail: -1, elev: 0, short: "Left, toward wind", yoke: "Turned left, toward the wind", surf: "Left aileron up, right aileron down · elevator neutral",
-    why: "Wind from ahead and to the left tends to lift the <b>left</b> wing. With the left aileron <b>up</b>, the wind has less to lift; the right aileron goes down at the same time, adding a little lift and drag on the right wing, which also resists the left wing rising. In a nosewheel airplane the elevator stays <b>neutral</b>." },
+    why: "A gust from the left front can lift the left wing. Turn the yoke <b>left</b> to raise that aileron and reduce lift there. Keep the elevator neutral in this nosewheel airplane." },
   head: { a: 0, name: "Headwind", ail: 0, elev: 0, short: "Centered", yoke: "Centered", surf: "Ailerons neutral · elevator neutral",
-    why: "Straight down the nose, neither wing is upwind, so the ailerons stay <b>neutral</b>. A strong headwind or prop blast lifts the tail surfaces; in a nosewheel airplane the AFH says hold the elevator <b>neutral</b>. (A tailwheel airplane holds it full aft, unless a very strong headwind calls for a position closer to neutral.)" },
+    why: "The wind meets both wings evenly. Center the yoke and keep the elevator neutral in this nosewheel airplane." },
   hr: { a: 45, name: "Right quartering headwind", ail: 1, elev: 0, short: "Right, toward wind", yoke: "Turned right, toward the wind", surf: "Right aileron up, left aileron down · elevator neutral",
-    why: "The mirror image: wind from ahead and to the right tends to lift the <b>right</b> wing, so turn toward it. Right aileron <b>up</b>, left aileron down, elevator <b>neutral</b>." },
+    why: "A gust from the right front can lift the right wing. Turn the yoke <b>right</b> to raise that aileron and reduce lift there. Keep the elevator neutral in this nosewheel airplane." },
   tl: { a: -135, name: "Left quartering tailwind", ail: 1, elev: 1, short: "Right, away, forward", yoke: "Turned right, away from the wind, and pushed forward", surf: "Left aileron down, right aileron up · elevator down",
-    why: "Wind from behind and to the left can get under the tail and the left wing and nose the airplane over. Hold the <b>left (upwind) aileron down</b> and the <b>elevator down</b>: yoke forward and turned away from the wind." },
+    why: "The wind now reaches the trailing edges first. Turn the yoke <b>right</b> to lower the left aileron and push forward to lower the elevator. That helps keep a gust from getting under the left wing and tail." },
   tail: { a: 180, name: "Tailwind", ail: 0, elev: 1, short: "Centered, forward", yoke: "Centered, pushed forward", surf: "Ailerons neutral · elevator down",
-    why: "Both tailwind quarters in the AFH figure call for <b>elevator down</b>, to reduce the tendency of wind to get under the tail. With the wind dead astern neither wing is upwind, so the ailerons stay <b>neutral</b>. Downwind you need little power; keep it low rather than riding the brakes." },
+    why: "A gust from behind can lift the tail. Push forward to lower the elevator. The wind meets both wings evenly, so center the ailerons." },
   tr: { a: 135, name: "Right quartering tailwind", ail: -1, elev: 1, short: "Left, away, forward", yoke: "Turned left, away from the wind, and pushed forward", surf: "Right aileron down, left aileron up · elevator down",
-    why: "The mirror image: wind from behind and to the right. Hold the <b>right (upwind) aileron down</b> and the <b>elevator down</b>: yoke forward and turned away from the wind." },
+    why: "The wind now reaches the trailing edges first. Turn the yoke <b>left</b> to lower the right aileron and push forward to lower the elevator. That helps keep a gust from getting under the right wing and tail." },
 };
 // A 172 yoke seen from the left seat, for display only: turn = aileron input, smaller and higher = pushed forward.
 function yokeView(parent) {
@@ -105,7 +105,7 @@ export function mount(host, { start = "hl", draft = {} } = {}) {
   function pick(key) { const K = CASES[key]; if (!K) return; cur = key; rowH.set(key in { hl: 1, head: 1, hr: 1 } ? key : null); rowT.set(key in { tl: 1, tail: 1, tr: 1 } ? key : null);
     F.root.dataset.reading = ["hl","hr"].includes(key) ? "headwind" : ["tl","tr"].includes(key) ? "tailwind" : "";
     tName.textContent = K.name; yoke.text(K.yoke, K.short); chain.textContent = K.surf;
-    F.explain(terms(K.why) + ` Confirm with your ${rich("[[CFI]]")} and your airplane's ${rich("[[POH]]")}. <span class="src">${SRC}. Surface movement exaggerated for clarity; wind streaks are an illustration.</span>`);
+    F.explain(terms(K.why) + ` Check your airplane’s ${rich("[[POH]]")} with your ${rich("[[CFI]]")}. <span class="src">${SRC}. Surface movement is exaggerated.</span>`);
     const lit = [K.ail && "ailerons", K.elev && "elevator"].filter(Boolean);
     if (first) { S.highlight(lit); first = false; } else S.focus(lit);
     const from = { ...v }, to = { ail: K.ail, elev: K.elev }, a0 = dir, a1 = K.a, t0 = performance.now(), dur = reduced() ? 1 : 1100;
@@ -117,9 +117,9 @@ export function mount(host, { start = "hl", draft = {} } = {}) {
     S.setFlow(true, updateWind);
     if (a0 === a1 && from.op > 0.99) { v.op = 1; } }
   const r1 = row(F.ctrl, "Headwind"), r2 = row(F.ctrl, "Tailwind");
-  const rowH = chips(r1, [["hl", "From left"], ["head", "Ahead"], ["hr", "From right"]], null, (k) => pick(k), { label: "Headwind" });
-  const rowT = chips(r2, [["tl", "From left"], ["tail", "Behind"], ["tr", "From right"]], null, (k) => pick(k), { label: "Tailwind" });
-  for (const [rw, nm, c] of [[rowH, "Headwind", ["from the left", "straight ahead", "from the right"]], [rowT, "Tailwind", ["from the left", "straight behind", "from the right"]]]) [...rw.el.children].forEach((b, i) => b.setAttribute("aria-label", `${nm} ${c[i]}`));
+  const rowH = chips(r1, [["hl", "Left front"], ["head", "Ahead"], ["hr", "Right front"]], null, (k) => pick(k), { label: "Headwind" });
+  const rowT = chips(r2, [["tl", "Left rear"], ["tail", "Behind"], ["tr", "Right rear"]], null, (k) => pick(k), { label: "Tailwind" });
+  for (const rw of [rowH, rowT]) for (const b of rw.el.children) b.setAttribute("aria-label", b.textContent+" · "+CASES[b.dataset.v].name);
   // Read-only diagnostics used by the regression test (actual posed mesh transforms, not just the requested input).
   F.stage.__taxi = () => {
     const quat = (part) => S.P.parts[part].subs.map((p) => p.obj.parent.quaternion.toArray());

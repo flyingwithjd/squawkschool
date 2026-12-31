@@ -15,6 +15,7 @@ await diagramTest(async({p,open,press,fit,width})=>{
       const input=el.querySelector('input[type="range"]');
       const units=[...el.querySelectorAll(".lt-guide")];
       const plane=el.querySelector(".lt-section-plane");
+      const rays=[...el.querySelectorAll(".lt-ray")];
       const field=units[0].parentNode;
       const rows=[];
       for(let i=200;i<=420;i++){
@@ -22,6 +23,7 @@ await diagramTest(async({p,open,press,fit,width})=>{
         input.dispatchEvent(new Event("input",{bubbles:true}));
         rows.push({
           eye:plane.transform.baseVal.getItem(0).matrix.f,
+          rays:rays.map(ray=>[ray.y1.baseVal.value,ray.getAttribute("stroke"),ray.x2.baseVal.value]),
           scale:field.transform.baseVal.getItem(1).matrix.d,
           lamps:units.map(u=>u.getAttribute("fill")),
           pink:units.some(u=>u.dataset.color==="pink"),
@@ -54,6 +56,13 @@ await diagramTest(async({p,open,press,fit,width})=>{
         assert.ok(frame.scale>run[i-1].scale);
       }
       assert.equal(frame.pink,frame.readout.includes("pink"));
+      // PAPI signals coincide in profile. A VASI sightline belongs to
+      // its own bar. All of them must meet the pilot at eye height.
+      assert.equal(frame.rays.length,vasi?2:n);
+      // SVG transforms and line attributes round to single precision separately.
+      assert.ok(frame.rays.every(([y])=>Math.abs(y-frame.eye)<.00002));
+      assert.deepEqual(frame.rays.map(([,color])=>color),vasi?[frame.lamps[0],frame.lamps[2]]:frame.lamps);
+      assert.equal(new Set(frame.rays.map(([,,x])=>x)).size,vasi?2:1);
       if(vasi){
         assert.equal(frame.lamps[0],frame.lamps[1]);
         assert.equal(frame.lamps[2],frame.lamps[3]);

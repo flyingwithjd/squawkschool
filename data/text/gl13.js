@@ -57,9 +57,11 @@ export default {
 <p><strong>Glass panels</strong> use an air data computer (ADC) to process pressures and temperature. The same blocked line can fool a digital display and a standby gauge connected to it. Check which sources are independent.</p>${CFI}`,
       kdr: { k: "With a clear pitot tube and blocked static port, airspeed reads low above the blockage altitude and high below it.", d: "The static port plugged at 4,500 ft. Predict the airspeed error descending through 4,600 ft, then 4,300 ft.", r: "Two matching altimeters can both be wrong if they share a blocked static port.", codes: ["PA.I.G.K1h", "PA.IX.C.K2c"] } },
     { id: "gyro", label: "Gyroscopes · PHAK 8", title: "How a gyro holds a reference and senses a turn",
-      body: `<p>A [[gyro]] has a rotor spinning on an axle. Picture two different ways to move it.</p>
+      body: `<p>Inside a mechanical [[gyro]], a wheel called the rotor spins rapidly on an axle. What happens when you tilt the instrument case? What if you push on the wheel itself?</p>
 <ul><li><strong>Tilt the case.</strong> Pivoting rings called gimbals let the rotor keep its orientation while the airplane moves around it. Mechanical attitude and heading indicators use this tendency, called [[rigidity in space]].</li>
-<li><strong>Press into the spinning disk near its rim.</strong> You apply a twisting force. The tilt appears a quarter turn (90°) farther around in the direction of spin. A turn coordinator uses this response, called [[precession]]. Small unwanted forces such as bearing friction can also make a heading gyro drift. <span class="src">PHAK 8</span></li></ul>`,
+<li><strong>Push on the rim.</strong> Face the wheel and imagine it’s turning clockwise. Push the top edge away from you. The right edge tips away and the left edge tips toward you. This change in the direction of the spin axis is called [[precession]].</li></ul>
+<p><strong>Where does the rim tip away?</strong> Start where you pushed and trace a quarter turn (90°) in the direction of spin. From 12 o’clock, that takes you to 3 clockwise or 9 counterclockwise. The tilt begins as you press, before a spoke has time to travel that far.</p>
+<p>A mechanical turn coordinator uses precession to sense a turn. In a heading indicator, even a small force from bearing friction can make the gyro drift over time. <span class="src">PHAK 8</span></p>`,
       viz: { type: "gyro" },
       body2: `<p><strong>Why might two gyro instruments become unreliable at once?</strong> Check their power. In many trainers the [[vacuum system]] drives both attitude and heading gyros. As suction falls they can slow down and give believable but false indications. An electric turn coordinator on a working circuit still gives turn information.</p>
 <p>This round-gauge 172S has two engine-driven vacuum pumps. A check valve can isolate a failed pump while the other supplies the system. Check warnings as well as the [[suction gauge]]. Its normal green arc is 4.5–5.5 inHg. Verify the equipment and limits for your airplane. <span class="src">PHAK 8 · C172S POH §§2, 7</span></p>${CFI}`,
@@ -75,14 +77,16 @@ export default {
 <p><strong>What would a piece of yarn tell you?</strong> A [[yaw string]] streams along the local airflow. In a glider, a string straight back down the centerline shows air coming straight over the nose. A string off to one side shows a sideslip. A centered ball is the usual goal in a coordinated turn. During an intentional slip, expect the ball off center. <span class="src">PHAK 8-18 · AFH 9</span></p>`,
       kdr: { k: "Once the bank steadies, the miniature airplane shows turn rate. The ball shows coordination.", d: "Sketch a left turn in flight. Mark the ball’s position in a slip, then in a skid.", r: "Excess inside rudder on the turn to final can cause a skid. A stall there can become a spin.", codes: ["PA.I.G.K1h"] } },
     { id: "aihi", label: "Attitude and heading · PHAK 8", title: "Attitude and heading indicators (AI, HI, AHRS)",
-      body: `<p>In a <strong>mechanical attitude indicator</strong> the miniature airplane stays with the case. The gyro spins in a horizontal plane and gives the horizon its reference. Set pitch to zero and bank right. The horizon tilts up toward the right wing of the symbol. Now raise the nose. The whole horizon moves down, but its tilt stays the same. A nose-high attitude alone cannot prove a climb.</p>
-<p>On this dial the white bank pointer follows the sky. Use the low wing to tell direction and the scale to measure the bank. Pointer designs vary. Some older attitude gyros can tumble beyond their travel limits, sometimes 100°–110° of bank or 60°–70° of pitch. Check the actual instrument. <span class="src">PHAK 8</span></p>
+      body: `<p>In a <strong>mechanical attitude indicator</strong>, the miniature airplane is fixed to the instrument case. A spinning gyro keeps the horizon bar aligned with the real horizon.</p>
+<p><strong>Read bank from the tilt.</strong> Compare the white bar with the gold wings. If the bar slopes up to the right, the airplane is banked right. If it slopes up to the left, the airplane is banked left.</p>
+<p><strong>Read pitch from the center dot.</strong> If the gold dot is above the bar, the nose is up. If it’s below, the nose is down. Check the altimeter and vertical speed to see whether you’re climbing or descending.</p>
+<p>On this dial the white pointer moves with the horizon. In a right bank it moves left. Read the <strong>amount</strong> of bank on the scale and the <strong>direction</strong> from the tilt of the bar. Pointer designs vary. Some older attitude gyros can tumble beyond their travel limits, sometimes 100°–110° of bank or 60°–70° of pitch. Check the actual instrument. <span class="src">PHAK 8</span></p>
 <p><strong>Before flight,</strong> let the instruments stabilize. Investigate unusual gyro noises. In a normal taxi turn the heading should change in the correct direction. For the conventional attitude indicator, more than 5° of tilt during a gentle turn on level pavement is a warning to resolve before flight. <span class="src">IFH 5</span></p>`,
       viz: [{type:"attind",opts:{mode:"ai"}},{type:"compasserr",opts:{mode:"align"}}],
       body2: `<p>The <strong>heading indicator</strong> uses a gyro spinning in a vertical plane. It gives a steady reference through turns. A free gyro has no way to find magnetic north by itself. Bearing friction causes precession, and Earth’s rotation can contribute up to about 15° of apparent drift per hour.</p>
 <p>Compare a conventional unslaved indicator with the magnetic compass about <strong>every 15 minutes</strong>. Use straight, level, unaccelerated flight, account for compass deviation and reset as needed. Setting it during a turn can copy a temporary compass error into the gyro. <span class="src">PHAK 8 · IFH 5</span></p>
 <p><strong>What keeps an electronic display aligned?</strong> An attitude and heading reference system ([[AHRS]]) combines sensor data for pitch, bank and heading. A [[magnetometer]] senses Earth’s field. A slaved heading indicator uses a magnetic reference to correct drift automatically. Older remote systems can use a [[flux gate]].</p>
-<p><strong>Two screens agree. How many sources do you have?</strong> Both displays may use one AHRS or one [[air data computer]]. Find out which standby instruments have independent sensors and power. <span class="src">PHAK 8 · IFH 5</span></p>`,
+<p><strong>Two screens agree. How many sources do you have?</strong> If both screens get their attitude from the same AHRS, one bad sensor can give you two identical wrong readings. They may also share an [[air data computer]] for airspeed and altitude. Find out which standby instruments have independent sensors and power. <span class="src">PHAK 8 · IFH 5</span></p>`,
       kdr: { k: "Check a free heading gyro against the compass in straight, level, unaccelerated flight. Allow for compass deviation.", d: "Sketch the short arc from 355° to 015°. What heading lies midway through that compass swing?", r: "Resetting the gyro during acceleration can turn a temporary compass swing into a lasting heading error.", codes: ["PA.I.G.K1h"] } },
     { id: "compass", label: "Magnetic compass · PHAK 8", title: "Reading a magnetic compass",
       first: { more: "Read the card and separate the errors", text: `Read the float card at the fixed line. Near north, <strong>33</strong> is to the <em>right</em> of N. Which way do the numbers run on the vertical card?</p><p>In the Northern Hemisphere, start a right turn from north. Check the compass against the heading gyro. Repeat from south. The error can change direction even though your turn hasn’t.` },
@@ -173,19 +177,19 @@ export const reasoning = {
   },
   "aihi": {
     initial: {bank:20},
-    question: "You bank right. Why does the horizon bar rise on the right while the miniature airplane stays put?",
-    why: "The instrument case and miniature airplane move with you. The gyro provides a stable horizon. Read the tilt between the horizon and the two wings. In a right bank the right wing is lower relative to the horizon than the left. Pitch up far enough and both tips can sit above the line.",
-    change: "The wiring diagram shows that two displays share one AHRS. Both screens show 20° of right bank. What have you verified?",
-    answer: "Only that both displays show the same data. Find an independent attitude source and cross-check it against the turn, heading and other performance indications.",
+    question: "When you bank right, why does the right end of the horizon bar move up?",
+    why: "Look at the airplane from behind. Its right wing drops toward the ground. Now put yourself in the seat. You and the panel bank with the airplane, so the horizon looks higher on your right. The instrument shows that same view.",
+    change: "Keep the 20° right bank and raise the nose to 10° up. Both gold wingtips are now above the white horizon bar. Have you rolled level?",
+    answer: "No. The bar has moved down, but its right end is still higher than its left. That tilt shows the right bank. Roll the bank back to zero and the bar will be parallel to the gold wings, even with the nose up.",
     find: "attitude indicator,artificial horizon,gyro drift,AHRS failure,magnetometer,unslaved heading indicator,bank pointer",
     source: "PHAK 8 · IFH 5",
   },
   "gyro": {
     initial: {mode:"rig"},
-    question: "Picture a spinning wheel inside the instrument. If you bank the airplane and tilt the instrument case, will the wheel tilt with it?",
-    why: "The gimbals pivot around the spinning rotor. The rotor resists changes to its orientation. The more slowly it spins, the easier it is to disturb that reference.",
-    change: "In the round-gauge 172S here, one vacuum pump warning comes on. Why might the suction gauge still look normal?",
-    answer: "Each pump feeds a common manifold. A check valve prevents backflow and the remaining pump may maintain suction. A normal gauge alone can hide lost redundancy. Use the aircraft checklist.",
+    question: "What’s the difference between tilting the case of a spinning gyro and pushing on the wheel itself?",
+    why: "The spinning wheel resists tilting. Pivoting rings let the case move around it. Push on the rim instead and you change the direction of the wheel’s axle. Look a quarter turn around the rim in the direction of spin to see where it tips away.",
+    change: "Face the wheel and push the 3 o’clock edge away from you. Which edge tips away with clockwise spin? What if you reverse the spin but keep pressing at 3?",
+    answer: "With clockwise spin, trace 90° from 3 to 6. The bottom edge tips away. With counterclockwise spin, trace 90° from 3 to 12. Now the top tips away. The push stayed in the same place. Only the direction of spin changed.",
     find: "gyroscope,precession,rigidity in space,loss of suction,gimbal ring,vacuum pump warning,low vacuum",
     source: "PHAK 8 · C172S POH §7",
   },
@@ -200,7 +204,7 @@ export const reasoning = {
   "vsi": {
     initial: {seconds:12},
     question: "You’re leveling off after a climb. The altimeter has nearly stopped moving. Why might the vertical speed indicator (VSI) still show a climb?",
-    why: "The diaphragm feels the present pressure. Air passes slowly through the restriction into or out of the case. The needle can still be responding to the last part of the climb.",
+    why: "The pressure inside the VSI’s diaphragm changes right away. Air has to pass through a tiny opening for the pressure around it to catch up. Until the pressures match, the needle can still show part of the climb you just finished.",
     change: "You push the nose lower until the VSI reaches zero. What could the altimeter show next?",
     answer: "A descent. You may have pitched below the attitude needed to hold altitude while the pressure was still equalizing. Cross-check the attitude, airspeed and altitude trend.",
     find: "vsi lag,vertical speed indicator,calibrated leak,vertical speed trend,ivsi,level off",
@@ -238,8 +242,8 @@ export const reasoning = {
   "alt": {
     question: "You set the altimeter at the airport and it reads the field elevation. A few miles away it shows more height above sea level than you really have. How could that happen?",
     why: "The setting ties the pressure at the airport to a known height there. A change in local pressure shifts that reference. Cold air can also compress the distance between pressure levels above the station. Both can eat into terrain clearance.",
-    change: "At 3,000 ft indicated, you turn the setting from 29.94 to the current 29.69 inHg. What changes first?",
-    answer: "The hands drop about 250 ft to 2,750 ft. Your true altitude has not changed just because you turned the knob. Check the new reading and the clearance you actually need. Cold air can still leave you lower than the corrected indication.",
+    change: "Choose Freeze plane, then Restore example. At a true altitude of 3,000 ft, the altimeter reads 3,250 ft. If you change the setting from 29.94 to the local 29.69 inHg, what moves?",
+    answer: "The hands move down about 250 ft to 3,000 ft. Turning the knob changes what the altimeter reads. It takes a change in your flight path to move the airplane up or down.",
     find: "high to low look out below,barometric setting,kollsman window,cold weather altimeter error,true versus indicated altitude,75 feet,warm to cold,temperature error,cold air",
     source: "AIM 7-2 · AIM 7-3 · PHAK 8",
   },

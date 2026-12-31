@@ -43,8 +43,8 @@ export const reasoning = {
   "start/2": {
     question: "You pause the before-start checklist to help with a headset. When you look back, the avionics are off. How do you know whether you checked the seat locks?",
     why: "After an interruption, seeing a switch in its usual position can make it feel as if you finished the previous steps. If you lose your place, start that section over and check what you see against the written list.",
-    change: "You finished checking the seat, then moved it forward for a better view. Do you have to revisit that line?",
-    answer: "Yes. Moving the seat changed what you verified. Check that it has latched again and that you can still use the controls fully. Recheck the restraints.",
+    change: "You checked that your seat was locked, then slid it forward for a better view. What do you need to check again before starting the engine?",
+    answer: "Make sure the seat has latched in its new position. Check that you can still move the controls through their full travel and that your belt and shoulder harness fit.",
     find: "lost my place,interrupted checklist,flow vs checklist,seat latch,do verify,read and do",
     source: "AFH 2 · POH 4 · AC 120-71B §5.2.3",
   },

@@ -38,6 +38,7 @@ function plan(data,useNose) {
   const call=point(noseAngle,83);
   return background+
     line(180,76,180,253,ink,useNose?1.1:2.2,"6 5")+
+    (useNose?path(`M180 198V94A104 104 0 0 ${sign>0?1:0} ${a} ${b}Z`,"none",0,gold+"37"):"")+
     path(`M 180 198 L ${a} ${b} A104 104 0 0 ${sign>0?1:0} ${u} ${v} Z`,"none",0,"#7dbdef1d")+
     path(`M ${a} ${b} A104 104 0 0 ${sign>0?1:0} ${u} ${v}`,color,2.6)+
     line(180,198,wx,wy,blue,1.2,"4 3")+
@@ -71,10 +72,10 @@ export function mount(host){
     const cross=tenth(strip.cross),side=strip.cross>0?"right":"left";
     chart.innerHTML=plan(data,useNose);
     chart.setAttribute("aria-label",`Runway and track 360°, nose ${heading(strip.heading)}, wind from ${bearing(from)} at ${speed} kt. Measured from the ${useNose?"nose":"runway"}, ${tenth(useNose?nose.angle:strip.angle)}° from the ${side}. Runway crosswind ${cross} kt, headwind ${tenth(strip.head)} kt.`);
-    f.caption(useNose?"Nose reference":"Runway reference",cross+" kt across the runway from the "+side);
+    f.caption(useNose?"Runway wind unchanged":"Runway reference",cross+" kt across the runway from the "+side);
     const why=useNose
-      ?`${tenth(nose.cross)} kt is the wind across the airplane’s nose. The pilot has turned into the wind to keep tracking straight, so this angle understates the runway crosswind. Switch back to the runway to read the chart.`
-      :`The wind comes from 30° off the runway. Half of ${speed} is ${cross}, so ${cross} kt blows across the pavement. Measure from the gold nose line instead. What changes?`;
+      ?`The nose already points ${tenth(strip.correction)}° into the wind. That leaves just ${tenth(nose.angle)}° from the nose to the wind. Using that smaller angle gives ${tenth(nose.cross)} kt across the nose. The runway still has ${cross} kt of crosswind.`
+      :`The wind comes from 30° off the runway. At 30°, half the wind speed blows across the pavement. That’s ${speed} ÷ 2 = ${cross} kt. Now measure from the gold nose line. What changes?`;
     f.explain(`<p>${why}</p><p class="assumptions">The dashed line extends the centerline. The blue arrow shows which way the air moves. All directions are magnetic. <span class="src">PHAK 11 · AFH 9</span></p>`);
   }
   draw();
