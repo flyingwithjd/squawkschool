@@ -284,7 +284,7 @@ export const ACTIVITIES = {
   "gl13/alt": ["Compare the blue dashed line with the airplane. Choose Freeze plane, then Set local. What moves? Now try Cold air. How far below the indicated altitude could you be?"],
   "gl13/vsi": ["The pilot starts leveling off at 10 seconds. Set Seconds to 12. Compare the actual climb rate with the needle. Now select Instantaneous VSI. What changed?", "Compare Climb A and Climb B. Both reach 3,100 ft. Which readings disagree, and what could they have in common?"],
   "gl13/block": ["Choose Climb and try Static blocked. Which gauges disagree with the flight path? Compare Inlet blocked with Inlet + drain.", "Start with Clear. Raise Actual altitude from 3,000 to 3,500 ft. Repeat with Blocked. What does each altimeter show?"],
-  "gl13/gyro": ["In Precession, press 12. Follow the gold arrow to the blue number. Reverse the spin and press 12 again. Which edge tips away now? Then try banking the airplane in Rigidity."],
+  "gl13/gyro": ["Press 12 and watch the blue edge tip away. Follow the gold arrow around the ring. How far around is that edge? Reverse the spin and try the same push."],
   "gl13/turn": ["You have 30 seconds to turn 90°. Start at standard rate at 90 KTAS, then try 120 KTAS at the same bank. Will you make the turn in time?"],
   "gl13/aihi": ["Set Bank to 20° right. Compare the right wing in the rear view with the right end of the white bar on the dial. Now raise Pitch to 10° up. What changes?","Select Steady and reset the gyro. Then try Swing. Find the middle heading without chasing either end."],
   "gl13/compass": ["Start at Read cards. Find the fixed line where you read your heading. Now choose Turn. Compare a right turn From north with one From south. Does the compass keep up?"],
