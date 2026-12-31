@@ -3079,7 +3079,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   .viz.wx-view.tsl .ctrl > .chips .chip { padding-inline:3px; font-size:14px; }
 }
 
-.reader .page-visual .viz:is(.stab3d,.final-turn,.lookout,.retina) .stage { scroll-margin-top:var(--jump-top); }
+.reader .page-visual .viz:is(.stab3d,.final-turn,.lookout,.retina,.flight-active,.spin-path) .stage { scroll-margin-top:var(--jump-top); }
 .viz.stab3d .ctrl-live .slider { width:100%; }
 .viz.stab3d .gust-cues { position:absolute; inset:0; z-index:2; pointer-events:none; }
 .gust-cues span { position:absolute; top:9px; left:12px; color:#aedcff; text-transform:uppercase; font:500 12px/1.4 var(--mono); letter-spacing:.07em; }
@@ -4703,3 +4703,39 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .viz.briefing-time .ctrl-row {grid-template-columns:1fr; gap:4px}
 .viz.briefing-time .ctrl-row:last-child .chips {grid-template-columns:1fr 1.45fr 1fr}
 .viz.briefing-time .caption .big {font-size:1rem; line-height:1.4}
+
+/* Camera controls shared by the interactive flight views. */
+.viz.flight-active .stage,
+:is(.reader,.lab-practice) .viz.paired.flight-active > .viz-picture > .stage {
+  aspect-ratio:360 / 250 !important; min-height:0; max-height:none; background:#0d1724;
+}
+.viz .stage canvas.flight-scene {
+  position:absolute; inset:0; width:100%; height:100%; cursor:grab; touch-action:pan-y pinch-zoom;
+}
+.viz .stage canvas.flight-scene:active {cursor:grabbing}
+.flight-cue {display:none}
+@container lesson-visual (min-width:435px) {
+  .viz.flight-active .flight-cue:not([hidden]) {display:block; margin-inline:auto; color:var(--ink2); font-size:12px}
+  .viz.flight-active .viz-heading .tr {margin-left:0}
+}
+.viz.flight-active .trace-control,.viz :is(.flight-scene,.flight-strip,.flight-timeline)[hidden] {display:none!important}
+.flight-strip {position:relative; container-type:inline-size; border-block:1px solid var(--line); background:#0d1621}
+.flight-hint:not([hidden]) {position:absolute; inset:0; display:grid; place-content:center; text-align:center; padding-inline:16px; font-size:14px; color:var(--ink2)}
+.flight-cameras,.flight-timeline {display:flex; align-items:center; padding:0 8px; gap:3px}
+.flight-strip button {background:none; color:var(--muted,#adbbca); min-height:44px; padding:6px; border:none; border-radius:6px; font-size:14px; font-weight:500; line-height:1.2}
+.flight-cameras button {flex:1 1 auto; position:relative}
+.flight-cameras button[aria-pressed=true] {color:#ffcf65; background:#ffaf4010}
+.flight-cameras button[aria-pressed=true]::after {content:""; position:absolute; inset:auto 10% 0; height:2px; background:var(--gold,#ffbd53)}
+.flight-strip button:hover {color:var(--ink);background:#2a3b4b70}
+.flight-strip .flight-diagram {border-left:1px solid var(--line);border-radius:0}
+.flight-timeline {border-top:1px solid #263445}
+.flight-timeline button {min-width:44px; display:grid; place-content:center; color:var(--gold,#ffc459)}
+.flight-timeline input[type=range] {flex:1; width:auto; min-width:0; height:40px; margin:0; accent-color:#ffbd53; cursor:ew-resize}
+@container (max-width:390px) {
+  .flight-cameras {padding:0 3px; gap:0}
+  .flight-cameras button {padding:5px 3px; font-size:13px}
+}
+@container (max-width:325px) {
+  .flight-cameras button {font-size:12px}
+}
+.viz.spin-path .ctrl .chips > button.chip:last-child {grid-column:auto}

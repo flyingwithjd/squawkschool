@@ -83,11 +83,11 @@ export const ACTIVITIES = {
   "gl3/newton": ["Air moving at 20 meters per second enters a passage that narrows to half its original area. How do speed and static pressure change?", "Slide the blue dot along the wing section. Does it follow the straight gold line? Switch to Symmetric. Where does the dot travel now?"],
   "gl3/drag": ["Trace the drag from moving through the air (parasite) and the drag that comes with making lift (induced). Slow down in level flight. Which one grows?", "Start at 100 kt and slow down. Which bottoms out first, drag or power? Find a speed between the two low points."],
   "gl3/climb": ["At constant speed a 2,000 lb airplane has 250 lb of drag. Compare a steady 6° descent with a 10° climb. When does thrust have to exceed 250 lb?"],
-  "gl3/vortex": ["Compare Both land and Both depart. Where does the wake end or begin? Now select Crosswind. With 3 kt from the left, which swirl of air stays near the runway?"],
+  "gl3/vortex": ["Compare Both depart with Both land. Where does the wake start or stop? Choose Crosswind and watch from Behind. Which vortex stays near the runway?"],
   "gl3/load": ["Compare 45° and 60° with Hold altitude selected. At 60°, choose Ease to 1 G. What happens to stall speed?"],
-  "gl3/left": ["Which effect rolls the airplane and which turns its nose? Add power in Torque and Slipstream and compare."],
+  "gl3/left": ["Choose Above and follow the propeller wash to the tail. Which way does the nose swing? Switch to Torque and add power. Which wing drops?"],
   "gl3/stab": ["Choose Forward limit and try Gust. Then choose Aft limit and try the same gust. Compare the force on the tail, the wing lift and how quickly the nose settles.", "Keep the wind from the left. Predict the roll with the push above the CG. Move the push below it and compare."],
-  "gl3/plan": ["Move Wingspan from 36 ft to 54 ft. Watch the front-to-back width of the wing, called the chord. Divide span by chord at each setting to compare aspect ratios.", "The root is at 17° and the critical angle is 16°. Try both tip settings. Which keeps the tip below 16°?"],
+  "gl3/plan": ["Move Wingspan from 36 ft to 54 ft. Watch the front-to-back width of the wing, called the chord. Divide span by chord at each setting to compare aspect ratios.", "Set the root to 17°. Compare both tip settings from Above. Where does the airflow separate first? Choose From tip to see the twist."],
   "gl3/ge": ["Start in Free air and lower the wing one step at a time. What happens to the vortices and the induced drag reading?"],
   "gl3/atmo": ["How high would you need to climb for air pressure to drop to about half its sea-level value? Compare 6,000 and 18,000 ft.", "At a 5,000 ft field with a 30.10 inHg altimeter setting, temperature rises from 0 to 30 °C. Which changes, pressure altitude or density altitude?"],
   // FL2 · The Four Fundamentals
@@ -96,7 +96,7 @@ export const ACTIVITIES = {
   "fl2/climb": ["Choose More power and Less power in turn. Follow the dashed path from left to right. What does the altimeter do while the airspeed stays at 78 KIAS?"],
   // FL3 · Slow Flight & Stalls
   "fl3/slow": ["As you raise the wing’s angle of attack toward the critical angle, where does airflow separate? Compare the airflow just before and just after lift peaks."],
-  "fl3/spin": ["Compare Developed with Spiral dive. Both airplanes are turning and losing height. Which one is still stalled, and what does its airspeed do?"],
+  "fl3/spin": ["Pause the two descents and drag to rotate the view. Which airplane is stalled? Compare the airspeed trends."],
   "fl3/stall": ["With flaps up, compare 0° and 60° of bank while holding altitude. Stay at 60° and try Ease to 1 G. What happens to stall speed?"],
   // GL4 · Airport Operations & Traffic Patterns
   "gl4/legs": ["Choose Departure, then Play. As the airplane begins its crosswind turn, check the height above ground (AGL) and its position relative to the runway end."],
@@ -146,19 +146,19 @@ export const ACTIVITIES = {
   "wx1/perf": ["At 3,000 ft pressure altitude and 20 °C, find where the wheels lift off and where the airplane reaches 50 ft. Compare 9 kt on the nose with 9 kt on the tail. Do both fit in 3,000 ft?"],
   // WX2 · Drift & Correction
   "wx2/wca": ["Keep Course at 360° (north). Set Wind from to 090° (east), then 270° (west). Which way do you point the nose each time? Compare the two groundspeeds."],
-  "wx2/crab": ["Start with wind from the right. Look down from above. Where is the nose pointing in Crab? Switch to Sideslip and look from behind. Which wing is lower?"],
+  "wx2/crab": ["From Above, compare the nose arrow with the dashed track. Choose Sideslip and look from the Rear. Which wheel touches first? Reverse the wind."],
   "wx2/pat": ["Use Step to fly the rectangle with wind from the west. Where do you need the largest correction for drift?", "Compare Calm with Tailwind. Slide the turn point along base. Can you roll out on the centerline with the same bank?"],
   // WX3 · Shear, Turbulence & Wake
   "wx3/shear": ["In the model, hold speed over the ground at 65 kt for an instant. Compare the airspeed you’d see with 10 kt of wind on the nose and then on the tail."],
   "wx3/mech": ["On First report, subtract the steady wind from the peak gust. Try More wind. Compare the two differences, called gust factors.", "Select Hangar. Switch between From west and From east. Follow the air past the roof. When does the rough air reach the runway?"],
-  "wx3/wake": ["Find the jet’s touchdown point in Both land. Try Go-around. Where could its wake reach your path? Then compare Crosswind."],
+  "wx3/wake": ["Find the jet’s touchdown point. Drag to look from behind, then choose Go-around. Where can the wake settle if the wheels never touch?"],
   // FL4 · Go-Around & Rejected Landing
   "fl4/dec": ["Compare Clear ahead and Traffic. Would you continue each approach? Name the clue behind each decision.", "After the bounce, the nose starts down. Pause at Return in Severe and Porpoise. Which wheel would hit first in each case?"],
   "fl4/exec": ["Increase power in Slipstream. Which way does the nose turn? Switch to Landing trim and check pitch too.", "Start at full landing flaps. Rehearse the changes and name the conditions for retracting the last 10°."],
   "fl4/after": ["Compare On final and Intersection. Where could the other airplane cross your path in each case?"],
   // FL5 · Intentional Slips
-  "fl5/what": ["Compare Crab and Forward slip. Check the direction of the nose, then look from behind at the wings and watch the descent. Try Sideslip and reverse the wind."],
-  "fl5/fwd": ["Compare Sideslip with Forward slip. Watch the nose relative to the runway and check the descent."],
+  "fl5/what": ["Compare Crab and Forward slip from Above. Where does the nose point in each case? Choose Rear to check the wings."],
+  "fl5/fwd": ["Watch the descent from the Side. Now look from Above and switch to Sideslip. What changes about the nose and the ground track?"],
   "fl5/risk": ["Compare Planned and Unplanned. Which clues would stop you from trying to save the approach?"],
   // FL6 · Basic Flight Proficiency
   "fl6/point": ["Use Step to compare groundspeed and bank as you circle. At 50%, try Hold bank. Are you getting closer to the barn or farther away?"],
@@ -275,7 +275,7 @@ export const ACTIVITIES = {
   "fl10/poweroff": ["Compare On final and With your CFI (flight instructor). Say what the pilot is trying to accomplish in each case. When should recovery begin?"],
   "fl10/poweron": ["Keep the nose in the same place and switch from Climbing to Sinking. In which case is the wing closer to a stall? Compare the angle between the lines."],
   "fl10/other": ["Follow the path as the nose swings left. Compare it with the airplane holding a straight ground track."],
-  "fl10/spin": ["Follow the spin from Entry through Recovery. When does the rotation settle into a steady pattern? Compare the airspeed trend with a spiral dive."],
+  "fl10/spin": ["Follow Entry through Recovery. Pause in Developed to see the flight path. Choose Compare. How does the airspeed change in a spiral dive?"],
   // GL12 · Rebuild a local flight plan
   "gl12/what": ["Compare 0100Z and 0300Z on the 13th with TEMPO 1223/1302 3SM BR BKN009. Try Update. Which limit rules out a basic VFR arrival in Class D?"],
   "gl12/how": ["Fly level at 3,800 ft MSL below a 4,500 ft cloud base. As terrain rises from 1,800 to 3,600 ft MSL, which gap shrinks?"],

@@ -1,9 +1,11 @@
 // Four separate causes, four controlled comparisons (PHAK 5). Positions
 // and angles are exaggerated. No summing forces or prescribing a rudder input.
 import {s} from "../core/util.js?v=9342e66129";
-import {frame,chips,slider,tween,traceControl} from "./base.js?v=9342e66129";
+import {frame,chips,slider,tween,traceControl,showPlayback} from "./base.js?v=9342e66129";
 import {gold,ink,dim,blue,bg,red,box,dot,path,poly,group,line,label,arrow,many,tick,rad} from "./plot.js?v=9342e66129";
 import {tailView,overhead,edge,steel,metal,shadow,ridges,aircraft,hangar,pine,halo} from "./drafting.js?v=9342e66129";
+import {flightView,projector,skyhawk,airframe} from "./flight-view.js?v=9342e66129";
+import {stroke,mark,note,pointer} from "./flight-ink.js?v=9342e66129";
 
 const rotorTurns=(x,y,r,a,b,c)=>{
   const at=k=>[x+r*Math.sin(rad(k)),y-r*Math.cos(rad(k))];
@@ -100,6 +102,208 @@ function precession(pitch){
     label(272,225,rate?"Nose yaws "+(rate>0?"left":"right"):"No gyroscopic yaw",rate?blue:dim,"middle",14);
 }
 
+// Camera-independent cues. The propeller clock stays in the pilot’s frame
+// even when the student orbits around to the nose.
+const action="#ffce5c", result="#8bd4ff", pale="#eff4fc";
+function spot(c,pt,r,fill,edge=bg){
+  mark(c,pt,r+.7,edge);mark(c,pt,r-.7,fill);
+}
+function vector(c,points,color,width=2.5){
+  const end=points.at(-1),prev=points.at(-2);
+  // A vector pointing at the camera projects to a dot.
+  if(points.length===2 && Math.hypot(end[0]-prev[0],end[1]-prev[1])<9){
+    spot(c,end,3.2,color);return;
+  }
+  stroke(c,points,bg,width+2.6);pointer(c,prev,end,bg,10);
+  stroke(c,points,color,width);pointer(c,prev,end,color,8);
+}
+const arcPoints=(at,from,to)=>Array.from({length:25},(_,i)=>at(from+(to-from)*i/24));
+const rim=(p,r,x=7.83)=>a=>p(x,r*Math.cos(rad(a)),r*Math.sin(rad(a)));
+
+function pilotDisc(c,spin,gyro,value){
+  const x=78,y=118,r=56;
+  const at=(deg,radius=r)=>[x+radius*Math.sin(rad(deg)),y-radius*Math.cos(rad(deg))];
+  const pos=deg=>at(deg,r+5);
+  note(c,x,19,"Pilot’s view",pale,14);
+  spot(c,[x,y],r,"#102235","#6787a3");
+  const amount=gyro?0:value/15;
+  if(amount){
+    stroke(c,arcPoints(n=>at(n),0,180),action,1.5,action+Math.round(15+amount*61).toString(16).padStart(2,"0"));
+  }
+  for(let n=0;n<360;n+=10)stroke(c,[at(n),at(n,r-(n%30?3:6))],"#66859e",1);
+  // Each blade changes sides twice a revolution. Load belongs to the
+  // descending HALF of the disc, never permanently to a single blade.
+  for(const n of [spin,spin+180]){
+    const color=amount&&Math.sin(rad(n))>.001?action:pale;
+    c.save();c.translate(x,y);c.rotate(rad(n));
+    const outline=[[2,0],[5,-24],[4,-45],[2,-50],[-2,-49],[-5,-33],[-2,0],[2,0]];
+    stroke(c,outline,color,1.3,color+"7a");
+    stroke(c,[[-3,-43],[3,-43]],color,3);
+    c.restore();
+  }
+  spot(c,[x,y],8,"#253c54",pale);spot(c,[x,y],2.5,pale);
+  if(gyro){
+    vector(c,arcPoints(pos,13,77),value?action:dim);
+    for(const [n,text,color] of [[0,"12",action],[90,"3",result]]){
+      const pt=pos(n);
+      spot(c,pt,11,bg,value?color:dim);
+      note(c,...pt,text,value?color:dim,12);
+    }
+    note(c,132,62,"90°",value?action:dim,13);
+    note(c,x,199,value?"12 · Top "+(value>0?"forward":"back"):"12 · Top steady",value?action:dim,13);
+    note(c,x,220,value?"3 · Right "+(value>0?"forward":"back"):"3 · No push",value?result:dim,13);
+  }else{
+    vector(c,arcPoints(pos,-113,-67),pale,2);
+    vector(c,arcPoints(pos,67,113),amount?action:pale,2+amount);
+    note(c,42,196,"Rising",pale,12);
+    note(c,115,196,"Descending",amount?action:pale,12);
+    // Bar length compares the average thrust on each side.
+    for(const side of [-1,1]){
+      const mid=x+side*36,w=37+side*amount*21;
+      stroke(c,[[mid-29,211],[mid+29,211]],"#294259",6);
+      stroke(c,[[mid-w/2,211],[mid+w/2,211]],amount&&side>0?action:pale,6);
+    }
+    note(c,x,232,amount?"More thrust right":"Equal thrust",amount?action:pale,13);
+  }
+}
+
+// A streamline crosses the top from left to right as seen from the
+// cockpit. Split at each depth crossing so the far arcs pass BEHIND
+// the fuselage. The last arc arrives at the left face of the fin.
+function helix(c,p,t,power){
+  const stream=s=>{
+    const x=7.83-25.1*s,r=3.12+.65*Math.sin(Math.PI*s),a=rad(720*s);
+    const point=p(x,r*Math.cos(a),r*Math.sin(a));
+    return {point,near:point[2]>=p(x,0,0)[2]};
+  };
+  const runs=[];
+  for(let i=0;i<=144;i++){
+    const {point,near}=stream(i/144);
+    const last=runs.at(-1);
+    if(last?.near!==near)runs.push({near,pts:last?[last.pts.at(-1)]:[]});
+    runs.at(-1).pts.push(point);
+  }
+  return front=>{
+    if(front){
+      // A faint dashed trace connects the arcs hidden by the aircraft.
+      for(const {near,pts} of runs)if(!near)stroke(c,pts,"#ffd98b85",1.4,null,[3,3]);
+    }
+    for(const {near,pts} of runs){
+      if(near!==front)continue;
+      stroke(c,pts,near?bg:"#252e35",4+power*3);
+      stroke(c,pts,near?action:"#b39258",1.6+power*2);
+    }
+    for(let i=0;i<5;i++){
+      const s=(i+t*3)/5%1;
+      const {point,near}=stream(s);
+      if(near===front)spot(c,point,2+power,near?"#fff8d6":action,near?action:"#a0804a");
+    }
+    if(front){
+      for(const s of [.37,.86]){
+        const {point,near}=stream(s);
+        if(near)vector(c,[stream(s-.035).point,point],action,2.1);
+      }
+      const fin=stream(1).point;
+      vector(c,[fin,p(-17.27,3.12,3+5*power)],result);
+      spot(c,fin,4,action);
+    }
+  };
+}
+
+// Fit both ends of the maneuver at once so that the camera stays still
+// during playback. The small left panel in two modes is the pilot's disc.
+function propCamera(az,el,split,start,end){
+  const project=projector(az,el,1,0,0),pts=[];
+  for(const pose of [start,end]){
+    const p=airframe(project,pose);
+    pts.push(p(-18.78,4.7,0)); // Top aft corner of the rudder.
+    for(const s of [-1,1])pts.push(
+      p(-3,2,s*18),p(2,2,s*18),p(-19,0,s*6),p(-18,4,s*8),
+      p(8,5,s*5),p(8,-5,s*5),p(-1,-4,s*4),
+      p(14,1,s*3),p(-18,-4,s*3));
+  }
+  const xs=pts.map(a=>a[0]),ys=pts.map(a=>a[1]);
+  const l=Math.min(...xs),r=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+  const scale=Math.min((split?178:314)/(r-l),182/(bottom-top),split?7.3:10);
+  return projector(az,el,scale,(split?256:180)-scale*(l+r)/2,125-scale*(top+bottom)/2);
+}
+function propScene(c,{az,el,t},mode,power,angle,pitch){
+  const gyro=mode==="gyro",pf=mode==="pf",roll=mode==="torque",slip=mode==="slip";
+  const split=pf||gyro,rate=gyro?pitch/10:pf?angle/15:power/100;
+  const spin=720*t;
+  const poseAt=f=>({
+    bank:roll?-17*rate*f:0,yaw:roll?0:-15*rate*f,
+    pitch:pf?angle:gyro?7-14*rate*(f-.5):0,
+    tailwheel:gyro,prop:spin,accent:slip?"fin":"prop"
+  });
+  const project=propCamera(az,el,split,poseAt(0),poseAt(1));
+  const pose=poseAt(slip||pf ? 1 : t);
+  const p=airframe(project,pose);
+  c.save();c.lineCap="round";c.lineJoin="round";
+  if(split){
+    stroke(c,[[155,12],[155,238]],"#36506a",1);
+    pilotDisc(c,spin,gyro,gyro?pitch:angle);
+  }
+  const axis=pf?airframe(project,{yaw:pose.yaw}):project;
+  const reference=roll?[axis(0,2,-18),axis(0,2,18)]:[axis(-19,0,0),axis(13,0,0)];
+  stroke(c,reference,dim,1.3,null,[4,4]);
+  const flow=slip?helix(c,p,t,rate):null;
+  flow?.(false);
+  skyhawk(c,project,pose);
+  flow?.(true);
+  if(slip){
+    vector(c,[p(10,0,0),p(10,0,-3-4*rate)],result);
+    note(c,180,19,"Tail right  ·  Nose left",result,15);
+    note(c,180,232,"Wash hits the left side of the fin",action,15);
+  }else if(roll){
+    // Trace the spinning tips even when the wing hides part of the prop.
+    const disc=rim(p,3.15);
+    stroke(c,arcPoints(disc,0,360),"#ffce5c99",1,"#ffce5c10");
+    stroke(c,[disc(spin),disc(spin+180)],action,2);
+    spot(c,p(7.83,0,0),2.6,action);
+    // Edge-on, use the SAME side of the prop and fuselage so the
+    // two moments still project in opposite directions.
+    const d=p(0,0,0)[2];
+    const edge=Math.abs(p(1,0,0)[2]-d)<.4;
+    const face=edge?Math.atan2(p(0,0,1)[2]-d,p(0,1,0)[2]-d)*180/Math.PI:0;
+    const reaction=edge?face:180;
+    const sweep=32+30*rate;
+    vector(c,arcPoints(rim(p,5),face-sweep,face+sweep),action);
+    vector(c,arcPoints(rim(p,7,-3),reaction+.75*sweep,reaction-.75*sweep),result);
+    note(c,180,19,"Prop turns clockwise for the pilot",action,15);
+    note(c,180,232,"Airframe rolls left",result,15);
+  }else if(pf){
+    // In profile the thrust arrows overlap. Show the airflow against the
+    // shaft angle instead. Compare the two thrust vectors from above.
+    const sideView=Math.abs(Math.sin(rad(az))*Math.cos(rad(el)))>.96;
+    if(sideView){
+      const dir=Math.sign(Math.sin(rad(az)));
+      vector(c,[[256+dir*54,177],[256-dir*54,177]],pale,1.8);
+      note(c,256,196,"Oncoming air",pale,13);
+      stroke(c,[p(-5,0,0),p(13,0,0)],action,1.7);
+      stroke(c,[p(7.83,-3.15,0),p(7.83,3.15,0)],action,1.6);
+    }else for(const side of [-1,1]){
+      const color=rate&&side>0?action:pale;
+      vector(c,[p(7.83,0,side*2.6),p(12.8+side*rate*2,0,side*2.6)],color,1.9+side*rate*.7);
+    }
+    note(c,256,19,angle?"Axis up "+angle+"°":"Axis aligned",action,14);
+    note(c,256,232,angle?"Nose yaws left":"No P-factor yaw",result,14);
+  }else if(gyro){
+    if(rate){
+      const step=Math.sign(rate)*(3+3*Math.abs(rate));
+      vector(c,[p(-17,0,0),p(-17,step,0)],action);
+      for(const [y,z,color] of [[3,0,action],[0,3,result]]){
+        const origin=p(7.83,y,z);
+        vector(c,[origin,p(7.83+step,y,z)],color,2);
+        spot(c,origin,2.6,color);
+      }
+    }
+    note(c,256,19,rate?rate>0?"Tail rises":"Tail drops":"Tail steady",action,14);
+    note(c,256,232,rate?"Nose yaws "+(rate>0?"left":"right"):"No gyroscopic yaw",result,14);
+  }
+  c.restore();
+}
+
 // AFH 9. Compare the same instant in two responses to adding power.
 // The flight path cannot rotate as quickly as the fuselage. These
 // angles are deliberately exaggerated, not attitude targets.
@@ -135,7 +339,17 @@ export function mount(host,{initial,goAround=false}={}){
   F.on(motion.destroy);
   const modes=[["torque","Torque"],["slip","Slipstream"],["pf","P-factor"],["gyro","Precession"]];
   if(goAround)modes.unshift(["trim","Landing trim"]);
-  const effects=chips(F.ctrl,modes,mode,v=>{mode=v;draw();},{label:"Power effects"});
+  const effects=chips(F.ctrl,modes,mode,v=>{
+    const changed=v!==mode;
+    mode=v;
+    if(changed)chooseView();
+    draw();
+  },{label:"Power effects"});
+  // Only a deliberate mode choice should bring a cropped scene back
+  // into view. Restoring saved inputs must leave the page where it was.
+  effects.el.addEventListener("click",e=>{
+    if(e.target.closest("button"))showPlayback(F.stage);
+  });
   if(goAround)effects.el.classList.add("go-around");
   const power=slider(F.ctrl,{label:"Power",min:10,max:100,step:5,value:80,fmt:n=>n+"%",oninput:draw});
   const angle=slider(F.ctrl,{label:"Axis above airflow",min:0,max:15,value:initial?.angle??12,fmt:n=>n+"°",oninput:draw});
@@ -149,6 +363,23 @@ export function mount(host,{initial,goAround=false}={}){
     stop=tween({p:pressure},{p:next},320,({p})=>{pressure=p;showPitch(p);});
   },{label:"Response to power"}):null;
   F.on(()=>stop?.());
+  function heading(active){
+    const title=mode==="gyro"?"Tailwheel":modes.find(([key])=>key===mode)?.[1];
+    F.corner("tl",mode==="trim"?"Go-around":active?"3D · "+title:
+      mode==="gyro"?"Propeller · pilot view":mode==="torque"?"From behind":"Overhead");
+  }
+  const V=flightView(F,{
+    diagram:chart,views:[["Quarter",236,22],["Rear",180,43],["Above",180,90],["Side",90,0]],
+    duration:5,start:.63,onView:heading,
+    render(c,frame){propScene(c,frame,mode,power.value,angle.value,pitch.value);}
+  });
+  function chooseView(){
+    V.show(mode!=="trim");
+    if(V.active){
+      V.select(mode==="torque"?1:mode==="pf"?3:mode==="slip"&&goAround?2:0);
+      V.restart();
+    }
+  }
   function explainTrim(held){
     const title=held?"Keep the pitch change under control":"The nose can rise too far";
     const why=held?
@@ -172,8 +403,8 @@ export function mount(host,{initial,goAround=false}={}){
     }
     showPitch=null;
     F.corner("tr",trim?"AFH 9":"PHAK 5");
+    heading(V.active);
     if(trim){
-      F.corner("tl","Go-around");
       pressure=compare.value==="hold"?1:0;
       showPitch=trimComparison(chart);
       showPitch(pressure);
@@ -185,16 +416,18 @@ export function mount(host,{initial,goAround=false}={}){
     const [title,description]=roll?torqueNote():gyro?
       [!v?"No change in pitch":v>0?"Tail rises, nose yaws left":"Tail drops, nose yaws right",
         !v?"With the propeller axis steady, there’s no gyroscopic yaw from pitch change. Try raising the tail, then lower it.":
-        `As the tail ${v>0?"rises":"drops"}, the top of the propeller disc moves ${v>0?"forward":"back"}. Trace 90° clockwise from 12 to 3. Imagine ${v>0?"pushing the right side forward":"pulling the right side back"}. That turns the nose ${v>0?"left":"right"}. Move the tail faster and the yawing tendency gets stronger.`]:
+        `The top of the disc moves ${v>0?"forward":"back"}. Trace 90° clockwise from 12 to 3. The effect is like ${v>0?"pushing the right side forward":"pulling the right side back"}. A faster pitch change increases the yawing moment.`]:
       pf?[a?"The descending blade pulls harder":"P-factor fades with alignment",
-        a?"At high power, tilting the shaft up into the oncoming airflow shifts thrust toward the pilot’s right. Imagine pulling the right wingtip forward. The nose swings left.":
+        a?"With the shaft tilted up, the descending blade on the pilot’s right produces more thrust. That side pulls ahead and the nose yaws left. Set the angle to 0° to compare.":
         "Both blades meet the oncoming air at a similar angle. Thrust is centered. Switch to Slipstream to see why the airplane can still yaw."]:
       ["Airflow pushes the tail right","At low airspeed the propeller’s spiraling wash strikes the left side of the fin. Add power to make that sideways push stronger. The nose swings left."];
-    F.corner("tl",view);
     chart.innerHTML=roll?torque(p):gyro?precession(v):topView(!pf,p,a);
     chart.setAttribute("aria-label",view+". "+title+". "+active.input.getAttribute("aria-valuetext")+"."+(gyro?" "+description:""));
-    F.explain(`<div aria-live="polite"><b>${title}</b><p>${description}</p></div><p class="assumptions">${gyro?"Tailwheel example.":"Trainer at low airspeed."} Clockwise propeller as seen by the pilot. One effect at a time, exaggerated for clarity.</p>`);
+    const control=active.input.getAttribute("aria-label")+" "+active.input.getAttribute("aria-valuetext");
+    V.draw(`${gyro?"Tailwheel example. ":""}${title}. ${control}. ${description}`);
+    F.explain(`<div aria-live="polite"><b>${title}</b><p>${description}</p></div><p class="assumptions">${gyro?"Tailwheel example.":pf?"Trainer at high power.":"Trainer at low airspeed."} Clockwise propeller as seen by the pilot. One effect at a time, slowed and exaggerated.</p>`);
   }
+  chooseView();
   draw();
   return F;
 }

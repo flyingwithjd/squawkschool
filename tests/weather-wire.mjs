@@ -107,6 +107,7 @@ await diagramTest(async ({open, press, fit:checkFit, width, p}) => {
 
   for (const [route, type, label, n] of [["fl6/point", "groundref", "Wind speed", 70], ["fl5/what", "slip", "Crosswind", 55]]) {
     const figure = await open(route, `[data-viz=${type}] figure`);
+    if(type==="slip")await figure.locator(".flight-diagram").click();
     const speed = figure.locator(`input[aria-label^="${label}"]`);
     const streaks = figure.locator('g[stroke-width="2.2"] > path[opacity]');
     await speed.fill("0");

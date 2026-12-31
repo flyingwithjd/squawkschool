@@ -48,7 +48,7 @@ try {
     const v=await open(route,type);
     const tap = id=>v.locator(`button[data-v="${id}"]`).first().tap();
     for (const id of taps) await tap(id);
-    for (const [i,val] of values.entries()) await v.locator("input[type=range]").nth(i).fill(String(val));
+    for (const [i,val] of values.entries()) await v.locator("input[type=range]:not(.flight-timeline input)").nth(i).fill(String(val));
     if(type==="compass"){
       await v.getByText("Quiz me",{exact:true}).tap();
       await v.locator(".quizrow input[type=text]").fill("19");
@@ -66,7 +66,7 @@ try {
     for (const viewport of [landscape,portrait]){
       const old=await v.elementHandle();
       await page.setViewportSize(viewport);
-      if (["densalt","cloudbase","loadfactor","groundref","slip"].includes(type)) {
+      if (["densalt","cloudbase","loadfactor","groundref","slip","wake"].includes(type)) {
         // This layout now reflows in CSS. Its live readouts stay mounted.
         await page.waitForFunction(w=>innerWidth===w,viewport.width);
         assert.ok(await old.isVisible());

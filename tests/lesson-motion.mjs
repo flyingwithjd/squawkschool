@@ -19,6 +19,7 @@ await diagramTest(async ({p,open,press,fit,width})=>{
     }else await open(page,selector);
     const app=p.locator(selector);
     await app.waitFor();
+    if(page==="gl3/left")await press(app.locator(".flight-diagram"));
     await app.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
     const button=app.locator(".trace-control");
     const flow=app.locator(paths);

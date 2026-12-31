@@ -18,6 +18,26 @@ await diagramTest(async({open,p,press,fit})=>{
     await fit(f,44);
   };
   await check(17,3);
+  const canvas=f.locator(".flight-scene");
+  const picture=()=>canvas.evaluate(c=>c.toDataURL());
+  const timeline=f.getByRole("slider",{name:"Animation progress"});
+  await timeline.fill("240");
+  const initial=await picture();
+  await press(f.getByRole("button",{name:"From tip",exact:true}));
+  const tipImage=await picture();
+  assert.ok(initial!==tipImage);
+  await press(chip(1));
+  assert.ok(tipImage!==await picture());
+  assert.match(await canvas.getAttribute("aria-label"),/Tip 16°, at peak/);
+  await press(f.getByRole("button",{name:"Above",exact:true}));
+  const plan=await picture();
+  await press(f.getByRole("button",{name:"Step forward"}));
+  assert.ok(plan!==await picture());
+  await press(f.locator(".flight-diagram"));
+  assert.ok(await svg.isVisible() && await canvas.isHidden());
+  await fit(f,44);
+  await press(f.getByRole("button",{name:"Quarter",exact:true}));
+  assert.ok(await svg.isHidden() && await canvas.isVisible());
   for(const twist of [3,1]){
     await press(chip(twist));
     for(let root=10;root<=20;root++){

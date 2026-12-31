@@ -5,6 +5,8 @@ import {h,s} from "../core/util.js?v=9342e66129";
 import {airframe} from "./flightprinciples.js?v=9342e66129";
 import {arrow,box,dot,group,label,line,many,path,rad,blue,dim,gold,ink,red} from "./plot.js?v=9342e66129";
 import {steel,metal,edge,shadow,flip} from "./drafting.js?v=9342e66129";
+import {flightView} from "./flight-view.js?v=9342e66129";
+import {washout} from "./washout.js?v=9342e66129";
 
 const critical=16;
 const state=angle=>angle>critical?"Separated":angle===critical?"At peak":"Attached";
@@ -82,6 +84,8 @@ export function mount(host){
   f.explainEl.replaceChildren(result,h("p",{class:"assumptions"},
     "This example uses a 16° critical angle throughout and varies only the twist. Real wings also differ in shape, loading and surface condition."));
   f.explainEl.style.display="";
+  const view=flightView(f,{diagram:svg,views:[["Quarter",204,42],["Above",180,90],["From tip",270,0]],
+    duration:6,render:(ctx,camera)=>washout(ctx,camera,spanState(range.value,Number(twist.value)),critical)});
   function render(){
     const sample=spanState(range.value,Number(twist.value));
     const {root,tip}=sample;
@@ -93,6 +97,7 @@ export function mount(host){
       root===critical?["The root is at the peak","Raise the angle one more degree. Which section passes the critical angle first?"]:
       ["Flow attached","The tip meets the air at a smaller angle than the root. Raise the root angle and watch where the flow breaks up first."];
     result.replaceChildren(h("strong",{},message[0]+". "),message[1]);
+    view.draw(svg.getAttribute("aria-label"));
   }
   render();
   return f;

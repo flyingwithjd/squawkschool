@@ -20,8 +20,9 @@ await diagramTest(async({p,press,fit})=>{
     return f;
   };
   const check=async(f,pattern)=>{
-    await f.locator("svg[aria-label]").first().waitFor();
-    const labels=await f.locator("svg[aria-label]").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("aria-label")).join(" "));
+    const pictures=f.locator("svg[aria-label]:visible,canvas.flight-scene[aria-label]:visible");
+    await pictures.first().waitFor();
+    const labels=await pictures.evaluateAll(nodes=>nodes.map(n=>n.getAttribute("aria-label")).join(" "));
     assert.match(labels,pattern,p.url()+" · "+labels);
   };
   const button=(f,name)=>press(f.getByRole("button",{name,exact:true}));
@@ -65,7 +66,7 @@ await diagramTest(async({p,press,fit})=>{
   await button(wake,"Both land");
   assert.ok(await jet.isHidden());
   await button(wake,"Crosswind");
-  assert.equal(await wake.getByRole("slider").count(),1);
+  assert.equal(await wake.getByRole("slider",{name:"Crosswind"}).count(),1);
   await visit("gl3/left",".prop-effects",/descending blade/i);
   await visit("gl3/drag",".drag-cost",/62 knots/);
   const wb=await visit("gl5/calc",".wb-lab");

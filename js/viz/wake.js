@@ -2,8 +2,9 @@
 // two paths at different times. They do not depict longitudinal spacing.
 // The rear section is a qualitative snapshot, never a separation clock.
 import { s } from "../core/util.js?v=9342e66129";
-import { frame,slider,chips,sceneClock } from "./base.js?v=9342e66129";
-import { responsive } from "./phone.js?v=9342e66129";
+import { frame,slider,chips,sceneClock,showPlayback } from "./base.js?v=9342e66129";
+import { flightView } from "./flight-view.js?v=9342e66129";
+import { wakeScene } from "./wake-scene.js?v=9342e66129";
 import { path,box,dot,group,many,line,arrow,poly,label,tick,blue,dim,gold,ink,red,bg,rad } from "./plot.js?v=9342e66129";
 import { metal,steel,edge,halo,hangar,ridges,pine,aircraft,flip } from "./drafting.js?v=9342e66129";
 
@@ -132,15 +133,27 @@ function rear(wind){
     (wind?label(wind>0?15:345,101,"Upwind",gold,wind>0?"start":"end",14)+
       arrow(wind>0?68:292,99,cores[wind>0?0:1],114,gold,1.3,5):"");
 }
-export const mount=responsive(build);
-function build(host,opts,phone,state){
+export function mount(host,opts={}){
+  const state=opts.draft?.state??{};
   const F=frame(host,{cls:"principle wake-flow capin",heading:true,corners:{tl:"Wake turbulence",tr:"AIM 7-4"}});
   const plot=s("svg",{viewBox:"0 0 360 236",class:"full",role:"img"},F.stage);
   let clock=null;
   let mode=state.mode??opts.initial?.mode??opts.mode??"land";
-  chips(F.ctrl,choices,mode,key=>{mode=key;draw();},{label:"Same-runway situation"});
+  chips(F.ctrl,choices,mode,key=>{
+    mode=key;
+    if(view.active)view.select(mode==="xw"?1:0);
+    view.restart();
+    draw();
+    showPlayback(F.stage);
+  },{label:"Same-runway situation"});
   const wind=slider(F.ctrl,{label:"Crosswind",min:-8,max:8,value:state.wind??3,fmt:windName,oninput:draw});
   const position=slider(F.ctrl,{label:"Jet position",min:0,max:100,value:state.position??72,fmt:progress,oninput:draw});
+  const view=flightView(F,{diagram:plot,views:[["Quarter",139,26],["Behind",180,7],["Side",90,4],["Above",180,90]],
+    duration:5.6,start:.9,loop:false,onView:draw,render:(ctx,camera)=>{
+      if(mode==="miss")camera.t=position.value/100;
+      wakeScene(ctx,camera,mode,mode==="xw"?wind.value:0);
+    }});
+  if(mode==="xw")view.select(1);
   function draw(){
     const cross=mode==="xw", missed=mode==="miss", v=wind.value;
     const windSide=v>0?"left":"right";
@@ -164,8 +177,11 @@ function build(host,opts,phone,state){
       `Go-around. ${progress(position.value)}. The wheels stay above the runway. ${position.value<46?"Wake trails the jet on final.":"Wake can settle over the runway behind the jet."}`:
       cross?`Rear view. ${windName(v)}. ${title}.`:
       `${choices.find(([key])=>key===mode)[1]}. ${title}. ${mode==="dep"?"You rotate earlier and climb above the jet’s departure path.":""}`);
-    F.explain(`<div aria-live="polite"><b>${title}</b><p>${body}</p></div><p class="assumptions">${missed?"Side view. The position slider shows the sequence, with no scale for distance or time.":cross?"A snapshot of possible drift. Terrain and changing wind can move wake in other directions.":"Two flights at different times. The paths show where wake may form. Angles and distances are exaggerated."}</p>`);
-    if(cross) {
+    const description=missed?"Red shows where wake could settle.":cross?"Changes in wind or terrain can shift the wake.":"Gold shows your flight at a different time."+(view.active?" Choose Diagram to compare both paths from the side.":"");
+    F.explain(`<div aria-live="polite"><b>${title}</b><p>${body}</p></div><p class="assumptions">${description} Distances and timing are illustrative.</p>`);
+    view.manual(missed);
+    view.draw(plot.getAttribute("aria-label").replace(/^Rear view\. /,""));
+    if(cross&&!view.active) {
       clock??=sceneClock(F);
       const spirals=plot.querySelectorAll("[data-core]");
       clock.update=time=>{for(const core of spirals)core.setAttribute("transform",`rotate(${(time*110*Number(core.dataset.core))%360})`);};
@@ -177,5 +193,8 @@ function build(host,opts,phone,state){
     }
   }
   draw();
-  return {destroy:()=>F.destroy(),snapshot:()=>({mode,wind:wind.value,position:position.value})};
+  return {destroy(){
+    if(opts.draft)opts.draft.state={mode,wind:wind.value,position:position.value};
+    F.destroy();
+  }};
 }

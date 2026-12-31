@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 import {groundPath,groundSample,stepPosition,advance} from "../js/viz/ground-track.js";
-import {approach} from "../js/viz/slip.js";
+import {approach,finalPose} from "../js/viz/slip.js";
+import {worldPoint} from "../js/viz/flight-view.js";
 
 const near=(n,v,t=1e-7)=>assert.ok(Math.abs(n-v)<t,n+" expected "+v);
 const rad=d=>d*Math.PI/180;
@@ -12,6 +13,29 @@ for(let kt=-15;kt<=15;kt++){
   near(crab.bank,0);near(crab.rudder,0);
   near(side.heading,0);near(Math.sign(side.bank),Math.sign(kt));near(side.rudder,-side.wing);
   assert.ok(fwd.heading*fwd.bank<0&&fwd.rudder*fwd.bank<0);
+  // The runway is y=0. Sample the actual rendered wheel positions,
+  // including pitch and bank, rather than just checking a caption.
+  for(const mode of ["crab","side","fwd"]){
+    let previous=Infinity;
+    for(let i=0;i<=50;i++){
+      const pose=finalPose(mode,kt,i/50);
+      const [left,right,nose]=[[-1,-4,-4],[-1,-4,4],[5,-4,0]].map(pt=>worldPoint(pose,...pt)[1]);
+      const clearance=Math.min(left,right,nose);
+      assert.ok(clearance<previous);
+      previous=clearance;
+      if(mode==="crab"||(!kt&&mode==="side")){
+        near(pose.aileron,0);near(pose.rudder,0);
+      }else{
+        assert.ok(pose.aileron*pose.bank>0&&pose.rudder*pose.bank<0);
+      }
+      if(i===50&&mode==="side"){
+        near(clearance,0);
+        assert.ok(nose>0);
+        near(Math.sign(left-right),Math.sign(kt));
+        if(kt)assert.ok(Math.abs(pose.aileron)>Math.abs(finalPose(mode,kt,0).aileron));
+      }else assert.ok(clearance>0);
+    }
+  }
 }
 let count=0;
 for(const mode of ["point","rect","s"]){
@@ -71,6 +95,40 @@ for(let from=0;from<360;from+=10) for(let kt=0;kt<=25;kt++){
 console.log(count,"maneuver, position and wind cases");
 await diagramTest(async({p,open,fit,press})=>{
   const slip=await open("wx2/crab",".slip-scene");
+  const scene=slip.locator(".flight-scene");
+  const camera=name=>press(slip.getByRole("button",{name,exact:true}));
+  const time=slip.locator('input[aria-label="Animation progress"]');
+  const wind=slip.locator('input[aria-label="Crosswind from"]');
+  const pixels=()=>scene.evaluate(canvas=>canvas.toDataURL());
+  await scene.waitFor();
+  await fit(slip);
+  assert.match(await scene.getAttribute("aria-label"),/Nose Right 9°/);
+  await time.fill("500");
+  const above=await pixels();
+  await camera("Rear");
+  assert.ok((await pixels())!==above);
+  await scene.press("ArrowLeft");
+  assert.equal(await slip.locator('.flight-cameras [aria-pressed=true]').count(),0);
+  await camera("Rear");
+  await camera("Sideslip");
+  await time.fill("1000");
+  assert.match(await scene.getAttribute("aria-label"),/right main normally touches first/);
+  const right=await pixels();
+  await camera("Reverse wind");
+  assert.equal(await wind.inputValue(),"-10");
+  assert.equal(await time.inputValue(),"1000");
+  assert.match(await scene.getAttribute("aria-label"),/left main normally touches first/);
+  assert.ok((await pixels())!==right);
+  await camera("Forward slip");await camera("Side");await fit(slip);
+  assert.match(await scene.getAttribute("aria-label"),/Nose Right.*descend more steeply/);
+  await time.fill("200");
+  const before=await pixels();
+  await camera("Step forward");
+  assert.ok((await pixels())!==before);
+  await camera("Reverse wind");
+  await camera("Crab");
+  await camera("Diagram");
+  assert.ok(await scene.isHidden());
   const wheels=()=>slip.evaluate(el=>{
     const svg=el.querySelector("svg.full");
     return [...svg.querySelectorAll(".rear-tire")].map(tire=>{
@@ -91,7 +149,7 @@ await diagramTest(async({p,open,fit,press})=>{
   await tab(slip,"side");
   assert.deepEqual(await read(slip),["Right low","Left","Aligned"]);
   for(const w of ["-15","0","15"]){
-    await slip.locator("input").fill(w);
+    await wind.fill(w);
     const [,left,right]=await wheels();
     near(right.y-left.y,2*.94*31*Math.sin(rad(+w*.77)),.001);
     if(w==="0")assert.deepEqual(await read(slip),["Level","Coordinated","Aligned"]);
@@ -111,11 +169,23 @@ await diagramTest(async({p,open,fit,press})=>{
   await tab(slip,"crab");
   assert.ok(await fin()<0);
   assert.ok((await wheels())[0].x>180);
-  await slip.locator("input").fill("-15");
+  await wind.fill("-15");
   assert.ok(await fin()>0);
   await tab(slip,"side");
-  await slip.locator("input").fill("0");
+  await wind.fill("0");
   assert.ok(Math.abs(await fin())<1);
+  assert.ok(await slip.getByRole("button",{name:"Reverse wind"}).isDisabled());
+  const landing=await open("fl8/xwind/view/2",".slip-scene");
+  const runway=landing.locator(".flight-scene");
+  assert.match(await runway.getAttribute("aria-label"),/right main normally touches first/);
+  await press(landing.getByRole("button",{name:"Reverse crosswind"}));
+  assert.equal(await landing.locator('input[aria-label="Wind from"]').inputValue(),"230");
+  assert.match(await runway.getAttribute("aria-label"),/left main normally touches first/);
+  await landing.locator('input[aria-label="Wind speed"]').fill("30");
+  assert.match(await runway.getAttribute("aria-label"),/Crosswind above limit.*Headwind 23 kt/);
+  assert.ok(await landing.locator(".flight-cameras").isHidden());
+  await landing.locator('input[aria-label="Wind speed"]').fill("15");
+  assert.ok(await landing.locator(".flight-cameras").isVisible());
   const f=await open("fl6/rect",".track-scene");
   await fit(f);
   const go=()=>press(f.getByRole("button",{name:"Step"}));

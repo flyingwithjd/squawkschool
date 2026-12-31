@@ -1,6 +1,25 @@
 import assert from "node:assert/strict";
+import {jetWake} from "../js/viz/wake-scene.js";
 import {contributions} from "../js/viz/dragcurve.js";
 import {diagramTest} from "./viz-driver.mjs";
+
+// The jet does not lay fresh wake beyond its touchdown or before
+// rotation. A go-around continues generating wake over the runway.
+const arrival=jetWake("land",0,1), departure=jetWake("dep",0,1);
+assert.ok(arrival.last<arrival.jet);
+assert.ok(departure.first>arrival.last && departure.first<departure.jet);
+const roll=jetWake("dep",0,0);
+assert.ok(roll.first>roll.last);
+assert.equal(jetWake("after",0,1).first,departure.first);
+assert.equal(jetWake("miss",0,1).last,arrival.jet);
+for (let w=-8;w<=8;w++) {
+  const left=jetWake("xw",w,1),right=jetWake("xw",-w,1);
+  const [x,y,z]=left.core(left.first,-1);
+  assert.ok(y<left.core(left.last,-1)[1]);
+  assert.equal(z,-right.core(x,1)[2]);
+  if(w===3)assert.equal(z,left.core(left.last,-1)[2]);
+  assert.ok(z<left.core(x,1)[2]);
+}
 const speeds=Array.from({length:91},(_,i)=>i+55);
 for(const k of speeds){
   const {induced,parasite,total,power}=contributions(k);
@@ -20,6 +39,37 @@ await diagramTest(async({p,open,press,fit})=>{
     await fit(chart,44);
   }
   const wake=await open("gl3/vortex",".viz.wake-flow");
+  const canvas=wake.locator("canvas.flight-scene");
+  const picture=()=>canvas.evaluate(c=>c.toDataURL());
+  const seek=wake.getByRole("slider",{name:"Animation progress"});
+  for(const mode of ["land","dep","after","miss","xw"]){
+    await press(wake.locator("[data-v="+mode+"]"));
+    const manual=mode==="miss";
+    const range=manual?wake.getByRole("slider",{name:"Jet position"}):seek;
+    assert.equal(await seek.isVisible(),!manual);
+    await range.fill("0");
+    const before=await picture();
+    await range.fill(manual?"90":"900");
+    assert.ok(before!==await picture(),mode+" jet must move");
+    const frames=new Set();
+    for (const name of ["Behind","Above","Side","Quarter"]) {
+      await press(wake.getByRole("button",{name,exact:true}));
+      frames.add(await picture());
+    }
+    assert.equal(frames.size,4);
+    await fit(wake,44);
+  }
+  const previous=await picture();
+  await wake.getByRole("slider",{name:"Crosswind"}).fill("-3");
+  assert.ok(previous!==await picture());
+  await seek.fill("1000");
+  await press(wake.getByRole("button",{name:"Replay",exact:true}));
+  await p.waitForFunction(()=>Number(document.querySelector(".flight-timeline input").value)>0);
+  await press(wake.getByRole("button",{name:"Pause",exact:true}));
+  const still=await picture();
+  await p.waitForTimeout(90);
+  assert.ok(still===await picture());
+  await press(wake.locator(".flight-diagram"));
   for(const [mode,first,last] of [["land","Jet lands","You land"],["dep","You rotate","Jet rotates"],["after","You land","Jet rotates"]]){
     await press(wake.locator("[data-v="+mode+"]"));
     const at=async t=>Number(await wake.locator("svg").getByText(t,{exact:true}).getAttribute("x"));
