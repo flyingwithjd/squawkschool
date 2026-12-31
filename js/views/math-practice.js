@@ -1,7 +1,7 @@
-import { visitState } from "../core/navigation.js?v=352907c997";
-import { h, loadPart } from "../core/util.js?v=352907c997";
+import { visitState } from "../core/navigation.js?v=9342e66129";
+import { h, loadPart } from "../core/util.js?v=9342e66129";
 
-import { revealStudyPanel } from "./studyhelp.js?v=352907c997";
+import { revealStudyPanel } from "./studyhelp.js?v=9342e66129";
 
 // The optional practice stays inside the reading. Keep its controls, art
 // and example bank out of the first load, including on a direct lesson link.

@@ -1,10 +1,10 @@
-import {profile} from "./pilot-profile.js?v=352907c997";
-import {cumulus} from "./weather-art.js?v=352907c997";
-import { mapBackground,runwayIcon } from "./map-ink.js?v=352907c997";
+import {profile} from "./pilot-profile.js?v=9342e66129";
+import {cumulus} from "./weather-art.js?v=9342e66129";
+import { mapBackground,runwayIcon } from "./map-ink.js?v=9342e66129";
 // Training airport plan and night sight picture. Orientation, signs and
 // holding side matter here. Geometry is for recognition only.
-import { ink, dim, blue, red, gold, line, path, dot, group, box, label, many, num } from "./plot.js?v=352907c997";
-import { metal, steel, edge, shadow, halo, overhead, hangar, bracket, badge } from "./drafting.js?v=352907c997";
+import { ink, dim, blue, red, gold, line, path, dot, group, box, label, many, num } from "./plot.js?v=9342e66129";
+import { metal, steel, edge, shadow, halo, overhead, hangar, bracket, badge } from "./drafting.js?v=9342e66129";
 
 function crossing(x,y,size=1) {
   return group(box(-15,-9,30,18,"#101b27",edge,0)+

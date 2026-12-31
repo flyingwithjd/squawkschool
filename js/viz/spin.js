@@ -1,9 +1,9 @@
 // AFH 5, figs 5-16 through 5-18. Conceptual 3/4 view, elapsed time
 // and size deliberately uncalibrated. No turn count is a cue to act.
-import { frame,chips } from "./base.js?v=352907c997";
-import { s } from "../core/util.js?v=352907c997";
-import { path,line,many,label,box,dot,grid,ink,dim,gold,red,group } from "./plot.js?v=352907c997";
-import { aircraft,steel,edge,bracket } from "./drafting.js?v=352907c997";
+import { frame,chips } from "./base.js?v=9342e66129";
+import { s } from "../core/util.js?v=9342e66129";
+import { path,line,many,label,box,dot,grid,ink,dim,gold,red,group } from "./plot.js?v=9342e66129";
+import { aircraft,steel,edge,bracket } from "./drafting.js?v=9342e66129";
 
 const states={
   entry:["Entry","Stall + yaw","Reaches stall","Slowing","Uneven lift and drag start a roll and yaw that feed each other. A skid on the turn to final is especially hazardous if you also pull back.",61,30,7,"M216 108Q272 115 338 142"],

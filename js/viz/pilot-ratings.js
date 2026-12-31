@@ -1,10 +1,10 @@
 // Pilot category and class under 14 CFR 61.5. These are visual comparisons,
 // not a determination that any individual may fly the pictured aircraft.
-import { h } from "../core/util.js?v=352907c997";
-import { chips } from "./base.js?v=352907c997";
-import { weatherWindow } from "./weather-window.js?v=352907c997";
-import { ink, gold, grid, label, line, muted, group } from "./plot.js?v=352907c997";
-import { profile } from "./rating-art.js?v=352907c997";
+import { h } from "../core/util.js?v=9342e66129";
+import { chips } from "./base.js?v=9342e66129";
+import { weatherWindow } from "./weather-window.js?v=9342e66129";
+import { ink, gold, grid, label, line, muted, group } from "./plot.js?v=9342e66129";
+import { profile } from "./rating-art.js?v=9342e66129";
 
 const pairs=[
   ["nose","tail","same","Two landplanes, one rating",

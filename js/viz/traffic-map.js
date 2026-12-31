@@ -1,10 +1,10 @@
 // North-up surface and caller shared between the listening exercise
 // and the student's position reports. Markings and aircraft enlarged.
-import { s } from "../core/util.js?v=352907c997";
-import {paintNumber} from "./number-paint.js?v=352907c997";
-import { hills,road,river,town,compassNorth } from "./map-ink.js?v=352907c997";
-import { creek,townRoad,accessRoad } from "./pattern-ground.js?v=352907c997";
-import { topPlane } from "./shapes.js?v=352907c997";
+import { s } from "../core/util.js?v=9342e66129";
+import {paintNumber} from "./number-paint.js?v=9342e66129";
+import { hills,road,river,town,compassNorth } from "./map-ink.js?v=9342e66129";
+import { creek,townRoad,accessRoad } from "./pattern-ground.js?v=9342e66129";
+import { topPlane } from "./shapes.js?v=9342e66129";
 
 const gold = "#ffbf5f", ink = "#ebf3fd", muted = "#a7bbd2", blue = "#20354b";
 

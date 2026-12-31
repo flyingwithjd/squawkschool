@@ -1,9 +1,9 @@
 // ARROW is a memory aid. The examples deliberately omit official forms,
 // seals, real registrations and owner data. The pilot inspects each field.
-import { htmlScene } from "./kit.js?v=352907c997";
-import { h, s } from "../core/util.js?v=352907c997";
-import { revealInPlace } from "./reveal-in-place.js?v=352907c997";
-import { recordArt } from "./record-art.js?v=352907c997";
+import { htmlScene } from "./kit.js?v=9342e66129";
+import { h, s } from "../core/util.js?v=9342e66129";
+import { revealInPlace } from "./reveal-in-place.js?v=9342e66129";
+import { recordArt } from "./record-art.js?v=9342e66129";
 
 const papers = [
   ["A","Airworthiness","standard"],

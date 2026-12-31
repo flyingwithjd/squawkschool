@@ -1,10 +1,10 @@
-import { GOLD, IVORY } from "./wire-palette.js?v=352907c997";
+import { GOLD, IVORY } from "./wire-palette.js?v=9342e66129";
 // Fictional airspace model. Every airport is at sea level and the ground
 // is flat. The profile exercise uses the same floors and radii. AIM 3-2.
-import {layers} from "./airspace-data.js?v=352907c997";
-import { frame, chips } from "./base.js?v=352907c997";
-import { placeProjected } from "./label-layout.js?v=352907c997";
-import { planeStage } from "./planestage.js?v=352907c997";
+import {layers} from "./airspace-data.js?v=9342e66129";
+import { frame, chips } from "./base.js?v=9342e66129";
+import { placeProjected } from "./label-layout.js?v=9342e66129";
+import { planeStage } from "./planestage.js?v=9342e66129";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";

@@ -1,8 +1,8 @@
 // Resolve the printed citations used in lessons, quizzes and assigned pages.
 // No browser state. The standalone instructor demo can compile the same links.
-import { phakUrl, afhUrl, aimUrl, regulationUrl, appendixUrl, gumpsRef, studyManualLinks } from "../../data/source-links.js?v=352907c997";
-import { esc } from "./util.js?v=352907c997";
-import { FIGS, figLink } from "../../data/figures.js?v=352907c997";
+import { phakUrl, afhUrl, aimUrl, regulationUrl, appendixUrl, gumpsRef, studyManualLinks } from "../../data/source-links.js?v=9342e66129";
+import { esc } from "./util.js?v=9342e66129";
+import { FIGS, figLink } from "../../data/figures.js?v=9342e66129";
 
 const FAA = "https://www.faa.gov";
 const PHAK_T = ["", "Introduction to Flying", "Aeronautical Decision-Making", "Aircraft Construction", "Principles of Flight", "Aerodynamics of Flight", "Flight Controls", "Aircraft Systems", "Flight Instruments", "Flight Manuals and Other Documents", "Weight and Balance", "Aircraft Performance", "Weather Theory", "Aviation Weather Services", "Airport Operations", "Airspace", "Navigation", "Aeromedical Factors"];

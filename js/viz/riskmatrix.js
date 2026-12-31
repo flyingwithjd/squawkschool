@@ -1,13 +1,13 @@
 // FAA-H-8083-2A fig. 4-1. Each rating belongs to a single illustrative
 // hazard. These judgments are fixed examples, never live go/no-go advice.
-import { htmlScene } from "./kit.js?v=352907c997";
-import { h } from "../core/util.js?v=352907c997";
+import { htmlScene } from "./kit.js?v=9342e66129";
+import { h } from "../core/util.js?v=9342e66129";
 
-import { ink,dim,bg,blue,red,gold,line,path,dot,group,box,arrow,many } from "./plot.js?v=352907c997";
-import { metal,steel,edge,shadow,overhead } from "./drafting.js?v=352907c997";
-import { river,town,hills,lake,runwayIcon } from "./map-ink.js?v=352907c997";
+import { ink,dim,bg,blue,red,gold,line,path,dot,group,box,arrow,many } from "./plot.js?v=9342e66129";
+import { metal,steel,edge,shadow,overhead } from "./drafting.js?v=9342e66129";
+import { river,town,hills,lake,runwayIcon } from "./map-ink.js?v=9342e66129";
 
-import { riskLevels } from "../../data/lesson-tables.js?v=352907c997";
+import { riskLevels } from "../../data/lesson-tables.js?v=9342e66129";
 
 const likelihood = [
   ["Probable","Prob.","could happen repeatedly"],

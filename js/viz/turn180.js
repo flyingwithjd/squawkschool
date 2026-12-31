@@ -1,12 +1,12 @@
 // AFH 18. A turn is conditional on terrain and a safe route. Compare the
 // same time in a moving air mass and in still air. No predicted cloud edge.
-import {slider,chips} from "./base.js?v=352907c997";
-import {weatherWindow} from "./weather-window.js?v=352907c997";
-import {levelTurn} from "./turn-rate.js?v=352907c997";
-import {headingText} from "./magnetic-card.js?v=352907c997";
-import {hi} from "./round-gauges.js?v=352907c997";
-import {edge,steel,halo,overhead,shadow} from "./drafting.js?v=352907c997";
-import {box,arrow,line,dot,path,label,poly,grid,many,group,ink,dim,gold,blue,rad} from "./plot.js?v=352907c997";
+import {slider,chips} from "./base.js?v=9342e66129";
+import {weatherWindow} from "./weather-window.js?v=9342e66129";
+import {levelTurn} from "./turn-rate.js?v=9342e66129";
+import {headingText} from "./magnetic-card.js?v=9342e66129";
+import {hi} from "./round-gauges.js?v=9342e66129";
+import {edge,steel,halo,overhead,shadow} from "./drafting.js?v=9342e66129";
+import {box,arrow,line,dot,path,label,poly,grid,many,group,ink,dim,gold,blue,rad} from "./plot.js?v=9342e66129";
 
 const speed=100;
 export function reversal(bank,wind,degrees){

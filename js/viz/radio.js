@@ -1,14 +1,14 @@
 // Unscored pronunciation and CTAF listening practice. Share the same local
 // clips and spelling table as Radio. Free typing stays in this lesson only.
-import { chips } from "./base.js?v=352907c997";
-import { h, s } from "../core/util.js?v=352907c997";
-import { PHONETIC, DIGITS_WORD, validTail } from "../../radio/js/callsign.js?v=352907c997";
-import { lessonVoice } from "./lesson-voice.js?v=352907c997";
-import { examples, callParts } from "./radio-examples.js?v=352907c997";
+import { chips } from "./base.js?v=9342e66129";
+import { h, s } from "../core/util.js?v=9342e66129";
+import { PHONETIC, DIGITS_WORD, validTail } from "../../radio/js/callsign.js?v=9342e66129";
+import { lessonVoice } from "./lesson-voice.js?v=9342e66129";
+import { examples, callParts } from "./radio-examples.js?v=9342e66129";
 
-import { grid,path,box,line,dot,label,ink,gold,dim } from "./plot.js?v=352907c997";
-import { compassNorth,hills,river,road,town } from "./map-ink.js?v=352907c997";
-import { caller,circuit,fieldBase } from "./traffic-map.js?v=352907c997";
+import { grid,path,box,line,dot,label,ink,gold,dim } from "./plot.js?v=9342e66129";
+import { compassNorth,hills,river,road,town } from "./map-ink.js?v=9342e66129";
+import { caller,circuit,fieldBase } from "./traffic-map.js?v=9342e66129";
 
 const positions={
   in:["10 miles south","3,500 feet · Inbound to land","Flying north toward the field from ten miles south. The range line measures distance."],

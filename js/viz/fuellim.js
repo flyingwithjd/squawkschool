@@ -1,8 +1,8 @@
 // A plan-view schematic for Flight Lab. The blue fill encodes usable
 // quantity, not the real shape of the fuel surface or a gauge reading.
-import { chips, slider } from "./base.js?v=352907c997";
-import { h, s } from "../core/util.js?v=352907c997";
-import { CAP, UNUSE, fuelFeedback, fuelState } from "./fuel-state.js?v=352907c997";
+import { chips, slider } from "./base.js?v=9342e66129";
+import { h, s } from "../core/util.js?v=9342e66129";
+import { CAP, UNUSE, fuelFeedback, fuelState } from "./fuel-state.js?v=9342e66129";
 
 function fuelDiagram() {
   const root = h("div",{class:"ft-plane","aria-hidden":"true"});

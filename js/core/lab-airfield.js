@@ -1,4 +1,4 @@
-import { heading } from "./circuit.js?v=352907c997";
+import { heading } from "./circuit.js?v=9342e66129";
 
 const aim = "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/";
 const afh = "https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/";

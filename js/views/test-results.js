@@ -1,7 +1,7 @@
-import { QUESTIONS, LESSONS, secKey } from "../../data/catalog.js?v=352907c997";
-import { reachedSet, isReached } from "../core/progress.js?v=352907c997";
-import { pagesOf } from "../core/flow.js?v=352907c997";
-import { esc } from "../core/util.js?v=352907c997";
+import { QUESTIONS, LESSONS, secKey } from "../../data/catalog.js?v=9342e66129";
+import { reachedSet, isReached } from "../core/progress.js?v=9342e66129";
+import { pagesOf } from "../core/flow.js?v=9342e66129";
+import { esc } from "../core/util.js?v=9342e66129";
 
 // Lessons to restudy after a test, most missed first. Links go to the page that produced the most misses in that lesson.
 export function studyRecs(queue, got) {

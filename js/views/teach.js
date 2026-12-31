@@ -1,12 +1,12 @@
-import { replacePath } from "../core/route.js?v=352907c997";
+import { replacePath } from "../core/route.js?v=9342e66129";
 // Open the course drawing in isolation. Teaching never creates a visit
 // to the lesson, submits a check or marks a saved checklist complete.
-import { loadLesson } from "./lesson-content.js?v=352907c997";
-import { lessonVisual, pageCases, caseIllustration } from "./lesson-visual.js?v=352907c997";
-import { icon, copyPageLink, followInspection } from "./study-tools.js?v=352907c997";
-import { citationLinks, pohLocator } from "../core/publications.js?v=352907c997";
-import { h } from "../core/util.js?v=352907c997";
-import { LESSONS } from "../../data/catalog.js?v=352907c997";
+import { loadLesson } from "./lesson-content.js?v=9342e66129";
+import { lessonVisual, pageCases, caseIllustration } from "./lesson-visual.js?v=9342e66129";
+import { icon, copyPageLink, followInspection } from "./study-tools.js?v=9342e66129";
+import { citationLinks, pohLocator } from "../core/publications.js?v=9342e66129";
+import { h } from "../core/util.js?v=9342e66129";
+import { LESSONS } from "../../data/catalog.js?v=9342e66129";
 
 export async function prepareTeaching(id,sid,tab,focus) {
   const lesson=Object.hasOwn(LESSONS,id)?await loadLesson(id,focus):null;

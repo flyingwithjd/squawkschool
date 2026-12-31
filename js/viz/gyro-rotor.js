@@ -1,5 +1,5 @@
-import {rad,path,line,dot,group,many,ink,blue,gold,bg} from "./plot.js?v=352907c997";
-import {steel,metal,edge,shadow} from "./drafting.js?v=352907c997";
+import {rad,path,line,dot,group,many,ink,blue,gold,bg} from "./plot.js?v=9342e66129";
+import {steel,metal,edge,shadow} from "./drafting.js?v=9342e66129";
 
 // Orthographic 3D. X right, Y down, Z out of the clock face toward the
 // student. Spin is local to the wheel. The fixed reference ring never spins.

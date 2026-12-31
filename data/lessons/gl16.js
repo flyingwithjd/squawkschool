@@ -1,4 +1,4 @@
-import { riskComparison } from "../lesson-tables.js?v=352907c997";
+import { riskComparison } from "../lesson-tables.js?v=9342e66129";
 // GL16 · Aeronautical Decision Making. Sources: PHAK Ch 2; Risk Management Handbook (FAA-H-8083-2A) Ch 4, 6; AC 60-22.
 const Q = (id, t, q, c, why, src, table) => ({ id, t, q, c, a: 0, why, src, ...(table && { table }) });
 export default {

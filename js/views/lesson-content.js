@@ -1,11 +1,11 @@
 // Content is also used inside quiz review. A student opening a paragraph
 // there doesn't need a lesson toolbar, a diagram renderer or a new route.
-import { LESSONS } from "../../data/catalog.js?v=352907c997";
-import { LESSON_INFO } from "../../data/references.js?v=352907c997";
-import { PAGE_ORDER } from "../../data/order.js?v=352907c997";
-import { mergeSections } from "./merge-sections.js?v=352907c997";
+import { LESSONS } from "../../data/catalog.js?v=9342e66129";
+import { LESSON_INFO } from "../../data/references.js?v=9342e66129";
+import { PAGE_ORDER } from "../../data/order.js?v=9342e66129";
+import { mergeSections } from "./merge-sections.js?v=9342e66129";
 
-import { loadPart } from "../core/util.js?v=352907c997";
+import { loadPart } from "../core/util.js?v=9342e66129";
 
 const content = path => loadPart(import.meta.url,`../../data/${path}.js`);
 
@@ -14,7 +14,7 @@ export async function loadLesson(id, focus) {
   const [base, extra, memory] = await Promise.all([
     content("text/"+id),
     LESSON_INFO[id].textx ? content("text/x/"+id) : null,
-    id==="mn1" && focus?.includes("-") ? import("../viz/mnemo.js?v=352907c997") : null
+    id==="mn1" && focus?.includes("-") ? import("../viz/mnemo.js?v=9342e66129") : null
   ]);
   return {
     ...LESSONS[id], memory, ...LESSON_INFO[id], ...base.default, reasoning:base.reasoning,

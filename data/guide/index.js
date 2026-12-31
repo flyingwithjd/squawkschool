@@ -1,7 +1,7 @@
 // Both the lesson and a completed study session use these page keys.
 // Keep the recap independent of the lesson renderer and its citations.
-import { LESSONS } from "../catalog.js?v=352907c997";
-import { loadPart } from "../../js/core/util.js?v=352907c997";
+import { LESSONS } from "../catalog.js?v=9342e66129";
+import { loadPart } from "../../js/core/util.js?v=9342e66129";
 
 export function loadGuide(id) {
   if (typeof id !== "string" || !Object.hasOwn(LESSONS, id)) throw new Error("Unknown lesson.");

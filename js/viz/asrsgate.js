@@ -1,8 +1,8 @@
 // A single route with separate questions about timing and conduct.
-import {chips,slider} from "./base.js?v=352907c997";
-import {weatherWindow} from "./weather-window.js?v=352907c997";
-import {path,box,grid,label,line,many,dot,green,ink,gold,dim,blue,red} from "./plot.js?v=352907c997";
-import {overhead,edge,shadow,steel,halo} from "./drafting.js?v=352907c997";
+import {chips,slider} from "./base.js?v=9342e66129";
+import {weatherWindow} from "./weather-window.js?v=9342e66129";
+import {path,box,grid,label,line,many,dot,green,ink,gold,dim,blue,red} from "./plot.js?v=9342e66129";
+import {overhead,edge,shadow,steel,halo} from "./drafting.js?v=9342e66129";
 
 const events=[
   ["Mistake","You misheard ground and took the wrong turn.",""],

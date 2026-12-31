@@ -1,8 +1,8 @@
 // A practice leg in level VFR cruise below 18,000 ft MSL, with a
 // fixed 8-degree left wind correction. Each new course is a fresh leg.
 // This isolates §91.159(a), independent of picking a safe altitude.
-import { h, s } from "../core/util.js?v=352907c997";
-import { chips, frame, slider } from "./base.js?v=352907c997";
+import { h, s } from "../core/util.js?v=9342e66129";
+import { chips, frame, slider } from "./base.js?v=9342e66129";
 
 const plane=new URL("../../assets/skyhawk-overhead.webp",import.meta.url).href;
 const degrees=n=>String(n).padStart(3,"0")+"°";
