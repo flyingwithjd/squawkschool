@@ -1,6 +1,6 @@
-import {voiceLabel,voiceSize} from "./voice-setup.js?v=9c1dee524a";
-import {incompleteCheckIn} from "./guidance.js?v=9c1dee524a";
-import {$,icon} from "./ui.js?v=9c1dee524a";
+import {voiceLabel,voiceSize} from "./voice-setup.js?v=54a36a9c61";
+import {incompleteCheckIn} from "./guidance.js?v=54a36a9c61";
+import {$,icon} from "./ui.js?v=54a36a9c61";
 
 // Practice stays in the Help sheet. It uses the same speech
 // recognizer as COM, but only previews a call against the paused world.

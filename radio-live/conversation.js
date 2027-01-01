@@ -1,12 +1,12 @@
 // Private, synchronous second reading of a pilot transmission. The scorer only
 // knows words. The original evaluator owns identity, positions, numeric data,
 // readbacks and all authority to move. Never substitute the expected answer.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=9c1dee524a";
-import {classify,combine} from "./pilot-intent.js?v=9c1dee524a";
-import {currentOffer,answerOffer,reviewReply} from "./dialogue.js?v=9c1dee524a";
-import {namedTraffic} from "../radio/js/pilot-meaning.js?v=9c1dee524a";
-import {trafficReview} from "./traffic-report.js?v=9c1dee524a";
-import {speechTerms} from "./pilot-features.js?v=9c1dee524a";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=54a36a9c61";
+import {classify,combine} from "./pilot-intent.js?v=54a36a9c61";
+import {currentOffer,answerOffer,reviewReply} from "./dialogue.js?v=54a36a9c61";
+import {namedTraffic} from "../radio/js/pilot-meaning.js?v=54a36a9c61";
+import {trafficReview} from "./traffic-report.js?v=54a36a9c61";
+import {speechTerms} from "./pilot-features.js?v=54a36a9c61";
 
 const negate=/\b(?:negative|never|no|not|cannot|can t|cant|don t|dont|unable|won t|wont|didn t|haven t|aren t|isn t|without|except|cancel|instead|disregard)\b/;
 const clearance=/\b(?:cleared|clearance|line up|lining up|take ?off|roll(?:ing)?|tak(?:e|ing) (?:the )?(?:active|runway)|across|active runway|enter(?:ing)?|taxi(?:ing)? onto|cross(?:ing)?|hold(?:ing)? position|go around|going around|squawk|maintain|climb|descend|turn(?:ing)? (?:left|right))\b/;
@@ -19,6 +19,17 @@ const noAction=/\b(?:emergency|mayday|pan pan|smoke|fire|failure|failed|fuel lea
 const numbers=/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|niner|hundred|thousand|point|decimal|\d+[a-z]?)\b/;
 const suspect=/\b(?:alpha|bravo|charlie|delta|echo|foxtrot|golf|hotel|india|juliet|kilo|lima|mike|november|oscar|papa|quebec|romeo|sierra|tango|uniform|victor|whiskey|xray|yankee|zulu)\b/;
 const normalize=s=>s.replace(/\s+/g," ").trim();
+// These are requests for directions. In isolation “take us through” and
+// “to the runway” look like movement to the surface readback parser.
+// Match the complete question so a route, refusal or hold cannot disappear.
+function directionsOnly(body,phase){
+  const request=body.replace(/^(?:could|can|would|will) you /,"");
+  return /^(?:take|lead|guide|walk|talk) (?:me|us) through(?: there| that| this| the (?:turns|route))? in (?:small(?:er)? )?(?:steps|pieces|chunks|stages|sections)(?: as we go)?$/.test(request)||
+    /^(?:can|could) (?:i|we) (?:have|get) (?:that|this|the (?:route|instructions)) in small(?:er)? (?:steps|pieces|chunks|sections)$/.test(body)||
+    /^(?:mind (?:leading|guiding|walking|talking)|lead|guide|walk|talk) (?:me|us) through the turns$/.test(request)||
+    /^(?:(?:i|we) could use someone to )?(?:show (?:me|us) the way|guide (?:me|us)) to the runway$/.test(request)||
+    phase==="ramp"&&/^(?:i|we) (?:cannot|can t|cant) find (?:my|our) way out of here$/.test(body);
+}
 const radioState=new Set(["ramp","spot","atis","clear","taxiRead","first","last","via","park","taxiBack","taxiLimit","limit","bay","exitGround"]);
 const requests=new Set(["groundStart","taxiRequest","departureCheck","depart","groundPlan","bayChoice","service"]);
 const withKey=(decision,intent)=>({...decision,understood:intent});
@@ -264,6 +275,14 @@ export function understand(world,text,voice,p,parse,model){
     return {act:"repeat",slow:intent==="slow",understood:intent};
   }
   if(mandatory||/\b(?:taxi via|taxiing onto|take the active|entered|affirmative cleared|airborne|touching down|clearing|vacating|squawking|heading assigned|squawk code)\b/.test(body))return p;
+  // Only ask for a shorter instruction while stopped after hearing Ground.
+  // The result may never copy a clearance or initiate movement.
+  if(ground&&ack&&intent==="progressive"&&need==="taxiRead"&&p.issue&&!numbered&&!suspect.test(body)){
+    const route=w.surfaceRoute,order=route?.issued;
+    if(order&&!w.pending&&!route.moving&&!w.pilot?.ground?.motion&&!route.holdDue&&
+       !order.wait&&!order.cross&&!order.runwayChange&&directionsOnly(body,own.phase))
+      return checked(answer("request progressive taxi"),"taxiHelp");
+  }
   if(ground&&intent==="progressive"&&radioState.has(need)&&
       /\b(?:help|turns?|leg|directions?|piece|chunks?|sections?|steps?|progressive|lead|split|break|guide|guidance|talk|route|way|familiar|new here|turned around|instructions|walk|walking|lost|taxiway|first|as we go|one at a time|unfamiliar)\b/.test(body)&&
       !/\b(?:ident|departure frequency|heading|traffic in sight|downwind|final|near miss|engine|weather|run up|brake|flat tire)\b/.test(body)&&(!negative||/\bnot (?:familiar|sure where)\b/.test(body))&&

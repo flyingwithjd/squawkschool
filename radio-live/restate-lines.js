@@ -1,6 +1,6 @@
 // Read only a missing item from an issued code/frequency pair. "Contact"
 // would be a premature change of controller before the actual handoff.
-import {radarCodes,numberWords,radarFrequency} from "./radar-lines.js?v=9c1dee524a";
+import {radarCodes,numberWords,radarFrequency} from "./radar-lines.js?v=54a36a9c61";
 
 export function restatements(){
   const lines=new Map();

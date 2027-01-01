@@ -180,6 +180,15 @@ for(const stage of ["first","cross","repeated","partial","prompt","wait"]){
   assert.equal(lastInstruction(w).address,w.cs.fullSpoken);
   const wrong=flight.help().example.replace(/five left/i,"five right");
   s.send(wrong,{issue:true});
+  // A single incorrect hold point gets a focused correction first.
+  // It must not replace the full instruction available for a repeat.
+  const fix=reply(s);
+  assert.equal(fix.key,"ground.readStop5L");
+  assert.match(fix.text,/negative, hold short of Runway five left/i);
+  assert.equal(lastInstruction(w).serial,order.serial);
+  assert.equal(w.need,"taxiRead");
+  assert.ok(!w.surfaceRoute.moving);
+  assert.equal(s.send(id("say again")).act,"repeat");
   s.until(()=>air.active?.repeat);
   const corrected=air.active;
   assert.equal(corrected.key,order.key);

@@ -1,9 +1,9 @@
-import {departureCheck} from "../radio/js/frequency-pilot.js?v=9c1dee524a";
-import {taxiQuestion,taxiReportDue} from "./taxi-watch.js?v=9c1dee524a";
-import {readbackCue} from "./readback-turn.js?v=9c1dee524a";
-import {canUpdatePosition} from "./ctaf.js?v=9c1dee524a";
-import {remainingTaxiPart} from "./taxi-readback.js?v=9c1dee524a";
-import {speakRunway} from "../radio/js/callsign.js?v=9c1dee524a";
+import {departureCheck} from "../radio/js/frequency-pilot.js?v=54a36a9c61";
+import {taxiQuestion,taxiReportDue} from "./taxi-watch.js?v=54a36a9c61";
+import {readbackCue} from "./readback-turn.js?v=54a36a9c61";
+import {canUpdatePosition} from "./ctaf.js?v=54a36a9c61";
+import {remainingTaxiPart} from "./taxi-readback.js?v=54a36a9c61";
+import {speakRunway} from "../radio/js/callsign.js?v=54a36a9c61";
 
 // The short cue stays separate from examples and from the full Help page.
 // Nothing here sends a call, moves the airplane or grades it.

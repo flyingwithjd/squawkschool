@@ -1,4 +1,4 @@
-import {box,dot,line,clamp} from "./aerodrome.js?v=9c1dee524a";
+import {box,dot,line,clamp} from "./aerodrome.js?v=54a36a9c61";
 
 // Gate, taxi lead-in and parking envelope use the same chart points as
 // the moving jet. Draw below signs and markings, in the fixed field frame.

@@ -1,8 +1,8 @@
 // One speech engine per radio tab, across practice, the briefing and flights.
 // The initial check is cache metadata only. Nothing opens the microphone here.
-import {pilotSpeech} from "../radio/js/pilot-speech.js?v=9c1dee524a";
+import {pilotSpeech} from "../radio/js/pilot-speech.js?v=54a36a9c61";
 import {downloadSize} from "../radio/js/pilot-pack.mjs?pack=8";
-import {icon} from "./icons.js?v=9c1dee524a";
+import {icon} from "./icons.js?v=54a36a9c61";
 
 let engine;
 export function radioVoice(){return engine??=pilotSpeech({defer:true});}

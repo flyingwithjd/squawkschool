@@ -1,15 +1,15 @@
-import {advanceTravel} from "./travel-clock.js?v=9c1dee524a";
-import {warmLanguage,canCheckCall,classify} from "./service.js?v=9c1dee524a";
-import {sameAnswer} from "./replies.js?v=9c1dee524a";
-import {stationHesitation} from "../radio/js/radio-lexicon.js?v=9c1dee524a";
-import {incompleteCheckIn} from "./guidance.js?v=9c1dee524a";
-import {examplePauses} from "./example.js?v=9c1dee524a";
-import {createRadioAudio} from "../radio/js/audio.js?v=9c1dee524a";
-import {radioVoice} from "./voice-setup.js?v=9c1dee524a";
-import {radioParts} from "./channel.js?v=9c1dee524a";
-import {decodeTake} from "./clip-time.js?v=9c1dee524a";
-import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=9c1dee524a";
-import {overlapGate} from "../radio/js/overlap.js?v=9c1dee524a";
+import {advanceTravel} from "./travel-clock.js?v=54a36a9c61";
+import {warmLanguage,canCheckCall,classify} from "./service.js?v=54a36a9c61";
+import {sameAnswer} from "./replies.js?v=54a36a9c61";
+import {stationHesitation} from "../radio/js/radio-lexicon.js?v=54a36a9c61";
+import {incompleteCheckIn} from "./guidance.js?v=54a36a9c61";
+import {examplePauses} from "./example.js?v=54a36a9c61";
+import {createRadioAudio} from "../radio/js/audio.js?v=54a36a9c61";
+import {radioVoice} from "./voice-setup.js?v=54a36a9c61";
+import {radioParts} from "./channel.js?v=54a36a9c61";
+import {decodeTake} from "./clip-time.js?v=54a36a9c61";
+import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=54a36a9c61";
+import {overlapGate} from "../radio/js/overlap.js?v=54a36a9c61";
 
 function bareStation(words,metro){
   const name=metro?/^summit(?: metro)? (?=ground |tower )/:/^liberty (?=ground |tower )/;
