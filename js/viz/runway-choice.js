@@ -63,10 +63,20 @@ function option(f,wind,index,picked){
   const report=from+"° · "+speed+(gust?" G"+gust:"")+" kt";
   const shown=picked!==null, fits=Math.abs(across)<=limit&&fuel-f.time>=goal;
   const accent=shown?(fits?green:red):ink;
+  // Measure from the centerline toward the source of the wind. The
+  // arrowhead itself points the opposite way, toward the threshold.
+  const angle=rad(offset),r=31;
+  const angleArt=shown?(
+    (offset?line(0,142,0,98,shadow,4)+line(0,142,0,98,gold,1.6)+
+      path(`M0 ${142-r}A${r} ${r} 0 0 1 ${r*Math.sin(angle)} ${142-r*Math.cos(angle)}`,shadow,4)+
+      path(`M0 ${142-r}A${r} ${r} 0 0 1 ${r*Math.sin(angle)} ${142-r*Math.cos(angle)}`,gold,2):"")+
+    line(42,67,r*Math.sin(angle/2),142-r*Math.cos(angle/2),gold,1.35,"3 3")+
+    box(21,42,50,25,shadow,edge)+label(46,60,offset+"°",gold,"middle",17)):"";
   const vector=path(poly([[0,142],[x,y],[x,142]])+"Z",steel,.9,"#499dee27")+
+    angleArt+
     (shown&&x!==0?line(x,142,0,142,accent,3)+
       group(line(0,-6,0,8,shadow,3.8)+line(0,-6,0,8,gold,1.45)+
-        box(-28,10,56,19,shadow,edge,3)+label(0,24,"12 kt",gold,"middle",13),Math.sign(x)*scale*limit,142):"")+
+        box(-30,10,60,22,shadow,edge,3)+label(0,26,"12 kt",gold),Math.sign(x)*scale*limit,142):"")+
     line(x,y,0,142,shadow,5)+arrow(x,y,0,142,blue,2.4,8)+dot(x,y,2.5,blue,shadow);
   const title=f.name+" · "+f.runway;
   return {

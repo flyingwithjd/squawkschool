@@ -165,11 +165,11 @@ try {
         await click("Sectional 1:500,000");
       }
       if (name==="chartread") {
-        await click("Riverton");
+        await act(fig.getByRole("button",{name:/^X21, blue disk/}));
         assert.match(await caption(),/First-try score 1/i);
         await check();
         for(let i=1;i<=12;i++) await click("Next ›");
-        await click("Cedar Flat");
+        await act(fig.getByRole("button",{name:/^X34, magenta disk/}));
         assert.match(await explain(),/Yes · Cedar Flat/);
         assert.match(await explain(),/Pine Bluff also fits/);
         await check();

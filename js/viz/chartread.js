@@ -34,6 +34,30 @@ const item={
   town:["Town","a town","The yellow shape shows a built-up area. Compare the shape of its edge and nearby landmarks."]
 };
 const FIND=["twr","soft","pvt","vor","tall","rst","clsd","wpt","mef","iso","vig","rail","pine"];
+// In Find it, describe the printed marks. Identifying them is the exercise.
+const symbols={
+  twr:"X21, blue disk with crossing lines, four ticks and a star above",
+  clsd:"Dashed blue circle around X21, with 30 in a dashed box",
+  soft:"Hilltop, hollow magenta circle",
+  pine:"X52, magenta disk with four ticks and a line slanting up to the right",
+  cedar:"X34, magenta disk with four ticks and a line slanting down to the right",
+  pvt:"Pvt, magenta circle enclosing the letter R",
+  vor:"STN, blue compass rose with a hexagon and three thick sides at its center",
+  obs:"Short blue peak marked 1549 with 512 in parentheses",
+  tall:"Tall blue spire with rays, marked 2049 with 1105 in parentheses",
+  rst:"R-4401, blue rectangle with short strokes along its inner edges",
+  wpt:"VPLKE, white four-point symbol over the lake",
+  mef:"Northwest, large blue 2 with a small raised 5",
+  mefNE:"Northeast, large blue 2 with a small raised 2",
+  mefSW:"Southwest, large blue 1 with a small raised 7",
+  mefSE:"Southeast, large blue 1 with a small raised 8",
+  iso:"Dashed magenta line marked 6 degrees east",
+  vig:"Magenta band around X34, sharp outside and fading inward",
+  rail:"Line running southeast with short strokes across it",
+  river:"Winding blue line across the chart",
+  hwy:"Double line running east-northeast",
+  town:"Yellow patch with a street grid northwest of X21"
+};
 const DIV=[
   {t:.6,cue:"Clouds are lowering toward Cedar Flat. Weather behind you is clear. Choose the closest suitable field behind you.",
     best:"twr",possible:["pine","soft"],reasons:{
@@ -187,7 +211,7 @@ export function mount(host,{draft={},initial}={}){
       }
     }else if(found==="rail")marks=leg([railX(0),0],[railX(80),80],gold,2);
     const art=chart(key,false,{training:true,track});
-    svg.setAttribute("aria-label",lost?"Estimate position on the north-up chart. Use arrows to move, Shift for larger steps, Enter to mark.":div?"Choose a diversion airport.":"Choose a symbol or line.");
+    svg.setAttribute("aria-label",lost?"Estimate position on the north-up chart. Use arrows to move, Shift for larger steps, Enter to mark.":div?"Choose a diversion airport.":"North up. Choose a symbol or line.");
     if(lost)svg.setAttribute("tabindex","0");else svg.removeAttribute("tabindex");
     svg.innerHTML=art.image;
     const hit=s("svg",{width:360,height:288,overflow:"hidden"},svg);
@@ -206,7 +230,8 @@ export function mount(host,{draft={},initial}={}){
       if(document.activeElement!==svg||!svg.matches(":focus-visible"))cursor.replaceChildren();
     }else{
       const button=(k,shape,attrs)=>{
-        const target=s(shape,{...attrs,role:"button","aria-label":item[k][0],"data-point":k,tabindex:"0",cursor:"pointer"},hit);
+        const label=find?symbols[k]:item[k][0];
+        const target=s(shape,{...attrs,role:"button","aria-label":label,"data-point":k,tabindex:"0",cursor:"pointer"},hit);
         target.onclick=()=>pick(k);
         target.onkeydown=e=>{
           if(!["Enter"," "].includes(e.key))return;

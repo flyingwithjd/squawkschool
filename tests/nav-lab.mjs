@@ -40,6 +40,7 @@ for(let n=0;n<120;n++){
 
   const mode=modes.check(n);
   assert.doesNotMatch(mode.desc,/armed|active|captures?|steer/i);
+  assert.doesNotMatch(mode.art,/>Active<|>Armed</);
   if(mode.ask.includes("HDG key")){
     const [,head,bug]=mode.desc.match(/Heading (\d+)°, heading bug (\d+)°/).map(Number);
     const turn=(bug-head+360)%360;
@@ -62,6 +63,7 @@ for(let n=0;n<120;n++){
 
   const vor=radial.check(n);
   assert.doesNotMatch(vor.art,/stroke-dasharray/,"The actual spoke belongs only in Explore");
+  assert.doesNotMatch(vor.art,/>Radial /);
   const obs=Number(vor.desc.match(/with (\d+)°/)[1]);
   const angle=(obs+(vor.desc.includes(" TO")?180:0))%360||360;
   assert.equal(parseInt(vor.answer),angle);
@@ -94,9 +96,18 @@ for(let alt=2000;alt<=4000;alt+=100){
   assert.ok(ports.scene({alt,block:0}).desc.includes("read "+alt.toLocaleString("en-US")+" ft"));
   assert.match(ports.scene({alt,block:1}).desc,/read 3,000 ft/);
 }
+assert.match(ports.scene({alt:2500,block:1}).art,/>500 ft<.*>high</);
+assert.match(ports.scene({alt:3500,block:1}).art,/>500 ft<.*>low</);
+assert.match(avoid.scene({t:810}).art,/>7 min</);
+assert.match(modes.scene({k:1}).art,/>Armed</);
+assert.doesNotMatch(modes.scene({k:2}).art,/>Armed</);
+assert.equal(fix.scene({error:1,feed:0}).art.match(/>3 NM east</g).length,2);
+assert.match(fix.scene({error:1,feed:1}).art,/>3 NM east<.*>At bridge</);
+assert.match(fuel.scene({t:30,f:12}).art,/>3.0 short</);
 for(const to of [0,1]){
   const north=radial.scene({r:360,to,hdg:360}),south=radial.scene({r:360,to,hdg:180});
   assert.notEqual(north.art,south.art);
+  assert.match(north.art,/>Radial 360°</);
   assert.equal(north.desc.split("Centered ")[1],south.desc.split("Centered ")[1]);
   assert.match(south.desc,to?/180° TO/:/360° FROM/);
 }

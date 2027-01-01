@@ -3162,6 +3162,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .mn-sequence { display:flex; align-items:center; justify-content:center; padding:20px 0; font:650 clamp(16px,4.8vw,34px)/1.5 var(--mono); color:var(--ink2); }
 .mn-sequence > * { display:inline-block; text-align:center; width:1.35em; }
 .mn-sequence mark { border-radius:4px; background:var(--gold); color:#171009; }
+.mn-feedback .mn-sequence { padding:8px 0 0; font-size:clamp(16px,5cqi,20px); }
 @media (max-width:380px) { .mn-sequence > * { width:1.12em; } }
 .mn-shelf { border-top:1px solid var(--line); }
 .mn-shelf > summary { cursor:pointer; color:var(--ink2); font:550 16px/1.45 var(--sans); padding:13px 16px; }

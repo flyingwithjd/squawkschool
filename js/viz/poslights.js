@@ -4,7 +4,7 @@
 import {frame,slider,chips} from "./base.js?v=9342e66129";
 import {lightReading} from "./light-reading.js?v=9342e66129";
 import {h,s} from "../core/util.js?v=9342e66129";
-import {ink,gold,dim,box,dot,grid,line,group,label,many,path,plane} from "./plot.js?v=9342e66129";
+import {ink,gold,dim,box,dot,grid,line,group,label,many,path,plane,rad} from "./plot.js?v=9342e66129";
 import {ridges,overhead,bearing,halo,edge,metal,shadow,steel} from "./drafting.js?v=9342e66129";
 import {lamps,profileProject,trafficProfile} from "./traffic-profile.js?v=9342e66129";
 import {bearing as headingText} from "./wind-math.js?v=9342e66129";
@@ -35,11 +35,23 @@ function plan(hdg,lights){
     line(0,-54,0,-78,metal,1.3)+path("M-4 -73L0 -80 4 -73",metal,1.5)+
     overhead(0,0,137)+Object.entries(lamps).map(([key,[x,z]])=>{
       const c=colors[key];
-      return halo(x*3.05,-z*3.05,11,c)+dot(x*3.05,-z*3.05,3.65,c,shadow,1.2);
+      const on=lights.includes(key);
+      return (on?halo(x*3.05,-z*3.05,15,c):"")+dot(x*3.05,-z*3.05,on?4:2.7,on?c:c+"82",shadow,1.2);
     }).join(""),175,87,hdg);
+  // A head-on airplane reverses left and right in the windshield. Name
+  // the other pilot's wing at the visible lamp, even as the heading turns.
+  const names={green:"Right wing",red:"Left wing",white:"Tail"};
+  const pointers=lights.map(key=>{
+    const [right,forward]=lamps[key],a=rad(hdg);
+    const x=175+3.05*(right*Math.cos(a)+forward*Math.sin(a));
+    const y=87+3.05*(right*Math.sin(a)-forward*Math.cos(a));
+    const left=x<175,tx=left?94:255,c=colors[key];
+    return line(x,y,tx,92,shadow,3)+line(x,y,tx,92,c,1.2)+dot(x,y,3.5,c)+
+      label(left?89:260,97,names[key],c,left?"end":"start",13);
+  }).join("");
   return box(0,0,360,204,"#0c1827","none",0)+grid(0,0,360,204,12,7)+
     many(2,i=>dot(175,87,52+i*24,"none",edge,.9))+
-    rings+line(175,132,175,174,gold,1.35,"3 4")+plane(175,184,0,.84,gold)+
+    rings+pointers+line(175,132,175,174,gold,1.35,"3 4")+plane(175,184,0,.84,gold)+
     label(197,190,"You",gold,"start",15)+
     label(14,24,"Traffic",dim,"start",14)+label(14,47,headingText(hdg),ink,"start",19)+
     path("M323 46V18M316 29L323 18 330 29",metal,1.6)+label(323,64,"N",metal,"middle",14)+

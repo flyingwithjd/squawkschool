@@ -39,7 +39,12 @@ export function checkLog(today,mode,age,entry="day",night=false){
       entry==="stop"?"Qualifying takeoffs and landings at night also count by day.":"In a 172, the daytime passenger rule allows touch-and-goes. A tailwheel airplane would require full stops.");
     tip="Assume all three sets in a 172 on the same date with you as sole manipulator. Check review status and proficiency too. 14 CFR 61.57.";
   }
-  return {start,end,trip,onTime,qualifies,meets,title,reason,tip};
+  // The review counts calendar months. Calculate its remaining days
+  // from the displayed dates, including leap days and the final day.
+  const days=(end-trip)/day;
+  const timing=onTime&&!qualifies?"Need night stops":days===0?"Last day":
+    Math.abs(days)+(Math.abs(days)===1?" day":" days")+(days>0?" left":" past");
+  return {start,end,trip,onTime,qualifies,meets,title,reason,tip,timing};
 }
 
 function stamp(y,t,value,c){
@@ -67,7 +72,7 @@ function illustration(result,mode,age,night){
     many(n+1,j=>line(point(j*max/n),173,point(j*max/n),178,dim,.9))+
     line(last,153,last,183,ink,1.7)+line(x,154,x,181,gold,2.4)+dot(x,166,5.5,gold,shadow,1.6)+
     label(18,202,"0",dim,"start")+label(last,202,limit+"",ink)+label(342,202,max+"",dim,"end")+
-    (result.qualifies?"":label(118,202,"Need night stops",red,"middle",14));
+    label(118,202,result.timing,result.meets?green:red,"middle",14);
 }
 
 export function mount(host,{initial}={}){
@@ -86,7 +91,7 @@ export function mount(host,{initial}={}){
     trip.el.hidden=log.el.hidden=mode!=="pax";
     const age=controls[mode].value;
     const result=checkLog(today,mode,age,entry,night);
-    draw(illustration(result,mode,age,night),modeNames[mode]+". Entry "+date(result.start)+". Planned flight "+date(result.trip)+". Time limit "+date(result.end)+".",
+    draw(illustration(result,mode,age,night),modeNames[mode]+". Entry "+date(result.start)+". Planned flight "+date(result.trip)+". Time limit "+date(result.end)+". "+result.timing+".",
       result.title,result.reason,result.tip);
   }
   render();

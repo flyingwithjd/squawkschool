@@ -71,7 +71,7 @@ try {
     assert.equal(await card.locator(".mn-ask").textContent(),originalCue);
 
     const stats=await card.evaluate(async root=>{
-      const {SETS,mount}=await import("/js/viz/mnemo.js");
+      const {SETS,mount,isList}=await import("/js/viz/mnemo.js");
       const {addMemoryScene}=await import("/js/viz/memory-scenes.js");
       const host=root.parentElement;
       const error = message=>{ throw new Error(message); };
@@ -111,9 +111,15 @@ try {
           if (!first) seen.add(cue);
           const opts=$$(".mn-pick");
           if (new Set(opts.map(v=>v.textContent)).size!==3) error(k+" duplicate");
+          if ($(".mn-sequence")) error(k+" revealed the letter before the choice");
           opts.forEach(v=>checkFit(v,k+" choice"));
           opts.find(v=>(v.textContent===item[1])===right).click();
           if ($(".mn-pick.right").textContent!==item[1] || $(".mn-feedback p").textContent!==item[2]) error(k+" feedback");
+          if (!isList(s) || k==="fivec") {
+            const letters=$$(".mn-feedback .mn-sequence > *");
+            if (letters.length!==s.items.length || !letters[s.items.indexOf(item)].matches("mark")
+                || letters.filter(el=>el.matches("mark")).length!==1) error(k+" wrong letter position");
+          }
           checkFit($(".mn-feedback"),k+" feedback");
           const svg=$(".mn-feedback svg");
           if(!svg || svg.innerHTML!==art[s.items.indexOf(item)]) error(k+" inconsistent art "+item[1]);

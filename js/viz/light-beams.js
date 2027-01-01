@@ -67,8 +67,8 @@ export function beamSection(papi,units){
     label(60,101,"All red","#ffaaa5","start",14)+
     box(4,111,111,21,"#0b1522","none",3)+dot(14,121,3.2,"#ffca55")+
     label(24,126,"Eye height",ink,"start",14)+
-    (papi?label(referenceX,126,"PAPI",ink,"middle",13):
-      label(xNear,126,"Near",ink,"middle",13)+label(xFar,126,"Far",ink,"middle",13));
+    (papi?label(241,126,"PAPI",ink,"end",14):
+      label(236,126,"Near",ink,"end",14)+label(310,126,"Far",ink,"end",14));
   // A side view puts all the PAPI lamps on the same sightline. Interleave
   // their colors along that line. The two VASI bars have distinct lines.
   const ray=(x,attrs)=>`<line x1="${eyeX}" x2="${x}" y2="108" ${attrs}/>`;
@@ -84,10 +84,17 @@ export function placeEye(panel,papi,value,lights){
   panel.querySelectorAll(".lt-rays line").forEach(ray=>ray.setAttribute("y1",height));
   panel.querySelectorAll(".lt-ray").forEach((ray,i)=>ray.setAttribute("stroke",lights[i].fill));
   const lamps=panel.querySelector(".lt-section-units");
-  const key=papi?"row":lights.map(light=>light.fill).join("-");
+  const key=lights.map(light=>light.fill).join("-");
   if(lamps.dataset.seq!==key){
     lamps.dataset.seq=key;
-    lamps.innerHTML=papi?halo(referenceX,108,13,dim)
-      :bars.map(({x},i)=>halo(x,107,15,lights[i].fill)).join("");
+    // Keep the pilot's signal next to the viewing-angle slider. The PAPI
+    // row is read from left to right. For VASI, name the bar under each ray.
+    const lens=(x,c)=>dot(x,121,6.6,c,"#0b1522",1.6);
+    lamps.innerHTML=papi?halo(referenceX,108,13,dim)+
+      lights.map(({fill},i)=>lens(referenceX+18*(i-(lights.length-1)/2),fill)).join(""):
+      bars.map(({x},i)=>{
+        const c=lights[i].fill,center=i?257:331;
+        return halo(x,107,15,c)+lens(center-7.5,c)+lens(center+7.5,c);
+      }).join("");
   }
 }

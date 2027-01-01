@@ -62,12 +62,12 @@ export function circuitMap(plan, index, traffic) {
         <circle r="35" fill="#101823" stroke="#536577"/>
         <g transform="rotate(${-10*runway})" fill="#bac9db">
           ${repeat(36,i=>`<path d="M0 -34v${i%9===0?7:3}" transform="rotate(${i*10})" stroke="currentColor" opacity=".55"/>`)}
-          <text y="-41" text-anchor="middle" font-size="15">N</text>
+          <text transform="translate(0 -47) rotate(${10*runway})" y="5" text-anchor="middle" font-size="15">N</text>
         </g>
         <g transform="rotate(${angle})" stroke="#ffcd54" stroke-width="3" fill="none">
           <path d="M0-23V22M-9 12 0 22 9 12"/>
         </g>
-        <text text-anchor="middle" y="62" font-size="14" fill="#ffd56a">WIND</text>
+        <text text-anchor="middle" y="75" font-size="14" fill="#ffd56a">WIND</text>
       </g>
       <g fill="#202f40" stroke="#5a6a82">
         <rect x="273" y="121" width="73" height="58" rx="4"/>

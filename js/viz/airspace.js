@@ -10,7 +10,7 @@ import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 const INFO = {
   A:["IFR normally required","From 18,000 ft MSL through FL600 in this example. Only the base of this layer is drawn. Above FL600 the class changes back to E.","AIM 3-2-2 · 14 CFR 91.135"],
-  B:["Get an explicit ATC clearance","Follow each step down toward the runways. Here the floor drops from 6,000 to 3,000 ft MSL, then to the surface. Every Bravo has its own shape. Check pilot privileges and equipment even if you plan to fly under a shelf.","AIM 3-2-3 · 14 CFR 61.95 · 14 CFR 91.131"],
+  B:["Get an explicit ATC clearance","Follow the gold steps toward the runways. Here the floor drops from 6,000 to 3,000 ft MSL, then to the surface. Every Bravo has its own shape. Check pilot privileges and equipment even if you plan to fly under a shelf.","AIM 3-2-3 · 14 CFR 61.95 · 14 CFR 91.131"],
   C:["Establish two-way contact","For this arrival, call Approach early. The surface area extends 5 NM. From there to 10 NM the floor is 1,200 ft above airport elevation. Both top out 4,000 ft above the airport. Check transponder and ADS-B Out requirements too.","AIM 3-2-4 · 14 CFR 91.130"],
   D:["Establish two-way contact","For this arrival, call Tower before entry. The example extends 2,500 ft above the airport. The actual boundary and hours vary. Look up which class applies when the tower closes.","AIM 3-2-5 · 14 CFR 91.129"],
   E:["Controlled airspace","For basic VFR, the class alone requires no entry call. Compare the surface area with the surrounding 700 ft and 1,200 ft AGL floors. Class E also fills the space around the other classes up to Class A.","AIM 3-2-6"],
@@ -27,11 +27,11 @@ const SHELLS=Object.entries(layers).flatMap(([k,sections])=>sections.map(([lo,hi
   [k,APT[k],lo,hi,f,t,sections[j+1]?.[2]??t]));
 const TAGS={
   A:[["18,000 MSL", [GX[1]-6,Y(18000),GZ[1]]], ["Through FL600 ↑", [GX[1]-6,Y(21500),GZ[1]]]],
-  B:[["10,000 MSL",[0,10000]],["Floor 6,000",[-26,6000]],["Floor 3,000",[-14,3000]],["Surface",[0,0]]],
-  C:[["4,000 MSL",[0,4000]],["Floor 1,200",[7,1200]],["Surface",[0,0]]],
-  D:[["2,500 MSL",[0,2500]],["Surface",[0,0]]],
-  E:[["1,200 AGL",[9,1200]],["700 AGL",[-6,700]],["Surface",[0,0]]],
-  G:[["Below 1,200 AGL",[9,1100]],["Below 700 AGL",[-6,590]]]
+  B:[["Top 10,000",[0,10000]],["6,000",[-26,6000]],["3,000",[16,3000]],["Surface",[0,0]]],
+  C:[["Top 4,000",[0,4000]],["1,200",[7.5,1200]],["Surface",[0,0]]],
+  D:[["Top 2,500",[0,2500]],["Surface",[0,0]]],
+  E:[["1,200",[9,1200]],["700",[-5.2,700]],["Surface",[0,0]]],
+  G:[["Below 1,200",[9,1200]],["Below 700",[-5.8,700]]]
 };
 const LETTER = { A: [GX[0] + 10, Y(19750), 0], B: [APT.B[0], Y(8000), APT.B[1]], C: [APT.C[0], Y(2600), APT.C[1]], D: [APT.D[0], Y(1300), APT.D[1]], E: [2, Y(13000), 0], G: [-4, Y(600), GZ[1] - 2] };
 export function mount(host, {draft={},focus} = {}) {
@@ -121,9 +121,32 @@ export function mount(host, {draft={},focus} = {}) {
   }
   const lowE=fill({color:colors.E});
   for(const m of K.E.meshes)if(!m.userData.blanket)m.material=lowE;
+  // A vertical slice through the runway connects the concentric rims to
+  // the steps in Fly a route. Keep it face-on as the model rotates.
+  const profiles={};
+  const cut=lm({color:GOLD,opacity:1,linewidth:3,depthTest:false});
+  for(const k of "BCDE"){
+    const steps=layers[k],rim=steps.at(-1)[1]*NM,top=Y(steps[0][3]);
+    // Echo keeps going up. Beyond its lowered transition floor the 1,200
+    // ft reference continues outwards. It's also the top of Golf here.
+    const pairs=k==="E"?[-1,1].map(d=>[[d*rim,top,0],[d*11*NM,top,0]]):[[[-rim,top,0],[rim,top,0]]];
+    for(const side of [-1,1])for(const [i,[lo,hi,f,t]] of steps.entries()){
+      const x=hi*NM*side,y=Y(f),next=Y(steps[i+1]?.[2]??t);
+      if(lo)pairs.push([[lo*NM*side,y,0],[x,y,0]]);
+      pairs.push([[x,y,0],[x,next,0]]);
+    }
+    const [cx,cz]=APT[k],profile=profiles[k]=segs(pairs,cut);
+    profile.position.set(cx,0,cz);
+    profile.renderOrder=6;
+  }
   // Follow the visible silhouettes when the student turns the model.
   function sidewalls(){
     const p=S.camera.position;
+    const key=sel==="G"?"E":sel;
+    if(profiles[key]){
+      const [cx,cz]=APT[key];
+      profiles[key].rotation.y=Math.atan2(p.x-cx,p.z-cz);
+    }
     for(const {cx,cz,r1,edge,other} of walls){
       const dx=p.x-cx,dz=p.z-cz;
       const a=Math.atan2(dz,dx),b=Math.acos(Math.min(1,r1/Math.hypot(dx,dz)));
@@ -152,15 +175,15 @@ export function mount(host, {draft={},focus} = {}) {
   let sTags = [];
   function placeTags() {
     const top = F.stage.clientWidth < 560 ? 44 : 32;
+    const key=sel==="G"?"E":sel;
     placeProjected(F.stage, [...sTags, ...letters], (t, w, h) => {
       const isLetter=letters.includes(t);
-      // Stay on the near rim of the selected shelf while orbiting.
+      // Labels for the selected cross-section sit just outside the line.
       let where=t.at;
-      if(t.at.length===2){
-        const [cx,cz]=APT[sel==="G"?"E":sel],p=S.camera.position,[r,ft]=t.at;
-        const a=Math.atan2(p.z-cz,p.x-cx)+(r<0?1.02:r>0?-1.04:0);
-        const len=(Math.abs(r)||(!ft?layers[sel][0][1]:0))*NM;
-        where=[cx+len*Math.cos(a),Y(ft),cz+len*Math.sin(a)];
+      const section=t.at.length===2&&profiles[key];
+      if(section){
+        const [r,ft]=t.at,[cx,cz]=APT[key],a=section.rotation.y;
+        where=[cx+r*NM*Math.cos(a),Y(ft),cz-r*NM*Math.sin(a)];
       }
       if(isLetter&&(sel==="E"||sel==="G")){
         const [cx,cz]=APT.E,free=sel==="G",p=S.camera.position;
@@ -168,6 +191,10 @@ export function mount(host, {draft={},focus} = {}) {
         where=free?[cx+4.7*Math.cos(a),Y(460),cz+4.7*Math.sin(a)]:[cx,Y(3000),cz];
       }
       const q=S.project(where,false);
+      if(section){
+        const above=sel!=="G"&&(sel==="E"||!t.at[0]);
+        q.y+=!t.at[1]?26:sel==="G"?36:above?-19:18;
+      }
       const off=isLetter&&((sel!=="all"&&t.e.dataset.v!==sel)||q.z>1||q.x<0||q.x>w||q.y<top||q.y>h);
       t.e.style.visibility=off?"hidden":"";
       return off ? null : q;
@@ -180,9 +207,15 @@ export function mount(host, {draft={},focus} = {}) {
     for(const k of "ABCDEG"){
       const active=k===sel, over=k===preview, broad=k==="E"||k==="A";
       const {line,fill}=K[k];
+      if(profiles[k])profiles[k].visible=active||k==="E"&&sel==="G";
       line.color.setHex(over&&!active?IVORY:active?GOLD:colors[k]);
       line.opacity=active||over?1:(broad?.27:k==="G"?.54:.93)*(preview||sel!=="all"?.33:1);
       line.linewidth=active||over?2.05:broad?1:1.5;
+      if(active&&(profiles[k]||k==="G")){
+        line.color.setHex(colors[k]);
+        line.opacity=.73;
+        line.linewidth=1.45;
+      }
       fill.color.setHex(colors[k]);
       fill.opacity=k==="E"?0:k==="G"?(active?.065:.006):active?.15:sel==="all"?(k==="A"?.037:.09):.014;
       // Keep the E transition and surface area visible. Only their
@@ -203,6 +236,7 @@ export function mount(host, {draft={},focus} = {}) {
   function apply() {
     outline();
     sTags.forEach((t) => t.e.remove()); tags = tags.filter((t) => !sTags.includes(t)); sTags = (TAGS[sel] || []).map(([txt, at]) => tag(txt, at));
+    F.corner("tl",sel==="G"||sel==="E"?"3D · ft AGL":profiles[sel]?"3D · ft MSL":"3D · Practice");
     F.corner("tr",({B:"10 · 20 · 30 NM",C:"5 · 10 NM",D:"4 NM"})[sel]||"Sea level");
     fit(650);
     if(sel==="all"){

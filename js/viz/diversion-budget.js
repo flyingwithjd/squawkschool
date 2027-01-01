@@ -39,14 +39,16 @@ const ground=box(0,0,360,170,"#142730","none",0)+
   tag(62,55,110,"Home · lit",blue)+tag(fix,55,29,"A")+
   line(fix,61,fix,87,ink,1.3);
 
-function route({pastA,traffic,nm,back}){
+function route({pastA,traffic,nm,back,retrace}){
   const x=west+nm*scale;
   // Separate the tracks vertically to show the two passes over the same
   // ground. Only the along-track distances use the map scale.
   const turn="M"+x+" 87a16 16 0 0 1 0 32H68Q36 119 36 87";
   return ground+
-    (pastA?line(fix,87,x,87,gold,3)+dot(fix,87,4,ink,shadow):"")+
     path(turn,shadow,5)+path(turn,blue,2.6)+arrow(109,119,91,119,blue,2.6,9)+
+    (pastA?line(fix,87,x,87,gold,3)+dot(fix,87,4,ink,shadow)+
+      line(fix,92,fix,116,dim,1,"3 3")+arrow(x,119,fix,119,gold,3,8)+
+      line(x,119,244,119,gold,1.3,"3 3")+tag(299,124,112,retrace+" min to A",gold):"")+
     dot(x,87,18,shadow,gold,1.6)+overhead(x,87,38,90)+
     halo(west,87,32,blue)+runwayIcon(west,87,90,blue,12)+
     (traffic?line(50,87,60,87,gold,1.4)+tag(96,92,73,"+7 min",gold):"")+
@@ -92,7 +94,7 @@ export function mount(host,{teaching=false}={}){
     const {pastA,traffic,nm,back,retrace,landing,fuel,left,later,margin}=plan;
     const result=margin>0?margin+" min above your goal":margin<0?-margin+" min below your goal":"Exactly at your goal";
     const why=pastA?
-      "You fly "+(nm-home)+" NM past A. Even with a tailwind, you need "+retrace+" minutes to retrace those miles. "+
+      "You fly "+(nm-home)+" NM past A. The gold arrow shows the "+retrace+" minutes to retrace those miles with a tailwind. "+
       (traffic?"With traffic, you lose "+pastA+" + "+retrace+" + "+traffic+" = "+(later+traffic)+" minutes.":
         "That costs "+pastA+" + "+retrace+" = "+later+" minutes, or "+gallons(later)+" gal."):
       traffic?"Seven minutes of traffic cost 1.05 gal. Remove the delay and try flying seven minutes farther toward Birch instead.":

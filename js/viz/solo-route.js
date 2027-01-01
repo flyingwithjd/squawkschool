@@ -35,14 +35,21 @@ function chart(i){
   const trip=i===2 ? stream(`M67 87Q72 83 79 83H${x-15}a15 15 0 0 1 0 30H79Q72 113 67 109`,[.14,.38,.6,.88],gold)
     : nm ? stream(`M71 98H${x-17}`,[.12,.94],gold) :
     stream("M37 98H23Q12 98 12 87V62Q12 52 23 52H85Q96 52 96 62V87Q96 98 85 98H71",[.14,.7,.96],gold);
-  return ground+trip+
+  // Put the distance between the two actual points, even when the
+  // airplane is on the return leg and the path has twice that length.
+  const measure=nm?line(54,46,x,46,gold,1.5)+
+    line(54,39,54,79,dim,1.2,"3 3")+line(x,39,x,i===2?93:79,dim,1.2,"3 3")+
+    path(`M60 42L54 46L60 50M${x-6} 42L${x} 46L${x-6} 50`,gold,1.5)+
+    box((54+x)/2-30,35,60,22,shadow)+label((54+x)/2,51,nm+" NM",gold):"";
+  return ground+measure+trip+
     (i===2 ? halo(x,98,16)+dot(x,98,3,gold)
     :i ? field(x,98,i===1?22:-36) : "")+
     field(54,98,0)+label(53,137,"Home",ink)+
-    box((i?x:175)-53,i?50:88,106,23,shadow,"none",4)+label(i?x:175,i?66:104,["Local","Mill Field","Lake","Hill Field"][i],ink)+
+    (i?box(x-53,121,106,23,shadow)+label(x,137,["","Mill Field","Lake","Hill Field"][i],ink):
+      box(117,87,110,23,shadow)+label(172,103,"Local",ink))+
     (i?airplane((54+x)/2,i===2?113:98,i===2?-90:90):airplane(52,52,90))+
     box(0,160,360,38,bg,"none",0)+label(13,185,["Home airport","Practice landings","Out and back","Repeat trip"][i],ink,"start",16)+
-    label(347,185,["Pattern","18 NM away","32 NM away","45 NM away"][i],gold,"end",16);
+    label(347,185,["Pattern","Within 25 NM","Beyond 25 NM","Within 50 NM"][i],gold,"end",16);
 }
 export function mount(host,{draft={},initial}={}){
   const {F,draw}=weatherWindow(host,"solo-route","From your home field",198,"§61.93");

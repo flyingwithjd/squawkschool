@@ -37,6 +37,12 @@ if(process.env.BROWSER)await diagramTest(async({p,open,fit,press})=>{
     await fit(f);
     const check=altitudeCheck("boat",h,a);
     assert.equal(await f.locator("h3").textContent(),check.verdict);
+    const strip=(await f.locator("svg.full text").allTextContents()).slice(-2);
+    if(check.delta===0)assert.deepEqual(strip,["To boat 500 ft","At limit"]);
+    if(a===25&&h===500){
+      assert.deepEqual(strip,["To boat 500.6 ft","0.6 ft beyond"]);
+      assert.match(await f.locator("svg.full").getAttribute("aria-label"),/To boat 500\.6 ft/);
+    }
     const [dx,dy,r]=await f.locator("svg").first().evaluate(svg=>{
       const [ring,boat,plane]=[...svg.querySelectorAll("circle")].filter(c=>c.r.baseVal.value>=3);
       return [boat.cx.baseVal.value-plane.cx.baseVal.value,boat.cy.baseVal.value-plane.cy.baseVal.value,ring.r.baseVal.value];

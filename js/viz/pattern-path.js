@@ -2,6 +2,17 @@
 // This is a schematic. Turn radii, speed, climb and descent are illustrative.
 // See AC 90-66C 11.3–11.8 & App A and AFH Ch 8, opposite-side entries.
 export const RWL = 220, OFF = 142, XX = RWL + 190, BX = -OFF, PA = 50;
+
+// In this view +x follows the runway and +z points to the pilot's right.
+// A reported wind is a bearing FROM. The arrow points downwind.
+export function patternWind(runway,wind,side){
+  const angle=(wind-10*runway)*Math.PI/180;
+  const c=Math.cos(angle),s=Math.sin(angle),z=side<0?52:-97;
+  const point=(along,across=0)=>[RWL/2+along*c-across*s,0,z+along*s+across*c];
+  const length=RWL*.12,tip=point(-length);
+  return [[point(length),tip],[tip,point(9-length,-5)],[tip,point(9-length,5)]];
+}
+
 const R = 37, middle = RWL / 2;
 const landing = [[-27, PA, OFF, "dw"], [BX, 34, OFF, "base"], [BX, 18, 0, "final"]];
 const join = [[middle, PA, OFF, "dw"], ...landing, [40, 0, 0, "roll"], [150, 0, 0, "roll"]];

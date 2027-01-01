@@ -113,7 +113,7 @@ export function planCircuit({runway, seed}) {
     `Squawk Field specifies right traffic for Runway ${runway}. What magnetic ground track would you fly on the ${leg} leg?`,
     [heading(track), heading(hdg), heading(leg==="downwind" ? hdg+90 : track+180)],
     `Start at ${heading(hdg)}. Each right turn adds 90°. Crosswind is ${heading(hdg+90)}, downwind is ${heading(hdg+180)} and base is ${heading(hdg-90)}. Your heading may differ to correct for wind.`,
-    "Traffic pattern legs", {type:"pattern", opts:{right:true, runway}}, "Fly the 3D pattern", "spacing",
+    "Traffic pattern legs", {type:"pattern", opts:{right:true, runway, wind, kt}}, "Fly the 3D pattern", "spacing",
     ["FAA traffic patterns", aim+"chap4_section_3.html"]);
   const clear = conflict === "clear";
   add("Decide on final", {

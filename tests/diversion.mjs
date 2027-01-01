@@ -33,8 +33,28 @@ if(process.env.BROWSER)await diagramTest(async({open,p,fit,press,touch})=>{
   await press(next);
   await press(t("soft"));
   assert.match(await caption(),/first-try score 1/i);
+  // Chart buttons describe printed marks. Feedback names the feature after Enter.
+  const clues={
+    vor:[/compass rose.*hexagon/,/VORTAC/],
+    clsd:[/Dashed blue circle.*30/,/Class D/],
+    mef:[/large blue 2.*raised 5/,/Maximum elevation figure/],
+    vig:[/Magenta band.*fading/,/Class E/],
+    rail:[/short strokes across/,/Railroad/]
+  };
+  for(const k of ["pvt","vor","tall","rst","clsd","wpt","mef","iso","vig","rail"]){
+    await next.press("Enter");
+    if(!clues[k])continue;
+    const [mark,answer]=clues[k];
+    const option=chart.getByRole("button",{name:mark});
+    assert.equal(await chart.getByRole("button",{name:answer}).count(),0);
+    await option.press("Enter");
+    assert.match(await f.locator(".explain").innerText(),answer);
+    assert.equal(await option.evaluate(el=>el===document.activeElement),true);
+  }
+  assert.match(await caption(),/first-try score 6/i);
   const tabs=f.locator(".chips button");
   await press(tabs.nth(1));
+  assert.equal(await t("twr").getAttribute("aria-label"),"Riverton");
   for(const [i,d] of ["twr","soft","pine"].entries()){
     if(i)await press(next);
     await press(t(d));await fit(f);

@@ -1,4 +1,4 @@
-// Traffic pattern in ink 3D (AC 90-66C, AIM 4-3-3): the C172 model flies a rectangle with round turns around runway 9 on a loop,
+// Traffic pattern in ink 3D (AC 90-66C, AIM 4-3-3). The C172 flies a rectangle with round turns around the selected runway,
 // climbing on departure, level at pattern altitude on downwind, descending from abeam the approach end to a touch-and-go. The
 // leg it is on (or the leg you pick) is drawn in the accent, the rest of the track in dim ink; corner drop lines show height.
 import { frame, chips, row } from "./base.js?v=9342e66129";
@@ -6,7 +6,8 @@ import { countryside } from "./pattern-ground.js?v=9342e66129";
 import { field, altitudeProfile } from "./pattern-field.js?v=9342e66129";
 import { planeStage } from "./planestage.js?v=9342e66129";
 import { groundGrid } from "./ground-grid.js?v=9342e66129";
-import { PATHS, RWL, OFF, XX, BX, PA, outerLimit, build } from "./pattern-path.js?v=9342e66129";
+import { PATHS, RWL, OFF, XX, BX, PA, outerLimit, build, patternWind } from "./pattern-path.js?v=9342e66129";
+import { deg } from "./plot.js?v=9342e66129";
 import { reduced, h } from "../core/util.js?v=9342e66129";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
@@ -42,8 +43,10 @@ function directionArrows(samples) {
   return out;
 }
 export function mount(host, opts = {}) {
-  const runway=opts.runway||9;
-  const F = frame(host, { cls: "capin pt3"+(opts.entries?" entries":""), heading:true, corners: { tl:"Rwy "+runway+" · N ↑", tr:"0 ft AGL" } });
+  const runway=opts.runway||9, wind=opts.wind??runway*10;
+  const lab=Number.isFinite(opts.wind);
+  const orientation=runway===9&&!lab?"N ↑":deg(runway*10)+" →";
+  const F = frame(host, { cls: "capin pt3"+(opts.entries?" entries":""), heading:true, corners: { tl:"Rwy "+runway+" · "+orientation, tr:"0 ft AGL" } });
   const profile=altitudeProfile(F.stage);
   const still = reduced();
   const S = planeStage(F.stage, { view: { tg: [125, 8, -60], az: 90, el: 56, d: 520 }, orbit: false, maxFps: 30 }); const T = S.THREE;
@@ -62,8 +65,11 @@ export function mount(host, opts = {}) {
   grid.position.set(RWL / 2, 0, 0);
   world.add(grid);
   world.add(countryside(T,RWL),field(T,runway));
-  let windL = null; const mWind = lm(INK, 1.6, 0.7);
-  const windArrow = () => { kill(windL); if (mode === "high" || mode === "mid") return; const z = side<0?52:-97, x0 = RWL * 0.62, x1 = RWL * 0.38; windL = segs([[[x0, 0, z], [x1, 0, z]], [[x1, 0, z], [x1 + 9, 0, z - 5]], [[x1, 0, z], [x1 + 9, 0, z + 5]]], mWind); };
+  let windL = null; const mWind = lab ? lm(0xffcd54, 2.2, .95) : lm(INK, 1.6, .7);
+  function windArrow(){
+    kill(windL);
+    windL=mode==="high"||mode==="mid"?null:segs(patternWind(runway,wind,side),mWind);
+  }
   // the path: solid, dim white; the current (or picked) leg in the accent; corner drop lines show height; an amber line under the airplane
   let side = opts.right ? 1 : -1, mode = opts.entries ? opts.initial?.mode??"e45" : "circuit", pick = "live", P = null, curTag = null;
   let elapsed = 0, then = null, paused = still;
@@ -106,7 +112,14 @@ export function mount(host, opts = {}) {
       class:"pt3-tag" + (k === "wind" ? " wind" : ""),
       "data-k":k,
       ...(control ? { type:"button", "aria-label":"Inspect " + NAME[k].toLowerCase() } : { "aria-hidden":"true" })
-    }, k === "wind" ? "Wind 090°" : NAME[k]);
+    }, k === "wind" ? "Wind "+deg(wind) : NAME[k]);
+    if(k==="wind"&&lab){
+      const speed=Number.isFinite(opts.kt)?" at "+opts.kt+" kt":"";
+      e.style.color="#ffd56a";
+      e.removeAttribute("aria-hidden");
+      e.setAttribute("role","img");
+      e.setAttribute("aria-label",`Runway ${runway} points right at ${deg(runway*10)}. Wind from ${deg(wind)}${speed}.`);
+    }
     if (control) e.onclick = () => { legChips.set(k); chooseLeg(k); };
     F.stage.append(e);
     tagEls.push(e);
@@ -133,6 +146,8 @@ export function mount(host, opts = {}) {
     if (mode !== "circuit") for (const k of ["dep", "xw", "dw", "base", "final"]) if (!has(k)) delete tagPos[k];
     if (mode === "out") tagPos.dep = [XX, 0, -z * (z>0?91:62)];
     if (mode === "mid") delete tagPos.wind;
+    // Leave the diagonal shaft clear of the text and of the leg buttons.
+    if (lab&&tagPos.wind) tagPos.wind[2]=side<0?110:-170;
     if (mode === "e45" || mode === "mid") tagPos.dw = [RWL * 0.2, PA, z * (OFF + 86)]; }   // keep the label off the entry line, which joins at midfield
   function drawTags() {
     const center = S.project([(BX + XX) / 2, PA, side * OFF * .5], false);
@@ -164,11 +179,11 @@ export function mount(host, opts = {}) {
   const cam = new T.PerspectiveCamera(34, 1, 0.1, 4000), EL = 69;
   function fit(dur = 1) { const r = F.stage.getBoundingClientRect(); const band = +(F.stage.dataset.band || 0); const asp = r.width / Math.max(1, r.height - band); if (!r.width) return;
     const [x0, x1, low, high] = BOX[mode];
-    const za=mode==="mid"||mode==="high"?low:side>0?-155:-104;
+    const za=mode==="mid"||mode==="high"?low:lab?(side>0?-180:-134):side>0?-155:-104;
     const zb=mode==="circuit"||mode==="mid"?OFF+94:high;
     const zlo = Math.min(za * side, zb * side), zhi = Math.max(za * side, zb * side), tg = [(x0 + x1) / 2, 0, (zlo + zhi) / 2];
     const corners = []; for (const x of [x0, x1]) for (const zz of [zlo, zhi]) for (const y of [0, mode === "high" ? PA+25 : PA]) corners.push(new T.Vector3(x, y, zz));
-    cam.aspect = asp; cam.updateProjectionMatrix(); const az = 90; // Fixed north. Right traffic now moves to the other side of the runway.
+    cam.aspect = asp; cam.updateProjectionMatrix(); const az = 90; // The runway points right. Traffic can move to either side.
     let lo = 50, hi = 3000;
     for (let it = 0; it < 30; it++) { const d = (lo + hi) / 2; const e = EL * Math.PI / 180, a = az * Math.PI / 180; cam.position.set(tg[0] + d * Math.cos(e) * Math.cos(a), tg[1] + d * Math.sin(e), tg[2] + d * Math.cos(e) * Math.sin(a)); cam.lookAt(...tg); cam.updateMatrixWorld();
       const ok = corners.every((c) => { const q = c.clone().project(cam); return Math.abs(q.x) < 0.96 && q.y < 0.86 && q.y > -Math.min(.94,1-30/r.height); }); if (ok) hi = d; else lo = d; }
@@ -245,7 +260,7 @@ export function mount(host, opts = {}) {
       phase.textContent = NAME[curTag];
       if (pick === "live") { setAccent(); if (mode === "circuit") say(curTag); }
     }
-    profile.at(s/P.len,p[1]);
+    profile.at(s/P.len,p[1],a.tag);
     const alt = Math.round(p[1] * 20 / 50) * 50;
     const value = NAME[a.tag] + ", about " + alt + " feet above the ground";
     if (seek.getAttribute("aria-valuetext") !== value) {

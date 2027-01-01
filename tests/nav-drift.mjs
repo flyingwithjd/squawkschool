@@ -24,6 +24,14 @@ await diagramTest(async({open,fit,press})=>{
   assert.match(await f.locator("svg.full").getAttribute("aria-label"),/Heading 076°, track 090°, 88 kt/);
   await press(f.locator("[data-v=straight]"));
   assert.match(await result(),/4.7 NM right/);
+  // Use only the map scale and the projected leg to recover the
+  // distance. A one-hour chart would display six times the drift.
+  const measured=await f.locator("svg.full").evaluate(svg=>{
+    const mark=svg.querySelector(".drift-offset path");
+    const scale=svg.querySelector(".wind-scale");
+    return mark.getTotalLength()*parseFloat(scale.textContent)/scale.querySelector("path").getTotalLength();
+  });
+  assert.ok(Math.abs(measured-40*Math.sin(Math.PI/4)/6)<.001);
   assert.match(await f.locator("svg.full").getAttribute("aria-label"),/Heading 090°, track 107°, 96 kt/);
   for(const [wind,speed,course,tas] of [[135,40,90,120],[0,60,90,80],[0,0,0,160],[270,40,90,120],[90,40,90,120],[180,5,185,80],[125,60,355,150]]){
     for(const [i,n] of [wind,speed,course,tas].entries())await f.locator("input").nth(i).fill(String(n));

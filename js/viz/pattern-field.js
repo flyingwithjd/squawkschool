@@ -76,14 +76,34 @@ export function altitudeProfile(stage){
     label(54,31,"1,000",blue,"end",13)+line(65,27,350,27,blue,1.25,"4 4")+
     label(10,13,"AGL",ink,"start",12);
   const trace=s("g",{},el);
+  const leg=s("path",{fill:"none",stroke:gold,"stroke-width":3.2,"stroke-linecap":"round"},el);
+  const segments=new Map();
   const cursor=s("g",{},el);
   cursor.innerHTML=line(0,-6,0,6,gold,1.5)+dot(0,0,4.5,"#071320",gold,2.5);
   return {
     path(P,mode){
       const stride=Math.max(1,Math.floor(P.S.length/240));
-      const samples=P.S.filter((p,i)=>i%stride===0||i===P.S.length-1);
-      const d=samples.map(({s,p},i)=>(i?"L":"M")+X(s/P.len).toFixed(2)+" "+Y(p[1]).toFixed(2)).join("");
-      trace.innerHTML=path(d+"L350 58H65Z","none",0,"#d4a05917")+path(d,gold,2);
+      // Trace each leg once, preserving exact handoffs even on long entries.
+      // Only the selected leg is gold, matching the flight path above.
+      const samples=P.S.filter((p,i)=>i%stride===0||p.tag!==P.S[i-1]?.tag||i===P.S.length-1);
+      const point=({s,p})=>X(s/P.len).toFixed(2)+" "+Y(p[1]).toFixed(2);
+      const d="M"+samples.map(point).join("L");
+      segments.clear();
+      delete leg.dataset.leg;
+      for(let i=0;i+1<samples.length;i++){
+        const q=samples[i],tag=q.tag;
+        const start=i===0||tag!==samples[i-1].tag?"M"+point(q):"";
+        segments.set(tag,(segments.get(tag)||"")+start+"L"+point(samples[i+1]));
+      }
+      trace.innerHTML=path(d+"L350 58H65Z","none",0,"#789fca1c")+path(d,"#becde1",1.8);
+      if(mode==="circuit"||mode==="out"){
+        for(const [tag,when,text] of [["dep",x=>x>=RWL,"Runway end"],["dw",x=>x<=0,"Abeam approach end"]]){
+          const q=P.S.find(o=>o.tag===tag&&when(o.p[0]));
+          if(!q)continue;
+          const x=X(q.s/P.len);
+          trace.innerHTML+=label(x,13,text,dim,"middle",12)+line(x,17,x,Y(q.p[1])-2,dim,1.2,"2 2");
+        }
+      }
       const crosses=mode==="high"||mode==="mid";
       if(mode==="high")trace.innerHTML+=box(3,0,58,18,"#0c1623","none",0)+label(54,14,"1,500",gold,"end",13);
       if(crosses){
@@ -97,6 +117,12 @@ export function altitudeProfile(stage){
       const desc=mode==="high"?"Cross Runway 9 at 1,500 ft. Descend clear of the pattern to join level at 1,000 ft.":mode==="mid"?"Cross Runway 9 at 1,000 ft and turn onto downwind at that height.":mode==="si"?"Descend on final.":mode==="out"?"Climb through pattern altitude.":mode==="e45"?"Join at pattern altitude, descend after the approach end.":"Climb to pattern altitude and hold it until abeam the approach end.";
       el.setAttribute("aria-label","Height along route. Dashed line at 1,000 feet AGL. "+desc);
     },
-    at(f,h){cursor.setAttribute("transform",`translate(${X(f).toFixed(1)} ${Y(h).toFixed(1)})`);}
+    at(f,h,tag){
+      if(leg.dataset.leg!==tag){
+        leg.dataset.leg=tag;
+        leg.setAttribute("d",segments.get(tag)||"");
+      }
+      cursor.setAttribute("transform",`translate(${X(f).toFixed(1)} ${Y(h).toFixed(1)})`);
+    }
   };
 }

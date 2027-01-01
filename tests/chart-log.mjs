@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
-import {route,logEntries} from "../js/viz/navlog.js";
+import {route,logEntries,routeFuel} from "../js/viz/navlog.js";
 import {AP,hwyY,riverY,LAKE} from "../js/viz/nav-map.js";
 import {fuel} from "../js/viz/models-nav.js";
 const near=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+" vs "+b);
@@ -9,6 +9,12 @@ assert.deepEqual(route[1],LAKE);
 assert.deepEqual(route[3],AP.cedar);
 near(route[2][1],hwyY(route[2][0]));
 near(route[2][1],riverY(route[2][0]));
+// These two arrivals would both display 4.25 gallons if rounded first.
+for (const [speed,extra,start,sign] of [[0,10,9.25,"below"],[10,12,9.5,"above"]]){
+  const scene=routeFuel({from:0,speed}).scene({extra,start});
+  assert.ok(scene.why.includes("less than 0.01 gal "+sign));
+  assert.ok(scene.title.startsWith(sign==="below"?"<4.25":">4.25"));
+}
 for(let kt=0;kt<=40;kt+=5)for(let from=0;from<360;from+=10){
   const rows=logEntries(from,kt);
   for(const [i,r] of rows.entries()){

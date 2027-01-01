@@ -89,6 +89,12 @@ export function mount(host,{draft={}}={}){
     // over Bravo we have only nine pixels between the track and the ground.
     // Fade local landmarks near the airplane so it remains distinct.
     const px=x(nm),py=y(ft);
+    // Match the selected floor cell to its edge on the drawing. The floor
+    // can change at a fixed height, even while the airplane stays level.
+    if(floor&&(echo||section)){
+      const lo=section?.[0]??rings.at(-1)[1],hi=section?.[1];
+      L(g,hi?x(hi):0,y(floor),x(lo),y(floor),{stroke:gold,w:3});
+    }
     const opacity=cx=>.18+.82*Math.min(1,Math.hypot((cx-px)/54,(bottom-py-8)/20));
     const forest=many(Math.floor(W/29),i=>{
       const cx=i*27+6;
@@ -138,7 +144,7 @@ export function mount(host,{draft={}}={}){
     at(outside,max,1200,high,"E",violet);
     if(!echo)at(0,rings[0][1],0,rings[0][3],area,color);
     const scale=small ? .08 : .092;
-    const plane=sidePlane(g,{stroke:gold,w:12,fill:"#161c24"});
+    const plane=sidePlane(g,{stroke:INK,w:12,fill:"#161c24"});
     plane.setAttribute("transform",`translate(${px} ${py}) scale(-${scale} ${scale})`);
     if(next){
       // When the symbol straddles a boundary, mark the exact crossing
@@ -146,7 +152,7 @@ export function mount(host,{draft={}}={}){
       const limit=x(next.at);
       C(g,limit,py,5,{sw:1.5,stroke:gold,fill:"#211c12"});
     }
-    C(g,px,py,3.3,{stroke:"#121924",sw:1.45,fill:gold});
+    C(g,px,py,4.1,{stroke:"#121924",sw:1.65,fill:gold});
     P(g,`M${px} ${bottom+16}l-5 -7h10Z`,{fill:gold,stroke:gold});
     const position=nm+" NM out · "+fm(ft)+" ft MSL";
     let detail;
@@ -165,7 +171,8 @@ export function mount(host,{draft={}}={}){
     F.caption(position,"Class "+current);
     F.explain(`${detail} ${need} <span class="src">AIM 3-2 · 14 CFR 91.155(e) · Illustrative only</span>`);
     S.el.setAttribute("aria-label",`Practice approach toward a Class ${area} airport, ${position}. In Class ${current}. ${detail}`);
-    F.corner("tr",names[area]+" · Sea level");
+    F.corner("tl","In Class "+current);
+    F.corner("tr",next?names[area]+" in "+next.nm+" NM":names[area]+" · Sea level");
   }
   return {destroy:()=>F.destroy()};
 }

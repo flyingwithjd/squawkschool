@@ -27,6 +27,10 @@ for(const today of [new Date(2026,2,8),new Date(2026,10,1),new Date(2028,1,29),n
   }
 }
 assert.equal(checkLog(new Date(2028,1,29),"fr",24).end,Date.UTC(2028,1,29));
+assert.equal(checkLog(new Date(2028,1,28),"fr",24).timing,"1 day left");
+assert.equal(checkLog(new Date(2028,1,29),"fr",24).timing,"Last day");
+assert.equal(checkLog(new Date(2028,2,1),"fr",25).timing,"1 day past");
+assert.equal(checkLog(new Date(2028,2,1),"pax",89,"day",true).timing,"Need night stops");
 console.log("Expense eligibility, rounding, logbook, night, leap year and address checks passed");
 
 if(process.env.BROWSER)await diagramTest(async({open,fit,press,p})=>{

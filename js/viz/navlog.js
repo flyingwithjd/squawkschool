@@ -94,17 +94,24 @@ export function routeFuel({leg=0,from=300,speed=20}={}){
       const burn=(planned+extra)*FLOW/60,left=start-burn,margin=left-reserve;
       const tint=margin<0?red:green;
       const x=18+324*reserve/start;
-      const title=gal(left)+" at Cedar Flat";
+      // A result just either side of the target can round to 4.25.
+      // Keep the direction of the difference visible at that boundary.
+      const near=margin!==0&&gal(left)===gal(reserve);
+      const remaining=(near?(margin<0?"<":">"):"")+gal(left);
+      const difference=near?"<0.01 gal":gal(Math.abs(margin));
+      const status=margin===0?"At reserve":difference+(margin<0?" short":" above");
+      const title=remaining+" at Cedar Flat";
       const time=v.mins.toFixed(1)+(extra?" → "+(v.mins+extra).toFixed(1):"")+" min";
       const art=routeArt+
         label(18,79,"Leg "+(leg+1)+" · "+v.dist.toFixed(1)+" NM",ink,"start",15)+
         label(342,79,"Wind "+wind,blue,"end",14)+
         label(18,104,extra?"Leg time":"Planned time",dim,"start")+label(342,104,time,gold,"end")+
         box(18,125,324,19,edge)+box(18,125,324*left/start,19,tint)+
-        line(x,117,x,151,ink,2)+label(x,169,"4.25 gal reserve",ink,"middle",14)+
-        label(18,192,gal(left)+" left",tint,"start",14)+label(342,192,gal(burn)+" used",dim,"end",14);
+        line(x,117,x,151,ink,2)+path(`M${x-5} 116h10l-5 7Z`,ink,1,ink)+
+        label(18,169,gal(reserve)+" reserve",ink,"start",14)+label(342,169,status,tint,"end",14)+
+        label(18,192,remaining+" left",tint,"start",14)+label(342,192,gal(burn)+" used",dim,"end",14);
       const why=(extra?"The delay costs "+gal(extra*FLOW/60)+". ":"All three legs take "+planned.toFixed(1)+" min. ")+
-        "You arrive "+gal(Math.abs(margin))+(margin<0?" below":" above")+" the 30-minute reserve.";
+        "You arrive "+(margin===0?"at":(near?"less than 0.01 gal":difference)+(margin<0?" below":" above"))+" the 30-minute reserve.";
       return {art,title,why,desc:where+", wind "+wind+". Leg time "+time+". "+title+". "+why};
     }
   };

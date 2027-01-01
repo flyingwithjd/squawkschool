@@ -6,11 +6,16 @@ import { river, road, town, hills, runwayIcon, mapBackground, compassNorth } fro
 // The two maps stay registered. A second GPS can isolate a receiver
 // problem, but interference can affect both. The bridge stays put.
 const bridgeOffset=v=>v?("3 NM "+(v>0?"east":"west")+" of"):"at";
-function position(offset,{gps2,log,visual=true}={}) {
+function position(offset,{gps2,log,visual=true,guide=false}={}) {
   const separate=gps2!=null,tablet=gps2??offset;
   const map=(i)=>{
-    const x=12+i*179,px=74+45*(i?tablet:offset);
-    return group(box(0,0,157,99,i?"#111c29":"#1a2e44",steel,i?11:5)+
+    const x=12+i*179,dx=i?tablet:offset,px=74+45*dx;
+    const feed=guide?(separate&&i?blue:gold):steel;
+    const key=guide?
+      box(54,66,94,22,shadow,edge,3)+label(101,82,dx?"3 NM east":"At bridge",feed):
+      box(92,63,56,27,shadow,"none",3)+label(120,77,"3 NM",metal,"middle",15)+
+      path("M97 80v4h45v-4",metal,1.6);
+    return group(box(0,0,157,99,i?"#111c29":"#1a2e44",feed,i?11:5)+
       box(7,7,143,85,"#102732",shadow,4)+
       many(7,j=>line(12+j*22,9,12+j*22,89,"#1b3541",.75)+line(8,11+j*12,148,11+j*12,"#1b3541",.75))+
       hills(116,28,.27,-20,"#4a6572")+town(29,29,.46)+
@@ -23,15 +28,14 @@ function position(offset,{gps2,log,visual=true}={}) {
       box(43,9,62,20,shadow,edge,3)+label(74,24,"Bridge",ink,"middle",15)+
       dot(px,51,10,shadow+"bf")+plane(px,51,90,.7)+
       box(9,66,43,22,shadow,edge,3)+label(30,82,i?"TAB":"MFD",ink,"middle",15)+
-      box(92,63,56,27,shadow,"none",3)+label(120,77,"3 NM",metal,"middle",15)+
-      path("M97 80v4h45v-4",metal,1.6)+
+      key+
       (i?line(61,95,96,95,steel,2):
         many(4,j=>screw(j%2?152:5,j>1?94:5,1.6))+many(7,j=>box(27+15*j,93,11,4,shadow,edge,1))),x,49);
   };
   const receiver=(x,id)=>box(x-50,4,100,28,"#1a2e44",steel,5)+
-    box(x-45,8,90,20,shadow,edge,3)+label(x,23,"GPS "+id,gold);
+    box(x-45,8,90,20,shadow,edge,3)+label(x,23,"GPS "+id,guide&&id===2?blue:gold);
   const feeds=separate?
-    receiver(91,1)+receiver(269,2)+path("M91 32V49M269 32V49",gold,2):
+    receiver(91,1)+receiver(269,2)+path("M91 32V49",gold,2)+path("M269 32V49",guide?blue:gold,2):
     receiver(180,1)+path("M180 32V40H91V49M180 40H269V49",gold,2)+dot(180,40,3,gold);
   const strip=log?
     label(180,169,`Last fix to bridge   ${log.span} NM`,ink)+
@@ -51,7 +55,7 @@ export const fix = {
       "Maintain control and VFR. Check your position against landmarks. Advise ATC promptly of GPS anomalies. In a known GPS test area covered by a NOTAM, report interference to ATC only if you need help.":
       (feed?"Even separate receivers can be affected by the same GPS interference. ":"Both symbols come from GPS 1. ")+
       "The bridge you identified outside gives you an independent check. Try moving GPS 1 east.";
-    return {...position(error,{gps2:feed?0:null}),title,why};
+    return {...position(error,{gps2:feed?0:null,guide:true}),title,why};
   },
   check(n) {
     const i=Math.floor(n/3);
@@ -90,17 +94,22 @@ export const fix = {
   }
 };
 
-function staticPanel(actual,block,frozen=3000) {
+function staticPanel(actual,block,frozen=3000,compare=false) {
   const shown=block?frozen:actual;
-  return {art:plumbing(shown,block)+box(284,12,74,48,shadow,edge,4)+
+  const error=shown-actual;
+  const delta=compare?box(2,12,78,error?66:48,shadow,edge,4)+label(41,30,"Both",dim)+
+    (error?label(41,50,num(Math.abs(error))+" ft",red,"middle",14)+label(41,70,error>0?"high":"low",red):
+      label(41,51,block?"frozen":"match",block?red:blue)):"";
+  return {art:plumbing(shown,block)+delta+box(284,12,74,48,shadow,edge,4)+
     label(321,30,"Actual",blue,"middle",14)+label(321,51,num(actual)+" ft",ink,"middle",14),
-    desc:`Static port ${block?"blocked":"clear"}. Both altimeters read ${num(shown)} ft. Actual altitude ${num(actual)} ft.`};
+    desc:`Static port ${block?"blocked":"clear"}. Both altimeters read ${num(shown)} ft. Actual altitude ${num(actual)} ft.`+
+      (compare&&error?` Both read ${num(Math.abs(error))} feet ${error>0?"high":"low"}.`:"")};
 }
 const blocked = {
   source:"PHAK 8 · The altimeters, vertical speed indicator (VSI) and airspeed indicator share a static line in this example.",
   controls:[choice("block","Static port",["Clear","Blocked"],1),range("alt","Actual altitude",2000,4000,100,3500,v=>num(v)+" ft")],
   scene({block,alt}){
-    return {...staticPanel(alt,block),title:block?"Both frozen at 3,000 ft":"Both follow the pressure change",
+    return {...staticPanel(alt,block,3000,true),title:block?"Both frozen at 3,000 ft":"Both follow the pressure change",
       why:block?"Trapped pressure holds both readings steady. The VSI settles to zero. "+
         (alt===3000?"Change altitude to expose the blockage.":`With the pitot clear, airspeed reads ${alt>3000?"low above":"high below"} the blockage altitude. Try moving to the other side of 3,000 ft.`):
         "Both instruments sense outside pressure. A standby dial may share a line with the primary display. Check the system diagram and checklist for your airplane."};
@@ -122,16 +131,18 @@ const blocked = {
 export {blocked as static};
 
 const texts=["Heading select","GPS armed","GPS capture","Tracking in calm air"];
-function annunciator(h,d,k) {
+function annunciator(h,d,k,guide=false) {
   const nav=k>=2,hdg=k===3?d:h;
-  return {art:modesDisplay(hdg,d,nav,k===1,h),
+  const display=modesDisplay(hdg,d,nav,k===1,h);
+  const tag=(x,w,name,color)=>label(x,17,name,color)+line(x,20,w,38,color,1.4);
+  return {art:guide?group(display,10,16,0,.944)+tag(132,127,"Active",green)+(k===1?tag(65,71,"Armed",ink):""):display,
     desc:`Autopilot engaged. ${k===1?"GPS in white to the left of ":""}${nav?"GPS":"HDG"} in green beside AP. Heading ${deg(hdg)}, heading bug ${deg(h)}, desired track ${deg(d)}. ALT in green.`};
 }
 export const modes = {
   source:"PHAK 2 · Garmin Nav III CRG §6 · Simplified display. BUG marks the selected heading. DTK is the desired track.",
   controls:[choice("k","Lateral guidance",["HDG","Arm GPS","Capture","Track"])],
   scene({k}){
-    return {...annunciator(90,120,k),title:texts[k],
+    return {...annunciator(90,120,k,true),title:texts[k],
       why:["Green HDG commands the selected heading of 090°. The magenta arrow marks the 120° desired track. Loading the route leaves HDG in control.",
         "White GPS to the left of green HDG means GPS is armed. HDG still commands 090°. Check the intercept and watch for the mode change.",
         "GPS has moved into the green active field. The nose is still at 090°. Look for the turn toward 120° and check that the airplane follows the route.",
@@ -165,7 +176,10 @@ function restriction(start,end,on,off,flip=0,show=false) {
   const y=show?80:102,r=show?43:57,left=180-r,right=180+r,bottom=show?140:180;
   const x=t=>left+2*r*(t-start)/(end-start);
   const a=Math.max(start,on),b=Math.min(end,off),overlap=b-a;
-  const track=show&&overlap>=0?line(x(a),y,x(b),y,red,5)+dot(x(a),y,4,shadow,red,2)+dot(x(b),y,4,shadow,red,2):"";
+  const track=show&&overlap>=0?
+    line(x(a),y,x(b),y,red,5)+dot(x(a),y,4,shadow,red,2)+dot(x(b),y,4,shadow,red,2)+
+    line((x(a)+x(b))/2,y+3,180,y+13,red,1.2)+
+    box(148,y+12,64,21,shadow)+label(180,y+28,overlap+" min",red):"";
   const at=t=>70+2.1*(t-800);
   const strip=show?box(4,153,352,45,shadow,edge,5)+
     label(12,170,"TFR",red,"start",14)+label(12,191,"Route",gold,"start",14)+
@@ -245,7 +259,9 @@ function nightPanel(bank,slope,reference=false) {
   const lights=tilt?`Town lights ${tilt<0?"rise":"fall"} ${Math.abs(tilt)}° to the right.`:"Town lights appear level.";
   const bar=bank?`The white horizon ${bank>0?"rises":"falls"} ${Math.abs(bank)}° to the right relative to the fixed gold wings.`:
     "The white horizon is parallel to the fixed gold wings.";
-  return {art:nightWindow(bank,slope,reference),desc:lights+" "+bar+(reference?" The dashed horizon guide is parallel to the white bar.":"")};
+  const sight=tilt?Math.abs(tilt)+"° "+(tilt<0?"up":"down")+" to right":"Lights level";
+  return {art:nightWindow(bank,slope,reference)+(reference?box(21,145,160,23,shadow)+label(101,161,sight,gold,"middle",14):""),
+    desc:lights+" "+bar+(reference?" The dashed horizon guide is parallel to the white bar.":"")};
 }
 const readBank=b=>b?`The ${b>0?"right":"left"} gold wing is below the white horizon. That’s a ${bankName(b)}.`:
   "Both gold wings line up with the white horizon. The wings are level.";
@@ -275,18 +291,21 @@ const gal=g=>g.toFixed(1)+" gal";
 function navLog(t,d,f,r,show=true) {
   const gs=30*60/t,min=t*d/30,used=min*r/60,left=Math.max(0,f-used);
   const here=18+308*30/(d+30);
+  const dry=here+(326-here)*f/used;
+  const short=show&&used>f;
   const map=`<svg x="8" y="6" width="344" height="69" overflow="hidden" aria-hidden="true" focusable="false">`+
     box(0,0,344,69,"#0f2633",edge,6)+
     hills(241,7,.52,-11)+hills(193,66,.38,17)+town(50,9,.57,-25)+town(286,63,.61)+
     river(`M${here+1} -6q-18 17 -5 29t-5 24l-10 25`,5)+
     road("M-5 20L20 24 86 14 162 22 212 37 300 33 349 10",1.3)+
     line(18,33,here,33,dim,1.8)+line(here,33,326,33,gold,1.8,"6 3")+
+    (short?line(dry,33,326,33,red,3)+line(dry,23,dry,43,red,2.2):"")+
     runwayIcon(18,33,10,dim,8)+runwayIcon(326,33,52,ink,9)+plane(here,33,90,.81)+
     label((18+here)/2,60,"30 NM",ink,"middle",15)+label((here+326)/2,60,d+" NM to go",gold,"middle",15)+
     `</svg>`;
   const x=g=>20+g*320/24;
   const color=left>=10?green:red;
-  const shortage=show&&used>f?
+  const shortage=short?
     box(x(f),144,x(used)-x(f),15,"#672e2a",red,1)+
     many(Math.round((used-f)*2),i=>line(x(f+.5*i),158,x(f+.5*i+.5),145,red,1.3)):"";
   const tank=box(16,140,328,23,shadow,steel,5)+
@@ -297,7 +316,9 @@ function navLog(t,d,f,r,show=true) {
   const key=show?
     line(x(10),135,x(10),166,ink,2)+
     path("M147 132H159L153 139Z",ink,1,ink)+
-    label(18,187,"Target 10 gal",ink,"start",15)+label(342,187,"Need "+gal(used),used>=f?red:gold,"end",15):
+    label(x(10),187,"10 gal goal",ink,"middle",14)+
+    label(18,187,short?(used-f).toFixed(1)+" short":left.toFixed(1)+" left",color,"start",14)+
+    label(342,187,"Need "+gal(used),gold,"end",14):
     [0,6,12,18,24].map(v=>label(x(v),185,String(v),dim,"middle",15)).join("");
   return {art:map+
     label(15,97,t+" min flown",ink,"start",15)+

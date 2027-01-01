@@ -23,7 +23,7 @@ export function airfieldSteps(plan, variant, pick, decision) {
   const along = Math.round(Math.cos(offset*Math.PI/180)*kt);
   const components = {lessonId:"wx1/comp", lesson:"Wind components", source:takeoff,
     practice:"Explore wind components", viz:{type:"xwind",opts:{rwy:hdg,wind,kt}}};
-  const traffic = {...ctaf, viz:{type:"pattern",opts:{right:true,runway:r}}};
+  const traffic = {...ctaf, viz:{type:"pattern",opts:{right:true,runway:r,wind,kt}}};
   const gust = kt+pick([6,8,10]);
   const limit = across(gust)+pick([-1,1]);
   const fits = across(gust)<limit;

@@ -129,7 +129,7 @@ if(process.env.BROWSER){
       await layout();
       await click("From east");
       assert.match(await verdict(),/west/);
-      assert.deepEqual(await root.locator("svg text").allTextContents(),["WEST","EAST","Windward","Leeward"]);
+      assert.deepEqual(await root.locator("svg text").allTextContents(),["WEST","EAST","Rising","Sinking","Windward","Leeward"]);
       assert.equal(await root.locator("svg .stream").first().evaluate(el=>getComputedStyle(el).animationName),"none");
       await layout();
       await click("Coast");

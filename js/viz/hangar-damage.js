@@ -33,7 +33,9 @@ export function mount(host,{draft={}}={}){
       many(17,i=>line(162,5+7.5*i,222,5+7.5*i,edge))+
       path("M190 0V131 M194 0V131",metal,1.4)+line(224,0,224,131,steel,1)+
       overhead(97,85,153,-10)+halo(158,54,23,gold)+dot(158,54,7,shadow,gold,1.8)+
-      (spar?path("M118 59L127 57L132 52L137 57L151 53",red,3):"")+
+      (spar?path("M118 59L127 57L132 52L137 57L151 53",red,3)+
+        path("M132 50L113 25H15",red,1.4):path("M153 48L128 25H15",gold,1.4))+
+      label(15,19,spar?"Buckled spar":"Wingtip only",spar?red:gold,"start")+
       path("M163 49L183 27H240",gold,1.45)+label(244,32,"Hangar",gold,"start")+
       path("M164 58L215 73H338",gold,1.2)+label(338,64,"Repair",dim,"end",14)+
       label(338,94,"$"+num(cost),color,"end",18)+label(338,118,"No injuries",dim,"end",14);

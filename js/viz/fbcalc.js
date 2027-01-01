@@ -77,19 +77,23 @@ export function mount(host){
       label(right,mid-18,Math.round(r.minutes)+(" min"),span<130?12:13,INK,"end");
       R(g,bar,mid-3,span,6,{fill:"#30435a",rx:3});
       R(g,bar,mid-3,span*r.gs/185,6,{fill:quick?amber:"#86b5d7",rx:3});
+      const calmX=bar+span*tas/185;
+      L(g,calmX,mid-6,calmX,mid+6,{stroke:"#0b1520",w:3.5});
+      L(g,calmX,mid-6,calmX,mid+6,{stroke:INK,w:1.7});
       label(bar,mid+20,component(r),11,GRAY);
     });
 
     S.el.setAttribute("aria-label","True course "+bearing(tc)+". "+rows.map(r=>
       fmt(r.alt)+" ft, "+r.code+", "+component(r)+", heading "+bearing(r.heading)+" true, "+
       Math.round(r.gs)+" knots, "+Math.round(r.minutes)+" minutes").join(". "));
-    const first=rows[0], turn=Math.abs(Math.round(first.correction));
-    const why=turn ? `At 12,000 ft the wind comes from the ${first.cross>0?"right":"left"}. Aim ${turn}° into it. Part of your airspeed now counters drift.${first.head===0?" Even with no headwind, groundspeed drops below true airspeed.":""}` :
-      first.head<0 ? "At 12,000 ft the full 42 kt pushes you along. Reverse the course to see why the same wind costs more time on the way back than it saved going out." :
-      "At 12,000 ft you’re flying into 42 kt of wind. Compare the time with the light wind at 3,000 ft.";
-    S.F.caption(bearing(tc)+" true · "+tas+" kt TAS",best.length===1?
-      "Highest GS · "+fmt(best[0].alt)+" ft":"Close call · "+Math.round(fastest)+" kt");
-    S.F.explain(`${why} The blue arrows show where the wind blows. The gold nose points along your true heading. We treat 9900 as calm and compare 60 NM at constant TAS, excluding climb and descent. <strong>These are forecast levels.</strong> Choose a safe and legal cruising altitude separately. <span class="src">AWH 27.2 · PHAK 16</span>`);
+    // Compare the same forecast in both directions. Always use the
+    // 12,000 ft row, even when reversing the course changes the winner.
+    const first=rows[0], back=compareLevels((tc+180)%360,tas)[0];
+    const turn=Math.abs(Math.round(first.correction)),calm=Math.round(3600/tas);
+    const why=turn?`Point the nose ${turn}° ${first.cross>0?"right":"left"} on the outbound leg to counter drift.`:
+      "The headwind costs more time than the tailwind saves.";
+    S.F.caption("12,000 ft · 60 NM each way",Math.round(first.minutes)+" min out · "+Math.round(back.minutes)+" min back");
+    S.F.explain(`White ticks mark calm speed, about <strong>${calm} min</strong> each way at ${tas} kt. ${why} Gold marks the fastest row. Blue arrows point downwind. We treat 9900 as calm and omit climb and descent. <strong>These are forecast levels.</strong> Choose a safe and legal cruising altitude separately. <span class="src">AWH 27.2 · PHAK 16</span>`);
   }
   return {destroy:()=>S.F.destroy()};
 }

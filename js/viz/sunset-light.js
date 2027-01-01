@@ -25,14 +25,16 @@ export function lightCase(end){
 function clock(end){
   const x=t=>20+(t-1080)*320/150;
   return box(0,123,360,100,shadow)+
-    label(12,146,"Position lights",ink,"start",15)+
-    label(348,146,"Sunset 19:30",gold,"end",15)+
+    label(12,146,"Lights on at",ink,"start",15)+
+    label(x(sunset),146,"19:30 sunset",gold,"middle",15)+
     line(20,169,340,169,edge,14)+line(x(sunset),169,340,169,"#926137",14)+
     line(x(dusk),169,340,169,"#275781",14)+
     many(11,i=>line(x(1080+15*i),i%2?167:164,x(1080+15*i),174,dim,1))+
     path(`M${x(sunset)} 153v29M${x(dusk)} 157v31`,ink,1.5)+
-    line(20,169,x(end),169,gold,3.5)+dot(x(end),169,6.5,gold,shadow,2)+
-    label(15,206,"18:00",dim,"start",15)+label(346,206,"Night 20:00",blue,"end",15);
+    line(20,169,x(Math.min(end,sunset)),169,gold,3.5)+
+    (end>sunset?line(x(sunset),169,x(end),169,red,4):"")+
+    dot(x(end),169,6.5,end>=sunset?red:gold,shadow,2)+
+    label(15,206,"Start 18:00",dim,"start",15)+label(x(dusk),206,"Night 20:00",blue,"middle",15);
 }
 function lighting(end){
   const after=end>=sunset;
@@ -42,12 +44,12 @@ function lighting(end){
     halo(177,42,after?26:13,green)+halo(112,106,after?14:7,ink)+
     dot(47,42,11,shadow,red,1.5)+path("M43 38l8 8m-8 0 8-8",red,2)+
     path("M47 54V92H50",red,1.4)+label(54,98,"OUT",red,"start",15)+
-    label(342,31,"Parked by",ink,"end",16)+label(342,61,fmt(end),gold,"end",24)+
+    label(342,31,"Parked by",ink,"end",16)+label(342,61,fmt(end),after?red:gold,"end",24)+
     label(342,98,end>=dusk?"Night":after?"Twilight":"Daylight",ink,"end",15)+clock(end);
 }
 
 export function mount(host,{draft={},lightPlan}={}){
-  const {F,draw}=weatherWindow(host,"sunset-light","Failed position light",222,"Day VFR start");
+  const {F,draw}=weatherWindow(host,"sunset-light","Position light out",222,"Day VFR start");
   let end=lightPlan?.end??draft.end;
   if(!ends.includes(end))end=ends[1];
   if(lightPlan)lightPlan.end=end;

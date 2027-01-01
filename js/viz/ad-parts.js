@@ -1,7 +1,7 @@
 // Fictional actuator. This is a comparison exercise, never a live AD lookup.
 import {chips} from "./base.js?v=9342e66129";
 import {weatherWindow} from "./weather-window.js?v=9342e66129";
-import {path,box,group,dot,label,line,many,ink,gold,blue,dim,grid} from "./plot.js?v=9342e66129";
+import {path,box,group,dot,label,line,many,gold,blue,dim,red,grid} from "./plot.js?v=9342e66129";
 import {edge,steel,metal,shadow} from "./drafting.js?v=9342e66129";
 
 const model="FM-4A",lo=541,hi=600;
@@ -25,18 +25,19 @@ function actuator(){
 }
 function partTag(part,serial){
   const pin=x=>dot(x,178,3,shadow,steel)+line(x-2,177,x+2,179,steel);
-  return box(9,5,342,56,shadow,edge,5)+label(20,24,"Directive",dim,"start",15)+
-    label(340,24,"Flap actuator",ink,"end",15)+label(20,50,model,blue,"start",17)+
-    label(340,50,"Serial "+lo+" – "+hi,blue,"end",16)+
+  const match=part===model,inside=serial>=lo&&serial<=hi;
+  return box(28,5,304,56,shadow,edge,5)+line(180,9,180,57,edge)+
+    label(106,25,"AD model",dim)+label(251,25,"AD serials",dim)+
+    label(106,50,model,blue,"middle",18)+label(251,50,lo+" – "+hi,blue,"middle",18)+
     grid(0,67,360,65,12,2)+actuator()+
     path("M108 109L45 146M140 109L315 146",gold,1.2)+
     box(28,146,304,64,"#25374a",metal,6)+pin(39)+pin(321)+line(180,150,180,206,steel)+
-    label(106,168,"MODEL",ink,"middle",14)+label(106,194,part,gold,"middle",21)+
-    label(251,168,"SERIAL",ink,"middle",14)+label(251,194,serial,gold,"middle",21);
+    label(106,168,match?"Model matches":"Model differs",match?gold:red)+label(106,195,part,match?gold:red,"middle",21)+
+    label(251,168,inside?"In range":serial<lo?"Below range":"Above range",inside?gold:red)+label(251,195,serial,inside?gold:red,"middle",21);
 }
 
 export function mount(host,{draft={}}={}){
-  const {F,draw}=weatherWindow(host,"ad-part","Match the data plate",218,"Fictional AD");
+  const {F,draw}=weatherWindow(host,"ad-part","Flap actuator",218,"Fictional AD");
   let part=draft.part||model, serial=draft.serial??600;
   chips(F.ctrl,[model,"FM-4B"],part,v=>{part=v;render();},{label:"Installed model"});
   const range=[lo-1,lo,hi,hi+1];
@@ -45,7 +46,8 @@ export function mount(host,{draft={}}={}){
     Object.assign(draft,{part,serial});
     const [title,detail]=applies(part,serial);
     draw(partTag(part,serial),
-      "Example directive covers "+model+" serials "+lo+" through "+hi+". Installed "+part+" serial "+serial+".",
+      "Example directive covers "+model+" serials "+lo+" through "+hi+". Installed "+part+" serial "+serial+". "+
+      (part===model?"Model matches. ":"Model differs. ")+(serial<lo?"Below range.":serial>hi?"Above range.":"In range."),
       title,detail,"Practice only. For a real aircraft, read the entire current directive, including exceptions and the effect of modifications. 14 CFR 39.7, 39.15, 39.17, 91.417.");
   }
   render();

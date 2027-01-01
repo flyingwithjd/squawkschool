@@ -7,7 +7,7 @@ const feet = n => n.toLocaleString("en-US")+" ft";
 
 export function patternSteps(plan, variant, pick, decision) {
   const {runway, angle, wind, kt} = plan;
-  const pattern = {type:"pattern", opts:{right:true, runway}};
+  const pattern = {type:"pattern", opts:{right:true, runway, wind, kt}};
   const goAround = {type:"startflow", opts:{flow:"goaround"}};
 
   function downwind() {

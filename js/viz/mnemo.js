@@ -498,6 +498,11 @@ const indexes=(key,token)=>{
   const hits=SETS[key].items.flatMap(([code],i)=>code.toLowerCase()===letter?[i]:[]);
   return order?hits.slice(+order-1,+order):hits;
 };
+function sequence(set,hits){
+  const marked=hits.map(i=>set.items[i][0]+", item "+(i+1)+" of "+set.items.length);
+  return h("div",{class:"mn-sequence",role:"img","aria-label":[set.name,...marked].join(" · ")},
+    set.items.map(([code],i)=>h(hits.includes(i)?"mark":"span",{},code)));
+}
 
 // Link a letter to its actual explanation and practice situation. Use the
 // same content as the list, including both meanings when a letter repeats.
@@ -562,8 +567,7 @@ export function mount(host, opts = {}) {
     if(brief) sketch.append(brief);
     else if(opts.letter) {
       const hits=indexes(key,opts.letter);
-      sketch.append(h("div",{class:"mn-sequence", "aria-label":name},
-        SETS[key].items.map(([code],i)=>h(hits.includes(i)?"mark":"span",{},code))));
+      sketch.append(sequence(SETS[key],hits));
     } else addMemoryScene(sketch,key,cue[1]);
     const list=h("details",{class:"mn-shelf"},
       h("summary",{},"Review "+name),F.ctrl,F.stage,F.explainEl);
@@ -663,7 +667,13 @@ export function mount(host, opts = {}) {
         if (options[j] === answer) b.classList.add("right");
         else if (options[j] === i) b.classList.add("wrong");
       });
-      feedback.append(h("strong", {}, (ok ? "Correct. " : "Look for ") + title), h("p", {}, why));
+      feedback.append(h("strong", {}, (ok ? "Correct. " : "Look for ") + title));
+      // Repeated letters stand for different checks. Reveal the exact
+      // position only after the student has committed to a choice.
+      if(!isList(s) || key==="fivec"){
+        feedback.append(sequence(s,[answer]));
+      }
+      feedback.append(h("p", {}, why));
       addMemoryScene(feedback,key,answer);
       const last = at === round.length-1;
       wrap.append(button(last ? "Finish" : "Next", another(() => {

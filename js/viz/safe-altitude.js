@@ -37,6 +37,8 @@ function buildings(){
 }
 function landScene(town,h){
   const y=192-(h-1850)*(town ? .07 : .15), y0=town?136:192, floor=town?66:117;
+  const clearance=h-(town?2650:1850),required=town?1000:500;
+  const color=clearance<required?red:blue;
   return `<g opacity=".64">${ridges(192,town?35:43)}</g>`+(town?buildings():
     many(11,j=>pine(6+j*8,192,.5+(j*19%7)*.07))+hangar(107,192,1.18)+
     hangar(152,192,1.08)+many(5,j=>pine(323+8*j,192,.8)))+
@@ -49,16 +51,19 @@ function landScene(town,h){
       box(8,9,124,50,shadow)+label(70,27,"Surface",dim)+label(70,50,"1,850 ft MSL",ink))+
     box(0,floor,360,y0-floor,"#c7635516","none",0)+
     line(0,floor,360,floor,gold,1.5,"6 4")+
-    box(10,floor-11,94,22,bg)+label(57,floor+5,town?"3,650 ft":"2,350 ft",gold)+
-    line(224,y,224,y0,blue,1.4)+line(217,y,231,y,blue,1.6)+line(217,y0,231,y0,blue,1.6)+
-    box(235,(y+y0)/2-13,88,21,shadow)+label(279,(y+y0)/2+3,feet(h-(town?2650:1850)),blue)+
+    box(6,floor-11,126,22,bg)+label(69,floor+5,town?"Min 3,650 ft":"Min 2,350 ft",gold)+
+    line(232,y,232,y0,color,1.65)+line(225,y,239,y,color,1.6)+line(225,y0,239,y0,color,1.6)+
+    line(180,y,232,y,color,1.2,"3 3")+
+    box(243,(y+y0)/2-11,98,22,shadow)+label(292,(y+y0)/2+5,feet(clearance),color)+
     aircraft(180,y,87)+dot(180,y,3,gold,bg);
 }
 function waterScene(h,across){
   // No deck, rail or antenna may project past this cabin corner
   // toward the aircraft. The two axes use the same footprint in feet.
   const x=248,y=169,px=x-across*.19,py=y-h*.19;
-  const circle=dot(x,y,500*.19,"#bf7b4217",gold,1.25);
+  const r=500*.19, circle=dot(x,y,r,"#bf7b4217",gold,1.25);
+  const fraction=500/Math.hypot(h,across),rx=x+(px-x)*fraction,ry=y+(py-y)*fraction;
+  const color=fraction>1?red:blue;
   return box(0,190,360,11,"#163851","none",0)+many(42,i=>{
       const u=(i*37)%349,v=192+(i*53)%9;
       return line(u,v,u+(i%4)*3+2,v,i%3?edge:steel,.8);
@@ -72,13 +77,14 @@ function waterScene(h,across){
     box(289,50,68,22,shadow)+label(323,66,"500 ft",gold)+line(314,72,300,90,gold,1.4)+
     line(px,y,x,y,dim,1.25,"3 3")+line(px,y,px,py,blue,1.3,"4 3")+
     (across>=75?path(`M${px} 161h8v8`,steel,1):"")+
-    line(px,py,x,y,blue,2)+dot(x,y,3,blue,bg)+
+    line(px,py,x,y,color,2)+dot(x,y,3,color,bg)+
     line(126,183,px,183,edge,1,"2 3")+
     (across?path(`M${px} 180v6m0 -3H${x}m0 -3v6`,steel,1):"")+
     box(8,170,122,22,shadow)+label(69,186,across?feet(across)+" across":"Overhead",ink,"middle",14)+
     line(116,(y+py)/2,px-4,(y+py)/2,edge,1,"2 3")+
     box(14,(y+py)/2-11,104,22,shadow)+label(66,(y+py)/2+5,feet(h)+" up",blue)+
-    aircraft(px,py,80)+dot(px,py,3,gold,bg);
+    aircraft(px,py,80)+
+    (fraction>1?line(px,py,rx,ry,red,2,"3 3"):"")+dot(rx,ry,2.4,gold,bg)+dot(px,py,3,gold,bg);
 }
 export function mount(host,{draft={}}={}){
   let key=draft.area??"town";
@@ -99,15 +105,21 @@ export function mount(host,{draft={}}={}){
     const water=key==="boat",across=lateral.value;
     lateral.el.hidden=!water;
     draft.area=key;draft.height=h;draft.across=across;
-    const {separation,verdict}=altitudeCheck(key,h,across);
+    const {separation,verdict,delta}=altitudeCheck(key,h,across);
     const reading=feet(h)+" "+datum;
     const kind=water?"To boat":key==="town"?"Clearance":"AGL";
+    // A 25 ft offset at 500 ft up gives 500.6 ft to the boat. Keep
+    // that fraction in both readings so only an exact match says 500 ft.
+    const fractional=delta!==0&&Math.abs(delta)<1;
+    const distance=fractional?separation.toFixed(1)+" ft":feet(Math.floor(separation));
+    const margin=fractional?Math.abs(delta).toFixed(1)+" ft":feet(Math.abs(Math.floor(delta)));
+    const gap=delta===0?"At limit":margin+(delta<0?" short":water?" beyond":" above");
     const art=grid(0,0,360,196,12,7)+(water?waterScene(h,across):landScene(key==="town",h))+
-      box(0,201,360,36,bg,"none",0)+label(12,224,reading,ink,"start",14)+
-      label(348,224,kind+" "+feet(separation),blue,"end",14);
+      box(0,201,360,36,bg,"none",0)+label(12,224,water?"To boat "+distance:reading,ink,"start",15)+
+      label(348,224,gap,delta<0?red:blue,"end",15);
     const aside=water?feet(across)+" to the side. ":"";
     const explain=water?ref+" Set 300 ft to the side and 400 ft up. Now set side distance to zero. What changed?":ref;
-    draw(art,name+". "+reading+". "+aside+kind+" "+feet(separation)+". "+verdict+". "+ref,
+    draw(art,name+". "+reading+". "+aside+kind+" "+distance+". "+verdict+". "+ref,
       verdict,explain,"The airplane is enlarged. This cruise example checks one limit. Leave room for engine failure, obstacles, people, airspace and other rules.");
   }
   render();

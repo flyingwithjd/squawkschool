@@ -4,7 +4,7 @@ import {chips,slider} from "./base.js?v=9342e66129";
 import {h} from "../core/util.js?v=9342e66129";
 import {weatherWindow} from "./weather-window.js?v=9342e66129";
 import {box,path,dot,plane,line,label,ink,gold,red,blue,green,dim,many} from "./plot.js?v=9342e66129";
-import {edge,metal,steel,shadow} from "./drafting.js?v=9342e66129";
+import {edge,steel,shadow} from "./drafting.js?v=9342e66129";
 import {lake,river,hills,town,road,runwayIcon,compassNorth} from "./map-ink.js?v=9342e66129";
 
 const initial=75, target=45;
@@ -37,27 +37,34 @@ function map(selected,closed,delay){
   box(104,144,94,19,shadow,edge,3)+label(151,158,delay?"+"+delay+" min":"Now",gold,"middle",14);
 }
 
-function fuel(available,leg,left){
-  const x=m=>15+m*330/initial,start=x(initial-available),tick=x(initial-target),end=x(initial-available+leg);
-  const color=left<target?red:green;
-  // The marker stays fixed. Waiting eats into the bar from the left.
-  // Stripe only the part of the trip that uses the intended cushion.
-  const over=Math.max(target-left,0), span=x(1)-x(0);
-  return box(0,164,360,90,shadow,"none",0)+line(0,164,360,164,edge)+
-    label(15,183,available+" min fuel",ink,"start",15)+label((tick+345)/2,183,"45 min goal",ink,"middle",15)+
-    path(`M${tick} 191V180H190M302 180H345V191`,metal,1.1)+
-    box(15,192,330,17,"#213348",edge,2)+
-    (available!==initial?path(`M15 209L${start} 192M15 192L${start} 209`,steel,1.2):"")+
-    (leg?box(start,192,end-start,17,"#33739a",blue,1)+box(end,192,345-end,17,left<target?"#593739":"#24554f",color,1):
-      box(start,192,345-start,17,"#354d68",steel,1))+
-    (over?box(tick,192,end-tick,17,"#993d30",red,0)+many(over,i=>line(tick+i*span,208,tick+(i+1)*span,193,red,1.45)):"")+
-    line(tick,188,tick,215,ink,2)+path(`M${tick-4} 215h8l-4 -5Z`,ink,.9,ink)+
-    (leg?label(15,236,leg+" min trip",blue,"start",15)+label(345,236,left+" min left",color,"end",16):
-      label(180,236,"Choose an open airport",metal,"middle",15));
+// Give the learner a chance to predict first. After a choice, compare
+// fuel on landing with a common zero and a fixed goal for both airports.
+function fuel(available,selected,closed){
+  const start=65, unit=2.9, tick=start+target*unit;
+  const panel=box(0,164,360,100,shadow,"none",0)+line(0,164,360,164,edge)+
+    label(10,184,available+" min fuel now",ink,"start",14);
+  if(!selected)return panel+label(350,184,target+" min goal",ink,"end",14)+
+    label(180,218,"Choose an open airport",blue,"middle",16)+
+    label(180,248,"Fuel now − trip = fuel on landing",dim,"middle",15);
+  return panel+label(tick,184,target+" min goal",ink,"middle",14)+fields.map((field,i)=>{
+    const y=208+i*32,active=field===selected;
+    const name=label(10,y+5,field.name,active?gold:ink,"start",15);
+    if(closed&&field.key==="alder")return name+line(start,y,239,y,edge,1.2,"4 4")+
+      label(350,y+5,"Closed",red,"end",15);
+    const left=available-field.minutes, short=Math.max(0,target-left);
+    const end=start+left*unit, color=short?red:green;
+    const missing=short?box(end,y-9,short*unit,18,"#773d35",red,0)+
+      many(short,i=>line(end+i*unit,y+8,end+(i+1)*unit,y-8,red,1.2)):"";
+    return (active?box(4,y-14,352,28,"#28251f","#856c3f",4):"")+name+
+      box(start,y-9,60*unit,18,"#172435",edge,2)+
+      box(start,y-9,end-start,18,short?"#663732":"#235048",color,2)+missing+
+      line(end,y-10,end,y+10,color,2.2)+
+      label(350,y+5,left+" min left",color,"end",15);
+  }).join("")+line(tick,190,tick,254,ink,1.6)+path(`M${tick-4} 189h8l-4 6Z`,ink,1,ink);
 }
 
 export function mount(host) {
-  const {F,draw}=weatherWindow(host,"diversion","The runway closes",247,"PHAK 2");
+  const {F,draw}=weatherWindow(host,"diversion","The runway closes",261,"PHAK 2");
   const route=chips(F.ctrl,fields.map(f=>[f.key,f.name]),null,render,{label:"Compare a diversion",toggle:true});
   const updates=h("div",{class:"updates"});
   F.ctrl.append(updates);
@@ -79,7 +86,7 @@ export function mount(host) {
     const detail=invalid?"Its only runway has closed too. Discard the old arrival estimate. Recalculate for Mill with the fuel you have now.":
       !leg?"Home’s only runway is closed. Nobody can promise when it will reopen. You want 45 minutes of fuel at landing. Predict how much would be left at each open field.":
       "At "+selected.name+", "+available+" min − "+leg+" min leaves "+left+" min. "+
-        (margin<0?"The striped part of the flight uses fuel you meant to keep.":
+        (margin<0?"The striped gap shows how far you’d fall short.":
          margin===0?"Another minute of delay would eat into your cushion.":
          "Each minute of delay uses one minute of that margin, assuming a steady burn.");
     const tip=margin<0?(otherFits?
@@ -87,9 +94,10 @@ export function mount(host) {
       "Neither route meets the goal now. Seek the nearest suitable option and ask ATC for help. If fuel requires priority, declare an emergency and give fuel remaining in minutes."):
       !closed?"Change the delay. At what point would losing Alder cost you your last option with 45 minutes left?":
       "Keep checking time, weather, fuel and the next safe place to land. The 45 minutes is your personal goal.";
+    const options=leg?fields.filter(f=>!closed||f.key!=="alder").map(f=>f.name+" leaves "+(available-f.minutes)+" min. ").join(""):"";
     const summary="Home closed. Alder "+(closed?"closed":"16 min")+". Mill 26 min. "+available+" min fuel. Goal 45 min left. "+
-      "Delay "+delay+" min. "+(leg?selected.name+" leaves "+left+" min. ":"")+title+(title.endsWith("?")?"":".");
-    draw(map(selected,closed,delay)+fuel(available,leg,left),summary,title,detail,tip);
+      "Delay "+delay+" min. "+options+(leg?selected.name+" selected. ":"")+title+(title.endsWith("?")?"":".");
+    draw(map(selected,closed,delay)+fuel(available,leg?selected:null,closed),summary,title,detail,tip);
   }
   render();
   return F;

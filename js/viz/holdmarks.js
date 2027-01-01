@@ -42,7 +42,7 @@ export function mount(host,opts={}) {
   const L = (p, x1, y1, x2, y2, dash, w = 4) => s("line", { x1, y1, x2, y2, stroke: Y, "stroke-width": w, ...(dash ? { "stroke-dasharray": dash } : {}) }, p);
   const hit = (p, x, y, w, h) => s("rect", { x, y, width: w, height: h, fill: "transparent" }, p);
   const key = s("g", { class: "plan-key", "pointer-events": "none" }, g);
-  const label = (x, y, text, anchor = "start") => T(key, x, y, text, { sans: true, op: .95, weight: 500, anchor }).setAttribute("class", "plan-label");
+  const label = (x, y, text, anchor = "start") => T(key, x, y, text, { size:62, sans: true, op: .95, weight: 500, anchor });
   el.setAttribute("role","group");
   el.setAttribute("aria-label","Taxiway Alpha runs up from the ramp to Runway 9–27. Bravo joins from the left. The buttons below select each pavement marking.");
   const base=s("g",{"pointer-events":"none"},g);
@@ -70,18 +70,19 @@ export function mount(host,opts={}) {
     many(3,i=>group(box(-59,-27,118,54,"#112738",edge,1)+path("M-59 0H59",steel,2),313+i*131,838));
   const sign=details.querySelector('.hold-sign');
   g.append(key);
-  label(44, 64, "Runway 9–27");
-  label(560, 336, "Hold short", "end");
+  label(44, 66, "Runway 9–27");
+  label(378, 336, "Hold short", "end");
   label(712, 510, "Run-up", "end");
   label(114, 622, "Taxiway B");
   label(929, 475, "Taxiway A");
   s("line", { x1: 853, x2: 912, y1: 460, y2: 460, stroke: FAINT2, "stroke-width": 3 }, key);
-  label(1047,721,"Ramp","middle");
-  label(1047,781,"Nonmovement","middle");
+  label(1047,732,"Ramp","middle");
   // markings
   let p = mk("center"); L(p, TX, RY + RH, TX, HOLD - 39); L(p, TX, HOLD + 10, TX, 592); L(p,TX,622,TX,900); L(p, 608,700,100,700); hit(p, TX - 14, HOLD + 110, 28, 520);
   p = mk("enh"); for (const dx of [-12, 12]) L(p, TX + dx, HOLD + 12, TX + dx, HOLD + 110, "14 7", 3); hit(p, TX - 24, HOLD + 10, 48, 100);
   p = mk("hold"); [HOLD - 30, HOLD - 20].forEach((y) => L(p, TX - TW, y, TX + TW, y, "12 8", 4)); [HOLD - 8, HOLD + 2].forEach((y) => L(p, TX - TW, y, TX + TW, y, null, 4)); hit(p, TX - TW, HOLD - 40, TW * 2, 50);
+  // The large overview sign is a much easier target than four thin lines.
+  const signTarget=hit(p,400,260,347,112);
   p = mk("ils"); [600, 614].forEach((y) => L(p, TX - TW, y, TX + TW, y, null, 3)); for (let x = TX - TW + 8; x < TX + TW; x += 22) { L(p, x, 600, x, 614, null, 3); L(p, x + 5, 600, x + 5, 614, null, 3); } hit(p, TX - TW, 590, TW * 2, 34);
   p = mk("twy"); L(p, 620, 660, 620, 740, "10 8", 4); hit(p, 604, 660, 32, 80);
   p = mk("edge"); for (const dx of [0, 7]) { L(p, TX + TW - dx, RY + RH, TX + TW - dx, 560, null, 2.5); L(p, TX - TW + dx, RY + RH, TX - TW + dx, 440, null, 2.5); L(p, TX - TW + dx, 550, TX - TW + dx, 660, null, 2.5); } hit(p, TX + TW - 16, 300, 26, 250);
@@ -100,6 +101,7 @@ export function mount(host,opts={}) {
   plane.innerHTML=taxiTrainer(0,0,100);
   const extremity=s("circle",{r:10,fill:"none","stroke-width":2.8,class:"taxi-tip",visibility:"hidden"},plane);
   const cue=s("g",{class:"taxi-cue","pointer-events":"none"},g);
+  const pointer=s("g",{"pointer-events":"none"},g);
   let focus=null,stopPlane=null;
   const Z=zoomer(el,"0 0 1600 900",{onchange:z=>{
     el.classList.toggle("mark-zoom",z);
@@ -146,6 +148,7 @@ export function mount(host,opts={}) {
     replayPose=null;
     extremity.setAttribute("visibility","hidden");
     cue.replaceChildren();
+    pointer.replaceChildren();
     for(const [k,gg] of Object.entries(G)){
       gg.style.opacity=focus&&k!==focus&&!(W[focus]&&k==="hold") ? .54 : 1;
       gg.classList.toggle("hl",k===(W[focus]?"hold":focus));
@@ -155,14 +158,15 @@ export function mount(host,opts={}) {
     // of a different marking is easy to mistake for its label.
     sign.style.display=!focus||W[focus]||focus==="hold"?"":"none";
     // The pilot sees the other face on the way out (AIM 2-3-9).
-    sign.innerHTML=alphaSign(665,315,focus==="exit",1.94);
+    sign.innerHTML=focus?alphaSign(665,315,focus==="exit",1.94):alphaSign(568,315,false,4.45);
+    signTarget.style.display=focus?"none":"";
     G.sps.style.display=!focus||focus==="sps"?"":"none";
   }
   function full(){
     mark(null);
     clear();
     Z.reset();
-    plane.setAttribute("transform","translate(800 391)");
+    plane.setAttribute("transform","translate(800 391) scale(1.35)");
     F.caption("Overview",edges?"Where does the edge change?":"Where would you stop?");
     F.explain(edges?"Follow Alpha past the run-up area. Select a marking to inspect it.":"Compare taxiing out with exiting. Watch the nose first and the tail last. Choose a marking for a close look.");
   }
@@ -178,6 +182,13 @@ export function mount(host,opts={}) {
       return group(box(-half,-12,2*half,24,shadow,c,3)+tag(0,5,text,c,"middle",14),a,b,0,z);
     };
     cue.innerHTML=badge(x-w*.284,y-w*.222,name);
+    if(k==="hold"){
+      for(const [dy,word] of [[-26,"Dashed"],[26,"Solid"]]){
+        const cy=316+dy;
+        cue.innerHTML+=line(848,316+dy*.43,887,cy,ink,1.7)+
+          box(887,cy-15,85,30,shadow,ink,4)+tag(929,cy+6,word,ink,"middle",18);
+      }
+    }
     // Close-ups include the object the student must clear. Keep the
     // aircraft out of the markings being compared.
     if(k==="edged")cue.innerHTML+=badge(656,461,"Run-up area",ink)+
@@ -211,6 +222,9 @@ export function mount(host,opts={}) {
         replay.input.setAttribute("aria-valuetext",progress(where));
       }
       plane.setAttribute("transform",`translate(${TX} ${y}) rotate(${exit?180:0})`);
+      // In this north-up view the nose on the way in and the tail on
+      // the way out both sit above the middle of the airplane.
+      pointer.setAttribute("transform",`translate(${TX} ${y-29})`);
       const next=exit?(clear?"Tail clear":"Keep moving"):"Hold short";
       if(next===state)return;
       state=next;
@@ -218,6 +232,8 @@ export function mount(host,opts={}) {
       extremity.setAttribute("visibility","visible");
       extremity.setAttribute("cy",exit?29:-29);
       extremity.setAttribute("stroke",c);
+      pointer.innerHTML=line(11,0,59,0,shadow,5)+line(11,0,59,0,c,2)+
+        box(59,-12,56,24,shadow,c,4)+tag(87,6,exit?"Tail":"Nose",c,"middle",exit?16:19);
       cue.innerHTML=group(box(-78,-19,156,38,shadow,c,5)+tag(0,6,state,c,"middle",20),664,409)+
         line(740,HOLD+4,750,HOLD+4,c,2)+line(850,HOLD+4,860,HOLD+4,c,2);
       F.caption(exit?"Exiting the runway":"Taxiing out",state);

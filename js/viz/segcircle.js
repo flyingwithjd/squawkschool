@@ -89,13 +89,14 @@ export function mount(host, opts = {}) {
     }
     s("line", { x1: rx0 + 96, y1: ry, x2: rx1 - 96, y2: ry, stroke: FAINT2, "stroke-width": 3, "stroke-dasharray": "34 26" }, g);
     // traffic pattern (active runway), leg labels, airplane
-    E.pat = s("path", { d: "", fill: "none", stroke: ACC, "stroke-width": 3, "stroke-opacity": 0.75, "stroke-dasharray": "2 10", "stroke-linecap": "round" }, root);
+    E.pat = s("path", { d: "", fill: "none", stroke: "#a2bbd3", "stroke-width": 4, "stroke-opacity": 0.85, "stroke-dasharray": "8 13", "stroke-linecap": "round" }, root);
     root.insertBefore(E.pat,g);
     E.trace=s("g",{"aria-hidden":"true"},root);
     E.legs = {}; for (const k of ["downwind", "base", "final"]) E.legs[k] = T(root, 0, 0, k, { anchor: "middle", size: L.leg, op: 0.6 });
     // The projected wind triangle fits inside the circuit. It never
     // obscures the runway or crosses the moving airplane.
     E.wind=s("g",{class:"seg-wind","aria-hidden":"true"},root);
+    E.windName=T(root,mid-95,(L.dy+L.ry)/2+L.lab*.35,"Wind",{anchor:"end",size:L.lab,op:.9});
     E.plane = s("g", {class:"seg-aircraft"}, root);
     const icon=topPlane(E.plane,{stroke:"#fff1c9",fill:ACC,w:29});
     icon.setAttribute("transform","rotate(90) scale(.087)");
@@ -254,7 +255,12 @@ export function mount(host, opts = {}) {
     const arrow=path("M-11 -10L4 0 -11 10",ACC,6);
     const axSign=east?1:-1;
     const end=L.cx+axSign*(L.R+L.gap+L.lsi);
+    // Enlarge the selected L into the actual base and final. Follow the
+    // airplane's circular turn, including when either axis is mirrored.
+    const baseStart=dy+travel*L.cr,baseEnd=ry-travel*L.cr;
+    const arcEnd=bx+along*L.cr,clockwise=turn(use)==="right"?1:0;
     E.trace.innerHTML=
+      path(`M${bx} ${baseStart}V${baseEnd}A${L.cr} ${L.cr} 0 0 ${clockwise} ${arcEnd} ${ry}H${ax}`,ACC,6)+
       group(arrow,bx,(dy+ry)/2,travel*90)+
       group(arrow,(bx+ax)/2,ry,along<0?180:0)+
       group(arrow,bx0+(bx1-bx0)*.27,dy,along<0?0:180)+
@@ -264,14 +270,15 @@ export function mount(host, opts = {}) {
     set(E.legs.final, (bx + ax) / 2 + (east ? 18 : -18), ry + (south?-L.rw/2-L.leg*.56:L.rw/2+L.leg*1.4)); }
   function set(t, x, y) { t.setAttribute("x", x); t.setAttribute("y", y); }
   function vectors(){
-    const [wx,wy]=pt(wdir+180,asking?132:wkt?Math.max(21,wkt*L.vs):0);
+    E.windName.style.display=wkt&&!asking&&!showTet?"":"none";
+    const [wx,wy]=pt(wdir+180,asking?132:wkt?Math.max(55,wkt*L.vs):0);
     const d=Math.hypot(wx,wy),ox=L.cx+(showTet&&!asking?80:0),oy=asking?L.dy:(L.dy+L.ry)/2;
     const x=ox-wx/2,y=oy-wy/2;
     const guides=Math.min(Math.abs(wx),Math.abs(wy))>9?
       path(`M${x} ${y}h${wx}v${wy}`,"#81a2c1",3):"";
-    const tip=asking?25:Math.min(16,d*.4);
+    const tip=asking?25:Math.min(20,d*.4);
     E.wind.innerHTML=wkt?guides+group(
-      line(0,0,d-tip*.74,0,INK,asking?7:4)+dot(0,0,asking?7:3.8,INK)+
+      line(0,0,d-tip*.74,0,INK,asking?7:5)+dot(0,0,asking?7:4,INK)+
       path(`M${d-tip} ${-tip*.58}L${d} 0L${d-tip} ${tip*.58}Z`,INK,1,INK),x,y,wdir+90):"";
   }
   function readouts(lab) {
@@ -315,7 +322,7 @@ export function mount(host, opts = {}) {
     if (!E.path) return; const lap = 16000, red = reduced();
     const p = at(E.path, red || still ? E.path.seg[0].len + E.path.seg[1].len + E.path.seg[2].len + E.path.seg[3].len + E.path.seg[4].len * 0.5 : (now % lap) / lap * E.path.len);
     E.plane.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.hd.toFixed(1)})`);
-    if (p.leg !== E.legNow) { E.legNow = p.leg; for (const [k, t] of Object.entries(E.legs)) { const on = k === p.leg; t.setAttribute("fill", on ? ACC : INK); t.setAttribute("opacity", on ? 1 : 0.55); } }
+    if (p.leg !== E.legNow) { E.legNow = p.leg; for (const [k, t] of Object.entries(E.legs)) { const on = k === p.leg; t.setAttribute("fill", on ? ACC : INK); t.setAttribute("opacity", on ? 1 : 0.84); } }
     if (!red && wkt > 0) { const off = (now * wkt * 0.012) % 220; E.wmov.setAttribute("transform", `translate(${off.toFixed(1)} 0)`); drawSock(Math.sin(now / 170) * (1 + 3 * (1 - Math.min(1, wkt / 15))),true); }
   }
   const run = loop(F, (now) => { if (!reduced()) running = true; if (now - lastDraw < 33) return; lastDraw = now; frameFn(now); });

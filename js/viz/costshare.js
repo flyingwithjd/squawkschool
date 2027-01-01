@@ -59,11 +59,15 @@ function ticket(n,rental,{total,minimum},why){
     label(78,215,n+" aboard",gold,"middle",16)+
     box(156,12,196,208,shadow,edge,9)+label(168,36,"FLIGHT COSTS",blue,"start",14)+
     row(63,"Wet rental","$"+rental)+row(85,"Landing fee","$30")+
-    line(168,98,341,98,edge,1.3)+row(118,"Total","$"+total)+
-    line(168,131,341,131,steel,1,"3 4")+
-    label(168,153,minimum===null?"Split unavailable":"Pilot minimum",color,"start",14.5)+
-    label(168,179,minimum!==null?dollars(minimum):why==="ad"?"Public offer":"Ride only",color,"start",minimum===null?17.5:21)+
-    (minimum===null?line(169,201,339,201,edge,1.2,"4 6"):many(n,i=>box(168+i*174/n,194,174/n-4,13,i===0?gold:steel,"none",2)));
+    line(168,96,341,96,edge,1.3)+row(116,"Total","$"+total)+
+    line(168,127,341,127,steel,1,"3 4")+
+    (minimum===null?
+      label(168,153,"Split unavailable",color,"start",14.5)+
+      label(168,179,why==="ad"?"Public offer":"Ride only",color,"start",17.5)+
+      line(169,201,339,201,edge,1.2,"4 6"):
+      label(168,149,"$"+total+" ÷ "+n+" aboard",ink,"start",16)+
+      many(n,i=>box(168+i*174/n,161,174/n-4,13,i===0?gold:blue,"none",2))+
+      label(168,202,"Pilot min.",gold,"start",15)+label(342,202,dollars(minimum),gold,"end",18));
 }
 export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"costshare","Who pays what?",230,"§61.113(c)");

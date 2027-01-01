@@ -54,8 +54,11 @@ export function mount(host,{draft={}}={}){
   state.innerHTML=group(fields,0,59)+group(fields,0,176)+
     many(4,i=>line(x(500*i),33,x(500*i),85,"#71869b99",1,"3 4")+line(x(500*i),150,x(500*i),203,"#71869b99",1,"3 4")+
       box(x(500*i)-27,92,54,22,"#0c1623")+
-      label(x(500*i),108,String(i*500),dim))+
-    label(180,222,"DISTANCE  ·  FT",dim,"middle",13);
+      label(x(500*i),108,i===3?"1500 ft":String(i*500),dim,"middle",i===3?13:15));
+  // The lower strip includes the moving sea-level reference. Connect
+  // center marks, so students can compare even overlapping silhouettes.
+  const baseline=s("path",{stroke:blue,"stroke-width":1.6,"stroke-dasharray":"4 3"},art);
+  const gap=s("path",{class:"mile-gap",stroke:gold,"stroke-width":2,fill:"none"},art);
   const tracks=[0,1].map(i=>{
     const row=s("g",{transform:`translate(0 ${i?176:59})`},art);
     const c=i?gold:blue;
@@ -69,7 +72,7 @@ export function mount(host,{draft={}}={}){
     return (tas,elapsed,readout)=>{
       const d=tas*ftPerSec*elapsed;
       const measured=tas*ftPerSec*st.sec;
-      if(readout)right.textContent=`${tas.toFixed(1)} kt  ·  ${feet(measured)}`;
+      if(readout)right.textContent=`${tas.toFixed(1)} KTAS · ${feet(measured)}`;
       trail.setAttribute("d",`M${x(0)} 0H${x(d)}`);
       plane.setAttribute("transform",`translate(${x(d)} 0)`);
       ref.setAttribute("transform",`translate(${x(d)} 0)`);
@@ -139,6 +142,9 @@ export function mount(host,{draft={}}={}){
     const {tas}=air;
     const standard=tracks[0](speed,elapsed,readout);
     const actual=tracks[1](tas,elapsed,readout);
+    const a=x(speed*ftPerSec*elapsed), b=x(tas*ftPerSec*elapsed);
+    baseline.setAttribute("d",Math.abs(a-b)<1?"":`M${a} 150V212`);
+    gap.setAttribute("d",Math.abs(a-b)<1?"":`M${a} 211V221M${a} 216H${b}M${b} 202V221`);
     if(!readout)return;
     const diff=Math.round(actual-standard);
     result.textContent=diff?feet(Math.abs(diff))+(diff>0?" farther":" less")+" in "+sec+" s":sec?"Same distance to the nearest foot":"Both start here";
