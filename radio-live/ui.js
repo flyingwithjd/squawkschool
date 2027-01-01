@@ -1,11 +1,11 @@
-import {degrees} from "./runways.js?v=54a36a9c61";
-import {esc} from "../js/core/util.js?v=54a36a9c61";
-import {locationOf} from "./flight.js?v=54a36a9c61";
-import {line,ink,dot} from "./aerodrome.js?v=54a36a9c61";
+import {degrees} from "./runways.js?v=0a1d61a406";
+import {esc} from "../js/core/util.js?v=0a1d61a406";
+import {locationOf} from "./flight.js?v=0a1d61a406";
+import {line,ink,dot} from "./aerodrome.js?v=0a1d61a406";
 
 export {esc};
 export const $=id=>document.getElementById(id);
-import {icon} from "./icons.js?v=54a36a9c61";
+import {icon} from "./icons.js?v=0a1d61a406";
 export {icon};
 export const time=s=>[Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,"0")).join(":");
 export const channel=freq=>(+freq).toFixed(3);

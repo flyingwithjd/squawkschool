@@ -1,16 +1,17 @@
-import {voiceLabel,voiceSize} from "./voice-setup.js?v=54a36a9c61";
-import {closingCall,announce} from "./last-call.js?v=54a36a9c61";
-import {nextStep,practiceHint} from "./guidance.js?v=54a36a9c61";
-import {tuner} from "./tuner.js?v=54a36a9c61";
-import {Flight,configuration,locationOf} from "./flight.js?v=54a36a9c61";
-import {compassName} from "./routes.js?v=54a36a9c61";
-import {pilotPanel} from "./pilot-panel.js?v=54a36a9c61";
-import {createChart} from "./chart.js?v=54a36a9c61";
-import {warmLanguage,coolLanguage} from "./service.js?v=54a36a9c61";
-import {Receiver} from "./receiver.js?v=54a36a9c61";
-import {callExamples} from "./call-examples.js?v=54a36a9c61";
-import {sheets} from "./sheets.js?v=54a36a9c61";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=54a36a9c61";
+import {voiceLabel,voiceSize} from "./voice-setup.js?v=0a1d61a406";
+import {closingCall,announce} from "./last-call.js?v=0a1d61a406";
+import {nextStep,practiceHint} from "./guidance.js?v=0a1d61a406";
+import {tuner} from "./tuner.js?v=0a1d61a406";
+import {Flight,configuration,locationOf} from "./flight.js?v=0a1d61a406";
+import {compassName} from "./routes.js?v=0a1d61a406";
+import {pilotPanel} from "./pilot-panel.js?v=0a1d61a406";
+import {createChart} from "./chart.js?v=0a1d61a406";
+import {flightSlots} from "./flight-slots.js?v=0a1d61a406";
+import {warmLanguage} from "./service.js?v=0a1d61a406";
+import {Receiver} from "./receiver.js?v=0a1d61a406";
+import {callExamples} from "./call-examples.js?v=0a1d61a406";
+import {sheets} from "./sheets.js?v=0a1d61a406";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=0a1d61a406";
 
 const key="sqs.radio.live.v1";
 function read(name){
@@ -59,7 +60,8 @@ export function createRadio(){
     if(focus)$(typed?"words":"ptt").focus({preventScroll:true});
     if(focus&&typed)revealControls();
   }
-  const rx=new Receiver(prefs,{changed,alert});
+  const rx=new Receiver(prefs,{changed,alert,notRead:again=>slots.notRead(again)});
+  const slots=flightSlots({rx,flight:()=>flight,live:()=>live,listen,pause:()=>open("pause"),changed});
   const drafts=new Map();
   let shownReply,stopAnnouncement;
   // Notes never enter the PTT buffer, even on a frequency change. They
@@ -80,7 +82,7 @@ export function createRadio(){
     // on return to Ground. Explicit Listen mode remains listen-only.
     const startWeather=!live&&flight.com.find(next)?.weather;
     if(startWeather){
-      if(w.start==="ramp")begin();
+      if(w.start==="ramp"){begin(()=>tune(next));return;}
       else listen();
     }
     alert("");
@@ -93,6 +95,7 @@ export function createRadio(){
   }
   const radio=tuner({getCom:()=>flight.com,tune,changed});
   function enter(config,action="brief",append=false){
+    slots.clear();
     drafts.clear();shownReply=null;examples.clear();
     radio.close();
     rx.pause();chart?.destroy();
@@ -138,7 +141,11 @@ export function createRadio(){
     if(action!=="brief")begin();
     else {dirty=true;render();}
   }
-  function begin(){
+  function begin(after){
+    if(flight.monitoring){startNow();after?.();return;}
+    slots.admit(()=>{startNow();after?.();});
+  }
+  function startNow(){
     live=true;
     lastTime=0;
     typed=!rx.input.supported||rx.input.denied;
@@ -152,7 +159,7 @@ export function createRadio(){
   }
   tightPilot.addEventListener("change",adaptPilotLayout);
   const panels=sheets({prefs,save,rx,captions,examples,setCaptions(v){if(taxiCaptions===null)prefs.cc=v;else taxiCaptions=v;},get flight(){return flight;},get live(){return live;},
-    enter,begin,changed,fitRoute:points=>chart?.fitRoute(points),tuneWeather:()=>{tuneWeather();revealControls();},
+    enter,begin,resume:slots.resume,changed,fitRoute:points=>chart?.fitRoute(points),tuneWeather:()=>{tuneWeather();revealControls();},
     refresh(){lastTime=0;dirty=true;render();}});
   function open(id){
     radio.close();closeViews();alert("");
@@ -224,7 +231,7 @@ export function createRadio(){
     show("back-mic",typed&&p.supported&&!p.denied);
     const mode=need&&["needed","error"].includes(p.phase);
     const ptt=$("ptt");
-    const phase={opening:"Opening mic…",talking:"Transmitting",reading:"Processing…",blocked:"Blocked"}[state];
+    const phase={opening:"Opening mic…",talking:"Transmitting",reading:rx.waiting?"Waiting for radio…":rx.reading?"Listening…":"Processing…",blocked:"Blocked"}[state];
     const conflict=w.incursion?.kind==="ctaf";
     const lockedLabel=conflict?"Hold position":"Listen to "+(w.incursion?.station==="tower"?"Tower":"Ground");
     const label=w.radioLocked?lockedLabel:phase||(need?voiceLabel(p):active?"Receiving…":"Hold to talk");
@@ -237,7 +244,7 @@ export function createRadio(){
     attr("ptt","aria-label",label);
     $("send").disabled=w.radioLocked||!$("words").value.trim()||!!active||!!state;
     const busy=!!active?"Listen for a gap.":"";
-    const note=typed?(busy||(p.denied?"Mic blocked. You can type.":"Enter to transmit.")):
+    const note=rx.waiting?"Call queued. Flight paused until the radio responds.":typed?(busy||(p.denied?"Mic blocked. You can type.":"Enter to transmit.")):
       phase?(state==="talking"?"Release to send.":state==="opening"?"Allow microphone access to speak.":""):
       mode?voiceSize+" · Required to use your mic.":need?"You can type while voice loads.":
       (busy||"Hold the mic or Space while you speak.");
@@ -357,7 +364,7 @@ export function createRadio(){
     $("profile").classList.toggle("airborne",airborne);
     attr("profile","aria-hidden",!airborne);
     trace(w,airborne);
-    const signal=rx.state?"tx":rx.muted?"muted":rx.lost?"lost":w.air.active?"rx":"";
+    const signal=rx.state&&!rx.reading?"tx":rx.muted?"muted":rx.lost?"lost":w.air.active?"rx":"";
     radio.render(live,signal);
     if(!live)return;
     examples.update(flight,prefs.hints&&nextStep(flight),rx.state);
@@ -369,7 +376,7 @@ export function createRadio(){
         w.start==="clear"?"Waiting for the exit at "+w.field.exit+".":"Waiting for space on the ramp.";
       text("join-note",queued?wait:flight.title);
       show("join-now",queued&&w.now-askedToJoin>=10);
-      textJoin(queued?"Cancel join":"Join flight");
+      textJoin(slots.checking?"Checking availability…":queued?"Cancel join":"Join flight");
     }
     interaction();
     if(!monitor)micStatus();
@@ -382,6 +389,7 @@ export function createRadio(){
     if(inner.textContent!==s)inner.textContent=s;
   }
   function endOfFlight(){
+    slots.clear();
     const q=closingCall(w);
     if(!q){open("review");return;}
     radio.close();closeViews();alert("");
@@ -396,7 +404,7 @@ export function createRadio(){
     // change goes through the receiver so it also stops the old audio.
     if(!flight.com.onChannel)tune(flight.com.expected);
     if(!flight.join())return;
-    warmLanguage();
+    warmLanguage();slots.activity();
     if(w.taxiPractice)taxiCaptions=false;
     queued=false;
     chart.home();
@@ -430,7 +438,7 @@ export function createRadio(){
   }
 
   const on=(id,fn)=>$(id).addEventListener("click",fn);
-  on("start",()=>{begin();revealControls();});
+  on("start",()=>begin(revealControls));
   for(const id of ["preview-call","next-step"])on(id,()=>open("help"));
   on("runway-key",()=>open("signs"));
   on("free",()=>enter({...flight.config,mission:"free",start:"ramp",seed:null}));
@@ -449,17 +457,18 @@ export function createRadio(){
   $("weather").onclick=e=>{if(e.target.closest("#wx-tune"))tuneWeather();};
   on("join-btn",()=>{
     if(w.receivingWeather)tune(flight.returnStation);
-    queued=!queued;
-    if(queued){
+    if(queued){queued=false;slots.clear();changed();return;}
+    slots.admit(()=>{
+      queued=true;
       askedToJoin=w.now;
       if(flight.canJoin)join();
-    }
-    changed();
+      changed();
+    });
   });
   on("join-now",()=>{
     if(!queued||!flight.monitoring)return;
-    enter(flight.config,"start");
-    revealControls();
+    enter(flight.config,"brief");
+    begin(revealControls);
   });
   for(const id of ["help","settings","pause","log","new"])on(id,()=>open(id));
   on("finish",()=>{if(flight.monitoring)enter(flight.config);else open("end");});
@@ -548,6 +557,7 @@ export function createRadio(){
   document.addEventListener("keydown",e=>{
     if($("tuner").open)return;
     if(e.key==="Escape"&&!$("views").hidden){closeViews();$("view").focus({preventScroll:true});return;}
+    if($("radio-full").open)return;
     if(e.key==="Escape"&&!rx.state&&!rx.paused&&!$("pilot-chooser").open&&examples.hide()){
       e.preventDefault();$("example-toggle").focus({preventScroll:true});return;
     }
@@ -586,7 +596,7 @@ export function createRadio(){
     live=false;examples.clear();
     queued=false;held=false;pointer=null;
     stopAnnouncement?.();stopAnnouncement=null;
-    panels.dismiss();radio.close();rx.pause();rx.input.cool();coolLanguage();
+    panels.dismiss();radio.close();rx.pause();rx.input.cool();slots.clear();
     cancelAnimationFrame(frame);
     panel.close();expand(false);chart.destroy();alert("");
     document.body.classList.remove("active");

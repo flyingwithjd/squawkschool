@@ -1,14 +1,14 @@
-import {terminalEnds} from "./airline-paths.js?v=54a36a9c61";
-import {drawMetro,metroPlan,junctionBoard,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=54a36a9c61";
-import {maneuverLayer} from "./pilot-map.js?v=54a36a9c61";
-import {overview} from "./overview.js?v=54a36a9c61";
-import {airspaceRing,camera,keepInView,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=54a36a9c61";
-import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=54a36a9c61";
-import {mapInput} from "./map-input.js?v=54a36a9c61";
-import {terrain} from "./terrain.js?v=54a36a9c61";
-import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=54a36a9c61";
-import {plane,beacon} from "./aircraft.js?v=54a36a9c61";
-import {radioAircraft} from "../radio/js/callsign.js?v=54a36a9c61";
+import {terminalEnds} from "./airline-paths.js?v=0a1d61a406";
+import {drawMetro,metroPlan,junctionBoard,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=0a1d61a406";
+import {maneuverLayer} from "./pilot-map.js?v=0a1d61a406";
+import {overview} from "./overview.js?v=0a1d61a406";
+import {airspaceRing,camera,keepInView,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=0a1d61a406";
+import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=0a1d61a406";
+import {mapInput} from "./map-input.js?v=0a1d61a406";
+import {terrain} from "./terrain.js?v=0a1d61a406";
+import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=0a1d61a406";
+import {plane,beacon} from "./aircraft.js?v=0a1d61a406";
+import {radioAircraft} from "../radio/js/callsign.js?v=0a1d61a406";
 
 const amber="#ffbd58",green="#7aebbf",sky="#9edbff",dark="#0e1a26";
 const round=n=>Math.round(n);

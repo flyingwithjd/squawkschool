@@ -1,15 +1,15 @@
-import {advanceTravel} from "./travel-clock.js?v=54a36a9c61";
-import {warmLanguage,canCheckCall,classify} from "./service.js?v=54a36a9c61";
-import {sameAnswer} from "./replies.js?v=54a36a9c61";
-import {stationHesitation} from "../radio/js/radio-lexicon.js?v=54a36a9c61";
-import {incompleteCheckIn} from "./guidance.js?v=54a36a9c61";
-import {examplePauses} from "./example.js?v=54a36a9c61";
-import {createRadioAudio} from "../radio/js/audio.js?v=54a36a9c61";
-import {radioVoice} from "./voice-setup.js?v=54a36a9c61";
-import {radioParts} from "./channel.js?v=54a36a9c61";
-import {decodeTake} from "./clip-time.js?v=54a36a9c61";
-import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=54a36a9c61";
-import {overlapGate} from "../radio/js/overlap.js?v=54a36a9c61";
+import {advanceTravel} from "./travel-clock.js?v=0a1d61a406";
+import {warmLanguage,suspendLanguage,onlineRadio,classify} from "./service.js?v=0a1d61a406";
+import {sameAnswer} from "./replies.js?v=0a1d61a406";
+import {stationHesitation} from "../radio/js/radio-lexicon.js?v=0a1d61a406";
+import {incompleteCheckIn} from "./guidance.js?v=0a1d61a406";
+import {examplePauses} from "./example.js?v=0a1d61a406";
+import {createRadioAudio} from "../radio/js/audio.js?v=0a1d61a406";
+import {radioVoice} from "./voice-setup.js?v=0a1d61a406";
+import {radioParts} from "./channel.js?v=0a1d61a406";
+import {decodeTake} from "./clip-time.js?v=0a1d61a406";
+import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=0a1d61a406";
+import {overlapGate} from "../radio/js/overlap.js?v=0a1d61a406";
 
 function bareStation(words,metro){
   const name=metro?/^summit(?: metro)? (?=ground |tower )/:/^liberty (?=ground |tower )/;
@@ -127,8 +127,10 @@ export class Receiver {
     this.audio.resetTrafficVoices(this.w.seed);
   }
   get voice(){return this.input.ready&&!this.input.denied;}
+  get waiting(){return !!this.reading&&performance.now()-this.readStarted>=1500;}
   get muted(){return this.audio.isMuted();}
   pause(){
+    suspendLanguage();
     this.paused=true;
     this.generation++;
     this.audio.stop();
@@ -237,7 +239,7 @@ export class Receiver {
     // Compress only an empty stretch of travel, if explicitly requested.
     // A released PTT should be evaluated at the point the student
     // spoke, without charging the pilot for speech recognition latency.
-    if((w.runwayConflict||w.canRecoverLanding)&&this.state==="reading")return;
+    if(this.waiting||(w.runwayConflict||w.canRecoverLanding)&&this.state==="reading")return;
     advanceTravel(this.flight,delta,this.state||typing,this.prefs.fast);
     if(w.done)return;
     if(air.active&&this.fallback&&w.now>=this.fallback){
@@ -281,11 +283,14 @@ export class Receiver {
   // Only a keyed, on-frequency flight transmission is eligible. The mic
   // test, phonetics and private Help rehearsal all stay on the device.
   secondReading(call,voice){
-    if(this.paused||!this.w.air.keyed||!this.w.com.onChannel||!canCheckCall())return;
+    if(this.paused||!this.w.air.keyed||!this.w.com.onChannel||!onlineRadio)return;
     const {sentence,use}=inspectCall(this.w,call,voice);
     if(!use)return;
     const controller=this.reading=new AbortController();
+    this.readStarted=performance.now();
+    const showWait=setTimeout(()=>{if(this.reading===controller)this.ui.changed();},1510);
     const answer=classify(sentence,controller.signal).finally(()=>{
+      clearTimeout(showWait);
       if(this.reading===controller)this.reading=null;
     });
     return {sentence,answer};
@@ -293,6 +298,9 @@ export class Receiver {
   send(words,voice=false,onSent){
     const text=words.trim();
     if(!text||!voice&&!this.key())return false;
+    return this.processCall(text,voice,onSent);
+  }
+  processCall(text,voice,onSent){
     // Keep the PTT snapshot until dispatch. Changing frequency, pausing
     // or starting a different flight invalidates any outstanding answer.
     const call=text.slice(0,490),reading=this.secondReading(call,voice);
@@ -307,7 +315,22 @@ export class Receiver {
           if(world.air.keyed)world.air.unkey();
           this.ui.changed();return;
         }
-        if(this.transmit(call,voice,result?{sentence:reading.sentence,result}:undefined))onSent?.();
+        if(!result){
+          const snapshot=world.air.atKey;
+          world.air.unkey(0);
+          // Never substitute the basic parser on a failed online check.
+          // Keep this text only in the open prompt. An explicit retry uses
+          // the same press-to-talk snapshot, with no new microphone capture.
+          this.ui.notRead?.(()=>{
+            if(this.w!==world||world.done||world.com.visit!==visit||this.paused||
+               this.state||!world.air.key())return false;
+            world.air.atKey=snapshot;
+            return this.processCall(call,voice,onSent);
+          });
+          this.ui.changed();
+          return;
+        }
+        if(this.transmit(call,voice,{sentence:reading.sentence,result}))onSent?.();
       });
       return true;
     }

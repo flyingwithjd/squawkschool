@@ -1,8 +1,8 @@
-import {reserveExit} from "./traffic-delays.js?v=54a36a9c61";
-import {originNorth,atNorth,wantsProgressive,declinesProgressive,checkTaxiReadback,remainingTaxiPart,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=54a36a9c61";
-import {point} from "../radio/js/frequency-motion.js?v=54a36a9c61";
-import {reportsClear} from "../radio/js/frequency-position.js?v=54a36a9c61";
-import {draw} from "./channel.js?v=54a36a9c61";
+import {reserveExit} from "./traffic-delays.js?v=0a1d61a406";
+import {originNorth,atNorth,wantsProgressive,declinesProgressive,checkTaxiReadback,remainingTaxiPart,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=0a1d61a406";
+import {point} from "../radio/js/frequency-motion.js?v=0a1d61a406";
+import {reportsClear} from "../radio/js/frequency-position.js?v=0a1d61a406";
+import {draw} from "./channel.js?v=0a1d61a406";
 
 const route=taxiways=>({taxiways,taxiCritical:true});
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|that s right|correct|you bet|sure|we do|i do)\b/;

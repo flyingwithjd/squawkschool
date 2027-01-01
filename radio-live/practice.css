@@ -63,6 +63,23 @@
 @media(max-width:355px){
   #test-mic .voice-copy {justify-items:center}
 }
+#radio-full {
+  color:var(--ink);background:#101b28;box-shadow:0 20px 90px #0008;
+  width:min(460px,100vw - 32px);max-width:100vw;max-height:calc(100svh - 32px);
+  padding:20px 24px 24px;border:1px solid #374d60;border-radius:18px;overscroll-behavior:contain
+}
+#radio-full::backdrop {background:#040910c9}
+#radio-full .capacity-header {display:flex;align-items:center;justify-content:space-between}
+#radio-full .eyebrow {display:flex;align-items:center;gap:10px;color:#8cd9ff}
+#radio-full .eyebrow svg {width:20px;height:20px}
+#radio-full h2 {font-size:28px;line-height:1.16;letter-spacing:-.035em;margin:16px 0 8px}
+#radio-full p {font-size:16px;line-height:1.5;color:#c1cfdc;margin:0 0 24px;max-width:35ch}
+#radio-full .capacity-actions {display:flex;gap:10px;flex-wrap:wrap}
+#radio-full .capacity-actions .button {flex:1 0 auto;min-height:48px;font-size:16px}
+@media(max-width:440px){
+  #radio-full {padding:14px 18px 18px}
+  #radio-full .capacity-actions {flex-direction:column}
+}
 #warmup {
   color:var(--ink);background:#101a25;width:min(510px,100vw - 28px);
   max-width:100vw;max-height:calc(100svh - 32px);padding:0;overscroll-behavior:contain;

@@ -1,8 +1,8 @@
-import {whenUnlocked,retryStartup} from "../js/gate.js?v=54a36a9c61";
-import {icon} from "./icons.js?v=54a36a9c61";
+import {whenUnlocked,retryStartup} from "../js/gate.js?v=0a1d61a406";
+import {icon} from "./icons.js?v=0a1d61a406";
 
-import {onlineRadio,onServiceChange,checkService,serviceState,speechPrivacy} from "./service.js?v=54a36a9c61";
-import {initPractice} from "./practice.js?v=54a36a9c61";
+import {onlineRadio,onServiceChange,checkService,serviceState,speechPrivacy} from "./service.js?v=0a1d61a406";
+import {initPractice} from "./practice.js?v=0a1d61a406";
 
 const $=id=>document.getElementById(id);
 const simKeys=["field","flight","start","wind","direction","seed","controls"];
@@ -17,7 +17,7 @@ function updateNotice(){
   $("service-notice").hidden=!visible;
   if(!visible)return;
   const label=state==="busy"?"Advanced radio busy":"Advanced radio unavailable";
-  const details="Keep flying with on-device radio. We’ll reconnect automatically.";
+  const details="Unconfirmed calls stay ungraded. Retry when the radio is available.";
   for(const [id,value] of [["service-label",label],["service-detail",details]]){
     if($(id).textContent!==value)$(id).textContent=value;
   }
@@ -39,7 +39,7 @@ function view(flying){
 // Fetch the simulator when an airport has been picked. The audio context
 // is only unlocked by an explicit action such as "Listen to Tower".
 function prepare(){
-  return loadRadio??=import("./main.js?v=54a36a9c61");
+  return loadRadio??=import("./main.js?v=0a1d61a406");
 }
 function display(options,action,append=false){
   routeNumber++;
@@ -85,7 +85,7 @@ async function route(first=false){
     return;
   }
   radio?.leave();
-  const {showHome}=await import("./home.js?v=54a36a9c61");
+  const {showHome}=await import("./home.js?v=0a1d61a406");
   if(token!==routeNumber)return;
   view(false);
   const field=query.get("airport");

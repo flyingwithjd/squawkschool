@@ -1,4 +1,4 @@
-import {eligible,claim} from "./encounters.js?v=54a36a9c61";
+import {eligible,claim} from "./encounters.js?v=0a1d61a406";
 
 // A pilot may miss the first two self-announcements on a real 45° entry.
 // Keep the existing track, spacing logic, go-around and runway protection.

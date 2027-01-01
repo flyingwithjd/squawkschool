@@ -1,13 +1,13 @@
 // Simulator-only additions to the school's frequency library. An alternate
 // take can change the wording, never a runway, restriction, route or pilot.
 // A request, approval and readback each have their own key.
-import {localWords} from "./fields.js?v=54a36a9c61";
-import {metroTrafficLines} from "./metro-traffic.js?v=54a36a9c61";
-import {taxiPhrases} from "./taxi-clearances.js?v=54a36a9c61";
-import {radioFleet,callName,localRunway,channelBook} from "../radio/data/frequency-calls.js?v=54a36a9c61";
-import {pilotVoicesByModel} from "../radio/js/traffic-voices.js?v=54a36a9c61";
-import {radarLines,radarName} from "./radar-lines.js?v=54a36a9c61";
-import {spellString} from "../radio/js/callsign.js?v=54a36a9c61";
+import {localWords} from "./fields.js?v=0a1d61a406";
+import {metroTrafficLines} from "./metro-traffic.js?v=0a1d61a406";
+import {taxiPhrases} from "./taxi-clearances.js?v=0a1d61a406";
+import {radioFleet,callName,localRunway,channelBook} from "../radio/data/frequency-calls.js?v=0a1d61a406";
+import {pilotVoicesByModel} from "../radio/js/traffic-voices.js?v=0a1d61a406";
+import {radarLines,radarName} from "./radar-lines.js?v=0a1d61a406";
+import {spellString} from "../radio/js/callsign.js?v=0a1d61a406";
 
 const ground={
   radio:["loud and clear.","reading you five by five.","I hear you loud and clear."],

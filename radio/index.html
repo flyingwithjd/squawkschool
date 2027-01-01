@@ -15,7 +15,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090d13">
-<meta name="build" content="54a36a9c61">
+<meta name="build" content="0a1d61a406">
 <meta name="squawk-inference" content="transcript">
 <script>window.sqsGateTimer=setTimeout(()=>document.documentElement.classList.add("boot-slow"),6000)</script>
 <meta name="robots" content="noindex, nofollow">
@@ -25,16 +25,16 @@
 <title>Squawk Radio · Squawk School</title>
 <link rel="preload" href="../fonts/Inter-Latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/IBMPlexMono-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/app.css?v=54a36a9c61">
-<link rel="stylesheet" href="../radio-live/live.css?v=54a36a9c61">
-<link rel="stylesheet" href="../radio-live/home.css?v=54a36a9c61">
-<link rel="stylesheet" href="../radio-live/com.css?v=54a36a9c61">
-<link rel="stylesheet" href="../radio-live/pilot.css?v=54a36a9c61">
-<link rel="stylesheet" href="../radio-live/practice.css?v=54a36a9c61">
+<link rel="stylesheet" href="../css/app.css?v=0a1d61a406">
+<link rel="stylesheet" href="../radio-live/live.css?v=0a1d61a406">
+<link rel="stylesheet" href="../radio-live/home.css?v=0a1d61a406">
+<link rel="stylesheet" href="../radio-live/com.css?v=0a1d61a406">
+<link rel="stylesheet" href="../radio-live/pilot.css?v=0a1d61a406">
+<link rel="stylesheet" href="../radio-live/practice.css?v=0a1d61a406">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script type="module" src="../js/gate.js?v=54a36a9c61" onerror="document.documentElement.classList.add('boot-error')"></script>
-<script type="module" src="../radio-live/entry.js?v=54a36a9c61" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="../js/gate.js?v=0a1d61a406" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="../radio-live/entry.js?v=0a1d61a406" onerror="document.documentElement.classList.add('boot-error')"></script>
 </head>
 <body class="squawk-radio">
 <div id="gate" class="gate">
@@ -66,6 +66,18 @@
   <button type="button" id="service-retry" class="button secondary small"><i data-icon="retry"></i><span>Retry</span></button>
 </aside>
 <main id="launch" class="shell" tabindex="-1" hidden></main>
+<dialog id="radio-full" aria-labelledby="radio-full-title" aria-describedby="radio-full-detail">
+  <div class="capacity-header">
+    <span class="eyebrow"><i data-icon="radio"></i>Squawk Radio</span>
+    <button type="button" id="radio-dismiss" class="icon" data-icon="close" aria-label="Close"></button>
+  </div>
+  <h2 id="radio-full-title">Radio is full</h2>
+  <p id="radio-full-detail">All training slots are in use. Please try again in a few minutes.</p>
+  <div class="capacity-actions">
+    <button type="button" id="radio-retry" class="button primary"><i data-icon="retry"></i><span>Try again</span></button>
+    <button type="button" id="radio-alternative" class="button secondary"><i id="radio-alternative-icon" data-icon="headset"></i><span id="radio-alternative-label">Just listen</span></button>
+  </div>
+</dialog>
 <dialog id="warmup" aria-labelledby="warmup-title" aria-describedby="practice-prompt">
   <header class="sheet-head">
     <h2 id="warmup-title">Phonetic alphabet</h2>

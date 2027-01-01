@@ -1,18 +1,18 @@
-import {plane} from "./aircraft.js?v=54a36a9c61";
-import {box,line,ink,signBoard} from "./aerodrome.js?v=54a36a9c61";
-import {callParts} from "./call-parts.js?v=54a36a9c61";
-import {speechPrivacy} from "./service.js?v=54a36a9c61";
-import {rehearsal,bindRehearsal} from "./rehearsal.js?v=54a36a9c61";
-import {exampleLine,replyPurpose} from "./call-examples.js?v=54a36a9c61";
-import {exampleParts} from "./example.js?v=54a36a9c61";
-import {nextStep,offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=54a36a9c61";
-import {designator,runwayPlan} from "../radio/js/runway-markings.js?v=54a36a9c61";
-import {spellString,speakRunway} from "../radio/js/callsign.js?v=54a36a9c61";
-import {airportColumns} from "./fields.js?v=54a36a9c61";
-import {flightForecasts,degrees,runwayCaption} from "./runways.js?v=54a36a9c61";
-import {moreCalls} from "./cues.js?v=54a36a9c61";
-import {available,airportById,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=54a36a9c61";
-import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=54a36a9c61";
+import {plane} from "./aircraft.js?v=0a1d61a406";
+import {box,line,ink,signBoard} from "./aerodrome.js?v=0a1d61a406";
+import {callParts} from "./call-parts.js?v=0a1d61a406";
+import {speechPrivacy,coolLanguage} from "./service.js?v=0a1d61a406";
+import {rehearsal,bindRehearsal} from "./rehearsal.js?v=0a1d61a406";
+import {exampleLine,replyPurpose} from "./call-examples.js?v=0a1d61a406";
+import {exampleParts} from "./example.js?v=0a1d61a406";
+import {nextStep,offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=0a1d61a406";
+import {designator,runwayPlan} from "../radio/js/runway-markings.js?v=0a1d61a406";
+import {spellString,speakRunway} from "../radio/js/callsign.js?v=0a1d61a406";
+import {airportColumns} from "./fields.js?v=0a1d61a406";
+import {flightForecasts,degrees,runwayCaption} from "./runways.js?v=0a1d61a406";
+import {moreCalls} from "./cues.js?v=0a1d61a406";
+import {available,airportById,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=0a1d61a406";
+import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=0a1d61a406";
 
 const options=(list,selected)=>list.map(([v,label])=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(label)}</option>`).join("");
 const select=(id,label,list,value)=>`<label class="select-row">${label}<select id="${id}">${options(list,value)}</select></label>`;
@@ -110,7 +110,7 @@ export function sheets(app){
     const ended=!!app.flight.world.done;
     selected="";
     if(resume&&ended)app.enter(nextAttempt(app.flight));
-    else if(resume&&app.live)rx.resume();
+    else if(resume&&app.live)app.resume();
     if(resume)app.refresh();
     if(previousFocus?.isConnected&&resume&&!ended)previousFocus.focus({preventScroll:true});
   }
@@ -434,6 +434,7 @@ export function sheets(app){
     if(!dialog.open)previousFocus=document.activeElement;
     trial?.dispose();trial=null;
     rx.pause();stop();
+    if(w.done)coolLanguage();
     samples.clear();
     selected=which;
     dialog.dataset.panel=which;

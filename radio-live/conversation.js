@@ -1,12 +1,12 @@
 // Private, synchronous second reading of a pilot transmission. The scorer only
 // knows words. The original evaluator owns identity, positions, numeric data,
 // readbacks and all authority to move. Never substitute the expected answer.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=54a36a9c61";
-import {classify,combine} from "./pilot-intent.js?v=54a36a9c61";
-import {currentOffer,answerOffer,reviewReply} from "./dialogue.js?v=54a36a9c61";
-import {namedTraffic} from "../radio/js/pilot-meaning.js?v=54a36a9c61";
-import {trafficReview} from "./traffic-report.js?v=54a36a9c61";
-import {speechTerms} from "./pilot-features.js?v=54a36a9c61";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=0a1d61a406";
+import {classify,combine} from "./pilot-intent.js?v=0a1d61a406";
+import {currentOffer,answerOffer,reviewReply} from "./dialogue.js?v=0a1d61a406";
+import {namedTraffic} from "../radio/js/pilot-meaning.js?v=0a1d61a406";
+import {trafficReview} from "./traffic-report.js?v=0a1d61a406";
+import {speechTerms} from "./pilot-features.js?v=0a1d61a406";
 
 const negate=/\b(?:negative|never|no|not|cannot|can t|cant|don t|dont|unable|won t|wont|didn t|haven t|aren t|isn t|without|except|cancel|instead|disregard)\b/;
 const clearance=/\b(?:cleared|clearance|line up|lining up|take ?off|roll(?:ing)?|tak(?:e|ing) (?:the )?(?:active|runway)|across|active runway|enter(?:ing)?|taxi(?:ing)? onto|cross(?:ing)?|hold(?:ing)? position|go around|going around|squawk|maintain|climb|descend|turn(?:ing)? (?:left|right))\b/;
