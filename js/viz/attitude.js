@@ -1,9 +1,9 @@
 // Hazardous-attitude drill: read a pilot's thought, name the attitude, get the antidote (PHAK Ch 2, Fig 2-4).
-import { revealInPlace } from "./reveal-in-place.js?v=9342e66129";
+import { revealInPlace } from "./reveal-in-place.js?v=026efb1c50";
 // The thoughts are made-up examples written for practice.
-import { thoughtArt } from "./attitude-art.js?v=9342e66129";
-import { frame } from "./base.js?v=9342e66129";
-import { h, shuffle } from "../core/util.js?v=9342e66129";
+import { thoughtArt } from "./attitude-art.js?v=026efb1c50";
+import { frame } from "./base.js?v=026efb1c50";
+import { h, shuffle } from "../core/util.js?v=026efb1c50";
 const ATT = { anti: ["Anti-authority", "Follow the rules. They are usually right."], imp: ["Impulsivity", "Not so fast. Think first."], inv: ["Invulnerability", "It could happen to me."], macho: ["Macho", "Taking chances is foolish."], res: ["Resignation", "I'm not helpless. I can make a difference."] };
 // Each picture shows a different situation. Give the student a specific
 // action to try after recognizing and countering the thought.

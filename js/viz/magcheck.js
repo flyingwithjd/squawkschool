@@ -7,13 +7,13 @@
 // 150 RPM on either, no more than 50 RPM difference; no drop may mean faulty grounding or advanced timing).
 // PHAK 7: a no-drop check can indicate a live magneto. Never cycle OFF/START as part of the run-up exercise.
 // The RPM drops shown for each case are examples, not published values.
-import { frame, chips, row } from "./base.js?v=9342e66129";
-import { planeStage } from "./planestage.js?v=9342e66129";
-import { modelKit, fitView } from "./section-models.js?v=9342e66129";
-import { h, s, reduced } from "../core/util.js?v=9342e66129";
+import { frame, chips, row } from "./base.js?v=026efb1c50";
+import { planeStage } from "./planestage.js?v=026efb1c50";
+import { modelKit, fitView } from "./section-models.js?v=026efb1c50";
+import { h, s, reduced } from "../core/util.js?v=026efb1c50";
 import * as THREE from "three";
-import { T, L, C, hit, INK, GRAY, ACC } from "./kit.js?v=9342e66129";
-import { dial, anim, toward, COL } from "./dial.js?v=9342e66129";
+import { T, L, C, hit, INK, GRAY, ACC } from "./kit.js?v=026efb1c50";
+import { dial, anim, toward, COL } from "./dial.js?v=026efb1c50";
 const POS = ["OFF", "R", "L", "BOTH", "START"], ANG = { OFF: -84, R: -42, L: 0, BOTH: 42, START: 84 };
 const FAULT = {
   normal: { name: "Normal", dR: 75, dL: 100 },

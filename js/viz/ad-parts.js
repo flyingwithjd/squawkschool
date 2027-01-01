@@ -1,8 +1,8 @@
 // Fictional actuator. This is a comparison exercise, never a live AD lookup.
-import {chips} from "./base.js?v=9342e66129";
-import {weatherWindow} from "./weather-window.js?v=9342e66129";
-import {path,box,group,dot,label,line,many,gold,blue,dim,red,grid} from "./plot.js?v=9342e66129";
-import {edge,steel,metal,shadow} from "./drafting.js?v=9342e66129";
+import {chips} from "./base.js?v=026efb1c50";
+import {weatherWindow} from "./weather-window.js?v=026efb1c50";
+import {path,box,group,dot,label,line,many,gold,blue,dim,red,grid} from "./plot.js?v=026efb1c50";
+import {edge,steel,metal,shadow} from "./drafting.js?v=026efb1c50";
 
 const model="FM-4A",lo=541,hi=600;
 export function applies(part,serial){

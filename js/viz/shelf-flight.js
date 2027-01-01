@@ -1,11 +1,11 @@
 // A radial slice of the 3D lesson, viewed inbound. Class boundaries
 // and position use MSL feet and NM. The field and terrain are at sea level.
-import {layers,sample} from "./airspace-data.js?v=9342e66129";
-import {chips,row,slider} from "./base.js?v=9342e66129";
-import {pxScene,T,L,C,P,R,INK} from "./kit.js?v=9342e66129";
-import {sidePlane} from "./shapes.js?v=9342e66129";
-import {hangar,halo,pine} from "./drafting.js?v=9342e66129";
-import {group,many,path} from "./plot.js?v=9342e66129";
+import {layers,sample} from "./airspace-data.js?v=026efb1c50";
+import {chips,row,slider} from "./base.js?v=026efb1c50";
+import {pxScene,T,L,C,P,R,INK} from "./kit.js?v=026efb1c50";
+import {sidePlane} from "./shapes.js?v=026efb1c50";
+import {hangar,halo,pine} from "./drafting.js?v=026efb1c50";
+import {group,many,path} from "./plot.js?v=026efb1c50";
 
 const fm=n=>n.toLocaleString("en-US");
 const gold="#ffcc68",sky="#101f31",muted="#b5ccdf",violet="#e0b8f8";

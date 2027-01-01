@@ -1,5 +1,5 @@
-import { loadPart } from "./util.js?v=9342e66129";
-import { MISSIONS } from "../../data/course.js?v=9342e66129";
+import { loadPart } from "./util.js?v=026efb1c50";
+import { MISSIONS } from "../../data/course.js?v=026efb1c50";
 
 // Fetch only the current lesson when practice begins. The regular rationale
 // works offline and stays in place if a response arrives after grading.

@@ -1,12 +1,12 @@
 // A cue to recognize after opening a card or answering a situation.
 // Draw in the left 114 units. Reserve the right side for the two-line takeaway.
-import {ink,gold,dim,bg,blue,red,green,group,path,box,line,dot,many,label,arrow,cloud} from "./plot.js?v=9342e66129";
-import {flip,metal,edge,steel,shadow,overhead,aircraft,hangar,mast,pine,bearing,halo} from "./drafting.js?v=9342e66129";
-import {airspeedAngle} from "./dial-scales.js?v=9342e66129";
-import {ventFace,restraints,extinguisher,cabinAccess} from "./cockpit-details.js?v=9342e66129";
-import {medicinePack} from "./health-art.js?v=9342e66129";
-import {profile} from "./pilot-profile.js?v=9342e66129";
-import {river,town,hills,runwayIcon} from "./map-ink.js?v=9342e66129";
+import {ink,gold,dim,bg,blue,red,green,group,path,box,line,dot,many,label,arrow,cloud} from "./plot.js?v=026efb1c50";
+import {flip,metal,edge,steel,shadow,overhead,aircraft,hangar,mast,pine,bearing,halo} from "./drafting.js?v=026efb1c50";
+import {airspeedAngle} from "./dial-scales.js?v=026efb1c50";
+import {ventFace,restraints,extinguisher,cabinAccess} from "./cockpit-details.js?v=026efb1c50";
+import {medicinePack} from "./health-art.js?v=026efb1c50";
+import {profile} from "./pilot-profile.js?v=026efb1c50";
+import {river,town,hills,runwayIcon} from "./map-ink.js?v=026efb1c50";
 
 const navy="#182c43";
 const note=(a,b,c=gold)=>label(203,43,a,ink,"middle",14)+label(203,65,b,c,"middle",14);

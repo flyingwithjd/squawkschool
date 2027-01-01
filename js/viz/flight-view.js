@@ -1,6 +1,6 @@
-import {loop,showPlayback} from "./base.js?v=9342e66129";
-import {h,clamp,reduced} from "../core/util.js?v=9342e66129";
-export {skyhawk,airframe,worldPoint} from "./trainer-shape.js?v=9342e66129";
+import {loop,showPlayback} from "./base.js?v=026efb1c50";
+import {h,clamp,reduced} from "../core/util.js?v=026efb1c50";
+export {skyhawk,airframe,worldPoint} from "./trainer-shape.js?v=026efb1c50";
 
 // Orthographic, in airplane axes. X forward, Y up, Z toward the right wing.
 // Azimuth 0 looks back at the nose. Positive depth is closer to the viewer.

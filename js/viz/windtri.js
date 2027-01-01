@@ -1,10 +1,10 @@
 // Draw the three vectors in the order used in PHAK 16, figure 16-21.
 // The scale and origin stay fixed when comparing the two heading choices.
-import {frame,chips,slider} from "./base.js?v=9342e66129";
-import {s} from "../core/util.js?v=9342e66129";
-import {line,dot,path,poly,group,label,box,arrow,ink,dim,blue,gold,red,many} from "./plot.js?v=9342e66129";
-import {overhead,bearing as xy,edge,shadow,bracket} from "./drafting.js?v=9342e66129";
-import {windTriangle,bearing,circle} from "./wind-math.js?v=9342e66129";
+import {frame,chips,slider} from "./base.js?v=026efb1c50";
+import {s} from "../core/util.js?v=026efb1c50";
+import {line,dot,path,poly,group,label,box,arrow,ink,dim,blue,gold,red,many} from "./plot.js?v=026efb1c50";
+import {overhead,bearing as xy,edge,shadow,bracket} from "./drafting.js?v=026efb1c50";
+import {windTriangle,bearing,circle} from "./wind-math.js?v=026efb1c50";
 
 export function vectors(course,from,speed,tas,crab){
   const {cross,head,correction,heading,gs}=windTriangle(course,from,speed,tas);

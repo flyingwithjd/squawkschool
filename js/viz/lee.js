@@ -1,8 +1,8 @@
 // Section across the runway, looking north. Keep the airport fixed and
 // reflect only the airflow about the roof / ridge line.
-import {frame,svg,chips,sceneClock} from "./base.js?v=9342e66129";
-import {path,box,group,many,line,arrow,poly,label,blue,dim,gold,ink,red,bg} from "./plot.js?v=9342e66129";
-import {steel,edge,halo,hangar,ridges,pine,flip,tailView} from "./drafting.js?v=9342e66129";
+import {frame,svg,chips,sceneClock} from "./base.js?v=026efb1c50";
+import {path,box,group,many,line,arrow,poly,label,blue,dim,gold,ink,red,bg} from "./plot.js?v=026efb1c50";
+import {steel,edge,halo,hangar,ridges,pine,flip,tailView} from "./drafting.js?v=026efb1c50";
 
 const sea="#66c4d9",warm="#ffab73";
 function terrain(ridge){

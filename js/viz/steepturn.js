@@ -1,10 +1,10 @@
 // PHAK 5, AFH 10. Level, steady and coordinated in still air.
 // Speed changes the radius and turn rate, not the required load at a given bank.
-import {frame,slider} from "./base.js?v=9342e66129";
-import {s} from "../core/util.js?v=9342e66129";
-import {line,rad,label,box,dot,path,arrow,grid,poly,many,gold,ink,blue,dim} from "./plot.js?v=9342e66129";
-import {ridges,edge,steel,shadow,tailView,overhead,bearing} from "./drafting.js?v=9342e66129";
-import {levelTurn} from "./turn-space.js?v=9342e66129";
+import {frame,slider} from "./base.js?v=026efb1c50";
+import {s} from "../core/util.js?v=026efb1c50";
+import {line,rad,label,box,dot,path,arrow,grid,poly,many,gold,ink,blue,dim} from "./plot.js?v=026efb1c50";
+import {ridges,edge,steel,shadow,tailView,overhead,bearing} from "./drafting.js?v=026efb1c50";
+import {levelTurn} from "./turn-space.js?v=026efb1c50";
 
 const cx=165, cy=119, unit=76;
 export function turnForces(bank,kt,weight=2000) {

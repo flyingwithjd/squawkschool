@@ -1,10 +1,10 @@
 // Rear view of a generic low-wing airplane. The ruler, span and wing heights
 // use one scale. The wake is illustrative. Figures from PHAK ch. 5, p. 5-11.
-import { h, s } from "../core/util.js?v=9342e66129";
-import { chips } from "./base.js?v=9342e66129";
-import { ridges, pine, hangar, halo } from "./drafting.js?v=9342e66129";
-import { many, group } from "./plot.js?v=9342e66129";
-import { pxScene, T, L, P, C, INK, GRAY, DIM } from "./kit.js?v=9342e66129";
+import { h, s } from "../core/util.js?v=026efb1c50";
+import { chips } from "./base.js?v=026efb1c50";
+import { ridges, pine, hangar, halo } from "./drafting.js?v=026efb1c50";
+import { many, group } from "./plot.js?v=026efb1c50";
+import { pxScene, T, L, P, C, INK, GRAY, DIM } from "./kit.js?v=026efb1c50";
 
 const GOLD = "#ffda72", AIR = "#8fc5ff";
 const heights = {

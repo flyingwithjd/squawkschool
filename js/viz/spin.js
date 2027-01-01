@@ -1,10 +1,10 @@
 // AFH 5, figs 5-16 through 5-18. Conceptual 3/4 view, elapsed time
 // and size deliberately uncalibrated. No turn count is a cue to act.
-import { frame,chips } from "./base.js?v=9342e66129";
-import { flightView,projector,skyhawk } from "./flight-view.js?v=9342e66129";
-import { s } from "../core/util.js?v=9342e66129";
-import { path,line,many,label,box,dot,grid,ink,dim,group,rad } from "./plot.js?v=9342e66129";
-import { aircraft,steel,edge,bracket } from "./drafting.js?v=9342e66129";
+import { frame,chips } from "./base.js?v=026efb1c50";
+import { flightView,projector,skyhawk } from "./flight-view.js?v=026efb1c50";
+import { s } from "../core/util.js?v=026efb1c50";
+import { path,line,many,label,box,dot,grid,ink,dim,group,rad } from "./plot.js?v=026efb1c50";
+import { aircraft,steel,edge,bracket } from "./drafting.js?v=026efb1c50";
 
 const spinColor="#ff847a",diveColor="#ffce5c",flying="#8bd4ff";
 const states={

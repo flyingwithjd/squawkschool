@@ -1,10 +1,10 @@
 // US basic VFR, airplane. Keep the observer fixed between the layers.
 // The three separations are independent. Visibility is a fourth test.
-import { chips } from "./base.js?v=9342e66129";
-import { weatherWindow, nightSky, sunshine } from "./weather-window.js?v=9342e66129";
-import { aircraft, edge, steel, metal } from "./drafting.js?v=9342e66129";
-import { cumulus, layer } from "./weather-art.js?v=9342e66129";
-import { num, box, path, label, line, arrow, many, ink, blue, gold } from "./plot.js?v=9342e66129";
+import { chips } from "./base.js?v=026efb1c50";
+import { weatherWindow, nightSky, sunshine } from "./weather-window.js?v=026efb1c50";
+import { aircraft, edge, steel, metal } from "./drafting.js?v=026efb1c50";
+import { cumulus, layer } from "./weather-art.js?v=026efb1c50";
+import { num, box, path, label, line, arrow, many, ink, blue, gold } from "./plot.js?v=026efb1c50";
 
 function distances(below,above,side) {
   const base=below===500?76:42;

@@ -1,9 +1,9 @@
 // Mastery, readiness and blind-spot analytics, all derived from per-item SRS state.
-import { get, isBlind, nextReviewAt, level, isDue, readyW, blindIds, DAY } from "./srs.js?v=9342e66129";
-import { LESSONS, QUESTIONS, TOPICS, ORDER, item, lessonItems, secKey } from "../../data/catalog.js?v=9342e66129";
-import { REVISIT, PREVIOUS_PAGES } from "../../data/path.js?v=9342e66129";
-import PI from "../../data/pageindex.js?v=9342e66129";
-import { S, migrate } from "./store.js?v=9342e66129";
+import { get, isBlind, nextReviewAt, level, isDue, readyW, blindIds, DAY } from "./srs.js?v=026efb1c50";
+import { LESSONS, QUESTIONS, TOPICS, ORDER, item, lessonItems, secKey } from "../../data/catalog.js?v=026efb1c50";
+import { REVISIT, PREVIOUS_PAGES } from "../../data/path.js?v=026efb1c50";
+import PI from "../../data/pageindex.js?v=026efb1c50";
+import { S, migrate } from "./store.js?v=026efb1c50";
 export const allIds = () => Object.keys(QUESTIONS);
 // Lesson practice waits for Finish page. Practice tests may sample ahead.
 // A page is reached once the student finishes it in the lesson (lessons[id].read, kept since the first version) or, for progress saved

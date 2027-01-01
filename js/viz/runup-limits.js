@@ -1,10 +1,10 @@
 // Section 4 of the Cessna 172SPHAUS and 172SPHBUS-04 study handbooks.
 // Compare positive drops from a smooth run-up. A zero drop or roughness
 // needs investigation separately, as shown in GL2's ignition exercise.
-import {frame, chips} from "./base.js?v=9342e66129";
-import {s} from "../core/util.js?v=9342e66129";
-import {edge, shadow, steel} from "./drafting.js?v=9342e66129";
-import {line, path, dot, label, box, group, many, num, dim, ink, gold, blue, green, red} from "./plot.js?v=9342e66129";
+import {frame, chips} from "./base.js?v=026efb1c50";
+import {s} from "../core/util.js?v=026efb1c50";
+import {edge, shadow, steel} from "./drafting.js?v=026efb1c50";
+import {line, path, dot, label, box, group, many, num, dim, ink, gold, blue, green, red} from "./plot.js?v=026efb1c50";
 
 const both=1800;
 const runs=[[1640,1680],[1660,1730],[1650,1700]];

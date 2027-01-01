@@ -1,9 +1,9 @@
 // AFH Figure 18-5. The dashed arc is a geometric construction. The aircraft
 // stops at ground contact, even while the diagram measures the rest of the arc.
-import {chips} from "./base.js?v=9342e66129";
-import {weatherWindow} from "./weather-window.js?v=9342e66129";
-import {box,dot,grid,label,line,many,path,plane,dim,ink,gold,red,blue,bg} from "./plot.js?v=9342e66129";
-import {halo,edge,shadow} from "./drafting.js?v=9342e66129";
+import {chips} from "./base.js?v=026efb1c50";
+import {weatherWindow} from "./weather-window.js?v=026efb1c50";
+import {box,dot,grid,label,line,many,path,plane,dim,ink,gold,red,blue,bg} from "./plot.js?v=026efb1c50";
+import {halo,edge,shadow} from "./drafting.js?v=026efb1c50";
 
 const stages=[
   ["4 sec",4,"A head start for gravity","Four seconds pass before the turn starts. At the assumed descent rate that uses about 67 ft. In a real climb, delaying the pitch change also costs airspeed. Lower the nose promptly to protect it."],

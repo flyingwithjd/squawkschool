@@ -1,13 +1,13 @@
 // Compare the reference on the case with the moving horizon. In the
 // FL11 exercise the same instrument has to agree with independent cues.
 // PHAK 8, Instrument Flying Handbook 7, ACS PA.VIII.E.
-import {slider,chips} from "./base.js?v=9342e66129";
-import {h} from "../core/util.js?v=9342e66129";
-import {ai,tc} from "./round-gauges.js?v=9342e66129";
-import {weatherWindow} from "./weather-window.js?v=9342e66129";
-import {aircraft,tailView,edge,steel,shadow,pine} from "./drafting.js?v=9342e66129";
-import {box,line,dot,path,label,group,grid,many,dim,ink,gold,blue,rad} from "./plot.js?v=9342e66129";
-export {drawAI} from "./round-gauges.js?v=9342e66129";
+import {slider,chips} from "./base.js?v=026efb1c50";
+import {h} from "../core/util.js?v=026efb1c50";
+import {ai,tc} from "./round-gauges.js?v=026efb1c50";
+import {weatherWindow} from "./weather-window.js?v=026efb1c50";
+import {aircraft,tailView,edge,steel,shadow,pine} from "./drafting.js?v=026efb1c50";
+import {box,line,dot,path,label,group,grid,many,dim,ink,gold,blue,rad} from "./plot.js?v=026efb1c50";
+export {drawAI} from "./round-gauges.js?v=026efb1c50";
 
 const roll=b=>b?Math.abs(b)+"° "+(b<0?"left":"right"):"Level";
 const nose=p=>p?Math.abs(p)+"° "+(p<0?"down":"up"):"Level";

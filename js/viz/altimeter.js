@@ -1,12 +1,12 @@
 // Compare two snapshots. Setting the altimeter changes the reference.
 // Only the "Follow dial" pilot changes the path to regain the target.
 // PHAK 8 (29.94 / 29.69 example), AIM 7-2 and TBL 7-3-1.
-import { chips, slider } from "./base.js?v=9342e66129";
-import { h } from "../core/util.js?v=9342e66129";
-import { weatherWindow } from "./weather-window.js?v=9342e66129";
-import { alt } from "./round-gauges.js?v=9342e66129";
-import { path, line, many, box, label, dot, num, ink, gold, red, blue, bg, dim } from "./plot.js?v=9342e66129";
-import { aircraft, pine, hangar, halo, edge, steel, shadow } from "./drafting.js?v=9342e66129";
+import { chips, slider } from "./base.js?v=026efb1c50";
+import { h } from "../core/util.js?v=026efb1c50";
+import { weatherWindow } from "./weather-window.js?v=026efb1c50";
+import { alt } from "./round-gauges.js?v=026efb1c50";
+import { path, line, many, box, label, dot, num, ink, gold, red, blue, bg, dim } from "./plot.js?v=026efb1c50";
+import { aircraft, pine, hangar, halo, edge, steel, shadow } from "./drafting.js?v=026efb1c50";
 
 const modes=[["fly","Follow dial"],["fixed","Freeze plane"],["cold","Cold air"]];
 const field=1000;

@@ -1,16 +1,16 @@
-import { GOLD, IVORY, selectedInk, previewInk } from "./wire-palette.js?v=9342e66129";
-import { partButtons } from "./part-preview.js?v=9342e66129";
+import { GOLD, IVORY, selectedInk, previewInk } from "./wire-palette.js?v=026efb1c50";
+import { partButtons } from "./part-preview.js?v=026efb1c50";
 // Blade-section comparison. A deliberately slow prop rotation follows the
 // 3D station. Both the cut and the two blades share the pitch schedule.
 // PHAK 5, 7 and AFH 12. Static range and red line from C172S POH 2.
 // Airflow, governor response and pitch stops illustrate trends only.
-import { frame, chips, slider, row } from "./base.js?v=9342e66129";
-import { planeStage } from "./planestage.js?v=9342e66129";
-import { airfoil, loftGeo, loftSegs } from "./section-models.js?v=9342e66129";
-import { buildPlane } from "./c172-model.js?v=9342e66129";
-import { T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=9342e66129";
-import { dial, anim, toward, COL } from "./dial.js?v=9342e66129";
-import { s, h, reduced } from "../core/util.js?v=9342e66129";
+import { frame, chips, slider, row } from "./base.js?v=026efb1c50";
+import { planeStage } from "./planestage.js?v=026efb1c50";
+import { airfoil, loftGeo, loftSegs } from "./section-models.js?v=026efb1c50";
+import { buildPlane } from "./c172-model.js?v=026efb1c50";
+import { T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=026efb1c50";
+import { dial, anim, toward, COL } from "./dial.js?v=026efb1c50";
+import { s, h, reduced } from "../core/util.js?v=026efb1c50";
 import * as THREE from "three";
 const RAD = 0.96, ST = [0.3, 0.6, 0.9], KT = 0.5144, D = Math.PI / 180, PITCH = 1.71, LOW = 12, HIGH = 26;
 export const fixedRpm = (thr, v) => 600 + thr * (1750 + 2.2 * v) + v * 0.8; // thr 0-1, v knots

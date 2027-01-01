@@ -1,9 +1,9 @@
 // Original comparison exercise. These are selected conditions from the
 // 172SPHBUS-04 GFC 700 example, POH 2, pp. 2-13, 2-15 and 2-16.
 // A zero in a single column never decides whether an airplane may depart.
-import { htmlScene } from "./kit.js?v=9342e66129";
-import { h, s } from "../core/util.js?v=9342e66129";
-import { discrepancy } from "./equipment-art.js?v=9342e66129";
+import { htmlScene } from "./kit.js?v=026efb1c50";
+import { h, s } from "../core/util.js?v=026efb1c50";
+import { discrepancy } from "./equipment-art.js?v=026efb1c50";
 
 const manual="https://www.mfu-pilotenclub.at/wp-content/uploads/2026/01/dcl-poh.pdf";
 

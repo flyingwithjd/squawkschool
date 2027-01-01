@@ -1,10 +1,10 @@
-import { h, today } from "../core/util.js?v=9342e66129";
-import { S, save } from "../core/store.js?v=9342e66129";
-import { buildSession, currentSession, sessionRows } from "../core/study-session.js?v=9342e66129";
-import { plan, pagesOf } from "../core/flow.js?v=9342e66129";
-import { loadGuide } from "../../data/guide/index.js?v=9342e66129";
-import { page } from "./layout.js?v=9342e66129";
-import { drawing } from "./illustrations.js?v=9342e66129";
+import { h, today } from "../core/util.js?v=026efb1c50";
+import { S, save } from "../core/store.js?v=026efb1c50";
+import { buildSession, currentSession, sessionRows } from "../core/study-session.js?v=026efb1c50";
+import { plan, pagesOf } from "../core/flow.js?v=026efb1c50";
+import { loadGuide } from "../../data/guide/index.js?v=026efb1c50";
+import { page } from "./layout.js?v=026efb1c50";
+import { drawing } from "./illustrations.js?v=026efb1c50";
 
 // Pull in model answers only once the learner reaches the end, from the same
 // sources as the lessons. This is self-explanation, never a scored response.

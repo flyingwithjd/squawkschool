@@ -1,6 +1,6 @@
-import {projector,airframe} from "./flight-view.js?v=9342e66129";
-import {stroke,mark,note,pointer} from "./flight-ink.js?v=9342e66129";
-import {rad,ink,dim,blue,gold,red} from "./plot.js?v=9342e66129";
+import {projector,airframe} from "./flight-view.js?v=026efb1c50";
+import {stroke,mark,note,pointer} from "./flight-ink.js?v=026efb1c50";
+import {rad,ink,dim,blue,gold,red} from "./plot.js?v=026efb1c50";
 
 // Compressed distances, no time scale. X is distance along the runway.
 // The wing sheds a pair of cores while lifting. Each section ages from

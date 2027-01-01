@@ -1,15 +1,15 @@
 // The 3D view and the diagram share one approach. Crab uses 65 KTAS
 // and the crosswind component. Angles and distances are schematic.
-import {frame,chips,slider,svg} from "./base.js?v=9342e66129";
-import {s,h} from "../core/util.js?v=9342e66129";
-import {tailView,mainTireOffset,aircraft,overhead,hangar,ridges,pine,halo,metal,steel,edge,shadow} from "./drafting.js?v=9342e66129";
-import {arrow,path,line,blue,gold,dim,dot,group,label,ink,many,green,box,rad} from "./plot.js?v=9342e66129";
-import {windField} from "./windfield.js?v=9342e66129";
-import {shortFinal} from "./runway-view.js?v=9342e66129";
-import {paintNumber} from "./number-paint.js?v=9342e66129";
-import {flightView,projector,skyhawk,airframe,worldPoint} from "./flight-view.js?v=9342e66129";
-import {stroke as contour,mark,pointer} from "./flight-ink.js?v=9342e66129";
-import {windTriangle,runway,bearing,circle,windKnots} from "./wind-math.js?v=9342e66129";
+import {frame,chips,slider,svg} from "./base.js?v=026efb1c50";
+import {s,h} from "../core/util.js?v=026efb1c50";
+import {tailView,mainTireOffset,aircraft,overhead,hangar,ridges,pine,halo,metal,steel,edge,shadow} from "./drafting.js?v=026efb1c50";
+import {arrow,path,line,blue,gold,dim,dot,group,label,ink,many,green,box,rad} from "./plot.js?v=026efb1c50";
+import {windField} from "./windfield.js?v=026efb1c50";
+import {shortFinal} from "./runway-view.js?v=026efb1c50";
+import {paintNumber} from "./number-paint.js?v=026efb1c50";
+import {flightView,projector,skyhawk,airframe,worldPoint} from "./flight-view.js?v=026efb1c50";
+import {stroke as contour,mark,pointer} from "./flight-ink.js?v=026efb1c50";
+import {windTriangle,runway,bearing,circle,windKnots} from "./wind-math.js?v=026efb1c50";
 
 const offset=n=>n>0?"Right":n<0?"Left":"";
 export function approach(mode,kt){

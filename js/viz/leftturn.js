@@ -1,11 +1,11 @@
 // Four separate causes, four controlled comparisons (PHAK 5). Positions
 // and angles are exaggerated. No summing forces or prescribing a rudder input.
-import {s} from "../core/util.js?v=9342e66129";
-import {frame,chips,slider,tween,traceControl} from "./base.js?v=9342e66129";
-import {gold,ink,dim,blue,bg,red,box,dot,path,poly,group,line,label,arrow,many,tick,rad} from "./plot.js?v=9342e66129";
-import {tailView,overhead,edge,steel,metal,shadow,ridges,aircraft,hangar,pine,halo} from "./drafting.js?v=9342e66129";
-import {flightView,projector,skyhawk,airframe} from "./flight-view.js?v=9342e66129";
-import {stroke,mark,note,pointer} from "./flight-ink.js?v=9342e66129";
+import {s} from "../core/util.js?v=026efb1c50";
+import {frame,chips,slider,tween,traceControl} from "./base.js?v=026efb1c50";
+import {gold,ink,dim,blue,bg,red,box,dot,path,poly,group,line,label,arrow,many,tick,rad} from "./plot.js?v=026efb1c50";
+import {tailView,overhead,edge,steel,metal,shadow,ridges,aircraft,hangar,pine,halo} from "./drafting.js?v=026efb1c50";
+import {flightView,projector,skyhawk,airframe} from "./flight-view.js?v=026efb1c50";
+import {stroke,mark,note,pointer} from "./flight-ink.js?v=026efb1c50";
 
 const rotorTurns=(x,y,r,a,b,c)=>{
   const at=k=>[x+r*Math.sin(rad(k)),y-r*Math.cos(rad(k))];

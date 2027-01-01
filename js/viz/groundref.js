@@ -1,12 +1,12 @@
 // Rectangular course, turns around a point, S-turns. Keep one track,
 // compare equal seconds, and vary only the wind (AFH 7).
-import {frame,slider,chips,svg,loop} from "./base.js?v=9342e66129";
-import {h,s,reduced} from "../core/util.js?v=9342e66129";
-import {windField} from "./windfield.js?v=9342e66129";
-import {bearing} from "./wind-math.js?v=9342e66129";
-import {advance,groundPath,groundSample,stepPosition} from "./ground-track.js?v=9342e66129";
-import {path,arrow,line,dot,group,box,label,blue,gold,ink,dim,many} from "./plot.js?v=9342e66129";
-import {overhead,tailView,edge,steel,shadow,halo} from "./drafting.js?v=9342e66129";
+import {frame,slider,chips,svg,loop} from "./base.js?v=026efb1c50";
+import {h,s,reduced} from "../core/util.js?v=026efb1c50";
+import {windField} from "./windfield.js?v=026efb1c50";
+import {bearing} from "./wind-math.js?v=026efb1c50";
+import {advance,groundPath,groundSample,stepPosition} from "./ground-track.js?v=026efb1c50";
+import {path,arrow,line,dot,group,box,label,blue,gold,ink,dim,many} from "./plot.js?v=026efb1c50";
+import {overhead,tailView,edge,steel,shadow,halo} from "./drafting.js?v=026efb1c50";
 
 const scale={point:.074,rect:.044,s:.040};
 const names={point:"Around a point",rect:"Rectangle",s:"S-turns"};
