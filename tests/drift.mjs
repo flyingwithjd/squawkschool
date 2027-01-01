@@ -23,10 +23,20 @@ for(let kt=-15;kt<=15;kt++){
       const clearance=Math.min(left,right,nose);
       assert.ok(clearance<previous);
       previous=clearance;
-      if(mode==="crab"||(!kt&&mode==="side")){
+      const t=i/50;
+      if(mode==="side"){
+        if(t<=.09){near(pose.yaw,crab.heading);near(pose.bank,0)}
+        else if(t<.45&&kt){
+          assert.ok(Math.abs(pose.yaw)<Math.abs(crab.heading));
+          near(pose.yaw/crab.heading+pose.bank/side.bank,1);
+        }else if(t>=.45){near(pose.bank,side.bank);near(pose.yaw,0)}
+      }
+      if(mode==="crab"||(mode==="side"&&(!kt||t<=.075))){
         near(pose.aileron,0);near(pose.rudder,0);
       }else{
-        assert.ok(pose.aileron*pose.bank>0&&pose.rudder*pose.bank<0);
+        const direction=mode==="side"?side.wing:Math.sign(pose.bank);
+        assert.ok(pose.aileron*direction>0&&pose.rudder*direction<0);
+        if(t>.09)assert.equal(Math.sign(pose.bank),direction);
       }
       if(i===50&&mode==="side"){
         near(clearance,0);
@@ -109,8 +119,23 @@ await diagramTest(async({p,open,fit,press})=>{
   assert.ok((await pixels())!==above);
   await scene.press("ArrowLeft");
   assert.equal(await slip.locator('.flight-cameras [aria-pressed=true]').count(),0);
-  await camera("Rear");
+  await camera("Above");
   await camera("Sideslip");
+  const bankView=slip.getByRole("button",{name:"Rear",exact:true});
+  assert.equal(await bankView.getAttribute("aria-pressed"),"true");
+  const readout=()=>slip.locator(".axes-strip b").allTextContents();
+  await time.fill("0");
+  assert.deepEqual(await readout(),["Level","Coordinated","Right 9°"]);
+  const crab=await pixels();
+  await time.fill("300");
+  assert.deepEqual(await readout(),["Right low","Left","Aligning"]);
+  assert.ok((await pixels())!==crab);
+  await time.fill("640");
+  assert.deepEqual(await readout(),["Right low","Left","Aligned"]);
+  const straight=await pixels();
+  await scene.press("ArrowLeft");
+  assert.ok((await pixels())!==straight);
+  await camera("Rear");
   await time.fill("1000");
   assert.match(await scene.getAttribute("aria-label"),/right main normally touches first/);
   const right=await pixels();

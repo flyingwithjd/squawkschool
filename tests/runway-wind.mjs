@@ -13,7 +13,11 @@ await diagramTest(async ({p,press,open,fit,width})=>{
   },v);
   const value=(f,name)=>f.locator("input[aria-label='"+name+"']").inputValue();
   const metrics=()=>panel.locator(".axes-strip b").allTextContents();
+  // The transition starts in a crab. Test the resulting wing-low attitude
+  // at a fixed instant even on a device with autoplay enabled.
+  const wingLow=()=>set(panel,"Animation progress",750);
   await pick(1);await panel.waitFor();
+  await wingLow();
   assert.deepEqual(await metrics(),["Right low","Left","Aligned"]);
   await set(panel,"Wind from",230);
   assert.deepEqual(await metrics(),["Left low","Right","Aligned"]);
@@ -28,6 +32,7 @@ await diagramTest(async ({p,press,open,fit,width})=>{
   await fit(panel);
   await set(panel,"Wind speed",0);
   await press(panel.locator("[data-v=side]"));
+  await wingLow();
   assert.deepEqual(await metrics(),["Level","Coordinated","Aligned"]);
   await set(panel,"Wind from",180);
   await set(panel,"Wind speed",10);
@@ -47,16 +52,19 @@ await diagramTest(async ({p,press,open,fit,width})=>{
   assert.equal(await value(wind,"Runway"),"90");
   await set(wind,"Wind speed",5);
   await pick(1);
+  await wingLow();
   assert.deepEqual(await metrics(),["Right low","Left","Aligned"]);
   // A separate teaching session can also open at the second tab.
   await p.goto(base+"/teach/fl8/xwind/2");
   await p.locator(".teach-links").waitFor();
   await panel.waitFor();
+  await wingLow();
   assert.deepEqual(await metrics(),["Right low","Left","Aligned"]);
   await set(panel,"Wind from",230);
   await pick(0);await wind.waitFor();
   assert.equal(await value(wind,"Wind from"),"230");
   assert.equal(await value(wind,"Runway"),"270");
   await pick(1);
+  await wingLow();
   assert.deepEqual(await metrics(),["Left low","Right","Aligned"]);
 });

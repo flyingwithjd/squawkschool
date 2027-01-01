@@ -146,7 +146,7 @@ export const ACTIVITIES = {
   "wx1/perf": ["At 3,000 ft pressure altitude and 20 °C, find where the wheels lift off and where the airplane reaches 50 ft. Compare 9 kt on the nose with 9 kt on the tail. Do both fit in 3,000 ft?"],
   // WX2 · Drift & Correction
   "wx2/wca": ["Keep Course at 360° (north). Set Wind from to 090° (east), then 270° (west). Which way do you point the nose each time? Compare the two groundspeeds."],
-  "wx2/crab": ["From Above, compare the nose arrow with the dashed track. Choose Sideslip and look from the Rear. Which wheel touches first? Reverse the wind."],
+  "wx2/crab": ["Compare the nose with the dashed track in Crab. Choose Sideslip and watch the wings as the nose lines up. Which wheel touches first if you reverse the wind?"],
   "wx2/pat": ["Use Step to fly the rectangle with wind from the west. Where do you need the largest correction for drift?", "Compare Calm with Tailwind. Slide the turn point along base. Can you roll out on the centerline with the same bank?"],
   // WX3 · Shear, Turbulence & Wake
   "wx3/shear": ["In the model, hold speed over the ground at 65 kt for an instant. Compare the airspeed you’d see with 10 kt of wind on the nose and then on the tail."],
@@ -158,7 +158,7 @@ export const ACTIVITIES = {
   "fl4/after": ["Compare On final and Intersection. Where could the other airplane cross your path in each case?"],
   // FL5 · Intentional Slips
   "fl5/what": ["Compare Crab and Forward slip from Above. Where does the nose point in each case? Choose Rear to check the wings."],
-  "fl5/fwd": ["Watch the descent from the Side. Now look from Above and switch to Sideslip. What changes about the nose and the ground track?"],
+  "fl5/fwd": ["Watch the descent from the Side. Choose Sideslip, then compare both slips from Above. Which one keeps the nose lined up with the runway?"],
   "fl5/risk": ["Compare Planned and Unplanned. Which clues would stop you from trying to save the approach?"],
   // FL6 · Basic Flight Proficiency
   "fl6/point": ["Use Step to compare groundspeed and bank as you circle. At 50%, try Hold bank. Are you getting closer to the barn or farther away?"],

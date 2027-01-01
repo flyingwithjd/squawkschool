@@ -1,6 +1,6 @@
 // The 3D view and the diagram share one approach. Crab uses 65 KTAS
 // and the crosswind component. Angles and distances are schematic.
-import {frame,chips,slider,svg} from "./base.js?v=9342e66129";
+import {frame,chips,slider,svg,showPlayback} from "./base.js?v=9342e66129";
 import {s,h} from "../core/util.js?v=9342e66129";
 import {tailView,mainTireOffset,aircraft,overhead,hangar,ridges,pine,halo,metal,steel,edge,shadow} from "./drafting.js?v=9342e66129";
 import {arrow,path,line,blue,gold,dim,dot,group,label,ink,many,green,box,rad} from "./plot.js?v=9342e66129";
@@ -8,6 +8,7 @@ import {windField} from "./windfield.js?v=9342e66129";
 import {shortFinal} from "./runway-view.js?v=9342e66129";
 import {paintNumber} from "./number-paint.js?v=9342e66129";
 import {flightView,projector,skyhawk,airframe,worldPoint} from "./flight-view.js?v=9342e66129";
+import {stroke as contour,mark,pointer} from "./flight-ink.js?v=9342e66129";
 import {windTriangle,runway,bearing,circle} from "./wind-math.js?v=9342e66129";
 
 const offset=n=>n>0?"Right":n<0?"Left":"";
@@ -84,16 +85,25 @@ function windCheck(conditions){
 // The view follows the aircraft. Ground travel and height are schematic.
 // Only the wing-low sequence continues to contact. Use the same wheel
 // locations as the airframe so pitch and bank never bury a tire.
+function ease(a,b,t){
+  const u=Math.max(0,Math.min(1,(t-a)/(b-a)));
+  return u*u*(3-2*u);
+}
 export function finalPose(mode,kt,t){
   const {wing,bank,heading,rudder}=approach(mode,kt);
   const side=mode==="side",fwd=mode==="fwd";
-  const flare=side?Math.max(0,(t-.52)/.48):0;
-  const pitch=fwd?-5:1+5*flare*flare*(3-2*flare);
+  // One way to enter a wing-low landing. Roll into wind and take out
+  // the crab together, keeping the ground track fixed on the centerline.
+  const correction=side?ease(.09,.45,t):1;
+  const yaw=side?approach("crab",kt).heading*(1-correction):heading;
+  const flare=side?ease(.61,.99,t):0;
+  const pitch=fwd?-5:1+5*flare;
+  const input=side?ease(.075,.29,t):1;
   // As speed falls in the roundout, show increasing correction into wind.
-  const pose={yaw:heading,pitch,bank,aileron:bank*(1.1+.45*flare),rudder:rudder*Math.abs(bank)*1.5,
+  const pose={yaw,pitch,bank:bank*correction,aileron:bank*input*(1.1+.45*flare),rudder:rudder*Math.abs(bank)*1.5*input,
     elevator:flare*9,prop:360*13*t};
   const contact=-worldPoint(pose,-1,-4,4*(wing||1))[1];
-  const clearance=side?5*(1-t)**1.4:fwd?7+8*(1-t):4+4*(1-t);
+  const clearance=side?5.6*(1-t)*(1-.45*flare):fwd?7+8*(1-t):4+4*(1-t);
   pose.y=contact+clearance;
   return pose;
 }
@@ -132,7 +142,7 @@ function brief(ctx,check){
   bar(157,check.tail?"Tailwind":"Headwind",check.head,check.tail?"#ff9d83":trackColor);
   caption(ctx,180,217,"Briefed limit · No tailwind · "+check.personal+" kt across");
 }
-function pavement(ctx,p,mode,t,pose){
+function pavement(ctx,p,mode,t,pose,rear=false){
   const ground=(x,z)=>p(x,0,z);
   function slab(start,end,left,right,tone){
     ctx.fillStyle=tone;ctx.beginPath();
@@ -141,17 +151,28 @@ function pavement(ctx,p,mode,t,pose){
     }
     ctx.closePath();ctx.fill();
   }
-  const threshold=mode==="fwd"?32-52*t:(mode==="side"?-8:25)-90*t;
-  slab(threshold,310,-20,20,"#243951");
+  const threshold=mode==="fwd"?32-52*t:(mode==="side"?40:25)-(mode==="side"?124:90)*t;
+  const far=rear?2900:310;
+  const pavement=rear?ctx.createLinearGradient(0,44,0,195):"#243951";
+  if(rear){
+    pavement.addColorStop(0,"#47627b");pavement.addColorStop(.32,"#293e57");pavement.addColorStop(1,"#1a2c42");
+  }
+  slab(threshold,far,-20,20,pavement);
   for(const side of [-1,1]){
-    stroke(ctx,ground(threshold,side*19),ground(310,side*19),"#9cb1c7",1.8);
+    stroke(ctx,ground(threshold,side*19),ground(far,side*19),"#9cb1c7",1.45);
     for(let i=0;i<4;i++)slab(threshold+1,threshold+9,side*(1.6+i*4),side*(3.7+i*4),"#8196ae");
-    for(let i=threshold;i<300;i+=16){
+    for(let i=threshold;i<Math.min(rear?980:500,far);i+=rear?24:16){
       const [x,y]=ground(i,side*20.5);
-      ctx.fillStyle="#b4d1ee";ctx.fillRect(x-1.2,y-1.2,2.4,2.4);
+      if(rear){
+        const r=Math.max(.5,1.2-i*.003);
+        mark(ctx,[x,y],r*2.4,"#ffdf9430");
+        mark(ctx,[x,y],r,"#fff1cb");
+      }else{
+        ctx.fillStyle="#b4d1ee";ctx.fillRect(x-1.2,y-1.2,2.4,2.4);
+      }
     }
   }
-  for(let i=threshold+13;i<300;i+=19)slab(i,i+11,-.32,.32,"#9bb1c899");
+  for(let i=threshold+13;i<far;i+=19)slab(i,i+11,-.32,.32,"#9bb1c899");
   // A projected shadow makes the gap between each tire and the surface
   // visible in the last few frames, even with a shallow viewing angle.
   const shadow=airframe((x,y,z)=>ground(x,z),pose);
@@ -169,7 +190,7 @@ function pavement(ctx,p,mode,t,pose){
     stroke(ctx,ground(x-.65,z),ground(x+.65,z),"#040d1f",3);
   }
   ctx.setLineDash([6,5]);
-  stroke(ctx,ground(-310,0),ground(310,0),trackColor,1.9);
+  stroke(ctx,ground(rear?-140:-310,0),ground(far,0),trackColor,1.9);
   ctx.setLineDash([]);
 }
 
@@ -221,18 +242,153 @@ function camera(az,el,pose,overhead){
   };
 }
 
+// Low, runway-aligned lens. Give the airplane room to settle toward its
+// shadow, keeping the horizon and centerline fixed while the pilot rolls.
+function downRunway(pose,az,el){
+  const lens=172, height=11.3+pose.y*.52;
+  const eye=projector(az,el-2.5,1,0,0);
+  return (x,y,z=0)=>{
+    const [u,v,d]=eye(x,y-pose.y,z);
+    const k=8.65*lens/Math.max(3,lens-d);
+    return [180+u*k,43+(height-pose.y+v)*k,d];
+  };
+}
+// Leave the low lens progressively as the viewer drags away. Each
+// arrow-key press still moves the model, even close to the Rear preset.
+function slipCamera(az,el,pose,weight){
+  const low=downRunway(pose,az,el);
+  if(weight===1)return low;
+  const free=camera(az,el,pose,el>38);
+  return (x,y,z)=>{
+    const a=low(x,y,z),b=free(x,y,z);
+    return a.map((n,i)=>n*weight+b[i]*(1-weight));
+  };
+}
+function landscape(ctx,p,t){
+  const sky=ctx.createLinearGradient(0,0,0,52);
+  sky.addColorStop(0,"#0b1726");sky.addColorStop(1,"#243d55");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,360,52);
+  for(let j=0;j<2;j++){
+    const ridge=Array.from({length:46},(_,k)=>[k*8,43-(5.5-j*2)*(1+Math.sin(k*.62+j*5)*.45+Math.cos(k*1.45)*.22+Math.cos(k*3.4)*.36)]);
+    contour(ctx,[[0,48],...ridge,[360,48]],j?"#425f7b":"#547390",.55,j?"#152839":"#20364e");
+  }
+  const ground=ctx.createLinearGradient(0,43,0,195);
+  ground.addColorStop(0,"#192f3f");ground.addColorStop(1,"#101d2c");
+  ctx.fillStyle=ground;ctx.fillRect(0,43,360,152);
+  for(let i=-10;i<=10;i++)
+    stroke(ctx,p(-112,0,i*11),p(2000,0,i*11),"#47678373",.55);
+  for(let i=0;i<46;i++){
+    const x=-85+(i+1-t*6%1)*24;
+    stroke(ctx,p(x,0,-170),p(x,0,170),"#48698972",.55);
+  }
+}
+function windRibbon(ctx,kt,t){
+  if(!kt){caption(ctx,180,16,"No crosswind",dim);return}
+  const from=Math.sign(kt);
+  caption(ctx,180,16,"Wind from "+offset(kt).toLowerCase(),trackColor,"center",14);
+  for(const x of [52,308]){
+    const a=[x+from*26,16],b=[x-from*26,16];
+    stroke(ctx,a,b,"#7bbde664",1.25);
+    pointer(ctx,a,b,trackColor,6);
+    for(let i=0;i<2;i++){
+      const w=((Math.abs(kt)*t*.5+i*.5)%1);
+      const cx=x+(23-46*w)*from;
+      vector(ctx,[cx+from*5,16],[cx,16],trackColor,1.15);
+    }
+  }
+}
+
+// The overhead view is tied to the very same pose as the camera. It
+// makes yaw legible from behind, even when the nose is hidden by the tail.
+function headingInset(ctx,pose){
+  ctx.save();
+  ctx.beginPath();ctx.rect(0,191,77,59);ctx.clip();
+  ctx.fillStyle="#192e44";ctx.fillRect(16,191,45,59);
+  for(const x of [16,61])stroke(ctx,[x,191],[x,250],"#7695b2",.95);
+  contour(ctx,[[38.5,191],[38.5,250]],trackColor,1.3,null,[3,2]);
+  ctx.translate(38.5,220);ctx.rotate(rad(pose.yaw));
+  const half=[[0,-13],[2,-11],[2.5,-5],[19,-4.5],[20,-2.5],[20,0],[2.5,0],[1,11],[7,12],[7.5,14],[0,14]];
+  contour(ctx,[...half,...half.slice(1,-1).reverse().map(([x,y])=>[-x,y])],ink,.95,"#7090a8");
+  vector(ctx,[0,-10],[0,-25],noseColor,1.85);
+  ctx.restore();
+}
+function landingNote(ctx,pose,kt,t){
+  const up=offset(kt),down=offset(-kt);
+  const [title,detail]=!kt?
+    ["Wings level","Both main wheels come down together."]:
+    t<.1?["Start in a crab","The nose points into the wind."]:
+    t<.45?[`Lower the ${up.toLowerCase()} wing`,`${down} rudder brings the nose in line.`]:
+    t<.78?["Hold the centerline",`${up} bank stops the drift to the ${down.toLowerCase()}.`]:
+    t<1?[`${up} wing stays low`,"Watch the gap under each wheel."]:
+    [`${up} main touches first`,`${down} main is still above the runway.`];
+  ctx.fillStyle="#0c1622";ctx.fillRect(0,191,360,59);
+  headingInset(ctx,pose);
+  stroke(ctx,[0,191],[360,191],"#36516c");
+  caption(ctx,78,210,title,white,"left",15);
+  caption(ctx,78,232,detail,"#bfd1e3","left",13);
+}
+function landingCues(ctx,p,pose,kt,t){
+  if(!kt)return;
+  const side=Math.sign(kt);
+  const local=airframe(p,pose);
+  const tip=local(1,2.62,18*side);
+  const level=airframe(p,{...pose,bank:0})(1,2.62,18*side);
+  const tail=local(-18.6,3,0);
+  if(t>.115){
+    // Mark wings-level at the same height and pitch as the live wing.
+    // Only the vertical distance to this reference depicts bank.
+    const y=level[1],x=tip[0]-side*6;
+    for(const s of [-1,1])contour(ctx,[[180+50*s,y],[180+166*s,y]],"#c0d6eb99",1,null,[4,4]);
+    if(tip[1]-y>6)vector(ctx,[x,y],[x,tip[1]-2],noseColor,1.85);
+    const u=180+side*112, d=180-side*70;
+    const tag=(at,label,a,b)=>{
+      contour(ctx,[[at,55],[at,60],[a,b]],"#ffce5baa",1);
+      mark(ctx,[a,b],2.25,noseColor);
+      caption(ctx,at,45,label,noseColor,"center",13);
+    };
+    tag(u,offset(kt)+" wing low",x,y);
+    const end=tail[0]-side*(8+Math.abs(pose.rudder)*1.15);
+    tag(d,offset(-kt)+" rudder",end,tail[1]-2);
+    vector(ctx,[tail[0],tail[1]],[end,tail[1]],noseColor,1.8);
+  }
+  if(t>=.76){
+    const [x,y]=local(-1,-4,side*4);
+    const [a,b]=local(-1,-4,-side*4);
+    const [x2,,z2]=worldPoint(pose,-1,-4,-side*4);
+    const foot=p(x2,0,z2);
+    stroke(ctx,[foot[0]-9,foot[1]],[foot[0]+9,foot[1]],"#b8cde6",1);
+    stroke(ctx,[a,b+1],foot,trackColor,1.55);
+    const [wx,,wz]=worldPoint(pose,-1,-4,side*4);
+    const [gx,gy]=p(wx,0,wz);
+    stroke(ctx,[gx-9,gy+1],[gx+9,gy+1],noseColor,2);
+    ctx.beginPath();ctx.arc(x,y-5.1,9.2,0,Math.PI*2);
+    ctx.lineWidth=1.5;ctx.strokeStyle=noseColor;ctx.stroke();
+  }
+}
+
 function approachView(ctx,{az,el,t},mode,kt){
   const pose=finalPose(mode,kt,t);
-  const overhead=el>38,p=camera(az,el,pose,overhead);
-  const local=airframe(p,pose),side=mode==="side";
+  const overhead=el>38,side=mode==="side";
+  const low=side?1-ease(0,1,Math.hypot((az-180)/28,(el-2.5)/17)):0;
+  const rear=low>.74;
+  const p=low?slipCamera(az,el,pose,low):camera(az,el,pose,overhead);
+  const local=airframe(p,pose);
   ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
-  pavement(ctx,p,mode,t,pose);
-  crossflow(ctx,p,kt,t,pose.y);
+  if(rear)landscape(ctx,p,t);
+  pavement(ctx,p,mode,t,pose,rear);
+  if(!rear)crossflow(ctx,p,kt,t,pose.y);
   if(!overhead&&!side&&Math.abs(Math.sin(rad(az)))>.86){
     const slope=mode==="fwd"?8/52:4/90;
     vector(ctx,p(-42,pose.y+42*slope,0),p(17,pose.y-17*slope,0),trackColor,2.25);
   }
   skyhawk(ctx,p,pose);
+  if(rear){
+    windRibbon(ctx,kt,t);
+    landingCues(ctx,p,pose,kt,t);
+    landingNote(ctx,pose,kt,t);
+    ctx.restore();
+    return;
+  }
   if(overhead){
     const dir=rad(pose.yaw);
     const tip=len=>p(len*Math.cos(dir),pose.y,len*Math.sin(dir));
@@ -244,7 +400,7 @@ function approachView(ctx,{az,el,t},mode,kt){
     vector(ctx,sample(-9),sample(9),noseColor);
     caption(ctx,348,17,"Track",trackColor,"right");
     ctx.setLineDash([5,4]);stroke(ctx,[280,17],[307,17],trackColor,2);ctx.setLineDash([]);
-  }else if(pose.rudder&&Math.abs(az-180)<10&&Math.abs(el)<10){
+  }else if(!side&&pose.rudder&&Math.abs(az-180)<10&&Math.abs(el)<10){
     const wing=Math.sign(pose.bank);
     const tag=(pt,text,x)=>{
       stroke(ctx,[x,28],pt,"#ffce5ca6",1.1);
@@ -253,13 +409,13 @@ function approachView(ctx,{az,el,t},mode,kt){
     tag(local(-2.7,2.4,13*wing),offset(wing)+" aileron up",180+111*wing);
     tag(local(-18,4,0),offset(-wing)+" rudder",180-50*wing);
   }else{
-    const cue=mode==="fwd"?"Steeper descent":side&&kt?offset(kt)+" wing low":"Wings level";
+    const cue=mode==="fwd"?"Steeper descent":side&&pose.bank?offset(kt)+" wing low":"Wings level";
     caption(ctx,12,17,cue,white,"left");
     if(pose.rudder){
-      caption(ctx,348,17,offset(-pose.bank)+" rudder",noseColor,"right");
+      caption(ctx,348,17,offset(pose.rudder)+" rudder",noseColor,"right");
     }
   }
-  const wheel=side&&kt;
+  const wheel=side&&kt&&t>=.76;
   if(wheel&&!overhead){
     const [x,y]=local(-1,-3.4,Math.sign(kt)*4);
     ctx.strokeStyle=noseColor;ctx.lineWidth=1.6;
@@ -267,7 +423,7 @@ function approachView(ctx,{az,el,t},mode,kt){
     stroke(ctx,[x,y+9],[x,220],noseColor,1.15);
     caption(ctx,x,233,offset(kt)+" main first",noseColor);
   }else if(!overhead){
-    caption(ctx,180,233,mode==="fwd"?"Recover before landing":side?"Both mains together":
+    caption(ctx,180,233,mode==="fwd"?"Recover before landing":side?(!kt?"Both mains together":t<.45?"From crab to sideslip":"Nose aligned · no drift"):
       kt?"Align the nose before touchdown":"Nose aligned",trackColor);
   }
   ctx.restore();
@@ -288,7 +444,16 @@ export function mount(host,{mode="side",draft={},conditions}={}){
   const modes=[["crab","Crab"],["side","Sideslip"]];
   if (!conditions) modes.push(["fwd","Forward slip"]);
   const technique=chips(F.ctrl,modes,st.mode,m=>{
-    if(st.mode!==m){st.mode=m;draw();V.restart();}
+    if(st.mode===m)return;
+    const previous=st.mode;
+    st.mode=m;
+    if(V.active){
+      if(m==="side")V.select(1);
+      else if(previous==="side"&&m==="crab")V.select(0);
+    }
+    V.restart();
+    draw();
+    showPlayback(F.stage);
   },{label:"Technique"});
   let wd,speed;
   if(conditions){
@@ -307,15 +472,34 @@ export function mount(host,{mode="side",draft={},conditions}={}){
   }},conditions?"Reverse crosswind":"Reverse wind");
   F.ctrl.append(reverse);
   let lastKey,check,blocked=false;
+  // Only touch the live text when entering a new part of the maneuver.
+  let phase="";
+  function readout(kt,t=1){
+    if(blocked)return;
+    const stage=!kt||t>=.45?"aligned":t<=.09?"crab":"aligning";
+    if(phase===stage)return;
+    phase=stage;
+    const {wing,heading,rudder}=approach(stage==="crab"?"crab":"side",kt);
+    const nose=heading?offset(heading)+" "+Math.round(Math.abs(heading))+"°":stage==="aligning"?"Aligning":"Aligned";
+    const values=[wing?offset(wing)+" low":"Level",offset(rudder)||"Coordinated",nose];
+    for(const [i,el] of info.querySelectorAll("b").entries()){
+      if(el.textContent!==values[i])el.textContent=values[i];
+    }
+  }
   const V=flightView(F,{
     diagram:art,views:[["Above",180,76],["Rear",180,2.5],["Side",95,8]],
-    duration:5,loop:false,start:.3,
+    duration:7.5,loop:false,start:.58,
     render(ctx,view){
       if(blocked)brief(ctx,check);
-      else approachView(ctx,view,st.mode,check?check.kt:st.kt);
+      else{
+        const kt=check?check.kt:st.kt;
+        approachView(ctx,view,st.mode,kt);
+        if(st.mode==="side")readout(kt,view.t);
+      }
     },
     onView(active){
       if(!conditions)F.corner("tl",active?"Runway 36":"From behind");
+      if(!active&&st.mode==="side")readout(check?check.kt:st.kt);
       syncWind(active);
     }
   });
@@ -326,6 +510,7 @@ export function mount(host,{mode="side",draft={},conditions}={}){
   if(st.mode==="side")V.select(1);
   if(st.mode==="fwd")V.select(2);
   function draw(){
+    phase="";
     check=conditions&&windCheck(conditions);
     blocked=!!(check&&(check.tooMuch||check.tail));
     V.block(blocked,!blocked?"":check.tooMuch?
@@ -375,11 +560,12 @@ export function mount(host,{mode="side",draft={},conditions}={}){
     const result=fwd?"The nose points away from the ground track. Extra drag lets you descend more steeply at the same airspeed. Ease out of the slip with room to restore the normal glide and correct for drift.":
       !kt?"There’s no sideways drift to correct. Try adding a crosswind from either side.":
       crab?"The nose points into the wind. The track stays on the centerline. Compare Sideslip to see how to align the wheels before touchdown.":
-      `Use bank to stop drift and opposite rudder to align the nose. With this wind the ${up.toLowerCase()} main normally touches first. If you can’t hold alignment and stop drift, go around.`;
+      `Lower the ${up.toLowerCase()} wing to stop drift. Use ${offset(rudder).toLowerCase()} rudder to keep the nose straight. The ${up.toLowerCase()} main normally touches first. If you can’t hold alignment and stop drift, go around.`;
     art.setAttribute("aria-label",wind+". "+metrics.map(a=>a.join(" ")).join(". ")+". "+result);
     F.explain(`<strong>${crab&&kt?"Crab at 65 KTAS.":fwd?"Forward slip.":kt?"Wing low.":check?"No crosswind.":"Calm air."}</strong> ${result} Slip angles and distances are illustrative. <span class="src">AFH 9 · C172S POH 4</span>`);
     const surfaces=wing?` ${up} aileron up. ${offset(-wing)} aileron down.`:"";
-    V.draw(art.getAttribute("aria-label")+surfaces);
+    const entry=mode==="side"&&kt?" This example starts in a crab. As the nose comes around, the upwind wing drops.":"";
+    V.draw(art.getAttribute("aria-label")+entry+surfaces);
   }
   if (conditions) {conditions.render=draw; F.on(()=>{delete conditions.render;});}
   draw();return F;

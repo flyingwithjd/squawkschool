@@ -164,7 +164,8 @@ export function flightView(F,{diagram,views,duration=0,loop:repeat=true,start=0,
     },
     block(value,message=""){
       blocked=value;
-      cue.hidden=value;
+      // Keep the heading height fixed while a wind slider crosses a limit.
+      cue.style.visibility=value?"hidden":"";
       nav.style.visibility=timeline.style.visibility=value?"hidden":"";
       hint.hidden=!value||!message;
       hint.textContent=message;
