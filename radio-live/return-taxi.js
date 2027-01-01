@@ -1,11 +1,11 @@
 // A change of plans while stationary can contain two distinct requests.
 // Cancel the departure first. Returning to parking requires a new route.
-import {point} from "../radio/js/frequency-motion.js?v=6e8716c287";
-import {flightRoute,optionsFor,limitName} from "./ground-routes.js?v=6e8716c287";
-import {taxiName} from "./runways.js?v=6e8716c287";
-import {checkTaxiReadback,wantsProgressive,declinesProgressive} from "./taxi-readback.js?v=6e8716c287";
-import {groundRoute} from "./metro.js?v=6e8716c287";
-import {prepareReturn} from "./return-lines.js?v=6e8716c287";
+import {point} from "../radio/js/frequency-motion.js?v=557c2abf23";
+import {flightRoute,optionsFor,limitName} from "./ground-routes.js?v=557c2abf23";
+import {taxiName} from "./runways.js?v=557c2abf23";
+import {checkTaxiReadback,wantsProgressive,declinesProgressive} from "./taxi-readback.js?v=557c2abf23";
+import {groundRoute} from "./metro.js?v=557c2abf23";
+import {prepareReturn} from "./return-lines.js?v=557c2abf23";
 
 const parking=/\b(?:parking|(?:the |north )?(?:ramp|apron)|(?:our |the )?(?:hangar|tie ?down)|f ?b ?o)\b/;
 const cancel=/\b(?:cancel(?:l?ing)?|withdraw(?:ing)?|call off|abort(?:ing)?|scrub(?:bing)?) (?:our |the |my |that )?(?:(?:take ?off|departure)(?: clearance| request)?|flight)\b/;

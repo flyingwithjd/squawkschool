@@ -1,4 +1,4 @@
-import {radioFleet,callName,localRunway} from "../radio/data/frequency-calls.js?v=6e8716c287";
+import {radioFleet,callName,localRunway} from "../radio/data/frequency-calls.js?v=557c2abf23";
 
 // The last mile on Butler's 45 is south of the field for 24 and
 // north for 6. Check both the range and sector again at key-up.

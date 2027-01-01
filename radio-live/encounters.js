@@ -1,4 +1,4 @@
-import {draw} from "./random.js?v=6e8716c287";
+import {draw} from "./random.js?v=557c2abf23";
 
 // One optional event per Free Flight. Reserve the existing approach
 // opportunities first, so a routine early call cannot crowd them out.

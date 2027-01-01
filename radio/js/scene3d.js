@@ -1,13 +1,13 @@
-import {addRunwaySystems} from './runway-systems.js?v=6e8716c287';
-import {pairTrafficLeg,pathTools} from "./motion.js?v=6e8716c287";
-import {pavement} from "./pavement.js?v=6e8716c287";
-import {addHorizon,horizonFor} from "./horizon.js?v=6e8716c287";
-import {populateValley} from "./valley.js?v=6e8716c287";
+import {addRunwaySystems} from './runway-systems.js?v=557c2abf23';
+import {pairTrafficLeg,pathTools} from "./motion.js?v=557c2abf23";
+import {pavement} from "./pavement.js?v=557c2abf23";
+import {addHorizon,horizonFor} from "./horizon.js?v=557c2abf23";
+import {populateValley} from "./valley.js?v=557c2abf23";
 // One follow camera tracks the student and nearby radio traffic.
 import * as THREE from "three";
-import {trafficModel} from "../data/traffic.js?v=6e8716c287";
-import {trafficLocation} from "./diagram.js?v=6e8716c287";
-import { buildAircraftModel } from "./aircraft-models.js?v=6e8716c287";
+import {trafficModel} from "../data/traffic.js?v=557c2abf23";
+import {trafficLocation} from "./diagram.js?v=557c2abf23";
+import { buildAircraftModel } from "./aircraft-models.js?v=557c2abf23";
 
 const BG = 0x0a0b0e;
 // Dusk palette (Squawk School Dark Ink). Fog colour = the horizon haze so the ground, the

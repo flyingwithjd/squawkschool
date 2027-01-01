@@ -167,7 +167,7 @@ export function pilotSpeech({defer=false}={}) {
     progress=0;
     update(cachedOnly?"restoring":"loading");
     try {
-      const instance=new Worker(new URL("worker.mjs?setup=18",dir),{type:"module"});
+      const instance=new Worker(new URL("worker.mjs?setup=19",dir),{type:"module"});
       worker=instance;
       // Fetch the vocabulary in parallel with the voice model, only on
       // devices that actually use local speech recognition.
@@ -177,7 +177,7 @@ export function pilotSpeech({defer=false}={}) {
         clearTimeout(loading);
         update("ready");
       };
-      import("./radio-lexicon.js?v=6e8716c287").then(vocabulary=>{
+      import("./radio-lexicon.js?v=557c2abf23").then(vocabulary=>{
         repairPilotSpeech=vocabulary.repairPilotSpeech;
         ready();
       },()=>{if(worker===instance)broken()});
@@ -212,7 +212,7 @@ export function pilotSpeech({defer=false}={}) {
         // Editable practice choices and live acoustic evidence are distinct.
         const choices=[...new Set((data.alternatives || []).map(clean))].filter(t=>t && t!==best);
         const beams=data.beams?.map(({text,scores})=>({text:clean(text),scores}));
-        c.onEnd(best,[],{confidence:data.confidence,choices,clip:c.clip,beams,groups:data.groups});
+        c.onEnd(best,[],{confidence:data.confidence,choices,clip:c.clip,beams,groups:data.groups,endings:data.endings});
       };
       instance.postMessage({init:true,cachedOnly});
     }catch{broken()}

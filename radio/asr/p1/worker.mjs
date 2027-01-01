@@ -1,7 +1,7 @@
 // Squawk School pilot speech. No scenario, transcript hints or expected answers enter this worker.
 import * as ort from './ort.wasm.bundle.min.mjs';
 import {rankWords} from './ctc.mjs?v=10';
-import {callBeams,heardGroups} from './call-beams.mjs?v=2';
+import {callBeams,heardGroups,endEvidence} from './call-beams.mjs?v=3';
 import {recognizeP8,runwayRetry} from './phrases.mjs?v=3';
 import {extendHead,extendPhrases,filterNovel,rootEvidence,joinFragments} from './vocabulary.mjs?v=2';
 import {speechWindow,limitFloor} from './signal.mjs?v=2';
@@ -75,7 +75,7 @@ async function readFile(file,cachedOnly,target){
   if(pos!==target.length)throw Error('Encoder length mismatch');
   return target;
 }
-let engine, words, context, language, window400, filters, fragments;
+let engine, words, context, language, window400, filters, fragments, checkEnd;
 
 // Match the 16 kHz, 25 ms Hann window and 10 ms hop used in training.
 const cos=[],sin=[],rev=[];
@@ -163,6 +163,7 @@ async function init(cachedOnly){
   language=JSON.parse(new TextDecoder().decode(packed));
   extendPhrases(words,language);
   fragments=rootEvidence(words);
+  checkEnd=endEvidence(words);
   // A multiplier or decimal separator can change the value even if all
   // spoken digits agree. Protect those words in timing disputes too.
   for(const word of ['hundred','thousand','point','decimal','correction','crossing','holding','wait','takeoff','landing']){
@@ -182,6 +183,7 @@ function finish(passes,contextual){
   if(contextual){
     result.beams=callBeams(words,passes);
     result.groups=passes.map(pass=>pass.groups);
+    result.endings=passes.map(pass=>pass.ending);
   }
   return result;
 }
@@ -189,7 +191,7 @@ async function decode(pcm,contextual){
   const speech=speechWindow(pcm);
   if(!speech)return {text:'',confidence:0};
   const start=performance.now();
-  const firstPass=await listen(speech);
+  const firstPass=await listen(speech,contextual);
   // The encoder steps by 80 ms. A half-step of leading silence lets short
   // syllables land in different frames. Reuse the same model and cap work
   // on slow devices and long calls. No extra microphone access.
@@ -199,7 +201,7 @@ async function decode(pcm,contextual){
   function shifted(offset){
     const pcm=new Float32Array(speech.length+offset);
     pcm.set(speech,offset);
-    return listen(pcm);
+    return listen(pcm,contextual);
   }
   const second=await shifted(640);
   // A final 60 ms offset is useful only on short, disputed calls. Keep
@@ -213,7 +215,7 @@ async function decode(pcm,contextual){
   }
   return finish(passes,contextual);
 }
-async function listen(pcm){
+async function listen(pcm,contextual){
   const audio_signal=features(pcm);
   const length=new ort.Tensor('int64',BigInt64Array.of(BigInt(audio_signal.dims[2])),[1]);
   const out=await engine.run({audio_signal,length});
@@ -222,6 +224,7 @@ async function listen(pcm){
   filterNovel(p.data,words.length);
   const ranked=rankWords(p.data,words.length,24,.0003);
   ranked.roots=fragments(p.data);
+  if(contextual)ranked.ending=checkEnd(p.data);
   const symbols=out[engine.outputNames[1]];
   ranked.groups=heardGroups(symbols.data,symbols.dims[2]);
   return ranked;

@@ -1,8 +1,8 @@
 // A clearance, its readback and the physical movement are three separate
 // events. A check-in must never replace the instruction, start a roll, or
 // survive the aircraft moving, a different clearance or a frequency change.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=6e8716c287";
-import {readPilot} from "../radio/js/frequency-pilot.js?v=6e8716c287";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=557c2abf23";
+import {readPilot} from "../radio/js/frequency-pilot.js?v=557c2abf23";
 
 const affirmative=/^(?:affirmative|affirm|yes|yes sir|roger|copy|copied|we copied|i copied|we got it|got it|wilco|ready|ready to (?:go|line up)|ready for departure)$/;
 const negative=/^(?:negative|no|no sir|nope|negative copy|didn t copy|did not copy|no copy|we missed it|i missed it)$/;

@@ -50,3 +50,35 @@ export function identifierRuns(code,confidence){
   }
   return groups;
 }
+
+// A quiet second registration can disappear from every complete beam.
+// Look for separate bursts of digit/letter evidence more than a second
+// after a confident ending. Never emit any of the unrecognized words.
+// Each frame is 80 ms. Work and storage are bounded by the last 3.6 s.
+const alphabet=new Set(("zero one two three four five six seven eight nine niner "+
+  "alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike "+
+  "november oscar papa quebec romeo sierra tango uniform victor whiskey xray yankee zulu").split(" "));
+export function endEvidence(words){
+  const ids=words.map((w,i)=>alphabet.has(w)?i:0).filter(Boolean);
+  return data=>{
+    const frames=[];
+    for(let j=data.length-words.length,t=0;j>=0&&t<45;j-=words.length,t++){
+      let label=0,peak=0,total=0;
+      for(const id of ids){
+        const p=data[j+id];
+        total+=p;
+        if(p>peak){label=id;peak=p;}
+      }
+      if(total>=.25)frames.push([t,words[label],peak,total]);
+    }
+    return unreadEnd(frames);
+  };
+}
+export function unreadEnd(frames){
+  let prior=0,bursts=0;
+  for(const [offset,word,peak,total]of frames){
+    if(peak>=.45)return offset>=16&&offset-prior>=3&&bursts>=2?word:"";
+    if(total>=.25&&offset-prior>=3){prior=offset;bursts++;}
+  }
+  return "";
+}

@@ -1,5 +1,5 @@
-import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=6e8716c287";
-import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=6e8716c287";
+import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=557c2abf23";
+import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=557c2abf23";
 
 // Use a complete alternate reading of an ID that was actually spoken.
 // A runway, frequency, number, negative or instruction can never be
@@ -116,7 +116,7 @@ function numericAddresses(text){
     if(id.length<3||symbols.has(words[end])||symbols.has(lead)&&lead!=="november")continue;
     const at=prefix.has(lead)||lead==="jet"&&words[i-2]==="vision"||lead==="star"&&words[i-2]==="twin"
       ?lead:!i?"first":end===words.length?"last":null;
-    if(at)out.push({id,at});
+    if(at)out.push({id,at,closing:end===words.length});
   }
   return out;
 }
@@ -139,12 +139,15 @@ function conflictingGroup(id,at,own,groups,votes){
   }
   return count>groups.length/2;
 }
-export function disputedDigits(text,beams,own,groups){
+export function disputedDigits(text,beams,own,groups,endings){
   const n=beams?.[0]?.scores?.length;
   if(!own?.size||!(n>=2)||!text||text.length>490||/\b(?:correction|mayday|emergency|pan pan|go(?:ing)?[ -]?around)\b/i.test(text))return false;
   const hits=numericAddresses(text).filter(p=>own.has(p.id));
   if(hits.length!==1)return false;
-  const {id,at}=hits[0],votes=new Map();
+  const {id,at,closing}=hits[0],votes=new Map();
+  // Multiple timings must hear a substantial untranscribed tail after
+  // the same sign-off. A mid-sentence ID leaves room for other numbers.
+  if(closing&&endings?.length===n&&endings.filter(word=>symbols.get(word)===id.at(-1)).length>n/2)return true;
   for(const row of beams){
     const matches=numericAddresses(row.text).filter(p=>p.at===at);
     if(matches.length!==1)continue;

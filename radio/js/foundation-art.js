@@ -1,10 +1,10 @@
 // Focused instruments and plan views for first calls, taxi limits and
 // radar requests. Every panel uses the same schematic scale as the guide.
-import {gold,blue,paper,quiet,warn,mint,draw,fill,ring,box,group,pos,label,arrow,track,aircraft,art,runway,many,flip} from "./call-art.js?v=6e8716c287";
-import {climb,sidePlane} from "./flight-illustrations.js?v=6e8716c287";
-import {entryGraphic} from "./entry-illustrations.js?v=6e8716c287";
-import {handoff,replyCode,checkIn,transition} from "./radar-illustrations.js?v=6e8716c287";
-import {taxiGraphic} from "./taxi-illustrations.js?v=6e8716c287";
+import {gold,blue,paper,quiet,warn,mint,draw,fill,ring,box,group,pos,label,arrow,track,aircraft,art,runway,many,flip} from "./call-art.js?v=557c2abf23";
+import {climb,sidePlane} from "./flight-illustrations.js?v=557c2abf23";
+import {entryGraphic} from "./entry-illustrations.js?v=557c2abf23";
+import {handoff,replyCode,checkIn,transition} from "./radar-illustrations.js?v=557c2abf23";
+import {taxiGraphic} from "./taxi-illustrations.js?v=557c2abf23";
 
 const ft=n=>n.toLocaleString("en-US")+" ft";
 const header=(text,extra,tone=gold)=>label(23,38,text,tone,21,"start")+label(517,38,extra,paper,18,"end");

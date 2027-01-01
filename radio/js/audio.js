@@ -1,7 +1,7 @@
-import {deviceGap,receiverNoise} from "./reception.js?v=6e8716c287";
-import {trafficPilot} from "./traffic-voices.js?v=6e8716c287";
-import {DIGITS_TTS} from "./callsign.js?v=6e8716c287";
-import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=6e8716c287";
+import {deviceGap,receiverNoise} from "./reception.js?v=557c2abf23";
+import {trafficPilot} from "./traffic-voices.js?v=557c2abf23";
+import {DIGITS_TTS} from "./callsign.js?v=557c2abf23";
+import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=557c2abf23";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -596,7 +596,7 @@ export function createRadioAudio() {
     if(!c)return Promise.resolve(null);
     const abort=new AbortController();
     const timeout=setTimeout(()=>abort.abort(),5000);
-    preparing=import("./overlap.js?v=6e8716c287")
+    preparing=import("./overlap.js?v=557c2abf23")
       .then(({overlapExamples})=>overlapExamples(c,abort.signal))
       .then(samples=>examples=samples,()=>null)
       .finally(()=>{clearTimeout(timeout);preparing=null});
@@ -651,7 +651,7 @@ export function createRadioAudio() {
       activeTimer=setTimeout(fail,9000);
       // Unlock the audio context on the gesture as before. Only fetch the
       // phrase indexes when there is actually a transmission to play.
-      const transmission=options.clip || import("./recordings.js?v=6e8716c287").then(({prepareTransmission})=>
+      const transmission=options.clip || import("./recordings.js?v=557c2abf23").then(({prepareTransmission})=>
         done ? null : prepareTransmission(c,options,abort.signal));
       Promise.all([transmission,waitForOutput(c,abort.signal)])
         .then(async ([buf])=>{

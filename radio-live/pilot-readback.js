@@ -1,8 +1,9 @@
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=6e8716c287";
-import {wantsProgressive,declinesProgressive,checkTaxiReadback} from "./taxi-readback.js?v=6e8716c287";
-import {taxiName} from "./runways.js?v=6e8716c287";
-import {taxiQuestion,taxiReportDue,taxiCheckReply,handleTaxiCheck} from "./taxi-watch.js?v=6e8716c287";
-import {pilotLines} from "./pilot-lines.js?v=6e8716c287";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=557c2abf23";
+import {identificationConflict} from "../radio/js/frequency-pilot.js?v=557c2abf23";
+import {wantsProgressive,declinesProgressive,checkTaxiReadback} from "./taxi-readback.js?v=557c2abf23";
+import {taxiName} from "./runways.js?v=557c2abf23";
+import {taxiQuestion,taxiReportDue,taxiCheckReply,handleTaxiCheck} from "./taxi-watch.js?v=557c2abf23";
+import {pilotLines} from "./pilot-lines.js?v=557c2abf23";
 
 const stopped=/\b(?:hold(?:ing)? (?:our |my |present )?position|hold(?:ing)? here|not moving|stopp?ed|stopping|brakes (?:are )?set|holding)\b/;
 const again=/\b(?:repeat|say (?:that )?again|read (?:that )?back|missed (?:the |that )?(?:route|taxi|last))\b/;
@@ -55,6 +56,10 @@ export function movementCall(g,text,voice){
   if(guide&&!g.trafficHold)return {act:"movementGuide"};
   if(active?.waiting){
     if(!active.heard)return deny("Wait for Ground to finish the next instruction.");
+    // A progressive turn or crossing is a clearance too. Continue
+    // honoring urgent stops and requests for assistance above.
+    const mixedID=identificationConflict(w,grade.digits?.split(/\bcorrection\b/).at(-1).trim());
+    if(mixedID)return mixedID;
     if(!grade.passed||/\b(?:not|unable|negative|except|cancel|take ?off|line up|roll(?:ing)?|instead)\b/.test(words)||
        !active.crossing&&/\bcross(?:ing)?\b/.test(words))
       return deny("Stay stopped. Read back just the assigned movement or ask for clarification.");
