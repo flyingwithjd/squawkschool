@@ -19,6 +19,18 @@ export function mount(host) {
     timeline.append(h("div",{},h("span",{},caption),out));
     return out;
   });
+  // Put each elapsed time BETWEEN its two clocks. Only the second
+  // interval is shown on the cockpit display in this example.
+  const steps=s("svg",{width:"100%",height:28,role:"img",class:"wx-intervals"},timeline);
+  steps.style.gridColumn="1 / -1";
+  const intervals=["#a9cfea","#ffd579"].map((color,i)=>{
+    const start=(i+.5)/3*100+"%",end=(i+1.5)/3*100+"%";
+    for(const x of [start,end])s("line",{x1:x,y1:3,x2:x,y2:16,stroke:color},steps);
+    s("line",{x1:start,y1:16,x2:end,y2:16,stroke:color},steps);
+    return s("text",{x:(i+1)/3*100+"%",y:20,"text-anchor":"middle",
+      "font-family":"var(--mono)","font-size":13,fill:color,stroke:"#101923",
+      "stroke-width":7,"paint-order":"stroke","stroke-linejoin":"round"},steps);
+  });
   F.ctrl.append(timeline);
   const mode=chips(F.ctrl,[["display","Cockpit view"],["compare","Show change"]],"display",draw,{label:"Radar comparison"});
   const age=slider(F.ctrl,{label:"Display age",min:0,max:15,value:3,fmt:n=>n+" min",oninput:draw});
@@ -58,10 +70,13 @@ export function mount(host) {
     const {scan,built,now,elapsed}=snapshot(age.value);
     const compare=mode.value==="compare";
     [scan,built,now].forEach((v,i)=>stamps[i].textContent=v);
+    intervals[0].textContent=(elapsed-age.value)+" min";
+    intervals[1].textContent="+"+age.value+" min";
+    steps.setAttribute("aria-label",`${elapsed-age.value} minutes from scan to mosaic plus ${age.value} minutes since the mosaic.`);
     title.textContent=`Scan age ${elapsed} min`;
     note.textContent=compare ?
-      "The dashed outline is one possible change since the scan. The storm could have grown across the route while the cockpit picture stayed the same." :
-      "The scan was nine minutes old when the mosaic was made. Select Show change to compare the picture with a possible later position.";
+      "The dashed outline shows one way the storm could grow across your route while the cockpit picture stays the same." :
+      "The display clock starts when the mosaic is made. At zero, this scan is already nine minutes old. Select Show change to see one possible result.";
     risk.textContent="Use datalink to plan a wide diversion. Never pick a gap between storms from this picture.";
     svg.setAttribute("aria-label", `${title.textContent}. The display shows precipitation west of the planned route. ${note.textContent}`);
     const W=F.stage.clientWidth,H=F.stage.clientHeight;
@@ -87,7 +102,9 @@ export function mount(host) {
     const wings=big?92:71;
     s("image",{href:plane,x:x-wings/2,y:H-43-.35*wings,width:wings,height:.7*wings},svg);
     text(x+13,24,"Route","#ffd579","start");
-    text(origin,Math.max(24,y-r*1.23),scan,"#e4eff9");
+    const stampY=Math.max(20,y-r*1.19-20);
+    text(origin,stampY,"Scan "+scan,"#e4eff9");
+    text(origin,stampY+19,elapsed+" min old","#a9cfea");
     if(compare) {
       const tip=origin+elapsed*r*.11+r*.38;
       const tx=big?Math.min(W-86,tip+r*1.98):W-12;

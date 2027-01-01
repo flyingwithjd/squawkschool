@@ -19,20 +19,25 @@ function staff(dir,kt) {
 function windPlot(dir,kt,explore=false) {
   const rose=compass(0,0,95,10,true)+line(-50,0,50,0,edge,1,"3 5")+line(0,-50,0,50,edge,1,"3 5");
   const flow=explore&&kt?group(arrow(0,11,0,56,blue,2.5,9),0,0,dir):"";
-  const key=line(207,20,207,180,edge)+label(281,28,"WIND KEY",dim)+
-    [50,10,5].map((k,i)=>{
-      const y=63+i*45;
-      return line(236,y-12,236,y+15,metal,1.7)+(i?line(236,y-7,236+20/i,y-7-7/i,gold,2.5):path(`M236 ${y-10}l20 -6 -20 16Z`,gold,1,gold))+
-        label(337,y+5,k+" kt",ink,"end",16);
-    }).join("");
   const full=Math.floor(kt%50/10);
+  const key=line(207,10,207,190,edge)+label(282,21,kt?"From "+deg(dir):"Calm",ink,"middle",16)+
+    [50,10,5].map((k,i)=>{
+      const y=49+i*38, count=[Number(kt>=50),full,Number(kt%10===5)][i];
+      const c=count?gold:steel;
+      return (count?box(214,y-17,140,34,"#352a1f","#7b6339",5):"")+
+        line(224,y-11,224,y+12,metal,1.7)+(i?line(224,y-5,224+20/i,y-5-7/i,c,2.5):path(`M224 ${y-6}l20 -6 -20 16Z`,c,1,c))+
+        label(346,y+5,(count?count+" × ":"")+k+" kt",count?gold:dim,"end",15);
+    }).join("")+
+    label(282,164,kt+" kt",ink,"middle",17)+
+    (kt?label(282,189,"Drift "+deg(dir+180),blue,"middle",16):"");
   const marks=[kt>=50?"one pennant":"",full?full+" full barb"+(full===1?"":"s"):"",kt%10?"one half-barb":""].filter(Boolean);
   // Checks use the twelve large ticks. Describe the same angle without
   // giving a screen reader a precomputed bearing or wind speed.
   const bearing=explore?deg(dir):(dir/30||12)+" o’clock with north at 12";
   const markings=marks.length>1?marks.slice(0,-1).join(", ")+" and "+marks.at(-1):marks[0];
   return {art:group(rose+flow+staff(dir,kt),explore?101:180,100)+(explore?key:""),
-    desc:kt?"The station’s wind shaft points toward "+bearing+". It has "+markings+".":"Two concentric circles with no shaft."};
+    desc:kt?"The station’s wind shaft points toward "+bearing+". It has "+markings+"."+
+      (explore?" Drift toward "+deg(dir+180)+" at "+kt+" kt.":""):"Two concentric circles with no shaft."};
 }
 function countWind(kt) {
   const marks=[kt>=50?50:0,...Array(Math.floor(kt%50/10)).fill(10),kt%10].filter(Boolean);
@@ -81,6 +86,7 @@ function decks(k,low,upper,field,explore=false) {
   const level=(h,base,selected)=>{
     const c=explore&&selected?gold:steel;
     return line(3,base,350,base,c,explore&&selected?2:1,"5 3")+
+      (explore&&selected?label(350,base-27,"Ceiling",gold,"end",14):"")+
       (explore?label(350,base-6,num(h)+" ft AGL",selected?gold:ink,"end",16):"");
   };
   const width=explore?222:356, cell=width/8;
@@ -216,9 +222,10 @@ function profile(kind,explore=false,n=0) {
   const phase=cold?air(top,ground,false)+flakes(83)+flakes(115)+flakes(146):
     air(top,melt,false)+air(melt,rain?ground:freeze,true)+
     (!rain?air(freeze,ground,false):"")+
-    (pellets?flakes(melt+14)+drop(311,melt+16,1.2)+drops(freeze+13)+
-      many(7,i=>dot(275+(i*23)%61,127+i*5,3.5,metal,ink,.8)):
-      drops(melt+19)+drops(melt+42)+drops(136)+drops(156)+
+    label(300,melt+19,pellets?"Melting":"Melts",gold)+
+    (pellets?drops(freeze+14)+label(300,132,"Deep cold",blue)+
+      many(7,i=>dot(269+(i*23)%66,143+i*2.8,3.5,metal,ink,.8)):
+      drops(melt+39)+drops(125)+drops(141)+drops(156)+
       (rain?"":path("M264 162Q287 157 301 161T339 161",blue,3.2)));
   const desc=["The air warms above 0 °C high over the field and stays above freezing down to the surface.",
     "A deep layer above 0 °C ends just above the field. Only a shallow layer near the ground is below 0 °C.",
@@ -231,7 +238,10 @@ function profile(kind,explore=false,n=0) {
     path(poly(shapes),ink,2.65)+shapes.map(([x,y])=>dot(x,y,3,ink,bg,1)).join("")+
     (explore?phase:box(251,top,99,ground-top,shadow,edge,3)+arrow(300,73,300,116,dim,1.8,7)+label(300,148,"?",gold,"middle",26))+
     flakes(48)+(!cold&&explore?band(melt,rain?0:freeze):"")+
-    line(10,ground,350,ground,steel,2)+label(12,191,"Air temperature",dim,"start",16)+label(349,191,"Surface",dim,"end",16),
+    line(10,ground,350,ground,steel,2)+
+    (explore?arrow(195,185,211,185,gold,1.8,6):"")+
+    label(12,191,explore?["Stays liquid","Freezes on contact","Refreezes aloft","Never melts"][kind]:"Air temperature",dim,"start",16)+
+    label(349,191,explore?precip[kind][0]:"Surface",explore?gold:dim,"end",16),
     desc:"Snow starts aloft. "+desc+(explore?" At the surface, "+precip[kind][0].toLowerCase()+".":"")};
 }
 export const freezing = {
@@ -263,6 +273,7 @@ export function rayHeight(nm,angle) {
 }
 const rounded=h=>Math.round(h/100)*100;
 const sample=d=>[rayHeight(d,0),rayHeight(d,1)];
+const nearBeamEdge=(lo,hi,top)=>Math.min(Math.abs(top-lo),Math.abs(top-hi))<100;
 const x=d=>25+d*2.55, y=h=>150-h*.0052;
 const trace=a=>Array.from({length:49},(_,i)=>[x(i*2.5),+y(rayHeight(i*2.5,a)).toFixed(1)]);
 const sweep=path(poly([...trace(1),...trace(0).reverse()])+"Z",blue,1.3,"#7ecaff28")+
@@ -273,6 +284,21 @@ function radar(d,top,explore=false) {
   const [lo,hi]=sample(d);
   const a=x(d), h=y(top);
   const band=`${num(rounded(lo))}–${num(rounded(hi))} ft`;
+  // Point to the vertical interval between the near beam edge and the
+  // top of the sampled rain. Keep the leader out of the moving column.
+  const low=y(lo), high=y(hi), last=Math.max(h,high);
+  const gap=top<lo, whole=top>hi;
+  const near=nearBeamEdge(lo,hi,top);
+  const c=near?ink:gap?gold:green;
+  const note=near?"Near an edge":gap?"Gap "+num(rounded(lo)-top)+" ft":whole?"Full overlap":"Partly in rain";
+  const side=a<152?1:-1, mx=a+side*20, tx=side>0?187:87;
+  const markY=near?(Math.abs(top-hi)<100?high:low):(last+low)/2;
+  const sampleMark=(gap||near?"":box(a-12,last,24,low-last,"#7cefbe6b","none",0))+
+    (near?dot(a,markY,6,"none",ink,1.5):
+      line(mx,low,mx,last,c,2)+line(mx-4,low,mx+4,low,c,1.6)+line(mx-4,last,mx+4,last,c,1.6))+
+    line(near?a+side*7:mx,markY,mx+side*9,markY,c,1.6)+
+    line(mx+side*9,markY,tx,62,c,1.2)+
+    box(tx-70,35,140,28,shadow,c,5)+label(tx,54,note,c,"middle",15);
   const shaft=box(a-13,h,26,170-h,"#ffcd6933","none",0)+
     many(8,i=>line(a-10+i*3,h+2+(i%3),a-12+i*3,169,gold,1,"3 3"))+
     line(a-14,h,a+14,h,gold,2.5);
@@ -281,11 +307,12 @@ function radar(d,top,explore=false) {
     line(36,150,356,150,edge,1,"4 4")+
     many(6,i=>line(x(20*i+20),171,x(20*i+20),177,steel,1.2))+
     (explore?shaft:"")+sweep+station+mark+
-    tick(a,y(lo),3.4,blue)+tick(a,y(hi),3.4,blue)+
+    tick(a,low,3.4,blue)+tick(a,high,3.4,blue)+(explore?sampleMark:"")+
     label(12,21,"Beam  "+band,blue,"start",16)+
     label(349,21,"0.5° scan",dim,"end",16)+
     label(12,195,"Rain top  "+num(top)+" ft",gold,"start",16)+label(348,195,d+" NM",ink,"end",16),
-    desc:`At ${d} NM the beam spans about ${num(rounded(lo))} to ${num(rounded(hi))} ft above the antenna. The rain reaches from the ground to ${num(top)} ft above the antenna.`};
+    desc:`At ${d} NM the beam spans about ${num(rounded(lo))} to ${num(rounded(hi))} ft above the antenna. The rain reaches from the ground to ${num(top)} ft above the antenna.`+
+      (explore?" "+note+".":"")};
 }
 const overlaps=[
   ["The beam passes above the rain","The lower edge is higher than the rain top.","Overshooting requires even the lower edge to clear the rain."],
@@ -307,7 +334,7 @@ export const beam = {
   controls:[range("d","Range",20,120,5,90,v=>v+" NM"),range("top","Rain top above antenna",3000,12000,500,4000,v=>num(v)+" ft")],
   scene({d,top}) {
     const [lo,hi]=sample(d);
-    const near=Math.min(Math.abs(top-lo),Math.abs(top-hi))<100;
+    const near=nearBeamEdge(lo,hi,top);
     const [title]=overlaps[overlap(lo,hi,top)];
     return {...radar(d,top,true),title:near?"The rain top is near a beam edge":title,
       why:`At ${d} NM, the beam spans about ${num(rounded(lo))} to ${num(rounded(hi))} ft above the antenna. Rain tops are at ${num(top)} ft above it. The beam spreads and rises with range. ${near?"Actual bending can change the overlap.":"Check other radar sites and surface reports before trusting a gap."}`};
@@ -347,9 +374,11 @@ function taf(t,day,from,low,[before,after],explore=false) {
   const colors=[blue,gold,green];
   const on=i=>explore&&[t<change,t>=start+60&&t<change,t>=change][i];
   const bar=(i,a,b,y)=>box(x(a),y,x(b)-x(a),11,colors[i]+(on(i)?"6e":"25"),colors[i],1.5);
+  const wind=windCode(t<change?before:after);
   const timeline=many(6,i=>line(x(start+i*60),129,x(start+i*60),174,edge,1)+
-      label(x(start+i*60),193,digits(from-3+i),dim))+
+      label(x(start+i*60),193,digits(from-3+i)+"Z",dim))+
     bar(0,start,change,151)+bar(2,change,start+300,151)+bar(1,start+60,change,134)+
+    label(x(t)<180?347:12,125,"Wind "+wind,t<change?blue:green,x(t)<180?"end":"start",15)+
     group(line(0,6,0,44,shadow,4)+line(0,5,0,44,ink,1.8)+path("M-5 44l5 6 5 -6Z",shadow,1,ink)+
       aircraft(0,0,36),x(t),122);
   return {art:label(12,explore?18:29,"TAF "+valid,dim,"start",16)+label(347,explore?18:29,`ETA ${utc(t)}`,gold,"end",16)+
@@ -359,7 +388,8 @@ function taf(t,day,from,low,[before,after],explore=false) {
         (explore?line(17,y+5,17,y+19,colors[i],on(i)?4:2):"")+
         label(explore?26:20,y+(explore?18:24),row,on(i)?colors[i]:ink,"start",explore?16:17);
     }).join("")+(explore?timeline:""),
-    desc:`Day ${day}, arrival ${utc(t)}. TAF excerpt. ${valid} ${forecast.join(". ")}.`};
+    desc:`Day ${day}, arrival ${utc(t)}. TAF excerpt. ${valid} ${forecast.join(". ")}.`+
+      (explore?" Wind at arrival "+wind+".":"")};
 }
 export const timing = {
   source:"AWH 27 · U.S. TAF excerpt. All times UTC. Check the full forecast and any amendments.",
@@ -401,21 +431,28 @@ export const timing = {
 // applies only directly beneath a cloud, inside Class E below 10,000 ft.
 function gap(elev,base,floor,explore=false) {
   const scale=102/Math.max(base,explore?floor-elev:0);
-  const ceiling=158-base*scale, limit=ceiling+500*scale, bottom=158-(floor-elev)*scale;
+  const ceiling=158-base*scale, limit=158-(base-500)*scale, bottom=158-(floor-elev)*scale;
   const field="Field "+msl(elev), minimum="Floor "+msl(floor);
-  const clouds=layer(6,ceiling,59,19)+layer(81,ceiling,189,23)+layer(287,ceiling,67,17);
+  const clouds=explore?layer(94,ceiling,172,23):
+    layer(6,ceiling,59,19)+layer(81,ceiling,189,23)+layer(287,ceiling,67,17);
   const room=elev+base-500-floor;
-  const band=box(82,ceiling,187,limit-ceiling,"#ee9b7033","none",0)+
-    many(23,i=>line(83+i*7.8,limit,91+i*7.8,ceiling,"#ffb57d55",1))+
-    (room>0?box(82,limit,187,bottom-limit,"#89cbf819","none",0):"")+
-    (bottom-limit>17?aircraft(175,(limit+bottom)/2,Math.min(94,2.6*(bottom-limit))):"")+
-    arrow(99,ceiling+1,99,limit-1,red,1.6,5)+
-    line(9,bottom,351,bottom,shadow,4.5)+line(9,bottom,351,bottom,gold,room===0?3.5:1.8)+
-    line(81,limit,270,limit,red,1.8,"5 3");
+  // Put each altitude on its own side so both stay readable when the
+  // floor and the upper limit meet, or even exchange places.
+  const tag=(x,y,name,value,c)=>box(x-43,y-23,86,46,shadow,c,4)+
+    label(x,y-5,name,c,"middle",14)+label(x,y+15,num(value)+" ft",ink,"middle",15);
+  const band=box(95,ceiling,170,limit-ceiling,"#ee9b7033","none",0)+
+    many(21,i=>line(96+i*7.8,limit,104+i*7.8,ceiling,"#ffb57d55",1))+
+    (room>0?box(95,limit,170,bottom-limit,"#89cbf824","none",0):"")+
+    (bottom-limit>17?aircraft(180,(limit+bottom)/2,Math.min(94,2.6*(bottom-limit))):"")+
+    arrow(107,ceiling+1,107,limit-1,red,1.6,5)+
+    line(95,bottom,273,bottom,shadow,4.5)+line(95,bottom,273,bottom,gold,room===0?3.5:1.8)+
+    line(87,limit,265,limit,red,1.8,"5 3")+
+    tag(48,limit,"Max MSL",elev+base-500,red)+tag(312,bottom,"Floor MSL",floor,gold);
   return {art:label(10,21,field,ink,"start",16)+label(350,21,"BKN"+code(base),blue,"end",16)+
     fieldView+clouds+(explore?band:dot(175,104,22,bg,steel,1.2)+label(175,112,"?",gold,"middle",24))+
-    (explore?label(10,191,"500 ft below",red,"start"):"")+
-    label(explore?350:180,191,minimum,gold,explore?"end":"middle",16),
+    (explore?label(10,191,"500 ft below",red,"start")+
+      label(350,191,room===0?"No margin":num(Math.abs(room))+(room>0?" ft of room":" ft short"),room>0?blue:gold,"end",16):
+      label(180,191,minimum,gold,"middle",16)),
     desc:`BKN${code(base)}, field ${msl(elev)}. Personal minimum altitude ${msl(floor)}, directly below clouds.`+
       (explore?` The line 500 ft below the base is at ${msl(elev+base-500)}.`:"")};
 }

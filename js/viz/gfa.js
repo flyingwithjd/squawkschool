@@ -103,7 +103,7 @@ export function mount(host,{initial}={}){
   F.stage.prepend(raster);
   const render=relief(raster);
   chips(row(F.ctrl),[["cat","Ceiling & vis"],["cld","Clouds"],["sfc","Surface"]],layer,x=>{layer=x;S.redraw();},{label:"Forecast layer"});
-  slider(row(F.ctrl),{label:"Forecast",min:0,max:18,step:1,value:hr,fmt:h=>h?"+"+h+" h":"Now",
+  slider(row(F.ctrl),{label:"Forecast",min:0,max:18,step:1,value:hr,fmt:h=>day(h).slice(-3)+(h?" · +"+h+" h":" · Now"),
     oninput:h=>{hr=h;F.corner("tr",day(hr));S.redraw();}});
 
   function draw(g,W,H){
@@ -192,10 +192,22 @@ export function mount(host,{initial}={}){
     const edge=pass.base===null?"No deck at the pass":pass.blocked?"Pass in cloud":tx(pass.below)+" ft above the pass";
     if(pass.base!==null){
       pill(W/2,skyTop+18,"Base "+tx(pass.base)+" MSL",INK,11);
+      // Connect the two actual heights at the saddle. Use a callout
+      // beside the interval so even a narrow gap stays measurable.
+      const x=W/2, y=altitude(pass.msl), top=altitude(pass.base);
+      const mark=pass.blocked?y:(y+top)/2;
+      const color=pass.blocked?colors[3]:gold;
       if(pass.blocked) {
         C(g,W/2,altitude(pass.msl),8,{stroke:gold,sw:1.4});
         C(g,W/2,altitude(pass.msl),11,{stroke:gold,sw:1.1,op:.36});
+      }else{
+        L(g,x,top,x,y,{stroke:gold,w:2});
+        L(g,x-5,top,x+5,top,{stroke:blue,w:2});
+        L(g,x-5,y,x+5,y,{stroke:gold,w:2});
       }
+      const tagX=x+Math.min(W*.19,76);
+      L(g,x+(pass.blocked?11:0),mark,tagX,mark,{stroke:color,w:1.4});
+      pill(tagX,mark,pass.blocked?"In cloud":tx(pass.below)+" ft",color,small?11:12);
     }
     const summary=points.map(pt=>{
       const loc=pt===pass?"Pass":"Airport "+pt.name;

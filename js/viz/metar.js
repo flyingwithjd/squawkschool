@@ -3,7 +3,7 @@ import { revealInPlace } from "./reveal-in-place.js?v=9342e66129";
 import { frame, chips } from "./base.js?v=9342e66129";
 import { h, esc } from "../core/util.js?v=9342e66129";
 import {windGroup} from "./wind-math.js?v=9342e66129";
-import { weatherStrip } from "./weather-strip.js?v=9342e66129";
+import { weatherStrip, tafPeriods } from "./weather-strip.js?v=9342e66129";
 const EX = {
   metar: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KDSM 121653Z 14012G20KT 3SM -RA BR BKN012 OVC030 17/16 A2978 RMK AO2" },
   metar2: { src: "AIM 7-1 · U.S. METAR", made:true, text:"METAR KMCI 171953Z 23012KT 190V270 10SM SCT035 BKN080 24/12 A3002 RMK AO2" },
@@ -104,7 +104,7 @@ function tokenize(t) { if (/^[A-Z]{3} UU?A /.test(t)) { const [st, ty, ...r] = t
 const firstHint={
   metar:"Read from left to right. Compare the lowest broken layer with the overcast above it. The eight sections illustrate how much sky is covered.",
   metar2:"Which matters for the ceiling, the lower scattered layer or the higher broken one? The eight sections illustrate how much sky is covered.",
-  taf:"Start with your arrival time in UTC. Find its prevailing block, then check the two shorter windows for possible changes.",
+  taf:"Follow the 13Z marker. Read period 1, then check TEMPO for changes during your arrival.",
   fb:"Each row shows one station and level. Compare DEN and AMA. Why is one missing a temperature? The dot marks where the wind comes from.",
   pirep:"Compare the airplane’s altitude with the clouds and the reported turbulence. All heights in this example refer to mean sea level."
 };
@@ -216,6 +216,7 @@ export function mount(host,opts={}){
   const mode=chips(F.ctrl,[["read","Read it"],["find","Find it"]],finding?"find":"read",v=>{finding=v==="find";render()}, {label:"Practice mode"});
   if(keys.length>1)chips(F.ctrl,keys.map(k=>[k,names[k]]),kind,v=>{kind=v;render()},{label:"Weather report"});
   const art=weatherStrip(illustration);
+  let buttons=[];
   function render(focusFirst=false){
     Object.assign(draft,{kind,finding});
     const st=state.get(kind);
@@ -225,14 +226,16 @@ export function mount(host,opts={}){
     const complete=target>=0&&st.guess===target, selected=finding?st.guess:st.selected;
     const active=selected>=0;
     const [label,explanation]=active?groupInfo(kind,selected,tokens):[];
+    const periods=kind==="taf"?tafPeriods(tokens):[];
+    const period=periods.find(p=>selected>=p.start&&selected<p.end);
     const finish=complete&&st.step===steps-1;
     prog.textContent=finding?`Find it · ${st.step+1} / ${steps} · Unscored`:`${st.seen.size} / ${tokens.length} groups read`;
-    message.textContent=finding?question:"Select any group to read it in plain language.";
+    message.textContent=finding?question:periods.length?"Select a code. Numbers mark prevailing conditions.":"Select any group to read it in plain language.";
     prompt.classList.toggle("finding",finding);
     if(line.dataset.kind!==kind){
       line.dataset.kind=kind;
       line.setAttribute("aria-label",kind==="fb"?"Station, level in feet, forecast group":"Weather report groups");
-      line.replaceChildren(...tokens.map((t,i)=>h("button",{type:"button",class:"mt-tok",onclick:event=>{
+      buttons=tokens.map((t,i)=>h("button",{type:"button",class:"mt-tok",onclick:event=>{
         if(finding){
           if(event.currentTarget.getAttribute("aria-disabled")==="true")return;
           state.get(kind).guess=i;
@@ -245,9 +248,24 @@ export function mount(host,opts={}){
         // visible without moving keyboard focus away from the chosen code.
         if(!detail.contains(document.activeElement))
           revealInPlace(detail,{focus:null,preview:!event.currentTarget.classList.contains("complete")});
-      }},t)));
+      }},t));
+      if(periods.length){
+        const header=h("div",{class:"mt-period mt-header"},
+          h("span",{"aria-hidden":"true"},"Full forecast"),
+          h("div",{class:"mt-line"},buttons.slice(0,periods[0].start)));
+        line.replaceChildren(header,...periods.map(p=>h("div",{class:"mt-period"},
+          h("span",{"aria-hidden":"true"},h("b",{},p.change?"↳":p.n),h("span",{},p.time)),
+          h("div",{class:"mt-line",role:"group"},buttons.slice(p.start,p.end)))));
+      }else line.replaceChildren(...buttons);
     }
-    [...line.children].forEach((b,i)=>{
+    line.classList.toggle("finding",finding);
+    periods.forEach((p,i)=>{
+      const row=line.children[i+1];
+      row.classList.toggle("current",!finding&&p===period);
+      const group=p.change?p.code:"Prevailing period "+p.n;
+      row.lastElementChild.setAttribute("aria-label",finding?"Forecast line "+(i+1):group+", "+p.time);
+    });
+    buttons.forEach((b,i)=>{
       const right=i===selected;
       b.setAttribute("aria-pressed",String(right));
       b.classList.toggle("on",right);
@@ -266,7 +284,7 @@ export function mount(host,opts={}){
     }else if(!finding&&!active){
       detail.append(h("span",{class:"label"},"Start here"),h("p",{},firstHint[kind]));
     }else{
-      const heading=h("span",{class:"label"},finding?complete?"Found it · "+label:"Try again":label);
+      const heading=h("span",{class:"label"},finding?complete?"Found it · "+label:"Try again":period?label+" · "+period.time:label);
       const text=h("p",{},finding&&!complete?hint:explanation);
       if(finding&&!complete)heading.textContent="Try again · "+label;
       detail.append(heading,h("h4",{},token),text);
@@ -283,13 +301,13 @@ export function mount(host,opts={}){
           mode.set("read");finding=false;render(true);
         }},"Back to reading"));
         // One tab reaches the feedback action. Touch and pointer retain scroll.
-        for(const b of line.children)b.tabIndex=-1;
+        for(const b of buttons)b.tabIndex=-1;
         if(line.contains(document.activeElement)&&document.activeElement.matches(":focus-visible"))revealInPlace(next);
       }
     }
-    if(!(finding&&complete))for(const b of line.children)b.tabIndex=0;
+    if(!(finding&&complete))for(const b of buttons)b.tabIndex=0;
     if(focusFirst){
-      revealInPlace(prompt, {focus:line.firstElementChild});
+      revealInPlace(prompt, {focus:buttons[0]});
     }
     F.explain(`<span class="src">${esc(EX[kind].src)}</span>`);
   }

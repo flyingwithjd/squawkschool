@@ -15,8 +15,12 @@ function structures(x,y) {
     line(1,5,60,5,steel,.7)+many(5,i=>line(i*12,-2,i*12,13,steel,.9))+
     many(5,i=>path(`M${i*12+4} 19v5m-3 -3h6`,steel,.8))+dot(69,7,6,shadow,steel)+dot(69,7,3,blue,shadow),x,y);
 }
-export function cutback(full,offset,closed,reveal=true) {
+export function cutback(full,offset,closed,reveal=true,minimum=0) {
   const x=n=>16+n/full*328, end=x(full-closed), start=x(offset);
+  // Measure both spans from the selected intersection. The second
+  // dimension may run into the closure if the usable length falls short.
+  const goal=x(offset+minimum), mid=(start+goal)/2;
+  const compare=reveal&&minimum>0;
   const link=(px,i)=>{
     const taxiway=`M${px} 95V130q0 11 11 11`, active=px===start;
     return path(taxiway,"#21354a",13)+path(taxiway,"#e9b34c",.85)+crossing(px,118,.53)+
@@ -32,14 +36,17 @@ export function cutback(full,offset,closed,reveal=true) {
     (offset?group(label(0,5,"9",ink),35,89,90):"")+
     (closed?box(end,72,344-end,34,"#381f22",red,0)+
       many(2,i=>path(`M${end+4+i*16} 78l12 20m0 -20l-12 20`,red,2))+
-      label(346,61,"−"+num(closed),red,"end"):group(label(0,5,"27",ink),327,89,-90))+
+      (compare?"":label(346,61,"−"+num(closed),red,"end")):group(label(0,5,"27",ink),327,89,-90))+
     line(start,35,start,110,gold,1.1,"3 3")+line(end,35,end,110,gold,1.1,"3 3")+
     path(`M${start+6} 38l-6 4 6 4m-6 -4H${end}l-6 -4m6 4l-6 4`,gold,1.5)+
-    (reveal?label((start+end)/2,37,num(full-offset-closed)+" ft",gold):label((start+end)/2,37,"?",gold))+
+    label((start+end)/2,37,reveal?num(full-offset-closed)+" ft"+(compare?" left":""):"?",gold)+
+    (compare?line(start,66,goal,66,blue,1.8)+line(start,61,start,71,blue,2)+
+      line(goal,57,goal,73,blue,2.2)+box(mid-71,46,142,18,shadow,"none",3)+
+      label(mid,60,num(minimum)+" ft needed",blue):"")+
     // Center on the intersection. For a full-length start, put the tail
     // just inside the threshold so the symbol stays on the pavement.
     overhead(offset?start:start+14,89,42,90)+label(13,190,offset?"Start  +"+num(offset)+" ft":"Start at threshold",ink,"start")+
-    (closed?label(347,190,"Closed end",red,"end"):"");
+    (closed?label(347,190,compare?num(closed)+" ft closed":"Closed end",red,"end"):"");
 }
 
 export function fieldSkyline(towerX=248){

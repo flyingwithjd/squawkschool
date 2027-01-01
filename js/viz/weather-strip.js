@@ -10,6 +10,22 @@ const ink="#ebf4fc", blue="#a7c6e6", accent="#ffbf59", muted="#49637d";
 const feet=n=>n.toLocaleString("en-US");
 const selectedColor=active=>active?accent:blue;
 
+// The five lines in this practice TAF share a single time scale. Each
+// short window belongs to the preceding numbered forecast. Hours are
+// offsets from 12Z on the 11th, including across midnight.
+export function tafPeriods(tokens) {
+  const rows=[
+    ["10006KT",1,0,3], ["TEMPO",1,0,2],
+    ["FM111500",2,3,12], ["FM120000",3,12,24], ["PROB30",3,14,17]
+  ];
+  const hour=h=>String((12+h)%24).padStart(2,"0");
+  return rows.map(([code,n,from,to],i)=>({
+    code,n,from,to,change:code==="TEMPO"||code==="PROB30",
+    start:tokens.indexOf(code),end:i+1<rows.length?tokens.indexOf(rows[i+1][0]):tokens.length,
+    time:`Day ${from>=12?12:11} · ${hour(from)}–${to===12?"24":hour(to)}Z`
+  }));
+}
+
 // Draw eight sky sectors in plan order. The amount through each higher
 // level includes the sectors already obscured. Positions are illustrative.
 function cloudStrip(x,y,right,code,color,count={SCT:3,BKN:6,OVC:8}[code]) {
@@ -125,29 +141,36 @@ export function weatherStrip(host){
       // Prevailing intervals and changes in this 24-hour sample. Put short
       // events on their own row, all aligned to the same UTC scale.
       const x=h=>17+(w-34)*h/24;
-      const tempo=tokens.indexOf("TEMPO"), prob=tokens.indexOf("PROB30");
-      const fm1=tokens.indexOf("FM111500"), fm2=tokens.indexOf("FM120000");
-      svg.setAttribute("aria-label","UTC. Forecast starts day 11 at 12Z. Prevailing changes at 15Z and midnight. Temporary window through 14Z and a probability window on day 12 from 02Z to 05Z.");
+      const periods=tafPeriods(tokens);
+      const active=!challenge&&periods.find(p=>index>=p.start&&index<p.end);
+      const valid=!challenge&&index===3;
+      const arrival=!challenge&&!valid&&(!active||active.n===1);
+      svg.setAttribute("aria-label",challenge?"A 24-hour terminal forecast. Pick a group to check its time.":
+        "UTC. Forecast starts day 11 at 12Z. Prevailing changes at 15Z and midnight. Temporary window until 14Z and a probability window on day 12 from 02Z to 05Z."+
+        (arrival?" The 13Z arrival falls in both period 1 and the temporary window.":""));
       label(15,18,"DAY 11");label(w-16,18,"DAY 12 · UTC",blue,"end");
       for(const h of [0,3,6,12,18,24]){
         const tick=String((h+12)%24).padStart(2,"0")+"Z";
         label(x(h),40,tick,h===12?ink:blue,"middle",11);
         path(`M${x(h)} 46V88M${x(h)} 111V150`,h===12?blue:muted,1,h===12?"":"2 5");
       }
-      function bar(a,b,y,name,on){
-        const color=selectedColor(on);
-        block(x(a)+1,y,x(b)-x(a)-2,26,color,on);
-        if(name)label((x(a)+x(b))/2,y+17,name,color,"middle",11);
+      for(const p of periods){
+        const on=p===active||!p.change&&(valid||active?.n===p.n);
+        const color=selectedColor(on),y=p.change?116:57;
+        block(x(p.from)+1,y,x(p.to)-x(p.from)-2,26,color,on);
+        if(p.change)label(x(p.from),163,p.code,color);
+        else label((x(p.from)+x(p.to))/2,y+17,p.n===1?"1":p.n+" · FM",color,"middle",12);
       }
-      const a=index>=tempo&&index<fm1,b=index>=prob;
-      // The shorter window only changes the elements it names.
-      bar(0,3,57,"1",index>=4&&index<fm1);
-      bar(3,12,57,"2 · FM",index>=fm1&&index<fm2);
-      bar(12,24,57,"3 · FM",index>=fm2);
-      label(x(0),102,"Prevailing conditions",ink);
-      bar(0,2,116,"",a);bar(14,17,116,"",b);
-      label(x(0),163,"TEMPO",selectedColor(a));
-      label(x(14),163,"PROB30",selectedColor(b));
+      if(arrival){
+        const eta=x(1);
+        paint(line(eta,83,eta,116,accent,2)+dot(eta,83,3,accent)+dot(eta,116,3,accent));
+        label(eta+10,104,"13Z arrival",accent,"start",13);
+      }else if(valid){
+        label(x(0),104,"Full forecast · 24 hours",accent);
+      }else if(active?.change){
+        const base=periods.find(p=>p.n===active.n&&!p.change);
+        label(x(0),104,"Wind stays "+tokens.slice(base.start,base.end).find(t=>t.endsWith("KT")),ink);
+      }else label(x(0),104,"Prevailing conditions",ink);
     }else if(kind==="pirep"&&!challenge&&/^\/(OV|TM) /.test(t)){
       // This sample gives a position, not a course or a current aircraft track.
       // Keep the two parts of ABC090020 on the line they actually describe.

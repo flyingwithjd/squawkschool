@@ -17,13 +17,16 @@ export const flows={
 const reverse=art=>group(flip(art),360,0);
 
 function coast(night) {
-  const circulation=stream("M47 119H289Q322 119 322 88",[.18,.55,.9])+
-    stream("M322 84Q322 45 282 45H77Q38 45 38 84",[.095,.36,.68],gold)+
-    stream("M38 84Q38 119 67 119",[.44]);
-  return (night?nightSky(180,81):sunshine(180,81))+shore()+
-    label(77,24,night?"Warmer":"Cooler",night?gold:blue)+
-    label(283,24,night?"Cooler":"Warmer",night?blue:gold)+
-    badge(80,205,"Water",ink,70)+badge(270,205,"Land",ink,63)+
+  const circulation=stream("M65 119H288Q326 119 326 85",[.18,.54,.84])+
+    stream("M326 85Q326 38 283 38H77Q34 38 34 84",[.045,.32,.63],gold)+
+    stream("M34 84Q34 119 65 119",[.16]);
+  return (night?nightSky(180,78):sunshine(180,78))+shore()+
+    label(180,22,"Return flow",gold)+
+    label(87,84,night?"Rising":"Sinking",night?gold:blue)+
+    label(273,84,night?"Sinking":"Rising",night?blue:gold)+
+    badge(92,146,night?"Offshore":"Onshore",blue,104)+
+    badge(82,203,night?"Warmer water":"Cooler water",night?gold:blue,135)+
+    badge(277,203,night?"Cooler land":"Warmer land",night?blue:gold,130)+
     (night?reverse(circulation):circulation);
 }
 
@@ -65,6 +68,7 @@ function ridge(east) {
   return ridges(174,71)+(east?reverse(mountain+currents):mountain+currents)+
     cumulus(east?252:108,41,.64)+label(43,22,"WEST",ink)+label(317,22,"EAST",ink)+
     line(17,28,67,28,edge)+line(293,28,343,28,edge)+
+    label(east?301:59,62,"Rising",blue)+label(east?59:301,62,"Sinking",gold)+
     badge(east?280:80,205,"Windward",blue,110)+badge(east?80:280,205,"Leeward",gold,110);
 }
 

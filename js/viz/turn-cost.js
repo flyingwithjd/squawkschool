@@ -32,35 +32,40 @@ function chart({used,left,flown,arc},i){
     many(4,j=>line(37+j*4,170,37+j*4,175,ink,2)+line(37+j*4,216,37+j*4,221,ink,2))+
     line(43,168,43,119,blue,1.6,"4 4")+dot(43,119,3,gold)+line(43,119,43,106,gold,2.5)+
     (turn?path(`M43 106A64 64 0 0 1 ${x} ${y}`,gold,2.6):"")+
-    (geometry?`<path d="M${x} ${y}A64 64 0 ${arc-flown>180?1:0} 1 ${u} ${v}" stroke="${blue}" stroke-width="2" fill="none" stroke-dasharray="5 5"/>`+
+    (turn?`<path d="M${x} ${y}A64 64 0 ${arc-flown>180?1:0} 1 ${geometry?u:171} ${geometry?v:106}" stroke="${blue}" stroke-width="2" fill="none" stroke-dasharray="5 5"/>`:"")+
+    (i===1?dot(171,106,4,shadow,blue,2)+label(171,131,"180°",blue):"")+
+    (geometry?
       line(43,106,171,106,blue,1.4)+path("M43 101v10M171 101v10",blue,1.4)+
       box(64,80,87,20,shadow)+label(107,95,"4,200 ft",ink)+
       (i===3?line(u,v,121,177,blue,1.3,"2 4"):line(u,v,u,161,blue,1.3,"2 4"))+
       dot(u,v,13,shadow,blue,1)+plane(u,v,arc,.62,blue)+
       label(i===3?176:174,i===3?174:136,arc+"°",blue,"middle",14):"")+
     halo(x,y,21)+plane(x,y,flown,.82,gold)+
-    (turn?path("M69 52L86 22H90",gold,1.3)+label(94,26,"Ground",gold,"start"):"")+
+    (turn?path("M69 52L79 22H83",gold,1.3)+label(87,26,"Ground · "+flown+"°",gold,"start",14):"")+
     path("M43 119L54 129",gold,1)+box(53,121,94,23,shadow)+label(100,137,"Power loss",gold,"middle",14)+
     label(67,192,"Departure",dim,"start",14)+label(67,216,"runway",dim,"start",14);
   const col=left?gold:red;
   return map+box(201,0,159,228,bg,"none",0)+line(201,0,201,228,edge,1)+
-    label(215,22,geometry?"Total time*":"Time elapsed",dim,"start")+
+    label(215,22,geometry?"Time for "+arc+"°":"Time elapsed",dim,"start")+
     label(215,51,stages[i][1]+" sec",geometry?blue:ink,"start",20)+
-    line(215,64,346,64,edge)+label(215,82,"Height used"+(geometry?"*":""),dim,"start")+
-    label(215,112,used.toLocaleString("en-US")+" ft",geometry?blue:ink,"start",20)+
-    line(215,126,346,126,edge)+label(215,146,"Height left",dim,"start")+
-    label(215,176,left+" ft",col,"start",20)+
-    many(15,j=>box(215+8.8*j,187,6.4,10,j<Math.round(left/20)?col:edge,"none",1))+
-    label(215,218,geometry?"*If completed":"Start 300 ft",dim,"start",14);
+    line(215,64,346,64,edge)+label(215,82,geometry?"Height needed":"Height used",dim,"start")+
+    label(215,112,(geometry?"≈":"")+used.toLocaleString("en-US")+" ft",geometry?blue:ink,"start",20)+
+    line(215,126,346,126,edge)+label(215,146,geometry?"Short by":"Height left",dim,"start")+
+    label(215,176,(geometry?"≈"+(used-300).toLocaleString("en-US"):left)+" ft",col,"start",20)+
+    (geometry?box(215,187,131,10,red,"none",1)+box(215,187,131*300/used,10,gold,"none",1):
+      many(15,j=>box(215+8.8*j,187,6.4,10,j<Math.round(left/20)?col:edge,"none",1)))+
+    label(215,218,"Start 300 ft",geometry?gold:dim,"start",14);
 }
 export function mount(host,{draft={},initial}={}){
   const {F,draw}=weatherWindow(host,"turn-cost","The turn back",228,"AFH 18-5");
   let i=draft.turnStage??initial?.turnStage??1;
-  chips(F.ctrl,stages.map(([t],n)=>[n,t]),i,v=>{i=v;render();},{label:"Time or heading change"});
+  const steps=chips(F.ctrl,stages.map(([t],n)=>[n,t]),i,v=>{i=v;render();},{label:"Time or heading change"});
+  for(const button of steps.el.children)button.style.paddingInline="clamp(6px, 2vw, 14px)";
   function render(){
     draft.turnStage=i;
     const [,seconds,title,detail]=stages[i], b=budget(seconds);
-    const desc=`${seconds} seconds would cost ${b.used} ft. The airplane has turned ${b.flown}° with ${b.left} ft left. `;
+    const desc=`${seconds} seconds would cost ${b.used} ft. The airplane has turned ${b.flown}° with ${b.left} ft left. `+
+      (b.used>300?`A ${b.arc}° turn would come up about ${b.used-300} ft short. `:"");
     draw(chart(b,i),desc+detail,title,detail,
       "FAA example over level ground. Assume 65 kt, 1,000 ft/min and no wind. Gold stops at the ground. Blue shows where a turn with more height would lead. Never use this to set a turnback altitude.");
   }

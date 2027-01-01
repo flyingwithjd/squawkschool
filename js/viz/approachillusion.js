@@ -3,7 +3,7 @@
 // Illusion directions: AIM 8-1-5, AFH 11 and PHAK 17.
 import { frame, chips } from "./base.js?v=9342e66129";
 import {aircraft,steel,shadow} from "./drafting.js?v=9342e66129";
-import {arrow,line,path,box,label,dim,ink,gold,green} from "./plot.js?v=9342e66129";
+import {arrow,line,path,box,label,dim,ink,gold,blue,green} from "./plot.js?v=9342e66129";
 import { h, s } from "../core/util.js?v=9342e66129";
 import {approachPaint,end} from "./approach-paint.js?v=9342e66129";
 export {approachPaint};
@@ -13,9 +13,9 @@ export const illusions={
     why:"Without nearby visual cues you may feel higher than you are and descend too far, even landing short."},
   bright:{label:"Bright lights", error:"high", cue:"Runway lights are unusually bright against sparse ground lights.",
     why:"The runway can seem closer than it is, tempting you to stay high."},
-  narrow:{label:"Narrow runway", error:"low", cue:"This runway is 60 ft wide. Your familiar runway is 100 ft wide.",
+  narrow:{label:"Narrow runway", error:"low", cue:"Compare the near end with your usual runway. Your height and distance stay the same.",
     why:"Less width in the windshield can make you feel high. Descending to restore the familiar picture risks a low approach."},
-  wide:{label:"Wide runway", error:"high", cue:"This runway is 150 ft wide. Your familiar runway is 100 ft wide.",
+  wide:{label:"Wide runway", error:"high", cue:"Compare the near end with your usual runway. Your height and distance stay the same.",
     why:"The runway fills more of your view, so you may feel low and fly too high or start the flare too early."},
   up:{label:"Upslope", error:"low", cue:"The runway rises away from you.",
     why:"The uphill surface can make you feel higher than you are. Lowering the path to compensate can put you too low."},
@@ -243,21 +243,60 @@ function visibility(ctx,W,H,key,horizon,u,rand){
   }
 }
 
+// After a prediction, measure both thresholds using the same projection
+// as the scene. Toggling Compare moves the visible one to the top row.
+function widths(ctx,W,H,condition,reference){
+  const views=[condition,"reference"].map(key=>approachView(W,H,key));
+  const [x,threshold]=views[0].surface(0,0);
+  const band=H-threshold-4;
+  const size=Math.min(16,Math.floor(.31*band),Math.floor(W/21));
+  const column=views[0].surface(75,0)[0]+8;
+  ctx.save();
+  ctx.fillStyle="rgba(6,14,24,.91)";
+  ctx.fillRect(0,threshold+4,W,band);
+  ctx.font="500 "+size+"px ui-monospace, monospace";
+  ctx.textBaseline="middle";
+  views.forEach(({half,surface},i)=>{
+    const visible=Number(reference)===i;
+    const y=threshold+4+band*(visible?.25:.75);
+    const right=surface(half,0)[0],left=2*x-right;
+    ctx.fillStyle=ctx.strokeStyle=i?blue:gold;
+    ctx.textAlign="right";
+    ctx.fillText(i?"Familiar":condition==="narrow"?"Narrow":"Wide",W-column,y);
+    ctx.textAlign="left";
+    ctx.fillText(2*half+" ft",column,y);
+    ctx.lineWidth=visible?2:1.5;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    for(const a of [left,right]){ctx.moveTo(a,y-size*.37);ctx.lineTo(a,y+size*.37)}
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.setLineDash(visible?[]:[4,3]);
+    ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
+  });
+  ctx.restore();
+}
+
 // Keep this cross-section hidden until the learner predicts the error.
 // The camera above never follows the imagined correction.
 function consequence(condition){
-  const low=illusions[condition].error==="low",y=low?89:48;
-  const svg=s("svg",{viewBox:"0 0 360 123",role:"img",class:"illusion-profile",
-    "aria-label":low?"Descending below the planned path risks touching down short.":"Staying high can carry the airplane past the planned touchdown point."});
+  const low=illusions[condition].error==="low";
+  const feeling={haze:"Field seems far",bright:"Field seems near",fog:"Feels nose-high"}[condition]||
+    (low?"Feels high":"Feels low");
+  const svg=s("svg",{viewBox:"0 0 360 147",role:"img",class:"illusion-profile",
+    "aria-label":feeling+". "+(low?"Descending below the planned path risks touching down short.":"Staying high can carry the airplane past the planned touchdown point.")});
   const rise=condition==="up"?-10:condition==="down"?10:0;
-  svg.innerHTML=box(0,0,360,123,shadow,"none",8)+
-    path("M10 91H238L350 "+(91+rise),steel,1.3)+
-    line(238,91,350,91+rise,dim,4)+line(238,79,238,98,green,2.2)+
-    aircraft(52,23,73,-3)+line(63,37,317,91+rise*.705,ink,1.5,"5 4")+
-    line(65,37,215,y,gold,2.4)+arrow(197,37+(y-37)*.89,215,y,gold,2.4,7)+
-    label(345,21,"Planned path",ink,"end",15)+line(302,32,342,32,ink,1.5,"5 4")+
-    label(15,113,low?"Too low":"Too high",gold,"start",15)+
-    label(238,115,"Threshold",green,"middle",14);
+  const x=low?182:250,y=low?112:64;
+  svg.innerHTML=box(0,0,360,147,shadow,"none",8)+
+    path("M10 113H238L350 "+(113+rise),steel,1.3)+
+    line(238,113,350,113+rise,dim,4)+line(238,101,238,123,green,2.2)+
+    label(14,21,feeling,blue,"start",16)+aircraft(52,42,78,-3)+
+    line(76,55,317,113+rise*.705,ink,1.65,"5 4")+
+    arrow(76,55,x,y,gold,2.7,9)+
+    (low?path("M277 62V83L266 92",dim,1.1):path("M129 92V79L137 74",dim,1.1))+
+    label(low?277:129,low?55:106,"Planned path",ink,"middle",15)+
+    label(x,low?136:48,low?"Too low":"Too high",gold,"middle",16)+
+    label(244,136,"Threshold",green,"start",15);
   return svg;
 }
 
@@ -293,9 +332,12 @@ export function mount(host,{initial="black",draft={}}={}){
     canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
     ctx.scale(canvas.width/W,canvas.height/H);
     paint(ctx,W,H,reference?"reference":select.value);
+    if(showWidths())widths(ctx,W,H,select.value,reference);
   }
+  function showWidths(){return pick.value&&(select.value==="narrow"||select.value==="wide")}
   function update(){
-    const scene=reference?"Reference runway, level and 100 feet wide, with visible ground lights.":illusions[select.value].cue;
+    const scene=reference?"Reference runway, level and 100 feet wide, with visible ground lights.":
+      showWidths()?"The near end is "+(select.value==="narrow"?"60":"150")+" ft wide. Your usual runway is 100 ft wide.":illusions[select.value].cue;
     canvas.setAttribute("aria-label",scene+" The airplane is at the same height and distance from the runway in both views.");
     cue.textContent=scene;
     compare.textContent=reference?"Return":"Compare";

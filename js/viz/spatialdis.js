@@ -6,25 +6,25 @@ import {aircraft,tailView,bearing,steel,edge,shadow,metal} from "./drafting.js?v
 import {box,dot,line,group,path,label,arrow,many,gold,blue,ink} from "./plot.js?v=9342e66129";
 
 const scenes={
-  leans:["The leans","Quick rollout from a slow right bank",0,-19,"Wings level","Banked left","The leans",
-    "The inner ear missed the gentle bank to the right. It detected the faster roll to the left as you leveled. Now a bank to the right would feel like a correction.",
+  leans:["The leans","Quick rollout from a slow right bank",0,-19,"Wings level","Banked left","The leans","You may bank right again",
+    "Your inner ear missed the slow roll to the right. It sensed the quick roll left as you leveled. Turning right again would feel like a correction.",
     "Check the attitude and heading trend against reliable instruments. Resist the urge to reenter the turn."],
-  spiral:["Spiral","Altitude falling in a steady turn",30,0,"Still turning","Wings level","Graveyard spiral",
-    "You stop feeling the steady turn. You notice the descent and may pull to stop it. With the wings banked, pulling can tighten the turn and accelerate the descent.",
+  spiral:["Spiral","Altitude falling in a steady turn",30,0,"Still turning","Wings level","Graveyard spiral","Pulling can tighten the turn",
+    "You stop feeling the steady turn. You notice the descent and may pull to stop it. With the wings banked, that can make you lose altitude faster.",
     "Check bank, altitude and airspeed together. In a spiral dive use the trained recovery, unloading and leveling the wings before raising the nose."],
-  coriolis:["Coriolis","Quick look down during a long turn",20,-36,"Steady bank","Tumbling","Coriolis illusion",
+  coriolis:["Coriolis","Quick look down during a long turn",20,-36,"Steady bank","Tumbling","Coriolis illusion","You may fight a false tumble",
     "A sudden head movement during a sustained turn can stimulate a different canal. It may feel like tumbling on a new axis.",
     "Leave the dropped pen. Keep head movements small and cross-check your instruments before moving the controls."],
-  somato:["Speed-up","Strong acceleration on a dark takeoff",7,26,"Pitch steady","Nose rising","Somatogravic illusion",
+  somato:["Speed-up","Strong acceleration on a dark takeoff",7,26,"Pitch steady","Nose rising","Somatogravic illusion","Pushing can start a dive",
     "The same inner-ear sensors respond to tilt and forward acceleration. Gaining speed can feel like pitching up. Slowing abruptly can feel like pitching down.",
-    "Check pitch on reliable instruments. Pushing to correct an imagined pitch increase could put you in a dive."],
-  slow:["Slowdown","Sudden deceleration in the dark",0,-19,"Pitch steady","Nose dropping","Somatogravic illusion",
+    "Check pitch on reliable instruments before moving the controls."],
+  slow:["Slowdown","Sudden deceleration in the dark",0,-19,"Pitch steady","Nose dropping","Somatogravic illusion","Pulling can lead to a stall",
     "A quick power reduction slows the airplane. Without a horizon, your brain can mistake the change in speed for the nose tipping down. Compare this with Speed-up.",
-    "Check pitch and airspeed on reliable instruments. Pulling back on a false cue could bring the wing closer to a stall."],
-  inversion:["Level-off","Abrupt level-off from a climb",0,39,"Leveled off","Tipping back","Inversion illusion",
+    "Check pitch and airspeed on reliable instruments before moving the controls."],
+  inversion:["Level-off","Abrupt level-off from a climb",0,39,"Leveled off","Tipping back","Inversion illusion","You may push the nose down",
     "A sudden change from climbing to level flight can feel like tumbling backward. An instinctive push can drive the nose down and make the illusion stronger.",
     "Make smooth transitions. Confirm attitude on reliable instruments before making a correction."],
-  elevator:["Updraft","Sudden upward acceleration",0,22,"Pitch steady","Pitching up","Elevator illusion",
+  elevator:["Updraft","Sudden upward acceleration",0,22,"Pitch steady","Pitching up","Elevator illusion","You may push the nose down",
     "An updraft can make a pilot feel the airplane has pitched up. A sudden downward acceleration can make it feel nose-low.",
     "Separate the vertical jolt from a change in pitch. Check the real horizon or reliable instruments before pushing or pulling."],
 };
@@ -54,19 +54,23 @@ function windowView(k,felt){
     path("M-69 0A69 69 0 0 1 69 0Z","none",0,felt?"#2a2621":"#183149")+
     path("M-69 0A69 69 0 0 0 69 0Z","none",0,"#101b2a")+
     ticks+line(-77,0,77,0,steel,1.2,"4 5")+line(-78,0,-67,0,metal,2)+line(67,0,78,0,metal,2);
-  const view=rear?tailView(0,3,a,.427):aircraft(0,-4,131,a);
-  return group(label(0,-87,felt?"You feel":"Aircraft",c,"middle",16)+
-    backdrop+cues(k,felt,c)+view+label(0,99,row[felt?5:4],ink,"middle",16),felt?270:90,137);
+  // Roll is seen from behind. A nose-up angle seen in profile rotates in
+  // the opposite direction. The rim marks extend the two aircraft axes.
+  const view=rear?tailView(0,3,a,.427):group(aircraft(0,0,90),0,0,-a,1.4);
+  const axis=group(line(66,0,78,0,c,3)+(rear?line(-78,0,-66,0,c,3):""),0,0,rear?a:-a);
+  return group(label(0,-87,felt?"You feel":rear?"Actual bank":"Actual pitch",c,"middle",16)+
+    backdrop+cues(k,felt,c)+view+axis+label(0,99,row[felt?5:4],c,"middle",16),felt?270:90,137);
 }
 
 export function mount(host,{initial={}}={}){
-  const {F,draw}=weatherWindow(host,"sdis","Attitude and motion",248,"AIM 8-1-5");
+  const {F,draw}=weatherWindow(host,"sdis","Attitude and motion",277,"AIM 8-1-5");
   const choice=chips(F.ctrl,Object.entries(scenes).map(([k,[n]])=>[k,n]),initial.illusion??"leans",render,{label:"Illusion"});
   function render(){
-    const k=choice.value,[,event,,,real,felt,title,why,action]=scenes[k];
+    const k=choice.value,[,event,,,real,felt,title,risk,why,action]=scenes[k];
     draw(box(0,0,360,29,"#162539","none",0)+label(180,20,event,ink)+
-      line(180,36,180,236,edge,.9)+windowView(k,false)+windowView(k,true),
-      event+". "+real+". The pilot may feel "+felt.toLowerCase()+". "+why,title,why,action);
+      line(180,36,180,236,edge,.9)+windowView(k,false)+windowView(k,true)+
+      box(0,247,360,30,shadow,"none",0)+label(180,267,"Risk · "+risk,gold),
+      event+". Actual — "+real+". Sensation — "+felt+". "+risk+". "+why,title,why,action);
   }
   render();
   return F;

@@ -49,8 +49,9 @@ function diagram(forced,surface){
     label(237,60,forced?"Can’t continue":"Could continue",forced?red:blue)+
     path(`M145 80C191 88 210 ${y} 263 ${y}`,gold,1.9)+
     dot(263,y,4,gold,bg)+aircraft(89,78,119,-4)+
+    box(72,111,127,23,bg)+label(135,127,forced?"Forced":"Precautionary",gold)+
     box(0,169,360,37,bg,"none",0)+label(14,193,"Landed on",dim,"start")+
-    label(346,193,water?"Water":airport?"A runway":"A farm field",ink,"end",17);
+    label(346,193,water?"Water · ditching":airport?"A runway":"A farm field",ink,"end",17);
 }
 export function mount(host,{draft={},initial}={}){
   const {F,draw}=weatherWindow(host,"landing-choice","After the flight",206,"AFH 18");

@@ -6,10 +6,10 @@ export const available = {
   source:"AIM 4-3-10 · Start offset measured from the near end. No other distance reductions assumed.",
   controls:[choice("start","Start",["Full","B +900","C +1,500"]),range("cut","Closed at far end",0,1500,500,1000,v=>num(v)+" ft")],
   scene({start,cut}) {
-    const off=[0,900,1500][start], feet=5000-off-cut;
-    return {art:cutback(5000,off,cut),desc:`5,000 ft runway. ${num(off)} ft behind and ${num(cut)} ft closed ahead.`,
-      title:`${num(feet)} ft · ${feet<3200?"below your minimum":"meets your distance minimum"}`,
-      why:`You need 3,200 ft. From 5,000 ft, subtract ${num(off)} ft behind you and ${num(cut)} ft closed ahead. ${feet<3200?"Decline this departure.":"Check climb and obstacle clearance separately."} The controller can give you the distance to the runway end. Check airport notices (NOTAMs) and published takeoff distances before counting on all of it.`};
+    const off=[0,900,1500][start], feet=5000-off-cut, minimum=3200;
+    return {art:cutback(5000,off,cut,true,minimum),desc:`5,000 ft runway. ${num(off)} ft behind and ${num(cut)} ft closed ahead. ${num(feet)} ft left. ${num(minimum)} ft needed.`,
+      title:`${num(feet)} ft · ${feet<minimum?"below your minimum":"meets your distance minimum"}`,
+      why:`You need ${num(minimum)} ft. From 5,000 ft, subtract ${num(off)} ft behind you and ${num(cut)} ft closed ahead. ${feet<minimum?"Decline this departure.":"Check climb and obstacle clearance separately."} The controller can give you the distance to the runway end. Check airport notices (NOTAMs) and published takeoff distances before counting on all of it.`};
   },
   check(n) {
     const full=5000+(n%4)*300+50*(Math.floor(n/12)%10), off=n%2?900:1500, cut=[800,1000,1200][n%3];
@@ -29,26 +29,37 @@ export const available = {
 
 const z=m=>digits(Math.floor((m+1440)/60)%24)+digits((m+1440)%60)+"Z";
 const minute=m=>m<0?"22 "+z(m):"23 "+z(m);
-function timeStrip(arr,pre,post,span) {
-  const x=m=>180+m*1.12;
-  return {art:label(13,21,"NOTAM   •   UTC",dim,"start")+label(347,21,"RWY 9/27 CLSD",red,"end")+
-    box(10,32,340,37,shadow,edge,5)+label(180,56,`${minute(-pre)}  —  ${minute(post)}`,ink)+
-    label(14,98,"22",dim,"start")+label(347,98,"23",dim,"end")+
-    line(180,77,180,167,steel,1.5,"3 4")+label(180,94,"00Z",ink)+
-    many(17,i=>line(x(-120+15*i),137,x(-120+15*i),i%2?142:149,steel,1))+
-    line(x(-120),137,x(120),137,steel)+
-    box(x(-pre),108,1.12*(pre+post),22,"#432324",red,2)+
-    many(Math.floor((pre+post)/10),i=>line(x(-pre)+4+i*11.2,128,x(-pre)+10+i*11.2,110,"#fc8768aa",1.35))+
-    box(x(arr),146,1.12*span,10,gold,gold,2)+line(x(arr),103,x(arr),162,gold,1.65)+
-    label(180,187,`Use  ${minute(arr)}–${minute(arr+span)}`,gold),
-    desc:`Closed from day ${minute(-pre)} through day ${minute(post)}. Expected use from day ${minute(arr)} to ${minute(arr+span)}.`};
+function timeStrip(arr,pre,post,span,explore=false) {
+  const x=m=>180+m*1.3;
+  const first=Math.max(arr,-pre),last=Math.min(arr+span,post);
+  const overlap=Math.max(0,last-first);
+  const status=overlap?overlap+" min overlap":"No overlap";
+  const bar=(a,b,y,fill,stroke)=>box(x(a),y,x(b)-x(a),17,fill,stroke,2);
+  const times=(y,title,a,b,color)=>box(8,y,344,28,shadow,edge,4)+
+    label(17,y+19,title,color,"start",15)+label(341,y+19,minute(a)+" – "+minute(b),ink,"end",16);
+  // In the check, the student must apply a change to the original plan.
+  // Only Explore gives a duration or connects the two bars visually.
+  return {art:label(12,19,"RWY 9/27 CLSD",red,"start")+
+    label(348,19,explore?status:"NOTAM · UTC",explore&&overlap?gold:dim,"end")+
+    times(28,"Closed",-pre,post,red)+
+    label(24,76,"Day 22",dim,"start")+label(336,76,"Day 23",dim,"end")+label(180,76,"Midnight",ink)+
+    many(5,i=>line(x(i*60-120),81,x(i*60-120),139,i===2?metal:edge,1,"3 4")+
+      label(x(i*60-120),158,["22Z","23Z","00Z","01Z","02Z"][i],i===2?ink:dim))+
+    many(17,i=>line(x(-120+15*i),107,x(-120+15*i),i%2?111:114,steel,1))+
+    line(x(-120),107,x(120),107,steel)+bar(-pre,post,85,"#532d2d",red)+
+    many(Math.floor((pre+post)/10),i=>line(x(-pre+10*i+2),100,x(-pre+10*i+8),87,"#fc8768aa",1.4))+
+    bar(arr,arr+span,119,"#b58835",gold)+
+    (explore&&overlap?box(x(first),84,x(last)-x(first),53,"#ffc66d4d",ink,1):"")+
+    times(168,explore?"Plan":"Original",arr,arr+span,gold),
+    desc:`Closed from day ${minute(-pre)} through day ${minute(post)}. Expected use from day ${minute(arr)} to ${minute(arr+span)}.`+
+      (explore?" "+status+".":""),overlap};
 }
 export const closure = {
   source:"AIM 5-1-3 · Simplified NOTAM. Times show the day of the month and UTC. Yellow marks the planned use.",
   controls:[range("arr","Start of runway use",-105,105,5,-45,minute)],
   scene({arr}) {
-    const conflict=arr+15>-40&&arr<45;
-    return {...timeStrip(arr,40,45,15),title:conflict?"The closure overlaps your plan":"Outside the listed closure",
+    const {art,desc,overlap:conflict}=timeStrip(arr,40,45,15,true);
+    return {art,desc,title:conflict?"The closure overlaps your plan":"Outside the listed closure",
       why:`Runway 9/27 closes at 2320Z on the 22nd until 0045Z on the 23rd. You plan to use it from ${minute(arr)} to ${minute(arr+15)}. ${conflict?"Pick another runway or wait for confirmed reopening.":"All 15 minutes fit outside the listed closure. Allow for delays and verify runway status."}`};
   },
   check(n) {
@@ -73,17 +84,25 @@ export const closure = {
 function timeCard(last,interval,now,duration,mark) {
   const time=h=>h.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1});
   const end=now+duration,due=last+interval;
-  const x=t=>252+(t-due)*30;
+  // One half-hour per interval. The departure and due marks stay put
+  // as the learner changes the duration of this flight.
+  const x=t=>26+(t-now)*61.6;
+  const excess=end>due, status=excess?red:gold;
+  const margin=end===due?"Due on return":time(Math.abs(end-due))+(excess?" h over":" h left");
   return {art:label(12,21,"RECURRING AD",dim,"start")+label(347,21,`Every ${interval} h`,gold,"end")+
     box(10,33,340,69,"#132236",edge,4)+line(10,67,350,67,edge)+line(189,33,189,102,edge)+
     label(22,56,"Last action",dim,"start")+label(337,56,time(last)+" h",ink,"end")+
     label(22,90,"Time in service",dim,"start")+label(337,90,time(now)+" h",ink,"end")+
-    (mark?line(14,149,345,149,steel)+many(22,i=>line(27+15*i,149,27+15*i,i%2?155:152,steel))+
-      line(x(now),149,x(end),149,gold,4)+tick(x(now),149,4)+tick(x(end),149,5)+
-      label(252,127,"Due "+time(due),red)+line(252,132,252,161,red,2):
-      bracket(14,120,332,32,7,steel)+label(180,142,"Next due                ?",dim))+
-    label(180,186,`Planned  +${duration.toFixed(1)} h`,gold),
-    desc:`Repeat every ${interval} hours in service. Last ${time(last)}. Current ${time(now)}. Flight adds ${duration.toFixed(1)}.`};
+    (mark?label(26,126,"Now",dim)+label(x(due),126,"Due "+time(due),red)+
+      line(26,149,334,149,steel)+many(11,i=>line(x(now+i*.5),149,x(now+i*.5),i%2?156:161,steel))+
+      line(x(now),149,x(Math.min(due,end)),149,gold,6)+
+      (excess?line(x(due),149,x(end),149,red,6):"")+
+      line(x(due),132,x(due),162,red,2)+tick(x(now),149,4)+tick(x(end),149,6,status)+
+      label(12,188,"Return "+time(end)+" h",ink,"start",16)+label(348,188,margin,status,"end",16):
+      bracket(14,120,332,32,7,steel)+label(180,142,"Next due                ?",dim)+
+      label(180,186,`Planned  +${duration.toFixed(1)} h`,gold)),
+    desc:`Repeat every ${interval} hours in service. Last ${time(last)}. Current ${time(now)}. Flight adds ${duration.toFixed(1)}.`+
+      (mark?" Due at "+time(due)+". Return at "+time(end)+". "+margin+".":"")};
 }
 export const directive = {
   source:"14 CFR 39.7 and 91.417 · Fictional directive on an affected part. No extension in this example.",
@@ -142,8 +161,9 @@ function book(i,job,day,check=false) {
   }
   return {art:record+fields.map(([field,v],j)=>{
       const y=70+32*j;
-      return label(51,y,field,dim,"start",13)+
-        (j===2&&signed?group(signature,238,y):label(333,y,v,v===blank?gold:ink,"end",14));
+      return (v===blank?box(45,y-19,297,26,"#35291d",gold,4):"")+
+        label(51,y,field,v===blank?gold:dim,"start",15)+
+        (j===2&&signed?group(signature,238,y):label(333,y,v===blank?"Missing":v,v===blank?gold:ink,"end",15));
     }).join(""),
     desc:`Maintenance entry on N72SS. ${fields.map(([k,v])=>k+" "+(v===blank?"blank":v)).join(". ")}.`};
 }
@@ -283,18 +303,23 @@ function fall(start,time,rate,show) {
     line(x0,ground,x,ground,gold,2.3)+dot(x,ground,3.7,gold,shadow,1.1)+
     label(x0,190,"0 s",dim)+label(x0+5*dx,190,"5 s",dim)+label(x0+10*dx,190,"10 s",dim)+
     label(348,190,"Time "+time+" s",gold,"end");
+  // Keep the same 400 ft column as the airplane descends. The split
+  // aligns with its height and the two sections always add to the start.
+  const lost=(y0+ht)/2, left=(ht+ground)/2;
   const measure=show?
-    line(x0,y0,335,y0,muted,1,"4 4")+
-    line(last,ht,329,ht,steel,1.15,"4 4")+
+    line(x0,y0,258,y0,muted,1,"4 4")+
+    line(last,ht,258,ht,steel,1.15,"4 4")+
     line(last,ht,last,ground-5,gold,1,"2 4")+
     line(x0,y0,x,y,gold,2.2,"7 3")+
     (time?dot(x0,y0,3.6,shadow,gold,1.8):"")+
-    path(`M326 ${ht}h12m-6 0V${ground}m-6 0h12`,gold,1.55)+
-    badge(311,(ht+ground)/2+5,remaining+" ft",gold,79):
+    (time?box(257,y0,13,ht-y0,"#6b3634",red,1):"")+
+    box(257,ht,13,ground-ht,"#634e2e",gold,1)+line(252,ht,275,ht,ink,2)+
+    label(313,lost-6,(start-remaining)+" ft",time?red:dim,"middle",17)+label(313,lost+16,"lost",dim)+
+    label(313,left-6,remaining+" ft",gold,"middle",17)+label(313,left+16,"left",ink):
     line(x0,y0,x0,ground-4,steel,1,"3 5")+
     arrow(130,y0,212,y0+82*rate*px/(60*dx),gold,1.8)+badge(294,104,"? ft",gold,62);
   return {art:terrain+axis+measure+
-    aircraft(last,ht,116,-slope*.45).repeat(2)+
+    (show?aircraft(last,ht,88,-slope*.45):aircraft(last,ht,116,-slope*.45).repeat(2))+
     label(12,21,num(start)+" ft AGL",ink,"start")+
     label(348,21,`${num(rate)} ft/min down`,dim,"end"),
     desc:`Starting at ${start} ft AGL, descending ${rate} feet per minute for ${time} seconds.`+

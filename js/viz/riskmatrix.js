@@ -134,9 +134,10 @@ export function mount(host,{initial:scenario}={}){
     });
   });
   const result=h("h4"),reading=h("div",{class:"rm-reading"}),note=h("p");
+  const hint=h("div",{class:"rm-hint"});
   const table=h("div",{class:"rm-table"},
     h("div",{class:"rm-axes"},h("span",{},"Likelihood ↓"),h("span",{},"Severity →")),
-    grid,h("div",{class:"rm-hint"},"Select any cell to explore the matrix."));
+    grid,hint);
   body.append(setup,table,h("div",{class:"rm-result","aria-live":"polite","aria-atomic":"true"},result,reading,note));
   function update(){
     const ex=examples[index],initial=riskLevel(...ex.start);
@@ -150,12 +151,20 @@ export function mount(host,{initial:scenario}={}){
     action.textContent=custom?"Return to example":after?"Show original plan":ex.action;
     rows.forEach((el,r)=>el.classList.toggle("rm-active",row===r));
     cols.forEach((el,c)=>el.classList.toggle("rm-active",col===c));
+    const compare=after&&!custom;
     cells.forEach((line,r)=>line.forEach((el,c)=>{
-      el.classList.toggle("rm-origin",!custom&&after&&r===ex.start[0]&&c===ex.start[1]);
-      el.setAttribute("aria-pressed",String(row===r&&col===c));
+      const current=row===r&&col===c;
+      el.classList.toggle("rm-origin",compare&&r===ex.start[0]&&c===ex.start[1]);
+      el.classList.toggle("rm-now",compare&&current);
+      el.setAttribute("aria-pressed",String(current));
     }));
+    const sameChance=row===ex.start[0];
+    hint.textContent=!compare?"Select any cell to explore the matrix.":
+      sameChance?"→ Less harm · Same likelihood":"↓ Less likely · Same severity";
     result.textContent=custom?"Explore · "+level+" risk":after?initial+" → "+level+" risk":level+" risk";
-    reading.textContent=chance+" likelihood · "+impact.toLowerCase()+" severity";
+    reading.textContent=!compare?chance+" likelihood · "+impact.toLowerCase()+" severity":
+      sameChance?"Severity · "+severity[ex.start[1]][0]+" → "+impact:
+      "Likelihood · "+likelihood[ex.start[0]][0]+" → "+chance;
     note.textContent=custom?
       `The event ${meaning}, with ${harm}. ${level==="High"||level==="Serious"?"Change the plan and reassess before proceeding.":"Look for more ways to reduce exposure and assess the rest of the flight."}`:
       after?ex.revised:ex.initial;

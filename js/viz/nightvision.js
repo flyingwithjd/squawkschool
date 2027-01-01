@@ -59,19 +59,22 @@ function receptor(i,cone,active){
 }
 function cutaway(mode,view){
   const x=view==="at"?180:100;
+  const direct=view==="at",targetY=direct?198:188;
   // A target to the right of fixation projects to the left of the central
   // retina. Keep the fovea fixed on this inset as gaze moves in the sky.
   return box(0,134,360,142,"#0c1724","none",0)+
-    label(16,159,"Retina",metal,"start",14)+label(344,159,"Enlarged",dim,"end",14)+
+    label(12,158,"Retina",metal,"start",14)+
+    label(346,158,mode==="dark"?"Rods active":mode==="sun"?"Cones active":"Rods + cones",mode==="dark"?blue:mode==="sun"?gold:ink,"end",14)+
     path("M11 184H122C156 184 151 196 180 196S204 184 238 184H349V238H238C208 238 209 248 180 248S151 238 122 238H11Z",edge,1,"#162639")+
     path("M11 231H123C152 231 152 241 180 241S208 231 238 231H349",steel,1.1)+
     many(33,k=>{
       const i=k-16,cone=Math.abs(i)<4||Math.abs(i)%5===0;
       return receptor(i,cone,mode==="dusk"||(cone?mode==="sun":mode==="dark"));
     })+
-    arrow(x,163,x,x===180?196:187,ink,1.8,6)+label(x,153,"Image",ink,"middle",14)+
+    box(x-15,targetY,30,42,"#f7fbff12",ink,5)+
+    arrow(x,163,x,targetY-3,ink,1.8,6)+label(x,153,"Image",ink,"middle",14)+
     path("M24 240V245H113V240M247 240V245H336V240",blue,1)+
-    label(68,264,"More rods",blue,"middle",14)+label(180,267,"Fovea",gold,"middle",14)+
+    label(68,264,"More rods",blue,"middle",14)+label(180,267,"Fovea · cones",gold,"middle",13)+
     label(292,264,"More rods",blue,"middle",14);
 }
 
@@ -81,7 +84,7 @@ const message={
   sun:["Fine detail","Cones in the center resolve the airplane best in bright light. Compare a direct look with a glance to the side. Off center the image falls away from the area of sharpest vision."],
   dusk:["Less contrast","Both rods and cones contribute in twilight. You can still see some color, but fine detail is harder to pick out. A long stare is a poor search strategy."],
   at:["Light can vanish","The faint light falls on the cone-rich center, where there are no rods. Move your gaze about 10° to the left. Watch the light, then see where its image falls."],
-  off:["Light returns","The target stays put. Looking to the left shifts its image onto a region rich in sensitive rods. Try Stare and watch the same spot as the ring fills."],
+  off:["Light returns","The light is now to the right of your gaze. Its image falls to the left of the fovea, where rods pick up faint light. Try Stare and watch the same spot as the ring fills."],
   sunHold:["Look directly for detail","Holding your gaze off to the side won’t sharpen the airplane’s outline. Try Direct. In daylight, you can pick out more detail at the center of your vision."],
   duskHold:["The light is still there","At twilight, rods and cones are both working. Keep Stare selected and switch to Dark sky. Watch the light as the ring fills."],
   hold:["Light fades again","Even off center, a faint light can fade if you stare. Keep shifting your gaze every 2–3 seconds or sooner. Try Glance to pick it up again."]

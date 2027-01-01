@@ -59,7 +59,8 @@ function profile(strong,distant) {
     (distant?rain(farX,true,true):"")+rain(nearX,strong,false)+aircraft()+travel+
     signal(nearX)+(distant&&!strong?signal(farX):"")+absorbed+
     label(12,20,"Outside",ink,"start",14)+
-    label(nearX,135,"Near",ink,"middle",14.5)+label(farX,135,"Far",ink,"middle",14.5);
+    label(nearX,135,"Near · echo",blue,"middle",14.5)+
+    label(farX,135,!strong&&distant?"Far · echo":"Far · no echo",!strong&&distant?blue:gold,"middle",14.5);
 }
 function echo(x,heavy,angle){
   return group(path("M-30 -5L-27 -16 -16 -15 -12 -26 -2 -22 9 -28 23 -22 20 -14 32 -10 27 2 32 9 25 20 14 18 9 26 0 21 -14 24 -17 17 -29 14 -25 4Z","#428972",1.25,"#20574c")+

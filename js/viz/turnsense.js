@@ -15,7 +15,7 @@ const steps={
 
 function track(k){
   const [x,y,hdg]={
-    straight:[0,49,0], start:[6.8,-30.9,25], steady:[47.65,-70.65,68], stop:[111,-76,90]
+    straight:[0,27,0], start:[6.8,-30.9,25], steady:[47.65,-70.65,68], stop:[111,-76,90]
   }[k];
   const d="M0 85V0A76 76 0 0 1 76 -76H138";
   const base=box(-35,-119,179,210,"#0f2032","none",0)+
@@ -23,14 +23,13 @@ function track(k){
     path("M-12 -55L33 -34L37 -20L85 7L126 32L142 68 M-9 -49L29 -30L33 -16L81 11L124 36L138 72","#244b6b",1.6)+
     many(13,i=>line(80+i*4,42+i*3,88+i*4,30+i*3,edge,.65));
   const segment={
-    straight:"M0 85V49",start:"M0 85V0A76 76 0 0 1 6.8 -30.9",
-    steady:"M0 85V0A76 76 0 0 1 47.65 -70.65",stop:d
+    straight:"M0 85V27",start:"M0 85V0A76 76 0 0 1 6.8 -30.9",
+    steady:"M0 85V0A76 76 0 0 1 47.65 -70.65",stop:"M0 85V0A76 76 0 0 1 76 -76H111"
   }[k];
   return group(base+path(d,edge,3)+path(segment,blue,3)+
     many(3,i=>group(path("M-4 3L0 -2 4 3",metal,1.4),...bearing(76,0,-79+i*18,76),11+i*18))+
     arrow(129,-76,137,-76,metal,1.7,6)+
-    group(dot(0,0,31,"#0d1d2e9f",blue,.85)+overhead(0,0,57,hdg),x,y)+
-    box(36,35,106,49,shadow,edge,5)+label(89,51,"Flight path",dim,"middle",14)+label(89,74,steps[k][1],ink,"middle",15),35,119);
+    group(dot(0,0,30,"#0d1d2e9f",blue,1.3)+overhead(0,0,57,hdg),x,y),35,137);
 }
 function canal(k){
   const sign=k==="start"?1:k==="stop"?-1:0;
@@ -45,16 +44,34 @@ function canal(k){
   const membrane=path(`M-13 70Q-8 54 ${-8+sign*14} 40Q${sign*13} 36 ${8+sign*14} 40Q8 54 13 70Z`,c,1.5,sign?"#644727":"#234761")+
     many(5,i=>path(`M${-8+4*i} 71Q${-7+3.5*i} 63 ${-6+i*3+sign*9} 54`,ink,1.1))+
     path("M-15 69Q0 65 15 69L13 74Q0 79 -13 74Z",metal,1.2,steel);
-  return group(rim+fluid+membrane+label(0,-8,"Turn",dim,"middle",14)+label(0,14,"sensor",dim,"middle",14)+
-    label(0,101,steps[k][2],c,"middle",16),270,90);
+  return group(rim+fluid+membrane+label(0,-6,"Turn",dim,"middle",14)+label(0,13,"sensor",dim,"middle",14),270,105);
 }
+
+// Keep the two answers on the same baseline. The map shows the arc flown
+// so far, while these symbols describe only the current instant.
+function direction(text,x,color){
+  const sign=text==="Left turn"?-1:text==="Right turn"?1:0;
+  const icon=sign?
+    path("M0 10V5Q0 -6 "+sign*9+" -6",color,2)+arrow(sign*7,-6,sign*14,-6,color,2,5):
+    arrow(0,10,0,-9,color,2,5);
+  const size=text.length>12?15:16;
+  const left=x-text.length*size*.3-11;
+  return group(icon,left-(sign*6),216)+label(x+12,222,text,color,"middle",size);
+}
+
 export function mount(host,{initial}={}){
-  const {F,draw}=weatherWindow(host,"turn-sense","Inner ear",210,"PHAK 17-7");
+  const {F,draw}=weatherWindow(host,"turn-sense","Inner ear",237,"PHAK 17-7");
   const choice=chips(F.ctrl,Object.entries(steps).map(([k,[n]])=>[k,n]),initial?.phase??"straight",render,{label:"Turn phase"});
   function render(){
     const k=choice.value,[,real,felt,title,why]=steps[k];
-    draw(track(k)+line(179,0,179,210,edge)+canal(k),
-      "From above. "+real+". "+felt+". "+why,title,why,
+    const mismatch=k==="steady"||k==="stop",color=mismatch?gold:blue;
+    const captions=box(0,0,360,29,shadow,"none",0)+
+      label(90,20,"Flight path",blue,"middle",16)+label(270,20,"You feel",color,"middle",16)+
+      box(0,196,360,41,shadow,"none",0)+line(0,196,360,196,edge)+line(180,0,180,237,edge)+
+      dot(180,216,12,shadow,color)+path("M175 213H185M175 219H185",color,1.7)+
+      (mismatch?line(176,224,184,208,color,1.8):"");
+    draw(track(k)+captions+direction(real,84,blue)+canal(k)+direction(felt,276,color),
+      "From above. Flight path — "+real+". Sensation — "+felt+". "+why,title,why,
       "One semicircular canal is shown from above. Blue arrows show fluid motion relative to the canal. Deflection is exaggerated.");
   }
   render();

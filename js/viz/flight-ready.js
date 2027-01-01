@@ -54,8 +54,8 @@ const phone=ok=>box(-17,-23,30,47,"#18283b",metal,5)+box(-14,-17,24,34,shadow,ed
 
 export function mount(host,{initial}={}){
   const {F,draw}=weatherWindow(host,"flight-ready","Rework the trip",219,"PHAK 2");
-  const grid=h("div",{class:"task-grid"});
-  F.ctrl.append(h("span",{class:"label"},"Change one thing at a time"),grid);
+  const grid=h("div",{class:"task-grid"}),status=h("span",{class:"label","aria-live":"polite"});
+  F.ctrl.append(status,grid);
   const items=choices.map(([id,name,area])=>{
     const item=chips(grid,[[id,name]],initial?.[id]===true?id:null,render,{label:name,toggle:true});
     item.el.firstElementChild.append(h("small",{},area));
@@ -69,10 +69,15 @@ export function mount(host,{initial}={}){
       many(4,i=>{
         const x=45+i*90, color=done[i]?green:gold;
         return (i?line(x-45,127,x-45,211,edge,.9):"")+
+          (done[i]?box(x-42,123,84,92,"#112b2d","#2b5751",5)+
+            group(dot(0,0,9,shadow,green)+path("M-4 0L-1 3 5 -4",green,2),x+30,135):"")+
           group([moon,dial,cloud,phone][i](done[i]),x,157)+
           label(x,206,names[i],color,"middle",15);
       });
     const pending=choices.filter((_,i)=>!done[i]).map(x=>x[2]);
+    status.textContent=pending.length===4?"PAVE · Change one thing":
+      pending.length===0?"PAVE · Recheck the flight":
+      pending.length===1?"1 concern remains":pending.length+" concerns remain";
     const title=pending.length?"Wait on the ground":"Assess the new flight";
     const reason=pending.length===4?"A friend is waiting. You’re tired, short of fuel for the trip and the route is fogged in. What would refueling alone change?":
       pending.length?"Still to address — "+pending.join(", ")+". "+
