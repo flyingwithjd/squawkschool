@@ -28,11 +28,19 @@ function icon(el,name) {
 
 // The 2D diagram always shares the same lesson state. Only the camera and
 // playhead belong here. No simulation timers tick behind a closed lesson.
-export function flightView(F,{diagram,views,duration=0,loop:repeat=true,start=0,render,onView}) {
+export function flightView(F,{diagram,views,duration=0,loop:repeat=true,start=0,render,onView,stops,phase}) {
+  // Respond to deliberate choices only. Restoring a lesson or adjusting a
+  // slider must not scroll the picture away from the learner's finger.
+  F.ctrl.addEventListener("click",e=>{
+    if(e.target.closest("button.chip"))showPlayback(F.stage);
+  });
   const canvas=h("canvas",{class:"flight-scene",role:"img",tabindex:"0",title:"Drag to rotate or use the arrow keys"});
   const ctx=canvas.getContext("2d");
   if(!ctx) return {active:false,select(){},restart(){},draw(){},block(){},show(){},manual(){}};
   let index=0, [,az,el]=views[0], paused=reduced(), t=paused?start:0, active=true, blocked=false;
+  // Reduced motion opens on a useful still. If the learner opts into
+  // playback, show the whole maneuver unless they picked a specific frame.
+  let preview=paused&&!repeat;
   let initialized=false, accumulator=0, factor=2, drag, manual=false;
   const options=views.map(([label],i)=>h("button",{type:"button",onclick:()=>{select(i);showPlayback(F.stage)}},label));
   const flat=h("button",{type:"button",class:"flight-diagram",onclick:()=>{select(-1);showPlayback(F.stage)}},"Diagram");
@@ -41,14 +49,19 @@ export function flightView(F,{diagram,views,duration=0,loop:repeat=true,start=0,
   const cue=h("span",{class:"flight-cue","aria-hidden":"true"},"Drag to rotate");
   heading?.before(cue);
   const play=h("button",{type:"button",onclick:()=>{
-    if(t>=1)t=0;
+    if(t>=1||preview)t=0;
+    preview=false;
     paused=!paused;
     if(!paused)showPlayback(F.stage);
     paint();sync();
   }});
   const seek=h("input",{type:"range",min:0,max:1000,step:1,value:t*1000,"aria-label":"Animation progress",
     oninput:()=>scrub(Number(seek.value)/1000)});
-  const step=h("button",{type:"button",onclick:()=>scrub(t>=1?0:Math.min(1,t+.05))});
+  const step=h("button",{type:"button",onclick:()=>{
+    const frames=stops?.();
+    scrub(t>=1?0:frames?frames.find(v=>v>t)??1:Math.min(1,t+.05));
+    showPlayback(F.stage);
+  }});
   icon(step,"Step");
   const timeline=h("div",{class:"flight-timeline"},play,seek,step);
   const hint=h("div",{class:"flight-hint",hidden:true});
@@ -73,7 +86,8 @@ export function flightView(F,{diagram,views,duration=0,loop:repeat=true,start=0,
     if(duration) {
       const value=Math.round(1000*t);
       seek.value=value;
-      seek.setAttribute("aria-valuetext",Math.round(t*100)+"%");
+      const label=phase?.(t);
+      seek.setAttribute("aria-valuetext",Math.round(t*100)+"%"+(label?" · "+label:""));
     }
   }
   const driver=duration?loop(F,(_,delta)=>{
@@ -86,14 +100,14 @@ export function flightView(F,{diagram,views,duration=0,loop:repeat=true,start=0,
       else { t=1;paused=true;sync(); }
     }
     paint();
-  },{always:true}):null;
+  },{always:true,threshold:repeat?0:.6}):null;
   function sync(){
     if(!duration)return;
     const moving=active && initialized && !paused && !blocked && !manual;
     icon(play,paused?(t>=1?"Replay":"Play"):"Pause");
     if(moving)driver.start();else driver.stop();
   }
-  function scrub(v){paused=true;t=v;sync();paint()}
+  function scrub(v){preview=false;paused=true;t=v;sync();paint()}
   function select(i){
     const changed=active!==(i!==-1);
     index=i;
@@ -174,6 +188,7 @@ export function flightView(F,{diagram,views,duration=0,loop:repeat=true,start=0,
     },
     restart(){
       if(!repeat&&!reduced()&&play.title==="Replay")paused=false;
+      preview=paused&&!repeat;
       t=paused?start:0; accumulator=0;
       paint();sync();
     }

@@ -4710,7 +4710,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
   aspect-ratio:360 / 250 !important; min-height:0; max-height:none; background:#0d1724;
 }
 .viz .stage canvas.flight-scene {
-  position:absolute; inset:0; width:100%; height:100%; cursor:grab; touch-action:pan-y pinch-zoom;
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain; cursor:grab; touch-action:pan-y pinch-zoom;
 }
 .viz .stage canvas.flight-scene:active {cursor:grabbing}
 .flight-cue {display:none}
@@ -4731,6 +4731,34 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .flight-timeline {border-top:1px solid #263445}
 .flight-timeline button {min-width:44px; display:grid; place-content:center; color:var(--gold,#ffc459)}
 .flight-timeline input[type=range] {flex:1; width:auto; min-width:0; height:40px; margin:0; accent-color:#ffbd53; cursor:ew-resize}
+@media (orientation:landscape) and (max-height:540px) {
+  .reader .viz.flight-active .stage,
+  .reader .viz.paired.flight-active > .viz-picture > .stage {
+    max-height:max(168px,calc(100svh - var(--jump-top) - 54px - var(--flight-bottom,0px)));
+  }
+  .reader .flight-strip {display:flex; flex-wrap:wrap}
+  .reader .flight-cameras {flex:1 0 auto; padding:0 3px; gap:0}
+  .reader .flight-cameras button {padding-inline:4px; font-size:13px}
+  .reader .flight-timeline {flex:1 1 158px; min-width:0; border-top:none; padding:0 3px}
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:760px) {
+  .reader .viz.flight-active {--flight-bottom:calc(56px + env(safe-area-inset-bottom))}
+  @container lesson-visual (min-width:472px) {
+    .reader .viz.paired.flight-active {display:block}
+    .reader .viz.paired.flight-active > .viz-picture {display:grid; grid-template-columns:minmax(0,1fr) 200px}
+    .reader .viz.paired.flight-active > .viz-picture > :not(.stage,.flight-strip) {grid-column:1/-1}
+    .reader .viz.paired.flight-active > .viz-picture > .stage {
+      max-height:max(174px,calc(100svh - var(--jump-top) - var(--flight-bottom) - 6px));
+      align-self:center;
+    }
+    .reader .viz.paired.flight-active .flight-strip {
+      flex-flow:column; justify-content:center; border-left:1px solid var(--line);
+    }
+    .reader .viz.paired.flight-active .flight-cameras {display:grid; grid-template-columns:1fr 1fr; flex:none; gap:1px}
+    .reader .viz.paired.flight-active .flight-diagram {border-left:none}
+    .reader .viz.paired.flight-active .flight-timeline {flex:none; border-top:1px solid #263445}
+  }
+}
 @container (max-width:390px) {
   .flight-cameras {padding:0 3px; gap:0}
   .flight-cameras button {padding:5px 3px; font-size:13px}

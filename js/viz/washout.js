@@ -66,6 +66,7 @@ export function washout(ctx,{az,el,t},{root,tip,separated},critical){
       stroke(ctx,[at(x),at(x-15)],blue,1.55);
       pointer(ctx,at(x-10),at(x-15),blue,4);
     }
+    ctx.clearRect(135,47,90,12);
     note(ctx,180,53,"Relative wind",dim,12);
     stroke(ctx,[[65,202],[96,202]],gold,2,null,[5,3]);
     note(ctx,104,202,`Root ${root}°`,gold,14,"left");

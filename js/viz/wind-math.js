@@ -6,6 +6,13 @@ export const bearing = value => String(circle(Math.round(value)) || 360).padStar
 export const runway = degrees => String((Math.round(circle(degrees) / 10) % 36) || 36).padStart(2,"0");
 const clean = value => Math.abs(value) < 1e-8 ? 0 : value;
 
+// Keep the displayed component on the same side of the limit as the
+// comparison. At 45° a 17 kt wind gives 12.02 kt across a 12 kt limit.
+export function windKnots(value,limit) {
+  const kt=Math.abs(value), rounded=Math.round(kt*10+1e-8)/10;
+  return (rounded===limit&&clean(kt-limit)!==0?kt.toFixed(2):rounded)+" kt";
+}
+
 export function windTriangle(course, from, kt, tas) {
   const angle = circle(from - course + 180) - 180;
   const cross = clean(kt * Math.sin(angle * rad));

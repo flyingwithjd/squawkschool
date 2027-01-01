@@ -2,7 +2,7 @@
 // two paths at different times. They do not depict longitudinal spacing.
 // The rear section is a qualitative snapshot, never a separation clock.
 import { s } from "../core/util.js?v=9342e66129";
-import { frame,slider,chips,sceneClock,showPlayback } from "./base.js?v=9342e66129";
+import { frame,slider,chips,sceneClock } from "./base.js?v=9342e66129";
 import { flightView } from "./flight-view.js?v=9342e66129";
 import { wakeScene } from "./wake-scene.js?v=9342e66129";
 import { path,box,dot,group,many,line,arrow,poly,label,tick,blue,dim,gold,ink,red,bg,rad } from "./plot.js?v=9342e66129";
@@ -144,7 +144,6 @@ export function mount(host,opts={}){
     if(view.active)view.select(mode==="xw"?1:0);
     view.restart();
     draw();
-    showPlayback(F.stage);
   },{label:"Same-runway situation"});
   const wind=slider(F.ctrl,{label:"Crosswind",min:-8,max:8,value:state.wind??3,fmt:windName,oninput:draw});
   const position=slider(F.ctrl,{label:"Jet position",min:0,max:100,value:state.position??72,fmt:progress,oninput:draw});

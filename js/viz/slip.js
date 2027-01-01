@@ -1,6 +1,6 @@
 // The 3D view and the diagram share one approach. Crab uses 65 KTAS
 // and the crosswind component. Angles and distances are schematic.
-import {frame,chips,slider,svg,showPlayback} from "./base.js?v=9342e66129";
+import {frame,chips,slider,svg} from "./base.js?v=9342e66129";
 import {s,h} from "../core/util.js?v=9342e66129";
 import {tailView,mainTireOffset,aircraft,overhead,hangar,ridges,pine,halo,metal,steel,edge,shadow} from "./drafting.js?v=9342e66129";
 import {arrow,path,line,blue,gold,dim,dot,group,label,ink,many,green,box,rad} from "./plot.js?v=9342e66129";
@@ -9,7 +9,7 @@ import {shortFinal} from "./runway-view.js?v=9342e66129";
 import {paintNumber} from "./number-paint.js?v=9342e66129";
 import {flightView,projector,skyhawk,airframe,worldPoint} from "./flight-view.js?v=9342e66129";
 import {stroke as contour,mark,pointer} from "./flight-ink.js?v=9342e66129";
-import {windTriangle,runway,bearing,circle} from "./wind-math.js?v=9342e66129";
+import {windTriangle,runway,bearing,circle,windKnots} from "./wind-math.js?v=9342e66129";
 
 const offset=n=>n>0?"Right":n<0?"Left":"";
 export function approach(mode,kt){
@@ -60,7 +60,7 @@ function windCheck(conditions){
   const {course,from,kt,personal}=conditions;
   const {head,cross}=windTriangle(course,from,kt,65);
   const tooMuch=Math.abs(cross)>personal+1e-8, tail=head<0;
-  const show=n=>Math.round(Math.abs(n)*10)/10+" kt";
+  const show=n=>windKnots(n,personal);
   const key=runway(course);
   const bars=(x,y,name,value,color)=>label(x,y,name,dim,"start",15)+
     label(327,y,show(value),color,"end",16)+box(x,y+11,296,9,"#273c53")+
@@ -312,15 +312,18 @@ function headingInset(ctx,pose){
   vector(ctx,[0,-10],[0,-25],noseColor,1.85);
   ctx.restore();
 }
-function landingNote(ctx,pose,kt,t){
+function landingPhase(kt,t){
   const up=offset(kt),down=offset(-kt);
-  const [title,detail]=!kt?
+  return !kt?
     ["Wings level","Both main wheels come down together."]:
     t<.1?["Start in a crab","The nose points into the wind."]:
     t<.45?[`Lower the ${up.toLowerCase()} wing`,`${down} rudder brings the nose in line.`]:
     t<.78?["Hold the centerline",`${up} bank stops the drift to the ${down.toLowerCase()}.`]:
     t<1?[`${up} wing stays low`,"Watch the gap under each wheel."]:
     [`${up} main touches first`,`${down} main is still above the runway.`];
+}
+function landingNote(ctx,pose,kt,t){
+  const [title,detail]=landingPhase(kt,t);
   ctx.fillStyle="#0c1622";ctx.fillRect(0,191,360,59);
   headingInset(ctx,pose);
   stroke(ctx,[0,191],[360,191],"#36516c");
@@ -422,6 +425,9 @@ function approachView(ctx,{az,el,t},mode,kt){
     ctx.beginPath();ctx.arc(x,y,9,0,2*Math.PI);ctx.stroke();
     stroke(ctx,[x,y+9],[x,220],noseColor,1.15);
     caption(ctx,x,233,offset(kt)+" main first",noseColor);
+  }else if(overhead&&side){
+    ctx.fillStyle="#0c1622ec";ctx.fillRect(0,217,360,33);
+    caption(ctx,180,233,landingPhase(kt,t)[0],wheel?noseColor:white);
   }else if(!overhead){
     caption(ctx,180,233,mode==="fwd"?"Recover before landing":side?(!kt?"Both mains together":t<.45?"From crab to sideslip":"Nose aligned · no drift"):
       kt?"Align the nose before touchdown":"Nose aligned",trackColor);
@@ -453,7 +459,6 @@ export function mount(host,{mode="side",draft={},conditions}={}){
     }
     V.restart();
     draw();
-    showPlayback(F.stage);
   },{label:"Technique"});
   let wd,speed;
   if(conditions){
@@ -489,6 +494,10 @@ export function mount(host,{mode="side",draft={},conditions}={}){
   const V=flightView(F,{
     diagram:art,views:[["Above",180,76],["Rear",180,2.5],["Side",95,8]],
     duration:7.5,loop:false,start:.58,
+    // Step through the transition, stabilized slip, roundout and contact.
+    // The slider still gives fine control between these teaching frames.
+    stops:()=>st.mode==="side"?[.28,.58,.88,1]:null,
+    phase:t=>!blocked&&st.mode==="side"?landingPhase(check?check.kt:st.kt,t).join(". "):"",
     render(ctx,view){
       if(blocked)brief(ctx,check);
       else{

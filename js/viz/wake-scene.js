@@ -159,6 +159,12 @@ export function wakeScene(ctx,{az,el,t},mode,wind){
   if(cross){
     const label=wind?`${Math.abs(wind)} kt from the ${wind>0?"left":"right"}`:"Calm";
     note(ctx,180,16,label,gold,14);
+    // In profile, both cores project onto the same strip of pixels.
+    // Don't identify one with a ring that also surrounds the other.
+    if(Math.hypot(rear,side*depth)<.38){
+      note(ctx,180,233,"Choose Behind to see both vortices",ink,13);
+      return;
+    }
     if(wind){
       const sign=Math.sign(wind);
       const [ux,uy]=p(0,0,1),[vx,vy]=p(0,0,0);

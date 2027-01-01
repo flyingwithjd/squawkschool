@@ -1,6 +1,6 @@
 // AFH 5, figs 5-16 through 5-18. Conceptual 3/4 view, elapsed time
 // and size deliberately uncalibrated. No turn count is a cue to act.
-import { frame,chips,showPlayback } from "./base.js?v=9342e66129";
+import { frame,chips } from "./base.js?v=9342e66129";
 import { flightView,projector,skyhawk } from "./flight-view.js?v=9342e66129";
 import { s } from "../core/util.js?v=9342e66129";
 import { path,line,many,label,box,dot,grid,ink,dim,group,rad } from "./plot.js?v=9342e66129";
@@ -222,10 +222,8 @@ export function mount(host,opts={}){
   const plot=s("svg",{viewBox:"0 0 360 254",class:"full",role:"img"},F.stage);
   const options=Object.entries(states).map(([k,v])=>[k,v[0]]);
   options.push(["compare","Compare"]);
-  const view=chips(F.ctrl,options,opts.draft?.state?.phase||opts.phase||"entry",()=>{
-    draw();
-    showPlayback(F.stage);
-  },{label:"Spin phases and spiral comparison"});
+  const view=chips(F.ctrl,options,opts.draft?.state?.phase||opts.phase||"entry",draw,
+    {label:"Spin phases and spiral comparison"});
   const V=flightView(F,{diagram:plot,views:[["Quarter",112,49],["Side",90,4],["Above",180,89]],
     duration:7,loop:true,start:.575,render:(ctx,camera)=>render(ctx,view.value,camera)});
   let last=view.value;

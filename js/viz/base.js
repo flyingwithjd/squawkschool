@@ -230,6 +230,18 @@ export function showPlayback(stage) {
   const rail=stage.closest(".reader")?.querySelector(":scope > .prog");
   if(!rail)return;
   const top=rail.getBoundingClientRect().bottom, rect=stage.getBoundingClientRect();
+  if(stage.closest(".flight-active")){
+    // The lesson rail scrolls away on short screens. Its current position
+    // is not the boundary of the visible page in that layout.
+    const start=parseFloat(getComputedStyle(stage).scrollMarginTop)||top;
+    const nav=document.querySelector(".top > .nav")?.getBoundingClientRect();
+    const bottom=nav?.top>start?nav.top:innerHeight;
+    const strip=stage.nextElementSibling;
+    const end=strip?.matches(".flight-strip")?strip.getBoundingClientRect().bottom:rect.bottom;
+    if(rect.top<start-13||rect.bottom>bottom||(end>bottom&&end-rect.top<=bottom-start))
+      window.scrollBy({top:rect.top-start,behavior:"instant"});
+    return;
+  }
   if(rect.top+20<top){
     stage.scrollIntoView({block:rect.height>innerHeight-top?"center":"start",behavior:"instant"});
   }
@@ -258,10 +270,15 @@ export function traceControl(scene, slot, name) {
 
 // Animation loop that only runs while the visual is on screen and motion is allowed.
 // fn(now, dt) may return false to stop. Returns { start, stop }.
-export function loop(F, fn, { always = false } = {}) {
+export function loop(F, fn, { always = false, threshold = 0 } = {}) {
   let raf = 0, vis = false, on = true, last = 0;
   const tick = (now) => { raf = 0; if (!on || !vis) return; const dt = last ? Math.min(64, now - last) : 16; last = now; if (fn(now, dt) === false) { on = false; return; } if (on && !raf) raf = requestAnimationFrame(tick); };   // never double-schedule if fn() called start()
-  const io = new IntersectionObserver((es) => { vis = es[0].isIntersecting; last = 0; if (vis && on && !raf) raf = requestAnimationFrame(tick); });
+  const io = new IntersectionObserver(es=>{
+    const entry=es.at(-1);
+    vis=entry.isIntersecting && entry.intersectionRatio>=threshold;
+    last=0;
+    if(vis && on && !raf)raf=requestAnimationFrame(tick);
+  },{threshold});
   io.observe(F.stage);
   const api = { start() { if (!always && reduced()) { fn(performance.now(), 0); return; } on = true; if (vis && !raf) raf = requestAnimationFrame(tick); }, stop() { on = false; cancelAnimationFrame(raf); raf = 0; } };
   F.on(() => { api.stop(); io.disconnect(); });

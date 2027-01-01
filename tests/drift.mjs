@@ -127,6 +127,10 @@ await diagramTest(async({p,open,fit,press})=>{
   await time.fill("0");
   assert.deepEqual(await readout(),["Level","Coordinated","Right 9°"]);
   const crab=await pixels();
+  for(const stage of ["Lower the right wing","Hold the centerline","Watch the gap","Right main touches first","Start in a crab"]){
+    await camera("Step forward");
+    assert.ok((await time.getAttribute("aria-valuetext")).includes(stage),stage);
+  }
   await time.fill("300");
   assert.deepEqual(await readout(),["Right low","Left","Aligning"]);
   assert.ok((await pixels())!==crab);
@@ -210,6 +214,10 @@ await diagramTest(async({p,open,fit,press})=>{
   assert.match(await runway.getAttribute("aria-label"),/Crosswind above limit.*Headwind 23 kt/);
   assert.ok(await landing.locator(".flight-cameras").isHidden());
   await landing.locator('input[aria-label="Wind speed"]').fill("15");
+  assert.ok(await landing.locator(".flight-cameras").isVisible());
+  await landing.locator('input[aria-label="Wind speed"]').fill("13");
+  await landing.locator('input[aria-label="Wind from"]').fill("320");
+  assert.match(await runway.getAttribute("aria-label"),/9\.96 kt from right/i);
   assert.ok(await landing.locator(".flight-cameras").isVisible());
   const f=await open("fl6/rect",".track-scene");
   const bankShown=()=>f.locator("[data-bank-view]").evaluate(g=>Math.round(g.transform.baseVal.getItem(0).angle));

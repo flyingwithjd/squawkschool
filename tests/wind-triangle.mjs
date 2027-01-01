@@ -85,6 +85,22 @@ try {
     assert.equal(await v.locator(".over").count(),0);
     if(width<=600)await tap(btn("Components"));
     await check();
+    // Ordinary rounding to tenths would make every one of these read
+    // 12 kt, in conflict with the dial's limit marker and the warning.
+    for(const [wd,kt,shown,side,note] of [
+      [45,17,"12.02","right","Both ends exceed"],
+      [325,21,"12.05","left","Both ends exceed"],
+      [85,12,"11.95","right","Below your crosswind limit"],
+      [30,24,"12","right","At your limit"]
+    ]) {
+      await fill(1,wd);await fill(2,kt);
+      assert.equal((await values())[0],shown+" kt"+from+" "+side);
+      const svg=v.locator("svg.full");
+      assert.ok((await svg.getAttribute("aria-label")).includes(shown+" kt from "+side+" crosswind"));
+      assert.ok((await svg.locator("text").allTextContents()).includes(shown+" kt from "+side[0].toUpperCase()));
+      assert.ok((await v.locator(".wind-note").textContent()).startsWith(note));
+      await check();
+    }
     await fill(2,0);
     assert.deepEqual(await values(),["0 kt","0 kt","12 kt"]);
     await check();

@@ -1,7 +1,7 @@
 // Four separate causes, four controlled comparisons (PHAK 5). Positions
 // and angles are exaggerated. No summing forces or prescribing a rudder input.
 import {s} from "../core/util.js?v=9342e66129";
-import {frame,chips,slider,tween,traceControl,showPlayback} from "./base.js?v=9342e66129";
+import {frame,chips,slider,tween,traceControl} from "./base.js?v=9342e66129";
 import {gold,ink,dim,blue,bg,red,box,dot,path,poly,group,line,label,arrow,many,tick,rad} from "./plot.js?v=9342e66129";
 import {tailView,overhead,edge,steel,metal,shadow,ridges,aircraft,hangar,pine,halo} from "./drafting.js?v=9342e66129";
 import {flightView,projector,skyhawk,airframe} from "./flight-view.js?v=9342e66129";
@@ -245,7 +245,7 @@ function propScene(c,{az,el,t},mode,power,angle,pitch){
     pilotDisc(c,spin,gyro,gyro?pitch:angle);
   }
   const axis=pf?airframe(project,{yaw:pose.yaw}):project;
-  const reference=roll?[axis(0,2,-18),axis(0,2,18)]:[axis(-19,0,0),axis(13,0,0)];
+  const reference=roll?[axis(-.3,2.6,-18),axis(-.3,2.6,18)]:[axis(-19,0,0),axis(13,0,0)];
   stroke(c,reference,dim,1.3,null,[4,4]);
   const flow=slip?helix(c,p,t,rate):null;
   flow?.(false);
@@ -270,6 +270,20 @@ function propScene(c,{az,el,t},mode,power,angle,pitch){
     const sweep=32+30*rate;
     vector(c,arcPoints(rim(p,5),face-sweep,face+sweep),action);
     vector(c,arcPoints(rim(p,7,-3),reaction+.75*sweep,reaction-.75*sweep),result);
+    // In the rear view measure the roll at the tips, where the change
+    // is largest. Keep the level reference fixed as the power changes.
+    if(Math.abs(az-180)<12&&Math.abs(el)<60){
+      for(const side of [-1,1]){
+        const [tx,ty]=p(-.3,2.6,side*18), [lx,ly]=axis(-.3,2.6,side*18);
+        const x=lx+side*11;
+        stroke(c,[[lx,ly],[x,ly]],dim,1.25);
+        if(Math.abs(ty-ly)>6){
+          stroke(c,[[x,ly],[x,ty]],result,1.8);
+          pointer(c,[x,ly],[x,ty],result,5);
+          stroke(c,[[tx,ty],[x,ty]],result,1);
+        }
+      }
+    }
     note(c,180,19,"Prop turns clockwise for the pilot",action,15);
     note(c,180,232,"Airframe rolls left",result,15);
   }else if(pf){
@@ -345,11 +359,6 @@ export function mount(host,{initial,goAround=false}={}){
     if(changed)chooseView();
     draw();
   },{label:"Power effects"});
-  // Only a deliberate mode choice should bring a cropped scene back
-  // into view. Restoring saved inputs must leave the page where it was.
-  effects.el.addEventListener("click",e=>{
-    if(e.target.closest("button"))showPlayback(F.stage);
-  });
   if(goAround)effects.el.classList.add("go-around");
   const power=slider(F.ctrl,{label:"Power",min:10,max:100,step:5,value:80,fmt:n=>n+"%",oninput:draw});
   const angle=slider(F.ctrl,{label:"Axis above airflow",min:0,max:15,value:initial?.angle??12,fmt:n=>n+"°",oninput:draw});
@@ -368,12 +377,14 @@ export function mount(host,{initial,goAround=false}={}){
     F.corner("tl",mode==="trim"?"Go-around":active?"3D · "+title:
       mode==="gyro"?"Propeller · pilot view":mode==="torque"?"From behind":"Overhead");
   }
+  const rear=["Rear",180,43];
   const V=flightView(F,{
-    diagram:chart,views:[["Quarter",236,22],["Rear",180,43],["Above",180,90],["Side",90,0]],
+    diagram:chart,views:[["Quarter",236,22],rear,["Above",180,90],["Side",90,0]],
     duration:5,start:.63,onView:heading,
     render(c,frame){propScene(c,frame,mode,power.value,angle.value,pitch.value);}
   });
   function chooseView(){
+    rear[2]=mode==="torque"?34:43;
     V.show(mode!=="trim");
     if(V.active){
       V.select(mode==="torque"?1:mode==="pf"?3:mode==="slip"&&goAround?2:0);
