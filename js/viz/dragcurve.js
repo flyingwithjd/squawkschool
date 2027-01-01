@@ -12,15 +12,22 @@ export function contributions(kt){
 }
 const series=[["induced","Induced",blue],["parasite","Parasite",green],["total","Total",gold]];
 function chart(w,height,v,selected){
-  const left=38, right=w-18, base=height-31, top=64, narrow=w<360;
+  const left=38, right=w-18, base=height-31, top=74, narrow=w<360;
   const x=k=>left+(k-lo)/(hi-lo)*(right-left), y=d=>base-(base-top)*d/2;
   const values=contributions(v);
-  // Keep all live numbers out of the plot so no readout rides over a curve.
+  // All three bars use the graph's 0–2 scale. The last bar stacks the
+  // other two so a student can see what makes the total curve turn up.
+  const gap=narrow?16:22, size=(w-16-gap*2)/3, unit=(size-16)/2;
+  const exact=Math.round(values.induced*100)+Math.round(values.parasite*100)===Math.round(values.total*100);
   const header=series.map(([key,title,color],i)=>{
-    const p=8+i*(w-16)/3, size=(w-16)/3;
-    return box(p+1,8,size-2,44,key===selected?color+"13":bg,key===selected?color+"aa":fine,6)+
-      label(p+size/2,24,title,color,"middle",narrow?11:12)+
-      label(p+size/2,44,values[key].toFixed(2)+"×",ink,"middle",15);
+    const p=8+i*(size+gap), start=p+8, split=start+unit*values.induced;
+    return box(p,7,size,53,key===selected?color+"13":bg,key===selected?color+"aa":fine,6)+
+      label(p+size/2,23,title,color,"middle",narrow?12:13)+
+      label(p+size/2,42,values[key].toFixed(2)+"×",ink,"middle",15)+
+      line(start,52,start+unit*2,52,fine,4)+
+      (i<2?line(start,52,start+unit*values[key],52,color,4):
+        line(start,52,split,52,blue,4)+line(split,52,start+unit*values.total,52,green,4))+
+      (i?label(p-gap/2,39,i===1?"+":exact?"=":"≈",dim,"middle",16):"");
   }).join("");
   const axes=many(5,i=>line(left,y(i/2),right,y(i/2),i===2?muted:fine,1,i===2?"4 4":"")+
       label(left-6,y(i/2)+4,(i/2).toFixed(1),dim,"end",11))+

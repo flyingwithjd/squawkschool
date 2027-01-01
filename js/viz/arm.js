@@ -13,7 +13,7 @@ export function balanceChange(arm, weight) {
 }
 
 export function mount(host,{initial}={}) {
-  const F=frame(host,{cls:"bag-arm",heading:true,corners:{tl:"Move one bag",tr:"Example load"}});
+  const F=frame(host,{cls:"bag-arm",heading:true,corners:{tl:"Bag & arm",tr:"Moment"}});
   const diagram=s("svg",{class:"full",role:"img"},F.stage);
   // A 0.45 inch shift would move less than a screen pixel at aircraft scale.
   // Give the actual balance point its own magnified scale with a before marker.
@@ -46,6 +46,7 @@ export function mount(host,{initial}={}) {
     "font-weight":500,"font-size":14,"text-anchor":anchor},diagram);
   const craft=s("image",{href:image},diagram);
   const datum=path("",soft,1.4,"4 4"), leader=path("",amber,1.5,"3 4");
+  const gravity=path("",amber,2.8), head=s("path",{fill:amber},diagram);
   const zero=label(soft,"end"), size=label(amber,"start"), load=label(amber,"start");
   const armLine=path("",amber,1.8), scale=path("",soft,1.4);
   // Project the balance station onto the same ruler as the luggage.
@@ -92,7 +93,11 @@ export function mount(host,{initial}={}) {
     set(old,{cx:barX(before)});set(distance,{x1:barX(before),x2:barX(cg)});
     const cx=x0+cg*step, cy=ruler-25;
     const pointerX=x0+100*step+18;
-    set(leader,{d:`M${x} 11V${cy-5}M${x} ${cy+6}V${ruler}`});
+    // Weight acts down. The arm is the horizontal distance to its line of action.
+    const point=planeY-16*zoom, stem=point-9-(point-35)*w/45;
+    set(leader,{d:`M${x} 11V${stem}M${x} ${planeY}V${cy-5}M${x} ${cy+6}V${ruler}`});
+    set(gravity,{d:`M${x} ${stem}V${point-6}`});
+    set(head,{d:`M${x} ${point}l-5 -10h10Z`});
     set(balance,{d:`M${cx} ${cy}H${pointerX}`});
     set(pin,{d:`M${cx} ${cy-7}l7 7 -7 7 -7 -7Z`});
     set(cgLabel,{x:pointerX+6,y:cy+5});
@@ -101,13 +106,14 @@ export function mount(host,{initial}={}) {
     set(load,{x:x+6,y:21});
     set(bag,{transform:`translate(${x} ${planeY})scale(${zoom})`});
     set(ref,{visibility:(a-start)*step>29*zoom?"visible":"hidden"});
-    size.textContent=a+" in";
+    size.textContent="Arm "+a+" in";
     load.textContent=w+" lb";
-    diagram.setAttribute("aria-label",`A ${w} pound bag is ${a} inches behind the firewall datum. The nose is on the left. The center of gravity is ${cg.toFixed(3)} inches aft of the datum.`);
+    F.corner("tr","Moment · "+format(moment)+" lb-in");
+    diagram.setAttribute("aria-label",`A ${w} pound bag is ${a} inches behind the firewall datum. Its moment is ${format(moment)} pound-inches. The nose is on the left. The center of gravity is ${cg.toFixed(3)} inches aft of the datum.`);
     arm.input.setAttribute("aria-valuetext",a+" inches aft of the datum");
     weight.input.setAttribute("aria-valuetext",w+" pounds");
     result.textContent=`${w} lb × ${a} in = ${format(moment)} lb-in`;
-    effect.textContent=delta ? `Moving the same bag ${a-start} inches aft adds ${format(delta)} lb-in of moment. Total weight stays the same.` :
+    effect.textContent=delta ? `Moving this ${w} lb bag ${a-start} inches aft adds ${format(delta)} lb-in of moment without adding any weight.` :
       "Weight × arm gives the bag’s moment. Move the bag aft. Watch the diamond on the enlarged scale to see how far the airplane’s balance point moves.";
     shift.textContent=delta ? `With ${format(total)} lb total, the center of gravity shifts ${Number(travel.toFixed(3))} in aft (${format(delta)} ÷ ${format(total)}).` :
       `The rest of the airplane weighs 1,985 lb at 42.30 in. With this bag the total is ${format(total)} lb.`;

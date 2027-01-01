@@ -6,9 +6,9 @@ import {windField} from "./windfield.js?v=9342e66129";
 import {bearing} from "./wind-math.js?v=9342e66129";
 import {advance,groundPath,groundSample,stepPosition} from "./ground-track.js?v=9342e66129";
 import {path,arrow,line,dot,group,box,label,blue,gold,ink,dim,many} from "./plot.js?v=9342e66129";
-import {overhead,edge,steel,shadow,halo} from "./drafting.js?v=9342e66129";
+import {overhead,tailView,edge,steel,shadow,halo} from "./drafting.js?v=9342e66129";
 
-const scale={point:.074,rect:.050,s:.040};
+const scale={point:.074,rect:.044,s:.040};
 const names={point:"Around a point",rect:"Rectangle",s:"S-turns"};
 const xy=({x,y},z)=>[180+x*z,148+y*z];
 const wing=v=>Math.round(Math.abs(v))===0?"":v>0?"R":"L";
@@ -57,6 +57,14 @@ export function mount(host,{mode="point",draft={},initial}={}){
   const readout=s("text",{x:180,y:286,"text-anchor":"middle","font-size":14},marker);
   const plane=s("g",{},art);
   const vector=s("g",{},art);
+  // The map can show the nose and track but a plan view hides the bank.
+  // Put a rear view immediately above the bank readout, off the flight path.
+  const horizon=s("g",{transform:"translate(313 266)"},art);
+  horizon.innerHTML=box(-41,-26,82,52,"#132538","#49617a",6)+
+    path("M-40 0H40V20Q40 25 35 25H-35Q-40 25 -40 20Z","none",0,"#0b1722")+
+    line(-40,0,40,0,dim,1,"4 3");
+  const wings=s("g",{"data-bank-view":""},horizon);
+  wings.innerHTML=tailView(0,0,0,.211);
   const info=h("div",{class:"viz-key axes-strip"});
   const values=["Groundspeed","Wind correction","Bank"].map(title=>{
     const v=h("b");info.append(h("div",{},h("span",{},title),v));return v;
@@ -110,6 +118,7 @@ export function mount(host,{mode="point",draft={},initial}={}){
     const d=groundSample(exercise(),u,from,kt);
     const [x,y]=xy(d,scale[mode]);
     plane.setAttribute("transform",`translate(${x},${y}) rotate(${d.heading})`);
+    wings.setAttribute("transform",`rotate(${d.bank})`);
     const hdg=bearing(d.heading),trk=bearing(d.track);
     const crab=wing(d.correction)?turnLabel(d.correction):"None";
     const bank=turnLabel(d.bank),gs=Math.round(d.gs)+" kt";
@@ -152,12 +161,16 @@ export function mount(host,{mode="point",draft={},initial}={}){
       u=next;
     }
     field.innerHTML=terrain(mode);
+    // The field and its traffic pattern use the same map scale. Leave
+    // clearance for the tips of both wings throughout all four corners.
+    if(mode==="rect")field.setAttribute("transform",`translate(180 148) scale(${z/.05}) translate(-180 -148)`);
+    else field.removeAttribute("transform");
     const goal=st.fixed?`<circle cx="180" cy="148" r="${1300*z}" fill="none" stroke="${blue}" stroke-width="1.5" stroke-dasharray="5 4"/>`:"";
     track.innerHTML=goal+`<g stroke-linecap="round">${lines}</g>${ticks}`;
     plane.innerHTML=dot(0,0,21,"#06121edd")+
-      arrow(0,-13,0,-34,blue,1.9,6)+overhead(0,0,55);
+      overhead(0,0,55)+arrow(0,-14,0,-35,blue,2.4,6);
     vector.innerHTML=label(338,23,"N",ink)+arrow(338,49,338,29,ink,1.65,5)+
-      (kt?dot(23,25,20,"#101a27ee",edge)+group(arrow(0,-14,0,14,gold,2.4,7),23,25,from):"");
+      (kt?dot(23,25,20,"#101a27ee",edge)+group(arrow(0,-14,0,14,gold,2.4,7),23,25,from)+label(50,30,"Wind",gold,"start",14):"");
     wind.set(from,kt);
     F.corner("tl",st.fixed?"Fixed bank · 180°":names[mode]);
     F.corner("tr",kt?bearing(from)+" · "+kt+" kt":"Calm");
@@ -165,7 +178,7 @@ export function mount(host,{mode="point",draft={},initial}={}){
       st.fixed?(kt?"The dashed circle is 1,300 ft from the barn. Hold the downwind bank through half a turn. As you slow over the ground, where does the gold track go?":"Without wind the two paths agree. Add wind and compare the distance from the barn.") :
       mode==="point"?"Start downwind. Step halfway around, then select Hold bank. Compare your distance from the barn.":
       "Compare the crab on each straight leg, then the bank in each corner.";
-    why.innerHTML=task+" White dots mark 5 seconds of flight. "+(st.fixed?"":"More bank makes the gold line thicker. ")+
+    why.innerHTML=task+" The blue arrow points along the nose. White dots are five seconds apart. "+(st.fixed?"":"A thicker line means a steeper bank. ")+
       "This 90 KTAS model omits roll time. <span class='src'>AFH 7</span>";
     place();
   }

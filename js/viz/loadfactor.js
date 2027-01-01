@@ -64,22 +64,30 @@ function stallPanel(bank,flaps,hold,aft) {
   };
 }
 function forces(bank,{n,vertical,over},panel) {
-  const x=100, y=87, scale=Math.min(56,122/n), top=y-scale*vertical, right=x+scale*n*Math.sin(rad(bank));
+  const x=102, y=87, scale=Math.min(56,111/n), top=y-scale*vertical, right=x+scale*n*Math.sin(rad(bank));
+  const target=y-scale, missing=top-target, supported=Math.round(vertical*100);
   const lift=over?red:gold;
+  // The same tick always represents the upward force required for level
+  // flight. Unloading shortens the projection without changing bank.
   return terrain+
-    line(x-7,y-scale,x+7,y-scale,blue,1)+
-    line(x,top,right,top,ink,1.15,"3 3")+
-    (bank>2?line(x,y,x,top,blue,1.65,"3 3"):"")+
-    tailView(x,y,bank,.48)+
-    arrow(x,y,x,y+scale,blue,2.6)+
+    (bank>2?path("M"+x+" "+y+"V"+top+"H"+right+"Z","none",0,blue+"14"):"")+
+    tailView(x,y,bank,.42)+
+    (missing>1?line(x,target,x,top,muted,1.4,"2 3"):"")+
+    line(x-11,target,x+9,target,blue,1.6)+
+    (bank>5?line(x,top,right,top,dim,1.3,"3 3")+arrow(x,y,x,top,blue,2.1,5):"")+
+    arrow(x,y,x,y+scale,ink,2.6)+
     arrow(x,y,right,top,lift,3)+tick(x,y,3.3,ink)+
-    label(14,21,"Lift",lift,"start",15)+
-    label(14,158,"Weight",blue,"start",15)+
+    label(Math.min(right,207),top-10,"Lift",lift,"middle",15)+
+    label(12,158,"Weight",ink,"start",15)+
+    path("M12 141H55L80 "+(y+scale)+"H"+(x-7),dim,1.2)+
+    label(10,17,"To stay",blue,"start",14)+label(10,37,"level",blue,"start",14)+
+    path("M10 43H48L80 "+target+"H"+(x-10),blue,1.2)+
     box(234,8,118,151,shadow,edge,7)+
     label(341,24,"Load factor",dim,"end",14)+
     label(341,46,n.toFixed(2)+" G",lift,"end",18)+
-    label(341,66,"Lift up",dim,"end",14)+
-    label(341,88,Math.round(vertical*100)+"% of W",blue,"end",18)+
+    label(341,65,"Upward lift",dim,"end",14)+
+    label(341,83,supported+"% weight",blue,"end",14)+
+    line(246,90,340,90,fine,3.5)+line(246,90,246+94*vertical,90,blue,3.5)+
     line(246,95,340,95,fine)+
     panel.art;
 }
@@ -94,6 +102,7 @@ function graph(bank,{n,limit,over},hold) {
     line(X(0),Y(1),X(80),Y(1),hold?muted:gold,hold?1:2.4)+
     path(trace,hold?gold:dim,hold?2.2:1.5)+
     (!hold&&bank>16?line(X(bank),Y(n),X(bank),Y(level(bank)),dim,1.6,"2 3"):"")+
+    (!hold&&bank>=55?tick(X(bank),Y(level(bank)),3.4,dim):"")+
     tick(X(bank),Y(n),4.7,active);
 }
 
@@ -172,9 +181,9 @@ export function mount(host,{initial,chart=false}={}) {
         "With wings level, holding altitude takes 1 G. Set 60° and watch how much lift it takes to stay level.":
         "Already at 1 G. With wings level, the two choices give the same result. Set 60° to see how much lift still points up."):
       hold&&bank>60?`Holding altitude at ${bank}° would take ${n.toFixed(2)} G. The graph shows how quickly the demand rises as the lift tilts toward the horizon.`:
-      hold?`${Math.round(100/n)}% of lift points up. Holding altitude takes ${n.toFixed(2)} G. Calibrated stall speed rises with the square root of that load factor, ${gain<1?"less than 1":"about "+Math.round(gain)}% above wings level.`:
-      `At 1 G, the upward part of lift supports ${up}% of the weight. The airplane starts accelerating downward. The curved line shows the load it would take to stay level.`;
-    note.textContent="Power off · 2,550 lb · W = weight. "+panel.note;
+      hold?`At ${bank}° of bank, ${Math.round(100/n)}% of the lift acts upward. To reach the blue level mark you need ${n.toFixed(2)} G. That raises calibrated stall speed ${gain<1?"less than 1":"about "+Math.round(gain)}% above wings level.`:
+      `The bank is still ${bank}°. At 1 G, the upward part of lift supports ${up}% of the weight. The airplane starts accelerating downward. The curve shows how much load you’d need to hold altitude.`;
+    note.textContent="Power off · 2,550 lb. "+panel.note;
     svg.setAttribute("aria-label",`${bank}° bank. Flaps ${flaps==="up"?"up":flaps+"°"}. ${n.toFixed(2)} G. Vertical lift ${up}% of weight. ${panel.description}`);
   }
   draw();

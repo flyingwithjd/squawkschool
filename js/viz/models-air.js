@@ -44,9 +44,15 @@ export const aileron = {
 };
 
 const degrees=n=>signed(n).replace("-","−")+"°";
-function flightPath(p,g) {
+function flightPath(p,g,measure=false) {
   const ray=(a,r)=>[r*Math.cos(rad(a)),-r*Math.sin(rad(a))];
-  const arc=poly(Array.from({length:15},(_,i)=>ray(g+(p-g)*i/14,112).map(v=>v.toFixed(2))));
+  // Put the angular scale just beyond the leading edge, where even
+  // small changes clear the outline of the airfoil. Hide its value in a check.
+  const arc=poly(Array.from({length:15},(_,i)=>ray(g+(p-g)*i/14,128).map(v=>v.toFixed(2))));
+  const [ax,ay]=ray(Math.max(p,g),128);
+  const callout=measure?
+    path(`M225 19H245L${180+ax} ${92+ay}`,green,1.15)+
+    box(127,6,101,26,"#102729",green+"7a",6)+label(177,24,`AOA ${degrees(p-g)}`,green,"middle",15):"";
   // Free-stream arrows stay upstream of the leading edge. This is a
   // geometry sketch, including at angles beyond a wing's stall.
   return {art:label(12,21,`Chord ${degrees(p)}`,gold,"start")+label(348,21,`Path ${degrees(g)}`,blue,"end")+
@@ -59,8 +65,11 @@ function flightPath(p,g) {
         line(-140,0,140,0,gold,2.4),0,0,-p)+
       group(line(-162,0,143,0,blue,2.3,"9 4")+arrow(143,0,162,0,blue,2.3)+
         [-28,-16,16,28].map(h=>arrow(168,h,145,h,steel,1.35,5)).join(""),0,0,-g)+
-      (p===g?"":path(arc+"L0 0Z","none",0,"#eef2f51e")+path(arc,ink,3))+
+      (p===g?dot(ax,ay,3,green):
+        path(arc+"L0 0Z","none",0,"#8fe3bf38")+path(arc,green,3.4)+
+        dot(...ray(p,128),3,gold,bg,1)+dot(...ray(g,128),3,blue,bg,1))+
       tick(0,0,4.5,ink),180,99)+
+    callout+
     line(12,181,49,181,steel,1.3,"5 4")+label(57,186,"Horizon",dim,"start")+
     group(arrow(21,0,-21,0,blue,1.8),190,181,-g)+label(223,186,"Relative wind",blue,"start"),
     desc:`From the horizon, wing chord ${signed(p)}°, flight path ${signed(g)}°. The relative wind blows opposite the flight path.`};
@@ -76,7 +85,7 @@ export const angle = {
       p<g?"The path points higher than the chord, so the angle is negative.":
       p<=0?"The chord points above the path even with the nose at or below the horizon.":
       "Hold the chord steady. Lower the flight path by 1° and the angle of attack increases by 1°.";
-    return {...flightPath(p,g),title:`Angle of attack ${degrees(p-g)}`,
+    return {...flightPath(p,g,true),title:`Angle of attack ${degrees(p-g)}`,
       why:`${angleMath(p,g)} ${insight} A wing stalls when it exceeds its critical angle of attack, even in a descent.`};
   },
   check(n) {
