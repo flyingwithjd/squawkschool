@@ -1,12 +1,14 @@
 // A busy frequency can delay a pilot or controller. Resolve moving facts
 // just before transmission. Use an actual take by the same speaker with
 // the same recipient and expected response.
-import {sequenceLine} from "./departure-queue.js?v=352907c997";
-import {approachTraffic,turningOff} from "../radio/js/frequency-traffic.js?v=352907c997";
+import {sequenceLine} from "./departure-queue.js?v=f7f5ec18ac";
+import {approachTraffic,turningOff} from "../radio/js/frequency-traffic.js?v=f7f5ec18ac";
 
 const departing=a=>["entering","lined","rolling","climb"].includes(a.phase);
 const landing=a=>["base","final","straightIn","downwind","arriving","entry"].includes(a.phase);
 function holdReason(w){
+  if(w.planes.get(w.slot)?.phase==="jetApproach")return "shortIn";
+  if(w.planes.get(w.slot)?.trip&&!w.runway)return "shortDepart";
   if(w.runway&&w.runway!=="own")return "shortBusy";
   const traffic=approachTraffic(w,w.own);
   if(traffic.some(b=>b.phase==="final"&&w.frame.finalMiles(b.p)>=0&&w.frame.finalMiles(b.p)<.6))return "shortIn";

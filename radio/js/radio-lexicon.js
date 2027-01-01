@@ -1,4 +1,4 @@
-import {decodeRadioIntents} from "./radio-intent.js?v=352907c997";
+import {decodeRadioIntents} from "./radio-intent.js?v=f7f5ec18ac";
 
 // A hesitation before a station is not evidence of an airport name.
 export const stationHesitation=/^(?:um(?: at)?|uh|ah) (?=ground\b|tower\b)/i;
@@ -207,20 +207,73 @@ const climbingTo=new RegExp("\\b(climbing|descending) two(?= "+smallAltitude+" t
 const passingFor=new RegExp("\\b((?:passing|leaving|through|out of) (?:"+smallAltitude+
   "(?: thousand "+smallAltitude+" hundred| thousand| hundred)|(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen) hundred)) four(?= "+smallAltitude+" thousand\\b)","gi");
 
+// On the radio "for" and "four" sound identical. A complete verb
+// phrase and its object can identify the connector. Never infer it
+// after a digit, taxiway, aircraft ID or an unqualified "runway".
+function spokenConnector(text){
+  if(!/\bfour\b/i.test(text))return text;
+  // A leg may introduce a number without the word "runway". The
+  // group beginning with "four" must be impossible as a designator.
+  // Consume no following number in a callsign or a range report.
+  const digit="(?:zero|one|two|three|four|five|six|seven|eight|nine|niner)";
+  const pair=digit+"(?: "+digit+")?";
+  const leg=new RegExp("\\b(downwind|base|final) four ("+pair+"(?: left| right| center)?)(?= (?:now|and call|and report|changing to|to a full stop|full stop|touch and go)\\b)","gi");
+  const limit=new RegExp("\\b(taking|holding short of|hold short of) ("+pair+"(?: left| right| center)?) four\\b","gi");
+  const call=text.replace(leg,(raw,leg,n)=>!designator("four "+n.toLowerCase())&&designator(n.toLowerCase())?leg+" for "+n:raw)
+    .replace(limit,(raw,before,n,i,s)=>!designator(n.toLowerCase()+" four")&&
+      splitRunwayPhrase(n.toLowerCase()+" four",s.slice(i+raw.length))?before+" "+n+" for":raw);
+  return call
+    .replace(/\b(ready|taxi|rolling|hold short line) four(?= (?:(?:a|an|the) )?(?:(?:(?:north|south)?(?:east|west)|north|south)(?:bound)? )?(?:straight[ -]?out|departure|take ?off|immediate departure|(?:(?:right|left) )?closed traffic|some touch and go(?:es)?|pattern work)\b)/gi,"$1 for")
+    .replace(/\b(cleared) four(?= (?:the )?(?:option|landing|touch and go|take ?off|low approach|stop and go)\b)/gi,"$1 for")
+    .replace(/\b(ready|time|going back up|back out|back around|taxi(?:ing)? (?:back|out)|go back|in the pattern|stay(?:ing)?(?: here)?|closed traffic) four(?= (?:one more|another|some|a few|a while|a bit|practice|pattern work|today|now)\b)/gi,"$1 for")
+    .replace(/\b((?:north|south)?(?:east|west)bound|northbound|southbound|departing to the (?:north|south|east|west)) four(?= (?:pattern work|(?:left |right )?closed traffic)\b)/gi,"$1 for")
+    .replace(/\b(ready for departure|in the pattern) four(?= (?:one|two|three|several|a few) (?:more )?(?:laps?|trips?|circuits?)\b)/gi,"$1 for")
+    .replace(/\b(done|finished|finishing up|it|last lap|last landing|one more|trip around|laps|right closed|left closed|straight out|(?:north|south)?(?:east|west)bound|northbound|southbound|out to the (?:west|east|north|south)|(?:ramp|hangar|fbo)|put it away) four(?= (?:us|me|the day|today|fuel)\b)/gi,"$1 for")
+    .replace(/\b(be heading|head in|land|landing) four(?= (?:parking|fuel|the ramp|the day)\b)/gi,"$1 for");
+}
+
 // The worker never receives the scenario. Use only the radio environment
 // and the pilot's own words to separate a clipped leg from a runway crossing.
 // In a mic test there is no aircraft state, so require an addressed pattern call.
 export function repairPilotSpeech(text,airborneCTAF){
+  // Run the same runway grammar for the visible mic transcript and the
+  // grader. In the transcript keep the pilot's spelling of the designator.
+  text=spokenConnector(repairRadioWords(text,airborneCTAF));
+  return /\brunway\b.*(?:4|four|fower)\b/i.test(text)?runwaySpeech(text,[],true):text;
+}
+
+function repairRadioWords(text,airborneCTAF){
   // This also applies to ground calls such as "clear of runway ...".
-  text=repairStationName(text);
+  // Whisper can render Summit as “Summet” or “summered”. Only the
+  // opening facility name is eligible. Keep all numbers and corrections.
+  text=repairStationName(text).replace(/^\s*(?:summet|summert|summered)(?=\s+(?:metro\s+)?(?:ground|tower|departure)\b)/i,"summit");
   // A Diamond registration can come back as “diameter one seven two”.
   // Only repair the make immediately after a station, never any digits.
   text=text.replace(/\b(traffic|tower|ground|approach|departure)(,?\s+)diameter(?=\s+(?:one|two|three|four|five|six|seven|eight|nine|niner|[1-9]\d*)\b)/i,"$1$2diamond");
+  // In a position report the final /t/ of "just" can be heard again
+  // in "just to beam". Leave "two" intact, even beside a landmark.
+  text=text.replace(/\b(just|now|downwind|report|we are|we're|i am|i'm|currently) (?:to|a) beam(?= (?:the )?(?:terminal|numbers|end of|threshold|departure end|approach end|runway|tower|airport|field|hangars?|windsock|ramp)\b)/gi,"$1 abeam");
+  // These repairs are restricted to self-contained aviation phrases.
+  // Keep each number, side, taxiway, negation and correction untouched.
+  text=text.replace(/\b((?:turning|entering|joining|midfield|extend(?:ing)?) (?:the )?(?:left|right)) down (?:in|and)(?= (?:for )?runway\b)/gi,"$1 downwind")
+    .replace(/\b(left|right) down (?:in|and)(?= midfield (?:for )?runway\b)/gi,"$1 downwind")
+    .replace(/\b((?:to|for|at|from|on|over by|back to) (?:the )?)f b (?:oh|o)(?=$| (?:ramp|parking|with|to|for|please|thanks|skyhawk|cherokee|cessna|archer|piper|cirrus|november|taxi|request|ready|via)\b)/gi,"$1FBO")
+    .replace(/\b(?:resumo|resume oh) navigation(?= (?:v f r|vfr) altitudes?\b)/gi,"resume own navigation");
+  // “Report cleared to land” still contains a clearance. Only repair
+  // an exit acknowledgment followed immediately by the pilot's ID.
+  if(/\b(?:right|left) (?:at|on|onto) (?:taxiway )?[a-z]+\b/i.test(text))
+    text=text.replace(/\b((?:will|we['’]ll|i['’]ll) report) cleared(?= (?:skyhawk|cherokee|cessna|archer|piper|cirrus|november|warrior|bonanza)\b)/gi,"$1 clear");
   // Collapse a partial first syllable followed by the complete word.
   // Do this before the CTAF-only repairs and preserve any negation.
   text=text.replace(/^\s*enter\s+(?=international (?:ground|tower|approach|departure)\b)/i,"")
     .replace(/\b(remain(?:ing)?|stay(?:ing)?) out outside\b/gi,"$1 outside")
     .replace(/\bcleared (?:to into|in to) (?=(?:the )?(?:class )?(?:bravo|charlie)\b)/gi,"cleared into ");
+  // "Add" and "at" can sound alike after a runway designator.
+  // Require the actual taxiway name. Keep the original runway, side
+  // and intersection for the crossing and hold-short checks.
+  if(!airborneCTAF&&!/\b(?:not|no|never|negative|unable|cancel|instead|correction|disregard)\b/i.test(text)){
+    text=text.replace(/\b(cross runway (?:zero|one|two|three|four|five|six|seven|eight|nine|niner)(?: (?:zero|one|two|three|four|five|six|seven|eight|nine|niner))?(?: left| right| center)?) add(?= (?:alpha|alfa|bravo|charlie|delta|echo|foxtrot|golf|hotel|juliett?|kilo|lima|mike|november|papa|romeo|sierra|tango|victor|whiskey|yankee|zulu)\b)/gi,"$1 at");
+  }
   // P8 can emit both "ten" and its trailing digit in a position report.
   // Require the unit and bearing. Leave digit strings like "one zero zero"
   // and other numeric fields alone, regardless of the expected distance.
@@ -236,16 +289,21 @@ export function repairPilotSpeech(text,airborneCTAF){
     (_,verb,traffic)=>verb+" in the "+(traffic||"")+"pattern");
   if(/\b(?:not|no|never|negative|unable|cancel|without)\b/i.test(report))return report;
   if(!airborneCTAF && !/\b(?:turning|in the (?:traffic )?pattern|closed traffic)\b/i.test(report))return report;
+  // "Forty-five for left downwind" sometimes arrives as three
+  // adjacent numbers. Restrict the connector to the join description.
+  const joined=airborneCTAF?report
+    .replace(/\b((?:on|joining|to) (?:(?:a|the) )?(?:forty[- ]five|four five|45)) four(?= (?:midfield )?(?:left|right) downwind\b)/gi,"$1 for")
+    .replace(/\b(inbound for (?:the )?(?:forty[- ]five|four five|45)) two(?= (?:midfield )?(?:left|right) downwind\b)/gi,"$1 to"):report;
   // Both the side and the runway cue must be present. An earlier runway
   // would make "right" or "left" a possible parallel runway suffix.
-  return report.replace(/\b(left|right)(?:[- ]hand(?:ed)?)? cross(?= (?:for )?runway\b)/i,
-    (original,side,offset)=>/\brunway\b/i.test(report.slice(0,offset))?original:side+" crosswind");
+  return joined.replace(/\b(left|right)(?:[- ]hand(?:ed)?)? cross(?= (?:for )?runway\b)/i,
+    (original,side,offset)=>/\brunway\b/i.test(joined.slice(0,offset))?original:side+" crosswind");
 }
 
 // Only allow a digit to stand for a connector when the following words
 // form a natural phrase with it. "2 follow" works, "2 full stop" does not.
 const continuation={
-  for:/^(?:(?:a|an|the) )?(?:(?:(?:north|south)?(?:east|west)|north|south)(?:bound)? )?(?:departure|take ?off|landing|full stop|touch and go|stop and go|low approach|option|spacing|pattern work|(?:left |right )?(?:closed traffic|traffic pattern|traffic|pattern))\b/i,
+  for:/^(?:(?:a|an|the) )?(?:(?:(?:north|south)?(?:east|west)|north|south)(?:bound)? )?(?:straight ?out|straight ahead|runway heading|departure|take ?off|landing|full stop|touch and go|stop and go|low approach|option|spacing|pattern work|(?:left |right )?(?:closed traffic|traffic pattern|traffic|pattern))\b/i,
   to:/^(?:follow|join|avoid|land|depart|remain|cross|taxi|parking|make room|(?:the )?(?:(?:north|south)?(?:east|west)|north|south))\b/i
 };
 
@@ -314,7 +372,7 @@ function splitRunwayPhrase(spoken,tail){
   return [runway.number,runway.side,word].filter(Boolean).join(" ");
 }
 
-function runwaySpeech(text,support){
+function runwaySpeech(text,support,transcript=false){
   // A runway phrase, a bare readback, or the start of an instruction
   // opens a slot. A callsign, frequency, heading or position does not.
   const slot=/(?:\b(?:runway|cross(?:ing)?|hold(?:ing)? short(?: of)?|continu(?:e|ing)|cleared (?:to land|for takeoff)|correction|downwind|base|final)\b|^)[\s,.:–-]*/gi;
@@ -324,6 +382,7 @@ function runwaySpeech(text,support){
     const start=m.index+m[0].length;
     if(start<cursor)continue;
     const explicit=/^runway\b/i.test(m[0]);
+    if(transcript&&!explicit)continue;
     const part=text.slice(start).match(/^[a-z0-9]+(?:(?:[\s‑–-]+|,\s+(?=(?:4|four|fower|2|two|too)\b))[a-z0-9]+){0,3}/i)?.[0];
     if(!part)continue;
     // Try the longest local group first, e.g. "one to write", "1 too R",
@@ -340,10 +399,16 @@ function runwaySpeech(text,support){
       if(!runway){
         const split=explicit && splitRunwayPhrase(spoken,text.slice(end));
         if(!split)continue;
-        result+=text.slice(cursor,start)+split;
+        if(transcript){
+          if(!/(?:4|four|fower)$/.test(spoken))break;
+          result+=text.slice(cursor,end).replace(/[\s‑–-]*(?:4|four|fower)$/i," for");
+        }else result+=text.slice(cursor,start)+split;
         cursor=end;
         break;
       }
+      // "Two four straight out" can only be Runway 24 here. Never
+      // consume the four in a valid runway to match the assigned number.
+      if(transcript)break;
       const {number,side,value}=runway;
       if(!side){
         // Without "runway", "final to ..." or "downwind for ..." may just
@@ -423,5 +488,5 @@ export function matchRadioPhrases(raw,{airport,alternatives=[],airborneCTAF}={})
   const repaired=(result+raw.slice(cursor)).replace(/\bnumber\s+(to|for)\b/gi,
     (_,word)=>"number "+WORD_TO_DIGIT[word.toLowerCase()]);
   const pattern=airport?.type==="towered"?false:airborneCTAF;
-  return runwaySpeech(repairPilotSpeech(decodeRadioIntents(repaired,support),pattern),support);
+  return runwaySpeech(repairRadioWords(decodeRadioIntents(repaired,support),pattern),support);
 }

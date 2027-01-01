@@ -1,13 +1,15 @@
-import {standRoad} from "./visitor-ground.js?v=352907c997";
-import {timeForCheck} from "./cadence.js?v=352907c997";
+import {homeKey} from "./return-lines.js?v=f7f5ec18ac";
+import {departureAssignment,announceRunwayChange,changeHelp} from "./runway-change.js?v=f7f5ec18ac";
+import {standRoad} from "./visitor-ground.js?v=f7f5ec18ac";
+import {timeForCheck} from "./cadence.js?v=f7f5ec18ac";
 // Maneuvers on Summit's north apron share traffic and a running radio
 // clock with the primary runway. Each clearance ends at a physical stop.
-import {curve} from "../radio/js/frequency-motion.js?v=352907c997";
-import {draw} from "./channel.js?v=352907c997";
-import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=352907c997";
-import {taxiName} from "./runways.js?v=352907c997";
-import {readMetro} from "./taxi-readback.js?v=352907c997";
-import {secondary} from "./fields.js?v=352907c997";
+import {curve} from "../radio/js/frequency-motion.js?v=f7f5ec18ac";
+import {draw} from "./channel.js?v=f7f5ec18ac";
+import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=f7f5ec18ac";
+import {taxiName} from "./runways.js?v=f7f5ec18ac";
+import {readMetro} from "./taxi-readback.js?v=f7f5ec18ac";
+import {secondary} from "./fields.js?v=f7f5ec18ac";
 
 export {readMetro};
 const onParallel=a=>["ramp","taxi","runup","joining"].includes(a.phase);
@@ -38,6 +40,7 @@ export function groundRoute(w){
     if(plan.afterTower)w.surfaceRoute.joining=true;
   }
   const r=w.surfaceRoute,i=r.at;
+  if(announceRunwayChange(w,r))return true;
   const {letter,cross,entry,via}=r.legs[i];
   // A runway in use requires a hold acknowledgment. After that reply
   // the student keeps listening until the actual departure climbs clear.
@@ -57,6 +60,7 @@ export function groundRoute(w){
   const busy=traffic.some(blocks),queue=outbound&&!plan.needsBay&&traffic.some(atEntry);
   const visitors=traffic.filter(a=>a.fromMetro);
   const routes=visitors.map(standRoad).filter(Boolean);
+  if(w.passengers)routes.push(...w.passengers.roads);
   let item=clearance(r.legs,i,{progressive:w.progressive,busy,queue});
   // A distant conflict needn't keep the student on the north ramp.
   // Use the existing first taxiway hold if that segment is clear.
@@ -79,7 +83,7 @@ export function groundRoute(w){
   if(i===0&&r.kind!=="out"&&!plan.afterTower&&(busy||occupied)){
     if(!r.held){
       r.held=true;
-      w.order("exitHold","surfaceHold");
+      w.order(r.withdraw?"awaitReturn":"exitHold","surfaceHold");
     }else waitFor(w,r,letter);
     return true;
   }
@@ -87,6 +91,8 @@ export function groundRoute(w){
     waitFor(w,r,cross||letter);return true;
   }
   r.waiting=null;
+  item=departureAssignment(w,r,item);
+  if(r.withdraw)item={...item,key:homeKey(item)};
   r.clearedTo=item.until;
   // Lock the crossing before queuing the call. A busy frequency can
   // delay its first word and the readback independently.
@@ -106,9 +112,11 @@ export function monitorTaxi(w){
   const due=()=>w.com.onChannel&&w.need==="taxiRead"&&w.surfaceRoute===r&&
     r.issued===item&&r.holdDue!==item&&!r.moving&&timeForCheck(w.air,item,r.copying===item);
   if(!due()||w.air.queue.some(q=>q.tag==="correction"))return;
-  const key=item.wait?"repeatHold":item.cross?"copyCross":"copyRoute";
-  w.air.put("ground."+key,{priority:8,delay:.15,tag:"correction",life:Infinity,
-    valid:due,begin:()=>{r.prompted=r.queried=item;}
+  const key=item.runwayChange?"active":item.wait?"repeatHold":item.cross?"copyCross":"copyRoute";
+  const visit=w.com.visit;
+  w.air.put("ground."+key,{repeat:!!item.runwayChange,priority:8,delay:.15,tag:"correction",life:Infinity,
+    valid:due,begin:()=>{r.prompted=r.queried=item;r.checkedVisit=null;},
+    end:()=>{if(r.issued===item&&visit===w.com.visit)r.checkedVisit=visit;}
   });
 }
 
@@ -146,6 +154,7 @@ function leg(w,r,i){
 // Only paint legs the student has actually read back. The current arc
 // comes from the moving airplane, including the exact braking distance.
 export function clearedPath(w){
+  if(w.pilot)return [];
   const r=w.surfaceRoute,t=w.own.track;
   if(!t||!r?.moving)return [];
   const path=[w.own.p,...t.path.points.filter(p=>p.d>t.distance)];
@@ -155,6 +164,20 @@ export function clearedPath(w){
 function follow(w,r){
   const i=r.at,route=leg(w,r,i),{cross,letter}=r.legs[i];
   r.ahead=[];
+  if(w.pilot){
+    const end=r.until,travel=r.legs.slice(i,end);
+    for(let j=i+1;j<end;j++)route.push(...leg(w,r,j));
+    w.pilot.ground.authorize("taxi",route,()=>{
+      r.at=end;
+      if(cross){
+        r.crossed.push(cross);
+        r.reserved="";
+        w.note("Clear of Runway "+cross,"You crossed at "+taxiName[letter]+".");
+      }
+      atLimit(w,r);
+    },{cross,lane:letter,metro:r,travel});
+    return;
+  }
   for(let j=i+1;j<r.until;j++){
     const start=r.ahead.at(-1)||route.at(-1);
     r.ahead.push(...curve([start,...leg(w,r,j)]).points.slice(1));
@@ -241,6 +264,13 @@ export function processRoute(w,p){
   // it is for the other pilots. Leave a beat before a new request.
   w.air.reserve(1.1+draw(w,"taxi-readback",w.calls)*1.35);
   r.holdDue=null;
+  if(r.issued.runwayChange){
+    r.reassignment.copied=true;
+    if(p.progressive)w.progressive=true;
+    r.issued=null;
+    groundRoute(w);
+    return true;
+  }
   r.copied.push(r.issued);
   if(r.issued.wait){
     const {hold}=r.issued;
@@ -291,6 +321,7 @@ export function metroHelp(w){
     alternative:id+", still holding short of "+limitName(r.waiting)+", ready to continue."};
   if(r.moving)return {title:metroPosition(w),detail:"The dotted line ends at your next stop. A runway crossing applies only to the runway Ground named.",alternative:w.progressive?null:ask};
   if(w.need!=="taxiRead"||!r.issued)return;
+  if(r.issued.runwayChange)return changeHelp(r.issued,id);
   const {text,cross,via,hold,bay,wait,parking}=r.issued;
   if(r.holdDue===r.issued)return {title:"Read back the hold point",
     detail:"Ground has the route. Say where you’ll stop, or ask for the entire instruction again.",

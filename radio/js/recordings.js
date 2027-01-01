@@ -1,14 +1,14 @@
 // Each role has a small, independently cached index. Fetch only the MP3s for
 // the current line. Older recordings remain the fallback for unusual scripts.
-import {towerBank,groundVoice} from "./controller-voices.js?v=352907c997";
-import {interruptedCall} from "./reception.js?v=352907c997";
-import {recordings} from "../data/recordings.js?v=352907c997";
-import {marius} from "../data/marius.js?v=352907c997";
-import {phrases} from "../data/phrases.js?v=352907c997";
-import {weatherVoice} from "../data/weather-voice.js?v=352907c997";
-import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=352907c997";
+import {towerBank,groundVoice} from "./controller-voices.js?v=f7f5ec18ac";
+import {interruptedCall} from "./reception.js?v=f7f5ec18ac";
+import {recordings} from "../data/recordings.js?v=f7f5ec18ac";
+import {marius} from "../data/marius.js?v=f7f5ec18ac";
+import {phrases} from "../data/phrases.js?v=f7f5ec18ac";
+import {weatherVoice} from "../data/weather-voice.js?v=f7f5ec18ac";
+import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=f7f5ec18ac";
 
-import {isTrafficCall,recordingKey} from "./voice-info.js?v=352907c997";
+import {isTrafficCall,recordingKey} from "./voice-info.js?v=f7f5ec18ac";
 export {isTrafficCall,recordingKey};
 
 const indexes=new Map();
@@ -78,7 +78,8 @@ async function loadTransmission(context,{text,role,pilotVoice,controllerVoice,tr
     const prefix=frequencyTake.prefix?[frequencyTake.prefix]:
       address?recordedLine(await loadBank(name,signal),address,role):[];
     if(!id||!prefix)throw Error("Radio transmission not available");
-    return composeVoice(context,[...prefix,id],signal,frequencyTake.decode);
+    const {lead,trail}=frequencyTake;
+    return composeVoice(context,[...prefix,...(lead?[lead]:[]),id,...(trail?[trail]:[])],signal,frequencyTake.decode);
   }
   const traffic=isTrafficCall(role,text);
   recordingOnly ||= traffic || breakup;

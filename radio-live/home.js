@@ -1,9 +1,9 @@
-import {esc} from "../js/core/util.js?v=352907c997";
-import {icon} from "./icons.js?v=352907c997";
-import {airportDiagram} from "./airport-diagram.js?v=352907c997";
-import {airportColumns,frequencyFields,liveAirport} from "./fields.js?v=352907c997";
-import {available,directions,directionName} from "./plans.js?v=352907c997";
-import {degrees,ends,forecasts,flightForecasts,inUse,runwayCaption} from "./runways.js?v=352907c997";
+import {esc} from "../js/core/util.js?v=f7f5ec18ac";
+import {icon} from "./icons.js?v=f7f5ec18ac";
+import {airportDiagram} from "./airport-diagram.js?v=f7f5ec18ac";
+import {airportColumns,frequencyFields,liveAirport} from "./fields.js?v=f7f5ec18ac";
+import {available,directions,directionName} from "./plans.js?v=f7f5ec18ac";
+import {degrees,ends,forecasts,flightForecasts,inUse,runwayCaption} from "./runways.js?v=f7f5ec18ac";
 
 const $=id=>document.getElementById(id);
 const channel=f=>(+f).toFixed(3);
@@ -17,8 +17,8 @@ const groups=[
   ["pattern","Pattern",["touch","pattern","laps","around","low","stop","option"]],
   ["arrival","Arrival",["inbound","straight","overfly","midfield","arrival","return","transit","around"]]
 ];
-const positions=["ramp","hold","arrival","inbound"];
-const positionLabel={ramp:"On the ramp",hold:"Holding short",arrival:"Midfield downwind",inbound:"Inbound"};
+const positions=["ramp","hold","arrival","inbound","clear"];
+const positionLabel={clear:"Clear of the runway",ramp:"On the ramp",hold:"Holding short",arrival:"Midfield downwind",inbound:"Inbound"};
 const label={
   taxi:"Taxi to the runway","taxi-in":"Taxi to parking",departure:"Depart the area",
   vectors:"Departure with flight following",inbound45:"45° entry",overfly:"Teardrop to a 45° entry",
@@ -53,6 +53,7 @@ function goalNotes(f){
 }
 function positionNotes(f){
   return {
+    clear:f.tower?"Call Ground for taxi to parking or back to the runway.":"Report clear and taxi back to the ramp.",
     ramp:f.tower?"Check ATIS and request taxi from Ground.":"Check the wind and announce your taxi on CTAF.",
     hold:f.tower?"Call Tower for departure or pattern work.":"Announce your departure or stay in the pattern.",
     arrival:"Report your position and what you plan to do.",
@@ -92,8 +93,13 @@ function airportButton(f){
 }
 function airports(root,navigate){
   root.innerHTML=`<div class="launch-heading">
-    <div><h1>Choose an airport</h1><p>Listen to traffic or pick a flight to practice.</p></div>
-    <button id="first-field" type="button"><span>New to radio?</span> Try a taxi call at Liberty ${icon("arrow",16)}</button>
+    <div><h1>Choose an airport</h1>
+      <button id="first-field" type="button"><span>New to radio?</span> Try a taxi call at Liberty ${icon("arrow",16)}</button>
+    </div>
+    <div class="warmups" role="group" aria-label="Before your flight">
+      <button class="button secondary" id="phonetic-test" type="button" data-warmup="tails" aria-haspopup="dialog">${icon("radio",18)}Phonetic alphabet</button>
+      <button class="button secondary" id="test-mic" type="button" data-warmup="mic" aria-haspopup="dialog">${icon("mic",18)}Test microphone</button>
+    </div>
   </div>
   <div class="airport-grid">${airportColumns.map(({tower,title,fields})=>
     `<section class="airport-column" aria-labelledby="kind-${tower}">
@@ -139,12 +145,16 @@ function setup(root,f,{settings={},openFlight,backToFields}){
         <div id="exercises" role="group" aria-labelledby="pick-label"></div>
         <div class="conditions">
           <label for="home-wind">Wind<select id="home-wind">${windChoices(f)}</select></label>
+          <label for="home-controls" id="controls-row">Airplane<select id="home-controls">
+            <option value="pilot">Map + radio</option><option value="auto">Radio only</option>
+          </select></label>
           <label for="home-direction" id="direction-row">Departure direction<select id="home-direction">${directions.map(d=>`<option value="${d}">${cap(directionName(d))}</option>`).join("")}</select></label>
         </div>
         <div class="open-plan"><button id="open-brief" class="button primary wide" type="button" disabled>Open flight briefing ${icon("arrow")}</button></div>
       </section>
     </div>`;
   const wind=$("home-wind"),direction=$("home-direction");
+  $("home-controls").value=settings.controls==="auto"?"auto":"pilot";
   if(forecasts(f.id).some(a=>a.wind===Number(settings.wind)))wind.value=settings.wind;
   direction.value=directions.includes(settings.direction)?settings.direction:f.tower?"north":"straight";
   $("toggle-diagram").onclick=e=>{
@@ -153,6 +163,7 @@ function setup(root,f,{settings={},openFlight,backToFields}){
   };
   const plan=()=>({
     field:f.id,mission:goal.id,start:goal.free?position:goal.start,
+    ...(goal.free?{controls:$("home-controls").value}:{}),
     ...(goal.away?{direction:direction.value}:{}),
     ...(wind.value?{wind:+wind.value}:{})
   });
@@ -181,6 +192,7 @@ function setup(root,f,{settings={},openFlight,backToFields}){
     return `<button class="plan-row" type="button" data-${attr}="${id}"><span class="plan-check">${icon("check",14)}</span><span><strong>${esc(name)}</strong><small>${esc(note)}</small></span></button>`;
   }
   function draw(){
+    $("controls-row").hidden=!goal.free;
     $("pick-label").textContent=goal.free?"Where do you want to start?":"Choose an exercise";
     const notes=goal.free?positionNotes(f):goalNotes(f);
     $("exercises").classList.toggle("long-list",!goal.free&&group.goals.length>4);

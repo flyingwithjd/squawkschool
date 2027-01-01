@@ -1,7 +1,9 @@
 // The receiver and the controller responsible for the aircraft are
 // independent. Selecting a frequency cannot accept an ATC instruction.
-import {frequencyFields,liveAirport} from "./fields.js?v=352907c997";
-import {radarName,radarFrequency} from "./radar-lines.js?v=352907c997";
+import {frequencyFields,liveAirport} from "./fields.js?v=f7f5ec18ac";
+import {radarName,radarFrequency} from "./radar-lines.js?v=f7f5ec18ac";
+
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=f7f5ec18ac";
 
 const services={ground:"Ground",tower:"Tower",departure:"Departure",atis:"ATIS",ctaf:"CTAF",awos:"AWOS"};
 const codes={ground:"GND",tower:"TWR",departure:"DEP",atis:"ATIS",ctaf:"CTAF",awos:"AWOS"};
@@ -81,6 +83,11 @@ export class ComRadio{
     this.standby=this.active;
     this.active=next;
     this.visit++;
+    // Don't splice a partial readback from an earlier visit into the
+    // next call. The actual clearance and any hold remain in force.
+    w.readbackTurn=null;
+    w.taxiRetry=null;
+    if(w.surfaceRoute)w.surfaceRoute.holdDue=null;
     if(next.field&&!next.local){
       // Lazily start a second, independent traffic pattern. A call at
       // another airport must never move a same-named local aircraft.
@@ -105,7 +112,7 @@ export class ComRadio{
   }
   // Non-operational requests can still be heard by another station.
   // A readback on the wrong frequency cannot clear the aircraft to move.
-  transmit(text){
+  transmit(text,voice=false){
     const w=this.w,source=this.source,s=this.active;
     const entry=w.air.transmit(text.slice(0,490));
     entry.act="otherFrequency";
@@ -130,8 +137,26 @@ export class ComRadio{
       source.air.put(response,{delay:.7,priority:5,tag:"courtesy",life:6,valid});
       return {act:entry.act};
     }
+    // If a pilot calls Tower on Ground (or vice versa), the controller
+    // actually monitoring the channel can flag the mix-up. A courtesy
+    // reply never acknowledges a clearance or acts as a handoff.
+    const called=/^(?:(liberty|summit(?: metro)?|squawk) )?(ground|tower|departure|approach)\b/.exec(words);
+    if(s.local&&w.field.tower&&called&&["ground","tower","departure"].includes(s.station)&&
+       (called[2]!==s.station||s.station!=="departure"&&called[1]&&called[1].split(" ")[0]!==w.field.short.toLowerCase())&&
+       (called[2]!=="departure"||called[1])&&!/\b(?:emergency|mayday|pan pan)\b/.test(words)){
+      const id=evaluateTransmission(text,{callsign:true,requestRepeat:true},{
+        airport:w.airport,callsign:w.cs,weather:w.weather,liveID:true,voice,includeBody:true});
+      const key=s.station+(called[2]===s.station&&s.station!=="departure"?".readField":".readStation");
+      if(id.passed&&id.labeledID&&!id.earlyAbbrev&&source.air.book.has(key)){
+        const visit=this.visit;
+        source.air.put(key,{delay:.65,priority:6,tag:"courtesy",life:10,
+          valid:()=>this.visit===visit&&this.active===s&&!this.onChannel&&!w.done});
+      }
+    }
     const target=this.find(this.expected);
-    const hint="You transmitted on "+s.label+". Your flight is with "+target.label+" "+mhz(target.kHz)+".";
+    const hint=w.free&&w.navigation&&w.need==="listen"&&!w.returnHandoff?
+      "You’re monitoring "+s.label+". No call is due. Choose Return when you’re ready to call "+w.field.short+(w.field.tower?" Tower.":" traffic."):
+      "You transmitted on "+s.label+". Your flight is with "+target.label+" "+mhz(target.kHz)+".";
     entry.hint=hint;
     w.note("Check COM 1",hint);
     return {act:entry.act,wrongFrequency:true,hint};

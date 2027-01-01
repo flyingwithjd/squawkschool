@@ -1,16 +1,19 @@
-import {leaveMetroStand} from "./visitor-ground.js?v=352907c997";
+import {quietEntry} from "./quiet-entry.js?v=f7f5ec18ac";
+import {slowExit} from "./tower-go.js?v=f7f5ec18ac";
+import {offerLateDeparture,mayMisjudgeFinal} from "./ctaf-final.js?v=f7f5ec18ac";
+import {leaveMetroStand} from "./visitor-ground.js?v=f7f5ec18ac";
 // Visitors use the same runway and traffic clock as the student. Their
 // first call, readback and flight path refer to the same intent.
-import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=352907c997";
-import {turnSide} from "../radio/js/frequency-pilot.js?v=352907c997";
-import {curve,point} from "../radio/js/frequency-motion.js?v=352907c997";
-import {sharesRoad,parkingRoad} from "./ground-routes.js?v=352907c997";
-import {askForSpace,readPilotQuestion} from "./advisory.js?v=352907c997";
-import {closeSector} from "./ctaf-lines.js?v=352907c997";
-import {sector} from "./routes.js?v=352907c997";
-import {positionLine} from "./transmission.js?v=352907c997";
-import {vectorSpeed} from "./radar.js?v=352907c997";
-import {draw} from "./channel.js?v=352907c997";
+import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=f7f5ec18ac";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=f7f5ec18ac";
+import {curve,point} from "../radio/js/frequency-motion.js?v=f7f5ec18ac";
+import {sharesRoad,parkingRoad} from "./ground-routes.js?v=f7f5ec18ac";
+import {askForSpace,readPilotQuestion} from "./advisory.js?v=f7f5ec18ac";
+import {closeSector} from "./ctaf-lines.js?v=f7f5ec18ac";
+import {sector} from "./routes.js?v=f7f5ec18ac";
+import {positionLine} from "./transmission.js?v=f7f5ec18ac";
+import {vectorSpeed} from "./radar.js?v=f7f5ec18ac";
+import {draw} from "./channel.js?v=f7f5ec18ac";
 
 const visibleAfterExit=55,transitSpeed=11/90;
 
@@ -105,9 +108,62 @@ export class Visitors extends LocalTraffic{
   choice(a,topic){
     return draw(this.w,a.id+"-"+topic,a.visit);
   }
+  // An arrival on an extended final can already be talking to Approach
+  // as we enter the pattern. Bring it in from outside the airport,
+  // then use the regular one-mile report, slot and landing checks.
+  straightArrival(){
+    const w=this.w,f=w.frame,p=w.own;
+    const climbing=p.phase==="climb";
+    if(w.goReported||w.transition||w.upwind||(climbing?w.depart!=="closed":w.entry?.straight))return;
+    // A quiet airport often has the entire final clear. In a busy
+    // circuit, more candidates are ruled out by the traffic ahead.
+    const gap=climbing ? (w.field.metro ? .26 : w.start==="hold" ? .66 : .45) : .4;
+    if(draw(w,"arrival-stream",w.laps)<gap)return;
+    if([...w.planes.values()].some(a=>["straightIn","around","crosswind","joiningDownwind"].includes(a.phase)||
+       a.phase==="downwind"&&(a.extend||a.remaining>19)||
+       ["base","final"].includes(a.phase)&&(a.balk||a.touch)))return;
+    const actor=w.fleet.find(b=>this.canVisit(b)&&!this.holdForTransit(b));
+    if(!actor)return;
+    const outer=point(f.end+5.5*f.nm,f.center,1800);
+    if(inboundBusy(w,outer))return;
+    const a=this.spawn(actor,outer,"straightIn");
+    // Vary the spacing before the visitor checks in. No adjustments
+    // once airborne, even when the student takes longer to arrive.
+    const seconds=(climbing?63:103)-this.choice(a,"spacing")*5;
+    const mile=point(f.end+f.nm,f.center,365);
+    const last=55+this.choice(a,"mile-final")*6;
+    a.longArrival=true;
+    a.move("straightIn",[mile],seconds,()=>{
+      // Reserve only an available runway. If another aircraft is
+      // using it, approach() waits for that aircraft to vacate.
+      if(!runwayBlock(w,a))w.slot=a.id;
+      this.final(a,last,true);
+    });
+  }
+  // A pilot beginning a taxi now may reach the hold point after
+  // our base call. Existing traffic and actual radio timing decide.
+  patternDeparture(){
+    const w=this.w;
+    if(w.lastGoAround===(w.finalCount||0)||w.density==="quiet"&&w.planes.size>=2||
+       draw(w,"departure-on-final",w.finalCount||0)>.4)return;
+    if([...w.planes.values()].some(a=>["ramp","taxi","runup","joining","hold","ready","parking","clear"].includes(a.phase)))return;
+    const actor=w.fleet.find(b=>this.canVisit(b,true));
+    if(actor)this.fromRamp(actor,true);
+  }
   waitForDeparture(actor,closed,delay,plane){
     const w=this.w;
-    if(!plane&&!this.canVisit(actor,true))return;
+    if(!plane&&(!this.canVisit(actor,true)||w.passengers?.departureAhead()))return;
+    // A pilot already holding will hear the student's base report and
+    // yield. Sometimes the departure is still at the ramp when we join
+    // downwind. Let the regular taxi, run-up and spacing checks play out.
+    if(!plane&&this.freeArrival&&w.now===0&&draw(w,"departure-on-final",0)<.3){
+      // Listen mode places the observer after the traffic is initialized.
+      w.after(0,()=>{
+        if(w.own.phase==="observer")super.waitForDeparture(actor,closed,delay-w.now);
+        else this.fromRamp(actor);
+      });
+      return;
+    }
     // A spoken clearance can reserve the last leg well before the
     // student's airplane reaches it. Don't preload a second aircraft
     // there, even while the student is still copying on the ramp.
@@ -297,14 +353,14 @@ export class Visitors extends LocalTraffic{
     const queue=w.own.phase==="runup"||w.northRamp&&r&&r.kind!=="home"&&
       (w.taxiPlan?.needsBay||r.joining||r.crossed.length>0||
        r.legs.slice(r.at,r.at+3).some(l=>l.letter===ops.via||l.letter===ops.entry));
-    if(w.field.metro&&[...w.planes.values()].some(b=>b.phase==="ready"||
+    if(w.passengers?.queued||w.field.metro&&[...w.planes.values()].some(b=>b.phase==="ready"||
         b.phase==="hold"&&(b.age>30||queue)||queue&&["ramp","taxi","joining","runup"].includes(b.phase))){
       w.after(12,()=>this.arrive(actor));
       return;
     }
     super.arrive(actor);
     const a=w.planes.get(actor.id);
-    if(!a||w.field.tower)return;
+    if(!a||w.field.tower||a.quietEntry)return;
     this.closerCall(a);
     if(!w.free||a.touch||this.choice(a,"merge-check")>.62)return;
     // A pilot approaching on the 45 can ask the aircraft already in
@@ -360,6 +416,7 @@ export class Visitors extends LocalTraffic{
   }
   fromStand(actor){
     const w=this.w,f=w.frame,stand=this.visits.get(actor.id).stand;
+    if(w.passengers?.roadBusy())return false;
     if(w.field.metro&&!["32L","32R"].includes(w.field.rw))
       return leaveMetroStand(this,actor,stand);
     // Reverse the visitor driveway to the taxiway. At Summit's east
@@ -377,7 +434,13 @@ export class Visitors extends LocalTraffic{
   }
   fromRamp(actor){
     const w=this.w;
-    if(!this.canVisit(actor,true))return;
+    if(!this.canVisit(actor,true)||w.passengers?.roadBusy())return;
+    // A departure from a stand shares the inbound driveway. Avoid
+    // blocking the exit in a tight pair of full-stop landings.
+    if(this.visits.get(actor.id)?.stand&&w.field.tower&&[...w.planes.values()].some(a=>
+       a.longArrival&&(a.phase==="final"&&a.remaining<53||a.phase==="clear"))){
+      w.after(18,()=>this.fromRamp(actor));return;
+    }
     if(w.own.phase==="runup"||w.own.phase==="rollout"||w.own.phase==="final"&&w.own.remaining<27||
       [...w.planes.values()].some(p=>p.phase==="rollout"||p.phase==="final"&&p.remaining<18)){
       w.after(18,()=>this.fromRamp(actor));return;
@@ -394,6 +457,7 @@ export class Visitors extends LocalTraffic{
   }
   bayExitOpen(){
     const {w}=this,r=w.surfaceRoute;
+    if(w.passengers?.departureAhead())return false;
     if(!w.northRamp||r?.kind!=="home")return super.bayExitOpen();
     // A pilot taxiing to parking may be several intersections away
     // from the run-up bay. Check the actual route, including upcoming
@@ -403,7 +467,17 @@ export class Visitors extends LocalTraffic{
     return !sharesRoad(w,[...f.bayPath.slice(24),...f.toHold],r.legs.length);
   }
   atRunup(a){
-    super.atRunup(a);
+    const w=this.w,p=w.own;
+    // Cold engines and checklists vary. Set the run-up time once,
+    // before the pilot leaves the bay or announces ready to depart.
+    // Never delay a pilot at the hold line or undo an offer to wait.
+    let duration=13;
+    if(w.free&&!w.field.tower&&!w.hadRunwayConflict&&!a.closed&&
+       draw(w,"departure-on-final",w.finalCount||0)<.24){
+      const untilBase={downwind:0,entry:52,joiningDownwind:52,crosswind:81,climb:102}[p.phase];
+      if(untilBase!=null)duration=Math.min(118,Math.max(13,p.remaining+untilBase+3+this.choice(a,"checks")*13));
+    }
+    super.atRunup(a,duration);
     if(!this.w.field.tower&&this.choice(a,"pad")<.57)
       this.offer(a,"","runup",{valid:()=>a.phase==="runup",life:8});
   }
@@ -469,6 +543,7 @@ export class Visitors extends LocalTraffic{
   }
   offer(a,side,key,options={}){
     const w=this.w;
+    if(!w.field.tower&&quietEntry(w,a,key,options))return;
     if(w.field.metro&&side==="toTower"&&key==="base")options={...options,priority:5};
     if(!w.field.tower){
       if(key==="transit")key=a.southbound?"fromNorth":"fromSouth";
@@ -495,6 +570,9 @@ export class Visitors extends LocalTraffic{
       if(key==="ready"){
         const final=()=>w.own.phase==="final"||[...w.planes.values()].some(b=>b.phase==="final");
         if(final()){
+          // A pilot who missed the aircraft on final shouldn't say
+          // "traffic in sight" immediately before rolling onto the strip.
+          if(mayMisjudgeFinal(w,a))return;
           key="readyV";
           const current=options.valid;
           options={...options,valid:()=>final()&&(!current||current())};
@@ -624,6 +702,9 @@ export class Visitors extends LocalTraffic{
     q.positionReply=true;
     return true;
   }
+  rollout(a){
+    super.rollout(a,slowExit(this.w,a));
+  }
   land(a){
     if(!a.touch)return super.land(a);
     const w=this.w,f=w.frame;
@@ -640,6 +721,7 @@ export class Visitors extends LocalTraffic{
   }
   departure(a){
     const w=this.w;
+    offerLateDeparture(w,a);
     // An extended upwind is still in use even with an empty runway.
     // A straight-out visitor can catch the student waiting for Tower.
     // A turn through the circuit can also cross the long return leg.

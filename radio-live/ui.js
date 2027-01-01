@@ -1,11 +1,11 @@
-import {degrees} from "./runways.js?v=352907c997";
-import {esc} from "../js/core/util.js?v=352907c997";
-import {locationOf} from "./flight.js?v=352907c997";
-import {line,ink,dot} from "./aerodrome.js?v=352907c997";
+import {degrees} from "./runways.js?v=f7f5ec18ac";
+import {esc} from "../js/core/util.js?v=f7f5ec18ac";
+import {locationOf} from "./flight.js?v=f7f5ec18ac";
+import {line,ink,dot} from "./aerodrome.js?v=f7f5ec18ac";
 
 export {esc};
 export const $=id=>document.getElementById(id);
-import {icon} from "./icons.js?v=352907c997";
+import {icon} from "./icons.js?v=f7f5ec18ac";
 export {icon};
 export const time=s=>[Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,"0")).join(":");
 export const channel=freq=>(+freq).toFixed(3);
@@ -24,7 +24,7 @@ export function setBrief(flight){
   show("free",!w.free);
   text("start-label",w.free?"Start free flight":"Start flight");
   text("airport",f.name);
-  html("weather",`<span>RWY <b>${f.rw}</b></span><span>${icon("wind")}${degrees(w.weather.windDir)}° / ${w.weather.windSpeed} kt</span>`+
+  html("weather",`<span>RWY <b id="assigned-runway">${w.surfaceRoute?.assignedRunway||f.rw}</b></span><span>${icon("wind")}${degrees(w.weather.windDir)}° / ${w.weather.windSpeed} kt</span>`+
     `<button class="wx-button" type="button" id="wx-tune" aria-label="Listen to ${f.tower?"ATIS":"AWOS"} on ${channel(w.observation.freq)}">${f.tower?"ATIS <b>"+w.weather.atisWord+"</b>":"AWOS"}${icon("volume",14)}</button>`);
   text("where",(f.tower?"Towered":"Non-towered")+" · "+(w.direct?"Quiet":cap(f.density))+" traffic");
   text("location",locationOf(w)+(w.start==="hold"?" • Runway "+f.rw:""));
@@ -42,6 +42,13 @@ export function setBrief(flight){
     "Listen to ATIS, then call Ground from the north ramp. Ask for progressive taxi if you want one turn at a time.";
   else if(w.free&&w.start==="ramp")intro="You handle the radio. The simulator flies the airplane. "+
     (f.tower?"Listen to ATIS for the weather, then ask Ground to taxi.":"Check the wind on AWOS. On CTAF, tell nearby pilots where you’ll taxi.");
+  if(w.pilot){
+    if(w.start==="ramp"||w.start==="clear"){
+      const radio=f.tower?(w.start==="ramp"?"Get ATIS, then call Ground from the "+(w.northRamp?"north ramp":"FBO")+".":"Tell Ground where you exited and request taxi."):"Listen for traffic and announce your intentions on CTAF.";
+      intro=radio+" Tap taxiways and a hold point on the map. Select Taxi to move, then Stop whenever you need to.";
+    }else if(w.start==="hold")intro=(f.tower?"Call Tower and wait for clearance.":"Check final and announce your departure.")+" Use Line up or Take off to move the airplane.";
+    else intro+= " Tap the map to set your course or change your pattern. Say “going around” on the radio to break off the approach.";
+  }
   text("intro",intro);
   text("field-note","Simulated U.S. airport · Training only");
 }

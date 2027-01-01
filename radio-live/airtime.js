@@ -1,9 +1,15 @@
 // A transmission can start while the student is listening elsewhere.
 // Use the same address, take and speed as the audible receiver so tuning
 // in halfway does not skip the readback or replay a completed clearance.
-import {radioParts} from "./channel.js?v=352907c997";
-import {clipMs,wordMs} from "./wind-takes.js?v=352907c997";
-import {indexFor,recordedLine} from "../radio/js/recordings.js?v=352907c997";
+import {correctionMs} from "./self-correction.js?v=f7f5ec18ac";
+import {airlineMs} from "./airline-takes.js?v=f7f5ec18ac";
+import {pilotMs} from "./pilot-takes.js?v=f7f5ec18ac";
+import {returnMs} from "./return-takes.js?v=f7f5ec18ac";
+import {groundSafetyMs} from "./ground-safety-takes.js?v=f7f5ec18ac";
+import {deviationMs} from "./deviation-takes.js?v=f7f5ec18ac";
+import {radioParts} from "./channel.js?v=f7f5ec18ac";
+import {clipMs,wordMs} from "./wind-takes.js?v=f7f5ec18ac";
+import {indexFor,recordedLine} from "../radio/js/recordings.js?v=f7f5ec18ac";
 
 function prefixTime(q,{address,prefix}){
   if(!address)return 0;
@@ -24,9 +30,10 @@ export function voiceSpeed(q,rate=1){
 
 export function transmissionSeconds(w,q,rate=1){
   const parts=radioParts(w.field,q);
-  const ms=clipMs[parts.id];
+  const ms=clipMs[parts.id]??deviationMs[parts.id]??groundSafetyMs[parts.id]??airlineMs[parts.id]??pilotMs[parts.id]??returnMs[parts.id]??correctionMs[parts.id];
   if(!ms)return;
   const prefix=prefixTime(q,parts);
   if(prefix==null)return;
-  return (ms+prefix)/(1000*voiceSpeed(q,rate));
+  const extra=airlineMs[parts.lead||parts.trail]||0;
+  return (ms+prefix+extra)/(1000*voiceSpeed(q,rate));
 }

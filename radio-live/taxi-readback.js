@@ -1,19 +1,37 @@
 // Parse a taxi clearance as separate instructions. The same designator
 // has a different job in "cross 5 at Delta", "via Delta" and "hold short
 // of Delta". The registration has already been checked and removed.
-import {PHONETIC} from "../radio/js/callsign.js?v=352907c997";
-import {taxiName,limitName} from "./taxi-clearances.js?v=352907c997";
+import {PHONETIC} from "../radio/js/callsign.js?v=f7f5ec18ac";
+import {taxiName,limitName} from "./taxi-clearances.js?v=f7f5ec18ac";
 
 const labels=new Map(Object.entries(PHONETIC).map(([key,value])=>[value.toLowerCase(),key]));
 labels.set("alpha","A");labels.set("juliet","J");
 const letter=word=>labels.get(word)||(/^[a-z]$/.test(word)?word.toUpperCase():"");
 const runwayLabel=rw=>/[LR]$/.test(rw)?"runway number and side":"runway number";
-const help=/\b(?:progressive(?:s|ly)?(?: taxi)?(?: instructions)?|step by step|turn by turn|one (?:step |turn |instruction |taxiway |leg |taxi instruction )?(?:at a |a )?time|one by one|(?:talk|walk|guide) (?:me|us) (?:through(?: (?:the )?(?:taxi|route))?|to (?:the )?(?:north )?ramp)|(?:give (?:us|me) (?:taxi )?|taxi )directions|taxi guidance|(?:lost|unsure) (?:on|of|about) (?:the )?(?:taxi|route))\b/;
+const help=/\b(?:progressive(?:s|ly)?(?: taxi)?(?: instructions)?|step by step|turn by turn|one (?:step |turn |instruction |taxiway |leg |taxi instruction )?(?:at a |a )?time|one by one|(?:talk|walk|guide) (?:me|us) (?:through(?: (?:the )?(?:taxi|route))?|to (?:the )?(?:north )?ramp)|(?:take|lead) (?:us|me) through (?:(?:the|this|that) )?(?:taxi|route|instructions)|(?:give (?:us|me) (?:taxi )?|taxi )directions|taxi guidance|(?:lost|unsure) (?:on|of|about) (?:the )?(?:taxi|route))\b/;
 // Remove only the request itself when it follows an acknowledgment.
 // Extra movement, wrong sides and conflicting limits must survive.
 const helpRequest=new RegExp("\\b(?:and )?(?:(?:we|i) (?:would |d )?like |request(?:ing)? |(?:can|could|would) (?:(?:i|we) get |you (?:give (?:us|me) )?))?"+help.source);
 export const wantsProgressive=words=>help.test(words);
+// Negation can refer to the pilot's familiarity or reception rather than
+// to the request itself. Never strip those words from a movement readback.
+export function declinesProgressive(words){
+  const request=words
+    .replace(/\b(?:(?:not|aren t|isn t) (?:at all |very |too )?familiar|never been (?:here|to this (?:airport|field))|(?:don t|do not) know (?:the|this) (?:airport|field|route)|not from around here)\b/g," ")
+    .replace(/\b(?:(?:no|negative) copy|(?:unable to|did not|didn t|couldn t|cannot|can t) (?:copy|hear|catch|get)|(?:negative|no) (?:need for )?(?:a |the )?run ?up)\b/g," ");
+  return /\b(?:negative|no|not|never|don t|won t|can t|cannot|aren t|isn t|without|unable|cancel|skip|decline|didn t|couldn t)\b/.test(request);
+}
 export const atNorth=words=>/\bnorth(?:ern|west| west)? (?:ga |general aviation )?(?:ramp|apron|parking|hangars?|tie ?down)\b/.test(words);
+// On a field with two distinct ramps, an unqualified “the ramp” can
+// confirm the known start in free flight. A named FBO or wrong apron
+// still needs correction. Do not give taxi clearance from another ramp.
+export function originNorth(w,words){
+  const location=words.replace(/\bnorth west (?=(?:ramp|apron|parking)\b)/g,"northwest ");
+  if(/\b(?:terminal|south|east|west|central) (?:ramp|apron|parking)\b|\bf ?b ?o\b|\b(?:not|negative) (?:on |at |from )?(?:the )?(?:north )?(?:apron|ramp)\b/.test(location))return false;
+  if(atNorth(words))return true;
+  return w.free&&w.own.phase==="ramp"&&
+    /^(?:the )?(?:ramp|apron)$|\b(?:at|on|from) (?:the )?(?:ramp|apron)\b/.test(words);
+}
 const movement=/\b(?:cross(?:ing)?|hold(?:ing)? short|cleared|line up|enter(?:ing)?|taxi(?:ing)? via|taking|rolling|take ?off)\b/;
 const forbidden=/\b(?:take ?off|roll(?:ing)?|line up|enter(?:ing)?|through|past|across|beyond|cleared|hold(?:ing)? position|cancel|parking|unable|without|skip|instead|negative|wrong|except|back ?taxi|confirm|verify|are we|can (?:i|we)|did you|check|was that|should|if)\b/;
 const normalize=words=>words
@@ -28,7 +46,8 @@ const normalize=words=>words
   .replace(/\b(?:runup|run up) (?:pad|bay|area)\b/g,"runup")
   .replace(/\brun up\b/g,"runup");
 export function runwayMovement(words){
-  const motion=words.replace(/\b(?:talk|walk|guide) (?:us|me) through\b/," ");
+  const motion=words.replace(/\b(?:talk|walk|guide) (?:us|me) through\b/," ")
+    .replace(/\b(?:take|lead) (?:us|me) through (?=(?:(?:the|this|that) )?(?:taxi|route|instructions)\b)/," ");
   return /\b(?:cross(?:ing)?|across|cleared|enter(?:ing)?|line up|through|past|beyond|back ?taxi|onto (?:the )?(?:active|runway))\b/.test(motion);
 }
 export function unassignedMove(c){
@@ -54,7 +73,7 @@ export function clearAtExit(w,digits){
     .replace(/ +/g," ").trim();
   const statement=report.replace(/^(?:we(?: re| are| have| ve)?|i(?: am| m| have| ve)?) /,"")
     .replace(/^(?:(?:now|just|currently|completely|fully) )+/,"");
-  return /^(?:(?:clear|off|vacated)\b|(?:the )?(?:runway )?\d+[lr]? (?:is )?(?:clear|vacated)\b)/.test(statement);
+  return /^(?:(?:clear|off|vacated)\b|(?:came off|turned off(?: of)?|exited) (?:the )?(?:runway )?\d+[lr]?\b|(?:the )?(?:runway )?\d+[lr]? (?:is )?(?:clear|vacated)\b)/.test(statement);
 }
 function routeOf(words,hands=[]){
   const result=[];
@@ -84,6 +103,30 @@ function readLimit(phrase,order){
   // end with those same words, even when the named runway was correct.
   return /^(?:(?:and )?wait ?)?(?:(?:roger|wilco|thanks|thank you(?: very much)?|good day|summit|ground|over) ?)*$/.test(suffix.trim());
 }
+// A correct runway hold can be paired with a later route correction,
+// but only for this one stopped, non-crossing clearance at Liberty.
+// Identity and extra movement are always checked on the new transmission.
+export function remainingTaxiPart(w){
+  const retry=w.taxiRetry;
+  return retry&&retry.call===w.air.lastOwn&&retry.visit===w.com?.visit&&
+    retry.need===w.need&&retry.runway===w.field.rw&&w.station==="ground"&&
+    !w.pending&&w.air.missed!==retry.call?retry.part:null;
+}
+export function recordTaxiCorrection(w,parsed){
+  w.taxiRetry=null;
+  if(w.station!=="ground")return;
+  const route=parsed.reply?.match(/^verifyVia(BW|BM|AK|AS)$/)?.[1];
+  if(route||parsed.reply==="repeatRoute"){
+    const key="ground."+parsed.reply;
+    const text=route?"verify taxi route, "+[...route].map(s=>taxiName[s]).join(", ")+".":"read back your taxi route.";
+    w.air.book.set(key,{...w.air.book.get("ground.again"),key,text,take:undefined,alternateFor:null});
+  }
+  if(w.field.id!=="KSQM"||!["bayExit","taxiLimit"].includes(w.need)||
+     !w.air.lastOwn||w.air.missed===w.air.lastOwn||w.own.track)return;
+  const part=route?"route":parsed.missingHold===w.need?"hold":null;
+  if(part)w.taxiRetry={call:w.air.lastOwn,visit:w.com?.visit,need:w.need,runway:w.field.rw,part};
+}
+
 export function checkTaxiReadback(order,c,allowHoldOnly=false){
   const {words,deny}=c;
   // “For departing traffic” explains the hold, not an intention to
@@ -112,13 +155,22 @@ export function checkTaxiReadback(order,c,allowHoldOnly=false){
     return deny("Stay stopped. Read back only the movement Ground authorized, or ask for the route again.");
   const [lead,stop,...extra]=body.split(/\bhold(?:ing)? short\b/);
   const missing=!!order.hold&&stop==null&&!order.wait;
+  // A wrong limit on a multi-runway clearance calls for a replay of
+  // the complete order, including the crossing and its intersection.
+  const holdReply=order.local&&order.hold?"repeatHold":undefined;
+  const routeReply=order.local?"repeatRoute":undefined;
+  let wrongLimit=null;
   if(extra.length||order.hold&&!missing&&!readLimit((stop||"").trim(),order)||!order.hold&&stop!=null){
     if(order.hold&&!extra.length&&!taxiName[order.hold]){
       const got=stop?.trim().match(/^(?:(?:of|at) )?(?:the )?(?:runway )?(\d{1,2}[lr]?)\b/)?.[1].toUpperCase();
-      if(got&&got!==order.hold)
-        return deny("The hold point is Runway "+order.hold+". Your readback used "+got+". Say “hold short of "+limitName(order.hold)+".”");
+      if(got&&got!==order.hold){
+        wrongLimit=deny("The hold point is Runway "+order.hold+". Your readback used "+got+". Say “hold short of "+limitName(order.hold)+".”",holdReply);
+        // Only a clean, single incorrect limit can be fixed separately.
+        // Still validate every word of the route before remembering it.
+        if(!order.split||!readLimit(stop.trim(),{...order,hold:got}))return wrongLimit;
+      }
     }
-    return deny(order.hold?"Read back “hold short” with the exact "+(taxiName[order.hold]?"taxiway":runwayLabel(order.hold))+" where you’ll stop." :order.parking?"Ground cleared you to the north ramp. Check the route again.":"Your clearance ends in the run-up area. Check the route again.");
+    if(!wrongLimit)return deny(order.hold?"Read back “hold short” with the exact "+(taxiName[order.hold]?"taxiway":runwayLabel(order.hold))+" where you’ll stop." :order.parking?"Ground cleared you to the north ramp. Check the route again.":"Your clearance ends in the run-up area. Check the route again.",holdReply);
   }
   let via=lead.trim();
   // Once Ground has the entire route, accept the remaining hold with
@@ -127,18 +179,30 @@ export function checkTaxiReadback(order,c,allowHoldOnly=false){
   const holdOnly=/^(?:(?:summit|metro|ground|roger|wilco|will) ?)*$/.test(via);
   if(order.wait&&!holdOnly)return deny("You’re still holding short. Ground has not issued a crossing clearance.");
   if(order.wait||allowHoldOnly&&order.hold&&!missing&&holdOnly)
-    return {act:"taxiCopy",key:order.key};
+    return wrongLimit?{...wrongLimit,missingHold:order.key}:{act:"taxiCopy",key:order.key};
   if(order.cross){
+    const request=order.hold&&missing?"readCrossHold":"readCrossing";
     const crossing=via.match(/^(?:(?:summit |metro |ground |roger |wilco )*)cross(?:ing)? (?:the )?(?:runway )?((?:5|14|23|32)[lr]) (?:(?:at|on|via) )?(?:taxiway )?(\w+)\b(.*)$/);
     // Give one specific correction in Help and the recap. Never
     // substitute the expected side or taxiway into the readback.
     if(crossing&&crossing[1].toUpperCase()!==order.cross)
-      return deny("The crossing is Runway "+order.cross+" at "+taxiName[order.via]+". Your readback used "+crossing[1].toUpperCase()+". Say “"+limitName(order.cross)+".”");
+      return deny("The crossing is Runway "+order.cross+" at "+taxiName[order.via]+". Your readback used "+crossing[1].toUpperCase()+". Read back the full crossing and any next limit.",request);
     if(crossing&&letter(crossing[2])!==order.via)
-      return deny("Name the crossing point. Ground assigned "+taxiName[order.via]+" for Runway "+order.cross+".");
+      return deny("Use "+taxiName[order.via]+" for Runway "+order.cross+". Read back the full crossing and the rest of the instruction.",missing?"readCrossHold":"readIntersection");
     if(!crossing||/^ (?:at|on)\b/.test(crossing[3]))
-      return deny("Read back “cross” with the runway, left or right, and the named intersection before the onward route.");
+      return deny("Read back “cross” with the runway, left or right, and the named intersection before the onward route.",request);
     via=crossing[3];
+    // Remaining on the crossing taxiway is a common progressive
+    // instruction. Keep the named taxiway and validate it below.
+    via=via.replace(/^ ((?:and |then )?)(?:(?:we ll|we will) )?(?:stay|staying|remain|remaining) on (?=(?:taxiway )?\w+\b)/,
+      (all,link)=>" "+link+"continue on ");
+    // "Echo to Bravo, hold short Bravo" ends before Bravo. Require
+    // both the explicit limit validated above and the same destination.
+    // Never erase a turn, a runway, or an onward taxiway.
+    if(!missing&&order.hold&&taxiName[order.hold]&&order.route===order.via){
+      via=via.replace(/^ ((?:(?:continue |continuing )?(?:on |via )?(?:taxiway )?)?)(\w+) (?:up )?to (?:taxiway )?(\w+)(?: and)?$/,
+        (all,lead,road,limit)=>letter(road)===order.via&&letter(limit)===order.hold?" "+lead+road:all);
+    }
   }else if(/\bcross(?:ing)?\b/.test(body)){
     return deny("You have no runway crossing clearance. Remain on this side of the hold line.");
   }
@@ -147,7 +211,7 @@ export function checkTaxiReadback(order,c,allowHoldOnly=false){
     // “Via Bravo, Mike, hold short of 32L” states the assignment once.
     // A different hold point still needs both identifiers. Leave a
     // wrong initial assignment in the body for the conflict check below.
-    const sameStop=!missing&&order.hold===order.rw;
+    const sameStop=order.hold===order.rw&&(!missing||order.split);
     if(!assigned||!sameStop&&!runway.test(via))return deny("Include the assigned "+runwayLabel(order.rw)+" in the readback.");
     via=via.replace(runway," ");
   }
@@ -159,18 +223,21 @@ export function checkTaxiReadback(order,c,allowHoldOnly=false){
   // “Cross 5L at Delta, November, Charlie” already supplies Delta.
   const offset=order.cross&&route===order.route.slice(1)?1:0;
   if(route!==order.route.slice(offset)){
+    if(wrongLimit)return deny("Check both the taxi route and the hold point. Listen to the full clearance again.");
     const suffix=order.route.slice(order.cross?1:0);
     if(suffix.length>1){
       const names=[...suffix].map(s=>taxiName[s]).join(" → ");
-      return deny((order.cross?"After the crossing, follow ":"Read back the taxiways in order. ")+names+". For one turn at a time, request progressive taxi.");
+      const reply=order.split&&(!missing||order.priorHold)?"verifyVia"+order.route:routeReply;
+      return deny((order.cross?"After the crossing, follow ":"Read back the taxiways in order. ")+names+". For one turn at a time, request progressive taxi.",reply);
     }
-    return deny("Check the order of the taxiways. For this exercise, give the whole route or ask for progressive taxi.");
+    return deny("Check the order of the taxiways. For this exercise, give the whole route or ask for progressive taxi.",routeReply);
   }
   if(turns.some((t,i)=>(t==="straight"?"":t)!==order.turns[i+offset]))
-    return deny("Check which way to turn at the next sign.");
+    return deny("Check which way to turn at the next sign.",routeReply);
   // Only an otherwise complete readback can earn this shorter reply.
   // A wrong side or missing crossing still requires the full instruction.
-  if(missing)return {...deny("The route is correct. Read back the hold point before moving.","repeatHold"),missingHold:order.key};
+  if(wrongLimit)return {...wrongLimit,missingHold:order.key};
+  if(missing&&!order.priorHold)return {...deny("The route is correct. Read back the hold point before moving.","repeatHold"),missingHold:order.key};
   return {act:"taxiCopy",key:order.key};
 }
 export function readMetro(w,c){
@@ -200,17 +267,9 @@ export function readMetro(w,c){
     return verified(spec,{act:"metroTaxi",back,progressive});
   }
   if(!w.northRamp)return;
-  if(need==="spot"){
-    if(!atNorth(words)||movement.test(words))return deny("Give your position on the north ramp.","northSpot");
-    return verified(optional,{act:"spot",atis:c.grade({atis:true}).passed,progressive});
-  }
-  if(need==="atis"&&progressive){
-    if(movement.test(words)||c.conflict)return deny("Confirm your ATIS information and request progressive taxi.");
-    return verified({atis:true,verifyAtis:!w.gettingWeather,answering:["summit ground","ground"]},{act:"atis",progressive:true},"code"+w.info);
-  }
-  if(need==="ramp"&&progressive&&c.conflict&&!/\b(?:no|negative) (?:run ?up|need for (?:a )?run ?up)\b/.test(words))
-    return deny("Make a positive request for taxi or progressive taxi.");
-  if(need==="ramp"&&(/\b(?:cross|crossing|entering|through|past|beyond|cleared|hold short)\b/.test(words)||c.rolling))
+  // The common ramp parser handles both fields, including requests made
+  // while Ground is still collecting the parking spot and ATIS letter.
+  if(need==="ramp"&&(runwayMovement(words)||/\bhold(?:ing)? short\b/.test(words)||c.rolling))
     return deny("Stay on the north ramp. Ask for taxi instructions before accepting any movement.");
   const taxi=w.surfaceRoute;
   // A hold at the runway exit must be acknowledged before Ground
@@ -225,6 +284,19 @@ export function readMetro(w,c){
     // A request for clarification never accepts the clearance.
     if(/\b(?:slow (?:it |that |things )?down|(?:say|read|give) (?:it|that|the route|the (?:taxi )?instructions) (?:again|slower|more slowly)|(?:verify|confirm) (?:the |that |our |my )?(?:taxi )?(?:route|instructions))\b/.test(words))
       return {act:"repeat",slow:/\bslow(?:ly|er)?\b/.test(words)};
+  }
+  if(need==="taxiRead"&&taxi.issued?.runwayChange){
+    const {rw,hold,key}=taxi.issued;
+    // A change in the departure assignment is never a clearance
+    // to cross the runway in front of the pilot.
+    const body=normalize(words.replace(helpRequest,"")).replace(/^(?:(?:summit|ground|metro|roger|copy|expect|expecting|we|ll|will|the|new|departure) )+/,"")
+      .replace(/ for departure(?= (?:hold|holding) short|$)/,"");
+    const [target,stop,...extra]=body.split(/\bhold(?:ing)? short\b/);
+    if(progressive&&!body)return {act:"taxiHelp"};
+    if(extra.length||stop!=null&&!readLimit(stop.trim(),{hold})||c.conflict||c.rolling||c.unsafe||
+        target.trim().replace(/^runway /,"").toUpperCase()!==rw)
+      return deny("Read back the new departure runway, "+rw+". Keep holding short of Runway "+hold+".");
+    return {act:"taxiCopy",key,progressive};
   }
   if(progressive){
     // Acknowledge an explicit traffic hold and request help in the
@@ -243,7 +315,15 @@ export function readMetro(w,c){
       if(p.issue)return p;
       return taxi.issued?.wait?{...p,progressive:true}:{act:"taxiHelp"};
     }
-    if(movement.test(words)||/\b(?:cancel|no|not|negative|don t)\b/.test(words))
+    // A student can abandon a partial readback and *ask* to hear it
+    // one turn at a time. Discard the route entirely, including apparently
+    // correct holds. Never replace an explicit wait or a crossing readback.
+    const restart=/\b(?:can|could|would) you (?:please )?(?:give|read|say|do|break|repeat|make)\b.*\b(?:progressive|one (?:turn|step|taxiway) at a time|step by step|turn by turn)\b/;
+    if(need==="taxiRead"&&taxi.issued&&!taxi.moving&&!taxi.issued.cross&&taxi.holdDue!==taxi.issued&&
+       restart.test(words)&&!c.conflict&&!c.rolling&&!c.unsafe&&!runwayMovement(words)&&
+       !/\b(?:taking|take ?off|hold(?:ing)? position|disregard|skip|without|turn(?:ing)? (?:left|right))\b/.test(words))
+      return {act:"taxiHelp"};
+    if(movement.test(words)||runwayMovement(words)||declinesProgressive(words))
       return deny("Ask for progressive taxi without guessing the route or accepting a crossing.");
     return {act:"taxiHelp"};
   }

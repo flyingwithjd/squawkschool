@@ -2,7 +2,7 @@
 // transmission. Start at actual audio completion, not when the
 // instruction enters the queue or decoding starts. These pauses model
 // human response time in the trainer, not an ATC timing requirement.
-import {initialCall} from "./contacts.js?v=352907c997";
+import {initialCall} from "./contacts.js?v=f7f5ec18ac";
 
 const party=q=>q.who?.id||q.target;
 const urgent=q=>q.priority>=9||q.key.endsWith(".toTower.around");
@@ -29,7 +29,13 @@ export function endTurn(air,q,serial,draw){
     return;
   }
   if(q.own){
-    if(q.station!==w.station||w.need==="listen"||w.need==="tune"||w.done)return;
+    // Even after a correct readback, a stationary pilot may now owe
+    // Ground or Tower an answer about readiness or assistance.
+    // Progressive instructions arrive between manual taxi legs while
+    // the flight itself is listening. Leave time for that readback too.
+    const step=q.station==="ground"&&w.pilot?.ground?.instruction?.waiting;
+    const check=q.tag==="departure-check"||q.tag==="taxi-check"||step;
+    if(q.station!==w.station||w.need==="listen"&&!check||w.need==="tune"||w.done)return;
     const item=w.need==="taxiRead"?w.surfaceRoute?.issued:null;
     const words=q.text.split(/\s+/).length;
     const extra=draw(w,"response-"+q.key,w.calls);

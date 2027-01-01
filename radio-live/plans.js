@@ -1,8 +1,8 @@
 // The launcher and the radio share one source of available exercises,
 // starting positions and weather. Browsing them needs no live simulator.
-import {flightForecasts,arrivalSector,dispatch} from "./runways.js?v=352907c997";
-import {airportById,frequencyFields} from "./fields.js?v=352907c997";
-import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=352907c997";
+import {flightForecasts,arrivalSector,dispatch} from "./runways.js?v=f7f5ec18ac";
+import {airportById,frequencyFields} from "./fields.js?v=f7f5ec18ac";
+import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=f7f5ec18ac";
 
 export {frequencyFields,airportById,validTail,AIRCRAFT_TYPES};
 export const directions=["north","northeast","east","southeast","south","southwest","west","northwest","straight"];
@@ -46,7 +46,8 @@ export function available(field){
 export function configuration(opts={}){
   const f=airportById(opts.field);
   const mission=available(f.id).find(m=>m.id===opts.mission)||missions[0];
-  const start=mission.free&&["ramp","hold","arrival","inbound"].includes(opts.start)?opts.start:mission.start;
+  const pilot=opts.controls==="pilot"&&!!mission.free;
+  const start=mission.free&&(["ramp","hold","arrival","inbound"].includes(opts.start)||opts.start==="clear")?opts.start:mission.start;
   const value=String(opts.seed??"");
   let seed=/^\d{1,10}$/.test(value)?Number(value)>>>0:seedFromBrowser();
   // The offered arrival sector is part of the briefing. Vary the rest
@@ -56,7 +57,7 @@ export function configuration(opts={}){
   const tail=validTail(opts.tail)?sanitizeTail(opts.tail):"N172SP";
   const type=AIRCRAFT_TYPES.find(t=>t.id===opts.type)?.id||"Skyhawk";
   const wind=flightForecasts(f.id,mission.id).find(wx=>wx.wind===Number(opts.wind))?.wind;
-  return {field:f.id,mission:mission.id,seed,type,tail,direction,start,density:f.density,...wind?{wind}:{}};
+  return {field:f.id,mission:mission.id,seed,type,tail,direction,start,density:f.density,...pilot?{controls:"pilot"}:mission.free&&opts.controls==="auto"?{controls:"auto"}:{},...wind?{wind}:{}};
 }
 
 // Preserve shared seeds. When a student asks for fresh conditions,

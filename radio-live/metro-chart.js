@@ -1,12 +1,13 @@
 // Summit's taxiway centerlines, turn radii and hold lines share the
 // north-ramp route grid. All coordinates are aligned with Runway 32.
-import {groundStands} from "./pavement.js?v=352907c997";
-import {ends} from "./runways.js?v=352907c997";
-import {dispatchPads} from "./metro-traffic.js?v=352907c997";
-import {curve,point} from "../radio/js/frequency-motion.js?v=352907c997";
-import {clearedPath} from "./metro.js?v=352907c997";
-import {box,line,dot,lamp,runway,runwayArt,hold,signBoard,signFade,ink,clamp,facilities,boardWidth} from "./aerodrome.js?v=352907c997";
-import {secondary as r,taxiGrid as g,north,metroLanes,runwayHolds,strips} from "./fields.js?v=352907c997";
+import {drawGates} from "./airline-chart.js?v=f7f5ec18ac";
+import {groundStands} from "./pavement.js?v=f7f5ec18ac";
+import {ends} from "./runways.js?v=f7f5ec18ac";
+import {dispatchPads} from "./metro-traffic.js?v=f7f5ec18ac";
+import {curve,point} from "../radio/js/frequency-motion.js?v=f7f5ec18ac";
+import {clearedPath} from "./metro.js?v=f7f5ec18ac";
+import {box,line,dot,lamp,runway,runwayArt,hold,signBoard,signFade,ink,clamp,facilities,boardWidth} from "./aerodrome.js?v=f7f5ec18ac";
+import {secondary as r,taxiGrid as g,north,metroLanes,runwayHolds,strips} from "./fields.js?v=f7f5ec18ac";
 
 const yellow="#ffd25b",asphalt="#354955",tw=10.5;
 const vertical=[r.u,r.east],middle=(r.bottom+r.top)/2;
@@ -31,7 +32,7 @@ export function metroPlan(p){
 export const terminalStands=[
   [185,-366,0],[234,-366,0],[201,-313,Math.PI],[252,-313,Math.PI]
 ];
-function terminal(c,k){
+function terminal(c,k,gates){
   const stripe=Math.max(.32,.63/k);
   // The angled outer edge stays inside the airport perimeter.
   line(c,[[154,-369],[164,-377,174,-377],[242,-377],[269,-348],[269,-301],[154,-301],[154,-369]],"#354955",1);
@@ -47,8 +48,8 @@ function terminal(c,k){
     }
   };
   building(166,-396,80,17);
-  building(193,-308,71,13);
-  building(211,-313,27,10);
+  building(193,-308,gates?36:71,13);
+  building(211,-313,gates?17:27,10);
   // Apron lead-in, movement-area boundary and parking bays.
   line(c,[[g.J,g.D],[157,g.D]],asphalt,tw);
   line(c,[[g.J,g.D],[255,g.D]],yellow,stripe);
@@ -56,6 +57,7 @@ function terminal(c,k){
   for(const x of [154,154.95])line(c,[[x,g.D-5.2],[x,g.D+5.2]],yellow,.31,x===154?[1.3,.6]:[]);
   for(const v of [-351,-324])line(c,[[175,v],[260,v]],"#d1dee180",.35,[3,2]);
   for(const [x,y,heading] of terminalStands){
+    if(gates&&y===-313&&x>230)continue;
     const t=heading?1:-1;
     line(c,[[x-9,g.D],[x,g.D,x,g.D+9*t],[x,y+5*t]],yellow,stripe*.78);
     line(c,[[x-9,y-8*t],[x-9,y+8*t],[x+9,y+8*t],[x+9,y-8*t]],"#dce6e891",.34);
@@ -150,11 +152,12 @@ function pavement(c,p,k){
     box(c,x,y,w,h,"#465c68",2);
     if(k>1.6)for(let u=x+7;u<x+w;u+=7)box(c,u,y,.076,h,"#21394788");
   }
-  terminal(c,k);
+  terminal(c,k,p.gates);
   const connections=[...mesh.apronLinks,p.rampIn];
   const bays=[...mesh.vias.map(b=>b.path),p.bayPath.map(q=>[q.u,q.v])];
   c.lineCap=c.lineJoin="round";
   for(const path of [...mesh.roads,...mesh.turns,...connections,...bays])line(c,path,asphalt,tw);
+  drawGates(c,k,p.gates);
   if(k>1.4){
     for(const [x,y] of mesh.lights)lamp(c,x,y,k,"#74caff");
     for(const x of [g.A-32,g.A-16,g.A+16,g.A+32,g.A+48,g.A+64]){
@@ -271,7 +274,14 @@ function signPlan(p){
   };
   let leaving;
   for(const marker of runwayHolds){
-    const {u,v,twy,side,horizontal,rwy,strip}=marker;
+    const {u,v,twy,side,horizontal,strip}=marker;
+    // Just as at Liberty, the overhead panel names the painted ends
+    // from screen left to right on either side of the same runway.
+    // The airport's physical sign still follows the taxiing pilot.
+    // A taxiway running horizontally approaches a vertical runway.
+    const painted=strip.id==="32L"?p:p.parallelStrip;
+    const rwy=!horizontal&&marker.rwy.includes("-")?
+      painted.endIds.map(end=>end.name).join("-"):marker.rwy;
     // Only the sign facing the actual exit shows its reverse face.
     const reverse=p.exitId===twy&&[strip.id,strip.opposite].includes(p.active)
       &&Math.sign((horizontal?p.exit.u:p.exit.v)-strip.at)===side;

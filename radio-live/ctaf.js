@@ -1,11 +1,11 @@
 // Voluntary CTAF reports. Neither a position update nor a statement
 // about spacing moves an airplane or grants priority over another.
-import {spellString} from "../radio/js/callsign.js?v=352907c997";
-import {localRunway} from "../radio/data/frequency-calls.js?v=352907c997";
-import {directions,intention,positionQuery} from "../radio/js/frequency-pilot.js?v=352907c997";
-import {finalReport,ownReport} from "../radio/js/frequency-position.js?v=352907c997";
-import {positions,namedTraffic,patternHeights,patternEntry} from "../radio/js/pilot-meaning.js?v=352907c997";
-import {crossingClear,radial,sector} from "./routes.js?v=352907c997";
+import {spellString} from "../radio/js/callsign.js?v=f7f5ec18ac";
+import {localRunway} from "../radio/data/frequency-calls.js?v=f7f5ec18ac";
+import {directions,intention,positionQuery} from "../radio/js/frequency-pilot.js?v=f7f5ec18ac";
+import {finalReport,ownReport} from "../radio/js/frequency-position.js?v=f7f5ec18ac";
+import {positions,namedTraffic,patternHeights,patternEntry} from "../radio/js/pilot-meaning.js?v=f7f5ec18ac";
+import {crossingClear,radial,sector} from "./routes.js?v=f7f5ec18ac";
 
 const miles=["zero","one","two","three","four","five","six"];
 const announce=(w,body)=>w.field.short+" traffic, "+w.cs.fullSpoken+", "+body+", "+w.field.short+".";
@@ -159,14 +159,85 @@ function freePatternCall(w,c){
       /\b(?:request|cleared|reporting later|will report|inbound|holding short|taking off|rolling|taxiing|entering|joining|already departed|can we|may i)\b/.test(words)||
       !ownReport(w,words).includes(phase))
     return deny("Report your current leg, runway and one landing intention.");
-  if(departure&&(new Set(direction).size>1||straight&&direction.length||staying.test(words)===!!leaving))
+  if(departure&&(new Set(direction).size>1||straight&&direction.length&&!c.staged||staying.test(words)===!!leaving))
     return deny("After the touch and go, stay in the pattern or give one departure direction.");
   const act=onLeg?need:"answer";
   return verified({...facility,...runway},{act,plan,...departure?{after:leaving||"closed"}:{},...extend?{extend:true}:{}});
 }
 
+// Separate the decision to come home from reporting an arrival. On CTAF
+// the pilot can announce these in different transmissions. Never grant
+// priority, infer a midfield crossing or speak for a controller.
+function returnReport(w,c){
+  if(!w.free||w.field.tower||w.question||w.pending)return;
+  const {phase,need,words,digits,plan,verified,deny,facility,runway,optional}=c;
+  const outside=need==="listen"&&(phase==="returning"||phase==="outbound"&&w.leftCall);
+  const arrival=need==="inbound"&&w.entry?.returning;
+  if(!outside&&!arrival)return;
+  const home=/\b(?:turn(?:ing)? (?:back )?(?:to (?:the )?(?:airport|field|land)|inbound)|return(?:ing)? (?:to |for )?(?:the )?(?:airport|field|land|full stop)|inbound|headed back)\b/;
+  if(!home.test(words)||c.unsafe||c.conflict||c.rolling||c.wrongSide||plan&&plan!=="full"||
+     /\b(?:go around|depart(?:ure|ing)?|cleared|straight in|direct|joining|entering|overhead|overfly|teardrop|cross(?:ing)?|downwind|base|final|pattern|midfield|traffic in sight|you|which|what|if|will report|heading)\b/.test(words))return;
+  const hasRange=/\bmiles?\b/.test(digits);
+  if(hasRange&&!currentReport(w,c))return deny("You’re "+Math.round(w.frame.range(w.own.p))+" NM "+sector(w)+". Check the distance and direction in the aircraft strip.");
+  const heights=[...digits.matchAll(/\b(\d{3,5}|\d\.\d)\b(?! miles?\b)/g)].map(([,n])=>+n*(n.includes(".")?1000:1));
+  if(heights.some(ft=>Math.abs(w.own.p.ft-ft)>180))return deny("Check the altitude in the aircraft strip before reporting your return.");
+  if(outside)return verified({...facility,...optional},{act:"returnHome",plan});
+  if(!hasRange&&plan==="full")return verified({...facility,...optional},{act:"returnHome",plan});
+  if(!hasRange||!/\binbound\b/.test(words))return;
+  if(!plan&&!w.returnPlan)return deny("Include your landing plan, such as “inbound full stop.”");
+  if(w.entry.overhead)return deny("You’re across the field from the pattern. Include your plan to overfly midfield and join on the 45°.");
+  // A position and runway on a routine return can complete an earlier
+  // “turning to land”. Coach an omitted altitude without blocking flight.
+  return verified({...facility,...runway},{act:"inbound",plan:plan||w.returnPlan,
+    tip:heights.length?"":"Include your altitude so other pilots know where to look."});
+}
+
+// This describes a touch-and-go that actually reached the runway.
+// “On the go” alone doesn't request a turn, takeoff or go-around.
+function onTheGo(w,c){
+  const {words,digits,conflict,unsafe,verified,facility,optional,deny,leaving}=c;
+  if(!w.free||w.field.tower||!/\bon the go\b/.test(words))return;
+  if(!onGoWindow(w))return deny("“On the go” reports a touch-and-go in progress. Check your current leg before transmitting.");
+  const check=()=>deny("Report your own touch-and-go. Give one plan, either staying in the pattern or departing in one direction.");
+  if(unsafe||conflict||c.ask||c.wrongSide||c.plan&&c.plan!=="tng")return check();
+  const name=w.field.short.toLowerCase();
+  const clause=digits.replace(/\b(?:aircraftid|uh|um|ah)\b/g," ").replace(/ +/g," ").trim()
+    .replace(new RegExp("^"+name+" (?:airport )?traffic "), "")
+    .replace(new RegExp(" "+name+"(?: airport| traffic)?$"),"");
+  if(!/^(?:(?:we (?:re|are)|i (?:m|am)) )?(?:now )?on the go\b/.test(clause))return check();
+  const [,tail,extra]=clause.split("on the go");
+  if(extra!=null)return check();
+  const message=tail.trim();
+  // Strip exactly one runway reference here. The grader sees the whole
+  // original transmission, including the runway and both field names.
+  const intent=message.replace(/\b(?:(?:off|for|on) )?(?:runway )?\d{1,2}\b/," ").replace(/ +/g," ").trim()
+    .replace(/^(?:and )?(?:(?:we|i) (?:will|ll|re|am|are|m) )?(?:for )?/,"");
+  if(!intent&&message&&!/\d/.test(message))return check();
+  const closed=/^(?:(?:remaining|staying|continuing|making|flying|keeping|back) (?:in )?)?(?:the )?(?:(?:left|right) (?:hand )?)?(?:closed(?: traffic| pattern)?|traffic pattern|pattern|circuit)$|^(?:(?:remaining|making|flying) )?(?:left|right) (?:hand )?traffic$/;
+  const departing=/^(?:(?:depart(?:ing)?|leaving|exiting) (?:(?:the )?(?:area|pattern) )?)?(?:(?:going|heading|headed|outbound|departure|out) )?(?:a )?(?:to )?(?:the )?(?:straight ?(?:out|ahead)|(?:north|south)(?: ?(?:east|west))?(?: ?bound)?|(?:east|west)(?: ?bound)?)(?: departure)?$/;
+  let depart=null;
+  if(intent){
+    if(closed.test(intent)){
+      if(/\b(?:left|right)\b/.test(intent)&&!intent.includes(w.field.side))
+        return deny("This runway uses "+w.field.side+" traffic. Check the direction before reporting your circuit.");
+      depart="closed";
+    }else if(leaving&&departing.test(intent))depart=leaving;
+    else return check();
+  }
+  return verified({...facility,...optional},{act:"onGo",depart});
+}
+
+export function onGoWindow(w){
+  return !!w.onGo&&w.onGo===w.touches&&w.free&&!w.field.tower&&w.station==="ctaf"&&
+    !w.pending&&!w.question&&!w.done&&w.need==="listen"&&["rolling","climb"].includes(w.own.phase);
+}
+
 export function readCtaf(w,c){
+  const go=onTheGo(w,c);
+  if(go)return go;
   const {words,digits,need,phase,plan,deny,verified,facility,runway}=c;
+  const home=returnReport(w,c);
+  if(home)return home;
   if(w.free&&wantsDirect.test(words)&&(need==="inbound"||approaching(w)))return directReport(w,c);
   if(need==="reviseEntry"||approaching(w))return inboundUpdate(w,c);
   if(!legs.includes(phase))return;

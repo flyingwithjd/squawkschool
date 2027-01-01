@@ -34,7 +34,11 @@ export function mapInput(canvas,map){
   });
   on("pointermove",e=>{
     if(!pointers.has(e.pointerId)){
-      if(!pointers.size&&e.pointerType==="mouse")canvas.toggleAttribute("data-target",!!map.pick(local(e),false));
+      if(!pointers.size&&e.pointerType==="mouse"){
+        const pt=local(e),contact=map.pick(pt,false);
+        const pin=map.hover?.(contact?null:pt);
+        canvas.toggleAttribute("data-target",!!contact||!!pin);
+      }
       return;
     }
     pointers.set(e.pointerId,local(e));
@@ -45,6 +49,7 @@ export function mapInput(canvas,map){
     map.move(prior,now,now.span/prior.span);
     prior=now;
   });
+  on("pointerleave",()=>map.hover?.(null));
   function end(e){
     if(!pointers.delete(e.pointerId))return;
     if(pointers.size){prior=gesture(pointers);tap=false;return;}
@@ -56,7 +61,9 @@ export function mapInput(canvas,map){
     if(lastTap&&e.timeStamp-lastTap.at<330&&distance(lastTap,pt)<25){
       map.move(pt,pt,2);
       lastTap=null;
-    }else lastTap={...pt,at:e.timeStamp};
+    }else {
+      lastTap=map.plan?.(pt,e.pointerType!=="mouse")?null:{...pt,at:e.timeStamp};
+    }
   }
   for(const type of ["pointerup","pointercancel","lostpointercapture"])on(type,end);
   listen(window,"blur",cancel);

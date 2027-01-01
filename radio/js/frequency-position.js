@@ -1,4 +1,4 @@
-import {positions} from "./pilot-meaning.js?v=352907c997";
+import {positions} from "./pilot-meaning.js?v=f7f5ec18ac";
 
 // A position is a statement about the aircraft at push-to-talk. A request
 // to enter a leg and a readback promising a future report aren't positions.
@@ -12,7 +12,14 @@ export function ownReport(w,text){
   // Preserve the student's own leg before the reference. Live CTAF
   // checks the separately named traffic against the actual sequence.
   const report=w.free&&!w.field.tower?text.split(/\b(?:follow|number (?:[234]|two|three|four) to)\b/)[0]:text;
-  return report.replace(station,"").split(otherTraffic)[0]
+  // On CTAF a generic sighting can precede a separate statement of
+  // our own position. Only reconnect an explicit first-person clause.
+  // Keep named traffic, reported legs and all other qualifiers intact.
+  const current=report.replace(station,"");
+  const own=!w.field.tower?current.replace(
+    /\b(?:(?:we|i) (?:have|ve got) )?(?:the )?traffic (?:ahead )?in sight (?:and )?(?=(?:we (?:re|are)|i (?:m|am)) (?:now )?(?:turning |on |entering |joining )?(?:the )?(?:left |right |short |long )?(?:base|downwind|final|crosswind)\b)/,
+    ""):current;
+  return own.split(otherTraffic)[0]
     .split(/\b(?:then|after (?:the |this )?|request(?:ing)?|will (?:be |make )?|plan(?:ning)? to|inbound for)\b/)[0];
 }
 

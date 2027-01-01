@@ -1,7 +1,7 @@
 // A position on crosswind, a planned exit, and a Tower-assigned turn
 // convey different facts. Parse them independently of the script and ID.
 const bearings={n:"north",ne:"northeast",e:"east",se:"southeast",s:"south",sw:"southwest",w:"west",nw:"northwest"};
-const compass=/\b(northeast|northwest|southeast|southwest|north|south|east|west)(?:bound)?\b(?! (?:ramp|parking|hangar|side|end|of)\b)/g;
+const compass=/\b(northeast|northwest|southeast|southwest|north|south|east|west)(?:bound)?\b(?! (?:(?:ga |general aviation )?(?:ramp|apron|parking|hangars?|terminal|tie ?downs?|f ?b ?o)|side|end|of)\b)/g;
 function flightWords(spoken) {
   return spoken
     .replace(/\b([ns]) ([ew])\b/g,"$1$2")
@@ -23,6 +23,23 @@ export function departureBearing(spoken) {
     if(found.length)values=found;
   }
   return values;
+}
+
+// A non-towered pilot can announce the initial leg and the subsequent
+// course together. Require a sequence word and one terminal bearing. A
+// choice of routes ("or"), pattern turn or condition still needs a reply.
+export function straightThen(spoken,airport=""){
+  let text=flightWords(spoken);
+  if(airport){
+    const name=airport.toLowerCase();
+    for(const ending of [name+" traffic",name+" airport traffic",name+" airport",name]){
+      if(text.endsWith(" "+ending)){text=text.slice(0,-ending.length).trimEnd();break;}
+    }
+  }
+  if(/\b(?:or|except|if|maybe|possibly|when|unless|after|negative|not|unable|going around|crosswind|downwind|base|final|left|right|correction)\b/.test(text))return null;
+  const match=text.match(/\b(?:straight ?out|straight ahead|runway heading)(?: departure)? (?:and )?then (?:(?:heading|turning|turn|going|departing|out) )?(?:(?:to|toward|towards) (?:the )?)?((?:north|south)(?:east|west)?|east|west)(?:bound)?(?: departure)?$/);
+  if(!match||departureBearing(text).length!==1||/\b(?:straight ?out|straight ahead|runway heading)\b/.test(text.slice(0,match.index)))return null;
+  return match[1];
 }
 
 export function departureChecks(spoken,plan,check,notes,runway) {

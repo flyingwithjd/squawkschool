@@ -1,13 +1,15 @@
-import {sameAnswer} from "./replies.js?v=352907c997";
-import {stationHesitation} from "../radio/js/radio-lexicon.js?v=352907c997";
-import {incompleteCheckIn} from "./guidance.js?v=352907c997";
-import {examplePauses} from "./example.js?v=352907c997";
-import {createRadioAudio} from "../radio/js/audio.js?v=352907c997";
-import {pilotSpeech} from "../radio/js/pilot-speech.js?v=352907c997";
-import {radioParts} from "./channel.js?v=352907c997";
-import {decodeTake} from "./clip-time.js?v=352907c997";
-import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=352907c997";
-import {overlapGate} from "../radio/js/overlap.js?v=352907c997";
+import {advanceTravel} from "./travel-clock.js?v=f7f5ec18ac";
+import {warmLanguage,canCheckCall,classify} from "./service.js?v=f7f5ec18ac";
+import {sameAnswer} from "./replies.js?v=f7f5ec18ac";
+import {stationHesitation} from "../radio/js/radio-lexicon.js?v=f7f5ec18ac";
+import {incompleteCheckIn} from "./guidance.js?v=f7f5ec18ac";
+import {examplePauses} from "./example.js?v=f7f5ec18ac";
+import {createRadioAudio} from "../radio/js/audio.js?v=f7f5ec18ac";
+import {pilotSpeech} from "../radio/js/pilot-speech.js?v=f7f5ec18ac";
+import {radioParts} from "./channel.js?v=f7f5ec18ac";
+import {decodeTake} from "./clip-time.js?v=f7f5ec18ac";
+import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=f7f5ec18ac";
+import {overlapGate} from "../radio/js/overlap.js?v=f7f5ec18ac";
 
 function bareStation(words,metro){
   const name=metro?/^summit(?: metro)? (?=ground |tower )/:/^liberty (?=ground |tower )/;
@@ -88,6 +90,16 @@ export function sameSummitRequest(w,parsed,text,choices){
   });
 }
 
+// Shared by the receiver and offline simulator replay. Include longer
+// apparent agreements so a hesitant answer can be questioned in time.
+export function inspectCall(w,call,voice){
+  let sentence,review=false;
+  const local=w.preview(call,voice,{inspect:(text,check)=>{sentence=text;review=check;}});
+  const use=!!(sentence&&(local.issue||local.understood||local.act==="departureCheck"||
+      local.act==="groundStart"||local.act==="released"||review==="clarify"||review&&local.act!=="repeat"));
+  return {sentence,local,use};
+}
+
 // Only one live transmission, mic capture, stepped-on call or log replay
 // owns the audio at a time. Late async completions have no authority.
 export class Receiver {
@@ -119,6 +131,8 @@ export class Receiver {
     this.paused=true;
     this.generation++;
     this.audio.stop();
+    this.reading?.abort();
+    this.reading=null;
     this.input.cancel();
     this.audio.setMicActive(false);
     if(this.w?.air.keyed)this.w.air.unkey();
@@ -128,6 +142,7 @@ export class Receiver {
   resume(){
     this.paused=false;
     this.audio.unlock();
+    if(!this.flight.monitoring)warmLanguage();
     if(this.prefs.overlap!=="off"&&!this.muted)this.audio.prepareOverlap()?.catch(()=>{});
     if(this.w.air.active)this.receive(this.w.air.active);
   }
@@ -219,8 +234,10 @@ export class Receiver {
     const w=this.w,air=w.air;
     // Listening, transmitting and readbacks always run at real speed.
     // Compress only an empty stretch of travel, if explicitly requested.
-    const quiet=w.com.onChannel&&!air.busy&&!w.pending&&!w.question&&!w.canChoose&&w.need==="listen"&&!typing&&!w.repair;
-    this.flight.tick(delta*(quiet&&this.prefs.fast&&!this.flight.monitoring?3:1));
+    // A released PTT should be evaluated at the point the student
+    // spoke, without charging the pilot for speech recognition latency.
+    if((w.runwayConflict||w.canRecoverLanding)&&this.state==="reading")return;
+    advanceTravel(this.flight,delta,this.state||typing,this.prefs.fast);
     if(w.done)return;
     if(air.active&&this.fallback&&w.now>=this.fallback){
       air.finish(air.active.serial);
@@ -231,7 +248,7 @@ export class Receiver {
   }
   key(){
     const w=this.w,air=w.air;
-    if(this.paused||this.w.receivingWeather||this.flight.monitoring||this.state||w.done)return false;
+    if(this.paused||this.w.receivingWeather||this.flight.monitoring||this.state||w.done||w.radioLocked)return false;
     this.audio.unlock();
     if(!air.key()){
       this.ui.alert("Frequency busy. Wait for a gap.",2.4);return false;
@@ -260,22 +277,61 @@ export class Receiver {
     this.ui.alert("");
     return true;
   }
-  send(words,voice=false){
+  // Only a keyed, on-frequency flight transmission is eligible. The mic
+  // test, phonetics and private Help rehearsal all stay on the device.
+  secondReading(call,voice){
+    if(this.paused||!this.w.air.keyed||!this.w.com.onChannel||!canCheckCall())return;
+    const {sentence,use}=inspectCall(this.w,call,voice);
+    if(!use)return;
+    const controller=this.reading=new AbortController();
+    const answer=classify(sentence,controller.signal).finally(()=>{
+      if(this.reading===controller)this.reading=null;
+    });
+    return {sentence,answer};
+  }
+  send(words,voice=false,onSent){
     const text=words.trim();
     if(!text||!voice&&!this.key())return false;
-    const result=this.flight.send(text,{voice});
+    // Keep the PTT snapshot until dispatch. Changing frequency, pausing
+    // or starting a different flight invalidates any outstanding answer.
+    const call=text.slice(0,490),reading=this.secondReading(call,voice);
+    if(reading){
+      const token=this.generation,world=this.w,visit=world.com.visit;
+      this.state="reading";
+      this.ui.changed();
+      reading.answer.then(result=>{
+        if(this.generation!==token||world!==this.w||this.state!=="reading"||this.paused)return;
+        this.state="";
+        if(world.done||visit!==world.com.visit||!world.air.keyed){
+          if(world.air.keyed)world.air.unkey();
+          this.ui.changed();return;
+        }
+        if(this.transmit(call,voice,result?{sentence:reading.sentence,result}:undefined))onSent?.();
+      });
+      return true;
+    }
+    const sent=this.transmit(text,voice);
+    if(sent)onSent?.();
+    return sent;
+  }
+  transmit(text,voice,model){
+    const result=this.flight.send(text,{voice,model});
     if(result.busy){this.w.air.unkey();return false;}
     if(result.wrongFrequency)this.ui.alert(result.hint,6);
     if(result.changed)this.ui.alert("The situation changed during your call. Check your position.",5);
-    if(result.issue&&!this.w.field.tower)this.ui.alert("Check your transmission in Help.",5);
+    // CTAF has no controller. A short training note belongs off frequency.
+    if(result.issue&&!result.changed&&!this.w.incursion&&!this.w.field.tower&&!this.w.runwayConflict){
+      const hint=result.hint?.trim();
+      this.ui.alert(hint&&hint.length<=148?hint:"Check your last call in Help.",6);
+    }
     this.ui.changed();
     return true;
   }
   // The optional, paused rehearsal can flag uncertain words for practice.
   // This never intercepts, replaces or delays a live transmission.
-  assessVoice(text,meta){
+  assessVoice(text,meta,model){
     const w=this.w;
-    const parsed=w.com.onChannel?w.preview(text,true):{};
+    const parsed=w.com.onChannel?w.preview(text,true,model):{};
     const uncertain=meta?.confidence<.79&&(!!incompleteCheckIn(w,parsed)||
       !sameCheckIn(w,parsed,text,meta.choices)&&!sameSummitRequest(w,parsed,text,meta.choices)&&
       !samePatternEntry(w,parsed,text,meta.choices)&&!sameAnswer(w,parsed,text,meta.choices))||
@@ -290,7 +346,7 @@ export class Receiver {
     this.audio.setMicActive(true);
     this.ui.changed();
     const valid=()=>token===this.generation&&!this.paused&&!!this.state;
-    const failure=()=>{
+    const failure=reason=>{
       if(!valid())return;
       this.cancel();
       if(this.input.denied)this.ui.alert("Microphone unavailable. You can type your call.",6);
@@ -338,6 +394,8 @@ export class Receiver {
     if(!this.state)return;
     this.generation++;
     this.state="";
+    this.reading?.abort();
+    this.reading=null;
     this.input.cancel();
     this.audio.stop();
     this.audio.setMicActive(false);

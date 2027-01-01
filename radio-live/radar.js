@@ -1,17 +1,20 @@
-import {initialHeading} from "./runways.js?v=352907c997";
+import {initialHeading} from "./runways.js?v=f7f5ec18ac";
 // Optional terminal radar advisories at the simulated Liberty field.
 // AIM 4-1-18 and 4-2. JO 7110.65 5-6, 5-8, 7-6 and 7-7.
 // Readbacks are checked against the instruction received on this frequency.
 // Flight director targets change only after the pilot accepts that instruction.
-import {point,TrackedAircraft} from "../radio/js/frequency-motion.js?v=352907c997";
-import {trafficStatus} from "../radio/js/pilot-meaning.js?v=352907c997";
-import {directions} from "../radio/js/frequency-pilot.js?v=352907c997";
-import {altitudeWords} from "../radio/js/altitude-coach.js?v=352907c997";
-import {draw} from "./channel.js?v=352907c997";
-import {radarCodes,radarFrequency,radarName,vectorHeights,levels,turnAmounts,firstHeadings,headingText,headingWords,numberWords,departingTraffic} from "./radar-lines.js?v=352907c997";
+import {point,TrackedAircraft} from "../radio/js/frequency-motion.js?v=f7f5ec18ac";
+import {trafficStatus} from "../radio/js/pilot-meaning.js?v=f7f5ec18ac";
+import {directions} from "../radio/js/frequency-pilot.js?v=f7f5ec18ac";
+import {altitudeWords} from "../radio/js/altitude-coach.js?v=f7f5ec18ac";
+import {draw} from "./channel.js?v=f7f5ec18ac";
+import {radarCodes,radarFrequency,radarName,vectorHeights,levels,turnAmounts,firstHeadings,headingText,headingWords,numberWords,departingTraffic} from "./radar-lines.js?v=f7f5ec18ac";
 
 const vfr=/\bv ?f ?r\b/;
 const service=/\b(?:flight follow(?:ing)?|(?:traffic|radar|flight) (?:advisory|advisories|following|service|information)|(?:radar )?vectors?(?: for| to| please|$)|request (?:squawk|a code))\b/;
+// During a combined request, "negative run-up, request flight following"
+// declines only the run-up. Keep the negative attached to its object.
+const declinesService=/\b(?:without|no|negative|no need for|skip|pass on|remain clear of|(?:don t|do not|won t|not going to|not) (?:need|want|like)|not (?:requesting|ready for|interested in)) (?:flight following|(?:radar|traffic) (?:service|advisories))\b|\b(?:flight following|(?:radar|traffic) advisories) (?:is )?not (?:needed|required|requested)\b/;
 const unable=/\b(?:negative|no|nope|unable|can t|cannot|not able|decline|no thanks|don t need|do not need)\b/;
 const able=/\b(?:affirm(?:ative)?|yes|sure|please|we would|we do|i do|we can|will take|would like|able|correct)\b/;
 const future=/\b(?:will|we ll|report|advise|when|reaching|call you)\b/;
@@ -63,8 +66,9 @@ export function readRadar(w,c){
   const bad=unsafe||rolling||/\b(?:crossing|line up|cleared)\b/.test(words);
   if(!radio){
     if(need==="radarOffer"){
-      if(bad||!ok&&!decline&&!asking)return deny("Tell the controller if you’d like radar advisories. You can decline.");
-      return {act:"radarReply",yes:!decline};
+      const pass=decline||declinesService.test(words)||/\b(?:rather (?:pass|not)|prefer not|(?:will|ll) pass|(?:won t|not|aren t going to) (?:need|want|like))\b/.test(words);
+      if(bad||!ok&&!pass&&!asking)return deny("Tell the controller if you’d like radar advisories. You can decline.");
+      return {act:"radarReply",yes:!pass};
     }
     if(need==="radarDirection"){
       if(bad||!oneDirection||!leaving||conflict)return deny("Give one direction of flight for Departure.","radarDirection");
@@ -163,6 +167,8 @@ export function readRadar(w,c){
   if(need==="vector"){
     const {side,heading,altitude,change,degrees}=r.order;
     if(pausing)return {act:"copyLater"};
+    if(/\b(?:taxi|hold(?:ing)? short|runway|line up|negative contact|no joy)\b/.test(words))
+      return deny("You’re with Departure. Acknowledge the vector, ask for a repeat or say “unable.”");
     if(decline){
       const counter=request.test(words)&&changeRequest(w,words.split(request).at(-1),digits.split(request).at(-1));
       return {act:"declineVector",counter:counter&&counter.act!=="unavailable"?counter:null};
@@ -225,8 +231,9 @@ export function readRadar(w,c){
 }
 
 export function markRadarRequest(w,p,words){
-  if(w.field.tower&&["groundStart","groundPlan"].includes(p.act)&&service.test(words)&&!/\b(?:no|negative|without) (?:flight|radar|traffic)\b/.test(words))
-    p.radar=true;
+  if(w.field.tower&&["groundStart","groundPlan","spot","atis"].includes(p.act)&&service.test(words)){
+    p.radar=!declinesService.test(words);
+  }
   return p;
 }
 
@@ -261,6 +268,7 @@ export function onRadarTaxi(w){
   const plan=w.taxiPlan;
   if(!plan||w.radar||w.own.phase!=="ramp")return false;
   if(plan.radar){setRadar(w,{direction:plan.advised});return true;}
+  if(plan.radar===false){w.radarOffered=true;return false;}
   if(w.free&&!w.radarOffered&&hasRadar(plan.advised)&&draw(w,"ground-offer",w.legs)<.38){
     w.radarOffered=true;
     w.order("radarOffer","radarOffer");return true;
@@ -361,7 +369,7 @@ function endService(w){
     expired:()=>schedule(w,1.5)
   });
 }
-function release(w,cancel=false){
+function release(w,cancel=false,manual=false){
   const r=w.radar;
   r.cancel=cancel;
   r.returnRequested=false;
@@ -369,7 +377,7 @@ function release(w,cancel=false){
   r.order=null;
   r.due=null;
   if(r.resuming)endService(w);
-  else w.order("resume","resumeNav");
+  else w.order(manual?"pilotUnable":"resume","resumeNav");
 }
 function ackResume(w){
   const r=w.radar;
@@ -603,7 +611,7 @@ export function processRadar(w,p){
     case "newHeading":if(r.resuming||r.past)w.aside("unable");else turn(w,p.heading);break;
     case "newHeight":if(r.resuming||r.past)w.aside("unable");else heightChange(w,p.altitude);break;
     case "unavailable":w.aside("unable");break;
-    case "ownNav":release(w);break;
+    case "ownNav":release(w,false,p.manual);break;
     case "cancelRadar":release(w,true);break;
     case "resumeRadar":ackResume(w);break;
     case "endRadar":

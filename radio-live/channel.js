@@ -1,18 +1,29 @@
-import {endTurn,mayStart} from "./cadence.js?v=352907c997";
-import {resolveCall} from "./transmission.js?v=352907c997";
-import {AirChannel} from "../radio/js/frequency-channel.js?v=352907c997";
-import {frequencyTakes} from "../radio/data/frequency-audio.js?v=352907c997";
-import {liveTakes} from "./takes.js?v=352907c997";
-import {metro} from "./fields.js?v=352907c997";
-import {addressTraffic,wholeKey} from "./contacts.js?v=352907c997";
-import {flightBook,scriptFor} from "./runway-lines.js?v=352907c997";
-import {windTakes} from "./wind-takes.js?v=352907c997";
+import {correctTransmission,correctionTake} from "./self-correction.js?v=f7f5ec18ac";
+import {endTurn,mayStart} from "./cadence.js?v=f7f5ec18ac";
+import {resolveCall} from "./transmission.js?v=f7f5ec18ac";
+import {AirChannel} from "../radio/js/frequency-channel.js?v=f7f5ec18ac";
+import {frequencyTakes} from "../radio/data/frequency-audio.js?v=f7f5ec18ac";
+import {liveTakes} from "./takes.js?v=f7f5ec18ac";
+import {metro} from "./fields.js?v=f7f5ec18ac";
+import {addressTraffic,wholeKey} from "./contacts.js?v=f7f5ec18ac";
+import {flightBook,scriptFor} from "./runway-lines.js?v=f7f5ec18ac";
+import {windTakes} from "./wind-takes.js?v=f7f5ec18ac";
+import {airlineTakes} from "./airline-takes.js?v=f7f5ec18ac";
+import {wakeLines} from "./airline-lines.js?v=f7f5ec18ac";
+import {pilotTakes} from "./pilot-takes.js?v=f7f5ec18ac";
+import {returnTakes} from "./return-takes.js?v=f7f5ec18ac";
+import {groundSafetyTakes} from "./ground-safety-takes.js?v=f7f5ec18ac";
+import {deviationTakes} from "./deviation-takes.js?v=f7f5ec18ac";
 
 export function prefixFor({address,voice}){
   return address&&windTakes["address/"+voice+"/"+address];
 }
 
 export function takeFor(field,key,call){
+  const corrected=correctionTake(call);
+  if(corrected)return corrected;
+  const safety=call&&(airlineTakes[call.voice+"/"+key]||groundSafetyTakes[call.voice+"/"+key]||pilotTakes[call.voice+"/"+key]||returnTakes[call.voice+"/"+key]);
+  if(safety)return safety;
   // A voice, runway or callsign variant must never play the generic
   // recording if the specific take is missing. Weather also passes
   // an explicit take, including legacy ATIS keys without slashes.
@@ -29,12 +40,65 @@ export function takeFor(field,key,call){
 // Use one decision for playback, log replay and the silent receiver
 // clock. A whole recording already contains the exact spoken ID.
 export function radioParts(field,q){
-  const whole=q.address&&windTakes["whole/"+wholeKey(q)];
+  const parts=spokenParts(field,q);
+  if(q.lead)parts.lead=q.lead;
+  if(q.trail)parts.trail=q.trail;
+  return parts;
+}
+function spokenParts(field,q){
+  if(q.wakeBase)return {id:q.wakeBase,address:q.address,prefix:prefixFor(q)};
+  const airline=airlineTakes[q.voice+"/"+q.key];
+  if(airline)return {id:airline,address:q.address,prefix:prefixFor(q)};
+  const safety=groundSafetyTakes[q.voice+"/"+q.key]||pilotTakes[q.voice+"/"+q.key]||returnTakes[q.voice+"/"+q.key];
+  if(safety){
+    const whole=q.address&&groundSafetyTakes[q.voice+"/"+q.key+"/"+q.address];
+    return whole?{id:whole}:{id:safety,address:q.address,prefix:prefixFor(q)};
+  }
+  if(q.key==="tower.deviation"){
+    const base=field.id+"/"+q.voice;
+    const whole=q.address&&deviationTakes[base+"/"+q.address];
+    return whole?{id:whole}:{id:deviationTakes[base],address:q.address,prefix:prefixFor(q)};
+  }
+  const whole=!q.lead&&q.address&&windTakes["whole/"+wholeKey(q)];
   if(whole)return {id:whole};
   return {id:takeFor(q.remote?{id:q.remote}:field,q.key,q),address:q.address,prefix:prefixFor(q)};
 }
 
-import {draw} from "./random.js?v=352907c997";
+// Attach the advisory only when the controller actually starts speaking.
+// A landing clearance can be queued for some time. Taxi, LUAW, option,
+// missed approaches and simple parallel traffic never create advisories.
+export function attachWake(w,q){
+  if(q.station!=="tower"||q.lead||q.trail||q.remote||q.airline||q.who||!w.passengers)return;
+  // A listener should hear the same protection for a light airplane
+  // ahead of them. A parallel departure has its own runway history.
+  const target=q.own?w.own:q.addressee&&w.planes.get(q.addressee.id);
+  if(!target||target.actor?.airline)return;
+  if(/\b(?:not|never|negative|cancel(?:ed|led)?|disregard|unable|no (?:clearance|takeoff|landing)|isn't|aren't|don't)\b/i.test(q.text))return;
+  const takeoff=/\bcleared for takeoff\b/i.test(q.text);
+  if(!takeoff&&!/\bcleared to land\b/i.test(q.text))return;
+  const event=w.passengers.recent(target.gate?.rw||w.field.rw);
+  if(!event)return;
+  const first=takeoff&&q.text.startsWith("Summit Tower, ");
+  const key="tower.wake"+event.model+event.move+(first?".summit":"");
+  const clip=airlineTakes[q.voice+"/"+key],line=wakeLines.get(key);
+  if(!line||!clip)return;
+  if(takeoff){
+    if(first){
+      const clearance=q.text.slice("Summit Tower, ".length);
+      const take=airlineTakes[q.voice+"/tower.strip."+clearance];
+      if(!take)return;
+      q.wakeBase=take;q.text=clearance;
+    }
+    q.lead=clip;
+    q.text=line+" "+q.text[0].toUpperCase()+q.text.slice(1);
+  }else{
+    q.trail=clip;
+    q.text+=" "+line;
+  }
+  q.wake=event;
+}
+
+import {draw} from "./random.js?v=f7f5ec18ac";
 export {draw};
 
 export class LiveChannel extends AirChannel{
@@ -66,7 +130,21 @@ export class LiveChannel extends AirChannel{
       (q.repeat||q.answer||this.w.repair&&q.tag==="correction")&&(!q.valid||q.valid()));
   }
   repeatDue(station){return !!this.pendingCorrection(station)?.repeat;}
+  key(){
+    return !this.w.radioLocked&&super.key();
+  }
   canStart(q){
+    if(q.station==="ctaf"&&q.priority<7){
+      if(this.w.runwayConflict)return false;
+      // Don't start a routine call that would cover an imminent departure.
+      if(this.queue.some(next=>next.tag==="late-departure"&&next.at<this.w.now+this.duration(q)+.8&&next.valid()))return false;
+    }
+    const event=this.w.incursion;
+    if(q.station===event?.station){
+      if(event.kind==="ctaf")return event.warning==null&&q.who?.id===event.trafficId&&
+        (event.inbound?q.instruction===event.trafficId+".around":q.positionReply);
+      return q===this.w.pending&&q.tag==="order";
+    }
     // Don't fill the first gap with a routine call or a courtesy
     // "we'll wait". Runway exit and urgent calls retain priority.
     if(this.awaitGoGap&&q.station==="ctaf"&&
@@ -95,7 +173,9 @@ export class LiveChannel extends AirChannel{
       if(!line||q.station!==line.station||q.target!==line.target||q.who!==line.who)throw Error("Invalid radio substitution "+replacement);
       Object.assign(q,line,{take:line.take,instruction:line.alternateFor||line.key});
     }
-    addressTraffic(this.w,q);
+    correctTransmission(this,q);
+    attachWake(this.w,q);
+    if(!q.airline)addressTraffic(this.w,q);
     // Keep the rest of the frequency at its usual pace. Freeze this
     // choice on the actual transmission, including retunes and replays.
     if(q.own&&this.studentPilot&&q.station===this.w.station&&q.priority<9)q.studentPilot=true;
@@ -112,7 +192,7 @@ export class LiveChannel extends AirChannel{
       if(q.own){
         // A repeat may use a different recording as traffic changes.
         // Link it to this order without replacing the order or its ID.
-        if(q.repeat&&this.lastOwn?.station===q.station)q.repeatOf=this.lastOwn.serial;
+        if(q.repeat&&!q.partial&&this.lastOwn?.station===q.station)q.repeatOf=this.lastOwn.serial;
         // Starting an unmonitored transmission must not unlock the
         // short form in Help, the evaluator or the next readback.
         q.shortID=this.short&&q.address===this.w.cs.abbrevSpoken;
@@ -149,7 +229,10 @@ export class LiveChannel extends AirChannel{
     // on "say again" and replay.
     const base=this.book.get(key)?.key||key,choices=this.alts.get(base);
     let selected=base;
-    if(!options.repeat&&choices){
+    // When the pilot already gave a bearing, ask about staying vs.
+    // leaving. A suggested destination (the practice area) is a new plan.
+    const clarifyPlan=base==="tower.askLocal"&&this.w.departureCheck?.ask==="askLocal";
+    if(!options.repeat&&choices&&!clarifyPlan){
       const {count=0,last}=this.turns.get(base)||{};
       // “In the pattern” only makes sense on a pattern leg. A pilot
       // holding short or crossing the field can still be asked where.
@@ -290,8 +373,10 @@ export class LiveChannel extends AirChannel{
   }
   log(q){
     const entry=super.log(q);
+    if(q.own&&q.station==="ground"&&q.tag==="order")entry.groundOrder=true;
     if(q.studentPilot)entry.studentPilot=true;
     entry.take=q.take;entry.voice=q.voice;
+    if(q.wake)Object.assign(entry,{wake:q.wake,lead:q.lead,trail:q.trail,wakeBase:q.wakeBase});
     if(q.repeatOf!=null)entry.repeatOf=q.repeatOf;
     entry.visit=this.w.com?.visit||0;
     entry.frequency=this.w.freq;
@@ -305,7 +390,12 @@ export class LiveChannel extends AirChannel{
     return entry;
   }
   finish(id){
-    const active=this.active;
+    const active=this.active,event=this.w.incursion;
+    if(event?.kind==="ctaf"&&active?.serial===id&&active.station==="ctaf"&&
+       active.who?.id===event.trafficId&&!active.offset&&!active.remote){
+      event.reactionSerial=id;
+      event.warning=this.w.now;
+    }
     // The log clips the opening for any nonzero offset. Only hearing
     // the complete call can resolve a missed order or authorize a new ID.
     if(active?.own&&active.serial===id&&!active.offset){

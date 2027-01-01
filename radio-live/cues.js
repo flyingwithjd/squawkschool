@@ -1,11 +1,12 @@
-import {transitionCue,transitionRequest} from "./transition.js?v=352907c997";
-import {localRunway} from "../radio/data/frequency-calls.js?v=352907c997";
-import {radarCue} from "./radar.js?v=352907c997";
-import {trafficCue} from "./advisory.js?v=352907c997";
-import {ctafUpdate,ctafSpacing,trafficName} from "./ctaf.js?v=352907c997";
-import {queueCue} from "./departure-queue.js?v=352907c997";
-import {towerCue} from "./tower.js?v=352907c997";
-import {radarName} from "./radar-lines.js?v=352907c997";
+import {remainingTaxiPart} from "./taxi-readback.js?v=f7f5ec18ac";
+import {transitionCue,transitionRequest} from "./transition.js?v=f7f5ec18ac";
+import {localRunway} from "../radio/data/frequency-calls.js?v=f7f5ec18ac";
+import {radarCue} from "./radar.js?v=f7f5ec18ac";
+import {trafficCue} from "./advisory.js?v=f7f5ec18ac";
+import {ctafUpdate,ctafSpacing,trafficName,onGoWindow} from "./ctaf.js?v=f7f5ec18ac";
+import {queueCue} from "./departure-queue.js?v=f7f5ec18ac";
+import {towerCue} from "./tower.js?v=f7f5ec18ac";
+import {radarName} from "./radar-lines.js?v=f7f5ec18ac";
 
 // Only Help displays an example. The radio evaluator knows the
 // current clearance, never the example or the original goal.
@@ -19,7 +20,31 @@ export function liveCue(flight){
   const ask=s=>`${call}, ${s}.`;
   const cue=(title,detail,example,alternative)=>({title,detail,example,alternative});
   const helpers={cue,first,ask,ack,rw};
-  if(w.own.phase==="returning"&&n==="listen")return cue("Turning back to "+f.short,w.returnHandoff?"You’re heading home. Keep monitoring Departure for your handoff.":"You’re outside the pattern. Wait until you’re inbound, then report your position, altitude and plans.");
+  if(onGoWindow(w)){
+    const local="remaining "+f.side+" closed traffic";
+    const away=w.depart==="closed"||w.depart==="straight"?"departing straight out":"departing "+w.depart+"bound";
+    const report=s=>first("on the go "+rw+", "+s);
+    return cue("After the touch-and-go","Your climb is underway. You can tell traffic whether you’ll stay in the pattern or leave. This call is optional.",
+      report(w.depart==="closed"?local:away),report(w.depart==="closed"?away:local));
+  }
+  if(w.groundStop){
+    if(w.groundStop.prompt==="stopHelp")return cue("Stay stopped","When ready, request further taxi instructions. Wait for a new clearance before moving.",ask("ready for further taxi"),ask("request progressive taxi"));
+    return cue("Confirm the stop","Hold position. Tell Ground why you’re unable, or confirm you’re stopped with your call sign. You can still read back the original hold limit.",ack("holding position"));
+  }
+  if(n==="released")return cue("Acknowledge the release","Tower has finished working with you. You may change frequency or keep listening. No call to Departure is due. To practice a handoff, request flight following on your next departure.",ack("frequency change approved, good day"));
+  if(w.own.phase==="returning"&&n==="listen"){
+    if(w.returnHandoff)return cue("Turning back to "+f.short,"You’re heading home. Keep monitoring Departure for your handoff.");
+    const inbound=f.tower?"Tune "+f.short+" Tower for your inbound call.":"Announce your position and intentions on "+f.short+" CTAF.";
+    if(w.navigation?.mode==="boundary")
+      return cue("Circling outside "+f.short,"You’re holding outside the airport area. Turn away to continue practicing or choose Return to come back. "+inbound);
+    if(["outbound","manual"].includes(w.navigation?.mode)){
+      const status=!f.tower?"Monitor traffic as you fly.":w.station==="tower"?
+        "Tower released you without a handoff. You can change frequency or keep listening. No Departure call is due.":"Radar service ended. You can change frequency or keep listening.";
+      const action=w.navigation.mode==="manual"?"You control the heading. Choose Return when you’re ready.":"Choose Keep flying or turn 30° to cancel the automatic return. Choose Return to head back now.";
+      return cue("Practice area",status+" "+action+" "+inbound);
+    }
+    return cue("Returning to "+f.short,inbound+" Once inbound, report your distance, direction, altitude and intentions. The aircraft strip shows your position. Choose Keep flying to stop the turn back.");
+  }
   if(w.outsideUntil)return cue("Remain outside","Keep monitoring Tower. You’ll hear from the controller when there’s an opening.");
   const radar=radarCue(w,helpers)||transitionCue(flight,helpers);
   if(radar)return radar;
@@ -46,8 +71,15 @@ export function liveCue(flight){
     case "runupReady":return f.tower?cue("Report when ready","You’re stopped in the run-up area. Tell Ground when you’re done, or ask for more time.",
       ask("run-up complete, ready to taxi"),ask("we need another minute")):
       cue("Leave the run-up area","Announce the route to the runway and check for other aircraft.",first("taxiing from the run-up area via Alpha to "+rw));
-    case "bayExit":case "taxiLimit":return cue("Read back the hold limit","Include both taxiways and the runway you’ll hold short of.",
-      ack(taxi+", hold short of "+rw),ask("request progressive taxi"));
+    case "bayExit":case "taxiLimit":{
+      const due=remainingTaxiPart(w);
+      if(due==="route")return cue("Confirm the taxi route","Ground copied your hold. Repeat both taxiways in order and include your call sign.",
+        ack("taxi via "+f.taxiway+", "+f.hold),ask("request progressive taxi"));
+      if(due==="hold")return cue("Confirm the hold limit","Ground copied the taxi route. Read back the hold with the runway number and side.",
+        ack("hold short of "+rw));
+      return cue("Read back the route and hold","Include both taxiways and the runway you’ll hold short of.",
+        ack(taxi+", hold short of "+rw),ask("request progressive taxi"));
+    }
     case "bayHold":case "surfaceHold":{
       const where=w.own.phase==="ramp"?"on the ramp":w.own.phase==="runup"?"in the run-up area":"on "+f.exit;
       return cue("Hold position","Stay "+where+". Ground will call you back when traffic is clear.",ack("holding position "+where));

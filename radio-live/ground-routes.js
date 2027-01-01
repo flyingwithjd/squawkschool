@@ -1,11 +1,11 @@
 // Summit's four strips stay put. These strings are *taxiways*, never
 // permissions. Trace each segment over the actual grid to find the
 // next runway boundary in either direction, including on the way home.
-import {north,secondary as r,taxiGrid as g,crossingAxes} from "./fields.js?v=352907c997";
-import {point} from "../radio/js/frequency-motion.js?v=352907c997";
-import {taxiName} from "./runways.js?v=352907c997";
-import {speakRunway} from "../radio/js/callsign.js?v=352907c997";
-import {coordinates} from "./pavement.js?v=352907c997";
+import {north,secondary as r,taxiGrid as g,crossingAxes} from "./fields.js?v=f7f5ec18ac";
+import {point} from "../radio/js/frequency-motion.js?v=f7f5ec18ac";
+import {taxiName} from "./runways.js?v=f7f5ec18ac";
+import {speakRunway} from "../radio/js/callsign.js?v=f7f5ec18ac";
+import {coordinates} from "./pavement.js?v=f7f5ec18ac";
 
 const west=["ACLD","ADKC","ACKD","ADLC"];
 const east=west.flatMap(first=>[first,first+"N"+first[1]].flatMap(route=>[route+"E",route+"J"]));
@@ -33,11 +33,18 @@ const toRamp={
   "32R":fromEcho,"14L":fromEcho,
   "5L":fromPapa,"23R":fromPapa,"5R":reverse(november),"23L":reverse(november)
 };
+// From the departure hold, the route back to the north ramp starts on
+// the entry taxiway. It must not begin at the usual landing exit.
+const fromHold={
+  "32L":"MBEDA","32R":"STEDA","14R":"KDA","14L":"KDA",
+  "5L":"RKDA","5R":"RNDA","23R":"ZKCA","23L":"ZNCA"
+};
 const taxiBack={
   "32L":["BM"],"14R":["BK"],"32R":["TS"],"14L":["EDK","ECK"],
   "5L":["KR"],"23R":["KZ"],"5R":["NR"],"23L":["NZ"]
 };
 export function optionsFor(ops,kind,bay=false){
+  if(kind==="withdraw")return [fromHold[ops.rw]];
   if(kind==="tower"||kind==="towerBack"){
     if(!["5R","23L"].includes(ops.rw))return [];
     return kind==="tower"?acrossBravo:["K"+ops.entry];
@@ -74,17 +81,18 @@ function crossing(start,end,{axis,value}){
 // are necessary when one taxiway crosses both parallel runways.
 export function traceRoute(ops,id,kind="out",bay=false){
   if(!optionsFor(ops,kind,bay).includes(id))throw Error("Unknown taxi route "+ops.rw+" "+id);
-  const afterTower=kind==="towerBack";
+  const afterTower=kind==="towerBack",withdraw=kind==="withdraw";
+  if(withdraw)kind="home";
   if(kind==="tower")kind="home";
   if(afterTower)kind="back";
   const [,[hu,hv],[eu,ev]]=coordinates[ops.rw];
   // A change of plans after crossing starts at the exact Bravo stop,
   // west of the parallel. November is now behind the airplane.
   const exit=point(eu,ev);
-  const start=afterTower?before(exit,corner("B","K")):kind==="out"?north:exit;
+  const start=withdraw?point(hu,hv):afterTower?before(exit,corner("B","K")):kind==="out"?north:exit;
   const destination=kind==="home"?north:point(hu,hv);
   const axis=runwayAxes(ops),legs=[];
-  let a=start,previous=kind==="out"?"":ops.off;
+  let a=start,previous=kind==="out"||withdraw?"":ops.off;
   for(let i=0;i<id.length;i++){
     const letter=id[i],next=id[i+1];
     let bend=previous&&previous!==letter?corner(previous,letter):null;

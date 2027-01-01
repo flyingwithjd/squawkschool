@@ -1,7 +1,7 @@
-import {PHONETIC,speakRunway} from "../radio/js/callsign.js?v=352907c997";
-import {optionsFor,flightRoute,limitName,sharesRoad,parkingRoad} from "./ground-routes.js?v=352907c997";
-import {checkTaxiReadback,clearAtExit,readMetro,unassignedMove,wantsProgressive} from "./taxi-readback.js?v=352907c997";
-import {draw} from "./random.js?v=352907c997";
+import {PHONETIC,speakRunway} from "../radio/js/callsign.js?v=f7f5ec18ac";
+import {optionsFor,flightRoute,limitName,sharesRoad,parkingRoad} from "./ground-routes.js?v=f7f5ec18ac";
+import {checkTaxiReadback,clearAtExit,readMetro,unassignedMove,wantsProgressive} from "./taxi-readback.js?v=f7f5ec18ac";
+import {draw} from "./random.js?v=f7f5ec18ac";
 
 // Bravo connects these two landing ends directly to the other runway.
 // The other six exits either point away or require a turn onto a new
@@ -155,6 +155,7 @@ function readBravo(w,c,cross){
   // aircraft ID or accept an unrelated turn or frequency in the readback.
   let words=c.digits.replace(/\b(?:uh|um|ah|please)\b/g," ").replace(/ +/g," ").trim()
     .replace(/^(?:summit(?: metro)? )?tower /,"")
+    .replace(/ (?:thanks|thank you(?: very much)?|good day|over)$/,"")
     .replace(/^aircraftid | aircraftid$/g,"")
     .replace(/^(?:roger|wilco|okay|ok|copy) /,"")
     .replace(/ (?:roger|wilco|thanks|thank you(?: very much)?|good day|over)$/,"")
@@ -299,7 +300,7 @@ function advance(w,cross){
   r.copied.push({route:"B",via:"B",hold:cross?"":x.runway,cross:cross?x.runway:""});
   r.until=r.at+1;
   r.moving=true;
-  a.move("taxi",[stop],Math.hypot(a.p.u-stop.u,a.p.v-stop.v)/8.1,()=>{
+  a.taxi("taxi",[stop],Math.hypot(a.p.u-stop.u,a.p.v-stop.v)/8.1,()=>{
     a.place("junction");
     r.at++;r.moving=false;
     if(!cross){
@@ -313,7 +314,7 @@ function advance(w,cross){
     w.crossedAfterLanding=x.runway;
     w.note("Clear of Runway "+x.runway,"You crossed at Bravo. Call Ground only after Tower hands you off.");
     w.order("parkGround","exit");
-  },"brake");
+  },"brake",{cross:cross?x.runway:"",lane:"B"});
 }
 
 export function processExitCrossing(w,p){

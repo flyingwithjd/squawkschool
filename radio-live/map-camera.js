@@ -1,7 +1,7 @@
 // The chart, hit targets and gestures all use CSS pixels. Aircraft positions
 // stay in the runway frame as the camera moves over them.
-import {libertyMid,north} from "./fields.js?v=352907c997";
-import {clamp} from "./aerodrome.js?v=352907c997";
+import {libertyMid,north} from "./fields.js?v=f7f5ec18ac";
+import {clamp} from "./aerodrome.js?v=f7f5ec18ac";
 
 export const aspect=.90;
 export function toScreen(cam,W,H,{u,v}){
@@ -113,6 +113,22 @@ export function transition(start,end,W,H,progress){
 export function camera(flight,view,width,height){
   const w=flight.world,f=w.frame,a=w.own;
   const sy=aspect;
+  // A taxi crossing or a landing may be hundreds of metres from the
+  // departure hold. Keep Follow on the airplane through the stop.
+  if(view==="follow"&&a.phase==="incursion"&&w.incursion?.kind!=="entry"){
+    const p=f.toChart?f.toChart(a.p):a.p;
+    const near={u:p.u,v:p.v,k:Math.min(width/179,height/(sy*142))};
+    if(w.incursion?.kind==="landing"&&a.age<1.6)
+      return transition(camera(flight,"pattern",width,height),near,width,height,a.age/1.6);
+    return near;
+  }
+  // In manual Free Flight the aircraft can travel beyond the local
+  // chart. Keep it centered in Follow and leave Pattern for the overview.
+  if(view==="follow"&&a.phase==="returning"&&w.navigation&&
+      (["manual","boundary"].includes(w.navigation.mode)||f.range(a.p)>11)){
+    const p=f.toChart?f.toChart(a.p):a.p;
+    return {u:p.u,v:p.v,k:Math.min((width-54)/7.4,(height-36)/(7*sy))/f.nm};
+  }
   const field={u:0,v:f.center-45,k:Math.min(width/(2*f.end+80),height/260)};
   const shallow=height<194&&width>=270;
   if(shallow&&!f.secondary){
@@ -190,7 +206,7 @@ export function camera(flight,view,width,height){
   const detail=Math.min(width/125,height/(sy*89));
   const {u,v}=a.p;
   const short={u:f.hold.u-16,v:f.center-24,k:detail};
-  if(["hold","entering","lined"].includes(a.phase))return short;
+  if(["hold","incursion","entering","lined"].includes(a.phase))return short;
   if(["ramp","parked"].includes(a.phase)){
     return {u:f.ramp.u+10,v:(f.ramp.v+f.lane)/2-6,k:Math.min(width/155,height/(sy*115))};
   }
@@ -245,7 +261,6 @@ function fixedChartCamera(flight,view,W,H,field){
   if(w.station==="departure"&&!["inbound","returning"].includes(a.phase)){
     return {u:p.u,v:p.v,k:Math.min((W-54)/7.4,(H-36)/(7*aspect))/f.nm};
   }
-  if(w.northRamp&&a.phase==="ramp"&&!w.surfaceRoute)return field;
   const hold=f.toChart(f.hold),line=f.toChart(f.line),exit=f.toChart(f.exit);
   const short={u:(hold.u+line.u)/2,v:(hold.v+line.v)/2,k:Math.min(W/137,H/(aspect*110))};
   // The next departure can be lined up just above the student. On
@@ -254,7 +269,7 @@ function fixedChartCamera(flight,view,W,H,field){
     const halfTurn=Math.abs(hold.u-line.u)/2;
     short.u-=Math.max(0,172+halfTurn*short.k-W/2)/short.k;
   }
-  if(["hold","entering","lined"].includes(a.phase))return short;
+  if(["hold","incursion","entering","lined"].includes(a.phase))return short;
   const near={u:p.u,v:p.v,k:Math.min(W/179,H/(aspect*142))};
   if(a.phase==="rolling"&&a.track?.pace==="accelerate"){
     const t=clamp((f.line.u-a.p.u)/(f.line.u+45),0,1);
@@ -267,7 +282,11 @@ function fixedChartCamera(flight,view,W,H,field){
   }
   if(a.phase==="ramp"||a.phase==="parked"&&(w.field.metro||f.liberty)){
     const direction=f.liberty?Math.sign(f.toChart(f.turn).v-p.v):1;
-    return {u:p.u+(w.northRamp?39:0),v:p.v+20*direction,k:Math.min(W/237,H/(aspect*171))};
+    // While waiting for Ground, keep the north stand, Alpha and its
+    // first turn in view. A clearance or distant contact must not
+    // change the camera. The Airport preset still fits every runway.
+    if(w.northRamp)return {u:p.u+(W<535?14:29),v:p.v+22,k:Math.min(W/190,H/(aspect*128))};
+    return {u:p.u,v:p.v+20*direction,k:Math.min(W/237,H/(aspect*171))};
   }
   if(onPavement.has(a.phase)||a.phase==="junction"||a.phase==="parked"){
     // Keep the next sign in front of the airplane. Don't pan toward a

@@ -98,7 +98,7 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 .squawk-radio .map-ctrl svg {width:17px;height:17px}
 .squawk-radio .map-ctrl svg:last-child {width:13px;height:13px;color:var(--sub)}
 .map-tools #recenter,.zoom-tools #zoom-in {border-left:1px solid #354a5a}
-.map-tools #recenter.return {color:var(--golden)}
+.map-tools #recenter.following {color:var(--golden);background:#ffbf5a12}
 .zoom-tools .icon svg {stroke-width:2.3}
 .squawk-radio .map-ctrl[aria-expanded=true],.chart :is(.map-ctrl,.icon):active {background:#1e374a}
 .view-list {
@@ -205,6 +205,21 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 #join-now {display:block;margin:0 auto;font-size:13px;min-height:40px;padding:4px 8px;text-align:center}
 #join-note {display:block;text-align:center;margin:9px 0 3px}
 .interaction {margin-bottom:11px}
+.course-status {display:flex;justify-content:space-between;align-items:baseline;gap:5px;margin:0 0 7px;
+  color:#c9d9e9;font-size:clamp(12px,3.25vw,13.5px);line-height:1.22}
+.course-status span:first-child {color:#8ddaff;font-weight:650}
+.course-status span:last-child {text-align:right}
+#auto-time {font-variant-numeric:tabular-nums}
+.course-controls {display:grid;grid-template-columns:1fr 1.48fr 1fr 1.24fr;gap:6px}
+.squawk-radio .course-controls button.stay-out {background:#20455b;color:#d1f0ff;border-color:#69afd2}
+.squawk-radio .course-controls button {
+  min-height:44px;min-width:0;padding:6px 3px;border:1px solid #41647c;border-radius:9px;
+  font-size:clamp(12px,3.5vw,14px);line-height:1.22;color:#c3ebff;background:#182e40
+}
+.squawk-radio .course-controls [data-course=return] {color:#ffce80;background:#302819;border-color:#876533}
+.squawk-radio .course-controls button:enabled:active {background:#30526b}
+.practice-hint {margin:6px 0 0;line-height:1.3;font-size:13.5px;color:#ffd393;text-wrap:pretty}
+@media (hover:hover){.squawk-radio .course-controls button:enabled:hover {border-color:#9bdfff;color:white}}
 .interaction .button {border-color:#5485a1;color:#bce7ff;background:#152c3d;font-size:14.5px;width:100%}
 .option-grid {gap:6px;flex-wrap:wrap;margin-top:8px}
 .squawk-radio .choice {background:#192635;border-color:#36495c;font-size:13px;border-radius:7px;padding:7px 10px}
@@ -666,6 +681,9 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 @media (max-width:860px) {
   #type-row textarea {height:58px;padding:6px 10px}
 }
+@media (max-height:610px) and (max-width:600px) and (orientation:portrait) {
+  .map-open #type-row textarea {height:44px;padding:8px 10px}
+}
 @media (max-height:390px) {
   .map-open #type-row textarea {height:43px;padding:9px}
   .map-open .mic-foot {min-height:18px;padding-top:2px}
@@ -744,9 +762,10 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 
 /* An optional prompt stays with the mic. Use the same space while
    listening and answering so a finger never has to chase the PTT. */
+#call-prompt {display:flex;align-items:center;gap:8px;min-height:38px;margin:-9px 0 6px}
 .squawk-radio #next-step {
-  display:flex;align-items:center;gap:10px;width:100%;min-height:38px;
-  margin:-9px 0 6px;padding:3px 0;background:none;border:0;
+  display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:38px;
+  padding:3px 0;background:none;border:0;
   color:var(--sub);text-align:left;line-height:1.32;cursor:pointer
 }
 #next-step b {font:600 11.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--cold);white-space:nowrap}
@@ -754,11 +773,70 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 #next-step span {font-size:14px;font-weight:500;letter-spacing:-.008em}
 #next-step i {margin-left:auto;display:flex;color:var(--cold)}
 #next-step svg {width:18px;height:18px}
-@media (hover:hover){.squawk-radio #next-step:enabled:hover {color:#fff}}
+#call-prompt:has(#example-toggle:not([hidden])) #next-step i {display:none}
+.squawk-radio #example-toggle,.squawk-radio #example-next {
+  flex:none;align-self:stretch;gap:3px;min-height:38px;
+  padding:0 2px 0 6px;font-size:13px;font-weight:600;color:var(--cold);
+  white-space:nowrap;touch-action:manipulation
+}
+#example-toggle svg,#example-next svg {height:15px;width:15px}
+#example-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
+#call-example {
+  display:flex;align-items:center;gap:5px;margin:0 0 10px;
+  background:#192837;color:#f1f6fb;border-left:3px solid var(--golden);
+  padding:9px 10px 9px 13px;border-radius:2px 9px 9px 2px
+}
+#example-text {
+  flex:1;min-width:0;font-size:16px;font-weight:500;line-height:1.42;letter-spacing:-.006em;
+  margin:0;max-height:10em;overflow:auto;overflow-wrap:anywhere;
+  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#577289 transparent
+}
+#example-text strong {color:var(--cold);font-weight:600}
+.squawk-radio #example-next {padding:0 5px 0 8px;gap:1px;position:relative;font-size:12px}
+.squawk-radio #example-next[data-back] {flex-direction:row-reverse;padding-inline:5px 8px}
+#example-next[data-back] svg {transform:rotate(180deg)}
+#example-next::after {
+  content:"";position:absolute;inset:50% 0 auto;height:26px;transform:translateY(-50%);
+  background:#79ccff0d;border:1px solid #345068;border-radius:7px;pointer-events:none
+}
+#call-prompt:has(#example-next:not([hidden])) #step-text {text-wrap:balance}
+#controls:has(#call-example:not([hidden])) .interaction:has(>.practice-hint[data-intro]:only-child) {display:none}
+#sheet .keep-example {margin:4px 18px -6px 0;font-size:14px;gap:5px}
+@media (hover:hover){
+  .squawk-radio :is(#next-step,#example-toggle,#example-next):enabled:hover {color:#fff}
+}
 @media (max-width:860px){
-  .squawk-radio #next-step {gap:8px;margin:-6px 0 5px;min-height:34px}
+  #call-prompt {gap:5px;min-height:36px;margin:-6px 0 5px}
+  .squawk-radio #next-step {gap:8px;min-height:36px}
   #next-step b {font-size:11px}
   #next-step span {font-size:13px}
+  #call-example {padding:8px 8px 8px 10px;margin-bottom:8px}
+  #example-text {font-size:15px}
+  .active:not(.map-open) #radio:has(#call-example:not([hidden])) #calls {min-height:55px;flex-basis:68px}
+}
+@container (width<416px) {
+  #call-prompt:has(#example-toggle:not([hidden])) #next-step {flex-wrap:wrap;column-gap:7px;row-gap:1px}
+  #call-prompt:has(#example-toggle:not([hidden])) #step-text {font-size:13px}
+  #example-text {font-size:15px}
+}
+@container (width<420px) {
+  #call-prompt:has(#example-next:not([hidden])) #step-label {display:none}
+  #call-prompt:has(#example-next:not([hidden])) #next-step {line-height:1.3}
+}
+/* In a shallow receiver give the example the width of the whole radio
+   and borrow space from the empty notes and log while it is visible. */
+@media (max-width:860px) and (max-height:800px) {
+  body.active.map-open #radio:has(#call-example:not([hidden])) #calls {flex-basis:0;min-height:0}
+  body.active.map-open #radio:has(#call-example:not([hidden])) #notepad:has(#scratch:placeholder-shown:not(:focus)) {
+    min-height:32px;padding-block:3px
+  }
+  body.active.map-open #radio:has(#call-example:not([hidden])) #scratch:placeholder-shown:not(:focus) {
+    height:25px;min-height:25px;padding-block:0
+  }
+  .map-open #example-text {font-size:14px;line-height:1.33;max-height:min(9.4em,33dvh)}
+  .map-open #call-example {padding-block:6px;margin-bottom:6px}
+  .map-open #call-prompt {margin-bottom:2px}
+  .map-open #radio:has(#call-example:not([hidden])) .mic-foot:has(#back-mic[hidden]) {display:none}
 }
 @media(max-width:355px){
   .squawk-radio #next-step {gap:6px}
@@ -807,3 +885,85 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 #trial-result[data-kind=good] {color:#80e4c0}
 #trial-result[data-kind=other] {color:var(--cold)}
 #sheet-body #trial-result p {margin:0 0 8px}
+
+/* Keep heading, position, altitude and the mic together during practice.
+   Trade the history graph and part of the log for the three controls. */
+@media (max-width:860px) {
+  .active:not(.map-open) .console:has(.course-controls) #profile,
+  .active:not(.map-open) .console:has(.practice-hint) #profile {display:none}
+  .active:not(.map-open) .console:has(.course-controls,.practice-hint) #radio #calls {flex-basis:82px;min-height:82px}
+  .active:not(.map-open) .console:has(.course-controls) .chart {height:clamp(136px,21svh,49vw)}
+  .active:not(.map-open) .console:has(.course-controls) .controls {padding-block:8px}
+  .course-controls {gap:5px}
+  .practice-hint {font-size:13px;margin-top:0}
+  /* Keep the map and mic in place as Ground adds a correction. With
+     captions off, the last speaker needs one line above the notepad. */
+  .active:not(.map-open) #radio:has(#cc[aria-pressed=false]):has(.practice-hint):has(#notepad:not([hidden])) #calls {
+    flex-basis:46px;min-height:46px
+  }
+  .active:not(.map-open) #radio:has(#notepad:not([hidden])) .interaction:has(> .practice-hint:only-child) {
+    margin-bottom:7px
+  }
+}
+@media (max-width:580px) and (max-height:745px) {
+  .active:not(.map-open) .console:has(.course-controls) #radio #calls {flex-basis:58px;min-height:58px}
+  .active:not(.map-open) .console:has(.course-controls) .chart {height:clamp(118px,19svh,146px)}
+}
+
+/* Map order stays fixed while the active runway and taxi route change. */
+.squawk-radio #runway-key {
+  display:inline-flex;align-items:center;gap:5px;min-height:34px;white-space:nowrap;
+  font:600 12px var(--mono);color:#dce9f5;background:transparent;padding:0 4px;
+  border:1px solid transparent;border-radius:7px;cursor:pointer
+}
+.squawk-radio #runway-key:is(:hover,:focus-visible) {background:#162636;border-color:#496275}
+#runway-key i {
+  width:36px;height:9px;background:#52687a;position:relative;
+  border-inline:3px double #d8e2ed;box-shadow:0 0 0 1px #607588
+}
+#runway-key i::after {content:"";position:absolute;inset:4px 2px;border-top:1px dashed #e2ecf6}
+#runway-key [data-active] {color:var(--golden)}
+#runway-key span:first-child {color:#a2b5c8;font-size:11px;margin-right:5px}
+#runway-key svg {display:block;width:16px;height:16px;color:var(--cold)}
+@media(max-width:510px){
+  .squawk-radio #runway-key {gap:4px;font-size:11px;min-height:30px}
+  #runway-key i {width:24px}
+  #runway-key span:first-child {display:none}
+}
+.sign-views {display:flex;gap:8px;margin:10px 0}
+.sign-views button {flex:1;color:var(--sub);background:#142333;border-radius:8px;border:1px solid #354e60;min-height:42px;font-size:15px}
+.sign-views button[aria-pressed=true] {color:#ffcb77;background:#342917;border-color:#da9b40}
+#sign-example {display:block;width:100%;border-radius:10px;border:1px solid #334959}
+#sheet-body #sign-caption {color:#f5f8ff;margin-top:14px}
+
+/* A final transmission stays on the frequency until the audio finishes. */
+#last-call {
+  color:var(--ink);background:#101d2a;border:1px solid #416176;border-radius:17px;
+  width:min(455px,calc(100% - 32px));padding:clamp(18px,4vw,26px);margin:auto;
+  box-shadow:0 18px 90px #01060aab;text-align:left;
+}
+#last-call:focus {outline:none}
+#last-call::backdrop {background:#030910a6;backdrop-filter:blur(3px)}
+#last-call .line-meta {gap:10px;color:var(--pass)}
+#last-call .line-meta>span:first-child {display:flex}
+#last-call b {letter-spacing:-.012em}
+#last-call p {margin:13px 0 0;color:#f3f6fc;font-weight:500;font-size:clamp(17px,4.8vw,21px);line-height:1.45;letter-spacing:-.018em}
+#sheet-body .retry-advice {border-left:3px solid var(--golden);padding:13px 16px;background:#1a2633;border-radius:3px 9px 9px 3px;margin-bottom:17px}
+#sheet-body .retry-advice .eyebrow {color:var(--golden);margin:0}
+#sheet-body .retry-advice p {margin:5px 0 0}
+
+/* Keep the decision, next action and retry together above the full log. */
+#sheet .failure-status,#sheet .failure-status span {display:flex;align-items:center}
+#sheet .failure-status {flex-wrap:wrap;gap:6px 12px;color:var(--sub);font-size:14px}
+#sheet .failure-status span {gap:6px;color:#ffad97;font-weight:600}
+#sheet-body .deviation-review h3 {margin:13px 0 6px}
+#sheet-body .deviation-review>p {color:#e4eaf0;line-height:1.45}
+#sheet-body .failure-call {overflow-wrap:anywhere;margin:12px 0 15px}
+#sheet-body .failure-call .eyebrow {margin-bottom:5px}
+#sheet-body .failure-call p {line-height:1.42;color:#ffdaa1;margin:0}
+#sheet-body .deviation-review .retry-advice p {line-height:1.45;color:#e4eaf0}
+#sheet-body .deviation-review .actionbar {margin-bottom:18px}
+#sheet-body .deviation-review .call {border-top:1px solid var(--fine);padding-block:13px 4px}
+#sheet-body .deviation-review .call p {font-size:14.5px;line-height:1.45}
+#sheet-body .deviation-review+p {color:var(--quiet);font-size:13px}
+#sheet-body .actionbar+.eyebrow {margin-top:22px}

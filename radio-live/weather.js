@@ -1,6 +1,6 @@
-import {speakRunway} from "../radio/js/callsign.js?v=352907c997";
-import {conditions} from "../radio/data/frequency-calls.js?v=352907c997";
-import {towerAtis,weatherReport} from "../radio/data/regional.js?v=352907c997";
+import {speakRunway} from "../radio/js/callsign.js?v=f7f5ec18ac";
+import {conditions} from "../radio/data/frequency-calls.js?v=f7f5ec18ac";
+import {towerAtis,weatherReport} from "../radio/data/regional.js?v=f7f5ec18ac";
 
 const surface={observedUTC:"1853",temp:19,dew:6,altimeter:"30.01",ceiling:null};
 // The complete weather take follows the same observed wind as Tower.
@@ -59,10 +59,11 @@ export function listenToWeather(w){
   const q=w.observation;
   const repeat=delay=>{
     if(w.tuned!==q.station||w.done)return;
-    // A frequency change cuts the weather call without running its end
-    // callback. Only a complete report advances the coaching prompt.
+    // A retune cuts this recording. Only an uninterrupted broadcast
+    // counts as a complete report, independent of the next radio cue.
     w.air.put(q.key,{tag:"weather",priority:3,delay,life:40,end:()=>{
       q.received=true;
+      q.leftEarly=false;
       repeat(1.3);
     }});
   };

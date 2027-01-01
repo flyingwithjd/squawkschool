@@ -1,7 +1,7 @@
-import {point} from "../radio/js/frequency-motion.js?v=352907c997";
-import {inboundRange,assignEntry,startApproach} from "../radio/js/frequency-arrivals.js?v=352907c997";
-import {draw} from "./channel.js?v=352907c997";
-import {trackHeading} from "./radar.js?v=352907c997";
+import {point} from "../radio/js/frequency-motion.js?v=f7f5ec18ac";
+import {inboundRange,assignEntry,startApproach} from "../radio/js/frequency-arrivals.js?v=f7f5ec18ac";
+import {draw} from "./channel.js?v=f7f5ec18ac";
+import {trackHeading} from "./radar.js?v=f7f5ec18ac";
 
 const rad=Math.PI/180;
 const sectors=["north","northeast","east","southeast","south","southwest","west","northwest"];
@@ -17,7 +17,7 @@ const pointAt=(w,d,b,ft)=>w.frame.fromField(d*w.frame.nm*Math.sin(b*rad),-d*w.fr
 // Free flight keeps the original clock and traffic after departure.
 // With no controller contact the aircraft stays outside, including when
 // the student leaves the radio running or goes back for the weather.
-export function orbitOutside(w){
+export function orbitOutside(w,phase="inbound"){
   const a=w.own;
   const course=(a.hdg-w.frame.angle)*rad;
   // Put the center of the turn on the side farther from the field.
@@ -30,10 +30,11 @@ export function orbitOutside(w){
     route.push(point(a.p.u+fwd*Math.sin(course)+right*Math.cos(course),
       a.p.v-fwd*Math.cos(course)+right*Math.sin(course),2500));
   }
-  a.move("inbound",route,95,()=>orbitOutside(w));
+  a.move(phase,route,95,()=>orbitOutside(w,phase));
 }
 function checkIn(w,handedOff){
   const a=w.own,f=w.frame,field=w.field;
+  w.navigation=null;
   w.returning=false;
   w.outbound=false;
   const straight=!!field.tower&&a.p.u>f.end&&Math.abs(a.p.v-f.center)<1.85*f.nm;
@@ -50,7 +51,43 @@ function checkIn(w,handedOff){
   else w.expect("inbound");
   w.note("Back inbound","Report your present position, altitude and intentions. Local traffic has kept moving since you left.");
 }
+// Controls only own navigation after release, outside the circuit. Track
+// changes never grant an entry or interrupt an assigned vector/handoff.
+export function canSteer(w){
+  return !!(w.free&&w.navigation&&!w.done&&!w.pending&&!w.returnHandoff&&!w.radar&&
+    w.own.phase==="returning"&&w.need==="listen");
+}
+const innerLimit=w=>Math.max(4,(w.field.delta?.radius||0)+1.75);
+export function steer(w,command){
+  if(!canSteer(w)||!["left","right","straight","return"].includes(command))return false;
+  const a=w.own,distance=distanceNM(a);
+  if(command==="return"){
+    if(["home","exit"].includes(w.navigation.mode))return false;
+    if(w.navigation.mode==="boundary"){
+      checkIn(w,false);
+      return true;
+    }
+    // Leave room for a level, rate-limited turn outside the pattern.
+    if(distance<innerLimit(w)){
+      w.navigation={mode:"exit",heading:radial(w)};
+      trackHeading(w,"returning",radial(w),2500,{speed:5,rate:20,
+        seconds:Math.ceil((innerLimit(w)-distance)*18)+2,end:()=>turnHome(w,false)});
+    }else turnHome(w,false);
+  }else{
+    const base=w.navigation.mode==="manual"?w.navigation.heading:a.hdg;
+    const heading=command==="straight"?Math.round(a.hdg)%360:
+      (Math.round(base)+(command==="left"?330:30))%360;
+    w.navigation={mode:"manual",heading};
+    // With no arrival callback trackHeading renews the same heading
+    // from the aircraft's actual position. A turn replaces the old
+    // outbound track, including its automatic return callback.
+    trackHeading(w,"returning",heading,2500,{speed:3.2,rate:20});
+  }
+  w.changed();
+  return true;
+}
 function turnHome(w,handedOff){
+  w.navigation={mode:"home"};
   const a=w.own,h=(radial(w)+180)%360;
   const change=Math.abs((h-a.hdg+540)%360-180);
   const time=Math.max(4,Math.ceil(change/3.7)+1,Math.ceil(Math.abs(2500-a.p.ft)/24));
@@ -58,25 +95,48 @@ function turnHome(w,handedOff){
     const distance=distanceNM(a);
     if(distance<=10.45){checkIn(w,handedOff);return;}
     const dest=pointAt(w,10,radial(w),2500);
-    a.move("returning",[dest],Math.max(8,(distance-10)*9),()=>checkIn(w,handedOff));
+    // Compress the cruise leg on long manual excursions. Keep the
+    // turn, continuous path and last ten miles of the arrival intact.
+    a.move("returning",[dest],Math.min(180,Math.max(8,(distance-10)*9)),()=>checkIn(w,handedOff));
   }});
 }
 export function beginReturn(w,handedOff=false){
   const a=w.own;
   w.expect("listen");
   w.returning=true;
+  w.returnPlan=null;
+  w.navigation={mode:"outbound",heading:radial(w)};
   w.visitedOutside=(w.visitedOutside||0)+1;
   w.returnHandoff=handedOff;
   w.outbound=false;
   w.lead=w.question=w.merge=w.entry=null;
   w.accepted=w.sequenced=w.reported=w.waiting=w.takingOff=false;
   w.plan=w.afterTouch=null;
-  w.note(handedOff?"Direct "+w.field.short:"Practice area",handedOff?"You asked for a return. Watch for the handoff back to Tower.":
-    "You left the airport area. The airplane will turn back for a fresh inbound call. End flight whenever you like.");
-  if(handedOff||distanceNM(a)>8.3)turnHome(w,handedOff);
+  w.note(handedOff?"Direct "+w.field.short:"Practice area",handedOff?"You asked for a return. Watch for the handoff back to Tower.":w.pilot?"You have your own navigation. Tap the map to steer or choose Return for an inbound call.":
+    "You can turn left or right, or choose Return to head back for an inbound call. Without input, the airplane will turn back automatically.");
+  if(handedOff)turnHome(w,true);
   else{
-    const heading=radial(w);
-    trackHeading(w,"returning",heading,2500,{seconds:Math.max(13,Math.round((9.5-distanceNM(a))*13)),rate:20,speed:6,
+    // A westbound departure can start southwest of midfield. Maintain
+    // the selected outbound course to the ten-mile call area instead
+    // of automatically turning to the aircraft’s current radial.
+    const d=distanceNM(a),bearing=radial(w),angle=(a.hdg-bearing)*rad;
+    const keepCourse=(!w.field.tower||d>8.3)&&Math.cos(angle)>.25;
+    const direction=sectors.indexOf(w.depart);
+    const heading=w.pilot?direction>=0?direction*45:a.hdg:keepCourse?a.hdg:bearing;
+    // Start the turn just inside ten miles. The airplane keeps moving
+    // outward during the first quarter turn.
+    const leg=keepCourse&&d<9.8?Math.sqrt(9.8**2-(d*Math.sin(angle))**2)-d*Math.cos(angle):0;
+    // A late release can already be beyond the usual turn point.
+    // Leave time to select a course at every non-directed release.
+    const seconds=Math.max(25,Math.round(keepCourse?leg*15:(9.5-d)*13));
+    w.navigation.heading=heading;
+    if(w.pilot){
+      w.navigation={mode:"manual",heading,altitude:2500};
+      trackHeading(w,"returning",heading,2500,{rate:20,speed:3.2});
+      return;
+    }
+    w.navigation.autoAt=w.now+seconds;
+    trackHeading(w,"returning",heading,2500,{seconds,rate:20,speed:6,
       end:()=>turnHome(w,handedOff)});
   }
 }
@@ -142,9 +202,26 @@ export function returningEntry(w,direct=false){
   }
   w.expect("listen");
   if(Math.abs(turn)<10){approach();return;}
-  a.move("reposition",path,Math.max(14,Math.abs(turn)*.77),approach);
+  // Include both the radial leg and the arc. A wider return requires
+  // more time to reach the same arrival gate without a speed jump.
+  const d=distanceNM(a),length=Math.hypot(d-8.4,(d+8.4)*.5*turn*rad);
+  a.move("reposition",path,Math.max(14,Math.abs(turn)*.77,length*5.25),approach);
 }
 export function updateEntry(w){
+  if(w.navigation?.mode==="manual"&&w.own.phase==="returning"){
+    const d=distanceNM(w.own),limit=innerLimit(w),bearing=radial(w);
+    const inward=Math.cos((bearing-w.own.hdg)*rad)<0;
+    const aimingIn=Math.cos((bearing-w.navigation.heading)*rad)<0;
+    // Don't infer an inbound call from a heading change. Circle on
+    // the outside of the field until the pilot chooses another course
+    // or starts an arrival. Keep the steering controls live in the turn.
+    // A pilot can select an outward heading just before the orbit
+    // reaches its tangent. Allow the turn to finish within the buffer.
+    if(d<=limit&&inward&&(aimingIn||d<=limit-.65)){
+      w.navigation={mode:"boundary"};
+      orbitOutside(w,"returning");
+    }
+  }
   if(w.own.phase!=="inbound")return;
   if(w.entry)w.entry.sector=sector(w);
   if(w.outsideUntil&&w.now>=w.outsideUntil&&!w.air.busy&&!w.pending){
@@ -160,7 +237,13 @@ export function inboundOrder(w){
 }
 export function handleEntry(w,p){
   switch(p.act){
+    case "returnHome":
+      if(w.own.phase==="outbound")beginReturn(w);
+      if(canSteer(w))steer(w,"return");
+      if(p.plan)w.returnPlan=p.plan;
+      break;
     case "inbound":
+      w.returnPlan=null;
       w.plan=p.plan;
       if(!w.field.tower)returningEntry(w,p.direct);
       else if(!p.atis)w.order("check"+w.info,"entryWeather");

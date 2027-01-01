@@ -1,14 +1,14 @@
 // The simulation clock is independent of speech recognition and UI. A
 // seed controls the initial traffic picture. The radio and the aircraft
 // then respond to the student's actual calls and to one another.
-import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=352907c997";
-import {createAirport} from "../data/airports.js?v=352907c997";
-import {buildCallsign,canAbbreviate} from "./callsign.js?v=352907c997";
-import {flightFrame,point,TrackedAircraft,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=352907c997";
-import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=352907c997";
-import {AirChannel} from "./frequency-channel.js?v=352907c997";
-import {LocalTraffic,leadTraffic,runwayBlock,beforeExitTurn,turningOff} from "./frequency-traffic.js?v=352907c997";
-import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=352907c997";
+import {airportById,radioFleet,conditions} from "../data/frequency-calls.js?v=f7f5ec18ac";
+import {createAirport} from "../data/airports.js?v=f7f5ec18ac";
+import {buildCallsign,canAbbreviate} from "./callsign.js?v=f7f5ec18ac";
+import {flightFrame,point,TrackedAircraft,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=f7f5ec18ac";
+import {inboundStart,assignEntry,startApproach} from "./frequency-arrivals.js?v=f7f5ec18ac";
+import {AirChannel} from "./frequency-channel.js?v=f7f5ec18ac";
+import {LocalTraffic,leadTraffic,runwayBlock,beforeExitTurn,turningOff} from "./frequency-traffic.js?v=f7f5ec18ac";
+import {readPilot,intention,turnSide,addressedTraffic} from "./frequency-pilot.js?v=f7f5ec18ac";
 
 const landingClearance={full:"land",option:"option",tng:"touch",low:"low",stopgo:"stopGo"};
 const turningClearance={full:"baseFull",option:"baseOption",tng:"baseTouch",low:"baseLow",stopgo:"baseStopGo"};
@@ -32,7 +32,7 @@ export class FrequencyWorld{
     this.cs=buildCallsign(tail,type,f.id);
     this.airport=options.airfield||createAirport(f.id);
     this.frame=options.flightFrame||flightFrame(f,this.airport);
-    this.start=(f.metro||options.mission==="taxi-in")&&start==="clear"?"clear":["arrival","hold","ramp","inbound"].includes(start)?start:"arrival";
+    this.start=(f.metro||options.mission==="taxi-in"||options.mission==="free")&&start==="clear"?"clear":["arrival","hold","ramp","inbound"].includes(start)?start:"arrival";
     this.station=f.tower?["ramp","clear"].includes(this.start)?"ground":"tower":"ctaf";
     this.seed=seed>>>0;
     this.random=stream(seed);
@@ -215,11 +215,11 @@ export class FrequencyWorld{
       entry:this.entry&&{...this.entry},lead:traffic(this.lead),ahead:traffic(this.ahead),finishPlan:this.finishPlan,canChoose:this.canChoose};
   }
   preview(text,voice=false){return readPilot(this.air.atKey||this,text,voice,this.interpret);}
-  send(text,{voice=false}={}){
+  send(text,{voice=false,model}={}){
     text=String(text||"").trim().slice(0,490);
     if(!text||this.done||this.air.active)return {busy:true};
     const start=this.air.atKey;
-    const parsed=this.preview(text,voice);
+    const parsed=this.preview(text,voice,model);
     if(start?.addressees&&(parsed.act==="query"||parsed.act==="askPilot"))
       parsed.recipient=addressedTraffic(parsed,start.addressees,start.runway)?.id??null;
     const entry=this.air.transmit(text);
@@ -347,13 +347,13 @@ export class FrequencyWorld{
         break;
       case "limit":
         this.expect("listen");
-        own.move("taxi",frame.rampOut,10,()=>{own.place("foxtrot");this.taxiClearance();});
+        own.taxi("taxi",frame.rampOut,10,()=>{own.place("foxtrot");this.taxiClearance();});
         break;
       case "yieldGround":this.expect("listen");this.taxiWait=true;break;
       case "released":this.finish("Outside the pattern");break;
       case "second":
         this.expect("listen");
-        own.move("taxi",[point(frame.hold.u-24,frame.lane)],30,()=>{own.place("mike");this.taxiClearance();});
+        own.taxi("taxi",[point(frame.hold.u-24,frame.lane)],30,()=>{own.place("mike");this.taxiClearance();});
         break;
       case "via":case "last":this.taxiToHold();break;
       case "groundHold":
@@ -404,6 +404,7 @@ export class FrequencyWorld{
           this.order("correctShort","hold");
           break;
         }
+        if(this.pilot){this.pilot.ground.arm("lineup");break;}
         this.runway="own";
         this.expect("listen");
         this.note("Line up and wait","Tower authorized runway entry. You stopped on the centerline to wait for a separate takeoff clearance.");
@@ -527,6 +528,7 @@ export class FrequencyWorld{
           this.extendDownwind(12,"cannotShort");
         }
         break;
+      case "amendFollow":
       case "follow":
         this.expect("listen");
         // "Number two, follow … continue" has already been read back.
@@ -534,6 +536,9 @@ export class FrequencyWorld{
         this.continuing=this.sequenced=true;
         this.following=true;
         this.checkAt=this.now+3;
+        // If the readback spanned the normal base turn, don't fly a
+        // whole extra downwind segment after the sequence is confirmed.
+        if(this.free&&own.phase==="downwind"&&own.p.u>=frame.turnAt&&this.canFollowToBase())this.base();
         break;
       case "extend":
         this.expect("listen");
@@ -635,6 +640,7 @@ export class FrequencyWorld{
       this.taxiQueue=false;
       plane.move("taxi",f.toHold,8,atHold);
     };
+    if(this.pilot){plane.taxi("taxi",route,time,atHold);return;}
     if(plane.phase==="mike"){enter();return;}
     plane.move("taxi",[...route.slice(0,-2),point(f.hold.u-24,f.lane)],time-8,enter);
   }
@@ -768,19 +774,20 @@ export class FrequencyWorld{
     this.expect("report");
     this.flyDownwind(f.turnAt,52);
   }
+  canFollowToBase(){
+    // Acknowledging "follow, continue" leaves the base turn to the
+    // pilot. Keep the airplane in sequence while the lead lands. Only
+    // an explicit extension makes it wait for Tower to call the turn.
+    const lead=this.ahead,rolling=this.planes.get(this.runway);
+    const room=!rolling||rolling.phase==="rollout"&&rolling.remaining<14;
+    return this.continuing&&!this.extending&&!this.downwindAhead&&room&&
+      (!lead||lead.phase==="final"&&!lead.slow&&lead.remaining<7)&&
+      (this.need==="listen"||this.need==="land");
+  }
   flyDownwind(end,seconds){
     const p=this.own,f=this.frame;
     const fly=()=>{
-      // Acknowledging "follow, continue" leaves the base turn to the
-      // pilot. Keep the airplane in sequence while the lead lands. Only
-      // an explicit extension makes it wait for Tower to call the turn.
-      const lead=this.ahead,rolling=this.planes.get(this.runway);
-      // Allow for an extended rollout ahead and time to hear and read
-      // back the clearance before the approach becomes too short.
-      const room=!rolling||rolling.phase==="rollout"&&rolling.remaining<14;
-      const canFollow=this.continuing&&!this.extending&&!this.downwindAhead&&room&&
-        (!lead||lead.phase==="final"&&!lead.slow&&lead.remaining<7)&&
-        (this.need==="listen"||this.need==="land");
+      const lead=this.ahead;
       if(!this.field.tower&&(this.downwindAhead||lead?.phase==="base"&&lead.remaining>4)){
         // Don't cut inside a slower pilot on an extended downwind.
         if(!this.spacing)this.note("Spacing","You extended downwind to let the airplane ahead finish the turn onto base.");
@@ -788,7 +795,7 @@ export class FrequencyWorld{
         p.move("downwind",[point(p.p.u+55,f.down,1000)],10,fly);
         return;
       }
-      if(!this.field.tower||this.accepted||canFollow){this.base();return;}
+      if(!this.field.tower||this.accepted||this.canFollowToBase()){this.base();return;}
       // Continue straight through a delayed readback. If the exchange
       // never takes place, pause for a fresh circuit instead of inventing
       // an authorization or orbiting the aircraft through other traffic.
@@ -1010,7 +1017,7 @@ export class FrequencyWorld{
     },"brake");
     if(this.field.tower)this.order("exit","exit",{delay:1.5,priority:7,valid:()=>beforeExitTurn(f,p)});
   }
-  goAround(reason){
+  goAround(reason,offset=[]){
     if(!landing(this.own.phase))return;
     const p=this.own,f=this.frame;
     this.release();
@@ -1023,7 +1030,7 @@ export class FrequencyWorld{
       reason==="clearance"&&this.field.tower?"You reached short final without a confirmed landing clearance.":"Traffic made the approach unavailable. You’re going around.");
     const height=Math.max(f.climbOut.ft,p.p.ft);
     const fly=p.phase==="downwind"?f.baseFrom(p.p).map(q=>({...q,ft:height})):
-      p.phase==="base"?[point(p.p.u,f.center,height)]:[];
+      p.phase==="base"?[point(p.p.u,f.center,height)]:offset;
     const time=p.phase==="downwind"?60:p.phase==="base"?44:32;
     p.move("around",[...fly,{...f.climbOut,ft:height}],time,()=>{
       if(!this.goReported)this.missed("go-around");
@@ -1034,7 +1041,7 @@ export class FrequencyWorld{
   }
   park(){
     this.expect("listen");
-    this.own.move("parking",this.frame.toPark,15,()=>{
+    this.own.taxi("parking",this.frame.toPark,15,()=>{
       this.own.place("parked");
       this.finish("Back at the ramp");
     });

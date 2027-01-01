@@ -1,7 +1,7 @@
-import {incompleteCheckIn} from "./guidance.js?v=352907c997";
-import {$,icon} from "./ui.js?v=352907c997";
+import {incompleteCheckIn} from "./guidance.js?v=f7f5ec18ac";
+import {$,icon} from "./ui.js?v=f7f5ec18ac";
 
-// Practice stays in the Help sheet. It uses the same local speech
+// Practice stays in the Help sheet. It uses the same speech
 // recognizer as COM, but only previews a call against the paused world.
 // No recording, transcript or result is added to the flight or saved.
 export function rehearsal(){
@@ -54,7 +54,8 @@ export function bindRehearsal(rx,example,stopPlayback,live){
   function assess(text,meta,voice=false){
     if(!usable())return;
     if(!text)return show(voice?"I couldn’t hear that. Hold the mic while you speak.":"Enter your call first.");
-    const {parsed,uncertain}=voice?rx.assessVoice(text,meta):{parsed:w.preview(text)};
+    // A rehearsal never keys the radio or sends any words to the relay.
+    const {parsed,uncertain}=voice?rx.assessVoice(text,meta):{parsed:w.preview(text,false)};
     const heard=voice?text:"";
     if(uncertain)return show("Check what the mic heard and try again.","retry",heard);
     if(parsed.issue)return show(parsed.hint||"Check the example and try again.","retry",heard);
@@ -87,8 +88,8 @@ export function bindRehearsal(rx,example,stopPlayback,live){
     ++serial;
     pressed=null;
     if(!state)return;
-    state="";
     speech.cancel();
+    state="";
     refresh();
   }
   function start(source){
@@ -150,7 +151,9 @@ export function bindRehearsal(rx,example,stopPlayback,live){
       form.scrollIntoView({block:"nearest"});
     }
   };
-  input.oninput=()=>{result.hidden=true;};
+  input.oninput=()=>{
+    result.hidden=true;
+  };
   form.onsubmit=e=>{
     e.preventDefault();
     cancel();stopPlayback();

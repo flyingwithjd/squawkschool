@@ -1,15 +1,17 @@
 // Controller-initiated questions are separate turns, never movement
 // authority. A plan can change while a runway is still unavailable.
-import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=352907c997";
-import {namesExitRunway} from "../radio/js/frequency-position.js?v=352907c997";
-import {clearAtExit} from "./taxi-readback.js?v=352907c997";
-import {planExitCrossing,withBravoRequest,useBravoRequest} from "./exit-crossing.js?v=352907c997";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=352907c997";
-import {point} from "../radio/js/frequency-motion.js?v=352907c997";
-import {sector} from "./routes.js?v=352907c997";
-import {trackHeading} from "./radar.js?v=352907c997";
-import {draw} from "./channel.js?v=352907c997";
-import {checkDepartureWait} from "./departure-queue.js?v=352907c997";
+import {extendForTraffic} from "./traffic-delays.js?v=f7f5ec18ac";
+import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=f7f5ec18ac";
+import {namedTraffic} from "../radio/js/pilot-meaning.js?v=f7f5ec18ac";
+import {namesExitRunway} from "../radio/js/frequency-position.js?v=f7f5ec18ac";
+import {clearAtExit} from "./taxi-readback.js?v=f7f5ec18ac";
+import {planExitCrossing,withBravoRequest,useBravoRequest} from "./exit-crossing.js?v=f7f5ec18ac";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=f7f5ec18ac";
+import {point} from "../radio/js/frequency-motion.js?v=f7f5ec18ac";
+import {sector} from "./routes.js?v=f7f5ec18ac";
+import {trackHeading} from "./radar.js?v=f7f5ec18ac";
+import {draw} from "./channel.js?v=f7f5ec18ac";
+import {checkDepartureWait} from "./departure-queue.js?v=f7f5ec18ac";
 
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|able|ready|we can|can do|that works|wilco|correct|sure|accept|we will|we ll take it|i can|we are)\b/;
 const no=/\b(?:negative|no|nope|unable|cannot|can t|won t|not ready|not able|need (?:more|a minute|another)|stand by)\b/;
@@ -24,10 +26,80 @@ const outsideTurn=w=>w.field.side==="right"?"left":"right";
 const label=(w,direction)=>direction==="straight"?"straight out":direction==="closed"?w.field.side+" closed traffic":direction+"bound";
 const rollingUp=p=>["climb","crosswind","joiningDownwind","downwind"].includes(p);
 
+// A sequence acknowledgment can carry a new request. Keep the original
+// runway and aircraft in the graded call, and require an explicit boundary
+// between the readback and the new request. Neither clause authorizes taxi.
+function landingChange(w,c){
+  const follow=c.need==="follow";
+  if(!w.free||!c.ask||(!follow&&c.need!=="land")||!["downwind","base","final"].includes(c.phase))return;
+  const call=c.digits.replace(/\b(?:aircraftid|please|uh|um|thanks|thank you)\b/g," ").replace(/ +/g," ").trim();
+  const parts=call.split(/\s+(?:(?:and|but) )?(?:actually )?request(?:ing)? (?:for )?(?:a |the )?/);
+  if(parts.length<2||!/\b(?:full stop|touch and go)\b/.test(parts[1]))return;
+  const retry=()=>c.deny("Read back the current instruction. Ask for one change and wait for Tower’s new clearance.");
+  if(parts.length!==2||c.conflict||c.wrongSide||c.rolling||w.short||w.callBase||
+     w.accepted||!["full","tng"].includes(w.plan)||w.air.lastOwn?.station!=="tower"||
+     w.air.lastOwn===w.air.missed||w.air.lastOwn.cut||w.air.lastOwn.offset)return retry();
+  const full=/^full stop(?: (?:(?:and|with) )?(?:a )?taxi ?back(?: for departure)?)?(?: instead(?: of (?:a )?touch and go)?)?$/.test(parts[1]);
+  const touch=/^touch and go(?: instead(?: of (?:landing|(?:a )?full stop))?)?$/.test(parts[1]);
+  if(!full&&!touch||full===(w.plan==="full"))return retry();
+  const plan=full?"full":"tng",back=full&&/\btaxi ?back\b/.test(parts[1]);
+  const station=w.field.short.toLowerCase()+" tower ";
+  const read=parts[0].startsWith(station)?parts[0].slice(station.length):parts[0].replace(/^tower /,"");
+  const rwy=/(?:^| )(?:runway )?\d{1,2}(?: ?(?:left|right|center|[lrc]))?(?= |$)/;
+  if(follow){
+    const target=read.match(/^number 2 (.+)$/)?.[1];
+    if(!w.lead||c.phase!=="downwind"||!target||
+       !/^(?:behind|following|follow) (?:the )?[a-z]+(?: (?:star|jet))?(?: continuing)?$/.test(target.replace(rwy,"").trim())||
+       !namedTraffic(read,w.lead.actor.short,false))return retry();
+    return c.verified(c.optional,{act:"amendFollow",plan,back});
+  }
+  const cleared=full?/^cleared (?:for )?(?:(?:the|a) )?touch and go$/:/^cleared (?:to )?land$/;
+  if(w.slot!=="own"||!cleared.test(read.replace(rwy,"").trim()))return retry();
+  return c.verified(c.runway,{act:"amendLanding",plan,back});
+}
+
 export function readTower(w,c){
   const {words,phase,need,depart,pattern,leaving,direction,wrongSide,rolling,plan,ask,ready,unsafe,
     conflict,deny,verified,runway,optional,tower,traffic}=c;
   if(w.station!=="tower"&&!traffic)return;
+  if(w.station==="tower"){
+    // A correct runway and clearance do not validate an extra vector or
+    // altitude. A radar departure has its own heading/altitude checks.
+    if(["lineup","takeoff","land"].includes(need)&&unsafe){
+      const extra=words.replace(/\brunway heading\b/g," ");
+      if(/\b(?:heading|vector|(?:climb|descend)(?:ing)?|maintain|at or (?:above|below)|turn (?:left|right) (?:to )?(?:zero|one|two|three|\d+))\b/.test(extra))
+        return deny("That clearance didn’t include a vector or altitude. Ask Tower to confirm the instruction.");
+      if(need!=="takeoff"&&/\brunway heading\b/.test(words))
+        return deny("Tower didn’t assign runway heading. Check the runway instruction.");
+      if(need==="takeoff"&&w.depart==="closed"&&!w.askDeparture&&
+        (wrongSide||new RegExp("\\b(?:"+outsideTurn(w)+" (?:turn|turnout|on course)|turn(?:ing)? "+outsideTurn(w)+")\\b").test(words)))
+        return deny("Tower approved "+w.field.side+" closed traffic. Check the direction before departing.");
+      if(need==="takeoff"&&/\b(?:request(?:ing)?|(?:would |d )?like) (?:to be )?(?:cleared|clearance)\b/.test(words))
+        return deny("Ask Tower to confirm if you’re unsure. Read back the clearance before moving.");
+    }
+    const change=landingChange(w,c);
+    if(change)return change;
+  }
+  // A correction may replace an assumption ("negative, we'd like to
+  // leave downwind"). Keep it a request, even with an approval pending.
+  const departureRequest=w.free&&tower&&phase==="downwind"&&ask&&
+    /\b(?:depart|leave|exit)(?:ing)? (?:the )?(?:right |left )?downwind\b/.test(words);
+  if(departureRequest){
+    const corrected=words.replace(/^negative (?=(?:we|i) (?:would |d )?like to |request )/,"");
+    const negative=/\b(?:not|negative|never|no|unable|cannot|don t|wont|won t|cancel|can t)\b/.test(corrected);
+    // Some live transcripts duplicate the last syllable of a compound
+    // compass point. "Northwest OR west" remains ambiguous.
+    const echo=c.voice&&direction.length===2&&/^(?:north|south)(?:east|west)$/.test(direction[0])&&
+      /^(?:east|west)$/.test(direction[1])&&direction[0].endsWith(direction[1])&&
+      words.endsWith(direction[0]+" "+direction[1]);
+    if(negative||wrongSide||plan||pattern||c.straight||!leaving||new Set(direction).size>1&&!echo||
+       unsafe||rolling||/\b(?:crossing|line up|turning|without|instead of)\b/.test(words))
+      return deny("Ask Tower for one departure direction. Continue on downwind while you wait.");
+    if(need==="amendRoute"&&leaving===w.changeTo)return verified(optional,{act:"repeat"});
+    if(!w.radar&&["listen","report","reportNext"].includes(need)&&!w.accepted&&!w.extending&&!w.following&&!w.continuing&&!w.delayTurn)
+      return verified(optional,{act:"reroute",depart:leaving});
+    return deny("Finish the current Tower instruction before changing the departure.");
+  }
   const either=pattern&&leaving&&plan!=="tng"||new Set(direction).size>1||wrongSide;
   const declined=no.test(words);
   const bad=unsafe||rolling||/\b(?:line up|crossing|cleared)\b/.test(words);
@@ -69,7 +141,7 @@ export function readTower(w,c){
     return {act:"willLeave"};
   }
   if(need==="clearDelta"){
-    if(bad||conflict||!/\b(?:clear of|outside|leaving|exiting)\b/.test(words)||/\b(?:will|we ll|when)\b/.test(words))
+    if(bad||conflict||!/\b(?:clear of|outside|leaving|exiting|out of (?:the |your )?(?:class )?delta)\b/.test(words)||/\b(?:will|we ll|when)\b/.test(words))
       return deny("Report that you’re leaving the Delta now.");
     // A direction of flight and a radial from the airport can be
     // different during a turn. An optional heading must be plausible.
@@ -110,7 +182,11 @@ export function readTower(w,c){
   // An exit or handoff gives no onward route. A pilot may confirm
   // they will hold short or turn off without crossing another runway.
   if(["exit","exitOnly","clearTower","parkWithTower"].includes(need)){
+    if(/\b(?:(?:not|negative|never) (?:yet |quite |completely |fully )?(?:clear|off|vacated)|still (?:on|crossing) (?:the )?runway|unable (?:to )?(?:contact|switch|exit|turn))\b/.test(words))
+      return deny("Check your position and Tower’s instruction. Confirm the exit and the frequency only when you can comply.");
     const movement=words.replace(/\bwithout (?:crossing|entering)\b/g," ");
+    if(/\b(?:continue|continuing|resume|resuming|start|starting) (?:our |to )?taxi(?:ing)?\b/.test(movement))
+      return deny("This handoff gives no onward taxi route. Wait for taxi instructions.");
     if(/\b(?:cross(?:ing)?|across|(?:re ?)?enter(?:ing)?|line up|cleared|back ?taxi|taxi(?:ing)? (?:via|on|onto))\b/.test(movement))
       return deny("Stay clear after exiting. Wait for Ground to issue a taxi route or crossing clearance.");
   }
@@ -203,7 +279,18 @@ function extraCircuit(w){
 }
 
 export function processTower(w,p){
+  if(p.act==="plan"&&p.plan!=="full")w.requestedBack=false;
   switch(p.act){
+    case "amendLanding":case "amendFollow":
+      w.plan=p.plan;
+      w.requestedBack=p.back;
+      w.afterTouch=w.newAfter=null;
+      w.accepted=false;
+      w.note("Change requested","Wait for a new "+intention(p.plan)+" clearance."+(p.back?" Request taxi back once clear.":""));
+      if(p.act==="amendFollow")return false;
+      w.release();
+      w.offerLanding(true);
+      break;
     case "changeDeparture":amendedDeparture(w,p.depart);break;
     case "immediate":
       if(p.can)w.departureInstruction();
@@ -296,6 +383,7 @@ export function processTower(w,p){
   return true;
 }
 
+
 // Offer at most one optional exercise on a normal downwind. Aircraft
 // ahead and a pilot's own request take precedence over a random question.
 export function onSequence(w,sight){
@@ -313,6 +401,7 @@ export function onSequence(w,sight){
     w.lapQuestion=true;offerAfter(w,w.newAfter);return true;
   }
   if(sight||!room)return false;
+  if(extendForTraffic(w))return true;
   if(w.free&&spacing&&even<.27&&freeOutside&&w.own.p.u<110&&!w.lead){
     w.lapQuestion=true;
     w.order("circleCheck","orbitQuestion");return true;
@@ -394,6 +483,7 @@ export function delayDepartureTurn(w){
 
 export function towerMonitor(w){
   const a=w.own;
+  if(a.phase==="around")w.requestedBack=false;
   if(!w.field.tower||w.station!=="tower"||w.air.keyed||w.pending)return;
   if(a.phase==="hold"){checkDepartureWait(w);return;}
   // A late readback can span the boundary. Ask for the position now
@@ -491,6 +581,10 @@ export function towerCue(w,{cue,ack,ask,rw}){
       cue("Stay on Tower","Report clear at "+exit+" and wait for Tower’s handoff.",ack("clear of "+rw+" at "+exit+", staying with you")):
       cue("Stay on Tower","Read back the exit. Wait for a handoff before switching to Ground.",ack(ops.hand+" at "+exit+", "+(w.reportClear?"will report clear":"staying with you")));
     case "clearTower":return cue("Report clear to Tower","Your airplane is clear at "+exit+". You’re still on Tower.",ask("clear of "+rw+" at "+exit));
-    case "parkWithTower":return cue("Where are you parking?","Tell Tower your parking destination or request another departure.",ask(w.field.metro?"north ramp":"FBO ramp"),ask("request taxi back for departure"));
+    case "parkWithTower":{
+      const ramp=ask(w.field.metro?"north ramp":"FBO ramp"),again=ask("request taxi back for departure");
+      return w.requestedBack?cue("Confirm taxi back","Tell Tower you want another departure. Wait for taxi instructions.",again,ramp):
+        cue("Where are you parking?","Tell Tower your parking destination or request another departure.",ramp,again);
+    }
   }
 }

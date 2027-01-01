@@ -1,8 +1,8 @@
 // Pattern study plates. Draw the two circuits in one local frame, with
 // the arrival from the right. Mirror positions, never numbers or text.
 // Each call starts at its actual leg. Requests have no authorized turn.
-import {gold,blue,mint,warn,paper,art,aircraft,runway,label,draw,fill,group,pos,flip,track,arrow,dot,many} from "./call-art.js?v=352907c997";
-import {pathReplay} from "./call-motion.js?v=352907c997";
+import {gold,blue,mint,warn,paper,art,aircraft,runway,label,draw,fill,group,pos,flip,track,arrow,dot,many} from "./call-art.js?v=f7f5ec18ac";
+import {pathReplay} from "./call-motion.js?v=f7f5ec18ac";
 
 const top=94,bottom=239;
 const downwind=new Set(["close_abeam","early_dw_30","after_orbit","dw_mid","dw_30","dw_ext","dw_30_ext","extend_30","extend_28r"]);

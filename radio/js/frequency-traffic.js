@@ -1,4 +1,4 @@
-import {TrackedAircraft,point,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=352907c997";
+import {TrackedAircraft,point,takeoffTrack,downwindInterval} from "./frequency-motion.js?v=f7f5ec18ac";
 
 const flyingIn=new Set(["arriving","downwind","base","final"]);
 const airborne=p=>p && flyingIn.has(p.phase);
@@ -18,6 +18,8 @@ export function turningOff(f,a){
   return a.p.u<turn+Math.min(.1*f.nm,.21*(f.touch-turn));
 }
 export const finalMiles=(f,a)=>f.finalMiles(a.p);
+// Use the same simulated short-final area for calls and runway conflicts.
+export const onShortFinal=(f,a)=>a.phase==="final"&&finalMiles(f,a)<=.64;
 export const approachTraffic=(w,other)=>[w.own,...w.planes.values()].filter(a=>a!==other&&(
   airborne(a)||a.phase==="straightIn"||a.phase==="joiningDownwind"||a.phase==="entry"));
 // A plane beyond the holding marking has vacated the runway but can
@@ -43,6 +45,7 @@ export function exitInUse(w,plane,forLanding=false){
 // never removes traffic from the runway.
 export function runwayBlock(w,plane,takeoff=false){
   const id=plane.id;
+  if(w.incursion&&w.runway!==id)return "occupied";
   const other=[...w.planes.values(),w.own].filter(p=>p!==plane);
   // At Summit a right turn off 32L can cross the parallel departure
   // path. Let the 32R jet start its roll before releasing the next 32L
@@ -50,7 +53,7 @@ export function runwayBlock(w,plane,takeoff=false){
   // Liberty also protects the first climb against a conflicting
   // turnout, until its controller releases the parallel reservation.
   if(takeoff&&w.stripTraffic?.gate.parallel&&
-    (w.stripTraffic.gate.liberty||["atStrip","ontoStrip","onStrip"].includes(w.stripTraffic.phase)))return "departing";
+    (w.stripTraffic.gate.liberty||w.stripTraffic.gate.airline&&w.stripTraffic.phase!=="jetApproach"||["atStrip","ontoStrip","onStrip"].includes(w.stripTraffic.phase)))return "departing";
   if(w.runway && w.runway!==id)return "occupied";
   if(w.slot && w.slot!==id)return "assigned";
   if(other.some(p=>p.phase==="climb" && p.age<5 || p.phase==="around" && (takeoff||p.age<12)))return "departing";
@@ -328,6 +331,7 @@ export class LocalTraffic{
   downwind(a){
     const w=this.w,f=w.frame;
     a.arrivalOrder=w.now;
+    a.spacingDeparture=false;
     // A go-around may return to midfield while the lead is making a
     // 360. Tower still owes the trailing pilot an extension.
     const ownAhead=w.own.phase==="downwind"||w.own.phase==="orbit";
@@ -353,8 +357,9 @@ export class LocalTraffic{
       // Tower can keep the following aircraft on downwind to make a
       // departure gap for a pilot who has already read back the hold.
       const departure=w.planes.get(w.slot);
-      const departureGap=w.field.tower && (w.waiting && !w.standby ||
-        departure&&departure!==a&&["ready","entering","rolling"].includes(departure.phase)||
+      const departureGap=w.field.tower && (w.waiting && !w.standby && w.cancelledFor!==a ||
+        w.passengers?.gapNeeded||
+        departure&&departure!==a&&["ready","entering","rolling","jetHold","jetTurn","jetRoll"].includes(departure.phase)||
         w.slot==="own" && w.own.phase==="hold" ||
         ["rolling","braking","stopped"].includes(w.own.phase));
       if(departureGap)a.spacingDeparture=true;
@@ -368,6 +373,9 @@ export class LocalTraffic{
         // Don't turn base in front of a straight-in aircraft that
         // would catch up on final before the runway can be vacated.
         if(b.id==="own" && (w.straightFinal || b.phase==="straightIn"&&b.remaining<12))return true;
+        // A visitor on a long straight-in will report a mile out.
+        // Protect the base turn before that aircraft reaches final.
+        if(b.id!=="own"&&b.phase==="straightIn"&&b.remaining<32)return true;
         if(b.phase==="final"){
           // A full stop may need the runway for the entire rollout.
           // A touch-and-go also requires room to climb clear before the
@@ -446,7 +454,7 @@ export class LocalTraffic{
       let called=false;
       this.exchange(a,"Tower","mile","land","land",{
         valid:()=>a.phase==="final"&&a.remaining>13&&!runwayBlock(w,a),priority:3,
-        life:14,requestBegin:()=>{called=true;},begin:()=>{a.authorized=true;}
+        life:14,requestBegin:()=>{called=true;},begin:()=>{w.slot=a.id;a.authorized=true;}
       });
       w.after(15,()=>{
         if(!called&&a.phase==="final"&&w.planes.get(a.id)===a)a.reported=true;
@@ -477,7 +485,7 @@ export class LocalTraffic{
     }
     if(a.phase!=="final")return;
     if(!w.field.tower&&!a.mile&&a.age>12){
-      const short=()=>a.phase==="final"&&finalMiles(w.frame,a)<=.64&&finalMiles(w.frame,a)>.03&&a.remaining>5;
+      const short=()=>onShortFinal(w.frame,a)&&finalMiles(w.frame,a)>.03&&a.remaining>5;
       if(short()){
         a.mile=true;
         this.offer(a,"","short",{valid:short,priority:3,life:6});
@@ -508,12 +516,14 @@ export class LocalTraffic{
     w.runway=a.id;
     this.rollout(a);
   }
-  rollout(a){
-    const w=this.w,f=w.frame;
-    const time=a.slow?31:16;
+  rollout(a,delayedExit=false){
+    const w=this.w,f=w.frame,time=delayedExit?54:a.slow?31:16;
     a.golf=useGolf(w,a);
     const path=a.golf?[point(f.golf.u,f.center),f.golf]:f.toExit;
     a.move("rollout",path,time,()=>this.clear(a),"brake");
+    // Keep the delayed arrival with Tower. The existing clear() path
+    // handles the frequency change once the aircraft is off the runway.
+    if(delayedExit)return;
     if(w.field.tower)this.exchange(a,"Tower",null,"clear","clear",{
       priority:6,valid:()=>beforeExitTurn(f,a),begin:()=>{a.exitAssigned=true;}
     });
@@ -581,7 +591,7 @@ export class LocalTraffic{
     return w.northRamp?!w.surfaceRoute?.joining:
       w.separateApron||!["mike","taxi","entering"].includes(w.own.phase);
   }
-  atRunup(a){
+  atRunup(a,duration=13){
     const w=this.w,f=w.frame;
     a.place("runup");
     const room=()=>!ready(w.own)&&this.bayExitOpen()&&
@@ -605,7 +615,7 @@ export class LocalTraffic{
       this.exchange(a,"Ground","checked","mike","mike",{valid,end:enter,life:Infinity});
       w.after(47,proceed);
     };
-    w.after(13,proceed);
+    w.after(duration,proceed);
   }
   waitForDeparture(actor,closed,delay,plane){
     const w=this.w,f=w.frame;

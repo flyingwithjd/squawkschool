@@ -1,7 +1,7 @@
 // A change of frequency can also change who the pilot is talking to.
 // Keep each side of the transfer in one flight, with the same registration.
-import {towerAtis} from "./regional.js?v=352907c997";
-import {practice,position,item,runway,land} from "./practice-kit.js?v=352907c997";
+import {towerAtis} from "./regional.js?v=f7f5ec18ac";
+import {practice,position,item,runway,land} from "./practice-kit.js?v=f7f5ec18ac";
 
 const ref="AIM 4-1-15 · 4-1-17 · 4-2-3";
 const radar=(cfg,script)=>practice({station:"approach",topic:"Radar",airportId:"KSQR",start:"radar_east",

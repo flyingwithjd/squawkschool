@@ -1,14 +1,18 @@
-import {callParts} from "./call-parts.js?v=352907c997";
-import {rehearsal,bindRehearsal} from "./rehearsal.js?v=352907c997";
-import {exampleParts} from "./example.js?v=352907c997";
-import {offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=352907c997";
-import {designator,runwayPlan} from "../radio/js/runway-markings.js?v=352907c997";
-import {spellString,speakRunway} from "../radio/js/callsign.js?v=352907c997";
-import {airportColumns} from "./fields.js?v=352907c997";
-import {flightForecasts,degrees,runwayCaption} from "./runways.js?v=352907c997";
-import {moreCalls} from "./cues.js?v=352907c997";
-import {available,airportById,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=352907c997";
-import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=352907c997";
+import {plane} from "./aircraft.js?v=f7f5ec18ac";
+import {box,line,ink,signBoard} from "./aerodrome.js?v=f7f5ec18ac";
+import {callParts} from "./call-parts.js?v=f7f5ec18ac";
+import {speechPrivacy} from "./service.js?v=f7f5ec18ac";
+import {rehearsal,bindRehearsal} from "./rehearsal.js?v=f7f5ec18ac";
+import {exampleLine,replyPurpose} from "./call-examples.js?v=f7f5ec18ac";
+import {exampleParts} from "./example.js?v=f7f5ec18ac";
+import {nextStep,offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=f7f5ec18ac";
+import {designator,runwayPlan} from "../radio/js/runway-markings.js?v=f7f5ec18ac";
+import {spellString,speakRunway} from "../radio/js/callsign.js?v=f7f5ec18ac";
+import {airportColumns} from "./fields.js?v=f7f5ec18ac";
+import {flightForecasts,degrees,runwayCaption} from "./runways.js?v=f7f5ec18ac";
+import {moreCalls} from "./cues.js?v=f7f5ec18ac";
+import {available,airportById,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=f7f5ec18ac";
+import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=f7f5ec18ac";
 
 const options=(list,selected)=>list.map(([v,label])=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(label)}</option>`).join("");
 const select=(id,label,list,value)=>`<label class="select-row">${label}<select id="${id}">${options(list,value)}</select></label>`;
@@ -21,9 +25,10 @@ const starts=[["hold","Runway"],["ramp","Ramp"],["inbound","Inbound"],["arrival"
 // Look along the runway from final. Reuse the map’s actual runway
 // lettering and stripe count, even when the overhead map is rotated.
 function runwayPair(w,listen){
-  const {rw,parallel}=w.field;
+  const {parallel}=w.field;
+  const rw=w.surfaceRoute?.assignedRunway||w.field.rw;
   if(!parallel||w.com.source.field.id!==w.field.id)return "";
-  const pair=[rw,parallel.rw].sort();
+  const pair=[w.field.rw,parallel.rw].sort();
   const strip=end=>w.airport.runways.find(r=>r.ends.includes(end));
   const reciprocal=strip(rw).ends.find(x=>x!==rw);
   const threshold=end=>{
@@ -69,11 +74,11 @@ export function sheets(app){
     samples.set(k,{text,clips});
     return `<button type="button" class="playback" data-sample="${k}" aria-pressed="false" aria-label="${esc(label)}" title="${esc(label)}">${esc(caption)}${icon("volume",16)}</button>`;
   }
-  function demonstration(text,w,primary=false,optional=false){
+  function demonstration(text,w,primary=false,optional=false,keep=""){
     const id=[w.cs.fullSpoken,w.cs.abbrevSpoken].find(name=>text.includes(name));
     // Keep the whole sentence selectable. Highlight the callsign so
     // students can spot it whether it comes at the beginning or end.
-    const line=id?text.split(id).map(esc).join(`<strong>${esc(id)}</strong>`):esc(text);
+    const line=exampleLine(w,text);
     const play=listen(text,primary?"Listen to the example":"Listen to this response");
     const parts=primary&&callParts(w,text);
     const study=parts?`<button type="button" class="text" id="split-call" aria-expanded="false" aria-controls="call-parts">Break it down</button>
@@ -81,7 +86,7 @@ export function sheets(app){
         <dt>${esc(role)}${listen(words,"Listen to “"+words+"”")}</dt>
         <dd>${words===id?`<strong>${esc(words)}</strong>`:esc(words)}</dd>
       </div>`).join("")}</dl>`:"";
-    return primary?`<div class="example"><div class="sample-label">${eyebrow(optional?"Optional call":"One way to say it")}${play}</div><p>“${line}”</p>${study}</div>`:
+    return primary?`<div class="example"><div class="sample-label">${eyebrow(optional?"Optional call":"One way to say it")}${play}</div><p>“${line}”</p>${keep}${study}</div>`:
       `<div class="short-example"><p>“${line}”</p>${play}</div>`;
   }
   const selectOn=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
@@ -94,9 +99,10 @@ export function sheets(app){
     rx.audio.stop();
     if(restoreMute){rx.mute(true);restoreMute=false;}
   }
-  // A dismissed recap starts the same fresh attempt as Fly again. Only
-  // Restart flight deliberately reuses the original traffic and weather.
-  const nextAttempt=f=>newFlight({...f.config,tail:prefs.tail,type:prefs.type},f.world.field);
+  // Students can retry a failed flight from the same initial conditions.
+  // Ordinary recaps still start a fresh flight with different traffic.
+  const nextAttempt=f=>f.world.done?.deviation||f.world.done?.safety?{...f.config}:
+    newFlight({...f.config,tail:prefs.tail,type:prefs.type},f.world.field);
   function close(resume=true){
     if(!dialog.open)return;
     trial?.dispose();trial=null;
@@ -117,6 +123,58 @@ export function sheets(app){
     body.innerHTML=html;
     selectOn("resume",()=>close());
   }
+  function signs(w){
+    const [left,right]=w.airport.runways.find(r=>r.ends.includes(w.field.rw)).ends;
+    const liberty=w.field.id==="KSQM";
+    const taxiway=liberty?(left==="14R"?"F":"E"):"A2";
+    const face=w.airport.holdLines.find(t=>t.twy===taxiway).rwy;
+    const mapLabel=liberty?left+"-"+right:face;
+    const [pilotLeft,pilotRight]=face.split("-");
+    header("Runway holding signs",eyebrow(w.field.name+" · Example at "+taxiway)+
+      `<div class="sign-views"><button id="sign-map" type="button">Map view</button>
+        <button id="sign-nose" type="button">Nose up</button></div>
+      <canvas width="840" height="430" id="sign-example" role="img"></canvas>
+      <p id="sign-caption"></p>`+
+      blurb("Read the red sign while facing the runway at the hold line. The first number gives the threshold on your left. The second gives the one on your right.")+
+      blurb("The order stays the same when the wind changes. At a runway end you may see just one number.")+action(app.live?"Back to flight":"Got it"));
+    function draw(nose){
+      $("sign-map").setAttribute("aria-pressed",String(!nose));
+      $("sign-nose").setAttribute("aria-pressed",String(nose));
+      const [lo,hi]=nose?[pilotLeft,pilotRight]:[left,right];
+      const up=nose||pilotLeft===left;
+      const canvas=$("sign-example"),c=canvas.getContext("2d");
+      const caption=nose?"Facing the runway on "+taxiway+", "+pilotLeft+" is to your left and "+pilotRight+" to your right. The sign reads "+face+".":
+        "The map puts "+left+" on the left and "+right+" on the right. "+
+        (liberty?"The map label follows that order. ":"")+"Switch to Nose up to see the sign from the cockpit.";
+      text("sign-caption",caption);
+      canvas.setAttribute("aria-label",caption);
+      c.setTransform(2,0,0,2,0,0);
+      const x=up?238:182,y=up?44:171,d=up?-1:1;
+      box(c,0,0,420,215,"#10212c");
+      for(let i=0;i<420;i+=28)line(c,[[i,0],[i,215]],"#192f3b",1);
+      for(let i=0;i<215;i+=28)line(c,[[0,i],[420,i]],"#192f3b",1);
+      box(c,x-22,up?y:0,44,171,"#36495b");
+      line(c,[[x,215-y+d*31],[x,y-d*55]],"#ffcb4a",2);
+      line(c,[[x,y-d*38],[x,y]],"#ffcb4a",2);
+      for(let i=0;i<4;i++){
+        const ty=y-d*(54-i*4);
+        line(c,[[x-22,ty],[x+22,ty]],"#ffdc55",2.6,i<2?[]:[7,5]);
+      }
+      box(c,12,y-22,396,44,"#45586c",2);
+      for(const side of [-1,1]){
+        line(c,[[12,y+side*20],[408,y+side*20]],"#cdd8e4",1.6);
+        for(let i=0;i<6;i++)box(c,210+side*184-9,y-14+i*5,18,2.5,"#edf4ff");
+      }
+      line(c,[[90,y],[330,y]],"#dbe7f2",2,[16,12]);
+      ink(c,lo,60,y,20,"#f4f7ff","center","monospace",700);
+      ink(c,hi,360,y,20,"#f4f7ff","center","monospace",700);
+      plane(c,x,215-y,up?0:Math.PI,79,{own:true,model:"c172"});
+      signBoard(c,x+d*107,y-d*49,24,[["loc",taxiway],["rw",nose?face:mapLabel]]);
+    }
+    selectOn("sign-map",()=>draw(false));
+    selectOn("sign-nose",()=>draw(true));
+    draw(false);
+  }
   function help(f,w){
     const delta=w.field.delta;
     const {cs}=w;
@@ -126,13 +184,21 @@ export function sheets(app){
       blurb("Use your full callsign on first contact with each controller. For your airplane, say "+first+".")+
       blurb("Wait for that controller to shorten your callsign first. If another aircraft sounds similar, keep using your full ID."):
       blurb("Give your aircraft type and registration so nearby pilots can identify you. Include the airport name at the beginning and end of your traffic call.");
-    const map=`${runwayPair(w,listen)}<details><summary>Using your callsign</summary>${identity}</details><details><summary>Using COM 1</summary>
+    const ground=w.pilot?.ground;
+    const route=app.live&&!f.monitoring&&ground?.canHint?
+      button("help-route",ground.hint?"Hide taxi route":"Show taxi route","map","text wx-shortcut"):"";
+    const map=`${runwayPair(w,listen)}${w.pilot?`<details><summary>How to move your airplane</summary>
+      ${blurb("Tap a taxiway or use Taxi points. Add junctions in order, then a stop. Check your blue route and press Taxi. Stop pauses the plane, or press X on a keyboard.")}
+      ${blurb("Blue circles are turns. The amber bars mark places to hold short. Red diamonds are on the runway. Zoom in to separate nearby points.")}
+      ${blurb(w.field.tower?"Read back your clearance before moving. Help can show the cleared path in green. If you need directions one turn at a time, ask Ground for progressive taxi.":"Tell nearby traffic what you intend to do and check for conflicting traffic before you move. Wait if the runway is occupied or another airplane is on short final.")}
+      ${blurb("In the pattern, choose when to turn or extend. Say “going around” on the radio to abandon a landing. When navigating on your own, tap the map or set Course and press Fly. Choose Return when you want to come back.")}
+    </details>`:""}<details><summary>Using your callsign</summary>${identity}</details><details><summary>Using COM 1</summary>
       ${blurb("Tap a station key to tune immediately, even during a call. Tap the blue frequency for the full list, including other airports. The map stays with your own flight.")}
       ${blurb("Tap STBY to prepare a frequency while you listen. Press the arrows to swap. You can also enter a frequency in 25 kHz steps. Unassigned channels are silent.")}
       ${blurb("Changing frequencies stops your transmission. You still need to answer instructions on the right frequency. If you missed part of a call, ask for it again.")}
     </details><details><summary>Using the map</summary>
       ${blurb("Drag to pan. Pinch or scroll to zoom. Tap a plane, an edge arrow or a pilot’s name on the radio to follow that aircraft. Open the view menu to see all nearby callsigns.")}
-      ${blurb("Fit traffic keeps the airport and every active plane in view. Use the target to return to your own plane. Expand beside the weather for more space. On larger maps, drag the small overview to move across the field.")}
+      ${blurb("All traffic keeps the airport and nearby aircraft in view. The target returns to Follow me and resets the zoom. Expand beside the weather for more space. On larger maps, drag the small overview to move across the field.")}
       ${delta?blurb("The dashed blue line marks "+w.field.short+"’s simulated Class D, "+delta.radius+" NM from the airport center, from the surface through "+delta.top.toLocaleString("en-US")+" ft MSL. Actual boundaries vary by airport.")+blurb("Report midfield when requested. Stay with Tower through the crossing unless ATC authorizes a change or hands you off."):""}
       ${blurb("With the map focused, use the arrow keys, + and −. F fits traffic and Home resets the view.")}</details>`;
     if(f.monitoring&&!w.receivingWeather){
@@ -143,17 +209,15 @@ export function sheets(app){
     const h=f.help();
     const last=lastInstruction(w);
     const extra=last?eyebrow(last.serial===w.air.lastOwn?.serial?"Your instruction":"Last call to you")+entry(last,{replay:true}):"";
-    const optional=w.need==="listen"&&!w.question&&!f.goAroundDue;
-    const cue=h.example?demonstration(h.example,w,true,optional):"";
+    const optional=w.need==="listen"&&!w.question&&!f.goAroundDue&&!w.runwayConflict&&!w.canRecoverLanding&&
+      nextStep(f)?.[0]!=="Your turn";
+    const keep=line=>app.live&&app.examples?.has(line)?
+      '<button type="button" class="text keep-example" title="Return to the radio with this example in view" data-keep="'+(line===h.example?"example":"alternative")+'">'+icon("mic",16)+'Show by mic</button>':"";
+    const cue=h.example?demonstration(h.example,w,true,optional,keep(h.example)):"";
     const tryCall=h.example&&f.com.onChannel&&!w.pending&&!w.done&&!w.receivingWeather&&
       !w.air.active?.own&&!w.preview(h.example).issue;
-    const altLabel=/request progressive taxi/i.test(h.alternative)?"Request progressive taxi":
-      /say again slowly/i.test(h.alternative)?"Ask for a slower repeat":
-      /request flight following/i.test(h.alternative)?"Ask for flight following":
-      /request taxi back/i.test(h.alternative)?"Taxi back for departure":
-      /to the run-up area/i.test(h.alternative)?"Use the run-up area":
-      /going around/i.test(h.alternative)?"Go around":optional?"Optional call":"Another response";
-    const alt=h.alternative?`<details><summary>${altLabel}</summary>${demonstration(h.alternative,w)}</details>`:"";
+    const altLabel=replyPurpose(h.alternative)||(optional?"Optional call":"Another response");
+    const alt=h.alternative?`<details><summary>${altLabel}</summary>${demonstration(h.alternative,w)}${keep(h.alternative)}</details>`:"";
     const recoveries=recoveryCalls(w,h);
     const recovery=recoveries.map(({title,text})=>`<details><summary>${title}</summary>${demonstration(text,w)}</details>`).join("");
     const tip=h.example&&firstCallTip(w);
@@ -174,13 +238,23 @@ export function sheets(app){
     const compare=attempt?`<details id="retry-call"><summary>Review your last call</summary><p>“${esc(attempt.text)}”</p></details>`:"";
     const notes=`<details><summary>How this flight works</summary>
       ${w.northRamp?blurb("Use the pencil for private notes and CC for captions. For this exercise, read back the taxiways in order, including each runway side, crossing and hold point. If you lose your place, ask Ground to say again or request progressive taxi."):""}
-      ${blurb("Wait for a gap. Hold the mic or Space while you speak, or use the keyboard to type. The airplane flies automatically. Your calls and traffic affect what happens next.")}
+      ${blurb("Wait for a gap. Hold the mic or Space while you speak, or use the keyboard to type. "+(w.pilot?"You control the airplane on the map. Taxi clearance alone won’t start it moving.":"The airplane flies automatically. Your calls and traffic affect what happens next."))}
       ${blurb(w.field.tower?"You can request a different plan or ask the controller to say again. A line-up instruction lets you enter and stop on the runway. Wait for separate takeoff clearance.":"Make position and intention reports to other pilots. No controller issues clearances on CTAF. Listen, look for traffic and leave space.")}
       ${w.field.tower?blurb(w.field.short+" simulates a towered airport with terminal radar service. Ask Ground or Tower for flight following on departure. Stay VFR and say “unable” if an assignment won’t work."):""}
       ${blurb("This is a simulated U.S. airport. Times and distances are compressed. The chart is for orientation only.")}
     </details>`;
     header("Help",eyebrow(stationName(w)+" · "+channel(w.freq)+(app.live?" · Paused":""))+
-      `<h3>${esc(h.title)}</h3>${blurb(detail)}${tip?blurb(tip):""}${wx}${advice}${extra}${cue}${tryCall?rehearsal():""}${compare}${practice}${student}${alt}${recovery}${more}${map}${notes}`+action(app.live?"Back to flight":"Got it"));
+      `<h3>${esc(h.title)}</h3>${blurb(detail)}${tip?blurb(tip):""}${wx}${route}${advice}${extra}${cue}${tryCall?rehearsal():""}${compare}${practice}${student}${alt}${recovery}${more}${map}${notes}`+action(app.live?"Back to flight":"Got it"));
+    for(const b of body.querySelectorAll("[data-keep]"))b.onclick=()=>{
+      const line=h[b.dataset.keep];
+      close();app.examples.showLine(line);
+    };
+    if(route)selectOn("help-route",()=>{
+      const points=ground.toggleHint();
+      close();
+      if(points)app.fitRoute(points);
+      $("map").focus({preventScroll:true});
+    });
     selectOn("split-call",event=>{
       const b=event.currentTarget,split=$("call-parts").hidden;
       if(!split&&playing?.closest("#call-parts"))stop();
@@ -210,6 +284,7 @@ export function sheets(app){
       `${select("wind","Wind",forecast(),wind)}
       <div class="group">${eyebrow("Start at")}<div class="segments">${starts.map(([id,name])=>`<button class="choice" data-start="${id}" type="button">${name}</button>`).join("")}</div></div>
       <div class="group">${eyebrow("Flight goal")}<div id="missions"></div></div>
+      <div id="airplane-mode">${select("flight-controls","Airplane",[["pilot","Map + radio"],["auto","Radio only"]],f.config.controls||"pilot")}</div>
       <div id="dir">${select("direction","Direction of flight",directions.map(d=>[d,cap(directionName(d))]),dir)}</div>
       <small class="fine">Each new flight gets fresh traffic.</small></div>
       <div class="actionbar">${button("random","Surprise me","retry")}${button("new-go","Use this flight","next","primary")}</div>
@@ -224,6 +299,7 @@ export function sheets(app){
       $("wind").innerHTML=options(choices,wind);
       $("missions").innerHTML=list.map(m=>`<button type="button" class="flight-card" data-flight="${m.id}" aria-pressed="${m===mission}"><span>${esc(m.free?"Free flight · Choose as you fly":missionTitle(m,dir,airportById(field)))}</span>${m===mission?icon("check",17):""}</button>`).join("");
       show("dir",!!mission.away);
+      show("airplane-mode",mission.free);
     }
     draw();
     $("field").onclick=e=>{
@@ -232,7 +308,7 @@ export function sheets(app){
       field=b.dataset.field;
       wind="";
       const airport=airportById(field);
-      if(airport.metro){
+      if(airport.metro&&!mission.free){
         start="ramp";
         mission=available(field).find(m=>m.metro);
       }
@@ -251,7 +327,7 @@ export function sheets(app){
       }
     };
     function chooseNew(){
-      switchFlight(newFlight({field,mission:mission.id,start:mission.free?start:mission.start,direction:dir,wind,type:prefs.type,tail:prefs.tail},w.field));
+      switchFlight(newFlight({field,mission:mission.id,controls:$("flight-controls").value,start:mission.free?start:mission.start,direction:dir,wind,type:prefs.type,tail:prefs.tail},w.field));
     }
     selectOn("new-go",chooseNew);
     selectOn("random",()=>{
@@ -278,7 +354,7 @@ export function sheets(app){
       toggle("clean","Clear audio without radio effects",prefs.clean)+
       toggle("captions",w.taxiPractice?"Show captions for this exercise":"Show captions",app.captions())+
       toggle("fast","Shorten quiet gaps in flight",prefs.fast)+
-      action("Save settings")+`<small class="fine">Speech is recognized on this device. Your mic audio isn’t saved.</small>`);
+      action("Save settings")+`<small class="fine">${speechPrivacy}</small>`);
     selectOn("resume",()=>{
       const next=$("tail").value.trim().toUpperCase();
       if(!validTail(next)){
@@ -306,25 +382,48 @@ export function sheets(app){
     requestAnimationFrame(()=>{if(selected==="log")body.scrollTop=body.scrollHeight;});
   }
   function review(f,w){
-    const title=w.done.manual?"Flight recap":w.done.incomplete?"Flight incomplete":f.goalResult==="met"?"Goal reached":"Flight recap";
-    const summary=`${time(w.now-f.began)} · ${w.calls} pilot calls · ${w.retries} retr${w.retries===1?"y":"ies"} · ${w.passes} missed`;
+    const failure=w.done.safety||w.done.deviation;
+    const playback=w.done.safety?.reaction||w.done.call;
+    const title=w.done.safety?"Runway conflict":failure?"Possible pilot deviation":w.done.manual?"Flight recap":w.done.incomplete?"Flight incomplete":f.goalResult==="met"?"Goal reached":"Flight recap";
+    // Visits include the failed transmission and earlier corrections.
+    const calls=f.visits.length;
+    const summary=`${time(w.now-f.began)} · ${calls} pilot call${calls===1?"":"s"}`+
+      (failure?"":` · ${w.retries} retr${w.retries===1?"y":"ies"} · ${w.passes} missed`);
     const notes=w.notes.map(q=>`<li><time>${time(q.time)}</time><div><b>${esc(q.title)}</b>${blurb(q.text)}</div></li>`).join("");
     const pad=$("scratch").value.trim();
     const copies=[...w.surfaceHistory||[],w.surfaceRoute].flatMap(r=>r?.copied||[]);
     const strips=copies.map(({assign,cross,via,route,hold,bay,rw,parking})=>
       [assign&&"RWY "+rw,cross&&"Cross "+cross+" at "+via,route.slice(cross?1:0).split("").join(" → "),hold&&"Hold short "+hold,bay&&"Run-up",parking&&"North ramp"].filter(Boolean).join(" · "));
     const route=strips.length?`<div class="route-recap">${eyebrow("Taxi readbacks")}${strips.map(s=>`<div>${esc(s)}</div>`).join("")}</div>`:"";
-    const retry=w.air.received.findLast(q=>q.revisit);
-    const original=retry&&w.air.received.find(q=>q.serial===retry.revisit.instruction&&q.own&&!q.cut&&!q.offset);
-    const revisit=retry?`<details id="revisit"><summary>Review one call · ${time(retry.time)}</summary>
-      ${original?entry(original,{replay:true}):""}
-      ${eyebrow("Your call")}${blurb("“"+retry.text+"”")}<p class="repair">${esc(retry.hint)}</p>
-      ${eyebrow("Example for that call")}${demonstration(retry.revisit.example,w)}
-    </details>`:"";
-    header(title,eyebrow(w.field.name)+`<h3>${esc(f.outcome)}</h3>${blurb(summary)}${route}
+    // Keep the last example attached to its own instruction, even if the
+    // student went on to fly a different pattern or switched frequencies.
+    const retries=w.air.received.filter(q=>q.revisit).reverse();
+    const heard=new Map(w.air.received.filter(q=>q.own&&!q.cut&&!q.offset).map(q=>[q.serial,q]));
+    const revisit=retries.map((q,i)=>{
+      const original=heard.get(q.revisit.instruction);
+      const label=original?.speaker||(q.station==="ctaf"?"CTAF":"Your call");
+      return `<details class="review-call" ${i===0?'id="revisit"':""}>
+        <summary>${esc(label)} · ${time(q.time)}</summary>
+        ${original?entry(original,{replay:true}):""}
+        ${eyebrow(q.revisit.voice?"What the mic heard":"Your call")}${blurb("“"+q.text+"”")}<p class="repair">${esc(q.hint)}</p>
+        ${eyebrow("One way to say it")}${demonstration(q.revisit.example,w)}
+      </details>`;
+    }).join("");
+    const cause=failure?.pilot&&w.air.received.find(q=>q.key==="pilot"&&q.serial===failure.pilot);
+    const result=failure?
+      `<section class="deviation-review">
+        <div class="failure-status"><span>${icon("flag",15)} Flight failed</span>${esc(w.field.name)}</div>
+        <h3>${esc(w.done.title)}</h3>${blurb(failure.reason)}
+        ${failure.order?entry(failure.order,{replay:true}):""}
+        ${cause?`<div class="failure-call">${eyebrow((failure.voice||cause.revisit?.voice?"What the mic heard":"Your call")+" · "+time(cause.time))}${blurb("“"+cause.text+"”")}</div>`:""}
+        <div class="retry-advice">${eyebrow("Next flight")}${blurb(failure.advice)}</div>
+        <div class="actionbar">${button("again","Retry flight","retry","primary")}${button("next","New flight","plus")}</div>
+        ${playback?entry(playback,{replay:true}):""}
+      </section>`:eyebrow(w.field.name)+`<h3>${esc(f.outcome)}</h3>`;
+    header(title,result+`${blurb(summary)}${route}
       ${pad?`<div class="note-recap">${eyebrow("Your notes")}<div>${esc(pad)}</div></div>`:""}
-      <div class="actionbar">${button("again","Fly again","retry")}${button("next","New flight","plus","primary")}</div>
-      ${revisit}<div class="row">${notes?eyebrow("What happened"):""}<button id="review-log" class="text">Radio log ${icon("next")}</button></div>
+      ${failure?"":`<div class="actionbar">${button("again","Fly again","retry")}${button("next","New flight","plus","primary")}</div>`}
+      ${revisit?eyebrow("Calls to practice")+revisit:""}<div class="row">${notes?eyebrow("What happened"):""}<button id="review-log" class="text">Radio log ${icon("next")}</button></div>
       ${notes?`<ol class="events">${notes}</ol>`:""}`);
     selectOn("again",()=>switchFlight(nextAttempt(f)));
     selectOn("next",()=>open("new"));
@@ -341,6 +440,7 @@ export function sheets(app){
     if(which==="settings")settings(f,w);
     if(which==="new")choose(f,w);
     if(which==="help")help(f,w);
+    if(which==="signs")signs(w);
     if(which==="pause"){
       header("Paused",eyebrow(stationName(w)+" · "+channel(w.freq))+`<h3>${esc(locationOf(w))}</h3>`+
         blurb(f.monitoring?"Traffic and radio are paused.":f.title)+action("Resume")+

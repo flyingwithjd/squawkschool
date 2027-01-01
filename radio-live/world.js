@@ -1,20 +1,20 @@
-import {dispatch,arrivalSector} from "./runways.js?v=352907c997";
-import {registration,initialCall} from "./contacts.js?v=352907c997";
-import {liveFrame} from "./pavement.js?v=352907c997";
-import {airportById,liveAirport} from "./fields.js?v=352907c997";
-import {LiveChannel} from "./channel.js?v=352907c997";
-import {FrequencyWorld} from "../radio/js/frequency-world.js?v=352907c997";
-import {positionCall} from "./ctaf.js?v=352907c997";
-import {draw} from "./random.js?v=352907c997";
-import {crossingClear,crossMidfield} from "./routes.js?v=352907c997";
-import {libertyDeparture} from "./liberty-traffic.js?v=352907c997";
-import {Visitors} from "./traffic.js?v=352907c997";
-import {point} from "../radio/js/frequency-motion.js?v=352907c997";
-import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=352907c997";
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=352907c997";
-import {landingIntent} from "../radio/js/pilot-meaning.js?v=352907c997";
-import {observation} from "./weather.js?v=352907c997";
-import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=352907c997";
+import {dispatch,arrivalSector} from "./runways.js?v=f7f5ec18ac";
+import {registration,initialCall} from "./contacts.js?v=f7f5ec18ac";
+import {liveFrame} from "./pavement.js?v=f7f5ec18ac";
+import {airportById,liveAirport} from "./fields.js?v=f7f5ec18ac";
+import {LiveChannel} from "./channel.js?v=f7f5ec18ac";
+import {FrequencyWorld} from "../radio/js/frequency-world.js?v=f7f5ec18ac";
+import {positionCall} from "./ctaf.js?v=f7f5ec18ac";
+import {draw} from "./random.js?v=f7f5ec18ac";
+import {crossingClear,crossMidfield} from "./routes.js?v=f7f5ec18ac";
+import {libertyDeparture} from "./liberty-traffic.js?v=f7f5ec18ac";
+import {Visitors} from "./traffic.js?v=f7f5ec18ac";
+import {point} from "../radio/js/frequency-motion.js?v=f7f5ec18ac";
+import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=f7f5ec18ac";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=f7f5ec18ac";
+import {landingIntent} from "../radio/js/pilot-meaning.js?v=f7f5ec18ac";
+import {observation} from "./weather.js?v=f7f5ec18ac";
+import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=f7f5ec18ac";
 
 // AIM 4-2-4. A student can identify on the initial call to each
 // controller. Remove only the self-description, then run every normal
@@ -57,6 +57,7 @@ class AirfieldTraffic extends Visitors {
     // the runway until the clearance and readback have both aired.
     if(options.mission==="delay")this.lineWait=22+(w.seed%9);
     this.quietEntry=options.mission==="midfield"&&!w.field.tower;
+    this.freeArrival=options.mission==="free"&&w.start==="arrival"&&!w.field.tower;
     this.lull=options.mission==="free"&&w.start==="inbound"&&!w.field.tower&&
       draw(w,"arrival-lull")<(w.density==="quiet"?.45:.18);
   }
@@ -128,10 +129,14 @@ class AirfieldTraffic extends Visitors {
         ["request","transit","overhead","radarTransit"].includes(w.planes.get(b.id)?.phase);
     });
   }
-  fromRamp(actor){
-    if(this.sparse()||!this.visits.has(actor.id)&&this.holdForTransit(actor))return;
+  fromRamp(actor,local=false){
+    if(!local&&this.sparse()||!this.visits.has(actor.id)&&this.holdForTransit(actor))return;
     if(libertyDeparture(this,actor))return;
     super.fromRamp(actor);
+    if(local){
+      const a=this.w.planes.get(actor.id);
+      if(a?.phase==="ramp")a.closed=false;
+    }
   }
   crossField(actor){
     if(this.sparse())return;

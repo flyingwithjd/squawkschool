@@ -1,12 +1,14 @@
-import {drawMetro,metroPlan,junctionBoard,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=352907c997";
-import {overview} from "./overview.js?v=352907c997";
-import {airspaceRing,camera,keepInView,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=352907c997";
-import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=352907c997";
-import {mapInput} from "./map-input.js?v=352907c997";
-import {terrain} from "./terrain.js?v=352907c997";
-import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=352907c997";
-import {plane,beacon} from "./aircraft.js?v=352907c997";
-import {radioAircraft} from "../radio/js/callsign.js?v=352907c997";
+import {terminalEnds} from "./airline-paths.js?v=f7f5ec18ac";
+import {drawMetro,metroPlan,junctionBoard,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=f7f5ec18ac";
+import {maneuverLayer} from "./pilot-map.js?v=f7f5ec18ac";
+import {overview} from "./overview.js?v=f7f5ec18ac";
+import {airspaceRing,camera,keepInView,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=f7f5ec18ac";
+import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=f7f5ec18ac";
+import {mapInput} from "./map-input.js?v=f7f5ec18ac";
+import {terrain} from "./terrain.js?v=f7f5ec18ac";
+import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=f7f5ec18ac";
+import {plane,beacon} from "./aircraft.js?v=f7f5ec18ac";
+import {radioAircraft} from "../radio/js/callsign.js?v=f7f5ec18ac";
 
 const amber="#ffbd58",green="#7aebbf",sky="#9edbff",dark="#0e1a26";
 const round=n=>Math.round(n);
@@ -166,7 +168,7 @@ function trail(c,samples,project,color,own){
   c.restore();
 }
 
-export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
+export function createChart(canvas,flight,{onView=()=>{},inset,controls=[],enabled=()=>false,onPilot=()=>{}}={}){
   const w=flight.world,p=surfacePlan(w),c=canvas.getContext("2d",{alpha:false});
   // Different surveyed runway lengths give slightly different map
   // units per NM. Keep the boundary identical to the controller's.
@@ -177,6 +179,10 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
   const model=radioAircraft(flight.config).model;
   let W=0,H=0,dpr=0,cam=null,baseKey="",boxes=[],view="",hidden=false;
   const ownTrack=[],preferred=new Map();
+  if(w.passengers){
+    p.gates=terminalEnds(w.field);
+    if(p.secondary)p.buildings=p.buildings.map(b=>b.x===190&&b.y===-137?{...b,y:-168}:b);
+  }
   const contacts=()=>flight.monitoring?[...flight.traffic.values()]:[...flight.traffic.values(),w.own];
   let tween=null,tracked=null,manual=null,scale=null,hits=[],redraw=0,toolRects=null;
   const mini=inset?overview(inset,chart,point=>{
@@ -237,8 +243,21 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     tween=flat.matches?null:{from,start:performance.now(),duration:160};
     invalidate();
   }
+  const layer=maneuverLayer(flight,enabled,()=>{lastDraw=-1;invalidate();onPilot();},at=>fitRoute([at]));
+  // Wide views are for orientation. Show plans and aircraft, without
+  // stacking a bank of 30 tiny selectable stops over the airport.
+  const wide=()=>view==="traffic"||view==="pattern"||view==="track"||cam?.k<.64;
+  function fitRoute(points){
+    const fit=layer.frame(points,W,H,tools(W<535||H<310));
+    if(!fit)return;
+    const from=cam&&{...cam};
+    updateView("manual");manual=fit;
+    tween=from&&!flat.matches?{from,start:performance.now(),duration:290}:null;
+    invalidate();
+  }
   const input=mapInput(canvas,{
-    move,zoom,track:a=>setView("track",a),pick:(pt,touch)=>pickContact(hits,pt,touch),
+    plan:(p,touch)=>layer.pick(cam,W,H,p,touch,wide()),hover:p=>layer.hover(p),
+    move,zoom,track:a=>setView("track",a),pick:(pt,touch)=>layer.overPin(pt,touch)?null:pickContact(hits,pt,touch),
     home:()=>setView(home()),fit:()=>setView("traffic")
   });
   function tools(compact){
@@ -332,7 +351,9 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
         if(p.secondary){
           for(const [u,v,angle] of terminalStands){
             const [x,y]=project({u,v});
-            plane(bg,x,y,angle,k*14.25,{park:true,model:"sf50"});
+            if(p.gates&&v===-313&&u>230)continue;
+            const parked=p.gates?(u===185?"b738":"regional"):"sf50";
+            plane(bg,x,y,angle,k*(parked==="b738"?23:parked==="regional"?18:14.25),{park:true,model:parked});
           }
           for(const u of [-458,-394,-362,-40,8,54,106]){
             const [x,y]=project({u,v:u<-300?-480:-432});
@@ -353,8 +374,9 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     c.setTransform(1,0,0,1,0,0);c.drawImage(base,0,0);
     c.setTransform(dpr,0,0,dpr,0,0);
     const ring=airspaceRing(c,chart,project,W,H);
-    const diagram=p.secondary&&(view==="field"||view==="follow"&&w.northRamp&&scale===null);
-    if(p.secondary&&!flight.monitoring)drawClearance(c,w,airbornePoint,k,diagram);
+    layer.paint(c,cam,W,H,obstacles,wide());
+    const diagram=view==="field";
+    if(p.secondary&&!flight.monitoring&&!w.pilot)drawClearance(c,w,airbornePoint,k,diagram);
     const avoid=boxes.map(([x,y,width,height,mandatory])=>{
       const [a,b]=project({u:x,v:y});
       return {x:a,y:b,w:width*k,h:height*ky,mandatory};
@@ -399,6 +421,13 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
       // On the airport diagram two occupied ramps can be only a few
       // pixels apart. Share the available space, including the radio
       // halo, without moving either aircraft or reducing the tap area.
+      if(a.actor?.airline){
+        const big=a.actor.model==="b738";
+        const floor=(big?1.59:1.33)*size;
+        span=zoom?clamp(k*(big?28.5:19.8),surface?floor*.78:floor,big?182:144):
+          floor*clamp(.68+k*.55,.68,1);
+        if(["jetHold","jetClear"].includes(a.phase))span=Math.min(span,Math.max(12,k*(big?30:22)));
+      }
       const hit=Math.max(9,span*.61);
       let gap=Infinity,room=Infinity;
       if(surface)for(const b of positions){
@@ -430,7 +459,9 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     snapshot();
     if(!flight.monitoring&&w.own.p.ft>=2)trail(c,[...ownTrack,w.own.p],airbornePoint,amber,true);
     // Anchor the active end before allocating movable edge tags.
-    stripLabels(c,layout,project,k,compact,cross,p,view==="field"||diagram);
+    const assigned=w.surfaceRoute?.assignedRunway;
+    const labels=assigned&&assigned!==p.active?{...p,active:assigned}:p;
+    stripLabels(c,layout,project,k,compact,cross,labels,diagram);
     const edge=edgeContacts(outside,layout,compact);
     avoid.push(...edge);
     if(p.secondary)taxiLabels(c,layout,project,k,cross,diagram);
@@ -469,7 +500,7 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     for(const m of markers.sort((a,b)=>Number(b.own)-Number(a.own)||Number(b.focus)-Number(a.focus)||Number(b.live)-Number(a.live))){
       const {a,x,y,r,own,live}=m;
       const high=a.p.ft>=10;
-      const name=own?"YOU":(compact||k<.32)&&!m.focus&&!live?a.actor.tail||a.actor.call:a.actor.call;
+      const name=own?"YOU":(compact||k<.32)&&!m.focus&&!live?a.actor.airline?(a.actor.model==="regional"?"CAS":"CST")+a.actor.tail:a.actor.tail||a.actor.call:a.actor.call;
       const low=own||zoom?"":"  GND";
       const alt=high?"  "+feet(a.p.ft).toLocaleString("en-US")+"′":low;
       let b=pickLabel(c,m,name+alt,layout,compact);
@@ -491,13 +522,14 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[]}={}){
     c.globalAlpha=1;
     labelRing(c,ring,layout,compact);
     if(k<.8)distanceScale(c,layout,k*w.frame.nm,compact);
+    layer.paintLabel(c,W,H);
     compass(c,w,W,compact);
     mini?.paint(cam,all,talker,tracked,W,H,dpr);
   }
   function reset(){baseKey="";cam=tween=null;draw(0,true);}
   draw(0,true);
   document.fonts.ready.then(()=>{if(!hidden)draw(0,true);});
-  return {draw,reset,setView,zoom,get moving(){return !!tween;},get view(){return view;},get tracked(){return tracked;},
+  return {draw,reset,setView,zoom,fitRoute,get wide(){return wide();},get moving(){return !!tween;},get view(){return view;},get tracked(){return tracked;},
     track:a=>setView("track",a),home:()=>setView(home()),
     destroy(){hidden=true;cancelAnimationFrame(redraw);resize.disconnect();input();mini?.destroy();base.width=base.height=1;}};
 }

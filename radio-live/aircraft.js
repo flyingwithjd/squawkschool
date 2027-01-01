@@ -1,6 +1,6 @@
 // Plan-view aircraft sprites are vector drawings, not rotated emoji.
 // Keep the pilot at the nose and the left/right position lights correct.
-import {TAU,dot,box,line} from "./aerodrome.js?v=352907c997";
+import {TAU,dot,box,line} from "./aerodrome.js?v=f7f5ec18ac";
 const outline="#091522";
 const fuse="M0 -36 Q4 -36 5 -32 L6 -16 Q7 -13 7 -8 L6 4 Q5 14 2 28 L1 35 Q0 37 -1 35 L-2 28 Q-5 14 -6 4 L-7 -8 Q-7 -13 -6 -16 L-5 -32 Q-4 -36 0 -36Z";
 const longWing="M-46 -12 Q-46 -14 -44 -14 L44 -14 Q46 -14 46 -12 L46 -3 Q46 0 43 0 L25 3 L-25 3 L-43 0 Q-46 0 -46 -3Z";
@@ -15,12 +15,66 @@ function shape(c,d,fill,edge=outline,weight=1.6){
   c.fillStyle=fill;c.fill(path);
   if(edge){c.strokeStyle=edge;c.lineWidth=weight;c.stroke(path);}
 }
+// Two distinct silhouettes, even at field scale. The narrowbody carries
+// its engines ahead of the wing and the regional has a T-tail and two
+// small nacelles mounted on the aft fuselage.
+function transport(c,big,span,speaking,shadow,park){
+  const shell=big?"M0 -50 Q4 -49 5 -43 Q6 -40 6 -35 L6 26 Q5 37 2 45 L1 48 L-1 48 L-2 45 Q-5 37 -6 26 L-6 -35 Q-6 -40 -5 -43 Q-4 -49 0 -50Z":
+    "M0 -62 Q5 -60 5.4 -48 L5.4 30 Q5 44 1.8 54 L1 59 L-1 59 L-1.8 54 Q-5 44 -5.4 30 L-5.4 -48 Q-5 -60 0 -62Z";
+  const wing=big?"M0 -12 L44 10 L46 8 L45 15 L25 11 L10 10 L0 9 L-10 10 L-25 11 L-45 15 L-46 8 L-44 10Z":
+    "M0 -7 L45 15 L46 12 L45 20 L24 15 L0 12 L-24 15 L-45 20 L-46 12 L-45 15Z";
+  const stab=big?"M0 31 L17 41 L17 45 L0 41 L-17 45 L-17 41Z":
+    "M0 44 L19 53 L19 58 L0 55 L-19 58 L-19 53Z";
+  const trim=big?"#2384c3":"#21ada6",dark=big?"#153e70":"#0f4d60";
+  const edge=shadow?"#071623":outline,sw=span>56?1.22:span>31?2.25:3.45;
+  const body=shadow?edge:park?"#9fb7bf":speaking?"#cefbea":"#e4eff4";
+  const alloy=shadow?edge:park?"#809aa4":speaking?"#aee5d4":"#bed9e6";
+  const e=big?16:9.6,front=big?-12:22,base=big?38:49;
+  shape(c,wing,alloy,edge,sw);
+  if(big)shape(c,stab,alloy,edge,sw);
+  if(!big)box(c,-11,27,22,7,alloy,1);
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    const nacelle=big?"M12 -11 Q16 -13 20 -11 L20 -4 L18 2 L14 2 L12 -4Z":
+      "M6 23 Q9 21 13 23 L13 34 L11 39 L8 39 L6 34Z";
+    shape(c,nacelle,shadow?edge:trim,edge,sw*.72);
+    if(!shadow&&span>30){
+      line(c,[[e-2.6,front+2],[e+2.6,front+2]],"#e2f6ff",1.3);
+      line(c,[[e-1,front+4],[e-1,front+8]],"#9dd6df",.84);
+      const y=big?0:5;
+      line(c,[[6,y+6],[24,y+8],[43,y+13]],"#738f9d",.77);
+      line(c,[[24,y+3],[24,y+10]],"#829ea7",.87);
+      line(c,[[44,y+10],[44,y+14]],trim,2.5);
+      if(!park&&span>42)dot(c,45,y+12,1.25,side===1?"#60f4ba":"#ff6d6d");
+    }
+    c.restore();
+  }
+  shape(c,shell,body,edge,sw*.86);
+  if(!shadow){
+    const w=big?-40:-51;
+    line(c,[[-3.85,w+1.4],[-2,w],[2,w],[3.85,w+1.4]],"#182f48",2.3);
+    line(c,[[-1.1,w+4],[-1.1,base-14]],"#fff9",1.25);
+    if(span>=74)for(const side of [-1,1]){
+      line(c,[[side*4.5,w+6],[side*4.5,19]],"#335870",.69,[.78,1.46]);
+      box(c,side*4-1,w+3,2,2.4,"#8eacba",.4);
+    }
+    line(c,[[-3.8,base-17],[4,base-11]],trim,2.8);
+    line(c,[[0,base-10],[0,base+4]],dark,5.5);
+    line(c,[[0,base-12],[0,base+7]],trim,2);
+  }
+  if(!big)shape(c,stab,alloy,edge,sw);
+  if(!shadow)line(c,[[0,base-5],[0,base+6]],dark,1.5);
+}
 export function plane(c,x,y,heading,span,{own,speaking,model,bank=0,shadow=false,park=false}={}){
   const low=!["c172","s2c",""].includes(model||"");
   const twin=model==="da42",jet=model==="sf50",wing=jet?fastWing:low?tapered:longWing;
   c.save();c.translate(x,y);c.rotate(heading);
   c.scale(span/92*Math.cos(bank*Math.PI/180),span/92);
   c.lineJoin="round";c.lineCap="round";
+  if(model==="regional"||model==="b738"){
+    transport(c,model==="b738",span,speaking,shadow,park);
+    c.restore();return;
+  }
   const sky=speaking?"#75edc6":park?"#91a7b0":"#8cd6fc";
   const tip=own?"#ffad39":sky;
   const sw=span>45?1.72:span>31?2.85:4.55;

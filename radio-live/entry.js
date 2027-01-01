@@ -1,14 +1,27 @@
-import {whenUnlocked,retryStartup} from "../js/gate.js?v=352907c997";
-import {icon} from "./icons.js?v=352907c997";
+import {whenUnlocked,retryStartup} from "../js/gate.js?v=f7f5ec18ac";
+import {icon} from "./icons.js?v=f7f5ec18ac";
+
+import {onlineRadio,onServiceChange,checkService,serviceState,speechPrivacy} from "./service.js?v=f7f5ec18ac";
+import {initPractice} from "./practice.js?v=f7f5ec18ac";
 
 const $=id=>document.getElementById(id);
-const simKeys=["field","flight","start","wind","direction","seed"];
+const simKeys=["field","flight","start","wind","direction","seed","controls"];
 const title=document.title;
 // Each airport visit owns a draft. A listener can use Back and Forward
 // without overwriting an earlier choice at the same field.
 const drafts=new Map();
 let visit=Date.now();
 let radio,factory,loadRadio,chooser,routeNumber=0,previousURL;
+function updateNotice(){
+  const state=serviceState(),visible=state==="busy"||state==="offline";
+  $("service-notice").hidden=!visible;
+  if(!visible)return;
+  const label=state==="busy"?"Advanced radio busy":"Advanced radio unavailable";
+  const details="Keep flying with on-device radio. We’ll reconnect automatically.";
+  for(const [id,value] of [["service-label",label],["service-detail",details]]){
+    if($(id).textContent!==value)$(id).textContent=value;
+  }
+}
 function view(flying){
   $("launch").hidden=$("launch-nav").hidden=flying;
   $("flight").hidden=$("flight-nav").hidden=!flying;
@@ -17,6 +30,8 @@ function view(flying){
   skip.href=flying?"#flight":"#launch";
   skip.textContent=flying?"Skip to the radio":"Skip to airports";
   $("home-guide").close();
+  $("warmup").close();
+  updateNotice();
   document.title=title;
 }
 
@@ -24,7 +39,7 @@ function view(flying){
 // Fetch the simulator when an airport has been picked. The audio context
 // is only unlocked by an explicit action such as "Listen to Tower".
 function prepare(){
-  return loadRadio??=import("./main.js?v=352907c997");
+  return loadRadio??=import("./main.js?v=f7f5ec18ac");
 }
 function display(options,action,append=false){
   routeNumber++;
@@ -70,7 +85,7 @@ async function route(first=false){
     return;
   }
   radio?.leave();
-  const {showHome}=await import("./home.js?v=352907c997");
+  const {showHome}=await import("./home.js?v=f7f5ec18ac");
   if(token!==routeNumber)return;
   view(false);
   const field=query.get("airport");
@@ -94,6 +109,21 @@ async function route(first=false){
 
 whenUnlocked(()=>{
   document.querySelectorAll("[data-icon]").forEach(el=>el.innerHTML=icon(el.dataset.icon));
+  initPractice();
+  $("speech-info").textContent=speechPrivacy;
+  if(onlineRadio){
+    $("host-note").hidden=false;
+    $("host-note").textContent=speechPrivacy;
+    const retry=$("service-retry");
+    retry.onclick=async()=>{
+      retry.disabled=true;
+      retry.lastElementChild.textContent="Checking…";
+      await checkService();
+      retry.lastElementChild.textContent="Retry";
+      retry.disabled=false;
+    };
+    onServiceChange(updateNotice);
+  }
   $("airports").onclick=()=>navigate();
   $("home-help").onclick=()=>$("home-guide").showModal();
   window.addEventListener("popstate",()=>{

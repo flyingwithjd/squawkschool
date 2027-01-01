@@ -276,6 +276,15 @@ export class TrackedAircraft{
     this.bank=this.pitch=0;
     this.w.changed();
   }
+  // A readback may establish an authority without setting the airplane
+  // in motion. Traffic and assisted flights retain automatic taxi.
+  taxi(phase,route,seconds,onArrival,pace,meta){
+    if(this.w.pilot&&this===this.w.own){
+      this.w.pilot.ground.authorize(phase,route,onArrival,meta);
+      return this;
+    }
+    return this.move(phase,route,seconds,onArrival,pace);
+  }
   move(phase,route,seconds,onArrival,pace="even"){
     // The next instruction may arrive halfway through a turn. Begin
     // the new route along the actual heading, even for a go-around.

@@ -1,0 +1,102 @@
+/* The command bar stays off the chart so a fingertip can still reach a
+   hold line and the airplane remains visible while stopping. */
+.pilot-bar {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:65px;padding:10px var(--cell);background:#112132;border-top:1px solid #365065;
+  container-type:inline-size;flex:none
+}
+.pilot-info{min-width:0;display:grid;gap:3px;line-height:1.22}
+.pilot-info span,#pilot-chooser h3{font:500 11px/1.22 var(--mono);letter-spacing:.08em;color:var(--cold);text-transform:uppercase}
+.pilot-info b{font-size:15px;letter-spacing:-.01em;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pilot-bar[data-tone="warning"]{background:#351f23;border-color:#764137}
+.pilot-bar[data-tone="warning"] .pilot-info span{color:#ffb29a}
+.pilot-bar[data-tone="warn"] .pilot-info span{color:var(--golden)}
+.pilot-actions,.pc-end,.pc-step,.pilot-heading {display:flex;align-items:center;gap:7px;flex:none}
+.squawk-radio button.pc{
+  display:inline-flex;align-items:center;gap:7px;justify-content:center;min-height:41px;min-width:41px;
+  padding:0 13px;border:1px solid #416076;background:#172e40;border-radius:10px;
+  color:#d0ecfc;font-size:14px;letter-spacing:-.015em;font-weight:600;white-space:nowrap;cursor:pointer;touch-action:manipulation
+}
+.squawk-radio button.pc:not(:has(span)){padding:0}
+.squawk-radio button.pc.go,.squawk-radio button.pc.stop{font-weight:780;min-width:80px;color:#261800;background:var(--golden);border-color:#ffd391}
+.squawk-radio button.pc.stop{background:#ff947b;color:#321208;border-color:#ffb7a6;min-width:96px}
+.squawk-radio button.pc.care{border-color:#b58640;color:#ffcc80;background:#382e1e}
+.squawk-radio button.pc:disabled{opacity:.48;cursor:default}
+@media(hover:hover){.squawk-radio button.pc:hover:not(:disabled){filter:brightness(1.18)}}
+.squawk-radio button.pc:active:not(:disabled){filter:brightness(.9)}
+#pilot-chooser{
+  width:min(495px,100% - 24px);color:#e9eff5;max-height:min(79dvh,660px);overflow:auto;
+  padding:0;border-radius:18px;border:1px solid #405267;background:#101c29;overscroll-behavior:contain
+}
+#pilot-chooser::backdrop{background:#030a12b5;backdrop-filter:blur(4px)}
+.pilot-heading{justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--fine);position:sticky;top:0;background:#101c29;z-index:1}
+.pilot-heading h2{font-size:21px;font-weight:760;margin:0;letter-spacing:-.03em}
+#pilot-options{padding:17px 20px 24px}
+#pilot-options p{font-size:14px;color:var(--sub);margin:0 0 14px}
+#pilot-options .pc-route{color:var(--cold)}
+#pilot-options h3{margin:23px 0 10px}
+.pc-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(188px,100%),1fr));gap:7px}
+.squawk-radio button.pc.point{justify-content:flex-start;padding:9px 12px;min-height:45px;white-space:normal;text-align:left}
+.pc-step{display:grid;grid-template-columns:1fr 42px 96px 42px;margin-top:12px}
+.pc-step strong {text-align:center;color:var(--cold);font:500 15px var(--mono)}
+.pc-step .pc{font-size:20px}
+.pc-end{justify-content:flex-end;margin-top:23px}
+@container (max-width:540px){
+  .pilot-info b{font-size:13px}
+  .pilot-info span{font-size:10px;letter-spacing:.04em}
+  .pilot-actions{gap:5px}
+  .squawk-radio .pilot-actions button.pc{min-width:38px;min-height:39px;padding:0 10px;font-size:13px;gap:4px}
+}
+@container (max-width:360px){
+  .squawk-radio .pilot-actions button.pc{font-size:12px;min-width:34px;padding:0 8px}
+  .squawk-radio .pilot-actions button.pc[data-command="fit"]{display:none}
+  .pilot-info b{font-size:12px}
+}
+@media(max-width:860px),(max-height:770px){
+  .pilot-bar{min-height:54px;padding:6px 11px;gap:7px}
+}
+@media(max-width:380px){.pc-step{grid-template-columns:1fr 40px 85px 40px;font-size:13px;gap:4px}}
+@media(max-height:480px) and (orientation:landscape){
+  .pilot-bar{min-height:44px;padding:3px 8px}
+  .squawk-radio .pilot-actions button.pc{min-height:36px}
+}
+/* Keep map, route and push-to-talk visible together on smaller phones. */
+@media(max-width:600px) and (max-height:780px) and (orientation:portrait){
+  body.active.map-open:has(#pilot-bar:not([hidden])) .scene+#radio{flex:0 1 auto;min-height:0;max-height:54dvh}
+  body.active.map-open:has(#pilot-bar:not([hidden])) #radio:has(#cc[aria-pressed=false]) #calls{flex:0 1 46px;min-height:35px;height:46px}
+  body.active.map-open:has(#pilot-bar:not([hidden])) #radio:has(#cc[aria-pressed=false]):has(#call-example:not([hidden])) #calls{min-height:0}
+  body.active.map-open:has(#pilot-bar:not([hidden])) .brief h1{font-size:12px;max-height:2.3em;overflow:hidden}
+  body.active.map-open:has(#pilot-bar:not([hidden])) .mic-foot:has(#back-mic[hidden]){display:none}
+  body.active.map-open:has(#pilot-bar:not([hidden])) #notepad{min-height:40px}
+  body.active.map-open:has(#pilot-bar:not([hidden])) #scratch{height:40px;min-height:36px;padding-block:3px}
+}
+@media(max-height:640px) and (orientation:portrait){
+  body.active.map-open:has(#pilot-bar:not([hidden])) #radio:has(#cc[aria-pressed=false]) #calls{display:none}
+  body.active.map-open:has(#pilot-bar:not([hidden])) .scene .chart{min-height:130px}
+  body.active.map-open:has(#pilot-bar:not([hidden])) .fieldline{min-height:37px}
+  body.active.map-open:has(#pilot-bar:not([hidden])) .instruments{min-height:32px}
+  /* Leave room for the active frequency, a four-line readback and PTT.
+     Let the lower map strip scroll into view on the shortest screens. */
+  body.active.map-open:has(#pilot-bar:not([hidden])) .scene+#radio:has(#call-example:not([hidden])){max-height:min(60dvh,100dvh - 238px)}
+  body.active.map-open:has(#pilot-bar:not([hidden])) .scene:has(+ #radio #call-example:not([hidden])){overflow-y:auto}
+  body.active.map-open:has(#pilot-bar:not([hidden])) .scene:has(+ #radio #call-example:not([hidden])) .chart{min-height:100px}
+  .map-open #call-example{padding-block:4px;margin-bottom:4px}
+  .map-open #radio:has(#call-example:not([hidden])) .mic-foot{padding-top:0}
+  .map-open #radio:has(#call-example:not([hidden])) #type-row textarea{height:44px;padding:8px}
+}
+
+/* Keep Stop in the same place when taxi speed changes. */
+.squawk-radio .pilot-actions button.pc.fast {
+  min-width:148px;font-variant-numeric:tabular-nums;border-color:#4d7892;color:#a7defc;background:#142f43;
+}
+.squawk-radio .pilot-actions button.pc.fast.on {color:#092237;background:#8cd8ff;border-color:#9ce4ff}
+@container (max-width:540px){
+  .squawk-radio .pilot-actions button.pc.fast{min-width:125px}
+}
+@container (max-width:360px){
+  .squawk-radio .pilot-actions button.pc.fast{min-width:102px}
+  .pilot-actions button.pc.fast svg{display:none}
+}
+@container (max-width:300px){
+  .pilot-actions button.pc.stop svg{display:none}
+}

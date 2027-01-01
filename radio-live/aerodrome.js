@@ -2,7 +2,8 @@
 // taxiway stations and holding positions from the airport file. Widths
 // are exaggerated, like the airplane symbols on a sectional diagram.
 // FAA AIM 2-3 and AC 150/5340-1M (see also runway-markings.js).
-import {designator,runwayPlan,runwayPaint} from "../radio/js/runway-markings.js?v=352907c997";
+import {drawGates} from "./airline-chart.js?v=f7f5ec18ac";
+import {designator,runwayPlan,runwayPaint} from "../radio/js/runway-markings.js?v=f7f5ec18ac";
 
 export const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const TAU=Math.PI*2;
@@ -68,7 +69,13 @@ export function surfacePlan(w){
   const at=({x,z})=>{const {u,v}=f.local(x,z);return {x:Math.round(u),y:Math.round(v)};};
   const r=a.runways[0];
   const tower=!!w.field.tower;
-  const markers=a.holdLines.map(p=>({...at(p),id:p.twy,rw:p.rwy,side:p.side}));
+  // Liberty's overhead panels pair each parallel's two thresholds in
+  // screen order. Keep the physical board face in the airport geometry
+  // for Nose up. End-of-runway signs still show one designator.
+  const markers=a.holdLines.map(p=>{
+    const strip=f.liberty&&p.rwy.includes("-")&&a.runways.find(r=>r.ends.includes(p.rwy.split("-")[0]));
+    return {...at(p),id:p.twy,rw:strip?strip.ends.join("-"):p.rwy,side:p.side};
+  });
   const connectors=f.liberty?markers.filter(t=>t.side<0):markers;
   const lane=a.taxiways[0],seg=lane.segments[0];
   const ramp=a.aprons[0],bay=a.aprons[1];
@@ -354,7 +361,7 @@ function signs(c,p,k,exitView,boxes,controls){
     const bounds=signBoard(c,x,y,h,faces,"center",{k,controls,opacity});
     if(bounds)boxes.push(bounds);
   };
-  // All letters and arrows are from the cockpit. A departure from
+  // Taxiway arrows are from the cockpit. A departure from
   // the opposite end reverses the direction of taxi on the parallel.
   const toStart=parseInt(p.active)===parseInt(p.endIds[0].name);
   const toward=p.inverted?-1:1,side=toStart?1:-1;
@@ -477,6 +484,7 @@ export function drawAirport(c,p,k,exitView,{showSigns=true,controls=[]}={}){
     if(strip.inverted)c.restore();
     drawStrip(c,strip,k,lower);
   }
+  drawGates(c,k,p.gates);
   facilities(c,p,k);
   for(const strip of strips){
     const back=exitView&&strip.endIds.some(e=>e.name===p.active);

@@ -1,8 +1,9 @@
 // A departure number describes this runway's current queue. It gives
 // neither the runway to an aircraft nor permission to start moving.
-import {speakRunway} from "../radio/js/callsign.js?v=352907c997";
-import {departureCheck} from "../radio/js/frequency-pilot.js?v=352907c997";
-import {draw} from "./random.js?v=352907c997";
+import {speakRunway} from "../radio/js/callsign.js?v=f7f5ec18ac";
+import {directionName} from "./plans.js?v=f7f5ec18ac";
+import {departureCheck} from "../radio/js/frequency-pilot.js?v=f7f5ec18ac";
+import {draw} from "./random.js?v=f7f5ec18ac";
 
 const answers={
   queueFirst:"you’re number one for departure. I’ll call you.",
@@ -61,7 +62,7 @@ function askingDelay(s){
     /\bwhen (?:can (?:we|i)|(?:we|i) can) (?:expect )?(?:to )?(?:depart|departure|takeoff|go)\b/.test(s)||
     /\b(?:what(?: s| is)?|any|request|say|expect(?:ing)?|is there|will there be|updates? on|estimate (?:of|for)) (?:an? |the |our |my )?(?:idea (?:on |of )?(?:the )?)?(?:(?:expected|estimated|departure|takeoff|further) )?(?:wait|delay|time (?:for|until|to) (?:takeoff|departure)|departure time)\b/.test(s);
 }
-function inquiry(words){
+export function inquiry(words){
   if(askingSequence(words))return {estimate:false};
   if(askingDelay(words))return {estimate:true};
 }
@@ -259,7 +260,7 @@ export function processDepartureQueue(w,p,text=""){
   if(w.free&&w.station==="tower"&&w.own.phase==="hold"){
     const waitFor=p.act==="more"?"moreTime":p.act==="queueNotReady"?"queueNotReady":null;
     if(p.act==="departureCheck"||waitFor&&p.position){
-      w.departureCheck={ask:waitFor||p.ask,position:p.position,ready:!waitFor&&p.ready,depart:p.depart,
+      w.departureCheck={ask:waitFor||p.ask,position:p.position,ready:!waitFor&&p.ready,depart:p.depart,choice:p.choice,
         visit:w.com.visit,leg:w.legs,field:w.field.id,rw:w.field.rw,entry:w.field.ops.entry,tail:w.cs.body};
       if(!waitFor){
         w.order(p.ask,"departure");
@@ -341,6 +342,17 @@ export function queueCue(w,{cue,ask,ack,rw}){
     case "departure":{
       const check=departureCheck(w);
       if(!check)return;
+      if(check.ask==="askLocal"){
+        if(!check.choice)return cue("Your departure plan",
+          "Tower has your position. Use your call sign and say whether you want to stay in the pattern or leave in a particular direction.",
+          ack("request "+w.field.side+" closed traffic"),ack("northbound departure"));
+        const leaving=directionName(check.choice);
+        return cue("Staying or departing?",
+          "Tower heard both “"+leaving+"” and “staying in the pattern.” Your position is already confirmed. Give one plan with your call sign.",
+          ack(leaving),ack("request "+w.field.side+" closed traffic"));
+      }
+      if(check.ask==="readHoldPosition")return cue("Which runway?",
+        "Tower heard where you stopped. Give the runway number and side with your call sign. Stay behind the hold line.",ack(rw));
       if(check.ask==="position")return cue("Give your position",
         "Tower heard you’re ready. Report the runway you’re holding short of.",ack("holding short of "+rw));
       if(check.ask==="checkReady")return cue("Ready for departure?",

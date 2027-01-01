@@ -1,11 +1,15 @@
-import {nextStep} from "./guidance.js?v=352907c997";
-import {tuner} from "./tuner.js?v=352907c997";
-import {Flight,configuration,locationOf} from "./flight.js?v=352907c997";
-import {compassName} from "./routes.js?v=352907c997";
-import {createChart} from "./chart.js?v=352907c997";
-import {Receiver} from "./receiver.js?v=352907c997";
-import {sheets} from "./sheets.js?v=352907c997";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=352907c997";
+import {closingCall,announce} from "./last-call.js?v=f7f5ec18ac";
+import {nextStep,practiceHint} from "./guidance.js?v=f7f5ec18ac";
+import {tuner} from "./tuner.js?v=f7f5ec18ac";
+import {Flight,configuration,locationOf} from "./flight.js?v=f7f5ec18ac";
+import {compassName} from "./routes.js?v=f7f5ec18ac";
+import {pilotPanel} from "./pilot-panel.js?v=f7f5ec18ac";
+import {createChart} from "./chart.js?v=f7f5ec18ac";
+import {warmLanguage,coolLanguage} from "./service.js?v=f7f5ec18ac";
+import {Receiver} from "./receiver.js?v=f7f5ec18ac";
+import {callExamples} from "./call-examples.js?v=f7f5ec18ac";
+import {sheets} from "./sheets.js?v=f7f5ec18ac";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=f7f5ec18ac";
 
 const key="sqs.radio.live.v1";
 function read(name){
@@ -14,7 +18,7 @@ function read(name){
 function preferences(){
   const prior=read("sqs.radio.v1"),p=read(key);
   const start=configuration({tail:p.tail??prior.tail,type:p.type??prior.type,seed:100});
-  return {tail:start.tail,type:start.type,hints:p.hints!==false,pauseReplies:p.pauseReplies===true,cc:p.cc!==false,fast:p.fast===true,clean:(p.clean??prior.clean)===true,
+  return {tail:start.tail,type:start.type,hints:p.hints!==false,pauseReplies:p.pauseReplies===true,cc:p.cc===true,notes:p.notes!==false,fast:p.fast===true,clean:(p.clean??prior.clean)===true,
     volume:Math.max(.1,Math.min(1,Number(p.volume??prior.radioVolume)||.84)),
     overlap:["off","busy"].includes(p.overlap??prior.overlap)?p.overlap??prior.overlap:"occasional",
     rate:[.8,.9,1,1.1].includes(p.rate??prior.rate)?p.rate??prior.rate:1};
@@ -26,6 +30,8 @@ export function createRadio(){
   let frame=0;
   let flight,w,chart,trace,live=false,typed=false,dirty=true,rev="",lastTime=0,noticeTimer,queued=false,askedToJoin=0;
   const changed=()=>{dirty=true;};
+  const active=()=>live&&flight&&!flight.monitoring&&!w.done?w:null;
+  const panel=pilotPanel({active,chart:()=>chart,redraw:()=>{changed();chart?.draw(0,true);}});
   function save(){
     try{localStorage.setItem(key,JSON.stringify(prefs));}catch{}
     changed();
@@ -39,9 +45,13 @@ export function createRadio(){
   // Only bring the radio into view for a deliberate step into the
   // controls. A live transmission or a COM change must not move the map.
   function revealControls(){
-    if(matchMedia("(max-width:860px)").matches&&!document.body.classList.contains("map-open"))
+    if(document.body.classList.contains("map-open")){
+      const receiver=$("radio");
+      receiver.scrollTop=receiver.scrollHeight;
+    }else if(matchMedia("(max-width:860px)").matches)
       $("controls").scrollIntoView({block:"nearest"});
   }
+  const examples=callExamples(revealControls);
   function switchEntry(value,focus=true){
     typed=value;
     changed();render();
@@ -50,7 +60,7 @@ export function createRadio(){
   }
   const rx=new Receiver(prefs,{changed,alert});
   const drafts=new Map();
-  let shownReply;
+  let shownReply,stopAnnouncement;
   // Notes never enter the PTT buffer, even on a frequency change. They
   // belong to this flight and remain available for the flight review.
   let taxiCaptions=null;
@@ -64,11 +74,14 @@ export function createRadio(){
   function tune(next){
     const from=w.tuned;
     if(!next||from===next)return;
-    // A weather selection on active COM starts the broadcast just like
-    // the airport speaker. Start listening on the current station first
-    // so the weather button can return to it, even after a standby swap.
+    // Checking the weather at the ramp starts this flight. Don't replace
+    // the parked pilot with a listening-only observer and hide the mic
+    // on return to Ground. Explicit Listen mode remains listen-only.
     const startWeather=!live&&flight.com.find(next)?.weather;
-    if(startWeather)listen();
+    if(startWeather){
+      if(w.start==="ramp")begin();
+      else listen();
+    }
     alert("");
     if(!rx.tune(next))return;
     queued=false;
@@ -79,7 +92,7 @@ export function createRadio(){
   }
   const radio=tuner({getCom:()=>flight.com,tune,changed});
   function enter(config,action="brief",append=false){
-    drafts.clear();shownReply=null;
+    drafts.clear();shownReply=null;examples.clear();
     radio.close();
     rx.pause();chart?.destroy();
     expand(false);
@@ -90,17 +103,20 @@ export function createRadio(){
     $("calls").replaceChildren();
     $("calls")._html="";
     alert("");closeViews();
-    flight=new Flight(config,action==="monitor");
+    panel.close();
+    flight=new Flight({...config,controls:config.controls==="auto"?"auto":"pilot"},action==="monitor");
     w=flight.world;rx.setFlight(flight);
     $("map").closest(".scene").classList.toggle("metro",!!w.field.metro);
     $("scratch").value="";
     taxiCaptions=w.taxiPractice&&!flight.monitoring?false:null;
-    notepad(w.taxiPractice&&!flight.monitoring);
+    notepad(prefs.notes);
     trace=heightTrace();
     const url=new URL(location.href);
     url.searchParams.delete("airport");
     url.searchParams.set("field",w.field.id);
     url.searchParams.set("flight",flight.mission.id);
+    if(flight.mission.free&&!w.pilot)url.searchParams.set("controls","auto");
+    else url.searchParams.delete("controls");
     if(flight.mission.free&&w.start!=="ramp")url.searchParams.set("start",w.start);
     else url.searchParams.delete("start");
     if(flight.config.wind)url.searchParams.set("wind",flight.config.wind);
@@ -116,7 +132,7 @@ export function createRadio(){
       history.pushState(null,"",url);
     }else if(url.href!==location.href)history.replaceState(null,"",url);
     setBrief(flight);
-    chart=createChart($("map"),flight,{onView,inset:$("overview"),controls:[$("map-tools"),$("zoom-tools")]});
+    chart=createChart($("map"),flight,{onView,enabled:()=>active()&&!rx.paused,onPilot:changed,inset:$("overview"),controls:[$("map-tools"),$("zoom-tools")]});
     chart.home();
     if(action!=="brief")begin();
     else {dirty=true;render();}
@@ -127,9 +143,15 @@ export function createRadio(){
     typed=!rx.input.supported||rx.input.denied;
     rx.resume();
     dirty=true;render();
+    adaptPilotLayout();
   }
-  const panels=sheets({prefs,save,rx,captions,setCaptions(v){if(taxiCaptions===null)prefs.cc=v;else taxiCaptions=v;},get flight(){return flight;},get live(){return live;},
-    enter,begin,changed,tuneWeather:()=>{tuneWeather();revealControls();},
+  const tightPilot=matchMedia("(max-height: 535px) and (orientation: landscape), (max-height: 780px) and (orientation: portrait) and (max-width: 600px)");
+  function adaptPilotLayout(){
+    if(live&&w?.pilot&&!flight.monitoring&&tightPilot.matches&&!document.body.classList.contains("map-open"))expand(true);
+  }
+  tightPilot.addEventListener("change",adaptPilotLayout);
+  const panels=sheets({prefs,save,rx,captions,examples,setCaptions(v){if(taxiCaptions===null)prefs.cc=v;else taxiCaptions=v;},get flight(){return flight;},get live(){return live;},
+    enter,begin,changed,fitRoute:points=>chart?.fitRoute(points),tuneWeather:()=>{tuneWeather();revealControls();},
     refresh(){lastTime=0;dirty=true;render();}});
   function open(id){
     radio.close();closeViews();alert("");
@@ -152,16 +174,15 @@ export function createRadio(){
     changed();
   }
   function onView(view,a,ended){
-    const choices={follow:["locate","Follow"],field:["runway","Airport"],pattern:["map","Pattern"],
+    const choices={follow:["plane","Follow me"],field:["runway","Airport"],pattern:["map","Pattern"],
       manual:["move","Free pan"],track:["plane",a?.actor.tail||"Traffic"],traffic:["fit","All traffic"]};
     const [name,label]=choices[view];
     html("view",icon(name)+esc(label)+icon("down"));
     attr("view","aria-label","Map views and aircraft, "+label);
-    const home=flight.monitoring?"pattern":"follow";
-    const action=view===home?"Fit all traffic":flight.monitoring?"Return to pattern":"Follow my aircraft";
+    const action=flight.monitoring?"Return to pattern":"Follow my aircraft and reset zoom";
     attr("recenter","title",action);attr("recenter","aria-label",action);
-    html("recenter",icon(view===home?"fit":"locate"));
-    $("recenter").classList.toggle("return",view!==home&&!flight.monitoring);
+    html("recenter",icon(flight.monitoring?"map":"locate"));
+    $("recenter").classList.toggle("following",view==="follow");
     for(const b of $("views").querySelectorAll("[data-view]")){
       b.disabled=b.dataset.view==="follow"&&flight.monitoring;
       b.setAttribute("aria-pressed",b.dataset.view===view);
@@ -194,7 +215,8 @@ export function createRadio(){
     // The student may deny permission during an off-air check, after
     // the flight has already started. Keep the typed radio usable.
     if(p.denied)typed=true;
-    $("keyboard").disabled=!!rx.state;
+    $("keyboard").disabled=!!rx.state||w.radioLocked;
+    $("words").disabled=w.radioLocked;
     const need=p.supported&&!rx.voice;
     const state=rx.state;
     show("type-row",typed);show("voice-row",!typed);
@@ -202,28 +224,31 @@ export function createRadio(){
     const mode=need&&["needed","error"].includes(p.phase);
     const ptt=$("ptt");
     const phase={opening:"Opening mic…",talking:"Transmitting",reading:"Processing…",blocked:"Blocked"}[state];
-    const label=phase||(mode?"Enable voice":need?"Loading voice…":active?"Receiving…":"Hold to talk");
+    const conflict=w.incursion?.kind==="ctaf";
+    const lockedLabel=conflict?"Hold position":"Listen to "+(w.incursion?.station==="tower"?"Tower":"Ground");
+    const label=w.radioLocked?lockedLabel:phase||(mode?"Enable voice":need?"Loading voice…":active?"Receiving…":"Hold to talk");
     text("key-label",label);
     ptt.dataset.mode=mode?"load":"talk";
     ptt.toggleAttribute("data-keyed",state==="talking");
     const wantsKey=rx.voice&&!typed;
-    ptt.querySelector("kbd").hidden=!wantsKey||!!phase||!!active;
-    ptt.disabled=!state&&(!mode&&!rx.voice||rx.voice&&!!active);
+    ptt.querySelector("kbd").hidden=w.radioLocked||!wantsKey||!!phase||!!active;
+    ptt.disabled=!state&&(w.radioLocked||!mode&&!rx.voice||rx.voice&&!!active);
     attr("ptt","aria-label",label);
-    $("send").disabled=!$("words").value.trim()||!!active||!!state;
+    $("send").disabled=w.radioLocked||!$("words").value.trim()||!!active||!!state;
     const busy=!!active?"Listen for a gap.":"";
     const note=typed?(busy||(p.denied?"Mic blocked. You can type.":"Enter to transmit.")):
       phase?(state==="talking"?"Release to send.":state==="opening"?"Allow microphone access to speak.":""):
       mode?"On-device speech · 57 MB once":need?"Loading on this device. You can type now.":
       (busy||"Hold the mic or Space while you speak.");
-    text("status",note);
+    text("status",conflict?"A CTAF call doesn’t give you priority.":
+      w.canRecoverLanding&&!state&&$("call-prompt").hidden?(w.incursion.instruction?"Traffic on the runway. Go around.":"No landing clearance. Go around."):w.radioLocked?(w.incursion.cue||w.incursion.title):note);
   }
   function interaction(){
     let box="";
     const com=flight.com;
     if(w.receivingWeather){
       const dest=com.find(flight.returnStation);
-      const copy=w.field.tower?"Listen for the letter, runway and wind.":"Listen for the wind and altimeter.";
+      const copy=w.field.tower?"Listen for the letter, runway and wind. You can switch back anytime.":"Listen for the wind and altimeter. You can switch back anytime.";
       if(prefs.hints&&!w.observation.received)box='<p class="wx-hint">'+copy+'</p>';
       box+=button("back-freq","Return to "+(dest.local?dest.name:dest.label)+" "+channel(dest.freq),"swap");
     }else if(!flight.monitoring&&w.need==="tune"){
@@ -233,8 +258,27 @@ export function createRadio(){
       const choices=[["tng","Touch and go"],["full","Full stop"],["low","Low approach"],["stopgo","Stop and go"]];
       box=`<span class="eyebrow">Your option</span><div class="option-grid">${choices.map(([k,v])=>`<button type="button" class="choice" data-plan="${k}" aria-pressed="${w.finishPlan===k}">${v}</button>`).join("")}</div>`;
     }
+    if(!w.pilot&&flight.canSteer&&!w.receivingWeather){
+      const home=["exit","home"].includes(w.navigation.mode);
+      const nav=w.navigation;
+      const mode=nav.mode==="outbound"?"Auto return in <b id=\"auto-time\"></b>":
+        nav.mode==="boundary"?"Circling outside":nav.mode==="manual"?"Manual · "+compassName(nav.heading)+"°":"Returning to "+esc(w.field.short);
+      const info=home?"Call once inbound":nav.mode==="boundary"?"Turn away or return":
+        w.station==="tower"?"No Departure call needed":w.station==="departure"?"Radar service ended":"No call needed";
+      box+=`<div class="course-status"><span>${mode}</span><span>${info}</span></div>
+      <div class="course-controls" role="group" aria-label="Fly the airplane">
+        <button type="button" data-course="left" aria-label="Turn left 30 degrees">↶ 30°</button>
+        <button type="button" data-course="straight" aria-label="Keep flying on the current heading" ${nav.mode==="outbound"?'class="stay-out"':""}>Keep flying</button>
+        <button type="button" data-course="right" aria-label="Turn right 30 degrees">30° ↷</button>
+        <button type="button" data-course="return" ${home?"disabled":""}>${home?"Returning":"Return"}</button>
+      </div>`;
+    }
+    const hint=prefs.hints&&practiceHint(flight);
+    if(hint)box+=`<p class="practice-hint"${w.need==="ramp"&&!flight.visits.length?" data-intro":""}>${esc(hint)}</p>`;
     show("interaction",!!box);
     html("interaction",box);
+    // Updating the timer must not replace a button during a tap or keypress.
+    if($("auto-time"))text("auto-time",Math.max(0,Math.ceil(w.navigation.autoAt-w.now))+"s");
   }
   function render(){
     if(!flight)return;
@@ -243,9 +287,10 @@ export function createRadio(){
     const stamp=[w.revision,Math.floor(w.now),a.phase,Math.round(a.p.ft/10),Math.round(a.hdg),w.air.active?.serial,rx.state].join("/");
     if(!dirty&&rev===stamp)return;
     rev=stamp;dirty=false;
+    panel.update(w);
     text("elapsed",time(w.now));
     show("airports",!live);
-    show("pause",live&&!w.done);show("finish",live&&!w.done);
+    show("pause",live&&!w.done);show("finish",live&&!w.done&&!w.incursion);
     text("finish",monitor?"Stop listening":"End flight");
     show("preview-call",prefs.hints&&!live&&flight.com.onChannel);
     show("ready",!live);show("on-air",live);
@@ -278,8 +323,22 @@ export function createRadio(){
     const radar=w.station==="departure"||w.radar?.set;
     const isMSL=radar||w.transition||["inbound","returning","reposition","vectors"].includes(a.phase);
     const altitude=feet?feet.toLocaleString("en-US")+" ft "+(isMSL?"MSL":"AGL"):"On ground";
+    // The mini runway links to the comparison of map and cockpit views.
+    const guide=!monitor&&!w.field.metro&&["ramp","taxi","runup","hold","clear","parking"].includes(a.phase);
+    show("runway-key",guide);show("alt",!guide);
+    if(guide){
+      const [left,right]=w.airport.runways.find(r=>r.ends.includes(w.field.rw)).ends;
+      text("map-left",left);text("map-right",right);
+      $("map-left").toggleAttribute("data-active",w.field.rw===left);
+      $("map-right").toggleAttribute("data-active",w.field.rw===right);
+      $("runway-key").disabled=!!rx.state;
+      attr("runway-key","aria-label","On ground. Map ends "+left+" left, "+right+" right. Explain runway signs.");
+      attr("runway-key","title","Runway ends on the map · How to read the red signs");
+    }
     text("alt",monitor?target?trafficAlt(target):"RWY "+w.field.rw:altitude);
-    attr("map","aria-label",`${w.field.name}, Runway ${w.field.rw}. ${monitor?"Listening.":w.cs.displayFull+", "+position+", "+altitude+"."} ${[...traffic.values()].map(p=>p.actor.call+", "+locationOf(w,p)).join(". ")}`);
+    const runway=w.surfaceRoute?.assignedRunway||w.field.rw;
+    text("assigned-runway",runway);
+    attr("map","aria-label",`${w.field.name}, Runway ${runway}. ${monitor?"Listening.":w.cs.displayFull+", "+position+", "+altitude+"."} ${[...traffic.values()].map(p=>p.actor.call+", "+locationOf(w,p)).join(". ")}`);
     const airborne=!monitor&&(a.p.ft>2||["low","around","climb"].includes(a.phase));
     const data=!monitor&&(airborne||w.code!=="1200");
     show("flight-data",data);
@@ -300,15 +359,7 @@ export function createRadio(){
     const signal=rx.state?"tx":rx.muted?"muted":rx.lost?"lost":w.air.active?"rx":"";
     radio.render(live,signal);
     if(!live)return;
-    const step=prefs.hints&&nextStep(flight);
-    show("next-step",!!step);
-    if(step){
-      const [label,task]=step;
-      text("step-label",label);text("step-text",task);
-      $("next-step").toggleAttribute("data-ready",label==="Your turn");
-      $("next-step").disabled=!!rx.state;
-      attr("next-step","aria-label",label+". "+task+". Pause for help with this call.");
-    }
+    examples.update(flight,prefs.hints&&nextStep(flight),rx.state);
     show("join",monitor);show("work",!monitor&&!w.receivingWeather);
     if(monitor){
       const wait=w.direct?"Waiting for a gap in pattern traffic.":
@@ -329,17 +380,28 @@ export function createRadio(){
     const inner=$("join-btn").querySelector("span");
     if(inner.textContent!==s)inner.textContent=s;
   }
+  function endOfFlight(){
+    const q=closingCall(w);
+    if(!q){open("review");return;}
+    radio.close();closeViews();alert("");
+    stopAnnouncement=announce(rx,q,$("last-call"),captions(),()=>{
+      stopAnnouncement=null;
+      open("review");
+    });
+  }
   function join(){
     // A different pilot transmitting is no reason to miss a gap in
     // traffic. Keep their call playing on the same frequency. A station
     // change goes through the receiver so it also stops the old audio.
     if(!flight.com.onChannel)tune(flight.com.expected);
     if(!flight.join())return;
-    if(w.taxiPractice){notepad(true);taxiCaptions=false;}
+    warmLanguage();
+    if(w.taxiPractice)taxiCaptions=false;
     queued=false;
     chart.home();
     dirty=true;
     render();
+    adaptPilotLayout();
     revealControls();
   }
   function step(now){
@@ -348,7 +410,7 @@ export function createRadio(){
     if(live&&!rx.paused&&!w.done){
       rx.advance(delta,typed&&$("words").value);
       if(queued&&flight.canJoin)join();
-      if(w.done){open("review");render();}
+      if(w.done){endOfFlight();render();}
       else{
         // Students can choose to study their own calls at a standstill.
         // Count the actual end of a transmission once, even on replay,
@@ -356,7 +418,7 @@ export function createRadio(){
         const reply=w.air.reply;
         if(shownReply!==reply){
           shownReply=reply;
-          if(prefs.pauseReplies&&reply&&w.com.onChannel&&!w.pending&&!w.air.busy&&
+          if(!w.incursion&&prefs.pauseReplies&&reply&&w.com.onChannel&&!w.pending&&!w.air.busy&&
              !flight.monitoring&&reply.station===w.tuned&&!rx.state)open("help");
         }
         if(!document.hidden)chart.draw(delta);
@@ -369,6 +431,7 @@ export function createRadio(){
   const on=(id,fn)=>$(id).addEventListener("click",fn);
   on("start",()=>{begin();revealControls();});
   for(const id of ["preview-call","next-step"])on(id,()=>open("help"));
+  on("runway-key",()=>open("signs"));
   on("free",()=>enter({...flight.config,mission:"free",start:"ramp",seed:null}));
   function listen(){
     const {active,standby}=flight.com,{returnStation}=flight;
@@ -405,7 +468,9 @@ export function createRadio(){
     else{taxiCaptions=!taxiCaptions;changed();}
   });
   on("pad-toggle",()=>{
-    notepad($("notepad").hidden);
+    prefs.notes=$("notepad").hidden;
+    notepad(prefs.notes);
+    save();
     if(!$("notepad").hidden)$("scratch").focus({preventScroll:true});
   });
   $("scratch").onkeydown=e=>{
@@ -422,10 +487,9 @@ export function createRadio(){
   on("expand",()=>expand(!document.body.classList.contains("map-open")));
   on("zoom-in",()=>chart.zoom(1.55));
   on("zoom-out",()=>chart.zoom(1/1.55));
-  on("recenter",()=>{
-    if(chart.view===(flight.monitoring?"pattern":"follow"))chart.setView("traffic");
-    else chart.home();
-  });
+  // A second press (including a double tap) resets the pilot zoom.
+  // All traffic has its own menu entry and F shortcut.
+  on("recenter",()=>chart.home());
   on("view",()=>{
     if(!$("views").hidden){closeViews();return;}
     show("views",true);attr("view","aria-expanded","true");roster();
@@ -446,13 +510,15 @@ export function createRadio(){
     if(target.id==="back-freq")tune(flight.returnStation);
     else if(target.id==="tune")tune(flight.com.expected);
     else if(target.dataset.plan)w.chooseOption(target.dataset.plan);
+    else if(target.dataset.course&&!rx.state&&flight.steer(target.dataset.course))changed();
   };
   on("keyboard",()=>{if(!rx.state)switchEntry(true);});
   on("back-mic",()=>switchEntry(false));
   $("words").oninput=changed;
   $("type-row").onsubmit=e=>{
     e.preventDefault();
-    if(rx.send($("words").value))$("words").value="";
+    const input=$("words"),draft=input.value;
+    rx.send(draft,false,()=>{if(input.value===draft)input.value="";changed();});
     changed();
   };
   $("words").onkeydown=e=>{
@@ -481,10 +547,17 @@ export function createRadio(){
   document.addEventListener("keydown",e=>{
     if($("tuner").open)return;
     if(e.key==="Escape"&&!$("views").hidden){closeViews();$("view").focus({preventScroll:true});return;}
+    if(e.key==="Escape"&&!rx.state&&!rx.paused&&!$("pilot-chooser").open&&examples.hide()){
+      e.preventDefault();$("example-toggle").focus({preventScroll:true});return;
+    }
     if(e.key==="Escape"&&!rx.state&&!$("sheet").open&&document.body.classList.contains("map-open")){
       expand(false);$("expand").focus({preventScroll:true});return;
     }
-    if(!live||rx.paused||flight.monitoring||w.receivingWeather||w.done||e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+    if(!live||rx.paused||flight.monitoring||w.done||e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+    if(e.code==="KeyX"&&w.pilot?.ground.motion&&!e.target.closest("textarea,input,select,[contenteditable=true]")){
+      e.preventDefault();w.pilot.ground.stop();changed();return;
+    }
+    if(w.receivingWeather)return;
     if(e.key==="Escape"&&rx.state){rx.cancel();held=false;pointer=null;return;}
     if(e.target.closest("textarea,input,select,[contenteditable=true]"))return;
     if(e.key==="?"&&!rx.state){e.preventDefault();open("help");return;}
@@ -509,11 +582,12 @@ export function createRadio(){
   new ResizeObserver(changed).observe($("profile"));
   function leave(){
     if(!flight)return;
-    live=false;
+    live=false;examples.clear();
     queued=false;held=false;pointer=null;
-    panels.dismiss();radio.close();rx.pause();rx.input.cool();
+    stopAnnouncement?.();stopAnnouncement=null;
+    panels.dismiss();radio.close();rx.pause();rx.input.cool();coolLanguage();
     cancelAnimationFrame(frame);
-    expand(false);chart.destroy();alert("");
+    panel.close();expand(false);chart.destroy();alert("");
     document.body.classList.remove("active");
     flight=w=chart=null;
     lastTime=0;

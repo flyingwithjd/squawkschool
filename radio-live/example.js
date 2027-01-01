@@ -1,5 +1,5 @@
-import {prepareBank,recordedLine,recordingKey} from "../radio/js/recordings.js?v=352907c997";
-import {examples} from "./help-takes.js?v=352907c997";
+import {prepareBank,recordedLine,recordingKey} from "../radio/js/recordings.js?v=f7f5ec18ac";
+import {examples} from "./help-takes.js?v=f7f5ec18ac";
 
 // The controller and the student pilot have separate banks. Never
 // substitute a nearby runway, a default aircraft or a device voice.

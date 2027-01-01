@@ -1,12 +1,12 @@
-import {controllerClip} from "./controller-voices.js?v=352907c997";
-import {marius} from "../data/marius.js?v=352907c997";
-import {phrases} from "../data/phrases.js?v=352907c997";
-import {clipsByText} from "../data/natural.js?v=352907c997";
-import {weatherVoice} from "../data/weather-voice.js?v=352907c997";
-import {trafficBanks,visitors} from "../data/traffic.js?v=352907c997";
+import {controllerClip} from "./controller-voices.js?v=f7f5ec18ac";
+import {marius} from "../data/marius.js?v=f7f5ec18ac";
+import {phrases} from "../data/phrases.js?v=f7f5ec18ac";
+import {clipsByText} from "../data/natural.js?v=f7f5ec18ac";
+import {weatherVoice} from "../data/weather-voice.js?v=f7f5ec18ac";
+import {trafficBanks,visitors} from "../data/traffic.js?v=f7f5ec18ac";
 
-import {validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=352907c997";
-export {pilotVoices,validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=352907c997";
+import {validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=f7f5ec18ac";
+export {pilotVoices,validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=f7f5ec18ac";
 
 // Match the entire spoken message in a single voice. Never substitute a similar
 // callsign or an adjacent runway when one piece of a recording is unavailable.
@@ -72,10 +72,17 @@ async function loadPart(c,id,signal,decode) {
   const url=new URL("../audio/"+audioFile(id),import.meta.url);
   for(let attempt=0;;attempt++) {
     try {
-      const response=await fetch(url,{signal,cache:attempt?"reload":"default"});
+      let response=await fetch(url,{signal,cache:attempt?"reload":"default"});
+      // A still-open lesson can finish as the bank moves from MP3 to Opus.
+      if(response.status===404&&url.pathname.endsWith(".mp3")){
+        url.pathname=url.pathname.slice(0,-4)+".ogg";
+        response=await fetch(url,{signal});
+      }
       if(!response.ok)throw Error("clip unavailable");
       const bytes=await response.arrayBuffer();
-      const part=await (decode?decode(c,bytes):c.decodeAudioData(bytes));
+      const ogg=url.pathname.endsWith(".ogg");
+      const part=decode?await decode(c,bytes):ogg?
+        await (await import("../../radio-live/opus.js?v=f7f5ec18ac")).decodeOpus(c,bytes):await c.decodeAudioData(bytes);
       const clip=roughEights.has(id) && part.duration>.3 ? cleanEight(c,part) : part;
       if(!hasVoice(clip))throw Error("silent clip");
       return clip;

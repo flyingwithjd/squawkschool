@@ -1,24 +1,51 @@
-import {shortAnswer} from "./replies.js?v=352907c997";
-import {explicitlyNeedsTime,processDepartureQueue,readDepartureQueue,startDelay} from "./departure-queue.js?v=352907c997";
-import {readExitCrossing,processExitCrossing,keepExitTower} from "./exit-crossing.js?v=352907c997";
-import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=352907c997";
-import {readTransition,processTransition,checkTransition} from "./transition.js?v=352907c997";
-import {readAdvisory,answerAdvisory} from "./advisory.js?v=352907c997";
-import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=352907c997";
-import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=352907c997";
-import {LiveWorld} from "./world.js?v=352907c997";
-import {draw} from "./channel.js?v=352907c997";
-import {wantsProgressive} from "./taxi-readback.js?v=352907c997";
-import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=352907c997";
-import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=352907c997";
-import {radarName,radarFrequency} from "./radar-lines.js?v=352907c997";
-import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=352907c997";
+import {monitorDeparture,departureReply,handleDepartureReply} from "./departure-watch.js?v=f7f5ec18ac";
+import {readbackTurn,rememberReadback} from "./readback-turn.js?v=f7f5ec18ac";
+import {readPilot} from "../radio/js/frequency-pilot.js?v=f7f5ec18ac";
+import {clarifyPart,repeatPart} from "./restate.js?v=f7f5ec18ac";
+import {readReturn,handleReturn} from "./return-taxi.js?v=f7f5ec18ac";
+import {groundStop,handleGroundStop} from "./ground-safety.js?v=f7f5ec18ac";
+import {understand} from "./conversation.js?v=f7f5ec18ac";
+import {pilotCorrection} from "./pilot-correction.js?v=f7f5ec18ac";
+import {reportWording} from "./report-wording.js?v=f7f5ec18ac";
+import {focusRequest} from "./request-parts.js?v=f7f5ec18ac";
+import {landingRequest} from "./landing-request.js?v=f7f5ec18ac";
+import {parkingRequest} from "./parking-request.js?v=f7f5ec18ac";
+import {departureRequest} from "./departure-request.js?v=f7f5ec18ac";
+import {reviewAction} from "./transmission-context.js?v=f7f5ec18ac";
+import {shortAnswer,taxiAssistance,spokenRegistration} from "./replies.js?v=f7f5ec18ac";
+import {explicitlyNeedsTime,processDepartureQueue,readDepartureQueue,startDelay} from "./departure-queue.js?v=f7f5ec18ac";
+import {readExitCrossing,processExitCrossing,keepExitTower} from "./exit-crossing.js?v=f7f5ec18ac";
+import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=f7f5ec18ac";
+import {readTransition,processTransition,checkTransition} from "./transition.js?v=f7f5ec18ac";
+import {onGoWindow} from "./ctaf.js?v=f7f5ec18ac";
+import {readAdvisory,answerAdvisory,askMissingPlan} from "./advisory.js?v=f7f5ec18ac";
+import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=f7f5ec18ac";
+import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=f7f5ec18ac";
+import {LiveWorld} from "./world.js?v=f7f5ec18ac";
+import {draw} from "./channel.js?v=f7f5ec18ac";
+import {wantsProgressive,declinesProgressive,runwayMovement,recordTaxiCorrection} from "./taxi-readback.js?v=f7f5ec18ac";
+import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=f7f5ec18ac";
+import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=f7f5ec18ac";
+import {radarName,radarFrequency} from "./radar-lines.js?v=f7f5ec18ac";
+import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=f7f5ec18ac";
+import {cancelBeforeEntry,cancellationReadback,waitAfterCancellation,watchExit} from "./traffic-delays.js?v=f7f5ec18ac";
+import {landingReport} from "./unauthorized-landing.js?v=f7f5ec18ac";
+import {checkTowerGo,ignoredTowerGo} from "./tower-go.js?v=f7f5ec18ac";
+import {occupiedFinal,occupiedTouchdown,avoidDeparture} from "./ctaf-final.js?v=f7f5ec18ac";
+import {PilotSurface} from "./pilot-surface.js?v=f7f5ec18ac";
+import {PilotSky} from "./pilot-sky.js?v=f7f5ec18ac";
+import {installPilotLines} from "./pilot-lines.js?v=f7f5ec18ac";
+import {watchInstruction,watchReport,checkResponse,possibleDeviation,runwayViolation,startIncursion,finishIncursion} from "./deviation.js?v=f7f5ec18ac";
 
 // These describe the reception of an instruction. “Unable to copy” must
 // never decline an assigned vector, and “the crossing” isn't a readback.
 // Match the whole request so that extra numbers or movements still fail.
 const missed=/\b(?:unable (?:to )?copy|can(?:not| t) (?:copy|hear)|(?:did|could)(?:n t|nt| not) (?:copy|hear|catch|get)|(?:negative|no) copy|missed(?= (?:that|it|the|your|crossing|hold short)\b))\b/;
 const subject=/^(?:(?:the|that|your) )?(?:last )?(?:(?:taxi |crossing |hold short )?(?:instructions?|clearance)|crossing|hold(?: short| point)?|(?:taxi )?route|call|transmission|heading|altitude|vector|that|it)$/;
+// A complete, identified query about reception or addressee. No movement,
+// number, or partial readback can be interpreted through this shortcut.
+const lostPart=/^(?:only (?:got|copied|heard|caught) (?:the )?(?:start|beginning|end|first (?:part|half)|last (?:part|half|word)|tail end|runway|callsign|call sign)(?: of (?:it|that|your last))?|(?:your last|that|the last)(?: call| transmission)? (?:was |got |came through )?(?:broken|garbled|blocked|stepped on|cut off)|request (?:a )?(?:repeat of )?your last(?: call| transmission)?)$/;
+const intendedForUs=/^(?:(?:please )?confirm (?:that )?|not sure (?:if |whether )?|don t know (?:if |whether )?)?(?:(?:that|this|your last|the last (?:call|transmission)) (?:was|is)|(?:was|is) (?:that|this|your last|the last (?:call|transmission))) (?:ours|mine|(?:meant |intended )?for (?:us|me))$/;
 const slower=/\b(?:(?:(?:speak|talk|(?:say|read|give) (?:that|it|the route|the (?:taxi )?instructions)(?: back| again)?) )?(?:a (?:little|bit) )?(?:slower|(?:more )?slowly)|slow (?:it |that |things )?down(?: a (?:little|bit))?)\b/;
 const pause=/\b(?:(?:(?:give (?:me|us)|need) (?:a |another |one )?|(?:just )?(?:a |one ))(?:moment|second|minutes?)|(?:need |request )?(?:a little )?more time)(?: to (?:copy(?: that)?|write(?: (?:that|it) down)?))?\b|\b(?:let (?:me|us) write (?:that|it) down|still copying)\b/;
 
@@ -44,8 +71,18 @@ function interpret(w,c){
     const request=body.replace(/\b(?:please|uh|um|ah)\b/g," ").replace(/ +/g," ").trim()
       .replace(/^(?:(?:liberty|summit(?: metro)?|squawk) )?(ground|tower|departure) /,(name,station)=>station===w.station?"":name)
       .replace(/^(?:(?:could|can|would) you|i(?: m| am)?|we(?: re| are)?) /,"");
+    if(need!=="listen"&&w.lastReply===w.air.lastOwn.key&&
+       (lostPart.test(request)||intendedForUs.test(request)))return {act:"repeat",slow:false};
     const failed=request.match(missed),speed=request.match(slower);
     if(failed||speed){
+      // A pilot who missed the long clearance can ask for step-by-step
+      // help in the same breath. This abandons the initial readback and
+      // leaves the plane on the ramp. A crossing or hold stays mandatory.
+      if(ground&&c.phase==="ramp"&&!w.field.metro&&["limit","taxiLimit","via","bay","first"].includes(need)&&
+         wantsProgressive(words)&&!declinesProgressive(words)&&!runwayMovement(words)&&!unsafe&&!rolling&&
+         !/\b(?:taxi(?:ing)? (?:via|on|onto)|via|hold(?:ing)?|runway|turn(?:ing)? (?:left|right))\b/.test(words)&&
+         !/\d/.test(c.digits.replace(/\b1 (?:turn|step|taxiway|instruction) at a time\b/g,"")))
+        return {act:"progressive"};
       const part=failed&&request.slice(failed[0].length).trim();
       if(speed?.[0]===request)return {act:"repeat",slow:true};
       if(failed?.index===0&&(!part||subject.test(part)))return {act:"repeat",slow:false};
@@ -76,9 +113,11 @@ function interpret(w,c){
     }
   }
   if(need==="outsideAck"){
-    if(c.conflict||unsafe||!(/\b(?:remain(?:ing)?|stay(?:ing)?|hold(?:ing)?) (?:clear of|outside)\b/.test(words)))return deny("Confirm that you’ll stay outside the Delta until Tower calls back.");
+    if(c.conflict||unsafe||!(/\b(?:remain(?:ing)?|stay(?:ing)?|hold(?:ing)?) (?:clear of|outside|out of (?:the |your )?(?:class )?delta)\b/.test(words)))return deny("Confirm that you’ll stay outside the Delta until Tower calls back.");
     return {act:"outsideAck"};
   }
+  const parking=readReturn(w,c);
+  if(parking)return parking;
   const departure=readDepartureQueue(w,c);
   if(departure)return departure;
   const radar=readExitCrossing(w,c)||readMetro(w,c)||readRadar(w,c)||readTransition(w,c);
@@ -93,8 +132,12 @@ export class FlyingWorld extends LiveWorld{
     super(config);
     this.free=config.mission==="free";
     this.taxiOnly=config.mission==="taxi";
+    installPilotLines(this,this.free&&config.controls==="pilot");
+    if(this.free&&config.controls==="pilot"){
+      this.pilot={ground:new PilotSurface(this),sky:new PilotSky(this)};
+    }
     this.delayExercise=config.mission==="delay"?"start":null;
-    // Summit starts with the notepad open and captions off for copying.
+    // Summit starts its copying exercises with captions off.
     // Keep the student's normal caption preference at the simpler fields.
     this.taxiPractice=!!this.field.metro&&(this.taxiOnly||config.mission==="taxi-in");
     this.legs=0;
@@ -128,13 +171,111 @@ export class FlyingWorld extends LiveWorld{
       return true;
     }
     const switched=super.tune();
-    if(switched&&this.station==="ground"&&this.exitCrossing?.crossed)this.expect("exitGround");
+    if(switched&&this.station==="ground"&&this.returnTaxi)this.expect("parkRequest");
+    else if(switched&&this.station==="ground"&&this.exitCrossing?.crossed)this.expect("exitGround");
     return switched;
   }
+  get canRecoverLanding(){
+    return this.incursion?.kind==="landing"&&this.own.phase==="final"&&!this.done;
+  }
+  get radioLocked(){
+    return !!this.incursion&&(!this.canRecoverLanding||!!this.pending);
+  }
   interpret(w,c){return interpret(w,c);}
-  preview(text,voice=false){
+  preview(text,voice=false,model){
+    text=reportWording(this,focusRequest(text,this.cs));
+    // A cancellation can become due while the pilot is asking for
+    // confirmation. Both snapshots can say "listen" even though the
+    // grant is gone. Never overwrite the queued safety instruction.
+    if(this.pilot&&this.station==="tower"&&this.pending?.priority>=9&&
+       ["hold","lined"].includes(this.own.phase)&&!this.incursion)
+      return {act:"updated",changed:true};
+    // Until touchdown the student can still act on a go-around.
+    // Use the normal readback parser, but never grant a late clearance
+    // or let an unrelated call turn into a different maneuver.
+    if(this.canRecoverLanding){
+      if(/^(?:(?:(?:we are|we're|i am|i'm) )?going[ -]around|go[ -]?around)(?: now)?[.!]?$/i.test(text.trim()))
+        return {act:"go",tip:"Include your call sign when you report the go-around."};
+      const action=this.rulePreview(text,voice);
+      if(action.act==="go")return action;
+      // A deliberate landing report on an occupied final belongs to the
+      // existing instruction. Do not restart the event or end the flight
+      // before touchdown. The pilot can still key up and go around.
+      if(this.incursion.instruction&&this.incursion.warning!=null&&this.com.onChannel&&
+         this.tuned==="tower"&&landingReport(this,text,voice,true))
+        return {issue:true,declinesGo:true,hint:"Tower instructed a go-around. Transmit “going around” to start the climb."};
+      return {issue:true,hint:"Go around. Report “going around” with your call sign."};
+    }
+    const violation=runwayViolation(this,text,voice);
+    if(violation){
+      if(!this.pilot||violation.incursion==="landing")return violation;
+      return {act:"movementAlert",hint:violation.hint};
+    }
+    const departureResponse=departureReply(this,text,voice);
+    if(departureResponse)return departureResponse;
+    const movement=this.pilot?.ground.previewCall(text,voice)||this.pilot?.sky.previewCall(text,voice);
+    if(movement)return movement;
+    const stop=groundStop(this,text,voice);
+    if(stop)return stop;
+    const repair=pilotCorrection(this.air.atKey||this,text,voice);
+    if(repair?.issue)return repair;
+    if(repair?.text)text=repair.text;
+    // A connector is recoverable inside a complete, phase-specific
+    // phrase. Preserve "runway four", "Alpha Two", squawks and IDs.
+    if(voice){
+      const w=this.air.atKey||this;
+      if(w.station==="ground"){
+        text=spokenRegistration(text,w.cs);
+        if(w.need==="ramp")text=text.replace(/\b(request(?:ing)? taxi) four(?= departure\b)/i,"$1 for");
+        if(w.need==="runupReady")text=text.replace(/\bready two(?= taxi\b)/i,"ready to");
+        if(w.need==="bay"&&w.field.id==="KSQM")
+          text=text.replace(/\b(alpha|bravo) two(?= the run[ -]?up area\b)/i,"$1 to");
+        if(["clear","taxiRead","exitGround","park"].includes(w.need))
+          text=text.replace(/\btaxi(?:ing)? two(?= the (?:north |fbo )?(?:ramp|apron)\b)/i,part=>part.slice(0,-3)+"to");
+      }
+      // On the far side of the hold marking “clear at Echo” is a
+      // location report. Keep every taxiway, runway and COM digit, and
+      // never rewrite “cleared to”, “cleared for” or a clearance on final.
+      if(w.station==="tower"&&w.own.phase==="clear"&&["exit","exitOnly","clearTower"].includes(w.need))
+        text=text.replace(/\bcleared(?= (?:at |of (?:the )?runway ))/i,"clear");
+      if(w.station==="tower"&&w.need==="immediate")text=text.replace(/\bready four(?= immediate departure\b)/i,"ready for");
+    }
+    const parse=t=>this.rulePreview(t,voice);
+    const initial=parse(text);
+    const fallback=()=>understand(this,text,voice,initial,parse);
+    const request=parkingRequest(this,text,initial,parse,model,fallback)||
+      departureRequest(this,text,initial,parse,model,fallback)||
+      landingRequest(this,text,initial,parse,model,fallback);
+    if(request)return reviewAction(this,text,voice,request);
+    const resolved=understand(this,text,voice,initial,parse,model);
+    const decision=clarifyPart(this,text,voice,reviewAction(this,text,voice,resolved,model),model);
+    return readbackTurn(this,text,voice,decision,(t,fix)=>{
+      // A position belongs to the moment of the report. While Tower
+      // asks for another item the plane can pass midfield or the next
+      // mile mark. Grade only that first report at the original fix,
+      // on the same leg. Tower still works with the live aircraft.
+      const w=this.air.atKey||this;
+      const sameLeg=w.need==="report"?w.own.phase==="downwind":["base","final","inbound"].includes(w.need)&&w.own.phase===w.need;
+      if(fix&&sameLeg&&(w.need!=="inbound"||w.own.p.ft===fix.ft&&Math.hypot(fix.u-w.own.p.u,fix.v-w.own.p.v)<=w.frame.nm)){
+        const original={...w,own:{...w.own,p:fix}};
+        return reviewAction(this,t,voice,readPilot(original,t,voice,this.interpret));
+      }
+      return reviewAction(this,t,voice,understand(this,t,voice,parse(t),parse));
+    });
+  }
+  rulePreview(text,voice=false){
+    text=cancellationReadback(this,text);
     const reply=shortAnswer(this,text);
-    if(!reply)return super.preview(text,voice);
+    if(!reply){
+      const p=super.preview(text,voice);
+      if(p.reply!=="sayFull")return p;
+      const request=taxiAssistance(this,text);
+      if(!request)return p;
+      const help=super.preview(request,voice);
+      // The bare tail can ask for help on an established channel. It can
+      // never be credited for a clearance, hold, crossing or route.
+      return help.act==="taxiHelp"?{...help,tip:"Use “"+this.cs.fullSpoken+"” until Ground shortens your call sign."}:p;
+    }
     if(reply.issue||reply.act)return reply;
     // The complete registration was matched above. Interpret the answer
     // with the usual question-specific rules, including either/or checks.
@@ -144,8 +285,19 @@ export class FlyingWorld extends LiveWorld{
     if(voice&&reply.heard!==text)decision.heard=reply.heard;
     return decision;
   }
+  // Keep the addressed turn distinct from the outstanding clearance.
+  // Intervening traffic doesn't erase it. A cut call or retune does.
+  get lastReply(){
+    const q=this.air.received.findLast(q=>q.own);
+    if(q&&q.visit===this.com.visit&&q.station===this.station&&!q.cut&&!q.offset&&
+       q.serial!==this.air.active?.serial&&this.now-q.time<90)return q.key;
+  }
   snapshot(){
+    // A blocked mic or an empty recognition result may never reach send().
+    // Even that key-up is evidence the pilot tried to respond.
+    if(this.air.keyed)this.towerCheck=null;
     const snap=super.snapshot();
+    snap.lastReply=this.lastReply;
     if(snap.addressees)for(const [id,a] of snap.addressees)a.p={...this.planes.get(id).p};
     snap.own.hdg=this.own.hdg;
     snap.own.remaining=this.own.remaining;
@@ -156,6 +308,12 @@ export class FlyingWorld extends LiveWorld{
     return snap;
   }
   requestStillApplies(start,parsed){
+    // A call started on the roll still describes this same climb.
+    if(parsed.act==="onGo")return onGoWindow(start)&&onGoWindow(this)&&start.onGo===this.onGo;
+    // The turn onto the centerline can finish while the pilot is
+    // transmitting. The same line-up restriction is still in force.
+    if(parsed.incursion==="takeoff"&&start.own.phase==="entering"&&this.own.phase==="lined"&&
+       start.need==="listen"&&this.need==="listen"&&start.runway==="own"&&this.runway==="own"&&!this.pending)return true;
     // The mic can be held across a stop. The next Ground order is
     // still unspoken. Only carry the request, never an old readback.
     if(parsed.act==="queue"&&start.delayExercise==="waiting"&&this.need==="sequenceQuery")return true;
@@ -164,16 +322,56 @@ export class FlyingWorld extends LiveWorld{
       this.northRamp&&this.need==="listen"&&this.own.phase==="junction"&&!this.air.lastOwn;
   }
   onReadbackError(parsed){
+    if(!parsed.retryDeparture)this.departureWatch=null;
+    this.towerCheck=null;
+    if(parsed.incursion){startIncursion(this,parsed);return;}
+    if(parsed.declinesGo&&this.canRecoverLanding&&this.incursion.instruction)
+      this.incursion.pilot=this.air.received.at(-1)?.serial;
     if(parsed.explainID)this.air.received.at(-1).explainID=true;
+    if(parsed.downwindOnly)askMissingPlan(this);
     if(this.need==="departure"&&["position","wrongRunway","sayFull","negativeTakeoff","askRight"].includes(parsed.reply))
       this.departureCheck=null;
     // Store partial credit only on transmission. A preview, a low
     // confidence alternative or an old clearance cannot release a hold.
+    recordTaxiCorrection(this,parsed);
+    rememberReadback(this,parsed);
     const r=this.surfaceRoute;
     if(this.need==="taxiRead"&&r?.issued)
       r.holdDue=parsed.missingHold===r.issued.key?r.issued:null;
   }
   handleCall(p,entry){
+    if(p.act==="updated"&&p.changed){entry.changed=true;return true;}
+    if(handleDepartureReply(this,p))return true;
+    // An actual answer, even a request to repeat, ends the silence.
+    // A new check has to follow the controller's next response.
+    this.departureWatch=null;
+    // "Listen" at a runway end can mean either waiting for a slot or
+    // holding a read-back authorization. Only the former is a hold.
+    const ground=this.pilot?.ground;
+    if((p.act==="confirmHold"||p.act==="checkDeparture")&&this.need==="listen"&&
+        this.station==="tower"&&ground?.permission&&ground.entryAllowed()&&!ground.motion)
+      return ground.handle({...p,act:"movementRepeat"});
+    if(p.act==="checkDeparture"&&p.lineUpOnly&&this.need==="lineup"&&this.slot==="own"){
+      this.resetResponseTime();
+      this.aside("readLineupOnly");return true;
+    }
+    if(p.act==="repeat"&&p.part==="runway"&&this.air.lastOwn?.serial===p.orderSerial){
+      this.resetResponseTime();
+      this.aside("restateRunway"+p.rw);return true;
+    }
+    if(p.act!=="repeat"&&p.act!=="copyTime"&&p.act!=="copyLater")this.readbackTurn=null;
+    if(this.pilot&&(this.pilot.ground.handle(p)||this.pilot.sky.handle(p)))return true;
+    if(p.act==="go"&&this.canRecoverLanding)this.incursion=null;
+    if(handleGroundStop(this,p)||repeatPart(this,p))return true;
+    this.towerCheck=watchReport(this,p);
+    if(p.act==="noLandingClearance")return true;
+    if(p.act==="report"&&p.checkPlan&&this.station==="tower"){
+      // Keep the verified position. Neither the previous plan nor a
+      // hypothetical new one should trigger a landing instruction.
+      this.reported=true;
+      this.order("downwindPlan","intend");
+      return true;
+    }
     if(p.act==="identify"){this.repeat(false,true);return true;}
     if(p.tip)entry.tip=p.tip;
     if(p.heard){entry.original=entry.text;entry.text=p.heard;}
@@ -181,8 +379,10 @@ export class FlyingWorld extends LiveWorld{
       this.air.studentPilot=true;
       this.note("Student pilot","You identified yourself to "+this.label+". In this exercise that controller will speak a little slower to you and leave more time to answer.");
     }
-    if(p.act==="getWeather")this.observation.received=false;
-    if(p.act==="atis"&&p.progressive)this.progressive=true;
+    if(p.act==="getWeather"){
+      this.observation.received=false;
+      this.observation.leftEarly=false;
+    }
     if(p.act==="radioCheck"){
       if(this.field.tower)this.aside("radio");
       else{
@@ -207,6 +407,7 @@ export class FlyingWorld extends LiveWorld{
       if(this.depart)this.heldPlan=this.depart;
       if(this.delayExercise&&!this.departureQuery)this.delayExercise="start";
     }
+    if(handleReturn(this,p))return true;
     if(processDepartureQueue(this,p,entry?.text))return true;
     if(processExitCrossing(this,p)||processRoute(this,p)||processTransition(this,p)||answerAdvisory(this,p)||processRadar(this,p)||processSurface(this,p)||processTower(this,p)||handleEntry(this,p))return true;
     if(p.act==="report"&&p.plan==="tng"&&p.after){
@@ -305,6 +506,11 @@ export class FlyingWorld extends LiveWorld{
     }
     super.repeat(slow,automatic);
   }
+  taxiConflict(){
+    const a=this.blockedExit;
+    if(a?.phase==="final"&&this.planes.get(a.id)===a)return a;
+    return super.taxiConflict();
+  }
   taxiClearance(){
     if(!onRadarTaxi(this)&&!groundRoute(this)&&!taxiOrder(this))super.taxiClearance();
   }
@@ -320,10 +526,35 @@ export class FlyingWorld extends LiveWorld{
     if(!beforeDeparture(this)&&!beforeTakeoff(this))super.departureInstruction();
   }
   expect(name){
+    this.groundStop=null;
+    this.departureWatch=null;
     super.expect(name==="tune"&&this.stayWithTower?"listen":name);
     this.air.reserveReport();
   }
+  stopDeparture(){
+    const g=this.pilot?.ground;
+    const lineOnly=this.own.phase==="hold"&&(this.need==="lineup"||g?.permission?.kind==="lineup");
+    if(g){
+      g.permission=null;
+      g.paused=null;
+      g.clearSelection();
+    }
+    if(!lineOnly)return super.stopDeparture();
+    // The student was allowed to enter, never cleared to roll. Withdraw
+    // entry with a runway hold and state the current traffic reason.
+    this.release();
+    this.waiting=false;
+    this.order("short","hold",{priority:9,delay:.25});
+    this.note("Hold short","Traffic closed the gap before you entered. Stay behind the line and read back the runway hold.");
+  }
   order(key,need,options){
+    // A delayed clearance or taxi timer cannot supersede a safety call.
+    if(this.incursion&&options?.priority!==10)return;
+    const ground=this.pilot?.ground;
+    if(this.station==="tower"&&ground?.permission&&(need==="hold"||need==="inPosition")){
+      ground.permission=null;
+      if(need==="hold"&&this.own.phase==="hold")this.release();
+    }
     if(need==="outboundRead"){
       // A transmission ahead of us can last past the boundary. Once
       // outside, there is no future exit to ask the pilot to report.
@@ -368,11 +599,17 @@ export class FlyingWorld extends LiveWorld{
     }
     if(key==="downwindPlan"&&draw(this,"intent",this.laps)<.44)key="sayApproach";
     super.order(key,need,options);
+    this.towerCheck=watchInstruction(this,need);
   }
   launch(){
+    if(cancelBeforeEntry(this))return;
     if(this.radarClearance==="pattern"){
       this.code="1200";this.radar=this.radarClearance=null;
     }
+    if(this.pilot)return this.pilot.ground.arm("takeoff");
+    super.launch();
+  }
+  rollAuthorized(){
     super.launch();
   }
   climb(){
@@ -386,6 +623,12 @@ export class FlyingWorld extends LiveWorld{
     }
   }
   departureEnd(closed){
+    if(this.onGo){
+      // A CTAF report can change the plan after climb() took its snapshot.
+      // Let the original roll and climb finish before choosing a route.
+      closed=this.depart==="closed";
+      this.onGo=null;
+    }
     // An earlier plan to turn crosswind must not replace a pending
     // amended clearance. Continue upwind through the readback.
     if(this.changeTo){
@@ -397,10 +640,18 @@ export class FlyingWorld extends LiveWorld{
       this.afterClimb=null;
       this.turnAway(d);return;
     }
+    if(closed&&this.pilot?.sky.crosswindWindow())return;
     super.departureEnd(closed);
   }
   leavePattern(){
-    if(!delayDepartureTurn(this))super.leavePattern();
+    if(delayDepartureTurn(this))return;
+    super.leavePattern();
+    // A pilot who just reported leaving on the go has already told
+    // traffic the direction. Avoid requesting that same call twice.
+    if(!this.field.tower&&this.leftCall&&this.need==="leaving"){
+      this.expect("listen");
+      this.traffic.hear("outbound");
+    }
   }
   turnAway(direction){turnAway(this,direction);}
   beginDownwind(arriving){
@@ -412,31 +663,37 @@ export class FlyingWorld extends LiveWorld{
     if(!onSequence(this,sight))super.sequence(sight);
   }
   touchdown(){
+    if(ignoredTowerGo(this))return;
+    if(occupiedFinal(this))return occupiedTouchdown(this);
     beforeExit(this);
     super.touchdown();
+    this.onGo=this.free&&!this.field.tower&&this.own.phase==="rolling"&&this.finishPlan==="tng"?this.touches:null;
+    if(this.onGo)this.leftCall=false;
     if(this.own.phase==="rolling"&&this.afterTouch)this.depart=this.afterTouch;
     if(this.own.phase!=="rollout")this.stayWithTower=false;
   }
   goAround(reason){
+    this.onGo=null;
     this.awaitReport=this.stayWithTower=false;
     this.following=this.continuing=this.extending=false;
     this.reportPoint=this.afterTouch=this.newAfter=null;
     this.depart="closed";
-    super.goAround(reason);
+    super.goAround(reason,occupiedFinal(this)?avoidDeparture(this):undefined);
   }
   resetLeg(){
     this.legs++;
+    this.onGo=null;
     this.northRamp=false;this.surfaceRoute=null;
     this.release();
     Object.assign(this,{plan:null,depart:null,optionPlan:"full",reported:false,
-      question:null,entry:null,merge:null,lead:null,taxiPlan:null,afterTouch:null,
+      question:null,entry:null,merge:null,lead:null,taxiPlan:null,afterTouch:null,returnTaxi:null,
       exitAck:false,exitTurn:false,taxiWait:false,taxiQueue:false,progressive:false,
       exitCrossing:null,crossedAfterLanding:null,verifyBay:false,waitOnBravo:false,goReported:false,sequenced:false,accepted:false,
       waiting:false,standby:false,askDeparture:false,upwind:false,crossReadyAt:null,leftCall:false,outbound:false,
       following:false,continuing:false,extending:false,callBase:false,straightFinal:false,
       takingOff:false,patternAck:false,departureUntil:0,departingLead:null,short:false,
       requestedBack:false,delayTurn:false,immediateAsked:false,checkedReady:false,departureQuery:false,heldPlan:null,departureReplyAt:null,readyInquiry:null,departureCheck:null,newAfter:null,leavingAsked:false,changeTo:null,changeSide:null,afterClimb:null,stayWithTower:false,
-      returnHandoff:false,returning:false,outsideUntil:null,identUntil:0,awaitReport:false,reportPoint:null,
+      navigation:null,returnPlan:null,returnHandoff:false,returning:false,outsideUntil:null,identUntil:0,awaitReport:false,reportPoint:null,
       radar:null,radarClearance:null,radarOffered:false,code:"1200",squawkAssigned:this.field.tower&&draw(this,"code",this.legs)<.42});
   }
   beginReturn(handedOff=false){beginReturn(this,handedOff);}
@@ -464,18 +721,42 @@ export class FlyingWorld extends LiveWorld{
       this.expect("ramp");return;
     }
     super.finish(title,incomplete);
+    if(incomplete){
+      const deviation=possibleDeviation(this);
+      if(deviation)this.done.deviation=deviation;
+    }
   }
   monitor(){
+    this.passengers?.tick();
+    if(this.pilot&&!this.incursion&&!this.done&&this.own.phase!=="observer"){
+      this.pilot.ground.tick();
+      this.pilot.sky.tick();
+    }
+    if(this.done)return;
+    if(this.incursion){finishIncursion(this);return;}
+    if(occupiedFinal(this))return;
+    checkTowerGo(this);
+    waitAfterCancellation(this);
+    watchExit(this);
     // A status question can start just before the previous aircraft
     // lifts off. Wait for the microphone before scheduling a release.
     if(this.waiting&&this.own.phase==="hold"&&this.air.keyed&&this.tuned==="tower")
       this.waitUntil=Math.max(this.waitUntil||0,this.now+.25);
+    if(this.free&&this.own.phase==="hold"&&this.need==="lineup"&&this.blocked){
+      this.stopDeparture();return;
+    }
+    // A queued clearance that Tower hasn't spoken yet cannot authorize
+    // the takeoff roll the pilot is announcing on a still-keyed mic.
+    if(this.free&&this.own.phase==="lined"&&this.air.keyed&&this.tuned==="tower")
+      this.readyAt=Math.max(this.readyAt||0,this.now+.25);
     super.monitor();
     if(this.done||this.own.phase==="observer")return;
     if(!checkTransition(this))updateEntry(this);
     if(this.pending)return;
-    radarMonitor(this);
+    if(!this.pilot?.sky.manual?.assignment)radarMonitor(this);
     towerMonitor(this);
+    checkResponse(this);
+    monitorDeparture(this);
     if(this.northRamp)monitorTaxi(this);
     if(this.waitOnBravo&&!bravoOccupied(this))this.taxiClearance();
     if(this.need==="runupReady"&&this.field.tower&&!this.air.busy&&this.own.age>45&&!this.verifyBay){

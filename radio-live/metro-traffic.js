@@ -1,14 +1,14 @@
-import {sharesRoad} from "./ground-routes.js?v=352907c997";
-import {registration} from "./contacts.js?v=352907c997";
-import {victorOpen} from "./weather.js?v=352907c997";
-import {taxiName} from "./runways.js?v=352907c997";
+import {sharesRoad} from "./ground-routes.js?v=f7f5ec18ac";
+import {registration} from "./contacts.js?v=f7f5ec18ac";
+import {victorOpen} from "./weather.js?v=f7f5ec18ac";
+import {taxiName} from "./runways.js?v=f7f5ec18ac";
 // Secondary traffic uses the other parallel. In the 32L flow, Victor
 // can also serve intersection departures north of 32R. Coordinate
 // these launches with each crossing and the primary traffic pattern.
-import {spellString,canAbbreviate} from "../radio/js/callsign.js?v=352907c997";
-import {point} from "../radio/js/frequency-motion.js?v=352907c997";
-import {taxiGrid as g,secondary as r} from "./fields.js?v=352907c997";
-import {limitName} from "./taxi-clearances.js?v=352907c997";
+import {spellString,canAbbreviate} from "../radio/js/callsign.js?v=f7f5ec18ac";
+import {point} from "../radio/js/frequency-motion.js?v=f7f5ec18ac";
+import {taxiGrid as g,secondary as r} from "./fields.js?v=f7f5ec18ac";
+import {limitName} from "./taxi-clearances.js?v=f7f5ec18ac";
 
 function crew(name,tail,model,role,rw,variation=0,voiceSlot=-1){
   const jet=rw==="32R",west=rw==="5L";
@@ -129,6 +129,7 @@ export function metroTrafficPosition(a){
 // asks for a repeat or waits before reading it back.
 function available(w,departure){
   const {rw}=departure.gate;
+  if(!w.stripTraffic&&(w.planes.get(w.slot)?.trip||w.passengers?.queued))return false;
   if((w.stripTraffic&&w.stripTraffic!==departure)||w.surfaceRoute?.reserved===rw||
       [...w.planes.values()].some(a=>a.fromMetro?.reserved===rw))return false;
   // An arrival on the left runway can be turning right crosswind by
@@ -185,6 +186,7 @@ export function callTower(w,a,ready="intersection",canGo=available,depart=launch
   // it climbs clear. A delayed pilot reply cannot unlock the crossing.
   const issue=(held=false)=>{
     if(!present())return;
+    a.requestedSlot=true;
     if(!canGo(w,a)){
       const retry=()=>w.after(1.5,()=>issue(true));
       if(held)retry();
