@@ -1,9 +1,9 @@
 // A valid sequence of words can still be a question, a quotation or a
 // refusal. This pass can ONLY ask for clarification. The original parser
 // retains all authority, including the airplane, runway and route checks.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=d0f191212a";
-import {uncertainReply,otherAircraft} from "./current-speaker.js?v=d0f191212a";
-import {speechTerms} from "./pilot-features.js?v=d0f191212a";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=6e8716c287";
+import {uncertainReply,otherAircraft} from "./current-speaker.js?v=6e8716c287";
+import {speechTerms} from "./pilot-features.js?v=6e8716c287";
 
 const monitored=new Set([
   "lineup","takeoff","land","via","taxiCopy","park","taxiLimit","cross","exitCross","exit","hold","limit","proceed",
@@ -78,6 +78,13 @@ function ask(w,ctaf){
   return {issue:true,hint:"Ask the controller to confirm the instruction and call sign before proceeding."};
 }
 
+// A pilot can quote the entire clearance inside a question or a report
+// that it was missed. Retain the live clearance and ask for a new readback.
+function doubtsClearance(words){
+  return /\b(?:misunderstood|misread|permission denied|(?:couldn t|could not|didn t|did not|never) (?:copy|catch|hear|get|receive|understand|confirm|heard|got|received|copied)|(?:i|we) (?:couldn t|didn t|won t) (?:cross|hold|take|fly|turn|land|taxi|climb|line up|maintain|runway|cleared))\b/.test(words)||
+    /\b(?:(?:we|i) (?:want|request|need|would like)|request(?:ing)?) (?:permission (?:for|to) |to be )?(?:runway \w+(?: \w+)? (?:left |right |center )?)?cleared (?:to land|for takeoff|for the option)\b/.test(words);
+}
+
 export function reviewAction(world,text,voice,p,model){
   const w=world.air.atKey||world;
   const ctaf=w.station==="ctaf";
@@ -89,6 +96,11 @@ export function reviewAction(world,text,voice,p,model){
   const {spoken}=evaluateTransmission(text,{callsign:true,requestRepeat:true},ctx);
   const words=speechTerms(spoken||"");
   if(!words)return p;
+  if(ordinary&&!ctaf&&doubtsClearance(words)){
+    const repeat=ask(w,false);
+    if(repeat.act==="repeat")repeat.tip="Listen for your call sign and read back the instruction when you’re sure.";
+    return repeat;
+  }
   if(verifySpeaker(words,p.act,text))return ask(w,ctaf);
   if(!ordinary||p.understood)return p;
   // A second type after the validated callsign describes another

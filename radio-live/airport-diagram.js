@@ -1,4 +1,4 @@
-import { liveAirport, libertyMid, runwayHolds } from "./fields.js?v=d0f191212a";
+import { liveAirport, libertyMid, runwayHolds } from "./fields.js?v=6e8716c287";
 
 // Oblique strip charts. Project the same runway, ramp and taxiway coordinates
 // as the moving map, then letter the ends in screen space to keep them legible.

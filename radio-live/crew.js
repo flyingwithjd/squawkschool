@@ -1,7 +1,7 @@
-import {spellString} from "../radio/js/callsign.js?v=d0f191212a";
-import {pilotIDs} from "./contacts.js?v=d0f191212a";
-import {assigned} from "./roster.js?v=d0f191212a";
-import {crewTakes,wholeCalls,stationReports} from "./crew-takes.js?v=d0f191212a";
+import {spellString} from "../radio/js/callsign.js?v=6e8716c287";
+import {pilotIDs} from "./contacts.js?v=6e8716c287";
+import {assigned} from "./roster.js?v=6e8716c287";
+import {crewTakes,wholeCalls,stationReports} from "./crew-takes.js?v=6e8716c287";
 
 const clause=text=>text.trim().replace(/^[.,]\s*/,"").trim();
 const cue=(voice,text)=>crewTakes[voice+"|"+text];

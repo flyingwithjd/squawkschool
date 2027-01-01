@@ -2,8 +2,8 @@
 // taxiway stations and holding positions from the airport file. Widths
 // are exaggerated, like the airplane symbols on a sectional diagram.
 // FAA AIM 2-3 and AC 150/5340-1M (see also runway-markings.js).
-import {drawGates} from "./airline-chart.js?v=d0f191212a";
-import {designator,runwayPlan,runwayPaint} from "../radio/js/runway-markings.js?v=d0f191212a";
+import {drawGates} from "./airline-chart.js?v=6e8716c287";
+import {designator,runwayPlan,runwayPaint} from "../radio/js/runway-markings.js?v=6e8716c287";
 
 export const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const TAU=Math.PI*2;

@@ -106,7 +106,7 @@ try{
  const other=await p.context().newPage();
  other.setDefaultTimeout(timeout);
  const watchDownloads=page=>page.on("request",r=>{
-   if(/(pilot|runtime|phrases-v8|head-v\d+)\.bin$/.test(r.url()))assets.push(r.url());
+   if(/(pilot|runtime|phrases-v8|head-v\d+|words-v\d+)\.bin$/.test(r.url()))assets.push(r.url());
  });
  watchDownloads(other);
  await other.goto(url);
@@ -127,7 +127,7 @@ try{
  // WebKit stores new downloads in IndexedDB. Exercise the same faults in
  // both backing stores and verify that the failure was actually injected.
  const changeModel=(file,corrupt=false,tab=other)=>tab.evaluate(async({file,corrupt})=>{
-   const {modelURL,modelStore,storedModels}=await import("./js/pilot-pack.mjs?pack=9");
+   const {modelURL,modelStore,storedModels}=await import("./js/pilot-pack.mjs?pack=10");
    const store=await modelStore(),key=modelURL(file);
    if(!(await storedModels()).has(key))throw Error("Missing "+file);
    if(file!=="pilot.bin"&&!new URL(key).searchParams.has("rev"))throw Error("Missing revision for "+file);
@@ -158,6 +158,21 @@ try{
  await other.waitForSelector(".rd-asr[data-phase=ready]");
  assert.equal(heads(),2);
  assert.ok(!assets.some(x=>x.endsWith("/radio.json")||/head-v[234567]\.bin$/.test(x)));
+ const words=()=>assets.filter(x=>x.endsWith("/words-v10.bin")).length;
+ assert.equal(words(),1);
+ // With P9 cached, only download the extra words. Reject a corrupt
+ // update before accepting any mic input and retain the complete P9.
+ await changeModel("words-v10.bin");
+ await other.reload();
+ await other.waitForSelector(".rd-asr[data-phase=ready]");
+ assert.equal(words(),2);
+ await changeModel("words-v10.bin",true);
+ await other.reload();
+ await other.waitForSelector(".rd-asr[data-phase=error]");
+ await other.click("#pilot-asr");
+ await other.waitForSelector(".rd-asr[data-phase=ready]");
+ assert.equal(words(),3);
+ assert.equal(heads(),2);
  assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
  assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
  // Reject an invalid cached classifier, then recover with a fresh download.

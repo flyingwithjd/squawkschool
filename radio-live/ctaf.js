@@ -1,11 +1,11 @@
 // Voluntary CTAF reports. Neither a position update nor a statement
 // about spacing moves an airplane or grants priority over another.
-import {spellString} from "../radio/js/callsign.js?v=d0f191212a";
-import {localRunway} from "../radio/data/frequency-calls.js?v=d0f191212a";
-import {directions,intention,positionQuery} from "../radio/js/frequency-pilot.js?v=d0f191212a";
-import {finalReport,ownReport} from "../radio/js/frequency-position.js?v=d0f191212a";
-import {positions,namedTraffic,patternHeights,patternEntry} from "../radio/js/pilot-meaning.js?v=d0f191212a";
-import {crossingClear,radial,sector} from "./routes.js?v=d0f191212a";
+import {spellString} from "../radio/js/callsign.js?v=6e8716c287";
+import {localRunway} from "../radio/data/frequency-calls.js?v=6e8716c287";
+import {directions,intention,positionQuery} from "../radio/js/frequency-pilot.js?v=6e8716c287";
+import {finalReport,ownReport} from "../radio/js/frequency-position.js?v=6e8716c287";
+import {positions,namedTraffic,patternHeights,patternEntry} from "../radio/js/pilot-meaning.js?v=6e8716c287";
+import {crossingClear,radial,sector} from "./routes.js?v=6e8716c287";
 
 const miles=["zero","one","two","three","four","five","six"];
 const announce=(w,body)=>w.field.short+" traffic, "+w.cs.fullSpoken+", "+body+", "+w.field.short+".";

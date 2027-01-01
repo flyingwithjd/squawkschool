@@ -7,13 +7,13 @@ import {createHash} from "node:crypto";
 import {recognizeP8,runwayRetry} from "../radio/asr/p1/phrases.mjs";
 import {rankWords} from "../radio/asr/p1/ctc.mjs";
 import {files} from "../radio/js/pilot-pack.mjs";
-import {extendPhrases} from "../radio/asr/p1/vocabulary.mjs";
+import {extendHead,extendPhrases} from "../radio/asr/p1/vocabulary.mjs";
 
 const asset=name=>readFileSync(new URL("../radio/asr/p1/"+name,import.meta.url));
 const current=Object.keys(files).find(x=>x.startsWith("head-"));
 const patch=asset(current);
 assert.equal(createHash("sha256").update(patch).digest("hex"),files[current].sha256);
-const head=gunzipSync(patch);
+const head=Buffer.from(extendHead(gunzipSync(patch),gunzipSync(asset("words-v10.bin"))));
 const {words,context}=JSON.parse(head.subarray(4,4+head.readUInt32LE(0)));
 const packed=asset("phrases-v8.bin");
 const hash=createHash("sha256").update(packed).digest("hex");

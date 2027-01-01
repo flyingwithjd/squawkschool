@@ -1,5 +1,5 @@
-import {decodeOpus} from "./opus.js?v=d0f191212a";
-import {quiet} from "./quiet.js?v=d0f191212a";
+import {decodeOpus} from "./opus.js?v=6e8716c287";
+import {quiet} from "./quiet.js?v=6e8716c287";
 
 function savedTicks(plan){
   let ticks=0;

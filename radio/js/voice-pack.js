@@ -1,13 +1,13 @@
-import {decodeOpus} from "../../radio-live/opus.js?v=d0f191212a";
-import {controllerClip} from "./controller-voices.js?v=d0f191212a";
-import {marius} from "../data/marius.js?v=d0f191212a";
-import {phrases} from "../data/phrases.js?v=d0f191212a";
-import {clipsByText} from "../data/natural.js?v=d0f191212a";
-import {weatherVoice} from "../data/weather-voice.js?v=d0f191212a";
-import {trafficBanks,visitors} from "../data/traffic.js?v=d0f191212a";
+import {decodeOpus} from "../../radio-live/opus.js?v=6e8716c287";
+import {controllerClip} from "./controller-voices.js?v=6e8716c287";
+import {marius} from "../data/marius.js?v=6e8716c287";
+import {phrases} from "../data/phrases.js?v=6e8716c287";
+import {clipsByText} from "../data/natural.js?v=6e8716c287";
+import {weatherVoice} from "../data/weather-voice.js?v=6e8716c287";
+import {trafficBanks,visitors} from "../data/traffic.js?v=6e8716c287";
 
-import {validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=d0f191212a";
-export {pilotVoices,validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=d0f191212a";
+import {validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=6e8716c287";
+export {pilotVoices,validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=6e8716c287";
 
 // Match the entire spoken message in a single voice. Never substitute a similar
 // callsign or an adjacent runway when one piece of a recording is unavailable.

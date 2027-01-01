@@ -1,13 +1,13 @@
 // Summit's taxiway centerlines, turn radii and hold lines share the
 // north-ramp route grid. All coordinates are aligned with Runway 32.
-import {drawGates} from "./airline-chart.js?v=d0f191212a";
-import {groundStands} from "./pavement.js?v=d0f191212a";
-import {ends} from "./runways.js?v=d0f191212a";
-import {dispatchPads} from "./metro-traffic.js?v=d0f191212a";
-import {curve,point} from "../radio/js/frequency-motion.js?v=d0f191212a";
-import {clearedPath} from "./metro.js?v=d0f191212a";
-import {box,line,dot,lamp,runway,runwayArt,hold,signBoard,signFade,ink,clamp,facilities,boardWidth} from "./aerodrome.js?v=d0f191212a";
-import {secondary as r,taxiGrid as g,north,metroLanes,runwayHolds,strips} from "./fields.js?v=d0f191212a";
+import {drawGates} from "./airline-chart.js?v=6e8716c287";
+import {groundStands} from "./pavement.js?v=6e8716c287";
+import {ends} from "./runways.js?v=6e8716c287";
+import {dispatchPads} from "./metro-traffic.js?v=6e8716c287";
+import {curve,point} from "../radio/js/frequency-motion.js?v=6e8716c287";
+import {clearedPath} from "./metro.js?v=6e8716c287";
+import {box,line,dot,lamp,runway,runwayArt,hold,signBoard,signFade,ink,clamp,facilities,boardWidth} from "./aerodrome.js?v=6e8716c287";
+import {secondary as r,taxiGrid as g,north,metroLanes,runwayHolds,strips} from "./fields.js?v=6e8716c287";
 
 const yellow="#ffd25b",asphalt="#354955",tw=10.5;
 const vertical=[r.u,r.east],middle=(r.bottom+r.top)/2;

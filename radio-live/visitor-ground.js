@@ -1,9 +1,9 @@
 // A pilot parked after landing can be on the opposite side of several
 // runways from the departure ramp. Use the same routes for the voice
 // inventory and for the pavement the pilot will actually traverse.
-import {radioFleet,callName} from "../radio/data/frequency-calls.js?v=d0f191212a";
-import {spellString} from "../radio/js/callsign.js?v=d0f191212a";
-import {visitorInstructions,visitorRoute} from "./visitor-routes.js?v=d0f191212a";
+import {radioFleet,callName} from "../radio/data/frequency-calls.js?v=6e8716c287";
+import {spellString} from "../radio/js/callsign.js?v=6e8716c287";
+import {visitorInstructions,visitorRoute} from "./visitor-routes.js?v=6e8716c287";
 
 export function addStandLines(f,book){
   const legs=visitorInstructions(f.ops);

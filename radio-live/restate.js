@@ -1,8 +1,8 @@
 // A request for one item is still a request. Never fill in a readback.
 // Only use information that was transmitted to this aircraft, on this visit.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=d0f191212a";
-import {speechTerms} from "./pilot-features.js?v=d0f191212a";
-import {restatements} from "./restate-lines.js?v=d0f191212a";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=6e8716c287";
+import {speechTerms} from "./pilot-features.js?v=6e8716c287";
+import {restatements} from "./restate-lines.js?v=6e8716c287";
 
 const parts={
   radarCode:["frequency","code"],vector:["heading","altitude"],
@@ -20,7 +20,6 @@ const others=/\b(?:other (?:aircraft|pilot|guy|plane)|they (?:need|want|said)|he
 const explicit=/\b(?:say (?:it |that )?again|one more time|say (?:the )?(?:code|altitude|heading|squawk|frequency)|repeat|confirm|verify|missed|lost you|didn t (?:copy|hear|catch|get)|what (?:is|s|was) (?:our |my |the |that )?|which way (?:do|did)|what (?:do you want|should i) (?:me |us )?(?:to )?(?:squawk|tune))\b/;
 const aboutTraffic=/\b(?:who(?: s| is) (?:on|to|at)|pilot ahead|aircraft behind|airplane ahead|traffic (?:on|at|behind)|weather|build ?ups?|clouds?|request(?:ing)? (?:an? |the )?(?:heading|higher|lower|climb|descent|turn|vector|altitude))\b/;
 const pause=/\b(?:stand by|give (?:me|us) (?:a |one |another )?(?:minutes?|seconds?|moment|little time)|need (?:more time|a (?:second|minute|moment))|(?:one|a) moment|still (?:writing|copying)|let (?:me|us) write)\b/;
-const negateRepeat=/\b(?:no need (?:for|to)|no (?:thank you|thanks) (?:for|on)(?: the)?|(?:disregard|cancel)(?: (?:our|my|the|that) request for)?|(?:don t|do not) (?:need|want)(?: you)?(?: to)?|no|don t|do not) (?:a )?(?:repeat|say (?:that |it )?again|reread)\b/;
 const all=/\b(?:both|either|whole|entire|from the top|start over|all of it|all of that|everything again|all after|all before|who was|meant for|tail number|call sign|either of|not sure (?:if|whether) that was for)\b/;
 // Losing the entire transmission is distinct from losing a number.
 // Keep cues about reception separate from the words inside an assignment.
@@ -51,7 +50,6 @@ export function clarifyPart(world,raw,voice,p,model){
       clause=clause.replace(new RegExp("\\b"+heard+"\\b","g"),original);
   }
   const spoken=clause.replace(/\baircraftid\b/g," ").replace(/\s+/g," ").trim();
-  if(p.act==="repeat"&&(negateRepeat.test(spoken)||negateRepeat.test(rawWords.replace(/ +/g," "))))return {issue:true,hint:"Read back the assignment when ready. Ask for the part you missed if needed."};
   if(others.test(spoken)||risky.test(spoken)||pause.test(spoken)||pause.test(rawWords.replace(/ +/g," "))||aboutTraffic.test(spoken)||
       [...spoken.matchAll(/\b(liberty|summit|twin star|butler)\b/g)].some(m=>spokenAt[m[1]]!==w.field.id))return p;
   // "Departure frequency" names an item. It need not be an address.

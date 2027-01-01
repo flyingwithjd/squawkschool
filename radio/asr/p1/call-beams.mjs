@@ -18,3 +18,35 @@ export function callBeams(words,passes){
   }
   return [...candidates.values()];
 }
+
+// The second output hears numbers and the phonetic alphabet independently
+// of the word decoder. Index 0 is the CTC blank, 1..10 correspond to 0..9
+// and 11..36 to A..Z. Every other token separates groups. Never remove
+// repeated digits across a blank or pick a substring from a longer ID.
+const symbols="?0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+export function heardGroups(data,width){
+  const codes=[],strength=[];
+  let last=0;
+  for(let start=0;start<data.length;start+=width){
+    let top=0;
+    for(let i=1;i<width;i++)if(data[start+i]>data[start+top])top=i;
+    if(top){
+      if(top!==last){
+        codes.push(symbols[top]||".");
+        strength.push(data[start+top]);
+      }else if(data[start+top]>strength.at(-1))strength[strength.length-1]=data[start+top];
+    }
+    last=top;
+  }
+  return identifierRuns(codes.join(""),strength);
+}
+export function identifierRuns(code,confidence){
+  const groups=[];
+  for(const match of code.matchAll(/\d+[A-Z]+/g)){
+    const id=match[0],start=match.index;
+    if(id.length<3||id.length>6||/[A-Z]{3}$/.test(id))continue;
+    const score=Math.min(...confidence.slice(start,start+id.length));
+    groups.push({id,score});
+  }
+  return groups;
+}

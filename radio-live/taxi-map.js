@@ -1,10 +1,10 @@
 // The route a pilot draws lives in the fixed, overhead chart. Neither the
 // assigned taxi route nor a controller's knowledge is used in pathfinding.
-import {metroLanes,north,runwayHolds,libertyLinks,libertyStrips} from "./fields.js?v=d0f191212a";
-import {coordinates,groundStands} from "./pavement.js?v=d0f191212a";
-import {taxiName} from "./runways.js?v=d0f191212a";
-import {runwayAxes} from "./ground-routes.js?v=d0f191212a";
-import {curve,point} from "../radio/js/frequency-motion.js?v=d0f191212a";
+import {metroLanes,north,runwayHolds,libertyLinks,libertyStrips} from "./fields.js?v=6e8716c287";
+import {coordinates,groundStands} from "./pavement.js?v=6e8716c287";
+import {taxiName} from "./runways.js?v=6e8716c287";
+import {runwayAxes} from "./ground-routes.js?v=6e8716c287";
+import {curve,point} from "../radio/js/frequency-motion.js?v=6e8716c287";
 
 export const dist=(a,b)=>Math.hypot(b.u-a.u,b.v-a.v);
 export function projectLeg(p,a,b){

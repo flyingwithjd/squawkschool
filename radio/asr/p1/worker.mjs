@@ -1,11 +1,11 @@
 // Squawk School pilot speech. No scenario, transcript hints or expected answers enter this worker.
 import * as ort from './ort.wasm.bundle.min.mjs';
 import {rankWords} from './ctc.mjs?v=10';
-import {callBeams} from './call-beams.mjs?v=1';
+import {callBeams,heardGroups} from './call-beams.mjs?v=2';
 import {recognizeP8,runwayRetry} from './phrases.mjs?v=3';
-import {extendPhrases} from './vocabulary.mjs?v=1';
+import {extendHead,extendPhrases,filterNovel,rootEvidence,joinFragments} from './vocabulary.mjs?v=2';
 import {speechWindow,limitFloor} from './signal.mjs?v=2';
-import {modelStore,files,modelURL,downloadSize} from "../../js/pilot-pack.mjs?pack=9";
+import {modelStore,files,modelURL,downloadSize} from "../../js/pilot-pack.mjs?pack=10";
 ort.env.wasm.numThreads=1;
 const store=modelStore();
 let saved=true;
@@ -75,7 +75,7 @@ async function readFile(file,cachedOnly,target){
   if(pos!==target.length)throw Error('Encoder length mismatch');
   return target;
 }
-let engine, words, context, language, window400, filters;
+let engine, words, context, language, window400, filters, fragments;
 
 // Match the 16 kHz, 25 ms Hann window and 10 ms hop used in training.
 const cos=[],sin=[],rev=[];
@@ -142,19 +142,18 @@ async function init(cachedOnly){
     return row;
   });
   ort.env.wasm.wasmBinary=await unpack('runtime.bin',cachedOnly);
-  const modelSize=69532075;
+  const modelSize=70029887;
   const bytes=new Uint8Array(modelSize);
   await unpack('pilot.bin',cachedOnly,bytes.subarray(0,68446507));
 
-  // The vocabulary and the corresponding classifier share one verified
-  // digest and cache key. The wider vocabulary changes the ONNX graph
-  // length in its header. Everything between the header and head is P1.
-  const patch=await unpack('head-v9.bin',false);
+  // Keep the verified P9 weights. Install the new word and identifier
+  // projections as a patch. The graph length also changes in its header.
+  const patch=extendHead(await unpack('head-v9.bin',false),await unpack('words-v10.bin',false));
   const headerSize=32, headOffset=67207444;
   const headerStart=4+new DataView(patch.buffer).getUint32(0,true);
   if(patch.length-headerStart-headerSize!==modelSize-headOffset)throw Error('Model mismatch');
   ({words,context}=JSON.parse(new TextDecoder().decode(patch.subarray(4,headerStart))));
-  if(words.length!==1295 || words[0]!=='' ||
+  if(words.length!==1375 || words[0]!=='' ||
      context.ids.length!==words.length || context.protected.length!==words.length){
     throw Error('Vocabulary mismatch');
   }
@@ -163,6 +162,7 @@ async function init(cachedOnly){
   const packed=await unpack('phrases-v8.bin',false);
   language=JSON.parse(new TextDecoder().decode(packed));
   extendPhrases(words,language);
+  fragments=rootEvidence(words);
   // A multiplier or decimal separator can change the value even if all
   // spoken digits agree. Protect those words in timing disputes too.
   for(const word of ['hundred','thousand','point','decimal','correction','crossing','holding','wait','takeoff','landing']){
@@ -175,9 +175,14 @@ async function init(cachedOnly){
 }
 function finish(passes,contextual){
   const result=recognizeP8(words,context,language,passes);
-  // There is no second decode or download. Only live PTT needs the
-  // evidence behind complete alternative readings of a registration.
-  if(contextual)result.beams=callBeams(words,passes);
+  result.text=joinFragments(result.text,passes);
+  result.alternatives=[...new Set(result.alternatives.map(s=>joinFragments(s,passes)))].filter(s=>s!==result.text);
+  // Drills and the microphone check get the unaided transcript. Keep
+  // both sources of identity evidence on the device during live PTT.
+  if(contextual){
+    result.beams=callBeams(words,passes);
+    result.groups=passes.map(pass=>pass.groups);
+  }
   return result;
 }
 async function decode(pcm,contextual){
@@ -214,7 +219,12 @@ async function listen(pcm){
   const out=await engine.run({audio_signal,length});
   const p=out[engine.outputNames[0]];
   if(p.dims[2]!==words.length)throw Error('Vocabulary mismatch');
-  return rankWords(p.data,words.length,24,.0003);
+  filterNovel(p.data,words.length);
+  const ranked=rankWords(p.data,words.length,24,.0003);
+  ranked.roots=fragments(p.data);
+  const symbols=out[engine.outputNames[1]];
+  ranked.groups=heardGroups(symbols.data,symbols.dims[2]);
+  return ranked;
 }
 self.onmessage=async({data})=>{
   try{

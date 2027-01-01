@@ -1,11 +1,11 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=d0f191212a";
-import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=d0f191212a";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=d0f191212a";
-import {inboundRange} from "./frequency-arrivals.js?v=d0f191212a";
-import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=d0f191212a";
-import {departureBearing,straightThen} from "./departure.js?v=d0f191212a";
+import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=6e8716c287";
+import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=6e8716c287";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=6e8716c287";
+import {inboundRange} from "./frequency-arrivals.js?v=6e8716c287";
+import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=6e8716c287";
+import {departureBearing,straightThen} from "./departure.js?v=6e8716c287";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});
@@ -433,7 +433,14 @@ export function readPilot(w,text,voice=false,interpret){
     const readback=digits.replace(/\b(?:uh|um|ah|please) /g,"");
     // A final ID in “didn't copy the crossing, November …” cannot
     // split an instruction. A runway or taxiway after it still can.
-    const instructions=readback.replace(/\b(crossing|hold short) aircraftid$/,"$1");
+    // A request can end in "directions to the runway" or "I missed
+    // the taxiways". The ID closes that request. Never remove it from
+    // a route, hold or crossing and never join words across it.
+    const question=/\b(?:unfamiliar|familiar|directions|guidance|help|missed|repeat|say again|(?:didn t|did not|couldn t|could not) (?:hear|copy|get|catch))\b/.test(readback)&&
+      !/\b(?:hold|holding|cross|crossing|via|onto|turn|turning|enter|entering|cleared|taxiing)\b/.test(readback);
+    const instructions=readback.replace(question?
+      /\b(crossing|hold short|stepped on|taxi ?ways?|runway) aircraftid$/:
+      /\b(crossing|hold short|stepped on) aircraftid$/,"$1");
     const splitInstruction=/\b(?:hold(?:ing)? short(?: of)?|turn(?:ing)? (?:left|right)|cross(?:ing)?|at|on|onto|via|taxi ?ways?|twy|runway|rwy)(?: the)? aircraftid\b/.test(instructions);
     const afterRunway=readback.match(/\b\d{1,2}(?: ?(?:left|right|[lr]))? aircraftid (\w+)\b/)?.[1];
     if(splitInstruction&&w.surfaceRoute?.issued?.hold==="N"&&

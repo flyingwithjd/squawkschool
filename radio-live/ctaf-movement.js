@@ -1,6 +1,6 @@
-import {straightThen} from "../radio/js/departure.js?v=d0f191212a";
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=d0f191212a";
-import {pilotPhrases} from "../radio/js/pilot-meaning.js?v=d0f191212a";
+import {straightThen} from "../radio/js/departure.js?v=6e8716c287";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=6e8716c287";
+import {pilotPhrases} from "../radio/js/pilot-meaning.js?v=6e8716c287";
 
 const bearing="(?:(?:north|south)?(?:east|west)|north|south)";
 const course="(?:straight ?out|straight ahead|runway heading|"+bearing+"(?:bound)?)";

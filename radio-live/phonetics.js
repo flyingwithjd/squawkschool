@@ -1,4 +1,4 @@
-import {PHONETIC,DIGITS_WORD,VALID_LETTERS,spellChar} from "../radio/js/callsign.js?v=d0f191212a";
+import {PHONETIC,DIGITS_WORD,VALID_LETTERS,spellChar} from "../radio/js/callsign.js?v=6e8716c287";
 
 // Draw without replacement across cards so a session exercises more
 // than a handful of familiar suffixes. I and O belong in alphabet drills

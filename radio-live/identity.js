@@ -1,5 +1,5 @@
-import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=d0f191212a";
-import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=d0f191212a";
+import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=6e8716c287";
+import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=6e8716c287";
 
 // Use a complete alternate reading of an ID that was actually spoken.
 // A runway, frequency, number, negative or instruction can never be
@@ -55,6 +55,7 @@ function change(best,other,target){
   if(lo<target.start||ri>target.end||ri-lo>1||bi-lo>1||ri===lo&&bi===lo)return;
   const heard=lo<bi?best[lo]:"";
   if(heard&&(symbols.has(heard)||protect.test(heard)||prefix.has(heard)||/\d/.test(heard)||
+    /^(?:never|denied|permission|misread|misunderstood|assigned|unfamiliar|\w+n['’]?t)$/.test(heard)||
     operational.test(heard)||Object.hasOwn(WORD_TO_DIGIT,heard)||Object.hasOwn(COMPOUND_NUMS,heard)))return;
   // A call sign on its own may be a legitimate shorter registration.
   // Do not extend it or fill in the type or a missing first digit.
@@ -119,7 +120,26 @@ function numericAddresses(text){
   }
   return out;
 }
-export function disputedDigits(text,beams,own){
+// A second acoustic reading can ask for identification, never supply
+// one. Compare only if multiple timings hear the same extra digit in
+// a complete group. Ignore mixed speakers and a leading "for" or "to"
+// without a type prefix. No need to penalize a slower one-pass phone.
+function conflictingGroup(id,at,own,groups,votes){
+  if(!groups||groups.length<2)return false;
+  let other,count=0;
+  for(const list of groups){
+    if(list?.length!==1)continue;
+    const {id:alt,score}=list[0];
+    if(!votes.has(alt)||!(score>=.4)||own.has(alt)||alt.length!==id.length+1)continue;
+    if(at==="last"&&/^[24]/.test(alt)&&alt.slice(1)===id)continue;
+    if(![...alt].some((d,i)=>/\d/.test(d)&&alt.slice(0,i)+alt.slice(i+1)===id))continue;
+    if(other&&other!==alt)return false;
+    other=alt;
+    count++;
+  }
+  return count>groups.length/2;
+}
+export function disputedDigits(text,beams,own,groups){
   const n=beams?.[0]?.scores?.length;
   if(!own?.size||!(n>=2)||!text||text.length>490||/\b(?:correction|mayday|emergency|pan pan|go(?:ing)?[ -]?around)\b/i.test(text))return false;
   const hits=numericAddresses(text).filter(p=>own.has(p.id));
@@ -141,6 +161,8 @@ export function disputedDigits(text,beams,own){
   }
   const best=votes.get(id);
   if(!best)return false;
+  // Both acoustic heads have to support the same competing address.
+  if(n===groups?.length&&conflictingGroup(id,at,own,groups,votes))return true;
   const sum=a=>a.reduce((x,y)=>x+y,0);
   for(const [alt,score] of votes){
     if(alt===id)continue;

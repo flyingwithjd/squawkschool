@@ -1,16 +1,16 @@
-import {advanceTravel} from "./travel-clock.js?v=d0f191212a";
-import {radioIDs,selectCall,disputedDigits} from "./identity.js?v=d0f191212a";
-import {warmLanguage,suspendLanguage,onlineRadio,classify} from "./service.js?v=d0f191212a";
-import {sameAnswer} from "./replies.js?v=d0f191212a";
-import {stationHesitation} from "../radio/js/radio-lexicon.js?v=d0f191212a";
-import {incompleteCheckIn} from "./guidance.js?v=d0f191212a";
-import {examplePauses} from "./example.js?v=d0f191212a";
-import {createRadioAudio} from "../radio/js/audio.js?v=d0f191212a";
-import {radioVoice} from "./voice-setup.js?v=d0f191212a";
-import {radioParts} from "./channel.js?v=d0f191212a";
-import {decodeTake} from "./clip-time.js?v=d0f191212a";
-import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=d0f191212a";
-import {overlapGate} from "../radio/js/overlap.js?v=d0f191212a";
+import {advanceTravel} from "./travel-clock.js?v=6e8716c287";
+import {radioIDs,selectCall,disputedDigits} from "./identity.js?v=6e8716c287";
+import {warmLanguage,suspendLanguage,onlineRadio,classify} from "./service.js?v=6e8716c287";
+import {sameAnswer} from "./replies.js?v=6e8716c287";
+import {stationHesitation} from "../radio/js/radio-lexicon.js?v=6e8716c287";
+import {incompleteCheckIn} from "./guidance.js?v=6e8716c287";
+import {examplePauses} from "./example.js?v=6e8716c287";
+import {createRadioAudio} from "../radio/js/audio.js?v=6e8716c287";
+import {radioVoice} from "./voice-setup.js?v=6e8716c287";
+import {radioParts} from "./channel.js?v=6e8716c287";
+import {decodeTake} from "./clip-time.js?v=6e8716c287";
+import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=6e8716c287";
+import {overlapGate} from "../radio/js/overlap.js?v=6e8716c287";
 
 function bareStation(words,metro){
   const name=metro?/^summit(?: metro)? (?=ground |tower )/:/^liberty (?=ground |tower )/;
@@ -409,7 +409,7 @@ export class Receiver {
         if(ids&&atKey&&w.field.tower&&meta?.beams){
           const own=new Set([w.cs.body]);
           if(atKey.air.short)own.add(w.cs.shortChars);
-          if(disputedDigits(text,meta.beams,own))atKey.disputedID=text;
+          if(disputedDigits(text,meta.beams,own,meta.groups))atKey.disputedID=text;
         }
         this.state="";
         this.audio.setMicActive(false);

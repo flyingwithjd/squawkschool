@@ -1,4 +1,4 @@
-Squawk School aviation recognition beta · P9
+Squawk School aviation recognition beta · P10
 For simulation and student practice only. Speech recognition is imperfect.
 The model can omit words or substitute similar sounds, especially in free-form
 speech. Review the transcript when unsure. Use Type for unsupported vocabulary.
@@ -40,6 +40,14 @@ with additional synthetic pilot calls, speech under noise and a broader
 vocabulary. In radio flights it can compare alternative readings of the
 spoken aircraft identifier with aircraft on frequency. The result can
 still contain errors. The original audio stays on your device.
+
+P10 adds 80 words for student requests, readbacks and clarifications.
+We trained the new output weights on generated practice calls and
+selected radio examples from the archive below. The existing encoder
+and P9 output weights stay fixed. The update reuses the P9 download.
+An additional classifier checks digits and phonetic letters using the
+same audio features. A disputed identifier can prompt a request to
+repeat the call. This check does not fill in an aircraft registration.
 
 Radio data · Creative Commons Attribution 4.0 International
 https://creativecommons.org/licenses/by/4.0/

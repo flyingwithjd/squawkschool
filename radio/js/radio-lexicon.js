@@ -1,4 +1,4 @@
-import {decodeRadioIntents} from "./radio-intent.js?v=d0f191212a";
+import {decodeRadioIntents} from "./radio-intent.js?v=6e8716c287";
 
 // A hesitation before a station is not evidence of an airport name.
 export const stationHesitation=/^(?:um(?: at)?|uh|ah) (?=ground\b|tower\b)/i;
@@ -235,10 +235,16 @@ function spokenConnector(text){
 // The worker never receives the scenario. Use only the radio environment
 // and the pilot's own words to separate a clipped leg from a runway crossing.
 // In a mic test there is no aircraft state, so require an addressed pattern call.
+// The pilot word model emits contractions without punctuation. Give a
+// negative reply the same spelling as a typed one before interpreting it.
+export function restoreNegatives(text){
+  return text.replace(/\b(can|won|don|didn|couldn|wouldn|shouldn|haven|hasn|hadn|aren|isn|wasn|weren)t\b/gi,"$1't");
+}
+
 export function repairPilotSpeech(text,airborneCTAF){
   // Run the same runway grammar for the visible mic transcript and the
   // grader. In the transcript keep the pilot's spelling of the designator.
-  text=spokenConnector(repairRadioWords(text,airborneCTAF));
+  text=spokenConnector(repairRadioWords(restoreNegatives(text),airborneCTAF));
   return /\brunway\b.*(?:4|four|fower)\b/i.test(text)?runwaySpeech(text,[],true):text;
 }
 

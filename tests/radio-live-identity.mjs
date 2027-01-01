@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {radioIDs,selectCall,explainIdentity,asID,disputedDigits} from "../radio-live/identity.js";
-import {callBeams} from "../radio/asr/p1/call-beams.mjs";
+import {callBeams,heardGroups,identifierRuns} from "../radio/asr/p1/call-beams.mjs";
 import {makeCast} from "../radio-live/roster.js";
 import {Flight} from "../radio-live/flight.js";
 import {inspectCall,Receiver} from "../radio-live/receiver.js";
@@ -68,6 +68,28 @@ assert(!doubt("cleared for two sierra papa","cleared four two sierra papa"));
 assert(!doubt("going around "+full,"going around "+full.replace("seven","seven seven")));
 assert(!doubt("correction "+full,"correction "+full.replace("seven","seven seven")));
 assert(!disputedDigits(full,[{text:full,scores:[.4]}],ids));
+{
+  const frames=[0,2,2,0,8,8,0,8,3,29,29,26,0];
+  const a=new Float32Array(64*frames.length);
+  frames.forEach((symbol,i)=>a[i*64+symbol]=i===2?.64:.85);
+  const [reading]=heardGroups(a,64);
+  assert.equal(reading.id,"1772SP");
+  assert.ok(reading.score>.84);
+  assert.deepEqual(identifierRuns("1.772SP..4T89XYZ",Array(16).fill(.9)),[{id:"772SP",score:.9}]);
+  const two=[[reading],[reading]];
+  const options=dispute(full,full.replace("seven","seven seven"),[.03,.01]);
+  assert(!disputedDigits(full,options,ids));
+  assert(disputedDigits(full,options,ids,two));
+  assert.equal(selectCall(full,options,ids),full);
+  assert(!disputedDigits(full,options,ids,[two[0],[]]));
+  assert(!disputedDigits(full,options,ids,[two[0],[{...reading,score:.07}]]));
+  assert(!disputedDigits(full,options,ids,[two[0],[reading,reading]]));
+  assert(!disputedDigits(full,[options[0]],ids,two));
+  assert(!disputedDigits(full,options,new Set([...ids,reading.id]),two));
+  for(const prefix of ["going around","emergency","correction","mayday","pan pan"]){
+    assert(!disputedDigits(prefix+" "+full,options,ids,two));
+  }
+}
 assert(!disputedDigits("skyhawk eight four tango",dispute("skyhawk eight four tango","skyhawk five eight four tango"),new Set(["84T","584T"])));
 for(const [field,stop] of [["KSQM","ramp"],["KSQX","taxiRead"],["KSQT","ramp"]]){
   const sim=pilot({field,mission:"free",wind:140,seed:1,tail:"N172SP",start:"ramp",controls:"auto"});
