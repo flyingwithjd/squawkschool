@@ -1,6 +1,6 @@
-import {eligible,claim} from "./encounters.js?v=3cd1d0f8c5";
-import {draw} from "./random.js?v=3cd1d0f8c5";
-import {onShortFinal} from "../radio/js/frequency-traffic.js?v=3cd1d0f8c5";
+import {eligible,claim} from "./encounters.js?v=3f6b64518b";
+import {draw} from "./random.js?v=3f6b64518b";
+import {onShortFinal} from "../radio/js/frequency-traffic.js?v=3f6b64518b";
 
 // Occasionally the aircraft we're following needs longer to reach its
 // assigned exit. Choose only at touchdown, after the student turned base.

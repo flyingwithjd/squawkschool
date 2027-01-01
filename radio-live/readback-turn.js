@@ -1,16 +1,16 @@
 // Keep a partial readback only for the controller, frequency visit, and
 // instruction that heard it. Clearance logic remains in the flight world.
 // A diagnostic check can choose a question, never a successful readback.
-import {clippedTaxiwayStop,evaluateTransmission} from "../radio/js/evaluator.js?v=3cd1d0f8c5";
-import {speakRunway} from "../radio/js/callsign.js?v=3cd1d0f8c5";
-import {altitudeWords} from "../radio/js/altitude-coach.js?v=3cd1d0f8c5";
-import {headingWords,numberWords,radarFrequency} from "./radar-lines.js?v=3cd1d0f8c5";
-import {heard} from "./restate.js?v=3cd1d0f8c5";
-import {taxiName,limitName} from "./taxi-clearances.js?v=3cd1d0f8c5";
-import {towerPair,finishPair} from "./tower-pair.js?v=3cd1d0f8c5";
-import {studentPrompt} from "./student-coach.js?v=3cd1d0f8c5";
-import {arrivalCheck,inboundExample} from "./arrival-check.js?v=3cd1d0f8c5";
-import {turnSide} from "../radio/js/frequency-pilot.js?v=3cd1d0f8c5";
+import {clippedTaxiwayStop,evaluateTransmission} from "../radio/js/evaluator.js?v=3f6b64518b";
+import {speakRunway} from "../radio/js/callsign.js?v=3f6b64518b";
+import {altitudeWords} from "../radio/js/altitude-coach.js?v=3f6b64518b";
+import {headingWords,numberWords,radarFrequency} from "./radar-lines.js?v=3f6b64518b";
+import {heard} from "./restate.js?v=3f6b64518b";
+import {taxiName,limitName} from "./taxi-clearances.js?v=3f6b64518b";
+import {towerPair,finishPair} from "./tower-pair.js?v=3f6b64518b";
+import {studentPrompt} from "./student-coach.js?v=3f6b64518b";
+import {arrivalCheck,inboundExample} from "./arrival-check.js?v=3f6b64518b";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=3f6b64518b";
 
 const acts={taxiRead:"taxiCopy",via:"via",proceed:"via",bayExit:"leaveBay",taxiLimit:"via",limit:"limit",first:"limit",second:"second",takeoff:"takeoff",lineup:"lineup",
   land:"land",vector:"vector",radarCode:"setCode",exit:"exit",switch:"switch",entryInstruction:"entryInstruction"};

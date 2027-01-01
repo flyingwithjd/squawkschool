@@ -3,12 +3,12 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=3cd1d0f8c5";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=3cd1d0f8c5";
-import {requestedPart} from "./clarifications.js?v=3cd1d0f8c5";
-import {departureBearing,departureChecks} from "./departure.js?v=3cd1d0f8c5";
-import {patternHeights,pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=3cd1d0f8c5";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=3cd1d0f8c5";
+import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=3f6b64518b";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=3f6b64518b";
+import {requestedPart} from "./clarifications.js?v=3f6b64518b";
+import {departureBearing,departureChecks} from "./departure.js?v=3f6b64518b";
+import {patternHeights,pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=3f6b64518b";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=3f6b64518b";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -619,14 +619,30 @@ function signOff(words,parts){
   return {id,start,end,labeled:false};
 }
 
+// With two aircraft named, a relative position or traffic report
+// describes the second aircraft. It can't supply the caller's ID.
+function reportedID(lead){
+  if(/\bflight following$/.test(lead))return false;
+  return /\b(?:following|follow|behind|after|passing|beside|next to|clear of|alongside|with|(?:holding|waiting|watching|looking) (?:for|four|4)|(?:give way|giving way|yielding) (?:to|two|2)|see|spotted|visual on)(?: the)?$/.test(lead);
+}
+
 // "Ground, Skyhawk 642BD, correction, 172SP". Keep the type only if the
 // corrected registration directly replaces a speaker identification.
 // Preserve an earlier readback in full, excluding the abandoned number
 // so it cannot become a runway, ATIS or altitude.
 // No expected registration, route or clearance is consulted here.
-function addressCorrection(norm,prior,correction,start,end,id){
-  if(!prior?.labeled || prior.end!==correction || !/^\d+[a-z]{1,2}$/.test(prior.id))return;
+function addressCorrection(norm,prior,start,end,id){
+  if(!prior?.labeled || !/^\d+[a-z]{1,2}$/.test(prior.id))return;
   const {words}=norm;
+  // New pilots sometimes restart an ID with "sorry, I mean" or
+  // "make that". Limit the restart to the space between two IDs.
+  // "Sorry" alone, a heading change or another pilot is not a repair.
+  const change=words.slice(prior.end,start).join(" ").match(
+    /^(?:(?:uh|um) )?(?:(?:sorry|no|wait|actually) )?(correction|i mean|i meant|make that)(?: (.+))?$/);
+  if(!change)return;
+  const repeat=change[2]?.split(" ")||[];
+  if(repeat.length&&!radioPrefixes.some(t=>t.toLowerCase()===change[2]))return;
+  if(change[1]!=="correction"&&!/^\d+[a-z]{1,2}$/.test(id)&&!repeat.length&&!/^n\d/.test(words[start]))return;
   const name=finalType.exec(words.slice(0,prior.start).join(" "))?.[1];
   const joined=/^n\d/.test(words[prior.start]);
   if(!name&&!joined)return;
@@ -635,7 +651,7 @@ function addressCorrection(norm,prior,correction,start,end,id){
     // "Following the Skyhawk 123AB, correction 172SP" identifies
     // traffic. A change to the runway or to a taxiway isn't an ID.
     const before=lead.join(" ");
-    if(/\b(?:follow|following|behind|traffic|other|the|give way to|looking for|waiting for|holding for|after|runway|via|short of)$/.test(before))return;
+    if(reportedID(before)||/\b(?:traffic|other|the|runway|via|short of)$/.test(before))return;
     // "Cleared for takeoff, Skyhawk … correction …, right turnout."
     // Keep *both* sides of the readback. The rest of the evaluator
     // must still check every runway, direction and hold instruction.
@@ -645,8 +661,6 @@ function addressCorrection(norm,prior,correction,start,end,id){
          /^(?:is |was |in sight|on (?:base|final|downwind)|passing|traffic|has |ahead)/.test(after))return;
     }
   }
-  const repeat=words.slice(correction+1,start);
-  if(repeat.length&&!radioPrefixes.some(t=>t.toLowerCase()===repeat.join(" ")))return;
   if(!/^\d+[a-z]{1,2}$/.test(id)){
     // A bare three-to-five digit replacement could be a new registration.
     // Do not identify the pilot by the one they just withdrew.
@@ -674,8 +688,7 @@ function speakers(ids,words){
     if(!x.labeled)return true;
     const lead=words.slice(Math.max(0,x.start-6),x.start).join(" ")
       .replace(finalType,"").replace(/(?:^| )(?:nov|n)$/,"").trim();
-    if(/\b(?:following|follow|behind|looking for|give way to|see|spotted|visual on)(?: the)?$/.test(lead)&&
-       !/\bflight following$/.test(lead))return false;
+    if(reportedID(lead))return false;
     const after=words.slice(x.end,x.end+4).join(" ");
     return !/^(?:in sight|in view|is on|is passing|is crossing|exiting the runway)\b/.test(after);
   });
@@ -703,6 +716,7 @@ function matchesCallsign(norm, callsign, allowAbbrev = true, taxiReadback = fals
          /^(?:to|for) (?:the )?(?:fbo|f b o|ramp|hangars?|parking|terminal|runway)\b/.test(norm.words.slice(i+2).join(" ")))break;
       // The pronoun in "Six Seven Kilo, I am lost" starts a new thought.
       // An actual phonetic India remains part of the identification.
+      if(liveID&&norm.words[i+1]==="i"&&/^(?:mean|meant)$/.test(norm.words[i+2]))break;
       if (norm.words[i+1]==="i" && /^(?:am|m|have|ve|see|can|cannot|need|will|ll|would|d|want|do|don|request|did|didn|was|had|could|couldn|missed|heard|copied|think|thought|believe|got|just|still|already|lost|finished|completed|understand|understood|misunderstood|misread|never|won|say|plan|expect|received|read|feel|saw|may|might|should|must|prefer)$/.test(norm.words[i+2])) break;
       if (/^\d+$/.test(parts[i+1]) && /^miles?$/.test(norm.words[i+2])) break;
       // "Cessna one two three, twenty five miles east" has no phonetic
@@ -736,8 +750,9 @@ function matchesCallsign(norm, callsign, allowAbbrev = true, taxiReadback = fals
     // A corrected registration supersedes the earlier one, including
     // “correction, November 12345”. A corrected heading, altitude or
     // runway does not replace the aircraft identification.
-    const correction = norm.words.lastIndexOf("correction",i);
-    const repair=liveID&&correction>lastCorrection&&addressCorrection(norm,ids.at(-1),correction,start,i+1,id);
+    const prior=ids.at(-1);
+    const repair=liveID&&addressCorrection(norm,prior,start,i+1,id);
+    const correction=repair?prior.end:norm.words.lastIndexOf("correction",i);
     if ((/\d[a-z]{1,2}$/.test(id)||liveID&&labeled||repair?.unclear) && correction>lastCorrection) {
       ids.length=0;
       lastCorrection=correction;

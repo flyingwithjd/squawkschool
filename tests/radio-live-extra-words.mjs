@@ -7,6 +7,7 @@ import {gunzipSync} from "node:zlib";
 import {extendHead,extendPhrases,filterNovel,rootEvidence,joinFragments} from "../radio/asr/p1/vocabulary.mjs";
 import {files,modelURL} from "../radio/js/pilot-pack.mjs";
 import {tuneSpeech} from "../radio/asr/p1/tuning.mjs";
+import {extendSpeechGraph,modelSize,priorSize,restartEvidence,linksIDs} from "../radio/asr/p1/restart.mjs";
 const hash=b=>createHash("sha256").update(b).digest("hex");
 const asset=name=>{
   const spec=files[name];
@@ -31,6 +32,68 @@ const vocab=b=>JSON.parse(b.subarray(4,4+b.readUInt32LE(0)));
   const revised=tuneSpeech(Buffer.from(head),padded);
   assert.equal(hash(revised),"cdf07b984aec4273df6a1e6903d15632bfe5c603ee872007c12deed103bf1dda");
   const {words}=vocab(head);
+  // The P16 update reuses every P13 tensor and runs in the same session.
+  // Check the exact final ONNX file against the independent training export.
+  const graph=Buffer.alloc(modelSize),pilot=readFileSync(new URL(modelURL("pilot.bin")));
+  assert.equal(hash(pilot),files["pilot.bin"].sha256);
+  graph.set(gunzipSync(pilot));
+  const start=4+revised.readUInt32LE(0);
+  graph.set(revised.subarray(start,start+32));
+  graph.set(revised.subarray(start+32),67207444);
+  assert.equal(hash(graph.subarray(0,priorSize)),"6de78f3178aaa654d234562c3740b562f364c9da3eb8c82f7082b155a53b0c05");
+  const more=asset("restart-v16.bin");
+  assert.throws(()=>extendSpeechGraph(graph.subarray(1),more),/mismatch/i);
+  assert.throws(()=>extendSpeechGraph(graph,more.subarray(0,-1)),/mismatch/i);
+  for(const k of [0,4,8,12,16,20]){
+    const bad=Buffer.from(more);
+    bad[k]^=1;
+    assert.throws(()=>extendSpeechGraph(graph,bad),/mismatch/i);
+  }
+  extendSpeechGraph(graph,Buffer.concat([Buffer.alloc(2),more]).subarray(2));
+  assert.equal(hash(graph),"15d47c6d198a6bdcac20f159b4714316bb9f8e770020b52e9b9cc0bdf7b73546");
+  assert.throws(()=>extendSpeechGraph(graph,more),/mismatch/i);
+  const adjust=restartEvidence(words),width=words.length;
+  const run=(letter,digit,a,b)=>{
+    const p=new Float32Array(width*32),change=new Float32Array(64);
+    for(let t=0;t<32;t++)p[t*width]=1;
+    const hear=(t,w,v)=>{p[t*width+words.indexOf(w)]=v;p[t*width]-=v};
+    if(letter)hear(4,letter,.90);
+    if(digit)hear(27,digit,.95);
+    if(a){hear(a,"i",.10);change[a*2]=4}
+    if(b){hear(b,"mean",.08);change[b*2+1]=4}
+    const prev=p.slice();
+    const plain=adjust(p,change);
+    if(!letter||!digit||!a||!b||a>b||b-a>11){
+      assert.deepEqual(p,prev);
+      assert.equal(plain,undefined);
+    }
+    else{
+      assert.deepEqual(plain,prev);
+      assert.ok(p[a*width+words.indexOf("i")]>.8);
+      assert.ok(p[b*width+words.indexOf("mean")]>.8);
+      assert.deepEqual(p.slice(0,7*width),prev.slice(0,7*width));
+      assert.deepEqual(p.slice(24*width),prev.slice(24*width));
+    }
+  };
+  run("tango","nine",11,15);
+  run("tango","nine",11,0);
+  run("tango","nine",0,15);
+  run("tango","nine",15,11);
+  run("tango","nine",7,20);
+  run(null,"nine",11,15);
+  run("tango",null,11,15);
+  for(const call of [
+    "skyhawk nine four one four tango sorry i mean november nine four eight four tango",
+    "cleared to land runway one four left november one two papa i mean skyhawk five six three golf yankee",
+    "cessna seven three romeo ah sorry i mean seven two romeo"
+  ])assert.ok(linksIDs(call),call);
+  for(const call of [
+    "skyhawk five three delta did you mean november seven two delta",
+    "skyhawk six zero papa i mean north ready to taxi runway three two",
+    "i mean skyhawk two sierra papa",
+    "skyhawk six zero papa i mean aircraft ahead on runway three two",
+    "tango i mean november tango two"
+  ])assert.ok(!linksIDs(call),call);
   const rows=[words.indexOf("double"),words.indexOf("triple")];
   // Reverting only those two columns and biases must restore P10 exactly.
   for(const id of rows){
@@ -121,4 +184,4 @@ assert.throws(()=>extendHead(older.subarray(1),update),/vocabulary/i);
   assert.equal(joinFragments("i miss misread that",read("misread","miss",-2)),"i misread that");
   assert.equal(joinFragments("i misunderstood understand",read("misunderstood","understand",3)),"i misunderstood");
 }
-console.log("Verified the P10 word update, protected vocabulary, word fragments and malformed inputs.");
+console.log("Verified the P16 speech graph, paired correction evidence, vocabulary and malformed inputs.");

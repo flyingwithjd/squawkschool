@@ -1,8 +1,8 @@
 // Interpret a destination only while stopped after landing. Ground or
 // Tower still has to give a route. No crossing or taxi readback here.
-import {requestWords,requestIds,confidentChoice,pendingChoice} from "./request-parts.js?v=3cd1d0f8c5";
-import {uncertainPlan} from "./current-speaker.js?v=3cd1d0f8c5";
-import {supportedRequest} from "./suggest.js?v=3cd1d0f8c5";
+import {requestWords,requestIds,confidentChoice,pendingChoice} from "./request-parts.js?v=3f6b64518b";
+import {uncertainPlan} from "./current-speaker.js?v=3f6b64518b";
+import {supportedRequest} from "./suggest.js?v=3f6b64518b";
 
 const departure=/\b(?:taxi(?:ing)? back|back (?:out|up|to (?:the )?runway)|out again|another|one more|more (?:laps?|landings?|circuits?|pattern work)|take ?off|depart(?:ure)?|laps?|circuit|again|get airborne|fly|flight|up in the air|in the air|going up|go up|take (?:it|her) (?:back )?up|head back out|pattern|taxi out|touch and go)\b/;
 const home=/\b(?:park(?:ing)?|apron|ramp|hangars?|tie ?downs?|f ?b ?o)\b/;

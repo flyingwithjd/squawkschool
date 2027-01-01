@@ -1,8 +1,8 @@
-import {point,curve} from "../radio/js/frequency-motion.js?v=3cd1d0f8c5";
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=3cd1d0f8c5";
-import {steer,canSteer,compassName,distanceNM,radial,orbitOutside} from "./routes.js?v=3cd1d0f8c5";
-import {trackHeading,processRadar} from "./radar.js?v=3cd1d0f8c5";
-import {dist} from "./taxi-map.js?v=3cd1d0f8c5";
+import {point,curve} from "../radio/js/frequency-motion.js?v=3f6b64518b";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=3f6b64518b";
+import {steer,canSteer,compassName,distanceNM,radial,orbitOutside} from "./routes.js?v=3f6b64518b";
+import {trackHeading,processRadar} from "./radar.js?v=3f6b64518b";
+import {dist} from "./taxi-map.js?v=3f6b64518b";
 const angle=(a,b)=>(a-b+540)%360-180;
 const degrees=(a)=>((Math.round(a)%360)+360)%360;
 const cruiseSpeed=3.2;

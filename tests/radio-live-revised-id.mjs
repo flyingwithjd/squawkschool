@@ -26,6 +26,41 @@ for(const [i,x] of tails.entries()){
     const pattern=new RegExp([w.cs.fullSpoken,w.cs.abbrevSpoken].join("|"),"i");
     assert.match(msg,pattern);
     const inspect=(name,voice=true)=>inspectCall(w,msg.replace(pattern,name),voice);
+    // An everyday self-correction must work *both* ways. The later
+    // registration controls, regardless of which one the app expects.
+    for(const restart of ["I mean","sorry I meant","uh sorry correction","make that","no make that"]){
+      const from="Skyhawk "+other+" "+restart+" November "+us;
+      const to="Skyhawk "+us+" "+restart+" November "+other;
+      const accepted=inspect(from),denied=inspect(to);
+      assert.equal(accepted.local.act,expected.local.act,phase+" "+from+" "+accepted.local.hint);
+      assert.equal(accepted.sentence,expected.sentence,phase+" "+from);
+      assert.equal(denied.local.reply,"sayFull",phase+" "+to);
+      assert(!denied.use);
+      if(phase!=="ramp"){
+        const wrong=msg.replace(/one four left/i,"one four right").replace(pattern,from);
+        assert.notEqual(inspectCall(w,wrong,true).local.act,expected.local.act,wrong);
+      }
+      asked++;repaired++;
+    }
+    if(phase==="takeoff"||phase==="ramp"){
+      for(const gap of ["right right","uh that's","sorry","make the"]){
+        for(const name of ["Skyhawk "+us+" "+gap+" Skyhawk two eight seven three",
+          "Skyhawk "+other+" "+gap+" Skyhawk "+us]){
+          const answer=inspect(name);
+          assert.equal(answer.local.reply,"sayFull",phase+" "+name+" "+answer.local.hint);
+          assert(!answer.use);asked++;
+        }
+      }
+      for(const gap of ["holding for","holding four","waiting for","just behind","after","we are with"]){
+        const first="Skyhawk "+us+" "+gap+" Skyhawk "+other;
+        const second="Skyhawk "+other+" "+gap+" Skyhawk "+us;
+        // Waiting for traffic can trigger a readiness check on Tower.
+        // It must not change who spoke or let the other aircraft answer.
+        if(phase==="ramp")assert.equal(inspect(first).local.act,expected.local.act,phase+" "+first);
+        else assert.notEqual(inspect(first).local.reply,"sayFull",phase+" "+first);
+        assert.notEqual(inspect(second).local.act,expected.local.act,phase+" "+second);
+      }
+    }
     for(const [name,voice] of [
       ["Skyhawk "+us+" "+other,true],
       [other+" Skyhawk "+us,true],
@@ -170,6 +205,40 @@ for(const [i,x] of tails.entries()){
       }
     }
   }
+}
+// "Was that for ...?" often loses "was" in noise. Hearing our own
+// registration, or all the words of a clearance, is not a readback.
+for(const [mission,phase,station,answer] of [
+  ["depart-ramp","ramp","Ground",undefined],
+  ["depart-ramp","takeoff","Tower","checkDeparture"],
+  ["arrival","land","Tower","repeat"]
+]){
+  const s=pilot({field:"KSQM",mission,seed:1,tail:"N9484T",wind:140,direction:"south",rotate:false});
+  s.drive(w=>w.need===phase);
+  const {w,flight}=s;
+  const us=w.cs.fullSpoken,other="November one seven two sierra papa";
+  const check=msg=>inspectCall(w,"Liberty "+station+" "+msg,true).local;
+  const words=phase==="ramp"?"taxi":phase==="land"?"cleared to land":"cleared for takeoff";
+  const clearance=words+" runway one four left";
+  for(const [a,b] of [[us,other],[other,us]]){
+    for(const msg of [
+      a+" with that "+b+" you "+clearance,
+      a+" with that "+b+" "+clearance,
+      a+" "+clearance+" that for "+b,
+      a+" with that taxi clearance for "+b,
+    ]){
+      const p=check(msg);
+      assert.equal(p.act,answer,msg+" "+JSON.stringify(p));
+      if(!answer)assert(p.issue);
+      assert.equal(w.need,phase);
+    }
+  }
+  if(phase==="land"){
+    const pos=us+" with that "+other+" in sight "+clearance;
+    assert.equal(check(pos).act,"land");
+    assert.equal(check(us+" with that wind "+clearance).act,"land");
+  }
+  assert(!inspectCall(w,flight.help().example,true).local.issue);
 }
 // Exercise the manual control path as well as ordinary taxi and
 // takeoff readbacks. An unclear ID must not release a taxi step.

@@ -1,5 +1,5 @@
-import {pathReplay} from "./call-motion.js?v=3cd1d0f8c5";
-import {gold,blue,warn,quiet,paper,draw,flip,label,box,arrow,track,aircraft,field,runwayTag,windName,art,dot,ring} from "./call-art.js?v=3cd1d0f8c5";
+import {pathReplay} from "./call-motion.js?v=3f6b64518b";
+import {gold,blue,warn,quiet,paper,draw,flip,label,box,arrow,track,aircraft,field,runwayTag,windName,art,dot,ring} from "./call-art.js?v=3f6b64518b";
 
 // The airplane is always at the moment of the selected radio call. Do not
 // advance it on a timer while the student is reading or listening.

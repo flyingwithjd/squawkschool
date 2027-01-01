@@ -1,7 +1,7 @@
 // Fictional operators on the two towered fields. An airline trip uses its
 // company name and flight number, never an N-number or a shortened suffix.
-import {speakRunway} from "../radio/js/callsign.js?v=3cd1d0f8c5";
-import {ends,taxiName} from "./runways.js?v=3cd1d0f8c5";
+import {speakRunway} from "../radio/js/callsign.js?v=3f6b64518b";
+import {ends,taxiName} from "./runways.js?v=3f6b64518b";
 
 const trip=(name,number,words,model,voice)=>({
   id:"airline-"+number,call:name+" "+number,short:name,tail:number,

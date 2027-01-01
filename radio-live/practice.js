@@ -1,7 +1,7 @@
-import {radioVoice,renderVoiceButton,voiceLabel,voiceTransfer,needsVoice} from "./voice-setup.js?v=3cd1d0f8c5";
-import {practiceDeck,readWords,checkReading} from "./phonetics.js?v=3cd1d0f8c5";
-import {microphone,localWords,playback} from "./practice-audio.js?v=3cd1d0f8c5";
-import {icon} from "./icons.js?v=3cd1d0f8c5";
+import {radioVoice,renderVoiceButton,voiceLabel,voiceTransfer,needsVoice} from "./voice-setup.js?v=3f6b64518b";
+import {practiceDeck,readWords,checkReading} from "./phonetics.js?v=3f6b64518b";
+import {microphone,localWords,playback} from "./practice-audio.js?v=3f6b64518b";
+import {icon} from "./icons.js?v=3f6b64518b";
 
 const $=id=>document.getElementById(id);
 const phrase="172SP";

@@ -1,5 +1,5 @@
-import {speakRunway} from "../radio/js/callsign.js?v=3cd1d0f8c5";
-import {turnSide} from "../radio/js/frequency-pilot.js?v=3cd1d0f8c5";
+import {speakRunway} from "../radio/js/callsign.js?v=3f6b64518b";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=3f6b64518b";
 
 // When the pilot has read back the operation but two details are
 // outstanding, keep only the words actually spoken. A new clearance,

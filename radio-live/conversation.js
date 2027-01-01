@@ -1,13 +1,13 @@
 // Private, synchronous second reading of a pilot transmission. The scorer only
 // knows words. The original evaluator owns identity, positions, numeric data,
 // readbacks and all authority to move. Never substitute the expected answer.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=3cd1d0f8c5";
-import {classify,combine} from "./pilot-intent.js?v=3cd1d0f8c5";
-import {currentOffer,answerOffer,reviewReply} from "./dialogue.js?v=3cd1d0f8c5";
-import {namedTraffic} from "../radio/js/pilot-meaning.js?v=3cd1d0f8c5";
-import {trafficReview} from "./traffic-report.js?v=3cd1d0f8c5";
-import {speechTerms} from "./pilot-features.js?v=3cd1d0f8c5";
-import {radioPrefixes} from "../radio/js/callsign.js?v=3cd1d0f8c5";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=3f6b64518b";
+import {classify,combine} from "./pilot-intent.js?v=3f6b64518b";
+import {currentOffer,answerOffer,reviewReply} from "./dialogue.js?v=3f6b64518b";
+import {namedTraffic} from "../radio/js/pilot-meaning.js?v=3f6b64518b";
+import {trafficReview} from "./traffic-report.js?v=3f6b64518b";
+import {speechTerms} from "./pilot-features.js?v=3f6b64518b";
+import {radioPrefixes} from "../radio/js/callsign.js?v=3f6b64518b";
 
 // The first registration has already been identified. Match the full
 // pilot and traffic vocabulary, including multi-word aircraft names, to

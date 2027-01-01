@@ -1,11 +1,11 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=3cd1d0f8c5";
-import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=3cd1d0f8c5";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=3cd1d0f8c5";
-import {inboundRange} from "./frequency-arrivals.js?v=3cd1d0f8c5";
-import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=3cd1d0f8c5";
-import {departureBearing,straightThen} from "./departure.js?v=3cd1d0f8c5";
+import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=3f6b64518b";
+import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=3f6b64518b";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=3f6b64518b";
+import {inboundRange} from "./frequency-arrivals.js?v=3f6b64518b";
+import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=3f6b64518b";
+import {departureBearing,straightThen} from "./departure.js?v=3f6b64518b";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});
@@ -237,6 +237,14 @@ function conflictingID(digits,w){
     // clipped correction. Do not accept a runway clearance on that basis.
     const gap=before.match(/\baircraftid ([a-z]+) $/)?.[1];
     const direct=before.endsWith("aircraftid ")||gap===cs.bodyLower.at(-1)||singleSpeaker&&gap?.length===1;
+    // Several noisy words can fall between two different introductions.
+    // A second aircraft type with its own number needs clarification,
+    // except when a pilot is reporting position or giving way to traffic.
+    const bridge=before.match(/\baircraftid ((?:[a-z]+ )+)$/)?.[1]?.trim()||
+      after.match(/^([a-z]+(?: [a-z]+)*) aircraftid\b/)?.[1];
+    if(singleSpeaker&&bridge&&body.length>=4&&!describesTraffic.test(after)&&
+       !bridge.split(" ").some(t=>referencesTraffic.test(t))&&
+       !/\b(?:of|by|from|about|type|model|next|giving|looking|along)\b/.test(bridge))return true;
     if(direct&&singleSpeaker&&!describesTraffic.test(after)&&
        (!/^n(?: ?\d|ov )/.test(match[0])||/^\d{3,5}$/.test(body)))return true;
     if(!validTail(body)&&!/^[1-9]\d{2,3}[a-z]{1,2}$/.test(body))continue;
@@ -375,6 +383,14 @@ function asksRunwayInUse(identity,w,voice){
   return /^(?:(?:departure|landing|arrival) )?(?:runway|parallel) (?:(?:(?:can|could|should|will|would|do) (?:we|i)|(?:we|i) (?:should|can|could)) (?:expect|plan(?: on| for)?)|to expect|(?:are we|am i) (?:expecting|planning on)|will it be)$/.test(plan);
 }
 
+// The mic sometimes hears “was that November … you cleared” as
+// “with that November … cleared”. Check the address on either side
+// of a clearance. The identified speaker may already be masked.
+const clearanceAddress=new RegExp(
+  "\\b(?:with that|that (?:(?:taxi|takeoff|landing) )?(?:clearance )?(?:for|four|4)|did you mean) "+
+  "(?:(?:(?:"+radioPrefixes.join("|").toLowerCase()+") )?aircraftid\\b|"+idLabel.source+")"
+);
+
 // Confirmation questions can contain every word of a valid readback.
 // Resolve the question against the *outstanding* call before a route,
 // heading or runway parser gets a chance to act on those words.
@@ -383,6 +399,8 @@ function checkingInstruction(s,text,voice,parallel,digits){
   // word order, even “is it three two left” without the word runway.
   const runway=/\b(?:runway|active|parallel)\b/.test(s)||/\b\d{1,2} ?(?:left|right|[lr])\b/.test(digits);
   const clearance=/\b(?:cleared|clearance|cross(?:ing)?|hold(?:ing)? short|line up|taxi via)\b/.test(s);
+  if(voice&&(clearance||/\btaxi\b/.test(s))&&clearanceAddress.test(digits)&&
+     !/\b(?:in sight|in view|following|giving way|behind|on (?:short )?final)\b/.test(s))return true;
   if(runway&&/\b(?:what|which)(?: is| s)? (?:(?:my|our|the|current|expected|active|landing|departing|departure|arrival|takeoff) )*(?:runway|parallel|active)\b/.test(s))return true;
   if(runway||clearance){
     if(/\b(?:is it|was it|(?:could|would|will) (?:it|that|this) be|(?:should|can|could|will|would|do) (?:i|we) (?:expect|plan on|plan for)|are we expecting|am i expecting)\b/.test(s))return true;

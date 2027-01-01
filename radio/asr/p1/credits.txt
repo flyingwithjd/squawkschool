@@ -1,4 +1,4 @@
-Squawk School aviation recognition beta · P13
+Squawk School aviation recognition beta · P16
 For simulation and student practice only. Speech recognition is imperfect.
 The model can omit words or substitute similar sounds, especially in free-form
 speech. Review the transcript when unsure. Use Type for unsupported vocabulary.
@@ -73,6 +73,9 @@ https://huggingface.co/kyutai/tts-1.6b-en_fr
 https://huggingface.co/kyutai/tts-voices
 P13 recalibrates “double” and “triple” on the existing P10 model.
 It uses synthetic calls and contrasts with a digit omitted or repeated.
+P16 adds two acoustic scores for pilots correcting an aircraft ID.
+Training included 800 new synthetic calls and earlier training examples.
+All 32 student registrations were excluded from those 800 calls.
 No Squawk School student recordings were used in training.
 
 ONNX Runtime Web 1.23.2 by Microsoft Corporation, MIT.

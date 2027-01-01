@@ -1,6 +1,6 @@
-import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=3cd1d0f8c5";
-import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=3cd1d0f8c5";
-import {repeatedIdentifier} from "./replies.js?v=3cd1d0f8c5";
+import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=3f6b64518b";
+import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=3f6b64518b";
+import {repeatedIdentifier} from "./replies.js?v=3f6b64518b";
 
 // Use a complete alternate reading of an ID that was actually spoken.
 // A runway, frequency, number, negative or instruction can never be

@@ -6,7 +6,8 @@ import {recognizeP8,runwayRetry} from './phrases.mjs?v=3';
 import {extendHead,extendPhrases,filterNovel,rootEvidence,joinFragments} from './vocabulary.mjs?v=2';
 import {speechWindow,limitFloor} from './signal.mjs?v=2';
 import {tuneSpeech} from './tuning.mjs?v=1';
-import {modelStore,files,modelURL,downloadSize} from "../../js/pilot-pack.mjs?pack=13";
+import {extendSpeechGraph,priorSize,modelSize,restartEvidence,linksIDs} from './restart.mjs?v=1';
+import {modelStore,files,modelURL,downloadSize} from "../../js/pilot-pack.mjs?pack=16";
 ort.env.wasm.numThreads=1;
 const store=modelStore();
 let saved=true;
@@ -76,7 +77,7 @@ async function readFile(file,cachedOnly,target){
   if(pos!==target.length)throw Error('Encoder length mismatch');
   return target;
 }
-let engine, words, context, language, window400, filters, fragments, checkEnd;
+let engine, words, context, language, window400, filters, fragments, checkEnd, checkRestart;
 
 // Match the 16 kHz, 25 ms Hann window and 10 ms hop used in training.
 const cos=[],sin=[],rev=[];
@@ -143,7 +144,6 @@ async function init(cachedOnly){
     return row;
   });
   ort.env.wasm.wasmBinary=await unpack('runtime.bin',cachedOnly);
-  const modelSize=70029887;
   const bytes=new Uint8Array(modelSize);
   await unpack('pilot.bin',cachedOnly,bytes.subarray(0,68446507));
 
@@ -153,7 +153,7 @@ async function init(cachedOnly){
   tuneSpeech(patch,await unpack('speech-v13.bin',false));
   const headerSize=32, headOffset=67207444;
   const headerStart=4+new DataView(patch.buffer).getUint32(0,true);
-  if(patch.length-headerStart-headerSize!==modelSize-headOffset)throw Error('Model mismatch');
+  if(patch.length-headerStart-headerSize!==priorSize-headOffset)throw Error('Model mismatch');
   ({words,context}=JSON.parse(new TextDecoder().decode(patch.subarray(4,headerStart))));
   if(words.length!==1375 || words[0]!=='' ||
      context.ids.length!==words.length || context.protected.length!==words.length){
@@ -166,6 +166,7 @@ async function init(cachedOnly){
   extendPhrases(words,language);
   fragments=rootEvidence(words);
   checkEnd=endEvidence(words);
+  checkRestart=restartEvidence(words);
   // A multiplier or decimal separator can change the value even if all
   // spoken digits agree. Protect those words in timing disputes too.
   for(const word of ['hundred','thousand','point','decimal','correction','crossing','holding','wait','takeoff','landing']){
@@ -174,6 +175,7 @@ async function init(cachedOnly){
   }
   bytes.set(patch.subarray(headerStart,headerStart+headerSize));
   bytes.set(patch.subarray(headerStart+headerSize),headOffset);
+  extendSpeechGraph(bytes,await unpack('restart-v16.bin',false));
   engine=await ort.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
 }
 function finish(passes,contextual){
@@ -193,29 +195,35 @@ async function decode(pcm,contextual){
   const speech=speechWindow(pcm);
   if(!speech)return {text:'',confidence:0};
   const start=performance.now();
-  const firstPass=await listen(speech,contextual);
-  // The encoder steps by 80 ms. A half-step of leading silence lets short
-  // syllables land in different frames. Reuse the same model and cap work
-  // on slow devices and long calls. No extra microphone access.
-  if(firstPass[0].total>=.90 || performance.now()-start>1200 || speech.length>12*16000){
-    return finish([firstPass],contextual);
+  const cache=new Map();
+  // Preserve both readings of the same audio when the two acoustic
+  // scores fire. No timing is sent through the encoder more than once.
+  async function read(offset,original){
+    if(!cache.has(offset)){
+      const pcm=offset?new Float32Array(speech.length+offset):speech;
+      if(offset)pcm.set(speech,offset);
+      cache.set(offset,await listen(pcm,contextual));
+    }
+    const pass=cache.get(offset);
+    return original&&pass.original||pass;
   }
-  function shifted(offset){
-    const pcm=new Float32Array(speech.length+offset);
-    pcm.set(speech,offset);
-    return listen(pcm,contextual);
+  async function collect(original){
+    // The encoder steps by 80 ms. A half-step of leading silence lets
+    // short syllables land in different frames. Limit work on phones.
+    const first=await read(0,original);
+    if(first[0].total>=.90 || performance.now()-start>1200 || speech.length>12*16000)return [first];
+    const second=await read(640,original);
+    const passes=[first,second];
+    if(first[0].key!==second[0].key&&speech.length<=8*16000&&performance.now()-start<800){
+      passes.push(await read(960,original));
+      if(performance.now()-start<800&&runwayRetry(words,passes))passes.push(await read(320,original));
+    }
+    return passes;
   }
-  const second=await shifted(640);
-  // A final 60 ms offset is useful only on short, disputed calls. Keep
-  // the original two-pass budget on slower phones and long recordings.
-  const disputed=firstPass[0].key!==second[0].key;
-  const third=disputed && speech.length<=8*16000 && performance.now()-start<800
-    ? await shifted(960) : undefined;
-  const passes=third?[firstPass,second,third]:[firstPass,second];
-  if(third && performance.now()-start<800 && runwayRetry(words,passes)){
-    passes.push(await shifted(320));
-  }
-  return finish(passes,contextual);
+  const passes=await collect(false);
+  const proposed=finish(passes,contextual);
+  if(!passes.some(p=>p.original)||linksIDs(proposed.text))return proposed;
+  return finish(await collect(true),contextual);
 }
 async function listen(pcm,contextual){
   const audio_signal=features(pcm);
@@ -223,12 +231,19 @@ async function listen(pcm,contextual){
   const out=await engine.run({audio_signal,length});
   const p=out[engine.outputNames[0]];
   if(p.dims[2]!==words.length)throw Error('Vocabulary mismatch');
-  filterNovel(p.data,words.length);
-  const ranked=rankWords(p.data,words.length,24,.0003);
-  ranked.roots=fragments(p.data);
-  if(contextual)ranked.ending=checkEnd(p.data);
+  const plain=checkRestart(p.data,out.restart.data);
   const symbols=out[engine.outputNames[1]];
-  ranked.groups=heardGroups(symbols.data,symbols.dims[2]);
+  const groups=heardGroups(symbols.data,symbols.dims[2]);
+  function rank(data){
+    filterNovel(data,words.length);
+    const reading=rankWords(data,words.length,24,.0003);
+    reading.roots=fragments(data);
+    if(contextual)reading.ending=checkEnd(data);
+    reading.groups=groups;
+    return reading;
+  }
+  const ranked=rank(p.data);
+  if(plain)ranked.original=rank(plain);
   return ranked;
 }
 self.onmessage=async({data})=>{

@@ -1,8 +1,8 @@
 // Speech recognition runs in the browser. Only the same short phrase that
 // the desktop parser selects for a second reading can reach this service.
 // There is no microphone, generic inference URL or recording upload route.
-import {loadBank} from "./phrase-bank.js?v=3cd1d0f8c5";
-import {bankInfo} from "./phrase-version.js?v=3cd1d0f8c5";
+import {loadBank} from "./phrase-bank.js?v=3f6b64518b";
+import {bankInfo} from "./phrase-version.js?v=3f6b64518b";
 
 // The bank contains only original simulator examples. An exact phrase hit
 // returns the same full scores as a server request. The flight still
