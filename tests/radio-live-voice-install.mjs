@@ -2,6 +2,8 @@
 // request is replaced. A truncated model must fail before any mic can open.
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
+import {files} from "../radio/js/pilot-pack.mjs";
+const head=Object.keys(files).find(x=>x.startsWith("head-"));
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
 const url=new URL("../radio/",process.env.RADIO_URL||"http://127.0.0.1:8765/radio/").href;
 const executablePath=process.env.CHROME_PATH||(process.platform==="darwin"?
@@ -47,7 +49,7 @@ try{
   assert.deepEqual(assets,[]);
   assert.deepEqual(requests,[]);
   const first=()=>assets.filter(name=>name==="pilot.bin").length;
-  await p.route("**/head-v7.bin",r=>r.fulfill({body:Buffer.alloc(64)}),{times:1});
+  await p.route(url=>url.pathname.endsWith("/"+head),r=>r.fulfill({body:Buffer.alloc(64)}),{times:1});
   await button.click();
   await phase("error");
   assert.match(await button.innerText(),/Retry download/);
@@ -57,7 +59,7 @@ try{
   assert.match(await button.innerText(),/Test microphone/);
   assert.ok(!await p.locator("#warmup").isVisible());
   assert.equal(first(),1,"Verified model data should survive a retry");
-  assert.equal(assets.filter(name=>name==="head-v7.bin").length,2);
+  assert.equal(assets.filter(name=>name===head).length,2);
   await button.click();
   await p.waitForSelector("#warmup[open]");
   assert.match(await p.innerText("#practice-tip"),/One seven two Sierra Papa/);

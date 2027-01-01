@@ -1,9 +1,9 @@
 // A valid sequence of words can still be a question, a quotation or a
 // refusal. This pass can ONLY ask for clarification. The original parser
 // retains all authority, including the airplane, runway and route checks.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=0a1d61a406";
-import {uncertainReply,otherAircraft} from "./current-speaker.js?v=0a1d61a406";
-import {speechTerms} from "./pilot-features.js?v=0a1d61a406";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=d0f191212a";
+import {uncertainReply,otherAircraft} from "./current-speaker.js?v=d0f191212a";
+import {speechTerms} from "./pilot-features.js?v=d0f191212a";
 
 const monitored=new Set([
   "lineup","takeoff","land","via","taxiCopy","park","taxiLimit","cross","exitCross","exit","hold","limit","proceed",
@@ -109,8 +109,14 @@ export function reviewAction(world,text,voice,p,model){
     return ask(w,true);
   if(uncertainReply(words,p.act==="taxiCopy"&&p.progressive))return ask(w,ctaf);
   if(!model||words.split(" ").length<3)return p;
-  if(model.inspect)model.inspect(words,true);
-  const result=model.sentence===words?model.result?.turn:null;
+  // "Skyhawk ... is turning base" loses its subject when the verified
+  // registration is removed for the language service. Preserve the
+  // subject only when it actually occurs there. "Is anyone on base?"
+  // and reports about other pilots must stay questions or reports.
+  const subject=ctaf&&words.startsWith("is ")&&/\baircraftid is\b/.test(spoken)
+    ?speechTerms(spoken.replace(/\baircraftid is\b/,"we are")):words;
+  if(model.inspect)model.inspect(subject,true);
+  const result=model.sentence===subject?model.result?.turn:null;
   // An unrelated model answer, a late arrival and an invalid probability
   // leave the rule decision untouched. Scores never complete a readback.
   if(result&&Number.isFinite(result.current)&&result.current>=0&&result.current<.1&&

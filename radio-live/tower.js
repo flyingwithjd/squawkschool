@@ -1,17 +1,17 @@
 // Controller-initiated questions are separate turns, never movement
 // authority. A plan can change while a runway is still unavailable.
-import {extendForTraffic} from "./traffic-delays.js?v=0a1d61a406";
-import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=0a1d61a406";
-import {namedTraffic} from "../radio/js/pilot-meaning.js?v=0a1d61a406";
-import {namesExitRunway} from "../radio/js/frequency-position.js?v=0a1d61a406";
-import {clearAtExit} from "./taxi-readback.js?v=0a1d61a406";
-import {planExitCrossing,withBravoRequest,useBravoRequest} from "./exit-crossing.js?v=0a1d61a406";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=0a1d61a406";
-import {point} from "../radio/js/frequency-motion.js?v=0a1d61a406";
-import {sector} from "./routes.js?v=0a1d61a406";
-import {trackHeading} from "./radar.js?v=0a1d61a406";
-import {draw} from "./channel.js?v=0a1d61a406";
-import {checkDepartureWait} from "./departure-queue.js?v=0a1d61a406";
+import {extendForTraffic} from "./traffic-delays.js?v=d0f191212a";
+import {directions,intention,turnSide} from "../radio/js/frequency-pilot.js?v=d0f191212a";
+import {namedTraffic} from "../radio/js/pilot-meaning.js?v=d0f191212a";
+import {namesExitRunway} from "../radio/js/frequency-position.js?v=d0f191212a";
+import {clearAtExit} from "./taxi-readback.js?v=d0f191212a";
+import {planExitCrossing,withBravoRequest,useBravoRequest} from "./exit-crossing.js?v=d0f191212a";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=d0f191212a";
+import {point} from "../radio/js/frequency-motion.js?v=d0f191212a";
+import {sector} from "./routes.js?v=d0f191212a";
+import {trackHeading} from "./radar.js?v=d0f191212a";
+import {draw} from "./channel.js?v=d0f191212a";
+import {checkDepartureWait} from "./departure-queue.js?v=d0f191212a";
 
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|able|ready|we can|can do|that works|wilco|correct|sure|accept|we will|we ll take it|i can|we are)\b/;
 const no=/\b(?:negative|no|nope|unable|cannot|can t|won t|not ready|not able|need (?:more|a minute|another)|stand by)\b/;

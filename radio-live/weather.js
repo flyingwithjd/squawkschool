@@ -1,12 +1,13 @@
-import {speakRunway} from "../radio/js/callsign.js?v=0a1d61a406";
-import {conditions} from "../radio/data/frequency-calls.js?v=0a1d61a406";
-import {towerAtis,weatherReport} from "../radio/data/regional.js?v=0a1d61a406";
+import {speakRunway} from "../radio/js/callsign.js?v=d0f191212a";
+import {reportTake} from "./crew.js?v=d0f191212a";
+import {conditions} from "../radio/data/frequency-calls.js?v=d0f191212a";
+import {towerAtis,weatherReport} from "../radio/data/regional.js?v=d0f191212a";
 
 const surface={observedUTC:"1853",temp:19,dew:6,altimeter:"30.01",ceiling:null};
 // The complete weather take follows the same observed wind as Tower.
 // Summit has its own ATIS and does not share Liberty’s information bank.
-export function metroAtis(f,index){
-  const {word,wind,speed}=conditions[index];
+export function metroAtis(f,index,word=conditions[index].word){
+  const {wind,speed}=conditions[index];
   const report=weatherReport({...surface,windDir:wind,windSpd:speed});
   const intro=`${f.name} information ${word}. `;
   const close=`. Read back all runway hold short instructions. Advise on initial contact you have information ${word}.`;
@@ -27,7 +28,7 @@ export function fieldBroadcast(f,wx){
     const intro=f.name+" automated weather observation. ";
     return {text:intro+report.text,tts:intro+report.tts,...f.rw===f.baseRw?{}:{take}};
   }
-  if(victorOpen(f))return metroAtis(f,f.report.info);
+  if(victorOpen(f))return metroAtis(f,f.report.info,wx.atisWord);
   if(!f.parallel){
     const {text,tts}=towerAtis(wx,f.name).broadcast;
     // The original Liberty phrase bank has only Bravo and Foxtrot on
@@ -52,6 +53,7 @@ export function observation(w){
   Object.assign(wx,surface,{windSpd:wx.windSpeed});
   const station=w.airport.freqs[key];
   const line={...fieldBroadcast(f,wx),role:key,station:key,speaker:station.label,key:"weather."+key};
+  if(f.tower&&f.cast?.info)line.voiceClip=reportTake(f);
   w.air.book.set(line.key,line);
   return {...line,freq:station.freq};
 }

@@ -32,9 +32,16 @@ for(const [field,wind,seed] of [["KSQM",320,1],["KSQM",320,3],["KSQX",50,1]]){
       help+" Runway "+bad+" for one lap",
       help+" and one four for one circuit",
       help+" for two one touch and go",
-      help+" for one circuit northbound",
       help+" for two touch and goes, cleared for takeoff"
     ])assert.ok(w.preview(request,voice).issue,request);
+    // Both plans were stated. Keep the hold, ask the student to choose
+    // and preserve the position that was already supplied.
+    const conflict=w.preview(help+" for one circuit northbound",voice);
+    assert.equal(conflict.act,"departureCheck");
+    assert.equal(conflict.ask,"askLocal");
+    assert.equal(conflict.position,true);
+    assert.equal(conflict.depart,null);
+    assert.ok(!w.takingOff&&w.own.phase==="hold");
   }
   const report=help+" for two touch and goes";
   assert.equal(s.send(report,{voice:true}).depart,"closed");

@@ -1,18 +1,18 @@
 // Keep a partial readback only for the controller, frequency visit, and
 // instruction that heard it. Clearance logic remains in the flight world.
 // A diagnostic check can choose a question, never a successful readback.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=0a1d61a406";
-import {speakRunway} from "../radio/js/callsign.js?v=0a1d61a406";
-import {altitudeWords} from "../radio/js/altitude-coach.js?v=0a1d61a406";
-import {headingWords,numberWords,radarFrequency} from "./radar-lines.js?v=0a1d61a406";
-import {heard} from "./restate.js?v=0a1d61a406";
-import {taxiName,limitName} from "./taxi-clearances.js?v=0a1d61a406";
-import {towerPair,finishPair} from "./tower-pair.js?v=0a1d61a406";
-import {studentPrompt} from "./student-coach.js?v=0a1d61a406";
-import {arrivalCheck,inboundExample} from "./arrival-check.js?v=0a1d61a406";
-import {turnSide} from "../radio/js/frequency-pilot.js?v=0a1d61a406";
+import {clippedTaxiwayStop,evaluateTransmission} from "../radio/js/evaluator.js?v=d0f191212a";
+import {speakRunway} from "../radio/js/callsign.js?v=d0f191212a";
+import {altitudeWords} from "../radio/js/altitude-coach.js?v=d0f191212a";
+import {headingWords,numberWords,radarFrequency} from "./radar-lines.js?v=d0f191212a";
+import {heard} from "./restate.js?v=d0f191212a";
+import {taxiName,limitName} from "./taxi-clearances.js?v=d0f191212a";
+import {towerPair,finishPair} from "./tower-pair.js?v=d0f191212a";
+import {studentPrompt} from "./student-coach.js?v=d0f191212a";
+import {arrivalCheck,inboundExample} from "./arrival-check.js?v=d0f191212a";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=d0f191212a";
 
-const acts={taxiRead:"taxiCopy",via:"via",proceed:"via",bayExit:"leaveBay",taxiLimit:"via",takeoff:"takeoff",lineup:"lineup",
+const acts={taxiRead:"taxiCopy",via:"via",proceed:"via",bayExit:"leaveBay",taxiLimit:"via",limit:"limit",first:"limit",second:"second",takeoff:"takeoff",lineup:"lineup",
   land:"land",vector:"vector",radarCode:"setCode",exit:"exit",switch:"switch",entryInstruction:"entryInstruction"};
 const promptOnly=new Set(["follow","exitOnly","extendUp","extend","reportNext","reportPoint","park","bay","last","continue","bayHold","surfaceHold"]);
 const reports=new Set(["report","base","final"]);
@@ -39,7 +39,7 @@ function assignment(w){
     if(!t||!t.assign||t.wait||t.runwayChange||t.cross)return;
     return t.rw;
   }
-  if(["via","proceed","bayExit","taxiLimit"].includes(w.need)&&w.station==="ground"&&!w.field.metro||
+  if(["via","proceed","bayExit","taxiLimit","limit"].includes(w.need)&&w.station==="ground"&&!w.field.metro||
      ["takeoff","lineup","land","entryInstruction"].includes(w.need)&&w.station==="tower")return w.field.rw;
 }
 function currentOrder(world,w){
@@ -146,10 +146,33 @@ function askRunway(w,body,fits){
 function segment(part,keep,reply,example,title,detail,append=false){
   return question({part,keep,reply,example,title,detail,append});
 }
+// Carry only the pilot's verified route, never the clipped stop or
+// the words used to test it. This path cannot authorize a crossing.
+function taxiwayPart(body,stop,fits,local){
+  const clipped=clippedTaxiwayStop(body);
+  if(!local&&!clipped)return;
+  const split=body.match(/\bhold(?:ing)? short\b.*/);
+  if(split&&!limitOnly.test(split[0]))return;
+  const via=body.slice(0,(clipped||split)?.index??body.length).trim();
+  if(!via)return;
+  if(local){
+    const lane=trim(via.replace(runwayPart," "));
+    if(!/^(?:(?:taxi|taxiing|via|continue|continuing|turn|turning|right|left|on|onto|taxiway) )*(?:alpha|alfa|a|bravo|b)$/.test(lane))return;
+  }
+  const example="Hold short of "+limitName(stop);
+  if(!fits(via+" "+example))return;
+  const detail="Ground copied your route. Read back “"+example+"” with your call sign. Stay stopped.";
+  return segment("hold",via,split?"readStop"+stop:"repeatHold",example,"Read back the hold point",detail,true);
+}
 function taxiPart(w,body,fits){
+  if(w.station!=="ground")return;
+  if(w.field.id==="KSQM"&&["limit","first","second"].includes(w.need))
+    return taxiwayPart(body,w.need==="second"?w.field.ops.entry:w.field.ops.off,fits,true);
+  if(w.need!=="taxiRead")return;
   const order=w.surfaceRoute?.issued;
   if(!order||order.wait||order.runwayChange||order.cross||order.bay||!order.route||order.split)return;
   const pieces=body.split(/\bhold(?:ing)? short\b/);
+  if(pieces.length===1&&taxiName[order.hold])return taxiwayPart(body,order.hold,fits,false);
   if(pieces.length!==1+Number(!!order.hold))return;
   let via=pieces[0];
   // Keep a good route only if the sole error is one non-crossing
@@ -399,7 +422,7 @@ export function readbackTurn(world,raw,voice,p,review){
   // clearance turn above can pair it with the hold already spoken.
   if(p.missingHold)return p;
   const next=(w.station==="tower"?towerQuestion(body):askRunway(w,body,fits))||
-    (w.need==="taxiRead"&&taxiPart(w,body,fits))||
+    taxiPart(w,body,fits)||
     radarPart(w,body,fits);
   if(next?.focus?.part==="runway"&&pending?.part==="runway"&&
      next.focus.rw===pending.rw&&next.focus.reply==="readAssignment")

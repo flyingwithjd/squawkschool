@@ -1,16 +1,19 @@
 // One speech engine per radio tab, across practice, the briefing and flights.
 // The initial check is cache metadata only. Nothing opens the microphone here.
-import {pilotSpeech} from "../radio/js/pilot-speech.js?v=0a1d61a406";
-import {downloadSize} from "../radio/js/pilot-pack.mjs?pack=8";
-import {icon} from "./icons.js?v=0a1d61a406";
+import {pilotSpeech} from "../radio/js/pilot-speech.js?v=d0f191212a";
+import {downloadSize} from "../radio/js/pilot-pack.mjs?pack=9";
+import {icon} from "./icons.js?v=d0f191212a";
 
 let engine;
 export function radioVoice(){return engine??=pilotSpeech({defer:true});}
 export const voiceSize=Math.round(downloadSize/1e6)+" MB";
+const update=p=>p.missingBytes>0&&p.missingBytes<downloadSize/2;
+export const voiceTransfer=p=>!update(p)?voiceSize:
+  p.missingBytes<1e6?Math.ceil(p.missingBytes/1000)+" KB":(p.missingBytes/1e6).toFixed(1)+" MB";
 export const needsVoice=p=>p.phase==="needed"||p.phase==="error";
 export function voiceLabel(p){
   if(p.phase==="error")return "Retry download";
-  if(p.phase==="needed")return "Download voice";
+  if(p.phase==="needed")return update(p)?"Update voice":"Download voice";
   if(p.phase==="loading"&&p.progress<100)return "Downloading "+p.progress+"%";
   if(p.phase==="unavailable")return "Voice unavailable";
   return p.phase==="checking"?"Checking voice…":"Preparing voice…";
@@ -24,8 +27,8 @@ export function renderVoiceButton(){
   const detail=ready?(p.saved?"Voice ready":"Ready for this visit"):
     p.phase==="unavailable"?"Type calls in flight":
     p.phase==="error"?"Check connection":
-    p.phase==="needed"?voiceSize+" · Required for mic":
-    p.phase==="loading"&&p.progress<100?voiceSize+" voice pack":"On this device";
+    p.phase==="needed"?voiceTransfer(p)+" · Required for mic":
+    p.phase==="loading"&&p.progress<100?voiceTransfer(p)+(update(p)?" update":" voice pack"):"On this device";
   const busy=!ready&&!needsVoice(p)&&p.supported;
   button.setAttribute("aria-disabled",String(!ready&&!needsVoice(p)));
   button.setAttribute("aria-busy",String(busy));
@@ -42,6 +45,6 @@ export function renderVoiceButton(){
   button.style.setProperty("--downloaded",p.progress+"%");
   // Announce phase changes without reading out each percent.
   const live=document.getElementById("voice-notice");
-  const update=p.phase==="loading"?"Downloading the voice pack.":action+". "+detail+".";
-  if(live&&live.textContent!==update)live.textContent=update;
+  const message=p.phase==="loading"?"Downloading the voice pack.":action+". "+detail+".";
+  if(live&&live.textContent!==message)live.textContent=message;
 }

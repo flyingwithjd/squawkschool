@@ -15,7 +15,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090d13">
-<meta name="build" content="0a1d61a406">
+<meta name="build" content="d0f191212a">
 <meta name="squawk-inference" content="transcript">
 <script>window.sqsGateTimer=setTimeout(()=>document.documentElement.classList.add("boot-slow"),6000)</script>
 <meta name="robots" content="noindex, nofollow">
@@ -25,16 +25,17 @@
 <title>Squawk Radio · Squawk School</title>
 <link rel="preload" href="../fonts/Inter-Latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/IBMPlexMono-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/app.css?v=0a1d61a406">
-<link rel="stylesheet" href="../radio-live/live.css?v=0a1d61a406">
-<link rel="stylesheet" href="../radio-live/home.css?v=0a1d61a406">
-<link rel="stylesheet" href="../radio-live/com.css?v=0a1d61a406">
-<link rel="stylesheet" href="../radio-live/pilot.css?v=0a1d61a406">
-<link rel="stylesheet" href="../radio-live/practice.css?v=0a1d61a406">
+<link rel="stylesheet" href="../css/app.css?v=d0f191212a">
+<link rel="stylesheet" href="../radio-live/live.css?v=d0f191212a">
+<link rel="stylesheet" href="../radio-live/home.css?v=d0f191212a">
+<link rel="stylesheet" href="../radio-live/com.css?v=d0f191212a">
+<link rel="stylesheet" href="../radio-live/pilot.css?v=d0f191212a">
+<link rel="stylesheet" href="../radio-live/practice.css?v=d0f191212a">
+<link rel="stylesheet" href="../radio-live/flight-deck.css?v=d0f191212a">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script type="module" src="../js/gate.js?v=0a1d61a406" onerror="document.documentElement.classList.add('boot-error')"></script>
-<script type="module" src="../radio-live/entry.js?v=0a1d61a406" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="../js/gate.js?v=d0f191212a" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="../radio-live/entry.js?v=d0f191212a" onerror="document.documentElement.classList.add('boot-error')"></script>
 </head>
 <body class="squawk-radio">
 <div id="gate" class="gate">
@@ -148,7 +149,7 @@
       </div>
       <div class="chart">
         <canvas id="map" tabindex="0" role="group" aria-label="Simulated airport and traffic" aria-describedby="map-guide"></canvas>
-        <span id="map-guide" hidden>Drag or use arrow keys to pan. Pinch, scroll, or press plus and minus to zoom. Choose an aircraft to follow it. In pilot mode tap to plan a route, then use the bar under the map to move. The target resets your view and zoom. F fits traffic and Home resets the view.</span>
+        <span id="map-guide" hidden>Drag or use arrow keys to pan. Pinch, scroll, or press plus and minus to zoom. Zoom in to see taxi point names on touchscreens. Choose an aircraft to follow it. In pilot mode tap to plan a route, then use the bar under the map to move. The target resets your view and zoom. F fits traffic and Home resets the view.</span>
         <div class="map-tools" id="map-tools">
           <button id="view" type="button" class="map-ctrl" aria-controls="views" aria-expanded="false" title="Views and aircraft"></button>
           <button id="recenter" type="button" class="icon"></button>
@@ -174,7 +175,7 @@
         <div id="pilot-actions" class="pilot-actions"></div>
       </div>
       <div class="instruments">
-        <div class="ident"><i data-icon="plane"></i><b id="callsign"></b></div>
+        <button id="identity" class="ident" type="button" aria-haspopup="dialog"><i data-icon="plane"></i><b id="callsign"></b></button>
         <div id="position"></div>
         <div class="alt" id="alt"></div>
         <button id="runway-key" type="button" aria-haspopup="dialog" hidden>
@@ -210,11 +211,6 @@
       </div>
       <div class="radio-keys">
         <div id="quick-freq" role="group" aria-label="Tune a station"></div>
-        <div id="radio-tools" hidden>
-          <button id="pad-toggle" class="icon" type="button" aria-label="Flight notepad" aria-controls="notepad" aria-expanded="false" title="Flight notepad" data-icon="pencil"></button>
-          <button id="cc" class="icon" type="button" aria-label="Toggle captions" data-icon="cc" title="Captions"></button>
-          <button id="log" class="icon" type="button" aria-label="Radio log" data-icon="log" title="Radio log"></button>
-        </div>
       </div>
       <div class="preflight" id="ready">
         <div class="brief-text">
@@ -233,10 +229,18 @@
         </div>
       </div>
       <div class="on-air" id="on-air" hidden>
-        <div class="calls" id="calls" aria-live="polite" aria-relevant="additions text"></div>
+        <div class="air-status">
+          <div id="calls" role="status" aria-live="polite" aria-atomic="true"></div>
+          <div id="radio-tools" hidden>
+            <button id="pad-toggle" class="text" type="button" aria-label="Flight notes" aria-controls="notepad" aria-expanded="false" title="Flight notes"><i data-icon="pencil"></i><span>Notes</span></button>
+            <button id="log" class="text" type="button" aria-label="History · Pause and review transmissions" aria-haspopup="dialog" title="Pause and review transmissions"><i data-icon="history"></i>History</button>
+          </div>
+        </div>
+        <p id="current-caption" aria-live="polite" hidden></p>
         <div id="notepad" hidden>
           <label for="scratch">Notes</label>
           <textarea id="scratch" rows="2" spellcheck="false" aria-label="Flight notes" autocomplete="off" autocapitalize="characters" autocorrect="off" maxlength="1200" placeholder="Jot down the clearance…"></textarea>
+          <button id="notes-done" type="button" class="text">Done</button>
         </div>
         <div class="controls" id="controls">
           <div class="interaction" id="interaction" hidden></div>

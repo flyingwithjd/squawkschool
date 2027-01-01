@@ -1,4 +1,4 @@
-import {gold,blue,warn,paper,quiet,mint,draw,fill,group,pos,flip,many,label,box,ring,arrow,track,dot,aircraft,art,field,runwayTag,birds} from "./call-art.js?v=0a1d61a406";
+import {gold,blue,warn,paper,quiet,mint,draw,fill,group,pos,flip,many,label,box,ring,arrow,track,dot,aircraft,art,field,runwayTag,birds} from "./call-art.js?v=d0f191212a";
 
 function clouds(){
   const d="M-56 3Q-55 -13 -40 -13Q-45 -34 -22 -33Q-5 -66 18 -34Q43 -36 44 -13Q60 -13 59 3Z";

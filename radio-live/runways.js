@@ -1,9 +1,9 @@
-import {crewFor} from "./contacts.js?v=0a1d61a406";
+import {crewFor} from "./contacts.js?v=d0f191212a";
 // Fixed pavements and simulated observations. A weather draw belongs to
 // a flight, including a long listen before joining and any taxi-backs.
 // No active instruction can be changed by opening Help or retuning COM.
-import {draw} from "./random.js?v=0a1d61a406";
-import {spellString} from "../radio/js/callsign.js?v=0a1d61a406";
+import {draw} from "./random.js?v=d0f191212a";
+import {spellString} from "../radio/js/callsign.js?v=d0f191212a";
 
 export const taxiName={A:"Alpha",B:"Bravo",C:"Charlie",D:"Delta",E:"Echo",F:"Foxtrot",G:"Golf",
   H:"Hotel",J:"Juliet",K:"Kilo",L:"Lima",M:"Mike",N:"November",P:"Papa",R:"Romeo",S:"Sierra",
@@ -81,10 +81,11 @@ export function flightForecasts(id,mission){
 export function dispatch(field,config){
   const all=flightForecasts(field.id,config.mission);
   const requested=all.find(wx=>wx.wind===Number(config.wind));
-  const report=requested??all[Math.floor(draw(config,"observation")*all.length)];
+  const wx=requested??all[Math.floor(draw(config,"observation")*all.length)];
+  const report=field.tower&&config.cast?.info?{...wx,word:config.cast.info}:wx;
   const parallel=field.metro&&config.mission==="exit-crossing"?1:draw(config,"parallel")<.5?0:1;
   const ops=inUse(field.id,report.wind,report.speed,parallel);
-  return {...operatingField(field,ops),report,crew:crewFor(field,config.seed)};
+  return {...operatingField(field,ops),report,crew:crewFor(field,config.seed),cast:config.cast};
 }
 export function arrivalSector(field,straight,overhead){
   const dir=parseInt(field.rw)*10+(straight?180:(field.side==="right"?90:-90)+(overhead?180:0));

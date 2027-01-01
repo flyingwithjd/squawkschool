@@ -63,15 +63,12 @@
 /* Keep map, route and push-to-talk visible together on smaller phones. */
 @media(max-width:600px) and (max-height:780px) and (orientation:portrait){
   body.active.map-open:has(#pilot-bar:not([hidden])) .scene+#radio{flex:0 1 auto;min-height:0;max-height:54dvh}
-  body.active.map-open:has(#pilot-bar:not([hidden])) #radio:has(#cc[aria-pressed=false]) #calls{flex:0 1 46px;min-height:35px;height:46px}
-  body.active.map-open:has(#pilot-bar:not([hidden])) #radio:has(#cc[aria-pressed=false]):has(#call-example:not([hidden])) #calls{min-height:0}
   body.active.map-open:has(#pilot-bar:not([hidden])) .brief h1{font-size:12px;max-height:2.3em;overflow:hidden}
   body.active.map-open:has(#pilot-bar:not([hidden])) .mic-foot:has(#back-mic[hidden]){display:none}
   body.active.map-open:has(#pilot-bar:not([hidden])) #notepad{min-height:40px}
   body.active.map-open:has(#pilot-bar:not([hidden])) #scratch{height:40px;min-height:36px;padding-block:3px}
 }
 @media(max-height:640px) and (orientation:portrait){
-  body.active.map-open:has(#pilot-bar:not([hidden])) #radio:has(#cc[aria-pressed=false]) #calls{display:none}
   body.active.map-open:has(#pilot-bar:not([hidden])) .scene .chart{min-height:130px}
   body.active.map-open:has(#pilot-bar:not([hidden])) .fieldline{min-height:37px}
   body.active.map-open:has(#pilot-bar:not([hidden])) .instruments{min-height:32px}

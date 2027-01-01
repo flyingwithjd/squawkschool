@@ -41,3 +41,16 @@ export function speechWindow(pcm){
   const speech=pcm.subarray(Math.max(first-10,0)*320,(last+11)*320);
   return gain===1?speech:speech.map(x=>x*gain);
 }
+
+// In a noisy recording, padding and tiny dropouts can sit far below
+// the background in a filter band. Left alone, those frames dominate
+// its variance. Limit only that low tail before mean/variance scaling.
+// The 15th percentile is measured separately for each log-mel band.
+export function limitFloor(data,start,work){
+  const n=work.length;
+  work.set(data.subarray(start,start+n));
+  work.sort();
+  const rank=(n-1)*.15,i=Math.floor(rank);
+  const floor=work[i]+(rank-i)*(work[Math.min(i+1,n-1)]-work[i])-1.8;
+  for(let j=start,end=start+n;j<end;j++)if(data[j]<floor)data[j]=floor;
+}

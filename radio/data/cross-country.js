@@ -1,9 +1,9 @@
 // Each airport keeps its own weather, runway plan and controllers. Only the
 // airplane, radio log, task history and the user's progress cross the time jump.
-import {MISSION_CATALOG,journey,secondLeg,buildAwosBroadcast} from "./missions.js?v=0a1d61a406";
-import {controllerScript} from "./controller-calls.js?v=0a1d61a406";
-import {fieldJourneys} from "./field-exchanges.js?v=0a1d61a406";
-import {AIRPORTS} from "./airports.js?v=0a1d61a406";
+import {MISSION_CATALOG,journey,secondLeg,buildAwosBroadcast} from "./missions.js?v=d0f191212a";
+import {controllerScript} from "./controller-calls.js?v=d0f191212a";
+import {fieldJourneys} from "./field-exchanges.js?v=d0f191212a";
+import {AIRPORTS} from "./airports.js?v=d0f191212a";
 
 const outbound=MISSION_CATALOG.find(m=>m.id==="sqr-cold-dep");
 const overhead=fieldJourneys.find(m=>m.id==="radio-twin-overhead");

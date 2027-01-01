@@ -1,11 +1,11 @@
-import {degrees} from "./runways.js?v=0a1d61a406";
-import {esc} from "../js/core/util.js?v=0a1d61a406";
-import {locationOf} from "./flight.js?v=0a1d61a406";
-import {line,ink,dot} from "./aerodrome.js?v=0a1d61a406";
+import {degrees} from "./runways.js?v=d0f191212a";
+import {esc} from "../js/core/util.js?v=d0f191212a";
+import {locationOf} from "./flight.js?v=d0f191212a";
+import {line,ink,dot} from "./aerodrome.js?v=d0f191212a";
 
 export {esc};
 export const $=id=>document.getElementById(id);
-import {icon} from "./icons.js?v=0a1d61a406";
+import {icon} from "./icons.js?v=d0f191212a";
 export {icon};
 export const time=s=>[Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,"0")).join(":");
 export const channel=freq=>(+freq).toFixed(3);
@@ -66,36 +66,28 @@ export function entry(q,{cc=true,current=false,replay=false,contact=null}={}){
     <div class="line-meta">${speaker}${tag}<time>${time(q.time)}</time>${play}</div>${station}${body}${tip}${error}
   </article>`;
 }
-export function renderLog(flight,options){
-  const w=flight.world;
-  const messages=w.air.received.filter(q=>q.visit===w.com.visit&&q.station===w.tuned).slice(-5);
-  const cc=options.cc;
-  const last=$("calls");
-  const nearEnd=last.scrollHeight-last.scrollTop-last.clientHeight<35;
-  if(!messages.length){
-    html("calls",`<div class="quiet">${icon("radio")}<span>Listening on ${channel(w.freq)}…</span></div>`);
-  }else{
-    if(last._html){last.replaceChildren();last._html=null;}
-    // Append once, so the screen reader doesn't announce all previous
-    // transmissions each time a microphone opens or closes.
-    for(const child of [...last.children])if(!messages.some(q=>q.serial===+child.dataset.n))child.remove();
-    const traffic=flight.traffic;
-    for(const q of messages){
-      const current=w.air.active?.serial===q.serial;
-      let row=last.querySelector('[data-n="'+q.serial+'"]');
-      // Link the speaker to this visit only. A reused tail number in an
-      // old transmission must not jump to a different arrival.
-      const actor=traffic.get(q.actor);
-      const contact=actor&&q.time>=actor.appeared?actor:null;
-      if(!row)last.insertAdjacentHTML("beforeend",entry(q,{cc,current,contact}));
-      else{
-        row.toggleAttribute("data-live",current);
-        if(q.key!=="pilot"&&cc!==!!row.querySelector("p")||!!contact!==!!row.querySelector("[data-follow]"))
-          row.outerHTML=entry(q,{cc,current,contact});
-      }
-    }
+// Use the received copy, including mid-call tuning and clipped audio.
+// A completed call stays in History, never as a stale live speaker.
+export function renderSpeaker(flight,{captions,transmitting}){
+  const w=flight.world,air=w.air;
+  const last=air.received.at(-1);
+  const heard=last?.visit===w.com.visit&&last.station===w.tuned&&!last.cut?last:null;
+  const live=!transmitting&&heard&&air.active?.serial===heard.serial?heard:null;
+  const actor=live&&!live.remote&&flight.traffic.get(live.actor);
+  const name=transmitting?"You":live?live.speaker:"Listening";
+  const speaker=actor&&live.time>=actor.appeared?
+    `<button type="button" data-follow="${esc(actor.id)}" aria-label="Follow ${esc(name)} on the map"><b>${esc(name)}</b>${icon("locate",15)}</button>`:
+    `<b>${esc(name)}</b>`;
+  attr("calls","data-state",transmitting?"tx":live?"rx":"idle");
+  html("calls",icon("radio",21)+speaker+(live?.own?'<span class="tag">To you</span>':""));
+  // Muting the radio, losing audio, or opting in shows only one call.
+  // Keep the text readable in the gap until a new transmission begins.
+  const copy=captions&&heard&&!transmitting?heard.text:"";
+  if($("current-caption").textContent!==copy){
+    text("current-caption",copy);
+    $("current-caption").scrollTop=0;
   }
-  if(nearEnd||w.air.active?.own||messages.at(-1)?.key==="pilot"||options.reset)last.scrollTop=last.scrollHeight;
+  show("current-caption",!!copy);
 }
 export function heightTrace(){
   let at=-1,points=[];

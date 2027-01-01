@@ -184,8 +184,12 @@ for(const [W,H] of sizes)for(const {u,v,horizontal,side,rwy,twy} of runwayHolds)
   const c=canvas(W,H,cam),m=c.getTransform();
   const tools=controls(W,H).map(b=>[(b.x-m.e)/m.a,(b.y-m.f)/m.d,b.w/m.a,b.h/m.d]);
   drawMetro(c,p,k,0,null,tools);
-  assert.ok(c.text.some(s=>s.color==="#fffaf5"&&s.text===rwy&&s.opacity>=.75&&Math.hypot(s.x-u,s.y-v)<35),
-    "Missing runway sign on "+twy+" at "+rwy+" "+W+"x"+H);
+  // The overhead map reads across the painted 14/32 thresholds.
+  // Leave the airport's cockpit-oriented sign data unchanged.
+  const displayed=!horizontal&&rwy.includes("-")?
+    (rwy.includes("14R")?"14R-32L":"14L-32R"):rwy;
+  assert.ok(c.text.some(s=>s.color==="#fffaf5"&&s.text===displayed&&s.opacity>=.75&&Math.hypot(s.x-u,s.y-v)<35),
+    "Missing runway sign on "+twy+" at "+displayed+" "+W+"x"+H);
   holds++;
 }
 for(const [W,H] of sizes)for(const strip of [liberty,liberty.upper])for(const t of strip.connectors){

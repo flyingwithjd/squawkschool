@@ -1,17 +1,18 @@
-import {voiceLabel,voiceSize} from "./voice-setup.js?v=0a1d61a406";
-import {closingCall,announce} from "./last-call.js?v=0a1d61a406";
-import {nextStep,practiceHint} from "./guidance.js?v=0a1d61a406";
-import {tuner} from "./tuner.js?v=0a1d61a406";
-import {Flight,configuration,locationOf} from "./flight.js?v=0a1d61a406";
-import {compassName} from "./routes.js?v=0a1d61a406";
-import {pilotPanel} from "./pilot-panel.js?v=0a1d61a406";
-import {createChart} from "./chart.js?v=0a1d61a406";
-import {flightSlots} from "./flight-slots.js?v=0a1d61a406";
-import {warmLanguage} from "./service.js?v=0a1d61a406";
-import {Receiver} from "./receiver.js?v=0a1d61a406";
-import {callExamples} from "./call-examples.js?v=0a1d61a406";
-import {sheets} from "./sheets.js?v=0a1d61a406";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=0a1d61a406";
+import {voiceLabel,voiceTransfer} from "./voice-setup.js?v=d0f191212a";
+import {closingCall,announce} from "./last-call.js?v=d0f191212a";
+import {nextStep,practiceHint} from "./guidance.js?v=d0f191212a";
+import {tuner} from "./tuner.js?v=d0f191212a";
+import {Flight,configuration,locationOf} from "./flight.js?v=d0f191212a";
+import {assignFlight} from "./roster.js?v=d0f191212a";
+import {compassName} from "./routes.js?v=d0f191212a";
+import {pilotPanel} from "./pilot-panel.js?v=d0f191212a";
+import {createChart} from "./chart.js?v=d0f191212a";
+import {flightSlots} from "./flight-slots.js?v=d0f191212a";
+import {warmLanguage} from "./service.js?v=d0f191212a";
+import {Receiver} from "./receiver.js?v=d0f191212a";
+import {callExamples} from "./call-examples.js?v=d0f191212a";
+import {sheets} from "./sheets.js?v=d0f191212a";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderSpeaker,heightTrace} from "./ui.js?v=d0f191212a";
 
 const key="sqs.radio.live.v1";
 function read(name){
@@ -20,7 +21,8 @@ function read(name){
 function preferences(){
   const prior=read("sqs.radio.v1"),p=read(key);
   const start=configuration({tail:p.tail??prior.tail,type:p.type??prior.type,seed:100});
-  return {tail:start.tail,type:start.type,hints:p.hints!==false,pauseReplies:p.pauseReplies===true,cc:p.cc===true,notes:p.notes!==false,fast:p.fast===true,clean:(p.clean??prior.clean)===true,
+  return {tail:start.tail,type:start.type,rotate:p.rotate??(start.tail==="N172SP"),
+    hints:p.hints!==false,pauseReplies:p.pauseReplies===true,cc:p.cc===true,notes:p.notes!==false,fast:p.fast===true,clean:(p.clean??prior.clean)===true,
     volume:Math.max(.1,Math.min(1,Number(p.volume??prior.radioVolume)||.84)),
     overlap:["off","busy"].includes(p.overlap??prior.overlap)?p.overlap??prior.overlap:"occasional",
     rate:[.8,.9,1,1.1].includes(p.rate??prior.rate)?p.rate??prior.rate:1};
@@ -47,6 +49,7 @@ export function createRadio(){
   // Only bring the radio into view for a deliberate step into the
   // controls. A live transmission or a COM change must not move the map.
   function revealControls(){
+    if(document.body.classList.contains("phone-flight"))return;
     if(document.body.classList.contains("map-open")){
       const receiver=$("radio");
       receiver.scrollTop=receiver.scrollHeight;
@@ -66,12 +69,11 @@ export function createRadio(){
   let shownReply,stopAnnouncement;
   // Notes never enter the PTT buffer, even on a frequency change. They
   // belong to this flight and remain available for the flight review.
-  let taxiCaptions=null;
+  let taxiCaptions=null,phoneNotes=false;
   const captions=()=>taxiCaptions??prefs.cc;
   function notepad(open){
     show("notepad",open);
     attr("pad-toggle","aria-expanded",open);
-    $("calls").scrollTop=$("calls").scrollHeight;
     changed();
   }
   function tune(next){
@@ -108,12 +110,15 @@ export function createRadio(){
     $("calls")._html="";
     alert("");closeViews();
     panel.close();
+    config=assignFlight(config,prefs);
     flight=new Flight({...config,controls:config.controls==="auto"?"auto":"pilot"},action==="monitor");
     w=flight.world;rx.setFlight(flight);
     $("map").closest(".scene").classList.toggle("metro",!!w.field.metro);
     $("scratch").value="";
+    phoneNotes=false;
+    $("pad-toggle").removeAttribute("data-filled");
     taxiCaptions=w.taxiPractice&&!flight.monitoring?false:null;
-    notepad(prefs.notes);
+    notepad(live&&phone.matches?phoneNotes:prefs.notes);
     trace=heightTrace();
     const url=new URL(location.href);
     url.searchParams.delete("airport");
@@ -151,13 +156,59 @@ export function createRadio(){
     typed=!rx.input.supported||rx.input.denied;
     rx.resume();
     dirty=true;render();
-    adaptPilotLayout();
   }
-  const tightPilot=matchMedia("(max-height: 535px) and (orientation: landscape), (max-height: 780px) and (orientation: portrait) and (max-width: 600px)");
+  const phone=matchMedia("(max-width:860px), (max-height:540px) and (max-width:1024px)");
+  let mapFull=false;
+  const viewport=window.visualViewport;
+  // Safari can pan the visual viewport instead of resizing the page when
+  // its keyboard opens. Keep the field and Send in the visible portion.
+  function fitEntry(){
+    const body=document.body;
+    const editing=body.classList.contains("phone-flight")&&[$("scratch"),$("words")].includes(document.activeElement);
+    const height=viewport?.height??innerHeight;
+    // A hardware keyboard (especially on a tablet) leaves the map in view.
+    body.classList.toggle("phone-keyboard",editing&&(height<innerHeight-70||height<280||height<520&&innerWidth<540));
+    if(editing&&viewport&&Math.abs(viewport.scale-1)<.01){
+      body.style.setProperty("--edit-height",viewport.height+"px");
+      body.style.setProperty("--edit-top",viewport.offsetTop+"px");
+    }else{
+      body.style.removeProperty("--edit-height");
+      body.style.removeProperty("--edit-top");
+    }
+  }
   function adaptPilotLayout(){
-    if(live&&w?.pilot&&!flight.monitoring&&tightPilot.matches&&!document.body.classList.contains("map-open"))expand(true);
+    const compact=live&&phone.matches,body=document.body;
+    if(compact!==body.classList.contains("phone-flight"))
+      notepad(compact?phoneNotes:prefs.notes);
+    body.classList.toggle("phone-flight",compact);
+    body.classList.toggle("map-open",mapFull&&!compact);
+    body.classList.toggle("phone-zoom",mapFull&&compact);
+    const label=compact?"Pause and flight options":"Pause flight";
+    attr("pause","aria-label",label);attr("pause","title",label);
+    // Reparent the original mute switch, preserving playback and focus.
+    const anchor=compact||body.classList.contains("map-open")?$("pause"):$("settings");
+    if(anchor.previousElementSibling!==$("sound"))anchor.before($("sound"));
+    fitEntry();
   }
-  tightPilot.addEventListener("change",adaptPilotLayout);
+  phone.addEventListener("change",adaptPilotLayout);
+  viewport?.addEventListener("resize",fitEntry);
+  viewport?.addEventListener("scroll",fitEntry);
+  for(const id of ["scratch","words"]){
+    $(id).addEventListener("focus",fitEntry);
+    $(id).addEventListener("blur",fitEntry);
+  }
+  // WebKit blurs a textarea on mouse-down, including the synthetic mouse
+  // event after a tap. Keep the button in place until its click is sent.
+  $("flight").addEventListener("mousedown",e=>{
+    if(phone.matches&&e.target.closest("button")&&[$("scratch"),$("words")].includes(document.activeElement))
+      e.preventDefault();
+  });
+  $("notes-done").onclick=()=>{
+    $("scratch").blur();
+    $("pad-toggle").focus({preventScroll:true});
+    phoneNotes=false;notepad(false);
+  };
+  $("scratch").oninput=()=>$("pad-toggle").toggleAttribute("data-filled",!!$("scratch").value.trim());
   const panels=sheets({prefs,save,rx,captions,examples,setCaptions(v){if(taxiCaptions===null)prefs.cc=v;else taxiCaptions=v;},get flight(){return flight;},get live(){return live;},
     enter,begin,resume:slots.resume,changed,fitRoute:points=>chart?.fitRoute(points),tuneWeather:()=>{tuneWeather();revealControls();},
     refresh(){lastTime=0;dirty=true;render();}});
@@ -170,12 +221,8 @@ export function createRadio(){
   }
   function expand(yes){
     closeViews();
-    if(yes!==document.body.classList.contains("map-open")){
-      // The mast is hidden in map view. Keep the same mute control in reach
-      // without interrupting a transmission or changing audio state.
-      (yes?$("pause"):$("settings")).before($("sound"));
-      document.body.classList.toggle("map-open",yes);
-    }
+    mapFull=yes;
+    adaptPilotLayout();
     const label=yes?"Restore layout":"Expand map";
     attr("expand","aria-pressed",yes);attr("expand","aria-label",label);attr("expand","title",label);
     html("expand",icon(yes?"shrink":"expand"));
@@ -246,10 +293,11 @@ export function createRadio(){
     const busy=!!active?"Listen for a gap.":"";
     const note=rx.waiting?"Call queued. Flight paused until the radio responds.":typed?(busy||(p.denied?"Mic blocked. You can type.":"Enter to transmit.")):
       phase?(state==="talking"?"Release to send.":state==="opening"?"Allow microphone access to speak.":""):
-      mode?voiceSize+" · Required to use your mic.":need?"You can type while voice loads.":
+      mode?voiceTransfer(p)+" · Required to use your mic.":need?"You can type while voice loads.":
       (busy||"Hold the mic or Space while you speak.");
     text("status",conflict?"A CTAF call doesn’t give you priority.":
       w.canRecoverLanding&&!state&&$("call-prompt").hidden?(w.incursion.instruction?"Traffic on the runway. Go around.":"No landing clearance. Go around."):w.radioLocked?(w.incursion.cue||w.incursion.title):note);
+    $("status").toggleAttribute("data-essential",!!(typed||need||rx.waiting||w.radioLocked||conflict||w.canRecoverLanding||state==="opening"));
   }
   function interaction(){
     let box="";
@@ -302,7 +350,10 @@ export function createRadio(){
     text("finish",monitor?"Stop listening":"End flight");
     show("preview-call",prefs.hints&&!live&&flight.com.onChannel);
     show("ready",!live);show("on-air",live);
-    document.body.classList.toggle("active",live);
+    if(document.body.classList.contains("active")!==live){
+      document.body.classList.toggle("active",live);
+      adaptPilotLayout();
+    }
     attr("sound","aria-pressed",rx.muted);
     const action=rx.muted?"Unmute radio":"Mute radio";
     attr("sound","aria-label",action);attr("sound","title",action);
@@ -323,6 +374,9 @@ export function createRadio(){
     $("callsign").parentElement.classList.toggle("speaking",!!speaker&&speaker===target&&!!w.air.active);
     const position=monitor?target?locationOf(w,target):"Local traffic":locationOf(w);
     text("callsign",monitor?target?.actor.call||contact:w.cs.displayFull);
+    $("identity").disabled=monitor||!!rx.state;
+    $("identity").title=monitor?"":"Hear your callsign";
+    attr("identity","aria-label",monitor?target?.actor.call||contact:"Hear your callsign, "+w.cs.displayFull);
     show("contact-strip",!!target&&!monitor);
     if(target&&!monitor)html("contact-strip",`<b>${esc(target.actor.call)}</b><span>${esc(locationOf(w,target))}</span><span>${trafficAlt(target)}</span>`);
     roster();
@@ -367,6 +421,9 @@ export function createRadio(){
     const signal=rx.state&&!rx.reading?"tx":rx.muted?"muted":rx.lost?"lost":w.air.active?"rx":"";
     radio.render(live,signal);
     if(!live)return;
+    // Pausing aborts a keyed mic or an in-flight evaluation. Finish that
+    // transaction first. Incoming audio itself can always be paused.
+    $("log").disabled=!!rx.state;
     examples.update(flight,prefs.hints&&nextStep(flight),rx.state);
     show("join",monitor);show("work",!monitor&&!w.receivingWeather);
     if(monitor){
@@ -380,9 +437,7 @@ export function createRadio(){
     }
     interaction();
     if(!monitor)micStatus();
-    attr("cc","aria-pressed",captions()||rx.lost||rx.muted);
-    $("cc").disabled=rx.muted||rx.lost;
-    renderLog(flight,{cc:captions()||rx.lost||rx.muted});
+    renderSpeaker(flight,{captions:captions()||rx.lost||rx.muted,transmitting:rx.state==="talking"});
   }
   function textJoin(s){
     const inner=$("join-btn").querySelector("span");
@@ -441,7 +496,8 @@ export function createRadio(){
   on("start",()=>begin(revealControls));
   for(const id of ["preview-call","next-step"])on(id,()=>open("help"));
   on("runway-key",()=>open("signs"));
-  on("free",()=>enter({...flight.config,mission:"free",start:"ramp",seed:null}));
+  on("identity",()=>open("identity"));
+  on("free",()=>enter({...flight.config,mission:"free",start:"ramp",seed:null,cast:null}));
   function listen(){
     const {active,standby}=flight.com,{returnStation}=flight;
     enter(flight.config,"monitor");
@@ -473,14 +529,11 @@ export function createRadio(){
   for(const id of ["help","settings","pause","log","new"])on(id,()=>open(id));
   on("finish",()=>{if(flight.monitoring)enter(flight.config);else open("end");});
   on("sound",()=>rx.mute(!rx.muted));
-  on("cc",()=>{
-    if(taxiCaptions===null){prefs.cc=!prefs.cc;save();}
-    else{taxiCaptions=!taxiCaptions;changed();}
-  });
   on("pad-toggle",()=>{
-    prefs.notes=$("notepad").hidden;
-    notepad(prefs.notes);
-    save();
+    const opening=$("notepad").hidden;
+    if(phone.matches)phoneNotes=opening;
+    else{prefs.notes=opening;save();}
+    notepad(opening);
     if(!$("notepad").hidden)$("scratch").focus({preventScroll:true});
   });
   $("scratch").onkeydown=e=>{
@@ -494,7 +547,7 @@ export function createRadio(){
     const a=button&&flight.traffic.get(button.dataset.follow);
     if(a)chart.track(a);
   };
-  on("expand",()=>expand(!document.body.classList.contains("map-open")));
+  on("expand",()=>expand(!mapFull));
   on("zoom-in",()=>chart.zoom(1.55));
   on("zoom-out",()=>chart.zoom(1/1.55));
   // A second press (including a double tap) resets the pilot zoom.
@@ -561,7 +614,7 @@ export function createRadio(){
     if(e.key==="Escape"&&!rx.state&&!rx.paused&&!$("pilot-chooser").open&&examples.hide()){
       e.preventDefault();$("example-toggle").focus({preventScroll:true});return;
     }
-    if(e.key==="Escape"&&!rx.state&&!$("sheet").open&&document.body.classList.contains("map-open")){
+    if(e.key==="Escape"&&!rx.state&&!$("sheet").open&&mapFull){
       expand(false);$("expand").focus({preventScroll:true});return;
     }
     if(!live||rx.paused||flight.monitoring||w.done||e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
@@ -600,12 +653,14 @@ export function createRadio(){
     cancelAnimationFrame(frame);
     panel.close();expand(false);chart.destroy();alert("");
     document.body.classList.remove("active");
+    adaptPilotLayout();
     flight=w=chart=null;
     lastTime=0;
   }
   function display(config,action="brief",append=false){
     leave();
-    enter({...config,type:prefs.type,tail:prefs.tail},action,append);
+    const shared=!append&&/^\d{1,10}$/.test(String(config.seed));
+    enter(assignFlight(config,prefs,shared),action,append);
     // Free flight starts by monitoring local traffic. A focused
     // exercise opens on the frequency of the pilot’s first call.
     if(action==="monitor"&&flight.mission.free&&w.field.tower&&w.tuned!=="tower")tune("tower");

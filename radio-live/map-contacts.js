@@ -1,8 +1,24 @@
 // Label the bearing at the edge of the viewport. Slide along that edge
 // when two planes line up, keeping every contact independently selectable.
-import {box,ink,clamp} from "./aerodrome.js?v=0a1d61a406";
+import {box,ink,clamp} from "./aerodrome.js?v=d0f191212a";
 
 export const cross=(a,b,pad=0)=>a.x<b.x+b.w+pad&&a.y<b.y+b.h+pad&&a.x+a.w+pad>b.x&&a.y+a.h+pad>b.y;
+// Clip the short segment against the other signs/contacts before
+// accepting a position. Prefer an unobstructed alternative when one fits.
+export function crossesInk({x,y,r=7},b,ink){
+  const dx=clamp(x,b.x,b.x+b.w)-x,dy=clamp(y,b.y,b.y+b.h)-y;
+  const d=Math.hypot(dx,dy);
+  if(d<r+5)return false;
+  for(const q of ink){
+    const u=q.x-x,v=q.y-y;
+    if(u<=0&&u+q.w>=0&&v<=0&&v+q.h>=0)continue;
+    if(!dx&&(u>0||u+q.w<0)||!dy&&(v>0||v+q.h<0))continue;
+    const t0=Math.max(r/d,dx?(u+(dx<0?q.w:0))/dx:0,dy?(v+(dy<0?q.h:0))/dy:0);
+    const t1=Math.min(1,dx?(u+(dx<0?0:q.w))/dx:1,dy?(v+(dy<0?0:q.h))/dy:1);
+    if(t1>t0+.001)return true;
+  }
+  return false;
+}
 const priority=m=>(m.own?8:0)+(m.focus?4:0)+(m.live?2:0);
 const dist=(a,x,y)=>Math.hypot(Math.max(a.x-x,0,x-a.x-a.w),Math.max(a.y-y,0,y-a.y-a.h));
 export function pickContact(hits,{x,y},touch){

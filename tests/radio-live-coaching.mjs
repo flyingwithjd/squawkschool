@@ -58,8 +58,12 @@ for(const [field,mission] of [["KSQM","free"],["KSQX","inbound"]]){
   s.until(()=>!w.pending&&!air.busy&&!!air.lastOwn);
   assert.equal(step(s)[0],"Weather");
   listen(false);
-  assert.equal(step(s)[0],"Weather");
-  assert.ok(!example(s));
+  assert.equal(w.observation.received,false);
+  assert.equal(w.observation.leftEarly,true);
+  assert.deepEqual(step(s),["Your turn","Confirm the ATIS letter"]);
+  assert.match(flight.help().detail,/If you have the current report/);
+  assert.ok(example(s).includes(word));
+  assert.ok(w.preview(example(s).replace(word,"Zulu")).issue);
   listen(true);
   assert.deepEqual(step(s),["Your turn","Confirm the ATIS letter"]);
   assert.match(flight.help().detail,new RegExp(w.label+".*"+word));
@@ -177,8 +181,12 @@ for(const field of ["KSQA","KSQT"]){
   const s=pilot({field,mission:"free",start:"hold",seed:1}),{w,air}=s;
   const depart=example(s).replace(/holding short of (Runway .+?) at [^,]+ for traffic/i,
     "departing $1, staying in "+w.field.side+" traffic");
-  assert.equal(w.preview(depart).act,"depart");
-  s.send(depart,{issue:true});
+  const unsafe=pilot({field,mission:"free",start:"hold",seed:1});
+  assert.equal(w.preview(depart).incursion,"ctaf");
+  unsafe.send(depart,{issue:true});
+  assert.equal(unsafe.w.incursion.kind,"ctaf");
+  assert.equal(step(unsafe)[0],"Stop");
+  assert.match(step(unsafe)[1],/final/);
   assert.equal(w.own.phase,"hold");
   assert.deepEqual(step(s),["Listen","Check runway traffic"]);
   s.until(()=>!w.ahead&&!w.blocked&&!air.busy);

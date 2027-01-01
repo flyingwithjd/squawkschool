@@ -1,9 +1,9 @@
-import {towerStations} from "./controller-voices.js?v=0a1d61a406";
-import {buildCallsign, spellString, VALID_LETTERS} from "./callsign.js?v=0a1d61a406";
-import {trafficPilot} from "./traffic-voices.js?v=0a1d61a406";
-import { lessons } from "../data/decisions.js?v=0a1d61a406";
-import {termify} from "./terms.js?v=0a1d61a406";
-import { esc } from "../../js/core/util.js?v=0a1d61a406";
+import {towerStations} from "./controller-voices.js?v=d0f191212a";
+import {buildCallsign, spellString, VALID_LETTERS} from "./callsign.js?v=d0f191212a";
+import {trafficPilot} from "./traffic-voices.js?v=d0f191212a";
+import { lessons } from "../data/decisions.js?v=d0f191212a";
+import {termify} from "./terms.js?v=d0f191212a";
+import { esc } from "../../js/core/util.js?v=d0f191212a";
 
 // Use the station voices for actual Tower calls within the listening
 // drills. General narration, traffic and other frequencies stay separate.

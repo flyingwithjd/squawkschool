@@ -54,11 +54,15 @@ function fly(s,hesitate=0){
 }
 
 const arrival={seed:338,mission:"free",start:"arrival",wind:50};
-// Previously the six-mile check-in, followed by a second arrival,
-// blocked this midfield start for minutes. With full Tower sign-offs
-// this pilot checks in outside the Delta at about 385 seconds.
+// Locate the six-mile check-in before the entry clearance. Different
+// voices and radio pauses change the exact time of that transmission.
+function beforeEntry(){
+  const s=monitor(arrival,270,.9),{w}=s;
+  s.until(()=>[...w.planes.values()].some(a=>a.phase==="arriving"&&!a.joinedPattern&&w.frame.outside(a.p)),245);
+  return s;
+}
 {
-  const s=monitor(arrival,390,.9),{w}=s;
+  const s=beforeEntry(),{w}=s;
   const inbound=[...w.planes.values()].find(a=>a.phase==="arriving");
   assert.ok(inbound&&!inbound.joinedPattern&&w.frame.outside(inbound.p));
   fly(s,9);
@@ -66,7 +70,7 @@ const arrival={seed:338,mission:"free",start:"arrival",wind:50};
 // The same pilot receiving entry instructions can still be well out
 // of the pattern. Protect its actual merge and first 20s on downwind.
 for(const waitForMerge of [false,true]){
-  const s=monitor(arrival,390,.9),{w,flight}=s;
+  const s=beforeEntry(),{w,flight}=s;
   const a=[...w.planes.values()].find(a=>a.phase==="arriving");
   s.until(()=>a.joinedPattern&&a.remaining>=45&&w.frame.outside(a.p));
   assert.ok(flight.canJoin);
@@ -85,15 +89,16 @@ for(const waitForMerge of [false,true]){
 // Every new extension starts a fresh movement segment, but the pilot
 // is already beyond the normal turn to base and remains in sequence.
 {
-  const s=monitor({mission:"option",seed:109},291,.9),{w}=s;
-  assert.ok([...w.planes.values()].some(a=>a.phase==="downwind"&&a.age<20&&
-    a.p.u>=w.frame.turnAt&&w.now-a.arrivalOrder>=20));
+  const s=monitor({mission:"option",seed:109},210,.9),{w}=s;
+  s.until(()=>[...w.planes.values()].some(a=>a.phase==="downwind"&&a.age<20&&
+    a.p.u>=w.frame.turnAt&&w.now-a.arrivalOrder>=20),735);
   fly(s);
 }
 // A succession of closed-traffic departures used to block this start
 // for over four minutes. Join behind the lead, ahead of the next lap.
 {
   const s=monitor({mission:"arrival",seed:160},377,.8);
+  s.until(()=>!s.flight.canJoin,45);
   blocked(s);
   s.until(()=>s.flight.canJoin,150);
   fly(s,9);

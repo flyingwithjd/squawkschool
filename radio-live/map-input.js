@@ -9,18 +9,25 @@ export function mapInput(canvas,map){
   const controller=new AbortController(),pointers=new Map();
   const listen=(el,type,fn,opts)=>el.addEventListener(type,fn,{signal:controller.signal,...opts});
   const on=(type,fn,opts)=>listen(canvas,type,fn,opts);
-  let origin,prior,tap,lastTap,pressed;
+  let origin,prior,tap,lastTap,pressed,holdTimer,inspecting=false;
+  const endInspect=()=>{
+    clearTimeout(holdTimer);
+    if(inspecting)map.hover?.(null);
+    inspecting=false;
+  };
   const local=e=>{
     const r=canvas.getBoundingClientRect();
     return {x:e.clientX-r.left,y:e.clientY-r.top};
   };
   const cancel=()=>{
+    endInspect();
     pointers.clear();tap=false;lastTap=pressed=null;
     canvas.removeAttribute("data-drag");
     canvas.removeAttribute("data-target");
   };
   on("pointerdown",e=>{
     if(e.button!==0||pointers.size>=2)return;
+    endInspect();
     e.preventDefault();
     canvas.focus({preventScroll:true});
     pointers.set(e.pointerId,local(e));
@@ -31,6 +38,11 @@ export function mapInput(canvas,map){
     // down and release. Follow the target the pilot originally touched.
     pressed=tap?map.pick(origin,e.pointerType!=="mouse"):null;
     if(!tap)lastTap=null;
+    // A long press can inspect even a crowded junction without adding a
+    // waypoint. A second finger, drag or cancellation takes priority.
+    if(tap&&!pressed&&e.pointerType==="touch")holdTimer=setTimeout(()=>{
+      if(tap&&map.hover?.(origin,true)){inspecting=true;lastTap=null;}
+    },390);
   });
   on("pointermove",e=>{
     if(!pointers.has(e.pointerId)){
@@ -44,6 +56,7 @@ export function mapInput(canvas,map){
     pointers.set(e.pointerId,local(e));
     const now=gesture(pointers);
     if(tap&&distance(origin,now)<(e.pointerType==="mouse"?4:7))return;
+    endInspect();
     tap=false;lastTap=null;
     canvas.setAttribute("data-drag","");
     map.move(prior,now,now.span/prior.span);
@@ -52,6 +65,8 @@ export function mapInput(canvas,map){
   on("pointerleave",()=>map.hover?.(null));
   function end(e){
     if(!pointers.delete(e.pointerId))return;
+    if(inspecting)tap=false;
+    endInspect();
     if(pointers.size){prior=gesture(pointers);tap=false;return;}
     canvas.removeAttribute("data-drag");
     const pt=local(e);

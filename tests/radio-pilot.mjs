@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {phrases} from "../radio/data/phrases.js";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
 const executablePath=process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome");
-const b=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({executablePath,args:["--enable-unsafe-swiftshader"]});
+const b=process.env.WEBKIT ? await webkit.launch({executablePath:process.env.WEBKIT_PATH}) : await chromium.launch({executablePath,args:["--enable-unsafe-swiftshader"]});
 try{
  const context=await b.newContext({viewport:{width:390,height:844}});
  const p=await context.newPage();
@@ -118,46 +118,50 @@ try{
  assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
  assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
  assert.equal(await other.evaluate(()=>window.stream===undefined && !window.browserCalls),true);
- const heads=()=>assets.filter(x=>x.endsWith("/head-v7.bin")).length;
+ const heads=()=>assets.filter(x=>x.endsWith("/head-v9.bin")).length;
  assert.equal(heads(),1);
- // A P7 installation already has the complete acoustic model. Updating
+ // An older installation already has the complete acoustic model. Updating
  // the language model must not trigger another large download.
  const packs=()=>assets.filter(x=>x.endsWith("/phrases-v8.bin")).length;
  assert.equal(packs(),1);
- await other.evaluate(async()=>{
-   const cache=await caches.open("sqs-pilot-p1");
-   const key=(await cache.keys()).find(k=>new URL(k.url).pathname.endsWith("/phrases-v8.bin"));
-   if(!key || !new URL(key.url).searchParams.has("rev"))throw Error("Missing versioned phrase model");
-   await cache.delete(key);
- });
+ // WebKit stores new downloads in IndexedDB. Exercise the same faults in
+ // both backing stores and verify that the failure was actually injected.
+ const changeModel=(file,corrupt=false,tab=other)=>tab.evaluate(async({file,corrupt})=>{
+   const {modelURL,modelStore,storedModels}=await import("./js/pilot-pack.mjs?pack=9");
+   const store=await modelStore(),key=modelURL(file);
+   if(!(await storedModels()).has(key))throw Error("Missing "+file);
+   if(file!=="pilot.bin"&&!new URL(key).searchParams.has("rev"))throw Error("Missing revision for "+file);
+   await store.forget(key);
+   if((await storedModels()).has(key))throw Error("Could not evict "+file);
+   if(corrupt){
+     if(!await store.save(key,new Uint8Array(20)))throw Error("Could not write "+file);
+     const hit=await store.read(key);
+     if((hit instanceof Response?await hit.arrayBuffer():hit)?.byteLength!==20)throw Error("Failed to corrupt "+file);
+   }
+ },{file,corrupt});
+ await changeModel("phrases-v8.bin");
  await other.reload();
  await other.waitForSelector(".rd-asr[data-phase=ready]");
  assert.equal(packs(),2);
  assert.equal(heads(),1);
  assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
  assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
- // An existing P5 or P6 installation needs the P7 classifier as well.
+ // An older installation needs the P9 classifier as well.
  await other.evaluate(async()=>{
    const c=await caches.open("sqs-pilot-p1");
    await c.put("./asr/p1/head-v5.bin",new Response(new Uint8Array(20)));
    await c.put("./asr/p1/head-v6.bin",new Response(new Uint8Array(20)));
-   const head=(await c.keys()).find(k=>new URL(k.url).pathname.endsWith("/head-v7.bin"));
-   if(!head || !new URL(head.url).searchParams.has("rev"))throw Error("Missing versioned P7 classifier");
-   await c.delete(head);
+   await c.put("./asr/p1/head-v7.bin",new Response(new Uint8Array(20)));
  });
+ await changeModel("head-v9.bin");
  await other.reload();
  await other.waitForSelector(".rd-asr[data-phase=ready]");
  assert.equal(heads(),2);
- assert.ok(!assets.some(x=>x.endsWith("/radio.json")||/head-v[23456]\.bin$/.test(x)));
+ assert.ok(!assets.some(x=>x.endsWith("/radio.json")||/head-v[234567]\.bin$/.test(x)));
  assert.equal(assets.filter(x=>x.endsWith("/pilot.bin")).length,1);
  assert.equal(assets.filter(x=>x.endsWith("/runtime.bin")).length,1);
  // Reject an invalid cached classifier, then recover with a fresh download.
- await other.evaluate(async()=>{
-   const c=await caches.open("sqs-pilot-p1");
-   const head=(await c.keys()).find(k=>new URL(k.url).pathname.endsWith("/head-v7.bin"));
-   if(!head || !new URL(head.url).searchParams.has("rev"))throw Error("Missing versioned P7 classifier");
-   await c.put(head,new Response(new Uint8Array(20)));
- });
+ await changeModel("head-v9.bin",true);
  await other.reload();
  await other.waitForSelector(".rd-asr[data-phase=error]");
  assert.match(await other.innerText("#pilot-asr"),/Retry/);
@@ -201,7 +205,7 @@ try{
  assert.ok(await fresh.isHidden("#fs-download"));
  assert.equal(await fresh.evaluate(()=>window.micCalls),0);
  assert.equal(await fresh.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
- await fresh.evaluate(async()=>{const c=await caches.open("sqs-pilot-p1");await c.delete("./asr/p1/pilot.bin")});
+ await changeModel("pilot.bin",false,fresh);
  const seen=assets.length;
  await fresh.goto(url);
  await fresh.waitForSelector(".rd-asr[data-phase=needed]");

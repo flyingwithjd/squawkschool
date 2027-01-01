@@ -1,0 +1,71 @@
+// A rotating registration is a precise identifier, never a hint to the
+// intent scorer about the answer expected by the simulation.
+import assert from "node:assert/strict";
+import {Flight} from "../radio-live/flight.js";
+import {inspectCall} from "../radio-live/receiver.js";
+import {makeCast} from "../radio-live/roster.js";
+import {AIRCRAFT_TYPES,radioPrefixes,spellString} from "../radio/js/callsign.js";
+import {tails} from "../radio-live/cast.js";
+import {pilot} from "./radio-live-driver.mjs";
+
+let guarded=0,readiness=0;
+for(const field of ["KSQM","KSQX"])for(const {id:type} of AIRCRAFT_TYPES){
+  const cfg=makeCast({rotate:false,tail:"N816CM"});
+  cfg.cast.info="Oscar";
+  const w=new Flight({field,type,mission:"free",seed:41,...cfg}).world;
+  const station=w.field.short+" Ground, ",id=w.cs.fullSpoken;
+  const ramp=w.field.metro?"north ramp":"F B O ramp";
+  const request="at the "+ramp+" with information Oscar, ready to taxi for departure to the south";
+  const first=inspectCall(w,station+id+", "+request,true);
+  assert.equal(first.local.act,"groundStart");
+  assert(first.use);
+  assert.equal(first.sentence,"at the "+(w.field.metro?"":"fbo ")+"ramp ready to taxi for departure");
+  for(const line of ["November Eight One Six Charlie Mike, "+request,request+", "+id]){
+    const r=inspectCall(w,station+line,true);
+    assert.equal(r.sentence,first.sentence,line);
+    assert.deepEqual(r.local,first.local);
+  }
+  const other=inspectCall(w,station+"November Eight One Six Charlie Papa, "+request,true);
+  assert.equal(other.local.reply,"sayFull");
+  assert(!other.use);
+  for(const traffic of [...radioPrefixes,"Bonanza","Mooney","Skylane"]){
+    const call=station+id+" behind "+traffic+" four one two mike, requesting progressive taxi";
+    assert.equal(inspectCall(w,call,true).use,false,call);
+    guarded++;
+  }
+}
+
+// Keep the previous clearance in the world. A question or a delayed
+// readiness report must never count as a completed run-up.
+for(const [i,tail] of tails.entries()){
+  const s=pilot({field:"KSQM",direction:"north",mission:"depart-ramp",seed:i%12,tail:"N"+tail,wind:140});
+  const {w,air}=s,id=w.cs.fullSpoken;
+  s.send("Liberty Ground, "+id+", with a request");
+  s.until(()=>air.active?.own);s.until(()=>!air.busy);
+  s.send("Liberty Ground, "+id+", request taxi to the run-up area");
+  s.until(()=>w.need==="spot"&&!air.busy);
+  s.drive(w=>w.need==="runupReady");
+  const side=w.field.rw==="14R"?"right":"left";
+  const done=[
+    "run up complete ready to taxi to runway one four "+side+" when able",
+    "we finished the run up","ready to taxi","engine checks are done",
+    "ground checks complete ready to proceed","we are done in the run up area",
+    "run up complete request progressive taxi","run up completed"
+  ];
+  const pending=[
+    "not all set in the run up area","we have not finished our run up","not yet ready to proceed",
+    "run up complete but not ready to taxi","run up complete but we are waiting for our passenger",
+    "something is wrong with the engine run up complete","i think my run up is complete",
+    "we will be ready to taxi when the run up is done","ready to copy","we still need another minute",
+    "need to finish checks","request progressive taxi when our run up is complete",
+    "run up not done ready to listen","we have no brakes run up complete"
+  ];
+  for(const t of [...done,...pending]){
+    for(const raw of ["liberty ground uh "+id+" "+t,t+" "+id,t+" november "+spellString(tail)]){
+      const {local}=inspectCall(w,raw,true);
+      assert.equal(local.act==="bayReady",done.includes(t),raw);
+      readiness++;
+    }
+  }
+}
+console.log("PASS",guarded,"other traffic references and",readiness,"run-up readiness checks");

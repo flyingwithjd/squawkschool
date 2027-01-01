@@ -6,14 +6,20 @@ import {gunzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
 import {recognizeP8,runwayRetry} from "../radio/asr/p1/phrases.mjs";
 import {rankWords} from "../radio/asr/p1/ctc.mjs";
+import {files} from "../radio/js/pilot-pack.mjs";
+import {extendPhrases} from "../radio/asr/p1/vocabulary.mjs";
 
 const asset=name=>readFileSync(new URL("../radio/asr/p1/"+name,import.meta.url));
-const head=gunzipSync(asset("head-v7.bin"));
+const current=Object.keys(files).find(x=>x.startsWith("head-"));
+const patch=asset(current);
+assert.equal(createHash("sha256").update(patch).digest("hex"),files[current].sha256);
+const head=gunzipSync(patch);
 const {words,context}=JSON.parse(head.subarray(4,4+head.readUInt32LE(0)));
 const packed=asset("phrases-v8.bin");
 const hash=createHash("sha256").update(packed).digest("hex");
-assert.ok(asset("worker.mjs").toString().includes(hash));
+assert.equal(hash,files["phrases-v8.bin"].sha256);
 const lm=JSON.parse(gunzipSync(packed));
+extendPhrases(words,lm);
 assert.equal(lm.ids.length,words.length);
 const id=w=>{
   const i=words.indexOf(w);

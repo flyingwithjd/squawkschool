@@ -5,6 +5,7 @@ import {pilot} from "./radio-live-driver.mjs";
 import {recordedSeconds} from "./radio-live-duration.mjs";
 import {locationOf} from "../radio-live/flight.js";
 import {radioParts} from "../radio-live/channel.js";
+import {continuous} from "../radio-live/crew.js";
 import {pilotIDs,wholeKey} from "../radio-live/contacts.js";
 import {libertyEnds} from "../radio-live/fields.js";
 import {windTakes} from "../radio-live/wind-takes.js";
@@ -57,7 +58,7 @@ function track(wind,seed,idle=0){
       assert.equal(a.phase,"departStrip");
       assert.ok(f.outside(a.p));
       if(!q.who){
-        const full=windTakes["whole/"+wholeKey(q)];
+        const full=continuous(q.voice,q.text)||windTakes["whole/"+wholeKey(q)];
         assert.ok(full);
         assert.deepEqual(radioParts(w.field,q),{id:full});
       }

@@ -1,8 +1,8 @@
-import {reserveExit} from "./traffic-delays.js?v=0a1d61a406";
-import {originNorth,atNorth,wantsProgressive,declinesProgressive,checkTaxiReadback,remainingTaxiPart,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=0a1d61a406";
-import {point} from "../radio/js/frequency-motion.js?v=0a1d61a406";
-import {reportsClear} from "../radio/js/frequency-position.js?v=0a1d61a406";
-import {draw} from "./channel.js?v=0a1d61a406";
+import {reserveExit} from "./traffic-delays.js?v=d0f191212a";
+import {originNorth,atNorth,wantsProgressive,declinesProgressive,checkTaxiReadback,remainingTaxiPart,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=d0f191212a";
+import {point} from "../radio/js/frequency-motion.js?v=d0f191212a";
+import {reportsClear} from "../radio/js/frequency-position.js?v=d0f191212a";
+import {draw} from "./channel.js?v=d0f191212a";
 
 const route=taxiways=>({taxiways,taxiCritical:true});
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|that s right|correct|you bet|sure|we do|i do)\b/;
@@ -23,7 +23,7 @@ function readinessReport(words){
   return words.replace(courtesy,"").trim();
 }
 function pendingChecks(words){
-  const unfinished=/\b(?:not|never|isn t|aren t|haven t|hasn t|hadn t|didn t|can t|cannot|unable to) (?:quite |yet |been |to |able to )?(?:do|done|finish(?:ed)?|complete[ds]?|ready|taxi|continue|run ?up|say|have)\b/;
+  const unfinished=/\b(?:not|never|isn t|aren t|haven t|hasn t|hadn t|didn t|can t|cannot|unable to) (?:quite |yet |been |to |able to )?(?:do|done|finish(?:ed)?|complete[ds]?|all set|ready|taxi|continue|run ?up|say|have)\b/;
   const later=/\b(?:will|ll|should|going to) (?:be |have )?(?:ready|done|finish(?:ed)?|complete[ds]?|taxi|call|report|advise)\b/;
   const time=/\b(?:still|incomplete|another minutes?|more time|almost ready|nearly ready|(?:ready|done|complete|taxi) (?:soon|shortly|later)|in (?:about )?(?:\w+ ){0,3}(?:bit|moments?|minutes?|seconds?))\b/;
   return unfinished.test(words)||later.test(words)||time.test(words);
@@ -60,6 +60,10 @@ function rampRunway(c){
   const offered=c.need==="bayQuery"||c.need==="bayConfirm";
   const details=offered?c.digits.replace(/\ba (?:short|quick|brief) 1(?= (?:aircraftid|please|thanks|to check|for us)\b|$)/," "):c.digits;
   const words=details.replace(/\b1 (?:(?:taxi )?(?:step|instruction|turn|taxiway|leg) )?(?:at )?a time\b/g," ")
+    // A plan for a few laps is not a request for Runway 4. Keep any
+    // runway actually named, even when it precedes the same phrase.
+    .replace(/\b(taxi(?: out)?|heading out|going out|with you|staying|requesting|ready) (?:for|4) (?=(?:some |a few |a couple (?:of )?)?(?:(?:left|right) )?(?:closed traffic|pattern work|laps|circuits|touch and go(?:es)?)\b)/g,"$1 ")
+    .replace(/\bsome (?:left|right) closed traffic\b/g,"some closed traffic")
     .replace(/\b(?:like|want|need|plan|looking) 2 (?=(?:get|pick up|stay|remain|work|fly|do|talk|head|leave|depart)\b)/g," ")
     .replace(/\b(?:going 2 need|good 2 go|ready 2 go)\b/g," ")
     .replace(/\b4 (?=us\b|me\b|now\b|today\b|this (?:trip|flight)\b)/g," ")
@@ -252,14 +256,22 @@ export function readSurface(w,c){
       return verified({...facility,...runway,...route(["A"])},{act:"leaveBay"});
     }
     if(dangerousMove||hold.test(words))return deny("Remain in the run-up area until Ground gives you the rest of the route.");
-    if(more||c.copyPause||pendingChecks(words)||
+    // A finished run-up can be followed by a reason to stay put. Distinguish
+    // waiting on a passenger from waiting for Ground's taxi instructions.
+    const delay=/\b(?:waiting (?:for|on) (?:a |an |the |our |my )?(?:passengers?|crew|instructor|mechanic|maintenance|fuel)|(?:problem|trouble|something wrong|something is wrong|issue) with (?:our |the |my )?(?:engine|brakes?|aircraft|airplane|run ?up)|(?:engine|brakes?|run ?up) (?:failure|failed|trouble|problem))\b/;
+    if(more||c.copyPause||pendingChecks(words)||delay.test(words)||
         w.verifyBay&&/\b(?:negative|no|nope)\b/.test(words))return {act:"bayWait"};
     if(unassignedMove(c))return deny("Stay stopped. Report when the run-up is complete before taxiing.");
+    if(/\b(?:i think|we think|not sure|unsure|probably|might be|may be|maybe)\b/.test(words))
+      return verified(optional,{act:"bayVerify",progressive:false});
     // Asking for directions (even “ready to copy”) says nothing about
     // the engine checks. Confirm readiness before giving the next leg.
     const conditional=/\b(?:when|whenever|once|after|if|almost|nearly|until|before)\b/.test(readinessReport(words));
     const listening=/\bready (?:to (?:copy|get|receive|read back)|for (?:the )?(?:taxi )?(?:instructions|directions|progressive))\b/.test(words);
-    const report=finished.test(words)||ready&&!listening;
+    // At the bay, a pilot can report being done there without saying
+    // “ready” again. Do not infer readiness from reporting a location.
+    const doneHere=/\b(?:done|finished|all set) (?:in|at) (?:the )?run ?up (?:area|bay|pad)\b/.test(words);
+    const report=doneHere||finished.test(words)||ready&&!listening;
     const complete=!conditional&&(report||w.verifyBay&&yes.test(words));
     if(/\b(?:report|advise|call) (?:when )?ready\b/.test(words)||!complete&&
        (progressive||listening||/\btaxi to (?:the )?run ?up\b/.test(words)))

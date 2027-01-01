@@ -1,4 +1,4 @@
-import {PHONETIC,DIGITS_WORD,VALID_LETTERS,spellChar} from "../radio/js/callsign.js?v=0a1d61a406";
+import {PHONETIC,DIGITS_WORD,VALID_LETTERS,spellChar} from "../radio/js/callsign.js?v=d0f191212a";
 
 // Draw without replacement across cards so a session exercises more
 // than a handful of familiar suffixes. I and O belong in alphabet drills
@@ -30,12 +30,12 @@ const normalize=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300
   .replace(/[^a-z0-9]+/g," ").trim().replace(/\bx ray\b/g,"xray");
 export const readWords=s=>[...s].map(ch=>spellChar(ch)).join(" ");
 
-// The local radio vocabulary predates the word "hint". Never send
+// Keep soft matches for noisy readings of “hint” inside the drill. Never send
 // these aliases through the pilot parser or treat them as an answer.
 export function hintCommand(text){
   const t=normalize(text).replace(/^please | please$/g,"")
-    .replace(/^(?:(?:can|could|would|will)(?: you)? |good you )(?=give |show )/,"");
-  if(/^(?:hint|help|help me|show (?:me )?(?:a |the )?(?:answer|hint))$/.test(t))return true;
+    .replace(/^(?:(?:can|could|would|will)(?: you)? |(?:good|and) you )(?=give |show )/,"");
+  if(/^(?:(?:a |the )?hint|help|help me|show (?:me )?(?:a |the )?(?:answer|hint))$/.test(t))return true;
   if(/^(?:give|(?:for|with) me) (?:a |the )?(?:hint|inch|end|ahead|in)$/.test(t))return true;
   return /^(?:give (?:me|us)|(?:can|could|may) i (?:get|have)|i need|i want)(?: a| the)?(?: hint| help| hand| ahead| end| inch| edge| in| him| eight)?$/.test(t);
 }

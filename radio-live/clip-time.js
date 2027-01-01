@@ -1,4 +1,43 @@
-import {decodeOpus} from "./opus.js?v=0a1d61a406";
+import {decodeOpus} from "./opus.js?v=d0f191212a";
+import {quiet} from "./quiet.js?v=d0f191212a";
+
+function savedTicks(plan){
+  let ticks=0;
+  for(let i=1;i<plan.length;i+=2)ticks+=plan[i];
+  return ticks;
+}
+export function onAirMs(id,ms){
+  const plan=quiet[id];
+  return plan&&ms?ms-savedTicks(plan)*5:ms;
+}
+
+// Offline measurements are tied to the exact recording. Shorten only the
+// marked interior of pauses. Convert cumulative offsets once so individual
+// rounding errors at 44.1 kHz cannot drift during a long broadcast.
+export function paceTake(context,part,id){
+  const cuts=quiet[id];
+  if(!cuts||part.numberOfChannels!==1)return part;
+  const hz=part.sampleRate,at=t=>Math.round(t*hz/200);
+  const length=part.length-at(savedTicks(cuts));
+  if(length<=0||at(cuts.at(-2)+cuts.at(-1))>=part.length)return part;
+  const output=context.createBuffer(1,length,hz);
+  const source=part.getChannelData(0),dest=output.getChannelData(0);
+  const taper=Math.round(hz*.002);
+  let pos=0,beg=0,removed=0;
+  for(let i=0;i<cuts.length;i+=2){
+    const end=at(cuts[i]),len=end-beg;
+    dest.set(source.subarray(beg,end),pos);
+    if(i)for(let j=0;j<taper;j++)dest[pos+j]*=j/taper;
+    pos+=len;
+    const next=removed+cuts[i+1];
+    beg=end+at(next)-at(removed);
+    removed=next;
+    for(let j=0;j<taper;j++)dest[pos-1-j]*=j/taper;
+  }
+  dest.set(source.subarray(beg),pos);
+  for(let j=0;j<taper;j++)dest[pos+j]*=j/taper;
+  return output;
+}
 
 // These full takes are 24 kHz mono MPEG-2 Layer III. Read the encoder’s
 // delay and padding while the buffer still belongs to us (decodeAudioData
@@ -22,7 +61,11 @@ export function sampleWindow(bytes){
   }
 }
 
-export async function decodeTake(context,encoded){
+export async function decodeTake(context,encoded,id){
+  const audio=await rawTake(context,encoded);
+  return paceTake(context,audio,id);
+}
+async function rawTake(context,encoded){
   if(encoded.byteLength>=4&&new DataView(encoded).getUint32(0)===0x4f676753)return decodeOpus(context,encoded);
   const window=sampleWindow(new Uint8Array(encoded));
   const part=await context.decodeAudioData(encoded);

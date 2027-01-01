@@ -1,5 +1,6 @@
-import {dot,clamp} from "./aerodrome.js?v=0a1d61a406";
-import {toScreen,toWorld,aspect} from "./map-camera.js?v=0a1d61a406";
+import {dot,clamp} from "./aerodrome.js?v=d0f191212a";
+import {toScreen,toWorld,aspect} from "./map-camera.js?v=d0f191212a";
+import {cross,crossesInk} from "./map-contacts.js?v=d0f191212a";
 
 const dark="#071724",cyan="#69defe",yellow="#ffc465",stop="#ff967e";
 const far=(p,x,y)=>Math.hypot(p.x-x,p.y-y);
@@ -37,11 +38,73 @@ function drawPath(c,path,color,moving){
 }
 const colors={hold:yellow,join:cyan,runway:stop,ramp:"#b1ebff",bay:"#9af1ce",spot:cyan};
 
+// The same named pins drive mouse tips, touch labels and the Taxi points
+// list. Show local geography, never choose a destination from a clearance.
+const touchScreen=typeof matchMedia==="function"&&matchMedia("(any-pointer: coarse), (hover: none)");
+// Search short leaders first. On a crossing the hold markings can take
+// up all four sides, so slide along the diagonal before moving farther.
+const placements=[16,26,40,56,76].flatMap(d=>{
+  const t=.68*d;
+  const ways=[[0,-d],[0,d],[-d,0],[d,0],[-t,-t],[t,-t],[-t,t],[t,t]];
+  if(d>=40)for(const i of [-1,1])for(const j of [-1,1])ways.push([i*d*.38,j*d*.87],[i*d*.87,j*d*.38]);
+  return ways;
+});
+function namePins(c,dots,W,H,k,ink,previous){
+  if(k<1.85||!dots.length||W<115||H<90)return [];
+  const boxes=ink.slice(),result=[],limit=Math.min(9,Math.max(2,Math.floor(W*H/26000)));
+  const last=new Map(previous.map(t=>[t.q.pin,t.side]));
+  for(const {x,y} of dots)boxes.push({x:x-10,y:y-10,w:20,h:20});
+  const blockers=boxes.filter(o=>!o.dash);
+  const rank=q=>{
+    const radial=Math.hypot(q.x/W-.5,q.y/H-.5);
+    return radial+q.priority*.045-(radial<.12?.6:last.has(q.pin)?.19:0);
+  };
+  c.save();c.textBaseline="middle";c.textAlign="center";
+  c.font="600 11.5px 'IBM Plex Mono',monospace";
+  c.lineWidth=1;
+  for(const q of dots.slice().sort((a,b)=>rank(a)-rank(b))){
+    const {x,y,pin}=q;
+    if(pin.kind==="runway"&&k<2.7)continue;
+    const lines=pin.kind==="runway"?pin.name.split(/ (?=at )/):pin.name.split(" · ");
+    const w=Math.ceil(Math.max(...lines.map(s=>c.measureText(s).width)))+16,h=lines.length*14+12;
+    const sides=placements.map((_,i)=>i);
+    if(last.has(pin))sides.unshift(...sides.splice(last.get(pin),1));
+    for(const side of sides){
+      const [a,b]=placements[side],dx=Math.sign(a)*w/2+a,dy=Math.sign(b)*h/2+b;
+      const left=clamp(Math.round(x+dx-w/2),5,W-w-5),top=clamp(Math.round(y+dy-h/2),5,H-h-5);
+      const rect={x:left,y:top,w,h};
+      if(w>W-10||h>H-10||boxes.some(o=>cross(rect,o,3)))continue;
+      const ex=clamp(x,left+5,left+w-5),ey=clamp(y,top+5,top+h-5);
+      const len=Math.hypot(ex-x,ey-y);
+      if(len>85||crossesInk(q,rect,blockers))continue;
+      const color=colors[pin.kind];
+      c.beginPath();c.moveTo(x+(ex-x)*7/len,y+(ey-y)*7/len);c.lineTo(ex,ey);
+      c.strokeStyle=color;c.stroke();
+      c.beginPath();c.roundRect(left+.5,top+.5,w-1,h-1,6);
+      c.fillStyle="#071724f5";c.fill();c.strokeStyle=color+"99";c.stroke();
+      c.fillStyle=color;
+      lines.forEach((line,i)=>c.fillText(line,left+w/2,top+13.5+i*14));
+      result.push({...rect,q,side,name:pin.name});
+      // Reserve the leader as well as the text for subsequent labels.
+      const line={x:Math.min(x,ex),y:Math.min(y,ey),w:Math.abs(ex-x),h:Math.abs(ey-y)};
+      boxes.push(rect,line);
+      blockers.push(rect,line);
+      break;
+    }
+    if(result.length>=limit)break;
+  }
+  c.restore();
+  return result;
+}
+
 export function maneuverLayer(flight,enabled,notify,inspect){
   const w=flight.world,g=w.pilot?.ground,sky=w.pilot?.sky;
-  let dots=[],hover=null;
+  let dots=[],hover=null,captions=[];
   const on=()=>!!g&&!flight.monitoring&&enabled()&&!w.incursion&&!w.done;
+  const captionAt=p=>captions.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);
   const nearest=(p,touch)=>{
+    const hit=captionAt(p);
+    if(hit)return hit.q;
     const r=touch?24:14;
     let best=null,d=r;
     for(const q of dots){
@@ -145,16 +208,17 @@ export function maneuverLayer(flight,enabled,notify,inspect){
     overPin(p,touch){
       if(!on()||!g.canPlot)return false;
       const q=nearest(p,touch);
-      return q&&far(p,q.x,q.y)<=(touch?10:6);
+      return q&&(far(p,q.x,q.y)<=(touch?10:6)||!!captionAt(p));
     },
-    hover(pos){
+    hover(pos,touch=false){
       const prev=hover;
-      hover=pos&&on()&&g.canPlot?nearest(pos,false)?.pin:null;
+      hover=pos&&on()&&g.canPlot?nearest(pos,touch)?.pin:null;
       if(hover!==prev)notify();
       return hover;
     },
-    paintLabel(c,W,H){
+    paintLabel(c,W,H,k,ink){
       const q=hover&&dots.find(o=>o.pin===hover);
+      captions=!q&&touchScreen.matches&&on()?namePins(c,dots,W,H,k,ink,captions):[];
       if(!q||!on())return;
       c.save();label(c,q.pin.name,q.x,q.y,W,H,colors[q.pin.kind]);c.restore();
     },

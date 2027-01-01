@@ -1,12 +1,12 @@
 // Passenger traffic shares the local runway, queue and simulated radio.
 // A flight number stays with the aircraft across all three frequencies.
-import {airlineLines,airlines} from "./airline-lines.js?v=0a1d61a406";
-import {airlinePath} from "./airline-paths.js?v=0a1d61a406";
-import {sharesRoad} from "./ground-routes.js?v=0a1d61a406";
-import {draw} from "./random.js?v=0a1d61a406";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=0a1d61a406";
-import {curve} from "../radio/js/frequency-motion.js?v=0a1d61a406";
-import {along,dist} from "./taxi-map.js?v=0a1d61a406";
+import {airlineLines,airlines} from "./airline-lines.js?v=d0f191212a";
+import {airlinePath} from "./airline-paths.js?v=d0f191212a";
+import {sharesRoad} from "./ground-routes.js?v=d0f191212a";
+import {draw} from "./random.js?v=d0f191212a";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=d0f191212a";
+import {curve} from "../radio/js/frequency-motion.js?v=d0f191212a";
+import {along,dist} from "./taxi-map.js?v=d0f191212a";
 
 // These are windows on the accelerated exercise clock, never ATC minima.
 const wakeWindow=75;
@@ -24,7 +24,8 @@ export class PassengerTraffic{
     this.movements=new Map();
     this.trips=new Map();
     this.routes=[w.field.rw,w.field.parallel.rw].map(rw=>airlinePath(w,rw));
-    this.available=airlines.filter(a=>w.field.metro||a.model==="regional");
+    this.available=airlines.filter(a=>w.field.metro||a.model==="regional")
+      .map(a=>w.field.cast?{...a,voice:w.field.cast.jets[a.id]}:a);
     this.first=draw(w,"first-operator")<.55?0:1;
     this.served=0;this.serial=0;this.due=1+draw(w,"first-service")*7;
     this.nextCheck=0;

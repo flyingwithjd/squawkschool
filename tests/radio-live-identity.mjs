@@ -1,0 +1,151 @@
+import assert from "node:assert/strict";
+import {radioIDs,selectCall,explainIdentity,asID,disputedDigits} from "../radio-live/identity.js";
+import {callBeams} from "../radio/asr/p1/call-beams.mjs";
+import {makeCast} from "../radio-live/roster.js";
+import {Flight} from "../radio-live/flight.js";
+import {inspectCall,Receiver} from "../radio-live/receiver.js";
+import {pilot} from "./radio-live-driver.mjs";
+import {tails} from "../radio-live/cast.js";
+import {evaluateTransmission} from "../radio/js/evaluator.js";
+import {spellString,buildCallsign} from "../radio/js/callsign.js";
+
+const ids=new Set(["172SP","2SP","5288B","88B","289FX","9FX","860QY","0QY","9484T","84T"]);
+const dispute=(a,b,scores=[.55,.45])=>[{text:a,scores:[.43,.5]},{text:b,scores}];
+const select=(a,b,scores)=>selectCall(a,dispute(a,b,scores),ids);
+const full="skyhawk one seven two sierra papa";
+const broken="skyhawk one seven two get papa";
+assert.equal(select(broken,full),full);
+assert.equal(select("skyhawk two get papa","skyhawk two sierra papa"),"skyhawk two sierra papa");
+assert.equal(select("november zero that yankee","november zero quebec yankee"),"november zero quebec yankee");
+assert.equal(select(broken,full,[.02,.01]),broken);
+assert.equal(select(broken,full,[.79,0]),broken);
+assert.equal(selectCall(broken,[{text:full,scores:[.9]}],ids),broken);
+assert.equal(selectCall(broken,dispute(broken,full),new Set(["2SP"])),broken);
+assert.equal(selectCall(broken,dispute(broken,full),null),broken);
+assert.equal(selectCall(broken,null,ids),broken);
+assert.equal(selectCall(null,null,ids),null);
+assert.equal(selectCall(broken,[...dispute(broken,full),
+  {text:"skyhawk one seven two kilo papa",scores:[.15,.25]}],new Set([...ids,"172KP"])),broken);
+for(const [a,b]of [
+  ["skyhawk one seven six sierra papa",full],["skyhawk one seven sierra papa",full],
+  ["skyhawk one seven two sierra",full],["skyhawk one seven two sierra alpha",full],
+  ["skyhawk two sierra papa",full],
+  ["skyhawk one seven zero two sierra papa",full],
+  ["skyhawk one seven day sierra papa",full],["skyhawk one seven day two sierra papa",full],
+  ["skyhawk one seven two ten papa",full],["skyhawk one seven two alpha papa",full],
+  ["skyhawk one seven two for papa",full],["skyhawk one seven two four papa",full],
+  ["skyhawk one seven two hold papa",full],["skyhawk one seven two negative papa",full],
+  ["skyhawk one seven two short papa",full],["skyhawk one seven two to papa",full],
+  ["skyhawk one seven two twelve papa",full],
+  ["runway one four right "+broken,"runway one four left "+full],
+  ["two thousand "+broken,"three thousand "+full],
+  ["taxi via bravo "+broken,"taxi via alpha "+full],
+  ["not cleared "+broken,"cleared "+full],
+  ["correction "+broken,"correction "+full],
+  ["negative "+broken,"affirm "+full],
+  ["squawk one seven two get papa","squawk one seven two sierra papa"],
+  ["heading one seven two get papa","heading one seven two sierra papa"]
+]){
+  assert.equal(select(a,b),a,a);
+}
+const words=["","skyhawk","two","sierra","papa"];
+const common=String.fromCharCode(1,2,3,4);
+const plain=callBeams(words,[[{key:common,total:.81},{key:"",total:.18},{key:"1",total:.001}],[{key:common,total:.54}]]);
+assert.deepEqual(plain,[{text:"skyhawk two sierra papa",scores:[.81,.54]}]);
+assert.equal(asID("two eight niner foxTrot x ray"),"289FX");
+
+// Disagreement about an additional digit should not silently complete a
+// movement readback. An unambiguous call, a mismatched digit, a valid
+// short form or a difference outside the ID is not evidence of a drop.
+const doubt=(a,b,s)=>disputedDigits(a,dispute(a,b,s),ids);
+assert(doubt(full,full.replace("seven","seven seven")));
+assert(doubt("extend downwind skyhawk eight eight bravo","extend downwind skyhawk eight eight eight bravo",[.62,.10]));
+assert(!doubt(full,full.replace("seven","seven seven"),[.33,.10]));
+assert(!doubt(full,full.replace("seven","eight")));
+assert(!doubt(full,full.replace("sierra","charlie")));
+assert(!doubt("heading two "+full,"heading two two "+full));
+assert(!doubt("cleared for two sierra papa","cleared four two sierra papa"));
+assert(!doubt("going around "+full,"going around "+full.replace("seven","seven seven")));
+assert(!doubt("correction "+full,"correction "+full.replace("seven","seven seven")));
+assert(!disputedDigits(full,[{text:full,scores:[.4]}],ids));
+assert(!disputedDigits("skyhawk eight four tango",dispute("skyhawk eight four tango","skyhawk five eight four tango"),new Set(["84T","584T"])));
+for(const [field,stop] of [["KSQM","ramp"],["KSQX","taxiRead"],["KSQT","ramp"]]){
+  const sim=pilot({field,mission:"free",wind:140,seed:1,tail:"N172SP",start:"ramp",controls:"auto"});
+  const {w,air,flight}=sim;
+  sim.drive(s=>s.need===stop);
+  const line=flight.help().example.toLowerCase(),before=w.preview(line,true);
+  assert(!before.issue&&before.act,line);
+  const longer=line.replace("two sierra papa","two two sierra papa");
+  assert.notEqual(line,longer);
+  const rx=Object.assign(Object.create(Receiver.prototype),{
+    w,flight,paused:false,state:"",generation:0,prefs:{volume:0},
+    ui:{changed(){},alert(){}},audio:{isMuted:()=>true,unlock(){},playKeyDown(){},setMicActive(){},playSquelchTail(){}},
+    input:{ready:true,async start(opts){opts.onReady();opts.onRelease();opts.onEnd(line,null,{beams:dispute(line,longer)});}},
+    secondReading(){return null;}
+  });
+  rx.start();
+  assert.equal(rx.state,"");assert.equal(air.atKey,null);
+  const entry=air.received.at(-1);
+  assert.equal(entry.text,line);
+  if(!w.field.tower){assert.equal(entry.act,before.act);continue;}
+  assert.match(entry.hint,/call sign was unclear/);
+  assert.equal(w.need,stop);
+  assert.equal(w.own.phase,"ramp");
+  sim.until(()=>sim.heard.some(q=>q.own&&q.key.endsWith(".sayFull"))&&!air.busy&&!w.pending);
+  const clear=line.replace("skyhawk two sierra papa",full);
+  assert.equal(sim.send(clear,{voice:true}).act,before.act);
+}
+
+let n=0,probes=0;
+for(const field of ["KSQM","KSQX","KSQT","KSQA"]){
+  let seed=100;
+  const cfg=makeCast({rotate:false,tail:"N172SP"},{},()=>((seed=Math.imul(16807,seed)>>>0)/4294967296));
+  const w=new Flight({field,mission:"free",seed:105,...cfg}).world;
+  assert(w.air.key());
+  const atKey=radioIDs(w);
+  assert(atKey.has("172SP"));
+  assert.equal(atKey.has("2SP"),!w.field.tower);
+  const a=[...w.planes.values()].find(z=>z.actor.tail&&atKey.has(z.actor.tail));
+  assert(a);
+  const text=a.actor.spoken.toLowerCase();
+  if(w.field.tower){
+    const before=w.field.short+" ground ";
+    const wrong=before+text+" at the ramp ready to taxi with "+w.weather.atisWord;
+    const {sentence,use,local}=inspectCall(w,wrong,true);
+    assert.equal(local.reply,"sayFull");assert.equal(use,false);assert(!sentence);
+    assert(local.hint.includes(a.actor.call)&&local.hint.includes(w.cs.fullSpoken),local.hint);
+    const result={issue:true,reply:"sayFull"};
+    for(const q of ["following "+text,text+" correction "+full,full+" traffic "+text,"was that for "+text+"?"]){
+      assert.equal(explainIdentity(w,q,result),result);
+    }
+    w.air.short=true;
+    assert(!radioIDs(w).has("2SP"));
+    w.air.unkey();
+    assert(radioIDs(w).has("2SP"));
+  }else w.air.unkey();
+  for(const tail of tails){
+    const callsign=buildCallsign("N"+tail);
+    const ctx={callsign,airport:w.airport,weather:w.weather,abbrevAllowed:true,includeBody:true,liveID:w.field.tower,voice:true};
+    for(const sign of tails){
+      for(const prefix of ["skyhawk ","november ",""])for(const short of [false,true]){
+        const name=prefix+spellString(short?sign.slice(-3):sign);
+        for(const q of ["negative "+name,"taxi via alpha hold short of hotel "+name]){
+          const grade=evaluateTransmission(q,{callsign:true,requestRepeat:true},ctx);
+          assert.equal(!!(grade.callsignOK||grade.passed),sign===tail,tail+" / "+q);n++;
+        }
+      }
+    }
+    if(w.field.tower){
+      const test=new Flight({field,mission:"free",seed:105,tail:"N"+tail}).world;
+      const who=test.field.short+" ground ";
+      const request=" at the "+(test.field.metro?"north":"f b o")+" ramp with information "+test.weather.atisWord+" ready to taxi";
+      const a=inspectCall(test,who+callsign.fullSpoken+request,true);
+      const b=inspectCall(test,who+"November "+spellString(tail)+request,true);
+      assert(a.use&&b.use);
+      assert.equal(a.sentence,b.sentence);
+      assert(!a.sentence.includes(callsign.body.toLowerCase()));
+      assert.equal(a.local.act,"groundStart");probes++;
+    }
+  }
+}
+console.log("PASS",n,"whole-ID comparisons,",probes,"paired intent checks, wrong speaker feedback, acoustic and numeric protections");

@@ -1,13 +1,13 @@
 // Summit's taxiway centerlines, turn radii and hold lines share the
 // north-ramp route grid. All coordinates are aligned with Runway 32.
-import {drawGates} from "./airline-chart.js?v=0a1d61a406";
-import {groundStands} from "./pavement.js?v=0a1d61a406";
-import {ends} from "./runways.js?v=0a1d61a406";
-import {dispatchPads} from "./metro-traffic.js?v=0a1d61a406";
-import {curve,point} from "../radio/js/frequency-motion.js?v=0a1d61a406";
-import {clearedPath} from "./metro.js?v=0a1d61a406";
-import {box,line,dot,lamp,runway,runwayArt,hold,signBoard,signFade,ink,clamp,facilities,boardWidth} from "./aerodrome.js?v=0a1d61a406";
-import {secondary as r,taxiGrid as g,north,metroLanes,runwayHolds,strips} from "./fields.js?v=0a1d61a406";
+import {drawGates} from "./airline-chart.js?v=d0f191212a";
+import {groundStands} from "./pavement.js?v=d0f191212a";
+import {ends} from "./runways.js?v=d0f191212a";
+import {dispatchPads} from "./metro-traffic.js?v=d0f191212a";
+import {curve,point} from "../radio/js/frequency-motion.js?v=d0f191212a";
+import {clearedPath} from "./metro.js?v=d0f191212a";
+import {box,line,dot,lamp,runway,runwayArt,hold,signBoard,signFade,ink,clamp,facilities,boardWidth} from "./aerodrome.js?v=d0f191212a";
+import {secondary as r,taxiGrid as g,north,metroLanes,runwayHolds,strips} from "./fields.js?v=d0f191212a";
 
 const yellow="#ffd25b",asphalt="#354955",tw=10.5;
 const vertical=[r.u,r.east],middle=(r.bottom+r.top)/2;
@@ -334,7 +334,9 @@ function signs(c,p,k,exit,boxes,board,controls){
   const nearby=(x,y,pad)=>x+pad>=left&&x-pad<=right&&y+pad>=top&&y-pad<=bottom;
   const {bars,stops,boards}=p.signs;
   for(const b of bars)if(nearby(b[0],b[1],12))boxes.push(b);
-  if(k>1.1)for(const b of stops)if(nearby(b[0],b[1],12))boxes.push(b);
+  // A thin leader can cross a painted junction dash. Keep the labels
+  // themselves off the paint, and never cross a runway hold bar or sign.
+  if(k>1.1)for(const b of stops)if(nearby(b[0],b[1],12))boxes.push([...b,false,true]);
   if(k<=.68)return;
   const red=signFade((k-.68)/.38),detail=signFade((k-1.04)/.56);
   const direction=board?.faces.find(([kind])=>kind==="dir");

@@ -1,0 +1,374 @@
+/* The live cockpit owns the visible viewport. Menus, the briefing and
+   desktop keep the regular page layout. The map takes the spare height. */
+#notes-done,body:not(.phone-flight) .actionbar.flight-options {display:none}
+html:has(body.phone-flight) {overscroll-behavior:none;overflow:hidden}
+body.squawk-radio.phone-flight {
+  --cell:clamp(10px,3.3vw,18px);
+  --button-size:50px;
+
+  --radio-height:68px;
+  --screen-height:var(--edit-height,100dvh);
+  position:fixed;inset:var(--edit-top,0) 0 auto;
+  width:100%;min-height:0;height:100vh;height:var(--screen-height);
+  display:flex;flex-flow:column nowrap;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:#0e1823
+}
+.phone-flight .mast,.phone-flight #flight .foot,.phone-flight #profile {display:none}
+.phone-flight #service-notice {flex:none;width:100%;margin:0;padding:4px 12px;gap:6px;line-height:1.25;border-radius:0}
+.phone-flight #service-notice strong {font-size:13px}
+.phone-flight #service-detail {font-size:12px}
+.phone-flight #flight {
+  display:flex;flex:1 1 0;flex-direction:column;min-height:0;width:100%;max-width:none;margin:0;padding:0
+}
+.phone-flight #flight .brief {
+  padding:7px 8px 8px var(--cell);align-items:center;gap:6px;flex:none;
+  border-bottom:1px solid #283848;background:#0b131e
+}
+.phone-flight #flight .goal {flex:auto;min-width:0}
+.phone-flight #flight .eyebrow.warm {font-size:10px;line-height:1.2;min-height:0;letter-spacing:.13em;gap:5px}
+.phone-flight #flight #goal {font-size:clamp(16px,4.15vw,20px);line-height:1.15;letter-spacing:-.032em;margin:4px 0 0;text-wrap:pretty}
+.phone-flight #flight .access {position:static;align-self:center;gap:2px}
+.phone-flight #flight .access button {width:40px;height:42px;gap:3px;padding:0;justify-content:center}
+.phone-flight #flight .access svg {width:19px;height:19px}
+.phone-flight #flight #help {font-size:0;gap:0;background:transparent;border:0}
+.phone-flight #flight #help svg {width:22px;height:22px}
+.phone-flight #flight #pause {min-width:46px;width:auto;gap:4px;font-size:12px;padding:0 7px;background:#15212e;border:1px solid #2c4154;border-radius:10px;order:1}
+.phone-flight #flight #pause svg {width:14px}
+.phone-flight #elapsed {font-size:12px}
+.phone-flight #flight .console {
+  flex:1 1 0;min-height:0;height:auto;display:flex;flex-flow:column nowrap;
+  border:0;border-radius:0;box-shadow:none
+}
+.phone-flight #flight .scene {flex:1 1 0;min-height:0;border:0;container-type:inline-size}
+.phone-flight #flight .fieldline {
+  flex:none;min-height:50px;position:relative;display:flex;flex-direction:column;
+  justify-content:center;align-items:flex-start;gap:3px;padding:4px var(--cell);background:#111f2d
+}
+.phone-flight #flight #airport {font-size:15px;line-height:1.16}
+.phone-flight #flight #weather {font-size:11.5px;gap:12px;margin:0;line-height:1.15}
+.phone-flight #flight #weather span {gap:4px}
+.phone-flight #weather svg {width:14px;height:14px}
+.phone-flight #flight #wx-tune,.phone-flight #flight #expand {
+  position:absolute;top:50%;transform:translateY(-50%);margin:0;right:5px;width:40px;height:40px
+}
+.phone-flight #flight #wx-tune {right:49px;padding:5px 9px;gap:5px;font-size:11.5px;width:auto;height:36px;border-radius:9px}
+.phone-flight #flight .scene .chart {height:auto;min-height:0;flex:1 1 0}
+.phone-flight #flight :is(.map-tools,.zoom-tools,.view-list) {--tool:40px;--pad:9px;border-radius:11px}
+.phone-flight #flight .map-ctrl {font-size:13px;padding-inline:10px}
+.phone-flight #flight #pilot-bar {flex:none;min-height:49px;padding:4px var(--cell);gap:7px}
+.phone-flight #pilot-info {font-size:13.5px}
+.phone-flight #flight .instruments {
+  display:flex;flex-wrap:wrap;align-items:center;flex:none;min-height:35px;gap:4px 7px;
+  padding:3px var(--cell);font-size:12.5px;line-height:1.25;background:#0c1722
+}
+#identity {padding:0;border:0;border-radius:5px;min-height:36px;background:transparent;white-space:nowrap}
+#identity:enabled b {text-decoration:underline dotted #b78443;text-underline-offset:4px}
+#identity:enabled:hover b {text-decoration-style:solid}
+#identity:disabled {opacity:1;cursor:default}
+#sheet[data-panel=identity] .sample-label .playback {width:auto;padding:0 12px;gap:7px}
+.phone-flight #flight .instruments .ident,.phone-flight #flight #alt {font-size:11.5px;gap:5px;white-space:nowrap}
+.phone-flight #flight #identity {font-size:clamp(11.5px,3.34cqw,14px);min-height:31px}
+.phone-flight #flight .ident svg {width:14px;height:14px}
+.phone-flight #flight .instruments #position {flex:1;min-width:0;max-width:none;text-wrap:pretty}
+.phone-flight #flight #flight-data {font-size:11.5px;line-height:1.4}
+.phone-flight #flight #runway-key {font-size:11.5px;min-height:28px}
+@container (max-width:365px) {
+  .phone-flight #flight #wx-tune {padding-inline:5px;font-size:10.5px;right:42px;gap:3px}
+  .phone-flight #flight #weather {font-size:10.5px;gap:7px}
+  .phone-flight #flight #airport {font-size:14px}
+  .phone-flight #flight .ident svg,.phone-flight #flight #wx-tune svg {display:none}
+  .phone-flight #flight #flight-data {font-size:10.5px}
+}
+/* On very small landscape phones the map shares a row with the radio.
+   Keep the ATIS letter separate from the wind, even for 'November'. */
+@container (max-width:310px) {
+  .phone-flight #flight #wx-tune:has(b) {flex-direction:column;justify-content:center;gap:1px;line-height:1.1;min-width:54px}
+  .phone-flight #flight #weather span:nth-child(2) svg {display:none}
+}
+@container (min-width:610px) {
+  .phone-flight #flight .fieldline {flex-direction:row;align-items:center;justify-content:flex-start;gap:16px}
+  .phone-flight #flight #weather {font-size:13px;gap:16px}
+}
+
+/* The two frequencies and swap stay in a single, permanent strip.
+   Tap either bank for the full tuner. Four direct station keys sit below. */
+.phone-flight #flight #radio {flex:none;height:auto;max-height:none;overflow:visible;border-top:1px solid #30465a}
+.phone-flight #radio .receiver {padding:0;background:#0b1927;box-shadow:none;height:var(--radio-height)}
+.phone-flight #radio .readouts {border:0;border-radius:0;box-shadow:none;padding:0;background:none}
+.phone-flight #radio .radio-bank {padding:3px 4cqw;gap:1px;position:relative;min-height:var(--radio-height)}
+.phone-flight #radio .radio-bank .band {font-size:10px;letter-spacing:.09em;gap:6px}
+.phone-flight #radio .radio-bank strong {font-size:clamp(22px,6.6cqw,27px);letter-spacing:-.045em;line-height:1.08}
+.phone-flight #radio .channel-name {font-size:clamp(11px,3.3cqw,14px);line-height:1.28}
+.phone-flight #radio #swap {height:42px;width:44px;border-radius:12px}
+.phone-flight #radio #standby-frequency {align-items:flex-end;text-align:right}
+.phone-flight #radio #standby-frequency strong {color:#c1cfdd}
+.phone-flight #radio .radio-keys {min-height:0;gap:8px;border-top:1px solid #233547;padding:4px 9px;background:#111f2c}
+.phone-flight #radio #quick-freq {gap:4px}
+.phone-flight #radio #quick-freq #frequencies {display:none}
+.phone-flight #radio #quick-freq button {
+  height:38px;font:600 13px var(--mono);border:0;box-shadow:none;
+  background:#1b2d3e;border-radius:8px;letter-spacing:.02em;color:#b5ccde
+}
+.phone-flight #radio #quick-freq button[aria-pressed=true] {background:#173b52;color:#9de1ff;box-shadow:inset 0 0 0 1px #467e9e}
+/* History is the only log. The live row never grows as traffic arrives. */
+#flight .air-status,#radio #calls,#radio-tools,#radio-tools .text,#radio #calls [data-follow] {
+  display:flex;align-items:center
+}
+#flight .air-status {
+  flex:none;justify-content:space-between;gap:6px;min-height:54px;padding:3px var(--cell);
+  background:#111e2a
+}
+#radio #calls {font:550 15px/1.2 var(--sans);letter-spacing:-.015em;min-width:0;color:#98aec2;gap:8px}
+#radio #calls[data-state=rx] {color:var(--pass)}
+#radio #calls[data-state=tx] {color:var(--golden)}
+#radio #calls svg,#radio-tools svg {flex:none}
+#radio #calls [data-follow] {font:inherit;min-width:0;min-height:40px;cursor:pointer;color:inherit;gap:5px;background:none;border:0;padding:0}
+#radio #calls b {font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#radio #calls .tag {flex:none;white-space:nowrap;letter-spacing:.04em;text-transform:uppercase;font:500 10px var(--mono);border-radius:4px;background:#14332b;border:1px solid #346c5b;padding:3px 5px}
+#radio-tools {gap:5px;flex:none}
+#radio-tools button.text {font-size:14px;font-weight:600;padding:0 9px;min-height:40px;gap:6px;border-radius:9px;color:#c3d6e7;position:relative}
+#radio-tools #log {background:#1b3041;color:#b7def8}
+#radio-tools .text i {display:flex}
+#radio-tools .text svg {width:17px;height:17px}
+#radio-tools #pad-toggle[data-filled][aria-expanded=false]::after {content:"";position:absolute;top:6px;right:4px;width:5px;height:5px;border-radius:100%;background:var(--golden)}
+#radio #current-caption {
+  flex:none;background:#111e2a;margin:0;padding:0 var(--cell) 6px;font-size:15px;color:#e7f1ff;
+  line-height:1.4;max-height:9.2em;overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain
+}
+body.active:not(.phone-flight) #radio #on-air {overflow:auto}
+body.active:not(.phone-flight) #on-air #notepad {flex:1 1 auto;align-items:flex-start;min-height:48px}
+body.active:not(.phone-flight) #on-air #scratch {height:100%}
+body.active:not(.phone-flight) #on-air #controls {margin-top:auto;flex:none}
+body.active:not(.phone-flight) #on-air:not(:has(#notepad:not([hidden]))) .air-status {flex:auto;align-items:center}
+@container (max-width:408px) {
+  #radio-tools button.text {font-size:13.5px;padding:0 8px;gap:5px}
+  #radio #calls {gap:6px;font-size:14px}
+}
+@container (max-width:365px) {
+  #radio-tools #pad-toggle span {display:none}
+  #radio-tools #pad-toggle {width:40px;justify-content:center}
+}
+.phone-flight #radio #on-air {flex:none;min-height:0}
+.phone-flight #radio .air-status {min-height:44px;padding:2px 9px 2px var(--cell)}
+.phone-flight #radio #current-caption {height:clamp(57px,8.6dvh,88px);font-size:14.5px;line-height:1.32}
+.phone-flight #radio #notepad {gap:9px;align-items:center;padding:3px var(--cell);min-height:43px;background:#0c1722}
+.phone-flight #radio #scratch {height:40px;line-height:23px;padding:4px 0;min-height:0;background:none}
+.phone-flight #radio #notepad label {font-size:11px}
+.phone-flight #radio #notes-done {display:block;height:40px;padding:0 4px;font-weight:600}
+.phone-flight #radio #notepad:focus-within {align-items:baseline;padding-block:6px}
+.phone-flight #radio #notepad:focus-within #scratch {height:clamp(54px,20dvh,122px);background:repeating-linear-gradient(transparent 0 22px,#263543 22px 23px);padding-block:0}
+.phone-flight #radio #controls {flex:none;padding:0 var(--cell) 10px;display:block;background:#0e1823}
+.phone-flight #radio #call-prompt {margin:0;min-height:41px;gap:5px}
+.phone-flight #radio #next-step {min-height:38px;gap:6px}
+.phone-flight #radio #step-text {font-size:13.5px;letter-spacing:-.01em;line-height:1.24}
+.phone-flight #radio #step-label {font-size:11px}
+.phone-flight #radio #example-toggle {font-size:14px;min-height:40px}
+.phone-flight #radio #call-example {padding:7px 10px;margin-bottom:7px}
+.phone-flight #radio #example-text {font-size:14.5px;line-height:1.4;max-height:min(7em,18dvh);overflow-y:auto}
+.phone-flight #radio #interaction {margin:0;padding:6px 0 2px;max-height:min(24dvh,130px);overflow:auto}
+.phone-flight #radio .practice-hint,.phone-flight #radio .wx-hint {font-size:13px;line-height:1.35;margin:0 0 3px}
+.phone-flight #radio #join,.phone-flight #radio #interaction:only-child {padding-top:8px}
+.phone-flight #radio #call-prompt[hidden]+#call-example[hidden]+#voice-row {padding-top:9px}
+.phone-flight #radio #voice-row,.phone-flight #radio #type-row {gap:8px}
+.phone-flight #radio #voice-row .button,.phone-flight #radio #join-btn,.phone-flight #radio #type-row>* {height:var(--button-size);min-height:var(--button-size);border-radius:12px;font-size:16px}
+.phone-flight #radio #keyboard,.phone-flight #radio #send {width:var(--button-size)}
+.phone-flight #radio #type-row #words {padding:5px 10px;line-height:1.23}
+.phone-flight #radio .mic-foot {padding-top:4px;gap:5px;min-height:0}
+.phone-flight #radio .mic-foot:not(:has([data-essential])) {display:none}
+.phone-flight #radio #status {font-size:12.5px;line-height:1.3}
+.phone-flight #radio #back-mic {min-height:32px}
+.phone-flight #sheet .flight-options {margin-top:8px}
+.phone-flight #sheet #flight-finish {color:#ffb8a7}
+.phone-flight #sheet .actionbar .button {min-height:44px}
+
+
+/* Size the two panes against usable space, after the notch, browser
+   chrome and keyboard have taken their share. No orientation lock. */
+body.phone-flight {container:cockpit / size}
+.phone-flight #flight #radio #interaction {margin-bottom:0}
+.phone-flight #flight #radio #interaction:has(#back-freq) {max-height:none}
+@container (max-width:325px) {
+  .phone-flight #radio #calls>svg,.phone-flight #radio #log i {display:none}
+  .phone-flight #radio #calls b {text-overflow:clip;line-height:1.18;white-space:normal}
+  .phone-flight #radio .channel-name {font-size:10.5px;line-height:1.13}
+  .phone-flight #radio .channel-name>span {white-space:normal}
+  .phone-flight #radio #swap {width:38px}
+}
+@container (max-width:372px) {
+  .phone-flight #flight .instruments:has(#course:not([hidden])) {display:grid;grid-template-columns:1fr 1fr}
+  .phone-flight #flight .instruments:has(#course:not([hidden])) #position {grid-column:1 / -1;grid-row:2}
+  .phone-flight #flight .instruments :is(#flight-data,#contact-strip) {grid-column:1 / -1}
+  .phone-flight #flight #alt {text-align:right}
+}
+@container cockpit (width < 385px) {
+  .phone-flight #elapsed {display:none}
+  .phone-flight #flight #pause {padding:0;width:40px;min-width:40px}
+  .phone-flight #flight #pause svg {width:17px}
+}
+@container cockpit (height < 730px) {
+  .phone-flight #flight {--radio-height:60px;--button-size:46px}
+  .phone-flight #flight .brief {padding-block:3px}
+  .phone-flight #flight .fieldline {min-height:45px}
+  .phone-flight #flight .instruments {min-height:32px;padding-block:2px}
+  .phone-flight #flight #pilot-bar {min-height:45px;padding-block:2px}
+  .phone-flight #flight .radio-keys {padding-block:3px}
+  .phone-flight #flight #radio .radio-bank strong {font-size:23px}
+  .phone-flight #flight #radio #controls {padding-bottom:6px}
+  .phone-flight #flight #radio #call-prompt {min-height:38px}
+  .phone-flight #flight #radio #example-toggle {min-height:37px}
+  .phone-flight #flight #radio #example-text {max-height:5.6em}
+  .phone-flight #flight #radio:has(#call-example:not([hidden]),#notepad:focus-within) .radio-keys {display:none}
+  .phone-flight #flight #radio #notepad:focus-within #scratch {height:66px}
+  .phone-flight #flight #radio #current-caption {height:62px}
+  .phone-flight #flight #radio #interaction {max-height:84px}
+  .phone-flight #flight #radio .mic-foot {padding-top:0}
+}
+@container cockpit (height < 626px) {
+  .phone-flight #flight .eyebrow.warm {display:none}
+  .phone-flight #flight #goal {font-size:15px;margin:0}
+  .phone-flight #flight .brief {padding-block:1px}
+  .phone-flight #flight #radio .radio-keys {display:none}
+  .phone-flight #flight #radio #current-caption {height:43px}
+  .phone-flight #flight #radio #interaction {max-height:64px}
+  .phone-flight #flight #radio #example-text {max-height:4.2em}
+  .phone-flight #flight #radio:has(#call-example:not([hidden])) #interaction:has(.practice-hint:only-child) {display:none}
+  .phone-flight #flight #radio #join-note {margin:3px 0 0}
+  .phone-flight #flight #radio #join-now {min-height:32px}
+  .phone-flight #flight #radio .air-status {padding-block:0;min-height:40px}
+}
+@container cockpit (height < 520px) and (width < 540px) {
+  .phone-flight #flight #radio .receiver {display:none}
+  .phone-flight #flight #radio #interaction {max-height:46px}
+  .phone-flight #flight #radio #example-text {max-height:3em}
+  .phone-flight #flight .scene {overflow-y:auto}
+  .phone-flight #flight .scene .chart {min-height:105px}
+}
+@container cockpit (height < 610px) and (orientation:portrait) {
+  .phone-flight #flight #radio:has(#call-example:not([hidden])) {--radio-height:47px}
+  .phone-flight #flight #radio:has(#call-example:not([hidden])) .band {display:none}
+  .phone-flight #flight #radio #call-example {padding-block:4px;margin-bottom:4px}
+  .phone-flight #flight #radio #example-text {max-height:2.8em}
+}
+@container cockpit (width >= 540px) and (orientation:landscape) {
+  .phone-flight #flight {--cell:10px;--radio-height:62px;--button-size:46px}
+  .phone-flight #flight .brief {padding-block:2px}
+  .phone-flight #flight .goal {display:flex;align-items:center;gap:16px}
+  .phone-flight #flight .eyebrow.warm {display:flex;flex:none}
+  .phone-flight #flight #goal {margin:0;font-size:16px}
+  .phone-flight #flight .console {display:grid;grid-template-columns:minmax(0,1fr) clamp(274px,40%,354px);grid-template-rows:minmax(0,1fr)}
+  .phone-flight #flight #radio {border:0;border-left:1px solid #314455;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .phone-flight #flight #radio .radio-keys {display:flex;padding:3px 6px}
+  .phone-flight #flight #radio .radio-bank {padding-inline:2.5cqw}
+  .phone-flight #flight #radio .radio-bank strong {font-size:22px}
+  .phone-flight #flight #radio #on-air {flex:1 0 auto}
+  .phone-flight #flight #radio #controls {margin-top:auto}
+  .phone-flight #flight #radio #current-caption {height:auto;flex:1 0 40px;min-height:40px}
+  .phone-flight #flight #radio:has(#call-example:not([hidden])) #current-caption {flex-basis:24px;min-height:24px}
+  .phone-flight #flight #radio #notepad {flex:1 0 48px}
+  .phone-flight #flight #radio #notepad #scratch {height:100%;min-height:42px}
+  .phone-flight #flight #radio #notepad:focus-within #scratch {min-height:64px}
+  .phone-flight #flight #radio #calls {font-size:13px}
+  .phone-flight #flight #radio #radio-tools button {padding-inline:7px}
+  .phone-flight #flight #radio #radio-tools #pad-toggle {min-width:38px}
+  .phone-flight #flight #radio #join-btn {height:44px;font-size:15px}
+  .phone-flight #flight #radio #next-step {line-height:1.15}
+  .phone-flight #flight #radio #interaction {max-height:74px}
+  .phone-flight #flight #radio #example-text {max-height:4.2em}
+  .phone-flight #flight #radio #work {position:sticky;bottom:0;background:#0e1823}
+  .phone-flight #flight #radio .mic-foot {padding-top:0}
+  .phone-flight #flight #radio #back-mic {min-height:30px}
+  .phone-flight #flight #radio:has(:is(#call-example,#notepad,#type-row):not([hidden])) .radio-keys {display:none}
+  .phone-flight #flight #radio:has(#call-example:not([hidden])) #interaction:has(.practice-hint:only-child) {display:none}
+  .phone-flight #flight #radio #notepad label {display:none}
+  .phone-flight #flight .scene {overflow-y:auto}
+  .phone-flight #flight .scene .chart {min-height:98px}
+  .phone-flight #flight #pilot-bar {padding-inline:8px}
+  .phone-flight #flight .instruments {font-size:12px}
+  .phone-flight #flight #radio #controls {padding-bottom:6px}
+  .phone-flight #flight #radio #calls:has(.tag)>svg {display:none}
+  .phone-flight #flight #radio #calls .tag {padding:3px;font-size:9px}
+  .phone-flight #flight #radio:has(#interaction:not([hidden]),#current-caption:not([hidden])) .radio-keys {display:none}
+  .phone-flight.phone-zoom #flight .console {grid-template-columns:minmax(0,1fr) 262px}
+}
+/* On a short landscape screen the left panel can be narrower than a
+   phone in portrait. Use its full width for the position and telemetry.
+   The desktop two-line reservation would take the space twice. */
+@container cockpit (width >= 540px) and (height < 380px) {
+  .phone-flight #flight .instruments:has(#flight-data:not([hidden])) {
+    display:grid;grid-template-columns:1fr auto;padding:0 9px 3px;row-gap:0
+  }
+  .phone-flight #flight .instruments:has(#flight-data:not([hidden])) #position {
+    grid-column:1 / -1;grid-row:2;min-height:0;text-align:center
+  }
+  .phone-flight #flight #flight-data,.phone-flight #flight #contact-strip {grid-column:1 / -1}
+  .phone-flight #flight #assigned::before {content:"ATC  "}
+}
+@container cockpit (width >= 540px) and (height < 332px) {
+  .phone-flight #flight #radio .radio-keys,.phone-flight #flight .eyebrow.warm {display:none}
+  .phone-flight #flight .brief {padding-block:0}
+  .phone-flight #flight .access button {height:36px}
+  .phone-flight #flight #radio #interaction {max-height:47px}
+  .phone-flight #flight #radio #example-text {max-height:2.8em}
+  .phone-flight #flight #radio #notepad:focus-within ~ #controls {display:none}
+}
+
+/* A deliberate map expansion still keeps COM, the speaker, History and
+   talk controls available. Tap either frequency to choose any station. */
+.phone-flight.phone-zoom #flight .eyebrow.warm,.phone-flight.phone-zoom #flight #radio .radio-keys {display:none}
+.phone-flight.phone-zoom #flight .brief {padding-block:1px}
+.phone-flight.phone-zoom #flight #goal {margin:0;font-size:15.5px}
+.phone-flight.phone-zoom #flight #radio {--radio-height:54px}
+.phone-flight.phone-zoom #flight #radio .radio-bank strong {font-size:21px}
+.phone-flight.phone-zoom #flight #radio .radio-bank .band {font-size:9px}
+.phone-flight.phone-zoom #flight #radio .radio-bank .channel-name {font-size:11px}
+
+@container cockpit (height < 540px) {
+  .phone-keyboard #flight .brief,.phone-keyboard #flight .console .scene {display:none}
+  .phone-keyboard #flight .console {display:flex}
+  .phone-keyboard #flight #radio {flex:1;overflow-y:auto}
+  .phone-keyboard #flight #radio #on-air {flex:1 0 auto}
+  .phone-keyboard #flight #radio #controls {margin-top:auto}
+  .phone-keyboard #flight #radio #notepad:not(:focus-within),
+  .phone-keyboard #flight #radio #notepad:focus-within ~ #controls,
+  .phone-keyboard #flight #radio .radio-keys {display:none}
+  .phone-keyboard #flight #radio #notepad:focus-within {flex:1 0 76px;align-items:flex-start}
+  .phone-keyboard #flight #radio #notepad:focus-within #scratch {height:100%;min-height:62px}
+  .phone-keyboard #flight #radio #notepad label {display:block}
+  .phone-keyboard #flight #radio #current-caption {flex:1 0 42px;min-height:0;max-height:84px}
+  .phone-keyboard #flight #radio #type-row #words {height:66px}
+}
+@container cockpit (height < 326px) {
+  .phone-keyboard #flight #radio :is(.receiver,.air-status,#current-caption,#interaction,#call-prompt) {display:none}
+  .phone-keyboard #flight #radio #call-example {margin-top:5px}
+  .phone-keyboard #flight #radio #example-text {max-height:3em}
+  .phone-keyboard #flight #radio #type-row #words {height:46px}
+  .phone-keyboard #flight #radio #controls {padding-top:6px}
+}
+
+/* In a long history only the ledger scrolls. The paused state, filter
+   and return action stay put even while a recording is replaying. */
+#sheet[data-panel="log"] {--gutter:clamp(13px,4.25vw,24px)}
+#sheet[data-panel="log"] #sheet-body {display:flex;flex-flow:column;overflow:hidden;padding:0}
+#sheet[data-panel="log"] .sheet-head {padding-left:var(--gutter)}
+#sheet .history-filters {
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;
+  min-height:43px;padding:0 var(--gutter);background:#0c1722;border-bottom:1px solid var(--fine)
+}
+#sheet .history-filters>span {display:inline-flex;align-items:center;gap:5px;color:var(--golden);font:500 12px var(--mono)}
+#sheet #sheet-body .history-filters .row {font-size:14px;gap:9px;justify-content:flex-end;min-height:41px}
+#sheet #ledger {min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 var(--gutter)}
+#sheet #ledger:focus-visible {outline-offset:-2px}
+#sheet #ledger .call:first-child {border:0}
+#sheet #ledger .call .line-meta {font-size:14px}
+#sheet #ledger .call p {font-size:15.5px;line-height:1.48;color:#e3edf6}
+#sheet #ledger .call[data-user] p {color:#ffd79d}
+#sheet[data-panel="log"] #sheet-body>.actionbar {
+  flex:none;margin:0;border-top:1px solid var(--fine);padding:12px var(--gutter) 15px
+}
+.phone-flight #sheet {max-height:min(850px,100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+@media(max-height:480px) {
+  #sheet[data-panel="log"] .sheet-head {padding-block:4px}
+  #sheet[data-panel="log"] #sheet-body>.actionbar {padding-block:7px}
+  #sheet[data-panel="log"] #sheet-body>.actionbar .button {height:42px;min-height:42px}
+}

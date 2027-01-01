@@ -226,7 +226,13 @@ function auditCall(w,q){
       /(?:taking|departing) runway/i.test(text)&&!/after the touch/i.test(text))){
     // The reason for a pilot remaining at the hold line must be audible.
     // Once the pilot finishes a normal readback the plane has to move.
-    at("ready","lined");
+    // The one late CTAF departure enters as it starts transmitting.
+    // Match both the specific aircraft and the actual conflict call.
+    if(q.station==="ctaf"&&w.runwayConflict?.serial===q.serial){
+      at("entering");
+      check(w.runwayConflict.trafficId===a.id&&w.runway===a.id&&w.slot===a.id);
+      check(own.phase==="final"&&own.remaining>=8.5+w.air.duration(q));
+    }else at("ready","lined");
     const end=q.end;
     q.end=()=>{
       end?.();

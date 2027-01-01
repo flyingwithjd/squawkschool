@@ -1,7 +1,7 @@
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=0a1d61a406";
-import {pilotPhrases} from "../radio/js/pilot-meaning.js?v=0a1d61a406";
-import {point} from "../radio/js/frequency-motion.js?v=0a1d61a406";
-import {lastInstruction} from "./guidance.js?v=0a1d61a406";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=d0f191212a";
+import {pilotPhrases} from "../radio/js/pilot-meaning.js?v=d0f191212a";
+import {point} from "../radio/js/frequency-motion.js?v=d0f191212a";
+import {lastInstruction} from "./guidance.js?v=d0f191212a";
 
 // Keep the detector separate from grading. A false readback, a request,
 // a report on final and "landing clearance not issued" aren't movement.

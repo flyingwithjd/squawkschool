@@ -1,8 +1,8 @@
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=0a1d61a406";
-import {wantsProgressive,declinesProgressive,checkTaxiReadback} from "./taxi-readback.js?v=0a1d61a406";
-import {taxiName} from "./runways.js?v=0a1d61a406";
-import {taxiQuestion,taxiReportDue,taxiCheckReply,handleTaxiCheck} from "./taxi-watch.js?v=0a1d61a406";
-import {pilotLines} from "./pilot-lines.js?v=0a1d61a406";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=d0f191212a";
+import {wantsProgressive,declinesProgressive,checkTaxiReadback} from "./taxi-readback.js?v=d0f191212a";
+import {taxiName} from "./runways.js?v=d0f191212a";
+import {taxiQuestion,taxiReportDue,taxiCheckReply,handleTaxiCheck} from "./taxi-watch.js?v=d0f191212a";
+import {pilotLines} from "./pilot-lines.js?v=d0f191212a";
 
 const stopped=/\b(?:hold(?:ing)? (?:our |my |present )?position|hold(?:ing)? here|not moving|stopp?ed|stopping|brakes (?:are )?set|holding)\b/;
 const again=/\b(?:repeat|say (?:that )?again|read (?:that )?back|missed (?:the |that )?(?:route|taxi|last))\b/;

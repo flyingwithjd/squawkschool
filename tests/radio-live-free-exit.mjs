@@ -78,17 +78,17 @@ function checkBack(w,prefix,runway,wrong){
 }
 
 for(const [wind,seed,start,offer,lateExit] of [
-  [50,16,"ramp","clearTower"],[50,16,"arrival","exitOnly"],
-  [230,0,"arrival","clearTower"],[230,2,"ramp","exitOnly"],
+  [50,240,"ramp","clearTower"],[50,16,"arrival","exitOnly"],
+  [230,16,"arrival","clearTower"],[230,2,"ramp","exitOnly"],
   [50,22,"ramp","clearTower"],
-  // A departure lets us hear the exit before the turn. In the next
-  // flight, a Diamond reading back an extension occupies Tower past it.
+  // Two real traffic schedules, with Tower free before the turn
+  // and with another aircraft still transmitting as we exit.
   [50,18,"ramp","parkWithTower",false],
-  [50,240,"ramp","parkWithTower",true]
+  [50,117,"ramp","parkWithTower",true]
 ]){
   const s=session(wind,seed,start),{w,log}=s;
   const {rw,across}=log;
-  const slow=seed===16;
+  const slow=seed===16||seed===240;
   s.drive(w=>w.parkings===1,(w,h)=>{
     if(w.need===offer){
       assert.ok(!w.exitCrossing&&!w.bravoRequest);

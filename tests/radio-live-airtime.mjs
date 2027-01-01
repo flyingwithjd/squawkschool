@@ -5,6 +5,8 @@ import {Flight} from "../radio-live/flight.js";
 import {prefixFor,takeFor} from "../radio-live/channel.js";
 import {transmissionSeconds} from "../radio-live/airtime.js";
 import {clipMs} from "../radio-live/wind-takes.js";
+import {onAirMs} from "../radio-live/clip-time.js";
+import {crewMs,crewTakes} from "../radio-live/crew-takes.js";
 import {buildCallsign,spellString} from "../radio/js/callsign.js";
 
 const setup={field:"KSQX",mission:"departure",seed:7,wind:140};
@@ -31,10 +33,12 @@ for(const seed of [7,3,1]){
       if(q.addressee){
         const addressId=prefixFor(line);
         assert.ok(addressId,"An actor should have a continuous address");
-        close(seconds,(clipMs[file]+clipMs[addressId])/1070);
+        const take=crewTakes[line.voice+"|"+line.address+","];
+        const gap=take?Math.max(0,65-take[3]):0;
+        close(seconds,(onAirMs(file,clipMs[file])+onAirMs(addressId,crewMs[addressId]??clipMs[addressId])+gap)/1070);
       }
-      if(q.who)close(seconds,clipMs[file]/1070);
-      if(q.own)assert.ok(seconds>clipMs[file]/1070);
+      if(q.who)close(seconds,onAirMs(file,clipMs[file])/1070);
+      if(q.own)assert.ok(seconds>onAirMs(file,clipMs[file])/1070);
       timings++;
     }
   }

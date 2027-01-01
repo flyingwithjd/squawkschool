@@ -63,7 +63,7 @@ for(const [field,start,seed,question,key] of [
 
 // A pilot need not ask. Tower can check once during a sustained delay.
 // A change of departure direction affects the actual release.
-for(const [field,start,seed] of [["KSQM","hold",1],["KSQX","ramp",63]]){
+for(const [field,start,seed] of [["KSQM","hold",1],["KSQX","ramp",1]]){
   const s=startFlight(field,start,seed),{w,air}=s;
   s.drive(w=>w.need==="hold");
   s.send();

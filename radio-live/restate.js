@@ -1,8 +1,8 @@
 // A request for one item is still a request. Never fill in a readback.
 // Only use information that was transmitted to this aircraft, on this visit.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=0a1d61a406";
-import {speechTerms} from "./pilot-features.js?v=0a1d61a406";
-import {restatements} from "./restate-lines.js?v=0a1d61a406";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=d0f191212a";
+import {speechTerms} from "./pilot-features.js?v=d0f191212a";
+import {restatements} from "./restate-lines.js?v=d0f191212a";
 
 const parts={
   radarCode:["frequency","code"],vector:["heading","altitude"],
@@ -67,7 +67,8 @@ export function clarifyPart(world,raw,voice,p,model){
   const hits=Object.keys(subject).filter(k=>subject[k].test(words)||k==="frequency"&&/^departure (?:again|say again|frequency|freq)\b/.test(spoken));
   const contrast=/\b(?:what (?:was|s|is) (?:that|the|my|our)|missed|missing|heard|have|got|understand|copied|need|caught|wrote|but|lost|understood|except|okay|good|only|which|how high|to what|what altitude|set|checks|fine|went through|came through)\b/.test(words);
   const whole=all.test(spoken)||hits.length>1&&(!contrast||/\b(?:didn t|never|couldn t|not) (?:get|hear|copy|catch) (?:the )?\w+(?: \w+)? (?:or|and)\b/.test(words));
-  const clear=explicit.test(spoken)||/\b(?:departure (?:again|say again)|say again|remind (?:us|me)|never (?:got|copied))\b/.test(spoken);
+  const clear=explicit.test(spoken)||/\b(?:departure (?:again|say again)|say again|remind (?:us|me)|never (?:got|copied))\b/.test(spoken)||
+    /\b(?:give|tell|read) (?:me|us) (?:that |the |our |my )?(?:transponder |squawk |departure )?(?:code|squawk|frequency|altitude|heading) (?:again|once more)\b/.test(spoken);
   const stated=!whole&&hits.length===1&&choices.includes(hits[0])&&clear;
   // In a contrast like "got the frequency, missed the squawk", matching
   // either word alone is misleading. Fall back to the complete instruction.

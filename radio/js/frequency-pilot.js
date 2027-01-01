@@ -1,11 +1,11 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=0a1d61a406";
-import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=0a1d61a406";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=0a1d61a406";
-import {inboundRange} from "./frequency-arrivals.js?v=0a1d61a406";
-import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=0a1d61a406";
-import {departureBearing,straightThen} from "./departure.js?v=0a1d61a406";
+import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=d0f191212a";
+import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=d0f191212a";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=d0f191212a";
+import {inboundRange} from "./frequency-arrivals.js?v=d0f191212a";
+import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=d0f191212a";
+import {departureBearing,straightThen} from "./departure.js?v=d0f191212a";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});
@@ -227,7 +227,7 @@ function asksRunwayInUse(identity,w,voice){
   if(arrival)body=body
     .replace(/^\d{1,2} miles? (?:north|south|east|west|(?:north|south)(?:east|west)) (?:(?:at )?\d{3,5} (?:feet )?)?/,"")
     .replace(/^inbound (?:for )?(?:(?:full stop|touch and go|the option|stop and go|low approach) )?/,"");
-  const request=body.replace(/^(?:with )?(?:information )?(?:bravo|foxtrot|hotel) /,"")
+  const request=body.replace(/^(?:with )?(?:information )?(?:bravo|foxtrot|hotel|india|oscar) /,"")
     .replace(/^(?:can|could|would) you /,"")
     .replace(/^(?:say|advise|confirm|verify|request(?:ing)?|tell (?:me|us))(?: us| me)? /,"")
     .replace(/ (?:right now|at the moment|today)$/,"");
@@ -442,7 +442,11 @@ export function readPilot(w,text,voice=false,interpret){
     if(splitInstruction||afterRunway&&(/^(?:\d+[lr]?|left|right|[a-z])$/.test(afterRunway)||alphabet.has(afterRunway)))
       return concern("Keep each taxiway or hold point with its instruction. Put your callsign before or after the readback.");
   }
-  const body=current.replace(/\baircraftid\b/g," ").replace(/ +/g," ").trim();
+  const content=current.replace(/\baircraftid\b/g," ").replace(/ +/g," ").trim();
+  // After vacating at a CTAF field, “just cleared 12 on Alpha” is
+  // a past action. Keep "cleared to land" and other clearances intact.
+  const body=traffic&&need==="clear"&&!/\b(?:not|never|haven t|didn t|unable)\b/.test(content)?
+    content.replace(/\b(?:just|we have|we ve|have|i ve) cleared (?=(?:runway )?(?:one two|three zero|two four|six|\d{1,2}) (?:on|at|via|onto)\b)/,"clear of "):content;
   // In “32 left, right turnout”, left names a runway, not a turn.
   // Keep the complete words for taxi routes, and always grade the
   // unmodified runway against the original pilot transmission.
@@ -488,7 +492,11 @@ export function readPilot(w,text,voice=false,interpret){
   const deny=(message,reply)=>concern(message,tower?reply:null);
   // “Make this a full stop instead of a touch and go” states *one*
   // new intent. Two unqualified choices still need clarification.
-  const plan=landingIntent(words.split(/\binstead of\b/)[0]);
+  // “Back on crosswind after the touch and go” describes the last
+  // landing. A separate request for the next lap still counts.
+  const intentions=need==="crosswind"&&w.touches>0?
+    words.replace(/\bafter (?:the|our|that|my) touch and go\b/g," "):words;
+  const plan=landingIntent(intentions.split(/\binstead of\b/)[0]);
   const sight=trafficStatus(words);
   // Correcting just the runway side does not cancel a go-around.
   const goSpeech=f.ops&&parallel&&/\bcorrection (?:runway )?(?:left|right|center)\b/.test(identity.digits)?identity.digits:digits;
@@ -518,7 +526,9 @@ export function readPilot(w,text,voice=false,interpret){
   const wind=has(words,/\b(?:wind(?:s)? check|check (?:the )?wind|(?:request|say|what(?: s| are)?) (?:the |current )*winds?)\b/);
   const more=has(words,/\b(?:not (?:quite )?ready|need (?:a |another |some |a little )?(?:minutes?|moments?|more time|time)|give (?:me|us) (?:a |another )?(?:minutes?|moments?)|unable(?: (?:to )?(?:depart|go|take off|accept))?$|stand ?by)\b/);
   const direction=departureBearing(words);
-  const pattern=has(words,/\b(?:closed (?:traffic|pattern)|(?:stay(?:ing)? (?:in )?|remain(?:ing)? in )(?:the )?(?:(?:left|right) (?:hand )?)?(?:(?:traffic )?(?:pattern|circuit)|traffic)|pattern work|(?:left|right) traffic|local pattern|touch and go(?:es)?)\b/);
+  const localLaps=/\b(?:for|four|do|doing|make|making|fly|flying|request|requesting) (?:a few|a couple(?: of)?|some) (?:more )?(?:laps|circuits)\b/;
+  const pattern=has(words,/\b(?:closed (?:traffic|pattern)|(?:stay(?:ing)? (?:in )?|remain(?:ing)? in )(?:the )?(?:(?:left|right) (?:hand )?)?(?:(?:traffic )?(?:pattern|circuit)|traffic)|pattern work|(?:left|right) traffic|local pattern|touch and go(?:es)?)\b/)||
+    w.free&&["ramp","departure"].includes(need)&&localLaps.test(words);
   const straight=has(words,/\b(?:straight (?:out|ahead)|on (?:runway )?heading|runway heading|straightout)\b/);
   const staged=traffic&&w.free&&straight&&direction.length===1&&straightThen(words,f.short)===direction[0];
   const leaving=direction[0]||(straight?"straight":null);
@@ -1005,7 +1015,7 @@ export function readPilot(w,text,voice=false,interpret){
         return concern("Acknowledge the sequence and the correct aircraft. If you lose sight, tell Tower.","confirm");
       return verified(optional,result("follow"));
     case "extend":
-      if(wrongSide||conflict||!has(words,/\b(?:extend(?:ing)?(?: on)?|continu(?:e|ing)(?: on)?|keep going on|stay(?:ing)? on) (?:(?:the|our|my) )?(?:(?:left|right) )?downwind\b|\b(?:(?:left|right) )?downwind (?:we|i) (?:ll|will) extend\b/) ||
+      if(wrongSide||conflict||!has(words,/\b(?:extend(?:ing)?(?: on)?|continu(?:e|ing)(?: on)?|keep going on|stay(?:ing)?(?: out)? on) (?:(?:the|our|my) )?(?:(?:left|right) )?downwind\b|\b(?:(?:left|right) )?downwind (?:we|i) (?:ll|will) extend\b/) ||
         has(words,/\b(?:(?:we|i) (?:will |ll )?call|turn(?:ing)? (?:(?:left|right) )?base|own base|cannot|unable|not|never)\b/))
         return concern("Acknowledge the extended downwind. Tower will call your base.");
       return verified(optional,result("extend"));

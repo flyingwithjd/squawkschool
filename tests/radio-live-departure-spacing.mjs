@@ -168,7 +168,9 @@ for(const [field,wind] of [["KSQM",140],["KSQX",320]]){
 // transit had already crossed midfield. Exercise the real turn and the
 // follow-on inbound leg, independent of the sign-off recording duration.
 let releases=0;
-for(const north of [false,true])for(const [radius,delay,offset] of [[12.6,40,1.17],[15.6,47,1.17],[12.6,40,3.9]]){
+// With the longer return at 15.6 NM the tracks stay more than 1.6 NM
+// apart on the original heading. Only the first pair converges.
+for(const north of [false,true])for(const [radius,delay,offset,turn] of [[12.6,40,1.17,18],[15.6,47,1.17,0],[12.6,40,3.9,0]]){
   const flight=new Flight({field:"KSQM",wind:140,mission:"free",start:"ramp",seed:40});
   const w=flight.world,{frame:f,own,traffic}=w,sign=north?-1:1,heading=north?0:180;
   w.planes.clear();
@@ -188,11 +190,11 @@ for(const north of [false,true])for(const [radius,delay,offset] of [[12.6,40,1.1
     a.update(.1);
     assert.ok(Math.abs((a.hdg-bearing+540)%360-180)<1,"Abrupt turn after release");
     assert.ok(Math.hypot(a.p.u-last.u,a.p.v-last.v)<.013*f.nm,"Abrupt jump after release");
-    assert.ok(Math.hypot(own.p.u-a.p.u,own.p.v-a.p.v)>.7*f.nm,"Head-on with returning student");
+    assert.ok(Math.hypot(own.p.u-a.p.u,own.p.v-a.p.v)>1.6*f.nm,"Head-on with returning student");
     assert.equal(a.p.ft,2500);
   }
   assert.ok(!flight.traffic.has(a.id));
-  assert.equal(Math.round(a.hdg)%360,offset>3?heading:heading+18);
+  assert.equal(Math.round(a.hdg)%360,heading+turn);
   releases++;
 }
 

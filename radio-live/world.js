@@ -1,20 +1,21 @@
-import {dispatch,arrivalSector} from "./runways.js?v=0a1d61a406";
-import {registration,initialCall} from "./contacts.js?v=0a1d61a406";
-import {liveFrame} from "./pavement.js?v=0a1d61a406";
-import {airportById,liveAirport} from "./fields.js?v=0a1d61a406";
-import {LiveChannel} from "./channel.js?v=0a1d61a406";
-import {FrequencyWorld} from "../radio/js/frequency-world.js?v=0a1d61a406";
-import {positionCall} from "./ctaf.js?v=0a1d61a406";
-import {draw} from "./random.js?v=0a1d61a406";
-import {crossingClear,crossMidfield} from "./routes.js?v=0a1d61a406";
-import {libertyDeparture} from "./liberty-traffic.js?v=0a1d61a406";
-import {Visitors} from "./traffic.js?v=0a1d61a406";
-import {point} from "../radio/js/frequency-motion.js?v=0a1d61a406";
-import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=0a1d61a406";
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=0a1d61a406";
-import {landingIntent} from "../radio/js/pilot-meaning.js?v=0a1d61a406";
-import {observation} from "./weather.js?v=0a1d61a406";
-import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=0a1d61a406";
+import {dispatch,arrivalSector} from "./runways.js?v=d0f191212a";
+import {registration,initialCall} from "./contacts.js?v=d0f191212a";
+import {assigned} from "./roster.js?v=d0f191212a";
+import {liveFrame} from "./pavement.js?v=d0f191212a";
+import {airportById,liveAirport} from "./fields.js?v=d0f191212a";
+import {LiveChannel} from "./channel.js?v=d0f191212a";
+import {FrequencyWorld} from "../radio/js/frequency-world.js?v=d0f191212a";
+import {positionCall} from "./ctaf.js?v=d0f191212a";
+import {draw} from "./random.js?v=d0f191212a";
+import {crossingClear,crossMidfield} from "./routes.js?v=d0f191212a";
+import {libertyDeparture} from "./liberty-traffic.js?v=d0f191212a";
+import {Visitors} from "./traffic.js?v=d0f191212a";
+import {point} from "../radio/js/frequency-motion.js?v=d0f191212a";
+import {entryLocation,entryMismatch} from "../radio/js/frequency-position.js?v=d0f191212a";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=d0f191212a";
+import {landingIntent} from "../radio/js/pilot-meaning.js?v=d0f191212a";
+import {observation} from "./weather.js?v=d0f191212a";
+import {radioFleet,localRunway} from "../radio/data/frequency-calls.js?v=d0f191212a";
 
 // AIM 4-2-4. A student can identify on the initial call to each
 // controller. Remove only the self-description, then run every normal
@@ -156,7 +157,7 @@ export class LiveWorld extends FrequencyWorld {
     const field=dispatch(airportById(config.field),config),airfield=liveAirport(field);
     field.arrivalSector=(straight,overhead)=>arrivalSector(field,straight,overhead);
     const {frame,chart,extent}=liveFrame(field,airfield);
-    const fleet=field.tower?radioFleet.map(registration):radioFleet;
+    const fleet=radioFleet.map(actor=>assigned(field.tower?registration(actor):actor,field));
     super({...config,fieldSpec:field,airfield,fleet,flightFrame:frame},AirfieldTraffic,LiveChannel);
     this.chartFrame=chart;
     this.patternExtent=extent;

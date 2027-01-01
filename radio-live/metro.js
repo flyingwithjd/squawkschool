@@ -1,15 +1,15 @@
-import {homeKey} from "./return-lines.js?v=0a1d61a406";
-import {departureAssignment,announceRunwayChange,changeHelp} from "./runway-change.js?v=0a1d61a406";
-import {standRoad} from "./visitor-ground.js?v=0a1d61a406";
-import {timeForCheck} from "./cadence.js?v=0a1d61a406";
+import {homeKey} from "./return-lines.js?v=d0f191212a";
+import {departureAssignment,announceRunwayChange,changeHelp} from "./runway-change.js?v=d0f191212a";
+import {standRoad} from "./visitor-ground.js?v=d0f191212a";
+import {timeForCheck} from "./cadence.js?v=d0f191212a";
 // Maneuvers on Summit's north apron share traffic and a running radio
 // clock with the primary runway. Each clearance ends at a physical stop.
-import {curve} from "../radio/js/frequency-motion.js?v=0a1d61a406";
-import {draw} from "./channel.js?v=0a1d61a406";
-import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=0a1d61a406";
-import {taxiName} from "./runways.js?v=0a1d61a406";
-import {readMetro} from "./taxi-readback.js?v=0a1d61a406";
-import {secondary} from "./fields.js?v=0a1d61a406";
+import {curve} from "../radio/js/frequency-motion.js?v=d0f191212a";
+import {draw} from "./channel.js?v=d0f191212a";
+import {flightRoute,optionsFor,runwayAxes,limitName,sharesRoad,parkingRoad,instruction as clearance} from "./ground-routes.js?v=d0f191212a";
+import {taxiName} from "./runways.js?v=d0f191212a";
+import {readMetro} from "./taxi-readback.js?v=d0f191212a";
+import {secondary} from "./fields.js?v=d0f191212a";
 
 export {readMetro};
 const onParallel=a=>["ramp","taxi","runup","joining"].includes(a.phase);

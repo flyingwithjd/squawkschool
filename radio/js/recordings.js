@@ -1,14 +1,14 @@
 // Each role has a small, independently cached index. Fetch only the clips for
 // the current line. Older recordings remain the fallback for unusual scripts.
-import {towerBank,groundVoice} from "./controller-voices.js?v=0a1d61a406";
-import {interruptedCall} from "./reception.js?v=0a1d61a406";
-import {recordings} from "../data/recordings.js?v=0a1d61a406";
-import {marius} from "../data/marius.js?v=0a1d61a406";
-import {phrases} from "../data/phrases.js?v=0a1d61a406";
-import {weatherVoice} from "../data/weather-voice.js?v=0a1d61a406";
-import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=0a1d61a406";
+import {towerBank,groundVoice} from "./controller-voices.js?v=d0f191212a";
+import {interruptedCall} from "./reception.js?v=d0f191212a";
+import {recordings} from "../data/recordings.js?v=d0f191212a";
+import {marius} from "../data/marius.js?v=d0f191212a";
+import {phrases} from "../data/phrases.js?v=d0f191212a";
+import {weatherVoice} from "../data/weather-voice.js?v=d0f191212a";
+import {atSpeed,composeVoice,matchLine,spokenRadio,validPilotVoice,voiceParts} from "./voice-pack.js?v=d0f191212a";
 
-import {isTrafficCall,recordingKey} from "./voice-info.js?v=0a1d61a406";
+import {isTrafficCall,recordingKey} from "./voice-info.js?v=d0f191212a";
 export {isTrafficCall,recordingKey};
 
 const indexes=new Map();
@@ -70,6 +70,8 @@ export async function prepareTransmission(context,options,signal) {
 async function loadTransmission(context,{text,role,pilotVoice,controllerVoice,trafficSlot,recordingOnly,breakup,frequencyTake},signal) {
   const name=indexFor(role,pilotVoice,controllerVoice,trafficSlot);
   if(frequencyTake){
+    if(frequencyTake.segments?.length)
+      return composeVoice(context,frequencyTake.segments,signal,frequencyTake.decode,frequencyTake.pauses);
     if(role==="pilot"&&frequencyTake.example?.length)
       return composeVoice(context,frequencyTake.example,signal,frequencyTake.decode,frequencyTake.pauses);
     const {address,id}=frequencyTake;
@@ -79,7 +81,7 @@ async function loadTransmission(context,{text,role,pilotVoice,controllerVoice,tr
       address?recordedLine(await loadBank(name,signal),address,role):[];
     if(!id||!prefix)throw Error("Radio transmission not available");
     const {lead,trail}=frequencyTake;
-    return composeVoice(context,[...prefix,...(lead?[lead]:[]),id,...(trail?[trail]:[])],signal,frequencyTake.decode);
+    return composeVoice(context,[...prefix,...(lead?[lead]:[]),id,...(trail?[trail]:[])],signal,frequencyTake.decode,frequencyTake.pauses);
   }
   const traffic=isTrafficCall(role,text);
   recordingOnly ||= traffic || breakup;

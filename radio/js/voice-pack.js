@@ -1,13 +1,13 @@
-import {decodeOpus} from "../../radio-live/opus.js?v=0a1d61a406";
-import {controllerClip} from "./controller-voices.js?v=0a1d61a406";
-import {marius} from "../data/marius.js?v=0a1d61a406";
-import {phrases} from "../data/phrases.js?v=0a1d61a406";
-import {clipsByText} from "../data/natural.js?v=0a1d61a406";
-import {weatherVoice} from "../data/weather-voice.js?v=0a1d61a406";
-import {trafficBanks,visitors} from "../data/traffic.js?v=0a1d61a406";
+import {decodeOpus} from "../../radio-live/opus.js?v=d0f191212a";
+import {controllerClip} from "./controller-voices.js?v=d0f191212a";
+import {marius} from "../data/marius.js?v=d0f191212a";
+import {phrases} from "../data/phrases.js?v=d0f191212a";
+import {clipsByText} from "../data/natural.js?v=d0f191212a";
+import {weatherVoice} from "../data/weather-voice.js?v=d0f191212a";
+import {trafficBanks,visitors} from "../data/traffic.js?v=d0f191212a";
 
-import {validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=0a1d61a406";
-export {pilotVoices,validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=0a1d61a406";
+import {validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=d0f191212a";
+export {pilotVoices,validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=d0f191212a";
 
 // Match the entire spoken message in a single voice. Never substitute a similar
 // callsign or an adjacent runway when one piece of a recording is unavailable.
@@ -102,7 +102,7 @@ async function loadPart(c,id,signal,decode) {
       }
       if(!response.ok)throw Error("clip unavailable");
       const bytes=await response.arrayBuffer();
-      const part=decode?await decode(c,bytes):url.pathname.endsWith(".ogg")?
+      const part=decode?await decode(c,bytes,id):url.pathname.endsWith(".ogg")?
         await decodeOpus(c,bytes):await c.decodeAudioData(bytes);
       const clip=roughEights.has(id) && part.duration>.3 ? cleanEight(c,part) : part;
       if(!hasVoice(clip))throw Error("silent clip");

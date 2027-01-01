@@ -1,6 +1,6 @@
-import {voiceLabel,voiceSize} from "./voice-setup.js?v=0a1d61a406";
-import {incompleteCheckIn} from "./guidance.js?v=0a1d61a406";
-import {$,icon} from "./ui.js?v=0a1d61a406";
+import {voiceLabel,voiceTransfer} from "./voice-setup.js?v=d0f191212a";
+import {incompleteCheckIn} from "./guidance.js?v=d0f191212a";
+import {$,icon} from "./ui.js?v=d0f191212a";
 
 // Practice stays in the Help sheet. It uses the same speech
 // recognizer as COM, but only previews a call against the paused world.
@@ -41,7 +41,7 @@ export function bindRehearsal(rx,example,stopPlayback,live){
     type.setAttribute("aria-expanded",String(!form.hidden));
     if(unavailable)form.hidden=false;
     info.textContent=unavailable?"Mic unavailable. You can type a practice call.":
-      state==="opening"?"Allow the microphone, then speak.":rx.voice?"":loading?"You can type while voice loads.":voiceSize+" · Required to use your mic.";
+      state==="opening"?"Allow the microphone, then speak.":rx.voice?"":loading?"You can type while voice loads.":voiceTransfer(speech)+" · Required to use your mic.";
     info.hidden=!info.textContent;
   }
   function show(message,kind="retry",heard=""){

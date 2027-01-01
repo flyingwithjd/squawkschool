@@ -1,0 +1,173 @@
+import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=d0f191212a";
+import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=d0f191212a";
+
+// Use a complete alternate reading of an ID that was actually spoken.
+// A runway, frequency, number, negative or instruction can never be
+// manufactured from the roster. A distant call may be a different pilot.
+const symbols=new Map([
+  ...DIGITS_WORD.map((d,i)=>[d.toLowerCase(),String(i)]),
+  ...Object.entries(PHONETIC).map(([c,t])=>[t.toLowerCase().replace("-",""),c]),
+  ["nine","9"],["juliet","J"],["whisky","W"],["alpha","A"]
+]);
+export const asID=t=>tokenize(t).map(t=>symbols.get(t)||"?").join("");
+const tokenize=t=>t.toLowerCase().replace(/\bx[ -]ray\b/g,"xray").replace(/[,!.?]/g," ").trim().split(/\s+/);
+const prefix=new Set("skyhawk cessna piper warrior cherokee archer mooney bonanza diamond skylane cirrus pitts november".split(" "));
+const protect=/^(?:no|not|yes|affirmative|affirm|negative|unable|correction|runway|maintain|climb|descend|miles?|left|right|center|cross|crossing|cleared|hold|holding|short|wait|enter|takeoff|land|landing|stop|go|around|turn|heading|feet|altitude|point|decimal|level|hundred|thousand|squawk|tower|ground|departure|approach|traffic|ready|behind|out|in|above|below|for|to|too|oh)$/;
+const filler=/^(?:uh|um|ah|the|a|an|or|day|like)$/;
+const operational=/^(?:cancel|disregard|notam|hold|taxi|taxiing|turning|climbing|descending|continue|going|missed|rolling|final|downwind|crosswind|base|entering|taking|leaving|inbound|outbound|overhead|at|on|off|via|behind|follow|following|with|clear|and|line|up|stand|by|back|return|request|stop|full|caution|give|way|after|before|lost|emergency|mayday|pan|again|repeat|say|call|field|remain|expect|pattern|extend|wait|run|runup|vfr|ifr|option|touch|sight|frequency|negative|north|south|east|west)$/;
+
+export function radioIDs(world){
+  const w=world.air.atKey||world,allowed=new Set([w.cs.body]);
+  if(w.air.short||w.station==="ctaf")allowed.add(w.cs.shortChars);
+  for(const a of world.planes.values()){
+    if(a===world.own||!a.actor?.tail||a.actor.airline||a.radio?.station&&a.radio.station!==w.station)continue;
+    allowed.add(a.actor.tail);
+    if(a.radio?.short||w.station==="ctaf")allowed.add(a.actor.tail.slice(-3));
+  }
+  return allowed;
+}
+
+// Never take a suffix out of a longer registration. An intact identifier
+// (including traffic on the same channel) has priority over every alternate.
+function locate(words,ids){
+  const idsFound=[];
+  for(let start=0;start<words.length;start++){
+    if(!/^\d$/.test(symbols.get(words[start])))continue;
+    const before=words[start-1];
+    if(symbols.has(before)&&before!=="november")continue;
+    const labelled=prefix.has(before)||before==="jet"&&words[start-2]==="vision"||before==="star"&&words[start-2]==="twin";
+    let body="";
+    for(let i=start;i<Math.min(start+5,words.length)&&symbols.has(words[i]);i++){
+      body+=symbols.get(words[i]);
+      if(!ids.has(body)||body.length<3||!/^\d+[A-Z]{1,2}$/.test(body))continue;
+      if(symbols.has(words[i+1]))continue;
+      if(!labelled&&(start!==0&&i+1!==words.length||protect.test(before)))continue;
+      idsFound.push({start,end:i+1,body,labelled});
+    }
+  }
+  return idsFound;
+}
+
+function change(best,other,target){
+  let lo=0,ri=other.length,bi=best.length;
+  while(lo<ri&&lo<bi&&other[lo]===best[lo])lo++;
+  while(ri>lo&&bi>lo&&other[ri-1]===best[bi-1]){ri--;bi--;}
+  if(lo<target.start||ri>target.end||ri-lo>1||bi-lo>1||ri===lo&&bi===lo)return;
+  const heard=lo<bi?best[lo]:"";
+  if(heard&&(symbols.has(heard)||protect.test(heard)||prefix.has(heard)||/\d/.test(heard)||
+    operational.test(heard)||Object.hasOwn(WORD_TO_DIGIT,heard)||Object.hasOwn(COMPOUND_NUMS,heard)))return;
+  // A call sign on its own may be a legitimate shorter registration.
+  // Do not extend it or fill in the type or a missing first digit.
+  const inside=lo>target.start&&ri<target.end;
+  if(!heard||!inside)return;
+  // A prefix or suffix error could be a different complete registration.
+  // Never add a missing digit, even between two other matching digits.
+  if(ri!==lo&&!/^[A-Z]$/.test(symbols.get(other[lo])))return;
+  if(ri===lo&&!filler.test(heard))return;
+  if(!target.labelled&&target.body.length<4)return;
+  return {heard,extra:lo===ri};
+}
+
+// Combine independent timings of the same complete reading. Disagreement
+// about anything outside the registration is not a corrective signal.
+export function proposals(best,beams,ids){
+  if(!beams?.length||!best||!ids?.size||best.length>490)return [];
+  const b=tokenize(best);
+  if(b.includes("correction")||locate(b,ids).length)return [];
+  const max=Array(beams[0].scores.length).fill(0);
+  for(const row of beams)row.scores.forEach((p,i)=>max[i]=Math.max(max[i],p));
+  const ranked=[];
+  let highest=0;
+  for(const {text,scores} of beams){
+    const mass=scores.reduce((s,p)=>s+p,0);
+    highest=Math.max(mass,highest);
+    if(text===best||!text)continue;
+    const words=tokenize(text),hits=locate(words,ids);
+    if(hits.length!==1)continue;
+    const hit=hits[0],edit=change(b,words,hit);
+    if(!edit)continue;
+    const ratios=scores.map((p,i)=>max[i]?p/max[i]:0);
+    const peak=Math.max(...ratios),support=ratios.filter(p=>p>=.035).length;
+    ranked.push({text,body:hit.body,hit,edit,mass,peak,support,passes:max.length});
+  }
+  for(const item of ranked)item.relative=item.mass/Math.max(1e-8,highest);
+  return ranked.sort((a,b)=>b.mass-a.mass);
+}
+
+// A partial match is never sufficient. Two timings must independently
+// support the complete alternate. A second possible speaker vetoes it.
+export function selectCall(best,beams,ids){
+  const picks=proposals(best,beams,ids);
+  const first=picks[0];
+  if(!first||first.support<2||first.relative<.35||first.peak<.45)return best;
+  if(picks.some(r=>r.body!==first.body))return best;
+  return first.text;
+}
+
+// One timing can lose the second "eight" in "eight eight Bravo".
+// A strong competing registration is grounds to ask, never to fill in
+// or remove a digit. Use the same address position and phonetic ending.
+function numericAddresses(text){
+  const words=tokenize(text),codes=words.map(t=>symbols.get(t)||"?").join("");
+  const out=[];
+  for(const m of codes.matchAll(/\d{1,6}[A-Z]{1,2}/g)){
+    const id=m[0],i=m.index,lead=words[i-1],end=i+id.length;
+    if(id.length<3||symbols.has(words[end])||symbols.has(lead)&&lead!=="november")continue;
+    const at=prefix.has(lead)||lead==="jet"&&words[i-2]==="vision"||lead==="star"&&words[i-2]==="twin"
+      ?lead:!i?"first":end===words.length?"last":null;
+    if(at)out.push({id,at});
+  }
+  return out;
+}
+export function disputedDigits(text,beams,own){
+  const n=beams?.[0]?.scores?.length;
+  if(!own?.size||!(n>=2)||!text||text.length>490||/\b(?:correction|mayday|emergency|pan pan|go(?:ing)?[ -]?around)\b/i.test(text))return false;
+  const hits=numericAddresses(text).filter(p=>own.has(p.id));
+  if(hits.length!==1)return false;
+  const {id,at}=hits[0],votes=new Map();
+  for(const row of beams){
+    const matches=numericAddresses(row.text).filter(p=>p.at===at);
+    if(matches.length!==1)continue;
+    const alt=matches[0].id;
+    if(alt!==id){
+      if(own.has(alt)||alt.length!==id.length+1)continue;
+      if(![...alt].some((c,i)=>/\d/.test(c)&&alt.slice(0,i)+alt.slice(i+1)===id))continue;
+      // A trailing "for" or "to" before an unlabeled call sign.
+      if(at==="last"&&/^[24]/.test(alt)&&alt.slice(1)===id)continue;
+    }
+    if(!votes.has(alt))votes.set(alt,new Float64Array(n));
+    const score=votes.get(alt);
+    for(let i=0;i<n;i++)score[i]+=row.scores[i]||0;
+  }
+  const best=votes.get(id);
+  if(!best)return false;
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  for(const [alt,score] of votes){
+    if(alt===id)continue;
+    const wins=score.filter((p,i)=>p>best[i]&&p>.085).length;
+    if(wins>=2&&sum(score)>=.5*sum(best))return true;
+    if(wins&&Math.max(...score)>=.45&&sum(score)>=.4*sum(best)&&
+       [...alt].some((c,i)=>c===alt[i-1]&&/\d/.test(c)&&alt.slice(0,i)+alt.slice(i+1)===id))return true;
+  }
+  return false;
+}
+
+// When the existing readback check already needs identification, name an
+// actual conflicting aircraft. A traffic report or question is not an ID.
+// Do not infer any action, clearance, aircraft type or replacement text.
+export function explainIdentity(world,text,result){
+  if(!result.issue||result.reply!=="sayFull"||!text||text.length>490||
+    /\b(?:follow\w*|behind|correction|in sight|about|ahead|give way|talking to|was that|is that|for us)\b|\?/i.test(text))return result;
+  const w=world.air.atKey||world;
+  const words=tokenize(text);
+  const ids=radioIDs(world);
+  ids.add(w.cs.shortChars);
+  const hits=locate(words,ids);
+  if(hits.length!==1||!hits[0].labelled)return result;
+  const id=hits[0].body;
+  if(id===w.cs.body||id===w.cs.shortChars)return result;
+  const planes=[...world.planes.values()].filter(a=>a.actor?.tail===id||
+    a.radio?.short&&a.actor?.tail?.slice(-3)===id);
+  if(planes.length!==1)return result;
+  return {...result,hint:"That ID matches "+planes[0].actor.call+". Use “"+w.cs.fullSpoken+"” for your aircraft."};
+}

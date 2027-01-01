@@ -1,8 +1,8 @@
 // The launcher and the radio share one source of available exercises,
 // starting positions and weather. Browsing them needs no live simulator.
-import {flightForecasts,arrivalSector,dispatch} from "./runways.js?v=0a1d61a406";
-import {airportById,frequencyFields} from "./fields.js?v=0a1d61a406";
-import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=0a1d61a406";
+import {flightForecasts,arrivalSector,dispatch} from "./runways.js?v=d0f191212a";
+import {airportById,frequencyFields} from "./fields.js?v=d0f191212a";
+import {validTail,sanitizeTail,AIRCRAFT_TYPES} from "../radio/js/callsign.js?v=d0f191212a";
 
 export {frequencyFields,airportById,validTail,AIRCRAFT_TYPES};
 export const directions=["north","northeast","east","southeast","south","southwest","west","northwest","straight"];
@@ -57,7 +57,8 @@ export function configuration(opts={}){
   const tail=validTail(opts.tail)?sanitizeTail(opts.tail):"N172SP";
   const type=AIRCRAFT_TYPES.find(t=>t.id===opts.type)?.id||"Skyhawk";
   const wind=flightForecasts(f.id,mission.id).find(wx=>wx.wind===Number(opts.wind))?.wind;
-  return {field:f.id,mission:mission.id,seed,type,tail,direction,start,density:f.density,...pilot?{controls:"pilot"}:mission.free&&opts.controls==="auto"?{controls:"auto"}:{},...wind?{wind}:{}};
+  return {field:f.id,mission:mission.id,seed,type,tail,direction,start,density:f.density,
+    ...opts.cast?{cast:opts.cast}:{},...pilot?{controls:"pilot"}:mission.free&&opts.controls==="auto"?{controls:"auto"}:{},...wind?{wind}:{}};
 }
 
 // Preserve shared seeds. When a student asks for fresh conditions,
@@ -67,7 +68,7 @@ export function newFlight(options,previous){
   const base=airportById(options.field);
   const first=seedFromBrowser();
   for(let i=0;;i++){
-    const c=configuration({...options,seed:(first+2*i)>>>0});
+    const c=configuration({...options,cast:null,seed:(first+2*i)>>>0});
     if(!previous||previous.id!==base.id||c.wind&&(!previous.parallel||c.mission==="exit-crossing")||i===48)return c;
     const next=dispatch(base,c);
     if(next.rw!==previous.rw&&(c.wind||next.report.wind!==previous.report.wind))return c;

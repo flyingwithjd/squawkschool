@@ -1,6 +1,6 @@
-import {storedModels,files,modelURL} from "./pilot-pack.mjs?pack=8";
+import {storedModels,files,modelURL,downloadSize} from "./pilot-pack.mjs?pack=9";
 
-// P8 keeps the verified P7 acoustic model and adds a small phrase model.
+// P9 changes the word recognizer while keeping the encoder and phrase data.
 // The worker receives the waveform, never the lesson or the expected answer.
 export function pilotSpeech({defer=false}={}) {
   const supported=!!(globalThis.DecompressionStream && globalThis.Worker && globalThis.WebAssembly && globalThis.MediaRecorder &&
@@ -8,6 +8,7 @@ export function pilotSpeech({defer=false}={}) {
   const dir=new URL("../asr/p1/",import.meta.url);
   let worker, loading, blocked=false, call, serial=0, progress=0;
   let standby,practice,active=!defer,saved=false;
+  let missingBytes=downloadSize;
   const observers=new Set();
   function emit(){
     notify();
@@ -20,6 +21,7 @@ export function pilotSpeech({defer=false}={}) {
     try {
       const present=await storedModels();
       const has=file=>present.has(modelURL(file));
+      missingBytes=Object.entries(files).reduce((n,[name,asset])=>n+(has(name)?0:asset.size),0);
       const base=has("runtime.bin")&&has("pilot.bin");
       if(active&&base)return load(true);
       // The airport chooser never instantiates a model or requests a mic.
@@ -165,7 +167,7 @@ export function pilotSpeech({defer=false}={}) {
     progress=0;
     update(cachedOnly?"restoring":"loading");
     try {
-      const instance=new Worker(new URL("worker.mjs?setup=15",dir),{type:"module"});
+      const instance=new Worker(new URL("worker.mjs?setup=17",dir),{type:"module"});
       worker=instance;
       // Fetch the vocabulary in parallel with the voice model, only on
       // devices that actually use local speech recognition.
@@ -175,7 +177,7 @@ export function pilotSpeech({defer=false}={}) {
         clearTimeout(loading);
         update("ready");
       };
-      import("./radio-lexicon.js?v=0a1d61a406").then(vocabulary=>{
+      import("./radio-lexicon.js?v=d0f191212a").then(vocabulary=>{
         repairPilotSpeech=vocabulary.repairPilotSpeech;
         ready();
       },()=>{if(worker===instance)broken()});
@@ -207,10 +209,10 @@ export function pilotSpeech({defer=false}={}) {
         // The mic test and the editable pre-score transcript use the same wording.
         const clean=text=>repairPilotSpeech(text,c.airborneCTAF);
         const best=clean(data.text);
-        // Keep these strictly separate from the legacy browser speech hints.
-        // A competing decode is only used if the pilot explicitly selects it.
+        // Editable practice choices and live acoustic evidence are distinct.
         const choices=[...new Set((data.alternatives || []).map(clean))].filter(t=>t && t!==best);
-        c.onEnd(best,[],{confidence:data.confidence,choices,clip:c.clip});
+        const beams=data.beams?.map(({text,scores})=>({text:clean(text),scores}));
+        c.onEnd(best,[],{confidence:data.confidence,choices,clip:c.clip,beams});
       };
       instance.postMessage({init:true,cachedOnly});
     }catch{broken()}
@@ -254,7 +256,7 @@ export function pilotSpeech({defer=false}={}) {
           if(pcm.length<2240){fail("short");return}
           if(!pcm.some(v=>Math.abs(v)>.0001)){fail("silent");return}
           if(pcm.length>480000){fail("long");return}
-          worker.postMessage({id:c.id,pcm},[pcm.buffer]);
+          worker.postMessage({id:c.id,pcm,contextual:!!opts.contextual},[pcm.buffer]);
         }catch{if(call===c)fail("audio")}
       };
       rec.start();
@@ -297,6 +299,7 @@ export function pilotSpeech({defer=false}={}) {
     watch(fn){notify=fn;notify()},
     download(){if(phase==="needed" || phase==="error")load(false);else activate()},
     get phase(){return phase},
+    get missingBytes(){return missingBytes},
     get progress(){return progress},
     get ready(){return phase==="ready"},
     get denied(){return blocked},

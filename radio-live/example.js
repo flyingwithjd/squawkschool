@@ -1,9 +1,10 @@
-import {prepareBank,recordedLine,recordingKey} from "../radio/js/recordings.js?v=0a1d61a406";
-import {examples} from "./help-takes.js?v=0a1d61a406";
+import {prepareBank,recordedLine,recordingKey} from "../radio/js/recordings.js?v=d0f191212a";
+import {examples} from "./help-takes.js?v=d0f191212a";
+import {exampleTakes} from "./crew-takes.js?v=d0f191212a";
 
 // The controller and the student pilot have separate banks. Never
 // substitute a nearby runway, a default aircraft or a device voice.
-const pilot=prepareBank("pilot",examples);
+const pilot=prepareBank("pilot",{...examples,...exampleTakes});
 const ranges=["zero","one","two","three","four","five","six","seven","eight","niner","ten","eleven","twelve"];
 const spoken=text=>text.replaceAll("’","'")
   .replace(/\b(\d+|nine)(?= miles?\b)/gi,(s,n)=>n.toLowerCase()==="nine"?"niner":ranges[+n]??s);

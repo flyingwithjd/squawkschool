@@ -1,7 +1,7 @@
-import {radioVoice,renderVoiceButton,voiceLabel,voiceSize,needsVoice} from "./voice-setup.js?v=0a1d61a406";
-import {practiceDeck,readWords,checkReading} from "./phonetics.js?v=0a1d61a406";
-import {microphone,localWords,playback} from "./practice-audio.js?v=0a1d61a406";
-import {icon} from "./icons.js?v=0a1d61a406";
+import {radioVoice,renderVoiceButton,voiceLabel,voiceTransfer,needsVoice} from "./voice-setup.js?v=d0f191212a";
+import {practiceDeck,readWords,checkReading} from "./phonetics.js?v=d0f191212a";
+import {microphone,localWords,playback} from "./practice-audio.js?v=d0f191212a";
+import {icon} from "./icons.js?v=d0f191212a";
 
 const $=id=>document.getElementById(id);
 const phrase="172SP";
@@ -45,10 +45,14 @@ export function initPractice(){
   const privacyNote=()=>!needsPack()?defaultPrivacy:
     !speech.supported?"Voice isn’t available in this browser. You can still use Hint and Skip.":
     speech.phase==="error"?"Couldn’t load voice. Check your connection and try again.":
-    needsVoice(speech)?"Download the "+voiceSize+" voice pack to use your mic. You can use Hint and Skip without it.":
+    needsVoice(speech)?voiceLabel(speech)+" ("+voiceTransfer(speech)+") to use your mic. You can use Hint and Skip without it.":
     "Preparing voice on this device…";
   match.onchange=()=>{privacy.textContent=privacyNote();controls();};
   let kind,mic,draw,answer,prior,count,stream,decoder,playing,lastTake;
+  const spoken=new Set();
+  const progress=()=>{
+    $("practice-count").textContent=kind==="letters"?spoken.size+" / 26":count+" correct";
+  };
   let generation=0,advance,quiet,checking=false,active=false,canFinish=false;
   const live=id=>id===generation&&box.open&&active;
   function level(n=0){meter.style.setProperty("--signal",Math.round(n*100)+"%");}
@@ -101,7 +105,7 @@ export function initPractice(){
     target.textContent=answer;
     if(mic){tip.dataset.revealed="true";tip.textContent="One seven two Sierra Papa";}
     else showHint(false);
-    $("practice-count").textContent=count+" correct";
+    progress();
   }
   function quietReminder(){
     clearTimeout(quiet);
@@ -163,8 +167,12 @@ export function initPractice(){
       const result=checkReading(answer,reading,prior,kind);
       if(mic)return micResult(result.result);
       if(result.result==="right"){
-        $("practice-count").textContent=++count+" correct";
-        report("Correct",tip.dataset.revealed==="true"?"Nice work. Next one coming up.":readWords(answer),"pass");
+        count++;
+        const before=spoken.size;
+        if(kind==="letters")for(const symbol of answer)spoken.add(symbol);
+        progress();
+        const complete=before<26&&spoken.size===26;
+        report(complete?"All 26 letters":"Correct",tip.dataset.revealed==="true"?"Nice work. Next one coming up.":readWords(answer),"pass");
         advance=setTimeout(()=>{
           if(!live(id))return;
           card();listenAgain();

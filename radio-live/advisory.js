@@ -1,13 +1,13 @@
 // CTAF is a shared advisory frequency. A waiting pilot can ask what
 // you're doing or arrange spacing. No pilot issues a runway clearance.
-import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=0a1d61a406";
-import {localRunway} from "../radio/data/frequency-calls.js?v=0a1d61a406";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=0a1d61a406";
-import {finalReport,downwindPoint} from "../radio/js/frequency-position.js?v=0a1d61a406";
-import {draw} from "./channel.js?v=0a1d61a406";
-import {approachMidfield} from "./routes.js?v=0a1d61a406";
-import {ctafContact} from "./traffic-report.js?v=0a1d61a406";
-import {readCtaf} from "./ctaf.js?v=0a1d61a406";
+import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=d0f191212a";
+import {localRunway} from "../radio/data/frequency-calls.js?v=d0f191212a";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=d0f191212a";
+import {finalReport,downwindPoint} from "../radio/js/frequency-position.js?v=d0f191212a";
+import {draw} from "./channel.js?v=d0f191212a";
+import {approachMidfield} from "./routes.js?v=d0f191212a";
+import {ctafContact} from "./traffic-report.js?v=d0f191212a";
+import {readCtaf} from "./ctaf.js?v=d0f191212a";
 
 const extend=/\b(?:extend(?:ing)?|make room|go long|widen(?:ing)?|continue downwind)\b/;
 const no=/\b(?:unable|negative|cannot|can t|can not|not able|no|not (?:able to |going to )?(?:extend|extending|widen|make room)|won ?t|will not)\b/;
@@ -112,15 +112,17 @@ export function readAdvisory(w,c){
 }
 export function answerAdvisory(w,p){
   if(w.field.tower)return false;
-  if(p.act==="onGo"){
+  if(p.act==="onGo"||p.act==="climbReport"){
     if(p.depart){
-      w.depart=w.afterTouch=p.depart;
+      w.depart=p.depart;
+      if(w.onGo)w.afterTouch=p.depart;
       w.afterClimb=null;
       w.leftCall=p.depart!=="closed";
     }
     const plan=w.depart==="closed"?"staying in "+w.field.side+" traffic":
       w.depart==="straight"?"departing straight out":"departing "+w.depart+"bound";
-    w.note("On the go","You reported the touch-and-go. After the climb you’re "+plan+".");
+    if(p.act==="climbReport")w.note("Departure reported","You’re off Runway "+w.field.rw+", "+plan+".");
+    else w.note("On the go","You reported the touch-and-go. After the climb you’re "+plan+".");
     return true;
   }
   if(p.act==="trafficNote"){

@@ -1,12 +1,19 @@
 // Private, synchronous second reading of a pilot transmission. The scorer only
 // knows words. The original evaluator owns identity, positions, numeric data,
 // readbacks and all authority to move. Never substitute the expected answer.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=0a1d61a406";
-import {classify,combine} from "./pilot-intent.js?v=0a1d61a406";
-import {currentOffer,answerOffer,reviewReply} from "./dialogue.js?v=0a1d61a406";
-import {namedTraffic} from "../radio/js/pilot-meaning.js?v=0a1d61a406";
-import {trafficReview} from "./traffic-report.js?v=0a1d61a406";
-import {speechTerms} from "./pilot-features.js?v=0a1d61a406";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=d0f191212a";
+import {classify,combine} from "./pilot-intent.js?v=d0f191212a";
+import {currentOffer,answerOffer,reviewReply} from "./dialogue.js?v=d0f191212a";
+import {namedTraffic} from "../radio/js/pilot-meaning.js?v=d0f191212a";
+import {trafficReview} from "./traffic-report.js?v=d0f191212a";
+import {speechTerms} from "./pilot-features.js?v=d0f191212a";
+import {radioPrefixes} from "../radio/js/callsign.js?v=d0f191212a";
+
+// The first registration has already been identified. Match the full
+// pilot and traffic vocabulary, including multi-word aircraft names, to
+// keep a different aircraft's ID out of the intent classifier.
+const trafficTypes=[...radioPrefixes,"Bonanza","Mooney","Skylane"].join("|").toLowerCase();
+const anotherAircraft=new RegExp("\\b(?:(?:"+trafficTypes+") (?:zero|one|two|three|four|five|six|seven|eight|nine|niner|\\d+)|n\\d{1,5}[a-z]{0,2})\\b");
 
 const negate=/\b(?:negative|never|no|not|cannot|can t|cant|don t|dont|unable|won t|wont|didn t|haven t|aren t|isn t|without|except|cancel|instead|disregard)\b/;
 const clearance=/\b(?:cleared|clearance|line up|lining up|take ?off|roll(?:ing)?|tak(?:e|ing) (?:the )?(?:active|runway)|across|active runway|enter(?:ing)?|taxi(?:ing)? onto|cross(?:ing)?|hold(?:ing)? position|go around|going around|squawk|maintain|climb|descend|turn(?:ing)? (?:left|right))\b/;
@@ -169,7 +176,7 @@ export function understand(world,text,voice,p,parse,model){
   const stations={liberty:"KSQM",summit:"KSQX","twin star":"KSQT",butler:"KSQA"};
   const wrongField=Array.from(spoken.matchAll(/\b(liberty|summit|twin star|butler)\b/g)).some(m=>stations[m[1]]!==field.id);
   const address=spoken.match(/^(?:(?:hello|hi|good morning|good afternoon|good evening) )?(?:(?:liberty|summit)(?: metro)? )?(tower|ground|departure)\b/);
-  const second=/\b(?:(?:cherokee|cessna|skyhawk|piper|cirrus|november|mooney|warrior|bonanza) (?:zero|one|two|three|four|five|six|seven|eight|nine|niner|\d+)|n\d{1,5}[a-z]{0,2})\b/.test(spoken);
+  const second=anotherAircraft.test(spoken);
   if(wrongField||second||address&&address[1]!==station){
     return p.issue||!["visual","radarSight","bayChoice","taxiHelp"].includes(p.act)?p:recheck;
   }
@@ -203,8 +210,8 @@ export function understand(world,text,voice,p,parse,model){
   // digit and runway side is passed straight back to the rules for validation.
   const stripped=normalize(body.replace(/\bhold(?:ing)? short(?: of)?(?: the)?(?: runway)?(?: (?:zero|one|two|three|four|five|six|seven|eight|nine|niner|fourteen|thirty|twenty)){0,3}(?: left| right)?\b/g," ")
     .replace(/\b(?:on |turning |entering )?(?:left |right )?(?:downwind|base|final)(?: for)?(?: runway)?(?: (?:zero|one|two|three|four|five|six|seven|eight|nine|niner)){0,2}\b/g," ")
-    .replace(/\b(?:with (?:information )?|information )(?:alpha|bravo|charlie|delta|echo)\b/g," ")
-    .replace(/\b(?:north|south|east|west|northeast|northwest|southeast|southwest)(?:bound)?\b/g," "));
+    .replace(/\b(?:with (?:information )?|information )(?:alfa|alpha|bravo|charlie|delta|echo|foxtrot|hotel|india|oscar)\b/g," ")
+    .replace(/\b(?:to (?:the )?)?(?:north|south|east|west|northeast|northwest|southeast|southwest)(?:bound)?\b/g," "));
   const clause=normalize(stripped.replace(/\b(?:ready (?:for (?:the )?departure|to go)|(?:we|i) (?:are |re |am )?ready)\b/g," "));
   const input=(offer||evaluateSight)&&ack?body:clause||stripped||body;
   const small=classify(input);

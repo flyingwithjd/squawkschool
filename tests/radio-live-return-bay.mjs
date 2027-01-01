@@ -15,9 +15,11 @@ const atGround=w=>w.need==="clear"||w.need==="exitGround";
 const position=w=>"Summit Ground, "+w.cs.fullSpoken+", clear of "+
   limitName(w.exitCrossing?.runway||w.field.rw)+" at "+w.field.exit+", ";
 
-for(const [seed,mode] of [[1,"direct"],[3,"direct"],[1,"progressive"],[3,"progressive"],[2,"tower"],[7,"tower"],[3,"choice"]]){
+// With the shorter voices, seed 9 still has traffic at the 5R crossing
+// when our aircraft vacates 5L. Seed 7 now goes directly to Ground.
+for(const [seed,mode] of [[1,"direct"],[3,"direct"],[1,"progressive"],[3,"progressive"],[2,"tower"],[9,"tower"],[3,"choice"]]){
   const {w,drive,flight,seen,heard}=arrival(50,seed);
-  const left=seed===3||seed===7,rw=left?"5L":"5R",wrong=left?"5R":"5L",via=left?"Kilo":"November";
+  const left=seed===3||seed===9,rw=left?"5L":"5R",wrong=left?"5R":"5L",via=left?"Kilo":"November";
   assert.equal(w.field.rw,rw);
   const tick=flight.tick.bind(flight);
   let crossed=false;

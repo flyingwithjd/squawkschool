@@ -5,7 +5,7 @@ import {readFileSync} from "node:fs";
 import {radioParts} from "../radio-live/channel.js";
 import {exampleParts,examplePauses} from "../radio-live/example.js";
 import {audioFile} from "../radio/js/voice-pack.js";
-import {sampleWindow} from "../radio-live/clip-time.js";
+import {sampleWindow,onAirMs} from "../radio-live/clip-time.js";
 import {opusTrack} from "../radio-live/opus.js";
 import {recordings} from "../radio/data/recordings.js";
 import {indexFor,prepareBank,recordedLine} from "../radio/js/recordings.js";
@@ -17,7 +17,7 @@ function length(file){
     const bytes=audio(audioFile(file));
     if(audioFile(file).endsWith(".ogg")){
       const {samples}=opusTrack(bytes);
-      clips.set(file,samples/48000);
+      clips.set(file,onAirMs(file,samples/48)/1000);
     }else{
       const mp3=sampleWindow(bytes);
       assert.ok(mp3,file);
@@ -45,9 +45,11 @@ export function recordedPilotSeconds(text,rate=1){
   return parts.reduce((total,file,i)=>total+length(file)+(pauses?.[i]??0),0)/rate;
 }
 export function recordedSeconds(w,q,rate=1){
-  const {id,prefix,address:spoken}=radioParts(w.field,q);
+  const {id,prefix,address:spoken,segments,pauses,lead,trail}=radioParts(w.field,q);
   assert.ok(id,q.key);
-  const seconds=(prefix?length(prefix):address(q.role,spoken,q.voice))+length(id);
+  const main=segments?segments.reduce((s,k,i)=>s+length(k)+(pauses?.[i]||0),0):length(id);
+  const seconds=(prefix?length(prefix)+(pauses?.[0]||0):address(q.role,spoken,q.voice))+main+
+    (lead?length(lead):0)+(trail?length(trail):0);
   const speed=q.slow?.76:q.studentPilot?Math.min(rate,.86):rate;
   // Include optional receiver latency for deliberately delayed tests.
   if(process.env.RADIO_SLOW_CLOCK)return (seconds+.16)/speed;

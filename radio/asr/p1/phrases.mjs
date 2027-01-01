@@ -1,7 +1,7 @@
 // P8 ranks whole acoustic readings. No lesson, aircraft registration or
 // current airport enters this module. IDs within each class (digits, phonetic
 // letters and sides) share identical phrase probabilities.
-const stations=new Set("allegheny butler twin star liberty squawk".split(" "));
+const stations=new Set("allegheny butler twin star liberty summit squawk".split(" "));
 const address=new Set("traffic ground tower approach departure municipal regional international field county".split(" "));
 const types=new Set("cessna skyhawk piper warrior bonanza cirrus skylane archer cherokee mooney cardinal arrow baron seminole diamond citation helicopter".split(" "));
 const fillers=new Set(["uh","um","ah","the","a","and","is","of"]);

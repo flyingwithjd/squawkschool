@@ -1,15 +1,16 @@
-import {advanceTravel} from "./travel-clock.js?v=0a1d61a406";
-import {warmLanguage,suspendLanguage,onlineRadio,classify} from "./service.js?v=0a1d61a406";
-import {sameAnswer} from "./replies.js?v=0a1d61a406";
-import {stationHesitation} from "../radio/js/radio-lexicon.js?v=0a1d61a406";
-import {incompleteCheckIn} from "./guidance.js?v=0a1d61a406";
-import {examplePauses} from "./example.js?v=0a1d61a406";
-import {createRadioAudio} from "../radio/js/audio.js?v=0a1d61a406";
-import {radioVoice} from "./voice-setup.js?v=0a1d61a406";
-import {radioParts} from "./channel.js?v=0a1d61a406";
-import {decodeTake} from "./clip-time.js?v=0a1d61a406";
-import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=0a1d61a406";
-import {overlapGate} from "../radio/js/overlap.js?v=0a1d61a406";
+import {advanceTravel} from "./travel-clock.js?v=d0f191212a";
+import {radioIDs,selectCall,disputedDigits} from "./identity.js?v=d0f191212a";
+import {warmLanguage,suspendLanguage,onlineRadio,classify} from "./service.js?v=d0f191212a";
+import {sameAnswer} from "./replies.js?v=d0f191212a";
+import {stationHesitation} from "../radio/js/radio-lexicon.js?v=d0f191212a";
+import {incompleteCheckIn} from "./guidance.js?v=d0f191212a";
+import {examplePauses} from "./example.js?v=d0f191212a";
+import {createRadioAudio} from "../radio/js/audio.js?v=d0f191212a";
+import {radioVoice} from "./voice-setup.js?v=d0f191212a";
+import {radioParts} from "./channel.js?v=d0f191212a";
+import {decodeTake} from "./clip-time.js?v=d0f191212a";
+import {transmissionSeconds,voiceSpeed} from "./airtime.js?v=d0f191212a";
+import {overlapGate} from "../radio/js/overlap.js?v=d0f191212a";
 
 function bareStation(words,metro){
   const name=metro?/^summit(?: metro)? (?=ground |tower )/:/^liberty (?=ground |tower )/;
@@ -180,7 +181,7 @@ export class Receiver {
   }
   play(q,onStart,offset=q.offset,rate=this.prefs.rate){
     const w=this.w,source=q.origin||w.air.book.get(q.key);
-    if(source?.station===this.w.observation.station&&!source.take&&!this.muted){
+    if(source?.station===this.w.observation.station&&!source.take&&!q.voiceClip&&!this.muted){
       return this.audio.speak({role:source.role,text:source.tts,recordingOnly:true,realism:"real",
         volume:this.prefs.volume,clean:this.prefs.clean,speed:rate,onStart,playbackOffset:offset});
     }
@@ -365,6 +366,7 @@ export class Receiver {
   start(meter){
     if(!this.voice||!this.key())return;
     const token=++this.generation,w=this.w;
+    const ids=w.com.onChannel?radioIDs(w):null;
     this.state="opening";this.released=false;
     this.audio.playKeyDown(this.prefs.volume);
     this.audio.setMicActive(true);
@@ -380,6 +382,7 @@ export class Receiver {
       }
     };
     this.input.start({
+      contextual:!!ids,
       airborneCTAF:w.com.active.station==="ctaf"&&w.own.p.ft>5,meter,
       onReady:()=>{
         if(!valid())return;
@@ -395,10 +398,19 @@ export class Receiver {
         this.ui.changed();
       },
       onError:failure,
-      onEnd:best=>{
+      onEnd:(best,_,meta)=>{
         if(!valid())return;
-        const text=best?.trim();
+        const text=selectCall(best,meta?.beams,ids)?.trim();
         if(!text||!/[a-z0-9]/i.test(text)){failure();return;}
+        // Keep only the uncertainty on this one press of the mic. The
+        // release/retune path discards the snapshot and all alternatives
+        // stay on the device. CTAF has no controller to ask for an ID.
+        const atKey=w.air.atKey;
+        if(ids&&atKey&&w.field.tower&&meta?.beams){
+          const own=new Set([w.cs.body]);
+          if(atKey.air.short)own.add(w.cs.shortChars);
+          if(disputedDigits(text,meta.beams,own))atKey.disputedID=text;
+        }
         this.state="";
         this.audio.setMicActive(false);
         // PTT release is the send action. Let the station respond to

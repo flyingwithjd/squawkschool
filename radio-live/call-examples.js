@@ -1,6 +1,6 @@
 // A reference beside the mic, separate from drafts and from recognition.
 // The examples use the same flight state and callsign as full Help.
-import {$,attr,esc,html,show,text} from "./ui.js?v=0a1d61a406";
+import {$,attr,esc,html,show,text} from "./ui.js?v=d0f191212a";
 
 export function exampleLine(w,line){
   const id=[w.cs.fullSpoken,w.cs.abbrevSpoken].find(name=>name&&line.includes(name));
@@ -84,12 +84,9 @@ export function callExamples(reveal){
     }
   }
   function choose(i){
-    const log=$("calls");
-    const following=log.scrollHeight-log.scrollTop-log.clientHeight<35;
     selected=i;
     paint();
     paintPrompt();
-    if(following)log.scrollTop=log.scrollHeight;
     if(i>=0){
       $("example-text").scrollTop=0;
       // A spacebar press immediately after revealing the line should

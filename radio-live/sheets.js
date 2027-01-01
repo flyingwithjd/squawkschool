@@ -1,18 +1,18 @@
-import {plane} from "./aircraft.js?v=0a1d61a406";
-import {box,line,ink,signBoard} from "./aerodrome.js?v=0a1d61a406";
-import {callParts} from "./call-parts.js?v=0a1d61a406";
-import {speechPrivacy,coolLanguage} from "./service.js?v=0a1d61a406";
-import {rehearsal,bindRehearsal} from "./rehearsal.js?v=0a1d61a406";
-import {exampleLine,replyPurpose} from "./call-examples.js?v=0a1d61a406";
-import {exampleParts} from "./example.js?v=0a1d61a406";
-import {nextStep,offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=0a1d61a406";
-import {designator,runwayPlan} from "../radio/js/runway-markings.js?v=0a1d61a406";
-import {spellString,speakRunway} from "../radio/js/callsign.js?v=0a1d61a406";
-import {airportColumns} from "./fields.js?v=0a1d61a406";
-import {flightForecasts,degrees,runwayCaption} from "./runways.js?v=0a1d61a406";
-import {moreCalls} from "./cues.js?v=0a1d61a406";
-import {available,airportById,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=0a1d61a406";
-import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=0a1d61a406";
+import {plane} from "./aircraft.js?v=d0f191212a";
+import {box,line,ink,signBoard} from "./aerodrome.js?v=d0f191212a";
+import {callParts} from "./call-parts.js?v=d0f191212a";
+import {speechPrivacy,coolLanguage} from "./service.js?v=d0f191212a";
+import {rehearsal,bindRehearsal} from "./rehearsal.js?v=d0f191212a";
+import {exampleLine,replyPurpose} from "./call-examples.js?v=d0f191212a";
+import {exampleParts} from "./example.js?v=d0f191212a";
+import {nextStep,offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=d0f191212a";
+import {designator,runwayPlan} from "../radio/js/runway-markings.js?v=d0f191212a";
+import {spellString,speakRunway} from "../radio/js/callsign.js?v=d0f191212a";
+import {airportColumns} from "./fields.js?v=d0f191212a";
+import {flightForecasts,degrees,runwayCaption} from "./runways.js?v=d0f191212a";
+import {moreCalls} from "./cues.js?v=d0f191212a";
+import {available,airportById,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=d0f191212a";
+import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=d0f191212a";
 
 const options=(list,selected)=>list.map(([v,label])=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(label)}</option>`).join("");
 const select=(id,label,list,value)=>`<label class="select-row">${label}<select id="${id}">${options(list,value)}</select></label>`;
@@ -175,6 +175,18 @@ export function sheets(app){
     selectOn("sign-nose",()=>draw(true));
     draw(false);
   }
+  function identity(w){
+    const {cs}=w;
+    const controller=w.com.onChannel&&w.field.tower&&["ground","tower","departure","approach"].includes(w.station);
+    const short=controller&&w.air.short&&cs.abbrevSpoken!==cs.fullSpoken;
+    const pronunciation=(label,words)=>
+      `<div class="example"><div class="sample-label">${eyebrow(label)}${listen(words+".","Hear "+label.toLowerCase(),"Listen")}</div><p>${esc(words)}</p></div>`;
+    const note=short?"This controller has shortened your callsign. Keep using the full one if another aircraft sounds similar.":
+      w.com.source.field.tower?"Use the full callsign on first contact with each controller. Wait for that controller to shorten it first.":
+      "Use the full callsign so other pilots can identify you. Say the airport name at the beginning and end of your traffic call.";
+    header(cs.displayFull,eyebrow("Your callsign · Paused")+pronunciation("Full callsign",cs.fullSpoken)+
+      (short?pronunciation("Short callsign",cs.abbrevSpoken):"")+blurb(note)+action("Back to flight"));
+  }
   function help(f,w){
     const delta=w.field.delta;
     const {cs}=w;
@@ -188,7 +200,7 @@ export function sheets(app){
     const route=app.live&&!f.monitoring&&ground?.canHint?
       button("help-route",ground.hint?"Hide taxi route":"Show taxi route","map","text wx-shortcut"):"";
     const map=`${runwayPair(w,listen)}${w.pilot?`<details><summary>How to move your airplane</summary>
-      ${blurb("Tap a taxiway or use Taxi points. Add junctions in order, then a stop. Check your blue route and press Taxi. Stop pauses the plane, or press X on a keyboard.")}
+      ${blurb("Zoom in for names, or touch and hold a point to identify it. Tap a taxiway or use Taxi points. Add junctions in order, then a stop. Check your blue route and press Taxi. Stop pauses the plane, or press X on a keyboard.")}
       ${blurb("Blue circles are turns. The amber bars mark places to hold short. Red diamonds are on the runway. Zoom in to separate nearby points.")}
       ${blurb(w.field.tower?"Read back your clearance before moving. Help can show the cleared path in green. If you need directions one turn at a time, ask Ground for progressive taxi.":"Tell nearby traffic what you intend to do and check for conflicting traffic before you move. Wait if the runway is occupied or another airplane is on short final.")}
       ${blurb("In the pattern, choose when to turn or extend. Say “going around” on the radio to abandon a landing. When navigating on your own, tap the map or set Course and press Fly. Choose Return when you want to come back.")}
@@ -237,7 +249,8 @@ export function sheets(app){
     const advice=issue?`<p class="repair">${esc(issue)}</p>`:"";
     const compare=attempt?`<details id="retry-call"><summary>Review your last call</summary><p>“${esc(attempt.text)}”</p></details>`:"";
     const notes=`<details><summary>How this flight works</summary>
-      ${w.northRamp?blurb("Use the pencil for private notes and CC for captions. For this exercise, read back the taxiways in order, including each runway side, crossing and hold point. If you lose your place, ask Ground to say again or request progressive taxi."):""}
+      ${blurb("History pauses the flight so you can read and replay transmissions. For live text, turn on Show current transmission in Radio settings.")}
+      ${w.northRamp?blurb("Use Notes for your clearance. For this exercise, read back the taxiways in order, including each runway side, crossing and hold point. If you lose your place, ask Ground to say again or request progressive taxi."):""}
       ${blurb("Wait for a gap. Hold the mic or Space while you speak, or use the keyboard to type. "+(w.pilot?"You control the airplane on the map. Taxi clearance alone won’t start it moving.":"The airplane flies automatically. Your calls and traffic affect what happens next."))}
       ${blurb(w.field.tower?"You can request a different plan or ask the controller to say again. A line-up instruction lets you enter and stop on the runway. Wait for separate takeoff clearance.":"Make position and intention reports to other pilots. No controller issues clearances on CTAF. Listen, look for traffic and leave space.")}
       ${w.field.tower?blurb(w.field.short+" simulates a towered airport with terminal radar service. Ask Ground or Tower for flight following on departure. Stay VFR and say “unable” if an assignment won’t work."):""}
@@ -341,6 +354,7 @@ export function sheets(app){
     const active=app.live&&!w.done;
     header("Radio settings",
       eyebrow(active?"Your next flight":"Your aircraft")+
+      toggle("rotate-tail","New callsign each flight",prefs.rotate)+
       `<div class="aircraft-form">${select("type","Radio name",AIRCRAFT_TYPES.map(a=>[a.id,a.label]),prefs.type)}
         <label class="select-row">Tail number<input type="text" id="tail" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(prefs.tail)}" maxlength="6"></label></div>
       <p id="tail-error" class="repair" role="alert" hidden></p>`+
@@ -352,34 +366,47 @@ export function sheets(app){
       select("rate","Voice speed",[[.8,"0.8×"],[.9,"0.9×"],[1,"Normal"],[1.1,"1.1×"]],prefs.rate)+
       select("overlap","Overlapping transmissions",[["off","Off"],["occasional","Occasional"],["busy","More frequent"]],prefs.overlap)+
       toggle("clean","Clear audio without radio effects",prefs.clean)+
-      toggle("captions",w.taxiPractice?"Show captions for this exercise":"Show captions",app.captions())+
+      toggle("captions",w.taxiPractice?"Show current transmission for this exercise":"Show current transmission",app.captions())+
       toggle("fast","Shorten quiet gaps in flight",prefs.fast)+
-      action("Save settings")+`<small class="fine">${speechPrivacy}</small>`);
+      action("Save settings")+`<small class="fine">${speechPrivacy} <a href="../radio/audio/credits.txt" target="_blank" rel="noopener">Voice credits</a></small>`);
+    const tailMode=()=>{
+      $("tail").disabled=$("rotate-tail").checked;
+      $("tail").value=$("tail").disabled?(active?"Random":w.cs.tail):prefs.tail;
+      show("tail-error",false);
+    };
+    $("rotate-tail").onchange=tailMode;
+    tailMode();
     selectOn("resume",()=>{
-      const next=$("tail").value.trim().toUpperCase();
+      const rotate=$("rotate-tail").checked,changed=rotate!==prefs.rotate;
+      const next=rotate?prefs.tail:$("tail").value.trim().toUpperCase();
       if(!validTail(next)){
         text("tail-error","Enter a U.S. registration such as N172SP.");show("tail-error");$("tail").focus();return;
       }
       const type=$("type").value,tail=next.startsWith("N")?next:"N"+next;
       app.setCaptions($("captions").checked);
-      Object.assign(prefs,{tail,type,volume:+$("volume").value/100,rate:+$("rate").value,
+      Object.assign(prefs,{tail,type,rotate,volume:+$("volume").value/100,rate:+$("rate").value,
         hints:$("hints").checked,pauseReplies:$("pause-replies").checked,overlap:$("overlap").value,fast:$("fast").checked,clean:$("clean").checked});
       app.save();
-      if(!active&&(tail!==w.cs.tail||type!==w.cs.type))switchFlight({...f.config,tail,type});
+      if(!active&&(changed||!rotate&&tail!==w.cs.tail))switchFlight({...f.config,cast:null,tail,type});
+      else if(!active&&type!==w.cs.type)switchFlight({...f.config,type});
       else close();
     });
   }
   function log(f,w){
     const log=w.air.received,filter=w.field.tower&&log.some(q=>q.own)&&log.some(q=>!q.own&&q.key!=="pilot");
-    header("Radio log",
-      (filter?toggle("direct","Just my exchanges",false):"")+
-      `<div id="ledger">${log.map(q=>entry(q,{replay:true})).join("")||blurb("No transmissions yet.")}</div>`+
-      action(w.done?"Flight review":app.live?"Back to flight":"Close"));
+    const paused=app.live&&!w.done;
+    const meta=(paused?'<span>'+icon("pause",14)+'Paused</span>':"")+(filter?toggle("direct","Just my exchanges",false):"");
+    header("Radio history",
+      (meta?`<div class="history-filters">${meta}</div>`:"")+
+      `<div id="ledger" tabindex="0" role="region" aria-label="Transmissions in time order">${log.map(q=>entry(q,{replay:true})).join("")||blurb("No transmissions yet.")}</div>`+
+      action(w.done?"Flight review":paused?f.monitoring?"Resume listening":"Resume flight":"Close"));
+    const newest=()=>{if(selected==="log")$("ledger").scrollTop=$("ledger").scrollHeight;};
     if(filter)$("direct").onchange=e=>{
       stop();body.querySelectorAll(".call:not([data-own]):not([data-user])").forEach(row=>row.hidden=e.target.checked);
+      newest();
     };
     if(w.done)selectOn("resume",()=>open("review"));
-    requestAnimationFrame(()=>{if(selected==="log")body.scrollTop=body.scrollHeight;});
+    requestAnimationFrame(newest);
   }
   function review(f,w){
     const failure=w.done.safety||w.done.deviation;
@@ -423,7 +450,7 @@ export function sheets(app){
     header(title,result+`${blurb(summary)}${route}
       ${pad?`<div class="note-recap">${eyebrow("Your notes")}<div>${esc(pad)}</div></div>`:""}
       ${failure?"":`<div class="actionbar">${button("again","Fly again","retry")}${button("next","New flight","plus","primary")}</div>`}
-      ${revisit?eyebrow("Calls to practice")+revisit:""}<div class="row">${notes?eyebrow("What happened"):""}<button id="review-log" class="text">Radio log ${icon("next")}</button></div>
+      ${revisit?eyebrow("Calls to practice")+revisit:""}<div class="row">${notes?eyebrow("What happened"):""}<button id="review-log" class="text">Radio history ${icon("next")}</button></div>
       ${notes?`<ol class="events">${notes}</ol>`:""}`);
     selectOn("again",()=>switchFlight(nextAttempt(f)));
     selectOn("next",()=>open("new"));
@@ -441,13 +468,17 @@ export function sheets(app){
     if(which==="settings")settings(f,w);
     if(which==="new")choose(f,w);
     if(which==="help")help(f,w);
+    if(which==="identity")identity(w);
     if(which==="signs")signs(w);
     if(which==="pause"){
       header("Paused",eyebrow(stationName(w)+" · "+channel(w.freq))+`<h3>${esc(locationOf(w))}</h3>`+
         blurb(f.monitoring?"Traffic and radio are paused.":f.title)+action("Resume")+
-        `<div class="actionbar">${button("restart","Restart flight","retry")}${button("change","New flight","plus")}</div>`);
-      selectOn("restart",()=>switchFlight({...f.config,type:prefs.type,tail:prefs.tail}));
+        `<div class="actionbar">${button("restart","Restart flight","retry")}${button("change","New flight","plus")}</div>`+
+        `<div class="actionbar flight-options">${button("flight-settings","Radio settings","settings")}${w.incursion?"":button("flight-finish",f.monitoring?"Stop listening":"End flight")}</div>`);
+      selectOn("restart",()=>switchFlight(f.config));
       selectOn("change",()=>open("new"));
+      selectOn("flight-settings",()=>open("settings"));
+      selectOn("flight-finish",()=>f.monitoring?switchFlight(f.config):open("end"));
     }
     if(which==="log")log(f,w);
     if(which==="review")review(f,w);

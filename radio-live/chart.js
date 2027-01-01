@@ -1,14 +1,14 @@
-import {terminalEnds} from "./airline-paths.js?v=0a1d61a406";
-import {drawMetro,metroPlan,junctionBoard,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=0a1d61a406";
-import {maneuverLayer} from "./pilot-map.js?v=0a1d61a406";
-import {overview} from "./overview.js?v=0a1d61a406";
-import {airspaceRing,camera,keepInView,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=0a1d61a406";
-import {edgeContacts,paintEdge,pickContact,cross} from "./map-contacts.js?v=0a1d61a406";
-import {mapInput} from "./map-input.js?v=0a1d61a406";
-import {terrain} from "./terrain.js?v=0a1d61a406";
-import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=0a1d61a406";
-import {plane,beacon} from "./aircraft.js?v=0a1d61a406";
-import {radioAircraft} from "../radio/js/callsign.js?v=0a1d61a406";
+import {terminalEnds} from "./airline-paths.js?v=d0f191212a";
+import {drawMetro,metroPlan,junctionBoard,drawClearance,taxiLabels,stripLabels,terminalStands,runwayBounds} from "./metro-chart.js?v=d0f191212a";
+import {maneuverLayer} from "./pilot-map.js?v=d0f191212a";
+import {overview} from "./overview.js?v=d0f191212a";
+import {airspaceRing,camera,keepInView,transition,aspect,limits,transform,fitTraffic,trackingZoom,toScreen} from "./map-camera.js?v=d0f191212a";
+import {edgeContacts,paintEdge,pickContact,cross,crossesInk} from "./map-contacts.js?v=d0f191212a";
+import {mapInput} from "./map-input.js?v=d0f191212a";
+import {terrain} from "./terrain.js?v=d0f191212a";
+import {surfacePlan,drawAirport,box,line,ink,clamp,dot,TAU} from "./aerodrome.js?v=d0f191212a";
+import {plane,beacon} from "./aircraft.js?v=d0f191212a";
+import {radioAircraft} from "../radio/js/callsign.js?v=d0f191212a";
 
 const amber="#ffbd58",green="#7aebbf",sky="#9edbff",dark="#0e1a26";
 const round=n=>Math.round(n);
@@ -66,22 +66,6 @@ function tag(c,b,owner,live,compact){
   ink(c,str,x+w/2,y+h/2+.1,compact?10.5:12.2,color);
 }
 // A clear text box can still draw its leader through a runway label.
-// Clip the short segment against the other signs/contacts before
-// accepting a position. Prefer an unobstructed alternative when one fits.
-function crossesInk({x,y,r},b,ink){
-  const dx=clamp(x,b.x,b.x+b.w)-x,dy=clamp(y,b.y,b.y+b.h)-y;
-  const d=Math.hypot(dx,dy);
-  if(d<r+5)return false;
-  for(const q of ink){
-    const u=q.x-x,v=q.y-y;
-    if(u<=0&&u+q.w>=0&&v<=0&&v+q.h>=0)continue;
-    if(!dx&&(u>0||u+q.w<0)||!dy&&(v>0||v+q.h<0))continue;
-    const t0=Math.max(r/d,dx?(u+(dx<0?q.w:0))/dx:0,dy?(v+(dy<0?q.h:0))/dy:0);
-    const t1=Math.min(1,dx?(u+(dx<0?0:q.w))/dx:1,dy?(v+(dy<0?0:q.h))/dy:1);
-    if(t1>t0+.001)return true;
-  }
-  return false;
-}
 function pickLabel(c,marker,str,layout,compact){
   if(!str)return;
   const {x,y,r}=marker,{W,H,avoid}=layout;
@@ -256,7 +240,7 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[],enabl
     invalidate();
   }
   const input=mapInput(canvas,{
-    plan:(p,touch)=>layer.pick(cam,W,H,p,touch,wide()),hover:p=>layer.hover(p),
+    plan:(p,touch)=>layer.pick(cam,W,H,p,touch,wide()),hover:(p,touch)=>layer.hover(p,touch),
     move,zoom,track:a=>setView("track",a),pick:(pt,touch)=>layer.overPin(pt,touch)?null:pickContact(hits,pt,touch),
     home:()=>setView(home()),fit:()=>setView("traffic")
   });
@@ -377,9 +361,9 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[],enabl
     layer.paint(c,cam,W,H,obstacles,wide());
     const diagram=view==="field";
     if(p.secondary&&!flight.monitoring&&!w.pilot)drawClearance(c,w,airbornePoint,k,diagram);
-    const avoid=boxes.map(([x,y,width,height,mandatory])=>{
+    const avoid=boxes.map(([x,y,width,height,mandatory,dash])=>{
       const [a,b]=project({u:x,v:y});
-      return {x:a,y:b,w:width*k,h:height*ky,mandatory};
+      return {x:a,y:b,w:width*k,h:height*ky,mandatory,dash};
     });
     // Edge contacts may cover paint on a crowded phone, never a runway ID.
     const layout={avoid,W,H,preferred,tools:[...obstacles,...avoid.filter(b=>b.mandatory)]};
@@ -522,7 +506,7 @@ export function createChart(canvas,flight,{onView=()=>{},inset,controls=[],enabl
     c.globalAlpha=1;
     labelRing(c,ring,layout,compact);
     if(k<.8)distanceScale(c,layout,k*w.frame.nm,compact);
-    layer.paintLabel(c,W,H);
+    layer.paintLabel(c,W,H,k,layout.ink);
     compass(c,w,W,compact);
     mini?.paint(cam,all,talker,tracked,W,H,dpr);
   }

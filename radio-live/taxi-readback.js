@@ -1,8 +1,8 @@
 // Parse a taxi clearance as separate instructions. The same designator
 // has a different job in "cross 5 at Delta", "via Delta" and "hold short
 // of Delta". The registration has already been checked and removed.
-import {PHONETIC} from "../radio/js/callsign.js?v=0a1d61a406";
-import {taxiName,limitName} from "./taxi-clearances.js?v=0a1d61a406";
+import {PHONETIC} from "../radio/js/callsign.js?v=d0f191212a";
+import {taxiName,limitName} from "./taxi-clearances.js?v=d0f191212a";
 
 const labels=new Map(Object.entries(PHONETIC).map(([key,value])=>[value.toLowerCase(),key]));
 labels.set("alpha","A");labels.set("juliet","J");
@@ -61,7 +61,7 @@ export function unassignedMove(c){
 export function clearAtExit(w,digits){
   const {rw,exit,ops}=w.field;
   const words=normalize(digits.replace(/\baircraftid\b/g," "));
-  const location=new RegExp("\\b(?:at|on|via|"+rw.toLowerCase()+") (?:taxiway )?("+exit.toLowerCase()+"|"+ops.off.toLowerCase()+")\\b");
+  const location=new RegExp("\\b(?:at|on|onto|via|"+rw.toLowerCase()+") (?:taxiway )?("+exit.toLowerCase()+"|"+ops.off.toLowerCase()+")\\b");
   if(!location.test(words))return false;
   const rest=words.replace(location,s=>s.startsWith(rw.toLowerCase())?rw.toLowerCase():" ")
     .replace(/\b(?:atis|information) \w+\b/g," ")
@@ -135,6 +135,8 @@ export function checkTaxiReadback(order,c,allowHoldOnly=false){
   let body=normalize(words)
     .replace(/\b(?:we (?:ll|will)|i (?:ll|will)) go /g,"")
     .replace(/\bgoing to hold short\b/g,"hold short")
+    .replace(/\b(?:we (?:ll|will)|i (?:ll|will)) stop and (?=hold short\b)/g,"")
+    .replace(/\b(?:stay|remain)(?:ing)? short of (?:runway )?(\d{1,2}[lr]) (?=hold(?:ing)? short (?:of )?(?:runway )?\1\b)/g,"")
     .replace(/\b(?:we (?:ll|will|re|are)|i (?:ll|will|m|am)) (?=(?:cleared to cross|cross(?:ing)?|taxi(?:ing)?|hold(?:ing)? short|turn(?:ing)?)\b)/g,"");
   if(order.kind==="home"||order.kind==="back")body=body.replace(/\btaxi back via\b/,"taxi via");
   if(order.hold)body=body.replace(/ for (?:the )?(?:(?:departing|landing|crossing|arriving) )?traffic$/,"");

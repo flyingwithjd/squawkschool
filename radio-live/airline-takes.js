@@ -1,4 +1,5 @@
 // Fictional flight numbers and wake advisories in each assigned voice.
+import {jetTakes,crewMs} from "./crew-takes.js?v=d0f191212a";
 export const airlineTakes={},airlineMs={};
 for(const [key,[hash,ms]] of Object.entries({
   "Nick/tower.wakeregionalroll":["0fff37ff99b48f57",4491],
@@ -1516,4 +1517,7 @@ for(const [key,[hash,ms]] of Object.entries({
 })){
   const id="takes/op"+hash;
   airlineTakes[key]=id;airlineMs[id]=ms;
+}
+for(const [key,id] of Object.entries(jetTakes)){
+  airlineTakes[key]=id;airlineMs[id]=crewMs[id];
 }

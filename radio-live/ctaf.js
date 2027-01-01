@@ -1,11 +1,11 @@
 // Voluntary CTAF reports. Neither a position update nor a statement
 // about spacing moves an airplane or grants priority over another.
-import {spellString} from "../radio/js/callsign.js?v=0a1d61a406";
-import {localRunway} from "../radio/data/frequency-calls.js?v=0a1d61a406";
-import {directions,intention,positionQuery} from "../radio/js/frequency-pilot.js?v=0a1d61a406";
-import {finalReport,ownReport} from "../radio/js/frequency-position.js?v=0a1d61a406";
-import {positions,namedTraffic,patternHeights,patternEntry} from "../radio/js/pilot-meaning.js?v=0a1d61a406";
-import {crossingClear,radial,sector} from "./routes.js?v=0a1d61a406";
+import {spellString} from "../radio/js/callsign.js?v=d0f191212a";
+import {localRunway} from "../radio/data/frequency-calls.js?v=d0f191212a";
+import {directions,intention,positionQuery} from "../radio/js/frequency-pilot.js?v=d0f191212a";
+import {finalReport,ownReport} from "../radio/js/frequency-position.js?v=d0f191212a";
+import {positions,namedTraffic,patternHeights,patternEntry} from "../radio/js/pilot-meaning.js?v=d0f191212a";
+import {crossingClear,radial,sector} from "./routes.js?v=d0f191212a";
 
 const miles=["zero","one","two","three","four","five","six"];
 const announce=(w,body)=>w.field.short+" traffic, "+w.cs.fullSpoken+", "+body+", "+w.field.short+".";
@@ -192,28 +192,39 @@ function returnReport(w,c){
     tip:heights.length?"":"Include your altitude so other pilots know where to look."});
 }
 
-// This describes a touch-and-go that actually reached the runway.
-// “On the go” alone doesn't request a turn, takeoff or go-around.
+// “On the go” describes a touch-and-go that reached the runway.
+// “Off six, left closed traffic” is an airborne position report. It
+// cannot mark a runway clear on rollout or start a takeoff from a hold.
+export function climbReportWindow(w){
+  return w.free&&!w.field.tower&&w.station==="ctaf"&&w.own.phase==="climb"&&
+    w.own.p.ft>0&&!!w.depart&&!w.pending&&!w.question&&!w.done&&w.need==="listen";
+}
 function onTheGo(w,c){
   const {words,digits,conflict,unsafe,verified,facility,optional,deny,leaving}=c;
-  if(!w.free||w.field.tower||!/\bon the go\b/.test(words))return;
-  if(!onGoWindow(w))return deny("“On the go” reports a touch-and-go in progress. Check your current leg before transmitting.");
-  const check=()=>deny("Report your own touch-and-go. Give one plan, either staying in the pattern or departing in one direction.");
+  if(!w.free||w.field.tower)return;
+  const off=!/\bon the go\b/.test(words);
+  if(off){
+    if(!climbReportWindow(w)||!/\boff (?:of )?(?:runway )?\d{1,2}\b/.test(digits))return;
+  }else if(!onGoWindow(w))return deny("“On the go” reports a touch-and-go in progress. Check your current leg before transmitting.");
+  const check=()=>deny("Report your own "+(off?"departure":"touch-and-go")+". Give one plan, either staying in the pattern or departing in one direction.");
   if(unsafe||conflict||c.ask||c.wrongSide||c.plan&&c.plan!=="tng")return check();
   const name=w.field.short.toLowerCase();
   const clause=digits.replace(/\b(?:aircraftid|uh|um|ah)\b/g," ").replace(/ +/g," ").trim()
     .replace(new RegExp("^"+name+" (?:airport )?traffic "), "")
     .replace(new RegExp(" "+name+"(?: airport| traffic)?$"),"");
-  if(!/^(?:(?:we (?:re|are)|i (?:m|am)) )?(?:now )?on the go\b/.test(clause))return check();
-  const [,tail,extra]=clause.split("on the go");
-  if(extra!=null)return check();
-  const message=tail.trim();
+  const body=clause.replace(/^(?:(?:we (?:re|are)|i (?:m|am)|is) )?(?:(?:just|now) )?/,"");
+  const match=off?body.match(/^off (?:of )?(?:runway )?(\d{1,2}) (.+)$/):
+    body.match(/^on the go\b(.*)$/);
+  if(!match)return check();
+  if(off&&Number(match[1])!==Number(w.field.rw))return deny("Check the runway you just departed. You’re off Runway "+w.field.rw+".");
+  const message=off?match[2]:match[1].trim();
+  if(off&&/\d/.test(message))return check();
   // Strip exactly one runway reference here. The grader sees the whole
   // original transmission, including the runway and both field names.
   const intent=message.replace(/\b(?:(?:off|for|on) )?(?:runway )?\d{1,2}\b/," ").replace(/ +/g," ").trim()
     .replace(/^(?:and )?(?:(?:we|i) (?:will|ll|re|am|are|m) )?(?:for )?/,"");
   if(!intent&&message&&!/\d/.test(message))return check();
-  const closed=/^(?:(?:remaining|staying|continuing|making|flying|keeping|back) (?:in )?)?(?:the )?(?:(?:left|right) (?:hand )?)?(?:closed(?: traffic| pattern)?|traffic pattern|pattern|circuit)$|^(?:(?:remaining|making|flying) )?(?:left|right) (?:hand )?traffic$/;
+  const closed=/^(?:(?:remaining|staying|continuing|making|flying|keeping|back) (?:in )?)?(?:the )?(?:(?:(?:left|right) (?:hand )?)?(?:closed(?: traffic| pattern)?|traffic pattern|pattern|circuit)|(?:left|right) (?:hand )?traffic)$/;
   const departing=/^(?:(?:depart(?:ing)?|leaving|exiting) (?:(?:the )?(?:area|pattern) )?)?(?:(?:going|heading|headed|outbound|departure|out) )?(?:a )?(?:to )?(?:the )?(?:straight ?(?:out|ahead)|(?:north|south)(?: ?(?:east|west))?(?: ?bound)?|(?:east|west)(?: ?bound)?)(?: departure)?$/;
   let depart=null;
   if(intent){
@@ -224,7 +235,8 @@ function onTheGo(w,c){
     }else if(leaving&&departing.test(intent))depart=leaving;
     else return check();
   }
-  return verified({...facility,...optional},{act:"onGo",depart});
+  if(off&&!depart)return check();
+  return verified({...facility,...optional},{act:off?"climbReport":"onGo",depart});
 }
 
 export function onGoWindow(w){

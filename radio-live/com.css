@@ -50,8 +50,6 @@
 .squawk-radio #quick-freq button[aria-pressed=true] {color:var(--cold);background:#10293b;border-color:#4682a4;box-shadow:inset 0 1px 3px #06141c}
 #quick-freq button b {font:500 12px var(--mono);display:none}
 .squawk-radio #quick-freq #frequencies {flex:0 0 37px}
-.squawk-radio #radio-tools .icon {height:36px;width:34px;border-radius:7px}
-#radio-tools .icon[aria-pressed=true] {color:var(--cold)}
 .squawk-radio #quick-freq button:active,.squawk-radio #swap:active {box-shadow:inset 0 2px 4px #050d16;transform:translateY(1px)}
 #radio .call:first-child {border-top:0}
 @media (hover:hover) {
@@ -80,7 +78,6 @@
   #radio #quick-freq button b {display:block}
   .radio-keys {padding-inline:6px}
   .squawk-radio #quick-freq #frequencies {flex-basis:33px}
-  .squawk-radio #radio-tools .icon {width:32px}
   .radio-bank strong {font-size:7.22cqw}
   .radio-bank .band {font-size:10px}
   .channel-name {font-size:10.5px}
@@ -99,7 +96,6 @@
   .squawk-radio .radio-bank {padding-block:3px}
   .radio-keys {padding-bottom:3px}
   .squawk-radio #quick-freq button {height:33px}
-  #radio-tools .icon svg {width:17px}
 }
 #tuner {
   position:fixed;padding:0;margin:auto;max-width:none;width:min(424px,100vw - 22px);
@@ -150,7 +146,7 @@
 @container (max-width:313px) {
   .squawk-radio #quick-freq button {padding-inline:1px}
   .squawk-radio #quick-freq button b {font-size:11px}
-  .squawk-radio #quick-freq #frequencies,.squawk-radio #radio-tools .icon {width:31px;flex-basis:31px}
+  .squawk-radio #quick-freq #frequencies {width:31px;flex-basis:31px}
   .squawk-radio .radio-bank {padding-inline:4px}
   .squawk-radio .radio-bank .channel-name i {display:none}
 }

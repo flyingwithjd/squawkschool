@@ -1,22 +1,23 @@
-import {correctTransmission,correctionTake} from "./self-correction.js?v=0a1d61a406";
-import {endTurn,mayStart} from "./cadence.js?v=0a1d61a406";
-import {resolveCall} from "./transmission.js?v=0a1d61a406";
-import {AirChannel} from "../radio/js/frequency-channel.js?v=0a1d61a406";
-import {frequencyTakes} from "../radio/data/frequency-audio.js?v=0a1d61a406";
-import {liveTakes} from "./takes.js?v=0a1d61a406";
-import {metro} from "./fields.js?v=0a1d61a406";
-import {addressTraffic,wholeKey} from "./contacts.js?v=0a1d61a406";
-import {flightBook,scriptFor} from "./runway-lines.js?v=0a1d61a406";
-import {windTakes} from "./wind-takes.js?v=0a1d61a406";
-import {airlineTakes} from "./airline-takes.js?v=0a1d61a406";
-import {wakeLines} from "./airline-lines.js?v=0a1d61a406";
-import {pilotTakes} from "./pilot-takes.js?v=0a1d61a406";
-import {returnTakes} from "./return-takes.js?v=0a1d61a406";
-import {groundSafetyTakes} from "./ground-safety-takes.js?v=0a1d61a406";
-import {deviationTakes} from "./deviation-takes.js?v=0a1d61a406";
+import {correctTransmission,correctionTake} from "./self-correction.js?v=d0f191212a";
+import {endTurn,mayStart} from "./cadence.js?v=d0f191212a";
+import {resolveCall} from "./transmission.js?v=d0f191212a";
+import {AirChannel} from "../radio/js/frequency-channel.js?v=d0f191212a";
+import {frequencyTakes} from "../radio/data/frequency-audio.js?v=d0f191212a";
+import {liveTakes} from "./takes.js?v=d0f191212a";
+import {metro} from "./fields.js?v=d0f191212a";
+import {addressTraffic,wholeKey} from "./contacts.js?v=d0f191212a";
+import {pilotTrack,voiceAddress,addressPause,continuous,castBook} from "./crew.js?v=d0f191212a";
+import {flightBook,scriptFor} from "./runway-lines.js?v=d0f191212a";
+import {windTakes} from "./wind-takes.js?v=d0f191212a";
+import {airlineTakes} from "./airline-takes.js?v=d0f191212a";
+import {wakeLines} from "./airline-lines.js?v=d0f191212a";
+import {pilotTakes} from "./pilot-takes.js?v=d0f191212a";
+import {returnTakes} from "./return-takes.js?v=d0f191212a";
+import {groundSafetyTakes} from "./ground-safety-takes.js?v=d0f191212a";
+import {deviationTakes} from "./deviation-takes.js?v=d0f191212a";
 
 export function prefixFor({address,voice}){
-  return address&&windTakes["address/"+voice+"/"+address];
+  return address&&(voiceAddress(voice,address)||windTakes["address/"+voice+"/"+address]);
 }
 
 export function takeFor(field,key,call){
@@ -41,11 +42,16 @@ export function takeFor(field,key,call){
 // clock. A whole recording already contains the exact spoken ID.
 export function radioParts(field,q){
   const parts=spokenParts(field,q);
+  if(parts.prefix)parts.pauses=[addressPause(q.voice,parts.address)];
   if(q.lead)parts.lead=q.lead;
   if(q.trail)parts.trail=q.trail;
   return parts;
 }
 function spokenParts(field,q){
+  if(q.phrasing)return pilotTrack(q.voice,q.phrasing)||{};
+  if(q.voiceClip)return {id:q.voiceClip,address:q.address,prefix:prefixFor(q)};
+  const complete=!q.lead&&!q.trail&&q.address&&continuous(q.voice,q.text);
+  if(complete)return {id:complete};
   if(q.wakeBase)return {id:q.wakeBase,address:q.address,prefix:prefixFor(q)};
   const airline=airlineTakes[q.voice+"/"+q.key];
   if(airline)return {id:airline,address:q.address,prefix:prefixFor(q)};
@@ -98,7 +104,7 @@ export function attachWake(w,q){
   q.wake=event;
 }
 
-import {draw} from "./random.js?v=0a1d61a406";
+import {draw} from "./random.js?v=d0f191212a";
 export {draw};
 
 export class LiveChannel extends AirChannel{
@@ -110,7 +116,7 @@ export class LiveChannel extends AirChannel{
     this.breathe=new Map();
     this.missed=null;
     this.turns=new Map();
-    this.book=flightBook(w.field);
+    this.book=castBook(flightBook(w.field),w.field);
     for(const line of this.book.values()){
       if(!line.alternateFor)continue;
       const base=line.alternateFor;
@@ -376,6 +382,8 @@ export class LiveChannel extends AirChannel{
     if(q.own&&q.station==="ground"&&q.tag==="order")entry.groundOrder=true;
     if(q.studentPilot)entry.studentPilot=true;
     entry.take=q.take;entry.voice=q.voice;
+    if(q.phrasing)entry.phrasing=q.phrasing;
+    if(q.voiceClip)entry.voiceClip=q.voiceClip;
     if(q.wake)Object.assign(entry,{wake:q.wake,lead:q.lead,trail:q.trail,wakeBase:q.wakeBase});
     if(q.repeatOf!=null)entry.repeatOf=q.repeatOf;
     entry.visit=this.w.com?.visit||0;

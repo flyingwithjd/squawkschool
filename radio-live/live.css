@@ -164,7 +164,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 .foot {gap:10px;min-height:51px;color:#8295a8;font-size:13px}
 #finish {font-size:13px;color:var(--sub)}
 .on-air {flex:1;display:flex;flex-direction:column;min-height:0}
-.calls {flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#364654 transparent;overscroll-behavior:contain;padding:0 var(--cell);display:flex;flex-direction:column}
 .call {padding:15px 0;opacity:.8;border-top:1px solid #2a3643;flex:none;line-height:1.51}
 .call:last-child {opacity:1}
 .call p {font-size:15.5px;letter-spacing:-.008em;margin:7px 0 0;overflow-wrap:anywhere;line-height:1.55;color:#deebf6}
@@ -179,12 +178,7 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 .line-meta time {margin-left:auto;font:500 11px var(--mono);letter-spacing:0;color:var(--quiet)}
 .line-meta .tag {font:500 10.5px var(--mono);padding:2px 6px;border:1px solid #3b735e;border-radius:5px;color:var(--pass);background:#14332b}
 .call[data-user] .line-meta,.call[data-user] p {color:var(--golden)}
-.call[data-live] .line-meta {color:var(--pass)}
-.call[data-own] p,.call[data-live] p {color:#f7f9fc;font-size:16px}
-.call[data-live] .line-meta b::before {content:"";display:inline-block;width:6px;height:6px;margin:0 7px 2px 0;background:currentColor;border-radius:50%;box-shadow:0 0 9px #87ecb258}
-.call[data-silent] p,.quiet {font-size:14px;color:#9aacbc}
-.quiet {margin:auto 0;align-self:center;display:grid;justify-items:center;text-align:center;gap:10px}
-.quiet svg {width:34px;height:34px;color:#7892a6}
+.call[data-own] p {color:#f7f9fc;font-size:16px}
 .call small {display:block;margin-top:6px;color:#eac794;font-size:13px}
 .call .id-tip {color:#acc5d7}
 .controls {padding:16px var(--cell) 12px;border-top:1px solid #2b3a4b;background:#0f1823}
@@ -389,10 +383,8 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .action .button.wide {font-size:15px;gap:7px;height:50px;padding-inline:8px}
   .eyebrow {font-size:10.5px}
   .on-air {min-height:0;flex:auto}
-  .calls {height:clamp(128px,calc(100svh - 620px),222px);flex:1 1 auto;min-height:125px}
-  .scene:has(#profile.airborne)+#radio .calls {height:clamp(119px,calc(100svh - 676px),181px);min-height:116px}
   .call {padding:10px 0}
-  .call p,.call[data-own] p,.call[data-live] p {margin-top:5px;line-height:1.45;font-size:15px}
+  .call p,.call[data-own] p {margin-top:5px;line-height:1.45;font-size:15px}
   .controls {padding:12px var(--cell) 10px}
   .mic-foot {min-height:23px}
   #voice-row .button {height:49px}
@@ -433,8 +425,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .fieldline {display:block;padding:9px 12px 8px}
   .wx {gap:14px;font-size:11px;flex-wrap:wrap;margin-top:6px}
   .wx span:nth-child(2) {font-size:11px}
-  .active .calls {height:clamp(113px,calc(100svh - 669px),216px)}
-  .active .scene:has(#profile.airborne)+#radio .calls {height:clamp(109px,calc(100svh - 723px),162px)}
 }
 @media (max-width:390px) {
   :root {--edge:10px;--cell:12px}
@@ -464,10 +454,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .squawk-radio {display:flex;flex-direction:column;min-height:100svh}
   .squawk-radio #flight {flex:1;display:flex;flex-direction:column}
   .console {flex:1;min-height:0}
-  .active .calls,.active .scene:has(#profile.airborne)+#radio .calls {
-    flex:1 0 112px;min-height:0;height:auto;
-  }
-  .active .calls {contain:size}
   .active .mic-foot {min-height:21px}
   .active .preflight .action {margin-top:8px}
   .on-air {flex:1}
@@ -505,9 +491,8 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 }
 @media(max-height:690px) and (max-width:580px) {
   .active #profile {display:none}
-  .active .calls {flex-basis:99px}
   .active .controls {padding:8px 10px}
-  .active .call[data-live] p,.active .call p {font-size:14px}
+  .active .call p {font-size:14px}
   .active .fieldline h2 {font-size:13px}
   .active .fieldline {min-height:0;padding-block:5px}
   .active .wx {margin-top:4px}
@@ -621,10 +606,8 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .map-open .brief-text,.map-open #join-note,.map-open #join-now {display:none}
   .map-open .action {grid-template-columns:auto auto}
   .map-open .action .button.wide {font-size:14px;padding:0 4px;gap:4px}
-  .active.map-open .scene+#radio .calls,
-  .active.map-open .scene:has(#profile.airborne)+#radio .calls {flex:1 1 clamp(87px,12dvh,121px);height:auto;min-height:0}
   .map-open .call {padding:6px 0}
-  .map-open .call p,.map-open .call[data-live] p,.map-open .call[data-own] p {font-size:14px;line-height:1.37;margin-top:4px}
+  .map-open .call p,.map-open .call[data-own] p {font-size:14px;line-height:1.37;margin-top:4px}
   .map-open #voice-row .button,.map-open .action .button.wide,.map-open #join .button {height:44px}
   .map-open .interaction {margin-bottom:6px}
   .map-open .interaction .button {height:37px}
@@ -653,9 +636,8 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   .map-open .brief-text p {margin-top:6px;line-height:1.4;font-size:13px}
   .map-open .brief-text h2 {font-size:16px;margin-top:5px}
   .map-open #join-note,.map-open #join-now {display:none}
-  .active.map-open .scene+#radio .calls,.active.map-open .scene:has(#profile.airborne)+#radio .calls {flex:1 1 64px;min-height:0}
   .map-open .call {padding:6px 0}
-  .map-open .call p,.map-open .call[data-live] p,.map-open .call[data-own] p {font-size:13px;line-height:1.37;margin-top:4px}
+  .map-open .call p,.map-open .call[data-own] p {font-size:13px;line-height:1.37;margin-top:4px}
   .map-open .controls {padding-block:7px}
   .map-open #voice-row .button,.map-open .action .button.wide,.map-open #join .button {height:39px;font-size:14px}
   .map-open #keyboard {width:42px}
@@ -709,20 +691,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 @media(max-width:860px){
   #notepad {padding:5px 12px;gap:10px}
   .squawk-radio #scratch {height:47px}
-  .active .calls:has(+ #notepad:not([hidden])) {flex-basis:74px}
-  /* A bottom-scrolled clearance still needs its speaker, callsign and first
-     instruction. Keep the height steady as the live indicator changes. */
-  .active:not(.map-open) #radio:has(#cc[aria-pressed=true]) .calls {min-height:112px}
-  /* Fit the wind and ATIS letter above the longer runway briefing.
-     Leave the map its usual space on other frequencies. */
-  .active:not(.map-open) #radio:has(#cc[aria-pressed=true]):has([data-quick=atis][aria-pressed=true]) .calls {
-    min-height:clamp(132px,360px - 40vw,222px);
-  }
-  .active:not(.map-open) #radio .call {padding-block:5px}
-  .active:not(.map-open) #radio .call p {font-size:14px;line-height:1.33;margin-top:3px}
-}
-@media(max-width:355px){
-  .active:not(.map-open) #radio:has(#cc[aria-pressed=true]) .calls {min-height:128px}
 }
 @media(max-width:440px){
   #sheet #field {gap:7px}
@@ -812,7 +780,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
   #next-step span {font-size:13px}
   #call-example {padding:8px 8px 8px 10px;margin-bottom:8px}
   #example-text {font-size:15px}
-  .active:not(.map-open) #radio:has(#call-example:not([hidden])) #calls {min-height:55px;flex-basis:68px}
 }
 @container (width<416px) {
   #call-prompt:has(#example-toggle:not([hidden])) #next-step {flex-wrap:wrap;column-gap:7px;row-gap:1px}
@@ -826,7 +793,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 /* In a shallow receiver give the example the width of the whole radio
    and borrow space from the empty notes and log while it is visible. */
 @media (max-width:860px) and (max-height:800px) {
-  body.active.map-open #radio:has(#call-example:not([hidden])) #calls {flex-basis:0;min-height:0}
   body.active.map-open #radio:has(#call-example:not([hidden])) #notepad:has(#scratch:placeholder-shown:not(:focus)) {
     min-height:32px;padding-block:3px
   }
@@ -891,22 +857,15 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 @media (max-width:860px) {
   .active:not(.map-open) .console:has(.course-controls) #profile,
   .active:not(.map-open) .console:has(.practice-hint) #profile {display:none}
-  .active:not(.map-open) .console:has(.course-controls,.practice-hint) #radio #calls {flex-basis:82px;min-height:82px}
   .active:not(.map-open) .console:has(.course-controls) .chart {height:clamp(136px,21svh,49vw)}
   .active:not(.map-open) .console:has(.course-controls) .controls {padding-block:8px}
   .course-controls {gap:5px}
   .practice-hint {font-size:13px;margin-top:0}
-  /* Keep the map and mic in place as Ground adds a correction. With
-     captions off, the last speaker needs one line above the notepad. */
-  .active:not(.map-open) #radio:has(#cc[aria-pressed=false]):has(.practice-hint):has(#notepad:not([hidden])) #calls {
-    flex-basis:46px;min-height:46px
-  }
   .active:not(.map-open) #radio:has(#notepad:not([hidden])) .interaction:has(> .practice-hint:only-child) {
     margin-bottom:7px
   }
 }
 @media (max-width:580px) and (max-height:745px) {
-  .active:not(.map-open) .console:has(.course-controls) #radio #calls {flex-basis:58px;min-height:58px}
   .active:not(.map-open) .console:has(.course-controls) .chart {height:clamp(118px,19svh,146px)}
 }
 

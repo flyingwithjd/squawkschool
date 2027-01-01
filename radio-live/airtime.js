@@ -1,19 +1,21 @@
 // A transmission can start while the student is listening elsewhere.
 // Use the same address, take and speed as the audible receiver so tuning
 // in halfway does not skip the readback or replay a completed clearance.
-import {correctionMs} from "./self-correction.js?v=0a1d61a406";
-import {airlineMs} from "./airline-takes.js?v=0a1d61a406";
-import {pilotMs} from "./pilot-takes.js?v=0a1d61a406";
-import {returnMs} from "./return-takes.js?v=0a1d61a406";
-import {groundSafetyMs} from "./ground-safety-takes.js?v=0a1d61a406";
-import {deviationMs} from "./deviation-takes.js?v=0a1d61a406";
-import {radioParts} from "./channel.js?v=0a1d61a406";
-import {clipMs,wordMs} from "./wind-takes.js?v=0a1d61a406";
-import {indexFor,recordedLine} from "../radio/js/recordings.js?v=0a1d61a406";
+import {correctionMs} from "./self-correction.js?v=d0f191212a";
+import {airlineMs} from "./airline-takes.js?v=d0f191212a";
+import {pilotMs} from "./pilot-takes.js?v=d0f191212a";
+import {returnMs} from "./return-takes.js?v=d0f191212a";
+import {groundSafetyMs} from "./ground-safety-takes.js?v=d0f191212a";
+import {deviationMs} from "./deviation-takes.js?v=d0f191212a";
+import {radioParts} from "./channel.js?v=d0f191212a";
+import {onAirMs} from "./clip-time.js?v=d0f191212a";
+import {crewMs} from "./crew-takes.js?v=d0f191212a";
+import {clipMs,wordMs} from "./wind-takes.js?v=d0f191212a";
+import {indexFor,recordedLine} from "../radio/js/recordings.js?v=d0f191212a";
 
 function prefixTime(q,{address,prefix}){
   if(!address)return 0;
-  if(prefix)return clipMs[prefix];
+  if(prefix)return onAirMs(prefix,crewMs[prefix]??clipMs[prefix]);
   const clips=wordMs[indexFor(q.role,null,q.voice)];
   if(!clips)return;
   const parts=recordedLine({clips,words:16},address,q.role);
@@ -30,10 +32,11 @@ export function voiceSpeed(q,rate=1){
 
 export function transmissionSeconds(w,q,rate=1){
   const parts=radioParts(w.field,q);
-  const ms=clipMs[parts.id]??deviationMs[parts.id]??groundSafetyMs[parts.id]??airlineMs[parts.id]??pilotMs[parts.id]??returnMs[parts.id]??correctionMs[parts.id];
+  const ms=parts.ms??onAirMs(parts.id,crewMs[parts.id]??clipMs[parts.id]??deviationMs[parts.id]??groundSafetyMs[parts.id]??airlineMs[parts.id]??pilotMs[parts.id]??returnMs[parts.id]??correctionMs[parts.id]);
   if(!ms)return;
   const prefix=prefixTime(q,parts);
   if(prefix==null)return;
-  const extra=airlineMs[parts.lead||parts.trail]||0;
-  return (ms+prefix+extra)/(1000*voiceSpeed(q,rate));
+  const extra=onAirMs(parts.lead,airlineMs[parts.lead]||0)+onAirMs(parts.trail,airlineMs[parts.trail]||0);
+  const pause=parts.prefix?1000*(parts.pauses?.[0]||0):0;
+  return (ms+prefix+extra+pause)/(1000*voiceSpeed(q,rate));
 }

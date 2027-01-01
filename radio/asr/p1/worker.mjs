@@ -1,10 +1,11 @@
 // Squawk School pilot speech. No scenario, transcript hints or expected answers enter this worker.
 import * as ort from './ort.wasm.bundle.min.mjs';
 import {rankWords} from './ctc.mjs?v=10';
-import {recognizeP8,runwayRetry} from './phrases.mjs?v=2';
-import {stationEvidence,restoreStation} from './station.mjs?v=2';
-import {speechWindow} from './signal.mjs?v=1';
-import {modelStore,files,modelURL,downloadSize} from "../../js/pilot-pack.mjs?pack=8";
+import {callBeams} from './call-beams.mjs?v=1';
+import {recognizeP8,runwayRetry} from './phrases.mjs?v=3';
+import {extendPhrases} from './vocabulary.mjs?v=1';
+import {speechWindow,limitFloor} from './signal.mjs?v=2';
+import {modelStore,files,modelURL,downloadSize} from "../../js/pilot-pack.mjs?pack=9";
 ort.env.wasm.numThreads=1;
 const store=modelStore();
 let saved=true;
@@ -112,8 +113,10 @@ function features(samples){
       data[i*frames+t]=Math.log(e);
     }
   }
+  const work=new Float32Array(frames);
   for(let i=0;i<80;i++){
     const start=i*frames,end=start+frames;
+    limitFloor(data,start,work);
     let mean=0,ss=0;
     for(let k=start;k<end;k++)mean+=data[k];
     mean/=frames;
@@ -139,27 +142,27 @@ async function init(cachedOnly){
     return row;
   });
   ort.env.wasm.wasmBinary=await unpack('runtime.bin',cachedOnly);
-  const modelSize=69516655;
+  const modelSize=69532075;
   const bytes=new Uint8Array(modelSize);
   await unpack('pilot.bin',cachedOnly,bytes.subarray(0,68446507));
 
   // The vocabulary and the corresponding classifier share one verified
   // digest and cache key. The wider vocabulary changes the ONNX graph
   // length in its header. Everything between the header and head is P1.
-  const patch=await unpack('head-v7.bin',false);
+  const patch=await unpack('head-v9.bin',false);
   const headerSize=32, headOffset=67207444;
   const headerStart=4+new DataView(patch.buffer).getUint32(0,true);
   if(patch.length-headerStart-headerSize!==modelSize-headOffset)throw Error('Model mismatch');
   ({words,context}=JSON.parse(new TextDecoder().decode(patch.subarray(4,headerStart))));
-  if(words.length!==1280 || words[0]!=='' ||
+  if(words.length!==1295 || words[0]!=='' ||
      context.ids.length!==words.length || context.protected.length!==words.length){
     throw Error('Vocabulary mismatch');
   }
-  // Existing installations fetch only the new phrase model. Its digest
-  // and the vocabulary are pinned to this version of the worker.
+  // Reuse the P8 phrase download. Its digest and the vocabulary are
+  // both pinned to this version of the worker.
   const packed=await unpack('phrases-v8.bin',false);
   language=JSON.parse(new TextDecoder().decode(packed));
-  if(language.ids.length!==words.length || language.ids[0]!==0)throw Error('Phrase model mismatch');
+  extendPhrases(words,language);
   // A multiplier or decimal separator can change the value even if all
   // spoken digits agree. Protect those words in timing disputes too.
   for(const word of ['hundred','thousand','point','decimal','correction','crossing','holding','wait','takeoff','landing']){
@@ -170,11 +173,14 @@ async function init(cachedOnly){
   bytes.set(patch.subarray(headerStart+headerSize),headOffset);
   engine=await ort.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
 }
-function finish(passes){
-  const reading=recognizeP8(words,context,language,passes);
-  return restoreStation(reading,passes.map(beam=>beam.address));
+function finish(passes,contextual){
+  const result=recognizeP8(words,context,language,passes);
+  // There is no second decode or download. Only live PTT needs the
+  // evidence behind complete alternative readings of a registration.
+  if(contextual)result.beams=callBeams(words,passes);
+  return result;
 }
-async function decode(pcm){
+async function decode(pcm,contextual){
   const speech=speechWindow(pcm);
   if(!speech)return {text:'',confidence:0};
   const start=performance.now();
@@ -183,7 +189,7 @@ async function decode(pcm){
   // syllables land in different frames. Reuse the same model and cap work
   // on slow devices and long calls. No extra microphone access.
   if(firstPass[0].total>=.90 || performance.now()-start>1200 || speech.length>12*16000){
-    return finish([firstPass]);
+    return finish([firstPass],contextual);
   }
   function shifted(offset){
     const pcm=new Float32Array(speech.length+offset);
@@ -200,7 +206,7 @@ async function decode(pcm){
   if(third && performance.now()-start<800 && runwayRetry(words,passes)){
     passes.push(await shifted(320));
   }
-  return finish(passes);
+  return finish(passes,contextual);
 }
 async function listen(pcm){
   const audio_signal=features(pcm);
@@ -208,13 +214,11 @@ async function listen(pcm){
   const out=await engine.run({audio_signal,length});
   const p=out[engine.outputNames[0]];
   if(p.dims[2]!==words.length)throw Error('Vocabulary mismatch');
-  const beam=rankWords(p.data,words.length,24,.0003);
-  beam.address=stationEvidence(p.data,words);
-  return beam;
+  return rankWords(p.data,words.length,24,.0003);
 }
 self.onmessage=async({data})=>{
   try{
     if(data.init){await init(data.cachedOnly);postMessage({ready:true,saved});return}
-    postMessage({id:data.id,...await decode(data.pcm)});
+    postMessage({id:data.id,...await decode(data.pcm,!!data.contextual)});
   }catch{postMessage({id:data.id,error:true})}
 };

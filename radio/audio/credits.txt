@@ -39,7 +39,8 @@ https://creativecommons.org/publicdomain/zero/1.0/
 KOKORO
 Squawk Radio Ground uses Onyx or Kore. Guided Ground uses Kore.
 AWOS uses Michael. ATIS uses Liam.
-Traffic uses Jessica (af_jessica) and Aoede (af_aoede).
+Airline traffic uses Jessica (af_jessica), Aoede (af_aoede), Eric (am_eric)
+and Fenrir (am_fenrir).
 Kokoro-82M v1.0 by hexgrad, Apache 2.0
 https://huggingface.co/hexgrad/Kokoro-82M
 https://www.apache.org/licenses/LICENSE-2.0

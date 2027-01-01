@@ -1,7 +1,7 @@
 // The overview and the outside view share real track positions. The map
 // is aligned to the active runway like the study cards, not north-up.
-import {phaseLabels} from "./frequency-guide.js?v=0a1d61a406";
-import {point} from "./frequency-motion.js?v=0a1d61a406";
+import {phaseLabels} from "./frequency-guide.js?v=d0f191212a";
+import {point} from "./frequency-motion.js?v=d0f191212a";
 const gold="#ffc265",sky="#89dafa",mint="#85e6c0",ink="#0b1724";
 const tau=Math.PI*2;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
