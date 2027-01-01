@@ -12,7 +12,7 @@ import { cylModel, crownX, CYL } from "./combustion.js?v=9342e66129";
 import { h, s, reduced } from "../core/util.js?v=9342e66129";
 import { rich } from "../core/rich.js?v=9342e66129";
 import * as THREE from "three";
-import { T, L, INK, GRAY, DIM } from "./kit.js?v=9342e66129";
+import { T, L, P, INK, GRAY, DIM } from "./kit.js?v=9342e66129";
 const { BR, CR, ROD, PIN, XC, BAR, domeX, PLUGS } = CYL, D = Math.PI / 180;
 const STROKES = [
   { k: "Intake", t: "The [[piston]] moves away from the cylinder head with the [[intake valve]] open, drawing the fuel-air [[mixture]] into the [[cylinder]].", focus: ["intake"] },
@@ -31,7 +31,7 @@ function along(pts, u) { u = Math.max(0, Math.min(1, u)); const seg = []; let to
   let d = u * tot; for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 0; return pts[i].map((v, j) => v + (pts[i + 1][j] - v) * k); } d -= seg[i]; } return pts[pts.length - 1]; }
 const s5 = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * k * (k * (k * 6 - 15) + 10); };
 export function mount(host, {draft = {}} = {}) {
-  const F = frame(host, { cls: "capin sec3d eng4", corners: { tl: "Four-stroke cycle", tr: "PHAK 7" } });
+  const F = frame(host, { cls: "capin sec3d eng4", corners: { tl: "Four strokes", tr: "PHAK 7" } });
   const S = planeStage(F.stage, { model: () => cylModel(THREE, { swap: true }), cg: CG, orbit: false, maxFps: 30, fov: 22, view: { tg: [5, 0, 0], az: 80, el: 12, d: 80, fov: 22 } });
   const M3 = S.P; S.setAttitude({ pitch: -90, bank: 0, yaw: 0 });
   const valveOf = (vy) => M3.valves.find((g) => Math.sign(g.userData.vy) === Math.sign(vy));
@@ -44,17 +44,58 @@ export function mount(host, {draft = {}} = {}) {
     const Hh = Math.max(1, sr.height - (+F.stage.dataset.band || 0)), ph = sr.width < 520; S.setView(fitView(THREE, FITM.map(W), VZ, sr.width / Hh, ph ? 0.62 : 0.7, 0.94), 1); scene(); };
   const bro = new ResizeObserver(() => band()); bro.observe(F.stage); F.on(() => bro.disconnect());
   // labels projected from the model into an SVG over the stage, with a short leader to the part
-  const lab = s("svg", { class: "full lab3d", role: "img", "aria-hidden": "true" }, F.stage); let lg = s("g", {}, lab);
-  function labels(cx, pin) { const Wd = F.stage.clientWidth, Hd = F.stage.clientHeight, ph = Wd < 520; lab.setAttribute("viewBox", `0 0 ${Wd} ${Hd}`); lg.remove(); lg = s("g", {}, lab);
-    const tag = (part, at, str, side, fill = GRAY) => { const q = S.project(part), a = S.project(at), x = Math.max(6, Math.min(Wd - 6, a.x));
-      L(lg, side < 0 ? x + 4 : x - 4, a.y - 4, q.x, q.y, { stroke: DIM, w: 1 }); T(lg, x, a.y, str, { size: Wd<342?11.5:ph?12.3:14, anchor: side < 0 ? "end" : "start", fill }); };
-    const on = (n) => curFocus.includes(n);
-    tag([-3.5, VY.in - 0.42, 0], [-3.5, -BR - 1.0, 0], ph ? "intake" : "intake valve", -1, on("intake") ? INK : GRAY);
-    tag([-3.5, VY.ex + 0.42, 0], [-3.5, BR + 1.0, 0], ph ? "exhaust" : "exhaust valve", 1, on("exhaust") ? INK : GRAY);
-    tag([0.35, BR + 2.75, 0], [-0.6, BR + 3.4, 0], "spark plug", 1, on("plug1") ? INK : GRAY);
-    tag([cx + 1.5, -BR + 0.3, 0], [cx + 1.5, -BR - 1.65, 0], "piston", -1, on("piston") ? INK : GRAY);
-    const rm = [(cx + PIN + pin[0]) / 2, pin[1] / 2, 0.3]; tag(rm, [XC - 2.2, -BR - 1.65, 0], Wd < 470 ? "rod" : "connecting rod", -1);
-    tag([XC + 0.6, 2.6, -0.5], [XC + 0.6, BR + 1.65, 0], "crankshaft", 1); }
+  const lab = s("svg", { class: "full lab3d", "aria-hidden": "true" }, F.stage);
+  const gold = "#ffce5c", blue = "#91d7ff";
+  const arrow = (g, x, y, dx, dy, stroke) => {
+    const tip = Math.atan2(dy,dx) * 180 / Math.PI;
+    const a = s("g", { transform: `translate(${x} ${y}) rotate(${tip})` }, g);
+    const len = Math.hypot(dx,dy);
+    L(a, 0, 0, len-3, 0, { stroke, w: 2.2 });
+    P(a, `M${len} 0l-7 -4v8Z`, { stroke, fill: stroke, w: 1 });
+  };
+  function labels(cx, pin) {
+    const width = F.stage.clientWidth, height = F.stage.clientHeight;
+    if (!width || !height) return;
+    lab.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    const g = s("g", {});
+    const size = width < 342 ? 12 : width < 470 ? 13 : 14;
+    const band = +F.stage.dataset.band || 0;
+    const plug = S.project([0.35, BR+2.75, 0]);
+    // Keep the label columns still as the valves and piston travel.
+    const xR = Math.min(width-7-size*5.3, plug.x+22);
+    const xL = width-xR;
+    const label = (right, y, name, q, fill=GRAY) => {
+      const x = right ? xR : xL, anchor = right ? "start" : "end";
+      if (q) L(g, x+(right?-6:6), y-4, q.x, q.y, { stroke: DIM, w: 1.2 });
+      T(g, x, y, name, { size, anchor, fill, mono:false, weight:fill===GRAY?500:650 });
+    };
+    const valveY = Math.max(band+size+1, S.project([-3.4,0,0]).y-size*.78);
+    const valve = (right, name, vy, lift) => {
+      const stem = S.project([-3.4+lift,vy,0]);
+      const open = lift > .001, color = right ? INK : blue;
+      label(right,valveY,width<365?name:name+" valve",stem,INK);
+      label(right,valveY+size+5,open?"Open":"Closed",null,open?gold:GRAY);
+      if (open) {
+        const q = S.project(port(vy,lift)[0]);
+        arrow(g,q.x-(right?1:22),q.y+(right?0:-6),21,right?-6:6,color);
+      }
+    };
+    valve(false,"Intake",VY.in,vIn.position.x);
+    valve(true,"Exhaust",VY.ex,vEx.position.x);
+    const firing = ang >= SPARK && ang < SPARK+14;
+    label(true,plug.y+6,firing?"Spark now":"Spark plug",plug,firing?gold:GRAY);
+    const piston = S.project([cx+1.5,-BR+.3,0]);
+    label(false,piston.y+5,"Piston",piston,INK);
+    if (ang%180 !== 0) {
+      const dir = Math.floor(ang/180)%2 ? -1 : 1;
+      arrow(g,xL-7-size*3.45,piston.y-dir*11,0,dir*22,gold);
+    }
+    const rod = S.project([(cx+PIN+pin[0])/2,pin[1]/2,.3]);
+    label(false,S.project([XC-1.4,0,0]).y+5,width<470?"Rod":"Connecting rod",rod);
+    const shaft = S.project([XC+.6,2.6,-.5]);
+    label(true,shaft.y+5,"Crankshaft",shaft);
+    lab.replaceChildren(g);
+  }
   // particles: the gas in the cylinder (blue mixture, amber burning, gray burned), one point each
   const tex = (() => { const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d"), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.45, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
   const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -66,7 +107,7 @@ export function mount(host, {draft = {}} = {}) {
   const spark = [1, -1].flatMap(() => [0, 1, 2].map(() => S.cueLine(2, { width: 3, opacity: 0, color: 0xeef4ff })));
   const flowIn = S.cueLine(3, { width: 1.6, opacity: 0, color: 0x3b82f6, dash: [0.22, 0.26] }), flowEx = S.cueLine(3, { width: 1.6, opacity: 0, color: 0xf2f1ec, dash: [0.22, 0.26] });
   let {ang = reduced() ? 90 : 0, playing = !reduced()} = draft;
-  let last = 0, kPrev = -1, fPrev = null, tNow = 0, curFocus = [];
+  let last = 0, kPrev = -1, fPrev = null, tNow = 0;
   function home(i, cx, t) { const [u, v, ph] = HOME[i], y = v * (BR - 0.32), xr = domeX(y) + 0.14, xc = cx - 0.14, wob = t ? 0.05 * Math.sin(t * 3 + ph) : 0; return [xr + u * (xc - xr) + wob, y + wob, 0.06]; }
   function scene() { const th = ang * D, cx = crownX(ang), k = Math.min(3,Math.floor(ang / 180)), t = ang/180 - k;
     // piston, rod, crank (same linkage as the combustion visual: the rod joins the wrist pin to the crank pin)
@@ -86,9 +127,13 @@ export function mount(host, {draft = {}} = {}) {
       if (k === 3) { c = GRY; const G = pEx[2]; if (t >= e + 0.24) vis = false; else if (t >= e + 0.1) p = along([...pEx].reverse(), (t - e - 0.1) / 0.14); else if (t >= e) { const q = s5((t - e) / 0.1); p = p.map((v, j) => v + (G[j] - v) * q); } }
       pos.set(vis ? p : [0, 0, 0], i * 3); col.set(vis ? c : [0, 0, 0], i * 3); }
     geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
-    const fk = k === 1 && ang >= SPARK - 8 ? "spark" : String(k); if (fk !== fPrev) { const first = fPrev == null; fPrev = fk; const fo = fk === "spark" ? ["plug1", "plug2"] : STROKES[k].focus; curFocus = fo; if (first) S.highlight(fo); else S.focus(fo); }
+    const fk = k === 1 && ang >= SPARK - 8 ? "spark" : String(k); if (fk !== fPrev) { const first = fPrev == null; fPrev = fk; const fo = fk === "spark" ? ["plug1", "plug2"] : STROKES[k].focus; if (first) S.highlight(fo); else S.focus(fo); }
     if (k !== kPrev) { kPrev = k; F.root.dataset.reading = "stroke" + k; strokes.set(String(k)); F.caption(`Stroke ${k + 1} of 4`, STROKES[k].k); say.innerHTML = rich(STROKES[k].t); }
-    sl.set(Math.round(ang), false); S.kick(); }
+    sl.set(Math.round(ang), false);
+    const motion = ang%180 === 0 ? (ang%360 ? "at bottom" : "at top") : k%2 ? "moving up" : "moving down";
+    const valves = li>.001 ? "intake valve open" : le>.001 ? "exhaust valve open" : "both valves closed";
+    sl.input.setAttribute("aria-valuetext", `${sl.value}°, ${STROKES[k].k}, piston ${motion}, ${valves}${sp?", plugs firing":""}`);
+    S.kick(); }
   function setPlay(on) { playing = on; play.textContent = on ? "❚❚ Pause" : "▶ Play"; play.setAttribute("aria-pressed", String(on)); play.classList.toggle("on", on); F.root.dataset.live = on ? "1" : ""; F.root.dataset.playing = on ? "1" : "0";
     if (on) { last = 0; S.animate(step); } else S.animate(null); }
   const step = (now) => { const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; tNow = now / 1000; ang = (ang + dt * SPEED) % 720; scene(); };
@@ -102,9 +147,10 @@ export function mount(host, {draft = {}} = {}) {
   // a term tapped (or hovered) while it runs: hold the picture so the sentence under the finger does not change
   const hold = (e) => { if (e.target.closest && e.target.closest(".gl") && playing) setPlay(false); };
   say.addEventListener("pointerdown", hold); say.addEventListener("mouseover", hold); say.addEventListener("focusin", hold);
-  F.explain(rich(`<p><strong>Follow one cylinder.</strong> Blue dots show the incoming [[mixture]], amber the burning gas and gray the exhaust. Compare Intake and Power. The [[piston]] moves the same way, but only the power stroke drives the crank.</p>
+  F.explain(rich(`<p>Blue dots show the incoming [[mixture]], amber the burning gas and gray the exhaust. Compare Intake and Power. Both move the [[piston]] down. Only Power drives the crank.</p>
+    <details><summary>How fast does the cycle repeat?</summary>
     <p>One [[four-stroke cycle]] takes two turns of the [[crankshaft]] (720°). At 2,400 [[RPM]] that’s 40 turns and 20 power strokes per second in each cylinder. The four cylinders share the work. Each has two [[spark plugs|spark plug]], one per [[magneto|magnetos]].</p>
-    <p>The cutaway is turned upright to show the strokes. In this 172S the cylinders lie horizontally opposite one another. Valve timing is simplified. <span class="src">PHAK 7</span></p>`));
+    </details><p>This 172S cylinder is turned upright for the cutaway. Valve timing is simplified. <span class="src">PHAK 7</span></p>`));
   // Projection uses the actual fitted camera, including after a tab switch.
   S.setOverlay(() => labels(crownX(ang),[XC-CR*Math.cos(ang*D),CR*Math.sin(ang*D)]));
   scene(); band(); setPlay(playing);

@@ -3,7 +3,7 @@
 import { frame, chips, row } from "./base.js?v=9342e66129";
 import { h, s } from "../core/util.js?v=9342e66129";
 import { asi, alt, vsi } from "./round-gauges.js?v=9342e66129";
-import { ink, blue, gold, dim, green, bg, box, dot, line, path, label, grid, arrow, side } from "./plot.js?v=9342e66129";
+import { blue, gold, dim, green, bg, box, dot, line, path, label, grid, arrow, side } from "./plot.js?v=9342e66129";
 import { metal, steel } from "./drafting.js?v=9342e66129";
 
 const faults=[
@@ -11,11 +11,11 @@ const faults=[
   ["pitotdrain","Inlet + drain"],["alt","Cabin static"]
 ];
 const flight=[
-  ["level","Level",4500,0,100,31,46],
-  ["climb","Climb",4700,500,100,94,15],
-  ["return","Back down",4600,-500,100,147,31],
-  ["descend","Below",4300,-500,100,219,76],
-  ["slow","Slow down",4500,0,75,31,46]
+  ["level","Level",4500,0,100,36],
+  ["climb","Climb",4700,500,100,133],
+  ["return","Back down",4600,-500,100,216],
+  ["descend","Below",4300,-500,100,317],
+  ["slow","Slow down",4500,0,75,36]
 ];
 const fmt=(n,unit)=>(unit==="fpm"&&n>0?"+":"")+n.toLocaleString("en-US")+" "+unit;
 // Standard troposphere, pressure in inHg. Low-speed, incompressible ASI
@@ -34,18 +34,29 @@ export function readings(fault,position){
 }
 
 const overview=(step,fault)=>{
-  const [,,ft,fpm,kt,x,y]=step;
+  const [,,ft,fpm,kt,x]=step;
+  const y=30-(ft-4500)*.08;
   const caption=fault==="ok"?"Start":fault==="alt"?"Switch":"Blocked";
-  return grid(10,7,228,78,8,4)+
-    line(11,46,243,46,steel,1.2,"4 4")+
-    path("M11 46H31L98 12Q106 10 115 12L223 76",blue,1.7)+
-    line(31,49,31,61,steel,1)+dot(31,46,3.2,gold)+
-    label(18,77,caption+" · 4,500",dim,"start",13)+
-    side(x,y,fpm/60,.54)+
-    label(351,24,fmt(ft,"ft"),ink,"end",16)+
-    label(351,49,fmt(fpm,"fpm"),dim,"end",15)+
-    label(351,74,fmt(kt,"kt"),dim,"end",15);
+  // The reference and the indicated value share a column for every dial.
+  return grid(8,4,344,54,14,3)+
+    line(10,30,350,30,steel,1.4,"4 4")+
+    path("M10 30H36L133 14Q151 11 169 12L216 22 317 46",blue,2)+
+    line(36,33,36,39,steel,1)+dot(36,30,3.2,gold)+
+    label(16,52,caption+" · 4,500 ft",dim,"start",13)+
+    side(x,y,fpm/60,.62)+
+    [kt,ft,fpm].map((value,i)=>{
+      const x=60+i*120;
+      return label(x,75,titles[i].toUpperCase(),dim,"middle",12.5)+
+        label(x,96,fmt(value,units[i]),blue,"middle",16);
+    }).join("")+
+    line(120,66,120,99,steel,1)+line(240,66,240,99,steel,1);
 };
+const titles=["Airspeed","Altitude","Vert speed"],units=["kt","ft","fpm"];
+function compare(i,shown,normal) {
+  if(shown===normal)return "Matches";
+  if(i===2)return "Reads zero";
+  return fmt(Math.abs(shown-normal),units[i])+(shown<normal?" low":" high");
+}
 function pipes(mode){
   const inlet=mode==="pitot"||mode==="pitotdrain",drain=mode==="pitotdrain";
   const trapped=mode==="static",cabin=mode==="alt";
@@ -88,27 +99,27 @@ function explain(mode,position,normal){
 
 export function mount(host,{draft={},focus,initial}={}){
   const f=frame(host,{cls:"px pitot-lesson capin",heading:true,corners:{tl:"Flight path · reference",tr:"PHAK 8"}});
-  const route=s("svg",{class:"ps-profile",viewBox:"0 0 360 92","aria-hidden":"true"},f.stage);
+  const route=s("svg",{class:"ps-profile",viewBox:"0 0 360 105","aria-hidden":"true"},f.stage);
   const panel=h("div",{class:"ps-gauges"});
   f.stage.append(panel);
-  const tube=s("svg",{class:"ps-lines",viewBox:"0 0 360 111","aria-hidden":"true"},f.stage);
+  const tube=s("svg",{class:"ps-lines",viewBox:"0 0 360 106","aria-hidden":"true"},f.stage);
   const read=h("output",{class:"sr-only"});
   f.stage.append(read);
   let fault=draft.fault||initial?.fault||faults.find(([k])=>k===focus)?.[0]||"ok",position=draft.position||initial?.position||"level";
   chips(row(f.ctrl,"Source"),faults,fault,v=>{fault=v;update();},{label:"Source"});
   chips(row(f.ctrl,"Flight"),flight.map(([key,name])=>[key,name]),position,v=>{position=v;update();},{label:"Flight point"});
-  const titles=["Airspeed","Altitude","VSI"],units=["kt","ft","fpm"];
   function update(){
     const step=flight.find(f=>f[0]===position),{shown,normal}=readings(fault,position);
     const gauges=[asi(shown[0]),alt(shown[1],"29.92"),vsi(shown[2])];
     route.innerHTML=overview(step,fault);
     panel.replaceChildren(...gauges.map((g,i)=>{
-      const cell=h("div",{class:"ps-gauge"+(shown[i]!==normal[i]?" ps-error":"")},h("span",{},titles[i]),g,h("strong",{},fmt(shown[i],units[i])));
+      const feedback=compare(i,shown[i],normal[i]);
+      const cell=h("div",{class:"ps-gauge"+(shown[i]!==normal[i]?" ps-error":"")},g,h("strong",{},fmt(shown[i],units[i])),h("span",{},feedback));
       cell.dataset.indicated=shown[i];
       return cell;
     }));
     tube.innerHTML=pipes(fault);
-    read.textContent=normal.map((v,i)=>titles[i]+" reference "+fmt(v,units[i])+", indicated "+fmt(shown[i],units[i])).join(". ");
+    read.textContent=normal.map((v,i)=>titles[i]+" reference "+fmt(v,units[i])+", indicated "+fmt(shown[i],units[i])+", "+compare(i,shown[i],v)).join(". ");
     const [tag,title,detail]=explain(fault,position,normal);
     f.caption(tag,title);
     f.explain(detail);

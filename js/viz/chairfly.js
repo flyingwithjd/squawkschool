@@ -4,7 +4,8 @@ import { preferredPanel, rememberPanel } from "../core/skyhawk.js?v=9342e66129";
 import { frame, chips } from "./base.js?v=9342e66129";
 import { h, shuffle } from "../core/util.js?v=9342e66129";
 import { exercises } from "../../data/emergency-steps.js?v=9342e66129";
-import { illustration } from "./emergency-art.js?v=9342e66129";
+import { illustration, powerPaths } from "./emergency-art.js?v=9342e66129";
+import { fuelControls } from "./fuel-controls.js?v=9342e66129";
 import { revealInPlace } from "./reveal-in-place.js?v=9342e66129";
 
 const button=(text,action,cls="btn")=>h("button",{type:"button",class:cls,onclick:action},text);
@@ -121,6 +122,12 @@ export function mount(host,opts={}) {
       const item=sequence[n];
       const cue=mode==="learn"?"":usedHelp?"Review · ":"Correct · ";
       first.append(label(cue+item.title),h("h3",{},item.action),part(item.why,"cf-why"));
+      const previous=sequence.slice(0,n);
+      const route=fuelControls(item.key,{
+        mixtureAtCutoff:previous.some(step=>step.key==="cut"),
+        shutoffClosed:previous.some(step=>step.key==="fuelOff")
+      })||(panel==="g"&&powerPaths(sequence,n));
+      if(route)first.append(route);
       content.append(illustration(panel==="g",sequence,n),first);
       const back=n&&mode==="learn"?button("Back",()=>go(n-1)):reset;
       if(!n&&mode==="learn")back.hidden=true;

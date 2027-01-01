@@ -53,6 +53,7 @@ function arrival(id,second) {
     path("M-4 53H135",gold,1.6,"none","6 5")+
     path("M169 91H193 M169 87H193",pale,1.6)+path("M169 83H193 M169 79H193",pale,1.5,"none","3 3")+
     (second && waiting?bracket(40,34,48,38,8,gold)+text(64,61,"?",gold,24):plane(64,53,56,90))+plane(181,waiting?122:54,64,waiting?0:90)+
+    (waiting?path("M196 86H215",pale,1.2)+text(222,91,"Hold line",pale,15,"start"):"")+
     text(12,111,waiting ? (second?"3 MI REPORT":"1 MI FINAL") : "SHORT FINAL",gold,15,"start")+
     text(222,waiting?128:102,waiting?"YOU":"OCCUPIED",white,15,"start");
 }
@@ -62,6 +63,8 @@ function taxi(second) {
     rect(33,63,74,23,"#a23c34","#e7a99b",2)+text(70,80,"18–36",white,16)+
     text(93,28,"18",ice,16)+text(258,82,"RWY 9",white,16,"start")+
     rect(159,126,24,23,dark,gold,2)+text(171,143,"B",gold,17)+
+    text(193,143,"Bravo",pale,15,"start")+
+    (second?bracket(84,97,22,32,5,gold)+path("M59 138H95V130",gold,1.2)+text(9,144,"Here?",pale,15,"start"):"")+
     plane(second?58:39,113,54,90);
 }
 function jet(x,y) {
@@ -78,9 +81,9 @@ function wake(second) {
   return runway(86,78,258)+path("M0 78H80",ice,1,"none","5 6")+
     N(2,i=>path(`M${x-22} ${i?120:36}q-27 ${i?13:-13} -56 0t-57 0t-57 0`,gold,1.5,"none","6 3"))+
     jet(x,78)+path(`M${x} 27V133`,pale,1.6,"none","3 4")+
-    text(18,21,"JET TOUCHDOWN",gold,15,"start")+
+    text(18,21,"JET TOUCHDOWN",gold,15,"start")+path(`M147 16H${x}V26`,pale,1.2)+
     path(`M${x} 120V131M${x} 126H344M344 120V131`,ice,1.2)+
-    text((x+344)/2,148,"REMAINING",white,14)+
+    text((x+344)/2,148,second?"TOO SHORT":"REMAINING",second?red:white,14)+
     text(16,145,"WIND",ice,14,"start")+path("M17 86L58 100L50 88M58 100L43 103",ice,2);
 }
 function taxiWind(from,label) {
@@ -165,10 +168,12 @@ function routeRestriction(second){
     dot(292,56,18,dark,ice)+group(292,56,35,rect(-3,-12,6,24,white))+
     text(292,24,"Airport",ice)+
     dot(138,61,44,"#47242fbb",red)+text(138,66,"TFR",red,17)+
-    (second?dot(208,102,46,"#47242fd4",red)+text(210,88,"1600Z",red,16):
+    (second?dot(208,102,46,"#47242fd4",red)+
+      path("M203 65V34",red,1.3)+rect(134,6,118,28,dark,red,4)+text(193,25,"1600–1800Z",red,16):
       text(13,27,"Shared",ice,15,"start")+text(13,47,"map",ice,15,"start"))+
     route+plane(49,112,59,90)+
-    (second?dot(208,112,4,gold)+text(208,136,"1610Z",pale,16):
+    (second?dot(208,112,4,gold)+path("M208 112L226 134H233",pale)+
+      rect(233,121,120,27,dark,pale,4)+text(293,140,"Cross 1610Z",pale,16):
       text(206,140,"Proposed route",gold));
 }
 function lightSignal(id,second) {
@@ -250,15 +255,16 @@ function valleyFog(filled){
 }
 
 function nightFuel(second) {
-  const fuel=second?60:120;
+  const scale=304/150,end=27+90*scale;
   return rect(12,12,336,131,dark,line,9)+text(27,36,"NIGHT VFR",ice,15,"start")+
     text(331,36,second?"New target":"First leg",gold,15,"end")+
-    N(2,i=>{
-      const end=i?fuel:90,c=i?gold:ice,y=68+48*i;
-      return text(27,y,i?(second?"TARGET LEFT":"USABLE"):"TRIP",white,14,"start")+
-        text(331,y,end+" min",c,16,"end")+
-        rect(27,y+9,304,7,faint,"none",3)+rect(27,y+9,end/120*304,7,c,"none",3);
-    })+path("M128 44H231",line,1)+plane(187,35,65,0,true,true);
+    text(27,65,"Trip",white,16,"start")+text(end,65,"90 min",ice,16,"end")+
+    rect(27,74,90*scale,10,ice,"none",2)+
+    path(`M${end} 68V112`,white,1.3,"none","3 3")+
+    (second?rect(end,93,60*scale,10,gold,"none",2):rect(27,93,120*scale,10,gold,"none",2))+
+    text(27,129,second?"After landing":"Usable fuel",white,16,"start")+
+    text(331,129,second?"60 min":"120 min",gold,16,"end")+
+    path("M128 44H231",line,1)+plane(187,35,65,0,true,true);
 }
 function fieldCheck(id,second) {
   if(id==="circle") {
@@ -270,6 +276,8 @@ function fieldCheck(id,second) {
     // eastern arm points north for a right base onto westbound 27.
     return N(12,i=>group(95,78,i*30,path("M-7 -38H7",ice,5)))+
       path("M46 78H16V56",ice,5)+path("M144 78H174V56",gold,5)+
+      text(32,22,"N",white,15)+path("M32 49V29M27 36L32 29L37 36",white,1.5)+
+      arrow(293,33,180,99,white)+
       text(193,58,"RUNWAY 27",ice,15,"start")+text(193,96,"RIGHT TRAFFIC",gold,18,"start");
   }
   if(id==="wake2" && second) return hover();
@@ -282,7 +290,8 @@ function fieldCheck(id,second) {
     return bracket(7,9,199,135,10)+plane(105,80,203)+
       (second?fault(26,61)+fault(184,61):fault(62,56))+
       text(221,50,"Day VFR",ice,16,"start")+text(221,82,second?"Strobes":"Landing",white,18,"start")+
-      text(221,111,second?"Inoperative":"Light out",gold,17,"start");
+      text(221,111,second?"Inoperative":"Light out",gold,17,"start")+
+      (second?text(221,138,"Beacon works",mint,15,"start"):"");
   }
   return "";
 }
@@ -392,7 +401,8 @@ export function sketch(unit,id,step) {
     case "night45": return nightFuel(next);
     case "docs":return requiredPapers(next);
     case "fuel": return unit==="gl14"?navigationCase(id,next):fuelSample(next);
-    case "eng":return powerLoss(next);
+    case "eng":return powerLoss(next)+(next?"":rect(12,112,207,32,dark,line,5)+
+      text(23,134,"Airspeed falling",pale,16,"start")+arrow(201,119,90,18,pale));
     case "fire":return panelSmoke(next);
     case "horn": return climbWarning(next);
     case "static":case "alt":case "pitot":case "turb":case "mag":case "carb":

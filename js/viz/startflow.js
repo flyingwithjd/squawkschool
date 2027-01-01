@@ -8,6 +8,8 @@ import { frame, chips, row } from "./base.js?v=9342e66129";
 import { h, s, esc, reduced } from "../core/util.js?v=9342e66129";
 import { rich as linkedTerms, plainTerms } from "../core/rich.js?v=9342e66129";
 import { DRILLS } from "./normal-drills.js?v=9342e66129";
+import { fuelControls } from "./fuel-controls.js?v=9342e66129";
+import { arrow,box,dot,group,label,path,dim,gold,muted } from "./plot.js?v=9342e66129";
 const MASTER = ["malt", "mbat"];
 const AVN = (pn) => (pn === "g" ? ["bus1", "bus2"] : "avn");
 // ---------- engine start (shared by GL1 Start and taxi and FW1 Before start) ----------
@@ -76,6 +78,26 @@ const confirmation={
 };
 const ST = (c, p, t, w, n) => ({ c, p, t, w, n });
 const adjust = (action, ...args) => ({ ...ST(...args), action });
+
+// In this go-around example the speed cross-check still uses 20°.
+// Show the target for the selected lesson step, independent of the slider.
+function flapSequence(item){
+  const target=item.c==="asi"?20:{full:30,flaps20:20,flaps10:10,flp:0}[item.action];
+  const setting=a=>a?a+"°":"UP";
+  const title="Flap sequence for this example. Start at 30°, retract in stages to 20°, 10°, then up. "+
+    setting(target)+" highlighted for this step.";
+  const svg=s("svg",{viewBox:"0 0 336 65",role:"img","aria-label":title});
+  svg.style.cssText="display:block;width:100%;max-width:400px;margin:8px auto 0";
+  svg.innerHTML=[30,20,10,0].map((deg,i)=>{
+    const selected=target===deg,c=selected?gold:dim;
+    return group((selected?box(-34,-15,68,60,gold+"14",gold,6):"")+
+      path("M-23 0C-33 -4 -12 -11 0 -5L0 1Z",dim,1.3,"#263b50")+
+      group(path("M0 -4L25 0L0 1Z",c,1.7,c),0,0,deg)+dot(0,0,2,c)+
+      (i<3?arrow(36,3,47,3,muted,1.6,5):"")+
+      label(0,38,setting(deg),c,"middle",17),42+84*i,17);
+  }).join("");
+  return svg;
+}
 const START_NOTE = (pn) => "This is a daytime battery start. Just before cranking, call “Clear prop!” out the side window. Listen and look again. Hold the brakes and guard the throttle ([[AFH]] 2). " +
   (pn === "g" ? "This flow follows the Cessna 172S NAV III (G1000) POH 172SPHBUS-04 through avionics power-up, then adds the University of Dubuque’s before-taxi flap check." : "The round-gauge example has one avionics master and no standby battery.") + ` ${esc(DRILLS.start.note)}`;
 
@@ -547,6 +569,11 @@ export function mount(host, opts = {}) {
       const cue=completed?"✓ "+completed:deck.adjustable()?"":showHint(it);
       card.innerHTML=`<div class="sf-head"><span class="label">Step ${i+1} of ${L.length}<span class="sf-section"> · ${esc(PHF[it.p])}</span></span><span class="sf-cue${completed?" success":""}">${esc(cue)}</span></div>${itemHtml(it)}`;
       note.innerHTML=rich(it.w);
+      if(flow==="goaround")note.append(flapSequence(it));
+      if(["bstart","start","secure"].includes(flow)){
+        const route=fuelControls(it.action,deck.fuelState);
+        if(route)note.append(route);
+      }
       btns.append(backButton());
       if(!deck.adjustable())btns.append(nb(action+" →",e=>perform(it,e.currentTarget),"btn pri"));
       return;

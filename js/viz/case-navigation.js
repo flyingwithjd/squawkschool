@@ -16,12 +16,13 @@ function fuel(second){
     runwayIcon(26,y,25,metal)+runwayIcon(338,y,38,metal);
   if(second)return map+line(130,y,130,68,green,2,"3 3")+
     dot(130,y,4,gold,bg,1)+runwayIcon(130,68,105,green,9)+
-    badge(127,30,"Fuel stop",green)+line(130,42,130,55,green,1.3)+
+    badge(75,30,"Fuel stop",green)+line(108,40,124,56,green,1.3)+
+    label(80,76,"8 NM",green,"middle",15)+line(106,78,122,78,green,1.4)+
     badge(252,33,"64 NM left",ink)+
     label(10,138,"If you go on",dim,"start",14)+label(345,138,"20 min on landing",gold,"end",15);
-  return map+overhead(130,y,70,90)+badge(69,26,"32 NM",metal)+badge(242,26,"64 NM",metal)+
-    line(175,134,321,134,dim,1.5)+label(86,137,"24 min flown",gold,"middle",15)+
-    label(247,119,"Time left?",ink,"middle",15);
+  return map+overhead(130,y,70,90)+badge(75,26,"32 NM flown",gold)+badge(248,26,"64 NM left",metal)+
+    line(175,134,321,134,dim,1.5)+label(82,117,"Planned 16 min",dim,"middle",15)+
+    label(82,142,"Actual  24 min",gold,"middle",15)+label(247,119,"Time left?",ink,"middle",15);
 }
 function lost(second){
   const map=road("M-4 128L86 93 130 91 160 105 259 108 339 58 370 64")+
@@ -33,7 +34,8 @@ function lost(second){
     path("M65 84L225 19Q271 46 239 107Z",gold+"70",1,gold+"14")+
     dot(199,63,17,bg,gold,1.4)+label(199,71,"?",gold,"middle",23);
   if(!second)return map+dot(342,42,84,"#dd8eb111","#e096ce",1.8)+
-    runwayIcon(342,42,44,"#e096ce",13)+badge(251,132,"Position unknown",ink);
+    runwayIcon(342,42,44,"#e096ce",13)+badge(304,87,"Class C","#f3add8")+
+    badge(251,132,"Position unknown",ink);
   return map+box(12,104,336,42,shadow,edge,6)+dot(36,125,12,"#233044",steel)+
     line(35,125,30,117,ink,1.5)+line(191,112,191,138,edge,1)+
     label(119,130,"No reply",dim,"middle",15)+label(270,130,"Fuel low",red,"middle",15);
@@ -43,7 +45,8 @@ function tablet(next){
     group(box(0,0,153,125,"#192c40",edge,4)+river("M17 1Q84 36 66 57T99 124",3)+
       road("M0 110L59 70 77 39 152 19")+lake(109,42,.58,-38)+town(49,89,.45,13)+
       line(20,105,143,17,gold,1.6,"6 3")+runwayIcon(21,105,33,ink,8)+
-      dot(72,68,4,bg,gold,1.8)+dot(109,42,4,bg,gold,1.8)+label(71,85,"B",ink)+label(113,26,"C",ink),
+      dot(72,68,4,bg,gold,1.8)+dot(109,42,4,bg,gold,1.8)+
+      label(17,88,"A",ink)+label(71,90,"B",ink)+label(113,26,"C",ink),
     19,17,-2)+
     group(box(0,0,145,125,shadow,steel,4)+
       many(4,i=>line(0,29+i*22,145,29+i*22,edge,1))+

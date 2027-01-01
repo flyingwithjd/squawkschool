@@ -26,7 +26,7 @@ function track(y,v,c){
     hangar(14,75,.68)+hangar(36,75,.52)+
     line(0,ground,360,ground,steel)+
     box(start,ground,stop-start,25,c+"20","none",0)+
-    many(21,i=>line(start+i*scale*2,77,start+i*scale*2,i%5?81:85,edge))+
+    many(5,i=>line(start+i*scale*stopExample(50).feet,77,start+i*scale*stopExample(50).feet,85,i===1?blue:edge,1.5))+
     `<ellipse cx="${stop+12}" cy="76" rx="43" ry="1.5" fill="${shadow}"/>`+
     line(start,31,start,99,dim,1.2,"3 4")+
     aircraft(x,mid,width)+
@@ -52,6 +52,9 @@ export function mount(host,{draft={},initial}={}){
       "At the same deceleration, the airplane needs "+k+" the distance to stop.";
     draw(track(0,50,blue)+line(0,105,360,105,edge)+track(106,v,gold)+
       box(0,211,360,38,"#142537","none",0)+label(12,236,"Energy vs 50 mph",dim,"start")+
+      many(4,i=>box(166+i*27,224,23,13,bg,edge,2)+
+        box(166+i*27,224,23*Math.min(1,Math.max(energy-i,0)),13,gold,"none",2))+
+      box(164,222,27,17,"none",blue,2)+
       label(344,237,k,gold,"end",21),
       `From the same starting line, 50 mph takes about 9.4 ft to stop. ${v} mph takes ${feet.toFixed(1)} ft with ${k} the starting energy.`,
       headline,detail,

@@ -1,7 +1,7 @@
 // The prompt and the picture describe the same observation. Diagrams
 // deliberately leave the student to decide how to respond.
 import {path,line,box,dot,group,many,label,arrow,grid,poly,ink,gold,blue,dim,red,bg} from "./plot.js?v=9342e66129";
-import {aircraft,bracket,tailView,metal,edge,steel,shadow,halo,flip,yoke,ridges,pine} from "./drafting.js?v=9342e66129";
+import {aircraft,bracket,overhead,tailView,metal,edge,steel,shadow,halo,flip,yoke,ridges,pine} from "./drafting.js?v=9342e66129";
 import {attitude,screw} from "./instrument-art.js?v=9342e66129";
 import {instruments} from "./case-instruments.js?v=9342e66129";
 import {scenes,sample} from "./oil-trend.js?v=9342e66129";
@@ -34,6 +34,11 @@ function fire(i){
     dot(295,96,55,shadow,edge,1.1)+dot(295,96,50,"#0f1c2e",steel,.9)+group(closeup(i),295,96);
   return [art,["Flame visible on the engine cowling.","The scorched smell comes from the panel.","Smoke rises from fabric on the rear seat."][i]];
 }
+function flaps(extended){
+  const flap=down=>path(down?"M26 -9L69 -11 65 8 27 10Z":"M26 -9L69 -11 67 -5 27 -4Z",gold,1.3,down?"#926728":"#3a3429")+
+    (down?many(5,j=>line(31+j*7,-8,32+j*7,7,gold,.6)):"");
+  return flip(flap(false))+flap(extended);
+}
 function flightControls(i){
   if(i===2) {
     return [box(13,25,123,90,"#112239",edge)+yoke(75,79,0,.96)+
@@ -41,19 +46,18 @@ function flightControls(i){
       dot(178,102,4,shadow,metal)+dot(178,40,4,shadow,metal)+
       path("M237 102l5 -5 2 7M260 102l-5 5-2 -7",red,2)+
       line(332,34,332,107,steel,5)+dot(332,71,7,bg,ink,2)+
-      label(246,28,"One cable",dim)+label(253,73,"Slack",red)+
+      label(246,28,"Push works",dim)+label(253,73,"Pull · slack",red)+
       line(251,79,251,92,red)+label(180,147,"Partial pitch control",gold),
       "One cable is intact. The other has parted. The yoke has lost resistance in one direction."];
   }
   const bank=i?-11:0;
-  const flap=(extended)=>path(extended?"M26 -9L69 -11 65 8 27 10Z":"M26 -9L69 -11 67 -5 27 -4Z",gold,1.3,extended?"#926728":"#3a3429")+
-    (extended?many(5,j=>line(31+j*7,-8,32+j*7,7,gold,.6)):"");
   return [
     label(12,22,"From behind",dim,"start")+label(348,22,i?"Rolling left":"Wings level",ink,"end")+
     line(8,79,352,79,steel,1,"5 5")+tailView(180,80,bank,.98)+
-    group(flip(flap(false))+flap(i),180,80,bank,.98)+
+    group(flaps(i),180,80,bank,.98)+
     (i?arrow(85,76,85,105,red,1.7)+arrow(274,65,274,39,gold,1.7):"")+
-    label(65,144,"Left up",gold)+label(294,144,i?"Right down":"Right up",gold),
+    group(path("M-54 -4L-77 36M54 2L77 36",gold,1.2),180,80,bank,.98)+
+    label(78,146,"Left flap up",gold)+label(279,146,i?"Right flap down":"Right flap up",gold),
     i?"Viewed from behind. The right flap is down and the left is still up. The airplane rolls left.":"Both flaps remain up after selection. No sudden roll."];
 }
 function instrumentsOut(i){
@@ -147,4 +151,40 @@ function discharge(){
 
 export function clue(set,i,reveal=false){
   return set==="fire"?fire(i):set==="ctrl"?flightControls(i):set==="sys"?instrumentsOut(i):set==="night"?(i?discharge():night(reveal)):horizon();
+}
+
+// Put the explanation beside the answer. On a phone the original evidence
+// may have scrolled off screen by the time the student makes a choice.
+export function comparison(set,i){
+  const divider=line(180,9,180,125,edge);
+  if(set==="ctrl"&&i===1)return [
+    divider+label(90,20,"More lift",gold)+label(270,20,"More drag",gold)+
+    line(10,67,170,67,steel,1,"4 4")+tailView(90,67,-11,.49)+group(flaps(true),90,67,-11,.49)+
+    arrow(131,58,131,30,gold,2.4)+arrow(49,77,49,101,red,2.4)+
+    overhead(270,67,116,13)+arrow(298,74,298,102,gold,2.4)+
+    path("M254 33Q278 24 296 39L293 31M296 39L287 39",red,2.2)+
+    label(90,122,"Roll left",ink,"middle",17)+label(270,122,"Yaw right",ink,"middle",17),
+    "From behind, extra lift raises the right wing and rolls the airplane left. From above, extra drag pulls the right wing back and yaws the nose right."
+  ];
+  if(set==="ctrl"&&i===2)return [
+    label(180,20,"With nose-up trim",gold)+line(180,32,180,125,edge)+
+    aircraft(75,67,116,-10)+arrow(147,48,147,89,gold,2.4)+
+    aircraft(255,67,116,10)+arrow(327,89,327,48,gold,2.4)+
+    label(90,120,"Push more",ink,"middle",17)+label(270,120,"Ease pressure",ink,"middle",17),
+    "In this example with nose-up trim, pushing lowers the nose. Easing the forward pressure lets the nose rise."
+  ];
+  if(set==="sys"&&i===1)return [
+    grid(16,15,202,90,7,4)+line(16,15,218,39,gold,2.5)+dot(218,39,4,gold)+
+    line(16,15,218,95,blue,2.5)+aircraft(183,81,68,-6)+dot(218,95,4,blue)+
+    line(218,45,218,89,dim,1.4,"4 4")+label(232,30,"Altimeter",gold,"start",16)+
+    label(232,54,"reads high",gold,"start",16)+label(232,88,"Actual",blue,"start",16)+
+    label(232,112,"altitude",blue,"start",16)+label(16,125,"Time",dim,"start")+arrow(62,120,218,120,dim,1.3,6),
+    "During this descent, altitude falls faster than the altimeter shows. The lower pressure in the static line makes the airplane appear higher."
+  ];
+  if(set==="imc")return [
+    divider+line(10,59,170,59,dim,1.4,"5 4")+tailView(90,59,13,.49)+
+    arrow(139,73,139,96,gold,2.4)+attitude(270,54,13,49)+
+    label(90,122,"Right wing low",ink)+label(270,122,"Right bank",gold),
+    "The right wing is low. The artificial horizon slopes upward to the right across the fixed miniature wings."
+  ];
 }

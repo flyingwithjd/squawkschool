@@ -44,9 +44,11 @@ function map(bank,wind,deg,p){
     grid(0,0,209,242,9,11)+
     // Wind acts on entry too, while the nose is still pointing east.
     arrow(6,y-82*wind/speed,x-10,y-10*wind/speed,dim,1.8,6)+
-    label(12,20,"Start",ink,"start",14)+dot(x,y,3,gold)+path(trace(180,wind),gold+"59",3)+
+    label(10,18,"Start 090°",ink,"start",13)+dot(x,y,3,gold)+path(trace(180,wind),gold+"70",3)+
     (wind?`<path d="${trace(180,0)}" stroke="${dim}" stroke-width="1.45" fill="none" stroke-dasharray="4 4"/>`:"")+
     drift+dot(ex,ey,3,gold)+
+    // Keep the finish label beyond both the aircraft and the drift arrow.
+    label(10,Math.max(ey,at(reversal(bank,0,180))[1])+23,"End 270°",gold,"start",13)+
     (deg?path(trace(deg,wind),gold,3.3):"")+
     line(117,231,161,231,ink,1.5)+many(2,i=>line(117+i*44,227,117+i*44,235,ink,1.5))+
     label(139,249,"1 NM",dim,"middle",15)+label(189,23,"N",ink,"middle",15)+arrow(189,55,189,30,ink,1.4,6)+
@@ -64,10 +66,11 @@ export function mount(host,{draft={},initial}={}){
     Object.assign(draft,{bank,wind,degrees});
     const south=nm(p.south),shift=moves(p.drift);
     const art=map(bank,wind,degrees,p)+
-      line(210,0,210,255,edge)+label(285,163,"HDG "+hdg,ink,"middle",18)+
-      label(285,190,speed+" KT TAS",dim,"middle",15)+
-      label(285,213,"R "+bank+"° BANK",dim,"middle",15)+
-      label(285,237,p.deg.toFixed(2)+"°/s",gold,"middle",18)+
+      line(210,0,210,255,edge)+label(285,159,"HDG "+hdg,ink,"middle",18)+
+      label(285,182,degrees===180?"Facing west":(180-degrees)+"° to go",gold,"middle",15)+
+      label(285,205,speed+" KT TAS",dim,"middle",14)+
+      label(285,224,"R "+bank+"° BANK",dim,"middle",14)+
+      label(285,245,p.deg.toFixed(2)+"°/s",ink,"middle",16)+
       box(0,256,360,52,shadow,"none",0)+line(0,256,360,256,edge)+
       [["TIME",clock(p.seconds)],["WIND DRIFT",shift],["FROM START",nm(Math.hypot(p.south,p.east))]].map(([key,val],i)=>{
         const a=[49,171,298][i];
@@ -82,7 +85,7 @@ export function mount(host,{draft={},initial}={}){
       (degrees===90?"You’ve turned 90° from east (090°) to south (180°). You still have 90° to turn before you face west (270°).":
         "Start facing east at 090°. Turn right through 180° to face west at 270°.")+
       (wind?" The dashed line shows the calm-air path.":" Gold traces your path over the ground.");
-    draw(art,`${windText(wind)}. From 090° in a ${bank}° right bank. After ${Math.round(p.seconds)} seconds, heading ${hdg}, ${nm(p.east)} east and ${south} ${p.south<0?"north":"south"} of the start. Displacement due to wind ${shift}.`,
+    draw(art,`${windText(wind)}. From 090° in a ${bank}° right bank. After ${Math.round(p.seconds)} seconds, heading ${hdg}, ${180-degrees}° to go. Position ${nm(p.east)} east and ${south} ${p.south<0?"north":"south"} of the start. Displacement due to wind ${shift}.`,
       headline,detail,"Assume a safe route confirmed for this example. Level, coordinated turn at 100 kt true airspeed. Roll-in and rollout time excluded.");
     const face=hi(p.heading);
     for(const [k,v] of Object.entries({x:218,y:6,width:134,height:134,"aria-hidden":true}))face.setAttribute(k,v);

@@ -144,3 +144,26 @@ export function illustration(glass,steps,n) {
   }
   return h("div",{class:"cf-art",role:"img","aria-label":title+". "+action},scene);
 }
+
+// Nav III, 172SPHBUS-04 §§3 and 7. Show which paths the switches
+// disconnect, without assuming a source is working or measuring voltage.
+export function powerPaths(steps,n){
+  const key=steps[n].key;
+  if(key!=="master"&&key!=="stby")return null;
+  const off=id=>steps.slice(0,n+1).some(step=>step.key===id);
+  const title="The essential bus has two possible feeds. "+
+    (off("stby")?"Standby battery switched off. ":"Standby battery can still supply it. ")+
+    (off("master")?"Master switched off.":"Main supply still selected.");
+  const svg=s("svg",{viewBox:"0 0 336 84",role:"img","aria-label":title});
+  svg.style.cssText="display:block;width:100%;max-width:400px;margin:10px auto 0";
+  const branch=(id,name,y)=>{
+    const open=off(id), color=id===key?gold:dim;
+    return label(3,y+5,name,color,"start",16)+
+      label(159,y+5,open?"OFF":"",color,"end",16)+
+      line(166,y,178,y,dim,1.6)+line(178,y,202,open?y-13:y,color,2.5)+
+      line(202,y,226,y,dim,1.6)+dot(178,y,3,bg,color,1.6)+dot(202,y,3,bg,color,1.6);
+  };
+  svg.innerHTML=branch("stby","STBY BATT",23)+branch("master","MASTER",62)+
+    box(226,10,108,64,bg,steel,6)+label(280,36,"Essential",ink)+label(280,59,"bus",ink);
+  return svg;
+}

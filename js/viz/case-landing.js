@@ -56,9 +56,11 @@ function crosswind(aligned){
     many(2,j=>line(110+j*4,42,110+j*4,58,gold,1.5)+
       line(118+j*4,42,118+j*4,58,gold,1.5,"2 2"));
   const wind=group(arrow(0,-75,0,-25,blue,2.65)+line(-7,-76,-7,-51,blue,1.6)+line(7,-76,7,-51,blue,1.6),x,81,hdg);
+  const angle=aligned?"":path("M151 29A52 52 0 0 1 196.03 55",gold,2)+
+    label(195,27,"60°",gold,"middle",16);
   return map+dot(x,81,37,"#0e1a2ccc",edge)+overhead(x,81,92)+wind+
-    label(280,28,aligned?"Headwind":"60° off",ink,"middle",15)+
-    label(280,55,aligned?"10 G20 kt":"15 G25 kt",blue,"middle",16)+
+    angle+label(282,28,aligned?"Headwind":"Wind",ink,"middle",15)+
+    label(282,55,aligned?"10 G20 kt":"15 G25 kt",blue,"middle",16)+
     caption(aligned?"New runway":"Limit · 10 kt",aligned?"Half the spread":"Demo · 15 kt");
 }
 export function hover(){

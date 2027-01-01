@@ -114,8 +114,12 @@ export function mount(host, {initial} = {}) {
   // camera glides to the angle that shows the current choice best: down the blade from the tip for twist, front three-quarter for pitch change
   const glide = (az, el) => { VZ.az = az; VZ.el = el; band(1400); };
   const bro = new ResizeObserver(() => band()); bro.observe(F.stage); F.on(() => bro.disconnect());
-  // station numbers ride on the blade: projected each frame next to the lit band
-  const lab = s("svg", { class: "full lab3d", role: "img" }, F.stage); const tag=T(lab,0,0,"",{size:12,anchor:"middle",fill:selectedInk,weight:700});
+  // Mark the cut itself, even when the gold band is edge-on.
+  const lab = s("svg", { class: "full lab3d", role: "img" }, F.stage);
+  const locator=s("g",{},lab);
+  C(locator,0,0,6,{stroke:"#080f18",sw:4});
+  C(locator,0,0,6,{stroke:"#eff4fc",sw:1.6});
+  const tag=T(lab,0,0,"",{size:12,anchor:"middle",fill:selectedInk,weight:700});
   tag.setAttribute("stroke","#080f18");
   tag.setAttribute("stroke-width","3.5");
   tag.setAttribute("paint-order","stroke");
@@ -131,7 +135,8 @@ export function mount(host, {initial} = {}) {
     const q=S.project([wp.x,wp.y,wp.z],false), c=S.project([PX,PY,0],false);
     const dx=q.x-c.x,dy=q.y-c.y,n=Math.hypot(dx,dy)||1;
     const x=Math.max(18,Math.min(r.width-18,q.x-dy/n*28));
-    const y=Math.max(16,Math.min(r.height-8,q.y+dx/n*28+4));
+    const y=Math.max((+F.stage.dataset.band||0)+12,Math.min(r.height-angles.offsetHeight-12,q.y+dx/n*28+4));
+    locator.setAttribute("transform",`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`);
     const txt=["hub","mid","tip"][i];
     if(tag.textContent!==txt) tag.textContent=txt;
     const section=["near the hub","at midspan","near the tip"][i];
@@ -167,7 +172,32 @@ export function mount(host, {initial} = {}) {
   F.on(()=>{sro.disconnect();cancelAnimationFrame(redrawFrame);});
   const r0 = row(F.ctrl, "Prop"); chips(r0, [["fixed", "Fixed pitch"], ["cs", "Constant speed"]], mode, (k) => { mode = k || "fixed"; glide(...views[mode]); syncRpm(); b75 = targetB(); upd(); }, { label: "Prop" });
   const r1 = row(F.ctrl, "Blade"); chips(r1, [["tw", "Twisted"], ["flat", "No twist"]], twist ? "tw" : "flat", (k) => { twist = k !== "flat"; glide(...views[twist ? "fixed" : "flat"]); upd(); }, { label: "Blade" });
-  const r5 = row(F.ctrl, "Station"); chips(r5, [["0", "Hub"], ["1", "Mid"], ["2", "Tip"]], String(stn), (k) => { if (k == null) return; stn = +k; showBand(); redraw(); }, { label: "Blade station" });
+  const r5 = row(F.ctrl, "AOA"); chips(r5, [["0", "Hub"], ["1", "Mid"], ["2", "Tip"]], String(stn), (k) => { if (k == null) return; stn = +k; showBand(); redraw(); }, { label: "Blade station" });
+  // Keep all three angles visible while comparing twist. The small sections
+  // use the same blade angle and incoming wind as the enlarged diagram.
+  const stationViews = [...r5.querySelectorAll("button")].map(button=>{
+    const name=button.textContent;
+    button.setAttribute("aria-label",name);
+    Object.assign(button.style,{flex:"1 1 0",minWidth:"0",gap:"3px",justifyContent:"center",paddingInline:"4px"});
+    const value=h("strong",{style:"display:block;font-variant-numeric:tabular-nums"});
+    const svg=s("svg",{viewBox:"0 0 44 36",width:40,height:32,"aria-hidden":"true",style:"flex:1 1 30px;min-width:16px;max-width:42px"});
+    const wind=P(svg,"M-20 0H-4M-9 -3L-4 0 -9 3",{stroke:"#90d6eb",w:2});
+    const chord=P(svg,"M-15 0H0",{stroke:"#ffc95a",dash:"2 2",w:1.5});
+    const blade=P(svg,"M0 0Q.5 -4 7 -3L20 0Q4 2 0 0Z",{stroke:"#f2f1ec",fill:"#537292",w:1.25});
+    button.replaceChildren(svg,h("span",{},name,value));
+    return (beta,aoa)=>{
+      const angle=Math.round(aoa)+"°";
+      if(value.textContent!==angle){
+        value.textContent=angle;
+        value.style.color=Math.round(aoa)<0?"#ffb393":"";
+        button.setAttribute("aria-description","Angle of attack "+degreeText(aoa));
+      }
+      const pose=degrees=>`translate(22 18) rotate(${degrees.toFixed(2)})`;
+      wind.setAttribute("transform",pose(beta-aoa));
+      chord.setAttribute("transform",pose(beta));
+      blade.setAttribute("transform",pose(beta));
+    };
+  });
   const previews = new AbortController();
   partButtons(r5, b=>Number(b.dataset.v)===stn ? null : [Number(b.dataset.v)], keys=>{
     preview = keys[0] ?? null;
@@ -227,6 +257,7 @@ export function mount(host, {initial} = {}) {
     const beta = (r) => (cs ? b75 + (betaFixed(r, twist) - betaFixed(0.75 * RAD, twist)) : betaFixed(r, twist));
     const axial=axialWind(v,thr);
     const stall = ST.map(f=>beta(f*RAD)-phi(axial,rpm,f*RAD));
+    stationViews.forEach((update,i)=>update(beta(ST[i]*RAD),stall[i]));
     const pad = 14, gcw = wide ? Math.max(170, W * 0.26) : 0, pw = W - pad * 2 - gcw, x0 = pad, top = 14;
     // Triangle of flow components as seen by the section. Scale both
     // vectors identically within each view to preserve the angle.
@@ -240,7 +271,7 @@ export function mount(host, {initial} = {}) {
     const readout=`${["Hub","Mid","Tip"][stn]} · Blade ${Math.round(be)}° · AOA ${Math.round(aoa)}° · ${rpmText(rpm)} RPM`;
     if(angles.textContent!==readout) angles.textContent=readout;
     svgEl.setAttribute("aria-label",`${twist?"Twisted":"Untwisted"} blade at ${Math.round(ST[stn]*100)} percent radius. Blade angle ${degreeText(be)}. Angle of attack ${degreeText(aoa)}. ${rpmText(rpm)} RPM.${stop?" At "+stop+" pitch stop.":""}`);
-    L(g, x0, le[1], x0 + pw, le[1], { stroke: DIM, w: 1, dash: "3 5" }); T(g, x0, le[1] + 32, "plane of rotation", { size: 11, fill: DIM });
+    L(g, x0, le[1], x0 + pw, le[1], { stroke: DIM, w: 1, dash: "3 5" }); T(g, x0, le[1] + 32, "plane of rotation", { size: 11.5, fill: GRAY });
     // Separate the readouts from the arrows. An acute or very steep
     // triangle should never make two labels collide.
     const qx = le[0] - u * k, qy = le[1] - va * k, hyp = Math.hypot(u, va) * k, ah = va * k;
@@ -254,16 +285,14 @@ export function mount(host, {initial} = {}) {
     }
     const ex=le[0]-5*Math.cos(ph*D),ey=le[1]-5*Math.sin(ph*D);
     L(g,qx,qy,ex,ey,{stroke:wind,w:2.25,arrow:"pkahw"});
-    // Label on the empty side of the flow arrow. For the flat tip
-    // triangle, keep text above the extended blade chord instead.
-    const ry=Math.min(qy-10,le[1]-80);
-    T(g,Math.min(qx,x0+pw-101),ry,"relative wind",{size:11.5,fill:wind});
+    // Keep clear of the extended chord, including a steep hub section.
+    T(g,Math.min(qx,x0+pw*.08),top+48,"relative wind",{size:11.5,fill:wind});
     // the blade section, its chord line run forward, and the angle of attack between chord and relative wind
     const roof = Math.min(1, (le[1] - top - 36) / Math.max(1, c * 1.05 * sb)), ext = c * 1.05 * roof, ar = Math.max(44, Math.min(c * 0.95, ext * 0.92, 130));
-    L(g, le[0], le[1], le[0] - cb * ext, le[1] - sb * ext, { stroke: "rgba(242,241,236,.6)", w: 1.2, dash: "5 4" });
+    L(g, le[0], le[1], le[0] - cb * ext, le[1] - sb * ext, { stroke: col, w: 1.6, dash: "5 4" });
     if (hyp < ar + 12) { const wc = Math.cos(ph * D), ws = Math.sin(ph * D); L(g, le[0], le[1], le[0] - wc * (ar + 12), le[1] - ws * (ar + 12), { stroke: "rgba(242,241,236,.4)", w: 1, dash: "2 4" }); }
     const pts = FO.map(([x, y]) => [le[0] + cb * x * c + sb * y * c, le[1] + sb * x * c - cb * y * c]);
-    P(g, "M" + pts.map((q) => f2(q[0]) + "," + f2(q[1])).join("L") + "Z", { fill: "#141417", stroke: bad ? COL.red : INK, w: 1.8 });
+    P(g, "M" + pts.map((q) => f2(q[0]) + "," + f2(q[1])).join("L") + "Z", { fill: "#2e4b65", stroke: bad ? COL.red : INK, w: 1.8 });
     L(g, le[0], le[1], le[0] + cb * c, le[1] + sb * c, { stroke: "rgba(242,241,236,.35)", w: 1, dash: "3 3" });
     T(g, Math.min(le[0] + cb * c + 6, x0 + pw - 46), le[1] + sb * c + 14, "chord", { size: 11, fill: GRAY });
     const a0 = Math.PI + ph * D, a1 = Math.PI + be * D;
@@ -275,7 +304,7 @@ export function mount(host, {initial} = {}) {
     const l1 = !twist ? "Same blade angle along the blade." : ["Slowest here. Steepest blade angle.", "Middle speed and blade angle.", "Fastest here. Flattest blade angle."][stn];
     const l2 = twist && spread < 7 && Math.max(...stall) <= 15 ? "Twist helps keep AOA similar." : !twist && Math.min(...stall) < 0 ? "Near the hub, AOA is negative." : "";
     T(g, x0, by, l1, { size: 13, fill: INK, mono: false }); if (l2) T(g, x0, by + 18, l2, { size: 12, fill: GRAY, mono: false });
-    T(g, x0, by + 36, "angles illustrative", { size: 11, fill: DIM });
+    T(g, x0, by + 36, "angles illustrative", { size: 11.5, fill: GRAY });
     const sH = by + 36 + 4 - top;
     // instruments: tachometer, and on a constant-speed prop manifold pressure plus what the governor is doing
     const tilt = cs ? Math.max(-1, Math.min(1, (rpm - set) / 120)) : 0, gov = Math.abs(tilt) > 0.15 ? (tilt > 0 ? "flyweights out: more pitch" : "flyweights in: less pitch") : "governor holding RPM";
@@ -298,6 +327,7 @@ export function mount(host, {initial} = {}) {
     else if (!cs && rpm > 2700) cap = ["Overspeed", "RPM is past the red line. Watch airspeed and reduce power as the procedure directs."];
     else if (!twist) cap = ["No twist", neg<0?"Near the hub, the angle of attack is negative. Compare it with the tip at the same RPM and airspeed.":"All three sections have the same blade angle. Compare their angles of attack."];
     else if (!cs && v<5 && thr>=.99) cap = ["Static RPM", "Even at rest, the prop draws air through the disc. This 172S calls for 2,300–2,400 RPM at full throttle on the ground."];
+    else if (!cs && v===presets.climb[0] && thr===1) cap = ["Twisted blade", "The tip moves faster and has a flatter blade angle. Compare all three angles of attack (AOA), then try No twist."];
     else if (!cs) cap = ["Fixed pitch", "With the throttle fixed, more airspeed can unload the blade and raise RPM. Compare stations at one speed."];
     else if (Math.abs(rpm-set)>30) cap = ["Governor adjusting", rpm>set ? "The flyweights swing out and blade angle increases to slow the propeller." : "The flyweights move in and blade angle decreases to let the propeller speed up."];
     else cap = ["Constant speed", "The governor adjusts blade angle to hold your RPM. Use manifold pressure and RPM together to set power."];

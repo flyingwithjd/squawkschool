@@ -3,7 +3,7 @@ import { revealInPlace } from "./reveal-in-place.js?v=9342e66129";
 import { htmlScene } from "./kit.js?v=9342e66129";
 import { chips } from "./base.js?v=9342e66129";
 import { h, s, shuffle } from "../core/util.js?v=9342e66129";
-import { clue } from "./emergency-clues.js?v=9342e66129";
+import { clue,comparison } from "./emergency-clues.js?v=9342e66129";
 // scenario: [chip label, cue, first-step options (first is right), why, [steps...], source]
 const SETS = {
   fire: [
@@ -96,6 +96,14 @@ export function mount(host, opts = {}) {
     }
     outcome.replaceChildren(h("h4",{},picked===0?"Good priority":"Recheck the priority"),
       h("p",{},example[3]," ",h("span",{class:"src"},example[5])));
+    const result=comparison(opts.set,si);
+    if(result){
+      const [art,description]=result;
+      const pair=s("svg",{class:"em-result",viewBox:"0 0 360 134",role:"img","aria-label":description});
+      pair.style.cssText="display:block;width:100%;max-width:440px;margin:12px auto 0";
+      pair.innerHTML=art;
+      outcome.append(pair);
+    }
     steps.hidden=false;
     advance();
   }

@@ -30,8 +30,9 @@ function pressure(next){
       many(6,j=>pine(107+11*j,108,.42+(j%3)*.22))+
       hangar(31,108,.95)+hangar(11,108,.64)+
       line(6,109,170,109,steel,1.5)+line(68,109,110,109,ink,2.4)+
-      box(50,(base+109)/2-11,74,20,shadow,"none",3)+
-      label(87,(base+109)/2+4,((108-base)*50).toLocaleString("en-US")+" ft",base>58?red:gold,"middle",14),
+      path(`M39 ${base}H47M43 ${base}V109M39 109H47`,base>58?red:gold,1.7)+
+      box(49,(base+109)/2-11,84,22,shadow,"none",3)+
+      label(91,(base+109)/2+5,((108-base)*50).toLocaleString("en-US")+" ft",base>58?red:gold,"middle",15),
       x,0);
     return forecast(1,58,"Now")+line(180,7,180,114,edge)+forecast(184,78,"At arrival")+
       ribbon("Your ceiling limit","2,500 ft AGL");

@@ -409,6 +409,7 @@ export function procedureDeck(sw,svg,flow,hook,meta,grade,follow,tap){
     refresh();
   }
   return {build,update,operate:practice.open,adjustable:practice.adjustable,
+    get fuelState(){return {mixtureAtCutoff:state.mixture===0,shutoffClosed:state.fuelOn===false}},
     showArea:id=>choose(zone(id)),
     destroy(){resetGesture();sizeObserver.disconnect();coarse.removeEventListener("change",resize);renderer.destroy()}};
 }

@@ -64,6 +64,9 @@ export function vorFace(angle,obs,hdg,show=true) {
   // Keep the aircraft and spoke clear of N/E/S/W. A gold tick on
   // the outer ring marks the same bearing, including the four cardinals.
   const [px,py]=bearing(91,95,angle,36);
+  // Put the readout in the unused half of the compass. It stays fixed
+  // when the student turns the airplane or selects a reciprocal course.
+  const readY=py>96?61:129;
   const card=bezel(270,95,78)+compass(270,95,69,5)+
     many(12,i=>{
       const a=i*30, [u,v]=bearing(270,95,a-obs,52);
@@ -75,10 +78,11 @@ export function vorFace(angle,obs,hdg,show=true) {
     dot(210,153,11,shadow,steel,1.4)+many(8,i=>group(line(0,-6,0,-10,muted,1),210,153,i*45))+
     label(270,192,deg(obs)+(from?"  FROM":"  TO"),ink,"middle",16);
   return (show?compass(91,95,82,5,true)+
-    line(91,95,...bearing(91,95,angle,55),gold,1.6,"3 3")+
-    group(path("M-3 -80H3L0 -73Z",gold,1,gold),91,95,angle)+
+    line(91,95,...bearing(91,95,angle,55),gold,2,"4 2")+
+    group(path("M-4 -74H4L0 -82Z",gold,1,gold),91,95,angle)+
     path("M79 95L85 85H97L103 95 97 105H85Z",blue,1.5,shadow)+dot(91,95,3,blue)+
-    group(planeNeedle,px,py,hdg):
+    group(planeNeedle,px,py,hdg)+
+    box(37,readY-11,108,22,shadow,edge)+label(91,readY+5,"Radial "+deg(angle),gold):
     compass(91,95,82,5,true)+
       group(planeNeedle,91,95,hdg,1.3)+label(91,140,"HDG",dim))+
     label(91,192,"HDG "+deg(hdg),dim,"middle",16)+card;

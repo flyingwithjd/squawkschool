@@ -16,7 +16,8 @@
 import { frame, chips, slider, row } from "./base.js?v=9342e66129";
 import { planeStage } from "./planestage.js?v=9342e66129";
 import { sectionModel, airfoil, rotP } from "./section-models.js?v=9342e66129";
-import { h, clamp, reduced } from "../core/util.js?v=9342e66129";
+import { h, s, clamp, reduced } from "../core/util.js?v=9342e66129";
+import { T } from "./kit.js?v=9342e66129";
 const D = Math.PI / 180;
 export const WING = {
   plain: { name: "Plain flap", dl: 0.5, dd: 0.6, crit: 16, say: ["Plain flap", "The entire trailing edge hinges down, increasing camber. Watch the flow near its tip as you add more flap."] },
@@ -68,6 +69,22 @@ const SHOW = { plain: ["wingTE", "flap"], split: ["wing", "plate"], slotted: ["w
   trim: ["stab", "elev", "tab"], balance: ["stab", "elev", "tab"], servo: ["stab", "elev", "tab"], anti: ["stabtor", "atab"] };
 const FOCUS = { plain: ["flap"], split: ["plate"], slotted: ["flap"], fowler: ["flap"], slot: [], slat: ["slat"], spoiler: ["spoiler"], trim: ["tab"], balance: ["tab"], servo: ["tab"], anti: ["atab"] };
 const ALSO = { trim: ["elev"], balance: ["elev"], servo: ["elev"], anti: ["stabtor"] };   // the surface the tab moves gets accent lines too (tint stays on the tab)
+// These are cut sections. Keep the fixed part visible through the airflow,
+// even while the wireframe marks the moving device in gold.
+function controlSection(THREE) {
+  const model = sectionModel(THREE,PIECES,{ stations:2, spanEvery:9 });
+  const body = model.meshes[0].material, movable = body.clone(), tab = body.clone();
+  body.color.setHex(0x233d58);
+  movable.color.setHex(0x735326);
+  tab.color.setHex(0xe5ab4d);
+  for (const mesh of model.meshes) {
+    const {part} = mesh.userData;
+    if (["tab","atab"].includes(part)) mesh.material = tab;
+    else if (["flap","plate","spoiler","slat","elev","stabtor"].includes(part)) mesh.material = movable;
+  }
+  model.colorSection = true;
+  return model;
+}
 // pose of every piece for a device at deflection k (0-1): [dx, dy] in feet, angle in rad (+ = trailing edge down)
 function poseOf(dev, k) { const p = {};
   if (dev === "plain") p.flap = [0, 0, 40 * D * k];
@@ -113,26 +130,45 @@ export function mount(host, { initial } = {}) {
   const device = initial?.device;
   const deflection = Number.isInteger(initial?.deflection) ? clamp(initial.deflection,0,100) : 70;
   const angle = Number.isInteger(initial?.aoa) ? clamp(initial.aoa,0,26) : 6;
-  let tail0 = false, le0 = false, dev = "plain", tail = null, tgt = deflection / 100, k = 0, aoaT = angle, aoa = angle, first = true;
+  let viewKind, dev = "plain", tail = null, tgt = deflection / 100, k = 0, aoaT = angle, aoa = angle, first = true;
   const F = frame(host, { cls: "capin sec3d", corners: { tl: "Vs clean wing", tr: "PHAK 6" } });
   F.root.dataset.live = "1";   // airflow drifts while on screen; zero frames offscreen
-  const S = planeStage(F.stage, { model: (THREE) => sectionModel(THREE, PIECES, { stations: 3, spanEvery: 5 }), cg: [0, 0, 0], orbit: false, maxFps: 30, fov: 18, view: { tg: [-0.6, 0.2, 0], az: -112, el: 13, d: 60, fov: 18 } });
+  const S = planeStage(F.stage, { model: controlSection, cg: [0, 0, 0], orbit: false, maxFps: 30, fov: 18, view: { tg: [-0.6, 0.2, 0], az: -112, el: 13, d: 60, fov: 18 } });
   const O = S.P.objs, byName = Object.fromEntries(PIECES.map((p) => [p.name, p]));
   // corner labels sit in a band above the canvas, never over the section
   const band = () => { const sr = F.stage.getBoundingClientRect(); if (!sr.height) return; let b = 0; F.stage.querySelectorAll(".corner").forEach((c) => { if (c.textContent.trim()) b = Math.max(b, c.getBoundingClientRect().bottom - sr.top); }); S.setTopBand(b ? b + 6 : 0); fit(); };
-  // fit the section and its airflow (about 15 x 6.5 ft) to the stage
+  // Reserve the full range of travel, including force arrows. The previous
+  // device's pose must not affect the next device's scale.
   const fit = (dur = 1) => { const r = F.stage.getBoundingClientRect(), Hh = Math.max(1, r.height - (+F.stage.dataset.band || 0)), Ww = Math.max(1, r.width), TN = Math.tan(9 * D), ph = Ww < 560;
-    const wft = ph ? 8.2 : 10.8, hft = ph ? 5.2 : 5.4, d = Math.max(wft / (2 * TN * (Ww / Hh)), hft / (2 * TN)); const tl = !!tail, d2 = tl ? d * 0.78 : d;   // tail tabs: closer and lower, framed on the elevator and tab so their deflections read
-    const lv = !tl && (dev === "slot" || dev === "slat");   // slot and slat: nearly side-on, so the gap and the flow through it read
-    S.setView(lv ? { tg: [ph ? -0.3 : -0.4, ph ? 0.25 : 0.2, -0.6], az: -89, el: 3, d: d * (ph ? 1.04 : 0.9), fov: 18 } : tl ? { tg: [ph ? -1.0 : -1.3, 0.1, -0.8], az: -70, el: 9, d: d2, fov: 18 } : { tg: [ph ? -0.5 : -0.9, 0.45, -0.4], az: -66, el: 15, d, fov: 18 }, dur); };
+    const distance=(width,height)=>Math.max(width*Hh/Ww,height)/(2*TN);
+    // Look aft at a spoiler, forward at a flap and across the opening in a slot.
+    const view = viewKind==="slot" ? { tg: [-.5,.1,-.6], az:-89, el:3, d:distance(10.2,6.2) }
+      : tail ? { tg: [-.4,0,-.8], az:-96, el:8, d:distance(7.9,5.9) }
+      : viewKind==="spoiler" ? { tg: [-.8,.25,-.4], az:-75, el:12, d:distance(11.5,6.8) }
+      : { tg: [ph ? -.6 : -.9,.1,-.4], az:-104, el:9, d:distance(11,7.8) };
+    S.setView({...view,fov:18,fixedFrame:true}, dur); };
   const bro = new ResizeObserver(band); bro.observe(F.stage); F.on(() => bro.disconnect());
   // live readout band under the stage: three values, fixed slots so nothing moves
   const rb = h("div", { class: "readout sec-read viz-key" }); const cells = [0, 1, 2].map(() => { const b = h("b", {}, "–"), sp = h("span", {}); rb.append(h("div", {}, b, sp)); return [b, sp]; }); F.stage.after(rb);
   const setR = (i, v, lab) => { if (cells[i][0].textContent !== v) cells[i][0].textContent = v; if (cells[i][1].textContent !== lab) cells[i][1].textContent = lab; };
+  // Separate scales. The tick on each bar follows that force on the clean
+  // wing at the current angle. No measured coefficients are implied.
+  const scales = ["liftV","dragV"].map((key,i)=>{
+    const el=s("svg",{width:"82%",height:12,viewBox:"0 0 100 12",preserveAspectRatio:"none","aria-hidden":true},cells[i][0].parentElement);
+    s("rect",{x:0,y:4,width:100,height:4,fill:"#293c50"},el);
+    const fill=s("rect",{x:0,y:4,height:4,fill:i?"#eff4fc":"#ffbc50"},el);
+    const tick=s("rect",{y:1,width:1.5,height:10,fill:"#c6d7eb",stroke:"#0a131e","stroke-width":.6},el);
+    return (clean)=>{
+      const scale = i ? 67 : 72;
+      tick.setAttribute("x",clamp(clean[key]*scale,1,99)-.75);
+      fill.setAttribute("width",clamp(st[key]*scale,0,100));
+    };
+  });
   // ---------- airflow cues (3D, model space) ----------
   const NP = 60, XA = 6.4, XB = -8.6;
   // each streamline = a faint continuous line (so it reads as one line) + bright dashes drifting aft along it
-  const mk = (d, z, op, dash = [0.9, 0.55]) => { const base = S.cueLine(NP, { width: 1, opacity: op * 0.28 }), dl = S.cueLine(NP, { dash, width: 1.5, opacity: op });
+  const mk = (d, z, op, dash = [0.9, 0.55]) => { const color=0x9edff5, base = S.cueLine(NP, { color, width: 1, opacity: op * 0.28 }), dl = S.cueLine(NP, { color, dash, width: 1.5, opacity: op });
+    base.obj.material.depthTest = dl.obj.material.depthTest = true;
     return { d, z, el: { set(p) { base.set(p); dl.set(p); } } }; };
   const ups = [0.2, 0.7, 1.45].map((d, i) => mk(d, ZF, [0.75, 0.6, 0.42][i])), los = [-0.24, -0.9].map((d, i) => mk(d, ZF, [0.6, 0.42][i]));
   const back = [0.55].map((d) => mk(d, ZB, 0.22));
@@ -145,9 +181,32 @@ export function mount(host, { initial } = {}) {
   const gapA = S.cueLine(4, { width: 3, opacity: 0, color: 0x60a5fa }), gapB = S.cueLine(3, { width: 3, opacity: 0, color: 0x60a5fa });
   const outS = S.cueLine(byName.slat.pts.length + 1, { width: 2.2, opacity: 0, color: 0xf2f1ec }), outW = S.cueLine(byName.wingLE.pts.length + 1, { width: 1.6, opacity: 0, color: 0xf2f1ec });   // slot: crisp outlines so the slat and the wing read as two pieces with a channel between
   const gapF = Array.from({ length: 9 }, () => S.cueLine(2, { width: 2.4, opacity: 0, color: 0xffad42 }));   // the channel between the walls, filled with accent rungs
+  const tracks = [-2,1.6].map(z=>({z,rail:S.cueLine(2,{color:0xacc4dc,width:2.2,opacity:0})}));
   const eddies = Array.from({ length: 5 }, () => S.cueLine(22, { width: 1.2, opacity: 0.3 }));
-  const liftA = S.cueArrow({ color: 0xffad42, width: 3.4, head: 0.5 }), dragA = S.cueArrow({ color: 0xf2f1ec, width: 2.8, head: 0.42 });
+  const liftA = S.cueArrow({ color: 0xffad42, width: 3.4, head: 0.38 }), dragA = S.cueArrow({ color: 0xf2f1ec, width: 2.8, head: 0.33 });
   const tabA = S.cueArrow({ color: 0xf2f1ec, width: 3.2, head: 0.36 }), tailA = S.cueArrow({ color: 0xffad42, width: 3.8, head: 0.5 });
+  const labels = s("svg",{class:"full lab3d","aria-hidden":true},F.stage);
+  const forceLabels = ["Lift","Drag"].map((text,i)=>{
+    const el=T(labels,0,0,text,{mono:false,size:13,weight:650,anchor:"middle",fill:i?"#f2f1ec":"#ffce5c"});
+    el.setAttribute("stroke","#0f1620");
+    el.setAttribute("stroke-width","4");
+    el.setAttribute("paint-order","stroke");
+    return el;
+  });
+  let liftTip, dragTip;
+  S.setOverlay(()=>{
+    const w=F.stage.clientWidth,h=F.stage.clientHeight,top=+F.stage.dataset.band||0;
+    if(!w || !h || tail || !liftTip || !dragTip)return;
+    const viewBox=`0 0 ${w} ${h}`;
+    if(labels.getAttribute("viewBox")!==viewBox)labels.setAttribute("viewBox",viewBox);
+    [liftTip,dragTip].forEach((p,i)=>{
+      const q=S.project(p);
+      const x=clamp(q.x+(i?0:-25),23,w-23).toFixed(1);
+      const y=clamp(q.y+(i?-10:9),top+14,h-6).toFixed(1);
+      if(forceLabels[i].getAttribute("x")!==x)forceLabels[i].setAttribute("x",x);
+      if(forceLabels[i].getAttribute("y")!==y)forceLabels[i].setAttribute("y",y);
+    });
+  });
   // world outline of a piece under the current pose (mirrors the three.js groups exactly)
   let pose = {}, A = 0;
   const xf = (name, q) => { const pc = byName[name], pv = pc.pivot || [0, 0]; let p = q;
@@ -165,11 +224,17 @@ export function mount(host, { initial } = {}) {
   // attached; separating (trailing-edge separation starting, within 4° of the critical angle, or over a plain flap at a big
   // deflection: drawn faint, never a full wake); spoiled (spoiler panel up); stalled (past the critical angle: full wake).
   function physics() { st = flowState(tail ? null : dev, aoa, k); }
-  // the slot close-up: a 2D cut of the leading edge in the corner of the stage, the gap walls in the accent, the air from
-  // under the wing curving up through the slot (amber) and the airflow over the top (white), all from the same section and
-  // streamline geometry as the 3D view, so it pitches with the angle of attack and shows separation the same way
+  // Project the attachments and moving air from the same section geometry.
   function cues(now = performance.now()) {
     const cur = tail || dev, vis = SHOW[cur];
+    for (const {z,rail} of tracks) {
+      const deployed = cur==="fowler" && k>.01;
+      if (deployed) {
+        const hinge=M([HF,HY]);
+        rail.set([[...xf("wingTE",hinge),z],[...xf("flap",hinge),z]]);
+      }
+      rail.opacity = deployed ? .84 : 0;
+    }
     segsW = []; for (const n of vis) { const w = byName[n].pts.map((q) => xf(n, q)); for (let i = 0; i < w.length; i++) segsW.push([w[i], w[(i + 1) % w.length]]); }
     let xLE = -Infinity, xTE = Infinity, pLE = null, pTE = null; for (const [a] of segsW) { if (a[0] > xLE) { xLE = a[0]; pLE = a; } if (a[0] < xTE) { xTE = a[0]; pTE = a; } }
     const Ls = st.liftV || 0.5, dw = tail ? 0 : 0.3 * Ls;
@@ -218,9 +283,12 @@ export function mount(host, { initial } = {}) {
       sp.push(jp.at(-1)); let rs = resample(sp, 30); for (let pass = 0; pass < 4; pass++) rs = rs.map((q, i) => (i === 0 || i === rs.length - 1 ? q : [(rs[i - 1][0] + 2 * q[0] + rs[i + 1][0]) / 4, (rs[i - 1][1] + 2 * q[1] + rs[i + 1][1]) / 4]));   // calm the bends
       jet.set(resample(rs, 30).map(([x, y]) => [x, y, ZF - 0.05])); jet.opacity = 0.95; } else jet.opacity = 0;
     // forces
-    if (!tail) { const sp2 = dev === "spoiler" && k > 0.05, lv = dev === "slot" || dev === "slat", q = rotP([QC[0] - (sp2 ? CH * 0.57 : lv ? CH * 0.22 : 0), QC[1] + CH * (lv ? 0.075 : 0.09)], A, QC), L1 = lv ? 0.45 + 0.8 * st.liftV : 0.6 + 1.5 * st.liftV, y0 = q[1] + (sp2 ? 0.95 : lv ? 0.3 : 0.75), zl = ZF;   // with a spoiler up, the (small) lift arrow stands behind the panel, never on it
-      liftA.set([q[0], y0, zl], [q[0], y0 + L1, zl]); liftA.opacity = 1;
-      const L2 = 0.3 + 1.5 * st.dragV; dragA.set([xTE - 0.35, pTE[1], ZF], [xTE - 0.35 - L2, pTE[1], ZF]); dragA.opacity = 1; tabA.opacity = 0; tailA.opacity = 0; }
+    if (!tail) { const sp2 = dev === "spoiler" && k > 0.05, lv = dev === "slot" || dev === "slat", q = rotP([QC[0] - (sp2 ? CH * 0.57 : lv ? CH * 0.22 : 0), QC[1] + CH * (lv ? 0.075 : 0.09)], A, QC), L1 = .5 + 1.23 * st.liftV, y0 = q[1] + (sp2 ? 0.95 : lv ? 0.3 : 0.55), zl = ZF;   // with a spoiler up, the (small) lift arrow stands behind the panel, never on it
+      liftTip=[q[0],y0+L1,zl];
+      liftA.set([q[0], y0, zl], liftTip); liftA.opacity = 1;
+      const L2 = 0.3 + 1.5 * st.dragV;
+      dragTip=[xTE-0.35-L2,pTE[1],ZF];
+      dragA.set([xTE - 0.35, pTE[1], ZF], dragTip); dragA.opacity = 1; tabA.opacity = 0; tailA.opacity = 0; }
     else {
       liftA.opacity = 0; dragA.opacity = 0;
       const {tab, surface: sn, surfaceAngle: sAng, x, y, length, opacity} = tabCue(cur, k, pose);
@@ -258,6 +326,7 @@ export function mount(host, { initial } = {}) {
     // section. The sketch has no measured lift or drag coefficients.
     const Wd = WING[dev];
     const clean = flowState("plain",aoa,0);
+    for (const update of scales) update(clean);
     const delta = (value,base) => Math.abs(value-base)<.01 ? "similar" : value>base ? "more" : "less";
     setR(0,delta(st.liftV,clean.liftV),"lift");
     setR(1,delta(st.dragV,clean.dragV),"drag");
@@ -274,15 +343,24 @@ export function mount(host, { initial } = {}) {
   const r2 = row(F.ctrl, "Move"); const sd = slider(r2, { label: "Deflection", min: 0, max: 100, value: tgt * 100, fmt: (x) => dev==="slot" ? "Fixed" : x + "%", oninput: (x) => { tgt = x / 100; go(); } });
   const ra = row(F.ctrl, "Wing angle"); const sa = slider(ra, { label: "Angle of attack", min: 0, max: 26, value: aoa, fmt: (x) => tail ? "—" : x + "°", oninput: (x) => { aoaT = x; go(); } });
   function pick(d, t) { dev = d; tail = t;
+    labels.style.display=t?"none":"";
+    for (const scale of rb.querySelectorAll("svg")) scale.style.display=t?"none":"";
     rb.classList.toggle("tail",!!t);
     F.corner("tl",t ? "Control feel" : "Vs clean wing");
     F.corner("tr",t ? TAIL[t].name : WING[d].name);
     F.explain(t
       ? "Compare balance and antiservo tabs. Watch each tab move relative to the trailing edge. White shows the change in force from moving the tab. Gold shows the change in tail force. <span class=\"src\">PHAK 6 · Illustrative movement</span>"
-      : "Compare the gold lift arrow and white drag arrow with the clean wing at the same angle and speed. Try 18° in this model, then switch from a plain flap to a fixed slot. <span class=\"src\">PHAK 6 · Illustrative trends. Actual stall angles depend on the wing.</span>");
+      : "Each tick marks the clean wing at the same angle and speed. Compare Plain and Fowler at the same deflection. Then try 18° and switch from a plain flap to a fixed slot. <span class=\"src\">PHAK 6 · Illustrative trends. Actual stall angles depend on the wing.</span>");
     wc.set(d); tc.set(t); sa.input.disabled = !!t; ra.classList.toggle("off", !!t); sd.input.disabled = d === "slot"; r2.classList.toggle("off", d === "slot");
     sd.set(sd.value,false); sa.set(sa.value,false);
-    const wasTail = tail0, wasLE = le0; tail0 = !!t; le0 = !t && (d === "slot" || d === "slat"); k = 0; const f = FOCUS[t || d], fl = [...f, ...(ALSO[t] || [])]; if (first) { S.highlight(fl); first = false; } else S.focus(fl); if (wasTail !== tail0 || wasLE !== le0) fit(1100); apply(); go(); }
+    const was=viewKind;
+    viewKind=t?"tail":d==="slot"||d==="slat"?"slot":d==="spoiler"?"spoiler":"flap";
+    k=0;
+    const fl=[...FOCUS[t || d], ...(ALSO[t] || [])];
+    if (first) { S.highlight(fl); first=false; } else S.focus(fl);
+    if (was!==viewKind) fit(was?850:1);
+    apply(); go();
+  }
   // motion: deflection and angle of attack ease to their targets, then the surfaces stop (the airflow keeps drifting on screen)
   let last = 0, running = false;
   const tick = (now) => { const dt = Math.min(0.064, (now - (last || now)) / 1000); last = now; let busy = false;

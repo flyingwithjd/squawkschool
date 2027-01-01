@@ -35,13 +35,40 @@ function speedDial(tach,current,earlier,probe=false){
     (tach?label(0,37,"×100",dim,"middle",10):"")+needle(angle(current),earlier==null?null:angle(earlier));
 }
 function speed(id,second){
+  if(id==="mag"&&!second){
+    // Preserve all three observations. A lone needle on LEFT hides the
+    // other comparison the question asks for, the difference between sides.
+    const both=1800;
+    return label(14,25,"BOTH · 1,800",blue,"start",17)+label(149,25,"RPM",blue,"start",17)+
+      label(344,25,"Max drop 150",dim,"end",16)+line(14,37,346,37,edge)+
+      [1700,1550].map((reading,i)=>{
+        const y=64+51*i,drop=both-reading;
+        return label(15,y,i?"LEFT":"RIGHT",ink,"start",16)+
+          label(144,y,reading.toLocaleString("en-US"),ink,"end",17)+
+          label(344,y,"−"+drop+" RPM",gold,"end",16)+
+          box(16,y+9,328,9,edge,"none",2)+box(16,y+9,328*drop/300,9,gold,"none",2)+
+          line(180,y+5,180,y+22,bg,4)+line(180,y+5,180,y+22,ink,2);
+      }).join("");
+  }
+  if(id==="turb"&&second){
+    // Use the POH comparison from the second prompt. The earlier cruise
+    // indication does not tell the learner which weight to look up.
+    const weights=["1,900 lb","2,200 lb","2,550 lb"],speeds=["90","?","105"];
+    return label(180,24,"Maneuvering speed · KIAS",ink,"middle",16)+
+      weights.map((weight,i)=>{
+        const selected=i===1,c=selected?gold:dim;
+        return group(box(-53,0,106,108,selected?"#352a1e":bg,selected?gold:edge,6)+
+          label(0,25,weight,c,"middle",16)+line(-44,38,44,38,edge)+
+          label(0,69,speeds[i],selected?gold:ink,"middle",25)+label(0,94,"KNOTS",c,"middle",14),64+i*116,37);
+      }).join("");
+  }
   const tach=id==="mag"||id==="carb", mag=id==="mag",pitot=id==="pitot";
   const current=mag?1550:tach?(second?2050:2200):pitot?0:143;
   const earlier=mag?1800:tach?(second?2200:2350):null;
-  const info=mag?header(second?"Recheck · Left":"Left magneto","−250 RPM","BOTH at 1,800"):
+  const info=mag?header("Recheck · Left","−250 RPM","BOTH at 1,800"):
     tach?header(second?"Full carb heat":"15 °C · Humid",second?"Falls further":"RPM falling",second?"Rougher":"Runs rough"):
     pitot?header(second?"Out of icing":"Ice forming",second?"Unreliable":"Toward zero",second?"Landing soon":"Power steady"):
-    second?header("Choose a speed","Light load","Check the POH"):header("Rough air","Yellow arc","Cruise");
+    header("Rough air","Yellow arc","Cruise");
   return dial(speedDial(tach,current,earlier,pitot))+
     info+(tach?line(170,139,188,139,blue,2.6)+label(197,143,"Earlier",blue,"start",13):"");
 }
@@ -69,7 +96,7 @@ function attitude(roll){
 // omission. All readings are repeated in the decision stem.
 function altitudeError(second){
   const tape=box(163,5,191,146,shadow,edge,8)+
-    label(229,25,"ALT · FT",dim,"middle",14)+label(309,25,"SET",blue,"middle",14)+
+    label(229,25,"ALT · FT",dim,"middle",14)+label(313,25,"Target",blue,"middle",14)+
     line(275,32,275,143,edge)+
     many(21,i=>line(i%5?182:174,37+5*i,191,37+5*i,i%5?steel:metal,i%5?.9:1.5))+
     label(230,43,"4,900",dim,"middle",14)+label(230,67,"4,800",dim,"middle",14)+label(230,117,"4,600",dim,"middle",14)+label(230,142,"4,500",blue,"middle",14)+
@@ -104,7 +131,7 @@ function suction(second){
     path("M166 84H349V123H166Z","none",0,"#233738")+
     path("M166 86L232 104L349 90M186 123L228 86M320 123L294 86",edge,1)+
     line(165,84,349,84,blue,1.3)+tailView(258,90,0,.53)+
-    label(257,145,second?"Clouds ahead":"Outside",ink,"middle",15);
+    label(257,145,second?"Clouds ahead":"Level outside",ink,"middle",15);
 }
 export function instruments(id,second){
   switch(id){
@@ -113,8 +140,10 @@ export function instruments(id,second){
     case "mag":case "carb":case "pitot":case "turb":return speed(id,second);
     case "vac":return suction(second);
     case "accel":return attitude(second?60:48)+(second?header("Level turn","60° bank","Coordinated"):header("Steep turn","Buffet","Pulling harder"));
-    case "wingdrop":return second?header("After recovery","Altitude?","Private · ASEL")+
-      line(8,125,148,125,steel)+tailView(79,58,0,.42)+path("M79 75V120M73 80L79 74L85 80M73 115L79 121L85 115",gold,1.2):
+    case "wingdrop":return second?label(190,42,"Recovery",dim,"start")+label(190,72,"? ft MSL",gold,"start",21)+
+      line(8,119,352,119,steel,2)+many(22,i=>line(13+16*i,120,8+16*i,125,edge))+
+      tailView(78,32,0,.42)+path("M78 54V115M72 60L78 53L84 60M72 108L78 115L84 108",gold,1.6)+
+      label(92,90,"AGL",gold,"start")+label(180,145,"Terrain · 2,200 ft MSL",ink,"middle",16):
       attitude(-32)+header("Power off","Left wing","Drops at stall");
     case "spinrec":return overhead(78,78,112,second?70:32)+
       (second?path("M10 78H29M128 78H147M78 12V30M78 125V143",steel,1.3):
@@ -164,7 +193,7 @@ export function pressurePanel(index,diagnose=false,trace=false){
 function cabinStatic(){
   // The cockpit source joins the shared line downstream of the blockage.
   return box(4,6,352,144,"#101f2e",edge,8)+
-    label(89,27,"Outside",dim)+label(89,85,"Lower pressure",blue)+
+    label(108,27,"Outside blocked",dim)+label(89,85,"Lower pressure",blue)+
     label(89,108,"in cabin",blue)+
     box(26,35,29,29,"#30465b",steel,3)+dot(40,49,7,shadow,metal,2)+
     many(4,i=>dot(30+(i%2)*21,39+Math.floor(i/2)*21,1.4,dim))+
@@ -172,7 +201,7 @@ function cabinStatic(){
     path("M38 124H202V83H245",blue,3)+
     line(38,119,38,129,blue,2)+
     dot(202,83,4,blue)+dot(160,124,10,bg,blue,1.5)+line(151,124,169,124,blue,2.4)+
-    label(160,146,"Open",ink,"middle",12)+
+    label(160,146,"Open",ink,"middle",14)+
     path("M245 41V124M245 41H271M245 83H271M245 124H271",blue,3)+
     [41,83,124].map((y,i)=>box(271,y-15,70,30,bg,steel,4)+label(306,y+5,["ASI","ALT","VSI"][i],ink)).join("");
 }

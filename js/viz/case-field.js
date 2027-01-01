@@ -20,12 +20,14 @@ function loading(off){
     many(4,k=>seat(k%2?16:-16,k<2?38:67,k<2||k===2&&!off))+
     box(-17,90,21,13,"#5b4022",gold,2)+path("M-14 90V103M-1 90V103M-10 90V87H-4V90",gold,1.15)+
     box(7,89,10,17,"#5b4022",gold,2),62,0);
-  const gauge=label(123,21,off?"Full tanks":"Proposed fuel cut",ink,"start",15)+
-    box(124,32,214,24,"#1c334c",steel,5)+box(127,35,208,18,"#265d79","none",3)+
-    (off?"":box(127+208*33/53,35,208*20/53,18,"#482e26","none",0)+
-      many(5,k=>line(257+k*7,52,264+k*7,36,"#aa7154",1.2)))+
-    label(134,49,"53 gal",ink,"start",14)+(off?"":label(322,49,"−20",gold,"end",15))+
-    label(123,80,"Need 35 gal",ink,"start",16)+label(123,102,"including reserves",dim,"start",14);
+  const x=gallons=>127+208*gallons/53;
+  const gauge=label(123,22,"Full tanks · 53 gal",ink,"start",16)+
+    box(124,32,214,24,"#1c334c",steel,5)+box(x(0),35,208,18,"#265d79","none",3)+
+    (off?"":box(x(53-20),35,x(20)-x(0),18,"#482e26","none",0)+
+      label(300,49,"−20 gal",red,"middle",14))+
+    line(x(35),29,x(35),63,gold,2)+
+    path(`M${x(35)-5} 60l5 -6 5 6`,gold,1.5,gold)+
+    label(x(35),82,"Need 35 gal",gold,"middle",16)+label(230,105,"including reserves",dim,"middle",15);
   return cabin+gauge+(off?caption("Two adults","Check balance"):caption("Three adults","+120 lb at full",red));
 }
 
@@ -52,7 +54,8 @@ function grass(slope){
       many(86,k=>path("M"+(k*4)+" 106l-1 -"+(k%4+2)+"m1 1 2 -2","#719d84",.9))+
       pine(334,105,3.3,"#77a39e","#143542")+
       line(301,43,301,105,gold,1.4)+path("M294 43H308M294 105H308",gold,1.5)+
-      tag(267,30,68,"50 ft",gold)+aircraft(104,87,109)+tag(105,21,184,"2,200 ft dry grass")+
+      tag(267,30,68,"50 ft",gold)+trainer(104,89,109)+tag(105,21,184,"2,200 ft dry grass")+
+      label(18,56,"Add 15% of roll",gold,"start",15)+
       caption("Paved · 1,195 roll","2,035 ft total");
   }
   return ridges(116,27)+
@@ -75,14 +78,16 @@ export function wingSection(angle,c=gold){
 function trees(setup){
   if(setup){
     return line(180,9,180,110,edge,1)+
-      label(90,29,"Chart calls for",ink,"middle",15)+group(wingSection(11),90,67,0,.84)+
+      label(90,29,"Chart calls for",ink,"middle",15)+group(wingSection(10),90,67,0,.84)+
       label(270,29,"Actual setting",ink,"middle",15)+group(wingSection(0,red),270,67,0,.84)+
+      label(90,108,"10°",gold,"middle",18)+label(270,108,"UP",red,"middle",18)+
       caption("Before rolling","Flap mismatch",red);
   }
   return ridges(115,32)+box(0,112,360,12,"#182e36",edge,0)+
     many(14,k=>dot(k*15,109,1.2,ink))+line(0,110,198,110,metal,1.7)+
-    many(6,k=>pine(217+k*22,113,2.55+k%4*.42,"#7299a0","#153039"))+
-    trainer(116,86,147,9)+tag(185,24,240,"56 KIAS  ·  74 KIAS",gold)+
+    many(6,k=>pine(217+k*22,113,2.1+k%4*.24,"#7299a0","#153039"))+
+    trainer(116,86,147,9)+tag(91,19,150,"56 KIAS",gold)+tag(269,19,150,"74 KIAS",gold)+
+    label(91,50,"At 50 ft",ink)+label(269,50,"Flaps up",ink)+
     caption("Short field","Example speeds");
 }
 

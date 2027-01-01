@@ -2316,6 +2316,12 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .em-flow .hv-step:focus-visible {outline:2px solid var(--gold); outline-offset:2px}
 .em-flow.viz .explain {font-size:14px; margin:auto; max-width:790px; padding-inline:clamp(16px,3vw,30px)}
 .em-flow > .ctrl .chip {min-height:44px}
+.em-flow > .ctrl .chips:has(> :nth-child(3):last-child) {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:min(100%,490px); align-items:stretch;
+}
+.em-flow > .ctrl .chips:has(> :nth-child(3):last-child) .chip {
+  padding-inline:3px; white-space:normal; min-width:0; font-size:clamp(13px,4.6cqi,15px);
+}
 @container lesson-visual (max-width:370px) {
   .em-flow .hv-row .label {flex-basis:100%; padding-bottom:4px}
   .em-flow .hv-row .btn {flex:1 1 auto}
