@@ -1,24 +1,65 @@
+import {storedModels,files,modelURL} from "./pilot-pack.mjs?pack=8";
+
 // P8 keeps the verified P7 acoustic model and adds a small phrase model.
 // The worker receives the waveform, never the lesson or the expected answer.
-export function pilotSpeech() {
+export function pilotSpeech({defer=false}={}) {
   const supported=!!(globalThis.DecompressionStream && globalThis.Worker && globalThis.WebAssembly && globalThis.MediaRecorder &&
     globalThis.OfflineAudioContext && navigator.mediaDevices?.getUserMedia && globalThis.crypto?.subtle);
   const dir=new URL("../asr/p1/",import.meta.url);
   let worker, loading, blocked=false, call, serial=0, progress=0;
-  let standby;
+  let standby,practice,active=!defer,saved=false;
+  const observers=new Set();
+  function emit(){
+    notify();
+    for(const fn of observers)fn();
+  }
   let phase=supported?"checking":"unavailable", notify=()=>{};
-  function update(next){phase=next;notify()}
+  function update(next){phase=next;emit()}
   async function restore(){
     // Probe using metadata only. A missing or evicted model needs a fresh user click.
     try {
-      const cache=await caches.open("sqs-pilot-p1");
-      const keys=await cache.keys();
-      if(["runtime.bin","pilot.bin"].every(file=>keys.some(k=>k.url===new URL(file,dir).href))){
-        load(true);
-        return;
+      const present=await storedModels();
+      const has=file=>present.has(modelURL(file));
+      const base=has("runtime.bin")&&has("pilot.bin");
+      if(active&&base)return load(true);
+      // The airport chooser never instantiates a model or requests a mic.
+      // A missing patch is downloaded only after the student opts in.
+      if(!active&&Object.keys(files).every(f=>f==="mel.bin"||has(f))){
+        saved=true;
+        return update("cached");
       }
     }catch{} // Private sessions can still use an in-memory model.
     update("needed");
+  }
+  function activate(){
+    active=true;
+    if(phase==="cached")load(true);
+  }
+  function subscribe(fn){
+    observers.add(fn);
+    return ()=>observers.delete(fn);
+  }
+  // Phonetic practice uses raw hypotheses. It shares the verified engine
+  // with the radio, but has no access to a flight or the active recorder.
+  function read(pcm,signal){
+    if(!worker||phase!=="ready"||call||practice||signal.aborted)
+      return Promise.reject(Error("Speech check unavailable"));
+    return new Promise((resolve,reject)=>{
+      const id=++serial;
+      function finish(result){
+        if(practice?.id!==id)return;
+        clearTimeout(timer);
+        signal.removeEventListener("abort",stop);
+        practice=null;
+        if(!result||result.error)reject(Error("Speech check stopped"));
+        else resolve(result);
+      }
+      const stop=()=>finish();
+      const timer=setTimeout(stop,15000);
+      practice={id,finish};
+      signal.addEventListener("abort",stop,{once:true});
+      try{worker.postMessage({id,pcm},[pcm.buffer]);}catch{stop();}
+    });
   }
   // A lesson can open a previously authorized input while the talk button
   // is available. No recorder, analyser or audio buffer exists until key-down.
@@ -111,6 +152,8 @@ export function pilotSpeech() {
     c?.onError?.(err);
   }
   function broken(){
+    practice?.finish();
+    saved=false;
     cool();
     clearTimeout(loading);
     worker?.terminate();
@@ -122,7 +165,7 @@ export function pilotSpeech() {
     progress=0;
     update(cachedOnly?"restoring":"loading");
     try {
-      const instance=new Worker(new URL("worker.mjs?setup=14",dir),{type:"module"});
+      const instance=new Worker(new URL("worker.mjs?setup=15",dir),{type:"module"});
       worker=instance;
       // Fetch the vocabulary in parallel with the voice model, only on
       // devices that actually use local speech recognition.
@@ -132,7 +175,7 @@ export function pilotSpeech() {
         clearTimeout(loading);
         update("ready");
       };
-      import("./radio-lexicon.js?v=6800e5bb3c").then(vocabulary=>{
+      import("./radio-lexicon.js?v=9c1dee524a").then(vocabulary=>{
         repairPilotSpeech=vocabulary.repairPilotSpeech;
         ready();
       },()=>{if(worker===instance)broken()});
@@ -145,15 +188,17 @@ export function pilotSpeech() {
           clearTimeout(loading);
           loading=setTimeout(broken,180000);
           progress=data.progress;
-          if(!cachedOnly)notify();
+          if(!cachedOnly)emit();
           return;
         }
         if(data.ready){
+          saved=data.saved!==false;
           modelReady=true;
           ready();
           return;
         }
         if(phase!=="ready"){broken();return}
+        if(practice&&practice.id===data.id)return practice.finish(data);
         if(!call || call.id!==data.id)return;
         if(data.error){fail("audio");return}
         const c=call;
@@ -171,6 +216,7 @@ export function pilotSpeech() {
     }catch{broken()}
   }
   async function start(opts){
+    practice?.finish();
     if(phase!=="ready"){opts.onError("model");return}
     // Take ownership even if getUserMedia is still pending. A warm press
     // reaches MediaRecorder.start() synchronously, with no permission wait.
@@ -245,10 +291,11 @@ export function pilotSpeech() {
   window.addEventListener("pagehide",suspend);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)suspend()});
   if(supported)restore();
-  return {start,stop,cancel,warm,cool,supported,
+  return {start,stop,cancel,warm,cool,supported,activate,subscribe,read,
+    get saved(){return saved},
     // The hub and current flight share one recognizer and one active view.
     watch(fn){notify=fn;notify()},
-    download(){if(phase==="needed" || phase==="error")load(false)},
+    download(){if(phase==="needed" || phase==="error")load(false);else activate()},
     get phase(){return phase},
     get progress(){return progress},
     get ready(){return phase==="ready"},

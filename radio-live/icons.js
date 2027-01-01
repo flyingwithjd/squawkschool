@@ -1,4 +1,5 @@
 const art={
+  download:"M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4",
   path:"M4 17a2 2 0 1 1 .1 0m0 0H16a4 4 0 0 0 0-8H9m3-3L9 9l3 3M4 17v2",
   fast:"M3 5l9 7-9 7zM12 5l9 7-9 7z", halt:"M5 5h14v14H5z", undo:"M9 5 3 10l6 5M4 10h10a6 6 0 0 1 6 6v3",
   course:"m4 10 16-6-6 16-3-7-7-3Z",

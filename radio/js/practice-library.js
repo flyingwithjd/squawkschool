@@ -1,9 +1,9 @@
-import {esc} from "../../js/core/util.js?v=6800e5bb3c";
-import {AIRPORTS,practiceCases,exampleById,cueById} from "../data/directory.js?v=6800e5bb3c";
-import {assignControllers} from "./controller-voices.js?v=6800e5bb3c";
-import {radioGuide} from "../data/guide.js?v=6800e5bb3c";
-import {buildCallsign} from "./callsign.js?v=6800e5bb3c";
-import {radioDefinition,termify,lookupPhrase} from "./terms.js?v=6800e5bb3c";
+import {esc} from "../../js/core/util.js?v=9c1dee524a";
+import {AIRPORTS,practiceCases,exampleById,cueById} from "../data/directory.js?v=9c1dee524a";
+import {assignControllers} from "./controller-voices.js?v=9c1dee524a";
+import {radioGuide} from "../data/guide.js?v=9c1dee524a";
+import {buildCallsign} from "./callsign.js?v=9c1dee524a";
+import {radioDefinition,termify,lookupPhrase} from "./terms.js?v=9c1dee524a";
 
 // A student may know a phrase they heard without knowing the lesson name.
 // Keep this small enough to search without loading the flight simulator.

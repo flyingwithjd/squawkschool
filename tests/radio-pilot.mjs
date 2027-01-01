@@ -48,7 +48,7 @@ try{
  assert.equal(assets.length,0);
  assert.match(await p.innerText("#pilot-title"),/Voice input/);
  assert.match(await p.innerText("#pilot-status"),/on this device/);
- assert.match(await p.innerText("#pilot-asr"),/Add voice.*57 MB/);
+ assert.match(await p.innerText("#pilot-asr"),/Add voice.*58 MB/);
  assert.ok(await p.isHidden("#mic-test"));
  await p.evaluate(()=>{
    const progress=document.querySelector("#pilot-progress");

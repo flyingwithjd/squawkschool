@@ -1,5 +1,6 @@
-import {incompleteCheckIn} from "./guidance.js?v=6800e5bb3c";
-import {$,icon} from "./ui.js?v=6800e5bb3c";
+import {voiceLabel,voiceSize} from "./voice-setup.js?v=9c1dee524a";
+import {incompleteCheckIn} from "./guidance.js?v=9c1dee524a";
+import {$,icon} from "./ui.js?v=9c1dee524a";
 
 // Practice stays in the Help sheet. It uses the same speech
 // recognizer as COM, but only previews a call against the paused world.
@@ -32,7 +33,7 @@ export function bindRehearsal(rx,example,stopPlayback,live){
     const loading=!rx.voice&&!["needed","error"].includes(speech.phase);
     const unavailable=!speech.supported||speech.denied;
     const message={opening:"Opening mic…",speaking:"Release to check",checking:"Checking…"}[state];
-    const label=message||(rx.voice?"Hold to rehearse":loading?"Loading voice…":speech.phase==="error"?"Retry voice":"Enable voice");
+    const label=message||(rx.voice?"Hold to rehearse":voiceLabel(speech));
     mic.hidden=type.hidden=unavailable;
     mic.disabled=!state&&loading;
     mic.toggleAttribute("data-keyed",state==="speaking");
@@ -40,7 +41,7 @@ export function bindRehearsal(rx,example,stopPlayback,live){
     type.setAttribute("aria-expanded",String(!form.hidden));
     if(unavailable)form.hidden=false;
     info.textContent=unavailable?"Mic unavailable. You can type a practice call.":
-      state==="opening"?"Allow the microphone, then speak.":rx.voice?"":loading?"You can type while voice loads.":"On-device speech · 57 MB once";
+      state==="opening"?"Allow the microphone, then speak.":rx.voice?"":loading?"You can type while voice loads.":voiceSize+" · Required to use your mic.";
     info.hidden=!info.textContent;
   }
   function show(message,kind="retry",heard=""){

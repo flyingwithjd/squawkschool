@@ -4,46 +4,60 @@ import {rankWords} from './ctc.mjs?v=10';
 import {recognizeP8,runwayRetry} from './phrases.mjs?v=2';
 import {stationEvidence,restoreStation} from './station.mjs?v=2';
 import {speechWindow} from './signal.mjs?v=1';
+import {modelStore,files,modelURL,downloadSize} from "../../js/pilot-pack.mjs?pack=8";
 ort.env.wasm.numThreads=1;
-const files={
-  "phrases-v8.bin": {"size": 351542, "sha256": "376d6f8b9fa8de15cd3635a2eb70f6047acb4fc131fbd36ab4af1a25c8a65733"},
-  "head-v7.bin": {"size": 2206506, "sha256": "6541a794d7ae47026c0a8fa943b8a876876f3835e473753fce3c9a371ba1cb95"},
-  "pilot.bin": {"size": 51919801, "sha256": "72b99ae941eeff8d1e872a215116eccdc0928227addd3443a9264f4cd7a51401"},
-  "runtime.bin": {"size": 3086571, "sha256": "23948dae70173a7697c121249f4ebd05af83025a8775d3c294108136f144553f"}
-};
-const downloadSize=Object.values(files).reduce((sum,file)=>sum+file.size,0);
+const store=modelStore();
+let saved=true;
 let downloaded=0;
-async function unpack(file,cachedOnly,target){
+// Two tabs can start setup together. Acquire a file-specific lock before
+// checking storage so the second one can use the first verified download.
+function unpack(file,cachedOnly,target){
+  const read=()=>readFile(file,cachedOnly,target);
+  if(!navigator.locks)return read();
+  return navigator.locks.request("sqs-pilot:"+file,read);
+}
+async function readFile(file,cachedOnly,target){
   const {size,sha256}=files[file];
-  const url=new URL(file,import.meta.url).href+(file==='head-v7.bin'||file==='phrases-v8.bin'?'?rev='+sha256:'');
-  let cache,res;
-  // Only versioned model assets enter this cache. Recognition never writes audio.
-  try{cache=await caches.open("sqs-pilot-p1");res=await cache.match(url)}catch{}
-  const fromCache=!!res;
-  if(!res && cachedOnly)throw Error("Model no longer cached");
-  if(!res)res=await get(file,'no-store');
-  const reader=res.body.getReader(), bytes=new Uint8Array(size);
-  let offset=0,last=-1;
-  for(;;){
-    const {done,value}=await reader.read();
-    if(done)break;
-    if(offset+value.length>size){
-      await cache?.delete(url);
-      throw Error("Invalid model size");
+  const url=modelURL(file);
+  const cache=await store;
+  const cached=await cache.read(url);
+  if(!cached&&cachedOnly)throw Error("Model no longer cached");
+  let bytes,offset=0,last=-1;
+  function progress(count){
+    downloaded+=count;
+    const percent=Math.floor(100*downloaded/downloadSize);
+    if(percent!==last)postMessage({progress:percent});
+    last=percent;
+  }
+  if(cached instanceof Uint8Array){
+    bytes=cached;
+    offset=cached.length;
+    if(offset===size)progress(size);
+  }else{
+    const response=cached||await get(file,'no-store');
+    const reader=response.body.getReader();
+    bytes=new Uint8Array(size);
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      if(offset+value.length>size){
+        await reader.cancel();
+        await cache.forget(url);
+        throw Error("Invalid model size");
+      }
+      bytes.set(value,offset);
+      offset+=value.length;
+      progress(value.length);
     }
-    bytes.set(value,offset);offset+=value.length;
-    downloaded+=value.length;
-    const progress=Math.floor(100*downloaded/downloadSize);
-    if(progress!==last)postMessage({progress});
-    last=progress;
   }
   const digest=await crypto.subtle.digest("SHA-256",bytes);
   const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
   if(offset!==size || actual!==sha256){
-    await cache?.delete(url);
+    await cache.forget(url);
     throw Error("Model download incomplete");
   }
-  if(!fromCache && cache)try{await cache.put(url,new Response(bytes))}catch{}
+  if(!cached&&!await cache.save(url,bytes))saved=false;
+  if(file==="mel.bin")return bytes;
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   if(!target)return new Uint8Array(await new Response(stream).arrayBuffer());
 
@@ -115,7 +129,7 @@ async function get(file,cache='force-cache'){
   return res;
 }
 async function init(cachedOnly){
-  const mel=new Float32Array(await (await get('mel.bin')).arrayBuffer());
+  const mel=new Float32Array((await unpack('mel.bin',false)).buffer);
   window400=mel.slice(0,400);
   filters=Array.from({length:80},(_,j)=>{
     const row=[];
@@ -200,7 +214,7 @@ async function listen(pcm){
 }
 self.onmessage=async({data})=>{
   try{
-    if(data.init){await init(data.cachedOnly);postMessage({ready:true});return}
+    if(data.init){await init(data.cachedOnly);postMessage({ready:true,saved});return}
     postMessage({id:data.id,...await decode(data.pcm)});
   }catch{postMessage({id:data.id,error:true})}
 };

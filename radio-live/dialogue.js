@@ -1,4 +1,4 @@
-import {departureCheck} from "../radio/js/frequency-pilot.js?v=6800e5bb3c";
+import {departureCheck} from "../radio/js/frequency-pilot.js?v=9c1dee524a";
 
 // An offer belongs to the last complete instruction for this particular
 // airplane. Other aircraft can speak before we answer. None of these

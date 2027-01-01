@@ -15,7 +15,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090d13">
-<meta name="build" content="6800e5bb3c">
+<meta name="build" content="9c1dee524a">
 <meta name="squawk-inference" content="transcript">
 <script>window.sqsGateTimer=setTimeout(()=>document.documentElement.classList.add("boot-slow"),6000)</script>
 <meta name="robots" content="noindex, nofollow">
@@ -23,19 +23,18 @@
 <style>html.locked body>:not(#gate):not(#startup){display:none!important}html:not(.locked) #gate:not(.approved){display:none!important}</style>
 <meta name="description" content="Fly a goal-based radio session at a simulated U.S. airfield. Listen to traffic, talk to controllers or make your own CTAF calls.">
 <title>Squawk Radio · Squawk School</title>
-<link rel="preload" href="../fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../fonts/Inter-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/Inter-Latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/IBMPlexMono-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/app.css?v=6800e5bb3c">
-<link rel="stylesheet" href="../radio-live/live.css?v=6800e5bb3c">
-<link rel="stylesheet" href="../radio-live/home.css?v=6800e5bb3c">
-<link rel="stylesheet" href="../radio-live/com.css?v=6800e5bb3c">
-<link rel="stylesheet" href="../radio-live/pilot.css?v=6800e5bb3c">
-<link rel="stylesheet" href="../radio-live/practice.css?v=6800e5bb3c">
+<link rel="stylesheet" href="../css/app.css?v=9c1dee524a">
+<link rel="stylesheet" href="../radio-live/live.css?v=9c1dee524a">
+<link rel="stylesheet" href="../radio-live/home.css?v=9c1dee524a">
+<link rel="stylesheet" href="../radio-live/com.css?v=9c1dee524a">
+<link rel="stylesheet" href="../radio-live/pilot.css?v=9c1dee524a">
+<link rel="stylesheet" href="../radio-live/practice.css?v=9c1dee524a">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script type="module" src="../js/gate.js?v=6800e5bb3c" onerror="document.documentElement.classList.add('boot-error')"></script>
-<script type="module" src="../radio-live/entry.js?v=6800e5bb3c" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="../js/gate.js?v=9c1dee524a" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="../radio-live/entry.js?v=9c1dee524a" onerror="document.documentElement.classList.add('boot-error')"></script>
 </head>
 <body class="squawk-radio">
 <div id="gate" class="gate">
@@ -97,7 +96,7 @@
       <button type="button" class="button secondary" id="practice-next">Skip <i data-icon="arrow"></i></button>
     </div>
     <label id="match-words" hidden><input type="checkbox" id="test-words" checked> Check my words too</label>
-    <div id="practice-privacy">Your voice stays on this device. The first speech check downloads about 58 MB.</div>
+    <div id="practice-privacy">Your voice stays on this device.</div>
   </div>
 </dialog>
 <dialog id="home-guide" aria-labelledby="guide-title">
@@ -111,7 +110,7 @@
     <h3>Choose what to practice</h3>
     <p>In Free flight you talk on the radio and direct the airplane on the map. Tap a route, then choose Taxi. You can also choose Radio only and let the simulator fly.</p>
     <h3>Make a call</h3>
-    <p>Wait for a gap, hold the mic button or the space bar, then release to transmit. You can also type. <span id="speech-info">Audio stays on this device. Squawk School checks selected words from live calls online.</span></p>
+    <p>Download voice to use your microphone. Wait for a gap, hold the mic button or Space, then release to transmit. You can also type without a download. <span id="speech-info">Audio stays on this device. Squawk School checks selected words from live calls online.</span></p>
     <p>Select <strong>Example</strong> to read a call while you talk. Use <strong>Help</strong> to pause and rehearse off the air. For more time, enable <strong>Pause for help after ATC calls me</strong> in radio settings.</p>
     <form method="dialog"><button class="button primary wide">Got it</button></form>
   </div>

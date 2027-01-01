@@ -1,14 +1,14 @@
-import {towerStations} from "./controller-voices.js?v=6800e5bb3c";
-import {validPilotVoice} from "./voice-info.js?v=6800e5bb3c";
-import {buildCallsign} from "./callsign.js?v=6800e5bb3c";
-import {horizon,rose} from "../../js/views/illustrations.js?v=6800e5bb3c";
-import {runwayPlan} from "../data/runways.js?v=6800e5bb3c";
-import { lessons } from "../data/decisions.js?v=6800e5bb3c";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=6800e5bb3c";
-import { esc } from "../../js/core/util.js?v=6800e5bb3c";
-import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=6800e5bb3c";
-import {practiceLibrary} from "./practice-library.js?v=6800e5bb3c";
-import {flightSelection} from "../data/selection.js?v=6800e5bb3c";
+import {towerStations} from "./controller-voices.js?v=9c1dee524a";
+import {validPilotVoice} from "./voice-info.js?v=9c1dee524a";
+import {buildCallsign} from "./callsign.js?v=9c1dee524a";
+import {horizon,rose} from "../../js/views/illustrations.js?v=9c1dee524a";
+import {runwayPlan} from "../data/runways.js?v=9c1dee524a";
+import { lessons } from "../data/decisions.js?v=9c1dee524a";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=9c1dee524a";
+import { esc } from "../../js/core/util.js?v=9c1dee524a";
+import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=9c1dee524a";
+import {practiceLibrary} from "./practice-library.js?v=9c1dee524a";
+import {flightSelection} from "../data/selection.js?v=9c1dee524a";
 
 export const {stageOf,nextFlight}=flightSelection(stages,course,journey);
 
@@ -122,7 +122,7 @@ function audioSetup(){
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
       </svg>
-      <span>Add voice · 57 MB</span>
+      <span>Add voice · 58 MB</span>
     </button>
     <button type="button" id="mic-test" hidden>Test mic</button>
   </section>
@@ -379,7 +379,7 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
       status.textContent="Loading calls…";
       status.hidden=false;
       try{
-        replies=await import("./reply-round.js?v=6800e5bb3c");
+        replies=await import("./reply-round.js?v=9c1dee524a");
         if(!status.isConnected || token!==attempt)return;
       }catch{
         if(status.isConnected&&token===attempt)status.textContent="Couldn’t load these calls. Try again when you’re connected.";
@@ -484,7 +484,7 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
     progress.value=recognizer.progress;
     download.hidden=ready || !supported || phase==="restoring" || phase==="loading";
     download.disabled=phase!=="needed" && phase!=="error";
-    if(!download.hidden)download.querySelector("span").textContent=phase==="error"?"Retry download · 57 MB":"Add voice · 57 MB";
+    if(!download.hidden)download.querySelector("span").textContent=phase==="error"?"Retry download · 58 MB":"Add voice · 58 MB";
     mic.hidden=!ready;
     el("record").disabled=!ready;
   }

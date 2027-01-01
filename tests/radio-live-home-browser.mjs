@@ -170,7 +170,9 @@ async function exercise(width,height){
       await press("#close");
     }else if(id==="KSQT"){
       await choose("group","free");
-      assert.deepEqual(await buttons("position"),["arrival","hold","inbound","ramp"]);
+      assert.deepEqual(await buttons("position"),["arrival","clear","hold","inbound","ramp"]);
+      await choose("position","clear");
+      assert.equal(await p.getAttribute('[data-position="clear"]',"aria-pressed"),"true");
       await choose("position","inbound");
       await press("#open-brief");await brief(id,"free");
       assert.equal(param("start"),"inbound");

@@ -1,7 +1,7 @@
 // A courtesy phrase at an edge does not change the content of a readback.
 // Keep the station, identity, runway, route, numbers, and any quoted or
 // conflicting words. Never strip a standalone response to an offer.
-import {requestIds,requestWords} from "./request-parts.js?v=6800e5bb3c";
+import {requestIds,requestWords} from "./request-parts.js?v=9c1dee524a";
 
 const detailed=new Set(["via","taxiRead","switch","hold","limit","proceed","park","exit","exitCross","lineup","takeoff","land","extend","continue","follow","reportPoint","setCode","entryInstruction","vector"]);
 const polite=/\b(?:understood|much appreciated|very good|appreciate it|thank you very much|good day|all right|alright|okay|roger|thank you|thanks)\b/i;

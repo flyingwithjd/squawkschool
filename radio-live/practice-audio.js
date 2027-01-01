@@ -1,4 +1,4 @@
-import {practiceFormat} from "./phonetics.js?v=6800e5bb3c";
+import {practiceFormat} from "./phonetics.js?v=9c1dee524a";
 
 // Both warmups are independent of the flight receiver and its network.
 // Voice input and replay live in the currently open dialog only.
@@ -155,52 +155,18 @@ export function playback(take,done){
 
 // Reuse the school's existing cache and recognizer. It receives PCM,
 // never the callsign, a hint, an airport, or simulator state.
-export function localWords(onProgress){
-  let worker,init,timer,pending,serial=0;
-  function shutdown(){
-    clearTimeout(timer);
-    worker?.terminate();worker=null;
-    pending?.reject(new Error("Speech check stopped"));
-    pending=init=null;
-  }
-  function request(payload,limit){
-    return new Promise((resolve,reject)=>{
-      clearTimeout(timer);
-      const id=++serial;
-      pending={id,resolve,reject};
-      timer=setTimeout(shutdown,limit);
-      worker.postMessage({id,...payload},payload.pcm?[payload.pcm.buffer]:[]);
-    });
-  }
-  async function start(){
-    if(!worker){
-      worker=new Worker(new URL("../radio/asr/p1/worker.mjs?setup=14",import.meta.url),{type:"module",name:"Phonetic alphabet"});
-      worker.onerror=()=>shutdown();
-      worker.onmessage=({data})=>{
-        if(!pending)return;
-        if(data.progress!=null){
-          clearTimeout(timer);timer=setTimeout(shutdown,90000);
-          onProgress(data.progress);
-          return;
-        }
-        if(data.error){shutdown();return;}
-        if(!data.ready&&data.id!==pending.id)return;
-        clearTimeout(timer);
-        const p=pending;pending=null;p.resolve(data);
-      };
-      init=request({init:true,cachedOnly:false},90000);
-    }
-    await init;
-  }
+export function localWords(speech){
+  const controller=new AbortController();
+  const {signal}=controller;
+  const shutdown=()=>controller.abort();
   async function check(take,kind){
-    await start();
     const pcm=await resample(take);
-    if(!worker)throw Error("Speech check stopped");
+    if(signal.aborted)throw Error("Speech check stopped");
     const then=performance.now();
-    const first=await request({pcm:pcm.slice()},15000);
+    const first=await speech.read(pcm.slice(),signal);
     const valid=practiceFormat(first,kind);
     if(valid)return valid;
-    if(!worker||!first.text||pcm.length>128000||performance.now()-then>950)return first;
+    if(signal.aborted||!first.text||pcm.length>128000||performance.now()-then>950)return first;
     // Some voices merge two syllables at the encoder's frame boundaries.
     // Allow a single short re-read with slightly different timing, never
     // an answer hint. Keep the original if neither has the right format.
@@ -210,8 +176,8 @@ export function localWords(onProgress){
       const pos=i*ratio,k=Math.floor(pos),weight=pos-k;
       adjusted[i]=pcm[k]*(1-weight)+(pcm[k+1]||0)*weight;
     }
-    const second=await request({pcm:adjusted},15000);
+    const second=await speech.read(adjusted,signal);
     return practiceFormat(second,kind)||first;
   }
-  return {start,check,shutdown};
+  return {check,shutdown};
 }

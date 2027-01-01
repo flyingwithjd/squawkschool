@@ -1,22 +1,22 @@
-import {returnTrip} from "./cross-country.js?v=6800e5bb3c";
-import {afterHours} from "./after-hours.js?v=6800e5bb3c";
-import {serviceExchanges} from "./service-exchanges.js?v=6800e5bb3c";
-import {groundExchanges,towerExchanges,towerFlights,towerJourneys} from "./tower-exchanges.js?v=6800e5bb3c";
-import {fieldExchanges,fieldFlights,fieldJourneys} from "./field-exchanges.js?v=6800e5bb3c";
+import {returnTrip} from "./cross-country.js?v=9c1dee524a";
+import {afterHours} from "./after-hours.js?v=9c1dee524a";
+import {serviceExchanges} from "./service-exchanges.js?v=9c1dee524a";
+import {groundExchanges,towerExchanges,towerFlights,towerJourneys} from "./tower-exchanges.js?v=9c1dee524a";
+import {fieldExchanges,fieldFlights,fieldJourneys} from "./field-exchanges.js?v=9c1dee524a";
 // Stable mission IDs are shared with saved progress, Flight Lab and instructor links.
 // Geometry and phraseology are transformed together by runwayPlan at launch.
-import {flightSelection} from "./selection.js?v=6800e5bb3c";
-import {MISSION_CATALOG, journey} from "./missions.js?v=6800e5bb3c";
-import {situations as authored, drawSituation} from "./situations.js?v=6800e5bb3c";
-import {fieldPractice} from "./field-practice.js?v=6800e5bb3c";
-import {patternEntries} from "./pattern-entries.js?v=6800e5bb3c";
-import {advancedGround} from "./advanced-ground.js?v=6800e5bb3c";
-import {towerSequences} from "./tower-sequences.js?v=6800e5bb3c";
-import {towerPractice} from "./tower-practice.js?v=6800e5bb3c";
-import {radarPractice} from "./radar-practice.js?v=6800e5bb3c";
-import {radarSequences} from "./radar-sequences.js?v=6800e5bb3c";
-import {practiceTopic} from "./practice-topics.js?v=6800e5bb3c";
-import {buildEncounter} from "./encounters.js?v=6800e5bb3c";
+import {flightSelection} from "./selection.js?v=9c1dee524a";
+import {MISSION_CATALOG, journey} from "./missions.js?v=9c1dee524a";
+import {situations as authored, drawSituation} from "./situations.js?v=9c1dee524a";
+import {fieldPractice} from "./field-practice.js?v=9c1dee524a";
+import {patternEntries} from "./pattern-entries.js?v=9c1dee524a";
+import {advancedGround} from "./advanced-ground.js?v=9c1dee524a";
+import {towerSequences} from "./tower-sequences.js?v=9c1dee524a";
+import {towerPractice} from "./tower-practice.js?v=9c1dee524a";
+import {radarPractice} from "./radar-practice.js?v=9c1dee524a";
+import {radarSequences} from "./radar-sequences.js?v=9c1dee524a";
+import {practiceTopic} from "./practice-topics.js?v=9c1dee524a";
+import {buildEncounter} from "./encounters.js?v=9c1dee524a";
 
 // A call selected from a list, a retry and a change of intention all need
 // the same traffic and instructions. Keep the random sequence synchronous.
@@ -31,11 +31,11 @@ export function withFlightSeed(seed,build) {
   };
   try {return build()} finally {Math.random=random}
 }
-import {localFlights} from "./local-flights.js?v=6800e5bb3c";
-import {internationalFlights} from "./airspace.js?v=6800e5bb3c";
-import {towerAtis} from "./regional.js?v=6800e5bb3c";
-import {AIRPORTS} from "./airports.js?v=6800e5bb3c";
-import {runwayPlan} from "./runways.js?v=6800e5bb3c";
+import {localFlights} from "./local-flights.js?v=9c1dee524a";
+import {internationalFlights} from "./airspace.js?v=9c1dee524a";
+import {towerAtis} from "./regional.js?v=9c1dee524a";
+import {AIRPORTS} from "./airports.js?v=9c1dee524a";
+import {runwayPlan} from "./runways.js?v=9c1dee524a";
 
 export const stages = [
   {id:"KSQA",type:"Non-towered",title:"Left traffic",desc:"Start with the weather. Then make your own calls as you taxi, fly a left pattern and depart.",

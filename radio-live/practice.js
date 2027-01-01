@@ -1,6 +1,7 @@
-import {practiceDeck,readWords,checkReading} from "./phonetics.js?v=6800e5bb3c";
-import {microphone,localWords,playback} from "./practice-audio.js?v=6800e5bb3c";
-import {icon} from "./icons.js?v=6800e5bb3c";
+import {radioVoice,renderVoiceButton,voiceLabel,voiceSize,needsVoice} from "./voice-setup.js?v=9c1dee524a";
+import {practiceDeck,readWords,checkReading} from "./phonetics.js?v=9c1dee524a";
+import {microphone,localWords,playback} from "./practice-audio.js?v=9c1dee524a";
+import {icon} from "./icons.js?v=9c1dee524a";
 
 const $=id=>document.getElementById(id);
 const phrase="172SP";
@@ -31,16 +32,23 @@ function feedback(result,target){
 }
 
 export function initPractice(){
+  const speech=radioVoice();
   const box=$("warmup"),button=$("practice-start"),next=$("practice-next"),hint=$("practice-hint"),replay=$("practice-replay");
   const sets=Array.from(box.querySelectorAll("[data-set]"));
   const state=$("practice-state"),target=$("practice-target"),tip=$("practice-tip"),message=$("practice-feedback");
   const meter=$("practice-meter"),privacy=$("practice-privacy");
   const defaultPrivacy=privacy.textContent,match=$("test-words");
-  match.checked=!navigator.connection?.saveData;
+  // Voice is already installed by the time the microphone test opens.
+  match.checked=true;
   const checksWords=()=>!mic||match.checked;
-  const privacyNote=()=>checksWords()?defaultPrivacy:"Your voice stays on this device. No speech download.";
-  match.onchange=()=>{privacy.textContent=privacyNote();};
-  let kind,mic,draw,answer,prior,count,stream,decoder,preparing,playing,lastTake;
+  const needsPack=()=>checksWords()&&!speech.ready&&speech.phase!=="cached";
+  const privacyNote=()=>!needsPack()?defaultPrivacy:
+    !speech.supported?"Voice isn’t available in this browser. You can still use Hint and Skip.":
+    speech.phase==="error"?"Couldn’t load voice. Check your connection and try again.":
+    needsVoice(speech)?"Download the "+voiceSize+" voice pack to use your mic. You can use Hint and Skip without it.":
+    "Preparing voice on this device…";
+  match.onchange=()=>{privacy.textContent=privacyNote();controls();};
+  let kind,mic,draw,answer,prior,count,stream,decoder,playing,lastTake;
   let generation=0,advance,quiet,checking=false,active=false,canFinish=false;
   const live=id=>id===generation&&box.open&&active;
   function level(n=0){meter.style.setProperty("--signal",Math.round(n*100)+"%");}
@@ -51,6 +59,9 @@ export function initPractice(){
   }
   function controls(){
     button.innerHTML=active?(mic?canFinish&&!checking?"Finish":"Cancel":"Pause"):icon("mic")+(mic?(lastTake?"Test again":"Start test"):"Start listening");
+    const setup=!active&&needsPack();
+    if(setup)button.innerHTML=icon(speech.phase==="error"?"retry":"download")+voiceLabel(speech);
+    button.disabled=setup&&!needsVoice(speech);
     button.classList.toggle("primary",!active);
     button.classList.toggle("secondary",active);
     next.disabled=hint.disabled=checking;
@@ -70,7 +81,7 @@ export function initPractice(){
     stopReplay();
     stream?.stop();stream=null;
     decoder?.shutdown();decoder=null;
-    preparing=null;active=checking=false;
+    active=checking=false;
     level();
     privacy.textContent=privacyNote();
     controls();
@@ -145,7 +156,7 @@ export function initPractice(){
     controls();
     report(mic?"Sound detected":"Checking",mic?"Your mic picked up sound. Checking the words…":"One moment…");
     try{
-      if(!await preparing)throw Error("Unavailable");
+      if(!decoder||!speech.ready)throw Error("Unavailable");
       if(!live(id))return;
       const reading=await decoder.check(clip,kind);
       if(!live(id))return;
@@ -176,17 +187,22 @@ export function initPractice(){
       pause();
       return;
     }
+    if(needsPack()){
+      if(needsVoice(speech))speech.download();
+      return;
+    }
+    if(checksWords()&&speech.phase==="cached"){speech.activate();return;}
     stopReplay();
     const id=++generation;
     active=true;
     checking=canFinish=false;lastTake=null;prior="";
     controls();level();
     report("Starting","Allow microphone access when prompted.");
-    // Do not fetch any speech assets before the device is open.
+    // A download or an automatic restore must never start capture.
     stream=microphone({
       onReady(){
         if(!live(id))return;
-        if(checksWords())prepareWords(id);
+        if(checksWords())decoder=localWords(speech);
         controls();
         report("Listening",mic?"Read the words, then pause.":"Read it aloud. Correct answers advance automatically.");
         quietReminder();
@@ -204,22 +220,13 @@ export function initPractice(){
       onTake:clip=>take(id,clip)
     });
   }
-  function prepareWords(id){
-    privacy.textContent="Preparing the speech check on this device…";
-    decoder=localWords(n=>{
-      if(live(id))privacy.textContent="Loading speech check on this device · "+Math.min(n,100)+"%";
-    });
-    preparing=decoder.start().then(()=>{
-      if(live(id))privacy.textContent="Your voice stays on this device.";
-      return true;
-    },()=>{
-      if(live(id)){
-        if(!mic)pause("decoder");
-        else privacy.textContent="Word check unavailable. You can still record and replay.";
-      }
-      return false;
-    });
-  }
+  speech.subscribe?.(()=>{
+    renderVoiceButton();
+    if(box.open&&!active){
+      controls();
+      privacy.textContent=privacyNote();
+    }
+  });
   function dispose(){
     lastTake=null;
     pause();
@@ -228,6 +235,11 @@ export function initPractice(){
   $("launch").addEventListener("click",event=>{
     const open=event.target.closest("[data-warmup]");
     if(!open||box.open)return;
+    if(open.dataset.warmup==="mic"&&!speech.ready&&speech.phase!=="cached"){
+      if(needsVoice(speech))speech.download();
+      return;
+    }
+    if(speech.phase==="cached")speech.activate();
     select(open.dataset.warmup);
     box.showModal();
   });

@@ -1,8 +1,8 @@
-import {whenUnlocked,retryStartup} from "../js/gate.js?v=6800e5bb3c";
-import {icon} from "./icons.js?v=6800e5bb3c";
+import {whenUnlocked,retryStartup} from "../js/gate.js?v=9c1dee524a";
+import {icon} from "./icons.js?v=9c1dee524a";
 
-import {onlineRadio,onServiceChange,checkService,serviceState,speechPrivacy} from "./service.js?v=6800e5bb3c";
-import {initPractice} from "./practice.js?v=6800e5bb3c";
+import {onlineRadio,onServiceChange,checkService,serviceState,speechPrivacy} from "./service.js?v=9c1dee524a";
+import {initPractice} from "./practice.js?v=9c1dee524a";
 
 const $=id=>document.getElementById(id);
 const simKeys=["field","flight","start","wind","direction","seed","controls"];
@@ -35,11 +35,11 @@ function view(flying){
   document.title=title;
 }
 
-// The front page needs neither a simulated airport nor the voice engine.
+// The front page only inspects stored voice files unless Download is pressed.
 // Fetch the simulator when an airport has been picked. The audio context
 // is only unlocked by an explicit action such as "Listen to Tower".
 function prepare(){
-  return loadRadio??=import("./main.js?v=6800e5bb3c");
+  return loadRadio??=import("./main.js?v=9c1dee524a");
 }
 function display(options,action,append=false){
   routeNumber++;
@@ -85,7 +85,7 @@ async function route(first=false){
     return;
   }
   radio?.leave();
-  const {showHome}=await import("./home.js?v=6800e5bb3c");
+  const {showHome}=await import("./home.js?v=9c1dee524a");
   if(token!==routeNumber)return;
   view(false);
   const field=query.get("airport");

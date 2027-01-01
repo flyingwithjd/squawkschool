@@ -1,19 +1,19 @@
-import {quietEntry} from "./quiet-entry.js?v=6800e5bb3c";
-import {slowExit} from "./tower-go.js?v=6800e5bb3c";
-import {offerLateDeparture,mayMisjudgeFinal} from "./ctaf-final.js?v=6800e5bb3c";
-import {leaveMetroStand} from "./visitor-ground.js?v=6800e5bb3c";
+import {quietEntry} from "./quiet-entry.js?v=9c1dee524a";
+import {slowExit} from "./tower-go.js?v=9c1dee524a";
+import {offerLateDeparture,mayMisjudgeFinal} from "./ctaf-final.js?v=9c1dee524a";
+import {leaveMetroStand} from "./visitor-ground.js?v=9c1dee524a";
 // Visitors use the same runway and traffic clock as the student. Their
 // first call, readback and flight path refer to the same intent.
-import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=6800e5bb3c";
-import {turnSide} from "../radio/js/frequency-pilot.js?v=6800e5bb3c";
-import {curve,point} from "../radio/js/frequency-motion.js?v=6800e5bb3c";
-import {sharesRoad,parkingRoad} from "./ground-routes.js?v=6800e5bb3c";
-import {askForSpace,readPilotQuestion} from "./advisory.js?v=6800e5bb3c";
-import {closeSector} from "./ctaf-lines.js?v=6800e5bb3c";
-import {sector} from "./routes.js?v=6800e5bb3c";
-import {positionLine} from "./transmission.js?v=6800e5bb3c";
-import {vectorSpeed} from "./radar.js?v=6800e5bb3c";
-import {draw} from "./channel.js?v=6800e5bb3c";
+import {LocalTraffic,runwayBlock} from "../radio/js/frequency-traffic.js?v=9c1dee524a";
+import {turnSide} from "../radio/js/frequency-pilot.js?v=9c1dee524a";
+import {curve,point} from "../radio/js/frequency-motion.js?v=9c1dee524a";
+import {sharesRoad,parkingRoad} from "./ground-routes.js?v=9c1dee524a";
+import {askForSpace,readPilotQuestion} from "./advisory.js?v=9c1dee524a";
+import {closeSector} from "./ctaf-lines.js?v=9c1dee524a";
+import {sector} from "./routes.js?v=9c1dee524a";
+import {positionLine} from "./transmission.js?v=9c1dee524a";
+import {vectorSpeed} from "./radar.js?v=9c1dee524a";
+import {draw} from "./channel.js?v=9c1dee524a";
 
 const visibleAfterExit=55,transitSpeed=11/90;
 

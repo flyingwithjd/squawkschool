@@ -1,9 +1,10 @@
-import {esc} from "../js/core/util.js?v=6800e5bb3c";
-import {icon} from "./icons.js?v=6800e5bb3c";
-import {airportDiagram} from "./airport-diagram.js?v=6800e5bb3c";
-import {airportColumns,frequencyFields,liveAirport} from "./fields.js?v=6800e5bb3c";
-import {available,directions,directionName} from "./plans.js?v=6800e5bb3c";
-import {degrees,ends,forecasts,flightForecasts,inUse,runwayCaption} from "./runways.js?v=6800e5bb3c";
+import {renderVoiceButton} from "./voice-setup.js?v=9c1dee524a";
+import {esc} from "../js/core/util.js?v=9c1dee524a";
+import {icon} from "./icons.js?v=9c1dee524a";
+import {airportDiagram} from "./airport-diagram.js?v=9c1dee524a";
+import {airportColumns,frequencyFields,liveAirport} from "./fields.js?v=9c1dee524a";
+import {available,directions,directionName} from "./plans.js?v=9c1dee524a";
+import {degrees,ends,forecasts,flightForecasts,inUse,runwayCaption} from "./runways.js?v=9c1dee524a";
 
 const $=id=>document.getElementById(id);
 const channel=f=>(+f).toFixed(3);
@@ -98,7 +99,8 @@ function airports(root,navigate){
     </div>
     <div class="warmups" role="group" aria-label="Before your flight">
       <button class="button secondary" id="phonetic-test" type="button" data-warmup="tails" aria-haspopup="dialog">${icon("radio",18)}Phonetic alphabet</button>
-      <button class="button secondary" id="test-mic" type="button" data-warmup="mic" aria-haspopup="dialog">${icon("mic",18)}Test microphone</button>
+      <button class="button secondary" id="test-mic" type="button" data-warmup="mic">Checking voice…</button>
+      <span id="voice-notice" class="voice-notice" role="status" aria-atomic="true"></span>
     </div>
   </div>
   <div class="airport-grid">${airportColumns.map(({tower,title,fields})=>
@@ -107,6 +109,7 @@ function airports(root,navigate){
       ${fields.map(airportButton).join("")}
     </section>`).join("")}</div>
   <p class="training-note">Simulated U.S. airports · For training only</p>`;
+  renderVoiceButton();
   $("first-field").onclick=()=>navigate("KSQM",{group:"taxi",mission:"taxi"});
   for(const b of root.querySelectorAll("[data-airport]"))b.onclick=()=>navigate(b.dataset.airport);
 }

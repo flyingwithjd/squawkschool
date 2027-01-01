@@ -1,15 +1,15 @@
 // Ground motion and Ground's permission are independent. Nothing here
 // infers a crossing clearance from a destination or the student's voice.
-import {curve,point} from "../radio/js/frequency-motion.js?v=6800e5bb3c";
-import {taxiName} from "./runways.js?v=6800e5bb3c";
-import {instruction as routeInstruction} from "./ground-routes.js?v=6800e5bb3c";
-import {TaxiMap,along,dist,projectLeg,simplify} from "./taxi-map.js?v=6800e5bb3c";
-import {stopForViolation} from "./safety-stop.js?v=6800e5bb3c";
-import {ctafConflict,startCtafConflict} from "./ctaf-safety.js?v=6800e5bb3c";
-import {startUnauthorizedTakeoff} from "./unauthorized-takeoff.js?v=6800e5bb3c";
-import {monitorTaxiMovement} from "./taxi-watch.js?v=6800e5bb3c";
-import {movementCall,movementReadback,movementHelp} from "./pilot-readback.js?v=6800e5bb3c";
-import {pilotLines} from "./pilot-lines.js?v=6800e5bb3c";
+import {curve,point} from "../radio/js/frequency-motion.js?v=9c1dee524a";
+import {taxiName} from "./runways.js?v=9c1dee524a";
+import {instruction as routeInstruction} from "./ground-routes.js?v=9c1dee524a";
+import {TaxiMap,along,dist,projectLeg,simplify} from "./taxi-map.js?v=9c1dee524a";
+import {stopForViolation} from "./safety-stop.js?v=9c1dee524a";
+import {ctafConflict,startCtafConflict} from "./ctaf-safety.js?v=9c1dee524a";
+import {startUnauthorizedTakeoff} from "./unauthorized-takeoff.js?v=9c1dee524a";
+import {monitorTaxiMovement} from "./taxi-watch.js?v=9c1dee524a";
+import {movementCall,movementReadback,movementHelp} from "./pilot-readback.js?v=9c1dee524a";
+import {pilotLines} from "./pilot-lines.js?v=9c1dee524a";
 
 const phases=new Set(["ramp","runup","taxi","parking","foxtrot","mike","junction","clear","hold","lined","entering"]);
 const groundTraffic=new Set(["taxi","parking","hold","joining","ready","entering","lined","rolling","rollout","clear","runup","atStrip","toStrip","apron"]);

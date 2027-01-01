@@ -1,11 +1,11 @@
-import {esc} from "../../js/core/util.js?v=6800e5bb3c";
-import {frequencyFields,airportById} from "../data/frequency-calls.js?v=6800e5bb3c";
-import {frequencyTakes} from "../data/frequency-audio.js?v=6800e5bb3c";
-import {createFrequency} from "./frequency-world.js?v=6800e5bb3c";
-import {movingMap,trafficButtons} from "./frequency-map.js?v=6800e5bb3c";
-import {flightPosition} from "./frequency-arrivals.js?v=6800e5bb3c";
-import {phaseLabels,objective} from "./frequency-guide.js?v=6800e5bb3c";
-import {overlapGate} from "./overlap.js?v=6800e5bb3c";
+import {esc} from "../../js/core/util.js?v=9c1dee524a";
+import {frequencyFields,airportById} from "../data/frequency-calls.js?v=9c1dee524a";
+import {frequencyTakes} from "../data/frequency-audio.js?v=9c1dee524a";
+import {createFrequency} from "./frequency-world.js?v=9c1dee524a";
+import {movingMap,trafficButtons} from "./frequency-map.js?v=9c1dee524a";
+import {flightPosition} from "./frequency-arrivals.js?v=9c1dee524a";
+import {phaseLabels,objective} from "./frequency-guide.js?v=9c1dee524a";
+import {overlapGate} from "./overlap.js?v=9c1dee524a";
 
 const icons={
   back:"M14 6l-6 6 6 6",next:"M10 6l6 6-6 6",
@@ -135,7 +135,7 @@ export function mountFrequency(session){
       if(recognizer.ready&&!recognizer.denied)el.textContent="Use push to talk or type your calls.";
       else if(!recognizer.supported||recognizer.denied)el.textContent="Type your calls on this device.";
       else if(["needed","error"].includes(recognizer.phase)){
-        el.innerHTML='Type or <button type="button" class="fq-link">enable voice · 57 MB</button>';
+        el.innerHTML='Type or <button type="button" class="fq-link">enable voice · 58 MB</button>';
         el.querySelector("button").onclick=()=>recognizer.download();
       }else el.textContent=recognizer.phase==="checking"?"Checking voice input…":"Loading on-device voice…";
     });
@@ -357,7 +357,7 @@ export function mountFrequency(session){
       ptt.hidden=!mic;
       $("add").hidden=!supported||denied||mic;
       $("add").disabled=!["needed","error"].includes(phase);
-      setText($("add"),phase==="needed"?"Enable voice · 57 MB":phase==="error"?"Retry voice · 57 MB":"Loading voice…");
+      setText($("add"),phase==="needed"?"Enable voice · 58 MB":phase==="error"?"Retry voice · 58 MB":"Loading voice…");
       setText($("key"),mic?(matchMedia("(pointer:fine)").matches?"Space to talk":"Hold to talk"):supported&&!denied?"":"Type to transmit");
       if(mic&&autoVoice){autoVoice=false;recognizer.warm?.();}
       refresh(true);
@@ -381,7 +381,7 @@ export function mountFrequency(session){
         $("view").disabled=true;
         $("view").querySelector("span").textContent="Opening…";
         try{
-          const mod=await import("./scene3d.js?v=6800e5bb3c");
+          const mod=await import("./scene3d.js?v=9c1dee524a");
           if(destroyed)return;
           $("three").hidden=false;
           scene=mod.createAirportScene($("three"),w.airport,{...w.weather,aircraft:store.model},{

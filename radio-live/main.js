@@ -1,15 +1,16 @@
-import {closingCall,announce} from "./last-call.js?v=6800e5bb3c";
-import {nextStep,practiceHint} from "./guidance.js?v=6800e5bb3c";
-import {tuner} from "./tuner.js?v=6800e5bb3c";
-import {Flight,configuration,locationOf} from "./flight.js?v=6800e5bb3c";
-import {compassName} from "./routes.js?v=6800e5bb3c";
-import {pilotPanel} from "./pilot-panel.js?v=6800e5bb3c";
-import {createChart} from "./chart.js?v=6800e5bb3c";
-import {warmLanguage,coolLanguage} from "./service.js?v=6800e5bb3c";
-import {Receiver} from "./receiver.js?v=6800e5bb3c";
-import {callExamples} from "./call-examples.js?v=6800e5bb3c";
-import {sheets} from "./sheets.js?v=6800e5bb3c";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=6800e5bb3c";
+import {voiceLabel,voiceSize} from "./voice-setup.js?v=9c1dee524a";
+import {closingCall,announce} from "./last-call.js?v=9c1dee524a";
+import {nextStep,practiceHint} from "./guidance.js?v=9c1dee524a";
+import {tuner} from "./tuner.js?v=9c1dee524a";
+import {Flight,configuration,locationOf} from "./flight.js?v=9c1dee524a";
+import {compassName} from "./routes.js?v=9c1dee524a";
+import {pilotPanel} from "./pilot-panel.js?v=9c1dee524a";
+import {createChart} from "./chart.js?v=9c1dee524a";
+import {warmLanguage,coolLanguage} from "./service.js?v=9c1dee524a";
+import {Receiver} from "./receiver.js?v=9c1dee524a";
+import {callExamples} from "./call-examples.js?v=9c1dee524a";
+import {sheets} from "./sheets.js?v=9c1dee524a";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=9c1dee524a";
 
 const key="sqs.radio.live.v1";
 function read(name){
@@ -226,7 +227,7 @@ export function createRadio(){
     const phase={opening:"Opening mic…",talking:"Transmitting",reading:"Processing…",blocked:"Blocked"}[state];
     const conflict=w.incursion?.kind==="ctaf";
     const lockedLabel=conflict?"Hold position":"Listen to "+(w.incursion?.station==="tower"?"Tower":"Ground");
-    const label=w.radioLocked?lockedLabel:phase||(mode?"Enable voice":need?"Loading voice…":active?"Receiving…":"Hold to talk");
+    const label=w.radioLocked?lockedLabel:phase||(need?voiceLabel(p):active?"Receiving…":"Hold to talk");
     text("key-label",label);
     ptt.dataset.mode=mode?"load":"talk";
     ptt.toggleAttribute("data-keyed",state==="talking");
@@ -238,7 +239,7 @@ export function createRadio(){
     const busy=!!active?"Listen for a gap.":"";
     const note=typed?(busy||(p.denied?"Mic blocked. You can type.":"Enter to transmit.")):
       phase?(state==="talking"?"Release to send.":state==="opening"?"Allow microphone access to speak.":""):
-      mode?"On-device speech · 57 MB once":need?"Loading on this device. You can type now.":
+      mode?voiceSize+" · Required to use your mic.":need?"You can type while voice loads.":
       (busy||"Hold the mic or Space while you speak.");
     text("status",conflict?"A CTAF call doesn’t give you priority.":
       w.canRecoverLanding&&!state&&$("call-prompt").hidden?(w.incursion.instruction?"Traffic on the runway. Go around.":"No landing clearance. Go around."):w.radioLocked?(w.incursion.cue||w.incursion.title):note);

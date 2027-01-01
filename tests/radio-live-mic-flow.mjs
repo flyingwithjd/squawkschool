@@ -109,7 +109,10 @@ try{
     await talk(twin,wrongTwin,retry);
     await stillOnMic(draft);
     assert.deepEqual(await calls(),[[wrongTwin,null],[twin,"via"]]);
-    assert.deepEqual(await p.evaluate(()=>[sim.w.calls,sim.w.retries,sim.w.own.phase]),[1,1,"taxi"]);
+    // In manual free flight, the accepted call gives us taxi instructions.
+    // The pilot still has to choose where to move.
+    assert.deepEqual(await p.evaluate(()=>[sim.w.calls,sim.w.retries,sim.w.own.phase,
+      !!sim.w.pilot?.ground.permit,!!sim.w.pilot?.ground.motion]),[1,1,"ramp",true,false]);
   }
   // An incomplete position report must reach Tower exactly as heard,
   // even when a lower-ranked interpretation supplies the missing detail.

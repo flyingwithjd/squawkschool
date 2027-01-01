@@ -1,9 +1,9 @@
 // Tower can ask for an item missing from a first arrival call. Nothing
 // here can authorize entry, a pattern leg, or landing. Even a good answer
 // is just an inbound report to which Tower still has to respond.
-import {inboundRange} from "../radio/js/frequency-arrivals.js?v=6800e5bb3c";
-import {altitudeWords} from "../radio/js/altitude-coach.js?v=6800e5bb3c";
-import {DIGITS_WORD} from "../radio/js/callsign.js?v=6800e5bb3c";
+import {inboundRange} from "../radio/js/frequency-arrivals.js?v=9c1dee524a";
+import {altitudeWords} from "../radio/js/altitude-coach.js?v=9c1dee524a";
+import {DIGITS_WORD} from "../radio/js/callsign.js?v=9c1dee524a";
 
 const bearing=String.raw`(?:(?:north|south)(?: ?(?:east|west))?|east|west)`;
 const location=new RegExp("\\b\\d{1,2} miles? "+bearing+"\\b","g");
