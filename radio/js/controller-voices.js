@@ -40,7 +40,7 @@ export function assignControllers(pilotVoice,saved,airportId) {
   return roster;
 }
 
-// All voices reuse the same phrase lookup. Only the requested speaker's MP3s
+// All voices reuse the same phrase lookup. Only the requested speaker’s clips
 // are fetched. Marius retains the original filenames and browser cache.
 export function controllerClip(voice,id) {
   return voice==="marius" || !Object.hasOwn(controllers,voice) ? id : "c1-"+voice+"-"+id;

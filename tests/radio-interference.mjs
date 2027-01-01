@@ -92,7 +92,7 @@ async function check(id,variant){
     };
     const start=AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start=function(...args){
-      if(this.buffer && args.length<=1 && !this.loop && this.buffer.duration>.2){
+      if(this.buffer && args.length<=2 && (args[1]??0)===0 && !this.loop && this.buffer.duration>.2){
         const b=this.buffer,s=b.getChannelData(0);
         // Measure the speech on either side and the middle of the closed
         // squelch. Padding after the last audible word varies by decoder.
@@ -109,7 +109,7 @@ async function check(id,variant){
       return start.apply(this,args);
     };
   },variant);
-  if(variant==="device")await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
+  if(variant==="device")await p.route("**/radio/audio/**/*.{mp3,ogg}",r=>r.abort());
   try{
     await p.goto(base+"?flight=radio-"+id);
     await p.waitForSelector("#fs-app");

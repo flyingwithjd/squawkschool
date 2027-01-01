@@ -113,7 +113,7 @@ try{
   await p.waitForSelector("#fs-continue-btn");
   assert.deepEqual(await p.evaluate(()=>window.__rd.state.attempts.map(a=>a.score)),[100]);
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("sqs.radio.v1")).overlap),"next");
-  await p.route("**/radio/audio/takes/*.mp3",route=>route.abort());
+  await p.route("**/radio/audio/takes/*.{mp3,ogg}",route=>route.abort());
   await p.goto(home);
   await load();
   await ptt.click();

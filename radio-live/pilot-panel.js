@@ -1,7 +1,7 @@
-import {$,esc,text,icon,html,show} from "./ui.js?v=f7f5ec18ac";
-import {compassName,canSteer} from "./routes.js?v=f7f5ec18ac";
-import {readbackCue} from "./readback-turn.js?v=f7f5ec18ac";
-import {dist,along} from "./taxi-map.js?v=f7f5ec18ac";
+import {$,esc,text,icon,html,show} from "./ui.js?v=6800e5bb3c";
+import {compassName,canSteer} from "./routes.js?v=6800e5bb3c";
+import {readbackCue} from "./readback-turn.js?v=6800e5bb3c";
+import {dist,along} from "./taxi-map.js?v=6800e5bb3c";
 
 const cmd=(key,label,type="",glyph="",hint=label)=>'<button type="button" class="pc '+type+'" data-command="'+key+'" '+
   (hint?'aria-label="'+esc(hint)+'" title="'+esc(hint)+'" ':"")+(type.includes("disabled")?"disabled ":"")+'>'+

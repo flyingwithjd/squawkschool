@@ -1,14 +1,20 @@
-// Simulate missing indexes and individual MP3s independently of device speech.
+import {audioFile} from "../radio/js/voice-pack.js";
+// Simulate missing indexes and individual recordings independently of device speech.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {prepareTransmission} from "../radio/js/recordings.js";
 import {voiceParts} from "../radio/js/voice-pack.js";
 
+import {opusTrack} from "../radio-live/opus.js";
 const requested=[];
 const nativeFetch=globalThis.fetch;
 const context={
   sampleRate:24000,
-  decodeAudioData:async()=>({length:100,duration:.004,getChannelData:()=>[.1]}),
+  decodeAudioData:async bytes=>{
+    const buf=new Uint8Array(bytes);
+    const length=buf[0]===79?Math.round(opusTrack(buf).samples/2):100;
+    return {length,numberOfChannels:1,duration:length/24000,getChannelData:()=>[.1]};
+  },
   createBuffer:()=>({copyToChannel(){},getChannelData:()=>[.1]})
 };
 const abort=new AbortController();
@@ -25,7 +31,7 @@ globalThis.fetch=async url=>{
 try{
   const call={role:"tower",controllerVoice:"marius",
     text:"Skyhawk One Seven Two Sierra Papa, turn right base now, Runway three two, cleared to land."};
-  const backup=[...new Set(voiceParts(call.text,call.role))].map(id=>id+".mp3");
+  const backup=[...new Set(voiceParts(call.text,call.role))].map(audioFile);
   assert.ok(backup.length>1);
   failIndex=true;
   await prepareTransmission(context,call,abort.signal);
@@ -40,7 +46,7 @@ try{
   await prepareTransmission(context,call,abort.signal);
   const [index,first,retry,...fallback]=requested.splice(0);
   assert.match(index,/^takes\/tower-.*\.json$/);
-  assert.match(first,/^takes\/mt.*\.mp3$/);
+  assert.match(first,/^takes\/mt.*\.(?:mp3|ogg)$/);
   assert.equal(first,retry);
   assert.deepEqual(fallback,backup);
 
@@ -51,7 +57,7 @@ try{
   // is missing. Keep Kore even during the final taxi to parking.
   const ground={role:"ground",controllerVoice:"jane",
     text:"Skyhawk One Seven Two Sierra Papa, International Ground, taxi to the FBO via Bravo."};
-  const kore=[...new Set(voiceParts(ground.text,ground.role,null,"af_kore"))].map(id=>id+".mp3");
+  const kore=[...new Set(voiceParts(ground.text,ground.role,null,"af_kore"))].map(audioFile);
   assert.ok(kore.length>1 && kore.every(id=>id.startsWith("c1-af_kore-")));
   failIndex=true;
   await prepareTransmission(context,ground,abort.signal);
@@ -62,7 +68,7 @@ try{
   await prepareTransmission(context,ground,abort.signal);
   const [groundIndex,whole,second,...parts]=requested.splice(0);
   assert.match(groundIndex,/^takes\/ground-[a-f0-9]+\.json$/);
-  assert.match(whole,/^takes\/rt.*\.mp3$/);
+  assert.match(whole,/^takes\/rt.*\.(?:mp3|ogg)$/);
   assert.equal(whole,second);
   assert.deepEqual(parts,kore);
   failAudio=false;
@@ -71,7 +77,7 @@ try{
   const alfa={role:"pilot",text:"Butler County traffic, Skyhawk one seven two Sierra Papa, taxiing from the FBO ramp to runway two four via Alfa, Butler County."};
   await prepareTransmission(context,alfa,abort.signal);
   assert.equal(requested.length,2);
-  assert.match(requested[1],/^takes\/rt.*\.mp3$/);
+  assert.match(requested[1],/^takes\/rt.*\.(?:mp3|ogg)$/);
   requested.length=0;
   await assert.rejects(prepareTransmission(context,{...alfa,text:"A completely unscripted student reply."},abort.signal),/No available recording/);
   assert.deepEqual(requested,[]);

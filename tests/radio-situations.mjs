@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 import assert from "node:assert/strict";
 import {situations,drawSituation} from "../radio/data/situations.js";
 import {createAirport,randomWeather} from "../radio/data/airports.js";
@@ -14,7 +15,7 @@ assert.equal(new Set(situations.map(()=>drawSituation(store).id)).size,situation
 assert.notEqual(store.situationHistory.at(-1),drawSituation(store).id);
 for (const voice of Object.values(phrases)) {
   for(let i=1;i<=36;i++)assert.ok(voice["runway "+speakRunway(i)]);
-  for(const id of Object.values(voice))assert.ok(existsSync(new URL("../radio/audio/"+id+".mp3",import.meta.url)),id);
+  for(const id of Object.values(voice))assert.ok(existsSync(new URL("../radio/audio/"+audioFile(id),import.meta.url)),id);
 }
 // The same phrase inventory must cover manual calls in every student voice.
 for(const id of Object.keys(pilotVoices))assert.deepEqual(Object.keys(phrases[id]),Object.keys(phrases.pilot));

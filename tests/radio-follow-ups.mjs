@@ -88,7 +88,7 @@ async function checkCockpit(url){
     p.setDefaultTimeout(8000);
     p.on("pageerror",e=>errors.push(e));
     await replayTranscripts(p);
-    await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
+    await p.route("**/radio/audio/**/*.{mp3,ogg}",r=>r.abort());
     await p.addInitScript(()=>{
       Math.random=()=>0;
       localStorage.setItem("sqs.access","1");

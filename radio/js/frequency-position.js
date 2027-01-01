@@ -1,4 +1,4 @@
-import {positions} from "./pilot-meaning.js?v=f7f5ec18ac";
+import {positions} from "./pilot-meaning.js?v=6800e5bb3c";
 
 // A position is a statement about the aircraft at push-to-talk. A request
 // to enter a leg and a readback promising a future report aren't positions.

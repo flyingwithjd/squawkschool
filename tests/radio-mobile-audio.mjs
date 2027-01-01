@@ -75,7 +75,7 @@ async function check(device){
   const p=await browser.newPage(devices[device]);
   const errors=[],clips=[];
   p.on("pageerror",e=>errors.push(e.message));
-  p.on("response",r=>{if(r.url().endsWith(".mp3")&&r.ok())clips.push(r.url())});
+  p.on("response",r=>{if(/\.(?:mp3|ogg)$/.test(r.url())&&r.ok())clips.push(r.url())});
   p.setDefaultTimeout(15000);
   await replayTranscripts(p);
   await p.addInitScript(instrument);
@@ -119,7 +119,7 @@ async function check(device){
     await p.tap("#hear-example");
     await expectVoice(1);
     assert.equal(clips.length,1,"The default pilot example should use one take");
-    assert.match(clips[0],/\/audio\/takes\/rt[0-9a-f]+\.mp3$/);
+    assert.match(clips[0],/\/audio\/takes\/rt[0-9a-f]+\.(?:mp3|ogg)$/);
     await p.tap("#hear-example");
     await p.dispatchEvent("#fs-ptt-btn","pointerdown",{buttons:1,pointerId:1});
     assert.equal(await p.evaluate(()=>navigator.audioSession.type),"auto");
@@ -146,7 +146,7 @@ async function randomFlight(scenario){
   const history=situations.map(m=>m.id).filter(id=>id!=="radio-"+scenario);
   await p.addInitScript(instrument,{scenario,history});
   let firstClip,attempts=0;
-  await p.route("**/*.mp3",async route=>{
+  await p.route("**/*.{mp3,ogg}",async route=>{
     const url=route.request().url();
     firstClip??=url;
     if(url===firstClip && ++attempts===1) {

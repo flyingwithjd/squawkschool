@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 import assert from "node:assert/strict";
 import {statSync} from "node:fs";
 import {marius} from "../radio/data/marius.js";
@@ -114,6 +115,6 @@ for(const voice of voices)for(const phraseId of Object.values(marius)){
   const id=controllerClip(voice,phraseId);
   assert.ok(!files.has(id));
   files.add(id);
-  assert.ok(statSync(new URL("../radio/audio/"+id+".mp3",import.meta.url)).size>500,id);
+  assert.ok(statSync(new URL("../radio/audio/"+audioFile(id),import.meta.url)).size>500,id);
 }
 console.log(voices.length,"controller voices,",files.size,"clips, role separation, radio traffic and saved assignments passed");

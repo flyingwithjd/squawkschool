@@ -11,7 +11,7 @@ import {indexFor,recordingKey,prepareBank} from "../radio/js/recordings.js";
 import {radioPrefixes,spellString,VALID_LETTERS} from "../radio/js/callsign.js";
 
 export function takeMs(bytes,id){
-  if(id.startsWith("takes/op"))return Math.round(opusTrack(bytes).samples/48);
+  if(bytes.length>=4&&bytes[0]===79&&bytes[1]===103&&bytes[2]===103&&bytes[3]===83)return Math.round(opusTrack(bytes).samples/48);
   const window=sampleWindow(bytes);
   if(!window)throw Error("Unexpected MP3 header for "+id);
   return Math.round(window.samples/24);

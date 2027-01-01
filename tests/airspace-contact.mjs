@@ -33,5 +33,5 @@ await diagramTest(async({p,open,press,fit})=>{
   assert.equal(recordings[2],recordings[3]);
   await navigateSchool(p, "/course");
   await p.waitForFunction(()=>window.takes.every(t=>t.paused));
-  assert(requests.length>=3 && requests.every(r=>/\/takes\/\w+\.mp3$/.test(r)));
+  assert(requests.length>=3 && requests.every(r=>/\/takes\/\w+\.(?:mp3|ogg)$/.test(r)));
 });

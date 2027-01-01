@@ -38,7 +38,7 @@ function add(speaker,voice,phrases) {
     const spoken = teaching.get(text) ?? text;
     const file="v"+createHash("sha256").update(voice+"|"+spoken).digest("hex").slice(0,12);
     dict[text]=file;
-    if(!existsSync("radio/audio/"+file+".mp3")) jobs.push([file,voice,spoken]);
+    if(!existsSync("radio/audio/"+file+".ogg")&&!existsSync("radio/audio/"+file+".mp3")) jobs.push([file,voice,spoken]);
   }
 }
 // Mirror complete pattern groups at Butler County for the same cadence.

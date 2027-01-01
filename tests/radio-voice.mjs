@@ -2,6 +2,7 @@ import {replayTranscripts} from "./fixtures/radio-transcripts.mjs";
 import {createRequire} from "module";
 import assert from "node:assert/strict";
 const {chromium}=createRequire(import.meta.url)("playwright-core");
+const base=process.env.RADIO_URL || "http://127.0.0.1:8765/radio/classic.html";
 const b=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
 try {
  const p=await b.newPage({viewport:{width:390,height:844}});
@@ -10,7 +11,7 @@ try {
  p.on("pageerror",e=>errors.push(e));
  await replayTranscripts(p);
  // Exercise the mocked device voice without waiting for real recordings.
- await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
+ await p.route("**/radio/audio/**/*.{mp3,ogg}",r=>r.abort());
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
    const tower=location.search.includes("radio-continue");
@@ -35,7 +36,7 @@ try {
    if(practice) speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),10)};
  });
  async function resumePattern(runway,final=false){
-   await p.goto("http://127.0.0.1:8765/radio/?legacy="+runway+(final?"&final":""));
+   await p.goto(base+"?legacy="+runway+(final?"&final":""));
    await p.click("#launch");
    await p.waitForSelector("#fs-ptt-btn");
    assert.deepEqual(await p.evaluate(()=>[window.__rd.airport.id,window.__rd.airport.activeRunway,window.__rd.step.id]),["KSQF",String(runway),final?"pf-final":"pf-downwind"]);
@@ -83,7 +84,7 @@ try {
  assert.match(await p.innerText(".fs-hint"),/Runway two four/i);
  await say("Butler County traffic Skyhawk 1 foxtrot whiskey taking Runway 24 for departure to the south Butler County");
  assert.match(await p.innerText(".fs-fb"),/Excellent/);
- await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-inbound");
+ await p.goto(base+"?flight=sqf-inbound");
  await say("Twin Star traffic Skyhawk 831 Fox Trot whiskey 10 miles north east at 4500 inbound for right downwind Runway 30 squat traffic");
  assert.match(await p.innerText(".fs-fb"),/✓ Position/);
  await p.click("#fs-edit-heard");
@@ -99,7 +100,7 @@ try {
  await p.click("#fs-reset");
  await p.click("#confirm-reset");
  assert.deepEqual(await p.evaluate(()=>[window.__rd.state.stepIdx,window.__rd.state.attempts.length]),[0,0]);
- await p.goto("http://127.0.0.1:8765/radio/?flight=sqf-pattern-first&clipped");
+ await p.goto(base+"?flight=sqf-pattern-first&clipped");
  const clipped="Butler County traffic Skyhawk 172 Sierra Pop left downwind runway 24 Butler County";
  await say(clipped);
  assert.match(await p.innerText(".fs-fb"),/Excellent · 100%/);
@@ -152,7 +153,7 @@ try {
    if(opening==="squawkfield")await p.click("#fs-retry-btn");
  }
  async function openCall(id){
-   await p.goto("http://127.0.0.1:8765/radio/?flight="+id);
+   await p.goto(base+"?flight="+id);
    await p.waitForSelector("#fs-dock");
    const play=p.locator("#fs-listen-next").filter({hasText:"Play call"});
    if(await play.isVisible())await play.click();

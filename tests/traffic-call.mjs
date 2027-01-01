@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 
@@ -31,7 +32,7 @@ for(const n of runways) for(const side of ["left","right"]) {
     for(const voice of Object.keys(pilotVoices)) {
       const clips=voiceParts(t.text,"pilot",voice);
       assert.ok(clips?.length,voice+" "+t.text);
-      for(const id of clips) assert.ok(existsSync(new URL("../radio/audio/"+id+".mp3",import.meta.url)),id);
+      for(const id of clips) assert.ok(existsSync(new URL("../radio/audio/"+audioFile(id),import.meta.url)),id);
     }
     all.push(t.text);
   }
@@ -128,7 +129,7 @@ try {
       await start(v.locator(".call-next"));
     }
     if(useAudio){
-      await p.route("**/radio/audio/**/*.mp3",route=>route.abort());
+      await p.route("**/radio/audio/**/*.{mp3,ogg}",route=>route.abort());
       await start(btn("Hear call"));
       await v.locator(".listen-status").getByText(/unavailable/i).waitFor();
       await start(v.locator(".call-location").first());

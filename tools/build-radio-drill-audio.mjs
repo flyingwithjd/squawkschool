@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 // Run after packaging. A fixed listening question can recover from a
 // missing voice index using its station's exact recording. Reuse the MP3
 // instead of generating duplicates in every offline phrase bank.
@@ -19,7 +20,7 @@ for(const q of questions){
   const name=indexFor(role,null,towerStations[q.towerId]?.name);
   if(!banks.has(name))banks.set(name,prepareBank(name,JSON.parse(readFileSync(audio(recordings[name]+".json"),"utf8"))));
   const line=recordedLine(banks.get(name),q.text,role);
-  if(line?.length!==1 || !existsSync(audio(line[0]+".mp3")))throw Error("Missing "+name+" drill recording for "+q.text);
+  if(line?.length!==1 || !existsSync(audio(audioFile(line[0]))))throw Error("Missing "+name+" drill recording for "+q.text);
   drills[q.text]=line[0];
 }
 const out=fixed+",\n"+marker+"\n"+JSON.stringify(drills,null,2).slice(2,-2)+"\n};\n";

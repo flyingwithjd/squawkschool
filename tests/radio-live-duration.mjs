@@ -15,7 +15,7 @@ const banks=new Map(),clips=new Map(),prefixes=new Map();
 function length(file){
   if(!clips.has(file)){
     const bytes=audio(audioFile(file));
-    if(file.startsWith("takes/op")){
+    if(audioFile(file).endsWith(".ogg")){
       const {samples}=opusTrack(bytes);
       clips.set(file,samples/48000);
     }else{

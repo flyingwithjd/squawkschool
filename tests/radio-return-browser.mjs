@@ -17,7 +17,7 @@ try{
     }));
     speechSynthesis.speak=u=>{u.onstart?.();setTimeout(()=>u.onend?.(),15)};
   });
-  await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
+  await p.route("**/radio/audio/**/*.{mp3,ogg}",r=>r.abort());
   async function ready(last){
     try{
       const result=await p.waitForFunction(prev=>{

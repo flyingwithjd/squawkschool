@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 import assert from "node:assert/strict";
 import {existsSync} from "node:fs";
 import {diagramTest} from "./viz-driver.mjs";
@@ -7,7 +8,7 @@ import {voiceParts} from "../radio/js/voice-pack.js";
 for(const {line,station} of calls){
   const ids=voiceParts(line,station.role,null,station.speaker);
   assert.ok(ids?.length,line);
-  for(const id of ids)assert.ok(existsSync(new URL("../radio/audio/"+id+".mp3",import.meta.url)),id);
+  for(const id of ids)assert.ok(existsSync(new URL("../radio/audio/"+audioFile(id),import.meta.url)),id);
 }
 const locations=["West ramp","Short of 18","Short of 18","Short of 27","Lined up","Departing"];
 await diagramTest(async({p,open,width,fit,press})=>{

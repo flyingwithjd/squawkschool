@@ -23,7 +23,7 @@ try{
     const start=AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start=function(...args){
       // Ignore the looping static bed, squelch and unlock clips.
-      if(!this.loop && this.buffer?.duration>.65 && args.length<=1)window.takes.push(this.buffer.duration);
+      if(!this.loop && this.buffer?.duration>.65 && args.length<=2 && (args[1]??0)===0)window.takes.push(this.buffer.duration);
       return start.apply(this,args);
     };
   },store);

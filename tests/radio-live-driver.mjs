@@ -102,7 +102,7 @@ export function pilot(options,idle=0){
       if(air.busy||w.pending||w.done||w.now<next)continue;
       if(stop(w,flight))return;
       if(w.need==="tune"){assert.ok(flight.changeStation(w.handoff));continue;}
-      const go=flight.mission.around&&!flight.pilotFinalGo&&w.own.phase==="final";
+      const go=!!w.runwayConflict||flight.goAroundDue;
       if(w.need==="listen"&&!w.question&&!go)continue;
       if(w.need==="departure"&&!w.field.tower&&(w.blocked||w.ahead))continue;
       seen.add(w.need);stations.add(w.station);

@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 import {createRequire} from "module";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -16,7 +17,7 @@ try{
  const errors=[];
  p.on("pageerror",e=>errors.push(e));
  // Exercise the mocked device voice without waiting for real recordings.
- await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
+ await p.route("**/radio/audio/**/*.{mp3,ogg}",r=>r.abort());
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
    localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N576Y",light:true,pilotVoice:"am_onyx"}));
@@ -89,9 +90,9 @@ try{
  await send("Negative contact, Skyhawk 576Y");
  await p.waitForFunction(()=>window.__rd.state.stepIdx===2);
  assert.match((await log()).at(-1),/extend downwind/i);
- await p.unroute("**/radio/audio/**/*.mp3");
+ await p.unroute("**/radio/audio/**/*.{mp3,ogg}");
  const requested=[];
- p.on("request",r=>{if(r.url().endsWith(".mp3"))requested.push(r.url().split("/").at(-1))});
+ p.on("request",r=>{if(/\.(?:mp3|ogg)$/.test(r.url()))requested.push(r.url().split("/").at(-1))});
  await open("sqf-pattern-first");
  await send(line);
  await p.waitForFunction(()=>window.naturalStarted);
@@ -100,7 +101,7 @@ try{
  const verifyRequest=text=>{
    const pieces=recordedLine(bank,text,"pilot");
    assert.ok(pieces?.length);
-   for(const id of pieces)assert.ok(requested.includes(id.split("/").at(-1)+".mp3"),id);
+   for(const id of pieces)assert.ok(requested.includes(audioFile(id).split("/").at(-1)),id);
  };
  verifyRequest(spokenPilotCall(line,cs));
  await p.click("#fs-retry-btn");
@@ -120,7 +121,7 @@ try{
  await p.waitForFunction(()=>window.naturalStarted);
  verifyRequest("Traffic in sight, Skyhawk Five Seven Six Yankee");
  assert.deepEqual(await log(),beforeReply);
- await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
+ await p.route("**/radio/audio/**/*.{mp3,ogg}",r=>r.abort());
  await open("sqr-cold-dep");
  await p.click("#fs-listen-next");
  await p.waitForFunction(()=>window.__rd.step.id==="call-ground");

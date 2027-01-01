@@ -1,14 +1,14 @@
-import {initialHeading} from "./runways.js?v=f7f5ec18ac";
+import {initialHeading} from "./runways.js?v=6800e5bb3c";
 // Optional terminal radar advisories at the simulated Liberty field.
 // AIM 4-1-18 and 4-2. JO 7110.65 5-6, 5-8, 7-6 and 7-7.
 // Readbacks are checked against the instruction received on this frequency.
 // Flight director targets change only after the pilot accepts that instruction.
-import {point,TrackedAircraft} from "../radio/js/frequency-motion.js?v=f7f5ec18ac";
-import {trafficStatus} from "../radio/js/pilot-meaning.js?v=f7f5ec18ac";
-import {directions} from "../radio/js/frequency-pilot.js?v=f7f5ec18ac";
-import {altitudeWords} from "../radio/js/altitude-coach.js?v=f7f5ec18ac";
-import {draw} from "./channel.js?v=f7f5ec18ac";
-import {radarCodes,radarFrequency,radarName,vectorHeights,levels,turnAmounts,firstHeadings,headingText,headingWords,numberWords,departingTraffic} from "./radar-lines.js?v=f7f5ec18ac";
+import {point,TrackedAircraft} from "../radio/js/frequency-motion.js?v=6800e5bb3c";
+import {trafficStatus} from "../radio/js/pilot-meaning.js?v=6800e5bb3c";
+import {directions} from "../radio/js/frequency-pilot.js?v=6800e5bb3c";
+import {altitudeWords} from "../radio/js/altitude-coach.js?v=6800e5bb3c";
+import {draw} from "./channel.js?v=6800e5bb3c";
+import {radarCodes,radarFrequency,radarName,vectorHeights,levels,turnAmounts,firstHeadings,headingText,headingWords,numberWords,departingTraffic} from "./radar-lines.js?v=6800e5bb3c";
 
 const vfr=/\bv ?f ?r\b/;
 const service=/\b(?:flight follow(?:ing)?|(?:traffic|radar|flight) (?:advisory|advisories|following|service|information)|(?:radar )?vectors?(?: for| to| please|$)|request (?:squawk|a code))\b/;

@@ -1,6 +1,6 @@
-import {practiceDeck,readWords,checkReading} from "./phonetics.js?v=f7f5ec18ac";
-import {microphone,localWords,playback} from "./practice-audio.js?v=f7f5ec18ac";
-import {icon} from "./icons.js?v=f7f5ec18ac";
+import {practiceDeck,readWords,checkReading} from "./phonetics.js?v=6800e5bb3c";
+import {microphone,localWords,playback} from "./practice-audio.js?v=6800e5bb3c";
+import {icon} from "./icons.js?v=6800e5bb3c";
 
 const $=id=>document.getElementById(id);
 const phrase="172SP";

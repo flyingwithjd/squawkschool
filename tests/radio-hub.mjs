@@ -13,7 +13,7 @@ try {
  p.on("pageerror",e=>{errors.push(e);console.error(e)});
  p.setDefaultTimeout(5500);
  // Exercise the mocked device voice without waiting for real recordings.
- await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
+ await p.route("**/radio/audio/**/*.{mp3,ogg}",r=>r.abort());
  await p.addInitScript(()=>{
    localStorage.setItem("sqs.access","1");
    if(!localStorage.getItem("sqs.radio.v1")) localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N831FW",inputMode:"type",light:true,runways:{field:21,tower:35}}));

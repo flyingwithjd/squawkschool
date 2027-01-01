@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 import assert from "node:assert/strict";
 import {statSync} from "node:fs";
 import {marius} from "../radio/data/marius.js";
@@ -7,7 +8,7 @@ import {voiceParts} from "../radio/js/voice-pack.js";
 const clips=new Set(Object.values(marius));
 for(const id of clips){
   assert.match(id,/^m[0-9a-f]{12}$/);
-  assert.ok(statSync(new URL("../radio/audio/"+id+".mp3",import.meta.url)).size>500,id);
+  assert.ok(statSync(new URL("../radio/audio/"+audioFile(id),import.meta.url)).size>500,id);
 }
 function controller(text,role){
   const ids=voiceParts(text,role);

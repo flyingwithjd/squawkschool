@@ -13,14 +13,17 @@ import {recordings} from "../radio/data/recordings.js";
 import {indexFor,prepareBank,recordedLine} from "../radio/js/recordings.js";
 
 const read=file=>readFileSync(new URL("../radio/audio/"+file,import.meta.url));
+import {audioFile} from "../radio/js/voice-pack.js";
+import {checkCompressed} from "./radio-compact-bank.mjs";
+checkCompressed();
 const seen=new Set();
 for(const field of frequencyFields){
   for(const line of channelBook(field).values()){
     const key=field.id+"/"+line.key,ref=frequencyTakes[key];
     assert.match(ref,/^takes\/rt[a-f0-9]{16}$/,key);
-    const data=read(ref+".mp3");
+    const filename=audioFile(ref),data=read(filename);
     assert.ok(data.byteLength>900,key);
-    assert.equal(ref.slice(-16),createHash("sha256").update(data).digest("hex").slice(0,16),key);
+    if(filename.endsWith(".mp3"))assert.equal(ref.slice(-16),createHash("sha256").update(data).digest("hex").slice(0,16),key);
     if(!line.who)assert.equal(line.voice,line.station==="tower"?"James":"af_kore");
     if(!field.tower){
       assert.equal(line.station,"ctaf");

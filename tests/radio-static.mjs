@@ -78,7 +78,7 @@ try{
   }
   // Start offline with two voices. Both aircraft share the same traffic
   // role. Neither can change speaker when its next MP3 becomes available.
-  await p.route("**/*.mp3",r=>r.abort());
+  await p.route("**/*.{mp3,ogg}",r=>r.abort());
   const first=await p.evaluate(async()=>{
     const {createRadioAudio}=await import("./js/audio.js");
     const player=createRadioAudio();
@@ -97,7 +97,7 @@ try{
   assert.ok(first[0][0] && first[1][0]);
   assert.notEqual(first[0][1],first[1][1]);
   assert.deepEqual(first[2],[false,null],"never reuse a voice for a third aircraft");
-  await p.unroute("**/*.mp3");
+  await p.unroute("**/*.{mp3,ogg}");
   const next=await p.evaluate(async()=>[
     await callPilot("Cirrus six two sierra, on the go Runway three zero"),
     await callPilot("Bonanza eight eight bravo, on the go Runway three zero")

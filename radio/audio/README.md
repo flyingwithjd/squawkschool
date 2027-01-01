@@ -32,6 +32,12 @@ The live receiver uses 16 kHz mono Opus in an Ogg container for its own calls. F
 
 Browsers try native decoding first. Older browsers can use the local [opus-decoder](https://github.com/eshaz/wasm-audio-decoders) fallback. The vendored file comes from `opus-decoder@0.7.12` on npm (tarball SHA-256 `da533b53ee80a0c98c58f2ea9e37221c21025145f0b0037def38ae1a31c3d5dc`). The browser bundle has its final source map comment removed and the `.mjs` extension. Keep the file byte-for-byte when copying it. See [license notices](../../LICENSES/Opus-Decoder.txt). Exercise native and fallback playback with `tests/radio-live-opus-browser.mjs` and timing with `tests/radio-live-airtime-browser.mjs`.
 
+## Compact recordings
+
+Use `audioFile(id)` from `radio/js/voice-pack.js` for every runtime file lookup. Classic lesson recordings and reusable phrase fragments keep their original IDs across encodings. Their IDs refer to the source recordings. The corresponding compressed files have the same stem and an `.ogg` extension. The few MP3s used through direct audio URLs, interference cues and the three demonstration calls are listed in the resolver. The original `op` files still use their own content hashes.
+
+The compact pack uses mono Opus voice encoding with 40 ms packets. Longer transmissions use 12 kbps at an 8 kHz sample rate. Short clips get at least 16 kbps at 16 kHz. Preserve the original boundaries so readbacks and runway actions stay synchronized. Work from the original master when revising audio. Keep the old master outside the published tree after validation.
+
 ## Guided trainer transmissions
 
 The local trainer uses a stable synthetic cast. Tower uses Jamie (James preset) at Liberty Municipal, Jeffrey at Squawk Regional and Nick at Squawk International. Ground uses Kore from Kokoro at every field, including for custom registrations and phrase fallback. Approach and Departure use Kyutai TTS with donated voice presets 3973 and Greggy. See [voice credits](credits.txt). Check the separate permissions for legacy speakers before commercial distribution.
@@ -42,7 +48,7 @@ Register new speakers in that file before regenerating recordings. `tools/radio-
 
 Traffic uses exact recordings. If a pilot’s first recording is unavailable, the trainer can reserve an unused device voice for that pilot for the entire flight. If no distinct voice is available or a later recording for an established pilot is missing, the trainer reports unavailable audio.
 
-The browser fetches one small index per active role, then requests the matching MP3. An exact transmission wins. With a different student ID the trainer can join an address to a whole instruction in the same voice. Student examples can have the callsign in the middle or at the end. Weather uses four AWOS or five ATIS sections because the observation changes on each flight. Only complete matches play. Other roles can fall back to original recordings or device speech if a take is missing. The microphone and recognition model are independent of this library.
+The browser fetches one small index per active role, then requests the matching recording. An exact transmission wins. With a different student ID the trainer can join an address to a whole instruction in the same voice. Student examples can have the callsign in the middle or at the end. Weather uses four AWOS or five ATIS sections because the observation changes on each flight. Only complete matches play. Other roles can fall back to original recordings or device speech if a take is missing. The microphone and recognition model are independent of this library.
 
 Generate the script inventory from the current missions, encounters, drills, previews and weather. Render on a workstation with FFmpeg, NumPy and the matching local model. Use Pocket TTS 4.0.1 with the non-cloning checkpoint in one environment and kokoro-onnx with model.onnx and voices.bin in another.
 

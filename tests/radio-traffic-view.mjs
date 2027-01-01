@@ -105,7 +105,7 @@ try {
   // A4. Control how long the radio stays keyed, including during Replay.
   await page.setViewportSize({width:1396,height:860});
   await page.emulateMedia({reducedMotion:"no-preference"});
-  await page.route("**/radio/audio/**/*.mp3",r=>r.abort());
+  await page.route("**/radio/audio/**/*.{mp3,ogg}",r=>r.abort());
   await page.addInitScript(()=>{
     speechSynthesis.speak=u=>{
       u.onstart?.();

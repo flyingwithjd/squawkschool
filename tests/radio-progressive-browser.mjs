@@ -10,7 +10,7 @@ async function navigate(id,progressive,live=false){
   const errors=[];
   p.on("pageerror",e=>errors.push(e.message));
   p.setDefaultTimeout(8500);
-  await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
+  await p.route("**/radio/audio/**/*.{mp3,ogg}",r=>r.abort());
   await p.addInitScript(live=>{
     localStorage.setItem("sqs.access","1");
     localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N172SP",mode:live?"checkride":"practice",light:true}));

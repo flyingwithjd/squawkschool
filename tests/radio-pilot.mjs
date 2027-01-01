@@ -63,7 +63,8 @@ try{
  const prepare=async words=>p.evaluate(async files=>{
    window.played=null;
    const ctx=window.testAudio??=new AudioContext();
-   window.testClips=await Promise.all(files.map(async f=>ctx.decodeAudioData(await(await fetch("./audio/"+f+".mp3")).arrayBuffer())));
+   const player=await import("/radio/js/voice-pack.js");
+   window.testClips=await Promise.all(files.map(file=>player.composeVoice(ctx,[file],new AbortController().signal)));
  },words.map(w=>{assert.ok(phrases.pilot[w],w);return phrases.pilot[w]}));
  async function say(btn,words){
    await prepare(words);

@@ -2,11 +2,11 @@
 // The model hears only the plan. All station, identity, intersection,
 // position, ATIS, runway, readiness and movement words are graded as sent.
 // This has no entry point while reading back any clearance.
-import {inquiry} from "./departure-queue.js?v=f7f5ec18ac";
-import {departureBearing} from "../radio/js/departure.js?v=f7f5ec18ac";
-import {requestWords as clean,requestIds,confidentChoice,pendingChoice} from "./request-parts.js?v=f7f5ec18ac";
-import {uncertainPlan} from "./current-speaker.js?v=f7f5ec18ac";
-import {supportedRequest} from "./suggest.js?v=f7f5ec18ac";
+import {inquiry} from "./departure-queue.js?v=6800e5bb3c";
+import {departureBearing} from "../radio/js/departure.js?v=6800e5bb3c";
+import {requestWords as clean,requestIds,confidentChoice,pendingChoice} from "./request-parts.js?v=6800e5bb3c";
+import {uncertainPlan} from "./current-speaker.js?v=6800e5bb3c";
+import {supportedRequest} from "./suggest.js?v=6800e5bb3c";
 const numeral="(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|niner)";
 const taking=new RegExp("\\b(?:taking|departing|taking off (?:on|from)|taking off|entering) (?:the )?runway (?:(?:(?:zero|oh|one|two|three) )?"+numeral+"|[0-3]?\\d)\\b");
 const avoid=/\b(?:go around|missed approach|cleared|clearance|enter|entering|rolling|will roll|land now|runway|taxi|cross(?:ing)?|taxiing|taxiway|hold|short|traffic in sight|line up|flight following|advisories|radar|heading [a-z]*\d|immediate|frequency|squawk|transponder|repeat|say again|stand ?by|standby|delay|ready|before we|give us|minutes?|seconds?|moments?|need more|not yet|unable|emergency|mayday|pan pan|fire|problem|trouble|failure|returning|fuel|wind check|on course|back taxi|progressive|hotel|run up|brakes)\b/;

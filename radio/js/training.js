@@ -1,14 +1,14 @@
-import {towerStations} from "./controller-voices.js?v=f7f5ec18ac";
-import {validPilotVoice} from "./voice-info.js?v=f7f5ec18ac";
-import {buildCallsign} from "./callsign.js?v=f7f5ec18ac";
-import {horizon,rose} from "../../js/views/illustrations.js?v=f7f5ec18ac";
-import {runwayPlan} from "../data/runways.js?v=f7f5ec18ac";
-import { lessons } from "../data/decisions.js?v=f7f5ec18ac";
-import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=f7f5ec18ac";
-import { esc } from "../../js/core/util.js?v=f7f5ec18ac";
-import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=f7f5ec18ac";
-import {practiceLibrary} from "./practice-library.js?v=f7f5ec18ac";
-import {flightSelection} from "../data/selection.js?v=f7f5ec18ac";
+import {towerStations} from "./controller-voices.js?v=6800e5bb3c";
+import {validPilotVoice} from "./voice-info.js?v=6800e5bb3c";
+import {buildCallsign} from "./callsign.js?v=6800e5bb3c";
+import {horizon,rose} from "../../js/views/illustrations.js?v=6800e5bb3c";
+import {runwayPlan} from "../data/runways.js?v=6800e5bb3c";
+import { lessons } from "../data/decisions.js?v=6800e5bb3c";
+import { questions,startDrill,identificationRound,phoneticRound } from "./drills.js?v=6800e5bb3c";
+import { esc } from "../../js/core/util.js?v=6800e5bb3c";
+import {AIRPORTS,course,stages,journey} from "../data/directory.js?v=6800e5bb3c";
+import {practiceLibrary} from "./practice-library.js?v=6800e5bb3c";
+import {flightSelection} from "../data/selection.js?v=6800e5bb3c";
 
 export const {stageOf,nextFlight}=flightSelection(stages,course,journey);
 
@@ -379,7 +379,7 @@ export function bindTraining({main,store,audio,save,launch,home,recognizer,singl
       status.textContent="Loading calls…";
       status.hidden=false;
       try{
-        replies=await import("./reply-round.js?v=f7f5ec18ac");
+        replies=await import("./reply-round.js?v=6800e5bb3c");
         if(!status.isConnected || token!==attempt)return;
       }catch{
         if(status.isConnected&&token===attempt)status.textContent="Couldn’t load these calls. Try again when you’re connected.";

@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 
@@ -52,8 +53,8 @@ try {
         return original.apply(this,args);
       };
     });
-    let mp3=[];
-    p.on("request",r=>{if(r.url().includes(".mp3"))mp3.push(r.url());});
+    let voiceRequests=[];
+    p.on("request",r=>{if(/\.(?:mp3|ogg)$/.test(r.url()))voiceRequests.push(r.url());});
     await p.goto(home+"/lesson/rc1/phon");
     const v=p.locator(".radio-words");
     const btn=name=>v.getByRole("button",{name,exact:true});
@@ -73,10 +74,10 @@ try {
     assert.equal(await input.inputValue(),"N172SP");
     assert.equal(await line.textContent(),"November One Seven Two Sierra Papa");
     await check();
-    assert.deepEqual(mp3,[]);
+    assert.deepEqual(voiceRequests,[]);
     await tap(btn("Hear Sierra"));
     await btn("Stop audio").waitFor();
-    assert.ok(mp3.some(url=>url.includes(voiceParts("Sierra","pilot","am_onyx")[0])));
+    assert.ok(voiceRequests.some(url=>url.includes(voiceParts("Sierra","pilot","am_onyx")[0])));
     await btn("Hear all").waitFor();
     await tap(btn("Use Skyhawk"));
     assert.equal(await line.textContent(),"Skyhawk One Seven Two Sierra Papa");
@@ -134,13 +135,13 @@ try {
         const errors=[];
         for(let i=0;i<clips.length;i+=6)await Promise.all(clips.slice(i,i+6).map(async id=>{
           try {
-            const r=await fetch(new URL("/radio/audio/"+id+".mp3",document.baseURI));
+            const r=await fetch(new URL("/radio/audio/"+id,document.baseURI));
             const audio=await ctx.decodeAudioData(await r.arrayBuffer());
             if(!r.ok || audio.duration<.16 || !audio.getChannelData(0).some(v=>Math.abs(v)>.01))errors.push(id);
           }catch(e){errors.push(id+" "+e.message);}
         }));
         return errors;
-      },[...single]);
+      },[...single].map(audioFile));
       assert.deepEqual(failed,[]);
     }
     await p.close();

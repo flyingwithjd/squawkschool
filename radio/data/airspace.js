@@ -1,5 +1,5 @@
-import {controllerScript} from "./controller-calls.js?v=f7f5ec18ac";
-import {towerAtis,afterLanding} from "./regional.js?v=f7f5ec18ac";
+import {controllerScript} from "./controller-calls.js?v=6800e5bb3c";
+import {towerAtis,afterLanding} from "./regional.js?v=6800e5bb3c";
 // Airspace entry and surface movement exercises for the towered fields.
 const keyword=(label,...any)=>({label,any,critical:true});
 const runway={runway:"28R",runwayCritical:true};

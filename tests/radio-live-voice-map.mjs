@@ -20,7 +20,9 @@ import {AIRCRAFT_TYPES,buildCallsign,spellString} from "../radio/js/callsign.js"
 import {indexFor,prepareBank,recordedLine} from "../radio/js/recordings.js";
 import {recordings} from "../radio/data/recordings.js";
 
+import {checkCompressed} from "./radio-compact-bank.mjs";
 const scripts=process.argv.includes("--scripts");
+const converted=checkCompressed();
 const audio=path=>readFileSync(new URL("../radio/audio/"+path,import.meta.url));
 const hash=bytes=>createHash("sha256").update(bytes).digest("hex");
 const jobs=JSON.parse(execFileSync(process.execPath,["tools/radio-wind-calls.mjs"],{
@@ -33,8 +35,8 @@ function checkFile(id){
   assert.match(id,/^takes\/[a-z]{2}[a-f0-9]{16}$/);
   if(checked.has(id))return;
   const bytes=audio(audioFile(id));
-  assert.equal(id.slice(-16),hash(bytes).slice(0,16),id);
-  assert.ok(bytes.length>(id.startsWith("takes/op")?500:1100),id);
+  if(!converted.has(id))assert.equal(id.slice(-16),hash(bytes).slice(0,16),id);
+  assert.ok(bytes.length>(audioFile(id).endsWith(".ogg")?500:1100),id);
   if(!scripts)assert.equal(clipMs[id],takeMs(bytes,id),id);
   checked.add(id);
 }
@@ -55,7 +57,7 @@ function checkAddress(role,voice,text){
   if(!banks.has(name))banks.set(name,prepareBank(name,JSON.parse(audio(recordings[name]+".json"))));
   const clips=recordedLine(banks.get(name),text,role);
   assert.ok(clips?.length,id);
-  for(const part of clips)assert.ok(audio(part+".mp3").length>900,id);
+  for(const part of clips)assert.ok(takeMs(audio(audioFile(part)),part)>100,id);
   addresses.add(id);
 }
 const crews=[{tower:"James",ground:"af_kore"},{tower:"James",ground:"am_onyx"},

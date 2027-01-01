@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 // Exercise actual decodes without relying on system TTS, including a cold
 // weather request from a non-weather step.
 import assert from "node:assert/strict";
@@ -16,8 +17,8 @@ const canonical=s=>s.toLowerCase().replace(/[,.!?:]/g," ").replace(/\s+/g," ").t
 const wordsByFile=new Map();
 for(const bank of Object.values(weatherVoice)){
   for(const [words,file] of Object.entries(bank)){
-    const src=new URL("../radio/audio/"+file+".mp3",import.meta.url);
-    assert.ok(existsSync(src) && statSync(src).size>1000,file);
+    const src=new URL("../radio/audio/"+audioFile(file),import.meta.url);
+    assert.ok(existsSync(src) && statSync(src).size>500,file);
     assert.ok(!wordsByFile.has(file),file);
     wordsByFile.set(file,words);
   }

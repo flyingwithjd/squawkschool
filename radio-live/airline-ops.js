@@ -1,12 +1,12 @@
 // Passenger traffic shares the local runway, queue and simulated radio.
 // A flight number stays with the aircraft across all three frequencies.
-import {airlineLines,airlines} from "./airline-lines.js?v=f7f5ec18ac";
-import {airlinePath} from "./airline-paths.js?v=f7f5ec18ac";
-import {sharesRoad} from "./ground-routes.js?v=f7f5ec18ac";
-import {draw} from "./random.js?v=f7f5ec18ac";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=f7f5ec18ac";
-import {curve} from "../radio/js/frequency-motion.js?v=f7f5ec18ac";
-import {along,dist} from "./taxi-map.js?v=f7f5ec18ac";
+import {airlineLines,airlines} from "./airline-lines.js?v=6800e5bb3c";
+import {airlinePath} from "./airline-paths.js?v=6800e5bb3c";
+import {sharesRoad} from "./ground-routes.js?v=6800e5bb3c";
+import {draw} from "./random.js?v=6800e5bb3c";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=6800e5bb3c";
+import {curve} from "../radio/js/frequency-motion.js?v=6800e5bb3c";
+import {along,dist} from "./taxi-map.js?v=6800e5bb3c";
 
 // These are windows on the accelerated exercise clock, never ATC minima.
 const wakeWindow=75;

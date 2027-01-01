@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 import assert from "node:assert/strict";
 import {existsSync} from "node:fs";
 import {calls} from "../js/viz/handoff.js";
@@ -7,7 +8,7 @@ import {diagramTest} from "./viz-driver.mjs";
 for(const c of calls){
   const ids=voiceParts(c.line,c.role,null,c.speaker);
   assert.ok(ids?.length,c.line);
-  for(const clip of ids)assert.ok(existsSync(new URL("../radio/audio/"+clip+".mp3",import.meta.url)),clip);
+  for(const clip of ids)assert.ok(existsSync(new URL("../radio/audio/"+audioFile(clip),import.meta.url)),clip);
 }
 
 await diagramTest(async({p,width,press,open,fit})=>{

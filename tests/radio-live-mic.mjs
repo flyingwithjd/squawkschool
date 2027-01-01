@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 // Full push-to-talk path. Supply a local pilot recording through a browser
 // audio graph. No physical microphone, recognition stub, or network upload.
 import assert from "node:assert/strict";
@@ -59,7 +60,7 @@ export async function withMicrophone(tail,run){
         window.gap=gap;
         const ctx=window.ctx??=new AudioContext();
         if(files){
-          window.clips=await Promise.all(files.map(async file=>ctx.decodeAudioData(await(await fetch("../radio/audio/"+file+".mp3")).arrayBuffer())));
+          window.clips=await Promise.all(files.map(async file=>ctx.decodeAudioData(await(await fetch("../radio/audio/"+audioFile(file))).arrayBuffer())));
         }else{
           const {exampleParts,examplePauses}=await import("./example.js");
           const {decodeTake}=await import("./clip-time.js");

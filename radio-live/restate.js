@@ -1,8 +1,8 @@
 // A request for one item is still a request. Never fill in a readback.
 // Only use information that was transmitted to this aircraft, on this visit.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=f7f5ec18ac";
-import {speechTerms} from "./pilot-features.js?v=f7f5ec18ac";
-import {restatements} from "./restate-lines.js?v=f7f5ec18ac";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=6800e5bb3c";
+import {speechTerms} from "./pilot-features.js?v=6800e5bb3c";
+import {restatements} from "./restate-lines.js?v=6800e5bb3c";
 
 const parts={
   radarCode:["frequency","code"],vector:["heading","altitude"],

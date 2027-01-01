@@ -145,7 +145,7 @@ try{
   const errors=[];
   p.on("pageerror",e=>errors.push(e));
   await replayTranscripts(p);
-  await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
+  await p.route("**/radio/audio/**/*.{mp3,ogg}",r=>r.abort());
   await p.addInitScript(()=>{
     localStorage.setItem("sqs.access","1");
     localStorage.setItem("sqs.radio.v1",JSON.stringify({tail:"N172SP",mode:"practice",light:true,radioVolume:0,trafficVolume:0}));

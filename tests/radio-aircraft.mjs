@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {RADIO_AIRCRAFT,radioAircraft,buildCallsign} from "../radio/js/callsign.js";
@@ -33,7 +34,7 @@ for(const {names:prefixes} of RADIO_AIRCRAFT){
     }
   }
 }
-for(const id of names)assert.ok(existsSync(new URL("../radio/audio/"+id+".mp3",import.meta.url)),id);
+for(const id of names)assert.ok(existsSync(new URL("../radio/audio/"+audioFile(id),import.meta.url)),id);
 
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});

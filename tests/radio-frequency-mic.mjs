@@ -48,7 +48,8 @@ try{
     await p.evaluate(async files=>{
       window.playing=null;
       const ctx=window.ctx??=new AudioContext();
-      window.clips=await Promise.all(files.map(async file=>ctx.decodeAudioData(await(await fetch("./audio/"+file+".mp3")).arrayBuffer())));
+      const player=await import("/radio/js/voice-pack.js");
+      window.clips=await Promise.all(files.map(file=>player.composeVoice(ctx,[file],new AbortController().signal)));
     },files);
     const before=await p.evaluate(()=>__rd.frequency.calls);
     const mic=p.locator("#fq-ptt[aria-disabled=false]");

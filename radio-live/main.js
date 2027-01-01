@@ -1,15 +1,15 @@
-import {closingCall,announce} from "./last-call.js?v=f7f5ec18ac";
-import {nextStep,practiceHint} from "./guidance.js?v=f7f5ec18ac";
-import {tuner} from "./tuner.js?v=f7f5ec18ac";
-import {Flight,configuration,locationOf} from "./flight.js?v=f7f5ec18ac";
-import {compassName} from "./routes.js?v=f7f5ec18ac";
-import {pilotPanel} from "./pilot-panel.js?v=f7f5ec18ac";
-import {createChart} from "./chart.js?v=f7f5ec18ac";
-import {warmLanguage,coolLanguage} from "./service.js?v=f7f5ec18ac";
-import {Receiver} from "./receiver.js?v=f7f5ec18ac";
-import {callExamples} from "./call-examples.js?v=f7f5ec18ac";
-import {sheets} from "./sheets.js?v=f7f5ec18ac";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=f7f5ec18ac";
+import {closingCall,announce} from "./last-call.js?v=6800e5bb3c";
+import {nextStep,practiceHint} from "./guidance.js?v=6800e5bb3c";
+import {tuner} from "./tuner.js?v=6800e5bb3c";
+import {Flight,configuration,locationOf} from "./flight.js?v=6800e5bb3c";
+import {compassName} from "./routes.js?v=6800e5bb3c";
+import {pilotPanel} from "./pilot-panel.js?v=6800e5bb3c";
+import {createChart} from "./chart.js?v=6800e5bb3c";
+import {warmLanguage,coolLanguage} from "./service.js?v=6800e5bb3c";
+import {Receiver} from "./receiver.js?v=6800e5bb3c";
+import {callExamples} from "./call-examples.js?v=6800e5bb3c";
+import {sheets} from "./sheets.js?v=6800e5bb3c";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderLog,heightTrace} from "./ui.js?v=6800e5bb3c";
 
 const key="sqs.radio.live.v1";
 function read(name){

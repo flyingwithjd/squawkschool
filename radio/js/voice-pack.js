@@ -1,12 +1,13 @@
-import {controllerClip} from "./controller-voices.js?v=f7f5ec18ac";
-import {marius} from "../data/marius.js?v=f7f5ec18ac";
-import {phrases} from "../data/phrases.js?v=f7f5ec18ac";
-import {clipsByText} from "../data/natural.js?v=f7f5ec18ac";
-import {weatherVoice} from "../data/weather-voice.js?v=f7f5ec18ac";
-import {trafficBanks,visitors} from "../data/traffic.js?v=f7f5ec18ac";
+import {decodeOpus} from "../../radio-live/opus.js?v=6800e5bb3c";
+import {controllerClip} from "./controller-voices.js?v=6800e5bb3c";
+import {marius} from "../data/marius.js?v=6800e5bb3c";
+import {phrases} from "../data/phrases.js?v=6800e5bb3c";
+import {clipsByText} from "../data/natural.js?v=6800e5bb3c";
+import {weatherVoice} from "../data/weather-voice.js?v=6800e5bb3c";
+import {trafficBanks,visitors} from "../data/traffic.js?v=6800e5bb3c";
 
-import {validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=f7f5ec18ac";
-export {pilotVoices,validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=f7f5ec18ac";
+import {validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=6800e5bb3c";
+export {pilotVoices,validPilotVoice,spokenRadio,hasVoice} from "./voice-info.js?v=6800e5bb3c";
 
 // Match the entire spoken message in a single voice. Never substitute a similar
 // callsign or an adjacent runway when one piece of a recording is unavailable.
@@ -66,23 +67,43 @@ function cleanEight(c,part) {
   return clean;
 }
 
-export const audioFile=id=>id+(id.startsWith("takes/op")?".ogg":".mp3");
+// Keep direct lesson URLs, the frequency previews, timed interference
+// clips and one short voice fragment in MP3. All other shipped parts use
+// Opus. Original IDs still select exactly the same phrase and speaker.
+const directMP3=new Set([
+  "c1-michael-m7ce1ed861a2e",
+  "takes/mt5a955de2ff29116c",
+  "takes/mt7678a3021f489488",
+  "takes/mt88f99081dee3d34f",
+  "takes/mt9a34f4c3de8ad90b",
+  "takes/mta3051876f6a2162b",
+  "takes/mtab7be686f097f139",
+  "takes/mtfad8c8aefc97d2e1",
+  "takes/rt2e320bf85ca0e520",
+  "takes/rt3e26035651ea9694",
+  "takes/rt50d0e3f54566e71f",
+  "takes/rt6a50688dbd71c515",
+  "takes/rt71089c0971472320",
+  "takes/rt71cb83064fa6160c",
+  "takes/rt7c6009cdaa7f6ca9",
+  "takes/rt9524febb17f07a07"
+]);
+export const audioFile=id=>id+(directMP3.has(id)?".mp3":".ogg");
 
 async function loadPart(c,id,signal,decode) {
   const url=new URL("../audio/"+audioFile(id),import.meta.url);
   for(let attempt=0;;attempt++) {
     try {
       let response=await fetch(url,{signal,cache:attempt?"reload":"default"});
-      // A still-open lesson can finish as the bank moves from MP3 to Opus.
-      if(response.status===404&&url.pathname.endsWith(".mp3")){
-        url.pathname=url.pathname.slice(0,-4)+".ogg";
+      // A newly rendered line may still be a master during an inventory update.
+      if(response.status===404&&url.pathname.endsWith(".ogg")&&!id.startsWith("takes/op")){
+        url.pathname=url.pathname.slice(0,-4)+".mp3";
         response=await fetch(url,{signal});
       }
       if(!response.ok)throw Error("clip unavailable");
       const bytes=await response.arrayBuffer();
-      const ogg=url.pathname.endsWith(".ogg");
-      const part=decode?await decode(c,bytes):ogg?
-        await (await import("../../radio-live/opus.js?v=f7f5ec18ac")).decodeOpus(c,bytes):await c.decodeAudioData(bytes);
+      const part=decode?await decode(c,bytes):url.pathname.endsWith(".ogg")?
+        await decodeOpus(c,bytes):await c.decodeAudioData(bytes);
       const clip=roughEights.has(id) && part.duration>.3 ? cleanEight(c,part) : part;
       if(!hasVoice(clip))throw Error("silent clip");
       return clip;

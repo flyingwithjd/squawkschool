@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 import {createRequire} from "module";
 import assert from "node:assert/strict";
 const {chromium}=createRequire(import.meta.url)("playwright-core");
@@ -19,14 +20,14 @@ for(const {text} of questions) {
   if(isTrafficCall("traffic1",text)){
     const line=expected(text,"traffic1","traffic1");
     assert.equal(line?.length,1,text);
-    assert.ok(existsSync(new URL("../radio/audio/"+line[0]+".mp3",import.meta.url)),text);
+    assert.ok(existsSync(new URL("../radio/audio/"+audioFile(line[0]),import.meta.url)),text);
   }else assert.ok(clipsByText[text],text);
 }
-for(const id of Object.values(clipsByText))assert.ok(existsSync(new URL("../radio/audio/"+id+".mp3",import.meta.url)),id);
+for(const id of Object.values(clipsByText))assert.ok(existsSync(new URL("../radio/audio/"+audioFile(id),import.meta.url)),id);
 try {
   const p=await b.newPage({viewport:{width:390,height:844}});
   const errors=[],clips=[];
-  p.on("request",r=>{if(r.url().endsWith(".mp3"))clips.push(r.url())});
+  p.on("request",r=>{if(/\.(?:mp3|ogg)$/.test(r.url()))clips.push(r.url())});
   p.on("pageerror",e=>errors.push(e));
   p.setDefaultTimeout(7500);
   await p.addInitScript(()=>{
@@ -68,7 +69,7 @@ try {
   await p.unroute(catalog);
   await p.reload();
   await p.click("#audio-open");
-  const unavailable="**/radio/audio/takes/*.mp3";
+  const unavailable="**/radio/audio/takes/*.{mp3,ogg}";
   await p.route(unavailable,r=>r.abort());
   await p.selectOption("#controller-name","KSQM");
   await p.click("#natural-test");
@@ -87,7 +88,7 @@ try {
     assert.doesNotMatch(await p.innerText("#tower-preview-status"),/refresh/);
     const call=expected("November eight three one Foxtrot Whiskey, "+line,"tower-"+id.toLowerCase(),"tower");
     assert.ok(call?.length);
-    assert.deepEqual(clips.map(s=>s.split("/audio/").at(-1)).sort(),call.map(id=>id+".mp3").sort());
+    assert.deepEqual(clips.map(s=>s.split("/audio/").at(-1)).sort(),call.map(audioFile).sort());
     await p.click("#natural-test");
   }
   assert.equal(await p.locator("#natural").count(),0);
@@ -102,7 +103,7 @@ try {
     await p.click("#rd-voice-test");
     await p.waitForFunction(n=>window.started===n,total+i+1);
     const line=expected("Twin Star traffic, Skyhawk eight three one Foxtrot Whiskey, right downwind runway three zero, Twin Star.",id,"pilot");
-    assert.ok(line?.length && line.every(file=>clips.some(u=>u.endsWith("/"+file+".mp3"))),id);
+    assert.ok(line?.length && line.every(file=>clips.some(u=>u.endsWith("/"+audioFile(file)))),id);
     await p.click("#rd-voice-test");
   }
   await p.reload();
@@ -119,7 +120,7 @@ try {
   await p.click("#fs-exit");
   await p.waitForSelector("#launch");
   assert.equal(await p.evaluate(()=>window.spoken.length),0);
-  await p.route("**/*.mp3",r=>r.abort());
+  await p.route("**/*.{mp3,ogg}",r=>r.abort());
   // Resuming this same call uses the original recording even offline.
   const beforeResume=await p.evaluate(()=>window.started);
   await p.click("#launch");
@@ -136,8 +137,8 @@ try {
   assert.match(await p.evaluate(()=>window.spoken.at(-1)),/bonanza/i);
   // Real Tower traffic and Replay must use the exact same assigned voice,
   // even when the pilot's selected voice is also in the controller pool.
-  await p.unroute("**/*.mp3");
-  await p.route("**/*.mp3",route=>route.continue());
+  await p.unroute("**/*.{mp3,ogg}");
+  await p.route("**/*.{mp3,ogg}",route=>route.continue());
   clips.length=0;
   await p.goto(base);
   await p.click("[data-tab='7']");
@@ -194,7 +195,7 @@ try {
   },calls);
   assert.deepEqual(clips.map(url=>url.split("/audio/").at(-1)),
     ["traffic3-v2","traffic3","traffic3-v2"].flatMap(bank=>
-      calls.map(text=>expected(text,bank,"traffic3")[0]+".mp3")));
+      calls.map(text=>audioFile(expected(text,bank,"traffic3")[0]))));
   assert.deepEqual(errors,[]);
   console.log("Natural preview, playback, cancellation and fallback passed");
 } finally {await b.close()}

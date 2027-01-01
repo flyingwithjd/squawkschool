@@ -147,7 +147,7 @@ try {
     await post({ init: true });
     const context = new OfflineAudioContext(1, 1, 16000);
     const results = [];
-    const player = sets.some(set=>set.recorded) && await import("./js/voice-pack.js");
+    const player = await import("./js/voice-pack.js");
     for (const set of sets) {
       if (set.recorded) {
         // Assemble snippets exactly as in Hear example, with one short
@@ -159,7 +159,7 @@ try {
         continue;
       }
       const clips = await Promise.all(set.map(async file => {
-        const audio = await fetch("./audio/" + file + ".mp3");
+        const audio = await fetch("./audio/" + player.audioFile(file));
         return (await context.decodeAudioData(await audio.arrayBuffer())).getChannelData(0);
       }));
       // 200 ms of silence at each end, 40 ms between clips.

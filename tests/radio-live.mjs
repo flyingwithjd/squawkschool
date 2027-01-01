@@ -27,7 +27,7 @@ const errors=[];
 p.on("pageerror",e=>{errors.push(e.message);console.error(e)});
 p.setDefaultTimeout(7000);
 // Exercise the mocked device voice without waiting for real recordings.
-await p.route("**/radio/audio/**/*.mp3",r=>r.abort());
+await p.route("**/radio/audio/**/*.{mp3,ogg}",r=>r.abort());
 await p.addInitScript(history=>{
   localStorage.setItem("sqs.access","1");
   if(location.search.includes("twin"))history=history.filter(id=>id!=="radio-crosswind").concat("radio-distance");

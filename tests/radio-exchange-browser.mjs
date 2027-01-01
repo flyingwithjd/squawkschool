@@ -23,7 +23,7 @@ try{
     const originalFetch=window.fetch.bind(window);
     window.fetch=(resource,options)=>{
       const path=new URL(resource.url??resource,location.href).pathname;
-      if(path.includes("/radio/audio/")&&path.endsWith(".mp3"))
+      if(path.includes("/radio/audio/")&&/\.(?:mp3|ogg)$/.test(path))
         return Promise.reject(new TypeError("Test uses device speech"));
       return originalFetch(resource,options);
     };

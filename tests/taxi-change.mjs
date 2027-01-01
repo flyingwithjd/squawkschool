@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 // Exercise both clearances, the route change and a recoverable audio failure.
 // Real bundled speech is decoded. Disconnect before playback to keep QA quiet.
 import assert from "node:assert/strict";
@@ -9,7 +10,7 @@ import {voiceParts} from "../radio/js/voice-pack.js";
 for(const {line} of calls){
   const clips=voiceParts(line,station.role,null,station.speaker);
   assert.ok(clips?.length,line);
-  for(const id of clips)assert.ok(existsSync(new URL("../radio/audio/"+id+".mp3",import.meta.url)),id);
+  for(const id of clips)assert.ok(existsSync(new URL("../radio/audio/"+audioFile(id),import.meta.url)),id);
 }
 await diagramTest(async({p,open,width,press,fit})=>{
   const root=await open("gl4/incursion",".page-visual");

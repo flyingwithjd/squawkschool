@@ -1,9 +1,9 @@
 // A valid sequence of words can still be a question, a quotation or a
 // refusal. This pass can ONLY ask for clarification. The original parser
 // retains all authority, including the airplane, runway and route checks.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=f7f5ec18ac";
-import {uncertainReply,otherAircraft} from "./current-speaker.js?v=f7f5ec18ac";
-import {speechTerms} from "./pilot-features.js?v=f7f5ec18ac";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=6800e5bb3c";
+import {uncertainReply,otherAircraft} from "./current-speaker.js?v=6800e5bb3c";
+import {speechTerms} from "./pilot-features.js?v=6800e5bb3c";
 
 const monitored=new Set([
   "lineup","takeoff","land","via","taxiCopy","park","taxiLimit","cross","exitCross","exit","hold","limit","proceed",

@@ -1,3 +1,4 @@
+import {audioFile} from "../radio/js/voice-pack.js";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
@@ -17,7 +18,11 @@ import {runwayPlan} from "../radio/data/runways.js";
 import {towerAtis} from "../radio/data/regional.js";
 import {buildAwosBroadcast} from "../radio/data/missions.js";
 
+// Preserve integrity checks across encodings. Source MP3 IDs are content
+// hashes. Transcoded files are checked against a complete ID + byte digest.
+import {checkCompressed} from "./radio-compact-bank.mjs";
 const file=name=>new URL("../radio/audio/"+name,import.meta.url);
+checkCompressed();
 const banks={}, byId=new Map();
 for(const [name,src] of Object.entries(recordings)){
   const data=readFileSync(file(src+".json"));
@@ -25,9 +30,9 @@ for(const [name,src] of Object.entries(recordings)){
   const lines=JSON.parse(data);
   for(const [words,id] of Object.entries(lines)){
     assert.match(id,/^takes\/(?:mt|rt)[a-f0-9]{16}$/);
-    const mp3=readFileSync(file(id+".mp3"));
-    assert.ok(mp3.length>500,id);
-    assert.ok(id.endsWith(createHash("sha256").update(mp3).digest("hex").slice(0,16)),id);
+    const clip=readFileSync(file(audioFile(id)));
+    assert.ok(clip.length>500,id);
+    if(audioFile(id).endsWith(".mp3"))assert.ok(id.endsWith(createHash("sha256").update(clip).digest("hex").slice(0,16)),id);
     assert.equal(recordingKey(words),words);
   }
   const bank=prepareBank(name,lines);
@@ -119,7 +124,7 @@ for(const airport of ["KSQM","KSQR","KSQI"]){
     confirm(recordedLine(banks[name],changed,"ground"),changed,"ground");
     const fallback=voiceParts(text,"ground",null,roster.ground);
     assert.ok(fallback?.length && fallback.every(id=>id.startsWith("c1-af_kore-")),text);
-    for(const id of fallback)assert.ok(readFileSync(file(id+".mp3")).length>500,id);
+    for(const id of fallback)assert.ok(readFileSync(file(audioFile(id))).length>500,id);
   }
 }
 for(const [airportId,voice] of Object.entries({KSQM:"James",KSQR:"Jeffrey",KSQI:"Nick"})){
