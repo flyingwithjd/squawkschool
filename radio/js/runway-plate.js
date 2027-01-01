@@ -2,9 +2,9 @@
 // marking, stopped on the runway, and rolling are different pictures.
 // See AIM 2-3-5 and 4-3. Runway aligned for readability, not north up.
 import {art,draw,fill,group,pos,ring,aircraft,track,arrow,label,many,reciprocal,
-  gold,paper,blue,warn,mint,birds} from "./call-art.js?v=3f6b64518b";
+  gold,paper,blue,warn,mint,birds} from "./call-art.js?v=90d7710226";
 
-import {pathReplay} from "./call-motion.js?v=3f6b64518b";
+import {pathReplay} from "./call-motion.js?v=90d7710226";
 
 const asphalt="#364b5e",paint="#ffda62",ivory="#ebf1f7",night="#0b1622";
 const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}"/>`;

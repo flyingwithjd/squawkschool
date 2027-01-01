@@ -94,6 +94,8 @@ for(const [i,tail] of tails.entries()){
     "Skyhawk "+own+" correction "+other,
     "Skyhawk "+own+" correction "+w.cs.slangSpoken,
     "Skyhawk "+own+" correction niner three five",
+    "Skyhawk "+own+" sorry I mean November eight six",
+    "November "+own+" make that Skyhawk eight",
     "Skyhawk "+other+" correction Cherokee "+own,
     "Cherokee "+other+" correction "+own,
     "following the Skyhawk "+other+" correction "+own,

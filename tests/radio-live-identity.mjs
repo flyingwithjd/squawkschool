@@ -13,6 +13,72 @@ const ids=new Set(["172SP","2SP","5288B","88B","289FX","9FX","860QY","0QY","9484
 const dispute=(a,b,scores=[.55,.45])=>[{text:a,scores:[.43,.5]},{text:b,scores}];
 const select=(a,b,scores)=>selectCall(a,dispute(a,b,scores),ids);
 const full="skyhawk one seven two sierra papa";
+// A different phonetic ending can belong to a second caller. These
+// are the word and symbol outputs, before any controller decision.
+{
+  const mine=new Set(["172SP","2SP"]);
+  const other="november four one two mike";
+  const first={id:"172SP",score:.96},second={id:"412M",score:.83};
+  const group=[[first,second],[first]];
+  function doubt(line,heard=group){
+    const beam=[{text:line,scores:[.86,.74]}];
+    return disputedDigits(line,beam,mine,heard);
+  }
+  const runway="cleared to land runway one four right";
+  const call=runway+" "+full;
+  for(const type of ["november","skyhawk","piper","twin star","vision jet"]){
+    const secondCall=type+" four one two mike";
+    for(const bridge of ["so","three","start turning","uh"]){
+      assert.ok(doubt(call+" "+bridge+" "+secondCall),bridge);
+    }
+    assert.ok(doubt(full+" was at taxi clearance for "+secondCall));
+    assert.ok(doubt(full+" six "+secondCall+" "+runway));
+    assert.ok(!doubt(secondCall+" sorry i mean "+full+" "+runway,[[second,first],[first]]));
+  }
+  assert.ok(doubt(call+" sorry a skyhawk clipped two mike",[[first],[first]]));
+  assert.ok(doubt("liberty ground "+full+" make traffic "+other+" at the ramp ready to taxi with traffic"));
+  assert.ok(!doubt(call+" make traffic "+other+" on short final"));
+  assert.ok(!doubt(call+" we have "+other+" sight"));
+  assert.ok(!doubt(call+" i have "+other+" still in sight"));
+  assert.ok(doubt(call+" "+other+" we have the weather"));
+  for(const cue of ["following","behind","giving way to","next to","waiting for","waiting four",
+      "holding for","holding four","holding short for","ready for","negative contact"]){
+    const request="liberty ground "+full+" "+cue+" "+other+" at the ramp ready to taxi";
+    assert.ok(!doubt(request),request);
+  }
+  for(const phrase of ["is crossing","on short final","passing left to right","on the runway","in sight"]){
+    const report=call+" "+other+" "+phrase;
+    assert.ok(!doubt(report),report);
+  }
+  for(const phrase of ["with information","hold short of taxiway","taxi via","at taxiway"]){
+    assert.ok(!doubt(full+" "+phrase+" november four mike request taxi"),phrase);
+  }
+  assert.ok(!doubt(call+" november one seven two sierra papa"));
+  assert.ok(!doubt(call+" "+other,[[first,{...second,score:.15}],[]]));
+  assert.ok(!doubt(call+" "+other,[[second,first],[]]));
+  for(const cue of ["correction","emergency","going around","mayday","pan pan"]){
+    assert.ok(!doubt(cue+" "+call+" "+other));
+  }
+}
+
+// One decoder split “niner” into “niner nine”. A six-character
+// competitor loses only when every symbol reading and the total
+// word scores both agree. A plausible longer ID still needs a retry.
+{
+  const heard="skyhawk nine one four charlie alpha ready to taxi";
+  const longer=heard.replace("nine ","niner nine ");
+  const groups=id=>[[{id,score:.999}],[{id,score:.997}]];
+  const own=new Set(["914CA"]);
+  const transcript=dispute(heard,longer,[.03,.56]);
+  assert.ok(!disputedDigits(heard,transcript,own,groups("914CA")));
+  assert.ok(disputedDigits(heard,transcript,own));
+  assert.ok(disputedDigits(heard,transcript,own,[groups("914CA")[0],[]]));
+  assert.ok(disputedDigits(heard,transcript,own,groups("9914CA")));
+  assert.ok(disputedDigits(heard,dispute(heard,longer,[.59,.67]),own,groups("914CA")));
+  assert.ok(disputedDigits(heard,dispute(heard,heard.replace("nine ","seven nine "),[.47,.58]),own,groups("914CA")));
+  const shorter=heard.replace("alpha ","");
+  assert.ok(disputedDigits(shorter,dispute(shorter,longer.replace("alpha ",""),[.03,.56]),new Set(["914C"]),groups("914C")));
+}
 // If the independent digit reader hears a second similar ID, ask for
 // identification. A single weak timing or a traffic report isn't enough.
 {

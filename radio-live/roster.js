@@ -1,6 +1,6 @@
-import {tails,slots,jetVoices} from "./cast.js?v=3f6b64518b";
-import {draw} from "./random.js?v=3f6b64518b";
-import {canAbbreviate,spellString,validTail,sanitizeTail} from "../radio/js/callsign.js?v=3f6b64518b";
+import {tails,slots,jetVoices} from "./cast.js?v=90d7710226";
+import {draw} from "./random.js?v=90d7710226";
+import {canAbbreviate,spellString,validTail,sanitizeTail} from "../radio/js/callsign.js?v=90d7710226";
 
 const roles=Object.fromEntries(Object.entries(slots).flatMap(([voice,group])=>group.split(" ").map(key=>["tr-"+key,voice])));
 const storageKey="sqs.radio.cast.v1";

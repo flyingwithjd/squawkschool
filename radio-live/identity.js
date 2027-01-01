@@ -1,6 +1,6 @@
-import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=3f6b64518b";
-import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=3f6b64518b";
-import {repeatedIdentifier} from "./replies.js?v=3f6b64518b";
+import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=90d7710226";
+import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=90d7710226";
+import {repeatedIdentifier} from "./replies.js?v=90d7710226";
 
 // Use a complete alternate reading of an ID that was actually spoken.
 // A runway, frequency, number, negative or instruction can never be
@@ -13,6 +13,7 @@ const symbols=new Map([
 export const asID=t=>tokenize(t).map(t=>symbols.get(t)||"?").join("");
 const tokenize=t=>t.toLowerCase().replace(/\bx[ -]ray\b/g,"xray").replace(/[,!.?]/g," ").trim().split(/\s+/);
 const prefix=new Set("skyhawk cessna piper warrior cherokee archer mooney bonanza diamond skylane cirrus pitts november".split(" "));
+const introduction=(words,i)=>prefix.has(words[i])||words[i]==="jet"&&words[i-1]==="vision"||words[i]==="star"&&words[i-1]==="twin";
 const protect=/^(?:no|not|yes|affirmative|affirm|negative|unable|correction|runway|maintain|climb|descend|miles?|left|right|center|cross|crossing|cleared|hold|holding|short|wait|enter|takeoff|land|landing|stop|go|around|turn|heading|feet|altitude|point|decimal|level|hundred|thousand|squawk|tower|ground|departure|approach|traffic|ready|behind|out|in|above|below|for|to|too|oh)$/;
 const filler=/^(?:uh|um|ah|the|a|an|or|day|like)$/;
 const operational=/^(?:cancel|disregard|notam|hold|taxi|taxiing|turning|climbing|descending|continue|going|missed|rolling|final|downwind|crosswind|base|entering|taking|leaving|inbound|outbound|overhead|at|on|off|via|behind|follow|following|with|clear|and|line|up|stand|by|back|return|request|stop|full|caution|give|way|after|before|lost|emergency|mayday|pan|again|repeat|say|call|field|remain|expect|pattern|extend|wait|run|runup|vfr|ifr|option|touch|sight|frequency|negative|north|south|east|west)$/;
@@ -36,7 +37,7 @@ function locate(words,ids){
     if(!/^\d$/.test(symbols.get(words[start])))continue;
     const before=words[start-1];
     if(symbols.has(before)&&before!=="november")continue;
-    const labelled=prefix.has(before)||before==="jet"&&words[start-2]==="vision"||before==="star"&&words[start-2]==="twin";
+    const labelled=introduction(words,start-1);
     let body="";
     for(let i=start;i<Math.min(start+5,words.length)&&symbols.has(words[i]);i++){
       body+=symbols.get(words[i]);
@@ -147,7 +148,7 @@ function numericAddresses(text){
   for(const m of codes.matchAll(/\d{1,6}[A-Z]{1,2}/g)){
     const id=m[0],i=m.index,lead=words[i-1],end=i+id.length;
     if(id.length<3||symbols.has(words[end])||symbols.has(lead)&&lead!=="november")continue;
-    const at=prefix.has(lead)||lead==="jet"&&words[i-2]==="vision"||lead==="star"&&words[i-2]==="twin"
+    const at=introduction(words,i-1)
       ?lead:!i?"first":end===words.length?"last":null;
     if(at)out.push({id,at,start:i,closing:end===words.length});
   }
@@ -172,13 +173,51 @@ function conflictingGroup(id,at,own,groups,votes){
   }
   return count>groups.length/2;
 }
+// A lost “I mean” or “was that for” can leave two introductions on
+// one clearance. Require an identified caller followed by another type
+// or November, plus a separate acoustic group. A clipped apology with
+// a second sign-off also needs clarification. Never pick between them.
+const reportsOther=/\b(?:traffic|in sight|in view|visual|negative contact|follow|following|give way|giving way|yielding|watching|looking|after|ahead|behind|beside|alongside|next to|passing|exiting|waiting|holding|ready (?:for|four)|see|spotted|on (?:the |short |left |right )?(?:base|final|downwind|runway))\b/;
+// The audio decoder sometimes drops the short “in” from “we have
+// November ... in sight”. This is only for assessing speaker identity.
+const sightReport=/\b(?:i|we) (?:have|ve got)\b.*\bsight\b/;
+function twoIntroductions(text,own,groups){
+  if(!groups.some(list=>list?.length>1)&&!/\bsorry\b/.test(text))return false;
+  if(!/\b(?:cleared|line up|taxi)\b/.test(text)||/\b(?:i mean|i meant|make that)\b/.test(text)||
+     sightReport.test(text))return false;
+  const report=text.replace(/\bno traffic\b/g,"");
+  const words=tokenize(text),codes=words.map(w=>symbols.get(w)||"?").join("");
+  for(const id of own){
+    const i=codes.indexOf(id);
+    if(i<=0||!introduction(words,i-1))continue;
+    const end=i+id.length;
+    const next=words.findIndex((w,k)=>k>=end&&introduction(words,k));
+    if(next<0)continue;
+    const link=words.slice(end,next).join(" ");
+    if(/\b(?:via|taxiway|short of|information|atis)\b/.test(link))continue;
+    // A clipped restart (“make ... Skyhawk ...”) between two IDs can
+    // sound like “make traffic”. Retain all other traffic-report cues.
+    const restart=/^(?:(?:uh|um|sorry|no|wait) )?make(?: [a-z]+)?$/.test(link);
+    if(reportsOther.test(restart?report.replace(/\btraffic\b/g,""):report))continue;
+    if(/\b(?:is|has|just|taxiing|departing|rolling|lining up|turning|crossing)\b/.test(words.slice(next+1).join(" ")))continue;
+    const tail=codes.slice(next+1);
+    if(own.has(tail.match(/^\d+[A-Z]{1,2}/)?.[0]))continue;
+    if(words.slice(end,next).includes("sorry")&&/\d[A-Z]{1,2}$/.test(tail))return true;
+    if(!/^\d/.test(tail))continue;
+    for(const list of groups){
+      const at=list?.findIndex(hit=>hit.id===id&&hit.score>=.6);
+      if(at>=0&&list.slice(at+1).some(hit=>hit.score>=.6&&hit.id.length<=5&&!own.has(hit.id)))return true;
+    }
+  }
+  return false;
+}
 // In a noisy readback the word decoder may only keep the first of two
 // registrations. Independently listen for the pilot's complete address
 // followed by another digit group with the same phonetic ending. We can
 // ask for a repeat, never use this evidence to change the registration.
 function additionalID(text,id,own,groups){
   if(!groups||groups.length<2||!/\b(?:cleared|line up|taxi)\b/.test(text))return false;
-  if(/\b(?:traffic|in sight|following|follow|behind|give way|giving way|yielding|looking|watching|visual|waiting for|holding for)\b/.test(text))return false;
+  if(sightReport.test(text)||/\b(?:traffic|in sight|following|follow|behind|give way|giving way|yielding|looking|watching|visual|waiting for|holding for)\b/.test(text))return false;
   const ending=id.match(/[A-Z]+$/)?.[0];
   if(!ending)return false;
   let support=0;
@@ -215,6 +254,7 @@ function possibleCorrection(text,{id,start},beams){
 export function disputedDigits(text,beams,own,groups,endings){
   const n=beams?.[0]?.scores?.length;
   if(!own?.size||!(n>=2)||!text||text.length>490||/\b(?:correction|mayday|emergency|pan pan|go(?:ing)?[ -]?around)\b/i.test(text))return false;
+  if(groups?.length===n&&twoIntroductions(text,own,groups))return true;
   const hits=numericAddresses(text).filter(p=>own.has(p.id));
   if(hits.length!==1)return false;
   if(countEvidence(text,beams)?.uncertain)return true;
@@ -246,9 +286,14 @@ export function disputedDigits(text,beams,own,groups,endings){
   for(const [alt,score] of votes){
     if(alt===id)continue;
     const wins=score.filter((p,i)=>p>best[i]&&p>.085).length;
+    // “Niner” can produce both “niner” and “nine” in one decode. Only
+    // disregard a six-character alternative if every independent digit
+    // group hears the exact spoken ID and the combined word votes agree.
+    const doubled=[...alt].some((c,i)=>c===alt[i-1]&&/\d/.test(c)&&alt.slice(0,i)+alt.slice(i+1)===id);
+    if(alt.length===6&&doubled&&sum(best)>sum(score)&&groups?.length===n&&
+        groups.every(g=>g?.length===1&&g[0].id===id&&g[0].score>=.98))continue;
     if(wins>=2&&sum(score)>=.5*sum(best))return true;
-    if(wins&&Math.max(...score)>=.45&&sum(score)>=.4*sum(best)&&
-       [...alt].some((c,i)=>c===alt[i-1]&&/\d/.test(c)&&alt.slice(0,i)+alt.slice(i+1)===id))return true;
+    if(wins&&Math.max(...score)>=.45&&sum(score)>=.4*sum(best)&&doubled)return true;
   }
   return false;
 }

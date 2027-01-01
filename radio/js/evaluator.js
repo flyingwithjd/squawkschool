@@ -3,12 +3,12 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=3f6b64518b";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=3f6b64518b";
-import {requestedPart} from "./clarifications.js?v=3f6b64518b";
-import {departureBearing,departureChecks} from "./departure.js?v=3f6b64518b";
-import {patternHeights,pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=3f6b64518b";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=3f6b64518b";
+import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=90d7710226";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=90d7710226";
+import {requestedPart} from "./clarifications.js?v=90d7710226";
+import {departureBearing,departureChecks} from "./departure.js?v=90d7710226";
+import {patternHeights,pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=90d7710226";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=90d7710226";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -662,9 +662,10 @@ function addressCorrection(norm,prior,start,end,id){
     }
   }
   if(!/^\d+[a-z]{1,2}$/.test(id)){
-    // A bare three-to-five digit replacement could be a new registration.
-    // Do not identify the pilot by the one they just withdrew.
-    return /^[1-9]\d{2,4}$/.test(id)?{unclear:true}:undefined;
+    // With an explicit aircraft prefix even a clipped replacement
+    // withdraws the first ID. Bare one/two-digit runway corrections
+    // stay outside this check.
+    return (repeat.length||/^n\d/.test(words[start])||/^[1-9]\d{2,4}$/.test(id))?{unclear:true}:undefined;
   }
   const prefix=repeat.length?repeat:/^n\d/.test(words[start])?[]:name?name.split(" "):["november"];
   return {prefix:lead.concat(prefix)};

@@ -1,6 +1,6 @@
 // A reference beside the mic, separate from drafts and from recognition.
 // The examples use the same flight state and callsign as full Help.
-import {$,attr,esc,html,show,text} from "./ui.js?v=3f6b64518b";
+import {$,attr,esc,html,show,text} from "./ui.js?v=90d7710226";
 
 export function exampleLine(w,line){
   const id=[w.cs.fullSpoken,w.cs.abbrevSpoken].find(name=>name&&line.includes(name));

@@ -177,7 +177,7 @@ export function pilotSpeech({defer=false}={}) {
         clearTimeout(loading);
         update("ready");
       };
-      import("./radio-lexicon.js?v=3f6b64518b").then(vocabulary=>{
+      import("./radio-lexicon.js?v=90d7710226").then(vocabulary=>{
         repairPilotSpeech=vocabulary.repairPilotSpeech;
         ready();
       },()=>{if(worker===instance)broken()});

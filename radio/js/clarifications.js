@@ -1,7 +1,7 @@
 // A complete response is always acceptable. When one detail was missing,
 // ATC can query just that detail. Every reply still needs its own ID.
-import {altitudeWords} from "./altitude-coach.js?v=3f6b64518b";
-import {buildCallsign} from "./callsign.js?v=3f6b64518b";
+import {altitudeWords} from "./altitude-coach.js?v=90d7710226";
+import {buildCallsign} from "./callsign.js?v=90d7710226";
 
 // A repeat can isolate one of two independent items. Only take complete
 // instructions from the last transmission to this aircraft, never from

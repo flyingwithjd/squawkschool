@@ -1,5 +1,5 @@
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=3f6b64518b";
-import {pilotPhrases} from "../radio/js/pilot-meaning.js?v=3f6b64518b";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=90d7710226";
+import {pilotPhrases} from "../radio/js/pilot-meaning.js?v=90d7710226";
 
 // A direction can qualify a present runway entry. By itself even a
 // complete departure plan is not evidence that the pilot is moving.

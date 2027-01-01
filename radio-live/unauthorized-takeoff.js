@@ -1,7 +1,7 @@
-import {point} from "../radio/js/frequency-motion.js?v=3f6b64518b";
-import {declaresTakeoff} from "./runway-entry.js?v=3f6b64518b";
-import {lastInstruction} from "./guidance.js?v=3f6b64518b";
-import {stopForViolation} from "./safety-stop.js?v=3f6b64518b";
+import {point} from "../radio/js/frequency-motion.js?v=90d7710226";
+import {declaresTakeoff} from "./runway-entry.js?v=90d7710226";
+import {lastInstruction} from "./guidance.js?v=90d7710226";
+import {stopForViolation} from "./safety-stop.js?v=90d7710226";
 
 // A line-up reserves the runway but never authorizes a departure.
 // Check the actual clearance window before interpreting the student's

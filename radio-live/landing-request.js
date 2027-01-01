@@ -2,9 +2,9 @@
 // stop to a touch and go. Only interpret their landing *request*. Preserve
 // the entire identity, leg, runway, pattern side and station for validation.
 // This routine cannot accept a clearance, turn the airplane or start a roll.
-import {requestWords as trim,requestIds,pendingChoice} from "./request-parts.js?v=3f6b64518b";
-import {uncertainPlan} from "./current-speaker.js?v=3f6b64518b";
-import {supportedRequest} from "./suggest.js?v=3f6b64518b";
+import {requestWords as trim,requestIds,pendingChoice} from "./request-parts.js?v=90d7710226";
+import {uncertainPlan} from "./current-speaker.js?v=90d7710226";
+import {supportedRequest} from "./suggest.js?v=90d7710226";
 const digit="(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|niner)";
 const number="(?:[0-3]?\\d|(?:(?:zero|oh|one|two|three) )?"+digit+")";
 const runway=new RegExp("\\brunway "+number+"(?: ?(?:left|right|center|[lrc]))?\\b");

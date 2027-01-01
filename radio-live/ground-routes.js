@@ -1,11 +1,11 @@
 // Summit's four strips stay put. These strings are *taxiways*, never
 // permissions. Trace each segment over the actual grid to find the
 // next runway boundary in either direction, including on the way home.
-import {north,secondary as r,taxiGrid as g,crossingAxes} from "./fields.js?v=3f6b64518b";
-import {point} from "../radio/js/frequency-motion.js?v=3f6b64518b";
-import {taxiName} from "./runways.js?v=3f6b64518b";
-import {speakRunway} from "../radio/js/callsign.js?v=3f6b64518b";
-import {coordinates} from "./pavement.js?v=3f6b64518b";
+import {north,secondary as r,taxiGrid as g,crossingAxes} from "./fields.js?v=90d7710226";
+import {point} from "../radio/js/frequency-motion.js?v=90d7710226";
+import {taxiName} from "./runways.js?v=90d7710226";
+import {speakRunway} from "../radio/js/callsign.js?v=90d7710226";
+import {coordinates} from "./pavement.js?v=90d7710226";
 
 const west=["ACLD","ADKC","ACKD","ADLC"];
 const east=west.flatMap(first=>[first,first+"N"+first[1]].flatMap(route=>[route+"E",route+"J"]));

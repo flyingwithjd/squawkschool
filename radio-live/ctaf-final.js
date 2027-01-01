@@ -1,7 +1,7 @@
-import {eligible,claim} from "./encounters.js?v=3f6b64518b";
-import {draw} from "./random.js?v=3f6b64518b";
-import {point} from "../radio/js/frequency-motion.js?v=3f6b64518b";
-import {onShortFinal} from "../radio/js/frequency-traffic.js?v=3f6b64518b";
+import {eligible,claim} from "./encounters.js?v=90d7710226";
+import {draw} from "./random.js?v=90d7710226";
+import {point} from "../radio/js/frequency-motion.js?v=90d7710226";
+import {onShortFinal} from "../radio/js/frequency-traffic.js?v=90d7710226";
 
 // A visitor can misjudge a gap. Make one repeatable choice per approach,
 // never a fresh chance every animation frame. Only use an actual aircraft

@@ -1,9 +1,9 @@
 // A small, opt-in 3D layer for the three Radio examples. The regular
 // trainer still uses its own 2D chart and has no dependency on WebGL.
-import * as T from "../../vendor/three/build/three.module.js?v=3f6b64518b";
-import {buildAircraftModel} from "../../radio/js/aircraft-models.js?v=3f6b64518b";
-import {surfacePlan,drawAirport,signBoard} from "../aerodrome.js?v=3f6b64518b";
-import {terrain} from "../terrain.js?v=3f6b64518b";
+import * as T from "../../vendor/three/build/three.module.js?v=90d7710226";
+import {buildAircraftModel} from "../../radio/js/aircraft-models.js?v=90d7710226";
+import {surfacePlan,drawAirport,signBoard} from "../aerodrome.js?v=90d7710226";
+import {terrain} from "../terrain.js?v=90d7710226";
 
 function paint(w,h,draw){
   const c=document.createElement("canvas");c.width=w;c.height=h;

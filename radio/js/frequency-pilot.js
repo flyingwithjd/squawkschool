@@ -1,11 +1,11 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=3f6b64518b";
-import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=3f6b64518b";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=3f6b64518b";
-import {inboundRange} from "./frequency-arrivals.js?v=3f6b64518b";
-import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=3f6b64518b";
-import {departureBearing,straightThen} from "./departure.js?v=3f6b64518b";
+import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=90d7710226";
+import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=90d7710226";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=90d7710226";
+import {inboundRange} from "./frequency-arrivals.js?v=90d7710226";
+import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=90d7710226";
+import {departureBearing,straightThen} from "./departure.js?v=90d7710226";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});
@@ -187,6 +187,7 @@ function conflictingID(digits,w){
   const singleSpeaker=runwayReadback||ground&&w.need==="ramp";
   const report=digits.replace(/\b(?:flight following|(?:(?:right|left) (?:closed )?|closed )traffic)\b/g," ");
   if(/\b(?:aircraft|following|follow|behind|ahead|in sight|visual|spotted)\b/.test(report)||
+     /\b(?:i|we) (?:have|ve got)\b.*\d.*\bsight\b/.test(report)||
      /\bsee\b.*\d/.test(report))return false;
   if(/\btraffic\b/.test(report)&&!(ground&&/\baircraftid .+ at (?:the )?(?:north|south|fbo|ramp)\b/.test(report)))return false;
   // A student declaration can separate the two introductions. Ignore

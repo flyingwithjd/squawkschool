@@ -1,7 +1,7 @@
-import {entryCue} from "./frequency-arrivals.js?v=3f6b64518b";
-import {intention,clearedWords,turnSide} from "./frequency-pilot.js?v=3f6b64518b";
-import {finalReport} from "./frequency-position.js?v=3f6b64518b";
-import {localRunway} from "../data/frequency-calls.js?v=3f6b64518b";
+import {entryCue} from "./frequency-arrivals.js?v=90d7710226";
+import {intention,clearedWords,turnSide} from "./frequency-pilot.js?v=90d7710226";
+import {finalReport} from "./frequency-position.js?v=90d7710226";
+import {localRunway} from "../data/frequency-calls.js?v=90d7710226";
 
 export const phaseLabels={
   entering:"Lining up",lined:"Stopped on runway",stopped:"Stopped on runway",braking:"Landing roll",low:"Low approach",
