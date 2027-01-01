@@ -86,11 +86,14 @@ export function wakeScene(ctx,{az,el,t},mode,wind){
     trace([[x,0,0],[x+7,0,0]],"#abc2d9",1.45);
     for(const z of [-40,40])mark(ctx,p(x,0,z),.98,"#c2dbf2");
   }
+  const j=land?touchdown:rotation, you=land?43:mode==="dep"?-50:-68;
   if(!miss&&!cross){
-    const j=land?touchdown:rotation, you=land?43:mode==="dep"?-50:-68;
     const path=x=>mode==="dep"?Math.max(0,x-you)*.56:Math.max(0,you-x)*.79;
     const a=mode==="dep"?you:Math.max(-107,you-100), b=mode==="dep"?92:you;
     trace([[a,path(a),0],[b,path(b),0]],gold,1.8,null,[5,4]);
+    const near=a+(b-a)*.58;
+    const start=p(near,path(near),0),end=p(near+6,path(near+6),0);
+    if(Math.hypot(end[0]-start[0],end[1]-start[1])>2)pointer(ctx,start,end,gold,6);
     for(const [x,c] of [[j,blue],[you,gold]]){
       trace([[x,0,-30],[x,0,30]],c,1.22);
       mark(ctx,p(x,0,0),2.55,c);
@@ -133,6 +136,25 @@ export function wakeScene(ctx,{az,el,t},mode,wind){
     jetShape(ctx,p,{x:jet,y,pitch});
   };
   if(Math.cos(angle)<-.77&&!top){craft();tubes()}else{tubes();craft()}
+  // Anchor both events to the actual runway stations. A gold marker is
+  // a plan for a later flight, never a second aircraft under the jet.
+  if(!miss&&!cross){
+    const jetLeft=side<.05?land:p(j,0,0)[0]<p(you,0,0)[0];
+    for(const [station,left,text,color] of [
+      [j,jetLeft,land?"Jet touchdown":"Jet rotation",blue],
+      [you,!jetLeft,mode==="dep"?"Your rotation":"Your touchdown",gold]
+    ]){
+      const [x,y]=p(station,0,0);
+      const edge=left?22:338;
+      const yLabel=depth>.7?y:196;
+      const elbow=left?Math.min(124,x-14):Math.max(236,x+14);
+      const line=[[x,y],[elbow,yLabel-9],[edge,yLabel-9]];
+      stroke(ctx,line,"#0a1321b5",3);
+      stroke(ctx,line,color+"cc",1.2);
+      mark(ctx,[x,y],4.3,"#0e1927");mark(ctx,[x,y],2.9,color);
+      note(ctx,left?17:343,yLabel+4,text,color,13,left?"left":"right");
+    }
+  }
   ctx.fillStyle="#0d1724f5";ctx.fillRect(0,0,360,29);ctx.fillRect(0,215,360,35);
   if(cross){
     const label=wind?`${Math.abs(wind)} kt from the ${wind>0?"left":"right"}`:"Calm";
@@ -160,8 +182,8 @@ export function wakeScene(ctx,{az,el,t},mode,wind){
     }else note(ctx,180,233,"Near the ground, the cores spread apart",ink);
   }else{
     note(ctx,13,16,"Jet path",blue,13,"left");
-    note(ctx,347,16,miss?"Possible wake":"Your path",miss?red:gold,13,"right");
-    if(!miss)note(ctx,180,16,"Wake",red);
+    note(ctx,347,16,miss?"Possible wake":"Your path later",miss?red:gold,13,"right");
+    if(!miss)note(ctx,160,16,"Wake",red);
     const title=miss?(t<.32?"On final":t<.52?"Wheels stay above the runway":"Wake can settle over the runway"):
       dep?(jet<rotation?"Waiting for the jet to rotate":"Wake begins at rotation"):
       jet<touchdown?"Wake trails the jet":"The wake trail ends at touchdown";

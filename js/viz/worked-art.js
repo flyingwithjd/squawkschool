@@ -382,12 +382,16 @@ const charts = {
       label(232,30,"Nose",gold,13)+line("M175 44L197 26H209",gold)+
       label(258,66,"Path",cyan,13)+line("M215 60h19",cyan)+
       rect(6,6,93,23,bg,4,dim)+label(52,22,reveal?"Skid":"Left turn",reveal?risk:ink,13)+arrow(21,130,54,130,cyan)+
+      (reveal?rect(4,33,116,78,bg+"d9",5)+arrow(162,75,145,75,gold,1.8)+
+        label(9,49,"Left rudder",gold,13,"start")+label(9,87,"Right",soft,12,"start")+
+        label(9,103,"aileron",soft,12,"start")+yoke(95,96,18,.48):"")+
       (reveal?rect(205,109,89,24,bg,4,dim)+label(249,125,"Go around",gold,13):"");
     return at(0,0,0,5/6,ridges(85,27))+rect(0,71,300,73,"#172b35",0)+
       shortFinal(150,71,140,49).surface+
       (reveal?line("M150 8V144",cyan,1.8,"5 4")+dot(150,68,11,"none",cyan,1.45):"")+
       tailView(150,67,-8,.63)+label(55,21,"Wind",cyan,14)+arrow(19,31,93,31,cyan)+
-      label(281,24,"Right rudder",ink,13,"end")+label(11,113,"Left wing",gold,13,"start")+
+      label(281,24,"Right rudder",ink,13,"end")+line("M202 30H189L168 55",gold,1.2)+
+      arrow(151,55,168,55,gold,2)+label(11,113,"Left wing",gold,13,"start")+
       label(11,130,"low",gold,13,"start")+line("M42 98V83L48 77",gold)+
       (reveal?line("M153 105H213",cyan,1.4)+dot(150,105,2.7,cyan)+
         rect(211,93,84,25,bg,4,dim)+label(253,110,"Aligned",cyan,13):"");
@@ -448,7 +452,9 @@ const charts = {
     return label(12,18,change,gold,13,"start")+
       label(288,18,"CG 42 → "+cg.toFixed(2)+" in",cyan,12.6,"end")+
       `<g opacity=".73">${aircraft(149,65,285,0,false)}</g>`+
-      (add?arrow(b,29,b,48):bag(a,forward)+arrow(forward?b-14:a+14,64,forward?a+14:b-14,64))+
+      (add?label(b-9,38,"100 in",soft,12,"end")+arrow(b,29,b,48):
+        line("M116 48V32H167V48",soft,1,"3 2")+rect(120,24,43,17,bg,3)+label(141.5,37,"60 in",ink,12)+
+        bag(a,forward)+arrow(forward?b-14:a+14,64,forward?a+14:b-14,64))+
       bag(b,!forward)+close;
   },
   landing(i,_,reveal) {
@@ -643,13 +649,14 @@ const charts = {
       // Compare the horizontal velocities at the same instant, before
       // the airplane can accelerate. These speeds are illustrative.
       const head=i===0,groundSpeed=65,wind=head?-10:10;
-      const airSpeed=groundSpeed-wind,x=n=>21+n*3.18;
+      const airSpeed=groundSpeed-wind,x=n=>21+n*2.74;
       const bar=(y,name,speed,color)=>label(21,y,name,color,13,"start")+
         label(279,y,speed+" kt",ink,14,"end")+arrow(21,y+12,x(speed),y+12,color,2.6);
       return aircraft(54,15,74,0).repeat(2)+
         arrow(head?270:221,16,head?221:270,16,gold,2.5)+
         label(153,21,head?"10 kt headwind":"10 kt tailwind",gold,13)+
-        line(`M${x(groundSpeed)} 65V114`,soft,1.2,"4 3")+
+        rect(x(Math.min(groundSpeed,airSpeed)),64,Math.abs(x(airSpeed)-x(groundSpeed)),45,(head?gold:risk)+"2e",0)+
+        line(`M${x(airSpeed)} 65V114M${x(groundSpeed)} 65V114`,soft,1.2,"4 3")+
         bar(52,"Over the ground",groundSpeed,cyan)+bar(97,"Through the air",airSpeed,head?gold:risk)+
         label(150,137,"Horizontal motion · one instant",soft,12.4);
     }
@@ -745,6 +752,8 @@ const charts = {
   ceiling(i,_,reveal) {
     // Each visible eighth occupies the same position in both observations.
     const vv=i===2,k=i===0?4:5;
+    const covered=[0,2,5,7,4].slice(0,k);
+    const center=j=>20.5+37*j;
     const pane=at(0,10,0,.84,ridges(126,51))+line("M0 116H300",dim)+
       times(7,j=>pine(14+j*10,114,.45+(j%3)*.14))+hangar(91,115,.87)+
       hangar(121,115,.59)+line("M149 115H278",soft,1.4)+
@@ -754,14 +763,15 @@ const charts = {
     const sky=vv?rect(0,0,300,119,"#687f95a6",0)+at(0,-40,0,1,band)+band+at(0,20,0,1,band)+
       times(28,j=>line(`M${j*53%261} ${47+j*19%65}h${18+j%5*4}`,"#daeefa60",.9))+
       line("M150 113V86M144 86H156",gold,2.3)+rect(110,57,80,22,bg,5,dim)+label(150,73,"VV003",gold,14):
-      times(8,j=>[0,2,5,7,4].slice(0,k).includes(j)?cumulus(20+37*j,69,.4+(j%3)*.043):"")+
+      times(8,j=>covered.includes(j)?
+        rect(center(j)-16,32,32,36,i&&j===4?gold+"33":cyan+"10",1)+cumulus(center(j),69,.4+(j%3)*.03):"")+
       line("M8 70H292",cyan,1.2,"4 3")+
-      times(8,j=>rect(26+j*14,14,11,10,[0,2,5,7,4].slice(0,k).includes(j)?cyan:navy,2,soft))+
-      label(151,25,k+"/8",soft,13,"start")+label(258,26,i?"BKN018":"SCT018",gold,15);
+      times(8,j=>rect(center(j)-16,26,32,8,covered.includes(j)?i&&j===4?gold:cyan:navy,2,covered.includes(j)?"none":dim))+
+      label(8,18,k+"/8 of the sky",ink,14,"start")+label(292,18,i?"BKN018":"SCT018",gold,15,"end");
     const detail=vv?
       line("M150 56V26",bg,1.45,"3 3")+rect(86,6,128,24,bg,4,dim)+label(150,23,"Top unknown",ink,13):
-      line("M79 10H96V28H79Z",gold,1.7)+
-      (i?line("M87 29L165 50",gold,1.25)+line("M150 71H187",gold,2.2):"");
+      (i?line("M151 23H186V71H151Z",gold,1.7):
+        times(8,j=>covered.includes(j)?line(`M${center(j)-16} 70h32`,gold,2.2):""));
     return pane+sky+(reveal?detail:"")+ground()+
       label(150,138,reveal?(vv?"Ceiling · 300 ft":i?"Ceiling · 1,800 ft":"No ceiling reported"):
         vv?"Vertical view · 300 ft":(i?"Broken":"Scattered")+" · 1,800 ft AGL",pale);

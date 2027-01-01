@@ -24,7 +24,9 @@ export function washout(ctx,{az,el,t},{root,tip,separated},critical){
   const state=a=>a>critical?"Separated":a===critical?"At peak":"Attached";
   const sectionPath=z=>[...points(22,u=>point(z,u*u)),...points(16,u=>point(z,(1-u)**2,0,true))];
   const chordLine=z=>[point(z,0),point(z,1)];
-  const compare=endOn>.998;
+  // Only compare the angles on the same axis. Off-axis parallax can
+  // move the tip farther than the entire effect of the twist.
+  const compare=endOn>1-1e-8;
   if(compare){
     const z=Math.sin(rad(az))>0?span:-span;
     stroke(ctx,sectionPath(z),ink,1.15,"#284660");
@@ -37,6 +39,26 @@ export function washout(ctx,{az,el,t},{root,tip,separated},critical){
     note(ctx,180,23,`The tip’s angle of attack is ${root-tip}° lower`,ink,14);
     // Incoming flow provides the horizontal reference for both chords.
     const direction=Math.sign(Math.sin(rad(az)));
+    // At phone size the two noses can be under two pixels apart. Magnify
+    // the same projected leading edges without exaggerating the angles.
+    const nose=point(0,0),other=point(z,0);
+    const x=(nose[0]+other[0])/2,y=(nose[1]+other[1])/2;
+    const cx=180+direction*111,cy=154;
+    const enlarge=([u,v])=>[cx+direction*8+(u-x)*4,cy+(v-y)*4];
+    stroke(ctx,[[x+9*direction,y],[x+25*direction,y+7],[cx+21*direction,cy-24]],"#87a2bd",1);
+    ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.stroke();
+    ctx.save();
+    ctx.beginPath();ctx.arc(cx,cy,31,0,2*Math.PI);ctx.clip();
+    mark(ctx,[cx,cy],32,"#0a1421");
+    for(const k of [z,0]){
+      const dashed=k===0?[5,3]:[];
+      stroke(ctx,sectionPath(k).map(enlarge),k?blue:gold,1.1,k?"#203448":null,dashed);
+      stroke(ctx,chordLine(k).map(enlarge),k?blue:gold,2.1,null,dashed);
+      mark(ctx,enlarge(point(k,0)),2.5,k?blue:gold);
+    }
+    ctx.restore();
+    ctx.beginPath();ctx.arc(cx,cy,31,0,2*Math.PI);ctx.stroke();
+    note(ctx,cx-direction*49,cy+6,"4×",dim,13);
     const at=n=>[180+direction*n,53];
     stroke(ctx,[at(119),at(-119)],"#426482",1.1);
     for(let i=0;i<4;i++){
