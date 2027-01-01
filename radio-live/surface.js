@@ -1,8 +1,8 @@
-import {reserveExit} from "./traffic-delays.js?v=90d7710226";
-import {originNorth,atNorth,wantsProgressive,declinesProgressive,checkTaxiReadback,remainingTaxiPart,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=90d7710226";
-import {point} from "../radio/js/frequency-motion.js?v=90d7710226";
-import {reportsClear} from "../radio/js/frequency-position.js?v=90d7710226";
-import {draw} from "./channel.js?v=90d7710226";
+import {reserveExit} from "./traffic-delays.js?v=ab3aa35168";
+import {originNorth,atNorth,wantsProgressive,declinesProgressive,checkTaxiReadback,remainingTaxiPart,clearAtExit,unassignedMove,runwayMovement} from "./taxi-readback.js?v=ab3aa35168";
+import {point} from "../radio/js/frequency-motion.js?v=ab3aa35168";
+import {reportsClear} from "../radio/js/frequency-position.js?v=ab3aa35168";
+import {draw} from "./channel.js?v=ab3aa35168";
 
 const route=taxiways=>({taxiways,taxiCritical:true});
 const yes=/\b(?:affirm(?:ative)?|yes|yep|yeah|that s right|correct|you bet|sure|we do|i do)\b/;
@@ -65,6 +65,7 @@ function rampRunway(c){
     .replace(/\b(taxi(?: out)?|heading out|going out|with you|staying|requesting|ready) (?:for|4) (?=(?:some |a few |a couple (?:of )?)?(?:(?:left|right) )?(?:closed traffic|pattern work|laps|circuits|touch and go(?:es)?)\b)/g,"$1 ")
     .replace(/\bsome (?:left|right) closed traffic\b/g,"some closed traffic")
     .replace(/\b(?:like|want|need|plan|looking) 2 (?=(?:get|pick up|stay|remain|work|fly|do|talk|head|leave|depart)\b)/g," ")
+    .replace(/\b(?:ask|asking|looking|waiting|ready|request|requesting) 4 (?=(?:progressive )?taxi\b)/g," ")
     .replace(/\b(?:going 2 need|good 2 go|ready 2 go)\b/g," ")
     .replace(/\b4 (?=us\b|me\b|now\b|today\b|this (?:trip|flight)\b)/g," ")
     .replace(/\bright (?:now|away|here)\b/g," ")
@@ -98,7 +99,8 @@ export function readSurface(w,c){
   const badRead=dangerousMove||conflict||ask;
   const hasBay=bay.test(words),back=again.test(words);
   if(ground&&phase==="ramp"&&["ramp","spot","atis","groundPlan","bayQuery","bayConfirm"].includes(need)){
-    if(delayTaxi.test(words))return deny("Stay on the ramp. Tell Ground when you’re ready to taxi.");
+    if(delayTaxi.test(words)||/\b(?:not|isn t|aren t) (?:looking|asking) for (?:progressive )?taxi\b/.test(words))
+      return deny("Stay on the ramp. Tell Ground when you’re ready to taxi.");
     if(progressive&&declinesProgressive(words))
       return deny("If you want one turn at a time, ask Ground for progressive taxi.");
     if(need==="spot"||need==="atis"){

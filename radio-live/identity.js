@@ -1,6 +1,6 @@
-import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=90d7710226";
-import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=90d7710226";
-import {repeatedIdentifier} from "./replies.js?v=90d7710226";
+import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=ab3aa35168";
+import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=ab3aa35168";
+import {repeatedIdentifier} from "./replies.js?v=ab3aa35168";
 
 // Use a complete alternate reading of an ID that was actually spoken.
 // A runway, frequency, number, negative or instruction can never be
@@ -154,6 +154,22 @@ function numericAddresses(text){
   }
   return out;
 }
+
+// A parking-location or ATIS question gives Ground another turn to
+// confirm the caller. Allow that question when the actual transcript
+// contains one explicit, complete ID. Never resolve two introductions,
+// a correction, or a readback using the expected registration.
+export function canAskForTaxiDetails(w,text,p){
+  if(w.station!=="ground"||w.need!=="ramp"||w.own.phase!=="ramp"||
+     p.act!=="groundStart"||p.atRamp&&p.atis||
+     /\b(?:correction|sorry|i mean|i meant|make that|double|triple)\b/i.test(text))return false;
+  const words=tokenize(text),addresses=numericAddresses(text);
+  if(addresses.length!==1||addresses[0].id!==w.cs.body||
+     !introduction(words,addresses[0].start-1))return false;
+  return !words.some((_,i)=>i!==addresses[0].start-1&&introduction(words,i)&&
+    /^\d/.test(symbols.get(words[i+1])));
+}
+
 // A second acoustic reading can ask for identification, never supply
 // one. Compare only if multiple timings hear the same extra digit in
 // a complete group. Ignore mixed speakers and a leading "for" or "to"

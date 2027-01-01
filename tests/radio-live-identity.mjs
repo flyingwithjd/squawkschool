@@ -13,6 +13,75 @@ const ids=new Set(["172SP","2SP","5288B","88B","289FX","9FX","860QY","0QY","9484
 const dispute=(a,b,scores=[.55,.45])=>[{text:a,scores:[.43,.5]},{text:b,scores}];
 const select=(a,b,scores)=>selectCall(a,dispute(a,b,scores),ids);
 const full="skyhawk one seven two sierra papa";
+// After a two-part check-in the secondary recognizer can disagree
+// about a digit even though the displayed ID is correct both times.
+// Ground needs the parking location and ATIS before issuing a route.
+for(const field of ["KSQX","KSQM"])for(const controls of ["pilot","auto"]){
+  const s=pilot({field,controls,mission:"free",wind:140,seed:1,tail:"N575Y",rotate:false});
+  const {w,flight,air}=s,station=w.field.short.toLowerCase()+" ground ";
+  const id="skyhawk five seven five yankee",request=id+" is looking for taxi instructions";
+  const spot=field==="KSQX"?"north ramp":"fbo ramp";
+  const wait=()=>{s.until(()=>air.active?.own);s.until(()=>!air.busy);};
+  s.send(station+id,{voice:true});wait();
+  assert.match(w.lastReply,/^ground\.goAhead/);
+  assert.ok(w.contact);
+  const alt=request.replace("seven","seven seven");
+  const beams=dispute(request,alt);
+  assert.ok(disputedDigits(request,beams,new Set(["575Y"])));
+  const rx=Object.assign(Object.create(Receiver.prototype),{
+    w,flight,paused:false,state:"",generation:0,prefs:{volume:0},
+    ui:{changed(){},alert(){}},audio:{isMuted:()=>true,unlock(){},playKeyDown(){},setMicActive(){},playSquelchTail(){}},
+    input:{ready:true,async start(opts){opts.onReady();opts.onRelease();opts.onEnd(request,null,{beams});}},
+    secondReading(){return null;}
+  });
+  assert.ok(air.key());
+  const check=(line,voice=true)=>{
+    air.atKey.disputedID=line;
+    return inspectCall(w,line,voice).local;
+  };
+  for(const word of ["looking","asking","ready"]){
+    for(const sound of ["for","four"]){
+      const line=id+" "+word+" "+sound+" taxi instructions";
+      assert.equal(check(line).act,"groundStart",line);
+    }
+  }
+  assert.equal(check(request+" from the "+spot).act,"groundStart");
+  assert.equal(check(request+" with information "+w.weather.atisWord).act,"groundStart");
+  for(const [phrase,progressive] of [["asking for taxi instructions",false],
+    ["looking for taxi instructions",false],["asking for progressive taxi instructions",true],
+    ["request taxi instructions one turn at a time",true]]){
+    const line=id+" "+phrase;
+    const {sentence}=inspectCall(w,line,true);
+    const q=w.preview(line,true,{sentence,result:{best:"progressive",score:.9,margin:.78}});
+    assert.equal(q.act,"groundStart",phrase);
+    assert.equal(q.progressive,progressive,phrase);
+  }
+  const complete=request+" from the "+spot+" with information "+w.weather.atisWord;
+  assert.equal(check(complete).reply,"sayFull");
+  assert.equal(check(complete,false).act,"groundStart");
+  for(const line of [alt,request.replace("seven","six"),request.replace("five seven","seven"),
+      id+" sorry i mean november five seven six yankee requesting taxi",
+      id+" november one seven two sierra papa request taxi",
+      id+" not looking for taxi instructions",id+" not ready four taxi",request+" runway two seven"]){
+    assert.ok(check(line).issue,line);
+  }
+  air.unkey(0);
+  rx.start();
+  assert.equal(air.received.at(-1).text,request);
+  assert.equal(air.received.at(-1).act,"groundStart");
+  wait();
+  assert.equal(w.need,"spot");
+  assert.match(w.lastReply,/^ground\.(?:northSpot|saySpot)/);
+  assert.ok(!w.own.track&&!w.pilot?.ground.permit);
+  s.send(id+" on the "+spot,{voice:true});wait();
+  assert.equal(w.need,"atis");
+  assert.ok(!w.own.track&&!w.pilot?.ground.permit);
+  s.send(id+" with information "+w.weather.atisWord,{voice:true});wait();
+  assert.notEqual(w.need,"atis");
+  assert.notEqual(w.need,"ramp");
+  assert.equal(w.own.phase,"ramp");
+  assert.equal(w.retries,0);
+}
 // A different phonetic ending can belong to a second caller. These
 // are the word and symbol outputs, before any controller decision.
 {

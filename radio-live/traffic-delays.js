@@ -1,5 +1,5 @@
-import {turningOff} from "../radio/js/frequency-traffic.js?v=90d7710226";
-import {claim,eligible} from "./encounters.js?v=90d7710226";
+import {turningOff} from "../radio/js/frequency-traffic.js?v=ab3aa35168";
+import {claim,eligible} from "./encounters.js?v=ab3aa35168";
 
 // A moving or queued departure on the parallel, or a landing aircraft
 // nearing base, can close the opening while the takeoff readback is on

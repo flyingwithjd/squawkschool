@@ -1,13 +1,13 @@
 // Private, synchronous second reading of a pilot transmission. The scorer only
 // knows words. The original evaluator owns identity, positions, numeric data,
 // readbacks and all authority to move. Never substitute the expected answer.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=90d7710226";
-import {classify,combine} from "./pilot-intent.js?v=90d7710226";
-import {currentOffer,answerOffer,reviewReply} from "./dialogue.js?v=90d7710226";
-import {namedTraffic} from "../radio/js/pilot-meaning.js?v=90d7710226";
-import {trafficReview} from "./traffic-report.js?v=90d7710226";
-import {speechTerms} from "./pilot-features.js?v=90d7710226";
-import {radioPrefixes} from "../radio/js/callsign.js?v=90d7710226";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=ab3aa35168";
+import {classify,combine} from "./pilot-intent.js?v=ab3aa35168";
+import {currentOffer,answerOffer,reviewReply} from "./dialogue.js?v=ab3aa35168";
+import {namedTraffic} from "../radio/js/pilot-meaning.js?v=ab3aa35168";
+import {trafficReview} from "./traffic-report.js?v=ab3aa35168";
+import {speechTerms} from "./pilot-features.js?v=ab3aa35168";
+import {radioPrefixes} from "../radio/js/callsign.js?v=ab3aa35168";
 
 // The first registration has already been identified. Match the full
 // pilot and traffic vocabulary, including multi-word aircraft names, to
@@ -290,8 +290,10 @@ export function understand(world,text,voice,p,parse,model){
        !order.wait&&!order.cross&&!order.runwayChange&&directionsOnly(body,own.phase))
       return checked(answer("request progressive taxi"),"taxiHelp");
   }
+  // “Asking for taxi instructions” is an ordinary request. Require
+  // another cue before switching an initial call to progressive taxi.
   if(ground&&intent==="progressive"&&radioState.has(need)&&
-      /\b(?:help|turns?|leg|directions?|piece|chunks?|sections?|steps?|progressive|lead|split|break|guide|guidance|talk|route|way|familiar|new here|turned around|instructions|walk|walking|lost|taxiway|first|as we go|one at a time|unfamiliar)\b/.test(body)&&
+      /\b(?:help|turns?|leg|directions?|piece|chunks?|sections?|steps?|progressive|lead|split|break|guide|guidance|talk|route|way|familiar|new here|turned around|instructions|walk|walking|lost|taxiway|first|as we go|one at a time|unfamiliar)\b/.test(need==="ramp"?body.replace(/\btaxi instructions\b/g,""):body)&&
       !/\b(?:ident|departure frequency|heading|traffic in sight|downwind|final|near miss|engine|weather|run up|brake|flat tire)\b/.test(body)&&(!negative||/\bnot (?:familiar|sure where)\b/.test(body))&&
       !/\b(?:hold short|holding short|hold here|left|right|via|past|beyond|without|across|wrong|waiting|already|skip|stay|heading)\b/.test(body)&&
       !w.surfaceRoute?.issued?.cross&&!w.surfaceRoute?.issued?.wait&&!w.surfaceRoute?.holdDue&&

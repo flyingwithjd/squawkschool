@@ -1,12 +1,12 @@
-import {remainingTaxiPart} from "./taxi-readback.js?v=90d7710226";
-import {transitionCue,transitionRequest} from "./transition.js?v=90d7710226";
-import {localRunway} from "../radio/data/frequency-calls.js?v=90d7710226";
-import {radarCue} from "./radar.js?v=90d7710226";
-import {trafficCue} from "./advisory.js?v=90d7710226";
-import {ctafUpdate,ctafSpacing,trafficName,onGoWindow} from "./ctaf.js?v=90d7710226";
-import {queueCue} from "./departure-queue.js?v=90d7710226";
-import {towerCue} from "./tower.js?v=90d7710226";
-import {radarName} from "./radar-lines.js?v=90d7710226";
+import {remainingTaxiPart} from "./taxi-readback.js?v=ab3aa35168";
+import {transitionCue,transitionRequest} from "./transition.js?v=ab3aa35168";
+import {localRunway} from "../radio/data/frequency-calls.js?v=ab3aa35168";
+import {radarCue} from "./radar.js?v=ab3aa35168";
+import {trafficCue} from "./advisory.js?v=ab3aa35168";
+import {ctafUpdate,ctafSpacing,trafficName,onGoWindow} from "./ctaf.js?v=ab3aa35168";
+import {queueCue} from "./departure-queue.js?v=ab3aa35168";
+import {towerCue} from "./tower.js?v=ab3aa35168";
+import {radarName} from "./radar-lines.js?v=ab3aa35168";
 
 // Only Help displays an example. The radio evaluator knows the
 // current clearance, never the example or the original goal.

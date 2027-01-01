@@ -1,44 +1,44 @@
-import {missedCall,groundHelp,partSlower,checkHelp} from "./reception.js?v=90d7710226";
-import {monitorDeparture,departureReply,handleDepartureReply} from "./departure-watch.js?v=90d7710226";
-import {readbackTurn,rememberReadback} from "./readback-turn.js?v=90d7710226";
-import {explainIdentity} from "./identity.js?v=90d7710226";
-import {readPilot} from "../radio/js/frequency-pilot.js?v=90d7710226";
-import {restoreNegatives} from "../radio/js/radio-lexicon.js?v=90d7710226";
-import {clarifyPart,repeatPart} from "./restate.js?v=90d7710226";
-import {readReturn,handleReturn} from "./return-taxi.js?v=90d7710226";
-import {groundStop,handleGroundStop} from "./ground-safety.js?v=90d7710226";
-import {understand} from "./conversation.js?v=90d7710226";
-import {pilotCorrection} from "./pilot-correction.js?v=90d7710226";
-import {reportWording} from "./report-wording.js?v=90d7710226";
-import {focusRequest} from "./request-parts.js?v=90d7710226";
-import {landingRequest} from "./landing-request.js?v=90d7710226";
-import {parkingRequest} from "./parking-request.js?v=90d7710226";
-import {departureRequest} from "./departure-request.js?v=90d7710226";
-import {reviewAction} from "./transmission-context.js?v=90d7710226";
-import {shortAnswer,taxiAssistance,spokenRegistration,repeatedIdentifier} from "./replies.js?v=90d7710226";
-import {explicitlyNeedsTime,processDepartureQueue,readDepartureQueue,startDelay} from "./departure-queue.js?v=90d7710226";
-import {readExitCrossing,processExitCrossing,keepExitTower} from "./exit-crossing.js?v=90d7710226";
-import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=90d7710226";
-import {readTransition,processTransition,checkTransition} from "./transition.js?v=90d7710226";
-import {climbReportWindow,onGoWindow} from "./ctaf.js?v=90d7710226";
-import {readAdvisory,answerAdvisory,askMissingPlan} from "./advisory.js?v=90d7710226";
-import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=90d7710226";
-import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=90d7710226";
-import {LiveWorld} from "./world.js?v=90d7710226";
-import {draw} from "./channel.js?v=90d7710226";
-import {wantsProgressive,declinesProgressive,runwayMovement,recordTaxiCorrection} from "./taxi-readback.js?v=90d7710226";
-import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=90d7710226";
-import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=90d7710226";
-import {radarName,radarFrequency} from "./radar-lines.js?v=90d7710226";
-import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=90d7710226";
-import {cancelBeforeEntry,cancellationReadback,waitAfterCancellation,watchExit} from "./traffic-delays.js?v=90d7710226";
-import {landingReport} from "./unauthorized-landing.js?v=90d7710226";
-import {checkTowerGo,ignoredTowerGo} from "./tower-go.js?v=90d7710226";
-import {occupiedFinal,occupiedTouchdown,avoidDeparture} from "./ctaf-final.js?v=90d7710226";
-import {PilotSurface} from "./pilot-surface.js?v=90d7710226";
-import {PilotSky} from "./pilot-sky.js?v=90d7710226";
-import {installPilotLines} from "./pilot-lines.js?v=90d7710226";
-import {watchInstruction,watchReport,checkResponse,possibleDeviation,runwayViolation,startIncursion,finishIncursion} from "./deviation.js?v=90d7710226";
+import {missedCall,groundHelp,partSlower,checkHelp} from "./reception.js?v=ab3aa35168";
+import {monitorDeparture,departureReply,handleDepartureReply} from "./departure-watch.js?v=ab3aa35168";
+import {readbackTurn,rememberReadback} from "./readback-turn.js?v=ab3aa35168";
+import {canAskForTaxiDetails,explainIdentity} from "./identity.js?v=ab3aa35168";
+import {readPilot} from "../radio/js/frequency-pilot.js?v=ab3aa35168";
+import {restoreNegatives} from "../radio/js/radio-lexicon.js?v=ab3aa35168";
+import {clarifyPart,repeatPart} from "./restate.js?v=ab3aa35168";
+import {readReturn,handleReturn} from "./return-taxi.js?v=ab3aa35168";
+import {groundStop,handleGroundStop} from "./ground-safety.js?v=ab3aa35168";
+import {understand} from "./conversation.js?v=ab3aa35168";
+import {pilotCorrection} from "./pilot-correction.js?v=ab3aa35168";
+import {reportWording} from "./report-wording.js?v=ab3aa35168";
+import {focusRequest} from "./request-parts.js?v=ab3aa35168";
+import {landingRequest} from "./landing-request.js?v=ab3aa35168";
+import {parkingRequest} from "./parking-request.js?v=ab3aa35168";
+import {departureRequest} from "./departure-request.js?v=ab3aa35168";
+import {reviewAction} from "./transmission-context.js?v=ab3aa35168";
+import {shortAnswer,taxiAssistance,spokenRegistration,repeatedIdentifier} from "./replies.js?v=ab3aa35168";
+import {explicitlyNeedsTime,processDepartureQueue,readDepartureQueue,startDelay} from "./departure-queue.js?v=ab3aa35168";
+import {readExitCrossing,processExitCrossing,keepExitTower} from "./exit-crossing.js?v=ab3aa35168";
+import {readMetro,groundRoute,processRoute,monitorTaxi} from "./metro.js?v=ab3aa35168";
+import {readTransition,processTransition,checkTransition} from "./transition.js?v=ab3aa35168";
+import {climbReportWindow,onGoWindow} from "./ctaf.js?v=ab3aa35168";
+import {readAdvisory,answerAdvisory,askMissingPlan} from "./advisory.js?v=ab3aa35168";
+import {readTower,processTower,beforeTakeoff,rollClearance,turnAway,delayDepartureTurn,onSequence,towerMonitor,beforeExit} from "./tower.js?v=ab3aa35168";
+import {beforeExitTurn} from "../radio/js/frequency-traffic.js?v=ab3aa35168";
+import {LiveWorld} from "./world.js?v=ab3aa35168";
+import {draw} from "./channel.js?v=ab3aa35168";
+import {wantsProgressive,declinesProgressive,runwayMovement,recordTaxiCorrection} from "./taxi-readback.js?v=ab3aa35168";
+import {readSurface,processSurface,bravoOccupied,taxiOrder,localTaxi} from "./surface.js?v=ab3aa35168";
+import {trackHeading,markRadarRequest,readRadar,onRadarTaxi,beforeDeparture,processRadar,startRadarClimb,radarMonitor} from "./radar.js?v=ab3aa35168";
+import {radarName,radarFrequency} from "./radar-lines.js?v=ab3aa35168";
+import {beginReturn,updateEntry,orbitOutside,handleEntry} from "./routes.js?v=ab3aa35168";
+import {cancelBeforeEntry,cancellationReadback,waitAfterCancellation,watchExit} from "./traffic-delays.js?v=ab3aa35168";
+import {landingReport} from "./unauthorized-landing.js?v=ab3aa35168";
+import {checkTowerGo,ignoredTowerGo} from "./tower-go.js?v=ab3aa35168";
+import {occupiedFinal,occupiedTouchdown,avoidDeparture} from "./ctaf-final.js?v=ab3aa35168";
+import {PilotSurface} from "./pilot-surface.js?v=ab3aa35168";
+import {PilotSky} from "./pilot-sky.js?v=ab3aa35168";
+import {installPilotLines} from "./pilot-lines.js?v=ab3aa35168";
+import {watchInstruction,watchReport,checkResponse,possibleDeviation,runwayViolation,startIncursion,finishIncursion} from "./deviation.js?v=ab3aa35168";
 
 // These describe the reception of an instruction. “Unable to copy” must
 // never decline an assigned vector, and “the crossing” isn't a readback.
@@ -206,11 +206,12 @@ export class FlyingWorld extends LiveWorld{
     // routine exchange. Stops, go-arounds and violations keep priority.
     if(voice&&this.field.tower&&text&&this.air.atKey?.disputedID===text&&
        !p.issue&&!p.changed&&!p.incursion&&!this.incursion&&
+       !canAskForTaxiDetails(this.air.atKey,text,p)&&
        ["groundStart","groundPlan","taxiCopy","metroTaxi","park","exitGround","toBay","leaveBay",
         "movementRead","movementResume","via","limit","second","last","cross","exitCross","backFirst","returnToHold",
         "depart","departureCheck","lineup","takeoff","inbound","entryInstruction","extend","follow",
         "land","vector","newHeight","setCode"].includes(p.act))
-      return {issue:true,reply:"sayFull",hint:"The call sign was unclear. Repeat your call with “"+this.cs.fullSpoken+"”."};
+      return {issue:true,reply:"sayFull",hint:"The call sign was unclear in the audio. Repeat “"+this.cs.fullSpoken+"” with a little space between the digits."};
     if(counted&&p.act&&!p.tip&&!p.issue&&!p.incursion&&p.act!=="go")return {...p,tip:counted.tip};
     return p;
   }
@@ -259,7 +260,9 @@ export class FlyingWorld extends LiveWorld{
       const w=this.air.atKey||this;
       text=spokenRegistration(text,w.cs);
       if(w.station==="ground"){
-        if(w.need==="ramp")text=text.replace(/\b(request(?:ing)? taxi) four(?= departure\b)/i,"$1 for");
+        if(w.need==="ramp")text=text
+          .replace(/\b(request(?:ing)? taxi) four(?= departure\b)/i,"$1 for")
+          .replace(/\b(looking|asking|ready) four(?= (?:progressive )?taxi\b)/i,"$1 for");
         if(w.need==="runupReady")text=text.replace(/\bready two(?= taxi\b)/i,"ready to");
         if(w.need==="bay"&&w.field.id==="KSQM")
           text=text.replace(/\b(alpha|bravo) two(?= the run[ -]?up area\b)/i,"$1 to");
