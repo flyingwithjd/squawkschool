@@ -25,8 +25,8 @@ function chart(stage) {
       last=stamp;
       svg.setAttribute("viewBox",`0 0 ${width} ${height}`);
       grid.replaceChildren();
-      const text=(x,y,value,anchor="middle")=>{
-        s("text",{x,y,fill:pale,"font-family":"var(--mono)","font-size":fs,"text-anchor":anchor},grid).textContent=value;
+      const text=(x,y,value,anchor="middle",fill=pale)=>{
+        s("text",{x,y,fill,"font-family":"var(--mono)","font-size":fs,"text-anchor":anchor},grid).textContent=value;
       };
       const line=(xA,yA,xB,yB)=>s("path",{d:`M${xA},${yA}L${xB},${yB}`,stroke:"#324455","stroke-width":.85},grid);
       text(13,fs+3,"LB","start"); text(x1,fs+3,"CG · INCHES AFT OF DATUM","end");
@@ -38,21 +38,28 @@ function chart(stage) {
       }
       for(let w=1600;w<=top;w+=((top-1500)*22/(y0-y1)>200?400:200)){
         line(x0,Y(w),x1,Y(w));
-        text(x0-7,Y(w)+4,digits(w),"end");
+        // Keep a regular grid, but give the exact category limits priority
+        // on the scale. A nearby 2,600 label can look like the weight limit.
+        if(Object.values(limits).every(rule=>Math.abs(Y(rule.weight)-Y(w))>fs+3))
+          text(x0-7,Y(w)+4,digits(w),"end");
       }
       line(x0,y1,x0,y0);line(x0,y0,x1,y0);
       for(const [key,rule] of Object.entries(limits)){
-        const normal=key==="normal",w=rule.weight;
+        const normal=key==="normal",w=rule.weight,color=normal?amber:sky;
+        text(x0-7,Y(w)+4,digits(w),"end",color);
+        s("path",{d:`M${x0-4} ${Y(w)}H${X(fwd(w))}`,stroke:color,
+          "stroke-dasharray":"3 4",opacity:.56},grid);
         const pts=[[35,1500],[35,1950],[fwd(w),w],[rule.aft,w],[rule.aft,1500]];
         s("path",{d:"M"+pts.map(([c,w])=>`${X(c)},${Y(w)}`).join("L"),
-          stroke:normal?amber:sky,fill:normal?amber:sky,"fill-opacity":normal ? .07 : .09,
+          stroke:color,fill:color,"fill-opacity":normal ? .07 : .09,
           "stroke-width":normal?1.9:1.6,"stroke-dasharray":normal?"none":"5 4","stroke-linejoin":"round"},grid);
       }
     }
     points.replaceChildren();
     if (d.error) {svg.setAttribute("aria-label","Center of gravity envelopes. "+d.error);return;}
     const [a,b]=phases;
-    svg.setAttribute("aria-label",phases.map(p=>`${p.name} at ${digits(p.w)} pounds, CG ${p.cg.toFixed(2)} inches.`).join(" "));
+    svg.setAttribute("aria-label",phases.map(p=>`${p.name} at ${digits(p.w)} pounds, CG ${p.cg.toFixed(2)} inches.`).join(" ")+
+      ` Weight limits in pounds. Normal ${digits(limits.normal.weight)}, utility ${digits(limits.utility.weight)}.`);
     const x=X(a.cg),y=Y(a.w),u=X(b.cg),v=Y(b.w);
     const color=a.normal?warn:amber;
     s("path",{d:`M${x0} ${y}H${x}V${y0}`,stroke:color,fill:"none","stroke-dasharray":"2 4",opacity:.78},points);

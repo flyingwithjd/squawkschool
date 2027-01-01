@@ -71,7 +71,8 @@ function forces(bank,{n,vertical,over},panel) {
   // flight. Unloading shortens the projection without changing bank.
   return terrain+
     (bank>2?path("M"+x+" "+y+"V"+top+"H"+right+"Z","none",0,blue+"14"):"")+
-    tailView(x,y,bank,.42)+
+    path("M10 43H48L80 "+target+"H"+(x-10),blue,1.2)+
+    tailView(x,y,bank,.35)+
     (missing>1?line(x,target,x,top,muted,1.4,"2 3"):"")+
     line(x-11,target,x+9,target,blue,1.6)+
     (bank>5?line(x,top,right,top,dim,1.3,"3 3")+arrow(x,y,x,top,blue,2.1,5):"")+
@@ -81,7 +82,6 @@ function forces(bank,{n,vertical,over},panel) {
     label(12,158,"Weight",ink,"start",15)+
     path("M12 141H55L80 "+(y+scale)+"H"+(x-7),dim,1.2)+
     label(10,17,"To stay",blue,"start",14)+label(10,37,"level",blue,"start",14)+
-    path("M10 43H48L80 "+target+"H"+(x-10),blue,1.2)+
     box(234,8,118,151,shadow,edge,7)+
     label(341,24,"Load factor",dim,"end",14)+
     label(341,46,n.toFixed(2)+" G",lift,"end",18)+
@@ -181,7 +181,7 @@ export function mount(host,{initial,chart=false}={}) {
         "With wings level, holding altitude takes 1 G. Set 60° and watch how much lift it takes to stay level.":
         "Already at 1 G. With wings level, the two choices give the same result. Set 60° to see how much lift still points up."):
       hold&&bank>60?`Holding altitude at ${bank}° would take ${n.toFixed(2)} G. The graph shows how quickly the demand rises as the lift tilts toward the horizon.`:
-      hold?`At ${bank}° of bank, ${Math.round(100/n)}% of the lift acts upward. To reach the blue level mark you need ${n.toFixed(2)} G. That raises calibrated stall speed ${gain<1?"less than 1":"about "+Math.round(gain)}% above wings level.`:
+      hold?`At ${bank}° of bank, ${Math.round(100/n)}% of the lift acts upward. At ${n.toFixed(2)} G that upward part balances the airplane’s full weight. Calibrated stall speed rises ${gain<1?"less than 1":"about "+Math.round(gain)}% above wings level.`:
       `The bank is still ${bank}°. At 1 G, the upward part of lift supports ${up}% of the weight. The airplane starts accelerating downward. The curve shows how much load you’d need to hold altitude.`;
     note.textContent="Power off · 2,550 lb. "+panel.note;
     svg.setAttribute("aria-label",`${bank}° bank. Flaps ${flaps==="up"?"up":flaps+"°"}. ${n.toFixed(2)} G. Vertical lift ${up}% of weight. ${panel.description}`);

@@ -131,7 +131,7 @@ function annotation(W,ground,phase,tech,X,Y){
   const stop=ld?span.touch:soft?.55:short?.57:.38;
   const m=(start+stop)/2, py=x=>Y(profile(phase,tech,x).height);
   const caption=ld?(soft?"Gentle contact":short?"Limit float":"Round out"):
-    soft?"Build speed":short?"Until clear":"Rotate";
+    soft?"Build speed":short?"Clear trees":"Rotate";
   const accent=soft?green:short?amber:blue;
   const x=ld?W*.27:W*.73, y=22;
   const route=`M${x+(ld?1:-1)*W*.068} ${y+12}L${X(m)} ${py(m)-8}`;

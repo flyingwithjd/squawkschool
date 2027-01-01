@@ -120,7 +120,9 @@ function rolling(wind,height,show=true) {
     line(180,36,180,166,muted,1,"4 4")+line(9,94,351,94,edge,1,"5 4")+
     tailView(180,106,show?effect*8:0,.86)+
     [-8,0,8].map(o=>arrow(180-155*d,53+o,180-(o?103:90)*d,53+o,steel,1.4,6)).join("")+
-    (height?line(180,y,180,106,gold,2.3,"4 3")+dot(180,y,3.5,blue):"")+
+    (height?line(180,y,180,106,bg,5.2)+line(180,y,180,106,gold,2.3,"4 3")+dot(180,y,3.5,blue):"")+
+    (show&&height?path("M180 "+(106-height*17)+"H"+(180-d*16)+"V"+(106-height*43),gold,1.15)+
+      label(180-d*16,110-height*56,"Lever arm",gold):"")+
     line(180,y,tip,y,bg,5.2)+arrow(180,y,tip,y,blue,2.8,9)+
     path(`M180 106L${180-d*(height<0?42:18)} ${cgY}H${cgLabel+6*d}`,gold,1.15)+
     label(cgLabel,cgY+4,"CG",gold,d>0?"end":"start")+
@@ -140,7 +142,7 @@ export const keel = {
     const h=1-area, low=(wind?-h:h)>0?"Right":"Left";
     return {...rolling(wind,h), title:h?low+" wing tends to drop":"No roll from this force",
       why:rollWhy(wind,h)+(h>0?` If the ${sides[wind]} wing was low in the slip, this helps level it.`:
-        h<0?"Move the same push above the CG and the roll reverses.":"")};
+        h<0?" Move the same push above the CG and the roll reverses.":"")};
   },
   check(n) {
     const wind=n%2, h=[1,0,-1][n%3], wing=Math.floor(n/2)%2;

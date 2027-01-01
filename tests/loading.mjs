@@ -128,6 +128,8 @@ if (process.env.BROWSER) {
       const sketch=panel.locator(".wb-cabin");
       const cue=panel.locator(".wb-cue");
       assert.match(await cue.innerText(),/At the takeoff weight limit/);
+      const scale=await panel.locator(".stage svg text").allTextContents();
+      for(const value of ["2,550","2,200"])assert.equal(scale.filter(label=>label===value).length,1);
       const active=()=>sketch.getAttribute("aria-label");
       assert.match(await active(),/Front.*340 pounds at 37 inches.*12580/);
       await panel.getByRole("slider",{name:"Rear seats"}).focus();

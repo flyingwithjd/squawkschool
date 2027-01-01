@@ -28,16 +28,22 @@ function profile(W,H,v,i,hot){
   const color=i?blue:gold,span=Math.min(W*.30,103);
   const base=H-26;
   const x=d=>12+(W-span*.54-12)*d*.75, y=ft=>base-(base-22)*ft/700;
-  const xx=x(v.distance),yy=y(v.ft),fence=x(1),cross=y(v.rate*60/v.kt);
+  const xx=x(v.distance),yy=y(v.ft),fence=x(1),crossFt=v.rate*60/v.kt,cross=y(crossFt);
+  // Keep the original crossing visible when the faster airplane continues.
+  const beyond=v.distance>1 ? box(fence,8,xx-fence,base-8,color+"13","none",0)+
+    label(37.5,cross+5,`+${crossFt} ft`,dim,"middle",13)+
+    line(72,cross,fence,cross,color+"a0",1.2,"3 5")+
+    line(fence,cross,xx,yy,color+"40",9) : "";
   return many(7,n=>line(4,y(100*(n+1)),W-4,y(100*(n+1)),"#2b4157",.72))+
     many(6,n=>line(x(.25*n),8,x(.25*n),base,"#2b4157",.72))+
     field(W,base,fence)+
     line(fence,8,fence,base-5,dim,1.3,"3 4")+
+    beyond+
     box(3,yy-11,69,22,bg,hot?color:"#465971",4)+
     label(37.5,yy+5,"+"+v.ft+" ft",color,"middle",14)+
     line(72,yy,xx,yy,color,1.1,"3 5")+
     line(12,base,xx,yy,bg,4.6)+line(12,base,xx,yy,color,hot?2.4:1.7)+
-    dot(12,base,3,color)+dot(fence,cross,3,bg,color,1.7)+
+    dot(12,base,3,color)+dot(fence,cross,v.distance>1?4:3,bg,color,1.7)+
     aircraft(xx,yy,span,i?7:10).repeat(2);
 }
 
@@ -75,7 +81,7 @@ export function mount(host){
     });
     const diff=Math.abs(rows[0].ft-rows[1].ft);
     result.textContent=timed ? `VY gains ${diff} ft more in one minute` : `VX gains ${diff} ft more in 1 NM`;
-    why.textContent=timed ? "While VX covers the last quarter mile, VY has another 15 seconds to climb past the fence. The blue dot marks where it crossed." :
+    why.textContent=timed ? "At VY you cross the fence at 525 ft in 45 seconds. In the last 15 seconds you climb another 175 ft. Follow the blue line past the dot." :
       "VY reaches the fence first. VX takes 15 seconds longer to get there and crosses higher. Now give both a full minute.";
   }
   const observer=new ResizeObserver(draw);

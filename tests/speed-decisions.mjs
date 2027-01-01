@@ -75,7 +75,7 @@ await diagramTest(async({open,press,fit,touch})=>{
   const later=await crossing();
   assert.ok(later[1].x>later[1].fence&&later[1].y<later[0].y);
   assert.deepEqual(later.map(o=>o.height),first.map(o=>o.height));
-  assert.deepEqual(await climb.locator(".profile svg text").allTextContents(),["1 NM","+600 ft","1 NM","+700 ft"]);
+  assert.deepEqual(await climb.locator(".profile svg text").allTextContents(),["1 NM","+600 ft","1 NM","+525 ft","+700 ft"]);
   await fit(climb);
   const load=await open("vs1/va",".speed-check");
   const change=(root,v)=>root.locator("input[type=range]").evaluate((el,n)=>{
