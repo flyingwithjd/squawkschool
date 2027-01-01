@@ -1,5 +1,5 @@
-import {eligible,claim} from "./encounters.js?v=557c2abf23";
-import {corrections,correctionMs} from "./self-correction-takes.js?v=557c2abf23";
+import {eligible,claim} from "./encounters.js?v=3cd1d0f8c5";
+import {corrections,correctionMs} from "./self-correction-takes.js?v=3cd1d0f8c5";
 export {correctionMs};
 
 // The log preserves take, including when tuning back in mid-call.

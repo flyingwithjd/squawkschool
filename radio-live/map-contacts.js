@@ -1,6 +1,6 @@
 // Label the bearing at the edge of the viewport. Slide along that edge
 // when two planes line up, keeping every contact independently selectable.
-import {box,ink,clamp} from "./aerodrome.js?v=557c2abf23";
+import {box,ink,clamp} from "./aerodrome.js?v=3cd1d0f8c5";
 
 export const cross=(a,b,pad=0)=>a.x<b.x+b.w+pad&&a.y<b.y+b.h+pad&&a.x+a.w+pad>b.x&&a.y+a.h+pad>b.y;
 // Clip the short segment against the other signs/contacts before

@@ -2,7 +2,7 @@
 // transmission. Start at actual audio completion, not when the
 // instruction enters the queue or decoding starts. These pauses model
 // human response time in the trainer, not an ATC timing requirement.
-import {initialCall} from "./contacts.js?v=557c2abf23";
+import {initialCall} from "./contacts.js?v=3cd1d0f8c5";
 
 const party=q=>q.who?.id||q.target;
 const urgent=q=>q.priority>=9||q.key.endsWith(".toTower.around");

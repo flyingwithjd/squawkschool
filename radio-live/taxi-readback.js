@@ -1,8 +1,8 @@
 // Parse a taxi clearance as separate instructions. The same designator
 // has a different job in "cross 5 at Delta", "via Delta" and "hold short
 // of Delta". The registration has already been checked and removed.
-import {PHONETIC} from "../radio/js/callsign.js?v=557c2abf23";
-import {taxiName,limitName} from "./taxi-clearances.js?v=557c2abf23";
+import {PHONETIC} from "../radio/js/callsign.js?v=3cd1d0f8c5";
+import {taxiName,limitName} from "./taxi-clearances.js?v=3cd1d0f8c5";
 
 const labels=new Map(Object.entries(PHONETIC).map(([key,value])=>[value.toLowerCase(),key]));
 labels.set("alpha","A");labels.set("juliet","J");

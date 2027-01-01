@@ -7,6 +7,7 @@ import {tails} from "../radio-live/cast.js";
 import {spellString} from "../radio/js/callsign.js";
 import {normalizeAviationText} from "../radio/js/evaluator.js";
 import {repeatedIdentifier} from "../radio-live/replies.js";
+import {identificationConflict} from "../radio/js/frequency-pilot.js";
 import {endEvidence} from "../radio/asr/p1/call-beams.mjs";
 import {disputedDigits} from "../radio-live/identity.js";
 
@@ -56,7 +57,42 @@ for(const [i,x] of tails.entries()){
       assert.equal(result.sentence,(voice?expected:typed).sentence,name);
       repaired++;
     }
+    if(phase==="takeoff"||phase==="ramp"){
+      // A noisy word does not decide which of two introductions to use.
+      for(const gap of ["turn","on","uh","um","ah"]){
+        const line="Skyhawk "+us+" "+gap+" November "+other;
+        const trial=inspect(line);
+        assert.equal(trial.local.reply,"sayFull",line+" "+phase+" "+trial.local.hint);
+        assert(!trial.use);
+        asked++;
+      }
+      for(const linking of ["following","behind","after","see","with","passing","waiting for"]){
+        const line="aircraftid "+linking+" n "+t.toLowerCase()+" at the ramp";
+        assert.equal(identificationConflict(w,line),undefined,line);
+      }
+      for(const phrase of ["holding for 642 b d","following 642 b d","after 642 b d on final",
+          "waiting for n 642 b d","at k 7","on a 11","n "+x.toLowerCase()]){
+        const line=(phase==="takeoff"?"runway 14 left cleared for takeoff ":"")+"aircraftid "+phrase;
+        assert.equal(identificationConflict(w,line),undefined,line);
+      }
+      for(const end of ["on n 3","via n 14","via n 14 left","at n 7","on n 71"]){
+        assert.equal(identificationConflict(w,"aircraftid "+end),undefined,end);
+      }
+    }
     if(phase==="takeoff"){
+      // The pilot can finish reading the clearance after fixing the ID.
+      // Neither side of the correction can smuggle in a wrong instruction.
+      const mid="Runway one four left cleared for takeoff Skyhawk "+other+
+        " correction November "+us+" right turnout";
+      for(const spoken of [true,false]){
+        const act=text=>inspectCall(w,text,spoken).local.act;
+        assert.equal(act(mid),"takeoff",mid);
+        for(const bad of [mid.replace("four left","four right"),mid.replace("right turnout","left turnout"),
+           mid.replace("November "+us,"November "+near),mid+" runway one four right",
+           mid.replace("Skyhawk","following Skyhawk"),mid.replace("right turnout","in sight, right turnout")]){
+          assert.notEqual(act(bad),"takeoff",bad);
+        }
+      }
       // The reported aircraft can't receive credit for the readback.
       for(const [self,traffic] of [[us,other],[x,t]]){
         for(const report of [(a,b)=>"Skyhawk "+a+" November "+b+" in sight",
@@ -70,11 +106,59 @@ for(const [i,x] of tails.entries()){
         .replace(pattern,"Skyhawk "+other+" correction "+us);
       assert.notEqual(inspectCall(w,bad,true).local.act,"takeoff",bad);
       assert.equal(inspect("Skyhawk "+us+" seven zero").local.reply,"sayFull");
+      for(const tail of ["two seven one","three seven four zero","two seven one kilo thanks",
+          other+" good afternoon",near+" please","November "+other+" over"]){
+        assert.equal(inspect("Skyhawk "+us+" "+tail).local.reply,"sayFull",tail);
+      }
+      if(/[A-Z]{2}$/.test(x)){
+        const garbled=near.split(" ");
+        garbled[garbled.length-2]="uhh";
+        assert.equal(inspect("Skyhawk "+us+" "+garbled.join(" ")).local.reply,"sayFull",garbled.join(" "));
+      }
+      // A number tied to an ordinary instruction retains its meaning.
+      const start="runway 14 left cleared for takeoff aircraftid ";
+      for(const phrase of ["runway 14 left","14","heading 140","turn left heading 230",
+          "contact departure 125.3","squawk 4271","maintain 2000","climbing through 800",
+          "number 2","at 500","departing to the south","with the traffic in sight",
+          "heading "+x.slice(0,3),"squawk "+x.slice(0,2)+"12",x.slice(0,2)+"00 feet",
+          x.toLowerCase().replace(/([a-z]+)/," $1")]){
+        assert.equal(identificationConflict(w,start+phrase),undefined,phrase);
+      }
+      for(const phrase of ["n 421 on the","corrected f skyhawk 367","n report 72 d k",
+          x.slice(0,2)+"97 stop","garbled "+x.slice(0,2)+"97","34389 k thank you",
+          "3 n 530 w p","p 590 w p a","6 k 42 e","n 014 e"]){
+        assert.equal(identificationConflict(w,start+phrase)?.reply,"sayFull",phrase);
+      }
+      for(const phrase of ["skyhawk 509 at k 7 aircraftid good day","skyhawk 472 d at k 87 aircraftid"]){
+        const line="cleared for takeoff runway 14 left "+phrase;
+        assert.equal(identificationConflict(w,line)?.reply,"sayFull",line);
+      }
+      for(const end of ["on final three two right","final zero two","on left base for one four right"]){
+        const wrong=inspectCall(w,msg+" "+end,true);
+        assert.equal(wrong.local.reply,"wrongRunway",msg+" "+end+" "+JSON.stringify(wrong.local));
+        assert(!wrong.use);
+      }
+      for(const end of ["following traffic on final thirty two","traffic in sight on final two miles"]){
+        assert.equal(inspectCall(w,msg+" "+end,true).local.act,expected.local.act,msg+" "+end);
+      }
       assert.equal(inspect("Skyhawk "+us+" corrected Skyhawk "+other).local.reply,"sayFull");
       assert.equal(inspect("Skyhawk "+us+" correct Skyhawk six three").local.reply,"sayFull");
     }
     if(phase==="ramp"){
       const first=t=>inspectCall(w,t,true).local;
+      if(x!=="644BD")assert.equal(identificationConflict(w,"aircraftid right 644 b d at the ramp")?.reply,"sayFull");
+      for(const tail of ["Skyhawk six five","Skyhawk two one niner line on Hotel"]){
+        const line="Skyhawk "+us+" "+tail;
+        assert.equal(inspect(line).local.reply,"sayFull",line);
+      }
+      for(const clause of ["holding for","holding four","waiting for","giving way to","giving way two","yielding to"]){
+        const line="Skyhawk "+us+" "+clause+" November "+other;
+        const a=inspect(line);
+        assert.equal(a.local.act,expected.local.act,line+" "+a.local.hint);
+        const wrong=msg.replace(pattern,line).replace(/request taxi/i,"request taxi runway one four right");
+        assert.notEqual(first(wrong).act,expected.local.act,wrong);
+        assert.notEqual(inspect("Skyhawk "+other+" "+clause+" November "+us).local.act,expected.local.act,clause);
+      }
       for(const lead of ["Ah","Is","The","Hello","Well","Um","And"]){
         assert.equal(first(lead+" "+msg).act,expected.local.act,lead+" "+msg);
         assert.notEqual(first(lead+" "+msg.replace("Summit","Liberty")).act,expected.local.act);

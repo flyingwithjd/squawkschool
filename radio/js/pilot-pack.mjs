@@ -5,6 +5,7 @@ export const files={
   "mel.bin": {"size": 83840, "sha256": "e9075e102dff315a304f989a325758fc8d37cb44d096b080e472b12983221b20"},
   "phrases-v8.bin": {"size": 351542, "sha256": "376d6f8b9fa8de15cd3635a2eb70f6047acb4fc131fbd36ab4af1a25c8a65733"},
   "words-v10.bin": {"size": 446552, "sha256": "cc73df96a8ce0dc234ad6f30e008a7086775106de27ae9d0b67a23a221c45acb"},
+  "speech-v13.bin": {"size": 1975, "sha256": "b82d9b88b8b239b8aed81a0336e31133fa2d605712d3c17febf573f2a76371e8"},
   "head-v9.bin": {"size": 2213252, "sha256": "cd58ba2a60c569d77932067f01545fcf5a2746637e27c9a08cae6b2845620d1e"},
   "pilot.bin": {"size": 51919801, "sha256": "72b99ae941eeff8d1e872a215116eccdc0928227addd3443a9264f4cd7a51401"},
   "runtime.bin": {"size": 3086571, "sha256": "23948dae70173a7697c121249f4ebd05af83025a8775d3c294108136f144553f"}
@@ -12,7 +13,7 @@ export const files={
 export const downloadSize=Object.values(files).reduce((sum,file)=>sum+file.size,0);
 export function modelURL(file){
   const url=new URL("../asr/p1/"+file,import.meta.url);
-  if(file==="head-v9.bin"||file==="phrases-v8.bin"||file==="words-v10.bin")url.searchParams.set("rev",files[file].sha256);
+  if(file==="head-v9.bin"||file==="phrases-v8.bin"||file==="words-v10.bin"||file==="speech-v13.bin")url.searchParams.set("rev",files[file].sha256);
   return url.href;
 }
 

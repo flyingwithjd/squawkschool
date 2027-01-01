@@ -1,4 +1,4 @@
-import {runwaySections} from "./pavement.js?v=557c2abf23";
+import {runwaySections} from "./pavement.js?v=3cd1d0f8c5";
 
 // FAA AC 150/5340-1M, Appendix A, Figures A-1 through A-3 and A-6.
 // Outlines use the FAA's foot grid, measured down from the glyph's top.

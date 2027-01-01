@@ -12,6 +12,8 @@ import {flightBook} from "../radio-live/runway-lines.js";
 import {towerReadings,wholeKey} from "../radio-live/contacts.js";
 import {takeFor,prefixFor,radioParts} from "../radio-live/channel.js";
 import {windTakes,clipMs,wordMs} from "../radio-live/wind-takes.js";
+import {crewTakes,crewMs} from "../radio-live/crew-takes.js";
+import {opusTrack} from "../radio-live/opus.js";
 import {audioFile} from "../radio/js/voice-pack.js";
 import {takeMs,baseTiming} from "../tools/radio-airtime.mjs";
 import {channelBook} from "../radio/data/frequency-calls.js";
@@ -37,7 +39,16 @@ function checkFile(id){
   const bytes=audio(audioFile(id));
   if(!converted.has(id))assert.equal(id.slice(-16),hash(bytes).slice(0,16),id);
   assert.ok(bytes.length>(audioFile(id).endsWith(".ogg")?500:1100),id);
-  if(!scripts)assert.equal(clipMs[id],takeMs(bytes,id),id);
+  if(!scripts){
+    if(clipMs[id]!==undefined)assert.equal(clipMs[id],takeMs(bytes,id),id);
+    else{
+      // This catalog comes from the speech encoder. Its Python round()
+      // rounds exact half milliseconds to the nearest even millisecond.
+      const ms=opusTrack(bytes).samples/48;
+      const measured=ms%1===.5?2*Math.round((ms-.5)/2):Math.round(ms);
+      assert.equal(crewMs[id],measured,id);
+    }
+  }
   checked.add(id);
 }
 if(!scripts){
@@ -84,7 +95,16 @@ function verify(f,line,baseline){
       checkAddress(line.role,voice,address);
       assert.equal(byKey.get(key)?.voice,voice,key);
       assert.equal(byKey.get(key)?.text,address+",",key);
-      if(!scripts)assert.equal(prefixFor({voice,address}),windTakes[key],key);
+      if(!scripts){
+        // The shuffled cast has a newer recording for some fixed IDs.
+        // Check the exact voice, spoken address and duration of the
+        // active prefix as well as the legacy clip checked above.
+        const prefix=prefixFor({voice,address});
+        const entry=crewTakes[voice+"|"+address+","];
+        assert.equal(prefix,entry?.[0]??windTakes[key],key);
+        if(entry)assert.equal(crewMs[prefix],entry[1],key);
+        checkFile(prefix);
+      }
       observed.add(key);
     }
   }

@@ -127,7 +127,7 @@ try{
  // WebKit stores new downloads in IndexedDB. Exercise the same faults in
  // both backing stores and verify that the failure was actually injected.
  const changeModel=(file,corrupt=false,tab=other)=>tab.evaluate(async({file,corrupt})=>{
-   const {modelURL,modelStore,storedModels}=await import("./js/pilot-pack.mjs?pack=10");
+   const {modelURL,modelStore,storedModels}=await import("./js/pilot-pack.mjs?pack=13");
    const store=await modelStore(),key=modelURL(file);
    if(!(await storedModels()).has(key))throw Error("Missing "+file);
    if(file!=="pilot.bin"&&!new URL(key).searchParams.has("rev"))throw Error("Missing revision for "+file);

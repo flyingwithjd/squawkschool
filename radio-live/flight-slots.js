@@ -1,7 +1,7 @@
 // Admission is separate from the frequency. Browsing, listening and the
 // microphone exercises never compete with a student flying an airplane.
-import {onlineRadio,flightReady,reserveFlight,serviceState,onServiceChange,coolLanguage} from "./service.js?v=557c2abf23";
-import {$,text} from "./ui.js?v=557c2abf23";
+import {onlineRadio,flightReady,reserveFlight,serviceState,onServiceChange,coolLanguage} from "./service.js?v=3cd1d0f8c5";
+import {$,text} from "./ui.js?v=3cd1d0f8c5";
 
 export function flightSlots({rx,flight,live,listen,pause,changed}){
   const dialog=$("radio-full");

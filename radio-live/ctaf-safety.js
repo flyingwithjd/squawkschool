@@ -1,5 +1,5 @@
-import {onShortFinal} from "../radio/js/frequency-traffic.js?v=557c2abf23";
-import {declaresCtafEntry} from "./ctaf-movement.js?v=557c2abf23";
+import {onShortFinal} from "../radio/js/frequency-traffic.js?v=3cd1d0f8c5";
+import {declaresCtafEntry} from "./ctaf-movement.js?v=3cd1d0f8c5";
 
 const usingRunway={
   entering:"entering the runway",lined:"lined up on the runway",

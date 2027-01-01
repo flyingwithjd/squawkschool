@@ -1,20 +1,20 @@
-import {addStandLines} from "./visitor-ground.js?v=557c2abf23";
-import {addLibertyLines} from "./liberty-traffic.js?v=557c2abf23";
-import {addCtafLines} from "./ctaf-lines.js?v=557c2abf23";
-import {addQueueLines} from "./departure-queue.js?v=557c2abf23";
-import {addExitLines} from "./exit-crossing.js?v=557c2abf23";
-import {metroTrafficLines} from "./metro-traffic.js?v=557c2abf23";
-import {routePhrases} from "./ground-routes.js?v=557c2abf23";
-import {prepareTraffic,castController} from "./contacts.js?v=557c2abf23";
+import {addStandLines} from "./visitor-ground.js?v=3cd1d0f8c5";
+import {addLibertyLines} from "./liberty-traffic.js?v=3cd1d0f8c5";
+import {addCtafLines} from "./ctaf-lines.js?v=3cd1d0f8c5";
+import {addQueueLines} from "./departure-queue.js?v=3cd1d0f8c5";
+import {addExitLines} from "./exit-crossing.js?v=3cd1d0f8c5";
+import {metroTrafficLines} from "./metro-traffic.js?v=3cd1d0f8c5";
+import {routePhrases} from "./ground-routes.js?v=3cd1d0f8c5";
+import {prepareTraffic,castController} from "./contacts.js?v=3cd1d0f8c5";
 // One script for captions, live transmissions and the offline voice
 // inventory. Work on the *base* field's phrase book so that a callsign,
 // transponder code, altitude or compass heading can never become a runway.
-import {channelBook,conditions,radioFleet,callName} from "../radio/data/frequency-calls.js?v=557c2abf23";
-import {speakRunway,spellString} from "../radio/js/callsign.js?v=557c2abf23";
-import {extraLines} from "./lines.js?v=557c2abf23";
-import {airportById} from "./fields.js?v=557c2abf23";
-import {headingWords} from "./radar-lines.js?v=557c2abf23";
-import {headingError,initialHeading,taxiName} from "./runways.js?v=557c2abf23";
+import {channelBook,conditions,radioFleet,callName} from "../radio/data/frequency-calls.js?v=3cd1d0f8c5";
+import {speakRunway,spellString} from "../radio/js/callsign.js?v=3cd1d0f8c5";
+import {extraLines} from "./lines.js?v=3cd1d0f8c5";
+import {airportById} from "./fields.js?v=3cd1d0f8c5";
+import {headingWords} from "./radar-lines.js?v=3cd1d0f8c5";
+import {headingError,initialHeading,taxiName} from "./runways.js?v=3cd1d0f8c5";
 
 function mainText(f,{key,text}){
   const {ops,baseRw}=f;

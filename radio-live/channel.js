@@ -1,20 +1,20 @@
-import {correctTransmission,correctionTake} from "./self-correction.js?v=557c2abf23";
-import {endTurn,mayStart} from "./cadence.js?v=557c2abf23";
-import {resolveCall} from "./transmission.js?v=557c2abf23";
-import {AirChannel} from "../radio/js/frequency-channel.js?v=557c2abf23";
-import {frequencyTakes} from "../radio/data/frequency-audio.js?v=557c2abf23";
-import {liveTakes} from "./takes.js?v=557c2abf23";
-import {metro} from "./fields.js?v=557c2abf23";
-import {addressTraffic,wholeKey} from "./contacts.js?v=557c2abf23";
-import {pilotTrack,voiceAddress,addressPause,continuous,castBook} from "./crew.js?v=557c2abf23";
-import {flightBook,scriptFor} from "./runway-lines.js?v=557c2abf23";
-import {windTakes} from "./wind-takes.js?v=557c2abf23";
-import {airlineTakes} from "./airline-takes.js?v=557c2abf23";
-import {wakeLines} from "./airline-lines.js?v=557c2abf23";
-import {pilotTakes} from "./pilot-takes.js?v=557c2abf23";
-import {returnTakes} from "./return-takes.js?v=557c2abf23";
-import {groundSafetyTakes} from "./ground-safety-takes.js?v=557c2abf23";
-import {deviationTakes} from "./deviation-takes.js?v=557c2abf23";
+import {correctTransmission,correctionTake} from "./self-correction.js?v=3cd1d0f8c5";
+import {endTurn,mayStart} from "./cadence.js?v=3cd1d0f8c5";
+import {resolveCall} from "./transmission.js?v=3cd1d0f8c5";
+import {AirChannel} from "../radio/js/frequency-channel.js?v=3cd1d0f8c5";
+import {frequencyTakes} from "../radio/data/frequency-audio.js?v=3cd1d0f8c5";
+import {liveTakes} from "./takes.js?v=3cd1d0f8c5";
+import {metro} from "./fields.js?v=3cd1d0f8c5";
+import {addressTraffic,wholeKey} from "./contacts.js?v=3cd1d0f8c5";
+import {pilotTrack,voiceAddress,addressPause,continuous,castBook} from "./crew.js?v=3cd1d0f8c5";
+import {flightBook,scriptFor} from "./runway-lines.js?v=3cd1d0f8c5";
+import {windTakes} from "./wind-takes.js?v=3cd1d0f8c5";
+import {airlineTakes} from "./airline-takes.js?v=3cd1d0f8c5";
+import {wakeLines} from "./airline-lines.js?v=3cd1d0f8c5";
+import {pilotTakes} from "./pilot-takes.js?v=3cd1d0f8c5";
+import {returnTakes} from "./return-takes.js?v=3cd1d0f8c5";
+import {groundSafetyTakes} from "./ground-safety-takes.js?v=3cd1d0f8c5";
+import {deviationTakes} from "./deviation-takes.js?v=3cd1d0f8c5";
 
 export function prefixFor({address,voice}){
   return address&&(voiceAddress(voice,address)||windTakes["address/"+voice+"/"+address]);
@@ -104,7 +104,7 @@ export function attachWake(w,q){
   q.wake=event;
 }
 
-import {draw} from "./random.js?v=557c2abf23";
+import {draw} from "./random.js?v=3cd1d0f8c5";
 export {draw};
 
 export class LiveChannel extends AirChannel{

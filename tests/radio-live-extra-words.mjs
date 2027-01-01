@@ -6,6 +6,7 @@ import {createHash} from "node:crypto";
 import {gunzipSync} from "node:zlib";
 import {extendHead,extendPhrases,filterNovel,rootEvidence,joinFragments} from "../radio/asr/p1/vocabulary.mjs";
 import {files,modelURL} from "../radio/js/pilot-pack.mjs";
+import {tuneSpeech} from "../radio/asr/p1/tuning.mjs";
 const hash=b=>createHash("sha256").update(b).digest("hex");
 const asset=name=>{
   const spec=files[name];
@@ -24,6 +25,30 @@ assert.equal(hash(head),headDigest);
 assert.equal(hash(older),origHash);
 assert.equal(hash(extendHead(older,Buffer.concat([Buffer.alloc(7),update]).subarray(7))),headDigest);
 const vocab=b=>JSON.parse(b.subarray(4,4+b.readUInt32LE(0)));
+{
+  const delta=asset("speech-v13.bin");
+  const padded=Buffer.concat([Buffer.alloc(3),delta]).subarray(3);
+  const revised=tuneSpeech(Buffer.from(head),padded);
+  assert.equal(hash(revised),"cdf07b984aec4273df6a1e6903d15632bfe5c603ee872007c12deed103bf1dda");
+  const {words}=vocab(head);
+  const rows=[words.indexOf("double"),words.indexOf("triple")];
+  // Reverting only those two columns and biases must restore P10 exactly.
+  for(const id of rows){
+    for(let i=0;i<=256;i++){
+      const offset=i===256?2639267+4*id:1231243+4*(i*words.length+id);
+      head.copy(revised,offset,offset,offset+4);
+    }
+  }
+  assert.equal(hash(revised),headDigest);
+  for(const length of [0,20,delta.length-1])assert.throws(()=>tuneSpeech(head,delta.subarray(0,length)),/mismatch/i);
+  for(const offset of [0,4,6,8,12,16,20,22,1052]){
+    const malformed=Buffer.from(delta);
+    malformed[offset]^=1;
+    assert.throws(()=>tuneSpeech(head,malformed),/mismatch/i);
+    assert.equal(hash(head),headDigest);
+  }
+  assert.throws(()=>tuneSpeech(head.subarray(1),delta),/mismatch/i);
+}
 const previous=vocab(older);
 const {words,context}=vocab(head);
 const language=JSON.parse(asset("phrases-v8.bin"));

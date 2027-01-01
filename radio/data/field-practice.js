@@ -1,5 +1,5 @@
-import {practice,item,moving,position} from "./practice-kit.js?v=557c2abf23";
-import {skyhawk,cherokee,bonanza,cirrus,spacingArrival} from "./traffic.js?v=557c2abf23";
+import {practice,item,moving,position} from "./practice-kit.js?v=3cd1d0f8c5";
+import {skyhawk,cherokee,bonanza,cirrus,spacingArrival} from "./traffic.js?v=3cd1d0f8c5";
 
 // Positions, sides and directions use the master field frame. The same
 // reflection/rotation applies to the map, synthesized speech and grading.

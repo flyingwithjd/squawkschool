@@ -1,4 +1,4 @@
-import {storedModels,files,modelURL,downloadSize} from "./pilot-pack.mjs?pack=10";
+import {storedModels,files,modelURL,downloadSize} from "./pilot-pack.mjs?pack=13";
 
 // P9 changes the word recognizer while keeping the encoder and phrase data.
 // The worker receives the waveform, never the lesson or the expected answer.
@@ -167,7 +167,7 @@ export function pilotSpeech({defer=false}={}) {
     progress=0;
     update(cachedOnly?"restoring":"loading");
     try {
-      const instance=new Worker(new URL("worker.mjs?setup=19",dir),{type:"module"});
+      const instance=new Worker(new URL("worker.mjs?setup=20",dir),{type:"module"});
       worker=instance;
       // Fetch the vocabulary in parallel with the voice model, only on
       // devices that actually use local speech recognition.
@@ -177,7 +177,7 @@ export function pilotSpeech({defer=false}={}) {
         clearTimeout(loading);
         update("ready");
       };
-      import("./radio-lexicon.js?v=557c2abf23").then(vocabulary=>{
+      import("./radio-lexicon.js?v=3cd1d0f8c5").then(vocabulary=>{
         repairPilotSpeech=vocabulary.repairPilotSpeech;
         ready();
       },()=>{if(worker===instance)broken()});

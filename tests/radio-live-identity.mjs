@@ -13,6 +13,72 @@ const ids=new Set(["172SP","2SP","5288B","88B","289FX","9FX","860QY","0QY","9484
 const dispute=(a,b,scores=[.55,.45])=>[{text:a,scores:[.43,.5]},{text:b,scores}];
 const select=(a,b,scores)=>selectCall(a,dispute(a,b,scores),ids);
 const full="skyhawk one seven two sierra papa";
+// If the independent digit reader hears a second similar ID, ask for
+// identification. A single weak timing or a traffic report isn't enough.
+{
+  const msg="cleared to land runway one four right "+full;
+  const voices=[{text:msg,scores:[.83,.64,.8]}];
+  const names=(a,b,p=.9)=>[{id:a,score:.87},{id:b,score:p}];
+  const solid=names("172SP","173SP"),short=names("172SP","3SP");
+  assert.ok(disputedDigits(msg,voices,ids,[solid,[],short]));
+  const heard=msg+" right delta seven zero";
+  const competing=msg+" correction two seven zero";
+  const unclear=(line,other=competing,votes=[.17,.23])=>
+    disputedDigits(line,dispute(line,other,votes),ids);
+  assert.ok(unclear(heard));
+  assert.ok(!unclear(heard,competing,[.38,.001]));
+  assert.ok(!unclear(heard,competing.replace("seven zero","eight zero")));
+  assert.ok(!unclear(heard,competing.replace("one seven two","one three two")));
+  for(const t of ["turn right heading","via delta","exit delta","traffic at","maintain",
+      "contact ground","runway","squawk","going around"]){
+    assert.ok(!unclear(msg+" "+t+" two seven zero"),t);
+  }
+  for(const evidence of [[solid,[],[]],[solid,names("172SP","173SP",.2),[]],
+      Array(3).fill(names("172SP","2SP")),Array(3).fill(names("172SP","173SR")),
+      Array(3).fill(names("173SP","172SP"))]){
+    assert.ok(!disputedDigits(msg,voices,ids,evidence));
+  }
+  for(const clause of ["following November one seven three sierra papa","traffic in sight",
+      "giving way to the other skyhawk","going around","correction"]){
+    assert.ok(!disputedDigits(msg+" "+clause,voices,ids,[solid,solid,short]));
+  }
+}
+// A count belongs to what was spoken. Neither the roster nor the
+// expected answer can insert it or change the rest of the readback.
+{
+  const shorter="holding position skyhawk five two eight bravo";
+  const longer=shorter.replace("eight","double eight");
+  const other=shorter.replace("eight","triple eight");
+  const shortOnly=new Set(["528B"]),longOnly=new Set(["5288B"]);
+  const votes=(a,b,alt=longer)=>[{text:shorter,scores:a},{text:alt,scores:b}];
+  const strong=votes([.11,.16],[.7,.65]);
+  for(const set of [ids,shortOnly,longOnly,new Set(["528B","5288B"]),new Set(["172SP"])]){
+    assert.equal(selectCall(shorter,strong,set),longer);
+    assert.equal(selectCall(shorter,votes([.8,.9],[.12,.04]),set),shorter);
+    assert.equal(selectCall(shorter,votes([.4,.1],[.55,0]),set),shorter);
+    assert.equal(selectCall(shorter,votes([.04,.1],[.6,.7],longer.replace("holding position","taxi via bravo")),set),shorter);
+    assert.equal(selectCall(shorter,[...strong,{text:other,scores:[.1,.1]}],set),shorter);
+  }
+  assert.equal(selectCall(shorter,strong,null),shorter);
+  assert.equal(selectCall(shorter,[strong[1]],ids),shorter);
+  assert.equal(selectCall(longer,strong,shortOnly),longer);
+  const split=votes([.53,.6],[.38,.25]);
+  assert.equal(selectCall(shorter,split,ids),shorter);
+  assert.ok(disputedDigits(shorter,split,shortOnly));
+  assert.ok(!disputedDigits(shorter,split,longOnly));
+  assert.ok(!disputedDigits(shorter,votes([.74,.9],[.15,.06]),shortOnly));
+  for(const prefix of ["negative ","unable ","emergency ","mayday ","pan pan ","going around ","correction "]){
+    const beams=strong.map(r=>({...r,text:prefix+r.text}));
+    assert.equal(selectCall(prefix+shorter,beams,shortOnly),prefix+shorter);
+    assert.ok(!disputedDigits(prefix+shorter,beams,shortOnly));
+  }
+  for(const line of ["runway double three left","at taxiway double bravo","squawk double two one zero",
+                     "following the skyhawk five two double eight bravo"]){
+    const raw=line.replace("double ","");
+    const terms=[{text:raw,scores:[.1,.1]},{text:line,scores:[.8,.7]}];
+    assert.equal(selectCall(raw,terms,ids),raw);
+  }
+}
 const broken="skyhawk one seven two get papa";
 assert.equal(select(broken,full),full);
 assert.equal(select("skyhawk two get papa","skyhawk two sierra papa"),"skyhawk two sierra papa");

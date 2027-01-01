@@ -3,12 +3,12 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=557c2abf23";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=557c2abf23";
-import {requestedPart} from "./clarifications.js?v=557c2abf23";
-import {departureBearing,departureChecks} from "./departure.js?v=557c2abf23";
-import {patternHeights,pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=557c2abf23";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=557c2abf23";
+import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=3cd1d0f8c5";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=3cd1d0f8c5";
+import {requestedPart} from "./clarifications.js?v=3cd1d0f8c5";
+import {departureBearing,departureChecks} from "./departure.js?v=3cd1d0f8c5";
+import {patternHeights,pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=3cd1d0f8c5";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=3cd1d0f8c5";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -21,6 +21,11 @@ const idLetters=new RegExp("\\b("+livePrefix+"\\s*"+idNumber+"(?:\\s+"+idNumber+
 const initialType=new RegExp("(?:^|\\b(?:tower|ground|approach|departure|traffic) )("+aircraftNames+")$");
 const finalType=new RegExp("(?:^| )("+aircraftNames+")$");
 const aircraftRegistration=new RegExp(aircraftPrefix.source+" \\d+[a-z]{0,2}\\b","g");
+// "Holding for November ..." and "giving way to Skyhawk ..." identify
+// another aircraft. Only a labeled registration can disambiguate a
+// transcribed four or two here. Preserve a literal runway or taxiway.
+const reportedAircraft=new RegExp("^(?:the )?"+aircraftPrefix.source+" "+idNumber+"\\b");
+const trafficConnector=new RegExp("\\b(?:(?:holding|waiting|looking|watching) 4|(?:giving way|give way|yielding) 2) (?=(?:the )?"+aircraftRegistration.source+")","g");
 const aircraftModels=new Map(RADIO_AIRCRAFT.flatMap(a=>a.names.map(name=>[name.toLowerCase(),a.model])));
 aircraftModels.set("piper","pa28");
 aircraftModels.set("diamond","da42");
@@ -458,6 +463,9 @@ function parseNumbers(words,callsign,raw,airfield) {
         /^(?:45|forty five|four five)\b/.test(following))return true;
     if (w==="to" && words[i-1]==="outside" && words[i+1]==="get")return true;
     if (w==="for" && /^(?:birds|wildlife|geese|gulls|weather|clouds|traffic)$/.test(words[i+1]))return true;
+    if((w==="for"&&/\b(?:holding|waiting|looking|watching)$/.test(preceding)||
+        w==="to"&&/\b(?:giving way|give way|yielding)$/.test(preceding))&&
+        reportedAircraft.test(following))return true;
     // “Hold short of Hotel for that traffic” and “over to Ground” refer
     // to a reason and a station. Keep “Hotel four” and channel digits.
     if(w==="for"&&/^(?:that|the|this) (?:traffic|airplane|aircraft|plane|cessna|bonanza|skyhawk|cherokee|piper|mooney|diamond|cirrus|jet|helicopter)\b/.test(following))return true;
@@ -612,7 +620,7 @@ function signOff(words,parts){
 }
 
 // "Ground, Skyhawk 642BD, correction, 172SP". Keep the type only if the
-// corrected registration directly replaces the opening or closing ID.
+// corrected registration directly replaces a speaker identification.
 // Preserve an earlier readback in full, excluding the abandoned number
 // so it cannot become a runway, ATIS or altitude.
 // No expected registration, route or clearance is consulted here.
@@ -626,7 +634,16 @@ function addressCorrection(norm,prior,correction,start,end,id){
   if(lead.length&&!/^(?:ground|tower|departure|approach)$/.test(lead.at(-1))){
     // "Following the Skyhawk 123AB, correction 172SP" identifies
     // traffic. A change to the runway or to a taxiway isn't an ID.
-    if(end!==words.length||/\b(?:follow|following|behind|traffic|other|the|give way to|looking for|after|runway|via|short of)$/.test(lead.join(" ")))return;
+    const before=lead.join(" ");
+    if(/\b(?:follow|following|behind|traffic|other|the|give way to|looking for|waiting for|holding for|after|runway|via|short of)$/.test(before))return;
+    // "Cleared for takeoff, Skyhawk … correction …, right turnout."
+    // Keep *both* sides of the readback. The rest of the evaluator
+    // must still check every runway, direction and hold instruction.
+    if(end!==words.length){
+      const after=words.slice(end).join(" ");
+      if(!/\b(?:cleared|line up and wait|taxi via|hold(?:ing)? short|hold position)\b/.test(before)||
+         /^(?:is |was |in sight|on (?:base|final|downwind)|passing|traffic|has |ahead)/.test(after))return;
+    }
   }
   const repeat=words.slice(correction+1,start);
   if(repeat.length&&!radioPrefixes.some(t=>t.toLowerCase()===repeat.join(" ")))return;
@@ -1467,7 +1484,8 @@ export function evaluateTransmission(rawText, spec, ctx) {
     const before=body.digitText.split("aircraftid")[0].split(/\bcorrection\b/).at(-1).trim();
     const wrongType=wrongAircraftName(namedType,callsign);
     const misidentified=wrongType || identified && (spec.ctafClosing || spec.facility) &&
-      (before.match(aircraftRegistration) || /\b(?:following|behind|follow|give way to)(?: the)?$/.test(before));
+      (before.match(aircraftRegistration) ||
+       /\b(?:following|behind|follow|(?:giving way|give way|yielding) (?:to|2)|(?:holding|waiting|looking|watching) (?:for|4))(?: the)?$/.test(before));
     const ambiguous=towered && cs.abbreviated && (spec.similarCallsigns || !canAbbreviate(callsign,ctx.traffic));
     // Live controllers explicitly request a full ID after identification
     // fails. This affects the retry tip only, never the current ID check.
@@ -1725,7 +1743,8 @@ export function evaluateTransmission(rawText, spec, ctx) {
         });
     }
     // Exclude positions, traffic sequence and registrations from runway calls.
-    const runwayText = assigned.replace(/\b\d+ (?:miles?|nm)\b/g,"")
+    const reported=ctx.liveID&&spec.runwayOptional?assigned.replace(trafficConnector,""):assigned;
+    const runwayText = reported.replace(/\b\d+ (?:miles?|nm)\b/g,"")
       .replace(/\brunway number\b/g,"runway").replace(/\bnumber \d+\b/g,"")
       .replace(aircraftRegistration,"");
     // On a single strip, “runway three zero, right closed traffic” describes a turn.

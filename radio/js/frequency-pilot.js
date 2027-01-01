@@ -1,11 +1,11 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=557c2abf23";
-import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=557c2abf23";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=557c2abf23";
-import {inboundRange} from "./frequency-arrivals.js?v=557c2abf23";
-import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=557c2abf23";
-import {departureBearing,straightThen} from "./departure.js?v=557c2abf23";
+import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=3cd1d0f8c5";
+import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=3cd1d0f8c5";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=3cd1d0f8c5";
+import {inboundRange} from "./frequency-arrivals.js?v=3cd1d0f8c5";
+import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=3cd1d0f8c5";
+import {departureBearing,straightThen} from "./departure.js?v=3cd1d0f8c5";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});
@@ -33,6 +33,15 @@ function multipleDepartureRunways(digits){
   const reported=digits.replace(/\bnumber \d+\b/g," ")
     .replace(/\b(?:at|on|via) (?:taxiway )?(?:alpha|alfa|a) ?\d+\b/g," ");
   return new Set(reported.match(/\b\d{1,3}(?=[lrc]?\b)/g)).size>1;
+}
+// A pilot can say "on final three two right" without the word runway.
+// Check an explicit position at the end of a readback as well as the
+// initial runway. Leave traffic reports and distances to their own checks.
+function contraryPosition(digits,rw){
+  const report=digits.match(/\b(?:downwind|base|final) (?:(?:for|on) )?(?:runway )?(\d{1,2})(?: ?(left|right|center|[lrc]))?(?: aircraftid)?(?: thanks| thank you| good day| over)?$/);
+  if(!report||!+report[1]||+report[1]>36)return false;
+  if(/\b(?:traffic|aircraft|following|follow|ahead|behind|visual|in sight|see|spotted|looking for|watching|waiting for|give way)\b/.test(digits.replace(/\b(?:flight following|(?:right|left) (?:closed )?traffic|closed traffic)\b/g," ")))return false;
+  return +report[1]!==parseInt(rw,10)||!!report[2]&&report[2][0]!==rw.at(-1).toLowerCase();
 }
 // A second bare side changes the assignment. “And right turnout”
 // names a maneuver instead and is checked against the actual clearance.
@@ -168,12 +177,17 @@ const registration=new RegExp(idLabel.source+"(\\d{1,5}(?:[a-z]{1,2}|(?: [a-z]\\
 const brokenID=new RegExp("\\baircraftid (?:"+radioPrefixes.join("|").toLowerCase()+") [a-z] \\d{2,4}$");
 const checkIn=/^(?:(?:(?:at|on) )?(?:the )?(?:north |fbo )?ramp|request(?:ing)?|taxi|ready|holding short|clear of|with|radio check|midfield|inbound|\d+ miles?|(?:leaving|passing|climbing) \d+)\b/;
 const describesTraffic=/^(?:is|was|just|has|still|passing|turning|exiting|taxiing|crossing|rolling|lining|departing|landing|on (?:short |left |right |the )?(?:final|base|downwind|approach|runway))\b/;
+// The recognizer may insert a short word between two introductions.
+// A relative position or report about somebody else is still legitimate.
+const referencesTraffic=/^(?:after|before|past|beside|alongside|behind|following|follow|ahead|exiting|crossing|over|with|via|for|to|watching|passing|trailing|trail|see|saw|observing|waiting|yielding|holding|visual|traffic|near|avoid|avoiding|negative)$/;
 function conflictingID(digits,w){
   const {cs}=w,ground=w.station==="ground";
   if(!digits.includes("aircraftid")||!/\d/.test(digits))return false;
   const runwayReadback=w.station==="tower"&&["takeoff","lineup","land"].includes(w.need);
+  const singleSpeaker=runwayReadback||ground&&w.need==="ramp";
   const report=digits.replace(/\b(?:flight following|(?:(?:right|left) (?:closed )?|closed )traffic)\b/g," ");
-  if(/\b(?:aircraft|following|follow|behind|ahead|in sight|visual|spotted|see)\b/.test(report))return false;
+  if(/\b(?:aircraft|following|follow|behind|ahead|in sight|visual|spotted)\b/.test(report)||
+     /\bsee\b.*\d/.test(report))return false;
   if(/\btraffic\b/.test(report)&&!(ground&&/\baircraftid .+ at (?:the )?(?:north|south|fbo|ramp)\b/.test(report)))return false;
   // A student declaration can separate the two introductions. Ignore
   // it only for this conflict check, after grading the actual ID.
@@ -191,17 +205,17 @@ function conflictingID(digits,w){
   const second=(body,rest)=>{
     if(describesTraffic.test(rest))return false;
     if(!rest||checkIn.test(rest))return true;
-    return (ground&&w.need==="ramp"||runwayReadback)&&/\d[a-z]/.test(body);
+    return singleSpeaker&&/\d[a-z]/.test(body);
   };
   if(brokenID.test(compact))return true;
   // A repeated number may omit the aircraft type. Require digits and
-  // letters, outside runway-number format, immediately before a ground
-  // request or at the very end. Keep altitudes and frequencies separate.
+  // letters outside runway-number format. A word after two adjacent
+  // registrations doesn't resolve which aircraft read back a clearance.
   const bare=compact.match(/\baircraftid (\d{3,4}(?:[a-z]{1,2}|(?: [a-z]\b){1,2})|\d{2} ?[a-z] ?[a-z])\b/);
   if(bare){
     const body=bare[1].replaceAll(" ","");
     const rest=compact.slice(bare.index+bare[0].length).trim();
-    if(!mine(body)&&(!rest||ground&&second(body,rest)))return true;
+    if(!mine(body)&&(!rest||(ground||runwayReadback)&&second(body,rest)))return true;
   }
   const prior=compact.match(/\b(\d{3}(?: ?\d)?(?:[a-z]{1,2}|(?: [a-z]\b){1,2})) aircraftid\b/);
   if(prior&&!mine(prior[1].replaceAll(" ",""))){
@@ -213,7 +227,7 @@ function conflictingID(digits,w){
     let after=compact.slice(match.index+match[0].length).trim(),body=match[1].replaceAll(" ","");
     // A mixed transcript may leave two suffix letters together.
     const pair=after.match(/^([a-z]{2})\b/)?.[1];
-    if(pair&&validTail(body+pair)&&!checkIn.test(after)){
+    if(pair&&validTail(body+pair)&&!checkIn.test(after)&&!/^(?:at|on) [a-z] \d/.test(after)){
       body+=pair;after=after.slice(2).trim();
     }
     // I and O can be a transcription error. A second labeled number
@@ -221,23 +235,79 @@ function conflictingID(digits,w){
     if(mine(body))continue;
     // A new make or model followed by the start of an ID can be a
     // clipped correction. Do not accept a runway clearance on that basis.
-    if(before.endsWith("aircraftid ")&&runwayReadback&&
-      !/^n(?: ?\d|ov )/.test(match[0])&&!describesTraffic.test(after))return true;
+    const gap=before.match(/\baircraftid ([a-z]+) $/)?.[1];
+    const direct=before.endsWith("aircraftid ")||gap===cs.bodyLower.at(-1)||singleSpeaker&&gap?.length===1;
+    if(direct&&singleSpeaker&&!describesTraffic.test(after)&&
+       (!/^n(?: ?\d|ov )/.test(match[0])||/^\d{3,5}$/.test(body)))return true;
     if(!validTail(body)&&!/^[1-9]\d{2,3}[a-z]{1,2}$/.test(body))continue;
-    if(/^aircraftid\b/.test(after)||before.endsWith("aircraftid ")&&second(body,after))return true;
+    // Dictation may split "Kilo, eight seven two Delta Kilo" into a
+    // taxiway designator and the student's abbreviated ID. An explicit
+    // second introduction on the other side of that split still counts.
+    if(runwayReadback&&/^(?:at|on) [a-z] \d{1,2} aircraftid\b/.test(after))return true;
+    const adjacent=direct||gap&&singleSpeaker&&/^\d{3,4}[a-z]{1,2}$/.test(body)&&!referencesTraffic.test(gap);
+    if(/^aircraftid\b/.test(after)||adjacent&&second(body,after))return true;
   }
   return false;
+}
+// A partially heard second address can end in just a few digits. The
+// number must be unexplained. A heading, altitude, code, taxiway, position
+// report or second mention of the assigned runway is not a second pilot.
+const numberCue=/^(?:at|on|to|for|by|via|leaving|passing|through|above|below|climb|climbing|descend|descending|maintain|maintaining|heading|fly|flying|turn|turning|left|right|runway|altitude|frequency|point|decimal|squawk|squawking|code|number|exit|taxiway|departure|approach|tower|ground)$/;
+function extraAddress(w,digits){
+  const ramp=w.station==="ground"&&w.need==="ramp";
+  const clearance=w.station==="tower"&&["takeoff","land","lineup"].includes(w.need);
+  if(!digits||!ramp&&!clearance)return false;
+  const [before,after,...more]=digits.split(/\baircraftid\b/);
+  if(!after||more.length||!/\d/.test(after))return false;
+  if(/\b(?:following|follow|behind|in sight|visual|give way|holding for|waiting for|traffic is)\b/.test(after))return false;
+  if(clearance&&!/\brunway \d|\b\d{1,2} ?(?:left|right|center|[lrc])\b/.test(before))return false;
+  const tail=normalizeAviationText(after,w.cs).compactTokens.join(" ")
+    .replace(/\b(?:uh|um|ah)\b/g," ").replace(/ +/g," ").trim()
+    .replace(/ (?:thanks|thank you|good (?:day|night)|over|out)$/,"");
+  const mine=id=>id===w.cs.bodyLower||w.air.short&&id===w.cs.shortLower;
+  if(mine(tail.replaceAll(" ","").replace(/^n(?=\d)/,"")))return false;
+  if(ramp){
+    // An entire second registration after an unrecognized correction.
+    // A heading or taxiway can have digits, but not two ID letters.
+    const second=tail.match(/^([a-z]+) (\d{3} ?[a-z] ?[a-z])\b/);
+    if(second&&!referencesTraffic.test(second[1])&&!mine(second[2].replaceAll(" ",""))&&
+        !describesTraffic.test(tail.slice(second[0].length).trim()))return true;
+    // A clipped registration repeated immediately before a taxi request.
+    // Don't treat an unsolicited transponder code as identification.
+    const repeated=tail.match(/^(\d{3,5})(?: [a-z]{2,}(?: [a-z]{2,})? [a-z])? (?=(?:at|on) (?:the )?(?:north|south|fbo|ramp)\b)/);
+    return !!repeated&&!mine(repeated[1])&&w.cs.bodyLower.startsWith(repeated[1].slice(0,2));
+  }
+  const number=tail.match(/^(\d{2,5})$/);
+  if(number)return !mine(number[1])&&(number[1].length>2||+number[1]!==parseInt(w.field.rw,10));
+  // A sequence made up entirely of digits and phonetic letters after a
+  // complete clearance and ID can also contain an echo or clipped word.
+  // Avoid treating the runway designator or a frequency as an address.
+  if(/^(?:\d+|[a-z])(?: (?:\d+|[a-z]))* [a-z]$/.test(tail)&&
+     tail.replace(/\D/g,"").length>=3)return true;
+  // A second reading can lose its phonetic ending. Only consider an
+  // isolated number sharing the pilot's prefix, never a labeled value.
+  const clipped=tail.match(/^(?:([a-z]+) )?(\d{3,5})(?: [a-z]+)?$/);
+  if(clipped&&w.cs.bodyLower.startsWith(clipped[2].slice(0,2))&&!mine(clipped[2])&&
+     !numberCue.test(clipped[1])&&!/\b(?:miles?|feet|knots|degrees|hundred|thousand)$/.test(tail))return true;
+  // A name ending in two letters can lose the first of them in noise.
+  // Require new digits immediately after the ID and the same last letter.
+  const repeat=tail.match(/^(\d{3,4}) [a-z]{2,} ([a-z])$/);
+  if(repeat&&/^\d+[a-z]{2}$/.test(w.cs.bodyLower)&&w.cs.bodyLower.endsWith(repeat[2])&&
+      !w.cs.bodyLower.startsWith(repeat[1]))return true;
+  // An unmatched word can separate a call sign and a second registration.
+  // Keep ordinary runway sides ("32 L") and taxiway positions intact.
+  const label=tail.match(/^(?:([a-z]{2,}) |n [a-z]{2,} )?(\d{2,5}(?: ?[a-z]){1,2})$/);
+  if(!label||numberCue.test(label[1]))return false;
+  const id=label[2].replaceAll(" ","");
+  return !mine(id)&&!/^\d{1,2}[lrc]$/.test(id)&&(validTail(id)||/^\d{5}[a-z]{1,2}$/.test(id));
 }
 export function identificationConflict(w,digits){
   if(digits&&conflictingID(digits,w))
     return concern("Two different registrations were heard. Use “"+w.cs.fullSpoken+"” or say “correction” before the correct ID.","sayFull");
   // “... Skyhawk 172SP, seven zero” may be part of a second
   // registration or another runway. Clarify instead of guessing.
-  if(w.station==="tower"&&["takeoff","land","lineup"].includes(w.need)){
-    const extra=digits?.match(/\baircraftid (\d{2})$/);
-    if(extra&&+extra[1]!==parseInt(w.field.rw,10)&&/\brunway \d/.test(digits))
-      return concern("There were extra numbers after the call sign. Repeat the runway, clearance and aircraft ID.","sayFull");
-  }
+  if(extraAddress(w,digits))
+    return concern("There were extra numbers after the call sign. Repeat your call with one aircraft ID.","sayFull");
 }
 // Only the pilot called by type, suffix or position may answer. A pilot
 // addressed on final may have rolled onto the runway during the call.
@@ -568,6 +638,9 @@ export function readPilot(w,text,voice=false,interpret){
   // on "32 left, correction, right" or "32 left or right".
   if(parallel&&!go&&!question&&unclearParallel(identity.digits))
     return concern("Say one runway number and side together. If you correct it, repeat both the number and the side.",w.station==="tower"?"wrongRunway":null);
+  if(ctx.liveID&&!go&&!question&&w.station==="tower"&&["takeoff","lineup","land"].includes(need)&&
+     /\b(?:cleared|line up and wait)\b/.test(digits)&&contraryPosition(digits,f.rw))
+    return concern("Your position and clearance name different runways. Confirm Runway "+f.rw+" with Tower.","wrongRunway");
   // A single “right” in “three two right turnout” could describe
   // either the runway or the turn. Never credit it as both.
   if(parallel&&!go&&!question&&w.station==="tower"&&

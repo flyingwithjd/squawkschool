@@ -5,7 +5,8 @@ import {callBeams,heardGroups,endEvidence} from './call-beams.mjs?v=3';
 import {recognizeP8,runwayRetry} from './phrases.mjs?v=3';
 import {extendHead,extendPhrases,filterNovel,rootEvidence,joinFragments} from './vocabulary.mjs?v=2';
 import {speechWindow,limitFloor} from './signal.mjs?v=2';
-import {modelStore,files,modelURL,downloadSize} from "../../js/pilot-pack.mjs?pack=10";
+import {tuneSpeech} from './tuning.mjs?v=1';
+import {modelStore,files,modelURL,downloadSize} from "../../js/pilot-pack.mjs?pack=13";
 ort.env.wasm.numThreads=1;
 const store=modelStore();
 let saved=true;
@@ -149,6 +150,7 @@ async function init(cachedOnly){
   // Keep the verified P9 weights. Install the new word and identifier
   // projections as a patch. The graph length also changes in its header.
   const patch=extendHead(await unpack('head-v9.bin',false),await unpack('words-v10.bin',false));
+  tuneSpeech(patch,await unpack('speech-v13.bin',false));
   const headerSize=32, headOffset=67207444;
   const headerStart=4+new DataView(patch.buffer).getUint32(0,true);
   if(patch.length-headerStart-headerSize!==modelSize-headOffset)throw Error('Model mismatch');

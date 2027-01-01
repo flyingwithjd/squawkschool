@@ -1,8 +1,8 @@
 // Optional second reading for an answer to an active intentions question.
 // The simulator supplies an independently grounded choice. This module
 // can't propose a different one or construct a command or clearance.
-import {phraseFeatures} from "./current-speaker.js?v=557c2abf23";
-import {decisions} from "./suggest-data.js?v=557c2abf23";
+import {phraseFeatures} from "./current-speaker.js?v=3cd1d0f8c5";
+import {decisions} from "./suggest-data.js?v=3cd1d0f8c5";
 export function likelyRequest(kind,phrase){
   const head=decisions[kind];
   const keys=phraseFeatures(phrase);

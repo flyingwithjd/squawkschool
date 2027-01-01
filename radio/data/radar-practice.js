@@ -1,6 +1,6 @@
-import {practice,item,moving,position} from "./practice-kit.js?v=557c2abf23";
-import {cherokee,skyhawk} from "./traffic.js?v=557c2abf23";
-import {departureAssignment} from "./regional.js?v=557c2abf23";
+import {practice,item,moving,position} from "./practice-kit.js?v=3cd1d0f8c5";
+import {cherokee,skyhawk} from "./traffic.js?v=3cd1d0f8c5";
+import {departureAssignment} from "./regional.js?v=3cd1d0f8c5";
 
 const service="AIM 4-1-15 · AIM 4-1-18";
 const contact="AIM 4-2-3 · AIM 4-2-4";

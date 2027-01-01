@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
 const executablePath=process.env.CHROME_PATH||(process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome");
-const b=process.env.WEBKIT?await webkit.launch():await chromium.launch({executablePath,args:["--mute-audio"]});
+const b=process.env.WEBKIT?await webkit.launch({executablePath:process.env.WEBKIT_PATH}):await chromium.launch({executablePath,args:["--mute-audio"]});
 const home=new URL("../radio-live/",process.env.RADIO_URL||"http://127.0.0.1:8765/radio/").href;
 const issues=[],loaded=[];
 try{

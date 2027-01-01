@@ -5,7 +5,7 @@ import {createRequire} from "node:module";
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
 const executablePath=process.env.CHROME_PATH||(process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome");
 const home=new URL("../radio-live/",process.env.RADIO_URL||"http://127.0.0.1:8765/radio/").href;
-const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({executablePath,args:["--mute-audio","--disable-webgl"]});
+const browser=process.env.WEBKIT?await webkit.launch({executablePath:process.env.WEBKIT_PATH}):await chromium.launch({executablePath,args:["--mute-audio","--disable-webgl"]});
 const correct="Liberty Tower, Skyhawk One Seven Two Sierra Papa, holding short of Runway three two right at Sierra, ready for departure, northbound.";
 const wrong=correct.replace("three two right","three two left");
 const twin="twin star traffic skyhawk one seven two sierra papa taxiing to runway one two via alpha from the ramp twin star";
@@ -41,7 +41,8 @@ try{
   await p.route("**/radio/js/pilot-speech.js*",r=>r.fulfill({contentType:"text/javascript",body:"export "+pilotSpeech.toString()}));
   await p.addInitScript(()=>{
     localStorage.setItem("sqs.access","1");
-    localStorage.setItem("sqs.radio.live.v1",JSON.stringify({tail:"N172SP",type:"Skyhawk",overlap:"off"}));
+    // These recordings use the same registration even across restarts.
+    localStorage.setItem("sqs.radio.live.v1",JSON.stringify({tail:"N172SP",type:"Skyhawk",rotate:false,overlap:"off"}));
     window.openedKeyboard=0;
     document.addEventListener("focusin",e=>{if(e.target.id==="words")window.openedKeyboard++;});
   });

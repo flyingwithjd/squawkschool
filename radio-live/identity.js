@@ -1,5 +1,6 @@
-import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=557c2abf23";
-import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=557c2abf23";
+import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=3cd1d0f8c5";
+import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=3cd1d0f8c5";
+import {repeatedIdentifier} from "./replies.js?v=3cd1d0f8c5";
 
 // Use a complete alternate reading of an ID that was actually spoken.
 // A runway, frequency, number, negative or instruction can never be
@@ -95,9 +96,41 @@ export function proposals(best,beams,ids){
   return ranked.sort((a,b)=>b.mass-a.mass);
 }
 
+// The word-pair scores can drop "double" between two digits even when
+// most of the acoustic evidence favors the longer reading. Require the
+// same *entire* transmission on two timings, different only at that
+// word in a labeled ID. A roster match has no vote in this comparison.
+const countWord=/\b(?:double|triple) /;
+function countEvidence(best,beams){
+  if(!best||best.length>490||!beams?.some(r=>countWord.test(r.text))||
+     /\b(?:double|triple|correction|negative|unable|mayday|emergency|pan pan|go(?:ing)?[ -]?around)\b/i.test(best))return;
+  const n=beams[0].scores.length;
+  if(n<2)return;
+  const votes=new Float64Array(n);
+  let alt,base=0,top=0;
+  for(const {text,scores} of beams){
+    const total=scores.reduce((a,b)=>a+b,0);
+    top=Math.max(top,total);
+    if(text===best){base+=total;continue;}
+    if(!countWord.test(text)||text.replace(countWord,"")!==best||!repeatedIdentifier(text))continue;
+    if(alt&&alt!==text)return;
+    alt=text;
+    for(let i=0;i<n;i++)votes[i]+=scores[i]||0;
+  }
+  if(!base||!alt||votes.filter(v=>v>=.05).length<2)return;
+  const mass=votes.reduce((a,b)=>a+b,0),peak=Math.max(...votes);
+  if(mass>base&&mass>=.95*top&&peak>=.35)return {text:alt};
+  // The two timings suggest different registrations. If the shorter
+  // one matches the student, request identification instead of guessing.
+  if(mass>=.3*base&&peak>=.15)return {uncertain:true};
+}
+
 // A partial match is never sufficient. Two timings must independently
 // support the complete alternate. A second possible speaker vetoes it.
 export function selectCall(best,beams,ids){
+  if(!ids?.size)return best;
+  const counted=countEvidence(best,beams);
+  if(counted)return counted.text||best;
   const picks=proposals(best,beams,ids);
   const first=picks[0];
   if(!first||first.support<2||first.relative<.35||first.peak<.45)return best;
@@ -116,7 +149,7 @@ function numericAddresses(text){
     if(id.length<3||symbols.has(words[end])||symbols.has(lead)&&lead!=="november")continue;
     const at=prefix.has(lead)||lead==="jet"&&words[i-2]==="vision"||lead==="star"&&words[i-2]==="twin"
       ?lead:!i?"first":end===words.length?"last":null;
-    if(at)out.push({id,at,closing:end===words.length});
+    if(at)out.push({id,at,start:i,closing:end===words.length});
   }
   return out;
 }
@@ -139,12 +172,55 @@ function conflictingGroup(id,at,own,groups,votes){
   }
   return count>groups.length/2;
 }
+// In a noisy readback the word decoder may only keep the first of two
+// registrations. Independently listen for the pilot's complete address
+// followed by another digit group with the same phonetic ending. We can
+// ask for a repeat, never use this evidence to change the registration.
+function additionalID(text,id,own,groups){
+  if(!groups||groups.length<2||!/\b(?:cleared|line up|taxi)\b/.test(text))return false;
+  if(/\b(?:traffic|in sight|following|follow|behind|give way|giving way|yielding|looking|watching|visual|waiting for|holding for)\b/.test(text))return false;
+  const ending=id.match(/[A-Z]+$/)?.[0];
+  if(!ending)return false;
+  let support=0;
+  for(const list of groups){
+    if(!list||list.length<2)continue;
+    const first=list.findIndex(hit=>hit.id===id&&hit.score>=.6);
+    if(first<0)continue;
+    if(list.slice(first+1).some(hit=>hit.score>=.6&&!own.has(hit.id)&&
+       hit.id.length<=5&&hit.id.match(/[A-Z]+$/)?.[0]===ending))support++;
+  }
+  return support>=2&&2*support>=groups.length;
+}
+// If a clearance is followed by the pilot's ID and an unexplained
+// number, check whether multiple timings heard "correction" in between.
+// Match the actual trailing digits. A correction of a runway, heading,
+// exit or other instruction is never an identity change here.
+function possibleCorrection(text,{id,start},beams){
+  const words=tokenize(text);
+  if(!/\b(?:cleared|line up|taxi)\b/.test(words.slice(0,start).join(" ")))return false;
+  const tail=words.slice(start+id.length);
+  if(tail.length>7||tail.some(t=>operational.test(t)||/^(?:exit|exiting|taxiway)$/.test(t)||
+    (protect.test(t)&&!/^(?:left|right)$/.test(t))))return false;
+  const end=asID(tail.join(" ")).match(/\d{2,5}$/)?.[0];
+  if(!end)return false;
+  const votes=new Float64Array(beams[0].scores.length);
+  for(const row of beams){
+    if(!row.text.includes("correction"))continue;
+    const [prior,rest]=row.text.split(/\bcorrection\b/);
+    if(!rest||!asID(prior).endsWith(id)||!asID(rest).endsWith(end))continue;
+    row.scores.forEach((p,i)=>votes[i]+=p);
+  }
+  return votes.filter(x=>x>=.03).length>=2;
+}
 export function disputedDigits(text,beams,own,groups,endings){
   const n=beams?.[0]?.scores?.length;
   if(!own?.size||!(n>=2)||!text||text.length>490||/\b(?:correction|mayday|emergency|pan pan|go(?:ing)?[ -]?around)\b/i.test(text))return false;
   const hits=numericAddresses(text).filter(p=>own.has(p.id));
   if(hits.length!==1)return false;
+  if(countEvidence(text,beams)?.uncertain)return true;
   const {id,at,closing}=hits[0],votes=new Map();
+  if(n===groups?.length&&additionalID(text,id,own,groups))return true;
+  if(!closing&&possibleCorrection(text,hits[0],beams))return true;
   // Multiple timings must hear a substantial untranscribed tail after
   // the same sign-off. A mid-sentence ID leaves room for other numbers.
   if(closing&&endings?.length===n&&endings.filter(word=>symbols.get(word)===id.at(-1)).length>n/2)return true;
