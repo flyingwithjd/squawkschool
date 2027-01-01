@@ -37,4 +37,31 @@ await diagramTest(async({p,open,press})=>{
       assert.equal(await compare.getAttribute("aria-pressed"),"true");
     }else await rotate(390,844);
   }
+  // On a small landscape phone the fixed bottom navigation sits very
+  // close to the progress menu. Check opening and rotating with it open.
+  const contents=await open("gl3/load",".prog-trig");
+  const fits=async()=>{
+    const panel=p.locator(".prog-menu");
+    await panel.waitFor();
+    await p.waitForFunction(()=>!document.querySelector(".prog-menu").getAnimations().length);
+    assert.ok(await panel.evaluate(el=>{
+      const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+      const row=rect(".prog-row[aria-current]"),list=rect(".prog-list");
+      const frame=el.getBoundingClientRect();
+      return frame.bottom<=rect("#nav").top &&
+        row.top>=Math.max(list.top,frame.top)-1 && row.bottom<=Math.min(list.bottom,frame.bottom)+1;
+    }),"Contents must fit above navigation with the current page in view");
+  };
+  await rotate(568,320);
+  await press(contents);
+  await fits();
+  await p.keyboard.press("Escape");
+  await rotate(390,844);
+  await press(contents);
+  await rotate(568,320);
+  await fits();
+  await rotate(568,280);
+  await fits();
+  await press(p.locator(".prog-foot .study-info"));
+  await p.locator("dialog.study-help[open]").waitFor();
 },{widths:"390"});

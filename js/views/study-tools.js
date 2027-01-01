@@ -112,6 +112,9 @@ export function pageTools(key, currentPane) {
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
     };
     document.body.append(dialog);
+    // Safari leaves clicked buttons unfocused. Give the native dialog a
+    // return target for Escape, Done and backdrop dismissal.
+    notes.focus({preventScroll:true});
     dialog.showModal();
     field.focus({preventScroll:true});
   };

@@ -53,14 +53,17 @@ export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }
     list.classList.toggle("filtered", view !== "all");
     if (!reading.hidden) { reading.scrollTop = 0; return; }
     for (const li of list.children) li.hidden = view !== "all" && li.dataset.kind !== view;
+    reveal(currentRow());
+  }
+  function reveal(row) {
     // Keep the current step in context without scrolling the lesson underneath.
-    const row = currentRow();
     let first = row?.parentElement;
     // Show a few preceding rows, starting on a whole row even with wrapped titles.
     while (first?.previousElementSibling && row.offsetTop - first.previousElementSibling.offsetTop <= list.clientHeight * .4) {
       first = first.previousElementSibling;
     }
-    list.scrollTop = first?.offsetTop || 0;
+    // A group heading alone can displace the current row in landscape.
+    if (row) list.scrollTop = Math.max(first.offsetTop, row.offsetTop + row.offsetHeight - list.clientHeight);
   }
   head.onclick = e => {
     const b = e.target.closest("button[data-view]");
@@ -70,9 +73,18 @@ export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }
   function fit() {
     const nav = document.getElementById("nav");
     const bottom = nav && getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().top : innerHeight;
-    const room = bottom - el.getBoundingClientRect().bottom - 18;
-    menu.style.setProperty("--menu-room", Math.max(158, Math.floor(room)) + "px");
-    return room;
+    // Leave the 8px gap above the menu and 10px clear of bottom navigation.
+    const room = () => Math.floor(bottom - el.getBoundingClientRect().bottom) - 18;
+    if (room() < 230) {
+      const offset = el.getBoundingClientRect().top - (document.querySelector(".top")?.getBoundingClientRect().bottom || 0);
+      if (offset > 0) window.scrollBy({ top: offset, behavior: "instant" });
+    }
+    menu.style.setProperty("--menu-room", Math.max(0, room()) + "px");
+    menu.scrollTop = 0;
+  }
+  function resize() {
+    fit();
+    if (!list.hidden) reveal(list.querySelector(":focus") || currentRow());
   }
   function open() {
     if (isOpen) return;
@@ -80,14 +92,9 @@ export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }
     menu.hidden = false;
     el.classList.add("open");
     trig.setAttribute("aria-expanded", "true");
-    // A short landscape screen may have less than a row below the trigger.
-    if (fit() < 230) {
-      const offset = el.getBoundingClientRect().top - (document.querySelector(".top")?.getBoundingClientRect().bottom || 0) - 6;
-      if (offset > 0) window.scrollBy({ top: offset, behavior: "instant" });
-      fit();
-    }
+    fit();
     showView("all");
-    window.addEventListener("resize", fit);
+    window.addEventListener("resize", resize);
     document.addEventListener("pointerdown", outside, true);
     document.addEventListener("focusin", outside);
     document.addEventListener("keydown", onKey);
@@ -98,7 +105,7 @@ export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }
     menu.hidden = true;
     el.classList.remove("open");
     trig.setAttribute("aria-expanded", "false");
-    window.removeEventListener("resize", fit);
+    window.removeEventListener("resize", resize);
     document.removeEventListener("pointerdown", outside, true);
     document.removeEventListener("focusin", outside);
     document.removeEventListener("keydown", onKey);

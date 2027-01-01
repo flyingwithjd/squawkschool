@@ -156,6 +156,7 @@ function hub(p) {
       target.focus({preventScroll:!!id});
       q(".cl-live").textContent=`${name} progress reset.`;
     };
+    trigger.focus({preventScroll:true});
     dialog.showModal();
   }
   q(".cl-results").onclick=e=>{if(e.target.closest("[data-reset]"))askReset(e)};

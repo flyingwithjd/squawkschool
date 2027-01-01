@@ -114,6 +114,7 @@ await diagramTest(async({p,press,width})=>{
   assert.deepEqual(await saved(),prior);
   await go(walkReset);
   await press(q("[data-no]"));
+  assert.ok(await q(walkReset).evaluate(n=>n===document.activeElement),"Cancel returns to the checklist's Reset button");
   assert.deepEqual(await saved(),prior);
   await q(".cl-find input").fill("walk-around");
   await go(walkReset);

@@ -31,6 +31,8 @@
 .lab-options button,#lab-next{
   scroll-margin-block:calc(78px + env(safe-area-inset-top)) 14px;
 }
+/* Next includes the title of the following decision. */
+#lab-next{max-width:100%;white-space:normal;text-wrap:balance;line-height:1.3;padding-block:8px}
 @media(max-width:760px){
   .lab-options button,#lab-next{scroll-margin-bottom:calc(68px + env(safe-area-inset-bottom))}
 }

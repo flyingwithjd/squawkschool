@@ -7,7 +7,7 @@ import { LESSONS, ORDER } from "../../data/catalog.js?v=9342e66129";
 import { STAGES } from "../../data/course.js?v=9342e66129";
 import { icon } from "./study-tools.js?v=9342e66129";
 
-function editor(host, done, entry = {}) {
+function editor(host, trigger, done, entry = {}) {
   const date = h("input",{type:"date",value:entry.date || today(), required:true, min:"1900-01-01", max:"9999-12-31"});
   const next = h("textarea",{rows:2,maxlength:600,placeholder:"A topic to review or homework from your instructor…"});
   const covered = h("textarea",{rows:2,maxlength:1200,placeholder:"Maneuvers, feedback or questions from this session…"});
@@ -65,6 +65,7 @@ function editor(host, done, entry = {}) {
     toast("Training note saved");
   };
   host.append(dialog);
+  trigger.focus({preventScroll:true});
   dialog.showModal();
   next.focus({preventScroll:true});
 }
@@ -75,7 +76,7 @@ export function lessonPlan(id) {
   const action = h("button",{type:"button",class:"btn","aria-haspopup":"dialog"},"Add to plan");
   const notes = h("a",{href:"/notebook"},"My study notes →");
   const box = h("div",{class:"lesson-plan"}, action, notes);
-  action.onclick = () => editor(box,()=>notes.focus({preventScroll:true}),{key:id});
+  action.onclick = () => editor(box,action,()=>notes.focus({preventScroll:true}),{key:id});
   return box;
 }
 
@@ -103,7 +104,7 @@ export function practiceGoals(goals, open = false) {
     const added = entries().some(e => e.key === key && e.next && !e.done);
     saved.hidden = !added;
     choose.textContent = added ? "Add another goal" : "Edit and save";
-    choose.onclick = () => editor(box,() => {
+    choose.onclick = () => editor(box,choose,() => {
       render(selected);
       const focus = saved.hidden ? choose : saved;
       focus.focus({preventScroll:true});
@@ -143,7 +144,7 @@ export function studyPlan() {
     function item(entry) {
       const target = entryTarget(entry.key);
       const edit = h("button",{type:"button",class:"plan-edit","aria-haspopup":"dialog"},"Edit");
-      edit.onclick = () => editor(box,()=>{draw(); focus(entry.id);},entry);
+      edit.onclick = () => editor(box,edit,()=>{draw(); focus(entry.id);},entry);
       const remove = h("button",{type:"button"},"Remove");
       remove.onclick = () => {
         undo = entry;
@@ -188,7 +189,7 @@ export function studyPlan() {
       records.append(history);
     }
   }
-  add.onclick = () => editor(box,draw);
+  add.onclick = () => editor(box,add,draw);
   draw();
   return box;
 }

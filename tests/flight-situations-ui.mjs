@@ -3,12 +3,12 @@ import { createRequire } from "node:module";
 import { situations } from "../js/core/circuit.js";
 import { planFlight } from "../js/core/flight-plan.js";
 
-const {chromium}=createRequire(import.meta.url)("playwright-core");
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
+const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
+const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});
 const base=new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 try {
-  for (const width of [1280,320]) {
-    const p=await browser.newPage({viewport:{width,height:width>600?850:568},reducedMotion:"reduce"});
+  for (const width of [320,390,1280]) {
+    const p=await browser.newPage({viewport:{width,height:width===320?568:850},isMobile:width<600,hasTouch:width<600,reducedMotion:"reduce"});
     const errors=[];
     p.on("pageerror",e=>errors.push(e.message));
     p.on("console",m=>{if(m.type()==="error" && m.text().includes("viz failed")) errors.push(m.text())});
@@ -70,7 +70,13 @@ try {
           assert.deepEqual(await read(),before);
           assert.equal(await p.locator("[data-option]:disabled").count(),3);
         }
-        await p.locator("#lab-next").evaluate(b=>b.click());
+        const next=p.locator("#lab-next");
+        assert(await next.evaluate(b=>{
+          const box=b.getBoundingClientRect();
+          return b.scrollWidth<=b.clientWidth+1 && box.left>=-1 && box.right<=innerWidth+1 &&
+            document.documentElement.scrollWidth<=innerWidth+1;
+        }),key+" next button overflows after answering");
+        await next.evaluate(b=>b.click());
       }
       assert.equal(await p.locator(".lab-summary h2").textContent(),"11 of 12 correct");
       assert.equal(await p.locator(".lab-row").count(),12);

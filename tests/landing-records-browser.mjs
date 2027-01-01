@@ -145,6 +145,7 @@ await diagramTest(async({p,press,width})=>{
   await p.locator('#records-dialog .record-rank[data-rank="1"] button').waitFor()
   await p.keyboard.press('Escape')
   assert.ok(await p.locator('#records-dialog').isHidden())
+  assert.ok(await p.locator('#records-easy .top-places').evaluate(el=>el===document.activeElement))
   await snap(p,'claimed')
   await press(p.locator('#records-easy .record-pair button').first())
   await p.locator('#overlay[data-shared]').waitFor()

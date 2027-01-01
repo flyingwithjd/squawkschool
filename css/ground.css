@@ -1734,7 +1734,7 @@ a.tool-row > span:first-child { min-width: 0; }
   position: absolute; top: calc(100% + 8px); right: 0; width: min(520px, 100%);
   max-height: min(60vh, 520px, var(--menu-room, 520px)); max-height: min(60dvh, 520px, var(--menu-room, 520px));
   display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line2);
-  border-radius: 14px; overflow: hidden; box-shadow: 0 14px 40px #0009, 0 2px 8px #0004;
+  border-radius: 14px; overflow: hidden auto; overscroll-behavior-y: contain; box-shadow: 0 14px 40px #0009, 0 2px 8px #0004;
 }
 .prog-menu[hidden], .prog-menu [hidden] { display: none; }
 .prog-head, .prog-foot { flex: none; display: flex; align-items: center; padding: 0 16px; }
@@ -1744,7 +1744,9 @@ a.tool-row > span:first-child { min-width: 0; }
 .prog-foot { min-height: 46px; justify-content: space-between; gap: 6px; background: #0e141d; border-top: 1px solid var(--line); }
 .prog-foot, .prog-foot .pct { color: var(--ink2); font: 500 12px/1.35 var(--mono); letter-spacing: .04em; }
 .prog-metric { text-transform: capitalize; }
-.prog-list, .prog-reading { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+/* Keep at least one row usable even with browser controls in landscape.
+   The footer can scroll into view when it cannot fit below the list. */
+.prog-list, .prog-reading { flex: 1 1 auto; min-height: 46px; margin: 0; padding: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
 .prog-list { position: relative; list-style: none; }
 .prog-list li { margin: 0; }
 .prog-row { display: grid; grid-template-columns: 22px minmax(0,1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 9px 16px; border: 0; background: transparent; text-align: left; color: var(--ink); font: 500 15px/1.35 var(--sans); position: relative; }
@@ -2653,7 +2655,10 @@ a.tool-row > span:first-child { min-width: 0; }
    landscape windows, give the figure the extra space as you scroll. */
 .concept-foot { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:0 var(--gutter) var(--gutter); }
 @media (min-height:520px) {
-  .concept-dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; overflow:hidden; }
+  /* Shrink only the example when space is tight. Safari 18 sizes a grid
+     dialog with a flexible row to the viewport even for short examples. */
+  .concept-dialog[open] { display:flex; flex-direction:column; overflow:hidden; }
+  .concept-dialog > :is(.study-head,.concept-foot) { flex:none; }
   .concept-dialog .study-body {
     overflow:auto; overscroll-behavior:contain; padding-bottom:0;
     /* Fade only the edge with more content to scroll into view. */

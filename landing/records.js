@@ -69,6 +69,7 @@ export function createRecords(base,fields,storage,watch,pause){
     dialog.querySelector('.eyebrow').textContent=fields.find(([course])=>course===id)[1].name
     dialog.querySelector('h2').textContent=title
     document.body.append(dialog)
+    trigger.focus({preventScroll:true})
     dialog.showModal()
     dialog.scrollTop=0
   }

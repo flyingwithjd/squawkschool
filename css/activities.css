@@ -14,7 +14,8 @@
 @media(hover:hover){#activities:hover,#activity-list button:hover {border-color:var(--acc)}}
 #activity-list {
   position:fixed; inset:var(--anchor-top) var(--anchor-right) auto auto; margin:0;
-  width:min(370px,95vw); max-height:calc(100dvh - var(--anchor-top) - 12px);
+  /* Safari 18 stretches grid rows to the height limit with dialog's default fit-content. */
+  width:min(370px,95vw); height:auto; max-height:calc(100dvh - var(--anchor-top) - 12px);
   background:#101823; border:1px solid var(--line2); border-radius:16px;
   box-shadow:0 18px 54px #0009; color:var(--ink); padding:6px; overscroll-behavior:contain;
 }
@@ -34,6 +35,8 @@ body:has(#activity-list[open]) {overflow:hidden}
 #activity-list small {font-size:13px;color:var(--ink2);line-height:1.4}
 #activity-list a[aria-current] {color:var(--gold);background:#ffaa420e}
 #activity-list :focus-visible {outline:2px solid var(--acc);outline-offset:-3px}
+/* Safari marks the first link as keyboard-focused even on a tap. */
+#activity-list[data-pointer] a[autofocus]:focus {outline:none}
 @media(hover:hover){
   #activity-list a:hover {background:#1a2736}
   #activity-list a:hover svg:last-child {stroke:var(--gold)}

@@ -17,6 +17,13 @@ await diagramTest(async ({p,press,fit,width})=>{
   await dialog.waitFor();
   await fit(dialog);
   await dialog.locator("textarea").fill(note);
+  for(const dismiss of [()=>p.keyboard.press("Escape"),()=>tap(".page-notes .btn.pri")]){
+    await dismiss();
+    await dialog.waitFor({state:"detached"});
+    assert.ok(await at(".page-note").evaluate(el=>document.activeElement===el),"Return focus to Notes");
+    await tap(".page-note");
+    assert.equal(await dialog.locator("textarea").inputValue(),note);
+  }
   await tap(".plan-this");
   await tap(".pn-meta a");
   await at(".training-plan").waitFor();
@@ -28,6 +35,10 @@ await diagramTest(async ({p,press,fit,width})=>{
   await fit(at(".page-shelf"));
   await tap(".plan-edit");
   await at(".plan-editor").waitFor();
+  await p.keyboard.press("Escape");
+  await at(".plan-editor").waitFor({state:"detached"});
+  assert.ok(await at(".plan-edit").evaluate(el=>el===document.activeElement),"Return focus to Edit");
+  await tap(".plan-edit");
   await fit(at(".plan-editor"));
   const editor = at(".plan-editor");
   const selects = editor.locator("select");

@@ -39,6 +39,14 @@ await diagramTest(async({p,press,fit,width})=>{
     assert.equal(await demo.locator(".expt-toggle,.expt-answers").count(),0);
     assert.equal(await dialog.locator('a[href^="/lesson"]').getAttribute("href"),"/lesson/"+(page||investigations[id].lesson));
     await fit(dialog);
+    if(q==="What is the keel effect?"){
+      // On a tall Safari window the dialog used to leave a large gap
+      // between the end of the example and the lesson links.
+      assert.ok(await demo.evaluate(el=>{
+        const body=el.closest(".study-body");
+        return body.getBoundingClientRect().bottom-el.getBoundingClientRect().bottom<=1;
+      }),"The example determines the height of the dialog");
+    }
     if(q==="moment"){
       await demo.locator("input").first().evaluate(el=>{el.value=100;el.dispatchEvent(new Event("input"));});
       assert.match(await demo.innerText(),/1,500 lb-in/);

@@ -51,8 +51,11 @@
     sheet.style.setProperty('--anchor-right',Math.round(innerWidth-r.right)+'px')
     sheet.style.setProperty('--anchor-top',Math.round(r.bottom+10)+'px')
   }
-  trigger.addEventListener('click',()=>{
+  trigger.addEventListener('click',event=>{
     place()
+    // Safari skips focus on pointer clicks. Give the native dialog a return target.
+    trigger.focus({preventScroll:true})
+    sheet.toggleAttribute('data-pointer',event.detail>0)
     trigger.setAttribute('aria-expanded','true')
     sheet.showModal()
   })
@@ -61,7 +64,10 @@
     if(e.target.closest('a,button') || e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)sheet.close()
   })
   sheet.addEventListener('close',()=>trigger.setAttribute('aria-expanded','false'))
-  sheet.addEventListener('keydown',event=>event.stopPropagation())
+  sheet.addEventListener('keydown',event=>{
+    sheet.removeAttribute('data-pointer')
+    event.stopPropagation()
+  })
   addEventListener('sqs:route',()=>{sheet.close();current()})
   addEventListener('resize',()=>{if(sheet.open)place()})
   addEventListener('pagehide',()=>sheet.close())

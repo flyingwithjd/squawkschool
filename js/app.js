@@ -53,8 +53,19 @@ function missingPage(host) {
 
 // Document title per route: "<page heading> · Squawk School" (views may render a tick later, so read the heading after it lands)
 const BRAND = "Squawk School", HOME_TITLE = "Squawk School · Private pilot ground";
-function setTitle(home, nav) { const put = () => { if (main.dataset.page === "home") { document.title = HOME_TITLE; return; } const part = main.querySelector(".reader")?.dataset.title; if (part) { document.title = part + " · " + BRAND; return; } const hd = main.querySelector("h1") || main.querySelector("h2"); const fb = nav ? (document.querySelector(`[data-nav="${nav}"]`) || {}).textContent : ""; const s = (hd ? hd.textContent.replace(/\s+/g, " ").trim().replace(/\.$/, "") : "") || (fb || "").trim(); document.title = s ? `${s} · ${BRAND}` : BRAND; };
-  put(); setTimeout(put, 0); setTimeout(put, 400); }
+function setTitle(id, nav) {
+  const put = () => {
+    // A delayed heading check belongs only to the visit that scheduled it.
+    if (id !== visit) return;
+    if (main.dataset.page === "home") { document.title = HOME_TITLE; return; }
+    const heading = main.querySelector("h1") || main.querySelector("h2");
+    const label = main.querySelector(".reader")?.dataset.title ||
+      heading?.textContent.replace(/\s+/g, " ").trim().replace(/\.$/, "") ||
+      (nav && document.querySelector(`[data-nav="${nav}"]`)?.textContent.trim());
+    document.title = label ? `${label} · ${BRAND}` : BRAND;
+  };
+  put(); setTimeout(put, 0); setTimeout(put, 400);
+}
 let visit = 0, dispose;
 async function route(event) {
   const id = ++visit;
@@ -81,7 +92,7 @@ async function route(event) {
       if (on) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
-    setTitle(nav === "home", nav);
+    setTitle(id, nav);
     ready?.();
   } catch (error) {
     if (superseded()) return;

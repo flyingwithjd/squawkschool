@@ -5,12 +5,32 @@ import {diagramTest} from "./viz-driver.mjs";
 const root=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 await diagramTest(async({p,press})=>{
   const menu=p.locator("#activity-list");
+  const trigger=p.locator("#activities");
+  async function compactMenu(){
+    const errors=await menu.evaluate(async el=>{
+      await document.fonts.ready;
+      const box=el.getBoundingClientRect(), issues=[];
+      if(el.scrollWidth>el.clientWidth || box.left<0 || box.right>innerWidth+1 ||
+         box.top<0 || box.bottom>innerHeight+1)issues.push("outside viewport");
+      // Unlike a viewport-height grid, each row fits its text, even when the
+      // row next to it in landscape needs one extra line for its description.
+      for(const link of el.querySelectorAll("a")){
+        const css=getComputedStyle(link);
+        const extra=link.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)
+          -link.querySelector("span").offsetHeight;
+        if(extra < -1 || extra > parseFloat(getComputedStyle(link.querySelector("small")).lineHeight)+1)
+          issues.push(link.querySelector("strong").textContent+" extra height "+extra);
+      }
+      return issues;
+    });
+    assert.deepEqual(errors,[]);
+  }
   async function activities(){
-    await press(p.locator("#activities"));
+    await press(trigger);
     await menu.waitFor();
     assert.deepEqual(await menu.locator("strong").allTextContents(),
       ["Flight Lab","Landing Challenge","Radio Trainer","Checklists"]);
-    assert.ok(await menu.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await compactMenu();
   }
   async function follow(name,path){
     await activities();
@@ -21,6 +41,21 @@ await diagramTest(async({p,press})=>{
   await p.goto(root);
   await p.locator("#main > *").first().waitFor();
   await activities();
+  assert.equal(await menu.locator("a").first().evaluate(el=>getComputedStyle(el).outlineStyle),"none");
+  const original=p.viewportSize();
+  for(const [width,height] of [[1728,988],[390,844],[844,390],[568,320]]) {
+    await p.setViewportSize({width,height});
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await compactMenu();
+  }
+  await p.setViewportSize(original);
+  await p.keyboard.press("Escape");
+  await menu.waitFor({state:"hidden"});
+  assert.ok(await trigger.evaluate(el=>el===document.activeElement));
+  await trigger.press("Enter");
+  await menu.waitFor();
+  assert.ok(await menu.locator("a").first().evaluate(el=>
+    el===document.activeElement && getComputedStyle(el).outlineStyle!=="none"));
   await p.keyboard.press("Escape");
   await menu.waitFor({state:"hidden"});
   await follow("Flight Lab","/flight/");

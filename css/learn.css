@@ -296,7 +296,8 @@
   .study-find .field input::placeholder { font-size:14px; }
   .subject-filter.selected { flex:1 1 140px; }
   .subject-filter:not(.selected) { position:relative; width:46px; }
-  .subject-filter:not(.selected) select { width:46px; padding:0; background-image:none; color:transparent; }
+  /* Keep the hidden “All subjects” text inside the icon button in Safari. */
+  .subject-filter:not(.selected) select { width:46px; padding:0; background-image:none; color:transparent; overflow:hidden; }
   .subject-filter option { color:var(--ink); }
   .subject-filter:not(.selected) svg { display:block; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:var(--gold); pointer-events:none; }
   .study-next { display:block; }
