@@ -672,7 +672,7 @@ export default {
       q: "At night an aircraft silhouette seems to alternate between approaching and moving away. Which evidence would help resolve this reversible perspective illusion?",
       c: ["Position lights and relative movement against a reference", "The apparent tilt of the lights along a distant shoreline", "Only the apparent size of the silhouette in the dark"], a: 0,
       why: "The direction of an ambiguous silhouette can reverse in your perception. Look for position lights, relative bearing and movement, keep scanning and maintain safe separation. A steady bearing can mean collision risk.", src: "PHAK Ch 17 · AFH Ch 11" },
-    { id: "gl15t-03", t: "gl15.apt", sec: "apt",
+    { id: "gl15t-03", t: "gl15.apt", sec: "ap5/rwy",
       q: "On an equipped runway at night, the centerline lights first alternate red and white, then turn solid red. How long is the alternating section?",
       c: ["About 2,000 ft", "About 3,000 ft", "About 1,000 ft"], a: 0,
       why: "The first alternating lights mark 3,000 ft remaining. The last 1,000 ft are solid red. That leaves 3,000 − 1,000 = 2,000 ft of alternating lights. Edge lights have their own pattern.", src: "AIM 2-1-5" },

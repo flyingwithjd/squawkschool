@@ -49,7 +49,7 @@ const topics = {
   "gl10/overview": {airspace:"Start at the runway.", "shelf-flight":"Try a crossing."},
   "gl8/obs": {satellite:"What does the satellite measure?", visible:"Visible light.",infrared:"Infrared.",vapor:"Water vapor.",experiment:"Can a clear radar screen hide rain?"},
   "gl8/taf": {metar:"Start with your arrival time",experiment:"Check what could overlap."},
-  "gl7/ts": {tslife:"Watch the air inside one cell.", "ice-shapes":"Can you get wing ice without a storm?"},
+  "gl7/ice": {skill:"Find where ice can form.", "ice-shapes":"Can you get wing ice without a storm?"},
   "gl7/front": {front:"Which air mass is taking over?", "front-chart":"Follow the line."},
   "gl7/fog": {fogtypes:"How did the air reach saturation?", "fog-sight":"The strip looks clear from overhead."},
   "gl7/precip": {worked:"Three views.",experiment:"Check the whole column."},

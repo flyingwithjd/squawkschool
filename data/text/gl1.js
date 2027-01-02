@@ -154,8 +154,8 @@ export const reasoning = {
     source: "PHAK 3",
   },
   "c172": {
-    question: "The 172S holds 56 gallons of fuel. How much of that can you plan to use?",
-    why: "53 gallons. The other 3 gallons sit where they can’t reliably reach the engine in every flight condition, so they don’t count toward the flight or your reserve.",
+    question: "Why might an airplane hold more fuel than you’re allowed to plan with?",
+    why: "Some fuel sits where it can’t reliably reach the engine in every flight condition. The 172S holds 56 gallons, but 3 are unusable, so you plan with 53. The unusable fuel doesn’t count toward the flight or your reserve.",
     change: "You start full and burn 20 gallons. How much usable fuel is left?",
     answer: "33 gallons. Subtract the 3 unusable gallons first, then the 20 you burned: 56 − 3 − 20 = 33.",
     find: "cessna skyhawk,how to identify a 172,high wing,usable fuel,fuel capacity,nose wheel",
