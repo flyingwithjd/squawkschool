@@ -1,17 +1,17 @@
 // A transmission can start while the student is listening elsewhere.
 // Use the same address, take and speed as the audible receiver so tuning
 // in halfway does not skip the readback or replay a completed clearance.
-import {correctionMs} from "./self-correction.js?v=ab3aa35168";
-import {airlineMs} from "./airline-takes.js?v=ab3aa35168";
-import {pilotMs} from "./pilot-takes.js?v=ab3aa35168";
-import {returnMs} from "./return-takes.js?v=ab3aa35168";
-import {groundSafetyMs} from "./ground-safety-takes.js?v=ab3aa35168";
-import {deviationMs} from "./deviation-takes.js?v=ab3aa35168";
-import {radioParts} from "./channel.js?v=ab3aa35168";
-import {onAirMs} from "./clip-time.js?v=ab3aa35168";
-import {crewMs} from "./crew-takes.js?v=ab3aa35168";
-import {clipMs,wordMs} from "./wind-takes.js?v=ab3aa35168";
-import {indexFor,recordedLine} from "../radio/js/recordings.js?v=ab3aa35168";
+import {correctionMs} from "./self-correction.js?v=b64da88581";
+import {airlineMs} from "./airline-takes.js?v=b64da88581";
+import {pilotMs} from "./pilot-takes.js?v=b64da88581";
+import {returnMs} from "./return-takes.js?v=b64da88581";
+import {groundSafetyMs} from "./ground-safety-takes.js?v=b64da88581";
+import {deviationMs} from "./deviation-takes.js?v=b64da88581";
+import {radioParts} from "./channel.js?v=b64da88581";
+import {onAirMs} from "./clip-time.js?v=b64da88581";
+import {crewMs} from "./crew-takes.js?v=b64da88581";
+import {clipMs,wordMs} from "./wind-takes.js?v=b64da88581";
+import {indexFor,recordedLine} from "../radio/js/recordings.js?v=b64da88581";
 
 function prefixTime(q,{address,prefix}){
   if(!address)return 0;

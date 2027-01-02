@@ -1,4 +1,4 @@
-import {practiceFormat} from "./phonetics.js?v=ab3aa35168";
+import {practiceFormat} from "./phonetics.js?v=b64da88581";
 
 // Both warmups are independent of the flight receiver and its network.
 // Voice input and replay live in the currently open dialog only.

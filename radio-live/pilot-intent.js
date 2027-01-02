@@ -1,5 +1,5 @@
-import {features} from "./pilot-features.js?v=ab3aa35168";
-import {labels,scale,weights} from "./pilot-weights.js?v=ab3aa35168";
+import {features} from "./pilot-features.js?v=b64da88581";
+import {labels,scale,weights} from "./pilot-weights.js?v=b64da88581";
 
 // Score every class, including out-of-scope speech, before checking context.
 // An impossible top result must never promote a convenient runner-up.

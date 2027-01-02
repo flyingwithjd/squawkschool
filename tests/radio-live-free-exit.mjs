@@ -1,7 +1,7 @@
 // node tests/radio-live-free-exit.mjs
 import assert from "node:assert/strict";
 import {pilot} from "./radio-live-driver.mjs";
-import {recordedSeconds} from "./radio-live-duration.mjs";
+import {recordedFlight,recordedSeconds} from "./radio-live-duration.mjs";
 import {limitName} from "../radio-live/ground-routes.js";
 import {secondary as strip,taxiGrid} from "../radio-live/fields.js";
 
@@ -9,7 +9,7 @@ import {secondary as strip,taxiGrid} from "../radio-live/fields.js";
 // Neither start supplies a preselected arrival route or a crossing slot.
 let flights=0,holds=0,frames=0;
 function session(wind,seed,start){
-  const s=pilot({field:"KSQX",mission:"free",wind,seed,start});
+  const s=pilot({...recordedFlight(9),field:"KSQX",mission:"free",wind,seed,start});
   const {w,flight,air}=s;
   air.duration=q=>recordedSeconds(w,q);
   const tick=flight.tick.bind(flight);
@@ -81,10 +81,12 @@ for(const [wind,seed,start,offer,lateExit] of [
   [50,240,"ramp","clearTower"],[50,16,"arrival","exitOnly"],
   [230,16,"arrival","clearTower"],[230,2,"ramp","exitOnly"],
   [50,22,"ramp","clearTower"],
+  // A departure occupies the parallel as we approach the Bravo crossing.
+  [230,1,"ramp","exitOnly"],
   // Two real traffic schedules, with Tower free before the turn
   // and with another aircraft still transmitting as we exit.
   [50,18,"ramp","parkWithTower",false],
-  [50,117,"ramp","parkWithTower",true]
+  [50,37,"ramp","parkWithTower",true]
 ]){
   const s=session(wind,seed,start),{w,log}=s;
   const {rw,across}=log;

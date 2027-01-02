@@ -322,12 +322,13 @@ for(const [field,stop] of [["KSQM","ramp"],["KSQX","taxiRead"],["KSQT","ramp"]])
 let n=0,probes=0;
 for(const field of ["KSQM","KSQX","KSQT","KSQA"]){
   let seed=100;
-  const cfg=makeCast({rotate:false,tail:"N172SP"},{},()=>((seed=Math.imul(16807,seed)>>>0)/4294967296));
+  const cfg=makeCast({type:"Skyhawk"},{},()=>((seed=Math.imul(16807,seed)>>>0)/4294967296));
   const w=new Flight({field,mission:"free",seed:105,...cfg}).world;
   assert(w.air.key());
   const atKey=radioIDs(w);
-  assert(atKey.has("172SP"));
-  assert.equal(atKey.has("2SP"),!w.field.tower);
+  const pilotID=w.cs.fullSpoken.toLowerCase();
+  assert(atKey.has(w.cs.body));
+  assert.equal(atKey.has(w.cs.shortChars),!w.field.tower);
   const a=[...w.planes.values()].find(z=>z.actor.tail&&atKey.has(z.actor.tail));
   assert(a);
   const text=a.actor.spoken.toLowerCase();
@@ -338,13 +339,13 @@ for(const field of ["KSQM","KSQX","KSQT","KSQA"]){
     assert.equal(local.reply,"sayFull");assert.equal(use,false);assert(!sentence);
     assert(local.hint.includes(a.actor.call)&&local.hint.includes(w.cs.fullSpoken),local.hint);
     const result={issue:true,reply:"sayFull"};
-    for(const q of ["following "+text,text+" correction "+full,full+" traffic "+text,"was that for "+text+"?"]){
+    for(const q of ["following "+text,text+" correction "+pilotID,pilotID+" traffic "+text,"was that for "+text+"?"]){
       assert.equal(explainIdentity(w,q,result),result);
     }
     w.air.short=true;
-    assert(!radioIDs(w).has("2SP"));
+    assert(!radioIDs(w).has(w.cs.shortChars));
     w.air.unkey();
-    assert(radioIDs(w).has("2SP"));
+    assert(radioIDs(w).has(w.cs.shortChars));
   }else w.air.unkey();
   for(const tail of tails){
     const callsign=buildCallsign("N"+tail);

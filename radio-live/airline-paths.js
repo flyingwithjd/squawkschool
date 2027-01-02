@@ -1,8 +1,8 @@
-import {point,curve} from "../radio/js/frequency-motion.js?v=ab3aa35168";
-import {ends} from "./runways.js?v=ab3aa35168";
-import {coordinates} from "./pavement.js?v=ab3aa35168";
-import {libertyEnds,libertyStrips} from "./fields.js?v=ab3aa35168";
-import {reciprocal} from "./airline-lines.js?v=ab3aa35168";
+import {point,curve} from "../radio/js/frequency-motion.js?v=b64da88581";
+import {ends} from "./runways.js?v=b64da88581";
+import {coordinates} from "./pavement.js?v=b64da88581";
+import {libertyEnds,libertyStrips} from "./fields.js?v=b64da88581";
+import {reciprocal} from "./airline-lines.js?v=b64da88581";
 
 // All coordinates in this table are on the fixed airport chart. The
 // terminal leads join the same painted parallel as the corresponding

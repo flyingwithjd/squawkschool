@@ -1,5 +1,13 @@
 // Stable actor keys drive the traffic simulation. Registrations are assigned independently.
-export const tails="172SP 9484T 5241G 914CA 6082E 247JR 831FW 495SL 316MF 758AV 642BD 198TX 530WP 219LH 472DK 935PA 681VR 816CM 426NU 860QY 352ZX 563GY 412M 5288B 3177X 4362S 509K 2536D 3853G 337BW 3014E 289FX".split(" ");
+// Roughly match the mix of lengths and suffixes in the October 2026
+// FAA single-engine fleet. Each entry has a distinct spoken abbreviation.
+export const tails=[
+  "9484T","5241G","6082E","5288B","4362S","4757M","7361P","7738Z",
+  "3389S","4205C","8627F","1225N","3892P","6734W","7812Q","9390U",
+  "914CA","247JR","831FW","758AV","642BD","198TX","219LH","472DK",
+  "681VR","426NU","860QY","563GY","54604","36512","12596","74983",
+  "88736","94421","80XM","77HJ","23ZE","509K","586L","1462"
+];
 export const slots={
   "LC": "cherokee archer53g piper9fx warrior93p cherokee96a archer92h",
   "Sir_TJ": "bonanza bonanza27k",

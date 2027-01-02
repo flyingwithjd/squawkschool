@@ -1,6 +1,6 @@
 // Plan-view aircraft sprites are vector drawings, not rotated emoji.
 // Keep the pilot at the nose and the left/right position lights correct.
-import {TAU,dot,box,line} from "./aerodrome.js?v=ab3aa35168";
+import {TAU,dot,box,line} from "./aerodrome.js?v=b64da88581";
 const outline="#091522";
 const fuse="M0 -36 Q4 -36 5 -32 L6 -16 Q7 -13 7 -8 L6 4 Q5 14 2 28 L1 35 Q0 37 -1 35 L-2 28 Q-5 14 -6 4 L-7 -8 Q-7 -13 -6 -16 L-5 -32 Q-4 -36 0 -36Z";
 const longWing="M-46 -12 Q-46 -14 -44 -14 L44 -14 Q46 -14 46 -12 L46 -3 Q46 0 43 0 L25 3 L-25 3 L-43 0 Q-46 0 -46 -3Z";

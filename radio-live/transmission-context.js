@@ -1,9 +1,9 @@
 // A valid sequence of words can still be a question, a quotation or a
 // refusal. This pass can ONLY ask for clarification. The original parser
 // retains all authority, including the airplane, runway and route checks.
-import {evaluateTransmission} from "../radio/js/evaluator.js?v=ab3aa35168";
-import {uncertainReply,otherAircraft} from "./current-speaker.js?v=ab3aa35168";
-import {speechTerms} from "./pilot-features.js?v=ab3aa35168";
+import {evaluateTransmission} from "../radio/js/evaluator.js?v=b64da88581";
+import {uncertainReply,otherAircraft} from "./current-speaker.js?v=b64da88581";
+import {speechTerms} from "./pilot-features.js?v=b64da88581";
 
 const monitored=new Set([
   "lineup","takeoff","land","via","taxiCopy","park","taxiLimit","cross","exitCross","exit","hold","limit","proceed",
@@ -94,7 +94,9 @@ export function reviewAction(world,text,voice,p,model){
   const ctx={airport:w.airport,callsign:w.cs,weather:w.weather,abbrevAllowed:w.air.short,voice,includeBody:true,
     liveID:!ctaf,surfaceTurn:false,taxiReadback:w.station==="ground"&&w.need==="taxiRead",airborneCTAF:ctaf&&w.own.p.ft>10};
   const {spoken}=evaluateTransmission(text,{callsign:true,requestRepeat:true},ctx);
-  const words=speechTerms(spoken||"");
+  // Removing the digits in “behind the Mooney 4362S on final”
+  // otherwise leaves “the Mooney s on final”, a different subject.
+  const words=speechTerms(ctaf?(spoken||"").replace(/\b(n?\d{2,4})s\b/g,"$1 sierra"):spoken||"");
   if(!words)return p;
   if(ordinary&&!ctaf&&doubtsClearance(words)){
     const repeat=ask(w,false);

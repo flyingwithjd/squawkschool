@@ -1,11 +1,11 @@
 // Interpret the pilot's words against *this* aircraft, channel, clearance
 // and position. No branching on a typed substring of the registration.
-import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=ab3aa35168";
-import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=ab3aa35168";
-import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=ab3aa35168";
-import {inboundRange} from "./frequency-arrivals.js?v=ab3aa35168";
-import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=ab3aa35168";
-import {departureBearing,straightThen} from "./departure.js?v=ab3aa35168";
+import {ownReport,positionMismatch,reportsAtHold,reportsClear,namesExitRunway} from "./frequency-position.js?v=b64da88581";
+import {evaluateTransmission,normalizeAviationText} from "./evaluator.js?v=b64da88581";
+import {trafficStatus,namedTraffic,landingIntent,conflictingReadback} from "./pilot-meaning.js?v=b64da88581";
+import {inboundRange} from "./frequency-arrivals.js?v=b64da88581";
+import {PHONETIC,radioPrefixes,validTail} from "./callsign.js?v=b64da88581";
+import {departureBearing,straightThen} from "./departure.js?v=b64da88581";
 
 const concern=(hint,reply)=>({issue:true,hint,reply});
 const result=(act,more={})=>({act,...more});
@@ -218,7 +218,25 @@ function conflictingID(digits,w){
     const rest=compact.slice(bare.index+bare[0].length).trim();
     if(!mine(body)&&(!rest||(ground||runwayReadback)&&second(body,rest)))return true;
   }
-  const prior=compact.match(/\b(\d{3}(?: ?\d)?(?:[a-z]{1,2}|(?: [a-z]\b){1,2})) aircraftid\b/);
+  // A number-only registration may have lost its second introduction.
+  // Only challenge an adjacent, unexplained group in a single-pilot
+  // exchange. Preserve quantities, assigned codes and frequency reads.
+  if(singleSpeaker||ground&&w.need==="taxiRead"){
+    const after=compact.match(/\baircraftid ([1-9]\d{3,4})\b(.*)$/);
+    if(after&&!mine(after[1])){
+      const rest=after[2].trim();
+      if(!rest||/^(?:thanks|thank you|please|good (?:morning|afternoon|day|night)|over|out)$/.test(rest)||
+          checkIn.test(rest)&&!describesTraffic.test(rest))return true;
+    }
+    const before=compact.match(/\b([1-9]\d{3,4}) aircraftid\b/);
+    if(before&&!mine(before[1])){
+      const prefix=compact.slice(0,before.index).trim(),lead=prefix.split(" ").at(-1);
+      const stationCall=ground&&w.need==="ramp"&&/^(?:(?:liberty|summit|summit metro) )?ground$/.test(prefix);
+      const pastRunway=/\brunway \d{1,2} (?:left|right|center)$/.test(prefix);
+      if(stationCall||pastRunway||!numberCue.test(lead)&&!referencesTraffic.test(lead))return true;
+    }
+  }
+  const prior=compact.match(/\b(\d{3}(?: ?\d)?(?:[a-z]{1,2}|(?: [a-z]\b){1,2})|\d{2} ?[a-z] ?[a-z]) aircraftid\b/);
   if(prior&&!mine(prior[1].replaceAll(" ",""))){
     const prefix=compact.slice(0,prior.index).trim();
     if(!/\b(?:heading|maintain|altitude|at|above|below|through|squawk|code|point|decimal|runway|via|on)$/.test(prefix))return true;
@@ -300,7 +318,7 @@ function extraAddress(w,digits){
      !numberCue.test(clipped[1])&&!/\b(?:miles?|feet|knots|degrees|hundred|thousand)$/.test(tail))return true;
   // A name ending in two letters can lose the first of them in noise.
   // Require new digits immediately after the ID and the same last letter.
-  const repeat=tail.match(/^(\d{3,4}) [a-z]{2,} ([a-z])$/);
+  const repeat=tail.match(/^(\d{2,4}) [a-z]{2,} ([a-z])$/);
   if(repeat&&/^\d+[a-z]{2}$/.test(w.cs.bodyLower)&&w.cs.bodyLower.endsWith(repeat[2])&&
       !w.cs.bodyLower.startsWith(repeat[1]))return true;
   // An unmatched word can separate a call sign and a second registration.
@@ -318,15 +336,36 @@ export function identificationConflict(w,digits){
   if(extraAddress(w,digits))
     return concern("There were extra numbers after the call sign. Repeat your call with one aircraft ID.","sayFull");
 }
+// The registration in a question belongs to the other aircraft. A
+// three-character abbreviation may start with zero or end in two letters.
+const trafficLetters=new Map([...alphabet,["alpha","A"],["juliet","J"],["whisky","W"]]);
+function trafficTail(digits){
+  const parts=digits.replace(/\bx[ -]ray\b/g,"xray").split(" ");
+  for(let i=0;i<parts.length;i++){
+    const match=/^n?(\d{1,5})([a-z]{0,2})$/.exec(parts[i]);
+    if(!match||/^(?:runway|heading|radial|squawk|altitude|frequency|point|decimal)$/.test(parts[i-1]))continue;
+    let letters=match[2].toUpperCase();
+    let next=i+1;
+    while(letters.length<2&&next<parts.length){
+      const word=parts[next];
+      const letter=trafficLetters.get(word)||(/^[a-hj-np-z]$/.test(word)?word.toUpperCase():"");
+      if(!letter)break;
+      letters+=letter;
+      next++;
+    }
+    if(!letters&&/^(?:miles?|feet|ft|knots?|degrees|point|hundred|thousand)$/.test(parts[next]))continue;
+    const id=match[1]+letters;
+    if(id.length>=3&&id.length<=5)return id;
+  }
+  return null;
+}
 // Only the pilot called by type, suffix or position may answer. A pilot
 // addressed on final may have rolled onto the runway during the call.
 export function positionQuery(words,digits,field){
   const withoutField=words.replaceAll(field.short.toLowerCase()+" traffic","")
     .replace(new RegExp("\\b"+field.short.toLowerCase()+"$"),"").trim();
   const type=namedTraffic(withoutField,"",false)===false;
-  const match=digits.replace(/\bx ray\b/g,"xray").match(/\b(?:november |n)?(\d{2,5}) ?([a-z]{1,9})\b/);
-  const letter=match&&(match[2].length===1?match[2].toUpperCase():alphabet.get(match[2]));
-  const tail=letter?match[1]+letter:null;
+  const tail=trafficTail(digits);
   const phase=withoutField.match(/\b(final|base|downwind|crosswind|holding short|on (?:the )?runway)\b/)?.[1];
   const leg=phase==="holding short"?"hold":phase?.startsWith("on ")?"runway":phase;
   return {type,tail,leg,called:withoutField};

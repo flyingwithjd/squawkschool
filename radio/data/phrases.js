@@ -2810,7 +2810,7 @@ export const phrases={
     "india": "vce14cbb1634c",
     "juliett": "v0b5e1fd067e8",
     "kilo": "v08afcdee6024",
-    "lima": "vd062228e0dd1",
+    "lima": "takes/op744a543252cfbf6d",
     "mike": "v2066f4c6ef42",
     "oscar": "v7faf82195894",
     "papa": "vfc89c2bfa79b",

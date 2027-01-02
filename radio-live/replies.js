@@ -1,8 +1,8 @@
 // A routine answer to an addressed question is different from a first
 // call, a clearance or a readback. Do not infer a single character of the
 // registration, or grant permission to use the last three.
-import {spellString,canAbbreviate,radioPrefixes,PHONETIC,DIGITS_WORD} from "../radio/js/callsign.js?v=ab3aa35168";
-import {departureCheck} from "../radio/js/frequency-pilot.js?v=ab3aa35168";
+import {spellString,canAbbreviate,radioPrefixes,PHONETIC,DIGITS_WORD} from "../radio/js/callsign.js?v=b64da88581";
+import {departureCheck} from "../radio/js/frequency-pilot.js?v=b64da88581";
 
 const questions=new Set(["bayQuery","bayConfirm","radarOffer","sequenceReady","immediate",
   "shortQuestion","fullQuestion","orbitQuestion","vectorReady"]);

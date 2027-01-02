@@ -1,18 +1,18 @@
-import {plane} from "./aircraft.js?v=ab3aa35168";
-import {box,line,ink,signBoard} from "./aerodrome.js?v=ab3aa35168";
-import {callParts} from "./call-parts.js?v=ab3aa35168";
-import {speechPrivacy,coolLanguage} from "./service.js?v=ab3aa35168";
-import {rehearsal,bindRehearsal} from "./rehearsal.js?v=ab3aa35168";
-import {exampleLine,replyPurpose} from "./call-examples.js?v=ab3aa35168";
-import {exampleParts} from "./example.js?v=ab3aa35168";
-import {nextStep,offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=ab3aa35168";
-import {designator,runwayPlan} from "../radio/js/runway-markings.js?v=ab3aa35168";
-import {spellString,speakRunway} from "../radio/js/callsign.js?v=ab3aa35168";
-import {airportColumns} from "./fields.js?v=ab3aa35168";
-import {flightForecasts,degrees,runwayCaption} from "./runways.js?v=ab3aa35168";
-import {moreCalls} from "./cues.js?v=ab3aa35168";
-import {available,airportById,directions,directionName,missionTitle,newFlight,validTail,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=ab3aa35168";
-import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=ab3aa35168";
+import {plane} from "./aircraft.js?v=b64da88581";
+import {box,line,ink,signBoard} from "./aerodrome.js?v=b64da88581";
+import {callParts} from "./call-parts.js?v=b64da88581";
+import {speechPrivacy,coolLanguage} from "./service.js?v=b64da88581";
+import {rehearsal,bindRehearsal} from "./rehearsal.js?v=b64da88581";
+import {exampleLine,replyPurpose} from "./call-examples.js?v=b64da88581";
+import {exampleParts} from "./example.js?v=b64da88581";
+import {nextStep,offerWeather,firstCallTip,lastInstruction,recoveryCalls,previousAttempt} from "./guidance.js?v=b64da88581";
+import {designator,runwayPlan} from "../radio/js/runway-markings.js?v=b64da88581";
+import {spellString,speakRunway} from "../radio/js/callsign.js?v=b64da88581";
+import {airportColumns} from "./fields.js?v=b64da88581";
+import {flightForecasts,degrees,runwayCaption} from "./runways.js?v=b64da88581";
+import {moreCalls} from "./cues.js?v=b64da88581";
+import {available,airportById,directions,directionName,missionTitle,newFlight,AIRCRAFT_TYPES,locationOf} from "./flight.js?v=b64da88581";
+import {$,esc,text,show,entry,button,icon,channel,time,stationName,cap} from "./ui.js?v=b64da88581";
 
 const options=(list,selected)=>list.map(([v,label])=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(label)}</option>`).join("");
 const select=(id,label,list,value)=>`<label class="select-row">${label}<select id="${id}">${options(list,value)}</select></label>`;
@@ -102,7 +102,7 @@ export function sheets(app){
   // Students can retry a failed flight from the same initial conditions.
   // Ordinary recaps still start a fresh flight with different traffic.
   const nextAttempt=f=>f.world.done?.deviation||f.world.done?.safety?{...f.config}:
-    newFlight({...f.config,tail:prefs.tail,type:prefs.type},f.world.field);
+    newFlight({...f.config,type:prefs.type},f.world.field);
   function close(resume=true){
     if(!dialog.open)return;
     trial?.dispose();trial=null;
@@ -340,7 +340,7 @@ export function sheets(app){
       }
     };
     function chooseNew(){
-      switchFlight(newFlight({field,mission:mission.id,controls:$("flight-controls").value,start:mission.free?start:mission.start,direction:dir,wind,type:prefs.type,tail:prefs.tail},w.field));
+      switchFlight(newFlight({field,mission:mission.id,controls:$("flight-controls").value,start:mission.free?start:mission.start,direction:dir,wind,type:prefs.type},w.field));
     }
     selectOn("new-go",chooseNew);
     selectOn("random",()=>{
@@ -354,10 +354,7 @@ export function sheets(app){
     const active=app.live&&!w.done;
     header("Radio settings",
       eyebrow(active?"Your next flight":"Your aircraft")+
-      toggle("rotate-tail","New callsign each flight",prefs.rotate)+
-      `<div class="aircraft-form">${select("type","Radio name",AIRCRAFT_TYPES.map(a=>[a.id,a.label]),prefs.type)}
-        <label class="select-row">Tail number<input type="text" id="tail" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(prefs.tail)}" maxlength="6"></label></div>
-      <p id="tail-error" class="repair" role="alert" hidden></p>`+
+      select("type","Radio name",AIRCRAFT_TYPES.map(a=>[a.id,a.label]),prefs.type)+
       eyebrow("Practice support")+
       toggle("hints","Show next-call hints",prefs.hints)+
       toggle("pause-replies","Pause for help after ATC calls me",prefs.pauseReplies)+
@@ -369,26 +366,13 @@ export function sheets(app){
       toggle("captions",w.taxiPractice?"Show current transmission for this exercise":"Show current transmission",app.captions())+
       toggle("fast","Shorten quiet gaps in flight",prefs.fast)+
       action("Save settings")+`<small class="fine">${speechPrivacy} <a href="../radio/audio/credits.txt" target="_blank" rel="noopener">Voice credits</a></small>`);
-    const tailMode=()=>{
-      $("tail").disabled=$("rotate-tail").checked;
-      $("tail").value=$("tail").disabled?(active?"Random":w.cs.tail):prefs.tail;
-      show("tail-error",false);
-    };
-    $("rotate-tail").onchange=tailMode;
-    tailMode();
     selectOn("resume",()=>{
-      const rotate=$("rotate-tail").checked,changed=rotate!==prefs.rotate;
-      const next=rotate?prefs.tail:$("tail").value.trim().toUpperCase();
-      if(!validTail(next)){
-        text("tail-error","Enter a U.S. registration such as N172SP.");show("tail-error");$("tail").focus();return;
-      }
-      const type=$("type").value,tail=next.startsWith("N")?next:"N"+next;
+      const type=$("type").value;
       app.setCaptions($("captions").checked);
-      Object.assign(prefs,{tail,type,rotate,volume:+$("volume").value/100,rate:+$("rate").value,
+      Object.assign(prefs,{type,volume:+$("volume").value/100,rate:+$("rate").value,
         hints:$("hints").checked,pauseReplies:$("pause-replies").checked,overlap:$("overlap").value,fast:$("fast").checked,clean:$("clean").checked});
       app.save();
-      if(!active&&(changed||!rotate&&tail!==w.cs.tail))switchFlight({...f.config,cast:null,tail,type});
-      else if(!active&&type!==w.cs.type)switchFlight({...f.config,type});
+      if(!active&&type!==w.cs.type)switchFlight({...f.config,type});
       else close();
     });
   }

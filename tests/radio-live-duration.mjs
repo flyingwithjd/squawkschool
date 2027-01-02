@@ -10,6 +10,17 @@ import {opusTrack} from "../radio-live/opus.js";
 import {recordings} from "../radio/data/recordings.js";
 import {indexFor,prepareBank,recordedLine} from "../radio/js/recordings.js";
 
+import {makeCast} from "../radio-live/roster.js";
+import {draw} from "../radio-live/random.js";
+
+// Clip lengths affect when the runway is occupied. Use a repeatable
+// live roster, independent of each flight's traffic and weather seed.
+export function recordedFlight(seed){
+  let i=0;
+  const {tail,cast}=makeCast({},{},()=>draw({seed},"voices",i++));
+  return {tail,cast};
+}
+
 const audio=file=>readFileSync(new URL("../radio/audio/"+file,import.meta.url));
 const banks=new Map(),clips=new Map(),prefixes=new Map();
 function length(file){

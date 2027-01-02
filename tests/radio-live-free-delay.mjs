@@ -3,12 +3,17 @@
 // artificial runway releases. A hold always precedes a queue update.
 import assert from "node:assert/strict";
 import {pilot} from "./radio-live-driver.mjs";
-import {recordedSeconds} from "./radio-live-duration.mjs";
+import {recordedFlight,recordedSeconds} from "./radio-live-duration.mjs";
 import {queuedAhead} from "../radio-live/departure-queue.js";
 
-const id="November Eight One Six Charlie Mike";
+import {spellString} from "../radio/js/callsign.js";
+
+const voices=recordedFlight(9);
+const body=voices.tail.slice(1);
+const id="November "+spellString(body);
+const wrong=spellString((body.startsWith("8")?"7":"8")+body.slice(1));
 function startFlight(field,start,seed,wind=320,rate=1){
-  const s=pilot({mission:"free",field,start,seed,wind,tail:"N816CM",direction:"north"});
+  const s=pilot({mission:"free",field,start,seed,wind,...voices,direction:"north"});
   const {w,air}=s;
   air.duration=q=>recordedSeconds(w,q,rate);
   s.gap=()=>!air.busy&&!w.pending&&!air.pendingCorrection();
@@ -42,7 +47,7 @@ for(const [field,start,seed,question,key] of [
   const report=flight.help().example+" "+question;
   for(const voice of [false,true]){
     assert.ok(w.preview(report.replace("three two","one four"),voice).issue);
-    assert.ok(w.preview(report.replace("Eight One Six","Eight One Five"),voice).issue);
+    assert.ok(w.preview(report.replace(spellString(body),wrong),voice).issue);
     assert.equal(w.preview(report,voice).act,"depart");
     assert.ok(!w.readyInquiry&&!w.departureQuery);
   }

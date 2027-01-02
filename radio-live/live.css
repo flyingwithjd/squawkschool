@@ -296,7 +296,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 #sheet .events li p {font-size:14px;margin:5px 0 0}
 .select-row {display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-bottom:18px;color:var(--sub);font-weight:500;font-size:14px;min-width:0}
 #sheet .select-row :is(input,select) {color:var(--ink);font-size:15px;text-overflow:ellipsis;min-height:46px;border:1px solid #3b4d60;border-radius:9px;width:100%;background:#0c1520;padding:7px 11px;min-width:0}
-#sheet .select-row #tail {text-transform:uppercase;font-family:var(--mono)}
 #sheet .group {margin-top:22px}
 .segments {display:flex;flex-wrap:wrap;gap:6px}
 .segments .choice {padding:10px 6px;flex:1 0 20%}
@@ -305,7 +304,6 @@ i[data-icon],.svg-icon {display:inline-flex;align-items:center;justify-content:c
 #sheet .flight-card:hover {border-color:#617b97}
 #sheet .flight-card[aria-pressed=true] {color:#f9d397;background:#302719;border-color:#dba650}
 #sheet .fine {display:block;margin-top:14px;line-height:1.45;color:var(--quiet);font-size:13px}
-.aircraft-form {display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
 #sheet .toggle,#sheet .volume {cursor:pointer;font-size:15px}
 #sheet .volume {margin:0 0 12px}
 #sheet input[type=range] {width:min(220px,63%);accent-color:var(--golden)}

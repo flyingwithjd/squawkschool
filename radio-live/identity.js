@@ -1,6 +1,6 @@
-import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=ab3aa35168";
-import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=ab3aa35168";
-import {repeatedIdentifier} from "./replies.js?v=ab3aa35168";
+import {DIGITS_WORD,PHONETIC} from "../radio/js/callsign.js?v=b64da88581";
+import {COMPOUND_NUMS,WORD_TO_DIGIT} from "../radio/js/radio-lexicon.js?v=b64da88581";
+import {repeatedIdentifier} from "./replies.js?v=b64da88581";
 
 // Use a complete alternate reading of an ID that was actually spoken.
 // A runway, frequency, number, negative or instruction can never be
@@ -41,7 +41,10 @@ function locate(words,ids){
     let body="";
     for(let i=start;i<Math.min(start+5,words.length)&&symbols.has(words[i]);i++){
       body+=symbols.get(words[i]);
-      if(!ids.has(body)||body.length<3||!/^\d+[A-Z]{1,2}$/.test(body))continue;
+      if(!ids.has(body)||body.length<3)continue;
+      // All-digit IDs need an explicit make, model or November. A bare
+      // heading, squawk, runway or altitude is never a roster match.
+      if(!/^\d+[A-Z]{1,2}$/.test(body)&&!(labelled&&/^\d+$/.test(body)))continue;
       if(symbols.has(words[i+1]))continue;
       if(!labelled&&(start!==0&&i+1!==words.length||protect.test(before)))continue;
       idsFound.push({start,end:i+1,body,labelled});
@@ -145,11 +148,12 @@ export function selectCall(best,beams,ids){
 function numericAddresses(text){
   const words=tokenize(text),codes=words.map(t=>symbols.get(t)||"?").join("");
   const out=[];
-  for(const m of codes.matchAll(/\d{1,6}[A-Z]{1,2}/g)){
+  for(const m of codes.matchAll(/\d{1,6}[A-Z]{0,2}/g)){
     const id=m[0],i=m.index,lead=words[i-1],end=i+id.length;
     if(id.length<3||symbols.has(words[end])||symbols.has(lead)&&lead!=="november")continue;
-    const at=introduction(words,i-1)
-      ?lead:!i?"first":end===words.length?"last":null;
+    const labelled=introduction(words,i-1);
+    if(!labelled&&/^\d+$/.test(id))continue;
+    const at=labelled?lead:!i?"first":end===words.length?"last":null;
     if(at)out.push({id,at,start:i,closing:end===words.length});
   }
   return out;

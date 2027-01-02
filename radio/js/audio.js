@@ -1,7 +1,7 @@
-import {deviceGap,receiverNoise} from "./reception.js?v=ab3aa35168";
-import {trafficPilot} from "./traffic-voices.js?v=ab3aa35168";
-import {DIGITS_TTS} from "./callsign.js?v=ab3aa35168";
-import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=ab3aa35168";
+import {deviceGap,receiverNoise} from "./reception.js?v=b64da88581";
+import {trafficPilot} from "./traffic-voices.js?v=b64da88581";
+import {DIGITS_TTS} from "./callsign.js?v=b64da88581";
+import {hasVoice,spokenRadio,isTrafficCall} from "./voice-info.js?v=b64da88581";
 // VHF Radio Audio Engine for Squawk School Radio Trainer (v2 — Natural Multi-Voice).
 // Ranks browser voices to prefer Neural / Natural / Premium / Enhanced / Google / Apple Siri voices
 // and filters out robotic/novelty legacy voices. Spreads distinct voices across ATIS, Ground, Tower,
@@ -554,7 +554,9 @@ export function createRadioAudio() {
           return;
         }
         try {
-          const u = new SpeechSynthesisUtterance(chunks[i].words);
+          // Keep the log and scoring text intact. Some device voices use
+          // the vowel in “lime” for the phonetic letter L.
+          const u = new SpeechSynthesisUtterance(chunks[i].words.replace(/\blima\b/gi,"Lee-mah"));
           if (useVoice && v) { u.voice = v; u.lang = v.lang || "en-US"; } else { u.lang = "en-US"; }
           u.rate = speed * (realism === "real" && !station ? prof.rateReal : prof.rateClean);
           u.pitch = isNatural ? 1.0 + (prof.pitch - 1.0) * 0.35 : prof.pitch;
@@ -596,7 +598,7 @@ export function createRadioAudio() {
     if(!c)return Promise.resolve(null);
     const abort=new AbortController();
     const timeout=setTimeout(()=>abort.abort(),5000);
-    preparing=import("./overlap.js?v=ab3aa35168")
+    preparing=import("./overlap.js?v=b64da88581")
       .then(({overlapExamples})=>overlapExamples(c,abort.signal))
       .then(samples=>examples=samples,()=>null)
       .finally(()=>{clearTimeout(timeout);preparing=null});
@@ -651,7 +653,7 @@ export function createRadioAudio() {
       activeTimer=setTimeout(fail,9000);
       // Unlock the audio context on the gesture as before. Only fetch the
       // phrase indexes when there is actually a transmission to play.
-      const transmission=options.clip || import("./recordings.js?v=ab3aa35168").then(({prepareTransmission})=>
+      const transmission=options.clip || import("./recordings.js?v=b64da88581").then(({prepareTransmission})=>
         done ? null : prepareTransmission(c,options,abort.signal));
       Promise.all([transmission,waitForOutput(c,abort.signal)])
         .then(async ([buf])=>{

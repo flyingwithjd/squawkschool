@@ -1,10 +1,13 @@
-import {radioVoice,renderVoiceButton,voiceLabel,voiceTransfer,needsVoice} from "./voice-setup.js?v=ab3aa35168";
-import {practiceDeck,readWords,checkReading} from "./phonetics.js?v=ab3aa35168";
-import {microphone,localWords,playback} from "./practice-audio.js?v=ab3aa35168";
-import {icon} from "./icons.js?v=ab3aa35168";
+import {radioVoice,renderVoiceButton,voiceLabel,voiceTransfer,needsVoice} from "./voice-setup.js?v=b64da88581";
+import {practiceDeck,readWords,checkReading} from "./phonetics.js?v=b64da88581";
+import {microphone,localWords,playback} from "./practice-audio.js?v=b64da88581";
+import {tails} from "./cast.js?v=b64da88581";
+import {icon} from "./icons.js?v=b64da88581";
 
 const $=id=>document.getElementById(id);
-const phrase="172SP";
+// The mic check has three digits and two letters. Keep its prompt,
+// phonetic spelling and recognizer target identical through retries.
+const micExamples=tails.filter(t=>/^\d{3}[A-Z]{2}$/.test(t));
 const messages={
   NotAllowedError:"Allow microphone access for this site in your browser settings, then try again.",
   SecurityError:"Allow microphone access for this site in your browser settings, then try again.",
@@ -33,6 +36,7 @@ function feedback(result,target){
 
 export function initPractice(){
   const speech=radioVoice();
+  let phrase;
   const box=$("warmup"),button=$("practice-start"),next=$("practice-next"),hint=$("practice-hint"),replay=$("practice-replay");
   const sets=Array.from(box.querySelectorAll("[data-set]"));
   const state=$("practice-state"),target=$("practice-target"),tip=$("practice-tip"),message=$("practice-feedback");
@@ -103,7 +107,7 @@ export function initPractice(){
     answer=mic?phrase:draw();
     $("practice-prompt").textContent=mic?"Say this out loud":kind==="tails"?"Read the full callsign":"Read the letters phonetically";
     target.textContent=answer;
-    if(mic){tip.dataset.revealed="true";tip.textContent="One seven two Sierra Papa";}
+    if(mic){tip.dataset.revealed="true";tip.textContent=readWords(answer);}
     else showHint(false);
     progress();
   }
@@ -123,6 +127,7 @@ export function initPractice(){
   function select(set){
     kind=set;mic=kind==="mic";
     count=0;lastTake=null;
+    if(mic)phrase=micExamples[Math.floor(Math.random()*micExamples.length)];
     draw=practiceDeck(kind);
     $("warmup-title").textContent=mic?"Test microphone":"Phonetic alphabet";
     $("practice-top").hidden=mic;

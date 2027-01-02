@@ -1,13 +1,13 @@
 // CTAF is a shared advisory frequency. A waiting pilot can ask what
 // you're doing or arrange spacing. No pilot issues a runway clearance.
-import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=ab3aa35168";
-import {localRunway} from "../radio/data/frequency-calls.js?v=ab3aa35168";
-import {runwayBlock} from "../radio/js/frequency-traffic.js?v=ab3aa35168";
-import {finalReport,downwindPoint} from "../radio/js/frequency-position.js?v=ab3aa35168";
-import {draw} from "./channel.js?v=ab3aa35168";
-import {approachMidfield} from "./routes.js?v=ab3aa35168";
-import {ctafContact} from "./traffic-report.js?v=ab3aa35168";
-import {readCtaf} from "./ctaf.js?v=ab3aa35168";
+import {addressedTraffic,positionQuery,intention} from "../radio/js/frequency-pilot.js?v=b64da88581";
+import {localRunway} from "../radio/data/frequency-calls.js?v=b64da88581";
+import {runwayBlock} from "../radio/js/frequency-traffic.js?v=b64da88581";
+import {finalReport,downwindPoint} from "../radio/js/frequency-position.js?v=b64da88581";
+import {draw} from "./channel.js?v=b64da88581";
+import {approachMidfield} from "./routes.js?v=b64da88581";
+import {ctafContact} from "./traffic-report.js?v=b64da88581";
+import {readCtaf} from "./ctaf.js?v=b64da88581";
 
 const extend=/\b(?:extend(?:ing)?|make room|go long|widen(?:ing)?|continue downwind)\b/;
 const no=/\b(?:unable|negative|cannot|can t|can not|not able|no|not (?:able to |going to )?(?:extend|extending|widen|make room)|won ?t|will not)\b/;

@@ -3,12 +3,12 @@
 // real-world slang ("nineteen one", "point niner", "wilco"), mandatory readbacks (AIM 4-4-7),
 // and returns a full item-by-item checklist for crisp retryable feedback.
 
-import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=ab3aa35168";
-import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=ab3aa35168";
-import {requestedPart} from "./clarifications.js?v=ab3aa35168";
-import {departureBearing,departureChecks} from "./departure.js?v=ab3aa35168";
-import {patternHeights,pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=ab3aa35168";
-import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=ab3aa35168";
+import {stationHesitation,matchFieldName,matchRadioPhrases,startsRadioPhrase,linksManeuver,WORD_TO_DIGIT,COMPOUND_NUMS} from "./radio-lexicon.js?v=b64da88581";
+import {altitudeWords, altitudeCoach} from "./altitude-coach.js?v=b64da88581";
+import {requestedPart} from "./clarifications.js?v=b64da88581";
+import {departureBearing,departureChecks} from "./departure.js?v=b64da88581";
+import {patternHeights,pilotPhrases, pilotMeaning, landingIntent, trafficStatus, namedTraffic, conflictingReadback, positions, callOrderTip, patternEntry} from "./pilot-meaning.js?v=b64da88581";
+import { radioPrefixes, RADIO_AIRCRAFT, DIGITS_TTS, PHONETIC, canAbbreviate, speakRunway, spellString } from "./callsign.js?v=b64da88581";
 
 const aircraftNames=[...radioPrefixes.map(t=>t.toLowerCase()),"bonanza"].join("|");
 const aircraftPrefix=new RegExp("\\b(?:"+aircraftNames+")\\b");
@@ -384,10 +384,13 @@ export function normalizeAviationText(raw, callsign, airfield) {
     .replace(/\bsquawk\s+tower\b/g, "squawk tower")
     .replace(/\btake\s+off\b/g, "takeoff")
     .replace(/\bcleared to takeoff\b/g, "cleared for takeoff")
-    // Preserve 509K even when another aircraft is transmitting. The
-    // trainer's altitude shorthand (2K, 10K) only needs two digits.
-    .replace(/\b(\d{1,2})\s*k\b/g, (_, n) =>
-      [callsign?.bodyLower,callsign?.shortLower].includes(n+"k") ? n+"k" : String(+n * 1000))
+    // "Skyhawk 09K" can be another aircraft. Preserve its abbreviation
+    // without changing unlabelled altitude shorthand such as "at 10K".
+    .replace(/\b(\d{1,2})\s*k\b/g, (_, n, offset, line) => {
+      const prefix=line.slice(0,offset).trimEnd();
+      const address=n.length===2&&(finalType.test(prefix)||/\b(?:mooney|skylane)$/.test(prefix)||!offset&&n.startsWith("0"));
+      return address||[callsign?.bodyLower,callsign?.shortLower].includes(n+"k") ? n+"k" : String(+n * 1000);
+    })
     .replace(/\s+/g, " ")
     .trim();
 
@@ -632,7 +635,7 @@ function reportedID(lead){
 // so it cannot become a runway, ATIS or altitude.
 // No expected registration, route or clearance is consulted here.
 function addressCorrection(norm,prior,start,end,id){
-  if(!prior?.labeled || !/^\d+[a-z]{1,2}$/.test(prior.id))return;
+  if(!prior?.labeled || !/^(?:\d+[a-z]{1,2}|[1-9]\d{3,4})$/.test(prior.id))return;
   const {words}=norm;
   // New pilots sometimes restart an ID with "sorry, I mean" or
   // "make that". Limit the restart to the space between two IDs.
@@ -661,7 +664,11 @@ function addressCorrection(norm,prior,start,end,id){
          /^(?:is |was |in sight|on (?:base|final|downwind)|passing|traffic|has |ahead)/.test(after))return;
     }
   }
-  if(!/^\d+[a-z]{1,2}$/.test(id)){
+  // A complete four- or five-digit registration can replace a labelled
+  // ID. Keep three-digit headings and quantities with units separate.
+  const numeric=/^[1-9]\d{3,4}$/.test(id)&&
+    !/^(?:thousand|hundred|miles?|feet|ft|knots?|point|decimal)$/.test(words[end]);
+  if(!numeric&&!/^\d+[a-z]{1,2}$/.test(id)){
     // With an explicit aircraft prefix even a clipped replacement
     // withdraws the first ID. Bare one/two-digit runway corrections
     // stay outside this check.
@@ -676,7 +683,8 @@ function addressCorrection(norm,prior,start,end,id){
 // are not registrations. Dictation can also produce one token, "316MF".
 function startsRegistration(parts,start){
   const tail=parts.slice(start,start+6).join(" ");
-  return /^(?:[1-9]\d{2,3}[a-z]{1,2}|[1-9]\d?[a-z]{2}|[1-9](?: ?\d){2,3} ?[a-z]|[1-9](?: ?\d)? [a-z] [a-z])\b/.test(tail);
+  return /^(?:[1-9]\d{2,3}[a-z]{1,2}|[1-9]\d?[a-z]{2}|[1-9](?: ?\d){2,3} ?[a-z]|[1-9](?: ?\d)? [a-z] [a-z])\b/.test(tail)||
+    /^[1-9](?: ?\d){3,4}\b(?! (?:feet|ft|hundred|thousand|point|decimal|miles?|knots?))/.test(tail);
 }
 
 // "Skyhawk A, November B in sight" identifies A. Reversing the two
@@ -708,7 +716,7 @@ function matchesCallsign(norm, callsign, allowAbbrev = true, taxiReadback = fals
       // “Skyhawk 9484T, November 316MF in sight” has two IDs.
       // November starts the next registration. A distance, heading
       // or runway after a real N suffix must not cause this split.
-      if(liveID&&/[a-z]$/.test(id)&&norm.words[i+1]==="november"&&startsRegistration(parts,i+2))break;
+      if(liveID&&norm.words[i+1]==="november"&&/(?:[a-z]|^\d{4,5})$/.test(id)&&startsRegistration(parts,i+2))break;
       // “Six Seven Kilo, Bravo to the ramp” has two phonetic letters
       // together. The second one starts the route. Use the destination
       // cue, never the expected taxiway, to mark the break.
@@ -754,7 +762,7 @@ function matchesCallsign(norm, callsign, allowAbbrev = true, taxiReadback = fals
     const prior=ids.at(-1);
     const repair=liveID&&addressCorrection(norm,prior,start,i+1,id);
     const correction=repair?prior.end:norm.words.lastIndexOf("correction",i);
-    if ((/\d[a-z]{1,2}$/.test(id)||liveID&&labeled||repair?.unclear) && correction>lastCorrection) {
+    if ((/\d[a-z]{1,2}$/.test(id)||liveID&&labeled||repair) && correction>lastCorrection) {
       ids.length=0;
       lastCorrection=correction;
     }

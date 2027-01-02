@@ -1,29 +1,29 @@
-import {readbackHelp} from "./readback-turn.js?v=ab3aa35168";
-import {PassengerTraffic,tripPosition} from "./airline-ops.js?v=ab3aa35168";
-import {standPosition} from "./visitor-ground.js?v=ab3aa35168";
-import {lastInstruction} from "./guidance.js?v=ab3aa35168";
-import {startMetroTraffic,metroTrafficPosition} from "./metro-traffic.js?v=ab3aa35168";
-import {draw} from "./channel.js?v=ab3aa35168";
-import {exitCrossingHelp,exitCrossingPosition,startExitCrossing} from "./exit-crossing.js?v=ab3aa35168";
-import {metroHelp,metroPosition} from "./metro.js?v=ab3aa35168";
+import {readbackHelp} from "./readback-turn.js?v=b64da88581";
+import {PassengerTraffic,tripPosition} from "./airline-ops.js?v=b64da88581";
+import {standPosition} from "./visitor-ground.js?v=b64da88581";
+import {lastInstruction} from "./guidance.js?v=b64da88581";
+import {startMetroTraffic,metroTrafficPosition} from "./metro-traffic.js?v=b64da88581";
+import {draw} from "./channel.js?v=b64da88581";
+import {exitCrossingHelp,exitCrossingPosition,startExitCrossing} from "./exit-crossing.js?v=b64da88581";
+import {metroHelp,metroPosition} from "./metro.js?v=b64da88581";
 // A flight is a brief plus a record of what actually flew. The brief never
 // sets a clearance, a route, the expected words or the student's intentions.
-import {ComRadio,mhz} from "./com.js?v=ab3aa35168";
-import {listenToWeather} from "./weather.js?v=ab3aa35168";
-import {FlyingWorld} from "./operations.js?v=ab3aa35168";
-import {distanceNM,sector,canSteer,steer,compassName} from "./routes.js?v=ab3aa35168";
-import {liveCue} from "./cues.js?v=ab3aa35168";
-import {crossingClear} from "./world.js?v=ab3aa35168";
-import {taxiName} from "./runways.js?v=ab3aa35168";
-import {localRunway} from "../radio/data/frequency-calls.js?v=ab3aa35168";
-import {intention} from "../radio/js/frequency-pilot.js?v=ab3aa35168";
-import {downwindPoint} from "../radio/js/frequency-position.js?v=ab3aa35168";
-import {objective,phaseLabels} from "../radio/js/frequency-guide.js?v=ab3aa35168";
-import {inboundStart,flightPosition} from "../radio/js/frequency-arrivals.js?v=ab3aa35168";
-import {point} from "../radio/js/frequency-motion.js?v=ab3aa35168";
+import {ComRadio,mhz} from "./com.js?v=b64da88581";
+import {listenToWeather} from "./weather.js?v=b64da88581";
+import {FlyingWorld} from "./operations.js?v=b64da88581";
+import {distanceNM,sector,canSteer,steer,compassName} from "./routes.js?v=b64da88581";
+import {liveCue} from "./cues.js?v=b64da88581";
+import {crossingClear} from "./world.js?v=b64da88581";
+import {taxiName} from "./runways.js?v=b64da88581";
+import {localRunway} from "../radio/data/frequency-calls.js?v=b64da88581";
+import {intention} from "../radio/js/frequency-pilot.js?v=b64da88581";
+import {downwindPoint} from "../radio/js/frequency-position.js?v=b64da88581";
+import {objective,phaseLabels} from "../radio/js/frequency-guide.js?v=b64da88581";
+import {inboundStart,flightPosition} from "../radio/js/frequency-arrivals.js?v=b64da88581";
+import {point} from "../radio/js/frequency-motion.js?v=b64da88581";
 
-import {configuration,available,missionTitle,directionName} from "./plans.js?v=ab3aa35168";
-export * from "./plans.js?v=ab3aa35168";
+import {configuration,available,missionTitle,directionName} from "./plans.js?v=b64da88581";
+export * from "./plans.js?v=b64da88581";
 export {phaseLabels};
 export function locationOf(w,a=w.own){
   const p=a.phase,f=w.field;
@@ -144,7 +144,7 @@ function replenish(w){
   w.after(4,update);
 }
 
-import {returnHelp} from "./return-taxi.js?v=ab3aa35168";
+import {returnHelp} from "./return-taxi.js?v=b64da88581";
 export class Flight {
   constructor(options={},monitor=false){
     this.config=configuration(options);

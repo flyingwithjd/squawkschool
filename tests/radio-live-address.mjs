@@ -10,7 +10,7 @@ import {pilot} from "./radio-live-driver.mjs";
 
 let guarded=0,readiness=0;
 for(const field of ["KSQM","KSQX"])for(const {id:type} of AIRCRAFT_TYPES){
-  const cfg=makeCast({rotate:false,tail:"N816CM"});
+  const cfg=makeCast({type});
   cfg.cast.info="Oscar";
   const w=new Flight({field,type,mission:"free",seed:41,...cfg}).world;
   const station=w.field.short+" Ground, ",id=w.cs.fullSpoken;
@@ -20,12 +20,13 @@ for(const field of ["KSQM","KSQX"])for(const {id:type} of AIRCRAFT_TYPES){
   assert.equal(first.local.act,"groundStart");
   assert(first.use);
   assert.equal(first.sentence,"at the "+(w.field.metro?"":"fbo ")+"ramp ready to taxi for departure");
-  for(const line of ["November Eight One Six Charlie Mike, "+request,request+", "+id]){
+  for(const line of ["November "+spellString(w.cs.body)+", "+request,request+", "+id]){
     const r=inspectCall(w,station+line,true);
     assert.equal(r.sentence,first.sentence,line);
     assert.deepEqual(r.local,first.local);
   }
-  const other=inspectCall(w,station+"November Eight One Six Charlie Papa, "+request,true);
+  const neighbor=w.cs.body.replace(/.$/,c=>/\d/.test(c)?String((Number(c)+1)%10):c==="P"?"M":"P");
+  const other=inspectCall(w,station+"November "+spellString(neighbor)+", "+request,true);
   assert.equal(other.local.reply,"sayFull");
   assert(!other.use);
   for(const traffic of [...radioPrefixes,"Bonanza","Mooney","Skylane"]){

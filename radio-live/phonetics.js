@@ -1,4 +1,4 @@
-import {PHONETIC,DIGITS_WORD,VALID_LETTERS,spellChar} from "../radio/js/callsign.js?v=ab3aa35168";
+import {PHONETIC,DIGITS_WORD,VALID_LETTERS,spellChar} from "../radio/js/callsign.js?v=b64da88581";
 
 // Draw without replacement across cards so a session exercises more
 // than a handful of familiar suffixes. I and O belong in alphabet drills
@@ -15,7 +15,9 @@ export function practiceDeck(kind="tails",random=Math.random){
   return ()=>{
     const a=letter(),b=letter(a);
     if(kind==="letters")return a+b+letter(b);
-    return "N"+(100+Math.floor(random()*900))+a+b;
+    // Keep the practice cards independent of the small recorded roster.
+    const number=100+Math.floor(random()*900);
+    return "N"+(number===172?271:number)+a+b;
   };
 }
 
@@ -70,7 +72,7 @@ export function checkReading(target,reading,prior="",kind="tails"){
   const {text,alternatives=[]}=reading;
   if(kind!=="mic"&&[text,...alternatives].some(hintCommand))return {result:"hint"};
   let symbols=heardSymbols(text);
-  if(kind==="mic"&&symbols==="N172SP")symbols=symbols.slice(1);
+  if(kind==="mic"&&symbols==="N"+target)symbols=symbols.slice(1);
   if(!symbols)return {result:"unclear"};
   if(symbols===target)return {result:"right",symbols};
   if(prior&&target.startsWith(prior)&&target.startsWith(prior+symbols))symbols=prior+symbols;

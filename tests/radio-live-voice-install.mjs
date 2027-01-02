@@ -3,6 +3,8 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {files} from "../radio/js/pilot-pack.mjs";
+import {tails} from "../radio-live/cast.js";
+import {readWords} from "../radio-live/phonetics.js";
 const head=Object.keys(files).find(x=>x.startsWith("head-"));
 const {chromium,webkit}=createRequire(import.meta.url)("playwright-core");
 const url=new URL("../radio/",process.env.RADIO_URL||"http://127.0.0.1:8765/radio/").href;
@@ -62,11 +64,15 @@ try{
   assert.equal(assets.filter(name=>name===head).length,2);
   await button.click();
   await p.waitForSelector("#warmup[open]");
-  assert.match(await p.innerText("#practice-tip"),/One seven two Sierra Papa/);
+  const reading=await p.textContent("#practice-target");
+  assert.ok(tails.includes(reading));
+  assert.match(reading,/^\d{3}[A-Z]{2}$/);
+  assert.equal(await p.textContent("#practice-tip"),readWords(reading));
   assert.equal(await p.evaluate(()=>window.openings),0);
   await p.click("#practice-start");
   await p.waitForFunction(()=>document.querySelector("#practice-feedback").textContent.includes("Allow microphone access"));
   assert.equal(await p.evaluate(()=>window.openings),1);
+  assert.equal(await p.textContent("#practice-target"),reading);
   await p.click("#end-practice");
   assert.deepEqual(requests,[]);
   const count=assets.length;

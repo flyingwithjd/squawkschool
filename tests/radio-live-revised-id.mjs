@@ -4,10 +4,12 @@ import assert from "node:assert/strict";
 import {inspectCall} from "../radio-live/receiver.js";
 import {pilot} from "./radio-live-driver.mjs";
 import {tails} from "../radio-live/cast.js";
+import {ctafSpacing} from "../radio-live/ctaf.js";
+import {makeCast} from "../radio-live/roster.js";
 import {spellString} from "../radio/js/callsign.js";
 import {normalizeAviationText} from "../radio/js/evaluator.js";
 import {repeatedIdentifier} from "../radio-live/replies.js";
-import {identificationConflict} from "../radio/js/frequency-pilot.js";
+import {addressedTraffic,identificationConflict,positionQuery} from "../radio/js/frequency-pilot.js";
 import {endEvidence} from "../radio/asr/p1/call-beams.mjs";
 import {disputedDigits} from "../radio-live/identity.js";
 
@@ -159,7 +161,9 @@ for(const [i,x] of tails.entries()){
           x.toLowerCase().replace(/([a-z]+)/," $1")]){
         assert.equal(identificationConflict(w,start+phrase),undefined,phrase);
       }
-      for(const phrase of ["n 421 on the","corrected f skyhawk 367","n report 72 d k",
+      // The numeric roster includes N94421. Pick a conflicting suffix
+      // even after Tower has legitimately shortened that registration.
+      for(const phrase of [x.endsWith("421")?"n 422 on the":"n 421 on the","corrected f skyhawk 367","n report 72 d k",
           x.slice(0,2)+"97 stop","garbled "+x.slice(0,2)+"97","34389 k thank you",
           "3 n 530 w p","p 590 w p a","6 k 42 e","n 014 e"]){
         assert.equal(identificationConflict(w,start+phrase)?.reply,"sayFull",phrase);
@@ -320,5 +324,50 @@ for(const text of ["runway double two left","hold short of double three","fly he
   "runway one four double tango","taxi via double bravo","heading one niner seven double tango",
   "Skyhawk one niner seven triple tango","the Skyhawk one niner seven double tango"]){
   assert.equal(repeatedIdentifier(text),undefined,text);
+}
+// A CTAF question can name a particular aircraft, even if the same
+// type is on frequency twice. Exercise the actual speech normalizer.
+const planes=new Map(tails.map(tail=>[tail,{actor:{tail,short:"Skyhawk"},phase:"final"}]));
+function question(text){
+  const n=normalizeAviationText(text);
+  return positionQuery(n.words.join(" "),n.digitText,{short:"Twin Star"});
+}
+for(const id of tails)for(const name of [id,id.slice(-3)]){
+  for(const address of [spellString(name),name,"N"+name,"November "+spellString(name)]){
+    const call="Skyhawk "+address+", say your position";
+    const q=question(call);
+    assert.equal(q.tail,name,call);
+    assert.equal(addressedTraffic(q,planes,null),planes.get(id),call);
+  }
+}
+for(const call of ["Skyhawk on a two mile final","Skyhawk holding short of runway one two",
+  "traffic entering on the forty five","Cherokee departing runway two four at Bravo",
+  "Bonanza flying heading two three zero","traffic at 1200 feet"]){
+  assert.equal(question(call).tail,null,call);
+}
+assert.equal(normalizeAviationText("Skyhawk 09K at 10K").digitText,"skyhawk 09k at 10000");
+assert.equal(normalizeAviationText("maintain 2K").digitText,"maintain 2000");
+assert.equal(addressedTraffic(question("Skyhawk two one niner Lima Bravo, say position"),planes,null),null);
+// Check questions and spacing reports against a moving CTAF aircraft,
+// including the text input path where a registration is one token.
+let state=1361;
+const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+for(const id of tails){
+  const cfg=makeCast({type:"Skyhawk"},{student:id,deck:2,bag:tails.filter(t=>t!==id)},random);
+  const ids=cfg.cast.ids,other=Object.keys(ids).find(key=>ids[key]===id);
+  if(other)ids[other]=ids["tr-mooney"];
+  ids["tr-mooney"]=id;
+  const {w}=pilot({field:"KSQA",mission:"free",start:"arrival",seed:4,wind:240,...cfg});
+  const call=ctafSpacing(w);
+  assert.match(call,/behind the Mooney on final/);
+  for(const name of [id,id.slice(-3)])for(const voice of [true,false]){
+    const address=voice?spellString(name):name;
+    const q=w.preview("Mooney "+address+", say your position, "+w.cs.fullSpoken,voice);
+    assert.equal(q.act,"query",address);
+    assert.equal(q.tail,name,address);
+    const report=call.replace("the Mooney","the Mooney "+address);
+    assert.equal(w.preview(report,voice).act,"report",report);
+  }
+  assert.ok(w.preview(call.replace("the Mooney","the Mooney Eight Eight Golf Quebec")).issue,id);
 }
 console.log("Verified",asked,"conflicting IDs and",repaired,"valid calls or corrections across the roster.");

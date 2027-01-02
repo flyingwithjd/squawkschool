@@ -16,6 +16,7 @@ import {pilotIDs} from "../radio-live/contacts.js";
 import {airlines,airlineLines} from "../radio-live/airline-lines.js";
 import {airlineTakes} from "../radio-live/airline-takes.js";
 import {radioParts} from "../radio-live/channel.js";
+import {transmissionSeconds,voiceSpeed} from "../radio-live/airtime.js";
 import {audioFile} from "../radio/js/voice-pack.js";
 import {recordedWeather} from "../radio-live/weather.js";
 import {readFileSync,existsSync,statSync} from "node:fs";
@@ -23,7 +24,25 @@ import {readFileSync,existsSync,statSync} from "node:fs";
 const count=Object.values(slots).map(s=>s.split(" ").length).reduce((a,b)=>a+b);
 let seed=601442;
 const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-assert.equal(tails.length,32);
+assert.equal(tails.length,40);
+const formats={};
+for(const id of tails){
+  const mask=id.replace(/[0-9]/g,"#").replace(/[A-Z]/g,"A");
+  formats[mask]=(formats[mask]||0)+1;
+}
+assert.deepEqual(formats,{"###AA":12,"####A":16,"#####":6,"##AA":3,"###A":2,"####":1});
+for(const old of ["575Y","172SP","816CM","506JL","12345"]){
+  assert(!tails.includes(old));
+  const prefs={rotate:false,tail:"N"+old};
+  const next=makeCast(prefs,{bag:[old,"172SP","575Y","unrecorded"],student:"9484T"},rng);
+  assert(tails.includes(next.tail.slice(1)));
+  assert.notEqual(next.tail,"N9484T");
+  assert.equal(next.history.bag.length,tails.length-1);
+}
+for(const t of tails.filter(x=>/^\d{3}[A-Z]{2}$/.test(x))){
+  for(const prefix of ["","N"])assert.equal(checkReading(t,{text:readWords(prefix+t)},"","mic").result,"right");
+  assert.equal(checkReading(t,{text:readWords("N172SP")},"","mic").result,"retry");
+}
 assert.equal(new Set(tails).size,tails.length);
 for(const char of VALID_LETTERS+"0123456789")assert(tails.some(s=>s.includes(char)),char);
 for(const body of tails){
@@ -68,19 +87,14 @@ for(let i=1;i<=3200;i++){
 }
 assert.equal(pairs.size,Object.keys(slots).length*tails.length);
 assert.equal(jetPairs.size,airlines.length*jetVoices.length);
-for(const tail of ["N12345","N4Q","N58T","N32L","N201SP","N172SP",...tails.map(t=>"N"+t)]){
-  const {tail:assigned,cast,history}=makeCast({tail,rotate:false},last,rng);
-  assert.equal(assigned,tail);
-  assert(!Object.values(cast.ids).includes(tail.slice(1)));
-  for(const body of Object.values(cast.ids))
-    assert(canAbbreviate({body,shortChars:body.slice(-3)},[{call:tail}]));
-  last=history;
-}
 const exercise={field:"KSQX",mission:"taxi",seed:804};
-const fixed=assignFlight(exercise,{},true);
-assert.deepEqual(assignFlight(exercise,{},true),fixed);
-assert.equal(assignFlight(fixed,{}),fixed);
-console.log("PASS 3,200 casts, every pilot and jet pairing, 100 alphabet runs, custom tails and shared seeds");
+const shared=assignFlight(exercise,{type:"Skyhawk"},true);
+const nextVisit=assignFlight(exercise,{type:"Skyhawk",rotate:false,tail:shared.tail},true);
+assert.notEqual(nextVisit.tail,shared.tail);
+assert.equal(nextVisit.seed,shared.seed);
+assert.equal(nextVisit.cast.info,shared.cast.info);
+assert.equal(assignFlight(shared,{}),shared);
+console.log("PASS 3,200 casts, all voice pairings, alphabet, rotation after upgrade and shared exercise");
 if(process.argv.includes("--logic"))process.exit(0);
 
 // Vary the student and every other aircraft across the same scripts. Verify
@@ -111,8 +125,37 @@ for(const [key,id] of Object.entries(wholeCalls)){
   assert.equal(continuous(voice,line),id);
   recorded(id,key);
 }
-assert.equal(Object.keys(wholeCalls).length,896);
-assert.equal(Object.keys(exampleTakes).length,784);
+// Every current and future draw needs the same first-contact coverage.
+// A per-digit fallback, the wrong voice or a second prefix must fail here.
+const fullGround=["Summit Ground, go ahead.","Summit Ground.","Liberty Ground, go ahead.","Liberty Ground."];
+const parking=["Summit Ground, verify your parking location.","Liberty Ground, say your position on the airport.",
+  "Summit Ground, say your position on the airport.","where are you parked?"];
+const fullTower=fullGround.map(s=>s.replace("Ground","Tower"));
+let single=0;
+for(const tail of tails){
+  const {fullSpoken:full,abbrevSpoken:short}=buildCallsign("N"+tail);
+  const check=(role,voices,address,messages)=>{
+    for(const voice of voices)for(const message of messages){
+      const text=address+", "+message;
+      const q={voice,role,address,text},id=wholeCalls[voice+"|"+text];
+      recorded(id,[voice,text]);
+      assert.deepEqual(radioParts({},q),{id},text);
+      for(const rate of [.8,1,1.1]){
+        const s=transmissionSeconds({field:{}},q,rate);
+        assert(Math.abs(s*1000*voiceSpeed(q,rate)-crewMs[id])<1,text);
+      }
+      single++;
+    }
+  };
+  check("ground",["am_onyx","af_kore"],full,[...fullGround,...parking]);
+  check("ground",["am_onyx","af_kore"],short,parking);
+  check("tower",["Nick","James"],full,fullTower);
+  check("tower",["Nick","James"],short,["say direction of departure.","are you ready to go?"]);
+  check("departure",["Greggy"],full,["Squawk Departure, go ahead."]);
+}
+assert.equal(single,37*tails.length);
+assert.equal(Object.keys(wholeCalls).length,single+28*tails.length);
+assert.equal(Object.keys(exampleTakes).length,16+2*radioPrefixes.length*tails.length);
 let ctrl=0,pilot=0,jet=0,reports=0;
 for(const voice of ["Nick","James","Greggy","am_onyx","af_kore"]){
   for(const name of radioPrefixes)for(const tail of tails){
@@ -120,6 +163,9 @@ for(const voice of ["Nick","James","Greggy","am_onyx","af_kore"]){
     for(const address of [cs.fullSpoken,cs.abbrevSpoken]){
       const id=voiceAddress(voice,address);
       recorded(id,[voice,address]);assert(crewMs[id]>200);ctrl++;
+      const parts=radioParts({},{voice,address,voiceClip:"test-instruction"});
+      assert.equal(parts.prefix,id);
+      if(voice==="Nick")assert.deepEqual(exampleParts(address+"."),[exampleTakes[address.toLowerCase()]],address);
     }
   }
 }
@@ -205,4 +251,4 @@ for(const b of frequencyFields)for(const info of [null,"India","Oscar"]){
   }
 }
 assert.equal(pilot,13968);
-console.log("PASS",ctrl,"controller addresses,",pilot,"traffic readings,",jet,"jet readings,",reports,"weather reports,",used.size,"recordings");
+console.log("PASS",single,"one-take replies,",ctrl,"controller addresses,",pilot,"traffic readings,",jet,"jet readings,",reports,"weather reports,",used.size,"recordings");

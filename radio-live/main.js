@@ -1,18 +1,18 @@
-import {voiceLabel,voiceTransfer} from "./voice-setup.js?v=ab3aa35168";
-import {closingCall,announce} from "./last-call.js?v=ab3aa35168";
-import {nextStep,practiceHint} from "./guidance.js?v=ab3aa35168";
-import {tuner} from "./tuner.js?v=ab3aa35168";
-import {Flight,configuration,locationOf} from "./flight.js?v=ab3aa35168";
-import {assignFlight} from "./roster.js?v=ab3aa35168";
-import {compassName} from "./routes.js?v=ab3aa35168";
-import {pilotPanel} from "./pilot-panel.js?v=ab3aa35168";
-import {createChart} from "./chart.js?v=ab3aa35168";
-import {flightSlots} from "./flight-slots.js?v=ab3aa35168";
-import {warmLanguage} from "./service.js?v=ab3aa35168";
-import {Receiver} from "./receiver.js?v=ab3aa35168";
-import {callExamples} from "./call-examples.js?v=ab3aa35168";
-import {sheets} from "./sheets.js?v=ab3aa35168";
-import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderSpeaker,heightTrace} from "./ui.js?v=ab3aa35168";
+import {voiceLabel,voiceTransfer} from "./voice-setup.js?v=b64da88581";
+import {closingCall,announce} from "./last-call.js?v=b64da88581";
+import {nextStep,practiceHint} from "./guidance.js?v=b64da88581";
+import {tuner} from "./tuner.js?v=b64da88581";
+import {Flight,configuration,locationOf} from "./flight.js?v=b64da88581";
+import {assignFlight} from "./roster.js?v=b64da88581";
+import {compassName} from "./routes.js?v=b64da88581";
+import {pilotPanel} from "./pilot-panel.js?v=b64da88581";
+import {createChart} from "./chart.js?v=b64da88581";
+import {flightSlots} from "./flight-slots.js?v=b64da88581";
+import {warmLanguage} from "./service.js?v=b64da88581";
+import {Receiver} from "./receiver.js?v=b64da88581";
+import {callExamples} from "./call-examples.js?v=b64da88581";
+import {sheets} from "./sheets.js?v=b64da88581";
+import {$,icon,text,attr,esc,html,show,button,time,channel,stationName,setBrief,renderSpeaker,heightTrace} from "./ui.js?v=b64da88581";
 
 const key="sqs.radio.live.v1";
 function read(name){
@@ -20,8 +20,8 @@ function read(name){
 }
 function preferences(){
   const prior=read("sqs.radio.v1"),p=read(key);
-  const start=configuration({tail:p.tail??prior.tail,type:p.type??prior.type,seed:100});
-  return {tail:start.tail,type:start.type,rotate:p.rotate??(start.tail==="N172SP"),
+  const start=configuration({type:p.type??prior.type,seed:100});
+  return {type:start.type,
     hints:p.hints!==false,pauseReplies:p.pauseReplies===true,cc:p.cc===true,notes:p.notes!==false,fast:p.fast===true,clean:(p.clean??prior.clean)===true,
     volume:Math.max(.1,Math.min(1,Number(p.volume??prior.radioVolume)||.84)),
     overlap:["off","busy"].includes(p.overlap??prior.overlap)?p.overlap??prior.overlap:"occasional",

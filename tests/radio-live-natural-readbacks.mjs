@@ -2,7 +2,7 @@
 // conflicting reports, so accepting a preposition never erases a number.
 import assert from "node:assert/strict";
 import {pilot} from "./radio-live-driver.mjs";
-import {recordedSeconds} from "./radio-live-duration.mjs";
+import {recordedFlight,recordedSeconds} from "./radio-live-duration.mjs";
 import {normalizeAviationText, evaluateTransmission} from "../radio/js/evaluator.js";
 import {buildCallsign} from "../radio/js/callsign.js";
 import {tails} from "../radio-live/cast.js";
@@ -70,7 +70,7 @@ visit({},9,{
     t("Liberty Tower @ holding short one four right at Kilo ready for departure planning to stay in left traffic");
   }]
 });
-visit({field:"KSQX",type:"Cherokee",seed:32,wind:50},16,{
+visit({field:"KSQX",type:"Cherokee",...recordedFlight(9),seed:3,wind:50},16,{
   3:["taxiRead",t=>{
     t("Kilo cross runway three two right we'll stop and hold short of three two left @","taxiCopy",{key:"path32RK32L"});
     t("Kilo cross runway three two left we'll stop and hold short of three two right @");
