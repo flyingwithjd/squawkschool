@@ -41,7 +41,7 @@ await diagramTest(async({p,open,press,fit})=>{
     await fit(get(".sf-wrap"));
   }
   await chip("g");await chip("warm");
-  await press(root.getByRole("button",{name:"Go to Start",exact:true}));
+  await press(root.getByRole("button",{name:/^Go to Start,/}));
   await step(8);
   await blocked("visitor");
   assert.match(await get(".sf-ramp svg").getAttribute("aria-label"),/visitor.*stationary propeller/);

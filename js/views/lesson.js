@@ -92,7 +92,7 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, re
   if (S0.kdr) {
     const k = h("details", { class:"lesson-key" }, h("summary", {}, "Recap and sources"));
     const content = h("div", { class:"kdr" });
-    for (const [label, item] of [["Remember", S0.kdr.k], ["Try it", S0.kdr.d], ["Watch for", S0.kdr.r]]) {
+    for (const [label, item] of [["Remember", S0.kdr.k], ["Watch for", S0.kdr.r]]) {
       if (!item) continue;
       const block = h("div", {}, h("span", { class:"label" }, label));
       block.insertAdjacentHTML("beforeend", `<p>${rich(item)}</p>`);
@@ -184,7 +184,9 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
   const ls = lessonState(id); ls.visited = Date.now();
   const sections = L.sections.slice(); const hasPrep = !!L.prep; const steps = plan(id, sections, hasPrep);
   let cur = resolve(steps, sections, hasPrep, secIdx ?? lessonStep());
-  if (cur == null || cur < 0) cur = Math.max(0, resolve(steps, sections, hasPrep, ls.at) ?? 0);
+  if (cur == null || cur < 0) { // Resume by page id, so a reordered lesson reopens the same page.
+    const saved = /^\d+$/.test(String(ls.at)) && sections.some(x => x.id === ls.page) ? ls.page : ls.at;
+    cur = Math.max(0, resolve(steps, sections, hasPrep, saved) ?? 0); }
   const bank = wrapPool(id, sections, !L.includes);
   const lessonInfo = ({ seen, weak, total }) => studyInfo("lesson", { known: seen - weak, total });
   const tag = lessonTag(id);
@@ -283,7 +285,7 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
       renderPage(sec, spec, terms, id, {...target,focus,letter:selected?.letter,memory}, reasons, practiceLink(key));
       sec.classList.toggle("lead", !!(spec.viz && [].concat(spec.viz)[0].before));
       sec.dataset.readingPage = key;
-      study = studyPage(sec, {key, spec, reasons, memory, cue:prompts[key], answer:answers[key], actions:ACTIVITIES[key], opener:OPENERS[key], progress:prog});
+      study = studyPage(sec, {key, spec, reasons, memory, cue:prompts[key], answer:answers[key], actions:ACTIVITIES[key], opener:OPENERS[key], progress:prog, revealed:!!target?.fromTeaching});
     }
     else if (s.kind === "prep") { briefing(sec); terms(sec); }
     else if (s.kind === "cp") checkpoint(sec, s);

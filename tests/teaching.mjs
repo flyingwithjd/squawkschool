@@ -244,9 +244,9 @@ try {
       return {wrong:answers.findIndex(text=>text!==raw(item.c[item.a])),key:secKey(item),id:item.id};
     });
     await page.locator(".choice").nth(wrong).click();
-    await page.locator(".conf .chip").first().click();
+    await page.locator(".exam-next").click();
     await page.locator(".qend").click();
-    await page.locator(".qend").click();
+    await page.locator(".exam-submit").click();
     await page.locator(".kt-result").waitFor();
     assert.match(await page.locator(".verdict").innerText(),/59 unanswered/);
     await page.locator("details.missed").first().locator("summary").first().click();
@@ -260,7 +260,7 @@ try {
     assert.equal(await page.locator("#kt-last .kt-hist").count(),0);
     await click("Begin the test");
     await page.locator(".qend").click();
-    await page.locator(".qend").click();
+    await page.locator(".exam-submit").click();
     assert.equal((await state()).sims.length,1,"an empty attempt must not replace the last score");
     assert.deepEqual(errors,[]);
     await page.close();

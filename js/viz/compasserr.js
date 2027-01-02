@@ -96,7 +96,7 @@ function alignment(host,draft){
     const condition=acc?"Speed increasing":diff?"Gyro "+Math.abs(diff)+"° "+(diff>0?"high":"low"):"Headings agree";
     panel(view,{actual:indicated,compass:acc?70:90},condition,
       acc?"Wait for steady flight":diff?"Set the heading indicator":"Aligned on east",
-      acc?"The airplane is accelerating on an easterly heading. The compass is swinging toward north. Copying its reading now would introduce a heading error. Select Steady speed.":
+      acc?"The airplane is accelerating on an easterly heading. The compass is swinging toward north. Copying its reading now would introduce a heading error. Select Steady.":
       diff?"The airplane is straight and level at a constant speed. The compass has settled. Find the heading under its gold line and adjust the gyro to match it.":
       "The free gyro holds its reference in a turn but can drift over time. Compare again about every 15 minutes in straight, level, unaccelerated flight.",
       "Northern Hemisphere. Zero deviation here. In the airplane, account for the compass correction card. A slaved system can correct itself.");

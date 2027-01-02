@@ -26,7 +26,8 @@ await diagramTest(async ({p,open,press})=>{
     },id);
     const q=QUESTIONS[id];
     await press(p.locator(".choice").filter({hasText:q.c[(q.a+1)%q.c.length]}).first());
-    await press(p.locator(".conf .chip").first());
+    await press(p.locator(".exam-next"));
+    await press(p.locator(".exam-submit"));
     await press(p.locator(".quiz-results details.missed > summary").first());
     await press(p.locator("details.exam-question > summary"));
     const link=p.locator(".exam-question .revisit-page");

@@ -15,6 +15,7 @@ import reviewPanes from "../../data/review-panes.js?v=026efb1c50";
 
 import { rich, autoTerms } from "../core/rich.js?v=026efb1c50";
 import { figViewer, walkButton } from "./figview.js?v=026efb1c50";
+import { examSession, spentBefore } from "./exam-session.js?v=026efb1c50";
 
 // Bind the set once for this session, its report and every continuation.
 // Two open checks must never change one another's question lookup.
@@ -87,7 +88,7 @@ function session(host, opts, item) {
     prepareExplanation(it);
     return r;
   }) : [];
-  let t0 = Date.now(), timerI = null;
+  let t0 = Date.now() - (exam ? spentBefore(opts.draftKey) : 0), timerI = null, paper = null;
   let total = results.length + q.length;
   let answeredElsewhere = false;
   const wrap = h("div", { class: "quiz" }); host.append(wrap);
@@ -99,12 +100,16 @@ function session(host, opts, item) {
   // repeated "GL2" / "GL2 · Knowledge Check" label: "Answered x / N" moves to the left, "End session" stays on the right.
   if (inLesson && !exam) { lab.remove(); top.classList.add("in-lesson"); top.append(right, h("span", { class: "qright" }, endBtn)); } else top.append(lab, h("span", { class: "qright" }, right, endBtn));
   const bar = h("div", { class: "progress-line" }, h("i", { style: "width:0" })); const body = h("div"); wrap.append(top, bar, body);
+  if (!exam && !inLesson && host.matches("main > .page") && !host.querySelector("h1")) wrap.prepend(h("h1", { class: "sr-only" }, title));
   const timed = exam && minutes > 0;
   const clock = timed ? h("span",{class:"label q-clock",role:"timer","aria-label":"Time remaining"}) : null;
   if (exam) {
     top.classList.add("exam-head");
     right.classList.add("q-count");
     if (clock) endBtn.before(clock);
+    // Exam answers stay provisional until submit. See exam-session.js.
+    if (q.length) paper = examSession({ q: q.filter(item), item, opts, top, bar, body, right, endBtn, choiceOrder, revealTop, revealFocus, expired,
+      spent: () => Date.now() - t0, submit: () => finish(), halt: () => { finished = true; destroy(); clock?.remove(); } });
   }
   function expired() {
     if (!timed || Date.now() - t0 < minutes * 60000) return false;
@@ -117,6 +122,7 @@ function session(host, opts, item) {
   function tick() {
     if (!wrap.isConnected) return destroy();
     if (expired()) return;
+    paper?.tick();
     const left = Math.ceil((minutes * 60000 - (Date.now() - t0)) / 1000);
     const two = n => String(n).padStart(2,"0");
     const hours = Math.floor(left / 3600);
@@ -154,6 +160,7 @@ function session(host, opts, item) {
   document.addEventListener("keydown", keyH);
   let continuation, reviewObserver;
   const destroy = () => {
+    paper?.leave();
     clearInterval(timerI);
     if (clock) document.removeEventListener("visibilitychange",tick);
     clearTimeout(endT);
@@ -433,11 +440,13 @@ function session(host, opts, item) {
   }
 
   let finished = false;
-  function finish() { if (finished) return; finished = true; destroy(); clearTimeout(endT); endBtn.remove(); clock?.remove(); top.classList.remove("exam-head"); bar.firstChild.style.width = "100%"; body.innerHTML = ""; right.textContent = "";
+  function finish() { if (finished) return;
+    if (paper) { const graded = paper.commit(); if (!graded) return; for (const g of graded) { record(g.it, g.ok, g.conf, null, g.pick); results.at(-1).flag = g.flag; } }
+    finished = true; destroy(); clearTimeout(endT); endBtn.remove(); clock?.remove(); top.classList.remove("exam-head"); bar.firstChild.style.width = "100%"; body.innerHTML = ""; right.textContent = "";
     const firstTry = new Map(); results.forEach((r) => { if (!firstTry.has(r.id)) firstTry.set(r.id, r); }); const fr = [...firstTry.values()];
     const total = exam ? q.length : fr.length; const correct = fr.filter((r) => r.ok).length; const sc = total ? correct / total : 0;
     const el = h("div", { class: "verdict quiz-results" }); const pass = sc >= passMark;
-    const addStudyPlan = onFinish?.({ correct, total, score:sc, answered:fr.length, missed:fr.filter(r => !r.ok).map(r => r.id) });
+    const addStudyPlan = onFinish?.({ correct, total, score:sc, answered:fr.length, missed:fr.filter(r => !r.ok).map(r => r.id), ...(exam ? { queue:q, got:Object.fromEntries(fr.map(r => [r.id, r.ok])) } : {}) });
     // The outgoing answer can be much taller than the results. Swap and
     // position them together, with the result just below the sticky heading.
     // Otherwise a phone can show an empty panel or skip over the score.
@@ -479,7 +488,7 @@ function session(host, opts, item) {
     el.insertAdjacentHTML("beforeend", `<details class="check-pages"><summary>Score by topic</summary>
       <div class="tablewrap prose"><table><tr><th>Topic</th><th>Score</th></tr>${rows}</table></div></details>`);
     answers(el,"Review missed answers",missed);
-    answers(el,"Right but unsure",uncertain(fr));
+    answers(el,"Correct but flagged",fr.filter(r => r.ok && r.flag));
     answers(el,"Questions left to try",unanswered.map(id=>({id})));
     const btns = h("div", { class: "btns mt2" }); const back = h("button", { class: "btn pri", type: "button" }, "Done"); back.onclick = () => onExit && onExit(); btns.append(back);
     el.append(btns); showResults(); }
@@ -508,7 +517,7 @@ function session(host, opts, item) {
       for (const r of group) {
         const it = item(r.id);
         const line = h("details",{class:"exam-question"});
-        const hint = r.ok ? `<span class="rating">${CONF[r.conf].label}</span> ` : "";
+        const hint = r.ok ? `<span class="rating">${exam ? "Flagged" : CONF[r.conf].label}</span> ` : "";
         line.innerHTML = `<summary>${hint}${rich(it.q)}</summary>`;
         line.addEventListener("toggle", () => {
           if (!line.open || line.children.length > 1) return;
@@ -587,7 +596,7 @@ function session(host, opts, item) {
     timerI = setInterval(tick, 500);
     document.addEventListener("visibilitychange", tick);
   }
-  show(); return { destroy };
+  if (paper) { if (!finished) paper.start(); } else show(); return { destroy };
 }
 
 // Walk the available bank in order. The cursor is a position in the original

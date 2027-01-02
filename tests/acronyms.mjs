@@ -1,6 +1,6 @@
 // Every abbreviation in lesson prose must be tappable: either it has a glossary entry that autoTerms (js/core/rich.js)
 // wraps automatically, it is wrapped by hand with [[...]], or it is on the allowlist below with a reason.
-// Part 2 renders the "Airworthiness, records and certificates" page and checks its terms open a popover that stays on screen.
+// Part 2 renders the "Aircraft documents and inspections" page and checks its terms open a popover that stays on screen.
 import { readdirSync } from "fs";
 const { PLAIN, G } = await import("../js/core/rich.js");
 // Letters that should NOT open a definition, with why.
@@ -39,7 +39,7 @@ if (process.argv.includes("--static")) process.exit(bad ? 1 : 0);
 // which stays inside the viewport, never covers its own term, and the buttons don't break the line layout. 1440, 744 and 390.
 const { createRequire } = await import("module"); const { chromium } = createRequire(import.meta.url)("playwright-core");
 const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin, shotDir = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : null;
-const NEED = { "Airworthiness, records and certificates": ["airworthy", "pilot in command", "annual inspection", "calendar month", "100-hour inspection", "transponder", "elt", "ad", "inoperative equipment", "airworthiness certificate", "registration certificate", "afm", "poh", "placard", "compass correction card", "data plate", "cfr", "afh"],
+const NEED = { "Aircraft documents and inspections": ["airworthy", "pilot in command", "annual inspection", "calendar month", "100-hour inspection", "transponder", "elt", "ad", "inoperative equipment", "airworthiness certificate", "registration certificate", "placard"],
   "Visual preflight inspection": ["poh", "vsi", "crazing", "spars", "100ll", "fuel sump", "strut", "shimmy damper", "cowling", "cfi"] };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ok = (c, m) => { if (!c) { bad++; console.log("   FAIL", m); } };
@@ -48,7 +48,7 @@ for (const [w, hh] of [[1440, 900], [744, 1133], [390, 844]]) {
   await pg.addInitScript(() => { try { localStorage.setItem("sqs.access", "1"); } catch (e) {} });
   const errs = []; pg.on("pageerror", (e) => errs.push(e.message)); pg.on("console", (m) => (m.type() === "error" || /glossary missing/.test(m.text())) && errs.push(m.text()));
   for (const [title, need] of Object.entries(NEED)) {
-  const page = title === "Airworthiness, records and certificates" ? "papers" : "walk";
+  const page = title === "Aircraft documents and inspections" ? "papers" : "walk";
   await pg.goto(BASE + "/lesson/gl1/" + page);
   // After the lesson redesign the closest ancestor with a paragraph is
   // the introduction. The reading and self-check are its siblings.

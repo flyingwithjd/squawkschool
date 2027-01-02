@@ -1,5 +1,7 @@
+import rev from "../revisions/gl7.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl7k-01": {"An overcast, windy night with the wing surface below freezing": "Cloud cover slows the loss of heat from the surface, and wind mixes the air. Clear, calm nights let the wing cool the most.", "A clear, calm night with the wing surface well above freezing": "Moisture deposited on a surface well above freezing forms dew. Frost needs a surface below freezing."},
   "gl7k-02": {"Add a few knots to rotation speed and depart": "Extra speed doesn’t remove the hazard. Frost can sharply reduce lift and add drag, so the airplane must be free of frost before flight.", "Clear frost from the windshield and leading edges only": "Frost anywhere on the wing disturbs the airflow. Clean the entire airplane of frost before beginning the flight."},
   "gl7-01": {
@@ -395,3 +397,5 @@ export default {
     "Small droplets freezing immediately into rough rime": "Small drops that freeze on impact tend to leave rough rime near the leading edge. Larger drops can spread aft before freezing into clear ice. Even a smooth coating can disrupt lift."
   }
 };
+
+export default applyFeedback(notes, rev);

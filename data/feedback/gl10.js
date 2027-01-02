@@ -1,5 +1,7 @@
+import rev from "../revisions/gl10.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl10k-05": {"3 SM visibility and clear of clouds": "That pairing is the Class B minimum. Daytime Class G at this height needs 1 SM visibility with 500 ft below, 1,000 ft above and 2,000 ft horizontally from clouds.", "1 SM visibility and clear of clouds": "Clear of clouds applies in daytime Class G only at or below 1,200 ft AGL. At 2,000 ft AGL you need 500 ft below, 1,000 ft above and 2,000 ft horizontally.", "3 SM visibility, 500 ft below, 1,000 ft above, 2,000 ft horizontal": "3 SM is the night requirement at this height in Class G. By day the minimum flight visibility is 1 SM."},
   "gl10k-06": {"1 statute mile": "1 SM is the daytime minimum here. At night it is allowed only in an airport traffic pattern within ½ mile of the runway.", "5 statute miles": "5 SM applies in Class G at or above 10,000 ft MSL and more than 1,200 ft AGL. Low-level night flight in Class G needs 3 SM."},
   "gl10k-07": {"No, unless you stay within the traffic pattern": "The rule covers the whole surface area, including the traffic pattern. Beneath a ceiling lower than 1,000 ft you would need a special VFR clearance.", "Yes, because visibility is well above 3 SM": "Good visibility doesn’t make up for a low ceiling. Basic VFR beneath the ceiling in a surface area needs a ceiling of at least 1,000 ft."},
@@ -359,9 +361,8 @@ export default {
     "2,118 ft MSL": "Subtracting the 1,031 ft height from 3,149 ft gives the approximate ground elevation under that obstruction. Read the 3149 above the parentheses on the western symbol for the top, 3,149 ft MSL."
   },
   "fg21-3": {
-    "Wait for an IFR clearance through the area.": "Devils Lake West is a military operations area. It adds no IFR clearance requirement for VFR passage. Check limits and activity. If active, consider a detour or request advisories from the controlling agency before entering with extreme caution.",
-    "Treat the area as prohibited whenever the military is training.": "The label says MOA. Military activity there can be hazardous without prohibiting VFR entry. Check the limits and current status. If active, avoid it or contact the controlling agency for advisories and use extreme caution.",
-    "Fly through without checking activity because VFR has priority.": "VFR gives you no priority over fast military aircraft. Check the MOA boundaries, altitude limits and activity. If active, route around it or contact the controlling agency before entry for traffic advisories and use extreme caution."
+    "A restricted area; get permission from the controlling agency": "Restricted areas have blue hatching and an R number. The magenta hatching and label mark an MOA, where VFR flight needs no clearance.",
+    "A warning area; stay below 3,000 ft AGL": "Warning areas lie offshore with blue hatching. This magenta boundary encloses a military operations area."
   },
   "fg23-1": {
     "The surface to 4,100 ft MSL": "41 over SFC applies inside Savannah’s inner ring. Move west between the solid magenta arcs. That sector reads 41 over 13. The top stays 4,100 ft MSL and the floor rises to 1,300 ft MSL.",
@@ -379,9 +380,8 @@ export default {
     "14,500 ft MSL": "The general 14,500 ft MSL layer matters where there’s no lower designation. Here the magenta shading gives a local floor of 700 ft AGL. Over the charted 1,424 ft field, that’s about 2,124 ft MSL."
   },
   "fg26-2": {
-    "Hours of the nearby MOA, which apply to the whole area": "The Devils Lake East note excludes active restricted airspace. Identify the R-5403 sector separately. Check its limits, times, notices and current status. If the restriction applies, get advance permission from the using or controlling agency or stay out.",
-    "The Class E floor, since the restriction ends there": "The Class E floor tells you where controlled airspace starts. R-5403 has its own vertical limits. Check the exact sector, time, notices and status. If restricted, get advance permission from the using or controlling agency or stay clear.",
-    "Whether you have flight following, which allows the crossing": "A controller can provide traffic advisories while you’re still outside R-5403. Verify the specific sector, altitude limits, times and current notices. If the restriction applies, get advance permission from the using or controlling agency or route around it."
+    "An MOA; extreme caution and a call for advisories": "The MOA is farther north. The blue hatching by Glenfield is labeled RESTRICTED R-5403 D, E, F.",
+    "Restricted; a VFR flight following code": "The area is restricted, but flight following gives no authority to enter. You need permission from the using or controlling agency."
   },
   "gl10t-01": {
     "Enter and wait for an approach controller to call your tail number": "You need the exchange before entering. Call the facility serving Charlie while there’s still room to turn away. Stay outside until it answers with your identification, and obey any instruction to remain outside.",
@@ -401,3 +401,5 @@ export default {
     "Check the traffic pattern altitude and listen for jump calls": "Jumpers may leave the airplane far above pattern altitude, and a call can be easy to miss. Check the Chart Supplement and NOTAMs, then get an update before approaching the jump area."
   }
 };
+
+export default applyFeedback(notes, rev);

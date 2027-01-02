@@ -1,5 +1,7 @@
+import rev from "../revisions/ap3.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "ap3-01": {
     "The dashed side": "You’d meet the dashes first while leaving the runway. Coming the other way, stop before the solid lines. With the tower operating, wait for clearance to enter or cross.",
     "Between the two sets of lines": "Treat all four stripes as one boundary. If your nosewheel is between them, part of the airplane is already too far forward. Hold with even the propeller short of the first solid stripe."
@@ -108,14 +110,12 @@ export default {
     "Land and alert ATC if braking falls short": "You already know on final that you can’t stop in time. Waiting until rollout leaves less room to avoid crossing traffic. Reject the landing now, stay clear of others and notify ATC promptly."
   },
   "fg64-1": {
-    "Report clear once the nosewheel passes D": "Moving left toward D, you see solid lines first. You’re approaching a hold, so keep the whole airplane short until cleared across. Even on exit, the tail has to pass before you’re clear.",
-    "Continue to the edge of the intersecting runway": "The protected area starts before you reach the intersecting pavement. Trace your route left to the first solid yellow line at D. Stop the entire airplane short of it unless ATC clears you across.",
-    "Hold only when an airplane is on final": "An empty final leaves open the possibility of departing or crossing traffic. With the tower open, hold before the solids at D until ATC authorizes that crossing. Check for traffic too."
+    "Report clear once the nose passes D": "Approaching from the right you meet the solid lines first, so this is a hold. You report clear only after the whole airplane passes from the dashed side.",
+    "Continue to the edge of the crossing runway": "The marking at D is set back from the intersection on purpose. Stop before the solid lines until cleared."
   },
   "fg64-2": {
-    "Aircraft taking off from the apron": "Look beside the terminal at the dashed lane dividers between white edges. The two examples at C show roads across the apron, so watch for vehicles as you taxi.",
-    "A ramp boundary requiring clearance": "Find the yellow solid and dashed pair just left of the white lines. That’s the movement area boundary. Both white patterns at C mark roads where vehicles can cross your path.",
-    "A taxiway junction hold": "At E a single dashed yellow line marks a taxiway hold. At C the solid white edges and white zipper pattern both outline vehicle roads. Watch for crossing traffic."
+    "Aircraft holding for an ILS critical area": "The ILS holding marking is the yellow ladder at B. C marks white vehicle roadway lines on the apron.",
+    "The boundary where ATC clearance is required": "That boundary is the single solid and single dashed yellow line at the edge of the apron. The white lines at C outline vehicle lanes."
   },
   "ap3t-01": {
     "When the nose points parallel to the runway": "Turning the nose tells you which way you’re taxiing. Your tail may still be inside the protected area. Continue clear of the marking with the whole airplane before calling clear.",
@@ -130,3 +130,5 @@ export default {
     "“We can accept with 6,000 feet of runway.”": "The proposed hold divides that 6,000 ft runway in half. You need 3,300 ft and have only 3,000 ft before the limit. Say “Unable” and wait for a full-length landing clearance."
   }
 };
+
+export default applyFeedback(notes, rev);

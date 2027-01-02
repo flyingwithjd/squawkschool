@@ -127,7 +127,7 @@ try{
       // Observe the actual airframe in the rendered scene. The sliders used
       // to update both the text and the hinges without moving the airplane.
       await p.evaluate(async()=>{
-        const {Scene}=await import("three");
+        const {Scene}=await import("/vendor/three/build/three.course.min.js?v="+document.querySelector('meta[name="build"]').content);
         const after=Scene.prototype.onAfterRender;
         Scene.prototype.onAfterRender=function(...args){
           if(this.children.some(o=>o.type==="GridHelper")){

@@ -15,18 +15,21 @@ for(let c=0;c<360;c++){
     assert.equal((v.heading+8)%360,c);
   }
 }
-for(let ht=1200;ht<=3600;ht+=300){
+assert.equal(footprint(3000,0).nm,4.5);
+assert.equal(footprint(3000,0).delta,0);
+for(let ht=1000;ht<=4000;ht+=1000){
   const calm=footprint(ht,0);
-  assert.equal(calm.nm,ht/500);
-  for(const wind of [-12,0,12]){
+  assert.equal(calm.nm,ht*.0015);
+  assert.ok(Math.abs(ht/calm.minutes-780)<5);
+  for(const wind of [-14,0,14]){
     const v=footprint(ht,wind);
     assert.equal(v.minutes,calm.minutes);
-    assert.equal(v.minutes*600,ht);
-    assert.ok(Math.abs(v.nm-calm.nm-wind*ht/36000)<1e-10);
-    assert.equal(v.delta,v.nm-6);
+    assert.equal(v.speed,70+wind);
+    assert.ok(Math.abs(v.nm-calm.nm-wind*calm.minutes/60)<1e-10);
+    assert.ok(Math.abs(v.delta-(v.nm-4.5))<1e-9);
   }
 }
-console.log("PASS · 1,080 level cruise combinations, 27 glide cases");
+console.log("PASS · 1,080 level cruise combinations, 12 glide cases");
 
 const [xD,yD]=climbs(false),[xT,yT]=climbs(true);
 assert.equal(xD.distance,yD.distance);
@@ -104,13 +107,13 @@ if(process.env.BROWSER){
       await layout();
       await go("fl6/emer");
       await page.locator(".glide-range").waitFor();
-      assert.match(await verdict(),/5 NM · 5 min/);
+      assert.match(await verdict(),/3\.6 NM · 3\.9 min/);
       await layout();
-      await click("Calm");assert.match(await verdict(),/6 NM · 5 min/);
-      await click("Tailwind");assert.match(await verdict(),/7 NM · 5 min/);
-      await input.press("End");assert.match(await verdict(),/8\.4 NM · 6 min/);
+      await click("Calm");assert.match(await verdict(),/4\.5 NM · 3\.9 min/);
+      await click("Tailwind");assert.match(await verdict(),/5\.4 NM · 3\.9 min/);
+      await input.press("End");assert.match(await verdict(),/7\.2 NM · 5\.1 min/);
       await layout();
-      await input.press("Home");await click("Headwind");assert.match(await verdict(),/2 NM · 2 min/);
+      await input.press("Home");await click("Headwind");assert.match(await verdict(),/1\.2 NM · 1\.3 min/);
       await layout();
       await page.goto(base+"/lesson/gl5/speeds");
       root=page.locator(".climb-compare");

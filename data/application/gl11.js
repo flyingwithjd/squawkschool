@@ -1,3 +1,5 @@
+import rev from "../revisions/gl11.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 import { classEWeather } from "../lesson-tables.js?v=026efb1c50";
 export const tables = { "gl11c-18":{...classEWeather,title:"Class E · 14 CFR § 91.155(a)"} };
 
@@ -142,3 +144,5 @@ export const diagrams = [
   ["gl11/ntsb","worked","Reporting an in-flight fire",["gl11t-04"],{"initial":0}],
   ["gl1/cert","pilotpath","Knowledge checks before solo",["gl11t-07"],{"draft":{"sel":"solo"}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

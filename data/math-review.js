@@ -4,7 +4,7 @@
 // Omit both ends of the strip just discussed in feedback. In ap1-14 the
 // pilot expected 27 but lined up near 088°, the direction of Runway 9.
 export const reviewRunways = {
-  "ap1-04":14, "ap1-08":36, "ap1-14":27, "ap1-15":9, "ap1-18":27
+  "ap1-04":14, "ap1-08":22, "ap1-14":27, "ap1-15":9, "ap1-18":27
 };
 export const reviewSkills = {
   runway: Object.keys(reviewRunways).join(" "),
@@ -14,8 +14,9 @@ export const reviewSkills = {
   along: "wx1-05",
   gust: "gl5c-18 wx1-13 wx1-17",
   crab: "wx2-02 wx2-03 wx2-13",
-  ground: "wx2-04 wx2-12",
-  code: "gl8-22 gl8p-04 gl8p-05 fg17-1 fg17-2",
+  ground: "wx2-04 wx2-12 gl8p-04",
+  bothWays: "gl8p-05",
+  code: "gl8-22 fg17-1 fg17-2",
   fixTime: "gl14p-01 gl14p-06 gl14r-5 gl14r-8 gl14t-01",
   eta: "gl14c-06 gl14t-08",
   clock: "gl14-08",
@@ -60,7 +61,7 @@ export const reviewSkills = {
   paper: "gl14-02 gl14c-24",
   speedCheck: "gl14p-02 gl14p-18",
   travelDown: "gl14t-09",
-  glideWind: "fl6-13",
+  glide: "fl6-13",
   mileage: "gl5x-08",
   momentMove: "gl3c-14 gl5-02 gl5m-01 gl6-13",
   shiftLoad: "gl5t-04",
@@ -84,6 +85,43 @@ export const reviewSkills = {
   isaOffset: "gl3t-10",
   localTime: "gl14c-07 gl14-09"
 };
+
+// Calculation follow-ups for the expanded figure questions.
+const figureSkills = {
+  liftNeed: "fx02-1 fx02-2",
+  bank: "fx02-4",
+  timeDown: "fx03-4",
+  turn: "fx05-1",
+  north: "fx06-2 fx26-4",
+  clock: "fx27-1",
+  localTime: "fx27-2 fx31-3",
+  moment: "fx67-1 fx34-1 fx34-2",
+  momentMove: "fx67-3",
+  landingWeight: "fx67-4",
+  cgIndex: "fx67-5",
+  weightLeft: "fx67-6",
+  lda: "fx31-4 fx52-1",
+  pattern: "fx52-2",
+  windRoll: "fx40-1 fx40-5",
+  density: "fx08-1 fx08-4",
+  pressure: "fx08-2 fx08-3",
+  addLoad: "fx34-3",
+  cross: "fx36-1 fx36-2 fx36-3 fx36-4",
+  isaOffset: "fx35-1",
+  fuelRate: "fx35-2",
+  between: "fx35-3",
+  fixTime: "fx35-4 fx26-2",
+  percent: "fx38-1",
+  grassLanding: "fx38-2",
+  layer: "fx12-2 fx15-2",
+  code: "fx17-1",
+  ground: "fx17-2",
+  latitude: "fx26-1 fx26-5 fx21-1",
+  inbound: "fx26-6",
+  obstacle: "fx26-7 fx20-3 fx23-1 fx22-2",
+  minute: "fx21-2",
+};
+for (const [id,items] of Object.entries(figureSkills)) reviewSkills[id] = reviewSkills[id] ? reviewSkills[id]+" "+items : items;
 
 const byQuestion = new Map();
 for (const [id,items] of Object.entries(reviewSkills)) {

@@ -1,5 +1,5 @@
 // Gathers every lesson/module file into lookup tables used by the learning engine.
-import { STAGES, MODULES, MISSIONS } from "./course.js?v=026efb1c50";
+import { STAGES, MODULES, MISSIONS, UNIT_INFO } from "./course.js?v=026efb1c50";
 import gl1 from "./lessons/gl1.js?v=026efb1c50"; import gl2 from "./lessons/gl2.js?v=026efb1c50"; import gl3 from "./lessons/gl3.js?v=026efb1c50"; import gl4 from "./lessons/gl4.js?v=026efb1c50"; import gl5 from "./lessons/gl5.js?v=026efb1c50"; import gl6 from "./lessons/gl6.js?v=026efb1c50";
 import fl1 from "./lessons/fl1.js?v=026efb1c50"; import fl2 from "./lessons/fl2.js?v=026efb1c50"; import fl3 from "./lessons/fl3.js?v=026efb1c50"; import fl4 from "./lessons/fl4.js?v=026efb1c50"; import fl5 from "./lessons/fl5.js?v=026efb1c50"; import fl6 from "./lessons/fl6.js?v=026efb1c50"; import fl7 from "./lessons/fl7.js?v=026efb1c50"; import fl9 from "./lessons/fl9.js?v=026efb1c50"; import fl11 from "./lessons/fl11.js?v=026efb1c50"; import fl10 from "./lessons/fl10.js?v=026efb1c50"; import fl8 from "./lessons/fl8.js?v=026efb1c50";
 import gl7 from "./lessons/gl7.js?v=026efb1c50"; import gl8 from "./lessons/gl8.js?v=026efb1c50"; import gl9 from "./lessons/gl9.js?v=026efb1c50"; import gl10 from "./lessons/gl10.js?v=026efb1c50"; import gl11 from "./lessons/gl11.js?v=026efb1c50"; import gl12 from "./lessons/gl12.js?v=026efb1c50";
@@ -11,6 +11,7 @@ import c1 from "./lessons/c/gl1.js?v=026efb1c50"; import c2 from "./lessons/c/gl
 import airport from "./modules/airport.js?v=026efb1c50"; import wind from "./modules/wind.js?v=026efb1c50"; import radio from "./modules/radio.js?v=026efb1c50"; import regs from "./modules/regs.js?v=026efb1c50";
 import emerg from "./modules/emerg.js?v=026efb1c50"; import adm from "./modules/adm.js?v=026efb1c50"; import flows from "./modules/flows.js?v=026efb1c50"; import mnemo from "./modules/mnemo.js?v=026efb1c50"; import vspeeds from "./modules/vspeeds.js?v=026efb1c50";
 // Additional multiple-choice questions, and the page (section) every question comes from.
+import REV from "./revisions/index.js?v=026efb1c50"; import { applyQuestions } from "./revisions/apply.js?v=026efb1c50";
 import field from "./lessons/field.js?v=026efb1c50"; import coreGaps from "./lessons/core-gaps.js?v=026efb1c50";
 import applied from "./lessons/applied.js?v=026efb1c50"; import fill from "./lessons/fill.js?v=026efb1c50"; import QSEC from "./qsec.js?v=026efb1c50"; import RETIRED_MAP from "./retired.js?v=026efb1c50"; import RULES from "./lessons/rules.js?v=026efb1c50"; import P2 from "./lessons/p2.js?v=026efb1c50"; import FIGQ from "./lessons/figq.js?v=026efb1c50"; import P3 from "./lessons/p3.js?v=026efb1c50";
 const SUPP = { gl1: x1, gl2: x2, gl3: x3, gl4: x4, gl5: x5, gl6: x6, gl7: x7, gl8: x8 };
@@ -33,6 +34,9 @@ for (const L of ALL) if (RULES.questions[L.id] && !L.__pmerged) { L.__pmerged = 
 for (const L of ALL) if (P2.questions[L.id] && !L.__p2merged) { L.__p2merged = true; L.topics = { ...(L.topics || {}), ...(P2.topics[L.id] || {}) }; L.questions = [...(L.questions || []), ...P2.questions[L.id]]; }
 // FAA figure practice (data/lessons/figq.js): questions on FAA-CT-8080-2H figures, each carrying `fig` (figure numbers).
 for (const L of ALL) if (FIGQ.questions[L.id] && !L.__fgmerged) { L.__fgmerged = true; L.topics = { ...(L.topics || {}), ...(FIGQ.topics[L.id] || {}) }; L.questions = [...(L.questions || []), ...FIGQ.questions[L.id]]; }
+// Expanded FAA figure practice (data/lessons/figq-more.js).
+import FIGMORE from "./lessons/figq-more.js?v=026efb1c50";
+for (const L of ALL) if (FIGMORE[L.id] && !L.__fxmerged) { L.__fxmerged = true; L.questions = [...(L.questions || []), ...FIGMORE[L.id]]; }
 // Phase 3 batches (data/lessons/p3.js): questions for the Phase 3 tools.
 for (const L of ALL) if (P3.questions[L.id] && !L.__p3merged) { L.__p3merged = true; L.topics = { ...(L.topics || {}), ...(P3.topics[L.id] || {}) }; L.questions = [...(L.questions || []), ...P3.questions[L.id]]; }
 // Applied handbook cases extend page drills and reviews. Guided checks keep
@@ -43,6 +47,8 @@ for (const L of ALL) if (field[L.id] && !L.__fieldMerged) {
 }
 // Siblings for thin core concepts (data/lessons/core-gaps.js).
 for (const L of ALL) if (coreGaps[L.id] && !L.__kmerged) { L.__kmerged = true; L.questions = [...(L.questions || []), ...coreGaps[L.id]]; }
+// Curriculum revisions (data/revisions/<unit>.js) patch or add questions.
+for (const L of ALL) if (REV[L.id] && !L.__vmerged) { L.__vmerged = true; L.questions = applyQuestions(L.questions || [], REV[L.id]); }
 // Retired near-duplicates (data/retired.js) are dropped here; their ids stay reserved in the source files.
 export const RETIRED = new Set(Object.keys(RETIRED_MAP));
 for (const L of ALL) if (!L.__rmerged) { L.__rmerged = true; L.questions = (L.questions || []).filter((q) => !RETIRED.has(q.id)); }
@@ -55,6 +61,8 @@ for (const L of ALL) {
 for (const m of MODULES) for (const u of m.units) if (LESSONS[u]) LESSONS[u].module = m.id;
 // A module unit belongs to the stage of the ground lesson that includes it.
 for (const L of Object.values(LESSONS)) for (const u of L.includes || []) if (LESSONS[u]) { LESSONS[u].parent = L.id; LESSONS[u].stage = L.stage; }
+// The mission a unit sits in decides its stage.
+for (const m of MISSIONS) for (const u of m.units) if (LESSONS[u]) Object.assign(LESSONS[u], UNIT_INFO[u], { stage: m.stage });
 export const SYLLABUS = STAGES.flatMap((s) => [...s.ground, ...s.flight].map((id) => ({ id, stage: s.id })));
 export const ORDER = MISSIONS.flatMap(m => m.units);
 export const item = (id) => QUESTIONS[id];

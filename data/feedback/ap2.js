@@ -1,5 +1,7 @@
+import rev from "../revisions/ap2.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "ap2-01": {
     "Yellow": "A yellow taxi line can lead you onto a runway. Look for white numbers, white threshold stripes and a broken white centerline to help confirm the runway.",
     "Red": "Red behind white runway numbers warns of a holding position as you taxi toward a runway. On final, the numbers, threshold stripes and centerline on the runway itself are white.",
@@ -96,18 +98,16 @@ export default {
     "At the first yellow chevron": "The chevrons mark the blast pad, which is unavailable for landing. Beyond it the arrows still point ahead. The landing area begins at the white bar across the runway."
   },
   "fg48-1": {
-    "Touching down on Runway 12 before reaching B": "On approach to 12, the arrows point to the start of your landing area at B. Fly past them before touching down. Land on 30 and those same arrows are available at the end of your rollout.",
-    "Parking there while waiting for an arrival": "The arrowed area is still part of the runway. An airplane landing on 30 may need it to slow down. Trace the diagonal from 30 toward 12 to see why parking there creates a conflict."
+    "Touchdown when landing on Runway 12": "The arrows at A lead to a displaced threshold at B. Landing on 12, touch down beyond B.",
+    "No use at all, including taxi": "That rule fits the chevrons at E. The arrowed area at A may be used for taxi, takeoff and rollout from the opposite direction."
   },
   "fg48-2": {
-    "Use it for takeoff in the direction of 30": "Compare the thick chevrons at E with the thin arrows near Runway 12. The arrowed pavement can serve takeoffs. Keep the chevrons out of your takeoff run for 30.",
-    "Allow rollout after landing on 12": "Trace a landing on 12 toward the 30 end. The chevrons at E are beyond the runway. Keep them out of your stopping plan even when approaching from the other direction.",
-    "Taxi over it to reach the runway": "The gray shading makes E look like a paved extension of 30. Those repeated V shapes represent yellow chevrons. Keep the airplane off them even at taxi speed."
+    "Use it to begin a takeoff on Runway 30": "That is allowed before a displaced threshold like A. The chevrons at E mark pavement unusable for taxi, takeoff or landing.",
+    "Roll out onto it after landing on Runway 12": "Rollout is allowed onto a displaced area. The chevrons at E keep aircraft off that pavement entirely."
   },
   "fg48-3": {
-    "For helicopters only": "Look for an H to identify a helicopter landing area. The repeated crosses along the diagonal at C show that this strip is closed to aircraft.",
-    "Open with a displaced threshold": "Compare C with the arrows leading to Runway 12. At C you’ll find crosses all along the strip and no usable runway numbers. That’s the pattern for permanent closure.",
-    "A taxiway for daytime use": "Trace the diagonal past the ramp toward the crossing runway. The X marks continue along it. They close the strip to traffic, even in broad daylight."
+    "A temporarily closed runway": "A temporary closure keeps the runway numbers and usually marks only the ends. Here the numbers are gone and X marks repeat along the strip.",
+    "A taxiway open to all traffic": "Taxiways carry a centerline. The repeated X marks along C show that this old runway is closed."
   },
   "ap2t-01": {
     "Subtract the distance before the aiming rectangles": "The aiming blocks give you a sight picture. Subtracting the first 1,000 ft would treat them as a new threshold. Use the published landing distance available for that direction and check current NOTAMs.",
@@ -118,3 +118,5 @@ export default {
     "3,400 ft": "A result of 3,400 ft takes 700 ft off each end. Only the near threshold moved here. Subtract 700 ft once from 4,800 ft to get 4,100 ft. Verify published distances before flight."
   }
 };
+
+export default applyFeedback(notes, rev);

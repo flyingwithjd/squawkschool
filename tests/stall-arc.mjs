@@ -1,13 +1,13 @@
-// 172SIM Rev. 5 pp. 2-5 and 5-12. Measure the displayed angles on the
-// common gauge independently of the teaching marker's implementation.
+// C172S POH Fig 5-3, calibrated speeds. Measure the displayed angles on the
+// scale independently of the teaching marker's implementation.
 import assert from "node:assert/strict";
 import {diagramTest,navigateSchool} from "./viz-driver.mjs";
 
 const rows=[
-  [0, "1.00",48,53,20],
-  [30,"1.15",52,57,16],
-  [45,"1.41",57,63,11],
-  [60,"2.00",68,75,0]
+  [0, "1.00",53,22],
+  [30,"1.15",57,18],
+  [45,"1.41",63,12],
+  [60,"2.00",75,0]
 ];
 
 await diagramTest(async({p,open,press,fit})=>{
@@ -39,28 +39,28 @@ await diagramTest(async({p,open,press,fit})=>{
   assert.match(setup,/coordinated · holding altitude/i);
   assert.match(setup,/forward CG limit/i);
   assert.match(setup,/gold triangle is a study aid/i);
-  const gauge=()=>dial.locator(".dial-arcs").innerHTML();
+  const gauge=()=>dial.locator("[data-pointer=speed]").outerHTML;
   const original=await gauge();
-  for(const [bank,load,kias,kcas,gap] of rows){
+  for(const [bank,load,kcas,gap] of rows){
     await select(bank);
     await active(bank);
-    assert.equal(await gauge(),original,"A bank change moved the needle or the painted arcs");
+    assert.equal(await gauge(),original,"A bank change moved the needle");
     const angles=await dial.evaluate(svg=>{
       const angle=el=>Array.from(el.transform.baseVal).find(t=>t.type===SVGTransform.SVG_TRANSFORM_ROTATE).angle;
       const marker=svg.querySelector(".stall-marker > g:last-child");
       const pointer=svg.querySelector("[data-pointer=speed]");
       return [angle(marker),angle(pointer)];
     });
-    // Gauge runs from 30 kt at −150° to 180 kt at +150°.
-    assert.ok(Math.abs((angles[0]+150)/2+30-kias)<.01);
-    assert.ok(Math.abs((angles[1]-angles[0])/2-gap)<.01);
+    // Calibrated scale runs 4.8° per knot, centered on 65 KCAS.
+    assert.ok(Math.abs(angles[0]/4.8+65-kcas)<.01);
+    assert.ok(Math.abs((angles[1]-angles[0])/4.8-gap)<.01);
     const labels=await dial.locator(".stall-readout text").allTextContents();
-    for(const entry of [bank+"° bank",load+" G","68 KIAS","≈"+kias+" KIAS",kcas+" KCAS"]){
+    for(const entry of [bank+"° bank",load+" G","75 KCAS",kcas+" KCAS"]){
       assert.ok(labels.includes(entry),entry);
     }
     const words=await fig.getByRole("status").textContent();
     assert.ok((await dial.getAttribute("aria-label")).includes(words));
-    for(const text of [load+" G",kias+" knots indicated",kcas+" knots calibrated","68 KIAS"]){
+    for(const text of [load+" G",kcas+" knots calibrated","75 KCAS"]){
       assert.ok(words.includes(text),text);
     }
     assert.ok((await caption()).includes(gap?gap+" kt above":"At the charted stall speed"));

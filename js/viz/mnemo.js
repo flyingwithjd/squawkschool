@@ -111,7 +111,7 @@ export const SETS = {
       "For an ordinary battery, replace or recharge after more than one cumulative hour of use or when half the useful life or charge life has elapsed. Check the recorded expiration too. 91.207.",
       "The emergency transmitter has accumulated more than an hour in use. Which item needs a battery check?"]
   ] },
-  pilotdocs: { list: true, name: "Pilot papers", what: "Check the pilot’s documents for a typical student solo cross-country", src: "14 CFR 61.3(a), (c); 61.51(i)", items: [
+  pilotdocs: { list: true, name: "Pilot papers", what: "Check the pilot’s documents for a typical student solo cross-country", src: "14 CFR 61.3(a), (c); 61.51(i); 61.87(n)", items: [
     ["1", "Pilot certificate",
       "Keep the certificate on you or readily accessible in the airplane. The instructor records your solo authorization in your logbook. 61.3(a)(1), 61.87(n).",
       "Which FAA document identifies you as a student pilot or shows the pilot privileges you hold?"],
@@ -122,7 +122,7 @@ export const SETS = {
       "For the usual third-class medical, check the exam date, your age at the exam and any limitations. Have it on you or readily accessible. BasicMed has separate rules. 61.3(c), 61.23.",
       "You are using a third-class qualification for this flight. Which document records it?"],
     ["4", "Endorsed student logbook",
-      "Carry the endorsed logbook and any other required records on every student solo cross-country. Your endorsements still have to be current on local solos. 61.51(i)(2).",
+      "Carry the endorsed logbook and any other required records on every student solo cross-country. On every solo, local ones too, check the date: you need an endorsement for that make and model from an instructor who trained you within the preceding 90 days. 61.51(i)(2), 61.87(n).",
       "You are a student departing on a solo cross-country. Where do you carry your instructor’s route endorsement?"]
   ] },
   nwkraft: { name: "NWKRAFT", what: "Know before you go (a training aid for 14 CFR 91.103)", src: "14 CFR 91.103 · AIM 5-1-3 · training aid, not an FAA term", items: [
@@ -155,8 +155,8 @@ export const SETS = {
     ["I", "Instruments and avionics set",
       "Heading indicator matches the compass, altimeter set, radios and transponder set.",
       "ATIS gives a new pressure setting. Which group includes checking the altimeter?"],
-    ["G", "Gas: fuel selector and quantity",
-      "Verify usable fuel and the selector position. The 172S example requires BOTH for takeoff. Use the procedure for your airplane.",
+    ["G", "Gas: fuel and mixture",
+      "Verify usable fuel, the selector and the mixture. The 172S checklist calls for BOTH and mixture RICH before takeoff, leaned for maximum RPM above 3,000 feet.",
       "You find the selector still on a single tank. Which check would catch that?"],
     ["A", "Attitude: flaps and trim set",
       "Trim and flaps in the takeoff position your POH calls for.",
@@ -269,36 +269,36 @@ export const SETS = {
   ] },
   imsafe: { name: "IMSAFE", what: "Am I fit to fly?", src: "PHAK Ch 2", items: [
     ["I", "Illness",
-      "A minor cold can block pressure equalization. If I’m ill, what could worsen in a climb or descent?",
+      "Am I sick? A minor cold can block your ears or sinuses and cause severe pain as you climb or descend.",
       "You woke up with a fever and blocked sinuses. Which personal check starts here?"],
     ["M", "Medication",
-      "Check every active ingredient, including in nonprescription medicines. Could the illness or its treatment affect my alertness?",
+      "Am I taking anything that could affect my judgment or make me drowsy? Nonprescription cold and allergy medicines count.",
       "You took a new allergy tablet. Where do you consider its side effects?"],
     ["S", "Stress",
-      "How often am I losing my place in the briefing? Worries about work, money or family can leave less attention for flying.",
+      "Are worries about work, money, health or family on my mind? Stress leaves less attention for flying.",
       "Work deadlines and money worries keep interrupting your thoughts. Which item is that?"],
     ["A", "Alcohol",
       "No crew duty within eight hours of drinking, while under the influence or at a concentration of 0.04 or higher. Residual symptoms matter too. See §91.17.",
       "You still feel the effects of last night’s drinks. Which specific restriction needs attention?"],
     ["F", "Fatigue",
-      "Short sleep and a long workday can slow decisions. Consider postponing even when the weather is perfect.",
+      "Am I tired? Short sleep slows your reactions and hides your own mistakes from you. Postpone and rest.",
       "You slept three hours after a long shift and are struggling to stay alert. Which check applies?"],
     ["E", "Emotion",
-      "Would I make the same decision after I’ve calmed down? If I’m preoccupied by the argument, postpone the flight.",
+      "Am I upset? If an argument or bad news has hold of your attention, postpone the flight. Some versions use E for Eating.",
       "You are still furious after an argument at the airport. Which item catches that?"]
   ] },
   pave: { name: "PAVE", what: "Four risk categories", src: "PHAK Ch 2", items: [
     ["P", "Pilot in command",
-      "Experience, recency, currency, physical and emotional condition (IMSAFE).",
+      "Your experience, recent practice, and physical and emotional condition. Use IMSAFE here.",
       "You are legally current but have hardly flown in six months. Where does this risk belong?"],
     ["A", "Aircraft",
-      "Airworthy, equipped and able to perform the flight with the fuel and load you plan.",
+      "Whether the airplane is working properly, equipped for the trip and able to carry the fuel and load you plan.",
       "You find that the proposed loading puts the center of gravity outside limits. Where does that belong?"],
     ["V", "enVironment",
       "Weather, terrain, airports, airspace, day or night.",
       "There are towers near the runway and a crosswind is building. Which category fits both?"],
     ["E", "External pressures",
-      "Schedules, passengers, the need to get there.",
+      "Anything that makes you feel you must go: a deadline, someone waiting, or your own pride.",
       "Friends are waiting at the destination and keep texting about the delay. Which category is that?"]
   ] },
   decide: { name: "DECIDE", what: "A decision loop", src: "PHAK Ch 2", items: [
@@ -323,14 +323,14 @@ export const SETS = {
   ] },
   p3: { name: "3P", what: "How to manage risk", src: "PHAK Ch 2", items: [
     ["P", "Perceive",
-      "Your crosswind limit is 10 knots. For Runway 9 the wind has shifted to 180° at 12 knots. PAVE helps you spot the new conditions.",
+      "Notice the hazards, using PAVE. Holding short of Runway 9, you get wind from 360° at 13 knots. Your crosswind limit is 8.",
       "You notice the windsock now points straight across Runway 9. Which step starts when you recognize the wind shift?"],
     ["P", "Process",
-      "The entire 12 knots is across Runway 9. Use CARE to consider the consequence, other options, the facts and any pressure to take off.",
-      "You compare the new crosswind with your personal limit and check a longer runway into the wind. Which step weighs the alternatives?"],
+      "Judge what the hazards mean, using CARE. All 13 knots are across Runway 9, and the runway into the wind is much shorter.",
+      "You compare the new crosswind with your personal limit and weigh a shorter runway into the wind. Which step is that?"],
     ["P", "Perform",
-      "Use TEAM to act. After checking Runway 18 is suitable, obtain the new clearance and use it. Recheck the wind and traffic.",
-      "You obtain a new clearance and use the suitable runway with a headwind. Which step puts the decision into action?"]
+      "Carry out the best action, using TEAM. If Runway 36 has enough length for your load, request it. Otherwise reduce weight, wait or cancel.",
+      "You request the suitable runway into the wind and follow the new clearance. Which step is that?"]
   ] },
   attitudes: { list: true, name: "Five attitudes", what: "Spot the attitude and learn the antidote", src: "PHAK Ch 2, Fig 2-4", items: [
     ["A", "Anti-authority",
@@ -365,7 +365,7 @@ export const SETS = {
   ] },
   team: { name: "TEAM", what: "Perform risk management (3P step 3)", src: "PHAK Ch 2", items: [
     ["T", "Transfer",
-      "Before the trip, put a qualified, rested pilot in charge. Agree on who is PIC. You still own your decisions while you act as PIC.",
+      "Hand the risk decision to someone else, such as consulting the chief instructor or having a qualified, rested pilot act as pilot in command.",
       "You arrange for a qualified, rested pilot to fly the trip instead of you. Which strategy passes the task to someone else?"],
     ["E", "Eliminate",
       "Remove exposure to the hazard. Canceling today’s flight keeps you out of the storm.",

@@ -1,5 +1,7 @@
+import rev from "../revisions/gl5.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl5-01": {
     "The loaded airplane’s center of gravity": "Think of balancing a model on your fingertip. Move a passenger aft and your finger has to follow the new CG. The datum stays where the manufacturer put it.",
     "The arm of the passenger you moved": "Measure from the datum to the passenger before and after the move. The starting point stays fixed, but the tape stretches farther aft. That new distance is the passenger’s arm.",
@@ -444,14 +446,12 @@ export default {
     "An altitude outside the published range": "The chart still provides speeds and fuel flows there. Note 2 marks the rows that use full throttle. The boundary starts lower in warmer air, at 10,000 ft instead of 12,000 ft on a standard day."
   },
   "fg37-1": {
-    "68 kt": "Figure 37 lists 68 kt at 2,800 lb. At your landing weight of 2,600 lb, the knots column gives 65 kt at 50 ft.",
-    "63 kt": "Reading across from 2,400 lb gives 63 kt. The heavier 2,600 lb airplane uses a slightly higher approach speed. Move one row up to find 65 kt at 50 ft.",
-    "75 kt": "Both numbers in the 2,600 lb row describe the same speed at 50 ft. The 75 is in miles per hour. Read one column left under kts for 65 kt."
+    "2,100 ft": "About 2,100 ft includes the distance from 50 ft over an obstacle. Ground roll is read before the obstacle guides, near 1,400 ft.",
+    "1,000 ft": "1,000 ft is well short for 6,000 ft at maximum weight. That intersection lines up with 1,400 ft."
   },
   "fg37-2": {
-    "It stays the same because the runway is dry": "Figure 37 assumes both a dry runway and maximum braking. With gentler braking from the same touchdown speed, the airplane rolls farther.",
-    "It shortens because the tires slip less": "Avoiding a skid helps preserve braking effectiveness. The chart already assumes maximum braking. Using only gentle pressure means less deceleration and a longer roll from the same touchdown speed.",
-    "It shortens by the headwind correction": "The wind panel accounts for how wind affects groundspeed. The chart separately assumes maximum braking. Keep the same wind and use gentler braking, and the airplane needs more distance to stop."
+    "1,800 ft": "About 1,800 ft is the calm-wind total. Follow the headwind guides down to 10 kt first, which brings it to about 1,500 ft.",
+    "1,000 ft": "About 1,000 ft is the ground roll alone. Continue up the obstacle guides to 50 ft for the 1,500 ft total."
   },
   "fg38-1": {
     "1,195 ft": "At 5,000 ft, Figure 38 gives 1,195 ft in calm air at standard temperature. Note 1 allows 10% less per 4 kt of headwind. With 8 kt, subtract 20% or 239 ft, leaving 956 ft before a margin.",
@@ -469,9 +469,8 @@ export default {
     "About 625 ft short of the required distance": "The 625 ft is the distance left after the 1,375 ft roll. Follow the last sloping guide to 50 ft. The predicted total is 2,300 ft and the trees are 2,000 ft away. You’re 300 ft short."
   },
   "fg40-2": {
-    "66 kt and 72 kt": "The printed example in Figure 40 uses 2,950 lb. For your takeoff, find the 2,400 lb row at the top. The knots columns give 61 at liftoff and 66 at 50 ft.",
-    "63 kt and 68 kt": "The 63 and 68 kt pair is one row up, at 2,600 lb. Move down to 2,400 lb and read the first column in each pair. The speeds drop to 61 and 66 kt.",
-    "70 kt and 76 kt": "The row is right. Both speeds are in miles per hour. Read the column just to the left of each MPH entry to get 61 kt at liftoff and 66 kt at 50 ft."
+    "1,850 ft": "About 1,850 ft is the ground roll. Keep following the obstacle guides up to 50 ft to reach about 3,000 ft.",
+    "2,500 ft": "About 2,500 ft comes from the 6,000 ft line. Move up to the 8,000 ft line at 10 °C and the total is about 3,000 ft."
   },
   "gl5t-01": {
     "+960 lb-in": "The aft load alone contributes +900 lb-in. The forward load must bring the result below 900. Its 18 lb at −10 inches takes away 180 lb-in, leaving +720 lb-in.",
@@ -534,3 +533,5 @@ export default {
     "480 ft to spare": "The 480 ft is the extra runway you require. Add it to 2,400 ft before comparing with the published landing distance available. You need 2,880 ft and have 2,800 ft, an 80 ft shortfall."
   }
 };
+
+export default applyFeedback(notes, rev);

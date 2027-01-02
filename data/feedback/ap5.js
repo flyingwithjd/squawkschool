@@ -1,5 +1,7 @@
+import rev from "../revisions/ap5.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "ap5-01": {
     "Slightly high": "Higher viewing angles bring more white lights into view. Slightly high would show three white and one red. The even split puts you on the indicated path. Check runway alignment separately.",
     "Slightly low": "As you drop below the path, a third light turns red. Here only two are red, so your eyes are on the indicated slope. Use the runway itself to check left and right alignment."
@@ -105,3 +107,5 @@ export default {
     "3,000 ft": "At 3,000 ft remaining you’d see the first red lights mixed with white. After another 2,000 ft the white lights disappear. That leaves 1,000 ft of all-red centerline."
   }
 };
+
+export default applyFeedback(notes, rev);

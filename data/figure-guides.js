@@ -1,3 +1,4 @@
+import { MORE_GUIDES } from "./figure-walks-more.js?v=026efb1c50";
 // Each guided view covers a feature on the existing FAA illustration.
 // Reference coordinates use the same aspect ratio as the full raster.
 // Regions are fractions to keep the feature in view at any screen size.
@@ -154,3 +155,4 @@ export const FIGURE_GUIDES = {
     ["Choose a direction",251,105,468,362,
       "Black on yellow with an arrow points the way. K points right toward Taxiway B. Compare that with the location sign E."]),
 };
+Object.assign(FIGURE_GUIDES, MORE_GUIDES);

@@ -65,7 +65,7 @@ function geometry(pg) {
       nav:nav && getComputedStyle(nav).position === "fixed" ? rect(".nav").top : innerHeight,
       header:rect("header.top")?.bottom || 0,
       bar:rect(".quiz .qhead"), stem:rect(".quiz .qtext"),
-      rating:rect(".conf:not([hidden])"), feedback:rect(".quiz .verdict"),
+      rating:rect(".conf:not([hidden]), .exam-nav"), feedback:rect(".quiz .verdict"),
       action:rect(".quiz .verdict button[data-primary]")
     };
   });
@@ -93,10 +93,11 @@ async function lessonLayout(pg, step) {
 }
 
 async function select(pg, label) {
-  const ratings = pg.locator(".quiz .conf");
+  const exam = await pg.locator(".quiz .exam-nav").count() > 0;
+  const ratings = pg.locator(exam ? ".quiz .exam-nav" : ".quiz .conf");
   const picks = pg.locator(".quiz .order-pick");
   if (await picks.count()) {
-    assert.ok(await ratings.isHidden(), label + " should wait for a complete sequence");
+    if (!exam) assert.ok(await ratings.isHidden(), label + " should wait for a complete sequence");
     // The last step is filled automatically. Exercise the adjustment controls, too.
     await picks.evaluateAll(rows => rows.slice(0, -1).forEach(row => row.click()));
     await pg.locator(".order-item .mv button:enabled").first().click();
@@ -112,12 +113,12 @@ async function select(pg, label) {
     assert.equal(after.rating.top, before.rating.top, label + " answer moved the ratings");
   }
   await ratings.waitFor();
-  assert.equal(await ratings.locator(".chip:enabled").count(), 3, label);
+  if (!exam) assert.equal(await ratings.locator(".chip:enabled").count(), 3, label);
   await reach(ratings);
   const before = await geometry(pg);
   assert.ok(before.rating.top >= before.header && before.rating.bottom <= before.nav - margin,
     label + " ratings must clear the header and navigation " + JSON.stringify(before));
-  await ratings.locator(".chip").last().click();
+  await ratings.locator(exam ? ".exam-next" : ".chip").last().click();
   await settle(pg);
   return before;
 }

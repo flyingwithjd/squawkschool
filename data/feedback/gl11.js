@@ -1,5 +1,7 @@
+import rev from "../revisions/gl11.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl11-01": {
     "Part 61": "Use Part 61 to check whether you can act as pilot in command. Once that’s settled, open Part 91 for the flight itself. For example, §91.155 gives the basic VFR weather minimums.",
     "Part 43": "Part 43 covers maintenance and approval for return to service. To decide whether you can depart with a broken instrument, look in the operating rules in Part 91.",
@@ -343,3 +345,5 @@ export default {
     "Use a passenger briefing in place of the instructor’s test": "A passenger briefing explains safety procedures to someone riding along. You’ll be alone. Your instructor must test your knowledge of the rules, local airport and airplane and review any missed answers before solo."
   }
 };
+
+export default applyFeedback(notes, rev);

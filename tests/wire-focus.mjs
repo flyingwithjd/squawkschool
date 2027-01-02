@@ -14,7 +14,8 @@ await diagramTest(async({p,open})=>{
   const hovered=()=>cv.getAttribute("data-hover-part");
   const frame=async()=>{
     const png=await cv.screenshot();
-    return p.evaluate(async png=>{
+    const wheel=(await tour.locator(".stage").getAttribute("data-wheel")).split(",").map(Number);
+    return p.evaluate(async ([png,[wx,wy]])=>{
       const image=new Image();
       image.src="data:image/png;base64,"+png;
       await image.decode();
@@ -28,15 +29,16 @@ await diagramTest(async({p,open})=>{
         const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
         if(r>138&&g>110&&b<r*.72){
           gold++;
-          // Only the wheels sit below the fuselage in the opening view.
+          // Count only pixels around the left main wheel.
           // A gold rudder alone must never pass the wheel regression.
-          if(Math.floor(i/4/c.width)>c.height*.5+c.width*.045)wheelGold++;
+          const n=i/4;
+          if(Math.abs(n%c.width-wx)<30&&Math.abs(Math.floor(n/c.width)-wy)<16)wheelGold++;
         }
         if(r>148&&b>148)ivory++;
         if(b>88&&r<=b&&b>=g)context++;
       }
       return {gold,ivory,context,wheelGold};
-    },png.toString("base64"));
+    },[png.toString("base64"),wheel]);
   };
   await cv.waitFor();
   await p.mouse.move(2,2);
@@ -62,8 +64,10 @@ await diagramTest(async({p,open})=>{
   const gold="rgb(255, 218, 101)";
   const gear=choices.nth(3);
   const rect=await cv.boundingBox();
-  // Pick the tire itself, using its location relative to the wingspan.
-  await p.mouse.move(rect.x+.403*rect.width,rect.y+rect.height/2+.065*rect.width);
+  // Pick the tire itself. Measure the canvas without the overlay labels.
+  await p.addStyleTag({content:".ramp-figure .t3-tag,.ramp-figure .t3-lines{display:none!important}"});
+  const [wx,wy]=(await tour.locator(".stage").getAttribute("data-wheel")).split(",").map(Number);
+  await p.mouse.move(rect.x+wx,rect.y+wy);
   await p.waitForTimeout(165);
   const peek=await frame();
   assert.ok(peek.ivory>20);

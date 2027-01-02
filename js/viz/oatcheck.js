@@ -46,7 +46,7 @@ const checks={
   asi:["Airspeed","Parked · still air · level ramp","Airspeed and vertical speed both read zero.",true,
     "Both needles are at rest. A covered pitot tube could give you exactly this picture.",
     "Check the openings outside and verify a normal rise in airspeed on the roll."],
-  alt:["Altitude","Ramp 1,500 ft · setting 29.92","Set to 29.92, the altimeter shows 1,400 ft. The known ramp elevation is 1,500 ft.",false,
+  alt:["Altitude","Ramp 1,500 ft · local 30.05","The local report is 30.05 and that’s set. The altimeter shows 1,400 ft. The known ramp elevation is 1,500 ft.",false,
     "The altimeter reads 100 ft low. The long hand points to 4 and the short hand lies between 1 and 2.",
     "Verify the setting and your spot elevation. An error of 75 ft or more in either direction calls for qualified evaluation."],
   hdg:["Heading","Facing 090° · no deviation","Compass and aligned heading indicator both show east, 090°.",true,
@@ -79,7 +79,7 @@ function scene(k){
       case "static":return group(fitting("port",true),10,43,0,1.21);
       case "oat":return thermometer(20);
       case "asi":return compare(asi(0),vsi(0),"Airspeed","Vertical speed");
-      case "alt":return place(alt(1400,"29.92"),105,183)+
+      case "alt":return place(alt(1400,"30.05"),105,183)+
         box(214,64,134,118,bg,edge,8)+label(281,88,"RAMP",dim,"middle",14)+label(281,113,"1,500 ft",ink,"middle",19)+
         line(224,124,338,124,edge)+label(281,146,"INDICATED",dim,"middle",14)+label(281,170,"1,400 ft",gold,"middle",19);
       case "hdg":case "right":return compare(hi(k==="right"?60:90),null,k==="right"?"060°":"090°",k==="right"?"120°":"090°");

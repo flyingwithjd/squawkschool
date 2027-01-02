@@ -90,17 +90,21 @@ function sighting(id){
     box(149,288,62,30,shadow,steel,4)+label(180,309,"360°",gold,"middle",17)+
     label(180,36,"Traffic straight ahead",ink,"middle",16);
 }
-export function mount(host,{initial,draft={}}={}){
+export function mount(host,{initial,draft={},teaching,embedded}={}){
   const F=frame(host,{cls:"wx-view aspect-lights capin",heading:true,corners:{tl:"Position lights",tr:"Wings level"}});
   F.stage.style.aspectRatio="360 / 328";
   const svg=s("svg",{class:"full",viewBox:"0 0 360 328",role:"img"},F.stage);
   const sky=sighting("traffic-sky-"+(++serial));
   const heading=slider(F.ctrl,{label:"Traffic heading",min:0,max:345,step:15,value:draft.heading??initial?.heading??270,fmt:headingText,oninput:draw});
-  const mode=chips(F.ctrl,[["frame","With outline"],["lamps","No outline"]],draft.outline??"frame",draw,{label:"Windshield view"});
-  const read=lightReading("Show traffic",()=>{
-    const cases=[0,90,180,270];
-    return {cases,current:cases.find(v=>positionView(v).title===positionView(heading.value).title)};
-  },draw,draft.round);
+  const mode=chips(F.ctrl,[["frame","With outline"],["lamps","Lights only"]],draft.outline??"frame",draw,{label:"Windshield view"});
+  const cases=[0,90,180,270];
+  const caseFor=hdg=>cases.find(v=>positionView(v).title===positionView(hdg).title);
+  // The lesson asks about this heading before the student has seen the
+  // answer. Hide it on the first visit only. Teaching views, previews and
+  // application presets open on the full picture.
+  const opening=initial?.heading!=null&&!teaching&&!embedded&&!("round" in draft)
+    ?{value:heading.value,remaining:cases.filter(v=>v!==caseFor(heading.value)),shown:false}:null;
+  const read=lightReading("Show traffic",()=>({cases,current:caseFor(heading.value)}),draw,draft.round||opening);
   F.ctrl.prepend(h("div",{class:"sighting-options"},mode.el,read.el));
   F.root.querySelector(".caption").setAttribute("role","status");
   function draw(){
@@ -112,7 +116,7 @@ export function mount(host,{initial,draft={}}={}){
       svg.innerHTML=sky+observer(h,lights,false,true);
       svg.setAttribute("aria-label","Traffic straight ahead. Your heading is north. Lights from left to right: "+t+".");
       F.caption("Position lights","Which way could the traffic be facing?");
-      F.explain("You’re looking north. Use the steady lights to picture the wings and tail, then check your view from above.");
+      F.explain("You’re looking north. Use the steady lights to picture the wings and tail, then choose Show traffic to check your view from above.");
       return;
     }
     svg.innerHTML=plan(h,lights)+windshield(h,lights,!!round||mode.value==="frame");

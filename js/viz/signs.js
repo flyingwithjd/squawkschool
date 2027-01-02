@@ -7,7 +7,7 @@ import { plates, signScene } from "./sign-view.js?v=026efb1c50";
 export const SIGNS = [
   { id: "hold", kind: "Mandatory · runway holding position", mean: "Hold point for Runway 15-33. The threshold for 15 is to the left, 33 to the right.", act: "With a tower operating, hold short until ATC clears you to cross or enter. Without a tower, check the runway and both approaches before entering.", src: "AIM 2-3-8" },
   { id: "toff", kind: "Mandatory · holding position at the runway's beginning", mean: "Holding position at the beginning of Runway 22.", act: "Hold short until cleared onto the runway by the tower. At a nontowered airport, check the runway and approaches and announce your intentions on CTAF.", src: "AIM 2-3-8" },
-  { id: "apch", kind: "Mandatory · approach area holding position", mean: "This is the holding position for the Runway 15 approach area.", act: "When ATC says to hold short of the Runway 15 approach area, keep the whole airplane behind the yellow ladder beside 15-APCH.", src: "AIM 2-3-8 · AC 150/5340-1M" },
+  { id: "apch", kind: "Mandatory · approach area holding position", mean: "This is the holding position for the Runway 15 approach area.", act: "When ATC says to hold short of the Runway 15 approach area, keep the whole airplane behind the yellow marking beside 15-APCH. The newer standard uses a ladder. Some airports still have four lines, so go by the sign.", src: "AIM 2-3-5, 2-3-8 · AC 150/5340-1M" },
   { id: "ils", kind: "Mandatory · ILS critical area holding position", mean: "Holding position for the ILS critical area.", act: "If ATC tells you to hold short of the ILS critical area, stop before the yellow ladder beside the ILS sign. Wait for clearance.", src: "AIM 2-3-5, 2-3-8" },
   { id: "noent", kind: "Mandatory · no entry", mean: "Aircraft must not enter this area.", act: "Do not enter. Stop and get directions.", src: "AIM 2-3-8" },
   { id: "tloc", kind: "Location · taxiway", mean: "A location sign for Bravo alone.", act: "Confirm you are where your clearance or plan says you should be.", src: "AIM 2-3-9" },
@@ -68,7 +68,7 @@ export function mount(host,opts={}) {
   const compare=opts.teaching && opts.mode==="learn";
   let {mode=opts.mode||"learn", group=opts.initial?.group??(compare?"same":"all"),
     current=opts.initial?.sign??(compare?"toff":"hold"),
-    deck=[], choices=[], picked=null, revealed=false, right=0, count=0}=draft;
+    deck=[], choices=[], picked=null, older=false, revealed=false, right=0, count=0}=draft;
   const F=frame(host,{cls:"capin ctrl-top signs"});
   F.root.insertBefore(F.ctrl,F.stage);
   const select=h("select",{class:"hv-sel","aria-label":"Filter airport signs"},GROUPS.map(([v,label])=>h("option",{value:v},label)));
@@ -117,8 +117,13 @@ export function mount(host,opts={}) {
       status.insertBefore(h("div",{class:"sg-compare"},item("Shown",current),item("You picked",picked)),status.children[1]);
     }
   }
+  const marking=chips(h("div"),[["ladder","Ladder marking"],["lines","Older four lines"]],older?"lines":"ladder",v=>{
+    older=v==="lines";
+    display.firstChild.replaceWith(signScene(current,appearance[current],older));
+  },{label:"Marking beside the sign"});
   function preview(){
-    display.replaceChildren(signScene(current,appearance[current]));
+    display.replaceChildren(signScene(current,appearance[current],older));
+    if(current==="apch")display.append(marking.el);
     for (const b of wall.querySelectorAll("button")) b.setAttribute("aria-pressed",String(b.dataset.sign===current));
     showDetails();
   }
@@ -186,6 +191,6 @@ export function mount(host,opts={}) {
     }
     deal();
   } else draw();
-  F.on(()=>Object.assign(draft,{mode,group,current,deck,choices,picked,revealed,right,count}));
+  F.on(()=>Object.assign(draft,{mode,group,current,older,deck,choices,picked,revealed,right,count}));
   return F;
 }

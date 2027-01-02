@@ -2,6 +2,7 @@
 // another failure never moves the aircraft or traps a new reference pressure.
 import { frame, chips, row } from "./base.js?v=026efb1c50";
 import { h, s } from "../core/util.js?v=026efb1c50";
+import { dialOverlay } from "./dial-zoom.js?v=026efb1c50";
 import { asi, alt, vsi } from "./round-gauges.js?v=026efb1c50";
 import { blue, gold, dim, green, bg, box, dot, line, path, label, grid, arrow, side } from "./plot.js?v=026efb1c50";
 import { metal, steel } from "./drafting.js?v=026efb1c50";
@@ -105,6 +106,7 @@ export function mount(host,{draft={},focus,initial}={}){
   const tube=s("svg",{class:"ps-lines",viewBox:"0 0 360 106","aria-hidden":"true"},f.stage);
   const read=h("output",{class:"sr-only"});
   f.stage.append(read);
+  const zoom=dialOverlay(f,draft);
   let fault=draft.fault||initial?.fault||faults.find(([k])=>k===focus)?.[0]||"ok",position=draft.position||initial?.position||"level";
   chips(row(f.ctrl,"Source"),faults,fault,v=>{fault=v;update();},{label:"Source"});
   chips(row(f.ctrl,"Flight"),flight.map(([key,name])=>[key,name]),position,v=>{position=v;update();},{label:"Flight point"});
@@ -118,6 +120,9 @@ export function mount(host,{draft={},focus,initial}={}){
       cell.dataset.indicated=shown[i];
       return cell;
     }));
+    zoom.set(gauges.map((face,i)=>({key:units[i],name:["Airspeed","Altimeter","Vertical speed"][i],cell:panel.children[i],face,
+      reading:fmt(shown[i],units[i]),warn:shown[i]!==normal[i],
+      note:shown[i]===normal[i]?"Matches reference":compare(i,shown[i],normal[i])+" · reference "+fmt(normal[i],units[i])})));
     tube.innerHTML=pipes(fault);
     read.textContent=normal.map((v,i)=>titles[i]+" reference "+fmt(v,units[i])+", indicated "+fmt(shown[i],units[i])+", "+compare(i,shown[i],v)).join(". ");
     const [tag,title,detail]=explain(fault,position,normal);

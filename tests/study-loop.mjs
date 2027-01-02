@@ -51,7 +51,7 @@ for (const [w, h, name] of [[390, 844, "iphone"], [744, 1133, "ipad"]]) {
   const go = async (r) => { await pg.goto(BASE + r); await pg.waitForTimeout(1000); };
   await go("/"); const rc = await pg.locator("#ready-card").textContent();
   pg.setDefaultTimeout(8500);
-  ok(/Readiness credit/i.test(rc) && /51 questions you’ve tried/.test(rc) && /\d+ \/ 27\s*read/.test(rc), "Now: known, attempted and lessons read");
+  ok(/Readiness credit/i.test(rc) && /51 questions you’ve tried/.test(rc) && /\d+ \/ 28\s*read/.test(rc), "Now: known, attempted and lessons read");
   ok(await pg.locator("#ready-card .num").innerText() === "51", "51 certain correct answers");
   ok(!(await pg.locator("#ready-card .stage-bank p").isVisible()), "full-bank numbers stay optional");
   await pg.locator(".stage-bank summary").click();

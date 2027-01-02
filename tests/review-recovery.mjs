@@ -103,7 +103,10 @@ await diagramTest(async ({p,open,press,width})=>{
   assert.match(await page(".earlier-pick").innerText(),/Chord line and the horizon/);
   await next();
   await play(["gl5-01"],"exam");
-  await grade("gl5-01",QUESTIONS["gl5-01"].a,1);
-  assert.match(await page(".quiz-unsure > summary").innerText(),/Right but unsure/);
+  await press(page(".choice").filter({hasText:QUESTIONS["gl5-01"].c[QUESTIONS["gl5-01"].a]}).first());
+  await press(page(".exam-flag"));
+  await press(page(".exam-next"));
+  await press(page(".exam-submit"));
+  assert.match(await page(".quiz-unsure > summary").innerText(),/Correct but flagged/);
   assert.equal(await page(".quiz-results .missed").count(),0);
 });

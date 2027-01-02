@@ -80,13 +80,13 @@ export function plan(lid, sections, hasPrep) {
   const hasCore = unitConcepts(lid).length > 0;
   const steps = [];
   let from = 0;
-  blocks.forEach(([end, authored, title], block) => {
+  blocks.forEach(([end, authored, title, paced], block) => {
     const last = block === blocks.length - 1;
     const to = last ? sections.length - 1 : sections.findIndex(s => s.id === end);
     if (!last && to < from) return;
     const pages = sections.slice(from, to + 1).map(s => s.id);
     const size = stopSize(lid, pages, authored, last, hasCore);
-    const minutes = studyMinutes(lid, pages.length, sections.length, size);
+    const minutes = paced ? paced + size : studyMinutes(lid, pages.length, sections.length, size);
     const common = { from, to, block, title, pages, minutes, questions:size };
     for (let si = from; si <= to; si++) {
       steps.push({ ...common, kind: "sec", si, key: String(si), label: sections[si].label });

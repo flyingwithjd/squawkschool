@@ -1,3 +1,5 @@
+import rev from "../revisions/em2.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "em2-01": ["During an engine fire in flight in the example 172S, you’ve moved the mixture to idle cutoff. What happens next to the fuel supply?","Close the fuel shutoff valve, then switch the pump off","Switch the pump off and leave the fuel shutoff valve open","Both 172S checklists close the valve before turning off the electric pump. The valve isolates fuel from the tanks. Keep flying, follow the fire procedure and plan the forced landing.","172SIM §3 · 172SPHBUS-04 §3"],
@@ -49,3 +51,5 @@ export const diagrams = [
   ["em2/chg","worked","Battery current in cruise",["em2-20"],{"initial":0}],
   ["gl15/emerg","emergflow","Losing electrical power at night",["em2-21"],{"initial":{"case":"Low volts"}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

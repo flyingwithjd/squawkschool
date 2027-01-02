@@ -134,10 +134,10 @@ export function mount(host, opts = {}) {
       placePlane(); recordTrail();
       if (t > DUR) { run = false; if (cs === "ahead") { yaw = 0; sim.psi = 0; placePlane(); } done(); if (!run) tagsFor(); } }
     if (gt === "retr" && !reduced()) {
-      const { r, st } = pin == null ? retractAt(now, retrT0) : { r: pin, st: pin < 0.02 ? "down" : pin > 0.98 ? "up" : "in" }; G.setRetract(r);
+      const { r, st } = pin == null ? retractAt(S.resting() ? retrT0 + (RET_PERIOD - .1) * 1000 : now, retrT0) : { r: pin, st: pin < 0.02 ? "down" : pin > 0.98 ? "up" : "in" }; G.setRetract(r);
       if (st !== retrCap) { retrCap = st; F.caption(...RET_CAP[st]); }
     }
-    F.root.dataset.yaw = yaw.toFixed(2); cues(); return run || !!tr || (gt === "retr" && !reduced()); }, { idle: true });
+    F.root.dataset.yaw = yaw.toFixed(2); cues(); return run || !!tr || (gt === "retr" && !reduced() && !S.resting()); }, { idle: true });
   const cgOn = () => gt === "tri" || gt === "tail";
   const viewFor = () => { if (run || go.dataset.done) return SWERVEV; return VIEW[gt]; };   // the end of a swerve stays on the runway until Reset
   const pick = TYPES ? chips(F.ctrl, [["tri", "Tricycle"], ["tail", "Tailwheel"], ["retr", "Retractable"], ["float", "Floats"], ["ski", "Skis"]], gt, (v) => { gt = v; if (cgOn()) cs = v === "tri" ? "ahead" : "behind"; reset(); }, { label: "Gear type" })
@@ -167,7 +167,7 @@ export function mount(host, opts = {}) {
     const on = cgOn(); [drop, ring, axle].forEach((l) => (l.opacity = on ? 0.9 : 0)); path.opacity = 0;
     G.mode(gt); G.setRetract(0); retrCap = ""; retrT0 = performance.now();
     S.highlight(HL[gt]);
-    tagsFor(); if (!back) S.setView(viewFor()); else if (tr) tr.view = viewFor(); S.setFlow(gt === "retr" && !reduced());
+    tagsFor(); if (!back) S.setView(viewFor()); else if (tr) tr.view = viewFor(); S.setFlow(gt === "retr" && !reduced(), undefined, { settle: 7000, canRest: now => retractAt(now, retrT0).st === "down" });
     cornerFor();
     if (!on) { const [big, lab, txt] = OTHER[gt]; swerveBtn(false); F.caption(big, lab); F.explain(`${rich(txt)} <span class="src">PHAK 7${gt === "retr" ? " · 14 CFR 61.1, 61.31(e)" : ""}</span>`); S.kick(); return; }
     swerveBtn(true); go.textContent = "Start a swerve";

@@ -19,12 +19,12 @@ export const SCEN = {
           ["The arriving pilot agreeing I can go.", "poor", "A radio agreement still leaves the other traffic and the spacing unverified."]] }],
       deb: "Scan final even on a quiet frequency. Someone on the way in may never hear your call." },
     { id: "taxi", t: "A runway change", reading: "gl4/incursion", acs: ["PA.II.D.R2", "PA.II.D.R4"], src: "AIM 4-3-18 · 14 CFR 91.129(i) · PHAK 14",
-      set: "You usually depart on Runway 27. Today Ground says, “Runway Nine, taxi via Bravo, hold short of Runway One Eight.” You see a red 18–36 sign ahead.",
+      set: "You usually depart on Runway 27. Today Ground says, “Runway Niner, taxi via Bravo, hold short of Runway One Eight.” You see a red 18–36 sign ahead.",
       steps: [
         { q: "Which readback will you give with your call sign?", o: [
-          ["“Runway Nine via Bravo, hold short of Runway One Eight.”", "best", "You confirmed both the assigned runway and the specific runway you must stop before. Check the diagram before moving."],
+          ["“Runway Niner via Bravo, hold short of Runway One Eight.”", "best", "You confirmed both the assigned runway and the specific runway you must stop before. Check the diagram before moving."],
           ["“Runway Two Seven via Bravo, hold short of Runway One Eight.”", "poor", "Runway 27 is the familiar departure. Ground assigned the other direction today."],
-          ["“Runway Nine via Bravo, hold short of Runway Three Six.”", "poor", "Both numbers mark the same pavement. Read back the runway Ground named so a mix-up is easy to catch."]] },
+          ["“Runway Niner via Bravo, hold short of Runway Three Six.”", "poor", "Both numbers mark the same pavement. Read back the runway Ground named so a mix-up is easy to catch."]] },
         { q: "On Bravo, the hold line comes up sooner than you expected. You’re unsure where you are. What next?", o: [
           ["Stop short and ask Ground for help.", "best", "Stay clear of the line. Give your last known position and ask for progressive taxi if you need directions one turn at a time."],
           ["Follow the trainer ahead across it.", "poor", "That pilot may have a crossing clearance. You still have a hold-short instruction."],

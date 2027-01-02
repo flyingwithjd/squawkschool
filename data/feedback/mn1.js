@@ -1,5 +1,7 @@
+import rev from "../revisions/mn1.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "mn1-01": {
     "A magnetic direction indicator": "Save magnetic direction for the second M, near the end of FLAMES. The first M sits among the engine instruments. Check manifold pressure for each altitude engine.",
     "A mixture position indicator": "The mixture control changes the fuel and air mix. The gauge you need for an altitude engine measures pressure in the intake manifold. That’s the first M.",
@@ -148,3 +150,5 @@ export default {
     "Report the interruption to the tower": "A radio call won’t arrest the airspeed loss. Fly the airplane first. Recover the intended climb attitude and airspeed, verify a safe path, then talk to the tower as needed."
   }
 };
+
+export default applyFeedback(notes, rev);

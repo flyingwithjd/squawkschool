@@ -1,3 +1,5 @@
+import rev from "../revisions/rc1.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "rc1-02": ["You’re Skyhawk N7426J. Ground shortened your identification to “Skyhawk Two Six Juliet.” How should you identify yourself on the first call to Tower?","“Skyhawk Seven Four Two Six Juliet”","“Skyhawk Two Six Juliet”","The new controller needs an unambiguous identification. Return to the full callsign for first contact. Let that controller initiate any shortening and watch for similar callsigns.","AIM 4-2-3, 4-2-4"],
@@ -55,3 +57,5 @@ export const diagrams = [
   ["ap3/hold","holdmarks","Is the tail clear?",["rc1-19"],{"initial":{"exit":"mains"}}],
   ["rc1/lost","lightgun","Flashing green in flight",["rc1t-02"],{"draft":{"state":{"where":"air","k":"fg"}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

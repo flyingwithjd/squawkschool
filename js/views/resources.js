@@ -7,6 +7,7 @@ import { S, save, importJSON, reset, saveFailed } from "../core/store.js?v=026ef
 import { ktHistory, ktDay } from "../core/kthist.js?v=026efb1c50";
 import { exportProgress, lastExport, keepStorage, storageKept } from "../core/backup.js?v=026efb1c50";
 import { STARTS, chooseStart } from "./onboarding.js?v=026efb1c50";
+import { mode3d, setMode3d } from "../viz/index.js?v=026efb1c50";
 import { page, foot } from "./layout.js?v=026efb1c50";
 
 export function tools(host) {
@@ -89,7 +90,9 @@ export function settings(host) { const p = page(host); const st = S();
     [[false, "Optional"], [true, "Always ask"]], !!st.settings.alwaysRate, v => { S().settings.alwaysRate = v; save(); });
   const c5 = group("Where to start the course", "The home page suggests lessons from this point on.",
     STARTS.map(s => [s.unit, s.title]), st.settings.startAt || STARTS[0]?.unit, chooseStart);
-  p.append(c3, c4, c5, c2); p.insertAdjacentHTML("beforeend", `<div class="card"><span class="label">How reviews work</span><div class="prose mt" style="font-size:16px"><p>${readinessRule}</p>
+  const c6 = group("3D diagrams", "Lighter shows a still picture first and loads the interactive 3D view when you ask. Automatic does that on slow connections or to save data. This choice applies to this device.",
+    [["", "Automatic"], ["ask", "Lighter"], ["auto", "Always 3D"]], mode3d(), setMode3d);
+  p.append(c3, c4, c5, c6, c2); p.insertAdjacentHTML("beforeend", `<div class="card"><span class="label">How reviews work</span><div class="prose mt" style="font-size:16px"><p>${readinessRule}</p>
     <p>${reviewRule}</p>
     <p>${blindRule} Timed exams can include topics scheduled for later. An early correct answer can’t raise readiness or clear a blind spot.</p><p>Choose <b>Finish page</b> at the end of each reading to unlock its questions. A lesson counts as <b>Read</b> when you finish its pages and as <b>Checked</b> once you’ve answered a question on each of its core topics. You can skip a check and return later.</p><p><strong>Flight Lab.</strong> ${labRule}</p></div></div>`);
   p.insertAdjacentHTML("beforeend", foot()); }

@@ -1,5 +1,7 @@
+import rev from "../revisions/fl2.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "fl2-01": {
     "About 50%": "An even split takes your eyes off traffic half the time. With a clear horizon, aim for about 90% outside. Glance in to check a specific result, then resume scanning.",
     "About 10%": "That small share is about what the instruments get. Spend roughly 90% outside, comparing the cowling and wings with the horizon and looking for other aircraft.",
@@ -90,3 +92,5 @@ export default {
     "It becomes twice as large": "Doubling speed doubles the distance covered each second. At the same bank it also doubles the time needed to turn through 90°. Those two factors multiply, giving four times the radius."
   }
 };
+
+export default applyFeedback(notes, rev);

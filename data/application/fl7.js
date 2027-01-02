@@ -1,3 +1,5 @@
+import rev from "../revisions/fl7.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl7-01": ["In the 172SPHBUS-04 example, the limits are 175 RPM on either magneto and 50 RPM difference. Your drops are 90 and 160 RPM. How does the difference compare with its limit?","The difference exceeds its limit by 20 RPM",null,"Each drop is within 175 RPM, but 160 − 90 is 70 RPM. That’s 20 RPM over the allowed difference. Resolve the discrepancy before flight. Verify the limits in your airplane’s handbook.","172SPHBUS-04 §4"],
@@ -29,13 +31,15 @@ export const situations = {
 export const diagrams = [
   ["gl2/ignition","magcheck","Compare two magneto limits",["fl7-01"],{"draft":{"fault":"limit","pos":"BOTH"}}],
   ["fl4/dec","worked","Airspeed outside the approach brief",["fl7-02"],{"initial":0}],
-  ["fl10/other","worked","A skidding turn onto final",["fl7-04"],{"initial":0}],
+  ["fl3/spin","spin","Spin or spiral dive",["fl7-04"]],
   ["gl3/lift","aoa","Airflow beyond the stall angle",["fl7-05"],{"initial":{"angle":18}}],
   ["em1/fly","mnemo","Glide speed and a landing site",["fl7-06"],{"draft":{"bySet":{"abcde":{"open":[true,true]}}}}],
   ["fl6/point","groundref","Circling in a 20 kt south wind",["fl7-07"],{"draft":{"track":{"mode":"point","from":180,"kt":20,"u":0,"fly":false}}}],
   ["fl1/taxi","taxi-corner","Southwest wind through a taxi turn",["fl7-08"],{"draft":{"from":"SW","track":"0"}}],
   ["gl3/drag","experiment","How slow flight changes power required",["fl7-09"],{"initial":{"u":65}}],
-  ["fl5/fwd","slip","Forward slip in a left crosswind",["fl7-10"],{"draft":{"slip":{"mode":"fwd","kt":-10}}}],
+  ["fl5/fwd","slip","Flying a forward slip",["fl7-10"]],
   ["gl17/stress","sleep-log","Sleep over several nights",["fl7-11"],{"initial":{"week":"short"}}],
   ["fl4/exec","leftturn","Go-around with landing trim",["fl7-12"],{"initial":{"mode":"trim"}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

@@ -1,5 +1,7 @@
+import rev from "../revisions/em2.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "em2-01": {
     "Master switch to OFF": "The master controls electrical power. Fuel can still reach a hot engine compartment with the master off. Start with mixture at idle cutoff, close the fuel shutoff and continue the engine fire checklist through a forced landing.",
     "Fuel selector valve to BOTH": "Selecting BOTH allows fuel from either tank to feed the system. A fire calls for stopping that supply. Move the mixture to idle cutoff, close the shutoff and continue the checklist. Leave the engine off."
@@ -93,3 +95,5 @@ export default {
     "How far you can continue on the fuel still aboard": "You could have hours of fuel and lose essential lights or radios much sooner. Follow the electrical checklist, reduce loads as directed and plan a timely landing that accounts for weather and possible equipment loss."
   }
 };
+
+export default applyFeedback(notes, rev);

@@ -19,6 +19,8 @@ for (const id of ORDER) {
 const questions = new Set(), targets = new Set();
 for (const key of sections.keys()) {
   const items = await questionsFor(key);
+  // Hands-on skill pages carry their own practice cases.
+  if (!items && sections.get(key).viz?.type === "skill") continue;
   assert.ok(items?.length && items.length <= 3, key);
   assert.equal(new Set(items.map(([path])=>path)).size, items.length, key);
   for (const [target, question, answer, pane=1, initial] of items) {

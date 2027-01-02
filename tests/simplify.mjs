@@ -68,8 +68,8 @@ const BAN = /study plan|test date|minutes a day|min a day|daily goal|goal settin
   if (await startBtn.count()) { await startBtn.click(); await pg.waitForTimeout(700);
     ok(await pg.locator(".qend").count() === 1, "FAA-style test: stop control present in the header");
     const g = await pg.evaluate(() => { const e = document.querySelector(".qend"), r = e.getBoundingClientRect(); return { top: r.top, right: r.right, w: innerWidth }; }); ok(g.top < 260 && g.right > g.w * 0.7, "stop control sits in the top-right corner");
-    await pg.locator(".qend").click(); await pg.waitForTimeout(300); ok(/Tap again/i.test(await pg.locator(".qend").innerText()), "stop needs a second tap");
-    await pg.locator(".qend").click(); await pg.waitForTimeout(900);
+    await pg.locator(".qend").click(); await pg.waitForTimeout(300); ok(await pg.locator(".exam-submit").count() === 1, "stop opens the answer sheet before grading");
+    await pg.locator(".exam-submit").click(); await pg.waitForTimeout(900);
     const done = pg.locator("button", { hasText: /^Done$/ }); ok((await done.count()) > 0, "FAA-style test result has Done");
     if (await done.count()) { await done.first().click(); await pg.waitForTimeout(900); t = await text(pg); ok(/Your last test|Last test/i.test(t) && (await pg.locator(".qtext").count()) === 0, "Done returns to the test start screen"); } }
   // practice session: End session placement + two taps

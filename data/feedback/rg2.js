@@ -1,5 +1,7 @@
+import rev from "../revisions/rg2.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "rg2-02": {
     "Deviate from Part 91 only with prior ATC approval": "Act immediately, deviating from Part 91 only as necessary. If you depart from an ATC instruction or clearance, notify ATC as soon as possible. For a clearance deviation, also obtain an amended clearance.",
     "Deviate from a clearance but follow every Part 91 rule": "A clearance is just one part of the problem. An emergency descent might also require going below a minimum altitude. Section 91.3 lets the PIC deviate from any Part 91 rule only as far as the emergency requires."
@@ -114,3 +116,5 @@ export default {
     "By the end of next May": "An annual can satisfy the 100-hour rule. A routine 100-hour entry in May leaves the previous July annual in place. Check the inspection type in the log and plan the annual by July 31 this year."
   }
 };
+
+export default applyFeedback(notes, rev);

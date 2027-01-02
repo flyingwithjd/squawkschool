@@ -2,10 +2,8 @@
 // the 3D airplane moves its surfaces and responds gently about each axis. Secondary mode: trim and flaps.
 import { drawYoke,drawPedals } from "./cockpit-inputs.js?v=026efb1c50";
 import { frame, chips } from "./base.js?v=026efb1c50";
-import { planeStage } from "./planestage.js?v=026efb1c50";
 import { trimFlaps } from "./trimflaps.js?v=026efb1c50";
 import { h, s, clamp, reduced } from "../core/util.js?v=026efb1c50";
-import { tags3d,surfaceLabel } from "./tags3d.js?v=026efb1c50";
 // model signs: ail>0 = roll right; elev<0 = trailing edge up (nose up); rud>0 = right rudder; trim>0 = tab TE down (nose-up trim); steer>0 = nosewheel left
 // Shared drag-and-spring behaviour for the drawn cockpit controls: drag moves them, release springs them back to neutral.
 function springy(box, { get, set, fromDown, fromMove, keys }) {
@@ -95,6 +93,7 @@ function trimWheel(parent, { onchange }) {
   parent.append(box); draw(); return { set, box };
 }
 
+let tags3d, surfaceLabel;
 function surfaceCues(stage,S,select){
   const tags=tags3d(stage);
   // From behind, the cabin can hide the nose. Compare the airplane's
@@ -178,7 +177,16 @@ function surfaceCues(stage,S,select){
     }
   };
 }
-export function mount(host, { mode = "primary", initial } = {}) {
+export async function mount(host, { mode = "primary", initial } = {}) {
+  // Trim and flaps are a flat side section and need no 3D renderer.
+  if (mode !== "primary") {
+    const F = frame(host, { cls: "tall", corners: { tl: "Trim and flaps", tr: "PHAK 6 · POH 7" } });
+    const off = trimFlaps({ ...F, chipsApi: (opts, val, fn, label) => chips(F.ctrl, opts, val, fn, { label }) }, { initial, wheel: (fn) => trimWheel(F.stage, { onchange: fn }) });
+    return { destroy() { off(); F.destroy(); } };
+  }
+  const [{ planeStage }, labels] = await Promise.all([import("./planestage.js?v=026efb1c50"), import("./tags3d.js?v=026efb1c50")]);
+  if (!host.isConnected) return null;
+  ({ tags3d, surfaceLabel } = labels);
   const F = frame(host, { cls: "tall", corners: { tl: mode === "primary" ? "Primary flight controls" : "Trim and flaps", tr: mode === "primary" ? "Drag the yoke and pedals" : "PHAK 6 · POH 7" } });
   // Allow 30 ft of vertical travel at the pivot for a banked wingtip.
   // On a phone the wingspan sets the distance instead.
@@ -281,10 +289,6 @@ export function mount(host, { mode = "primary", initial } = {}) {
     }
     if(initial?.preset==="roll")yoke.set(1,0);
     else update();
-  } else {
-    // trim and flaps share this one 3D stage; the trim wheel sits on its left
-    const off = trimFlaps({ ...F, chipsApi: (opts, val, fn, label) => chips(F.ctrl, opts, val, fn, { label }) }, S, { initial, wheel: (fn) => trimWheel(F.stage, { onchange: fn }) });
-    cleanup.push(off);
   }
   return { destroy() { cleanup.forEach((f) => f()); S.destroy(); F.destroy(); } };
 }

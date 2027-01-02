@@ -181,7 +181,7 @@ export function mount(host,opts={}){
     view.manual(missed);
     view.draw(plot.getAttribute("aria-label").replace(/^Rear view\. /,""));
     if(cross&&!view.active) {
-      clock??=sceneClock(F);
+      clock??=sceneClock(F,{quiet:true});
       const spirals=plot.querySelectorAll("[data-core]");
       clock.update=time=>{for(const core of spirals)core.setAttribute("transform",`rotate(${(time*110*Number(core.dataset.core))%360})`);};
       clock.update(clock.seconds);

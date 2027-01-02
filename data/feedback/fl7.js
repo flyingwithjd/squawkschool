@@ -1,5 +1,7 @@
+import rev from "../revisions/fl7.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "fl7-01": {
     "Depart if RPM returns to normal on BOTH": "Selecting L checks the left ignition system alone. The other system can hide a fault on BOTH. The 250 RPM drop exceeds this handbook’s limit by 100 RPM. Stay on the ground and have it checked.",
     "Try a lower run-up RPM to reduce the drop": "The limit applies at the prescribed run-up setting. A smaller drop at lower RPM would leave the original 250 RPM drop unexplained. It’s 100 RPM over this airplane’s limit, so cancel the takeoff and get it checked."
@@ -56,3 +58,5 @@ export default {
     "Retract full flaps in one step to improve the climb": "Retracting full flaps all at once can cost lift close to the ground. Reduce angle of attack immediately, control the pitch-up and yaw, then follow the airplane’s go-around procedure for flap retraction."
   }
 };
+
+export default applyFeedback(notes, rev);

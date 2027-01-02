@@ -7,9 +7,9 @@ import { frame, chips } from "./base.js?v=026efb1c50";
 import { placeProjected } from "./label-layout.js?v=026efb1c50";
 import { planeStage } from "./planestage.js?v=026efb1c50";
 import { reduced } from "../core/util.js?v=026efb1c50";
-import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 // One possible passage over a U.S. airport. The trend and the wind shift
 // matter more than a particular compass direction. See AWH 11.3.
 const WX = {
@@ -34,8 +34,10 @@ const WX = {
 const ROWS = [["Wind",3], ["Clouds",0], ["Weather",1], ["Visibility",2], ["Air",4], ["Pressure",5]];
 const INK = 0xd4e8ff, ACC = 0x63abff, RED = 0xff8c78, GOLD=0xffcc63;
 const XW = 46, ZD = 9, TOPY = 31;   // the slab: x from -XW (west) to +XW (east), z from -ZD to +ZD; y up
-// frontal surface profiles (x at height y), ground contact at x = 0
-const PROF = { cold: [[0, 0], [-3, 5], [-7, 10], [-14, 16], [-25, 21], [-40, 24.5]], warm: [[0, 0], [10, 2], [20, 4.3], [30, 7], [40, 10.5], [XW, 13]] };
+// frontal surface profiles (x at height y). The first point is the ground
+// contact. The warm front starts west of center to stretch its wedge.
+const WX0 = -21;
+const PROF = { cold: [[0, 0], [-3, 5], [-7, 10], [-14, 16], [-25, 21], [-40, 24.5]], warm: [[WX0, 0], [-8, 1.9], [6, 4.1], [20, 6.6], [34, 9.4], [XW, 12]] };
 // Overlapping lobes form a connected tower, a spreading anvil or
 // broad sheets as seen in profile. Radii and heights are in section units.
 const CLOUDS = {
@@ -51,17 +53,24 @@ const CLOUDS = {
       puffs:[[-36,8,0,2.5],[-33,8,1,3.6],[-29,8,0,3],[-31,10,0,3.3],[-27,8,-1,2],[-23,8,0,1.5]] }
   ],
   warm: [
-    { name:"Nimbostratus", tag:[-3,11,0], flat:.5, storm:true,
-      puffs:[[-1,5,0,4.6],[5,5,1,6],[11,5.8,-1,6],[17,6.5,0,4.6],[21,7.4,0,3]] },
-    { name:"Altostratus", tag:[20,16,0], flat:.39,
-      puffs:[[20,9.8,0,6],[28,10.6,0,6],[34,11.7,0,4.8]] },
-    { name:"Cirrostratus", tag:[34,21,0], flat:.22,
-      puffs:[[31,15.8,0,5],[37,16.5,1,5],[41,17,0,3]] },
-    { name:"Cirrus", tag:[38,27,0], wisps:[[35,21],[39,22],[41,20.5]] }
+    // PHAK 12: stratocumulus and possible showers behind the front,
+    // stratiform cloud and drizzle as it passes.
+    { name:"Stratocumulus", tag:[-36,13.6,0], flat:.95, base:8.4,
+      puffs:[[-43,8.8,0,2.3],[-40.4,9,1,2.9],[-37.6,8.8,-.5,2.4],[-33.4,8.9,0,2.4],[-30.8,9.1,1,3],[-28.2,8.8,0,2.1]] },
+    { name:"Stratus", tag:[-24,6.2,0], flat:.3, base:2.3,
+      puffs:[[-24.5,2.9,0,3.4],[-21,3,1,4],[-17.5,3.2,0,3.2]] },
+    { name:"Nimbostratus", tag:[-6,11.8,0], flat:.5, storm:true,
+      puffs:[[-12.5,4.8,0,4.4],[-7,5.3,1,6],[-.5,6.2,-1,6],[5.5,7.1,0,4.8],[9.5,7.9,0,3]] },
+    { name:"Altostratus", tag:[8,15.5,0], flat:.36,
+      puffs:[[8,10.8,0,5.5],[15,11.6,0,6.5],[22.5,12.6,1,5.8],[28,13.5,0,4]] },
+    { name:"Cirrostratus", tag:[17,20.5,0], flat:.22,
+      puffs:[[22,17.4,0,5],[29,18.1,1,6],[36,18.8,0,5.5],[41.5,19.3,0,3.5]] },
+    { name:"Cirrus", tag:[19,26.5,0], wisps:[[29,24.2,0],[36,26.8,1],[40.5,23.6,-1]] }
   ]
 };
-const RAIN = { cold: [-1, 10, 6, 1.6, "Heavy showers"], warm: [1, 19, 3, 0.7, "Steady rain"] };   // x0, x1, top y, streak speed scale, label
-const YOU = { cold: { before: 37, at: 0, after: -38 }, warm: { before: 13, at: 0, after: -34 } };
+const RAIN = { cold: [-1, 10, 6, 1.6, "Heavy showers"], warm: [-14, 8, 3.4, 0.7, "Steady rain"] };   // x0, x1, top y, streak speed scale, label
+const SHOWERS = { warm: [[-42, -38.5, 8.2, 14], [-24, -18, 2.3, 7]] };   // extra bands: x0, x1, top y, streaks
+const YOU = { cold: { before: 37, at: 0, after: -38 }, warm: { before: -5, at: WX0, after: -36 } };
 export function mount(host, opts = {}) {
   const F = frame(host, { cls: "capin fr3d", corners: { tl: "Cold front ▶", tr: "Not to scale" } });
   const still = reduced();
@@ -84,13 +93,13 @@ export function mount(host, opts = {}) {
   const coldFill = new T.MeshBasicMaterial({color:ACC,transparent:true,opacity:.095,side:T.DoubleSide,depthWrite:false});
   const surfMat = new T.MeshBasicMaterial({color:0x305988,transparent:true,opacity:.31,side:T.DoubleSide,depthWrite:false});
   const unitLobe=new T.SphereGeometry(1,10,8).toNonIndexed().attributes.position;
-  const mWisps = lm(INK, 1.4, .88);
+  const mWisps = lm(0xf4f9ff, 2.2, .95), mWispsF = lm(INK, 1.3, .6);
   function cloud(c) {
     const verts=[], edges=[], colors=[];
     const lo=new T.Color(c.storm?0x20344b:0x314d6c), hi=new T.Color(c.storm?0x799dbc:0xabc8e4);
     const tint=new T.Color();
     // Keep tower bases level as the vertical exaggeration changes.
-    const floor=c.flat?1:c.storm?5:4.8;
+    const floor=c.base??(c.flat?1:c.storm?5:4.8);
     const p=unitLobe;
     function lobe([x,y,z,r],flat){
       const h=flat*.72;
@@ -148,15 +157,27 @@ export function mount(host, opts = {}) {
     const g = new T.BufferGeometry(), vs = []; for (let i = 0; i + 1 < P.length; i++) { const [a, b] = [P[i], P[i + 1]]; vs.push(a[0], a[1], -ZD, b[0], b[1], -ZD, b[0], b[1], ZD, a[0], a[1], -ZD, b[0], b[1], ZD, a[0], a[1], ZD); }
     g.setAttribute("position", new T.Float32BufferAttribute(vs, 3)); const sm = new T.Mesh(g, surfMat); sm.renderOrder = 2; dyn.add(sm);
     // the cold-air wedge: a faint blue fill of the cross-section under the frontal surface, on both faces
-    const sh = new T.Shape(); sh.moveTo(0, 0); P.forEach(([x, y]) => sh.lineTo(x, y)); const end = P[P.length - 1]; sh.lineTo(end[0] < 0 ? -XW : XW, end[1]); sh.lineTo(end[0] < 0 ? -XW : XW, 0); sh.lineTo(0, 0);
+    const sh = new T.Shape(); const x0=P[0][0]; sh.moveTo(x0, 0); P.forEach(([x, y]) => sh.lineTo(x, y)); const end = P[P.length - 1]; sh.lineTo(end[0] < 0 ? -XW : XW, end[1]); sh.lineTo(end[0] < 0 ? -XW : XW, 0); sh.lineTo(x0, 0);
     for (const z of [ZD, -ZD]) { const m = new T.Mesh(new T.ShapeGeometry(sh), coldFill); m.position.z = z; m.renderOrder = 2; dyn.add(m); }
     segs(poly(P.map(([x, y]) => [x, y, ZD])), mSurf, dyn); segs(poly(P.map(([x, y]) => [x, y, -ZD])), mSurfF, dyn);
     const zs = []; for (let i = 1; i < P.length; i++) zs.push([[P[i][0], P[i][1], -ZD], [P[i][0], P[i][1], ZD]]); segs(zs, mSurfF, dyn);
     // weather-map symbol along the front on the ground: blue triangles (cold) pointing east, red half-circles (warm)
     for (let z = -ZD + 3; z <= ZD - 3; z += 6) { if (kind === "cold") { const t = new T.BufferGeometry(); t.setAttribute("position", new T.Float32BufferAttribute([0, 0.1, z - 1.6, 2.6, 0.1, z, 0, 0.1, z + 1.6], 3)); const m = new T.Mesh(t, symFill); m.material.side = T.DoubleSide; dyn.add(m); }
-      else { const c = new T.CircleGeometry(1.6, 16, -Math.PI / 2, Math.PI); c.rotateX(-Math.PI / 2); c.translate(0, 0.1, z); const m = new T.Mesh(c, symFillR); m.material.side = T.DoubleSide; dyn.add(m); } }
-    segs([[[0, 0.08, -ZD], [0, 0.08, ZD]]], kind === "cold" ? mSym : mSymR, dyn);
-    CLOUDS[kind].forEach((c) => { if (c.wisps) { const w = []; c.wisps.forEach(([x, y]) => { w.push(sy([[x - 3, y, 0], [x + 2, y + 1.2, 0]]), sy([[x + 2, y + 1.2, 0], [x + 3.5, y + 0.4, 0]])); }); segs(w, mWisps, dyn); } else cloud(c); tag(c.name, c.tag); });
+      else { const c = new T.CircleGeometry(1.6, 16, -Math.PI / 2, Math.PI); c.rotateX(-Math.PI / 2); c.translate(x0, 0.1, z); const m = new T.Mesh(c, symFillR); m.material.side = T.DoubleSide; dyn.add(m); } }
+    segs([[[x0, 0.08, -ZD], [x0, 0.08, ZD]]], kind === "cold" ? mSym : mSymR, dyn);
+    // Cirrus: hooked streaks, each a small bundle of curved filaments.
+    function wisps(list) {
+      const core=[], fine=[];
+      for(const [x,y,z] of list) for(const [dx,dy,len] of [[0,0,1],[-1.4,-.9,.8],[1.2,.8,.7]]) {
+        const pts=Array.from({length:13},(_,i)=>{
+          const t=i/12, hook=Math.max(0,(t-.72)/.28);
+          return [x+dx+len*(9*t-5-1.1*hook*hook), (y+dy+len*(2.2*t*t+.35*Math.sin(hook*Math.PI*.8)))*ys, z];
+        });
+        (len===1?core:fine).push(...poly(pts));
+      }
+      segs(fine,mWispsF,dyn); segs(core,mWisps,dyn);
+    }
+    CLOUDS[kind].forEach((c) => { if (c.wisps) wisps(c.wisps); else cloud(c); tag(c.name, c.tag); });
     // air flow along the surface: warm air (red dashes) and cold air (blue dashes) near the ground
     const fy = (x) => { for (let i = 0; i + 1 < P0.length; i++) { const [a, b] = [P0[i], P0[i + 1]]; if ((x - a[0]) * (x - b[0]) <= 0) return a[1] + (b[1] - a[1]) * ((x - a[0]) / (b[0] - a[0] || 1)); } return P0[P0.length - 1][1]; };
     function wind(pts,warm){
@@ -179,15 +200,17 @@ export function mount(host, opts = {}) {
       tag("Warm air",[32,23,0],"big warm");
       tag("Cold air",[-16,6.5,ZD],"big");
     } else {
-      wind([[-44,3,ZD],[-20,4,ZD],[2,3,ZD],[16,fy(16)+2,ZD],[30,fy(30)+2,ZD],[44,fy(44)+2,ZD]],true);
-      wind([[44,1.2,ZD],[24,1.2,ZD],[8,1.2,ZD]]);
-      tag("Gentle slope",[27,1.6,ZD],"acc");
-      tag("Warm air",[-26,16,0],"big warm");
-      tag("Cold air",[39,5,0],"big");
+      wind([[-44,1.4,ZD],[-27,1.4,ZD],[-16,fy(-16)+1.3,ZD],[4,fy(4)+1.5,ZD],[24,fy(24)+1.6,ZD],[44,fy(44)+1.6,ZD]],true);
+      wind([[44,1.2,ZD],[22,1.2,ZD],[2,1.2,ZD]]);
+      tag("Gentle slope",[17,fy(17),ZD],"acc");
+      tag("Warm air",[-22,22,0],"big warm");
+      tag("Cold air",[38,4.4,ZD],"big");
     }
     F.corner("tl", kind === "cold" ? "Cold front ▶" : "Warm front ▶");
     // rain streaks under the main cloud: short lines that fall and wrap
     const [r0, r1] = RAIN[kind]; rainN = kind==="cold"?92:45; rainSeed = Array.from({ length: rainN }, (_, i) => [r0 + Math.random() * (r1 - r0), Math.random(), (Math.random() * 2 - 1) * ZD * 0.8]);
+    for (const [a, b, h, n] of SHOWERS[kind] || []) for (let i = 0; i < n; i++) rainSeed.push([a + Math.random() * (b - a), Math.random(), (Math.random() * 2 - 1) * ZD * 0.4, h]);
+    rainN = rainSeed.length;
     rain = segs(Array.from({ length: rainN }, () => [[0, 0, 0], [0, 1, 0]]), mRain, dyn); rainArr = rain.geometry.attributes.instanceStart.data;
     // Move only the small field marker when the student changes position.
     you=segs([ [[-3,.4,ZD],[3,.4,ZD]], [[0,.4,ZD],[0,5.4,ZD]],
@@ -200,7 +223,7 @@ export function mount(host, opts = {}) {
     fieldAnchor[0]=you.position.x=YOU[kind][pos];
     S.kick();
   }
-  const rainUpd = (now) => { if (!rainArr) return; const [, , top0, sp] = RAIN[kind], top = top0 * ys; const t = still ? 0.4 : now / 1000; for (let i = 0; i < rainN; i++) { const [x, ph, z] = rainSeed[i]; const f = (ph + t * 0.55 * sp) % 1, y = top * (1 - f); rainArr.array.set([x - 0.3, y, z, x, Math.max(0, y - 1.3), z], i * 6); } rainArr.needsUpdate = true; };
+  const rainUpd = (now) => { if (!rainArr) return; const [, , top0, sp] = RAIN[kind], top = top0 * ys; const t = still ? 0.4 : now / 1000; for (let i = 0; i < rainN; i++) { const [x, ph, z, h] = rainSeed[i]; const f = (ph + t * 0.55 * sp) % 1, y = (h ? h * ys : top) * (1 - f); rainArr.array.set([x - 0.3, y, z, x, Math.max(0, y - 1.3), z], i * 6); } rainArr.needsUpdate = true; };
   // camera: fit the slab and the tallest cloud on any stage size
   const cam = new T.PerspectiveCamera(30, 1, 0.1, 4000);
   function fit(dur = 1) { const r = F.stage.getBoundingClientRect(); if (!r.width) return; const asp = r.width / Math.max(1, r.height - 34);  
@@ -235,7 +258,7 @@ export function mount(host, opts = {}) {
   S.animate((now) => { const r = S.renderer.getDrawingBufferSize(new T.Vector2()); if (r.x !== res.x || r.y !== res.y) { res.copy(r); mats.forEach((m) => m.resolution.copy(res)); }
       // the drifting dashes: shift every dashed material each frame (the slide lines move west, the flows along their direction)
       if (!still) { const ph = now / 900; mats.forEach((m) => { if (m.dashed) m.dashOffset = -ph * (m.dashSize + m.gapSize); }); }
-      rainUpd(now); placeTags(); return !still; }, { idle: still });
+      rainUpd(now); placeTags(); return !still; }, { idle: still, ambient: !still });
   return {destroy(){
     observer.disconnect();
     tags.forEach(({e})=>e.remove());

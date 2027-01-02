@@ -36,40 +36,42 @@ await diagramTest(async({open,press,fit})=>{
     assert.match(await fig.locator(".stage svg").getAttribute("aria-label"),expr);
   };
   const set=async v=>press(fig.locator(`[data-v="${v}"]`));
-  await check(/45°.*1.41 G.*57 knots/);
-  await set("60");await check(/60°.*2.00 G.*68 knots/);
-  await set("unload");await check(/60°.*1.00 G.*50%.*48 knots/);
+  await check(/45°.*1.41 G.*63 knots calibrated.*57 knots indicated/);
+  await set("60");await check(/60°.*2.00 G.*75 knots calibrated.*68 knots indicated/);
+  await set("unload");await check(/60°.*1.00 G.*50%.*53 knots calibrated.*48 knots indicated/);
   // No CG button to press when the two handbook rows are identical.
   assert.equal(await fig.locator('[data-v="aft"], [data-v="forward"]').count(),0);
   const shown=()=>fig.locator(".stage svg").textContent();
-  const both=async(aft,fwd,units="KIAS")=>{
-    assert.match(await shown(),new RegExp(units+"Aft CG"+aft+"Fwd CG"+fwd));
-    const type=units==="KIAS"?"indicated":"calibrated";
-    await check(new RegExp(aft+" knots "+type+" at the aft.*"+fwd+" knots "+type+" at the forward"));
+  const both=async(aft,fwd,kias="—")=>{
+    assert.match(await shown(),new RegExp("KCAS"+aft+"/"+fwd+"KIAS"+kias));
+    await check(new RegExp(aft+" knots calibrated at the aft.*"+fwd+" knots calibrated at the forward"));
   };
-  await set("10");await both(42,43);
-  await set("level");await both(59,61);
-  await set("45");await both(50,51);
-  await set("full");await check(/48 knots indicated at both/);
-  assert.doesNotMatch(await shown(),/Aft CG/);
+  await set("10");await both(50,51,"42/43");
+  await set("level");await both(71,72,"59/61");
+  await set("45");await both(59,61,"50/51");
+  await set("full");await check(/57 knots calibrated at both.*48 knots indicated/);
+  assert.doesNotMatch(await shown(),/\d\/\d/);
 
   // Flap effects remain visible between handbook columns and never
   // interpolate an indicated speed or extrapolate above the table.
   const range=fig.locator("[type=range]");
   await range.fill("51");
-  await check(/Estimated stall speed 61 knots calibrated/);
-  await set("10");await both(63,64,"KCAS");
+  await check(/Estimated stall speed 61 knots calibrated.*No charted indicated speed/);
+  assert.match(await shown(),/KCAS61KIAS—/);
+  await set("10");await both(63,64);
   await set("up");await check(/Estimated stall speed 67 knots calibrated/);
   await range.fill("80");
   await check(/5.76 G.*Above/);
   assert.equal(await fig.locator('[aria-label="Flaps"] button:disabled').count(),3);
   await set("60");
-  await set("10");await both(59,61);
+  await set("10");await both(71,72,"59/61");
 
   const chart=await open("gl5/stallchart","figure.read-column");
   const table=chart.locator(".stall-column");
   const choose=async v=>press(chart.locator(`[data-v="${v}"]`));
-  const read=async()=>table.locator("td").evaluateAll(cells=>cells.map(cell=>Number(cell.textContent)));
+  // KCAS leads each pair on screen. Read back as KIAS, KCAS to match the printed cells.
+  const read=async()=>table.locator("td").evaluateAll(cells=>cells.map((_,i)=>Number(cells[i^1].textContent)));
+  assert.deepEqual((await table.locator("thead th").allTextContents()).slice(2),["KCAS","KIAS"]);
   for(const [bank,expected] of [
     [0,[48,53,42,50,43,51,40,48]],[30,[52,57,45,54,46,55,43,52]],
     [45,[57,63,50,59,51,61,48,57]],[60,[68,75,59,71,61,72,57,68]]

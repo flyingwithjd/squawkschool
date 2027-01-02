@@ -179,7 +179,7 @@ export async function workThrough(dialog,key,item,repeat=false) {
   const math=skill && mathIndex.find(t=>t.id===skill);
   // Bank lesson and reading location can differ. Load only the activity
   // for this bank lesson, and fetch the reading only when expanded.
-  const group=await loadPractice(item.lesson).catch(error=>{
+  const group=await loadPractice(item.lesson, item.id).catch(error=>{
     if(!math)throw error;
     return null; // The mental math practice still works independently.
   });

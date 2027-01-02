@@ -11,7 +11,7 @@ import { frame, chips, row } from "./base.js?v=026efb1c50";
 import { planeStage } from "./planestage.js?v=026efb1c50";
 import { modelKit, fitView } from "./section-models.js?v=026efb1c50";
 import { h, s, reduced } from "../core/util.js?v=026efb1c50";
-import * as THREE from "three";
+import * as THREE from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 import { T, L, C, hit, INK, GRAY, ACC } from "./kit.js?v=026efb1c50";
 import { dial, anim, toward, COL } from "./dial.js?v=026efb1c50";
 const POS = ["OFF", "R", "L", "BOTH", "START"], ANG = { OFF: -84, R: -42, L: 0, BOTH: 42, START: 84 };
@@ -169,7 +169,7 @@ export function mount(host, {draft = {}, initial} = {}) {
     const hot = (Fa.hot || "").toLowerCase();
     for (const k of ["r", "l"]) { const q = pl2[k], br = k === hot, grounded = !br && pos===(k==="l"?"R":"L"); q.whole.visible = !br; q.cut.forEach((m) => (m.visible = br)); q.ends.forEach((m) => (m.visible = br));
       q.mat.color.set(grounded ? 0xb9bcc3 : 0x55575d); }
-    if (now < labDirty || !lgDone) { labels(); lgDone = now >= labDirty; } }
+    if (now < labDirty || !lgDone || S.resting()) { labels(); lgDone = performance.now() >= labDirty; } }
   let lgDone = false; S.setFlow(true, (now) => scene3d(now));
   // strip: the key switch (tappable), the tach and the check log
   const strip = h("div", {class:"vstrip mag-readout"});

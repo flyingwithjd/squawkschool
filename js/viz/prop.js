@@ -11,7 +11,7 @@ import { buildPlane } from "./c172-model.js?v=026efb1c50";
 import { T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=026efb1c50";
 import { dial, anim, toward, COL } from "./dial.js?v=026efb1c50";
 import { s, h, reduced } from "../core/util.js?v=026efb1c50";
-import * as THREE from "three";
+import * as THREE from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 const RAD = 0.96, ST = [0.3, 0.6, 0.9], KT = 0.5144, D = Math.PI / 180, PITCH = 1.71, LOW = 12, HIGH = 26;
 export const fixedRpm = (thr, v) => 600 + thr * (1750 + 2.2 * v) + v * 0.8; // thr 0-1, v knots
 export const phi = (v, rpm, r) => Math.atan2(v * KT, (Math.max(rpm, 1) / 60) * 2 * Math.PI * r) / D;

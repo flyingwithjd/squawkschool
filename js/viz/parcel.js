@@ -51,7 +51,8 @@ function chart(env,state) {
 
 export function mount(host,{initial}={}) {
   const {F,svg,draw}=weatherWindow(host,"parcel","Lift to 3,000 ft",285,"AWH 13");
-  const clock=sceneClock(F);
+  // Rest with the parcel at its final height.
+  const clock=sceneClock(F,{ambient:14000,canRest:t=>t%8>6.9&&t%8<7.4,onWake:c=>{c.seconds=0;}});
   const start=initial?.env;
   let env=Number.isFinite(start)&&start>=-1&&start<=4&&Number.isInteger(start*2)?start:2;
   let sat=initial?.mode==="sat";

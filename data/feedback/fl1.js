@@ -1,5 +1,7 @@
+import rev from "../revisions/fl1.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "fl1-01": {
     "Measure how much fuel remains in each tank": "A nearly empty tank can still fill a sample cup. Verify quantity separately in each tank. Use every specified drain to check fuel grade and look for water or sediment. Resolve any contamination before flight.",
     "Check the flow from the engine-driven pump": "Fuel can drain into the cup with the engine stopped. Each sample lets you check grade and look for contamination at a different low point. One clean cup can miss water elsewhere. Resolve any contamination before flying."
@@ -104,3 +106,5 @@ export default {
     "Both of you, each moving a different set of controls": "Splitting the controls without agreement can leave each of you expecting the other to make a correction. Stay in control on final until the instructor accepts and you confirm the handoff."
   }
 };
+
+export default applyFeedback(notes, rev);

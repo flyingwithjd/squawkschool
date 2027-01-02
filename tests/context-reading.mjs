@@ -15,7 +15,7 @@ await diagramTest(async ({p,open,press})=>{
     const passage=one(".study-focus");
     assert.match(await passage.textContent(),phrase);
     assert.ok(await passage.evaluate(e=>e.getBoundingClientRect().top>=document.querySelector(".prog").getBoundingClientRect().bottom-1));
-    await press(p.getByRole("button",{name:"Return to the activity"}));
+    await press(p.getByRole("button",{name:"Back to activity"}));
     assert.equal(await btn.getAttribute(selection),"true",control);
     const back=await p.evaluate(()=>[location.href,history.length,scrollY]);
     assert.deepEqual(back.slice(0,2),before.slice(0,2));

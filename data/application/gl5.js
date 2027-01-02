@@ -1,15 +1,17 @@
+import rev from "../revisions/gl5.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fg40-2": ["The chart example shows 1,375 ft of ground roll and 2,300 ft total to clear a 50 ft obstacle. How much horizontal distance does the airplane use after liftoff to reach 50 ft?","925 ft",null,"The total already includes the roll. Subtract 1,375 from 2,300 for 925 ft of airborne travel. You need room for both portions, plus a safety margin.","PHAK 11 · FAA-CT-8080-2H Fig 40"],
   "gl5p-10": ["The takeoff chart gives a 940 ft roll and 1,600 ft total to clear 50 ft. For dry grass add 15% of the roll to each. On a 2,000 ft runway, how much remains after reaching 50 ft, before a safety margin?","259 ft",null,"Ten percent of 940 ft is 94 ft. Add half that again to get 141 ft. Add it to the total, giving 1,741 ft. That leaves 259 ft. Applying 15% to the whole distance would add too much for this chart.","PHAK 11 · 172SPHBUS-04 Fig 5-5"],
-  "fg37-1": ["Your copy of the 2,800 lb landing row shows 78 mph at 50 ft. The airplane’s indicator reads in knots. Using 1 kt ≈ 1.15 mph, what’s the chart speed to the nearest knot?","About 68 kt",null,"One nautical mile is about 1.15 statute miles. Divide 78 by 1.15 to get about 68 kt. Check the units before briefing a speed.","PHAK 11 · FAA-CT-8080-2H Fig 37"],
+  "fg37-1": ["A landing graph gives 1,400 ft of ground roll and 2,100 ft total from 50 ft. Your personal rule adds 50% to the total. How much runway do you require?","3,150 ft",null,"Start from the total over the obstacle, 2,100 ft. Half of that is 1,050 ft, so 2,100 + 1,050 = 3,150 ft.","PHAK 11 · FAA-CT-8080-2H Fig 37"],
   "fg38-2": ["At 5,000 ft and 41 °F, Figure 38 gives a 495 ft roll and 1,195 ft total in zero wind. For dry grass, add 20% of the total to both distances. What’s the corrected ground roll?","734 ft",null,"One fifth of 1,195 ft is 239 ft. Add that to 495 ft for a 734 ft roll. The 594 ft answer comes from applying 20% to the roll. Each airplane’s chart has its own notes.","PHAK 11 · FAA-CT-8080-2H Fig 38"],
   "fg35-1": ["A twin’s cruise table lists 11.5 US gal/h per engine. How much fuel do you need for a two-hour cruise segment at that setting on both engines?","46 US gal",null,"Multiply 11.5 by two engines, then by two hours. Add other phases and reserves separately. Read the column heading before using any fuel figure.","PHAK 11 · FAA-CT-8080-2H Fig 35"],
   "gl5x-11": ["At 2,550 lb, power off and wings level, the 172S stall table gives 48 KIAS / 53 KCAS with flaps up and 40 KIAS / 48 KCAS with full flaps. How much does indicated stall speed drop?","8 kt",null,"Compare indicated with indicated. The difference is 48 − 40, or 8 kt. The calibrated pair is 53 and 48 KCAS, a 5 kt change. Mixing columns can hide the effect of configuration.","172SIM Fig 5-3 · PHAK 8"],
   "gl5-19": ["An airport sits at 4,000 ft MSL. The setting is 30.22 inHg. Estimate pressure altitude using 1,000 ft per inch of mercury.","3,700 ft",null,"30.22 is 0.30 inHg above 29.92. Subtract 300 ft. A higher setting puts pressure altitude below the field.","PHAK 4, 11"],
   "fg08-2": ["At 6,000 ft pressure altitude the air is −7 °C. Using a standard lapse of about 2 °C per 1,000 ft from 15 °C at sea level, where is density altitude relative to pressure altitude?","Below 6,000 ft","Above 6,000 ft","At 6,000 ft standard is about 3 °C. Air 10 °C colder is denser and matches the air at a lower standard altitude.","PHAK 4, 11"],
   "gl5x-01": ["After clearing obstacles, your objective changes to gaining as much height as possible in the next minute. Which speed serves that objective?","Best rate, VY","Best angle, VX","Rate compares height gained in a fixed time. Best angle compares height in a fixed horizontal distance in still air. Use the applicable published speeds.","PHAK 11 · AFH 6"],
-  "gl5-02": ["In a 2,175 lb airplane you move a 15 lb bag from 37 in aft of the datum to 95 in aft. How much does total moment increase?","870 lb-in",null,"Only the bag moves. Its arm increases by 95 − 37, or 58 in. Multiply 15 lb by 58 in for 870 lb-in. The larger choice is the bag’s entire new moment.","PHAK 10"],
+  "gl5-02": ["In a 2,175 lb airplane you move a 15 lb bag from 37 in aft of the datum to 95 in aft. How much does total moment increase?","870 lb-in",null,"Only the bag moves. Its arm increases by 95 − 37, or 58 in. Multiply 15 lb by 58 in for 870 lb-in. If you got 1,425, that’s the bag’s entire new moment. Only the change counts.","PHAK 10"],
   "fg32-1": ["A rear passenger weighs 150 lb at an arm of 121 in. The table uses moment divided by 100. Rounding to the nearest whole number, what entry goes in your sum?","182",null,"Multiply 150 × 121 for 18,150 lb-in. Divide by 100 and round 181.5 to 182. The front seat’s 85 in arm would give 128 for the same passenger.","FAA-CT-8080-2H Fig 32"],
   "fg34-1": ["Figure 34 gives a 2,000 lb utility category limit. Your airplane weighs 2,050 lb. Which change could meet that weight limit before you recheck the new moment?","Leave 60 lb of baggage behind","Move 60 lb of baggage forward","Removing 60 lb takes you to 1,990 lb. Shifting it changes moment and CG but leaves you 50 lb overweight for utility. Plot the new weight and moment together and check the other limits.","FAA-CT-8080-2H Fig 34"],
   "gl5-15": ["In a 2,000 lb airplane you shift a 40 lb bag 50 inches forward. How far and which way does the CG move?","1 inch forward",null,"Moving 40 lb forward by 50 inches removes 2,000 lb-in of moment. Total weight stays at 2,000 lb, so the CG moves 1 inch toward the nose.","PHAK 10"],
@@ -19,7 +21,7 @@ export const comparisons = {
 export const entries = {
   "fg40-2": [{"label":"Distance (ft)","value":925}],
   "gl5p-10": [{"label":"Remaining (ft)","value":259}],
-  "fg37-1": [{"label":"Speed (kt)","value":68,"decimal":true,"tolerance":0.5}],
+  "fg37-1": [{"label":"Distance (ft)","value":3150}],
   "fg38-2": [{"label":"Ground roll (ft)","value":734}],
   "fg35-1": [{"label":"Fuel (US gal)","value":46,"decimal":true}],
   "gl5x-11": [{"label":"Decrease (kt)","value":8}],
@@ -98,12 +100,12 @@ export const situations = {
   "fg34-3": ["A worksheet shows 1,965 lb and a moment index of 76.4 before oil. What point will you plot after adding 15 lb of oil with index −0.2?","Plot 1,980 lb at 76.2. The oil adds weight, but it sits ahead of the datum. Its negative moment moves the point left while the added weight moves it up.","PHAK 10 · FAA Figure 34"],
   "fg35-1": ["A cruise row at 20.7 inHg lists 156 kt and 180 mph. A still-air plan shows 90 NM in half an hour. What went wrong?","The plan used the mph column as knots. At 156 KTAS in still air, half an hour covers 78 NM. The plan overstates the distance by 12 NM.","PHAK 11 · FAA-CT-8080-2H Fig 35"],
   "fg35-2": ["A cruise table covers 65% power or full throttle. Fuel flow drops in a shaded high-altitude row. What should you check before assuming 65% power?","Check the shading key. In this example, shading means the throttle is already wide open. The row gives performance at the power available there, which can fall below 65%.","PHAK 11 · FAA-CT-8080-2H Fig 35"],
-  "fg37-1": ["The 2,400 lb landing row lists 63 kt and 72 mph at 50 ft. A pilot briefs 72 KIAS. How far off is the brief?","It’s 9 kt fast. At that weight, 72 mph describes the same indication as 63 kt. Flying 72 KIAS would bring excess speed into the flare.","PHAK 11 · FAA-CT-8080-2H Fig 37"],
+  "fg37-1": ["A friend plans a landing using only the ground roll from the chart. What distance is missing?","The airborne distance from 50 ft above the runway to touchdown. Plan with the total distance over a 50 ft obstacle and add a margin.","PHAK 11 · FAA-CT-8080-2H Fig 37"],
   "fg37-2": ["A landing graph predicts a 1,080 ft roll with maximum braking. Can a pilot coast for a few seconds after touchdown and still count on that figure?","Expect a longer roll. Even if touchdown speed is exact, delaying braking reduces average deceleration. The airplane covers ground during those seconds.","PHAK 11 · FAA-CT-8080-2H Fig 37"],
   "fg38-1": ["A landing chart shows 1,075 ft total in calm air, minus 10% per 4 kt of headwind. How much longer if the headwind drops from 12 to 4 kt?","Allow 215 ft more. The chart’s headwind reduction drops from 30% to 10%. Both percentages use the same calm distance, so the change is 20% of 1,075 ft.","PHAK 11 · FAA-CT-8080-2H Fig 38"],
   "fg38-2": ["A dry-grass landing note adds 20% of the paved total to both distances. With 520 ft of roll and 1,255 ft total, how does the airborne portion change?","It stays at 735 ft. Both distances gain 251 ft, giving a 771 ft roll and 1,506 ft total. Subtracting the roll cancels the common increase.","PHAK 11 · FAA-CT-8080-2H Fig 38"],
   "fg40-1": ["A takeoff chart predicts 2,300 ft to reach 50 ft. With 50 ft trees 2,400 ft from brake release, what does that 100 ft difference measure?","It’s horizontal distance. The chart predicts reaching 50 ft about 100 ft before the trees. It doesn’t tell you how high the airplane will be over the trees. Allow a safety margin.","PHAK 11 · FAA-CT-8080-2H Fig 40"],
-  "fg40-2": ["At 2,800 lb a chart gives 64 kt (74 mph) at liftoff and 70 kt (81 mph) at 50 ft. How many knots does the airplane gain?","Six knots. Compare 70 kt at 50 ft with 64 kt at liftoff. Subtracting the neighboring pair gives the same change expressed as about 7 mph.","PHAK 11 · FAA-CT-8080-2H Fig 40"],
+  "fg40-2": ["You trace a takeoff graph at maximum weight in calm wind. What do you do in the weight and wind panels?","Carry the value straight across both panels. The reference lines already represent maximum weight and no wind.","PHAK 11 · FAA-CT-8080-2H Fig 40"],
   "gl5t-05": ["A trainer allows 80 lb of baggage overall and 30 lb in the aft bin. Can two 18 lb packs ride together aft if they’re the only baggage?","Together they’re 6 lb over the aft limit despite weighing just 36 lb overall. Check whether an approved forward bin can take one pack, secure the load and recalculate weight and CG."],
   "gl5t-06": ["A delay lets the air warm from 10 to 28 °C. With everything else unchanged, how should a normally aspirated trainer’s takeoff estimate change?","Allow for a longer roll. The warmer air raises density altitude, so the engine produces less power and the airplane needs more true airspeed to lift off. Recheck the chart at 28 °C."],
   "gl5t-07": ["Two 172S stall entries both say 48 KIAS, wings level with flaps up and a 45° level turn with full flaps. What comparison would test bank alone?","Keep flaps up for both, with the same weight, CG and power. At 2,550 lb and power off, the indicated reference rises from 48 to 57 KIAS in the coordinated 45° level turn.","PHAK 5, 11 · 172SPHAUS-04 Fig 5-3"],
@@ -134,7 +136,7 @@ export const diagrams = [
   ["wx4/da","densalt","Pressure altitude at a 4,000 ft field",["gl5-19"],{"chart":true,"draft":{"state":{"view":"bars","elev":4000,"alt":29.42,"t":20}}}],
   ["wx4/da","air-mile","Humidity and density altitude",["gl5-20"],{"draft":{"distance":{"pa":5000,"t":32,"rh":80,"sec":0}}}],
   ["gl3/atmo","lapse","Standard temperature at 4,000 ft",["gl5-21"],{"draft":{"state":{"alt":4000}}}],
-  ["wx4/da","air-mile","Same airspeed",["gl5-22"]],
+  ["wx4/eff","perf","Cooler air on the same runway",["gl5-22"],{"initial":{"mode":"to","pa":4000,"t":10,"rwy":3500}}],
   ["gl5/perf","perf","The takeoff table at 30 °C",["gl5-23","gl5c-04"],{"initial":{"pa":4000,"t":30,"open":true}}],
   ["gl5/perf","perf","Ground roll and climb to 50 ft",["gl5-24"],{"initial":{"pa":2000}}],
   ["gl5/perf","perf","Takeoff with a 9 kt headwind",["gl5-25"],{"initial":{"pa":2000,"wind":9,"open":true}}],
@@ -149,7 +151,7 @@ export const diagrams = [
   ["gl5/cruise","cruise-table","Cruise range",["gl5x-07"]],
   ["gl5/cruise","cruise-table","Range with a 40 kt headwind",["gl5x-08"],{"initial":{"wind":40}}],
   ["gl5/cruise","cruise-table","The 2,650 RPM cruise row",["gl5x-10"],{"initial":{"rpm":"2650"}}],
-  ["gl5/stallchart","loadfactor","Indicated and calibrated stall speeds",["gl5x-11"],{"initial":{"bank":60}}],
+  ["gl5/stallchart","loadfactor","Calibrated stall speed at 60°",["gl5x-11"],{"initial":{"bank":60}}],
   ["gl5/stallchart","loadfactor","Flap settings with wings level",["gl5x-12"],{"initial":{"bank":0}}],
   ["gl5/runway","worked","Takeoff and landing uphill",["gl5x-14"],{"initial":2}],
   ["gl5/runway","worked","Landing on a downhill runway",["gl5x-17"],{"initial":3}],
@@ -158,7 +160,7 @@ export const diagrams = [
   ["gl5/da","densalt","A chart reading at 24 °C",["gl5c-03"],{"draft":{"state":{"elev":3500,"alt":29.52,"t":24}}}],
   ["vs1/dial","vspeeds","Climb speeds at 10,000 feet",["gl5c-06"],{"initial":{"focus":"vx"},"draft":{"variants":{"vx":"10k","vy":"10k"}}}],
   ["gl5/cruise","powercurve","Power and drag",["gl5c-08"]],
-  ["gl5/cruise","powercurve","Power required in slow flight",["gl5c-09"],{"draft":{"speed":10}}],
+  ["gl5/cruise","cruise-table","Range in a headwind",["gl5c-09"],{"initial":{"rpm":"2400","temp":"0","wind":40}}],
   ["gl5/perf","perf","Landing on a hotter afternoon",["gl5c-10"],{"initial":{"mode":"ld","pa":4000,"t":30},"draft":{"held":{"total":1460,"name":"Landing · full flaps · 4,000 ft PA · 10 °C · Calm · paved"}}}],
   ["gl5/perf","perf","Landing on grass",["gl5c-11"],{"initial":{"mode":"ld","grass":true}}],
   ["gl5/perf","perf","Landing with flaps up",["gl5c-12"],{"initial":{"mode":"ld","rwy":2400,"pa":5000,"t":10}}],
@@ -197,3 +199,5 @@ export const diagrams = [
   ["gl5/perf","landing-length","Landing distance with a displaced threshold",["gl5t-13"]],
   ["gl5/perf","landing-length","Landing distance with a margin",["gl5t-14"]],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

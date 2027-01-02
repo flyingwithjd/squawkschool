@@ -10,9 +10,9 @@ import { ACS_AREAS } from "../../data/acs.js?v=026efb1c50";
 import { TP } from "../../data/acspages.js?v=026efb1c50";
 import { reachedSet, isReached } from "../core/progress.js?v=026efb1c50";
 import { withExam } from "./practice.js?v=026efb1c50";
-import { studyRecs, recsHtml } from "./test-results.js?v=026efb1c50";
+import { studyRecs, recsHtml, areaScores, areaSummary, areasHtml } from "./test-results.js?v=026efb1c50";
 export { studyRecs, recsHtml };
-import { ktHistory, recordAttempt, ktDay, PAR_TITLE } from "../core/kthist.js?v=026efb1c50";
+import { ktHistory, recordAttempt, ktDay, PAR_TITLE, offerResume } from "../core/kthist.js?v=026efb1c50";
 import { autoTerms } from "../core/rich.js?v=026efb1c50";
 export const KT = { n: 60, minutes: 120, pass: 0.7, title: PAR_TITLE };
 // Our target number per area for a complete 60-question session.
@@ -92,7 +92,7 @@ const histCard = (hist) => { const L = hist[0], pass = L.score >= KT.pass;
 
 export function ktest(host) { const p = page(host); const P = pools(true), out = plan(P), n = Object.values(out).reduce((s, k) => s + k, 0), full = P;
   const minutes = KT.minutes, hist = ktHistory().slice(-5).reverse();
-  p.innerHTML = `<section class="hero"><span class="label">FAA-style knowledge test · Private Pilot Airplane</span><h1>60 questions, 2 hours</h1><p>Work through a mixed set with three choices per question. At the end you’ll get a score and lesson links for what you missed.</p><p>This optional test can include new topics and scheduled reviews. Early correct answers won’t increase readiness.</p></section>
+  p.innerHTML = `<section class="hero"><span class="label">FAA-style knowledge test · Private Pilot Airplane</span><h1>60 questions, 2 hours</h1><p>Work through a mixed set with three choices per question. Skip, flag and change answers until you submit. Then see your score by ACS area and the lessons to study.</p><p>This optional test can include new topics and scheduled reviews. Early correct answers won’t increase readiness. If you leave, your answers are saved and the clock pauses.</p></section>
   ${hist.length ? histCard(hist) : ""}
   <div class="kt-sum"><div><span class="label">Questions</span><b>${n}</b><small>drawn fresh each attempt</small></div><div><span class="label">Time</span><b>${minutes} min</b><small>same as the FAA test</small></div><div><span class="label">To pass</span><b>70%</b><small>${Math.ceil(KT.n * KT.pass)} of ${KT.n} correct</small></div></div>
   <details class="check-pages mt2"><summary>What’s on this practice test?</summary><p class="dim">This is our practice mix. It covers the 13 private pilot knowledge areas, with extra emphasis on preflight decisions and navigation. Some questions use FAA figures.</p>
@@ -101,22 +101,21 @@ export function ktest(host) { const p = page(host); const P = pools(true), out =
   p.insertAdjacentHTML("beforeend", `<p class="src mt2" style="white-space:normal">Practice questions by Squawk School · FAA-S-ACS-6C · FAA-CT-8080-2H · <a href="https://www.faa.gov/training_testing/testing/acs/acs_knowledge_test_table.pdf" target="_blank" rel="noopener">FAA test format ↗</a></p>`);
   autoTerms(p);
   let active;
-  b.onclick = withExam(() => draw(P, out), ({session, queue, byArea}) => {
-    const got = {};
+  const begin = ({session, queue, byArea}) => {
     p.replaceChildren();
     window.scrollTo(0, 0);
     active = session(p, { queue, mode: "exam", choiceLimit:3, title: KT.title, label: `${KT.title} · ${queue.length} questions`, minutes, passMark: KT.pass, onExit: () => navigate("/ktest"),
-      onAnswer: (id, ok) => { got[id] = !!ok; },
-      onFinish: (r) => { const prev = ktHistory().slice(-1)[0]; recordAttempt(r, KT.title);
-        const rows = Object.keys(ACS_AREAS).map((a) => { const ids = queue.filter((id) => byArea[id] === a); if (!ids.length) return ""; const ok = ids.filter((id) => got[id]).length;
-          return `<div class="kt-row${ok < ids.length ? " miss" : ""}"><span class="code">${esc(a)}</span><span class="kt-name">${esc(ACS_AREAS[a])}</span><b>${ok}/${ids.length}</b></div>`; }).join("");
-        const rec = r.answered ? recsHtml(studyRecs(queue, got)) : "";
-        const c = h("details", { class: "check-pages kt-result" }); c.innerHTML = `<summary>Score by ACS area</summary>${prev ? `<p class="dim" style="font-size:16px;margin:0 0 14px">Last time: ${Math.round(prev.score * 100)}% on ${ktDay(prev.t)}. This time: ${Math.round(r.score * 100)}%.</p>` : ""}<p class="dim">Scores follow our practice mix. Unanswered questions count toward your total.</p><div class="kt-areas">${rows}</div>`;
+      draftKey: "ktest", draftMeta: byArea,
+      onFinish: (r) => { const prev = ktHistory().slice(-1)[0], rows = areaScores(queue, r.got, byArea);
+        recordAttempt(r, KT.title, undefined, areaSummary(rows));
+        const rec = r.answered ? recsHtml(studyRecs(queue, r.got)) : "";
+        const note = prev ? `<p class="dim">Last time: ${Math.round(prev.score * 100)}% on ${ktDay(prev.t)}. This time: ${Math.round(r.score * 100)}%.</p>` : "";
         return el => {
-          el.insertAdjacentHTML("beforeend",rec);
-          el.append(c);
+          el.insertAdjacentHTML("beforeend", areasHtml(rows, { pass: KT.pass, prev: prev?.areas, note }) + rec);
           autoTerms(el);
         }; } });
-  });
+  };
+  b.onclick = withExam(() => draw(P, out), begin);
+  offerResume(b, "ktest", { withExam, minutes, begin, known: id => Object.hasOwn(QUESTIONS, id) && !exclude.has(id) });
   return () => active?.destroy();
 }

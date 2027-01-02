@@ -28,7 +28,7 @@ await diagramTest(async ({p,press,width})=>{
   const start = await path();
   assert.equal(await p.locator(".study-part").count(),4);
   const read = '.study-nav button[aria-label="Read the explanation"]';
-  const play = '.study-nav button[aria-label="Go to the activity"]';
+  const play = '.study-nav button[aria-label$=": go to the activity"]';
   const check = '.study-nav button[aria-label="Check yourself"]';
   await tap(read);
   await p.waitForFunction(()=>Math.abs(document.querySelector(".study-reading").getBoundingClientRect().top-document.querySelector(".prog").getBoundingClientRect().bottom)<25);
@@ -66,7 +66,7 @@ await diagramTest(async ({p,press,width})=>{
     await tap('[data-nav="'+nav+'"]');
     await get(button).waitFor();
     assert.match(await get(button).textContent(),/Continue/);
-    assert.match(await p.locator("main").innerText(),/Page 1 of 18 · The five major components/);
+    assert.match(await p.locator("main").innerText(),/Page 1 of 19 · The five major components/);
     await tap(button);
     await get(".ramp-figure").waitFor();
     await p.waitForFunction(([s,y])=>Math.abs(document.querySelector(s).getBoundingClientRect().top-y)<3,[mark,top]);

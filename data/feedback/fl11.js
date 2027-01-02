@@ -1,5 +1,7 @@
+import rev from "../revisions/fl11.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "fl11-01": {
     "Altimeter and vertical speed indicator": "Altitude and vertical speed tell you how the climb is developing. A conventional vertical speed indicator can lag. Set climb attitude on the attitude indicator and power on the engine instruments first, then check the result.",
     "Heading indicator and airspeed indicator": "Heading and airspeed help you check direction and speed. Establish the climb first using the attitude indicator for pitch and bank and a power indication such as RPM. Trim and verify that altitude increases at the target airspeed."
@@ -65,3 +67,5 @@ export default {
     "“Approach, Skyhawk 72P, VFR at 4,500 feet, request a heading to the nearest reporting airport.”": "The nearest reporting airport could also be in cloud. Declare distress with Mayday, identify yourself as a VFR pilot in cloud at 4,500 ft and ask Approach for help getting clear. Keep flying by instruments throughout."
   }
 };
+
+export default applyFeedback(notes, rev);

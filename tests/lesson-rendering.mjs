@@ -7,7 +7,7 @@ import {LESSONS} from "../data/index.js";
 import {mergeSections} from "../js/views/merge-sections.js";
 import {PAGE_ORDER} from "../data/order.js";
 
-const models=new Set(("plane3d axes forces3d combustion structure controls flaptypes engine4 magcheck carbice prop fuel3d elecsys gear3d heat3d icing3d ap3d stability pattern airspace front").split(" "));
+const models=new Set(("plane3d axes forces3d combustion structure controls flaptypes engine4 magcheck carbice prop fuel3d elecsys gear3d ap3d stability pattern airspace front").split(" "));
 const scenes=[];
 for(const [id,lesson] of Object.entries(LESSONS)){
   const text=await import("../data/text/"+id+".js");
@@ -15,7 +15,7 @@ for(const [id,lesson] of Object.entries(LESSONS)){
   const pages=mergeSections(text.default.sections,more?.default.sections||[],PAGE_ORDER[id]);
   for(const page of pages){
     for(const [index,spec] of [].concat(page.viz||[]).entries()){
-      if(models.has(spec.type))scenes.push({route:id+"/"+page.id,type:spec.type,index,title:page.title});
+      if(models.has(spec.type)&&!(spec.type==="controls"&&spec.opts?.mode==="secondary"))scenes.push({route:id+"/"+page.id,type:spec.type,index,title:page.title});
     }
   }
 }

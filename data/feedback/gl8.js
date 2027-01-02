@@ -1,5 +1,7 @@
+import rev from "../revisions/gl8.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl8-01": {
     "Outlook briefing": "An outlook helps you plan when departure is at least six hours away. You leave in one hour and need the full picture, including current hazards and route forecasts. Request a standard briefing.",
     "Abbreviated briefing": "An abbreviated briefing can fill a gap or update earlier information. With no earlier information and a whole flight to check, ask for a standard briefing. Give the briefer your route, altitude and timing."
@@ -468,8 +470,9 @@ export default {
     "From 230° true at 119 kt, −49 °C": "Both STL groups start with 73, so use the temperature to hold your place. The group ending in 49 has 06 in the middle. Restore 100 kt for 106 kt at 34,000 ft."
   },
   "fg17-3": {
-    "The temperature at this level is 0 °C": "Look one column to the right. AMA’s 9,000 ft forecast shows zero as +00. The 6,000 ft level is only 2,400 ft above AMA, short of the 2,500 ft needed for temperature.",
-    "The level is below the first wind forecast": "The 2714 itself gives wind from 270° true at 14 kt. About 2,400 ft above AMA is high enough for wind but just short of the 2,500 ft needed for a temperature forecast."
+    "HLC, because 6,000 ft is within 2,500 ft of the station": "HLC shows 1707-01, which includes −1 °C. AMA’s 2714 is the group with no temperature.",
+    "AMA, because the temperature there is 0 °C": "A zero temperature is printed as +00, as in AMA’s 9,000 ft group. A missing temperature means the level is within 2,500 ft of the station.",
+    "HLC, because the temperature there is 0 °C": "HLC’s 1707-01 includes a temperature of −1 °C. The group without one is AMA’s 2714, and a missing temperature is not the same as 0 °C."
   },
   "gl8t-01": {
     "4,000 ft AGL from the 1353Z METAR": "The 4,000 ft ceiling was current at 1353Z. Look at the special report just eight minutes before your check. By 1412Z the lower clouds were broken, setting a new ceiling at 900 ft.",
@@ -519,3 +522,5 @@ export default {
     "At least 5 miles": "Marginal describes the region’s severe weather risk. A single intense cell can still produce dangerous turbulence well beyond the rain. Give this storm at least 20 miles and more room as needed."
   }
 };
+
+export default applyFeedback(notes, rev);

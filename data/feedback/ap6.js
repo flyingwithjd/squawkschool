@@ -1,5 +1,7 @@
+import rev from "../revisions/ap6.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "ap6-01": {
     "The narrow tail": "Try a west wind. The narrow tail streams east, where the air is going. The wide mouth faces west, where the wind report says it’s coming from.",
     "Whichever side is nearest the runway": "Imagine the wind reversing while the runway stays put. The sock swings around so air still enters the wide opening. That end faces the reported wind direction.",
@@ -96,16 +98,17 @@ export default {
     "Both have a direct crosswind": "The sock lies parallel to the runway. A direct crosswind would stretch it across that line. Follow the sock from the tail to the wide mouth, facing north on 36 to land into the wind."
   },
   "fg49-1": {
-    "Permanently closed": "You can still read 4 and 22, with crosses only at the ends. That suggests temporary closure. Permanent closure normally removes the numbers and repeats crosses every 1,000 feet.",
-    "Open for takeoffs only": "Treat 4–22 as closed to takeoffs and landings. Crosses just at the ends suggest temporary closure. The diagram draws them in white, but the standard closure crosses are yellow. Check NOTAMs.",
-    "Open, with a displaced threshold": "Compare the arrows leading to the threshold bars on 18–36. Those show displacement. The crosses beside 4 and 22 with both numbers still visible suggest temporary closure."
+    "The runway is permanently closed": "A permanently closed runway loses its numbers and has X marks along its length. Here the numbers remain and the X marks are only at the ends.",
+    "The thresholds are displaced": "Displaced thresholds are marked with arrows, as on Runway 18–36. The X marks on 4–22 close the runway."
   },
   "fg49-2": {
-    "The best runway for the current wind": "The markers stay in place when the wind changes. Once you’ve chosen a suitable runway, follow its short arm toward the corner, then the long arm toward the circle. That shows the turn from base to final.",
-    "Permitted taxi directions on the apron": "Match each long arm to the runway it parallels. The shorter arm shows the direction you’ll come from on base. Together they show which way to turn onto final. Use the airport diagram for taxi routes."
+    "Left-hand traffic": "Left traffic belongs to Runway 36, shown by the marker south of the circle. The marker north of the circle shows a right turn for Runway 18.",
+    "Straight-in approaches only": "The L-shaped markers show base and final legs. For Runway 18 the turn from base to final is to the right."
   },
   "ap6t-01": {
     "The side of the pole where the windsock hangs": "The same west wind can favor 27 at two fields with opposite turns. Trace the pattern marker for the approach end of 27 and check the airport’s published information.",
     "The direction the airport beacon appears to rotate": "The beacon helps identify the airport. For turns, check the traffic pattern indicator at the approach end of 27 and the airport entry in the Chart Supplement."
   }
 };
+
+export default applyFeedback(notes, rev);

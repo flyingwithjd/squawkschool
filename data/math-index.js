@@ -12,8 +12,8 @@ export const mathIndex = [
   ["cross",1,"Crosswind at 30°, 45° or 60°","wx1/comp fl8/xwind gl5/runway","crosswind component half the wind"],
   ["along",1,"Headwind or tailwind?","wx1/perf wx1/comp","wind along runway component"],
   ["crab",1,"A first guess at a crab angle","wx2/wca gl14/wind","wind correction angle estimate"],
-  ["ground",1,"Wind straight along the route","gl8/fbcalc gl14/plan","groundspeed headwind tailwind true airspeed"],
-  ["code",1,"Reading winds aloft","gl8/fb","fast winds aloft forecast decode add 100 subtract 50"],
+  ["ground",1,"Wind straight along the route","gl8/fbcalc gl14/plan gl8/fb","groundspeed headwind tailwind true airspeed"],
+  ["code",1,"Decoding legacy winds aloft","gl8/fb","reading winds aloft legacy FB fast winds aloft forecast decode add 100 subtract 50"],
 
   ["six",2,"The six-minute speed check","gl14/plan gl14/calc","groundspeed checkpoints six minute rule"],
   ["minute",2,"Nautical miles per minute","gl14/calc em1/fly","knots to miles per minute"],

@@ -1,3 +1,5 @@
+import rev from "../revisions/ap7.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "ap7-04": ["Two nearby airports share a CTAF. A pilot calls “left base Two Seven” without naming an airport, and you’re also on base for 27. Which response best helps resolve the conflict?","Report your airport, position and intentions and ask which field they’re at","Report your aircraft type and ask for their callsign and pattern altitude","Keep scanning and maintain separation. The same runway number can put two pilots at different fields. Use the airport name at both ends of your own call and clarify the other pilot’s position.","AIM 4-1-9"],
@@ -38,7 +40,7 @@ export const diagrams = [
   ["rc1/call","radio","Listen for the airport name twice",["ap7-04"],{"draft":{"leg":"dep"}}],
   ["rc1/call","radio","Make a final approach call",["ap7-05"],{"draft":{"leg":"fin","tail":"N46T"}}],
   ["ap7/entry","pattern","45° entry",["ap7-07"],{"initial":{"mode":"e45"}}],
-  ["ap7/entry","pattern","Departure with right traffic",["ap7-09"],{"initial":{"mode":"out"},"right":true}],
+  ["rc1/call","radio","A departure call",["ap7-09"],{"draft":{"leg":"dep"}}],
   ["ap7/entry","pattern","Straight-in and pattern traffic",["ap7-10"],{"initial":{"mode":"si"}}],
   ["ap7/rwy","segcircle","Read the windsock",["ap7-11"],{"wind":270}],
   ["ap7/twr","worked","Tower closed",["ap7-13"],{"initial":1}],
@@ -50,3 +52,5 @@ export const diagrams = [
   ["gl10/classes","tower-final","Cleared to land",["ap7-19"],{"initial":1}],
   ["gl14/charts","sectional","A part-time tower",["ap7-20"],{"draft":{"key":"twr"}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

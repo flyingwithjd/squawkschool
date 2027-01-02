@@ -79,7 +79,7 @@ await diagramTest(async({p,press,fit})=>{
   await answer();
   await click(".next-btns .pri");
   await p.locator(next).waitFor();
-  assert.equal(Object.values((await saved()).items).reduce((n,it)=>n+it.n,0),total+1);
+  assert.equal((await saved()).items[due].n,2);
   assert.match(await p.locator(next).getAttribute("href"),/^\/lesson\/gl1\//);
   assert.match(await p.locator(".session-stops .done").innerText(),/Review set complete/);
 },{widths:"320,1366"});

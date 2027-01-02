@@ -95,6 +95,7 @@ await diagramTest(async ({open, press, fit:checkFit, width, p}) => {
   assert.equal(await shapes.locator("[data-v=mixed]").getAttribute("aria-pressed"),"true");
 
   const lights = await open("gl15/poslights", "[data-viz=poslights] figure");
+  await press(lights.locator(".light-mode")); // Leave the opening puzzle.
   for (const heading of ["0", "90", "180", "270", "345"]) {
     await lights.locator("input").fill(heading);
     await fit(lights);

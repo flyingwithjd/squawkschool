@@ -88,7 +88,7 @@ export function mount(host,{initial}={}){
     if(reduced())return false;
     for(const ribbon of dashes)ribbon.setAttribute("stroke-dashoffset",-(elapsed%620)*16/620);
     return true;
-  });
+  },{ambient:10000,canRest:()=>mode==="ok"||loss>=1});
   function refresh(){
     choices.set(mode);
     choices.enable(a>SEL?["ok","slow","rapid","expl"]:["ok"]);

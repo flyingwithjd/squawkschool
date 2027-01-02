@@ -1,73 +1,74 @@
 export default {
   sections: [
-    { id: "p3", label: "3P · PHAK Ch 2", title: "The 3P model",
-      body: `<p>You’re holding short of Runway 9 when the tower reports wind from 180° at 12 knots. You set a 10-knot crosswind limit before leaving home. Use three questions to decide what to do.</p>
-<ol><li><strong>Perceive.</strong> What changed? Use [[PAVE]] to spot the wind now blowing straight across the runway from your right. Assume the runway points exactly 090° and both directions use the same reference.</li>
-<li><strong>Process.</strong> Why does it matter? Use [[CARE]]. What are the <strong>consequences</strong> of losing directional control? What <strong>alternatives</strong> do you have? Check <strong>reality</strong>. All 12 knots are across the runway. Could <strong>external factors</strong>, such as a deadline, tempt you to exceed your limit?</li>
-<li><strong>Perform.</strong> What will you do? Stay clear of Runway 9. Check Runway 18 for length, obstacles and performance. If it works, request it and confirm the new taxi clearance before moving. Otherwise, wait.</li></ol>
-<p><strong>How does [[TEAM]] help you act?</strong> Switching to a suitable runway into the wind <strong>mitigates</strong> the crosswind risk. Canceling <strong>eliminates</strong> this flight’s exposure. You might <strong>accept</strong> a light crosswind after checking that it’s manageable and within limits.</p>
-<p>To <strong>transfer</strong> responsibility for flying a trip, arrange in advance for another qualified pilot to act as PIC. Only your instructor can decide whether to issue a solo endorsement. When you’re PIC, the decision to fly safely within it is yours.</p>
-<p>Run [[3P]] again after each change. A new taxi route could add a runway crossing. Brief any likely runway changes before starting the engine. You’ll have fewer decisions to make while taxiing. <span class="src">PHAK 2 Figs 2-10 to 2-13 · §§61.87, 91.3</span></p>`,
-      viz: { type: "mnemo", opts: { set: "p3" } },
-      kdr: { k: "A runway into the wind may be shorter. Run the three Ps again to catch new risks.", d: "The runway into the wind has 2,000 ft available. How would you check whether there’s room for takeoff and obstacle clearance?", r: "A new taxi route can add a runway crossing. At a towered field, verify explicit clearance for each crossing.", codes: ["PA.I.H.K4", "PA.II.B.S4", "PA.I.H.R3"] } },
-    { id: "dec", label: "DECIDE · PHAK Ch 2", title: "The DECIDE model",
-      body: `<p>Your destination’s only runway is closed. Someone on the radio thinks the disabled airplane will be clear soon. <strong>How long can you afford to count on “soon”?</strong></p>
-<ol><li><strong>Detect.</strong> The runway you planned to use is unavailable.</li>
-<li><strong>Estimate.</strong> How much time do you have? Subtract your personal landing goal of 45 minutes from 75 minutes of usable fuel. That leaves 30 minutes for <em>both</em> the delay and the diversion, assuming a constant burn.</li>
-<li><strong>Choose an outcome.</strong> Land at a suitable open field with your fuel margin intact.</li>
-<li><strong>Identify solutions.</strong> Alder takes 16 minutes to reach and land. Mill takes 26. That leaves 14 minutes of extra margin at Alder and only 4 at Mill. Check runway status, weather, terrain and fuel before committing.</li>
-<li><strong>Do.</strong> Both fields check out, so choose the one with more margin. Divert to Alder, coordinate with ATC as appropriate and update the route and arrival time.</li>
-<li><strong>Evaluate.</strong> Is the field still open? Did groundspeed and fuel burn match your assumptions? If your margin starts shrinking, decide again while you still have options.</li></ol>
-<p>Watch for [[confirmation bias|Confirmation bias]]. When you want to get home, “soon” may sound like a reopening time. What would confirm the runway is actually available?</p>
-<p>Now imagine you ask about reopening three times and miss a fuel check. That’s <strong>fixation</strong>. A useful question has crowded out another task that matters. Try [[DECIDE]] again with one change. Alder is now closed too. How long could you wait and still land at Mill with 45 minutes of fuel? <span class="src">PHAK 2 Fig 2-14 · RMH 6</span></p>`,
-      viz: { type: "mnemo", opts: { set: "decide" } },
-      kdr: { k: "Start with the result you need, such as reaching an open airport with your fuel margin intact.", d: "At constant burn, how many more minutes of fuel would you land with at Alder (16 minutes) than at Mill (26 minutes)?", r: "A guess that the runway will reopen soon can sound like a promise. Verify its status before counting on it.", codes: ["PA.I.H.K4", "PA.I.H.R4"] } },
-    { id: "sbt", label: "Scenarios · PHAK 2 · RMH 4", title: "Decision-making scenario practice",
-      body: `<p>Home’s only runway is closed. You have 75 minutes of usable fuel. Alder takes 16 minutes and Mill takes 26. <strong>Which field would still leave 45 minutes at landing if you waited ten minutes?</strong> Make a prediction, then try closing Alder.</p>
-<p>On this practice map, both routes start at the same point. Assume day VFR, suitable weather, constant fuel burn and no other delays. The times include landing. In flight a change in wind, traffic or fuel burn can quickly use up a small margin.</p>
-<p><strong>Why 45 minutes?</strong> It’s your personal arrival goal here. To begin a day VFR airplane flight, §91.151 requires enough fuel, considering winds and forecast weather, to reach the first intended landing point and then fly at least 30 minutes at normal cruise. A legal departure doesn’t tell you how much delay you can accept now.</p>
-<p>If you’re unable to accept undue delay at your destination, advise ATC of <strong>[[minimum fuel|Minimum fuel]]</strong>. On initial contact, say “minimum fuel” after your call sign. That advisory gives no priority. If low fuel means you need priority to land safely, declare an emergency and give fuel remaining in minutes. <span class="src">§91.151 · AIM 5-5-15</span></p>
-<details class="worked"><summary>At run-up, one magneto drop exceeds the handbook limit. A passenger says, “We’ll be late.” What do you do?</summary>
-<p>Name the two hazards in [[PAVE]] before you decide.</p>
-<ol><li><strong>Perceive.</strong> The ignition problem belongs under Aircraft. The deadline adds External pressures.</li>
-<li><strong>Process.</strong> Would you accept that engine check if you had all day? Being late gives you a reason to hurry. The engine check still fails.</li>
-<li><strong>Perform.</strong> Cancel this flight, arrange another ride and have maintenance investigate. In [[TEAM]], canceling eliminates exposure to the problem on this flight. You still need the airplane airworthy before flying it.</li></ol><p class="src">PHAK 2 · AFH 2</p></details>
+    { id: "p3",
+      label: "3P practice · PHAK 2",
+      title: "3P practice: choosing a runway",
+      body: `<p>Work this departure with the <a href="/lesson/gl16/three">3P model, CARE and TEAM</a>, and repeat the loop after any change. Decide each step before you open it.</p>
+<p><strong>The situation.</strong> You’re holding short of Runway 9, which has 3,600 ft. Tower reports wind from 360° at 13 knots. Your personal crosswind limit is 8 knots. Runway 36 has 2,000 ft. Your 172S is at 2,550 lb, pressure altitude is 3,000 ft and the temperature is 20 °C. Your rental is due back this afternoon.</p>
+<details class="worked"><summary>Perceive and process</summary>
+<p><strong>Perceive.</strong> All 13 knots blow across Runway 9 from your left. The heavy airplane and the short crossing runway add performance concerns, and the rental deadline adds pressure.</p>
+<p><strong>Process.</strong> The consequence of using Runway 9 is a takeoff 5 knots over your limit. The alternatives are Runway 36, a lighter load or waiting. The reality check is the handbook: 2,240 ft to clear a 50 ft obstacle. Crediting 10% for a 9-knot headwind leaves about 2,016 ft, still longer than Runway 36. The external factor is the rental clock. <span class="src">PHAK 2 · C172S POH 5</span></p></details>
+<details class="worked"><summary>Perform, then run the loop again</summary>
+<p>Neither runway works as loaded. <strong>Eliminate</strong> the risk by canceling, or <strong>mitigate</strong> it by offloading weight and recomputing the distance for Runway 36. <strong>Accepting</strong> 13 knots of crosswind would break your own limit. <strong>Transferring</strong> could mean asking the chief instructor to make the call, or having a more experienced pilot fly as pilot in command. <span class="src">PHAK 2</span></p>
+<p>If a lighter load makes Runway 36 work, perceive the new hazards. The taxi route may cross a runway, and you need an explicit clearance for each crossing. <span class="src">AIM 4-3-18</span></p></details>`,
+      viz: {type: "mnemo", opts: {set: "p3"}},
+      kdr: {k: "A fix for one hazard can create another. Run the 3P loop again after every change.", d: "Runway 36 is into the wind but 2,000 ft long. What would you compute before requesting it?", r: "A new taxi route can add a runway crossing. At a towered field, verify explicit clearance for each crossing.", codes: ["PA.I.H.K4", "PA.II.B.S4", "PA.I.H.R3"]} },
+    { id: "dec",
+      label: "DECIDE practice · PHAK 2",
+      title: "DECIDE practice: a blocked route home",
+      body: `<p>Apply the <a href="/lesson/gl16/decide">DECIDE model</a> to this flight. Settle the outcome you need before listing ways to get it, and commit to each step before opening it.</p>
+<p><strong>The situation.</strong> Low cloud has closed off your route home. You have 80 minutes of fuel and want 50 left at landing. Pine, 12 minutes away, has just closed its runway for an accident. Quarry is 22 minutes away, open and clear. A pilot on the radio says Pine will “probably reopen soon.”</p>
+<details class="worked"><summary>Detect, estimate, choose</summary>
+<p><strong>Detect</strong> two changes: the way home is blocked and the nearest field is closed. <strong>Estimate</strong> your time. 80 − 50 leaves 30 minutes to reach a runway. <strong>Choose</strong> the outcome: on the ground at an open airport, in clear weather, with at least 50 minutes of fuel.</p></details>
+<details class="worked"><summary>Identify, do, evaluate</summary>
+<p><strong>Identify</strong> the options. Waiting for Pine depends on a guess. Going to Quarry now leaves 58 minutes, 8 above your goal. <strong>Do</strong> it: turn toward Quarry and tell ATC. <strong>Evaluate</strong> a few minutes later. If a headwind adds 6 minutes, you’d land with 52. That still works, with little room for another delay. <span class="src">PHAK 2 Fig 2-14</span></p></details>
+<p><strong>Two traps in this scenario.</strong> Believing “probably soon” because you want it to be true is [[confirmation bias|Confirmation bias]]. Calling about Pine again and again while you skip fuel checks is [[fixation|Fixation]]. <span class="src">RMH 6 · PHAK 2</span></p>`,
+      viz: {type: "mnemo", opts: {set: "decide"}},
+      kdr: {k: "Name the outcome first. It rules out options that only look convenient, such as waiting on a closed runway.", d: "With 80 minutes of fuel and a 50-minute goal, how much delay can a 22-minute diversion absorb?", r: "A guess that the runway will reopen soon can sound like a promise. Verify its status before counting on it.", codes: ["PA.I.H.K4", "PA.I.H.R4"]} },
+    { id: "sbt",
+      label: "Fuel decisions · PHAK 2 · RMH 4",
+      title: "Diversion practice: fuel against delay",
+      body: `<p>Time available for delay and diversion equals fuel on board minus the fuel you want at landing. Here that’s 75 − 45 = <strong>30 minutes</strong>. Every minute spent waiting comes out of the same 30. The map assumes day VFR, good weather and a constant burn, and the times include landing.</p>
+<p>The 45 minutes is a personal goal. The legal minimum for starting a day VFR airplane flight is enough fuel to reach the first intended landing point and then fly 30 minutes at normal cruise. Meeting that at takeoff doesn’t measure how much delay you can afford now. <span class="src">14 CFR 91.151</span></p>
+<p>When you’re unable to accept undue delay at your destination, tell ATC you have <strong>[[minimum fuel|Minimum fuel]]</strong>, right after your call sign. It is an advisory and gives no priority. If you need priority to land safely, declare an emergency and report fuel remaining in minutes. <span class="src">AIM 5-5-15</span></p>
+<details class="worked"><summary>Another case: a rough magneto and a passenger in a hurry</summary>
+<p>During run-up in a 172S, one magneto drops 200 RPM and stays there. The limit is 150. Your passenger says you’ll be late. The ignition fault is an aircraft hazard and the deadline is external pressure. Taxi back and have maintenance find the cause. Canceling eliminates the exposure on this flight. <span class="src">C172S POH 4 · PHAK 2</span></p></details>
 <h3>Try another decision</h3>
-<p>Pick a situation from these 66 two-step exercises. Name the clue that changed your plan and the first action you’d take. Ask your instructor to change one fact at your home airport and try again.</p>
+<p>These two-step scenarios from across the course are good practice. For each, name the clue that changed your plan and your first action.</p>
 <details class="scenario-shelf"><summary>Before starting the engine</summary><ul><li><a href="/lesson/fl1/scn">Preflight & Ground Ops</a></li><li><a href="/lesson/gl1/scn">Introduction to the Airplane</a></li><li><a href="/lesson/gl2/scn">Flight Controls, Systems & Limitations</a></li><li><a href="/lesson/gl5/scn">Weight & Balance and Performance</a></li><li><a href="/lesson/rg3/scn">Equipment, Fuel and Fitness</a></li></ul></details>
 <details class="scenario-shelf"><summary>Takeoff, maneuvers and landing</summary><ul><li><a href="/lesson/gl3/scn">General Aerodynamics</a></li><li><a href="/lesson/fl3/scn">Slow Flight & Stalls</a></li><li><a href="/lesson/fl10/scn">Stalls & Spins in Depth</a></li><li><a href="/lesson/fl8/scn">Takeoffs & Landings</a></li><li><a href="/lesson/fl4/scn">Go-Around & Rejected Landing</a></li></ul></details>
 <details class="scenario-shelf"><summary>Traffic, radio and rules</summary><ul><li><a href="/lesson/gl4/scn">Airport Operations & Traffic Patterns</a></li><li><a href="/lesson/ap6/scn">Wind Indicators & Light Signals</a></li><li><a href="/lesson/rc1/scn">Radio Communication</a></li><li><a href="/lesson/gl10/scn">Airspace</a></li><li><a href="/lesson/gl11/scn">Regulations</a></li><li><a href="/lesson/rg1/scn">Student Pilot Rules</a></li></ul></details>
 <details class="scenario-shelf"><summary>Weather and the route</summary><ul><li><a href="/lesson/gl7/scn">Weather Theory</a></li><li><a href="/lesson/gl8/scn">Aviation Weather Services</a></li><li><a href="/lesson/wx3/scn">Shear, Turbulence & Wake</a></li><li><a href="/lesson/gl14/scn">Navigation</a></li><li><a href="/lesson/gl15/scn">Night Operations</a></li></ul></details>
 <details class="scenario-shelf"><summary>Instruments and emergencies</summary><ul><li><a href="/lesson/gl13/scn">Flight Instruments</a></li><li><a href="/lesson/fl11/scn">Basic Attitude Instrument Flying</a></li><li><a href="/lesson/gl9/scn">Emergency Procedures</a></li></ul></details>
 <details class="scenario-shelf"><summary>The pilot and the decision</summary><ul><li><a href="/lesson/gl17/scn">Aeromedical Factors</a></li><li><a href="/lesson/gl16/scn">Aeronautical Decision Making</a></li><li><a href="/lesson/ad1/scn">Fitness and Risk</a></li></ul></details>`,
-      viz: { type:"diversion" },
-      kdr: { k: "At constant burn, the time above your landing fuel goal has to cover both waiting and diverting.", d: "You have 75 minutes of fuel at a steady burn. After a five-minute delay, Alder takes 16 minutes and Mill takes 26. Where can you land with at least 45 minutes left?", r: "“Minimum fuel” gives no priority. If low fuel requires priority to land safely, declare an emergency and report fuel remaining in minutes.", codes: ["PA.II.A.R4", "PA.II.B.S4"] } },
+      viz: {type: "diversion"},
+      kdr: {k: "At constant burn, the time above your landing fuel goal has to cover both waiting and diverting.", d: "You have 75 minutes of fuel at a steady burn. After a five-minute delay, Alder takes 16 minutes and Mill takes 26. Where can you land with at least 45 minutes left?", r: "“Minimum fuel” gives no priority. If low fuel requires priority to land safely, declare an emergency and report fuel remaining in minutes.", codes: ["PA.II.A.R4", "PA.II.B.S4"]} },
   ],
 };
 
 export const reasoning = {
   "p3": {
-    question: "You’re getting ready for takeoff. The wind is from the north. Runway 9 has 3,600 ft available and Runway 36 has 2,000 ft. What would you gain and lose by switching to 36?",
-    why: "Runway 36 points into the wind, so the crosswind drops. You also lose 1,600 ft of runway. Run the 3Ps again and check takeoff distance, obstacles and margins before you commit.",
-    change: "Runway 36 points into the wind, but you need 2,200 ft for takeoff with your planned margin. It has 2,000 ft available. How does that affect your choice?",
-    answer: "Runway 36 falls 200 ft short of your target. Check whether the longer runway works for the wind, airplane and pilot. If neither runway meets your limits, wait or change the plan.",
-    find: "3P, PAVE CARE TEAM, mitigate, eliminate, risk management, runway change",
-    source: "PHAK 2",
+    "question": "Wind is from the north at 13 knots, over your 8-knot crosswind limit. Runway 9 has 3,600 ft and Runway 36 has 2,000 ft. What do you gain and lose by switching to 36?",
+    "why": "You gain a runway with no crosswind and lose 1,600 ft of pavement. The switch trades a wind problem for a performance problem, so the next pass through the 3P loop compares your takeoff distance with those 2,000 ft.",
+    "change": "Your loaded 172S needs about 2,016 ft to clear a 50 ft obstacle, even with headwind credit. What are your options on this departure?",
+    "answer": "Neither runway works as loaded. Runway 36 is 16 ft short before any margin, and Runway 9 is 5 knots over your crosswind limit. Reduce the weight and recompute, wait for lighter wind, or cancel.",
+    "find": "3P, PAVE CARE TEAM, mitigate, eliminate, risk management, runway change",
+    "source": "PHAK 2",
   },
   "dec": {
-    question: "Low clouds block your route home. The nearest airport is closed and a more distant runway is open. Why choose a safe outcome before picking a route?",
-    why: "If your goal is to land in clear weather with fuel to spare, an open runway is only the first test. Check the route, weather, performance and fuel before you choose it.",
-    change: "Your new route avoids the clouds, but you now expect to land with less fuel than you planned. Which step of DECIDE asks you to check whether the diversion is working?",
-    answer: "Evaluate the result against the whole goal. Reassess the time and remaining fuel, verify a suitable closer field and act while you have options.",
-    find: "DECIDE steps, worked example, real life example, diversion, verification, time pressure, plan continuation, safe outcome",
-    source: "PHAK 2 Fig 2-14",
+    "question": "Low cloud blocks your route home. The nearer airport is closed and a farther one is open. What outcome should you settle on before choosing where to go?",
+    "why": "Land at an open airport in clear weather with your fuel margin intact. Stating that first rules out waiting on the closed field and gives you a test for every other option.",
+    "change": "On the way to the open airport, a headwind cuts into your expected landing fuel. Which DECIDE step catches that, and what follows?",
+    "answer": "Evaluate. Compare the new estimate with the outcome you chose. If the margin is gone, start the loop again while other options remain.",
+    "find": "DECIDE steps, worked example, real life example, diversion, verification, time pressure, plan continuation, safe outcome",
+    "source": "PHAK 2 Fig 2-14",
   },
   "sbt": {
-    question: "At constant burn you have 75 minutes of fuel and want 45 left at landing. Alder takes 16 minutes and Mill takes 26. How would a ten-minute wait change your options?",
-    why: "Subtract your 45-minute goal from 75 minutes of fuel, then subtract the ten-minute wait. You have 20 minutes for the diversion. Alder takes 16 and leaves 49 at landing. Mill takes 26 and leaves just 39. Only Alder still meets your goal.",
-    change: "You have 75 minutes of fuel and leave now for Mill, 26 minutes away. At constant burn, how much extra time can the trip take and still leave 45 minutes at landing?",
-    answer: "Four minutes. The 26-minute estimate leaves 49 at arrival. An increase to 30 uses up the extra margin. Recheck conditions early and avoid counting on the whole cushion.",
-    find: "minimum fuel, diversion fuel, day VFR reserve, fuel remaining in minutes, airport closure",
-    source: "§91.151 · AIM 5-5-15 · PHAK 2",
+    "question": "At constant burn you have 75 minutes of fuel and want 45 left at landing. Alder takes 16 minutes and Mill takes 26. How would a ten-minute wait change your options?",
+    "why": "Only Alder still meets your goal. Subtract your 45-minute goal from 75 minutes of fuel, then subtract the ten-minute wait. You have 20 minutes for the diversion. Alder takes 16 and leaves 49 at landing. Mill takes 26 and leaves just 39.",
+    "change": "You have 75 minutes of fuel and leave now for Mill, 26 minutes away. At constant burn, how much extra time can the trip take and still leave 45 minutes at landing?",
+    "answer": "Four minutes. The 26-minute estimate leaves 49 at arrival. An increase to 30 uses up the extra margin. Recheck conditions early and avoid counting on the whole cushion.",
+    "find": "minimum fuel, diversion fuel, day VFR reserve, fuel remaining in minutes, airport closure",
+    "source": "§91.151 · AIM 5-5-15 · PHAK 2",
   },
 };

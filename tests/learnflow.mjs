@@ -29,7 +29,7 @@ pg.setDefaultTimeout(8000);
 ok(await pg.locator("#begin").count() === 1 && (await pg.locator("#begin").innerText()).trim() === "Begin", "a brand-new user sees one Begin button");
 await shot("learnB-now-new");
 // ---------- quick check 1 sits after page 3 and asks only pages 1-3 ----------
-await pg.goto(BASE + `/lesson/${L}/0`); await pg.waitForTimeout(1000);
+await pg.goto(BASE + `/lesson/${L}/0`); await pg.locator(".prog-row").first().waitFor({state:"attached"}); await pg.waitForTimeout(500);
 const dashes = await pg.evaluate(() => [...document.querySelectorAll(".prog-row")].map((b) => (b.classList.contains("chk") ? "C" : "p")).join(""));
 ok(/^p{3}Cp{4}Cp{3}Cp{3}C$/.test(dashes), `stops at each concept boundary with wrap-up last (${dashes})`);
 for (let i = 0; i < 3; i++) await next();

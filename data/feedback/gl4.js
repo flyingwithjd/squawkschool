@@ -1,5 +1,7 @@
+import rev from "../revisions/gl4.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl4-01": {
     "Upwind": "Upwind also runs parallel to the runway, in the same direction as landing. Reverse that direction for downwind. Landing west on 27? Expect to fly east on downwind.",
     "Base": "On base you’re already heading toward the extended centerline. One leg earlier, with the runway off your wing and your track opposite the landing direction, you’re on downwind.",
@@ -310,3 +312,5 @@ export default {
     "Altitude reporting and a recent transponder check": "The transponder can pass its check and report altitude when asked. ADS-B Out broadcasts position without waiting for a request. For 1090 MHz, verify Extended Squitter capability and an approved position source in the installation."
   }
 };
+
+export default applyFeedback(notes, rev);
