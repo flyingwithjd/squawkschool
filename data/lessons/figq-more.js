@@ -42,7 +42,7 @@ export default {
     // Figure 9
     Q("fx09-1", "fl1.taxi", "taxi", [9], "You are taxiing the tricycle-gear airplane in Figure 9 with the wind from A. How should you hold the ailerons?", ["Left aileron up, right aileron down", "Left aileron down, right aileron up", "Both ailerons neutral"], "A is a quartering headwind from the left. Hold the upwind (left) aileron up.", "AFH 2 · FAA-CT-8080-2H Fig 9"),
     Q("fx09-2", "fl1.taxi", "taxi", [9], "You are taxiing the tricycle-gear airplane in Figure 9 with the wind from C. Which control positions are correct?", ["Left aileron down, elevator down", "Left aileron up, elevator neutral", "Left aileron down, elevator up"], "C is a quartering tailwind from the left. Hold the upwind aileron down and the elevator down.", "AFH 2 · FAA-CT-8080-2H Fig 9"),
-    Q("fx09-3", "fl1.taxi", "taxi", [9], "Which wind in Figure 9 calls for the right aileron down and the elevator down while taxiing?", ["D", "B", "C"], "A lowered right aileron with down elevator is the response to a quartering tailwind from the right, arrow D.", "AFH 2 · FAA-CT-8080-2H Fig 9"),
+    Q("fx09-3", "fl1.taxi", "taxi", [9], "Which wind in Figure 9 calls for the right aileron down and the elevator down while taxiing?", ["Wind from D", "Wind from B", "Wind from C"], "A lowered right aileron with down elevator is the response to a quartering tailwind from the right, arrow D.", "AFH 2 · FAA-CT-8080-2H Fig 9"),
     Q("fx09-4", "fl1.taxi", "taxi", [9], "You taxi north in a tricycle-gear airplane with the wind from the northeast. Using Figure 9, which arrow applies and how do you set the ailerons?", ["B, right aileron up", "A, left aileron up", "D, right aileron down"], "Taxiing north, a northeast wind is a quartering headwind from the right (B). Raise the right aileron.", "AFH 2 · FAA-CT-8080-2H Fig 9"),
   ],
   gl8: [
@@ -111,7 +111,7 @@ export default {
   ],
   ap5: [
     // Figure 47
-    Q("fx47-1", "ap5.gs", "vasi", [47], "Which illustration in Figure 47 shows an airplane on the VASI glide path?", ["A", "B", "C"], "A shows the far bar red and the near bar white: on the glide path.", "AIM 2-1-2 · FAA-CT-8080-2H Fig 47"),
+    Q("fx47-1", "ap5.gs", "vasi", [47], "Which illustration in Figure 47 shows an airplane on the VASI glide path?", ["Illustration A", "Illustration B", "Illustration C"], "A shows the far bar red and the near bar white: on the glide path.", "AIM 2-1-2 · FAA-CT-8080-2H Fig 47"),
     Q("fx47-2", "ap5.gs", "vasi", [47], "On approach you see the lights in illustration D of Figure 47. What should you do?", ["Reduce your descent to regain the glide path", "Increase your descent to regain the glide path", "Hold this path, since it is correct"], "D shows red over red: below the glide path. Climb back or reduce the descent until the near bar turns white.", "AIM 2-1-2 · FAA-CT-8080-2H Fig 47"),
     Q("fx47-3", "ap5.gs", "vasi", [47], "While holding a steady approach, the VASI changes from illustration A to illustration C in Figure 47. What happened?", ["You went above the glide path", "You went below the glide path", "You are back on the glide path"], "A is on glide path. C, white over white, is above it.", "AIM 2-1-2 · FAA-CT-8080-2H Fig 47"),
   ],

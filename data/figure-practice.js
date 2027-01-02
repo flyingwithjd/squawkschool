@@ -115,8 +115,8 @@ export const notes = {
       "Left aileron down, elevator up": "The aileron is right, but an up elevator lets a tailwind lift the tail. Hold the elevator down.",
     },
     "fx09-3": {
-      "B": "B is a headwind from the right. That calls for the right aileron up.",
-      "C": "C is a tailwind from the left, so the left aileron goes down. For the right aileron down, the tailwind must come from the right, at D.",
+      "Wind from B": "B is a headwind from the right. That calls for the right aileron up.",
+      "Wind from C": "C is a tailwind from the left, so the left aileron goes down. For the right aileron down, the tailwind must come from the right, at D.",
     },
     "fx09-4": {
       "A, left aileron up": "Heading north, the northeast is on your right. That is arrow B, so the right aileron goes up.",
@@ -321,8 +321,8 @@ export const notes = {
   },
   ap5: {
     "fx47-1": {
-      "B": "B has white over red, which a two-bar VASI does not display. On the glide path you see red over white, as in A.",
-      "C": "All white in C means you are above the glide path. Look for red over white in A.",
+      "Illustration B": "B has white over red, which a two-bar VASI does not display. On the glide path you see red over white, as in A.",
+      "Illustration C": "All white in C means you are above the glide path. Look for red over white in A.",
     },
     "fx47-2": {
       "Increase your descent to regain the glide path": "Descending faster is the fix for all white. All red means you are low, so reduce the descent.",
