@@ -13,8 +13,10 @@ let notes = 0;
 const sample = QUESTIONS["gl1-16"];
 assert.equal(explanationFor(sample, 1), sample.why, "Cold lookup must keep the original feedback");
 assert.equal(prepareExplanation({ lesson: "../outside" }), undefined);
-for (const file of readdirSync(root).filter(f => f.endsWith(".js"))) {
-  const { default: group } = await import(new URL(file, root));
+const groups = [];
+for (const file of readdirSync(root).filter(f => f.endsWith(".js"))) groups.push([file, (await import(new URL(file, root))).default]);
+for (const [lesson, group] of Object.entries((await import("../data/figure-practice.js")).notes)) groups.push([lesson+".js", group]);
+for (const [file, group] of groups) {
   for (const [id, rows] of Object.entries(group)) {
     const it = QUESTIONS[id];
     assert.ok(it, "Stale item "+id);

@@ -41,13 +41,16 @@ await diagramTest(async ({p,width,press})=>{
     await prepareExplanation({lesson});
   },lesson);
   const root=s=>p.locator(".quiz "+s);
-  const choose=async (id,index)=>{
+  const choose=async (id,index,exam=false)=>{
     const answer=QUESTIONS[id].c[index];
     const choice=root(".choice").filter({has:p.getByText(answer,{exact:true})});
     await press(choice);
     assert.equal(await root(".verdict").count(),0);
-    await press(root(".conf .chip").last());
-    assert.equal(await p.evaluate(()=>window.results.at(-1).pick),index);
+    if (exam) {
+      await press(root(".exam-next"));
+      if (exam==="last") await press(root(".exam-submit"));
+    } else await press(root(".conf .chip").last());
+    if (exam!==true) assert.equal(await p.evaluate(()=>window.results.at(-1).pick),index);
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   };
   const shown=()=>root(".verdict div.prose > p").first().textContent();
@@ -57,10 +60,11 @@ await diagramTest(async ({p,width,press})=>{
 
   // No notes or hints on the exam screen, including between two answers.
   await start(["gl1-02","gl1-22"],"exam");
-  await choose("gl1-02",1);
+  await choose("gl1-02",1,true);
   assert.equal(await root(".verdict").count(),0);
   assert.deepEqual(hits,[]);
-  await choose("gl1-22",0);
+  await choose("gl1-22",0,"last");
+  assert.equal(await p.evaluate(()=>window.results[0].pick),1);
   assert.match(await root(".quiz-results h2").textContent(),/1 of 2/);
   assert.deepEqual(hits,[]);
   await press(root(".missed > summary"));
@@ -126,8 +130,9 @@ await diagramTest(async ({p,width,press})=>{
       for (const answer of answers) {
         const buttons=[...document.querySelectorAll(".quiz .choice")];
         buttons.find(el=>el.lastChild.textContent===answer).click();
-        document.querySelector(".quiz .conf button").click();
+        document.querySelector(".quiz .exam-next").click();
       }
+      document.querySelector(".quiz .exam-submit").click();
     },sample.map(q=>q.c[q.a===0?1:0]));
     assert.equal(await p.evaluate(()=>window.results.filter(r=>!r.ok).length),sample.length);
     assert.deepEqual(hits,["/data/feedback/gl1.js","/data/feedback/fw1.js"]);

@@ -1,11 +1,11 @@
-import { studyRecs, recsHtml } from "./test-results.js?v=026efb1c50";
-import { recordAttempt } from "../core/kthist.js?v=026efb1c50";
+import { studyRecs, recsHtml, areaScores, areaSummary, areasHtml } from "./test-results.js?v=026efb1c50";
+import { recordAttempt, examDraft, offerResume } from "../core/kthist.js?v=026efb1c50";
 // Timed stage checks and shared practice test results.
 import { h, esc, shuffle } from "../core/util.js?v=026efb1c50";
 import { navigate, replacePath } from "../core/route.js?v=026efb1c50";
 import { S } from "../core/store.js?v=026efb1c50";
 import { STAGE_CHECK, MISSIONS } from "../../data/course.js?v=026efb1c50";
-import { LESSONS } from "../../data/catalog.js?v=026efb1c50";
+import { LESSONS, QUESTIONS } from "../../data/catalog.js?v=026efb1c50";
 import { drawCheck } from "../core/check-draw.js?v=026efb1c50";
 import { buildQueue, REVIEW_SIZE } from "../core/progress.js?v=026efb1c50";
 import { withExam, withQuestions } from "./practice.js?v=026efb1c50";
@@ -20,7 +20,7 @@ export function sim(host) {
     return `<a class="timed-card" href="/check/${id}/written">
       <h2>${esc(c.title)}</h2><span aria-hidden="true">→</span>
       <p>${esc(c.covers)}</p>
-      <div>${c.n} questions · ${c.minutes} min${last ? `<b>Last ${Math.round(last.score*100)}%</b>` : ""}</div>
+      <div>${c.n} questions · ${c.minutes} min${examDraft(id) ? "<b>In progress</b>" : last ? `<b>Last ${Math.round(last.score*100)}%</b>` : ""}</div>
     </a>`;
   });
   p.innerHTML = `<section class="hero"><span class="label">Optional practice</span><h1>Stage practice</h1>
@@ -35,11 +35,12 @@ export function sim(host) {
 
 // Recommend the actual source page. A skipped item is not a blind spot.
 export function savePractice(result, title, id) {
-  recordAttempt(result, title, id);
-  if (!result.missed.length) return;
+  const rows = result.queue ? areaScores(result.queue, result.got) : [];
+  recordAttempt(result, title, id, rows.length ? areaSummary(rows) : undefined);
   const got = Object.fromEntries(result.missed.map(q => [q, false]));
-  const plan = studyRecs(result.missed, got);
-  return el => el.insertAdjacentHTML("beforeend", recsHtml(plan));
+  const rec = result.missed.length ? recsHtml(studyRecs(result.missed, got)) : "";
+  const areas = areasHtml(rows, { pass: STAGE_CHECK[id]?.pass || .8 });
+  if (rec || areas) return el => el.insertAdjacentHTML("beforeend", rec + areas);
 }
 
 export function check(host, k, mode) {
@@ -69,13 +70,13 @@ export function check(host, k, mode) {
     window.scrollTo({top:0, behavior:"instant"});
     active = session(p, opts);
   };
-  p.querySelector("#begin-set").onclick = withExam(
-    () => ({queue:drawCheck(c)}),
-    ({session, queue}) => launch(session, {
-      queue, mode:"exam", title:c.title, label:c.title, minutes:c.minutes, passMark:c.pass,
-      onExit:()=>navigate("/sim"), onFinish:r=>savePractice(r,c.title,k)
-    })
-  );
+  const begin = ({session, queue}) => launch(session, {
+    queue, mode:"exam", draftKey:k, title:c.title, label:c.title, minutes:c.minutes, passMark:c.pass,
+    onExit:()=>navigate("/sim"), onFinish:r=>savePractice(r,c.title,k)
+  });
+  const start = p.querySelector("#begin-set");
+  start.onclick = withExam(() => ({queue:drawCheck(c)}), begin);
+  offerResume(start, k, { withExam, minutes:c.minutes, begin, known:id=>Object.hasOwn(QUESTIONS,id) });
   const quick = p.querySelector("#short-set");
   if (quick) quick.onclick = withQuestions(short, ({session}) => launch(session, {
     queue:short, mode:"learn", title:"Untimed practice", label:"Untimed practice",

@@ -92,10 +92,10 @@ await diagramTest(async({p,press,fit,width})=>{
   assert.equal(await p.locator(".q-count").innerText(),"1 / 30");
   assert.equal(await p.locator(".q-clock").count(),0);
   await press(p.locator(".choice").first());
-  await press(p.locator(".conf .chip").last());
+  await press(p.locator(".exam-next"));
   await p.getByText("2 / 30",{exact:true}).waitFor();
   await press(p.locator(".qend"));
-  await press(p.locator(".qend"));
+  await press(p.locator(".exam-submit"));
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem("ppg.v1")).sims?.at(-1)?.stage==="presolo");
   await press(p.getByRole("button",{name:"Done",exact:true}));
   await sheet.waitFor();

@@ -1,6 +1,6 @@
 // Historical teaching references from the FAA-CT-8080-2H supplement.
 // Images are cropped page renders of the faa.gov PDF. Each one
-// is credited "FAA-CT-8080-2H, Figure N" with a link to its page. Questions that use them are original (data/lessons/figq.js).
+// is credited "FAA-CT-8080-2H, Figure N" with a link to its page. Questions that use them are original (data/lessons/figq.js and figq-more.js).
 export const SUPP = { code: "FAA-CT-8080-2H", title: "Airman Knowledge Testing Supplement for Sport Pilot, Recreational Pilot, Remote Pilot, and Private Pilot", year: 2018,
   pdf: "https://www.faa.gov/sites/faa.gov/files/training_testing/testing/supplements/sport_rec_private_akts.pdf", page: "https://www.faa.gov/training_testing/testing/supplements" };
 // n: FAA figure number · t: FAA title · p: PDF page · w/h: image px · at: "lesson/section" where it is taught · g: group on the Figure practice page
@@ -27,8 +27,28 @@ export const FIGS = Object.fromEntries([
   F(49, "Airport Diagram", 80, 1531, 1375, "ap6/seg", "apt"),
   F(64, "Airport Markings", 95, 1390, 1494, "ap3/hold", "apt"),
   F(65, "U.S. Airport Signs", 96, 1298, 1836, "ap4/learn", "apt"),
+  // Added for the expanded practice set (data/lessons/figq-more.js).
+  F(2, "Load Factor Chart", 36, 1000, 749, "gl3/load", "aero"),
+  F(3, "Altimeter", 37, 1800, 663, "gl13/alt", "inst"),
+  F(4, "Airspeed Indicator", 38, 1000, 745, "gl13/asi", "inst"),
+  F(5, "Turn Coordinator", 39, 967, 722, "gl13/turn", "inst"),
+  F(6, "Heading Indicator", 40, 969, 724, "gl13/aihi", "inst"),
+  F(7, "Attitude Indicator", 41, 1000, 850, "gl13/aihi", "inst"),
+  F(9, "Control Position for Taxi", 43, 901, 823, "fl1/taxi", "aero"),
+  F(14, "Pilot Weather Report", 48, 1400, 165, "gl8/pirep", "wx"),
+  F(27, "Time Conversion Table", 60, 1500, 980, "gl14/latlong", "nav"),
+  F(28, "VOR", 61, 1300, 1183, "gl14/vor", "nav"),
+  F(31, "Chart Supplement", 62, 1400, 1232, "gl4/kinds", "nav"),
+  F(47, "VASI Illustrations", 78, 1000, 1076, "ap5/vasi", "apt"),
+  F(50, "Wind Sock Airport Landing Indicator", 81, 1000, 857, "ap6/seg", "apt"),
+  F(52, "Chart Supplement", 83, 1400, 1827, "gl14/xc", "nav"),
+  F(58, "Compass Card", 89, 1100, 232, "gl13/compass", "inst"),
+  F(62, "Rectangular Course", 93, 997, 739, "fl6/rect", "aero"),
+  F(66, "S-Turn Diagram", 97, 1000, 525, "fl6/rect", "aero"),
+  F(67, "Weight and Balance Chart", 98, 1400, 1624, "gl5/calc", "wb"),
+  F(72, "Velocity vs. G-Loads", 103, 1400, 652, "vs1/va", "aero"),
 ].map((f) => [f.n, f]));
-export const GROUPS = [["chart", "Sectional charts"], ["wx", "Weather reports and forecasts"], ["wb", "Weight and balance"], ["perf", "Performance and wind"], ["apt", "Airport diagrams, markings and signs"]];
+export const GROUPS = [["chart", "Sectional charts"], ["wx", "Weather reports and forecasts"], ["wb", "Weight and balance"], ["perf", "Performance and wind"], ["apt", "Airport diagrams, markings and signs"], ["inst", "Flight instruments"], ["aero", "Aerodynamics and maneuvers"], ["nav", "Navigation and Chart Supplement"]];
 export const credit = (n) => `${SUPP.code}, Figure ${n}`;
 export const figLink = (n) => `${SUPP.pdf}#page=${FIGS[n] ? FIGS[n].p : 1}`;
 
@@ -44,5 +64,7 @@ const labels = {
   33: "Weight and balance · Check the limits",
   48: "Airport diagram · Displaced thresholds",
   49: "Airport diagram · Runways and traffic patterns",
+  31: "Chart Supplement · Coeur d’Alene",
+  52: "Chart Supplement · Lincoln",
 };
 export const figureName = f => labels[f.n] || f.t;

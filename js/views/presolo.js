@@ -3,7 +3,7 @@ import { navigate } from "../core/route.js?v=026efb1c50";
 import { S, save } from "../core/store.js?v=026efb1c50";
 import { visitState } from "../core/navigation.js?v=026efb1c50";
 import { canAsk } from "../core/srs.js?v=026efb1c50";
-import { SOLO_TITLE } from "../core/kthist.js?v=026efb1c50";
+import { SOLO_TITLE, offerResume } from "../core/kthist.js?v=026efb1c50";
 import { reachedSet, isReached } from "../core/progress.js?v=026efb1c50";
 import { QUESTIONS } from "../../data/catalog.js?v=026efb1c50";
 import { ranges, groups, references } from "../../data/presolo.js?v=026efb1c50";
@@ -189,13 +189,16 @@ export function presolo(host) {
   // Reading and printing the worksheet need no question text. Keep it
   // mounted until both the quiz and its results view are ready.
   let active;
-  p.querySelector(".solo-test button").onclick=withExam(()=>({queue:drawSolo()}),({session,queue},{savePractice})=>{
+  const start=p.querySelector(".solo-test button"), loadExtras=()=>import("./checks.js?v=026efb1c50");
+  const begin=({session,queue},{savePractice})=>{
     const paper=h("div",{class:"page"});
-    active=session(paper,{queue,mode:"exam",passMark:.8,title:"Pre-solo written (practice)",label:"Pre-solo written · practice",
+    active=session(paper,{queue,mode:"exam",draftKey:"presolo",passMark:.8,title:"Pre-solo written (practice)",label:"Pre-solo written · practice",
       onExit:()=>navigate("/presolo"),onFinish:r=>savePractice(r,SOLO_TITLE,"presolo")});
     p.replaceWith(paper);
     window.scrollTo({top:0,behavior:"instant"});
-  },()=>import("./checks.js?v=026efb1c50"));
+  };
+  start.onclick=withExam(()=>({queue:drawSolo()}),begin,loadExtras);
+  offerResume(start,"presolo",{withExam,begin,loadExtras,noteIn:start.previousElementSibling,known:id=>Object.hasOwn(QUESTIONS,id)});
   worksheet(p);
   p.append(h("p",{class:"footer"},"These are study notes and practice questions. Your authorized instructor administers the required test and reviews each missed answer before solo. ",
     h("a",{href:"/lesson/gl11/presolo"},"Review the requirements →")));

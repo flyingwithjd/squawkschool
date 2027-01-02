@@ -1,3 +1,4 @@
+import { moreAnswers, MORE_ANSWERED } from "./figure-walks-more.js?v=026efb1c50";
 // Read only on request, after grading. Each region comes from the same
 // historical FAA raster the student just used, scaled to its current size.
 // Keep these separate from the general walkthroughs in figure-guides.js.
@@ -108,12 +109,6 @@ export const FIGURE_ANSWERS = {
       ["Read one airport block",101,406,191,454,
         "On this figure, 2320 is field elevation in feet MSL. Look for the circled C beside 122.8. AWOS 135.075 gives weather. The 74 describes runway length in hundreds of feet."]
     ],
-    "fg22-2":[
-      ["Stay in the same quadrant",125,341,214,405,
-        "Just above the red 2, read the dark blue 6 as thousands and the small raised 9 as hundreds. The maximum elevation figure here is 6,900 ft MSL."],
-      ["Check across the grid line",294,428,381,488,
-        "In the next quadrant east, the raised digit is 6 instead. The figure changes to 6,600 ft MSL. Check every quadrant along a route and plan terrain clearance separately."]
-    ]
   }),
   23:figure(557,778,{
     "fg23-1":[
@@ -130,12 +125,6 @@ export const FIGURE_ANSWERS = {
       ["Trace the faded side",397,154,544,295,
         "The broad magenta edge softens toward Cooperstown. Over the airport, Class E starts 700 ft above the ground. A magenta dashed enclosure would mark Class E at the surface."]
     ],
-    "fg26-2":[
-      ["Check the sector letters",209,188,321,248,
-        "Find R-5403 D, E and F southeast of the diagonal blue hatching. Different parts can have different limits. Use current information to check the exact sector, time, altitude and status."],
-      ["Compare the neighboring area",92,123,200,173,
-        "Devils Lake East is a separate MOA. Its activity alone doesn’t tell you if the restricted area is active. Get authorization for an active restricted sector or stay out."]
-    ]
   }),
   32:figure(542,1180,{
     "fg32-1":[
@@ -210,14 +199,6 @@ export const FIGURE_ANSWERS = {
     ]
   }),
   37:figure(893,559,{
-    "fg37-1":[
-      ["Match weight and units",369,22,526,134,
-        "Follow 2,600 lb across. At 50 ft, 65 kt and 75 mph describe the same speed. Read the first speed column for knots."]
-    ],
-    "fg37-2":[
-      ["Find the braking assumption",35,93,258,143,
-        "The last row assumes maximum braking on this runway. Gentle braking takes longer to remove the same speed. The chart’s ground roll is too short for that technique."]
-    ]
   }),
   38:figure(982,215,{
     "fg38-1":[
@@ -240,10 +221,6 @@ export const FIGURE_ANSWERS = {
       ["Follow the rising red trace",725,311,880,397,
         "For a 50 ft obstacle, read at the end of the sloping path. The total is about 2,300 ft, some 300 ft more than the 2,000 ft available."]
     ],
-    "fg40-2":[
-      ["Stay in the two knots columns",444,16,735,147,
-        "Follow 2,400 lb across. The first speed in each pair is in knots. Read 61 kt at liftoff and 66 kt at 50 ft. The other two speeds in that row are in mph."]
-    ]
   }),
   48:figure(580,668,{
     "fg48-1":[
@@ -266,10 +243,6 @@ export const FIGURE_ANSWERS = {
       ["Check the other end",96,349,215,457,
         "The 4 is still there too, along with a second X. The markings suggest temporary closure. Check current NOTAMs before relying on pavement markings."]
     ],
-    "fg49-2":[
-      ["Follow the short arms",306,204,494,392,
-        "Outside the circle, trace a short arm toward its corner to see the turn from base onto final. The long arm parallels the runway. The triangle inside the circle serves a different purpose."]
-    ]
   }),
   64:figure(630,677,{
     "fg64-1":[
@@ -292,11 +265,6 @@ export const FIGURE_ANSWERS = {
       ["Compare the ladder",313,23,545,104,
         "H marks an ILS critical area boundary. The black bars connecting the long lines distinguish it from G."]
     ],
-    "fg65-3":[
-      ["Look for white on black",345,442,544,528,
-        "L has a white 4. Each unit means 1,000 ft of runway remaining. Here you have 4,000 ft."],
-      ["Compare the yellow border",14,551,207,633,
-        "F has a yellow 22 inside a yellow border. A location sign identifies the runway you’re on. It tells you nothing about remaining distance."]
-    ]
   })
 };
+for (const n of MORE_ANSWERED) { const base = FIGURE_ANSWERS[n]; FIGURE_ANSWERS[n] = id => base?.(id) || moreAnswers(n, id); }
