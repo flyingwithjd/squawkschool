@@ -26,7 +26,7 @@ const guides = {
     ["Reset for drift", 18, 70, 60, 92, "A vacuum-driven heading indicator drifts over time. Use the knob to realign it with the magnetic compass in straight, unaccelerated flight."],
   ],
   7: [
-    ["Find the bank scale", 24, 14, 74, 46, "The wide mark is wings level. Moving outward, the marks show 10°, 20°, 30°, 45°, 60° and 90° of bank."],
+    ["Find the bank scale", 24, 14, 74, 46, "The wide mark is wings level. Moving outward, the marks show 10°, 20°, 30°, 60° and 90° of bank."],
     ["Read the horizon", 20, 36, 82, 64, "The horizon bar tilts opposite the bank. When the right wing of the miniature airplane is below the horizon, you are banked right."],
     ["Adjust the airplane symbol", 34, 46, 70, 90, "The knob at the bottom moves the miniature airplane up or down to align it with the horizon bar for your seating position."],
   ],
@@ -175,7 +175,7 @@ const answers = {
       ["Arrow B", 3, 44, 40, 60, "B points to the line between blue and brown. That bar represents the actual horizon."],
     ],
     "fx07-3": [
-      ["Count out to 45°", 28, 14, 58, 36, "From the wide index moving left: 10°, 20°, the long 30° mark, then 45°."],
+      ["Count out to 60°", 28, 14, 58, 36, "From the wide index moving left: 10°, 20°, the long 30° mark, then 60°."],
     ],
   },
   8: {
@@ -264,7 +264,7 @@ const answers = {
       ["The western shelf", 18, 29, 32, 39, "Read the bottom figure in hundreds of feet MSL: 20 is 2,000 ft."],
     ],
     "fx20-2": [
-      ["Chambers Class D", 25, 29, 37, 38, "[20] means the ceiling is 2,000 ft MSL."],
+      ["Chambers Class D", 25, 29, 37, 38, "[−20] means Class D from the surface up to, but not including, 2,000 ft MSL."],
     ],
     "fx20-3": [
       ["Find the tall towers", 6, 37, 20, 46, "1049 over (1026): the top is 1,026 ft above the ground."],
@@ -385,8 +385,8 @@ const answers = {
       ["Find the CTAF", 10, 72, 42, 78, "COMMUNICATIONS: CTAF/UNICOM 122.8."],
     ],
     "fx31-3": [
-      ["Hours attended", 10, 44, 60, 50, "Attended Mon–Fri 1500–0100Z."],
-      ["Apply the offset", 45, 9, 75, 16, "UTC−8(−7DT): use 7 hours during daylight time."],
+      ["Hours attended", 10, 44, 60, 50, "Attended Mon–Fri 1500–0100Z‡. The ‡ makes the end 0000Z in daylight time."],
+      ["Apply the offset", 45, 9, 75, 16, "UTC−8(−7DT): 0000Z − 7 = 1700."],
     ],
     "fx31-4": [
       ["LDA for Runway 23", 11, 34, 62, 46, "Read across the RWY 23 row to the last column, LDA–7400."],

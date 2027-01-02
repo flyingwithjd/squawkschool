@@ -148,7 +148,7 @@ await diagramTest(async({p,press,fit})=>{
   await button(fog,"Advection");
   await check(fog,/Advection fog/);
   await visit("gl7/ts",".tsl",/Dissipating/);
-  const ice=await visit("gl7/ts/2",".ice-shapes",/Clear ice/);
+  const ice=await visit("gl7/ice/2",".ice-shapes",/Clear ice/);
   await button(ice,"Rime");
   await check(ice,/Rime ice/);
   const front=await visit("gl7/front/2",".front-chart",/15Z. Warm front west.*OVC025/);

@@ -41,7 +41,7 @@ group("I.C.K3", [
   ["Cloud formation", "gl7/cloud"],
   ["Turbulence", "gl7/local", "wx3/mech", "gl7/stab"],
   ["Storms and microbursts", "gl7/ts", "gl7/llws"],
-  ["Icing and freezing levels", "gl7/ts", "gl7/precip", "gl8/adv"],
+  ["Icing and freezing levels", "gl7/ice", "gl7/precip", "gl8/adv"],
   ["Fog and mist", "gl7/fog", "gl8/metar"],
   ["Frost before flight", "gl7/fog", "gl1/walk"],
   ["Haze, smoke and reduced visibility", "gl7/precip"]

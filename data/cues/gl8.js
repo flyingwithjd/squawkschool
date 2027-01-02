@@ -20,7 +20,7 @@ export default {
   fb: {
     ask: "Where do you get winds aloft today, and which two settings on the map must match your flight?",
     at: "Set the altitude and the time first.",
-    answer: "From the GFA Winds view or Flight Service. Set the level nearest your cruise altitude, in feet MSL, and the time you’ll fly that leg.",
+    answer: "From the GFA Winds view. Set the level nearest your cruise altitude, in feet MSL, and the time you’ll fly that leg.",
     tips: ["Practice the legacy code. Select 2321-04 beside DEN and 9000, then try 9900 and 731960."],
   },
   fbcalc: {

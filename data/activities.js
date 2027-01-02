@@ -195,7 +195,7 @@ export const ACTIVITIES = {
   "gl7/cloud": ["Imagine the sky divided into eight equal parts. Start with Scattered and count how many are covered. Switch to Broken. What changed besides the letters in front of 018?", "Which shape could hide a pass? Compare Puffs and Towers, then switch to Sheet and check the ridge.", "Under a 6,000 ft overcast, the 2,000 ft layer grows from four to five eighths of the sky. Which layer sets the ceiling each time?"],
   "gl7/fog": ["Compare Radiation and Advection. Trace how the air cools in each example.", "Will the same markings stay visible as you descend? Compare overhead, 15° and 3° through the same fog."],
   "gl7/front": ["Compare the slopes. Move the field from Ahead to Behind. How does the wind change in this example?", "Follow the cold front from 15Z to 18Z. Then do the same for the warm front. Which one actually crosses the field?"],
-  "gl7/ts": ["The cloud is still growing as rain starts to fall. Which stage fits? Compare the direction of the air inside the cloud before and after the rain begins.", "Switch between Rime and Clear. Follow the dashed outline. Which deposit extends farther back along the wing?"],
+  "gl7/ts": ["The cloud is still growing as rain starts to fall. Which stage fits? Compare the direction of the air inside the cloud before and after the rain begins."],
   "gl7/llws": ["You’re flying east. On Arrival, compare 09040KT (from the east at 40 kt) aloft with 09006KT at the surface. On Departure, the upper wind is 27035KT. What happens to your headwind?"],
   // GL8 · Aviation Weather Services
   "gl8/metar": ["Start at 1253Z and select SCT012. Switch to 1353Z and select BKN012. The 012 still means 1,200 ft above the airport. Which layer now sets the ceiling?"],

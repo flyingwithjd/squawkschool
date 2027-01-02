@@ -5,7 +5,7 @@ import { ORDER } from "../data/index.js";
 
 const pages = [];
 for (const unit of ORDER) for (const s of (await import(`../data/text/${unit}.js`)).default.sections)
-  if (s.viz?.type === "skill") pages.push(unit + "/" + s.id);
+  if ([].concat(s.viz)[0]?.type === "skill") pages.push(unit + "/" + s.id);
 
 await diagramTest(async ({ p, open, press, fit }) => {
   for (const key of pages) {

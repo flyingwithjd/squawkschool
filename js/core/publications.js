@@ -37,6 +37,7 @@ const references = [
   [/Best Glide Speed and Distance/i, "glide", "FAA", "Best glide speed and distance", "sites/faa.gov/files/2022-01/Best%20Glide%20Speed%20and%20Distance.pdf"],
   [/\bAC 90-48E\b/i, "ac9048e", "AC 90-48E", "Pilots’ role in collision avoidance", "1041368"],
   [/\bFAA Order 8080\.6H\b/i, "test-aids", "FAA Order 8080.6H", "Airman knowledge test materials and calculators", "documentLibrary/media/Order/FAA_Order_8080.6H.pdf#page=17"],
+  [/\bFAA ATCA Dec 2026\b/i, "atca2612", "FAA ATCA Dec 2026", "Airman Testing Community Advisory · Legacy weather products leaving knowledge tests", "training_testing/testing/December_2026_Edition_ATCA.pdf"],
   [/\bFAA Order 1320\.46D\b/i, "acsys", "FAA Order 1320.46D", "Advisory circular numbering", "documentlibrary/media/order/faa_order_1320.46d.pdf#page=10"],
   [/\bAC 61-65\b/i, "ac6165", "AC 61-65", "Current pilot and instructor certification circular", "regulations_policies/advisory_circulars/index.cfm/go/document.current/documentNumber/61-65"],
   [/\bAC 61-142\b/i, "ac61142", "AC 61-142", "Sharing aircraft operating expenses", "documentLibrary/media/Advisory_Circular/AC_61-142.pdf"],
@@ -66,6 +67,7 @@ const references = [
   [/FAA CS 23-09/i, "aan-chart", "Chart Supplement", "Where to find Arrival Alert Notices in a Chart Supplement", "air_traffic/flight_info/aeronav/safety_alerts/media/CS_23-09_CN_New_Arrival_Alert_Notices.pdf"],
   [/\b(?:P\/CG|Pilot\/Controller Glossary)/i, "pcg", "P/CG", "Pilot/Controller Glossary", "air_traffic/publications/atpubs/pcg_html/index.html"],
   [/FAA Seaplane Handbook 2/i, "sea2", "Seaplane 2", "Seaplane components", "sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/seaplane_handbook/faa-h-8083-23-2.pdf#page=5"],
+  [/\bFDC NOTAM 0\/0367\b/i, "stadium-notam", "FDC NOTAM 0/0367", "Special security instructions for select sporting events", "air_traffic/publications/us_restrictions/procedures/media/FDC_NOTAM_0-0367.pdf"],
   [/FAA NOTAM program/i, "notam", "NOTAMs", "Flight notices and restrictions", "pilots/safety/notams_tfr"],
   [/Flight Service|JO 7210\.887/i, "fss", "Flight Service", "Briefings and flight information", "about/office_org/headquarters_offices/ato/service_units/systemops/fs"],
   [/FAA CAMI .*Basic Survival Training/i, "cami", "FAA CAMI", "Survival training", "pilots/training/airman_education/survival_training"],
@@ -214,6 +216,7 @@ export function parseSrc(str, {paragraphs=false}={}) {
   for (const [num,title,file] of [
     ["24-92","Retirement of the text AIRMET in the contiguous U.S.","2023_24/scn24-92tac_airmet_retirement.pdf"],
     ["26-17","Mountain waves on turbulence G-AIRMETs","2026/scn26-17_Updated_Mountain_Wave_Turbulence_aaa.pdf"],
+    ["26-47","Retirement of the NAM model and the FB winds aloft table","2026/SCN26-47_Retirement_of_NAM_SREF_HREF_HiresW_NAM_MOS_aad.pdf"],
     ["26-85","New Convective SIGMET validity period","2026/scn26-85_Convective_SIGMET_Changes.pdf"],
     ["26-103","Retirement of the low-level SIGWX forecast","2026/scn26-103_Termination_of_SIGWX_LLFP.pdf"]
   ]) if(s.includes("SCN "+num)) add("scn"+num,"Weather",6+Number(num.split("-")[1]),"NWS SCN "+num,title,"https://www.weather.gov/media/notification/pdf_"+file);

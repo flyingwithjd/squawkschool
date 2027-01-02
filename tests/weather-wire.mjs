@@ -80,6 +80,7 @@ await diagramTest(async ({open, press, fit:checkFit, width, p}) => {
     await storm.getByText("Gust front", {exact:true}).waitFor({timeout:9000});
   }
 
+  await open("gl7/ice", ".skill-view");
   const views=p.locator(".switch-lesson-view button");
   await press(views.nth(1));
   const shapes=p.locator("figure.ice-shapes");

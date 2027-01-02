@@ -146,7 +146,7 @@ export default {
     ["gl17/types", "Why could I be short of oxygen while breathing plenty of air?", "Carbon monoxide in exhaust binds to hemoglobin, leaving fewer places in your blood to carry oxygen. Compare Normal with CO. Breathing cabin air contaminated by the heater can affect everyone aboard.", 1, {mode:2}]
   ],
   "gl2/icing": [
-    ["gl7/ts", "Why could an icy wing stall at a speed that worked yesterday?", "Ice changes the wing’s contour and can reduce maximum lift. The wing can then stall at a lower angle of attack and a higher airspeed. Compare Rime and Clear with the dashed outline of the clean wing.", 2, {"mode":"rime"}]
+    ["gl7/ice", "Why could an icy wing stall at a speed that worked yesterday?", "Ice changes the wing’s contour and can reduce maximum lift. The wing can then stall at a lower angle of attack and a higher airspeed. Compare Rime and Clear with the dashed outline of the clean wing.", 2, {"mode":"rime"}]
   ],
   "gl2/ap": [
     ["gl16/auto", "Why is the airplane still following a heading after I selected GPS?", "Green HDG is still commanding 090°. White GPS is armed, waiting to capture the course. In this sketch, select Capture and then Track to see the mode change before the airplane turns.", 1, {"k":1}]

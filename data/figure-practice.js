@@ -89,8 +89,8 @@ export const notes = {
       "The bank angle index": "Bank is read on the scale at the top near A. B points to the horizon bar across the middle of the dial.",
     },
     "fx07-3": {
-      "On the third mark from the zero index": "The third mark, the long one, is 30°. The next mark after it is 45°.",
-      "On the fifth mark from the zero index": "The fifth mark is 60°. Count 10°, 20°, 30° and then 45° at the fourth mark.",
+      "On the third mark from the zero index": "The third mark, the first long one, is 30°. The next mark after it is 60°.",
+      "On the fifth mark from the zero index": "The fifth mark is 90°, level with the horizon. Count 10°, 20°, 30° and then 60° at the fourth mark.",
     },
     "fx58-1": {
       "124°": "That adds 4° instead of subtracting. The card reads Steer 116 under For 120.",
@@ -279,7 +279,7 @@ export const notes = {
       "1,588 ft": "1,588 ft is the clearance over the 1,912 ft obstacle to the southwest. The one north of Sanborn reaches 2,149 ft.",
     },
     "fx21-1": {
-      "27 NM": "27 NM north of Garrison leaves you near the 48° parallel. Minot is about ten miles farther.",
+      "27 NM": "27 NM north of Garrison puts you only about 6 NM past the 48° parallel. Minot is about ten miles farther.",
       "47 NM": "47 NM would put Garrison down near Underwood. The measured leg is about 37 NM.",
     },
     "fx21-2": {
@@ -405,8 +405,8 @@ export const notes = {
   },
   gl5: {
     "fx67-1": {
-      "2,474 at 3,000 lb": "2,474 uses 204 for the rear passenger, the aft seat column. The forward column gives 167, for a total of 2,437.",
-      "2,167 at 2,640 lb": "That leaves out the fuel. Sixty gallons add 360 lb and a moment of 270.",
+      "2,476 at 3,000 lb": "2,476 uses 204 for the rear passenger, the aft seat column. The forward column gives 167, for a total of 2,439.",
+      "2,169 at 2,640 lb": "That leaves out the fuel. Sixty gallons add 360 lb and a moment of 270.",
     },
     "fx67-2": {
       "Inside the envelope": "At 3,200 lb the forward limit is near 79 in. A CG of 76 in is to the left of that edge.",
@@ -531,7 +531,7 @@ export const notes = {
   },
   gl4: {
     "fx31-1": {
-      "Runway 19": "The Runway 19 line lists only REIL and PAPI. “Rgt tfc” appears on the Runway 01 line.",
+      "Runway 19": "The Runway 19 line lists only PAPI. “Rgt tfc” appears on the Runway 01 line.",
       "Runway 05": "Runway 05 lists an approach light system and PAPI. Look under Runway 01–19 for the right traffic note.",
     },
     "fx31-2": {
@@ -539,8 +539,8 @@ export const notes = {
       "Call on 135.075": "135.075 is the AWOS weather broadcast. Lighting is activated on the CTAF, 122.8.",
     },
     "fx31-3": {
-      "1700": "1700 uses the 8-hour standard offset. During daylight time subtract 7 from 0100Z to get 1800.",
-      "0800": "That adds 7 hours. Local time here is behind UTC, so subtract: 0100Z − 7 = 1800.",
+      "1800": "That applies the 7-hour offset to 0100Z and misses the ‡. In daylight time the hours are one hour earlier than shown: 0000Z − 7 = 1700.",
+      "0800": "That adds 7 hours to 0100Z. The ‡ moves the end to 0000Z, and local time here is behind UTC, so subtract: 0000Z − 7 = 1700.",
     },
     "fx31-4": {
       "5,400 ft": "5,400 ft applies to Runways 01 and 19. The RWY 23 row shows 7,400 ft.",
@@ -576,7 +576,7 @@ export const notes = {
     },
     "fx20-2": {
       "Class C airspace above 2,000 ft MSL": "Class C limits are printed in magenta as a fraction. A blue dashed box shows a Class D ceiling.",
-      "Class D airspace starting at 2,000 ft MSL": "The boxed number is the ceiling. This Class D runs from the surface to 2,000 ft MSL.",
+      "Class D airspace starting at 2,000 ft MSL": "The boxed number is the ceiling. This Class D runs from the surface up to, but not including, 2,000 ft MSL.",
     },
     "fx23-3": {
       "Inside, at its 4,500 ft MSL ceiling": "The top number over SFC is 41, meaning 4,100 ft MSL.",
@@ -604,7 +604,7 @@ export const situations = {
     "fx06-3": ["Why wait for straight, unaccelerated flight before resetting the heading indicator?", "The magnetic compass is only reliable then. Turns and speed changes cause compass errors that you would copy into the heading indicator."],
     "fx07-1": ["On an attitude indicator the horizon bar is high on the left and the left wing of the miniature airplane is below it. Which way are you banked?", "To the left. The wing of the miniature airplane that sits below the horizon bar is the low wing."],
     "fx07-2": ["What is the relationship of the miniature airplane to the horizon bar meant to match?", "It matches the relationship of the real airplane to the actual horizon, showing both pitch and bank."],
-    "fx07-3": ["Which bank angles are marked on a typical attitude indicator from wings level outward?", "The usual marks are 10°, 20°, 30°, 45°, 60° and 90° on each side of the zero index."],
+    "fx07-3": ["Which bank angles are marked on a typical attitude indicator from wings level outward?", "Conventional scales are usually marked at 10°, 20°, 30°, 60° and 90°. Many newer displays add a 45° mark."],
     "fx58-1": ["What error does a compass correction card account for?", "Deviation, the error caused by magnetic fields inside the airplane itself."],
     "fx58-2": ["A card says for 030 steer 028 and for 060 steer 058. What do you steer for 045°?", "043°. Both neighboring entries subtract 2°, so apply the same correction between them."],
     "fx58-3": ["If a card says for 090 steer 093, and your compass shows 093, what is your magnetic heading?", "090°. Read the card in reverse, from the steer value back to the magnetic heading."],
@@ -696,8 +696,8 @@ export const situations = {
   wx1: {
   },
   gl10: {
-    "fx20-1": ["Can you fly beneath a Class C shelf marked 40/20 at 1,500 ft MSL without contacting approach?", "Yes. Below the 2,000 ft MSL floor you are outside Class C, though talking to approach is still wise in busy airspace."],
-    "fx20-2": ["What does a minus sign before the number in a Class D ceiling box mean?", "The Class D airspace extends from the surface up to, but not including, that altitude."],
+    "fx20-1": ["Beneath this 40/20 shelf on Figure 20, can you fly at 1,500 ft MSL without talking to ATC?", "No. You are below Class C, but this shelf sits over the Chambers Class D, so you must establish two-way radio communication before entering. Under a shelf with no Class D below it, contact is optional."],
+    "fx20-2": ["Another Class D ceiling box shows 25 with no minus sign. How high does that airspace reach?", "From the surface up to and including 2,500 ft MSL. Only a minus sign stops the Class D just below the boxed altitude."],
     "fx23-3": ["Above the ceiling of Class C airspace, is a transponder with altitude reporting still required?", "Yes. Within the lateral limits above Class C, up to 10,000 ft MSL, an altitude-reporting transponder and ADS-B Out are required."],
   },
 };
