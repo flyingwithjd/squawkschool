@@ -2913,3 +2913,4 @@ a.tool-row > span:first-child { min-width: 0; }
 .viz .viz-heading > .motion-replay { margin:-12px -10px -12px -4px; }
 .viz .viz-heading:has(> .motion-replay:not([hidden])) .tr { margin-left:auto; }
 /* ===== Visuals overhaul (end) ===== */
+.sg-large .chips {margin-top:10px}

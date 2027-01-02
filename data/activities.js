@@ -1,3 +1,5 @@
+import cues from "./cues/index.js?v=026efb1c50";
+import { applyCues } from "./cues/apply.js?v=026efb1c50";
 // What to do in each teaching view, in the same order as the panes.
 // Scenarios and the ramp have an embedded question in place of this cue.
 export const ACTIVITIES = {
@@ -61,8 +63,8 @@ export const ACTIVITIES = {
   "gl2/pitot": ["With Normal selected, try Climb, Back down, then Below. Repeat with Static blocked. Airspeed stays at 100 kt on the reference. When does the instrument go from reading low to high?"],
   "gl2/gyro": ["Select Vacuum to see which instruments share that power source. Try Vacuum failure. Which instrument still shows the turn? Select Electrical to check what powers it.", "Select Normal, then try each failure. Watch the two altimeters. When do they agree and still get it wrong?"],
   "gl2/airframe": ["Start a swerve with Tricycle, then try Tailwheel. In which airplane does the swerve get worse? Find the balance point (CG) relative to the main wheels.", "The pedals are steady, but the nosewheel shakes from side to side. Compare Right pedal with Shimmy. What normally damps that motion?"],
-  "gl2/heat": ["A cracked muffler lets exhaust into the cabin. Ventilation lowers the carbon monoxide (CO) reading. What could still be wrong with the people aboard?", "Which air passes around the hot muffler before entering the cabin? Trace the unheated outside air separately."],
-  "gl2/icing": ["In the icing model, try pitot heat. If it keeps the probe clear, what can still happen to the wing?", "Compare pitot heat with a heated leading edge on another airplane. After leaving the cloud, where could water refreeze behind the heated strip?", "The wingtip is in sun and the root is shaded. Why check the shaded skin temperature even when the outside air is above freezing?"],
+  "gl2/heat": ["A cracked muffler lets exhaust into the cabin. Ventilation lowers the carbon monoxide (CO) reading. What could still be wrong with the people aboard?"],
+  "gl2/icing": ["In the icing model, try pitot heat. If it keeps the probe clear, what can still happen to the wing?", "The wingtip is in sun and the root is shaded. Why check the shaded skin temperature even when the outside air is above freezing?"],
   "gl2/ap": ["Select AP (autopilot), HDG (heading) and VS (vertical speed). Watch the green active mode and the white waiting mode. What changes as you approach 6,500 ft?"],
   "gl2/oxygen": ["Your only time above 12,500 ft cabin pressure altitude is 20 minutes at 13,000 ft. How does 40 minutes there change the crew oxygen requirement?"],
   "gl2/press": ["At 20,000 ft the cabin is at 8,000 ft. What happens to cabin altitude in a slow leak and in a rapid pressure loss?"],
@@ -611,3 +613,5 @@ export const OPENERS = {
   "gl19/what": "You’ve confirmed your position over the river. Your passenger is in a hurry. Is the nearest airport a good choice?",
   "gl19/how": "Airport B is eight minutes closer than home. What could put its runway over your 12 kt crosswind limit?",
 };
+applyCues(cues, "tips", ACTIVITIES);
+applyCues(cues, "opener", OPENERS);

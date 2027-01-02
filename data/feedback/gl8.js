@@ -1,5 +1,7 @@
+import rev from "../revisions/gl8.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl8-01": {
     "Outlook briefing": "An outlook helps you plan when departure is at least six hours away. You leave in one hour and need the full picture, including current hazards and route forecasts. Request a standard briefing.",
     "Abbreviated briefing": "An abbreviated briefing can fill a gap or update earlier information. With no earlier information and a whole flight to check, ask for a standard briefing. Give the briefer your route, altitude and timing."
@@ -519,3 +521,5 @@ export default {
     "At least 5 miles": "Marginal describes the region’s severe weather risk. A single intense cell can still produce dangerous turbulence well beyond the rain. Give this storm at least 20 miles and more room as needed."
   }
 };
+
+export default applyFeedback(notes, rev);

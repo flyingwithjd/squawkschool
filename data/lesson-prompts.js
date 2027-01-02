@@ -1,3 +1,5 @@
+import cues from "./cues/index.js?v=026efb1c50";
+import { applyCues } from "./cues/apply.js?v=026efb1c50";
 // Short, ungraded prompts in course order. Pair each prompt with a matching
 // phrase from the explanation and, on pages with two views, its pane index.
 // A scenario already asks the learner to make a decision.
@@ -361,3 +363,4 @@ export const PROMPTS = {
   "gl19/what": ["The destination runway closes. Your passenger wants the closest airport, but a ridge lies in the way. How would you explain your decision?", "Give your passenger a short update"],
   "gl19/how": ["Airport B reports gusts to 16 kt. As the wind shifts from 60° off the runway to 30° off, which report fits your 12 kt crosswind limit?", "Pick the quicker suitable airport"],
 };
+applyCues(cues, "prompt", PROMPTS);

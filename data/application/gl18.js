@@ -1,3 +1,5 @@
+import rev from "../revisions/gl18.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl18-01": ["The altimeter matches field elevation after you set local pressure on a very cold morning. You climb to an indicated 2,000 ft above the field. What true height would you expect over it?","Less than 2,000 ft","More than 2,000 ft","The setting gives you a reference at the field. Cold air packs the pressure levels closer together above it, so the altimeter counts more feet than you’ve actually climbed. That matters near terrain.","PHAK 8"],
@@ -57,3 +59,5 @@ export const diagrams = [
   ["gl17/sd","spatialdis","A sudden head movement in a turn",["gl18-14"],{"initial":{"illusion":"coriolis"}}],
   ["gl13/compass","compasserr","Starting a turn from south",["gl18-15"],{"draft":{"page":"turn","course":"s","side":1,"progress":12,"dip":60}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

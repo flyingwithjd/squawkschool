@@ -12,10 +12,10 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 
 ## Student experience
 
-- Three teaching stages each contain six missions. A final mission brings the decisions together. Across all 19 missions, 52 units contain 334 reading pages.
+- Three teaching stages each contain six missions. A final mission brings the decisions together. Across all 19 missions, 52 units contain 354 reading pages.
 - Students mark a page as read with **Finish page**. Opening the lesson or jumping through its contents leaves unread pages available for later. The ramp warm-up is unscored. A correct identification appears in gold, while a preview or missed choice stays ivory.
-- A fresh guided pass selects 120 questions per teaching stage. GL1 distributes the same 12 questions across six stops. In GL1, GL2 and GL3, saved attempts keep their original section boundaries. A return visit can select different eligible questions. Finishing a reading and knowing all its answers are separate milestones.
-- **Today’s study session** at `/session` follows the next unread topics and any interrupted check, with up to five due questions. It targets roughly 30 minutes and finishes at a natural break. Times are planning estimates. A preview gives no credit. Progress and practice schedules stay on the device.
+- A fresh guided pass selects about 350 questions, with core topics first. Each lesson page opens with a question and keeps the explanation hidden behind **Reveal explanation**. A return visit can select different eligible questions. Finishing a reading and knowing all its answers are separate milestones.
+- **Today’s study session** at `/session` follows the next unread topics and any interrupted check, with up to five due questions. It targets roughly 30 minutes and finishes at a natural break. Times are planning estimates computed from word, diagram and question counts. A preview gives no credit. Progress and practice schedules stay on the device.
 - **Study by ACS task** at `/acs` covers 45 single-engine land tasks from [FAA-S-ACS-6C](https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf). Each task has a short sequence, a question to discuss, and optional practice from the related pages. For example, `/session/PA.I.F` covers performance and limitations. Reading counts describe these pages only. Assessment of flight proficiency belongs with an instructor.
 - **Related questions** follow each teaching page. Answers open in place with an ungraded interactive illustration. Closing the example restores focus to the question. Optional activities are grouped under **Explore beyond this lesson**. Lesson search opens over the current activity. Students can return to the same diagram and inputs after checking a definition.
 - **Mental math** at `/mental-math` lets students try 102 techniques with different numbers. There are also short drills in 94 readings. In `/mental-math?topic=runway`, type the other runway number and choose the letter for a parallel runway. **Show hint** gives a starting point. Checking an answer shows the arithmetic. **Mix it up** revisits missed skills with fresh numbers. Back returns to the same exercise after a lesson detour. A shared URL opens a fresh problem.
@@ -40,6 +40,8 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 | `js/core/reading.js`, `data/glossary.js`, `data/handbook-terms.js` | Reading links and definitions |
 | `js/core/course-search.js`, `js/core/study-search.js`, `data/handbook-topics.js` | Search, student vocabulary and links to teaching examples |
 | `data/related/*.js` | Optional questions keyed by lesson and page. Each row contains a target page, question, explanation and optionally a one-based illustration number and initial settings. |
+| `data/revisions/<unit>.js`, `data/cues/<unit>.js` | Per-unit revisions applied over the older question, feedback, follow-up and cue files. Each format is described in its folder’s `apply.js`. |
+| `js/viz/skill.js`, `js/viz/skill-*.js` | Hands-on skill diagrams. Each model is a pure function of its controls with a few unscored practice cases. `tests/skill-models.mjs` checks them. |
 | `data/lesson-prompts.js`, `data/lesson-answers.js`, `data/scenarios*.js` | Recall prompts, explanations and linked decisions |
 | `data/feedback/*.js`, `data/application/*.js`, `js/views/work-through.js` | Response to each missed choice or step, guided follow-ups, new situations and links to interactive examples. `data/transfer.js` imports all guided follow-ups for tests. The browser loads individual lessons. |
 | `data/math-index.js`, `data/math-review.js`, `js/core/mental-math.js`, `js/views/mental-math.js`, `js/viz/math-sketch.js` | Mental math topics and page links, related question IDs, exercises, interaction and illustrations |
@@ -62,6 +64,8 @@ node tools/build-catalog.mjs
 node tools/build-pageindex.mjs
 node tools/build-coverage.mjs
 node tools/build-acs.mjs
+node tools/build-path.mjs
+node tests/revisions.mjs
 node tools/tag-sections.mjs --check
 node tests/validate.mjs
 node tests/catalog.mjs

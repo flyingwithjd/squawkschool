@@ -327,8 +327,10 @@ export const gradient = {
 };
 
 const fields=[3,6,9];
-const glideFeetPerHour=700*60;
-const rangeNM=(alt,wind)=>alt*(70+wind)/glideFeetPerHour;
+// C172S POH Fig 3-1: about 18 NM from 12,000 ft, or 1.5 NM per 1,000 ft.
+// At 70 kt that is about 780 ft/min. Integer scaling keeps exact hits exact.
+const glideRate=70*2000/3/60;
+const rangeNM=(alt,wind)=>alt*(70+wind)*3/140000;
 const windText=w=>w?Math.abs(w)+" kt "+(w<0?"headwind":"tailwind"):"Calm";
 function windArrow(w,y) {
   return (w?arrow(w<0?195:117,y, w<0?117:195,y,blue,2):"")+label(346,y+5,windText(w),w?blue:dim,"end");
@@ -337,7 +339,7 @@ function reach(alt,wind,distance,shown) {
   const x=r=>46+r*29.6, y=157-alt*.0245;
   // Evaluate the glide at each field before rounding for display. A
   // field at the endpoint has no height left for a turn or a flare.
-  const heights=fields.map(r=>alt-glideFeetPerHour*r/(70+wind));
+  const heights=fields.map(r=>alt-r*140000/(3*(70+wind)));
   const remaining=n=>n<0?"Short":num(Math.round(n))+" ft";
   return {art:grid(46,54,296,103,10,4)+ridges(157,22)+
     fields.map((r,i)=>{
@@ -367,7 +369,7 @@ function glideFields(alt,wind,near,far) {
     field(near,"Oak",Math.min(x(near),x(far)-104))+field(far,"Elm",x(far));
 }
 export const glide = {
-  source:"AFH 3, 18 · Example at 70 kt horizontal airspeed in smooth air over level ground. Use your airplane’s published procedure.",
+  source:"C172S POH 3 · AFH 3, 18 · Example at 70 kt horizontal airspeed, about 780 ft/min and 1.5 NM per 1,000 ft in calm air over level ground. Use your airplane’s published procedure.",
   controls:[range("alt","Height above fields",1000,4200,100,3000,v=>num(v)+" ft"),
     range("wind","Along-track wind",-30,30,5,0,windText)],
   scene({alt,wind}) {
@@ -380,22 +382,22 @@ export const glide = {
       close?`The ${close} NM field is just ${close<distance?"inside":"outside"} the estimate.`:
       ["All fields are beyond reach.","Only the nearest field is within gliding distance.","You can reach the first two fields in this example.","All three fields are within gliding distance."][inside.length];
     const shown=distance.toFixed(close&&close!==distance?2:1);
-    const speed=wind?`(70 ${wind>0?"+":"−"} ${Math.abs(wind)})`:"70";
-    const distanceMath=gs===60?"A 10 kt headwind leaves 60 kt over the ground, or 1 NM per minute.":
-      `Multiply the time by ${speed} kt and divide by 60.`;
+    const still=num(rangeNM(alt,0));
+    const distanceMath=wind?`In calm air, 1.5 NM per 1,000 ft gives ${still} NM. Scale that by ${gs} ÷ 70 for the ${gs} kt groundspeed.`:
+      `At 1.5 NM per 1,000 ft, ${num(alt/1000)} × 1.5 gives ${still} NM.`;
     return {...reach(alt,wind,distance,shown),title:`${shown} NM to ground level`,
-      why:`At 700 ft/min, you have about ${(alt/700).toFixed(2)} minutes to glide. ${distanceMath} ${margin} Keep extra height for turns, obstacles and landing.`};
+      why:`${distanceMath} At about 780 ft/min, you have about ${(alt/glideRate).toFixed(1)} minutes to glide. ${margin} Keep extra height for turns, obstacles and landing.`};
   },
   check(n) {
     // Cross each pair with all three heights and five winds. None of the
     // givens by itself determines how many fields are inside the estimate.
     const alt=[2800,2100,3500][n%3], wind=[-10,20,-20,0,10][n%5];
-    const [near,far]=[[3.7,5.2],[5.2,6.8],[2.8,4.3],[3.8,5.6],[4.3,5.5],[2.7,3.7],[5.5,7],[3.2,4.8]][n%8];
+    const [near,far]=[[3.3,4.7],[4.7,6.1],[2.5,3.9],[3.4,5],[3.9,5],[2.5,3.4],[5,6.3],[2.9,4.3]][n%8];
     const distance=rangeNM(alt,wind), which=distance<=near?0:distance<=far?1:2;
     const decisions=[["Neither field","Check the distance to the nearer field."],["Oak Field only","Compare both distances with the glide estimate."],["Both fields","The farther field also has to be inside the estimate."]];
     return trial(glideFields(alt,wind,near,far),`${num(alt)} ft above both fields. ${windText(wind)}. Oak Field ${near.toFixed(1)} NM away, Elm Field ${far.toFixed(1)} NM away.`,
-      `Oak Field is ${near.toFixed(1)} NM ahead and Elm Field is ${far.toFixed(1)} NM ahead. Both are ${num(alt)} ft below you. ${windText(wind)}. At 70 kt horizontal airspeed and 700 ft/min down, which fields are inside your straight glide range?`,decisions[which][0],
-      `${num(alt)} ÷ 700 gives ${alt/700} minutes. At ${70+wind} kt over the ground, you cover ${70+wind} × ${alt/700} ÷ 60, about ${distance.toFixed(1)} NM. Keep height for obstacles, turns and landing. Never stretch a glide.`,
+      `Oak Field is ${near.toFixed(1)} NM ahead and Elm Field is ${far.toFixed(1)} NM ahead. Both are ${num(alt)} ft below you. ${windText(wind)}. At 70 kt horizontal airspeed the airplane glides 1.5 NM per 1,000 ft in calm air, about 780 ft/min down. Which fields are inside your straight glide range?`,decisions[which][0],
+      `${num(alt/1000)} × 1.5 gives ${num(rangeNM(alt,0))} NM in calm air.${wind?` At ${70+wind} kt over the ground, multiply by ${70+wind} ÷ 70 for about ${distance.toFixed(1)} NM.`:""} Keep height for obstacles, turns and landing. Never stretch a glide.`,
       ...decisions.filter((_,i)=>i!==which));
   }
 };

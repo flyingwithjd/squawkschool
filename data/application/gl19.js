@@ -1,3 +1,5 @@
+import rev from "../revisions/gl19.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {};
 
@@ -31,7 +33,6 @@ export const diagrams = [
   ["gl5/calc","wb","A combined baggage limit",["gl19-02"],{"draft":{"problem":"sample","station":"bagB","values":{"rear":150,"bagA":80,"bagB":45}}}],
   ["gl3/stab","stability","Pitch stability",["gl19-03"]],
   ["gl5/stallchart","loadfactor","Stall speeds at 45° bank",["gl19-04"],{"initial":{"bank":45,"flaps":"up","hold":true}}],
-  ["gl2/ignition","magcheck","Both magnetos firing on R",["gl19-05"],{"draft":{"fault":"nodrop","pos":"R","running":true,"log":{"R":0}}}],
   ["gl2/induct","carbice","The injected 172S air intake",["gl19-06"],{"initial":{"eng":"fi"}}],
   ["gl7/mass","experiment","Moist air over frozen ground",["gl19-07"],{"initial":{"source":2,"warm":0}}],
   ["gl10/wx","vfrmins","Night in Class G above 1,200 ft AGL",["gl19-08"],{"initial":{"space":"G","agl":"up","msl":"lower","time":"n"}}],
@@ -46,3 +47,5 @@ export const diagrams = [
   ["gl17/med","medexpiry","Two exams in November 2024",["gl19-17"],{"initial":{"year":2024,"month":10,"older":false}}],
   ["gl11/current","currency","Compare 24 and 25 months",["gl19-18"],{"initial":{"mode":"fr"}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

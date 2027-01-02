@@ -33,9 +33,12 @@ export function needs3d(name, opts = {}) {
 
 // Opening pictures in /assets/stills, made by tools/render-stills.mjs.
 // Checklists and inspections differ too much per page to share one.
+// Lessons that open a 3D diagram in a set state have a still of that state.
+const OPENINGS = { 'structure:{"type":"semi","sel":"spar"}': "structure-spar", 'stability:{"cg":0}': "stability-forward", 'pattern:{"mode":"high"}': "pattern-overfly" };
 export function stillFor(spec) {
   const name = diagramName(spec), o = spec.opts || {};
   if (!needs3d(name, o) || name === "startflow" || o.inspection) return null;
+  if (o.initial !== undefined) return OPENINGS[name + ":" + JSON.stringify(o.initial)] || null;
   if (o.ramp) return "ramp";
   if (name === "plane3d") return "plane3d-" + (o.mode || "explore");
   if (name === "pattern" && o.entries) return "pattern-entries";
@@ -160,8 +163,8 @@ export async function mountViz(host, spec) {
   ph.dataset.viz = spec.type;
   host.append(ph);
   let view, leave, stopped=false, failed=false, opts=spec.opts || {}, waiting=null;
-  // A still matches only the opening state of a diagram.
-  const plain=opts.initial===undefined && !opts.focus && !opts.resume?.part && !opts.resume?.input && !(opts.draft && Object.keys(opts.draft).length);
+  // A still matches only an opening state it was rendered for.
+  const plain=(opts.initial===undefined || !!stillFor(spec)) && !opts.focus && !opts.resume?.part && !opts.resume?.input && !(opts.draft && Object.keys(opts.draft).length);
   // The second icing pane asks about runback behind a heated edge.
   if (spec.type==="icing3d" && !opts.draft?.prot) opts={...opts,draft:Object.assign(opts.draft||{},{prot:"heated"})};
   const active=()=>!stopped && ph.isConnected;

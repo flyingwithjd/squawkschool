@@ -5,7 +5,7 @@ export default {
   id: "gl16", code: "GL16", stage: 3, kind: "ground", title: "Aeronautical Decision Making", short: "Make a decision before a passenger’s deadline becomes yours.",
   intro: "You’ve promised a friend you’ll make it before dark. A stronger headwind puts that promise in doubt. Practice deciding when to stop, what to change and how to tell if your new plan is working.",
   refs: ["PHAK (FAA-H-8083-25C) Ch 2", "Risk Management Handbook (FAA-H-8083-2A) Ch 4, 6", "AC 60-22", "ACS PA.I.H, PA.II.A, PA.II.B"],
-  includes: ["ad1", "ad2"],
+  includes: ["ad2"],
   topics: { "gl16.why": "What ADM is and why", "gl16.risk": "Hazard, risk, risk matrix", "gl16.pave": "PAVE, minimums, external pressures", "gl16.three": "3P: PAVE, CARE, TEAM", "gl16.p5": "CRM, SRM and the 5P check", "gl16.att": "Hazardous attitudes", "gl16.hf": "Human factors, stress and bias", "gl16.decide": "Decision-making models", "gl16.pit": "Operational pitfalls", "gl16.sa": "Situational awareness and resources", "gl16.work": "Workload management", "gl16.auto": "Automation management" },
   questions: [
     Q("gl16-01", "gl16.why", "Which choice is an example of aeronautical decision-making?", ["Set a limit, check actual conditions and change the plan when needed.", "Keep the original plan as long as the flight remains technically legal.", "Delay choosing an alternative until the destination is in sight."], "ADM gives you a repeatable way to recognize a change and act on it. Legal minimums are only one input.", "PHAK 2"),

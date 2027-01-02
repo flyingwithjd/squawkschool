@@ -1,5 +1,7 @@
+import rev from "../revisions/gl17.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl17-01": {
     "March 10, 2031": "The five-year anniversary gets you to the right month. The medical runs through the end of the 60th month after your exam month. That gives you all of March 2031, including March 31.",
     "March 31, 2028": "March 31, 2028 would fit a pilot who was at least 40 on exam day. At 35 you get 60 calendar months. Count April 2026 as month one and March 2031 as month 60.",
@@ -442,3 +444,5 @@ export default {
     "After June 30, 2029": "Five years fits the pilot’s age at the exam. Anchor those years to the April examination month. The June birthday adds no extra months, so the period ends April 30, 2029."
   }
 };
+
+export default applyFeedback(notes, rev);

@@ -22,6 +22,7 @@ await diagramTest(async({p,open,press,fit})=>{
       seen.add(picture);
       assert.equal(await p.locator(".opening-case").innerText(),item.question);
       assert.equal(await p.locator(".task-tip").innerText(),item.task || ACTIVITIES[key][0]);
+      await press(p.locator(".why-toggle"));
       assert.equal(await p.locator(".why-reading > p").innerText(),item.why);
       assert.equal(await p.locator(".teach-link").getAttribute("href"),"/teach/"+key+(k===first?"":"/1/"+k));
       assert.equal(await toggle.getAttribute("aria-expanded"),"false");

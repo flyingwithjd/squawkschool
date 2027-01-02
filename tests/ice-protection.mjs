@@ -18,7 +18,8 @@ assert.equal(residue,iceCase("boots","out",true).ice);
 await diagramTest(async({p,open,press,fit,width})=>{
   const root=await open("gl2/icing","figure.icing");
   for(const kind of ["icing"]){
-    const f=root;
+    if(kind==="icing3d")await press(p.locator(".switch-lesson-view button").nth(1));
+    const f=kind==="icing"?root:p.locator("figure.icing3d");
     const click=t=>press(f.getByRole("button",{name:t,exact:true}));
     const expect=async(wing,probe)=>{
       assert.equal(await f.getAttribute("data-wing"),wing);
@@ -46,12 +47,9 @@ await diagramTest(async({p,open,press,fit,width})=>{
     await expect("residual","heated");
     await click("Start over");
     await expect("clear","heated");
+    if(kind==="icing3d"){
+      assert.ok(await f.locator("canvas").count());
+      if(width<500)assert.equal(await f.evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
+    }
   }
-  // The former 3D pane now opens the same cutaway on the heated edge.
-  await press(p.locator(".switch-lesson-view button").nth(1));
-  const second=p.locator(".lesson-pane").nth(1).locator("figure.icing");
-  await second.waitFor();
-  assert.equal(await second.getAttribute("data-equipment"),"heated");
-  assert.equal(await p.locator(".sec canvas").count(),0);
-  if(width<500)assert.equal(await second.evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
 });

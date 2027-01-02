@@ -1,5 +1,7 @@
+import rev from "../revisions/gl5.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl5-01": {
     "The loaded airplane’s center of gravity": "Think of balancing a model on your fingertip. Move a passenger aft and your finger has to follow the new CG. The datum stays where the manufacturer put it.",
     "The arm of the passenger you moved": "Measure from the datum to the passenger before and after the move. The starting point stays fixed, but the tape stretches farther aft. That new distance is the passenger’s arm.",
@@ -534,3 +536,5 @@ export default {
     "480 ft to spare": "The 480 ft is the extra runway you require. Add it to 2,400 ft before comparing with the published landing distance available. You need 2,880 ft and have 2,800 ft, an 80 ft shortfall."
   }
 };
+
+export default applyFeedback(notes, rev);

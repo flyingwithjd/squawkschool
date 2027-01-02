@@ -95,7 +95,7 @@ export default {
     ["fl2/att", "Why might the nose drop when I relax back pressure?", "Your hand may be doing work the trim could do. Choose Ease grip and watch the horizon. Select Hold, add nose-up trim in small steps, then ease your grip again.", 3]
   ],
   "gl2/secctl": [
-    ["vs1/marked", "Can I extend the first notch of flap above the white arc?", "Yes, this 172S allows 10° of flap up to 110 KIAS. Compare the two flap limits here at 95 kt, above the white arc. Slow to 85 KIAS or less before extending past 10°.", 1, {"focus":"vfe", "speed":95, "flaps":"10"}]
+    ["vs1/marked", "Can I extend the first notch of flap above the white arc?", "Yes, this 172S allows 10° of flap up to 110 KIAS. Compare the two flap limits here at 95 kt, above the white arc. Slow below 85 KIAS before extending past 10°.", 1, {"focus":"vfe", "speed":95, "flaps":"10"}]
   ],
   "gl2/engine": [
     ["gl1/engine", "Why does the spark come before the piston finishes compressing the mixture?", "The flame needs time to spread. Follow the pressure curve in Normal. Starting the burn just before the piston reaches the end of compression lets pressure peak just into the power stroke.", 2]

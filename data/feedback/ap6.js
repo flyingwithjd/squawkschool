@@ -1,5 +1,7 @@
+import rev from "../revisions/ap6.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "ap6-01": {
     "The narrow tail": "Try a west wind. The narrow tail streams east, where the air is going. The wide mouth faces west, where the wind report says it’s coming from.",
     "Whichever side is nearest the runway": "Imagine the wind reversing while the runway stays put. The sock swings around so air still enters the wide opening. That end faces the reported wind direction.",
@@ -109,3 +111,5 @@ export default {
     "The direction the airport beacon appears to rotate": "The beacon helps identify the airport. For turns, check the traffic pattern indicator at the approach end of 27 and the airport entry in the Chart Supplement."
   }
 };
+
+export default applyFeedback(notes, rev);

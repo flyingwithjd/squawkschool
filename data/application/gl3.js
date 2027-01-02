@@ -1,3 +1,5 @@
+import rev from "../revisions/gl3.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl3-01": ["You’re in a coordinated right turn at constant speed and altitude. Where does the net force point?","Inward toward the center of the turn","Outward toward the higher wingtip","Velocity includes direction. The vertical component of lift balances weight. The horizontal component points inward and turns the airplane. Without that inward force you’d keep going straight."],
@@ -160,3 +162,5 @@ export const diagrams = [
   ["gl3/stab","experiment","The lever arm in a sideslip",["gl3t-08"],{"initial":{"area":1}}],
   ["gl3/atmo","lapse","Standard temperature at 6,000 ft",["gl3t-10"],{"draft":{"state":{"alt":6000}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

@@ -10,7 +10,7 @@ await diagramTest(async({p,press,fit})=>{
   await click(".session-link");
   await p.locator(next).waitFor();
   assert.equal((await saved())?.studySession,undefined);
-  assert.equal(await p.locator(".session-stops li").count(),4);
+  assert.equal(await p.locator(".session-stops li").count(),2);
   await fit(p.locator(".study-session"));
   await click(next);
   await p.locator(".ramp-inputs").waitFor();
@@ -31,7 +31,7 @@ await diagramTest(async({p,press,fit})=>{
     await click(".conf .chip:last-child");
     await click(".verdict .btn.pri");
   };
-  for(let i=0;i<4;i++){
+  for(let i=0;i<2;i++){
     for(let j=0;j<[1,2,3,3][i];j++) await click(".pg.next");
     await click(".cp-btns .btn.pri");
     for(let j=0;j<[3,3,1,2][i];j++) {
@@ -47,14 +47,14 @@ await diagramTest(async({p,press,fit})=>{
     }
     // After a confident miss, Work it out is intentionally the primary
     // action. Follow the actual Continue or recap control in either case.
-    if (i===3) await click('.next-btns a[href="/session"]');
+    if (i===1) await click('.next-btns a[href="/session"]');
     else await press(p.locator(".next-btns").getByRole("button",{name:/^Continue ·/}));
   }
   await click(".session-explain summary");
   await p.locator(".session-explain a").waitFor();
-  assert.equal(await p.locator(".session-stops .done").count(),4);
-  assert.equal((await saved()).lessons.gl1.read.length,10);
-  assert.equal(Object.keys((await saved()).items).length,9);
+  assert.equal(await p.locator(".session-stops .done").count(),2);
+  assert.equal((await saved()).lessons.gl1.read.length,4);
+  assert.equal(Object.keys((await saved()).items).length,6);
   await fit(p.locator(".study-session"));
   // A new day picks up pending work instead of silently continuing the old plan.
   const due=await p.evaluate(async()=>{
@@ -76,6 +76,6 @@ await diagramTest(async({p,press,fit})=>{
   await click(".next-btns .pri");
   await p.locator(next).waitFor();
   assert.equal((await saved()).items[due].n,2);
-  assert.equal(await p.locator(next).getAttribute("href"),"/lesson/gl1/handprop");
+  assert.equal(await p.locator(next).getAttribute("href"),"/lesson/gl1/subs");
   assert.match(await p.locator(".session-stops .done").innerText(),/Review set complete/);
 },{widths:"320,1366"});

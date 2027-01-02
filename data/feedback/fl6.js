@@ -1,5 +1,7 @@
+import rev from "../revisions/fl6.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "fl6-01": {
     "1,500 to 2,000 ft AGL": "You may recognize 1,500 ft AGL as the minimum height to finish a single-engine stall exercise. For ground reference work, choose an area where you can safely and legally enter at 600–1,000 ft AGL.",
     "1,500 to 2,000 ft MSL": "Over terrain at 1,500 ft MSL, even 2,000 ft MSL gives just 500 ft of height. Add the 600–1,000 ft entry band to the terrain elevation to plan your altitude.",
@@ -85,3 +87,5 @@ export default {
     "Wait until you have landing flaps set on final to begin the checks": "Final is when you’ll need your attention for speed, obstacles and touchdown. Use the time you have now for the restart checks while flying the approach and leave time for the forced-landing procedure."
   }
 };
+
+export default applyFeedback(notes, rev);

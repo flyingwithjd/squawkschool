@@ -165,6 +165,7 @@ try {
         await click("Sectional 1:500,000");
       }
       if (name==="chartread") {
+        await click("Find it");
         await act(fig.getByRole("button",{name:/^X21, blue disk/}));
         assert.match(await caption(),/First-try score 1/i);
         await check();

@@ -17,14 +17,19 @@ await context.addInitScript(() => { localStorage.setItem("sqs.access", "1"); loc
 const page = await context.newPage();
 await page.goto(base + "/course");
 const scenes = new Map();
-for (const unit of Object.keys(LESSONS)) for (const s of (await loadLesson(unit)).sections)
-  for (const [i, spec] of [].concat(s.viz || []).entries()) {
+for (const unit of Object.keys(LESSONS)) {
+const reasons = { ...(await import(`../data/text/${unit}.js`)).reasoning, ...(LESSONS[unit].textx ? (await import(`../data/text/x/${unit}.js`)).reasoning : {}) };
+for (const s of (await loadLesson(unit)).sections)
+  for (const [i, base] of [].concat(s.viz || []).entries()) {
+    const reason = reasons[i ? s.id + "/" + (i + 1) : s.id];
+    const spec = reason?.lessonStart && reason.initial !== undefined ? { ...base, opts: { ...base.opts, initial: reason.initial } } : base;
     const name = await page.evaluate(async spec => {
       const v = document.querySelector('meta[name="build"]').content;
       return (await import("/js/viz/index.js?v=" + v)).stillFor(spec);
     }, spec);
     if (name && !scenes.has(name) && (!only.length || only.includes(name))) scenes.set(name, `/lesson/${unit}/${s.id}/view/${i + 1}`);
   }
+}
 for (const [name, route] of scenes) {
   await page.goto(base + route);
   const stage = page.locator(".sec [data-viz] .stage").first();

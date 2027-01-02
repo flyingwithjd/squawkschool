@@ -184,7 +184,7 @@ function excerpt(raw, tokens) {
     (right >= 0 && right < raw.length ? "…" : "");
 }
 
-export function searchCourse(q, ids, texts = ready, target = lookupTarget(normalizeQuery(q))) {
+export function searchCourse(q, ids, texts = ready, target = lookupTarget(normalizeQuery(q)), trimmed = false) {
   const query = normalizeQuery(q).replace(/\bdistr[ui]b[ui]tion\b/g, "distribution");
   if (!query) return [];
   const tokens = query.split(" ").filter(t => !["a","an","the","of","in","and","for","on","to","regarding"].includes(t));
@@ -203,7 +203,7 @@ export function searchCourse(q, ids, texts = ready, target = lookupTarget(normal
   const out = [], figures = [];
   const nearby = exactTopic.length||named ? null : [];
   // Direct activity shortcuts are for an unrestricted course search only.
-  const activity=ids.length===lessonCount&&(target.tool || mathActivity(q));
+  const activity=ids.length===lessonCount&&(target.tool || (!trimmed && mathActivity(q)));
   if (activity) {
     const [t,href]=activity;
     out.push({k:"Tool",href,t,s:"Open activity",w:-.5});
@@ -262,7 +262,7 @@ export function searchCourse(q, ids, texts = ready, target = lookupTarget(normal
   }
   if (!out.length && !topic.length && !named && discussions) {
     const short = discussions.trim(query, raw, subjectTopic);
-    if (short) return searchCourse(short, ids, texts);
+    if (short) return searchCourse(short, ids, texts, undefined, true);
   }
   return out.sort((a,b) => a.w-b.w).slice(0,30);
 }

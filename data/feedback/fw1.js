@@ -1,5 +1,7 @@
+import rev from "../revisions/fw1.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "fw1-01": {
     "Preflight inspection · COMPLETE": "Start by confirming the preflight inspection is complete. The remaining cabin checks prepare you to start the engine, so catch any unfinished walkaround items first.",
     "Passenger briefing · COMPLETE": "The passenger briefing follows the preflight. Talk passengers through what they need to do, then verify their seat and belt adjustments before moving on to the airplane’s controls.",
@@ -112,3 +114,5 @@ export default {
     "Switch the cabin static valve to its alternate source": "Alternate static changes only the static pressure source. The airspeed indicator still needs pressure from the pitot tube. Cover that opening while parked, then remove the cover and check the opening before flight."
   }
 };
+
+export default applyFeedback(notes, rev);

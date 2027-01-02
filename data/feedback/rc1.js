@@ -1,5 +1,7 @@
+import rev from "../revisions/rc1.js?v=026efb1c50";
+import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "rc1-01": {
     "In the short pause before the other pilot answers": "That pause may be the other pilot looking down at a taxi diagram. Leave time for the readback and any correction so Ground can catch a missed hold short instruction.",
     "As soon as you recognize another callsign": "A different call sign tells you who should answer next. Listen through that pilot’s reply and any correction before making your own request.",
@@ -107,3 +109,5 @@ export default {
     "Announce a landing on the active runway and turn the radio off": "Keep the transmitter working for you. Report your position and landing plans, request light signals and update the tower in the pattern. You still need basic VFR weather, visual contact with the tower and a landing clearance."
   }
 };
+
+export default applyFeedback(notes, rev);

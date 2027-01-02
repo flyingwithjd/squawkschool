@@ -1,3 +1,5 @@
+import rev from "../revisions/gl13.js?v=026efb1c50";
+import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl13-40": ["Two trainers hold the same calibrated airspeed at the same pressure altitude, one in warmer air. At these speeds, which one has the higher true airspeed?","The airplane in warmer air","The airplane in cooler air","Warmer air at the same pressure is less dense. The wing and pitot system need more speed through that air for the same dynamic pressure.","PHAK 8, 11"],
@@ -139,3 +141,5 @@ export const diagrams = [
   ["gl13/compass","compasserr","Slowing on an easterly heading",["gl13t-05"],{"draft":{"page":"speed","hdg":90,"change":"dec"}}],
   ["gl13/oat","oatcheck","Airspeed on a quiet ramp",["gl13t-06"],{"draft":{"stage":1,"check":"asi"}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

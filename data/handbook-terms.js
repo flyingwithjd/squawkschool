@@ -40,7 +40,7 @@ group("gl1/poh", "PHAK Ch 9", [
 
 group("gl1/walk", "PHAK Ch 9", [
   ["Preflight inspection|preflight|pre flight inspection|preflight check|walkaround|walk around", "A check of the airplane before flight. Follow its checklist and look for evidence that something changed, such as a fresh leak, new damage or an obstructed opening.", "AFH Ch 2"],
-  ["Checklist", "A sequence of actions or checks for a flight phase. Use the version for this airplane. After an interruption, resume a normal checklist at a verified step. If you’ve lost your place, recheck that section from the start.", "PHAK Ch 9 · AC 120-71B § 5.2.3"],
+  ["Checklist", "A sequence of actions or checks for a flight phase. Use the version for this airplane. After an interruption, Go back to the last item you know you completed, or restart the section if you’re unsure.", "PHAK Ch 9 · AC 120-71B § 5.2.3"],
   ["Flat spot|tire flat spot|tyre flat spot|flat spotted tire", "One area of tire tread worn flatter than the rest. A locked wheel can rub the same patch along the pavement. That patch may be hidden underneath a parked airplane.", "AFH Ch 2 · AC 43.13-1B Ch 9"],
 ]);
 
@@ -827,8 +827,8 @@ group("gl8/taf", "AWH 27, AIM 7-1", [
 ]);
 
 group("gl8/fb", "AWH 27", [
-  ["FB winds|FD winds|winds aloft coding|decode winds aloft|winds aloft codes", "Read the wind in pairs. In 2321 the wind is from 230° true at 21 kt. Check for 9900 first. For a first pair of 51–86, subtract 50 there and add 100 kt to the second pair. So 7319 gives 230° at 119 kt.", "AWH 27.2.1"],
-  ["9900|light and variable|light variable winds", "Light and variable, under 5 kt in a winds aloft forecast. A blank is different. It can mean the forecast level is too close to the station elevation for winds to be given.", "AWH 27.2.1"],
+  ["FB winds|FD winds|winds aloft coding|decode winds aloft|winds aloft codes", "A legacy coded forecast, discontinued in November 2026 and still used in test preparation. Read the wind in pairs. In 2321 the wind is from 230° true at 21 kt. Check for 9900 first. For a first pair of 51–86, subtract 50 there and add 100 kt to the second pair. So 7319 gives 230° at 119 kt.", "AWH 27.2.1"],
+  ["9900|light and variable|light variable winds", "Light and variable, under 5 kt in the legacy FB winds aloft table. A blank was different. It could mean the forecast level was too close to the station elevation for winds to be given.", "AWH 27.2.1"],
 ]);
 
 
@@ -844,7 +844,7 @@ group("gl8/sources", "FAA Flight Service, NOAA Aviation Weather Center", [
 ]);
 
 group("gl8/fb", "Aviation Weather Handbook", [
-  ["Winds and temperature aloft forecast|winds and temperatures aloft|FB|FD", "Predicted winds and temperatures for specified levels and times. Winds here are from true directions. Match the altitude and forecast period before planning drift or fuel."],
+  ["Winds and temperature aloft forecast|winds and temperatures aloft|FB|FD", "Predicted winds and temperatures for specified levels and times. Use the GFA map or Flight Service. The coded FB (formerly FD) table ended in November 2026. Winds are from true directions. Match the altitude and time before planning drift or fuel."],
 ]);
 
 

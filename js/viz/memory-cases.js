@@ -220,7 +220,7 @@ function options(closed){
     line(85,68,x,50,metal,1.6,"5 4")+
     line(85,68,248,112,blue,1.6,"5 4")+
     overhead(75,70,54,92)+
-    (closed?"":cloud(268,51,1.29)+cloud(322,52,1.28))+
+    (closed?cloud(318,40,1.1)+cloud(330,62,1.1):cloud(268,51,1.29)+cloud(322,52,1.28))+
     runwayIcon(x,50,70,closed?red:metal,12)+
     (closed?path("M191 39L213 61M191 61L213 39",red,2.4):"")+
     box(x-57,3,114,25,bg)+txt(x,22,closed?"Closed":"Low cloud",closed?red:ink)+
@@ -274,7 +274,7 @@ function inactive(){
     sock(29,101,1.27)+`<ellipse cx="98" cy="128" rx="44" ry="3.5" fill="#080d16"/>`+tailView(98,110,0,.48)+
     txt(89,24,"9 kt across",ink)+
     box(186,14,166,118,shadow,metal)+many(6,i=>line(180,26+i*18,193,26+i*18,metal,2.1))+
-    txt(270,43,"My limit 12 kt",gold,16)+line(202,56,341,56,edge)+
+    txt(270,43,"My limit 11 kt",gold,16)+line(202,56,341,56,edge)+
     txt(270,84,"Last flight",dim,16)+txt(270,111,"2 months ago",ink,17);
 }
 function runways(){
@@ -286,7 +286,7 @@ function runways(){
     paintNumber("36",179,136,0,.31,ink)+paintNumber("18",179,14,180,.31,ink)+
     txt(77,45,"3,600 ft",blue,17)+txt(264,126,"2,000 ft",gold,17)+
     line(211,120,195,120,gold,1.2)+
-    arrow(288,41,288,90,gold,2.65,9)+txt(288,26,"Wind",gold);
+    arrow(288,41,288,90,gold,2.65,9)+txt(288,26,"13 kt",gold);
 }
 
 const cases={
@@ -298,9 +298,9 @@ const cases={
   "gl16/sa":[passenger,"The passenger sees another airplane crossing from the right on final."],
   "gl16/work":[workload,"The artificial horizon is above the airplane symbol as a call comes in on COM 1."],
   "ad1/fit":[shortNight,"After three hours of sleep you are rewinding the same part of the weather briefing."],
-  "ad1/pave":[inactive,"The crosswind peaks at 9 knots. Your usual personal limit is 12 knots. Your last flight was two months ago."],
-  "ad2/p3":[runways,"Wind is from the north. Runway 9 is 3,600 feet long. Runway 36 is 2,000 feet."],
-  "ad2/dec":[()=>options(true),"The nearer airport is closed. A more distant runway is open."],
+  "ad1/pave":[inactive,"The crosswind is 9 knots. Your usual personal limit is 11 knots. Your last flight was two months ago."],
+  "ad2/p3":[runways,"Wind is from the north at 13 knots. Runway 9 is 3,600 feet long. Runway 36 is 2,000 feet."],
+  "ad2/dec":[()=>options(true),"Cloud blocks the route home. The nearer airport is closed and a more distant runway is open."],
   "em1/fly":[glide,"At the same indicated airspeed the headwind path hits the ground short of the field. The still-air path reaches it."],
   "fl8/stab":[beforeLanding,"A fixed-gear 172S beside the undercarriage and propeller prompts in GUMPS."],
   "gl14/wind":[cards,"The two deviation cards show STEER 087 and STEER 094 for the same 090-degree magnetic heading."],

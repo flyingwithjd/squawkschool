@@ -1,7 +1,7 @@
 // These are reading links. A fourth field selects a one-based diagram pane.
 export default {
   "gl7/circ": [
-    ["gl8/fb", "Why can the windsock disagree with the wind I’ll fly through?", "Surface friction can slow and turn the wind at the runway. For cruise, check the forecast along your route at your altitude. Here DEN at 9,000 ft gives wind from 230° true at 21 kt.", 1, {"group":"2321-04"}],
+    ["gl8/fb", "Why can the windsock disagree with the wind I’ll fly through?", "Surface friction can slow and turn the wind at the runway. For cruise, use the forecast along your route at your altitude. This legacy test sample for Denver at 9,000 ft gives wind from 230° true at 21 kt.", 1, {"group":"2321-04"}],
     ["gl7/press", "Does the shaft on a station plot point where the wind is going?", "It points toward the source. A shaft extending east means wind from 090° true, blowing west. Here two long barbs and a short one add up to 25 kt.", 2]
   ],
   "gl7/press": [
@@ -27,10 +27,10 @@ export default {
   ],
   "gl7/fog": [
     ["gl7/moist", "If temperature and dew point are close, is fog certain?", "No. Lower the temperature to match the 71 °F dew point to see the air reach saturation at the field. A small spread means little cooling is needed, so check visibility, wind and nearby reports for signs of fog."],
-    ["gl2/icing", "Why worry about a thin coat of frost on the wing?", "Even thin frost can disturb airflow, reduce maximum lift and add drag. Compare the shaded wing root with the sunlit tip. Remove all frost before takeoff and recheck the surfaces.", 3, {"area":"shade"}]
+    ["gl2/icing", "Why worry about a thin coat of frost on the wing?", "Even thin frost can disturb airflow, reduce maximum lift and add drag. Compare the shaded wing root with the sunlit tip. Remove all frost before takeoff and recheck the surfaces.", 2, {"area":"shade"}]
   ],
   "gl7/precip": [
-    ["gl2/icing", "Why is liquid rain in below-freezing air so dangerous?", "Large supercooled drops can freeze on impact or run back and freeze behind a protected leading edge. In the model, choose Heated edge, then Enter icing and look behind the heated strip. Avoid freezing rain even with ice protection.", 2],
+    ["gl2/icing", "Why is liquid rain in below-freezing air so dangerous?", "Large supercooled drops can freeze on impact or run back and freeze behind a protected leading edge. In the model, choose Heated edge, then Enter icing and look behind the heated strip. Avoid freezing rain even with ice protection.", 1],
     ["gl8/pirep", "Which part of a pilot report tells me whether the pilot saw icing?", "Find /IC NEG. The pilot reported no icing on that part of the flight. Compare the location, time and altitude with your route. One report of no ice doesn’t clear a whole layer."]
   ],
   "gl7/mass": [
@@ -40,6 +40,15 @@ export default {
   "gl7/front": [
     ["gl8/charts", "Why check the front again for the flight home?", "An analysis shows where the boundary was at one time. Compare Analysis with the 12-hour forecast. Locate each airport relative to the front at the time you’ll be there, then check for updates."],
     ["gl7/precip", "How can rain fall through freezing air beneath a warm front?", "Snow melts in warm air aloft. In a shallow cold layer below, drops may stay liquid but supercooled. A deeper cold layer can give them time to refreeze into ice pellets.", 2]
+  ],
+  "gl7/ice": [
+    ["gl7/precip", "What does a warm layer above freezing air do to falling snow?", "It melts into rain. In a shallow cold layer below, the drops stay liquid and freeze on contact. A deeper cold layer turns them into ice pellets.", 2]
+  ],
+  "gl8/codes": [
+    ["gl8/taf", "How does a forecast show that conditions change at a set time?", "An FM group replaces everything before it. TEMPO marks brief fluctuations inside a window."]
+  ],
+  "gl8/self": [
+    ["gl8/adv", "How do I read an advisory that falls between two forecast times?", "Assume the hazard can be present through the interval if either snapshot shows it, unless more precise timing is given.", 1, 1]
   ],
   "gl7/ts": [
     ["gl7/llws", "Why can a storm upset a landing before the rain reaches the runway?", "Storm outflow can reach the runway ahead of the rain. On a left-to-right approach here, a headwind gives way to a tailwind, which can cut airspeed and lift. A U.S. TAF uses WS only for nonconvective shear, so storms can produce shear without that code.", 1, 2],
@@ -73,7 +82,7 @@ export default {
   ],
   "gl8/fbcalc": [
     ["wx2/wca", "Why can’t I count on the tailwind home to repay the headwind out?", "You spend more time in the headwind than in the tailwind. Change Course from 360° to 180° to see groundspeed rise from 90 to 130 kt. Two equal legs still take longer than in calm air.", 1, {"from":0, "kt":20}],
-    ["gl8/fb", "Why should I check the station and altitude before comparing forecast winds?", "Compare AMA at 6,000 ft with DEN at 9,000 ft. Wind changes from 270° at 14 kt to 230° at 21 kt. With both location and height changing, you can’t isolate the effect of climbing over AMA.", 1, {"group":"2714"}]
+    ["gl8/fb", "Why should I check the station and altitude before comparing forecast winds?", "In this legacy sample, compare AMA at 6,000 ft with DEN at 9,000 ft. Wind changes from 270° at 14 kt to 230° at 21 kt. With both location and height changing, you can’t isolate the effect of climbing over AMA.", 1, {"group":"2714"}]
   ],
   "gl8/sources": [
     ["gl8/obs", "Why could fresh radar still miss low precipitation?", "The beam samples higher air as range increases. At 90 NM the lower edge here is about 5,400 ft above the antenna. A shower topping out at 4,000 ft above the antenna can pass entirely underneath.", 2],
@@ -100,7 +109,7 @@ export default {
   ],
   "gl8/obs": [
     ["gl7/cloud", "Why can’t I read the ceiling from a bright satellite image?", "A satellite sees the cloud tops. For a ceiling you need cloud coverage and base height from below. Change the lower layer from scattered to broken while keeping its height fixed.", 3],
-    ["gl8/pirep", "Can I use a pilot report from 6,500 ft if I’ll fly at 5,000 ft?", "Read the whole report. Here /FL065 gives the initial encounter altitude, but the airplane was descending. The /TB group places turbulence from 4,000 to 6,000 ft MSL, including your altitude.", 1, {"group":"/FL065"}]
+    ["gl8/pirep", "Can I use a pilot report from 6,500 ft if I’ll fly at 5,000 ft?", "Read the whole report. Here /FL065 marks where the descending pilot first met haze. The /TB group places turbulence from 4,000 to 6,000 ft MSL, including your altitude.", 1, {"group":"/FL065"}]
   ],
   "gl8/atcwx": [
     ["gl8/sources", "Why might ATC and my tablet show different storm positions?", "Different scans and update times can put a moving storm in different places on two displays. Compare Radar scan, Mosaic and Now. Even a new picture can contain old data. Give storms plenty of room."]
@@ -217,7 +226,7 @@ export default {
     ["gl17/alc", "How could a cold remedy affect tomorrow morning’s flight?", "Some cold medicines slow reactions well after you feel better. Compare active ingredients and FAA guidance. The label’s dosing interval alone can’t tell you when it’s safe to fly. Consider the illness too.", 2, {"product":"first"}]
   ],
   "rg3/alt": [
-    ["gl9/terrain", "Why consider the wind when deciding whether I’m high enough over rough ground?", "In this straight glide, 3,000 ft above the fields gives 5 NM in calm air. A 20 kt headwind cuts that to about 3.6 NM. Leave extra height to turn, clear obstacles and set up the landing.", 1, {wind:-20}]
+    ["gl9/terrain", "Why consider the wind when deciding whether I’m high enough over rough ground?", "In this straight glide, 3,000 ft above the fields gives 4.5 NM in calm air. A 20 kt headwind cuts that to about 3.2 NM. Leave extra height to turn, clear obstacles and set up the landing.", 1, {wind:-20}]
   ],
   "rg3/scn": [
     ["gl14/calc", "Why check the fuel plan again when a delay changes my arrival time?", "Recheck the winds and whether you’ll fly at night. For VFR in an airplane, § 91.151 requires fuel at departure to reach the first intended landing plus at least 30 minutes by day or 45 at night at normal cruise. Switch to Night to see the extra 2 gallons at 8 gal/h.", 1, {"mode":"fuel", "gph":8, "gs":80}]
@@ -267,7 +276,7 @@ export default {
     ["gl9/kinds", "Why consider landing before the problem gets any worse?", "Compare Running rough with Power lost. A precautionary landing while the engine still runs can preserve a choice of where and when to land. Once power is gone, you’re limited to gliding distance."]
   ],
   "em1/fly": [
-    ["gl9/terrain", "Why does a glide chart give me more range than I might actually use?", "Here the line runs to ground level in a straight glide. A headwind cuts that distance. You also need height to turn, clear obstacles and line up. A field at the edge leaves no margin.", 1, {"alt":3600}]
+    ["gl9/terrain", "Why does a glide chart give me more range than I might actually use?", "Here the line runs to ground level in a straight glide. A headwind cuts that distance. You also need height to turn, clear obstacles and line up. A field at the edge leaves no margin.", 1, {"alt":4000}]
   ],
   "em1/to": [
     ["gl9/eft", "Why can the runway look close but still be out of reach behind me?", "In this example, 300 ft lasts just 18 seconds. Subtract four seconds to react and you’ve turned only 42° when you reach the ground. After a failure just airborne, protect airspeed and land ahead, avoiding hazards.", 2]
@@ -289,23 +298,22 @@ export default {
   ],
 
   "fl8/normal": [
-    ["wx4/da", "Why can the runway go by faster on a hot day at the same indicated speed?", "At higher density altitude the same indicated speed corresponds to more true airspeed. Choose Fly 10 s. With no wind, both airplanes indicate 65 kt, but the one in thinner air travels farther.", 2]
+    ["gl3/left", "Why do I need right rudder on the takeoff roll?", "At high power and low speed, the propeller’s slipstream and other effects yaw the nose left. Right rudder holds the centerline. As speed builds, the rudder works better and you need less of it."]
   ],
   "fl8/xwind": [
     ["wx2/crab", "Why can the nose point sideways while I track the centerline?", "A crab aims the nose into the wind to cancel drift. Switch to Sideslip. In this trainer, banking into the wind controls drift while opposite rudder aligns the wheels with the runway for touchdown."]
   ],
   "fl8/stab": [
-    ["gl3/ge", "Why does a little extra speed turn into a long float?", "Close to the runway, ground effect reduces induced drag. The wing can keep supporting the airplane as excess speed bleeds off slowly. Each extra second airborne uses runway you may need for stopping."],
-    ["fl4/exec", "Why does going around take more than adding power?", "Power can raise the nose and yaw it left before the flight path changes much. Control pitch and maintain coordination. Manage flaps in the sequence your airplane’s procedure calls for as the climb develops.", 1, {mode:"trim"}]
+    ["gl3/ge", "Why does a little extra speed turn into a long float?", "Close to the runway, ground effect reduces induced drag. The wing can keep supporting the airplane as excess speed bleeds off slowly. Each extra second airborne uses runway you may need for stopping."]
   ],
   "fl8/short": [
-    ["gl5/speeds", "Why might the fastest climb leave less room over the trees?", "Best rate gains the most height per minute. Best angle gains the most per mile in still air. Compare After 1 NM with After 1 minute. Use the handbook’s short-field configuration and obstacle speed."]
+    ["vs1/unmarked", "Why might the fastest climb leave less room over the trees?", "Best rate gains the most height per minute. Best angle gains the most per distance in still air. On a short-field takeoff, use the handbook’s obstacle speed for that flap setting."]
   ],
   "fl8/soft": [
     ["gl3/ge", "Why can I lift off a soft surface before I can climb away?", "Ground effect reduces induced drag near the surface. Climbing away too slowly can bring the drag back before enough speed has built up.", 1, {"height":"tenth"}]
   ],
   "fl8/scn": [
-    ["gl5/perf", "Do I add ground roll to the chart’s distance over 50 ft?", "No. Here the 2,240 ft takeoff total includes the 1,310 ft ground roll and the climb to 50 ft. Select Landing to see how the total from 50 ft includes the distance in the air and the landing roll. Check the chart assumptions for each."]
+    ["wx1/comp", "How much of a gusty wind acts across the runway?", "Only the crosswind component. At 30° off the runway it’s half the wind speed, and at 60° it’s close to 90%. Apply that to the gust speed when you compare it with your limit."]
   ],
   "fl9/forces": [
     ["gl3/load", "How can the same airplane stall at a higher speed without gaining weight?", "Compare wings level with 60° of bank. In the coordinated level turn, the wings carry twice the load. They reach the critical angle of attack at a higher speed even though weight stays the same.", 1, {bank:60}]

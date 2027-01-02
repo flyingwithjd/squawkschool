@@ -19,6 +19,8 @@ for (const file of fs.readdirSync(new URL("../js/viz/", import.meta.url))) {
 }
 for (const name of listed) if (!["controls", "startflow", "plane3d"].includes(name))
   assert.ok(fs.existsSync(new URL(`../assets/stills/${name}.webp`, import.meta.url)), name + ": run tools/render-stills.mjs");
+for (const [, name] of /OPENINGS = \{([^\n]*)\};/.exec(read("js/viz/index.js"))[1].matchAll(/': "([\w-]+)"/g))
+  assert.ok(fs.existsSync(new URL(`../assets/stills/${name}.webp`, import.meta.url)), name + ": run tools/render-stills.mjs");
 console.log(listed.size, "3D diagrams known to the loader");
 
 if (process.env.BROWSER) {
