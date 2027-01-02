@@ -116,7 +116,7 @@ export const diagrams = [
   ["gl4/see","clear-turn","The low-wing blind spot",["gl4c-13"],{"draft":{"state":{"type":"low"}}}],
   ["gl4/radar","surveillance","Primary and beacon radar",["gl4c-15"],{"draft":{"state":{"source":"mode"}}}],
   ["gl4/dir","traffic-call","Right traffic for Runway 9",["gl4t-01"],{"initial":{"rwy":9,"hand":"right","leg":"downwind"}}],
-  ["gl4/entry","pattern","After crossing above the pattern",["gl4t-02"],{"initial":{"mode":"high","position":292}}],
+  ["gl4/entry","pattern","After crossing above the pattern",["gl4t-02"],{"initial":{"mode":"high","position":309}}],
   ["gl4/see","clear-turn","Clear a turn",["gl4t-03"]],
   ["gl4/incursion","worked","Clear of the runway?",["gl4t-05"]],
   ["gl5/perf","landing-length","Landing distance with a displaced threshold",["gl4t-06"]],

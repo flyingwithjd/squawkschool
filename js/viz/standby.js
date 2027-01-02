@@ -2,6 +2,7 @@
 // the same climb and pressure calculation. All faults are separate snapshots.
 import {frame, chips, row} from "./base.js?v=026efb1c50";
 import {h,s} from "../core/util.js?v=026efb1c50";
+import {dialOverlay} from "./dial-zoom.js?v=026efb1c50";
 import {asi,ai,alt} from "./round-gauges.js?v=026efb1c50";
 import {readings} from "./pitotstatic.js?v=026efb1c50";
 import {ink,dim,green,blue,gold,red,bg,muted,fine,many,path,line,dot,box,label,group} from "./plot.js?v=026efb1c50";
@@ -63,6 +64,7 @@ export function mount(host,{draft={}}={}){
   const panel=h("div",{class:"ps-gauges"});
   const output=h("output",{class:"sr-only"});
   f.stage.append(panel,output);
+  const zoom=dialOverlay(f,draft);
   // Start with the readings from the question in both views. The source
   // of the discrepancy appears when the student selects a comparison.
   const options=cases.map(([key,name])=>[key,name]);
@@ -82,6 +84,9 @@ export function mount(host,{draft={}}={}){
       flag.innerHTML=box(-39,-66,78,29,"#8d3029",ink,2)+label(0,-45,"VAC",ink,"middle",23);
     }
     panel.replaceChildren(...gauges.map((dial,i)=>h("div",{class:"ps-gauge"+((i===1?vac:mode==="static")?" ps-error":"")},h("span",{},titles[i]),dial,h("strong",{},values[i]))));
+    zoom.set(gauges.map((face,i)=>({key:["asi","ai","alt"][i],name:"Standby "+["airspeed","attitude","altimeter"][i],
+      cell:panel.children[i],face,reading:values[i],warn:i===1?vac:mode==="static",
+      note:i===1?(vac?"Low suction":""):"Expected "+["100 kt","","4,700 ft"][i]})));
     f.caption(initial?"Compare the readings":name,initial?"Both altimeters agree":title);
     f.explain(initial?"Compare the screen and the round gauges with the climb at the top. Look for a second reading that differs from what you expect, then try each failure.":body);
     const main=mode==="screen"?"Screen dark":mode==="adc"?"No air data":"Screen shows "+kt+" kt and "+values[2];

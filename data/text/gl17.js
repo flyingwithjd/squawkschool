@@ -123,7 +123,7 @@ export default {
 <p><strong>Narrow runway.</strong> Less pavement fills your view. A [[runway width illusion]] can make you feel high and tempt you to descend too early. A wider runway can make you feel low, fly high or flare early.</p>
 <p><strong>Rising pavement or terrain.</strong> A [[runway slope illusion]] works in the same direction as the narrow runway. An upslope can make you feel high. A downslope can make you feel low. <span class="src">AIM 8-1-5 · PHAK 17</span></p>
 <p><strong>Few clues around the runway.</strong> On a [[black hole approach]] over dark water or land, you can feel high and fly low. Snow can erase surface detail too. Unusually bright lights against dark terrain can make the runway seem closer, leading to a high approach. A lit road or moving train can even look like a runway. <span class="src">AIM 8-1-5</span></p>`,
-      viz: { type: "approachillusion", opts: { initial: "narrow" } },
+      viz: { type: "approachillusion", opts: { initial: "narrow", day: true } },
       body2: `<h3>What the weather changes</h3>
 <ul><li><strong>Rain on the windscreen</strong> can make you feel higher than you are. Haze can make the runway look farther away. Either can draw you low.</li>
 <li><strong>Exceptionally clear air</strong> can make a distant runway look close, leaving you high.</li>

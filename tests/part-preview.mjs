@@ -36,7 +36,8 @@ await diagramTest(async({p,width,touch,open,press})=>{
   if(!touch){
     await centre(cv);
     const r=await cv.boundingBox();
-    await point("gear",[[.403,.5+.065*r.width/r.height],[.58,.5+.06*r.width/r.height]]);
+    const [wx,wy]=(await st.getAttribute("data-wheel")).split(",").map(Number);
+    await point("gear",[[wx/r.width,wy/r.height],[wx/r.width,(wy+3)/r.height]]);
     const gear=await cv.screenshot();
     await p.mouse.move(5,10);
     await p.waitForTimeout(140);

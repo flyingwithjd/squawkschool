@@ -111,7 +111,7 @@ export const SETS = {
       "For an ordinary battery, replace or recharge after more than one cumulative hour of use or when half the useful life or charge life has elapsed. Check the recorded expiration too. 91.207.",
       "The emergency transmitter has accumulated more than an hour in use. Which item needs a battery check?"]
   ] },
-  pilotdocs: { list: true, name: "Pilot papers", what: "Check the pilot’s documents for a typical student solo cross-country", src: "14 CFR 61.3(a), (c); 61.51(i)", items: [
+  pilotdocs: { list: true, name: "Pilot papers", what: "Check the pilot’s documents for a typical student solo cross-country", src: "14 CFR 61.3(a), (c); 61.51(i); 61.87(n)", items: [
     ["1", "Pilot certificate",
       "Keep the certificate on you or readily accessible in the airplane. The instructor records your solo authorization in your logbook. 61.3(a)(1), 61.87(n).",
       "Which FAA document identifies you as a student pilot or shows the pilot privileges you hold?"],
@@ -122,7 +122,7 @@ export const SETS = {
       "For the usual third-class medical, check the exam date, your age at the exam and any limitations. Have it on you or readily accessible. BasicMed has separate rules. 61.3(c), 61.23.",
       "You are using a third-class qualification for this flight. Which document records it?"],
     ["4", "Endorsed student logbook",
-      "Carry the endorsed logbook and any other required records on every student solo cross-country. Your endorsements still have to be current on local solos. 61.51(i)(2).",
+      "Carry the endorsed logbook and any other required records on every student solo cross-country. On every solo, local ones too, check the date: you need an endorsement for that make and model from an instructor who trained you within the preceding 90 days. 61.51(i)(2), 61.87(n).",
       "You are a student departing on a solo cross-country. Where do you carry your instructor’s route endorsement?"]
   ] },
   nwkraft: { name: "NWKRAFT", what: "Know before you go (a training aid for 14 CFR 91.103)", src: "14 CFR 91.103 · AIM 5-1-3 · training aid, not an FAA term", items: [

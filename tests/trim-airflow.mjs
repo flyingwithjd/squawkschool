@@ -6,10 +6,11 @@ import {diagramTest} from "./viz-driver.mjs";
 await diagramTest(async({p,open,press,fit})=>{
   const tf=await open("gl2/secondary","figure.tf");
   const pick=key=>press(tf.locator(`.chip[data-v="${key}"]:visible`));
-  const phase=()=>tf.locator(".stage canvas").first().evaluate(c=>c._flowPhase);
+  const phase=()=>tf.locator(".tf-section").evaluate(svg=>{const f=svg.querySelector(".tf-flow");return f?getComputedStyle(f).strokeDashoffset:null;});
   const chain=()=>tf.locator(".tf-chain").innerText();
   const flow=async on=>{
     if(!process.env.MOTION)return;
+    await p.waitForTimeout(on?2600:0);
     const a=await phase();
     await p.waitForTimeout(510);
     assert.equal(a!==await phase(),on);

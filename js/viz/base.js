@@ -60,6 +60,38 @@ function pairControls(type, root, stage, ctrl, cap, ex) {
   if (FULL_DEBRIEF.has(type) || root.classList.contains("walk")) root.classList.add("full-result");
 }
 
+// On a phone the tallest panels separate a drawing from the controls that
+// change it. Keep one compact part pinned under the lesson bar while the
+// rest of that panel scrolls. CSS decides when pinning applies.
+const PINS = {
+  prop: [".ctrl-live", "sliders"],
+  carbice: [".ctrl-live", "sliders"],
+  elecsys: [".elec-meters", "readout"],
+  vg: [".viz-picture", "picture"]
+};
+
+function pinOnPhone(type, root, cleanup) {
+  const pin = PINS[type];
+  if (!pin || !root.closest(".reader")) return;
+  const part = root.querySelector(pin[0]);
+  if (!part) return;
+  root.classList.add("pin-phone", "pin-" + pin[1]);
+  part.classList.add("pinned");
+  const measure = () => root.style.setProperty("--pin-h", part.offsetHeight + "px");
+  const size = new ResizeObserver(measure);
+  size.observe(part);
+  measure();
+  // Keyboard focus must never land underneath the pinned part.
+  root.addEventListener("focusin", e => {
+    if (part.contains(e.target) || getComputedStyle(part).position !== "sticky" || !e.target.matches(":focus-visible")) return;
+    requestAnimationFrame(() => {
+      const cover = part.getBoundingClientRect().bottom, box = e.target.getBoundingClientRect();
+      if (box.top < cover + 6 && box.bottom > part.getBoundingClientRect().top) scrollBy({ top: box.top - cover - 12, behavior: "instant" });
+    });
+  });
+  cleanup(() => size.disconnect());
+}
+
 export function frame(host, { cls = "", corners = {}, heading = false, caption = null, explain = "", clamp = false } = {}) {
   const root = h("figure", { class: "viz " + cls }); const stage = h("div", { class: "stage" }); root.append(stage);
   // Leave the whole plot available for labels on dense charts. A heading
@@ -89,7 +121,7 @@ export function frame(host, { cls = "", corners = {}, heading = false, caption =
   if (!ctrl.childNodes.length) queueMicrotask(() => { if (!ctrl.childNodes.length) ctrl.style.display = "none"; });
   if (vt && PHONE_FIT.has(vt.dataset.viz)) root.classList.add("pfit");   // phones: compact control grid, picture first, text last (see .pfit in app.css)
   if (vt && LIVE_FIRST.has(vt.dataset.viz)) { root.classList.add("slfirst"); queueMicrotask(() => liveFirst(root, stage, ctrl, cap, ex)); }
-  if (vt?.closest(".page-visual") && PAIRED.has(vt.dataset.viz)) queueMicrotask(() => pairControls(vt.dataset.viz,root,stage,ctrl,cap,ex));
+  if (vt?.closest(".page-visual") && PAIRED.has(vt.dataset.viz)) queueMicrotask(() => { pairControls(vt.dataset.viz,root,stage,ctrl,cap,ex); pinOnPhone(vt.dataset.viz,root,api.on); });
   return api;
 }
 // Play-while-you-watch layout (GL2 systems visuals): the live sliders sit directly under the stage so the visual and every

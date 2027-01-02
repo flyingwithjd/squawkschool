@@ -252,7 +252,7 @@ export async function mountHero172(host,compact=false,aircraft="c172"){
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   const radians=Math.PI/180, angle=(compact?-55:homeView.az)*radians;
   const elevation=(compact?14:homeView.el)*radians;
-  let view,raf=0,visible=false,resize=true,pass=0,last=0,elapsed=0,active,wanted,prepared,dead=false,entering=true;
+  let view,raf=0,visible=false,resize=true,last=0,elapsed=0,active,wanted,dead=false;
   const quiet=()=>motion.matches || navigator.connection?.saveData;
   function kick(){
     if(visible && !dead && !document.hidden && !raf && active) raf=requestAnimationFrame(frame);
@@ -267,20 +267,10 @@ export async function mountHero172(host,compact=false,aircraft="c172"){
     if(dead || !visible || document.hidden || !fig.isConnected)return;
     if(last && now-last<1000/(compact?18:30)-1){ kick(); return; }
     if(quiet()){
-      if(!compact && active!=="c172")activate("c172",models.get("c172"));
-      elapsed=pass=last=0;
-      entering=false;
-      prepared=null;
+      elapsed=last=0;
     }else{
       if(last)elapsed+=Math.min(80,now-last);
       last=now;
-    }
-    if(!compact && elapsed>=duration){
-      elapsed-=duration;
-      pass++;
-      entering=prepared && models.has(prepared);
-      if(entering)activate(prepared,models.get(prepared));
-      prepared=null;
     }
     if(resize){
       const ratio=Math.min(devicePixelRatio||1,1.5);
@@ -289,17 +279,12 @@ export async function mountHero172(host,compact=false,aircraft="c172"){
       view.fit(elevation,ratio);
       resize=false;
     }
-    if(!compact && elapsed>traceMs && elapsed<duration-traceMs && !prepared){
-      const id=fleet[(pass+1)%fleet.length];
-      prepared=id;
-      aircraftData(id).catch(()=>{});
-    }
-    // Only erase if the next plane is already available at the handoff.
-    if(!compact && elapsed>=duration-traceMs && prepared && !models.has(prepared))prepared=null;
-    const trace=quiet()?1:compact?Math.min(1,elapsed/1050):
-      Math.min(1,entering?elapsed/traceMs:1,prepared?(duration-elapsed)/traceMs:1);
-    view.draw(angle+(compact?0:(pass+elapsed/duration)*turn),trace);
-    if(!quiet() && (!compact || trace<1))kick();
+    // Trace the aircraft once, turn it gently and come to rest. The home
+    // page downloads only this one model.
+    const trace=quiet()?1:Math.min(1,elapsed/(compact?1050:traceMs));
+    const k=Math.min(1,elapsed/duration), eased=1-(1-k)**2;
+    view.draw(angle+(compact||quiet()?0:eased*turn),trace);
+    if(!quiet() && (compact?trace<1:k<1))kick();
   }
   async function setAircraft(id){
     if(dead)return fallback(id);

@@ -6,13 +6,13 @@ import { partPreview, partButtons } from "./part-preview.js?v=026efb1c50";
 import { lessonRenderer, releaseLessonRenderer, repaintOnRestore } from "./lesson-renderer.js?v=026efb1c50";
 // Live, interactive version of the C172S wireframe explainer scene.
 // Depth masks and wire geometry support identical picks in both renderers.
-import * as THREE from "three";
-import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import * as THREE from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 import { buildPlane } from "./c172-model.js?v=026efb1c50";
 import { viewControl, sideName } from "./viewctl.js?v=026efb1c50";
-import { reduced, clamp } from "../core/util.js?v=026efb1c50";
+import { h, reduced, clamp } from "../core/util.js?v=026efb1c50";
 const INK = 0xf2f1ec, D = Math.PI / 180;
 const s5 = (t) => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 export const VIEWS = {
@@ -79,6 +79,7 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
   function holdD(to) { if (to.fixedFrame) return to.d;  // A moving aircraft in a pre-fitted scene (traffic pattern).
     if (!fitPts) fitPts = samplePts(); if (!fitPts.length) return to.d; const fv = to.fov || fov, el = to.el * D, tg = to.tg;
     const sweep = (pts) => { let m = 0; for (let a = 0; a < 360; a += 10) m = Math.max(m, needD(pts, tg, a * D, el, fv, 0.9, 0.84)); return m; };
+    if (to.fitHere) return Math.max(to.d, ...[-12, 0, 12].map(o => needD(fitPts, tg, (to.az + o) * D, el, fv, 0.92, to.fitHere)));
     if (to.fitAll || needD(fitPts, tg, to.az * D, el, fv, 1, 1) <= to.d * 1.02) return Math.max(to.d, sweep(fitPts));   // whole model fits in the preset: hold the all-sides fit
     const c = Math.cos(el), cam = new THREE.Vector3(tg[0] + to.d * c * Math.cos(to.az * D), tg[1] + to.d * Math.sin(el), tg[2] + to.d * c * Math.sin(to.az * D));   // focused: the part is what sits in the middle of the preset frame
     const fc = camera.clone(); fc.fov = fv; fc.aspect = camera.aspect; fc.updateProjectionMatrix(); fc.position.copy(cam); fc.lookAt(...tg); fc.updateMatrixWorld(); const v = new THREE.Vector3();
@@ -263,21 +264,55 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
     try {
       projectionRect = null;
       if (camTw) camTw(now); if (camTw) keepGoing = true;
-      if (extra) { quiet = extraIdle; let more = false; try { more = extra(now); } finally { quiet = false; }
-        if (!extraIdle || more) keepGoing = true; }
+      const moving = ambientTick(now), clock = resting ? restAt : now;
+      if (extra) { quiet = extraIdle || ambient; let more = false; try { more = extra(ambient ? clock : now); } finally { quiet = false; }
+        if (ambient ? moving && (!extraIdle || more) : !extraIdle || more) keepGoing = true; }
       if (wires.update(now)) keepGoing = true;
-      if (flowOn && !reduced()) { keepGoing = true; flowPhase = (now / 900) % 1000; cueMats.forEach((m) => { if (m.dashed) m.dashOffset = -flowPhase * (m.dashSize + m.gapSize); }); canvas._flowPhase = flowPhase; }   // airflow dashes drift aft
-      if (flowOn && flowUpdate) flowUpdate(now);
+      if (flowOn && !reduced() && moving) { keepGoing = true; flowPhase = (now / 900) % 1000; cueMats.forEach((m) => { if (m.dashed) m.dashOffset = -flowPhase * (m.dashSize + m.gapSize); }); canvas._flowPhase = flowPhase; }   // airflow dashes drift aft
+      if (flowOn && flowUpdate) flowUpdate(clock);
       if (overlay) overlay(now);
       renderer.render(scene, camera);
     } finally { inLoop = false; }
     if (alive && visible && pageVisible && !raf && (keepGoing || now < idleUntil)) raf = requestAnimationFrame(loop); }
-  const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) kick(); else { cancelAnimationFrame(raf); raf = 0; } }); io.observe(stage);
+  const io = new IntersectionObserver((es) => { const back = !visible && es[0].isIntersecting; visible = es[0].isIntersecting; if (back) wake(); if (visible) kick(); else { cancelAnimationFrame(raf); raf = 0; } }); io.observe(stage);
   // Continuous airflow: while flow is on, the loop keeps drawing as long as the stage is on screen (independent of the
   // surface tweens and of animate()). Off-screen the IntersectionObserver stops it; a hidden tab gets no frames at all;
   // coming back kicks it again. Reduced motion: dashes stay put and no extra frames are drawn.
   let flowOn = false, flowPhase = 0, flowUpdate = null; const onVis = () => { pageVisible = !document.hidden; if (pageVisible) kick(); else { cancelAnimationFrame(raf); raf = 0; } }; document.addEventListener("visibilitychange", onVis);
-  function setFlow(on, update) { flowOn = !!on; if (update !== undefined) flowUpdate = update;
+  // Repeating motion (airflow, spin, flashing lights) plays for a while and
+  // then holds its frame. Any input in the figure, returning to it, or the
+  // replay button starts it again. One-shot tweens and demos are unaffected.
+  let ambient = false, budget = 8000, canRest = null, spent = 0, lastTick = 0, resting = false, restAt = 0, replay = null;
+  const hasAmbient = () => (flowOn || (ambient && extra)) && !reduced();
+  function showReplay() {
+    if (!replay) {
+      if (!resting) return;
+      replay = h("button", { type:"button", class:"motion-replay", "aria-label":"Replay motion", title:"Replay motion", onclick:() => {
+        wake(); kick();
+        // The button hides itself. Keep keyboard focus inside the figure.
+        const next = vctl?.el.querySelector("input") || host.querySelector(".ctrl button:enabled,.ctrl input:enabled");
+        next?.focus({ preventScroll:true });
+      } });
+      replay.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3v4h-4"/></svg>';
+      (vctl?.el || stage).append(replay);
+    }
+    replay.hidden = !resting;
+  }
+  function wake() { spent = 0; lastTick = 0; if (resting) { resting = false; delete stage.dataset.resting; showReplay(); kick(); } }
+  function ambientTick(now) {
+    if (!hasAmbient()) { if (resting) wake(); return true; }
+    if (resting) return false;
+    if (lastTick && !(extra && !extraIdle && !ambient)) spent += Math.min(250, Math.max(0, now - lastTick));
+    lastTick = now;
+    if (spent < budget || (canRest && !canRest(now))) return true;
+    resting = true; restAt = now; stage.dataset.resting = ""; showReplay();
+    return false;
+  }
+  const host = stage.closest("figure") || stage;
+  for (const type of ["click", "input", "change", "keydown", "pointerdown"])
+    host.addEventListener(type, e => { if (e.target !== canvas || type !== "pointerdown") wake(); }, { capture:true, passive:true, signal:picks.signal });
+  function setFlow(on, update, { settle = 8000, canRest: rest = null } = {}) { flowOn = !!on; if (update !== undefined) flowUpdate = update;
+    budget = settle; canRest = rest; wake();
     const fig = stage.closest("figure"); if (on && fig) fig.dataset.live = "1";   // gl2-visuals: on-screen frames are expected; off-screen must still go idle
     kick(); }
   resize();
@@ -318,8 +353,8 @@ export function planeStage(stage, { view = "iso", orbit = true, viewNames = null
   }
   return { THREE, P, scene, camera, renderer, pivot, CG, viewCtl: vctl, viewTurn: () => azOff, highlight, focus, previewButtons, enablePicking, pickDot, setView, setAttitude, pose, project, kick, setTopBand, parts: Object.keys(P.parts), inkLines, cueLine, cueArrow, cueGroup: cueG, setCGStation, grid,
     setOverlay(fn) { overlay = fn; kick(); },
-    animate(fn, { idle = false } = {}) { extra = fn; extraIdle = idle; kick(); }, setFlow, flowPhase: () => flowPhase, setInkOpacity(o) { wires.opacity(o); kick(); },
-    destroy() { if(!alive)return; alive = false; stopRestore?.(); picks.abort(); document.removeEventListener("visibilitychange", onVis); cancelAnimationFrame(raf); raf = 0; ro.disconnect(); io.disconnect(); vctl && vctl.el.remove();
+    animate(fn, { idle = false, ambient: loop = false } = {}) { extra = fn; extraIdle = idle; ambient = loop; if (loop) wake(); kick(); }, setFlow, wake, resting: () => resting, flowPhase: () => flowPhase, setInkOpacity(o) { wires.opacity(o); kick(); },
+    destroy() { if(!alive)return; alive = false; stopRestore?.(); picks.abort(); document.removeEventListener("visibilitychange", onVis); cancelAnimationFrame(raf); raf = 0; ro.disconnect(); io.disconnect(); vctl && vctl.el.remove(); replay?.remove(); delete stage.dataset.resting;
       // Dispose GPU resources as well as the renderer; shared geometries/materials are released just once.
       const geometries = new Set(), materials = new Set(), textures = new Set();
       scene.traverse((o) => { if (o.geometry) geometries.add(o.geometry); for (const m of [].concat(o.material || [])) materials.add(m); });

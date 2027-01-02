@@ -328,7 +328,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
       const anchor = links.contains(from) ? illustration : from;
       bookmark = {from,anchor,top:anchor.getBoundingClientRect().top,y:scrollY,width:innerWidth};
       back.innerHTML = icon("return") + "<span>Back to </span>" + origin;
-      back.setAttribute("aria-label","Return to the " + origin);
+      back.setAttribute("aria-label","Back to " + origin);
       back.hidden = leave.hidden = false;
       links.hidden = true;
     }
@@ -483,7 +483,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     stops.push({target,button});
   }
   if (!hasReading && !isDecision) section("Read","book","Read from the top",intro,()=>jump(heading));
-  if (illustration) section(isDecision ? "Decide" : "Try it","pointer","Go to the activity",activity);
+  if (illustration) section(isDecision ? "Decide" : "Try it","pointer",isDecision ? "Decide: go to the activity" : "Try it: go to the activity",activity);
   if (hasReading) section("Read","book","Read the explanation",reading,button=>{
     const match = related();
     const view = illustration.getBoundingClientRect();

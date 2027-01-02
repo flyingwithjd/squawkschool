@@ -130,6 +130,43 @@ const questions=[
   ["can I report turbulence even in a Cessna","gl8/pirep"],
   ["does a chart use true or magnetic north","gl14/latlong"],
   ["how to avoid getting fixated on one gauge","gl16/sa","gl16/work"],
+  // Everyday wording from someone new to flying.
+  ["can I fly with a cold","ad1/fit","gl17/ears"],
+  ["should I fly when I'm sick","ad1/fit"],
+  ["flying with the flu","ad1/fit"],
+  ["can I fly hungover","gl17/alc","rg3/alc"],
+  ["how long after a beer can I fly","gl17/alc","rg3/alc"],
+  ["can I take Benadryl and fly","gl17/alc","ad1/fit"],
+  ["how long does it take to get a license","gl1/cert","gl11/course"],
+  ["how do I get my pilot's license","gl1/cert"],
+  ["how many hours do I need for a private pilot license","gl1/cert","gl11/course"],
+  ["how do I become a pilot","gl1/cert","gl11/course"],
+  ["how much does it cost to get a pilot license","gl11/course","gl1/cert"],
+  ["how old do I have to be to fly","rg1/elig","gl1/cert"],
+  ["can I be a pilot with glasses","gl17/med"],
+  ["how many passengers can I carry","gl11/current","gl1/certs","gl11/priv"],
+  ["can student pilots carry passengers","rg1/lim"],
+  ["can I get paid to fly","gl11/priv","gl1/certs"],
+  ["how often do I need to fly to stay current","gl11/current"],
+  ["when does night start","gl15/def"],
+  ["can I fly at night as a student","rg1/solo","rg1/lim"],
+  ["what do I do if I get lost","gl14/lost"],
+  ["what happens if the engine quits","em1/fly","fl6/emer"],
+  ["my engine died","em1/fly"],
+  ["what if the engine dies right after takeoff","gl9/eft","em1/to"],
+  ["how do I declare an emergency","gl9/help"],
+  ["smoke in the cockpit","gl9/fire","em2/elec"],
+  ["how do planes fly","gl3/newton","gl3/forces"],
+  ["what do flaps do","gl2/secctl"],
+  ["how do I land a plane","fl8/stab"],
+  ["why is it bumpy","gl7/local","wx3/mech"],
+  ["is it safe to fly in thunderstorms","gl7/ts"],
+  ["how does an altimeter work","gl13/alt"],
+  ["tell me about stalls","fl3/stall"],
+  ["I don't understand weight and balance","gl5/terms"],
+  // The same words keep their technical meaning in context.
+  ["what happens when a cold front passes","gl7/front","gl7/mass"],
+  ["can I use my driver's license instead of a medical","gl17/med","gl1/certs"],
 ];
 assert.ok(await loadSearchText());
 for(const [query,...pages] of questions) {
@@ -139,6 +176,8 @@ for(const [query,...pages] of questions) {
   assert.ok(first.some(id=>pages.includes(id)),query+" → "+first+" (wanted "+pages+")");
   assert.ok(!searchCourse(query,[]).some(h=>h.href),query+" respects an empty filter");
 }
+for(const [query,page] of [["can I fly with a cold","ad1/fit"],["how long does it take to get a license","gl1/cert"]])
+  assert.equal(searchCourse(query,ORDER)[0]?.href,"/lesson/"+page,query);
 for(const unrelated of ["ice cream truck","cloud computing","bicycle tire repair","how much is that"])
   assert.ok(!searchCourse(unrelated,ORDER).length,unrelated);
 console.log(questions.length,"student searches found a relevant reading in the first three links");

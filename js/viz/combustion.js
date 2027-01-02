@@ -13,7 +13,7 @@ import { frame, chips, row, slider } from "./base.js?v=026efb1c50";
 import { planeStage } from "./planestage.js?v=026efb1c50";
 import { modelKit, fitView } from "./section-models.js?v=026efb1c50";
 import { h, s, reduced } from "../core/util.js?v=026efb1c50";
-import * as THREE from "three";
+import * as THREE from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 import { T, L, P, C, R, INK, GRAY, DIM, ACC } from "./kit.js?v=026efb1c50";
 import { COL } from "./dial.js?v=026efb1c50";
 const A0 = -90, A1 = 90, SPARK = -20, KNOCK = 14, HOT = -55;

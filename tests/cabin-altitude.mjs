@@ -73,6 +73,13 @@ await diagramTest(async({open,press,fit})=>{
   await fit(hyp);
   await change(21500);
   assert.doesNotMatch(await hyp.locator(".oxygen-hint").textContent(),/30 min/);
-  await change(25000);
+  assert.match(await hyp.locator(".oxygen-hint").textContent(),/Next higher table row · 22,000 ft.*no row for 21,500 ft.*5–10 min/);
+  assert.equal(await hyp.locator(".oxygen-altitudes .on").count(),0);
+  await press(hyp.locator('[data-v="25000"]'));
+  assert.equal(await hyp.locator("input").first().inputValue(),"25000");
   assert.match(await hyp.locator(".oxygen-hint").textContent(),/3–5 min/);
+  await press(hyp.locator('[data-v="13000"]'));
+  await press(hyp.locator('[data-v="31"]'));
+  assert.equal(await hyp.locator(".oxygen-time").textContent(),"Last 1 min");
+  assert.equal(await hyp.locator('[data-v="31"]').getAttribute("aria-pressed"),"true");
 });

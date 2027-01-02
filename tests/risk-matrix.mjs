@@ -27,6 +27,9 @@ if(process.env.BROWSER){
       const v=p.locator(".risk-lab");
       await v.waitFor();
       await p.evaluate(()=>document.fonts.ready);
+      const fills=await v.locator(".rm-grid").evaluate(g=>["high","serious","medium","low"].map(k=>getComputedStyle(g.querySelector(".rm-"+k)).backgroundColor));
+      assert.equal(new Set(fills).size,4,"Each risk level has its own color");
+      if(width>=1280)assert.equal(await v.locator(".rm-head abbr:visible").count(),0,"Full headers on desktop");
       const read=()=>v.locator(".rm-result h4").textContent();
       const active=()=>v.locator(".rm-grid [aria-pressed=true]");
       const check=async()=>{

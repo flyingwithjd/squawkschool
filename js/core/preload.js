@@ -20,9 +20,10 @@ export function preloadImports(entry) {
     for (const dep of imports[name] || []) queue.add(dep);
     const link = document.createElement("link");
     link.rel = "modulepreload";
-    // The Three entry uses the import map stamp. Its own relative vendor
-    // imports, including three.core.js, are deliberately unversioned.
-    const stamped = !name.startsWith("vendor/") || name === "vendor/three/build/three.module";
+    // Lessons import their own stamped Three.js subset. An index from an
+    // earlier release can still name the full build, which no lesson uses.
+    if (name.startsWith("vendor/") && !name.endsWith("/three.course.min")) continue;
+    const stamped = true;
     link.href = "/" + name + ".js" + (version && stamped ? "?v=" + version : "");
     link.onload = link.onerror = () => link.remove();
     document.head.append(link);

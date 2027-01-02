@@ -19,24 +19,41 @@ const join = [[middle, PA, OFF, "dw"], ...landing, [40, 0, 0, "roll"], [150, 0, 
 const departure = [[40, 0, 0, "roll"], [95, 0, 0, "dep"]];
 const circuit = [...departure, [XX, 42, 0, "xw"], [XX, PA, OFF-74, "xw"], [XX, PA, OFF, "dw"], ...landing];
 
-// AFH 8, Fig 8-3A. Cross level, continue well past the downwind, descend
-// outside the pattern, then turn at pattern height. The first bend begins
-// after leveling off. Mirror the flight path once for right traffic.
-const returnRadius=175, far=1160;
-export const outerLimit=far+returnRadius;
-function teardrop() {
-  const turn = Array.from({length:31}, (_,i) => {
-    const angle = i/30*Math.PI;
-    return [middle+returnRadius*(1-Math.cos(angle)),PA,far+returnRadius*Math.sin(angle),"turn"];
+// AFH 8, Fig 8-3A. Cross level, angle away from the downwind, descend
+// about two miles outside the pattern, then turn at pattern height and
+// curve onto the 45. Mirror the flight path once for right traffic.
+// Headings here are measured from straight out (+z) toward +x.
+const MILE = 5280/20, lean = 20*Math.PI/180, apex = 170*Math.PI/180, onto = 1.25*Math.PI;
+const bend = OFF+90, returnRadius = 105, leadIn = 260;
+const outbound = out => [middle+(out+OFF-bend)*Math.tan(lean), OFF+out];
+const sweep = ([x,z],a,b,r) => [x+r*(Math.cos(a)-Math.cos(b)), z+r*(Math.sin(b)-Math.sin(a))];
+const level = outbound(2.25*MILE), far = outbound(2.25*MILE+45);
+const back = sweep(far,lean,apex,returnRadius);
+// The wider second half of the turn ends exactly on the 45° line.
+const [ux,uz] = sweep([0,0],apex,onto,1);
+const easeRadius = ((back[1]-OFF)-(back[0]-middle))/(ux-uz);
+const teardrop = (() => {
+  const arc = (from,a,b,r,n) => Array.from({length:n}, (_,i) => {
+    const [x,z] = sweep(from,a,a+(b-a)*i/n,r);
+    return [x,PA,z,"turn"];
   });
-  const outer = [[middle,PA+25,-107,"cross"],[middle,PA+25,783,"descend"],
-    [middle,PA,1110,"descend"],...turn,[middle+2*returnRadius,PA,OFF+2*returnRadius,"join"]];
-  return { pts:[...outer,...join], entry:[0,outer.length], drops:[0,1,2,18,33,34,outer.length] };
-}
+  const [dx,dz] = outbound(1.7*MILE), [jx,jz] = sweep(back,apex,onto,easeRadius);
+  // Ease from the crossing onto the outbound heading.
+  const start = [middle,bend-leadIn*Math.tan(lean/2)];
+  const ease = Array.from({length:7}, (_,i) => {
+    const [x,z] = sweep(start,0,lean*i/6,leadIn);
+    return [x,PA+25,z,"cross"];
+  });
+  const outer = [[middle,PA+25,-107,"cross"],...ease,
+    [dx,PA+25,dz,"descend"],[level[0],PA,level[1],"descend"],
+    ...arc(far,lean,apex,returnRadius,27),...arc(back,apex,onto,easeRadius,12),[jx,PA,jz,"join"]];
+  return { pts:[...outer,...join], entry:[0,outer.length], drops:[0,8,9,23,37,outer.length-1,outer.length] };
+})();
+export const outerLimit = Math.max(...teardrop.pts.map(p => p[2]));
 export const PATHS = {
   circuit: { loop:true, pts:circuit },
   e45: { pts:[[middle+120, PA, OFF+120, "join"], ...join], entry:[0,1] },
-  high: teardrop(),
+  high: teardrop,
   mid: { pts:[[middle, PA, -116, "join"], ...join], entry:[0,1] },
   out: { pts:[...departure, [XX-54, PA, 0, "dep"], [XX, PA, 0, "dep"], [XX+114, PA+6, 114, "dep"]], entry:[3,4] },
   si: { pts:[[-242, 28, 0, "final"], [40, 0, 0, "roll"], [150, 0, 0, "roll"]], entry:[0,1] },

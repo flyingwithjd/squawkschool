@@ -7,7 +7,7 @@ export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }
   const id = "prog-menu-" + ++UID;
   const el = h("div", { class: "prog" });
   el.innerHTML = `<div class="prog-bar" role="progressbar" aria-label="${esc(label)} progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-    <button class="prog-trig" type="button" aria-expanded="false" aria-controls="${id}"><span class="prog-lab"></span><span class="prog-sep" aria-hidden="true"></span><span class="prog-ttl"></span><span class="prog-toggle" aria-hidden="true"><span>Contents</span><span class="prog-chev"><svg viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>
+    <button class="prog-trig" type="button" aria-expanded="false" aria-controls="${id}"><span class="prog-lab"></span> <span class="prog-sep" aria-hidden="true"></span><span class="prog-ttl"></span><span class="prog-toggle" aria-hidden="true"><span>Contents</span><span class="prog-chev"><svg viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>
     <div class="prog-menu" id="${id}" role="group" aria-label="${esc(listLabel)}" hidden>
       <div class="prog-head"></div><ul class="prog-list"></ul><div class="prog-reading" hidden></div>
       <div class="prog-foot"><span class="prog-sum"></span><div class="prog-metric"></div></div>
@@ -28,7 +28,7 @@ export function progressMenu({ label = "Lesson", listLabel = "All pages", onGo }
       t.textContent = s.topic;
       if (!topic) title.after(t);
     } else topic?.remove();
-    trig.setAttribute("aria-label", `Contents. ${s.spoken || s.lab}, ${s.title}`);
+    trig.setAttribute("aria-label", `${el.dataset.kind === "wrap" ? "Read " : el.dataset.kind ? "Page " : ""}${s.lab}, ${s.title}. Contents${s.spoken && s.spoken !== s.lab ? ", " + s.spoken : ""}`);
     $(".prog-sum").textContent = s.sum || "";
     const filters = [["all", s.outline ? "Pages" : "All"], ["unread", "Unread"], ["checks", "Checks"], ["reading", s.outline ? "This page" : "Sources"]]
       .filter(([key]) => key === "all" || (key === "reading" ? s.reading || s.outline : s.rows.some(r => key === "unread" ? r.unread : r.check)));

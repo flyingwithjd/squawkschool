@@ -12,15 +12,81 @@ function track(node, destroy) {
   live.set(handle, node);
   return handle;
 }
-function loadDiagram(spec) {
+// When to download a 3D lesson diagram. The rule depends only on the
+// diagram type and the device, so it holds wherever a page sits in the course.
+//   - Diagrams well below the fold wait until the reader scrolls near them.
+//   - On data saver, slow connections and low-memory devices the reader
+//     chooses when to load 3D. One choice covers the rest of the visit.
+// localStorage "sqs.3d" = "ask" or "auto" overrides the automatic choice.
+
+export const MODELS = new Set(`airspace ap3d axes carbice combustion controls elecsys engine4 flaptypes forces3d
+  front fuel3d gear3d magcheck pattern plane3d prop stability startflow structure taxiwind walkaround`.split(/\s+/));
+// Aircraft scenes can show the small profile while they wait.
+const SCENES = new Set(["airspace", "front", "pattern", "carbice", "combustion", "engine4", "flaptypes", "magcheck", "prop", "startflow", "structure"]);
+
+let chosen = false;
+const read = (store, key) => { try { return window[store].getItem(key); } catch { return null; } };
+
+export function needs3d(name, opts = {}) {
+  return MODELS.has(name) && !(name === "controls" && opts.mode === "secondary");
+}
+
+export function askFirst(nav = navigator) {
+  if (chosen || read("sessionStorage", "sqs.3d.ok")) return false;
+  const choice = read("localStorage", "sqs.3d");
+  if (choice === "ask") return true;
+  if (choice === "auto") return false;
+  const net = nav.connection || {};
+  return !!net.saveData || /(^|-)[23]g$/.test(net.effectiveType || "") || (nav.deviceMemory > 0 && nav.deviceMemory <= 2);
+}
+
+export function allow3d() {
+  chosen = true;
+  try { sessionStorage.setItem("sqs.3d.ok", "1"); } catch {}
+}
+
+// Resolves when the host is near the viewport. Hidden hosts and anything
+// within a screen of the fold start at once.
+function nearView(host) {
+  if (typeof IntersectionObserver === "undefined" || document.hidden) return null;
+  const box = host.getBoundingClientRect();
+  if (!box.width || box.top < innerHeight * 2) return null;
+  let cancel;
+  const ready = new Promise(resolve => {
+    const io = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) cancel(); }, { rootMargin: "600px 0px" });
+    cancel = () => { io.disconnect(); resolve(); };
+    io.observe(host);
+  });
+  return { ready, cancel };
+}
+
+export function loadButton(label, onclick) {
+  return h("button", { type: "button", class: "btn light-3d-load", onclick }, label);
+}
+
+export function waitingCard(name, onload) {
+  const art = SCENES.has(name) ? null : h("img", { src: "/assets/skyhawk-profile.svg", alt: "", width: 300, height: 100 });
+  return h("div", { class: "light-3d" }, art,
+    h("p", {}, "This interactive 3D view is paused to save data and battery."),
+    loadButton("Load 3D view", onload));
+}
+
+// These 3D views repeated the states and captions of a clearer cutaway.
+// Saved links and follow-ups still use the old names.
+const CUTAWAY = { heat3d:"cabinheat", icing3d:"icing" };
+function diagramName(spec) {
   // Keep the shared plane3d identity for saved progress and follow-ups.
   // A student opening a taxi exercise doesn't need the ramp, inspection
   // or systems modules. Start the selected model's imports immediately.
-  let name = spec.type;
+  let name = CUTAWAY[spec.type] || spec.type;
   if (name === "plane3d") {
     if (spec.opts?.mode === "taxi") name = "taxiwind";
     if (spec.opts?.mode === "walk") name = "walkaround";
   }
+  return name;
+}
+function loadDiagram(spec) {
+  const name = diagramName(spec);
   preloadImports("js/viz/"+name);
   return loadPart(import.meta.url,`./${name}.js`);
 }
@@ -36,7 +102,9 @@ export async function mountViz(host, spec) {
   const ph = document.createElement("div");
   ph.dataset.viz = spec.type;
   host.append(ph);
-  let view, leave, stopped=false, failed=false;
+  let view, leave, stopped=false, failed=false, opts=spec.opts || {}, waiting=null;
+  // The second icing pane asks about runback behind a heated edge.
+  if (spec.type==="icing3d" && !opts.draft?.prot) opts={...opts,draft:Object.assign(opts.draft||{},{prot:"heated"})};
   const active=()=>!stopped && ph.isConnected;
   async function draw() {
     ph.dataset.mounting="";
@@ -44,7 +112,7 @@ export async function mountViz(host, spec) {
       const mod=await loadDiagram(spec);
       if (!active()) return;
       ph.replaceChildren();
-      view=await mod.mount(ph,spec.opts || {});
+      view=await mod.mount(ph,opts);
       if (!active()) { view?.destroy?.(); return; }
       leave=spec.onMount?.(ph);
     } catch (error) {
@@ -54,7 +122,7 @@ export async function mountViz(host, spec) {
         try {
           const { staticRamp } = await loadPart(import.meta.url,"./ramp.js");
           if (!active()) return;
-          view=staticRamp(ph, spec.opts);
+          view=staticRamp(ph, opts);
           return;
         } catch (fallbackError) {
           if (!active()) return;
@@ -81,10 +149,40 @@ export async function mountViz(host, spec) {
       delete ph.dataset.mounting;
     }
   }
-  await draw();
+  // Only the lesson reader defers. Teaching links and previews were asked for.
+  const name=diagramName(spec);
+  const defer=needs3d(name,opts) && !opts.teaching && !opts.embedded && !!host.closest(".page-visual");
+  async function start() {
+    allow3d();
+    view?.destroy?.(); view=null;
+    ph.replaceChildren();
+    ph.tabIndex=-1;
+    ph.focus({preventScroll:true});
+    await draw();
+  }
+  async function hold() {
+    if (opts.ramp) {
+      // The ramp has a complete 2D version. Carry its state into 3D.
+      try {
+        const { staticRamp } = await loadPart(import.meta.url,"./ramp.js");
+        if (!active()) return;
+        view=staticRamp(ph,{...opts,onProgress:value=>{ opts={...opts,resume:value}; opts.onProgress?.(value); }});
+        ph.append(h("div",{class:"light-3d-bar"},loadButton("Switch to 3D view",start)));
+        return;
+      } catch { /* Fall through to the ordinary card. */ }
+    }
+    ph.replaceChildren(waitingCard(name,start));
+  }
+  if (defer && askFirst()) await hold();
+  else if (defer) {
+    await null; // Let the reader finish arranging this page.
+    if (!active()) return;
+    if ((waiting=nearView(ph))) waiting.ready.then(()=>{ waiting=null; if (active()) draw(); });
+    else await draw();
+  } else await draw();
   if (!active()) return;
   return track(ph, ()=>{
-    stopped=true;
+    stopped=true; waiting?.cancel();
     try { leave?.(); } finally { view?.destroy?.(); }
   });
 }
