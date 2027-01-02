@@ -175,13 +175,20 @@ function followReading(flow, passages, onScroll) {
 
 // The lesson itself always has one scroll position. Index jumps and
 // definition lookups never leave the page or remount the illustration.
-export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reasons=[],memory}) {
+export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reasons=[],memory,revealed=false}) {
   const heading = sec.querySelector("h2");
   const illustration = sec.querySelector(".page-visual");
   const intro = h("div", {class:"study-intro"}, heading);
   const reading = h("div", {class:"study-reading"});
   const flow = h("div", {class:"study-flow"},intro);
-  sec.querySelector(":scope > .label")?.remove();
+  // The plain topic name sits above the title unless the title already says it.
+  const topic = sec.querySelector(":scope > .label");
+  if (topic) {
+    const words = t => t.toLowerCase().match(/[a-z0-9]{3,}/g) || [];
+    const inTitle = new Set(words(spec.title));
+    if (words(topic.textContent).some(w => !inTitle.has(w))) intro.prepend(h("span",{class:"study-topic"},topic.textContent));
+    topic.remove();
+  }
   const types = [].concat(spec.viz || []).map(v=>v.type);
   const type = types[0];
   const isDecision = type === "scenario";
@@ -215,17 +222,31 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
   }
   // Use the student's opening question to frame the activity. With the
   // diagram still in sight, explain what it demonstrates before adding detail.
-  let explain;
+  // The explanation waits until the student has had a chance to answer.
+  let explain, uncover;
+  const readFirst = !!(spec.readFirst && illustration);
   if (reason) {
-    explain=h("section",{class:"why-reading","aria-label":"Reasoning"},
-      h("p",{},reason.why),h("div",{class:"why-foot"},
+    const answerText=h("p",{id:"why-answer"},reason.why);
+    const foot=h("div",{class:"why-foot"},
         h("div",{class:"reason-source"}),
-        h("a",{href:"/teach/"+key, class:"teach-link"},"Teaching view ↗")));
+        h("a",{href:"/teach/"+key, class:"teach-link"},"Teaching view ↗"));
+    const toggle=h("button",{type:"button",class:"why-toggle","aria-controls":answerText.id});
+    const gate=h("div",{class:"why-gate"},toggle,h("span",{},"Answer in your head first."));
+    explain=h("section",{class:"why-reading","aria-label":"Reasoning"},gate,answerText,foot);
+    uncover=open=>{
+      answerText.hidden=foot.hidden=!open;
+      gate.lastChild.hidden=open;
+      toggle.setAttribute("aria-expanded",String(open));
+      toggle.textContent=open?"Hide explanation":"Reveal explanation";
+      explain.classList.toggle("is-closed",!open);
+    };
+    toggle.onclick=()=>uncover(answerText.hidden);
+    uncover(revealed);
     if(onRamp)explain.prepend(h("h3",{},reason.question));
     const parent=illustration?reading:intro;
     const after=illustration?null:heading.nextElementSibling;
     if(after)after.after(explain);
-    else parent.prepend(explain);
+    else if(!readFirst)parent.prepend(explain);
   }
   if (!illustration) sec.classList.add("text-page");
   const hasReading = !!reading.childElementCount;
@@ -276,12 +297,18 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     flow.append(activity);
   }
   if (hasReading) {
-    const minutes = Math.ceil(reading.textContent.trim().split(/\s+/).length / 210);
-    reading.prepend(label("book",minutes > 1 ? "Read · " + minutes + " min" : "Read"));
+    const minutes = Math.ceil(reading.textContent.trim().split(/\s+/).length / 180);
+    const tag = label("book",minutes > 1 ? "Read · " + minutes + " min" : "Read");
+    if (explain?.parentNode === reading) explain.after(tag);
+    else reading.prepend(tag);
     activity.addEventListener("lesson-read",()=>jump(reading));
     const shortcuts=mathByPage.get(key);
     if(shortcuts)reading.append(mathPractice(shortcuts,false,null,key));
-    flow.append(reading);
+    // Some pages teach first and keep the exercise for afterwards.
+    if (readFirst) {
+      activity.before(reading);
+      if (explain) activity.after(explain);
+    } else flow.append(reading);
   }
   sec.prepend(flow);
 
@@ -332,6 +359,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
       back.hidden = leave.hidden = false;
       links.hidden = true;
     }
+    if (target === explain) uncover(true);
     if (pane !== undefined) illustration?.querySelectorAll(".switch-lesson-view button")[pane]?.click();
     if (part) showPart(sec,part);
     if (from && target !== illustration && target !== reading) {
@@ -438,10 +466,12 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
 
   if(reason) {
     const source=explain.querySelector(".reason-source");
-    let currentSource;
+    let currentSource, shown;
     const sync=()=>{
       const pane=Number(illustration?.dataset.pane||1);
       const item=reasons[pane-1]||reason;
+      if (shown && shown!==item) uncover(false);
+      shown=item;
       questions.forEach((q,i)=>q.style.visibility=i+1===pane?"visible":"hidden");
       explain.querySelector("p").textContent=item.why;
       if(item.source!==currentSource){
@@ -483,7 +513,8 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     stops.push({target,button});
   }
   if (!hasReading && !isDecision) section("Read","book","Read from the top",intro,()=>jump(heading));
-  if (illustration) section(isDecision ? "Decide" : "Try it","pointer","Go to the activity",activity);
+  const tryIt=()=>{ if (illustration) section(isDecision ? "Decide" : "Try it","pointer","Go to the activity",activity); };
+  if (!readFirst) tryIt();
   if (hasReading) section("Read","book","Read the explanation",reading,button=>{
     const match = related();
     const view = illustration.getBoundingClientRect();
@@ -491,6 +522,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     if (inView && match) jump(match,button);
     else jump(reading);
   });
+  if (readFirst) tryIt();
   if (ask) section("Check","check","Check yourself",ask);
   let active, frame;
   const update = () => {
