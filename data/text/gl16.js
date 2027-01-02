@@ -342,6 +342,8 @@ export const reasoning = {
     "source": "PHAK 2 Fig 2-4",
   },
   "p5": {
+    "lessonStart": true,
+    "initial": 1,
     "question": "Halfway through a 90-minute flight, your backup airport is 21 NM away. What does waiting another 30 minutes to decide cost you?",
     "why": "It doubles the distance and burns half an hour of fuel. By minute 75 the backup is 43 NM behind you. A review at the midpoint catches a worsening trend while that airport is still close.",
     "change": "You’re planning a three-hour flight. When should you run the en route 5P checks?",
