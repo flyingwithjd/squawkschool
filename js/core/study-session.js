@@ -37,7 +37,7 @@ export function buildSession() {
       const unread = step.pages.filter(k=>!S().lessons[lid]?.read.includes(k));
       if (!unread.length && !current) continue;
       const check = current ? next.left : step.size || 0;
-      const cost = studyMinutes(lid,unread.length,pages,check);
+      const cost = step.minutes && step.pages.length ? Math.max(1, Math.round((step.minutes - step.size) * unread.length / step.pages.length)) + check : studyMinutes(lid,unread.length,pages,check);
       // Prefer the closest whole topic. Mid-check is never a stopping point.
       if(stops.length && minutes >= 18 && Math.abs(30-minutes) <= Math.abs(30-minutes-cost)) break outer;
       stops.push({lid,key:step.key,end:step.pages.at(-1),minutes:cost});

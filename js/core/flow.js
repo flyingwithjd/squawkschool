@@ -44,11 +44,11 @@ export function plan(lid, sections, hasPrep) {
   const blocks = blocksFor(lid) || [["*", path.count, ""]];
   const steps = [];
   let from = 0;
-  blocks.forEach(([end, size, title], block) => {
+  blocks.forEach(([end, size, title, paced], block) => {
     const last = block === blocks.length - 1;
     const to = last ? sections.length - 1 : sections.findIndex(s => s.id === end);
     const pages = sections.slice(from, to + 1).map(s => s.id);
-    const minutes = studyMinutes(lid, pages.length, sections.length, size);
+    const minutes = paced ? paced + size : studyMinutes(lid, pages.length, sections.length, size);
     const common = { from, to, block, title, pages, minutes, questions:size };
     for (let si = from; si <= to; si++) {
       steps.push({ ...common, kind: "sec", si, key: String(si), label: sections[si].label });
