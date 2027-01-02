@@ -182,7 +182,7 @@ export const diagrams = [
   ["gl14/lost","mnemo","The five Cs",["gl14-41"],{"focus":"fivec","sets":["fivec"],"letter":"c3"}],
   ["gl5/cruise","cruise-table","Range in a headwind",["gl14-43"],{"initial":{"rpm":"2400","temp":"0","wind":40}}],
   ["gl14/calc","e6b","Time for 135 NM",["gl14p-01"],{"initial":{"gs":90,"dist":135}}],
-  ["gl14/calc","e6b","Groundspeed between checkpoints",["gl14p-02"],{"initial":{"mode":"speed","observed":24,"elapsed":16}}],
+  ["gl14/calc","e6b","Groundspeed between checkpoints",["gl14p-02"],{"initial":{"mode":"speed","observed":27,"elapsed":15}}],
   ["gl14/calc","e6b","Fuel for an 80-minute leg",["gl14p-03"],{"initial":{"mode":"fuel","gs":90,"dist":120,"gph":9}}],
   ["rg3/fuel","worked","Fuel requirements and reserves",["gl14p-04"]],
   ["rg3/fuel","worked","Fuel reserves at night",["gl14p-05"],{"initial":2}],

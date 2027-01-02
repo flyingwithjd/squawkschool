@@ -458,7 +458,7 @@ export const CASES = {
       "Static pressure drops during the climb. The panel indicates 3,100 feet and plus 500 feet per minute. The total and static pressures drop together so the airspeed remains at 85 knots."),
     scene("Climb B", "The airspeed now reads 72 knots. The altimeter stays at 3,000 feet and the VSI stays at zero.", "You climb from 3,000 to 3,100 ft with a clear pitot tube. You expect 85 kt, but airspeed falls to 72 kt. The altimeter stays at 3,000 ft and the VSI stays at zero.",
       "Could VSI lag alone explain these readings? What else could be wrong?",
-      "No. Lag can delay the VSI, but the altimeter should have moved. A blocked static port traps the pressure at 3,000 feet. The altimeter freezes there and the airspeed reads low as you climb because the pressure difference is too small. Fly by reliable cues and use the aircraft checklist.",
+      "No. Lag can delay the VSI, but the altimeter should have moved. A blocked static port traps the pressure at 3,000 feet. The altimeter freezes there and the airspeed reads low as you climb because the pressure difference is too small. Hold pitch and power and open the alternate static source.",
       "A blockage traps pressure in the shared static line. Above that altitude the airspeed reads low, the altimeter is stuck at 3,000 feet and the vertical speed shows zero.")),
   "gl14/fp": example("Follow a VFR flight plan", "vfrStatus", aim(5,1),
     record("Departing", "VFR · Filed", [["Airborne","15:40Z"],["Radar","Identified"],["Plan","Proposed"]], "You’re airborne at 15:40Z on a domestic VFR flight. You filed without automatic activation. Departure has you on radar and provides flight following.",

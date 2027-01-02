@@ -70,7 +70,7 @@ const cases=[
   {pitch:15,bank:25,turn:5,kt:[95,76],alt:[3000,3120],vsi:1050,heading:"Right turn",answer:"high",
     title:"Nose high · slowing",why:"The airspeed falls as altitude rises. The turn agrees with the right bank. Increase power as needed, lower the nose to prevent a stall and correct the bank. These changes can be nearly simultaneous."},
   {pitch:0,bank:35,turn:0,kt:[95,95],alt:[3000,3000],vsi:0,heading:"Steady",answer:"conflict",
-    title:"One indication disagrees",why:"The attitude indicator shows a bank. Heading, the independent turn instrument and the performance trends all suggest straight, level flight. Suspect a faulty indication. Maintain control with reliable references and follow the failure procedure."},
+    title:"One indication disagrees",why:"The attitude indicator shows a bank. Heading, the independent turn instrument and the performance trends all suggest straight, level flight. Suspect a faulty indication. Hold the wings level with the turn coordinator and keep pitch with the altimeter and airspeed."},
   {pitch:-15,bank:-40,turn:-5.4,kt:[95,119],alt:[3000,2810],vsi:-1700,heading:"Left turn",answer:"low",
     title:"Nose low · accelerating",why:"Airspeed builds as altitude falls. The turn agrees with the left bank. Reduce power, release back pressure, roll the wings level with coordinated controls, then raise the nose smoothly. Pulling hard in the bank can tighten the spiral."}
 ];
@@ -109,7 +109,7 @@ function unusual(host,draft,initial){
     const clue=c.turn?"Look at the speed and altitude changes together. Does the direction of turn fit the low wing?":"Does the bank indication fit a steady heading? Cross-check it against the independent turn instrument.";
     draw(trends(c),alt,match?c.title:guess?"Trace the evidence":"Which picture fits?",
       match?c.why:guess?clue:"Power is unchanged. The arrows show earlier and current readings. Choose Conflict if the instruments disagree.",
-      match?"Verify recovery against airspeed, altitude and turn trends. Practice only with an instructor using the aircraft’s procedures.":"Study example with a separate turn instrument. Use the airplane’s recovery procedure and train with an instructor.");
+      match?"Confirm recovery against airspeed, altitude and turn trends.":"Study example with a separate turn instrument.");
     insert(svg,ai(c.pitch,c.bank),8,5,162);
     insert(svg,tc(c.turn),190,5,162);
   }
