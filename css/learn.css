@@ -4789,7 +4789,7 @@ details.sg-stage, details.sg-sources { margin:0; max-width:none; border-top:0; }
 .why-reading.is-closed { border-left-color:transparent; padding-left:0; }
 .why-gate + p { margin-top:12px; }
 .why-reading h3 + .why-gate { margin-top:10px; }
-.study-activity + .why-reading { margin-top:24px; }
+.study-reading + .why-reading { margin-top:24px; }
 .reader .study-reading > .why-reading:first-child { margin:0 0 24px; }
 .reader .study-reading > .why-reading + .study-tag + .prose { margin-top:12px; }
 /* ---- end curriculum ---- */

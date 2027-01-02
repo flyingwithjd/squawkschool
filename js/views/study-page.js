@@ -307,7 +307,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     // Some pages teach first and keep the exercise for afterwards.
     if (readFirst) {
       activity.before(reading);
-      if (explain) activity.after(explain);
+      if (explain) activity.before(explain);
     } else flow.append(reading);
   }
   sec.prepend(flow);
