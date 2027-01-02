@@ -28,7 +28,7 @@ await diagramTest(async ({p,open,press,fit})=>{
   const views=p.locator(".switch-lesson-view button");
   await press(views.first());
   await p.locator('[data-viz="icing"] figure').waitFor();
-  await press(views.nth(2));
+  await press(views.nth(1));
   await root.waitFor();
   assert.equal(await spot(),clean);
   const list=await open("gl7/fog",".related-questions");
