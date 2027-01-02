@@ -1,5 +1,5 @@
-import rev from "../revisions/gl7.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/gl7.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl7-28": ["Rain from a weakening cell is still several miles from a runway. A sudden cool wind shift reaches the runway. What probably arrived first?","The storm’s gust front","The storm’s main updraft","Air descending with the rain can spread outward along the ground, well ahead of the rain. Expect abrupt wind changes and possible shear. Stay clear even as the storm weakens.","AWH 22"],
@@ -33,6 +33,8 @@ export const entries = {
 
 // Self-check [question, model answer, source?]. Defaults to the original citation.
 export const situations = {
+  "gl7k-01": ["Two mornings have the same reported temperature just above freezing, one after a clear night and one after a cloudy night. After which is frost on the wing more likely?", "After the clear night. The wing loses more heat to a clear sky and can cool below freezing even when the reported air temperature is slightly above it."],
+  "gl7k-02": ["One morning the wings are wet with dew, and on another they carry a thin coat of frost. Which one is a flight hazard?", "The frost. Dew poses no threat to the airplane, while frost disrupts airflow, reduces lift and increases drag."],
   "gl7-01": ["Over Kansas, a westerly wind carries air due east. Which way does the Coriolis force act on that moving air?","Toward the south. Face east, the direction the air is traveling. Your right hand points south. In the Northern Hemisphere the Coriolis force acts to the right of the motion."],
   "gl7-02": ["Above the friction layer, your route runs along the west side of a circular Northern Hemisphere high. From which direction would you expect the wind?","From the south. Trace clockwise around the high. On the west side the air moves north, so its source is to the south. Verify the winds aloft forecast."],
   "gl7-03": ["An unsaturated layer starts sinking under a broad high. What happens to its relative humidity, and how does that affect the chance of clouds forming?","Relative humidity falls. Higher pressure compresses and warms the sinking air, moving it farther from saturation. That makes cloud formation less likely in this layer."],
@@ -137,7 +139,7 @@ export const diagrams = [
   ["gl7/front","front","Cloud layers ahead of a front",["gl7-25"],{"kind":"warm"}],
   ["gl7/front","front-chart","Surface chart",["gl7-26"]],
   ["gl7/ts","tslife","Air currents in a thunderstorm",["gl7-28"],{"initial":{"mode":"ma"}}],
-  ["gl7/ts","ice-shapes","Ice forming on a wing",["gl7-30"],{"initial":{"mode":"rime"}}],
+  ["gl7/ice","ice-shapes","Ice forming on a wing",["gl7-30"],{"initial":{"mode":"rime"}}],
   ["gl7/circ","pressure-compare","Pressure readings at two airports",["gl7x-03"],{"initial":{"mode":"msl"}}],
   ["gl7/front","front","Pressure as a front approaches",["gl7x-04"]],
   ["gl7/local","localwind","Local winds and turbulence",["gl7x-06"]],
@@ -179,7 +181,7 @@ export const diagrams = [
   ["gl7/precip","worked","Visibility along Runway 27",["gl7t-08"],{"initial":1}],
   ["gl7/mass","experiment","Air over a new surface",["gl7t-09"]],
   ["gl7/front","front","Ahead of a warm front",["gl7t-10"],{"kind":"warm"}],
-  ["gl7/ts","ice-shapes","Ice beyond the leading edge",["gl7t-11","gl7v-01"],{"initial":{"mode":"clear"}}],
+  ["gl7/ice","ice-shapes","Ice beyond the leading edge",["gl7t-11","gl7v-01"],{"initial":{"mode":"clear"}}],
 ];
 
 applyPractice({ comparisons, entries, situations }, rev);

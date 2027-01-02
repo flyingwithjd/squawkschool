@@ -1,7 +1,7 @@
 // Night route planning: compare a direct leg over dark hills with a longer
 // valley leg past lighted airports, at different eastbound cruise altitudes.
-import { ink, dim, muted, gold, blue, green, red, bg, num, many, poly, line, path, box, dot, label, plane, side, cloud, choice, range, trial } from "./plot.js?v=026efb1c50";
-import { steel, edge, shadow, halo, pine } from "./drafting.js?v=026efb1c50";
+import { ink, dim, muted, gold, blue, green, red, bg, num, many, poly, line, path, box, dot, label, plane, side, cloud, choice, range, trial } from "./plot.js?v=c2f8d58401";
+import { steel, edge, shadow, halo, pine } from "./drafting.js?v=c2f8d58401";
 
 const S = 4;            // drawing units per NM
 const FIELD = 500;      // every airport in the example
@@ -93,6 +93,16 @@ function profile(title, top, base, rows) {
   return frame(art + rows.art(y));
 }
 
+function mast(title) {
+  // Side view of a tall tower over flat ground. Heights in ft MSL.
+  const y = h => 200 - (h - 2200) * .026, x = 170, g = y(2200), t = y(4000);
+  let art = head(title) + path(`M8 228V${g}H352V228Z`, steel, 1.2, "#1a2738");
+  art += line(x, t + 8, x - 34, g, steel, 1) + line(x, t + 8, x + 34, g, steel, 1) + path(`M${x - 7} ${g}L${x} ${t}L${x + 7} ${g}Z`, ink, 1.5) + halo(x, t, 11, red) + dot(x, t, 3, red);
+  art += side(70, y(6000), 0, .6);
+  art += label(x + 16, t + 5, "Top 4,000 MSL", ink, "start", 13) + label(180, 220, "Terrain 2,200 MSL", dim, "middle", 13);
+  return frame(art + label(20, 56, "Your margin: 2,000 ft", gold, "start", 13) + label(340, 56, "Clear sky", dim, "end", 13));
+}
+
 const CASES = [
   () => trial(
     fork({ title: "Two night routes, same airports", mid: "30 NM across a dark bay", low: "40 NM past towns and airports",
@@ -104,14 +114,13 @@ const CASES = [
     ["Route A, to spend less time in the dark", "The shorter leg saves only minutes and puts you over water with no horizon and nowhere to glide."],
     ["Route A, descending low over the bay", "Flying lower shortens your glide and still leaves you over dark water."]),
   () => trial(
-    profile("Eastbound night leg", 4.2, 0, { plane: 7, art: y => tower(180, y(4.2) - 6) +
-      label(196, y(4.2) - 8, "Top 5,300 MSL", ink, "start", 13) + label(20, 56, "Your margin: 1,000 ft", gold, "start", 13) + label(20, 74, "Clear sky", dim, "start", 13) }),
-    "Side view of an eastbound leg. The highest obstacle on the route tops out at 5,300 ft MSL. Your margin is 1,000 ft.",
-    "On this eastbound leg, what is the lowest VFR cruising altitude that keeps your 1,000 ft margin?",
+    mast("Eastbound night leg"),
+    "Side view of an eastbound leg over flat terrain at 2,200 ft MSL. The highest obstacle is a tower topping out at 4,000 ft MSL. Your margin is 2,000 ft.",
+    "Over terrain at 2,200 ft MSL, a tower tops out at 4,000 ft MSL. On this eastbound leg, what is the lowest VFR cruising altitude that keeps your 2,000 ft margin?",
     "7,500 ft",
-    "5,300 + 1,000 = 6,300 ft. Eastbound VFR cruise uses odd thousands plus 500, so the next one up is 7,500 ft.",
-    ["6,500 ft", "6,500 ft clears the obstacle, but even thousands plus 500 are for westbound flight."],
-    ["5,500 ft", "That leaves only 200 ft above the obstacle."]),
+    "4,000 + 2,000 = 6,000 ft. More than 3,000 ft above the surface, eastbound VFR cruise uses odd thousands plus 500, so the next one up is 7,500 ft.",
+    ["6,500 ft", "6,500 ft clears the tower, but at 4,300 ft above the surface the cruising rule applies. Even thousands plus 500 are for westbound flight."],
+    ["5,500 ft", "That leaves only 1,500 ft above the tower."]),
   () => trial(
     profile("Clouds ahead at night", 5, 7.2, { plane: 6.2, art: y =>
       line(110, y(6.2), 340, y(6.2), gold, 1.5, "5 4") + label(344, y(6.2) + 17, "Your minimum", gold, "end", 13) + label(180, 60, "Lowering cloud base", ink, "middle", 13) }),

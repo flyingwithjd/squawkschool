@@ -1,5 +1,5 @@
-import rev from "../revisions/rg3.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/rg3.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "rg3-06": ["Yesterday you practiced alone. Today the instructor joins you and the temperature is higher. The runway and wind are the same. What should you expect from a fresh performance check?","A longer takeoff distance","A shorter takeoff distance","More weight takes more acceleration distance. Warmer air at the same pressure reduces density and can also cut performance. Check today’s takeoff and landing distances against the runway available.","14 CFR 91.103 · PHAK 11"],

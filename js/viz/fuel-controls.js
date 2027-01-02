@@ -1,7 +1,7 @@
 // These are four pilot controls in physical fuel-path order (172S POH 7),
 // not checklist order or an indication that fuel is actually reaching the engine.
-import {s} from "../core/util.js?v=026efb1c50";
-import {arrow,box,dot,group,label,line,path,bg,dim,gold,red,muted} from "./plot.js?v=026efb1c50";
+import {s} from "../core/util.js?v=c2f8d58401";
+import {arrow,box,dot,group,label,line,path,bg,dim,gold,red,muted} from "./plot.js?v=c2f8d58401";
 
 const controls=[
   ["Selector",["selector","fsel","parkTank"],c=>path("M-10 -7H-5L0 0L5 -7H10M0 0V9",c,2.4)],

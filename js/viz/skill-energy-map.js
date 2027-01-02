@@ -1,6 +1,6 @@
 // Energy state map after AFH 4, Figures 4-8, 4-11 and 4-12.
 // Throttle moves across lines of equal total energy; elevator moves along them.
-import { ink, dim, muted, fine, gold, blue, green, red, bg, line, box, dot, label, arrow, tick, choice, trial } from "./plot.js?v=026efb1c50";
+import { ink, dim, muted, fine, gold, blue, green, red, bg, line, path, box, dot, label, arrow, tick, choice, trial } from "./plot.js?v=c2f8d58401";
 
 const L=34, R=354, T=6, B=214, CX=(L+R)/2, CY=(T+B)/2;
 const reach=(v,a,b)=>Math.sign(v)*[0,a,b,b+10][Math.min(3,Math.abs(v))];
@@ -10,10 +10,12 @@ const tint=e=>e>0?blue:e<0?red:green;
 const states=[
   {name:"Low/slow",words:"low and slow",s:-1,a:-1,fix:[1,0],
     look:"Altitude and speed are both short, so total energy is low. This is a total energy error.",
-    done:"More throttle restores the missing total energy. Let speed build first, then climb back to your target."},
+    done:"More throttle restores the missing total energy. Use the elevator to let speed build first, then climb.",
+    both:"More throttle restores total energy. Easing forward first sends it into speed, then you climb back to target."},
   {name:"High/fast",words:"high and fast",s:1,a:1,fix:[-1,0],
     look:"Altitude and speed are both excessive, so total energy is high. This is a total energy error.",
-    done:"Less throttle sheds the excess total energy. Let speed bleed off first, then descend back to your target."},
+    done:"Less throttle sheds the excess total energy. Use the elevator to let speed bleed off first, then descend.",
+    both:"Less throttle sheds excess total energy. Easing back first bleeds off speed, then you descend back to target."},
   {name:"High/slow",words:"high and slow",s:-1,a:1,fix:[0,-1],
     look:"Too much of your energy is stored as altitude and too little as speed. This is a distribution error.",
     done:"Pushing forward trades the extra altitude for speed. Total energy stays the same, so the throttle can stay put."},
@@ -60,7 +62,8 @@ function explain(st,t,e){
   const bits=[];
   if(t) bits.push(t>0?"Adding throttle raises total energy.":"Reducing throttle lowers total energy.");
   if(e) bits.push(e>0?"Pulling back trades speed for altitude.":"Pushing forward trades altitude for speed.");
-  const need=ft?(ft>0?"You need more total energy, which comes from the throttle.":"You need less total energy, so reduce throttle."):
+  const need=ft&&t===ft?"The throttle change was right. Use the elevator to share it between altitude and speed.":
+    ft?(ft>0?"You need more total energy, which comes from the throttle.":"You need less total energy, so reduce throttle."):
     (fe>0?"Your total energy was fine. Trade speed for altitude with back pressure.":"Your total energy was fine. Trade altitude for speed with forward pressure.");
   let warn="";
   if(st.a<0&&st.s<0&&e>0&&t<=0) warn=" Pulling back here spends speed you don’t have and moves you toward a stall.";
@@ -70,18 +73,24 @@ function explain(st,t,e){
 
 function scene({st,th,el}){
   const S=order[st], t=thr[th], e=elv[el];
-  const s=S.s+t-e, a=S.a+t+e, moved=!!(t||e), ok=!s&&!a;
+  // Figure 4-12 pairs the throttle change with opposite elevator: speed first, then altitude.
+  const ft=S.fix[0], both=!!ft&&t===ft&&e===-ft;
+  const s=both?0:S.s+t-e, a=both?0:S.a+t+e, moved=!!(t||e), ok=!s&&!a;
   const x0=X(S.s), y0=Y(S.a), x1=X(s), y1=Y(a);
   let art=base()+iso()+target();
   if(moved){
     const c=ok?green:red, d=Math.hypot(x1-x0,y1-y0), k=(d-(ok?15:10))/d;
-    art+=dot(x0,y0,7,bg,gold,2)+arrow(x0,y0,x0+(x1-x0)*k,y0+(y1-y0)*k,c,3,10);
+    art+=dot(x0,y0,7,bg,gold,2);
+    if(both){
+      const r=12, dx=Math.sign(x1-x0), dy=Math.sign(y1-y0);
+      art+=path(`M${x0} ${y0}H${x1-dx*r}Q${x1} ${y0} ${x1} ${y0+dy*r}`,c,3)+arrow(x1,y0+dy*r,x1,y1-dy*15,c,3,10);
+    } else art+=arrow(x0,y0,x0+(x1-x0)*k,y0+(y1-y0)*k,c,3,10);
     art+=ok?dot(x1,y1,6,gold):tick(x1,y1,8,red);
   } else art+=tick(x0,y0,9,gold);
   art+=footer(s+a,moved?"Total energy now":"Total energy");
   const desc=`Energy map. Start: ${S.words}.`+(moved?` After the correction: ${where(s,a)}.`:"")+` Total energy: ${energy(s+a)}.`;
   if(!moved) return {art,desc,title:`${S.words[0].toUpperCase()+S.words.slice(1)}: ${S.fix[0]?"total energy error":"distribution error"}`,why:S.look+" Try a throttle or elevator input."};
-  if(ok) return {art,desc,title:"Back on target",why:S.done+" Once there, reset power and trim."};
+  if(ok) return {art,desc,title:"Back on target",why:(both?S.both:S.done)+" Once there, reset power and trim."};
   const w=where(s,a);
   return {art,desc,title:"Now "+w,why:explain(S,t,e)};
 }
@@ -116,7 +125,7 @@ const cases=[
     "Less throttle removes energy, and gradual back pressure holds altitude as you slow.",
     ["Ease back, throttle unchanged","You would slow down and climb."],["Reduce throttle and push forward","Pushing forward would start a descent."]],
   [[3400,-100,52,-13,"Very slow, with height to spare"],"Drag is so high that even full throttle leaves no surplus energy. What comes first?","Lower the nose to gain speed",
-    "Very slow, induced drag can absorb all available power. Lowering the nose cuts drag so the airplane can accelerate and then climb.",
+    "Very slow, induced drag can absorb all available power. Keep full throttle in and lower the nose. That cuts drag so the airplane can accelerate and then climb.",
     ["Pull back to stop the sink","That adds drag and deepens the sink."],["Hold this attitude and wait","Waiting leaves drag too high for the engine to overcome."]],
 ];
 

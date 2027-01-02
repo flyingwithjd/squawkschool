@@ -1,6 +1,6 @@
 // One inexpensive SVG per diagram. All geometry and label text comes from
 // authored data or bounded controls. Every figure also has a text equivalent.
-import { esc } from "../core/util.js?v=026efb1c50";
+import { esc } from "../core/util.js?v=c2f8d58401";
 
 export const ink="#eef2f5", dim="#a7bbce", muted="#536982", fine="#263b50";
 export const gold="#ffcd69", blue="#89cbf8", green="#8fe3bf", red="#ff9d83", bg="#0b131f";

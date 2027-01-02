@@ -1,5 +1,5 @@
 // METAR and TAF code explorer. Meanings from AWH 24.4 and 27.4.
-import { choice, range, trial, label, line, box, ink, dim, gold, blue, green, red, bg } from "./plot.js?v=026efb1c50";
+import { choice, range, trial, label, line, box, ink, dim, gold, blue, green, red, bg } from "./plot.js?v=c2f8d58401";
 
 const hues=[gold,blue,green,red];
 // [parts [[code, role, meaning]], title, why]

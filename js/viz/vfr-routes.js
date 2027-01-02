@@ -1,10 +1,10 @@
 // The view cuts ACROSS the path, looking down the proposed route.
 // Outlines and elevations are fictional. The unit of comparison is
 // whether the aircraft is inside the Class B volume at its current height.
-import {chips} from "./base.js?v=026efb1c50";
-import {weatherWindow} from "./weather-window.js?v=026efb1c50";
-import {ridges,tailView,pine,hangar,halo,steel} from "./drafting.js?v=026efb1c50";
-import {label,path,line,many,blue,gold,ink} from "./plot.js?v=026efb1c50";
+import {chips} from "./base.js?v=c2f8d58401";
+import {weatherWindow} from "./weather-window.js?v=c2f8d58401";
+import {ridges,tailView,pine,hangar,halo,steel} from "./drafting.js?v=c2f8d58401";
+import {label,path,line,many,blue,gold,ink} from "./plot.js?v=c2f8d58401";
 
 const routes={
   fly:["Flyway","Below the shelf","Suggested planning path. Stay outside Bravo. Check the shelf floor, terrain and any other airspace along your path.","A flyway can pass around or beneath a shelf without a Bravo clearance. Look on the back of some terminal area charts."],

@@ -1,11 +1,11 @@
 // One approach and a temporary obstacle, viewed three ways. No credit
 // for reduced visibility is assumed. The sensor is only an illustration
 // of a possible infrared image, not an EFVS procedure or cockpit layout.
-import {chips,slider} from "./base.js?v=026efb1c50";
-import {weatherWindow} from "./weather-window.js?v=026efb1c50";
-import {box,dot,group,label,line,many,path,poly,dim,ink,gold,green,blue} from "./plot.js?v=026efb1c50";
-import {edge,steel,shadow,halo,ridges,hangar} from "./drafting.js?v=026efb1c50";
-import {approachPaint,end} from "./approach-paint.js?v=026efb1c50";
+import {chips,slider} from "./base.js?v=c2f8d58401";
+import {weatherWindow} from "./weather-window.js?v=c2f8d58401";
+import {box,dot,group,label,line,many,path,poly,dim,ink,gold,green,blue} from "./plot.js?v=c2f8d58401";
+import {edge,steel,shadow,halo,ridges,hangar} from "./drafting.js?v=c2f8d58401";
+import {approachPaint,end} from "./approach-paint.js?v=c2f8d58401";
 
 const {marks,numbers}=approachPaint(100);
 const sources={

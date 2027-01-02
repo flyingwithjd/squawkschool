@@ -1,7 +1,7 @@
 // Fixed-protractor plotter over a meridian. With the straightedge along a
 // line of bearing B (0–180), the meridian crosses the arc at 180−B degrees
 // counterclockwise from the right-hand end of the edge.
-import {choice,range,trial,label,box,line,dot,path,group,arrow,many,rad,deg,ink,dim,muted,gold,blue,green,bg} from "./plot.js?v=026efb1c50";
+import {choice,range,trial,label,box,line,dot,path,group,arrow,many,rad,deg,ink,dim,muted,gold,blue,green,bg} from "./plot.js?v=c2f8d58401";
 
 const C=[180,127],R=122,chart="#10201a",off="#8a9db3";
 const f=n=>+n.toFixed(1);

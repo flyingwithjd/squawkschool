@@ -34,7 +34,7 @@ export default {
 
 export const reasoning = {
   "what": {
-    initial: 1,
+    initial: 1, lessonStart: true,
     question: "You’re trying to fly parallel to a tree line. The heading hasn’t changed, but the trees are getting farther from your wingtip. What would you tell your instructor is happening?",
     why: "A crosswind is drifting the airplane sideways. The nose can stay parallel to the tree line while the wind moves the whole airplane away from it. Confirm the change in spacing against a second landmark, then turn the nose into the wind to hold a parallel track.",
     change: "You crab into a crosswind to stay parallel to a road, then turn onto a leg with a direct tailwind. What happens to your crab and your turn timing?",
@@ -43,7 +43,7 @@ export const reasoning = {
     source: "AFH 7",
   },
   "talk": {
-    initial: 1,
+    initial: 1, lessonStart: true,
     question: "With a tailwind on base, what could warn you that you’re about to overshoot final?",
     why: "Closing on the extended centerline faster than usual. A tailwind on base increases groundspeed, so the same turn point leaves too little time to complete the turn. Settle your turn timing before you get there.",
     change: "You’re about to overshoot final and a normal turn won’t keep you on a stable approach. What do you do, and why is extra inside rudder dangerous?",

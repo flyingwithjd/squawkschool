@@ -2,10 +2,10 @@
 // speeds are shown: editions agree on KCAS and differ on KIAS at 60°.
 // Compare the same speed in separate snapshots. A power-off
 // airplane cannot sustain both speed and altitude.
-import {frame, row, chips} from "./base.js?v=026efb1c50";
-import {h, s} from "../core/util.js?v=026efb1c50";
-import {tailView, edge, shadow, bearing, steel} from "./drafting.js?v=026efb1c50";
-import {line, path, group, label, box, rad, arrow, dim, ink, gold, blue, dot, red} from "./plot.js?v=026efb1c50";
+import {frame, row, chips} from "./base.js?v=c2f8d58401";
+import {h, s} from "../core/util.js?v=c2f8d58401";
+import {tailView, edge, shadow, bearing, steel} from "./drafting.js?v=c2f8d58401";
+import {line, path, group, label, box, rad, arrow, dim, ink, gold, blue, dot, red} from "./plot.js?v=c2f8d58401";
 
 const speed=75;
 const rows=[

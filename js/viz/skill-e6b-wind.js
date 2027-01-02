@@ -1,7 +1,7 @@
 // Wind side of a manual E6B, following the ASA E6-B instructions.
 // The grommet sits on the groundspeed arc; the wind dot sits on the true airspeed arc.
-import { ink, dim, muted, fine, gold, blue, green, bg, rad, line, path, box, dot, label, arrow, choice, range, trial } from "./plot.js?v=026efb1c50";
-import { windTriangle, bearing, circle } from "./wind-math.js?v=026efb1c50";
+import { ink, dim, muted, fine, gold, blue, green, bg, rad, line, path, box, dot, label, arrow, choice, range, trial } from "./plot.js?v=c2f8d58401";
+import { windTriangle, bearing, circle } from "./wind-math.js?v=c2f8d58401";
 
 const GX=180, GY=168, K=2.5, TOP=80, BOT=256, HALF=128;
 const f=n=>n.toFixed(1);

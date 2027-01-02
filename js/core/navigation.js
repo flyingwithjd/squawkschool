@@ -1,5 +1,7 @@
-import { directoryURL, navigate, replacePath, routePath } from "./route.js?v=026efb1c50";
-import { S, save } from "./store.js?v=026efb1c50";
+import { directoryURL, navigate, replacePath, routePath } from "./route.js?v=c2f8d58401";
+import { S, save } from "./store.js?v=c2f8d58401";
+import { MISSIONS } from "../../data/course.js?v=c2f8d58401";
+const lessonOrder = MISSIONS.flatMap(m => m.units);
 // One small bookmark per history entry. Never keep a lesson, canvas or renderer
 // mounted while the learner follows a link. The browser owns Back and Forward.
 let current, pending, leaving, stopRestore, replaced = false, stepTarget, resume;
@@ -111,12 +113,12 @@ function fallback(path) {
   if (section === "flight" && sub) return "/flight";
   if (["lesson","teach","module","notebook","coverage"].includes(section)) return "/course";
   if (["acs","procedures","accidents","glossary","guide","figures"].includes(section) && sub) return "/" + section;
-  if (["drill","blindspots"].includes(section)) return "/map";
+  if (["drill","blindspots","map"].includes(section)) return "/review";
   if (section === "session" && sub?.startsWith("PA.")) return detail ? "/session/"+sub : "/acs/"+sub;
   if (section === "session" && sub) return "/session";
   if (section === "practice") return "/review";
   if (section === "check" || section === "ktest" || section === "sim" && sub) return "/sim";
-  if (["course","flight","review","map","tools","today","scenario","session"].includes(section)) return "/";
+  if (["course","flight","review","tools","today","scenario","session"].includes(section)) return "/";
   return "/tools";
 }
 export function previousPage() { return current?.from || ""; }
@@ -151,8 +153,9 @@ function nameBack(path, visit = current) {
     const target = /^\d+$/.test(step) ? "Page " + (Number(step) + 1) :
       /^check\d+$/.test(step) ? "Check " + step.slice(5) :
       step === "wrap" ? "Wrap-up" : step === "brief" ? "Briefing" : "";
-    label = target && path.split("/")[1] === "lesson" && path.split("/")[2] === id ? target : id.toUpperCase();
-    title = [id.toUpperCase(), target, visit.fromTitle].filter(Boolean).join(" · ");
+    const n = lessonOrder.indexOf(id) + 1, name = n ? "Lesson " + n : "Lesson";
+    label = target && path.split("/")[1] === "lesson" && path.split("/")[2] === id ? target : name;
+    title = [name, target, visit.fromTitle].filter(Boolean).join(" · ");
   }
   back.querySelector("span").textContent = label;
   back.title = "Back to " + title;

@@ -3,10 +3,10 @@
 // 172SPHAUS-04 Fig 5-3 and section 2. Keep indicated values tied to
 // the table. Use calibrated speed for speed-squared calculations.
 // 172SPHAUS-05 and 172SPHBUS print the same KCAS but higher KIAS at 45° and 60°.
-import { frame, slider, chips } from "./base.js?v=026efb1c50";
-import { h, s } from "../core/util.js?v=026efb1c50";
-import { gold, ink, dim, blue, red, fine, muted, rad, box, tick, path, label, line, arrow, poly, many } from "./plot.js?v=026efb1c50";
-import { tailView, ridges, shadow, edge } from "./drafting.js?v=026efb1c50";
+import { frame, slider, chips } from "./base.js?v=c2f8d58401";
+import { h, s } from "../core/util.js?v=c2f8d58401";
+import { gold, ink, dim, blue, red, fine, muted, rad, box, tick, path, label, line, arrow, poly, many } from "./plot.js?v=c2f8d58401";
+import { tailView, ridges, shadow, edge } from "./drafting.js?v=c2f8d58401";
 
 const POH = {
   up:{ kcas:53, indicated:{0:48,30:52,45:57,60:68} },

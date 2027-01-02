@@ -1,9 +1,9 @@
 // Synthetic observations over one field. Positions can be compared
 // between the two analyses for a front, not across the four examples.
-import {chips} from "./base.js?v=026efb1c50";
-import {weatherWindow} from "./weather-window.js?v=026efb1c50";
-import {path,line,label,box,dot,many,group,gold,blue,ink,dim} from "./plot.js?v=026efb1c50";
-import {metal,edge,shadow,steel} from "./drafting.js?v=026efb1c50";
+import {chips} from "./base.js?v=c2f8d58401";
+import {weatherWindow} from "./weather-window.js?v=c2f8d58401";
+import {path,line,label,box,dot,many,group,gold,blue,ink,dim} from "./plot.js?v=c2f8d58401";
+import {metal,edge,shadow,steel} from "./drafting.js?v=c2f8d58401";
 
 const cold="#65afff",warm="#ff727b",purple="#d19afb";
 const cases={

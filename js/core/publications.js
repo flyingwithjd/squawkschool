@@ -1,8 +1,8 @@
 // Resolve the printed citations used in lessons, quizzes and assigned pages.
 // No browser state. The standalone instructor demo can compile the same links.
-import { phakUrl, afhUrl, aimUrl, regulationUrl, appendixUrl, gumpsRef, studyManualLinks } from "../../data/source-links.js?v=026efb1c50";
-import { esc } from "./util.js?v=026efb1c50";
-import { FIGS, figLink } from "../../data/figures.js?v=026efb1c50";
+import { phakUrl, afhUrl, aimUrl, regulationUrl, appendixUrl, gumpsRef, studyManualLinks } from "../../data/source-links.js?v=c2f8d58401";
+import { esc } from "./util.js?v=c2f8d58401";
+import { FIGS, figLink } from "../../data/figures.js?v=c2f8d58401";
 
 const FAA = "https://www.faa.gov";
 const PHAK_T = ["", "Introduction to Flying", "Aeronautical Decision-Making", "Aircraft Construction", "Principles of Flight", "Aerodynamics of Flight", "Flight Controls", "Aircraft Systems", "Flight Instruments", "Flight Manuals and Other Documents", "Weight and Balance", "Aircraft Performance", "Weather Theory", "Aviation Weather Services", "Airport Operations", "Airspace", "Navigation", "Aeromedical Factors"];
@@ -18,6 +18,7 @@ const references = [
   [/FAA-H-8083-1B\b/i, "balance", "FAA Weight & Balance Handbook", "Weight and balance computations", "sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-1.pdf#page=52"],
   [/AC 91-73B\b/i, "taxi", "AC 91-73B", "Safe taxi procedures for general aviation", "documentLibrary/media/Advisory_Circular/AC_91-73B_Editorial_Update.pdf#page=6"],
   [/FAA JO 7110\.10, Ch 8/i, "pirep-order", "FAA Flight Services 8-1", "Pilot reports and urgent reports", "air_traffic/publications/atpubs/fs_html/chap8_section_1.html#8-1-3"],
+  [/FAA Fitzpatrick interpretation, 2018/i, "fitzpatrick", "FAA Fitzpatrick interpretation", "Spin training without parachutes", "about/office_org/headquarters_offices/agc/practice_areas/regulations/interpretations/Data/interps/2018/Fitzpatrick-Spartan_College_2018_Legal_Interpretation.pdf"],
   [/FAA McCreary interpretation, 2018/i, "mccreary", "FAA McCreary interpretation", "Performing preventive maintenance and approving return to service", "media/11131#page=1"],
   [/FAA Sunglasses for Pilots/i, "sunglasses", "FAA Sunglasses for Pilots", "Lens considerations in the cockpit", "pilots/safety/pilotsafetybrochures/Sunglasses.pdf"],
   [/MOSAIC addendum|PHAK Addendum .*MOSAIC/i, "mosaic-update", "PHAK MOSAIC addendum", "Sport pilot and light-sport updates", "regulations_policies/handbooks_manuals/aviation/PHAK_Addendum_%28MOSAIC%29.pdf"],
@@ -37,8 +38,10 @@ const references = [
   [/Best Glide Speed and Distance/i, "glide", "FAA", "Best glide speed and distance", "sites/faa.gov/files/2022-01/Best%20Glide%20Speed%20and%20Distance.pdf"],
   [/\bAC 90-48E\b/i, "ac9048e", "AC 90-48E", "Pilots’ role in collision avoidance", "1041368"],
   [/\bFAA Order 8080\.6H\b/i, "test-aids", "FAA Order 8080.6H", "Airman knowledge test materials and calculators", "documentLibrary/media/Order/FAA_Order_8080.6H.pdf#page=17"],
+  [/\bFAA ATCA Dec 2026\b/i, "atca2612", "FAA ATCA Dec 2026", "Airman Testing Community Advisory · Legacy weather products leaving knowledge tests", "training_testing/testing/December_2026_Edition_ATCA.pdf"],
   [/\bFAA Order 1320\.46D\b/i, "acsys", "FAA Order 1320.46D", "Advisory circular numbering", "documentlibrary/media/order/faa_order_1320.46d.pdf#page=10"],
   [/\bAC 61-65\b/i, "ac6165", "AC 61-65", "Current pilot and instructor certification circular", "regulations_policies/advisory_circulars/index.cfm/go/document.current/documentNumber/61-65"],
+  [/\bAC 61-141\b/i, "ac61141", "AC 61-141", "Student pilot applications through a flight instructor", "documentLibrary/media/Advisory_Circular/AC_61-141.pdf"],
   [/\bAC 61-142\b/i, "ac61142", "AC 61-142", "Sharing aircraft operating expenses", "documentLibrary/media/Advisory_Circular/AC_61-142.pdf"],
   [/\bAC 61-91(?:K)?\b/i, "ac6191", "AC 61-91", "WINGS pilot proficiency program", "regulations_policies/advisory_circulars/index.cfm/go/document.current/documentNumber/61-91"],
   [/\bAC 61-98(?:E)?\b/i, "ac6198", "AC 61-98", "Currency and flight reviews", "regulations_policies/advisory_circulars/index.cfm/go/document.current/documentNumber/61-98"],
@@ -50,9 +53,11 @@ const references = [
   [/FAA Order 7930\.2U/i, "notam-order", "FAA Order 7930.2U", "Notice to Airmen", "air_traffic/publications/atpubs/notam_html/index.html"],
   [/FAA Managing Distractions/i, "distractions", "Managing Distractions", "Aviate, navigate, communicate", "sites/faa.gov/files/2022-01/Managing%20Distractions.pdf#page=2"],
   [/FAA Safety Briefing Jul\/Aug 2013/i, "brief1307", "FAA Safety Briefing", "Passenger briefing and traffic calls", "sites/faa.gov/files/2022-01/JulAug2013.pdf#page=18"],
+  [/FAA Safety Briefing, CFIT and Plan Continuation Bias/i, "brief-pcb", "FAA Safety Briefing", "CFIT and plan continuation bias", "newsroom/safety-briefing/cfit-and-plan-continuation-bias"],
   [/FAA Safety Briefing,? Mar\/Apr 2024/i, "brief2403", "FAA Safety Briefing", "True and magnetic wind directions", "sites/faa.gov/files/Safety_Briefing_MarApr2024.pdf#page=24"],
   [/FAA Guide for Aviation Medical Examiners · Do Not Issue/i, "ame-dni", "FAA medications", "AME guide · Do Not Issue medications", "ame_guide/media/DNI_DNF_tables.pdf#page=2"],
-  [/FAA AME Guide/i, "ame", "FAA medications", "FAA guidance for pilots · Over-the-counter medications", "pilots/medical_certification/media/OTCMedicationsforPilots.pdf#page=3"],
+  [/FAA AME Guide blood donation/i, "ame-blood", "FAA AME Guide", "Recovery after blood donation", "ame_guide/app_process/exam_tech/item48/amd/bd"],
+  [/FAA AME Guide(?! blood donation)/i, "ame", "FAA medications", "FAA guidance for pilots · Over-the-counter medications", "pilots/medical_certification/media/OTCMedicationsforPilots.pdf#page=3"],
   [/FAA OTC Medications Reference Guide/i, "otc-pilots", "FAA OTC guide", "Over-the-counter medicines and pilot waiting times", "pilots/medical_certification/media/OTCMedicationsforPilots.pdf#page=2"],
   [/FAA CAMI cold survival/i, "cami-cold", "FAA CAMI", "Basic Survival Skills for Aviation · Coldland survival", "pilots/training/airman_education/media/CAMISurvivalManual.pdf#page=50"],
   [/FAA CAMI, Introduction/i, "cami-phys", "FAA CAMI", "Introduction to Aviation Physiology", "sites/faa.gov/files/2022-11/Intro_Aviation_Physiology.pdf"],
@@ -66,10 +71,13 @@ const references = [
   [/FAA CS 23-09/i, "aan-chart", "Chart Supplement", "Where to find Arrival Alert Notices in a Chart Supplement", "air_traffic/flight_info/aeronav/safety_alerts/media/CS_23-09_CN_New_Arrival_Alert_Notices.pdf"],
   [/\b(?:P\/CG|Pilot\/Controller Glossary)/i, "pcg", "P/CG", "Pilot/Controller Glossary", "air_traffic/publications/atpubs/pcg_html/index.html"],
   [/FAA Seaplane Handbook 2/i, "sea2", "Seaplane 2", "Seaplane components", "sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/seaplane_handbook/faa-h-8083-23-2.pdf#page=5"],
+  [/\bFDC NOTAM 0\/0367\b/i, "stadium-notam", "FDC NOTAM 0/0367", "Special security instructions for select sporting events", "air_traffic/publications/us_restrictions/procedures/media/FDC_NOTAM_0-0367.pdf"],
+  [/FAA student pilot page/i, "student-cert", "FAA student pilot", "Becoming a student pilot", "pilots/become/student_cert"],
   [/FAA NOTAM program/i, "notam", "NOTAMs", "Flight notices and restrictions", "pilots/safety/notams_tfr"],
   [/Flight Service|JO 7210\.887/i, "fss", "Flight Service", "Briefings and flight information", "about/office_org/headquarters_offices/ato/service_units/systemops/fs"],
   [/FAA CAMI .*Basic Survival Training/i, "cami", "FAA CAMI", "Survival training", "pilots/training/airman_education/survival_training"],
   [/\bAC 90-66C\b/i, "ac9066", "AC 90-66C", "Non-Towered Airport Flight Operations", "1041885"],
+  [/\bAC 00-54\b/i, "ac0054", "AC 00-54", "Pilot Windshear Guide (1988, since folded into the Aviation Weather Handbook)", "documentLibrary/media/Advisory_Circular/AC00-54.pdf"],
   [/\bAC 00-46F\b/i, "ac0046", "AC 00-46F", "Aviation Safety Reporting Program", "1039459"],
   [/\bAC 91-74B\b/i, "ac9174", "AC 91-74B", "Pilot Guide to Flight in Icing Conditions", "1028388"],
   [/\bAC 61-107B\b/i, "ac61107", "AC 61-107B", "High altitude operations", "1020859"],
@@ -213,6 +221,7 @@ export function parseSrc(str, {paragraphs=false}={}) {
   for (const [num,title,file] of [
     ["24-92","Retirement of the text AIRMET in the contiguous U.S.","2023_24/scn24-92tac_airmet_retirement.pdf"],
     ["26-17","Mountain waves on turbulence G-AIRMETs","2026/scn26-17_Updated_Mountain_Wave_Turbulence_aaa.pdf"],
+    ["26-47","Retirement of the NAM model and the FB winds aloft table","2026/SCN26-47_Retirement_of_NAM_SREF_HREF_HiresW_NAM_MOS_aad.pdf"],
     ["26-85","New Convective SIGMET validity period","2026/scn26-85_Convective_SIGMET_Changes.pdf"],
     ["26-103","Retirement of the low-level SIGWX forecast","2026/scn26-103_Termination_of_SIGWX_LLFP.pdf"]
   ]) if(s.includes("SCN "+num)) add("scn"+num,"Weather",6+Number(num.split("-")[1]),"NWS SCN "+num,title,"https://www.weather.gov/media/notification/pdf_"+file);
@@ -226,6 +235,7 @@ export function parseSrc(str, {paragraphs=false}={}) {
   if (/NWS SPC Convective Outlook/i.test(s)) add("spc","Weather",2,"SPC","Convective outlook categories","https://www.weather.gov/media/cae/SPCProductReferenceSheet.pdf");
   if (/FAA risk management\b/i.test(s) && !out.has("rmh")) add("rmh","RMH",0,"RMH",BOOKS.RMH,riskURL);
   if (/NOAA JetStream/i.test(s)) add("hail","Weather",8,"NOAA JetStream","Hail formation and growth","https://www.noaa.gov/jetstream/hail");
+  if (/FAA-H-8083-6\b/i.test(s)) add("aah3","FAA",74,"Advanced Avionics Ch 3","Navigation · FAA-H-8083-6, archived by GovInfo","https://www.govinfo.gov/content/pkg/GOVPUB-TD4-PURL-gpo46261/pdf/GOVPUB-TD4-PURL-gpo46261.pdf#page=25");
   if (/TCDS 3A12/i.test(s)) add("tcds-3a12","FAA",71,"TCDS 3A12","Type certificate data sheet · Cessna 172 series","https://drs.faa.gov/api/content/alf/6570f548-f7a0-42dc-8bf5-d7941aee0fed");
   if (/GUMPS training aid/i.test(s)) add("gumps","FAA",72,"FAA Safety Briefing","GUMPS landing check",gumpsRef);
   if (/OSHA SDS QuickCard/i.test(s)) add("sds","Health",6,"OSHA","Safety data sheets","https://www.osha.gov/sites/default/files/publications/OSHA3493QUICKCARDSAFETYDATASHEET.pdf");

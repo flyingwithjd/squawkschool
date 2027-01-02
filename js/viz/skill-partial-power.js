@@ -1,5 +1,5 @@
-import { ink, dim, muted, gold, green, red, bg, num, many, line, path, box, dot, label, side, choice, trial } from "./plot.js?v=026efb1c50";
-import { pine, hangar } from "./drafting.js?v=026efb1c50";
+import { ink, dim, muted, gold, green, red, bg, num, many, line, path, box, dot, label, side, choice, trial } from "./plot.js?v=c2f8d58401";
+import { pine, hangar } from "./drafting.js?v=c2f8d58401";
 
 // Side profile. Start 3,000 ft up. Glide 1.5 NM per 1,000 ft.
 const G = 176, X0 = 34, PX = 24, ALT = 3000, PY = 120 / ALT;
@@ -90,7 +90,7 @@ export default {
     let c, title, why;
     if (p === 0) {
       if (s === 2) { c = red; title = "Passing up a closer runway"; why = "The engine is holding altitude for now. For persistent roughness the 172S handbook says to go to the nearest airport, and every extra mile is time for the problem to worsen."; }
-      else if (s === 1) { c = green; title = "Land at the nearest airport"; why = "With steady power and altitude to spare, head for the nearest suitable airport. Keep a reachable field in mind along the way in case the engine quits."; }
+      else if (s === 1) { c = green; title = "Land at the nearest airport"; why = "With steady power and altitude to spare, head for the nearest suitable airport. If the route crosses ground with nowhere to land, consider the field instead."; }
       else { c = gold; title = "A precautionary landing in the field"; why = "Reasonable if the engine is getting worse or the route ahead is hostile. If power is steady, the nearby airstrip is the better choice."; }
     } else if (p === 1) {
       if (s === 0) { c = green; title = "In reach even without power"; why = `You’d arrive with ${num(h)} ft to spare, and you could glide here if the engine stopped now. Use the remaining power to set up a good approach.`; }

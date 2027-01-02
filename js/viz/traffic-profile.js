@@ -1,8 +1,8 @@
 // A light, orthographic high-wing outline for the magnified traffic view.
 // Coordinates in feet, right, forward and up from the center of the plan.
 // The position lamps and the airplane use exactly the same projection.
-import {rad,line,poly,path,dot,group} from "./plot.js?v=026efb1c50";
-import {steel,metal,edge,shadow} from "./drafting.js?v=026efb1c50";
+import {rad,line,poly,path,dot,group} from "./plot.js?v=c2f8d58401";
+import {steel,metal,edge,shadow} from "./drafting.js?v=c2f8d58401";
 
 export const lamps={
   red:[-18,5.15,3.17],green:[18,5.15,3.17],white:[0,-12.7,1.3]

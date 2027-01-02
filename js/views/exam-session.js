@@ -1,11 +1,11 @@
 // Test-taking screen for exam mode. Answers stay provisional until the
 // student submits: they can go back, skip, flag and change any answer.
 // quiz-engine.js owns the clock, grading and the results screen.
-import { h, shuffle } from "../core/util.js?v=026efb1c50";
-import { rich } from "../core/rich.js?v=026efb1c50";
-import { examDraft, saveDraft, dropDraft } from "../core/kthist.js?v=026efb1c50";
-import { lookupTable } from "../viz/lookup-table.js?v=026efb1c50";
-import { figViewer } from "./figview.js?v=026efb1c50";
+import { h, shuffle } from "../core/util.js?v=c2f8d58401";
+import { rich } from "../core/rich.js?v=c2f8d58401";
+import { examDraft, saveDraft, dropDraft } from "../core/kthist.js?v=c2f8d58401";
+import { lookupTable } from "../viz/lookup-table.js?v=c2f8d58401";
+import { figViewer } from "./figview.js?v=c2f8d58401";
 
 const KEYS = "ABCDEFG";
 const isRecord = v => !!v && typeof v === "object" && !Array.isArray(v);

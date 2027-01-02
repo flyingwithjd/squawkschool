@@ -1,4 +1,4 @@
-import { feet, zulu, sheet, yes, no, calc, chart, legs, at, step, trip } from "./brief.js?v=026efb1c50";
+import { feet, zulu, sheet, yes, no, calc, chart, legs, at, step, trip } from "./brief.js?v=c2f8d58401";
 
 // The clock, the spot on the ground and ATC's radar have separate origins.
 // Neither of the two moving maps supplies the speed used for dead reckoning.

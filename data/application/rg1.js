@@ -1,5 +1,5 @@
-import rev from "../revisions/rg1.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/rg1.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "rg1-07": ["Your 172S solo endorsement and training are 40 days old. The school offers another 172S, and your logbook has no tail number restriction. Does the swap alone require a new §61.87(n) endorsement?","No, the endorsement covers the specified make and model","Yes, the endorsement follows the airplane used for training","The registration identifies one airplane. The solo endorsement specifies make and model. Check instructor and school restrictions, equipment differences and your readiness before switching.","14 CFR 61.87, 61.89"],

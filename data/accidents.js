@@ -46,7 +46,7 @@ export const ACCIDENTS = [
     breaks: [
       "Seeing lights below tells you little about flight visibility or cloud clearance ahead. Before departure, set personal limits for visibility and ceilings along the whole route. Leave room to turn away.",
       "Decide for your own airplane. Delay if the route is doubtful. Once airborne, turn away, divert or land while you still have a safe visual route. A planned alternate helps only if you can get there safely.",
-      "If you lose visual references, fly by reliable instruments. Level the wings, cross-check pitch, airspeed and altitude, and make small corrections. Declare an emergency, tell ATC if you lack an instrument rating and ask for help reaching visual conditions. Check terrain and the route back before attempting a turn." ],
+      "If you lose visual references, fly by reliable instruments. Level the wings, cross-check pitch, airspeed and altitude, and make small corrections. Once in control, the usual way out is a prompt, level 180° turn back toward the air you left, unless you know that way is blocked. Declare an emergency, tell ATC if you lack an instrument rating and ask for help reaching visual conditions." ],
     src: "NTSB CEN22FA058 pp. 1–3, 5 · PHAK chapters 2 and 17 · AFH chapter 18 · AIM 6-1-2 and 6-2-1 · 14 CFR 91.155",
     practice: ["gl9/imc", "Try the night flight. When what you feel disagrees with the instruments, what do you do first?"],
     at: ["gl17/sd", "fl11/t180", "gl16/pit", "gl9/imc", "gl16/decide"] },

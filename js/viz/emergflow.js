@@ -1,9 +1,9 @@
 // Emergency flows: pick a scenario, choose the first action, then step through the rest. Content mirrors the lesson text (AFH 11/18, C172S POH 3).
-import { revealInPlace } from "./reveal-in-place.js?v=026efb1c50";
-import { htmlScene } from "./kit.js?v=026efb1c50";
-import { chips } from "./base.js?v=026efb1c50";
-import { h, s, shuffle } from "../core/util.js?v=026efb1c50";
-import { clue,comparison } from "./emergency-clues.js?v=026efb1c50";
+import { revealInPlace } from "./reveal-in-place.js?v=c2f8d58401";
+import { htmlScene } from "./kit.js?v=c2f8d58401";
+import { chips } from "./base.js?v=c2f8d58401";
+import { h, s, shuffle } from "../core/util.js?v=c2f8d58401";
+import { clue,comparison } from "./emergency-clues.js?v=c2f8d58401";
 // scenario: [chip label, cue, first-step options (first is right), why, [steps...], source]
 const SETS = {
   fire: [
@@ -32,11 +32,11 @@ const SETS = {
   ],
   imc: [
     ["Inadvertent IMC", "Cloud hides the horizon. You feel level, but the attitude indicator shows a shallow right bank. Your instruments are working normally.", ["Level the wings by reference to the instruments", "Make a sharp turn back toward the last clear area", "Start down to look for landmarks under the cloud"], "A gradual bank can feel level. Follow reliable instruments and cross-check pitch and airspeed so a turn doesn’t tighten into a spiral.",
-      ["Restore wings-level flight, check pitch and airspeed, and trim.", "Make small corrections. Don’t follow the sensation of turning.", "Declare the emergency to ATC. Describe your instrument experience and equipment and ask for help returning to visual conditions.", "For a necessary turn with limited instrument experience, use the shallowest practical bank, up to 10° in the handbook example.", "Avoid combining turns with altitude changes. Confirm safe terrain clearance before descending."], "AFH 18 · AIM 6-2"],
+      ["Restore wings-level flight, check pitch and airspeed, and trim.", "Make small corrections. Don’t follow the sensation of turning.", "Once in control, promptly make a level 180° turn back toward the clear air you left. Use the shallowest practical bank, up to 10° in the handbook example. If you know the way back is blocked or can’t hold control in a turn, stay straight and level.", "Declare the emergency to ATC as soon as you can. Describe your instrument experience and equipment and ask for help returning to visual conditions.", "Avoid combining turns with altitude changes. Confirm safe terrain clearance before descending."], "AFH 18 · AIM 6-2"],
   ],
   night: [
-    ["Power loss", "The engine goes quiet. Two rows of lights are visible beyond a dark area. What comes first?", ["Establish best glide and identify a reachable site", "Turn for the lights before checking glide range", "Keep altitude while searching for the cause"], "Here’s the same view with the terrain revealed for review. Wires and water were hidden. The lights ahead might be beyond gliding range.",
-      ["Protect glide speed. Select a suitable area in reach using known terrain and wind.", "Use the aircraft emergency checklist. Attempt a restart only if appropriate and time permits.", "Call for help while able. Give your position and intentions.", "Check wind and obstacles again. A site near public access can help rescuers.", "Prepare for landing. Check the landing light and use it in time to see the terrain.", "Stay in control through touchdown. Secure the airplane and evacuate as appropriate."], "AFH 11"],
+    ["Power loss", "The engine goes quiet. Two rows of lights are visible beyond a dark area. What comes first?", ["Set best glide and turn toward a reachable airport", "Turn for the lights before checking glide range", "Keep altitude while searching for the cause"], "Here’s the same view with the terrain revealed for review. Wires and water were hidden. The lights ahead might be beyond gliding range.",
+      ["Set best glide and turn toward an airport or away from congested areas.", "Check for the cause and try a restart if time permits.", "Call for help while able. Give your position and intentions.", "Pick the landing spot using known terrain, wind and obstacles. A site near public access can help rescuers.", "Prepare for landing. Check the landing light and use it in time to see the terrain.", "Stay in control through touchdown. Secure the airplane and evacuate as appropriate."], "AFH 11"],
     ["Low volts", "In night VFR cruise the 172S NAV III engine runs normally. LOW VOLTS stays on after the checklist attempt to restore charging. No smoke. What now?", ["Follow the load reduction checklist and plan a prompt landing", "Repeat the alternator reset while the main battery still works", "Leave the loads on until the standby battery takes over"], "The minus sign shows current leaving the main battery. Without charging, every load draws on the energy left for the approach and landing.",
       ["Maintain control and keep a flashlight ready. Use the checklist for a persistent warning. Don’t repeat the reset.", "Reduce loads immediately in the specified order. The checklist includes radio selections before turning off an avionics bus.", "Plan to land as soon as practical. Communicate while able. The standby battery powers only the essential bus.", "Conserve power for landing. In this version, defer flap extension until a successful landing is assured and use the light as required."], "C172S NAV III POH 3, 7"],
   ],

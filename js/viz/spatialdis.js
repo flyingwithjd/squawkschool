@@ -1,9 +1,9 @@
 // Show the same aircraft twice against the same level datum. Felt angles
 // illustrate the direction of an illusion, never a predicted magnitude.
-import {chips} from "./base.js?v=026efb1c50";
-import {weatherWindow} from "./weather-window.js?v=026efb1c50";
-import {aircraft,tailView,bearing,steel,edge,shadow,metal} from "./drafting.js?v=026efb1c50";
-import {box,dot,line,group,path,label,arrow,many,gold,blue,ink} from "./plot.js?v=026efb1c50";
+import {chips} from "./base.js?v=c2f8d58401";
+import {weatherWindow} from "./weather-window.js?v=c2f8d58401";
+import {aircraft,tailView,bearing,steel,edge,shadow,metal} from "./drafting.js?v=c2f8d58401";
+import {box,dot,line,group,path,label,arrow,many,gold,blue,ink} from "./plot.js?v=c2f8d58401";
 
 const scenes={
   leans:["The leans","Quick rollout from a slow right bank",0,-19,"Wings level","Banked left","The leans","You may bank right again",

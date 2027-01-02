@@ -1,6 +1,6 @@
-import {projector} from "./flight-view.js?v=026efb1c50";
-import {stroke,mark,note,pointer} from "./flight-ink.js?v=026efb1c50";
-import {rad,ink,gold,red,blue,dim} from "./plot.js?v=026efb1c50";
+import {projector} from "./flight-view.js?v=c2f8d58401";
+import {stroke,mark,note,pointer} from "./flight-ink.js?v=c2f8d58401";
+import {rad,ink,gold,red,blue,dim} from "./plot.js?v=c2f8d58401";
 
 const points=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
 const stations=12,span=16,chord=7;

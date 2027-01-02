@@ -1,5 +1,5 @@
-import rev from "../revisions/ap7.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/ap7.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "ap7-04": ["Two nearby airports share a CTAF. A pilot calls “left base Two Seven” without naming an airport, and you’re also on base for 27. Which response best helps resolve the conflict?","Report your airport, position and intentions and ask which field they’re at","Report your aircraft type and ask for their callsign and pattern altitude","Keep scanning and maintain separation. The same runway number can put two pilots at different fields. Use the airport name at both ends of your own call and clarify the other pilot’s position.","AIM 4-1-9"],

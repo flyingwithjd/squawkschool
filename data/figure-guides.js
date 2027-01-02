@@ -1,4 +1,4 @@
-import { MORE_GUIDES } from "./figure-walks-more.js?v=026efb1c50";
+import { MORE_GUIDES } from "./figure-walks-more.js?v=c2f8d58401";
 // Each guided view covers a feature on the existing FAA illustration.
 // Reference coordinates use the same aspect ratio as the full raster.
 // Regions are fractions to keep the feature in view at any screen size.

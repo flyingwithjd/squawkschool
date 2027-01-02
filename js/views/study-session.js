@@ -1,10 +1,10 @@
-import { h, today } from "../core/util.js?v=026efb1c50";
-import { S, save } from "../core/store.js?v=026efb1c50";
-import { buildSession, currentSession, sessionRows } from "../core/study-session.js?v=026efb1c50";
-import { plan, pagesOf } from "../core/flow.js?v=026efb1c50";
-import { loadGuide } from "../../data/guide/index.js?v=026efb1c50";
-import { page } from "./layout.js?v=026efb1c50";
-import { drawing } from "./illustrations.js?v=026efb1c50";
+import { h, today } from "../core/util.js?v=c2f8d58401";
+import { S, save } from "../core/store.js?v=c2f8d58401";
+import { buildSession, currentSession, sessionRows, moreReviews, extendSession, skipReviews, nextLessons } from "../core/study-session.js?v=c2f8d58401";
+import { plan, pagesOf } from "../core/flow.js?v=c2f8d58401";
+import { loadGuide } from "../../data/guide/index.js?v=c2f8d58401";
+import { page } from "./layout.js?v=c2f8d58401";
+import { drawing } from "./illustrations.js?v=c2f8d58401";
 
 // Pull in model answers only once the learner reaches the end, from the same
 // sources as the lessons. This is self-explanation, never a scored response.
@@ -32,24 +32,31 @@ export function studySession(host) {
   const finished=rows.length && !next;
   const minutes=rows.reduce((n,r)=>n+r.minutes,route.stops.length ? 3 : 0);
   const remaining=rows.filter(r=>!r.done).length;
+  const more=finished ? moreReviews(route) : [];
+  const onward=finished ? nextLessons(route) : null;
+  const ahead=next && !next.lid ? rows.find(r=>r.lid && !r.done) : null;
+  const begin=(plan,link)=>{ link.addEventListener("click",()=>{ S().studySession=plan(); save(true); }); return link; };
   const hero=h("header",{class:"session-hero"});
   const art=h("div",{class:"session-art","aria-hidden":true});
   art.innerHTML=drawing("route");
   const badge=active && rows.length ? (rows.length-remaining)+" / "+rows.length+(rows.length===1?" stop":" stops") : "Private pilot";
   hero.append(h("span",{class:"label"},badge+(minutes?" · About "+minutes+" min":"")),
     h("h1",{},finished ? "You’ve reached your stop" : "Today’s study session"),
-    h("p",{},finished ? "Take a moment to recall what changed and why." :
+    h("p",{},finished ? (more.length ? `${more.length === 1 ? "One more review is" : "More reviews are"} due. They’ll keep until your next session, or you can carry on now.` : "Take a moment to recall what changed and why.") :
       !route.stops.length ? "You’ve read the course. Put your decisions together on a cross-country flight." :
+      route.later ? "Today covers the reviews you need most and leaves time for new lessons. The other reviews will wait for later sessions." :
       "Work at your own pace. The times are estimates. Pause at any point and pick up where you left off."),art);
   root.append(hero);
+  const actions=h("div",{class:"eng-session-actions"});
   if(next) {
     const start = h("a",{class:"btn pri arrow",href:next.href},active ? "Continue" : "Start session");
-    if(!active) start.addEventListener("click",()=>{
-      S().studySession=route;
-      save(true);
-    });
-    hero.append(start);
+    if(!active) begin(()=>route,start);
+    actions.append(start);
+    if(ahead) actions.append(begin(()=>skipReviews(route),h("a",{class:"session-topic",id:"session-skip",href:ahead.href},"Skip to new lesson →")));
   }
+  if(onward) actions.append(begin(()=>onward,h("a",{class:"btn pri arrow",id:"session-next",href:sessionRows(onward).find(r=>!r.done).href},"Continue with new lessons")));
+  if(more.length) actions.append(begin(()=>extendSession(route),h("a",{class:onward ? "session-topic" : "btn pri arrow",id:"session-more",href:"/session/review"},`Review ${more.length} more`+(onward ? " →" : ""))));
+  if(actions.childElementCount) hero.append(actions);
   const code = S().lastTask;
   const recent = /^PA\.[IVX]+\.[A-Z]$/.test(code) && S().taskSessions?.[code]?.day===today();
   const task = h("a",{class:"session-topic",href:recent?"/session/"+code:"/acs"},

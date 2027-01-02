@@ -19,10 +19,12 @@ export default {
 <li>Pull cabin heat full out and open the defroster.</li>
 <li>Watch for an unexplained RPM loss from an iced intake, and adjust throttle and mixture.</li>
 <li>Land at the nearest airport, or off airport if ice builds extremely fast.</li>
+<li>If ice blocks the windshield, open the left window and scrape some off if practical. Use a forward slip on approach if you need it to see.</li>
 <li>Leave the flaps up, approach at 65 to 75 KIAS and land in a level attitude. <span class="src">C172S POH 2, 3</span></li></ol>
-<p>With a quarter inch or more on the leading edges, expect a much higher stall speed and a longer roll. Extending flaps with ice on the tail can cost you elevator control.</p>
-<p><strong>The usual mistake</strong> is pressing on and hoping the ice stops. Icing is cumulative, so act at the first sign. A second mistake is assuming down is always warmer. In freezing rain the cold air is below, which is why you learn the temperature profile before takeoff. Once clear, report the icing to ATC. <span class="src">AWH 20 · AIM 7-1-19</span></p>`,
-      viz: {"type":"skill","opts":{"id":"icing-profile"}},
+<p><strong>Call for help.</strong> Start your exit first, then tell ATC right away. The FAA advises pilots of airplanes not approved for icing to declare an emergency. Give your aircraft type and what you’re doing. <span class="src">AC 91-74B · AIM 7-1-19</span></p>
+<p>With a quarter inch or more on the leading edges, expect to need much more power, a much higher stall speed and a longer roll. Avoid a go-around if you can, because climb performance is severely reduced. Extending flaps with ice on the tail can cost you elevator control. <span class="src">C172S POH 3</span></p>
+<p><strong>The usual mistake</strong> is pressing on and hoping the ice stops. Icing is cumulative, so act at the first sign. A second mistake is assuming down is always warmer. In freezing rain the cold air is below, which is why you learn the temperature profile before takeoff. <span class="src">AWH 20 · AIM 7-1-19</span></p>`,
+      viz: [{"type":"skill","opts":{"id":"icing-profile"}}, {type: "ice-shapes"}],
       kdr: {"k":"Structural icing needs visible moisture and freezing air, mostly between 0 and −20 °C.","d":"Recite the first three steps for inadvertent icing in a 172S.","r":"In freezing rain, warmer air may be above you.","codes":["PA.I.C.K3i","PA.I.C.R1"]} },
 
 
@@ -117,7 +119,7 @@ export default {
 <li>Don’t fly under a storm or its anvil, even if you can see through.</li>
 <li>Go around the whole area if storms cover 6/10 of it. Detour well clear of a [[squall line]] or wait. <span class="src">AIM 7-1-27</span></li></ul>
 <details class="worked"><summary>What can the rain hide?</summary><p>Inside a rain shaft, heavy rain and hail can disrupt an engine. A storm embedded in other clouds can be invisible. Even a tornado, a rotating column of air reaching the ground, may show only part of a funnel. Keep your distance even if you can see daylight beyond the rain. <span class="src">AWH 22</span></p></details>`,
-      viz: [{ type: "tslife" }, {type: "ice-shapes"}],
+      viz: { type: "tslife" },
       body2: `<p><strong>Can you get wing ice without a storm?</strong> Yes. Any cloud or precipitation with liquid drops below freezing can coat a wing with [[rime ice]], [[clear ice]] or [[mixed ice]]. The <a href="/lesson/gl7/ice">icing lesson</a> covers where it forms and how to escape it. <span class="src">AWH 20</span></p>`,
       kdr: { k: "A thunderstorm’s downdraft spreads out at the surface. Its gust front can reach the runway before the rain.", d: "Sketch a detour at least 20 NM from each thunderstorm. Where would you leave extra room for growth and movement?", r: "A gust front or hail can reach you well outside the visible rain.", codes: ["PA.I.C.K3h", "PA.I.C.K3i", "PA.I.C.R1c"] } },
     { id: "scn", label: "Flight decisions", title: "Weather decisions",
@@ -136,6 +138,15 @@ export const reasoning = {
   "find": "structural icing, airframe icing, freezing level, inadvertent icing encounter, icing escape, supercooled water, flaps up with ice",
   "source": "AWH 20 · C172S POH 3"
 },
+  "ice/2": {
+    initial: {mode:"clear"}, lessonStart: true,
+    question: "Why can a glossy film of ice on the wing be as urgent as a rough white ridge of ice?",
+    why: "Clear ice spreads back over the wing and changes its shape. Water that stays liquid after impact flows aft before freezing, and the glossy coating is hard to see.",
+    change: "Freezing drizzle falls below the cloud base along your route. What does that mean for a flight beneath the cloud?",
+    answer: "The supercooled drops will freeze on the airplane there too. Avoid that route. If ice starts to form in a 172S, turn on pitot heat and turn back or change altitude.",
+    find: "clear ice vs rime ice, glaze ice, mixed icing, wing contamination",
+    source: "AWH 20 · 172S POH 2, 3",
+  },
 
 
 
@@ -147,15 +158,6 @@ export const reasoning = {
     answer: "Hail and severe turbulence. Stay at least 20 NM away, and wait or reroute if you can’t.",
     find: "cumulus mature dissipating stages, gust front, anvil, storm avoidance distance, thunderstorm outflow, funnel cloud, thunderstorm avoidance distance, storm separation",
     source: "AWH 22 · AIM 7-1-27 · AC 91-92 §8.2",
-  },
-  "ts/2": {
-    initial: {mode:"clear"}, lessonStart: true,
-    question: "Why can a glossy film of ice on the wing be as urgent as a rough white ridge of ice?",
-    why: "Clear ice spreads back over the wing and changes its shape. Water that stays liquid after impact flows aft before freezing, and the glossy coating is hard to see.",
-    change: "Freezing drizzle falls below the cloud base along your route. What does that mean for a flight beneath the cloud?",
-    answer: "The supercooled drops will freeze on the airplane there too. Avoid that route. If ice starts to form in a 172S, turn on pitot heat and turn back or change altitude.",
-    find: "clear ice vs rime ice, glaze ice, mixed icing, wing contamination",
-    source: "AWH 20 · 172S POH 2, 3",
   },
   "llws": {
     question: "Descending eastbound, your headwind drops suddenly from 40 kt to 6 kt. Why does airspeed fall before the airplane slows over the ground?",

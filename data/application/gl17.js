@@ -1,5 +1,5 @@
-import rev from "../revisions/gl17.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/gl17.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl17-01": ["Your third-class exam was February 5, 2026, on your 40th birthday. With no shorter limitation, what’s the last day it supports private pilot privileges?","February 29, 2028",null,"Use your age on the exam date. At 40 or older, count to the end of the 24th month after the exam month. That’s February 2028, which has 29 days.","14 CFR 61.23(d)"],

@@ -1,15 +1,15 @@
-import { navigate } from "./route.js?v=026efb1c50";
+import { navigate } from "./route.js?v=c2f8d58401";
 // A task session reuses actual course pages. Page-level practice is evidence
 // about those questions only, never a proficiency rating for an ACS element.
-import { EARLY } from "../../data/acs-routes-early.js?v=026efb1c50";
-import { LATE } from "../../data/acs-routes-late.js?v=026efb1c50";
-import { ACS_TASKS } from "../../data/acs.js?v=026efb1c50";
-import { today } from "./util.js?v=026efb1c50";
-import { pageIds, pickDrill } from "./flow.js?v=026efb1c50";
-import { pageInfo } from "./study.js?v=026efb1c50";
-import { onlyReached } from "./progress.js?v=026efb1c50";
-import { canAsk, get, isDue, isBlind } from "./srs.js?v=026efb1c50";
-import { S,save } from "./store.js?v=026efb1c50";
+import { EARLY } from "../../data/acs-routes-early.js?v=c2f8d58401";
+import { LATE } from "../../data/acs-routes-late.js?v=c2f8d58401";
+import { ACS_TASKS } from "../../data/acs.js?v=c2f8d58401";
+import { today } from "./util.js?v=c2f8d58401";
+import { pageIds, pickDrill } from "./flow.js?v=c2f8d58401";
+import { pageInfo } from "./study.js?v=c2f8d58401";
+import { onlyReached } from "./progress.js?v=c2f8d58401";
+import { canAsk, get, isDue, isBlind } from "./srs.js?v=c2f8d58401";
+import { S,save } from "./store.js?v=c2f8d58401";
 
 const routes={...EARLY,...LATE};
 const record=o=>o && typeof o==="object" && !Array.isArray(o);

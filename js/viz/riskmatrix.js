@@ -1,14 +1,14 @@
 // FAA-H-8083-2A fig. 4-1 and p. 4-2: high red, serious yellow, medium
 // green, low uncolored. Each rating belongs to a single illustrative
 // hazard. These judgments are fixed examples, never live go/no-go advice.
-import { htmlScene } from "./kit.js?v=026efb1c50";
-import { h } from "../core/util.js?v=026efb1c50";
+import { htmlScene } from "./kit.js?v=c2f8d58401";
+import { h } from "../core/util.js?v=c2f8d58401";
 
-import { ink,dim,bg,blue,red,gold,line,path,dot,group,box,arrow,many } from "./plot.js?v=026efb1c50";
-import { metal,steel,edge,shadow,overhead } from "./drafting.js?v=026efb1c50";
-import { river,town,hills,lake,runwayIcon } from "./map-ink.js?v=026efb1c50";
+import { ink,dim,bg,blue,red,gold,line,path,dot,group,box,arrow,many } from "./plot.js?v=c2f8d58401";
+import { metal,steel,edge,shadow,overhead } from "./drafting.js?v=c2f8d58401";
+import { river,town,hills,lake,runwayIcon } from "./map-ink.js?v=c2f8d58401";
 
-import { riskLevels } from "../../data/lesson-tables.js?v=026efb1c50";
+import { riskLevels } from "../../data/lesson-tables.js?v=c2f8d58401";
 
 const likelihood = [
   ["Probable","Prob.","could happen repeatedly"],

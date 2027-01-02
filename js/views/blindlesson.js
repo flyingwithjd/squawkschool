@@ -1,17 +1,19 @@
-import { studyInfo } from "./studyhelp.js?v=026efb1c50";
+import { lessonTag, lessonNumber } from "../core/names.js?v=c2f8d58401";
+import { studyInfo } from "./studyhelp.js?v=c2f8d58401";
 // "Review blind spots": one flow that rereads the exact pages behind your open blind spots, then asks only those blind
 // spots. The 12-hour rule holds: a blind spot is asked only once its wait is over; the pages can be reread any time.
-import { h, reviewTime, fmtDue, loadPart } from "../core/util.js?v=026efb1c50";
-import { navigate, replacePath } from "../core/route.js?v=026efb1c50";
-import { canAsk, isBlind, nextReviewAt } from "../core/srs.js?v=026efb1c50";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=026efb1c50";
-import { blindList, blindSummary, reviewSet, REVIEW_SIZE } from "../core/progress.js?v=026efb1c50";
-import { pagesOf } from "../core/flow.js?v=026efb1c50";
-import { destroyAll } from "../viz/index.js?v=026efb1c50";
-import { loadLesson } from "./lesson-content.js?v=026efb1c50";
-import { withQuestions } from "./practice.js?v=026efb1c50";
-import { pageInfo } from "../core/study.js?v=026efb1c50";
-import { progressMenu } from "./progmenu.js?v=026efb1c50";
+import { h, reviewTime, fmtDue, loadPart } from "../core/util.js?v=c2f8d58401";
+import { navigate, replacePath } from "../core/route.js?v=c2f8d58401";
+import { conceptOf } from "../core/mastery.js?v=c2f8d58401";
+import { reviewAt, reviewSize, reviewPool } from "../core/progress.js?v=c2f8d58401";
+import { QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=c2f8d58401";
+import { blindList, blindSummary, reviewSet } from "../core/progress.js?v=c2f8d58401";
+import { pagesOf } from "../core/flow.js?v=c2f8d58401";
+import { destroyAll } from "../viz/index.js?v=c2f8d58401";
+import { loadLesson } from "./lesson-content.js?v=c2f8d58401";
+import { withQuestions } from "./practice.js?v=c2f8d58401";
+import { pageInfo } from "../core/study.js?v=c2f8d58401";
+import { progressMenu } from "./progmenu.js?v=c2f8d58401";
 const MAXP = 6;
 // Prioritize missed questions as in Review, then work through their
 // teaching pages in course order. Keep the remaining pages one tap away.
@@ -34,7 +36,9 @@ export function blindPages(all = false) {
   return all ? first.concat(topics.slice(MAXP).sort(order)) : first;
 }
 const questions = n => `${n} question${n === 1 ? "" : "s"}`;
-const reviewLabel = n => "Review " + questions(Math.min(n,REVIEW_SIZE));
+const reviewLabel = n => "Review " + questions(reviewSize(n));
+const nextReviewAt = ids => Math.min(Infinity, ...ids.map(id => reviewAt(id)));
+const isReady = (id, due) => due.includes(id) || (!!conceptOf(id) && due.some(d => conceptOf(d) === conceptOf(id)));
 
 // Review mode renders a copy of a reading. For a first visit send the
 // student to the real page, where Finish page records completion.
@@ -44,9 +48,9 @@ function pendingReadings(container) {
   const links = [...new Set(unread.map(id=>secKey(QUESTIONS[id])))]
     .map(pageInfo).filter(Boolean);
   if (!links.length) return false;
-  const list = pages => h("div",{class:"plist"},pages.map(({code,title,href}) =>
+  const list = pages => h("div",{class:"plist"},pages.map(({key,code,title,href}) =>
     h("a",{class:"prow",href},
-      h("span",{class:"n"},code), h("span",{class:"t"},title),
+      h("span",{class:"n",title:code},String(lessonNumber(key.split("/")[0]))), h("span",{class:"t"},title),
       h("span",{"aria-hidden":"true",class:"dim"},"→"))));
   const block = h("section",{class:"bl-pending", "aria-label":"Read before review"},
     h("h2",{class:"label bl-topics"},"Read before review"),
@@ -92,7 +96,7 @@ export function blindLesson(host, at) {
   function startReview(event) {
     // Reading a missed page doesn't need the answers. Include waiting blind
     // spots so a question can come due before the next batch.
-    const ids = blindList();
+    const ids = [...new Set([...blindList(), ...reviewPool(), ...ready()])];
     return withQuestions(ids, ({session}) => go(last, {session, pool:new Set(ids)}))(event);
   }
 
@@ -135,10 +139,10 @@ export function blindLesson(host, at) {
     buttons.append(h("button",{class:due.length?"btn":"btn pri arrow",type:"button",id:"bl-read",onclick:()=>go(1)},"Start reading"));
     sec.append(buttons);
     const list = (slice,offset) => h("div",{class:"plist"},slice.map((x,i) => {
-      const open = x.ids.filter(isBlind), n = open.filter(id=>canAsk(id)).length;
+      const open = x.ids.filter(id=>ids.includes(id)), n = open.filter(id=>isReady(id,due)).length;
       const state = n ? n + " ready" : open.length ? "Next review " + fmtDue(nextReviewAt(open)) : "Cleared";
       return h("button",{type:"button", class:"prow", onclick:()=>go(offset+i+1)},
-        h("span",{class:"n"},LESSONS[x.lid].code),
+        h("span",{class:"n",title:lessonTag(x.lid)},String(lessonNumber(x.lid))),
         h("span",{class:"t"},x.page.title || x.page.label,
           h("span",{class:"bl-state"+(n?" due":"")}, state)),
         h("span",{"aria-hidden":"true",class:"dim"},"→"));
@@ -160,7 +164,7 @@ export function blindLesson(host, at) {
       const page = T.sections.find(row => row.id === x.sid);
       if (!page) { sec.textContent = "This page has moved."; return; }
       sec.replaceChildren(h("p",{class:"label bl-where"},
-        h("a",{href:`/lesson/${x.k}`},LESSONS[x.lid].code + " · Open in lesson →")));
+        h("a",{href:`/lesson/${x.k}`},lessonTag(x.lid) + " · Open in lesson →")));
       renderPage(sec,page,undefined,x.lid);
       read.add(x.k);
     }).catch(() => {
@@ -179,14 +183,14 @@ export function blindLesson(host, at) {
     }
     if (!prepared) {
       sec.append(h("h2",{}, "Try the questions again"),
-        h("p",{class:"dim mt"}, `${questions(due.length)} ready. ${due.length > REVIEW_SIZE ? "Work through five at a time. " : ""}After each answer, choose how sure you are.`),
+        h("p",{class:"dim mt"}, `${questions(due.length)} ready. ${due.length > reviewSize(due.length) ? `Work through ${reviewSize(due.length)} at a time. ` : ""}After each answer, choose how sure you are.`),
         h("div",{class:"btns mt cp-btns"},h("button",{type:"button",class:"btn pri arrow",id:"bl-start",onclick:startReview},reviewLabel(due.length))));
       return;
     }
     const {session, pool} = prepared;
     const batch = seen => reviewSet({blindOnly:true,seen}).filter(id => pool.has(id));
     sess = session(sec,{queue:batch(),more:batch,mode:"review",title:"Blind spots",
-      doneLabel:"Blind spot review",onExit:()=>navigate("/")});
+      doneLabel:"Blind spot review",onExit:()=>navigate("/review")});
   }
 
   function nav(due) {

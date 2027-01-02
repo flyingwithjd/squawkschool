@@ -23,7 +23,7 @@ await diagramTest(async ({p, open, press}) => {
   // Cover a stage that changes its SVG crop, a wrapping readout and
   // a camera move. The controls outside the picture stay put in all three.
   for (const [path, type, values] of [
-    ["gl15/apt", "lights", ["papi", "vasi", "runway", "taxi"]],
+    ["ap5/bcn", "lights", ["papi", "vasi", "runway", "taxi"]],
     ["fl5/what", "slip", ["crab", "fwd"]],
     ["gl10/overview", "airspace", ["B", "C"]]
   ]) {

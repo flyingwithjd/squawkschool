@@ -1,7 +1,7 @@
 export default {
   sections: [
     { id: "eng", label: "Chair flying · C172S POH 3", title: "Engine fire in flight",
-      body: `<p>Cut off the fuel first: mixture, shutoff, pump. Then master off, which also disables the electric flaps. Descend at 100 KIAS and go faster, within limits, to find an airflow that won’t sustain the fire. Finish with a forced landing and no restart (<a href="/lesson/gl9/fire">why</a>). <span class="src">172SIM §3 · 172SPHBUS-04 §3</span></p>
+      body: `<p>Cut off the fuel first: mixture, shutoff, pump. Then master off, which also disables the electric flaps. Descend at 100 KIAS. If the fire keeps burning, go faster, within limits, to find an airflow that won’t sustain it. Extra speed costs glide distance. Finish with a forced landing and no restart (<a href="/lesson/gl9/fire">why</a>). <span class="src">172SIM §3 · 172SPHBUS-04 §3</span></p>
 <p>On the GFC 700 panel, open the cabin vents as needed and turn cabin heat and air off. This unit rehearses the 172S checklists. In another airplane, use its handbook.</p>`,
       viz: { type: "chairfly", opts: { drills: ["efire"] } },
       body2: `<p><strong>Fire during start.</strong> Keep cranking. <span class="src">172SPHBUS-04 §3</span></p>
@@ -14,7 +14,7 @@ export default {
     { id: "elec", label: "Chair flying · C172S POH 3", title: "Electrical fire in flight",
       body: `<p>Remove every electrical source: master off, preceded by standby battery off on the G1000. Close the vents to starve drafts. Leave the ignition on, since the magnetos make their own spark. <span class="src">AFH 18-9 to 18-10 · 172SIM §3, 7 · 172SPHBUS-04 §3, 7</span></p>`,
       viz: { type: "chairfly", opts: { drills: ["elfire"] } },
-      body2: `<p>Confirm the fire is out before ventilating. Restore power only if you need it to reach a landing area, and never reset a tripped breaker. Compare <a href="/procedures/elfire">leaving power off and restoring it</a>. <span class="src">172SIM §3 · 172SPHBUS-04 §3</span></p>`,
+      body2: `<p>Turn off the other electrical switches except ignition, and confirm the fire is out before ventilating. Restore power only if you need it to reach a landing area, and never reset a tripped breaker. Compare <a href="/procedures/elfire">leaving power off and restoring it</a>. <span class="src">172SIM §3 · 172SPHBUS-04 §3</span></p>`,
       kdr: { k: "The 172S NAV III standby battery can power essential circuits with the master off.", d: "During an electrical fire, which switch comes first in a round-gauge 172S? What changes in a Nav III 172S with GFC 700 and a standby battery?", r: "Resetting a tripped breaker after a fire can send current back into damaged wiring.", codes: ["PA.IX.C.K2a", "PA.IX.C.K3", "PA.IX.C.S2", "PA.IX.C.R4"] } },
     { id: "chg", label: "Chair flying · C172S POH 3", title: "Charging system failures",
       body: `<p>On the G1000 172S, <strong>[[M BUS|Bus bar]]</strong> is main bus voltage, normally about 28 V. <strong>[[M BATT|Ammeter]]</strong> is main battery current: positive charging, negative discharging. <span class="src">172SPHBUS-04 §7</span></p>
@@ -28,7 +28,7 @@ export default {
 </ol>`,
       viz: [{ type: "worked", opts: { example: "em2/chg" } }, { type: "bus-feed" }],
       body2: `<p><strong>If it stays on,</strong> switch the alternator off, shed the listed loads and land as soon as practical. Tell ATC early. Hold off on flaps until landing is assured.</p>
-<p><strong>Why does the switch order matter?</strong> Tune <code>COM 1</code> and <code>NAV 1</code> and select them on the audio panel before turning avionics BUS 2 off. After that you can’t retune, and you lose <code>COM 2</code>, the transponder, the autopilot and the multifunction display. In cloud, leave BUS 2 on. <span class="src">172SPHBUS-04 pp. 3-19 to 3-20</span></p>
+<p><strong>Why does the switch order matter?</strong> Tune <code>COM 1</code> and <code>NAV 1</code> and select them on the audio panel before turning avionics BUS 2 off. If <code>COM 2</code> and <code>NAV 2</code> are still selected when BUS 2 goes off, you can’t tune the radios. You also lose <code>COM 2</code>, the transponder, the autopilot and the multifunction display. In cloud, leave BUS 2 on. <span class="src">172SPHBUS-04 pp. 3-19 to 3-20</span></p>
 <p>When the main battery fades, the standby battery runs the essential bus, including <code>COM 1</code>, for at least 30 minutes. It can’t power the flaps or transponder. The airplane’s wiring diagram shows what stays on. <span class="src">172SPHBUS-04 p. 3-38 · Fig 7-7 sheet 2</span></p>
 <p><strong>Too much charge.</strong> For HIGH VOLTS (above 32 V) or more than 40 A of charge, switch the alternator off and shed loads the same way. Compare the <a href="/procedures/lowvolts">low voltage</a> and <a href="/procedures/highcharge">excessive charging</a> checklists, or <a href="/lesson/gl2/elec">experiment with the</a> [[ammeter]]. <span class="src">172SPHBUS-04 §3, 7 · PHAK 7</span></p>`,
       kdr: { k: "On the 172S NAV III, a negative M BATT reading means current is leaving the main battery.", d: "In a Nav III 172S, M BATT changes from −14 A to −8 A. How much less current is the main battery supplying?", r: "A working COM 1 can be misleading. Standby power alone can’t run the flap motor.", codes: ["PA.IX.C.K2a", "PA.IX.C.S1", "PA.IX.C.R2"] } },

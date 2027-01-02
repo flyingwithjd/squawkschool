@@ -1,5 +1,5 @@
-import rev from "../revisions/gl12.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/gl12.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl12-02": ["The TAF now reads FM122000 18008KT 2SM TSRA BKN015CB. You expect to arrive on the 12th at 2010Z. How should you treat the storms?","As part of the prevailing forecast at arrival","As a temporary risk for part of the hour","FM122000 starts a new set of prevailing conditions at 2000Z on the 12th. That’s ten minutes before your ETA. Plan a delay or another route well clear of the storms.","AIM 7-1 · AWH 27"],

@@ -1,6 +1,6 @@
 // Rehearse a sight picture without exposing the setting that produced it.
 // Keep the student's exploration intact and cycle through distinct signals.
-import {h} from "../core/util.js?v=026efb1c50";
+import {h} from "../core/util.js?v=c2f8d58401";
 
 export function lightReading(reveal, options, draw, saved) {
   let round=saved||null;

@@ -1,5 +1,5 @@
-import rev from "../revisions/gl6.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/gl6.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl6-13": ["You move a 15 lb bag between two approved baggage stations, 10 in farther aft. How does total moment change?","150 lb-in more",null,"The new arm is longer. The 15 lb stays aboard, and its 10 in shift increases moment by 150 lb-in. Check CG again before departure.","PHAK 10"],

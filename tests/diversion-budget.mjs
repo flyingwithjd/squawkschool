@@ -83,6 +83,9 @@ await diagramTest(async({p,open,press,fit})=>{
   await fit(f,44);
 
   // On a teacher's screen only the reasoning should wait for the reveal.
+  // The teaching link sits behind the explanation gate.
+  const gate=p.locator('.why-toggle[aria-expanded="false"]').first();
+  if(await gate.count())await press(gate);
   await press(p.locator('a[href^="/teach/gl18/how/2"]').first());
   const teaching=p.locator(".teaching figure.diversion-budget");
   await teaching.waitFor();

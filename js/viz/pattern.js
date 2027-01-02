@@ -1,17 +1,17 @@
 // Traffic pattern in ink 3D (AC 90-66C, AIM 4-3-3). The C172 flies a rectangle with round turns around the selected runway,
 // climbing on departure, level at pattern altitude on downwind, descending from abeam the approach end to a touch-and-go. The
 // leg it is on (or the leg you pick) is drawn in the accent, the rest of the track in dim ink; corner drop lines show height.
-import { frame, chips, row } from "./base.js?v=026efb1c50";
-import { countryside } from "./pattern-ground.js?v=026efb1c50";
-import { field, altitudeProfile } from "./pattern-field.js?v=026efb1c50";
-import { planeStage } from "./planestage.js?v=026efb1c50";
-import { groundGrid } from "./ground-grid.js?v=026efb1c50";
-import { PATHS, RWL, OFF, XX, BX, PA, outerLimit, build, patternWind } from "./pattern-path.js?v=026efb1c50";
-import { deg } from "./plot.js?v=026efb1c50";
-import { reduced, h } from "../core/util.js?v=026efb1c50";
-import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { frame, chips, row } from "./base.js?v=c2f8d58401";
+import { countryside } from "./pattern-ground.js?v=c2f8d58401";
+import { field, altitudeProfile } from "./pattern-field.js?v=c2f8d58401";
+import { planeStage } from "./planestage.js?v=c2f8d58401";
+import { groundGrid } from "./ground-grid.js?v=c2f8d58401";
+import { PATHS, RWL, OFF, XX, BX, PA, outerLimit, build, patternWind } from "./pattern-path.js?v=c2f8d58401";
+import { deg } from "./plot.js?v=c2f8d58401";
+import { reduced, h } from "../core/util.js?v=c2f8d58401";
+import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
 const LEGS = {
   dep: ["Departure", "Climb straight ahead", "Climb along the extended centerline. A tower request to extend upwind keeps you on this line for spacing. Observe published procedures and follow tower instructions. <span class=\"src\">AIM 4-3-3</span>"],
   xw: ["Crosswind", "Near pattern altitude", "At this airport, wait until at least half a mile beyond the departure end and at least 700 ft AGL. That puts you within 300 ft of the 1,000 ft pattern. Level at 1,000 ft and turn downwind. <span class=\"src\">AC 90-66C 11.7 · AIM 4-3-2</span>"],

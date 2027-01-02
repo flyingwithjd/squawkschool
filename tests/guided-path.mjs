@@ -6,24 +6,16 @@ globalThis.localStorage = { getItem(){return null;}, setItem(){} };
 const version = readFileSync(new URL("../index.html", import.meta.url), "utf8").match(/name="build" content="([^"]+)"/)[1];
 const load = p => import("../" + p + ".js?v=" + version);
 const { S, importJSON, exportJSON, reset } = await load("js/core/store");
-const { stageQIds, stageProgress, practiceHome, isReached, reachedSet, dueIds } = await load("js/core/progress");
-const { PATH, REVISIT, FIRST_LOOK, PREVIOUS_PAGES } = await load("data/path");
+const { isReached, reachedSet, dueIds } = await load("js/core/progress");
+const { PATH, REVISIT } = await load("data/path");
 const { MISSIONS } = await load("data/course");
-const { FIGS } = await load("data/figures");
+const { CONCEPTS, conceptOf } = await load("js/core/mastery");
 const { LESSONS, QUESTIONS, secKey, ORDER } = await load("data/index");
 const { plan, pagesOf, pageIds, wrapPool, guidedSet, pendingCheck, trackCheck, cpMark, cpState } = await load("js/core/flow");
 const { review, HOUR } = await load("js/core/srs");
 assert.deepEqual(Object.keys(PATH),ORDER);
 const routes=Object.values(REVISIT).flat();
 assert.equal(new Set(routes).size,routes.length);
-for(const [home, ids] of Object.entries(REVISIT))for(const id of ids) {
-  assert.ok(LESSONS[home],home);
-  assert.equal(practiceHome(id),home);
-}
-const stages = [1,2,3,4];
-const freshStageOne = stageQIds(1).length;
-for(const n of stages) assert.ok(stageQIds(n).length>0);
-assert.equal(new Set(stages.flatMap(stageQIds)).size,Object.keys(QUESTIONS).length);
 // A fresh student takes each teaching step once. Make a deliberate error
 // on each stop so any early blind-spot repeat is caught across unit boundaries.
 const asked = new Set(), now = Date.now();
@@ -41,12 +33,12 @@ for(const mission of MISSIONS) {
     for (const s of steps) {
       if (s.kind==="prep") continue;
       if (s.kind==="sec") { read.push(pages[s.si].id); continue; }
-      if (s.kind==="cp") assert.ok(s.size>0 && s.size<=s.pool);
+      if (s.kind==="cp") assert.ok(s.size<=s.pool);
       const pool=s.kind==="cp"?s.pages.flatMap(p=>pageIds(id,p)):wrapPool(id,pages,!L.includes);
       const ids=guidedSet(id,s,pool,now);
-      // Every guided check has a teaching sequence. A skipped unit or a
-      // different review history may substitute eligible questions below.
-      assert.deepEqual(ids, FIRST_LOOK[id]?.[s.key] || [], id + "/" + s.key);
+      // Every core concept taught in this stop is asked with its primary question.
+      const here=CONCEPTS.filter(c=>s.pages.some(p=>id+"/"+p===c.page));
+      assert.deepEqual(ids.slice(0,here.length), here.map(c=>c.qs[0]), id + "/" + s.key);
       assert.equal(ids.length,s.size,id+"/"+s.key+" ("+ids.join(", ")+")");
       for(const [i,q] of ids.entries()){
         assert.ok(isReached(q,reachedSet()),q);
@@ -62,17 +54,14 @@ for(const mission of MISSIONS) {
       }
       n+=ids.length;
     }
-    assert.equal(n,PATH[id].count);
     total+=n;
   }
-  assert.ok(mission.stage===4?total===0:total>=5,mission.title);
+  assert.ok(mission.stage===4?total===0:total>0,mission.title);
   sizes[mission.stage-1]+=total;
 }
-assert.equal(asked.size,Object.values(PATH).reduce((a,p)=>a+p.count,0));
-assert.ok(asked.size>=300);
+for (const c of CONCEPTS) assert.ok(asked.has(c.qs[0]), "Guided path misses core concept "+c.id);
 const {transfers} = await load("data/transfer");
-for (const id of asked) {
-  const row = transfers[id];
+for (const [id,row] of Object.entries(transfers)) {
   assert.ok(row && [0,1,3].every(j => row[j]?.trim()), "Missing follow-up for "+id);
   const {entries}=await load("data/application/"+QUESTIONS[id].lesson);
   if (entries[id]) assert.equal(row[2],null,"Do not offer a number bank for "+id);
@@ -80,9 +69,7 @@ for (const id of asked) {
   assert.notEqual(row[0], QUESTIONS[id].q, "Repeat prompt for "+id);
   assert.notEqual(row[1],row[2], "Duplicate choices for "+id);
 }
-const figures = new Set([...asked].flatMap(id=>QUESTIONS[id].fig || []));
-assert.ok(figures.size>=10);
-assert.equal(stages.reduce((sum,n)=>sum+stageProgress(n).answered,0),asked.size);
+assert.equal(Object.keys(S().items).length,asked.size);
 // Someone who starts with a later lesson must only get questions on
 // their own reading, even when that lesson normally recalls prior pages.
 for (const id of ORDER) {
@@ -111,88 +98,22 @@ S().lessons.gl1={read:["parts"]};
 const first=plan("gl1",pagesOf("gl1"),false).find(s=>s.kind==="cp");
 const samples=guidedSet("gl1",first,first.pages.flatMap(sid=>pageIds("gl1",sid)));
 assert.ok(samples.every(q=>secKey(QUESTIONS[q])==="gl1/parts"));
-// A student from the previous release keeps an answered item home,
-// retains an open blind spot and doesn't inherit credit for a changed check.
-const q=REVISIT.gl13[0];
-const before={n:1,ok:0,last:now,due:now+12*HOUR,h:[{ok:false,c:"sure"}]};
-const old={v:1,items:{[q]:before},blind:{[q]:{conf:"sure",k:0}},blindInit:1,lessons:{gl1:{read:["parts"],cp:{check1:{done:1,n:3,ok:3}}}}};
-importJSON(JSON.stringify(old));
-assert.equal(practiceHome(q),QUESTIONS[q].lesson);
-assert.deepEqual(S().items[q],before);
-assert.equal(S().blind[q].k,0);
-assert.equal(cpState("gl1","check1"),null);
-cpMark("gl1","check1",{skip:1});
-assert.equal(S().lessons.gl1.priorChecks.check1.ok,3);
-const fresh=REVISIT.gl13[1];
-const home=practiceHome(fresh);
-review(fresh,{ok:true,conf:"sure",now});
-importJSON(exportJSON());
-assert.equal(practiceHome(fresh),home);
-assert.equal(stageQIds(1).length,freshStageOne+1);
-// A page correction must not silently lose a blind spot, unlock unrelated
-// items, bring a review forward or mark its new page read. Exercise both
-// generations of exported progress and a round-trip through current storage.
-for (const [id, prior] of Object.entries(PREVIOUS_PAGES)) {
-  const [unit,page] = prior.split("/");
-  const key = secKey(QUESTIONS[id]);
-  assert.ok(key && key !== prior, id);
-  assert.ok(pagesOf(unit).some(p => p.id === page), prior);
-  for (const recorded of [false,true]) {
-    importJSON(JSON.stringify({v:1,items:{[id]:before},blind:{[id]:{conf:"sure",k:0}},blindInit:1,
-      ...(recorded ? {reachInit:1, lessons:{[unit]:{read:[page]}}} : {})}));
-    const R = reachedSet();
-    assert.equal(R.has(key),false,id);
-    assert.ok(isReached(id,R),id);
-    for (const peer of pageIds(...key.split("/"))) if (peer !== id) assert.equal(isReached(peer,R),false,peer);
-    assert.ok(!dueIds(before.due - 1).includes(id));
-    assert.ok(dueIds(before.due).includes(id));
-    importJSON(exportJSON());
-    assert.ok(isReached(id));
-    assert.deepEqual(S().items[id],before);
-    assert.equal(S().blind[id].k,0);
-  }
-}
-// A fresh test attempt after reading the old page cannot inherit that review.
-for (const [id, prior] of Object.entries(PREVIOUS_PAGES)) {
-  reset();
-  const [unit,page] = prior.split("/");
-  S().lessons[unit]={read:[page]};
-  review(id,{ok:false,conf:"sure",now,source:"exam"});
-  importJSON(exportJSON());
-  const due=now+13*HOUR;
-  assert.ok(!isReached(id) && !dueIds(due).includes(id),id);
-  const [lid,sid] = secKey(QUESTIONS[id]).split("/");
-  (S().lessons[lid] ||= {read:[]}).read.push(sid);
-  assert.ok(isReached(id) && dueIds(due).includes(id),id);
-}
-// A student answered the ground question in Check 4 before it moved
-// to the run-up page in Check 5. Only the already recorded answer follows.
+// An interrupted check survives an export and import.
 {
   reset();
-  const unit="gl1", stop=plan(unit,pagesOf(unit),false).find(s=>s.kind==="cp"&&s.pages.includes("ground"));
+  const unit="gl1", stop=plan(unit,pagesOf(unit),false).find(s=>s.key==="check1");
   const pool=stop.pages.flatMap(sid=>pageIds(unit,sid));
-  const id="gl1x-25", next=pool[0], result={id,ok:true,conf:"sure"};
-  assert.ok(!pool.includes(id)&&pool.includes(next));
   S().lessons.gl1={read:[...stop.pages]};
+  const [id,next]=guidedSet(unit,stop,pool,now), result={id,ok:false,conf:"sure"};
   trackCheck(unit,stop,[id,next]).onRecord([result]);
   assert.equal(pendingCheck(unit,stop,pool,now),null,"no actual attempt");
-  review(id,{ok:true,conf:"sure",now});
-  // Simulate the earlier export, made before this question moved.
-  const oldSave=JSON.parse(exportJSON());
-  delete oldSave.state.priorReviews;
-  importJSON(JSON.stringify(oldSave));
+  review(id,{ok:false,conf:"sure",now});
+  importJSON(exportJSON());
   const resume=pendingCheck(unit,stop,pool,now);
   assert.deepEqual(resume,{previous:[result],left:[next]});
-  assert.ok(!reachedSet().has("gl1/runup"));
+  assert.ok(!dueIds(now).includes(id) && dueIds(now+12*HOUR).includes(id));
   review(next,{ok:true,conf:"sure",now});
   trackCheck(unit,stop,resume.left,resume).onRecord([...resume.previous,{id:next,ok:true}]);
-  assert.equal(cpState(unit,stop.key).ok,2);
-  assert.equal(S().items[id].n,1);
-  assert.ok(!reachedSet().has("gl1/runup"));
+  assert.equal(cpState(unit,stop.key).ok,1);
 }
-reset();
-review(fresh,{ok:true,conf:"sure",now});
-importJSON(exportJSON());
-assert.equal(practiceHome(fresh),home);
-assert.ok(!reachedSet().has(PREVIOUS_PAGES[fresh]));
-console.log("Guided pass tested across 52 units. Stage totals:",sizes,"· all practice IDs unique · timed reviews and saved progress preserved.");
+console.log("Guided pass tested across",ORDER.length,"units. Stage totals:",sizes);

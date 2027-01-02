@@ -1,5 +1,5 @@
-import rev from "../revisions/gl5.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/gl5.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fg40-2": ["The chart example shows 1,375 ft of ground roll and 2,300 ft total to clear a 50 ft obstacle. How much horizontal distance does the airplane use after liftoff to reach 50 ft?","925 ft",null,"The total already includes the roll. Subtract 1,375 from 2,300 for 925 ft of airborne travel. You need room for both portions, plus a safety margin.","PHAK 11 · FAA-CT-8080-2H Fig 40"],

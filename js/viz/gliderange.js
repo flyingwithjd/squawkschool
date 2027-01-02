@@ -1,10 +1,10 @@
 // Constant sink, horizontal airspeed and wind over flat ground. The still-air
 // reach follows the 172S maximum glide chart (POH Fig 3-1): about 1.5 NM per
 // 1,000 ft. At 70 kt that works out to roughly 780 ft/min.
-import { h, s } from "../core/util.js?v=026efb1c50";
-import { frame, chips, slider } from "./base.js?v=026efb1c50";
+import { h, s } from "../core/util.js?v=c2f8d58401";
+import { frame, chips, slider } from "./base.js?v=c2f8d58401";
 
-import {ridges,hangar,pine} from "./drafting.js?v=026efb1c50";
+import {ridges,hangar,pine} from "./drafting.js?v=c2f8d58401";
 const plane=new URL("../../assets/skyhawk-small.webp",import.meta.url).href;
 const horizontal=70, perThousand=1.5, field=4.5, breeze=14, reach=8;
 const sink=horizontal*1000/(60*perThousand);

@@ -1,11 +1,11 @@
 // FL8 · AFH 6 & 9, private pilot ACS IV.A–F. Illustrative profiles.
 // Coordinates are normalized to make the changes in slope easy to compare.
 // No distances, obstacle margins or airspeeds are derived from this drawing.
-import { wheelProfile } from "./wheel-profile.js?v=026efb1c50";
-import { frame, chips } from "./base.js?v=026efb1c50";
-import {hangar, pine, ridges, halo} from "./drafting.js?v=026efb1c50";
-import {many, path, group, line as stroke, dot, box, blue, green, label as lettering} from "./plot.js?v=026efb1c50";
-import { h, s, reduced } from "../core/util.js?v=026efb1c50";
+import { wheelProfile } from "./wheel-profile.js?v=c2f8d58401";
+import { frame, chips } from "./base.js?v=c2f8d58401";
+import {hangar, pine, ridges, halo} from "./drafting.js?v=c2f8d58401";
+import {many, path, group, line as stroke, dot, box, blue, green, label as lettering} from "./plot.js?v=c2f8d58401";
+import { h, s, reduced } from "../core/util.js?v=c2f8d58401";
 
 const skyhawk=new URL("../../assets/skyhawk-small.webp",import.meta.url).href;
 const steps={

@@ -1,10 +1,10 @@
 // Training examples from the FAA OTC guide. The comparison always starts at
 // the last dose. A minimum wait and an initial ground trial are distinct.
-import {packageArt} from "./health-art.js?v=026efb1c50";
-import {chips} from "./base.js?v=026efb1c50";
-import {weatherWindow} from "./weather-window.js?v=026efb1c50";
-import {line,box,label,many,ink,dim,gold,blue} from "./plot.js?v=026efb1c50";
-import {edge,shadow,steel} from "./drafting.js?v=026efb1c50";
+import {packageArt} from "./health-art.js?v=c2f8d58401";
+import {chips} from "./base.js?v=c2f8d58401";
+import {weatherWindow} from "./weather-window.js?v=c2f8d58401";
+import {line,box,label,many,ink,dim,gold,blue} from "./plot.js?v=c2f8d58401";
+import {edge,shadow,steel} from "./drafting.js?v=c2f8d58401";
 const cases={
   label:["Label only","Unknown",0,"Look past the brand name","The package says every four to six hours. For an applicable NO GO medicine the FAA’s general example uses the longer interval. Five times six gives 30 hours. You still need every active ingredient to know if a longer wait applies."],
   first:["Product A","Diphenhydramine",60,"Twice the label calculation","Diphenhydramine is a sedating antihistamine. The FAA lists a minimum of 60 hours after the last dose. Counting five six-hour intervals would miss another 30 hours."],

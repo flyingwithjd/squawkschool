@@ -1,6 +1,6 @@
 // Temperature against altitude, after AWH 20.3 and 25.4. All profiles are examples.
-import { choice, range, trial, label, line, path, box, dot, many, poly, num, ink, dim, gold, blue, bg } from "./plot.js?v=026efb1c50";
-import { drop } from "./weather-art.js?v=026efb1c50";
+import { choice, range, trial, label, line, path, box, dot, many, poly, num, ink, dim, gold, blue, bg } from "./plot.js?v=c2f8d58401";
+import { drop } from "./weather-art.js?v=c2f8d58401";
 
 const L=62, R=250, TOP=30, BOT=222, MAX=14000;
 const X=t=>+(L+(t+26)*4.7).toFixed(1), Y=a=>+(BOT-a/MAX*(BOT-TOP)).toFixed(1);
@@ -62,7 +62,7 @@ const CLOUD=[4000,9000];
 
 function scene({prof,alt}){
   const inv=prof===2, p=[steady(8),steady(2),inverted(0)][prof], t=temp(p,alt), marks=crossings(p);
-  const cloud=inv?[5000,9000]:CLOUD, rain=inv?[0,marks[0]]:null;
+  const cloud=inv?[5000,9000]:CLOUD, rain=inv?[0,cloud[0]]:null;
   const inCloud=alt>=cloud[0]&&alt<=cloud[1], inRain=!!rain&&alt<rain[1];
   const art=frame(p,{cloud,rain,alt,marks,tag:C(t)+" at "+ft(alt)});
   const levels=marks.map(ft).join(" and ");
@@ -90,8 +90,8 @@ const cases=[
   ()=>{const p=steady(12),c=[3000,8000];return trial(frame(p,{cloud:c,tag:"Profile"}),"Air cools steadily from +12 °C at sea level, crossing 0 °C at 6,000 ft. Cloud from 3,000 to 8,000 ft.",
     "In which part of this cloud would you expect icing?","6,000 to 8,000 ft","The temperature line crosses 0 °C at 6,000 ft. Only the cloud above that holds supercooled water.",
     ["3,000 to 6,000 ft","That part of the cloud is warmer than 0 °C."],["8,000 to 12,000 ft","The air there is cold but clear of cloud."]);},
-  ()=>{const p=inverted(0);return trial(frame(p,{cloud:[5000,9000],rain:[0,2200],alt:1000,tag:"You are here"}),"Air is −6 °C at 1,000 ft, +4 °C at 3,000 ft. Rain falls from cloud above.",
-    "Ice is building in rain at 1,000 ft. Where is the nearest above-freezing air?","Above you, near 3,000 ft","An inversion puts warmer air overhead. In freezing rain the escape altitude can be higher, so know the profile before you go.",
+  ()=>{const p=inverted(0);return trial(frame(p,{cloud:[5000,9000],rain:[0,5000],alt:1000,tag:"You are here"}),"Air is −6 °C at 1,000 ft, +4 °C at 3,000 ft. Rain falls from cloud above.",
+    "Ice is building in rain at 1,000 ft. Where is the nearest above-freezing air?","Above you, near 3,000 ft","An inversion puts warmer air overhead. Climbing to it works only if you can still climb, so turning back is often the safer exit in a trainer.",
     ["Below you, near the ground","The air below is also colder than 0 °C."],["Far above, near 10,000 ft","Above the warm layer the air is below freezing again."]);},
   ()=>{const p=steady(6);return trial(frame(p,{cloud:[5000,9000],alt:7000,tag:C(-8)}),"In cloud at 7,000 ft and −8 °C. Cloud base 5,000 ft, 0 °C at 3,000 ft.",
     "You pick up ice here. What does descending to 4,000 ft accomplish?","It takes you out of the cloud","Leaving visible moisture stops further accumulation, even though 4,000 ft is still slightly below freezing.",

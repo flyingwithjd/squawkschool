@@ -1,6 +1,6 @@
-import rev from "../revisions/gl11.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
-import { classEWeather } from "../lesson-tables.js?v=026efb1c50";
+import rev from "../revisions/gl11.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
+import { classEWeather } from "../lesson-tables.js?v=c2f8d58401";
 export const tables = { "gl11c-18":{...classEWeather,title:"Class E · 14 CFR § 91.155(a)"} };
 
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].

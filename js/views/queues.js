@@ -1,19 +1,21 @@
 // Prepare the question sets before swapping the current view out.
-import { studyInfo } from "./studyhelp.js?v=026efb1c50";
-import { drawing } from "./illustrations.js?v=026efb1c50";
-import { currentSession, reviewLeft } from "../core/study-session.js?v=026efb1c50";
-import { goBack } from "../core/navigation.js?v=026efb1c50";
-import { SKILLS } from "../../data/skills.js?v=026efb1c50";
-import { h, esc, reviewTime, shuffle } from "../core/util.js?v=026efb1c50";
-import { navigate } from "../core/route.js?v=026efb1c50";
-import { get, nextReviewAt } from "../core/srs.js?v=026efb1c50";
-import { MODULES } from "../../data/course.js?v=026efb1c50";
-import { QUESTIONS, LESSONS, TOPICS, lessonItems, secKey } from "../../data/catalog.js?v=026efb1c50";
-import { allIds as allCourseIds, blindSummary, buildQueue, topicIds, dueIds, nextDue, nextChunk, blindList, onlyReached, reviewSet } from "../core/progress.js?v=026efb1c50";
-import { prepareQuiz } from "./practice.js?v=026efb1c50";
-import { nextStep, pagesOf, wrapPool, skillPractice } from "../core/flow.js?v=026efb1c50";
-import { T5 } from "../core/today.js?v=026efb1c50";
-import { page } from "./layout.js?v=026efb1c50";
+import { studyInfo } from "./studyhelp.js?v=c2f8d58401";
+import { drawing } from "./illustrations.js?v=c2f8d58401";
+import { currentSession, reviewLeft } from "../core/study-session.js?v=c2f8d58401";
+import { goBack } from "../core/navigation.js?v=c2f8d58401";
+import { SKILLS } from "../../data/skills.js?v=c2f8d58401";
+import { h, esc, reviewTime, shuffle } from "../core/util.js?v=c2f8d58401";
+import { navigate } from "../core/route.js?v=c2f8d58401";
+import { get, nextReviewAt } from "../core/srs.js?v=c2f8d58401";
+import { MODULES } from "../../data/course.js?v=c2f8d58401";
+import { QUESTIONS, LESSONS, TOPICS, lessonItems, secKey } from "../../data/catalog.js?v=c2f8d58401";
+import { allIds as allCourseIds, blindSummary, buildQueue, topicIds, dueIds, nextDue, nextChunk, blindList, onlyReached, reviewSet } from "../core/progress.js?v=c2f8d58401";
+import { reviewPool, uncheckedConcepts } from "../core/progress.js?v=c2f8d58401";
+import { conceptOf, interleave } from "../core/mastery.js?v=c2f8d58401";
+import { prepareQuiz } from "./practice.js?v=c2f8d58401";
+import { nextStep, pagesOf, wrapPool, skillPractice } from "../core/flow.js?v=c2f8d58401";
+import { T5 } from "../core/today.js?v=c2f8d58401";
+import { page } from "./layout.js?v=c2f8d58401";
 
 async function prepareSession(opts, pool = opts.queue) {
   const { session } = await prepareQuiz(pool);
@@ -22,9 +24,10 @@ async function prepareSession(opts, pool = opts.queue) {
 
 // Up to 5 for today: ready blind spots, then due reviews, then new items from pages you've read.
 export function prepareToday() {
-  const ready = blindList({ready:true}), due = dueIds();
-  const fresh = onlyReached(allCourseIds()).filter(id => !get(id)?.n);
-  const queue = [...new Set([...ready, ...due, ...shuffle(fresh)])].slice(0, T5.GOAL);
+  const due = dueIds();
+  const gaps = uncheckedConcepts().map(c => c.qs[0]);
+  const fresh = onlyReached(allCourseIds()).filter(id => !get(id)?.n && !conceptOf(id));
+  const queue = interleave([...new Set([...due, ...gaps, ...shuffle(fresh)])].slice(0, T5.GOAL));
   if (!queue.length) return host => {
     const next = nextDue();
     const lesson = nextStep();
@@ -53,15 +56,24 @@ export function prepareReviewQuestions() {
       <div class="btns mt"><a class="btn pri arrow" href="${nextStep().href || "/course"}">Go to your lesson</a><a class="btn" href="/flight">Try Flight Lab</a></div></section>`;
   };
   // A waiting item can become due while the student works through this set.
-  const pool = new Set([...attempted, ...blindList(), ...queue]);
+  const pool = new Set([...reviewPool(), ...queue]);
   return prepareSession({ queue, more: seen => reviewSet({seen}).filter(id => pool.has(id)),
     mode:"review", title:"Review",
     intro: due.length ? "" : `Next review ${reviewTime(nextDue())}. You can keep studying new material in the meantime.`,
-    onExit: () => navigate("/") }, pool);
+    onExit: () => navigate("/review") }, pool);
+}
+
+// Core topics on pages already read that were never checked.
+export function prepareCatchUp() {
+  const next = (seen = new Set()) => interleave(uncheckedConcepts().map(c => c.qs[0]).filter(id => !seen.has(id)).slice(0, 10));
+  const all = uncheckedConcepts().map(c => c.qs[0]);
+  return prepareSession({ queue: next(), more: next, mode:"learn", optionalConfidence:false, title:"Check what you’ve read",
+    intro: "You’ve checked every core topic on the pages you’ve read.", onExit: () => navigate("/review") }, all);
 }
 
 export async function preparePractice(id) {
   let pool, title;
+  if (id === "core-gaps") return prepareCatchUp();
   if (id.startsWith("mod-")) {
     const module = MODULES.find(x => "mod-" + x.id === id);
     if (!module) return () => navigate("/course", {replace:true});
@@ -71,7 +83,7 @@ export async function preparePractice(id) {
     if (!Object.hasOwn(LESSONS,id)) return () => navigate("/course", {replace:true});
     const lesson = LESSONS[id];
     pool = wrapPool(id, pagesOf(id), !lesson.includes);
-    title = `${lesson.code} · ${lesson.title}`;
+    title = lesson.title;
   }
   // Keep going uses the whole pool. The first queue can also pull in up to
   // three ready blind spots from other lessons. Build that queue only once.
@@ -89,7 +101,7 @@ export function prepareDrill(tid) {
     const first = blindSummary().unread.find(id=>topic.includes(id)) || topic[0];
     const key = first && secKey(QUESTIONS[first]);
     const lesson = key && LESSONS[key.split("/")[0]];
-    page(host).innerHTML = `<section class="hero"><span class="label">Drill</span><h1>${esc(t ? t.title : "Drill")}</h1><p>${lesson ? `Choose <strong>Finish page</strong> after reading this topic in ${esc(lesson.code)}.` : "Choose a lesson to start practicing."}</p><div class="btns mt"><a class="btn pri arrow" href="${lesson ? "/lesson/" + key : "/course"}">${lesson ? "Open the lesson" : "View course"}</a></div></section>`;
+    page(host).innerHTML = `<section class="hero"><span class="label">Drill</span><h1>${esc(t ? t.title : "Drill")}</h1><p>${lesson ? `Choose <strong>Finish page</strong> after reading this topic in ${esc(lesson.title)}.` : "Choose a lesson to start practicing."}</p><div class="btns mt"><a class="btn pri arrow" href="${lesson ? "/lesson/" + key : "/course"}">${lesson ? "Open the lesson" : "View course"}</a></div></section>`;
   };
   const queue = nextChunk(ids, new Set(), 15);
   return prepareSession({ queue, more: ex => nextChunk(ids, ex), mode:"learn",

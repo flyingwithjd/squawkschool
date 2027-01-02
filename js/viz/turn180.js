@@ -1,12 +1,12 @@
-// AFH 18. A turn is conditional on terrain and a safe route. Compare the
+// AFH 18. A turn back is the usual exit unless the way back is blocked. Compare the
 // same time in a moving air mass and in still air. No predicted cloud edge.
-import {slider,chips} from "./base.js?v=026efb1c50";
-import {weatherWindow} from "./weather-window.js?v=026efb1c50";
-import {levelTurn} from "./turn-rate.js?v=026efb1c50";
-import {headingText} from "./magnetic-card.js?v=026efb1c50";
-import {hi} from "./round-gauges.js?v=026efb1c50";
-import {edge,steel,halo,overhead,shadow} from "./drafting.js?v=026efb1c50";
-import {box,arrow,line,dot,path,label,poly,grid,many,group,ink,dim,gold,blue,rad} from "./plot.js?v=026efb1c50";
+import {slider,chips} from "./base.js?v=c2f8d58401";
+import {weatherWindow} from "./weather-window.js?v=c2f8d58401";
+import {levelTurn} from "./turn-rate.js?v=c2f8d58401";
+import {headingText} from "./magnetic-card.js?v=c2f8d58401";
+import {hi} from "./round-gauges.js?v=c2f8d58401";
+import {edge,steel,halo,overhead,shadow} from "./drafting.js?v=c2f8d58401";
+import {box,arrow,line,dot,path,label,poly,grid,many,group,ink,dim,gold,blue,rad} from "./plot.js?v=c2f8d58401";
 
 const speed=100;
 export function reversal(bank,wind,degrees){
@@ -86,7 +86,7 @@ export function mount(host,{draft={},initial}={}){
         "Start facing east at 090°. Turn right through 180° to face west at 270°.")+
       (wind?" The dashed line shows the calm-air path.":" Gold traces your path over the ground.");
     draw(art,`${windText(wind)}. From 090° in a ${bank}° right bank. After ${Math.round(p.seconds)} seconds, heading ${hdg}, ${180-degrees}° to go. Position ${nm(p.east)} east and ${south} ${p.south<0?"north":"south"} of the start. Displacement due to wind ${shift}.`,
-      headline,detail,"Assume a safe route confirmed for this example. Level, coordinated turn at 100 kt true airspeed. Roll-in and rollout time excluded.");
+      headline,detail,"Assume clear air and safe terrain behind you. Level, coordinated turn at 100 kt true airspeed. Roll-in and rollout time excluded.");
     const face=hi(p.heading);
     for(const [k,v] of Object.entries({x:218,y:6,width:134,height:134,"aria-hidden":true}))face.setAttribute(k,v);
     svg.append(face);

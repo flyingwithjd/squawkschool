@@ -5,11 +5,13 @@ globalThis.localStorage={getItem:()=>null,setItem(){}};
 const version=readFileSync(new URL("../index.html",import.meta.url),"utf8").match(/name="build" content="([^"]+)"/)[1];
 const load=p=>import("../"+p+".js?v="+version);
 const { S,reset }=await load("js/core/store");
-const { buildSession,sessionRows,currentSession }=await load("js/core/study-session");
-const { pagesOf,plan,cpMark,cpState,pageIds,nextStep }=await load("js/core/flow");
+const { buildSession,sessionRows,currentSession,SESSION_REVIEW, SESSION_HEAVY, SESSION_REVIEW_ONLY, moreReviews, extendSession, skipReviews, nextLessons }=await load("js/core/study-session");
+const { pagesOf,cpMark,nextStep }=await load("js/core/flow");
 const { ORDER }=await load("data/catalog");
 const { review, HOUR }=await load("js/core/srs");
-const { dueIds, REVIEW_SIZE }=await load("js/core/progress");
+const { dueIds }=await load("js/core/progress");
+const { conceptOf }=await load("js/core/mastery");
+const { byPage }=await load("js/core/flow");
 let checked=0;
 for(const lid of ORDER) {
   const ls=S().lessons[lid]={read:[]};
@@ -26,43 +28,57 @@ for(const lid of ORDER) {
   }
 }
 assert.equal(buildSession().stops.length,0);
-// Finishing the session's five questions can leave more due in Review.
-reset();
-S().lessons.gl1={read:["parts"]};
-const due=pageIds("gl1","parts").slice(0,REVIEW_SIZE+2);
-for(const id of due)review(id,{ok:false,conf:"unsure",now:Date.now()-13*HOUR});
-const scheduled=buildSession();
-assert.equal(scheduled.review.length,REVIEW_SIZE);
-assert.match(sessionRows(scheduled)[0].detail,/5 questions left/);
-for(const [id] of scheduled.review)review(id,{ok:true,conf:"sure"});
-assert.equal(dueIds().length,2);
+// A heavy backlog still leaves room for new lessons, and leftovers stay in the session.
+const backlog=n=>{
+  reset();
+  let k=0;
+  for(const [key,list] of Object.entries(byPage())){
+    const id=list.find(q=>!conceptOf(q)); if(!id||key.startsWith("gl1/"))continue;
+    const [u,p]=key.split("/"); (S().lessons[u]||={read:[]}).read.push(p);
+    review(id,{ok:false,conf:"unsure",now:Date.now()-13*HOUR});
+    if(++k===n)break;
+  }
+};
+backlog(SESSION_REVIEW);
+assert.equal(buildSession().review.length,SESSION_REVIEW);
+assert.ok(buildSession().stops.length>0);
+backlog(2*SESSION_REVIEW+2);
+const scheduled=buildSession(), extra=2*SESSION_REVIEW+2-SESSION_HEAVY;
+assert.equal(scheduled.review.length,SESSION_HEAVY);
+assert.ok(scheduled.stops.length>0 && scheduled.later===extra);
+S().studySession=scheduled;
+assert.deepEqual(currentSession(),scheduled);
+assert.match(sessionRows(scheduled)[0].detail,/22 questions left · Most needed first/);
+assert.deepEqual(moreReviews(scheduled),[]);
+// The student may skip ahead; skipped reviews stay due.
+review(scheduled.review[0][0],{ok:true,conf:"sure"});
+const skipped=skipReviews(scheduled);
+assert.equal(skipped.review.length,1);
+assert.ok(sessionRows(skipped).find(r=>!r.done).lid);
+assert.equal(dueIds().length,2*SESSION_REVIEW+1);
+for(const [id] of scheduled.review.slice(1))review(id,{ok:true,conf:"sure"});
+assert.equal(dueIds().length,extra);
 assert.equal(sessionRows(scheduled)[0].done,true);
 assert.equal(sessionRows(scheduled)[0].detail,"Review set complete");
-// An interrupted check resumes; a draft from an earlier edition is ignored.
-reset();
-const lid="gl2";
-const pages=pagesOf(lid);
-const stop=plan(lid,pages).find(s=>s.kind==="cp"&&s.pages.includes("refuel")), key=stop.key;
-const read=pages.slice(0,1+pages.findIndex(s=>s.id==="refuel")).map(s=>s.id);
-const ls=S().lessons[lid]={read};
-const [first,...left]=stop.pages.flatMap(p=>pageIds(lid,p)).slice(0,stop.size);
-review(first,{ok:true,conf:"sure"});
-ls.checksInProgress={[key]:{end:"refuel",size:stop.size,previous:[{id:first,ok:true}],left,time:Date.now()}};
-assert.equal(nextStep().kind,"resume");
-assert.equal(sessionRows(buildSession())[0].href,"/lesson/gl2/"+key);
-cpMark(lid,key,{done:1,n:stop.size,ok:3});
-assert.equal(cpState(lid,key).end,"refuel");
+S().studySession=extendSession(scheduled);
+assert.equal(currentSession().review.length,2*SESSION_REVIEW+2);
+assert.match(sessionRows(S().studySession)[0].detail,new RegExp(extra+" questions left"));
+const onward=nextLessons(scheduled);
+assert.ok(onward.stops.length && onward.review.length===SESSION_HEAVY);
+// After the course, reviews fill the session.
+backlog(40);
+for(const lid of ORDER)S().lessons[lid]={read:pagesOf(lid).map(p=>p.id),fin:1};
+assert.equal(buildSession().review.length,SESSION_REVIEW_ONLY);
+assert.equal(nextLessons(scheduled),null);
 // A reopened check can still have a previous score or skip. Keep that
 // record, but send the learner to their current answers until they finish.
 for(const previous of [{skip:1},{done:1,n:3,ok:2}]) {
   reset();
   const unit="gl1", check="check1";
-  const one=plan(unit,pagesOf(unit)).find(s=>s.key===check);
-  const lesson=S().lessons[unit]={read:[...one.pages]};
+  const lesson=S().lessons[unit]={read:["parts","c172"]};
   cpMark(unit,check,previous);
   review("gl1-02",{ok:true,conf:"sure"});
-  for(const id of pageIds(unit,"axes").slice(0,one.size-3))review(id,{ok:true,conf:"sure"});
-  const draft={end:one.pages.at(-1),size:one.size,previous:[{id:"gl1-02",ok:true},...pageIds(unit,"axes").slice(0,one.size-3).map(id=>({id,ok:true}))],left:["gl1t-01","gl1-16"],time:Date.now()};
+  const draft={end:"c172",size:3,previous:[{id:"gl1-02",ok:true}],left:["gl1t-01","gl1-16"],time:Date.now()};
   lesson.checksInProgress={[check]:draft};
   const route=buildSession();
   assert.equal(nextStep().href,"/lesson/gl1/check1");
@@ -78,4 +94,4 @@ for(const previous of [{skip:1},{done:1,n:3,ok:2}]) {
 }
 S().studySession={...buildSession(),stops:[{lid:"constructor",key:"wrap",minutes:1}]};
 assert.equal(currentSession(),null);
-console.log(checked+" page starts, one interrupted legacy check, course completion and invalid plan recovery passed.");
+console.log(checked+" page starts, course completion and invalid plan recovery passed.");

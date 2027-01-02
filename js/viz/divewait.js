@@ -1,11 +1,11 @@
 // The AIM uses the maximum planned MSL altitude, even with a pressurized
 // cabin. The path below the surface is a schematic, never a dive schedule.
-import {boat,diver} from "./health-art.js?v=026efb1c50";
-import {chips,slider} from "./base.js?v=026efb1c50";
-import {weatherWindow} from "./weather-window.js?v=026efb1c50";
-import {path,line,box,label,dot,many,num,gold,ink,blue,dim} from "./plot.js?v=026efb1c50";
-import {ridges,aircraft,shadow,steel,edge} from "./drafting.js?v=026efb1c50";
-import {sea} from "./weather-art.js?v=026efb1c50";
+import {boat,diver} from "./health-art.js?v=c2f8d58401";
+import {chips,slider} from "./base.js?v=c2f8d58401";
+import {weatherWindow} from "./weather-window.js?v=c2f8d58401";
+import {path,line,box,label,dot,many,num,gold,ink,blue,dim} from "./plot.js?v=c2f8d58401";
+import {ridges,aircraft,shadow,steel,edge} from "./drafting.js?v=c2f8d58401";
+import {sea} from "./weather-art.js?v=c2f8d58401";
 
 function scene(msl,stop,wait,elapsed){
   const marker=18+13.5*elapsed;

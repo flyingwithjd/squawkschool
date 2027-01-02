@@ -1,7 +1,7 @@
 // Keep the lens against clear sky. The silhouettes below it give students
 // a second way to distinguish land, water, military and heliport sites.
-import {box,dot,group,line,many,path,dim,gold,poly} from "./plot.js?v=026efb1c50";
-import {aircraft,edge,halo,hangar,metal,pine,ridges,shadow,steel} from "./drafting.js?v=026efb1c50";
+import {box,dot,group,line,many,path,dim,gold,poly} from "./plot.js?v=c2f8d58401";
+import {aircraft,edge,halo,hangar,metal,pine,ridges,shadow,steel} from "./drafting.js?v=c2f8d58401";
 
 function lattice() {
   // Three visible faces, a ladder, service deck, safety railing and lantern.

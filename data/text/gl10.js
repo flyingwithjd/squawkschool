@@ -1,5 +1,5 @@
 // GL10 lesson text · Airspace. Sources: PHAK Ch 15; AIM Ch 3; 14 CFR 91.117, 91.126–91.135, 91.155–91.159, 91.215, 91.225, 61.89, 61.95; FAA Chart Users' Guide.
-import { regulationUrl } from "../source-links.js?v=026efb1c50";
+import { regulationUrl } from "../source-links.js?v=c2f8d58401";
 export default {
   sections: [
     { id: "overview", label: "Airspace overview · PHAK 15 · AIM 3-1", title: "Airspace structure", 
@@ -100,7 +100,7 @@ export default {
 <h3>Temporary flight restrictions</h3>
 <p><strong>Your route worked yesterday.</strong> Today a wildfire closes part of it at 1400Z. You’ll be inside from 1355Z to 1407Z. That’s seven minutes of overlap even though you arrived before the restriction began. Plan around it or change the timing. Leave room for delays.</p>
 <p>Look for [[temporary flight restrictions|TFR]] in the current route NOTAMs. A hazard, relief flights, a major event or a VIP movement can change the route. Read the actual limits, times and exceptions. Recheck before departure and monitor changes. <span class="src">AIM 3-5-3 · 14 CFR 91.137 · 91.141 · 91.145</span></p>
-<p>A standing security restriction covers major sporting events. During Major League Baseball, National Football League and Division I college football games and certain major auto races at venues seating 30,000 or more, flight is generally prohibited within 3 NM and up to 3,000 ft AGL from one hour before the scheduled start until one hour after the event ends. <span class="src">14 CFR 99.7 · AIM 3-5-3</span></p>
+<p>A standing security restriction covers major sporting events. During Major League Baseball, National Football League and Division I college football games and certain major auto races at venues seating 30,000 or more, flight is generally prohibited within 3 NM and up to 3,000 ft AGL from one hour before the scheduled start until one hour after the event ends. It comes from one standing security NOTAM, so no separate notice is issued for each game. Look for it under NOTAM location <code>KZZZ</code> or ask Flight Service, because a routine briefing may leave it out. <span class="src">FDC NOTAM 0/0367 · 14 CFR 99.7 · AIM 5-1-3</span></p>
 <h3>Local services and rules</h3>
 <ul><li><strong>Radar.</strong> A black [[terminal radar service area|TRSA]] (TRSA) boundary adds optional, encouraged radar service for VFR pilots. Normal rules still apply, including two-way contact before entering the active Class D around the primary airport.</li>
 <li><strong>Alaska.</strong> An on-field Flight Service station may offer [[Local Airport Advisory]] within 10 statute miles when there’s no operating tower. You make the landing decision. <span class="src">AIM 3-5-1, 3-5-6 · AIM 4-1-9</span></li>

@@ -1,17 +1,17 @@
 // Optional, unscored practice after a miss or an uncertain answer. Load only
 // on request. Closing the sheet returns to the same explanation and scroll.
-import { h, shuffle, loadPart } from "../core/util.js?v=026efb1c50";
-import { citationLinks, pohLocator } from "../core/publications.js?v=026efb1c50";
-import { lookupTable } from "../viz/lookup-table.js?v=026efb1c50";
-import { mathIndex } from "../../data/math-index.js?v=026efb1c50";
-import { reviewSkill, reviewRunways } from "../../data/math-review.js?v=026efb1c50";
-import { icon } from "./study-tools.js?v=026efb1c50";
-import { revealStudyPanel } from "./studyhelp.js?v=026efb1c50";
-import { mathPractice } from "./math-practice.js?v=026efb1c50";
-import { loadPractice, loadLesson } from "./lesson-content.js?v=026efb1c50";
-import { pagesOf } from "../core/flow.js?v=026efb1c50";
-import { answerEntry, revealAnswer } from "../core/answer-entry.js?v=026efb1c50";
-import { runwayFields } from "../core/runway-math.js?v=026efb1c50";
+import { h, shuffle, loadPart } from "../core/util.js?v=c2f8d58401";
+import { citationLinks, pohLocator } from "../core/publications.js?v=c2f8d58401";
+import { lookupTable } from "../viz/lookup-table.js?v=c2f8d58401";
+import { mathIndex } from "../../data/math-index.js?v=c2f8d58401";
+import { reviewSkill, reviewRunways } from "../../data/math-review.js?v=c2f8d58401";
+import { icon } from "./study-tools.js?v=c2f8d58401";
+import { revealStudyPanel } from "./studyhelp.js?v=c2f8d58401";
+import { mathPractice } from "./math-practice.js?v=c2f8d58401";
+import { loadPractice, loadLesson } from "./lesson-content.js?v=c2f8d58401";
+import { pagesOf } from "../core/flow.js?v=c2f8d58401";
+import { answerEntry, revealAnswer } from "../core/answer-entry.js?v=c2f8d58401";
+import { runwayFields } from "../core/runway-math.js?v=c2f8d58401";
 
 function summary(symbol,title) {
   const el=h("summary",{});
@@ -170,7 +170,7 @@ function reading(unit,sid) {
   return panel;
 }
 
-export async function workThrough(dialog,key,item,repeat=false) {
+export async function workThrough(dialog,key,item,repeat=false,reread=false) {
   const body=dialog.querySelector(".study-body");
   const [unit,sid]=key.split("/");
   const section=pagesOf(unit).find(p=>p.id===sid);
@@ -198,10 +198,10 @@ export async function workThrough(dialog,key,item,repeat=false) {
   const practice=math&&!challenge?h("div",{class:"math-box"},h("p",{role:"status"},"Opening practice…")):null;
   if(practice)body.append(practice);
   const more=reading(unit,sid);
-  more.open=body.childElementCount===0;
+  more.open=reread || body.childElementCount===0;
   const diagram=group?.diagrams.find(row=>row[3].includes(item.id));
   if(diagram)body.append(experiment(dialog,diagram));
-  body.append(more);
+  if(reread)body.prepend(more); else body.append(more);
   if(practice){
     try {
       const {mountMath}=await loadPart(import.meta.url,"./mental-math.js");

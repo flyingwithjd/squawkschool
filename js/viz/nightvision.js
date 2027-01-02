@@ -1,9 +1,9 @@
 // PHAK 17 · AFH 11. A schematic demonstration of sensitivity, not a test
 // of the user's screen or eyesight. Change the gaze while the scene stays put.
-import {frame,chips,showPlayback} from "./base.js?v=026efb1c50";
-import {s} from "../core/util.js?v=026efb1c50";
-import {ink,dim,blue,gold,box,group,line,many,dot,path,poly,label,arrow} from "./plot.js?v=026efb1c50";
-import {halo,steel,metal,edge,shadow,badge} from "./drafting.js?v=026efb1c50";
+import {frame,chips,showPlayback} from "./base.js?v=c2f8d58401";
+import {s} from "../core/util.js?v=c2f8d58401";
+import {ink,dim,blue,gold,box,group,line,many,dot,path,poly,label,arrow} from "./plot.js?v=c2f8d58401";
+import {halo,steel,metal,edge,shadow,badge} from "./drafting.js?v=c2f8d58401";
 
 const target=219,level=73;
 const ridge=(i,palette)=>{

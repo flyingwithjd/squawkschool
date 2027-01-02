@@ -1,13 +1,13 @@
-import { GOLD, IVORY } from "./wire-palette.js?v=026efb1c50";
+import { GOLD, IVORY } from "./wire-palette.js?v=c2f8d58401";
 // Fictional airspace model. Every airport is at sea level and the ground
 // is flat. The profile exercise uses the same floors and radii. AIM 3-2.
-import {layers,eBase,aBase} from "./airspace-data.js?v=026efb1c50";
-import { frame, chips } from "./base.js?v=026efb1c50";
-import { placeProjected } from "./label-layout.js?v=026efb1c50";
-import { planeStage } from "./planestage.js?v=026efb1c50";
-import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import {layers,eBase,aBase} from "./airspace-data.js?v=c2f8d58401";
+import { frame, chips } from "./base.js?v=c2f8d58401";
+import { placeProjected } from "./label-layout.js?v=c2f8d58401";
+import { planeStage } from "./planestage.js?v=c2f8d58401";
+import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
 const INFO = {
   A:["IFR normally required","From 18,000 ft MSL through FL600 in this example. Only the base of this layer is drawn. Above FL600 the class changes back to E.","AIM 3-2-2 · 14 CFR 91.135"],
   B:["Get an explicit ATC clearance","Follow the gold steps toward the runways. Here the floor drops from 6,000 to 3,000 ft MSL, then to the surface. Every Bravo has its own shape. Check pilot privileges and equipment even if you plan to fly under a shelf.","AIM 3-2-3 · 14 CFR 61.95 · 14 CFR 91.131"],

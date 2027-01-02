@@ -134,7 +134,7 @@ export const reasoning = {
     source: "PHAK 4, 5",
   },
   "drag": {
-    initial: {speed:62},
+    initial: {speed:62}, lessonStart: true,
     question: "You’re holding altitude in slow flight. You slow down a little more and have to add power. Why?",
     why: "Induced drag is climbing fast. To hold the same load at lower speed, the wing needs a higher angle of attack. Far enough down the slow side, that added drag outweighs the drop in parasite drag, so you need more power.",
     change: "You slow down from fast cruise while holding altitude. Does required power rise immediately?",
@@ -151,7 +151,7 @@ export const reasoning = {
     source: "PHAK 5, 11",
   },
   "vortex": {
-    initial: {mode:"xw"},
+    initial: {mode:"xw"}, lessonStart: true,
     question: "A jet has just landed. Two tubes of spinning air trail from its wings. How can a light crosswind keep one of them over your runway?",
     why: "It cancels the vortex’s outward drift. Near the ground the two vortices spread apart at 2 or 3 knots. A light crosswind opposes the upwind vortex and can hold it over the pavement, while pushing the other one toward a parallel runway.",
     change: "The wind is now from the right. Which vortex could linger on the runway?",
@@ -160,7 +160,7 @@ export const reasoning = {
     source: "PHAK 5 · AIM 7-4",
   },
   "load": {
-    initial: {bank:60},
+    initial: {bank:60}, lessonStart: true,
     question: "For a 2,550 lb 172S with flaps up and power off, the wings-level stall speed is 53 KCAS. Why does it rise to about 75 KCAS in a steady, coordinated 60° level turn?",
     why: "The wing must make twice as much lift. At 60° of bank only half the lift points up. At the critical angle of attack, twice the lift takes twice the dynamic pressure. Dynamic pressure rises with speed squared, so multiply calibrated stall speed by √2: 53 × 1.414 is about 75 knots.",
     change: "Keep the same 60° bank but ease the pull from 2 G to 1 G. What happens to stall speed? Can you still hold altitude?",

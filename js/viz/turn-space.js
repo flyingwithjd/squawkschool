@@ -1,12 +1,12 @@
 // A coordinated, constant-speed, level 90° turn through still air.
 // Both traces begin at the same point with bank established. No roll-in
 // or roll-out segment. Distances refer to the CG, not the drawn wingspan.
-import { frame,slider,chips } from "./base.js?v=026efb1c50";
-import { s } from "../core/util.js?v=026efb1c50";
-import { box,label,line,path,grid,ink,blue,dim,gold } from "./plot.js?v=026efb1c50";
-import { overhead,tailView,edge,steel } from "./drafting.js?v=026efb1c50";
+import { frame,slider,chips } from "./base.js?v=c2f8d58401";
+import { s } from "../core/util.js?v=c2f8d58401";
+import { box,label,line,path,grid,ink,blue,dim,gold } from "./plot.js?v=c2f8d58401";
+import { overhead,tailView,edge,steel } from "./drafting.js?v=c2f8d58401";
 
-import {levelTurn} from "./turn-rate.js?v=026efb1c50";
+import {levelTurn} from "./turn-rate.js?v=c2f8d58401";
 export {levelTurn};
 const ft=x=>Math.round(x).toLocaleString("en-US")+" ft";
 const k=.046, start=28, bottom=221;

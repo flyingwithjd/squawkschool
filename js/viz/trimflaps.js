@@ -2,8 +2,8 @@
 // moves only the tab; in flight the chain plays out in order (tab -> air
 // pushes the tab -> elevator swings opposite -> tail force -> nose pitches).
 // PHAK Ch 6 · AFH Ch 9 · POH Sec 2, 7.
-import { h, s, clamp, reduced } from "../core/util.js?v=026efb1c50";
-import { arrow, dot, label, line, path, group, side, ink, dim, muted, gold, blue, bg } from "./plot.js?v=026efb1c50";
+import { h, s, clamp, reduced } from "../core/util.js?v=c2f8d58401";
+import { arrow, dot, label, line, path, group, side, ink, dim, muted, gold, blue, bg } from "./plot.js?v=c2f8d58401";
 const D = Math.PI / 180, ACC = "#ffad42";
 const TAB_MAX = 32, ELEV_MAX = 20, PITCH_MAX = 2.5;          // degrees, exaggerated for clarity
 // AFH Ch 9 / Ch 12: up to about 15 deg flaps mostly add lift; beyond that, mostly drag. Shapes for the arrow lengths only.

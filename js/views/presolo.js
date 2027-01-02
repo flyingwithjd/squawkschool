@@ -1,13 +1,13 @@
-import { h, shuffle } from "../core/util.js?v=026efb1c50";
-import { navigate } from "../core/route.js?v=026efb1c50";
-import { S, save } from "../core/store.js?v=026efb1c50";
-import { visitState } from "../core/navigation.js?v=026efb1c50";
-import { canAsk } from "../core/srs.js?v=026efb1c50";
-import { SOLO_TITLE, offerResume } from "../core/kthist.js?v=026efb1c50";
-import { reachedSet, isReached } from "../core/progress.js?v=026efb1c50";
-import { QUESTIONS } from "../../data/catalog.js?v=026efb1c50";
-import { ranges, groups, references } from "../../data/presolo.js?v=026efb1c50";
-import { withExam } from "./practice.js?v=026efb1c50";
+import { h, shuffle } from "../core/util.js?v=c2f8d58401";
+import { navigate } from "../core/route.js?v=c2f8d58401";
+import { S, save } from "../core/store.js?v=c2f8d58401";
+import { visitState } from "../core/navigation.js?v=c2f8d58401";
+import { canAsk } from "../core/srs.js?v=c2f8d58401";
+import { SOLO_TITLE, offerResume } from "../core/kthist.js?v=c2f8d58401";
+import { reachedSet, isReached } from "../core/progress.js?v=c2f8d58401";
+import { QUESTIONS } from "../../data/catalog.js?v=c2f8d58401";
+import { ranges, groups, references } from "../../data/presolo.js?v=c2f8d58401";
+import { withExam } from "./practice.js?v=c2f8d58401";
 
 // Prefer fresh/due items. Sample one from each topic before repeating one,
 // so having just read a single section can't turn this into a one-topic test.
@@ -37,18 +37,13 @@ export function drawSolo() {
 const clean=value=>typeof value==="string"?value.trim().replace(/\s+/g," "):"";
 const record=value=>value&&typeof value==="object"&&!Array.isArray(value);
 const code=(airport,plane)=>JSON.stringify([clean(airport).toUpperCase(),clean(plane).toUpperCase()]);
-const name=({airport,plane})=>[clean(airport)||"Earlier notes",clean(plane)].filter(Boolean).join(" · ");
+const name=({airport,plane})=>[clean(airport),clean(plane)].filter(Boolean).join(" · ");
 const any=sheet=>record(sheet?.ans)&&Object.values(sheet.ans).some(clean);
 
-// Only upgrade a legacy airport when the worksheet is used. Retain even
-// notes saved before the student filled in the airport name.
 function workbook(){
   const state=S();
-  const old=state.presolo;
-  if(record(old?.sheets))return old;
-  const airport=clean(old?.airport);
-  const prior={airport,plane:"",ans:record(old?.ans)?old.ans:{}};
-  return state.presolo={airport,plane:"",sheets:any(prior)?{[code(airport,"")]:prior}:{}};
+  if(!record(state.presolo?.sheets))state.presolo={airport:"",plane:"",sheets:{}};
+  return state.presolo;
 }
 
 function worksheet(host){
@@ -127,7 +122,7 @@ function worksheet(host){
     const key=code(airport,plane);
     const sheets=Object.entries(workbook().sheets).filter(([,s])=>any(s));
     // No menu of half-typed airport codes. Only worksheets with notes
-    // are choices. An old blank-name sheet remains selectable too.
+    // are choices.
     saved.disabled=!sheets.length;
     const signature=JSON.stringify(sheets.map(([id,s])=>[id,name(s)]));
     if(saved.dataset.list!==signature){
@@ -144,7 +139,7 @@ function worksheet(host){
     for(const [i,field] of notes.entries()){
       const answer=current?.ans?.[i];
       field.value=typeof answer==="string"?answer:"";
-      field.disabled=!selection.airport&&!any(current);
+      field.disabled=!selection.airport;
     }
     if(persist){ Object.assign(book,selection); save(); }
     updateStatus();
@@ -189,7 +184,7 @@ export function presolo(host) {
   // Reading and printing the worksheet need no question text. Keep it
   // mounted until both the quiz and its results view are ready.
   let active;
-  const start=p.querySelector(".solo-test button"), loadExtras=()=>import("./checks.js?v=026efb1c50");
+  const start=p.querySelector(".solo-test button"), loadExtras=()=>import("./checks.js?v=c2f8d58401");
   const begin=({session,queue},{savePractice})=>{
     const paper=h("div",{class:"page"});
     active=session(paper,{queue,mode:"exam",draftKey:"presolo",passMark:.8,title:"Pre-solo written (practice)",label:"Pre-solo written · practice",

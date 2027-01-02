@@ -6,7 +6,8 @@ import { historyFor } from "./study-fixture.mjs";
 import { diagramTest, navigateSchool } from "./viz-driver.mjs";
 
 const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
-const due = QUESTIONS["gl1-21"];
+// Outside the core concepts, so no sibling on this page shares its due date.
+const due = QUESTIONS["gl1-23"];
 const skill = SKILLS.find(s => s.id === "systems");
 const guide = "/guide/" + skill.id;
 const practice = guide + "/practice";
@@ -22,7 +23,7 @@ function progress() {
   for (const q of Object.values(QUESTIONS)) {
     if (secKey(q) === "gl1/axes" && q.id !== due.id) state.items[q.id] = later;
   }
-  for (const id of ["gl1-01", "gl3-04"]) state.items[id] = {...later, due:miss.due - 1000};
+  for (const id of ["gl1-01", "gl3-04"]) { const t = miss.last - 10*864e5; state.items[id] = {...later, last:t, due:miss.due - 1000, h:[{...later.h[0], t}]}; }
   return state;
 }
 
@@ -84,16 +85,17 @@ await diagramTest(async ({p, press}) => {
   await cold("/session/review");
   await question("/session/review", "Today’s review");
 
-  // With just lesson questions due, Review skips the activity picker.
-  await cold("/review");
-  await question("/review", "Review");
+  // Review opens on its hub and loads questions only on request.
+  await summary("/review", '.recall-lead[data-kind="lesson"]');
+  await click(".recall-lead .btn.pri");
+  await question("/review/questions", "Review");
   assert.ok(requests.has("/js/views/queues.js"));
   assert.ok(!requests.has("/js/views/blindlesson.js"));
   const warm = documents;
   for (const [path, title] of [
     ["/today", "Quick practice"],
     ["/review/questions", "Review"],
-    ["/practice/gl1", "GL1 · " + LESSONS.gl1.title],
+    ["/practice/gl1", LESSONS.gl1.title],
     ["/drill/gl1.axes", "Drill · " + TOPICS[due.t].title]
   ]) {
     await navigateSchool(p, path);

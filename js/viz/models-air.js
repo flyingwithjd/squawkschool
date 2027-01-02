@@ -1,6 +1,6 @@
-import { curveAt } from "./powercurve.js?v=026efb1c50";
-import { ink, dim, muted, fine, gold, blue, green, red, bg, rad, num, signed, many, poly, line, path, box, dot, group, label, arrow, grid, tick, choice, range, trial } from "./plot.js?v=026efb1c50";
-import { metal, steel, edge, shadow, halo, tailView, yoke, aircraft, ridges, hangar, pine, badge } from "./drafting.js?v=026efb1c50";
+import { curveAt } from "./powercurve.js?v=c2f8d58401";
+import { ink, dim, muted, fine, gold, blue, green, red, bg, rad, num, signed, many, poly, line, path, box, dot, group, label, arrow, grid, tick, choice, range, trial } from "./plot.js?v=c2f8d58401";
+import { metal, steel, edge, shadow, halo, tailView, yoke, aircraft, ridges, hangar, pine, badge } from "./drafting.js?v=c2f8d58401";
 
 const def = n=>n>0?"up":n<0?"down":"neutral";
 const sides = ["left","right"];

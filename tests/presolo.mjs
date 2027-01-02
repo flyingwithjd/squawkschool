@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 import {ranges} from "../data/presolo.js";
 const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
-const seed={v:1,created:56,items:{},presolo:{airport:"KOLD",ans:{0:"Old Field",2:"27 right",7:"Wait at the hold line",11:"Check wind"}}};
+const seed={v:1,created:56,items:{},presolo:{airport:"KOLD",plane:"",sheets:{[JSON.stringify(["KOLD",""])]:{airport:"KOLD",plane:"",ans:{0:"Old Field",2:"27 right",7:"Wait at the hold line",11:"Check wind"}}}}};
 await diagramTest(async({p,press,fit,width})=>{
   const downloads = new Set();
   p.on("request",r=>downloads.add(new URL(r.url()).pathname));
@@ -91,9 +91,11 @@ await diagramTest(async({p,press,fit,width})=>{
   await p.locator(".q-count").waitFor();
   assert.equal(await p.locator(".q-count").innerText(),"1 / 30");
   assert.equal(await p.locator(".q-clock").count(),0);
+  while(!await p.locator(".choice").count())await press(p.locator(".exam-next"));
+  const at=await p.locator(".q-count").innerText();
   await press(p.locator(".choice").first());
   await press(p.locator(".exam-next"));
-  await p.getByText("2 / 30",{exact:true}).waitFor();
+  await p.getByText((parseInt(at)+1)+" / 30",{exact:true}).waitFor();
   await press(p.locator(".qend"));
   await press(p.locator(".exam-submit"));
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem("ppg.v1")).sims?.at(-1)?.stage==="presolo");

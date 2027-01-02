@@ -1078,7 +1078,7 @@ export default {
 "gl15-23":"poslights",
 "gl15-24":"apt",
 "gl15-25":"apt",
-"gl15-26":"apt",
+"gl15-26":"ap5/rwy",
 "gl15-27":"apt",
 "gl15-28":"apt",
 "gl15-29":"prep",

@@ -1,5 +1,5 @@
-import cues from "./cues/index.js?v=026efb1c50";
-import { applyCues } from "./cues/apply.js?v=026efb1c50";
+import cues from "./cues/index.js?v=c2f8d58401";
+import { applyCues } from "./cues/apply.js?v=c2f8d58401";
 // Brief model answers for ungraded recall. Page IDs match lesson-prompts.js.
 // Reference links live with each page under Recap and sources.
 export const ANSWERS = {
@@ -307,7 +307,7 @@ export const ANSWERS = {
   "gl15/vision": "The rods that are most sensitive in dim light are away from the center of vision. Looking about 10° to one side can bring a faint light onto a more sensitive part of the retina.",
   "gl15/illus": "Without nearby ground lights, you lose height cues. You may feel too high and descend below the intended path. Cross-check the instruments and any available visual glidepath guidance.",
   "gl15/poslights": "Red marks the other airplane’s left side. In this crossing example it’s moving toward your left. Green would show its right side. Keep watching bearing and closing distance for a conflict.",
-  "gl15/apt": "Green threshold lights face the arriving airplane. Red lights mark the far end when viewed from the runway.",
+  "gl15/apt": "Key the mic 7 times within 5 seconds on the published frequency, over the airport or just before final. That restarts the 15-minute timer at full intensity, since the earlier activation may be about to expire.",
   "gl15/def": "You can log the flight time from 20:00 as night. The passenger-currency window begins one hour after sunset, at 20:30, so the 20:15 landing is too early to count.",
   "gl15/equip": "Pack a flashlight, spare batteries and accessible charts. Check day equipment plus required lights, electrical supply and applicable spare fuses. Night VFR for hire requires an electric landing light. Check the airplane’s limits too.",
   "gl15/prep": "Look for a recognizable pattern of town lights, a lit obstruction, busy highways or an airport beacon. Verify each against your planned direction, distance and another cue. An unlit landmark may vanish at night.",

@@ -3,7 +3,7 @@
 //   { name, source, height=200, controls:[choice()|range()],
 //     scene(values) -> { art, desc, title, why },
 //     check(n) -> trial(art, desc, ask, answer, why, [wrong, why], [wrong, why]) }
-import { h, shuffle, loadPart } from "../core/util.js?v=026efb1c50";
+import { h, shuffle, loadPart } from "../core/util.js?v=c2f8d58401";
 
 const button = (text, onclick, cls="") => h("button",{type:"button",class:cls,onclick},text);
 

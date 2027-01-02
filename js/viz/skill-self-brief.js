@@ -1,5 +1,5 @@
 // Worked self-briefing in the order of AC 91-92 §7.4. The weather is an example.
-import { choice, range, trial, label, line, path, box, dot, many, ink, dim, gold, blue, green, red } from "./plot.js?v=026efb1c50";
+import { choice, range, trial, label, line, path, box, dot, many, ink, dim, gold, blue, green, red } from "./plot.js?v=c2f8d58401";
 
 const steps=["Hazards","Synopsis","Now","En route","Arrival","Winds","NOTAMs","Decide"];
 const z=h=>String(h).padStart(2,"0")+"Z";
@@ -10,8 +10,8 @@ const X=h=>80+(h-12)*21.5;
 const plans=[14,18].map(dep=>{
   const late=dep>15, eta=dep+2;
   return {dep,eta,rows:[
-    late?[2,"Tango","Turbulence advisory on the route","A G-AIRMET Tango forecasts moderate turbulence below 8,000 ft along the front from 18Z. That overlaps your whole flight."]
-        :[1,"Watch","No advisory during your flight","A G-AIRMET Tango for moderate turbulence starts at 18Z, two hours after you plan to land. Note it in case you’re delayed."],
+    late?[2,"Tango","Turbulence advisory on the route","The 21Z G-AIRMET Tango shows moderate turbulence below 8,000 ft along the front. Assume it could begin any time after the clear 18Z snapshot. That window covers your whole flight."]
+        :[1,"Watch","No advisory during your flight","The 18Z G-AIRMET shows no turbulence on the route and the 21Z snapshot does, so assume it could begin any time after 18Z. That is two hours after you plan to land. Note it in case you’re delayed."],
     late?[2,"Front","Front arrives as you depart","A cold front moving south reaches the route around 18Z, just as you depart."]
         :[1,"Front N","Cold front approaching from the north","The surface analysis and prog chart show a cold front moving south. It should reach the route around 18Z, which sets a deadline for this trip."],
     [0,"VFR","Both airports VFR now","A and B both report clear skies and 10 SM. No pilot reports along the route. Good weather now doesn’t describe the afternoon."],

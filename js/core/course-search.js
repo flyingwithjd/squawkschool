@@ -1,12 +1,13 @@
+import { lessonTag } from "./names.js?v=c2f8d58401";
 // Page names and definitions work offline even when the optional lesson
 // text has not arrived. Student vocabulary can point to more than one page.
-import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=026efb1c50";
-import { loadPart } from "./util.js?v=026efb1c50";
-import { LESSONS } from "../../data/catalog.js?v=026efb1c50";
-import index from "../../data/pageindex.js?v=026efb1c50";
+import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=c2f8d58401";
+import { loadPart } from "./util.js?v=c2f8d58401";
+import { LESSONS } from "../../data/catalog.js?v=c2f8d58401";
+import index from "../../data/pageindex.js?v=c2f8d58401";
 
-import { mathActivity } from "../../data/math-index.js?v=026efb1c50";
-import { lookupTarget } from "./lookup-targets.js?v=026efb1c50";
+import { mathActivity } from "../../data/math-index.js?v=c2f8d58401";
+import { lookupTarget } from "./lookup-targets.js?v=c2f8d58401";
 
 export { normalizeQuery, lookupTarget };
 // Use the learner's words locally. A reference click sends only the FAA
@@ -119,9 +120,9 @@ const headings = Object.fromEntries(Object.entries(index.lessons).map(([id,secti
   return [id,{
     title: normalize(title), words: normalize([code,title,short].join(" ")),
     sections: sections.map(([sid,label,t],i)=>({
-      page:id+"/"+sid, line:code+" · "+title+" · page "+(i+1), title:t||label,
+      page:id+"/"+sid, line:lessonTag(id)+" · "+title+" · page "+(i+1), title:t||label,
       heading:normalize(t),words:normalize(t+" "+label),
-      description:code+" · Teaching view · "+(t||label)
+      description:lessonTag(id)+" · Teaching view · "+(t||label)
     }))
   }];
 }));
@@ -216,7 +217,7 @@ export function searchCourse(q, ids, texts = ready, target = lookupTarget(normal
     const {title, words, sections} = headings[id];
     if (has(words)) {
       out.push({ k:"Lesson", href:"/lesson/"+id, t:L.title,
-        s:L.code+" · Stage "+(L.stage || 1)+(L.short ? " · "+L.short : ""), w:title === query ? 1 : has(title) ? 3 : 6 });
+        s:lessonTag(id)+" · Stage "+(L.stage || 1)+(L.short ? " · "+L.short : ""), w:title === query ? 1 : has(title) ? 3 : 6 });
     }
     sections.forEach(({page,title,heading,words,line}) => {
       const intended = topic.indexOf(page);
@@ -232,7 +233,7 @@ export function searchCourse(q, ids, texts = ready, target = lookupTarget(normal
       else if (body && query.length >= 4 && inText(body.words)) w = 9;
       else if (related == null) return;
       if(related!=null) w=Math.min(w??Infinity,related);
-      const s = intended === 0 && target.preview ? target.preview : intended >= 0 || meta || w===related ? line : L.code+" · "+excerpt(body.raw,tokens);
+      const s = intended === 0 && target.preview ? target.preview : intended >= 0 || meta || w===related ? line : lessonTag(id)+" · "+excerpt(body.raw,tokens);
       out.push({ k:"Page", href:"/lesson/"+page, t:title, s, w });
     });
   }

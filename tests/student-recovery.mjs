@@ -43,6 +43,7 @@ await diagramTest(async ({p,open,press})=>{
   const due=Math.max(...Object.values(after.items).map(i=>i.due));
   await p.addInitScript(now=>{Date.now=()=>now},due+1);
   await p.reload();
+  await press(p.locator('.recall-lead[data-kind="lesson"] .btn.pri'));
   await p.locator(".qtext").waitFor();
   assert.equal(await lead.count(),0);
 },{

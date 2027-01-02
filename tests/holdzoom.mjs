@@ -10,7 +10,10 @@ for (const [W, H] of [[390, 844], [744, 1133], [1280, 800]]) {
   const st = () => p.evaluate(() => { const v = document.querySelector(".viz.hm"), vb = v.querySelector("svg.full").viewBox.baseVal;
     return { w: Math.round(vb.width), chipOn: v.querySelectorAll(".chip.on").length, walkOn: v.querySelectorAll(".walk.on").length, hl: v.querySelectorAll("svg.full g.hl").length, back: v.querySelector(".zoom-back").classList.contains("show") }; });
   const tag = `${W}x${H}`; let s = await st();
-  ok(s.w === 1600 && s.chipOn === 0 && s.walkOn === 0 && s.hl === 0 && !s.back, `${tag} starts at the full view with nothing selected`);
+  // The lesson opens on the exit scenario its question describes.
+  ok(s.w < 800 && s.chipOn === 0 && s.walkOn === 1 && s.hl === 1 && s.back, `${tag} starts on the lesson's exit scenario`);
+  await p.locator(".viz.hm .zoom-back").tap(); await p.waitForTimeout(1100); s = await st();
+  ok(s.w === 1600 && s.chipOn === 0 && s.walkOn === 0 && s.hl === 0 && !s.back, `${tag} opens out to the full view with nothing selected`);
   const geo = await p.evaluate(() => { const v = document.querySelector(".viz.hm"), sv = v.querySelector("svg.full").getBoundingClientRect(); const cs = [...v.querySelectorAll(".corner")].map((c) => c.getBoundingClientRect()); const last = [...v.querySelectorAll(".ctrl button")].pop().getBoundingClientRect(); const st = v.querySelector(".stage").getBoundingClientRect();
     return { overlap: cs.some((c) => c.bottom > sv.top + 1), cornersOneLine: cs.every((c) => c.height < 24), span: last.bottom - st.top, small: [...v.querySelectorAll(".ctrl button")].filter((x) => x.getBoundingClientRect().height < 44).length }; });
   ok(!geo.overlap && geo.cornersOneLine, `${tag} header text sits above the picture, one line each`);

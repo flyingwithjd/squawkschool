@@ -1,5 +1,5 @@
-import rev from "../revisions/gl15.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/gl15.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl15-39": ["After a power loss at night, you’re gliding within easy reach of two fields you know are suitable. Both have clear approaches, similar surfaces and the same wind. Which would you favor?","The field near a public road with easy access","The field farther from roads and passing cars","Once you have a safe landing site and approach, nearby public access can help rescuers reach you. Check for wires and other obstacles. Protect the glide even if it means landing farther from help.","AFH 11"],
@@ -115,7 +115,7 @@ export const diagrams = [
   ["gl4/row","rightofway","Overtaking",["gl15-23"],{"initial":{"scene":"over"}}],
   ["ap5/bcn","lights","Civil airport beacon",["gl15-24"],{"draft":{"state":{"mode":"beacon","values":{"beacon":"land"}}}}],
   ["ap5/rwy","lights","Runway lights",["gl15-26","gl15t-03"]],
-  ["gl15/apt","lights","Airport lights",["gl15-27"]],
+  ["ap5/bcn","lights","Restart the lighting timer",["gl15-27"],{"initial":{"inUse":true}}],
   ["ap5/rwy","lights","Edge lights on a visual runway",["gl15-28"],{"draft":{"state":{"mode":"runway","values":{"runway":"0"}}}}],
   ["gl7/fog","fogtypes","Fog on a clear night",["gl15-29","gl15-36"],{"initial":{"mode":"rad"}}],
   ["gl15/prep","worked","Obstacles on a dark ramp",["gl15-30","gl15c-02"],{"initial":2}],

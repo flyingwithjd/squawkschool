@@ -1,9 +1,9 @@
 // Four illustrative forecast levels. Compute wind and time in one reference
 // frame, with no legal cruise-altitude recommendation implied by a row.
-import {slider,row} from "./base.js?v=026efb1c50";
-import {pxScene,T,L,C,P,R,planeTop,INK,GRAY} from "./kit.js?v=026efb1c50";
-import {bearing,windGroup,windTriangle} from "./wind-math.js?v=026efb1c50";
-import {h} from "../core/util.js?v=026efb1c50";
+import {slider,row} from "./base.js?v=c2f8d58401";
+import {pxScene,T,L,C,P,R,planeTop,INK,GRAY} from "./kit.js?v=c2f8d58401";
+import {bearing,windGroup,windTriangle} from "./wind-math.js?v=c2f8d58401";
+import {h} from "../core/util.js?v=c2f8d58401";
 
 const levels=[[12000,"2742-03"],[9000,"2728+03"],[6000,"2615+09"],[3000,"9900"]];
 const fmt=n=>n.toLocaleString("en-US");

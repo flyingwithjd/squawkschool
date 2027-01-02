@@ -1,15 +1,15 @@
 // Practice a decision, see its consequence, then work the changed situation.
 // Each case keeps its own state while the student switches tabs. These exercises
 // never write an answer or a due date in the scored question bank.
-import { revealInPlace } from "./reveal-in-place.js?v=026efb1c50";
-import { htmlScene } from "./kit.js?v=026efb1c50";
-import { chips, traceControl } from "./base.js?v=026efb1c50";
-import { sceneArt } from "./case-art.js?v=026efb1c50";
-import { h, shuffle } from "../core/util.js?v=026efb1c50";
-import { autoTerms } from "../core/rich.js?v=026efb1c50";
-import { citationLinks } from "../core/publications.js?v=026efb1c50";
-import { pagesOf } from "../core/flow.js?v=026efb1c50";
-import { SCEN } from "../../data/scenarios.js?v=026efb1c50";
+import { revealInPlace } from "./reveal-in-place.js?v=c2f8d58401";
+import { htmlScene } from "./kit.js?v=c2f8d58401";
+import { chips, traceControl } from "./base.js?v=c2f8d58401";
+import { sceneArt } from "./case-art.js?v=c2f8d58401";
+import { h, shuffle } from "../core/util.js?v=c2f8d58401";
+import { autoTerms } from "../core/rich.js?v=c2f8d58401";
+import { citationLinks } from "../core/publications.js?v=c2f8d58401";
+import { pagesOf } from "../core/flow.js?v=c2f8d58401";
+import { SCEN } from "../../data/scenarios.js?v=c2f8d58401";
 
 const button = (cls, text, onclick) => h("button", { type:"button", class:cls, onclick }, text);
 const prose = (cls, str) => autoTerms(h("p", {class: cls}, str));

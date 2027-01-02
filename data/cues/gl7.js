@@ -1,6 +1,6 @@
 // Cue revisions for gl7. Format: ./apply.js
 export default {
-  "ice": {"ask":"What two conditions does structural icing need, and what are your first two actions if ice forms on a 172S?","at":"If you meet ice anyway","answer":"Visible moisture and freezing temperatures. Turn pitot heat on, then turn back or change altitude.","tips":["Move your altitude through the cloud and watch the temperature. Compare a cold day, then try Inversion and descend into the rain."]},
+  "ice": {"ask":"What two conditions does structural icing need, and what are your first two actions if ice forms on a 172S?","at":"If you meet ice anyway","answer":"Visible moisture and freezing temperatures. Turn pitot heat on, then turn back or change altitude.","tips":["Move your altitude through the cloud and watch the temperature. Compare a cold day, then try Inversion and descend into the rain.","Compare Clear with Rime. Follow the dashed outline to see how far back each deposit reaches."]},
 
 
 
@@ -44,7 +44,7 @@ export default {
   ts: {
     ask: "What marks the start of a thunderstorm’s mature stage, and what changes in the dissipating stage?",
     answer: "Precipitation reaching the surface starts the mature stage, when updrafts and downdrafts exist together. In the dissipating stage downdrafts take over.",
-    tips: ["Step through Cumulus, Mature and Dissipating. Watch where the air goes when the downdraft reaches the ground.", "Compare Clear with Rime. Follow the dashed outline to see how far back each deposit reaches."],
+    tips: ["Step through Cumulus, Mature and Dissipating. Watch where the air goes when the downdraft reaches the ground."],
   },
   llws: {
     ask: "Name three weather situations that produce low-level wind shear.",

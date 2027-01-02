@@ -1,13 +1,13 @@
 // Quiet Wire. Depth masks keep the visible strokes distinct from the far side.
 // Gold confirms a part. Ivory is reserved for a temporary preview.
-import * as T from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { ivoryParts } from "./part-preview.js?v=026efb1c50";
-import { reduced } from "../core/util.js?v=026efb1c50";
+import * as T from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { ivoryParts } from "./part-preview.js?v=c2f8d58401";
+import { reduced } from "../core/util.js?v=c2f8d58401";
 
-import { GOLD, IVORY, NAVY } from "./wire-palette.js?v=026efb1c50";
+import { GOLD, IVORY, NAVY } from "./wire-palette.js?v=c2f8d58401";
 const surface = new T.Color(0x101721);
 const navy = new T.Color(NAVY);
 const ease = value => {

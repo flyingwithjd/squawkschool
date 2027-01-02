@@ -1,38 +1,41 @@
-import { lessonPlan, practiceGoals } from "./study-plan.js?v=026efb1c50";
-import { practiceLink } from "../core/practice-links.js?v=026efb1c50";
-import { savedPages } from "../core/study.js?v=026efb1c50";
-import { relatedQuestions } from "./related-questions.js?v=026efb1c50";
-import { studyPage } from "./study-page.js?v=026efb1c50";
-import { lessonOutline, icon } from "./study-tools.js?v=026efb1c50";
-import { lessonStep, pinLesson, moveLesson, previousPage } from "../core/navigation.js?v=026efb1c50";
-import { taskKeys } from "../core/acs-index.js?v=026efb1c50";
-import { book as checklists } from "../../data/checklists/catalog.js?v=026efb1c50";
-import { ACS_TASKS } from "../../data/acs.js?v=026efb1c50";
-import { debrief, noteField } from "./notebook.js?v=026efb1c50";
-import { studyInfo } from "./studyhelp.js?v=026efb1c50";
-import { lessons as labLessons, phases } from "../core/circuit.js?v=026efb1c50";
-import { h, esc, pct, reviewTime, today } from "../core/util.js?v=026efb1c50";
-import { navigate } from "../core/route.js?v=026efb1c50";
-import { S, save, lessonState } from "../core/store.js?v=026efb1c50";
-import { LESSONS, QUESTIONS } from "../../data/catalog.js?v=026efb1c50";
-import { loadGuide } from "../../data/guide/index.js?v=026efb1c50";
-import { loadLesson } from "./lesson-content.js?v=026efb1c50";
-import { practiceHome, stats, onlyReached, followingLesson, lessonDone } from "../core/progress.js?v=026efb1c50";
-import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish } from "../core/flow.js?v=026efb1c50";
-import { get, canAsk, nextReviewAt } from "../core/srs.js?v=026efb1c50";
-import { rich, autoTerms } from "../core/rich.js?v=026efb1c50";
-import { lessonVisual, pageCases, caseIllustration } from "./lesson-visual.js?v=026efb1c50";
-import { destroyAll } from "../viz/index.js?v=026efb1c50";
-import { allLabel, withQuestions, practiceButton } from "./practice.js?v=026efb1c50";
-import { mergeSections } from "./merge-sections.js?v=026efb1c50";
-import { progressMenu, readingHtml } from "./progmenu.js?v=026efb1c50";
-import { lessonReading, pohLocator } from "../core/reading.js?v=026efb1c50";
-import { inlineCitations, pagePublications } from "../core/publications.js?v=026efb1c50";
-import { CASE_SOURCES } from "../../data/references.js?v=026efb1c50";
-import { figLinks } from "./figview.js?v=026efb1c50";
-import { accLinks } from "./accidents.js?v=026efb1c50";
+import { lessonPlan, practiceGoals } from "./study-plan.js?v=c2f8d58401";
+import { practiceLink } from "../core/practice-links.js?v=c2f8d58401";
+import { savedPages } from "../core/study.js?v=c2f8d58401";
+import { relatedQuestions } from "./related-questions.js?v=c2f8d58401";
+import { studyPage } from "./study-page.js?v=c2f8d58401";
+import { lessonOutline, icon } from "./study-tools.js?v=c2f8d58401";
+import { lessonStep, pinLesson, moveLesson, previousPage } from "../core/navigation.js?v=c2f8d58401";
+import { taskKeys } from "../core/acs-index.js?v=c2f8d58401";
+import { book as checklists } from "../../data/checklists/catalog.js?v=c2f8d58401";
+import { ACS_TASKS } from "../../data/acs.js?v=c2f8d58401";
+import { debrief, noteField } from "./notebook.js?v=c2f8d58401";
+import { studyInfo } from "./studyhelp.js?v=c2f8d58401";
+import { lessons as labLessons, phases } from "../core/circuit.js?v=c2f8d58401";
+import { h, esc, pct, reviewTime, today } from "../core/util.js?v=c2f8d58401";
+import { navigate } from "../core/route.js?v=c2f8d58401";
+import { S, save, lessonState } from "../core/store.js?v=c2f8d58401";
+import { LESSONS, QUESTIONS } from "../../data/catalog.js?v=c2f8d58401";
+import { loadGuide } from "../../data/guide/index.js?v=c2f8d58401";
+import { loadLesson } from "./lesson-content.js?v=c2f8d58401";
+import { stats, onlyReached, followingLesson, lessonDone, unitMastery, unitChecked } from "../core/progress.js?v=c2f8d58401";
+import { lessonTag, lessonNumber } from "../core/names.js?v=c2f8d58401";
+import { STAGE_CHECK } from "../../data/course.js?v=c2f8d58401";
+import { featuredExtra } from "./lesson-extra.js?v=c2f8d58401";
+import { pagesOf, readingLink, plan, guidedSet, pendingCheck, trackCheck, pickDrill, KC_SET, wrapPool, pageIds, pageBlind, cpState, cpMark, finish, owedConcepts } from "../core/flow.js?v=c2f8d58401";
+import { get, canAsk, nextReviewAt } from "../core/srs.js?v=c2f8d58401";
+import { rich, autoTerms } from "../core/rich.js?v=c2f8d58401";
+import { lessonVisual, pageCases, caseIllustration } from "./lesson-visual.js?v=c2f8d58401";
+import { destroyAll } from "../viz/index.js?v=c2f8d58401";
+import { allLabel, withQuestions, practiceButton } from "./practice.js?v=c2f8d58401";
+import { mergeSections } from "./merge-sections.js?v=c2f8d58401";
+import { progressMenu, readingHtml } from "./progmenu.js?v=c2f8d58401";
+import { lessonReading, pohLocator } from "../core/reading.js?v=c2f8d58401";
+import { inlineCitations, pagePublications } from "../core/publications.js?v=c2f8d58401";
+import { CASE_SOURCES } from "../../data/references.js?v=c2f8d58401";
+import { figLinks } from "./figview.js?v=c2f8d58401";
+import { accLinks } from "./accidents.js?v=c2f8d58401";
 export { mergeSections, loadLesson, pageCases, lessonVisual, caseIllustration };
-export { previewVisual } from "./lesson-visual.js?v=026efb1c50";
+export { previewVisual } from "./lesson-visual.js?v=c2f8d58401";
 const KIND = { ground: "Ground lesson", flight: "Flight lesson briefing", module: "Short lesson" };
 function prose(body) {
   const el = h("div", { class: "prose" });
@@ -137,7 +140,11 @@ export function renderPage(sec, S0, terms = autoTerms, lesson = null, target, re
   if (fl) extras.append(fl);
   const al = lesson && accLinks(lesson, S0.id);
   if (al) extras.append(al);
-  if (extras.childElementCount > 1) sec.append(extras);
+  if (extras.childElementCount > 1) {
+    const featured = featuredExtra(key, extras);
+    if (featured) sec.append(featured);
+    sec.append(extras);
+  }
 }
 // Fetch the reading before unmounting the previous view. A failed import
 // goes through the same recovery path as a failed route module.
@@ -146,7 +153,7 @@ export async function prepareLesson(id, step, example, view, focus, task) {
   const [text, guide, tasks] = await Promise.all([
     loadLesson(id,focus),
     loadGuide(id),
-    task ? import("../core/task-study.js?v=026efb1c50") : null
+    task ? import("../core/task-study.js?v=c2f8d58401") : null
   ]);
   return host => {
     const p = h("div", {class:"page reader"});
@@ -157,7 +164,7 @@ export async function prepareLesson(id, step, example, view, focus, task) {
     return build(p, text, id, index, target, guide, tasks?.taskPage(task,id+"/"+step));
   };
 }
-// Old links and saved places: a number is a page index (one past the pages = briefing card if any, else the end of the
+// Links and saved places: a number is a page index (one past the pages = briefing card if any, else the end of the
 // lesson); a string is a page id or a step key (check1, check2, brief, wrap).
 function resolve(steps, sections, hasPrep, v) { const at = (key) => steps.findIndex((s) => s.key === key);
   if (typeof v === "number") return v < sections.length ? at(String(v)) : hasPrep && v === sections.length ? at("brief") : at("wrap");
@@ -174,25 +181,22 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
     return h("a", {class:finished ? "btn"+(last?" pri arrow":" ghost") : "session-return", href:"/session"},
       finished && last ? "Finish with a recap" : "Today’s study session");
   }
-  const ls = lessonState(id); ls.visited = Date.now(); ls.total = L.sections.length;
+  const ls = lessonState(id); ls.visited = Date.now();
   const sections = L.sections.slice(); const hasPrep = !!L.prep; const steps = plan(id, sections, hasPrep);
   let cur = resolve(steps, sections, hasPrep, secIdx ?? lessonStep());
   if (cur == null || cur < 0) { // Resume by page id, so a reordered lesson reopens the same page.
     const saved = /^\d+$/.test(String(ls.at)) && sections.some(x => x.id === ls.page) ? ls.page : ls.at;
-    const a = saved != null ? resolve(steps, sections, hasPrep, saved) : null; cur = a != null && a >= 0 ? a : resolve(steps, sections, hasPrep, ls.sec || 0);
-    if (cur == null || cur < 0) cur = 0; }
+    cur = Math.max(0, resolve(steps, sections, hasPrep, saved) ?? 0); }
   const bank = wrapPool(id, sections, !L.includes);
-  // Page links can bring questions from other units into the lesson check.
-  const shared = bank.filter(q => practiceHome(q) !== id).length;
-  const lessonInfo = ({ known, total }) => studyInfo("lesson", { known, total, shared });
+  const lessonInfo = ({ seen, weak, total }) => studyInfo("lesson", { known: seen - weak, total });
+  const tag = lessonTag(id);
   const top = h("section", { class: "hero", style: "margin-bottom:0" });
-  const tagLine = L.code;
-  top.innerHTML = `<span class="label">${esc(tagLine)}</span><h1>${esc(L.title)}</h1>`;
+  top.innerHTML = `<span class="label">${esc(tag)}</span><h1>${esc(L.title)}</h1>`;
   top.title = `${L.stage === 4 ? "Review" : "Stage " + (L.stage || 1)} · ${KIND[L.kind] || ""}`;
   const terms = id === "vs1" ? () => {} : autoTerms;
   p.append(top);
   // Included units: a collapsed list on the first page and the wrap-up only, so it never pushes every page's content down.
-  let inc = null; if (L.includes) { inc = h("details", { class: "mt units-inc" }); inc.innerHTML = `<summary class="list-head mt2"><span class="label"><span class="intro">This lesson includes </span>${L.includes.length} units ▾</span><span class="label">Readiness</span></summary>${L.includes.map((u) => { const U = LESSONS[u]; const s = stats(wrapPool(u, pagesOf(u), !U.includes)); return `<a class="row" href="/lesson/${u}"><span class="code">${U.code}</span><span><div class="t">${esc(U.title)}</div><div class="s">${esc(U.short || "")}</div></span><span><div class="meter"><i style="width:${s.readiness * 100}%"></i></div></span></a>`; }).join("")}`; }
+  let inc = null; if (L.includes) { inc = h("details", { class: "mt units-inc" }); inc.innerHTML = `<summary class="list-head mt2"><span class="label"><span class="intro">This lesson includes </span>${L.includes.length} units ▾</span><span class="label">Readiness</span></summary>${L.includes.map((u) => { const U = LESSONS[u]; const s = unitMastery(u); return `<a class="row" href="/lesson/${u}"><span class="code">${lessonNumber(u)}</span><span><div class="t">${esc(U.title)}</div><div class="s">${esc(U.short || "")}</div></span><span><div class="meter"><i style="width:${s.readiness * 100}%"></i></div></span></a>`; }).join("")}`; }
   // One progress header: thin bar, "12 / 28 | page title", and a list of every page, quick check and the wrap-up (with the readiness and references).
   const prog = progressMenu({ label: "Lesson", listLabel: "All pages", onGo: (i) => go(i) });
   const outline = lessonOutline(top, L, i => go(i));
@@ -233,12 +237,11 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
       else if (s.kind === "cp") st = `${s.size} question${s.size === 1 ? "" : "s"}`;
       else if (s.kind === "wrap") st = kcLine();
       return { i, on, check: s.kind === "cp" || s.kind === "wrap", cls: "chk" + (done && !on ? " done" : ""), ic: done && !on ? "✓" : "•", t: s.label, st: on ? "Now" : st }; });
-    const lessonStats = stats(bank);
+    const lessonStats = unitMastery(id);
     prog.el.dataset.kind = s0.kind;
     outline.update(rows,nRead,nPages);
     prog.update({ outline:study?.outline, lab: `${pos} / ${nPages}`, width: String(nPages).length * 2 + 3, pct: nRead / nPages, title, topic, spoken: s0.kind === "wrap" ? `${nRead} of ${nPages} pages read` : `Page ${pos} of ${nPages}`, rows, sum: `${nRead} of ${nPages} read`,
-      foot: `<span class="pct" id="lready">readiness ${pct(lessonStats.readiness)}${lessonInfo(lessonStats)}</span>`, reading: readingHtml(lessonReading(id)) }); }
-  const legacy = (s) => s.kind === "sec" ? s.si : s.kind === "cp" ? s.to : sections.length;
+      foot: `<span class="pct" id="lready">${lessonStats.total ? `readiness ${pct(lessonStats.readiness)}` : "review lesson"}${lessonInfo(lessonStats)}</span>`, reading: readingHtml(lessonReading(id)) }); }
   const stepTitle = step => step.kind === "sec" ? sections[step.si].title : step.label;
   const stepPage = step => step.kind === "sec" ? sections[step.si].id : null;
   function savePosition(visited = Date.now()) {
@@ -246,7 +249,6 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
     const page = stepPage(step);
     ls.visited = visited;
     pinLesson(step.key, stepTitle(step), page, ls.visited);
-    ls.sec = legacy(step);
     ls.at = step.key;
     ls.page = page;
     save(true);
@@ -269,7 +271,7 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
   const backTo = () => navigate(L.module ? "/module/" + L.module : "/course");
   function render() { study?.destroy(); study = null; body.innerHTML = ""; sess && sess.destroy && sess.destroy(); sess = null; destroyAll();
     const s = steps[cur]; const sec = h("section", { class: "sec", tabindex:"-1" }); body.append(sec);
-    p.dataset.title = stepTitle(s) + " · " + L.code;
+    p.dataset.title = stepTitle(s) + " · " + L.title;
     document.title = p.dataset.title + " · Squawk School";
     sec.setAttribute("aria-label",stepTitle(s));
     p.classList.toggle("is-reading",s.kind==="sec");
@@ -328,7 +330,7 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
       if (pageId) relatedQuestions(id+"/"+pageId, nav, study.point);
       const sessionBack = !task && pageId && sessionLink(s);
       if (sessionBack) nav.after(sessionBack);
-      if (!task && s.kind === "sec" && s.title) {
+      if (!task && s.kind === "sec" && s.title && s.questions) {
         const count = s.to - s.si;
         const label = count === 0 ? "Next" : count === 1 ? "1 more page" : count+" more pages";
         nav.before(h("p", {class:"section-pace"}, label+" · "+s.questions+(s.questions===1?" question":" questions")+" at this stop"));
@@ -408,7 +410,7 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
       ls.read.includes(sid) ? h("span",{class:"read-tick","aria-label":"Read"},"✓") : null)));
     const startB = h("button", { class: "btn pri arrow", type: "button", "data-primary": "" }, resume ? "Resume" : "Start");
     startB.onclick = withCheck(s, pool, ids, resume, (session, queue, draft) => { const box = startSession(sec);
-      sess = session(box, { ...checkProgress(s, queue, draft), queue, mode: "learn", title: `${L.code} · Quick Check ${s.n}`, label: `${L.code} · Quick Check ${s.n}`, inLesson: true, doneLabel: "Quick Check done", onExit: () => go(cur + 1,"next"),
+      sess = session(box, { ...checkProgress(s, queue, draft), queue, mode: "learn", title: `${L.title} · Quick Check ${s.n}`, label: `${L.title} · Quick Check ${s.n}`, inLesson: true, doneLabel: "Quick Check done", onExit: () => go(cur + 1,"next"),
         endButtons: ({ correct, total, results }) => {
           if (!total) return emptyCheck(s);
           // The last grade already closed this check. Only an early End
@@ -454,14 +456,18 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
     if (link) intro.append(link);
   }
   function kcLine() {
-    return id === "gl19" ? "" : ls.fin && lessonDone(id) ? "Visited" : "Optional";
+    if (id === "gl19") return "Results";
+    const m = unitMastery(id);
+    if (m.total) return m.seen === m.total ? "Checked" : `${m.total - m.seen} to check`;
+    return unitChecked(id) ? "Checked" : ls.fin && lessonDone(id) ? "Visited" : "Optional";
   }
   // A lesson can end with a short, voluntary check. Only actual misses
   // suggest pages to revisit. The long bank is always a separate choice.
   function wrapUp(sec) {
     const stop = steps[steps.length - 1];
     const reached = onlyReached(bank);
-    const guided = !ls.fin || !lessonDone(id);
+    const owed = owedConcepts(id, stop).length;
+    const guided = !ls.fin || !lessonDone(id) || owed > 0;
     const resume = guided && pendingCheck(id, stop, bank);
     const ids = guided ? (resume?.left || guidedSet(id, stop, bank)) : pickDrill(bank, KC_SET);
     const unread = steps.findIndex(step => step.kind === "sec" && !ls.read.includes(sections[step.si].id));
@@ -488,17 +494,22 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
         const picks = practiceGoals(L.goals, afterCheck);
         if (picks) el.append(picks);
       }
-      const extra = h("details", { class: "check-pages kc-detail" }, h("summary", {}, "More practice and progress"));
-      const st = stats(bank);
-      extra.insertAdjacentHTML("beforeend", `<p class="kc-stat"><span>Full practice bank · <b>${st.seen} of ${st.total}</b> tried</span> <span>Readiness · <b>${st.known} of ${st.total}</b> (${pct(st.readiness)})${lessonInfo(st)}</span></p>`);
+      const stageKey = Object.keys(STAGE_CHECK).find(k => STAGE_CHECK[k].id === id) || (id === "fl7" && STAGE_CHECK.s1 ? "s1" : null);
+      if (stageKey) {
+        const c = STAGE_CHECK[stageKey];
+        el.append(h("a", { class:"eng-extra", href:`/check/${stageKey}/written` }, h("span", {class:"label"}, "Timed stage check"),
+          h("strong", {}, `${c.title} · ${c.n} questions →`)));
+      }
+      const extra = h("details", { class: "check-pages kc-detail" }, h("summary", {}, reached.length ? `More practice · ${reached.length} questions in this lesson` : "More practice and progress"));
+      const st = stats(bank), m = unitMastery(id);
+      extra.insertAdjacentHTML("beforeend", `<p class="kc-stat"><span>Full practice bank · <b>${st.seen} of ${st.total}</b> tried</span> ${m.total ? `<span>Readiness · <b>${pct(m.readiness)}</b> · ${m.seen} of ${m.total} core topics checked${lessonInfo(m)}</span>` : `<span>Review lesson${lessonInfo(m)}</span>`}</p>`);
       const ordered = allLabel(reached, seen.size ? 0 : ids.length);
       if (ordered) extra.append(h("button", { class: "btn", type: "button", onclick: withQuestions(bank, ({practiceSet}) => {
         sess?.destroy?.();
         sec.querySelector(".quiz-in-lesson")?.remove();
         const box = startSession(sec);
-        sess = practiceSet(box, { ids: bank, key: id, all: true, title: L.code, label: L.code, onExit: backTo, onRecord: mark, inLesson: true });
+        sess = practiceSet(box, { ids: bank, key: id, all: true, title: L.title, label: L.title, onExit: backTo, onRecord: mark, inLesson: true });
       })}, ordered));
-      if (["gl6", "fl7", "gl12", "gl18"].includes(id)) extra.append(h("a", { href: "/sim" }, "Timed practice →"));
       const activity = practiceLink(({rc1:"rc1/call",gl10:"gl10/classes",gl4:"gl4/entry",ap3:"ap3/hold",ap7:"ap7/ctaf"})[id]);
       if (activity) extra.append(h("a", { href:activity.href }, "Practice on the radio →"));
       el.append(extra);
@@ -510,12 +521,14 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
       el.append(notes);
       return el;
     };
-    sec.innerHTML = `<span class="label">${esc(L.code)} · ${complete ? "Lesson complete" : "Optional practice"}</span><h2>${complete ? "What stuck with you?" : "Knowledge Check"}</h2>`;
+    const pending = complete && owed > 0;
+    sec.innerHTML = `<span class="label">${esc(tag)} · ${pending ? "Reading done · check remaining" : complete ? (unitChecked(id) ? "Lesson checked" : "Lesson complete") : "Optional practice"}</span><h2>${complete ? "What stuck with you?" : "Knowledge Check"}</h2>`;
     const intro = h("div", { class: "cp-intro" });
     const due = nextReviewAt(reached);
     const message = resume ? "Your earlier answers are saved. Pick up where you left off."
       : !complete ? ids.length ? "Practice the topics you’ve finished or pick up at the first unread page."
         : ""
+      : pending && ids.length ? `Answer ${ids.length === 1 ? "one question to check what stuck. This topic" : ids.length + " questions to check what stuck. These topics"} will come back for review over the next few weeks.`
       : ids.length ? "Try a short set or move on. You can come back here anytime."
       : Number.isFinite(due) ? "Your next review of these pages is " + reviewTime(due) + "." : "You’re all set for now.";
     const buttons = h("div", { class: "btns mt cp-btns" });
@@ -523,9 +536,9 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
       draft?.previous.forEach(r => seen.add(r.id));
       runKC(session, startSession(sec), queue, guided ? checkProgress(stop, queue, draft) : undefined);
     });
-    if (ids.length) buttons.append(h("button", { class: "btn arrow" + (complete && !ls.fin ? " pri" : ""), type: "button", "data-primary": complete && !ls.fin, onclick: start },
+    if (ids.length) buttons.append(h("button", { class: "btn arrow" + (complete && (!ls.fin || pending) ? " pri" : ""), type: "button", "data-primary": complete && (!ls.fin || pending), onclick: start },
       `${resume ? "Resume ·" : ids.every(q => get(q)?.n) ? "Review" : "Practice"} ${ids.length} question${ids.length > 1 ? "s" : ""}`));
-    const main = forward(!ids.length || !complete || !!ls.fin);
+    const main = forward(!ids.length || !complete || (!!ls.fin && !pending));
     if (main.classList.contains("pri")) buttons.prepend(main); else buttons.append(main);
     intro.append(h("p", {class:"dim mt cp-msg"}, message));
     if (!message) readingTip(intro,due);
@@ -536,7 +549,7 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
     function runKC(session, box, q, tracking = {onRecord:mark}) {
       q.forEach(x => seen.add(x));
       box.innerHTML = "";
-      sess = session(box, { ...tracking, queue: q, mode: "learn", title: `${L.code} · Knowledge Check`, label: `${L.code} · Knowledge Check`, inLesson: true, doneLabel: "Practice complete", onExit: () => go(cur),
+      sess = session(box, { ...tracking, queue: q, mode: "learn", optionalConfidence: !tracking.previous, title: `${L.title} · Knowledge Check`, label: `${L.title} · Knowledge Check`, inLesson: true, doneLabel: "Practice complete", onExit: () => go(cur),
         endButtons: ({ total }) => {
           if (!total) return emptyCheck(stop);
           done();

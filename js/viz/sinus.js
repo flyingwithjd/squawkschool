@@ -1,9 +1,9 @@
 // Simplified frontal section. Pair the location of referred pain with
 // a magnified view of the passage, keeping the airway separate from the ear.
-import { chips } from "./base.js?v=026efb1c50";
-import { weatherWindow,stream } from "./weather-window.js?v=026efb1c50";
-import { halo,flip,metal,edge,steel,shadow } from "./drafting.js?v=026efb1c50";
-import { path,dot,group,label,many,blue,ink,red,gold } from "./plot.js?v=026efb1c50";
+import { chips } from "./base.js?v=c2f8d58401";
+import { weatherWindow,stream } from "./weather-window.js?v=c2f8d58401";
+import { halo,flip,metal,edge,steel,shadow } from "./drafting.js?v=c2f8d58401";
+import { path,dot,group,label,many,blue,ink,red,gold } from "./plot.js?v=c2f8d58401";
 
 const face=path("M0 6C38 6 71 20 68 85C83 68 87 93 74 118Q72 127 62 126L57 156Q50 176 18 201Q14 204 0 204",metal,1.4,"#1c3045")+
   path("M0 19C30 16 63 35 56 72L62 89L56 113L63 123Q55 126 45 145L43 171L29 179L9 189L0 189",steel,.85,"#112236")+

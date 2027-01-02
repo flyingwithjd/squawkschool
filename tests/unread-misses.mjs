@@ -44,7 +44,7 @@ await diagramTest(async({p,press})=>{
     const link=p.locator(`.bl-pending a[href="${reading}"]`);
     await link.waitFor();
     assert.equal(await p.locator(".bl-pending a").count(),1);
-    assert.match(await link.textContent(),/GL3/);
+    assert.equal(await link.locator(".n").getAttribute("title"),"Lesson 5");
     assert.equal(await p.locator("#bl-skip, #bl-start, .quiz").count(),0);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await press(link);
@@ -69,7 +69,7 @@ await diagramTest(async({p,press})=>{
   await go("/blindspots/quiz",".bl-pending");
   await follow();
   assert.deepEqual(await status(),{misses:{review:[id],unread:[],total:1},due:[id]});
-  await go("/review",".quiz .qtext");
+  await go("/review/questions",".quiz .qtext");
   assert.ok((await p.locator(".qtext").textContent()).includes(QUESTIONS[id].q.slice(0,23)));
 
   await reset(fixture({mixed:true}),"/blindspots/");
@@ -89,7 +89,7 @@ await diagramTest(async({p,press})=>{
   // Being unsure of a correct answer recommends study, but isn't a miss.
   const uncertain=historyFor({answers:1,miss:0});
   const first=Object.values(uncertain.items)[0];
-  first.h[0].c="unsure"; first.h[0].q=4; first.rw=0;
+  first.h[0].c="unsure";
   await reset(uncertain,"/guide/");
   await p.locator("#sg-rec .sg-row").first().waitFor();
   assert.equal(await p.locator('#sg-rec a[href="/blindspots"]').count(),0);

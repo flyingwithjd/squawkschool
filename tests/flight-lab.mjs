@@ -1,13 +1,12 @@
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
-import {newCircuit, planCircuit, validCircuit, resumeCircuit, circuitStops, decisionCount} from "../js/core/circuit.js";
+import {newCircuit, planCircuit, validCircuit, circuitStops, decisionCount} from "../js/core/circuit.js";
 import {planFlight} from "../js/core/flight-plan.js";
 import {situations} from "../radio/data/situations.js";
 
 assert(!validCircuit({...newCircuit(37)}));
 assert(!validCircuit({...newCircuit(),phase:decisionCount}));
 assert(!validCircuit({...newCircuit(),answers:[null,"0",...Array(decisionCount-2).fill(null)]}));
-assert(!validCircuit({...newCircuit(),v:1,phase:6,answers:Array(6).fill(null)}));
 assert.equal(decisionCount,12);
 const weatherCases=new Set(), exits=new Set();
 const variants = new Set();
@@ -22,13 +21,8 @@ for(let r=1;r<=36;r++) for(let seed=0;seed<128;seed++) {
   const full = planFlight(lab);
   assert.deepEqual(full,planFlight(JSON.parse(JSON.stringify(lab))));
   assert.equal(full.steps.length,decisionCount);
-  const saved = {...lab,v:1,phase:seed%7,answers:plan.steps.map(step=>step.correct)};
-  const upgraded=resumeCircuit(saved);
-  assert(validCircuit(upgraded));
-  assert.equal(upgraded.phase,circuitStops[saved.phase]??0);
   circuitStops.forEach((index,i)=>{
     assert.equal(full.steps[index].stop,i);
-    assert.equal(upgraded.answers[index],full.steps[index].correct);
     assert.deepEqual(full.steps[index].options,plan.steps[i].options);
   });
   const wx=full.weather;
@@ -49,7 +43,7 @@ for(let r=1;r<=36;r++) for(let seed=0;seed<128;seed++) {
 assert.equal(variants.size,6);
 assert.equal(weatherCases.size,5);
 assert.equal(exits.size,2);
-console.log("4,608 repeatable flights across 36 runway directions, including legacy save migration");
+console.log("4,608 repeatable flights across 36 runway directions");
 
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==="darwin"?"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome":"/usr/bin/google-chrome"),args:["--enable-unsafe-swiftshader"]});

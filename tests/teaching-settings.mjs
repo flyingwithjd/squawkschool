@@ -56,7 +56,8 @@ await diagramTest(async({p,press,fit})=>{
   await press(crossing.locator('[data-v="head"]'));
   assert.equal(await crossing.locator('[data-v="head"]').getAttribute("aria-pressed"),"true");
   await visit("gl3/vortex",".wake-flow",/3 kt from left/);
-  const wake=await visit("wx3/wake",".wake-flow",/Go-around.*Climbing/);
+  const wake=await visit("wx3/wake",".wake-flow",/Both land.*beyond the jet/);
+  await button(wake,"Go-around");
   const jet=wake.getByRole("slider",{name:"Jet position"});
   for(const t of [0,32,45,72,100]){
     await jet.fill(String(t));
@@ -112,17 +113,17 @@ await diagramTest(async({p,press,fit})=>{
   await button(p.locator(".switch-lesson-view"),"If it fails");
   assert.match(await review.innerText(),/Position lights · Day IFR/);
 
-  const field=await visit("gl5/perf",".field-distance",/4 kt tailwind.*2,442 ft total.*2,300 ft available/);
+  const field=await visit("gl5/perf",".field-distance",/full flaps.*1,460 ft total.*1,900 ft available/);
   await button(field,"Hold this case");
-  await button(field,"2,100 ft · 9 kt head");
-  await check(field,/9 kt headwind.*1,832 ft total.*268 ft margin/);
-  assert.match(await field.locator(".pf-compare").textContent(),/610 ft shorter/);
+  await button(field,"Flaps up");
+  await check(field,/flaps up.*1,971 ft total.*-71 ft margin/);
+  assert.match(await field.locator(".pf-compare").textContent(),/511 ft farther/);
   await fit(field);
   await button(field,"Reset");
-  await check(field,/4 kt tailwind.*2,442 ft total/);
+  await check(field,/full flaps.*1,460 ft total/);
   assert.ok(await field.locator(".pf-compare").isHidden());
   await visit("wx4/eff",".field-distance",/2,975 ft total.*25 ft margin/);
-  const plain=await visit("wx1/perf",".field-distance",/2,240 ft total.*760 ft margin/);
+  const plain=await visit("wx1/perf",".field-distance",/9 kt tailwind.*3,248 ft total.*-248 ft margin/);
   assert.equal(await plain.locator('[aria-label="Compare runways"]').count(),0);
 
   const turns=/60° bank.*2\.00 G.*68 knots indicated/;
@@ -148,7 +149,7 @@ await diagramTest(async({p,press,fit})=>{
   await button(fog,"Advection");
   await check(fog,/Advection fog/);
   await visit("gl7/ts",".tsl",/Dissipating/);
-  const ice=await visit("gl7/ts/2",".ice-shapes",/Clear ice/);
+  const ice=await visit("gl7/ice/2",".ice-shapes",/Clear ice/);
   await button(ice,"Rime");
   await check(ice,/Rime ice/);
   const front=await visit("gl7/front/2",".front-chart",/15Z. Warm front west.*OVC025/);
@@ -196,13 +197,14 @@ await diagramTest(async({p,press,fit})=>{
   await button(heat,"Reset example");
   await check(heat,/Intact muffler/);
   await visit("gl17/mot/2",".cabinheat",/Crack in muffler.*Exhaust entering/);
-  await visit("ap1/num",".runway-ends",/Runway 36 on 003° magnetic/);
+  await visit("ap1/num",".runway-ends",/Runway 18 on 183° magnetic/);
   await visit("ap5/bcn",".airport-lighting",/Medium intensity/);
   await visit("gl15/land/2",".airport-lighting",/1 white.*3 red/);
   await visit("gl15/def",".nightclock",/19:45.*19:30.*20:00/);
 
   const stripes=await visit("ap2/elem",".rwy-plan");
-  assert.equal(await stripes.locator("select").inputValue(),"8");
+  assert.equal(await stripes.locator("select").inputValue(),"12");
+  await press(stripes.locator('[aria-label="Markings"] [data-v="thresh"]'));
   assert.equal(await stripes.locator('[aria-label="Markings"] .on').getAttribute("data-v"),"thresh");
   const arrows=await visit("ap2/disp",".rwy-plan");
   assert.equal(await arrows.locator('[aria-label="Markings"] .on').getAttribute("data-v"),"disp");

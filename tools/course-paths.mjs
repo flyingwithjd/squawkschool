@@ -3,7 +3,7 @@
 // the same lesson and page IDs as the reader.
 import { LESSONS, QUESTIONS, TOPICS, secKey } from "../data/catalog.js";
 import { MODULES, STAGE_CHECK } from "../data/course.js";
-import { PATH, PRIOR_BLOCKS } from "../data/path.js";
+import { PATH } from "../data/path.js";
 import { LESSON_INFO } from "../data/references.js";
 import { PAGE_ORDER } from "../data/order.js";
 import { mergeSections } from "../js/views/merge-sections.js";
@@ -77,7 +77,7 @@ async function addLesson(paths, id) {
   for (let i = 0; i <= sections.length + Number(prep); i++) paths.add(root + "/" + i);
   if (prep) paths.add(root + "/brief");
   paths.add(root + "/wrap");
-  for (const blocks of [PATH[id]?.blocks, PRIOR_BLOCKS[id]]) {
+  for (const blocks of [PATH[id]?.blocks]) {
     for (let n = 1; n < (blocks?.length || 0); n++) paths.add(root + "/check" + n);
   }
 }
@@ -104,7 +104,7 @@ function addChecklists(paths) {
 export async function coursePaths() {
   const paths = new Set([
     "/", "/course", "/notebook", "/session", "/session/review", "/coverage", "/presolo",
-    "/review", "/review/questions", "/today", "/scenario", "/blindspots", "/blindspots/quiz",
+    "/review", "/review/questions", "/practice/core-gaps", "/today", "/scenario", "/blindspots", "/blindspots/quiz",
     "/map", "/guide", "/tools", "/mental-math", "/procedures", "/procedures/emergencies", "/acs", "/accidents",
     "/figures", "/sim", "/ktest", "/glossary", "/settings", "/about", "/flight", "/flight/trips",
     "/flight/checks", "/flight/cockpit", "/flight/cockpit/setup", "/flight/cockpit/mags"

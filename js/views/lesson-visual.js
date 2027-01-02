@@ -1,12 +1,12 @@
 // A teaching link or a diagram in quiz feedback shares the lesson display,
 // but needs none of the progress menus, checklists or question controls.
-import { visitState } from "../core/navigation.js?v=026efb1c50";
-import { h } from "../core/util.js?v=026efb1c50";
-import { save, lessonState } from "../core/store.js?v=026efb1c50";
-import { LESSONS } from "../../data/catalog.js?v=026efb1c50";
-import { loadLesson } from "./lesson-content.js?v=026efb1c50";
-import { keepInputs } from "../viz/input-state.js?v=026efb1c50";
-import { mountViz } from "../viz/index.js?v=026efb1c50";
+import { visitState } from "../core/navigation.js?v=c2f8d58401";
+import { h } from "../core/util.js?v=c2f8d58401";
+import { save, lessonState } from "../core/store.js?v=c2f8d58401";
+import { LESSONS } from "../../data/catalog.js?v=c2f8d58401";
+import { loadLesson } from "./lesson-content.js?v=c2f8d58401";
+import { keepInputs } from "../viz/input-state.js?v=c2f8d58401";
+import { mountViz } from "../viz/index.js?v=c2f8d58401";
 
 // Discussion follows the selected illustration, including a direct teaching link.
 export function pageCases(lesson, page, target) {
@@ -35,7 +35,6 @@ const views = {
   "gl8/brief": ["Return trip", "Call Flight Service"],
   "gl8/adv": ["G-AIRMET","Convective SIGMET"],
   "gl8/atcwx": ["Radar reports","Hidden storm"],
-  "gl15/apt": ["Airport lights","Towers & wires"],
   "gl15/land": ["Find the runway","Glidepath"],
   "gl15/equip": ["Night equipment","Three views"],
   "gl4/radar": ["Radar & ADS-B", "Handoff"],
@@ -59,7 +58,7 @@ const views = {
   "gl11/pic": ["Before flight", "After an emergency"],
   "gl7/circ": ["Wind flow", "Pressure"],
   "gl7/press": ["Station plot", "Wind barb"],
-  "gl7/ts": ["Life cycle", "Wing icing"],
+  "gl7/ice": ["Temperature profile", "Wing icing"],
   "gl7/front": ["Cross section", "Surface chart"],
   "gl7/fog": ["How fog forms", "View on final"],
   "gl7/precip": ["Visibility", "Warm layer"],

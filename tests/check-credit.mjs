@@ -56,7 +56,7 @@ await diagramTest(async ({p,open,press}) => {
   await sheet.waitFor({state:"detached"});
   assert.deepEqual(await saved(),before,"Work it out must leave the grade untouched");
   await next();
-  assert.match(await p.locator(".score-known").textContent(),/Readiness credit · 1 of 3/);
+  assert.match(await p.locator(".score-known").textContent(),/Core topics on track · 1 of 3/);
 
   // Both misses are due. Certain answers earn quiz points immediately.
   // The first review still leaves each blind spot open.
@@ -69,7 +69,7 @@ await diagramTest(async ({p,open,press}) => {
     await next();
   }
   assert.match(await p.locator(".cal").textContent(),/Certain 2\/2/);
-  assert.match(await p.locator(".score-known").textContent(),/Readiness credit · 0 of 2/);
+  assert.match(await p.locator(".score-known").textContent(),/Core topics on track · 0 of 2/);
   const after = await saved();
   for (const id of Object.keys(before.blind)) {
     assert.equal(after.blind[id].k,1);

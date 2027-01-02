@@ -2,7 +2,7 @@
 // layout, numbers and ordering. AFH 2 supplies the taxi and ramp prompts.
 // The sheet deliberately keeps short-field procedures out of a normal lap.
 import { row as r, group, doIt, set, inspect, toggle, selector, switchOff,
-  mixPower, beltCheck, noProp, flapsLimit } from "./items.js?v=026efb1c50";
+  mixPower, beltCheck, noProp, flapsLimit } from "./items.js?v=c2f8d58401";
 
 const phase=(page,intro,...groups)=>({page,intro,groups});
 const supply=(how="Read the pointer between the seats and confirm it sits in the BOTH detent.")=>

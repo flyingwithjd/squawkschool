@@ -1,19 +1,19 @@
-import { airframeInk, partLines } from "./airframe-wire.js?v=026efb1c50";
-import { groundGrid } from "./ground-grid.js?v=026efb1c50";
-import { centers } from "./airframe-centers.js?v=026efb1c50";
-import { wireFocus } from "./wire-focus.js?v=026efb1c50";
-import { partPreview, partButtons } from "./part-preview.js?v=026efb1c50";
-import { lessonRenderer, releaseLessonRenderer, repaintOnRestore } from "./lesson-renderer.js?v=026efb1c50";
+import { airframeInk, partLines } from "./airframe-wire.js?v=c2f8d58401";
+import { groundGrid } from "./ground-grid.js?v=c2f8d58401";
+import { centers } from "./airframe-centers.js?v=c2f8d58401";
+import { wireFocus } from "./wire-focus.js?v=c2f8d58401";
+import { partPreview, partButtons } from "./part-preview.js?v=c2f8d58401";
+import { lessonRenderer, releaseLessonRenderer, repaintOnRestore } from "./lesson-renderer.js?v=c2f8d58401";
 // Live, interactive version of the C172S wireframe explainer scene.
 // Depth masks and wire geometry support identical picks in both renderers.
-import * as THREE from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { buildPlane } from "./c172-model.js?v=026efb1c50";
-import { replayButton } from "./base.js?v=026efb1c50";
-import { viewControl, sideName } from "./viewctl.js?v=026efb1c50";
-import { reduced, clamp } from "../core/util.js?v=026efb1c50";
+import * as THREE from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { buildPlane } from "./c172-model.js?v=c2f8d58401";
+import { replayButton } from "./base.js?v=c2f8d58401";
+import { viewControl, sideName } from "./viewctl.js?v=c2f8d58401";
+import { reduced, clamp } from "../core/util.js?v=c2f8d58401";
 const INK = 0xf2f1ec, D = Math.PI / 180;
 const s5 = (t) => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 export const VIEWS = {

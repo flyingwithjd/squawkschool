@@ -1,5 +1,5 @@
-import cues from "./cues/index.js?v=026efb1c50";
-import { applyCues } from "./cues/apply.js?v=026efb1c50";
+import cues from "./cues/index.js?v=c2f8d58401";
+import { applyCues } from "./cues/apply.js?v=c2f8d58401";
 // What to do in each teaching view, in the same order as the panes.
 // Scenarios and the ramp have an embedded question in place of this cue.
 export const ACTIVITIES = {
@@ -28,7 +28,7 @@ export const ACTIVITIES = {
   "gl1/build": ["A crease appears in the fuselage skin. Compare Damage on Monocoque and Semimonocoque. What carries the load in each case?", "A wing bends upward in flight. Which members carry that load, and which give the wing its curved shape? Compare Wing spars and Wing ribs.", "A rivet has a dark trail behind it that wasn’t there last week. What could make that trail grow?"],
   "gl1/insts": ["Compare Nose up and Slow flight. Both show 5° nose up. Watch the altimeter and vertical speed indicator. Is the airplane climbing in both?"],
   "gl1/walk": ["The fuel gauge reads full. On the right wing, how would you check the quantity and the condition of the fuel separately?", "Select a station. Would you keep checking or stop for help? Explain the risk before you choose."],
-  "gl1/ground": ["Follow a cold start. Before a warm start, name one control you expect to use differently. Check the sequence.", "Trace a right turn to 45°. Which wingtip comes closest to the pole? Try Pedal + brake and check the path again."],
+  "gl1/ground": ["Follow a cold start, then switch to Warm and see which steps disappear.", "Trace a right turn to 45°. Which wingtip comes closest to the pole? Try Pedal + brake and check the path again."],
   "gl1/handprop": ["Open Keep everyone clear. Think back to the magnetos. Where can a spark get its energy if the battery can’t turn the starter?"],
   "gl1/wind": ["Choose Left front, then Left rear. The wind stays on your left. Why does the yoke turn the other way?"],
   "gl1/runup": ["Find Run-up. Say which indication you’ll watch before moving each control, then check the panel.", "Use the memory aid CIGARS. Open A, for Attitude. In this check it covers two settings. Which one would you check along with the trim?"],
@@ -195,7 +195,7 @@ export const ACTIVITIES = {
   "gl7/cloud": ["Imagine the sky divided into eight equal parts. Start with Scattered and count how many are covered. Switch to Broken. What changed besides the letters in front of 018?", "Which shape could hide a pass? Compare Puffs and Towers, then switch to Sheet and check the ridge.", "Under a 6,000 ft overcast, the 2,000 ft layer grows from four to five eighths of the sky. Which layer sets the ceiling each time?"],
   "gl7/fog": ["Compare Radiation and Advection. Trace how the air cools in each example.", "Will the same markings stay visible as you descend? Compare overhead, 15° and 3° through the same fog."],
   "gl7/front": ["Compare the slopes. Move the field from Ahead to Behind. How does the wind change in this example?", "Follow the cold front from 15Z to 18Z. Then do the same for the warm front. Which one actually crosses the field?"],
-  "gl7/ts": ["The cloud is still growing as rain starts to fall. Which stage fits? Compare the direction of the air inside the cloud before and after the rain begins.", "Switch between Rime and Clear. Follow the dashed outline. Which deposit extends farther back along the wing?"],
+  "gl7/ts": ["The cloud is still growing as rain starts to fall. Which stage fits? Compare the direction of the air inside the cloud before and after the rain begins."],
   "gl7/llws": ["You’re flying east. On Arrival, compare 09040KT (from the east at 40 kt) aloft with 09006KT at the surface. On Departure, the upper wind is 27035KT. What happens to your headwind?"],
   // GL8 · Aviation Weather Services
   "gl8/metar": ["Start at 1253Z and select SCT012. Switch to 1353Z and select BKN012. The 012 still means 1,200 ft above the airport. Which layer now sets the ceiling?"],
@@ -311,7 +311,7 @@ export const ACTIVITIES = {
   "gl15/vision": ["Switch between looking directly at the light and looking just beside it. What stays visible?"],
   "gl15/illus": ["Compare Black hole with the reference view. If you tried to correct the impression, would you end up too low or too high?"],
   "gl15/poslights": ["Use the steady lights to work out which side of the airplane you’re seeing. Choose Show traffic to check the view from above. For more practice, choose Next view or Test yourself."],
-  "gl15/apt": ["The lights are already on. Try Jump 5 min. Tap Key the mic seven times in five seconds, then jump again. What do you see each time?", "Step through three flashes. Trace what crosses the river. How much can you see after dark?"],
+  "gl15/apt": ["Step through three flashes. Trace what crosses the river. How much can you see after dark?"],
   "gl15/def": ["In Evening, try 20:15. In Morning, try 05:45. Compare the times for lights, logging night and carrying passengers. Which move when you change the length of civil twilight?", "Both flights total 110 NM. One lands 50 NM from Home at Pine, the other 55 NM away at Ridge. Which qualifies? What if finishing at Bend cuts each trip by 10 NM?"],
   "gl15/equip": ["The red light on the left wingtip is out, but the red beacon still flashes. Which system needs attention? Compare A and P in FLAPS.", "Move the truck across the runway in Synthetic. Then try Sensor and Outside. Which view missed it?"],
   "gl15/prep": ["Compare the two chart lights. Then identify a checkpoint on Route and two hazards on Ramp."],

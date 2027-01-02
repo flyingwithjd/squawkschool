@@ -1,5 +1,5 @@
-import rev from "../revisions/gl1.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/gl1.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl1x-05": ["You set a nose-up attitude but the airspeed starts to fall. Which observation best confirms you’re climbing?","A steady rise in indicated altitude","A steady nose-up pitch indication","Pitch is a control reference. Power, speed and configuration affect the resulting flight path. Verify it with the performance instruments.","IFH 6"],

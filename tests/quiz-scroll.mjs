@@ -30,7 +30,7 @@ async function prepare(pg) {
   await pg.addInitScript(({lesson, reviews, drill}) => {
     const path = location.pathname.replace(/\/$/, "");
     const state = path === "/drill/fl1.run" ? drill :
-      path === "/review" || path === "/blindspots/quiz" ? reviews : lesson;
+      path === "/review/questions" || path === "/blindspots/quiz" ? reviews : lesson;
     localStorage.setItem("sqs.access", "1");
     localStorage.setItem("ppg.v1", JSON.stringify(state));
     // Use reproducible answer positions and stage-check draws.
@@ -199,7 +199,7 @@ async function run(pg, width, height) {
   await pg.locator(".quiz .choice").first().waitFor();
   await exercise(pg, size + " multiple-choice practice");
 
-  await open(pg, "/review");
+  await open(pg, "/review/questions");
   assert.equal(await pg.locator(".qhead > .label").textContent(), "Review");
   await exercise(pg, size + " review");
 

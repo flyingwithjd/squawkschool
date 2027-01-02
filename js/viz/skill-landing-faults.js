@@ -1,5 +1,5 @@
-import { ink, dim, muted, gold, blue, green, red, many, line, path, box, dot, label, arrow, side, choice, trial } from "./plot.js?v=026efb1c50";
-import { ridges, overhead } from "./drafting.js?v=026efb1c50";
+import { ink, dim, muted, gold, blue, green, red, many, line, path, box, dot, label, arrow, side, choice, trial } from "./plot.js?v=c2f8d58401";
+import { ridges, overhead } from "./drafting.js?v=c2f8d58401";
 
 const G = 180;
 // Smooth curve through [x, height above runway] points.

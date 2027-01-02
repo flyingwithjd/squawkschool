@@ -1,9 +1,9 @@
-import { ACS_AREAS, ACS_TASKS } from "../../data/acs.js?v=026efb1c50";
-import { TP } from "../../data/acspages.js?v=026efb1c50";
-import { QUESTIONS, LESSONS, secKey } from "../../data/catalog.js?v=026efb1c50";
-import { reachedSet, isReached } from "../core/progress.js?v=026efb1c50";
-import { pagesOf } from "../core/flow.js?v=026efb1c50";
-import { esc } from "../core/util.js?v=026efb1c50";
+import { ACS_AREAS, ACS_TASKS } from "../../data/acs.js?v=c2f8d58401";
+import { TP } from "../../data/acspages.js?v=c2f8d58401";
+import { QUESTIONS, LESSONS, secKey } from "../../data/catalog.js?v=c2f8d58401";
+import { reachedSet, isReached } from "../core/progress.js?v=c2f8d58401";
+import { pagesOf } from "../core/flow.js?v=c2f8d58401";
+import { esc } from "../core/util.js?v=c2f8d58401";
 
 // Lessons to restudy after a test, most missed first. Links go to the page that produced the most misses in that lesson.
 export function studyRecs(queue, got) {
@@ -20,7 +20,7 @@ export function studyRecs(queue, got) {
     const L = LESSONS[r.lid] || {}, pages = pagesOf(r.lid);
     const sid = Object.entries(r.secs).sort((a, b) => b[1] - a[1])[0]?.[0];
     const pg = sid && pages.find((x) => x.id === sid);
-    return { lid: r.lid, n: r.n, href: sid ? `/lesson/${r.lid}/${sid}` : `/lesson/${r.lid}`, title: `${L.code || r.lid} · ${L.title || ""}`.replace(/ · $/, ""), page: pg ? (pg.title || pg.label) : "" };
+    return { lid: r.lid, n: r.n, href: sid ? `/lesson/${r.lid}/${sid}` : `/lesson/${r.lid}`, title: L.title || r.lid, page: pg ? (pg.title || pg.label) : "" };
   });
   return { recs, known: known.length, miss: missed.length, unread:missed.some(id => QUESTIONS[id] && !isReached(id,R)) };
 }

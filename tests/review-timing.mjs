@@ -9,14 +9,17 @@ globalThis.localStorage = {getItem: () => saved, setItem: (_, v) => { saved = v;
 globalThis.window = {addEventListener: (name, fn) => { events[name] = fn; }};
 const store = await load("js/core/store");
 const {review, get, canAsk, HOUR, DAY, isBlind, nextReviewAt} = await load("js/core/srs");
-const {buildQueue, nextChunk, dueIds, blindList, isKnown, stats, stageProgress} = await load("js/core/progress");
+const {buildQueue, nextChunk, dueIds, blindList, isKnown, stats} = await load("js/core/progress");
 const {pageIds, pick, pickDrill, plan, pagesOf} = await load("js/core/flow");
 const {fmtDue, pct} = await load("js/core/util");
 const {QUESTIONS, LESSONS} = await load("data/index");
 const start = new Date(2026, 0, 12, 1, 0).getTime();
-const ids = pageIds("gl3", "forces");
-assert.ok(ids.length >= 4);
-store.lessonState("gl3").read.push("forces");
+// Per-question timing applies to extra practice outside the core concepts.
+const {conceptOf, summarize} = await load("js/core/mastery");
+const {byPage} = await load("js/core/flow");
+const [pageKey, ids] = Object.entries(byPage()).map(([k, v]) => [k, v.filter(id => !conceptOf(id))]).find(([, v]) => v.length >= 6);
+const [unit, sid] = pageKey.split("/");
+store.lessonState(unit).read.push(sid);
 const [miss, guess, unsure, sure] = ids;
 const grade = (id, ok, conf, now = start, source = "learn") => review(id, {ok, conf, now, source});
 const first = grade(miss, false, "sure").due;
@@ -27,10 +30,9 @@ const set = ids.slice(0, 4);
 assert.equal(first, start + 12 * HOUR);
 assert.equal(nextReviewAt(set), first);
 assert.equal(stats(set).seen, 4);
-assert.equal(stats(set).readiness, 1/4);
-assert.equal(stageProgress(1).mastered, 1);
+assert.equal(stats(set).known, 2);
 assert.equal(pct(0), "0%");
-assert.equal(pct(stageProgress(1).readiness), "<1%");
+assert.equal(summarize().readiness, 0, "extra practice alone earns no readiness");
 assert.equal(pct(0.00499), "<1%");
 assert.equal(pct(0.005), "1%");
 assert.equal(pct(0.9999), "99%");
@@ -45,9 +47,11 @@ assert.equal(fmtDue(start + 3 * DAY, start), "in 3 days");
 function check(now, expected) {
   const { queue, extra } = buildQueue(set, {max: 1, now, blindMax: 3});
   for (const result of [pick(set, 10, {now}), pickDrill(set, 10, null, now),
-    [...queue,...extra], nextChunk(set, new Set(), 10, now), dueIds(now)]) {
+    [...queue,...extra], nextChunk(set, new Set(), 10, now)]) {
     assert.deepEqual(result.sort(), [...expected].sort());
   }
+  // Only open blind spots from extra practice join scheduled review.
+  assert.deepEqual(dueIds(now), expected.filter(isBlind));
   assert.deepEqual(blindList({ready:true, now}), expected.filter(isBlind));
 }
 check(start + 4 * 60000, []);
@@ -75,30 +79,24 @@ assert.equal(isKnown(miss), true);
 grade(miss, false, "unsure", get(miss).due);
 assert.equal(isKnown(miss), false);
 assert.equal(store.S().blind[miss].k, 0);
-for (const conf of ["sure", "unsure", "sure"]) grade(miss, true, conf, get(miss).due);
+for (const conf of ["sure", "guess", "unsure"]) grade(miss, true, conf, get(miss).due);
 assert.equal(isKnown(miss), false);
 grade(miss, true, "sure", get(miss).due);
 assert.equal(isKnown(miss), true);
-// Older exports infer readiness from the last answer. An early exam
-// success changes accuracy, but cannot earn credit or delay the review.
-for (const [id,conf,credit] of [["gl1-02","unsure",0],["gl1-03","sure",1]]) {
-  const due = grade(id, true, conf).due;
-  delete store.S().items[id].rw;
-  store.importJSON(store.exportJSON());
-  assert.equal(stats([id]).known, credit);
+// An early exam success changes accuracy but cannot delay the review.
+{
+  const id = ids[4], due = grade(id, true, "guess").due;
   const early = grade(id, true, "sure", start + HOUR, "exam");
   assert.equal(early.n, 2);
   assert.equal(early.ok, 2);
   assert.equal(early.due, due);
-  assert.equal(stats([id]).known, credit);
   store.importJSON(store.exportJSON());
-  assert.equal(stats([id]).known, credit);
-  grade(id, true, "sure", due);
-  assert.equal(stats([id]).known, 1);
+  assert.equal(get(id).due, due);
+  assert.ok(grade(id, true, "sure", due).due > due);
 }
 for (const id of Object.keys(LESSONS)) {
   const steps = plan(id, pagesOf(id), !!LESSONS[id].prep);
-  assert.ok(steps.reduce((n, x) => n + (x.size || 0), 0) <= 25, id);
+  assert.ok(steps.every(x => (x.size || 0) <= 12), id);
 }
 // Catch identical stems assigned different IDs (which would bypass an ID-based wait).
 const stems = new Map();
