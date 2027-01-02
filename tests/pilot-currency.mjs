@@ -66,6 +66,9 @@ if(process.env.BROWSER)await diagramTest(async({open,fit,press,p})=>{
   const range=b.locator("input:visible");
   await fit(b);
   assert.equal(await range.count(),1);
+  // The lesson opens on the night passenger case.
+  assert.match(await headline(b),/need night/);
+  await change("fr");
   await vary(range,25);
   assert.match(await headline(b),/Arrange/);
   await change("pax");

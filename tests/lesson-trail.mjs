@@ -58,7 +58,8 @@ await diagramTest(async ({p,press}) => {
   await check("/lesson/gl1/aero","3","Course");
   await click(".pg.next");
   await check("/lesson/gl1/check2","check2","Page 4");
-  await click(".cp-btns button:last-child");
+  // Only the unread axes page has a core topic here, so the check offers no Previous page button.
+  await click("#page-back");
   await check("/lesson/gl1/aero","3","Course");
   await atStart();
   await click(".pg.prev");
