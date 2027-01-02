@@ -111,7 +111,6 @@ export const diagrams = [
   ["rg3/pre","mnemo","Preflight action (91.103)",["gl4c-02"]],
   ["gl4/kinds","experiment","Runway use just after midnight",["gl4c-03"],{"initial":{"arr":5}}],
   ["rc1/lost","lightgun","Tower signals after radio failure",["gl4c-05"],{"draft":{"state":{"k":"sg"}}}],
-  ["ap6/gun","lightgun","Steady green in flight",["gl4c-06"],{"draft":{"state":{"k":"sg"}}}],
   ["gl4/radar","surveillance","Radar & ADS-B",["gl4c-07"]],
   ["gl4/radar","surveillance","Secondary radar",["gl4c-09"],{"draft":{"state":{"source":"mode"}}}],
   ["gl4/radar","surveillance","Mode A and Mode C",["gl4c-10"],{"draft":{"state":{"source":"mode"}}}],

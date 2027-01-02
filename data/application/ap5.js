@@ -51,7 +51,7 @@ export const diagrams = [
   ["ap5/bcn","lights","Compare beacon colors",["ap5-15"],{"draft":{"state":{"mode":"beacon","values":{"beacon":"heli"}}}}],
   ["ap5/rwy","worked","Runway entrance lights",["ap5m-01"],{"initial":0}],
   ["ap5/vasi","lights","Two white bars",["ap5-16"],{"draft":{"state":{"mode":"vasi","values":{"vasi":"above"}}}}],
-  ["ap5/vasi","lights","Eye height and beam color",["ap5-18"],{"draft":{"state":{"mode":"vasi","values":{"vasi":"below"}}}}],
+  ["ap5/vasi","lights","Below the VASI glidepath",["ap5-18"],{"draft":{"state":{"mode":"vasi","values":{"vasi":"below"}}}}],
   ["ap5/papi","lights","Two-light PAPI",["ap5-19"],{"draft":{"state":{"mode":"papi","values":{"units":"2","papi":3.3}}}}],
   ["ap5/rwy","lights","Follow the centerline colors",["ap5-20"],{"draft":{"state":{"mode":"taxi","values":{"taxi":"lead"}}}}],
   ["ap5/rwy","lights","Runway remaining",["ap5t-02"],{"draft":{"state":{"mode":"runway","values":{"runway":"1"}}}}],

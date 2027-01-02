@@ -40,7 +40,7 @@ export const diagrams = [
   ["rc1/call","radio","Listen for the airport name twice",["ap7-04"],{"draft":{"leg":"dep"}}],
   ["rc1/call","radio","Make a final approach call",["ap7-05"],{"draft":{"leg":"fin","tail":"N46T"}}],
   ["ap7/entry","pattern","45° entry",["ap7-07"],{"initial":{"mode":"e45"}}],
-  ["ap7/entry","pattern","Departure with right traffic",["ap7-09"],{"initial":{"mode":"out"},"right":true}],
+  ["rc1/call","radio","A departure call",["ap7-09"],{"draft":{"leg":"dep"}}],
   ["ap7/entry","pattern","Straight-in and pattern traffic",["ap7-10"],{"initial":{"mode":"si"}}],
   ["ap7/rwy","segcircle","Read the windsock",["ap7-11"],{"wind":270}],
   ["ap7/twr","worked","Tower closed",["ap7-13"],{"initial":1}],

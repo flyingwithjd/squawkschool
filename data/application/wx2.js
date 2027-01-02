@@ -33,7 +33,7 @@ export const situations = {
 // Optional lesson preview [page, illustration, label, questions, settings?].
 export const diagrams = [
   ["wx2/wca","xwind","Holding an eastbound course",["wx2-01"],{"draft":{"state":{"course":90,"from":0,"kt":10,"tas":100}}}],
-  ["wx2/wca","xwind","A 10 kt direct crosswind",["wx2-02"],{"draft":{"state":{"from":90,"kt":10,"tas":100}}}],
+  ["wx2/wca","xwind","A 16 kt direct crosswind",["wx2-02"],{"draft":{"state":{"from":90,"kt":16,"tas":120}}}],
   ["wx2/wca","xwind","Airspeed and wind correction",["wx2-03"],{"draft":{"state":{"from":90,"kt":20,"tas":120,"view":"vectors"}}}],
   ["wx2/wca","xwind","Groundspeed in a direct headwind",["wx2-04"],{"draft":{"state":{"from":0,"kt":15,"tas":105,"view":"vectors"}}}],
   ["wx2/crab","slip","Tracking final in a left crab",["wx2-05"],{"draft":{"slip":{"mode":"crab","kt":-9}}}],

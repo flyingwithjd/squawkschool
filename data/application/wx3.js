@@ -52,7 +52,7 @@ export const diagrams = [
   ["wx3/wake","wake","The crosswind part of a quartering wind",["wx3-13"],{"draft":{"state":{"mode":"xw","wind":3}}}],
   ["wx3/wake","wake","Wake after a go-around",["wx3-14"],{"draft":{"state":{"mode":"miss","position":90}}}],
   ["wx3/wake","wake","A 3 kt wind from the right",["wx3-15"],{"draft":{"state":{"mode":"xw","wind":-3}}}],
-  ["gl7/llws","worked","A weakening headwind on final",["wx3-16"],{"initial":0}],
+  ["wx3/shear","worked","A sudden airspeed gain",["wx3-16"],{"initial":0}],
   ["wx3/mech","worked","Compare two gust reports",["wx3-18"],{"initial":1}],
   ["wx3/mech","lee","Wind over the west row of hangars",["wx3-19"],{"draft":{"lee":{"kind":"hangar","from":"west"}}}],
   ["wx3/wake","wake","Landing after a departure",["wx3-20"],{"initial":{"mode":"after"}}],

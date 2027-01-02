@@ -41,7 +41,7 @@ export const diagrams = [
   ["ap6/seg","segcircle","A northwest wind",["ap6-01"],{"wind":315}],
   ["ap6/seg","segcircle","Compare the tetrahedron and windsock",["ap6-02"],{"wind":135,"initial":{"tetrahedron":true}}],
   ["ap6/seg","segcircle","A fully extended windsock",["ap6-04"],{"wind":270,"speed":15}],
-  ["ap6/seg","segcircle","Trace a right turn on Runway 27",["ap6-05"],{"wind":270}],
+  ["ap6/seg","segcircle","Trace a left turn on Runway 9",["ap6-05"],{"wind":90}],
   ["ap6/seg","segcircle","Compare the two traffic patterns",["ap6-06"],{"wind":270}],
   ["ap6/seg","segcircle","Runway alignment",["ap6-07"],{"wind":90}],
   ["ap6/gun","lightgun","Taxi clearance",["ap6-08"],{"draft":{"state":{"where":"ground","k":"fg"}}}],
