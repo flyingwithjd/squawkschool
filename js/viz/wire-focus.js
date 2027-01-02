@@ -1,9 +1,9 @@
 // Quiet Wire. Depth masks keep the visible strokes distinct from the far side.
 // Gold confirms a part. Ivory is reserved for a temporary preview.
-import * as T from "three";
-import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import * as T from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 import { ivoryParts } from "./part-preview.js?v=026efb1c50";
 import { reduced } from "../core/util.js?v=026efb1c50";
 

@@ -108,6 +108,16 @@ The page-index build writes `data/pageindex.js`, `data/searchpages.js`, `data/te
 
 The validator uses `tests/fixtures/acs-6c.json`. Optionally supply an independent code map with `ACS_FILE`. Updating the ACS requires checking the fixture, links, codes, question mapping and instructional content together.
 
+## One test command
+
+`node tools/test.mjs` runs every Node-only course check. Add a word to filter by name (`node tools/test.mjs search`), `--browser` for the browser checks, or `--all` for both. The runner starts its own preview server unless `BASE` is set. `--with=radio,landing` includes the separate activities. `--list`, `--jobs=N`, `--timeout=SECONDS` and `--bail` are also accepted.
+
+## 3D loading and offline use
+
+Lesson diagrams import `vendor/three/build/three.course.min.js`, a minified subset of Three.js. Radio Trainer and the Node checks keep the full build. After a diagram starts using a new Three.js export, run `NODE_PATH=/path/to/node_modules node tools/build-three.mjs` (needs esbuild). List new 3D diagrams in `MODELS` in `js/viz/index.js` and render their opening picture with `node tools/render-stills.mjs <name>`. Repeating motion in `js/viz/planestage.js` and in `loop(…, {ambient})` rests after several seconds and offers a replay button. On data saver, low memory, or a phone whose measured download speed is low, the still stays until the reader asks for 3D. Settings stores that choice in `localStorage` `sqs.3d` (`ask` or `auto`).
+
+`sw.js` keeps visited lessons available offline and, when idle, fetches the rest of a visited unit up to 3 MB. It always tries the network first and discards its cache when `build.txt` names a new release. Local hosts skip it unless `localStorage` `sqs.offline` is `1`.
+
 ## Browser checks
 
 Use a separate browser profile. Install `playwright-core` outside the served directory, add its modules to `NODE_PATH`, install its WebKit browser and set `CHROME_PATH` for a nonstandard Chrome location. Keep the local server running. For example, on macOS or Linux with Chrome installed, run the following from the repository root.

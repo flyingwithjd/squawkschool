@@ -50,7 +50,7 @@ if(process.env.BROWSER)await diagramTest(async({p,open,fit,press})=>{
   const start=p.locator(".viz.startflow");
   await press(start.locator("[data-v=g]"));
   await press(start.locator("[data-v=warm]"));
-  await press(start.getByRole("button",{name:"Go to Start",exact:true}));
+  await press(start.getByRole("button",{name:/^Go to Start,/}));
   const step=await card.innerText();
   assert.match(step,/step 8 of 14/i);
   await tab("Steering");

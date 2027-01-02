@@ -21,8 +21,8 @@ export const illusions={
     why:"The uphill surface can make you feel higher than you are. Lowering the path to compensate can put you too low."},
   down:{label:"Downslope", error:"high", cue:"The runway descends away from you.",
     why:"The downhill surface can make you feel lower than you are. Raising the path to compensate can leave you too high."},
-  rain:{label:"Rain on glass",error:"low",cue:"Drops on the windscreen scatter the lights. The runway itself hasn’t moved.",
-    why:"Water on the windscreen can make you feel high. Descending to correct the distorted picture could put you below the approach path."},
+  rain:{label:"Rain on glass",error:"low",cue:"Through rain on the windscreen, the horizon can appear lower than it is. The runway itself hasn’t moved.",
+    why:"Water on the windscreen can make the horizon appear lower than it is, so you feel high. Descending to correct the distorted picture could put you below the approach path."},
   haze:{label:"Haze",error:"low",cue:"The nearby ground still has detail, but the field and the town beyond have lost contrast.",
     why:"Through haze, the runway can seem farther away than it is. It’s easy to start down too early and end up low."},
   fog:{label:"Fog",error:"low",cue:"A bank of fog is obscuring the runway. The airplane’s pitch hasn’t changed.",
@@ -40,11 +40,25 @@ export function approachView(W,H,key) {
   return {half,horizon,project,surface};
 }
 
-function paint(ctx,W,H,key) {
+// The same scene by day. Black hole and bright lights depend on darkness,
+// so those two conditions keep the night palette.
+const daylight={
+  "#14253a":"#8fa9b8","#0c1625":"#6f8f86","#30415b":"#6f8f8600",
+  "#162639":"#4f6a3a55","#142433":"#4f6a3a55",
+  "#1b2a3f":"#8b8f8c","#796d47":"#e2c25a","#1b2a3d":"#a3a59e",
+  "#25354a":"#d9d6cc","#192638":"#6f7478","#324963":"#9aa7b0","#3b5470":"#b9c3c9","#0c1b2a":"#59636b",
+  "#33475c":"#c9c6b8","#968468":"#efe9d6","#495873":"#49587300","#182736":"#8d8f8a99",
+  "#19293b":"#e3d9c6","#26384c":"#9a5b48","#1d2d3f":"#7c4839",
+  "#233348":"#4a5056","#bccadc":"#f4f4ee","#607b94":"#3d4348"
+};
+const nightOnly=key=>key==="black"||key==="bright";
+
+function paint(ctx,W,H,key,day=false) {
   const {half,horizon,surface}=approachView(W,H,key);
   const dark=key==="black", bright=key==="bright";
   const u=Math.min(H/300,W/430), center=W/2;
   function path(pts,color,stroke=0){
+    if(day)color=daylight[color]||color;
     ctx.beginPath();
     for(const [x,y] of pts)ctx.lineTo(x,y);
     if(stroke){ctx.lineWidth=stroke;ctx.strokeStyle=color;ctx.stroke()}
@@ -63,16 +77,30 @@ function paint(ctx,W,H,key) {
   }
 
   const sky=ctx.createLinearGradient(0,0,0,horizon);
-  sky.addColorStop(0,"#081324");sky.addColorStop(1,dark?"#111c2f":"#233950");
+  sky.addColorStop(0,day?"#5b9bd3":"#081324");sky.addColorStop(1,day?"#cfe3ee":dark?"#111c2f":"#233950");
   ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
   // Same stars and town in every comparison, including after resize.
   let seed=27893;
   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   for(let j=0;j<Math.round(W/8);j++){
     const x=rand()*W,y=rand()*horizon;
-    ctx.fillStyle=`rgba(202,224,255,${.1+.44*rand()})`;ctx.fillRect(x,y,1,1);
+    ctx.fillStyle=`rgba(202,224,255,${.1+.44*rand()})`;
+    if(!day)ctx.fillRect(x,y,1,1);
   }
-  ctx.fillStyle="#070c15"; ctx.fillRect(0,horizon,W,H);
+  if(day){
+    for(const [x,y,r] of [[.14,.42,26],[.36,.62,17],[.68,.36,30],[.9,.6,20]]){
+      ctx.fillStyle="rgba(255,255,255,.8)";ctx.beginPath();
+      for(const [dx,dy,k] of [[-1,.12,.6],[-.4,0,.85],[.3,-.06,1],[1,.12,.65]]){
+        const cx=W*x+dx*r*u,cy=horizon*y+dy*r*u,rx=r*k*u*1.4;
+        ctx.moveTo(cx+rx,cy);ctx.ellipse(cx,cy,rx,r*k*u*.4,0,0,2*Math.PI);
+      }
+      ctx.fill();
+    }
+    const land=ctx.createLinearGradient(0,horizon,0,H);
+    land.addColorStop(0,"#a9bba4");land.addColorStop(.18,"#86a06a");land.addColorStop(1,"#5f7f43");
+    ctx.fillStyle=land;
+  } else ctx.fillStyle="#070c15";
+  ctx.fillRect(0,horizon,W,H);
   if(!dark){
     for(let z=1;z>=0;z--){
       const ridge=[[0,horizon+2]];
@@ -84,11 +112,32 @@ function paint(ctx,W,H,key) {
     }
     // Ground cues are for depth perception, separate from the runway lights.
     ctx.save();ctx.globalAlpha=bright ? .28 : 1;
+    if(day){
+      // Patchwork fields give the eye the depth cues that lights give at night.
+      const crops=["#9aa95e","#6d8c4a","#b5a56a","#7c9a55","#a08a5c","#648548"];
+      for(let row=0,z=16000;z>-1300;row++){
+        const depth=z>4000?1500:z>500?700:320;
+        for(let col=-8;col<8;col++){
+          const x=col*420+(row%2)*160;
+          if(Math.abs(x+210)<(z<-600?800:640)&&z<end+300)continue;
+          ctx.globalAlpha=.6;
+          strip(x+10,x+410,z-depth+10,z-10,crops[(row*7+col*5+col*col+40)%crops.length]);
+        }
+        z-=depth;
+      }
+      ctx.globalAlpha=1;
+    }
     for(let i=0;i<16;i++){
       const a=rand()*W, b=horizon+5+rand()*H*.12;
       for(let j=0;j<15;j++){
         const x=a+rand()*W*.12, y=b+rand()*7;
-        if(Math.abs(x-center)>W*.065)bulb([x,y],.35+rand()*.4,"248,198,124",.3);
+        if(Math.abs(x-center)<=W*.065)continue;
+        const r=.35+rand()*.4;
+        if(!day)bulb([x,y],r,"248,198,124",.3);
+        else{
+          ctx.fillStyle=j%3?"#e6e0d2":"#a8684f";
+          ctx.fillRect(x,y,(2+r*3)*u,(1.2+r*1.6)*u);
+        }
       }
     }
     // A lighted service road bends around the approach end. Each edge,
@@ -97,6 +146,7 @@ function paint(ctx,W,H,key) {
     const ground=(pts,c,w=0)=>path(pts.map(([x,z,h])=>surface(x,z,h)),c,w);
     const lamp=(x,z,h=0,c="255,204,139",r=1.15)=>{
       const s=2500*u/(2500+z);
+      if(day)return;
       bulb(surface(x,z,h),Math.max(.44,r*s),c,.44);
     };
     const field=(x,z,w,d,c)=>strip(x-w/2,x+w/2,z,z+d,c);
@@ -156,7 +206,14 @@ function paint(ctx,W,H,key) {
         for(let n=0;n<9;n++){
           const [x,d]=streetAt(208+n*62);
           if(side===1&&Math.abs(x-street(d)[0])<32)continue;
-          if(n%3!==1)lamp(x,d,4,n%2?"246,192,117":"205,214,237",.68+rand()*.24);
+          if(n%3!==1){
+            lamp(x,d,4,n%2?"246,192,117":"205,214,237",.68+rand()*.24);
+            if(day){
+              const [tx,ty]=surface(x,d,9),r=Math.min(W*6.4,H*8.45)*7/(2500+d);
+              ctx.fillStyle="#3f5f34";ctx.beginPath();ctx.arc(tx,ty,r,0,2*Math.PI);ctx.fill();
+              ctx.fillStyle="#5d8044";ctx.beginPath();ctx.arc(tx-r*.25,ty-r*.3,r*.6,0,2*Math.PI);ctx.fill();
+            }
+          }
           if(n%4===3||Math.abs(x)<283)continue;
           const k=d+60+rand()*18;
           const a=x-13,b=x+13;
@@ -187,11 +244,11 @@ function paint(ctx,W,H,key) {
     ctx.fill("evenodd");
   }
   const intensity=bright?1.85:1;
-  for(let z=end-200;z>0;z-=200){
+  if(!day)for(let z=end-200;z>0;z-=200){
     const r=Math.max(.7,1.95*u*2500/(2500+z));
     for(let side of [-1,1])bulb(surface(side*(half+3),z),r*intensity,z>=end-2000?"255,207,93":"223,236,255",bright ? .95 : .65);
   }
-  for(const side of [-1,1]){
+  if(!day)for(const side of [-1,1]){
     const count=half>=75?5:3;
     for(let n=0;n<count;n++){
       const dx=side*(half+3-n*(half*.55/(count-1)));
@@ -199,16 +256,16 @@ function paint(ctx,W,H,key) {
       bulb(surface(dx,0),Math.max(.95,1.65*u)*intensity,"100,245,185");
     }
   }
-  if(key==="rain"||key==="haze"||key==="fog") visibility(ctx,W,H,key,horizon,u,rand);
+  if(key==="rain"||key==="haze"||key==="fog") visibility(ctx,W,H,key,horizon,u,rand,day);
 }
 
 // Contrast falls fastest close to the horizon. Wet glass is at the eye
 // rather than on the terrain. The underlying runway projection stays fixed.
-function visibility(ctx,W,H,key,horizon,u,rand){
+function visibility(ctx,W,H,key,horizon,u,rand,day=false){
   const fog=key==="fog",rain=key==="rain";
   const veil=ctx.createLinearGradient(0,0,0,H);
-  const air=fog?"104,131,156":rain?"61,84,112":"106,129,143";
-  const density=fog ? .93 : rain ? .34 : .81;
+  const air=day?(fog?"214,220,224":rain?"84,95,106":"214,214,206"):fog?"104,131,156":rain?"61,84,112":"106,129,143";
+  const density=fog ? .93 : rain ? (day ? .72 : .34) : .81;
   for(const [at,f] of [[0,.65],[Math.max(0,horizon/H),1],[.5,fog ? .91 : .56],[.8,fog ? .67 : .21],[1,fog ? .35 : .07]]){
     veil.addColorStop(at,`rgba(${air},${density*f})`);
   }
@@ -218,8 +275,9 @@ function visibility(ctx,W,H,key,horizon,u,rand){
       const x=W*rand(),y=H*(.28+rand()*.49);
       ctx.save();ctx.translate(x,y);ctx.scale(2.9,.69);
       const r=H*(.13+rand()*.2),v=ctx.createRadialGradient(0,0,0,0,0,r);
-      v.addColorStop(0,"rgba(147,175,196,.26)");
-      v.addColorStop(1,"rgba(147,175,196,0)");
+      const wisp=day?"246,248,250":"147,175,196";
+      v.addColorStop(0,`rgba(${wisp},${day?.4:.26})`);
+      v.addColorStop(1,`rgba(${wisp},0)`);
       ctx.fillStyle=v;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();
     }
   }
@@ -277,6 +335,29 @@ function widths(ctx,W,H,condition,reference){
   ctx.restore();
 }
 
+// PHAK 17-10, Water refraction. The drop is exaggerated and has no scale.
+// This schematic sits outside the fixed camera view.
+function rainInset(day){
+  const svg=s("svg",{viewBox:"0 0 360 156",role:"img",class:"rain-inset",
+    "aria-label":"Schematic. Rain on the windscreen can make the horizon appear lower than the true horizon. This creates an illusion of being at a higher altitude."});
+  const sky=day?"#4f7fa6":"#1c3048",land=day?"#4d6a3a":"#0a121d";
+  const frameShape="M22 128L14 62Q16 40 44 38H150Q178 40 180 62L172 128Z";
+  svg.innerHTML=box(0,0,360,156,shadow,"none",8)+
+    label(14,24,"Through wet glass",ink,"start",16)+
+    path(frameShape,"none",0,sky)+
+    path("M17.5 96H176.5L172 128H22Z","none",0,land)+
+    path("M70 128L92 104H102L124 128Z","none",0,day?"#3c4247":"#233348")+
+    line(16,64,178,64,day?"#ffffff":blue,2,"6 4")+
+    line(17.5,96,176.5,96,gold,2.6)+
+    arrow(52,69,52,91,gold,2.2,7)+
+    path(frameShape,steel,2.4)+
+    label(97,147,"Not to scale",dim,"middle",13)+
+    line(182,64,194,64,blue,1.5)+label(200,69,"True horizon",blue,"start",16)+
+    line(181,96,194,96,gold,1.5)+label(200,101,"Apparent horizon",gold,"start",16)+
+    label(200,123,"appears lower",dim,"start",14);
+  return svg;
+}
+
 // Keep this cross-section hidden until the learner predicts the error.
 // The camera above never follows the imagined correction.
 function consequence(condition){
@@ -300,7 +381,7 @@ function consequence(condition){
   return svg;
 }
 
-export function mount(host,{initial="black",draft={}}={}){
+export function mount(host,{initial="black",draft={},day=false}={}){
   const F=frame(host,{cls:"night-final",heading:true,corners:{tl:"Final approach",tr:"Same position"}});
   const canvas=h("canvas",{role:"img"}), ctx=canvas.getContext("2d");
   F.stage.append(canvas);
@@ -314,7 +395,8 @@ export function mount(host,{initial="black",draft={}}={}){
   const pick=chips(controls,[["low","Too low"],["high","Too high"]],draft.answer??null,()=>{reference=false;update()},{label:"Predict the error"});
   const profile=h("div",{});
   const guard=h("p",{class:"guard"},"Cross-check altitude and visual glide guidance. Go around if you’re unsure of the approach.");
-  F.explainEl.append(cue,ask,controls,response,profile,guard);
+  const inset=rainInset(day);
+  F.explainEl.append(cue,inset,ask,controls,response,profile,guard);
   F.explainEl.style.display="block";
   let reference=draft.reference??false;
   function feedback(){
@@ -331,18 +413,21 @@ export function mount(host,{initial="black",draft={}}={}){
     const scale=Math.min(2,window.devicePixelRatio||1);
     canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
     ctx.scale(canvas.width/W,canvas.height/H);
-    paint(ctx,W,H,reference?"reference":select.value);
+    paint(ctx,W,H,reference?"reference":select.value,lit());
     if(showWidths())widths(ctx,W,H,select.value,reference);
   }
+  // Keep the reference in the same light as the condition it is compared with.
+  function lit(){return day&&!nightOnly(select.value)}
   function showWidths(){return pick.value&&(select.value==="narrow"||select.value==="wide")}
   function update(){
-    const scene=reference?"Reference runway, level and 100 feet wide, with visible ground lights.":
+    const scene=reference?"Reference runway, level and 100 feet wide, with visible ground "+(lit()?"detail.":"lights."):
       showWidths()?"The near end is "+(select.value==="narrow"?"60":"150")+" ft wide. Your usual runway is 100 ft wide.":illusions[select.value].cue;
     canvas.setAttribute("aria-label",scene+" The airplane is at the same height and distance from the runway in both views.");
     cue.textContent=scene;
+    inset.toggleAttribute("hidden",reference||select.value!=="rain");
     compare.textContent=reference?"Return":"Compare";
     compare.setAttribute("aria-label",reference?"Return to changed view":"Compare with reference runway");
-    F.corner("tr",reference?"Reference":"Same position");
+    F.corner("tr",reference?"Reference":day?(lit()?"Daylight · same position":"Night · same position"):"Same position");
     const condition=illusions[select.value].label.toLowerCase();
     ask.textContent=reference?"The airplane hasn’t moved. What’s the risk back in the "+condition+" view?":"If you followed this impression, where could you end up?";
     feedback();

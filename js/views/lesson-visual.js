@@ -162,6 +162,7 @@ export async function previewVisual(visual,key,choice,options={}) {
   return lessonVisual(visual,[spec],key,{},true);
 }
 
+const openedViews = new Map();
 export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter, fromTeaching}={}, teaching=false) {
   // Only persist deliberate interactions. Never count previewing a diagram as reading.
   const [id, page] = key.split("/");
@@ -229,6 +230,29 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter,
   if (specs.length === 1) return mountViz(el, specs[0]);
   const group = h("div", { class:"switch-lesson-view", role:"group", "aria-label":"Choose illustration" });
   const panes = specs.map(() => h("div", { class:"lesson-pane" }));
+  // Readers often miss the other views. Mark unopened tabs and offer the
+  // next one under the current drawing.
+  const onward = !teaching && h("button", {type:"button", class:"btn ghost next-lesson-view"});
+  const seen = openedViews.get(key) || new Set();
+  if (onward) openedViews.set(key, seen);
+  function markSeen(index) {
+    seen.add(index);
+    [...group.children].forEach((tab,i) => {
+      tab.toggleAttribute("data-unseen", !seen.has(i));
+      if (seen.has(i)) tab.removeAttribute("aria-description");
+      else tab.setAttribute("aria-description","Not opened yet");
+    });
+    const order = specs.map((_,k)=>(index+1+k)%specs.length);
+    const to = order.find(i=>!seen.has(i));
+    onward.hidden = to === undefined;
+    if (onward.hidden) return;
+    onward.textContent = "Also try: " + group.children[to].textContent + " →";
+    onward.onclick = () => {
+      choose(to);
+      group.children[to].focus({preventScroll:true});
+      group.scrollIntoView({block:"start",behavior:"instant"});
+    };
+  }
   const choose = index => {
     // On the first visit to a tab its module may still be in flight.
     // Hold the outgoing space until the new illustration paints.
@@ -243,6 +267,7 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter,
       group.children[i].setAttribute("aria-pressed", String(!pane.hidden));
     });
     if (!next.childElementCount) mountViz(next, specs[index]);
+    if (onward) markSeen(index);
     el.dataset.pane=String(index+1);
     el.dispatchEvent(new Event("lesson-pane"));
   };
@@ -297,6 +322,7 @@ export function lessonVisual(el, specs, key, {exampleIndex, pane, focus, letter,
   }
   specs.forEach((v,i) => group.append(h("button", {type:"button", class:"btn", onclick: () => choose(i)}, views[key]?.[i] || `View ${i + 1}`)));
   el.append(group, ...panes);
+  if (onward) el.append(onward);
   const start = specs[pane] ? pane : saved.tab;
   choose(selected >= 0 ? selected : Number.isInteger(start) && specs[start] ? start : 0);
 }

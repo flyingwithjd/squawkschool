@@ -8,8 +8,8 @@ import { lessonRenderer, releaseLessonRenderer, repaintOnRestore } from "./lesso
 // the wings are ghosted and cut off near the root so the fuselage stays the focus. Only the fuselage structure changes:
 // gold = carries the load, gray = shape / covering only. Labels sit in the four corners of the stage (never over each other)
 // with leader lines to the part they name.
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import * as THREE from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { OrbitControls } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 import { buildPlane } from "./c172-model.js?v=026efb1c50";
 import { buildClassic } from "./classic-models.js?v=026efb1c50";
 import { frame, chips } from "./base.js?v=026efb1c50";

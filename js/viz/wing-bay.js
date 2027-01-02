@@ -1,7 +1,7 @@
 // A cut section of a metal wing, skin removed. PHAK ch. 3, AMT Airframe
 // ch. 1. Illustrative sections and spacing, not a parts drawing of a 172.
 // Same aircraft axes as the structure viewer (+x forward, +z starboard).
-import * as THREE from "three";
+import * as THREE from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 import { GOLD, IVORY } from "./wire-palette.js?v=026efb1c50";
 
 export const members = new Set(["spar","rib","wstr"]);

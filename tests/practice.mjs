@@ -87,7 +87,7 @@ try{
     assert.match(await get(".sf-setting-error").textContent(),/ALT/);
     await click("malt");await check();await step(5);
     assert.equal(await camera(),"all");
-    await btn("Go to Prime");
+    await btn(/^Go to Prime,/);
     await click("pump");await check();await step(7);
     await use(get(".sf-focus"));assert.equal(await camera(),"power");
     await input.press("End");await check();await step(7);
@@ -98,7 +98,7 @@ try{
     await use(get(".sf-btns .ghost"));await step(7);
     assert.equal(await input.inputValue(),"0");
     assert.match(await get(".sf-sequence").textContent(),/1 \/ 2 .*Rich/);
-    await btn("Go to Start");await scanRamp(9);
+    await btn(/^Go to Start,/);await scanRamp(9);
     await drag("key",145,0);await step(10);
     assert.equal(await input.getAttribute("aria-label"),"Mixture");
     await btn("Practice");

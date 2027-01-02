@@ -2,7 +2,7 @@
 // §91.211(a) governs the minimums. Equipment and physiological observations
 // are separate, since choosing a system cannot predict a pilot's response.
 import { relativePressure, pressure } from "./isa.js?v=026efb1c50";
-import { frame, slider } from "./base.js?v=026efb1c50";
+import { frame, slider, chips } from "./base.js?v=026efb1c50";
 import { h, s } from "../core/util.js?v=026efb1c50";
 import { ink,dim,bg,blue,gold,green,fine,muted,line,box,dot,path,label,many,grid,group } from "./plot.js?v=026efb1c50";
 import { steel,metal,edge,bracket,aircraft } from "./drafting.js?v=026efb1c50";
@@ -13,6 +13,17 @@ import { steel,metal,edge,bracket,aircraft } from "./drafting.js?v=026efb1c50";
 // the PHAK 17 table suggests. Keep the two AIM examples separate.
 const lossOfAbility = new Map([[18000, "20–30 min"], [20000, "5–12 min"]]);
 const TUC = new Map([[22000, "5–10 min"], [25000, "3–5 min"], [28000, "2½–3 min"], [30000, "1–2 min"], [35000, "30–60 s"], [40000, "15–20 s"], [45000, "9–15 s"]]);
+// Between rows, borrow the next higher published row. Never interpolate.
+export function nextRow(altitude) {
+  if (altitude<=18000 || lossOfAbility.has(altitude) || TUC.has(altitude)) return null;
+  const aim=altitude<20000;
+  const [at,time]=[...(aim?lossOfAbility:TUC)].find(([row])=>row>altitude)||[];
+  return at ? {at,time,aim} : null;
+}
+// Stops used in the lessons: the 91.211 bands, then published examples.
+const ruleStops=[12500,13000,14500,15500];
+const altitudeStops={study:[0,...ruleStops,20000,25000,35000],systems:[0,5000,10000,...ruleStops,20000]};
+const timeStops=[20,30,31,40];
 // FAA CAMI, Introduction to Aviation Physiology, Oxygen Requirements table.
 // Linear interpolation between rows is illustrative. Do not extrapolate.
 const AIR = [[0,96],[5000,94],[10000,90],[15000,70],[20000,62]];
@@ -146,6 +157,18 @@ export function mount(host, opts={}) {
   F.stage.append(controls,why);
   const heightControl = slider(controls,{label:"Cabin pressure altitude",min:0,max:45000,step:500,value:altitude,fmt:ft,oninput:a=>{altitude=a;update();}});
   const timeControl = slider(controls,{label:"Time at altitude",min:1,max:60,value:minutes,fmt:m=>m+" min",oninput:m=>{minutes=m;update();}});
+  // Each slider keeps its own presets directly beneath it.
+  function presets(control,stops,text,name,kind){
+    const cell=h("div",{class:"oxygen-control"});
+    control.el.before(cell); cell.append(control.el);
+    const set=chips(cell,stops.map(v=>[v,text(v)]),control.value,v=>control.set(v),{label:name});
+    set.el.classList.add("oxygen-presets",kind);
+    return set;
+  }
+  const heightPresets=presets(heightControl,altitudeStops[opts.systems?"systems":"study"],
+    a=>a?a.toLocaleString("en-US"):"0 ft","Altitude presets in feet","oxygen-altitudes");
+  for(const b of heightPresets.el.children)b.setAttribute("aria-label",ft(+b.dataset.v));
+  const timePresets=presets(timeControl,timeStops,m=>m+" min","Time presets","oxygen-times");
   const heading=h("strong"), detail=h("p"), caution=h("p",{class:"oxygen-caution"});
   const hint=h("div",{class:"oxygen-hint"},heading,detail);
   const picker=h("select",{"aria-label":"Compare oxygen delivery"},
@@ -171,6 +194,7 @@ export function mount(host, opts={}) {
     const {band,use,occupants}=oxygenRule(altitude,minutes);
     heightControl.input.setAttribute("aria-valuetext",ft(altitude));
     timeControl.input.setAttribute("aria-valuetext",minutes+" min");
+    heightPresets.set(altitude); timePresets.set(minutes);
     decision.textContent = use===0 ? "No minimum here" :
       use===minutes ? "Full "+minutes+" min" : "Last "+use+" min";
     why.textContent = occupants ? "Above 15,000 ft, provide oxygen to every occupant. Required crew must use it throughout." :
@@ -198,13 +222,17 @@ export function mount(host, opts={}) {
       heading.classList.toggle("oxygen-limit",aboveLimit);
       caution.textContent=advice(altitude);
     } else {
-      const sample=TUC.get(altitude),aim=lossOfAbility.get(altitude);
-      heading.textContent=aim ? "Ability to act at "+ft(altitude) : sample ? "Useful consciousness at "+ft(altitude) : altitude>=20000 ? "No table row at this altitude" : "What can change first?";
-      detail.textContent=aim
+      const sample=TUC.get(altitude),aim=lossOfAbility.get(altitude),next=nextRow(altitude);
+      heading.textContent=aim ? "Ability to act at "+ft(altitude) : sample ? "Useful consciousness at "+ft(altitude) :
+        next ? (next.aim?"Next higher example · ":"Next higher table row · ")+ft(next.at) : "What can change first?";
+      detail.textContent=next
+        ? (next.aim
+          ? "No published figure for "+ft(altitude)+". At "+ft(next.at)+", AIM 8-1-2 warns you can lose the ability to take corrective action in "+next.time+" without supplemental oxygen. Act immediately."
+          : "The PHAK table has no row for "+ft(altitude)+". Its next higher row, "+ft(next.at)+", gives "+next.time+" of useful consciousness without added oxygen. Rapid decompression can shorten this sharply. Never use it as a countdown.")
+        : aim
         ? "AIM 8-1-2 warns you can lose the ability to take corrective action in "+aim+" without supplemental oxygen. Judgment can suffer much sooner. Act immediately."
         : sample
         ? "PHAK example without added oxygen, "+sample+". Rapid decompression can shorten this sharply. Never use it as a countdown."
-        : altitude>=20000 ? "Try 22,000 or 25,000 ft for an example. Ability to act can disappear quickly. Never wait for symptoms."
         : altitude>=12000 ? "Judgment and coordination can deteriorate before the pilot recognizes a problem." :
           "Night vision can suffer as low as 5,000 ft. Symptoms vary from person to person.";
       caution.textContent=advice(altitude);

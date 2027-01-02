@@ -67,6 +67,7 @@ if(process.env.BROWSER){
       await select.selectOption(key);
       assert(await root.locator(".response").isHidden());
       assert.equal(await root.locator(".illusion-profile").count(),0);
+      assert.equal(await root.locator(".rain-inset").isVisible(),key==="rain");
       const scene=await pixels();checks.add(scene.hash);
       await click(".ctrl .chip");
       assert.match(await root.locator(".scene-cue").innerText(),/Reference runway/);
@@ -91,6 +92,16 @@ if(process.env.BROWSER){
     await page.goto(base+"/lesson/gl17/opt");
     await page.waitForFunction(()=>document.querySelector(".night-final select")?.value==="narrow");
     assert(await root.locator(".response").isHidden());
+    // Daylight here, except for the two conditions that need darkness.
+    const daylight=(await pixels()).sum;
+    assert(await root.locator(".rain-inset").isHidden());
+    await select.selectOption("black");
+    assert((await pixels()).sum<daylight/3);
+    await select.selectOption("rain");
+    assert(await root.locator(".rain-inset").isVisible());
+    assert.match(await root.locator(".rain-inset").textContent(),/True horizon.*Apparent horizon/);
+    await click(".ctrl .chip");
+    assert(await root.locator(".rain-inset").isHidden());
     assert.deepEqual(err,[]); await page.close();
     console.log("PASS · nine scenes, compare, both responses and second lesson at",width);
   }

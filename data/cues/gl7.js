@@ -15,7 +15,7 @@ export default {
     ask: "The wind at ridge level is 25 kt from the east across a north–south ridge. Where do you expect sinking air, and how would you approach a pass?",
     at: "Strong wind across a ridge",
     answer: "On the west side, downwind of the crest. Expect rough air above about 20 kt at ridge level. Approach with as much altitude as you can and keep room to turn back.",
-    tips: ["Follow the lower arrows at the coast, then switch to Night. Try Valley the same way, and reverse the wind at Ridge."],
+    tips: ["Follow the lower arrows at the coast, then switch to Night. Try Valley next, and reverse the wind at Ridge."],
   },
   stab: {
     ask: "You have a smooth ride under flat stratus with steady drizzle and hazy air. Is the air stable or unstable, and what would the other kind look like?",

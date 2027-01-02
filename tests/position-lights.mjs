@@ -20,6 +20,22 @@ if(process.env.BROWSER)await diagramTest(async({p,open,press,fit})=>{
   const f=await open("gl15/poslights",".aspect-lights");
   const svg=f.locator("svg");
   await p.evaluate(()=>document.fonts.ready);
+  // The lesson opens on the lights alone and keeps the answer hidden.
+  assert.equal(await f.locator(".light-mode").textContent(),"Explore");
+  assert.deepEqual((await svg.locator("text").allTextContents()).filter(n=>/^(RED|GREEN|WHITE)$/.test(n)),["GREEN","RED"]);
+  assert.equal((await svg.innerHTML()).includes("skyhawk-overhead.webp"),false);
+  assert.equal(await f.locator("input").isVisible(),false);
+  await press(f.locator(".light-reveal"));
+  assert.equal(await f.locator(".caption .big").textContent(),"Toward you");
+  await press(f.locator(".light-mode"));
+  assert.equal(await f.locator("[data-v=lamps]").textContent(),"Lights only");
+  const start=p.url();
+  await press(p.locator("[data-nav=tools]").first());
+  await p.waitForSelector("main[data-page=tools]");
+  await press(p.locator("#page-back"));
+  await p.waitForURL(start);
+  await f.waitFor();
+  assert.equal(await f.locator(".light-mode").textContent(),"Test yourself","A detour keeps the explored view");
   for(const i of ["frame","lamps"]){
     await press(f.locator("[data-v="+i+"]"));
     for(let hdg=0;hdg<360;hdg+=15){

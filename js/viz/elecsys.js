@@ -92,8 +92,8 @@ export function mount(host, {initial} = {}) {
   // frame. Let it own scheduling and pause everything off screen.
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   S3.animate(() => {
-    tickLights(motion.matches ? 100 : performance.now());
-    return !motion.matches && lit();
+    tickLights(motion.matches ? 100 : S3.resting() ? 50 : performance.now());
+    return !motion.matches && lit() && !S3.resting();
   }, { idle: true });
   function update() {
     F.root.dataset.reading = fc;

@@ -326,7 +326,7 @@ export function mount(host, {initial} = {}) {
   sro.observe(strip);
   F.on(()=>{sro.disconnect();cancelAnimationFrame(resizeFrame);});
   // labels follow the camera while it settles after a resize or a view change, then stay put
-  S.setFlow(true, (now) => { if (now < labUntil) labels(); });
+  S.setFlow(true, (now) => { if (now < labUntil || S.resting()) labels(); });
   band(); upd();
   return { destroy: () => { A.stop(); S.destroy(); F.destroy(); } };
 }

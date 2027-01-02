@@ -1,19 +1,19 @@
 import { GOLD, IVORY } from "./wire-palette.js?v=026efb1c50";
 // Fictional airspace model. Every airport is at sea level and the ground
 // is flat. The profile exercise uses the same floors and radii. AIM 3-2.
-import {layers} from "./airspace-data.js?v=026efb1c50";
+import {layers,eBase,aBase} from "./airspace-data.js?v=026efb1c50";
 import { frame, chips } from "./base.js?v=026efb1c50";
 import { placeProjected } from "./label-layout.js?v=026efb1c50";
 import { planeStage } from "./planestage.js?v=026efb1c50";
-import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 const INFO = {
   A:["IFR normally required","From 18,000 ft MSL through FL600 in this example. Only the base of this layer is drawn. Above FL600 the class changes back to E.","AIM 3-2-2 · 14 CFR 91.135"],
   B:["Get an explicit ATC clearance","Follow the gold steps toward the runways. Here the floor drops from 6,000 to 3,000 ft MSL, then to the surface. Every Bravo has its own shape. Check pilot privileges and equipment even if you plan to fly under a shelf.","AIM 3-2-3 · 14 CFR 61.95 · 14 CFR 91.131"],
   C:["Establish two-way contact","For this arrival, call Approach early. The surface area extends 5 NM. From there to 10 NM the floor is 1,200 ft above airport elevation. Both top out 4,000 ft above the airport. Check transponder and ADS-B Out requirements too.","AIM 3-2-4 · 14 CFR 91.130"],
   D:["Establish two-way contact","For this arrival, call Tower before entry. The example extends 2,500 ft above the airport. The actual boundary and hours vary. Look up which class applies when the tower closes.","AIM 3-2-5 · 14 CFR 91.129"],
-  E:["Controlled airspace","For basic VFR, the class alone requires no entry call. Compare the surface area with the surrounding 700 ft and 1,200 ft AGL floors. Class E also fills the space around the other classes up to Class A.","AIM 3-2-6"],
+  E:["Controlled airspace","For basic VFR, the class alone requires no entry call. Compare the surface area with the surrounding 700 ft and 1,200 ft AGL floors. Class E also fills the space around the other classes up to, but not including, 18,000 ft MSL, where Class A begins.","AIM 3-2-6"],
   G:["Uncontrolled airspace","Here Class G starts at the ground and ends where controlled airspace begins. Look under a shelf. Part of that space is Class E. Check height and time of day for the applicable VFR weather minimums.","AIM 3-3 · 14 CFR 91.155"]
 };
 const colors={A:0xb1cae7,B:0x6dbaff,C:0xed90df,D:0x82ceff,E:0xbb9ddb,G:0x75d2bd};
@@ -23,14 +23,16 @@ const GX = [-38, 25], GZ = [-17, 17];   // ground extent
 // airports: [x, z]
 const APT = { B: [-20, 0], C: [5, -8], D: [6, 9], E: [19, 1] };
 // Outlines of shelves. Adjacent volumes share one wall at the step.
+// Class E steps only rise to the next floor and have no lid.
 const SHELLS=Object.entries(layers).flatMap(([k,sections])=>sections.map(([lo,hi,f,t],j)=>
-  [k,APT[k],lo,hi,f,t,sections[j+1]?.[2]??t]));
+  [k,APT[k],lo,hi,f,t,sections[j+1]?.[2]??t??eBase]));
+const RISE=9000;   // height of the arrow tip that points from the E floor toward Class A
 const TAGS={
   A:[["18,000 MSL", [GX[1]-6,Y(18000),GZ[1]]], ["Through FL600 ↑", [GX[1]-6,Y(21500),GZ[1]]]],
   B:[["Top 10,000",[0,10000]],["6,000",[-26,6000]],["3,000",[16,3000]],["Surface",[0,0]]],
   C:[["Top 4,000",[0,4000]],["1,200",[7.5,1200]],["Surface",[0,0]]],
   D:[["Top 2,500",[0,2500]],["Surface",[0,0]]],
-  E:[["1,200",[9,1200]],["700",[-5.2,700]],["Surface",[0,0]]],
+  E:[["1,200",[9,eBase]],["700",[-5.2,700]],["Surface",[0,0]],["Up to 18,000 MSL ↑",[0,RISE]]],
   G:[["Below 1,200",[9,1200]],["Below 700",[-5.8,700]]]
 };
 const LETTER = { A: [GX[0] + 10, Y(19750), 0], B: [APT.B[0], Y(8000), APT.B[1]], C: [APT.C[0], Y(2600), APT.C[1]], D: [APT.D[0], Y(1300), APT.D[1]], E: [2, Y(13000), 0], G: [-4, Y(600), GZ[1] - 2] };
@@ -85,27 +87,45 @@ export function mount(host, {draft={},focus} = {}) {
     shape.lineTo(GX[0],-GZ[1]);
     shape.closePath();
     for(const [name,rings] of Object.entries(layers)){
-      const r=rings.findLast(([,,f,t])=>f<=bottom&&bottom<t)?.[1];
+      const r=rings.findLast(([,,f,t])=>f<=bottom&&bottom<(t??eBase))?.[1];
       if(!r)continue;
       const [x,z]=APT[name],hole=new T.Path();
       hole.absarc(x,-z,r*NM,0,Math.PI*2,false);
       shape.holes.push(hole);
     }
+    if(top===null)return mesh(k,new T.ShapeGeometry(shape,32).rotateX(-Math.PI/2).translate(0,Y(bottom),0));
     const slab=new T.ExtrudeGeometry(shape,{depth:Y(top)-Y(bottom),bevelEnabled:false,curveSegments:32});
     mesh(k,slab.rotateX(-Math.PI/2).translate(0,Y(bottom),0)).userData.blanket=true;
   }
   const borders=[];
-  for(const [k,steps] of [["G",[0,700,1200]],["E",[1200,2500,3000,4000,6000,10000,18000]],["A",[18000,21500]]]){
+  for(const [k,steps] of [["G",[0,700,1200]],["E",[eBase,2500,3000,4000,6000,10000,aBase]],["A",[aBase,21500]]]){
     const lines=box(GX[0],GX[1],Y(steps[0]),Y(steps.at(-1)),GZ[0],GZ[1]);
     borders.push(segs(k==="G"?lines.filter((_,i)=>i%3!==0):lines,K[k].line));
     for(let i=1;i<steps.length;i++)region(k,steps[i-1],steps[i]);
   }
   // The changing height of the Class G ceiling around the far airport.
   segs([...circ(...APT.E,4*NM,Y(700)),...circ(...APT.E,7*NM,Y(700))],K.G.line);
+  // Class E is drawn as one floor across the map. The slabs above it stay
+  // invisible and only catch taps in the open sky.
+  const eFloor=region("E",eBase,null);
+  eFloor.userData.blanket=true;
+  eFloor.material=fill({color:colors.E});
+  const fy=Y(eBase),floorEdge=segs(box(GX[0],GX[1],fy,fy,GZ[0],GZ[1]).filter((_,i)=>i%3===0),K.E.line);
+  // A faint grid on that floor, broken where an airport cuts through it.
+  const holes=Object.entries(layers).map(([k,rings])=>[...APT[k],rings.findLast(([,,f,t])=>f<eBase&&eBase<=(t??eBase))[1]*NM]);
+  const floorGrid=[];
+  const run=(fixed,from,to,alongX)=>{
+    const cuts=holes.map(([x,z,r])=>{const d=fixed-(alongX?z:x),c=alongX?x:z,w=r*r-d*d;return w>0?[c-Math.sqrt(w),c+Math.sqrt(w)]:null;}).filter(Boolean).sort((a,b)=>a[0]-b[0]);
+    const at=v=>alongX?[v,fy,fixed]:[fixed,fy,v];
+    let start=from;
+    for(const [a,b] of [...cuts,[to,to]]){if(a>start)floorGrid.push([at(start),at(a)]);start=Math.max(start,b);}
+  };
+  for(let x=GX[0]+7;x<GX[1];x+=7)run(x,GZ[0],GZ[1],false);
+  for(let z=GZ[0]+6;z<GZ[1];z+=6)run(z,GX[0],GX[1],true);
+  const floorLines=segs(floorGrid,lm({color:colors.E,opacity:.1}));
   const walls=[];
   for(const [k,[cx,cz],ri,ro,f,t,step] of SHELLS){
     const r0=ri*NM,r1=ro*NM,y0=Y(f),y1=Y(t),y2=Y(step);
-    if(k==="E")segs(circ(cx,cz,r1,y1,96),K.G.line);
     if(y2>y0){
       mesh(k,new T.CylinderGeometry(r1,r1,y2-y0,96,1,true).translate(cx,(y0+y2)/2,cz));
       const edge=segs([[[0,y0,0],[0,y2,0]]],K[k].line);
@@ -113,7 +133,7 @@ export function mount(host, {draft={},focus} = {}) {
       world.add(other);
       walls.push({cx,cz,r1,edge,other});
     }
-    for(const y of [y0,y1])mesh(k,new T.RingGeometry(r0,r1,96).rotateX(-Math.PI/2).translate(cx,y,cz));
+    for(const y of t===null?[y0]:[y0,y1])mesh(k,new T.RingGeometry(r0,r1,96).rotateX(-Math.PI/2).translate(cx,y,cz));
     const ls=circ(cx,cz,r1,y0,96);
     if(y1===y2)ls.push(...circ(cx,cz,r1,y1,96));
     if(r0)ls.push(...circ(cx,cz,r0,y0,96));
@@ -126,12 +146,12 @@ export function mount(host, {draft={},focus} = {}) {
   const profiles={};
   const cut=lm({color:GOLD,opacity:1,linewidth:3,depthTest:false});
   for(const k of "BCDE"){
-    const steps=layers[k],rim=steps.at(-1)[1]*NM,top=Y(steps[0][3]);
+    const steps=layers[k],rim=steps.at(-1)[1]*NM,top=Y(steps[0][3]??eBase);
     // Echo keeps going up. Beyond its lowered transition floor the 1,200
     // ft reference continues outwards. It's also the top of Golf here.
     const pairs=k==="E"?[-1,1].map(d=>[[d*rim,top,0],[d*11*NM,top,0]]):[[[-rim,top,0],[rim,top,0]]];
     for(const side of [-1,1])for(const [i,[lo,hi,f,t]] of steps.entries()){
-      const x=hi*NM*side,y=Y(f),next=Y(steps[i+1]?.[2]??t);
+      const x=hi*NM*side,y=Y(f),next=Y(steps[i+1]?.[2]??t??eBase);
       if(lo)pairs.push([[lo*NM*side,y,0],[x,y,0]]);
       pairs.push([[x,y,0],[x,next,0]]);
     }
@@ -139,6 +159,10 @@ export function mount(host, {draft={},focus} = {}) {
     profile.position.set(cx,0,cz);
     profile.renderOrder=6;
   }
+  // An open arrow rises from the E floor toward the base of Class A.
+  const tip=Y(RISE),rise=segs([[[0,Y(3400),0],[0,tip,0]],[[0,tip,0],[-.9,tip-1.3,0]],[[0,tip,0],[.9,tip-1.3,0]]],cut);
+  rise.position.set(APT.E[0],0,APT.E[1]);
+  rise.renderOrder=6;
   // Follow the visible silhouettes when the student turns the model.
   function sidewalls(){
     const p=S.camera.position;
@@ -146,6 +170,7 @@ export function mount(host, {draft={},focus} = {}) {
     if(profiles[key]){
       const [cx,cz]=APT[key];
       profiles[key].rotation.y=Math.atan2(p.x-cx,p.z-cz);
+      rise.rotation.y=profiles[key].rotation.y;
     }
     for(const {cx,cz,r1,edge,other} of walls){
       const dx=p.x-cx,dz=p.z-cz;
@@ -188,7 +213,7 @@ export function mount(host, {draft={},focus} = {}) {
       if(isLetter&&(sel==="E"||sel==="G")){
         const [cx,cz]=APT.E,free=sel==="G",p=S.camera.position;
         const a=Math.atan2(p.z-cz,p.x-cx);
-        where=free?[cx+4.7*Math.cos(a),Y(460),cz+4.7*Math.sin(a)]:[cx,Y(3000),cz];
+        where=free?[cx+4.7*Math.cos(a),Y(460),cz+4.7*Math.sin(a)]:[cx+3.4*Math.sin(a),Y(5800),cz-3.4*Math.cos(a)];
       }
       const q=S.project(where,false);
       if(section){
@@ -204,6 +229,9 @@ export function mount(host, {draft={},focus} = {}) {
     const focused=sel!=="all"&&sel!=="A";
     perimeter.opacity=focused?.12:.44;
     for(const border of borders)border.visible=!focused;
+    rise.visible=sel==="E";
+    floorEdge.visible=sel==="E"||sel==="all"||preview==="E";
+    floorLines.material.opacity=sel==="E"?.2:sel==="all"?.13:.03;
     for(const k of "ABCDEG"){
       const active=k===sel, over=k===preview, broad=k==="E"||k==="A";
       const {line,fill}=K[k];
@@ -223,6 +251,7 @@ export function mount(host, {draft={},focus} = {}) {
       if(k==="E"){
         lowE.color.copy(fill.color);
         lowE.opacity=active?.23:sel==="all"?.078:.02;
+        eFloor.material.opacity=active?.13:over?.12:sel==="all"?.085:.012;
       }
     }
     letters.forEach(t=>{
@@ -236,7 +265,7 @@ export function mount(host, {draft={},focus} = {}) {
   function apply() {
     outline();
     sTags.forEach((t) => t.e.remove()); tags = tags.filter((t) => !sTags.includes(t)); sTags = (TAGS[sel] || []).map(([txt, at]) => tag(txt, at));
-    F.corner("tl",sel==="G"||sel==="E"?"3D · ft AGL":profiles[sel]?"3D · ft MSL":"3D · Practice");
+    F.corner("tl",sel==="E"?"3D · floors ft AGL":sel==="G"?"3D · ft AGL":profiles[sel]?"3D · ft MSL":"3D · Practice");
     F.corner("tr",({B:"10 · 20 · 30 NM",C:"5 · 10 NM",D:"4 NM"})[sel]||"Sea level");
     fit(650);
     if(sel==="all"){
@@ -276,13 +305,13 @@ export function mount(host, {draft={},focus} = {}) {
   S.previewButtons(F.root,b=>K[b.dataset.v]?[b.dataset.v]:null,b=>({name:b.dataset.v}));
   // Fit the selected region or the full area on any stage.
   const cam = new T.PerspectiveCamera(30, 1, 0.1, 4000);
-  // each class gets its own framing: B, C and D zoom in on their shells; E, G and A show the whole block
+  // each class gets its own framing: B, C and D zoom in on their shells; E and A show the whole block
   const FOCUS = { B: [APT.B, 16, Y(10000) + 1.5], C: [APT.C, 6.5, Y(4000) + 1.3], D: [APT.D, 3.95, Y(2500) + 1.2],
-    E: [APT.E, 6.7, Y(4800)], G: [APT.E, 6.7, Y(3900)] };
+    G: [APT.E, 6.7, Y(3900)] };
   function fit(dur = 1) { const r = F.stage.getBoundingClientRect(); if (!r.width) return; cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); const az = AZ, el = r.width < 560 ? 27 : 24;
     const fo = FOCUS[sel], pts = []; let tg;
     if (fo) { const [[cx, cz], R, yt] = fo; tg = [cx, yt * 0.42, cz]; for (const a of [0, 1, 2, 3, 4, 5, 6, 7]) for (const y of [0, yt]) pts.push(new T.Vector3(cx + R * Math.cos(a * Math.PI / 4), y, cz + R * Math.sin(a * Math.PI / 4))); }
-    else { tg = [(GX[0] + GX[1]) / 2, Y(8000), 0]; for (const x of GX) for (const z of GZ) for (const y of [0, Y(21500)]) pts.push(new T.Vector3(x, y, z)); }
+    else { tg = [(GX[0] + GX[1]) / 2, Y(sel==="E"?5000:8000), 0]; for (const x of GX) for (const z of GZ) for (const y of [0, Y(sel==="E"?12000:21500)]) pts.push(new T.Vector3(x, y, z)); }
     let lo = 5, hi = 2000;
     for (let it = 0; it < 30; it++) { const d = (lo + hi) / 2, e = (el * Math.PI) / 180, a = (az * Math.PI) / 180; cam.position.set(tg[0] + d * Math.cos(e) * Math.cos(a), tg[1] + d * Math.sin(e), tg[2] + d * Math.cos(e) * Math.sin(a)); cam.lookAt(...tg); cam.updateMatrixWorld();
       const ok = pts.every((c) => { const q = c.clone().project(cam); return q.z < 1 && Math.abs(q.x) < 0.95 && q.y < 0.76 && q.y > -0.92; }); if (ok) hi = d; else lo = d; }

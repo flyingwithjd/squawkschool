@@ -19,7 +19,7 @@ export function windField(F, parent, { x = 0, y = 0, w = 1600, h = 900, n = 60, 
     if (pending < 33) return;
     draw(pending);
     pending = 0;
-  });
+  }, { ambient: 16000, quiet: true });
   function set(f, speed) {
     const to = (f + 180) * Math.PI / 180;
     const tail = 8 + speed * 1.6;

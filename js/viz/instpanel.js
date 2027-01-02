@@ -2,6 +2,7 @@
 // one group; situation chips change attitude or power: the control instruments (attitude, tachometer) move first and the
 // performance instruments follow a moment later (PHAK 3 / AFH attitude flying). Readings are examples, not POH numbers.
 import { asi, alt, vsi, ai, hi, tc, tach, cdi } from "./round-gauges.js?v=026efb1c50";
+import { dialZoom } from "./dial-zoom.js?v=026efb1c50";
 import { frame, chips } from "./base.js?v=026efb1c50";
 import { h, reduced } from "../core/util.js?v=026efb1c50";
 import { rich } from "../core/rich.js?v=026efb1c50";
@@ -48,19 +49,23 @@ function instrument(grid, k, name, attrs, readout = "", dial) {
   grid.append(h("div",{class:"ip-slot"},cell));
   return cell;
 }
-function zoomUI(F, grid, cells, draft) {
+function zoomUI(F, cells, draft) {
   const hint = h("span",{class:"ip-hint"},"Select a dial to zoom");
-  const back = h("button",{class:"zoom-back",type:"button"},"Full panel");
-  const step = (n, label) => {
-    const btn = h("button",{type:"button","aria-label":label},n<0?"←":"→");
-    btn.onclick = () => {
-      const order = Object.keys(cells);
-      show(order[(order.indexOf(current) + n + order.length) % order.length]);
-    };
-    return btn;
-  };
-  const nav = h("div",{class:"ip-navigation",role:"group"},step(-1,"Previous gauge"),back,step(1,"Next gauge"));
-  const tools = h("div",{class:"ip-tools"}, hint, nav);
+  const zoom = dialZoom(F, {
+    draft, navClass:"ip-navigation",
+    keys:()=>Object.keys(cells),
+    target:key=>cells[key],
+    render(key, nav) {
+      hint.hidden = !!key;
+      for (const [id,cell] of Object.entries(cells)) {
+        cell.classList.toggle("zsel",key === id);
+        cell.setAttribute("aria-pressed",String(key === id));
+        cell.inert = !!key && key !== id;
+      }
+      if (key) nav.setAttribute("aria-label",cells[key].querySelector(".ip-name").textContent);
+    }
+  });
+  const tools = h("div",{class:"ip-tools"}, hint, zoom.nav);
   const caption = F.root.querySelector(".caption");
   caption.setAttribute("role","status");
   for (const item of F.ctrl.querySelectorAll(".chips"))
@@ -68,32 +73,8 @@ function zoomUI(F, grid, cells, draft) {
   const header = h("div",{class:"ip-top"});
   header.append(...F.stage.querySelectorAll(".corner"),tools);
   F.stage.prepend(header);
-  let current;
-  function show(key, restore = false) {
-    const previous = cells[current];
-    current = key;
-    hint.hidden = !!key;
-    nav.hidden = !key;
-    back.classList.toggle("show",!!key);
-    F.stage.classList.toggle("zoomed",!!key);
-    for (const [id,cell] of Object.entries(cells)) {
-      cell.classList.toggle("zsel",key === id);
-      cell.setAttribute("aria-pressed",String(key === id));
-      cell.inert = !!key && key !== id;
-    }
-    if (key) nav.setAttribute("aria-label",cells[key].querySelector(".ip-name").textContent);
-    else if (restore) previous?.focus({preventScroll:true});
-  }
-  for (const [key,cell] of Object.entries(cells)) cell.onclick = () => show(key === current ? null : key);
-  back.onclick = () => show(null,true);
-  F.stage.addEventListener("keydown",e=>{
-    if (e.key === "Escape" && current) {
-      e.preventDefault();
-      show(null,true);
-    }
-  });
-  show(Object.hasOwn(cells,draft.zoom) ? draft.zoom : null);
-  F.on(() => { draft.zoom = current; });
+  for (const [key,cell] of Object.entries(cells)) cell.onclick = () => zoom.toggle(key);
+  zoom.start();
 }
 function powerMode(host,draft,teaching,initial) {
   const F = frame(host, { cls: "instp ipx ippow capin", corners: { tl: "Instrument power", tr: "PHAK 8" } }); F.root.insertBefore(F.ctrl, F.stage);
@@ -138,7 +119,7 @@ function powerMode(host,draft,teaching,initial) {
   function setFail(k) { fail = k; const m = FAIL[k]; paint(); F.caption(m[0], m[1]); F.explain(`${rich(m[2])} <span class="src">PHAK 8</span>`); }
   const failures = chips(F.ctrl, [["none", "All working"], ["vac", "Vacuum failure"], ["elec", "Power lost"], ["ps", "Static blocked"]], fail, (k) => { src = null; sc.set(null); setFail(k || "none"); }, { label: "Failure" });
   F.root.insertBefore(F.root.querySelector(".caption"), F.stage);
-  zoomUI(F, grid, cells, draft);
+  zoomUI(F, cells, draft);
   source(src);
   F.on(() => Object.assign(draft,{src,fail}));
   return { destroy: () => F.destroy() };
@@ -202,7 +183,7 @@ function scanPanel(host,draft,initial){
     F.caption(["Example · 120° heading","Control instruments","Performance instruments"][phase],title);
     F.explain(`<p>${why}</p>`);
   }
-  render();zoomUI(F,grid,cells,draft);
+  render();zoomUI(F,cells,draft);
   return F;
 }
 export function mount(host, opts = {}) {
@@ -259,6 +240,6 @@ export function mount(host, opts = {}) {
   paint(); light();
   F.on(() => Object.assign(draft,{grp,sit}));
   F.on(() => clearTimeout(tmr));
-  zoomUI(F, grid, cells, draft);
+  zoomUI(F, cells, draft);
   return { destroy: () => F.destroy() };
 }

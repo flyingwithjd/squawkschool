@@ -22,7 +22,7 @@ export const ACTIVITIES = {
   // GL1 · Introduction to the Airplane
   "gl1/c172": ["With full tanks, how much fuel can the engine use? Choose 56 gal total to check. Then try High wing. What still needs to clear a post after the nose passes it?"],
   "gl1/axes": ["In Roll, move the slider toward Yoke right. Now choose Yaw and move it toward Right pedal. Watch the wingtips and the nose. How do the two motions differ?"],
-  "gl1/aero": ["Choose Add power and hold altitude. Watch the forward pull (thrust) and the resistance of the air (drag). Which grows first?"],
+  "gl1/aero": ["Choose Add power, then Hold altitude. Watch the forward pull (thrust) and the resistance of the air (drag). Which grows first?"],
   "gl1/subs": ["Select Brakes. Trace the line from the left toe brake to the wheel. What carries the pressure?"],
   "gl1/engine": ["Move Crank slowly from 0° to 720°. Watch the intake and exhaust valves at the top. When the piston squeezes the fuel and air, is either valve open?", "Top dead center (TDC) is where the piston comes closest to the plugs. In Normal, find the spark and the pressure peak on either side of that mark. Now compare Detonation and Preignition."],
   "gl1/build": ["A crease appears in the fuselage skin. Compare Damage on Monocoque and Semimonocoque. What carries the load in each case?", "A wing bends upward in flight. Which members carry that load, and which give the wing its curved shape? Compare Wing spars and Wing ribs.", "A rivet has a dark trail behind it that wasn’t there last week. What could make that trail grow?"],
@@ -37,13 +37,13 @@ export const ACTIVITIES = {
   "gl1/cert": ["You’ve passed the FAA knowledge test. Do you still need a test from your instructor before flying solo? Compare First solo and FAA knowledge test."],
   "gl1/certs": ["With two friends on board, which certificates could work? Compare Sport, Private and Student.", "Your school offers tailwheel training. Does moving from a nosewheel trainer to a tailwheel trainer change the category or class on your certificate? Then try the floatplane."],
   // FW1 · Checklists and Flows
-  "fw1/start": ["In Before start, find both fuel controls. Trace the route from the tanks and say how you’d check each control.", "Compare an unfastened belt after a headset interruption with a bottle rolling under the pedals. What needs attention before engine start?"],
+  "fw1/start": ["In Cockpit, find both fuel controls. Trace the route from the tanks and say how you’d check each control.", "Compare an unfastened belt after a headset interruption with a bottle rolling under the pedals. What needs attention before engine start?"],
   "fw1/sec": ["Follow Shut down. Which control stops the engine? Open Power off to see what still needs to be switched off."],
   // FL1 · Preflight & Ground Ops
   "fl1/pre": ["Check behind a main wheel, then inspect a second component. Which finding would you bring to your instructor, and why?"],
   "fl1/crm": ["Compare the photo request with the traffic report. What would you say to the passenger?"],
   "fl1/taxi": ["Ground says to hold short of Runway 9. As you taxi along Alpha, which lines must the whole airplane stay behind?", "Set the wind to NW. Choose the yoke position for North, then switch to East. Watch which edge of the wing the wind reaches first."],
-  "fl1/run": ["The tower offers Runway 9 instead of 27. The wind is from 270° (west) at 10 knots. What would you check before saying yes?", "Compare the two handbook limits on Run A. Leave the switch readings alone. Now try Run B. What does the Spread line check?"],
+  "fl1/run": ["The tower offers Runway 9 instead of 27. The wind is from 270° (west) at 10 knots. What would you check before saying yes?", "Compare the two handbook limits on Run A. Now try Run B. What does the Spread line check?"],
   // GL2 · Flight Controls, Systems & Limitations
   "gl2/primary": ["Start a right roll with Yoke only. Which way does the nose swing? Compare the gold arrow with the dashed line, then try With rudder.", "For a right roll, should the right aileron rise or fall? Check for a stuck or reversed surface before flight."],
   "gl2/secondary": ["Choose Parked, then Nose up. Find the small tab on the elevator. Switch to In flight with the same trim setting. Which way does the airflow move the elevator?"],
@@ -218,7 +218,7 @@ export const ACTIVITIES = {
   "gl10/chart": ["In B (Bravo), stay at 2,500 ft MSL. Compare 15 NM with 5 NM. The lower number is the floor in hundreds of feet. SFC means the surface. Where would you need clearance?", "Tap the feature that answers each question. A miss gives you a clue. Use Show me for the explanation."],
   "gl10/wx": ["Choose E, below 10,000 ft MSL. Check visibility first, then the required space below, above and beside a cloud. Switch to 10,000 ft MSL or higher. Which cloud distance stays the same?", "Keep the field at 1,000 ft MSL. Lower the base from 3,000 to 2,200 ft AGL. Where did your margin go?"],
   "gl10/sua": ["Compare R (restricted) and A (alert). Which has blue hatching? Look through the other symbols for a match. What else do you need to read?", "R-9901 covers 3,000–8,000 ft MSL, daily 1300–1500Z and by NOTAM. Check with Center for a 5,500 ft crossing at 1630Z, then try a different altitude or time."],
-  "gl10/rules": ["Use −1° and +1° to move the magnetic course from 179° to 180°. Compare it with the heading the pilot flies. Which offered altitudes now work for the route?", "Compare Under in Bravo and Charlie. Select High terrain and change the ground elevation. What matters at 10,000 ft MSL?"],
+  "gl10/rules": ["Use −1° to move the magnetic course from 182° to 179°. Compare it with the heading the pilot flies. Which offered altitudes now work for the route?", "Compare Under in Bravo and Charlie. Select High terrain and change the ground elevation. What matters at 10,000 ft MSL?"],
   // GL11 · Regulations
   "gl11/pic": ["Compare Binds and Free travel. Leave the controls free and choose AD overdue. An AD is an airworthiness directive, a mandatory safety requirement. Does the annual settle both issues?", "Compare ATC priority with a rule deviation. Change the request. Which report has a 48-hour clock?"],
   "gl11/inop": ["In the lower 48, sunset is 19:30 and a position light has failed. Compare parking at 18:45 and 19:45. Which rule changes the decision?", "Compare parking at 18:45 and 19:45 with a failed position light. What changed between those times? Now try 20:15."],
@@ -230,7 +230,7 @@ export const ACTIVITIES = {
   "gl11/priv": ["Start with Our trip. A wet rental includes fuel, so count it once. Switch to Their trip, then Public ad. Keep the bill the same. What changes about the purpose or offer?"],
   "gl11/current": ["In Review, move the last flight review from 24 to 25 calendar months ago. In Passengers, keep the same landings but change the trip to night. Which check does each change affect?"],
   // RG1 · Student Pilot Rules
-  "rg1/elig": ["Open Endorsed student logbook. Check the date of the solo signoff. Now open Medical certificate. For a third-class medical, why does your age on the exam date matter?"],
+  "rg1/elig": ["Open Endorsed student logbook. Check how recent the solo signoff must be. Now open Medical certificate. For a third-class medical, why does your age on the exam date matter?"],
   "rg1/solo": ["Your Cessna 172S solo endorsement is 35 days old. Compare booking a 172S with booking a Piper PA-28-161, then check a 95-day-old entry.", "Compare landing at another airport 18 NM away with returning home after circling a lake 32 NM away. Which flights need more than a local solo endorsement?"],
   "rg1/lim": ["Compare the reported visibility with the limit your instructor wrote in your logbook."],
   // RG2 · Airworthiness and Documents
@@ -288,8 +288,8 @@ export const ACTIVITIES = {
   "gl13/block": ["Choose Climb and try Static blocked. Which gauges disagree with the flight path? Compare Inlet blocked with Inlet + drain.", "Start with Clear. Raise Actual altitude from 3,000 to 3,500 ft. Repeat with Blocked. What does each altimeter show?"],
   "gl13/gyro": ["Press 12 and watch the blue edge tip away. Follow the gold arrow around the ring. How far around is that edge? Reverse the spin and try the same push."],
   "gl13/turn": ["You have 30 seconds to turn 90°. Start at standard rate at 90 KTAS, then try 120 KTAS at the same bank. Will you make the turn in time?"],
-  "gl13/aihi": ["Set Bank to 20° right. Compare the right wing in the rear view with the right end of the white bar on the dial. Now raise Pitch to 10° up. What changes?","Select Steady and reset the gyro. Then try Swing. Find the middle heading without chasing either end."],
-  "gl13/compass": ["Start at Read cards. Find the fixed line where you read your heading. Now choose Turn. Compare a right turn From north with one From south. Does the compass keep up?"],
+  "gl13/aihi": ["Set Bank to 20° right. Compare the right wing in the rear view with the right end of the white bar on the dial. Now raise Pitch to 10° up. What changes?","Select Steady and adjust Heading gyro to match the compass. Then try Swing. Find the middle heading without chasing either end."],
+  "gl13/compass": ["Choose Read cards. Find the fixed line where you read your heading. Now choose Turn. Compare a right turn From north with one From south. Does the compass keep up?"],
   "gl13/oat": ["Pick a stage and an observation. Decide whether the indication makes sense before you check the explanation."],
   // FL11 · Basic Attitude Instrument Flying
   "fl11/cp": ["Start with Climb. Tap Set, predict what the airspeed, altimeter and vertical speed will do, then tap Check. Now try Drift. Which instrument first tips you off that you’re 200 ft high?"],
@@ -310,7 +310,7 @@ export const ACTIVITIES = {
   // GL15 · Night Operations
   "gl15/vision": ["Switch between looking directly at the light and looking just beside it. What stays visible?"],
   "gl15/illus": ["Compare Black hole with the reference view. If you tried to correct the impression, would you end up too low or too high?"],
-  "gl15/poslights": ["Choose Test yourself. Use the steady lights to work out which side of the airplane you’re seeing. Then check the view from above."],
+  "gl15/poslights": ["Use the steady lights to work out which side of the airplane you’re seeing. Choose Show traffic to check the view from above. For more practice, choose Next view or Test yourself."],
   "gl15/apt": ["The lights are already on. Try Jump 5 min. Tap Key the mic seven times in five seconds, then jump again. What do you see each time?", "Step through three flashes. Trace what crosses the river. How much can you see after dark?"],
   "gl15/def": ["In Evening, try 20:15. In Morning, try 05:45. Compare the times for lights, logging night and carrying passengers. Which move when you change the length of civil twilight?", "Both flights total 110 NM. One lands 50 NM from Home at Pine, the other 55 NM away at Ridge. Which qualifies? What if finishing at Bend cuts each trip by 10 NM?"],
   "gl15/equip": ["The red light on the left wingtip is out, but the red beacon still flashes. Which system needs attention? Compare A and P in FLAPS.", "Move the truck across the runway in Synthetic. Then try Sensor and Outside. Which view missed it?"],

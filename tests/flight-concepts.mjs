@@ -45,15 +45,20 @@ for (const [name, path] of Object.entries(PATHS)) {
     assert.equal(cross.p[0], RWL/2);
     assert.equal(cross.p[1], name==="high" ? PA+25 : PA);
     if (name==="high") {
-      // Cross high, clear downwind by about 2 NM, descend wings level,
-      // then make the return turn and enter level (AFH Fig 8-3A).
-      assert.ok((first("descend").p[2]-OFF)*20>=2*6076);
+      // Cross high, clear downwind by about 2 miles, descend wings level,
+      // then make the return turn and curve onto the 45 (AFH Fig 8-3A).
+      const miles=q=>(q.p[2]-OFF)*20/5280;
+      const halfway=right.find(q=>q.p[1]<=PA+12.5);
+      assert.ok(miles(halfway)>1.7&&miles(halfway)<2.4,"descent about 2 miles out");
+      assert.ok(Math.max(...right.map(miles))<3,"compact return");
       const returning=right.filter(q=>q.tag==="turn");
       assert.ok(returning.length>1);
       for(const q of returning)assert.equal(q.p[1],PA);
-      for(const q of right.filter(q=>q.tag==="descend"&&q.p[1]>PA+.01))
-        assert.ok(Math.abs(q.yaw-90)<1e-6&&Math.abs(q.bank)<.01);
+      const descent=right.filter(q=>q.tag==="descend"&&q.p[1]>PA+.01);
+      for(const q of descent)
+        assert.ok(Math.abs(q.yaw-descent[0].yaw)<1e-6&&Math.abs(q.bank)<.01);
       assert.ok(returning.some(q=>Math.abs(q.bank)>3));
+      assert.ok(Math.abs(first("join").yaw+135)<3,"turn ends on the 45");
     }
   }
 }

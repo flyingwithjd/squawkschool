@@ -100,7 +100,8 @@ function section(stage) {
 
 export function mount(host,{initial}={}){
   const {F,svg,draw}=weatherWindow(host,"tsl","One storm cell",251);
-  const clock=sceneClock(F);
+  // One pass through all three stages, then rest.
+  const clock=sceneClock(F,{ambient:10000,canRest:t=>pick!=="auto"||t>=3*secondsPerStage-1,onWake:c=>{if(pick==="auto")c.seconds=0;}});
   let pick=initial?.mode??(reduced()?"cu":"auto");
   const options=order.map(key=>[key,stages[key][0]]);
   if(!reduced()) options.unshift(["auto","Loop"]);

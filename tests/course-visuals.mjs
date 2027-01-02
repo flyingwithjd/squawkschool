@@ -229,6 +229,8 @@ try{
               issues.push(name+" caption overlaps "+text.textContent.slice(0,40));break;
             }
             for(const el of host.querySelectorAll(".ctrl,.explain,.chips,button")){
+              // The leader line drawn outside these tags counts toward scrollWidth.
+              if(el.classList.contains("overfly-tag"))continue;
               if(el.clientWidth>0&&el.scrollWidth>el.clientWidth+3&&/hidden|visible|clip/.test(getComputedStyle(el).overflowX)){
                 issues.push(name+" "+(el.className||el.tagName)+" overflow");break;
               }

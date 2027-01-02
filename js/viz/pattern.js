@@ -9,9 +9,9 @@ import { groundGrid } from "./ground-grid.js?v=026efb1c50";
 import { PATHS, RWL, OFF, XX, BX, PA, outerLimit, build, patternWind } from "./pattern-path.js?v=026efb1c50";
 import { deg } from "./plot.js?v=026efb1c50";
 import { reduced, h } from "../core/util.js?v=026efb1c50";
-import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
 const LEGS = {
   dep: ["Departure", "Climb straight ahead", "Climb along the extended centerline. A tower request to extend upwind keeps you on this line for spacing. Observe published procedures and follow tower instructions. <span class=\"src\">AIM 4-3-3</span>"],
   xw: ["Crosswind", "Near pattern altitude", "At this airport, wait until at least half a mile beyond the departure end and at least 700 ft AGL. That puts you within 300 ft of the 1,000 ft pattern. Level at 1,000 ft and turn downwind. <span class=\"src\">AC 90-66C 11.7 · AIM 4-3-2</span>"],
@@ -21,7 +21,7 @@ const LEGS = {
 };
 const ENTRY = {
   e45: ["45° entry to downwind", "The standard entry", "Arrive at pattern altitude, well clear, and enter the downwind at a 45° angle abeam the midpoint of the runway. A level entry helps you avoid descending onto traffic hidden below you. <span class=\"src\">AC 90-66C 11.3</span>"],
-  high: ["Overfly and return", "Descend well clear", "Cross at 1,500 ft AGL in this example. Scan for higher traffic. Descend well clear of the pattern, then turn at 1,000 ft to return on the 45°. Yield to established traffic. <span class=\"src\">AFH 8</span>"],
+  high: ["Overfly and return", "Descend well clear", "Cross at 1,500 ft AGL in this example. Scan for higher traffic. Descend well clear of the pattern, about two miles out, then turn at 1,000 ft and curve onto the 45°. Yield to established traffic. <span class=\"src\">AFH 8</span>"],
   mid: ["Direct midfield crossing", "An alternate entry", "From the upwind side, cross over midfield at pattern altitude and enter the downwind directly. Do not use it when the pattern is congested. <span class=\"src\">AC 90-66C App A</span>"],
   out: ["Departing the pattern", "Straight out or 45°", "Continue straight out, or exit with a 45° turn in the pattern direction, beyond the departure end and after reaching pattern altitude. <span class=\"src\">AC 90-66C 11.8</span>"],
   si: ["Straight-in", "Discouraged", "The FAA discourages VFR straight-in approaches because your path can converge with traffic turning final. Announce 8 to 10 miles out if flying one. Coordinate with other traffic and follow the right-of-way rules. <span class=\"src\">AC 90-66C 9.11.1</span>"],
@@ -72,7 +72,7 @@ export function mount(host, opts = {}) {
   }
   // the path: solid, dim white; the current (or picked) leg in the accent; corner drop lines show height; an amber line under the airplane
   let side = opts.right ? 1 : -1, mode = opts.entries ? opts.initial?.mode??"e45" : "circuit", pick = "live", P = null, curTag = null;
-  let elapsed = 0, then = null, paused = still;
+  let elapsed = 0, then = null, paused = still, rested = false;
   let ghost = null, faint = null, drops = null, accent = null, entryL = null;
   const pairsOf = (S0, f = () => true) => { const out = []; for (let i = 0; i + 1 < S0.length; i++) if (f(S0[i])) out.push([S0[i].p, S0[i + 1].p]); return out; };
   function kill(l) { if (l) { world.remove(l); l.geometry.dispose(); } }
@@ -80,7 +80,7 @@ export function mount(host, opts = {}) {
   const shadow = segs([[[0, 0, 0], [0, 1, 0]]], mShadow); const shArr = shadow.geometry.attributes.instanceStart.data;
   function rebuild() {
     P = build(PATHS[mode], side);
-    grid.scale.setScalar(mode==="high"?2.6:1);
+    grid.scale.setScalar(mode==="high"?1.8:1);
     grid.position.z=mode==="high"?side*outerLimit/2:0;
     profile.path(P,mode); [ghost, faint, drops, accent, entryL].forEach(kill); accent = null; entryL = null; ghost = null;
     if (mode !== "circuit") ghost = segs(pairsOf(build(PATHS.circuit, side).S), mGhost);
@@ -158,8 +158,9 @@ export function mount(host, opts = {}) {
       const q = S.project(p, false);
       if(mode==="high"){
         const right=e.classList.contains("right");
-        const anchor=e.dataset.k==="cross"?Math.max(79,S.project([BX,18,0],false).x-10):q.x+(right?26:-26);
+        const anchor=e.dataset.k==="cross"?Math.max(79,S.project([BX,18,0],false).x-10):right?Math.min(q.x+26,F.stage.clientWidth-e.offsetWidth-6):q.x-26;
         if(e.dataset.k==="cross")e.style.setProperty("--lead",Math.max(0,q.x-anchor-18).toFixed(1)+"px");
+        else if(right)e.style.setProperty("--lead",Math.max(0,Math.min(17,anchor-q.x-9)).toFixed(1)+"px");
         e.style.transform=`translate3d(${anchor.toFixed(2)}px,${q.y.toFixed(2)}px,0) translate(${right?0:-100}%,-50%)`;
         continue;
       }
@@ -173,7 +174,7 @@ export function mount(host, opts = {}) {
   // Leave room for the wind on the far side of the field and for phone-sized labels.
   const BOX = {
     circuit:[BX-18, XX+18, -84, OFF+58], e45:[BX-18, RWL/2+130, -84, OFF+130],
-    mid:[BX-18, RWL+12, -126, OFF+58], high:[BX-16, XX+185, -146, outerLimit+18],
+    mid:[BX-18, RWL+12, -126, OFF+58], high:[BX-16, XX+230, -146, outerLimit+18],
     out:[-12, XX+130, -84, 140], si:[-252, RWL+10, -84, 40]
   };
   const cam = new T.PerspectiveCamera(34, 1, 0.1, 4000), EL = 69;
@@ -205,7 +206,7 @@ export function mount(host, opts = {}) {
   const phase = h("span", { class:"path-phase" });
   function syncPlay() { play.textContent = paused ? "Play" : "Pause"; S.kick(); }
   function pauseAt(s) {
-    paused = true;
+    paused = true; rested = false;
     elapsed = s;
     then = null;
     // Selecting a leg also works when the timeline is visible but the WebGL
@@ -223,7 +224,7 @@ export function mount(host, opts = {}) {
   play.onclick = () => {
     if (paused && elapsed >= P.len) elapsed = 0;
     if (pick !== "live") follow();
-    paused = !paused;
+    paused = !paused; rested = false;
     then = null;
     syncPlay();
   };
@@ -239,10 +240,11 @@ export function mount(host, opts = {}) {
       // scrubbing distance and speed near the field the same on all routes.
       const z=Math.abs(S.pivot.position.z);
       const away=mode==="high"?Math.min(1,Math.max(0,(z-OFF)/300)):0;
-      elapsed+=Math.min(.15,Math.max(0,(now-then)/1000))*SPEED*(1+3.7*away);
+      elapsed+=Math.min(.15,Math.max(0,(now-then)/1000))*SPEED*(1+2.2*away);
     }
     then = now;
-    if (!paused && elapsed > P.len + (P.loop ? 0 : 45)) elapsed = 0;
+    // Fly the route once, then wait for Play.
+    if (!paused && elapsed > P.len + (P.loop ? 0 : 45)) { elapsed = P.len; paused = rested = true; then = null; syncPlay(); }
     positionAt(Math.min(P.len, elapsed));
     drawTags();
     return !paused;
@@ -276,7 +278,8 @@ export function mount(host, opts = {}) {
     const leg = {dep:[0,(RWL+XX-37)/2], xw:[2,side*OFF/2], dw:[0,RWL/2],
       base:[2,side*OFF/2], final:[0,BX*.41], cross:[2,0]};
     if(mode==="mid")leg.join=[2,0];
-    if(mode==="high"&&tag==="turn")leg.turn=[2,side*1010];
+    if(mode==="high"&&tag==="turn")leg.turn=[0,1e4];
+    if(mode==="high"&&tag==="descend")leg.descend=[1,PA+12.5];
     if(!leg[tag]||mode==="out")return samples[Math.floor(samples.length/2)];
     const [axis,goal]=leg[tag];
     const error=o=>Math.abs(o.p[axis]-goal);
@@ -291,6 +294,7 @@ export function mount(host, opts = {}) {
   const r1 = row(F.ctrl, "Pattern");
   chips(r1, [["-1", "Left traffic"], ["1", "Right traffic"]], String(side), v => {
     side = +v;
+    if (rested) { rested = paused = false; elapsed = 0; then = null; syncPlay(); }
     rebuild();
     fit(740);
     intro();
@@ -304,6 +308,7 @@ export function mount(host, opts = {}) {
       mode = v;
       elapsed = 0;
       then = null;
+      if (rested) { rested = paused = false; syncPlay(); }
       rebuild();
       fit(630);
       intro();
@@ -320,6 +325,7 @@ export function mount(host, opts = {}) {
     setAccent();
     if (v === "live") {
       if (curTag) say(curTag);
+      if (rested) { rested = false; elapsed = 0; }
       paused = false;
       then = null;
       syncPlay();
