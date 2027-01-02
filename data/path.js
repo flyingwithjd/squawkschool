@@ -89,7 +89,7 @@ export const FIRST_LOOK = {
   gl5: { check1: ["gl5v-01", "fg32-1", "fg34-1", "gl5-02"], check2: ["fg08-2", "fg37-1", "fg38-2", "fg40-2"], wrap: ["gl5c-09", "gl5x-01", "gl5x-11", "gl5-15"] },
   gl6: { wrap: ["gl6-13", "gl6-07", "gl6-01"] },
   fl7: { wrap: ["fl7-01", "fl7-02"] },
-  gl7: { check1: ["gl7x-01", "gl7-01", "gl7-05", "gl7x-06", "gl7x-07"], check2: ["gl7p-03", "gl7-10", "gl7-11", "gl7-12", "gl7-19"], check3: ["gl7-21", "gl7-15", "gl7x-15", "gl7x-13", "gl7-16"], wrap: ["gl7n-01", "gl7v-01", "gl7-23", "gl7x-08", "gl7-28"] },
+  gl7: { check1: ["gl7x-01", "gl7-01", "gl7-05", "gl7x-06", "gl7x-07"], check2: ["gl7p-03", "gl7-10", "gl7-11", "gl7-12", "gl7-19"], check3: ["gl7-21", "gl7-15", "gl7x-15", "gl7x-13", "gl7-16"], wrap: ["gl7n-01", "gl7v-01", "gl7-23", "gl7-28", "gl7x-08"] },
   wx3: { wrap: ["wx3-09", "wx3v-01", "wx3-06", "wx3-01"] },
   gl8: { check1: ["gl8n-01", "fg12-1", "fg15-2", "gl8p-08", "gl8x-01"], check2: ["gl8-20", "gl8c-11", "gl8p-04", "fg17-1", "gl8-29"], check3: ["gl8t-08", "gl8x-09", "gl8-24", "gl8p-16", "gl8p-13"], wrap: ["gl8n-06", "gl8x-15", "gl8-01", "gl8x-03", "gl8c-26"] },
   gl10: { check1: ["gl10-01", "gl10-05", "gl10-06"], check2: ["fg20-3", "fg21-1", "fg23-1"], check3: ["gl10-22", "gl10-17", "gl10-21", "gl10-19"], wrap: ["gl10-36", "gl10-37", "gl10-38", "gl10v-01", "gl10-24", "gl10-32"] },
@@ -200,4 +200,6 @@ export const PREVIOUS_PAGES = {
   "rc1-09": "rc1/lost",
   "rc1-10": "rc1/lost",
   "gl14c-30": "gl14/gps",
+  "gl7-30": "gl7/ts",
+  "gl7t-11": "gl7/ts",
 };

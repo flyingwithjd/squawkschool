@@ -118,10 +118,10 @@ try {
   await page.waitForSelector(".cp-intro");
   assert.deepEqual(await buttons.allTextContents(), ["Continue reading"]);
   await page.locator(".kc-detail > summary").click();
-  assert.match(await page.locator(".kc-stat").textContent(), /12 of 132 tried.*Readiness · 6 of 132 \(5%\)/);
-  await checkHelp(".kc-stat", /5%\s+Readiness credit · 6 of 132/, "outside");
+  assert.match(await page.locator(".kc-stat").textContent(), /12 of 137 tried.*Readiness · 6 of 137 \(4%\)/);
+  await checkHelp(".kc-stat", /4%\s+Readiness credit · 6 of 137/, "outside");
   await page.locator(".prog-trig").click();
-  await checkHelp("#lready", /6 of 132/);
+  await checkHelp("#lready", /6 of 137/);
   assert.ok(await page.locator(".prog-menu").isVisible(), "Escape only closes the dialog");
   await page.locator(".prog-trig").click();
   await go("");

@@ -53,7 +53,7 @@ try {
       let pages=0;
       const done=new Set();
       // Use the actual Next buttons, including the stop after the last page.
-      for(let i=0;i<24;i++){
+      for(let i=0;i<25;i++){
         await one(".secnav .pg.next, .cp-btns .btn.pri").first().waitFor();
         const key=new URL(page.url()).pathname.split("/").filter(Boolean).at(-1);
         if (/^\d+$/.test(key)){
