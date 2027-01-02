@@ -311,7 +311,7 @@ export const ACTIVITIES = {
   "gl15/vision": ["Switch between looking directly at the light and looking just beside it. What stays visible?"],
   "gl15/illus": ["Compare Black hole with the reference view. If you tried to correct the impression, would you end up too low or too high?"],
   "gl15/poslights": ["Use the steady lights to work out which side of the airplane you’re seeing. Choose Show traffic to check the view from above. For more practice, choose Next view or Test yourself."],
-  "gl15/apt": ["The lights are already on. Try Jump 5 min. Tap Key the mic seven times in five seconds, then jump again. What do you see each time?", "Step through three flashes. Trace what crosses the river. How much can you see after dark?"],
+  "gl15/apt": ["Step through three flashes. Trace what crosses the river. How much can you see after dark?"],
   "gl15/def": ["In Evening, try 20:15. In Morning, try 05:45. Compare the times for lights, logging night and carrying passengers. Which move when you change the length of civil twilight?", "Both flights total 110 NM. One lands 50 NM from Home at Pine, the other 55 NM away at Ridge. Which qualifies? What if finishing at Bend cuts each trip by 10 NM?"],
   "gl15/equip": ["The red light on the left wingtip is out, but the red beacon still flashes. Which system needs attention? Compare A and P in FLAPS.", "Move the truck across the runway in Synthetic. Then try Sensor and Outside. Which view missed it?"],
   "gl15/prep": ["Compare the two chart lights. Then identify a checkpoint on Route and two hazards on Ramp."],

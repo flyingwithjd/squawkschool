@@ -12,7 +12,7 @@ export default {
 <p>The airplane must also be approved for the maneuver. In the normal category the 172S is limited to non-aerobatic maneuvers. <span class="src">14 CFR 91.303 · C172S POH 2</span></p>
 <h3>Parachutes</h3>
 <p>If you carry anyone other than a crewmember, each occupant must wear an approved parachute before you intentionally exceed <strong>60° of bank</strong> or <strong>30° of pitch</strong> up or down. Exactly 60° or 30° is within the limit, which is why a 45° steep turn with a passenger needs no parachute.</p>
-<p>The rule doesn’t apply when you fly alone, during flight tests for a certificate or rating, or to spins and other maneuvers required for a certificate or rating when given by a flight instructor. Voluntary spin training for a private pilot student isn’t covered by that exemption, since the private certificate doesn’t require spins.</p>
+<p>The rule doesn’t apply when you fly alone, during flight tests for a certificate or rating, or to spins and other maneuvers required for any certificate or rating when a flight instructor gives the training. Because spins are required for the flight instructor certificate, your instructor may teach you spins without parachutes even though the private certificate doesn’t require them. <span class="src">14 CFR 91.307 · FAA Fitzpatrick interpretation, 2018</span></p>
 <p>An emergency parachute carried aboard must have been packed by a certificated rigger within the preceding 180 days if it is made of synthetic materials, or 60 days if any part is natural fiber. <span class="src">14 CFR 91.307</span></p>
 <h3>Flying near other aircraft</h3>
 <ul><li>Never fly so close to another aircraft as to create a collision hazard.</li>

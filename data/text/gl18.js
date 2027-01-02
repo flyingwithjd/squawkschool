@@ -22,7 +22,7 @@ export default {
       body2: `<p><strong>Turn back toward home</strong>, a lighted field 35 NM behind checkpoint A. Your 15 gallons equal 100 minutes of fuel.</p>
 <p>At 90 kt true airspeed, a 15 kt headwind gives you 75 kt toward Birch and 105 kt coming home. Allow eight minutes for the turn and arrival, plus any traffic delay. Turning back at A takes 35 ÷ 105 × 60 = 20 minutes en route. Add eight minutes and you land at 19:55 with 72 minutes of fuel. Flying on seven more minutes adds 8.75 NM, which takes five minutes to retrace. You’d land 12 minutes later, at 20:07, with exactly 60 minutes of fuel.</p>
 <p><strong>Before you commit</strong>, confirm the weather, terrain and runway along the way home, and that any further delay won’t push the landing past 20:30 with a passenger aboard. Ask ATC for help early. If you activated a VFR flight plan, update Flight Service with the change and close the plan after landing. Let anyone meeting you know when workload permits. <span class="src">AIM 2-1, 5-1-3, 5-1-14, 6-2-6 · AFH 11</span></p>
-<p><a href="/lesson/gl15/apt">Practice identifying airport lights →</a></p>`,
+<p><a href="/lesson/ap5/rwy">Practice identifying airport lights →</a></p>`,
       kdr: {k: "The Chart Supplement lists installed lights. Current NOTAMs can flag outages for your arrival.", d: "Compare turning home at A with flying seven minutes farther at 75 kt before turning. At 105 kt on the way back, how many minutes does that add to your trip?", r: "Blue lights mark taxiway edges. Following them to touchdown could put you on a taxiway.", codes: ["PA.VI.C.K1", "PA.XI.A.K2"]} },
   ],
 };

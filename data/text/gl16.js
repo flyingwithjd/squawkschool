@@ -58,7 +58,7 @@ export default {
       body: `<p><strong>[[Aeronautical decision-making|ADM]]</strong> is a structured way to spot a change, judge what it could cost and choose what to do while you still have options. It matters because human factors play a role in about 80% of aviation accidents. Good [[judgment|Judgment]] can be taught. In studies, student pilots trained in decision-making made 10 to 50 percent fewer judgment errors. <span class="src">PHAK 2</span></p>
 <h3>Set a decision point before you leave</h3>
 <p>A [[decision point|Decision point]] pairs a place with a limit and an action: “At the river I’ll recheck the arrival time. If we can’t land by our 17:30 daylight cutoff, we’ll stop at the nearer field.” Pick a point where the backup is still easy to reach.</p>
-<ul><li><strong>Expect the pull to continue.</strong> <strong>Plan continuation bias</strong> is the unconscious urge to stick with the original plan despite signs that it should change. It grows stronger as you near your destination. A limit fixed on the ground keeps you from renegotiating in the air. The next page shows <a href="/lesson/gl16/mins">how to build those limits</a>.</li>
+<ul><li><strong>Expect the pull to continue.</strong> <strong>Plan continuation bias</strong> is the unconscious urge to stick with the original plan despite signs that it should change. It grows stronger as you near your destination. <span class="src">FAA Safety Briefing, CFIT and Plan Continuation Bias</span> A limit fixed on the ground keeps you from renegotiating in the air. The next page shows <a href="/lesson/gl16/mins">how to build those limits</a>.</li>
 <li><strong>Tell people the backup.</strong> When your friend already knows about the nearer field, landing there is part of the plan.</li>
 <li><strong>Prepare early.</strong> Have the backup’s frequencies and runway ready before takeoff. Near the pattern you need that attention for traffic. If ATC calls while you’re busy, keep flying and ask for time.</li>
 <li><strong>Review the choice afterward.</strong> Judge it by what you knew at the river. A safe landing after pushing past a limit makes the same gamble feel safer next time.</li></ul>
@@ -170,7 +170,7 @@ export default {
 <li><strong>Evaluate</strong> the effect. If visibility on the new route keeps falling, the action failed and the loop starts over.</li></ol>
 <p><strong>Don’t skip the first D.</strong> In one PHAK example, an examiner simulated a right engine failure in a twin. The pilot assumed it was the left engine, the one usually emphasized in training, and shut down the good engine. The lesson for any airplane is to identify what actually changed before acting on an assumption. <span class="src">PHAK 2</span></p>`,
       viz: {type: "mnemo", opts: {set: "decide"}},
-      body2: `<p><strong>Automatic or [[naturalistic decision-making|Naturalistic decision-making]]</strong> draws on training and experience. When there’s no time to compare plans, a pilot recognizes a familiar pattern, quickly pictures how one response would play out and acts on the first workable option. Pilots typically use it when a situation needs immediate action and no existing procedure covers it. In an FAA example, a large bird crossed a jet’s departure path. The pilot, who knew of an earlier bird strike, held the airplane on the runway a few seconds longer and passed under the bird. This kind of judgment doesn’t replace memory items or a checklist. For a power loss just after takeoff in a 172S, lower the nose to hold 70 KIAS with flaps up or 65 KIAS with flaps down. <span class="src">PHAK 2 · RMH 8 · C172S POH 3</span></p>
+      body2: `<p><strong>Automatic or [[naturalistic decision-making|Naturalistic decision-making]]</strong> draws on training and experience. When there’s no time to compare plans, a pilot recognizes a familiar pattern, quickly pictures how one response would play out and acts on the first workable option. Pilots typically use it when a situation needs immediate action and no existing procedure covers it. In an FAA example, a large bird crossed a jet’s departure path. The pilot, who knew of an earlier bird strike and had clear runway ahead with no obstacles, held the airplane on the runway a few seconds longer and passed under the bird. This kind of judgment doesn’t replace memory items or a checklist. For a power loss just after takeoff in a 172S, lower the nose to hold 70 KIAS with flaps up or 65 KIAS with flaps down. <span class="src">PHAK 2 · RMH 8 · C172S POH 3</span></p>
 <p><strong>Context changes the urgency.</strong> A cabin door that pops open on a clear day is a minor problem. The same event in cloud, while copying an amended clearance, adds real workload. Either way, fly the airplane, leave the door alone, tell ATC to stand by if needed and land as soon as practicable. <span class="src">PHAK 2 · AFH 18</span></p>
 `,
       kdr: {k: "The two Es in DECIDE ask how urgently you need to act and how well your action worked.", d: "You diverted as landmarks began to fade. What two observations would tell you the new route is safer?", r: "Power loss just after takeoff leaves little time to compare options. Aircraft control and trained immediate actions come first.", codes: ["PA.I.H.K4"]} },
@@ -236,7 +236,7 @@ export const reasoning = {
   "frat": {
   "question": "Short sleep and a night arrival are 3 points each on this example form. What happens to the total if you’re also rusty, and which single fix helps most?",
   "why": "The total rises from 6 to 9, into the high range. Flying tomorrow helps most because it fixes two items: you sleep and arrive in daylight, leaving 4 points. An instructor alone only trims the rustiness item and leaves 7.",
-  "change": "Low clouds are forecast too, and you apply both fixes. Where does the score end up?",
+  "change": "Gusty winds are forecast too, and you apply both fixes. Where does the score end up?",
   "answer": "It falls from 13 to 3, in the low range. Waiting until tomorrow covers sleep, daylight and weather, and the instructor covers your lack of recent practice.",
   "find": "FRAT,flight risk assessment tool,risk assessment form,risk score,numerical FRAT,narrative FRAT,cumulative risk,combined hazards",
   "source": "RMH 3 · RMH 4 · PHAK 2 Fig 2-6"
@@ -334,7 +334,7 @@ export const reasoning = {
     "source": "RMH 6 · AIM 2-3",
   },
   "att": {
-    "question": "Two pilots fly an aggressive approach. One wants to impress listeners on the radio. The other says overruns happen to sloppier pilots. What should each one tell themselves?",
+    "question": "Two pilots fly an aggressive approach. One wants to impress listeners on the radio. The other says overruns only happen to other people. What should each one tell themselves?",
     "why": "The first needs “Taking chances is foolish,” the antidote for macho. The second needs “It could happen to me,” the antidote for invulnerability. The action is the same, so only the motive tells you which antidote fits. Both should fly a normal, stabilized approach or go around.",
     "change": "The pilot says the passenger has already made the decision. What thought would help?",
     "answer": "That sounds like resignation. Identify one choice the pilot still controls, such as delaying the flight. Explain that choice to the passenger.",
@@ -399,6 +399,6 @@ export const reasoning = {
     "change": "At the river your arrival estimate slips to 17:45. What did telling your friend about the backup airport change?",
     "answer": "It removes some pressure to continue. Keep the cutoff and use a suitable alternative. Briefing the friend hasn’t altered the arrival time.",
     "find": "aeronautical decision making, ADM, decision point, good judgment, personal cutoff, external pressure, diversion trigger, plan continuation",
-    "source": "PHAK 2 · Risk Management Handbook · AC 60-22",
+    "source": "PHAK 2 · Risk Management Handbook · AC 60-22 · FAA Safety Briefing, CFIT and Plan Continuation Bias",
   },
 };

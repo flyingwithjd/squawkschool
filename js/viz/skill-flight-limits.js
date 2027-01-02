@@ -30,14 +30,22 @@ function chute(k,bank,pitch,reveal=true){
   let s=dot(cx,cy,R,"#111b28",muted,1.5);
   const arc=(a0,a1,col)=>{const p=a=>[cx+R*Math.sin(rad(a)),cy-R*Math.cos(rad(a))];const [x0,y0]=p(a0),[x1,y1]=p(a1);return path(`M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}`,col,5);};
   if(reveal)s+=arc(60,90,red)+arc(-90,-60,red);
-  s+=group(path("M-52 0H52M0 -6V-26M-14 -22H14",c,4)+dot(0,0,10,bg,c,3),cx,cy,bank);
+  if(reveal)s+=line(cx,cy-R-6,cx,cy-R+6,ink,2);
+  s+=group(path("M0 -26V-58",c,2)+path("M-6 -56L0 -66 6 -56Z",c,1,c)+path("M-52 0H52M0 -6V-26M-14 -22H14",c,4)+dot(0,0,10,bg,c,3),cx,cy,bank);
   s+=label(cx,26,"Bank "+bank+"°",ink,"middle",14);
   const px=268,py=128;
   s+=line(px-70,py,px+70,py,muted,1.5,"4 4");
   if(reveal)s+=line(px,py,px+75*Math.cos(rad(30)),py-75*Math.sin(rad(30)),red,2,"5 4")+label(px+70,py-50,"30°",red,"middle",13);
   s+=side(px,py,pitch,1.3,c)+label(px,26,"Pitch "+pitch+"°",ink,"middle",14);
   if(reveal)s+=label(cx,214,"Limit 60°",dim,"middle",13);
-  s+=label(180,236,["Passenger aboard","Pilot alone","Required spin training"][k],dim,"middle",13);
+  s+=label(180,236,["Passenger aboard","Pilot alone"][k],dim,"middle",13);
+  return s;
+}
+function spin(){
+  let s=path(Array.from({length:61},(_,i)=>(i?"L":"M")+(170+26*Math.sin(i/60*4*Math.PI)).toFixed(1)+" "+(44+i*1.4).toFixed(1)).join(""),green,2);
+  s+=side(180,172,-50,1.2,green);
+  s+=label(180,26,"Spin training",ink,"middle",14);
+  s+=label(180,236,"Student with a flight instructor",dim,"middle",13);
   return s;
 }
 const forms=["Agreed","Unplanned","For hire"];
@@ -50,6 +58,7 @@ function form(k,reveal=true){
   return s;
 }
 const hide=(ctl,m)=>({...ctl,hide:v=>v.m!==m});
+const angle=ctl=>({...ctl,hide:v=>v.m!==1||v.k===2});
 const cases=[
   ()=>trial(aero(0,1200,10,false),"Aerobatics at 1,200 ft AGL over open country in 10 SM visibility.","A pilot plans aerobatics here. What is the problem?",
     "It’s below 1,500 ft AGL","Aerobatic flight is prohibited below 1,500 ft above the surface.",
@@ -76,8 +85,8 @@ export default {
     hide(range("h","Lowest altitude",500,4000,100,2500,v=>num(v)+" ft AGL"),0),
     hide(range("v","Visibility",1,10,1,6,v=>v+" SM"),0),
     hide(choice("k","Who is aboard",crews,0),1),
-    hide(range("b","Bank",0,90,5,45,v=>v+"°"),1),
-    hide(range("p","Pitch up",0,45,5,10,v=>v+"°"),1),
+    angle(range("b","Bank",0,90,5,45,v=>v+"°")),
+    angle(range("p","Pitch up",0,45,5,10,v=>v+"°")),
     hide(choice("f","Situation",forms,0),2)],
   scene(v){
     if(v.m===0){
@@ -87,11 +96,12 @@ export default {
         why:why.length?why.join(" "):"You’re at or above 1,500 ft AGL with at least 3 SM visibility, clear of towns, surface areas and airways."};
     }
     if(v.m===1){
+      if(v.k===2)return {art:spin(),desc:"A student practicing spins with a flight instructor.",title:"Exempt: spin training",
+        why:"Spins and other maneuvers required for any certificate or rating are exempt when a flight instructor teaches them, even to a private pilot student. Aerobatics that no certificate requires still need parachutes."};
       const over=v.b>60||v.p>30;
       const [title,why]=!over?["No parachutes required","The maneuver stays within 60° of bank and 30° of pitch. Exactly 60° or 30° is still allowed."]
         :v.k===0?["Everyone must wear a parachute","Beyond 60° of bank or 30° of pitch with anyone other than a crewmember aboard, each occupant needs an approved parachute."]
-        :v.k===1?["No parachute required when alone","The parachute requirement applies only when carrying a person other than a crewmember."]
-        :["Exempt: required training","Spins and other maneuvers required for a certificate or rating are exempt when given by a flight instructor."];
+        :["No parachute required when alone","The parachute requirement applies only when carrying a person other than a crewmember."];
       return {art:chute(v.k,v.b,v.p),desc:`${crews[v.k]}, bank ${v.b} degrees, pitch ${v.p} degrees.`,title,why};
     }
     const [title,why]=[["Formation allowed","Each pilot in command agreed to the formation beforehand."],

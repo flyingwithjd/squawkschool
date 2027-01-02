@@ -109,7 +109,6 @@ export const CHECKS = {
   "gl14/lost/chartread": ["Which extra clues help distinguish two similar stretches of road?", "Look for a matching rail crossing and an airport in the expected direction. Their arrangement narrows the possible locations."],
   "gl14/lost/worked": ["In daylight, which intercept signal means follow and which lets you proceed?", "Rock your wings to acknowledge either signal. Follow the jet’s slow level turn after its wing rock and your acknowledgment. An abrupt climbing turn away of at least 90° without crossing your flight path means you may proceed."],
   // Night flight
-  "gl15/apt/obstruction": ["What hazard extends between the two lighted supports?", "Power lines span the river. Trace the wires between the banks. The low lights give only an approximate indication of the lowest point.", "the hanging wire span"],
   "gl15/equip/vision-systems": ["Why could a vehicle be missing from an otherwise accurate synthetic runway image?", "The display draws the runway from stored data and aircraft position. A vehicle that arrived moments ago may be absent from that data."],
   "gl15/land/lights": ["On final over dark ground, what can the four-light PAPI tell you about your approach?", "Fewer ground lights can make height hard to judge. Once aligned with the runway, two whites and two reds indicate the glidepath. Cross-check your altitude and position too."],
   // Decisions and human factors

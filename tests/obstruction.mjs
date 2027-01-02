@@ -6,16 +6,14 @@ const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
 
 await diagramTest(async({p,open,press,fit})=>{
   await p.clock.install();
-  const lights=await open("gl15/apt",".viz.airport-lighting");
+  const lights=await open("ap5/bcn",".viz.airport-lighting");
   const level=()=>lights.locator(".lt-runway-lamps").getAttribute("opacity");
   assert.equal(await level(),"0.58");
   assert.match(await lights.locator(".lt-count").innerText(),/unknown/);
   await fit(lights);
   await p.clock.fastForward(65000);
   assert.equal(await level(),"0.03");
-  const tabs=p.locator(".switch-lesson-view button");
-  await press(tabs.last());
-  const art=p.locator(".obstruction");
+  const art=await open("gl15/apt",".obstruction");
   const panel=art.locator(".stage svg");
   const next=art.getByRole("button",{name:"Next flash"});
   const pick=key=>press(art.locator('button[data-v="'+key+'"]'));
@@ -85,7 +83,7 @@ await diagramTest(async({p,open,press,fit})=>{
   assert.ok(await jump.isDisabled());
   assert.equal(await level(),"0.03");
   assert.equal(await remaining(),"");
-  await p.goto(base+"/teach/gl15/apt");
+  await p.goto(base+"/teach/ap5/bcn");
   const first=p.locator(".teaching .airport-lighting");
   await first.locator(".mic").waitFor();
   assert.equal(await level(),"0.58");
@@ -96,7 +94,7 @@ await diagramTest(async({p,open,press,fit})=>{
   assert.equal(await level(),"1");
   await p.clock.fastForward(6000);
   assert.equal(await level(),"0.03");
-  await press(tabs.last());
+  await p.goto(base+"/teach/gl15/apt");
   await art.waitFor();
   assert.equal(await art.locator(".explain:visible").count(),0);
   await press(p.locator(".teach-prompts summary").first());

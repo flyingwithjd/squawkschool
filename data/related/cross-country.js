@@ -249,7 +249,7 @@ export default {
     ["gl14/calc", "How much fuel does a six-minute delay use at nine gallons an hour?", "Six minutes is a tenth of an hour. At 9 gal/h that’s 0.9 gallon. Compare 100 NM with 110 NM at 100 kt to see the extra six minutes in the fuel plan.", 1, {mode:"fuel", gph:9, gs:100, dist:100}]
   ],
   "gl18/how": [
-    ["gl15/apt", "The beacon works. Why might I still need to activate the runway lights?", "The beacon helps you find the airport. Here seven clicks on the published frequency within five seconds bring working runway lights up to high. MIRL U/S means the runway edge lights are out of service.", 1, {inUse:false}]
+    ["ap5/bcn", "The beacon works. Why might I still need to activate the runway lights?", "The beacon helps you find the airport. Here seven clicks on the published frequency within five seconds bring working runway lights up to high. MIRL U/S means the runway edge lights are out of service.", 1, {inUse:false}]
   ],
   "gl19/what": [
     ["wx4/eff", "How could a headwind help me clear a ridge while costing me fuel to get there?", "At the same climb rate, lower groundspeed gives you more minutes to climb per mile. Those extra minutes cost fuel. A downdraft near the ridge can erase the climb advantage.", 2, {"gs":75}],

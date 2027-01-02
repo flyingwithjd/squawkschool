@@ -35,7 +35,6 @@ const views = {
   "gl8/brief": ["Return trip", "Call Flight Service"],
   "gl8/adv": ["G-AIRMET","Convective SIGMET"],
   "gl8/atcwx": ["Radar reports","Hidden storm"],
-  "gl15/apt": ["Airport lights","Towers & wires"],
   "gl15/land": ["Find the runway","Glidepath"],
   "gl15/equip": ["Night equipment","Three views"],
   "gl4/radar": ["Radar & ADS-B", "Handoff"],

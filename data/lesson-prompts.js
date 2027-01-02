@@ -308,7 +308,7 @@ export const PROMPTS = {
   "gl15/vision": ["Why might a dim light be easier to see if you look slightly to one side?", "Off-center"],
   "gl15/illus": ["On final over dark water, the runway is brightly lit but you see few other lights. How could that affect your approach?", "On a Black hole approach"],
   "gl15/poslights": ["Flying north, you see only the red position light of an airplane crossing directly ahead. Which side do you see? Which way is it crossing?", "Only red"],
-  "gl15/apt": ["Which color marks the threshold from your direction, and which marks the far end?", "Runway ends"],
+  "gl15/apt": ["Approaching at night, you see the pilot-controlled runway lights already on. What do you do about them, and why?", "Keep the lights on."],
   "gl15/def": ["Sunset is 19:30. Civil twilight ends at 20:00. Does a 20:15 full stop count for logging night time and for night passenger currency?", "Passenger currency has a special window"],
   "gl15/equip": ["Which items belong in your personal night kit, and which belong on the airplane’s equipment list?", "The airplane."],
   "gl15/prep": ["Which checkpoints would you expect to recognize after dark, and why?", "Plan your checkpoints."],

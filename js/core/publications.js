@@ -18,6 +18,7 @@ const references = [
   [/FAA-H-8083-1B\b/i, "balance", "FAA Weight & Balance Handbook", "Weight and balance computations", "sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-1.pdf#page=52"],
   [/AC 91-73B\b/i, "taxi", "AC 91-73B", "Safe taxi procedures for general aviation", "documentLibrary/media/Advisory_Circular/AC_91-73B_Editorial_Update.pdf#page=6"],
   [/FAA JO 7110\.10, Ch 8/i, "pirep-order", "FAA Flight Services 8-1", "Pilot reports and urgent reports", "air_traffic/publications/atpubs/fs_html/chap8_section_1.html#8-1-3"],
+  [/FAA Fitzpatrick interpretation, 2018/i, "fitzpatrick", "FAA Fitzpatrick interpretation", "Spin training without parachutes", "about/office_org/headquarters_offices/agc/practice_areas/regulations/interpretations/Data/interps/2018/Fitzpatrick-Spartan_College_2018_Legal_Interpretation.pdf"],
   [/FAA McCreary interpretation, 2018/i, "mccreary", "FAA McCreary interpretation", "Performing preventive maintenance and approving return to service", "media/11131#page=1"],
   [/FAA Sunglasses for Pilots/i, "sunglasses", "FAA Sunglasses for Pilots", "Lens considerations in the cockpit", "pilots/safety/pilotsafetybrochures/Sunglasses.pdf"],
   [/MOSAIC addendum|PHAK Addendum .*MOSAIC/i, "mosaic-update", "PHAK MOSAIC addendum", "Sport pilot and light-sport updates", "regulations_policies/handbooks_manuals/aviation/PHAK_Addendum_%28MOSAIC%29.pdf"],
@@ -50,9 +51,11 @@ const references = [
   [/FAA Order 7930\.2U/i, "notam-order", "FAA Order 7930.2U", "Notice to Airmen", "air_traffic/publications/atpubs/notam_html/index.html"],
   [/FAA Managing Distractions/i, "distractions", "Managing Distractions", "Aviate, navigate, communicate", "sites/faa.gov/files/2022-01/Managing%20Distractions.pdf#page=2"],
   [/FAA Safety Briefing Jul\/Aug 2013/i, "brief1307", "FAA Safety Briefing", "Passenger briefing and traffic calls", "sites/faa.gov/files/2022-01/JulAug2013.pdf#page=18"],
+  [/FAA Safety Briefing, CFIT and Plan Continuation Bias/i, "brief-pcb", "FAA Safety Briefing", "CFIT and plan continuation bias", "newsroom/safety-briefing/cfit-and-plan-continuation-bias"],
   [/FAA Safety Briefing,? Mar\/Apr 2024/i, "brief2403", "FAA Safety Briefing", "True and magnetic wind directions", "sites/faa.gov/files/Safety_Briefing_MarApr2024.pdf#page=24"],
   [/FAA Guide for Aviation Medical Examiners · Do Not Issue/i, "ame-dni", "FAA medications", "AME guide · Do Not Issue medications", "ame_guide/media/DNI_DNF_tables.pdf#page=2"],
-  [/FAA AME Guide/i, "ame", "FAA medications", "FAA guidance for pilots · Over-the-counter medications", "pilots/medical_certification/media/OTCMedicationsforPilots.pdf#page=3"],
+  [/FAA AME Guide blood donation/i, "ame-blood", "FAA AME Guide", "Recovery after blood donation", "ame_guide/app_process/exam_tech/item48/amd/bd"],
+  [/FAA AME Guide(?! blood donation)/i, "ame", "FAA medications", "FAA guidance for pilots · Over-the-counter medications", "pilots/medical_certification/media/OTCMedicationsforPilots.pdf#page=3"],
   [/FAA OTC Medications Reference Guide/i, "otc-pilots", "FAA OTC guide", "Over-the-counter medicines and pilot waiting times", "pilots/medical_certification/media/OTCMedicationsforPilots.pdf#page=2"],
   [/FAA CAMI cold survival/i, "cami-cold", "FAA CAMI", "Basic Survival Skills for Aviation · Coldland survival", "pilots/training/airman_education/media/CAMISurvivalManual.pdf#page=50"],
   [/FAA CAMI, Introduction/i, "cami-phys", "FAA CAMI", "Introduction to Aviation Physiology", "sites/faa.gov/files/2022-11/Intro_Aviation_Physiology.pdf"],
@@ -226,6 +229,7 @@ export function parseSrc(str, {paragraphs=false}={}) {
   if (/NWS SPC Convective Outlook/i.test(s)) add("spc","Weather",2,"SPC","Convective outlook categories","https://www.weather.gov/media/cae/SPCProductReferenceSheet.pdf");
   if (/FAA risk management\b/i.test(s) && !out.has("rmh")) add("rmh","RMH",0,"RMH",BOOKS.RMH,riskURL);
   if (/NOAA JetStream/i.test(s)) add("hail","Weather",8,"NOAA JetStream","Hail formation and growth","https://www.noaa.gov/jetstream/hail");
+  if (/FAA-H-8083-6\b/i.test(s)) add("aah3","FAA",74,"Advanced Avionics Ch 3","Navigation · FAA-H-8083-6, archived by GovInfo","https://www.govinfo.gov/content/pkg/GOVPUB-TD4-PURL-gpo46261/pdf/GOVPUB-TD4-PURL-gpo46261.pdf#page=25");
   if (/TCDS 3A12/i.test(s)) add("tcds-3a12","FAA",71,"TCDS 3A12","Type certificate data sheet · Cessna 172 series","https://drs.faa.gov/api/content/alf/6570f548-f7a0-42dc-8bf5-d7941aee0fed");
   if (/GUMPS training aid/i.test(s)) add("gumps","FAA",72,"FAA Safety Briefing","GUMPS landing check",gumpsRef);
   if (/OSHA SDS QuickCard/i.test(s)) add("sds","Health",6,"OSHA","Safety data sheets","https://www.osha.gov/sites/default/files/publications/OSHA3493QUICKCARDSAFETYDATASHEET.pdf");
