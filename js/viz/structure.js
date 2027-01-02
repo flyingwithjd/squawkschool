@@ -1,20 +1,20 @@
-import {wingBay, members, labels as wingLabels, view as wingView} from "./wing-bay.js?v=026efb1c50";
-import {contextWire} from "./airframe-wire.js?v=026efb1c50";
-import { partButtons } from "./part-preview.js?v=026efb1c50";
-import { GOLD, IVORY } from "./wire-palette.js?v=026efb1c50";
-import { lessonRenderer, releaseLessonRenderer, repaintOnRestore } from "./lesson-renderer.js?v=026efb1c50";
+import {wingBay, members, labels as wingLabels, view as wingView} from "./wing-bay.js?v=c2f8d58401";
+import {contextWire} from "./airframe-wire.js?v=c2f8d58401";
+import { partButtons } from "./part-preview.js?v=c2f8d58401";
+import { GOLD, IVORY } from "./wire-palette.js?v=c2f8d58401";
+import { lessonRenderer, releaseLessonRenderer, repaintOnRestore } from "./lesson-renderer.js?v=c2f8d58401";
 // Fuselage construction in 3D: truss, monocoque, semimonocoque (PHAK FAA-H-8083-25C Ch 3; AMT Airframe FAA-H-8083-31 Ch 1).
 // A light high-wing airplane in 3/4 view (the View slider turns it). The cowling, tail, gear and prop are solid context in thin ink;
 // the wings are ghosted and cut off near the root so the fuselage stays the focus. Only the fuselage structure changes:
 // gold = carries the load, gray = shape / covering only. Labels sit in the four corners of the stage (never over each other)
 // with leader lines to the part they name.
-import * as THREE from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { OrbitControls } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { buildPlane } from "./c172-model.js?v=026efb1c50";
-import { buildClassic } from "./classic-models.js?v=026efb1c50";
-import { frame, chips } from "./base.js?v=026efb1c50";
-import { viewControl, sideName } from "./viewctl.js?v=026efb1c50";
-import { h, s, reduced, clamp } from "../core/util.js?v=026efb1c50";
+import * as THREE from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { OrbitControls } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { buildPlane } from "./c172-model.js?v=c2f8d58401";
+import { buildClassic } from "./classic-models.js?v=c2f8d58401";
+import { frame, chips } from "./base.js?v=c2f8d58401";
+import { viewControl, sideName } from "./viewctl.js?v=c2f8d58401";
+import { h, s, reduced, clamp } from "../core/util.js?v=c2f8d58401";
 
 const INK = IVORY, BG = 0x0f1620, D = Math.PI / 180;
 const TYPES = {

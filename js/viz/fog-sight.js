@@ -1,9 +1,9 @@
 // AWH Ch 18 and Fig. 24-3. Compare the length of a sightline IN a
 // uniform layer. The picture stretches heights, the calculation does not.
-import {chips} from "./base.js?v=026efb1c50";
-import {weatherWindow} from "./weather-window.js?v=026efb1c50";
-import {path,line,label,box,dot,many,blue,gold,ink,rad} from "./plot.js?v=026efb1c50";
-import {aircraft,pine,hangar,ridges,halo,edge,shadow,metal,steel} from "./drafting.js?v=026efb1c50";
+import {chips} from "./base.js?v=c2f8d58401";
+import {weatherWindow} from "./weather-window.js?v=c2f8d58401";
+import {path,line,label,box,dot,many,blue,gold,ink,rad} from "./plot.js?v=c2f8d58401";
+import {aircraft,pine,hangar,ridges,halo,edge,shadow,metal,steel} from "./drafting.js?v=c2f8d58401";
 
 const depth=80, angles=[90,15,3];
 export const throughFog=angle=>Math.round(depth/Math.sin(rad(angle)));

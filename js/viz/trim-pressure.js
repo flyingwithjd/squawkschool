@@ -1,11 +1,11 @@
 // Two snapshots of a pilot holding a settled pitch attitude. A tick is
 // relative effort, not a pitch-command step or a setting for a real airplane.
-import { frame,row,chips } from "./base.js?v=026efb1c50";
-import { h,s } from "../core/util.js?v=026efb1c50";
-import { drawYoke } from "./cockpit-inputs.js?v=026efb1c50";
-import { cockpitView } from "./sight-picture.js?v=026efb1c50";
-import { edge,shadow,steel,metal } from "./drafting.js?v=026efb1c50";
-import { path,label,box,dot,line,group,many,blue,dim,gold,green,ink } from "./plot.js?v=026efb1c50";
+import { frame,row,chips } from "./base.js?v=c2f8d58401";
+import { h,s } from "../core/util.js?v=c2f8d58401";
+import { drawYoke } from "./cockpit-inputs.js?v=c2f8d58401";
+import { cockpitView } from "./sight-picture.js?v=c2f8d58401";
+import { edge,shadow,steel,metal } from "./drafting.js?v=c2f8d58401";
+import { path,label,box,dot,line,group,many,blue,dim,gold,green,ink } from "./plot.js?v=c2f8d58401";
 
 const limit=4;
 const clamp=v=>Math.max(-limit,Math.min(limit,v));

@@ -1,5 +1,5 @@
-import rev from "../revisions/ap3.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/ap3.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "ap3-01": ["After landing, the nosewheel and main wheels cross the runway holding position marking on the exit taxiway. The tail is still over the dashed lines. When may you report clear?","After the tail and wingtips are clear too","After the last wheel has crossed the lines","The protected area has to be clear of the entire airplane. Continue far enough to get the tail and both wings past the marking before reporting clear.","AIM 2-3-5"],

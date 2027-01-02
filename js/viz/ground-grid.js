@@ -1,4 +1,4 @@
-import { Float32BufferAttribute, GridHelper } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { Float32BufferAttribute, GridHelper } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
 
 // Keep the original spacing and centre lines. The fade belongs to the
 // grid itself, so turning the camera never dims the airplane or its cues.

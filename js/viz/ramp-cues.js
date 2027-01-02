@@ -1,6 +1,6 @@
 // Fill the moving surfaces on the ramp and name the way each one moves.
-import { tags3d, surfaceLabel } from "./tags3d.js?v=026efb1c50";
-import { GOLD } from "./wire-palette.js?v=026efb1c50";
+import { tags3d, surfaceLabel } from "./tags3d.js?v=c2f8d58401";
+import { GOLD } from "./wire-palette.js?v=c2f8d58401";
 
 // [surface tag, anchor in model feet, pose key, label, above/below, beside]
 const CUES = [

@@ -1,9 +1,9 @@
 // Original U.S. practice reports. Keep weather, visibility and sky groups
 // together so the randomizer cannot combine a clear sky with an obscuration
 // or assign the wrong weather code to a visibility. FAA AIM 7-1.
-import {frame, chips} from "./base.js?v=026efb1c50";
-import {h, shuffle} from "../core/util.js?v=026efb1c50";
-import {revealInPlace} from "./reveal-in-place.js?v=026efb1c50";
+import {frame, chips} from "./base.js?v=c2f8d58401";
+import {h, shuffle} from "../core/util.js?v=c2f8d58401";
+import {revealInPlace} from "./reveal-in-place.js?v=c2f8d58401";
 
 const names = ["VFR", "MVFR", "IFR", "LIFR"];
 const sites = ["KXQA", "KXRB", "KXTC", "KXVD", "KXWE"];

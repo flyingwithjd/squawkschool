@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090d13">
-<meta name="build" content="026efb1c50">
+<meta name="build" content="c2f8d58401">
 <script>window.sqsGateTimer=setTimeout(()=>document.documentElement.classList.add("boot-slow"),6000)</script>
 <meta name="robots" content="noindex, nofollow">
 <script>try{if(localStorage.getItem("sqs.access")!=="1")document.documentElement.classList.add("locked")}catch(e){document.documentElement.classList.add("locked")}</script>
@@ -28,17 +28,17 @@
 <link rel="preload" href="/fonts/Inter-Latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/IBMPlexMono-500.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">
-{ "imports": { "three": "/vendor/three/build/three.module.js?v=026efb1c50", "three/addons/": "/vendor/three/addons/" } }
+{ "imports": { "three": "/vendor/three/build/three.module.js?v=c2f8d58401", "three/addons/": "/vendor/three/addons/" } }
 </script>
 <script>
 // Run before the blocking stylesheet. The release build supplies just the
 // modules for this URL. A locked page waits for a successful code entry.
 {
   const version = "?v="+document.querySelector('meta[name="build"]').content;
-  const viewModules = ["js/views/teach","js/views/lesson-content","js/views/lesson-visual","js/views/study-tools","js/core/publications","data/catalog","data/references","data/order","js/views/merge-sections","js/viz/input-state","js/core/study","data/source-links","data/figures","js/core/flow","data/path","js/core/srs","js/core/progress","data/pageindex","data/text/ap5"];
+  const viewModules = ["js/views/teach","js/core/names","js/views/lesson-content","js/views/lesson-visual","js/views/study-tools","js/core/publications","data/catalog","data/references","data/order","js/views/merge-sections","js/viz/input-state","js/core/study","data/source-links","data/figures","js/core/flow","data/pageindex","data/path","js/core/srs","js/core/progress","js/core/mastery","data/core","data/text/ap5"];
   const course = !/^\/(?:index\.html)?$/.test(location.pathname);
   const append = opts => document.head.append(Object.assign(document.createElement("link"),opts));
-  const coreModules = ["js/core/preload","js/core/store","js/core/util","js/viz/index","js/core/navigation","js/core/route","data/start"];
+  const coreModules = ["js/core/preload","js/core/store","js/core/util","js/viz/index","js/core/navigation","js/core/route","data/start","data/course"];
   for (const name of coreModules)
     append({rel:"modulepreload",href:"/"+name+".js"+version});
   // On a deep link, start each real stylesheet as soon as parsing ends.
@@ -73,22 +73,22 @@
   } else start();
 }
 </script>
-<link rel="stylesheet" href="/css/app.css?v=026efb1c50">
+<link rel="stylesheet" href="/css/app.css?v=c2f8d58401">
 <template id="study-styles">
-<link rel="stylesheet" href="/css/ground.css?v=026efb1c50">
-<link rel="stylesheet" href="/css/learn.css?v=026efb1c50">
-<link rel="stylesheet" href="/css/study-path.css?v=026efb1c50">
+<link rel="stylesheet" href="/css/ground.css?v=c2f8d58401">
+<link rel="stylesheet" href="/css/learn.css?v=c2f8d58401">
+<link rel="stylesheet" href="/css/study-path.css?v=c2f8d58401">
 </template>
 <template id="flight-styles">
-<link rel="stylesheet" href="/css/flight-lab.css?v=026efb1c50">
+<link rel="stylesheet" href="/css/flight-lab.css?v=c2f8d58401">
 </template>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/brand/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="/css/activities.css?v=026efb1c50">
-<script type="module" src="/js/gate.js?v=026efb1c50" onerror="document.documentElement.classList.add('boot-error')"></script>
-<script type="module" src="/js/app.js?v=026efb1c50"></script>
+<link rel="stylesheet" href="/css/activities.css?v=c2f8d58401">
+<script type="module" src="/js/gate.js?v=c2f8d58401" onerror="document.documentElement.classList.add('boot-error')"></script>
+<script type="module" src="/js/app.js?v=c2f8d58401"></script>
 </head>
 <body>
 <svg id="school-marks" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -114,7 +114,6 @@
     <a href="/" data-nav="home">Now</a>
     <a href="/course" data-nav="course">Course</a>
     <a href="/review" data-nav="review">Review</a>
-    <a href="/map" data-nav="map">Blind spots</a>
     <a href="/tools" data-nav="tools">Tools</a>
   </nav>
   <div class="train-nav">
@@ -123,7 +122,7 @@
   </div>
 </header>
 <aside id="startup" role="status" hidden><span class="startup-error">This page couldn’t open.</span><span class="startup-slow">Still waiting for a connection.</span><button type="button" class="btn" onclick="location.reload()">Reload page</button></aside>
-<script async src="/js/activities.js?v=026efb1c50"></script>
+<script async src="/js/activities.js?v=c2f8d58401"></script>
 <main id="main" tabindex="-1"></main>
 <div id="pop" class="pop" role="dialog" aria-modal="false" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

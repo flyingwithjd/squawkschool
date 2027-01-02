@@ -1,5 +1,5 @@
-import cues from "./cues/index.js?v=026efb1c50";
-import { applyCues } from "./cues/apply.js?v=026efb1c50";
+import cues from "./cues/index.js?v=c2f8d58401";
+import { applyCues } from "./cues/apply.js?v=c2f8d58401";
 // Brief model answers for ungraded recall. Page IDs match lesson-prompts.js.
 // Reference links live with each page under Recap and sources.
 export const ANSWERS = {

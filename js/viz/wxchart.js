@@ -1,9 +1,9 @@
 // A simplified surface analysis and a 12-hour WPC-style surface forecast.
 // Time changes the meteorology, never the route or the chart projection.
-import {chips, row} from "./base.js?v=026efb1c50";
-import {pxScene, T, L, C, P, INK, GRAY} from "./kit.js?v=026efb1c50";
-import {inputField} from "./input-state.js?v=026efb1c50";
-import {h, s} from "../core/util.js?v=026efb1c50";
+import {chips, row} from "./base.js?v=c2f8d58401";
+import {pxScene, T, L, C, P, INK, GRAY} from "./kit.js?v=c2f8d58401";
+import {inputField} from "./input-state.js?v=c2f8d58401";
+import {h, s} from "../core/util.js?v=c2f8d58401";
 
 const blue="#66b0ff", red="#ff7975", violet="#d39aff", gold="#ffda70";
 const keys = {

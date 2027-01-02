@@ -1,11 +1,11 @@
 // Study guide groups citations by lesson and by the learner’s review history.
-import { STAGES, MODULES } from "../../data/course.js?v=026efb1c50";
-import { LESSONS, QUESTIONS, TOPICS, lessonItems, secKey } from "../../data/catalog.js?v=026efb1c50";
-import { LESSON_INFO, SOURCES } from "../../data/references.js?v=026efb1c50";
-import { blindList } from "./progress.js?v=026efb1c50";
-import { get } from "./srs.js?v=026efb1c50";
-import { BOOKS, parseSrc } from "./publications.js?v=026efb1c50";
-export { BOOKS, parseSrc, pohLocator } from "./publications.js?v=026efb1c50";
+import { STAGES, MODULES } from "../../data/course.js?v=c2f8d58401";
+import { LESSONS, QUESTIONS, TOPICS, lessonItems, secKey } from "../../data/catalog.js?v=c2f8d58401";
+import { LESSON_INFO, SOURCES } from "../../data/references.js?v=c2f8d58401";
+import { blindList } from "./progress.js?v=c2f8d58401";
+import { get } from "./srs.js?v=c2f8d58401";
+import { BOOKS, parseSrc } from "./publications.js?v=c2f8d58401";
+export { BOOKS, parseSrc, pohLocator } from "./publications.js?v=c2f8d58401";
 
 const ORDER = ["PHAK", "AFH", "IFH", "AWH", "RMH", "AIM", "CFR","FAA", "ACS", "POH", "Health", "Weather", "NASA", "Garmin"];
 const POH_T = { 1: "General", 2: "Limitations", 3: "Emergency Procedures", 4: "Normal Procedures", 5: "Performance", 6: "Weight and Balance", 7: "Systems Description", 8: "Handling and Service", 9: "Supplements" };

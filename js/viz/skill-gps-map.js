@@ -1,5 +1,5 @@
 // A north-up GPS moving map. Positions are nautical miles east and north.
-import { ink, dim, muted, gold, blue, green, red, bg, rad, deg, line, path, box, dot, label, arrow, plane, choice, range, trial } from "./plot.js?v=026efb1c50";
+import { ink, dim, muted, gold, blue, green, red, bg, rad, deg, line, path, box, dot, label, arrow, plane, choice, range, trial } from "./plot.js?v=c2f8d58401";
 
 const MAG="#f08cf0", K=10, X=e=>20+e*K, Y=n=>262-n*K;
 const HOME=[0,12], BEND=[16,12], MILL=[30,2], ZONE=[13,1,21.5,7];

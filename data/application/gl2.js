@@ -1,5 +1,5 @@
-import rev from "../revisions/gl2.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/gl2.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl2-01": ["During normal cruise in a conventional trainer, the right aileron goes down and the left goes up. Which way does the airplane start to roll?","Left","Right","The right wing gains lift with the down aileron. That wing starts rising, so the bank develops to the left."],

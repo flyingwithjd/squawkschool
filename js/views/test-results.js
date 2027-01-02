@@ -1,9 +1,9 @@
-import { ACS_AREAS, ACS_TASKS } from "../../data/acs.js?v=026efb1c50";
-import { TP } from "../../data/acspages.js?v=026efb1c50";
-import { QUESTIONS, LESSONS, secKey } from "../../data/catalog.js?v=026efb1c50";
-import { reachedSet, isReached } from "../core/progress.js?v=026efb1c50";
-import { pagesOf } from "../core/flow.js?v=026efb1c50";
-import { esc } from "../core/util.js?v=026efb1c50";
+import { ACS_AREAS, ACS_TASKS } from "../../data/acs.js?v=c2f8d58401";
+import { TP } from "../../data/acspages.js?v=c2f8d58401";
+import { QUESTIONS, LESSONS, secKey } from "../../data/catalog.js?v=c2f8d58401";
+import { reachedSet, isReached } from "../core/progress.js?v=c2f8d58401";
+import { pagesOf } from "../core/flow.js?v=c2f8d58401";
+import { esc } from "../core/util.js?v=c2f8d58401";
 
 // Lessons to restudy after a test, most missed first. Links go to the page that produced the most misses in that lesson.
 export function studyRecs(queue, got) {

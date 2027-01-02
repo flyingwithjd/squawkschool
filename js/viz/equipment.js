@@ -1,11 +1,11 @@
 // Compare the airspace carriage rules for a conventional powered trainer
 // and remind the pilot that installed equipment stays on (§§91.215(c),
 // 91.225(f), AIM 4-1-20). Assumptions and location are fixed.
-import {chips} from "./base.js?v=026efb1c50";
-import {weatherWindow} from "./weather-window.js?v=026efb1c50";
-import {aircraft,steel,edge,metal,shadow,hangar,halo} from "./drafting.js?v=026efb1c50";
-import {path,line,box,arrow,label,many,dot,num,ink,blue,gold,dim} from "./plot.js?v=026efb1c50";
-import {layers,sample} from "./airspace-data.js?v=026efb1c50";
+import {chips} from "./base.js?v=c2f8d58401";
+import {weatherWindow} from "./weather-window.js?v=c2f8d58401";
+import {aircraft,steel,edge,metal,shadow,hangar,halo} from "./drafting.js?v=c2f8d58401";
+import {path,line,box,arrow,label,many,dot,num,ink,blue,gold,dim} from "./plot.js?v=c2f8d58401";
+import {layers,sample} from "./airspace-data.js?v=c2f8d58401";
 
 const examples={
   B:[

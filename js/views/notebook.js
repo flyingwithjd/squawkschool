@@ -1,18 +1,18 @@
-import { lessonTag } from "../core/names.js?v=026efb1c50";
-import { finale } from "./mastery-view.js?v=026efb1c50";
-import { summarize } from "../core/mastery.js?v=026efb1c50";
-import { PAR_TITLE, SOLO_TITLE } from "../core/kthist.js?v=026efb1c50";
+import { lessonTag } from "../core/names.js?v=c2f8d58401";
+import { finale } from "./mastery-view.js?v=c2f8d58401";
+import { summarize } from "../core/mastery.js?v=c2f8d58401";
+import { PAR_TITLE, SOLO_TITLE } from "../core/kthist.js?v=c2f8d58401";
 // Learner-owned debrief. The notes and observations live in the existing
 // progress export. They never change a score, a review date or an endorsement.
-import { entries, entryTarget, savedPages, editPage } from "../core/study.js?v=026efb1c50";
-import { studyPlan } from "./study-plan.js?v=026efb1c50";
-import { icon, copyPageLink } from "./study-tools.js?v=026efb1c50";
-import { h, pct, download } from "../core/util.js?v=026efb1c50";
-import { S, save } from "../core/store.js?v=026efb1c50";
-import { pagesOf } from "../core/flow.js?v=026efb1c50";
-import { isKnown, blindList } from "../core/progress.js?v=026efb1c50";
-import { STAGE_CHECK } from "../../data/course.js?v=026efb1c50";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=026efb1c50";
+import { entries, entryTarget, savedPages, editPage } from "../core/study.js?v=c2f8d58401";
+import { studyPlan } from "./study-plan.js?v=c2f8d58401";
+import { icon, copyPageLink } from "./study-tools.js?v=c2f8d58401";
+import { h, pct, download } from "../core/util.js?v=c2f8d58401";
+import { S, save } from "../core/store.js?v=c2f8d58401";
+import { pagesOf } from "../core/flow.js?v=c2f8d58401";
+import { isKnown, blindList } from "../core/progress.js?v=c2f8d58401";
+import { STAGE_CHECK } from "../../data/course.js?v=c2f8d58401";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=c2f8d58401";
 
 export function noteField(unit, prompt = "Question for my instructor", showLink = true) {
   const field = h("textarea", { rows: 2, maxlength: 1600, placeholder: "Add a note…" });

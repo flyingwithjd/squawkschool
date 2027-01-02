@@ -1,19 +1,19 @@
-import { studyInfo } from "./studyhelp.js?v=026efb1c50";
-import { drawing } from "./illustrations.js?v=026efb1c50";
-import { labReviews } from "../core/lab-reviews.js?v=026efb1c50";
-import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=026efb1c50";
-import { esc, pct, reviewTime } from "../core/util.js?v=026efb1c50";
-import { replacePath } from "../core/route.js?v=026efb1c50";
-import { get, nextReviewAt } from "../core/srs.js?v=026efb1c50";
-import { STAGES } from "../../data/course.js?v=026efb1c50";
-import { LESSONS, QUESTIONS, secKey } from "../../data/catalog.js?v=026efb1c50";
-import { topicStanding, topicList, blindSummary } from "../core/progress.js?v=026efb1c50";
-import { nextStep, pagesOf, skillPractice } from "../core/flow.js?v=026efb1c50";
-import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=026efb1c50";
-import { summarize } from "../core/mastery.js?v=026efb1c50";
-import { lessonTag } from "../core/names.js?v=026efb1c50";
-import { areaBreakdown } from "./mastery-view.js?v=026efb1c50";
-import { page, meter, foot } from "./layout.js?v=026efb1c50";
+import { studyInfo } from "./studyhelp.js?v=c2f8d58401";
+import { drawing } from "./illustrations.js?v=c2f8d58401";
+import { labReviews } from "../core/lab-reviews.js?v=c2f8d58401";
+import { SKILLS, APPLICATIONS } from "../../data/skills.js?v=c2f8d58401";
+import { esc, pct, reviewTime } from "../core/util.js?v=c2f8d58401";
+import { replacePath } from "../core/route.js?v=c2f8d58401";
+import { get, nextReviewAt } from "../core/srs.js?v=c2f8d58401";
+import { STAGES } from "../../data/course.js?v=c2f8d58401";
+import { LESSONS, QUESTIONS, secKey } from "../../data/catalog.js?v=c2f8d58401";
+import { topicStanding, topicList, blindSummary } from "../core/progress.js?v=c2f8d58401";
+import { nextStep, pagesOf, skillPractice } from "../core/flow.js?v=c2f8d58401";
+import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=c2f8d58401";
+import { summarize } from "../core/mastery.js?v=c2f8d58401";
+import { lessonTag } from "../core/names.js?v=c2f8d58401";
+import { areaBreakdown } from "./mastery-view.js?v=c2f8d58401";
+import { page, meter, foot } from "./layout.js?v=c2f8d58401";
 
 // Blind spots (/map): only what you have studied. Topics you haven't started are never listed (a long list of "never seen"
 // is stressful, not useful); instead one gentle "Up next" pointer. Topics that need another look come first, the rest is folded.

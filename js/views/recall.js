@@ -1,21 +1,21 @@
 // One home for review: what's due, missed topics, unchecked topics and progress.
-import { reviewSize, reviewAt } from "../core/progress.js?v=026efb1c50";
-import { summarize } from "../core/mastery.js?v=026efb1c50";
-import { levelBar, levelLegend, topicRow, focusTopics, areaBreakdown, catchUp, backupReminder, formNote } from "./mastery-view.js?v=026efb1c50";
-import { S } from "../core/store.js?v=026efb1c50";
-import { pct } from "../core/util.js?v=026efb1c50";
-import { page } from "./layout.js?v=026efb1c50";
-import { practiceButton } from "./work-button.js?v=026efb1c50";
-import { get } from "../core/srs.js?v=026efb1c50";
-import { QUESTIONS } from "../../data/catalog.js?v=026efb1c50";
-import { studyInfo } from "./studyhelp.js?v=026efb1c50";
-import { esc, reviewTime } from "../core/util.js?v=026efb1c50";
-import { blindSummary, dueIds, nextDue } from "../core/progress.js?v=026efb1c50";
-import { nextStep } from "../core/flow.js?v=026efb1c50";
-import { labReviews } from "../core/lab-reviews.js?v=026efb1c50";
-import { mapBackground, runwayIcon } from "../viz/map-ink.js?v=026efb1c50";
-import { compass, overhead } from "../viz/drafting.js?v=026efb1c50";
-import { blue, gold, dot, line, path } from "../viz/plot.js?v=026efb1c50";
+import { reviewSize, reviewAt } from "../core/progress.js?v=c2f8d58401";
+import { summarize } from "../core/mastery.js?v=c2f8d58401";
+import { levelBar, levelLegend, topicRow, focusTopics, areaBreakdown, catchUp, backupReminder, formNote } from "./mastery-view.js?v=c2f8d58401";
+import { S } from "../core/store.js?v=c2f8d58401";
+import { pct } from "../core/util.js?v=c2f8d58401";
+import { page } from "./layout.js?v=c2f8d58401";
+import { practiceButton } from "./work-button.js?v=c2f8d58401";
+import { get } from "../core/srs.js?v=c2f8d58401";
+import { QUESTIONS } from "../../data/catalog.js?v=c2f8d58401";
+import { studyInfo } from "./studyhelp.js?v=c2f8d58401";
+import { esc, reviewTime } from "../core/util.js?v=c2f8d58401";
+import { blindSummary, dueIds, nextDue } from "../core/progress.js?v=c2f8d58401";
+import { nextStep } from "../core/flow.js?v=c2f8d58401";
+import { labReviews } from "../core/lab-reviews.js?v=c2f8d58401";
+import { mapBackground, runwayIcon } from "../viz/map-ink.js?v=c2f8d58401";
+import { compass, overhead } from "../viz/drafting.js?v=c2f8d58401";
+import { blue, gold, dot, line, path } from "../viz/plot.js?v=c2f8d58401";
 
 function routeArt(){
   return `<svg aria-hidden="true" focusable="false" class="recall-chart" viewBox="0 0 360 208" fill="none">

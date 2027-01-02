@@ -1,4 +1,4 @@
-import { moreAnswers, MORE_ANSWERED } from "./figure-walks-more.js?v=026efb1c50";
+import { moreAnswers, MORE_ANSWERED } from "./figure-walks-more.js?v=c2f8d58401";
 // Read only on request, after grading. Each region comes from the same
 // historical FAA raster the student just used, scaled to its current size.
 // Keep these separate from the general walkthroughs in figure-guides.js.

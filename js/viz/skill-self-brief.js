@@ -1,5 +1,5 @@
 // Worked self-briefing in the order of AC 91-92 §7.4. The weather is an example.
-import { choice, range, trial, label, line, path, box, dot, many, ink, dim, gold, blue, green, red } from "./plot.js?v=026efb1c50";
+import { choice, range, trial, label, line, path, box, dot, many, ink, dim, gold, blue, green, red } from "./plot.js?v=c2f8d58401";
 
 const steps=["Hazards","Synopsis","Now","En route","Arrival","Winds","NOTAMs","Decide"];
 const z=h=>String(h).padStart(2,"0")+"Z";

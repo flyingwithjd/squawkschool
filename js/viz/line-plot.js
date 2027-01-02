@@ -2,7 +2,7 @@
 // teaching geometry, including animated positions and wide LineSegments2
 // paths. It deliberately leaves out textures, cast shadows and GPU effects.
 // The depth buffer holds reciprocal clip-space w (nearer = larger).
-import { Matrix4, Vector3, Color, GreaterDepth } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { Matrix4, Vector3, Color, GreaterDepth } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
 
 // Convert a linear-light channel to display bytes. Keep color-space math
 // out of the scanline loop, including on phones without GPU acceleration.

@@ -1,13 +1,13 @@
 // Shared views of concept mastery: the level bar, area breakdown, topic
 // lists, the backup reminder and the course finale.
-import { h, esc, pct, fmtDue } from "../core/util.js?v=026efb1c50";
-import { S } from "../core/store.js?v=026efb1c50";
-import { CONCEPTS, LEVEL_NAMES, standing, summarize, byArea, recentForm, needsReread } from "../core/mastery.js?v=026efb1c50";
-import { uncheckedConcepts, stageConcepts, stageProgress, dueIds } from "../core/progress.js?v=026efb1c50";
-import { needsBackup, exportProgress, snoozeBackup, lastExport } from "../core/backup.js?v=026efb1c50";
-import { ktHistory, ktDay } from "../core/kthist.js?v=026efb1c50";
-import { STAGE_CHECK } from "../../data/course.js?v=026efb1c50";
-import { studyInfo } from "./studyhelp.js?v=026efb1c50";
+import { h, esc, pct, fmtDue } from "../core/util.js?v=c2f8d58401";
+import { S } from "../core/store.js?v=c2f8d58401";
+import { CONCEPTS, LEVEL_NAMES, standing, summarize, byArea, recentForm, needsReread } from "../core/mastery.js?v=c2f8d58401";
+import { uncheckedConcepts, stageConcepts, stageProgress, dueIds } from "../core/progress.js?v=c2f8d58401";
+import { needsBackup, exportProgress, snoozeBackup, lastExport } from "../core/backup.js?v=c2f8d58401";
+import { ktHistory, ktDay } from "../core/kthist.js?v=c2f8d58401";
+import { STAGE_CHECK } from "../../data/course.js?v=c2f8d58401";
+import { studyInfo } from "./studyhelp.js?v=c2f8d58401";
 
 export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const SHOWN = ["mastered", "retained", "learning", "fading", "weak"];

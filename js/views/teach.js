@@ -1,13 +1,13 @@
-import { lessonTag } from "../core/names.js?v=026efb1c50";
-import { replacePath } from "../core/route.js?v=026efb1c50";
+import { lessonTag } from "../core/names.js?v=c2f8d58401";
+import { replacePath } from "../core/route.js?v=c2f8d58401";
 // Open the course drawing in isolation. Teaching never creates a visit
 // to the lesson, submits a check or marks a saved checklist complete.
-import { loadLesson } from "./lesson-content.js?v=026efb1c50";
-import { lessonVisual, pageCases, caseIllustration } from "./lesson-visual.js?v=026efb1c50";
-import { icon, copyPageLink, followInspection } from "./study-tools.js?v=026efb1c50";
-import { citationLinks, pohLocator } from "../core/publications.js?v=026efb1c50";
-import { h } from "../core/util.js?v=026efb1c50";
-import { LESSONS } from "../../data/catalog.js?v=026efb1c50";
+import { loadLesson } from "./lesson-content.js?v=c2f8d58401";
+import { lessonVisual, pageCases, caseIllustration } from "./lesson-visual.js?v=c2f8d58401";
+import { icon, copyPageLink, followInspection } from "./study-tools.js?v=c2f8d58401";
+import { citationLinks, pohLocator } from "../core/publications.js?v=c2f8d58401";
+import { h } from "../core/util.js?v=c2f8d58401";
+import { LESSONS } from "../../data/catalog.js?v=c2f8d58401";
 
 export async function prepareTeaching(id,sid,tab,focus) {
   const lesson=Object.hasOwn(LESSONS,id)?await loadLesson(id,focus):null;

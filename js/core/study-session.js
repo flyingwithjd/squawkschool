@@ -1,17 +1,17 @@
 // Build a route through the existing course, never a second progress ledger.
 // Store stable references only after Start. Completion comes from real work.
-import { S } from "./store.js?v=026efb1c50";
-import { today } from "./util.js?v=026efb1c50";
-import { LESSONS, ORDER, QUESTIONS } from "../../data/catalog.js?v=026efb1c50";
-import { reviewSet, dueIds, onlyReached, readingProgress, courseOrder } from "./progress.js?v=026efb1c50";
-import { get, canAsk } from "./srs.js?v=026efb1c50";
-import { lessonTag } from "./names.js?v=026efb1c50";
+import { S } from "./store.js?v=c2f8d58401";
+import { today } from "./util.js?v=c2f8d58401";
+import { LESSONS, ORDER, QUESTIONS } from "../../data/catalog.js?v=c2f8d58401";
+import { reviewSet, dueIds, onlyReached, readingProgress, courseOrder } from "./progress.js?v=c2f8d58401";
+import { get, canAsk } from "./srs.js?v=c2f8d58401";
+import { lessonTag } from "./names.js?v=c2f8d58401";
 // Reviews come out of the same 30 minutes as new reading. They get up to
 // half the session, most at-risk first, and every session keeps at least one
 // new lesson stop. Only a finished course fills the session with reviews.
 export const SESSION_REVIEW = 15, SESSION_HEAVY = 22, SESSION_REVIEW_ONLY = 25;
 const reviewMinutes = n => Math.ceil(n * 0.75);
-import { studyMinutes, nextStep, pagesOf, plan, cpState, guidedSet, pendingCheck, pageIds, wrapPool } from "./flow.js?v=026efb1c50";
+import { studyMinutes, nextStep, pagesOf, plan, cpState, guidedSet, pendingCheck, pageIds, wrapPool } from "./flow.js?v=c2f8d58401";
 
 function stopsFor(lid) {
   const pages = pagesOf(lid);

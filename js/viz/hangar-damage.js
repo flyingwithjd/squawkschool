@@ -1,8 +1,8 @@
 // US civil airplane taxiing for departure. The wingtip strikes a hangar.
-import {chips,slider} from "./base.js?v=026efb1c50";
-import {weatherWindow} from "./weather-window.js?v=026efb1c50";
-import {path,box,dot,grid,label,line,many,dim,ink,gold,red,blue,num} from "./plot.js?v=026efb1c50";
-import {edge,metal,steel,halo,overhead,shadow} from "./drafting.js?v=026efb1c50";
+import {chips,slider} from "./base.js?v=c2f8d58401";
+import {weatherWindow} from "./weather-window.js?v=c2f8d58401";
+import {path,box,dot,grid,label,line,many,dim,ink,gold,red,blue,num} from "./plot.js?v=c2f8d58401";
+import {edge,metal,steel,halo,overhead,shadow} from "./drafting.js?v=c2f8d58401";
 
 export function decision(spar,cost) {
   const above=cost>25000;

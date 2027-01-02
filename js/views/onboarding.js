@@ -1,8 +1,8 @@
 // First-visit orientation. Uses only the small course outline, never the question bank.
-import { MISSIONS, STAGES } from "../../data/course.js?v=026efb1c50";
-import { PATH } from "../../data/path.js?v=026efb1c50";
-import { S, save } from "../core/store.js?v=026efb1c50";
-import { h } from "../core/util.js?v=026efb1c50";
+import { MISSIONS, STAGES } from "../../data/course.js?v=c2f8d58401";
+import { PATH } from "../../data/path.js?v=c2f8d58401";
+import { S, save } from "../core/store.js?v=c2f8d58401";
+import { h } from "../core/util.js?v=c2f8d58401";
 
 const firstOf = n => MISSIONS.find(m => m.stage === n)?.units[0];
 export const STARTS = [

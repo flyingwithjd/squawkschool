@@ -1,5 +1,5 @@
 // RMH Fig 2-9: per factor add 500 ft ceiling, 1/2 mile visibility, 500 ft runway, subtract 5 kt wind.
-import { choice, range, trial, label, box, line, many, num, cloud, side, ink, dim, muted, fine, gold, blue, green, red, bg } from "./plot.js?v=026efb1c50";
+import { choice, range, trial, label, box, line, many, num, cloud, side, ink, dim, muted, fine, gold, blue, green, red, bg } from "./plot.js?v=c2f8d58401";
 
 const base={c:3000,v:6,w:15,r:2500};
 const today={v:7,w:8,r:3300};

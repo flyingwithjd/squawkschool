@@ -1,19 +1,19 @@
-import { lessonTag, lessonNumber } from "../core/names.js?v=026efb1c50";
-import { studyInfo } from "./studyhelp.js?v=026efb1c50";
+import { lessonTag, lessonNumber } from "../core/names.js?v=c2f8d58401";
+import { studyInfo } from "./studyhelp.js?v=c2f8d58401";
 // "Review blind spots": one flow that rereads the exact pages behind your open blind spots, then asks only those blind
 // spots. The 12-hour rule holds: a blind spot is asked only once its wait is over; the pages can be reread any time.
-import { h, reviewTime, fmtDue, loadPart } from "../core/util.js?v=026efb1c50";
-import { navigate, replacePath } from "../core/route.js?v=026efb1c50";
-import { conceptOf } from "../core/mastery.js?v=026efb1c50";
-import { reviewAt, reviewSize, reviewPool } from "../core/progress.js?v=026efb1c50";
-import { QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=026efb1c50";
-import { blindList, blindSummary, reviewSet } from "../core/progress.js?v=026efb1c50";
-import { pagesOf } from "../core/flow.js?v=026efb1c50";
-import { destroyAll } from "../viz/index.js?v=026efb1c50";
-import { loadLesson } from "./lesson-content.js?v=026efb1c50";
-import { withQuestions } from "./practice.js?v=026efb1c50";
-import { pageInfo } from "../core/study.js?v=026efb1c50";
-import { progressMenu } from "./progmenu.js?v=026efb1c50";
+import { h, reviewTime, fmtDue, loadPart } from "../core/util.js?v=c2f8d58401";
+import { navigate, replacePath } from "../core/route.js?v=c2f8d58401";
+import { conceptOf } from "../core/mastery.js?v=c2f8d58401";
+import { reviewAt, reviewSize, reviewPool } from "../core/progress.js?v=c2f8d58401";
+import { QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=c2f8d58401";
+import { blindList, blindSummary, reviewSet } from "../core/progress.js?v=c2f8d58401";
+import { pagesOf } from "../core/flow.js?v=c2f8d58401";
+import { destroyAll } from "../viz/index.js?v=c2f8d58401";
+import { loadLesson } from "./lesson-content.js?v=c2f8d58401";
+import { withQuestions } from "./practice.js?v=c2f8d58401";
+import { pageInfo } from "../core/study.js?v=c2f8d58401";
+import { progressMenu } from "./progmenu.js?v=c2f8d58401";
 const MAXP = 6;
 // Prioritize missed questions as in Review, then work through their
 // teaching pages in course order. Keep the remaining pages one tap away.

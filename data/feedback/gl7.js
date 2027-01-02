@@ -1,5 +1,5 @@
-import rev from "../revisions/gl7.js?v=026efb1c50";
-import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/gl7.js?v=c2f8d58401";
+import { applyFeedback } from "../revisions/apply.js?v=c2f8d58401";
 // Original wrong answer or first missed step → explanation.
 const notes = {
   "gl7k-01": {"An overcast, windy night with the wing surface below freezing": "Cloud cover slows the loss of heat from the surface, and wind mixes the air. Clear, calm nights let the wing cool the most.", "A clear, calm night with the wing surface well above freezing": "Moisture deposited on a surface well above freezing forms dew. Frost needs a surface below freezing."},

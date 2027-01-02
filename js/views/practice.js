@@ -1,8 +1,8 @@
-import { preloadImports } from "../core/preload.js?v=026efb1c50";
-import { canAsk } from "../core/srs.js?v=026efb1c50";
-import { loadQuestions } from "../../data/questions/index.js?v=026efb1c50";
-import { loadPart } from "../core/util.js?v=026efb1c50";
-export { practiceButton } from "./work-button.js?v=026efb1c50";
+import { preloadImports } from "../core/preload.js?v=c2f8d58401";
+import { canAsk } from "../core/srs.js?v=c2f8d58401";
+import { loadQuestions } from "../../data/questions/index.js?v=c2f8d58401";
+import { loadPart } from "../core/util.js?v=c2f8d58401";
+export { practiceButton } from "./work-button.js?v=c2f8d58401";
 
 export function allLabel(ids, setSize) {
   const n = ids.filter(id => canAsk(id)).length;

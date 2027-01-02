@@ -1,7 +1,7 @@
 // Enlarge one instrument inside its own stage. Staying in the stage keeps
 // the surrounding controls usable and works the same in a lesson, a
 // teaching view and a diagram embedded in a dialog.
-import { h } from "../core/util.js?v=026efb1c50";
+import { h } from "../core/util.js?v=c2f8d58401";
 
 // Shared behavior: step through the dials, close with the back button or
 // Escape, and return focus to the dial that was open.

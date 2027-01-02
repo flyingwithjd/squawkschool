@@ -1,13 +1,13 @@
-import { lessonTag } from "./names.js?v=026efb1c50";
+import { lessonTag } from "./names.js?v=c2f8d58401";
 // Page names and definitions work offline even when the optional lesson
 // text has not arrived. Student vocabulary can point to more than one page.
-import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=026efb1c50";
-import { loadPart } from "./util.js?v=026efb1c50";
-import { LESSONS } from "../../data/catalog.js?v=026efb1c50";
-import index from "../../data/pageindex.js?v=026efb1c50";
+import { dictionary, findDefinition, searchText as normalize, normalizeQuery, loadDictionary } from "./dictionary.js?v=c2f8d58401";
+import { loadPart } from "./util.js?v=c2f8d58401";
+import { LESSONS } from "../../data/catalog.js?v=c2f8d58401";
+import index from "../../data/pageindex.js?v=c2f8d58401";
 
-import { mathActivity } from "../../data/math-index.js?v=026efb1c50";
-import { lookupTarget } from "./lookup-targets.js?v=026efb1c50";
+import { mathActivity } from "../../data/math-index.js?v=c2f8d58401";
+import { lookupTarget } from "./lookup-targets.js?v=c2f8d58401";
 
 export { normalizeQuery, lookupTarget };
 // Use the learner's words locally. A reference click sends only the FAA

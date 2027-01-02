@@ -1,11 +1,11 @@
 // A fictional VFR round trip. Both legs use the same Class C facility.
 // The profile slices the rings along the flight path north of Metro.
-import {frame, chips} from "./base.js?v=026efb1c50";
-import {h, s} from "../core/util.js?v=026efb1c50";
-import {layers} from "./airspace-data.js?v=026efb1c50";
-import {arrow, box, dot, label, line, path, ink, dim, gold, red, num} from "./plot.js?v=026efb1c50";
-import {overhead, shadow, edge} from "./drafting.js?v=026efb1c50";
-import {hills, river, road, lake, town, runwayIcon, compassNorth} from "./map-ink.js?v=026efb1c50";
+import {frame, chips} from "./base.js?v=c2f8d58401";
+import {h, s} from "../core/util.js?v=c2f8d58401";
+import {layers} from "./airspace-data.js?v=c2f8d58401";
+import {arrow, box, dot, label, line, path, ink, dim, gold, red, num} from "./plot.js?v=c2f8d58401";
+import {overhead, shadow, edge} from "./drafting.js?v=c2f8d58401";
+import {hills, river, road, lake, town, runwayIcon, compassNorth} from "./map-ink.js?v=c2f8d58401";
 
 const magenta="#f0a1df", nm=16, track=75, metroX=286, metroY=117;
 const pine=274, water=pine-15*nm, climb=pine-2*nm, bend=176;

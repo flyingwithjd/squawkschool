@@ -1,5 +1,5 @@
-import { ink, dim, muted, gold, green, red, bg, num, many, line, path, box, dot, label, side, choice, trial } from "./plot.js?v=026efb1c50";
-import { pine, hangar } from "./drafting.js?v=026efb1c50";
+import { ink, dim, muted, gold, green, red, bg, num, many, line, path, box, dot, label, side, choice, trial } from "./plot.js?v=c2f8d58401";
+import { pine, hangar } from "./drafting.js?v=c2f8d58401";
 
 // Side profile. Start 3,000 ft up. Glide 1.5 NM per 1,000 ft.
 const G = 176, X0 = 34, PX = 24, ALT = 3000, PY = 120 / ALT;

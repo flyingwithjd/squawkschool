@@ -1,5 +1,5 @@
 // Aerobatics §91.303, parachutes §91.307, formation §91.111.
-import {choice,range,trial,label,box,line,dot,path,group,plane,side,many,rad,num,ink,dim,muted,fine,gold,blue,green,red,bg} from "./plot.js?v=026efb1c50";
+import {choice,range,trial,label,box,line,dot,path,group,plane,side,many,rad,num,ink,dim,muted,fine,gold,blue,green,red,bg} from "./plot.js?v=c2f8d58401";
 
 const places=["Open land","Over town","Class D","Near airway"];
 const placeWhy=["","Aerobatics are prohibited over any congested area of a city, town or settlement.","Aerobatics are prohibited within the lateral limits of a Class B, C, D or E surface area.","Aerobatics are prohibited within 4 NM of the centerline of a Federal airway."];

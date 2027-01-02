@@ -1,7 +1,7 @@
 // A checklist item may require several distinct settings. Keep the order and
 // acceptable positions independent of the wording, camera and input device.
-import {h,clamp} from "../core/util.js?v=026efb1c50";
-import {openings,readings} from "../core/skyhawk.js?v=026efb1c50";
+import {h,clamp} from "../core/util.js?v=c2f8d58401";
+import {openings,readings} from "../core/skyhawk.js?v=c2f8d58401";
 
 const detents=["OFF","R","L","BOTH","START"];
 const range=(id,key,title,min,max,step,format,ends)=>({id,key,title,min,max,step,format,ends});

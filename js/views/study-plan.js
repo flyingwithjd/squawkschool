@@ -1,12 +1,12 @@
-import { lessonNumber } from "../core/names.js?v=026efb1c50";
+import { lessonNumber } from "../core/names.js?v=c2f8d58401";
 // The learner can record what was covered and keep one clear action per
 // entry. The same stable course keys are used for plans, page notes and links.
-import { h, toast } from "../core/util.js?v=026efb1c50";
-import { pagesOf, pageBlind } from "../core/flow.js?v=026efb1c50";
-import { entries, entryTarget, removeEntry, setEntry, today } from "../core/study.js?v=026efb1c50";
-import { LESSONS, ORDER } from "../../data/catalog.js?v=026efb1c50";
-import { STAGES } from "../../data/course.js?v=026efb1c50";
-import { icon } from "./study-tools.js?v=026efb1c50";
+import { h, toast } from "../core/util.js?v=c2f8d58401";
+import { pagesOf, pageBlind } from "../core/flow.js?v=c2f8d58401";
+import { entries, entryTarget, removeEntry, setEntry, today } from "../core/study.js?v=c2f8d58401";
+import { LESSONS, ORDER } from "../../data/catalog.js?v=c2f8d58401";
+import { STAGES } from "../../data/course.js?v=c2f8d58401";
+import { icon } from "./study-tools.js?v=c2f8d58401";
 
 function editor(host, trigger, done, entry = {}) {
   const date = h("input",{type:"date",value:entry.date || today(), required:true, min:"1900-01-01", max:"9999-12-31"});

@@ -32,7 +32,7 @@ const filled = new Set();
 // Files the rest of a unit needs, starting after the current page.
 export async function unitFiles(unit, page, build) {
   const q = "?v=" + build;
-  const [{ loadLesson }, viz] = await Promise.all([import("../views/lesson-content.js" + q), import("../viz/index.js" + q)]);
+  const [{ loadLesson }, viz] = await Promise.all([import("../views/lesson-content.js?v=c2f8d58401" + q), import("../viz/index.js?v=c2f8d58401" + q)]);
   const { sections } = await loadLesson(unit);
   const at = Math.max(0, sections.findIndex(s => s.id === page));
   const light = viz.askFirst(), roots = new Set(), later = new Set();
@@ -48,7 +48,7 @@ export async function unitFiles(unit, page, build) {
       }
       roots.add(file);
       if (name === "experiment") {
-        const { lookup } = await import("../../data/investigations.js" + q);
+        const { lookup } = await import("../../data/investigations.js?v=c2f8d58401" + q);
         const group = lookup(spec.opts?.id)?.group;
         if (group) roots.add(`/js/viz/models-${group}.js`);
       }

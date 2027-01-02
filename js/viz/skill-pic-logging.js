@@ -1,5 +1,5 @@
 // Logging PIC (§61.51) versus acting as PIC (§61.31).
-import {choice,trial,label,box,line,dot,path,group,ink,dim,muted,fine,gold,blue,green,red,bg} from "./plot.js?v=026efb1c50";
+import {choice,trial,label,box,line,dot,path,group,ink,dim,muted,fine,gold,blue,green,red,bg} from "./plot.js?v=c2f8d58401";
 
 const planes=[
   {name:"Trainer",hp:180,gear:false,prop:false,tail:false,twin:false},

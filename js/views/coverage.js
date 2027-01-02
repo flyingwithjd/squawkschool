@@ -1,11 +1,11 @@
-import { lessonNumber } from "../core/names.js?v=026efb1c50";
+import { lessonNumber } from "../core/names.js?v=c2f8d58401";
 // Readiness needs the lesson's question IDs, never the exam or its answer text.
-import { LESSONS } from "../../data/catalog.js?v=026efb1c50";
-import { STAGES } from "../../data/course.js?v=026efb1c50";
-import { unitMastery } from "../core/progress.js?v=026efb1c50";
-import { S, save } from "../core/store.js?v=026efb1c50";
-import { esc, h, pct } from "../core/util.js?v=026efb1c50";
-import { page } from "./layout.js?v=026efb1c50";
+import { LESSONS } from "../../data/catalog.js?v=c2f8d58401";
+import { STAGES } from "../../data/course.js?v=c2f8d58401";
+import { unitMastery } from "../core/progress.js?v=c2f8d58401";
+import { S, save } from "../core/store.js?v=c2f8d58401";
+import { esc, h, pct } from "../core/util.js?v=c2f8d58401";
+import { page } from "./layout.js?v=c2f8d58401";
 
 let checklist;
 export async function prepareCoverage() {

@@ -1,5 +1,5 @@
-import rev from "../revisions/fl2.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/fl2.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl2-04": ["The ridge ahead slopes down to your right, but a flat horizon is visible farther away. Which line is the better bank reference?","The distant natural horizon","The closer mountain ridgeline","A sloping ridge can make level wings look banked. Use a reliable horizon and confirm with the attitude indicator."],

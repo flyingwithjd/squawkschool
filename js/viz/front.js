@@ -3,13 +3,13 @@
 // front's warm air slides up a shallow slope, so layered clouds run far ahead. Flows run continuously while on screen: air moving
 // along the surface, rain, and the ground sliding west under the front (the front advancing east). Place an airport ahead of it, at the boundary or
 // behind it and compare the local weather. Vertical scale is greatly exaggerated; distances are not to scale.
-import { frame, chips } from "./base.js?v=026efb1c50";
-import { placeProjected } from "./label-layout.js?v=026efb1c50";
-import { planeStage } from "./planestage.js?v=026efb1c50";
-import { reduced } from "../core/util.js?v=026efb1c50";
-import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
-import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=026efb1c50";
+import { frame, chips } from "./base.js?v=c2f8d58401";
+import { placeProjected } from "./label-layout.js?v=c2f8d58401";
+import { planeStage } from "./planestage.js?v=c2f8d58401";
+import { reduced } from "../core/util.js?v=c2f8d58401";
+import { LineSegments2 } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { LineSegmentsGeometry } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
+import { LineMaterial } from "../../vendor/three/build/three.course.min.js?v=c2f8d58401";
 // One possible passage over a U.S. airport. The trend and the wind shift
 // matter more than a particular compass direction. See AWH 11.3.
 const WX = {

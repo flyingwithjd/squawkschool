@@ -1,7 +1,7 @@
 // Touch-friendly plotter for sectional excerpts. Tap a start and an end,
 // drag either point to adjust, and read distance and true course.
 // Loaded only when a student opens it from the figure viewer.
-import { h, s, clamp } from "../core/util.js?v=026efb1c50";
+import { h, s, clamp } from "../core/util.js?v=c2f8d58401";
 
 // Calibrated from each excerpt's graticule (30′ of latitude = 30 NM).
 // [NM across the full image width, clockwise tilt of true north at the

@@ -1,5 +1,5 @@
 // Example scored flight risk assessment. Point values and bands are invented for teaching.
-import { choice, trial, label, box, line, path, ink, dim, muted, fine, gold, blue, green, red, bg } from "./plot.js?v=026efb1c50";
+import { choice, trial, label, box, line, path, ink, dim, muted, fine, gold, blue, green, red, bg } from "./plot.js?v=c2f8d58401";
 
 const MAX=14, X=v=>20+v*320/MAX;
 const band=s=>s>=9?["High",red]:s>=5?["Caution",gold]:["Low",green];

@@ -1,7 +1,7 @@
 // Flight training budget. Rates are round example numbers the student adjusts.
 // 40 h minimum and 10 h solo: 14 CFR 61.109(a). 60–75 h typical: PHAK 1.
-import { dim, ink, gold, green, blue, num, many, line, path, box, label, range, trial } from "./plot.js?v=026efb1c50";
-import { edge, shadow } from "./drafting.js?v=026efb1c50";
+import { dim, ink, gold, green, blue, num, many, line, path, box, label, range, trial } from "./plot.js?v=c2f8d58401";
+import { edge, shadow } from "./drafting.js?v=c2f8d58401";
 
 const MIN = 40, SOLO = 10;
 const $ = v => "$" + num(Math.round(v));

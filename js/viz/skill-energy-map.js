@@ -1,6 +1,6 @@
 // Energy state map after AFH 4, Figures 4-8, 4-11 and 4-12.
 // Throttle moves across lines of equal total energy; elevator moves along them.
-import { ink, dim, muted, fine, gold, blue, green, red, bg, line, path, box, dot, label, arrow, tick, choice, trial } from "./plot.js?v=026efb1c50";
+import { ink, dim, muted, fine, gold, blue, green, red, bg, line, path, box, dot, label, arrow, tick, choice, trial } from "./plot.js?v=c2f8d58401";
 
 const L=34, R=354, T=6, B=214, CX=(L+R)/2, CY=(T+B)/2;
 const reach=(v,a,b)=>Math.sign(v)*[0,a,b,b+10][Math.min(3,Math.abs(v))];

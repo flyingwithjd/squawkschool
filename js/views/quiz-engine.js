@@ -1,21 +1,21 @@
-import { prepareExplanation, explanationFor, matchesMistake } from "../core/choice-explanation.js?v=026efb1c50";
-import { sourceDetails as sources } from "../core/publications.js?v=026efb1c50";
-import { lookupTable } from "../viz/lookup-table.js?v=026efb1c50";
-import { allLabel, practiceButton } from "./practice.js?v=026efb1c50";
-import { studyInfo } from "./studyhelp.js?v=026efb1c50";
+import { prepareExplanation, explanationFor, matchesMistake } from "../core/choice-explanation.js?v=c2f8d58401";
+import { sourceDetails as sources } from "../core/publications.js?v=c2f8d58401";
+import { lookupTable } from "../viz/lookup-table.js?v=c2f8d58401";
+import { allLabel, practiceButton } from "./practice.js?v=c2f8d58401";
+import { studyInfo } from "./studyhelp.js?v=c2f8d58401";
 // The practice engine UI: multiple choice and ordered sequences, each followed by a one-tap confidence rating; learn/review/exam modes.
-import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=026efb1c50";
-import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=026efb1c50";
-import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=026efb1c50";
-import { S, save } from "../core/store.js?v=026efb1c50";
-import { TOPICS, LESSONS, secKey } from "../../data/catalog.js?v=026efb1c50";
-import { conceptOf, standing, LEVEL_NAMES, needsReread } from "../core/mastery.js?v=026efb1c50";
-import { reviewAt } from "../core/progress.js?v=026efb1c50";
-import reviewPanes from "../../data/review-panes.js?v=026efb1c50";
+import { h, esc, shuffle, reviewTime, toast } from "../core/util.js?v=c2f8d58401";
+import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from "../core/srs.js?v=c2f8d58401";
+import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=c2f8d58401";
+import { S, save } from "../core/store.js?v=c2f8d58401";
+import { TOPICS, LESSONS, secKey } from "../../data/catalog.js?v=c2f8d58401";
+import { conceptOf, standing, LEVEL_NAMES, needsReread } from "../core/mastery.js?v=c2f8d58401";
+import { reviewAt } from "../core/progress.js?v=c2f8d58401";
+import reviewPanes from "../../data/review-panes.js?v=c2f8d58401";
 
-import { rich, autoTerms } from "../core/rich.js?v=026efb1c50";
-import { figViewer, walkButton } from "./figview.js?v=026efb1c50";
-import { examSession, spentBefore } from "./exam-session.js?v=026efb1c50";
+import { rich, autoTerms } from "../core/rich.js?v=c2f8d58401";
+import { figViewer, walkButton } from "./figview.js?v=c2f8d58401";
+import { examSession, spentBefore } from "./exam-session.js?v=c2f8d58401";
 
 // Bind the set once for this session, its report and every continuation.
 // Two open checks must never change one another's question lookup.

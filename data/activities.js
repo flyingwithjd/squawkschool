@@ -1,5 +1,5 @@
-import cues from "./cues/index.js?v=026efb1c50";
-import { applyCues } from "./cues/apply.js?v=026efb1c50";
+import cues from "./cues/index.js?v=c2f8d58401";
+import { applyCues } from "./cues/apply.js?v=c2f8d58401";
 // What to do in each teaching view, in the same order as the panes.
 // Scenarios and the ramp have an embedded question in place of this cue.
 export const ACTIVITIES = {

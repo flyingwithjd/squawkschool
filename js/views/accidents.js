@@ -1,11 +1,11 @@
-import { lessonTag } from "../core/names.js?v=026efb1c50";
+import { lessonTag } from "../core/names.js?v=c2f8d58401";
 // Real cases. Give the student the facts available at the decision point
 // before showing the outcome, NTSB findings and course discussion.
-import { h, esc } from "../core/util.js?v=026efb1c50";
-import { rich, autoTerms } from "../core/rich.js?v=026efb1c50";
-import { ACCIDENTS, ACC_AT } from "../../data/accidents.js?v=026efb1c50";
-import { pagesOf } from "../core/flow.js?v=026efb1c50";
-import { LESSONS } from "../../data/catalog.js?v=026efb1c50";
+import { h, esc } from "../core/util.js?v=c2f8d58401";
+import { rich, autoTerms } from "../core/rich.js?v=c2f8d58401";
+import { ACCIDENTS, ACC_AT } from "../../data/accidents.js?v=c2f8d58401";
+import { pagesOf } from "../core/flow.js?v=c2f8d58401";
+import { LESSONS } from "../../data/catalog.js?v=c2f8d58401";
 const pgName = (x) => { const [l, s] = x.split("/"), pg = pagesOf(l).find((q) => q.id === s), L = LESSONS[l]; return `${L ? lessonTag(l) : l} · ${pg ? String(pg.title || pg.label).split(" · ")[0] : s}`; };
 const meta = (a) => `${a.year} · ${esc(a.state)} · ${esc(a.type)}`;
 const list = (items) => items.map((t) => `<li>${rich(t)}</li>`).join("");

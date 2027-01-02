@@ -1,10 +1,10 @@
 // Visual flying exercise. Each view freezes one instant. Attitude comes
 // from the visible horizon. Performance is supplied separately by the scan.
-import { frame,chips } from "./base.js?v=026efb1c50";
-import { h,s } from "../core/util.js?v=026efb1c50";
-import { path,box,line,label,dot,many,group,gold,dim,blue,bg,ink } from "./plot.js?v=026efb1c50";
-import { ridges,edge,steel,metal,pine,hangar,shadow } from "./drafting.js?v=026efb1c50";
-import { drawAI } from "./round-gauges.js?v=026efb1c50";
+import { frame,chips } from "./base.js?v=c2f8d58401";
+import { h,s } from "../core/util.js?v=c2f8d58401";
+import { path,box,line,label,dot,many,group,gold,dim,blue,bg,ink } from "./plot.js?v=c2f8d58401";
+import { ridges,edge,steel,metal,pine,hangar,shadow } from "./drafting.js?v=c2f8d58401";
+import { drawAI } from "./round-gauges.js?v=c2f8d58401";
 
 const examples=[
   {pitch:3,bank:0,alt:"3,500",rate:"0",speed:93,

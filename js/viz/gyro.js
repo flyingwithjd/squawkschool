@@ -1,11 +1,11 @@
 // PHAK 8, figures 8-18 and 8-19. Clock positions refer to the original
 // front of the rotor even when the student is looking from an angle.
-import {slider,chips,loop} from "./base.js?v=026efb1c50";
-import {weatherWindow} from "./weather-window.js?v=026efb1c50";
-import {h,clamp,reduced} from "../core/util.js?v=026efb1c50";
-import {path,line,dot,box,label,group,many,grid,gold,dim,blue,bg,ink,rad} from "./plot.js?v=026efb1c50";
-import {bearing,bracket,tailView,steel,metal,shadow,edge} from "./drafting.js?v=026efb1c50";
-import {viewAt,wheelFrame,matrix,xy,rotor,mountRotor} from "./gyro-rotor.js?v=026efb1c50";
+import {slider,chips,loop} from "./base.js?v=c2f8d58401";
+import {weatherWindow} from "./weather-window.js?v=c2f8d58401";
+import {h,clamp,reduced} from "../core/util.js?v=c2f8d58401";
+import {path,line,dot,box,label,group,many,grid,gold,dim,blue,bg,ink,rad} from "./plot.js?v=c2f8d58401";
+import {bearing,bracket,tailView,steel,metal,shadow,edge} from "./drafting.js?v=c2f8d58401";
+import {viewAt,wheelFrame,matrix,xy,rotor,mountRotor} from "./gyro-rotor.js?v=c2f8d58401";
 
 const hours=["12","3","6","9"];
 const point=(index,r)=>bearing(0,0,index*90,r);

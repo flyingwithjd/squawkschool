@@ -1,8 +1,8 @@
 // Trace one circuit and watch what happens after releasing the key.
-import {frame,chips} from "./base.js?v=026efb1c50";
-import {h,s} from "../core/util.js?v=026efb1c50";
-import {starterModel,starterMessage} from "./starter-logic.js?v=026efb1c50";
-import {circuit,lightCircuit} from "./starter-art.js?v=026efb1c50";
+import {frame,chips} from "./base.js?v=c2f8d58401";
+import {h,s} from "../core/util.js?v=c2f8d58401";
+import {starterModel,starterMessage} from "./starter-logic.js?v=c2f8d58401";
+import {circuit,lightCircuit} from "./starter-art.js?v=c2f8d58401";
 
 const cases=[["normal","Normal"],["nostart","No start"],["stuck","Stuck starter"]];
 // Choosing a fault sets up the next attempt. Keep the circuit cold until

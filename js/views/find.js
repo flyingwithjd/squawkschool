@@ -1,5 +1,5 @@
-import { visitState } from "../core/navigation.js?v=026efb1c50";
-import { h } from "../core/util.js?v=026efb1c50";
+import { visitState } from "../core/navigation.js?v=c2f8d58401";
+import { h } from "../core/util.js?v=c2f8d58401";
 
 // Filter whole groups as well as individual entries, preserving expanded tasks.
 export function findInGroups(page, selector, label) {

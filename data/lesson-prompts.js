@@ -1,5 +1,5 @@
-import cues from "./cues/index.js?v=026efb1c50";
-import { applyCues } from "./cues/apply.js?v=026efb1c50";
+import cues from "./cues/index.js?v=c2f8d58401";
+import { applyCues } from "./cues/apply.js?v=c2f8d58401";
 // Short, ungraded prompts in course order. Pair each prompt with a matching
 // phrase from the explanation and, on pages with two views, its pane index.
 // A scenario already asks the learner to make a decision.

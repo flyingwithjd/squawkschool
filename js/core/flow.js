@@ -1,12 +1,12 @@
 // The unit plan is shared by Now, Contents, lessons and lesson review.
 // Keys of teaching pages stay numeric so saved links survive a new route.
-import PI from "../../data/pageindex.js?v=026efb1c50";
-import { PATH, FIRST_LOOK, REVISIT } from "../../data/path.js?v=026efb1c50";
-import { get, canAsk, isBlind } from "./srs.js?v=026efb1c50";
-import { LESSONS, QUESTIONS, ORDER, secKey, lessonItems } from "../../data/catalog.js?v=026efb1c50";
-import { reachedSet, isReached, onlyReached, nextChunk, dueIds, readingProgress, nextLesson } from "./progress.js?v=026efb1c50";
-import { S, save, lessonState } from "./store.js?v=026efb1c50";
-import { conceptOf, unitConcepts, standing, nextQuestion, interleave } from "./mastery.js?v=026efb1c50";
+import PI from "../../data/pageindex.js?v=c2f8d58401";
+import { PATH, FIRST_LOOK, REVISIT } from "../../data/path.js?v=c2f8d58401";
+import { get, canAsk, isBlind } from "./srs.js?v=c2f8d58401";
+import { LESSONS, QUESTIONS, ORDER, secKey, lessonItems } from "../../data/catalog.js?v=c2f8d58401";
+import { reachedSet, isReached, onlyReached, nextChunk, dueIds, readingProgress, nextLesson } from "./progress.js?v=c2f8d58401";
+import { S, save, lessonState } from "./store.js?v=c2f8d58401";
+import { conceptOf, unitConcepts, standing, nextQuestion, interleave } from "./mastery.js?v=c2f8d58401";
 // Question ids by page key "lesson/sec", in bank order.
 let BY = null; export function byPage() { if (BY) return BY; BY = {}; for (const q of Object.values(QUESTIONS)) { const k = secKey(q); if (k) (BY[k] ||= []).push(q.id); } return BY; }
 export const pageIds = (lid, sid) => byPage()[lid + "/" + sid] || [];

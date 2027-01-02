@@ -1,5 +1,5 @@
-import rev from "../revisions/gl10.js?v=026efb1c50";
-import { applyFeedback } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/gl10.js?v=c2f8d58401";
+import { applyFeedback } from "../revisions/apply.js?v=c2f8d58401";
 // Original wrong answer or first missed step → explanation.
 const notes = {
   "gl10k-05": {"3 SM visibility and clear of clouds": "That pairing is the Class B minimum. Daytime Class G at this height needs 1 SM visibility with 500 ft below, 1,000 ft above and 2,000 ft horizontally from clouds.", "1 SM visibility and clear of clouds": "Clear of clouds applies in daytime Class G only at or below 1,200 ft AGL. At 2,000 ft AGL you need 500 ft below, 1,000 ft above and 2,000 ft horizontally.", "3 SM visibility, 500 ft below, 1,000 ft above, 2,000 ft horizontal": "3 SM is the night requirement at this height in Class G. By day the minimum flight visibility is 1 SM."},

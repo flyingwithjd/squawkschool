@@ -1,5 +1,5 @@
-import rev from "../revisions/gl7.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/gl7.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl7-28": ["Rain from a weakening cell is still several miles from a runway. A sudden cool wind shift reaches the runway. What probably arrived first?","The storm’s gust front","The storm’s main updraft","Air descending with the rain can spread outward along the ground, well ahead of the rain. Expect abrupt wind changes and possible shear. Stay clear even as the storm weakens.","AWH 22"],

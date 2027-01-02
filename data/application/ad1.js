@@ -1,5 +1,5 @@
-import rev from "../revisions/ad1.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/ad1.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "ad1-02": ["You keep thinking about an argument and miss the same item twice on the ramp. What would help most?","Stop the preflight and reassess whether you can focus on flying","Restart the checklist more slowly to make up for lost attention","A checklist catches the missed item. It can’t keep an unresolved worry from stealing attention again in flight. Delay if you can’t focus.","AIM 8-1-1 · PHAK 2"],

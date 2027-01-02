@@ -2,8 +2,8 @@
 // Each choice is [text, grade, explanation]. One best answer per decision,
 // written first for review. The exercise shuffles the displayed choices.
 // The ACS tags identify relevant concepts, risks or skills. No flight-skill credit.
-import { SCEN3 } from "./scenarios3.js?v=026efb1c50";
-import { SCEN2 } from "./scenarios2.js?v=026efb1c50";
+import { SCEN3 } from "./scenarios3.js?v=c2f8d58401";
+import { SCEN2 } from "./scenarios2.js?v=c2f8d58401";
 export const SCEN = {
   gl4: [
     { id: "hold", t: "Traffic on final", reading: "gl4/row", acs: ["PA.III.B.R1", "PA.IV.A.R7"], src: "14 CFR 91.113(g) · AIM 4-1-9 · AIM 2-3-5 · AC 90-66C",

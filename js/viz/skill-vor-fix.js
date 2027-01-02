@@ -1,5 +1,5 @@
 // Two-station VOR cross-fix and an outbound radial intercept.
-import { ink, dim, muted, gold, blue, green, red, bg, rad, deg, many, poly, line, path, box, dot, label, arrow, plane, choice, range, trial } from "./plot.js?v=026efb1c50";
+import { ink, dim, muted, gold, blue, green, red, bg, rad, deg, many, poly, line, path, box, dot, label, arrow, plane, choice, range, trial } from "./plot.js?v=c2f8d58401";
 
 const MAG="#f08cf0";
 const f1=v=>+v.toFixed(1);

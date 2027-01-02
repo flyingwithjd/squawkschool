@@ -1,9 +1,9 @@
-import { lessonTag } from "./names.js?v=026efb1c50";
+import { lessonTag } from "./names.js?v=c2f8d58401";
 // One stable lesson/page id ties together personal notes, saved pages,
 // practice plans and shareable links, independently of syllabus order.
-import { S, save } from "./store.js?v=026efb1c50";
-import { LESSONS } from "../../data/catalog.js?v=026efb1c50";
-import { pagesOf } from "./flow.js?v=026efb1c50";
+import { S, save } from "./store.js?v=c2f8d58401";
+import { LESSONS } from "../../data/catalog.js?v=c2f8d58401";
+import { pagesOf } from "./flow.js?v=c2f8d58401";
 
 export function pageInfo(key) {
   const [id, sid, extra] = key.split("/");
@@ -31,7 +31,7 @@ export function editPage(key, change) {
 
 // Session notes and work for next time are independent of reading and
 // assessment data. A completed task never grants credit or changes a review.
-export { today } from "./util.js?v=026efb1c50";
+export { today } from "./util.js?v=c2f8d58401";
 export function entryTarget(key) {
   if (!key || typeof key !== "string") return;
   if (key.includes("/")) return pageInfo(key);

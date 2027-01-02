@@ -1,7 +1,7 @@
 // Answer records for each question. Core concepts derive one shared schedule
 // from these records (mastery.js). Other questions get a simple per-question
 // wait that paces extra practice and brings misses back.
-import { item, setItem, S, save } from "./store.js?v=026efb1c50";
+import { item, setItem, S, save } from "./store.js?v=c2f8d58401";
 export const DAY = 864e5, MIN = 6e4, HOUR = 36e5;
 export const CONF = { guess: { label: "Guessed" }, unsure: { label: "Fairly sure" }, sure: { label: "Certain" } };
 // A missed (or guessed-right) question returns after this delay: long enough to be out of short-term memory.

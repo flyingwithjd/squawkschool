@@ -2,11 +2,11 @@
 // expanding review schedule shared by its sibling questions. State is
 // replayed from the saved answer history, so answers recorded by any quiz
 // mode count without a second ledger.
-import { CORE } from "../../data/core.js?v=026efb1c50";
-import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=026efb1c50";
-import PI from "../../data/pageindex.js?v=026efb1c50";
-import { S } from "./store.js?v=026efb1c50";
-import { get, DAY, HOUR, MISS_DELAY, handleCore, syncBlind, setDue } from "./srs.js?v=026efb1c50";
+import { CORE } from "../../data/core.js?v=c2f8d58401";
+import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=c2f8d58401";
+import PI from "../../data/pageindex.js?v=c2f8d58401";
+import { S } from "./store.js?v=c2f8d58401";
+import { get, DAY, HOUR, MISS_DELAY, handleCore, syncBlind, setDue } from "./srs.js?v=c2f8d58401";
 
 // Days until the next review at each rung of the ladder.
 export const LADDER = [1, 2, 5, 14, 35, 80, 160, 240];

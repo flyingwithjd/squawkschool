@@ -1,7 +1,7 @@
 // Bring one relevant extra out of the collapsed "Explore beyond this lesson" list.
-import { h } from "../core/util.js?v=026efb1c50";
-import { FIGS, figureName } from "../../data/figures.js?v=026efb1c50";
-import { ACC_AT } from "../../data/accidents.js?v=026efb1c50";
+import { h } from "../core/util.js?v=c2f8d58401";
+import { FIGS, figureName } from "../../data/figures.js?v=c2f8d58401";
+import { ACC_AT } from "../../data/accidents.js?v=c2f8d58401";
 
 export function featuredExtra(key, extras) {
   const link = (href, label, title) => h("a", { class: "eng-extra", href },

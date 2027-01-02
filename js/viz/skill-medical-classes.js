@@ -1,6 +1,6 @@
 // How the privileges on one medical certificate step down over time (14 CFR 61.23(d)).
-import { ink, dim, muted, fine, gold, blue, green, red, bg, many, line, box, dot, label, choice, range, trial } from "./plot.js?v=026efb1c50";
-import { steel, edge, shadow } from "./drafting.js?v=026efb1c50";
+import { ink, dim, muted, fine, gold, blue, green, red, bg, many, line, box, dot, label, choice, range, trial } from "./plot.js?v=c2f8d58401";
+import { steel, edge, shadow } from "./drafting.js?v=c2f8d58401";
 
 const CLASS = ["First", "Second", "Third"];
 const ROWS = [

@@ -1,5 +1,5 @@
-import rev from "../revisions/gl10.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/gl10.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl10-03": ["Approach hasn’t issued an alert. Your traffic display shows a nearby target at your altitude. What would you do with that information first?","Use its bearing to direct an immediate outside scan","Watch the next display update to check the closure rate","A display can help you decide where to look. It can lag or miss traffic, and the controller may be busy. Scan outside and be ready to avoid a conflict.","AIM 4-1-16, 4-1-20 · 14 CFR 91.113"],

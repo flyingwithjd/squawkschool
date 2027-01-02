@@ -1,15 +1,15 @@
-import { findInGroups } from "./find.js?v=026efb1c50";
+import { findInGroups } from "./find.js?v=c2f8d58401";
 // FAA figure viewer and the Figure practice pages (/figures, /figures/<n>).
 // The viewer is a native scroll box: at Fit the figure fills the box exactly, so a one-finger swipe scrolls the page; zoomed
 // in, the box scrolls in both directions and hands the swipe back to the page at its edges (no scroll trap). Two-finger pinch,
 // Ctrl+wheel, double-click/double-tap and the − / + / Fit buttons zoom about a point. Nothing animates: 0 frames when idle.
-import { buildQueue, onlyReached } from "../core/progress.js?v=026efb1c50";
-import { nextReviewAt } from "../core/srs.js?v=026efb1c50";
-import { h, esc, reviewTime, shuffle } from "../core/util.js?v=026efb1c50";
-import { FIGS, GROUPS, SUPP, credit, figLink, figureName } from "../../data/figures.js?v=026efb1c50";
-import { LESSONS } from "../../data/catalog.js?v=026efb1c50";
-import { FIGURE_ITEMS } from "../../data/references.js?v=026efb1c50";
-import { withQuestions } from "./practice.js?v=026efb1c50";
+import { buildQueue, onlyReached } from "../core/progress.js?v=c2f8d58401";
+import { nextReviewAt } from "../core/srs.js?v=c2f8d58401";
+import { h, esc, reviewTime, shuffle } from "../core/util.js?v=c2f8d58401";
+import { FIGS, GROUPS, SUPP, credit, figLink, figureName } from "../../data/figures.js?v=c2f8d58401";
+import { LESSONS } from "../../data/catalog.js?v=c2f8d58401";
+import { FIGURE_ITEMS } from "../../data/references.js?v=c2f8d58401";
+import { withQuestions } from "./practice.js?v=c2f8d58401";
 const STEPS = [1, 1.5, 2, 3, 4, 6];
 // The band of the viewport left clear by the fixed header and navigation.
 function clearView() {
@@ -41,7 +41,7 @@ export function figViewer(nums, { compact = false, guided = false, finish = null
       const chart = F, keyboard = e.detail === 0;
       plotB.setAttribute("aria-busy", "true");
       try {
-        const { plotter } = await import("./fig-measure.js?v=026efb1c50");
+        const { plotter } = await import("./fig-measure.js?v=c2f8d58401");
         if (chart !== F || !wrap.isConnected) return;
         plotB.textContent = "Done";
         plotB.setAttribute("aria-expanded", "true");
@@ -236,10 +236,10 @@ function makeGuide(n, focusStep, wrap, finish, questionId) {
       next.setAttribute("aria-busy","true");
       try {
         if (questionId) {
-          const { FIGURE_ANSWERS } = await import("../../data/figure-answers.js?v=026efb1c50");
+          const { FIGURE_ANSWERS } = await import("../../data/figure-answers.js?v=c2f8d58401");
           steps = FIGURE_ANSWERS[n]?.(questionId);
         } else {
-          const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=026efb1c50");
+          const { FIGURE_GUIDES } = await import("../../data/figure-guides.js?v=c2f8d58401");
           steps = FIGURE_GUIDES[n];
         }
         if (!steps?.length) throw new Error("Missing figure guide");

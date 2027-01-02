@@ -1,5 +1,5 @@
-import { ink, dim, muted, gold, blue, green, red, bg, num, many, poly, line, path, box, dot, label, arrow, tick, choice, range, trial } from "./plot.js?v=026efb1c50";
-import { overhead, badge } from "./drafting.js?v=026efb1c50";
+import { ink, dim, muted, gold, blue, green, red, bg, num, many, poly, line, path, box, dot, label, arrow, tick, choice, range, trial } from "./plot.js?v=c2f8d58401";
+import { overhead, badge } from "./drafting.js?v=c2f8d58401";
 
 // Top view in nautical miles. The touchdown point is the origin; x grows
 // along the landing direction and y grows toward the downwind leg.

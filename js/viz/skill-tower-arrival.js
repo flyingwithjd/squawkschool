@@ -1,8 +1,8 @@
 // A routine arrival at a towered airport, stepped through on a pattern map.
 // Facts: AIM 4-2-3, 4-3-2, 4-3-3, 4-3-5, 4-3-21, 4-3-23, 4-4-7, 4-4-13;
 // JO 7110.65 3-8-1, 3-10-1, 3-10-5, 3-10-9; Pilot/Controller Glossary.
-import { ink, dim, muted, fine, gold, blue, green, line, path, box, dot, label, arrow, plane, choice, range, trial } from "./plot.js?v=026efb1c50";
-import { edge, shadow, controlTower } from "./drafting.js?v=026efb1c50";
+import { ink, dim, muted, fine, gold, blue, green, line, path, box, dot, label, arrow, plane, choice, range, trial } from "./plot.js?v=c2f8d58401";
+import { edge, shadow, controlTower } from "./drafting.js?v=c2f8d58401";
 
 const ME = "Skyhawk Four Two Six";
 const RY = 104, DY = 196, W = 30, R0 = 74, R1 = 184, NORMAL = 276;

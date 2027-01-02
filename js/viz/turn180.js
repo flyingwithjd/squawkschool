@@ -1,12 +1,12 @@
 // AFH 18. A turn back is the usual exit unless the way back is blocked. Compare the
 // same time in a moving air mass and in still air. No predicted cloud edge.
-import {slider,chips} from "./base.js?v=026efb1c50";
-import {weatherWindow} from "./weather-window.js?v=026efb1c50";
-import {levelTurn} from "./turn-rate.js?v=026efb1c50";
-import {headingText} from "./magnetic-card.js?v=026efb1c50";
-import {hi} from "./round-gauges.js?v=026efb1c50";
-import {edge,steel,halo,overhead,shadow} from "./drafting.js?v=026efb1c50";
-import {box,arrow,line,dot,path,label,poly,grid,many,group,ink,dim,gold,blue,rad} from "./plot.js?v=026efb1c50";
+import {slider,chips} from "./base.js?v=c2f8d58401";
+import {weatherWindow} from "./weather-window.js?v=c2f8d58401";
+import {levelTurn} from "./turn-rate.js?v=c2f8d58401";
+import {headingText} from "./magnetic-card.js?v=c2f8d58401";
+import {hi} from "./round-gauges.js?v=c2f8d58401";
+import {edge,steel,halo,overhead,shadow} from "./drafting.js?v=c2f8d58401";
+import {box,arrow,line,dot,path,label,poly,grid,many,group,ink,dim,gold,blue,rad} from "./plot.js?v=c2f8d58401";
 
 const speed=100;
 export function reversal(bank,wind,degrees){

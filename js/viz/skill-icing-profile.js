@@ -1,6 +1,6 @@
 // Temperature against altitude, after AWH 20.3 and 25.4. All profiles are examples.
-import { choice, range, trial, label, line, path, box, dot, many, poly, num, ink, dim, gold, blue, bg } from "./plot.js?v=026efb1c50";
-import { drop } from "./weather-art.js?v=026efb1c50";
+import { choice, range, trial, label, line, path, box, dot, many, poly, num, ink, dim, gold, blue, bg } from "./plot.js?v=c2f8d58401";
+import { drop } from "./weather-art.js?v=c2f8d58401";
 
 const L=62, R=250, TOP=30, BOT=222, MAX=14000;
 const X=t=>+(L+(t+26)*4.7).toFixed(1), Y=a=>+(BOT-a/MAX*(BOT-TOP)).toFixed(1);

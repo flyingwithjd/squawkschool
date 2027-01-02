@@ -1,5 +1,5 @@
-import rev from "../revisions/fl1.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/fl1.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl1-01": ["All the left-wing samples are clear, but the right-wing sample has a separate layer at the bottom. Can both results be genuine with the selector on BOTH?","Yes, contamination can collect at one low point","No, BOTH mixes the contents of the two tanks","BOTH selects fuel sources for the engine. It doesn’t blend every low point. Follow the checklist for contaminated fuel, resample all required drains and resolve the problem before flight."],

@@ -1,7 +1,7 @@
 // Night route planning: compare a direct leg over dark hills with a longer
 // valley leg past lighted airports, at different eastbound cruise altitudes.
-import { ink, dim, muted, gold, blue, green, red, bg, num, many, poly, line, path, box, dot, label, plane, side, cloud, choice, range, trial } from "./plot.js?v=026efb1c50";
-import { steel, edge, shadow, halo, pine } from "./drafting.js?v=026efb1c50";
+import { ink, dim, muted, gold, blue, green, red, bg, num, many, poly, line, path, box, dot, label, plane, side, cloud, choice, range, trial } from "./plot.js?v=c2f8d58401";
+import { steel, edge, shadow, halo, pine } from "./drafting.js?v=c2f8d58401";
 
 const S = 4;            // drawing units per NM
 const FIELD = 500;      // every airport in the example

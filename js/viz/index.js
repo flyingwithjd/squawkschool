@@ -1,8 +1,8 @@
-import { preloadImports } from "../core/preload.js?v=026efb1c50";
+import { preloadImports } from "../core/preload.js?v=c2f8d58401";
 // Lazy visualization registry: each viz is its own module exporting mount(host, opts) -> { destroy }.
 // Page changes release the entire set. Each mounted illustration also has
 // its own idempotent handle, so a preview can release just its drawing.
-import { h, loadPart } from "../core/util.js?v=026efb1c50";
+import { h, loadPart } from "../core/util.js?v=c2f8d58401";
 const live = new Map();
 function track(node, destroy) {
   const handle = {destroy() {

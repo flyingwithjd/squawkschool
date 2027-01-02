@@ -1,5 +1,5 @@
 // §61.109(a) logbook audit. One flight can fill several rows at once.
-import {choice,trial,label,box,line,dot,arrow,ink,dim,muted,fine,gold,blue,green,red,bg} from "./plot.js?v=026efb1c50";
+import {choice,trial,label,box,line,dot,arrow,ink,dim,muted,fine,gold,blue,green,red,bg} from "./plot.js?v=c2f8d58401";
 
 const rows=[["Total",40],["Dual",20],["Dual XC",3],["Night",3],["Instrument",3],["Test prep",3],["Solo",10],["Solo XC",5]];
 // Example logbooks. "prep" is test preparation flown inside the 2-calendar-month window.

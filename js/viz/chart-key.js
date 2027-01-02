@@ -1,6 +1,6 @@
 // Keep data blocks legible when the field is near the crop or the screen is narrow.
 // These invented airfields are shared by the legend and cross-country exercises.
-import { h } from "../core/util.js?v=026efb1c50";
+import { h } from "../core/util.js?v=c2f8d58401";
 export const FIELDS = {
   twr: ["Riverton (X21)", "CT – 119.2★ⓒ", "1043 L 55 122.95"],
   soft: ["Hilltop (X47)", "1610 – 22 122.9ⓒ"],

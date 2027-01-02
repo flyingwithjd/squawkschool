@@ -1,7 +1,7 @@
 // Protect progress kept only in this browser: ask for persistent storage
 // and remind students to export a copy now and then.
-import { S, save, exportJSON } from "./store.js?v=026efb1c50";
-import { download } from "./util.js?v=026efb1c50";
+import { S, save, exportJSON } from "./store.js?v=c2f8d58401";
+import { download } from "./util.js?v=c2f8d58401";
 
 const DAY = 864e5;
 export const REMIND_AFTER = 14 * DAY, REMIND_MIN = 20;

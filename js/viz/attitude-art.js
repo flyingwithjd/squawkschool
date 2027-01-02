@@ -1,10 +1,10 @@
 // Each thought gets its own setting. The picture illustrates the choice
 // without identifying the hazardous attitude before the student answers.
-import {path,line,box,dot,group,many,arrow,ink,dim,blue,red,gold,label,bg} from "./plot.js?v=026efb1c50";
-import {aircraft as side,onRamp,overhead,ridges,mast,hangar,pine,bearing,halo,edge,steel,shadow,metal,flip} from "./drafting.js?v=026efb1c50";
-import {hills,town,road,river,runwayIcon} from "./map-ink.js?v=026efb1c50";
-import {profile} from "./pilot-profile.js?v=026efb1c50";
-import {cumulus} from "./weather-art.js?v=026efb1c50";
+import {path,line,box,dot,group,many,arrow,ink,dim,blue,red,gold,label,bg} from "./plot.js?v=c2f8d58401";
+import {aircraft as side,onRamp,overhead,ridges,mast,hangar,pine,bearing,halo,edge,steel,shadow,metal,flip} from "./drafting.js?v=c2f8d58401";
+import {hills,town,road,river,runwayIcon} from "./map-ink.js?v=c2f8d58401";
+import {profile} from "./pilot-profile.js?v=c2f8d58401";
+import {cumulus} from "./weather-art.js?v=c2f8d58401";
 
 const navy="#172c42";
 // The transparent high-resolution linework is very fine at this size.

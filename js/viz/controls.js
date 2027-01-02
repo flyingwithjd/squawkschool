@@ -1,9 +1,9 @@
 // Flight controls on their hinges. Drag the drawn yoke (turn = roll, pull/push = pitch) and press the rudder pedals (yaw);
 // the 3D airplane moves its surfaces and responds gently about each axis. Secondary mode: trim and flaps.
-import { drawYoke,drawPedals } from "./cockpit-inputs.js?v=026efb1c50";
-import { frame, chips } from "./base.js?v=026efb1c50";
-import { trimFlaps } from "./trimflaps.js?v=026efb1c50";
-import { h, s, clamp, reduced } from "../core/util.js?v=026efb1c50";
+import { drawYoke,drawPedals } from "./cockpit-inputs.js?v=c2f8d58401";
+import { frame, chips } from "./base.js?v=c2f8d58401";
+import { trimFlaps } from "./trimflaps.js?v=c2f8d58401";
+import { h, s, clamp, reduced } from "../core/util.js?v=c2f8d58401";
 // model signs: ail>0 = roll right; elev<0 = trailing edge up (nose up); rud>0 = right rudder; trim>0 = tab TE down (nose-up trim); steer>0 = nosewheel left
 // Shared drag-and-spring behaviour for the drawn cockpit controls: drag moves them, release springs them back to neutral.
 function springy(box, { get, set, fromDown, fromMove, keys }) {
@@ -184,7 +184,7 @@ export async function mount(host, { mode = "primary", initial } = {}) {
     const off = trimFlaps({ ...F, chipsApi: (opts, val, fn, label) => chips(F.ctrl, opts, val, fn, { label }) }, { initial, wheel: (fn) => trimWheel(F.stage, { onchange: fn }) });
     return { destroy() { off(); F.destroy(); } };
   }
-  const [{ planeStage }, labels] = await Promise.all([import("./planestage.js?v=026efb1c50"), import("./tags3d.js?v=026efb1c50")]);
+  const [{ planeStage }, labels] = await Promise.all([import("./planestage.js?v=c2f8d58401"), import("./tags3d.js?v=c2f8d58401")]);
   if (!host.isConnected) return null;
   ({ tags3d, surfaceLabel } = labels);
   const F = frame(host, { cls: "tall", corners: { tl: mode === "primary" ? "Primary flight controls" : "Trim and flaps", tr: mode === "primary" ? "Drag the yoke and pedals" : "PHAK 6 · POH 7" } });

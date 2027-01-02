@@ -1,5 +1,5 @@
-import rev from "../revisions/fl9.js?v=026efb1c50";
-import { applyPractice } from "../revisions/apply.js?v=026efb1c50";
+import rev from "../revisions/fl9.js?v=c2f8d58401";
+import { applyPractice } from "../revisions/apply.js?v=c2f8d58401";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl9-01": ["At 60° of bank half the lift acts vertically. You need 2,000 lb upward. How much total lift keeps you level?","4,000 lb",null,"At 2,000 lb total, only 1,000 lb would support the weight. Double the total to get the needed vertical lift.","PHAK 5"],
