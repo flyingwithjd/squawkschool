@@ -12,7 +12,7 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 
 ## Student experience
 
-- Three teaching stages each contain six missions. A final mission brings the decisions together. Across all 19 missions, 52 units contain 334 reading pages.
+- Three teaching stages each contain six missions. A final mission brings the decisions together. Across all 19 missions, 52 units contain 354 reading pages.
 - Students mark a page as read with **Finish page**. Opening the lesson or jumping through its contents leaves unread pages available for later. The ramp warm-up is unscored. A correct identification appears in gold, while a preview or missed choice stays ivory.
 - A fresh guided pass selects about 350 questions, with core topics first. Each lesson page opens with a question and keeps the explanation hidden behind **Reveal explanation**. A return visit can select different eligible questions. Finishing a reading and knowing all its answers are separate milestones.
 - **Today’s study session** at `/session` follows the next unread topics and any interrupted check, with up to five due questions. It targets roughly 30 minutes and finishes at a natural break. Times are planning estimates computed from word, diagram and question counts. A preview gives no credit. Progress and practice schedules stay on the device.
@@ -41,6 +41,7 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 | `js/core/course-search.js`, `js/core/study-search.js`, `data/handbook-topics.js` | Search, student vocabulary and links to teaching examples |
 | `data/related/*.js` | Optional questions keyed by lesson and page. Each row contains a target page, question, explanation and optionally a one-based illustration number and initial settings. |
 | `data/revisions/<unit>.js`, `data/cues/<unit>.js` | Per-unit revisions applied over the older question, feedback, follow-up and cue files. Each format is described in its folder’s `apply.js`. |
+| `js/viz/skill.js`, `js/viz/skill-*.js` | Hands-on skill diagrams. Each model is a pure function of its controls with a few unscored practice cases. `tests/skill-models.mjs` checks them. |
 | `data/lesson-prompts.js`, `data/lesson-answers.js`, `data/scenarios*.js` | Recall prompts, explanations and linked decisions |
 | `data/feedback/*.js`, `data/application/*.js`, `js/views/work-through.js` | Response to each missed choice or step, guided follow-ups, new situations and links to interactive examples. `data/transfer.js` imports all guided follow-ups for tests. The browser loads individual lessons. |
 | `data/math-index.js`, `data/math-review.js`, `js/core/mental-math.js`, `js/views/mental-math.js`, `js/viz/math-sketch.js` | Mental math topics and page links, related question IDs, exercises, interaction and illustrations |

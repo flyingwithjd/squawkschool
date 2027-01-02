@@ -1,6 +1,34 @@
 // GL1 lesson text (lazy-loaded when the lesson opens)
 export default {
   sections: [
+    { id: "begin", label: "Getting started · PHAK 1 · AIM 8-1-1", title: "How to start flight training",
+      body: `<p>You can take lessons with an instructor before you hold any certificate. A few steps in the right order keep paperwork and money from stalling your training later. <span class="src">PHAK 1</span></p>
+<h3>Try a flight and choose a school</h3>
+<p>Book an introductory lesson, often called a discovery flight. You sit up front with an instructor and do some of the flying yourself. Use it to judge the school too.</p>
+<ul><li>Visit and talk with instructors and current students. Ask whether a safe, clean airplane is ready when they’re scheduled.</li>
+<li>Ask to see the written syllabus. Without one, lessons drift into repetition you pay for.</li>
+<li>Make sure the schedule lets you fly regularly. Frequent lessons help you retain what you learn.</li></ul>
+<p>Don’t choose on price alone. If an instructor’s teaching or schedule doesn’t suit you, find another. <span class="src">PHAK 1</span></p>
+<h3>Get your medical early</h3>
+<p>You need a medical certificate to solo in an airplane. The FAA urges students to get one as soon as possible, so a medical problem doesn’t surface after you’ve spent heavily on lessons. Some conditions that look disqualifying can still be approved through special issuance. <span class="src">AIM 8-1-1 · PHAK 1</span></p>
+<ol><li>Find an aviation medical examiner ([[AME]]) through the <a href="https://www.faa.gov/pilots/medical_certification/get" target="_blank" rel="noopener noreferrer">FAA’s medical page ↗</a>. If you have a past condition or take medication, ask beforehand what records to bring.</li>
+<li>Fill out the application in MedXPress and save the confirmation number.</li>
+<li>Bring that number and a government photo ID. The exam must happen within 60 days of submitting.</li></ol>
+<p>A third-class medical covers private flying. If you plan a flying career, apply for the highest class you may need.</p>
+<h3>Apply for your student certificate</h3>
+<p>Register in [[IACRA]], the <a href="https://www.faa.gov/pilots/become/student_cert" target="_blank" rel="noopener noreferrer">FAA’s online application system ↗</a>, and keep the FAA tracking number it gives you. Start a student pilot application. Your instructor checks your identification, and you both sign electronically. The card arrives by mail in about three weeks, so apply well before your solo. <span class="src">PHAK 1 · 14 CFR 61.85</span></p>
+<h3>Budget for realistic hours</h3>
+<p>The usual minimum is 40 flight hours, but the FAA says most pilots need <strong>60 to 75</strong>. To estimate your cost:</p>
+<ol><li>Multiply your planned hours by the airplane’s hourly rate, and ask whether fuel is included.</li>
+<li>Add the instructor’s rate for every hour flown together, plus ground briefings.</li>
+<li>Add one-time costs: the medical exam, a headset and supplies, the knowledge test and the examiner’s fee for the checkride. <span class="src">PHAK 1 · 14 CFR 61.109</span></li></ol>
+<p><strong>The usual mistake</strong> is budgeting for 40 hours and running out of money near the end. Long breaks then mean paying to relearn skills. Plan for the typical range, and update your estimate with your instructor as you go.</p>`,
+      viz: {"type":"skill","opts":{"id":"training-budget"}},
+      kdr: {"k":"Most pilots need 60 to 75 flight hours for a private certificate, well above the 40-hour minimum.","d":"List the steps from a first flight to having both certificates you need for solo.","r":"Get your medical early. A problem found late can waste the money already spent on lessons.","codes":["PA.I.A.K1","PA.I.A.K3"]} },
+
+
+
+
     { id: "parts", label: "Five major components · PHAK 3", title: "The five major components",
       body: `<h3>The body and the wings</h3>
 <p>Picture yourself in the pilot’s seat of a Cessna 172, also called a Skyhawk. The fuselage surrounds you, the wings are above you, the tail is behind you and the landing gear is below. Ahead is the fifth group, the powerplant, which includes the engine and propeller.</p>
@@ -84,7 +112,7 @@ export default {
       kdr: { k: "The airplane rolls around a nose-to-tail line, pitches around a wingtip-to-wingtip line and yaws around a vertical line.", d: "Sketch all three axes through the center of gravity. Match each one to its primary control surface.", r: "A sideways swing of the nose is yaw. Look for a change in bank to spot roll.", codes: "PA.I.G.K1a" } },
     { id: "cert", label: "The system · PHAK 1 · 14 CFR 61", title: "How you earn a pilot certificate",
       body: `<p>Under <strong>[[Part 61]]</strong>, an instructor can build an individual sequence. A certificated <strong>[[Part 141]]</strong> pilot school follows an FAA-approved course outline for that program, with stage checks and a final evaluation.</p>
-      <p>For a single-engine airplane, the usual Part 61 path calls for at least <strong>40 hours</strong> of flight time. The approved private airplane course in Part 141 Appendix B has separate minimums of <strong>35 hours of ground training</strong> and <strong>35 hours of flight training</strong>. These are minimums. Actual training time depends on proficiency. <span class="src">14 CFR 61.109(a) · Part 141 Appendix B §§ 3, 4, 6</span></p>
+      <p>For a single-engine airplane, the usual Part 61 path calls for at least <strong>40 hours</strong> of flight time. The approved private airplane course in Part 141 Appendix B has separate minimums of <strong>35 hours of ground training</strong> and <strong>35 hours of flight training</strong>. These are minimums, and most students need more. <a href="/lesson/gl1/begin">How to start flight training</a> covers realistic hours and budgeting. <span class="src">14 CFR 61.109(a) · Part 141 Appendix B §§ 3, 4, 6</span></p>
       <p>Squawk School is independent study. Use the practice checks to discover what to work on. Only an authorized instructor can evaluate you for solo and provide the necessary training and endorsements. <a href="/lesson/rg1/solo">Review the solo requirements →</a></p>
       <h4>The milestones</h4>
       <ul><li><strong>Student pilot certificate.</strong> You can take lessons with an instructor before you have this certificate. For airplanes, you must be at least 16. You generally need to read, speak, write and understand English. <span class="src">14 CFR 61.83</span></li>
@@ -105,6 +133,18 @@ export default {
 
 // Questions for discussion, a causal explanation and a second case with one change.
 export const reasoning = {
+  "begin": {
+  "question": "A school prices your training at the 40-hour minimum. If you turn out like most students, roughly how much more flying should you budget for?",
+  "why": "About 20 to 35 more hours. The FAA says most pilots need 60 to 75 hours for a private certificate. Every extra hour with an instructor adds both the airplane rate and the instructor rate, so the bill grows by half or more.",
+  "change": "Another school charges $20 more per hour but expects you to finish 10 hours sooner. How do you compare them?",
+  "answer": "Multiply each school’s hourly rate by the hours you expect to fly there and compare the totals. A higher rate can still cost less overall.",
+  "find": "how to start flying,discovery flight,cost of flight training,how many hours to get a pilot license,medxpress,iacra,choose a flight school,student pilot certificate application,flight training budget",
+  "source": "PHAK 1 · 14 CFR 61.109"
+},
+
+
+
+
   "parts": {
     question: "The air lifts the wings. How does that lift reach your seat?",
     why: "Through the wing attachments and the diagonal brace under each wing, into the body of the airplane. The seat is attached to that body, so the wings can support you even though you sit well below them.",

@@ -1,5 +1,9 @@
 // Cue revisions for gl7. Format: ./apply.js
 export default {
+  "ice": {"ask":"What two conditions does structural icing need, and what are your first two actions if ice forms on a 172S?","at":"If you meet ice anyway","answer":"Visible moisture and freezing temperatures. Turn pitot heat on, then turn back or change altitude.","tips":["Move your altitude through the cloud and watch the temperature. Compare a cold day, then try Inversion and descend into the rain."]},
+
+
+
   circ: { tips: ["Follow the wind arrows around the H (high pressure) and L (low pressure). Switch from Surface to Aloft and notice how the arrows turn.", "Raise the high field. Compare the two barometers, then select Sea level."] },
   press: {
     ask: "A general surface analysis shows 986 at the upper right of a station plot near the 1,000 mb isobar. What pressure is that, and what would that spot show on the aviation plot?",

@@ -2,6 +2,26 @@
 // 14 CFR 1.1, 61.1(b), 61.57(b), 61.87(o), 61.109(a)(2), 91.205(c), 91.209; C172S POH Sec 3, 4, 7 (facts only).
 export default {
   sections: [
+    { id: "route", label: "Night route planning · PHAK 2, 17 · AFH 11", title: "Planning a night route",
+      body: `<p>By day you can spot a ridge, a tower or an open field and adjust. At night, rising terrain and clouds can stay invisible until you’re in them, and a dark patch below could be pasture or forest. So the choices you’d make in flight by day have to be made on the ground. <span class="src">AIM 5-1-2 · AFH 11 · RMH 3</span></p>
+<h3>Build the route</h3>
+<ol>
+<li><strong>Raise your weather limits.</strong> Marginal VFR can be legal at night and still be a poor bet. In the FAA’s risk handbook, one pilot who accepts a 2,500 ft ceiling and 4 miles by day requires 5,000 ft and 8 miles at night. The Airplane Flying Handbook advises night VFR only with unrestricted visibility, favorable winds and no turbulence. Set your own [[night minimums|Personal minimums]] with your instructor. <span class="src">RMH 2 · AFH 11</span></li>
+<li><strong>Favor lit, lower ground.</strong> A longer leg past towns and along a busy highway gives you a horizon, checkpoints and help nearby after a forced landing. Avoid long stretches over large bodies of water or empty country. The horizon can vanish there even on a clear night, and over water an engine failure in a single means ditching. <span class="src">AFH 11 · PHAK 2</span></li>
+<li><strong>Keep lighted airports close.</strong> An engine failure makes nearby airports your best option. Check the Chart Supplement for lighting and how to switch it on, then check [[NOTAMs|NOTAM]] for outages and closures. Do this for your destination and each backup. <span class="src">PHAK 2 · AFH 11</span></li>
+<li><strong>Set a minimum altitude for each leg.</strong> Find the highest terrain and obstacles in a band on both sides of your course, since wind drift is hard to see at night. The [[MEF]] in each quadrant is a starting point, and you add your own clearance. One useful benchmark is the off-route instrument rule: 1,000 ft above the highest obstacle within 4 NM, or 2,000 ft in designated mountainous areas. Then pick a legal cruising altitude at or above that floor. <span class="src">PHAK 2 · PHAK 17 · 14 CFR 91.177</span></li>
+<li><strong>Look for towers.</strong> Some exceed 1,000 ft, and a few top 2,000 ft above ground. Their guy wires can reach about 1,500 ft out, so pass at least 2,000 ft to the side. A light may be out before any notice is issued, and new towers may be missing from the chart. <span class="src">AIM 7-6-4</span></li>
+<li><strong>Trade height for options.</strong> A 172S glides about 1.5 NM per 1,000 ft in still air. From 4,000 ft above an airport that’s 6 NM at most, before wind, turns and maneuvering. Higher cruise widens that circle, within the limits of clouds, airspace and climb performance. Above 5,000 ft, consider oxygen. <span class="src">C172S POH 3 · AIM 8-1-2</span></li>
+</ol>
+<p>If you can, fly an unfamiliar route in daylight first. File a flight plan and ask for flight following. <span class="src">PHAK 17 · AC 91-92</span></p>
+<h3>The usual mistake</h3>
+<p>The trap is easing down a few hundred feet at a time to stay under lowering clouds. You give up the clearance you planned, over ground you can’t see. Compare the forecast cloud bases, converted to feet above sea level, with your minimum altitude before you go. If there’s no room between them, reroute over lower terrain or wait. In flight, if weather won’t let you hold your planned altitude, turn around early and land at an alternate with better weather. On arrival, stay above the highest terrain until a safe landing is assured. <span class="src">PHAK 17 · AC 91-92</span></p>`,
+      viz: {"type":"skill","opts":{"id":"night-route"}},
+      kdr: {"k":"At night, choose your route and minimum altitude on the ground. Favor lit, lower terrain with lighted airports nearby.","d":"Your highest obstacle is 3,900 ft MSL and you want 1,000 ft above it. What is the lowest westbound VFR cruising altitude that works?","r":"Descending bit by bit under lowering clouds erases your planned clearance. Turn back early.","codes":["PA.XI.A.K5","PA.XI.A.R6","PA.I.D.K1","PA.I.D.K2"]} },
+
+
+
+
     { id: "def", label: "What counts as night · 14 CFR 1.1, 61.57, 91.209", title: "Night definitions, currency and training",
       body: `<p>Three different clocks govern night flying in the contiguous U.S. Look up sunset, sunrise and twilight for your airport and date.</p>
 <ul><li><strong>Position lights</strong> must be on from <strong>sunset to sunrise</strong>. In Alaska the rule applies when a prominent unlighted object can’t be seen from 3 statute miles away or the sun is more than 6° below the horizon. <span class="src">14 CFR 91.209(a)</span></li>
@@ -74,8 +94,8 @@ export default {
 <p><strong>Wires across a river.</strong> Some towers carrying transmission lines flash three levels of white light in sequence: <strong>middle, top, lower</strong>. That warns of the hanging wire span, or [[catenary]]. The lowest light approximates the bottom of the span. On an ordinary tall tower the levels flash together. <span class="src">AIM 2-2-3</span></p>`,
       kdr: { k: "On standard pilot-controlled lights, seven mic clicks within five seconds request maximum intensity. Check the published lighting frequency.", d: "The standard lighting interval is 15 minutes. After five minutes you make another valid activation. How much time is left now?", r: "Another pilot’s 15 minutes may be nearly up. Reactivating before final starts a fresh interval.", codes: ["PA.XI.A.K2"] } },
     { id: "prep", label: "Preparation and preflight · AFH 11", title: "Night flight preparation and preflight",
-      body: `<p><strong>Raise your weather margins.</strong> Legal VFR minimums leave little room at night. The FAA’s risk handbook gives one pilot’s example of a 5,000 ft ceiling and 8 miles visibility for night flying. Pay close attention to wind, since drift is harder to see, and to the temperature–dew point spread. A spread shrinking from 4°C to 1°C on a clear, calm evening warns of fog. <span class="src">AFH 11 · RMH 2 · PHAK 12</span></p>
-<p><strong>Plan a safe altitude and route.</strong> Choose a minimum altitude for the route before you go, using the maximum elevation figures ([[MEF]]) on the sectional. Crossing large bodies of water at night in a single-engine airplane is hazardous, because an engine failure there means ditching. Night VFR requires a 45-minute fuel reserve. <span class="src">PHAK 17 · AFH 11 · 14 CFR 91.151</span></p>
+      body: `<p><strong>Study the evening weather.</strong> Pay close attention to wind, since drift is harder to see, and to the temperature–dew point spread. A spread shrinking from 4°C to 1°C on a clear, calm evening warns of fog. <span class="src">AFH 11 · PHAK 12</span></p>
+<p><strong>Plan the route and fuel.</strong> Night VFR requires a 45-minute fuel reserve. The next page, <a href="/lesson/gl15/route">planning a night route</a>, covers choosing your path, altitude and weather limits. <span class="src">14 CFR 91.151</span></p>
 <p><strong>Plan your checkpoints.</strong> Pick lit highway junctions, the shape of a town, airport beacons and lighted towers. Unlit rivers and roads disappear, and distant cities look closer than they are. Note the expected time for each and confirm it with a second source.</p>
 <p><strong>Prepare the chart.</strong> Draw course lines in black, which stays visible in dim light. Load GPS waypoints and verify the database before takeoff. <span class="src">AFH 11</span></p>`,
       viz: { type: "worked", opts: { example: "gl15/prep" } },
@@ -128,6 +148,18 @@ export default {
 };
 
 export const reasoning = {
+  "route": {
+  "question": "Your direct night route crosses dark hills with no airports in between. What would a longer route along the lit valley buy you?",
+  "why": "More places to land and a visible horizon. Lighted airports along the valley stay within gliding distance for much more of the trip, and town lights help you stay oriented. Lower terrain also allows a lower safe altitude.",
+  "change": "Tonight the cloud base sits just above the lowest altitude that safely clears the hills. What are your options?",
+  "answer": "Reroute over lower terrain where a safe altitude fits under the clouds, or postpone. Squeezing between cloud and high ground at night gives up the clearance you planned.",
+  "find": "night route planning,minimum night altitude,night cross-country route,night personal minimums,route over dark terrain",
+  "source": "PHAK 2 · PHAK 17 · AFH 11"
+},
+
+
+
+
   "emerg": {
     question: "Your engine quits at night. Two rows of lights lie beyond a dark gap. What could that darkness hide, and when is a dark area a good choice?",
     why: "It could hide water, trees or wires. A dark area is a good choice only when you already know the terrain there is suitable, because unlit ground is less likely to hold buildings.",

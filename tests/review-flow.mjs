@@ -106,7 +106,7 @@ try {
   await go("lesson/gl1/wrap");
   const buttons = page.locator(".cp-btns button");
   assert.equal(await page.locator(".secnav").count(), 0);
-  assert.equal(await page.locator(".prog-lab").textContent(), "1 / 18");
+  assert.equal(await page.locator(".prog-lab").textContent(), "1 / 19");
   assert.deepEqual(await buttons.allTextContents(), ["Continue reading", "Practice 2 questions"]);
   await page.evaluate(async () => {
     const v = document.querySelector('meta[name="build"]').content;

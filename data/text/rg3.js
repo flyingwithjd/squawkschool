@@ -1,5 +1,32 @@
 export default {
   sections: [
+    { id: "ops", label: "Special operations · 14 CFR 91.303, 91.307, 91.111", title: "Aerobatics, parachutes and formation flight",
+      body: `<p>Three rules limit flying that puts extra risk on people below, people aboard or another airplane nearby. The FAA can issue waivers for the aerobatics and formation rules. <span class="src">14 CFR 91.905</span></p>
+<h3>Aerobatic flight</h3>
+<p>Aerobatic flight is an intentional maneuver involving an abrupt change in attitude, an abnormal attitude or abnormal acceleration not needed for normal flight. It is prohibited:</p>
+<ul><li>Over any congested area of a city, town or settlement, or over an open-air assembly of people.</li>
+<li>Within the lateral boundaries of the surface area of Class B, C, D or E airspace designated for an airport.</li>
+<li>Within 4 NM of the centerline of a Federal airway.</li>
+<li>Below 1,500 ft above the surface.</li>
+<li>When flight visibility is less than 3 statute miles.</li></ul>
+<p>The airplane must also be approved for the maneuver. In the normal category the 172S is limited to non-aerobatic maneuvers. <span class="src">14 CFR 91.303 · C172S POH 2</span></p>
+<h3>Parachutes</h3>
+<p>If you carry anyone other than a crewmember, each occupant must wear an approved parachute before you intentionally exceed <strong>60° of bank</strong> or <strong>30° of pitch</strong> up or down. Exactly 60° or 30° is within the limit, which is why a 45° steep turn with a passenger needs no parachute.</p>
+<p>The rule doesn’t apply when you fly alone, during flight tests for a certificate or rating, or to spins and other maneuvers required for a certificate or rating when given by a flight instructor. Voluntary spin training for a private pilot student isn’t covered by that exemption, since the private certificate doesn’t require spins.</p>
+<p>An emergency parachute carried aboard must have been packed by a certificated rigger within the preceding 180 days if it is made of synthetic materials, or 60 days if any part is natural fiber. <span class="src">14 CFR 91.307</span></p>
+<h3>Flying near other aircraft</h3>
+<ul><li>Never fly so close to another aircraft as to create a collision hazard.</li>
+<li>Fly in formation only by arrangement with the pilot in command of each aircraft.</li>
+<li>Never fly in formation while carrying passengers for hire. <span class="src">14 CFR 91.111</span></li></ul>
+<p>Joining up on a friend by surprise breaks this rule even in good weather. Make the arrangement before joining up, and settle who leads and how you will separate.</p>
+<h3>Avoiding the usual mistakes</h3>
+<p>Pilots tend to check one limit and forget the others. Before an unusual maneuver, confirm the airplane is approved for it at today’s weight, pick a location clear of towns, surface areas and airways, set a floor that keeps the recovery above 1,500 ft, and decide whether parachutes are required. <span class="src">AFH 5 · 14 CFR 91.303, 91.307</span></p>`,
+      viz: {"type":"skill","opts":{"id":"flight-limits"}},
+      kdr: {"k":"Aerobatics need at least 1,500 ft AGL and 3 SM. Beyond 60° of bank or 30° of pitch with a passenger, everyone wears a parachute.","d":"List the places where aerobatic flight is prohibited.","r":"Formation requires prior arrangement with every pilot in command.","codes":["PA.I.A.K2","PA.V.A.R3","PA.VII.D.R5"]} },
+
+
+
+
     { id: "eq", label: "Required equipment · 14 CFR 91.205", title: "Required VFR equipment for day and night", 
       body: `<p>Section 91.205 lists the minimum equipment for a powered airplane with a standard airworthiness certificate. Several items apply only to certain airplanes. A fixed-gear Cessna 172S, for example, needs no gear position indicator, and its engine is not an [[altitude engine]], so it needs no manifold pressure gauge.</p>
 <p>[[ATOMATOFLAMES]] covers the day VFR list.</p>
@@ -42,7 +69,8 @@ export default {
       viz: {"type":"safe-altitude"}, 
       body2: `<p><strong>Measuring distance from a boat.</strong> Picture a right triangle. Square the horizontal and vertical distances, add them, then take the square root. At 300 ft to the side and 400 ft above the nearest point on a boat, the straight-line distance is √(300² + 400²) = 500 ft. Directly overhead those same 400 ft leave you 100 ft short.</p>
 <p>On the chart, look for what might be <em>beside</em> your track. A tall tower offset from the course can set the [[minimum safe altitude]]. Add room for errors and changing terrain. <span class="src">14 CFR 91.13, 91.119</span></p>
-<p>Over national parks, wildlife refuges and wilderness areas, pilots are requested to stay at least 2,000 ft above the surface. Higher up, the <a href="/lesson/gl10/rules">VFR cruising altitude rule</a> also applies. <span class="src">AIM 7-5-6</span></p>`, 
+<p>Over national parks, wildlife refuges and wilderness areas, pilots are requested to stay at least 2,000 ft above the surface. Higher up, the <a href="/lesson/gl10/rules">VFR cruising altitude rule</a> also applies. <span class="src">AIM 7-5-6</span></p>
+<p>Stricter limits for unusual maneuvers are in <a href="/lesson/rg3/ops">aerobatics, parachutes and formation flight</a>.</p>`, 
       kdr: {"k":"In cruise over a congested area, stay at least 1,000 ft above the highest obstacle within 2,000 ft horizontally.","d":"Over open water, you’re 400 ft above a boat’s nearest point. Compare your separation 300 ft to one side with passing directly overhead.","r":"Clearing the obstacles can still leave too little height for an emergency landing without endangering people or property below.","codes":["PA.IX.B.R1","PA.IX.B.R5"]} },
     { id: "scn", label: "Flight decisions", title: "Fuel and inspection decisions", 
       body: `<p>Decide whether a night flight has enough fuel, then whether an overdue battery date and transponder test keep the airplane on the ground.</p>`, 
@@ -52,6 +80,18 @@ export default {
 };
 
 export const reasoning = {
+  "ops": {
+  "question": "A pilot wants to practice aerobatics at 2,500 ft over open country. What would change if the same spot were inside a Class D surface area?",
+  "why": "Aerobatics would be prohibited. Section 91.303 bans them anywhere within the lateral boundaries of a Class B, C, D or E surface area, at any altitude.",
+  "change": "You and a friend each fly an airplane to the same breakfast stop and agree on the ground to fly home in formation. Is that allowed?",
+  "answer": "Yes, if neither carries passengers for hire. Formation flight is legal when the pilots in command arrange it beforehand.",
+  "find": "aerobatic flight, aerobatics 1500 feet, parachute required 60 degrees, 30 degrees pitch, formation flight, 91.303, 91.307, 91.111",
+  "source": "14 CFR 91.303, 91.307, 91.111"
+},
+
+
+
+
   "eq": {
     question: "One trainer’s wheels stay down all the time. In the other, the pilot can retract them after takeoff. Which one needs an indicator to tell the pilot the position of the landing gear?",
     why: "The retractable. Its pilot needs confirmation that the gear actually reached the commanded position, which the lever alone can’t show. Fixed gear never changes position, so the day VFR rule doesn’t require an indicator.",

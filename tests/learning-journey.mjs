@@ -120,7 +120,7 @@ try {
         // Follow the explicit continuation to exercise the next lesson page.
         await click('.next-btns button:has-text("Continue ·")');
       }
-      assert.equal(pages,18);
+      assert.equal(pages,19);
       assert.equal(done.size,6);
       assert.equal(n,12);
       await page.waitForURL(/\/lesson\/fw1(?:\/0)?\/$/);
@@ -128,9 +128,9 @@ try {
       assert.deepEqual((await read()).lessons.fw1.read,[],"opening the next lesson does not finish its first page");
       const final = await read();
       assert(final.lessons.gl1.fin);
-      assert.equal(final.lessons.gl1.read.length,18);
+      assert.equal(final.lessons.gl1.read.length,19);
       assert.deepEqual(errors,[]);
-      console.log(width, "passed. 18 pages, 12 unique answers, two interrupted checks, next lesson.");
+      console.log(width, "passed. 19 pages, 12 unique answers, two interrupted checks, next lesson.");
     } catch(err) {
       await shot("failed");
       console.error(page.url(),errors,(await one("main").innerText()).slice(0,310));

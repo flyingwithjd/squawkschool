@@ -2,6 +2,56 @@ import { regulationUrl } from "../source-links.js?v=026efb1c50";
 // GL11 lesson text · Regulations. Sources: PHAK Ch 1; 14 CFR Parts 1, 21 (21.197), 39, 43, 61, 71, 91, 141; 49 CFR 830; FAA-S-ACS-6C.
 export default {
   sections: [
+    { id: "log", label: "Logging and endorsements · 14 CFR 61.51, 61.31", title: "Logging flight time and airplane endorsements",
+      body: `<p>Your logbook is the proof behind every certificate and every currency claim. You don’t have to record every flight. You must record the training and experience used for a certificate, rating or flight review, and the experience that shows you’re current. <span class="src">14 CFR 61.51(a)</span></p>
+<p>Each entry needs the date, total time, departure and arrival points, aircraft type and identification, the kind of experience, and whether it was day, night or instrument. Training time also needs a description of the lesson and the instructor’s signature, certificate number and expiration or recent experience end date. Flight time runs from when the airplane moves under its own power for flight until it comes to rest after landing. <span class="src">14 CFR 61.51(b), (h), 1.1</span></p>
+<h3>Logging pilot in command time</h3>
+<p>Acting as pilot in command means holding final authority for the flight. Logging pilot in command (PIC) time follows separate rules, so the two don’t always match.</p>
+<ul><li><strong>Solo</strong> means you were the only person aboard.</li>
+<li><strong>Student pilots</strong> log PIC time only when alone on an endorsed solo.</li>
+<li><strong>Rated pilots</strong> log PIC time whenever they are the sole manipulator of the controls of an aircraft for which they hold the category and class rating.</li>
+<li><strong>Instructors</strong> log PIC time for all the time they give instruction.</li></ul>
+<p>So when a private pilot takes a lesson in a 172 and does the flying, both log PIC time. When two private pilots share an ordinary flight, only the one flying logs it. The pilot in charge can’t log the time the other one flies. <span class="src">14 CFR 61.51(d), (e)</span></p>
+<h3>Endorsements for other airplanes</h3>
+<p>Some airplanes in the same class demand skills a basic trainer doesn’t teach. Before acting as PIC in one, you need training and a one-time logbook endorsement.</p>
+<ul><li><strong>Complex.</strong> A landplane with retractable landing gear, flaps and a controllable-pitch propeller. All three are required.</li>
+<li><strong>High-performance.</strong> An engine of more than 200 horsepower. Exactly 200 doesn’t count.</li>
+<li><strong>Tailwheel.</strong> With the center of gravity behind the main wheels, the airplane tends to swerve on the ground. Training covers normal and crosswind takeoffs and landings, wheel landings and go-arounds.</li></ul>
+<p>An airplane can need more than one. These endorsements don’t expire. Pilots who logged PIC time in that kind of airplane before August 4, 1997 (April 15, 1991 for tailwheel) are exempt. <span class="src">14 CFR 61.1, 61.31(e), (f), (i) · AFH 12, 14</span></p>
+<h3>Where the two rules meet</h3>
+<p>The common mistake is assuming you can’t log PIC time until you’re endorsed. “Rated” refers only to the ratings on your certificate. During complex training in a single-engine landplane, a private pilot with that rating logs PIC time while flying, and the instructor acts as PIC. The reverse error is more serious: having logged the time doesn’t let you act as PIC without the endorsement. <span class="src">14 CFR 61.51(e), 61.31</span></p>`,
+      viz: {"type":"skill","opts":{"id":"pic-logging"}},
+      kdr: {"k":"A rated pilot logs PIC time as sole manipulator of the controls. Acting as PIC can also require an endorsement.","d":"List the three features that make a landplane complex.","r":"Two private pilots on an ordinary flight can’t both log PIC for the same time.","codes":["PA.I.A.K1","PA.I.A.K2","PA.I.A.R2"]} },
+
+    { id: "exp", label: "Flight experience · 14 CFR 61.109", title: "Flight experience for the private pilot certificate",
+      body: `<p>Total hours alone don’t qualify you for the checkride. Section 61.109(a) sets a minimum in each kind of flying, so every applicant has navigated cross-country, flown at night, controlled the airplane by instruments and handled it alone. Falling short on any one line can stop the checkride before it starts.</p>
+<p>For a single-engine airplane under Part 61 you need <strong>40 hours</strong> of flight time, including at least 20 hours of training with an instructor and 10 hours solo. The remaining 10 can be either.</p>
+<h3>With an instructor</h3>
+<ul><li><strong>3 hours cross-country.</strong></li>
+<li><strong>3 hours at night</strong>, including one cross-country of over 100 NM total distance and 10 takeoffs and 10 full-stop landings, each with a flight in the traffic pattern.</li>
+<li><strong>3 hours solely by reference to instruments</strong>, covering straight-and-level flight, climbs, descents, turns to headings and recovery from unusual attitudes.</li>
+<li><strong>3 hours preparing for the practical test</strong> within the preceding 2 calendar months from the month of the test.</li></ul>
+<h3>Solo</h3>
+<ul><li><strong>5 hours solo cross-country.</strong></li>
+<li><strong>One long solo cross-country</strong> of at least 150 NM total, with full-stop landings at three points and one segment of more than 50 NM in a straight line between takeoff and landing. The full stop back at your home airport counts as one of the three points.</li>
+<li><strong>3 takeoffs and 3 full-stop landings</strong> at an airport with an operating control tower. <span class="src">14 CFR 61.109(a)</span></li></ul>
+<h3>What counts as cross-country</h3>
+<p>For these requirements, a flight counts as cross-country only if it includes a landing more than 50 NM in a straight line from the original departure point. That is stricter than the 25 NM trigger for <a href="/lesson/rg1/solo">student solo endorsements</a>. No single leg has to be that long, except on the long solo cross-country, which must meet both tests. <span class="src">14 CFR 61.1</span></p>
+<h3>Auditing your logbook</h3>
+<ol><li>Total each category separately. One flight can fill several: a night cross-country with your instructor counts toward total, dual, cross-country and night time.</li>
+<li>Count full-stop landings. Touch-and-goes don’t satisfy the night, tower or long cross-country items.</li>
+<li>Measure each segment of the long cross-country as a straight line between airports. A detour around airspace doesn’t lengthen a segment.</li>
+<li>If the test slips into a later month, recount the test preparation hours.</li></ol>
+<p>The usual surprise is a logbook well past 40 hours that is short in one category, often solo cross-country. Up to 2.5 hours of instructor training in an approved simulator or flight training device can count toward the training time. <span class="src">14 CFR 61.109(k)</span></p>`,
+      viz: {"type":"skill","opts":{"id":"experience"}},
+      kdr: {"k":"You need 40 hours total, including 20 with an instructor and 10 solo, and each category has its own minimum.","d":"Sketch a triangular route that satisfies the long solo cross-country.","r":"A touch-and-go or a leg of exactly 50 NM can disqualify a long cross-country.","codes":["PA.I.A.K1"]} },
+
+
+
+
+
+
+
     { id: "system", label: "The rule book · PHAK 1", title: "Where to find aviation regulations", 
       body: `<p>Federal aviation rules, which pilots call the [[FARs|FAR]], are in Title 14 of the Code of Federal Regulations. Read the <a href="https://www.ecfr.gov/current/title-14" target="_blank" rel="noopener">current Title 14</a> in the electronic edition ([[eCFR]]) and note its effective date, since a printed book can miss an amendment. <span class="src">eCFR</span></p>
 <p><strong>Reading a citation.</strong> In 14 CFR 91.103(b)(1), 14 is the title, 91 the part, 91.103 the section, and (b)(1) a paragraph inside it. Read the section’s opening sentence before the paragraph. In this one, paragraph (a) covers IFR and flights away from an airport, while (b) applies to <strong>any</strong> flight. Stopping after (a) would make you think pattern work needs no planning. The <a href="/lesson/rg3/pre">preflight action</a> page covers what it requires. <span class="src">14 CFR 91.103</span></p>`, 
@@ -103,7 +153,7 @@ export default {
 <p>Try <a href="/acs/PA.IV.B.K3"><code>PA.IV.B.K3</code></a> in the topic finder. <code>PA</code> means private airplane, <code>IV</code> covers takeoffs, landings and go-arounds, <code>B</code> is the normal approach and landing, and <code>K3</code> is knowledge of wind correction. Review that topic in the <a href="/lesson/fl8/xwind">crosswind lesson</a>.</p>
 <p>Find Area <code>IV</code>, Task B in the <a href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=27" target="_blank" rel="noopener">FAA’s airplane ACS</a>. and read the related risk and skill elements. A code names a topic to practice. It doesn’t reveal the exact question you missed. <span class="src">FAA-S-ACS-6C</span></p>
 <h3>Choosing a program</h3>
-<p>For a single-engine airplane, compare the usual Part 61 and Part 141 minimums. Under §61.109(a), the 40 hours of flight time include at least 20 hours of training with an instructor and 10 hours solo. Part 141 Appendix B calls for at least 35 hours of flight training and 35 hours of ground training. Either way, you take the test when you meet the standard, which often takes more than the minimum. <span class="src">14 CFR 61.109(a), 141.55 · Part 141 Appendix B §§ 3–6</span></p>
+<p>For a single-engine airplane, compare the usual Part 61 and Part 141 minimums. Part 61 requires 40 hours of flight time, broken down in <a href="/lesson/gl11/exp">flight experience requirements</a>. Part 141 Appendix B calls for at least 35 hours of flight training and 35 hours of ground training. Either way, you take the test when you meet the standard, which often takes more than the minimum. <span class="src">14 CFR 61.109(a), 141.55 · Part 141 Appendix B §§ 3–6</span></p>
 <h3>Timing the knowledge test</h3>
 <p>On the usual private pilot path, complete ground training or home study and get your instructor’s endorsement before the knowledge test. The result is good for 24 calendar months. A knowledge test passed on May 5, 2026 ordinarily covers a practical test completed through May 31, 2028. June 1 is outside that 24-calendar-month window. <span class="src">14 CFR 61.35, 61.39, 61.103, 61.105</span></p>
 <p>Take the report to your instructor. Even with a passing score you need to show you understand any missed subjects. The examiner will cover those deficiencies. <span class="src">14 CFR 61.39(a)(6) · FAA-S-ACS-6C</span></p>`, 
@@ -161,7 +211,7 @@ export default {
 <p><strong>Allow for delays.</strong> With sunset at 19:30, the night window opens at 20:30. A planned 20:15 arrival that slips 20 minutes puts you inside it. <span class="src">14 CFR 61.57(b)</span></p>
 <p><strong>Short on landings?</strong> Leave passengers behind. If you train with an instructor, agree on who will act as PIC before you fly. You can act as PIC under §61.57(e)(5) if you’re otherwise qualified, only you and your authorized instructor are aboard and the training is solely to regain this currency. An expired flight review still needs attention. <span class="src">14 CFR 61.56, 61.57(e)(5)</span></p>
 <p>[[Proficiency]] means handling today’s conditions. Three calm landings may leave you unprepared for a gusty night arrival.</p>
-<p><strong>What to log.</strong> You must record the training and experience used for a certificate, rating or flight review, and the experience that keeps you current. <span class="src">14 CFR 61.51(a)</span></p>
+<p>Record the flights that keep you current, as explained in <a href="/lesson/gl11/log">logging flight time</a>.</p>
 <h3>Keeping your details current</h3>
 <p>If your permanent mailing address changes, <a href="https://www.faa.gov/licenses_certificates/airmen_certification/update_address/index.cfm" target="_blank" rel="noopener">notify the FAA</a> in writing or online. After 30 days without notification you may no longer exercise your certificate privileges. Include your current residential address if you use a post office box. <span class="src">14 CFR 61.60</span></p>
 <p>If you lose your certificate, the FAA can issue a temporary document good for up to 60 days while the replacement is processed. <span class="src">14 CFR 61.29(e)</span></p>`, 
@@ -175,6 +225,30 @@ export default {
 };
 
 export const reasoning = {
+  "log": {
+  "question": "A private pilot without a complex endorsement is taking a lesson in a complex single and doing all the flying. Who may log pilot in command time?",
+  "why": "Both of them. The private pilot logs it as sole manipulator of an airplane in a category and class they’re rated for. The instructor logs it for giving instruction and is the one acting as pilot in command.",
+  "change": "Two private pilots fly a 172 together for two hours, each flying one hour. How much PIC time may the pilot in charge log?",
+  "answer": "One hour, the time that pilot was sole manipulator. On a flight requiring one pilot, acting as pilot in command doesn’t by itself earn PIC credit.",
+  "find": "logging pic time, sole manipulator, logbook entries, complex endorsement, high performance endorsement, tailwheel endorsement, 61.51, 61.31",
+  "source": "14 CFR 61.51, 61.31"
+},
+
+  "exp": {
+  "question": "This student has logged 41 hours, more than the 40 required. Which single flight would close the most gaps in the logbook?",
+  "why": "The long solo cross-country. It adds solo and solo cross-country time and completes the 150 NM requirement at once. Night time would still be short, so the student also needs a night lesson.",
+  "change": "Your checkride moves from June to August, and all 3 hours of test preparation were in April. What has to happen?",
+  "answer": "You need 3 new hours of test preparation. For an August test, only training from June onward falls within the preceding 2 calendar months.",
+  "find": "61.109, aeronautical experience, 40 hours, long solo cross country, 150 nm cross country, private pilot hour requirements, logbook audit",
+  "source": "14 CFR 61.109(a), 61.1"
+},
+
+
+
+
+
+
+
   "priv": {
     question: "You and two friends split the cost of flying to a race. Why can’t you advertise the same seats at the same price to strangers?",
     why: "Because offering rides to the public is holding out, which makes it a commercial operation. Private cost sharing also requires a common purpose, meaning you have your own reason to make the trip.",

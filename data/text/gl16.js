@@ -2,13 +2,63 @@
 // (FAA-H-8083-2A) Ch 4 and 6; AC 60-22. The ADM module units (AD1 IMSAFE/PAVE/attitudes, AD2 3P/DECIDE/scenarios) are part of this lesson.
 export default {
   sections: [
+    { id: "frat", label: "Risk assessment form · RMH 3 · RMH 4", title: "Scoring a flight risk assessment",
+      body: `<p>A short night, a late start and a gusty arrival can each look manageable alone. Together they raise the chance of an accident. A flight risk assessment tool ([[FRAT]]) puts every hazard for the flight on one form so you see the total. <span class="src">RMH 3</span></p>
+<h3>How a scored form works</h3>
+<p>A numerical form lists common hazards, such as poor sleep, illness, weather at the destination, night flight and rushed planning. Each has a point value that reflects how much it matters. The FAA publishes a sample. <span class="src">PHAK 2 Fig 2-6 · RMH 3 Fig 3-6</span></p>
+<ol><li><strong>Start early.</strong> Hours ahead is enough for a simple flight. Begin days ahead for a complex one. <span class="src">RMH 4</span></li>
+<li><strong>Mark every item that applies</strong> and add the points.</li>
+<li><strong>Read the range.</strong> Most forms have three: low risk, caution and danger. Decide in advance what you’ll do in each. <span class="src">RMH 3 · PHAK 2</span></li>
+<li><strong>Mitigate.</strong> Change the plan to remove or shrink specific items. Leave earlier or later, route around weather or terrain, add a fuel stop, bring an instructor, or arrange other travel for passengers. <span class="src">RMH 5</span></li>
+<li><strong>Score it again.</strong> Go when the remaining risk is acceptable. If you can’t get it there, cancel. <span class="src">RMH 4 · RMH 5</span></li></ol>
+<p class="note">The point values and ranges in the exercise and questions on this page are examples. Real forms use their own.</p>
+<p>On the example form, short sleep and a night arrival score 3 points each. Either one alone is low. Together they total 6, in the caution range. Moving the flight to tomorrow morning fixes both.</p>
+<h3>Where a score misleads</h3>
+<ul><li><strong>A missing hazard.</strong> No fixed list covers every flight. Run through [[PAVE]] and add what the form left out.</li>
+<li><strong>One serious item in a low total.</strong> A single hazard can be serious even when the sum looks fine. Rate anything worrying on the <a href="/lesson/gl16/risk">risk matrix</a>.</li>
+<li><strong>Arbitrary cutoffs.</strong> Where one range ends can seem arbitrary, which tempts pilots to argue with the result. Treat a score near a cutoff with care.</li>
+<li><strong>No look at each hazard.</strong> A narrative form takes longer. You list each hazard, rate its likelihood and severity, and record how you’ll handle it. <span class="src">RMH 3 · RMH 4</span></li></ul>
+<h3>Fix a score you’ve talked down</h3>
+<p>The usual mistake is shading answers to get the total you want, such as calling five hours of sleep “good enough.” If you catch yourself rescoring without changing the plan, stop and restore the honest answer. When you’re unsure, take the more conservative value or ask an instructor. Then update the form before departure, because conditions may have moved since you filled it in. <span class="src">RMH 4</span></p>`,
+      viz: {"type":"skill","opts":{"id":"frat"}},
+      kdr: {"k":"A scored risk form adds up moderate hazards that each look acceptable alone. Lower the total by changing the plan.","d":"Fill in a flight risk assessment for your next flight and name one change that lowers the total.","r":"A low total can hide one serious hazard, and a fixed list can miss one entirely.","codes":["PA.I.H.K4","PA.II.A.K1","PA.I.D.R1","PA.I.D.R3"]} },
+
+    { id: "mins", label: "Personal minimums · RMH 2", title: "Building your personal minimums",
+      body: `<p>A flight can be legal and still be more than you’re ready for. You may legally fly in marginal weather at night, for example, even though darkness and low visibility together raise the risk. [[Personal minimums|Personal minimums]] are stricter limits you write for yourself, based on your own experience and current skill. Deciding them in advance gives you a firm reason to wait or divert. <span class="src">RMH 2</span></p>
+<h3>Build a baseline from what you’ve flown</h3>
+<ol><li><strong>Review the weather categories.</strong> The VFR category means a ceiling above 3,000 ft AGL and visibility above 5 miles. MVFR means a ceiling of 1,000 to 3,000 ft, visibility of 3 to 5 miles, or both. The IFR and LIFR categories cover lower weather. <span class="src">RMH 2 Fig 2-1</span></li>
+<li><strong>Record your comfort level, day and night.</strong> Write down the lowest ceiling and visibility you’ve flown recently, regularly and comfortably. Leave a box blank if you haven’t flown in those conditions or weren’t comfortable there. In the FAA’s sample, a pilot comfortable at 2,500 ft and 4 miles by day sets 5,000 ft and 8 miles for night. <span class="src">RMH 2 Fig 2-3</span></li>
+<li><strong>Add wind and performance.</strong> Record the most challenging surface wind, gusts, crosswind and turbulence you’ve handled comfortably in the last six to twelve months. Then add your shortest runway, highest terrain and highest [[density altitude|Density altitude]]. If every runway you’ve used was at least 5,000 ft, write 5,000 ft. Keep separate numbers for different aircraft.</li>
+<li><strong>Assemble the baseline.</strong> Put all of it in one table. Those numbers are your safety buffer on a normal day. <span class="src">RMH 2 Fig 2-8</span></li></ol>
+<h3>Adjust for today’s flight</h3>
+<p>Step 5 widens that buffer when something about the flight eats into it. Look across the four [[PAVE]] areas: <strong>pilot</strong> (illness, stress, fatigue, several weeks without flying), <strong>aircraft</strong> (unfamiliar airplane or avionics), <strong>environment</strong> (unfamiliar airport, airspace or terrain) and <strong>external pressures</strong> (a deadline or impatient passengers).</p>
+<p>For each factor that applies, the FAA’s example makes all four of these changes: <span class="src">RMH 2 Fig 2-9</span></p>
+<ul><li>Add at least 500 ft to the ceiling.</li>
+<li>Add at least half a mile to visibility.</li>
+<li>Add at least 500 ft to runway length.</li>
+<li>Subtract at least 5 kt from wind limits.</li></ul>
+<p>Leaving after a full workday for an unfamiliar airport is two factors, so the ceiling and runway each go up 1,000 ft and visibility goes up one mile. These amounts are a starting point. Use larger ones if you fly infrequently.</p>
+<p>Step 6 is to <strong>stick to the plan</strong>. A written list also makes a no-go easier to explain to passengers.</p>
+<h3>Loosen limits between trips</h3>
+<p>The usual mistake is revising a limit while looking at a forecast that misses it. That’s a sign the trip is setting the number. Hold the limit today. Revisit it later, when you can look back honestly at your last few flights. Change one variable at a time, such as visibility alone, and get training and an instructor’s advice before any significant change. <span class="src">RMH 2</span></p>`,
+      viz: {"type":"skill","opts":{"id":"personal-mins"}},
+      kdr: {"k":"Build personal minimums from conditions you’ve handled comfortably, then add margin for each extra factor on the day.","d":"Write your own baseline for ceiling, visibility, crosswind and runway length.","r":"Revising a limit while studying a forecast that misses it lets the trip set the number.","codes":["PA.I.H.S2","PA.II.A.K1","PA.I.D.R1"]} },
+
+
+
+
+
+
+
+
+
     { id: "why",
       label: "Decision making · PHAK 2 · AC 60-22",
       title: "Aeronautical decision-making",
       body: `<p><strong>[[Aeronautical decision-making|ADM]]</strong> is a structured way to spot a change, judge what it could cost and choose what to do while you still have options. It matters because human factors play a role in about 80% of aviation accidents. Good [[judgment|Judgment]] can be taught. In studies, student pilots trained in decision-making made 10 to 50 percent fewer judgment errors. <span class="src">PHAK 2</span></p>
 <h3>Set a decision point before you leave</h3>
 <p>A [[decision point|Decision point]] pairs a place with a limit and an action: “At the river I’ll recheck the arrival time. If we can’t land by our 17:30 daylight cutoff, we’ll stop at the nearer field.” Pick a point where the backup is still easy to reach.</p>
-<ul><li><strong>Expect the pull to continue.</strong> <strong>Plan continuation bias</strong> is the unconscious urge to stick with the original plan despite signs that it should change. It grows stronger as you near your destination. A limit fixed on the ground keeps you from renegotiating in the air.</li>
+<ul><li><strong>Expect the pull to continue.</strong> <strong>Plan continuation bias</strong> is the unconscious urge to stick with the original plan despite signs that it should change. It grows stronger as you near your destination. A limit fixed on the ground keeps you from renegotiating in the air. The next page shows <a href="/lesson/gl16/mins">how to build those limits</a>.</li>
 <li><strong>Tell people the backup.</strong> When your friend already knows about the nearer field, landing there is part of the plan.</li>
 <li><strong>Prepare early.</strong> Have the backup’s frequencies and runway ready before takeoff. Near the pattern you need that attention for traffic. If ATC calls while you’re busy, keep flying and ask for time.</li>
 <li><strong>Review the choice afterward.</strong> Judge it by what you knew at the river. A safe landing after pushing past a limit makes the same gamble feel safer next time.</li></ul>
@@ -23,7 +73,7 @@ export default {
 <ul><li><strong>Likelihood</strong> runs from probable (could happen several times) through occasional (could happen sometime) and remote (unlikely but possible) to improbable (highly unlikely).</li>
 <li><strong>Severity</strong> runs from catastrophic (fatalities or total loss) through critical (severe injury or major damage) and marginal (minor injury or damage) to negligible (less than minor).</li></ul>`,
       viz: {type: "riskmatrix"},
-      body2: `<p><strong>Read the result.</strong> High or serious means no-go until you reduce the risk. After a change, rate what remains. That’s the [[residual risk|Residual risk]]. Medium or low allows a go, and you still reduce it where you can. A matrix rates one hazard at a time. A flight risk assessment tool collects every hazard for the flight on one form. <span class="src">RMH 3 · RMH 4</span></p>
+      body2: `<p><strong>Read the result.</strong> High or serious means no-go until you reduce the risk. After a change, rate what remains. That’s the [[residual risk|Residual risk]]. Medium or low allows a go, and you still reduce it where you can. A matrix rates one hazard at a time. To weigh several hazards together, use a <a href="/lesson/gl16/frat">flight risk assessment form</a>. <span class="src">RMH 3 · RMH 4</span></p>
 <p><strong>More stopping room</strong> can lower the chance of an overrun. Suppose you rate an overrun on the short, wet runway as <strong>occasional</strong> with <strong>critical</strong> consequences. That combination rates <strong>serious</strong>. On a longer, dry runway, you judge the likelihood <strong>remote</strong>. Trees still stand just beyond the end, so the consequences remain critical. Remote and critical gives <strong>medium</strong> on this matrix.</p>
 <p><strong>When two risk ratings seem equally plausible, use the more conservative one.</strong> Wanting to complete the trip tempts pilots to skew a rating downward. Lower a rating only when something has actually changed. <span class="src">RMH 4</span></p>
 <p>Run the six steps of [[risk management|Risk management]] on the wet runway. <span class="src">PHAK 2 Fig 2-3</span></p>
@@ -47,7 +97,7 @@ export default {
 <li>Leave room for a fuel or weather stop.</li>
 <li>Tell the people meeting you that you’ll call when you land, in place of promising an arrival time.</li>
 <li>Carry what you need for an overnight stay.</li></ul>
-<p><strong>Change limits away from any particular trip.</strong> Adjust one value at a time, and get training and an instructor’s advice before a significant change. For an unfamiliar airport or a must-meet deadline, the FAA’s example tightens the limits by adding at least 500 ft to ceiling and runway length and subtracting at least 5 kt from wind. <span class="src">RMH 2</span></p>`,
+<p>A must-meet deadline is a reason to <a href="/lesson/gl16/mins">tighten your limits for the day</a>. Save any loosening for a time with no trip pending. <span class="src">RMH 2</span></p>`,
       kdr: {k: "A passenger’s deadline can make yesterday’s firm crosswind limit feel negotiable today.", d: "Tell a wedding guest when you’ll switch to driving if the wind exceeds your limit.", r: "A demonstrated crosswind tells you what a test pilot handled. Your own limit depends on recent practice.", codes: ["PA.II.A.R4", "PA.I.D.R4", "PA.I.H.S2"]} },
     { id: "three",
       label: "3P with CARE and TEAM · PHAK 2",
@@ -183,6 +233,32 @@ export default {
 };
 
 export const reasoning = {
+  "frat": {
+  "question": "Short sleep and a night arrival are 3 points each on this example form. What happens to the total if you’re also rusty, and which single fix helps most?",
+  "why": "The total rises from 6 to 9, into the high range. Flying tomorrow helps most because it fixes two items: you sleep and arrive in daylight, leaving 4 points. An instructor alone only trims the rustiness item and leaves 7.",
+  "change": "Low clouds are forecast too, and you apply both fixes. Where does the score end up?",
+  "answer": "It falls from 13 to 3, in the low range. Waiting until tomorrow covers sleep, daylight and weather, and the instructor covers your lack of recent practice.",
+  "find": "FRAT,flight risk assessment tool,risk assessment form,risk score,numerical FRAT,narrative FRAT,cumulative risk,combined hazards",
+  "source": "RMH 3 · RMH 4 · PHAK 2 Fig 2-6"
+},
+
+  "mins": {
+  "question": "Your baseline ceiling is 3,000 ft and today’s forecast is 3,500 ft. You’re tired and flying to an unfamiliar airport. How does that change your limits?",
+  "why": "They tighten enough to rule out the flight. Two factors add 1,000 ft, so you need a 4,000 ft ceiling, 500 ft more than forecast. The same adjustments cut your wind limit to 5 kt and raise the runway you need to 3,500 ft, and today’s 8 kt and 3,300 ft miss both.",
+  "change": "What if you rest first but still fly to the unfamiliar airport?",
+  "answer": "One factor remains. You need a 3,500 ft ceiling, 6.5 miles of visibility, no more than 10 kt of wind and 3,000 ft of runway. Everything fits, with the ceiling right at your limit.",
+  "find": "how to set personal minimums,build personal minimums,baseline personal minimums,adjust personal minimums,personal weather minimums,comfort level",
+  "source": "RMH 2 Fig 2-9"
+},
+
+
+
+
+
+
+
+
+
   "sa/2": {
     "question": "You asked your passenger to keep conversation to a minimum on final. They see an airplane crossing from the right. What do you want them to do?",
     "why": "Tell you right away. A short call such as “Airplane on the right, coming across” helps you look in the right place. The point of keeping the cabin quiet is to leave attention for exactly that kind of message.",
@@ -229,7 +305,7 @@ export const reasoning = {
     "why": "Because you can see pavement long after you’ve lost safe clearance. The cloud hides the tops of obstacles, and descending to stay under it brings you closer to wires and leaves less room to turn around. Turn back while there’s room.",
     "change": "A friend cancels dinner, yet the pilot passes two clear alternates because only home will do. Which trap is still active?",
     "answer": "Get-there-itis. Even with the deadline gone, fixation on the destination keeps a safer landing place out of consideration.",
-    "find": "operational pitfalls, scud running, VFR into IMC, peer pressure, get-there-itis, duck-under syndrome, destination fixation, mindset, checklist neglect, pressing on, loss of situational awareness",
+    "find": "operational pitfalls, scud running, VFR into IMC, peer pressure, get-there-itis, duck-under syndrome, destination fixation, mindset, checklist neglect, pressing on, pressing on in bad weather to make a meeting, loss of situational awareness",
     "source": "PHAK 2, Fig 2-15",
   },
   "decide": {

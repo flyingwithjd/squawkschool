@@ -1,5 +1,10 @@
 // Cue revisions for gl1. Format: ./apply.js
 export default {
+  "begin": {"ask":"Why should you get your medical certificate early in training?","at":"as soon as possible","answer":"You need it to solo. Finding a medical problem early avoids spending money on training you might not be able to finish, and leaves time to gather any records.","tips":["Move the hours from 40 into the 60–75 range. Then set the rates to match a school near you."]},
+
+
+
+
   "papers": {"ask":"A school supplies the 172 and instructor for your paid lesson. Which two inspections would you look for in the records?","at":"Annual inspection. Check","opener":"The airplane looks ready. Which papers and records show whether it can fly?"},
   "aero": {"tips":["Choose Add power, then Hold altitude. Watch the forward pull (thrust) and the resistance of the air (drag). Which grows first?"]},
   "insts": {"tips":["Compare Nose up and Slow descent. Both show 5° nose up. Watch the altimeter and vertical speed indicator. Is the airplane climbing in both?"]},
