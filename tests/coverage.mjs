@@ -1,9 +1,9 @@
 // Compare the actual checklist with every lesson's Contents menu. Keep the
 // exam and question text out of the browser until a student asks for a quiz.
 import assert from "node:assert/strict";
-import { LESSONS, ORDER, QUESTIONS, secKey } from "../data/catalog.js";
+import { LESSONS, ORDER } from "../data/catalog.js";
 import PI from "../data/pageindex.js";
-import { REVISIT } from "../data/path.js";
+import { CORE } from "../data/core.js";
 import { diagramTest, navigateSchool } from "./viz-driver.mjs";
 import { historyFor } from "./study-fixture.mjs";
 
@@ -11,11 +11,10 @@ const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const href = id => "/lesson/" + id;
 const progress = historyFor({lessons:ORDER, answers:1, miss:0});
 const answer = Object.values(progress.items)[0];
-// GL18 has 15 native questions and 14 shared questions. Answer only its
-// native set. Give the other lessons mixed scores to catch swapped rows.
+// Answer every gl3 concept and a third of the rest to catch swapped rows.
 progress.items = {};
-Object.values(QUESTIONS).forEach((q,i) => {
-  if (q.lesson === "gl18" || (i % 3 === 0 && !REVISIT.gl18.includes(q.id))) progress.items[q.id] = answer;
+CORE.forEach((c,i) => {
+  if (c.page.startsWith("gl3/") || i % 3 === 0) progress.items[c.qs[0]] = answer;
 });
 progress.cov = {oldGoal:true, "gl1/c172":true};
 const pages = ORDER.flatMap(id => PI.lessons[id].map(([key]) => href(id) + "/" + key));
@@ -41,10 +40,11 @@ await diagramTest(async ({p, press}) => {
   const checklist = await rows();
   assert.equal(checklist.length, ORDER.length);
   for (const [i,id] of ORDER.entries()) {
-    assert.equal(checklist[i].code, LESSONS[id].code);
+    assert.equal(checklist[i].code, String(i+1));
     assert.deepEqual(checklist[i].links, [href(id), "/practice/" + id]);
   }
-  assert.equal(checklist[ORDER.indexOf("gl18")].score, "readiness 52%");
+  assert.equal(checklist[ORDER.indexOf("gl3")].score, "readiness 50%");
+  assert.equal(checklist[ORDER.indexOf("gl18")].score, undefined);
   assert.deepEqual(await p.locator(".covi a").evaluateAll(links => links.map(a => a.getAttribute("href"))), pages);
   assert.equal(await p.locator('.covi [role="checkbox"]').count(), pages.length);
 
@@ -79,21 +79,22 @@ await diagramTest(async ({p, press}) => {
     const path = href(id) + "/wrap";
     if (i % 10 === 0) await p.goto(base + path + "/");
     else await navigateSchool(p, path);
-    const metric = p.locator(`.reader[data-title$=" · ${LESSONS[id].code}"] #lready`);
-    assert.equal(checklist[i].score, (await metric.textContent()).trim(), id);
+    const metric = p.locator(`.reader[data-title$=" · ${LESSONS[id].title}"] #lready`);
+    assert.equal(checklist[i].score || "review lesson", (await metric.textContent()).trim(), id);
   }
 
-  // A near-perfect score should stay below 100% until every item is known.
-  const allButOne = Object.values(QUESTIONS)
-    .filter(q => q.lesson === "gl2" || secKey(q).startsWith("gl2/")).slice(1);
+  // Three spaced successes master every gl2 concept but one.
+  const gl2 = CORE.filter(c => c.page.startsWith("gl2/"));
+  const allButOne = gl2.slice(1).map(c => ({id:c.qs[0]}));
+  const mastered = {...answer, n:3, ok:3, h:[30,20,1].map(d => ({...answer.h[0], t:Date.now()-d*864e5}))};
   await p.evaluate(({items, answer}) => {
     const state = JSON.parse(localStorage.getItem("ppg.v1"));
     state.items = Object.fromEntries(items.map(id => [id, answer]));
     localStorage.setItem("ppg.v1", JSON.stringify(state));
-  }, {items:allButOne.map(q => q.id), answer});
+  }, {items:allButOne.map(q => q.id), answer:mastered});
   await p.goto(base + "/coverage/");
   await total.waitFor();
-  assert.equal((await rows())[ORDER.indexOf("gl2")].score, "readiness 99%");
+  assert.equal((await rows())[ORDER.indexOf("gl2")].score, "readiness " + Math.round(100*allButOne.length/gl2.length) + "%");
   for (const link of [first.getByRole("link", {name:"Open lesson"}), first.locator(".covi a").nth(1)]) {
     if (!await first.evaluate(el => el.open)) await press(first.locator("summary"));
     const dest = await link.getAttribute("href");

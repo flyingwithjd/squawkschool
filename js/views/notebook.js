@@ -1,3 +1,6 @@
+import { lessonTag } from "../core/names.js?v=026efb1c50";
+import { finale } from "./mastery-view.js?v=026efb1c50";
+import { summarize } from "../core/mastery.js?v=026efb1c50";
 import { PAR_TITLE, SOLO_TITLE } from "../core/kthist.js?v=026efb1c50";
 // Learner-owned debrief. The notes and observations live in the existing
 // progress export. They never change a score, a review date or an endorsement.
@@ -35,10 +38,7 @@ const stageData = () => Object.entries({
   return { ...c, id, attempt, score: attempt ? `${attempt.ok} / ${attempt.n} · ${pct(attempt.score)}` : "No attempt yet" };
 });
 function reviewPages(stages) {
-  // Older results stored skipped IDs alongside errors. An answered
-  // item has study history. Skipped questions do not belong in this list.
-  const ids = new Set([...blindList(), ...stages.flatMap(({attempt}) =>
-    (attempt?.missed || []).filter(id => attempt.answered != null || S().items[id]?.n))]);
+  const ids = new Set([...blindList(), ...stages.flatMap(({attempt}) => attempt?.missed || [])]);
   const pages = new Map();
   for (const id of ids) {
     if (!QUESTIONS[id] || isKnown(id)) continue;
@@ -47,7 +47,7 @@ function reviewPages(stages) {
     const [unit, page] = key.split("/");
     const entry = pagesOf(unit).find(p => p.id === page);
     if (!entry) continue;
-    if (!pages.has(key)) pages.set(key, { key, name: LESSONS[unit].code + " · " + (entry.title || entry.label), count: 0 });
+    if (!pages.has(key)) pages.set(key, { key, name: lessonTag(unit) + " · " + (entry.title || entry.label), count: 0 });
     pages.get(key).count++;
   }
   return [...pages.values()].sort((a,b) => b.count - a.count);
@@ -75,12 +75,14 @@ function exportBrief() {
     lines.push("",p.code + " · " + p.title, url(p.href));
     if (p.note) lines.push(p.note);
   }
+  const core = summarize();
+  lines.push("", `Core topics · ${core.mastered} of ${core.total} mastered · ${core.seen} checked · ${pct(core.readiness)} ready`);
   lines.push("", "Last practice results", ...stages.map(s => s.title + " — " + s.score),
     "", "Pages to revisit", ...pages.map(p => p.name + " (" + p.count + ") · " + url("/lesson/" + p.key)));
   for (const unit of ORDER) {
     const notes = [S().questionsForCFI?.[unit], S().notes?.[unit]].filter(Boolean);
     const work = savedWork(unit);
-    if (notes.length || work.length) lines.push("", LESSONS[unit].code + " · " + LESSONS[unit].title, ...work.map(w => w.summary), ...notes);
+    if (notes.length || work.length) lines.push("", lessonTag(unit) + " · " + LESSONS[unit].title, ...work.map(w => w.summary), ...notes);
   }
   download("squawk-school-brief.txt", lines.join("\n"), "text/plain;charset=utf-8");
 }
@@ -162,10 +164,10 @@ export function debrief(final = false) {
   const title = final ? "Course debrief" : "My study notes";
   const actions = h("div", { class: "btns" });
   actions.append(h("button", { class: "btn", type: "button", onclick: exportBrief }, "Download notes"));
-  wrap.append(h("span", { class: "label" }, final ? "GL19 · Final review" : "Private pilot"),
+  wrap.append(h("span", { class: "label" }, final ? "Final review" : "Private pilot"),
     h("div",{class:"book-heading"},h(final ? "h2" : "h1", {}, title),actions),
-    h("p", { class: "dim" }, "Saved in this browser. Download a copy to discuss with your instructor."));
-  if (final) wrap.append(h("a",{class:"notebook-link",href:"/notebook"},"Open my plan and saved pages →"));
+    h("p", { class: "dim" }, final ? "Here’s where you stand. Your notes are saved in this browser." : "Saved in this browser. Download a copy to discuss with your instructor."));
+  if (final) wrap.append(finale(), h("a",{class:"notebook-link",href:"/notebook"},"Open my plan and saved pages →"));
   else wrap.append(studyPlan(), pageShelf());
   const stages = stageData(), pages = reviewPages(stages);
   if (pages.length) {
@@ -179,7 +181,7 @@ export function debrief(final = false) {
   if (units.length) wrap.append(h(final ? "h3" : "h2", {class:"note-heading"}, "Lesson notes"));
   for (const id of units) {
     const L = LESSONS[id], work = savedWork(id);
-    const box = h("details", { class: "check-pages", open: units.length <= 3 }, h("summary", {}, L.code + " · " + L.title));
+    const box = h("details", { class: "check-pages", open: units.length <= 3 }, h("summary", {}, lessonTag(id) + " · " + L.title));
     for (const w of work) {
       const page = pagesOf(id).find(p => id+"/"+p.id === w.page);
       const action = h("div", { class:"note-actions" });
@@ -212,7 +214,7 @@ export function debrief(final = false) {
   }
 
   const recent = stages.filter(s => s.attempt);
-  if (recent.length || final) {
+  if (recent.length && !final) {
     const summary = h("details", { class:"check-pages" }, h("summary", {}, recent.length ? "Practice test results" : "Optional practice tests"));
     if (recent.length) summary.append(h("div", { class: "stage-records" }, recent.map(s =>
       h("a", { href: s.href || "/check/" + s.id + "/written" }, h("span", {}, s.title), h("b", {}, s.score),

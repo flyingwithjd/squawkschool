@@ -9,6 +9,8 @@ import { review, get, CONF, isBlind, canAsk, nextReviewAt, blindTarget } from ".
 import { isKnown, buildQueue, nextChunk, onlyReached } from "../core/progress.js?v=026efb1c50";
 import { S, save } from "../core/store.js?v=026efb1c50";
 import { TOPICS, LESSONS, secKey } from "../../data/catalog.js?v=026efb1c50";
+import { conceptOf, standing, LEVEL_NAMES } from "../core/mastery.js?v=026efb1c50";
+import { reviewAt } from "../core/progress.js?v=026efb1c50";
 import reviewPanes from "../../data/review-panes.js?v=026efb1c50";
 
 import { rich, autoTerms } from "../core/rich.js?v=026efb1c50";
@@ -186,8 +188,9 @@ function session(host, opts, item) {
     }
     if (!exam) prepareExplanation(it);
     const topic = TOPICS[it.t];
-    const lb = h("div", { class: "label mb qlab" }, h("span", {}, [topic ? topic.title : "", it.lesson && LESSONS[it.lesson] && !inLesson ? " · " + LESSONS[it.lesson].code : ""].join("")));
-    if (!exam && isBlind(it.id)) lb.append(h("span", { class: "tag acc blind-tag" }, "Blind spot")); if (!exam) body.append(lb);
+    const core = !exam && conceptOf(it.id);
+    const lb = h("div", { class: "label mb qlab" }, h("span", {}, core ? core.name : [topic ? topic.title : "", it.lesson && LESSONS[it.lesson] && !inLesson && LESSONS[it.lesson].title !== (label || title) ? " · " + LESSONS[it.lesson].title : ""].join("")));
+    if (!exam && (isBlind(it.id) || (core && standing(core).recover > 0))) lb.append(h("span", { class: "tag acc blind-tag" }, "Blind spot")); if (!exam) body.append(lb);
     if (it.type === "order") order(it); else mc(it);
     if (fresh) revealTop(top);
     if (keyboard) {
@@ -197,7 +200,8 @@ function session(host, opts, item) {
     }
   }
   // An answer to a question that is not due yet counts as practice ahead: it never stretches the schedule (misses always count).
-  function record(it, ok, conf, quality, pick) {
+  // `_quality` is unused; exam-mode callers still pass it.
+  function record(it, ok, conf, _quality, pick) {
     const before = get(it.id);
     const now = Date.now();
     const src = !exam && before?.n && before.due > now ? "ahead" : mode;
@@ -205,24 +209,37 @@ function session(host, opts, item) {
     // Never hint at the answer until the student has committed.
     const follow = !exam && before?.due <= now && !isKnown(it.id);
     const prior = follow ? priorChoice(it, S().blind[it.id]?.mistake) : "";
-    const r = review(it.id, { ok, conf, q: quality, source: src, now, mistake:ok ? undefined : mistakeFor(it,pick) });
+    const r = review(it.id, { ok, conf, source: src, now, mistake:ok ? undefined : mistakeFor(it,pick) });
     seen.add(it.id);
-    results.push({ id: it.id, ok, conf, q: quality, t: it.t, pick });
+    results.push({ id: it.id, ok, conf, t: it.t, pick });
     if (!exam) progress();
     onAnswer && onAnswer(it.id, ok);
     opts.onRecord?.(results);
     return { r, prior, follow, pick };
   }
+  function coreNote(id, r, core) {
+    const e = r.h[r.h.length - 1], s = standing(core), at = reviewAt(id);
+    const b = core.qs.map(q => S().blind[q]).find(x => x && !x.done);
+    const target = s.confident ? 3 : 2;
+    let text;
+    if (!e.ok) text = `Blind spot · 0 of ${target} reviews. ${e.c==="sure"?"What made your choice seem right?":"Try explaining the rule in your own words."}`;
+    else if (s.anchor !== e.t) text = "Extra practice. Your scheduled review is what moves this topic forward.";
+    else if (s.recover) text = `Blind spot · ${s.fixed} of ${target} correct reviews in a row to clear.`;
+    else if (e.c === "guess") text = "You earned the quiz point. We’ll revisit this topic soon.";
+    else text = `${core.name} · ${LEVEL_NAMES[s.level]}.`;
+    return `<p class="review-note">${esc(text)}${b ? studyInfo("blind", b) : studyInfo()}<span>Next review ${esc(reviewTime(at, e.t))}</span></p>`;
+  }
   function scheduleNote(id, r) {
+    const core = conceptOf(id);
+    if (core) return coreNote(id, r, core);
     const e = r.h[r.h.length - 1], b = S().blind[id];
     const target = b && blindTarget(b);
     let text;
     if (!e.ok) text = `Blind spot · 0 of ${target} reviews. ${e.c==="sure"?"What made your choice seem right?":"Try explaining the rule in your own words."}`;
     else if (e.early) text = "Early practice. Your scheduled review still counts.";
-    else if (b && !b.done) text = `Blind spot · ${b.k} of ${target} correct in a row with “Certain”.`;
-    else if (!isKnown(id)) text = "You earned the quiz point. We’ll revisit this before it counts toward readiness.";
-    else text = b?.done === e.t ? "Blind spot cleared. Counts toward readiness." : "Counts toward readiness.";
-    return `<p class="review-note">${esc(text)}${b && !b.done ? studyInfo("blind", b) : studyInfo()}<span>Next review ${esc(reviewTime(r.due, e.t))}</span></p>`;
+    else if (b && !b.done) text = `Blind spot · ${b.k} of ${target} correct reviews in a row to clear.`;
+    else text = b?.done === e.t ? "Blind spot cleared." : "Extra practice. Only missed questions from extra practice join your reviews.";
+    return `<p class="review-note">${esc(text)}${b && !b.done ? studyInfo("blind", b) : studyInfo()}${b && !b.done ? `<span>Next review ${esc(reviewTime(r.due, e.t))}</span>` : ""}</p>`;
   }
   function answerFigures(it) {
     return h("div", {class:"answer-figures"}, it.fig.map(n => walkButton(n,"Show me on Figure "+n,it.id)));
@@ -238,7 +255,7 @@ function session(host, opts, item) {
     const nb = h("button", { class: "btn pri arrow", "data-primary": "", type: "button" }, i + 1 >= q.length ? "Finish" : "Next");
     nb.onclick = next;
     const actions=h("div", { class:"btns mt" }, nb);
-    if (follow || !ok || r.h.at(-1)?.c!=="sure") {
+    if (follow || !ok || ["guess","unsure"].includes(r.h.at(-1)?.c)) {
       const practice=practiceButton(it,follow?"Try a different situation":"Work it out",follow);
       if (practice) actions.append(practice);
     }
@@ -253,14 +270,17 @@ function session(host, opts, item) {
     heading.focus({preventScroll:true});
     if (heading.matches(":focus-visible")) revealFocus(heading);
   }
+  // Extra practice lets students skip the rating unless they ask for it in Settings.
+  const optional = !exam && (opts.optionalConfidence ?? (mode === "learn" && !inLesson)) && !S().settings.alwaysRate;
   function confidence(submit, sequence = false) {
-    const label = h("span", { class: "label" }, "How sure are you?");
+    const label = h("span", { class: "label" }, optional ? "How sure are you? (optional)" : "How sure are you?");
     if (!exam) label.insertAdjacentHTML("beforeend", studyInfo());
     const chips = h("div", { class:"chips", role:"group", "aria-label":"How sure are you?" });
     for (const [k, v] of Object.entries(CONF)) {
       chips.append(h("button", { class:"chip", type:"button", disabled:!sequence, onclick:() => submit(k) }, v.label));
     }
-    return h("div", {class:"conf", hidden:sequence}, label, chips);
+    const skip = optional ? h("button", { class:"btn eng-skip", type:"button", "data-primary":"", disabled:!sequence, onclick:() => submit(null) }, "Check answer") : null;
+    return h("div", {class:"conf", hidden:sequence}, label, chips, skip);
   }
   function mc(it) {
     body.append(h("p", { class: "qtext" })); body.lastChild.innerHTML = rich(it.q);
@@ -285,7 +305,7 @@ function session(host, opts, item) {
           other.setAttribute("aria-checked", other === b);
           other.tabIndex = other === b ? 0 : -1;
         }
-        for (const chip of confBox.querySelectorAll(".chip")) chip.disabled = false;
+        for (const chip of confBox.querySelectorAll(".chip, .eng-skip")) chip.disabled = false;
       };
       b.onkeydown = e => {
         const delta = {ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1}[e.key];
@@ -523,11 +543,13 @@ function session(host, opts, item) {
   // The end of a practice session: score, a one-line confidence check, what to do next, then every miss with the answer and why.
   function summary(el, fr, correct) {
     const cal = Object.entries(CONF).map(([k, v]) => { const a = fr.filter((r) => r.conf === k); return a.length ? `${v.label} ${a.filter((r) => r.ok).length}/${a.length}` : ""; }).filter(Boolean);
-    const ids = fr.map((r) => r.id), nd = nextReviewAt(ids);
+    const ids = fr.map((r) => r.id), nd = Math.min(Infinity, ...ids.map(id => reviewAt(id)));
+    const cores = [...new Set(ids.map(conceptOf).filter(Boolean))];
+    const held = cores.filter(c => standing(c).level !== "weak").length;
     el.innerHTML = `<span class="label">${esc(fr.length ? opts.doneLabel || "Session complete" : "Session ended")}</span><h2 class="mt">${fr.length ? `${correct} of ${fr.length} correct` : "Nothing answered"}</h2>
       ${answeredElsewhere ? '<p class="dim mt">This recap excludes questions answered in another tab while you were working.</p>' : ""}
       ${cal.length ? `<p class="label mt cal" title="How many answers you got right at each confidence level">Correct by confidence · ${esc(cal.join(" · "))}</p>` : ""}
-      ${isFinite(nd) ? `<p class="dim mt score-known">Readiness credit · ${ids.filter(isKnown).length} of ${ids.length}${studyInfo()}<span>Next review from this set ${esc(reviewTime(nd))}.</span></p>` : ""}`;
+      ${isFinite(nd) ? `<p class="dim mt score-known">${cores.length ? `Core topics on track · ${held} of ${cores.length}` : "Scheduled for review"}${studyInfo()}<span>Next review from this set ${esc(reviewTime(nd))}.</span></p>` : ""}`;
     if (opts.finishedAll && opts.finishedAll()) el.insertAdjacentHTML("beforeend", `<p class="dim mt" style="font-size:17px">You’ve finished all available questions in this set.</p>`);
     el.append(opts.endButtons ? opts.endButtons({ correct, total: fr.length, results: fr }) : nextButtons(true));
     const recap = el.querySelector(".lesson-recap");
@@ -586,12 +608,12 @@ function practiceSet(host, { ids, key, title, label, onExit, onRecord, all = fal
   const intro = Number.isFinite(due) ? `Next review from this set ${reviewTime(due)}.` : "Choose Finish page at the end of a reading to unlock its questions.";
   if (all) return runAll();
   queue ??= buildQueue(ids, { max: 20, blindMax }).queue;
-  return session(host, { queue, mode: "learn", title, label, intro, onExit, onRecord, more: (ex) => nextChunk(ids, ex, 10), all: allPath, inLesson }, item);
+  return session(host, { queue, mode: "learn", optionalConfidence: true, title, label, intro, onExit, onRecord, more: (ex) => nextChunk(ids, ex, 10), all: allPath, inLesson }, item);
   function runAll() {
     const from = S().qa?.[key] || 0;
     const available = [...ids.slice(from), ...ids.slice(0, from)].filter((id) => canAsk(id));
     const seen = new Set();
-    return session(host, { queue: available, mode: "learn", title, label, intro, onExit, onRecord, seen, inLesson,
+    return session(host, { queue: available, mode: "learn", optionalConfidence: true, title, label, intro, onExit, onRecord, seen, inLesson,
       onAnswer: (id) => { (S().qa ||= {})[key] = (ids.indexOf(id) + 1) % ids.length; save(); },
       finishedAll: () => seen.size === available.length }, item);
   }

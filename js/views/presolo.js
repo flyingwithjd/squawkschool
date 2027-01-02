@@ -37,18 +37,13 @@ export function drawSolo() {
 const clean=value=>typeof value==="string"?value.trim().replace(/\s+/g," "):"";
 const record=value=>value&&typeof value==="object"&&!Array.isArray(value);
 const code=(airport,plane)=>JSON.stringify([clean(airport).toUpperCase(),clean(plane).toUpperCase()]);
-const name=({airport,plane})=>[clean(airport)||"Earlier notes",clean(plane)].filter(Boolean).join(" · ");
+const name=({airport,plane})=>[clean(airport),clean(plane)].filter(Boolean).join(" · ");
 const any=sheet=>record(sheet?.ans)&&Object.values(sheet.ans).some(clean);
 
-// Only upgrade a legacy airport when the worksheet is used. Retain even
-// notes saved before the student filled in the airport name.
 function workbook(){
   const state=S();
-  const old=state.presolo;
-  if(record(old?.sheets))return old;
-  const airport=clean(old?.airport);
-  const prior={airport,plane:"",ans:record(old?.ans)?old.ans:{}};
-  return state.presolo={airport,plane:"",sheets:any(prior)?{[code(airport,"")]:prior}:{}};
+  if(!record(state.presolo?.sheets))state.presolo={airport:"",plane:"",sheets:{}};
+  return state.presolo;
 }
 
 function worksheet(host){
@@ -127,7 +122,7 @@ function worksheet(host){
     const key=code(airport,plane);
     const sheets=Object.entries(workbook().sheets).filter(([,s])=>any(s));
     // No menu of half-typed airport codes. Only worksheets with notes
-    // are choices. An old blank-name sheet remains selectable too.
+    // are choices.
     saved.disabled=!sheets.length;
     const signature=JSON.stringify(sheets.map(([id,s])=>[id,name(s)]));
     if(saved.dataset.list!==signature){
@@ -144,7 +139,7 @@ function worksheet(host){
     for(const [i,field] of notes.entries()){
       const answer=current?.ans?.[i];
       field.value=typeof answer==="string"?answer:"";
-      field.disabled=!selection.airport&&!any(current);
+      field.disabled=!selection.airport;
     }
     if(persist){ Object.assign(book,selection); save(); }
     updateStatus();

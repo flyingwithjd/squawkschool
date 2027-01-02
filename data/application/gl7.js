@@ -33,6 +33,8 @@ export const entries = {
 
 // Self-check [question, model answer, source?]. Defaults to the original citation.
 export const situations = {
+  "gl7k-01": ["Two mornings have the same reported temperature just above freezing, one after a clear night and one after a cloudy night. After which is frost on the wing more likely?", "After the clear night. The wing loses more heat to a clear sky and can cool below freezing even when the reported air temperature is slightly above it."],
+  "gl7k-02": ["One morning the wings are wet with dew, and on another they carry a thin coat of frost. Which one is a flight hazard?", "The frost. Dew poses no threat to the airplane, while frost disrupts airflow, reduces lift and increases drag."],
   "gl7-01": ["Over Kansas, a westerly wind carries air due east. Which way does the Coriolis force act on that moving air?","Toward the south. Face east, the direction the air is traveling. Your right hand points south. In the Northern Hemisphere the Coriolis force acts to the right of the motion."],
   "gl7-02": ["Above the friction layer, your route runs along the west side of a circular Northern Hemisphere high. From which direction would you expect the wind?","From the south. Trace clockwise around the high. On the west side the air moves north, so its source is to the south. Verify the winds aloft forecast."],
   "gl7-03": ["An unsaturated layer starts sinking under a broad high. What happens to its relative humidity, and how does that affect the chance of clouds forming?","Relative humidity falls. Higher pressure compresses and warms the sinking air, moving it farther from saturation. That makes cloud formation less likely in this layer."],

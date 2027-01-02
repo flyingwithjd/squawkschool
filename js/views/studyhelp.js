@@ -17,29 +17,28 @@ export function studyInfo(scope = "course", counts) {
 }
 
 const scopes = {
-  lesson: "The total includes questions on unread pages too.",
-  stage: "This measures the entire stage, including optional questions. Your lesson count only shows what you’ve read. Each question earns credit in just one stage.",
-  studied: "Once you answer a question or read a whole unit, its practice set counts here. Some topics return in a later stage. Each question counts in one stage only. An early repeat can’t increase readiness."
+  lesson: "This covers the core topics taught in this lesson.",
+  stage: "This covers the core topics taught in this stage.",
+  studied: "This covers the core topics you’ve checked so far."
 };
 
-export const readinessRule = `Readiness is the share of questions you’ve answered correctly with <strong>Certain</strong> confidence on your first try or a scheduled review. A miss or a lower rating removes credit. A blind spot must clear before that question counts again. All correct answers earn quiz points. Choose <strong>Certain</strong> when you can explain why with the choices covered.`;
-export const blindRule = `Any miss opens a blind spot. Retry after <strong>${MISS_DELAY / HOUR} hours</strong>. If the question came from an unfinished reading, choose <strong>Finish page</strong> there first. Answer correctly and choose <strong>Certain</strong> on <strong>${BLIND_CLEAR.other} scheduled reviews in a row</strong> to clear it. A miss marked Certain takes <strong>${BLIND_CLEAR.sure} in a row</strong>.`;
+export const readinessRule = `Readiness tracks a fixed set of <strong>core topics</strong> across the whole course. A correct answer earns partial credit. Full credit, <strong>Mastered</strong>, takes about three correct answers spread over days and weeks. <strong>Certain</strong> answers count most, <strong>Fairly sure</strong> answers count partly, and guesses don’t count. Each miss sets that topic back and leaves a mark that later successes wear away. Your recent accuracy across all topics also counts, and credit slips when reviews are left overdue.`;
+export const reviewRule = `Each core topic has one review schedule. A first answer marked <strong>Certain</strong> comes back in 4 to 7 days, <strong>Fairly sure</strong> in about 3 days and <strong>Guessed</strong> in 2. Each later success stretches the gap, to roughly two weeks, then a month, then longer. Reviews usually ask a different question on the same topic and mix subjects together. The daily set grows with your backlog, up to 30 questions.`;
+export const blindRule = `Any miss opens a blind spot. Retry after <strong>${MISS_DELAY / HOUR} hours</strong>, or after a few days if you keep missing the same topic. If the question came from an unfinished reading, choose <strong>Finish page</strong> there first. Clear it with <strong>${BLIND_CLEAR.other} correct scheduled reviews in a row</strong>, or <strong>${BLIND_CLEAR.sure} in a row</strong> if the miss was marked Certain. For core topics, a different question on the same topic counts.`;
 
 export const labRule = "Skill checks keep a separate record. Try again in a day after a miss or using help. Solve one on your own, then try a different case a week later to confirm it. Trips also return after a week with new numbers and a different chart.";
-function explanation({ studyInfo: scope, known, total, shared, streak, target }) {
+function explanation({ studyInfo: scope, known, total, streak, target }) {
   const blind = scope === "blind";
-  const sharedNote = Number(shared) > 0
-    ? ` For stage progress, ${shared === "1" ? "1 shared question counts under another unit" : `${shared} shared questions count under other units`}.` : "";
   const score = Number(total) > 0
-    ? `<div class="study-score"><strong>${pct(known / total)}</strong> Readiness credit · ${known} of ${total}</div>` : "";
+    ? `<div class="study-score"><strong>${pct(known / total)}</strong> Core topics on track · ${known} of ${total}</div>` : "";
   const progress = target
     ? `<div class="study-score"><strong>${streak} / ${target}</strong> in a row toward clearing this blind spot</div>` : "";
-  const readySection = `<section>${blind ? "<h3>How readiness works</h3>" : ""}<p>${readinessRule}</p></section>`;
+  const readySection = `<section>${blind ? "<h3>How readiness works</h3>" : ""}<p>${readinessRule}</p><p>${reviewRule}</p></section>`;
   const blindSection = `<section>${blind ? "" : "<h3>How to clear a blind spot</h3>"}<p>${blindRule}</p>
-    <p>A miss or lower rating resets the streak. Early answers can’t advance it.</p></section>`;
+    <p>Another miss resets the streak. Guesses and early answers can’t advance it.</p></section>`;
   const lab = '<section><h3>Flight Lab</h3><p>'+labRule+'</p></section>';
   return blind ? progress + blindSection + readySection + (target ? '' : lab)
-    : score + (scopes[scope] ? `<p>${scopes[scope]}${sharedNote}</p>` : "") + readySection + blindSection + (scope === 'review' ? lab : '');
+    : score + (scopes[scope] ? `<p>${scopes[scope]}</p>` : "") + readySection + blindSection + (scope === 'review' ? lab : '');
 }
 
 // An open disclosure can grow entirely below the fold. Move only its

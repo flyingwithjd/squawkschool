@@ -7,9 +7,12 @@ import { replacePath } from "../core/route.js?v=026efb1c50";
 import { get, nextReviewAt } from "../core/srs.js?v=026efb1c50";
 import { STAGES } from "../../data/course.js?v=026efb1c50";
 import { LESSONS, QUESTIONS, secKey } from "../../data/catalog.js?v=026efb1c50";
-import { stats, classify, topicList, blindSummary } from "../core/progress.js?v=026efb1c50";
+import { topicStanding, topicList, blindSummary } from "../core/progress.js?v=026efb1c50";
 import { nextStep, pagesOf, skillPractice } from "../core/flow.js?v=026efb1c50";
 import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=026efb1c50";
+import { summarize } from "../core/mastery.js?v=026efb1c50";
+import { lessonTag } from "../core/names.js?v=026efb1c50";
+import { areaBreakdown } from "./mastery-view.js?v=026efb1c50";
 import { page, meter, foot } from "./layout.js?v=026efb1c50";
 
 // Blind spots (/map): only what you have studied. Topics you haven't started are never listed (a long list of "never seen"
@@ -38,7 +41,7 @@ function practicalReview(gaps){
 }
 export function map(host) {
   const {gaps}=labReviews();
-  const p = page(host); const tl = topicList().filter((t) => LESSONS[t.lesson]); const rows = tl.map((t) => { const st = stats(t.ids); return { t, st, c: classify(t, st) }; }).filter((r) => r.st.seen);
+  const p = page(host); const tl = topicList().filter((t) => LESSONS[t.lesson]); const rows = tl.map((t) => ({ t, ...topicStanding(t) })).filter((r) => r.st.seen);
   const by = (...cs) => rows.filter((r) => cs.includes(r.c));
   const tag = { over: "check first", weak: "revisit", fading: "refresh", strong: "strong", building: "building" };
   // A topic can span several pages, even in another lesson. Keep every
@@ -52,30 +55,23 @@ export function map(host) {
     if (!misses.has(topic)) misses.set(topic, []);
     misses.get(topic).push(id);
   }
-  function readings(t, category) {
+  function readings(t) {
     let ids = misses.get(t.id);
-    // Overdue topics can need a refresher without having an open miss.
-    if (!ids) {
-      const seen = t.ids.filter(id => get(id)?.n);
-      if (category === "fading") {
-        ids = seen.filter(id => get(id).reps >= 2).sort((a,b) => get(a).due - get(b).due).slice(0,1);
-      }
-      if (!ids?.length) ids = seen.slice(0,1);
-    }
+    if (!ids) ids = t.ids.filter(id => get(id)?.n).slice(0, 1);
     const pages = [];
     for (const key of new Set(ids.map(id => secKey(QUESTIONS[id])))) {
       if (!key) continue;
       const [lid, sid] = key.split("/");
       const page = pagesOf(lid).find(p => p.id === sid);
-      if (page) pages.push({ key, code: LESSONS[lid].code, title: page.title || page.label });
+      if (page) pages.push({ key, code: lessonTag(lid), title: page.title || page.label });
     }
     return pages;
   }
   function tile({ t, c, st }) {
     const reread = c === "over" || c === "weak" || c === "fading";
-    const [primary, ...more] = reread ? readings(t, c) : [];
+    const [primary, ...more] = reread ? readings(t) : [];
     const href = reread ? "/lesson/" + (primary?.key || t.lesson + "/0") : "/drill/" + t.id;
-    const code = esc(primary?.code || LESSONS[t.lesson].code);
+    const code = esc(primary?.code || lessonTag(t.lesson));
     const cls = "tile " + (c === "weak" || c === "over" ? c : "");
     const content = `<span class="label">${code}${reread ? ` <span class="tile-read">${unfinished.has(primary?.key) ? "Read" : "Reread"} →</span>` : ""}</span>
       <span class="t">${esc(t.title)}</span>
@@ -88,16 +84,17 @@ export function map(host) {
   }
   const need = by("over", "weak", "fading").sort((a, b) => ["over", "weak", "fading"].indexOf(a.c) - ["over", "weak", "fading"].indexOf(b.c)), good = by("building", "strong");
   const ns = nextStep(); const NL = ns.lid && LESSONS[ns.lid];
-  const up = NL ? `<section class="card up-next" id="up-next"><span class="label">Up next</span><h3>${esc(NL.code)} · ${esc(NL.title)}</h3><div class="btns mt"><a class="btn ${rows.length ? "" : "pri "}arrow" href="${ns.href}">${ns.nRead ? "Continue" : "Begin"}</a></div></section>` : "";
+  const up = NL ? `<section class="card up-next" id="up-next"><span class="label">Up next</span><h3>${esc(NL.title)}</h3><div class="btns mt"><a class="btn ${rows.length ? "" : "pri "}arrow" href="${ns.href}">${ns.nRead ? "Continue" : "Begin"}</a></div></section>` : "";
   p.innerHTML = `<section class="hero review-new">${drawing("radar")}<span class="label">Blind spots${studyInfo("blind")}</span><h1>${need.length || total || gaps.length ? "A few things to revisit" : "How it's going"}</h1><p>${rows.length ? "This page shows the topics you've studied. Anything you missed shows up here, so you can go back to it before it fades." : gaps.length ? "Review the ideas behind these Flight Lab decisions before your next check." : "As you answer questions, this page shows what’s solid and what’s worth another look."}</p></section>
   ${total ? `<div class="card" id="blind-open"><div class="list-head" style="margin:0"><span class="label">Missed questions</span><span class="pct">${total}</span></div><p class="dim mt" style="font-size:16px">${unread.length ? `For ${unread.length === 1 ? "one question" : unread.length + " questions"}, finish the linked reading before review. ` : "Reread the page anytime. "}The first retry opens 12 hours after a miss.</p><div class="btns mt"><a class="btn pri arrow" href="/blindspots">Review blind spots</a><a class="btn ghost arrow" id="bs-guide" href="/guide">Study guide</a></div></div>` : ""}
   ${practicalReview(gaps)}
   ${need.length ? `<section class="section-gap"><div class="list-head"><span class="label">Worth another look</span><span class="pct">${need.length}</span></div><div class="heat mt">${need.slice(0, 6).map(tile).join("")}</div>${need.length > 6 ? `<details class="more mt"><summary>${need.length - 6} more</summary><div class="heat mt">${need.slice(6).map(tile).join("")}</div></details>` : ""}</section>` : (rows.length && !gaps.length && !total ? `<div class="card"><h3>No open blind spots.</h3><p class="dim mt">Keep studying. Review will bring back questions as they come due.</p></div>` : "")}
+  ${summarize().seen ? `<section class="section-gap eng-section"><div class="list-head"><span class="label">Readiness by area${studyInfo("course")}</span></div>${areaBreakdown()}</section>` : ""}
   ${good.length ? `<section class="section-gap"><details class="more"><summary>Other topics studied · ${good.length} topic${good.length === 1 ? "" : "s"}</summary><div class="heat mt">${good.map(tile).join("")}</div></details></section>` : ""}
   ${up}${foot()}`;
 }
 // ---- Study guide (/guide): what to read, from the FAA chapters behind the questions you missed, then a reading list for every stage ----
-const lidOf = (code) => (Object.values(LESSONS).find((L) => L.code === code) || {}).id;
+const lidOf = (name) => (Object.values(LESSONS).find((L) => L.title === name || L.code === name) || {}).id;
 const ext = (r, txt) => (r.url ? `<a class="sg-open" href="${esc(r.url)}" target="_blank" rel="noopener">${txt || "Open"} ↗</a>` : "");
 export function guide(host, key) {
   const skill = SKILLS.find(s => s.id === key);
@@ -109,10 +106,10 @@ export function guide(host, key) {
     const [lid] = r.page?.split("/") || [];
     const l1 = lid || lidOf(lc[0]);
     return `<li class="sg-row"><div class="sg-main"><span class="sg-ch">${esc(r.chapter)}</span><span class="sg-t">${esc(r.title)}</span>
-      <span class="sg-why">${n} question${n === 1 ? "" : "s"} to review${lc.length ? " · " + lc.map(esc).join(", ") : ""}</span></div>
-      <div class="sg-act">${ext(r, "Read")}${l1 ? `<a class="sg-open" href="/lesson/${esc(r.page || l1)}">Open ${esc(LESSONS[l1].code)}</a>` : ""}</div></li>`;
+      <span class="sg-why">${n} question${n === 1 ? "" : "s"} to review${lc.length ? " · " + lc.slice(0, 2).map(esc).join(", ") : ""}</span></div>
+      <div class="sg-act">${ext(r, "Read")}${l1 ? `<a class="sg-open" href="/lesson/${esc(r.page || l1)}">Open lesson</a>` : ""}</div></li>`;
   };
-  const listRow = r => `<li class="sg-row"><div class="sg-main"><span class="sg-ch">${esc(r.chapter)}</span><span class="sg-t">${esc(r.title)}</span><span class="sg-why">${r.lessons.slice(0, 6).map(esc).join(", ")}</span></div><div class="sg-act">${ext(r)}</div></li>`;
+  const listRow = r => `<li class="sg-row"><div class="sg-main"><span class="sg-ch">${esc(r.chapter)}</span><span class="sg-t">${esc(r.title)}</span><span class="sg-why">${r.lessons.slice(0, 3).map(esc).join(", ")}</span></div><div class="sg-act">${ext(r)}</div></li>`;
   p.innerHTML = `<section class="hero"><span class="label">Study guide</span><h1>What to study</h1>
     <p>Choose a skill for a short lesson path, or return to a page you found tricky. You can read at any time.</p></section>
     <section class="skill-find">

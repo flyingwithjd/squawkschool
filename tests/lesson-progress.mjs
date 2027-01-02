@@ -6,8 +6,8 @@ const BASE = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const D = await import("../data/index.js"); const PI = (await import("../data/pageindex.js")).default;
 const gl2 = PI.lessons.gl2.map((x) => x[0]); const N = gl2.length;
 const bq = Object.values(D.QUESTIONS).find((q) => D.secKey(q) === `gl2/${gl2[0]}`);
-const seed = { v: 1, created: Date.now(), notes: {}, sims: [], settings: { newPerSession: 12 }, blindInit: 1, items: { [bq.id]: { n: 1, h: [{ t: Date.now() - 1e8, ok: false, c: "sure" }], due: Date.now() - 1 } }, blind: { [bq.id]: { t: Date.now() - 1e8, last: Date.now() - 1e8, conf: "sure", n: 1, k: 0, kd: 0, done: null } },
-  lessons: { gl2: { visited: Date.now(), sec: 11, read: gl2.slice(0, 11), cp: { check1: { end: "secctl", done: 1, ok: 3, n: 3, t: 1 }, check2: { end: "refuel", done: 1, ok: 2, n: 4, t: 1 }, check3: { end: "icing", skip: 1, t: 1 } } } } };
+const seed = { v: 1, created: Date.now(), notes: {}, sims: [], settings: { newPerSession: 12 }, items: { [bq.id]: { n: 1, h: [{ t: Date.now() - 1e8, ok: false, c: "sure" }], due: Date.now() - 1 } }, blind: { [bq.id]: { t: Date.now() - 1e8, last: Date.now() - 1e8, conf: "sure", n: 1, k: 0, kd: 0, done: null } },
+  lessons: { gl2: { visited: Date.now(), at: "11", read: gl2.slice(0, 11), cp: { check1: { end: "secctl", done: 1, ok: 3, n: 3, t: 1 }, check2: { end: "refuel", done: 1, ok: 2, n: 4, t: 1 }, check3: { end: "icing", skip: 1, t: 1 } } } } };
 const fails = []; const ok = (c, m) => { if (!c) { fails.push(m); console.log("  FAIL", m); } else console.log("  ok", m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const sizes = [[390, 844, true], [744, 1133, true], [1440, 900, false]];
@@ -54,7 +54,7 @@ for (const [w, h, touch] of sizes) {
   ok(rows.filter((r) => r.cur === "step").length === 1 && rows.find((r) => r.cur === "step").t === PI.lessons.gl2[11][2] && /\bon\b/.test(rows.find((r) => r.cur).cls), "current page is highlighted and aria-current");
   ok(rows.filter((r) => !/chk/.test(r.cls) && r.ic === "✓").length === 11, "the 11 pages read before this one carry a check; the current page is highlighted instead");
   const chk = rows.filter((r) => /chk/.test(r.cls)); ok(chk[0].st === "3 of 3 right" && chk[1].st === "2 of 4 right" && chk[2].st === "Skipped", `quick checks show score/status: ${chk.slice(0, 4).map((r) => r.st).join(" | ")}`);
-  ok(/Knowledge Check/.test(chk[chk.length - 1].t) && chk[chk.length - 1].st === "Optional", "wrap-up row present with its status");
+  ok(/Knowledge Check/.test(chk[chk.length - 1].t) && /^\d+ to check$/.test(chk[chk.length - 1].st), "wrap-up row present with its status");
   ok(rows[0].st.endsWith("Read") && rows[0].st.includes("BLIND SPOT") === false && await pg.locator(".prog-row .prog-tag", { hasText: /Blind spot/i }).count() === 1, "the read status and the Blind spot tag appear together");
   const foot = await pg.locator(".prog-foot").innerText();
   ok(/readiness \d+%/i.test(foot) && await pg.locator("#lready").count() === 1, "readiness stays in the footer");

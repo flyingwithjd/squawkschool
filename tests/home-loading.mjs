@@ -28,7 +28,8 @@ await diagramTest(async ({p, press}) => {
   await help("#ready-card", "How readiness works");
   await help("#blind-card", "How to clear blind spots");
   assert.deepEqual(requests, [], "Home help should work without loading definitions");
-  await press(p.locator('[data-nav="map"]'));
+  await press(p.locator('[data-nav="review"]'));
+  await press(p.locator('#review-all'));
   await help(".review-new", "How to clear blind spots");
   await press(p.locator("#bs-guide"));
   await p.locator("#study-skill").waitFor();

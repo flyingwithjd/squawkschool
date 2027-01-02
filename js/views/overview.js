@@ -5,13 +5,18 @@ import { PATH } from "../../data/path.js?v=026efb1c50";
 import { studyInfo } from "./studyhelp.js?v=026efb1c50";
 import { h, esc, pct, reviewTime, loadPart } from "../core/util.js?v=026efb1c50";
 import { S } from "../core/store.js?v=026efb1c50";
-import { nextReviewAt } from "../core/srs.js?v=026efb1c50";
 import { STAGES, MODULES, SUBJECTS, MISSIONS } from "../../data/course.js?v=026efb1c50";
 import { LESSONS, ORDER } from "../../data/catalog.js?v=026efb1c50";
 import { readingProgress, stageProgress, dueIds, nextDue, lessonDone, blindList, blindSummary } from "../core/progress.js?v=026efb1c50";
 import { nextStep, readingLink, pagesOf } from "../core/flow.js?v=026efb1c50";
 import { ktHistory, ktDay } from "../core/kthist.js?v=026efb1c50";
-import { REVIEW_SIZE } from "../core/progress.js?v=026efb1c50";
+import { reviewSize, reviewAt, unitChecked, unitMastery, uncheckedConcepts } from "../core/progress.js?v=026efb1c50";
+import { summarize } from "../core/mastery.js?v=026efb1c50";
+import { lessonTag, lessonNumber } from "../core/names.js?v=026efb1c50";
+import { keepStorageQuietly } from "../core/backup.js?v=026efb1c50";
+import { levelBar, levelLegend, stageLines, backupReminder } from "./mastery-view.js?v=026efb1c50";
+import { onboarding } from "./onboarding.js?v=026efb1c50";
+import { SKILLS } from "../../data/skills.js?v=026efb1c50";
 import { page, meter, foot } from "./layout.js?v=026efb1c50";
 import { startHero, finishHome } from "./welcome.js?v=026efb1c50";
 
@@ -47,7 +52,7 @@ function lastOpened(after, ns) {
   const key = briefing ? "brief" : page.id;
   const label = briefing ? "Briefing card" : page.title || page.label;
   const link = h("a",{class:"last-opened",href:"/lesson/"+id+"/"+key});
-  link.innerHTML = icon("history") + `<span>Last opened</span><b>${esc(lesson.code)} · ${esc(label)}</b>` + icon("next");
+  link.innerHTML = icon("history") + `<span>Last opened</span><b>${esc(lesson.title)} · ${esc(label)}</b>` + icon("next");
   after.after(link);
   if (page) readingBookmark(id+"/"+i, page.id)?.(link);
 }
@@ -61,8 +66,10 @@ export function home(host) {
     const ns0 = nextStep(), next = nextReading(ns0);
     const started = (next.started || ORDER.some(id=>S().lessons[id]?.read?.length)) && ns0.lid;
     const SL = started && LESSONS[ns0.lid];
-    const go = !ns0.lid ? "/notebook" : started ? ns0.href : `/lesson/${ORDER.find((id) => LESSONS[id])}/0`;
+    const chosen = ORDER.includes(S().settings.startAt) && ns0.lid;
+    const go = !ns0.lid ? "/notebook" : started || chosen ? ns0.href : `/lesson/${ORDER.find((id) => LESSONS[id])}/0`;
     startHero(p, ns0, next, SL, go);
+    if (chosen && !started) p.querySelector(".start-preview").textContent = `${lessonTag(ns0.lid)} · ${LESSONS[ns0.lid].title}`;
     next.resume?.(p.querySelector("#begin"));
     lastOpened(p.querySelector(".home-flight"), ns0);
     completeHome(p);
@@ -71,14 +78,15 @@ export function home(host) {
   // With progress, three things and nothing else: where to continue, how ready you are, and what to revisit.
   const ns = nextStep();
   const reading = nextReading(ns);
-  const CS = curStage(ns.lid), recap = CS.n === 4;
-  const sp = stageProgress(recap ? undefined : CS.n);
+  const CS = curStage(ns.lid);
+  const sp = stageProgress(), core = summarize();
+  keepStorageQuietly();
   p.innerHTML = `<section class="hero now-hero"><span class="label">${esc(CS.title)}</span><h1>Welcome back</h1></section>`;
   // 1. One clear next step: the quick check you reached, the lesson you are in, or the next lesson.
   const NL = ns.lid && LESSONS[ns.lid];
   const nx = h("section", { class: "nextstep", id: "next-step" });
-  if (!NL) nx.innerHTML = `<span class="label">All lessons read</span><h2>Choose what to revisit</h2><p>Look back at your decisions or try a short set of questions.</p><div class="btns mt"><a class="btn pri arrow" href="/notebook">My study notes</a><a class="btn" href="/today">Quick practice</a></div>`;
-  else { const lab = ns.kind === "resume" ? `${ns.step.label} · ${NL.code}` : ns.kind === "cp" ? `Quick Check · ${NL.code}` : ns.kind === "continue" ? `Continue · ${NL.code}` : `Up next · ${NL.code}`;
+  if (!NL) nx.innerHTML = `<span class="label">All lessons read</span><h2>Finish with the final exam</h2><p>See your results across the course and take a full-length mixed exam.</p><div class="btns mt"><a class="btn pri arrow" href="/lesson/gl19/wrap">See results and final exam</a><a class="btn" href="/today">Quick practice</a></div>`;
+  else { const lab = ns.kind === "resume" ? `${ns.step.label} · ${lessonTag(NL.id)}` : ns.kind === "cp" ? `Quick Check · ${lessonTag(NL.id)}` : ns.kind === "continue" ? `Continue · ${lessonTag(NL.id)}` : `Up next · ${lessonTag(NL.id)}`;
     const sub = ns.kind === "resume" ? `${ns.left} question${ns.left === 1 ? "" : "s"} left. Your earlier answers are saved.` : ns.kind === "cp" ? `${ns.left} question${ns.left === 1 ? "" : "s"} on the pages you just read.` : reading.detail || "";
     const btn = ns.kind === "resume" ? "Resume check" : ns.kind === "cp" ? "Start the Quick Check" : reading.started ? "Continue" : "Begin";
     nx.innerHTML = `<span class="label">${esc(lab)}</span><h2>${esc(NL.title)}</h2><p>${esc(sub)}</p>${ns.nPages && ns.nRead ? `<div class="ns-prog"><span class="label">${ns.nRead} of ${ns.nPages} pages</span>${meter(ns.nRead / ns.nPages)}</div>` : ""}<div class="btns mt"><a class="btn pri arrow" id="next-go" href="${ns.href}">${btn}</a>${ns.kind === "cp" ? `<a class="btn ghost" href="/lesson/${NL.id}/${ns.step.to + 1}">Keep reading</a>` : ""}</div>`; }
@@ -90,7 +98,7 @@ export function home(host) {
     const status = h("div", { class: "review-status" });
     if (due.length) {
       status.append(h("span", {}, `${due.length} question${due.length === 1 ? "" : "s"} due for review`),
-        h("a", { class: "btn arrow", href: "/review/questions" }, due.length > REVIEW_SIZE ? `Review ${REVIEW_SIZE} now` : "Start review"));
+        h("a", { class: "btn arrow", href: "/review/questions" }, due.length > reviewSize(due.length) ? `Review ${reviewSize(due.length)} now` : "Start review"));
     } else status.append(h("span", {}, `Next lesson review ${reviewTime(next)}`));
     p.append(status);
   }
@@ -100,17 +108,23 @@ export function home(host) {
     ? `Finish the linked reading to review ${unread.length === 1 ? "one missed question" : unread.length + " missed questions"}.` : "";
   const note = blindList({ready:true}).length
     ? "Try the due questions from memory first. " + (pendingReading || "Reread if you need help.")
-    : pendingReading || (open.length ? `Reread anytime. Your next retry is ${reviewTime(nextReviewAt(open))}.` : "");
+    : pendingReading || (open.length ? `Reread anytime. Your next retry is ${reviewTime(Math.min(...open.map(id => reviewAt(id))))}.` : "");
   const kt = ktHistory(), last = kt[kt.length - 1];
   const g = h("div", { class: "grid g2 now-cards" });
-  const studied = { known: sp.mastered, total: sp.total };
   const blindLabel = `<span class="label">Blind spots${studyInfo("blind")}</span>`;
-  g.innerHTML = `<div class="cell" id="ready-card"><span class="label">${recap ? "Full course" : esc(CS.title)} · Readiness credit${studyInfo(recap ? "course" : "stage", studied)}</span><div class="num">${sp.mastered}</div>
-    <p>${sp.answered ? `From ${sp.answered} question${sp.answered === 1 ? "" : "s"} you’ve tried ${recap ? "across the course" : "in this stage"}.` : "A correct first try marked Certain earns credit."}${last ? ` Last practice test · ${Math.round(last.score * 100)}% on ${ktDay(last.t)}.` : ""}</p>
-    <div class="stage-prog"><span class="label">Lessons</span><p><b>${sp.lessonsDone} / ${sp.lessonsTotal}</b> read</p><details class="stage-bank"><summary>Full practice bank · readiness</summary><p><b>${pct(sp.readiness)}</b> · ${sp.mastered} of ${sp.total} count toward readiness. ${sp.answered} tried. You can continue at any time.</p>${meter(sp.readiness)}<a class="btn ghost arrow" href="/map" style="padding:0">Readiness by topic</a></details></div></div>`
+  // Offer the check for a lesson just finished, unless it predates this tracking.
+  const owed = uncheckedConcepts().filter(c => lessonDone(c.unit) && !S().lessons[c.unit]?.fin);
+  const owedUnit = owed.at(-1)?.unit;
+  g.innerHTML = `<div class="cell" id="ready-card"><span class="label">Course readiness${studyInfo("course")}</span><div class="num">${core.mastered || core.seen}<small>of ${core.total} topics ${core.mastered || !core.seen ? "mastered" : "checked"}</small></div>
+    ${levelBar(core)}${levelLegend(core)}
+    <p>${core.seen ? `${pct(core.readiness)} ready across the course. Topics count fully after you recall them on later days.` : "Answer the questions in a lesson check to start building readiness."}${last ? ` Last practice test · ${Math.round(last.score * 100)}% on ${ktDay(last.t)}.` : ""}</p>
+    ${owedUnit ? `<p class="eng-owed"><a href="/lesson/${owedUnit}/wrap">Check what you learned in ${esc(LESSONS[owedUnit].title)} →</a></p>` : ""}
+    <div class="stage-prog"><span class="label">Lessons</span><p><b>${sp.lessonsDone} / ${sp.lessonsTotal}</b> read · <b>${sp.lessonsChecked}</b> checked</p><details class="stage-bank"><summary>Readiness by stage</summary><ul class="eng-stages">${stageLines()}</ul><a class="btn ghost arrow" href="/map" style="padding:0">Readiness by topic</a></details></div></div>`
     + (missed ? `<div class="cell" id="blind-card">${blindLabel}<div class="num">${missed}<small>${missed === 1 ? "question" : "questions"}</small></div><p>${note}</p><a class="go btn arrow" href="/blindspots">Review blind spots</a><a class="btn ghost arrow go-sg" href="/guide" style="padding:0">Study guide</a></div>`
       : `<div class="cell" id="blind-none">${blindLabel}<div class="num">0</div><p>Questions you miss in lessons or tests will appear here.</p></div>`);
   p.append(g);
+  const backup = backupReminder();
+  if (backup) p.append(backup);
   nx.classList.add("home-flight","return-flight");
   const brief = h("div",{class:"home-next"});
   brief.append(...nx.childNodes); nx.append(brief);
@@ -119,6 +133,7 @@ export function home(host) {
 
 function completeHome(p) {
   finishHome(p);
+  if (p.querySelector(".start-preview")) p.querySelector(".session-link").after(onboarding());
   const display=p.querySelector(".home-flight");
   const pending = upcoming();
   if (pending.length) {
@@ -135,11 +150,14 @@ function completeHome(p) {
 // of an open lesson and stays one tap away for returning students.
 function row(L) {
   const g = readingProgress(L.id), path = PATH[L.id];
-  const state = g.done ? "Read" : g.read ? `${g.read} of ${g.pages} pages` : "";
-  const review = g.read && (path.count || L.id === "gl19")
-    ? `<a class="unit-practice" href="/lesson/${L.id}/wrap" aria-label="${esc(L.title)} · ${L.id === "gl19" ? "Notes" : "Practice"}">${L.id === "gl19" ? "Notes" : "Practice"} →</a>` : "";
-  return `<div class="lrow course-unit"><a class="row" href="${readingLink(L.id, g)}"><span class="code">${esc(L.code)}</span><span><span class="t">${esc(L.title)}</span><span class="s">${esc(L.short || "")}</span>
-      <span class="lp">About ${path.minutes} min${state ? ` · <span class="fin">${state}</span>` : ""}</span></span><span aria-hidden="true" class="chev">→</span></a>${review}</div>`;
+  const m = unitMastery(L.id), checked = g.done && unitChecked(L.id);
+  const state = checked ? "Checked" : g.done ? "Read" : g.read ? `${g.read} of ${g.pages} pages` : "";
+  const topics = m.total && m.seen ? ` · ${m.seen} of ${m.total} topics checked` : "";
+  const act = L.id === "gl19" ? "Results" : g.done && m.seen < m.total ? "Check" : "Practice";
+  const review = g.read && (path?.count || m.total || L.id === "gl19")
+    ? `<a class="unit-practice" href="/lesson/${L.id}/wrap" aria-label="${esc(L.title)} · ${act}">${act} →</a>` : "";
+  return `<div class="lrow course-unit"><a class="row" href="${readingLink(L.id, g)}"><span class="code" aria-label="${lessonTag(L.id)}">${lessonNumber(L.id)}</span><span><span class="t">${esc(L.title)}</span><span class="s">${esc(L.short || "")}</span>
+      <span class="lp">About ${path?.minutes || 15} min${state ? ` · <span class="fin${checked ? " eng-checked" : ""}">${state}</span>` : ""}${topics}</span></span><span aria-hidden="true" class="chev">→</span></a>${review}</div>`;
 }
 // Search across the course, or browse one stage at a time.
 const stageNames = ["Foundations", "Pre-solo", "Cross-country", "Final review"];
@@ -184,10 +202,10 @@ export function course(host) {
   const focus = LESSONS[ns.lid];
   const next = nextReading(ns);
   const count = ORDER.filter(lessonDone).length;
-  const action = ns.kind === "resume" ? "Resume check" : ns.kind === "cp" ? "Start quick check" : next.started ? "Continue lesson" : count ? "Start lesson" : "Begin lesson 1";
+  const action = ns.kind === "resume" ? "Resume check" : ns.kind === "cp" ? "Start quick check" : next.started ? "Continue lesson" : count || ns.lid !== ORDER[0] ? "Start lesson" : "Begin lesson 1";
   p.innerHTML = `<section class="hero course-hero"><div><span class="label">Private pilot · ${count} / ${ORDER.length} lessons read</span><h1>Your course</h1></div>
     <a class="notebook-link" href="/notebook">${icon("bookmark")}My study notes</a></section>
-    ${focus ? `<section class="study-next"><div><span class="label">${next.started ? "Pick up here" : count ? "Up next" : "Start here"} · ${esc(focus.code)}</span>
+    ${focus ? `<section class="study-next"><div><span class="label">${next.started ? "Pick up here" : count ? "Up next" : "Start here"} · ${lessonTag(focus.id)}</span>
     <h2>${esc(focus.title)}</h2><p>${esc(next.detail || "")}</p>
     <a class="btn pri arrow" href="${ns.href}">${action}</a></div><img class="next-plane" src="/assets/skyhawk-home.webp" alt=""></section>` : ""}
     <div class="finder study-find"><div class="field search">${icon("search")}<input type="search" id="cq" placeholder="Lessons, terms, diagrams" aria-label="Search the course" autocomplete="off" enterkeyhint="go"></div>
@@ -201,7 +219,9 @@ export function course(host) {
     }).join("")}</nav>
     <button class="course-top" type="button">${icon("up")}Back to search</button></aside>
     <div id="clist"></div></div>
-    <details class="study-options check-pages"><summary>More ways to study</summary><a href="/session">Plan a study session</a><a href="/flight/trips/capstone">Course flight · One flight, start to finish</a><a href="/today">Quick practice</a><a href="/map">Readiness by topic</a><a href="/coverage">Skills checklist</a><a href="/guide">Study guide</a><a href="/sim">Optional timed practice</a><a href="/presolo">Pre-solo review</a></details>${foot()}`;
+    <section class="eng-guide" aria-labelledby="eng-guide-title"><div class="list-head"><h2 id="eng-guide-title">Study by skill</h2><a href="/guide">Full study guide →</a></div>
+    <div class="eng-skills">${SKILLS.map(s => `<a href="/guide/${esc(s.id)}">${esc(s.title)}</a>`).join("")}</div></section>
+    <details class="study-options check-pages"><summary>More ways to study</summary><a href="/session">Plan a study session</a><a href="/flight/trips/capstone">Course flight · One flight, start to finish</a><a href="/today">Quick practice</a><a href="/map">Readiness by topic</a><a href="/coverage">Skills checklist</a><a href="/sim">Optional timed practice</a><a href="/presolo">Pre-solo review</a></details>${foot()}`;
   next.resume?.(p.querySelector(".study-next a"));
   lastOpened(p.querySelector(".study-find"),ns);
   const inp = p.querySelector("#cq"), sub = p.querySelector("#cf-subj"), list = p.querySelector("#clist");
@@ -291,5 +311,5 @@ export function course(host) {
   draw();
 }
 export function moduleView(host, id) { const m = MODULES.find((x) => x.id === id); const p = page(host); if (!m) { p.innerHTML = "<h2>Module not found.</h2>"; return; }
-  p.innerHTML = `<section class="hero"><span class="label">Module${m.partOf ? " · part of " + LESSONS[m.partOf].code : ""}</span><h1>${esc(m.title)}</h1><p>${esc(m.sub)}. Each unit stands alone and has its own questions that come back for review.</p><div class="btns mt"><a class="btn pri arrow" href="/practice/mod-${m.id}">Practice this module</a></div></section>
-  <div class="list-head"><span class="label">Units</span><span class="label info-label">Readiness${studyInfo()}</span></div>${m.units.map((u) => row(LESSONS[u])).join("")}${foot()}`; }
+  p.innerHTML = `<section class="hero"><span class="label">Module${m.partOf ? " · part of " + esc(LESSONS[m.partOf].title) : ""}</span><h1>${esc(m.title)}</h1><p>${esc(m.sub)}. Each unit stands alone and has its own questions that come back for review.</p><div class="btns mt"><a class="btn pri arrow" href="/practice/mod-${m.id}">Practice this module</a></div></section>
+  <div class="list-head"><span class="label">Units</span></div>${m.units.map((u) => row(LESSONS[u])).join("")}${foot()}`; }

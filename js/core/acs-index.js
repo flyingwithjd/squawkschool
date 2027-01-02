@@ -1,3 +1,4 @@
+import { lessonTag } from "./names.js?v=026efb1c50";
 // Local lookup for FAA-S-ACS-6C. Only complete codes select a specific topic.
 // No fuzzy matches between lookalikes such as I.D, II.D and III.D.
 import { ACS_AREAS, ACS_TASKS, ACS_EL } from "../../data/acs.js?v=026efb1c50";
@@ -13,7 +14,7 @@ export function pageName(key) {
     const [lid, pid] = key.split("/");
     const page = pagesOf(lid).find(p => p.id === pid);
     const title = (page?.label || page?.title || pid).split(" · ")[0];
-    memo.set(key,(LESSONS[lid]?.code || lid.toUpperCase())+" · "+title);
+    memo.set(key,(LESSONS[lid] ? lessonTag(lid) : lid.toUpperCase())+" · "+title);
   }
   return memo.get(key);
 }

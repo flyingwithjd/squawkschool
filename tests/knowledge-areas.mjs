@@ -239,7 +239,7 @@ for (const [i,id] of ORDER.entries()) {
 }
 assert.equal(nextStep().kind,"complete");
 assert.equal(stageProgress().lessonsDone,ORDER.length);
-assert.equal(stageProgress().total,Object.keys(QUESTIONS).length);
+assert.equal(stageProgress().lessonsTotal,ORDER.length);
 reset();
 
 // Some four-choice items deliberately balance two pairs of numbers. The

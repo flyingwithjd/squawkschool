@@ -6,8 +6,8 @@ const { chromium } = createRequire("/workspace/pgs-build/")("playwright-core");
 const BASE = new URL(process.env.BASE || "http://localhost:8765").origin; const OUT = "/workspace/shots/opt-highlight-fix/";
 const PI = (await import("../data/pageindex.js")).default;
 const now = Date.now(); const pages = (l) => PI.lessons[l].map((x) => x[0]);
-const st = { v: 1, created: now, notes: {}, sims: [], settings: { newPerSession: 12 }, blindInit: 1, reachInit: 1, items: {}, blind: {},
-  lessons: { gl1: { visited: now - 9e6, sec: 0, read: pages("gl1"), total: pages("gl1").length, fin: now - 9e6 } } };
+const st = { v: 1, created: now, notes: {}, sims: [], settings: { newPerSession: 12 }, items: {}, blind: {},
+  lessons: { gl1: { visited: now - 9e6, at: "0", read: pages("gl1"), total: pages("gl1").length, fin: now - 9e6 } } };
 const fails = []; const ok = (c, m) => { if (!c) fails.push(m); console.log(c ? "  ok" : "  FAIL", m); };
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const look = (p) => p.evaluate(() => [...document.querySelectorAll(".choice")].map((e) => { const cs = getComputedStyle(e);

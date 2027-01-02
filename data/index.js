@@ -12,7 +12,7 @@ import airport from "./modules/airport.js?v=026efb1c50"; import wind from "./mod
 import emerg from "./modules/emerg.js?v=026efb1c50"; import adm from "./modules/adm.js?v=026efb1c50"; import flows from "./modules/flows.js?v=026efb1c50"; import mnemo from "./modules/mnemo.js?v=026efb1c50"; import vspeeds from "./modules/vspeeds.js?v=026efb1c50";
 // Additional multiple-choice questions, and the page (section) every question comes from.
 import REV from "./revisions/index.js?v=026efb1c50"; import { applyQuestions } from "./revisions/apply.js?v=026efb1c50";
-import field from "./lessons/field.js?v=026efb1c50";
+import field from "./lessons/field.js?v=026efb1c50"; import coreGaps from "./lessons/core-gaps.js?v=026efb1c50";
 import applied from "./lessons/applied.js?v=026efb1c50"; import fill from "./lessons/fill.js?v=026efb1c50"; import QSEC from "./qsec.js?v=026efb1c50"; import RETIRED_MAP from "./retired.js?v=026efb1c50"; import RULES from "./lessons/rules.js?v=026efb1c50"; import P2 from "./lessons/p2.js?v=026efb1c50"; import FIGQ from "./lessons/figq.js?v=026efb1c50"; import P3 from "./lessons/p3.js?v=026efb1c50";
 const SUPP = { gl1: x1, gl2: x2, gl3: x3, gl4: x4, gl5: x5, gl6: x6, gl7: x7, gl8: x8 };
 for (const [id, X] of Object.entries(SUPP)) { const L = { gl1, gl2, gl3, gl4, gl5, gl6, gl7, gl8 }[id];
@@ -45,6 +45,8 @@ for (const L of ALL) if (field[L.id] && !L.__fieldMerged) {
   L.__fieldMerged = true;
   L.questions = [...(L.questions || []), ...field[L.id]];
 }
+// Siblings for thin core concepts (data/lessons/core-gaps.js).
+for (const L of ALL) if (coreGaps[L.id] && !L.__kmerged) { L.__kmerged = true; L.questions = [...(L.questions || []), ...coreGaps[L.id]]; }
 // Curriculum revisions (data/revisions/<unit>.js) patch or add questions.
 for (const L of ALL) if (REV[L.id] && !L.__vmerged) { L.__vmerged = true; L.questions = applyQuestions(L.questions || [], REV[L.id]); }
 // Retired near-duplicates (data/retired.js) are dropped here; their ids stay reserved in the source files.

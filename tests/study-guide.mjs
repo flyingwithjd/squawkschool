@@ -7,7 +7,7 @@ const D = await import("../data/index.js"); const PI = (await import("../data/pa
 const now = Date.now(); const items = {}, blind = {}; const miss = D.lessonItems("gl2", { deep: false }).slice(0, 8);
 miss.forEach((id) => { items[id] = { ef: 2.5, reps: 0, ivl: 0, due: now - 1e3, lapses: 1, n: 1, ok: 0, last: now - 9e7, h: [{ t: now - 9e7, ok: false, c: "unsure", s: "learn", q: 1 }], rw: 0 }; blind[id] = { t: now - 9e7, last: now - 9e7, conf: null, n: 1, k: 0, kd: "2026-12-09", done: null }; });
 const pgs = PI.lessons.gl2.map((x) => x[0]);
-const active = { v: 1, created: now, notes: {}, sims: [], settings: { newPerSession: 12 }, blindInit: 1, reachInit: 1, items, blind, lessons: { gl2: { visited: now - 1e6, sec: 3, read: pgs, total: pgs.length } } };
+const active = { v: 1, created: now, notes: {}, sims: [], settings: { newPerSession: 12 }, items, blind, lessons: { gl2: { visited: now - 1e6, at: "3", read: pgs, total: pgs.length } } };
 const fails = []; const ok = (c, m) => { if (!c) { fails.push(m); console.log("  FAIL", m); } else console.log("  ok", m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const layout = (pg, tag) => pg.evaluate((tag) => { const SEL = /menu/.test(tag) ? ".prog-menu *" : "main *"; const small = []; for (const el of document.querySelectorAll(SEL)) { const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
@@ -27,7 +27,7 @@ for (const [name, w, h] of [["iphone", 390, 844], ["ipad", 744, 1133]]) {
   if (name === "ipad") if (OUT) await pg.screenshot({ path: OUT + "now-ipad.png", fullPage: true });
   await pg.locator("#blind-card .go-sg").click(); await pg.waitForTimeout(700); ok(/\/guide\/$/.test(pg.url()), "link opens /guide: " + pg.url());
   const rows = await pg.$$eval("#sg-rec .sg-row", (rs) => rs.map((r) => ({ ch: r.querySelector(".sg-ch").textContent, why: r.querySelector(".sg-why").textContent, href: (r.querySelector("a[target=_blank]") || {}).href || "" })));
-  ok(rows.length >= 1 && /\d+ questions? to review · GL2/.test(rows[0].why), "recommended rows: " + JSON.stringify(rows.slice(0, 2)));
+  ok(rows.length >= 1 && /\d+ questions? to review · Flight Controls/.test(rows[0].why), "recommended rows: " + JSON.stringify(rows.slice(0, 2)));
   ok(rows.every((r) => !r.href || /^https:\/\/(www\.faa\.gov|www\.ecfr\.gov)\//.test(r.href)), "all links are official faa.gov / ecfr.gov");
   const expect = {}; miss.forEach((id) => { const m = D.QUESTIONS[id].src.match(/PHAK Ch (\d+)/); if (m) expect["PHAK Ch " + m[1]] = (expect["PHAK Ch " + m[1]] || 0) + 1; });
   const top = Object.entries(expect).sort((a, c) => c[1] - a[1])[0]; ok(!top || rows[0].ch === top[0] || rows.some((r) => r.ch === top[0]), "top missed chapter listed: " + (top && top[0]));

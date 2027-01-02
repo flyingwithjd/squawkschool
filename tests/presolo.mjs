@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
 import {ranges} from "../data/presolo.js";
 const base=new URL(process.env.BASE||"http://127.0.0.1:8765").origin;
-const seed={v:1,created:56,items:{},presolo:{airport:"KOLD",ans:{0:"Old Field",2:"27 right",7:"Wait at the hold line",11:"Check wind"}}};
+const seed={v:1,created:56,items:{},presolo:{airport:"KOLD",plane:"",sheets:{[JSON.stringify(["KOLD",""])]:{airport:"KOLD",plane:"",ans:{0:"Old Field",2:"27 right",7:"Wait at the hold line",11:"Check wind"}}}}};
 await diagramTest(async({p,press,fit,width})=>{
   const downloads = new Set();
   p.on("request",r=>downloads.add(new URL(r.url()).pathname));

@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
-import { FIRST_LOOK } from "../data/path.js";
+import { guidedFor } from "./study-fixture.mjs";
+const FIRST_LOOK = { gl1: await guidedFor("gl1") };
 const { webkit, chromium } = createRequire(import.meta.url)("playwright-core");
 const root = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
@@ -122,7 +123,7 @@ try {
       }
       assert.equal(pages,19);
       assert.equal(done.size,6);
-      assert.equal(n,12);
+      assert.equal(n,Object.values(FIRST_LOOK.gl1).flat().length);
       await page.waitForURL(/\/lesson\/fw1(?:\/0)?\/$/);
       await one(".secnav .pg.next").waitFor();
       assert.deepEqual((await read()).lessons.fw1.read,[],"opening the next lesson does not finish its first page");
@@ -130,7 +131,7 @@ try {
       assert(final.lessons.gl1.fin);
       assert.equal(final.lessons.gl1.read.length,19);
       assert.deepEqual(errors,[]);
-      console.log(width, "passed. 19 pages, 12 unique answers, two interrupted checks, next lesson.");
+      console.log(width, `passed. 19 pages, ${n} unique answers, two interrupted checks, next lesson.`);
     } catch(err) {
       await shot("failed");
       console.error(page.url(),errors,(await one("main").innerText()).slice(0,310));
