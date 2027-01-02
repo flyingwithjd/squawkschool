@@ -5,7 +5,9 @@ import { overhead, badge } from "./drafting.js?v=026efb1c50";
 // along the landing direction and y grows toward the downwind leg.
 const K = 180, TX = 200, TY = 84, W = 0.5, END = 0.8;
 const CLEAN = 1000 / 1.5, FLAPS = 1000 / 1.2;
-const BASES = [0.35, 0.5, 0.65];
+// With flaps down after the key position these legs use about 800, 1,000 and 1,200 ft.
+const BASES = [0.29, 0.425, 0.56];
+const TOL = 55, ROOM = 0.25;
 const X = x => +(TX + x * K).toFixed(1), Y = y => +(TY + y * K).toFixed(1);
 const ft = h => num(Math.round(h / 10) * 10) + " ft";
 
@@ -60,17 +62,17 @@ function draw(b, r, { show = true, c = gold, wind = 0, flaps = false, at = 0 } =
     if (k1.h > 0) a += tag(Math.max(44, X(-b)), Y(W) + 32, ft(k1.h));
     if (k2.h > 0) a += tag(X(-b) + 50, Y(W / 2) + 4, ft(k2.h));
     if (k3.h > 0) a += tag(Math.max(44, X(-b)), Y(0) - 26, ft(k3.h));
-    if (r.end && r.end.x <= END && Math.abs(r.marks[4].h) > 55) a += cross(X(r.end.x), Y(r.end.y), c);
+    if (r.end && r.end.x <= END && Math.abs(r.marks[4].h) > TOL) a += cross(X(r.end.x), Y(r.end.y), c);
   }
   return a;
 }
 
 const CASES = [
   () => {
-    const r = fly(1000, route(0.5));
-    return trial(draw(0.5, r, { show: false, wind: 20 }) + tag(X(0) + 30, Y(W) + 32, "1,000 ft"),
+    const r = fly(1000, route(BASES[1], FLAPS));
+    return trial(draw(BASES[1], r, { show: false, wind: 20 }) + tag(X(0) + 30, Y(W) + 32, "1,000 ft"),
       "Top view of a planned power-off pattern that works in calm air from 1,000 ft. Today a 20 kt wind blows straight down the field.",
-      "This pattern works from 1,000 ft in calm air. Today a 20 kt wind blows straight down the field. How should you change the plan?",
+      "This pattern, flown with flaps, works from 1,000 ft in calm air. Today a 20 kt wind blows straight down the field. How should you change the plan?",
       "Turn base sooner, closer to the field",
       "The headwind steepens your glide over the ground on final, so a shorter final keeps the field in reach.",
       ["Extend downwind to get a longer final", "A longer final into the wind costs more height than you have."],
@@ -87,14 +89,14 @@ const CASES = [
       ["Lower full flaps now to descend more slowly", "Flaps add drag and shorten the glide."]);
   },
   () => {
-    const r = fly(1300, route(0.5));
-    const a = draw(0.5, r, { show: false, at: 3 }) + tag(X(-0.5), Y(0) - 30, "630 ft");
-    return trial(a, "Top view. The airplane turns final half a mile from the touchdown point with 630 ft of height.",
-      "You roll out on final half a nautical mile from your touchdown point with 630 ft. At 1.5 NM per 1,000 ft, what should you expect with flaps up?",
-      "You’ll pass over the point about 300 ft high",
-      "Half a mile costs about 330 ft, leaving about 300 ft. Use flaps or a forward slip to lose it.",
-      ["You’ll touch down right on the point", "That would take about 330 ft at the start of final."],
-      ["You’ll land short of the point", "630 ft is enough for nearly a full mile of glide."]);
+    const r = fly(1300, route(0.6));
+    const a = draw(0.6, r, { show: false, at: 3 }) + tag(X(-0.6), Y(0) - 30, "500 ft");
+    return trial(a, "Top view. The airplane turns final 0.6 NM from the touchdown point with 500 ft of height.",
+      "You roll out on final 0.6 NM from your touchdown point with 500 ft. At 1.5 NM per 1,000 ft, what should you expect with flaps up?",
+      "You’ll pass over the point about 100 ft high",
+      "That distance costs 400 ft, leaving about 100 ft. Use flaps or a forward slip to lose it.",
+      ["You’ll touch down right on the point", "That would take 400 ft at the start of final."],
+      ["You’ll land short of the point", "500 ft is enough for 0.75 NM of glide."]);
   },
   () => {
     let a = box(4, 30, 352, 190, "#101d1c", "none", 8) + label(12, 20, "Top view", dim, "start", 14) + label(348, 20, "3,500 ft", gold, "end", 14);
@@ -108,8 +110,8 @@ const CASES = [
       ["Fly a long straight final from five miles out", "Flying away from the field leaves you exposed if you misjudge the wind or the glide."]);
   },
   () => {
-    const r = fly(1000, route(0.5));
-    const a = draw(0.5, r, { show: false }) + line(X(0), Y(0.09), X(0), Y(0.09) + 10, ink, 1.5) + label(X(0), Y(0.09) + 26, "Target", ink, "middle", 14);
+    const r = fly(1000, route(BASES[1]));
+    const a = draw(BASES[1], r, { show: false }) + line(X(0), Y(0.09), X(0), Y(0.09) + 10, ink, 1.5) + label(X(0), Y(0.09) + 26, "Target", ink, "middle", 14);
     return trial(a, "Top view of a field with a touchdown point marked partway into it.",
       "Why plan your touchdown point partway into a long field when gliding without power?",
       "It leaves a cushion if you come up a little short",
@@ -124,26 +126,31 @@ export default {
   source: "AFH 9 · 1.5 NM per 1,000 ft flaps up. Pattern size and the 1.2 NM per 1,000 ft with flaps are examples.",
   height: 250,
   controls: [
-    range("h", "Height abeam the touchdown point", 800, 1400, 100, 1200, v => num(v) + " ft"),
+    range("h", "Height abeam the touchdown point", 800, 1400, 100, 1000, v => num(v) + " ft"),
     choice("b", "Where to turn base", ["Close", "Normal", "Wide"], 1),
     choice("f", "Flaps after the key position", ["Up", "Down"]),
   ],
   scene({ h, b, f }) {
     const d = BASES[b], r = fly(h, route(d, f ? FLAPS : CLEAN));
     const left = r.marks[4].h, over = r.end ? r.end.x : 9;
+    const withFlaps = fly(h, route(d, FLAPS)).marks[4].h;
+    const closer = b > 0, next = BASES[b + 1];
+    const wider = next !== undefined && fly(h, route(next, f ? FLAPS : CLEAN)).marks[4].h >= -TOL;
     let c, title, why, foot;
-    if (Math.abs(left) <= 55) {
+    if (Math.abs(left) <= TOL) {
       c = green; title = "On target"; foot = "Touchdown at the target";
-      why = "The path uses up just the height you had. From here, concentrate on a good landing.";
-    } else if (left > 0 && left <= 250) {
+      why = f ? "The flaps used up your spare height. From here, concentrate on a good landing." : "The path uses up just the height you had, with nothing spare for flaps. From here, concentrate on a good landing.";
+    } else if (left > 0 && END - over >= ROOM) {
       c = gold; title = `${ft(left)} high over the target`; foot = `${ft(left)} high at the target`;
-      why = f ? "You’re a little high. A wider base or a forward slip would take off the rest." : "Some extra height is useful. Lower flaps or use a forward slip to bring it down on target.";
+      if (f) why = wider ? "You’re still high with flaps down. A wider base or a forward slip would take off the rest." : "You’re still high with flaps down. Angle away on base or use a forward slip to take off the rest.";
+      else if (Math.abs(withFlaps) <= TOL) why = "Some extra height is useful. Lower flaps or use a forward slip to bring it down on target.";
+      else why = wider ? "Flaps alone won’t use up this much. Turn base farther out, or add a forward slip." : "Flaps alone won’t use up this much. Add a forward slip, or angle away a little on base.";
     } else if (left > 0) {
       c = red; title = `${ft(left)} too high`; foot = over > END ? "Overshoots the field" : "Lands long, little room left";
-      why = "You’ll run out of field. Turn base farther out, or angle away on base, and add drag early enough to use it.";
+      why = next !== undefined ? "You’ll run out of field. Turn base farther out, or angle away on base, and add drag early enough to use it." : "You’ll run out of field. Lose height over the field before you start the approach, and add drag early enough to use it.";
     } else {
       c = red; title = "Short of the target"; foot = over > -0.15 ? "Touches down short of target" : "Lands short of the field";
-      why = f && fly(h, route(d)).marks[4].h > -55 ? "The flaps went down too soon. Keep them up until you’re sure of reaching the field." : "This path is too long for your height. Turn base sooner and angle in toward the field. Pulling back won’t stretch the glide.";
+      why = f && fly(h, route(d)).marks[4].h > -TOL ? "The flaps went down too soon. Keep them up until you’re sure of reaching the field." : (closer ? "This path is too long for your height. Turn base sooner and angle in toward the field. Pulling back won’t stretch the glide." : "This path is too long for your height. Angle in toward the field. Pulling back won’t stretch the glide.");
     }
     const art = draw(d, r, { c, flaps: !!f }) + label(180, 242, foot, c, "middle", 15);
     const m = r.marks.map(p => p.h > 0 ? ft(p.h) : "on the ground");

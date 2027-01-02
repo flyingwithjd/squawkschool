@@ -6,10 +6,12 @@ export default {
       viz: { type: "worked", opts: { example: "wx3/shear" } },
       body2: `<p><strong>Before you commit.</strong> Treat virga, a ring of blowing dust or a shear report from another pilot as a reason to hold off. Some airports have detection systems, and the tower reads their alerts: “Runway 17 arrival, microburst alert, 40 knot loss, 3 mile final.” Expect to lose 40 kt of airspeed three miles out. Delay the takeoff or stay clear and tell ATC. Adding speed won’t protect you. These systems serve mainly airline airports, and the Chart Supplement lists them. <span class="src">AIM 4-3-7, 7-1-24</span></p>
 <p><strong>Recognize it on approach.</strong> Watch for a sudden drop in airspeed, a rising sink rate, a need for more power than usual, or an abrupt change in the crab you need. Near a shower, a sudden airspeed gain is also a warning. Don’t answer it by cutting power and lowering the nose, which leaves you slow to recover when the loss comes. You may have only 5 to 15 seconds to react. <span class="src">AWH 22.7.3</span></p>
-<p><strong>Go around early.</strong> Break off at the first sign, using the <a href="/lesson/fl4/exec">go-around procedure</a>:</p>
-<ol><li>Apply full power smoothly and immediately.</li>
-<li>Set the climb attitude. Resist pulling up if airspeed is too low to climb.</li>
-<li>In a 172S, bring the flaps to 20° right after applying power and climb at 60 KIAS. Use 10° until clear of obstacles, then retract fully at a safe altitude and 65 KIAS. <span class="src">AFH 9 · C172S POH 4</span></li></ol>
+<p><strong>Go around early.</strong> Go around at the first sign. If you catch it early, such as a sudden airspeed gain near a shower, fly your normal <a href="/lesson/fl4/exec">go-around</a>: full power, climb attitude, and in a 172S flaps to 20° and 60 KIAS. <span class="src">AFH 9 · C172S POH 4</span></p>
+<p><strong>If you’re already inside a microburst,</strong> with airspeed falling and the ground getting close:</p>
+<ol><li>Apply full power immediately.</li>
+<li>Hold a climb attitude and keep the wings level. Don’t lower the nose to chase 60 KIAS. Accept less airspeed than usual, but stop raising the nose at the stall warning. <span class="src">AWH 22.7.3</span></li>
+<li>In a 172S, bring full flaps to 20°. Leave further flap changes until you’re climbing and clear of the ground.</li></ol>
+<p>The FAA’s 1988 wind shear guide (AC 00-54), since folded into the Aviation Weather Handbook, was written for airliners and says to leave flaps where they are. The 172S handbook gives no wind shear procedure, and its normal go-around reduces full flaps to 20° at once. Full flaps cost a 172S a lot of climb performance, so this lesson keeps that one step and holds off the rest. Agree with your instructor on what you’ll do in your airplane. <span class="src">AC 00-54 · AWH 22.7.3 · C172S POH 4</span></p>
 <p>An early decision matters because a strong microburst can defeat any recovery. One burst can last up to 15 minutes and often comes with others, so wait well clear or divert. <span class="src">AWH 22.7.3 · AIM 7-1-24</span></p>
 <p><strong>Report it.</strong> Once in control, tell ATC you’re going around and give the airspeed change and altitude: “Wind shear, lost 15 knots at 400 feet on final.” Avoid “negative wind shear,” which listeners have taken to mean no shear. <span class="src">AIM 7-1-22</span></p>`,
       kdr: { k: "If wind shear upsets your approach, go around at the first sign with full power.", d: "At 65 kt groundspeed, compare airspeed with a 10 kt headwind and a 10 kt tailwind.", r: "Wind at the threshold can stay light during a microburst on final. If shear upsets your approach, go around early with full power.", codes: ["PA.I.C.K3b", "PA.I.C.K3h", "PA.III.B.R3"] } },
@@ -49,8 +51,8 @@ export const reasoning = {
     why: "You’ve likely met the headwind at the edge of a microburst. Go around now with full power. A downdraft and a tailwind usually follow, and cutting power to fix the gain would leave you worse off.",
     change: "Tower issues a microburst alert for a 40 kt loss on your final, but the windsock shows a light breeze. How do you read that?",
     answer: "Believe the alert and stay clear. A microburst is narrow, so the wind at the runway can stay light while the approach path is dangerous.",
-    find: "microburst alert,wind shear go around,wind shear report,LLWS,wind shear PIREP,negative wind shear",
-    source: "AIM 7-1-22, 7-1-24 · PHAK 12 · AFH 9",
+    find: "microburst alert,wind shear go around,wind shear escape,microburst escape,wind shear report,LLWS,wind shear PIREP,negative wind shear",
+    source: "AIM 7-1-22, 7-1-24 · PHAK 12 · AFH 9 · AWH 22.7.3",
   },
   "mech": {
     initial: 1,

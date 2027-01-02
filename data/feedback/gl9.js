@@ -185,7 +185,7 @@ const notes = {
   "gl9-40": {
     "30°": "A 30° bank may feel familiar with a clear horizon. Without that reference, a bank can steepen unnoticed. The handbook recommends the shallowest practical turn, at most 10° in this emergency.",
     "45°": "At 45° much more of the lift points sideways. Losing altitude and pulling back in a steepening turn can lead to a spiral. The emergency guidance keeps bank at 10° or less.",
-    "20°": "Even 20° is twice the bank the handbook recommends as a maximum here. If a turn is necessary, use the smallest practical bank up to 10° to minimize altitude changes."
+    "20°": "Even 20° is twice the bank the handbook recommends as a maximum here. When you turn, use the smallest practical bank up to 10° to minimize altitude changes."
   },
   "gl9-41": {
     "1,000 fpm": "A thousand feet per minute is double the handbook’s maximum for this emergency. Once clear of terrain, keep the wings level and use small power reductions to descend at 500 fpm or less.",

@@ -33,7 +33,7 @@ export default {
 <li>Ease forward to unload toward 1 g.</li>
 <li>Roll wings level with coordinated aileron and rudder.</li>
 <li>Gently raise the nose to level.</li>
-<li>Add climb power once speed is back in a safe range.</li>
+<li>Add climb power once speed has settled near [[VY]].</li>
 </ol>
 <p>Keep steep turns well above the ground. If traffic or disorientation interrupts, roll out, clear the area and start again.</p>`,
       kdr: { k: "Even at high airspeed, a stall warning calls for an immediate reduction in angle of attack.", d: "In a steep turn, what happens to the nose and airspeed as a spiral dive develops?", r: "Pulling hard in a steep spiral can tighten the turn and overload the airplane.", codes: ["PA.V.A.K2b", "PA.V.A.R3", "PA.V.A.R2", "PA.V.A.R5", "PA.V.A.R4"] } },
