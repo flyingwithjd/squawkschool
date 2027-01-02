@@ -4,6 +4,8 @@ import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { historyFor } from "./study-fixture.mjs";
 import { QUESTIONS, secKey } from "../data/index.js";
+import { CORE } from "../data/core.js";
+const core = new Set(CORE.flatMap(c=>c.qs));
 const { chromium, webkit } = createRequire(import.meta.url)("playwright-core");
 const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
 const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({
@@ -16,11 +18,13 @@ try {
     const errors = [];
     page.setDefaultTimeout(6500);
     page.on("pageerror", e=>errors.push(e.message));
-    const state = historyFor({lessons:["gl1"],answers:60,miss:60});
-    const ids = Object.keys(state.items);
+    const state = historyFor({lessons:["gl1"],answers:110,miss:110});
+    // Extra-practice misses keep their own per-question schedule.
+    const ids = Object.keys(state.items).filter(id=>!core.has(id)).slice(0,60);
+    for (const id of Object.keys(state.items)) if (!ids.includes(id)) { delete state.items[id]; delete state.blind[id]; }
     const count = new Set(ids.map(id=>secKey(QUESTIONS[id]))).size;
     assert(count>6);
-    for (const id of ids.slice(11)) state.items[id].due=Date.now()+10*3600000;
+    for (const id of ids.slice(16)) state.items[id].due=Date.now()+10*3600000;
     await page.addInitScript(s=>{
       localStorage.setItem("sqs.access","1");
       if (!localStorage.getItem("ppg.v1")) localStorage.setItem("ppg.v1",JSON.stringify(s));
@@ -32,7 +36,7 @@ try {
     ].filter(n=>n.offsetWidth && n.scrollWidth > n.clientWidth+2).map(n=>n.className)
       .concat(document.documentElement.scrollWidth>innerWidth+1 ? ["page"] : [])),[]);
     await go("");
-    assert.equal(await el(".review-status a").innerText(),"Review 5 now");
+    assert.equal(await el(".review-status a").innerText(),"Review 15 now");
     await go("blindspots");
     await el(".bl-more").waitFor();
     assert.equal(await el(".blind-lesson .prow:visible").count(),6);
@@ -50,7 +54,7 @@ try {
     await go("blindspots");
     await el("#bl-skip").click();
     const prompts = new Set();
-    for (const [index,size] of [5,5,1].entries()) {
+    for (const [index,size] of [15,1].entries()) {
       if(index) await el(".next-btns [data-primary]").click();
       await el(".choice").first().waitFor();
       assert((await el(".qhead").innerText()).includes("0 / "+size));
@@ -66,11 +70,11 @@ try {
       await el(".quiz-results").waitFor();
       await fits();
     }
-    assert.equal(prompts.size,11);
+    assert.equal(prompts.size,16);
     assert.equal(await el(".next-btns [data-primary]").count(),0);
     const touched = await page.evaluate(()=>Object.entries(JSON.parse(localStorage.getItem("ppg.v1")).items)
       .filter(([,v])=>v.n>1).map(([id])=>id));
-    assert.deepEqual(touched.sort(),ids.slice(0,11).sort());
+    assert.deepEqual(touched.sort(),ids.slice(0,16).sort());
     await go("blindspots");
     await el("#bl-read").waitFor();
     assert.equal(await el("#bl-skip").count(),0);
@@ -79,7 +83,7 @@ try {
     assert.match(await el(".sec h2").innerText(),/caught up/);
     assert.equal(await el("#bl-start,.choice").count(),0);
     assert.deepEqual(errors,[]);
-    console.log(width+"px",count+" topic links, saved reread, reviews of 5 + 5 + 1, 49 waiting protected");
+    console.log(width+"px",count+" topic links, saved reread, reviews of 15 + 1, 44 waiting protected");
     await page.close();
   }
 } finally { await browser.close(); }

@@ -5,11 +5,13 @@ globalThis.localStorage={getItem:()=>null,setItem(){}};
 const version=readFileSync(new URL("../index.html",import.meta.url),"utf8").match(/name="build" content="([^"]+)"/)[1];
 const load=p=>import("../"+p+".js?v="+version);
 const { S,reset }=await load("js/core/store");
-const { buildSession,sessionRows,currentSession }=await load("js/core/study-session");
+const { buildSession,sessionRows,currentSession,SESSION_REVIEW }=await load("js/core/study-session");
 const { pagesOf,plan,cpMark,cpState,pageIds,nextStep }=await load("js/core/flow");
 const { ORDER }=await load("data/catalog");
 const { review, HOUR }=await load("js/core/srs");
-const { dueIds, REVIEW_SIZE }=await load("js/core/progress");
+const { dueIds }=await load("js/core/progress");
+const { conceptOf }=await load("js/core/mastery");
+const { byPage }=await load("js/core/flow");
 let checked=0;
 for(const lid of ORDER) {
   const ls=S().lessons[lid]={read:[]};
@@ -26,14 +28,20 @@ for(const lid of ORDER) {
   }
 }
 assert.equal(buildSession().stops.length,0);
-// Finishing the session's five questions can leave more due in Review.
+// Finishing the session's review set can leave more due in Review.
 reset();
-S().lessons.gl1={read:["parts"]};
-const due=pageIds("gl1","parts").slice(0,REVIEW_SIZE+2);
+const due=[];
+for(const [k,list] of Object.entries(byPage())){
+  if(due.length===SESSION_REVIEW+2)break;
+  const id=list.find(q=>!conceptOf(q)); if(!id)continue;
+  const [u,p]=k.split("/"); (S().lessons[u]||={read:[]}).read.push(p); due.push(id);
+}
 for(const id of due)review(id,{ok:false,conf:"unsure",now:Date.now()-13*HOUR});
 const scheduled=buildSession();
-assert.equal(scheduled.review.length,REVIEW_SIZE);
-assert.match(sessionRows(scheduled)[0].detail,/5 questions left/);
+assert.equal(scheduled.review.length,SESSION_REVIEW);
+S().studySession=scheduled;
+assert.deepEqual(currentSession(),scheduled);
+assert.match(sessionRows(scheduled)[0].detail,/10 questions left/);
 for(const [id] of scheduled.review)review(id,{ok:true,conf:"sure"});
 assert.equal(dueIds().length,2);
 assert.equal(sessionRows(scheduled)[0].done,true);
@@ -51,7 +59,7 @@ assert.equal(nextStep().kind,"resume");
 assert.equal(sessionRows(buildSession())[0].href,"/lesson/gl2/check2");
 cpMark(lid,key,{done:1,n:4,ok:3});
 assert.equal(cpState(lid,key).end,"refuel");
-assert.equal(plan(lid,pages).find(s=>s.key===key).size,4);
+assert.ok(plan(lid,pages).find(s=>s.key===key).pages.includes("refuel"));
 // A reopened check can still have a previous score or skip. Keep that
 // record, but send the learner to their current answers until they finish.
 for(const previous of [{skip:1},{done:1,n:3,ok:2}]) {

@@ -9,7 +9,7 @@ export { BOOKS, parseSrc, pohLocator } from "./publications.js?v=026efb1c50";
 
 const ORDER = ["PHAK", "AFH", "IFH", "AWH", "RMH", "AIM", "CFR","FAA", "ACS", "POH", "Health", "Weather", "NASA", "Garmin"];
 const POH_T = { 1: "General", 2: "Limitations", 3: "Emergency Procedures", 4: "Normal Procedures", 5: "Performance", 6: "Weight and Balance", 7: "Systems Description", 8: "Handling and Service", 9: "Supplements" };
-const lessonLabel = (lid) => (LESSONS[lid] && LESSONS[lid].code) || lid;
+const lessonLabel = (lid) => (LESSONS[lid] && LESSONS[lid].title) || lid;
 // Merge entries into a map: id -> { ...entry, weakCount, count, lessons:Set, sampleTopics:Set, secs:Set }
 function add(map, e, lid, weak, topic) {
   let r = map.get(e.id); if (!r) { r = { ...e, weakCount: 0, count: 0, lessons: new Set(), sampleTopics: new Set(), secs: new Set() }; map.set(e.id, r); }

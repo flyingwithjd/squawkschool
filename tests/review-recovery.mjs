@@ -58,7 +58,7 @@ await diagramTest(async ({p,open,press,width})=>{
   assert.deepEqual((await state()).items,miss.items);
   await next();
   await grade(guess,QUESTIONS[guess].a,0);
-  assert.match(await page(".review-note").innerText(), /quiz point.*before it counts toward readiness/i);
+  assert.match(await page(".review-note").innerText(), /quiz point.*revisit this topic soon/i);
   assert.equal((await state()).items[guess].rw,0);
   assert.match(await page(".qhead").innerText(),/Answered 2 \/ 2/i);
   await next();
@@ -96,7 +96,7 @@ await diagramTest(async ({p,open,press,width})=>{
   await close();
   assert.deepEqual((await state()).items,review.items);
   await next();
-  await p.evaluate(t=>{Date.now=()=>t;},review.items[id].due);
+  await p.evaluate(t=>{Date.now=()=>t;},review.items[id].due+3*864e5);
   await play([id],"review");
   await grade(id,QUESTIONS[id].a,2);
   assert.equal((await state()).blind[id].mistake,undefined);

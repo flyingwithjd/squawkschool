@@ -5,6 +5,8 @@ import { get, canAsk, isBlind } from "./srs.js?v=026efb1c50";
 import { LESSONS, QUESTIONS, secKey, lessonItems } from "../../data/catalog.js?v=026efb1c50";
 import { practiceHome, reachedSet, isReached, stats, onlyReached, nextChunk } from "./progress.js?v=026efb1c50";
 import { S, save } from "./store.js?v=026efb1c50";
+import { conceptOf, unitConcepts, standing, nextQuestion, interleave } from "./mastery.js?v=026efb1c50";
+import { dueIds } from "./progress.js?v=026efb1c50";
 // Question ids by page key "lesson/sec", in bank order.
 let BY = null; export function byPage() { if (BY) return BY; BY = {}; for (const q of Object.values(QUESTIONS)) { const k = secKey(q); if (k) (BY[k] ||= []).push(q.id); } return BY; }
 export const pageIds = (lid, sid) => byPage()[lid + "/" + sid] || [];
@@ -21,7 +23,7 @@ export const KC_SET = 15;
 // changed checkpoint. No rewriting answers, old links, or local progress.
 function blocksFor(lid) {
   const prior = PRIOR_BLOCKS[lid], current = PATH[lid]?.blocks;
-  if (!prior) return current;
+  if (!prior || !current) return current;
   const state = S().lessons[lid];
   const legacy = prior.some(([end,n],i) => {
     const key = end === "*" ? "wrap" : "check"+(i+1);
@@ -39,15 +41,31 @@ export function studyMinutes(lid, count, total, questions) {
   const reading = Math.max(total, (path?.minutes || 15) - (path?.count || 0));
   return Math.max(1, Math.round(reading * count / total) + (questions || 0));
 }
+// Stops without a core concept of their own get a short practice set.
+// Review units, which teach no new concept, get a slightly longer mixed one.
+const FILLER = 2, RECAP = 5, CARRY = 8;
+function stopSize(lid, pages, authored, last, hasCore) {
+  const here = new Set(pages.map(sid => lid + "/" + sid));
+  const core = unitConcepts(lid).filter(c => here.has(c.page)).length;
+  if (core) return core;
+  if (lid === "gl19") return 0;
+  if (!authored && hasCore) return 0;
+  const cap = hasCore ? FILLER : last ? RECAP : FILLER + 1;
+  return Math.min(cap, authored || cap);
+}
 export function plan(lid, sections, hasPrep) {
   const path = PATH[lid] || { count: KC_SET };
+  // Skip a boundary whose page has moved or gone; keep its number so later keys hold.
   const blocks = blocksFor(lid) || [["*", path.count, ""]];
+  const hasCore = unitConcepts(lid).length > 0;
   const steps = [];
   let from = 0;
-  blocks.forEach(([end, size, title], block) => {
+  blocks.forEach(([end, authored, title], block) => {
     const last = block === blocks.length - 1;
     const to = last ? sections.length - 1 : sections.findIndex(s => s.id === end);
+    if (!last && to < from) return;
     const pages = sections.slice(from, to + 1).map(s => s.id);
+    const size = stopSize(lid, pages, authored, last, hasCore);
     const minutes = studyMinutes(lid, pages.length, sections.length, size);
     const common = { from, to, block, title, pages, minutes, questions:size };
     for (let si = from; si <= to; si++) {
@@ -75,9 +93,10 @@ export function wrapPool(lid, sections, deep = false) {
 // Revalidate the page, size and remaining IDs after curriculum or schedule changes.
 export function pendingCheck(lid, step, pool, now = Date.now()) {
   const draft = S().lessons[lid]?.checksInProgress?.[step.key];
-  if (!draft || draft.end !== step.pages.at(-1) || draft.size !== step.size ||
+  // A draft keeps its own length, so checks begun under an earlier plan resume.
+  if (!draft || draft.end !== step.pages.at(-1) || !Number.isInteger(draft.size) || draft.size > 60 ||
     !Array.isArray(draft.previous) || !Array.isArray(draft.left) ||
-    !draft.previous.length || draft.previous.length + draft.left.length > step.size) return null;
+    !draft.previous.length || draft.previous.length + draft.left.length > Math.max(draft.size, step.size)) return null;
   const reached = reachedSet();
   // An answer the student already gave belongs to the original check,
   // even if we moved its question. Only ask new questions from today's pool.
@@ -102,12 +121,13 @@ export function trackCheck(lid, step, ids, draft = null) {
       left.delete(results.at(-1).id);
       if (left.size) {
         const partial = lesson.checksInProgress ||= {};
-        partial[step.key] = { end:step.pages.at(-1), size:step.size,
+        partial[step.key] = { end:step.pages.at(-1), size:Math.max(step.size, previous.length + ids.length),
           previous:results.slice(), left:[...left], time:Date.now() };
       } else if (step.kind === "cp") {
         cpMark(lid, step.key, {done:1, n:results.length, ok:results.filter(r=>r.ok).length});
       } else {
         if (lesson.checksInProgress) delete lesson.checksInProgress[step.key];
+        lesson.checked ||= Date.now();
         if (readingProgress(lid).done) finish(lid);
       }
       save(true);
@@ -115,22 +135,46 @@ export function trackCheck(lid, step, ids, draft = null) {
   };
 }
 
-// Keep each stop short, even when earlier ones were skipped. Draw one
-// contextual callback in applicable wrap-ups and leave the remaining
-// positions to the current unit. Earlier steps never draw later pages.
+// Core concepts this stop still owes the student. The wrap-up also collects
+// concepts skipped at earlier stops in the same lesson.
+export function owedConcepts(lid, step, now = Date.now()) {
+  const R = reachedSet();
+  const here = new Set(step.pages.map(sid => lid + "/" + sid));
+  const owed = unitConcepts(lid).filter(c => R.has(c.page) && !standing(c, now).n);
+  if (step.kind !== "wrap") return owed.filter(c => here.has(c.page));
+  const own = owed.filter(c => here.has(c.page));
+  return [...own, ...owed.filter(c => !here.has(c.page))].slice(0, Math.max(own.length, CARRY));
+}
+
+// The guided path asks one question for every core concept taught since the
+// last stop. Earlier stops never draw later pages.
 export function guidedSet(lid, step, pool, now = Date.now()) {
   const draft = pendingCheck(lid, step, pool, now);
   if (draft) return draft.left;
   const wrap = step.kind === "wrap";
+  const R = reachedSet(), inPool = new Set(pool);
+  const usable = id => inPool.has(id) && isReached(id, R) && canAsk(id, now);
+  const core = owedConcepts(lid, step, now).map(c => nextQuestion(c, usable, now)).filter(Boolean);
+  if (core.length) return core;
+  if (!step.size) return [];
+  const here = new Set(step.pages.map(sid => lid + "/" + sid));
+  const mine = unitConcepts(lid);
+  const own = mine.filter(c => here.has(c.page));
+  // Returning to a finished stop: only concepts that are due come back.
+  if (own.length) return own.filter(c => standing(c, now).isDue).map(c => nextQuestion(c, usable, now)).filter(Boolean);
+
   const candidates = pick(pool, pool.length, { wrap, now });
   const allowed = new Set(candidates);
-  const focus = (FIRST_LOOK[lid]?.[step.key] || []).filter(id => allowed.has(id) && !get(id)?.n);
-  const local = candidates.filter(id => practiceHome(id) === lid);
-  const current = local.filter(id => step.pages.includes(secKey(QUESTIONS[id])?.split("/")[1]) && QUESTIONS[id].lesson === lid);
-  const recap = wrap ? local.filter(id => QUESTIONS[id].lesson !== lid).slice(0, 1) : [];
-  // Leave room for both new material and a mixed review.
-  const due = wrap ? local.filter(id => get(id)?.n).slice(0, Math.ceil(step.size / 2)) : [];
-  return [...new Set([...due, ...focus, ...recap, ...current.slice(0, Math.ceil(step.size / 2)), ...local, ...candidates])].slice(0, step.size);
+  // Don't pre-empt a concept that a later lesson introduces.
+  const free = id => { const c = conceptOf(id); return !c || (mine.length === 0 && standing(c, now).n > 0); };
+  const focus = (FIRST_LOOK[lid]?.[step.key] || []).filter(id => allowed.has(id) && !get(id)?.n && free(id));
+  const local = candidates.filter(id => free(id) && (practiceHome(id) === lid || QUESTIONS[id].lesson === lid));
+  const current = local.filter(id => here.has(secKey(QUESTIONS[id])));
+  if (mine.length) return [...new Set([...focus, ...current])].slice(0, step.size);
+  // A review unit mixes in due concepts from across the course.
+  const due = wrap ? dueIds(now).filter(id => inPool.has(id) && conceptOf(id)).slice(0, Math.ceil(step.size / 2)) : [];
+  const authored = local.filter(id => QUESTIONS[id].lesson === lid && !get(id)?.n);
+  return interleave([...new Set([...due, ...focus, ...authored, ...current, ...local])].slice(0, step.size));
 }
 const last = (id) => { const it = get(id); const h = it && it.h; return h && h.length ? h[h.length - 1] : null; };
 // Rank: quick checks prefer never-seen, then missed, then low confidence; the wrap-up prefers missed, then low confidence, then
@@ -138,7 +182,18 @@ const last = (id) => { const it = get(id); const h = it && it.h; return h && h.l
 function score(id, wrap) { const it = get(id); if (!it || !it.n) return wrap ? 3 : 0; if (isBlind(id)) return wrap ? 0 : 1; const e = last(id); if (e && !e.ok) return wrap ? 0 : 1; const c = e && e.c; return c === "guess" ? (wrap ? 1 : 2) : c === "sure" ? 4 : wrap ? 2 : 3; }
 // Use the same review gate and page rotation for lesson drills as for checks.
 export function pickDrill(pool, n, exclude = null, now = Date.now()) {
-  return pick(exclude ? pool.filter((id) => !exclude.has(id)) : pool, n, { wrap: true, now });
+  const ranked = pick(exclude ? pool.filter((id) => !exclude.has(id)) : pool, pool.length, { wrap: true, now });
+  // Lead with unchecked and due concepts, one question each.
+  const lead = [], used = new Set();
+  for (const id of ranked) {
+    const c = conceptOf(id);
+    if (!c || used.has(c)) continue;
+    const s = standing(c, now);
+    if (!s.n || s.isDue) { used.add(c); lead.push(id); }
+  }
+  const rest = ranked.filter(id => !lead.includes(id));
+  const recent = id => { const c = conceptOf(id); return c && now - (standing(c, now).last || 0) < 432e5; };
+  return [...lead, ...rest.filter(id => !recent(id)), ...rest.filter(recent)].slice(0, n);
 }
 export function pick(pool, n, { wrap = false, now = Date.now() } = {}) {
   const R = reachedSet(); const ids = [...new Set(pool)].filter((id) => QUESTIONS[id] && isReached(id, R));
@@ -154,7 +209,7 @@ export function cpState(lid, key) {
 export function cpMark(lid, key, v) {
   const ls = (S().lessons[lid] ||= { visited: 0, sec: 0, read: [] });
   // A legacy draft can be the only record of its original boundary.
-  const end = blocksFor(lid)[Number(key.slice(5)) - 1][0];
+  const end = blocksFor(lid)?.[Number(key.slice(5)) - 1]?.[0];
   if (ls.checksInProgress) delete ls.checksInProgress[key];
   const cp = (ls.cp ||= {});
   if (cp[key] && !cp[key].end) (ls.priorChecks ||= {})[key] = cp[key];
@@ -188,7 +243,7 @@ export function readingLink(lid, progress = readingProgress(lid)) {
 export function nextStep() {
   // Reading the last page already counts toward pages read. A wrap-up the
   // student actually started can still be resumed from Now and Course.
-  const recent = Object.entries(S().lessons).filter(([id, ls]) => PATH[id] && ls?.checksInProgress)
+  const recent = Object.entries(S().lessons).filter(([id, ls]) => LESSONS[id] && ls?.checksInProgress)
     .flatMap(([id,ls]) => Object.entries(ls.checksInProgress).map(([key, check]) => ({id,key,time:check?.time})))
     .sort((a,b)=>b.time-a.time)[0];
   if (recent && !Object.values(S().lessons).some(ls=>ls?.visited > recent.time && ls !== S().lessons[recent.id])) {

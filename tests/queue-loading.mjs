@@ -84,16 +84,17 @@ await diagramTest(async ({p, press}) => {
   await cold("/session/review");
   await question("/session/review", "Today’s review");
 
-  // With just lesson questions due, Review skips the activity picker.
-  await cold("/review");
-  await question("/review", "Review");
+  // Review opens on its hub and loads questions only on request.
+  await summary("/review", '.recall-lead[data-kind="lesson"]');
+  await click(".recall-lead .btn.pri");
+  await question("/review/questions", "Review");
   assert.ok(requests.has("/js/views/queues.js"));
   assert.ok(!requests.has("/js/views/blindlesson.js"));
   const warm = documents;
   for (const [path, title] of [
     ["/today", "Quick practice"],
     ["/review/questions", "Review"],
-    ["/practice/gl1", "GL1 · " + LESSONS.gl1.title],
+    ["/practice/gl1", LESSONS.gl1.title],
     ["/drill/gl1.axes", "Drill · " + TOPICS[due.t].title]
   ]) {
     await navigateSchool(p, path);

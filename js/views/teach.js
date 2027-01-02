@@ -1,3 +1,4 @@
+import { lessonTag } from "../core/names.js?v=026efb1c50";
 import { replacePath } from "../core/route.js?v=026efb1c50";
 // Open the course drawing in isolation. Teaching never creates a visit
 // to the lesson, submits a check or marks a saved checklist complete.
@@ -22,7 +23,7 @@ export async function prepareTeaching(id,sid,tab,focus) {
     const copy=h("button",{type:"button",class:"btn","aria-label":"Copy link",title:"Copy link"});
     copy.innerHTML=icon("link")+"<span>Copy link</span>";
     const links=h("div",{class:"teach-links"},h("a",{href:"/lesson/"+key},"Open lesson"),copy);
-    const top=h("header",{},h("span",{class:"label"},lesson.code+" · Teaching view"),links);
+    const top=h("header",{},h("span",{class:"label"},lessonTag(id)+" · Teaching view"),links);
     const view=h("div",{class:page.viz?.opts?.ramp?"page-visual ramp-host":"page-visual"});
     const title=h("h1",{"aria-live":"polite"});
     const questions=cases.map(item=>h("span",{},item.question));

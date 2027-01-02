@@ -54,7 +54,7 @@ for (const [w, h, touch] of sizes) {
   ok(rows.filter((r) => r.cur === "step").length === 1 && rows.find((r) => r.cur === "step").t === PI.lessons.gl2[11][2] && /\bon\b/.test(rows.find((r) => r.cur).cls), "current page is highlighted and aria-current");
   ok(rows.filter((r) => !/chk/.test(r.cls) && r.ic === "✓").length === 11, "the 11 pages read before this one carry a check; the current page is highlighted instead");
   const chk = rows.filter((r) => /chk/.test(r.cls)); ok(chk[0].st === "3 of 3 right" && chk[1].st === "2 of 4 right" && chk[2].st === "Skipped", `quick checks show score/status: ${chk.slice(0, 4).map((r) => r.st).join(" | ")}`);
-  ok(/Knowledge Check/.test(chk[chk.length - 1].t) && chk[chk.length - 1].st === "Optional", "wrap-up row present with its status");
+  ok(/Knowledge Check/.test(chk[chk.length - 1].t) && /^\d+ to check$/.test(chk[chk.length - 1].st), "wrap-up row present with its status");
   ok(rows[0].st.endsWith("Read") && rows[0].st.includes("BLIND SPOT") === false && await pg.locator(".prog-row .prog-tag", { hasText: /Blind spot/i }).count() === 1, "the read status and the Blind spot tag appear together");
   const foot = await pg.locator(".prog-foot").innerText();
   ok(/readiness \d+%/i.test(foot) && await pg.locator("#lready").count() === 1, "readiness stays in the footer");

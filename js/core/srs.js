@@ -1,5 +1,5 @@
-// Spaced review. Only a first or scheduled Certain success can earn readiness.
-// Keep session accuracy and long-term mastery separate from readiness.
+// Per-question review records. Core concepts share one schedule across their
+// questions (mastery.js); this per-question schedule paces extra practice.
 import { item, setItem, S, migrate } from "./store.js?v=026efb1c50";
 export const DAY = 864e5, MIN = 6e4, HOUR = 36e5;
 export const CONF = { guess: { q: 3, label: "Guessed" }, unsure: { q: 4, label: "Fairly sure" }, sure: { q: 5, label: "Certain" } };
@@ -29,12 +29,18 @@ export function nextReviewAt(ids) {
   for (const id of ids) { const it = get(id); if (it?.n && it.due < next) next = it.due; }
   return next;
 }
+const listeners = [];
+export const onReview = fn => { listeners.push(fn); };
 export function review(id, { ok, conf = null, q = null, now = Date.now(), source = "quiz", mistake }) {
   const previous = get(id);
   const it = { ...fresh(), ...previous };
   const early = it.n > 0 && it.due > now;
-  if (q == null) q = ok ? (conf ? CONF[conf].q : 4) : (conf === "sure" ? 0 : 1);
-  const e = { t: now, ok: !!ok, c: conf, s: source, q, early };
+  // An answer given without a confidence rating (optional in extra practice)
+  // advances the schedule like a confident one.
+  const unrated = q == null && !conf;
+  if (q == null) q = ok ? (conf ? CONF[conf].q : 5) : (conf === "sure" ? 0 : 1);
+  const e = { t: now, ok: !!ok, c: conf, s: source, q, early, v: 2 };
+  if (unrated) e.u = 1;
   it.n++; if (ok) it.ok++;
   it.h = [...it.h, e].slice(-12);
   // A separate exam or stale tab can overlap a waiting question. Log the score,
@@ -44,6 +50,7 @@ export function review(id, { ok, conf = null, q = null, now = Date.now(), source
     // answer becomes their last entry, including when history is truncated.
     it.rw = readyW(previous);
     setItem(id, it);
+    for (const fn of listeners) fn(id, e);
     return it;
   }
 
@@ -62,7 +69,9 @@ export function review(id, { ok, conf = null, q = null, now = Date.now(), source
     const ivl = it.reps === 1 ? 1 : it.reps === 2 ? 3 : Math.round(it.ivl * it.ef);
     it.ivl = Math.min(ivl, 365); it.due = now + it.ivl * DAY;
   }
-  it.last = now; setItem(id, it); return it;
+  it.last = now; setItem(id, it);
+  for (const fn of listeners) fn(id, e);
+  return it;
 }
 // Saved partial credit and unconfirmed answers never count as known.
 export function readyW(it) {
@@ -101,6 +110,13 @@ function applyBlind(B, id, e) {
   if (e.early || e.s === "ahead" || e.t < (b.counted ?? b.last) + (b.k ? DAY : MISS_DELAY)) return;
   b.counted = e.t;
   if (++b.k >= blindTarget(b)) b.done = e.t;
+}
+// Core concepts clear their questions' blind spots together (mastery.js).
+export function syncBlind(id, { k, clear, t }) {
+  const b = S().blind?.[id];
+  if (!b || b === true || b.done) return;
+  if (clear) { b.k = blindTarget(b); b.done = t; delete b.mistake; const it = get(id); if (it) it.rw = 1; }
+  else b.k = Math.min(blindTarget(b) - 1, Math.max(0, k));
 }
 function blindUpdate(id, e, mistake) {
   const s = S();

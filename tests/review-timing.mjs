@@ -14,9 +14,12 @@ const {pageIds, pick, pickDrill, plan, pagesOf} = await load("js/core/flow");
 const {fmtDue, pct} = await load("js/core/util");
 const {QUESTIONS, LESSONS} = await load("data/index");
 const start = new Date(2026, 0, 12, 1, 0).getTime();
-const ids = pageIds("gl3", "forces");
-assert.ok(ids.length >= 4);
-store.lessonState("gl3").read.push("forces");
+// Per-question timing applies to extra practice outside the core concepts.
+const {conceptOf} = await load("js/core/mastery");
+const {byPage} = await load("js/core/flow");
+const [pageKey, ids] = Object.entries(byPage()).map(([k, v]) => [k, v.filter(id => !conceptOf(id))]).find(([, v]) => v.length >= 6);
+const [unit, sid] = pageKey.split("/");
+store.lessonState(unit).read.push(sid);
 const [miss, guess, unsure, sure] = ids;
 const grade = (id, ok, conf, now = start, source = "learn") => review(id, {ok, conf, now, source});
 const first = grade(miss, false, "sure").due;
@@ -28,9 +31,9 @@ assert.equal(first, start + 12 * HOUR);
 assert.equal(nextReviewAt(set), first);
 assert.equal(stats(set).seen, 4);
 assert.equal(stats(set).readiness, 1/4);
-assert.equal(stageProgress(1).mastered, 1);
+assert.equal(stageProgress().known, 1);
 assert.equal(pct(0), "0%");
-assert.equal(pct(stageProgress(1).readiness), "<1%");
+assert.equal(stageProgress().readiness, 0, "extra practice alone earns no readiness");
 assert.equal(pct(0.00499), "<1%");
 assert.equal(pct(0.005), "1%");
 assert.equal(pct(0.9999), "99%");
@@ -45,9 +48,11 @@ assert.equal(fmtDue(start + 3 * DAY, start), "in 3 days");
 function check(now, expected) {
   const { queue, extra } = buildQueue(set, {max: 1, now, blindMax: 3});
   for (const result of [pick(set, 10, {now}), pickDrill(set, 10, null, now),
-    [...queue,...extra], nextChunk(set, new Set(), 10, now), dueIds(now)]) {
+    [...queue,...extra], nextChunk(set, new Set(), 10, now)]) {
     assert.deepEqual(result.sort(), [...expected].sort());
   }
+  // Only open blind spots from extra practice join scheduled review.
+  assert.deepEqual(dueIds(now), expected.filter(isBlind));
   assert.deepEqual(blindList({ready:true, now}), expected.filter(isBlind));
 }
 check(start + 4 * 60000, []);
@@ -81,7 +86,7 @@ grade(miss, true, "sure", get(miss).due);
 assert.equal(isKnown(miss), true);
 // Older exports infer readiness from the last answer. An early exam
 // success changes accuracy, but cannot earn credit or delay the review.
-for (const [id,conf,credit] of [["gl1-02","unsure",0],["gl1-03","sure",1]]) {
+for (const [id,conf,credit] of [[ids[4],"unsure",0],[ids[5],"sure",1]]) {
   const due = grade(id, true, conf).due;
   delete store.S().items[id].rw;
   store.importJSON(store.exportJSON());

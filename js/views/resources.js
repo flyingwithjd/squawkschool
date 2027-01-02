@@ -1,10 +1,12 @@
 import { regulationUrl, studyManuals } from "../../data/source-links.js?v=026efb1c50";
-import { readinessRule, blindRule, labRule } from "./studyhelp.js?v=026efb1c50";
+import { readinessRule, reviewRule, blindRule, labRule } from "./studyhelp.js?v=026efb1c50";
 import { drawing } from "./illustrations.js?v=026efb1c50";
-import { h, toast, download } from "../core/util.js?v=026efb1c50";
+import { h, toast } from "../core/util.js?v=026efb1c50";
 import { navigate } from "../core/route.js?v=026efb1c50";
-import { S, save, exportJSON, importJSON, reset, saveFailed } from "../core/store.js?v=026efb1c50";
+import { S, save, importJSON, reset, saveFailed } from "../core/store.js?v=026efb1c50";
 import { ktHistory, ktDay } from "../core/kthist.js?v=026efb1c50";
+import { exportProgress, lastExport, keepStorage, storageKept } from "../core/backup.js?v=026efb1c50";
+import { STARTS, chooseStart } from "./onboarding.js?v=026efb1c50";
 import { page, foot } from "./layout.js?v=026efb1c50";
 
 export function tools(host) {
@@ -43,7 +45,7 @@ export function tools(host) {
   <div class="tools-group" id="tools-lookup">
     <span class="label tools-head">Reference</span>
     <div class="tool-list">
-      ${row("/guide", "Study guide", "Find a skill, try a few questions or open an FAA chapter")}
+      ${row("/guide", "Study guide", "Find a skill or open an FAA chapter. Also on the Course page.")}
       ${row("/glossary", "Glossary", "Course and handbook terms")}
       ${row("/lesson/vs1", "V-speeds", "What V<sub>FE</sub>, V<sub>NO</sub> and V<sub>Y</sub> mean")}
       ${row("/accidents", "Accidents", "How good flights go wrong")}
@@ -59,14 +61,37 @@ export function settings(host) { const p = page(host); const st = S();
   const c2 = h("div", { class: "card" }); c2.innerHTML = `<span class="label">New questions per session</span><p class="dim mt" style="font-size:16px">How many new questions each practice session adds, after the ones that are ready to review.</p>`;
   const ch2 = h("div", { class: "chips mt" }); [6, 12, 20].forEach((n) => { const b = h("button", { class: "chip" + (st.settings.newPerSession === n ? " on" : ""), type: "button" }, String(n)); b.onclick = () => { st.settings.newPerSession = n; save(); ch2.querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === b)); }; ch2.append(b); }); c2.append(ch2);
   const c3 = h("div", { class: "card" }); c3.innerHTML = `<span class="label">Backup</span><p class="dim mt" style="font-size:16px">${Object.keys(st.items).length} items with history. Started ${new Date(st.created).toLocaleDateString()}.</p>`;
-  const ex = h("button", { class: "btn", type: "button" }, "Export progress"); ex.onclick = () => download(`squawk-school-progress-${new Date().toISOString().slice(0, 10)}.json`, exportJSON());
+  const ex = h("button", { class: "btn", type: "button" }, "Export progress"); ex.onclick = () => { exportProgress(); kept.textContent = "Backup exported just now."; };
   const file = h("input", { type: "file", accept: "application/json,.json", hidden: true }); const im = h("button", { class: "btn", type: "button" }, "Import progress"); im.onclick = () => file.click();
   file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const t = await f.text(); if (!confirm("Replace course and Flight Lab progress with the saved backup?")) return; importJSON(t); navigate("/"); if (!saveFailed()) setTimeout(()=>toast("Progress imported."),100); } catch (e) { toast(e.message || "Import failed."); } };
   const rs = h("button", { class: "btn ghost", type: "button" }, "Reset course and Flight Lab"); rs.onclick = () => { if (confirm("Clear course and Flight Lab progress in this browser? Export first to keep a backup.")) { reset(); navigate("/"); if (!saveFailed()) setTimeout(()=>toast("Progress erased."),100); } };
   c3.append(h("div", { class: "btns mt" }, ex, im, rs, file));
-  p.append(c2, c3); p.insertAdjacentHTML("beforeend", `<div class="card"><span class="label">How reviews work</span><div class="prose mt" style="font-size:16px"><p>${readinessRule}</p>
-    <p>If you got it right, <b>Guessed</b> schedules a review in 12 hours and <b>Fairly sure</b> in 24 hours. With <b>Certain</b>, reviews start at 24 hours, then 3 days, then longer as you keep getting it right.</p>
-    <p>${blindRule} Timed exams can include waiting questions. An early correct answer can’t earn readiness or clear a blind spot.</p><p>Choose <b>Finish page</b> at the end of each reading to unlock its questions. Some lessons include short Quick Checks along the way. You can skip a check and return later. Finish all the readings for the lesson to count as read, regardless of your score.</p><p><strong>Flight Lab.</strong> ${labRule}</p></div></div>`);
+  const kept = h("p", { class: "dim mt eng-kept", role: "status" }, lastExport() ? `Last backup ${new Date(lastExport()).toLocaleDateString()}.` : "No backup exported yet.");
+  c3.append(kept);
+  if (navigator.storage?.persist) storageKept().then(on => {
+    const note = h("p", { class: "dim eng-kept" });
+    const yes = "This browser has agreed to keep your progress until you clear it.";
+    if (on) note.textContent = yes;
+    else note.append(h("button", { type: "button", class: "btn ghost", onclick: async () => {
+      note.textContent = await keepStorage() ? yes : "This browser didn’t grant persistent storage. Export a backup regularly.";
+    } }, "Ask this browser to keep my progress"));
+    c3.append(note);
+  });
+  const group = (title, copy, options, current, pick) => {
+    const card = h("div", { class: "card" }, h("span", { class: "label" }, title), h("p", { class: "dim mt", style: "font-size:16px" }, copy));
+    const chips = h("div", { class: "chips mt", role: "group", "aria-label": title });
+    for (const [value, text] of options) chips.append(h("button", { class: "chip" + (value === current ? " on" : ""), type: "button", "aria-pressed": String(value === current),
+      onclick: ev => { pick(value); for (const x of chips.children) { x.classList.toggle("on", x === ev.currentTarget); x.setAttribute("aria-pressed", String(x === ev.currentTarget)); } } }, text));
+    card.append(chips);
+    return card;
+  };
+  const c4 = group("Confidence rating in extra practice", "Lesson checks and scheduled reviews always ask how sure you are.",
+    [[false, "Optional"], [true, "Always ask"]], !!st.settings.alwaysRate, v => { S().settings.alwaysRate = v; save(); });
+  const c5 = group("Where to start the course", "The home page suggests lessons from this point on.",
+    STARTS.map(s => [s.unit, s.title]), st.settings.startAt || STARTS[0]?.unit, chooseStart);
+  p.append(c3, c4, c5, c2); p.insertAdjacentHTML("beforeend", `<div class="card"><span class="label">How reviews work</span><div class="prose mt" style="font-size:16px"><p>${readinessRule}</p>
+    <p>${reviewRule}</p>
+    <p>${blindRule} Timed exams can include topics scheduled for later. An early correct answer can’t raise readiness or clear a blind spot.</p><p>Choose <b>Finish page</b> at the end of each reading to unlock its questions. A lesson counts as <b>Read</b> when you finish its pages and as <b>Checked</b> once you’ve answered a question on each of its core topics. You can skip a check and return later.</p><p><strong>Flight Lab.</strong> ${labRule}</p></div></div>`);
   p.insertAdjacentHTML("beforeend", foot()); }
 export function about(host) {
   const p = page(host);

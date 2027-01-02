@@ -2,14 +2,17 @@ import { validCircuit, decisionCount } from "../core/circuit.js?v=026efb1c50";
 import { drawing, horizon, rose } from "./illustrations.js?v=026efb1c50";
 import { esc, today } from "../core/util.js?v=026efb1c50";
 import { S } from "../core/store.js?v=026efb1c50";
+import { onboarding } from "./onboarding.js?v=026efb1c50";
 import { page, foot } from "./layout.js?v=026efb1c50";
 
 // A first visit needs the real home actions, not the question bank.
 export function welcome(host) {
   const p = page(host);
   p.classList.add("home-page");
-  startHero(p, {lid:"gl1"}, {}, null, "/lesson/gl1/0");
+  const start = S().settings?.startAt;
+  startHero(p, {lid:"gl1"}, {}, null, typeof start === "string" && /^[\w-]+$/.test(start) ? `/lesson/${start}/0` : "/lesson/gl1/0");
   finishHome(p);
+  p.querySelector(".session-link").after(onboarding());
 }
 
 export function startHero(p, ns0, next, SL, go) {
@@ -17,7 +20,7 @@ export function startHero(p, ns0, next, SL, go) {
       <span class="label">Private pilot ground school</span><h1>Learn it. <span>Squawk it.</span></h1>
       <p>${!ns0.lid ? "You’ve visited all the lessons. Revisit a decision or pick a topic to practice." : SL ? `<strong>${esc(SL.title)}</strong> · ${esc(next.detail || "")}` : "Start beside a Cessna 172S. Find what moves, spot a problem on the walkaround and decide whether to fly."}</p>
       ${SL || !ns0.lid ? "" : '<p class="start-preview">Lesson 1 · Quick Check after 2 pages</p>'}
-      <div class="btns start-btns"><a class="btn pri arrow" id="begin" href="${go}">${SL ? (ns0.kind === "cp" ? `Quick Check · ${esc(SL.code)}` : `Continue ${esc(SL.code)}`) : ns0.lid ? "Begin" : "My study notes"}</a><a class="btn" href="/course">View course</a></div>
+      <div class="btns start-btns"><a class="btn pri arrow" id="begin" href="${go}">${SL ? (ns0.kind === "cp" ? "Start Quick Check" : "Continue") : ns0.lid ? "Begin" : "My study notes"}</a><a class="btn" href="/course">View course</a></div>
     </div></section>`;
 }
 
@@ -65,6 +68,6 @@ export function finishHome(p) {
     <div class="home-options">
       ${card("/flight","route","Flight Lab",count ? `${count} of ${decisionCount} decisions · ${count===decisionCount?"Review your flight":"Pick up where you left off"}`:"Fly the pattern, try a cross-country trip or check a skill.")}
       ${card("/radio/","tower","Radio Trainer","Talk to Ground, Tower or local traffic.")}
-      ${card("/ktest","test","Practice test","60 FAA-style questions in two hours.")}
+      ${p.querySelector(".start-preview") ? card("/mental-math","test","Mental math","Quick practice with runway numbers, wind and fuel.") : card("/ktest","test","Practice test","60 FAA-style questions in two hours.")}
     </div></section>${foot()}`);
 }

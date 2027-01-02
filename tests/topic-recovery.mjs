@@ -9,9 +9,11 @@ globalThis.localStorage={getItem:()=>saved,setItem:(_,x)=>{saved=x}};
 const {review,get,DAY}=await core("srs");
 const {topicList,classify,stats}=await core("progress");
 const {lessonState,exportJSON,importJSON}=await core("store");
-const topic=topicList().find(t=>t.id==="gl3.lift");
+const {conceptOf}=await core("mastery");
+const {QUESTIONS,secKey}=await import("../data/catalog.js?v="+v);
+const topic=topicList().find(t=>t.ids.length>=4&&t.ids.length<=8&&!t.ids.some(conceptOf));
 const [id,...others]=topic.ids;
-lessonState("gl3").read.push("lift");
+for(const k of topic.ids){const [u,p]=secKey(QUESTIONS[k]).split("/");lessonState(u).read.push(p);}
 let now=Date.now();
 Date.now=()=>now;
 const answer=(key,ok=true,conf="sure")=>review(key,{ok,conf,now});

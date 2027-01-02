@@ -1,6 +1,6 @@
 // Local-only persistence. One key, versioned. No network.
 const KEY = "ppg.v1";
-const blank = () => ({ v: 1, created: Date.now(), items: {}, lessons: {}, notes: {}, sims: [], blind: {}, settings: { newPerSession: 12 } });   // an old saved settings.confidence is ignored: confidence is always asked
+const blank = () => ({ v: 1, created: Date.now(), items: {}, lessons: {}, notes: {}, sims: [], blind: {}, settings: { newPerSession: 12 } });   // an old saved settings.confidence is ignored; settings.alwaysRate controls extra practice
 function read() {
   try { return localStorage.getItem(KEY); } catch { return null; }
 }

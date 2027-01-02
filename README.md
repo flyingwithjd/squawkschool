@@ -14,13 +14,13 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 
 - Three teaching stages each contain six missions. A final mission brings the decisions together. Across all 19 missions, 52 units contain 334 reading pages.
 - Students mark a page as read with **Finish page**. Opening the lesson or jumping through its contents leaves unread pages available for later. The ramp warm-up is unscored. A correct identification appears in gold, while a preview or missed choice stays ivory.
-- A fresh guided pass selects 120 questions per teaching stage. GL1 distributes the same 12 questions across six stops. In GL1, GL2 and GL3, saved attempts keep their original section boundaries. A return visit can select different eligible questions. Finishing a reading and knowing all its answers are separate milestones.
-- **Today’s study session** at `/session` follows the next unread topics and any interrupted check, with up to five due questions. It targets roughly 30 minutes and finishes at a natural break. Times are planning estimates. A preview gives no credit. Progress and practice schedules stay on the device.
+- The guided pass asks one question for each of the 177 core concepts in `data/core.js`, at the first stop after the page that teaches it. Stops without a core concept get a short practice set. In GL1, GL2 and GL3, saved attempts keep their original section boundaries. A lesson is **Read** when its pages are finished and **Checked** once each of its core concepts has been tried. New students can pick a later starting point on the home page or in Settings.
+- **Today’s study session** at `/session` follows the next unread topics and any interrupted check, with up to ten due questions. It targets roughly 30 minutes and finishes at a natural break. Times are planning estimates. A preview gives no credit. Progress and practice schedules stay on the device.
 - **Study by ACS task** at `/acs` covers 45 single-engine land tasks from [FAA-S-ACS-6C](https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf). Each task has a short sequence, a question to discuss, and optional practice from the related pages. For example, `/session/PA.I.F` covers performance and limitations. Reading counts describe these pages only. Assessment of flight proficiency belongs with an instructor.
 - **Related questions** follow each teaching page. Answers open in place with an ungraded interactive illustration. Closing the example restores focus to the question. Optional activities are grouped under **Explore beyond this lesson**. Lesson search opens over the current activity. Students can return to the same diagram and inputs after checking a definition.
 - **Mental math** at `/mental-math` lets students try 102 techniques with different numbers. There are also short drills in 94 readings. In `/mental-math?topic=runway`, type the other runway number and choose the letter for a parallel runway. **Show hint** gives a starting point. Checking an answer shows the arithmetic. **Mix it up** revisits missed skills with fresh numbers. Back returns to the same exercise after a lesson detour. A shared URL opens a fresh problem.
-- The 2,200-item bank supports additional practice. Each incorrect choice or first misplaced step gets a specific explanation. **Work it out** opens an ungraded exercise, an optional illustration where available and the relevant lesson text. Closing it returns to the question. The home screen offers the next step. The subject guide provides another way in. The practice test is a separate activity with its own history. Its question selection is an editorial mix and does not predict an FAA score.
-- A correct, eligible answer marked **Certain** can count toward readiness. A miss opens a blind spot. Rereading is always available. A missed item waits 12 hours before scheduled practice. Clearing it takes two consecutive correct, Certain answers at scheduled reviews, or three if the miss was marked Certain. Review sets contain at most five items.
+- The bank of about 2,200 items supports additional practice, where the confidence rating is optional. Each incorrect choice or first misplaced step gets a specific explanation. **Work it out** opens an ungraded exercise, an optional illustration where available and the relevant lesson text. Closing it returns to the question. The home screen offers the next step. The subject guide provides another way in. The practice test is a separate activity with its own history. Its question selection is an editorial mix and does not predict an FAA score.
+- Readiness and review are tracked per core concept. A first correct answer marked **Certain** returns in 4–7 days, then at expanding intervals, usually as a different question on the same concept. A concept is mastered after about three spaced successes. A miss opens a blind spot and waits 12 hours. Clearing it takes two consecutive correct scheduled reviews, or three if the miss was marked Certain. Only misses from extra practice join scheduled review. Review sets grow with the backlog up to 25 items. `/review` gathers due reviews, blind spots, unchecked topics and progress by ACS area. The course ends with results and a final exam at `/lesson/gl19/wrap`.
 - In Course search, try **keel effect**, **what units are moments measured in** or **cloud cover**. Try **nose gear**, **rotation** or **displaced threshold** to open an interactive example without leaving search. A diagram result opens a teaching view with a question and a follow-up. A reading returns to the lesson. The [ground school audit](PHAK_AUDIT.md) includes the scope, search checks and an instructor exercise for each handbook chapter and appendix.
 - Flight Lab includes **Trips** for linked decisions and **Skill checks** for additional practice. Students can return to the related lesson from an exercise. The course flight at `/flight/trips/capstone` carries one load, weather briefing and fuel plan through a diversion. Selected lessons also link directly to matching Radio Trainer flights and Landing Challenge courses.
 - The Activities menu opens Flight Lab, Landing Challenge, Radio Trainer and Checklists. Landing Challenge runs as a separate activity at [landing/](landing/). Speech recognition can mishear a call. Check the transcript before relying on the feedback.
@@ -46,6 +46,7 @@ The site is static. The browser fetches lesson modules, illustrations, aircraft,
 | `assets/brand/squawk-mark.svg`, `js/viz/yoke.js`, `js/viz/drafting.js`, `js/viz/cockpit-scene.js` | The logo on lesson, checklist and cockpit yokes. The landing controls and replays share their page’s embedded `#squawk` symbol. |
 | `data/investigations.js`, `js/core/trips/`, `js/views/lab-trips.js` | Flight Lab skill checks, linked decisions and saved trip progress |
 | `js/core/store.js`, `js/core/srs.js`, `js/core/progress.js` | Student data, review schedule, eligibility and progress |
+| `data/core.js`, `js/core/mastery.js`, `js/core/flow.js`, `js/views/mastery-view.js` | Core concepts, their shared review schedule and readiness, the guided path derived from them, and progress views. `tests/review-simulation.mjs` checks the workload. |
 | `js/activities.js`, `css/activities.css`, `landing/` | Activities menu and the standalone landing simulator |
 | `LICENSES/`, `radio/audio/README.md`, `radio/asr/p1/` | Asset notices and model credits |
 
@@ -79,6 +80,8 @@ node tests/mission-path.mjs
 node tests/session-path.mjs
 node tests/topic-recovery.mjs
 node tests/guided-path.mjs
+node tests/core-concepts.mjs
+node tests/review-simulation.mjs
 node tests/knowledge-areas.mjs
 node tests/source-links.mjs
 node tests/answer-bias.mjs
@@ -120,7 +123,7 @@ do
 done
 ALL_QUESTIONS=1 WIDTHS=390 node tests/related-questions.mjs
 ALL=1 WIDTHS=390 node tests/review-illustrations.mjs
-for test in home-loading queue-loading lesson-guide-loading lesson-practice practice-loading check-credit check-resume unread-misses coverage quiz-scroll diagram-dependency context-restore \
+for test in learning-engine home-loading queue-loading lesson-guide-loading lesson-practice practice-loading check-credit check-resume unread-misses coverage quiz-scroll diagram-dependency context-restore \
   review-viewport review-dropout application-situations mental-math-layout math-mix math-return math-accessibility taxi-corner cockpit landing-rudder-replay yoke-marks
 do
   node "tests/$test.mjs" || exit 1

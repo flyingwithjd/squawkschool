@@ -1,3 +1,4 @@
+import { lessonTag } from "./names.js?v=026efb1c50";
 // One stable lesson/page id ties together personal notes, saved pages,
 // practice plans and shareable links, independently of syllabus order.
 import { S, save } from "./store.js?v=026efb1c50";
@@ -11,7 +12,7 @@ export function pageInfo(key) {
   if (!lesson) return;
   const pages = pagesOf(id), page = pages.find(p => p.id === sid);
   if (!page) return;
-  return {key, number:pages.indexOf(page)+1, code:lesson.code, title:page.title || page.label, href:"/lesson/" + key};
+  return {key, number:pages.indexOf(page)+1, code:lessonTag(id), title:page.title || page.label, href:"/lesson/" + key};
 }
 export function savedPages() {
   return Object.entries(S().savedPages || {}).flatMap(([key, record]) => {
@@ -35,7 +36,7 @@ export function entryTarget(key) {
   if (!key || typeof key !== "string") return;
   if (key.includes("/")) return pageInfo(key);
   if (!Object.hasOwn(LESSONS,key)) return;
-  const {code, title} = LESSONS[key];
+  const {title} = LESSONS[key], code = lessonTag(key);
   return {key, code, title, href:"/lesson/"+key};
 }
 export function entries() {

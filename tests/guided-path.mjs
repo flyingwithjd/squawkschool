@@ -7,9 +7,9 @@ const version = readFileSync(new URL("../index.html", import.meta.url), "utf8").
 const load = p => import("../" + p + ".js?v=" + version);
 const { S, importJSON, exportJSON, reset } = await load("js/core/store");
 const { stageQIds, stageProgress, practiceHome, isReached, reachedSet, dueIds } = await load("js/core/progress");
-const { PATH, REVISIT, FIRST_LOOK, PREVIOUS_PAGES } = await load("data/path");
+const { PATH, REVISIT, PREVIOUS_PAGES } = await load("data/path");
 const { MISSIONS } = await load("data/course");
-const { FIGS } = await load("data/figures");
+const { CONCEPTS, conceptOf } = await load("js/core/mastery");
 const { LESSONS, QUESTIONS, secKey, ORDER } = await load("data/index");
 const { plan, pagesOf, pageIds, wrapPool, guidedSet, pendingCheck, trackCheck, cpMark, cpState } = await load("js/core/flow");
 const { review, HOUR } = await load("js/core/srs");
@@ -24,7 +24,7 @@ for(const [home, ids] of Object.entries(REVISIT))for(const id of ids) {
 }
 const stages = [1,2,3,4];
 const freshStageOne = stageQIds(1).length;
-assert.deepEqual(stages.map(n=>stageQIds(n).length),[917,688,577,18]);
+assert.deepEqual(stages.map(n=>stageQIds(n).length),[917,692,577,18]);
 assert.equal(new Set(stages.flatMap(stageQIds)).size,Object.keys(QUESTIONS).length);
 // A fresh student takes each teaching step once. Make a deliberate error
 // on each stop so any early blind-spot repeat is caught across unit boundaries.
@@ -43,12 +43,12 @@ for(const mission of MISSIONS) {
     for (const s of steps) {
       if (s.kind==="prep") continue;
       if (s.kind==="sec") { read.push(pages[s.si].id); continue; }
-      if (s.kind==="cp") assert.ok(s.size>0 && s.size<=s.pool);
+      if (s.kind==="cp") assert.ok(s.size<=s.pool);
       const pool=s.kind==="cp"?s.pages.flatMap(p=>pageIds(id,p)):wrapPool(id,pages,!L.includes);
       const ids=guidedSet(id,s,pool,now);
-      // Every guided check has a teaching sequence. A skipped unit or a
-      // different review history may substitute eligible questions below.
-      assert.deepEqual(ids, FIRST_LOOK[id]?.[s.key] || [], id + "/" + s.key);
+      // Every core concept taught in this stop is asked with its primary question.
+      const here=CONCEPTS.filter(c=>s.pages.some(p=>id+"/"+p===c.page));
+      if(here.length) assert.deepEqual(ids, here.map(c=>c.qs[0]), id + "/" + s.key);
       assert.equal(ids.length,s.size,id+"/"+s.key+" ("+ids.join(", ")+")");
       for(const [i,q] of ids.entries()){
         assert.ok(isReached(q,reachedSet()),q);
@@ -64,17 +64,14 @@ for(const mission of MISSIONS) {
       }
       n+=ids.length;
     }
-    assert.equal(n,PATH[id].count);
     total+=n;
   }
-  assert.equal(total,mission.stage===4?0:20,mission.title);
+  assert.ok(mission.stage===4?total===0:total>0,mission.title);
   sizes[mission.stage-1]+=total;
 }
-assert.deepEqual(sizes,[120,120,120,0]);
-assert.equal(asked.size,360);
+for (const c of CONCEPTS) assert.ok(asked.has(c.qs[0]), "Guided path misses core concept "+c.id);
 const {transfers} = await load("data/transfer");
-for (const id of asked) {
-  const row = transfers[id];
+for (const [id,row] of Object.entries(transfers)) {
   assert.ok(row && [0,1,3].every(j => row[j]?.trim()), "Missing follow-up for "+id);
   const {entries}=await load("data/application/"+QUESTIONS[id].lesson);
   if (entries[id]) assert.equal(row[2],null,"Do not offer a number bank for "+id);
@@ -82,10 +79,7 @@ for (const id of asked) {
   assert.notEqual(row[0], QUESTIONS[id].q, "Repeat prompt for "+id);
   assert.notEqual(row[1],row[2], "Duplicate choices for "+id);
 }
-const figures = new Set([...asked].flatMap(id=>QUESTIONS[id].fig || []));
-assert.deepEqual(figures,new Set(Object.keys(FIGS).map(Number)));
-assert.equal([...asked].filter(id=>QUESTIONS[id].fig).length,20);
-assert.equal(stages.reduce((sum,n)=>sum+stageProgress(n).answered,0),360);
+assert.equal(stages.reduce((sum,n)=>sum+stageProgress(n).answered,0),asked.size);
 // Someone who starts with a later lesson must only get questions on
 // their own reading, even when that lesson normally recalls prior pages.
 for (const id of ORDER) {
@@ -148,7 +142,7 @@ for (const [id, prior] of Object.entries(PREVIOUS_PAGES)) {
     assert.ok(isReached(id,R),id);
     for (const peer of pageIds(...key.split("/"))) if (peer !== id) assert.equal(isReached(peer,R),false,peer);
     assert.ok(!dueIds(before.due - 1).includes(id));
-    assert.ok(dueIds(before.due).includes(id));
+    assert.ok(dueIds(before.due).some(d=>d===id||(conceptOf(id)&&conceptOf(d)===conceptOf(id))));
     importJSON(exportJSON());
     assert.ok(isReached(id));
     assert.deepEqual(S().items[id],before);
@@ -166,7 +160,7 @@ for (const [id, prior] of Object.entries(PREVIOUS_PAGES)) {
   assert.ok(!isReached(id) && !dueIds(due).includes(id),id);
   const [lid,sid] = secKey(QUESTIONS[id]).split("/");
   (S().lessons[lid] ||= {read:[]}).read.push(sid);
-  assert.ok(isReached(id) && dueIds(due).includes(id),id);
+  assert.ok(isReached(id) && dueIds(due).some(d=>d===id||(conceptOf(id)&&conceptOf(d)===conceptOf(id))),id);
 }
 // A student answered the ground question in Check 4 before it moved
 // to the run-up page in Check 5. Only the already recorded answer follows.

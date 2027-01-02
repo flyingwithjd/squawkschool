@@ -18,7 +18,9 @@ function progress() {
   state.lessons.gl5.read = ["da"];
   state.settings.newPerSession = 1;
   state.blind = {[blind]:Object.values(state.blind)[0]};
-  state.items = {[blind]:miss, [waiting]:later};
+  // The second concept comes due a minute from now.
+  const at = Date.now() + 60000 - 44 * 3600000;
+  state.items = {[blind]:miss, [waiting]:{...later, last:at, due:at+864e5, rw:0, h:[{t:at, ok:true, c:"unsure", s:"learn", q:4}]}};
   // A prior exam also missed an unread page. Neither its answer nor its
   // question file belongs in this student's review.
   state.items["gl6-05"] = {...miss, due:miss.due - 1000};
@@ -78,10 +80,10 @@ await diagramTest(async ({p, press}) => {
   // answering the first question. Keep going must use its original record.
   await open("/review/questions");
   await checkGroups("gl2", "gl3");
-  await p.evaluate(now => { Date.now = () => now; }, state.items[waiting].due + 1);
+  await p.evaluate(now => { Date.now = () => now; }, state.items[waiting].last + 44 * 3600000 + 1);
   await answer(blind);
   await press(more);
-  await answer(waiting);
+  await answer("gl2t-02");
   await p.locator(".quiz-results").waitFor();
   assert.equal(await more.count(), 0);
 

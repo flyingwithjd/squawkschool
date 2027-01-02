@@ -4,6 +4,7 @@ import { LESSONS, QUESTIONS, TOPICS, ORDER, item, lessonItems, secKey } from "..
 import { REVISIT, PREVIOUS_PAGES } from "../../data/path.js?v=026efb1c50";
 import PI from "../../data/pageindex.js?v=026efb1c50";
 import { S, migrate } from "./store.js?v=026efb1c50";
+import { CONCEPTS, conceptOf, unitConcepts, standing, summarize, nextQuestion, interleave, reconcileBlind } from "./mastery.js?v=026efb1c50";
 export const allIds = () => Object.keys(QUESTIONS);
 // Lesson practice waits for Finish page. Practice tests may sample ahead.
 // A page is reached once the student finishes it in the lesson (lessons[id].read, kept since the first version) or, for progress saved
@@ -82,14 +83,68 @@ export function classify(t, st = stats(t.ids)) {
   if (st.blind) return "weak";
   const fading = t.ids.some((id) => { const it = get(id); return it && it.reps >= 2 && Date.now() - it.due > 2 * DAY; });
   if (fading) return "fading";
-  // A first Certain answer can earn readiness. A strong topic also needs recall
-  // on a later review (reps excludes early successes).
-  if (st.readiness >= 0.8 && st.coverage >= 0.9 &&
-      t.ids.filter(id => get(id)?.reps >= 2 && isKnown(id)).length >= st.total * 0.8) return "strong";
+  // A strong topic needs recall on a later review. Judge only the questions
+  // tried, with a small minimum, so the size of the bank doesn't matter.
+  const tried = t.ids.filter(id => get(id)?.n);
+  const held = tried.filter(id => get(id).reps >= 2 && isKnown(id)).length;
+  if (tried.length >= Math.min(2, st.total) && held >= tried.length * 0.8) return "strong";
   return "building";
 }
-export function dueIds(now = Date.now()) { const R = reachedSet(); return allIds().filter((id) => isDue(get(id), now) && isReached(id, R)).sort((a, b) => get(a).due - get(b).due); }
-export const nextDue = () => nextReviewAt(onlyReached(allIds()));
+
+// ---------- Scheduled review ----------
+// One question per due core concept, plus open blind spots from extra practice.
+// A concept is reviewable once any of its pages has been read.
+function conceptEntry(c, R, now, exclude) {
+  const s = standing(c, now);
+  if (!s.n) return null;
+  const open = c.qs.filter(q => isReached(q, R));
+  if (!open.length) return null;
+  if (exclude && c.qs.some(q => exclude.has(q))) return null;
+  const ready = q => { const it = get(q); return it?.n ? Math.max(s.due, it.due || 0) : s.due; };
+  const at = Math.min(...open.map(ready));
+  const id = nextQuestion(c, q => open.includes(q) && ready(q) <= Math.max(now, at), now);
+  return { id, c, s, at, weak: s.recover > 0 || s.level === "weak" };
+}
+function schedule(now, exclude) {
+  const R = reachedSet(), out = [];
+  for (const c of CONCEPTS) { const e = conceptEntry(c, R, now, exclude); if (e) out.push(e); }
+  for (const id of blindIds()) {
+    if (conceptOf(id) || !Object.hasOwn(QUESTIONS, id) || !isReached(id, R) || exclude?.has(id)) continue;
+    const it = get(id);
+    out.push({ id, at: it?.n ? it.due || 0 : 0, weak: true, confident: S().blind[id]?.conf === "sure", ivl: 0.5 });
+  }
+  return out;
+}
+const urgency = (e, now) => {
+  const late = (now - e.at) / DAY;
+  const confident = e.confident || (e.s?.confident && e.s.recover);
+  return (e.weak ? 100 : 0) + (confident ? 50 : 0) + (e.c ? 20 : 0) + Math.min(15, late / Math.max(0.5, e.s?.ivl || e.ivl || 1) * 5);
+};
+export function dueIds(now = Date.now(), exclude = null) {
+  return schedule(now, exclude).filter(e => e.at <= now).sort((a, b) => urgency(b, now) - urgency(a, now) || a.at - b.at).map(e => e.id);
+}
+export const nextDue = (now = Date.now()) => Math.min(Infinity, ...schedule(now).map(e => e.at));
+// When the concept behind a question (or the question itself) returns.
+export function reviewAt(id, now = Date.now()) {
+  const c = conceptOf(id);
+  if (c) return conceptEntry(c, reachedSet(), now)?.at ?? standing(c, now).due;
+  return isBlind(id) ? nextReviewAt([id]) : Infinity;
+}
+// Every question a review sitting could draw, for preloading.
+export function reviewPool(now = Date.now()) {
+  const R = reachedSet(), soon = now + DAY;
+  const ids = new Set(blindList({ now }));
+  for (const c of CONCEPTS) {
+    const s = standing(c, now);
+    if (s.n && s.due <= soon) for (const q of c.qs) if (isReached(q, R)) ids.add(q);
+  }
+  return [...ids];
+}
+// Core concepts on pages already read that haven't been checked yet.
+export function uncheckedConcepts(list = CONCEPTS) {
+  const R = reachedSet();
+  return list.filter(c => R.has(c.page) && !standing(c).n);
+}
 export const lessonDone = id => readingProgress(id).done;
 // The home page recommends the first unread unit. Inside a lesson, a
 // student following a later stage can keep going in sequence.
@@ -97,7 +152,13 @@ export function followingLesson(id) {
   const i = ORDER.indexOf(id);
   return i < 0 ? null : ORDER[i + 1] || null;
 }
-export function nextLesson() { for (const id of ORDER) { if (LESSONS[id] && !lessonDone(id)) return id; } return null; }
+// A student who chose a later starting point continues from there and is
+// offered the skipped lessons afterward.
+export function courseOrder() {
+  const i = ORDER.indexOf(S().settings?.startAt);
+  return i > 0 ? [...ORDER.slice(i), ...ORDER.slice(0, i)] : ORDER;
+}
+export function nextLesson() { for (const id of courseOrder()) { if (LESSONS[id] && !lessonDone(id)) return id; } return null; }
 export function weakest(k = 3) {
   return topicList().map((t) => { const st = stats(t.ids); return { t, st, c: classify(t, st) }; }).filter((x) => x.st.seen && ["weak", "over", "fading", "building"].includes(x.c))
     .sort((a, b) => score(a) - score(b)).slice(0, k);
@@ -125,15 +186,32 @@ export function blindSummary() {
 
 // Open blind spots that exist in the question bank, Certain misses first. `ready` = only those whose 12-hour wait is over.
 export function blindList({ ready = false, now = Date.now() } = {}) { const R = reachedSet();
-  return blindIds().filter((id) => Object.hasOwn(QUESTIONS,id) && isReached(id, R) && (!ready || !get(id) || get(id).due <= now)); }
+  const open = blindIds().filter((id) => Object.hasOwn(QUESTIONS,id) && isReached(id, R));
+  if (!ready) return open;
+  const used = new Set(), out = [];
+  for (const id of open) {
+    const c = conceptOf(id);
+    if (!c) { if (!get(id) || get(id).due <= now) out.push(id); continue; }
+    if (used.has(c)) continue;
+    used.add(c);
+    const e = conceptEntry(c, R, now);
+    if (e && e.at <= now) out.push(e.id);
+  }
+  return out; }
 // Small reviews work the same way on the dashboard and on the missed
 // lessons page. Recheck eligibility on every continuation (including when
 // another tab has just submitted an answer). Never pad with a new item.
-export const REVIEW_SIZE = 5;
-export function reviewSet({blindOnly=false, seen=new Set(), now=Date.now()} = {}) {
-  const priority = blindList({ready:true, now});
-  const ids = blindOnly ? priority : [...new Set([...priority, ...dueIds(now)])];
-  return ids.filter(id => !seen.has(id)).slice(0, REVIEW_SIZE);
+// The daily set grows with the backlog, up to a ceiling that fits one sitting.
+export const REVIEW_SIZE = 5, REVIEW_MAX = 25;
+export function reviewSize(backlog) {
+  if (backlog <= 15) return backlog;
+  return Math.min(REVIEW_MAX, Math.max(15, Math.ceil(backlog * 0.6)));
+}
+export function reviewSet({blindOnly=false, seen=new Set(), now=Date.now(), max=REVIEW_MAX} = {}) {
+  const blocked = new Set([...seen].map(conceptOf).filter(Boolean));
+  const ids = blindOnly ? blindList({ready:true, now}).filter(id => !seen.has(id) && !blocked.has(conceptOf(id)))
+    : dueIds(now, seen.size ? seen : null);
+  return interleave(ids.slice(0, Math.min(max, reviewSize(ids.length))));
 }
 // Build a study queue: due first (most overdue), then a few new ones, with up to `blindMax` ready blind spots from
 // anywhere in the course spread through it. Nothing in `exclude` (already answered this sitting) is ever repeated, and
@@ -184,6 +262,15 @@ function startedL(id) {
 export const isKnown = (id) => !isBlind(id) && readyW(get(id)) === 1;
 // A full-bank score counts each item once. An early voluntary attempt
 // on a later application counts without unlocking the rest of that unit.
+export const stageConcepts = n => n == null ? CONCEPTS : CONCEPTS.filter(c => c.stage === n);
+export const unitMastery = (id, now) => summarize(unitConcepts(id), now);
+// "checked" is separate from "read": every core concept in the unit has been tried.
+export function unitChecked(id) {
+  const list = unitConcepts(id);
+  if (list.length) return list.every(c => standing(c).n > 0);
+  const ls = S().lessons[id];
+  return !!ls?.checked || Object.values(ls?.cp || {}).some(c => c?.done);
+}
 export function stageProgress(n) {
   // The final review recaps all stages, including the earlier missions.
   const units = n == null ? ORDER : stageUnits(n);
@@ -192,5 +279,17 @@ export function stageProgress(n) {
   const studied = ids.filter(id => started.has(practiceHome(id)) || get(id)?.n);
   let answered = 0, mastered = 0; for (const id of ids) { const it = get(id); if (it && it.n) answered++; if (isKnown(id)) mastered++; }
   const studiedStats = stats(studied);
-  return { lessonsDone: units.filter((id) => lessonDone(id)).length, lessonsTotal: units.length, studiedReadiness: studied.length ? studiedStats.readiness : null, studiedTotal: studied.length, studiedKnown: studiedStats.known,
-    answered, mastered, total: ids.length, readiness: stats(ids).readiness }; }
+  const core = summarize(stageConcepts(n));
+  return { lessonsDone: units.filter((id) => lessonDone(id)).length, lessonsChecked: units.filter((id) => lessonDone(id) && unitChecked(id)).length, lessonsTotal: units.length, studiedReadiness: studied.length ? studiedStats.readiness : null, studiedTotal: studied.length, studiedKnown: studiedStats.known,
+    answered, known: mastered, total: ids.length, core, mastered: core.mastered, readiness: core.readiness }; }
+
+// Existing progress carries over by replaying answer history per concept.
+// Remember which lessons were finished before checks were tracked, so they
+// aren't pushed back at a returning student.
+migrate(s => {
+  if (s.engineV >= 2) return;
+  const prior = Object.keys(s.lessons || {}).filter(id => LESSONS[id] && readingProgress(id, s).done);
+  if (prior.length) s.priorRead = Object.fromEntries(prior.map(id => [id, 1]));
+  if (s === S()) reconcileBlind();
+  s.engineV = 2;
+});

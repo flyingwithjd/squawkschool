@@ -3,8 +3,11 @@
 import { S } from "./store.js?v=026efb1c50";
 import { today } from "./util.js?v=026efb1c50";
 import { LESSONS, ORDER, QUESTIONS } from "../../data/catalog.js?v=026efb1c50";
-import { reviewSet, onlyReached, readingProgress } from "./progress.js?v=026efb1c50";
+import { reviewSet, onlyReached, readingProgress, courseOrder } from "./progress.js?v=026efb1c50";
 import { get, canAsk } from "./srs.js?v=026efb1c50";
+import { lessonTag } from "./names.js?v=026efb1c50";
+// Leave most of a 30-minute session for new material.
+export const SESSION_REVIEW = 10;
 import { studyMinutes, nextStep, pagesOf, plan, cpState, guidedSet, pendingCheck, pageIds, wrapPool } from "./flow.js?v=026efb1c50";
 
 function stopsFor(lid) {
@@ -22,11 +25,11 @@ function questions(lid,step) {
 export function buildSession() {
   const next = nextStep();
   const busy = next.step ? questions(next.lid,next.step) : [];
-  const review = reviewSet({seen:new Set(busy)}).map(id=>[id,get(id)?.n || 0]);
+  const review = reviewSet({seen:new Set(busy), max:SESSION_REVIEW}).map(id=>[id,get(id)?.n || 0]);
   const stops = [];
   let minutes = review.length + 3; // Leave room to explain one idea at the end.
-  const start = ORDER.indexOf(next.lid);
-  if(start >= 0) outer: for(const lid of ORDER.slice(start)) {
+  const order = courseOrder(), start = order.indexOf(next.lid);
+  if(start >= 0) outer: for(const lid of order.slice(start)) {
     const {gap, pages} = readingProgress(lid);
     const focus = lid === next.lid && next.step;
     if (gap < 0 && !focus) continue;
@@ -51,7 +54,7 @@ export function buildSession() {
 export function currentSession() {
   const saved = S().studySession;
   if (saved?.day!==today() || !Array.isArray(saved.review) || !Array.isArray(saved.stops) ||
-      saved.review.length>5 || saved.stops.length>30) return null;
+      saved.review.length>SESSION_REVIEW || saved.stops.length>30) return null;
   if(!saved.review.every(r=>Array.isArray(r) && typeof r[0]==="string" && Object.hasOwn(QUESTIONS,r[0]) && Number.isSafeInteger(r[1]))) return null;
   if(!saved.stops.every(s=>s && ORDER.includes(s.lid) && Number.isInteger(s.minutes) && s.minutes>0 &&
     stopsFor(s.lid).some(t=>t.key===s.key && t.pages.at(-1)===s.end))) return null;
@@ -60,7 +63,7 @@ export function currentSession() {
 
 export function reviewLeft(saved) {
   if(!saved) return [];
-  return onlyReached(saved.review.filter(([id,n])=>get(id)?.n === n && canAsk(id)).map(([id])=>id));
+  return onlyReached(saved.review.filter(([id,n])=>(get(id)?.n || 0) === n && canAsk(id)).map(([id])=>id));
 }
 
 export function sessionRows(saved) {
@@ -68,7 +71,7 @@ export function sessionRows(saved) {
   if(saved.review.length) {
     const left = reviewLeft(saved).length;
     rows.push({label:"Recall",title:"Revisit due questions",minutes:saved.review.length,
-      detail:left ? left + (left===1?" question":" questions")+" left · Blind spots first" : "Review set complete",
+      detail:left ? left + (left===1?" question":" questions")+" left · Missed topics first" : "Review set complete",
       href:"/session/review",done:!left});
   }
   for(const {lid,key,minutes} of saved.stops) {
@@ -84,7 +87,7 @@ export function sessionRows(saved) {
     const done = !page && !pending;
     const status = checked?.skip ? "Check skipped" : checked ? "Finished" : "Reading complete";
     const detail = page ? (page.title || page.label) : pending ? step.label+" · "+pending+(pending===1?" question":" questions")+(draft?" left":"") : status;
-    rows.push({label:LESSONS[lid].code, title:step.title || LESSONS[lid].title, detail, minutes,
+    rows.push({label:lessonTag(lid), title:step.title || LESSONS[lid].title, detail, minutes,
       lid,key,done,href:"/lesson/"+lid+"/"+(page?.id || key)});
   }
   // Return to an interrupted quiz before starting a fresh review set.

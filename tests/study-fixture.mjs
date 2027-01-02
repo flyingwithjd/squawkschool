@@ -36,3 +36,24 @@ export async function seedProgress(pg, base, options) {
   }, historyFor(options));
   await pg.goto(base, {waitUntil:"domcontentloaded"});
 }
+
+// The guided questions a fresh student meets at each stop of one lesson.
+export async function guidedFor(lid) {
+  const { readFileSync } = await import("node:fs");
+  const v = readFileSync(new URL("../index.html", import.meta.url), "utf8").match(/name="build" content="([^"]+)"/)[1];
+  globalThis.window ??= { addEventListener() {} };
+  globalThis.localStorage ??= { getItem() { return null; }, setItem() {} };
+  const load = p => import("../js/core/" + p + ".js?v=" + v);
+  const { S, reset } = await load("store"), F = await load("flow"), { review } = await load("srs");
+  reset();
+  const pages = F.pagesOf(lid), read = [], out = {};
+  S().lessons[lid] = { read };
+  for (const step of F.plan(lid, pages, false)) {
+    if (step.kind === "sec") { read.push(pages[step.si].id); continue; }
+    const pool = step.kind === "cp" ? step.pages.flatMap(s => F.pageIds(lid, s)) : F.wrapPool(lid, pages);
+    out[step.key] = F.guidedSet(lid, step, pool);
+    for (const id of out[step.key]) review(id, { ok: true, conf: "sure" });
+  }
+  reset();
+  return out;
+}

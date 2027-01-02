@@ -18,7 +18,7 @@ export function studyRecs(queue, got) {
     const L = LESSONS[r.lid] || {}, pages = pagesOf(r.lid);
     const sid = Object.entries(r.secs).sort((a, b) => b[1] - a[1])[0]?.[0];
     const pg = sid && pages.find((x) => x.id === sid);
-    return { lid: r.lid, n: r.n, href: sid ? `/lesson/${r.lid}/${sid}` : `/lesson/${r.lid}`, title: `${L.code || r.lid} · ${L.title || ""}`.replace(/ · $/, ""), page: pg ? (pg.title || pg.label) : "" };
+    return { lid: r.lid, n: r.n, href: sid ? `/lesson/${r.lid}/${sid}` : `/lesson/${r.lid}`, title: L.title || r.lid, page: pg ? (pg.title || pg.label) : "" };
   });
   return { recs, known: known.length, miss: missed.length, unread:missed.some(id => QUESTIONS[id] && !isReached(id,R)) };
 }

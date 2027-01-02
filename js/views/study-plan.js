@@ -1,3 +1,4 @@
+import { lessonNumber } from "../core/names.js?v=026efb1c50";
 // The learner can record what was covered and keep one clear action per
 // entry. The same stable course keys are used for plans, page notes and links.
 import { h, toast } from "../core/util.js?v=026efb1c50";
@@ -19,7 +20,7 @@ function editor(host, trigger, done, entry = {}) {
     const group = h("optgroup",{label:s.title});
     for (const id of ORDER) {
       const l = LESSONS[id];
-      if (l.stage === s.n) group.append(h("option",{value:id},l.code + " · " + l.title));
+      if (l.stage === s.n) group.append(h("option",{value:id},lessonNumber(id) + ". " + l.title));
     }
     unit.append(group);
   }

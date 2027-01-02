@@ -1,8 +1,8 @@
+import { lessonNumber } from "../core/names.js?v=026efb1c50";
 // Readiness needs the lesson's question IDs, never the exam or its answer text.
 import { LESSONS } from "../../data/catalog.js?v=026efb1c50";
 import { STAGES } from "../../data/course.js?v=026efb1c50";
-import { pagesOf, wrapPool } from "../core/flow.js?v=026efb1c50";
-import { stats } from "../core/progress.js?v=026efb1c50";
+import { unitMastery } from "../core/progress.js?v=026efb1c50";
 import { S, save } from "../core/store.js?v=026efb1c50";
 import { esc, h, pct } from "../core/util.js?v=026efb1c50";
 import { page } from "./layout.js?v=026efb1c50";
@@ -44,14 +44,13 @@ function lessonRow({lesson:id, code, title, items}, updateTotal) {
   const counter = h("span", {class:"pct"});
   const update = () => { counter.textContent = count(items) + "/" + items.length; };
   update();
-  row.append(h("summary", {}, h("span", {class:"code"}, code), h("span", {class:"t"}, title), counter));
+  row.append(h("summary", {}, h("span", {class:"code"}, String(lessonNumber(id) || code)), h("span", {class:"t"}, title), counter));
   const lesson = LESSONS[id];
   if (lesson) {
-    // Include questions shared with other lessons, just like the Contents menu.
-    const {readiness} = stats(wrapPool(id, pagesOf(id), !lesson.includes));
+    const {readiness, total} = unitMastery(id);
     row.append(h("p", {class:"dim", style:"font-size:15px;margin:8px 0 4px"},
       h("a", {href:"/lesson/"+id}, "Open lesson"), " · ",
-      h("a", {href:"/practice/"+id}, "Quiz"), " · readiness " + pct(readiness)));
+      h("a", {href:"/practice/"+id}, "Quiz"), total ? " · readiness " + pct(readiness) : ""));
   }
   const list = h("ul", {class:"covlist"});
   for (const item of items) {

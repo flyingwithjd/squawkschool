@@ -231,7 +231,7 @@ export function walkButton(n, title = "Read Figure " + n + " step by step", ques
 
 // Questions per figure, in source order
 export function figQuestions(n) { return (FIGURE_ITEMS[+n] || []).slice(); }
-const where = (F) => { const [l, s] = F.at.split("/"); const L = LESSONS[l]; return { href: `/lesson/${l}/${s}`, name: L ? `${L.code ? L.code + " · " : ""}${L.title}` : l }; };
+const where = (F) => { const [l, s] = F.at.split("/"); const L = LESSONS[l]; return { href: `/lesson/${l}/${s}`, name: L ? L.title : l }; };
 const page = (host) => { const p = h("div", { class: "page figpage" }); host.append(p); return p; };
 // Figure practice uses the same page and review eligibility as topic practice.
 // Give the list and each figure a small session with an explicit way back.

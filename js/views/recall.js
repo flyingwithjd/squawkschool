@@ -1,13 +1,15 @@
-import { preloadImports } from "../core/preload.js?v=026efb1c50";
-// Let a one-click lesson review stay one click. Only show a choice when
-// there's more than one way to practice, or nothing is due yet.
+// One home for review: what's due, missed topics, unchecked topics and progress.
+import { reviewSize, reviewAt } from "../core/progress.js?v=026efb1c50";
+import { summarize } from "../core/mastery.js?v=026efb1c50";
+import { levelBar, levelLegend, topicRow, focusTopics, areaBreakdown, catchUp, backupReminder } from "./mastery-view.js?v=026efb1c50";
+import { pct } from "../core/util.js?v=026efb1c50";
 import { page } from "./layout.js?v=026efb1c50";
 import { practiceButton } from "./work-button.js?v=026efb1c50";
 import { get } from "../core/srs.js?v=026efb1c50";
 import { QUESTIONS } from "../../data/catalog.js?v=026efb1c50";
 import { studyInfo } from "./studyhelp.js?v=026efb1c50";
 import { esc, reviewTime } from "../core/util.js?v=026efb1c50";
-import { blindSummary, dueIds, nextDue, REVIEW_SIZE } from "../core/progress.js?v=026efb1c50";
+import { blindSummary, dueIds, nextDue } from "../core/progress.js?v=026efb1c50";
 import { nextStep } from "../core/flow.js?v=026efb1c50";
 import { labReviews } from "../core/lab-reviews.js?v=026efb1c50";
 import { mapBackground, runwayIcon } from "../viz/map-ink.js?v=026efb1c50";
@@ -31,9 +33,9 @@ const link=(href,label,primary=false)=>`<a class="btn${primary?" pri arrow":""}"
 function options(lab,due){
   const rows=[];
   if(due.length){
-    const n=Math.min(REVIEW_SIZE,due.length);
+    const n=reviewSize(due.length);
     rows.push({kind:"lesson",tag:"Lesson questions",name:number(due.length,"question")+" due",
-      copy:"Work in short sets. Missed questions come first when they’re ready.",
+      copy:"Missed topics come first. Expect a fresh question on each topic, mixed across subjects."+(due.length>n?" The rest can wait for another set.":""),
       action:"Review "+number(n,"question"),href:"/review/questions"});
   }
   const check=lab.checks[0], flight=lab.trips[0];
@@ -80,7 +82,7 @@ function board(host,lab,due){
   const main=rows.shift()||saved(lab,upcoming[0],nextStep().href||"/course");
   const later=main.kind==="later";
   if(later)upcoming.shift();
-  const extra={new:["/flight","Try Flight Lab"],later:["/map","Blind spots"],skill:["/flight/checks","All checks"],trip:["/flight/trips","All trips"]}[main.kind];
+  const extra={new:["/flight","Try Flight Lab"],later:["/today","Quick practice"],skill:["/flight/checks","All checks"],trip:["/flight/trips","All trips"]}[main.kind];
   p.innerHTML=`<section class="hero review-new recall-lead" data-kind="${main.kind}">
       ${routeArt()}<div>
       <span class="label">${esc(main.tag)}${studyInfo("review")}</span>
@@ -97,7 +99,7 @@ function board(host,lab,due){
       <a href="/flight/checks">Flight Lab skills →</a>
       <span>${[lab.confirmed?number(lab.confirmed,"skill")+" confirmed on a later check":"",
         lab.gaps.length?number(lab.gaps.length,"skill")+" to try again":""].filter(Boolean).join(" · ")}</span>
-    </div>`:""}`;
+    </div>`:""}`+hub(main);
   if(main.practice){
     const practice=practiceButton(QUESTIONS[main.practice]);
     if(practice){
@@ -105,14 +107,32 @@ function board(host,lab,due){
       p.querySelector(".recall-lead .btns").prepend(practice);
     }
   }
+  const backup=backupReminder();
+  if(backup)p.append(backup);
 }
+
+function hub(main){
+  const {review,unread,total}=blindSummary();
+  const sum=summarize(), focus=focusTopics(6), gap=catchUp();
+  let out="";
+  if(total){
+    const next=Math.min(Infinity,...review.map(id=>reviewAt(id)));
+    out+=`<section class="eng-section" id="review-misses"><div class="list-head"><h2>Blind spots${studyInfo("blind")}</h2><span class="pct">${total}</span></div>
+      <p class="dim">${review.length?(next<=Date.now()?"Some missed topics are ready to retry.":`Reread anytime. Your next retry is ${esc(fmtWhen(next))}.`):""}${unread.length?` ${number(unread.length,"missed question")} ${unread.length===1?"comes":"come"} from unread pages.`:""}</p>
+      ${focus.length?`<ul class="eng-topics">${focus.map(c=>topicRow(c)).join("")}</ul>`:""}
+      ${main.kind==="reading"?"":`<div class="btns mt"><a class="btn arrow" href="/blindspots">Review blind spots</a></div>`}</section>`;
+  } else if(focus.length){
+    out+=`<section class="eng-section"><div class="list-head"><h2>Worth another look</h2></div><ul class="eng-topics">${focus.map(c=>topicRow(c)).join("")}</ul></section>`;
+  }
+  if(gap.total) out+=`<section class="eng-section eng-gap"><div><h2>Topics you haven’t checked</h2><p class="dim">${number(gap.total,"core topic")} from pages you’ve read ${gap.total===1?"hasn’t":"haven’t"} been checked yet.</p></div>
+    <a class="btn arrow" href="/practice/core-gaps">Check ${number(gap.ids.length,"topic")}</a></section>`;
+  if(sum.seen) out+=`<section class="eng-section" id="review-progress"><div class="list-head"><h2>Your progress${studyInfo("course")}</h2><span class="pct">${pct(sum.readiness)} ready</span></div>
+    <p class="dim">${sum.mastered} of ${sum.total} core topics mastered.</p>${levelBar(sum)}${levelLegend(sum)}${areaBreakdown()}</section>`;
+  return out;
+}
+const fmtWhen=t=>Number.isFinite(t)?reviewTime(t):"coming up";
 
 export async function prepareReview(){
   const due=dueIds(), lab=labReviews();
-  if(due.length&&!lab.trips.length&&!lab.checks.length) {
-    preloadImports("js/views/queues");
-    preloadImports("js/views/quiz-engine");
-    return (await import("./queues.js?v=026efb1c50")).prepareReviewQuestions();
-  }
   return host=>board(host,lab,due);
 }

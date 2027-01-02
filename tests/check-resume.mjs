@@ -1,7 +1,8 @@
 // The second tab opens the introduction before the first submits anything.
 // Start there after some real answers, then return to the original tab.
 import assert from "node:assert/strict";
-import { FIRST_LOOK } from "../data/path.js";
+import { guidedFor } from "./study-fixture.mjs";
+const FIRST_LOOK = { gl1: await guidedFor("gl1") };
 import index from "../data/pageindex.js";
 import { diagramTest } from "./viz-driver.mjs";
 
@@ -16,7 +17,7 @@ await diagramTest(async ({p,open,press}) => {
   const next = page => press(page.locator(".verdict [data-primary]"));
   const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem("ppg.v1")));
   for (const key of ["check1","wrap"]) {
-    const ids = FIRST_LOOK.gl1[key];
+    const ids = key==="wrap" ? [...FIRST_LOOK.gl1.wrap, ...[2,3,4,5].flatMap(n=>FIRST_LOOK.gl1["check"+n])] : FIRST_LOOK.gl1[key];
     await open("gl1/"+key,start);
     // An accidental start must not finish the last study stop or award
     // credit. The same queue must still be available from the intro.
@@ -70,7 +71,7 @@ await diagramTest(async ({p,open,press}) => {
   }
   await other.close();
   // Deliberately ending a partial check still records the submitted subset.
-  await open("gl1/check2",start);
+  await open("gl2/check1",start);
   await press(p.locator(start));
   await grade(p);
   await press(p.locator(".qend"));
@@ -78,14 +79,14 @@ await diagramTest(async ({p,open,press}) => {
   await p.locator(".quiz-results").waitFor();
   await p.reload();
   await p.locator(".cp-intro").waitFor();
-  const lesson=(await saved()).lessons.gl1;
-  assert.equal(lesson.cp.check2.n,1);
-  assert.equal(lesson.checksInProgress?.check2,undefined);
+  const lesson=(await saved()).lessons.gl2;
+  assert.equal(lesson.cp.check1.n,1);
+  assert.equal(lesson.checksInProgress?.check1,undefined);
 }, {
   widths:"390",
   prepare:p => p.addInitScript(read=>{
     if (!localStorage.getItem("ppg.v1")) localStorage.setItem("ppg.v1",JSON.stringify({
-      v:1,items:{},lessons:{gl1:{read}}
+      v:1,items:{},lessons:{gl1:{read},gl2:{read:["primary","secondary","secctl"]}}
     }));
   },index.lessons.gl1.map(([id])=>id))
 });
