@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/ad1.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "ad1-01": {
     "Illness, Medical class, Sleep, Alcohol, Fuel, Emotion": "A medical certificate can be current while cold medicine makes you drowsy. Check Medication and Stress today. Sleep belongs in your Fatigue check, and the airplane’s fuel gets a separate preflight check.",
     "Injury, Medication, Stress, Altitude, Fatigue, Energy": "Keep the questions personal and current. Are you ill? Have you had alcohol? Are you emotionally upset? Those three checks belong alongside Medication, Stress and Fatigue in the handbook’s version.",
@@ -86,3 +88,5 @@ export default {
     "I don’t have to rush because others are waiting.": "Even with an empty ramp and all day to fly, this pilot might skip the check. The trap is believing past success guarantees today’s fuel. Think “It could happen to me” and verify the quantity."
   }
 };
+
+export default applyFeedback(notes, rev);

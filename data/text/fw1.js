@@ -1,8 +1,8 @@
 export default {
   sections: [
     { id: "start", label: "Before start · C172S POH 4", title: "Before-start checklist flow",
-      first: { more: "Walk through the two Skyhawk panels", text: `Your passenger needed help with a headset. Now you’ve lost your place on the before-start checklist. Start that section over and verify each item against the airplane.` },
-      body: `<p><strong>Read and do, or do and verify?</strong> With a read-and-do checklist, read each item, act and confirm the result. In a flow, work around the cockpit in the pattern you were taught, then use the checklist to verify the actual settings. Follow the method for your airplane and operation. If an interruption leaves you guessing, repeat the affected section. <span class="src">AFH 1, 2 · AC 120-71B §5.2.3</span></p>
+      first: { more: "Walk through the two Skyhawk panels", text: `Your passenger needed help with a headset in the middle of the before-start checklist. Go back to the last item you know you completed, or restart the section if you’re unsure. Verify each item against the airplane.` },
+      body: `<p><strong>Read and do, or do and verify?</strong> With a read-and-do checklist, read each item, act and confirm the result. In a flow, work around the cockpit in the pattern you were taught, then use the checklist to verify the actual settings. Follow the method for your airplane and operation. After an interruption, Go back to the last item you know you completed, or restart the section if you’re unsure. <span class="src">AFH 1, 2 · AC 120-71B §5.2.3</span></p>
 <h3>Start with the people</h3>
 <p>Complete the preflight and passenger briefing. Show everyone how to fasten and release the restraints. Check the seat locks and belts. Rock each adjustable seat to verify it latched. If your seat slides back at liftoff, you can pull on the yoke and lose reach of the pedals. Test and set the brakes. <span class="src">C172S POH 4 · 14 CFR 91.107</span></p>
 <h3>Follow the power and fuel</h3>
@@ -14,7 +14,7 @@ export default {
 <p>Before cranking, verify the single avionics master is off in the round-gauge 172S. In the [[G1000]] Skyhawk, verify both avionics bus switches, <code>BUS 1</code> and <code>BUS 2</code>, are off. Standby power can light the primary display with both switches off.</p>
 <p class="note cfi">These examples use the round-gauge 172SIM Rev. 5 and the NAV III 172SPHBUS-04. Use the current handbook and checklist for the exact airplane you fly.</p>`,
       viz: [{ type: "startflow", opts: { flow: "bstart" } }, { type: "worked", opts: { example: "fw1/start" } }],
-      kdr: { k: "If an interruption leaves you unsure where you stopped, restart that checklist section and verify each setting.", d: "You slide your seat forward one notch after buckling in. Which checks need another look?", r: "An unlocked pilot seat can slide back at liftoff and put the pedals out of reach.", codes: ["PA.II.B.K2", "PA.II.C.S2", "PA.II.B.S2"] } },
+      kdr: { k: "After an interruption, Go back to the last item you know you completed, or restart the section if you’re unsure.", d: "You slide your seat forward one notch after buckling in. Which checks need another look?", r: "An unlocked pilot seat can slide back at liftoff and put the pedals out of reach.", codes: ["PA.II.B.K2", "PA.II.C.S2", "PA.II.B.S2"] } },
     { id: "sec", label: "Securing · C172S POH 4", title: "Securing the airplane after shutdown",
       body: `<p><strong>You’re parked and the engine is idling.</strong> Which control stops the engine? Which switches protect the batteries?</p>
 <p>In this example the brakes are cool and dry. Set the parking brake. The NAV III checklist used here calls for the taxi light <code>OFF</code>, then throttle <code>IDLE</code>. Turn off electrical equipment and avionics. A closed throttle leaves the engine idling. Pull the [[mixture]] to [[idle cutoff]] to stop fuel flow and wait for the engine and propeller to stop. <span class="src">172SIM p. 4-17 · 172SPHBUS-04 p. 4-22</span></p>
@@ -34,7 +34,7 @@ export default {
 export const reasoning = {
   "start": {
     question: "Why might a 172S engine get no fuel even with both tanks full and the selector on BOTH?",
-    why: "The selector chooses which tanks supply fuel. A separate shutoff controls the path to the engine. Read the actual position of each control. One correct setting cannot make up for a closed valve.",
+    why: "The separate fuel shutoff valve could be closed. The selector chooses which tanks supply fuel, and the shutoff controls the shared path to the engine. Read the actual position of each control. One correct setting cannot make up for a closed valve.",
     change: "The fuel path checks out. A ramp worker walks toward the nose after your warning call. Can you crank?",
     answer: "No. Hold the start and check the entire area again. People and equipment can move after you check, and someone wearing ear protection may never hear you.",
     find: "fuel selector vs shutoff,won't start,propeller area,clear prop,why both",
@@ -42,7 +42,7 @@ export const reasoning = {
   },
   "start/2": {
     question: "You pause the before-start checklist to help with a headset. When you look back, the avionics are off. How do you know whether you checked the seat locks?",
-    why: "After an interruption, seeing a switch in its usual position can make it feel as if you finished the previous steps. If you lose your place, start that section over and check what you see against the written list.",
+    why: "You can’t tell from the avionics switch. Go back to the last item you know you completed, or restart the section if you’re unsure. A switch in its usual position can make it feel as if you finished the earlier steps, so check each item on the written list against the airplane.",
     change: "You checked that your seat was locked, then slid it forward for a better view. What do you need to check again before starting the engine?",
     answer: "Make sure the seat has latched in its new position. Check that you can still move the controls through their full travel and that your belt and shoulder harness fit.",
     find: "lost my place,interrupted checklist,flow vs checklist,seat latch,do verify,read and do",

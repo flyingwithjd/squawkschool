@@ -72,7 +72,7 @@ const cases=[
   {pitch:0,bank:35,turn:0,kt:[95,95],alt:[3000,3000],vsi:0,heading:"Steady",answer:"conflict",
     title:"One indication disagrees",why:"The attitude indicator shows a bank. Heading, the independent turn instrument and the performance trends all suggest straight, level flight. Suspect a faulty indication. Maintain control with reliable references and follow the failure procedure."},
   {pitch:-15,bank:-40,turn:-5.4,kt:[95,119],alt:[3000,2810],vsi:-1700,heading:"Left turn",answer:"low",
-    title:"Nose low · accelerating",why:"Airspeed builds as altitude falls. The turn agrees with the left bank. Reduce power as appropriate, roll the wings level with coordinated controls, then ease the nose up. Pulling hard in the bank can tighten the spiral."}
+    title:"Nose low · accelerating",why:"Airspeed builds as altitude falls. The turn agrees with the left bank. Reduce power, release back pressure, roll the wings level with coordinated controls, then raise the nose smoothly. Pulling hard in the bank can tighten the spiral."}
 ];
 const number=v=>v.toLocaleString("en-US");
 const changes=([a,b])=>number(a)+" → "+number(b);

@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/gl2.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl2-01": ["During normal cruise in a conventional trainer, the right aileron goes down and the left goes up. Which way does the airplane start to roll?","Left","Right","The right wing gains lift with the down aileron. That wing starts rising, so the bank develops to the left."],
@@ -385,3 +387,5 @@ export const diagrams = [
   ["gl2/other","turbines","The turbine and the gearbox",["gl2t-14"],{"initial":{"kind":"prop"}}],
   ["gl5/calc","wb","Normal and utility loading checks",["gl2t-15"],{"draft":{"problem":"utility"}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/wx4.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "wx4-04": ["The altimeter setting is 29.62 inHg at a field 2,000 ft MSL. Using about 1,000 ft per inch of pressure, what pressure altitude should you expect?","2,300 ft",null,"The lower pressure matches a higher standard altitude. Add roughly 300 ft for the 0.30 inch difference. Reset and verify the correct local setting after any ground check.","PHAK 4, 8"],
@@ -51,3 +53,5 @@ export const diagrams = [
   ["wx4/eff","perf","Landing roll in thin air",["wx4-20"],{"initial":{"mode":"ld","pa":6000,"t":30,"rwy":2500}}],
   ["wx4/eff","experiment","Climbing at 90 kt over the ground",["wx4t-01"],{"initial":{"rate":450,"gs":90}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

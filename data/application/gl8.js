@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/gl8.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl8p-16": ["The Day 1 outlook still shows general thunderstorms at your fuel stop. A fresh observation now includes TSRA. How should you interpret the two products?","A storm can affect the field within a general thunderstorm area","A storm report means the outlook should show a severe risk area","TSRA reports a thunderstorm with rain at the field. It doesn’t have to meet severe criteria to bring dangerous wind shifts and turbulence. Delay or divert well clear.","AWH 24, 27.17.1 · AIM 7-1-26, 7-1-27"],
@@ -12,7 +14,7 @@ export const comparisons = {
   "gl8-24": ["You’re comparing the forecast freezing level with the base of a moderate icing layer. Which G-AIRMET group provides that information?","Zulu","Tango","Zulu covers moderate icing and freezing levels. Tango helps you check turbulence, strong surface winds and nonconvective low-level wind shear.","AWH 26 · AIM 7-1"],
   "gl8-25": ["A G-AIRMET Tango shows mountain wave turbulence between 7,000 and 11,000 ft MSL. You plan 8,500 ft MSL across the ridge. The valley airport now reports clear skies. What would you conclude?","The wave can still affect the route in clear air","The clear report suggests the wave has ended","You’re inside the forecast layer. Mountain waves can produce turbulence in clear air. Check ridge winds and pilot reports, and consider a different route or time.","AWH 16, 19, 26 · NWS SCN 26-17"],
   "gl8c-14": ["The 12Z and 18Z G-AIRMET maps show no icing along your route. The 15Z map shows icing there at your altitude. With no more precise times, which crossings should account for icing?","Both the 1330Z and 1630Z crossings","The 1330Z crossing as the area develops","Allow for the hazard between each pair of snapshots when either shows it. Here the 15Z area affects your planning on both sides of 15Z. Check updates and avoid the icing.","AWH 26"],
-  "gl8x-01": ["Your sectional shows a Flight Service radio outlet along the route. A current NOTAM says the outlet has been decommissioned. How should you plan for in-flight contact?","Find another active outlet and check its coverage","Use 122.2 MHz through the original outlet","Some remote communications outlets are being retired. Check current charts, the Chart Supplement and NOTAMs. Verify transmit and receive frequencies. A common frequency won’t restore a closed outlet, and coverage depends on location and altitude.","AIM 4-2-3, 4-2-14 · FAA Flight Service"],
+  "gl8x-01": ["Your sectional shows a Flight Service radio outlet along the route. A current NOTAM says the outlet has been decommissioned. How should you plan for in-flight contact?","Find another active outlet and check its coverage","Use 122.2 MHz through the original outlet","The FAA began retiring most Flight Service outlets in September 2026. Before flight, look up an active one in the current Chart Supplement and NOTAMs, and plan to use ATC for help in flight. A common frequency won’t restore a closed outlet, and coverage depends on location and altitude.","AIM 4-2-3, 4-2-14 · FAA Flight Service"],
   "gl8-01": ["You had a full briefing an hour ago. With departure 30 minutes away, you need an update on a runway closure. Which Flight Service briefing fits?","Abbreviated briefing","Outlook briefing","Tell the briefer when and how you got the original briefing and what you need updated. An outlook briefing helps with planning six or more hours before departure.","AIM 7-1-5"],
   "gl8-05": ["At 0010Z on the 17th, you have a METAR stamped 162353Z and a SPECI stamped 170004Z. How much newer is the special observation?","11 minutes",null,"From 2353Z to midnight is seven minutes. Add four for 11 minutes between reports. At 0010Z the METAR is 17 minutes old and the SPECI is six.","AWH 24"],
   "fg12-1": ["A METAR shows 27012G20KT. How much higher is the reported gust than the sustained wind?","8 kt",null,"G20 gives the gust peak. Subtract 12 from 20 for the increase. Use the full peak when assessing the strongest wind component.","AWH 24"],
@@ -151,9 +153,9 @@ export const diagrams = [
   ["gl8/taf","metar","Temporary conditions",["gl8-17"],{"initial":{"group":"TEMPO"}}],
   ["gl8/taf","metar","Forecast visibility",["gl8-18"],{"initial":{"group":"P6SM"}}],
   ["gl8/taf","metar","Thunderstorm clouds",["gl8-19"],{"initial":{"group":"BKN030CB"}}],
-  ["gl8/fbcalc","fbcalc","Will that tailwind save you time?",["gl8-20","gl8p-06"]],
-  ["wx2/wca","xwind","Groundspeed on a 230° course",["gl8-21"],{"rwy":230,"initial":{"from":230,"kt":21}}],
-  ["gl8/fb","metar","Decoding 731960",["gl8-22"],{"initial":{"group":"731960"}}],
+  ["gl8/fbcalc","fbcalc","Will that tailwind save you time?",["gl8-20","gl8p-04","gl8p-05","gl8p-06"]],
+  ["wx2/wca","xwind","Groundspeed on a 320° course",["gl8-21"],{"rwy":320,"initial":{"from":320,"kt":18}}],
+  ["gl8/fb","metar","Legacy code 731960",["gl8-22"],{"initial":{"group":"731960"}}],
   ["gl8/pirep","metar","The airplane reporting turbulence",["gl8-25"],{"initial":{"group":"/TP"}}],
   ["gl8/gfa","gfa","Can you see through the pass?",["gl8-28","gl8t-09"]],
   ["gl8/pirep","metar","Flight visibility",["gl8-29"],{"initial":{"group":"/WX"}}],
@@ -172,7 +174,7 @@ export const diagrams = [
   ["gl8/pirep","metar","Pilot remarks",["gl8c-12"],{"initial":{"group":"/RM"}}],
   ["gl8/adv","worked","Turbulence between forecast times",["gl8c-14"],{"initial":1}],
   ["gl8/adv","storm-time","A planned crossing at 1500Z",["gl8c-18"],{"draft":{"eta":900}}],
-  ["gl8/fb","metar","Light and variable",["gl8c-19"],{"initial":{"group":"9900"}}],
+  ["gl8/fb","metar","Legacy code 9900",["gl8c-19"],{"initial":{"group":"9900"}}],
   ["gl8/charts","wxchart","Spacing between isobars",["gl8c-22"],{"initial":{"feature":"iso"}}],
   ["gl8/charts","wxchart","Will a front cross your route?",["gl8c-23"]],
   ["gl8/charts","wxchart","A forecast valid at 00Z",["gl8c-25"],{"initial":{"mode":"prog"}}],
@@ -182,8 +184,6 @@ export const diagrams = [
   ["gl8/metar","metar","Ceiling with two cloud layers",["gl8m-02"],{"draft":{"kind":"metar2","finding":true}}],
   ["gl8/pirep","metar","Reported turbulence",["gl8p-01"],{"initial":{"group":"/TB"}}],
   ["gl8/pirep","metar","Reported layers",["gl8p-02"],{"initial":{"group":"/SK"}}],
-  ["gl8/fb","metar","Read 2742-03 at 12,000 ft",["gl8p-04"],{"initial":{"group":"2742-03","level":12000}}],
-  ["gl8/fb","metar","Read 783245 at 30,000 ft",["gl8p-05"],{"initial":{"group":"783245","level":30000}}],
   ["gl3/atmo","lapse","Standard temperature at 9,000 ft",["gl8p-07"],{"draft":{"state":{"alt":9000}}}],
   ["gl8/catgame","wxgame","Two cloud layers at one airport",["gl8p-08"],{"initial":{"sky":"SCT006 OVC010"}}],
   ["gl8/catgame","wxgame","Forecast flight categories",["gl8p-09"],{"draft":{"mode":"taf"}}],
@@ -208,3 +208,5 @@ export const diagrams = [
   ["gl8/outlook","convoutlook","Enhanced risk on a Day 1 outlook",["gl8t-10"]],
   ["gl8/adv","storm-time","A proposed detour around thunderstorms",["gl8t-11"],{"draft":{"plan":"detour"}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

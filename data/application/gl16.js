@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/gl16.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl16-41": ["Two displays show the same 75 NM leg, but the distance looks wrong. Both displays use the same navigator. What would give you an independent check?","Plot the intended fixes on the sectional and measure the leg","Open the navigator’s leg list and compare it with the map","The displays may share one wrong entry. Resolve the discrepancy before departure by comparing identifiers, positions, courses and distances with an independent reference.","PHAK 2"],
@@ -148,3 +150,5 @@ export const diagrams = [
   ["gl17/stress","stresscurve","Priorities under pressure",["gl16t-04"],{"initial":{"phase":"busy"}}],
   ["gl16/p5","mnemo","A check before a change",["gl16t-05"],{"draft":{"key":"p5","bySet":{"p5":{"lookup":[4],"open":[false,false,false,false,true]}}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

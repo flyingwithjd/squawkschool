@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/fl10.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl10-01": ["You’re low, slow and outside your stability limits on final. The engine is available and there’s no stall warning. Which response protects your options?","Start the go-around you briefed for this approach","Ease the nose up to reach the aiming point","Pulling to stretch the glide uses up stall margin. Go around early. If a warning occurs, reduce angle of attack immediately and follow the airplane’s procedure.","AFH 5, 9"],
@@ -45,3 +47,5 @@ export const diagrams = [
   ["fl10/poweron","worked","Pitch and a sinking flight path",["fl10t-02"],{"initial":1}],
   ["fl10/spin","spin","Pullout after a spin",["fl10t-04"],{"draft":{"state":{"phase":"rec"}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

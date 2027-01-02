@@ -1,0 +1,23 @@
+// Question revisions for wx3. Format: ./apply.js
+export default {
+  "wx3-16": { why: "The airplane’s groundspeed changes little at first. Losing the headwind cuts airflow over the wing and can increase the sink rate. Near the ground there’s little height for recovery, so go around early with full power.", src: "PHAK 12 · AWH 19, 22 · AFH 9",
+    x: { "Airspeed rises and lift initially increases": "You’d gain airspeed entering a stronger headwind. Here the headwind vanishes. With nearly the same speed over the ground, the wing suddenly sees less airflow. Lift drops and the sink rate can increase.",
+         "Airspeed and lift stay about the same": "The view of the runway may barely change at first. The airspeed indicator responds to the lost headwind, and lift can fall immediately. Go around early with full power." },
+    sit: ["A pilot reports sudden sink on final as a 20 kt headwind drops to 5 kt. How could that happen while the wind still favors landing?", "The wing suddenly loses about 15 kt of airflow before groundspeed can catch up. Lift can drop and descent steepen even with a headwind remaining. If shear upsets the approach, go around early with full power and follow the go-around procedure."] },
+  "wx3k-01": { t: "wx3.shear", sec: "shear",
+    q: "On final in a 172S, your airspeed suddenly drops 12 kt and the sink rate climbs. Adding some power doesn’t restore a stable approach. What do you do?",
+    a: "Go around now with full power",
+    x: { "Pull the nose up to regain the glide path": "Raising the nose when airspeed is already low moves you toward a stall. Apply full power right away and follow the go-around procedure.",
+         "Continue and let the airspeed recover lower down": "Waiting uses up the height you need to recover. Wind shear is a reason to discontinue the approach, and an early go-around gives you the best chance.",
+         "Retract all the flaps, then add power": "Power comes first in a go-around. Raising all the flaps at once can cost lift and let the airplane settle. In a 172S, apply full power and then bring the flaps to 20°." },
+    why: "Wind shear that upsets an approach calls for an early go-around. Apply full power smoothly, set the climb attitude and follow the go-around procedure. In a 172S, reduce flaps to 20° right after applying full power and climb at 60 KIAS.", src: "AFH 9 · C172S POH 4",
+    sit: ["You’ve gone around after losing 10 kt of airspeed to wind shear at 500 ft on final. Once you’re climbing safely, what do you tell Tower?", "Tell Tower you’re going around, then report the wind shear, where you met it, the altitude and the airspeed change: “Wind shear, lost 10 knots at 500 feet on final.” That warns the pilots behind you.", "AIM 7-1-22 · AFH 9"] },
+  "wx3-08": { why: "The gust factor is the peak minus the steady wind. Half the 10 kt difference is 5 kt, giving 65 + 5 = 70 KIAS. The extra speed leaves a margin when a gust fades and lengthens the landing.",
+    x: { "75 KIAS": "Adding all 10 kt gives 75 KIAS and uses up extra landing distance. The half-gust technique adds 5 kt to 65 for 70 KIAS.",
+         "60 KIAS": "When a headwind gust dies away, airspeed can drop. Subtracting 5 kt would leave less margin. This technique adds those 5 kt to the normal 65, giving 70 KIAS.",
+         "65 KIAS": "The usual 65 KIAS is your starting point. With the gust 10 kt above steady, the half-gust allowance is 5 kt, for a target of 70 KIAS." },
+    sit: ["Your normal final approach speed is 64 KIAS. The direct headwind is 8 kt gusting to 22 kt. If you add half the gust spread, what speed do you get?", "The target is 71 KIAS. The gust spread is 22 minus 8, so add 7 kt to 64. Carry power through the approach and allow for the extra landing distance."] },
+  "wx3-18": { q: "Normal final speed is 60 KIAS. The headwind is 15 kt gusting to 27 kt. Using the half-gust technique, what target speed do you fly?",
+    why: "Subtract the steady wind first. The gust spread is 27 − 15 = 12 kt, so add 6 to get 66 KIAS. Allow extra landing distance for the added speed. This technique can’t make severe wind shear safe.",
+    sit: ["The headwind was 10 kt gusting to 24 and is now 18 kt gusting to 28. How do half-gust targets compare for a normal 62 KIAS approach?", "The target drops from 69 to 67 KIAS. The spread narrows from 14 to 10 kt, so the addition falls from 7 to 5 kt. The stronger steady wind doesn’t increase the addition."] },
+};

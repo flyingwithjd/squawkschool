@@ -86,7 +86,7 @@ export default {
     { id: "hf", label: "Human factors and behavior · PHAK 2 · RMH 6", title: "Catch an error before it becomes a chain",
       first: {more:"Start with the first decision you can change",text:`A late departure, a tired pilot and a passenger who needs to arrive tonight. You can wait, shorten the flight or stay put. <strong>What does each choice actually fix?</strong></p><p>If the only problem is a 40-minute daylight margin, a 20-minute trip may fit where a 55-minute trip won’t. Neither trip solves fatigue at the controls.`},
       body: `<p>[[Human factors]] are the ways human limits and abilities interact with the task, the equipment and other people. Calling a missed fuel check “pilot error” tells you little about how to prevent it. Find a link in the [[accident chain]] that you can change. <span class="src">PHAK 2</span></p>
-<p><strong>Build a restart point.</strong> You’re checking fuel when the truck driver asks for a signature. On returning, you see the signed receipt and move on. What got missed? Go back to a known checklist step, verify actual usable fuel and grade at the airplane, and complete the prescribed checks of samples and caps. The receipt can’t tell you whether the caps are secure.</p>
+<p><strong>Build a restart point.</strong> You’re checking fuel when the truck driver asks for a signature. On returning, you see the signed receipt and move on. What got missed? After any interruption, Go back to the last item you know you completed, or restart the section if you’re unsure. Verify actual usable fuel and grade at the airplane, and complete the prescribed checks of samples and caps. The receipt can’t tell you whether the caps are secure. <span class="src">PHAK 2 · AC 120-71B §5.2.3</span></p>
 <h3>Same closed runway, two different traps</h3>
 <ul><li><strong>[[Expectation bias]]</strong> can change what you perceive. You’ve used 19 Left all month. You read today’s closure of 19 Left as 19 Right, just like last week.</li>
 <li><strong>[[Confirmation bias]]</strong> can change what you believe. You read the new notice correctly, then dismiss it because you can’t see an X on the runway.</li></ul>
@@ -105,9 +105,9 @@ export default {
 <li><strong>Identify</strong> workable solutions. Check a return to your departure airport and a nearer field.</li>
 <li><strong>Do</strong> what you chose. Fly a clear route to a suitable field.</li>
 <li><strong>Evaluate</strong> the result. Can you see better? Do the weather, fuel and terrain still give you a safe way out?</li></ol>
-<p><strong>Don’t skip the first D.</strong> In one PHAK example, a pilot in a twin assumed the engine that usually failed in training had failed again. The pilot shut down thrust on the working side. The lesson for any airplane is to identify what actually changed before acting on an assumption. <span class="src">PHAK 2</span></p>`,
+<p><strong>Don’t skip the first D.</strong> In one PHAK example, an examiner simulated a right engine failure in a twin. The pilot assumed it was the left engine, the one usually emphasized in training, and shut down the good engine. The lesson for any airplane is to identify what actually changed before acting on an assumption. <span class="src">PHAK 2</span></p>`,
       viz: { type: "mnemo", opts: { set: "decide" } },
-      body2: `<p><strong>Automatic or [[naturalistic decision-making|Naturalistic decision-making]]</strong> draws on training. A pilot recognizes a familiar problem, rapidly checks how a response would play out and acts on a workable option. A loss of power just after takeoff leaves little time to compare plans. Prioritize control and the trained response for that airplane. Verify the result as time permits. <span class="src">PHAK 2 · AFH 18</span></p>
+      body2: `<p><strong>Automatic or [[naturalistic decision-making|Naturalistic decision-making]]</strong> draws on training and experience. When there’s no time to compare plans, a pilot recognizes a familiar pattern, quickly pictures how one response would play out and acts on the first workable option. Pilots typically use it when a situation needs immediate action and no existing procedure covers it. In an FAA example, a large bird crossed a jet’s departure path. The pilot, who knew of an earlier bird strike, held the airplane on the runway a few seconds longer and passed under the bird. This kind of judgment doesn’t replace memory items or a checklist. For a power loss just after takeoff, use the procedure for your airplane. <span class="src">PHAK 2 · RMH 8</span></p>
 <p><strong>Context changes the urgency.</strong> The noise of an open cabin door can pull attention away from flying. An instrument-rated pilot flying in cloud under IFR might also be copying an amended clearance. Keep control, ask ATC to stand by if needed and follow the airplane’s procedure when workload allows. <span class="src">PHAK 2 · AFH 18</span></p>
 <p><strong>Check the last E.</strong> A closer fuel stop seemed to solve your delay. At the next checkpoint you’re late again. Recalculate what you’ll land with, using the groundspeed and fuel you actually have. A good plan ten minutes ago can need another change now.</p>`,
       kdr: { k: "The two Es in DECIDE ask how urgently you need to act and how well your action worked.", d: "You diverted as landmarks began to fade. What two observations would tell you the new route is safer?", r: "Power loss just after takeoff leaves little time to compare options. Aircraft control and trained immediate actions come first.", codes: ["PA.I.H.K4"] } },
@@ -125,7 +125,7 @@ export default {
 <p><strong>Predict first.</strong> The river crossing where you’ll turn is 2 NM ahead. At 90 kt groundspeed you have 80 seconds. At 120 kt you have 60 seconds. How much time does that leave for a one-minute task and a traffic check before the turn? Stress, fatigue and extra tasks make it easy to fixate on one gauge. To break that fixation, look outside, check the flight path and traffic, then return to a regular scan. What changed while you were looking down? <span class="src">PHAK 2</span></p>`,
       viz: [{ type: "worked", opts: { example: "gl16/sa" } }, { type: "mnemo", opts: { set: "safety" } }],
       body2: `<p><strong>Internal resources</strong> include your skills, the airplane handbook, the checklist and the people in the cabin. A briefed passenger can read an item or look for a landmark while you fly. You still verify the action and watch for traffic. <span class="src">PHAK 2</span></p>
-<p><strong>External resources</strong> include ATC for help with position, traffic and emergencies, and Flight Service for weather updates. For Flight Service, check the published frequency, coverage and current NOTAMs along your route. Some remote outlets are being retired. If you’re unsure which frequency to use, try 122.2 MHz. Coverage varies. <span class="src">AIM 4-2-14 · FAA Flight Service</span></p>
+<p><strong>External resources</strong> include ATC for help with position, traffic and emergencies, and Flight Service for weather updates. In September 2026 the FAA began cutting its Flight Service radio network outside Alaska from 936 outlets to 262. Before departure, look up an active frequency along your route on a current chart and check NOTAMs. Many remaining outlets use 122.2 MHz, but others don’t, and coverage varies with altitude. You can also get in-flight weather through [[FIS-B]] and use Flight Service online or by phone before and after the flight. <span class="src">AIM 4-2-14 · FAA Flight Service</span></p>
 <p><strong>Try the [[SAFETY briefing|SAFETY briefing]]</strong> with a passenger. Demonstrate fastening and releasing the belt and installed shoulder harness. Before you move, tell passengers to fasten both. Check again before takeoff and landing. <span class="src">14 CFR 91.107</span></p>
 <p>Agree on a [[sterile flight deck|Sterile flight deck]] during departure and arrival. “Save sightseeing questions until we’re settled. If you see another airplane, smell smoke or feel sick, tell me right away.” <span class="src">PHAK 2 · FAA Safety Briefing Jul/Aug 2013</span></p>`,
       kdr: { k: "Use groundspeed to predict when you’ll reach the next turn. At 120 kt you cover 2 NM each minute.", d: "At 120 kt groundspeed, how much time remains when you’re 1 NM from the river turn?", r: "A minute spent fixing a passenger’s tablet could carry you past the turn. Save that job for later.", codes: ["PA.I.H.R3", "PA.II.B.S4", "PA.VI.C.R5"] } },
@@ -209,7 +209,7 @@ export const reasoning = {
   },
   "decide": {
     question: "Why separate the goal from the solution in DECIDE?",
-    why: "Getting on the ground in clear weather is the goal. Returning to your departure point is one possible way. Naming the goal first makes it easier to notice another suitable field if the route home closes.",
+    why: "Because one goal can have several solutions. Getting on the ground in clear weather is the goal. When low cloud covers home, an alternate in the clear is a way to reach it. Naming the goal first keeps you from fixating on one airport.",
     change: "What if you turn toward the alternate and the visibility keeps falling?",
     answer: "The last step, Evaluate, tells you the solution is failing. Use the new information to recognize the next problem and act while you still have a clear way out.",
     find: "DECIDE model,choose vs identify,analytical vs naturalistic decision making,detect do evaluate,emergency decision",
@@ -234,7 +234,7 @@ export const reasoning = {
   },
   "att": {
     question: "Two pilots take the same risk. One wants to impress someone. The other thinks an accident could never happen to them. Would you give them the same advice?",
-    why: "Listen for the reason. For macho, try “What would I do if nobody were watching?” For invulnerability, try “It could happen to me.” We call that reminder an antidote. Then do something about the risk, such as waiting for the wind to ease.",
+    why: "No. Listen for the reason. For macho, try “What would I do if nobody were watching?” For invulnerability, try “It could happen to me.” We call that reminder an antidote. Then do something about the risk, such as waiting for the wind to ease.",
     change: "The pilot says the passenger has already made the decision. What thought would help?",
     answer: "That sounds like resignation. Identify one choice the pilot still controls, such as delaying the flight. Explain that choice to the passenger.",
     find: "macho vs invulnerability,impulsivity,anti authority,resignation,five hazardous attitudes and antidotes",
@@ -266,7 +266,7 @@ export const reasoning = {
   },
   "pave": {
     question: "You’re taking a friend to a wedding. You set a 10 kt crosswind limit. The forecast starts at 9 kt from the west and rises to 12. Would a different runway help?",
-    why: "The part blowing across the runway depends on the angle. At 90° you get all 12 kt across the runway. At 30° only 6 kt blows across. The rest acts along the runway.",
+    why: "Yes, if it points more nearly into the wind. The part blowing across the runway depends on the angle. At 90° you get all 12 kt across the runway. At 30° only 6 kt blows across. The rest acts along the runway.",
     change: "How does a 12 kt wind 30° off the tail compare with a 12 kt wind 30° off the nose?",
     answer: "The crosswind component is still 6 kt, but now you also have about 10 kt of tailwind. Recheck limits and performance and look for a suitable runway into wind.",
     find: "maximum demonstrated crosswind vs personal limit,wind angle,runway choice,arrival deadline,PAVE",
@@ -284,7 +284,7 @@ export const reasoning = {
     lessonStart: true,
     initial: {index:2},
     question: "Why does a backup chart change the rating if the tablet can still overheat?",
-    why: "The tablet is still sitting in the sun. The chance of shutdown stays the same. A current chart you can read and reach reduces the harm from losing the screen.",
+    why: "It reduces the harm if the tablet fails. The tablet is still sitting in the sun, so the chance of shutdown stays the same. A current chart you can read and reach keeps you navigating without the screen.",
     change: "What if the backup chart is packed under the baggage?",
     answer: "You may be unable to reach it in flight. Put a usable backup within reach and locate yourself on it before relying on that lower rating.",
     find: "hazard vs risk,how to read a risk matrix,likelihood vs severity,tablet failure,residual risk,skewing",

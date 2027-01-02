@@ -43,7 +43,7 @@ export const reasoning = {
   },
   "comp/2": {
     question: "On a wind component chart, why do winds of 20 kt from 40° left and 40° right of the nose give the same readings?",
-    why: "With the same wind speed, 40° left and 40° right of the nose give the same headwind and crosswind strengths. The chart doesn’t show which way the wind will push you. Check that against the runway heading.",
+    why: "The chart uses only the size of the angle between wind and runway. At 40° on either side, the same share of the wind acts across the runway and the same share along it. Compare the wind direction with the runway heading to find which side it comes from.",
     change: "A steady 20 kt wind shifts from 40° right of the nose to 40° right of the tail. What changes?",
     answer: "The component across the runway stays the same. The other reading becomes a tailwind, so the performance correction changes.",
     find: "figure 36, wind component chart, crosswind graph, tailwind, angle",

@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/gl19.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {};
 
@@ -46,3 +48,5 @@ export const diagrams = [
   ["gl17/med","medexpiry","Two exams in November 2024",["gl19-17"],{"initial":{"year":2024,"month":10,"older":false}}],
   ["gl11/current","currency","Compare 24 and 25 months",["gl19-18"],{"initial":{"mode":"fr"}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

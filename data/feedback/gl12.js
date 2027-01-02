@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/gl12.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl12-01": {
     "Advection fog driven by strong winds": "Advection fog needs moist air moving over a colder surface. Here the ground itself can cool quickly under clear skies. With light wind and only a 2 °C spread, watch for radiation fog.",
     "Clouds building from daytime heating": "Daytime heating can lift air into cumulus clouds. Before dawn the ground has had all night to lose heat. Cooling from 22 °C to a steady 20 °C dew point could produce fog at runway level."
@@ -66,3 +68,5 @@ export default {
     "The instructor’s notes on limitations and a blank loading sheet": "An instructor’s notes and a loading sheet can help you plan, but neither establishes the approved limits. Carry this airplane’s current approved manual and applicable supplements. Check its actual weight and balance data too."
   }
 };
+
+export default applyFeedback(notes, rev);

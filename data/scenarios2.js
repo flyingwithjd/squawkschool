@@ -52,7 +52,7 @@ export const SCEN2 = {
           ["Stay below it following the highway.", "poor", "Following a road under lowering clouds cuts down your room to turn and your obstacle clearance."]] }],
       deb: "Trace the power source. A pair of instruments on one pump can fail together, even if one looks normal at first." },
     { id: "fuel", t: "Topped off?", reading: "gl2/fuel", acs: ["PA.II.A.R2", "PA.I.G.R1"], src: "PHAK 7 · AFH 2 · Aircraft POH",
-      set: "The fuel truck is pulling away. The receipt says “topped off.” A passenger is already strapped in. Your flight relies on having both tanks full.",
+      set: "The fuel truck is pulling away. The receipt says “topped off.” Your passenger, who waited clear of the airplane during fueling, is eager to board. Your flight relies on having both tanks full.",
       steps: [
         { q: "After refueling, what will you check before starting?", o: [
           ["Look in both tanks and sample every listed drain.", "best", "Follow the checklist for quantity, grade and contamination. Verify usable fuel in each tank, cross-check the gauges and secure the caps."],
@@ -232,7 +232,7 @@ export const SCEN2 = {
   ],
   gl13: [
     { id: "static", t: "A frozen altimeter", reading: "gl13/block", acs: ["PA.I.G.R1", "PA.I.G.R2"], src: "PHAK 8 · Aircraft POH",
-      set: "You lift off from a 3,000 ft field after a wet night. Early in the climb, the altimeter still reads 3,000 ft, vertical speed stays at zero and indicated airspeed falls to 72 kt despite steady pitch and power.",
+      set: "You lift off from a 3,000 ft field after a wet night. You hold steady pitch and power for an 85 kt climb. About 100 ft up, the altimeter still reads 3,000 ft, vertical speed stays at zero and indicated airspeed has fallen to 72 kt.",
       steps: [
         { q: "Which fault could account for all three readings?", o: [
           ["A blocked external static port.", "best", "The altimeter and vertical speed indicator need changing static pressure. Above the blockage, trapped pressure is too high, so indicated airspeed reads low. Maintain control and follow the handbook procedure."],
@@ -270,7 +270,7 @@ export const SCEN2 = {
           ["Flashing white directed at you.", "poor", "Flashing white is for traffic on the ground returning to its starting point. It has no assigned meaning in flight."]] }],
       deb: "Find the flashlight by touch before you start. At night you may need it before you can read even the first checklist item." },
     { id: "hole", t: "Over water at night", reading: "gl15/illus", acs: ["PA.XI.A.R3"], src: "AIM 8-1-5 · AIM 2-1-2 · AFH 11",
-      set: "You’re approaching a well-lit runway at night over dark water. There are no shoreline lights or other references before the threshold. You see two white and two red on the PAPI.",
+      set: "You’re approaching a lighted runway at night over dark water. There are no shoreline lights or other references before the threshold. You see two white and two red on the PAPI.",
       steps: [
         { q: "What can the dark water make you want to do even with two white and two red lights?", o: [
           ["Descend because you feel too high.", "best", "Two white and two red show you’re on the visual path. With no foreground cues you can feel much higher than you are and fly dangerously low."],

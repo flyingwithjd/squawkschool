@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/gl2.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl2-01": {
     "Left up, right down": "Left up and right down would roll the airplane left. In a Skyhawk, turn the yoke toward a wing and look for that aileron to rise and the other to drop.",
     "Both ailerons move up": "If both rose together, you’d lose the left wing’s extra lift for this right roll. On the ground, confirm that the right aileron rises and the left one drops.",
@@ -882,3 +884,5 @@ export default {
     "Takeoff weight and CG under the normal-category limits": "Try the lesson’s 172S at 2,200 lb with a CG 41 inches aft of datum. That fits normal limits but exceeds the 40.5-inch utility aft limit. Check utility weight, balance, occupants and baggage separately."
   }
 };
+
+export default applyFeedback(notes, rev);

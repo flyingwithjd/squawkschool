@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/gl15.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl15-39": ["After a power loss at night, you’re gliding within easy reach of two fields you know are suitable. Both have clear approaches, similar surfaces and the same wind. Which would you favor?","The field near a public road with easy access","The field farther from roads and passing cars","Once you have a safe landing site and approach, nearby public access can help rescuers reach you. Check for wires and other obstacles. Protect the glide even if it means landing farther from help.","AFH 11"],
@@ -134,3 +136,5 @@ export const diagrams = [
   ["ap1/num","compass","Runway numbers and heading",["gl15t-05"],{"initial":{"heading":41}}],
   ["gl15/land","night-field","Which lights outline a runway?",["gl15t-06"],{"draft":{"scene":1}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

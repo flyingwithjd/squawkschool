@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/wx3.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "wx3-01": {
     "The difference between the steady wind and the peak gust": "Peak minus steady wind gives the gust factor at one location. Shear is a sharp change in wind speed or direction between nearby points. Descending from a strong headwind into calm air can cost you airspeed in seconds.",
     "A steady wind blowing at right angles to the runway": "A steady wind straight across the runway is a crosswind. Shear occurs where the wind changes sharply in speed or direction over a short distance. You could meet it even flying straight into the wind."
@@ -100,3 +102,5 @@ export default {
     "Both vortices will remain above the left runway": "The vortices can sink and spread apart. On the right, that outward movement and the wind both carry the vortex toward the parallel runway. Ask for more spacing if needed."
   }
 };
+
+export default applyFeedback(notes, rev);

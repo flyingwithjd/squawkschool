@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/vs1.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "vs1-09": ["At 2,550 lb, power off and wings level, the 172S stall table gives 40 KIAS and 48 KCAS with full flaps. The panel displays indicated airspeed. Which table entry can you compare directly with the dial?","40 KIAS","48 KCAS","Both figures describe the same stall. The dial shows indicated speed. Calibrated speed includes corrections for instrument and position errors, which can be large at high angle of attack.","172SIM Fig 5-3 · PHAK 8"],
@@ -73,3 +75,5 @@ export const diagrams = [
   ["gl13/asi","worked","Indicated and calibrated speeds",["vs1t-01"],{"initial":0}],
   ["vs1/dial","vspeeds","Maneuvering speed and the green arc",["vs1t-03"],{"draft":{"selected":"va","variants":{"va":"1900"}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

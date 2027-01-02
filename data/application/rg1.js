@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/rg1.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "rg1-07": ["Your 172S solo endorsement and training are 40 days old. The school offers another 172S, and your logbook has no tail number restriction. Does the swap alone require a new §61.87(n) endorsement?","No, the endorsement covers the specified make and model","Yes, the endorsement follows the airplane used for training","The registration identifies one airplane. The solo endorsement specifies make and model. Check instructor and school restrictions, equipment differences and your readiness before switching.","14 CFR 61.87, 61.89"],
@@ -49,3 +51,5 @@ export const diagrams = [
   ["rg1/elig","mnemo","The pilot’s medical certificate",["rg1-22"],{"draft":{"bySet":{"pilotdocs":{"open":[false,false,true]}}}}],
   ["rg1/solo","worked","Training and endorsement dates",["rg1-18"],{"initial":2}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

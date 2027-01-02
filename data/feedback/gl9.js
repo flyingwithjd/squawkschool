@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/gl9.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl9-01": {
     "Forced landing": "Landing in a field can be a choice. A forced landing means you can’t keep flying. Here you still have the option to continue, so landing before the weather closes in is precautionary.",
     "Emergency ditching": "Ditching describes a landing on water. Here you’re choosing a field while flight is still possible. Making that precautionary landing early leaves more time to check the approach and surface."
@@ -316,3 +318,5 @@ export default {
     "The up cable has failed. Plan to pitch up with the trim tab.": "In the handbook’s broken up-cable example, pulling back has no effect. Here the yoke still controls pitch. Maintain control and follow the trim checklist. Depending on the system, manual trim may still work."
   }
 };
+
+export default applyFeedback(notes, rev);

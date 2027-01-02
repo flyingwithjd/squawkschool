@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/rg1.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "rg1-02": {
     "Read and translate weather reports in two languages": "The FAA asks about your ability to use English. You generally need to read, speak, write and understand it. There’s no second language or translation requirement.",
     "Pass the private pilot practical test in English": "The checkride comes later, when you apply for the private certificate. At 16, the usual student language requirement is to read, speak, write and understand English.",
@@ -95,3 +97,5 @@ export default {
     "A daytime cross-country endorsement and an airport lighting briefing": "A lighting briefing can’t replace night training at that field and night navigation nearby. You need a night solo endorsement for the make and model from an instructor who gave that training within the preceding 90 days."
   }
 };
+
+export default applyFeedback(notes, rev);

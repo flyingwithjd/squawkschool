@@ -10,7 +10,7 @@ const MARKS = {
   yellow: { name: "Yellow arc · 129–163 KIAS", big: "Caution range", t: "Smooth air only, and then with caution. Turbulence here can overstress the airframe." },
   red: { name: "Red line · 163 KIAS", big: "VNE", t: "VNE is the never-exceed speed. The line is a limit, never a target." },
 };
-const UNMARKED = [["62", "VX", "Best angle of climb at sea level, flaps up at 2,550 lb"], ["74", "VY", "Best rate of climb at sea level, flaps up at 2,550 lb"], ["68", "Best glide", "Maximum glide at 2,550 lb, flaps up with the propeller windmilling"], ["105", "VA", "Maneuvering speed at 2,550 lb (98 at 2,200 lb, 90 at 1,900 lb)"]];
+const UNMARKED = [["62", "VX", "Best angle of climb at sea level, flaps up at 2,550 lb"], ["74", "VY", "Best rate of climb at sea level, flaps up at 2,550 lb"], ["68", "Best glide", "Maximum glide, flaps up with the propeller windmilling"], ["105", "VA", "Maneuvering speed at 2,550 lb (98 at 2,200 lb, 90 at 1,900 lb)"]];
 export function mount(host, { draft = {} } = {}) {
   const F = frame(host, { heading:true, cls: "square capin speed-lab", corners: { tl: "Airspeed indicator · C172S", tr: "POH Sec 2" } });
   const {el,arm,arcs}=airspeedGauge(90);

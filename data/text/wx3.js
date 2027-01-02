@@ -7,16 +7,19 @@ export default {
       viz: { type: "worked", opts: { example: "wx3/shear" } },
       body2: `<p>Along one path through a microburst, air spreading out near the ground first rushes toward you, increasing airspeed. A downdraft and a sudden shift to tailwind can quickly follow. Your speed over the ground changes slowly, but the airflow over the wings can drop in seconds. A ring of blowing dust or rain evaporating before it reaches the ground may be your only visual clue. Stay clear. More bursts can follow the first.</p>
 <p><strong>“Runway 18 arrival, microburst alert, 30 knot loss, two mile final, threshold wind 170 at 12.”</strong> The 30 kt describes potential airspeed loss on final. The threshold wind is a separate observation. If you hear this before joining final, stay clear of the affected area and tell ATC you need another plan. Adding 30 kt to your target speed won’t make this approach safe.</p>
-<p>If you encounter shear, fly the airplane first and follow the escape procedure for your aircraft. As soon as it’s safe, tell ATC about any escape maneuver and report the location, altitude and airspeed gain or loss. “Wind shear, lost 15 knots at 400 feet on final” is clearer than “negative wind shear,” which can sound like no shear at all. <span class="src">AIM 7-1-22, 7-1-24</span></p>`,
-      kdr: { k: "A sudden loss of headwind can cut airspeed and lift before groundspeed changes much.", d: "At 65 kt groundspeed, compare airspeed with a 10 kt headwind and a 10 kt tailwind.", r: "Wind at the threshold can stay light during a microburst on final. Extra speed won’t make the approach safe.", codes: ["PA.I.C.K3b", "PA.I.C.K3h", "PA.III.B.R3"] } },
+<p><strong>Go around early.</strong> If wind shear upsets your approach, go around at the first sign. Watch for a sudden drop in airspeed, a rising sink rate or a need for more power than usual. Near a shower or storm, a sudden airspeed gain is also a reason to break off, because a loss can follow within seconds. <span class="src">AFH 9 · AWH 22.7.3</span></p>
+<p>Apply full power smoothly and right away, set the climb attitude and follow your airplane’s <a href="/lesson/fl4/exec">go-around procedure</a>. In a 172S with full flaps, that procedure brings the flaps to 20° immediately after full power and climbs at 60 KIAS. Ask your instructor how to handle configuration if you are caught in strong shear close to the ground. Pulling the nose up without enough airspeed won’t make the airplane climb. An early decision matters most, because a strong microburst can overpower any recovery. <span class="src">AFH 9 · C172S POH 4 · AWH 22.7.3</span></p>
+<p>Once the airplane is under control, tell ATC you’re going around. Report where you met the shear, the altitude and how much airspeed you gained or lost. “Wind shear, lost 15 knots at 400 feet on final” is clearer than “negative wind shear,” which can sound like no shear at all. <span class="src">AIM 7-1-22, 7-1-24</span></p>`,
+      kdr: { k: "A sudden loss of headwind can cut airspeed and lift before groundspeed changes much.", d: "At 65 kt groundspeed, compare airspeed with a 10 kt headwind and a 10 kt tailwind.", r: "Wind at the threshold can stay light during a microburst on final. If shear upsets your approach, go around early with full power.", codes: ["PA.I.C.K3b", "PA.I.C.K3h", "PA.III.B.R3"] } },
     { id: "mech", label: "Obstructions · PHAK 12 · AFH 9", title: "Mechanical turbulence from obstructions",
       body: `<p>The ride turns abruptly rough as you drop below the hangar roofs. Wind crossing buildings, trees or bluffs can break into eddies on the downwind side. This is <strong>mechanical turbulence</strong>. <span class="src">PHAK Ch 12</span></p>
-<p><strong>How big is the gust?</strong> The gust factor is the peak wind minus the steady wind. With a headwind of 12 kt gusting to 20, the difference is 8 kt. If the half-gust technique is appropriate for your airplane, add half that difference to the normal approach speed. Starting at 65 KIAS, you’d add 4 kt for a target of 69 KIAS. <span class="src">AFH 9</span></p>
-<p>Follow the airplane’s guidance. Check the crosswind too. Carrying extra speed can use up the runway, and a speed adjustment cannot make severe shear safe.</p>`,
+<p><strong>How big is the gust?</strong> The gust factor is the peak wind minus the steady wind. In turbulent air, pilots commonly add half the gust factor to their normal approach speed. With a headwind of 12 kt gusting to 20, the gust factor is 8 kt, so add 4 kt. A normal 65 KIAS becomes 69 KIAS. That extra speed leaves a margin when a gust dies away and airspeed drops. <span class="src">AFH 9 · ACS PA.IV.B.S7</span></p>
+<p>The 172S handbook gives no gust formula. It lists 60–70 KIAS for a normal approach with full flaps and 65–75 KIAS with flaps up, and names surface wind and turbulence as the main reasons for choosing a speed. Its short-field guidance calls for a slightly higher speed in turbulent air. Stay below 85 KIAS whenever the flaps are beyond 10°. <span class="src">C172S POH 2, 4</span></p>
+<p>Carry power through the approach. Closing the throttle too early in turbulence can bring a sudden sink and a hard landing. In a gusty crosswind, use less flap. The 172S handbook calls for the minimum flap setting the field length requires in a strong crosswind. Extra speed and less flap both lengthen the landing, so allow more runway. Extra speed does nothing for a crosswind beyond your limit and can’t make severe wind shear safe. <span class="src">AFH 9 · C172S POH 4, 5</span></p>`,
       viz: [{ type: "worked", opts: { example: "wx3/mech" } },{type:"lee"}],
       body2: `<p><strong>Find the lee side.</strong> Draw an arrow from the direction the wind comes from, across the obstacle and beyond it. If your path crosses that disturbed air close to the surface, there’s little height to recover from a sudden sink or roll.</p>
 <p>Switch to the ridge. Wind deflected up the windward slope can sink sharply on the other side. The downdraft can exceed the airplane’s climb capability. Plan an escape path toward lower terrain before committing. <span class="src">PHAK 12</span></p>`,
-      kdr: { k: "Wind spilling over hangars can tumble into the touchdown zone, even under a clear sky.", d: "With a headwind of 12 kt gusting to 20, what would the half-gust technique add if your handbook allows it?", r: "Using half the peak wind instead of half the gust spread can add excess speed and eat up runway.", codes: ["PA.I.C.K3g", "PA.IV.B.S7"] } },
+      kdr: { k: "Wind spilling over hangars can tumble into the touchdown zone, even under a clear sky.", d: "With a headwind of 12 kt gusting to 20, what would the half-gust technique add to your approach speed?", r: "Using half the peak wind instead of half the gust spread can add excess speed and eat up runway.", codes: ["PA.I.C.K3g", "PA.IV.B.S7"] } },
     { id: "wake", label: "Wake turbulence · AIM 7-4", title: "Wake turbulence",
       body: `<p>As the wings produce lift, they leave two spinning trails of air called vortices. Picture them from rotation through touchdown. Wake is strongest when the airplane is <strong>heavy, clean and slow</strong>. Clean here means the flaps and landing gear are retracted. A large airplane’s vortices can sink several hundred feet per minute and roll a trainer harder than its ailerons can counter. <span class="src">AIM 7-4-2 to 7-4-4</span></p>
 <p>Imagine following a large jet on the same runway. Note where its nose comes up for takeoff or its wheels touch down on landing. These points mark where its trail of wake begins or ends. Then allow for the wind to move that wake.</p>
@@ -37,20 +40,20 @@ export default {
 export const reasoning = {
   "shear": {
     question: "Tower reports a light headwind at the start of the runway. Two miles out on final another pilot reports a microburst, a powerful rush of air down and out. Can both reports be right?",
-    why: "A narrow column of sinking air spreads out near the ground. It can produce a sharp change along final while the wind sensor farther down the runway sees only a light breeze. Stay clear and advise ATC.",
+    why: "Yes. A narrow column of sinking air spreads out near the ground. It can produce a sharp change along final while the wind sensor farther down the runway sees only a light breeze. Stay clear and advise ATC.",
     change: "The pilot ahead reports a sudden 15 kt gain in airspeed near a microburst. Why might the next change be a loss?",
-    answer: "An airplane can first meet the near edge as a headwind. Farther across the outflow, the same spreading air moves away from it. The gain can vanish as fast as it arrived.",
-    find: "microburst alert,wind shear report,LLWS,wind shear PIREP,negative wind shear",
-    source: "AIM 7-1-22, 7-1-24 · PHAK 12",
+    answer: "An airplane can first meet the near edge as a headwind. Farther across the outflow, the same spreading air moves away from it. The gain can vanish as fast as it arrived. If it happens to you on final, go around right away with full power.",
+    find: "microburst alert,wind shear go around,wind shear report,LLWS,wind shear PIREP,negative wind shear",
+    source: "AIM 7-1-22, 7-1-24 · PHAK 12 · AFH 9",
   },
   "mech": {
     initial: 1,
     question: "First you hear “8 knots gusting to 18.” Now it’s “16 gusting to 26.” The steady wind doubled. Did the difference between the steady wind and the peak gust double too?",
-    why: "Both winds have a 10 kt spread. If the airplane’s guidance supports the technique, the addition remains 5 kt. The stronger steady headwind changes your groundspeed.",
+    why: "No. Both winds have a 10 kt spread, so the half-gust addition stays at 5 kt. The stronger steady headwind lowers your groundspeed.",
     change: "With a 16 kt headwind gusting to 30 kt, how much would the half-gust technique add to approach speed?",
-    answer: "The spread becomes 14 kt. Half of that is 7 kt. Recheck the airplane’s guidance, your limits and the available landing distance before deciding to continue.",
+    answer: "Add 7 kt. The spread is 30 − 16 = 14 kt, and half of that is 7. Allow extra landing distance for the added speed.",
     find: "gust factor,half gust,wind additive,approach speed gusts",
-    source: "AFH 9",
+    source: "AFH 9 · C172S POH 4",
   },
   "mech/2": {
     question: "The wind blows over a hangar toward the runway. Would landing in the opposite direction move the rough air off the runway?",

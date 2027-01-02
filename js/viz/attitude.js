@@ -9,7 +9,7 @@ const ATT = { anti: ["Anti-authority", "Follow the rules. They are usually right
 // action to try after recognizing and countering the thought.
 export const THOUGHTS = [
   ["The checklist is for beginners. Nobody tells me how to start this airplane.", "anti", "checklist",
-    "Use the approved checklist. If you lost your place, go back and verify the interrupted items."],
+    "Use the approved checklist. After an interruption, Go back to the last item you know you completed, or restart the section if you’re unsure."],
   ["Clouds are getting lower. Quick, let’s launch before we lose our chance!", "imp", "rush",
     "Stay on the ground while you check the trend, your limits and the alternatives."],
   ["Running out of fuel happens to other pilots. I can skip the fuel check.", "inv", "fuel",

@@ -120,7 +120,7 @@ export const reasoning = {
   },
   "c172": {
     question: "Two Skyhawks look alike. Can you use the same fuel figures for both?",
-    why: "Different versions of the Skyhawk can have different tanks and engines. Check the handbook for the airplane you’re flying. This 172S holds 56 gallons, of which 53 are usable.",
+    why: "Not until you’ve confirmed them for each airplane. Different versions of the Skyhawk can have different tanks and engines. Check the handbook for the airplane you’re flying. This 172S holds 56 gallons, of which 53 are usable.",
     change: "Can you count those last three gallons as your reserve?",
     answer: "No. The engine may not be able to draw that fuel out of the tanks. Your reserve comes out of the 53 usable gallons.",
     find: "cessna skyhawk,how to identify a 172,high wing,usable fuel,fuel capacity,nose wheel",
@@ -164,7 +164,7 @@ export const reasoning = {
   },
   "engine": {
     question: "The piston slides back and forth inside a cylinder. Each trip from one end of its travel to the other is one stroke. How many turns does the crankshaft make in four strokes?",
-    why: "Each trip turns the crankshaft half a revolution. The piston draws in fuel and air, squeezes the mixture, gets pushed back by the burning gases and clears the exhaust. Four strokes make two turns. Only one is a power stroke in this cylinder.",
+    why: "Two turns. Each trip turns the crankshaft half a revolution. The piston draws in fuel and air, squeezes the mixture, gets pushed back by the burning gases and clears the exhaust. Only one of the four strokes is a power stroke in this cylinder.",
     change: "A four-cylinder, four-stroke engine turns 2,400 times a minute. How many power strokes per minute should each cylinder make?",
     answer: "Each cylinder makes 1,200 power strokes per minute. The four cylinders together deliver 4,800 per minute. That works out to two power strokes per revolution, which helps the propeller turn smoothly.",
     find: "four stroke cycle,how pistons work,crankshaft revolutions,intake compression power exhaust",
@@ -197,7 +197,7 @@ export const reasoning = {
   "insts": {
     initial: {sit:"nose"},
     question: "The nose rises. How can you tell whether the airplane is actually climbing?",
-    why: "The attitude indicator shows pitch and bank. To see whether you’re climbing, watch the altimeter. Are the numbers going up? Check the vertical speed indicator (VSI) for the rate in feet per minute. Give it a moment to catch up after a pitch change.",
+    why: "Watch the altimeter and the vertical speed indicator (VSI). Are the altitude numbers going up? The VSI shows the rate in feet per minute. Give it a moment to catch up after a pitch change. The attitude indicator shows pitch and bank, which can’t confirm a climb.",
     change: "In slow flight the attitude indicator shows 5° nose up, airspeed is 60 knots and vertical speed is 400 ft per minute down. Can those readings all be right?",
     answer: "Yes. You can be losing height with the nose above the horizon. Here the altimeter is unwinding and the VSI shows a descent. To judge how close the wing is to a stall, remember that the airflow can meet the wing at a steep angle even with just 5° of nose-up pitch.",
     find: "pitch vs flight path,control performance instruments,nose up descending,vertical speed lag",
@@ -234,7 +234,7 @@ export const reasoning = {
       },
       startup: {
         question: "A red X covers a flight instrument as its display powers up, then clears and the reading checks out. What would make you stop?",
-        why: "During initialization a display may have no valid input yet. Here the X clears and the readings pass their checks. A flag that stays or returns needs investigation.",
+        why: "A red X that stays or comes back. During initialization a display may have no valid input yet. Here the X clears and the readings pass their checks. A flag that stays or returns needs investigation.",
         change: "The red X clears, but with the correct local setting the altimeter reads hundreds of feet above the airport elevation. Is the display ready?",
         answer: "A plausible indication is part of the check. Compare the setting, field elevation and independent instrument. Resolve the discrepancy before flight.",
         find: "red X on startup,first power up,glass cockpit red cross,display initialization,red x on display",
@@ -250,7 +250,7 @@ export const reasoning = {
       },
       fin: {
         question: "A fin-tip crack used to end at a drilled hole. It now extends past the hole. What does that tell you?",
-        why: "The line extends past the hole. Whatever the earlier repair accomplished, the crack has grown. Keep the airplane on the ground and have maintenance evaluate the change.",
+        why: "The crack has grown. Whatever the earlier repair accomplished, the line now extends past the hole. Keep the airplane on the ground and have maintenance evaluate the change.",
         change: "A mechanic signed off the repair last week. Does that cover the new growth?",
         answer: "The entry describes the work and condition at that time. Show maintenance where the crack now ends.",
         find: "crack past the hole,stop drilled crack,crack growth,tail fairing crack,crack beyond the repair",
@@ -258,7 +258,7 @@ export const reasoning = {
       },
       repaired: {
         question: "An approved repair record shows a crack ending at a drilled hole. It still ends there and you see no new damage. How does that comparison help?",
-        why: "The record identifies the repair and the old picture shows where the crack ended. The line still stops there. With the documented return to service and no new damage visible, continue the inspection.",
+        why: "It shows no sign that the crack has grown. The record identifies the repair and the old picture shows where the crack ended. The line still stops there. With the documented return to service and no new damage visible, continue the inspection.",
         change: "The picture matches but nobody can confirm the repair was approved for return to service. Now what?",
         answer: "Stop and verify the records. A hole or an old photo cannot supply the missing approval.",
         find: "documented repair,compare repair photo,unchanged crack,return to service record",
@@ -290,7 +290,7 @@ export const reasoning = {
       },
       secured: {
         question: "The fuel cap is latched, the seal is intact and the vent looks clear. What do you still need to check about the fuel?",
-        why: "The latch, seal and vent look good. That check says little about what has settled to the bottom of the tank. Check quantity and grade and sample each required drain.",
+        why: "The quantity, the grade and a sample from each required drain. A good latch, seal and vent say little about what has settled to the bottom of the tank.",
         change: "The first sample is clear. Can you skip the other drains?",
         answer: "Water or debris can collect at another low point. Follow the checklist through every sampling location.",
         find: "filler cap and vent,fuel cap latch,cap seal,secure fuel cap,sampling low points",
@@ -298,7 +298,7 @@ export const reasoning = {
       },
       gear: {
         question: "A tire holds pressure, but there’s a fresh drop at a brake hose fitting behind the wheel. Why stop before taxi?",
-        why: "The tire supports a load with air. The brake transmits pedal force through fluid. A leak at this fitting could reduce braking on one wheel and cause a swerve. Get help before taxi.",
+        why: "A brake fluid leak at this fitting could reduce braking on one wheel and cause a swerve. The tire holds its load with air, but the brake transmits pedal force through fluid. Get help before taxi.",
         change: "The drop is gone when you return. Is the brake ready?",
         answer: "A drop can fall away while the fault remains. Report what you saw and resolve the leak before moving the airplane.",
         find: "drop at brake fitting,red hydraulic fluid,red fluid behind wheel,brake fitting drip,inboard brake leak",
@@ -306,7 +306,7 @@ export const reasoning = {
       },
       even: {
         question: "You’ve checked the entire tire tread, including the part that was against the pavement. It looks even. What’s left to check at the wheel?",
-        why: "The exposed patch looks like the rest of the tread. Continue with the sidewalls, pressure, valve stem, wheel and brake checks. Tread alone gives no pressure reading.",
+        why: "The sidewalls, pressure, valve stem, wheel and brake. The exposed patch looks like the rest of the tread, but tread alone gives no pressure reading.",
         change: "The rubber looks fine but there is fresh fluid at the brake. Can you taxi?",
         answer: "Stop and have the leak evaluated. The tire and brake do different jobs and need separate checks.",
         find: "even tread,normal tire wear,tire pressure check,good tire,check the whole wheel,main wheel inflation",
@@ -354,7 +354,7 @@ export const reasoning = {
       },
       wing: {
         question: "A small dent changes the shape of the wing’s leading edge. What can’t you tell from the outside?",
-        why: "The outline shows a change in the leading edge. It cannot show the condition of a rib or attachment beneath it. Have the damage assessed before flight.",
+        why: "Whether a rib or attachment beneath the skin is damaged. The outline shows only the change in the leading edge. Have the damage assessed before flight.",
         change: "Would intact paint rule out a problem under the skin?",
         answer: "No. The paint can remain intact over bent metal. Look for changes in contour and report the damage.",
         find: "leading edge dent,coin sized dent,wing leading edge damage,wing dent",
@@ -402,7 +402,7 @@ export const reasoning = {
   },
   "handprop": {
     question: "The key is out and the battery is flat. Could the engine still fire?",
-    why: "A magneto generates its own electricity as the engine turns. OFF normally grounds it. A broken ground wire can leave it live, so even a small movement of the propeller may produce a spark. Keep everyone clear.",
+    why: "Yes. A magneto generates its own electricity as the engine turns. OFF normally grounds it. A broken ground wire can leave it live, so even a small movement of the propeller may produce a spark. Keep everyone clear.",
     change: "A passenger offers to sit on the brakes while you move the blade. What changes?",
     answer: "The risk to the person near the propeller remains. Stop and get qualified help. A briefing on the brakes does not prepare a passenger for a hand start.",
     find: "hot magneto,live propeller,p lead,broken ground,hand propping",
@@ -410,7 +410,7 @@ export const reasoning = {
   },
   "wind": {
     question: "Point the nose north. The wind is coming from the northwest. Taxi around a right turn until you face east. Which side of the airplane feels the wind now?",
-    why: "Facing north, the wind comes from your left front. Turn the yoke left and keep the elevator neutral. Facing east, it comes from your left rear. Turn right and push forward to lower the left aileron and elevator. Air from behind is less able to get under the lowered surface.",
+    why: "Still the left side, but now from behind. Facing north, the wind came from your left front, so you turned the yoke left and kept the elevator neutral. Facing east, it comes from your left rear. Turn right and push forward to lower the left aileron and elevator. Air from behind is less able to get under the lowered surface.",
     change: "The wind is now from the right rear. Where should the yoke go in this 172?",
     answer: "Forward and left. Check that the right aileron and elevator are down. Reassess the wind relative to the airplane as the nose turns.",
     find: "taxi controls,dive away,quartering tailwind,quartering headwind",
@@ -418,7 +418,7 @@ export const reasoning = {
   },
   "runup": {
     question: "You check one magneto at a time. Engine speed drops 70 RPM on one and 130 on the other. Each drop is under the 150 RPM limit. What else do you need to check?",
-    why: "Each drop is under 150 RPM, but 130 − 70 = 60 RPM. That’s 10 RPM over the allowed difference. Investigate a rough or abnormal check before departure.",
+    why: "The difference between the two drops. Each drop is under 150 RPM, but 130 − 70 = 60 RPM. That’s 10 RPM over the allowed difference. Investigate a rough or abnormal check before departure.",
     change: "The engine runs smoothly with magneto drops of 90 and 130 RPM. Do they meet the 150 RPM limit per side and 50 RPM limit on the difference?",
     answer: "Both drops are within 150 RPM. Their difference is 40 RPM, within 50. The numbers pass these two tests. Follow the rest of the checklist for this airplane.",
     find: "mag drop,magneto check,150 rpm,50 rpm differential",

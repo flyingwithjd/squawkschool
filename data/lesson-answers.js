@@ -1,3 +1,5 @@
+import cues from "./cues/index.js?v=026efb1c50";
+import { applyCues } from "./cues/apply.js?v=026efb1c50";
 // Brief model answers for ungraded recall. Page IDs match lesson-prompts.js.
 // Reference links live with each page under Recap and sources.
 export const ANSWERS = {
@@ -360,3 +362,4 @@ export const ANSWERS = {
   "gl19/what": "“The closest airport is across that ridge. I haven’t confirmed we can clear it and stay clear of the clouds. I’m checking the weather, runway and fuel for the airport by the lake and the route home.”",
   "gl19/how": "At 60° off the runway, about 87% of the gust blows across it, nearly 14 kt. That exceeds your limit. At 30°, half blows across, only 8 kt. Airport B now fits the wind limit. Check the route and fuel before committing.",
 };
+applyCues(cues, "answer", ANSWERS);

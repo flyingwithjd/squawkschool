@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/gl18.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl18-01": {
     "Both errors put you higher than indicated": "From high pressure to low, look out below. The old setting makes the altimeter read too high. Cold air also squeezes the pressure levels closer together above the station, leaving you lower than the dial suggests.",
     "One error offsets the other": "Imagine updating the pressure setting first. The indicated altitude would drop. Even with that correction, colder air means fewer actual feet between pressure levels above the station. Both errors cost you terrain clearance."
@@ -65,3 +67,5 @@ export default {
     "Stay on north until you level the wings": "A lagging compass still moves. In the Northern Hemisphere it may first swing west as you turn right from north, then catch up toward east. Cross-check a properly set heading indicator."
   }
 };
+
+export default applyFeedback(notes, rev);

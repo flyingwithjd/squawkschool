@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/fl3.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl3-01": ["In private pilot slow flight, you reach the airspeed that worked yesterday. Today the stall horn sounds. Which response fits the task?","Reduce angle of attack and recover from the warning","Hold that airspeed and add power to maintain altitude","Respond to the warning promptly. Weight and configuration can change the speed at which it occurs. Once safe, reassess the setup with your instructor. The maneuver calls for flight just above the warning."],
@@ -42,3 +44,5 @@ export const diagrams = [
   ["fl10/other","worked","A turn to final runs wide",["fl3-14"]],
   ["gl3/left","leftturn","Left-turning tendencies",["fl3-16"]],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

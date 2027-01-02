@@ -124,7 +124,7 @@ export const reasoning = {
     why: "The airplane has inertia. Its speed over the ground barely changes at first, but a sudden drop in headwind reduces the flow over the wing. Lift can fall before the pilot sees much change in groundspeed.",
     change: "On climbout the wind changes from a 6 kt headwind to a 35 kt tailwind. Why compare 41 kt instead of 29?",
     answer: "The along-track wind reverses direction. Losing 6 kt of opposing wind and gaining 35 kt from behind makes a 41 kt swing. The airspeed response depends on how fast you cross that change.",
-    find: "headwind loss, tailwind gain, wind shear layer, TAF WS group, gust front, microburst, wind shear at night",
+    find: "headwind loss, tailwind gain, wind shear layer, TAF WS group, gust front, microburst, wind shear at night, go around for wind shear",
     source: "AIM 7-1-24 · AWH 19, 22, 27",
   },
   "mass": {
@@ -187,7 +187,7 @@ export const reasoning = {
   },
   "cloud": {
     question: "The cloud base stays at 1,800 ft above the airport. How could the report change from no ceiling to a ceiling at 1,800 ft?",
-    why: "Yes. At four eighths the layer is scattered. Increase coverage to five eighths and the same layer becomes broken, setting the ceiling if no lower ceiling exists. Cloud clearance still matters either way.",
+    why: "At four eighths the layer is scattered. Increase coverage to five eighths and the same layer becomes broken, setting the ceiling if no lower ceiling exists. Cloud clearance still matters either way.",
     change: "The next report replaces the cloud group with VV003. Can you count on being in the clear 300 feet above the station?",
     answer: "No. It means the observer or sensor can see 300 feet upward into a sky obscuration. The report gives an indefinite ceiling. It leaves the top unknown.",
     find: "sky cover,oktas,vertical visibility,VV003,indefinite ceiling,SCT BKN,cloud coverage",

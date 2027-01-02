@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/ad1.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "ad1-02": ["You keep thinking about an argument and miss the same item twice on the ramp. What would help most?","Stop the preflight and reassess whether you can focus on flying","Restart the checklist more slowly to make up for lost attention","A checklist catches the missed item. It can’t keep an unresolved worry from stealing attention again in flight. Delay if you can’t focus.","AIM 8-1-1 · PHAK 2"],
@@ -53,3 +55,5 @@ export const diagrams = [
   ["mn1/adm","mnemo","Think before reaching",["ad1-19"],{"draft":{"key":"attitudes","bySet":{"attitudes":{"open":[false,true],"lookup":[1]}}}}],
   ["mn1/adm","mnemo","Past luck and today’s risk",["ad1-20"],{"draft":{"key":"attitudes","bySet":{"attitudes":{"open":[false,false,true],"lookup":[2]}}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

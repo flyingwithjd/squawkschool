@@ -169,18 +169,18 @@ export const SCEN3 = {
       deb: "Attitude shows where the airplane is pointed. The other instruments help you check what it’s doing. Set, cross-check and adjust." },
   ],
   wx3: [
-    { id: "micro", t: "A sudden gain on final", reading: "wx3/shear", acs: ["PA.III.B.R3", "PA.VII.A.R4"], src: "AWH 19, 22 · AIM 7-1-24 · AFH 9 · Aircraft POH",
+    { id: "micro", t: "A sudden gain on final", reading: "wx3/shear", acs: ["PA.III.B.R3", "PA.VII.A.R4"], src: "AWH 19, 22 · AIM 7-1-24 · AFH 9 · C172S POH 4",
       set: "On final near a growing rain shower, you see streaks of rain evaporating before they reach the ground. Your airspeed suddenly gains 15 knots and the airplane rises above the approach path.",
       steps: [
         { q: "If you’ve just entered a microburst, what could follow that first gain?", o: [
-          ["A downdraft, then a shift to tailwind.", "best", "The initial headwind can raise airspeed before the downdraft and tailwind take it away. Discontinue the approach and immediately use the wind shear escape procedure for your airplane."],
+          ["A downdraft, then a shift to tailwind.", "best", "The initial headwind can raise airspeed before the downdraft and tailwind take it away. Go around immediately. Apply full power and follow your go-around procedure."],
           ["A downdraft, then a stronger headwind.", "poor", "Wind blows out from the center. Crossing through it can take you from a headwind to a tailwind just when you need the performance most."],
-          ["An updraft, then a gradual return to calm.", "poor", "A rise above the path doesn’t rule out a downdraft ahead. Evaporating rain and a sudden speed change are warnings to escape."]] },
+          ["An updraft, then a gradual return to calm.", "poor", "A rise above the path doesn’t rule out a downdraft ahead. Evaporating rain and a sudden speed change are warnings to go around now."]] },
         { q: "You’re safely clear. Tower still reports microburst alerts on the approach. What’s your plan?", o: [
           ["Stay well away and arrange a diversion.", "best", "Divert or wait well clear if fuel and conditions allow. Give Tower a report of what you encountered when it’s safe to do so."],
           ["Use a steeper approach over the shower.", "poor", "A steeper path can still take you through the downdraft and wind shift. Avoid the affected area."],
           ["Try again after a larger airplane lands.", "poor", "A preceding airplane’s landing tells you little about what your trainer could face a minute later."]] }],
-      deb: "A gain can be the first part of a severe loss. Avoid an approach into suspected microburst activity and use the aircraft’s escape procedure if encountered." },
+      deb: "A gain can be the first part of a severe loss. Stay away from suspected microburst activity. If you meet it on approach, go around immediately with full power and follow your go-around procedure." },
     { id: "wake2", t: "Next after a jet", reading: "wx3/wake", acs: ["PA.III.B.R3"], src: "AIM 7-4",
       set: "A large jet departs on your runway. You’re next, but you missed its rotation point and your trainer can’t match its climb. Tower offers an immediate departure.",
       steps: [

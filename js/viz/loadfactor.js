@@ -2,6 +2,7 @@
 // that bank changes the vertical acceleration before it changes the path.
 // 172SPHAUS-04 Fig 5-3 and section 2. Keep indicated values tied to
 // the table. Use calibrated speed for speed-squared calculations.
+// 172SPHAUS-05 and 172SPHBUS print the same KCAS but higher KIAS at 45° and 60°.
 import { frame, slider, chips } from "./base.js?v=026efb1c50";
 import { h, s } from "../core/util.js?v=026efb1c50";
 import { gold, ink, dim, blue, red, fine, muted, rad, box, tick, path, label, line, arrow, poly, many } from "./plot.js?v=026efb1c50";
@@ -27,40 +28,36 @@ export function turnLoad(bank, flaps, hold, cg="aft") {
 const X=b=>41+b*3.78, Y=n=>244-n*12;
 const trace=poly(Array.from({length:81},(_,i)=>[X(i),Y(level(i))]));
 const terrain=ridges(132,25)+line(0,109,360,109,muted,1,"5 4");
-// Compare both CG limits in the one flap row where the handbook values
-// differ. Between printed banks, only estimate calibrated speed.
+// Calibrated speed follows the load at every bank. Indicated speed has its
+// own fixed row and appears only where the handbook prints a value.
+// Compare both CG limits in the one flap row where the values differ.
 function stallPanel(bank,flaps,hold,aft) {
+  const row=(y,unit,cells,color)=>label(232,y,unit,dim,"start",14)+
+    label(343,y,cells.join("/"),color,"end",cells.length>1?16:18);
   if (hold && bank>60) return {
-    art:label(341,111,"Table ends",dim,"end",14)+label(341,145,"at 60°",aft.over?red:ink,"end",16),
+    art:row(122,"KCAS",["—"],dim)+row(150,"KIAS",["—"],dim),
     heading:aft.over?"Above the load limit":"Beyond the stall table",
     description:aft.over?"Above the load limit.":"No handbook stall speed above 60° of bank.",
     note:"The handbook table ends at 60°. Reduce bank to compare flap settings. Check maneuver and load limits in the airplane’s handbook."
   };
   const forward=flaps==="10"?turnLoad(bank,flaps,hold,"forward"):null;
-  const printed=aft.kias!=null;
-  const speed=row=>row.kias??Math.round(row.kcas);
-  const units=printed?"KIAS":"KCAS";
-  const title=label(341,111,printed?"Stall · KIAS":"Est. KCAS",dim,"end",14);
-  const art=forward?
-    label(245,132,"Aft CG",dim,"start",14)+label(341,132,speed(aft),ink,"end",17)+
-    label(245,154,"Fwd CG",dim,"start",14)+label(341,154,speed(forward),ink,"end",17):
-    label(341,145,speed(aft),ink,"end",21);
-  const unitsSpoken=printed?"knots indicated":"knots calibrated";
-  const source=printed?(hold?"POH at "+bank+"°":"POH at 1 G"):"Estimated stall speed";
+  const printed=aft.kias!=null, rows=forward?[aft,forward]:[aft];
+  const kcas=rows.map(r=>Math.round(r.kcas)), kias=rows.map(r=>printed?r.kias:"—");
+  const art=row(122,"KCAS",kcas,gold)+row(150,"KIAS",forward&&!printed?["—"]:kias,printed?ink:dim);
+  const source=printed?(hold?"POH at "+bank+"°":"POH at 1 G"):"Estimated";
   const contrast=forward?
-    "At 10° flaps, the forward CG limit gives a higher stall speed at the same load.":
-    "The rounded values match at both CG limits. Select 10° flaps to compare them.";
-  const calibration=forward?
-    Math.round(aft.kcas)+" KCAS aft and "+Math.round(forward.kcas)+" KCAS forward.":
-    Math.round(aft.kcas)+" KCAS.";
+    "Speeds read aft CG/forward CG. At 10° flaps, the forward limit gives a higher stall speed at the same load.":
+    "The rounded calibrated values match at both CG limits. Select 10° flaps to compare them.";
+  const charted=!printed?"The chart prints KIAS only at 0°, 30°, 45° and 60°.":
+    hold&&bank>30?"KIAS is from one 172S chart. Newer charts list higher KIAS here with the same KCAS.":
+    "KIAS is the approximate reading on the indicator.";
   return {
-    art:title+art,
-    heading:forward?
-      `${printed?"":"Estimated · "}Aft CG ${speed(aft)} ${units} · Forward CG ${speed(forward)} ${units}`:
-      `${source} · ${speed(aft)} ${units}`,
-    description:(printed?"Handbook stall speed ":"Estimated stall speed ")+speed(aft)+" "+unitsSpoken+
-      (forward?" at the aft CG limit and "+speed(forward)+" "+unitsSpoken+" at the forward CG limit.":" at both CG limits."),
-    note:contrast+" "+(printed?"Figure 5-3 gives "+calibration:"Choose a preset bank for the handbook’s indicated speed.")
+    art,
+    heading:forward?`${source} · Aft CG ${kcas[0]} KCAS · Forward CG ${kcas[1]} KCAS`:`${source} · ${kcas[0]} KCAS`,
+    description:(printed?"Handbook stall speed ":"Estimated stall speed ")+kcas[0]+" knots calibrated"+
+      (forward?" at the aft CG limit and "+kcas[1]+" knots calibrated at the forward CG limit.":" at both CG limits.")+
+      (printed?" Chart reading "+kias.join(" and ")+" knots indicated.":" No charted indicated speed at this bank."),
+    note:contrast+" "+charted
   };
 }
 function forces(bank,{n,vertical,over},panel) {
@@ -82,13 +79,13 @@ function forces(bank,{n,vertical,over},panel) {
     label(12,158,"Weight",ink,"start",15)+
     path("M12 141H55L80 "+(y+scale)+"H"+(x-7),dim,1.2)+
     label(10,17,"To stay",blue,"start",14)+label(10,37,"level",blue,"start",14)+
-    box(234,8,118,151,shadow,edge,7)+
-    label(341,24,"Load factor",dim,"end",14)+
-    label(341,46,n.toFixed(2)+" G",lift,"end",18)+
-    label(341,65,"Upward lift",dim,"end",14)+
-    label(341,83,supported+"% weight",blue,"end",14)+
-    line(246,90,340,90,fine,3.5)+line(246,90,246+94*vertical,90,blue,3.5)+
-    line(246,95,340,95,fine)+
+    box(222,6,130,156,shadow,edge,7)+
+    label(343,24,"Load factor",dim,"end",14)+
+    label(343,46,n.toFixed(2)+" G",lift,"end",18)+
+    label(343,65,"Upward lift",dim,"end",14)+
+    label(343,83,supported+"% weight",blue,"end",14)+
+    line(232,90,343,90,fine,3.5)+line(232,90,232+111*vertical,90,blue,3.5)+
+    line(232,96,343,96,fine)+
     panel.art;
 }
 function graph(bank,{n,limit,over},hold) {
@@ -111,7 +108,7 @@ function graph(bank,{n,limit,over},hold) {
 // the 10° row differs between the two center-of-gravity limits.
 function speedColumn(parent,onchange){
   const caption=h("caption"),table=h("table",{class:"stall-column"},caption,
-    h("thead",{},h("tr",{},...["Flaps","CG","KIAS","KCAS"].map(t=>h("th",{scope:"col"},t)))));
+    h("thead",{},h("tr",{},...["Flaps","CG","KCAS","KIAS"].map(t=>h("th",{scope:"col"},t)))));
   const selections=[];
   for(const [value,label] of [["up","Up"],["10","10°"],["30","30°"]]){
     const body=h("tbody"),split=value==="10";
@@ -122,7 +119,7 @@ function speedColumn(parent,onchange){
       const indicated=h("td"),calibrated=h("td");
       const tr=h("tr");
       if(!forward)tr.append(h("th",{scope:"rowgroup",rowspan:split?2:1},button));
-      tr.append(h("th",{scope:"row"},split?(forward?"Fwd":"Aft"):"Both"),indicated,calibrated);
+      tr.append(h("th",{scope:"row"},split?(forward?"Fwd":"Aft"):"Both"),calibrated,indicated);
       body.append(tr);
       rows.push({indicated,calibrated,data:forward?POH.forward10:POH[value]});
     }

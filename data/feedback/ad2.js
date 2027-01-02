@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/ad2.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "ad2-01": {
     "Predict, Prepare, Perform": "Imagine the ridge ahead starting to disappear. Perceive the lower clouds, process what they mean for terrain clearance, then perform by taking a safe way out while you have room. Check the result.",
     "Perceive, Plan, Postpone": "Once you perceive a hazard, process the consequences and alternatives. Postponing might be one good choice before takeoff. Perform means carrying out the choice that fits and checking how it works.",
@@ -88,3 +90,5 @@ export default {
     "Flight environment": "The worsening weather goes under Environment. Imagine the same forecast with nobody waiting. If turning back suddenly feels easier, you’ve identified the external pressure that the commitment adds."
   }
 };
+
+export default applyFeedback(notes, rev);

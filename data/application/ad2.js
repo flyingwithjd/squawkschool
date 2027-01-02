@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/ad2.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "ad2-14": ["You request a runway better aligned with the wind. Tower approves an intersection departure on it. Which runway distance should you check before accepting?","Distance from the intersection to the departure end","Distance from the runway threshold to the departure end","The wind problem improved, but the new starting point may cost you runway. Go back to Perceive in 3P. Verify the distance available and compare it with the takeoff you need before accepting.","PHAK 2, 11 · AIM 4-3-10"],
@@ -55,3 +57,5 @@ export const diagrams = [
   ["ad2/sbt","diversion","Fuel margin at Mill",["ad2-19"]],
   ["ad1/pave","mnemo","The urge to get home",["ad2-20"],{"draft":{"key":"pave","bySet":{"pave":{"open":[false,false,false,true]}}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

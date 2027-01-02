@@ -84,7 +84,7 @@ const byInput=new Map();
 for(const t of cases.glide){
   const [alt,wind,oak,elm]=labels(t);
   const gs=70+(wind==="Calm"?0:(wind.includes("headwind")?-1:1)*value(wind));
-  const inside=field=>60*value(field)/gs<value(alt)/700;
+  const inside=field=>value(field)<value(alt)/1000*1.5*gs/70;
   assert.equal(t.answer,inside(elm)?"Both fields":inside(oak)?"Oak Field only":"Neither field");
   for(const input of [alt,wind,oak,elm]){
     if(!byInput.has(input))byInput.set(input,new Set());
@@ -96,7 +96,7 @@ const [heightControl,windControl]=air.glide.controls;
 const exact=new Set();
 for(let alt=heightControl.min;alt<=heightControl.max;alt+=heightControl.step){
   for(let wind=windControl.min;wind<=windControl.max;wind+=windControl.step){
-    const scene=air.glide.scene({alt,wind}),distance=alt*(70+wind)/42000;
+    const scene=air.glide.scene({alt,wind}),distance=alt*(70+wind)*3/140000;
     for(const field of [3,6,9]){
       assert.equal(Math.sign(value(scene.title)-field),Math.sign(distance-field),"rounded across "+field+" NM");
       if(distance===field){
@@ -169,13 +169,13 @@ if(process.env.BROWSER)await diagramTest(async({p,open,press,fit})=>{
   const wind=glide.getByRole("slider",{name:"Along-track wind"});
   const alt=glide.getByRole("slider",{name:"Height above fields"});
   await key(wind,"ArrowLeft",4);
-  assert.match(await glide.getByRole("img").getAttribute("aria-label"),/480 ft, Short, Short/);
-  assert.match(await title(glide),/^3.6 NM/);
-  await key(alt,"ArrowLeft",5);
-  assert.match(await title(glide),/^2.98 NM/);
+  assert.match(await glide.getByRole("img").getAttribute("aria-label"),/200 ft, Short, Short/);
+  assert.match(await title(glide),/^3.2 NM/);
+  await key(alt,"ArrowLeft",2);
+  assert.match(await title(glide),/^3.0 NM/);
+  assert.match(await glide.locator(".expt-result").innerText(),/no height left/);
   await key(alt,"End");
   await key(wind,"End");
-  await key(wind,"ArrowLeft",2);
   assert.match(await title(glide),/^9.0 NM/);
   assert.match(await glide.locator(".expt-result").innerText(),/no height left/);
   await fit(glide);

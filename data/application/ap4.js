@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/ap4.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "ap4-02": ["From the opposite side of the runway you now face a red 33-15 sign. Where should you look for traffic on final to Runway 15?","To your right","To your left","The right-hand number points toward the Runway 15 threshold. An arrival to 15 approaches from beyond that end. Check both directions and get any required clearance before crossing.","AIM 2-3-8"],
@@ -58,3 +60,5 @@ export const diagrams = [
   ["ap4/learn","signs","Compare exit boundaries",["fg65-2"],{"initial":{"group":"loc","sign":"rbound"}}],
   ["ap1/prep","worked","Location and hold signs",["ap4t-01"],{"initial":0}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

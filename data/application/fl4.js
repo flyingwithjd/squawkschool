@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/fl4.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl4-13": ["You passed the stability check on speed and on path. Now a truck has stopped in your touchdown zone. What should you do?","Start a go-around and advise the tower if in contact","Continue to short final while checking whether it moves","A planned check is useful for judging stability. A conflict can end the approach at any height.","AFH 9"],
@@ -47,3 +49,5 @@ export const diagrams = [
   ["fl4/dec","bounce","When the mains hit hard",["fl4-20"]],
   ["fl4/dec","bounce","After the nosewheel strikes",["fl4-21"],{"draft":{"mode":"nose","t":74}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

@@ -17,7 +17,7 @@ export function compareLevels(course,tas){
 }
 
 function component(r){
-  if(r.wind.variable) return "Calm model";
+  if(r.wind.variable) return "No wind";
   if(Math.abs(r.head)<.5) return "Crosswind";
   return Math.round(Math.abs(r.head))+" kt "+(r.head<0?"tailwind":"headwind");
 }
@@ -40,7 +40,7 @@ export function mount(host){
     const best=rows.filter(r=>Math.round(r.gs)===Math.round(fastest));
     const label=(x,y,txt,sz,fill=INK,anchor="start",weight=500)=>T(g,x,y,txt,{size:sz,fill,anchor,weight,base:"middle"});
     const head=(x,txt,anchor)=>label(x,17,txt,11,GRAY,anchor);
-    head(inset,"Forecast");
+    head(inset,"Wind from");
     head(dial,narrow?"Hdg °T":"True hdg","middle");
     head(bar,span<150?"GS":"Groundspeed");
     head(right,"Time","end");
@@ -50,13 +50,11 @@ export function mount(host){
       if(quick) R(g,0,y,W,rh,{fill:"#ffe6a3",op:.05});
       L(g,0,y,W,y,{stroke:"#2b3b50",w:1});
       label(inset,mid-20,fmt(r.alt)+" ft",narrow?12:13,accent,"start",650);
-      label(inset,mid,r.code,narrow?13:15,INK);
-      const wind=r.wind.variable?"Light/var":bearing(r.wind.direction)+" "+r.wind.knots+" kt";
-      label(inset,mid+20,wind,11,GRAY);
-      if(!narrow&&r.wind.temp!=null){
-        const diff=r.wind.temp-(15-2*r.alt/1000);
-        label(inset+96,mid-8,r.wind.temp+" °C",12,INK);
-        label(inset+96,mid+13,"ISA "+(diff>=0?"+":"")+diff,11,GRAY);
+      const wind=r.wind.variable?"Calm":bearing(r.wind.direction)+" "+r.wind.knots+" kt";
+      label(inset,mid,wind,narrow?11:14,INK);
+      if(r.wind.temp!=null){
+        const diff=r.wind.temp-(15-2*r.alt/1000), temp=(r.wind.temp>0?"+":"")+r.wind.temp+" °C";
+        label(inset,mid+20,narrow?temp:temp+" · ISA "+(diff>=0?"+":"")+diff,11,GRAY);
       }
 
       // The course always runs up the display. The airplane crabs into
@@ -84,7 +82,7 @@ export function mount(host){
     });
 
     S.el.setAttribute("aria-label","True course "+bearing(tc)+". "+rows.map(r=>
-      fmt(r.alt)+" ft, "+r.code+", "+component(r)+", heading "+bearing(r.heading)+" true, "+
+      fmt(r.alt)+" ft, "+(r.wind.variable?"calm":"wind from "+bearing(r.wind.direction)+" true at "+r.wind.knots+" knots")+", "+component(r)+", heading "+bearing(r.heading)+" true, "+
       Math.round(r.gs)+" knots, "+Math.round(r.minutes)+" minutes").join(". "));
     // Compare the same forecast in both directions. Always use the
     // 12,000 ft row, even when reversing the course changes the winner.
@@ -93,7 +91,7 @@ export function mount(host){
     const why=turn?`Point the nose ${turn}° ${first.cross>0?"right":"left"} on the outbound leg to counter drift.`:
       "The headwind costs more time than the tailwind saves.";
     S.F.caption("12,000 ft · 60 NM each way",Math.round(first.minutes)+" min out · "+Math.round(back.minutes)+" min back");
-    S.F.explain(`White ticks mark calm speed, about <strong>${calm} min</strong> each way at ${tas} kt. ${why} Gold marks the fastest row. Blue arrows point downwind. We treat 9900 as calm and omit climb and descent. <strong>These are forecast levels.</strong> Choose a safe and legal cruising altitude separately. <span class="src">AWH 27.2 · PHAK 16</span>`);
+    S.F.explain(`White ticks mark calm speed, about <strong>${calm} min</strong> each way at ${tas} kt. ${why} Gold marks the fastest row. Blue arrows point downwind. We omit climb and descent. <strong>These are forecast levels.</strong> Choose a safe and legal cruising altitude separately. <span class="src">AWH 27.2 · PHAK 16</span>`);
   }
   return {destroy:()=>S.F.destroy()};
 }

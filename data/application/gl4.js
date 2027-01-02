@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/gl4.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl4x-13": ["Ground assigns Runway 27 via Alpha. You reach Runway 18 on the way and haven’t heard a crossing clearance. A landing pilot reports clear of 18. What should you do?","Hold short and ask Ground for the crossing clearance","Cross after checking both directions and report clear","A runway can be empty and still require a crossing clearance. Hold short and ask Ground before moving across the marking.","AIM 4-3-18 · 14 CFR 91.129(i)"],
@@ -122,3 +124,5 @@ export const diagrams = [
   ["gl5/perf","landing-length","Landing distance with a displaced threshold",["gl4t-06"]],
   ["gl4/radar","surveillance","Two airplanes squawking 1200",["gl4t-07"],{"draft":{"state":{"source":"selective"}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

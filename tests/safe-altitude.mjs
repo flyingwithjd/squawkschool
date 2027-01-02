@@ -14,6 +14,7 @@ for(let height=200;height<=700;height+=25)for(let across=0;across<=600;across+=2
   assert.ok(Math.abs(separation-Math.sqrt(across**2+height**2))<1e-8);
   assert.equal(Math.sign(delta),Math.sign(across**2+height**2-500**2));
 }
+assert.equal(altitudeCheck("boat",700,600).verdict,"421 ft of margin");
 if(process.env.BROWSER)await diagramTest(async({p,open,fit,press})=>{
   const f=await open("rg3/alt",".safe-altitude");
   const input=f.getByRole("slider",{name:"Height",exact:true});
@@ -40,7 +41,7 @@ if(process.env.BROWSER)await diagramTest(async({p,open,fit,press})=>{
     const strip=(await f.locator("svg.full text").allTextContents()).slice(-2);
     if(check.delta===0)assert.deepEqual(strip,["To boat 500 ft","At limit"]);
     if(a===25&&h===500){
-      assert.deepEqual(strip,["To boat 500.6 ft","0.6 ft beyond"]);
+      assert.deepEqual(strip,["To boat 500.6 ft","0.6 ft margin"]);
       assert.match(await f.locator("svg.full").getAttribute("aria-label"),/To boat 500\.6 ft/);
     }
     const [dx,dy,r]=await f.locator("svg").first().evaluate(svg=>{

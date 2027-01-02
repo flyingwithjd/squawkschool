@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/gl12.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl12-02": ["The TAF now reads FM122000 18008KT 2SM TSRA BKN015CB. You expect to arrive on the 12th at 2010Z. How should you treat the storms?","As part of the prevailing forecast at arrival","As a temporary risk for part of the hour","FM122000 starts a new set of prevailing conditions at 2000Z on the 12th. That’s ten minutes before your ETA. Plan a delay or another route well clear of the storms.","AIM 7-1 · AWH 27"],
@@ -47,3 +49,5 @@ export const diagrams = [
   ["gl11/ntsb","hangar-damage","Assess structural damage",["gl12-14"],{"draft":{"spar":true,"cost":24000}}],
   ["gl1/papers","certs","Flight manual and supplements",["gl12-15"],{"draft":{"paper":3,"field":0}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

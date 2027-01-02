@@ -34,16 +34,30 @@ export default {
 <details class="worked"><summary>Why does FAA Figure 15 also show <code>PROB40</code> and <code>BECMG</code>?</summary><p>That figure includes older example groups. Read <code>PROB40</code> as a 40% chance, and <code>BECMG</code> as a change during the stated period. The NWS uses <code>PROB30</code> for probability and excludes <code>BECMG</code>. You may encounter the other groups in international or military forecasts. <span class="src">AIM 7-1 · AWH 27</span></p></details>`,
       viz: [{ type: "metar", opts: { kind: "taf", kinds: ["taf"] } }, { type: "experiment", opts: { id: "timing" } }],
       kdr: { k: "An FM group replaces the prevailing forecast. TEMPO changes only the elements it lists.", d: "On day 11 the TAF shows 10006KT P6SM SCT020 TEMPO 1112/1114 3SM BR BKN008 FM111500 16012G22KT P6SM SCT040 BKN090. Brief the wind at 13Z and 15Z.", r: "A temporary drop in visibility can cover your whole approach. Check every group that overlaps your arrival.", codes: ["PA.I.C.K2c"] } },
-    { id: "fb", label: "Winds aloft · PHAK 13", title: "Winds aloft forecast",
-      body: `<p><strong>Match the forecast to your flight.</strong> In a [[winds aloft]] table, check the time marked <code>VALID</code> and the <code>FOR USE</code> interval. Find the station row and follow it to the flight altitude. Blank slots matter. Skipping one can give you the wind thousands of feet too high.</p>
-<p>Read <code>2321-04</code> in pairs. From <strong>230° true</strong> at 21 kt, temperature −4 °C. On a course of 230° true the wind is directly against you. On the return it’s behind you. Use the same north reference for both wind and course. <span class="src">AWH 27</span></p>
-<h3>Light wind, fast wind and missing numbers</h3>
-<ul><li>Read <code>9900</code> as light and variable, under 5 kt. Check for this code before the high-speed rule.</li>
-<li>If the first pair is 51–86, subtract 50 before multiplying by 10 for degrees true. Add 100 to the wind speed. <code>731960</code> gives 230° at 119 kt and −60 °C. Above 24,000 ft the minus sign is understood. A decoded 199 kt can mean 199 kt or more.</li>
-<li>Subtract the station elevation from the forecast altitude. The table omits winds for levels within 1,500 ft of the station elevation and temperatures for levels within 2,500 ft. The 3,000 ft column never gives temperature. At Amarillo the 6,000 ft level is roughly 2,400 ft above the station. You get the wind alone.</li></ul>
-<p>These are separate samples from FAA Figure 17 and the Aviation Weather Handbook. The table uses feet for the low levels. The 39,000 ft column represents flight level 390. <span class="src">PHAK 13 · AWH 27</span></p>`,
-      viz: { type: "metar", opts: { kind: "fb", kinds: ["fb"] } },
-      kdr: { k: "Winds aloft come from the direction shown in degrees true. Compare them with your true course.", d: "Decode 2321-04. Sketch the wind arrow beside a course of 230° true, then reverse the course.", r: "Skipping a blank column can put the wind for a different altitude into your fuel plan.", codes: ["PA.I.C.K2e"] } },
+    { id: "fb", label: "Winds aloft · AWH 27 · PHAK 13", title: "Winds aloft forecast",
+      body: `<p><strong>Get your [[winds aloft]] from a forecast map or from Flight Service.</strong> The wind at cruise altitude sets your heading, groundspeed and fuel burn. The temperature tells you how well the airplane will perform and where ice could form. The old coded text table, the FB forecast, ended in November 2026. <span class="src">Aviation Weather Center · AWH 27.2 · PHAK 11, 16</span></p>
+<h3>Where to get winds and temperatures aloft</h3>
+<ul><li><strong>Forecast map.</strong> Open the <a href="https://aviationweather.gov/gfa/#winds" target="_blank" rel="noopener">Winds</a> and <strong>Temperature</strong> views in Graphical Forecasts for Aviation ([[GFA]]) on the Aviation Weather Center site. This is the source the weather service recommends.</li>
+<li><strong>Flight Service.</strong> A standard briefing includes winds aloft for your planned altitude. The briefer estimates values between forecast levels. Ask for temperatures aloft, which come on request. You can also self-brief at 1800wxbrief.com. <span class="src">AIM 7-1-5 · FAA Flight Service</span></li>
+<li><strong>Planning software.</strong> Flight planning apps import winds and temperatures from computer weather models. Two apps using different models can disagree, so leave a margin in your fuel plan. <span class="src">AWH 27.2</span></li></ul>
+<h3>Read the forecast map</h3>
+<p><strong>Set the altitude and the time first.</strong> The level slider steps every 3,000 ft above sea level up to 30,000 ft. It counts in hundreds of feet, so <code>090</code> means 9,000 ft MSL. Move the time slider to the hour you’ll be on that leg. Hourly forecasts reach about 18 hours ahead, and the extended range reaches four days. <span class="src">AWC GFA Help</span></p>
+<p>The <code>Max</code> setting shows the strongest wind at any altitude over each point. That can be the jet stream far above you. Select the level nearest your cruise altitude before you write down a wind.</p>
+<p>Color shows wind speed. Each <a href="/lesson/gl7/press">wind barb</a> has a shaft that points toward where the wind comes from. Add 10 kt for each full barb, 5 kt for a half barb and 50 kt for a pennant. Zoom in for more barbs along your route. On the temperature view, read the units in the legend, because the map can display Celsius or Fahrenheit. <span class="src">AWC GFA Help</span></p>
+<h3>Put the numbers to work</h3>
+<p><strong>Compare the wind with your true course.</strong> Forecast winds aloft give the direction the wind blows from, in degrees true, with speed in knots. Suppose the 9,000 ft forecast is from 230° true at 21 kt. On a course of 230° true it’s a direct headwind. At 110 kt true airspeed you make 89 kt over the ground. Turn around to 050° and the same wind pushes you along at 131 kt. If your course is magnetic, convert one of them so both use the same north. <span class="src">AIM 7-1-5 · PHAK 16</span></p>
+<p>Flying between two levels? Estimate the wind in between. If the wind is from the west at 16 kt at 6,000 ft and 28 kt at 9,000 ft, plan on about 22 kt at 7,500 ft. Read the forecast again where your route turns or the pattern on the map changes. <span class="src">AIM 7-1-5 · PHAK 16</span></p>
+<p><strong>Use the temperature too.</strong> Air warmer than standard lowers performance. Air near or below freezing combined with visible moisture can put ice on the airplane. Find where the forecast crosses 0 °C and keep clear of clouds and precipitation there. <span class="src">PHAK 11, 12</span></p>
+<h3>Legacy FB table for the knowledge test</h3>
+<p>The National Weather Service stopped issuing the coded FB table for the contiguous U.S., Alaska and Hawaii on November 3, 2026. The ACS still names it, and the FAA is phasing it out of knowledge tests during the first quarter of 2027. Learn to decode it for the test and use a current source for flight planning. <span class="src">ACS PA.I.C.K2e · Aviation Weather Center</span></p>
+<p>The header gives a <code>VALID</code> time and a <code>FOR USE</code> interval. Find the station row and follow it to the altitude column. Blank slots hold their place. Skipping one gives you the wind for the wrong altitude.</p>
+<p>Read <code>2321-04</code> in pairs. The wind is from <strong>230° true</strong> at 21 kt and the temperature is −4 °C. <span class="src">AWH 27.2</span></p>
+<ul><li>Read <code>9900</code> as light and variable, under 5 kt. Look for this code before applying the high-speed rule.</li>
+<li>If the first pair is 51–86, subtract 50 and multiply by 10 for degrees true. Add 100 to the speed. <code>731960</code> gives 230° at 119 kt and −60 °C. Above 24,000 ft the minus sign is left off. A decoded 199 kt means 199 kt or more.</li>
+<li>The table omits wind for levels within 1,500 ft of the station elevation and temperature within 2,500 ft. The 3,000 ft column has no temperature. At Amarillo the 6,000 ft level is about 2,400 ft above the station, so you get the wind alone.</li></ul>
+<p>The practice decoder uses separate samples from FAA Figure 17 and the Aviation Weather Handbook. <span class="src">PHAK 13 · AWH 27.2</span></p>`,
+      viz: { type: "metar", after: "end", opts: { kind: "fb", kinds: ["fb"] } },
+      kdr: { k: "Get winds aloft from the GFA map or Flight Service. Directions are true, so compare them with your true course.", d: "The forecast wind is from 230° true at 21 kt. Sketch it beside a course of 230° true, then reverse the course.", r: "The Max setting on the wind map can show a jet stream wind far above your altitude. Set the level and time first.", codes: ["PA.I.C.K2e"] } },
     { id: "adv", label: "Inflight advisories · PHAK 13; AWH 26", title: "Will the hazard reach your route?",
       body: `<p>Check <strong>where, when and how high</strong>. If a 6,500 ft route is outside an advisory at 15Z but inside at 18Z, how would you plan for a 17Z crossing?</p>
 <p>In the lower 48, the [[G-AIRMET]] replaced the old text [[AIRMET]]. Compare the forecast times on either side of your crossing. <strong>Plan for the hazard between snapshots</strong> if it appears at either end, unless more specific timing is given. Forecast times are at most three hours apart. Look for extra snapshots in the first six hours. A new set comes out every six hours, with updates as needed. <span class="src">AWH 26 · NWS SCN 24-92</span></p>
@@ -59,15 +73,15 @@ export default {
       viz: [{ type: "worked", opts: { example: "gl8/adv" } }, { type: "storm-time" }],
       kdr: { k: "Between G-AIRMET forecasts, plan for hazards shown on either map along your route unless more precise timing is given.", d: "Moderate turbulence is forecast west of the ridge at 15Z and over it at 18Z. How would you plan for a 17Z crossing?", r: "A Convective SIGMET can expire while storms still block the route. Check the next bulletin and current reports.", codes: ["PA.I.C.K2g", "PA.I.C.K2d", "PA.I.C.R1c"] } },
     { id: "pirep", label: "PIREPs and in-cockpit weather · PHAK 13", title: "PIREPs: pilot weather reports",
-      body: `<p>You’re considering a 5,000 ft crossing. A nearby pilot report ([[PIREP]]) includes <code>/OV ABC090020 /TM 1645 /FL065 /TP C172</code> and <code>/TB LGT-MOD 040-060</code>. Should you ignore it because that’s 1,500 ft higher? Find the <code>/TB</code> group before you decide.</p>
-<p>Locate <code>/OV</code> for position, <code>/TM</code> for encounter time, <code>/FL</code> for initial encounter altitude and <code>/TP</code> for aircraft type. Start at the ground radio station ([[VOR]]) marked <code>ABC</code>. Trace the line going east from the station. That direction, <code>090</code> degrees magnetic, names the [[radial]]. The last three digits, <code>020</code>, put the pilot 20 nautical miles along it. The airplane could be heading any direction.</p>
-<p>At 1645 UTC this Skyhawk was descending from 6,500 ft MSL. The call could come later. Other reports can give a position relative to an airport or along a route. The <strong>turbulence layer</strong> runs from 4,000 to 6,000 ft MSL, right through your planned altitude. <span class="src">AWH 24.5</span></p>
+      body: `<p>You’re considering a 5,000 ft crossing. A nearby pilot report ([[PIREP]]) includes <code>/OV ABC090020 /TM 1645 /FL065 /TP C172</code>, <code>/WX FV05SM HZ</code> and <code>/TB LGT-MOD 040-060</code>. Should you ignore it because that’s 1,500 ft higher? Find the <code>/TB</code> group before you decide.</p>
+<p>Locate <code>/OV</code> for position, <code>/TM</code> for encounter time, <code>/FL</code> for the altitude where the pilot first met the reported weather and <code>/TP</code> for aircraft type. Start at the ground radio station ([[VOR]]) marked <code>ABC</code>. Trace the line going east from the station. That direction, <code>090</code> degrees magnetic, names the [[radial]]. The last three digits, <code>020</code>, put the pilot 20 nautical miles along it. The airplane could be heading any direction.</p>
+<p>At 1645 UTC this descending Skyhawk first met haze at 6,500 ft MSL, with 5 statute miles of flight visibility. <code>/FL065</code> records that first encounter, even if the call came later and lower. Each layer below it carries its own heights. The <strong>turbulence layer</strong> runs from 4,000 to 6,000 ft MSL, right through your planned altitude. Other reports can give a position relative to an airport or along a route. <span class="src">AWH 24.5</span></p>
 <p>Compare the bases too. In this report, <code>/SK BKN035-TOP055</code> puts the broken layer between 3,500 and 5,500 ft MSL. A nearby METAR gives heights above the station. Check the terrain and your way out before you commit to a crossing.</p>
 <h3>What would help the next pilot?</h3>
 <p>You can report turbulence from a light airplane. Include the type. A Cessna 172 and a transport jet may experience the same air differently. Tell ATC or Flight Service what happened in plain language. Try this separate example. “Ten miles west of Summit at 1630 Zulu, Skyhawk, moderate turbulence between four and six thousand on descent.” Add how long it lasted and what it did to the airplane. Even a smooth ride in an area of forecast turbulence is worth reporting.</p>
 <p><code>UA</code> marks a [[routine pilot report]]. <code>UUA</code> flags an [[urgent pilot report]], for instance severe turbulence, severe icing, hail or volcanic ash. For low-level wind shear within 2,000 ft of the surface, report the airspeed change if known. Flight Service treats that wind shear report as urgent if the airspeed fluctuates by at least 10 kt or you can’t give a value. Fly the airplane first and report promptly when able. <span class="src">AIM 7-1-18 · FAA JO 7110.10, Ch 8 · AWH 24</span></p>
 <p>Cross-check reports with your briefing. Cockpit NEXRAD can lag behind a storm. Use it to <a href="/lesson/gl8/sources">plan a wide detour</a> early. <span class="src">AIM 7-1-9</span></p>`,
-      kdr: { k: "A PIREP’s /FL gives the initial encounter altitude. Check /TB for the reported turbulence layer.", d: "Your Skyhawk met moderate turbulence on descent through 6,000 to 4,000 ft MSL, 10 NM west of Summit at 1630Z. Give a short pilot report.", r: "A jet’s smooth ride can be misleading in a trainer. Check aircraft type as well as time and altitude.", codes: ["PA.I.C.K4", "PA.I.C.R2a", "PA.I.C.K2a", "PA.I.C.R2c"] },
+      kdr: { k: "A PIREP’s /FL gives the altitude where the weather was first met. Read /TB for the heights of a turbulence layer.", d: "Your Skyhawk met moderate turbulence on descent through 6,000 to 4,000 ft MSL, 10 NM west of Summit at 1630Z. Give a short pilot report.", r: "A jet’s smooth ride can be misleading in a trainer. Check aircraft type as well as time and altitude.", codes: ["PA.I.C.K4", "PA.I.C.R2a", "PA.I.C.K2a", "PA.I.C.R2c"] },
       viz: { type: "metar", opts: { kind: "pirep", kinds: ["pirep"] } } },
     { id: "scn", label: "Flight decisions", title: "When the forecast changes",
       body: `<p>In each situation, name the cue that would make you change course or delay. Choose an action. Then compare it with the next report or the view outside. Would you still make the same call?</p>`,
@@ -134,8 +148,8 @@ export const reasoning = {
     source: "AWH 11, 25, 27",
   },
   "pirep": {
-    question: "A Skyhawk starts a descent at 6,500 ft and reports turbulence. You plan to fly at 5,000 ft. Which part of the pilot report tells you whether you’ll cross the rough layer?",
-    why: "A report can cover several layers and the call can come later. The initial altitude was 6,500 ft MSL. The turbulence group puts light to moderate turbulence between 4,000 and 6,000 ft MSL, including 5,000 ft.",
+    question: "A descending Skyhawk first meets haze at 6,500 ft and also reports turbulence. You plan to fly at 5,000 ft. Which part of the pilot report tells you whether you’ll cross the rough layer?",
+    why: "Read the turbulence group. The report’s main altitude, 6,500 ft MSL, marks where the pilot first met weather. The turbulence group puts light to moderate turbulence between 4,000 and 6,000 ft MSL, including 5,000 ft.",
     change: "Two aircraft report different rides at the same spot. A jet was smooth at 15,000 ft. A Skyhawk at 5,000 ft reports moderate turbulence ten minutes later. You fly a trainer at 5,500 ft. Which carries more weight?",
     answer: "The recent trainer report is closer in altitude, time and aircraft type. Plan for a rough ride in that region and look for safer options. One smooth report higher up cannot resolve the risk below.",
     find: "pilot report decoding,UA UUA,PIREP altitude turbulence,/TB,/FL,pilot report,submit a PIREP,give a PIREP,file a PIREP,make a pilot report,report turbulence",
@@ -179,8 +193,8 @@ export const reasoning = {
     why: "The scan, the combined picture and cockpit reception happen at different times. The display can receive a brand-new transmission carrying a return from much earlier.",
     change: "The display age resets to zero when a mosaic is built at 1609Z. The storm was scanned at 1600Z. How old is the radar return at that moment?",
     answer: "It’s already nine minutes old. The cell could have moved or grown since the scan. Compare times, seek current reports and divert well clear before options narrow.",
-    find: "mosaic scan delay, 122.2 en route flight service, FIS-B weather latency",
-    source: "AIM 4-2-14 · AIM 7-1-9 · NTSB SA-017",
+    find: "mosaic scan delay, 122.2 en route flight service, RCO decommissioned, Flight Service frequency, FIS-B weather latency",
+    source: "AIM 4-2-14 · AIM 7-1-9 · NTSB SA-017 · FAA Flight Service",
   },
   "brief/2": {
     question: "It’s 20Z and you plan to depart at 02Z the next day. Is departure still far enough away for an outlook briefing?",
@@ -225,11 +239,11 @@ export const reasoning = {
     source: "AWH 27",
   },
   "fb": {
-    question: "The forecast for Denver at 9,000 ft reads 2321-04. How would you read the wind direction, speed and temperature aloud?",
-    why: "Read 23 as “from 230° true” and 21 as 21 knots. The −04 is the temperature, −4 °C. If you’re flying at 110 kt true airspeed directly into that wind, you’ll make 89 kt over the ground. Turn around and you’ll make 131 kt.",
+    question: "You open the winds aloft map to plan a flight at 9,000 ft. Where do you get that forecast today, and what do you set before reading a wind?",
+    why: "Use the Winds view in Graphical Forecasts for Aviation (GFA), or ask Flight Service. Set the map to 9,000 ft and to the time you’ll fly. The Max setting shows the strongest wind at any altitude, which can be far above you.",
     change: "Fly two 90 NM legs at 110 kt true airspeed, first into a 21 kt headwind and then with a 21 kt tailwind. Ignoring climb and descent, is that faster or slower than 180 NM in calm air?",
     answer: "Slower. You spend more time fighting the wind than it spends helping you. Allow about 61 minutes out plus 41 back, roughly 102 minutes. In calm air 180 NM at 110 kt takes about 98 minutes. Recalculate the fuel for both legs.",
-    find: "FB winds aloft, winds and temperatures aloft, headwind versus tailwind, 9900, wind forecast, groundspeed time",
-    source: "AWH 27 · PHAK 16",
+    find: "winds aloft, winds and temperatures aloft, GFA winds, where to get winds aloft, FB winds aloft discontinued, legacy FB, headwind versus tailwind, 9900, wind forecast, groundspeed time",
+    source: "AWC GFA Help · AIM 7-1-5 · PHAK 16",
   },
 };

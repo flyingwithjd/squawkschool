@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/gl9.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl9-38": ["A door pops open after liftoff. Everyone is secured, the trainer handles normally and its checklist doesn’t call for an immediate landing. Which return fits the AFH advice?","Climb to pattern altitude and fly a normal circuit","Turn back early at low altitude to shorten the circuit","The noise can make a rushed landing seem attractive. Keep everyone belted, protect airspeed and fly the normal pattern. Follow your airplane’s procedure and secure the door on the ground.","AFH Ch 18"],
@@ -130,3 +132,5 @@ export const diagrams = [
   ["vs1/marked","vspeeds","Flap limits at 95 knots",["gl9t-01"],{"initial":{"focus":"vfe","speed":95}}],
   ["fl2/att","trim-pressure","Holding pitch with the yoke",["gl9t-06"]],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

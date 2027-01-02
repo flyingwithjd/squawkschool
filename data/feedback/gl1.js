@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/gl1.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl1-01": {
     "Fuselage, wings, ailerons, flaps, engine": "Count the wings as one group, ailerons and flaps included. That leaves room for the whole tail assembly, called the empennage, and the landing gear. The engine and propeller belong to the powerplant.",
     "Cockpit, wings, tail, wheels, propeller": "Think in whole assemblies. The cockpit sits inside the fuselage, the wheels belong to the landing gear, and the propeller belongs to the powerplant. The name for the whole tail is empennage.",
@@ -552,3 +554,5 @@ export default {
     "The date on the pilot’s original solo endorsement": "That endorsement covered flying alone as a student. For passengers tonight, match the planned hours to the pilot’s last 90 days of takeoffs and landings. The night passenger rule requires qualifying landings to a full stop."
   }
 };
+
+export default applyFeedback(notes, rev);

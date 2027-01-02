@@ -125,7 +125,7 @@ export function mount(host,{beacon=false,initial={}}={}){
     svg.setAttribute("aria-label",left+". Heading "+deg(hdg)+". "+mode+" "+right+". "+head+".");
     for(const q of [position,heading,course])if(q)q.input.setAttribute("aria-valuetext",deg(q.value));
     F.caption(title,desc);
-    F.explain("<p>"+msg+"</p><p class='assumptions'>Tap the left plot to move the airplane. Magnetic north is up on the plot. "+(beacon?"The nose is always at the top of both instrument views.":"Gold marks the selected course. "+(cdi?"Each dot is 2°. ":"")+"Full scale is 10° here.")+"</p>");
+    F.explain("<p>"+msg+"</p><p class='assumptions'>Tap the left plot to move the airplane. Magnetic north is up on the plot. "+(beacon?"The nose is always at the top of both instrument views.":"Gold marks the selected course. "+(cdi?"Each dot is 2°. ":"Each dot on this two-dot scale is 5°. ")+"Full scale is 10° here.")+"</p>");
   }
   draw();
   return F;

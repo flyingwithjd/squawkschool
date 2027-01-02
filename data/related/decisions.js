@@ -1,7 +1,7 @@
 // These are reading links. A fourth field selects a one-based diagram pane.
 export default {
   "gl7/circ": [
-    ["gl8/fb", "Why can the windsock disagree with the wind I’ll fly through?", "Surface friction can slow and turn the wind at the runway. For cruise, check the forecast along your route at your altitude. Here DEN at 9,000 ft gives wind from 230° true at 21 kt.", 1, {"group":"2321-04"}],
+    ["gl8/fb", "Why can the windsock disagree with the wind I’ll fly through?", "Surface friction can slow and turn the wind at the runway. For cruise, use the forecast along your route at your altitude. This legacy test sample for Denver at 9,000 ft gives wind from 230° true at 21 kt.", 1, {"group":"2321-04"}],
     ["gl7/press", "Does the shaft on a station plot point where the wind is going?", "It points toward the source. A shaft extending east means wind from 090° true, blowing west. Here two long barbs and a short one add up to 25 kt.", 2]
   ],
   "gl7/press": [
@@ -73,7 +73,7 @@ export default {
   ],
   "gl8/fbcalc": [
     ["wx2/wca", "Why can’t I count on the tailwind home to repay the headwind out?", "You spend more time in the headwind than in the tailwind. Change Course from 360° to 180° to see groundspeed rise from 90 to 130 kt. Two equal legs still take longer than in calm air.", 1, {"from":0, "kt":20}],
-    ["gl8/fb", "Why should I check the station and altitude before comparing forecast winds?", "Compare AMA at 6,000 ft with DEN at 9,000 ft. Wind changes from 270° at 14 kt to 230° at 21 kt. With both location and height changing, you can’t isolate the effect of climbing over AMA.", 1, {"group":"2714"}]
+    ["gl8/fb", "Why should I check the station and altitude before comparing forecast winds?", "In this legacy sample, compare AMA at 6,000 ft with DEN at 9,000 ft. Wind changes from 270° at 14 kt to 230° at 21 kt. With both location and height changing, you can’t isolate the effect of climbing over AMA.", 1, {"group":"2714"}]
   ],
   "gl8/sources": [
     ["gl8/obs", "Why could fresh radar still miss low precipitation?", "The beam samples higher air as range increases. At 90 NM the lower edge here is about 5,400 ft above the antenna. A shower topping out at 4,000 ft above the antenna can pass entirely underneath.", 2],
@@ -100,7 +100,7 @@ export default {
   ],
   "gl8/obs": [
     ["gl7/cloud", "Why can’t I read the ceiling from a bright satellite image?", "A satellite sees the cloud tops. For a ceiling you need cloud coverage and base height from below. Change the lower layer from scattered to broken while keeping its height fixed.", 3],
-    ["gl8/pirep", "Can I use a pilot report from 6,500 ft if I’ll fly at 5,000 ft?", "Read the whole report. Here /FL065 gives the initial encounter altitude, but the airplane was descending. The /TB group places turbulence from 4,000 to 6,000 ft MSL, including your altitude.", 1, {"group":"/FL065"}]
+    ["gl8/pirep", "Can I use a pilot report from 6,500 ft if I’ll fly at 5,000 ft?", "Read the whole report. Here /FL065 marks where the descending pilot first met haze. The /TB group places turbulence from 4,000 to 6,000 ft MSL, including your altitude.", 1, {"group":"/FL065"}]
   ],
   "gl8/atcwx": [
     ["gl8/sources", "Why might ATC and my tablet show different storm positions?", "Different scans and update times can put a moving storm in different places on two displays. Compare Radar scan, Mosaic and Now. Even a new picture can contain old data. Give storms plenty of room."]
@@ -217,7 +217,7 @@ export default {
     ["gl17/alc", "How could a cold remedy affect tomorrow morning’s flight?", "Some cold medicines slow reactions well after you feel better. Compare active ingredients and FAA guidance. The label’s dosing interval alone can’t tell you when it’s safe to fly. Consider the illness too.", 2, {"product":"first"}]
   ],
   "rg3/alt": [
-    ["gl9/terrain", "Why consider the wind when deciding whether I’m high enough over rough ground?", "In this straight glide, 3,000 ft above the fields gives 5 NM in calm air. A 20 kt headwind cuts that to about 3.6 NM. Leave extra height to turn, clear obstacles and set up the landing.", 1, {wind:-20}]
+    ["gl9/terrain", "Why consider the wind when deciding whether I’m high enough over rough ground?", "In this straight glide, 3,000 ft above the fields gives 4.5 NM in calm air. A 20 kt headwind cuts that to about 3.2 NM. Leave extra height to turn, clear obstacles and set up the landing.", 1, {wind:-20}]
   ],
   "rg3/scn": [
     ["gl14/calc", "Why check the fuel plan again when a delay changes my arrival time?", "Recheck the winds and whether you’ll fly at night. For VFR in an airplane, § 91.151 requires fuel at departure to reach the first intended landing plus at least 30 minutes by day or 45 at night at normal cruise. Switch to Night to see the extra 2 gallons at 8 gal/h.", 1, {"mode":"fuel", "gph":8, "gs":80}]
@@ -267,7 +267,7 @@ export default {
     ["gl9/kinds", "Why consider landing before the problem gets any worse?", "Compare Running rough with Power lost. A precautionary landing while the engine still runs can preserve a choice of where and when to land. Once power is gone, you’re limited to gliding distance."]
   ],
   "em1/fly": [
-    ["gl9/terrain", "Why does a glide chart give me more range than I might actually use?", "Here the line runs to ground level in a straight glide. A headwind cuts that distance. You also need height to turn, clear obstacles and line up. A field at the edge leaves no margin.", 1, {"alt":3600}]
+    ["gl9/terrain", "Why does a glide chart give me more range than I might actually use?", "Here the line runs to ground level in a straight glide. A headwind cuts that distance. You also need height to turn, clear obstacles and line up. A field at the edge leaves no margin.", 1, {"alt":4000}]
   ],
   "em1/to": [
     ["gl9/eft", "Why can the runway look close but still be out of reach behind me?", "In this example, 300 ft lasts just 18 seconds. Subtract four seconds to react and you’ve turned only 42° when you reach the ground. After a failure just airborne, protect airspeed and land ahead, avoiding hazards.", 2]
