@@ -111,7 +111,8 @@ function simulate({ perDay = 10, every = [1], after = 30, cap = REVIEW_MAX, seed
       }
       Date.now = realNow;
     } else {
-      const set = attend < 1 && rand() > attend ? [] : reviewSet({ now, max: cap });
+      let set = reviewSet({ now, max: cap });
+      if (attend < 1) set = set.slice(0, Math.round(set.length * attend));
       assert.ok(set.length <= cap);
       doReviews(set, now);
       let n = 0;

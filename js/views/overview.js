@@ -113,7 +113,7 @@ export function home(host) {
   const g = h("div", { class: "grid g2 now-cards" });
   const blindLabel = `<span class="label">Blind spots${studyInfo("blind")}</span>`;
   // Offer the check for a lesson just finished, unless it predates this tracking.
-  const owed = uncheckedConcepts().filter(c => lessonDone(c.unit) && !S().priorRead?.[c.unit] && !S().lessons[c.unit]?.fin);
+  const owed = uncheckedConcepts().filter(c => lessonDone(c.unit) && !S().lessons[c.unit]?.fin);
   const owedUnit = owed.at(-1)?.unit;
   g.innerHTML = `<div class="cell" id="ready-card"><span class="label">Course readiness${studyInfo("course")}</span><div class="num">${core.mastered || core.seen}<small>of ${core.total} topics ${core.mastered || !core.seen ? "mastered" : "checked"}</small></div>
     ${levelBar(core)}${levelLegend(core)}

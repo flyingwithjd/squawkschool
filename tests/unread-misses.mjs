@@ -89,7 +89,7 @@ await diagramTest(async({p,press})=>{
   // Being unsure of a correct answer recommends study, but isn't a miss.
   const uncertain=historyFor({answers:1,miss:0});
   const first=Object.values(uncertain.items)[0];
-  first.h[0].c="unsure"; first.h[0].q=4; first.rw=0;
+  first.h[0].c="unsure";
   await reset(uncertain,"/guide/");
   await p.locator("#sg-rec .sg-row").first().waitFor();
   assert.equal(await p.locator('#sg-rec a[href="/blindspots"]').count(),0);

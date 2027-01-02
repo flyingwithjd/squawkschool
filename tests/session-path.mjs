@@ -6,7 +6,7 @@ const version=readFileSync(new URL("../index.html",import.meta.url),"utf8").matc
 const load=p=>import("../"+p+".js?v="+version);
 const { S,reset }=await load("js/core/store");
 const { buildSession,sessionRows,currentSession,SESSION_REVIEW, SESSION_CATCH_UP, moreReviews, extendSession }=await load("js/core/study-session");
-const { pagesOf,plan,cpMark,cpState,pageIds,nextStep }=await load("js/core/flow");
+const { pagesOf,cpMark,nextStep }=await load("js/core/flow");
 const { ORDER }=await load("data/catalog");
 const { review, HOUR }=await load("js/core/srs");
 const { dueIds }=await load("js/core/progress");
@@ -57,20 +57,6 @@ assert.equal(sessionRows(scheduled)[0].detail,"Review set complete");
 S().studySession=extendSession(scheduled);
 assert.equal(currentSession().review.length,SESSION_CATCH_UP+2);
 assert.match(sessionRows(S().studySession)[0].detail,/2 questions left/);
-// The only trace of a former four-question check may be the draft itself.
-reset();
-const lid="gl2", key="check2";
-const pages=pagesOf(lid);
-const read=pages.slice(0,1+pages.findIndex(s=>s.id==="refuel")).map(s=>s.id);
-const ls=S().lessons[lid]={read};
-const [first,...left]=pageIds(lid,"refuel").slice(0,4);
-review(first,{ok:true,conf:"sure"});
-ls.checksInProgress={[key]:{end:"refuel",size:4,previous:[{id:first,ok:true}],left,time:Date.now()}};
-assert.equal(nextStep().kind,"resume");
-assert.equal(sessionRows(buildSession())[0].href,"/lesson/gl2/check2");
-cpMark(lid,key,{done:1,n:4,ok:3});
-assert.equal(cpState(lid,key).end,"refuel");
-assert.ok(plan(lid,pages).find(s=>s.key===key).pages.includes("refuel"));
 // A reopened check can still have a previous score or skip. Keep that
 // record, but send the learner to their current answers until they finish.
 for(const previous of [{skip:1},{done:1,n:3,ok:2}]) {
@@ -95,4 +81,4 @@ for(const previous of [{skip:1},{done:1,n:3,ok:2}]) {
 }
 S().studySession={...buildSession(),stops:[{lid:"constructor",key:"wrap",minutes:1}]};
 assert.equal(currentSession(),null);
-console.log(checked+" page starts, one interrupted legacy check, course completion and invalid plan recovery passed.");
+console.log(checked+" page starts, course completion and invalid plan recovery passed.");

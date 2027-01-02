@@ -39,7 +39,7 @@ export function flightVariants({mode, deck, round}) {
   return slot => order[(slot + round) % order.length];
 }
 export function validCircuit(lab) {
-  const count = lab?.v === 1 ? phases.length : [2,3].includes(lab?.v) ? decisionCount : 0;
+  const count = [2,3].includes(lab?.v) ? decisionCount : 0;
   if (lab?.v === 3 && (!inRange(lab.deck,0,0xffffffff) || !inRange(lab.round,0,situations.length-1)
       || !(lab.mode === "shuffle" || situations.some(([id])=>id === lab.mode)))) return false;
   return count > 0 && inRange(lab.runway, 1, 36) && inRange(lab.seed, 0, 0xffffffff)
@@ -48,12 +48,7 @@ export function validCircuit(lab) {
     && inRange(lab.phase, 0, count) && (lab.phase < count || !lab.answers.includes(null));
 }
 export function resumeCircuit(saved) {
-  if (!validCircuit(saved)) return newLabFlight();
-  if (saved.v !== 1) return saved;
-  const lab = newCircuit(saved.runway, saved.seed);
-  circuitStops.forEach((index, i) => lab.answers[index] = saved.answers[i]);
-  lab.phase = circuitStops[saved.phase] ?? 0;
-  return lab;
+  return validCircuit(saved) ? saved : newLabFlight();
 }
 const aim = "https://www.faa.gov/air_traffic/publications/atpubs/aim_html/";
 const markings = ["FAA airport markings", aim + "chap2_section_3.html"];

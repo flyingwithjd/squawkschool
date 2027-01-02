@@ -9,8 +9,8 @@ const D = await import("../data/index.js"); const PI = (await import("../data/pa
 const now = Date.now(); const ans = (t) => ({ ef: 2.5, reps: 1, ivl: 1, due: now + 864e5, lapses: 0, n: 1, ok: 1, last: now - 72e5, h: [{ t: now - 72e5, ok: true, c: "sure", s: "learn", q: 5 }], rw: 1 });
 const items = {}; D.lessonItems("gl1", { deep: false }).slice(0, 20).forEach((id) => (items[id] = ans())); D.lessonItems("gl2", { deep: false }).slice(0, 31).forEach((id) => (items[id] = ans()));
 const pages = (l) => PI.lessons[l].map((x) => x[0]);
-const active = { v: 1, created: now, notes: {}, sims: [], settings: { newPerSession: 12 }, blindInit: 1, reachInit: 1, items, blind: {},
-  lessons: { gl1: { visited: now - 9e6, sec: 0, read: pages("gl1"), total: pages("gl1").length, fin: now - 9e6 }, gl2: { visited: now - 1e6, sec: 27, read: pages("gl2"), total: pages("gl2").length } } };
+const active = { v: 1, created: now, notes: {}, sims: [], settings: { newPerSession: 12 }, items, blind: {},
+  lessons: { gl1: { visited: now - 9e6, at: "0", read: pages("gl1"), total: pages("gl1").length, fin: now - 9e6 }, gl2: { visited: now - 1e6, at: "27", read: pages("gl2"), total: pages("gl2").length } } };
 const fails = []; const ok = (c, m) => { if (!c) { fails.push(m); console.log("  FAIL", m); } else console.log("  ok", m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const layout = (pg, tag) => pg.evaluate(() => { const small = new Set(); for (const el of document.querySelectorAll("main *")) { const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
@@ -97,11 +97,11 @@ for (const [w, h, name] of [[390, 844, "iphone"], [744, 1133, "ipad"]]) {
 // ---- Returning learner: GL1 + GL2 read, V-Speeds answered, AP4 / AP5 only peeked at page 1 ----
 { const OUT2 = OUT + "return/"; (await import("fs")).mkdirSync(OUT2, { recursive: true });
   const it2 = {}; const take = (l, n) => D.lessonItems(l, { deep: false }).slice(0, n).forEach((id) => (it2[id] = ans())); take("gl1", 17); take("gl2", 46); take("vs1", 12);
-  const jd = { v: 1, created: now, notes: {}, sims: [], settings: { newPerSession: 12 }, blindInit: 1, reachInit: 1, items: it2, blind: {}, lessons: {
-    gl1: { visited: now - 9e6, sec: 0, read: pages("gl1"), total: pages("gl1").length, fin: now - 9e6 }, gl2: { visited: now - 8e6, sec: 27, read: pages("gl2"), total: pages("gl2").length, fin: now - 8e6 },
-    vs1: { visited: now - 5e6, sec: 2, read: pages("vs1").slice(0, 3), total: pages("vs1").length },
-    ap4: { visited: now - 2e6, sec: 0, page: pages("ap4")[0], read: [], total: pages("ap4").length },
-    ap5: { visited: now - 1e6, sec: 0, page: pages("ap5")[0], read: [], total: pages("ap5").length } } };
+  const jd = { v: 1, created: now, notes: {}, sims: [], settings: { newPerSession: 12 }, items: it2, blind: {}, lessons: {
+    gl1: { visited: now - 9e6, at: "0", read: pages("gl1"), total: pages("gl1").length, fin: now - 9e6 }, gl2: { visited: now - 8e6, at: "27", read: pages("gl2"), total: pages("gl2").length, fin: now - 8e6 },
+    vs1: { visited: now - 5e6, at: "2", read: pages("vs1").slice(0, 3), total: pages("vs1").length },
+    ap4: { visited: now - 2e6, at: "0", page: pages("ap4")[0], read: [], total: pages("ap4").length },
+    ap5: { visited: now - 1e6, at: "0", page: pages("ap5")[0], read: [], total: pages("ap5").length } } };
   for (const [w, h, name] of [[744, 1133, "ipad"], [390, 844, "iphone"]]) { console.log(`# returning student ${w}x${h}`);
     const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 600 }); const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
     await pg.addInitScript((s) => { localStorage.setItem("sqs.access", "1"); if (!localStorage.getItem("ppg.v1")) localStorage.setItem("ppg.v1", JSON.stringify(s)); }, jd);

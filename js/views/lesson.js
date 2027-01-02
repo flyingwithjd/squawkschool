@@ -164,7 +164,7 @@ export async function prepareLesson(id, step, example, view, focus, task) {
     return build(p, text, id, index, target, guide, tasks?.taskPage(task,id+"/"+step));
   };
 }
-// Old links and saved places: a number is a page index (one past the pages = briefing card if any, else the end of the
+// Links and saved places: a number is a page index (one past the pages = briefing card if any, else the end of the
 // lesson); a string is a page id or a step key (check1, check2, brief, wrap).
 function resolve(steps, sections, hasPrep, v) { const at = (key) => steps.findIndex((s) => s.key === key);
   if (typeof v === "number") return v < sections.length ? at(String(v)) : hasPrep && v === sections.length ? at("brief") : at("wrap");
@@ -181,17 +181,15 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
     return h("a", {class:finished ? "btn"+(last?" pri arrow":" ghost") : "session-return", href:"/session"},
       finished && last ? "Finish with a recap" : "Today’s study session");
   }
-  const ls = lessonState(id); ls.visited = Date.now(); ls.total = L.sections.length;
+  const ls = lessonState(id); ls.visited = Date.now();
   const sections = L.sections.slice(); const hasPrep = !!L.prep; const steps = plan(id, sections, hasPrep);
   let cur = resolve(steps, sections, hasPrep, secIdx ?? lessonStep());
-  if (cur == null || cur < 0) { const a = ls.at != null ? resolve(steps, sections, hasPrep, ls.at) : null; cur = a != null && a >= 0 ? a : resolve(steps, sections, hasPrep, ls.sec || 0);
-    if (cur == null || cur < 0) cur = 0; }
+  if (cur == null || cur < 0) cur = Math.max(0, resolve(steps, sections, hasPrep, ls.at) ?? 0);
   const bank = wrapPool(id, sections, !L.includes);
   const lessonInfo = ({ seen, weak, total }) => studyInfo("lesson", { known: seen - weak, total });
   const tag = lessonTag(id);
   const top = h("section", { class: "hero", style: "margin-bottom:0" });
-  const tagLine = tag;
-  top.innerHTML = `<span class="label">${esc(tagLine)}</span><h1>${esc(L.title)}</h1>`;
+  top.innerHTML = `<span class="label">${esc(tag)}</span><h1>${esc(L.title)}</h1>`;
   top.title = `${L.stage === 4 ? "Review" : "Stage " + (L.stage || 1)} · ${KIND[L.kind] || ""}`;
   const terms = id === "vs1" ? () => {} : autoTerms;
   p.append(top);
@@ -242,7 +240,6 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
     outline.update(rows,nRead,nPages);
     prog.update({ outline:study?.outline, lab: `${pos} / ${nPages}`, width: String(nPages).length * 2 + 3, pct: nRead / nPages, title, topic, spoken: s0.kind === "wrap" ? `${nRead} of ${nPages} pages read` : `Page ${pos} of ${nPages}`, rows, sum: `${nRead} of ${nPages} read`,
       foot: `<span class="pct" id="lready">${lessonStats.total ? `readiness ${pct(lessonStats.readiness)}` : "review lesson"}${lessonInfo(lessonStats)}</span>`, reading: readingHtml(lessonReading(id)) }); }
-  const legacy = (s) => s.kind === "sec" ? s.si : s.kind === "cp" ? s.to : sections.length;
   const stepTitle = step => step.kind === "sec" ? sections[step.si].title : step.label;
   const stepPage = step => step.kind === "sec" ? sections[step.si].id : null;
   function savePosition(visited = Date.now()) {
@@ -250,7 +247,6 @@ function build(p, L, id, secIdx, target, {PROMPTS:prompts, ANSWERS:answers, ACTI
     const page = stepPage(step);
     ls.visited = visited;
     pinLesson(step.key, stepTitle(step), page, ls.visited);
-    ls.sec = legacy(step);
     ls.at = step.key;
     ls.page = page;
     save(true);

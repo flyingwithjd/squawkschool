@@ -1,11 +1,11 @@
 // Local-only persistence. One key, versioned. No network.
 const KEY = "ppg.v1";
-const blank = () => ({ v: 1, created: Date.now(), items: {}, lessons: {}, notes: {}, sims: [], blind: {}, settings: { newPerSession: 12 } });   // an old saved settings.confidence is ignored; settings.alwaysRate controls extra practice
+const blank = () => ({ v: 1, created: Date.now(), items: {}, lessons: {}, notes: {}, sims: [], blind: {}, settings: { newPerSession: 12 } });
 function read() {
   try { return localStorage.getItem(KEY); } catch { return null; }
 }
 const record = v => v && typeof v === "object" && !Array.isArray(v);
-// Keep intact lessons and answers even if a list in an older save is
+// Keep intact lessons and answers even if a list in a save is
 // missing or damaged. Use the same shapes for disk, cross-tab and import.
 function normalize(saved) {
   const defaults = blank();
@@ -15,7 +15,6 @@ function normalize(saved) {
   state.sims = Array.isArray(state.sims) ? state.sims.filter(record) : [];
   for (const key of ["items","lessons","blind"]) {
     for (const [id, value] of Object.entries(state[key])) {
-      if (key === "blind" && value === true) continue;
       if (!record(value)) delete state[key][id];
       else if (key === "lessons" && !Array.isArray(value.read)) value.read = [];
       else if (key === "items" && "h" in value) {
@@ -63,7 +62,7 @@ export function save(now = false) {
 export const S = () => state;
 export function item(id) { return state.items[id]; }
 export function setItem(id, v) { state.items[id] = v; save(true); }
-export function lessonState(id) { return (state.lessons[id] ||= { visited: 0, sec: 0, read: [] }); }
+export function lessonState(id) { return (state.lessons[id] ||= { visited: 0, read: [] }); }
 export function exportJSON() { return JSON.stringify({ app: "private-pilot-ground", exported: new Date().toISOString(), state }, null, 1); }
 export function importJSON(text) {
   const o = JSON.parse(text); const s = o && o.state ? o.state : o;
@@ -72,21 +71,14 @@ export function importJSON(text) {
     throw new Error("Choose a Squawk School progress backup.");
   }
   disk = read();
-  state = normalize({...s, testsMerged:true});
-  migs.forEach((fn) => { try { fn(state); } catch (e) { console.warn("migration failed", e); } });
+  state = normalize(s);
   save(true);
 }
 export function reset() {
   disk = read();
   state = blank();
-  state.testsMerged = true;
-  // Initialize the same migration flags as a fresh load. Otherwise the
-  // first reload after reset treats brand-new answers as legacy progress.
-  migs.forEach(fn => fn(state));
   save(true);
 }
-// Additive migrations registered by other modules; each runs on the loaded state now and after every import.
-const migs = []; export function migrate(fn) { migs.push(fn); try { fn(state); } catch (e) { console.warn("migration failed", e); } }
 // A tab that has been sitting idle must not overwrite another tab’s newer
 // schedule on exit. Answers and their blind-spot state are persisted together.
 window.addEventListener("pagehide", () => { if (t != null) save(true); });
@@ -121,7 +113,6 @@ function refresh(pending = t != null || unavailable) {
   }
   disk = text;
   state = next;
-  migs.forEach(fn => fn(state));
 }
 window.addEventListener("storage", (event) => { if (event.key === KEY) refresh(); });
 window.addEventListener("pageshow", (event) => { if (event.persisted) refresh(); });

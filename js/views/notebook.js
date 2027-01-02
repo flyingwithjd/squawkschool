@@ -38,10 +38,7 @@ const stageData = () => Object.entries({
   return { ...c, id, attempt, score: attempt ? `${attempt.ok} / ${attempt.n} · ${pct(attempt.score)}` : "No attempt yet" };
 });
 function reviewPages(stages) {
-  // Older results stored skipped IDs alongside errors. An answered
-  // item has study history. Skipped questions do not belong in this list.
-  const ids = new Set([...blindList(), ...stages.flatMap(({attempt}) =>
-    (attempt?.missed || []).filter(id => attempt.answered != null || S().items[id]?.n))]);
+  const ids = new Set([...blindList(), ...stages.flatMap(({attempt}) => attempt?.missed || [])]);
   const pages = new Map();
   for (const id of ids) {
     if (!QUESTIONS[id] || isKnown(id)) continue;

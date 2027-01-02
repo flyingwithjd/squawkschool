@@ -193,7 +193,8 @@ function session(host, opts, item) {
     }
   }
   // An answer to a question that is not due yet counts as practice ahead: it never stretches the schedule (misses always count).
-  function record(it, ok, conf, quality, pick) {
+  // `_quality` is unused; exam-mode callers still pass it.
+  function record(it, ok, conf, _quality, pick) {
     const before = get(it.id);
     const now = Date.now();
     const src = !exam && before?.n && before.due > now ? "ahead" : mode;
@@ -201,9 +202,9 @@ function session(host, opts, item) {
     // Never hint at the answer until the student has committed.
     const follow = !exam && before?.due <= now && !isKnown(it.id);
     const prior = follow ? priorChoice(it, S().blind[it.id]?.mistake) : "";
-    const r = review(it.id, { ok, conf, q: quality, source: src, now, mistake:ok ? undefined : mistakeFor(it,pick) });
+    const r = review(it.id, { ok, conf, source: src, now, mistake:ok ? undefined : mistakeFor(it,pick) });
     seen.add(it.id);
-    results.push({ id: it.id, ok, conf, q: quality, t: it.t, pick });
+    results.push({ id: it.id, ok, conf, t: it.t, pick });
     if (!exam) progress();
     onAnswer && onAnswer(it.id, ok);
     opts.onRecord?.(results);
@@ -216,7 +217,7 @@ function session(host, opts, item) {
     let text;
     if (!e.ok) text = `Blind spot · 0 of ${target} reviews. ${e.c==="sure"?"What made your choice seem right?":"Try explaining the rule in your own words."}`;
     else if (s.anchor !== e.t) text = "Extra practice. Your scheduled review is what moves this topic forward.";
-    else if (s.recover) text = `Blind spot · ${s.fixed} of ${target} correct in a row.`;
+    else if (s.recover) text = `Blind spot · ${s.fixed} of ${target} correct reviews in a row to clear.`;
     else if (e.c === "guess") text = "You earned the quiz point. We’ll revisit this topic soon.";
     else text = `${core.name} · ${LEVEL_NAMES[s.level]}.`;
     return `<p class="review-note">${esc(text)}${b ? studyInfo("blind", b) : studyInfo()}<span>Next review ${esc(reviewTime(at, e.t))}</span></p>`;
@@ -229,7 +230,7 @@ function session(host, opts, item) {
     let text;
     if (!e.ok) text = `Blind spot · 0 of ${target} reviews. ${e.c==="sure"?"What made your choice seem right?":"Try explaining the rule in your own words."}`;
     else if (e.early) text = "Early practice. Your scheduled review still counts.";
-    else if (b && !b.done) text = `Blind spot · ${b.k} of ${target} correct in a row with “Certain”.`;
+    else if (b && !b.done) text = `Blind spot · ${b.k} of ${target} correct reviews in a row to clear.`;
     else text = b?.done === e.t ? "Blind spot cleared." : "Extra practice. Only missed questions from extra practice join your reviews.";
     return `<p class="review-note">${esc(text)}${b && !b.done ? studyInfo("blind", b) : studyInfo()}${b && !b.done ? `<span>Next review ${esc(reviewTime(r.due, e.t))}</span>` : ""}</p>`;
   }
@@ -247,7 +248,7 @@ function session(host, opts, item) {
     const nb = h("button", { class: "btn pri arrow", "data-primary": "", type: "button" }, i + 1 >= q.length ? "Finish" : "Next");
     nb.onclick = next;
     const actions=h("div", { class:"btns mt" }, nb);
-    if (follow || !ok || (r.h.at(-1)?.c!=="sure" && !r.h.at(-1)?.u)) {
+    if (follow || !ok || ["guess","unsure"].includes(r.h.at(-1)?.c)) {
       const practice=practiceButton(it,follow?"Try a different situation":"Work it out",follow);
       if (practice) actions.append(practice);
     }

@@ -1,12 +1,12 @@
 // Concept-level memory model. Each core concept (data/core.js) has one
 // expanding review schedule shared by its sibling questions. State is
-// replayed from the saved answer history, so earlier progress, imports and
-// answers recorded by any quiz mode all count without a second ledger.
+// replayed from the saved answer history, so answers recorded by any quiz
+// mode count without a second ledger.
 import { CORE } from "../../data/core.js?v=026efb1c50";
 import { LESSONS, QUESTIONS, ORDER, secKey } from "../../data/catalog.js?v=026efb1c50";
 import PI from "../../data/pageindex.js?v=026efb1c50";
 import { S } from "./store.js?v=026efb1c50";
-import { get, DAY, HOUR, MISS_DELAY, onReview, syncBlind } from "./srs.js?v=026efb1c50";
+import { get, DAY, HOUR, MISS_DELAY, handleCore, syncBlind, setDue } from "./srs.js?v=026efb1c50";
 
 // Days until the next review at each rung of the ladder.
 export const LADDER = [1, 2, 5, 14, 35, 80, 160, 240];
@@ -69,32 +69,13 @@ export const conceptOf = id => byQuestion.get(id) || null;
 export const concept = id => byId.get(id) || null;
 export const unitConcepts = lid => byUnit.get(lid) || [];
 
-function grade(e) {
-  if (!e.ok) return "miss";
-  if (e.c === "sure" || e.c === "unsure" || e.c === "guess") return e.c;
-  if (e.u) return "none";
-  if (e.q === 5) return "sure";
-  if (e.q === 3) return "guess";
-  return "none";
-}
+const grade = e => !e.ok ? "miss" : e.c || "none";
 
-function history(c) {
+function history(c, override) {
   const events = [];
   for (const id of c.qs) {
-    const it = get(id);
-    if (!it?.n) continue;
-    const h = Array.isArray(it.h) ? it.h : [];
-    const fallback = Number(it.last) || Number(it.due) || 0;
-    if (!h.length) {
-      const ok = it.ok > 0 && (it.reps > 0 || it.rw === 1 || !it.lapses);
-      events.push({ id, t: fallback, ok, c: ok ? (it.rw === 1 || it.reps > 0 ? "sure" : "unsure") : null });
-      continue;
-    }
-    h.forEach((e, i) => {
-      if (!e) return;
-      const t = Number.isFinite(e.t) && e.t > 0 ? e.t : fallback - (h.length - 1 - i) * DAY;
-      events.push({ id, t, ok: !!e.ok, c: e.c, q: e.q, u: e.u, legacy: !e.v && !e.early });
-    });
+    const it = override?.id === id ? override.it : get(id);
+    for (const e of it?.h || []) events.push({ id, t: e.t, ok: e.ok, c: e.c });
   }
   return events.sort((a, b) => a.t - b.t);
 }
@@ -137,8 +118,7 @@ export function replay(c, events) {
       continue;
     }
     const gap = e.t - s.anchor;
-    // Reviews taken on the earlier, shorter schedule still count.
-    const spaced = first || e.t >= s.due || gap >= (e.legacy ? MISS_DELAY : Math.max(MISS_DELAY, s.ivl * 0.5 * DAY));
+    const spaced = first || e.t >= s.due || gap >= Math.max(MISS_DELAY, s.ivl * 0.5 * DAY);
     if (g === "guess") {
       s.debt = Math.min(DEBT.max, s.debt + (spaced ? DEBT.guess : DEBT.guess / 2));
       if (!spaced) continue;
@@ -186,9 +166,9 @@ export function replay(c, events) {
 const cache = new Map();
 function memory(c) {
   const items = S().items, hit = cache.get(c.id);
-  if (hit && c.qs.every((q, i) => hit.refs[i] === items[q] && hit.ns[i] === items[q]?.n)) return hit.m;
+  if (hit && c.qs.every((q, i) => hit.refs[i] === items[q])) return hit.m;
   const m = replay(c, history(c));
-  cache.set(c.id, { refs: c.qs.map(q => items[q]), ns: c.qs.map(q => items[q]?.n), m });
+  cache.set(c.id, { refs: c.qs.map(q => items[q]), m });
   return m;
 }
 
@@ -227,7 +207,7 @@ export function standing(c, now = Date.now()) {
 
 // Accuracy over the most recent answers on core concepts. Lucky streaks on
 // single concepts shouldn't hide a pattern of misses across the course.
-let form = { key: null };
+let form = {};
 export function recentForm() {
   const items = S().items;
   let n = 0, stamp = 0;
@@ -294,22 +274,15 @@ export function interleave(ids) {
   return out;
 }
 
-// Blind spots on a concept's questions follow the concept, so a success on
-// any sibling counts toward clearing them.
-onReview((id, e) => {
+// Every answered question in a concept shares its due date, and blind spots
+// follow the concept, so a success on any sibling counts toward clearing them.
+handleCore((id, it, e) => {
   const c = conceptOf(id);
-  if (!c) return;
-  const m = memory(c);
-  const clear = !m.recover;
+  if (!c) return null;
+  const m = replay(c, history(c, { id, it }));
   for (const q of c.qs) {
-    const b = S().blind?.[q];
-    if (b && !b.done) syncBlind(q, { k: m.fixed, clear, t: e.t });
+    syncBlind(q, { k: m.fixed, clear: !m.recover, t: e.t });
+    if (q !== id) setDue(q, m.due);
   }
+  return m;
 });
-export function reconcileBlind() {
-  for (const c of CONCEPTS) {
-    if (!c.qs.some(q => S().blind?.[q] && !S().blind[q].done)) continue;
-    const m = memory(c);
-    if (m.n) for (const q of c.qs) syncBlind(q, { k: m.fixed, clear: !m.recover, t: m.last || Date.now() });
-  }
-}

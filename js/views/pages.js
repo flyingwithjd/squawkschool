@@ -7,10 +7,10 @@ import { replacePath } from "../core/route.js?v=026efb1c50";
 import { get, nextReviewAt } from "../core/srs.js?v=026efb1c50";
 import { STAGES } from "../../data/course.js?v=026efb1c50";
 import { LESSONS, QUESTIONS, secKey } from "../../data/catalog.js?v=026efb1c50";
-import { stats, classify, topicList, blindSummary } from "../core/progress.js?v=026efb1c50";
+import { topicStanding, topicList, blindSummary } from "../core/progress.js?v=026efb1c50";
 import { nextStep, pagesOf, skillPractice } from "../core/flow.js?v=026efb1c50";
 import { recommendedReading, stageReading, BOOKS } from "../core/reading.js?v=026efb1c50";
-import { conceptOf, standing, summarize } from "../core/mastery.js?v=026efb1c50";
+import { summarize } from "../core/mastery.js?v=026efb1c50";
 import { lessonTag } from "../core/names.js?v=026efb1c50";
 import { areaBreakdown } from "./mastery-view.js?v=026efb1c50";
 import { page, meter, foot } from "./layout.js?v=026efb1c50";
@@ -39,23 +39,6 @@ function practicalReview(gaps){
       <div class="recall-row">${gaps.slice(3).map(row).join("")}</div></details>`:""}
   </section>`;
 }
-// Score a topic from its core concepts when it has any; otherwise from the questions tried.
-function topicStanding(t) {
-  const st = stats(t.ids);
-  let c = classify(t, st);
-  if (!st.seen) return { st, c };
-  const cores = [...new Set(t.ids.map(conceptOf).filter(Boolean))];
-  const seen = cores.filter(k => standing(k).n);
-  if (seen.length) {
-    const sum = summarize(seen);
-    st.readiness = sum.readiness;
-    if (c === "building" || c === "strong" || c === "fading") c = sum.fading ? "fading" : sum.weak ? "weak" : sum.mastered === sum.total ? "strong" : "building";
-  } else {
-    st.readiness = st.known / st.seen;
-    if (c === "fading") c = "building";
-  }
-  return { st, c };
-}
 export function map(host) {
   const {gaps}=labReviews();
   const p = page(host); const tl = topicList().filter((t) => LESSONS[t.lesson]); const rows = tl.map((t) => ({ t, ...topicStanding(t) })).filter((r) => r.st.seen);
@@ -72,16 +55,9 @@ export function map(host) {
     if (!misses.has(topic)) misses.set(topic, []);
     misses.get(topic).push(id);
   }
-  function readings(t, category) {
+  function readings(t) {
     let ids = misses.get(t.id);
-    // Overdue topics can need a refresher without having an open miss.
-    if (!ids) {
-      const seen = t.ids.filter(id => get(id)?.n);
-      if (category === "fading") {
-        ids = seen.filter(id => get(id).reps >= 2).sort((a,b) => get(a).due - get(b).due).slice(0,1);
-      }
-      if (!ids?.length) ids = seen.slice(0,1);
-    }
+    if (!ids) ids = t.ids.filter(id => get(id)?.n).slice(0, 1);
     const pages = [];
     for (const key of new Set(ids.map(id => secKey(QUESTIONS[id])))) {
       if (!key) continue;
@@ -93,7 +69,7 @@ export function map(host) {
   }
   function tile({ t, c, st }) {
     const reread = c === "over" || c === "weak" || c === "fading";
-    const [primary, ...more] = reread ? readings(t, c) : [];
+    const [primary, ...more] = reread ? readings(t) : [];
     const href = reread ? "/lesson/" + (primary?.key || t.lesson + "/0") : "/drill/" + t.id;
     const code = esc(primary?.code || lessonTag(t.lesson));
     const cls = "tile " + (c === "weak" || c === "over" ? c : "");

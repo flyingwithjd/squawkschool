@@ -6,7 +6,8 @@ import { historyFor } from "./study-fixture.mjs";
 import { diagramTest, navigateSchool } from "./viz-driver.mjs";
 
 const base = new URL(process.env.BASE || "http://127.0.0.1:8765").origin;
-const due = QUESTIONS["gl1-21"];
+// Outside the core concepts, so no sibling on this page shares its due date.
+const due = QUESTIONS["gl1-23"];
 const skill = SKILLS.find(s => s.id === "systems");
 const guide = "/guide/" + skill.id;
 const practice = guide + "/practice";
@@ -22,7 +23,7 @@ function progress() {
   for (const q of Object.values(QUESTIONS)) {
     if (secKey(q) === "gl1/axes" && q.id !== due.id) state.items[q.id] = later;
   }
-  for (const id of ["gl1-01", "gl3-04"]) state.items[id] = {...later, due:miss.due - 1000};
+  for (const id of ["gl1-01", "gl3-04"]) { const t = miss.last - 10*864e5; state.items[id] = {...later, last:t, due:miss.due - 1000, h:[{...later.h[0], t}]}; }
   return state;
 }
 

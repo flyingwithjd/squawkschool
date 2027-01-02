@@ -86,7 +86,7 @@ await diagramTest(async ({p, press}) => {
   // Three spaced successes master every gl2 concept but one.
   const gl2 = CORE.filter(c => c.page.startsWith("gl2/"));
   const allButOne = gl2.slice(1).map(c => ({id:c.qs[0]}));
-  const mastered = {...answer, n:3, ok:3, h:[6,4,1].map(d => ({...answer.h[0], t:Date.now()-d*864e5}))};
+  const mastered = {...answer, n:3, ok:3, h:[30,20,1].map(d => ({...answer.h[0], t:Date.now()-d*864e5}))};
   await p.evaluate(({items, answer}) => {
     const state = JSON.parse(localStorage.getItem("ppg.v1"));
     state.items = Object.fromEntries(items.map(id => [id, answer]));

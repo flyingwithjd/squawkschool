@@ -59,7 +59,7 @@ await diagramTest(async ({p,open,press,width})=>{
   await next();
   await grade(guess,QUESTIONS[guess].a,0);
   assert.match(await page(".review-note").innerText(), /quiz point.*revisit this topic soon/i);
-  assert.equal((await state()).items[guess].rw,0);
+  assert.equal((await state()).items[guess].h[0].c,"guess");
   assert.match(await page(".qhead").innerText(),/Answered 2 \/ 2/i);
   await next();
   await press(page(".quiz-unsure > summary"));

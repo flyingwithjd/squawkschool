@@ -7,7 +7,7 @@ const D = await import("../data/index.js"); const PI = (await import("../data/pa
 const now = Date.now(); const items = {}, blind = {}; const miss = D.lessonItems("gl2", { deep: false }).slice(0, 8);
 miss.forEach((id) => { items[id] = { ef: 2.5, reps: 0, ivl: 0, due: now - 1e3, lapses: 1, n: 1, ok: 0, last: now - 9e7, h: [{ t: now - 9e7, ok: false, c: "unsure", s: "learn", q: 1 }], rw: 0 }; blind[id] = { t: now - 9e7, last: now - 9e7, conf: null, n: 1, k: 0, kd: "2026-12-09", done: null }; });
 const pgs = PI.lessons.gl2.map((x) => x[0]);
-const active = { v: 1, created: now, notes: {}, sims: [], settings: { newPerSession: 12 }, blindInit: 1, reachInit: 1, items, blind, lessons: { gl2: { visited: now - 1e6, sec: 3, read: pgs, total: pgs.length } } };
+const active = { v: 1, created: now, notes: {}, sims: [], settings: { newPerSession: 12 }, items, blind, lessons: { gl2: { visited: now - 1e6, at: "3", read: pgs, total: pgs.length } } };
 const fails = []; const ok = (c, m) => { if (!c) { fails.push(m); console.log("  FAIL", m); } else console.log("  ok", m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || (process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"), args: ["--disable-gpu", "--renderer-process-limit=1"] });
 const layout = (pg, tag) => pg.evaluate((tag) => { const SEL = /menu/.test(tag) ? ".prog-menu *" : "main *"; const small = []; for (const el of document.querySelectorAll(SEL)) { const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;

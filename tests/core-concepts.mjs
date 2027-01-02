@@ -1,4 +1,4 @@
-// Core concepts, the guided path built from them, and migration of saved progress.
+// Core concepts, the guided path built from them, and saved progress.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 globalThis.window = { addEventListener() {} };
@@ -93,6 +93,7 @@ review(next, { ok: true, conf: "sure", now });
 s = M.standing(c, now);
 assert.equal(s.level, "mastered");
 assert.equal(s.credit, 1);
+for (const q of c.qs) if (S().items[q]) assert.equal(S().items[q].due, s.due, "siblings share one due date");
 assert.equal(M.standing(c, s.due + 60 * DAY).level, "fading");
 
 // A miss opens a blind spot that siblings can clear.
@@ -134,26 +135,8 @@ reset();
 S().settings.startAt = "gl7";
 assert.equal(P.nextLesson(), "gl7");
 
-// Migration: an older save keeps its records and gains concept standing.
-const t = Date.now() - 20 * DAY, q0 = c.qs[2], other = M.concept("speed-limits").qs[0];
-const old = { v: 1, created: t, blindInit: 1, reachInit: 1, notes: { gl1: "note" }, sims: [], settings: { newPerSession: 6 },
-  lessons: { gl1: { read: F.pagesOf("gl1").map(p => p.id) } },
-  items: {
-    [q0]: { ef: 2.6, reps: 3, ivl: 8, due: t + 12 * DAY, lapses: 0, n: 3, ok: 3, last: t + 4 * DAY, rw: 1,
-      h: [0, 1, 4].map(d => ({ t: t + d * DAY, ok: true, c: "sure", s: "learn", q: 5 })) },
-    [other]: { ef: 2.3, reps: 0, ivl: 0, due: t + 12 * HOUR, lapses: 1, n: 1, ok: 0, last: t, rw: 0, h: [{ t, ok: false, c: "sure", s: "learn", q: 0 }] },
-    "retired-id": { n: 1, ok: 1, h: [] }
-  },
-  blind: { [other]: { t, last: t, n: 1, k: 0, conf: "sure" } } };
-importJSON(JSON.stringify(old));
-assert.deepEqual(S().items, old.items);
-assert.equal(S().notes.gl1, "note");
-assert.equal(S().engineV, 2);
-assert.ok(S().priorRead.gl1);
-assert.equal(M.standing(c).was, "mastered");
-assert.equal(M.standing("speed-limits").level, "weak");
-assert.ok(isBlind(other));
-const once = exportJSON();
-importJSON(once);
-assert.deepEqual(JSON.parse(exportJSON()).state, JSON.parse(once).state);
-console.log(`PASS ${CORE.length} core concepts, ${used.size} questions, guided coverage, scheduling and migration`);
+// Progress survives export and import.
+const kept = M.summarize(M.CONCEPTS, now);
+importJSON(exportJSON());
+assert.deepEqual(M.summarize(M.CONCEPTS, now), kept);
+console.log(`PASS ${CORE.length} core concepts, ${used.size} questions, guided coverage, scheduling and saved progress`);

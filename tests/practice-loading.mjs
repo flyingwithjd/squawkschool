@@ -20,7 +20,7 @@ function progress() {
   state.blind = {[blind]:Object.values(state.blind)[0]};
   // The second concept comes due a minute from now.
   const at = Date.now() + 60000 - 68 * 3600000;
-  state.items = {[blind]:miss, [waiting]:{...later, last:at, due:at+864e5, rw:0, h:[{t:at, ok:true, c:"unsure", s:"learn", q:4}]}};
+  state.items = {[blind]:miss, [waiting]:{...later, last:at, due:at+864e5, h:[{t:at, ok:true, c:"unsure", s:"learn"}]}};
   // A prior exam also missed an unread page. Neither its answer nor its
   // question file belongs in this student's review.
   state.items["gl6-05"] = {...miss, due:miss.due - 1000};
