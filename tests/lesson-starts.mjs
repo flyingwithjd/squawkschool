@@ -41,7 +41,7 @@ await diagramTest(async({p,open,press})=>{
   assert.equal(await active.locator(".worked-reason:visible").count(),0);
 
   for(const [key,name] of [["gl4/row","Converging"],["gl9/systems/view/1","Static source"],
-    ["gl16/risk","Charts"],["gl8/metar","1253Z"]]){
+    ["gl16/risk","Charts"],["gl3/load","60°"],["gl16/p5","45 min"],["fl7/what","From left"],["gl8/metar","1253Z"]]){
     await open(key,".sec [data-viz]:visible");
     await selected(name);
   }
@@ -49,8 +49,7 @@ await diagramTest(async({p,open,press})=>{
   await selected("1353Z");
   // The lesson gives the learner a baseline to change. Opening the
   // instructor’s example should put them straight into the changed case.
-  for(const [key,baseline,example] of [["gl2/gyro","All working","Vacuum failure"],
-    ["gl3/load","45°","60°"]]){
+  for(const [key,baseline,example] of [["gl2/gyro","All working","Vacuum failure"]]){
     await open(key,".sec [data-viz]:visible");
     await selected(baseline);
     await lessonFromExample(key);

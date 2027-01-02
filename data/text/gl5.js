@@ -106,13 +106,13 @@ export const reasoning = {
     source: "AIM 4-3-6",
   },
   "perf": {
-    initial: {pa:2000,runways:[{rwy:2300,wind:-4},{rwy:2100,wind:9}]},
-    question: "A 172S landing needs 655 ft of ground roll. Why isn’t a 1,000 ft strip long enough if you cross the threshold at 50 ft?",
-    why: "The ground roll starts at touchdown. From 50 ft the full-flap total is 1,460 ft, and with flaps up it grows to 1,971 ft. Plan with the total distance, then add a safety margin.",
+    initial: {mode:"ld",pa:3000,t:20,rwy:1900}, lessonStart: true,
+    question: "A 172S landing needs 655 ft of ground roll. How much of a 1,900 ft strip is left if you cross the threshold at 50 ft?",
+    why: "440 ft. The ground roll starts at touchdown, and from 50 ft the full-flap total is 1,460 ft. With flaps up it grows to 1,971 ft, which is 71 ft too long. Plan with the total distance, then add a safety margin.",
     change: "Your personal rule adds 20% to the required takeoff distance. One runway offers 2,100 ft and needs 1,832 ft. Another offers 2,300 ft and needs 2,442 ft. Does either meet your rule?",
     answer: "No. The 2,300 ft runway is short before any margin. For the other runway multiply 1,832 by 1.20 and round up to 2,199 ft. The 2,100 ft runway falls 99 ft short of your personal minimum. Delay or change the plan.",
     find: "short field,wind components,runway available,tailwind vs headwind,runway performance,personal minimums",
-    source: "PHAK 11 · 172SPHAUS-04 Fig 5-5",
+    source: "PHAK 11 · 172SPHAUS-04 Figs 5-5, 5-11",
   },
   "cruise": {
     question: "Which speed keeps a propeller airplane aloft longest, and which carries it farthest on the same fuel?",
@@ -131,7 +131,7 @@ export const reasoning = {
     source: "172SPHAUS-04 p. 4-34, Fig 5-8",
   },
   "stallchart": {
-    initial: {bank:60},
+    initial: {bank:60}, lessonStart: true,
     question: "At 60° bank with flaps up, why does the chart show 75 KCAS when the wings-level figure is only 53?",
     why: "Holding altitude in a 60° turn doubles the load. Calibrated stall speed grows with the square root of load factor, so 53 × 1.41 gives about 75 KCAS.",
     change: "A 172S in a 60° level turn has a 2 G stall speed of 75 KCAS. In the model you keep 60° of bank but ease to 1 G. Can you hold altitude? Does that stall speed still apply?",

@@ -9,8 +9,8 @@ await diagramTest(async({p,open,press,fit})=>{
   const preset=(el,v)=>press(el.locator('[data-v="'+v+'"]'));
   await p.evaluate(()=>document.fonts.ready);
   await fit(root);
-  assert.match(await read(),/19 gallons.*17.5 usable.*17.5 gallons.*filler tab/);
-  for(const [key,expected] of [["limit",/25.5 gallons.*24 usable.*24 gallons.*stop/],["full",/28 gallons.*26.5 usable.*24 gallons.*stop/],["zero",/1.5 gallons.*0 usable.*0 gallons/]]){
+  assert.match(await read(),/25.5 gallons.*24 usable.*24 gallons.*stop/);
+  for(const [key,expected] of [["tab",/19 gallons.*17.5 usable.*17.5 gallons.*filler tab/],["limit",/25.5 gallons.*24 usable.*24 gallons.*stop/],["full",/28 gallons.*26.5 usable.*24 gallons.*stop/],["zero",/1.5 gallons.*0 usable.*0 gallons/]]){
     await preset(root,key);
     assert.match(await read(),expected);
     await fit(root);
