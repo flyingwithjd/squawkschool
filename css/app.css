@@ -679,4 +679,5 @@ html:has(.study-help[open]) { overflow: hidden; }
 @media(max-width:600px){.eng-score{grid-template-columns:1fr;padding:16px}.eng-big{font-size:44px}.eng-area .eng-topics{padding-left:0}}
 
 .eng-more{margin:24px 0 0}.eng-more a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-decoration:none;font-size:16px}
+.eng-session-actions{display:inline-flex;flex-wrap:wrap;align-items:center;column-gap:16px;vertical-align:middle}.eng-session-actions .session-topic{margin-inline:0}
 /* ---- end learning engine ---- */

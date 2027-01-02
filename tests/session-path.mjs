@@ -5,7 +5,7 @@ globalThis.localStorage={getItem:()=>null,setItem(){}};
 const version=readFileSync(new URL("../index.html",import.meta.url),"utf8").match(/name="build" content="([^"]+)"/)[1];
 const load=p=>import("../"+p+".js?v="+version);
 const { S,reset }=await load("js/core/store");
-const { buildSession,sessionRows,currentSession,SESSION_REVIEW, SESSION_CATCH_UP, moreReviews, extendSession }=await load("js/core/study-session");
+const { buildSession,sessionRows,currentSession,SESSION_REVIEW, SESSION_HEAVY, SESSION_REVIEW_ONLY, moreReviews, extendSession, skipReviews, nextLessons }=await load("js/core/study-session");
 const { pagesOf,cpMark,nextStep }=await load("js/core/flow");
 const { ORDER }=await load("data/catalog");
 const { review, HOUR }=await load("js/core/srs");
@@ -28,7 +28,7 @@ for(const lid of ORDER) {
   }
 }
 assert.equal(buildSession().stops.length,0);
-// A heavy backlog turns the session into a catch-up, and leftovers stay in the session.
+// A heavy backlog still leaves room for new lessons, and leftovers stay in the session.
 const backlog=n=>{
   reset();
   let k=0;
@@ -42,21 +42,34 @@ const backlog=n=>{
 backlog(SESSION_REVIEW);
 assert.equal(buildSession().review.length,SESSION_REVIEW);
 assert.ok(buildSession().stops.length>0);
-backlog(SESSION_CATCH_UP+2);
-const scheduled=buildSession();
-assert.equal(scheduled.review.length,SESSION_CATCH_UP);
-assert.ok(scheduled.catchUp && scheduled.held && !scheduled.stops.length);
+backlog(2*SESSION_REVIEW+2);
+const scheduled=buildSession(), extra=2*SESSION_REVIEW+2-SESSION_HEAVY;
+assert.equal(scheduled.review.length,SESSION_HEAVY);
+assert.ok(scheduled.stops.length>0 && scheduled.later===extra);
 S().studySession=scheduled;
 assert.deepEqual(currentSession(),scheduled);
-assert.match(sessionRows(scheduled)[0].detail,/30 questions left/);
+assert.match(sessionRows(scheduled)[0].detail,/20 questions left · Most needed first/);
 assert.deepEqual(moreReviews(scheduled),[]);
-for(const [id] of scheduled.review)review(id,{ok:true,conf:"sure"});
-assert.equal(dueIds().length,2);
+// The student may skip ahead; skipped reviews stay due.
+review(scheduled.review[0][0],{ok:true,conf:"sure"});
+const skipped=skipReviews(scheduled);
+assert.equal(skipped.review.length,1);
+assert.ok(sessionRows(skipped).find(r=>!r.done).lid);
+assert.equal(dueIds().length,2*SESSION_REVIEW+1);
+for(const [id] of scheduled.review.slice(1))review(id,{ok:true,conf:"sure"});
+assert.equal(dueIds().length,extra);
 assert.equal(sessionRows(scheduled)[0].done,true);
 assert.equal(sessionRows(scheduled)[0].detail,"Review set complete");
 S().studySession=extendSession(scheduled);
-assert.equal(currentSession().review.length,SESSION_CATCH_UP+2);
-assert.match(sessionRows(S().studySession)[0].detail,/2 questions left/);
+assert.equal(currentSession().review.length,2*SESSION_REVIEW+2);
+assert.match(sessionRows(S().studySession)[0].detail,new RegExp(extra+" questions left"));
+const onward=nextLessons(scheduled);
+assert.ok(onward.stops.length && onward.review.length===SESSION_HEAVY);
+// After the course, reviews fill the session.
+backlog(40);
+for(const lid of ORDER)S().lessons[lid]={read:pagesOf(lid).map(p=>p.id),fin:1};
+assert.equal(buildSession().review.length,SESSION_REVIEW_ONLY);
+assert.equal(nextLessons(scheduled),null);
 // A reopened check can still have a previous score or skip. Keep that
 // record, but send the learner to their current answers until they finish.
 for(const previous of [{skip:1},{done:1,n:3,ok:2}]) {

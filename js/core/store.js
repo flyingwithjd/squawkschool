@@ -1,6 +1,16 @@
 // Local-only persistence. One key, versioned. No network.
 const KEY = "ppg.v1";
-const blank = () => ({ v: 1, created: Date.now(), items: {}, lessons: {}, notes: {}, sims: [], blind: {}, settings: { newPerSession: 12 } });
+// Saved-progress format. To change it, raise VERSION and add the step that
+// upgrades the previous version: MIGRATIONS[1] turns a v1 save into v2.
+export const VERSION = 1;
+const MIGRATIONS = {};
+export function upgrade(saved, steps = MIGRATIONS, to = VERSION) {
+  if (!Number.isInteger(saved?.v) || saved.v < 1 || saved.v > to) return null;
+  let s = saved;
+  while (s.v < to) { const v = s.v + 1; s = { ...steps[s.v](s), v }; }
+  return s;
+}
+const blank = () => ({ v: VERSION, created: Date.now(), items: {}, lessons: {}, notes: {}, sims: [], blind: {}, settings: { newPerSession: 12 } });
 function read() {
   try { return localStorage.getItem(KEY); } catch { return null; }
 }
@@ -27,8 +37,8 @@ function normalize(saved) {
 }
 function load(text) {
   try {
-    const s = JSON.parse(text);
-    if (s?.v === 1) return normalize(s);
+    const s = upgrade(JSON.parse(text));
+    if (s) return normalize(s);
   } catch {}
   return blank();
 }
@@ -65,8 +75,8 @@ export function setItem(id, v) { state.items[id] = v; save(true); }
 export function lessonState(id) { return (state.lessons[id] ||= { visited: 0, read: [] }); }
 export function exportJSON() { return JSON.stringify({ app: "private-pilot-ground", exported: new Date().toISOString(), state }, null, 1); }
 export function importJSON(text) {
-  const o = JSON.parse(text); const s = o && o.state ? o.state : o;
-  if (s?.v !== 1 || !record(s.items) || ["lessons","notes","blind","savedPages","settings"].some(k=>k in s && !record(s[k]))
+  const o = JSON.parse(text); const s = upgrade(o && o.state ? o.state : o);
+  if (!s || !record(s.items) || ["lessons","notes","blind","savedPages","settings"].some(k=>k in s && !record(s[k]))
       || Object.values(s.lessons || {}).some(v=>!record(v) || ("read" in v && !Array.isArray(v.read)))) {
     throw new Error("Choose a Squawk School progress backup.");
   }

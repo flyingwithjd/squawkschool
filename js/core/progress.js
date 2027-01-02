@@ -79,14 +79,19 @@ function schedule(now, exclude) {
   for (const id of blindIds()) {
     if (conceptOf(id) || !Object.hasOwn(QUESTIONS, id) || !isReached(id, R) || exclude?.has(id)) continue;
     const it = get(id);
-    if (it?.n) out.push({ id, at: it.due, weak: true, confident: S().blind[id]?.conf === "sure", ivl: 0.5 });
+    if (it?.n) out.push({ id, at: it.due, weak: true, missed: !it.h?.at(-1)?.ok, confident: S().blind[id]?.conf === "sure", ivl: 0.5 });
   }
   return out;
 }
+// Most at risk first: a fresh miss, then fragile concepts, then whichever
+// review is latest relative to its own interval. Concepts missed again and
+// again rank lower so they can't crowd out everything else.
 const urgency = (e, now) => {
-  const late = (now - e.at) / DAY;
-  const confident = e.confident || (e.s?.confident && e.s.recover);
-  return (e.weak ? 100 : 0) + (confident ? 50 : 0) + (e.c ? 20 : 0) + Math.min(15, late / Math.max(0.5, e.s?.ivl || e.ivl || 1) * 5);
+  const late = (now - e.at) / DAY, s = e.s;
+  const missed = s ? s.lastGrade === "miss" : e.missed;
+  const confident = e.confident || (s?.confident && s.recover);
+  const risk = missed ? 30 - 6 * Math.max(0, (s?.slips || 1) - 1) : e.weak ? 12 : s && s.streak < 2 ? 8 : 0;
+  return risk + (confident ? 8 : 0) + (e.c ? 10 : 0) + Math.min(30, late / Math.max(2, s?.ivl || e.ivl || 1) * 12);
 };
 export function dueIds(now = Date.now(), exclude = null) {
   return schedule(now, exclude).filter(e => e.at <= now).sort((a, b) => urgency(b, now) - urgency(a, now) || a.at - b.at).map(e => e.id);

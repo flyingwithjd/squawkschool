@@ -72,7 +72,8 @@ function simulate({ perDay = 10, every = [1], after = 30, cap = REVIEW_MAX, seed
   reset();
   const rand = rng(seed), who = learner(profile, rand);
   const t0 = Date.UTC(2027, 0, 4, 17);
-  let i = 0, day = 0, end = null, reviews = 0, sessions = 0, peak = 0, backlogEnd = 0, worst = 0, atEnd = null, repeats = 0, asked = 0, hits = 0, tries = 0;
+  let i = 0, day = 0, end = null, reviews = 0, sessions = 0, peak = 0, backlogEnd = 0, worst = 0, atEnd = null, repeats = 0, asked = 0, hits = 0, tries = 0, forward = 0, during = 0, most = 0;
+  const perConcept = new Map();
   const lastQ = new Map();
   const ask = (id, now) => {
     const c = conceptOf(id);
@@ -88,7 +89,11 @@ function simulate({ perDay = 10, every = [1], after = 30, cap = REVIEW_MAX, seed
   const doReviews = (set, now) => {
     const cs = set.map(conceptOf).filter(Boolean);
     assert.equal(new Set(cs).size, cs.length, "one question per concept");
-    for (const id of set) { tries++; if (ask(id, now)) hits++; }
+    for (const id of set) {
+      tries++; if (ask(id, now)) hits++;
+      const c = conceptOf(id);
+      if (c) { const k = (perConcept.get(c) || 0) + 1; perConcept.set(c, k); most = Math.max(most, k); }
+    }
     reviews += set.length; sessions++; peak = Math.max(peak, set.length);
   };
   for (; end == null || day <= end + after; day++) {
@@ -98,6 +103,7 @@ function simulate({ perDay = 10, every = [1], after = 30, cap = REVIEW_MAX, seed
     if (session) {
       Date.now = () => now;
       const route = buildSession(now);
+      if (end == null) { during++; if (route.stops.length) forward++; }
       doReviews(route.review.map(r => r[0]), now);
       for (const stop of route.stops) {
         const pages = pagesOf(stop.lid);
@@ -130,7 +136,7 @@ function simulate({ perDay = 10, every = [1], after = 30, cap = REVIEW_MAX, seed
   const truth = profile.perfect ? 1 : CONCEPTS.reduce((s, c) => s + who.recall(c.id, now), 0) / CONCEPTS.length;
   return { days: end + 1, avg: reviews / sessions, peak, backlogEnd, worst, backlog: dueIds(now).length,
     endReady: atEnd.readiness, ready: fin.readiness, mastered: fin.mastered, acc: tries ? hits / tries : 0,
-    repeats: asked ? repeats / asked : 0, truth };
+    repeats: asked ? repeats / asked : 0, truth, most, forward: during ? forward / during : 1 };
 }
 
 const pct = x => Math.round(x * 100) + "%";
@@ -171,7 +177,9 @@ if (!only && !process.argv.includes("--report")) {
   assert.ok(d.ready - w.ready > 0.15, "readiness separates students later");
   assert.ok(d.endReady - skip.endReady > 0.06, "skipped reviews show");
   for (const k of ["Diligent, 30-minute sessions only", "Typical, 30-minute sessions only", "Weaker, 30-minute sessions only"])
-    assert.ok(R(k).worst <= 40 && R(k).backlogEnd <= 20, k + " keeps up");
+    assert.ok(R(k).forward === 1 && R(k).worst <= 70, k + " keeps moving and keeps up");
+  assert.ok(R("Weaker, 30-minute sessions only").days <= 95, "a weaker student still progresses");
+  assert.ok(w.most <= 14 && R("Weaker, 30-minute sessions only").most <= 20, "repeated misses are capped");
   assert.ok(R("Crammer, 50 new/day").endReady < 0.65, "cramming can't fake mastery");
   assert.ok(R("No reviews").ready < 0.4, "skipping review shows");
   assert.ok(d.repeats < 0.15, "reviews vary the question");

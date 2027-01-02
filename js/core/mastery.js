@@ -17,6 +17,9 @@ const START = { sure: 2, none: 1.8, unsure: 1.4 };
 const GROW = { sure: 1, none: 1, unsure: 0.9 };
 // Each miss leaves a mark on a concept's credit that later successes wear away.
 const DEBT = { first: 0.12, lapse: 0.18, confident: 0.05, guess: 0.06, heal: 0.12, max: 0.35 };
+// Days before retrying a miss. Repeated misses wait longer, so one stubborn
+// concept can't take a slot in every session.
+export const RETRY = [0.5, 2, 5, 10, 14];
 // Reviews open a little early so a morning session catches yesterday evening's work.
 const SLACK = 4 * HOUR;
 
@@ -98,7 +101,7 @@ const dueAfter = (t, days) => days < 1 ? t + days * DAY : t + days * DAY - SLACK
 
 export function replay(c, events) {
   const s = { n: 0, rung: 0, streak: 0, ivl: 0, due: 0, anchor: 0, last: 0, lastId: null, lastGrade: null,
-    lapses: 0, confident: false, recover: 0, fixed: 0, seen: {}, right: new Set(), reps: 0, debt: 0, tries: 0, hits: 0, bonus: false, log: [] };
+    lapses: 0, slips: 0, confident: false, recover: 0, fixed: 0, seen: {}, right: new Set(), reps: 0, debt: 0, tries: 0, hits: 0, bonus: false, log: [] };
   for (const e of events) {
     const g = grade(e);
     const first = !s.n, repeat = e.id === s.lastId;
@@ -108,13 +111,14 @@ export function replay(c, events) {
       if (!again) {
         s.tries++; s.log.push([e.t, 0]);
         s.debt = Math.min(DEBT.max, s.debt + (first ? DEBT.first : DEBT.lapse) + (e.c === "sure" ? DEBT.confident : 0));
-        s.lapses++;
+        s.lapses++; s.slips = Math.min(RETRY.length, s.slips + 1);
       }
       // Keep a little of a well-learned concept so one slip isn't a full restart.
       s.rung = first ? 0 : Math.max(0, Math.min(3, s.rung - 1.2));
       s.streak = again ? 0 : Math.min(1, s.streak * 0.3); s.confident = e.c === "sure" || (again && s.confident);
       s.recover = s.confident ? 3 : 2; s.fixed = 0;
-      s.ivl = 0.5; s.anchor = e.t; s.due = e.t + MISS_DELAY; s.lastGrade = g;
+      if (again) continue;
+      s.ivl = RETRY[Math.ceil(s.slips) - 1]; s.anchor = e.t; s.due = dueAfter(e.t, s.ivl); s.lastGrade = g;
       continue;
     }
     const gap = e.t - s.anchor;
@@ -155,8 +159,11 @@ export function replay(c, events) {
     s.streak = Math.min(MASTERED_AT + 1, s.streak + w);
     if (!retry) s.debt = Math.max(0, s.debt - DEBT.heal * WEIGHT[g]);
     if (s.recover) { s.recover--; s.fixed++; }
+    if (!retry) s.slips = Math.max(0, s.slips - 0.5);
     let days = interval(s.rung);
     if (s.recover) days = Math.min(days, s.fixed < 2 ? 10 : 16);
+    // A concept that keeps slipping settles into a steadier, slower rhythm.
+    if (s.slips >= 2) days = Math.max(days, 4 * s.slips);
     s.ivl = spreadDays(c, days < 4 ? Math.round(days * 2) / 2 : days, s.reps);
     s.anchor = e.t; s.due = dueAfter(e.t, s.ivl); s.lastGrade = g;
   }

@@ -9,7 +9,7 @@ const { CORE } = await load("data/core");
 const { ACS_AREAS } = await load("data/acs");
 const { QUESTIONS, secKey, ORDER } = await load("data/catalog");
 const { PATH } = await load("data/path");
-const { S, reset, importJSON, exportJSON } = await load("js/core/store");
+const { S, reset, importJSON, exportJSON, VERSION, upgrade } = await load("js/core/store");
 const { review, DAY, HOUR, isBlind } = await load("js/core/srs");
 const M = await load("js/core/mastery");
 const P = await load("js/core/progress");
@@ -109,6 +109,19 @@ for (let i = 0; i < 2; i++) {
 }
 assert.equal(isBlind(next), false);
 
+// Repeated misses come back less often.
+{
+  const k = M.concept("carb-ice"), events = [], waits = [];
+  let t = now;
+  for (let i = 0; i < 7; i++) {
+    events.push({ id: k.qs[0], t, ok: false, c: "unsure" });
+    const m = M.replay(k, events);
+    waits.push(m.ivl); t = m.due;
+  }
+  assert.deepEqual(waits.slice(0, 5), M.RETRY);
+  assert.equal(waits[6], M.RETRY.at(-1));
+}
+
 // A history of misses leaves a mark even after recovery.
 const d = M.concept("fuel-reserve");
 let at = now - 30 * DAY;
@@ -139,4 +152,8 @@ assert.equal(P.nextLesson(), "gl7");
 const kept = M.summarize(M.CONCEPTS, now);
 importJSON(exportJSON());
 assert.deepEqual(M.summarize(M.CONCEPTS, now), kept);
+// The format version and the hook for future upgrades.
+assert.equal(S().v, VERSION);
+assert.deepEqual(upgrade({ v: 1, a: 1 }, { 1: s => ({ ...s, b: 2 }), 2: s => ({ ...s, c: 3 }) }, 3), { v: 3, a: 1, b: 2, c: 3 });
+assert.equal(upgrade({ v: VERSION + 1 }), null);
 console.log(`PASS ${CORE.length} core concepts, ${used.size} questions, guided coverage, scheduling and saved progress`);
