@@ -19,7 +19,7 @@ function progress() {
   state.settings.newPerSession = 1;
   state.blind = {[blind]:Object.values(state.blind)[0]};
   // The second concept comes due a minute from now.
-  const at = Date.now() + 60000 - 44 * 3600000;
+  const at = Date.now() + 60000 - 68 * 3600000;
   state.items = {[blind]:miss, [waiting]:{...later, last:at, due:at+864e5, rw:0, h:[{t:at, ok:true, c:"unsure", s:"learn", q:4}]}};
   // A prior exam also missed an unread page. Neither its answer nor its
   // question file belongs in this student's review.
@@ -80,7 +80,7 @@ await diagramTest(async ({p, press}) => {
   // answering the first question. Keep going must use its original record.
   await open("/review/questions");
   await checkGroups("gl2", "gl3");
-  await p.evaluate(now => { Date.now = () => now; }, state.items[waiting].last + 44 * 3600000 + 1);
+  await p.evaluate(now => { Date.now = () => now; }, state.items[waiting].last + 68 * 3600000 + 1);
   await answer(blind);
   await press(more);
   await answer("gl2t-02");

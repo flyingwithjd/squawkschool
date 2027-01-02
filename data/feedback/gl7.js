@@ -1,5 +1,7 @@
 // Original wrong answer or first missed step → explanation.
 export default {
+  "gl7k-01": {"An overcast, windy night with the wing surface below freezing": "Cloud cover slows the loss of heat from the surface, and wind mixes the air. Clear, calm nights let the wing cool the most.", "A clear, calm night with the wing surface well above freezing": "Moisture deposited on a surface well above freezing forms dew. Frost needs a surface below freezing."},
+  "gl7k-02": {"Add a few knots to rotation speed and depart": "Extra speed doesn’t remove the hazard. Frost can sharply reduce lift and add drag, so the airplane must be free of frost before flight.", "Clear frost from the windshield and leading edges only": "Frost anywhere on the wing disturbs the airflow. Clean the entire airplane of frost before beginning the flight."},
   "gl7-01": {
     "Toward the west": "Face north, the direction the air is traveling. West is on your left. In the Northern Hemisphere the Coriolis effect acts to the right. Your right hand points east.",
     "Toward the south": "South would be straight back along the air’s path. Picture a sideways bend. Air moving north in the Northern Hemisphere bends to its right, which is east."

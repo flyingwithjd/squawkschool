@@ -111,12 +111,12 @@ function fallback(path) {
   if (section === "flight" && sub) return "/flight";
   if (["lesson","teach","module","notebook","coverage"].includes(section)) return "/course";
   if (["acs","procedures","accidents","glossary","guide","figures"].includes(section) && sub) return "/" + section;
-  if (["drill","blindspots"].includes(section)) return "/map";
+  if (["drill","blindspots","map"].includes(section)) return "/review";
   if (section === "session" && sub?.startsWith("PA.")) return detail ? "/session/"+sub : "/acs/"+sub;
   if (section === "session" && sub) return "/session";
   if (section === "practice") return "/review";
   if (section === "check" || section === "ktest" || section === "sim" && sub) return "/sim";
-  if (["course","flight","review","map","tools","today","scenario","session"].includes(section)) return "/";
+  if (["course","flight","review","tools","today","scenario","session"].includes(section)) return "/";
   return "/tools";
 }
 export function previousPage() { return current?.from || ""; }

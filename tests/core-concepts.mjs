@@ -16,7 +16,7 @@ const P = await load("js/core/progress");
 const F = await load("js/core/flow");
 
 // Authored data.
-assert.ok(CORE.length >= 120, "a broad core set");
+assert.ok(CORE.length >= 200, "a broad core set");
 const ids = new Set(), used = new Set();
 for (const c of CORE) {
   assert.ok(/^[a-z0-9-]+$/.test(c.id) && !ids.has(c.id), "unique id " + c.id); ids.add(c.id);
@@ -29,11 +29,13 @@ for (const c of CORE) {
   assert.equal(c.page, secKey(QUESTIONS[c.qs[0]]), c.id + " page");
 }
 for (const id of ["carb-ice", "low-oil-pressure", "minimum-altitudes", "speed-limits", "transponder-rules",
-  "special-vfr", "elt", "lost-comms", "emergency-calls", "fuel-reserve", "cruising-altitudes"]) assert.ok(ids.has(id), id);
+  "special-vfr", "elt", "lost-comms", "emergency-calls", "fuel-reserve", "cruising-altitudes", "short-field", "soft-field", "class-g-minimums", "surface-area-minimums", "icing", "frost"]) assert.ok(ids.has(id), id);
 
 // The guided path covers every concept, even after checkpoints change.
+let asked = [];
 function walk() {
   reset();
+  asked = [];
   const seen = new Set();
   for (const lid of ORDER) {
     const pages = F.pagesOf(lid), read = [];
@@ -41,12 +43,17 @@ function walk() {
     for (const step of F.plan(lid, pages, false)) {
       if (step.kind === "sec") { read.push(pages[step.si].id); continue; }
       const pool = step.kind === "cp" ? step.pages.flatMap(x => F.pageIds(lid, x)) : F.wrapPool(lid, pages);
-      for (const q of F.guidedSet(lid, step, pool)) { const c = M.conceptOf(q); if (c) seen.add(c.id); review(q, { ok: true, conf: "sure" }); }
+      for (const q of F.guidedSet(lid, step, pool)) { const c = M.conceptOf(q); if (c) seen.add(c.id); asked.push(q); review(q, { ok: true, conf: "sure" }); }
     }
   }
   return CORE.filter(c => !seen.has(c.id)).map(c => c.id);
 }
 assert.deepEqual(walk(), [], "every core concept is on the guided path");
+assert.ok(asked.length >= 300 && asked.length <= 400, "guided volume " + asked.length);
+const bank = Object.entries(F.byPage()).filter(([, v]) => v.length >= 4).map(([k]) => k);
+const touched = new Set(asked.map(q => secKey(QUESTIONS[q])));
+const skipped = bank.filter(k => !touched.has(k));
+assert.ok(skipped.length <= bank.length * 0.05, "pages left unchecked: " + skipped.join(" "));
 const saved = structuredClone(PATH);
 for (const p of Object.values(PATH)) { delete p.blocks; p.count = 1; }
 PATH.gl2.blocks = [["gone", 3, "Removed"], ["*", 3, "End"]];
@@ -70,7 +77,8 @@ let s = M.standing(c, now);
 assert.equal(s.level, "learning");
 assert.ok(s.ivl >= 4 && s.ivl <= 7);
 review(c.qs[1], { ok: true, conf: "sure", now: now + HOUR });
-assert.equal(M.standing(c, now).due, s.due, "same-day practice doesn't advance");
+assert.equal(M.standing(c, now).level, "learning", "same-day practice can't promote");
+s = M.standing(c, now);
 assert.deepEqual(P.dueIds(now + DAY), []);
 now = s.due;
 let [next] = P.reviewSet({ now });
@@ -100,9 +108,16 @@ for (let i = 0; i < 2; i++) {
 }
 assert.equal(isBlind(next), false);
 
+// A history of misses leaves a mark even after recovery.
+const d = M.concept("fuel-reserve");
+let at = now - 30 * DAY;
+review(d.qs[0], { ok: false, conf: "sure", now: at });
+for (let i = 0; i < 2; i++) { at = M.standing(d, at).due; review(d.qs[i + 1], { ok: true, conf: "sure", now: at }); }
+assert.ok(M.standing(d, at).debt > 0 && M.standing(d, at).credit < 0.75);
+
 // Review sets scale and interleave.
 assert.equal(P.reviewSize(3), 3);
-assert.ok(P.reviewSize(30) > 15 && P.reviewSize(500) === P.REVIEW_MAX);
+assert.ok(P.reviewSize(45) > 20 && P.reviewSize(500) === P.REVIEW_MAX);
 const mixed = M.interleave(M.CONCEPTS.slice(0, 40).map(k => k.qs[0]));
 assert.ok(mixed.slice(1, 10).every((q, i) => M.conceptOf(q).unit !== M.conceptOf(mixed[i]).unit));
 

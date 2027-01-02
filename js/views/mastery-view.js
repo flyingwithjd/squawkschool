@@ -2,7 +2,7 @@
 // lists, the backup reminder and the course finale.
 import { h, esc, pct, fmtDue } from "../core/util.js?v=026efb1c50";
 import { S } from "../core/store.js?v=026efb1c50";
-import { CONCEPTS, LEVEL_NAMES, standing, summarize, byArea } from "../core/mastery.js?v=026efb1c50";
+import { CONCEPTS, LEVEL_NAMES, standing, summarize, byArea, recentForm } from "../core/mastery.js?v=026efb1c50";
 import { uncheckedConcepts, stageConcepts, stageProgress, dueIds } from "../core/progress.js?v=026efb1c50";
 import { needsBackup, exportProgress, snoozeBackup, lastExport } from "../core/backup.js?v=026efb1c50";
 import { ktHistory, ktDay } from "../core/kthist.js?v=026efb1c50";
@@ -57,6 +57,11 @@ export function stageLines() {
     .map(s => `<li><span>Stage ${s.n}</span>${levelBar(s)}<b>${pct(s.readiness)}</b></li>`).join("");
 }
 
+export function formNote() {
+  const f = recentForm();
+  return f.count >= 10 ? ` Recent accuracy ${pct(f.accuracy)}.` : "";
+}
+
 export function catchUp(limit = 10) {
   const list = uncheckedConcepts();
   return { total: list.length, ids: list.slice(0, limit).map(c => c.qs[0]) };
@@ -95,7 +100,7 @@ export function finale() {
   const el = h("section", { class: "eng-finale", "aria-label": "Course results" });
   el.innerHTML = `<div class="eng-score"><div><span class="label">Course readiness${studyInfo("course")}</span>
       <div class="eng-big">${pct(sum.readiness)}</div></div>
-      <div><p><b>${sum.mastered} of ${sum.total}</b> core topics mastered · <b>${sp.lessonsDone} of ${sp.lessonsTotal}</b> lessons read</p>
+      <div><p><b>${sum.mastered} of ${sum.total}</b> core topics mastered · <b>${sp.lessonsDone} of ${sp.lessonsTotal}</b> lessons read.${formNote()}</p>
       ${levelBar(sum)}${levelLegend(sum)}</div></div>
     <p>${verdict}</p>
     <div class="btns">${final ? `<a class="btn pri arrow" id="final-exam" href="/check/s4/written">${mixed.length ? "Retake" : "Take"} the final exam · ${final.n} questions</a>` : ""}

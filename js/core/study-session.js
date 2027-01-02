@@ -3,11 +3,14 @@
 import { S } from "./store.js?v=026efb1c50";
 import { today } from "./util.js?v=026efb1c50";
 import { LESSONS, ORDER, QUESTIONS } from "../../data/catalog.js?v=026efb1c50";
-import { reviewSet, onlyReached, readingProgress, courseOrder } from "./progress.js?v=026efb1c50";
+import { reviewSet, dueIds, onlyReached, readingProgress, courseOrder } from "./progress.js?v=026efb1c50";
 import { get, canAsk } from "./srs.js?v=026efb1c50";
 import { lessonTag } from "./names.js?v=026efb1c50";
-// Leave most of a 30-minute session for new material.
-export const SESSION_REVIEW = 10;
+// Reviews come out of the same 30 minutes as new reading. A normal day's
+// reviews fit beside new material. Past that, the session becomes a catch-up
+// and holds new lessons until the backlog is down.
+export const SESSION_REVIEW = 15, SESSION_CATCH_UP = 30;
+const reviewMinutes = n => Math.ceil(n * 0.75);
 import { studyMinutes, nextStep, pagesOf, plan, cpState, guidedSet, pendingCheck, pageIds, wrapPool } from "./flow.js?v=026efb1c50";
 
 function stopsFor(lid) {
@@ -22,14 +25,16 @@ function questions(lid,step) {
   return guidedSet(lid,step,questionPool(lid,step));
 }
 
-export function buildSession() {
+export function buildSession(now = Date.now()) {
   const next = nextStep();
-  const busy = next.step ? questions(next.lid,next.step) : [];
-  const review = reviewSet({seen:new Set(busy), max:SESSION_REVIEW}).map(id=>[id,get(id)?.n || 0]);
+  const busy = new Set(next.step ? questions(next.lid,next.step) : []);
+  const backlog = dueIds(now, busy.size ? busy : null).length;
+  const catchUp = backlog > SESSION_REVIEW && next.kind !== "resume";
+  const review = reviewSet({seen:busy, now, all:true, max:catchUp ? SESSION_CATCH_UP : SESSION_REVIEW}).map(id=>[id,get(id)?.n || 0]);
   const stops = [];
-  let minutes = review.length + 3; // Leave room to explain one idea at the end.
+  let minutes = reviewMinutes(review.length) + 3; // Leave room to explain one idea at the end.
   const order = courseOrder(), start = order.indexOf(next.lid);
-  if(start >= 0) outer: for(const lid of order.slice(start)) {
+  if(start >= 0 && !catchUp) outer: for(const lid of order.slice(start)) {
     const {gap, pages} = readingProgress(lid);
     const focus = lid === next.lid && next.step;
     if (gap < 0 && !focus) continue;
@@ -48,13 +53,23 @@ export function buildSession() {
       if (minutes >= 30 || lid==="gl19" || (current && next.kind==="resume" && gap>=0 && step.from>gap)) break outer;
     }
   }
-  return {day:today(),review,stops,resume:next.kind==="resume"};
+  return {day:today(),review,stops,resume:next.kind==="resume",...(catchUp ? {catchUp:true,held:!!next.lid} : {})};
+}
+
+// Reviews still due once a session's own set is done.
+export function moreReviews(saved, now = Date.now()) {
+  if (!saved || reviewLeft(saved).length) return [];
+  return reviewSet({seen:new Set(saved.review.map(r=>r[0])), now, all:true, max:SESSION_REVIEW});
+}
+export function extendSession(saved, now = Date.now()) {
+  const more = moreReviews(saved, now);
+  return {...saved, review:[...saved.review, ...more.map(id=>[id,get(id)?.n || 0])].slice(-200)};
 }
 
 export function currentSession() {
   const saved = S().studySession;
   if (saved?.day!==today() || !Array.isArray(saved.review) || !Array.isArray(saved.stops) ||
-      saved.review.length>SESSION_REVIEW || saved.stops.length>30) return null;
+      saved.review.length>200 || saved.stops.length>30) return null;
   if(!saved.review.every(r=>Array.isArray(r) && typeof r[0]==="string" && Object.hasOwn(QUESTIONS,r[0]) && Number.isSafeInteger(r[1]))) return null;
   if(!saved.stops.every(s=>s && ORDER.includes(s.lid) && Number.isInteger(s.minutes) && s.minutes>0 &&
     stopsFor(s.lid).some(t=>t.key===s.key && t.pages.at(-1)===s.end))) return null;
@@ -70,7 +85,7 @@ export function sessionRows(saved) {
   const rows = [];
   if(saved.review.length) {
     const left = reviewLeft(saved).length;
-    rows.push({label:"Recall",title:"Revisit due questions",minutes:saved.review.length,
+    rows.push({label:"Recall",title:saved.catchUp ? "Catch up on due reviews" : "Revisit due questions",minutes:reviewMinutes(saved.review.length),
       detail:left ? left + (left===1?" question":" questions")+" left · Missed topics first" : "Review set complete",
       href:"/session/review",done:!left});
   }

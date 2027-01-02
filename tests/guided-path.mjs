@@ -24,7 +24,7 @@ for(const [home, ids] of Object.entries(REVISIT))for(const id of ids) {
 }
 const stages = [1,2,3,4];
 const freshStageOne = stageQIds(1).length;
-assert.deepEqual(stages.map(n=>stageQIds(n).length),[917,692,577,18]);
+assert.deepEqual(stages.map(n=>stageQIds(n).length),[917,698,577,18]);
 assert.equal(new Set(stages.flatMap(stageQIds)).size,Object.keys(QUESTIONS).length);
 // A fresh student takes each teaching step once. Make a deliberate error
 // on each stop so any early blind-spot repeat is caught across unit boundaries.
@@ -48,7 +48,7 @@ for(const mission of MISSIONS) {
       const ids=guidedSet(id,s,pool,now);
       // Every core concept taught in this stop is asked with its primary question.
       const here=CONCEPTS.filter(c=>s.pages.some(p=>id+"/"+p===c.page));
-      if(here.length) assert.deepEqual(ids, here.map(c=>c.qs[0]), id + "/" + s.key);
+      assert.deepEqual(ids.slice(0,here.length), here.map(c=>c.qs[0]), id + "/" + s.key);
       assert.equal(ids.length,s.size,id+"/"+s.key+" ("+ids.join(", ")+")");
       for(const [i,q] of ids.entries()){
         assert.ok(isReached(q,reachedSet()),q);

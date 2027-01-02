@@ -202,16 +202,16 @@ export function blindList({ ready = false, now = Date.now() } = {}) { const R = 
 // lessons page. Recheck eligibility on every continuation (including when
 // another tab has just submitted an answer). Never pad with a new item.
 // The daily set grows with the backlog, up to a ceiling that fits one sitting.
-export const REVIEW_SIZE = 5, REVIEW_MAX = 25;
+export const REVIEW_SIZE = 5, REVIEW_MAX = 30;
 export function reviewSize(backlog) {
-  if (backlog <= 15) return backlog;
-  return Math.min(REVIEW_MAX, Math.max(15, Math.ceil(backlog * 0.6)));
+  if (backlog <= 20) return backlog;
+  return Math.min(REVIEW_MAX, Math.max(20, Math.ceil(backlog * 0.6)));
 }
-export function reviewSet({blindOnly=false, seen=new Set(), now=Date.now(), max=REVIEW_MAX} = {}) {
+export function reviewSet({blindOnly=false, seen=new Set(), now=Date.now(), max=REVIEW_MAX, all=false} = {}) {
   const blocked = new Set([...seen].map(conceptOf).filter(Boolean));
   const ids = blindOnly ? blindList({ready:true, now}).filter(id => !seen.has(id) && !blocked.has(conceptOf(id)))
     : dueIds(now, seen.size ? seen : null);
-  return interleave(ids.slice(0, Math.min(max, reviewSize(ids.length))));
+  return interleave(ids.slice(0, all ? max : Math.min(max, reviewSize(ids.length))));
 }
 // Build a study queue: due first (most overdue), then a few new ones, with up to `blindMax` ready blind spots from
 // anywhere in the course spread through it. Nothing in `exclude` (already answered this sitting) is ever repeated, and

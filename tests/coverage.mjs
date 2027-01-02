@@ -1,7 +1,7 @@
 // Compare the actual checklist with every lesson's Contents menu. Keep the
 // exam and question text out of the browser until a student asks for a quiz.
 import assert from "node:assert/strict";
-import { LESSONS, ORDER, QUESTIONS } from "../data/catalog.js";
+import { LESSONS, ORDER } from "../data/catalog.js";
 import PI from "../data/pageindex.js";
 import { CORE } from "../data/core.js";
 import { diagramTest, navigateSchool } from "./viz-driver.mjs";
@@ -13,8 +13,8 @@ const progress = historyFor({lessons:ORDER, answers:1, miss:0});
 const answer = Object.values(progress.items)[0];
 // Answer every gl3 concept and a third of the rest to catch swapped rows.
 progress.items = {};
-Object.values(QUESTIONS).forEach((q,i) => {
-  if (q.lesson === "gl3" || i % 3 === 0) progress.items[q.id] = answer;
+CORE.forEach((c,i) => {
+  if (c.page.startsWith("gl3/") || i % 3 === 0) progress.items[c.qs[0]] = answer;
 });
 progress.cov = {oldGoal:true, "gl1/c172":true};
 const pages = ORDER.flatMap(id => PI.lessons[id].map(([key]) => href(id) + "/" + key));

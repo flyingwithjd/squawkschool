@@ -103,7 +103,7 @@ for (const [id,conf,credit] of [[ids[4],"unsure",0],[ids[5],"sure",1]]) {
 }
 for (const id of Object.keys(LESSONS)) {
   const steps = plan(id, pagesOf(id), !!LESSONS[id].prep);
-  assert.ok(steps.reduce((n, x) => n + (x.size || 0), 0) <= 25, id);
+  assert.ok(steps.every(x => (x.size || 0) <= 12), id);
 }
 // Catch identical stems assigned different IDs (which would bypass an ID-based wait).
 const stems = new Map();

@@ -99,8 +99,31 @@ await diagramTest(async ({ p, press, width }) => {
   assert.equal(await p.locator(".eng-skip").count(), 0);
   await p.goto(base + "/blindspots");
   await p.locator("#bl-read").waitFor();
-  await p.goto(base + "/map");
-  await p.locator(".eng-areas").waitFor();
+  assert.equal(await p.locator('#nav [data-nav="map"]').count(), 0);
+  await p.goto(base + "/session");
+  await p.locator(".session-hero .btn").waitFor();
+  assert.match(await text(), /catching up/);
+  await fits(); await shot("session");
+  // Finish the catch-up set behind the scenes, then take the leftover reviews.
+  const clear = () => p.evaluate(async () => {
+    const load = k => import("/js/core/" + k + ".js?v=" + document.querySelector("meta[name=build]").content);
+    const { S } = await load("store"), { review } = await load("srs");
+    for (const [id, n] of S().studySession.review) if ((S().items[id]?.n || 0) === n) review(id, { ok: true, conf: "sure" });
+  });
+  await press(p.locator(".session-hero .btn"));
+  await p.locator(".qtext").waitFor();
+  await clear();
+  await navigateSchool(p, "/session");
+  await press(p.locator("#session-more"));
+  await p.locator(".qtext").waitFor();
+  await clear();
+  await navigateSchool(p, "/session");
+  await press(p.locator("#session-next"));
+  await p.locator('.session-hero a[href^="/lesson/"]').waitFor();
+  await p.goto(base + "/review");
+  await press(p.locator("#review-all"));
+  await p.locator('main[data-page="map"] .eng-areas').waitFor();
+  assert.equal(await p.locator("#nav a.on").getAttribute("data-nav"), "review");
   await fits();
 
   // Course page.

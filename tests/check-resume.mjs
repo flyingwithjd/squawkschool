@@ -3,6 +3,11 @@
 import assert from "node:assert/strict";
 import { guidedFor } from "./study-fixture.mjs";
 const FIRST_LOOK = { gl1: await guidedFor("gl1") };
+// The wrap-up collects up to ten skipped concepts, then its own follow-ups.
+const { CORE } = await import("../data/core.js");
+const primary = new Set(CORE.map(c => c.qs[0]));
+const carried = [...FIRST_LOOK.gl1.wrap.filter(q => primary.has(q)), ...[2,3,4,5].flatMap(n => FIRST_LOOK.gl1["check"+n]).filter(q => primary.has(q))].slice(0, 10)
+  .concat(FIRST_LOOK.gl1.wrap.filter(q => !primary.has(q))).slice(0, 12);
 import index from "../data/pageindex.js";
 import { diagramTest } from "./viz-driver.mjs";
 
@@ -17,7 +22,7 @@ await diagramTest(async ({p,open,press}) => {
   const next = page => press(page.locator(".verdict [data-primary]"));
   const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem("ppg.v1")));
   for (const key of ["check1","wrap"]) {
-    const ids = key==="wrap" ? [...FIRST_LOOK.gl1.wrap, ...[2,3,4,5].flatMap(n=>FIRST_LOOK.gl1["check"+n])] : FIRST_LOOK.gl1[key];
+    const ids = key==="wrap" ? carried : FIRST_LOOK.gl1[key];
     await open("gl1/"+key,start);
     // An accidental start must not finish the last study stop or award
     // credit. The same queue must still be available from the intro.

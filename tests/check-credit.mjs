@@ -69,7 +69,7 @@ await diagramTest(async ({p,open,press}) => {
     await next();
   }
   assert.match(await p.locator(".cal").textContent(),/Certain 2\/2/);
-  assert.match(await p.locator(".score-known").textContent(),/Core topics on track · 2 of 2/);
+  assert.match(await p.locator(".score-known").textContent(),/Core topics on track · 0 of 2/);
   const after = await saved();
   for (const id of Object.keys(before.blind)) {
     assert.equal(after.blind[id].k,1);

@@ -5,7 +5,7 @@ globalThis.localStorage={getItem:()=>null,setItem(){}};
 const version=readFileSync(new URL("../index.html",import.meta.url),"utf8").match(/name="build" content="([^"]+)"/)[1];
 const load=p=>import("../"+p+".js?v="+version);
 const { S,reset }=await load("js/core/store");
-const { buildSession,sessionRows,currentSession,SESSION_REVIEW }=await load("js/core/study-session");
+const { buildSession,sessionRows,currentSession,SESSION_REVIEW, SESSION_CATCH_UP, moreReviews, extendSession }=await load("js/core/study-session");
 const { pagesOf,plan,cpMark,cpState,pageIds,nextStep }=await load("js/core/flow");
 const { ORDER }=await load("data/catalog");
 const { review, HOUR }=await load("js/core/srs");
@@ -28,24 +28,35 @@ for(const lid of ORDER) {
   }
 }
 assert.equal(buildSession().stops.length,0);
-// Finishing the session's review set can leave more due in Review.
-reset();
-const due=[];
-for(const [k,list] of Object.entries(byPage())){
-  if(due.length===SESSION_REVIEW+2)break;
-  const id=list.find(q=>!conceptOf(q)); if(!id)continue;
-  const [u,p]=k.split("/"); (S().lessons[u]||={read:[]}).read.push(p); due.push(id);
-}
-for(const id of due)review(id,{ok:false,conf:"unsure",now:Date.now()-13*HOUR});
+// A heavy backlog turns the session into a catch-up, and leftovers stay in the session.
+const backlog=n=>{
+  reset();
+  let k=0;
+  for(const [key,list] of Object.entries(byPage())){
+    const id=list.find(q=>!conceptOf(q)); if(!id||key.startsWith("gl1/"))continue;
+    const [u,p]=key.split("/"); (S().lessons[u]||={read:[]}).read.push(p);
+    review(id,{ok:false,conf:"unsure",now:Date.now()-13*HOUR});
+    if(++k===n)break;
+  }
+};
+backlog(SESSION_REVIEW);
+assert.equal(buildSession().review.length,SESSION_REVIEW);
+assert.ok(buildSession().stops.length>0);
+backlog(SESSION_CATCH_UP+2);
 const scheduled=buildSession();
-assert.equal(scheduled.review.length,SESSION_REVIEW);
+assert.equal(scheduled.review.length,SESSION_CATCH_UP);
+assert.ok(scheduled.catchUp && scheduled.held && !scheduled.stops.length);
 S().studySession=scheduled;
 assert.deepEqual(currentSession(),scheduled);
-assert.match(sessionRows(scheduled)[0].detail,/10 questions left/);
+assert.match(sessionRows(scheduled)[0].detail,/30 questions left/);
+assert.deepEqual(moreReviews(scheduled),[]);
 for(const [id] of scheduled.review)review(id,{ok:true,conf:"sure"});
 assert.equal(dueIds().length,2);
 assert.equal(sessionRows(scheduled)[0].done,true);
 assert.equal(sessionRows(scheduled)[0].detail,"Review set complete");
+S().studySession=extendSession(scheduled);
+assert.equal(currentSession().review.length,SESSION_CATCH_UP+2);
+assert.match(sessionRows(S().studySession)[0].detail,/2 questions left/);
 // The only trace of a former four-question check may be the draft itself.
 reset();
 const lid="gl2", key="check2";

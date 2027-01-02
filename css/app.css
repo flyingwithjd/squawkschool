@@ -677,4 +677,6 @@ html:has(.study-help[open]) { overflow: hidden; }
 .eng-results li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
 .eng-results span{flex:1 1 200px}.eng-results small{color:var(--ink3);font-size:14px}
 @media(max-width:600px){.eng-score{grid-template-columns:1fr;padding:16px}.eng-big{font-size:44px}.eng-area .eng-topics{padding-left:0}}
+
+.eng-more{margin:24px 0 0}.eng-more a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-decoration:none;font-size:16px}
 /* ---- end learning engine ---- */

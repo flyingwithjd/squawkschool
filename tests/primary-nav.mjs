@@ -1,4 +1,4 @@
-// The lesson shell, landing picker and Radio hub share these five links. Check the
+// The lesson shell, landing picker and Radio hub share these four links. Check the
 // smallest tab bar and both sides of the header's responsive breakpoints.
 import assert from "node:assert/strict";
 import {diagramTest} from "./viz-driver.mjs";
@@ -46,7 +46,7 @@ await diagramTest(async({p,width,touch,press})=>{
       if(!mobile&&Math.abs(offset)>.5)issues.push("tabs off center by "+offset+"px");
       return {labels,centers,issues,width:innerWidth};
     });
-    assert.deepEqual(result.labels,["NOW","COURSE","REVIEW","BLIND SPOTS","TOOLS"]);
+    assert.deepEqual(result.labels,["NOW","COURSE","REVIEW","TOOLS"]);
     if(result.width>760){
       const baseline=tabCenters.get(result.width);
       if(!baseline)tabCenters.set(result.width,result.centers);
@@ -88,14 +88,14 @@ await diagramTest(async({p,width,touch,press})=>{
   await p.reload();
   await p.locator('#nav [data-nav=home][aria-current=page]').waitFor();
   await fits();
-  for(const key of ["review","map","tools","home","course"]){
+  for(const key of ["review","tools","home","course"]){
     const tab=p.locator('#nav [data-nav='+key+']');
     await press(tab);
     await p.locator('#nav [data-nav='+key+'][aria-current=page]').waitFor();
     assert.equal(await p.locator("#nav a.on").count(),1);
     await fits();
   }
-  for(const hub of ["landing/","radio/"]){
+  for(const hub of ["landing/","radio/classic.html"]){
     await p.goto(new URL(hub,base).href);
     await p.locator("#activities").waitFor();
     await fitsWithoutBack();

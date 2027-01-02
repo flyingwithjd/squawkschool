@@ -1,7 +1,8 @@
 // One home for review: what's due, missed topics, unchecked topics and progress.
 import { reviewSize, reviewAt } from "../core/progress.js?v=026efb1c50";
 import { summarize } from "../core/mastery.js?v=026efb1c50";
-import { levelBar, levelLegend, topicRow, focusTopics, areaBreakdown, catchUp, backupReminder } from "./mastery-view.js?v=026efb1c50";
+import { levelBar, levelLegend, topicRow, focusTopics, areaBreakdown, catchUp, backupReminder, formNote } from "./mastery-view.js?v=026efb1c50";
+import { S } from "../core/store.js?v=026efb1c50";
 import { pct } from "../core/util.js?v=026efb1c50";
 import { page } from "./layout.js?v=026efb1c50";
 import { practiceButton } from "./work-button.js?v=026efb1c50";
@@ -99,7 +100,7 @@ function board(host,lab,due){
       <a href="/flight/checks">Flight Lab skills →</a>
       <span>${[lab.confirmed?number(lab.confirmed,"skill")+" confirmed on a later check":"",
         lab.gaps.length?number(lab.gaps.length,"skill")+" to try again":""].filter(Boolean).join(" · ")}</span>
-    </div>`:""}`+hub(main);
+    </div>`:""}`+hub(main,lab);
   if(main.practice){
     const practice=practiceButton(QUESTIONS[main.practice]);
     if(practice){
@@ -111,7 +112,7 @@ function board(host,lab,due){
   if(backup)p.append(backup);
 }
 
-function hub(main){
+function hub(main,lab){
   const {review,unread,total}=blindSummary();
   const sum=summarize(), focus=focusTopics(6), gap=catchUp();
   let out="";
@@ -127,7 +128,9 @@ function hub(main){
   if(gap.total) out+=`<section class="eng-section eng-gap"><div><h2>Topics you haven’t checked</h2><p class="dim">${number(gap.total,"core topic")} from pages you’ve read ${gap.total===1?"hasn’t":"haven’t"} been checked yet.</p></div>
     <a class="btn arrow" href="/practice/core-gaps">Check ${number(gap.ids.length,"topic")}</a></section>`;
   if(sum.seen) out+=`<section class="eng-section" id="review-progress"><div class="list-head"><h2>Your progress${studyInfo("course")}</h2><span class="pct">${pct(sum.readiness)} ready</span></div>
-    <p class="dim">${sum.mastered} of ${sum.total} core topics mastered.</p>${levelBar(sum)}${levelLegend(sum)}${areaBreakdown()}</section>`;
+    <p class="dim">${sum.mastered} of ${sum.total} core topics mastered.${formNote()}</p>${levelBar(sum)}${levelLegend(sum)}${areaBreakdown()}</section>`;
+  if(total||sum.seen||lab.gaps.length||Object.values(S().items).some(it=>it?.n))
+    out+=`<p class="eng-more"><a id="review-all" href="/map">All topics and blind spots →</a></p>`;
   return out;
 }
 const fmtWhen=t=>Number.isFinite(t)?reviewTime(t):"coming up";

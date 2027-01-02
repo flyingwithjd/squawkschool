@@ -24,7 +24,7 @@ try {
     for (const id of Object.keys(state.items)) if (!ids.includes(id)) { delete state.items[id]; delete state.blind[id]; }
     const count = new Set(ids.map(id=>secKey(QUESTIONS[id]))).size;
     assert(count>6);
-    for (const id of ids.slice(16)) state.items[id].due=Date.now()+10*3600000;
+    for (const id of ids.slice(31)) state.items[id].due=Date.now()+10*3600000;
     await page.addInitScript(s=>{
       localStorage.setItem("sqs.access","1");
       if (!localStorage.getItem("ppg.v1")) localStorage.setItem("ppg.v1",JSON.stringify(s));
@@ -36,7 +36,7 @@ try {
     ].filter(n=>n.offsetWidth && n.scrollWidth > n.clientWidth+2).map(n=>n.className)
       .concat(document.documentElement.scrollWidth>innerWidth+1 ? ["page"] : [])),[]);
     await go("");
-    assert.equal(await el(".review-status a").innerText(),"Review 15 now");
+    assert.equal(await el(".review-status a").innerText(),"Review 20 now");
     await go("blindspots");
     await el(".bl-more").waitFor();
     assert.equal(await el(".blind-lesson .prow:visible").count(),6);
@@ -54,7 +54,7 @@ try {
     await go("blindspots");
     await el("#bl-skip").click();
     const prompts = new Set();
-    for (const [index,size] of [15,1].entries()) {
+    for (const [index,size] of [20,11].entries()) {
       if(index) await el(".next-btns [data-primary]").click();
       await el(".choice").first().waitFor();
       assert((await el(".qhead").innerText()).includes("0 / "+size));
@@ -70,11 +70,11 @@ try {
       await el(".quiz-results").waitFor();
       await fits();
     }
-    assert.equal(prompts.size,16);
+    assert.equal(prompts.size,31);
     assert.equal(await el(".next-btns [data-primary]").count(),0);
     const touched = await page.evaluate(()=>Object.entries(JSON.parse(localStorage.getItem("ppg.v1")).items)
       .filter(([,v])=>v.n>1).map(([id])=>id));
-    assert.deepEqual(touched.sort(),ids.slice(0,16).sort());
+    assert.deepEqual(touched.sort(),ids.slice(0,31).sort());
     await go("blindspots");
     await el("#bl-read").waitFor();
     assert.equal(await el("#bl-skip").count(),0);
@@ -83,7 +83,7 @@ try {
     assert.match(await el(".sec h2").innerText(),/caught up/);
     assert.equal(await el("#bl-start,.choice").count(),0);
     assert.deepEqual(errors,[]);
-    console.log(width+"px",count+" topic links, saved reread, reviews of 15 + 1, 44 waiting protected");
+    console.log(width+"px",count+" topic links, saved reread, reviews of 20 + 11, 29 waiting protected");
     await page.close();
   }
 } finally { await browser.close(); }

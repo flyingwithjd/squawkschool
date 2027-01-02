@@ -34,6 +34,10 @@ export const entries = {
 
 // Self-check [question, model answer, source?]. Defaults to the original citation.
 export const situations = {
+  "gl10k-05": ["In daytime Class G you climb from 1,000 ft AGL to 1,500 ft AGL. What changes in your required distance from clouds?", "Below and at 1,200 ft AGL you only need to stay clear of clouds. Above it you need 500 ft below, 1,000 ft above and 2,000 ft horizontally."],
+  "gl10k-06": ["At night in Class G, visibility is 2 SM. Under what narrow conditions may an airplane still operate there?", "In an airport traffic pattern within ½ mile of the runway, below 1,200 ft AGL, staying clear of clouds, with at least 1 SM visibility."],
+  "gl10k-07": ["A Class D airport reports SCT008 BKN015. Does the 1,000 ft ceiling rule for surface areas stop a basic VFR departure?", "No. A scattered layer isn’t a ceiling. The ceiling is the broken layer at 1,500 ft, which is above the 1,000 ft minimum."],
+  "gl10k-08": ["An airport in a Class E surface area reports 2 SM ground visibility, and you can see 5 SM from the cockpit. Which value governs a basic VFR landing?", "The reported ground visibility. It is below 3 SM, so a basic VFR landing isn’t allowed even though flight visibility looks better."],
   "gl10k-01": ["A pilot without an instrument rating is offered special VFR twenty minutes before sunset in Kansas. Why does the time matter for the arrival?", "After sunset, special VFR in an airplane requires an instrument-qualified pilot and an IFR-equipped airplane. A delay past sunset would take that option away, so plan another way to land."],
   "gl10k-02": ["A student pilot’s solo endorsement says nothing about visibility. The airport reports 2½ SM at noon. Who sets the limit that applies?", "The regulation does. §61.89 bars student solo flight below 3 SM in daylight, whether or not the endorsement repeats it."],
   "gl10k-03": ["At a field with no reported ground visibility, which visibility decides whether an airplane may land under special VFR?", "Flight visibility, which must be at least 1 SM. When ground visibility is reported, that reported value controls instead."],
