@@ -436,22 +436,22 @@ const answers = {
   },
   37: {
     "fx37-1": [
-      ["Temperature and altitude", 8, 52.8, 46, 92, "Go up from 20 °C to the 8,000 ft pressure altitude line, then across to the first reference line.", [27.3, 66.8]],
+      ["Temperature and altitude", 8, 52.8, 46, 92, "Go up from 20 °C to the 8,000 ft pressure altitude line, then across to the first reference line."],
       ["Read the ground roll", 66, 52.8, 99.5, 96, "Stop at the obstacle reference line and carry the value straight across. Ground roll is about 1,500 ft.", [81.7, 66.8]],
     ],
     "fx37-2": [
-      ["Temperature and altitude", 8, 56, 46, 92, "Go up from 10 °C to the 6,000 ft pressure altitude line, then across to the first reference line.", [24.3, 70]],
+      ["Temperature and altitude", 8, 56, 46, 92, "Go up from 10 °C to the 6,000 ft pressure altitude line, then across to the first reference line."],
       ["Correct for weight", 40, 58, 72, 92, "Follow the guide lines down to 2,800 lb. The value drops to about 1,290 ft.", [45.3, 71.2]],
       ["Clear the obstacle", 78, 45.5, 99.5, 96, "Climb along the guide lines to 50 ft and read about 2,000 ft on the right scale.", [90.7, 57.5]],
     ],
     "fx37-3": [
-      ["Temperature and altitude", 8, 55.8, 46, 92, "Go up from 30 °C to the 4,000 ft pressure altitude line, then across to the first reference line.", [30.4, 69.8]],
+      ["Temperature and altitude", 8, 55.8, 46, 92, "Go up from 30 °C to the 4,000 ft pressure altitude line, then across to the first reference line."],
       ["Correct for weight", 40, 57.8, 72, 92, "Follow the guide lines down to 2,600 lb. The value drops to about 1,200 ft.", [51.4, 72.9]],
       ["Correct for wind", 68, 57.1, 86, 96, "Follow the headwind lines down to 20 kt. Ground roll is about 870 ft.", [75.8, 79.1]],
       ["Clear the obstacle", 78, 58.2, 99.5, 96, "Climb along the guide lines to 50 ft and read about 1,350 ft on the right scale.", [90.7, 70.2]],
     ],
     "fx37-4": [
-      ["Temperature and altitude", 8, 60, 46, 92, "Go up from 0 °C to the sea level line, then across to the first reference line.", [21.3, 75.4]],
+      ["Temperature and altitude", 8, 60, 46, 92, "Go up from 0 °C to the sea level line, then across to the first reference line."],
       ["Correct for wind", 68, 53.4, 86, 96, "Follow the dashed tailwind lines up to 10 kt. Ground roll is about 1,630 ft.", [72.7, 64.7]],
       ["Clear the obstacle", 78, 38.2, 99.5, 96, "Climb along the guide lines to 50 ft and read about 2,400 ft on the right scale.", [90.7, 50.2]],
     ],
@@ -472,27 +472,27 @@ const answers = {
   },
   40: {
     "fx40-1": [
-      ["Temperature and altitude", 8, 58.1, 46, 92, "Go up from 20 °C to the 4,000 ft pressure altitude line, then across to the first reference line.", [30.2, 72.1]],
+      ["Temperature and altitude", 8, 58.1, 46, 92, "Go up from 20 °C to the 4,000 ft pressure altitude line, then across to the first reference line."],
       ["Correct for wind", 68, 51.5, 86, 96, "Follow the headwind lines down to 10 kt. Ground roll is about 1,190 ft.", [75.1, 73.5]],
       ["Clear the obstacle", 78, 53.4, 99.5, 96, "Climb along the guide lines to 50 ft and read about 2,000 ft on the right scale.", [93.2, 65.4]],
     ],
     "fx40-2": [
-      ["Temperature and altitude", 8, 56.4, 46, 92, "Go up from 10 °C to the 6,000 ft pressure altitude line, then across to the first reference line.", [27.2, 70.4]],
+      ["Temperature and altitude", 8, 56.4, 46, 92, "Go up from 10 °C to the 6,000 ft pressure altitude line, then across to the first reference line."],
       ["Read the ground roll", 66, 56.4, 99.5, 96, "Stop at the obstacle reference line and carry the value straight across. Ground roll is about 1,500 ft.", [84.2, 70.4]],
     ],
     "fx40-3": [
-      ["Temperature and altitude", 8, 56.8, 46, 92, "Go up from 30 °C to the 4,000 ft pressure altitude line, then across to the first reference line.", [33.2, 70.8]],
+      ["Temperature and altitude", 8, 56.8, 46, 92, "Go up from 30 °C to the 4,000 ft pressure altitude line, then across to the first reference line."],
       ["Correct for weight", 40, 58.8, 72, 92, "Follow the guide lines down to 2,600 lb. The value drops to about 1,120 ft.", [54.3, 74.3]],
       ["Correct for wind", 68, 53.5, 86, 96, "Follow the headwind lines down to 10 kt. Ground roll is about 990 ft.", [75.1, 75.5]],
       ["Clear the obstacle", 78, 57.4, 99.5, 96, "Climb along the guide lines to 50 ft and read about 1,600 ft on the right scale.", [93.2, 69.4]],
     ],
     "fx40-4": [
-      ["Temperature and altitude", 8, 51.3, 46, 92, "Go up from 20 °C to the 8,000 ft pressure altitude line, then across to the first reference line.", [30.2, 65.3]],
+      ["Temperature and altitude", 8, 51.3, 46, 92, "Go up from 20 °C to the 8,000 ft pressure altitude line, then across to the first reference line."],
       ["Correct for weight", 40, 53.3, 72, 92, "Follow the guide lines down to 2,600 lb. The value drops to about 1,520 ft.", [54.3, 70.3]],
       ["Read the ground roll", 66, 56.3, 99.5, 96, "Stop at the obstacle reference line and carry the value straight across. Ground roll is about 1,500 ft.", [84.2, 70.3]],
     ],
     "fx40-5": [
-      ["Temperature and altitude", 8, 57.8, 46, 92, "Go up from 0 °C to the 6,000 ft pressure altitude line, then across to the first reference line.", [24.1, 71.8]],
+      ["Temperature and altitude", 8, 57.8, 46, 92, "Go up from 0 °C to the 6,000 ft pressure altitude line, then across to the first reference line."],
       ["Correct for weight", 40, 59.8, 72, 92, "Follow the guide lines down to 2,800 lb. The value drops to about 1,220 ft.", [48.2, 73.2]],
       ["Correct for wind", 68, 51.2, 86, 96, "Follow the dashed tailwind lines up to 10 kt. Ground roll is about 1,630 ft.", [75.1, 69.1]],
       ["Read the ground roll", 66, 55.1, 99.5, 96, "Stop at the obstacle reference line and carry the value straight across. Ground roll is about 1,650 ft.", [84.2, 69.1]],
