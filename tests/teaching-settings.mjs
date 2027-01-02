@@ -112,17 +112,17 @@ await diagramTest(async({p,press,fit})=>{
   await button(p.locator(".switch-lesson-view"),"If it fails");
   assert.match(await review.innerText(),/Position lights · Day IFR/);
 
-  const field=await visit("gl5/perf",".field-distance",/4 kt tailwind.*2,442 ft total.*2,300 ft available/);
+  const field=await visit("gl5/perf",".field-distance",/full flaps.*1,460 ft total.*1,900 ft available/);
   await button(field,"Hold this case");
-  await button(field,"2,100 ft · 9 kt head");
-  await check(field,/9 kt headwind.*1,832 ft total.*268 ft margin/);
-  assert.match(await field.locator(".pf-compare").textContent(),/610 ft shorter/);
+  await button(field,"Flaps up");
+  await check(field,/flaps up.*1,971 ft total.*-71 ft margin/);
+  assert.match(await field.locator(".pf-compare").textContent(),/511 ft farther/);
   await fit(field);
   await button(field,"Reset");
-  await check(field,/4 kt tailwind.*2,442 ft total/);
+  await check(field,/full flaps.*1,460 ft total/);
   assert.ok(await field.locator(".pf-compare").isHidden());
   await visit("wx4/eff",".field-distance",/2,975 ft total.*25 ft margin/);
-  const plain=await visit("wx1/perf",".field-distance",/2,240 ft total.*760 ft margin/);
+  const plain=await visit("wx1/perf",".field-distance",/9 kt tailwind.*3,248 ft total.*-248 ft margin/);
   assert.equal(await plain.locator('[aria-label="Compare runways"]').count(),0);
 
   const turns=/60° bank.*2\.00 G.*68 knots indicated/;

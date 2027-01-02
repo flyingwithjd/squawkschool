@@ -36,8 +36,9 @@ await diagramTest(async({open,press,fit})=>{
     assert.match(await fig.locator(".stage svg").getAttribute("aria-label"),expr);
   };
   const set=async v=>press(fig.locator(`[data-v="${v}"]`));
-  await check(/45°.*1.41 G.*63 knots calibrated.*57 knots indicated/);
-  await set("60");await check(/60°.*2.00 G.*75 knots calibrated.*68 knots indicated/);
+  await check(/60°.*2.00 G.*75 knots calibrated.*68 knots indicated/);
+  await set("45");await check(/45°.*1.41 G.*63 knots calibrated.*57 knots indicated/);
+  await set("60");
   await set("unload");await check(/60°.*1.00 G.*50%.*53 knots calibrated.*48 knots indicated/);
   // No CG button to press when the two handbook rows are identical.
   assert.equal(await fig.locator('[data-v="aft"], [data-v="forward"]').count(),0);
