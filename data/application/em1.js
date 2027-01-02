@@ -15,7 +15,7 @@ export const entries = {
 
 // Self-check [question, model answer, source?]. Defaults to the original citation.
 export const situations = {
-  "em1-01": ["A student labels 70 KIAS “maximum glide” for a 2,550 lb 172S in still air, flaps up and propeller windmilling. How would you correct that note?","Use 68 KIAS for maximum glide. With flaps up, 70 KIAS applies if the engine quits immediately after takeoff or when approaching to land without power."],
+  "em1-01": ["A student labels 70 KIAS “maximum glide” for a 172S in still air, flaps up and propeller windmilling. How would you correct that note?","Use 68 KIAS for maximum glide. With flaps up, 70 KIAS applies if the engine quits immediately after takeoff or when approaching to land without power."],
   "em1-02": ["In still air, a student wants to slow below best glide to reach a distant strip with more height left. How would that affect a steady glide?","The glide would steepen. Best glide covers the most distance per foot lost. Minimum sink buys time aloft, but you lose more height covering the same miles."],
   "em1-03": ["Your 172S engine cuts out and surges back while all three wheels are still on the runway. How do you begin the rejected takeoff?","Keep straight, bring the throttle to idle and apply the brakes. Closing the throttle reduces any remaining thrust so the brakes can slow the airplane on the runway available."],
   "em1-04": ["Power fails just after liftoff in a 172S with room to land and stop straight ahead. Should a student turn toward a longer runway abeam?","Lower the nose promptly to protect airspeed and use the runway ahead. Turning toward the longer pavement would spend height you need to line up and flare."],

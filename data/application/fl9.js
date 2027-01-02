@@ -31,9 +31,9 @@ export const situations = {
 // Optional lesson preview [page, illustration, label, questions, settings?].
 export const diagrams = [
   ["fl9/forces","steepturn","Why holding altitude in a turn raises stall speed",["fl9-01"]],
-  ["gl5/stallchart","loadfactor","Calibrated speeds at 1 and 2 G",["fl9-02"],{"initial":{"bank":60,"flaps":"10"}}],
+  ["gl5/stallchart","loadfactor","Calibrated speeds at 1 and 2 G",["fl9-02"],{"initial":{"bank":60,"flaps":"up"}}],
   ["gl3/load","loadfactor","Banked at 1 G",["fl9-03"],{"initial":{"bank":45,"hold":false}}],
-  ["fl9/fly","worked","Flying a steep turn",["fl9-06"]],
+  ["fl9/fly","worked","Flying a steep turn",["fl9-06"],{"initial":1}],
   ["gl3/load","loadfactor","Bank and vertical lift",["fl9-08"],{"initial":{"bank":55,"hold":false}}],
   ["gl4/see","clear-turn","Clear a turn",["fl9-09"]],
   ["fl9/forces","steepturn","A 1,800 lb airplane in a turn",["fl9t-01"],{"initial":{"bank":60,"weight":1800}}],

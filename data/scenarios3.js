@@ -79,17 +79,17 @@ export const SCEN3 = {
       deb: "Judge the height of the bounce and what happened to the nose. A hard bounce with lost landing attitude calls for a go-around." },
   ],
   fl8: [
-    { id: "xw", t: "Gusty crosswind", reading: "fl8/xwind", acs: ["PA.IV.B.R1", "PA.IV.B.R2a"], src: "PHAK 11 · AFH 9 · Aircraft POH",
+    { id: "xw", t: "Gusty crosswind", reading: "fl8/xwind", acs: ["PA.IV.B.R1", "PA.IV.B.R2a"], src: "PHAK 11 · AFH 9",
       set: "Wind is 15 gusting 25 knots, 60° off the runway. Your current crosswind limit is 10 knots. The airplane’s demonstrated crosswind component is 15 knots.",
       steps: [
         { q: "Assuming the direction holds, how much wind is across the runway?", o: [
           ["About 13 knots, rising to 22 in gusts.", "best", "At 60° about 87% of the wind is crosswind. Multiply 15 and 25 by 0.87. Even the steady 13 kt exceeds your limit. Choose another runway, wait or divert."],
           ["About 8 knots, rising to 13 in gusts.", "poor", "Half of this 60° wind acts along the runway. The larger component is across it."],
           ["About 15 knots, rising to 25 in gusts.", "poor", "That would be a direct crosswind. At 60° a little less than the full wind speed acts across the runway."]] },
-        { q: "Later the wind is straight down a new runway at 10 kt gusting to 20. You’ve briefed half the gust spread for this exercise. What do you add?", o: [
-          ["5 knots above the normal target.", "best", "Subtract 10 from 20, then halve the 10 kt difference. Check the airplane’s guidance, speed limits and landing distance before applying a correction."],
+        { q: "Later the wind is straight down a new runway at 10 kt gusting to 20. Using the usual half-gust rule, how much do you add to your approach speed?", o: [
+          ["5 knots above the normal target.", "best", "The gust spread is 20 − 10 = 10 kt. Add half of it, 5 kt, to your normal approach speed. Expect a little more float."],
           ["10 knots above the normal target.", "poor", "Ten is the entire spread. Carrying unnecessary speed can cause a long float."],
-          ["15 knots above the normal target.", "poor", "Fifteen is the average wind speed. The exercise calls for half the difference."]] }],
+          ["15 knots above the normal target.", "poor", "Fifteen is the average wind speed. The rule adds half the 10 kt spread."]] }],
       deb: "At 60° across, expect almost nine tenths of the wind as crosswind. Check the actual component near a limit. A demonstration in the handbook doesn’t change your personal limit." },
     { id: "stab", t: "Fast on final", reading: "fl8/stab", acs: ["PA.IV.B.R3a", "PA.IV.N.R1"], src: "AFH 9",
       set: "You’re on final 300 feet above the airport. You’re high, 15 knots fast and descending at 1,200 feet per minute. The runway is long and clear.",
