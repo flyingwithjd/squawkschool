@@ -7,7 +7,8 @@ import { ORDER } from "../data/index.js";
 
 const cases=[];
 for(const unit of ORDER){
-  const {situations,comparisons,diagrams}=await import("../data/application/"+unit+".js");
+  const {situations:own,comparisons,diagrams}=await import("../data/application/"+unit+".js");
+  const situations={...own,...(await import("../data/figure-practice.js")).situations[unit]};
   for(const [id,[prompt,answer]] of Object.entries(situations)){
     if(process.env.MATCH && !new RegExp(process.env.MATCH).test(id))continue;
     const diagram=diagrams.find(([, , ,ids])=>ids.includes(id));

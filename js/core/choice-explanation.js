@@ -8,6 +8,13 @@ const requests = new Map(), notes = new Map();
 export function prepareExplanation(it) {
   const lesson = it?.lesson;
   if (!lessons.has(lesson)) return;
+  // The expanded figure set keeps its coaching in one shared file.
+  if (/^fx\d/.test(it.id || "")) {
+    if (!requests.has("figures")) requests.set("figures", loadPart(import.meta.url,"../../data/figure-practice.js")
+      .then(mod => { notes.set("figures", Object.assign({}, ...Object.values(mod.notes))); })
+      .catch(() => { requests.delete("figures"); }));
+    return requests.get("figures");
+  }
   if (!requests.has(lesson)) {
     requests.set(lesson, loadPart(import.meta.url,`../../data/feedback/${lesson}.js`)
       .then(mod => { notes.set(lesson, mod.default); })
@@ -38,7 +45,7 @@ export function matchesMistake(it, pick, mistake) {
 
 export function explanationFor(it, pick) {
   const fallback = it.why || "";
-  const group = notes.get(it.lesson);
+  const group = notes.get(/^fx\d/.test(it.id) ? "figures" : it.lesson);
   if (!group || !Object.hasOwn(group, it.id)) return fallback;
   let key;
   if (it.type === "order") {

@@ -33,6 +33,9 @@ for (const L of ALL) if (RULES.questions[L.id] && !L.__pmerged) { L.__pmerged = 
 for (const L of ALL) if (P2.questions[L.id] && !L.__p2merged) { L.__p2merged = true; L.topics = { ...(L.topics || {}), ...(P2.topics[L.id] || {}) }; L.questions = [...(L.questions || []), ...P2.questions[L.id]]; }
 // FAA figure practice (data/lessons/figq.js): questions on FAA-CT-8080-2H figures, each carrying `fig` (figure numbers).
 for (const L of ALL) if (FIGQ.questions[L.id] && !L.__fgmerged) { L.__fgmerged = true; L.topics = { ...(L.topics || {}), ...(FIGQ.topics[L.id] || {}) }; L.questions = [...(L.questions || []), ...FIGQ.questions[L.id]]; }
+// Expanded FAA figure practice (data/lessons/figq-more.js).
+import FIGMORE from "./lessons/figq-more.js?v=026efb1c50";
+for (const L of ALL) if (FIGMORE[L.id] && !L.__fxmerged) { L.__fxmerged = true; L.questions = [...(L.questions || []), ...FIGMORE[L.id]]; }
 // Phase 3 batches (data/lessons/p3.js): questions for the Phase 3 tools.
 for (const L of ALL) if (P3.questions[L.id] && !L.__p3merged) { L.__p3merged = true; L.topics = { ...(L.topics || {}), ...(P3.topics[L.id] || {}) }; L.questions = [...(L.questions || []), ...P3.questions[L.id]]; }
 // Applied handbook cases extend page drills and reviews. Guided checks keep

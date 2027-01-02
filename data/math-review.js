@@ -85,6 +85,43 @@ export const reviewSkills = {
   localTime: "gl14c-07 gl14-09"
 };
 
+// Calculation follow-ups for the expanded figure questions.
+const figureSkills = {
+  liftNeed: "fx02-1 fx02-2",
+  bank: "fx02-4",
+  timeDown: "fx03-4",
+  turn: "fx05-1",
+  north: "fx06-2 fx26-4",
+  clock: "fx27-1",
+  localTime: "fx27-2 fx31-3",
+  moment: "fx67-1 fx34-1 fx34-2",
+  momentMove: "fx67-3",
+  landingWeight: "fx67-4",
+  cgIndex: "fx67-5",
+  weightLeft: "fx67-6",
+  lda: "fx31-4 fx52-1",
+  pattern: "fx52-2",
+  windRoll: "fx40-1 fx40-5",
+  density: "fx08-1 fx08-4",
+  pressure: "fx08-2 fx08-3",
+  addLoad: "fx34-3",
+  cross: "fx36-1 fx36-2 fx36-3 fx36-4",
+  isaOffset: "fx35-1",
+  fuelRate: "fx35-2",
+  between: "fx35-3",
+  fixTime: "fx35-4 fx26-2",
+  percent: "fx38-1",
+  grassLanding: "fx38-2",
+  layer: "fx12-2 fx15-2",
+  code: "fx17-1",
+  ground: "fx17-2",
+  latitude: "fx26-1 fx26-5 fx21-1",
+  inbound: "fx26-6",
+  obstacle: "fx26-7 fx20-3 fx23-1 fx22-2",
+  minute: "fx21-2",
+};
+for (const [id,items] of Object.entries(figureSkills)) reviewSkills[id] = reviewSkills[id] ? reviewSkills[id]+" "+items : items;
+
 const byQuestion = new Map();
 for (const [id,items] of Object.entries(reviewSkills)) {
   for (const q of items.split(" ")) byQuestion.set(q,id);

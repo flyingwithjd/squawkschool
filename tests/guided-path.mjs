@@ -24,7 +24,7 @@ for(const [home, ids] of Object.entries(REVISIT))for(const id of ids) {
 }
 const stages = [1,2,3,4];
 const freshStageOne = stageQIds(1).length;
-assert.deepEqual(stages.map(n=>stageQIds(n).length),[917,688,577,18]);
+assert.deepEqual(stages.map(n=>stageQIds(n).length),[985,705,631,18]);
 assert.equal(new Set(stages.flatMap(stageQIds)).size,Object.keys(QUESTIONS).length);
 // A fresh student takes each teaching step once. Make a deliberate error
 // on each stop so any early blind-spot repeat is caught across unit boundaries.
@@ -83,7 +83,9 @@ for (const id of asked) {
   assert.notEqual(row[1],row[2], "Duplicate choices for "+id);
 }
 const figures = new Set([...asked].flatMap(id=>QUESTIONS[id].fig || []));
-assert.deepEqual(figures,new Set(Object.keys(FIGS).map(Number)));
+// The expanded set (fx IDs) is extra practice. Every original figure stays on the guided path.
+const original = new Set(Object.values(QUESTIONS).filter(q=>!/^fx\d/.test(q.id)).flatMap(q=>q.fig || []));
+assert.deepEqual(figures,new Set(Object.keys(FIGS).map(Number).filter(n=>original.has(n))));
 assert.equal([...asked].filter(id=>QUESTIONS[id].fig).length,20);
 assert.equal(stages.reduce((sum,n)=>sum+stageProgress(n).answered,0),360);
 // Someone who starts with a later lesson must only get questions on

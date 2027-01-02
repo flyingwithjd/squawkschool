@@ -22,7 +22,10 @@ export async function loadLesson(id, focus) {
   };
 }
 
-export function loadPractice(id) {
+const figureLessons = new Set("ap5 ap6 fl1 fl6 gl10 gl13 gl14 gl3 gl4 gl5 gl8 vs1 wx1".split(" "));
+export function loadPractice(id, question) {
   if (!Object.hasOwn(LESSONS,id)) throw new Error("Unknown lesson.");
-  return content("application/"+id);
+  if (!figureLessons.has(id) || (question && !/^fx\d/.test(question))) return content("application/"+id);
+  return Promise.all([content("application/"+id), content("figure-practice")]).then(([base, more]) =>
+    ({ ...base, situations: { ...base.situations, ...more.situations[id] } }));
 }
