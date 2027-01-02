@@ -1,3 +1,4 @@
 // Question revisions for gl19. Format: ./apply.js
 export default {
+  "gl19-05": { "q": "You’re about to start the run-up and see a small airplane tied down directly behind you. What should you do?", "a": "Move to a spot where your propeller blast is clear", "x": { "Keep the run-up short so the blast does less harm": "Even a brief blast can throw debris at whatever is behind you. Reposition first.", "Run up at lower RPM to reduce the blast": "The check needs its specified RPM. Move the airplane so the area behind is clear." }, "why": "Before raising power, make sure the area behind you is clear of people, aircraft and loose objects that the propeller blast could damage.", "src": "AFH 2", "sit": [ "Why look behind the airplane again just before advancing the throttle for run-up?", "People or vehicles may have moved in since you stopped. The propeller blast at run-up power can injure them or throw debris." ] },
 };

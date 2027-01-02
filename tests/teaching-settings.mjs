@@ -92,7 +92,7 @@ await diagramTest(async({p,press,fit})=>{
   const gauge=id=>attitude.locator('[data-v="'+id+'"] .ip-read');
   await gauge("vsi").getByText("+500 fpm").waitFor();
   assert.equal(await gauge("ai").innerText(),"5° up");
-  await button(attitude,"Slow flight");
+  await button(attitude,"Slow descent");
   await gauge("vsi").getByText("-400 fpm").waitFor();
   assert.equal(await gauge("ai").innerText(),"5° up");
   assert.equal(await gauge("asi").innerText(),"60 KIAS");
