@@ -34,7 +34,7 @@ await diagramTest(async({open,press,fit,p})=>{
     const control=name=>plot.getByRole("button",{name,exact:true});
     const chip=phase=>plot.locator(`[data-v="${phase}"]`);
     assert.ok(await scene.isVisible());
-    assert.equal(await chip(unit==="fl3"?"compare":"entry").getAttribute("aria-pressed"),"true");
+    assert.equal(await chip(unit==="fl3"?"compare":"inc").getAttribute("aria-pressed"),"true");
     assert.equal(await diagram.isVisible(),false);
     if(process.env.MOTION)await press(control("Pause"));
     else assert.ok(await control("Play").isVisible());

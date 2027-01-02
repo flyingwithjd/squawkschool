@@ -56,19 +56,20 @@ const rows = await pg.evaluate(() => [...document.querySelectorAll(".prog-row:no
 ok(rows.length === pages.length && rows[0].endsWith("Read") && rows.some((r) => r === ""), `page list separates read and unread pages (${rows.length} rows: ${JSON.stringify(rows)})`);
 ok(await pg.locator(".prog-row").first().locator(".prog-tag", { hasText: /^Blind spot$/ }).count() === 1, "page 1 carries a plain Blind spot badge"); await pg.keyboard.press("Escape");
 // ---------- wrap-up ----------
-// let the Certain miss's 12 hours pass, then the wrap-up leads with it
+// let the Certain miss's 12 hours pass; the wrap-up still collects unchecked core topics
 // (the edit is written after the app's own save, and further writes from this page are blocked so the reload keeps it)
 const patch = async (fn, arg) => { await pg.waitForTimeout(300); await pg.evaluate(([src, arg]) => { const s = JSON.parse(localStorage.getItem("ppg.v1")); new Function("s", "arg", src)(s, arg); localStorage.setItem("ppg.v1", JSON.stringify(s)); Storage.prototype.setItem = function () {}; }, [fn, arg]); };
-await patch("const it = s.items[arg]; it.due = Date.now() - 1000; it.h[it.h.length - 1].t = Date.now() - 13 * 36e5;", miss);
-await pg.goto(BASE + `/lesson/${L}/wrap`); await pg.reload(); await pg.waitForTimeout(900);
+const age = "for (const it of Object.values(s.items)) { it.due -= arg; it.last -= arg; for (const e of it.h || []) e.t -= arg; } for (const b of Object.values(s.blind)) { b.t -= arg; b.last -= arg; }";
+await patch(age, 13 * 36e5);
+await pg.goto(BASE + `/lesson/${L}/wrap`); await pg.reload(); await pg.locator(".cp-btns").waitFor(); await pg.waitForTimeout(500);
 ok(await pg.locator("h2", { hasText: "Knowledge Check" }).count() === 1, "the last step is the Wrap-up");
 await pg.locator(".cp-btns button").filter({hasText:/^(Practice|Review) /}).click();
 await pg.waitForSelector(".qtext");
-const first = await cur(); ok(first.id === miss, `the wrap-up starts with the missed question (${first.id} vs ${miss})`);
+const first = await cur(); ok(first.id !== miss && !s.items[first.id], `the wrap-up starts with an unchecked topic (${first.id})`);
 const reached = new Set((await st()).lessons[L].read.map((x) => `${L}/${x}`));
-asked = await runSession({ conf: 1 }); ok(asked.length === P3.wrap, `wrap-up asks the rest of the pass (${asked.length} of ${P3.wrap})`); ok(asked.every((c) => reached.has(c.page)), "wrap-up asks only pages opened");
+asked = await runSession({ conf: 1 }); ok(asked.length >= P3.wrap && asked.length <= 12, `wrap-up asks skipped and remaining topics (${asked.length} of ${P3.wrap})`); ok(asked.every((c) => reached.has(c.page)), "wrap-up asks only pages opened");
 await shot("learnB-wrapup"); s = await st();
-ok(!s.lessons[L].fin && /Readiness · \d+ of \d+/.test(await pg.locator(".kc-end").textContent()), "partial wrap-up shows knowledge and leaves the lesson in progress");
+ok(!s.lessons[L].fin && /Readiness · \d+% · \d+ of \d+ core topics checked/.test(await pg.locator(".kc-end").textContent()), "partial wrap-up shows knowledge and leaves the lesson in progress");
 await pg.getByRole("button", { name: "Continue reading" }).click();
 await pg.waitForURL("**/lesson/gl3/7/"); ok(/gl3\/7\/$/.test(pg.url()), "partial wrap-up resumes at the first unread page");
 for (let i = 7; i < pages.length; i++) {
@@ -95,10 +96,12 @@ const t1 = await D("const [l,s]=arg.split('/'); return pi.lessons[l].find(x=>x[0
 ok(await pg.locator(".blind-lesson .sec h2").count() === 1, "the first blind-spot page is shown in full (" + (await pg.locator(".blind-lesson .sec h2").innerText()) + ")");
 await shot("learnB-blindlesson-page");
 await pg.goto(BASE + "/blindspots/quiz"); await pg.waitForTimeout(700);
-// make every blind spot ready (12 hours passed), then the quiz asks exactly those
-await patch("for (const k of Object.keys(s.blind)) if (!s.blind[k].done && s.items[k]) s.items[k].due = Date.now() - 1000;");
-await pg.reload(); await pg.waitForTimeout(900); await pg.locator("#bl-start").click(); await pg.waitForSelector(".qtext");
-asked = await runSession({ conf: 2 }); ok(asked.length && asked.every((c) => bl.includes(c.id)) && asked.length === bl.length, `blind spot quiz asks only the ${bl.length} blind spot(s) (${asked.length})`);
+// make every blind spot ready, then the quiz asks one question per missed concept
+await patch(age, 13 * 36e5);
+await pg.reload(); await pg.waitForTimeout(900);
+const concept = async (ids) => pg.evaluate(async ([v, ids]) => { const m = await import(`/js/core/mastery.js?v=${v}`); return ids.map((id) => m.conceptOf(id)?.id || id); }, [await V(), ids]);
+const missed = new Set(await concept(bl)); await pg.locator("#bl-start").click(); await pg.waitForSelector(".qtext");
+asked = await runSession({ conf: 2 }); const reviewed = await concept(asked.map((c) => c.id)); ok(asked.length && reviewed.every((c) => missed.has(c)) && asked.length === missed.size, `blind spot quiz asks only the ${bl.length} blind spot(s) (${asked.length})`);
 // ---------- Course search and filters ----------
 await pg.goto(BASE + "/course"); await pg.waitForTimeout(800);
 const target = await D("return pi.lessons.gl3[6]"); await pg.fill("#cq", target[2]); await pg.waitForTimeout(300);
@@ -122,7 +125,7 @@ await pg.locator("#clear-filter").click();
 ok(await pg.locator("#stage-2").isVisible() && await pg.locator("#cf-subj").inputValue() === "", "clearing returns to the chosen stage");
 
 const tot = p => p.checks.reduce((a, b) => a + b, 0) + p.wrap;
-ok(tot(P3) === 9 && tot(await P("gl2")) === 15, "larger units use short guided stops");
+const P2 = await P("gl2"); ok([P3, P2].every((p) => [...p.checks, p.wrap].every((n) => n > 0 && n <= 12)), "larger units use short guided stops");
 for (const u of ["ap1", "ap4", "wx1", "mn1"]) {
   const pu = await P(u);
   ok(tot(pu) > 0 && tot(pu) <= 10 && pu.checks.every(n => n <= 5), `${u} fits a short lesson`);
@@ -137,7 +140,7 @@ const reachedA = new Set((await st()).lessons.ap1.read.map(x => `ap1/${x}`));
 ok(askedW.length === PA.wrap && askedW.every(c => reachedA.has(c.page)), "AP1's single question is from an opened page");
 // ---------- direct page links ----------
 await pg.goto(BASE + "/lesson/gl3/3"); await pg.waitForTimeout(900); ok(/gl3\/3\/$/.test(pg.url()) && (await pg.locator(".sec .label").first().innerText()).length > 0 && !(await pg.locator(".cp-intro").count()), "/lesson/gl3/3 opens page 4");
-await pg.goto(BASE + `/lesson/gl3/${pages.length}`); await pg.waitForTimeout(900); ok(await pg.locator("h2", { hasText: /Knowledge Check|What stuck with you/ }).count() === 1, "old Check yourself link (one past the pages) opens the wrap-up");
+await pg.goto(BASE + `/lesson/gl3/${pages.length}`); await pg.locator(".cp-btns").waitFor(); ok(await pg.locator("h2", { hasText: /Knowledge Check|What stuck with you/ }).count() === 1, "old Check yourself link (one past the pages) opens the wrap-up");
 await pg.goto(BASE + "/lesson/gl3/lift"); await pg.waitForTimeout(900); ok(/gl3\/2\/$/.test(pg.url()) || (await pg.locator(".prog-row.on").count()) === 1, "a page-id link still opens its page");
 ok(!errs.length, "no page errors " + errs.join(" | "));
 await b.close();

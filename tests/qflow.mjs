@@ -44,7 +44,10 @@ ok(counters.every((c, i) => c === `Answered ${i} / 12`), `counter is fixed: ${co
 let s = await state(); const missed = asked.slice(0, 3);
 ok(missed.every((id) => s.blind[id] && !s.blind[id].done && s.blind[id].conf === "sure"), "the 3 Certain misses are open blind spots");
 ok(missed.every((id) => Math.abs(s.items[id].due - (t0 + 12 * 36e5)) < 5 * 6e4), "misses are due 12 hours later");
-ok(asked.slice(3).every((id) => !s.blind[id] && s.items[id].rw === 1), "correct Certain answers: no blind spot, readiness credit 1");
+const standings = async (ids) => pg.evaluate(async ([v, ids]) => { const m = await import(`/js/core/mastery.js?v=${v}`);
+  return ids.map((id) => { const c = m.conceptOf(id); const st = m.standing(c); return { c: c?.id || id, core: !!c, credit: st.credit, streak: st.streak, lapses: st.lapses }; }); }, [await V(), ids]);
+const right = (await standings(asked.slice(3))).filter((x) => x.core && !x.lapses);
+ok(asked.slice(3).every((id) => !s.blind[id] && s.items[id].h.at(-1).ok) && right.length && right.every((x) => x.streak >= 1 && x.credit > 0), "correct Certain answers: no blind spot, full first-step credit");
 ok(s.v === 1, "progress stays under ppg.v1 with v:1");
 // end summary
 const sum = await pg.evaluate(() => { const v = document.querySelector(".verdict"); return { h2: v.querySelector("h2").textContent, cal: v.querySelector(".cal")?.textContent || "", btns: [...v.querySelectorAll(".next-btns button")].map((b) => [b.textContent, b.classList.contains("pri")]), miss: v.querySelectorAll(".miss").length, your: v.querySelectorAll(".miss .ans.no").length, why: v.querySelectorAll(".miss p.dim").length, pager: document.querySelectorAll(".secnav").length }; });
@@ -59,7 +62,9 @@ await pg.locator(".next-btns button", { hasText: "Keep going" }).click(); await 
 const c1 = await cur(); ok(c1.counter === "Answered 0 / 10", "Keep going counter: " + c1.counter);
 const more = []; while (await pg.locator(".qtext").count()) { const c = await answer(false, 1); if (!c) break; more.push(c.id); if (!(await nextQ())) break; if (more.length > 12) break; }
 ok(more.length === 10 && more.every((id) => !asked.includes(id)), "Keep going brings 10 questions not yet asked");
-s = await state(); ok(more.every((id) => s.items[id].rw === 0), "Fairly sure answers earn no readiness");
+s = await state();
+const unsure = (await standings(more)).filter((x) => x.core && !x.lapses);
+ok(more.every((id) => s.items[id].h.at(-1).c === "unsure") && unsure.every((x) => x.credit > 0 && (x.streak > 1 || Math.abs(x.streak - 0.8) < 1e-9)), "Fairly sure answers earn partial credit");
 
 // ---- 3. All N questions path remembers its place
 await pg.goto(BASE + "/lesson/gl2/wrap");
@@ -84,7 +89,9 @@ ok(!(await pg.locator(".secnav").count()), "no lesson pager under a running sess
 
 // ---- 4. 12 hours later: blind spots come back inside a later lesson's session, with the badge, and on the Now page
 // edit storage from a same-origin page without the app, so the running app cannot write its in-memory state back over it
-await pg.goto(BASE + "/robots.txt"); await pg.evaluate((ids) => { const s = JSON.parse(localStorage.getItem("ppg.v1")); for (const id of ids) s.items[id].due = Date.now() - 1000; localStorage.setItem("ppg.v1", JSON.stringify(s)); }, missed);
+await pg.goto(BASE + "/robots.txt"); await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem("ppg.v1")), back = 13 * 36e5;
+  for (const it of Object.values(s.items)) { it.due -= back; it.last -= back; for (const e of it.h || []) e.t -= back; }
+  for (const b of Object.values(s.blind)) { b.t -= back; b.last -= back; } localStorage.setItem("ppg.v1", JSON.stringify(s)); });
 await pg.goto(BASE + "/"); await pg.waitForTimeout(1000);
 const card = await pg.evaluate(() => { const c = document.getElementById("blind-card"); const ns = document.getElementById("next-step"); return c ? { txt: c.innerText, num: c.querySelector(".num").textContent, after: !!ns && !!(ns.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING), nsPri: !!ns.querySelector(".btn.pri") } : null; });
 ok(card && /Review blind spots/i.test(card.txt) && /^3/.test(card.num) && card.after && card.nsPri, "Now page: one primary next step, then the Review blind spots card: " + (card && card.txt.replace(/\s+/g, " ")));
@@ -95,10 +102,11 @@ const seen3 = []; let badgeShot = false;
 while (await pg.locator(".qtext").count()) { const c = await cur(); if (!c) break; seen3.push(c);
   if (c.badge && !badgeShot && shot) { await pg.waitForTimeout(500); await pg.screenshot({ path: shot + "/qf_05_blind_badge.png" }); badgeShot = true; }
   await answer(false); if (!(await nextQ())) break; if (seen3.length > 30) break; }
-const back = seen3.filter((c) => missed.includes(c.id));
-ok(back.length === 3 && back.every((c) => c.badge), `the 3 GL2 blind spots come back in GL3 with the badge (${back.length})`);
-ok(seen3.filter((c) => c.badge).length === 3, "only blind spots carry the badge");
-ok(seen3.findIndex((c) => missed.includes(c.id)) >= 2, "blind spots are spread through the session, not first");
+const weak = new Set((await standings(missed)).map((x) => x.c)), seenC = (await standings(seen3.map((c) => c.id))).map((x) => x.c);
+const back = seen3.filter((c, i) => weak.has(seenC[i]));
+ok(back.length === weak.size && back.every((c) => c.badge), `the ${weak.size} GL2 blind spots come back in GL3 with the badge (${back.length})`);
+ok(seen3.filter((c) => c.badge).length === weak.size, "only blind spots carry the badge");
+ok(seenC.findIndex((c) => weak.has(c)) >= 2, "blind spots are spread through the session, not first");
 const badgeTxt = await pg.evaluate(() => [...document.querySelectorAll(".blind-tag")].map((e) => e.textContent));
 s = await state(); ok(missed.every((id) => s.blind[id].k === 0 || s.blind[id].k === 1), "a same-day correct answer does not clear a blind spot early");
 ok(missed.every((id) => !s.blind[id].done), "blind spots stay open after one correct answer");
