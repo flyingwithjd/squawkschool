@@ -10,7 +10,7 @@ export default {
     ["gl4/see", "What does traffic on a collision course look like?", "Look for traffic that grows while staying in almost the same spot on the windshield. Drag the time slider and compare each airplane with its starting mark."]
   ],
   "gl4/see": [
-    ["gl15/poslights", "How can I tell which way another airplane is facing after dark?", "Red marks the left wing, green the right and white the tail. Red alone suggests you’re seeing the airplane’s left side. Try Lights only and turn the traffic. Keep checking bearing and distance too."]
+    ["gl15/poslights", "How can I tell which way another airplane is facing after dark?", "Red marks the left wing, green the right and white the tail. Red alone suggests you’re seeing the airplane’s left side. Try No outline and turn the traffic. Keep checking bearing and distance too."]
   ],
   "gl4/row": [
     ["gl4/see", "If I have the right of way, why keep watching the other airplane?", "The other pilot may never see you. You still have a duty to see and avoid. Watch for traffic growing on a steady bearing and act in time to avoid a collision."]
