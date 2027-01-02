@@ -135,7 +135,7 @@ export const reasoning = {
   },
   "primary/2": {
     question: "Before takeoff you turn the yoke right and it moves smoothly through its full range. What could you miss if you never look at the ailerons?",
-    why: "The linkage can move freely in the wrong direction. With the yoke right on this conventional trainer, look for the right aileron up and the left one down. Watch both wings as you reverse the input.",
+    why: "An aileron moving the wrong way. The linkage can move freely in the wrong direction. With the yoke right on this conventional trainer, look for the right aileron up and the left one down. Watch both wings as you reverse the input.",
     change: "The right aileron rises farther than the left aileron drops when you turn the yoke right. Is unequal travel always a fault?",
     answer: "Differential ailerons are designed for unequal travel to help reduce adverse yaw. Verify the expected travel for this airplane. Resolve any binding or unexpected motion before flight.",
     find: "reversed ailerons,free and correct,flight control check,rigging error,differential aileron",
@@ -143,7 +143,7 @@ export const reasoning = {
   },
   "secondary": {
     question: "What can a few inches of trim tab do that a pilot’s arm would otherwise have to do?",
-    why: "Air pushes on the tab a long way behind the elevator hinge. That small force creates a useful turning moment. With the attitude held steady, the change you feel is less pressure on the yoke.",
+    why: "It can hold the elevator where you need it. Air pushes on the tab a long way behind the elevator hinge. That small force creates a useful turning moment. With the attitude held steady, the change you feel is less pressure on the yoke.",
     change: "You set nose-up trim in a 172S parked in still air. Does the wheel move the entire elevator or the small tab on its trailing edge?",
     answer: "The trim wheel moves the tab down relative to the elevator. Without air flowing over the tail, there’s no aerodynamic push from the tab to turn the elevator.",
     find: "trim tab moves backwards,trim wheel direction,why trim,relieve back pressure,elevator ground check",
@@ -175,7 +175,7 @@ export const reasoning = {
   },
   "starting": {
     question: "The engine has caught and you’ve let go of the key. How can you tell whether the starter let go too?",
-    why: "The starter drew a large current to turn the engine. Once the engine drives the alternator and the starter disconnects, current can flow back into the battery. Check the direction and whether the indication settles.",
+    why: "Look at the ammeter. The starter drew a large current to turn the engine. Once the engine drives the alternator and the starter disconnects, current can flow back into the battery. A continuing heavy draw means the starter may still be engaged.",
     change: "What if the meter shows a sustained heavy discharge instead and the starter warning stays on?",
     answer: "The starter may still be drawing current even though you released the key. Shut down immediately for a stuck starter and have the fault resolved before further operation.",
     find: "starter contactor,starter motor stuck,ammeter after start,discharge,cranking current,duty cycle",
@@ -191,7 +191,7 @@ export const reasoning = {
   },
   "induct": {
     question: "A carburetor mixes fuel with air on its way into the engine. If ice starts choking off that air, which gauge will tip you off?",
-    why: "With the throttle already partly closed, a little ice takes up a large share of the remaining opening. The pilot already expects low power, so the loss can go unnoticed until the next power change.",
+    why: "The tachometer with a fixed-pitch propeller, or the manifold pressure gauge with a constant-speed propeller. Either reading falls as ice restricts the airflow. With the throttle partly closed, a little ice takes up a large share of the remaining opening, and the loss can go unnoticed until the next power change.",
     change: "The propeller governor is holding the selected RPM. Where else might the loss show?",
     answer: "Watch for falling manifold pressure. While the governor can change blade angle, RPM can stay steady even as the flow of air into the engine falls.",
     find: "carb ice in descent,low manifold pressure,constant speed propeller,carburetor heat,carb ice,warm weather icing,carburetor icing in warm weather,fixed pitch rpm loss",
@@ -200,7 +200,7 @@ export const reasoning = {
   "mixture": {
     initial: {panel:"g1000",setting:"rec"},
     question: "Think of the fuel and air going into the engine. Adding fuel for the same amount of air makes the mixture richer. What will the exhaust temperature do as you lean it?",
-    why: "Both adding and removing fuel from peak can lower EGT by 50 °F. Hold the other conditions steady and compare fuel flow with the value at the first cylinder’s peak. The recommended cruise setting in this example is on the higher fuel flow side.",
+    why: "It rises to a peak and then falls. That means a reading 50 °F below peak can be on either side. Compare fuel flow with the value at the first cylinder’s peak. The recommended cruise setting in this example is on the higher fuel flow side.",
     change: "In this 172S at 65% power, the engine runs rough at best economy. Which way do you move from peak?",
     answer: "Enrich toward the recommended 50 °F rich of peak setting. This handbook does not approve leaning beyond the first cylinder’s peak. For persistent roughness, use the appropriate checklist.",
     find: "lean assist,rich of peak,lean of peak,negative EGT difference,which cylinder peaks",
@@ -226,7 +226,7 @@ export const reasoning = {
   },
   "prop": {
     question: "Two marks on a spinning propeller blade make one full turn together. One mark is three times as far from the shaft. How do their speeds around the shaft compare?",
-    why: "The points turn through the same angle in the same time. The outer mark travels three times as far in that time, so its speed around the shaft is three times as high. In the same forward flow, the relative wind is steeper near the hub. A steeper blade angle there helps keep a useful angle of attack.",
+    why: "The outer mark moves three times as fast. Both points turn through the same angle in the same time, and the outer one travels three times as far. In the same forward flow, the relative wind is steeper near the hub. A steeper blade angle there helps keep a useful angle of attack.",
     change: "Imagine an untwisted blade with the same blade angle from hub to tip. At a steady airspeed and RPM, where is the angle of attack smallest?",
     answer: "Near the hub. The relative wind meets that slower section at the steepest angle. In a climb the airflow angle near the hub can exceed the blade angle, giving that section a negative angle of attack.",
     find: "propeller twist,root vs tip,propeller angle of attack,blade angle",
@@ -277,7 +277,7 @@ export const reasoning = {
   "gyro": {
     initial: {fail:"vac"},
     question: "In this round-gauge 172S, suction spins two of the instrument gyros. If the vacuum pump quits, which two instruments could mislead you together?",
-    why: "The turn coordinator runs on electricity. The two vacuum gyros can drift as they slow down. Cross-check the outside horizon when visible and other independent instruments. The turn coordinator cannot show pitch.",
+    why: "The attitude indicator and the heading indicator. Both vacuum gyros can drift as they slow down. The turn coordinator runs on electricity, so it can still show a turn, but it cannot show pitch. Cross-check the outside horizon when visible and other independent instruments.",
     change: "Now the alternator fails but the battery is still supplying power. Is the turn coordinator already lost?",
     answer: "It can still run from the energized circuit. Check the electrical indications and follow the checklist. If its electrical supply is lost, the turn gyro winds down. The slip and skid ball still moves independently.",
     find: "attitude heading vacuum failure,which gyros,turn and slip,dead gyro",
@@ -285,7 +285,7 @@ export const reasoning = {
   },
   "elec": {
     question: "An ammeter measures electrical current in amps. This one watches the battery. Can it read zero with the lights and radios on?",
-    why: "The meter is in the battery branch. If the alternator delivers exactly what the loads demand, the panel works and almost no current flows through the battery. An alternator loadmeter can still show a substantial load.",
+    why: "Yes. The meter is in the battery branch. If the alternator delivers exactly what the loads demand, the panel works and almost no current flows through the battery. An alternator loadmeter can still show a substantial load.",
     change: "Now the alternator supplies 8 amps and the loads need 13. What does the battery meter show?",
     answer: "About −5 amps. The battery is making up the difference. This can happen briefly at idle. In cruise a continuing discharge and low voltage require the appropriate abnormal checklist even while the radios work.",
     find: "battery not charging,ammeter at zero,alternator failure,low volts light,loadmeter",
@@ -309,7 +309,7 @@ export const reasoning = {
   },
   "gyro/2": {
     question: "A G1000 172S is climbing through 4,700 ft, but the primary display and round standby altimeter both read 4,500. What single fault could explain why both readings are stuck?",
-    why: "Both instruments sample the same static source. A blockage at 4,500 feet can trap that pressure even as the airplane climbs. Compare both airspeeds too. With the pitot opening clear, both read low above the blockage altitude.",
+    why: "A blocked static source. Both instruments sample the same source, so a blockage at 4,500 feet can trap that pressure even as the airplane climbs. Compare both airspeeds too. With the pitot opening clear, both read low above the blockage altitude.",
     change: "Instead, only the air data computer fails. Will the round altimeter stop working too?",
     answer: "With clear lines the mechanical altimeter still senses outside pressure directly. The computer can fail without taking that path away. Trace each instrument back past its face to its source.",
     find: "primary screen dark,glass panel standby cluster,shared static port,reversionary mode,air data computer failure,standby attitude",
@@ -350,7 +350,7 @@ export const reasoning = {
   },
   "icing/3": {
     question: "The air is above freezing and the sunlit wingtip looks clean. What could you miss?",
-    why: "Check the shaded root. On a clear night the wing can lose heat to the sky and get colder than the air. Frost on cold metal can still be there when the sunny tip is dry. Compare the airflow over both surfaces at the same angle of attack.",
+    why: "Frost on the shaded root. On a clear night the wing can lose heat to the sky and get colder than the air. Frost on cold metal can still be there when the sunny tip is dry. Compare the airflow over both surfaces at the same angle of attack.",
     change: "You removed the frost, then waited for fuel. What needs another look?",
     answer: "Check the surfaces again before takeoff. A cold wing can pick up fresh frost while you wait. Even a thin rough layer can disturb airflow, reduce maximum lift and add drag.",
     find: "frost on wings,why frost matters,skin temperature,radiation cooling,preflight frost,frost above freezing,airfoil contamination,clean wing check",
@@ -358,7 +358,7 @@ export const reasoning = {
   },
   "ap": {
     question: "The autopilot can be flying one instruction while it waits to start another. How can you tell which one it’s flying right now?",
-    why: "White ALTS is armed. Green VS still commands the climb. As you approach the target, capture becomes active and pitch adjusts to ease into level flight. Look for green ALT and check that the altitude is actually holding.",
+    why: "Look for the mode shown in green. On this GFC 700, green marks the active mode and white marks the one waiting. In the climb, green VS commands the climb while white ALTS waits. Near the target, ALTS turns green and pitch eases into level flight. Then look for green ALT and check that the altitude holds.",
     change: "At 6,500 ft the 172S autopilot shows ALT in green. If you reduce power, will it hold airspeed too?",
     answer: "This 172S has no autothrottle. The autopilot can pitch up to protect altitude as airspeed decays. Monitor speed, control power and be ready to take over.",
     find: "autopilot armed vs active,white ALTS,altitude capture,autopilot disconnect,runaway trim",
@@ -366,7 +366,7 @@ export const reasoning = {
   },
   "oxygen": {
     question: "When the air in the cabin has the same pressure as standard air at 13,000 ft, the cabin pressure altitude is 13,000 ft. How long can the crew fly there before oxygen is required?",
-    why: "The pressure of oxygen falls as the cabin climbs. Night vision can suffer as low as 5,000 ft. A healthy pilot can be affected well below the first legal threshold.",
+    why: "30 minutes. Above 12,500 ft through 14,000 ft, the required crew must use oxygen for the time beyond 30 minutes. That is a legal minimum. The pressure of oxygen falls as the cabin climbs, night vision can suffer as low as 5,000 ft, and a healthy pilot can be affected well below the first legal threshold.",
     change: "Your only time above 12,500 ft cabin pressure altitude is 40 minutes at 13,000 ft. How would required crew oxygen use change if all 40 minutes were at 14,500 ft?",
     answer: "Required crew use rises from the last 10 minutes to all 40. Above 14,000 ft there’s no waiting period.",
     find: "oxygen time,cannula or mask,do passengers need oxygen,thirty minute rule",
@@ -374,7 +374,7 @@ export const reasoning = {
   },
   "press": {
     question: "You’re flying at 20,000 ft. The air inside the cabin feels like the air at 8,000 ft. If cabin pressure starts falling, which way will cabin altitude move?",
-    why: "The cabin. Air is escaping faster than the supply replaces it. At the same flight altitude, the differential falls while the cabin altitude climbs.",
+    why: "Cabin altitude rises. Lower pressure inside the cabin matches the thinner air found higher up. If air escapes faster than the supply replaces it at the same flight altitude, the pressure difference falls while the cabin altitude climbs.",
     change: "At 28,000 ft the system is already holding its maximum pressure difference of 6.1 psi. Why does cabin altitude rise during the climb to 30,000 ft even without a leak?",
     answer: "The example is already at maximum differential. As outside pressure falls, inside pressure has to fall too. Here the differential stays at the limit.",
     find: "slow leak,pressurization loss,cabin pressure warning,outflow valve",
@@ -399,7 +399,7 @@ export const reasoning = {
   "limits": {
     initial: {focus:"va"},
     question: "The red line on your airspeed indicator means never exceed this speed. Can one fixed mark also show the maneuvering speed for every weight?",
-    why: "This handbook gives one never-exceed speed. Maneuvering speed falls as the airplane gets lighter because the same lift produces a higher load factor.",
+    why: "No. This handbook gives one never-exceed speed. Maneuvering speed falls as the airplane gets lighter because the same lift produces a higher load factor.",
     change: "A 172S weighs 2,200 lb after unloading instead of 2,550 lb. Which changes, the 163 KIAS never-exceed speed or the 105 KIAS maximum-weight maneuvering speed?",
     answer: "VA goes from 105 to 98 KIAS. VNE remains 163 KIAS. Stay smooth even below VA because rapid reversals can still overload the airframe.",
     find: "airspeed limitations,why does maneuvering speed decrease,red line",
@@ -408,7 +408,7 @@ export const reasoning = {
   "catlim": {
     initial: {weight:2200},
     question: "Hold the weight at 2,200 lb and leave the flaps up. If the airplane qualifies for a higher load limit in the utility category, will its wing also stall at a different speed?",
-    why: "The category changes the permitted load. At the same weight, wing and flap setting the simplified wing model reaches its critical angle at the same speed for a given load.",
+    why: "No. The category changes the permitted load. At the same weight, wing and flap setting the simplified wing model reaches its critical angle at the same speed for a given load.",
     change: "A 2,200 lb 172S has empty rear seats and baggage compartment. Its CG is 41 inches aft of datum. Does it meet the 40.5-inch aft limit for utility loading?",
     answer: "No. The aft CG limit for utility is 40.5 inches. Compare the actual loading with the complete envelope before choosing maneuvers.",
     find: "utility category,flight envelope,normal category,load limits",
@@ -418,7 +418,7 @@ export const reasoning = {
     lessonStart: true,
     initial: {item:"ai",flight:"day"},
     question: "Your standby attitude indicator, the backup instrument that shows pitch and bank, has failed. Which flights require it on this Skyhawk?",
-    why: "This Skyhawk needs the installed backup for both flights. The flight-type table shows one for IFR and zero for VFR. But Section 6 of the handbook marks that instrument 34-02-R. The R means required, so § 91.213(d) doesn’t let you put off the repair for day VFR.",
+    why: "All of them, VFR and IFR. The flight-type table shows one for IFR and zero for VFR. But Section 6 of the handbook marks that instrument 34-02-R. The R means required, so § 91.213(d) doesn’t let you put off the repair even for day VFR.",
     change: "A position light fails on the 172S. The day VFR equipment list shows zero required. Does that entry change for day IFR?",
     answer: "No. Both day entries are zero. Check the other rules, the actual time of return and the whole inoperative equipment process. Sunset can arrive before the end of civil twilight.",
     find: "day IFR, position lights, KOEL, standby attitude indicator, approved operations, 34-02-R, equipment list",
@@ -426,7 +426,7 @@ export const reasoning = {
   },
   "koel/2": {
     question: "If one list says you need zero of an item for this flight, what else could keep you on the ground?",
-    why: "A zero in one column only answers that one question. The aircraft’s equipment list, operating rules or a mandatory directive can still require the item. Even when none of those requires it, the fault itself could make the airplane unsafe.",
+    why: "Another requirement or a hazard. A zero in one column only answers that one question. The aircraft’s equipment list, operating rules or a mandatory directive can still require the item. Even when none of those requires it, the fault itself could make the airplane unsafe.",
     change: "A failed light carries an INOPERATIVE placard. Its switch feels hot and smells burnt. Can you depart based on the placard?",
     answer: "No. An unresolved electrical hazard defeats the safety determination. Stop and involve maintenance.",
     find: "can I fly with broken equipment,inoperative equipment,deactivation,placarding",

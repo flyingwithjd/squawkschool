@@ -41,7 +41,7 @@ export default {
 <li><strong>Operating tower in Class E or G.</strong> At or below 2,500 ft AGL, establish two-way contact with the tower before coming within 4 NM of the airport. <span class="src">14 CFR 91.126(d), 91.127(c), 91.129(c), 91.130(c), 91.131(a)</span></li></ul>
 <p><strong>The tower just closed. What changed?</strong> At a part-time Class D airport, check the Chart Supplement’s airspace entry and current [[NOTAMs|NOTAM]], notices about changes such as a runway closure or revised hours. Look for “other times” to see whether Class E or Class G reaches the surface when the tower closes. <span class="src">AIM 3-2-5</span></p>
 <p><strong>Without an operating tower</strong>, pilots use the common traffic advisory frequency ([[CTAF]]) to tell each other where they are. Verify the published frequency. Monitor and report inbound about 10 miles out, then report on downwind, base, final and when clear. Departing, listen from startup and announce before taxi and before entering the runway. Normally keep monitoring until 10 miles out unless regulations or local procedures require otherwise. [[UNICOM]] can provide information. Nobody there clears you to land. Use a parallel taxiway when available to avoid back-taxiing into landing traffic. <span class="src">AC 90-66C 10.4 · AIM 4-1-9</span></p>
-<p><strong>Can you start your takeoff roll?</strong> “Runway Two Seven, line up and wait” permits entering and aligning on that runway. Wait for takeoff clearance. If something seems wrong, query the tower immediately. At a non-towered field a self-announcement gives you no comparable authority over other aircraft.</p><p><strong>How much runway is available?</strong> “Runway Two Seven shortened” warns that the usable runway differs from the normal one. Find out which end is affected. Tower can tell you the distance to the runway end. You still need to check the declared distances, the published lengths available for specific uses such as the takeoff run. Apply current notices and recompute performance from your starting point. Ask for time or decline if you need to. <span class="src">PHAK 14 · AIM 4-3</span></p>
+<p><strong>Can you start your takeoff roll?</strong> “Runway Two Seven, line up and wait” permits entering and aligning on that runway. Wait for takeoff clearance. If something seems wrong, query the tower immediately. At a non-towered field a self-announcement gives you no comparable authority over other aircraft.</p><p><strong>How much runway is available?</strong> “Runway Two Seven shortened” warns that the usable runway differs from the normal one. Find out which end is affected. Tower can tell you the distance to the runway end. If the airport publishes declared distances, the lengths available for specific uses such as the takeoff run, check those too. Apply current notices and recompute performance from your starting point. Ask for time or decline if you need to. <span class="src">PHAK 14 · AIM 4-3, 4-3-6</span></p>
 <p><strong>Would you accept Bravo?</strong> A 5,000 ft runway has 1,000 ft closed at the far end. Taxiway Bravo meets it 900 ft from the near end. With no other reductions, you have 5,000 − 900 − 1,000 = <strong>3,100 ft</strong> ahead. If your takeoff needs 3,200 ft including your margin, you’re 100 ft short. Decline Bravo. Starting at the near end leaves 4,000 ft. Confirm the actual distances and recheck climb and obstacle clearance before deciding. <span class="src">AIM 4-3-10</span></p>`,
       viz: { type: "experiment", opts: { id: "available" } },
       kdr: { k: "With the tower open, you need landing clearance. At a nontowered field, CTAF calls help pilots coordinate.", d: "A 5,000 ft runway has its last 1,000 ft closed. At Charlie you’re 1,500 ft from the start. With no other reductions, how much is left for takeoff?", r: "A takeoff clearance says little about your performance margin. Check the usable distance from your starting point.", codes: ["PA.III.B.K1", "PA.III.A.K2"] } },
@@ -116,7 +116,7 @@ export const reasoning = {
   },
   "radar/2": {
     question: "Approach has told you to contact the next controller, Center, on 125.20. You’ve put it in standby. Who will hear you if you transmit now?",
-    why: "Standby holds the next frequency. The transmitter uses the active one. Verify which number moved to active on the selected radio, then listen for a gap before you call.",
+    why: "Approach, the controller you’re leaving. The transmitter uses the active frequency, and 125.20 is still in standby. Swap it to active, verify it on the selected radio, then listen for a gap before you call.",
     change: "The new controller is silent after repeated calls. What do you check next?",
     answer: "Keep flying. Verify the frequency, volume, audio panel and selected transmitter. If contact still fails, return to the previous frequency promptly for help.",
     find: "ATC handoff, frequency change, COM1, standby, lost contact, frequency transfer",
@@ -124,9 +124,9 @@ export const reasoning = {
   },
   "legs": {
     question: "You’ve taken off and you’re staying at the airport to practice landings. When should you make the first turn, onto the crosswind leg?",
-    why: "Turning too early cuts across the expected path and puts you low in the traffic flow. In the standard nontowered example, check both where you are relative to the departure end and how close you are to pattern altitude.",
+    why: "Turn once you’re at least half a mile beyond the departure end and within 300 ft of pattern altitude. Turning earlier cuts across the expected path and puts you low in the traffic flow.",
     change: "You reach 800 ft AGL with a 1,000 ft pattern, but there’s still pavement ahead. Turn now?",
-    answer: "Continue straight ahead. You meet the height cue but need to be beyond the departure end and clear of traffic. Account for local procedures.",
+    answer: "Continue straight ahead. You meet the height cue but need to be at least half a mile beyond the departure end and clear of traffic. Account for local procedures.",
     find: "traffic pattern legs, 300 feet below pattern altitude, TPA, abeam threshold, extend upwind",
     source: "AC 90-66C 11.4, 11.7 · AIM 4-3-2, 4-3-3",
   },
@@ -151,7 +151,7 @@ export const reasoning = {
     question: "Why can the most threatening traffic be the hardest to notice?",
     why: "Movement draws your eye. A converging airplane can grow without sliding across the windshield. A deliberate scan with brief stops brings that quiet spot into central vision.",
     change: "An airplane grows larger without moving across the windshield. Your traffic display is empty. Does that reduce the danger?",
-    answer: "Nothing about the collision risk. A display can miss traffic. Take prompt avoiding action and check that separation is increasing.",
+    answer: "No. The collision risk is unchanged. A display can miss traffic. Take prompt avoiding action and check that separation is increasing.",
     find: "constant bearing decreasing range, collision course, traffic scan, see and avoid, collision avoidance, stationary airplane on windshield, traffic getting bigger",
     source: "AIM 4-4-15, 8-1-8 · AC 90-48E",
   },

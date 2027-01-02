@@ -36,7 +36,7 @@ export const diagrams = [
   ["gl13/asi","asi","Compare flap settings at 90 KIAS",["gl6-02"],{"draft":{"speed":90,"flaps":"10"}}],
   ["vs1/marked","vspeeds","The yellow arc and rough air",["gl6-03"],{"initial":{"focus":"yel"}}],
   ["gl2/catlim","vg","Two categories at 2,200 lb",["gl6-04"],{"initial":{"weight":2200}}],
-  ["gl5/stallchart","loadfactor","Compare 0° and 60° in calibrated knots",["gl6-05"],{"initial":{"bank":60,"flaps":"30"}}],
+  ["gl5/stallchart","loadfactor","Compare 0° and 60° in calibrated knots",["gl6-05"],{"initial":{"bank":60,"flaps":"up"}}],
   ["gl3/left","leftturn","Propeller wash at the tail",["gl6-06"],{"initial":{"mode":"slip"}}],
   ["gl3/ge","groundeffect","Ground effect",["gl6-07"]],
   ["gl3/lift","experiment","The wing in a steepening descent",["gl6-08"],{"initial":{"chord":-2,"path":-5}}],

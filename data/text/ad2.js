@@ -56,7 +56,7 @@ export const reasoning = {
   },
   "dec": {
     question: "Low clouds block your route home. The nearest airport is closed and a more distant runway is open. Why choose a safe outcome before picking a route?",
-    why: "If your goal is to land in clear weather with fuel to spare, an open runway is only the first test. Check the route, weather, performance and fuel before you choose it.",
+    why: "So the outcome guides which route you pick. If your goal is to land in clear weather with fuel to spare, an open runway is only the first test. Check the route, weather, performance and fuel before you choose it.",
     change: "Your new route avoids the clouds, but you now expect to land with less fuel than you planned. Which step of DECIDE asks you to check whether the diversion is working?",
     answer: "Evaluate the result against the whole goal. Reassess the time and remaining fuel, verify a suitable closer field and act while you have options.",
     find: "DECIDE steps, worked example, real life example, diversion, verification, time pressure, plan continuation, safe outcome",
@@ -64,7 +64,7 @@ export const reasoning = {
   },
   "sbt": {
     question: "At constant burn you have 75 minutes of fuel and want 45 left at landing. Alder takes 16 minutes and Mill takes 26. How would a ten-minute wait change your options?",
-    why: "Subtract your 45-minute goal from 75 minutes of fuel, then subtract the ten-minute wait. You have 20 minutes for the diversion. Alder takes 16 and leaves 49 at landing. Mill takes 26 and leaves just 39. Only Alder still meets your goal.",
+    why: "Only Alder still meets your goal. Subtract your 45-minute goal from 75 minutes of fuel, then subtract the ten-minute wait. You have 20 minutes for the diversion. Alder takes 16 and leaves 49 at landing. Mill takes 26 and leaves just 39.",
     change: "You have 75 minutes of fuel and leave now for Mill, 26 minutes away. At constant burn, how much extra time can the trip take and still leave 45 minutes at landing?",
     answer: "Four minutes. The 26-minute estimate leaves 49 at arrival. An increase to 30 uses up the extra margin. Recheck conditions early and avoid counting on the whole cushion.",
     find: "minimum fuel, diversion fuel, day VFR reserve, fuel remaining in minutes, airport closure",

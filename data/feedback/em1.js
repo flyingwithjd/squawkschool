@@ -55,8 +55,8 @@ const notes = {
   },
   "em1-12": {
     "121.5 MHz and 7600": "An unanswered call alone doesn’t establish a radio failure, which 7600 would signal. Here you’re in distress without immediate ATC contact. Try 121.5 MHz and squawk 7700 with altitude reporting if equipped.",
-    "122.2 MHz and 7700": "The 7700 code signals an emergency. Many Flight Service stations use 122.2 MHz for routine en route calls. For the distress broadcast, try the emergency frequency, 121.5 MHz.",
-    "122.2 MHz and 7600": "That pairs a common Flight Service frequency with the code for failed radio communications. Here you’re in distress without immediate ATC contact. Squawk 7700 with altitude reporting if equipped and try Mayday on 121.5 MHz."
+    "122.2 MHz and 7700": "The 7700 code signals an emergency. Some Flight Service outlets use 122.2 MHz for routine en route calls. For the distress broadcast, try the emergency frequency, 121.5 MHz.",
+    "122.2 MHz and 7600": "That pairs a Flight Service frequency with the code for failed radio communications. Here you’re in distress without immediate ATC contact. Squawk 7700 with altitude reporting if equipped and try Mayday on 121.5 MHz."
   },
   "em1-13": {
     "Throttle · Idle": "Close the throttle to idle first. An engine that falters can still make thrust or surge again. Keep the airplane straight and use the remaining runway to stop.",

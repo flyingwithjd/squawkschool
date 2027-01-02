@@ -14,7 +14,7 @@ import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 const LEGS = {
   dep: ["Departure", "Climb straight ahead", "Climb along the extended centerline. A tower request to extend upwind keeps you on this line for spacing. Observe published procedures and follow tower instructions. <span class=\"src\">AIM 4-3-3</span>"],
-  xw: ["Crosswind", "Near pattern altitude", "At this airport, wait until beyond the departure end and at least 700 ft AGL. That puts you within 300 ft of the 1,000 ft pattern. Level at 1,000 ft and turn downwind. <span class=\"src\">AC 90-66C 11.7</span>"],
+  xw: ["Crosswind", "Near pattern altitude", "At this airport, wait until at least half a mile beyond the departure end and at least 700 ft AGL. That puts you within 300 ft of the 1,000 ft pattern. Level at 1,000 ft and turn downwind. <span class=\"src\">AC 90-66C 11.7 · AIM 4-3-2</span>"],
   dw: ["Downwind", "Pattern altitude", "Fly parallel to the runway, opposite the landing direction. Check the Chart Supplement for pattern altitude. This example uses 1,000 ft AGL. Hold it until at least abeam the approach end. <span class=\"src\">AC 90-66C App A, 11.4</span>"],
   base: ["Base", "Descending", "Look back toward the runway. In this example, the approach end is about 45° behind the wing when you turn base. Allow for wind and traffic. Plan a stabilized final. <span class=\"src\">AC 90-66C 11.4</span>"],
   final: ["Final", "On centerline", "Complete the turn to final at least ¼ mile from the runway. Stay aligned with the extended centerline to the landing. <span class=\"src\">AIM 4-3-3 (via AC 90-66C App A)</span>"],

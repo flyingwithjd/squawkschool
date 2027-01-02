@@ -24,7 +24,7 @@ export function altitudeCheck(key,h,across=300){
   const delta=equal?0:separation-minimum;
   const excess=delta<1?"Less than 1 ft":feet(Math.floor(delta));
   return {separation,delta,verdict:equal?"Exactly at this limit":delta>0?
-    excess+(water?" beyond this limit":" above this minimum"):feet(Math.ceil(-delta))+" short of this minimum"};
+    excess+(water?" of margin":" above this minimum"):feet(Math.ceil(-delta))+" short of this minimum"};
 }
 function buildings(){
   return many(17,i=>{
@@ -113,7 +113,7 @@ export function mount(host,{draft={}}={}){
     const fractional=delta!==0&&Math.abs(delta)<1;
     const distance=fractional?separation.toFixed(1)+" ft":feet(Math.floor(separation));
     const margin=fractional?Math.abs(delta).toFixed(1)+" ft":feet(Math.abs(Math.floor(delta)));
-    const gap=delta===0?"At limit":margin+(delta<0?" short":water?" beyond":" above");
+    const gap=delta===0?"At limit":margin+(delta<0?" short":water?" margin":" above");
     const art=grid(0,0,360,196,12,7)+(water?waterScene(h,across):landScene(key==="town",h))+
       box(0,201,360,36,bg,"none",0)+label(12,224,water?"To boat "+distance:reading,ink,"start",15)+
       label(348,224,gap,delta<0?red:blue,"end",15);

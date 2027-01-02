@@ -1,16 +1,18 @@
-// Constant sink, horizontal airspeed and wind over flat ground. The
-// arithmetic illustrates drift and range. This isn't a POH glide chart.
+// Constant sink, horizontal airspeed and wind over flat ground. The still-air
+// reach follows the 172S maximum glide chart (POH Fig 3-1): about 1.5 NM per
+// 1,000 ft. At 70 kt that works out to roughly 780 ft/min.
 import { h, s } from "../core/util.js?v=026efb1c50";
 import { frame, chips, slider } from "./base.js?v=026efb1c50";
 
 import {ridges,hangar,pine} from "./drafting.js?v=026efb1c50";
 const plane=new URL("../../assets/skyhawk-small.webp",import.meta.url).href;
-const sink=600, horizontal=72, field=6;
+const horizontal=70, perThousand=1.5, field=4.5, breeze=14, reach=8;
+const sink=horizontal*1000/(60*perThousand);
 export function footprint(height,wind) {
-  const minutes=height/sink;
+  const still=height*perThousand/1000, minutes=still*60/horizontal;
   const speed=horizontal+wind;
-  const nm=speed*minutes/60, still=horizontal*minutes/60;
-  return {minutes,speed,nm,still,delta:nm-field};
+  const nm=still*speed/horizontal, gap=nm-field;
+  return {minutes,speed,nm,still,delta:Math.abs(gap)<1e-9?0:gap};
 }
 const decimal=n=>Number(n.toFixed(1)).toString();
 const ft=n=>n.toLocaleString("en-US")+" ft";
@@ -19,8 +21,8 @@ export function mount(host) {
   const F=frame(host,{cls:"glide-range route-lesson",heading:true,
     corners:{tl:"Glide range", tr:"Groundspeed"}});
   const chart=s("svg",{class:"full",role:"img"},F.stage);
-  const height=slider(F.ctrl,{label:"Height",min:1200,max:3600,step:300,value:3000,fmt:ft,oninput:update});
-  const wind=chips(F.ctrl,[["-12","Headwind"],["0","Calm"],["12","Tailwind"]],"-12",update,{label:"Wind along the path"});
+  const height=slider(F.ctrl,{label:"Height",min:1000,max:4000,step:1000,value:3000,fmt:ft,oninput:update});
+  const wind=chips(F.ctrl,[[String(-breeze),"Headwind"],["0","Calm"],[String(breeze),"Tailwind"]],String(-breeze),update,{label:"Wind along the path"});
   const title=h("h3"), explanation=h("p"), compare=h("p",{class:"assumptions"});
   F.explainEl.append(h("div",{"aria-live":"polite","aria-atomic":"true"},title,explanation),compare);
   F.explainEl.style.display="block";
@@ -36,32 +38,32 @@ export function mount(host) {
     const ftAbove=height.value,w=+wind.value;
     const {nm,still,delta}=footprint(ftAbove,w);
     const right=W-16, origin=Math.min(95,Math.max(47,W*.13)), base=H-51;
-    const x=n=>origin+(right-origin)*n/9;
-    const y=a=>base-(base-52)*a/3600;
+    const x=n=>origin+(right-origin)*n/reach;
+    const y=a=>base-(base-52)*a/4000;
     chart.replaceChildren();
     chart.setAttribute("viewBox",`0 0 ${W} ${H}`);
     s("rect",{width:W,height:base,fill:"#102033"},chart);
     // Distant landmarks sit behind the plotted height scale. The glide
     // calculation still assumes a flat, obstacle-free corridor to the field.
     s("g",{transform:`translate(0 ${base}) scale(${W/360} 1)`,opacity:.62},chart).innerHTML=ridges(0,35);
-    s("g",{opacity:.8},chart).innerHTML=hangar(x(6)+3,base-1,.75)+
-      Array.from({length:13},(_,i)=>pine(x(.7+i*.24),base,.3+.2*Math.sin(3*i+1))).join("");
+    s("g",{opacity:.8},chart).innerHTML=hangar(x(field)+3,base-1,.75)+
+      Array.from({length:13},(_,i)=>pine(x(.5+i*.18),base,.3+.2*Math.sin(3*i+1))).join("");
     s("rect",{y:base,width:W,height:H-base,fill:"#111e26"},chart);
-    for(let tick=0;tick<=9;tick++){
+    for(let tick=0;tick<=reach;tick++){
       line(`M${x(tick)} 0V${base}`,"#82b5dc1c");
-      if(tick%3===0||W>540) {
+      if(tick%2===0||W>540) {
         line(`M${x(tick)} ${base}v7`,ice);
-        if(tick!==6)label(x(tick),base+24,String(tick));
+        if(Math.abs(x(tick)-x(field))>(W<470?34:30))label(x(tick),base+24,String(tick));
       }
     }
-    for(let a=600;a<=3600;a+=600)line(`M0 ${y(a)}H${W}`,"#82b5dc1c",1,"4 4");
+    for(let a=1000;a<=4000;a+=1000)line(`M0 ${y(a)}H${W}`,"#82b5dc1c",1,"4 4");
     line(`M0 ${base}H${W}`,"#779898");
     // Keep a fixed, recognizable destination. Mark the distance between the
     // end of the glide and the field separately from the flight path.
     line(`M${x(field)} ${base-33}V${base+7}`,chalk,1.5,"4 3");
-    line(`M${x(6)} ${base}h${(right-origin)/12}`,chalk,5);
-    label(x(6),base+24,W<470?"Field":"6",chalk);
-    label(x(6),base+42,W<470?"6 NM":"Field · 6 NM",ice,12);
+    line(`M${x(field)} ${base}h${(right-origin)/12}`,chalk,5);
+    label(x(field),base+24,W<470?"Field":String(field),chalk);
+    label(x(field),base+42,W<470?field+" NM":"Field · "+field+" NM",ice,12);
     if(W>=470)label(14,base+24,"NM",ice,13,"start");
     const sy=y(ftAbove);
     if(w!==0){
@@ -91,7 +93,7 @@ export function mount(host) {
     label(origin,sy-span*.17-7,ft(ftAbove),gold,W<400?12:14);
     if(w){
       line(`M${W-118} 19h24`,gold,2.3);
-      label(W-12,23,w>0?"12 kt →":"← 12 kt",gold,14,"end");
+      label(W-12,23,w>0?breeze+" kt →":"← "+breeze+" kt",gold,14,"end");
       line(`M${W-118} 41h24`,ice,1.5,"5 4");
       label(W-12,45,"Calm",ice,14,"end");
     }else label(W-12,23,"Calm",gold,14,"end");
@@ -102,12 +104,12 @@ export function mount(host) {
     const duration=decimal(minutes)+" min",distance=decimal(nm)+" NM";
     const difference=decimal(Math.abs(delta));
     F.corner("tr",speed+" kt over ground");
-    chart.setAttribute("aria-label",`Gliding from ${ft(h)} above the field, ${speed} kt over the ground, ${duration} aloft, ${distance} traveled. The field is 6 NM away.`);
+    chart.setAttribute("aria-label",`Gliding from ${ft(h)} above the field, ${speed} kt over the ground, ${duration} aloft, ${distance} traveled. The field is ${field} NM away.`);
     height.input.setAttribute("aria-valuetext",ft(h)+" above the field");
     title.textContent=distance+" · "+duration+" aloft";
     explanation.textContent=(w?`With a ${Math.abs(w)} kt ${w<0?"headwind":"tailwind"}, you travel ${decimal(Math.abs(nm-still))} NM ${w<0?"less":"farther"} than in calm air. `:"Try a headwind. Does the time aloft change? ")+
       (delta===0?"You reach the field with no height to spare.":delta<0?`You fall ${difference} NM short of the field.`:`You could glide ${difference} NM past the field in a straight line.`);
-    compare.textContent="Each ring marks one minute. This example uses a steady 600 ft/min descent and 72 kt horizontal airspeed over flat ground. Height is exaggerated. In flight, use the airplane’s glide chart and leave room for turns and the approach.";
+    compare.textContent="Each ring marks one minute. The model matches the 172S glide chart, about 1.5 NM per 1,000 ft in still air: 70 kt through the air and about 780 ft/min down over flat ground. Height is exaggerated. Leave room for turns and the approach.";
     draw();
   }
   const observer=new ResizeObserver(draw);

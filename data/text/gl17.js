@@ -7,7 +7,12 @@ export default {
       body: `<p>For a typical student solo or private flight in a trainer, one common route is a [[third-class medical certificate|Third-class medical certificate]] from an [[aviation medical examiner|AME]]. Eligible pilots may have other options, including [[BasicMed]]. <span class="src">14 CFR 61.23</span></p>
 <p><strong>Which birthday matters?</strong> Use your age on the examination date. For ordinary third-class privileges, count <strong>60 calendar months</strong> if under 40 or <strong>24</strong> if 40 or older. The first month you count is the month after your examination.</p>
 <p>If you were 39 on March 10, 2026, the ordinary period runs through March 31, 2031. At 40 on exam day, it would run through March 31, 2028. Check your certificate for any earlier limit. <span class="src">14 CFR 61.23(d)</span></p>
-<p><strong>Flying under sport pilot privileges?</strong> For eligible daytime operations, you may be able to use a valid U.S. driver’s license. Follow its restrictions and any applicable driving orders. If you’ve applied for an FAA medical, you must have qualified for at least a third-class medical on your most recent application. Check with an AME about any suspension or revocation of your last medical or withdrawal of your last special issuance. Sport pilots need additional training, an endorsement and a medical certificate or BasicMed to fly at night. <span class="src">PHAK 17-2 and MOSAIC addendum · 14 CFR 61.23(c), 61.53, 61.303, 61.329</span></p>`,
+<p><strong>Flying under sport pilot privileges?</strong> By day, in an airplane that qualifies for sport pilot use, you can rely on a valid U.S. driver’s license instead of an FAA medical. This also applies to a private pilot flying under sport pilot limits. You must meet <strong>all four</strong> conditions.</p>
+<ul><li>Obey every restriction on your driver’s license and any court or administrative order about your driving.</li>
+<li>If you have ever applied for an FAA medical, you must have been found eligible for at least a third-class medical on your most recent application.</li>
+<li>Your most recently issued FAA medical must not have been suspended or revoked, and your most recent special issuance authorization (the FAA’s discretionary approval for a pilot with a disqualifying condition) must not have been withdrawn.</li>
+<li>You must not know, or have reason to know, of any medical condition that would make you unable to fly safely.</li></ul>
+<p>A driver’s license alone doesn’t cover night flight. A sport pilot flying at night needs 3 hours of night training, an instructor’s endorsement, and either an FAA medical certificate or BasicMed. <span class="src">PHAK 17-2 and MOSAIC addendum · 14 CFR 61.23(c), 61.53, 61.303, 61.315, 61.329</span></p>`,
       viz: [{type:"medexpiry",opts:{initial:{month:2,year:2026}}},{type:"basicmed"}],
       body2: `<h3>What changed since the exam?</h3>
 <p>Suppose a new treatment makes you dizzy. [[Self-grounding]] applies even with current paperwork. If the operation requires a medical, don’t act as PIC or a required pilot crewmember when you know or have reason to know a condition prevents you from meeting the required medical standard. The same applies if medication or treatment prevents meeting it.</p>
@@ -42,7 +47,7 @@ export default {
 <p>Check the <a href="https://www.faa.gov/pilots/medical_certification/media/OTCMedicationsforPilots.pdf" target="_blank" rel="noopener">FAA guide to over-the-counter medicines ↗</a> and ask an aviation medical examiner (AME) about the specific product. For a new medicine, the FAA calls for at least a 48-hour [[ground trial|Ground trial]] without side effects. There can be longer restrictions or a need for medical review.</p>
 <h3>Why the dose interval can mislead you</h3><p>For a medicine on the FAA guide’s [[NO GO list|Over-the-counter medication]], or one that caused side effects before, the guide calls for waiting at least five dose intervals after the last dose. Use the longest listed interval. Check for longer, drug-specific waits first.</p><p>Suppose both packages say “every 4 to 6 hours.” Five times the longer interval gives 30 hours. That falls short for both products in this exercise. The FAA guide lists at least <strong>60 hours</strong> after the last dose of [[diphenhydramine|Diphenhydramine]] in Product A and <strong>5 days</strong> for chlorpheniramine in Product B.</p><p>A waiting period alone cannot establish fitness. Check the condition, any combination ingredients and the <a href="https://www.faa.gov/ame_guide/media/AllergyAntihistamineImmunotherapyMedication.pdf" target="_blank" rel="noopener">FAA’s antihistamine guidance ↗</a> with an AME. Some products are incompatible with flying.</p>
 <p class="src">14 CFR 61.53 and 91.17 · AIM 8-1 · FAA medication guide</p>
-<p>A state’s permission to use <strong>marijuana</strong> doesn’t establish FAA medical eligibility. Discuss use, including medical marijuana, with an AME. <span class="src">FAA Guide for Aviation Medical Examiners · Do Not Issue</span></p>`,
+<p><strong>Don’t fly while using marijuana</strong>, even where state law allows it. The PHAK quotes the FAA’s position that marijuana use by pilots is prohibited. The FAA’s “Do Not Issue” list also includes medical marijuana, even when it is legal or prescribed under state law. An AME can’t issue a medical certificate to someone using it, and only the FAA can grant clearance. Federal rules also bar crew duty while using any drug that affects you in a way contrary to safety. <span class="src">FAA Guide for Aviation Medical Examiners · Do Not Issue · PHAK 17 · 14 CFR 91.17(a)</span></p>`,
       kdr: { k: "A hangover can slow your reactions even after your body has cleared the alcohol.", d: "Eight hours have passed since the last drink. What two alcohol restrictions still apply to crew duties?", r: "A familiar cold remedy can contain several drugs. Check FAA guidance for every active ingredient.", codes: ["PA.I.H.K2", "PA.I.H.K3"] } },
 
     { id: "hyp", label: "Hypoxia · PHAK 17 · AIM 8-1-2 · 14 CFR 91.211", title: "Why a pilot can feel fine on too little oxygen",
@@ -54,7 +59,15 @@ export default {
       viz: [{ type: "hypoxia" }, { type: "worked", opts: { example: "gl17/hyp" } }],
       body2: `<h3>Recognizing a change</h3>
 <p>Watch for a change from normal. A pilot may be slow to respond, miss a calculation or feel unusually confident ([[euphoria]]). Headache, drowsiness, visual changes, tingling and blue lips or nail beds ([[cyanosis]]) are other clues. Symptoms vary. Respond immediately if you suspect hypoxia.</p>
-<p><strong>[[Time of useful consciousness]]</strong> ([[TUC]]) estimates how long you might still act effectively after oxygen loss. At 20,000 ft, the AIM warns that you can lose the ability to take corrective action in 5 to 12 minutes. At 25,000 ft, the handbook gives 3 to 5 minutes of useful consciousness. Judgment can suffer much sooner. Rapid decompression can shorten those times sharply. Act immediately. The FAA’s Civil Aerospace Medical Institute offers supervised training to help pilots recognize their symptoms. <span class="src">PHAK 17 · AIM 8-1-2</span></p>
+<p><strong>[[Time of useful consciousness]]</strong> ([[TUC]]) is the time from losing your oxygen supply until you can no longer take effective action to save yourself. It ends before you pass out, and your performance can suffer almost at once. The PHAK table shows how fast it shrinks with altitude.</p>
+<table><tr><th>Altitude</th><th>Time of useful consciousness</th></tr>
+<tr><td>20,000 ft</td><td>30 minutes or more</td></tr>
+<tr><td>25,000 ft</td><td>3 to 5 minutes</td></tr>
+<tr><td>30,000 ft</td><td>1 to 2 minutes</td></tr>
+<tr><td>35,000 ft</td><td>30 to 60 seconds</td></tr></table>
+<p>Use the PHAK figures when a test question asks for them. <span class="src">PHAK 17, fig. 17-1 · AC 61-107B</span></p>
+<p><strong>Published times disagree.</strong> At 20,000 ft the AIM says you lose the ability to take corrective action in 5 to 12 minutes, far sooner than the PHAK’s 30 minutes or more. These figures are averages, and people vary widely. A fast climb, physical effort and fatigue all shorten the time. Rapid decompression can cut it by half or more. Treat any table value as an illustration of the trend. At the first sign of hypoxia, use oxygen and descend. <span class="src">AIM 8-1-2 · AC 61-107B</span></p>
+<p>The FAA’s Civil Aerospace Medical Institute offers supervised training to help pilots recognize their symptoms. <span class="src">PHAK 17 · AIM 8-1-2</span></p>
 <h3>Time and altitude limits</h3>
 <p>For a U.S.-registered civil aircraft, use <strong>[[cabin pressure altitude|Cabin altitude]]</strong>. In an unpressurized airplane it tracks outside pressure altitude. Count time in the band, including any climb and descent through it.</p>
 <ul><li><strong>Above 12,500 through 14,000 ft</strong> the required flight crew must have and use oxygen for the time beyond 30 minutes.</li>
@@ -79,22 +92,33 @@ export default {
 
     { id: "hv", label: "Hyperventilation · PHAK 17 · AIM 8-1-3", title: "Hyperventilation",
       first: { more: "Why breathing changes and how to respond", text: `A passenger feels dizzy, breathes fast and reports tingling fingers. Is it anxiety?</p><p><strong>The symptoms alone can’t tell you.</strong> Low oxygen can make someone breathe faster. Overbreathing can then make the person feel worse. Try the same warning signs in three different situations.` },
-      body: `<p>During [[hyperventilation]], you breathe more than your body needs and exhale too much [[carbon dioxide]]. The falling CO₂ level can cause lightheadedness, tingling and even muscle spasms. [[Hypoxia]] can cause similar symptoms. Both can occur together. <span class="src">AIM 8-1-3 · PHAK 17</span></p>
-<p><strong>Keep control of the airplane.</strong> Take possible hypoxia seriously. Use supplemental oxygen if available. On a system with a 100% setting, select it and check delivery, including flow and mask fit. Descend to a safe lower altitude if hypoxia is suspected. Ask for help early. <span class="src">AIM 8-1-3 · AC 61-107B</span></p>
-<p><strong>Restore a steady breathing rhythm.</strong> Speaking slowly can help control the rate and depth of breathing. Avoid rebreathing exhaled air, which can lower oxygen further. Seek prompt medical help for symptoms that persist or worsen. <span class="src">PHAK 17 · ANZCOR 9.2.8</span></p>`,
+      body: `<p>During [[hyperventilation]], you breathe faster or deeper than your body needs and exhale too much [[carbon dioxide]]. <strong>Stress is a common trigger.</strong> An unexpected, stressful moment in flight can speed up your breathing without your noticing. Flying at higher altitude can do the same, with or without oxygen. <span class="src">AIM 8-1-3 · PHAK 17</span></p>
+<p>The falling CO₂ level can cause lightheadedness, tingling, hot and cold sensations and impaired vision. Those feelings are alarming, so you may breathe even harder. If it continues, poor coordination and painful muscle spasms can incapacitate you, and you can eventually lose consciousness. <span class="src">AIM 8-1-3 · PHAK 17</span></p>
+<p>[[Hypoxia]] causes similar symptoms, and low oxygen itself makes you breathe harder. Both can occur together, so deal with hypoxia first.</p>
+<p><strong>Keep control of the airplane.</strong> Use supplemental oxygen if available. On a system with a 100% setting, select it and check delivery, including flow and mask fit. Descend to a safe lower altitude if hypoxia is suspected. Ask for help early. <span class="src">AIM 8-1-3 · AC 61-107B</span></p>
+<p><strong>Restore a steady breathing rhythm.</strong> Deliberately slow the rate and reduce the depth of each breath. Talking aloud at a calm pace helps. Carbon dioxide builds back up on its own, and symptoms usually fade within a few minutes. Seek prompt medical help for symptoms that persist or worsen. <span class="src">PHAK 17 · AIM 8-1-3</span></p>
+<p><strong>Why not a paper bag?</strong> The PHAK and the AIM mention breathing into a paper bag to raise carbon dioxide faster, and you may come across that advice. The PHAK calls normal breathing the best cure, and the AIM leads with consciously controlling your breathing. Skip the bag in flight. Rebreathing exhaled air lowers the oxygen you take in, which is dangerous if the real problem is hypoxia. Current first-aid guidance from the Australian and New Zealand Committee on Resuscitation advises against it for that reason. <span class="src">PHAK 17 · AIM 8-1-3 · ANZCOR 9.2.8</span></p>`,
       viz: { type: "hypervent" },
       kdr: { k: "Overbreathing removes too much carbon dioxide. Low oxygen can trigger overbreathing, so both problems can occur together.", d: "A passenger feels dizzy despite wearing an oxygen mask. Name two things to check about oxygen delivery.", r: "Blaming tingling on anxiety can delay help. Address possible hypoxia before coaching a slower breathing rhythm.", codes: ["PA.I.H.K1b"] } },
 
     { id: "ears", label: "Ears and sinuses · PHAK 17 · AIM 8-1-2", title: "Ear and sinus pressure",
-      first: { more: "How pressure builds and how to prevent a block", text: `Your passenger’s ears popped easily on the way up. Now you’re descending and one ear hurts. Why is the return trip harder?</p><p>Follow the air on each side of the eardrum. The ear canal is open to the cabin. The middle ear has a much smaller way in.` },
+      first: { more: "How pressure builds and how to handle a block", text: `Your passenger’s ears popped easily on the way up. Now you’re descending and one ear hurts. Why is the return trip harder?</p><p>Follow the air on each side of the eardrum. The ear canal is open to the cabin. The middle ear has a much smaller way in.` },
       body: `<p>The [[Eustachian tube]] connects the middle ear to the upper throat behind the nose. <strong>In a climb</strong>, cabin pressure falls. Expanding air behind the eardrum usually pushes the tube open and escapes. <strong>In a descent</strong>, rising cabin pressure pushes the drum inward. Air needs to get back in. Wait too long and the pressure difference itself can hold the tube closed, causing an [[ear block]]. <span class="src">PHAK 17 · AIM 8-1-2</span></p>
-<p><strong>Equalize early and often</strong> by swallowing, yawning or tensing your throat muscles. If that doesn’t work, close your mouth, pinch your nose and try to blow <strong>gently</strong> through it. This is the [[Valsalva maneuver]]. <span class="src">AIM 8-1-2</span></p>`,
+<p><strong>Equalize early and often</strong> by swallowing, yawning or tensing your throat muscles. If that doesn’t work, close your mouth, pinch your nose and try to blow <strong>gently</strong> through it. This is the [[Valsalva maneuver]]. Don’t force it. <span class="src">AIM 8-1-2 · PHAK 17</span></p>
+<p><strong>An ear block can injure you.</strong> Severe pain and hearing loss can last from several hours to several days. The eardrum can rupture in flight or after landing, and fluid in the middle ear can become infected. <span class="src">AIM 8-1-2</span></p>`,
       viz: [{type:"earblock"},{type:"sinus"}],
       body2: `<h3>Upper teeth and sinus pain</h3>
-<p>A [[sinus block]] happens most often in descent. Swelling can close the small openings to the nasal passages. A blocked frontal sinus can hurt over an eyebrow. A blocked maxillary sinus in the cheek can make your upper teeth ache.</p>
-<p>“It happened to her, but it won’t happen to me” is the hazardous attitude called <strong>invulnerability</strong>. Even a short flight includes a descent. <span class="src">PHAK 2, 17</span></p>
+<p>A [[sinus block]] happens most often in descent. Swelling can close the small openings to the nasal passages. A blocked frontal sinus can hurt over an eyebrow. A blocked maxillary sinus in the cheek can make your upper teeth ache. The pain is usually intense, and bloody mucus may come from the nose. <span class="src">AIM 8-1-2 · PHAK 17</span></p>
+<h3>If a block develops in flight</h3>
+<p>Continuing down widens the pressure difference and makes the pain worse. Reduce that difference first.</p>
+<ol><li><strong>Level off</strong> and try again to equalize.</li>
+<li>If the pain stays, <strong>climb</strong> back toward the altitude where it eased and try once more. Climbing lowers cabin pressure and shrinks the difference.</li>
+<li>Once it clears, <strong>descend more slowly</strong> if you can and keep equalizing early and often.</li>
+<li>If nothing relieves it, <strong>land as soon as possible</strong>.</li></ol>
+<p>Tell ATC if you need to stop a descent or climb. The same steps apply to ear and sinus blocks. <span class="src">AC 61-107B · PHAK 17 · AIM 8-1-2</span></p>
+<h3>Preventing a block</h3>
 <p><strong>Stay on the ground</strong> with an upper respiratory infection or congestion from allergies. Sprays and drops can leave a passage blocked, and oral decongestants can impair performance. See a physician if an ear or sinus block doesn’t clear shortly after landing. <span class="src">AIM 8-1-2 · PHAK 17</span></p>`,
-      kdr: { k: "As cabin pressure rises in descent, air must enter the middle ear to balance pressure across the eardrum.", d: "Your ears clear on descent but your upper teeth ache. Which sinus could be blocked?", r: "Waiting until your ears hurt can make equalizing harder. Swallow or yawn early and often.", codes: ["PA.I.H.K1c"] } },
+      kdr: { k: "As cabin pressure rises in descent, air must enter the middle ear to balance pressure across the eardrum.", d: "Your ears clear on descent but your upper teeth ache. Which sinus could be blocked?", r: "Pressing on with a descent through ear or sinus pain widens the pressure difference. Level off and equalize before going lower.", codes: ["PA.I.H.K1c"] } },
 
     { id: "sd", label: "Spatial disorientation · PHAK 17", title: "Spatial disorientation",
       first: { more: "Why the signals can disagree", text: `It’s dark. Your wings feel level, but the attitude indicator shows a right bank and your heading keeps increasing. As you roll level it suddenly feels like a left bank. Would you roll right again?</p><p><strong>Cross-check reliable instruments.</strong> A gradual bank can go unnoticed. The quicker correction can fool you into putting the bank right back in. Compare the airplane with what the pilot feels.` },
@@ -143,7 +167,8 @@ export default {
 <p><strong>Act immediately.</strong> Maintain control and follow the emergency checklist. Shut off cabin heat and maximize fresh air using vents and windows as appropriate for the airplane. Use supplemental oxygen if safe and available. Get assistance, land as soon as possible and seek urgent medical evaluation for those exposed. <span class="src">PHAK 17 · FAA Carbon Monoxide Safety</span></p>
 <details class="worked"><summary>Before handling fuel, oil or hydraulic fluid</summary>
 <p>Find clean water and the product’s [[Safety Data Sheet]] before you start. <strong>Section 4</strong> gives first aid. If fuel gets in an eye, start flushing with clean water immediately. Continue for at least 15 minutes and get medical attention right away. Have someone else call for help while you rinse.</p>
-<p>Remove contaminated clothing and wash exposed skin with mild soap and water. A tiny puncture from pressurized hydraulic fluid needs immediate medical attention. Get urgent medical help for swallowed fuel or oil.</p>
+<p>Remove contaminated clothing and wash exposed skin with mild soap and water. A tiny puncture from pressurized hydraulic fluid needs immediate medical attention.</p>
+<p><strong>Swallowed fuel or oil</strong> needs immediate medical help. After swallowing fuel, don’t induce vomiting and don’t take anything by mouth. Either can carry fuel into the lungs and cause severe damage.</p>
 <p>For fumes, get away from the source into fresh air if you can do so safely. Seek prompt medical help for symptoms. If there’s an unexplained chemical smell after cleaning, keep everyone out and resolve the source before flying. <span class="src">PHAK 17-13 to 17-14 · OSHA SDS QuickCard</span></p></details>`,
       kdr: { k: "Suspected carbon monoxide exposure calls for immediate action, landing as soon as possible and urgent medical care.", d: "Which two changes to cabin heat and airflow help limit exposure while you follow the emergency checklist?", r: "It’s easy to mistake nausea for airsickness. Carbon monoxide can make you sick without any warning smell.", codes: ["PA.I.H.K1e", "PA.I.H.K1f"] } },
 
@@ -251,7 +276,7 @@ export const reasoning = {
     question: "On descent your ears clear, but your upper teeth start to ache. How could cabin pressure be involved?",
     why: "The cheek sinus sits above the upper teeth. If swelling blocks its opening, increasing cabin pressure can cause pain there or in the teeth, even when the middle ears equalize.",
     change: "On descent the pain is just above an eyebrow. Does that rule out a sinus block?",
-    answer: "No. A blocked forehead sinus can hurt there. Avoid flying with congestion and see a physician if a block doesn’t clear shortly after landing.",
+    answer: "No. A blocked frontal sinus hurts there. Level off, try a gentle Valsalva and climb if needed before descending more slowly. See a physician if the block doesn’t clear shortly after landing.",
     find: "sinus block,frontal sinus,maxillary sinus,brow pain,upper toothache,teeth hurt on descent,sinus pressure",
     source: "AIM 8-1-2 · PHAK 17",
   },
@@ -359,10 +384,10 @@ export const reasoning = {
   "ears": {
     question: "Why could a passenger with clear ears on takeoff have severe pain on the way down?",
     why: "Air can vent out of the middle ear on the climb. On descent it has to get back in. A small blockage can allow a pressure difference to build until the tube is difficult to open.",
-    change: "An allergy has left you congested before departure. Can a quick spray guarantee the return flight will be comfortable?",
-    answer: "No. A spray can leave the narrow openings partly blocked. Even if the climb feels fine, swelling can prevent equalization in descent. Postpone the flight while congested.",
-    find: "ear pressure,earache,Eustachian tube,decongestant spray,barotrauma,allergy",
-    source: "AIM 8-1-2 · PHAK 17",
+    change: "The pain keeps building and a gentle Valsalva doesn’t clear the ear. What do you do with the airplane?",
+    answer: "Level off and try again. If the pain stays, climb until it eases and try once more, because lower cabin pressure shrinks the difference across the eardrum. Then descend more slowly. Land as soon as possible if nothing helps.",
+    find: "ear pressure,earache,ear block in flight,ears won’t clear,Eustachian tube,decongestant spray,barotrauma,allergy",
+    source: "AIM 8-1-2 · PHAK 17 · AC 61-107B",
   },
   "hv": {
     initial: {scenario:"high"},
@@ -370,7 +395,7 @@ export const reasoning = {
     why: "Fast breathing can be a response to low oxygen. Breathing more than the body needs also removes too much carbon dioxide. Both processes can produce tingling and lightheadedness.",
     change: "At a cabin pressure altitude of 15,500 ft your passenger feels dizzy, breathes fast and reports tingling. They’re wearing an oxygen mask. Can you assume it’s anxiety?",
     answer: "No. A mask can leak or lose its supply. Maintain control, address possible hypoxia, verify delivery, descend safely and get help. A calm breathing rhythm can help with overbreathing.",
-    find: "hyperventilation,rapid breathing,CO2 loss,hyperventilation versus hypoxia,tingling",
+    find: "hyperventilation,paper bag,rapid breathing,CO2 loss,hyperventilation versus hypoxia,tingling",
     source: "AIM 8-1-3 · PHAK 17 · AC 61-107B",
   },
   "types": {

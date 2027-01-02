@@ -30,9 +30,9 @@ export default {
 export const reasoning = {
   "seg": {
     question: "The windsock tells you which way the wind blows. Does it tell you which way to turn in the traffic pattern?",
-    why: "Yes. Wind helps you assess the landing direction. The pattern markers may put traffic on a different side at each field. On 27 a southbound base turns right to face west. A northbound base turns left to face west.",
+    why: "No. The windsock helps you choose a landing direction. The L-shaped pattern markers show which way to turn, and two fields with the same wind can use opposite patterns. Landing on 27, a southbound base turns right to face west and a northbound base turns left.",
     change: "A wind shift favors Runway 9 instead of 27. Both patterns are north of the runway. Will the turn from base to final still be a right turn?",
-    answer: "Yes. You still fly southbound base, now at the west end. Turn left to face east. Check the indicator for that approach end and verify the traffic flow before joining.",
+    answer: "No. It becomes a left turn. You still fly south on base, now at the west end, and turn left to face east. Read the marker at the approach end for Runway 9 before you join.",
     find: "wind cone,windsock,read the segmented circle,traffic indicator,L shaped marker,tetrahedron",
     source: "AIM 4-3-4 · 14 CFR 91.126(b)",
   },

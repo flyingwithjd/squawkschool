@@ -2,7 +2,7 @@ export default {
   sections: [
     { id: "fly", label: "First · C172S POH 3", title: "Engine failure in flight",
       body: `<p><strong>The engine quits in cruise.</strong> If you hold the nose where it was, drag will slow the airplane. Adjust pitch promptly for the published glide speed and turn toward a suitable landing area. Can you get there with room to line up, clear obstacles and stop?</p>
-<p>[[Best glide|VG]] gives you the most distance in still air for each foot of height lost. For a 2,550 lb Cessna 172S, the maximum glide chart uses <strong>68 [[KIAS]]</strong> with flaps up, a windmilling propeller and zero wind. At [[minimum sink|Minimum sink]] speed, you lose height most slowly and stay aloft longest. <span class="src">172SIM §3 Fig 3-1 · AFH 3</span></p>
+<p>[[Best glide|VG]] gives you the most distance in still air for each foot of height lost. For the Cessna 172S, the maximum glide chart uses <strong>68 [[KIAS]]</strong> with flaps up, a windmilling propeller and zero wind. That chart works out to about <strong>1.5 NM for every 1,000 ft</strong> above the terrain, so 4,000 ft buys about 6 NM in a straight glide to the ground. At [[minimum sink|Minimum sink]] speed, you lose height most slowly and stay aloft longest. <span class="src">172SIM §3 Fig 3-1 · AFH 3</span></p>
 <p><strong>Does the field stay within reach?</strong> At 60 kt groundspeed you cover 1 NM a minute. At 45 kt you cover ¾ NM a minute. In four minutes you’ll cover 3 NM instead of 4, even at the same indicated airspeed. Try a headwind in the <a href="/lesson/fl6/emer">glide exercise</a>. Leave room for turns and the approach.</p>
 <p class="note cfi"><strong>ABCDE is a memory aid.</strong> Think Airspeed, Best place to land, Checklist, Declare and Execute the landing. Learn the immediate actions for your airplane with your instructor. Use the aircraft checklist as time permits. Make a distress call as soon as you can without losing control or the landing option, even if you’re still troubleshooting. <span class="src">AFH 18 · AIM 6-3</span></p>`,
       viz: { type: "mnemo", opts: { set: "abcde" } },
@@ -22,7 +22,7 @@ export default {
       kdr: { k: "The 172S tank selector and fuel shutoff control different parts of the fuel path.", d: "With BOTH selected, which two controls could still keep fuel from reaching the cylinders?", r: "A windmilling propeller can look like a restart. It only proves the engine is turning.", codes: ["PA.IX.C.K1", "PA.IX.C.S2", "PA.IX.C.R1"] } },
     { id: "forced", label: "Forced landing · C172S POH 3", title: "Forced landing",
       body: `<p><strong>You’re gliding toward a field after losing engine power in a 172S.</strong> There’s no sign of fire, and the engine won’t restart. Can you still make the field? Keep checking the approach and give yourself room to clear obstacles and stop. Extending flaps too soon may cost the last part of the glide. For the approach without engine power, the round-gauge 172S handbook gives 70 KIAS flaps up or 65 KIAS flaps down. <span class="src">172SIM §3 · AFH 18</span></p>
-<p><strong>Get help early.</strong> Declare distress as workload allows. If you’re talking to ATC, use that frequency and keep your assigned code unless instructed otherwise. If you can’t establish contact immediately, squawk 7700 with altitude reporting if equipped. Try 121.5 MHz as needed. Give your position and intentions. See <a href="/lesson/gl9/help">how to call for help</a>. <span class="src">AIM 6-3-1, 6-3-2</span></p>
+<p><strong>Get help early.</strong> Declare distress as workload allows. If you’re talking to ATC, use that frequency and keep your assigned code unless instructed otherwise. If you can’t establish contact immediately, squawk 7700 with altitude reporting if equipped. Try 121.5 MHz as needed. Give your position and intentions. Before touchdown, set the cockpit switch for the emergency locator transmitter ([[ELT]]) to ON, especially over remote or mountainous terrain. See <a href="/lesson/gl9/help">how to call for help</a>. <span class="src">AIM 6-3-1, 6-3-2 · 172SIM p. 3-15</span></p>
 <p>Brief everyone and secure seats and restraints. In this [[forced landing]] example the battery still powers the flaps. Follow the checklist for flap selection before switching off the master when landing is assured. Unlatch the doors before touchdown so a bent frame is less likely to trap you. In this 172S, touch down slightly tail low so the main wheels meet the ground first. Keep control through the stop. <span class="src">172SIM §3</span></p>
 <p>With power available, the 172S [[precautionary landing]] procedure has a separate inspection step. It uses 65 KIAS and 20° of flap to look over the site and obstacles. A pilot gliding without power must plan to land on the first approach. <span class="src">172SIM §3</span></p>`,
       viz: { type: "chairfly", opts: { drills: ["forced"] } },
@@ -37,7 +37,7 @@ export const reasoning = {
     why: "The glide chart assumes still air and a particular configuration. A headwind reduces groundspeed. Time spent turning or adding drag can consume some of the height you counted on for the approach.",
     change: "With four minutes of glide left, a headwind reduces your groundspeed from 60 kt to 45 kt. How much straight-line range do you lose?",
     answer: "One nautical mile. Four minutes at 60 kt gives 4 NM. At 45 kt it gives 3 NM. Both numbers assume steady conditions and leave nothing for turning, obstacles or a safe approach.",
-    find: "engine quits, best glide distance, headwind, minimum sink, altitude, 68 KIAS, ABCDE",
+    find: "engine quits, best glide distance, 1.5 NM per 1000 ft, headwind, minimum sink, altitude, 68 KIAS, ABCDE",
     source: "AFH 3, 18 · 172SIM §3",
   },
   "to": {
@@ -61,7 +61,7 @@ export const reasoning = {
     why: "The battery can still power the flap motor and radio. An early electrical shutdown could cost you both. Follow the checklist for this emergency. Fire or an electrical fault can change which systems you need to isolate immediately.",
     change: "The field looks long enough, but you can’t see its far end. Can you use the 20° flap inspection procedure before landing without power?",
     answer: "No. That inspection belongs to a precautionary landing with engine power. In a forced glide choose a reachable area with a usable approach and room to stop. You cannot plan on climbing away to try again.",
-    find: "forced landing, precautionary landing, landing assured, emergency landing without engine power, electric flaps, first approach",
+    find: "forced landing, precautionary landing, landing assured, emergency landing without engine power, electric flaps, first approach, activate ELT before landing",
     source: "172SIM §3 · AFH 18",
   },
 };

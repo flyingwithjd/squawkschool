@@ -15,10 +15,10 @@ const PR = {
   UA: ["Type", "UA is routine. Urgent reports use UUA for hazards such as severe turbulence, severe icing or volcanic ash."],
   "/OV": ["Location", "The pilot was 20 nautical miles east of the ABC station. Read 090° from the station to the airplane. That’s the radial. It tells you where the airplane was, whichever way it was flying."],
   "/TM": ["Time", "The encounter was at 1645 UTC. The pilot may have called later."],
-  "/FL": ["Altitude", "The encounter altitude is 6,500 ft MSL. Read 065 in hundreds of feet. The /TB group gives its own layer farther down the descent."],
+  "/FL": ["Altitude", "The pilot first met the weather, haze, at 6,500 ft MSL. Read 065 in hundreds of feet. The /TB group gives the turbulence layer farther down the descent."],
   "/TP": ["Aircraft type", "A Cessna 172. Compare with an aircraft like yours. The same air can feel very different in a jet."],
   "/SK": ["Sky cover", "Broken clouds extend from 3,500 to 5,500 ft MSL. This pilot gives both base and top in hundreds of feet."],
-  "/WX": ["Weather", "The pilot estimated 5 SM flight visibility in haze. Visibility at the surface can differ."],
+  "/WX": ["Weather", "The pilot estimated 5 SM flight visibility in haze, first met at 6,500 ft. Visibility at the surface can differ."],
   "/TA": ["Temperature", "The air outside was 8 °C. An M ahead of the digits means minus."],
   "/WV": ["Wind", "From 270° magnetic at 25 kt in this U.S. PIREP. METAR winds and winds aloft forecasts use true north."],
   "/TB": ["Turbulence", "Light to moderate turbulence between 4,000 and 6,000 ft MSL on descent. Use this layer when checking your ride at 5,000 ft."],
@@ -38,7 +38,7 @@ function decode(tok, i, all, kind) {
   let m;
   if (kind === "pirep") { if (i === 0) return ["Station", "This exercise uses a fictional reporting station, ABC. The location of the encounter comes after /OV."]; const k = (tok.match(/^\/[A-Z]{2}|^UU?A$/) || [""])[0]; return PR[k] || ["Group", "Not decoded here. See AIM 7-1-18."]; }
   if (kind === "fb") {
-    if (tok === "FB") return ["Product", "Winds and temperatures aloft. Each row here is a separate example. A full forecast lists stations down the left and levels across the top. Check the valid time and the period for use."];
+    if (tok === "FB") return ["Legacy product", "The coded FB winds aloft table ended in November 2026. Each row here is a separate test example. A full table listed stations down the left and levels across the top, under a valid time and a period for use."];
     if (tok === "Quiz") return ["Practice row","This level and forecast group come from your question. Compare them with the station examples below."];
     const sites={
       AMA:"Amarillo. About 3,600 ft above sea level, so even at 6,000 ft there’s no temperature in this row.",
@@ -105,7 +105,7 @@ const firstHint={
   metar:"Read from left to right. Compare the lowest broken layer with the overcast above it. The eight sections illustrate how much sky is covered.",
   metar2:"Which matters for the ceiling, the lower scattered layer or the higher broken one? The eight sections illustrate how much sky is covered.",
   taf:"Follow the 13Z marker. Read period 1, then check TEMPO for changes during your arrival.",
-  fb:"Each row shows one station and level. Compare DEN and AMA. Why is one missing a temperature? The dot marks where the wind comes from.",
+  fb:"This legacy code is for test practice. Each row shows one station and level. Compare DEN and AMA. Why is one missing a temperature? The dot marks where the wind comes from.",
   pirep:"Compare the airplane’s altitude with the clouds and the reported turbulence. All heights in this example refer to mean sea level."
 };
 // Every prompt points at a unique piece of evidence in its report. The
@@ -145,7 +145,7 @@ export const searches={
   ],
   pirep:[
     ["/TB","Which group gives the layer where the pilot felt bumps?","Look for an intensity and a layer of turbulence."],
-    ["/FL065","Which group gives the encounter altitude?","Look for a three-digit height in hundreds of feet."],
+    ["/FL065","Which group gives the altitude where the weather was first met?","Look for a three-digit height in hundreds of feet."],
     ["/TP","What tells you whether this pilot was in a similar airplane?","The aircraft type helps you compare turbulence reports."],
     ["/OV","Which group places the observation on a map?","Look for the navigation aid, radial and distance."],
     ["/SK","Which group gives both cloud bases and tops?","Find a layer followed by TOP."],
@@ -192,7 +192,7 @@ export function mount(host,opts={}){
   // Keep the later practice reports from the reading available after
   // the same-airport comparison. Each report keeps its own decoding state.
   const keys=series?[...Object.keys(ceilingSeries),...opts.kinds||[]]:opts.kinds||["metar","metar2","taf","fb"];
-  const names={metar:series?"1653Z":"METAR 1",metar2:series?"KMCI":"METAR 2",taf:"TAF",fb:"Winds aloft",pirep:"PIREP"};
+  const names={metar:series?"1653Z":"METAR 1",metar2:series?"KMCI":"METAR 2",taf:"TAF",fb:"Legacy FB",pirep:"PIREP"};
   if(series)for(const k of Object.keys(ceilingSeries))names[k]=ceilingSeries[k][0]+"Z";
   const draft=opts.draft || {};
   let kind=draft.kind||(series?keys[0]:opts.kind)||keys[0],finding=draft.finding || false;
@@ -234,6 +234,7 @@ export function mount(host,opts={}){
     prompt.classList.toggle("finding",finding);
     if(line.dataset.kind!==kind){
       line.dataset.kind=kind;
+      tag.textContent=kind==="fb"?"Legacy FB code · For test practice":"Training sample · For practice only";
       line.setAttribute("aria-label",kind==="fb"?"Station, level in feet, forecast group":"Weather report groups");
       buttons=tokens.map((t,i)=>h("button",{type:"button",class:"mt-tok",onclick:event=>{
         if(finding){

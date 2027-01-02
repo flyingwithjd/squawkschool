@@ -83,7 +83,7 @@ export const reasoning = {
     topics: {
       fuselage: {
         question: "The skin beside the baggage door has a new wrinkle. What damage might be hidden?",
-        why: "The skin shares loads with the frame, and the change may extend under the surface. Show the distortion to maintenance.",
+        why: "Deformed structure beneath the skin. The skin shares loads with the frame, and the change may extend under the surface. Show the distortion to maintenance.",
         change: "The door still latches. Does that tell you the structure is sound?",
         answer: "The latch checks one attachment. It cannot tell you whether the frame or the skin around the opening has been damaged.",
         find: "wrinkle near baggage door,fuselage crease,skin wrinkle,baggage door damage",
@@ -99,7 +99,7 @@ export const reasoning = {
       },
       ailerons: {
         question: "A strip of cloth is caught in an aileron hinge gap. How could it affect roll control?",
-        why: "As the surfaces move, the gap changes and can pinch the cloth. Resolve the obstruction and verify full, free and correct travel before flight.",
+        why: "It could bind the aileron and keep you from getting full travel. As the surfaces move, the gap changes and can pinch the cloth. Resolve the obstruction and verify full, free and correct travel before flight.",
         change: "The other aileron moves the right way. Is that enough?",
         answer: "You need both ailerons to move freely through their range and in the correct directions. Check each side.",
         find: "cloth in hinge,aileron hinge gap,jammed aileron,aileron travel,control obstruction",
@@ -211,7 +211,7 @@ export const reasoning = {
       }
     },
     question: "The last pilot said the brakes felt fine. What do you see that could change your mind about taxiing?",
-    why: "A flight tells you how the brakes worked earlier. A fresh drop at the fitting now could mean hydraulic fluid is escaping. A leak on one side could leave the airplane pulling to the other side when you brake.",
+    why: "A fresh drop at the brake fitting, which could mean hydraulic fluid is escaping. The earlier flight tells you only how the brakes worked then. A leak on one side could leave the airplane pulling to the other side when you brake.",
     change: "The tire looks dry and firm. You trace a wet streak back to the brake line. Does a good tire settle it?",
     answer: "No. The tire can hold air while the brake loses fluid. Stop the preflight and get the leak evaluated before taxi. Look at each wheel from both sides when you can.",
     find: "preflight inspection reasons,preflight defects,uneven braking,brake leak,hydraulic leak,brake fluid,brake line,brake caliper,wet brake hose,wet brake fitting,fluid on tire,leaking caliper",
@@ -220,7 +220,7 @@ export const reasoning = {
   "crm": {
     initial: 1,
     question: "If everyone agrees to a quiet cockpit, why might you want a passenger to interrupt?",
-    why: "Reducing conversation leaves room to hear a clearance or spot traffic. A safety call helps you do that job. Brief passengers on what to speak up about and give them a simple way to point out traffic.",
+    why: "To warn you about traffic or another hazard. Reducing conversation leaves room to hear a clearance or spot traffic, and a safety call helps you do that job. Brief passengers on what to speak up about and give them a simple way to point out traffic.",
     change: "You hear “plane on the right” just as Ground calls. What if you miss part of the taxi route?",
     answer: "Keep clear of the conflict. Stop in a safe place if off the runway, tell the controller what you need repeated and confirm the route before moving. Ask for step-by-step directions if you’re still unsure.",
     find: "sterile cockpit,passenger distraction,quiet cockpit,brief passengers,positive transfer of control",
@@ -236,7 +236,7 @@ export const reasoning = {
   },
   "taxi": {
     question: "You’re on Taxiway A. The ground controller says, “Taxi via Alpha, hold short of Runway Niner.” Where will you stop?",
-    why: "Alpha is the A on the sign. Niner means 9. To hold short, stop with the entire airplane behind the first solid yellow line. Wait for air traffic control (ATC) to clear you to enter or cross that runway.",
+    why: "With the entire airplane behind the first solid yellow line. Alpha is the A on the sign, and Niner means 9. Wait for air traffic control (ATC) to clear you to enter or cross that runway.",
     change: "What if the airplane ahead of you receives a crossing clearance?",
     answer: "It applies to that aircraft. Hold short, listen for your own callsign and confirm your clearance. A painted centerline through the intersection guides the route but grants no authority.",
     find: "taxi without clearance,which side is solid,hold bar,runway crossing permission,hold short lines,hot spot",
@@ -244,7 +244,7 @@ export const reasoning = {
   },
   "run/2": {
     question: "Run A starts at 1,800 RPM on BOTH. You read 1,640 on R and 1,680 on L. Two 172S handbooks allow drops of up to 150 or 175 RPM. Both limit the difference to 50 RPM. Which limits do the readings meet?",
-    why: "In Run A the 160 RPM drop on R exceeds a 150 RPM limit and fits within a 175 RPM limit. Both example handbooks allow the 40 RPM difference. Find the limits for the actual airplane before you run up.",
+    why: "They meet the 175 RPM limit and the 50 RPM difference limit, but fail the 150 RPM limit. The 160 RPM drop on R is 10 RPM over it. Both example handbooks allow the 40 RPM difference. Find the limits for the actual airplane before you run up.",
     change: "Run B starts at 1,800 RPM on BOTH. You read 1,660 on R and 1,730 on L. Each drop is below 150 RPM. Do the drops meet the 50 RPM limit on their difference?",
     answer: "No. The drops are 140 and 70 RPM, a difference of 70 RPM. Since each reading started from 1,800 on BOTH, you can also subtract the R reading from the L reading to see the same difference. Both handbooks limit it to 50 RPM. Resolve this discrepancy before flight.",
     find: "compare magneto drops,difference between RPM readings,run up limits,magneto spread,tachometer",
