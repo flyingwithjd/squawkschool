@@ -3,6 +3,7 @@ import { mathByPage } from "../../data/math-index.js?v=026efb1c50";
 import { illustrationCheck } from "../../data/illustration-checks.js?v=026efb1c50";
 import { pageTools, icon, followInspection } from "./study-tools.js?v=026efb1c50";
 import { h } from "../core/util.js?v=026efb1c50";
+import { PAGE_LAYOUT } from "../../data/page-layout.js?v=026efb1c50";
 import { sourceDetails } from "../core/publications.js?v=026efb1c50";
 import { showPart } from "../core/rich.js?v=026efb1c50";
 
@@ -201,13 +202,16 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
   // the other view’s own instructions when the student switches panes.
   else if(reasons.some(item=>item?.task))actions=reasons.map((item,i)=>item?.task || actions?.[i]);
   const questions=[];
+  const layout=PAGE_LAYOUT[key] || {};
+  let prompt;
   // The first activity already leads with a hands-on question. Let the
   // load-path question introduce the reading that follows it.
   if (reason && !onRamp) {
     opener=reason.question;
     // Both questions share the space of the taller one. Switching views
     // never moves the control being pressed. Only the visible one is read.
-    const prompt=h("div",{class:"prose opening-case","aria-live":"polite"});
+    if(layout.lead)intro.append(h("p",{class:"study-lead"},layout.lead));
+    prompt=h("div",{class:"prose opening-case","aria-live":"polite"});
     for(const item of reasons) {
       const line=h("p",{},item.question);
       questions.push(line);
@@ -224,7 +228,8 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
   // diagram still in sight, explain what it demonstrates before adding detail.
   // The explanation waits until the student has had a chance to answer.
   let explain, uncover;
-  const readFirst = !!(spec.readFirst && illustration);
+  const readFirst = !!((spec.readFirst || layout.readFirst) && illustration);
+  const ungated = !!layout.open;
   if (reason) {
     const answerText=h("p",{id:"why-answer"},reason.why);
     const foot=h("div",{class:"why-foot"},
@@ -241,7 +246,8 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
       explain.classList.toggle("is-closed",!open);
     };
     toggle.onclick=()=>uncover(answerText.hidden);
-    uncover(revealed);
+    uncover(revealed || ungated);
+    if(ungated)gate.hidden=true;
     if(onRamp)explain.prepend(h("h3",{},reason.question));
     const parent=illustration?reading:intro;
     const after=illustration?null:heading.nextElementSibling;
@@ -307,7 +313,11 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     // Some pages teach first and keep the exercise for afterwards.
     if (readFirst) {
       activity.before(reading);
-      if (explain) activity.before(explain);
+      if (explain) {
+        // Keep the question beside its answer, after the teaching.
+        if (prompt) activity.before(h("div",{class:"study-later"},prompt));
+        activity.before(explain);
+      }
     } else flow.append(reading);
   }
   sec.prepend(flow);
@@ -470,7 +480,7 @@ export function studyPage(sec, {key,spec,cue,answer,actions,opener,progress,reas
     const sync=()=>{
       const pane=Number(illustration?.dataset.pane||1);
       const item=reasons[pane-1]||reason;
-      if (shown && shown!==item) uncover(false);
+      if (shown && shown!==item && !ungated) uncover(false);
       shown=item;
       questions.forEach((q,i)=>q.style.visibility=i+1===pane?"visible":"hidden");
       explain.querySelector("p").textContent=item.why;

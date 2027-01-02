@@ -62,7 +62,7 @@ export function review(id, { ok, conf = null, now = Date.now(), source = "quiz",
   if (!ok || conf === "guess") {
     // Repeated misses wait longer between retries.
     const misses = b && !ok ? b.n : 1;
-    it.reps = 0; it.due = now + (misses > 1 ? [2, 4, 7][Math.min(misses, 4) - 2] * DAY : MISS_DELAY);
+    it.reps = 0; it.due = now + (misses > 1 ? (misses > 2 ? 4 : 2) * DAY : MISS_DELAY);
     if (b && ok) b.k = 0;
   } else {
     it.due = now + (conf === "unsure" ? 1 : STEPS[Math.min(it.reps, STEPS.length - 1)]) * DAY;

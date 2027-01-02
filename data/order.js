@@ -3,7 +3,7 @@
 // Lessons not listed keep the base + supplement merge order.
 export const PAGE_ORDER = {
   gl1: ["parts", "c172", "axes", "aero", "subs", "engine", "build", "insts", "handprop", "walk", "ground", "wind", "runup", "poh", "papers", "cert", "begin", "certs", "scn"],
-  gl2: ["primary", "secondary", "secctl", "engine", "combust", "ignition", "starting", "induct", "mixture", "oilcool", "prop", "fuel", "fuellim", "refuel", "elec", "pitot", "gyro", "airframe", "heat", "icing", "ap", "limits", "catlim", "koel", "oxygen", "press", "other", "scn"],
+  gl2: ["primary", "secondary", "secctl", "engine", "ignition", "starting", "induct", "mixture", "combust", "oilcool", "prop", "fuel", "fuellim", "refuel", "elec", "pitot", "gyro", "airframe", "heat", "icing", "ap", "limits", "catlim", "koel", "oxygen", "press", "other", "scn"],
   vs1: ["dial", "marked", "unmarked", "va", "approach", "table"],
   gl3: ["forces", "newton", "lift", "drag", "climb", "vortex", "load", "left", "stab", "plan", "ge", "atmo", "scn"],
   rc1: ["phon", "call", "tech", "lost", "scn"],
@@ -21,7 +21,7 @@ export const PAGE_ORDER = {
   rg3: ["eq", "pre", "fuel", "alc", "alt", "ops", "scn"],
   ap7: ["ctaf", "rwy", "entry", "twr", "arrive"],
   fl2: ["att", "turn", "climb", "energy"],
-  fl8: ["normal", "xwind", "stab", "faults", "short", "soft", "scn"],
+  fl8: ["normal", "stab", "xwind", "faults", "short", "soft", "scn"],
   em1: ["fly", "to", "restart", "forced", "pattern"],
   gl9: ["kinds", "safety", "terrain", "eft", "partial", "descent", "fire", "ctrl", "gear", "systems", "door", "imc", "help", "scn"],
 };

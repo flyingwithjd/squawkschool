@@ -48,7 +48,7 @@ assert.equal(scheduled.review.length,SESSION_HEAVY);
 assert.ok(scheduled.stops.length>0 && scheduled.later===extra);
 S().studySession=scheduled;
 assert.deepEqual(currentSession(),scheduled);
-assert.match(sessionRows(scheduled)[0].detail,/20 questions left · Most needed first/);
+assert.match(sessionRows(scheduled)[0].detail,/22 questions left · Most needed first/);
 assert.deepEqual(moreReviews(scheduled),[]);
 // The student may skip ahead; skipped reviews stay due.
 review(scheduled.review[0][0],{ok:true,conf:"sure"});

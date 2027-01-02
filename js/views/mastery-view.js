@@ -2,7 +2,7 @@
 // lists, the backup reminder and the course finale.
 import { h, esc, pct, fmtDue } from "../core/util.js?v=026efb1c50";
 import { S } from "../core/store.js?v=026efb1c50";
-import { CONCEPTS, LEVEL_NAMES, standing, summarize, byArea, recentForm } from "../core/mastery.js?v=026efb1c50";
+import { CONCEPTS, LEVEL_NAMES, standing, summarize, byArea, recentForm, needsReread } from "../core/mastery.js?v=026efb1c50";
 import { uncheckedConcepts, stageConcepts, stageProgress, dueIds } from "../core/progress.js?v=026efb1c50";
 import { needsBackup, exportProgress, snoozeBackup, lastExport } from "../core/backup.js?v=026efb1c50";
 import { ktHistory, ktDay } from "../core/kthist.js?v=026efb1c50";
@@ -26,7 +26,7 @@ export function levelLegend(sum) {
 
 export function topicRow(c, now = Date.now()) {
   const s = standing(c, now);
-  const when = s.n ? (s.isDue ? "Due now" : "Review " + fmtDue(s.due, now).replace(/ \d+ hours?$/, "")) : "";
+  const when = s.n && needsReread(s) ? "Reread the lesson" : s.n ? (s.isDue ? "Due now" : "Review " + fmtDue(s.due, now).replace(/ \d+ hours?$/, "")) : "";
   return `<li><a href="/lesson/${esc(c.page)}"><span class="eng-topic">${esc(c.name)}</span>
     <span class="eng-state"><i class="eng-${s.level}"></i>${LEVEL_NAMES[s.level]}${when ? `<small>${esc(when)}</small>` : ""}</span></a></li>`;
 }
@@ -35,7 +35,7 @@ export function topicRow(c, now = Date.now()) {
 export function focusTopics(limit = 5, now = Date.now()) {
   const order = { weak: 0, fading: 1 };
   return CONCEPTS.map(c => ({ c, s: standing(c, now) })).filter(x => x.s.level in order)
-    .sort((a, b) => order[a.s.level] - order[b.s.level] || (b.s.confident ? 1 : 0) - (a.s.confident ? 1 : 0) || a.s.credit - b.s.credit)
+    .sort((a, b) => order[a.s.level] - order[b.s.level] || needsReread(b.s) - needsReread(a.s) || (b.s.confident ? 1 : 0) - (a.s.confident ? 1 : 0) || a.s.credit - b.s.credit)
     .slice(0, limit).map(x => x.c);
 }
 

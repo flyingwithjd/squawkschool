@@ -170,7 +170,7 @@ function reading(unit,sid) {
   return panel;
 }
 
-export async function workThrough(dialog,key,item,repeat=false) {
+export async function workThrough(dialog,key,item,repeat=false,reread=false) {
   const body=dialog.querySelector(".study-body");
   const [unit,sid]=key.split("/");
   const section=pagesOf(unit).find(p=>p.id===sid);
@@ -198,10 +198,10 @@ export async function workThrough(dialog,key,item,repeat=false) {
   const practice=math&&!challenge?h("div",{class:"math-box"},h("p",{role:"status"},"Opening practice…")):null;
   if(practice)body.append(practice);
   const more=reading(unit,sid);
-  more.open=body.childElementCount===0;
+  more.open=reread || body.childElementCount===0;
   const diagram=group?.diagrams.find(row=>row[3].includes(item.id));
   if(diagram)body.append(experiment(dialog,diagram));
-  body.append(more);
+  if(reread)body.prepend(more); else body.append(more);
   if(practice){
     try {
       const {mountMath}=await loadPart(import.meta.url,"./mental-math.js");

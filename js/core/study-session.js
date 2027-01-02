@@ -9,7 +9,7 @@ import { lessonTag } from "./names.js?v=026efb1c50";
 // Reviews come out of the same 30 minutes as new reading. They get up to
 // half the session, most at-risk first, and every session keeps at least one
 // new lesson stop. Only a finished course fills the session with reviews.
-export const SESSION_REVIEW = 15, SESSION_HEAVY = 20, SESSION_REVIEW_ONLY = 25;
+export const SESSION_REVIEW = 15, SESSION_HEAVY = 22, SESSION_REVIEW_ONLY = 25;
 const reviewMinutes = n => Math.ceil(n * 0.75);
 import { studyMinutes, nextStep, pagesOf, plan, cpState, guidedSet, pendingCheck, pageIds, wrapPool } from "./flow.js?v=026efb1c50";
 
