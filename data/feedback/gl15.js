@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/gl15.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl15-01": {
     "Three takeoffs and full-stop landings from 1810 to 1850": "Even a full stop at 1850 is ten minutes early. Add an hour to sunset and subtract an hour from sunrise. All three takeoffs and three full-stop landings must fall between 1900 and 0500.",
     "Three takeoffs and touch-and-go landings from 2000 to 2100": "The 2000 start works. Now count the landings that ended with the airplane stopped. Three touch-and-goes leave that count at zero. You need three full stops as well as three takeoffs in the 1900 to 0500 window.",
@@ -274,3 +276,5 @@ export default {
     "A direct course to the beacon at the usual final descent rate": "The beacon helps locate the airport and may sit well away from the runway. Before descending, identify the landing surface, check terrain clearance and locate other pattern traffic."
   }
 };
+
+export default applyFeedback(notes, rev);

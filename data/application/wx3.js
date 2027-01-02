@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/wx3.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "wx3-01": ["On one approach a 12 kt headwind drops to calm. On another it drops from 24 to 21 kt over the same short distance. Which has stronger wind shear?","The approach that starts with 12 kt","The approach that starts with 24 kt","Compare the change. Losing 12 kt of headwind is a larger shift than losing 3 kt, even though the second approach is windier. Either deserves attention close to the ground.","PHAK 12"],
@@ -56,3 +58,5 @@ export const diagrams = [
   ["wx3/wake","wake","Landing after a departure",["wx3-20"],{"initial":{"mode":"after"}}],
   ["wx3/wake","wake","Wake drifting toward the left runway",["wx3t-01"],{"draft":{"state":{"mode":"xw","wind":-4}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/fl11.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fl11-01": ["You’ve set the planned descent attitude and power. Two seconds later a conventional VSI still shows nearly zero. What would you do next?","Cross-check altitude and airspeed as the VSI settles","Lower the nose again to get the planned VSI reading","A conventional VSI takes several seconds to settle. Check the result of the first pitch and power change before chasing a lagging indication.","IFH 5, 6, 7"],
@@ -45,3 +47,5 @@ export const diagrams = [
   ["fl11/ua","attind","A bank indication with steady heading",["fl11t-04"],{"initial":{"panel":1}}],
   ["fl11/t180","turn180","A 180° turn in calm air",["fl11t-06"],{"draft":{"degrees":180,"wind":0}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

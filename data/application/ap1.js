@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/ap1.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "ap1-01": ["A single runway points 004° magnetic in the direction of landing. Under standard runway numbering, what number should you expect?","36",null,"Round 004° to the nearest ten degrees. That’s north, numbered 36. Turn around and the opposite direction is 184°, numbered 18.","AIM 2-3-3"],
@@ -45,3 +47,5 @@ export const diagrams = [
   ["ap3/hs","hot-spots","Arrival alert",["ap1-19"],{"initial":{"spot":"arrival","strip":"both"}}],
   ["gl4/incursion","taxi-change","A changed crossing clearance",["ap1-20"]],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

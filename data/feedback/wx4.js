@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/wx4.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "wx4-03": {
     "15 °C, falling 3 °C per 1,000 ft": "A rising parcel of unsaturated air cools about 3 °C per 1,000 ft. For the standard atmosphere around it, start at 15 °C and subtract about 2 °C per 1,000 ft.",
     "0 °C, falling 3 °C per 1,000 ft": "Check the first thousand feet. Standard air goes from 15 °C at sea level to about 13 °C there. That’s a drop of about 2 °C per 1,000 ft.",
@@ -91,3 +93,5 @@ export default {
     "The indicated climb speed has increased": "The indicated speed can stay on target while true airspeed increases and the climb rate falls. The clue is how little height you gain per mile. That’s a decrease in climb gradient."
   }
 };
+
+export default applyFeedback(notes, rev);

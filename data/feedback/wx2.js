@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/wx2.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "wx2-01": {
     "Point left, with the wind": "Pointing left adds to the push that already carries you left. Once you’re back on course, aim slightly right into the wind. Adjust until two landmarks on your course stay lined up.",
     "Keep the nose aimed at the checkpoint": "Aiming straight at the checkpoint lets you drift left again, even if you keep turning to face it. Hold the nose a little to its right and use landmarks to check your path over the ground.",
@@ -92,3 +94,5 @@ export default {
     "Point at the next corner and accept any drift": "Keep aiming at the corner as you drift and your ground track curves toward it. Pick a line on the ground for each leg and crab into the wind to follow it."
   }
 };
+
+export default applyFeedback(notes, rev);

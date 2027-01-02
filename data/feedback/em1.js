@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/em1.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "em1-01": {
     "70 KIAS": "After an engine failure, 70 KIAS applies with flaps up immediately after takeoff or during landing. For maximum glide distance in still air, the chart uses 68 KIAS with the propeller windmilling and flaps up.",
     "65 KIAS": "65 KIAS applies with flaps down after an engine failure just after liftoff or during landing. The maximum glide chart assumes flaps up and a windmilling propeller. It shows 68 KIAS in still air.",
@@ -105,3 +107,5 @@ export default {
     "65 KIAS with 30° of flap": "That combination fits final approach. Both stages use 65 KIAS, so the flap setting tells them apart. Use 20° for the powered look at the field and 30° on final."
   }
 };
+
+export default applyFeedback(notes, rev);

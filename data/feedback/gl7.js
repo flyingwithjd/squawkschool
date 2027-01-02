@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/gl7.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl7-01": {
     "Toward the west": "Face north, the direction the air is traveling. West is on your left. In the Northern Hemisphere the Coriolis effect acts to the right. Your right hand points east.",
     "Toward the south": "South would be straight back along the air’s path. Picture a sideways bend. Air moving north in the Northern Hemisphere bends to its right, which is east."
@@ -393,3 +395,5 @@ export default {
     "Small droplets freezing immediately into rough rime": "Small drops that freeze on impact tend to leave rough rime near the leading edge. Larger drops can spread aft before freezing into clear ice. Even a smooth coating can disrupt lift."
   }
 };
+
+export default applyFeedback(notes, rev);

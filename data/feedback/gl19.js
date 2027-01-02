@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/gl19.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl19-01": {
     "Add 20% for wind and a grass increment based on total distance": "The 20% wind increase fits. Now separate the ground roll from the airborne climb. Grass affects the wheels on the runway, so add 15% of ground roll to the obstacle estimate. Using the whole distance overstates that increment.",
     "Add 10% for wind and a grass increment based on ground roll": "Ten percent covers just the first 2 kt of tailwind. At 4 kt you have two increments, so increase the distances by 20%. For the separate dry grass addition use 15% of the ground roll.",
@@ -84,3 +86,5 @@ export default {
     "Three full-stop landings at night in the exact Skyhawk model": "For this daytime trip in a tricycle-gear Skyhawk, touch-and-goes can count. You need three takeoffs and three landings within the preceding 90 days as sole manipulator in the same category and class. Another qualifying model can work."
   }
 };
+
+export default applyFeedback(notes, rev);

@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/fl10.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "fl10-01": {
     "Overpitching in a full-power departure": "Raising the nose too far on departure can cause a power-on stall. The power-off exercise begins in a stabilized descent at a safe practice altitude. It shows the danger of pulling back as speed falls on final.",
     "Pulling hard in a high-speed descending turn": "A hard pull at high speed can cause an accelerated stall. The planned power-off exercise models a slow approach where pulling back to stretch the glide can take the wing past its critical angle of attack."
@@ -65,3 +67,5 @@ export default {
     "A hard pull is only a concern below the 1 g stall speed": "The published 1 g stall speed assumes a much lighter load than a hard pull can impose. As load builds, stall speed rises. Ease out smoothly to avoid a second stall."
   }
 };
+
+export default applyFeedback(notes, rev);

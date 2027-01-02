@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/gl16.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl16-01": {
     "Keep the original plan as long as the flight remains technically legal.": "Weather can meet legal minimums and still leave too little room for your experience. Set a limit with your instructor, compare it with current conditions and change the plan when you reach it.",
     "Delay choosing an alternative until the destination is in sight.": "By the time you see the destination, the last good alternate may be well behind you. Pick an earlier checkpoint, set a weather limit and be ready to divert while you still have options."
@@ -303,3 +305,5 @@ export default {
     "Trust that the navigator will alert you before an unauthorized entry": "You’ve spotted the drift yourself, and there’s no guarantee of a timely warning. Keep clear of the boundary, restore your scan and request help from ATC before tackling more entries."
   }
 };
+
+export default applyFeedback(notes, rev);

@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/gl7.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl7-28": ["Rain from a weakening cell is still several miles from a runway. A sudden cool wind shift reaches the runway. What probably arrived first?","The storm’s gust front","The storm’s main updraft","Air descending with the rain can spread outward along the ground, well ahead of the rain. Expect abrupt wind changes and possible shear. Stay clear even as the storm weakens.","AWH 22"],
@@ -179,3 +181,5 @@ export const diagrams = [
   ["gl7/front","front","Ahead of a warm front",["gl7t-10"],{"kind":"warm"}],
   ["gl7/ts","ice-shapes","Ice beyond the leading edge",["gl7t-11"],{"initial":{"mode":"clear"}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

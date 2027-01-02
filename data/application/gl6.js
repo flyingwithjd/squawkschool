@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/gl6.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl6-13": ["You move a 15 lb bag between two approved baggage stations, 10 in farther aft. How does total moment change?","150 lb-in more",null,"The new arm is longer. The 15 lb stays aboard, and its 10 in shift increases moment by 150 lb-in. Check CG again before departure.","PHAK 10"],
@@ -49,3 +51,5 @@ export const diagrams = [
   ["gl1/certs","certladder","A student pilot and one passenger",["gl6-19"],{"draft":{"sel":0,"friends":1}}],
   ["gl2/fuellim","fuellim","Usable fuel with both tanks full",["gl6-20"],{"usable":53}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

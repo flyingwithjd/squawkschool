@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/gl3.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl3-01": {
     "Lift exceeds weight and thrust equals drag": "If lift exceeded weight, the airplane would start accelerating upward. Steady altitude calls for equal lift and weight here. With speed steady too, thrust balances drag.",
     "Lift equals weight and drag exceeds thrust": "Extra drag would slow the trainer down. The constant speed tells you thrust matches drag. With wings level and altitude steady, lift also balances weight."
@@ -387,3 +389,5 @@ export default {
     "3°C warmer": "Three degrees is the standard temperature at 6,000 ft. There’s one subtraction left. Compare the observed 16 °C with that 3 °C reference to get 13 °C warmer than standard."
   }
 };
+
+export default applyFeedback(notes, rev);

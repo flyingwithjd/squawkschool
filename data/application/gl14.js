@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/gl14.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl14p-20": ["A level VFR leg at 5,500 ft MSL crosses terrain rising from 2,000 to 2,700 ft MSL. Magnetic course is 179°. Where does §91.159 require an odd thousand plus 500, absent an ATC exception?","Over the 2,000 ft terrain only","Over both parts of the route","Subtract terrain elevation first. You’re 3,500 ft above the lower ground and 2,800 ft above the higher ground. The rule starts above 3,000 ft AGL. Keep checking terrain and cloud clearance throughout.","14 CFR 91.159(a)"],
@@ -212,3 +214,5 @@ export const diagrams = [
   ["gl14/plan","leg-wind","Two legs with a south wind",["gl14t-07"],{"initial":{"from":180,"course":90}}],
   ["gl14/calc","e6b","Time and fuel beyond the bridge",["gl14t-08"],{"initial":{"mode":"fuel","gs":90,"dist":45,"gph":8}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

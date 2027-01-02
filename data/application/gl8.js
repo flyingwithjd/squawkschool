@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/gl8.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "gl8p-16": ["The Day 1 outlook still shows general thunderstorms at your fuel stop. A fresh observation now includes TSRA. How should you interpret the two products?","A storm can affect the field within a general thunderstorm area","A storm report means the outlook should show a severe risk area","TSRA reports a thunderstorm with rain at the field. It doesn’t have to meet severe criteria to bring dangerous wind shifts and turbulence. Delay or divert well clear.","AWH 24, 27.17.1 · AIM 7-1-26, 7-1-27"],
@@ -208,3 +210,5 @@ export const diagrams = [
   ["gl8/outlook","convoutlook","Enhanced risk on a Day 1 outlook",["gl8t-10"]],
   ["gl8/adv","storm-time","A proposed detour around thunderstorms",["gl8t-11"],{"draft":{"plan":"detour"}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

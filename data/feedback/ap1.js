@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/ap1.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "ap1-01": {
     "19": "Compare 183° with the two nearest tens. It’s 3° from 180° and 7° from 190°. The closer one, 180°, gives you Runway 18.",
     "36": "Runway 36 would take you almost due north. Your landing direction of 183° is nearly south, so expect 18. You’d see 36 on approach from the other end.",
@@ -100,3 +102,5 @@ export default {
     "Check the moving map for crossing authorization": "The moving map can help locate your airplane. Crossing authority comes from ATC. Match each runway on the new route to a specific crossing clearance or plan to hold short."
   }
 };
+
+export default applyFeedback(notes, rev);

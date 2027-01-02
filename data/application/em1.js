@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/em1.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "em1-01": ["In the round-gauge 172S at 2,550 lb the engine quits immediately after liftoff. Flaps are up. Which airspeed is listed for this emergency?","70 KIAS","68 KIAS","Use the procedure for the phase of flight. The immediate after-takeoff checklist gives 70 KIAS with flaps up. The 68 KIAS maximum glide figure describes a different setup. Protect airspeed and land ahead as briefed.","172SIM §3"],
@@ -48,3 +50,5 @@ export const diagrams = [
   ["em1/fly","mnemo","The field and the checklist",["em1-17"],{"draft":{"bySet":{"abcde":{"open":[false,true,true]}}}}],
   ["gl9/eft","turn-cost","After reversing heading",["em1-18"],{"initial":{"turnStage":2}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

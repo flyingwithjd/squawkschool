@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/gl14.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl14-01": {
     "1:250,000": "An inch on a terminal area chart covers about 3.43 NM. The sectional fits twice that distance into the same inch, so double 250,000 to get 500,000.",
     "1:1,000,000": "One million inches on the ground is about 13.7 NM. The sectional covers half that distance per printed inch, so its scale is 1:500,000.",
@@ -566,3 +568,5 @@ export default {
     "10 NM": "At 120 kt you’d cover 10 NM in five minutes, enough to lose 2,500 ft at this rate. You need only four minutes for 2,000 ft, or 8 NM. Plan extra room for a stable arrival."
   }
 };
+
+export default applyFeedback(notes, rev);

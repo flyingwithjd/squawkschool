@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/fl3.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "fl3-01": {
     "The horn should be sounding steadily in level flight": "A steady horn means you’ve already reached the warning. Reduce angle of attack promptly. For this slow flight task, keep the warning quiet with just enough margin that a small increase in angle of attack would trigger it.",
     "The airspeed should be fixed at 1.3 times stall speed": "The 1.3 multiplier is an approach reference in some procedures. Here the target depends on the warning. Fly just above warning speed, where a small increase in angle of attack or load would bring the warning on."
@@ -84,3 +86,5 @@ export default {
     "Hold opposite rudder and keep the wheel forward": "The 172S procedure holds those inputs only until the rotation stops. Center the rudder now and ease out of the dive. Pulling abruptly could stall the wing again."
   }
 };
+
+export default applyFeedback(notes, rev);

@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/fl8.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "fl8-01": {
     "Right aileron": "Ailerons control roll. Here the nose is swinging left with power, so use right rudder to stop the yaw. Look well down the centerline and adjust pedal pressure to track straight.",
     "Left rudder": "Left rudder would turn the nose farther left. At high power and low airspeed a trainer can swing left even in calm air. Use enough right rudder to keep the nose tracking the centerline."
@@ -83,3 +85,5 @@ export default {
     "Lower the nose to build speed before unloading the wheels": "Lowering the nose to accelerate comes after liftoff in this exercise. During the roll, keep the nose light so the wings can start taking weight off the wheels as speed builds."
   }
 };
+
+export default applyFeedback(notes, rev);

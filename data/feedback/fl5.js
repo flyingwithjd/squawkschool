@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/fl5.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "fl5-01": {
     "Gain speed while maintaining altitude": "Turning the fuselage across the airflow adds drag. With pitch set to hold approach speed, that drag lets you lose height faster. Check the airplane’s slip limits and leave room to recover.",
     "Reduce descent rate at the same power": "At the same power and airspeed, the extra drag makes the descent steeper. In an approved forward slip, use pitch to manage speed and adjust bank with opposite rudder to control the descent and track."
@@ -92,3 +94,5 @@ export default {
     "You lose the same height": "Matching the bank and slip angle gives you a similar amount of drag. The extra thrust changes how much height you need to lose to maintain speed. The glide becomes shallower."
   }
 };
+
+export default applyFeedback(notes, rev);

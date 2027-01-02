@@ -1,3 +1,5 @@
+import rev from "../lessons/rev/wx1.js?v=026efb1c50";
+import { applyPractice } from "../lessons/rev/apply.js?v=026efb1c50";
 // Guided follow-up [question, answer, other choice or null for typed, why, source?].
 export const comparisons = {
   "fg36-1": ["The wind angle off the nose decreases from 40° to 30° while wind speed stays at 20 kt. Estimate the new headwind and crosswind to the nearest knot.","17 kt headwind and 10 kt crosswind",null,"At 30° the crosswind is half the wind speed. That gives you 10 kt across the runway and about 17 kt along it. Read down for crosswind and across for headwind.","PHAK 11 · FAA-CT-8080-2H Fig 36"],
@@ -41,3 +43,5 @@ export const diagrams = [
   ["wx1/comp","wind-chart","Read the chart",["fg36-1"]],
   ["wx1/comp","wind-chart","Wind 50° off the nose",["fg36-2"],{"draft":{"windChart":{"a":50,"v":18,"step":"arc"}}}],
 ];
+
+applyPractice({ comparisons, entries, situations }, rev);

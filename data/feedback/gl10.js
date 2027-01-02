@@ -1,5 +1,7 @@
+import rev from "../lessons/rev/gl10.js?v=026efb1c50";
+import { applyFeedback } from "../lessons/rev/apply.js?v=026efb1c50";
 // Original wrong answer or first missed step → explanation.
-export default {
+const notes = {
   "gl10-01": {
     "A, B, C and D only": "Class E can be easy to overlook because you can usually cross it under basic VFR without a radio call. ATC provides service to IFR flights there. The controlled classes run from A through E.",
     "B, C and D only": "B, C and D stand out around busy airports. Include the high-altitude Class A airspace and the Class E airspace along much of a cross-country route. That makes A through E controlled.",
@@ -393,3 +395,5 @@ export default {
     "Check the traffic pattern altitude and listen for jump calls": "Jumpers may leave the airplane far above pattern altitude, and a call can be easy to miss. Check the Chart Supplement and NOTAMs, then get an update before approaching the jump area."
   }
 };
+
+export default applyFeedback(notes, rev);

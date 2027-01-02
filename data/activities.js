@@ -1,3 +1,5 @@
+import cues from "./cues/index.js?v=026efb1c50";
+import { applyCues } from "./cues/apply.js?v=026efb1c50";
 // What to do in each teaching view, in the same order as the panes.
 // Scenarios and the ramp have an embedded question in place of this cue.
 export const ACTIVITIES = {
@@ -611,3 +613,5 @@ export const OPENERS = {
   "gl19/what": "You’ve confirmed your position over the river. Your passenger is in a hurry. Is the nearest airport a good choice?",
   "gl19/how": "Airport B is eight minutes closer than home. What could put its runway over your 12 kt crosswind limit?",
 };
+applyCues(cues, "tips", ACTIVITIES);
+applyCues(cues, "opener", OPENERS);
